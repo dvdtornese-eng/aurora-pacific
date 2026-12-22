@@ -29,6 +29,7 @@ const FRECCE_OBIETTIVO: int = 2
 const DURA_COLPO: float = 0.16         ## s: i trattini del colpo a segno
 const DURA_ABBATTUTO: float = 0.55
 const VICINE: float = 80.0             ## punti: più vicini di così, scrive uno solo
+const AMMUCCHIATI: float = 15.0        ## punti: due segnetti uguali più vicini di così sono uno solo, quello del più vicino
 const LARGA_SCRITTA: float = 64.0
 const SPAZIO_FRECCIA: float = 30.0     ## punti fra il centro di una freccia e ciò che non deve toccare
 const SOTTO_HUD: float = 0.3           ## quanto resta di un segno intero finito sotto uno strumento
@@ -248,8 +249,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var ignoti: PackedVector3Array = []    # chi ha già il suo rombo sopra: il posto della missione non lo copre con l'anello
 	var segnetti: int = 0
 	var amici: int = 0
-	if pochi:
-		tutti.sort_custom(_piu_vicino)     # il posto va ai più vicini
+	tutti.sort_custom(_piu_vicino)     # il posto va ai più vicini
 	for voce: Array in tutti:
 		var d: float = voce[0]
 		var m: Mezzo = voce[1]
@@ -300,6 +300,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		elif nemico and not senza_frecce and not mio_obiettivo:
 			fuori.append([d, m.id, _verso(occhio, p)])
 
+	_sfoltisci(riquadri)
+
 	# le frecce: i nemici fuori vista più vicini
 	fuori.sort_custom(_piu_vicino)
 	var angoli: PackedFloat32Array = PackedFloat32Array()
@@ -325,6 +327,31 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
+
+
+## una formazione lontana è un mucchio di segni uno sull'altro: dove se ne vedrebbero due attaccati ne resta uno, e dentro un riquadro
+## nessuno. Avvicinandosi si separano da soli
+func _sfoltisci(riquadri: Array[Segno]) -> void:
+	var tenuti: int = 0
+	for i: int in quanti:
+		var s: Segno = segni[i]
+		if (s.specie == Specie.PUNTO or s.specie == Specie.AMICO) and _doppione(s, tenuti, riquadri):
+			continue
+		segni[i] = segni[tenuti]
+		segni[tenuti] = s
+		tenuti += 1
+	quanti = tenuti
+
+
+func _doppione(s: Segno, tenuti: int, riquadri: Array[Segno]) -> bool:
+	for r: Segno in riquadri:
+		if maxf(absf(r.p.x - s.p.x), absf(r.p.y - s.p.y)) < r.lato * 0.5 + 4.0:
+			return true
+	for i: int in tenuti:
+		var t: Segno = segni[i]
+		if t.specie == s.specie and t.nave == s.nave and t.colore == s.colore and t.p.distance_squared_to(s.p) < AMMUCCHIATI * AMMUCCHIATI:
+			return true
+	return false
 
 
 static func _piu_vicino(a: Array, b: Array) -> bool:

@@ -21,6 +21,7 @@ const ESCLUSE: Dictionary = {
 }
 ## peso di un passo mai misurato, in millisecondi
 const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"armi": 250.0}
+const INSIEME: int = 4       ## esplosioni preparate in un colpo solo
 
 ## ciò che resta in memoria per tutto il gioco: una pipeline vive finché vive il suo shader. Solo shader e materiali senza immagini:
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
@@ -29,6 +30,10 @@ static var ultimi_tempi: Dictionary = {}  ## `tempi` dell'ultima preparazione fi
 static var _sorvegliata: bool = false
 static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
+
+## mare, nuvole, effetti, mezzi e piloti già disegnati da quando il gioco è aperto: gli shader sono in `tenute`, e la missione dopo
+## prepara solo ciò che ha di suo. Il cielo (da cui viene la luce) e le isole (ogni mappa ha le sue) si rifanno sempre
+static var gia_visti: Dictionary[String, bool] = {}
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
 var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volta, o in questa)
@@ -252,12 +257,15 @@ func esegui(limite: float = 0.0) -> void:
 		var pronto: Callable = p["fatto"]
 		while pronto.is_valid() and not pronto.call():
 			await get_tree().process_frame
-		for i: int in (0 if p["gruppo"] == &"carica" else 2):   # disegnato: qui si compila
+		for i: int in _fotogrammi(p):   # disegnato: qui si compila
 			await get_tree().process_frame
 		if not is_inside_tree():
 			return
-		if p["gruppo"] != &"carica":   # a ogni passo: aerei dell'hangar e volti si danno il cambio, alla fine ne resterebbe uno solo
+		if p["gruppo"] == &"hangar" or p["chiave"].begins_with("volto:"):   # aerei dell'hangar e volti si danno il cambio: alla fine ne resterebbe uno solo
 			_raccogli_tutto()
+		_togli_di_mezzo()
+		if p["gruppo"] == &"volo":
+			gia_visti[p["chiave"]] = true
 		tempi[p["chiave"]] = (Time.get_ticks_usec() - da) / 1000.0
 		fatto += peso
 		frazione = fatto / totale
@@ -266,6 +274,7 @@ func esegui(limite: float = 0.0) -> void:
 		_hangar.get_parent().remove_child(_hangar)
 		HangarScena.pronto = _hangar
 		_hangar = null
+	_raccogli_tutto()
 	for v: SubViewport in _viste.values():
 		v.queue_free()
 	_viste.clear()
@@ -281,6 +290,13 @@ func esegui(limite: float = 0.0) -> void:
 	frazione = 1.0
 	avanzata.emit(1.0, &"fine")
 	finita.emit()
+
+
+## un modello si vede nel fotogramma stesso in cui lo si aggiunge; particelle, mare e nuvole si muovono solo da quello dopo
+static func _fotogrammi(p: Dictionary) -> int:
+	if p["gruppo"] == &"carica":
+		return 0
+	return 1 if ["mezzo:", "ordigno:", "pilota:"].any(func(c: String) -> bool: return (p["chiave"] as String).begins_with(c)) else 2
 
 
 ## quanto è durata un'attesa e i passi che sono costati di più, in una riga
@@ -392,22 +408,29 @@ func _passi_volo(armi: bool) -> void:
 		_vista(&"volo").add_child(camera)
 		camera.current = true)
 	for nome: StringName in ScenaVolo.PEZZI_MONDO + [&"effetti"]:
-		if ResourceLoader.exists("res://%s/%s.tscn" % [nome, nome]):
+		var serve: bool = armi or nome in [&"cielo", &"isole"] or not gia_visti.has("volo:" + nome)
+		if serve and ResourceLoader.exists("res://%s/%s.tscn" % [nome, nome]):
 			_passo("volo:" + nome, &"volo", _monta.bind(nome))
 	for m: Mezzo in mezzi_da_preparare(_partita):
-		_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
+		if armi or not gia_visti.has("mezzo:%s|%s" % [m.tipo, m.livrea]):
+			_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
 	for squadra: int in squadre_con_pilota(_missione, _partita):
-		_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
+		if armi or not gia_visti.has("pilota:%d" % squadra):
+			_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
 	for tipo: StringName in ordigni_da_preparare(_partita):
+		if not armi and gia_visti.has("ordigno:" + tipo):
+			continue
 		_passo("ordigno:" + tipo, &"volo", func() -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
 			n.position = _davanti(0.0, 20.0)
 			_vista(&"volo").add_child(n))
 	if not armi:
+		_passo("volo:insieme", &"volo", _tutto_insieme)
 		return
 	if ResourceLoader.exists("res://effetti/effetti.tscn"):
-		for tipo: StringName in RicetteScoppi.TUTTE:
-			_passo("scoppio:" + tipo, &"armi", _scoppio.bind(tipo))
+		var scoppi: Array = RicetteScoppi.TUTTE.keys()
+		for i: int in range(0, scoppi.size(), INSIEME):
+			_passo("scoppio:" + scoppi[i], &"armi", _scoppi.bind(scoppi.slice(i, i + INSIEME)))
 		_passo("colpetti", &"armi", func() -> void:
 			for tipo: StringName in RicetteScoppi.COLPETTI:
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
@@ -417,6 +440,7 @@ func _passi_volo(armi: bool) -> void:
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
 	_passo("volo:pioggia", &"volo", func() -> void:
 		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
+		_tutto_insieme()
 		_armi_pronte = true)
 
 
@@ -436,6 +460,24 @@ func _monta(nome: StringName) -> void:
 	for m: StringName in [&"imposta_profilo", &"imposta_camera"]:
 		if n.has_method(m):
 			n.call(m, _profilo if m == &"imposta_profilo" else camera)
+
+
+## ciò che è già stato disegnato si nasconde: se no ogni passo ridisegna mare, isole e mezzi di tutti quelli prima, e aspetta loro.
+## Restano la luce e il cielo, da cui dipendono gli shader degli altri, e gli effetti
+func _togli_di_mezzo() -> void:
+	if _viste.has(&"volo"):
+		for n: Node in _viste[&"volo"].get_children():
+			if n is Node3D and not n is Camera3D and n != _effetti and n.name != &"Cielo":
+				(n as Node3D).visible = false
+
+
+## alla fine tutto insieme, come in battaglia: uno scoppio accanto a un aereo, sopra il mare
+func _tutto_insieme() -> void:
+	for n: Node in _viste[&"volo"].get_children():
+		if n is Node3D:
+			(n as Node3D).visible = true
+	if _effetti != null:
+		_effetti.lancia(&"aereo", _davanti(0.0, 45.0), Vector3.UP, 0.5)
 
 
 func _davanti(x: float, lontano: float, su: float = 0.0) -> Vector3:
@@ -460,8 +502,11 @@ func _pilota(squadra: int) -> void:
 		p.siedi(_davanti(0.0, lontano))
 
 
-func _scoppio(tipo: StringName) -> void:
-	_effetti.lancia(tipo, _davanti(0.0, 90.0), Vector3.UP, 0.5)
+## scoppi diversi nello stesso fotogramma: lo shader è uno solo, e ogni fotogramma in più è attesa
+func _scoppi(tipi: Array) -> void:
+	_effetti.scoppi.svuota()   # quelli di prima sono già stati visti
+	for i: int in tipi.size():
+		_effetti.lancia(tipi[i], _davanti((i - 1.5) * 12.0, 90.0), Vector3.UP, 0.4)
 
 
 func _fumo_e_traccianti() -> void:
