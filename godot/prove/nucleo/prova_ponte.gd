@@ -115,9 +115,13 @@ func prova_decollo() -> void:
 		var r: Rullaggio = b.giocatore.modello as Rullaggio
 		var corsa: float = INF
 		var basso: float = INF
+		var strappo: float = 0.0
 		var e: Array[Evento] = []
+		_tieni(b, 0.017, 0.5)
 		for i: int in 60 * 14:
+			var prima: Vector3 = b.giocatore.vel
 			e.append_array(_tieni(b, 0.017, 0.5))
+			strappo = maxf(strappo, (b.giocatore.vel - prima).length())
 			if is_inf(corsa) and r.sopra > 0.05:
 				corsa = da - _da_bordo(b).z
 			basso = minf(basso, b.giocatore.pos.y)
@@ -125,6 +129,7 @@ func prova_decollo() -> void:
 		uguale(_quanti(e, Evento.Tipo.DECOLLO, &"ponte"), 1, "%s: un DECOLLO solo" % tipo)
 		uguale(_primo(e, Evento.Tipo.DECOLLO).da, b.per_nave[&"cv"].id, "%s: da quella nave" % tipo)
 		verifica(b.giocatore.vivo and basso > 17.0 and b.giocatore.modello is VoloArcade and not b.giocatore.a_terra, "%s: e vola" % tipo)
+		verifica(strappo < 2.5, "%s: il distacco non dà strappi (%.1f m/s in un passo)" % [tipo, strappo])
 		nota("%s carico, 25 nodi: corsa %.0f m" % [tipo, corsa])
 
 
@@ -149,7 +154,13 @@ func prova_decollo_da_nave_ferma() -> void:
 	uguale(_quanti(_tieni(b, 20.0, 0.5), Evento.Tipo.DECOLLO), 1, "dall'ultimo ha il ponte che gli serve")
 	b = _apri(_dal_ponte("tbf", 0, 0.0))
 	b.mondo.vento = Vector3(-NODI * Navigazione.NODO, 0.0, 0.0)
-	uguale(_quanti(_tieni(b, 20.0, 0.5), Evento.Tipo.DECOLLO), 1, "col vento in prua parte anche da ferma")
+	var r: Rullaggio = b.giocatore.modello as Rullaggio
+	var da: float = r.z
+	for i: int in 60 * 20:
+		_tieni(b, 0.017, 0.5)
+		if r.sopra > 0.05:
+			break
+	vicino(da - r.z, 139.0, 8.0, "col vento in prua parte anche da ferma, con la stessa corsa che a 25 nodi")
 
 
 func prova_bordo_e_isola() -> void:
@@ -172,6 +183,7 @@ func prova_bordo_e_isola() -> void:
 		e = _tieni(b, 3.0, 0.0, false)
 		uguale(b.giocatore.vivo, corre < 20.0, "contro l'isola a %.0f m/s" % corre)
 		uguale(_quanti(e, Evento.Tipo.ESPLOSIONE), 0 if corre < 20.0 else 1, "a %.0f m/s" % corre)
+		verifica(_da_bordo(b).x < 6.5 and _da_bordo(b).x > 4.0, "a %.0f m/s non ci passa attraverso (%.1f)" % [corre, _da_bordo(b).x])
 
 
 ## chi parte prima del suo turno trova un compagno davanti: piano ci si ferma dietro, di corsa sono perduti tutti e due
@@ -295,7 +307,7 @@ func prova_senza_ruote_niente_ponte() -> void:
 	uguale([_quanti(e, Evento.Tipo.TOCCO), _quanti(e, Evento.Tipo.AGGANCIO), b.giocatore.vivo], [0, 0, false], "a ruote su ci si schianta sul ponte")
 
 
-## arriva sul punto di contatto con la discesa, il lato e l'inclinazione che si vogliono
+## arriva sul punto di contatto con la discesa, il lato e l'inclinazione che si vogliono: la battaglia, gli eventi, a quanto correva sul ponte
 func _tocco(scende: float, storto: float = 0.0, bancata: float = 0.0, tipo: String = "sbd") -> Array:
 	var b: Battaglia = _apri(_missione([], {"navi": [_cv()], "giocatore": {"tipo": tipo, "parte": "usa", "ruolo": "picchiatore", "pos": [-300, 60, 0], "rotta": 90, "velocita": 44}}))
 	var a: Aereo = b.giocatore
@@ -306,18 +318,22 @@ func _tocco(scende: float, storto: float = 0.0, bancata: float = 0.0, tipo: Stri
 	a.carrello = 1.0
 	a.pos = p.punto(p.corsia, p.contatto, Rullaggio.ruote(a.tipo) + 0.01)
 	var m: VoloArcade = a.modello as VoloArcade
-	var giu: float = scende / 44.0
-	a.assetto = Ponte.verso(PI / 2.0 + storto) * Quaternion(Vector3.RIGHT, -asin(giu)) * Quaternion(Vector3.BACK, -bancata)
+	var giu: float = asin(scende / 44.0)
+	# il muso non è mai troppo basso di suo: a decidere dev'essere la discesa
+	a.assetto = Ponte.verso(PI / 2.0 + storto) * Quaternion(Vector3.RIGHT, -minf(giu, 0.2)) * Quaternion(Vector3.BACK, -bancata)
 	a.tas = 44.0
 	m.inizia(a)
-	m.speso = 0.0
+	m.dy = -sin(giu)
 	var e: Array[Evento] = []
+	var corre: float = -1.0
 	for i: int in 90:
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1
 		e.append_array(b.eventi)
-	return [b, e]
+		if corre < 0.0 and _quanti(b.eventi, Evento.Tipo.TOCCO) > 0:
+			corre = Rullaggio.velocita_a_terra(a)
+	return [b, e, corre]
 
 
 func prova_tocco_duro_e_storto() -> void:
@@ -330,6 +346,7 @@ func prova_tocco_duro_e_storto() -> void:
 		var a: Aereo = (r[0] as Battaglia).giocatore
 		uguale([a.vivo, a.vivo and a.salute >= 1.0], [c[3], c[4]], "%s (salute %.2f)" % [c[5], a.salute])
 		uguale(_quanti(r[1], Evento.Tipo.TOCCO, &"ponte"), int(c[3]), "%s: TOCCO solo se le ruote reggono" % c[5])
+	vicino(_tocco(2.0)[2], 44.0 - NODI * Navigazione.NODO, 1.0, "sul ponte corre meno che nell'aria: la nave scappa")
 	var p51: Array = _tocco(2.0, 0.0, 0.0, "p51")
 	uguale([_quanti(p51[1], Evento.Tipo.AGGANCIO), _quanti(p51[1], Evento.Tipo.TOCCO, &"mancato")], [0, 1], "un aereo di terra non ha il gancio")
 
