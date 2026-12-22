@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
 const VERSIONE_REGOLE: int = 1
+## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
+const FORMATI: Array[int] = [1, 2]
 const DT: float = 1.0 / 60.0
 
 var seme: int = 1

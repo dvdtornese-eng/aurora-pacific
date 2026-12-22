@@ -225,6 +225,7 @@ export function verifica(m, testi, scheda) {
   const [minimo, massimo] = m.durata_prevista_s, per = chi => partite.find(p => p.chi === chi);
   for (const chi of ['fermo', 'medio', 'bravo', 'abbattuto']) if (!per(chi)) { no(`nel copione manca il giocatore «${chi}»`); return { guai, partite }; }
   if (per('fermo').esito !== 'sconfitta') no('chi non fa niente deve perdere');
+  for (const [o, stato] of Object.entries(per('fermo').obiettivi)) if (stato === 'riuscito') no(`l'obiettivo «${o}» riesce anche a chi non fa niente`);
   if (per('abbattuto').esito !== 'sconfitta') no('chi viene abbattuto deve perdere');
   for (const c of ['medio', 'bravo']) if (per(c).esito !== 'vittoria') no(`il giocatore ${c} deve vincere, invece: ${per(c).esito}`);
   if (!per('bravo').stelle.every(Boolean)) no('il giocatore bravo deve prendere tre stelle');
@@ -233,6 +234,8 @@ export function verifica(m, testi, scheda) {
   const sentite = new Set(partite.flatMap(p => p.radio.filter(r => !r.persa).map(r => r.chiave)));
   for (const k of new Set(partite.flatMap(p => p.radio.map(r => r.chiave)))) if (!sentite.has(k)) no(`la battuta ${k} non si sente mai: arriva sempre tardi`);
   for (const o of m.obiettivi) if (!partite.some(p => p.obiettivi[o.id] === 'riuscito')) no(`l'obiettivo «${o.id}» non riesce a nessuno`);
+  for (const [chi, attesi] of Object.entries(COPIONI[m.id].attesi ?? {})) for (const [o, stato] of Object.entries(attesi))   // il gesto della missione conta davvero: chi non lo fa non riesce
+    if (per(chi)?.obiettivi[o] !== stato) no(`${chi}: l'obiettivo «${o}» doveva essere ${stato}, invece è ${per(chi)?.obiettivi[o]}`);
   for (const p of partite) for (const [domanda, risposte] of Object.entries(COPIONI[m.id].risposte ?? {}))   // chi fa una domanda alla radio riceve sempre una risposta, e una sola
     if (!p.mai.includes(domanda) && risposte.filter(r => !p.mai.includes(r)).length !== 1) no(`${p.chi}: a «${domanda}» non risponde una sola voce`);
   for (const p of partite) {

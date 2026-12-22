@@ -1,7 +1,7 @@
 extends Prova
 ## L'ambiente di una missione: mappa, sole vero, mare aperto; e la terra della simulazione uguale a quella disegnata.
 
-const MISSIONE: Dictionary = { "id": "x", "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] } }
+const MISSIONE: Dictionary = { "id": "x", "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] } }
 
 
 func prova_ora_e_sole_veri() -> void:
@@ -20,6 +20,16 @@ func prova_mappe() -> void:
 	uguale(AmbienteMissione.mappa({ "ambiente": { "mappa": "mare" } }), "", "mare aperto")
 	for id: StringName in Campagna.giocabili():
 		verifica((Campagna.missione(id)["ambiente"] as Dictionary).has("mappa"), "%s dichiara la mappa" % id)
+
+
+func prova_solo_missioni_pronte() -> void:
+	var pronte: Array[StringName] = AmbienteMissione.giocabili()
+	verifica(pronte.has(&"op3-m1") and pronte.has(&"op3-m3"), "ci sono Midway e il mare aperto")
+	for id: StringName in Campagna.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		var terra: String = (m["ambiente"] as Dictionary)["mappa"]
+		var c_e: bool = terra == "mare" or FileAccess.file_exists(MondoSim.MAPPE % [terra, "json"])
+		uguale(pronte.has(id), c_e and int(m["formato"]) in Partita.FORMATI, "%s nel menu solo se pronta" % id)
 
 
 func prova_la_stessa_terra() -> void:

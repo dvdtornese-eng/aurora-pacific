@@ -51,6 +51,14 @@ extends Resource
 @export var bagliore: bool = true
 @export var profondita_campo: bool = false
 
+@export_group("Mezzi")
+## a quale parte della distanza scritta nella scheda (`lontano_da`) si passa al modello da lontano: su uno schermo piccolo prima
+@export_range(0.1, 1.5) var mezzi_dettaglio: float = 1.0
+## quanti pixel di errore si accettano prima di usare più triangoli (semplificazione automatica di Godot)
+@export_range(0.5, 4.0) var mezzi_errore_px: float = 1.0
+## anche alettoni, flap, timoni e ruote fanno ombra; falso = solo il corpo
+@export var mezzi_ombre_fini: bool = true
+
 @export_group("Effetti")
 @export var particelle_max: int = 4000
 @export_range(0.0, 1.0) var particelle_densita: float = 1.0

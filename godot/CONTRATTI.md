@@ -59,7 +59,7 @@ I numeri della scena hanno precisione singola: lontano dallo zero la cabina trem
 
 Il percorso del giocatore (menu, briefing, volo, debriefing) lo tiene `avvio/principale.gd`. Una schermata dell'interfaccia (`interfaccia/menu.tscn`, `briefing.tscn`, `debriefing.tscn`, `hangar.tscn`) chiede con il segnale `chiede(azione, dati)`: `gioca {missione, difficolta}`, `vola`, `riprova`, `menu`, `vai {scena}`, `esci`; riceve, se ce l'ha, `imposta_missione(dati)` e `imposta_esito(partita)`. Il passaggio al nero e il caricamento li fa il principale. Una missione sono due file: `dati/campagna/missioni/<id>.json` e, se c'è, il filmato d'apertura `dati/campagna/filmati/<id>.json`.
 
-Ciò che gli strumenti a schermo leggono da `Aereo`: `salute` (1 intero, 0 perso), `munizioni` (parte rimasta da 0 a 1, `-1` = infinite: la barra non si mostra), `carico_rimasto` (bombe, razzi o siluri ancora appesi). Li scrive solo il nucleo. `ComandiVolo.freni_picchiata` è un comando come gli altri e finisce nella registrazione. Il menu mostra solo le missioni con un `formato` che il motore sa leggere.
+Ciò che gli strumenti a schermo leggono da `Aereo`: `salute` (1 intero, 0 perso), `munizioni` (parte rimasta da 0 a 1, `-1` = infinite: la barra non si mostra), `carico_rimasto` (bombe, razzi o siluri ancora appesi). Li scrive solo il nucleo. `ComandiVolo.freni_picchiata` è un comando come gli altri e finisce nella registrazione. Il menu mostra solo `AmbienteMissione.giocabili()`: missioni con un `formato` che il motore sa leggere (`Partita.FORMATI`) e con la loro mappa.
 
 **Un pezzo che manca non rompe niente**: così ognuno consegna quando è pronto.
 
@@ -69,7 +69,7 @@ Le quote del terreno sono dati, non il risultato di uno shader. Per ogni teatro:
 
 Le onde si vedono ma **non decidono**: per la simulazione il mare è a quota 0. Il moto della nave sull'onda lunga lo calcola il nucleo (sul ponte si atterra), il mare le si disegna attorno.
 
-`Battaglia.prepara` chiama `mondo.apri(ambiente.mappa)`; piste e punti sono in `mondo.mappa`. Ora, tempo, vento e mappa li stabilisce la missione e li mette `avvio/ambiente.gd`: con `data` e `fuso` in `ambiente` il sole sta all'altezza vera di quel giorno in quel posto. Una mappa che non esiste («mare») vuol dire mare aperto, senza `isole/`.
+`Battaglia.prepara` chiama `mondo.apri(ambiente.mappa)`; piste e punti sono in `mondo.mappa`. Ora, tempo, vento e mappa li stabilisce la missione e li mette `avvio/ambiente.gd`: con `data`, `fuso`, `lat` e `lon` in `ambiente` il sole sta all'altezza vera di quel giorno in quel posto. Una mappa che non esiste («mare») vuol dire mare aperto, senza `isole/`.
 
 ## 7. Modelli
 
@@ -79,7 +79,7 @@ Le onde si vedono ma **non decidono**: per la simulazione il mare è a quota 0. 
 - **Meccanismi** come animazioni nel file: `carrello` (inizio = su, fine = giù), `gancio`, `ali_piegate`, `tettuccio`.
 - **Pezzi che si staccano**: `Pezzo_ala_sx`, `Pezzo_ala_dx`, `Pezzo_coda`; gli stessi nomi che usa `Evento.PEZZO_PERSO`, senza `Pezzo_`.
 - **I `.glb` non contengono immagini**: solo geometria, nomi, animazioni e materiali col loro nome. Le texture stanno accanto e le mette `mezzi/viste/vestito.gd`, piene o a metà misura secondo il dispositivo. Il nome del materiale dice il file: «vernice» → `<id>_colore|_orm|_normali.webp`; qualunque altro nome → `<id>_<materiale>_<mappa>.webp`; «vetro» non ha immagini; «lontano» ha solo `<id>_lontano_colore.webp`. Con `_telefono` in fondo la versione a metà misura; con `<id>_<livrea>_colore.webp` un'altra livrea. `orm` = occlusione, ruvidità, metallo.
-- `<id>.tscn`: un `Node3D` con due figli, `Vicino` e `Lontano`. La distanza del cambio è `lontano_da` nella scheda.
+- `<id>.tscn`: un `Node3D` con due figli, `Vicino` e `Lontano`. La distanza del cambio è `lontano_da` nella scheda. Un **edificio** ha in più `Rovina`, lo stesso edificio dopo le bombe (forma e texture bruciate): `VistaTerra` lo mostra al posto degli altri due quando il mezzo non è più `vivo`. Lo zero di edifici e mezzi di terra è a livello del suolo, al centro della pianta; il muso o l'ingresso guarda verso −z.
 - `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `scatola` [angolo minimo, angolo massimo] rispetto allo zero del modello; `punti` in metri: `occhi` (ci siede il pilota), `bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
 
 - **Texture compresse per la scheda grafica**: nel file `.import` `compress/mode=2`, per le normali anche `compress/normal_map=1`. Quelle estratte da un `.glb` nascono senza, e pesano cinque volte tanto: il controllo le ferma. Chi ha una ragione la scrive nel suo `RISORSE.json`, campo `senza_compressione`.
@@ -91,6 +91,8 @@ Un aereo dall'originale di Meshy: `strumenti/modelli/prepara_aereo.py` con una r
 | Aereo del giocatore | 120.000 | 60.000 | 3.000 |
 | Altro aereo | 40.000 | 15.000 | 1.500 |
 | Nave grande | 150.000 | 50.000 | 6.000 |
+| Edificio (la rovina uguale) | 25.000 | 12.000 | 800 |
+| Cannone, veicolo | 20.000 | 10.000 | 600 |
 
 Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
 
