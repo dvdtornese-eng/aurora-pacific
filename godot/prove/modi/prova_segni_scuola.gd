@@ -58,6 +58,11 @@ func prova_davanti_rossi_poi_verdi() -> void:
 			uguale(segni.barra.quanto, 1.0, "«%s» fatto: la barra è piena" % id)
 			uguale(segni.aiuto.gesto, "", "«%s» fatto: il gesto non si mostra più" % id)
 			verifica(segni.aiuto.coriandoli() > 0, "«%s» fatto: coriandoli" % id)
+			var sopra: int = 0
+			for x: int in 8:
+				sopra = maxi(sopra, segni.aiuto.coriandoli_sopra(segni.riquadro()))
+				await radice.get_tree().process_frame
+			uguale(sopra, 0, "«%s» fatto: i coriandoli non coprono «BRAVO!»" % id)
 	for id: String in ["sinistra", "destra", "su", "giu", "turbo", "schivata"]:
 		verifica(visti.has(id + "0") and visti.has(id + "1"), "«%s»: rosso se non si fa niente, verde mentre lo si fa" % id)
 		verifica(float(barre.get(id, 0.0)) > 0.2, "«%s»: facendolo la barra sale (%.2f)" % [id, float(barre.get(id, 0.0))])

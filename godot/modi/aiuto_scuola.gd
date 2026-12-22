@@ -46,18 +46,29 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## il gesto è riuscito: coriandoli da qui
-func scoppia(da: Vector2) -> void:
+## il gesto è riuscito: coriandoli dai due fianchi del riquadro e verso fuori, così la scritta resta leggibile
+func scoppia(riquadro: Rect2) -> void:
 	var colori: Array[Color] = [VERDE, TemaUI.AMBRA, TemaUI.CREMA, TemaUI.CIELO]
 	for i: int in CORIANDOLI:
-		var a: float = _caso.randf_range(0.0, TAU)
+		var lato: float = -1.0 if i % 2 == 0 else 1.0
+		var da: Vector2 = riquadro.get_center() + Vector2(lato * riquadro.size.x * 0.5, _caso.randf_range(-0.5, 0.5) * riquadro.size.y)
+		var a: float = _caso.randf_range(-1.25, 0.5)      # in su o poco in giù, mai verso l'interno
 		var v: float = _caso.randf_range(90.0, 330.0) * punto
-		_coriandoli.append({"p": da, "vel": Vector2(cos(a), sin(a) - 0.6) * v, "colore": colori[i % colori.size()],
+		_coriandoli.append({"p": da, "vel": Vector2(lato * cos(a), sin(a)) * v, "colore": colori[i % colori.size()],
 			"giro": a, "ruota": _caso.randf_range(-9.0, 9.0), "vita": VITA * _caso.randf_range(0.6, 1.0)})
 
 
 func coriandoli() -> int:
 	return _coriandoli.size()
+
+
+## quanti coriandoli stanno sopra il riquadro: la scritta deve restare libera
+func coriandoli_sopra(riquadro: Rect2) -> int:
+	var quanti: int = 0
+	for c: Dictionary in _coriandoli:
+		if riquadro.has_point(c["p"]):
+			quanti += 1
+	return quanti
 
 
 func _draw() -> void:

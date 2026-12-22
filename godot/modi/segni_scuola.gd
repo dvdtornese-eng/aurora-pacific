@@ -140,9 +140,14 @@ func _process(delta: float) -> void:
 	if riuscito:
 		SuoniUI.suona(&"conferma")
 		_salto = 1.0
-		aiuto.scoppia(_targa.position + _targa.size / 2.0)
+		aiuto.scoppia(_targa.get_rect().grow_individual(_targa.size.x * 0.11, 0.0, _targa.size.x * 0.11, 0.0))   # il riquadro appena gonfiato
 	_targa.pivot_offset = _targa.size / 2.0
 	_targa.scale = Vector2.ONE * (1.0 + 0.22 * _salto)
+
+
+## dove sta la scheda del passo sullo schermo
+func riquadro() -> Rect2:
+	return _targa.get_rect()
 
 
 ## quanto è stato fatto del passo, da 0 a 1: l'angolo che resta, il tempo tenuto, i bersagli caduti, la strada verso casa
