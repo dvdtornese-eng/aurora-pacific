@@ -41,6 +41,11 @@ const terna = v => Array.isArray(v) && v.length === 3 && v.every(numero);
 const lista = v => Array.isArray(v) ? v : [v];
 export const testoIntero = (t, lingua) => t?.frasi ? t.frasi.map(f => f[lingua] ?? '').join(' ') : t?.[lingua];
 
+/** Chi va fermato, letto dalle condizioni: come `_da_fermare` in interfaccia/hud/obiettivi.gd. */
+export const daFermare = c => !c ? [] : [
+  ...(['attivi', 'abbattuti'].includes(c.tipo) || (c.tipo === 'vivi' && c.al_massimo !== undefined) ? lista(c.gruppo) : []),
+  ...(Array.isArray(c.di) ? c.di.flatMap(daFermare) : [])];
+
 /** Tutti gli errori di una missione: campi sconosciuti o mancanti, riferimenti a cose che non esistono, luoghi impossibili, testi. */
 export function controllaMissione(m, testi, scheda, operazione) {
   const guai = [];
@@ -178,6 +183,25 @@ export function controllaMissione(m, testi, scheda, operazione) {
   }
   for (const g of m.gruppi) if (Boolean(g.in_attesa) !== entrati.has(g.id)) no(`gruppo ${g.id}`, '«in_attesa» e l\'azione «entra» vanno insieme');
   for (const o of m.obiettivi) for (const k of ['quando', 'riesce', 'fallisce']) if (o[k]) voce('condizioni', o[k], `obiettivo ${o.id}`); else if (k !== 'quando') no(`obiettivo ${o.id}`, `manca «${k}»`);
+  // in volo gli ordini arrivano solo dalla radio: ogni obiettivo dice che cosa segnare, o perché non c'è niente da segnare
+  const segni = (elenco, dove) => {
+    for (const x of elenco ?? []) {
+      const v = typeof x === 'string' ? { cosa: x } : x;
+      for (const k of Object.keys(v)) if (!['cosa', 'dopo', 'attesa_s', 'fino', 'col_carico', 'nascosto', 'casa'].includes(k)) no(dove, `campo «${k}» sconosciuto`);
+      if (!['*nave', '*terra'].includes(v.cosa) && (v.cosa === 'giocatore' || !TIPI.luogo(v.cosa))) no(dove, `«${v.cosa}» non c'è nella missione`);
+      for (const k of ['dopo', 'fino']) if (v[k] !== undefined && !TIPI.innesco(v[k])) no(dove, `l'innesco «${v[k]}» non esiste`);
+      if (v.attesa_s !== undefined && !(v.attesa_s > 0 && v.dopo)) no(dove, 'attesa_s vuole un numero e «dopo»');
+      if (v.nascosto && !m.gruppi.some(g => g.id === v.cosa && g.visto_come)) no(dove, `«${v.cosa}» non è nascosto: basta il nome`);
+    }
+  };
+  segni(m.segna, 'segna');
+  for (const o of m.obiettivi) {
+    segni(o.segna, `obiettivo ${o.id}, segna`); segni(o.poi, `obiettivo ${o.id}, poi`);
+    const mostra = (o.segna ?? daFermare(o.riesce)).length > 0;
+    if (!mostra && !o.senza_segno) no(`obiettivo ${o.id}`, 'niente da segnare a schermo: chi gioca non sa dove andare. Serve «segna», oppure «senza_segno» con il motivo');
+    if (mostra && o.senza_segno) no(`obiettivo ${o.id}`, '«senza_segno» e «segna» insieme');
+    if (o.senza_segno && o.genere === 'principale') no(`obiettivo ${o.id}`, 'il principale deve avere sempre qualcosa da segnare');
+  }
   for (const k of ['vittoria', 'sconfitta']) { voce('condizioni', m.esito[k].se, k); if (!(m.esito[k].attesa_s >= 0)) no(k, 'manca l\'attesa'); }
   m.stelle.forEach((s, i) => voce('condizioni', s.se, `stella ${i + 1}`));
   if (m.stelle.length !== 3) no('stelle', 'devono essere tre');
