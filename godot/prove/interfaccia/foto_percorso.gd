@@ -1,0 +1,128 @@
+extends Node
+## Le foto del percorso (menu, briefing, debriefing, hangar) nei cinque formati, con l'area sicura dell'iPhone.
+##   godot --path godot res://prove/interfaccia/foto_percorso.tscn -- [--formati=390x844,844x390] [--cartella=/tmp/foto-percorso]
+## La carriera è usa e getta (user://foto_carriera): i salvataggi veri non si toccano.
+
+## formato -> pixel per punto nella foto
+const SCALE: Dictionary = {"390x844": 2.0, "844x390": 2.0, "820x1180": 1.0, "1180x820": 1.0, "1440x900": 1.0}
+
+var _cartella: String = "/tmp/foto-percorso"
+
+
+func _ready() -> void:
+	var formati: PackedStringArray = PackedStringArray(SCALE.keys())
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--formati="):
+			formati = a.get_slice("=", 1).split(",")
+		elif a.begins_with("--cartella="):
+			_cartella = a.get_slice("=", 1)
+	DirAccess.make_dir_recursive_absolute(_cartella)
+	Impostazioni.salva_su_disco = false
+	preload("res://prove/interfaccia/comune_conto.gd").svuota("user://foto_carriera")
+	Archivio.apri(ServizioLocale.new("user://foto_carriera"))
+	for f: String in formati:
+		await _formato(f)
+	get_tree().quit()
+
+
+func _formato(f: String) -> void:
+	var k: float = SCALE[f]
+	var v: SubViewport = SubViewport.new()
+	v.size = Vector2i(Vector2(f.get_slice("x", 0).to_int(), f.get_slice("x", 1).to_int()) * k)
+	v.own_world_3d = true
+	v.msaa_3d = Viewport.MSAA_4X
+	v.render_target_update_mode = SubViewport.UPDATE_DISABLED   # si disegna solo lo scatto: senza GPU la voce non resta indietro
+	add_child(v)
+	KitMenu.punto_finto = k
+	KitMenu.sicura_finta = AiutoMenu.FORMATI[f]
+	var telefono: bool = f == "390x844" or f == "844x390"
+
+	_lingua("it")
+	var m: Node = await _apri(v, "menu", 2.5)
+	await _scatta(v, f, "1-menu")
+	(m as MenuPrincipale).apri_voce(&"campagna")
+	await _scatta(v, f, "2-missioni", 0.6)
+	_chiudi(m)
+
+	var b: SchermataBriefing = await _apri(v, "briefing", 0.1, &"op3-m1") as SchermataBriefing
+	await _scatta(v, f, "3-briefing-parla", 3.0)
+	if telefono:
+		b.mostra_scheda(&"ordini")
+		await _scatta(v, f, "3-briefing-ordini", 0.4)
+		b.mostra_scheda(&"testo")
+	_chiudi(b)
+	_lingua("de")
+	b = await _apri(v, "briefing", 0.1, &"op3-m1") as SchermataBriefing
+	b.salta()
+	await _scatta(v, f, "3-briefing-testo-de", 1.5)
+	_chiudi(b)
+	_lingua("it")
+	b = await _apri(v, "briefing", 0.1, &"op3-m3") as SchermataBriefing
+	await _scatta(v, f, "3-briefing-muto", 1.5)
+	_chiudi(b)
+
+	var d: SchermataDebriefing = await _debriefing(v, &"vittoria", &"op3-m1")
+	await _scatta(v, f, "5-vittoria-parla", 3.0)
+	_chiudi(d)
+	_lingua("de")
+	d = await _debriefing(v, &"vittoria", &"op3-m1")
+	d.salta()
+	await _scatta(v, f, "5-vittoria-testo-de", 2.5)
+	_chiudi(d)
+	_lingua("it")
+	d = await _debriefing(v, &"sconfitta", &"op3-m2")
+	await _scatta(v, f, "6-sconfitta", 2.5)
+	_chiudi(d)
+	if f == "390x844":
+		_lingua("ja")
+		b = await _apri(v, "briefing", 0.1, &"op3-m1") as SchermataBriefing
+		await _scatta(v, f, "3-briefing-ja", 3.0)
+		_chiudi(b)
+		d = await _debriefing(v, &"vittoria", &"op3-m2")
+		await _scatta(v, f, "5-vittoria-ja", 2.5)
+		_chiudi(d)
+		_lingua("it")
+
+	m = await _apri(v, "menu", 2.0)
+	await _scatta(v, f, "7-menu-con-stelle")
+	(m as MenuPrincipale).apri_voce(&"pilota")
+	await _scatta(v, f, "8-pilota", 0.6)
+	_chiudi(m)
+	var h: Node = await _apri(v, "hangar", 2.5)
+	await _scatta(v, f, "9-hangar")
+	_chiudi(h)
+	v.queue_free()
+
+
+func _lingua(l: String) -> void:
+	Impostazioni.scrivi("gioco/lingua", l)
+
+
+func _apri(v: SubViewport, quale: String, attesa: float, missione: StringName = &"") -> Node:
+	var s: Node = (load("res://interfaccia/%s.tscn" % quale) as PackedScene).instantiate()
+	v.add_child(s)
+	if missione != &"":
+		s.call(&"imposta_missione", Campagna.missione(missione))
+	await get_tree().create_timer(attesa).timeout
+	return s
+
+
+func _debriefing(v: SubViewport, esito: StringName, missione: StringName) -> SchermataDebriefing:
+	var d: SchermataDebriefing = await _apri(v, "debriefing", 0.1, missione) as SchermataDebriefing
+	d.imposta_esito(PartitaPercorso.finita_cosi(esito))
+	return d
+
+
+func _chiudi(n: Node) -> void:
+	n.get_parent().remove_child(n)
+	n.queue_free()
+
+
+func _scatta(v: SubViewport, formato: String, nome: String, attesa: float = 0.0) -> void:
+	if attesa > 0.0:
+		await get_tree().create_timer(attesa).timeout
+	for i: int in 2:
+		v.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+	v.get_texture().get_image().save_png("%s/%s_%s.png" % [_cartella, nome, formato])
+	print("foto ", nome, " ", formato)

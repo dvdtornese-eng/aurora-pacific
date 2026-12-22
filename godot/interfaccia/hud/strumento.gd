@@ -4,6 +4,8 @@ extends "res://interfaccia/hud/pezzo.gd"
 var tipo: StringName = &"kmh"   ## kmh, motore, alt
 var valore: int = -1            ## km/h, percento o metri: si ridisegna solo quando cambia
 var rosso: bool = false         ## potenza d'emergenza
+var grande: bool = false        ## altimetro in picchiata: il numero a tutto quadrante
+var pericolo: bool = false      ## altimetro: troppo vicino al suolo, la ghiera si accende
 
 
 func _init() -> void:
@@ -12,10 +14,32 @@ func _init() -> void:
 
 
 func metti(v: int, r: bool = false) -> void:
-	if v != valore or r != rosso:
+	# rotto: lancette ferme dov'erano
+	if guasto < 0.0 and (v != valore or r != rosso):
 		valore = v
 		rosso = r
 		queue_redraw()
+
+
+func metti_picchiata(in_picchiata: bool, troppo_basso: bool) -> void:
+	if in_picchiata != grande or troppo_basso != pericolo:
+		grande = in_picchiata
+		pericolo = troppo_basso
+		queue_redraw()
+
+
+## il riquadro del numero, in punti del pezzo: resta sempre dritto e dentro il quadrante
+func riquadro_numero() -> Rect2:
+	var c: Vector2 = dim() / 2.0
+	var r: float = dim().x / 2.2
+	var corpo: int = (20 if r < 34.0 else 24) if grande else (13 if r < 34.0 else 15)
+	var l: float = largo(_testo(), corpo, TemaUI.titoli()) + (9.0 if grande else 7.0)
+	var y: float = c.y if grande else c.y + r * 0.56
+	return Rect2(c.x - l / 2.0, y - corpo * 0.6, l, corpo * 1.2)
+
+
+func _testo() -> String:
+	return str(maxi(0, valore)) + ("%" if tipo == &"motore" else "")
 
 
 func _p(c: Vector2, a: float, r: float) -> Vector2:
@@ -75,12 +99,16 @@ func _draw() -> void:
 			_lancetta(c, fmod(v, 1000.0) / 1000.0 * TAU, r * 0.84, r * 0.18, r * 0.05, TemaUI.LANCETTA)
 	disco(c, r * 0.09, OTTONE)
 	disco(c, r * 0.035, TemaUI.QUADRANTE)
-	# la finestrella col numero
-	var testo: String = str(int(v)) + ("%" if tipo == &"motore" else "")
-	var corpo: int = 13 if r < 34.0 else 15
-	var l: float = largo(testo, corpo, TemaUI.titoli()) + 7.0
-	var box: Rect2 = Rect2(c.x - l / 2.0, c.y + r * 0.56 - corpo * 0.6, l, corpo * 1.2)
+	# la finestrella col numero (rotto: resta buia)
+	var box: Rect2 = riquadro_numero()
 	rett(box, Color(0.015, 0.02, 0.02, 0.95))
-	rett(box, TemaUI.OTTONE_SCURO, false, 1.0)
-	scritta(testo, box.get_center(), corpo, TemaUI.ROSSO if rosso else CREMA, l, null, false)
+	rett(box, TemaUI.ROSSO if pericolo else TemaUI.OTTONE_SCURO, false, 2.0 if pericolo else 1.0)
+	if guasto < 0.0 or lampo():
+		scritta(_testo(), box.get_center(), roundi(box.size.y / 1.2), TemaUI.ROSSO if rosso or pericolo else (Color.WHITE if grande else CREMA), box.size.x, null, false)
 	arco(c, r * 0.9, PI * 1.05, PI * 1.45, Color(1, 1, 1, 0.07), r * 0.12)   # il riflesso del vetro
+	if pericolo:
+		anello(c, r * 1.05, TemaUI.ROSSO, r * 0.11)
+	if guasto >= 0.0:
+		if not lampo():
+			disco(c, r, Color(0, 0, 0, 0.34))
+		incrinature(c, r)
