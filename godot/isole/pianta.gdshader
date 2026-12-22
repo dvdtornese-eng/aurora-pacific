@@ -156,12 +156,13 @@ void fragment() {
 
 void light() {
 	float d = dot(NORMAL, LIGHT);
-	float diffusa = clamp(d * 0.75 + 0.25, 0.0, 1.0);
-	float attraverso = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * 0.3;
+	// una chioma non ha un lato nero: la luce filtra fra le foglie e, controluce, le accende (gli alberi di Oahu al mattino erano macchie nere)
+	float diffusa = clamp(d * 0.55 + 0.45, 0.0, 1.0);
+	float attraverso = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * 0.45;
 	if (casuarina) {
 		// aghi sottili: la luce li attraversa e non c'è mai un lato nero
 		diffusa = clamp(d * 0.45 + 0.55, 0.0, 1.0);
-		attraverso *= 2.2;
+		attraverso *= 1.45;
 	}
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
 	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
