@@ -133,7 +133,10 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		return attacco
 	# 1. il pallino dell'anticipo: è un bersaglio vero, a tiro
 	var a: Dictionary = _cerca(visto, Segni.Specie.ANTICIPO)
-	if not a.is_empty():
+	# con un bombardiere non si va a caccia: se il segno ambra porta altrove si va là (op2-m1, 22/12: un B-25 dietro a un caccia per sei minuti)
+	var va_altrove: bool = Sessione.partita != null and Sessione.partita.giocatore.ruolo != &"caccia" \
+		and not (_cerca(visto, Segni.Specie.LUOGO).is_empty() and _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty())
+	if not a.is_empty() and (not va_altrove or not _cerca(visto, Segni.Specie.OBIETTIVO, a["id"]).is_empty()):
 		var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, a["id"])
 		distanza = r.get("dist", -1.0)
 		if a["id"] != _dietro_a or distanza < 500.0:
@@ -153,7 +156,7 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	# 2. l'obiettivo sullo schermo (ambra), poi un riquadro qualsiasi
 	for specie: int in [Segni.Specie.OBIETTIVO, Segni.Specie.RIQUADRO, Segni.Specie.LUOGO, Segni.Specie.PUNTO]:
 		var o: Dictionary = _cerca(visto, specie)
-		if o.is_empty() or (specie == Segni.Specie.PUNTO and not _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty()):
+		if o.is_empty() or (va_altrove and specie == Segni.Specie.RIQUADRO) or (specie == Segni.Specie.PUNTO and not _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty()):
 			continue                                      # un puntino lontano non vale una freccia ambra
 		var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, o["id"])
 		distanza = maxf(r.get("dist", -1.0), o["dist"])

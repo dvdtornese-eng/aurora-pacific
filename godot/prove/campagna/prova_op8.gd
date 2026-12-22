@@ -48,6 +48,7 @@ func prova_op8_g1_la_prima_ondata() -> void:
 	for id: StringName in [&"bravo", &"passati", &"scartati"]:
 		verifica(b.storia.scattati.has(id), "op8-g1: chi resta col capo passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"perso"), "op8-g1: chi resta col capo non lo perde")
+	verifica(b.vivi(&"jill") >= 3, "op8-g1: gli Hellcat non sterminano la scorta, restano almeno tre siluranti (%d)" % b.vivi(&"jill"))
 
 
 ## chi tira dritto perde il capo di vista, sente che ha tardato, e i siluranti non arrivano alla virata
