@@ -35,6 +35,7 @@ var _sotto: Label = KitMenu.etichetta("", TemaUI.OTTONE.lightened(0.35))
 var _vuoto: Label = KitMenu.etichetta()
 var _nome_aereo: String = ""
 var _nome_livrea: String = ""
+var _arrivo: String = ""                       ## non vuoto: l'aereo si sta scaricando
 var _livree: Array[Dictionary] = []
 var _scelta: StringName = &""
 var _quanti: int = 0
@@ -78,6 +79,7 @@ func _init() -> void:
 ## che cosa c'è da mostrare: aereo, sue vernici, scelta; `quanti` sono gli aerei dell'hangar
 func mostra(nome_aereo: String, livree: Array[Dictionary], scelta: StringName, quanti: int) -> void:
 	_nome_aereo = nome_aereo
+	_arrivo = ""
 	_quanti = quanti
 	_scelta = scelta
 	if livree != _livree:
@@ -95,6 +97,14 @@ func mostra(nome_aereo: String, livree: Array[Dictionary], scelta: StringName, q
 			campioni.append(b)
 		if aveva:
 			KitMenu.fuoco.call_deferred(successivo)
+	_disponi()
+
+
+## l'aereo scelto si sta scaricando: al posto della vernice c'è a che punto è. parte = -1: non è arrivato e resta quello di prima
+func arriva(nome_aereo: String, parte: float) -> void:
+	_arrivo = Traduzioni.t("No connection: try again.") if parte < 0.0 else "%s %d%%" % [Traduzioni.t("DOWNLOADING"), int(parte * 100.0)]
+	if parte >= 0.0:
+		_nome_aereo = nome_aereo
 	_disponi()
 
 
@@ -177,7 +187,7 @@ func _disponi() -> void:
 	for l: Dictionary in _livree:
 		if StringName(l["id"]) == _scelta:
 			_nome_livrea = Traduzioni.intera(str(l.get("nome", l["id"])))
-	KitMenu.adatta(_sotto, _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.testo(), 13.0, larga - 16.0 * p, p)
+	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.testo(), 13.0, larga - 16.0 * p, p)
 	_sotto.position = Vector2(8.0 * p, 29.0 * p)
 	_sotto.size = Vector2(larga - 16.0 * p, 17.0 * p)
 	# frecce

@@ -1,0 +1,45 @@
+{
+ "id": "bomba_1000",
+ "categoria": "ordigno",
+ "nome": "Bomba AN-M65 da 1.000 libbre",
+ "versione": 1,
+ "misure": [
+  0.5,
+  0.5,
+  1.76
+ ],
+ "scatola": [
+  [
+   -0.25,
+   -0.25,
+   -0.882
+  ],
+  [
+   0.25,
+   0.251,
+   0.881
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/bomba_1000/bomba_1000.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 1300,
+  "lontano": 148
+ },
+ "texture_px": 512,
+ "uso": "Bomba americana da 1.000 libbre: quella che gli SBD portarono sulle portaerei a Midway.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 120,
+ "punti": {},
+ "da_rifare": [
+  "Le alette dell'originale sono poco più larghe del corpo: quelle vere sporgono di più."
+ ],
+ "fonti": {
+  "misure": "AN-M65: 1,765 m x 47,8 cm, alette 64,5 cm (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "verde oliva con due fasce gialle, in uso dal 1942 [DA VERIFICARE]"
+ }
+}

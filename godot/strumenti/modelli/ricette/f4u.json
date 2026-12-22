@@ -654,7 +654,328 @@
     ]
    }
   ],
-  "spiana": []
+  "spiana": [],
+  "cabina": {
+   "z": [
+    -0.72,
+    0.38
+   ],
+   "spesso": 0.016,
+   "vasca": 0.42,
+   "davanzale": [
+    [
+     -0.72,
+     0.845
+    ],
+    [
+     -0.38,
+     0.775
+    ],
+    [
+     -0.24,
+     0.765
+    ],
+    [
+     -0.1,
+     0.76
+    ],
+    [
+     0.1,
+     0.785
+    ],
+    [
+     0.28,
+     0.835
+    ],
+    [
+     0.4,
+     0.92
+    ]
+   ],
+   "fondo": [
+    [
+     -0.72,
+     0.72
+    ],
+    [
+     -0.5,
+     0.45
+    ],
+    [
+     0.4,
+     0.45
+    ]
+   ],
+   "vetri": [
+    {
+     "lato": "lati",
+     "punti": [
+      [
+       -0.7,
+       0.875
+      ],
+      [
+       -0.38,
+       0.8
+      ],
+      [
+       -0.38,
+       1.17
+      ],
+      [
+       -0.55,
+       1.05
+      ],
+      [
+       -0.7,
+       0.935
+      ]
+     ]
+    },
+    {
+     "lato": "lati",
+     "punti": [
+      [
+       -0.24,
+       0.79
+      ],
+      [
+       -0.1,
+       0.785
+      ],
+      [
+       0.1,
+       0.81
+      ],
+      [
+       0.28,
+       0.86
+      ],
+      [
+       0.35,
+       0.93
+      ],
+      [
+       0.345,
+       1.02
+      ],
+      [
+       0.3,
+       1.1
+      ],
+      [
+       0.15,
+       1.135
+      ],
+      [
+       0.0,
+       1.15
+      ],
+      [
+       -0.24,
+       1.155
+      ]
+     ]
+    },
+    {
+     "lato": "sopra",
+     "punti": [
+      [
+       -0.175,
+       -0.7
+      ],
+      [
+       0.175,
+       -0.7
+      ],
+      [
+       0.175,
+       -0.37
+      ],
+      [
+       -0.175,
+       -0.37
+      ]
+     ],
+     "y": [
+      0.86,
+      1.6
+     ]
+    },
+    {
+     "lato": "sopra",
+     "punti": [
+      [
+       -0.175,
+       -0.25
+      ],
+      [
+       0.175,
+       -0.25
+      ],
+      [
+       0.175,
+       0.03
+      ],
+      [
+       -0.175,
+       0.03
+      ]
+     ],
+     "y": [
+      0.86,
+      1.6
+     ]
+    },
+    {
+     "lato": "sopra",
+     "punti": [
+      [
+       -0.175,
+       0.07
+      ],
+      [
+       0.175,
+       0.07
+      ],
+      [
+       0.175,
+       0.29
+      ],
+      [
+       -0.175,
+       0.29
+      ]
+     ],
+     "y": [
+      0.86,
+      1.6
+     ]
+    }
+   ],
+   "facce_vetro": 900,
+   "interno": "#4A523C"
+  },
+  "arredo": {
+   "file": "mac-tbd/douglas_tbd_devastator.glb",
+   "facce": 14000,
+   "tinta": "#4A523C",
+   "componi": {
+    "posa": {
+     "muso": "-x"
+    },
+    "regole": [
+     {
+      "da": [
+       "Object_21"
+      ],
+      "spesso": 0.006,
+      "scala": [
+       0.8,
+       0.8,
+       0.8
+      ],
+      "sposta": [
+       0,
+       0.25,
+       1.4
+      ]
+     },
+     {
+      "da": [
+       "Object_10",
+       "Object_11",
+       "Object_12",
+       "Object_14",
+       "Object_15",
+       "Object_16",
+       "Object_17",
+       "Object_19",
+       "Object_20",
+       "Object_23",
+       "Object_26",
+       "Object_27"
+      ],
+      "spesso": 0.003,
+      "scala": [
+       0.8,
+       0.8,
+       0.8
+      ],
+      "sposta": [
+       0,
+       0.25,
+       1.4
+      ]
+     },
+     {
+      "da": [
+       "Object_24"
+      ],
+      "scatola": [
+       [
+        -1,
+        1
+       ],
+       [
+        -1,
+        1
+       ],
+       [
+        -2.5,
+        -1.3
+       ]
+      ],
+      "spesso": 0.006,
+      "scala": [
+       1,
+       0.9,
+       0.8
+      ],
+      "sposta": [
+       0,
+       0.445,
+       1.6
+      ]
+     },
+     {
+      "da": [
+       "Object_25"
+      ],
+      "spesso": 0.003,
+      "scala": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "sposta": [
+       0.0475,
+       0.365,
+       1.775
+      ]
+     },
+     {
+      "da": [
+       "Object_28"
+      ],
+      "spesso": 0.002,
+      "scala": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "sposta": [
+       0,
+       0.525,
+       0.87
+      ]
+     },
+     {
+      "fai": "via"
+     }
+    ]
+   }
+  }
  },
  "origine": {
   "file": "giocatore-f4u.glb",
@@ -1431,215 +1752,6 @@
    "taglio": "#2F3D4B",
    "sotto": "#5A7183",
    "vano": "#6d7f6a"
-  },
-  "vetri": {
-   "colore": "#1d2830",
-   "ruvido": 0.12,
-   "poligoni": [
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.08,
-       0.875
-      ],
-      [
-       1.42,
-       0.8
-      ],
-      [
-       1.42,
-       1.17
-      ],
-      [
-       1.25,
-       1.05
-      ],
-      [
-       1.08,
-       0.92
-      ]
-     ]
-    },
-    {
-     "lato": "dx",
-     "punti": [
-      [
-       1.56,
-       0.79
-      ],
-      [
-       1.7,
-       0.785
-      ],
-      [
-       1.9,
-       0.81
-      ],
-      [
-       2.08,
-       0.86
-      ],
-      [
-       2.15,
-       0.93
-      ],
-      [
-       2.145,
-       1.02
-      ],
-      [
-       2.1,
-       1.1
-      ],
-      [
-       1.95,
-       1.135
-      ],
-      [
-       1.8,
-       1.15
-      ],
-      [
-       1.56,
-       1.155
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.08,
-       0.875
-      ],
-      [
-       1.42,
-       0.8
-      ],
-      [
-       1.42,
-       1.17
-      ],
-      [
-       1.25,
-       1.05
-      ],
-      [
-       1.08,
-       0.92
-      ]
-     ]
-    },
-    {
-     "lato": "sx",
-     "punti": [
-      [
-       1.56,
-       0.79
-      ],
-      [
-       1.7,
-       0.785
-      ],
-      [
-       1.9,
-       0.81
-      ],
-      [
-       2.08,
-       0.86
-      ],
-      [
-       2.15,
-       0.93
-      ],
-      [
-       2.145,
-       1.02
-      ],
-      [
-       2.1,
-       1.1
-      ],
-      [
-       1.95,
-       1.135
-      ],
-      [
-       1.8,
-       1.15
-      ],
-      [
-       1.56,
-       1.155
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.175,
-       1.02
-      ],
-      [
-       0.175,
-       1.02
-      ],
-      [
-       0.175,
-       1.43
-      ],
-      [
-       -0.175,
-       1.43
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.175,
-       1.55
-      ],
-      [
-       0.175,
-       1.55
-      ],
-      [
-       0.175,
-       1.83
-      ],
-      [
-       -0.175,
-       1.83
-      ]
-     ]
-    },
-    {
-     "lato": "sopra",
-     "punti": [
-      [
-       -0.175,
-       1.87
-      ],
-      [
-       0.175,
-       1.87
-      ],
-      [
-       0.175,
-       2.09
-      ],
-      [
-       -0.175,
-       2.09
-      ]
-     ]
-    }
-   ]
   }
  },
  "texture": 4096,
@@ -1816,7 +1928,7 @@
   }
  },
  "triangoli": {
-  "Corpo": 36000,
+  "Corpo": 41000,
   "Elica": 4500,
   "Alettone_dx": 1000,
   "Flap_dx": 1500,
@@ -1827,26 +1939,26 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://www.meshy.ai/posts/01a0bbcb-4e27-774b-93aa-a1184052e274 «Navy Corsair Fighter», Community di Meshy; copia ridotta «giocatore-f4u.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "rtbill2770 (Community di Meshy); elica e motore: Davide Tornese, con Meshy",
-   "licenza": "cc0",
+   "origine": "https://www.meshy.ai/posts/01a0bbcb-4e27-774b-93aa-a1184052e274 «Navy Corsair Fighter», Community di Meshy; copia ridotta «giocatore-f4u.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812). Sedile, cruscotto, manetta e cloche da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator», CC BY 4.0, modificati",
+   "autore": "rtbill2770 (Community di Meshy); elica e motore: Davide Tornese, con Meshy; sedile, cruscotto, manetta e cloche: helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
    "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta f4u.json: pelle lisciata, ali e coda nella pianta vera, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac. Sedile, cruscotto, manetta e cloche: Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e numeri della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "rtbill2770 (Community di Meshy)",
-   "licenza": "cc0",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e numeri della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender. Sedile, cruscotto, manetta e cloche da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator», CC BY 4.0, modificati",
+   "autore": "rtbill2770 (Community di Meshy); sedile, cruscotto, manetta e cloche: helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac. Sedile, cruscotto, manetta e cloche: Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: tinte, insegne e pannelli ridipinti"
   }
  ],
  "scheda": {
-  "versione": 1,
+  "versione": 2,
   "dal": "1943-02-01",
   "al": "1945-12-31",
-  "licenza": "cc0",
-  "tettuccio": "opaco",
+  "licenza": "cc-by-4.0",
   "uso": "giocatore e gregari: caccia dei Marines e della Marina, dalle Salomone in poi; livrea del VF-17 per il trailer di Rabaul",
   "lontano_da": 380,
   "elica_raggio": 1.99,
@@ -1957,10 +2069,16 @@
      2.6,
      7.9
     ]
+   ],
+   "occhi": [
+    [
+     0,
+     1.03,
+     1.82
+    ]
    ]
   },
   "da_rifare": [
-   "Il tettuccio è opaco: il pilota non si vede.",
    "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
    "La scheda di volo è quella dell'F4U-1D; la livrea e la fusoliera sono quelle dell'F4U-1A del VF-17."
   ],
