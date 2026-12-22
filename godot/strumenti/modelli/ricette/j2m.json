@@ -1017,20 +1017,20 @@
    "scatola": [
     [
      0,
-     0.74
+     0.8
     ],
     [
      -0.95,
      1.15
     ],
     [
-     -0.13,
+     -2.15,
      2.87
     ]
    ],
    "colore": "#5C6B4E",
    "dentro": 0.012,
-   "triangoli": 1800
+   "triangoli": 1650
   }
  ],
  "ritocchi": [
@@ -1086,7 +1086,7 @@
   "motore": 1600,
   "scarichi": 500,
   "cannoni": 700,
-  "telaio": 2500,
+  "telaio": 1800,
   "mirino": 120,
   "cruscotto": 12,
   "vasca": 500,

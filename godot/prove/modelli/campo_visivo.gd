@@ -10,6 +10,7 @@ const FORMATO: float = 844.0 / 390.0         ## iPhone coricato: il campo più l
 
 var _reti: Array[TriangleMesh] = []
 var _pose: Array[Transform3D] = []
+var _facce: Array[PackedVector3Array] = []
 
 
 ## la maglia da vicino di un aereo montato, senza le eliche (girano) e senza il pilota (dalla cabina la testa non si disegna)
@@ -23,6 +24,7 @@ func _init(v: VistaAereo, coi_vetri: bool = true) -> void:
 		if maglia == null:
 			continue
 		_reti.append(maglia.generate_triangle_mesh())
+		_facce.append(_reti[-1].get_faces())
 		_pose.append((qui * m.global_transform).affine_inverse())
 
 
@@ -53,6 +55,32 @@ func distanza(p: Vector3, dir: Vector3, fino: float = 40.0) -> float:
 		if not u.is_empty():
 			meglio = minf(meglio, p.distance_to(_pose[i].affine_inverse() * (u["position"] as Vector3)))
 	return meglio
+
+
+## vero se da `p` verso `dir` si guarda attraverso la lamiera. Le facce hanno un lato solo e di spalle non si disegnano: se la prima è di
+## spalle, e la prima che si vede davvero non c'è o sta più di un metro oltre, sullo schermo c'è un buco col cielo o col mare
+func trapassa(p: Vector3, dir: Vector3, fino: float = 30.0) -> bool:
+	var prima: float = INF
+	var fatti: float = 0.0
+	for passo: int in 12:
+		var meglio: float = INF
+		var davanti: bool = false
+		for i: int in _reti.size():
+			var u: Dictionary = _reti[i].intersect_segment(_pose[i] * (p + dir * fatti), _pose[i] * (p + dir * fino))
+			if u.is_empty():
+				continue
+			var d: float = p.distance_to(_pose[i].affine_inverse() * (u["position"] as Vector3))
+			if d < meglio:
+				var t: int = int(u["face_index"]) * 3
+				meglio = d
+				davanti = Plane(_facce[i][t], _facce[i][t + 1], _facce[i][t + 2]).normal.dot(_pose[i].basis * dir) < 0.0
+		if meglio == INF:
+			return prima != INF
+		if davanti:
+			return prima != INF and meglio - prima > 1.0
+		prima = minf(prima, meglio)
+		fatti = meglio + 0.0002
+	return false
 
 
 ## la più vicina in assoluto, provando tutt'intorno

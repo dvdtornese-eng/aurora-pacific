@@ -5,6 +5,11 @@ extends Prova
 const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
 const SENZA_CRUSCOTTO: Array[String] = ["f6f"]
+## cabine ancora bucate davanti, misurate il 22/12: raggi che passano la lamiera su 1435. Non devono crescere; chi rifà l'aereo toglie il nome
+const BUCATE: Dictionary[String, int] = {"f4u": 166, "p51": 115, "a5m": 73, "b6n": 45, "d4y": 36, "ki21": 25, "b25": 22, "p40": 15, "ki43": 10, "g3m": 8}
+## m fra la pancia e il carico oltre i 10 cm, misurati il 22/12. Lo Zero e l'SBD hanno davvero un braccio in mezzo; gli altri sono da avvicinare nella
+## scheda (punti.carichi) [DA VERIFICARE sulle foto dell'epoca]
+const CARICO_STACCATO: Dictionary[String, float] = {"a6m": 0.2, "sbd": 0.14, "b6n": 0.42, "f4f": 0.25, "p40": 0.19, "b25": 0.14}
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 
@@ -48,6 +53,38 @@ func prova_cabina_chiusa() -> void:
 		verifica(buchi <= raggi * 0.04, "%s, cabina: in basso si vede fuori attraverso l'aereo (%d raggi su %d)" % [id, buchi, raggi])
 		verifica(aria >= 0.12, "%s, cabina: qualcosa a %.2f m dagli occhi" % [id, aria])
 		verifica(q[&"sopra"] <= 0.6, "%s, cabina: davanti non si vede fuori (%d%% coperto)" % [id, roundi(q[&"sopra"] * 100)])
+		v.free()
+
+
+## La bomba appesa tocca l'aereo: sotto il Betty del 22/12 stava a 15 cm dalla pancia e sembrava volare da sola
+func prova_carichi_attaccati() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v)
+		for p: Vector3 in SchedaMezzo.di(StringName(id)).punti.get(&"carichi", []):
+			var aria: float = campo.distanza(p + Vector3.DOWN * 3.0, Vector3.UP, 6.0) - 3.0
+			nota("%s carico %s, pancia %.2f m sopra" % [id, p, aria])
+			verifica(aria <= CARICO_STACCATO.get(id, 0.1), "%s: il carico appeso in %s sta a %.2f m dalla lamiera" % [id, p, aria])
+		v.free()
+
+
+## Dal posto del pilota, davanti e in basso, la lamiera è chiusa: nel Raiden del 22/12 fra il cruscotto e il parabrezza si vedeva il cielo,
+## perché la fodera finiva prima del cofano. Una mappa dei buchi, per rifinire un modello prima di cuocerlo: strumenti/modelli/spiragli.py
+func prova_dalla_cabina_non_si_passa_attraverso() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi"):
+			continue
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var p: Vector3 = v.punto(&"occhi")
+		var buchi: int = 0
+		var raggi: int = 0
+		for giu: int in range(-48, 21, 2):
+			for giro: int in range(-60, 61, 3):
+				raggi += 1
+				buchi += int(campo.trapassa(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
+		nota("%s cabina, raggi che passano la lamiera %d/%d" % [id, buchi, raggi])
+		verifica(buchi <= BUCATE.get(id, roundi(raggi * 0.005)), "%s, cabina: davanti si vede fuori attraverso la lamiera (%d raggi su %d)" % [id, buchi, raggi])
 		v.free()
 
 
