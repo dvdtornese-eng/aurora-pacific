@@ -10450,6 +10450,13 @@
      "ente": "Smithsonian Magazine",
      "url": "https://www.smithsonianmag.com/smithsonian-institution/in-one-mission-in-october-1944-two-f6f-hellcats-shot-down-a-record-15-enemy-aircraft-180978897/",
      "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Battle off Cape Engano I",
+     "ente": "warhistory.org (secondaria)",
+     "url": "https://warhistory.org/2020/10/17/battle-off-cape-engano-i/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10466,7 +10473,8 @@
     "Unità kamikaze e nomi dei piloti: non usati",
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
     "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
-    "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)"
+    "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)",
+    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10477,7 +10485,9 @@
     "Attacco a Essex e Musashi: Osprey dà lancio alle 10:50 per il TG 38.3, H-038-2 dà la prima ondata (Intrepid e Cabot) alle 10:30",
     "Clark, 5 novembre: il comunicato americano dichiara 58 caccia abbattuti su 80, il museo di Bamban, dai rapporti di Hornet e Wasp, 29 in tutta la giornata",
     "McCampbell, 24 ottobre: atterrò sulla Langley (il suo racconto, HistoryNet) o sulla Essex (Smithsonian); seguito il racconto. Sigaretta: durante l'attesa sopra il cerchio (il suo racconto) o dopo, inseguendo (HistoryNet)",
-    "Caccia nemici del 24 ottobre: 40 contati, poi 37 nel cerchio (HistoryNet); circa 60 aerei in tutto, bombardieri compresi (Smithsonian)"
+    "Caccia nemici del 24 ottobre: 40 contati, poi 37 nel cerchio (HistoryNet); circa 60 aerei in tutto, bombardieri compresi (Smithsonian)",
+    "Caccia giapponesi sopra la flotta di Ozawa il 25 ottobre: circa sei (Ohmae, F14), da 12 a 15 (F24), circa venti tenuti da parte il giorno prima (Ozawa, F13), circa trenta (NHHC, F1)",
+    "Inizio dell'attacco del 25 ottobre: verso le 08:00 (F1), 08:30 per i giapponesi (F24), «forse le nove» (Ohmae, F14)"
    ],
    "missioni": [
     {
@@ -11122,40 +11132,45 @@
      "titolo_it": "Venti Zero per l'esca",
      "titolo_en": "GUARD THE DECOY",
      "data": "1944-10-25",
-     "ora": "08:00 locali",
+     "ora": "07:50 locali",
      "luogo": "A est di Capo Engaño",
      "tipo": "difesa_flotta",
      "tipo2": "intercettazione",
      "aereo": "a6m",
      "reparto": "INVENTATO: sezione da caccia imbarcata sulla Zuikaku",
      "carico": "nessuno",
-     "gesto_unico": "Difendere una flotta che fa da esca e scegliere quando ripiegare verso Luzon.",
+     "gesto_unico": "Inseguire male: stare in coda al ricognitore che vi conta senza mai colpirlo, perché l'esca serve solo se lui la racconta.",
      "storicita": "ispirata",
-     "briefing_it": "La flotta è qui per attirare il nemico lontano dal golfo. Arriveranno in molti, e noi siamo pochi. Proteggete il ponte della Zuikaku. Cercate i siluranti bassi: sono loro il pericolo. Non lasciatevi portare lontano dai caccia. Restate sopra le navi finché potete volare. Restate uniti.",
-     "obiettivo": "Proteggere la Zuikaku dai siluranti",
+     "briefing_it": "Quattro portaerei, e quasi nessun aereo a bordo. Siamo qui per farci trovare. Più ne vengono a nord dietro a noi, meno ne restano laggiù, nel golfo. Tenete a galla la Zuikaku finché potete. Non ci sarà un secondo decollo.",
+     "obiettivo": "Tieni la Zuikaku in rotta verso nord",
      "stelle": [
-      "Due siluranti fermati prima del lancio",
-      "Disimpegno con almeno un terzo di salute"
+      "Il ricognitore è tornato a casa a raccontarlo, senza un graffio",
+      "Non più di un siluro sulla Zuikaku"
      ],
      "svolgimento": [
-      "0:00 decollo già avvenuto, la radio segnala il nemico",
-      "1:00 Hellcat in quota",
-      "2:30 primi Avenger bassi (checkpoint)",
-      "4:30 picchiate sulla nave e siluranti insieme",
-      "6:00 nuova ondata: la radio ordina di ripiegare verso Luzon"
+      "0:00 in due sopra la flotta; la radio dice che da due giorni trasmettono apposta",
+      "0:14 un Avenger solo, da sud: va inseguito da vicino senza colpirlo",
+      "0:50 trasmette quello che ha visto e se ne va",
+      "1:05 checkpoint: arrivano tutti, siluranti da sud-est e poi da ovest, da prendere di fianco",
+      "3:45 checkpoint: la nave smette di parlare; i prossimi li devono trovare gli occhi",
+      "5:30 nessun ponte su cui tornare: verso Luzon, o accanto alle navi"
      ],
-     "punto_di_ripresa": "2:30",
+     "punto_di_ripresa": "3:45",
      "obiettivi_dinamici": [
       {
-       "se": "un Avenger supera la scorta",
-       "allora": "la nave accosta e la radio chiede di seguirlo"
+       "se": "il ricognitore viene abbattuto",
+       "allora": "la flotta trasmette da sola in chiaro e l'attacco arriva lo stesso"
       },
       {
-       "se": "la salute del giocatore è bassa",
-       "allora": "il controllo autorizza il disimpegno"
+       "se": "un siluro colpisce la Zuikaku",
+       "allora": "la radio di bordo si interrompe a metà frase"
+      },
+      {
+       "se": "finiti gli attacchi il giocatore va verso Luzon o resta",
+       "allora": "si vince in tutti e due i modi, con un finale diverso"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 6.5,
      "meteo": "mattina, mare aperto [da verificare]",
      "nemici": [
       "f6f",
@@ -11165,6 +11180,9 @@
      "alleati": [
       "a6m",
       "MANCA:portaerei Zuikaku",
+      "MANCA:portaerei leggere Chitose, Chiyoda, Zuiho",
+      "corazzata Ise (provvisoria: Haruna)",
+      "incrociatore Oyodo (provvisorio: Nagara)",
       "cacciatorpediniere"
      ],
      "documentato": [
@@ -11186,20 +11204,59 @@
        "fonti": [
         "F14"
        ]
+      },
+      {
+       "fatto": "La flotta di Ozawa ruppe apposta il silenzio radio dal 22 o 23 ottobre per attirare gli americani, ma l'ascolto americano non captò quei messaggi",
+       "fonti": [
+        "F13",
+        "F1"
+       ]
+      },
+      {
+       "fatto": "La mattina del 25 Ozawa vide con i suoi occhi gli aerei che cercavano la flotta e capì di essere stato trovato",
+       "fonti": [
+        "F13"
+       ]
+      },
+      {
+       "fatto": "Ozawa si aspettava la distruzione completa della sua flotta",
+       "fonti": [
+        "F13"
+       ]
+      },
+      {
+       "fatto": "Dopo il primo attacco la Zuikaku aveva un siluro a segno, il timone danneggiato e la trasmittente fuori uso",
+       "fonti": [
+        "F14"
+       ]
+      },
+      {
+       "fatto": "I messaggi di Ozawa non arrivarono a Kurita",
+       "fonti": [
+        "F14"
+       ]
+      },
+      {
+       "fatto": "Quel giorno 527 sortite americane affondarono Zuikaku, Zuiho, Chitose e il cacciatorpediniere Akizuki; la Chiyoda fu finita più tardi dalle navi",
+       "fonti": [
+        "F1"
+       ]
       }
      ],
      "inventato": [
-      "Il pilota e la sua sezione",
-      "Quanti caccia fossero ancora in volo il mattino del 25"
+      "Il pilota, il suo Due e le parole alla radio",
+      "Che i caccia dovessero lasciar vivere un ricognitore, e l'ordine di inseguirlo male",
+      "Da che parte arrivano i siluranti e quanti sono; la scelta finale fra Luzon e le navi"
      ],
-     "debriefing_it": "La scorta era troppo piccola per le centinaia di sortite americane. La Zuikaku affondò nel pomeriggio con 843 uomini. L'inganno riuscì ad attirare Halsey a nord, ma la forza di Kurita non ne ricavò il risultato cercato. Chitose e Zuiho andarono perdute lo stesso giorno.",
+     "debriefing_it": "Le quattro portaerei dell'ammiraglio Ozawa erano lì per portare la flotta americana lontano da Leyte, e ci riuscirono: Halsey le seguì a nord. La Zuikaku affondò nel pomeriggio con 843 uomini; quel giorno andarono perdute anche le altre tre. I messaggi di Ozawa non arrivarono mai all'ammiraglio Kurita, che davanti al golfo tornò indietro.",
      "riusa": [
       "difesa flotta",
       "aerosiluranti contro la portaerei amica",
       "gregari"
      ],
      "nuovo": [
-      "vista dal lato giapponese delle radio"
+      "un nemico da non colpire",
+      "la voce della nave che sparisce a metà missione"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op9-m4"
@@ -12255,7 +12312,7 @@
        "allora": "abbatterne uno in salita vale come una prova in più"
       }
      ],
-     "durata_min": 5.5,
+     "durata_min": 5,
      "meteo": "sereno con nubi sparse [da verificare]",
      "nemici": [
       "a6m a terra e in volo",
