@@ -231,7 +231,10 @@ func _verso(scarto: Vector2) -> Vector2:
 	_errore_prima = scarto
 	_segue_prima = segue
 	var svelta: Vector2 = (scarto - prima) * 30.0
-	return (scarto * 0.75 + svelta * 0.16).limit_length(PIENO)
+	# la visuale è alta sempre gli stessi gradi: su un tablet, o col telefono in verticale, lo stesso angolo è il doppio dei punti o più. Chi
+	# gioca lo sa e muove il pollice uguale; senza questo la mano finta ondeggia e la partita sembra più difficile di quella vera
+	var schermo: float = minf(1.0, 390.0 / (hud.size.y / hud.k))
+	return ((scarto * 0.75 + svelta * 0.16) * schermo).limit_length(PIENO)
 
 
 # ---------------------------------------------------------------- le mani
