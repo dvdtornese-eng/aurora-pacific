@@ -27,7 +27,8 @@ function prepara() {
   ['nucleo', 'dati/aerei', 'dati/armi', 'dati/volo', 'dati/campagna', 'nuvole/meteo.gd', 'isole/griglia_quote.gd', 'prove/prova.gd', 'prove/campagna/piloti',
     'prove/nucleo/pilota_finto.gd', 'prove/nucleo/pilota_missione.gd', 'prove/nucleo/prova_costo.gd',
     ...['forme.bin', 'forme.json', 'forme_densita.bin', 'rumore_base.bin'].map((f) => `nuvole/risorse/${f}`),
-    ...[...mappe].flatMap((m) => [`dati/mappe/${m}.json`, `dati/mappe/${m}.bin`])].forEach(copia);
+    ...[...mappe].flatMap((m) => [`dati/mappe/${m}.json`, `dati/mappe/${m}.bin`]).filter((f) => fs.existsSync(path.join(GIOCO, f)))]   // «mare» non ha isole né file
+    .forEach(copia);
   for (const f of ['misura.gd', 'misura.tscn']) fs.copyFileSync(path.join(QUI, f), path.join(COPIA, f));
   for (const f of ['project.godot', 'export_presets.cfg']) fs.copyFileSync(path.join(QUI, `${f}.modello`), path.join(COPIA, f));
   // dal nucleo si arriva al filmato d'apertura e, dal sole vero, alla tavola del cielo: qui non servono e tirerebbero dentro tutto il gioco
