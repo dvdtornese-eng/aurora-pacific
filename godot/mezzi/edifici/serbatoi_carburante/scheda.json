@@ -1,0 +1,51 @@
+{
+ "id": "serbatoi_carburante",
+ "categoria": "edificio",
+ "nome": "Serbatoi di nafta",
+ "versione": 1,
+ "misure": [
+  45.67,
+  8.6,
+  12.92
+ ],
+ "scatola": [
+  [
+   -22.833,
+   -0.001,
+   -6.458
+  ],
+  [
+   22.833,
+   8.6,
+   6.458
+  ]
+ ],
+ "scena": "res://mezzi/edifici/serbatoi_carburante/serbatoi_carburante.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 8997,
+  "lontano": 747,
+  "rovina": 11844
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op1-g2 (Wake), op3-g1, op3-m1 e op3-m2 (Midway, Sand Island): tre serbatoi in fila, come i tre distrutti a Midway il 4 giugno 1942. Rovina: lamiere bruciate e accartocciate.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 900,
+ "punti": {},
+ "da_rifare": [
+  "Diametro e altezza dei veri serbatoi di Sand Island non li ho trovati: 11,6 x 8,6 metri è una misura verosimile (circa 5.000 barili).",
+  "A Wake i serbatoi di benzina erano due, da 25.000 galloni, più piccoli."
+ ],
+ "fonti": {
+  "quanti": "«Three (3) fuel oil storage tanks (old Army tanks) completely destroyed by fire» (rapporto della base di Midway, 18 giugno 1942, http://www.midway1942.ru/docs/usn_doc_13.shtml)",
+  "foto": "80-G-17056, https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/midway/80-G-17056.html",
+  "wake": "foto 80-G-413518, serbatoi bruciati e accartocciati",
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ }
+}
