@@ -27,7 +27,14 @@ const BERSAGLI: Dictionary[String, Array] = {
 	"op10-g1.campo": ["corsari_a", "corsari_b", "bassi_a", "bassi_b"], "op10-g1.vecchio": ["cacciatori"],
 }
 ## dove si va quando non c'è più niente da colpire
-const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand", "op4-m4.convoglio": &"henderson", "op9-g2.campo": &"hangar_1", "op10-m4.navi": &"hadley", "op10-g1.campo": &"hangar_2", "op10-g1.nuvola": &"nuvola"}
+const METE: Dictionary[String, StringName] = {
+	"op1-s1.arriva": &"ford",
+	"op3-m2.siluro": &"sand",
+	"op4-m4.convoglio": &"henderson",
+	"op9-g2.campo": &"hangar_1",
+	"op10-m4.navi": &"hadley",
+	"op10-g1.campo": &"hangar_2", "op10-g1.nuvola": &"nuvola",
+}
 ## qui la nave si prende solo con ciò che si porta: sganciato quello, non si segna più (altrove restano le mitragliatrici)
 const SOLO_COL_CARICO: Array[String] = ["op3-m2.siluro", "op3-m2.incrociatore", "op4-m4.convoglio"]
 

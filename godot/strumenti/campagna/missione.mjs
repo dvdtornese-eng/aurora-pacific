@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -95,6 +95,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
     if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!navi.has(b) && !(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }
+    if (v.tipo === 'bombarda' && v.quota_m !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la quota della corsa c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.quota_m >= 200 && v.quota_m <= m.area.tetto_m)) no(dove, `bombarda: quota ${v.quota_m} impossibile`); }
+    if (v.tipo === 'rotta' && v.discesa !== undefined) { if (m.formato < VERSIONE['op1-g2']) no(dove, `la discesa ripida c'è dal formato ${VERSIONE['op1-g2']}`); if (!(v.discesa >= 0.05 && v.discesa <= 0.5)) no(dove, `rotta: discesa ${v.discesa} impossibile`); }
     if (v.tipo === 'naviga' && v.rotta !== undefined) { if (m.formato < 6) no(dove, 'una rotta nuova per una nave c\'è dal formato 6'); if (!(v.rotta >= 0 && v.rotta < 360)) no(dove, 'rotta impossibile'); }
     if (Array.isArray(v.bersagli) && v.aerei_per_bersaglio) {
       const g = [...gruppi.values()].find(x => x.compito === v);

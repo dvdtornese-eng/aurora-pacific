@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 8,
+ "versione": 9,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -51,12 +51,12 @@
   "strumenti": { "dal": "op3-m2", "campi": { "spegni?": "strumenti", "accendi?": "strumenti" }, "fa": "spegne o riaccende gli strumenti del giocatore, in cabina e sull'HUD. Non cambia come vola" }
  },
  "compiti": {
-  "rotta": { "dal": "G2", "campi": { "punti": "rotta", "poi": ["gira", "esci", "avanti"], "tesse?": "si_no" }, "finisce": "all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto. «tesse»: vedi scorta" },
+  "rotta": { "dal": "G2", "campi": { "punti": "rotta", "poi": ["gira", "esci", "avanti"], "tesse?": "si_no", "discesa?": "numero" }, "finisce": "all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto. «tesse»: vedi scorta. Una formazione scende di 12 metri ogni 100; con «discesa» (dal formato 9) anche di più: 0,3 = 30 metri ogni 100, una planata a motori al minimo" },
   "segui": { "dal": "G2", "campi": { "capo": "gruppo", "scarto?": "scarto" }, "finisce": "mai. Se il capo cade segue il giocatore, se è della stessa parte. Se il capo è un nemico gli resta in coda e gli spara, e non si cura di chi arriva: serve a mettere un inseguitore dietro a qualcuno («scarto» indietro di 200-300 metri)" },
   "scorta": { "dal": "G2", "campi": { "gruppo": "gruppo", "scarto": "scarto", "ingaggia_m": "numero", "tesse?": "si_no" }, "finisce": "mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto. «tesse»: vero = chi si trova un nemico in coda non scappa, incrocia la rotta con il compagno finché il nemico c'è (tessitura di Thach)" },
   "attacca": { "dal": "G2", "campi": { "gruppi": "gruppi", "stile": ["passata", "duello", "coda"], "insieme?": ["tenaglia", "successione"], "tesse?": "si_no" }, "finisce": "quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo. «insieme» = prima di attaccare il gruppo prende posto sopra il bersaglio (tenaglia: dai due lati, tutti a un segnale; successione: in fila dall'alto, uno ogni 4 secondi), poi ognuno combatte il suo. Misurato: rende ai Wildcat che partono più in alto, agli Zero fa male: capitolo 13. «tesse»: vedi scorta" },
   "fuggi": { "dal": "G2", "campi": { "da": "gruppo", "verso": "luogo" }, "finisce": "mai: scappa a zig zag, senza mai uscire dall'area" },
-  "bombarda": { "dal": "G2", "campi": { "bersagli": "bersagli", "aerei_per_bersaglio": "numero", "separa_a_m": "numero", "errore_m": "numero", "uscita": "punto" }, "finisce": "allo sgancio, poi va all'uscita. In quota e in formazione; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via" },
+  "bombarda": { "dal": "G2", "campi": { "bersagli": "bersagli", "aerei_per_bersaglio": "numero", "separa_a_m": "numero", "errore_m": "numero", "quota_m?": "numero", "uscita": "punto" }, "finisce": "allo sgancio, poi va all'uscita. In quota e in formazione, alla quota della partenza oppure a «quota_m» (dal formato 9): serve a chi prima è sceso; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via" },
   "picchiata": { "dal": "G2", "campi": { "bersagli": "bersagli", "aerei_per_bersaglio": "numero", "separa_a_m": "numero", "sgancio_quota_m": "numero", "intervallo_s": "numero", "errore_m": "numero", "uscita": "punto" }, "finisce": "allo sgancio, poi va all'uscita rasente al mare. Le sezioni attaccano insieme, dentro la sezione uno ogni «intervallo_s»" },
   "rientra": { "dal": "G2", "campi": { "verso": "luogo" }, "finisce": "quando è fuori vista e viene tolto; non attacca più" },
   "silura": { "dal": "op3-m2", "campi": { "bersagli": "bersagli", "aerei_per_bersaglio": "numero", "separa_a_m": "numero", "uscita": "punto" }, "finisce": "allo sgancio, poi va all'uscita rasente al mare. Scende a pelo d'acqua prima di separarsi" },

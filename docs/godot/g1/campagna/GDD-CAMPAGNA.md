@@ -97,7 +97,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Musica da Honolulu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando. |
 | s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te. |
 | g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Parlare con le ali: due colpi a destra e a sinistra per farsi guardare, per fermare il capo, per dire di no. |
-| g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Sganciare in volo orizzontale tenendo il proprio posto in formazione, protetti dalle mitragliatrici dei compagni. |
+| g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Fare quello che fa il capo, nello stesso momento: motori al minimo con lui, giù con lui nella pioggia, bombe quando cadono le sue. |
 
 **2. Doolittle e il Mar dei Coralli** (18 aprile - 8 maggio 1942)
 
@@ -175,7 +175,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
 | s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
-| g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che rullano e decollano fra gli aerei in fiamme. |
+| g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
 
 **8. Le Marianne** (11 giugno - agosto 1944)
 
