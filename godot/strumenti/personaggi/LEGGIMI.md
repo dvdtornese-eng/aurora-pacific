@@ -8,7 +8,9 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
    il testo inglese e italiano si scrive in `dati/campagna/testi/<missione>.json` e qui si mette solo la chiave in `testo`: `voci.py` lo ricopia
    ogni volta, e la prova si ferma se i due posti non dicono la stessa cosa o se la voce dice un testo vecchio.
 2. `"tipo": "radio"` per ciò che si sente e basta: niente movimenti della bocca, e la voce accelera se supera 2,7 parole al secondo (il passo
-   con cui la campagna conta i tempi). La voce resta asciutta: il filtro della radio lo mette il gioco.
+   con cui la campagna conta i tempi). La voce resta asciutta: il filtro della radio lo mette il gioco. `"tipo": "voce"` è lo stesso senza
+   fretta, per un debriefing detto da chi non ha un volto: `PalcoBriefing` lascia il fondale e fa sentire la voce.
+   Per recitare: ` ... ` con gli spazi ai lati vale 1,3 secondi di silenzio vero, `"velocita"` il passo, `"volume"` i decibel in più o in meno.
 3. Voce e tempi della bocca (mezzo minuto per una battuta in faccia, due secondi per una radio):
    `python -I godot/strumenti/personaggi/voci.py --kokoro <cartella> --rhubarb <eseguibile> <chiave>`
 4. `python -I godot/strumenti/personaggi/ascolta.py <chiave>`: un programma che non conosce il testo prova a riconoscerlo. Se non ci riesce,

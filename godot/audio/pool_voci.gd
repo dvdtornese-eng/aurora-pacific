@@ -1,0 +1,142 @@
+class_name PoolVoci
+extends Node3D
+## Tutte le voci del volo passano di qui: un tetto unico con le priorità. Le voci nel mondo tengono la posizione vera e
+## si rimettono in scena a ogni fotogramma (e allo scatto dell'origine).
+
+var tetto: int = 51
+var rubate: int = 0
+var rifiutate: int = 0
+var rallentatore: float = 1.0     ## altezza dei suoni del mondo nel rallentatore
+var nell_abitacolo: bool = false
+var ascolto: Vector3 = Vector3.ZERO
+var voci: Array[VoceAudio] = []
+
+var _liberi: Array[AudioStreamPlayer] = []
+var _liberi_3d: Array[AudioStreamPlayer3D] = []
+var _ultima: Dictionary[StringName, float] = {}
+var _tempo: float = 0.0
+var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+## un suono nuovo, o null se non c'è posto per lui
+func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, pos: Vector3 = Vector3.ZERO, priorita: int = -1) -> VoceAudio:
+	if s == null or s.flussi.is_empty():
+		return null
+	_pulisci()
+	var p: int = s.priorita if priorita < 0 else priorita
+	var distanza: float = pos.distance_to(ascolto) if posizionale else 0.0
+	if posizionale and distanza > s.max_m:
+		return null
+	if s.pausa > 0.0 and _tempo - _ultima.get(s.chiave, -100.0) < s.pausa:
+		return null
+	var uguali: Array[VoceAudio] = voci.filter(func(v: VoceAudio) -> bool: return v.scheda == s)
+	var vittime: Array[VoceAudio] = uguali if uguali.size() >= s.insieme else (voci if voci.size() >= tetto else ([] as Array[VoceAudio]))
+	if not vittime.is_empty():
+		var debole: VoceAudio = vittime[0]
+		for v: VoceAudio in vittime:
+			if _punti(v) < _punti(debole):
+				debole = v
+		if p * 10000.0 - distanza <= _punti(debole):
+			rifiutate += 1
+			return null
+		ferma(debole)
+		rubate += 1
+	var v: VoceAudio = VoceAudio.new()
+	v.scheda = s
+	v.posizionale = posizionale
+	v.pos = pos
+	v.priorita = p
+	v.db = db + _caso.randf_range(-s.db_var, s.db_var) * 0.5
+	v.tono = tono * (1.0 + _caso.randf_range(-s.tono_var, s.tono_var))
+	v.lettore = _lettore(posizionale)
+	v.lettore.set(&"bus", s.bus)
+	v.lettore.set(&"stream", s.flussi[_caso.randi_range(0, s.flussi.size() - 1)])
+	if posizionale:
+		var l: AudioStreamPlayer3D = v.lettore as AudioStreamPlayer3D
+		l.unit_size = s.unit
+		l.max_distance = s.max_m
+	voci.append(v)
+	_ultima[s.chiave] = _tempo
+	applica(v)
+	v.lettore.call(&"play")
+	return v
+
+
+func _punti(v: VoceAudio) -> float:
+	return v.priorita * 10000.0 - (v.pos.distance_to(ascolto) if v.posizionale else 0.0)
+
+
+func _lettore(posizionale: bool) -> Node:
+	if posizionale:
+		if not _liberi_3d.is_empty():
+			return _liberi_3d.pop_back()
+		var tre: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+		tre.max_db = 0.0
+		tre.area_mask = 0
+		BusAudio.adatta(tre)
+		add_child(tre)
+		return tre
+	if not _liberi.is_empty():
+		return _liberi.pop_back()
+	var due: AudioStreamPlayer = AudioStreamPlayer.new()
+	BusAudio.adatta(due)
+	add_child(due)
+	return due
+
+
+## porta volume, altezza e posto di una voce sul suo lettore
+func applica(v: VoceAudio) -> void:
+	var mondo: bool = v.scheda.bus != &"Voci" and v.scheda.bus != &"Interfaccia"
+	var altezza: float = v.tono * (rallentatore if mondo else 1.0)
+	if not v.posizionale:
+		var due: AudioStreamPlayer = v.lettore as AudioStreamPlayer
+		due.volume_db = v.db
+		due.pitch_scale = altezza
+		return
+	var l: AudioStreamPlayer3D = v.lettore as AudioStreamPlayer3D
+	var d: float = v.pos.distance_to(ascolto)
+	l.position = Mondo.in_scena(v.pos)
+	# da dentro, il mondo arriva più piano e più scuro; lontano, l'aria si mangia gli acuti
+	l.volume_db = v.db - (5.0 if nell_abitacolo else 0.0)
+	l.pitch_scale = altezza
+	l.attenuation_filter_cutoff_hz = (650.0 + 15000.0 * exp(-d / 700.0)) * (0.35 if nell_abitacolo else 1.0)
+	l.attenuation_filter_db = -30.0
+
+
+## una volta per fotogramma
+func aggiorna(delta: float) -> void:
+	_tempo += delta
+	_pulisci()
+	for v: VoceAudio in voci:
+		applica(v)
+
+
+func riposiziona() -> void:
+	for v: VoceAudio in voci:
+		if v.posizionale:
+			(v.lettore as AudioStreamPlayer3D).position = Mondo.in_scena(v.pos)
+
+
+func ferma(v: VoceAudio) -> void:
+	if not v.viva:
+		return
+	v.viva = false
+	v.lettore.call(&"stop")
+	voci.erase(v)
+	if v.posizionale:
+		_liberi_3d.append(v.lettore as AudioStreamPlayer3D)
+	else:
+		_liberi.append(v.lettore as AudioStreamPlayer)
+
+
+func ferma_tutto() -> void:
+	for v: VoceAudio in voci.duplicate():
+		ferma(v)
+	_ultima.clear()
+
+
+## le voci finite da sole tornano libere (in pausa il lettore risulta fermo, ma non è finito)
+func _pulisci() -> void:
+	for v: VoceAudio in voci.duplicate():
+		if not v.lettore.get(&"playing") and not v.lettore.get(&"stream_paused"):
+			ferma(v)

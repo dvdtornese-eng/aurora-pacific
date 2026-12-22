@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interfaccia/interfaccia.gd" id="1"]
+[ext_resource type="PackedScene" path="res://interfaccia/hud/hud.tscn" id="2"]
+
+[node name="Interfaccia" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Hud" parent="." instance=ExtResource("2")]

@@ -130,12 +130,19 @@ Replay e preferiti restano sul vecchio dispositivo. L'export web, essendo sulla 
 **Rischio provato con Node:** un campo sconosciuto sparisce dopo `unisci`, una missione sconosciuta dopo `pulisci`, `v:2` torna 1.
 Il client web poi riscrive l'account (`sincro.js:94-111`): **ciò che Godot aggiunge viene cancellato**.
 
-1. Durante la convivenza Godot scrive solo lo schema `v:1`, con gli stessi id di missioni, trofei e medaglie.
-2. Godot conserva sempre i campi che non conosce (parte dal dizionario letto, aggiorna solo ciò che sa).
-3. Prima di qualsiasi campo nuovo: il client web deve conservare gli sconosciuti (modifica al solo gioco) e va pubblicato.
-4. Uno slug nuovo (`aurora-pacifico-godot`) solo se serve un formato incompatibile: richiede di aggiungere l'app sul server
-   e divide la carriera; la migrazione sarebbe: leggere il vecchio, scrivere il nuovo, mai il contrario.
-5. Il porting di `unisci` richiede anche le regole di trofei e medaglie e l'elenco missioni (dal thread campagna).
+**Scelto (22/12/2026, codice in `godot/servizi/`).** La campagna Godot è nuova (`opN-mN`, da zero); punti, grado, medaglie e statistiche restano.
+
+1. Un solo documento sul sito (`app=aurora-pacifico`): i campi `v:1` come li scrive il web, più il blocco `godot` `{f:1, missioni, aerei, aereo, grado, vittorie, agg}`.
+2. Il web scarta il blocco; per ciò che il web non conosce **comanda la copia sul dispositivo**: alla sincronizzazione dopo, Godot lo unisce e lo rimette.
+3. I campi del web si uniscono con le regole di `unisci` (parità provata su 48 coppie generate dal codice web). Nel blocco: stelle in O,
+   volte e riuscite al massimo, tempo minimo; il grado non scende mai.
+4. I campi sconosciuti di primo livello si conservano. Se `v>1` o `godot.f>1`, Godot non riscrive l'account e chiede di aggiornare il gioco.
+5. File locale: formato numerato, scrittura a parte e poi cambio di nome, riserva con l'ultima versione buona.
+
+**Limite che resta:** se l'unico dispositivo Godot si perde o si disinstalla dopo che il web ha riscritto l'account e prima di una nuova
+sincronizzazione, la campagna nuova nell'account è persa (punti e medaglie no).
+**Per toglierlo (NON fatto):** `carriera.js` conserva la chiave `godot` in `pulisci` e `unisci` (poche righe, ma il gioco web è congelato),
+oppure il server accetta una seconda app `aurora-pacifico-godot` solo per la campagna nuova.
 
 ## 5. Il client in Godot
 

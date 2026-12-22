@@ -1,0 +1,176 @@
+class_name PausaVolo
+extends Control
+## La pausa: riprendi, ricomincia, opzioni, menu (con conferma). Si percorre col dito, coi tasti o col controller.
+
+signal riprendi
+signal ricomincia
+signal menu_principale
+
+const IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
+
+var k: float = 1.0                  ## unità per punto
+var area: Rect2 = Rect2()           ## area sicura in punti; vuota = tutto lo schermo
+var con_inclinazione: bool = false
+var bottoni: Dictionary[StringName, Button] = {}
+var targa: PanelContainer
+var _scelte: Control
+var _conferma: Control
+var _impostazioni: Node = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = TemaUI.tema()
+	_azioni_controller()
+	_costruisci()
+
+
+## di serie Godot non dà A e B del controller a «conferma» e «annulla»
+static func _azioni_controller() -> void:
+	for voce: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var b: InputEventJoypadButton = InputEventJoypadButton.new()
+		b.button_index = voce[1]
+		b.device = -1
+		if not InputMap.action_has_event(voce[0], b):
+			InputMap.action_add_event(voce[0], b)
+
+
+func _scritta(testo: String, corpo: int, font: Font, colore: Color, largo: float) -> Label:
+	var l: Label = Label.new()
+	l.text = testo
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = largo * k
+	l.add_theme_font_override(&"font", font)
+	l.add_theme_font_size_override(&"font_size", roundi(corpo * k))
+	l.add_theme_color_override(&"font_color", colore)
+	return l
+
+
+func _bottone(nome: StringName, chiave: String, largo: float, dentro: Control, fai: Callable, check: bool = false) -> Button:
+	var b: Button = CheckButton.new() if check else Button.new()
+	b.name = String(nome)
+	b.text = Traduzioni.t(chiave)
+	b.custom_minimum_size = Vector2(largo, 46.0) * k
+	b.clip_text = true
+	var f: Font = TemaUI.titoli()
+	b.add_theme_font_override(&"font", f)
+	var corpo: int = TemaUI.corpo_adatto(b.text, f, roundi(18 * k), roundi(11 * k), (largo - (70.0 if check else 24.0)) * k)
+	b.add_theme_font_size_override(&"font_size", corpo if corpo > 0 else roundi(11 * k))
+	if check:
+		var s: StyleBoxFlat = TemaUI.targa()
+		b.add_theme_stylebox_override(&"normal", s)
+		b.add_theme_stylebox_override(&"pressed", s)
+		b.button_pressed = ComandiGiocatore.inclinazione_scelta
+		b.toggled.connect(fai)
+	else:
+		b.pressed.connect(fai)
+	dentro.add_child(b)
+	bottoni[nome] = b
+	return b
+
+
+func _costruisci() -> void:
+	for c: Node in get_children():
+		if c != _impostazioni:
+			c.queue_free()
+	bottoni.clear()
+	var velo: ColorRect = ColorRect.new()
+	velo.color = Color(TemaUI.NOTTE, 0.6)
+	add_child(velo)
+	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var centro: CenterContainer = CenterContainer.new()
+	add_child(centro)
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if area.size != Vector2.ZERO:
+		centro.offset_left = area.position.x * k
+		centro.offset_top = area.position.y * k
+		centro.offset_right = area.end.x * k - get_viewport_rect().size.x
+		centro.offset_bottom = area.end.y * k - get_viewport_rect().size.y
+	targa = PanelContainer.new()
+	var s: StyleBoxFlat = TemaUI.targa(roundi(10 * k), 0.9)
+	s.set_content_margin_all(16.0 * k)
+	s.border_color = Color(TemaUI.OTTONE, 0.8)
+	s.set_border_width_all(maxi(1, roundi(1.5 * k)))
+	targa.add_theme_stylebox_override(&"panel", s)
+	centro.add_child(targa)
+	var pila: VBoxContainer = VBoxContainer.new()
+	targa.add_child(pila)
+
+	# col telefono di lato i pulsanti stanno su due colonne
+	var basso: bool = get_viewport_rect().size.y / k < 500.0
+	_scelte = VBoxContainer.new()
+	_scelte.add_theme_constant_override(&"separation", roundi(8 * k))
+	pila.add_child(_scelte)
+	var largo: float = 220.0 if basso else 260.0
+	_scelte.add_child(_scritta(Traduzioni.t("Pause"), 26, TemaUI.titoli(), TemaUI.AMBRA, largo))
+	var griglia: GridContainer = GridContainer.new()
+	griglia.columns = 2 if basso else 1
+	griglia.add_theme_constant_override(&"h_separation", roundi(8 * k))
+	griglia.add_theme_constant_override(&"v_separation", roundi(8 * k))
+	_scelte.add_child(griglia)
+	_bottone(&"riprendi", "RESUME", largo, griglia, func() -> void: riprendi.emit())
+	_bottone(&"ricomincia", "RESTART", largo, griglia, func() -> void: ricomincia.emit())
+	if ResourceLoader.exists(IMPOSTAZIONI):
+		_bottone(&"impostazioni", "SETTINGS", largo, griglia, apri_impostazioni)
+	if con_inclinazione:
+		_bottone(&"inclinazione", "Tilt steering", largo, griglia, func(si: bool) -> void: ComandiGiocatore.inclinazione_scelta = si, true)
+	_bottone(&"menu", "MAIN MENU", largo, griglia, chiedi_conferma.bind(true))
+
+	_conferma = VBoxContainer.new()
+	_conferma.add_theme_constant_override(&"separation", roundi(10 * k))
+	_conferma.visible = false
+	pila.add_child(_conferma)
+	_conferma.add_child(_scritta(Traduzioni.t("Leave this flight?"), 22, TemaUI.titoli(), TemaUI.AMBRA, 280.0))
+	_conferma.add_child(_scritta(Traduzioni.t("Progress in this mission will be lost."), 14, TemaUI.testo(), TemaUI.CREMA, 280.0))
+	_bottone(&"resta", "STAY", 280.0, _conferma, chiedi_conferma.bind(false))
+	_bottone(&"esci", "MAIN MENU", 280.0, _conferma, func() -> void: menu_principale.emit())
+	bottoni[&"riprendi"].grab_focus.call_deferred()
+
+
+func ridisponi(nuovo_k: float, nuova_area: Rect2) -> void:
+	k = nuovo_k
+	area = nuova_area
+	if _impostazioni == null:
+		_costruisci()
+
+
+func chiedi_conferma(si: bool) -> void:
+	_scelte.visible = not si
+	_conferma.visible = si
+	targa.reset_size()
+	# il fuoco parte da «resta»: un A di troppo non butta via il volo
+	bottoni[&"resta" if si else &"menu"].grab_focus()
+
+
+func apri_impostazioni() -> void:
+	if _impostazioni != null:
+		return
+	_impostazioni = (load(IMPOSTAZIONI) as PackedScene).instantiate()
+	targa.visible = false
+	add_child(_impostazioni)
+	# si chiude togliendosi da sola oppure col segnale `chiuso`
+	if _impostazioni.has_signal(&"chiuso"):
+		_impostazioni.connect(&"chiuso", _impostazioni.queue_free)
+	_impostazioni.tree_exited.connect(_impostazioni_chiuse)
+
+
+func _impostazioni_chiuse() -> void:
+	_impostazioni = null
+	if is_inside_tree() and not is_queued_for_deletion():
+		_costruisci()   # lingua e disposizione possono essere cambiate
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if _impostazioni != null or not (e.is_action_pressed(&"vola_pausa") or e.is_action_pressed(&"ui_cancel")):
+		return
+	get_viewport().set_input_as_handled()
+	if _conferma.visible:
+		chiedi_conferma(false)
+	else:
+		riprendi.emit()
+
+
+func _notification(cosa: int) -> void:
+	if cosa == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_costruisci()

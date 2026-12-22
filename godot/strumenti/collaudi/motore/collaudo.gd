@@ -71,7 +71,14 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(0, _orecchio)
 	_software = _software or OS.has_feature("simulator") or bool(_piano.get("emulatore", false))
 	_telefono = OS.has_feature("mobile")
-	await get_tree().process_frame
+	print("COLLAUDO AVVIO %s, %s, %s, finestra %s" % [OS.get_name(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), get_window().size])
+	if _software and _telefono:
+		# simulatori ed emulatori disegnano piano: qui si guarda che tutto funzioni, non la nitidezza
+		get_viewport().scaling_3d_scale = 0.5
+	var partenza: int = Time.get_ticks_msec()
+	for i: int in 10:
+		await get_tree().process_frame
+	print("COLLAUDO 10 fotogrammi in %d ms" % (Time.get_ticks_msec() - partenza))
 	if not _telefono:
 		await _giro(_formato)
 	else:
@@ -80,10 +87,13 @@ func _ready() -> void:
 		var nome: String = ("ipad" if tavoletta else "iphone") if OS.get_name() == "iOS" else ("tablet-android" if tavoletta else "android")
 		for verso: String in ["dritto", "lato"]:
 			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT if verso == "dritto" else DisplayServer.SCREEN_LANDSCAPE)
-			for i: int in 300:
+			var limite: int = Time.get_ticks_msec() + 15000
+			var i: int = 0
+			while Time.get_ticks_msec() < limite:
 				await get_tree().process_frame
+				i += 1
 				var s: Vector2i = get_window().size
-				if (s.y > s.x) == (verso == "dritto") and i > 45:
+				if (s.y > s.x) == (verso == "dritto") and i > (6 if _software else 45):
 					break
 			await _giro("%s-%s" % [nome, verso])
 	if _lunga > 0:

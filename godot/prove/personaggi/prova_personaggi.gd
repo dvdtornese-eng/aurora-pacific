@@ -64,8 +64,9 @@ func prova_battute_complete() -> void:
 				verifica((f.get(lingua, "") as String) != "", dove + ": una frase non ha il testo")
 			for i: int in range(1, b.frasi.size()):
 				verifica(b.frasi[i] > b.frasi[i - 1] + 0.5, dove + ": frasi non in ordine")
-			if scheda.get("tipo", "") == "radio":
-				verifica(b.movimenti == null, dove + ": in radio non servono movimenti")
+			if scheda.has("tipo"):
+				verifica(scheda["tipo"] in ["radio", "voce"], dove + ": tipo sconosciuto")
+				verifica(b.movimenti == null, dove + ": se non si vede chi parla non servono movimenti")
 				vicino(b.durata, b.voce.get_length(), 0.01, dove + ": durata")
 				uguale(b.priorita, int(scheda.get("priorita", 1)), dove + ": priorità")
 				continue
@@ -110,7 +111,7 @@ func prova_testi_e_voci_uguali() -> void:
 			continue
 		uguale(suo.replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
 		var voce: Dictionary = campagna[missione].get(suo, {})
-		if scheda.get("tipo", "") == "radio":
+		if scheda.has("tipo"):
 			uguale(scheda["chi"], voce.get("voce", ""), suo + ": chi parla")
 		var giuste: Array = voce.get("frasi", [voce])
 		uguale(giuste.size(), frasi.size(), suo + ": numero di frasi")
@@ -119,8 +120,8 @@ func prova_testi_e_voci_uguali() -> void:
 				uguale((frasi[i] as Dictionary)[l], (giuste[i] as Dictionary).get(l, ""), "%s %s: la campagna ha cambiato il testo, rilanciare voci.py" % [suo, l])
 	for missione: String in campagna:
 		for chiave: String in campagna[missione]:
-			if ".radio." in chiave:
-				verifica(elenco.has(chiave.replace(".", "_")), chiave + ": battuta radio senza voce")
+			if ".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing"):
+				verifica(elenco.has(chiave.replace(".", "_")), chiave + ": battuta senza voce")
 
 
 ## M, B e P chiudono le labbra; nelle pause e alla fine la bocca è chiusa; nessuna forma esce dai limiti
@@ -211,6 +212,42 @@ func prova_interrompere() -> void:
 	palco.presenta(&"op3-m1_briefing", "it")
 	await fotogrammi(3)
 	verifica(palco.personaggio.sta_parlando(), "si può ricominciare")
+
+
+## chi non ha un volto si sente e basta: il palco resta vuoto, le frasi arrivano in ordine, finisce una volta sola
+func prova_voce_senza_volto() -> void:
+	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
+	radice.add_child(palco)
+	var sentite: Array[StringName] = []
+	var fini: Array[int] = [0]
+	palco.frase.connect(func(chiave: StringName) -> void: sentite.append(chiave))
+	palco.finito.connect(func() -> void: fini[0] += 1)
+	palco.presenta(&"op3-m1_briefing", "en")
+	await fotogrammi(3)
+	palco.presenta(&"op3-m2_debriefing_vittoria", "en")
+	uguale(fini[0], 1, "la battuta di prima è chiusa")
+	verifica(palco.personaggio == null, "il mitragliere non ha un volto: sul palco non c'è nessuno")
+	sentite.clear()
+	var voce: VoceFuoriCampo = palco.find_children("*", "VoceFuoriCampo", false, false)[0] as VoceFuoriCampo
+	verifica(voce != null and voce.sta_parlando(), "la voce fuori campo parla")
+	await fotogrammi(3)
+	uguale(sentite, [&"op3-m2_debriefing_vittoria_1"] as Array[StringName], "la prima frase arriva subito")
+	voce.seek(voce.battuta.frasi[2] + 0.05)
+	await fotogrammi(6)
+	uguale(sentite.size(), 3, "le frasi seguono la voce")
+	voce.seek(voce.battuta.durata - 0.05)
+	for i: int in 40:
+		if fini[0] == 2:
+			break
+		await fotogrammi(3)
+	uguale(fini[0], 2, "la voce finita chiude la battuta")
+	uguale(sentite.size(), 4, "tutte le frasi, una volta sola")
+	palco.presenta(&"op3-m2_debriefing_sconfitta", "it")
+	palco.salta()
+	palco.salta()
+	uguale(fini[0], 3, "saltare chiude una volta sola")
+	palco.presenta(&"op3-m1_briefing", "it")
+	verifica(palco.personaggio != null and palco.personaggio.sta_parlando(), "dopo la voce torna il volto")
 
 
 ## su ogni schermo il volto è intero e lascia libero il posto del testo

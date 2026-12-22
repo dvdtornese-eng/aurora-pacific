@@ -20,7 +20,7 @@ Banco di prova che funziona con **qualunque** progetto Godot del repository (car
 | `prestazioni/` | tetti per profilo e giudizio sulle misure |
 | `registro/` | ogni difetto già successo e il suo controllo in Godot |
 | `piattaforme/` | esportazione e prova su iPhone, iPad, Mac, Android, Windows |
-| `riferimenti/<progetto>/<piattaforma>/<formato>/<tappa>.png` | foto approvate |
+| `godot-prove/riferimenti/<progetto>/<piattaforma>/<formato>/<tappa>.png` | foto approvate |
 
 ## Uscite di un giro
 `godot-prove/uscite/<progetto>/<piattaforma>/<formato>/` contiene `<tappa>.png` e `rapporto.json`. `piattaforma` è `linux`, `macos`, `ios`, `android` o `windows`; `formato` è una voce di `collaudi.json`. `uscite/` non va in git.
