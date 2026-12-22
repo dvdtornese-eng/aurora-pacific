@@ -325,3 +325,58 @@ func prova_la_seconda_missione_aspetta_meno() -> void:
 	await dopo.esegui()
 	verifica(dopo.frazione == 1.0 and dopo.tempi.has("volo:insieme"), "e arriva in fondo")
 	dopo.queue_free()
+
+
+## gli script che Godot legge insieme a questi: quelli che nominano, e quelli che nominano loro
+func _si_porta_dietro(partenze: Array, senza: Dictionary = {}) -> Dictionary:
+	var classi: Dictionary = {}
+	for c: Dictionary in ProjectSettings.get_global_class_list():
+		classi[c["class"]] = c["path"]
+	var note: RegEx = RegEx.create_from_string("(?m)#.*$|&?\"[^\"\\n]*\"")
+	var nomi: RegEx = RegEx.create_from_string("\\b[A-Z]\\w+")
+	var vie: RegEx = RegEx.create_from_string("(?:preload|extends)\\s*\\(?\\s*\"(res://[^\"]+\\.gd)\"")
+	var letti: Dictionary = {}
+	var coda: Array = partenze.duplicate()
+	while not coda.is_empty():
+		var via: String = coda.pop_back()
+		if letti.has(via) or senza.has(via):
+			continue
+		letti[via] = true
+		var testo: String = FileAccess.get_file_as_string(via)
+		for m: RegExMatch in vie.search_all(testo):
+			coda.append(m.get_string(1))
+		for m: RegExMatch in nomi.search_all(note.sub(testo, "", true)):
+			if classi.has(m.get_string()):
+				coda.append(classi[m.get_string()])
+	return letti
+
+
+## 22/12: un solo nome (`Effetti`) scritto nella preparazione faceva leggere tutta la battaglia prima di mostrare la barra, metà del codice del gioco
+func prova_all_apertura_non_si_legge_la_battaglia() -> void:
+	var primi: Array = ["res://avvio/principale.gd"]
+	for p: Dictionary in ProjectSettings.get_property_list():
+		if (p["name"] as String).begins_with("autoload/"):
+			primi.append((ProjectSettings.get_setting(p["name"]) as String).trim_prefix("*"))
+	verifica(primi.size() >= 4, "gli autoload ci sono")
+	var apertura: Dictionary = _si_porta_dietro(primi)
+	verifica(apertura.has("res://interfaccia/menu.gd") and apertura.has("res://interfaccia/hangar/hangar.gd"), "il conto segue i nomi: il menu c'è")
+	for via: String in ["res://effetti/effetti.gd", "res://nucleo/battaglia.gd", Preparazione.RICETTE]:
+		verifica(ResourceLoader.exists(via) and not apertura.has(via), "%s non si legge prima della barra: un percorso, non il nome della classe" % via)
+	# quelli letti a menu aperto: ognuno porta con sé solo sé stesso, se no il menu si ferma
+	for via: String in Preparazione.BATTAGLIA:
+		var suoi: Dictionary = _si_porta_dietro(["res://" + via], apertura)
+		uguale(suoi.keys(), ["res://" + via], "si legge da solo")
+		apertura["res://" + via] = true
+
+
+func prova_a_menu_aperto_si_legge_un_pezzo_per_volta() -> void:
+	Preparazione._letti.clear()
+	var albero: SceneTree = radice.get_tree()
+	Preparazione.leggi_il_volo(albero)
+	for i: int in Preparazione.RESPIRO + 1:
+		await albero.process_frame
+	verifica(Preparazione._letti.size() <= 2, "uno ogni pochi fotogrammi (%d)" % Preparazione._letti.size())
+	for i: int in Preparazione.RESPIRO * (Preparazione.BATTAGLIA.size() + 1):
+		await albero.process_frame
+	uguale(Preparazione._letti.size(), Preparazione.BATTAGLIA.size(), "e alla fine ci sono tutti")
+	verifica(not Preparazione._letti.has(null), "nessuno manca")

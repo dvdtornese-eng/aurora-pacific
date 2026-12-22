@@ -35,6 +35,18 @@ static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse p
 ## prepara solo ciò che ha di suo. Il cielo (da cui viene la luce) e le isole (ogni mappa ha le sue) si rifanno sempre
 static var gia_visti: Dictionary[String, bool] = {}
 
+## IL CODICE DELLA BATTAGLIA NON SI LEGGE ALL'APERTURA. Godot legge uno script insieme a tutti quelli che nomina: scrivere qui `Effetti` portava
+## nel menu anche battaglia, piloti ed effetti, metà di tutto il codice, e prima della barra si aspettava il doppio (22/12). Perciò effetti e
+## ricette qui si chiamano per percorso, e nel browser questi si leggono a menu aperto, uno ogni pochi fotogrammi (leggi_il_volo). L'ordine
+## conta: prima chi non ha bisogno degli altri, così nessuno si sente. Il resto (nucleo/battaglia.gd) arriva con la prima missione.
+const BATTAGLIA: PackedStringArray = ["effetti/scoppi/ricette.gd", "effetti/armi_viste.gd", "effetti/sedici_bit.gd", "effetti/scoppi/scoppi.gd", "effetti/traccianti/traccianti.gd",
+	"effetti/nastri/nastri.gd", "effetti/sul_modello.gd", "effetti/notte/luci_notte.gd", "effetti/aerei.gd", "effetti/luci.gd",
+	"effetti/chiazze/chiazze.gd", "effetti/scie/scie_mare.gd", "effetti/navi.gd", "effetti/colonne/colonne.gd", "nucleo/ia/formazione.gd",
+	"nucleo/ia/squadriglia.gd"]
+const RICETTE: String = "res://effetti/scoppi/ricette.gd"
+const RESPIRO: int = 6                   ## fotogrammi fra uno script e l'altro
+static var _letti: Array[Script] = []    ## se no Godot li dimentica
+
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
 var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volta, o in questa)
 var frazione: float = 0.0
@@ -48,7 +60,7 @@ var _viste: Dictionary[StringName, SubViewport] = {}
 var _hangar: HangarScena
 var _solo_menu: bool = false
 var _palco: PalcoBriefing
-var _effetti: Effetti
+var _effetti: Node3D                     ## Effetti: il nome della classe qui non si scrive, vedi BATTAGLIA
 var _mezzi: Dictionary[int, VistaMezzo] = {}
 
 
@@ -428,14 +440,14 @@ func _passi_volo(armi: bool) -> void:
 		_passo("volo:insieme", &"volo", _tutto_insieme)
 		return
 	if ResourceLoader.exists("res://effetti/effetti.tscn"):
-		var scoppi: Array = RicetteScoppi.TUTTE.keys()
+		var scoppi: Array = (_costante(RICETTE, "TUTTE") as Dictionary).keys()
 		for i: int in range(0, scoppi.size(), INSIEME):
 			_passo("scoppio:" + scoppi[i], &"armi", _scoppi.bind(scoppi.slice(i, i + INSIEME)))
 		_passo("colpetti", &"armi", func() -> void:
-			for tipo: StringName in RicetteScoppi.COLPETTI:
+			for tipo: StringName in _costante(RICETTE, "COLPETTI"):
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
 		_passo("fumo", &"armi", _fumo_e_traccianti)
-		for cosa: StringName in Effetti.DA_MOSTRARE:
+		for cosa: StringName in _costante("res://effetti/effetti.gd", "DA_MOSTRARE"):
 			_passo("effetto:" + cosa, &"armi", func() -> void: _effetti.mostra(cosa, _davanti(0.0, 60.0)))
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
 	_passo("volo:pioggia", &"volo", func() -> void:
@@ -455,7 +467,7 @@ func _monta(nome: StringName) -> void:
 		n.call(&"imposta_mappa", mappa)
 	_vista(&"volo").add_child(n)
 	if nome == &"effetti":
-		_effetti = n as Effetti
+		_effetti = n as Node3D
 		_effetti.metti_viste(_mezzi)
 	for m: StringName in [&"imposta_profilo", &"imposta_camera"]:
 		if n.has_method(m):
@@ -500,6 +512,20 @@ func _pilota(squadra: int) -> void:
 		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
 		_vista(&"volo").add_child(p)
 		p.siedi(_davanti(0.0, lontano))
+
+
+static func _costante(via: String, nome: String) -> Variant:
+	return (load(via) as GDScript).get_script_constant_map()[nome]
+
+
+## a menu aperto, mentre si guarda: vedi BATTAGLIA
+static func leggi_il_volo(albero: SceneTree) -> void:
+	if not _letti.is_empty():
+		return
+	for via: String in BATTAGLIA:
+		for i: int in RESPIRO:
+			await albero.process_frame
+		_letti.append(load("res://" + via) as Script)
 
 
 ## scoppi diversi nello stesso fotogramma: lo shader è uno solo, e ogni fotogramma in più è attesa
