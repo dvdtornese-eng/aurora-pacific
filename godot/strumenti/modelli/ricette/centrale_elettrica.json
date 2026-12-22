@@ -1,0 +1,124 @@
+{
+ "id": "centrale_elettrica",
+ "categoria": "edificio",
+ "nome": "Centrale elettrica di Eastern Island",
+ "versione": 1,
+ "dal": "1941-08-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bersaglio di terra a Eastern Island, Midway. Rovina: sventrata da una bomba il 4 giugno 1942.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "scala": 15.75,
+ "triangoli": {
+  "vicino": 11600,
+  "lontano": 780,
+  "rovina_base": 5000,
+  "rovina": 11900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 700,
+ "spigoli": 35,
+ "sporge": 0.2,
+ "raggio": 0.7,
+ "ombra_m": 4,
+ "livrea": {
+  "chiaro": 0.9,
+  "dettaglio": 0.8,
+  "zone": [
+   {
+    "colore": "#A8A497",
+    "luce": [0.09, 2],
+    "ruvido": 0.92
+   },
+   {
+    "colore": "#8A877C",
+    "su": [0.3, 1.1],
+    "z": [4, 12],
+    "ruvido": 0.92
+   }
+  ],
+  "macchie": [
+   {
+    "colore": "#62644C",
+    "passo": [7, 7, 4],
+    "soglia": 0.53,
+    "forza": 0.9
+   },
+   {
+    "colore": "#8C744F",
+    "passo": [5, 5, 3.5],
+    "soglia": 0.57,
+    "forza": 0.8
+   }
+  ],
+  "colature": "#4F473A",
+  "sabbia": "#C9BD9F"
+ },
+ "rovina": {
+  "seme": 242,
+  "guscio": 0.65,
+  "colpi": [
+   [-4, 1, 11],
+   [6, -3, 6]
+  ],
+  "tetto_da": 5.2,
+  "spessore": 0.65,
+  "celle": [3.2, 3.2, 2.4],
+  "soglia": 0.2,
+  "muri": 0.7,
+  "muro_minimo": 0.28,
+  "travi": {
+   "asse": 0,
+   "passo": 4.2,
+   "mezza": 0.2,
+   "passo_corto": 5,
+   "mezza_corta": 0.12,
+   "alta": 0.4,
+   "tratto": 6
+  },
+  "rompe_trave": 0.9,
+  "rompe_arcareccio": 0.9,
+  "cede": 1.8,
+  "storce": 0.5,
+  "macerie": 0.8,
+  "macerie_misura": 0.75,
+  "macerie_sparse": 2.0,
+  "storte": 0.6,
+  "cadono": true,
+  "nero": 0.62,
+  "scoperto": "#7C6F60"
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Fortified Barracks», fatto con Meshy sull'account di Davide il 28/11/2026 (data nel nome del file); originale di circa 1,33 milioni di triangoli, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure in scala uniforme, riduzione, tinte mimetiche, copia da lontano. La rovina è lo stesso modello, svuotato con una sua copia rovesciata, tagliato e piegato: le macerie sono pezzi suoi."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, mimetica, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Forma e materiale della centrale di Eastern Island non sono documentati: qui è un blocco di cemento con contrafforti, finestre su due piani e lucernario, preso da una caserma fortificata.",
+  "Mancano ciminiere, tubazioni e generatori; l'interno è vuoto.",
+  "La copia da lontano ha i contrafforti spigolosi: va bene solo da lontano."
+ ],
+ "fonti": {
+  "misure": "non trovate: circa 30 x 15 x 7 m [DA VERIFICARE]",
+  "danni": "demolita il 4 giugno 1942: una bomba da 500 libbre alle 6:38 secondo il MAG-22, due da 805 kg secondo Heinl; macerie sparse sulla testata est della pista 1 (vedi docs/godot/modelli/riferimenti-midway.md, «Centrali elettriche»). Il gioco segue la versione di una bomba da 242 kg e lascia i muri in parte in piedi [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ }
+}

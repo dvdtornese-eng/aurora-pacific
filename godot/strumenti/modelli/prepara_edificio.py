@@ -47,6 +47,73 @@ def in_scatola(p, s):
     return dentro
 
 
+def spacca(m, s):
+    """la maglia divisa da una scatola (dentro, fuori): i triangoli a cavallo si tagliano netti sulle sue facce"""
+    lati = [(k, verso, verso * s[asse][verso > 0]) for k, asse in enumerate('xyz') if asse in s for verso in (-1, 1)]
+    q = m.v[m.t]
+    dentro, fuori = np.ones(len(m.t), bool), np.zeros(len(m.t), bool)
+    for k, verso, d in lati:
+        dentro &= (q[:, :, k] * verso).max(1) <= d
+        fuori |= (q[:, :, k] * verso).min(1) >= d
+    pd, pf = R.Pezzi(), R.Pezzi()
+    for i in np.where(~dentro & ~fuori)[0]:
+        p = [[*m.v[m.t[i, j]], *m.uv[i, j]] for j in range(3)]
+        for k, verso, d in lati:
+            v = np.eye(3)[k] * verso
+            oltre, seg = R.taglia(p, [None] * len(p), -v, -d, None)
+            if oltre:
+                pf.metti(oltre, seg, v, 0, lambda s: False)
+            p, _ = R.taglia(p, [None] * len(p), v, d, None)
+            if not p:
+                break
+        if p:
+            pd.metti(p, [None] * len(p), v, 0, lambda s: False)
+
+    def con(maschera, pz):
+        intere = m.prendi(maschera)
+        return R.unisci([intere, pz.maglia()]) if pz.t else intere
+    return con(dentro, pd), con(fuori & ~dentro, pf)
+
+
+def copia(m, s):
+    """un tratto dell'originale messo dove serve, al posto di ciò che c'era: un muro pulito sopra uno rovinato dagli oggetti fusi.
+    «specchio»: [asse, piano] lo riflette; «giro» lo ruota in pianta (gradi) attorno al suo centro e «porta» lo sposta"""
+    nuovo = spacca(m, s['scatola'])[0]
+
+    def muovi(p):
+        p = p.copy()
+        if 'specchio' in s:
+            k = 'xyz'.index(s['specchio'][0])
+            p[:, k] = 2 * s['specchio'][1] - p[:, k]
+        else:
+            g = np.radians(s.get('giro', 0))
+            o = np.array([np.mean(s['scatola'][q]) if q in s['scatola'] else 0 for q in 'xy'])
+            p[:, :2] = (p[:, :2] - o) @ np.array([[np.cos(g), np.sin(g)], [-np.sin(g), np.cos(g)]]) + o
+            p += s.get('porta', [0, 0, 0])
+        return p
+    nuovo.v = muovi(nuovo.v)
+    if 'specchio' in s:                                          # riflesso: i triangoli si rigirano
+        nuovo.t, nuovo.uv = nuovo.t[:, ::-1], nuovo.uv[:, ::-1]
+    # se non è detto altro, via quello che sta dove arriva la copia: la scatola di partenza mossa allo stesso modo
+    q = muovi(np.array([[x, y, 0] for x in s['scatola'].get('x', [-1e9, 1e9]) for y in s['scatola'].get('y', [-1e9, 1e9])], float))
+    arrivo = dict(s['scatola'], x=[q[:, 0].min(), q[:, 0].max()], y=[q[:, 1].min(), q[:, 1].max()])
+    return R.unisci([spacca(m, s.get('via', arrivo))[1], nuovo])
+
+
+def ripeti(m, s):
+    """allunga l'edificio senza stirarlo: il tratto da «da» ad «a» (muri e tetto veri) si ripete «volte» volte in più"""
+    k = 'xyz'.index(s['asse'])
+    lungo = s['a'] - s['da']
+    prima, coda = spacca(m, {s['asse']: [-1e9, s['a']]})
+    parti = [prima]
+    for n in range(1, s['volte'] + 1):
+        c = spacca(m, {s['asse']: [s['da'] - .001, s['a'] + .001]})[0]   # un filo di sovrapposizione: niente fessure
+        c.v[:, k] += n * lungo
+        parti.append(c)
+    coda.v[:, k] += s['volte'] * lungo
+    return R.unisci(parti + [coda])
+
+
 def raddrizza(m, r):
     """dal file di Meshy ai metri veri: x destra, y avanti (l'ingresso), z alto, zero a terra al centro della pianta"""
     o, assi = r['origine'], {'x': 0, 'y': 1, 'z': 2}
@@ -59,9 +126,18 @@ def raddrizza(m, r):
         p = m.pezzi()
         m = m.prendi(np.isin(p, np.argsort(-np.bincount(p))[:o['pezzi']]))
     for s in o.get('togli', []):                                 # misure dell'originale, già girato
-        m = m.prendi(~in_scatola(m.centri(), s))
+        via, m = spacca(m, s)
+        for t in s.get('salvo', []):                             # quello che dentro la scatola resta (i pali di una tettoia)
+            tenuto, via = spacca(via, t)
+            m = R.unisci([m, tenuto])
+    for s in o.get('copia', []):                                 # nell'ordine: ognuna vede le precedenti
+        m = copia(m, s)
+    for s in o.get('ripeti', []):
+        m = ripeti(m, s)
     a, b = m.v.min(0), m.v.max(0)
-    m.v = (m.v - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]) * ([r['misure'][k] for k in ('larghezza', 'lunghezza', 'altezza')] / (b - a))
+    # «misure» porta l'originale a quelle vere asse per asse; «scala» (metri per unità) lo ingrandisce senza deformarlo
+    k = np.full(3, r['scala']) if 'scala' in r else [r['misure'][q] for q in ('larghezza', 'lunghezza', 'altezza')] / (b - a)
+    m.v = (m.v - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]) * k
     for s in r.get('accorcia', []):                              # toglie un tratto in altezza: una torre troppo alta
         z = m.v[:, 2]
         m.v[:, 2] = np.where(z > s['a'], z - (s['a'] - s['da']), np.minimum(z, s['da']))
@@ -103,6 +179,8 @@ def forma(r, a, lav):
     m.crea('Vicino_alto', em)
     o = m.crea('Vicino', B.materiale('Vicino'))
     B.di('vicino', B.riduci(o, T['vicino']), 'triangoli')
+    if 'spigoli' in r:                                           # gradi: oltre questi lo spigolo resta vivo (falde e gronde piatte)
+        o.data.set_sharp_from_angle(angle=np.radians(r['spigoli']))
     B.srotola(o, a.lato, 60, 4)
     if 'rovina' in r:
         # la rovina parte dalla forma leggera e ne tiene le coordinate di texture
@@ -189,6 +267,10 @@ def dipingi(r, a, lav):
         tono = (np.sin(np.floor(i) * 127.1 + np.floor(j + (np.floor(i) % 2) * .5) * 311.7) * 43758.5453) % 1.0
         fuga = np.minimum(abs(i - np.round(i)) * f['largo'], abs(j + (np.floor(i) % 2) * .5 - np.round(j + (np.floor(i) % 2) * .5)) * f['alto'])
         col *= (1 + (tono - .5) * f.get('scarto', .16))[..., None] * (1 - .25 * np.clip(1 - fuga / .05, 0, 1))[..., None]
+    # mimetica: chiazze larghe di un'altra tinta, date a mano libera su muri e tetto
+    for k, q in enumerate(L.get('macchie', [])):
+        m = np.clip((B.rumore(p, q['passo'], 60 + k) * .75 + B.rumore(p, [x / 3 for x in q['passo']], 70 + k) * .25 - q['soglia']) * 25, 0, 1)
+        col += (B.srgb(q['colore']) * dett[..., None] - col) * (m * q.get('forza', 1.0))[..., None]
     # sole, sale e pioggia: macchie larghe, colature in verticale, sabbia ai piedi dei muri
     grana = B.rumore(p, [6, 6, 4], 3) * .6 + B.rumore(p, [1.4, 1.4, 1.1], 4) * .4
     col *= (.84 + .32 * grana)[..., None]
