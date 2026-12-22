@@ -27,7 +27,7 @@
 | La risoluzione del 3D si adatta da sola in volo per tenere 60 fotogrammi (`comune/risoluzione.gd`); gli strumenti restano sempre nitidi | sul Mac di Davide a schermo intero la battaglia girava a 40-51 e a 20 vicino alle nuvole grandi; a due terzi con MetalFX o FSR2 l'immagine è quasi uguale | quando ci sono i numeri del «dopo» |
 | In High rilievo e materiali dei mezzi a 2048, colore a 4096; tutto pieno in Ultra e nell'hangar | memoria video del Mac a 1,2-1,5 GB contro un tetto di 700 MB | insieme alla misura |
 | Carrello: ogni aereo col suo tempo, dai manuali dove ci sono | uno solo per tutti era finto; Val e Claude lo avevano fisso | i valori segnati [DA VERIFICARE] nelle schede |
-| Una battuta senza voce si pubblica solo se è scritta in `da_registrare` (battute.json) | le missioni crescono prima delle voci; così nessuna manca di nascosto | no |
+| Una missione si pubblica anche senza voci: `prova_testi_e_voci_uguali` elenca le battute mute e quelle con il testo cambiato, e le registra `strumenti/personaggi/missioni.py` | cinque thread scrivono missioni insieme e le voci arrivano dopo; così nessuna manca di nascosto e nessuno si ferma | no |
 | In volo la risoluzione del 3D scende soltanto; quella trovata si ricorda e il volo dopo parte da lì | ogni cambio ferma il gioco 130 ms (Mac, 14 volte su 14) | con la misura dei cinque modi di ingrandire |
 | Una missione con bersagli a terra senza modello resta fuori dal menu (tranne i serbatoi di Midway, che si riconoscono dal fuoco) | un bersaglio invisibile è peggio di una missione che manca | quando arrivano i modelli |
 | Il TBF fa le veci del TBD nella missione della picchiata; il Tipo 91 quelle del siluro Mk 13 | si vedono da lontano, e i modelli giusti mancano | scelta dei modelli al mattino |
