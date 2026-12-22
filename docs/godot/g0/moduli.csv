@@ -1,0 +1,275 @@
+file,righe,area,classe,verso_godot,motivo
+../src/font/chakra-petch-latin-500-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/chakra-petch-latin-600-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/chakra-petch-latin-700-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/ibm-plex-mono-latin-500-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/saira-stencil-one-latin-400-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+index.html,560,qa,C,riferimento,"Interfaccia DOM da rifare con nodi Control. Riga 312 parla di stallo, riga 428 di trailer di 15 s (è di 36 s)."
+prova.mjs,349,qa,B,logica da riscrivere,"Prove di determinismo, navi, volo e 100 missioni da riportare in GDScript. Oggi fallisce: 11 righe vietate in sim/mondo.js."
+public/font/LICENZA-courier-prime.txt,93,campagna,A,dato da convertire,Testo SIL OFL di Courier Prime: va incluso nelle app (crediti o file di licenze).
+public/font/LICENZA-stardos-stencil.txt,93,campagna,A,dato da convertire,Testo SIL OFL di Stardos Stencil: va incluso nelle app (crediti o file di licenze).
+public/icona-192.png,0,campagna,D,non serve,Misura solo web: citata solo da manifest.webmanifest (grep). Le icone native si generano dal disegno grande.
+public/icona-512.png,0,campagna,B,riferimento,"Disegno dell icona da riusare, ma 512 px non basta: gli store chiedono 1024. Usata da manifest.webmanifest."
+public/icona-apple-180.png,0,campagna,D,non serve,Icona per Aggiungi a Home: citata solo da index.html:12 (grep). Godot genera le icone iOS.
+public/icona-maschera-512.png,0,campagna,B,riferimento,"Versione maschera: citata solo da manifest.webmanifest (grep), riferimento per l icona adattiva Android."
+public/manifest.webmanifest,19,campagna,D,non serve,"Manifesto web, citato solo da index.html:11 (grep). Descrizione ancora ""Wildcat dogfights"". Non esiste in Godot."
+public/sw.js,18,campagna,D,non serve,"Spegnitore del vecchio service worker, solo browser; lo controlla strumenti/controlla-glb-dist.mjs (grep)."
+src/adatta-nome.js,28,campagna,D,non serve,Rimpicciolisce testo nel DOM: in Godot si usano Label e contenitori. Usato solo da menu.js:44
+src/aerei/a6m.js,51,volo,A,dato da convertire,Scheda dello Zero con misure e attacchi: dati da convertire 1:1
+src/aerei/a6m46.js,72,volo,A,dato da convertire,Variante dello Zero con stessi numeri di volo: dati da convertire 1:1
+src/aerei/b25.js,46,volo,A,dato da convertire,Scheda bimotore con misure e attacchi: dati da convertire 1:1
+src/aerei/c47.js,46,volo,B,dato da convertire,Dati validi ma modello con strisce della Normandia e scritta a specchio: sistemare
+src/aerei/f4u.js,57,volo,A,dato da convertire,Scheda con misure e attacchi: dati da convertire 1:1 (aereo dopo giugno 1942)
+src/aerei/f6f.js,49,volo,A,dato da convertire,Scheda con misure e attacchi: dati da convertire 1:1 (aereo dopo giugno 1942)
+src/aerei/g3m.js,44,volo,B,dato da convertire,"È un G4M ma l'id è g3m: dati validi, correggere il nome interno"
+src/aerei/index.js,29,volo,B,logica da riscrivere,Registro e ordine degli aerei: in Godot elenco di risorse
+src/aerei/jfight.js,40,volo,B,dato da convertire,Aereo non identificato e carrello fatto a codice: rivedere prima di convertire
+src/aerei/p38.js,50,volo,A,dato da convertire,Scheda con misure e attacchi: dati da convertire 1:1
+src/aerei/p47.js,56,volo,A,dato da convertire,Scheda con misure e attacchi: dati da convertire 1:1 (aereo dopo giugno 1942)
+src/aerei/p47d.js,62,volo,B,dato da convertire,Dati validi ma variante con strisce del D-Day (1944): decidere se ridipingere o togliere
+src/aerei/p51.js,100,volo,A,dato da convertire,"Scheda con misure, attacchi e catalogo: dati da convertire 1:1 (aereo dopo giugno 1942)"
+src/aerei/rustwing.js,47,volo,B,dato da convertire,"Aereo di fantasia, fuori epoca: decidere se tenerlo; la scheda si converte uguale"
+src/aerei/sbd.js,41,volo,A,dato da convertire,"Scheda con misure e attacchi: dati da convertire; carrello del modello fatto a codice, da rifare"
+src/aerei/tbf.js,46,volo,A,dato da convertire,"Scheda con misure, carico siluro e attacchi: dati da convertire 1:1"
+src/aggancio.js,62,volo,D,non serve,Corregge i tempi di requestAnimationFrame: Godot ha passo fisso e interpolazione. Usato solo da main.js:663
+src/apertura/apertura.js,525,vfx,C,riferimento,"Schermata di caricamento, sblocco audio del browser e menu dal vivo in DOM: rifare come scene Godot, trailer di 15 s"
+src/apertura/cabina-f4u.webp,0,vfx,B,dato da convertire,"Foto della cabina Corsair senza lancette, solo per il trailer: riusabile se il nuovo trailer passa dalla cabina"
+src/apertura/campioni-dati.js,167,vfx,A,dato da convertire,"Tabella generata dei suoni (durata, ciclo, istante del colpo): si converte 1:1 in JSON o Resource"
+src/apertura/controllo.js,126,vfx,D,non serve,Misura le inquadrature del trailer in prova (?intro=prova): legato a regia e DOM web. grep: solo apertura.js:500
+src/apertura/copione.js,741,vfx,C,riferimento,Copione di 36 s legato alla vecchia musica: il trailer va rifatto (massimo 15 s). Restano camere e traiettorie come spunto
+src/apertura/filmati-dati.js,325,vfx,B,dato da convertire,Dieci filmati di operazione a inquadrature e chiavi: dati riusabili dopo verifica; le funzioni che li calcolano vanno riscritte
+src/apertura/fonica.js,658,audio,C,riferimento,Mixer WebAudio con Doppler e distanza fatti a mano: in Godot bus audio e AudioStreamPlayer3D. Restano livelli e regole
+src/apertura/livrea-trailer.js,8,vfx,A,dato da convertire,Regola di una riga: nei filmati la livrea è sempre quella d'epoca (std). Si copia 1:1
+src/apertura/modello-attore.js,11,vfx,B,logica da riscrivere,Scelta del modello dell'attore con Zero di default: funzione breve; meglio dichiarare il modello in ogni attore
+src/apertura/regia.js,941,vfx,B,logica da riscrivere,"Regia a inquadrature, chiavi e camere sopra i modelli veri: struttura giusta, da riscrivere in GDScript"
+src/apertura/strumenti.js,196,vfx,B,logica da riscrivere,"Lancette vive in SVG sulla foto cabina: perni e scale sono dati, le molle si riscrivono con nodi 2D"
+src/apertura/vita.js,19,vfx,A,dato da convertire,"Onde di volo pure senza three.js (VITA, onde2, vitaPosa): si copiano 1:1 in GDScript"
+src/apertura/voci-dati.js,33,audio,A,dato da convertire,"Tabella generata delle voci radio (testo, voce, attacco, durata): si converte 1:1"
+src/audio/anello-continuo.js,15,audio,D,non serve,Aggira i tic degli mp3 in Safari: in Godot WAV/OGG hanno loop al campione. Usato da audio/gioco.js:39 e prova-regressioni.mjs:140.
+src/audio/banca-dati.js,5,audio,B,dato da convertire,Posizioni in secondi di ogni suono nei 6 fogli (generato). Serve per ritagliarli in file singoli per Godot.
+src/audio/gioco.js,1041,audio,B,logica da riscrivere,"Regole buone (distanza, filtro aria, ritardo 343 m/s, voci, livelli, ducking) da riscrivere con bus e AudioStreamPlayer3D."
+src/audio/peso.js,164,audio,C,riferimento,"Tonfo, detriti, eco e saturazione sintetizzati con Web Audio: in Godot si rifanno con campioni e effetti dei bus."
+src/audio/ponte.js,60,audio,C,riferimento,"Cavo, catapulta e fischietto fatti a oscillatori Web Audio: conviene registrarli o esportarli come file."
+src/audio/terra.js,139,audio,C,riferimento,"Gomme, rotolamento, giunti e freni sintetizzati dal vivo: soglie e tempi fanno da riferimento, il suono si rifà."
+src/carriera.js,625,campagna,B,logica da riscrivere,"Punti, trofei e sblocchi buoni; salva in localStorage. SBLOCCA_TUTTO=true alla riga 39"
+src/cine-lancio.js,46,vfx,B,logica da riscrivere,Camera del lancio da catapulta: tempi e posizioni relativi alla nave riusabili
+src/cinegiornale.js,106,campagna,C,riferimento,Scelta dei momenti e testi utili; interfaccia DOM e replay salvati nel browser da rifare
+src/clip.js,55,vfx,D,non serve,"Registra il canvas con MediaRecorder, non esiste in Godot. Usato solo da main.js (funzione da decidere)"
+src/colonna.js,188,audio,B,logica da riscrivere,"Regole della musica (file, intensità, attesa o battaglia) da rifare con AudioStreamPlayer"
+src/colpo-arma.js,78,audio,D,non serve,Sparo sintetico di riserva (usa Math.random); in volo suonano i campioni. Usato solo da suoni.js:8
+src/comandante.js,96,combattimento,C,riferimento,Ritratto SVG disegnato in codice e bocca a tempo: rifare con risorse vere; frasi riusabili
+src/comandi.js,342,volo,B,logica da riscrivere,"Curve, zone morte e comando intero buoni; eventi touch, mouse e gamepad da rifare con InputMap"
+src/consigli.js,101,campagna,B,logica da riscrivere,Tre consigli del primo volo detti via radio: testi e condizioni si copiano
+src/filmati.js,165,campagna,C,riferimento,Filmati costruiti sulla regia del trailer e mappa SVG: in Godot si rifanno
+src/finale.js,73,combattimento,C,riferimento,Fanfara e lamento suonati con Web Audio: meglio registrarli in file audio
+src/font/courier-prime-latin-400-normal.woff2,0,campagna,A,dato da convertire,Carattere OFL usato da stile.css:84; Godot importa WOFF2. Portare il testo della licenza nell app.
+src/font/noto-sans-jp-400.woff2,0,campagna,B,dato da convertire,Ridotto ai soli caratteri dei testi ja (crea-font-giapponese.mjs): rigenerare dopo ogni modifica. Manca il file di licenza OFL.
+src/font/noto-sans-jp-700.woff2,0,campagna,B,dato da convertire,Ridotto ai soli caratteri dei testi ja (crea-font-giapponese.mjs): rigenerare dopo ogni modifica. Manca il file di licenza OFL.
+src/font/stardos-stencil-latin-700-normal.woff2,0,campagna,A,dato da convertire,Carattere OFL usato da stile.css:83; Godot importa WOFF2. Portare il testo della licenza nell app.
+src/foto-fuoco.js,185,vfx,D,non serve,Sfocatura calcolata sui pixel: Godot ha già la profondità di campo. Usato solo da foto.js:36
+src/foto.js,303,vfx,C,riferimento,"Modalità foto legata a DOM, canvas e condivisione web; tenere filtri e comandi"
+src/fronte.js,133,campagna,B,logica da riscrivere,"Regole del fronte (pressione sulle isole) pure e brevi, più i dati delle isole"
+src/grafica/aerei-vivi.js,201,mondo3d,C,riferimento,Tettuccio e cabina costruiti in codice sopra il guscio. In Godot servono .glb con vetro e pilota; le misure VIVI restano utili
+src/grafica/ambiente.js,38,mondo3d,C,riferimento,"In Godot: Sky più riflessi dell'ambiente. Shader GLSL di cielo, mare e sole: la formula si porta in uno shader di cielo"
+src/grafica/atmosfera.js,138,vfx,B,logica da riscrivere,Prospettiva aerea buona. GLSL glslAria si porta in un .gdshaderinc comune; va tolta l'iniezione nei chunk di three.js
+src/grafica/bacheca.js,65,mondo3d,C,riferimento,"Bacheca e medaglie fatte con scatole, cilindri ed estrusioni in codice: vietato, servono .glb. Restano colori e disposizione"
+src/grafica/basi.js,545,mondo3d,C,riferimento,"La pianta delle basi (piantaBasi, seme fisso) si può esportare come dato; tende, cannoni e sacchetti sono modellati in codice"
+src/grafica/cabine.js,22,mondo3d,A,dato da convertire,Tabella dei punti di mira e del raggio del collimatore per ogni foto cabina: si copia 1:1 in una Resource
+src/grafica/cabine/a6m.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/b25.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/c47.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/f4u.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/f6f.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/g3m.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/jfight.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/p38.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/p47.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/p51d.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/rustwing.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/sbd.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/tbf.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/caccia.js,137,mondo3d,B,dato da convertire,"La tabella CACCIA (eliche, abitacolo, attacchi) è un dato; caricamento e cloni diventano scene Godot per ogni aereo"
+src/grafica/cache-vecchia.js,26,mondo3d,D,non serve,"Pulisce service worker del browser, inutile nelle app native. grep: importato da flotta, mustang, caccia, carrello, nuvole, piante"
+src/grafica/carrelli.js,185,volo,B,dato da convertire,Scatole che tagliano il carrello dal guscio a runtime: tagliare una volta nei .glb. ASSETTO ed ELICHE si copiano. Usato da nemici3d
+src/grafica/carrello.js,105,volo,B,logica da riscrivere,"Gambe che escono ruotando i nodi del .glb (userData.giro): logica giusta, da rifare in GDScript o AnimationPlayer"
+src/grafica/danni-aereo.js,164,vfx,B,logica da riscrivere,"Fori, olio sul vetro e tosse del motore: regole buone; canvas 2D e InstancedMesh diventano Decal, shader e MultiMesh"
+src/grafica/dettagli-navi.js,431,mondo3d,C,riferimento,"Aggiunge alle navi armi, alberi e scialuppe con scatole e cilindri (righe 42-45): vietato. PEZZI_1942 e posizioni come guida"
+src/grafica/effetti.js,1005,vfx,C,riferimento,"Particelle CPU su array: in Godot GPUParticles3D. Restano misure, durate e regole di distanza; GLSL solo parzialmente portabile"
+src/grafica/elica.js,147,vfx,B,logica da riscrivere,Disco dell'elica a velatura: lo shader GLSL si porta quasi 1:1 in uno shader Godot; geometria del disco banale
+src/grafica/fari.js,100,vfx,B,logica da riscrivere,Cono additivo e logica di aggancio semplice: shader GLSL portabile; il cono diventa un CylinderMesh
+src/grafica/fiamme.js,319,vfx,B,logica da riscrivere,Flipbook con calore ed erosione: la formula GLSL si porta in uno shader di particelle Godot; il buffer a istanze va rifatto
+src/grafica/fiamme.webp,0,vfx,A,dato da convertire,Atlante a fotogrammi di fuoco e fumo (strumenti/cuoci-fiamme.mjs): si importa com'è come texture flipbook
+src/grafica/flotta.js,594,mondo3d,B,dato da convertire,"Tabella FLOTTA (misura, verso, pescaggio, luce) da portare in Resource; caricatore e materiali three.js da rifare con l'import Godot"
+src/grafica/foglie.js,112,mondo3d,B,logica da riscrivere,"Vento, luce passante e alfa da lontano: GLSL portabile in uno shader Godot (vertex e fragment), senza onBeforeCompile"
+src/grafica/fx/catalogo.js,32,vfx,B,dato da convertire,Catalogo dei tre effetti e tetti per qualità: tabella utile; il conteggio delle chiamate dipende dal web
+src/grafica/fx/effekseer.js,247,vfx,D,non serve,Ponte WebGL e WebAssembly con three.js: in Godot lo fa il plugin EffekseerForGodot4. grep: usato solo da scena.js
+src/grafica/fx/effetti/colpo.efk,0,vfx,D,non serve,"Effetto cotto per il web: il plugin Godot importa .efkefc, va rigenerato dal .efkproj. grep: caricato solo da fx/effekseer.js"
+src/grafica/fx/effetti/colpo.efkproj,2,vfx,B,dato da convertire,Sorgente dell'effetto: aprirlo nell'editor Effekseer e salvarlo .efkefc per il plugin Godot [DA VERIFICARE su 4.8]
+src/grafica/fx/effetti/flak.efk,0,vfx,D,non serve,"Effetto cotto per il web: il plugin Godot importa .efkefc, va rigenerato dal .efkproj. grep: caricato solo da fx/effekseer.js"
+src/grafica/fx/effetti/flak.efkproj,2,vfx,B,dato da convertire,Sorgente dell'effetto: aprirlo nell'editor Effekseer e salvarlo .efkefc per il plugin Godot [DA VERIFICARE su 4.8]
+src/grafica/fx/effetti/scoppio.efk,0,vfx,D,non serve,"Effetto cotto per il web: il plugin Godot importa .efkefc, va rigenerato dal .efkproj. grep: caricato solo da fx/effekseer.js"
+src/grafica/fx/effetti/scoppio.efkproj,2,vfx,B,dato da convertire,Sorgente dell'effetto: aprirlo nell'editor Effekseer e salvarlo .efkefc per il plugin Godot [DA VERIFICARE su 4.8]
+src/grafica/fx/effetti/tex/anello.png,0,vfx,A,dato da convertire,Texture degli effetti Effekseer: si copia com'è accanto ai file .efkefc
+src/grafica/fx/effetti/tex/bagliore.png,0,vfx,A,dato da convertire,Texture degli effetti Effekseer: si copia com'è accanto ai file .efkefc
+src/grafica/fx/effetti/tex/fumo.png,0,vfx,A,dato da convertire,Texture degli effetti Effekseer: si copia com'è accanto ai file .efkefc
+src/grafica/fx/effetti/tex/fuoco.png,0,vfx,A,dato da convertire,Texture degli effetti Effekseer: si copia com'è accanto ai file .efkefc
+src/grafica/fx/effetti/tex/lampo.png,0,vfx,A,dato da convertire,Texture degli effetti Effekseer: si copia com'è accanto ai file .efkefc
+src/grafica/fx/effetti/tex/scintilla.png,0,vfx,A,dato da convertire,Texture degli effetti Effekseer: si copia com'è accanto ai file .efkefc
+src/grafica/fx/vendor/effekseer-1.80.8/LICENSE,20,vfx,D,non serve,"Motore Effekseer per il web (o sua licenza): in Godot si usa il plugin nativo, con la sua licenza. grep: solo fx/effekseer.js"
+src/grafica/fx/vendor/effekseer-1.80.8/effekseer.min.js,131,vfx,D,non serve,"Motore Effekseer per il web (o sua licenza): in Godot si usa il plugin nativo, con la sua licenza. grep: solo fx/effekseer.js"
+src/grafica/fx/vendor/effekseer-1.80.8/effekseer.wasm,0,vfx,D,non serve,"Motore Effekseer per il web (o sua licenza): in Godot si usa il plugin nativo, con la sua licenza. grep: solo fx/effekseer.js"
+src/grafica/hangar3d.js,306,mondo3d,C,riferimento,"Scena hangar three.js: in Godot è una scena .tscn. Restano misure HANGAR, posa a tre ruote e camera; usa edificio-hangar.glb"
+src/grafica/lente.js,237,mondo3d,B,logica da riscrivere,Riflessi del sole che leggono il disco HDR: GLSL portabile; la lettura a 1 pixel va rifatta con screen texture o CompositorEffect
+src/grafica/lso.js,219,volo,B,logica da riscrivere,"Logica di palla, cavi e segnali LSO buona; segnalatore, cavi e specchio sono scatole in codice (righe 46-81) da rifare in .glb"
+src/grafica/luce-aria.js,235,vfx,B,logica da riscrivere,"Nebbia bassa, arcobaleno e raggi: tre shader GLSL portabili in Godot; soglie orarie e densità da copiare"
+src/grafica/mare.js,737,mondo3d,B,logica da riscrivere,"Onde FFT, colore per assorbimento, Fresnel e schiuma: GLSL portabile; texture onde da cuocere, stencil e ordine di disegno da rifare"
+src/grafica/meteo.js,495,vfx,B,logica da riscrivere,"Meteo deterministico da seme e tempo: stati e passaggi da riscrivere in GDScript; luci, pioggia e fulmini diventano nodi Godot"
+src/grafica/mustang.js,249,mondo3d,C,riferimento,Taglia e completa a runtime il guscio Meshy (elica e ogiva in codice): preparare il .glb a pezzi. ATTACCHI e OCCHI sono dati
+src/grafica/nastri.js,266,vfx,B,logica da riscrivere,Scie a nastro continuo: logica dei punti da riscrivere in GDScript con ImmediateMesh o trail; GLSL portabile
+src/grafica/nuvole.js,357,vfx,B,logica da riscrivere,"Cumuli da nuvole.glb con istanze, famiglie e mappa d'ombra: MultiMesh in GDScript; shader GLSL portabile"
+src/grafica/occlusione.js,41,mondo3d,D,non serve,Occlusione a mano dietro le isole: Godot ha l'occlusion culling. grep: usato solo da nemici3d.js
+src/grafica/ombra-nuvole.js,25,vfx,B,logica da riscrivere,"Ombra dei cumuli sul suolo: formula GLSL corta, si porta 1:1 in uno shader Godot con uniform globali"
+src/grafica/onda.js,30,mondo3d,A,dato da convertire,"Altezza dell'onda identica allo shader del mare: formula pura, si copia 1:1 in GDScript e nello shader"
+src/grafica/ordigni.js,353,vfx,C,riferimento,"Bombe e razzi modellati in codice (LatheGeometry e scatole, righe 32-90): vietato, servono .glb. Resta la lettura di partita.ordigni"
+src/grafica/piante.js,68,mondo3d,B,dato da convertire,Piante da piante.glb con due livelli: le specie si importano e il caricatore diventa import Godot con LOD
+src/grafica/pilota-vivo.js,713,vfx,B,logica da riscrivere,"Animazione procedurale di testa, busto e gesti: da rifare con Skeleton3D; contiene sfere e cilindri in codice (righe 189-191)"
+src/grafica/pittura-navi.js,55,mondo3d,C,riferimento,Ridipinge su canvas le texture di Trento e cacciatorpediniere: in Godot si cuoce una volta la texture finita
+src/grafica/ponte.js,253,volo,C,riferimento,Stacca il ponte e ne disegna la texture a runtime: meglio cuocerla nel .glb della portaerei. Restano le misure di tavole e linee
+src/grafica/portaerei-eroe.js,201,volo,C,riferimento,"Portaerei del trailer da vicino, con danni e fuochi three.js: il trailer va rifatto; i .glb trailer-portaerei restano"
+src/grafica/posa-nave.js,18,mondo3d,D,non serve,"Matrice nave per posare gli oggetti: in Godot sono figli del nodo nave. grep: usato da nemici3d, vita-ponte, lso"
+src/grafica/riduci.js,42,mondo3d,D,non serve,"Riduce le texture sui telefoni: lo fanno le impostazioni di import Godot. grep: usato da scena, mustang, flotta, pilota-vivo"
+src/grafica/rilievi-mappe.js,4,mondo3d,A,dato da convertire,"Indice delle mappe di quota in rilievi.bin (n, origine, passo, byte): si converte 1:1"
+src/grafica/rilievi.js,394,mondo3d,C,riferimento,Maglia adattiva in CPU da rilievi.bin: in Godot si genera una volta un terreno con LOD. Shader di normali e colore portabile
+src/grafica/risacca.js,148,vfx,B,logica da riscrivere,Linea di costa a marching squares e schiuma: algoritmo da riscrivere o cuocere; shader GLSL portabile
+src/grafica/ritaglio.js,200,mondo3d,D,non serve,"Culling per istanza fatto a mano: con nodi separati Godot fa culling e LOD. grep: nemici3d, scena, terra, mustang"
+src/grafica/rottami.js,625,vfx,B,logica da riscrivere,Regole di rottami e relitti buone e Jolt è già in Godot: riscrivere con RigidBody3D; scatole in codice (riga 103) da sostituire
+src/grafica/rullaggio.js,119,volo,B,logica da riscrivere,"Assetto a terra, rimbalzo visivo, fumo e segni gomma: formule semplici da riscrivere in GDScript"
+src/grafica/sagome.js,499,mondo3d,C,riferimento,"Cartoncini, impostori e cartelli cotti all'avvio: in Godot rifare con LOD e cottura offline; GLSL portabile come guida"
+src/grafica/scafi.js,183,mondo3d,B,logica da riscrivere,"Tappo scuro dentro gli scafi bucati: l'algoritmo a fette serve ancora, meglio eseguirlo una volta e salvarlo nel .glb"
+src/grafica/schermo.js,372,mondo3d,C,riferimento,"Bagliore, tono e antialias li fa Godot (Environment). Colore 1942, vignetta e grana: GLSL portabile in uno shader"
+src/grafica/segni-guerra.js,95,mondo3d,B,logica da riscrivere,"Crateri, bruciature e incendi con tetti: regole da riscrivere in GDScript con Decal"
+src/grafica/segni.js,588,mondo3d,B,logica da riscrivere,"Regole su chi ha il segno, distanze, colori e anticipo: da riscrivere come interfaccia Godot"
+src/grafica/senza-nave.js,11,mondo3d,D,non serve,"Trucco che sposta PORTAEREI.x (stato della simulazione) mentre posa piante. In Godot: quota solo terreno. grep: scena, sottobosco"
+src/grafica/sottobosco.js,208,mondo3d,C,riferimento,Ciuffi d'erba per celle con texture fatta in codice: in Godot MultiMesh per cella; restano densità e portata
+src/grafica/superfici.js,281,mondo3d,C,riferimento,"Taglia alettoni, flap e timone dal guscio a runtime: tagliare una volta nel .glb. Cerniere e CORSA sono dati da copiare"
+src/grafica/taglio.js,59,mondo3d,D,non serve,"Taglio di maglie a runtime: in Godot i pezzi arrivano già tagliati nel .glb. grep: importato solo da superfici, tettuccio, aerei-vivi"
+src/grafica/terra.js,1452,mondo3d,C,riferimento,"Isole, texture, edifici e piante generati in codice (23 primitive): rifare con .glb e texture cotte; utili le posizioni"
+src/grafica/tettuccio.js,705,mondo3d,C,riferimento,"Tettuccio, telaio e interno cabina costruiti in codice: vietato, vanno nel .glb. Shader vetro GLSL portabile"
+src/grafica/traccianti.js,115,mondo3d,B,logica da riscrivere,Scia a fuso orientata alla camera con larghezza minima in pixel: formula da riscrivere in GDScript o shader Godot
+src/grafica/traffico-basi.js,119,mondo3d,C,riferimento,"Omini e mezzi fatti con scatole e cilindri: vietato, servono .glb. Il moto in funzione del tempo si copia"
+src/grafica/traffico-ponte.js,197,mondo3d,B,logica da riscrivere,"Circuito catapulta, giro, appontaggio e ascensore in funzione del tempo, senza geometrie: logica pulita da portare in GDScript"
+src/grafica/uomo.js,124,mondo3d,C,riferimento,"Uomo di coperta modellato in codice (righe 33-73): vietato, serve un .glb con scheletro. grep: lso, vita-ponte"
+src/grafica/vetro.js,223,mondo3d,B,logica da riscrivere,Simulazione delle gocce su vetro e lente: regole di unione e scivolamento da riscrivere; shader GLSL portabile
+src/grafica/vita-ponte.js,128,mondo3d,C,riferimento,"Equipaggio e ascensore con uomini e piattaforme in codice: rifare con .glb. Restano ruoli, colori maglie e tempi del ciclo"
+src/grafica/volto-pilota.js,137,mondo3d,C,riferimento,"Palpebre, bocca e riflessi aggiunti in codice sulla testa: in Godot vanno nel .glb (blend shape o ossa)"
+src/hangar.js,45,campagna,B,logica da riscrivere,"Scelte carico, nastro, pilota, livrea: logica piccola, cambia solo il salvataggio"
+src/hud.js,1179,campagna,C,riferimento,"1179 righe su canvas 2D e DOM; collimatore, minimappa e disposizione da copiare come disegno"
+src/inquadratura.js,118,mondo3d,B,logica da riscrivere,Calcolo puro che tiene l'aereo intero nello schermo: formula da portare in GDScript
+src/insegui.js,31,vfx,A,dato da convertire,"Molla esatta della camera, indipendente dal fotogramma: formula di poche righe da copiare"
+src/killcam.js,89,vfx,B,logica da riscrivere,"Regole, durate e pause della kill cam buone; camera e bande da rifare"
+src/lato.js,21,combattimento,A,dato da convertire,"Elenco aerei giapponesi, modello dei gregari e sostituzioni di testo: si copiano"
+src/lingua.js,178,campagna,C,riferimento,Traduce osservando il DOM: Godot ha TranslationServer. Chiavi in inglese con {} da convertire
+src/lingua/de-carriera.js,234,campagna,B,dato da convertire,"Tedesco, chiavi di it-carriera. Gradi, medaglie, hangar: ci sono schede di aerei fuori epoca (P-47D con strisce D-Day)."
+src/lingua/de-hud.js,216,campagna,A,dato da convertire,"Tedesco, chiavi di it-hud. Testi HUD e carta: coppie inglese e traduzione, 1:1 in PO/CSV (chiave = inglese, buchi {})."
+src/lingua/de-interfaccia.js,335,campagna,B,dato da convertire,"Tedesco, chiavi di it-interfaccia. Via i testi solo web (Safari, Home, voci del browser), crediti Sketchfab, stallo nel briefing."
+src/lingua/de-lato.js,191,campagna,A,dato da convertire,"Tedesco, chiavi di it-lato. Testi della parte giapponese (ordini, gradi, briefing): coppie 1:1."
+src/lingua/de-menu.js,398,campagna,B,dato da convertire,"Tedesco, chiavi di it-menu. Menu e debriefing: riscrivere le frasi su account tornil.it e salvataggio nel browser."
+src/lingua/de-missioni.js,365,campagna,B,dato da convertire,"Tedesco, chiavi di it-missioni. Testi delle missioni: ci sono Mustang e Corsair a giugno 1942, da correggere."
+src/lingua/de-radio.js,467,campagna,B,dato da convertire,"Tedesco, chiavi di it-radio. Radio e apertura: corazzate nella laguna (Kirishima, North Carolina), da rivedere."
+src/lingua/de-scuola.js,83,campagna,A,dato da convertire,"Tedesco, chiavi di it-scuola. Testi scuola di volo, 1:1; controllare i nomi dei comandi sulle app native."
+src/lingua/de-varie.js,371,campagna,B,dato da convertire,"Tedesco, chiavi di it-varie. Testi vari: scheda fuori epoca (strisce D-Day) e messaggi solo browser (clip video)."
+src/lingua/dizionari.js,64,campagna,D,non serve,"Solo import dei 54 dizionari, usato da src/lingua.js (grep). In Godot ci pensa TranslationServer."
+src/lingua/es-carriera.js,235,campagna,B,dato da convertire,"Spagnolo, chiavi di it-carriera. Gradi, medaglie, hangar: ci sono schede di aerei fuori epoca (P-47D con strisce D-Day)."
+src/lingua/es-hud.js,216,campagna,A,dato da convertire,"Spagnolo, chiavi di it-hud. Testi HUD e carta: coppie inglese e traduzione, 1:1 in PO/CSV (chiave = inglese, buchi {})."
+src/lingua/es-interfaccia.js,335,campagna,B,dato da convertire,"Spagnolo, chiavi di it-interfaccia. Via i testi solo web (Safari, Home, voci del browser), crediti Sketchfab, stallo nel briefing."
+src/lingua/es-lato.js,191,campagna,A,dato da convertire,"Spagnolo, chiavi di it-lato. Testi della parte giapponese (ordini, gradi, briefing): coppie 1:1."
+src/lingua/es-menu.js,398,campagna,B,dato da convertire,"Spagnolo, chiavi di it-menu. Menu e debriefing: riscrivere le frasi su account tornil.it e salvataggio nel browser."
+src/lingua/es-missioni.js,394,campagna,B,dato da convertire,"Spagnolo, chiavi di it-missioni. Testi delle missioni: ci sono Mustang e Corsair a giugno 1942, da correggere."
+src/lingua/es-radio.js,470,campagna,B,dato da convertire,"Spagnolo, chiavi di it-radio. Radio e apertura: corazzate nella laguna (Kirishima, North Carolina), da rivedere."
+src/lingua/es-scuola.js,84,campagna,A,dato da convertire,"Spagnolo, chiavi di it-scuola. Testi scuola di volo, 1:1; controllare i nomi dei comandi sulle app native."
+src/lingua/es-varie.js,371,campagna,B,dato da convertire,"Spagnolo, chiavi di it-varie. Testi vari: scheda fuori epoca (strisce D-Day) e messaggi solo browser (clip video)."
+src/lingua/fr-carriera.js,238,campagna,B,dato da convertire,"Francese, chiavi di it-carriera. Gradi, medaglie, hangar: ci sono schede di aerei fuori epoca (P-47D con strisce D-Day)."
+src/lingua/fr-hud.js,216,campagna,A,dato da convertire,"Francese, chiavi di it-hud. Testi HUD e carta: coppie inglese e traduzione, 1:1 in PO/CSV (chiave = inglese, buchi {})."
+src/lingua/fr-interfaccia.js,335,campagna,B,dato da convertire,"Francese, chiavi di it-interfaccia. Via i testi solo web (Safari, Home, voci del browser), crediti Sketchfab, stallo nel briefing."
+src/lingua/fr-lato.js,191,campagna,A,dato da convertire,"Francese, chiavi di it-lato. Testi della parte giapponese (ordini, gradi, briefing): coppie 1:1."
+src/lingua/fr-menu.js,398,campagna,B,dato da convertire,"Francese, chiavi di it-menu. Menu e debriefing: riscrivere le frasi su account tornil.it e salvataggio nel browser."
+src/lingua/fr-missioni.js,392,campagna,B,dato da convertire,"Francese, chiavi di it-missioni. Testi delle missioni: ci sono Mustang e Corsair a giugno 1942, da correggere."
+src/lingua/fr-radio.js,470,campagna,B,dato da convertire,"Francese, chiavi di it-radio. Radio e apertura: corazzate nella laguna (Kirishima, North Carolina), da rivedere."
+src/lingua/fr-scuola.js,84,campagna,A,dato da convertire,"Francese, chiavi di it-scuola. Testi scuola di volo, 1:1; controllare i nomi dei comandi sulle app native."
+src/lingua/fr-varie.js,371,campagna,B,dato da convertire,"Francese, chiavi di it-varie. Testi vari: scheda fuori epoca (strisce D-Day) e messaggi solo browser (clip video)."
+src/lingua/it-carriera.js,238,campagna,B,dato da convertire,"Gradi, medaglie, hangar: ci sono schede di aerei fuori epoca (P-47D con strisce D-Day)."
+src/lingua/it-hud.js,216,campagna,A,dato da convertire,"Testi HUD e carta: coppie inglese e traduzione, 1:1 in PO/CSV (chiave = inglese, buchi {})."
+src/lingua/it-interfaccia.js,335,campagna,B,dato da convertire,"Via i testi solo web (Safari, Home, voci del browser), crediti Sketchfab, stallo nel briefing."
+src/lingua/it-lato.js,191,campagna,A,dato da convertire,"Testi della parte giapponese (ordini, gradi, briefing): coppie 1:1."
+src/lingua/it-menu.js,398,campagna,B,dato da convertire,Menu e debriefing: riscrivere le frasi su account tornil.it e salvataggio nel browser.
+src/lingua/it-missioni.js,394,campagna,B,dato da convertire,"Testi delle missioni: ci sono Mustang e Corsair a giugno 1942, da correggere."
+src/lingua/it-radio.js,470,campagna,B,dato da convertire,"Radio e apertura: corazzate nella laguna (Kirishima, North Carolina), da rivedere."
+src/lingua/it-scuola.js,84,campagna,A,dato da convertire,"Testi scuola di volo, 1:1; controllare i nomi dei comandi sulle app native."
+src/lingua/it-varie.js,371,campagna,B,dato da convertire,Testi vari: scheda fuori epoca (strisce D-Day) e messaggi solo browser (clip video).
+src/lingua/ja-carriera.js,234,campagna,B,dato da convertire,"Giapponese, chiavi di it-carriera. Gradi, medaglie, hangar: ci sono schede di aerei fuori epoca (P-47D con strisce D-Day)."
+src/lingua/ja-hud.js,216,campagna,A,dato da convertire,"Giapponese, chiavi di it-hud. Testi HUD e carta: coppie inglese e traduzione, 1:1 in PO/CSV (chiave = inglese, buchi {})."
+src/lingua/ja-interfaccia.js,335,campagna,B,dato da convertire,"Giapponese, chiavi di it-interfaccia. Via i testi solo web (Safari, Home, voci del browser), crediti Sketchfab, stallo nel briefing."
+src/lingua/ja-lato.js,191,campagna,A,dato da convertire,"Giapponese, chiavi di it-lato. Testi della parte giapponese (ordini, gradi, briefing): coppie 1:1."
+src/lingua/ja-menu.js,398,campagna,B,dato da convertire,"Giapponese, chiavi di it-menu. Menu e debriefing: riscrivere le frasi su account tornil.it e salvataggio nel browser."
+src/lingua/ja-missioni.js,365,campagna,B,dato da convertire,"Giapponese, chiavi di it-missioni. Testi delle missioni: ci sono Mustang e Corsair a giugno 1942, da correggere."
+src/lingua/ja-radio.js,467,campagna,B,dato da convertire,"Giapponese, chiavi di it-radio. Radio e apertura: corazzate nella laguna (Kirishima, North Carolina), da rivedere."
+src/lingua/ja-scuola.js,84,campagna,A,dato da convertire,"Giapponese, chiavi di it-scuola. Testi scuola di volo, 1:1; controllare i nomi dei comandi sulle app native."
+src/lingua/ja-varie.js,371,campagna,B,dato da convertire,"Giapponese, chiavi di it-varie. Testi vari: scheda fuori epoca (strisce D-Day) e messaggi solo browser (clip video)."
+src/lingua/pt-carriera.js,234,campagna,B,dato da convertire,"Portoghese, chiavi di it-carriera. Gradi, medaglie, hangar: ci sono schede di aerei fuori epoca (P-47D con strisce D-Day)."
+src/lingua/pt-hud.js,216,campagna,A,dato da convertire,"Portoghese, chiavi di it-hud. Testi HUD e carta: coppie inglese e traduzione, 1:1 in PO/CSV (chiave = inglese, buchi {})."
+src/lingua/pt-interfaccia.js,334,campagna,B,dato da convertire,"Portoghese, chiavi di it-interfaccia. Via i testi solo web (Safari, Home, voci del browser), crediti Sketchfab, stallo nel briefing."
+src/lingua/pt-lato.js,191,campagna,A,dato da convertire,"Portoghese, chiavi di it-lato. Testi della parte giapponese (ordini, gradi, briefing): coppie 1:1."
+src/lingua/pt-menu.js,398,campagna,B,dato da convertire,"Portoghese, chiavi di it-menu. Menu e debriefing: riscrivere le frasi su account tornil.it e salvataggio nel browser."
+src/lingua/pt-missioni.js,392,campagna,B,dato da convertire,"Portoghese, chiavi di it-missioni. Testi delle missioni: ci sono Mustang e Corsair a giugno 1942, da correggere."
+src/lingua/pt-radio.js,468,campagna,B,dato da convertire,"Portoghese, chiavi di it-radio. Radio e apertura: corazzate nella laguna (Kirishima, North Carolina), da rivedere."
+src/lingua/pt-scuola.js,82,campagna,A,dato da convertire,"Portoghese, chiavi di it-scuola. Testi scuola di volo, 1:1; controllare i nomi dei comandi sulle app native."
+src/lingua/pt-varie.js,371,campagna,B,dato da convertire,"Portoghese, chiavi di it-varie. Testi vari: scheda fuori epoca (strisce D-Day) e messaggi solo browser (clip video)."
+src/main.js,2192,qa,C,riferimento,"2192 righe che legano ciclo, DOM e three.js; riferimento per flusso di gioco e replay"
+src/medaglie-svg.js,44,campagna,B,dato da convertire,Nastrini e medaglie generati come SVG: esportarli una volta come immagini
+src/menu.js,1636,campagna,C,riferimento,1636 righe di HTML e DOM; tenere struttura delle schermate e testi
+src/menu/icone.css,14,campagna,B,dato da convertire,Icone SVG dentro url data: estrarle in file .svg
+src/menu/lamiera.webp,0,campagna,B,riferimento,Texture della vecchia grafica del menu: utile solo come riferimento per la nuova interfaccia
+src/menu/ruggine.webp,0,campagna,B,riferimento,Texture della vecchia grafica del menu: utile solo come riferimento per la nuova interfaccia
+src/menu/sagome.css,31,campagna,B,dato da convertire,Sagome aerei in webp base64 generate: estrarle o rigenerarle come immagini
+src/mira.js,40,combattimento,A,dato da convertire,Mouse come cloche: formula di 40 righe con corsa e zona morta
+src/missioni-lato.js,127,combattimento,B,dato da convertire,Nomi e testi giapponesi delle 100 missioni: dati da estrarre; evitare di riscrivere MISSIONI al volo
+src/musica.js,165,audio,D,non serve,Marcia sintetica di riserva se un brano non si carica: in app i file sono locali. Usata da suoni.js:6
+src/navigazione.js,267,volo,C,riferimento,"Focus per tastiera e gamepad fatto a mano: Godot ha i focus; tenere LB/RB, Esc e scorrimento"
+src/nemici3d.js,1651,mondo3d,C,riferimento,"Grafica three.js; modelli fatti in codice (righe 58-170, 615) e jeep sempre in codice (817)"
+src/nuovo-pilota.js,47,campagna,D,non serve,Pulsante di prova legato a SBLOCCA_TUTTO. Usato solo da menu.js:34
+src/onori.js,278,campagna,B,dato da convertire,"Medaglie, sfide, sblocchi, gradi: dati da convertire; le prove sono funzioni da riscrivere"
+src/preferiti.js,32,campagna,B,logica da riscrivere,Cinque replay preferiti con limite di peso: in Godot file in user://
+src/radio-giap.js,150,audio,A,dato da convertire,Solo frasi radio giapponesi per chiave: si convertono 1:1
+src/radio.js,355,audio,B,logica da riscrivere,"Coda, priorità e frasi buone; correggere LADY LEX (righe 85-114): affondata a maggio 1942"
+src/registro.js,48,qa,B,logica da riscrivere,Registro dei comandi a ripetizioni: formato semplice; i replay web non varranno nella versione Godot
+src/replay-cam.js,110,vfx,B,logica da riscrivere,Velocità e camere del replay: logica da rifare con Camera3D e Control
+src/scala.js,85,mondo3d,B,logica da riscrivere,"Regole per salire e scendere di risoluzione, pure: usabili con scaling_3d_scale"
+src/scena.js,2328,mondo3d,C,riferimento,2328 righe three.js; tenere numeri di camere e cielo. Wildcat di riserva fatto in codice (1983)
+src/scuola-segni.js,187,campagna,C,riferimento,Frecce e anelli 3D con stencil three.js: rifare; tenere le regole di posizione davanti al muso
+src/scuola.js,50,volo,B,logica da riscrivere,"Lezioni fatte e frasi per tipo di comando: logica breve, cambia il salvataggio"
+src/sim/aerei-dati.js,37,volo,A,dato da convertire,"Fattori di volo, danno e corazza per aereo: numeri da copiare 1:1"
+src/sim/armi.js,305,combattimento,B,logica da riscrivere,"Bombe, grappoli, razzi e carichi: regole valide, tabelle da copiare"
+src/sim/battaglia.js,1036,combattimento,B,logica da riscrivere,"Battaglia con incursioni e flotte: logica valida, 1036 righe da dividere"
+src/sim/cervello.js,390,combattimento,B,logica da riscrivere,"Macchina a stati dei piloti del computer, indipendente dal modello: ottima base"
+src/sim/gregari.js,344,combattimento,B,logica da riscrivere,Ordini e IA dei gregari buoni; rivedere GREGARI_CAPITOLO (80 missioni senza)
+src/sim/missioni-dati.js,400,combattimento,B,dato da convertire,Nove missioni a mano più generatore: eseguirlo una volta e salvare le 100 missioni come dati
+src/sim/missioni.js,437,combattimento,B,logica da riscrivere,"Obiettivi, stelle e sopravvivenza: motore valido da riscrivere"
+src/sim/mitraglieri.js,314,combattimento,B,logica da riscrivere,"Posti, settori di tiro e anticipo per bombardieri: tabelle e formule valide"
+src/sim/mondo.js,485,volo,B,logica da riscrivere,Quote e portaerei: togliere Math vietati e lo stato globale PORTAEREI (righe 63 e 90)
+src/sim/navi.js,263,combattimento,B,logica da riscrivere,"Formazioni su cerchi calcolate dal passo: valide; composizione inventata, Trento da sostituire"
+src/sim/nemici.js,1235,combattimento,B,logica da riscrivere,"IA Zero, contraerea, colpi e caso con seme: valida, 1235 righe da dividere"
+src/sim/numeri.js,74,volo,B,logica da riscrivere,"Seno, atan2, casuale e impronta deterministici: stesse formule, attenzione agli interi a 32 bit"
+src/sim/pista.js,247,volo,B,logica da riscrivere,"Numeri di atterraggio e gancio ben separati: tabelle da copiare, funzioni da riscrivere"
+src/sim/rilievi-dati.js,11,volo,A,dato da convertire,Griglie di quote 65x65 generate dai modelli: convertire in file dati
+src/sim/rilievi.js,54,volo,B,logica da riscrivere,Posizioni e muri delle isole più lettura della griglia: logica breve
+src/sim/scuola.js,227,volo,B,logica da riscrivere,Sessione a passi con condizioni e segni: dati e funzioni da riscrivere
+src/sim/sole.js,74,volo,B,logica da riscrivere,"Ora, tempo e tavola del sole: tabella da copiare, funzioni brevi"
+src/sim/volo.js,1087,volo,B,logica da riscrivere,"Modello di volo arcade deterministico: base giusta, 1087 righe da dividere in più script"
+src/sim/zone-dati.js,5,volo,A,dato da convertire,56 centri di arena già calcolati: si copiano
+src/sincro.js,198,campagna,C,riferimento,Legata a cookie same-origin e CSRF di tornil.it (righe 58-75): in app nativa serve altro accesso
+src/squadre.js,14,combattimento,A,dato da convertire,Tabella delle squadre e funzione amica: si copia 1:1
+src/squadriglia.js,96,combattimento,B,logica da riscrivere,"Compagni con grado, ferite e caduti: logica pura, da riscrivere"
+src/stile-40.css,461,campagna,C,riferimento,Veste anni '40 in CSS e SVG: riferimento grafico per il Theme di Godot
+src/stile.css,1552,campagna,C,riferimento,"Foglio CSS del gioco web: riferimento per colori, misure e disposizione del Theme"
+src/suoni.js,378,audio,C,riferimento,Suoni sintetici Web Audio di riserva: in Godot solo campioni e bus audio
+vite.config.js,33,strumenti,D,non serve,"Configurazione di build web (outDir, publicDir, versione dal commit). Usata solo da npm/Vite (grep in package.json)."
