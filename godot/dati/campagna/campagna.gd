@@ -24,6 +24,16 @@ static func missione(id: StringName) -> Dictionary:
 	return _leggi("missioni/%s.json" % id).duplicate(true)
 
 
+## una missione che non sta in un file: la scrive chi genera i voli liberi (godot/modi). Da qui in poi si legge come le altre
+static func metti(id: StringName, dati: Dictionary, testi: Dictionary) -> void:
+	_letti["missioni/%s.json" % id] = dati
+	_letti["testi/%s.json" % id] = testi
+
+
+static func ha_testo(chiave: StringName) -> bool:
+	return (_leggi("testi/%s.json" % String(chiave).get_slice(".", 0)).get("testi", {}) as Dictionary).has(String(chiave))
+
+
 ## la sequenza d'apertura di una missione, null se non c'è:  regia.proietta(Campagna.apertura(&"op3-m1"))
 static func apertura(id: StringName) -> Filmato:
 	var via: String = CARTELLA + "filmati/%s.json" % id

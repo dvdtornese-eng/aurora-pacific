@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tutti i controlli del progetto Godot, senza finestra:  godot/strumenti/prova.sh [parte del percorso di una prova]
 # SALTA=campagna/prova_op1.gd,…: gruppi da non rifare, perché già provati con lo stesso motore e gli stessi dati (il resoconto li elenca)
+# PARTE=2/5: solo una prova ogni cinque, per dividerle fra più macchine (godot-prove.yml)
 # Prima la struttura (Node, un secondo), poi Godot: importa, compila tutto, esegue le prove. Esce con 0 solo se tutto passa.
 set -euo pipefail
 QUI="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,7 +21,7 @@ QUANTI="${PROCESSI:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"; [ "$QU
 for i in $(seq "$QUANTI"); do
 	C="$CASA/$i"; mkdir -p "$C"
 	HOME="$C" XDG_DATA_HOME="$C" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$C" timeout "${SCADE:-1200}" "$GODOT" --headless --path "$QUI" \
-		res://prove/esegui.tscn -- --coda="$CASA/coda" ${1:+--filtro="$1"} ${SALTA:+--salta="$SALTA"} >"$CASA/prove-$i.log" 2>&1 &
+		res://prove/esegui.tscn -- --coda="$CASA/coda" ${1:+--filtro="$1"} ${SALTA:+--salta="$SALTA"} ${PARTE:+--parte="$PARTE"} >"$CASA/prove-$i.log" 2>&1 &
 done
 wait
 MALE=0
