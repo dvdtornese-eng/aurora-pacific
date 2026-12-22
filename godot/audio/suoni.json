@@ -93,7 +93,8 @@
   "DECOLLO": "lo racconta già il motore",
   "ORDINE": "l'ordine si sente alla radio (evento RADIO)",
   "OBIETTIVO": "lo mostra l'interfaccia",
-  "FASE": "la annuncia la radio"
+  "FASE": "la annuncia la radio",
+  "STRUMENTO": "lo dicono la radio e lo strumento spento"
  },
 
  "armi": {

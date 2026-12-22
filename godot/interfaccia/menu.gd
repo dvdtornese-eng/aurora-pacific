@@ -1,8 +1,9 @@
 class_name MenuPrincipale
 extends Node
 ## La prima schermata è l'hangar. Questo nodo tiene la scena 3D, le due pagine (casa e hangar), i cartoncini sopra
-## (campagna, scelta del volo, pilota, dati, impostazioni, account) e fa partire il volo: riempie SceltaVolo e chiama
-## `vai(&"volo")` sul genitore.
+## (campagna, scelta del volo, pilota, dati, impostazioni, account) e fa partire il volo: riempie SceltaVolo e chiede «gioca».
+
+signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (avvio/principale.gd)
 
 const SCENA_HANGAR: String = "res://interfaccia/hangar/hangar.tscn"
 const SCENA_IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
@@ -328,9 +329,7 @@ func vola() -> void:
 		SceltaVolo.aereo = &""
 		SceltaVolo.livrea = &""
 	SceltaVolo.scegli(SceltaVolo.modalita)
-	var su: Node = get_parent()
-	if su != null and su.has_method(&"vai"):
-		su.call(&"vai", &"volo")
+	chiede.emit(&"gioca", {"missione": String(SceltaVolo.missione), "difficolta": Impostazioni.leggi("gioco/difficolta")})
 
 
 # ---------------------------------------------------------------- contenuto dei cartoncini

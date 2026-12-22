@@ -54,6 +54,12 @@ func formato_schermo(formato: String) -> void:
 	finestra.size = f[0]
 
 
+## dopo un «ricomincia» o un «menu»: la partita si è chiusa, se ne comincia un'altra
+func riparti() -> void:
+	partita = FintaVolo.new()
+	Sessione.inizia(partita, {}, 1, comandi)
+
+
 ## la camera dietro al giocatore, come quella d'inseguimento
 func inquadra() -> void:
 	Mondo.metti_origine(partita.giocatore.pos)

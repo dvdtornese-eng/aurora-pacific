@@ -2,13 +2,13 @@ extends AiutoMenu
 ## La prima schermata vera: VOLA riempie SceltaVolo, la regola del carico, la campagna, l'account, la lingua.
 
 
-func prova_vola_riempie_la_scelta_e_chiama_vai() -> void:
+func prova_vola_riempie_la_scelta_e_chiede_di_giocare() -> void:
 	var v: Dictionary = prima()
 	var m: MenuPrincipale = await menu_in(schermo("844x390"))
 	var padre: Padre = m.get_parent() as Padre
 	uguale(m.get_viewport().gui_get_focus_owner(), m.casa.tasto_vola, "si parte col fuoco su VOLA")
 	m.casa.tasto_vola.pressed.emit()
-	uguale(padre.chiamate, [&"volo"] as Array[StringName], "VOLA chiama vai(volo)")
+	uguale(padre.chiamate, [&"gioca"] as Array[StringName], "VOLA chiede «gioca»")
 	uguale(SceltaVolo.modalita, &"campagna", "modalità")
 	uguale(SceltaVolo.missione, &"op3-m1", "missione")
 	uguale(SceltaVolo.aereo, &"f4u", "l'aereo in sala")
@@ -142,7 +142,7 @@ func prova_nessun_nodo_perso() -> void:
 	var v: Dictionary = prima()
 	await fotogrammi(3)
 	var orfani: float = Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
-	var nodi: float = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	var nodi: int = _nodi()
 	for giro: int in 3:
 		var vista: SubViewport = schermo("390x844")
 		var m: MenuPrincipale = await menu_in(vista)
@@ -161,6 +161,12 @@ func prova_nessun_nodo_perso() -> void:
 		vista.queue_free()
 		await fotogrammi(4)
 	uguale(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), orfani, "nessun nodo orfano")
-	uguale(Performance.get_monitor(Performance.OBJECT_NODE_COUNT), nodi, "nessun nodo rimasto")
+	uguale(_nodi(), nodi, "nessun nodo rimasto")
 	uguale(OS.low_processor_usage_mode, false, "il risparmio del menu non resta acceso in volo")
 	dopo(v)
+
+
+## i nodi vivi, senza i clic dei menu che stanno ancora suonando
+static func _nodi() -> int:
+	var clic: int = SuoniUI.vivi.filter(func(l: Variant) -> bool: return is_instance_valid(l)).size()
+	return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - clic

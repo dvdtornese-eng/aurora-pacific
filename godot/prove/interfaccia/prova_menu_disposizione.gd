@@ -236,7 +236,7 @@ func prova_controller_senza_vicoli_ciechi() -> void:
 		escape(vista)
 		uguale(m.pagina, &"casa", formato + ": anche Esc")
 		pad(vista, JOY_BUTTON_START)
-		uguale((m.get_parent() as Padre).chiamate, [&"volo"] as Array[StringName], formato + ": Start vola")
+		uguale((m.get_parent() as Padre).chiamate, [&"gioca"] as Array[StringName], formato + ": Start vola")
 		vista.queue_free()
 		await fotogrammi(2)
 	dopo(v)

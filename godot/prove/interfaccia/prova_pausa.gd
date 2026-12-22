@@ -38,10 +38,9 @@ func prova_col_dito() -> void:
 	uguale(b.hud.process_mode, Node.PROCESS_MODE_PAUSABLE, "l'HUD segue la pausa")
 	await _tocca(b, b.hud.pulsanti[&"pausa"])
 	verifica(_in_pausa(b), "il pulsante di pausa ferma il gioco")
-	verifica(not b.ui.pausa.bottoni.has(&"ricomincia"), "senza nessuno che ascolta, niente «ricomincia»")
 	await _tocca(b, b.ui.pausa.bottoni[&"riprendi"])
 	verifica(b.ui.pausa == null and not radice.get_tree().paused, "riprendi")
-	b.ui.ricomincia.connect(func() -> void: ripartite.append(1))
+	b.ui.lasciato.connect(func(per: StringName) -> void: if per == &"volo": ripartite.append(1))
 	await _tocca(b, b.hud.pulsanti[&"pausa"])
 	await _tocca(b, b.ui.pausa.bottoni[&"inclinazione"])
 	verifica(ComandiGiocatore.inclinazione_scelta, "si accende la guida inclinando")
@@ -49,6 +48,9 @@ func prova_col_dito() -> void:
 	verifica(not ComandiGiocatore.inclinazione_scelta, "e si spegne")
 	await _tocca(b, b.ui.pausa.bottoni[&"ricomincia"])
 	verifica(ripartite.size() == 1 and b.ui.pausa == null and not radice.get_tree().paused, "ricomincia: segnale, e via la pausa")
+	b.riparti()
+	verifica(b.hud.visible, "la partita nuova riaccende gli strumenti")
+	await fotogrammi(1)
 	var impostazioni: bool = ResourceLoader.exists(PausaVolo.IMPOSTAZIONI)
 	await _tocca(b, b.hud.pulsanti[&"pausa"])
 	uguale(b.ui.pausa.bottoni.has(&"impostazioni"), impostazioni, "le impostazioni ci sono solo se esistono")
@@ -59,7 +61,7 @@ func prova_col_dito() -> void:
 func prova_menu_con_conferma() -> void:
 	var b: Banco = Banco.new(radice)
 	var usciti: Array[int] = []
-	b.ui.menu_principale.connect(func() -> void: usciti.append(1))
+	b.ui.lasciato.connect(func(per: StringName) -> void: if per == &"menu": usciti.append(1))
 	b.ui.apri_pausa()
 	await fotogrammi(2)
 	await _tocca(b, b.ui.pausa.bottoni[&"menu"])
@@ -69,22 +71,14 @@ func prova_menu_con_conferma() -> void:
 	verifica(_in_pausa(b) and b.ui.pausa.bottoni[&"riprendi"].is_visible_in_tree(), "resta: si torna alla pausa")
 	await _tocca(b, b.ui.pausa.bottoni[&"menu"])
 	await _tocca(b, b.ui.pausa.bottoni[&"esci"])
-	verifica(usciti.size() == 1 and not radice.get_tree().paused, "confermato: segnale del menu")
-	b.smonta()
-	# nessuno ascolta: ci pensa l'interfaccia a chiudere la partita
-	b = Banco.new(radice)
-	b.ui.apri_pausa()
-	await fotogrammi(2)
-	await _tocca(b, b.ui.pausa.bottoni[&"menu"])
-	await _tocca(b, b.ui.pausa.bottoni[&"esci"])
-	verifica(Sessione.partita == null and not radice.get_tree().paused, "senza ascoltatori: partita chiusa")
+	verifica(usciti.size() == 1 and Sessione.partita == null and not radice.get_tree().paused, "confermato: partita chiusa")
 	b.smonta()
 
 
 func prova_coi_tasti() -> void:
 	var b: Banco = Banco.new(radice, "mac")
 	var ripartite: Array[int] = []
-	b.ui.ricomincia.connect(func() -> void: ripartite.append(1))
+	b.ui.lasciato.connect(func(per: StringName) -> void: if per == &"volo": ripartite.append(1))
 	await _premi(b, KEY_ESCAPE)
 	verifica(_in_pausa(b), "Esc apre la pausa")
 	uguale(_scelto(), &"riprendi", "il fuoco parte da «riprendi»")
@@ -95,9 +89,10 @@ func prova_coi_tasti() -> void:
 	uguale(_scelto(), &"ricomincia", "freccia giù")
 	await _premi(b, KEY_ENTER)
 	verifica(ripartite.size() == 1 and b.ui.pausa == null, "Invio conferma")
+	b.riparti()
 	await _premi(b, KEY_ESCAPE)
-	await _premi(b, KEY_DOWN)
-	await _premi(b, KEY_DOWN)
+	for i: int in 3:
+		await _premi(b, KEY_DOWN)
 	uguale(_scelto(), &"menu", "si arriva al menu")
 	await _premi(b, KEY_ENTER)
 	uguale(_scelto(), &"resta", "conferma")
@@ -109,7 +104,7 @@ func prova_coi_tasti() -> void:
 func prova_col_controller() -> void:
 	var b: Banco = Banco.new(radice)
 	var usciti: Array[int] = []
-	b.ui.menu_principale.connect(func() -> void: usciti.append(1))
+	b.ui.lasciato.connect(func(per: StringName) -> void: if per == &"menu": usciti.append(1))
 	await _pad(b, JOY_BUTTON_START)
 	verifica(_in_pausa(b), "Start apre la pausa")
 	await _pad(b, JOY_BUTTON_B)
@@ -170,7 +165,6 @@ func _difetti(b: Banco, formato: String) -> PackedStringArray:
 func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	for formato: String in Banco.FORMATI:
 		var b: Banco = Banco.new(radice, formato)
-		b.ui.ricomincia.connect(func() -> void: pass)
 		for lingua: String in ["en", "de", "ja", "it", "fr", "es", "pt"]:
 			Traduzioni.imposta(lingua)
 			b.ui.apri_pausa()

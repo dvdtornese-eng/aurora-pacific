@@ -9,13 +9,13 @@ const FORMATI: Dictionary = {"390x844": Vector4(0, 47, 0, 34), "844x390": Vector
 	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0)}
 
 
-## il genitore del menu, come `avvio/principale.gd`: si segna le scene chieste
+## il genitore del menu, come `avvio/principale.gd`: si segna le azioni chieste
 class Padre:
 	extends Node
 	var chiamate: Array[StringName] = []
 
-	func vai(nome: StringName) -> void:
-		chiamate.append(nome)
+	func ascolta(azione: StringName, _dati: Dictionary) -> void:
+		chiamate.append(azione)
 
 
 static func prima() -> Dictionary:
@@ -125,11 +125,12 @@ func schermo(formato: String) -> SubViewport:
 	return v
 
 
-## il menu vero dentro uno schermo finto, figlio di un genitore che registra `vai`
+## il menu vero dentro uno schermo finto, figlio di un genitore che registra ciò che chiede
 func menu_in(v: SubViewport) -> MenuPrincipale:
 	var padre: Padre = Padre.new()
 	v.add_child(padre)
 	var m: MenuPrincipale = (load("res://interfaccia/menu.tscn") as PackedScene).instantiate() as MenuPrincipale
+	m.chiede.connect(padre.ascolta)
 	padre.add_child(m)
 	await fotogrammi(3)
 	return m

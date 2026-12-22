@@ -1,6 +1,6 @@
 class_name SceltaVolo
 extends RefCounted
-## Il volo scelto nel menu: lo riempie il menu prima di chiamare `vai(&"volo")`, lo legge chi prepara la partita.
+## Il volo scelto nel menu: lo riempie il menu prima di chiedere «gioca», lo legge chi prepara la partita.
 ## Resta in memoria fra un menu e l'altro, così tornando dal volo si ritrova la stessa scelta.
 
 const MODALITA: Array[StringName] = [&"campagna", &"dogfight", &"libera"]

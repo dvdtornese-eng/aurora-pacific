@@ -250,6 +250,8 @@ func _volo(c: VBoxContainer, p: float) -> void:
 	c.add_child(_scelte(Traduzioni.t("FLIGHT MODEL"), "volo/profilo", modelli, p))
 	c.add_child(_scelte(Traduzioni.t("DIFFICULTY"), "gioco/difficolta", [[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]], p))
 
+	c.add_child(_si_no(Traduzioni.t("Kill cam"), "gioco/riprese", p))
+
 
 func _comandi(c: VBoxContainer, p: float) -> void:
 	c.add_child(_cursore(Traduzioni.t("Sensitivity"), "comandi/sensibilita", 0.5, 1.5, p))

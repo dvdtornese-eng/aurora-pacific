@@ -33,7 +33,7 @@ func prova_sala_vuota() -> void:
 	verifica(m.vista._vuoto.visible, "lo dice con un messaggio")
 	verifica(not m.vista.successivo.visible and not m.vista.tasto_dati.visible and m.vista.campioni.is_empty(), "niente comandi senza aereo")
 	m.vola()
-	uguale((m.get_parent() as Padre).chiamate, [&"volo"] as Array[StringName], "VOLA funziona anche a sala vuota")
+	uguale((m.get_parent() as Padre).chiamate, [&"gioca"] as Array[StringName], "VOLA funziona anche a sala vuota")
 	uguale(SceltaVolo.aereo, &"", "nessun aereo inventato")
 	dopo(v)
 

@@ -10,7 +10,6 @@ const IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
 
 var k: float = 1.0                  ## unità per punto
 var area: Rect2 = Rect2()           ## area sicura in punti; vuota = tutto lo schermo
-var con_ricomincia: bool = true
 var con_inclinazione: bool = false
 var bottoni: Dictionary[StringName, Button] = {}
 var targa: PanelContainer
@@ -111,8 +110,7 @@ func _costruisci() -> void:
 	griglia.add_theme_constant_override(&"v_separation", roundi(8 * k))
 	_scelte.add_child(griglia)
 	_bottone(&"riprendi", "RESUME", largo, griglia, func() -> void: riprendi.emit())
-	if con_ricomincia:
-		_bottone(&"ricomincia", "RESTART", largo, griglia, func() -> void: ricomincia.emit())
+	_bottone(&"ricomincia", "RESTART", largo, griglia, func() -> void: ricomincia.emit())
 	if ResourceLoader.exists(IMPOSTAZIONI):
 		_bottone(&"impostazioni", "SETTINGS", largo, griglia, apri_impostazioni)
 	if con_inclinazione:
