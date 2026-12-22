@@ -99,6 +99,7 @@ func prova_strumenti_che_si_rompono() -> void:
 	uguale(b.hud.quota.valore, 1200, "altimetro fermo")
 	verifica(b.hud.motore.guasto < 0.0, "il motore non è fra gli strumenti che si rompono")
 	# radio: la striscia tace e al suo posto c'è l'altoparlante rotto
+	Impostazioni.scrivi("accesso/sottotitoli", true)
 	_evento(b, Evento.Tipo.RADIO, &"Zeros diving out of the sun! Break left!")
 	verifica(b.hud.radio.visible, "a radio sana la striscia c'è")
 	_evento(b, Evento.Tipo.STRUMENTO, &"radio", 0.0)

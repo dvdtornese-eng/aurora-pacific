@@ -88,11 +88,14 @@ func prova_le_missioni_vengono_dalla_campagna() -> void:
 	m.apri_voce(&"campagna")
 	await fotogrammi(3)
 	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
-	uguale(voci.size(), Campagna.giocabili().size(), "una voce per missione giocabile")
-	verifica(_scritte(voci[0]).contains("OVER THE ATOLL") and _scritte(voci[0]).contains("Midway, June 4, 1942"), "titolo e luogo dai testi della missione")
-	uguale(_stelle_piene(voci[0]), 2, "le stelle prese in op3-m1")
-	uguale(_stelle_piene(voci[1]), 0, "guasto voluto: in op3-m2 nessuna")
-	(voci[1] as Button).pressed.emit()
+	var pronte: Array[StringName] = SceltaVolo.campagna()
+	var m1: int = pronte.find(&"op3-m1")
+	var m2: int = pronte.find(&"op3-m2")
+	uguale(voci.size(), pronte.size(), "una voce per missione che il motore sa giocare")
+	verifica(_scritte(voci[m1]).contains("OVER THE ATOLL") and _scritte(voci[m1]).contains("Midway, June 4, 1942"), "titolo e luogo dai testi della missione")
+	uguale(_stelle_piene(voci[m1]), 2, "le stelle prese in op3-m1")
+	uguale(_stelle_piene(voci[m2]), 0, "guasto voluto: in op3-m2 nessuna")
+	(voci[m2] as Button).pressed.emit()
 	await fotogrammi(2)
 	uguale(SceltaVolo.missione, &"op3-m2", "missione scelta")
 	verifica(m.casa._riga_volo.text.contains("SIX AVENGERS"), "la prima schermata dice la missione nuova")
@@ -105,6 +108,13 @@ func prova_le_missioni_vengono_dalla_campagna() -> void:
 	dopo(v)
 
 
+func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
+	SceltaVolo._pronte = []
+	uguale(SceltaVolo.campagna(), AmbienteMissione.giocabili(), "si mostrano quelle con formato, terra e modelli pronti")
+	verifica(SceltaVolo.campagna().has(&"op3-m1") and SceltaVolo.campagna().size() < Campagna.giocabili().size(), "op3-m1 c'è, le altre aspettano i loro modelli")
+	SceltaVolo._pronte = []
+
+
 func prova_duello_e_battaglia_nascosti_senza_dati() -> void:
 	var v: Dictionary = prima()
 	SceltaVolo.cartella_libera = Campagna.CARTELLA + "missioni/"
@@ -114,7 +124,7 @@ func prova_duello_e_battaglia_nascosti_senza_dati() -> void:
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
-	uguale((m.sopra as PannelloMenu)._fuocabili().size(), Campagna.giocabili().size(), "si va dritti alle missioni")
+	uguale((m.sopra as PannelloMenu)._fuocabili().size(), SceltaVolo.campagna().size(), "si va dritti alle missioni")
 	m.indietro()
 	SceltaVolo.cartella_libera = BASE + "/modi/"
 	m.casa.tasto_volo.pressed.emit()

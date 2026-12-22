@@ -362,7 +362,8 @@ func prova_pausa_rallentatore_e_fine() -> void:
 		fermi = fermi and not l.get(&"playing")
 	verifica(fermi, "in pausa è tutto fermo")
 	# su una macchina lenta il clic può essere già finito, e finito vuol dire suonato: fermo in pausa non finirebbe mai
-	verifica(not is_instance_valid(clic) or clic.playing, "tranne l'interfaccia")
+	var finito: bool = not is_instance_valid(clic) or clic.is_queued_for_deletion()
+	verifica(finito or (clic.can_process() and clic.playing), "tranne l'interfaccia")
 	albero.paused = false
 	await fotogrammi(2)
 	d.fotogramma(DT)

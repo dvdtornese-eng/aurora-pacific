@@ -16,6 +16,7 @@ static var carico: StringName = &"pulito"
 static var missione_campagna: StringName = &"op3-m1"   ## l'ultima scelta in campagna, anche mentre si fa altro
 ## dove stanno i dati del volo libero: finché dogfight.json e libera.json non ci sono, quei due modi non si vedono
 static var cartella_libera: String = Campagna.CARTELLA + "missioni/"
+static var _pronte: Array[StringName] = []
 
 
 static func disponibile(quale: StringName) -> bool:
@@ -26,9 +27,11 @@ static func modi() -> Array[StringName]:
 	return MODALITA.filter(disponibile)
 
 
-## le missioni della campagna che si possono giocare, in ordine
+## le missioni della campagna che si possono giocare davvero, in ordine. Si cercano una volta sola: leggono tutti i dati
 static func campagna() -> Array[StringName]:
-	return Campagna.giocabili().filter(func(id: StringName) -> bool: return String(id).begins_with("op"))
+	if _pronte.is_empty():
+		_pronte = AmbienteMissione.giocabili().filter(func(id: StringName) -> bool: return String(id).begins_with("op"))
+	return _pronte
 
 
 ## la missione giocabile che viene dopo, o nessuna

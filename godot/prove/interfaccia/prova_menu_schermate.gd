@@ -88,15 +88,15 @@ func prova_il_tedesco_legge_le_frasi_recitate_in_inglese() -> void:
 
 func prova_missione_senza_voce() -> void:
 	var v: Dictionary = prima()
-	var b: SchermataBriefing = await _briefing(schermo("1180x820"), &"op3-m3")
+	var b: SchermataBriefing = await _briefing(schermo("1180x820"), &"op1-s2")
 	verifica(not b.parlando and b.palco.personaggio != null, "il pilota è in scena, zitto")
 	uguale(_voci_accese(b), 0, "nessuna voce")
 	verifica(not b.tasto_salta.visible, "niente da saltare")
-	verifica(_testi(b).contains("We've been looking for the carriers") and _testi(b).contains("OUT OF THE SUN"), "il testo si legge")
-	verifica(_testi(b).contains("Put a bomb on the Kaga"), "l'obiettivo di partenza")
-	verifica(not _testi(b).contains("Two Zeros dead ahead"), "le sorprese della missione non si dicono prima")
-	var d: SchermataDebriefing = await _debriefing(schermo("844x390"), &"sconfitta", &"op3-m3")
-	verifica(not d.parlando and _testi(d).contains("The Kaga is burning"), "debriefing senza voce: si legge")
+	verifica(_testi(b).contains("Now we have to get home") and _testi(b).contains("THE PERISCOPE WAKE"), "il testo si legge")
+	verifica(_testi(b).contains("must stop the Enterprise"), "l'obiettivo di partenza")
+	verifica(not _testi(b).contains("The periscope is back"), "le sorprese della missione non si dicono prima")
+	var d: SchermataDebriefing = await _debriefing(schermo("844x390"), &"sconfitta", &"op1-s2")
+	verifica(not d.parlando and _testi(d).contains("dead in the water"), "debriefing senza voce: si legge")
 	dopo(v)
 
 
@@ -185,6 +185,8 @@ func _coperture(s: SchermataPalco) -> Array[String]:
 			var b: Control = pezzi[j]
 			if not a.is_ancestor_of(b) and not b.is_ancestor_of(a) and _visto(a).grow(-0.5).intersects(_visto(b).grow(-0.5)):
 				male.append("si sovrappongono: %s «%s» e %s «%s»" % [a.name, a.get("text"), b.name, b.get("text")])
+	if s.palco.personaggio == null:
+		return male                 # parla chi non ha un volto: solo il fondale
 	var volto: Rect2 = _volto(s)
 	var carte: Array[Control] = pezzi.duplicate()
 	carte.append(s._carta)
@@ -209,7 +211,7 @@ func _giro(formato: String, lingua: String) -> void:
 	Impostazioni.scrivi("gioco/lingua", lingua)
 	var chi: String = "%s %s " % [formato, lingua]
 	var vista: SubViewport = schermo(formato)
-	for missione: StringName in [&"op3-m1", &"op3-m3"]:
+	for missione: StringName in [&"op3-m1", &"op1-s2"]:
 		var b: SchermataBriefing = await _briefing(vista, missione)
 		if b.parlando:
 			# la frase più lunga, che è il caso peggiore

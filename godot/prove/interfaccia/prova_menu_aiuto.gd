@@ -20,6 +20,7 @@ class Padre:
 
 
 static func prima() -> Dictionary:
+	SceltaVolo._pronte = [&"op3-m1", &"op3-m2", &"op3-m3"]      # come quando i modelli ci saranno tutti: il menu non cambia
 	var valori: Dictionary = {}
 	for voce: String in Impostazioni.PARTENZA:
 		var v: Variant = Impostazioni.leggi(voce)
@@ -45,6 +46,7 @@ static func prima() -> Dictionary:
 
 
 static func dopo(valori: Dictionary) -> void:
+	SceltaVolo._pronte = []
 	for voce: String in valori:
 		Impostazioni.scrivi(voce, valori[voce])
 	CatalogoHangar.cartella_aerei = "res://mezzi/aerei/"

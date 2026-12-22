@@ -140,8 +140,11 @@ func prova_sguardo_col_dito() -> void:
 	b.smonta()
 
 
-func _proietta(r: Regia) -> void:
-	r.proietta(Filmato.abbattimento(4, 1.0))
+## un filmato che toglie i comandi a chi gioca, come l'apertura; con `fermi` falso è la ripresa di un abbattimento
+func _proietta(r: Regia, fermi: bool = true) -> void:
+	var f: Filmato = Filmato.abbattimento(4, 1.0)
+	f.comandi_fermi = fermi
+	r.proietta(f)
 
 
 func prova_filmato() -> void:
@@ -159,12 +162,15 @@ func prova_filmato() -> void:
 	var stick: Vector2 = Vector2(150, 250)
 	b.dito(0, stick, true)
 	b.trascina(0, stick + Vector2(70, 0))
-	_proietta(r)
+	_proietta(r, false)
 	var v: ComandiVolo = b.passi()
 	verifica(not b.hud.visible, "durante il filmato niente strumenti né tasti")
 	verifica(v.rollio > 0.9 and r.filmato != null, "il pollice che era giù continua a guidare e non salta il filmato")
 	b.dito(0, stick, false)
 	uguale(b.passi().rollio, 0.0, "e lasciato non resta incastrato")
+	r.salta()
+	_proietta(r)
+	b.passi()
 	b.dito(1, Vector2(700, 300), true)
 	b.dito(1, Vector2(700, 300), false)
 	verifica(r.filmato != null, "nei primi istanti il tocco che ha fatto partire la missione non lo salta")
@@ -190,6 +196,11 @@ func prova_filmato() -> void:
 		verifica(r.filmato == null, "salta anche con tastiera, controller e mouse (%d)" % modo)
 		verifica(not b.passi().fuoco, "senza sparare (%d)" % modo)
 		b.comandi.rilascia()
+	_proietta(r, false)
+	b.passi(DOPO)
+	b.tasto(KEY_SPACE, true)
+	verifica(r.filmato == null and b.passi().fuoco, "nella ripresa di un abbattimento si pilota ancora: il tasto salta e spara")
+	b.comandi.rilascia()
 	_proietta(r)
 	b.passi()
 	b.tasto(KEY_ESCAPE, true)

@@ -162,10 +162,11 @@ func _durante_il_filmato(e: InputEvent, finto: bool) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var premuto: bool = (e is InputEventScreenTouch or e is InputEventKey or e is InputEventJoypadButton or e is InputEventMouseButton) and e.is_pressed() and not e.is_echo()
+	var fermi: bool = Sessione.comandi_fermi      # da leggere prima: saltando il filmato l'aereo torna subito di chi gioca
 	if premuto and _nel_filmato > SALTA_DOPO:
 		regia.salta()
 	var c: ComandiGiocatore = _comandi()
-	if c != null and not (premuto and Sessione.comandi_fermi):
+	if c != null and not (premuto and fermi):
 		c.ricevi(e)
 	if premuto:
 		get_viewport().set_input_as_handled()

@@ -111,8 +111,15 @@ func _pagina(testo: String, nome: String, avanti: float) -> String:
 func _dividi(testo: String, nome: String) -> PackedStringArray:
 	var stacco: String = "" if Traduzioni.lingua == "ja" else " "
 	var pagine: PackedStringArray = PackedStringArray()
-	var ora: String = ""
+	var pezzi: PackedStringArray = PackedStringArray()
 	for pezzo: String in testo.split(stacco, false):
+		# in francese «!» e «?» hanno lo spazio davanti: non vanno mai a capo da soli
+		if pezzo in ["!", "?", ":", ";", "»"] and not pezzi.is_empty():
+			pezzi[-1] += stacco + pezzo
+		else:
+			pezzi.append(pezzo)
+	var ora: String = ""
+	for pezzo: String in pezzi:
 		var con: String = pezzo if ora == "" else ora + stacco + pezzo
 		if ora != "" and _paragrafo(_riga(nome, con), _corpo).get_line_count() > RIGHE:
 			pagine.append(ora)
