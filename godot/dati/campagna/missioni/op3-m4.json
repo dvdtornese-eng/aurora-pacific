@@ -18,13 +18,13 @@
 
  "giocatore": {
   "tipo": "f4f", "parte": "usa", "ruolo": "caccia",
-  "pos": [-4698, 3400, 1710], "rotta": 250, "velocita": 105, "manetta": 0.8
+  "pos": [-3898, 3400, 1420], "rotta": 250, "velocita": 105, "manetta": 0.8
  },
 
  "gruppi": [
   { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [40, -32, 4] },
-   "compito": { "tipo": "rotta", "punti": [[-9397, 3350, 3420]], "poi": "gira" } },
+   "compito": { "tipo": "rotta", "punti": [[-8597, 3350, 3130]], "poi": "gira" } },
   { "id": "tre", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [-30, 60, 6] },
    "compito": { "tipo": "segui", "capo": "capo", "scarto": [-70, 92, 2] } },
@@ -33,10 +33,10 @@
    "compito": { "tipo": "segui", "capo": "capo", "scarto": [-130, -158, 26] } },
 
   { "id": "val", "tipo": "d3a", "parte": "giappone", "ruolo": "picchiatore", "quanti": 9, "formazione": "chutai", "esperienza": "veterano",
-   "pos": [-9397, 2900, 3420], "rotta": 70, "velocita": 85, "carico": "bomba_250",
+   "pos": [-8597, 2900, 3130], "rotta": 70, "velocita": 85, "carico": "bomba_250",
    "compito": { "tipo": "picchiata", "bersagli": ["yorktown"], "aerei_per_bersaglio": 9, "separa_a_m": 3200, "sgancio_quota_m": 400, "intervallo_s": 4, "errore_m": 60, "uscita": "ovest" } },
   { "id": "zero_tardi", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale",
-   "pos": [-14095, 3300, 5130], "rotta": 70, "velocita": 120,
+   "pos": [-13295, 3300, 4840], "rotta": 70, "velocita": 120,
    "compito": { "tipo": "scorta", "gruppo": "val", "scarto": [-250, 120, 250], "ingaggia_m": 2500 } },
 
   { "id": "poppa", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 2, "formazione": "vic", "esperienza": "veterano", "in_attesa": true,
@@ -45,7 +45,7 @@
   { "id": "capitano", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "in_attesa": true,
    "accanto": { "a": "poppa", "scarto": [60, 0, 5] }, "rotta": 130, "velocita": 88, "carico": "siluro_91",
    "compito": { "tipo": "silura", "bersagli": ["yorktown"], "aerei_per_bersaglio": 1, "separa_a_m": 3500, "uscita": "sud" } },
-  { "id": "prua", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 5, "formazione": "vic", "esperienza": "veterano", "in_attesa": true,
+  { "id": "prua", "tipo": "b5n", "parte": "giappone", "ruolo": "silurante", "quanti": 3, "formazione": "vic", "esperienza": "veterano", "in_attesa": true,
    "pos": [2900, 900, -9500], "rotta": 129, "velocita": 88, "carico": "siluro_91",
    "compito": { "tipo": "rotta", "punti": [[8200, 200, -5200]], "poi": "gira" } },
   { "id": "zero_due", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "veterano", "in_attesa": true,
@@ -77,7 +77,7 @@
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 2 },
     { "tipo": "una", "di": [
      { "tipo": "ordigni", "gruppo": ["poppa", "capitano", "prua"], "al_massimo": 0 },
-     { "tipo": "dopo", "innesco": "lanciati", "secondi": 58 } ] } ] },
+     { "tipo": "dopo", "innesco": "lanciati", "secondi": 56 } ] } ] },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "yorktown", "almeno": 2 },
     { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "yorktown", "almeno": 4 } ] } },
@@ -94,7 +94,7 @@
  ],
 
  "esito": {
-  "vittoria": { "se": { "tipo": "obiettivo", "id": "nave", "stato": "riuscito" }, "attesa_s": 20 },
+  "vittoria": { "se": { "tipo": "obiettivo", "id": "nave", "stato": "riuscito" }, "attesa_s": 18 },
   "sconfitta": { "se": { "tipo": "una", "di": [
     { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 },
     { "tipo": "obiettivo", "id": "nave", "stato": "fallito" } ] }, "attesa_s": 9 }
@@ -150,11 +150,11 @@
     { "tipo": "dopo", "innesco": "giu", "secondi": 50 },
     { "tipo": "attivi", "gruppo": "val", "almeno": 6 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.ancora_troppi" } ] },
-  { "id": "a_tiro", "se": { "tipo": "distanza", "a": "val", "b": "yorktown", "sotto_m": 5000 }, "allora": [
+  { "id": "a_tiro", "se": { "tipo": "distanza", "a": "val", "b": "yorktown", "sotto_m": 4300 }, "allora": [
    { "tipo": "contraerea", "stato": "fuoco" },
    { "tipo": "radio", "battuta": "op3-m4.radio.a_tiro" } ] },
   { "id": "tuffo", "se": { "tipo": "tutte", "di": [
-    { "tipo": "distanza", "a": "val", "b": "yorktown", "sotto_m": 1700 },
+    { "tipo": "distanza", "a": "val", "b": "yorktown", "sotto_m": 1200 },
     { "tipo": "attivi", "gruppo": "val", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.tuffo", "urgente": true } ] },
 
@@ -171,14 +171,19 @@
 
   { "id": "finiti", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "giu", "secondi": 5 },
-    { "tipo": "attivi", "gruppo": "val", "al_massimo": 0 },
-    { "tipo": "ordigni", "gruppo": "val", "al_massimo": 0 } ] }, "allora": [
+    { "tipo": "ordigni", "gruppo": "val", "al_massimo": 0 },
+    { "tipo": "una", "di": [
+     { "tipo": "attivi", "gruppo": "val", "al_massimo": 0 },
+     { "tipo": "tutte", "di": [
+      { "tipo": "dopo", "innesco": "tuffo", "secondi": 42 },
+      { "tipo": "attivi", "gruppo": "val", "al_massimo": 2 } ] } ] } ] }, "allora": [
    { "tipo": "fase", "id": "tregua" },
+   { "tipo": "compito", "gruppo": "val", "compito": { "tipo": "rientra", "verso": "ovest" } },
    { "tipo": "contraerea", "stato": "ferma" },
    { "tipo": "compito", "gruppo": "zero_tardi", "compito": { "tipo": "rientra", "verso": "ovest" } },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "rotta", "punti": [[1200, 3200, -3500]], "poi": "gira" } },
-   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "segui", "capo": "capo", "scarto": [-90, 80, 20] } },
-   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "rotta", "punti": [[2400, 700, -2600]], "poi": "gira" } } ] },
+   { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "segui", "capo": "tre", "scarto": [-90, 80, 20] } },
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "rotta", "punti": [[3200, 700, -3800]], "poi": "gira" } } ] },
   { "id": "intatta", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "finiti", "secondi": 2 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "bomba_1", "secondi": 0 } } ] }, "allora": [
@@ -192,7 +197,7 @@
   { "id": "aspettano", "se": { "tipo": "dopo", "innesco": "intatta", "secondi": 6 }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.aspettano", "da": "capo" } ] },
 
-  { "id": "seconda", "se": { "tipo": "dopo", "innesco": "finiti", "secondi": 12 }, "allora": [
+  { "id": "seconda", "se": { "tipo": "dopo", "innesco": "finiti", "secondi": 11 }, "allora": [
    { "tipo": "fase", "id": "seconda_ondata" },
    { "tipo": "entra", "gruppo": "poppa" },
    { "tipo": "entra", "gruppo": "capitano" },
@@ -202,7 +207,7 @@
    { "tipo": "radio", "battuta": "op3-m4.radio.pensacola", "urgente": true } ] },
   { "id": "cielo_vuoto", "se": { "tipo": "dopo", "innesco": "seconda", "secondi": 8 }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.cielo_vuoto", "da": "capo" } ] },
-  { "id": "sotto", "se": { "tipo": "dopo", "innesco": "seconda", "secondi": 13 }, "allora": [
+  { "id": "sotto", "se": { "tipo": "dopo", "innesco": "seconda", "secondi": 12 }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.sotto", "da": "tre", "urgente": true },
    { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "attacca", "gruppi": ["prua"], "stile": "passata" } },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["poppa", "capitano"], "stile": "passata" } },
@@ -210,7 +215,7 @@
   { "id": "si_dividono", "se": { "tipo": "dopo", "innesco": "sotto", "secondi": 6 }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.si_dividono", "da": "capo" } ] },
   { "id": "prua_vira", "se": { "tipo": "distanza", "a": "prua", "b": "davanti", "sotto_m": 900 }, "allora": [
-   { "tipo": "compito", "gruppo": "prua", "compito": { "tipo": "silura", "bersagli": ["yorktown"], "aerei_per_bersaglio": 5, "separa_a_m": 4500, "uscita": "sud" } } ] },
+   { "tipo": "compito", "gruppo": "prua", "compito": { "tipo": "silura", "bersagli": ["yorktown"], "aerei_per_bersaglio": 3, "separa_a_m": 4500, "uscita": "sud" } } ] },
   { "id": "nodi_pochi", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "si_dividono", "secondi": 7 },
     { "tipo": "dopo", "innesco": "bomba_1", "secondi": 0 } ] }, "allora": [
@@ -220,14 +225,14 @@
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "bomba_1", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.nodi_tutti" } ] },
   { "id": "bassi", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "si_dividono", "secondi": 27 },
+    { "tipo": "dopo", "innesco": "si_dividono", "secondi": 31 },
     { "tipo": "attivi", "gruppo": "prua", "almeno": 1 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "cortina", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.bassi", "da": "tre" } ] },
   { "id": "cortina", "se": { "tipo": "una", "di": [
-    { "tipo": "distanza", "a": "yorktown", "b": "poppa", "sotto_m": 4300 },
-    { "tipo": "distanza", "a": "yorktown", "b": "capitano", "sotto_m": 4300 },
-    { "tipo": "distanza", "a": "yorktown", "b": "prua", "sotto_m": 4300 } ] }, "allora": [
+    { "tipo": "distanza", "a": "yorktown", "b": "poppa", "sotto_m": 3900 },
+    { "tipo": "distanza", "a": "yorktown", "b": "capitano", "sotto_m": 3900 },
+    { "tipo": "distanza", "a": "yorktown", "b": "prua", "sotto_m": 5200 } ] }, "allora": [
    { "tipo": "contraerea", "stato": "fuoco", "elenco": ["fuoco_yorktown", "fuoco_astoria", "fuoco_portland", "fuoco_pensacola"] },
    { "tipo": "radio", "battuta": "op3-m4.radio.cortina" } ] },
   { "id": "mitragliere", "se": { "tipo": "tutte", "di": [
@@ -271,7 +276,7 @@
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 0 },
     { "tipo": "una", "di": [
      { "tipo": "ordigni", "gruppo": ["poppa", "capitano", "prua"], "al_massimo": 0 },
-     { "tipo": "dopo", "innesco": "lanciati", "secondi": 58 } ] },
+     { "tipo": "dopo", "innesco": "lanciati", "secondi": 56 } ] },
     { "tipo": "non", "di": { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "yorktown", "almeno": 1 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m4.radio.schivati" } ] },
 

@@ -10,17 +10,17 @@
 |---|---|---|---|---|---|
 | G3M Nell | `op1-g1`, `op1-s2` |  | 1 | manca; il G4M può farne le veci | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
 | G4M Betty | `op1-m4` |  | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
-| B-26 Marauder | `op3-m2` |  |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
 | Ki-21 Sally | `op1-g1` |  |  | manca; il G4M può farne le veci | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
-| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op3-m1` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op3-m1`, `op3-m4` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| D3A Val |  | `op1-m1`, `op1-s1`, `op3-m1`, `op3-m4` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | SBD Dauntless |  | `op1-m3`, `op1-s1`, `op3-m3` | 13 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
-| D3A Val |  | `op1-m1`, `op1-s1`, `op3-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
+| Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op3-m4` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
+| Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op3-m4` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | manca | prima missione della campagna; serve anche come nemico a op1-g1 |
-| Incrociatore pesante USA |  | `op1-m4`, `op1-s2` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e quattro |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op3-m2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
-| Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op3-m3` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | TBF Avenger |  | `op3-m2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
+| B-26 Marauder |  | `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
 | TBD Devastator |  | `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
 | Periscopio con la scia |  | `op1-s2` |  | si taglia da `sommergibile-i15-b1.glb` (Meshy) | un palo alto un metro e venti metri di scia: conta più la scia, che è un effetto |
 | A5M Claude |  | `op1-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
@@ -42,5 +42,6 @@
 | `op1-s1` | nessuno | oahu |
 | `op1-s2` | g3m | mare |
 | `op3-m1` | nessuno | midway |
-| `op3-m2` | b26 | midway |
+| `op3-m2` | nessuno | midway |
 | `op3-m3` | nessuno | mare |
+| `op3-m4` | nessuno | mare |

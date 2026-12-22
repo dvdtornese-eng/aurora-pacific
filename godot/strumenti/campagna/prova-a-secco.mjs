@@ -8,6 +8,7 @@ import { elencoMissioni, leggi, vera } from './missione.mjs';
 const DT = 0.1;                         // il motore valuta gli inneschi ogni 6 passi da 1/60
 const NODO = 0.5144;                    // m/s
 const SILURO = 17;                      // m/s, 33 nodi: scelta di gioco vicina al Mk 13
+const SILURO_91 = 21.6;                 // m/s, 42 nodi: il siluro giapponese, come in nucleo/missione/ordigno.gd
 const PICCHIATA = 118;                  // m/s, scelta di gioco come nel Coordinatore
 const SALITA = 28;                      // m/s, quanto in fretta cambia quota un aereo finto
 const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell'operazione 3)
@@ -90,9 +91,9 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (g.mira && da === 'giocatore' && g.adesso === g.mira) return;
     g.vivi--; caduti.set(id, [...(caduti.get(id) ?? []), da]); evento('ABBATTUTO', id, da); nota({ che: 'cade', chi: id, da });
   }
-  function colpito(b, da) {                  // una bomba o un siluro a segno, su una nave o a terra
+  function colpito(b, da, quanti = 1) {      // una bomba o un siluro a segno, su una nave o a terra
     const prima = s.in_piedi(b);
-    (navi.get(b) ?? bersagli.get(b)).colpi++;
+    (navi.get(b) ?? bersagli.get(b)).colpi += quanti;
     if (navi.has(b)) { evento('NAVE_COLPITA', b, da); nota({ che: 'nave colpita', chi: b, da }); }
     if (prima && !s.in_piedi(b)) { if (navi.has(b)) evento('NAVE_AFFONDA', b, da); nota({ che: 'bersaglio perso', chi: b }); }
   }
@@ -125,7 +126,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
       if (d > 5) muovi(g, [meta[0], silura ? 40 : g.p[1], meta.at(-1)], v);
       c.bersagli.forEach((b, i) => {
         if (g.t_sgancio[i] !== undefined || g.sezioni[i] <= 0) return;
-        const viaggio = silura ? Math.max(0, piano(g.p, luogoFisso(b))) / SILURO : dritto ? cadutaBomba(g.p[1]) : cadutaBomba(c.sgancio_quota_m, PICCHIATA * Math.sin(RIPIDA));
+        const viaggio = silura ? Math.max(0, piano(g.p, luogoFisso(b))) / (g.carico === 'siluro_91' ? SILURO_91 : SILURO) : dritto ? cadutaBomba(g.p[1]) : cadutaBomba(c.sgancio_quota_m, PICCHIATA * Math.sin(RIPIDA));
         if (d < (silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
         if (g.discesa[i] === undefined || t < g.discesa[i] + (silura || dritto ? 0 : (g.p[1] - c.sgancio_quota_m) / PICCHIATA)) return;
         g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura ? 'siluro' : 'bomba');
@@ -199,7 +200,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
   while (t < 900) {
     for (const n of navi.values()) if (colpi(n.id) > 0) n.p = scarto(n.p, n.rotta, [n.nodi * NODO * DT, 0, 0]);
     for (const g of gruppi.values()) if (g.in_volo && (g.vivi > 0 || g.mira)) vola(g);
-    for (const b of bombe.filter(x => x.t <= t && !x.fatto)) { b.fatto = true; if (!b.colpisce) { evento('SCOPPIO_BOMBA', undefined, b.di, 'mare'); continue; } evento(b.nome === 'siluro' ? 'SILURO_A_SEGNO' : 'SCOPPIO_BOMBA', b.b, b.di, b.nome === 'siluro' ? undefined : navi.has(b.b) ? 'nave' : 'terra'); if (b.nome !== 'siluro' || !m.regole.siluri_difettosi) colpito(b.b, b.di); }
+    for (const b of bombe.filter(x => x.t <= t && !x.fatto)) { b.fatto = true; if (!b.colpisce) { evento('SCOPPIO_BOMBA', undefined, b.di, 'mare'); continue; } evento(b.nome === 'siluro' ? 'SILURO_A_SEGNO' : 'SCOPPIO_BOMBA', b.b, b.di, b.nome === 'siluro' ? undefined : navi.has(b.b) ? 'nave' : 'terra'); if (b.nome !== 'siluro' || !m.regole.siluri_difettosi) colpito(b.b, b.di, b.nome === 'siluro' ? 3 : 1); }   // un siluro vale tre bombe, come nel motore
     if (io.vivo) {
       giocaPasso();
       for (const d of C.danni ?? []) if (!esito && vera(d.da, s) && !(d.finche && vera(d.finche, s))) io.salute = Math.max(0.05, io.salute - G.danno * d.al_secondo * DT);

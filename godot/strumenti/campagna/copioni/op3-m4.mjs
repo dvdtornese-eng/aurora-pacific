@@ -32,7 +32,7 @@ export default {
   ],
   feriti: [{ se: dopo('sotto', 30), gruppo: 'capitano', salute: 0.4 }],
   mancano: ['capitano'],                           // come quel giorno: sganciò in fiamme e mancò la nave
-  a_segno: { val: n => Math.floor(n * 0.4), poppa: n => Math.floor(n / 2), prua: n => Math.floor(n / 2) },   // sette bombardieri, tre bombe; quattro siluri, due a segno
+  a_segno: { val: n => Math.floor(n * 0.4), prua: n => n },   // sette bombardieri, tre bombe. Nel motore vero la nave offre la poppa ai primi siluri e quelli di prua la prendono di fianco, quasi tutti
   attesi: {
     medio: { nave: 'riuscito', bombe: 'riuscito' }, scarso: { bombe: 'fallito' }, in_alto: { bombe: 'riuscito', lato: 'fallito', nave: 'fallito' },
     bravo: { bombe: 'riuscito', lato: 'riuscito' }, altro_lato: { lato: 'fallito' },

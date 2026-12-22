@@ -3366,13 +3366,14 @@
      ],
      "svolgimento": [
       "0:00 già in quota: il radar chiama, i bombardieri arrivano più in basso e senza scorta",
-      "0:30 passata nella formazione; poco dopo tornano gli Zero, in ritardo",
-      "2:30 chi è passato si butta sulla nave: contraerea accesa",
-      "2:55 punto di ripresa: la nave conta i danni, un'altra nave prende il radar, seconda ondata da nord",
-      "3:10 cielo vuoto a tremila metri: i siluranti sono sotto",
-      "4:30 siluri in acqua; la nave vira con i nodi che le restano"
+      "0:20 passata nella formazione; poco dopo tornano gli Zero, in ritardo",
+      "1:50 chi è passato si butta sulla nave: contraerea accesa",
+      "2:45 punto di ripresa: la nave conta i danni, un'altra nave prende il radar, seconda ondata da nord",
+      "3:00 cielo vuoto a tremila metri: i siluranti sono sotto e si dividono, un gruppo verso la poppa e uno verso la prua",
+      "4:20 primi siluri da poppa: la nave gli offre la poppa e scopre il fianco a quelli di prua",
+      "5:00 le scie in acqua; la nave vira con i nodi che le restano"
      ],
-     "punto_di_ripresa": "2:55",
+     "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
        "se": "passano pochi bombardieri",
@@ -3387,7 +3388,7 @@
        "allora": "la nave vira da quella parte e la radio ringrazia, senza sapere chi"
       }
      ],
-     "durata_min": 5.5,
+     "durata_min": 6,
      "meteo": "Mezzogiorno limpido, piccole nuvole bianche fra 300 e 450 metri",
      "nemici": [
       "Val (d3a)",

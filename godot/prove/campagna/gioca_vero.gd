@@ -5,6 +5,7 @@ extends Node
 ## Con --piani=/tmp/piani.json (strumenti/campagna/piani.mjs) e --copione=medio gioca il piano di quel giocatore finto della prova a secco e
 ## dice dove il racconto vero se ne allontana. --cambia=p40:f4f,a5m:a6m mette un aereo al posto di quelli che il nucleo non conosce ancora.
 ## --metti="navi/yorktown/compito/schiva_m~900;gruppi/val/quanti~6" prova un numero diverso senza toccare la missione (per tarare).
+## --pilota gioca il copione di prove/campagna/piloti/<id>.json, lo stesso di strumenti/campagna/semi.sh.
 ## Dice in poche righe: esito, obiettivi, chi cade e quando, silenzi lunghi, battute mute perché chi doveva dirle è già caduto.
 
 const SILENZIO: float = 35.0          ## secondi: oltre, la radio sembra rotta (la prova a secco si ferma a 45)
@@ -30,10 +31,10 @@ func _ready() -> void:
 	if o.has("piani"):
 		piano = JSON.parse_string(FileAccess.get_file_as_string(o["piani"]))[o["missione"]][o["copione"]]
 		chi = PilotaCopione.new(piano["piano"], piano["ogni"], b)
-	elif o.has("bravura"):
-		chi.bravura = o["bravura"].to_float()
 	else:
-		chi.bravura = 0.6
+		if o.has("pilota"):
+			chi = PilotaMissione.per(StringName(o["missione"]), o.get("seme", "1").to_int())
+		chi.bravura = o.get("bravura", "0.6").to_float()
 	var dette: Array[Array] = []           # [quando, battuta]
 	var caduti: PackedStringArray = []
 	var presi: PackedStringArray = []

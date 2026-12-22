@@ -20,16 +20,16 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 f4f | -4698, 1710 | 3400 | 250 | 105 | il giocatore |
+| giocatore | 1 f4f | -3898, 1420 | 3400 | 250 | 105 | il giocatore |
 | capo | 1 f4f | +40, -32, +4 da giocatore |  |  |  | rotta |
 | tre | 1 f4f | -30, +60, +6 da giocatore |  |  |  | segui capo |
 | altri | 2 f4f | -90, -190, +30 da giocatore |  |  |  | segui capo |
-| val | 9 d3a | -9397, 3420 | 2900 | 70 | 85 | picchiata yorktown |
-| zero_tardi | 3 a6m | -14095, 5130 | 3300 | 70 | 120 | scorta val |
-| poppa | 3 b5n | -700, -6300 | 900 | 160 | 88 | silura yorktown |
-| capitano | 1 b5n | +60, 0, +5 da poppa |  | 160 | 88 | silura yorktown |
-| prua | 4 b5n | 1300, -6900 | 900 | 160 | 88 | silura yorktown |
-| zero_due | 3 a6m | -500, -300, +500 da poppa |  | 160 | 95 | scorta poppa |
+| val | 9 d3a | -8597, 3130 | 2900 | 70 | 85 | picchiata yorktown |
+| zero_tardi | 3 a6m | -13295, 4840 | 3300 | 70 | 120 | scorta val |
+| poppa | 2 b5n | -4700, -7200 | 900 | 135 | 88 | silura yorktown |
+| capitano | 1 b5n | +60, 0, +5 da poppa |  | 130 | 88 | silura yorktown |
+| prua | 3 b5n | 2900, -9500 | 900 | 129 | 88 | rotta |
+| zero_due | 3 a6m | -500, -300, +500 da poppa |  | 130 | 95 | scorta poppa |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -66,55 +66,57 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:11 |  | nave: «A tutte le navi, aprite il fuoco. Caccia, attenti ai nostri scoppi.» |
 | 1:41 |  | nave: «Cinque in meno sullo schermo. Il conto ve lo tengo io, ragazzi.» |
 | 1:41 | cade val (giocatore) |  |
-| 1:56 |  | nave: «Si buttano! Tutto a sinistra! Ci siamo!» |
-| 2:17 | cade val (giocatore) |  |
-| 2:32 |  | nave: «Colpiti, a centro nave. Le mitragliere dietro la torre… non rispondono.» |
-| 2:32 | nave colpita yorktown (val) |  |
-| 2:40 | comincia la fase tregua |  |
-| 2:40 | obiettivo riuscito: bombe |  |
-| 2:42 |  | nave: «È finita. Una caldaia è rimasta accesa. Gli uomini là sotto non vogliono uscire.» |
-| 2:48 |  | nave: «Il buco nel ponte è coperto di assi. Da lassù sembriamo nuovi.» |
-| 2:54 | comincia la fase seconda_ondata |  |
-| 2:54 | entra poppa |  |
-| 2:54 | entra capitano |  |
-| 2:54 | entra prua |  |
-| 2:54 | entra zero_due |  |
-| 2:54 | punto di ripresa |  |
-| 2:55 |  | pensacola: «Qui Pensacola, il radar adesso lo guardo io. Seconda ondata! Tre quattro zero, vicini!» |
-| 3:02 |  | capo: «Tre quattro zero. Tremila metri. Qui non c'è niente. Cielo vuoto.» |
-| 3:08 |  | tre: «Sotto! Vi passano sotto! A pelo d'acqua! Siluri! Giù, giù!» |
-| 3:14 |  | capo: «Si dividono. Due, tu quelli che vanno verso la prua. La poppa è mia!» |
-| 3:14 | nuovo obiettivo: lato |  |
-| 3:21 |  | nave: «Venti nodi. Di più non me ne dà. Non riesco a girare più stretto di loro.» |
-| 3:24 | cade prua (giocatore) |  |
-| 3:33 |  | pensacola: «Tutte le navi sparano. Caccia, se li seguite qui dentro restategli incollati.» |
-| 3:39 |  | tre: «Il loro capo è in fiamme. Non vira. Brucia, e non vira!» |
-| 3:42 | cade poppa (capo) |  |
-| 4:00 | cade prua (giocatore) |  |
-| 4:00 | cade poppa (altri) |  |
-| 4:14 |  | nave: «Siluri in acqua! A sinistra, ancora! Mettiamogli la poppa!» |
-| 4:14 | obiettivo fallito: lato |  |
-| 4:25 |  | nave: «Vedo le scie. Una, due… vengono dritte. Gira, vecchia mia. Gira.» |
-| 5:12 | nave colpita yorktown (prua) |  |
-| 5:12 |  | nave: «Siluro, a sinistra. Si piega. Si muove ancora. Un altro, e non si muove più.» |
-| 5:16 | obiettivo riuscito: nave |  |
-| 5:16 | esito: vittoria |  |
-| 5:17 | comincia la fase cessato_allarme |  |
-| 5:23 |  | nave: «Un nostro ricognitore l'ha appena trovata. La quarta portaerei. Adesso tocca a noi.» |
-| 5:30 |  | capo: «Guardala, Due. Giureranno che erano due navi diverse.» |
+| 1:51 |  | nave: «Si buttano! Tutto a sinistra! Ci siamo!» |
+| 2:20 |  | nave: «Colpiti, a centro nave. Le mitragliere dietro la torre… non rispondono.» |
+| 2:20 | nave colpita yorktown (val) |  |
+| 2:32 | comincia la fase tregua |  |
+| 2:32 | obiettivo riuscito: bombe |  |
+| 2:34 |  | nave: «È finita. Una caldaia è rimasta accesa. Gli uomini là sotto non vogliono uscire.» |
+| 2:40 |  | nave: «Il buco nel ponte è coperto di assi. Da lassù sembriamo nuovi.» |
+| 2:43 | comincia la fase seconda_ondata |  |
+| 2:43 | entra poppa |  |
+| 2:43 | entra capitano |  |
+| 2:43 | entra prua |  |
+| 2:43 | entra zero_due |  |
+| 2:43 | punto di ripresa |  |
+| 2:47 |  | pensacola: «Qui Pensacola, il radar adesso lo guardo io. Seconda ondata! Tre quattro zero, vicini!» |
+| 2:53 |  | capo: «Tre quattro zero. Tremila metri. Qui non c'è niente. Cielo vuoto.» |
+| 2:58 |  | tre: «Sotto! Vi passano sotto! A pelo d'acqua! Siluri! Giù, giù!» |
+| 3:01 | nuovo obiettivo: lato |  |
+| 3:03 |  | capo: «Si dividono. Due, tu quelli che vanno verso la prua. La poppa è mia!» |
+| 3:08 |  | nave: «Venti nodi. Di più non me ne dà. Non riesco a girare più stretto di loro.» |
+| 3:25 |  | tre: «Il loro capo è in fiamme. Non vira. Brucia, e non vira!» |
+| 3:29 | cade poppa (capo) |  |
+| 3:32 |  | tre: «Volano a venti metri. Vagli dietro dall'alto, Due, raffiche corte. Sotto c'è il mare.» |
+| 3:47 | cade poppa (altri) |  |
+| 3:52 | cade prua (giocatore) |  |
+| 4:10 |  | pensacola: «Tutte le navi sparano. Caccia, se li seguite qui dentro restategli incollati.» |
+| 4:28 | cade prua (giocatore) |  |
+| 4:49 |  | nave: «Siluri in acqua! A sinistra, ancora! Mettiamogli la poppa!» |
+| 5:00 |  | nave: «Vedo le scie. Una, due… vengono dritte. Gira, vecchia mia. Gira.» |
+| 5:01 | comincia la fase scie_in_acqua |  |
+| 5:01 | obiettivo fallito: lato |  |
+| 5:21 |  | nave: «Le prime sono passate a poppa. Le altre arrivano. Tieni il timone dov'è. Tienilo lì.» |
+| 5:47 | nave colpita yorktown (prua) |  |
+| 5:47 | obiettivo riuscito: nave |  |
+| 5:47 | esito: vittoria |  |
+| 5:47 |  | nave: «Siluro, a sinistra. Si piega. Si muove ancora. Un altro, e non si muove più.» |
+| 5:47 | comincia la fase cessato_allarme |  |
+| 5:53 |  | nave: «Un nostro ricognitore l'ha appena trovata. La quarta portaerei. Adesso tocca a noi.» |
+| 6:00 |  | capo: «Guardala, Due. Giureranno che erano due navi diverse.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:39 | 0 | 100% | 0 |
-| scarso | vittoria | 5:46 | 3 | 38% | 1 |
-| medio | vittoria | 5:36 | 6 | 63% | 2 |
-| bravo | vittoria | 4:30 | 11 | 84% | 3 |
-| asso | vittoria | 4:03 | 11 | 95% | 3 |
-| in_alto | sconfitta | 4:31 | 7 | 83% | 0 |
-| altro_lato | sconfitta | 5:21 | 6 | 71% | 0 |
-| abbattuto | sconfitta | 3:52 | 4 | 0% | 0 |
+| fermo | sconfitta | 6:08 | 0 | 100% | 0 |
+| scarso | sconfitta | 6:00 | 3 | 44% | 0 |
+| medio | vittoria | 6:05 | 5 | 65% | 2 |
+| bravo | vittoria | 4:53 | 10 | 86% | 3 |
+| asso | vittoria | 4:25 | 10 | 96% | 3 |
+| in_alto | sconfitta | 5:19 | 7 | 82% | 0 |
+| altro_lato | sconfitta | 5:52 | 7 | 74% | 0 |
+| abbattuto | sconfitta | 4:25 | 4 | 0% | 0 |
 
 ## Che cosa è storico
 
