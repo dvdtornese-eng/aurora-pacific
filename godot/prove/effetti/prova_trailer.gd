@@ -5,6 +5,7 @@ extends Prova
 const LARGO: float = 16.0 / 9.0
 const IN_PIEDI: float = 9.0 / 16.0
 const PASSO: float = 0.05
+const COMPARSE: Array[String] = ["tbf"]      ## chi non è né il protagonista né l'avversario: gli aerosiluranti
 const CREDITI: String = "res://../app-sorgenti/aurora-squadron/pacifico/CREDITS.md"
 
 var _film: Dictionary = RipresaFilm.leggi()
@@ -17,7 +18,7 @@ func _riprese(in_piedi: bool = false) -> Array[RipresaFilm]:
 	return tutte
 
 
-func prova_quindici_secondi_tagliati_sulla_musica() -> void:
+func prova_venti_trenta_secondi_tagliati_sulla_musica() -> void:
 	var m: Dictionary = _film["musica"]
 	var prima: float = 0.0
 	for r: RipresaFilm in _riprese():
@@ -27,7 +28,7 @@ func prova_quindici_secondi_tagliati_sulla_musica() -> void:
 			var fuori: float = wrapf(r.inizio - float(m["colpo"]), -float(m["ogni"]) * 0.5, float(m["ogni"]) * 0.5)
 			verifica(absf(fuori) <= 0.03, "«%s» taglia a %.3f s dal colpo di musica" % [r.nome, fuori])
 		prima = r.inizio + r.durata
-	verifica(prima <= 15.0, "il trailer dura %.2f s, il massimo è 15" % prima)
+	verifica(prima >= 20.0 and prima <= 30.0, "il trailer dura %.2f s: la pagina ne vuole fra 20 e 30" % prima)
 
 
 ## la musica ha l'autore e la licenza scritti nei crediti del gioco, e non viene da Pixabay
@@ -50,7 +51,7 @@ func prova_un_posto_solo_per_gli_aerei_e_per_le_scritte() -> void:
 		verifica(q.has("titolo") == (i == quante - 1), "«%s»: il titolo va sull'ultima ripresa e su nessun'altra" % q["nome"])
 		verifica(q.has("camera_in_piedi"), "«%s» non ha la versione in piedi" % q["nome"])
 		for a: Dictionary in q.get("aerei", []):
-			verifica(a["tipo"] in ["protagonista", "avversario", "nessuno"], "«%s»: l'aereo %s è scritto a mano" % [q["nome"], a["tipo"]])
+			verifica(a["tipo"] in ["protagonista", "avversario", "nessuno"] + COMPARSE, "«%s»: l'aereo %s è scritto a mano" % [q["nome"], a["tipo"]])
 		for s: Dictionary in q.get("navi", []):
 			verifica(SchedaMezzo.di(StringName(s["tipo"]), &"nave") != null, "la nave %s non ha un modello" % s["tipo"])
 	for chi: String in ["protagonista", "avversario"]:
@@ -110,11 +111,13 @@ func prova_i_colpi_partono_dalle_bocche_vere() -> void:
 				var p: Vector3 = e["locale"]
 				verifica(absf(p.x) < mezza.x and absf(p.y) < 1.1, "«%s»: colpo a segno nel vuoto, %s" % [r.nome, p])
 				verifica(r.attori[int(e["da"])].squadra != chi.squadra, "«%s»: %d colpisce un amico" % [r.nome, int(e["da"])])
-			verifica(not (r.scafi.has(int(e.get("chi", -1))) and String(e.get("evento", "")).begins_with("NAVE_")), "«%s»: nel trailer le navi non si colpiscono" % r.nome)
+			if String(e.get("evento", "")) in ["NAVE_COLPITA", "SILURO_A_SEGNO"]:
+				var nave: int = int((e["nave"] as Array)[0]) if e.has("nave") else int(e.get("chi", -1))
+				verifica(r.scafi.has(nave) and r.scafi[nave].squadra == 1, "«%s»: si colpiscono solo le navi giapponesi" % r.nome)
 	verifica(spari > 40 and presi > 10, "nel trailer si spara poco: %d colpi, %d a segno" % [spari, presi])
 
 
-## in tutti e due i formati si vede sempre qualcuno, intero e grande abbastanza, e la camera non finisce sott'acqua
+## in tutti e due i formati si vede sempre un aereo o una nave, intero e grande abbastanza, e la camera non finisce sott'acqua
 func prova_c_e_sempre_qualcuno_nel_quadro() -> void:
 	for in_piedi: bool in [false, true]:
 		var aspetto: float = IN_PIEDI if in_piedi else LARGO
@@ -124,6 +127,7 @@ func prova_c_e_sempre_qualcuno_nel_quadro() -> void:
 			var t: float = 0.0
 			while t < r.durata:
 				tutto += 1.0
+				var visto_ora: bool = false
 				var alto: float = tan(deg_to_rad(r.campo(t)) * 0.5)
 				for a: RipresaFilm.Attore in r.attori.values():
 					if a.finto:
@@ -133,12 +137,19 @@ func prova_c_e_sempre_qualcuno_nel_quadro() -> void:
 					var primo_piano: bool = r.camera(t).origin.distance_to(a.pos(t)) < 4.0 and not occhi.is_empty()
 					var q: Vector3 = r.nel_quadro(a.posa(t) * (occhi[0] as Vector3) if primo_piano else a.pos(minf(t, a.via)), t, aspetto)
 					if q.z > 0.5 and absf(q.x) < 1.0 and absf(q.y) < 1.0 and SchedaMezzo.di(a.tipo).misure.x / (2.0 * alto * q.z * aspetto) > 0.05:
-						visto += 1.0
+						visto_ora = true
 						break
+				if not visto_ora:
+					for s: RipresaFilm.Scafo in r.scafi.values():
+						var q: Vector3 = r.nel_quadro(s.posa(t).origin, t, aspetto)
+						if q.z > 0.5 and absf(q.x) < 1.0 and absf(q.y) < 1.0 and SchedaMezzo.di(s.tipo, &"nave").misure.z / (2.0 * alto * q.z * aspetto) > 0.15:
+							visto_ora = true
+				if visto_ora:
+					visto += 1.0
 				var c: Transform3D = r.camera(t)
 				verifica(c.origin.y > 2.0, "«%s»: la camera è a %.1f m dal mare" % [r.nome, c.origin.y])
 				t += PASSO
-			verifica(visto / tutto > 0.7, "«%s»%s: aerei nel quadro solo per il %.0f%% del tempo" % [r.nome, " in piedi" if in_piedi else "", visto / tutto * 100.0])
+			verifica(visto / tutto > 0.7, "«%s»%s: aerei e navi nel quadro solo per il %.0f%% del tempo" % [r.nome, " in piedi" if in_piedi else "", visto / tutto * 100.0])
 
 
 ## la formazione d'apertura si vede tutta, dal primo all'ultimo fotogramma: in piedi il capo restava con l'ala tagliata e il quarto fuori
