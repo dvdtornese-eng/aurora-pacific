@@ -17,6 +17,8 @@ const CIELO_SOGLIA := 0.02             # quanto devono cambiare sole, nuvole, te
 const PASSA: Array[float] = [1.0, 0.82, 0.34, 0.22]
 ## quanta luce d'ambiente viene dal cielo con il sole basso: il resto è il fondo azzurro uguale da ogni parte
 const OMBRE_PIENE := 0.62
+## m coperti dalla prima delle due mappe d'ombra. Con 54 (profilo Medio) il sole radente disegnava righe curve su tutta l'ala
+const PRIMA_MAPPA := 36.0
 ## i grigi del cielo coperto e la luna: gli stessi di aria.gdshaderinc (la prova controlla che restino uguali)
 const GRIGIO_ALTO := Vector3(0.085, 0.115, 0.145)
 const GRIGIO_ALTO_TEMPESTA := Vector3(0.026, 0.038, 0.052)
@@ -152,7 +154,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		_sole.directional_shadow_split_3 = 0.40
 	else:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_sole.directional_shadow_split_1 = 0.06      # la prima mappa copre 36 m: l'aereo inseguito, con ombre nitide
+		_sole.directional_shadow_split_1 = PRIMA_MAPPA / p.ombre_distanza      # l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
 	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
 	RenderingServer.directional_soft_shadow_filter_set_quality(filtro)

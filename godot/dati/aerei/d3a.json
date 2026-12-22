@@ -3,6 +3,7 @@
  "nome": "Aichi D3A1",
  "nazione": "Giappone",
  "volo": {
+  "carrello_fisso": true,
   "motori": 1,
   "massa_combattimento_kg": 3650,
   "superficie_alare_m2": 34.9,

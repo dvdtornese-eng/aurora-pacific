@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«la torre dell'aeroporto», fatto con Meshy sull'account di Davide il 1/12/2026; originale di 92 mila triangoli, 17,4 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): tolti cartelli, scritte, parabole e antenne, fusto accorciato, tinte d'epoca, copia da lontano. La rovina è lo stesso modello spezzato."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

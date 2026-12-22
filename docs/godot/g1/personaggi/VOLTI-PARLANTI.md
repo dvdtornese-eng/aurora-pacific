@@ -139,6 +139,12 @@ lo schiaccia di 4 cm contro lo schienale, spingendo va in avanti a tirare le cin
 
 `siedi(occhi, fino_a)`: `fino_a` è `Vestito.stacco_di(scheda, profilo)`; senza, 160 m. Oltre non si disegna e non si calcola.
 
+**Paracadute.** `Paracadutista` (`personaggi/paracadutista.gd`): dall'evento `PARACADUTE` cade un secondo e mezzo annaspando, la calotta si apre in 1,7 s (strappo di
+6 g), poi scende a 6,5 m/s portato dal vento e oscilla come un pendolo, fino a 13 gradi. Americano e giapponese, dai piloti interi di Meshy: 4.500 triangoli e 11 ossa da
+vicino, 292 e niente ossa da lontano. `PersonaggiInScena` (`personaggi/personaggi.tscn`) è il pezzo di `ScenaVolo` che li fa nascere, sei al massimo, col tempo della
+partita, entro 4 km da chi guarda; quando sono troppi sparisce il più lontano. **Manca il modello della calotta** (`personaggi/paracadute/calotta.glb`, misure in `strumenti/personaggi/LEGGIMI.md`): finché non c'è non si lancia nessuno, perché
+un uomo appeso al niente sarebbe peggio. Le prove usano una calotta vuota.
+
 ## 8. Che cosa è provato e che cosa no
 
 Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 19 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
@@ -152,6 +158,7 @@ Non provato o provvisorio:
 - **Traduzioni** in spagnolo, francese, tedesco, giapponese e portoghese: non riviste da chi parla la lingua.
 - **Pilota nella cabina vera**: visto solo nell'F6F Hellcat, in foto col processore grafico simulato. «occhi» spostato in avanti di 22 cm (z 0,70): prima la testa entrava di 9 cm nel
   poggiatesta. `prova_testa_sotto_il_vetro` lo controlla su ogni aereo di `mezzi/aerei/`, in sette posizioni della testa. Lo Zero A6M2 ha il tettuccio opaco e nessun abitacolo; il Wildcat non c'è ancora.
+- **Paracadute**: mai visto con una calotta vera, né nella partita. Chi tocca l'acqua sparisce con uno spruzzo: il naufrago non c'è.
 - **Mani**: chiuse a pugno, senza una cloche in mezzo; le dita non si muovono.
 - **Denti e lingua** non vengono da Meshy: sono due archi lisci e le pareti della bocca aggiunti in Blender dallo script, con i denti dipinti. La lingua non si muove da sola: scende con la
   mandibola. Reggono il primo piano del briefing; per un'inquadratura più stretta serve un modello (punto 2 sotto).

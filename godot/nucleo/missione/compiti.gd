@@ -45,9 +45,11 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		return
 	sq.aggiorna(dt, b.aerei)
 	sq.eventi.clear()
+	var stile: int = PilotaIA.STILI.get(g.compito.get("stile", ""), PilotaIA.Stile.LIBERO)
 	for i: int in sq.membri.size():
 		var a: Aereo = sq.membri[i]
 		var p: PilotaIA = a.pilota as PilotaIA
+		p.stile = stile
 		if sq.ordine == Squadriglia.Ordine.FORM_UP and sq.libero[i] == 0:
 			p.tempo += dt                 # bombardieri e scorta stretta: niente da decidere
 		elif sq.comandato[i] == 0:
@@ -76,7 +78,12 @@ static func virata(a: Aereo) -> float:
 static func _vai(a: Aereo, meta: Vector3, vel: float, livellate: bool = false, virata_max: float = 1.0) -> void:
 	var it: Intento = a.intento
 	var d: Vector3 = meta - a.pos
-	var h: Vector3 = _verso(d, _verso(a.vel, Vector3.FORWARD))
+	var ora: Vector3 = _verso(a.vel, Vector3.FORWARD)
+	var h: Vector3 = _verso(d, ora)
+	# un punto alle spalle: la via più corta passerebbe dalla verticale, e in basso finisce a terra. Si vira in piano, dalla parte più vicina
+	if h.dot(ora) < -0.2:
+		var destra: Vector3 = ora.cross(Vector3.UP)
+		h = destra if h.dot(destra) >= 0.0 else -destra
 	it.dir = Vector3(h.x, clampf(d.y / 700.0, -0.18, 0.15), h.z).normalized()
 	it.vel = vel
 	it.virata_max = virata_max
@@ -209,6 +216,9 @@ static func _guida(b: Battaglia, g: GruppoMissione) -> void:
 
 static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	var nome: StringName = StringName(g.compito["capo"])
+	if b.per_nave.has(nome):
+		_su_una_nave(b, g, b.per_nave[nome])
+		return
 	var rif: Aereo = b.primo_di(nome)
 	if rif == null and b.giocatore.vivo and b.giocatore.squadra == g.squadra:
 		nome = &"giocatore"
@@ -239,6 +249,18 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	var in_lotta: bool = rif.giocatore or (rif.pilota != null and (rif.pilota as PilotaIA).libero)
 	_tieni(b, g, sq.capo, rif, s * (1.6 if in_lotta else 1.0), dt)
 	_spara_se_capita(b, sq.capo)
+
+
+## «segui» una nave: va dritto su quel punto della nave, anche il ponte. Con scarto 0 è chi ci si butta contro
+static func _su_una_nave(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
+	g.libera(0, 2)
+	var s: Vector3 = Campagna.punto(g.compito.get("scarto", [0, 0, 60]))
+	var dove: Vector3 = n.pos + n.avanti() * s.x + n.destra() * s.y + Vector3(0.0, s.z, 0.0)
+	var lontano: float = piano(dove, g.sq.capo.pos)
+	dove += n.vel * (lontano / maxf(g.velocita, 30.0))
+	dove.y += maxf(lontano - 250.0, 0.0) * 0.15          # si scende arrivando: chi scende mentre vira finisce in mare
+	_vai(g.sq.capo, dove, g.velocita)
+	g.sq.capo.intento.nota = &"sulla nave"
 
 
 ## il posto accanto a chi si segue: lo stesso della partenza se si era già vicini, se no uno dei soliti, senza due sullo stesso
@@ -372,7 +394,7 @@ static func _prede(b: Battaglia, g: GruppoMissione, prede: Array[Aereo]) -> void
 				continue
 			var c: float = (o.pos - a.pos).length() + 900.0 * float(presi.get(o.id, 0))
 			if sq.bersaglio[i] == o.id:
-				c -= 700.0
+				c -= 20000.0 if p.stile == PilotaIA.Stile.CODA else 700.0      # in coda si resta finché non cade
 			if Squadriglia.in_coda(o, a, 700.0):
 				c -= 600.0
 			if c < costo:
@@ -591,7 +613,8 @@ static func _mitraglia(b: Battaglia, g: GruppoMissione) -> void:
 				var linea: Vector3 = mira + rotta * minf(avanti + 420.0, 0.0)
 				_vai(a, Vector3(linea.x, b.mondo.quota_suolo(linea.x, linea.z) + quota, linea.z), g.velocita, false, 1.3)
 				var d: Vector3 = mira - a.pos
-				if not in_piedi.is_empty() and avanti < -170.0 and avanti > -RAFFICA_DA:
+				# punta il muso sul bersaglio finché ha spazio per richiamare: più giù si raddrizza, se no finisce a terra
+				if not in_piedi.is_empty() and avanti < -170.0 and avanti > -RAFFICA_DA and a.pos.y - suolo > 9.0 - a.vel.y * 1.5:
 					var dir: Vector3 = d.normalized()
 					if a.avanti().dot(dir) > 0.985:
 						a.intento.dir = dir

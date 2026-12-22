@@ -1,8 +1,9 @@
 {
  "id": "tbf",
- "nome": "Grumman TBF-1C Avenger",
+ "nome": "Grumman TBF-1 Avenger",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 10,
   "motori": 1,
   "massa_combattimento_kg": 7200,
   "superficie_alare_m2": 45.52,
@@ -25,14 +26,14 @@
   "rollio_kmh_gradi": [[200, 30], [300, 42], [450, 28]]
  },
  "armamento": {
-  "gruppi": [{"arma": "m2_50", "comando": "fuoco", "colpi": 600, "bocche": [[-2.3, -0.33, -1.57], [2.3, -0.33, -1.57]]}],
+  "gruppi": [{"arma": "an_30", "comando": "fuoco", "colpi": 300, "bocche": [[0.33, 0.73, -3.35]]}],
   "torrette": [
    {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.75, 3.03], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 1, "colpi": 400, "portata": 480},
    {"nome": "VENTRAL GUN", "arma": "an_30_dif", "pos": [0, -1.75, 4.83], "asse": [0, -1, 0.7], "cos": 0.5, "canne": 1, "colpi": 500, "portata": 480}
   ]
  },
  "sagoma": {
-  "misure": {"apertura": 16.51, "lunghezza": 12.19, "altezza": 5.0},
+  "misure": {"apertura": 16.51, "lunghezza": 12.48, "altezza": 5.0},
   "struttura": {
    "robustezza": 1.4,
    "autosigillanti": true,
@@ -48,7 +49,7 @@
    {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -3.366], "p1": [0.0, 0.0, -1.866], "r": 0.8},
    {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 1.1, -0.186], "p1": [0.0, 1.1, 0.714], "r": 0.42},
    {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.83], "p1": [0.0, 0.0, 1.732], "r": 0.85},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 1.641], "p1": [0.0, 0.18, 7.002], "r": 0.527},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 1.641], "p1": [0.0, 0.18, 7.4], "r": 0.527},
    {
     "parte": "ala_radice",
     "lato": -1,
@@ -121,12 +122,12 @@
     "x": [0.998, 0.07, 0.0],
     "y": [-0.07, 0.998, 0.0]
    },
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 6.809], "meta": [1.45, 0.08, 0.495]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 7.634], "meta": [1.45, 0.06, 0.33]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 6.809], "meta": [1.45, 0.08, 0.495]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 7.634], "meta": [1.45, 0.06, 0.33]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 6.921], "meta": [0.07, 1.05, 0.357]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 7.516], "meta": [0.06, 1.05, 0.238]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 6.93], "meta": [1.45, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.55, 0.3, 7.84], "meta": [1.45, 0.06, 0.46]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 6.93], "meta": [1.45, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.55, 0.3, 7.84], "meta": [1.45, 0.06, 0.46]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 6.92], "meta": [0.07, 1.05, 0.46]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.35, 7.8], "meta": [0.06, 1.05, 0.42]},
    {
     "parte": "munizioni",
     "lato": -1,

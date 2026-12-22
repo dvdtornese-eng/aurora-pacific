@@ -9,5 +9,11 @@
  { "nome": "alba", "da": [-11, 0.8, -8], "guarda": [0, 0.1, 1.6], "fov": 45, "ora": 6.3, "assetto": [6, 0, 25], "con_aereo": false },
  { "nome": "lontano", "da": [60, 18, 260], "guarda": [0, 0, 0], "fov": 12, "con_aereo": false },
  { "nome": "lontano-dopo", "da": [90, 28, 400], "guarda": [0, 0, 0], "fov": 8, "con_aereo": false },
-	{ "nome": "cerniera", "da": [3.6, 1.7, 4.2], "guarda": [5.0, 0.3, 0.6], "fov": 26, "comandi": [0.5, 0.4, 0, 0, 0] }
+	{ "nome": "freni", "da": [5.5, 2.6, 9.0], "guarda": [1.2, 0.1, 1.4], "fov": 34, "assetto": [-35, 0, 0], "comandi": [0, 0, 0, 0, 0, 1] },
+	{ "nome": "freni-sotto", "da": [4.5, -2.2, 6.0], "guarda": [2.2, -0.2, 1.4], "fov": 34, "assetto": [-35, 0, 0], "comandi": [0, 0, 0, 0, 0, 1] },
+	{ "nome": "cerniera", "da": [3.6, 1.7, 4.2], "guarda": [5.0, 0.3, 0.6], "fov": 26, "comandi": [0.5, 0.4, 0, 0, 0] },
+	{ "nome": "fianco-destro", "da": [16, 0.6, 1.8], "guarda": [0, 0.2, 1.8], "fov": 38 },
+	{ "nome": "gambe", "da": [0.5, -3.2, -7.5], "guarda": [0, -0.7, 0.6], "fov": 44, "giri": 0.1, "quota": 500, "comandi": [0, 0, 0.6, 1, 1], "con_aereo": false },
+	{ "nome": "gamba-sinistra", "da": [-5.5, -1.6, 4.0], "guarda": [-1.4, -0.8, 0.6], "fov": 36, "giri": 0.1, "quota": 500, "comandi": [0, 0, 0.6, 1, 1], "con_aereo": false },
+	{ "nome": "coda", "da": [-4.5, -0.8, 11.5], "guarda": [0, 0.2, 6.0], "fov": 38, "comandi": [0, 0, 0.6, 1, 1] }
 ]

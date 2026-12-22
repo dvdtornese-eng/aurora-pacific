@@ -356,14 +356,17 @@ func prova_pausa_rallentatore_e_fine() -> void:
 	d.fotogramma(DT)
 	albero.paused = true
 	var clic: AudioStreamPlayer = SuoniUI.suona(&"clic")
-	await fotogrammi(3)
+	# si guarda a ogni fotogramma e si ascolta la fine: su una macchina carica il clic finisce prima di essere visto suonare
+	var suonato: Array[bool] = [false]
+	clic.finished.connect(func() -> void: suonato[0] = true)
+	for i: int in 3:
+		await fotogrammi(1)
+		suonato[0] = suonato[0] or not is_instance_valid(clic) or (clic.playing and clic.can_process())
 	var fermi: bool = true
 	for l: Node in d.find_children("*", "AudioStreamPlayer", true, false):
 		fermi = fermi and not l.get(&"playing")
 	verifica(fermi, "in pausa è tutto fermo")
-	# su una macchina lenta il clic può essere già finito, e finito vuol dire suonato: fermo in pausa non finirebbe mai
-	var finito: bool = not is_instance_valid(clic) or clic.is_queued_for_deletion()
-	verifica(finito or (clic.can_process() and clic.playing), "tranne l'interfaccia")
+	verifica(suonato[0], "tranne l'interfaccia")
 	albero.paused = false
 	await fotogrammi(2)
 	d.fotogramma(DT)

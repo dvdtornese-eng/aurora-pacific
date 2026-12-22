@@ -3,6 +3,7 @@
  "nome": "Vought F4U-1D Corsair",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 10,
   "motori": 1,
   "massa_combattimento_kg": 5522,
   "superficie_alare_m2": 29.17,

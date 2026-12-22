@@ -26,6 +26,7 @@ var fase: Dictionary[int, int] = {}             ## id → momento dell'attacco a
 var quando: Dictionary[int, float] = {}         ## id → da quando è in quella fase
 var caduti: Dictionary[int, StringName] = {}    ## id → il gruppo di chi l'ha abbattuto («» = nessuno)
 
+var obbedisce: bool = true                      ## falso: la missione non lascia che il giocatore gli dia ordini (Ordini)
 var protetto_fino: float = -1.0
 var salute_minima: float = 0.0
 

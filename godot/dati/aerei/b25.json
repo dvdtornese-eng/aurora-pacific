@@ -3,6 +3,7 @@
  "nome": "North American B-25J Mitchell",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 15,
   "motori": 2,
   "massa_combattimento_kg": 13000,
   "superficie_alare_m2": 56.67,

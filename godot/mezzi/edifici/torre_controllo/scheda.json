@@ -1,0 +1,49 @@
+{
+ "id": "torre_controllo",
+ "categoria": "edificio",
+ "nome": "Torre di controllo di aeroporto",
+ "versione": 1,
+ "misure": [
+  6.03,
+  13.45,
+  6.03
+ ],
+ "scatola": [
+  [
+   -3.015,
+   -0.007,
+   -3.018
+  ],
+  [
+   3.014,
+   13.44,
+   3.015
+  ]
+ ],
+ "scena": "res://mezzi/edifici/torre_controllo/torre_controllo.tscn",
+ "dal": "1941-01-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11792,
+  "lontano": 771,
+  "rovina": 9997
+ },
+ "texture_px": 2048,
+ "uso": "Torre di un aeroporto o base americana degli Stati Uniti continentali e delle Hawaii, 1941-45 [DA VERIFICARE]. NON va su Eastern Island (Midway): lì nel 1942 una torre di controllo non è documentata.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 700,
+ "punti": {},
+ "da_rifare": [
+  "È una torre di aspetto moderno (ottagonale, cabina a vetri inclinati) accorciata e ridipinta: le torri americane del 1941-42 erano spesso cabine quadrate sul tetto di un hangar o di un edificio [DA VERIFICARE].",
+  "Non ha porta né scala esterna."
+ ],
+ "fonti": {
+  "misure": "circa 13,5 m con l'albero, cabina larga circa 6 m: scala scelta a occhio su porte e ringhiere [DA VERIFICARE]",
+  "danni": "rovina di fantasia per il gioco [DA VERIFICARE]",
+  "colore": "bianco sporco e grigio-verde [DA VERIFICARE]"
+ }
+}

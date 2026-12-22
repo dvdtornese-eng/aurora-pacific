@@ -9,7 +9,7 @@ extends Node3D
 ##   fotogramma(delta: float)             dopo mezzi e regia
 
 const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
-const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia"]
+const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia", &"personaggi"]
 
 var profilo: ProfiloGrafico
 var missione: Dictionary = {}        ## i dati della missione, da mettere prima di aggiungere la scena all'albero
@@ -26,6 +26,7 @@ func _ready() -> void:
 	profilo = Impostazioni.profilo_grafico()
 	regia.viste = viste
 	applica_profilo(get_viewport(), profilo)
+	add_child(Risoluzione.new(profilo))
 	AmbienteMissione.applica(missione)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
 		_monta(nome)
@@ -54,14 +55,10 @@ func _origine_spostata(_salto: Vector3) -> void:
 
 
 static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
-	vp.scaling_3d_scale = p.scala_3d
 	vp.mesh_lod_threshold = p.mezzi_errore_px
 	vp.msaa_3d = Viewport.MSAA_2X if p.antialias == 2 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
-	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
-	vp.use_taa = p.antialias == 3 and avanti
-	if p.antialias == 4 and avanti:
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+	Risoluzione.metti(vp, p, Risoluzione.tetto(p, vp.get_visible_rect().size if vp is not Window else (vp as Window).size))
 
 
 func _monta(nome: StringName) -> void:
