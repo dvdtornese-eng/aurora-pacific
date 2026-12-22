@@ -336,7 +336,7 @@ static func pezzi_di(nome: StringName, locale: Vector3, apertura: float) -> Pack
 		"ala":
 			var suoi: PackedStringArray = ["ala" + lato, "punta" + lato, "alettone" + lato]
 			if absf(locale.x) < apertura * 0.27:
-				suoi.append("radice" + lato)
+				suoi.append_array(["radice" + lato, "motore" + lato])     # nei bimotori il motore se ne va con la radice, non resta per aria
 			return suoi
 		"coda": return ["deriva", "timone"] if absf(locale.x) < 0.3 else ["piano" + lato, "equilibratore" + lato]
 	return [String(nome)]

@@ -1,0 +1,57 @@
+{
+ "id": "mitragliere_25",
+ "categoria": "terra",
+ "nome": "Mitragliera binata Tipo 96 da 25 mm in piazzola",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Difesa vicina delle basi giapponesi: Roi e Namur (op1-m3) e le altre isole. Il modello è fisso: non gira e non alza le canne.",
+ "origine": {"avanti": "-x", "destra": "y", "alto": "z", "pezzi": 1},
+ "scala": 1.71,
+ "triangoli": {"vicino": 9800, "lontano": 560, "rovina_base": 4600, "rovina": 9000},
+ "texture": {"vicino": 2048, "lontano": 256},
+ "lontano_da": 350,
+ "sporge": 0.02,
+ "raggio": 0.08,
+ "ombra_m": 0.8,
+ "spigoli": 40,
+ "lontano_intero": true,
+ "involucri_lontano": [
+  {"x": [-0.24, -0.03], "y": [0.3, 1.5], "z": [0.95, 3], "triangoli": 28},
+  {"x": [0.03, 0.24], "y": [0.3, 1.5], "z": [0.95, 3], "triangoli": 28},
+  {"x": [-0.35, 0.35], "y": [-0.75, 0.45], "z": [0.62, 1.35], "triangoli": 90},
+  {"x": [-0.3, 0.3], "y": [-0.5, 0.3], "z": [0.2, 0.9], "triangoli": 60},
+  {"raggio": [0, 0.62], "z": [0, 0.32], "triangoli": 70},
+  {"z": [0, 0.13], "triangoli": 90}
+ ],
+ "lontano_cuoci": [0.15, 0.6],
+ "livrea": {
+  "chiaro": 1.0, "dettaglio": 0.95,
+  "zone": [
+   {"colore": "#55584C", "forza": 0.8, "ruvido": 0.6, "metallo": 0.2},
+   {"z": [-1, 0.21], "colore": "#A89C82", "forza": 0.9, "ruvido": 0.95}
+  ],
+  "colature": "#5A4632", "sabbia": "#CDBF9F"
+ },
+ "rovina": {
+  "seme": 25, "colpi": [[0.3, 0.2, 1.1]], "tetto_da": 0.9, "spessore": 0.08, "celle": [0.34, 0.34, 0.3], "soglia": 0.1, "muri": 0.55,
+  "travi": {"asse": 1, "passo": 50, "mezza": 0.01, "passo_corto": 50, "mezza_corta": 0.01},
+  "cede": 0.25, "storce": 0.12, "macerie": 0.8, "macerie_sparse": 0.35, "suolo": 0.03, "briciole": 0.6, "nero": 0.8,
+  "pende": [
+   {"scatola": {"x": [-0.27, 0.27], "y": [0.22, 1.6], "z": [0.85, 3]}, "perno": [0.2, 0.95], "gradi": 50, "porta": [0.05, -0.34, -0.24]}
+  ]
+ },
+ "risorse": [
+  {"file": "*.glb", "origine": "«Fortress Twin Cannons», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 842 mila triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy", "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via casse e fusto, misura vera, riduzione, tinte, copia da lontano, rovina."},
+  {"file": "*.webp", "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script", "autore": "Autore non trovato; modello creato con Meshy", "licenza": "meshy"}
+ ],
+ "da_rifare": [
+  "Arma fissa: non gira. Mancano i caricatori curvi sopra le armi; i tre piedi del basamento vanno bene per una postazione di terra [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "arma lunga 2,296 m, canna 1,5 m: http://www.navweaps.com/Weapons/WNJAP_25mm-60_mg.php",
+  "uso": "montature doppie e triple fisse attorno alle piste: TM-E 30-480, 1/10/1944, http://www.lonesentry.com/manuals/handbook-japanese-military/japanese-antiaircraft.html",
+  "colore": "[DA VERIFICARE]"
+ }
+}

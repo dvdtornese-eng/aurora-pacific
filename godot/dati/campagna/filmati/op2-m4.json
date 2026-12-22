@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op2-m4",
+ "comandi_fermi": true,
+ "vero": "La Lexington verso sud-est a venticinque nodi, in un cielo quasi sereno; i Dauntless senza bombe a seicento metri; gli aerosiluranti in arrivo da nord-nord-est, più in alto di loro.",
+ "inventato": "Le parole, le distanze e il posto esatto di ogni nave.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-240, 26, -250], "a": [-205, 24, -215], "guarda": [0, 24, 0], "fov": [38, 42], "mano": 0.3,
+   "in_piedi": { "da": [-330, 42, -320], "a": [-290, 37, -285], "guarda": [0, 34, 0], "fov": [52, 56] },
+   "nota": "Dalla prua, a pelo d'acqua: la nave enorme che ci viene incontro. È la cosa da difendere. Suono: l'acqua tagliata dalla prua, un altoparlante lontano, poi la voce che chiama le pattuglie." },
+  { "dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-9, -2.2, -16], "a": [-7, -1.8, -12], "guarda": [0, -0.6, 2], "fov": [46, 42], "vicino": 0.3, "mano": 0.2,
+   "in_piedi": { "da": [-7, -2.8, -21], "a": [-5.5, -2.3, -16], "guarda": [0, -0.4, 2], "fov": [58, 54] },
+   "nota": "Un aerosilurante da sotto la prua: il siluro lungo quasi come la fusoliera. Dietro, gli altri quattro. Suono: cinque motori all'unisono." },
+  { "dura": 2.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [12, 4, 20], "a": [9, 3.2, 15], "guarda": [-2, -0.5, -18], "fov": [48, 44], "mano": 0.25,
+   "in_piedi": { "da": [8, 5.5, 27], "a": [6, 4.5, 21], "guarda": [-1, -0.5, -14], "fov": [60, 56] },
+   "nota": "Dietro al capo: sotto le ali non c'è niente, nessuna bomba. Suono: il motore che gira più libero del solito." },
+  { "dura": 2.2, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [2.8, 2.6, 7.4], "a": [2.3, 2.4, 6.2], "guarda": [0, 0.9, 0.5], "fov": [48, 44], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [3.0, 3.0, 9.4], "a": [2.5, 2.7, 8.0], "guarda": [0, 0.9, 0.5], "fov": [56, 52] },
+   "nota": "Da dietro la coda: il mitragliere seduto all'indietro, le due canne che cercano il cielo. Suono: il vento sull'abitacolo aperto." },
+  { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.2, 12], "guarda": [0, -2, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4.6, 4.4, 17], "guarda": [0, -2.5, -30], "fov": [58, 60] },
+   "nota": "Dalla coda del giocatore la camera si ferma dove comincia il gioco: il capo accanto, le navi piccole in fondo a sinistra. Suono: una nota tenuta, bassa." }
+ ]
+}

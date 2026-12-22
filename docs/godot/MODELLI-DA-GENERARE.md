@@ -14,7 +14,7 @@ altri mezzi: `docs/godot/modelli/misure-vere.json`. Licenze: `docs/godot/modelli
 
 | | |
 |---|---|
-| Saldo | 219 il 19/12 alle 01:05 UTC con un modello ancora in corso [DA VERIFICARE prima di generare: si legge il saldo vero] |
+| Saldo | 214, letto il 22/12 alle 07:00 UTC dalla sessione sul Mac |
 | Da lasciare | 30 |
 | Spesa prevista qui sotto | 160 |
 
@@ -56,7 +56,6 @@ Se la community ha già uno di questi con la licenza giusta, il suo costo passa 
 | `a5m` | Mitsubishi A5M4 «Claude» | apertura 11,0; lungo 7,56; alto 3,27 | lo Zero, ma la radio dice «carrello fisso» |
 | `tbd` | Douglas TBD-1 Devastator | apertura 15,24; lungo 10,67; alto 4,6 | il TBF; candidato CC BY 4.0 [su Sketchfab](https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96) |
 | `serbatoi_carburante`, `deposito_carburante` | Serbatoi di Sand Island, fusti e autobotte | non trovate [DA VERIFICARE] | fuoco e fumo; prima si guarda fra i modelli già pagati |
-| `corazzata_in_porto` | Classe Pennsylvania | lunga 185,3 [DA VERIFICARE] | c'è già l'originale Meshy: si prepara, non si genera |
 
 Bombe americane: AN-M30 da 100 libbre lunga 0,977, diametro 0,208; AN-M65 da 1000 libbre lunga 1,765, diametro 0,478, alette 0,645
 ([TM 9-1980, 1944](https://generalstaff.org/MAN/USA/TM009-1980_1944-11.pdf), [TM 9-1325-200](https://www.bulletpicker.com/pdf/TM-9-1325-200.pdf)).
