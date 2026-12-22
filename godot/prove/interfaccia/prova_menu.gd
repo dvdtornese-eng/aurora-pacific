@@ -50,7 +50,7 @@ func prova_regola_del_carico() -> void:
 	m.torna_casa()
 	await _scegli_dal_pannello(m, 2)
 	uguale(SceltaVolo.modalita, &"libera", "battaglia libera")
-	uguale(SceltaVolo.missione, &"", "il volo libero non ha missione")
+	uguale(SceltaVolo.missione, &"libera", "il volo libero carica i suoi dati")
 	m.apri_hangar()
 	verifica(m.vista.tasto_carico != null, "battaglia libera: c'è il carico")
 	m.vista.tasto_carico.pressed.emit()
@@ -69,24 +69,79 @@ func prova_regola_del_carico() -> void:
 	dopo(v)
 
 
-func prova_la_campagna_si_legge_dal_file() -> void:
+func _stelle_piene(n: Node) -> int:
+	return n.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is StellaUI and (c as StellaUI).piena).size()
+
+
+static func _scritte(n: Node) -> String:
+	var t: PackedStringArray = []
+	for c: Node in n.find_children("*", "Label", true, false):
+		t.append((c as Label).text)
+	return "\n".join(t)
+
+
+func prova_le_missioni_vengono_dalla_campagna() -> void:
 	var v: Dictionary = prima()
-	uguale(SceltaVolo.missioni().size(), 1, "senza file c'è solo la prima missione")
-	SceltaVolo.file_campagna = BASE + "/campagna.json"
-	scrivi_json(SceltaVolo.file_campagna, {"missioni": [{"id": "op3-m1", "nome": "SKY SWEEP"}, {"id": "op3-m2", "titolo": "STRIKE", "tipo": "attacco"}]})
-	uguale(SceltaVolo.missioni().size(), 2, "due missioni dal file")
+	Archivio.fine_missione({"missione": "op3-m1", "vinta": true, "stelle": [true, true, false], "secondi": 200})
 	var m: MenuPrincipale = await menu_in(schermo("844x390"))
+	uguale(_stelle_piene(m.casa.tasto_volo), 2, "le stelle della missione scelta stanno sulla prima schermata")
 	m.apri_voce(&"campagna")
 	await fotogrammi(3)
 	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
-	uguale(voci.size(), 2, "due voci nel cartoncino")
-	(voci[1] as Button).pressed.emit()
+	var pronte: Array[StringName] = SceltaVolo.campagna()
+	var m1: int = pronte.find(&"op3-m1")
+	var m2: int = pronte.find(&"op3-m2")
+	uguale(voci.size(), pronte.size(), "una voce per missione che il motore sa giocare")
+	verifica(_scritte(voci[m1]).contains("OVER THE ATOLL") and _scritte(voci[m1]).contains("Midway, June 4, 1942"), "titolo e luogo dai testi della missione")
+	uguale(_stelle_piene(voci[m1]), 2, "le stelle prese in op3-m1")
+	uguale(_stelle_piene(voci[m2]), 0, "guasto voluto: in op3-m2 nessuna")
+	(voci[m2] as Button).pressed.emit()
 	await fotogrammi(2)
 	uguale(SceltaVolo.missione, &"op3-m2", "missione scelta")
+	verifica(m.casa._riga_volo.text.contains("SIX AVENGERS"), "la prima schermata dice la missione nuova")
 	m.apri_hangar()
-	verifica(m.vista.tasto_carico != null, "missione d'attacco: c'è il carico")
-	scrivi_json(SceltaVolo.file_campagna, "{rotto")
-	uguale(SceltaVolo.missioni().size(), 1, "file rotto: si torna alla prima missione")
+	verifica(m.vista.tasto_carico != null, "op3-m2 ha il siluro: c'è il carico")
+	m.torna_casa()
+	Impostazioni.scrivi("gioco/lingua", "it")
+	await fotogrammi(3)
+	verifica(m.casa._riga_volo.text.contains("Sei Avenger"), "titolo in italiano: %s" % m.casa._riga_volo.text)
+	dopo(v)
+
+
+func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
+	SceltaVolo._pronte = []
+	uguale(SceltaVolo.campagna(), AmbienteMissione.giocabili(), "si mostrano quelle con formato, terra e modelli pronti")
+	verifica(SceltaVolo.campagna().has(&"op3-m1") and SceltaVolo.campagna().size() < Campagna.giocabili().size(), "op3-m1 c'è, le altre aspettano i loro modelli")
+	SceltaVolo._pronte = []
+
+
+func prova_duello_e_battaglia_nascosti_senza_dati() -> void:
+	var v: Dictionary = prima()
+	SceltaVolo.cartella_libera = Campagna.CARTELLA + "missioni/"
+	uguale(SceltaVolo.modi(), [&"campagna"] as Array[StringName], "oggi c'è solo la campagna")
+	SceltaVolo.scegli(&"libera")
+	uguale(SceltaVolo.modalita, &"campagna", "guasto voluto: un modo senza dati non si sceglie")
+	var m: MenuPrincipale = await menu_in(schermo("390x844"))
+	m.casa.tasto_volo.pressed.emit()
+	await fotogrammi(3)
+	uguale((m.sopra as PannelloMenu)._fuocabili().size(), SceltaVolo.campagna().size(), "si va dritti alle missioni")
+	m.indietro()
+	SceltaVolo.cartella_libera = BASE + "/modi/"
+	m.casa.tasto_volo.pressed.emit()
+	await fotogrammi(3)
+	uguale((m.sopra as PannelloMenu)._fuocabili().size(), 3, "con i dati tornano tre modi")
+	dopo(v)
+
+
+func prova_il_libretto_del_pilota() -> void:
+	var v: Dictionary = prima()
+	Archivio.fine_missione({"missione": "op3-m1", "vinta": true, "secondi": 200, "abbattuti": 6})
+	var m: MenuPrincipale = await menu_in(schermo("844x390"))
+	m.apri_voce(&"pilota")
+	await fotogrammi(3)
+	var testo: String = _scritte(m.sopra)
+	for atteso: String in ["PILOT RECORD", "LIEUTENANT (J.G.)", "ASIATIC-PACIFIC CAMPAIGN MEDAL", "\n6\n"]:
+		verifica(testo.contains(atteso), "nel libretto manca %s" % atteso.strip_edges())
 	dopo(v)
 
 

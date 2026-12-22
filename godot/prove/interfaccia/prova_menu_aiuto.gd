@@ -3,6 +3,7 @@ extends Prova
 ## Pezzi comuni alle prove di menu, hangar e impostazioni (non ha prove sue): aerei finti fatti di scatole, scritti in
 ## user://, uno schermo finto a misura di telefono e il ripristino di ciò che le prove cambiano.
 
+const ComuneConto = preload("res://prove/interfaccia/comune_conto.gd")
 const BASE: String = "user://prova_menu"
 ## formato -> margini dell'area sicura in punti (sinistra, sopra, destra, sotto)
 const FORMATI: Dictionary = {"390x844": Vector4(0, 47, 0, 34), "844x390": Vector4(47, 0, 47, 21), "820x1180": Vector4(0, 24, 0, 20),
@@ -19,6 +20,7 @@ class Padre:
 
 
 static func prima() -> Dictionary:
+	SceltaVolo._pronte = [&"op3-m1", &"op3-m2", &"op3-m3"]      # come quando i modelli ci saranno tutti: il menu non cambia
 	var valori: Dictionary = {}
 	for voce: String in Impostazioni.PARTENZA:
 		var v: Variant = Impostazioni.leggi(voce)
@@ -26,7 +28,12 @@ static func prima() -> Dictionary:
 	aerei_finti()
 	CatalogoHangar.cartella_aerei = BASE + "/aerei/"
 	CatalogoHangar.cartella_dati = BASE + "/dati/"
-	SceltaVolo.file_campagna = BASE + "/campagna_che_non_ce.json"
+	# carriera usa e getta, e i dati del volo libero (finti) così i tre modi si vedono
+	ComuneConto.svuota(BASE + "/carriera")
+	Archivio.apri(ServizioLocale.new(BASE + "/carriera"))
+	for modo: String in ["dogfight", "libera"]:
+		scrivi_json(BASE + "/modi/%s.json" % modo, {"id": modo})
+	SceltaVolo.cartella_libera = BASE + "/modi/"
 	SceltaVolo.missione_campagna = &"op3-m1"
 	SceltaVolo.aereo = &""
 	SceltaVolo.livrea = &""
@@ -39,11 +46,13 @@ static func prima() -> Dictionary:
 
 
 static func dopo(valori: Dictionary) -> void:
+	SceltaVolo._pronte = []
 	for voce: String in valori:
 		Impostazioni.scrivi(voce, valori[voce])
 	CatalogoHangar.cartella_aerei = "res://mezzi/aerei/"
 	CatalogoHangar.cartella_dati = "res://dati/aerei/"
-	SceltaVolo.file_campagna = "res://dati/campagna/campagna.json"
+	SceltaVolo.cartella_libera = Campagna.CARTELLA + "missioni/"
+	Archivio.chiudi()
 	MenuPrincipale.scena_conto = "res://interfaccia/conto/conto.tscn"
 	KitMenu.punto_finto = 0.0
 	KitMenu.sicura_finta = Vector4(-1.0, -1.0, -1.0, -1.0)
@@ -159,3 +168,71 @@ static func comandi_in(n: Node) -> Array[Control]:
 		if (c as Control).is_visible_in_tree() and (c as Control).get_focus_mode_with_override() == Control.FOCUS_ALL:
 			r.append(c as Control)
 	return r
+
+
+# ---------------------------------------------------------------- disposizione
+
+## la parte di schermo in cui un comando si può davvero vedere (i contenitori a scorrimento tagliano il resto)
+func _scorrevole_di(c: Control) -> ScrollContainer:
+	var n: Node = c.get_parent()
+	while n != null:
+		if n is ScrollContainer:
+			return n as ScrollContainer
+		n = n.get_parent()
+	return null
+
+
+func _scritta_sta(c: Control) -> bool:
+	var testo: String = str(c.get("text"))
+	if testo.is_empty():
+		return true
+	if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+		return true
+	var largo: float = c.get_theme_font("font").get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+	var margini: float = 0.0
+	if c is Button:
+		var s: StyleBox = c.get_theme_stylebox("normal")
+		margini = s.get_content_margin(SIDE_LEFT) + s.get_content_margin(SIDE_RIGHT)
+	return largo + margini <= c.size.x + 1.5
+
+
+## i difetti di disposizione di ciò che è visibile sotto `radice_ui`
+func _difetti(radice_ui: Node, area: Rect2) -> Array[String]:
+	var male: Array[String] = []
+	var bersagli: Array[Control] = []
+	for n: Node in radice_ui.find_children("*", "Control", true, false):
+		var c: Control = n as Control
+		if not c.is_visible_in_tree() or not (c is Button or c is Label or c is HSlider):
+			continue
+		var nome: String = "%s «%s»" % [c.name, str(c.get("text")) if not c is HSlider else "cursore"]
+		var r: Rect2 = c.get_global_rect()
+		var sc: ScrollContainer = _scorrevole_di(c)
+		if sc == null:
+			if not area.grow(1.0).encloses(r):
+				male.append("fuori dall'area sicura: %s %s" % [nome, r])
+		else:
+			var q: Rect2 = sc.get_global_rect()
+			if r.position.x < q.position.x - 1.0 or r.end.x > q.end.x + 1.0:
+				male.append("esce di lato dal riquadro che scorre: %s %s in %s" % [nome, r, q])
+			if not area.grow(1.0).encloses(q):
+				male.append("riquadro che scorre fuori dall'area sicura: %s" % q)
+		if c is Button or c is HSlider:
+			if r.size.x < 43.5 or r.size.y < 43.5:
+				male.append("bersaglio piccolo: %s %s" % [nome, r.size])
+			bersagli.append(c)
+		if not c is HSlider and not str(c.get("text")).is_empty():
+			if c.get_theme_font_size("font_size") < 11:
+				male.append("scritta sotto gli 11 punti: %s (%d)" % [nome, c.get_theme_font_size("font_size")])
+			if not _scritta_sta(c):
+				male.append("scritta più larga del suo posto: %s" % nome)
+	for i: int in bersagli.size():
+		for j: int in range(i + 1, bersagli.size()):
+			var a: Control = bersagli[i]
+			var b: Control = bersagli[j]
+			var sa: ScrollContainer = _scorrevole_di(a)
+			var sb: ScrollContainer = _scorrevole_di(b)
+			var ra: Rect2 = a.get_global_rect() if sa == null else a.get_global_rect().intersection(sa.get_global_rect())
+			var rb: Rect2 = b.get_global_rect() if sb == null else b.get_global_rect().intersection(sb.get_global_rect())
+			if ra.size.x > 1.0 and ra.size.y > 1.0 and rb.size.x > 1.0 and rb.size.y > 1.0 and ra.grow(-0.5).intersects(rb.grow(-0.5)):
+				male.append("si sovrappongono: %s e %s" % [a.name, b.name])
+	return male

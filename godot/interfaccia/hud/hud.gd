@@ -15,7 +15,10 @@ const Radio := preload("res://interfaccia/hud/radio.gd")
 const Spia := preload("res://interfaccia/hud/spia.gd")
 const Stick := preload("res://interfaccia/hud/stick.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
+const RadioRotta := preload("res://interfaccia/hud/radio_rotta.gd")
+const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
+const STRUMENTI: Array[StringName] = [&"bussola", &"mappa", &"velocita", &"quota", &"radio"]
 const QUOTA_CARRELLO: float = 350.0   ## m dal suolo: sotto compaiono carrello e flap, come oggi
 ## nome -> [chiave, diametro, corpo, colore]
 const PULSANTI: Dictionary[StringName, Array] = {
@@ -26,7 +29,7 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"ordine": ["COVER", 56.0, 11, TemaUI.CIELO],
 	&"carrello": ["GEAR", 54.0, 11, TemaUI.VERDE],
 	&"flap": ["FLAPS", 54.0, 11, TemaUI.VERDE],
-	&"sgancio": ["DROP", 62.0, 11, TemaUI.AMBRA],
+	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
 }
 
 ## per le prove e le foto, che non hanno uno schermo vero: unità per punto, margini (alto, destra, basso, sinistra in
@@ -53,6 +56,13 @@ var radio: Radio
 var spia: Spia
 var stick: Stick
 var segni: Segni
+var radio_rotta: RadioRotta
+var obiettivi: Obiettivi = Obiettivi.new()
+var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
+var picchiata: bool = false
+var _partita: Partita = null         ## quella di cui sono i dati qui sotto
+var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo libero
+var _sagome: PackedByteArray = []    ## il carico di partenza
 var _sporco: bool = true
 var _giro: int = 0
 
@@ -87,6 +97,8 @@ func _ready() -> void:
 	carta = _nuovo(Minimappa, "Carta") as Minimappa
 	radio = _nuovo(Radio, "Radio") as Radio
 	spia = _nuovo(Spia, "Spia") as Spia
+	radio_rotta = _nuovo(RadioRotta, "RadioRotta") as RadioRotta
+	radio_rotta.visible = false
 	stick = _nuovo(Stick, "Stick") as Stick
 	get_viewport().size_changed.connect(disponi)
 	Impostazioni.cambiata.connect(_impostazione_cambiata)
@@ -174,11 +186,17 @@ func disponi() -> void:
 
 	# il gruppo del pollice, dall'angolo in basso a destra: [dal bordo destro, dal basso]
 	var base: float = dq + 10.0 if stretto else (0.0 if telefono else 24.0)
+	# su un telefono la carta sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva virtuale sparirebbe
+	var carta_alta: bool = telefono and schermo_a_tocco()
 	var posti: Dictionary[StringName, Vector2] = {
 		&"fuoco": Vector2(0, 0), &"turbo": Vector2(104, 4), &"freno": Vector2(108, 80), &"schivata": Vector2(14, 104),
 		&"ordine": Vector2(180, 8), &"carrello": Vector2(180, 80), &"flap": Vector2(180, 136) if stretto else Vector2(238, 80),
 		&"sgancio": Vector2(96, 150),
 	}
+	# senza pulsanti a tocco freni e carico restano come spie nell'angolo
+	if not con_tocco:
+		posti[&"sgancio"] = Vector2(0, 0)
+		posti[&"freno"] = Vector2(78, 0)
 	for nome: StringName in posti:
 		var d: float = PULSANTI[nome][1]
 		_posto(pulsanti[nome], Rect2(dx - posti[nome].x - d, giu - base - posti[nome].y - d, d, d), mancino)
@@ -190,36 +208,46 @@ func disponi() -> void:
 	var largo_c: float = 190.0 if telefono else 230.0
 	# da mancini la leva sta a sinistra: col telefono di lato contatori e danni le si mettono accanto
 	var da_c: float = sx + (52.0 if mancino and telefono and not stretto else 0.0)
-	_posto(contatori, Rect2(da_c, alto_a, largo_c, contatori.altezza()))
+	var rm: float = (52.0 if stretto else 48.0) if telefono else clampf(minf(dim.x, dim.y) * 0.11, 80.0, 105.0)
+	var dm: float = rm * 2.0 + 8.0
+	# la carta in alto di lato sta accanto ai tasti di pausa e vista; da mancini, nell'angolo opposto, prima dei contatori
+	var carta_a_sinistra: bool = carta_alta and mancino and not stretto
+	var cont_x: float = da_c + (dm + 8.0 if carta_a_sinistra else 0.0)
+	_posto(contatori, Rect2(cont_x, alto_a, largo_c, contatori.altezza()))
 	var sotto: float = alto_a + contatori.altezza() + 8.0
-	_posto(danni, Rect2(da_c, sotto, 56, 56))
+	_posto(danni, Rect2(cont_x, sotto, 56, 56))
+
+	var dove_carta: Rect2 = Rect2(sx, giu - (dq + 10.0 if stretto else 0.0) - dm, dm, dm)
+	if carta_alta and stretto:
+		dove_carta.position = Vector2(sx if mancino else dx - dm, sotto + 64.0)
+	elif carta_alta:
+		dove_carta.position = Vector2(da_c if mancino else dx - 104.0 - dm, alto_a)
+	_posto(carta, dove_carta, mancino and not carta_alta)
+
 	if stretto:
 		_posto(radio, Rect2(sx + 64.0, sotto, area.size.x - 64.0, 56.0))
 	else:
-		var da: float = da_c + largo_c + 12.0
-		var a: float = dx - 96.0 - 12.0
+		var da: float = cont_x + largo_c + 12.0
+		var a: float = dove_carta.position.x - 8.0 if carta_alta and not mancino else dx - 96.0 - 12.0
 		var w: float = minf(480.0, a - da)
 		_posto(radio, Rect2(clampf(dim.x / 2.0 - w / 2.0, da, a - w), alto_a, w, 56.0))
-
-	# la carta in basso dalla parte dello stick
-	var rm: float = (52.0 if stretto else 56.0) if telefono else clampf(minf(dim.x, dim.y) * 0.11, 80.0, 105.0)
-	var dm: float = rm * 2.0 + 8.0
-	var fondo_carta: float = giu - (dq + 10.0 if stretto else 0.0)
-	_posto(carta, Rect2(sx, fondo_carta - dm, dm, dm), mancino)
+	_posto(radio_rotta, Rect2(radio.position.x / k + radio.size.x / k / 2.0 - 22.0, alto_a, 44, 44))
 
 	# gli strumenti in basso al centro, ritirati se il pollice o la carta arrivano fin lì
 	var x: float = dim.x / 2.0 - largo_q / 2.0
 	if not stretto and schermo_a_tocco():
-		var libero_da: float = sx + dm + 8.0
+		var carta_bassa: float = 0.0 if carta_alta else dm
+		var libero_da: float = sx + carta_bassa + 8.0
 		var libero_a: float = dx - 236.0 - 8.0
 		if mancino:
 			libero_da = sx + 236.0 + 8.0
-			libero_a = dx - dm - 8.0
+			libero_a = dx - carta_bassa - 8.0
 		x = clampf(x, libero_da, maxf(libero_da, libero_a - largo_q))
 	var tre: Array[Strumento] = [kmh, motore, quota]
 	for i: int in 3:
 		_posto(tre[i], Rect2(x + i * passo, giu - dq, dq, dq))
-	var sy: float = giu - base - 240.0 if stretto else giu - dq - 34.0
+	# in piedi la spia sta sopra la zona dove di solito nasce la leva, se no il pallino la copre
+	var sy: float = giu - base - 330.0 if stretto else giu - dq - 34.0
 	_posto(spia, Rect2(x + largo_q / 2.0 - 80.0, sy, 160, 26))
 	_sporco = true
 
@@ -240,7 +268,27 @@ func _impostazione_cambiata(gruppo: StringName, _chiave: StringName) -> void:
 func azzera() -> void:
 	radio.zitta()
 	segni.azzera()
+	obiettivi.azzera()
+	for nome: StringName in STRUMENTI:
+		_strumento(nome, false)
+	_partita = null
+	picchiata = false
+	quota.metti_picchiata(false, false)
 	_sporco = true
+
+
+## STRUMENTO: rotto resta rotto, fermo e muto, finché non si riaccende o la missione ricomincia
+func _strumento(nome: StringName, rotto: bool) -> void:
+	match nome:
+		&"bussola": carta.rompi_bussola(rotto)
+		&"mappa": carta.rompi(rotto)
+		&"velocita": kmh.rompi(rotto)
+		&"quota": quota.rompi(rotto)
+		&"radio":
+			radio_rotta.rompi(rotto)
+			_mostra(radio_rotta, rotto)
+			if rotto:
+				radio.zitta()
 
 
 func _collega(c: ComandiGiocatore) -> void:
@@ -289,9 +337,13 @@ func aggiorna(delta: float) -> void:
 	if sorgente != comandi:
 		_collega(sorgente)
 	var p: Partita = Sessione.partita
-	visible = p != null
+	visible = p != null and not filmato
 	if p == null:
 		return
+	if p != _partita:
+		_partita = p
+		_dati = Campagna.missione(p.missione) if p.missione != &"" else {}
+		_sagome = sagome_del_carico(String((_dati.get("giocatore", {}) as Dictionary).get("carico", "")))
 	if comandi != null:
 		comandi.schermo = size
 		comandi.punto = k
@@ -304,19 +356,30 @@ func aggiorna(delta: float) -> void:
 		if not tocco:
 			stick.visible = false
 	var vola: bool = io != null and io.vivo and not p.finita
+	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
+	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
+	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
 	_contatori(p, io)
 	_strumenti(p, io)
-	_pulsanti_di_volo(p, io, vola and con_tocco)
+	_pulsanti_di_volo(p, io, vola, rimasto)
+	for n: Pezzo in [carta, kmh, quota, radio_rotta]:
+		n.invecchia(delta)
 	_giro += 1
 	if io != null and (_giro % 4 == 1 or _sporco):
 		_carta_nautica(p, io)
 	var allarme: String = ""
+	var basso: bool = false
 	if vola and not io.a_terra:
 		var sul_suolo: float = io.pos.y - p.mondo.quota_suolo(io.pos.x, io.pos.z)
-		if not io.comandi.carrello and io.vel.y < -3.0 and sul_suolo < maxf(60.0, -io.vel.y * 6.0):
+		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello)
+		if basso:
 			allarme = "PULL UP"
 		elif io.stallo > 0.35:
 			allarme = "STALL"
+		picchiata = io.vel.y < -15.0 and io.avanti().y < -0.45 if picchiata else io.vel.y < -25.0 and io.avanti().y < -0.6
+	else:
+		picchiata = false
+	quota.metti_picchiata(picchiata and quota.guasto < 0.0, basso)
 	spia.metti(allarme, p.secondi())
 	radio.scorri(delta)
 	if _sporco:
@@ -341,6 +404,7 @@ func _contatori(p: Partita, io: Aereo) -> void:
 	var salute: float = opzionale(io, &"salute") if io != null else -1.0
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
 	contatori.metti("ZEROS" if zeri and nemici > 0 else "ENEMY", nemici, int(p.secondi()), salute, munizioni)
+	contatori.metti_obiettivi(PackedInt32Array(obiettivi.stati.values()))
 	if contatori.altezza() != alto:
 		disponi()
 	var parti: PackedFloat32Array = [1.0, 1.0, 1.0, 1.0, 1.0]
@@ -366,9 +430,15 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
 
 
-func _pulsanti_di_volo(p: Partita, io: Aereo, si: bool) -> void:
-	for nome: StringName in [&"fuoco", &"turbo", &"freno", &"schivata"]:
+func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
+	var si: bool = vola and con_tocco
+	for nome: StringName in [&"fuoco", &"turbo", &"schivata"]:
 		_mostra(pulsanti[nome], si)
+	# i freni di picchiata hanno uno stato: si vedono anche senza tocco (tastiera, controller)
+	var freni: bool = vola and comandi != null and ComandiGiocatore.ha_freni_picchiata(io)
+	_mostra(pulsanti[&"freno"], si or freni)
+	pulsanti[&"freno"].metti_testo("" if freni else "BRAKE")
+	pulsanti[&"freno"].metti_icona(&"freni" if freni else &"", freni and comandi.freni_aperti)
 	_mostra(leva, si)
 	if si:
 		leva.metti(comandi.manetta, comandi.tenuto(&"turbo"))
@@ -382,15 +452,39 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, si: bool) -> void:
 	_mostra(pulsanti[&"ordine"], gregari)
 	if gregari:
 		pulsanti[&"ordine"].metti_testo(ComandiGiocatore.ORDINI[comandi.ordine_n])
-	var carico: int = int(opzionale(io, &"carico_rimasto")) if si else 0
-	_mostra(pulsanti[&"sgancio"], carico > 0)
-	if carico > 0:
-		pulsanti[&"sgancio"].metti_testo("DROP", carico)
+	# il carico: quello scritto nella missione; nel volo libero quanto ne dice il nucleo
+	var sagome: PackedByteArray = _sagome
+	if _dati.is_empty() and rimasto > 0 and _sagome.size() < rimasto:
+		_sagome.resize(rimasto)   # tutte bombe grandi: non c'è scritto di più
+		sagome = _sagome
+	var appeso: bool = vola and comandi != null and not sagome.is_empty() and rimasto >= 0
+	_mostra(pulsanti[&"sgancio"], appeso)
+	if appeso:
+		pulsanti[&"sgancio"].metti_carico(sagome, rimasto)
 	if si:
 		var c: Color = TemaUI.AMBRA if comandi.carrello else TemaUI.VERDE
 		if pulsanti[&"carrello"].colore != c:
 			pulsanti[&"carrello"].colore = c
 			pulsanti[&"carrello"].queue_redraw()
+
+
+## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono
+static func sagome_del_carico(carico: String) -> PackedByteArray:
+	var v: PackedByteArray = []
+	var parti: PackedStringArray = carico.split("_", false)
+	if parti.is_empty():
+		return v
+	if parti[0] == "siluro":
+		v.append(Pulsante.SILURO)
+	elif parti[0] in ["bomba", "bombe"]:
+		for i: int in range(1, parti.size()):
+			v.append(Pulsante.GRANDE if parti[i].to_int() >= 250 else Pulsante.PICCOLA)
+	return v
+
+
+## si sta andando giù in fretta e il suolo è a meno di cinque secondi (o sotto i 60 m): col carrello giù si atterra
+static func pericolo(sul_suolo: float, salita: float, carrello: bool) -> bool:
+	return not carrello and salita < -3.0 and sul_suolo < maxf(60.0, -salita * 5.0)
 
 
 func _carta_nautica(p: Partita, io: Aereo) -> void:
@@ -411,7 +505,11 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 
 
 func evento(e: Evento) -> void:
-	if e.tipo == Evento.Tipo.RADIO:
+	var io: Aereo = Sessione.partita.giocatore if Sessione.partita != null else null
+	obiettivi.evento(e, io.id if io != null else -1)
+	if e.tipo == Evento.Tipo.STRUMENTO:
+		_strumento(e.nome, e.forza < 0.5)
+	elif e.tipo == Evento.Tipo.RADIO and radio_rotta.guasto < 0.0:
 		var frase: String = String(e.nome)
 		# solo frasi vere: una chiave interna senza testo non si mostra
 		if frase.contains(" ") or Traduzioni.intera(frase) != frase:

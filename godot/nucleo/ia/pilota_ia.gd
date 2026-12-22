@@ -12,6 +12,11 @@ extends RefCounted
 
 enum Obiettivo { PATTUGLIA, ATTACCA, ENERGIA, DISIMPEGNO, DIFESA, AIUTO, RIENTRO, RICONGIUNGI, MISSIONE }
 const N_OBIETTIVI: int = 9
+## come attaccare, se la missione lo dice: LIBERO = decide lui; PASSATA = scende, spara, risale; DUELLO = combatte girando;
+## CODA = resta dietro a uno solo finché non cade, e si accorge tardi di chi arriva
+enum Stile { LIBERO, PASSATA, DUELLO, CODA }
+const STILI: Dictionary[String, int] = {"passata": Stile.PASSATA, "duello": Stile.DUELLO, "coda": Stile.CODA}
+const FISSATO: float = 0.55      ## CODA: quota dell'allarme che gli resta per chi ha alle spalle
 const PORTATA_PASSAGGIO: float = 420.0
 const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in conto prima (1 faceva sparare sempre troppo avanti)
 const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
@@ -29,6 +34,7 @@ var compagno: int = -1
 var bersaglio_assegnato: int = -1
 var vietato: int = -1             ## id di un aereo che questo pilota non può scegliere come bersaglio
 var libero: bool = true
+var stile: int = Stile.LIBERO
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa
@@ -152,7 +158,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minaccia_corrente = minac.id if minac != null else -1
 		rifugio = sit.amico_vicino
 		var altro: Aereo = minac if minac != null else bers
-		contro_virata = profilo.dottrina == ProfiliIA.Dottrina.ENERGIA and profilo.esperienza > 0 and altro != null and ProfiliIA.dottrina_di(altro.tipo) == ProfiliIA.Dottrina.VIRATA
+		contro_virata = stile <= Stile.PASSATA and profilo.dottrina == ProfiliIA.Dottrina.ENERGIA and profilo.esperienza > 0 and altro != null and ProfiliIA.dottrina_di(altro.tipo) == ProfiliIA.Dottrina.VIRATA
 		if minac != null:
 			paura = minf(1.0, paura + 0.04)
 		chiede_sgancio = formato and (minac != null or sit.salute < 0.6 or sit.munizioni < 0.05)
@@ -181,6 +187,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		minaccia_corrente = -1
 	Manovre.passo(self, a, sit.mondo, dt)
 	_fuoco(a, dt)
+	_salva_la_velocita(a)
 	_salva_dal_suolo(a, sit.mondo)
 	return true
 
@@ -200,6 +207,8 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 		u[Obiettivo.DIFESA] = 0.55 + 1.0 * (1.0 - s.minaccia_dist / Situazione.MINACCIA_DIST)
 		if u[Obiettivo.MISSIONE] > 0.0 and s.minaccia_dist > 350.0:
 			u[Obiettivo.DIFESA] *= 0.7
+		if stile == Stile.CODA and paura < 0.5:
+			u[Obiettivo.DIFESA] *= FISSATO      # finché non lo colpiscono pensa solo alla sua preda
 	var soglia: float = 0.5 + 0.3 * pr.prudenza
 	if s.salute < soglia:
 		u[Obiettivo.DISIMPEGNO] = 0.9 + (soglia - s.salute)
@@ -214,7 +223,7 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 		if ordine == &"attacca" or s.bersaglio.id == bersaglio_assegnato:
 			att += 0.35
 		u[Obiettivo.ATTACCA] = att
-		var deficit: float = -s.d_energia
+		var deficit: float = -s.d_energia if stile <= Stile.PASSATA else 0.0     # chi duella o sta in coda non va a riprendere quota
 		if pr.dottrina == ProfiliIA.Dottrina.ENERGIA and pr.esperienza > 0 and s.distanza > 800.0 and deficit > 120.0:
 			u[Obiettivo.ENERGIA] = 0.5 + 0.25 * pr.prudenza + clampf(deficit / 700.0, 0.0, 0.35)
 		elif deficit > 500.0 and s.distanza > 700.0:
@@ -309,6 +318,21 @@ func _fuoco(a: Aereo, dt: float) -> void:
 		_pausa_fino = tempo + profilo.t_pausa
 		return
 	a.intento.fuoco = true
+
+
+## inseguendo qualcuno più in alto non ci si appende all'elica: lento, si sale solo quanto regge il motore
+func _salva_la_velocita(a: Aereo) -> void:
+	var d: Vector3 = a.intento.dir
+	if d.y <= 0.0:
+		return
+	var x: float = a.tas / float(VoloLontano.scheda(a.tipo)[5])
+	var regge: float = VoloLontano.SALITA_IA * VoloLontano.salita(a.tipo, a.pos.y) / maxf(a.tas, 30.0)
+	var massimo: float = lerpf(-0.05, regge, clampf((x - 1.15) / 0.35, 0.0, 1.0)) + maxf(0.0, x - 1.5) * 0.9
+	var piano: float = sqrt(d.x * d.x + d.z * d.z)
+	if d.y <= massimo or piano < 0.05:
+		return
+	var lungo: float = sqrt(1.0 - massimo * massimo)
+	a.intento.dir = Vector3(d.x / piano * lungo, massimo, d.z / piano * lungo)
 
 
 ## ultima parola: se il terreno si avvicina si richiama, qualunque cosa si stesse facendo
