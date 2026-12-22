@@ -5,7 +5,7 @@ extends Node3D
 ##   SCENA=res://prove/mondo/filmato.tscn strumenti/mondo/scatta.sh --res 1920x1080 --profilo=high --passo 30 --uscita film.avi …
 ## Sul Mac fa tutto strumenti/mondo/giro-mac.sh.
 ## Opzioni (dopo `--`):
-##   --profilo=…           --modelli=CARTELLA   dove stanno portaerei.glb e fletcher.glb (senza, il mare resta vuoto)
+##   --profilo=…           --modelli=CARTELLA   dove sta fletcher.glb, il caccia di prova (la portaerei è la Yorktown del gioco)
 ##   --scene=1,3           solo alcune riprese (da 1 a 6)
 ##   --fotogrammi=N        niente video: N immagini per ripresa in --foto=CARTELLA
 ##   --solo=cielo,oceano   solo questi pezzi del mondo (per capire di chi è un difetto)
@@ -440,7 +440,7 @@ func _ripresa_abitacolo() -> void:
 func _ripresa_tramonto() -> void:
 	const SOLE := 288.0          # gradi da nord: dove tramonta nella tavola di Mondo
 	var occhio := Vector3(-13500, 55, 12000)
-	_nave("portaerei", occhio + _fianco(SOLE, Vector3(-120.0, -55.0, -720.0)), SOLE + 6.0, 24.0, 250.0, 29.0)
+	_nave("yorktown", occhio + _fianco(SOLE, Vector3(-120.0, -55.0, -720.0)), SOLE + 6.0, 24.0, 246.7, 33.0)
 	_nave("fletcher", occhio + _fianco(SOLE, Vector3(125.0, -55.0, -500.0)), SOLE - 4.0, 27.0, 114.7, 12.0)
 	var r := Rotta.new(occhio + _fianco(SOLE, Vector3(24.0, 9.0, 2.0)), SOLE - 5.0, 72.0,
 			func(t: float) -> float: return -20.0 * smoothstep(0.8, 1.8, t) + 34.0 * smoothstep(3.0, 4.6, t),
@@ -469,6 +469,15 @@ func _nave(modello: String, da: Vector3, prua: float, nodi: float, lungo: float,
 	perno.position = n["da"]
 	perno.rotation.y = -deg_to_rad(prua)
 	if _opzioni.has("verifica"):
+		return
+	if SchedaMezzo.di(StringName(modello), &"nave") != null:      # una nave del gioco, con la sua vista
+		var nave := Nave.new()
+		nave.tipo = StringName(modello)
+		var vista := VistaNave.new()
+		perno.add_child(vista)
+		vista.prepara(nave, _profilo)
+		if _pezzi.has(&"oceano"):
+			(_pezzi[&"oceano"] as Oceano).aggiungi_scafo(perno, lungo, largo, nodi, true)
 		return
 	var letto := GLTFDocument.new()
 	var stato := GLTFState.new()
