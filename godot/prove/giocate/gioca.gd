@@ -123,7 +123,7 @@ func _process(delta: float) -> void:
 	if _t() >= _stato_a:
 		_stato_a += 5.0
 		var io: Aereo = b.giocatore
-		_dice("stato", "quota %d m · %d km/h · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), io.salute, _mano.guida,
+		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
 	if b.finita:
 		if _dopo == 0.0:
@@ -148,6 +148,8 @@ func _annota(b: Battaglia, delta: float) -> void:
 			_dice("guarda", "%s (era %s da %.1f s) · id %d a %d m" % [g, _guida, _t() - _guida_da, _mano.segue, roundi(_mano.distanza)])
 		_guida = g
 		_guida_da = _t()
+	if not b.finita:
+		_misure.guida(g, _t())
 	_guarda_vuoto(b, g == &"filmato")
 	_guarda_morte(b)
 	if g in [&"anticipo", &"riquadro"]:

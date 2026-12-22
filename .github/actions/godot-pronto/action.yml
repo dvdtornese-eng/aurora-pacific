@@ -1,0 +1,45 @@
+# Node, Godot 4.8 ufficiale e, se si chiede, il gioco già importato: importarlo da zero dura 8 minuti e mezzo (22/12), da qui uno.
+# Riparte dall'ultima importazione tenuta da main (lavoro «Importazione tenuta da parte»); Godot rifà da solo ciò che è cambiato, confrontando le
+# impronte. L'importazione da zero la provano ogni notte, e quando il gioco arriva su main senza essere già provato, i «Controlli».
+name: Godot pronto
+description: Node, Godot 4.8 e, se si chiede, il gioco già importato
+inputs:
+  importa:
+    description: «si» = godot/ già importato, pronto per le prove
+    default: 'no'
+outputs:
+  chiave:
+    description: L'importazione ritrovata (vuoto = nessuna)
+    value: ${{ steps.ritrova.outputs.cache-matched-key }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+    - uses: actions/cache@v5
+      with:
+        path: ~/godot
+        key: godot-4.8-stable-linux
+    - name: Godot 4.8 ufficiale, con impronta controllata
+      shell: bash
+      run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
+    - id: ritrova
+      if: inputs.importa == 'si'
+      uses: actions/cache/restore@v5
+      with:
+        path: godot-prove/.lavoro/gioco/.godot   # lo stesso posto dei lavori «Foto»: la cache si ritrova solo col percorso uguale
+        key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+        restore-keys: importati-gioco-
+    # Godot 4.8 a volte cade da solo mentre importa (segnale 4 o 6, 22/12): allora, e solo allora, si riprova. Gli errori veri li giudica prova.sh
+    - name: Importa il gioco
+      if: inputs.importa == 'si'
+      shell: bash
+      run: |
+        [ ! -d godot-prove/.lavoro/gioco/.godot ] || mv godot-prove/.lavoro/gioco/.godot godot/.godot
+        for giro in 1 2 3; do
+          esito=0; "$GODOT" --headless --path godot --import > importa.log 2>&1 || esito=$?
+          [ $esito -ge 128 ] || exit 0
+          echo "Godot è caduto importando (uscita $esito), giro $giro"
+        done
+        tail -30 importa.log; exit 1

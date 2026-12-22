@@ -5,6 +5,7 @@
 //   node strumenti/mondo/browser.mjs CARTELLA --foto /tmp/x [--come iphone] [--res 844x390] [--dopo 40,60] [--args "--missione=op3-m1 --scena=volo"]
 // Se il pacchetto parte da prove/mondo/foto.tscn le foto le fa la scena (--args "--foto=x --inquadrature=…") e qui si aspettano:
 // --fino 160 invece di --dopo.
+// La pagina vera del sito non legge --args: la missione si chiede con --url "missione=op3-m1&scena=volo" (in volo dopo 60-90 s).
 // --conta si: a ogni foto anche il conto di un fotogramma: chiamate di disegno, triangoli e punti per tela, memoria delle texture,
 // errori di WebGL. --conta tempi divide anche il tempo fra gli shader (li riconosce dai loro uniform): vale il confronto fra uno
 // e l'altro, non i millisecondi, perché qui la scheda grafica è il processore del cloud.
@@ -15,7 +16,7 @@ import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [cartella, ...resto] = process.argv.slice(2);
-const op = { res: '844x390', dopo: '40', args: '', foto: '/tmp/browser', come: '', nome: 'web', conta: '' };
+const op = { res: '844x390', dopo: '40', args: '', foto: '/tmp/browser', come: '', nome: 'web', conta: '', url: '' };
 for (let i = 0; i < resto.length; i += 2) op[resto[i].replace(/^--/, '')] = resto[i + 1];
 const [largo, alto] = op.res.split('x').map(Number);
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
@@ -140,7 +141,7 @@ const scaricate = [];
 pagina.on('download', (d) => { const f = path.join(op.foto, `${op.nome}-${d.suggestedFilename()}`); scaricate.push(d.saveAs(f).then(() => console.log(f))); });
 pagina.on('console', (m) => { finite ||= m.text().includes('FOTO FINITE'); });
 const inizio = Date.now();
-await pagina.goto(`http://127.0.0.1:${server.address().port}/`);
+await pagina.goto(`http://127.0.0.1:${server.address().port}/${op.url && `?${op.url}`}`);
 for (; op.fino && !finite && Date.now() - inizio < op.fino * 1000;) await new Promise((ok) => setTimeout(ok, 500));
 await Promise.all(scaricate);
 if (op.fino) await conto();

@@ -17,9 +17,9 @@ const SCENE: Dictionary[StringName, String] = {
 }
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
-const RIPRESA: String = "res://foto/ripresa_finale.gd"           ## anche questi due per percorso: nominano la battaglia,
-const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## e all'apertura del gioco si leggerebbe mezza battaglia prima della barra
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
+const FINALE: String = "res://foto/ripresa_finale.gd"
+const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso anche questo: nomina la battaglia, e il menu se la porterebbe dietro
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
 const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
@@ -37,7 +37,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
-var _finale: Node = null                   ## la giocata migliore, rivista prima del risultato: arriva col primo volo
+var _finale: Node = null                   ## la giocata migliore, rivista prima del risultato (RipresaFinale: nasce col primo volo)
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -209,8 +209,8 @@ func _un_altro() -> void:
 
 
 func _comincia_il_volo() -> void:
-	if _finale == null:
-		_finale = (load(RIPRESA) as GDScript).new() as Node
+	if _finale == null:                     # col suo nome il menu si porterebbe dietro la battaglia intera (prova_attesa)
+		_finale = (load(FINALE) as GDScript).new() as Node
 		add_child(_finale)
 	var comandi: SorgenteComandi = nuovi_comandi.call() as SorgenteComandi
 	if _da_ripresa:                         # niente apertura: si è già in volo
@@ -238,15 +238,15 @@ func _partita_finita(_esito: StringName) -> void:
 	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
-	if _finale != null and _finale.pronta():
-		_finale.prepara()
+	if _finale != null and _finale.call(&"pronta"):
+		_finale.call(&"prepara")
 		var fine: int = p.passo_n
 		var almeno: int = 0 if Modi.ha(p.missione) else int(PRIMA_DELLA_RIPRESA / Partita.DT)
-		while get_tree().paused or p.passo_n < fine + almeno or (not _finale.arrivata() and p.passo_n < fine + int(DOPO_LA_FINE / Partita.DT)):
+		while get_tree().paused or p.passo_n < fine + almeno or (not _finale.call(&"arrivata") and p.passo_n < fine + int(DOPO_LA_FINE / Partita.DT)):
 			await get_tree().process_frame
 			if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
 				return
-		await _finale.mostra(attuale as ScenaVolo, sipario)
+		await _finale.call(&"mostra", attuale, sipario)
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa
 	else:

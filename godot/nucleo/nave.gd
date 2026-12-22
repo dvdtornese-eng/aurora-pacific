@@ -25,7 +25,7 @@ const LUNGHE: Dictionary[StringName, float] = {
 ## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
 ## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella
 const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18,
-		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874}
+		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874, &"independence": 13.593}
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione

@@ -45,8 +45,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var verdi: String = "novellino" if noi == "giappone" else "normale"
 	var gruppi: Array = [
 		ScritturaModi.compagno(s, noi),
-		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "scorta", "gruppo": "giocatore", "scarto": [-140, -70, 60], "ingaggia_m": 3000},
-			{"accanto": {"a": "giocatore", "scarto": [-140, -70, 60]}, "obbedisce": false}),
+		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "pattuglia", "centro": "sopra_noi", "raggio_m": 1600, "ingaggia_m": 5000},
+			{"pos": ScritturaModi.punto(qui, verso - 100.0, 1500.0, 1500.0), "rotta": verso, "velocita": 95, "obbedisce": false}),
 		ScritturaModi.gruppo("loro_caccia", la_loro["caccia"], loro, in_guardia, {"tipo": "pattuglia", "centro": "sopra_loro", "raggio_m": 1600, "ingaggia_m": 5200},
 			{"esperienza": verdi, "pos": ScritturaModi.punto(la, verso, 800.0, 2500.0), "rotta": ScritturaModi.giro(verso + 180.0), "velocita": 95}),
 	]

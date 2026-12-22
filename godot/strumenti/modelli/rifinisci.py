@@ -32,6 +32,9 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
              "vetri": [{"lato": "lati|dx|sx|sopra|davanti", "punti": […], "y"|"z": [a, b] fin dove arriva il taglio}],
              "interno": tinta della vasca}
             tettuccio pieno che si apre: vetri tagliati nel telaio, vasca scavata e foderata; vuole anche «arredo». Escono «Vetro» e «Cabina» a parte
+  scavo     {"sposta": [y, z], "sezioni": [[z, [[x, y], …]], …], "davanzale": y, "interno": tinta}: tettuccio che è già un telaio aperto ma con dentro
+            sedile e cruscotto fusi e informi: si svuota lungo le sezioni (mezzo profilo dal fondo alla cima, stesso numero di punti in ognuna)
+            e si fodera sotto il davanzale; vuole anche «arredo». «sposta» = di quanto il sistema delle sezioni sta sopra questo (origine.centro)
   componi   originale fatto di tanti pezzi aperti: vedi componi.py. Allora «posa» sta lì dentro
   arredo    {"file", "componi": {…}, "facce", "tinta" della vernice}: sedile, cruscotto e strumenti da un altro originale a pezzi, nella vasca
   stazioni, pianta   vedi forma.py
@@ -872,26 +875,66 @@ def cabina(o, d):
     lastre[0].name = lastre[0].data.name = 'Vetro'
     lastre[0].data.materials.clear()
     B.riduci(lastre[0], d.get('facce_vetro', 900), 1e-6)
-    # la fodera, 5 mm: sotto il davanzale copre la pelle appena tagliata
+    pieno = dentro(.004)
+    k = fodera(pieno, dentro(-.001), scatola([[-1, 1], [float(soglia.min()) - .01, 5], [d['z'][0] - .5, d['z'][1] + .5]]), d)
+    for x in (vuoto, intero):
+        bpy.data.objects.remove(x)
+    B.di(f'cabina aperta: {len(lastre[0].data.polygons)} facce di vetro')
+    return lastre[0], (k, pieno)
+
+
+def scavo(o, d):
+    """svuota un tettuccio che è già un telaio aperto: via sedile e cruscotto informi. Torna (fodera, vuoto) come cabina(), per arredo()"""
+    su, dietro = d.get('sposta', [0, 0])
+
+    def dentro(piu):
+        bm, file = bmesh.new(), []
+        for i, (z, mezzo) in enumerate(d['sezioni']):
+            q = np.array(mezzo, float)
+            c = np.array([0, (q[:, 1].min() + q[:, 1].max()) / 2])
+            q = c + (q - c) * (1 + piu / np.maximum(np.abs(q - c).max(0), 1e-6))
+            q = np.concatenate([q, (q * [-1, 1])[::-1]])
+            zz = z + (-piu if i == 0 else piu if i == len(d['sezioni']) - 1 else 0)
+            file.append([bm.verts.new(nel_gioco(x, y + su, zz + dietro)) for x, y in q])
+        n = len(file[0])
+        for a, b in zip(file, file[1:]):
+            for j in range(n):
+                bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
+        for f in (file[0], file[-1]):
+            c = bm.verts.new(sum((v.co for v in f), Vector()) / n)
+            for j in range(n):
+                bm.faces.new((f[j], f[(j + 1) % n], c))
+        return in_scena(bm)
+
+    orlo = d['davanzale'] + su
+    z0, z1 = d['sezioni'][0][0] + dietro, d['sezioni'][-1][0] + dietro
+    mio = pelle_buona(o, P.albero(o), [nel_gioco(s * .3, orlo, z) for s in (1, -1) for z in np.linspace(z0, z1, 6)])
+    vuoto = tinteggia(dentro(0), mio, o)
+    prima = len(o.data.polygons)
+    opera(o, vuoto, 'DIFFERENCE')
+    bpy.data.objects.remove(vuoto)
+    pieno = dentro(.004)
+    B.di(f'scavo: facce {prima} → {len(o.data.polygons)}')
+    return fodera(pieno, dentro(-.001), scatola([[-1, 1], [orlo, orlo + 5], [z0 - .5, z1 + .5]]), d), pieno
+
+
+def fodera(pieno, posto, alto, d):
+    """5 mm di vernice degli interni: sotto il davanzale copre la pelle appena tagliata. «posto» è un millimetro più stretto del vuoto:
+    due facce nello stesso posto si contendono i punti"""
     verde = bpy.data.materials.new('fodera')
     verde.use_nodes = True
     p = next(n for n in verde.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     p.inputs['Base Color'].default_value = (*B.srgb(d.get('interno', '#4A523C')), 1)
     p.inputs['Roughness'].default_value = .7
-    pieno = dentro(.004)
     k = P.copia(pieno, 'Fodera')
     k.data.materials.append(verde)
     k.data.uv_layers.new(name='UVMap')
-    alto = scatola([[-1, 1], [float(soglia.min()) - .01, 5], [d['z'][0] - .5, d['z'][1] + .5]])
-    posto = dentro(-.001)                                                    # un millimetro più stretto: due facce nello stesso posto si contendono i punti
     for t in (posto, alto):
         t.data.materials.append(verde)
         t.data.uv_layers.new(name='UVMap')
         opera(k, t, 'DIFFERENCE')
-    for x in (posto, alto, vuoto, intero):
-        bpy.data.objects.remove(x)
-    B.di(f'cabina aperta: {len(lastre[0].data.polygons)} facce di vetro')
-    return lastre[0], (k, pieno)
+        bpy.data.objects.remove(t)
+    return k
 
 
 def ricopia(o, lato):
@@ -1095,6 +1138,8 @@ def main():
     if 'cabina' in r:
         vetro, vasca = cabina(o, r['cabina'])
         pezzi = (vetro,)
+    if 'scavo' in r:
+        vasca = scavo(o, r['scavo'])
     if 'arredo' in r:
         pezzi = (*pezzi, arredo(r['arredo'], cartella, 0 if a.fino else 2048, vasca))
     if veri:

@@ -27,6 +27,6 @@ export default {
   },
   feriti: [{ se: dopo('addosso', 3), gruppo: 'ricognitore', salute: 0.5, solo: g => g.spara }],
   a_segno: { ovest: n => n, sole: n => n > 1 ? 1 : 0, prua: n => n },   // come nel motore: il primo gruppo trova la poppa, chi arriva dopo da un altro lato il fianco
-  solo_vero: ['a_poppa', 'gia_detto', 'era_bene', 'dietro_di_te'],
+  solo_vero: ['a_poppa', 'gia_detto', 'dietro_di_te'],
   attesi: { medio: { esca: 'riuscito' }, bravo: { esca: 'riuscito', male: 'riuscito' }, asso: { esca: 'riuscito' }, lo_lascia_stare: { male: 'fallito' }, gli_spara: { male: 'fallito' }, fermo: { esca: 'fallito' } },
 };
