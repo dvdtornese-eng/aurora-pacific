@@ -1,0 +1,179 @@
+class_name RegoleCarriera
+extends RefCounted
+## Punti, stelle, medaglie, gradi e aerei della campagna nuova (80 missioni, chiavi opN-mN). I numeri sono quelli del gioco
+## di oggi (`src/carriera.js`, `src/onori.js`) con i cambi del progetto di campagna: 100 punti per obiettivo dinamico, tre
+## medaglie con condizioni nuove, il passo di campagna nei gradi. Le sfide del gioco web non ci sono più (stelle al loro posto).
+
+const PUNTI: Dictionary = {"abbattuto": 100, "bombardiere": 50, "terra": 40, "missione": 300, "stella": 150, "obiettivo": 100, "difficile": 1.5}
+const VOLO_MINIMO_S: float = 20.0
+const OPERAZIONI: int = 10
+const PRINCIPALI: int = 4             ## missioni principali di un'operazione (opN-m1 … opN-m4)
+const MISSIONI_TOTALI: int = 80
+const SOGLIE: Array[int] = [0, 5, 15, 30, 60, 120]
+const NOMI_GRADO: Array[String] = ["ENSIGN", "LIEUTENANT (J.G.)", "LIEUTENANT", "LIEUTENANT COMMANDER", "COMMANDER", "CAPTAIN"]
+## grado → operazione da finire per arrivarci volando qui (le vittorie da sole non bastano)
+const PASSI: Dictionary[int, int] = {2: 2, 3: 5, 4: 8, 5: 10}
+const NOMI_MEDAGLIA: Dictionary[String, String] = {
+	"onore": "MEDAL OF HONOR", "croce": "NAVY CROSS", "argento": "SILVER STAR", "dfc": "DISTINGUISHED FLYING CROSS",
+	"merito": "LEGION OF MERIT", "unita": "PRESIDENTIAL UNIT CITATION", "bronzo": "BRONZE STAR", "cuore": "PURPLE HEART",
+	"comm": "NAVY COMMENDATION MEDAL", "air2": "AIR MEDAL · 2ND AWARD", "air": "AIR MEDAL", "campagna": "ASIATIC-PACIFIC CAMPAIGN MEDAL",
+}
+
+
+static func grado_di(vittorie: int) -> int:
+	var i: int = 0
+	while i + 1 < SOGLIE.size() and vittorie >= SOGLIE[i + 1]:
+		i += 1
+	return i
+
+
+## il grado non scende mai: quello già avuto, quello delle vittorie fatte nel gioco web, quello delle vittorie di qui
+## (fin dove arriva la campagna)
+static func grado(c: Dictionary) -> int:
+	var blocco: Dictionary = c.get(DocumentoCarriera.CHIAVE, {})
+	var tetto: int = 1
+	for g: int in PASSI:
+		if operazione_finita(c, PASSI[g]):
+			tetto = maxi(tetto, g)
+	var vittorie: int = c["vittorie"]
+	return maxi(maxi(blocco.get("grado", 0), mini(grado_di(vittorie), tetto)), grado_di(vittorie - int(blocco.get("vittorie", 0))))
+
+
+static func missioni(c: Dictionary) -> Dictionary:
+	return c.get(DocumentoCarriera.CHIAVE, {}).get("missioni", {})
+
+
+static func operazione_finita(c: Dictionary, n: int, senza_perdite: bool = false) -> bool:
+	var fatte: Dictionary = missioni(c)
+	for i: int in range(1, PRINCIPALI + 1):
+		var m: Dictionary = fatte.get("op%d-m%d" % [n, i], {})
+		if m.is_empty() or m["stelle"][0] == 0 or (senza_perdite and m["pulita"] == 0):
+			return false
+	return true
+
+
+## le medaglie nuove: le segna con la data e ne torna gli id. `volo` è vuoto quando si guarda la sola carriera
+static func assegna(c: Dictionary, volo: Dictionary) -> Array[String]:
+	var nuove: Array[String] = []
+	for id: String in DatiGiocoWeb.MEDAGLIE:
+		if not c["medaglie"].has(id) and _merita(id, c, volo):
+			c["medaglie"][id] = Carriera.oggi()
+			nuove.append(id)
+	return nuove
+
+
+static func _merita(id: String, c: Dictionary, volo: Dictionary) -> bool:
+	var fatte: int = 0
+	var piene: int = 0
+	for m: Dictionary in missioni(c).values():
+		fatte += m["stelle"][0]
+		piene += 1 if m["stelle"][0] + m["stelle"][1] + m["stelle"][2] == 3 else 0
+	match id:
+		"onore":
+			return fatte >= MISSIONI_TOTALI
+		"croce":
+			return volo.get("missione", "") != "" and volo.get("vinta", false) and volo.get("portaerei", 0) >= 1
+		"argento":
+			return piene >= 10
+		"dfc":
+			return volo.get("abbattuti", 0) >= 8
+		"merito":
+			return c["vittorie"] >= 50
+		"unita":
+			return range(1, OPERAZIONI + 1).any(func(n: int) -> bool: return operazione_finita(c, n, true))
+		"bronzo":
+			return c["navi"] >= 10
+		"cuore":
+			return volo.get("volte_abbattuto", 0) >= 1 and (volo.get("vinta", false) or volo.get("finito", false))
+		"comm":
+			return c["appontaggi"] >= 5
+		"air2":
+			return c["voli"] >= 50
+		"air":
+			return c["voli"] >= 10
+		"campagna":
+			return fatte >= 1
+	return false
+
+
+## un volo finito (o lasciato dopo VOLO_MINIMO_S): aggiorna `c` e torna il rapporto per il debriefing.
+## `esito` (tutto facoltativo): missione "op3-m1" ("" = volo libero), vinta, finito (predefinito vero), stelle [_, b, c],
+## secondi, abbattuti, bombardieri, terra, navi, portaerei, appontaggi, atterraggi, volte_abbattuto, schianti,
+## obiettivi_dinamici, gregari_persi, difficile, aereo.
+static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
+	var volo: Dictionary = {"missione": str(esito.get("missione", "")), "finito": bool(esito.get("finito", true)), "vinta": bool(esito.get("vinta", false))}
+	for k: String in ["abbattuti", "bombardieri", "terra", "navi", "portaerei", "appontaggi", "atterraggi", "volte_abbattuto", "schianti", "obiettivi_dinamici", "gregari_persi"]:
+		volo[k] = Carriera.intero(esito.get(k, 0), 999)
+	var secondi: float = maxf(0.0, float(esito.get("secondi", 0.0)))
+	var rapporto: Dictionary = {"contato": false, "punti": 0, "righe": [], "stelle": [0, 0, 0], "stelle_nuove": [0, 0, 0],
+		"record": false, "medaglie": [] as Array[String], "promozione": -1, "grado": grado(c), "aerei": [] as Array[String]}
+	if not volo["finito"] and secondi < VOLO_MINIMO_S:
+		return rapporto
+	rapporto["contato"] = true
+	var righe: Array = rapporto["righe"]
+	var blocco: Dictionary = c.get_or_add(DocumentoCarriera.CHIAVE, {})
+	blocco["f"] = maxi(blocco.get("f", 0), DocumentoCarriera.FORMATO_GODOT)
+	_riga(righe, volo["abbattuti"], "{} enemy shot down", "{} enemies shot down", PUNTI["abbattuto"])
+	_riga(righe, volo["bombardieri"], "{} of them bomber", "{} of them bombers", PUNTI["bombardiere"])
+	_riga(righe, volo["terra"], "{} ground target", "{} ground targets", PUNTI["terra"])
+	var chiave: String = volo["missione"]
+	if chiave != "":
+		var fatte: Dictionary = blocco.get_or_add("missioni", {})
+		var m: Dictionary = fatte.get_or_add(chiave, {"stelle": [0, 0, 0], "volte": 0, "riuscite": 0, "tempo": 0, "pulita": 0})
+		m["volte"] += 1
+		if volo["vinta"]:
+			var tempo: int = roundi(secondi)
+			m["riuscite"] += 1
+			rapporto["record"] = tempo > 0 and (m["tempo"] == 0 or tempo < m["tempo"])
+			if rapporto["record"]:
+				m["tempo"] = tempo
+			if volo["gregari_persi"] == 0:
+				m["pulita"] = 1
+			_riga(righe, 1, "Mission complete", "Mission complete", PUNTI["missione"])
+			var stelle: Array = esito.get("stelle", [])
+			for i: int in 3:
+				var presa: int = 1 if i == 0 or Carriera.vero(Carriera.elemento(stelle, i)) else 0
+				rapporto["stelle"][i] = presa
+				rapporto["stelle_nuove"][i] = 1 if presa == 1 and m["stelle"][i] == 0 else 0
+				m["stelle"][i] = maxi(m["stelle"][i], presa)
+			var nuove: int = rapporto["stelle_nuove"].count(1)
+			_riga(righe, nuove, "{} new star", "{} new stars", PUNTI["stella"])
+	_riga(righe, volo["obiettivi_dinamici"], "{} extra objective", "{} extra objectives", PUNTI["obiettivo"])
+	var totale: int = 0
+	for r: Array in righe:
+		totale += r[2]
+	if esito.get("difficile", false) and totale > 0:
+		var extra: int = roundi(totale * (PUNTI["difficile"] - 1.0))
+		righe.append(["Hard level ×1.5", [], extra])
+		totale += extra
+	rapporto["punti"] = totale
+	c["punti"] += totale
+	c["voli"] += 1
+	c["vittorie"] += volo["abbattuti"]
+	blocco["vittorie"] = blocco.get("vittorie", 0) + volo["abbattuti"]
+	c["migliore"] = maxi(c["migliore"], volo["abbattuti"])
+	c["secondi"] += roundi(secondi)
+	c["abbattuto"] += volo["volte_abbattuto"]
+	for k: String in ["bombardieri", "terra", "navi", "portaerei", "appontaggi", "atterraggi", "schianti"]:
+		c[k] += volo[k]
+	# un aereo resta nell'hangar dalla prima missione finita volandolo
+	var aereo: String = str(esito.get("aereo", ""))
+	if aereo != "" and chiave != "" and volo["vinta"]:
+		var aerei: Dictionary = blocco.get_or_add("aerei", {})
+		if not aerei.has(aereo):
+			aerei[aereo] = Carriera.oggi()
+			rapporto["aerei"].append(aereo)
+	rapporto["medaglie"] = assegna(c, volo)
+	var dopo: int = grado(c)
+	if dopo > rapporto["grado"]:
+		rapporto["promozione"] = dopo
+	rapporto["grado"] = dopo
+	blocco["grado"] = dopo
+	return rapporto
+
+
+# [frase da tradurre, pezzi, punti]
+static func _riga(righe: Array, n: int, una: String, molte: String, punti: int) -> void:
+	if n > 0:
+		var frase: String = una if n == 1 else molte
+		righe.append([frase, [n] if frase.contains("{}") else [], n * punti])

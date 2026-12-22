@@ -4,7 +4,7 @@
 //   controprove   i controlli sanno diventare rossi?
 //   controlli     script, scene, risorse, modelli, licenze, registro dei difetti (le prove della logica le esegue godot/strumenti/prova.sh)
 //   foto          apre il gioco in ogni formato di schermo: foto, misure, errori (con --binario prova l'app esportata)
-//   giudica       confronta foto e misure già raccolte in uscite/ e scrive godot-prove/resoconto/index.html
+//   giudica       confronta foto e misure già raccolte in uscite/ e scrive godot-prove/resoconto/index.html (--formati: solo quelli)
 //   tutto         controlli, foto, giudica
 // Esce con 0 se è tutto verde, 1 se c'è un difetto, 2 se non ha potuto lavorare.
 import fs from 'node:fs';
@@ -53,6 +53,14 @@ function schermo(comandi) {
   return { comandi: ['xvfb-run', '-a', '-s', '-screen 0 1600x1300x24', ...comandi], env };
 }
 
+/** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
+function pesoApp(file) {
+  const i = file.indexOf('.app/');
+  const cartella = i > 0 ? file.slice(0, i + 4) : path.dirname(file);
+  const byte = fs.readdirSync(cartella, { recursive: true, withFileTypes: true }).filter((v) => v.isFile()).reduce((s, v) => s + fs.statSync(path.join(v.parentPath, v.name)).size, 0);
+  return Math.round(byte / 1e5) / 10;
+}
+
 async function foto(p) {
   let base;
   if (op.binario) base = [path.resolve(op.binario)];
@@ -73,24 +81,32 @@ async function foto(p) {
     fs.rmSync(path.join(uscita, f), { recursive: true, force: true });
     const grafica = op.grafica ? String(op.grafica).split(' ') : ['--rendering-method', x.renderer];
     // passo fisso: stessa foto a ogni giro. Con --misura il tempo scorre davvero, senza aspettare lo schermo.
-    const tempo = op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
+    // --lunga MINUTI: come gioca una persona, con lo schermo che detta il ritmo.
+    const lunga = Number(op.lunga || 0);
+    const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
-      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : [])]);
+      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : [])]);
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
     const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
-    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 });
+    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 + lunga * 70000 });
     const diario = r.testo;
     fs.mkdirSync(path.join(uscita, f), { recursive: true });
     fs.writeFileSync(path.join(uscita, f, 'diario.txt'), diario);
     const via = path.join(uscita, f, 'rapporto.json');
     const rap = fs.existsSync(via) ? leggiJson(via) : null;
+    if (rap && op.binario) { rap.peso_mb = pesoApp(path.resolve(op.binario)); fs.writeFileSync(via, JSON.stringify(rap, null, 2)); }
     const guai = [...new Set([...(rap?.errori || []).map((e) => `${e.testo} (${e.dove})`), ...errori(diario)])];
     const bene = rap?.finito && !guai.length;
     console.log(`${bene ? 'ok    ' : 'ERRORE'} ${p.nome} ${PIATTAFORMA} ${f}: ${rap ? `${rap.tappe.length} tappe, ${rap.dispositivo.scheda}, ${rap.dispositivo.renderer}` : `non è partito (uscita ${r.stato ?? r.segnale})`}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     for (const e of guai.slice(0, 8)) console.log(`       ✗ ${e}`);
+    if (lunga && fs.existsSync(path.join(uscita, 'serie.json'))) {
+      const serie = path.join(uscita, '../..', `../serie-${p.nome}-${f}.json`);
+      fs.renameSync(path.join(uscita, 'serie.json'), serie);
+      if (nodo('prestazioni/calore.mjs', serie)) return 1;
+    }
     if (!rap) console.log(diario.trim().split('\n').slice(-12).join('\n'));
     return bene ? 0 : 1;
   }));
@@ -111,7 +127,7 @@ function riassunto() {
 function giudica() {
   riassunto();
   const a = nodo('prestazioni/valuta.mjs', '--uscite', USCITE, '--json', path.join(RESOCONTO, 'esito-prestazioni.json'));
-  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(QUI, 'riferimenti'), '--rapporto', RESOCONTO, ...(op.approva ? ['--approva'] : []));
+  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(USCITE, '../riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva'] : []));
   console.log(`\nResoconto: ${path.relative(process.cwd(), path.join(RESOCONTO, 'index.html'))}`);
   return peggio(a, b);
 }

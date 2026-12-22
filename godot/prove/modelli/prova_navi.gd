@@ -1,0 +1,123 @@
+extends Prova
+## Ogni nave in mezzi/navi/: scheda, tetti di triangoli, parti col perno al posto giusto, ponte piatto alla quota scritta, texture.
+
+const NAVI: String = "res://mezzi/navi/"
+const TETTO_VICINO: int = 150000
+const TETTO_LONTANO: int = 6000
+
+
+func _navi() -> Array[SchedaMezzo]:
+	var tutte: Array[SchedaMezzo] = []
+	for d: String in DirAccess.get_directories_at(NAVI):
+		if FileAccess.file_exists(NAVI + d + "/scheda.json"):
+			tutte.append(SchedaMezzo.di(StringName(d), &"nave"))
+	return tutte
+
+
+func _monta(s: SchedaMezzo) -> Node3D:
+	var n: Node3D = (load(s.scena) as PackedScene).instantiate() as Node3D
+	radice.add_child(n)
+	return n
+
+
+static func _maglie(n: Node) -> Array[MeshInstance3D]:
+	var m: Array[MeshInstance3D] = []
+	for x: Node in n.find_children("*", "MeshInstance3D", true, false):
+		m.append(x as MeshInstance3D)
+	if n is MeshInstance3D:
+		m.append(n as MeshInstance3D)
+	return m
+
+
+static func _scatola(n: Node3D) -> AABB:
+	var tutta: AABB = AABB()
+	for m: MeshInstance3D in _maglie(n):
+		var b: AABB = n.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		tutta = b if tutta.size == Vector3.ZERO else tutta.merge(b)
+	return tutta
+
+
+static func _triangoli(n: Node3D) -> int:
+	var t: int = 0
+	for m: MeshInstance3D in _maglie(n):
+		for i: int in m.mesh.get_surface_count():
+			t += (m.mesh as ArrayMesh).surface_get_array_index_len(i) / 3
+	return t
+
+
+func prova_misure_e_triangoli() -> void:
+	verifica(not _navi().is_empty(), "nessuna nave in mezzi/navi")
+	for s: SchedaMezzo in _navi():
+		var n: Node3D = _monta(s)
+		var vicino: Node3D = n.get_node("Vicino") as Node3D
+		var lontano: Node3D = n.get_node("Lontano") as Node3D
+		var b: AABB = _scatola(vicino)
+		for k: int in 3:
+			self.vicino(b.size[k], s.misure[k], 0.3, "%s: misura %d della scheda" % [s.id, k])
+		self.vicino(b.position.y, -float(s.grezza["pescaggio"]), 0.3, "%s: la chiglia sta al pescaggio, lo zero è il pelo dell'acqua" % s.id)
+		var l: AABB = _scatola(lontano)
+		verifica(l.size.distance_to(b.size) < b.size.z * 0.02, "%s: la copia lontana ha un'altra misura (%s e %s)" % [s.id, l.size, b.size])
+		verifica(l.get_center().distance_to(b.get_center()) < b.size.z * 0.01, "%s: la copia lontana è spostata" % s.id)
+		var tv: int = _triangoli(vicino)
+		var tl: int = _triangoli(lontano)
+		nota("%s: %d triangoli da vicino, %d da lontano, %.1f x %.1f m" % [s.id, tv, tl, b.size.x, b.size.z])
+		verifica(tv <= TETTO_VICINO, "%s: %d triangoli da vicino" % [s.id, tv])
+		verifica(tl <= TETTO_LONTANO, "%s: %d triangoli da lontano" % [s.id, tl])
+		uguale(_maglie(lontano).size(), 1, "%s: la copia lontana è una maglia sola" % s.id)
+
+
+func prova_ponte_e_ascensori() -> void:
+	for s: SchedaMezzo in _navi():
+		if not s.grezza.has("ponte"):
+			continue
+		var p: Dictionary = s.grezza["ponte"]
+		var vicino: Node3D = _monta(s).get_node("Vicino") as Node3D
+		var piano: MeshInstance3D = vicino.find_child("Ponte", true, false) as MeshInstance3D
+		if piano == null:
+			errori.append("%s: manca il Ponte" % s.id)
+			continue
+		var b: AABB = piano.global_transform * piano.get_aabb()
+		self.vicino(b.end.y, p["quota"], 0.02, "%s: quota del ponte" % s.id)
+		self.vicino(b.position.z, p["prua_z"], 0.3, "%s: prua del ponte" % s.id)
+		self.vicino(b.end.z, p["poppa_z"], 0.3, "%s: poppa del ponte" % s.id)
+		# il piano è uno solo: ogni faccia che guarda in su sta alla stessa quota
+		var facce: PackedVector3Array = piano.mesh.get_faces()
+		var storte: int = 0
+		for i: int in range(0, facce.size(), 3):
+			var su: bool = absf((facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).normalized().y) > 0.5
+			if su and absf((piano.global_transform * facce[i]).y - float(p["quota"])) > 0.02:
+				storte += 1
+		uguale(storte, 0, "%s: facce del ponte fuori dal piano" % s.id)
+		for a: Dictionary in p["ascensori"]:
+			var n: Node3D = vicino.find_child(a["nome"], true, false) as Node3D
+			if n == null:
+				errori.append("%s: manca %s" % [s.id, a["nome"]])
+				continue
+			var c: Vector3 = Vector3(a["centro"][0], a["centro"][1], a["centro"][2])
+			verifica(n.global_position.distance_to(c) < 0.05, "%s: il perno di %s non è al centro del piano" % [s.id, a["nome"]])
+			verifica(absf(c.x) + float(a["misure"][0]) * 0.5 < b.end.x, "%s: %s esce dal ponte" % [s.id, a["nome"]])
+		for z: float in p["cavi_z"]:
+			verifica(z > float(p["prua_z"]) and z < float(p["poppa_z"]), "%s: cavo d'arresto fuori dal ponte (%s)" % [s.id, z])
+
+
+func prova_texture_e_facce_visibili() -> void:
+	for s: SchedaMezzo in _navi():
+		var n: Node3D = _monta(s)
+		var base: String = s.scena.get_basename()
+		var nomi: Dictionary[String, bool] = {}
+		for m: MeshInstance3D in _maglie(n):
+			for i: int in m.mesh.get_surface_count():
+				var mat: Material = m.mesh.surface_get_material(i)
+				nomi[mat.resource_name] = true
+				for q: String in ["albedo_texture", "normal_texture"]:
+					verifica(mat.get(q) == null, "%s: il .glb si porta dentro un'immagine" % s.id)
+		for nome: String in nomi:
+			var b: String = base + ("" if nome == "vernice" else "_" + nome)
+			for mappa: String in (["colore"] if nome == "lontano" else ["colore", "orm", "normali"]):
+				var t: Texture2D = load("%s_%s.webp" % [b, mappa]) as Texture2D
+				if nome == "lontano":
+					verifica(t.get_width() <= 1024, "%s: texture lontana di %d px" % [s.id, t.get_width()])
+					continue
+				var f: Texture2D = load("%s_%s_telefono.webp" % [b, mappa]) as Texture2D
+				verifica(f.get_width() <= 2048 and f.get_height() <= 2048, "%s: texture del telefono troppo grande" % s.id)
+				uguale(f.get_width() * 2, t.get_width(), "%s: %s del telefono a metà misura" % [s.id, mappa])

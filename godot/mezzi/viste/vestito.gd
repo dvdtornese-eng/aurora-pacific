@@ -100,7 +100,9 @@ static func _vernice(base: String, livrea: String, telefono: bool, mozzo: float)
 	m.shader = ELICA if mozzo > 0.0 else VERNICE
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
-	var tinta: String = base + ("_" + livrea if livrea != "" else "") + "_colore"
+	var tinta: String = base + "_" + livrea + "_colore"
+	if livrea == "" or not ResourceLoader.exists(tinta + ".webp"):     # una livrea che questo modello non ha: si vede quella di serie
+		tinta = base + "_colore"
 	if not ResourceLoader.exists(tinta + ".webp"):
 		push_error("manca la texture " + tinta + ".webp")
 	m.set_shader_parameter(&"colore", _immagine(tinta, telefono))

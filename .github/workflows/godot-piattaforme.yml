@@ -266,9 +266,10 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           yes | sdkmanager --install emulator platform-tools 'system-images;android-35;google_apis;x86_64' > /dev/null
           echo no | avdmanager create avd -n collaudo -k 'system-images;android-35;google_apis;x86_64' -d ${{ matrix.tipo }}
-          sed -i '/^disk.dataPartition.size/d' ~/.android/avd/collaudo.avd/config.ini && echo 'disk.dataPartition.size=3G' >> ~/.android/avd/collaudo.avd/config.ini
+          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/collaudo.avd/config.ini" && echo 'disk.dataPartition.size=3G' >> "$ANDROID_AVD_HOME/collaudo.avd/config.ini"
           df -h / | tail -1
           $STRUMENTI/piattaforme/accendi-emulatore.sh collaudo emulatore.log
       - name: Installa, avvia, fotografa
@@ -311,10 +312,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           sudo apt-get install -y -qq imagemagick > /dev/null
-          cd godot-prove/uscite
-          find . -name '*.png' ! -name 'diario*' | sort > /tmp/foto.txt; cat /tmp/foto.txt
-          montage -label '%d/%t' @/tmp/foto.txt -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg
-          echo INIZIO-FOGLIO; base64 -w 160 ../resoconto/foglio.jpg; echo FINE-FOGLIO
+          $STRUMENTI/immagini/foglio.sh tutte
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

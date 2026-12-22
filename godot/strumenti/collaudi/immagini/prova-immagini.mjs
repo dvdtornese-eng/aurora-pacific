@@ -158,6 +158,8 @@ prova('formato saltato di una piattaforma provata → mancante', () => {
   scrivi(join(g.riferimenti, 'banco', 'linux', 'mac', 'volo.png'), BUONA);
   assert.deepEqual([confronta(g).conteggi.mancante, confronta(g).codice], [1, 1]);
   assert.equal(confronta({ ...g, solo: 'banco/linux/iphone-lato' }).codice, 0);
+  assert.equal(confronta({ ...g, solo: '*/*/ipad-lato,*/*/iphone-lato' }).codice, 0);
+  assert.equal(confronta({ ...g, solo: '*/*/mac,*/*/iphone-lato' }).codice, 1);
 });
 prova('rapporto con finito: false → codice 1', () =>
   assert.equal(confronta(giro({ volo: BUONA }, { volo: BUONA }, {}, { finito: false })).codice, 1));

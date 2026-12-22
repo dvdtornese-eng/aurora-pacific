@@ -39,6 +39,19 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Sequenza di apertura, 10-15 secondi | regia, campagna | si salta con un tocco, finisce nel gioco senza stacco |
 | Build | build | aperta su iPhone vero e su Mac; fps, memoria e calore misurati per 30 minuti |
 
+**A che punto è (22/12, notte)**
+
+| Pezzo | Stato | Prova |
+|---|---|---|
+| Menu con hangar 3D, impostazioni, account, carriera | 🟡 | 163 prove verdi; foto guardate a 844x390, 390x844, 820x1180, 1180x820 e 1440x900 con l'Hellcat vero, circa 100.000 triangoli e 50 chiamate di disegno; mancano briefing e debriefing |
+| Comandi (tocco, tastiera, controller, inclinazione) e strumenti a schermo | 🟡 | prove automatiche; da provare in volo quando arriva `Battaglia` |
+| Audio | 🟡 | nessun suono mancante nelle prove; non ascoltato da nessuno |
+| Portaerei Yorktown | ✅ | 100.435 triangoli da vicino, 5.797 da lontano, 246,7 m; foto guardate |
+| Missioni op3-m1, m2, m3 con voci | 🟡 | provate a secco; voci non ascoltate |
+| Aereo del giocatore | 🟡 | F6F al posto dell'F4F finché l'originale non c'è; nell'hangar i portelli del carrello sembrano lastre staccate |
+| Volo, combattimento, IA | ⏳ | sul ramo del thread |
+| Zero, Kate, atollo, effetti, nuvole | ⏳ | sui rami dei thread |
+
 **Si supera quando** tutto questo gira su un iPhone vero e sul Mac con i numeri scritti qui, e Davide l'ha provata. Le parti che non hanno bisogno di Davide vanno avanti comunque.
 
 ## Dopo

@@ -44,7 +44,7 @@ jobs:
 
   foto:
     name: Foto ${{ matrix.progetto }} ${{ matrix.schermo }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04   # Mesa 26: con la 25 della 24.04 l'aereo usciva senza le sue texture
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -67,7 +67,10 @@ jobs:
         run: node godot/strumenti/collaudi/collauda.mjs foto --progetto ${{ matrix.progetto }} --formati ${{ matrix.schermo == 'mac' && 'mac' || format('{0}-dritto,{0}-lato', matrix.schermo) }}
       - name: Giudizio
         if: ${{ !cancelled() }}
-        run: node godot/strumenti/collaudi/collauda.mjs giudica
+        run: node godot/strumenti/collaudi/collauda.mjs giudica --formati ${{ matrix.schermo == 'mac' && 'mac' || format('{0}-dritto,{0}-lato', matrix.schermo) }}
+      - name: Foto cambiate nel diario (prima, dopo, differenza)
+        if: ${{ failure() }}
+        run: sudo apt-get install -y -qq imagemagick > /dev/null; godot/strumenti/collaudi/immagini/foglio.sh cambiate
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
