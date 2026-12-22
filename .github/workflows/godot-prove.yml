@@ -15,6 +15,10 @@ on:
         description: Che cosa provare
         type: choice
         options: [tutto, browser]
+      simulatori:
+        description: Anche iPhone e iPad simulati (sui Mac virtuali cade la loro scheda grafica)
+        type: boolean
+        default: false
 
 concurrency:
   group: godot-prove-${{ github.ref }}
@@ -184,13 +188,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { motore: webkit, schermo: iphone-lato }     # il motore di Safari
-          - { motore: webkit, schermo: ipad-lato }
-          - { motore: chromium, schermo: 'iphone,mac' }
-          - { motore: safari, schermo: iphone }          # il Safari vero, in un iPhone e in un iPad simulati e su un Mac
-          - { motore: safari, schermo: ipad }
-          - { motore: safari, schermo: mac }
+        # webkit è il motore di Safari su Linux, safari quello vero su un Mac. L'iPhone e l'iPad simulati si chiedono a mano: sui Mac virtuali di GitHub
+        # la scheda grafica finta si ferma al primo disegno (22/12, sei volte su sei), e tenevano due Mac per mezz'ora senza dire niente del gioco.
+        # Si provano su un Mac fisico: prova-browser.mjs --motore aperto --formati iphone
+        motore: [webkit]
+        schermo: [iphone-lato, ipad-lato]
+        include: ${{ fromJSON(inputs.simulatori && '[{"motore":"chromium","schermo":"iphone,mac"},{"motore":"safari","schermo":"mac"},{"motore":"safari","schermo":"iphone"},{"motore":"safari","schermo":"ipad"}]' || '[{"motore":"chromium","schermo":"iphone,mac"},{"motore":"safari","schermo":"mac"}]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

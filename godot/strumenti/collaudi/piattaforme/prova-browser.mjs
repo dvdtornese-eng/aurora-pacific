@@ -67,7 +67,7 @@ function spia() {
   prima('linkProgram', () => { s.programmi++; });
   // se la scheda grafica molla il gioco, tutto ciò che viene dopo sembra un errore di shader: si segna il primo momento e perché
   const ora = () => `a ${Math.round(performance.now() / 100) / 10} s, ${s.programmi} programmi, ${s.chiamate} chiamate, texture ${Math.round(s.immagini / 1048576)} MB`;
-  addEventListener('webglcontextlost', (e) => s.guasti.push(`il browser ha tolto la scheda grafica al gioco ${ora()} ${e.statusMessage || ''}; prima di cadere: ${ultime.join(' · ')}`), true);
+  addEventListener('webglcontextlost', (e) => { s.persa = true; s.guasti.push(`il browser ha tolto la scheda grafica al gioco ${ora()} ${e.statusMessage || ''}; prima di cadere: ${ultime.join(' · ')}`); }, true);
   const stato = P.getShaderParameter;
   P.getShaderParameter = function (sh, q) {
     const bene = stato.call(this, sh, q);
@@ -280,13 +280,17 @@ async function apriSafari(nome) {
       const cartella = path.join(process.env.HOME, 'Library/Logs/DiagnosticReports');
       // dal più vecchio: il primo arresto è la causa, gli altri gli vanno dietro. Del programma che fa da scheda grafica si legge anche dove si è fermato
       const arresti = (prova(() => fs.readdirSync(cartella).filter((x) => x.endsWith('.ips')).map((x) => [fs.statSync(path.join(cartella, x)).mtimeMs, x]).filter(([t]) => t > inizio).sort((x, y) => x[0] - y[0])) || []);
-      for (const [, f] of arresti.slice(0, 8)) console.log(prova(() => {
+      const referti = arresti.slice(0, 8).map(([, f]) => prova(() => {
         const testo = fs.readFileSync(path.join(cartella, f), 'utf8'), j = JSON.parse(testo.slice(testo.indexOf('\n'))), filo = j.threads?.[j.faultingThread ?? 0];
         const dove = f.startsWith('SimMetalHost') || f.includes('WebKit') ? `\n           ${(filo?.frames || []).slice(0, 16).map((q) => q.symbol || `${j.usedImages?.[q.imageIndex]?.name}+${q.imageOffset}`).join(' < ').slice(0, 1200)}` : '';
         return `         arresto ${f}, acceso ${j.procLaunch}, caduto ${j.captureTime}: ${j.exception?.signal} ${JSON.stringify(j.asi || j.termination || '').slice(0, 700)}${dove}`;
       }));
+      console.log(referti.join('\n'));
       const diario = prova(() => execFileSync('xcrun', ['simctl', 'spawn', u, 'log', 'show', '--last', '15m', '--style', 'compact', '--predicate', '(process CONTAINS "WebKit" OR process CONTAINS "Safari" OR process CONTAINS "Metal") AND (eventMessage CONTAINS[c] "context lost" OR eventMessage CONTAINS[c] "GPU process" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "memory limit" OR eventMessage CONTAINS[c] "XPC" OR eventMessage CONTAINS[c] "assert" OR eventMessage CONTAINS[c] "allocat")'], { encoding: 'utf8', timeout: 180000, maxBuffer: 1 << 28 }));
       console.log(String(diario).split('\n').filter((x) => x.trim() && !/BackgroundTask/.test(x)).slice(0, 25).map((x) => `         : ${x.slice(0, 260)}`).join('\n'));
+      // la scheda grafica dei Mac virtuali di GitHub si ferma da sola nel simulatore, al primo disegno dell'interfaccia (22/12): su un iPhone vero e su
+      // un Mac fisico quel pezzo non c'è, quindi non è un difetto trovato e nemmeno una prova passata
+      return referti.some((x) => x.includes('AppleParavirtGPU')) ? 'si è fermata la scheda grafica del Mac virtuale (AppleParavirtGPU), non il gioco: serve un Mac fisico' : '';
     },
     chiudi: async () => { await chiedi('DELETE', s).catch(() => {}); autista.kill(); },
   };
@@ -304,6 +308,7 @@ async function tappa(motore, server, quale, nome, dove) {
       righe = await pagina.valuta(() => (window.__spia ? window.__spia.righe : null));
       if (!righe) throw new Error('la pagina è ripartita da capo (memoria finita?)');
       if (righe.some((r) => r.includes(`SCENA ${s}`))) return secondi();
+      if (await pagina.valuta(() => window.__spia?.persa)) throw new Error(`il browser ha tolto la scheda grafica al gioco prima della scena «${s}»`);
       if (Date.now() > fine) throw new Error(`dopo ${attesa / 1000} s la scena «${s}» non è arrivata`);
       await pausa(500);
     }
@@ -374,7 +379,7 @@ async function tappa(motore, server, quale, nome, dove) {
   fs.writeFileSync(path.join(dove, `${nome}-${quale}.txt`), righe.join('\n'));
   if (difetti.length) {
     for (const r of [...new Set(righe.filter((x) => /ERROR:/.test(x)))].slice(0, 2)) if (r.includes('\n')) console.log(r.split('\n').slice(0, 12).map((x) => `         | ${x.slice(0, 200)}`).join('\n'));
-    await pagina.indaga?.(dove, `${nome}-${quale}`);
+    esito.non_verificato = await pagina.indaga?.(dove, `${nome}-${quale}`);
   }
   await pagina.chiudi().catch(() => {});
   return { ...esito, difetti };
@@ -392,6 +397,7 @@ try {
     for (const quale of String(op.tappe || 'menu,volo').split(',')) {
       const e = await tappa(motore, server, quale, nome, dove);
       resoconto.push(e);
+      if (e.non_verificato) console.log(`NON VERIFICATO: ${e.non_verificato}`);
       console.log(`${e.difetti.length ? 'ERRORE' : 'ok    '} ${motore} ${nome} ${quale}: pronta in ${e.pronta_s ?? '—'} s, scaricati ${e.scaricati_mb} MB, WebAssembly ${e.wasm_mb ?? '?'} MB, immagini ${e.immagini_mb ?? '?'} MB, ${e.chiamate ?? '?'} chiamate, ${e.triangoli ?? '?'} triangoli, processore ${e.processore_ms ?? '?'} ms a fotogramma`);
       for (const d of e.difetti.slice(0, 12)) console.log(`       ${d}`);
     }
@@ -399,7 +405,7 @@ try {
   server.close();
   fs.writeFileSync(path.join(dove, 'resoconto.json'), JSON.stringify({ motore, tappe: resoconto }, null, 2));
   console.log(`foto in ${path.relative(RADICE, dove)}`);
-  process.exit(resoconto.some((e) => e.difetti.length) ? 1 : 0);
+  process.exit(resoconto.some((e) => e.difetti.length && !e.non_verificato) ? 1 : resoconto.some((e) => e.non_verificato) ? 2 : 0);
 } catch (e) {
   console.error(`NON VERIFICATO: ${e.message}`);
   process.exit(2);

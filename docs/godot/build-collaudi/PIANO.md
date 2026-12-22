@@ -20,15 +20,18 @@ tocca ancora «Vola», vola. Diventa rossa se c'è un errore nella console, una 
 
 | Misura del 22/12 | Chromium e WebKit (senza scheda grafica) | Safari 27.2, Mac virtuale di GitHub |
 |---|---|---|
-| Percorso intero | senza errori: iPhone, iPad e Mac in Chromium, iPhone e iPad di lato in WebKit | menu e Midway aperti; briefing visto solo sulla versione delle 9:02; foto **non verificate** (la macchina non rilegge le tele 2D) |
+| Percorso intero | senza errori: iPhone, iPad e Mac in Chromium, iPhone e iPad di lato in WebKit | senza errori e con le foto: menu, tocco su «Vola», briefing, Pearl Harbor, Midway (a4cb8ca2) |
 | Da scaricare | 65 MB per il menu, 90-94 con la prima missione (prima 153) | uguale |
-| Apertura fino al menu | 13-17 s (prima 43-51) | 37-39 s (80 la mattina) |
-| Memoria | WebAssembly 227-328 MB, texture 66-145 MB | WebAssembly 190-228 MB, texture 108-112 MB |
-| Shader nati in volo | 0; due volte 5-6 su iPhone in piedi, le scie di fumo (le segue l’interfaccia) | non ancora misurato |
+| Apertura fino al menu | 13-17 s (prima 43-51) | 25 s (80 la mattina) |
+| Memoria | WebAssembly 227-328 MB, texture 66-145 MB | WebAssembly 190-273 MB, texture 108-136 MB; il processo della pagina 593 MB nel menu, 879 in missione |
+| Fotogrammi al secondo | non valgono | 59 nel menu, 30-33 in volo (scheda grafica virtuale) |
+| Shader nati in volo | 0; due volte 5-6 su iPhone in piedi, le scie di fumo (le segue l’interfaccia) | 0 |
 | Triangoli | Midway 21-74 mila, Pearl Harbor 88-230 mila (la mattina fino a un milione: ombre e doppio passaggio) | Midway 74 mila |
 
 I tempi per fotogramma di queste macchine non valgono: iPhone e iPad veri sono ancora **da provare**.
-Nei simulatori di iPhone e iPad (iOS 26.5) il gioco **non arriva al menu**: se sia il simulatore o il gioco è **da stabilire**.
+Nei simulatori di iPhone e iPad dei Mac di GitHub il gioco non arriva al menu: al primo disegno dell'interfaccia si ferma la scheda grafica virtuale
+(AppleParavirtGPU, dal registro della caduta, sei volte su sei). Un iPhone vero e un Mac fisico non hanno quel pezzo: la prova esce con 2, «non verificato»,
+e su GitHub si lancia solo a mano. Su un Mac fisico: `prova-browser.mjs --motore aperto --formati iphone` (o `mac`), nel Safari di tutti i giorni, senza permessi.
 
 ## Risultati veri delle app (22/12)
 
