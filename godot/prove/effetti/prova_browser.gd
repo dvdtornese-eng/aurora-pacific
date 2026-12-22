@@ -152,3 +152,70 @@ func prova_nessun_aereo_ha_troppi_pezzi() -> void:
 		if f.ends_with(".res"):
 			var nomi: PackedStringArray = load("res://effetti/rottami/maglie/" + f).get_meta(&"nomi")
 			verifica(nomi.size() <= Rottami.PRIMI * 2, "%s: %d pezzi" % [f, nomi.size()])
+
+
+# ---- la formula che sceglie quanto coprono fumo e fuoco nel browser (effetti/uscita.gdshaderinc), rifatta qui riga per riga ----
+const IMPRONTA_USCITA := "de33a28ad68649da9e096bb543cdf38d"
+
+
+func _curva(luce: Vector3) -> Vector3:
+	var x := Vector3(pow(luce.x, 1.25), pow(luce.y, 1.25), pow(luce.z, 1.25)) * 9.6
+	return x / (x + Vector3.ONE)
+
+
+func _luce(schermo: Vector3) -> Vector3:
+	var x: Vector3 = schermo / (Vector3.ONE - schermo) / 9.6
+	return Vector3(pow(x.x, 0.8), pow(x.y, 0.8), pow(x.z, 0.8))
+
+
+# come uscita_mista (di giorno), ma rende il colore come si vede: xyz il colore pieno, w quanto copre
+func _mista(c: Vector3, a: float, fondo: Vector3) -> Vector4:
+	const PIENA := 0.985
+	var prima: Vector3 = _curva(fondo)
+	var cambia: Vector3 = _curva(c + fondo * (1.0 - a)) - prima
+	var proprio: Vector3 = _curva(c / maxf(a, 0.002)).minf(PIENA)
+	var passo: Vector3 = proprio - prima
+	var peso: Vector3 = passo * passo + Vector3.ONE * 0.002
+	var quote: Vector3 = ((cambia * passo + Vector3.ONE * a * 0.002) / peso).max((cambia / (Vector3.ONE * PIENA - prima).maxf(0.05)).max(-cambia / prima))
+	var esatta: float = clampf(maxf(maxf(quote.x, quote.y), quote.z), 1e-3, 1.0)
+	var col_fondo: Vector3 = (prima + cambia / esatta).clampf(0.0, PIENA)
+	var propria: float = clampf((cambia.dot(passo) + a * 0.002) / (passo.dot(passo) + 0.002), 1e-3, 1.0)
+	var corpo: float = clampf(2.0 * a / (a + maxf(maxf(c.x, c.y), c.z) + 1e-6), 0.0, 1.0) * minf(a / 0.3, 1.0)
+	var copre: float = lerpf(esatta, propria, corpo)
+	var pieno: Vector3 = (col_fondo * esatta).lerp(proprio * propria, corpo) / copre
+	return Vector4(pieno.x, pieno.y, pieno.z, copre)
+
+
+func prova_la_formula_e_quella_dello_shader() -> void:
+	var t: String = RegEx.create_from_string("//[^\\n]*").sub(FileAccess.get_file_as_string("res://effetti/uscita.gdshaderinc"), "", true)
+	t = RegEx.create_from_string("\\s+").sub(t.substr(t.find("vec3 uscita_schermo")), "", true)
+	uguale(t.md5_text(), IMPRONTA_USCITA, "uscita_schermo o uscita_mista sono cambiate: si rifà uguale `_mista` qui sopra, poi si aggiorna l'impronta")
+
+
+# Tanti sbuffi uno sull'altro devono dare il colore che si vedrebbe nell'app. Il 22/12 un fumo nero contro il cielo diventava viola.
+func prova_tanti_strati_non_cambiano_tinta() -> void:
+	var fondi: Dictionary[String, Vector3] = {"cielo": Vector3(95, 148, 212), "orizzonte": Vector3(190, 210, 230), "mare": Vector3(30, 75, 130), "notte": Vector3(12, 20, 45)}
+	var corpi: Dictionary[String, Vector3] = {"fumo nero": Vector3(0.05, 0.047, 0.045), "fumo grigio": Vector3(0.16, 0.155, 0.15),
+		"fumo chiaro": Vector3(0.42, 0.42, 0.43), "schiuma": Vector3(0.7, 0.72, 0.75), "fuoco rosso": Vector3(0.72, 0.085, 0.008),
+		"arancio": Vector3(1.45, 0.42, 0.045), "giallo": Vector3(1.95, 0.98, 0.24), "cuore": Vector3(2.0, 1.75, 1.1)}
+	var somma: float = 0.0
+	var quanti: int = 0
+	for f: String in fondi:
+		var fondo: Vector3 = _luce(fondi[f] / 255.0)
+		for k: String in corpi:
+			for a: float in [0.15, 0.35, 0.6, 0.85] as Array[float]:
+				var c: Vector3 = corpi[k] * a
+				var e: Vector4 = _mista(c, a, fondo)
+				var vero: Vector3 = fondo
+				var visto: Vector3 = _curva(fondo)
+				for strato: int in 8:
+					vero = c + vero * (1.0 - a)
+					visto = visto * (1.0 - e.w) + Vector3(e.x, e.y, e.z) * e.w
+					var scarto: Vector3 = (visto - _curva(vero)).abs()
+					somma += (scarto.x + scarto.y + scarto.z) / 3.0
+					quanti += 1
+					if k.begins_with("fumo"):
+						# la tinta: quanto più blu che rosso
+						var tinta: float = (visto.z - visto.x) - (_curva(vero).z - _curva(vero).x)
+						verifica(absf(tinta) < 0.15, "%s contro %s, %d strati coperti %.2f: la tinta è spostata di %+.2f" % [k, f, strato + 1, a, tinta])
+	verifica(somma / quanti < 0.025, "errore medio %.4f" % (somma / quanti))

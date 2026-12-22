@@ -31,6 +31,7 @@ const guasti = [
   ['nucleo: niente nodi', 'nucleo/guasto.gd', 'extends Node3D\n'],
   ['nessun modello 3D costruito', 'mezzi/viste/guasto.gd', 'extends Node\nvar m: BoxMesh = BoxMesh.new()\n'],
   ['i percorsi res://', 'effetti/guasto.gd', 'extends Node\nconst A: PackedScene = preload("res://effetti/che_non_c_e.tscn")\n'],
+  ['ogni shader include', 'isole/guasto.gdshader', 'shader_type spatial;\n#include "res://comune/aria.gdshaderinc"\n#include "res://comune/aria.gdshaderinc"\n'],
   ['i JSON si leggono', 'dati/campagna/guasto.json', '{ "a": 1, }'],
   ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'pixabay.com', licenza: 'Pixabay Content License' })],
   ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'freesound.org', licenza: 'CC-BY-4.0' })],

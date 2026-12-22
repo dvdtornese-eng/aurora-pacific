@@ -56,6 +56,14 @@
   "op3-g2.radio.persa": { "voce": "io", "en": "She's stopping. We were the roof. And we weren't there.", "it": "Si ferma. Il tetto eravamo noi. E non c'eravamo." },
   "op3-g2.radio.due_giu": { "voce": "capo", "en": "Two! Answer me! Two!", "it": "Due! Rispondi! Due!" },
   "op3-g2.radio.torna": { "voce": "capo", "en": "Two! Where are you going? The fleet's here!", "it": "Due! Dove vai? La flotta è qui!" },
+  "op3-g2.debriefing.vittoria": { "voce": "capo", "frasi": [
+   {"en": "Not one torpedo hit. That's what they asked us for.", "it": "Nessun siluro a segno. È quello che ci avevano chiesto."},
+   {"en": "Then they came from above, and we were all down on the water.", "it": "Poi sono arrivati dall'alto, e noi eravamo tutti giù sul mare."},
+   {"en": "This morning there were four decks. Now we all land on the same one.", "it": "Stamattina i ponti erano quattro. Adesso atterriamo tutti sullo stesso."} ] },
+  "op3-g2.debriefing.sconfitta": { "voce": "capo", "frasi": [
+   {"en": "We all went down after the same planes, and the roof stayed open.", "it": "Siamo scesi tutti dietro agli stessi aerei, e il tetto è rimasto aperto."},
+   {"en": "When the black puffs burst on the other side, somebody has to go. Go yourself.", "it": "Quando le nuvole nere scoppiano dall'altra parte, qualcuno deve andarci. Vacci tu."},
+   {"en": "And after every dive, climb.", "it": "E dopo ogni discesa, si risale."} ] },
   "op3-g2.fine.vittoria": { "en": "Your watch is over", "it": "La tua guardia è finita" },
   "op3-g2.fine.sconfitta": { "en": "A carrier is lost", "it": "Una portaerei è perduta" },
   "op3-g2.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },

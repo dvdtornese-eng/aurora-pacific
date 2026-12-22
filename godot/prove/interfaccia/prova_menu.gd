@@ -142,6 +142,19 @@ func prova_il_libretto_del_pilota() -> void:
 	var testo: String = _scritte(m.sopra)
 	for atteso: String in ["PILOT RECORD", "LIEUTENANT (J.G.)", "ASIATIC-PACIFIC CAMPAIGN MEDAL", "\n6\n"]:
 		verifica(testo.contains(atteso), "nel libretto manca %s" % atteso.strip_edges())
+	verifica(not testo.contains("YOUR SQUADRON") and not testo.contains("IN MEMORIAM"), "senza compagni niente titoli vuoti")
+	m.indietro()
+	var c: Dictionary = Archivio.conto().leggi_carriera()
+	c["squadra"] = [{"id": 1, "n": "J. NOVAK", "a": 3, "v": 4, "s": 2, "r": 0}, {"id": 2, "n": "R. WHITLOCK", "a": 1, "v": 1, "s": 1, "r": 2},
+		{"id": 3, "n": "W. SANTORO", "a": 4, "v": 3, "s": 0, "r": 0}]
+	Compagni.registro(c, Compagni.GIAPPONE)["squadra"] = [{"id": 1, "n": "H. ABE", "a": 0, "v": 1, "s": 0, "r": 0}]
+	Archivio.conto().scrivi_carriera(c)
+	m.apri_voce(&"pilota")
+	await fotogrammi(3)
+	testo = _scritte(m.sopra)
+	for atteso: String in ["YOUR SQUADRON\nW. SANTORO\nLIEUTENANT (J.G.)\n4 kills · 3 flights\nR. WHITLOCK\nENSIGN\n1 kill · 1 flight\nWounded: back in 2 flights",
+			"YOUR SQUADRON · JAPANESE SIDE\nH. ABE\nENSIGN\n0 kills · 1 flight", "IN MEMORIAM\nJ. NOVAK\n3 kills · 4 flights"]:
+		verifica(testo.contains(atteso), "nel libretto manca «%s»: %s" % [atteso, testo])
 	dopo(v)
 
 
