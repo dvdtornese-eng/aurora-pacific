@@ -29,10 +29,19 @@ uniform vec4 taglio0;
 uniform vec4 taglio1;
 uniform vec4 taglio2;
 
+#ifdef NEL_BROWSER
+// sabbia, detriti ed erba sono grana quasi uniforme: senza anisotropia a occhio non cambia e il terreno degli atolli
+// costa circa il 10% in meno (misurato in Chromium, non su un iPhone). La macchia la tiene, come le maschere: senza,
+// i bordi visti radenti si impastano
+uniform sampler2D t_sabbia : source_color, filter_linear_mipmap;
+uniform sampler2D t_detriti : source_color, filter_linear_mipmap;
+uniform sampler2D t_erba : source_color, filter_linear_mipmap;
+#else
 uniform sampler2D t_sabbia : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D n_sabbia : hint_normal, filter_linear_mipmap;
 uniform sampler2D t_detriti : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_erba : source_color, filter_linear_mipmap_anisotropic;
+#endif
+uniform sampler2D n_sabbia : hint_normal, filter_linear_mipmap;
 uniform sampler2D t_macchia : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_rumore : filter_linear_mipmap;
 
