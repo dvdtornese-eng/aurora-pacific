@@ -1,0 +1,147 @@
+{
+ "id": "tbf",
+ "categoria": "aereo",
+ "nome": "Grumman TBF-1 Avenger",
+ "versione": 1,
+ "misure": [
+  16.51,
+  4.0,
+  12.61
+ ],
+ "scatola": [
+  [
+   -8.255,
+   -1.505,
+   -4.191
+  ],
+  [
+   8.255,
+   2.496,
+   8.415
+  ]
+ ],
+ "scena": "res://mezzi/aerei/tbf/tbf.tscn",
+ "dal": "1942-06-01",
+ "al": "1945-12-31",
+ "licenza": "meshy",
+ "tettuccio": "opaco",
+ "uso": "giocatore e gregari: silurante della Marina, da Midway in poi",
+ "lontano_da": 425,
+ "elica_raggio": 1.99,
+ "elica_pale": 3,
+ "punti": {
+  "bocche": [
+   [
+    0.33,
+    0.73,
+    -3.35
+   ]
+  ],
+  "scarichi": [
+   [
+    0.72,
+    -0.45,
+    -2.3
+   ],
+   [
+    -0.72,
+    -0.45,
+    -2.3
+   ]
+  ],
+  "luci": [
+   [
+    8.2,
+    0.15,
+    0
+   ],
+   [
+    -8.2,
+    0.15,
+    0
+   ],
+   [
+    0,
+    -0.35,
+    8.0
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.25,
+    -0.3
+   ],
+   [
+    3.2,
+    -0.45,
+    0.2
+   ],
+   [
+    -3.2,
+    -0.45,
+    0.2
+   ]
+  ],
+  "dorso": [
+   [
+    0.45,
+    1.6,
+    4.6
+   ]
+  ],
+  "ala": [
+   [
+    4.5,
+    1.0,
+    1.9
+   ]
+  ],
+  "muso": [
+   [
+    0,
+    1.5,
+    -1.9
+   ]
+  ],
+  "coda": [
+   [
+    0,
+    2.6,
+    9.4
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    -0.04,
+    -3.76
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il tettuccio e la torretta sono opachi: l'equipaggio non si vede.",
+  "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
+  "Il vano del siluro è disegnato, non si apre: il siluro si stacca da «carichi» 0, sotto la pancia."
+ ],
+ "carrello": "non modellato: vola sempre con le ruote dentro",
+ "materiali": [
+  "vernice"
+ ],
+ "triangoli": {
+  "vicino": 47897,
+  "lontano": 2600
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "8-T-1",
+   "centro": [
+    3.95,
+    -0.08
+   ],
+   "misura": 0.95
+  }
+ ]
+}

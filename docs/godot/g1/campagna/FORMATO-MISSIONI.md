@@ -26,6 +26,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | `campagna.json` | Le 80 schede: storia, fonti, briefing, obiettivi in parole |
 | `missioni/<id>.json` | Una missione giocabile. Passa intera a `Battaglia.prepara(dati, seme)` |
 | `testi/<id>.json` | Tutti i suoi testi: chiave, inglese, italiano, chi parla |
+| `testi/comune.json` | I testi che valgono in ogni missione, nelle sette lingue: le risposte via radio agli ordini del giocatore, due varianti ciascuna (`comune.radio.ordine_1` e `comune.radio.ordine_1_b`, nell'ordine del tasto) |
 | `filmati/<id>.json` | La sua sequenza d'apertura |
 | `filmati.json` | Il trailer |
 | `formato.json` | Il vocabolario: condizioni, azioni e compiti ammessi, con i loro campi |
@@ -54,8 +55,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |
 | `regole.siluri_difettosi` | vero: il siluro del giocatore che arriva a segno non scoppia (evento `SILURO_A_SEGNO`, danno zero) |
 | `ripiego_modelli` | modello da usare finché quello giusto non c'è (`f4f` diventa `f6f`); vale per aerei e navi. Deve puntare a un modello che esiste in `godot/mezzi/`, se no il controllo si ferma; se non c'è niente di somigliante non si mette, e la missione resta fuori dal menu |
-| `punti` | luoghi con un nome |
-| `giocatore`, `gruppi` | chi vola: `tipo`, `parte`, `ruolo`, `quanti`, `formazione` (i nomi di `Formazione.crea`), `esperienza` (i nomi di `ProfiliIA`), partenza (`pos` e `rotta`, oppure `accanto` a un altro), `velocita`, `carico`, `compito`. Con `in_attesa`: vero entra solo con l'azione `entra` |
+| `punti` | luoghi con un nome. `partenza` c'è sempre, senza scriverlo: è dove il giocatore ha cominciato |
+| `giocatore`, `gruppi` | chi vola: `tipo`, `parte`, `ruolo`, `quanti`, `formazione` (i nomi di `Formazione.crea`), `esperienza` (i nomi di `ProfiliIA`), partenza (`pos` e `rotta`, oppure `accanto` a un altro), `velocita`, `carico`, `compito`. Con `in_attesa`: vero entra solo con l'azione `entra`. I caccia dalla parte del giocatore ascoltano i suoi ordini (`COVER`, `ATTACK`, `FORM UP`, `MY TARGET`, `BREAK`, `GO HOME`); chi fa strada o recita una scena ha `obbedisce`: falso, e il controllo lo pretende per chi segue una rotta, pattuglia, scappa o cade per la storia |
 | `navi` | chi naviga: `id`, `tipo`, `classe`, `parte`, `pos` (y zero), `rotta`, `nodi`, `compito` `naviga`, e se serve `resiste`: quante bombe regge prima di affondare (senza, non affonda). Se i colpi che la fanno cadere arrivano nello stesso passo, `NAVE_AFFONDA` dice `esplosa`. Il loro `id` vale ovunque i campi dicono «gruppo», «luogo» o «bersaglio» |
 | `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. Chi può essere mitragliato dice anche `raffiche_per_cadere`: quante passate a segno regge. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
 | `contraerea` | batterie: ferme finché un innesco non le accende. Hanno `pos` se stanno a terra, `nave` se stanno a bordo: allora si muovono con lei e tacciono se affonda. Con `spara_a_tutti`: vero mirano a chiunque voli nella loro portata, compreso il giocatore: è la contraerea nel panico |
@@ -104,7 +105,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `punta` | `chi` gruppo, `verso` luogo, `entro_gradi?` numero, `oltre_gradi?` numero, `lato?` sinistra o destra | l'angolo sul piano fra dove sta andando e quel posto rispetta la soglia; con «lato» conta solo se il posto è da quella parte. È la voce che dice «vieni a destra» | op3-m2 |
 | `nascosto` | `chi` gruppo, `secondi` numero | è dentro una nuvola da tanti secondi di fila | op3-m2 |
 | `evento` | `evento` evento, `chi?` gruppo, `da?` gruppo, `nome?` testo, `almeno` numero | quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici | op3-m2 |
-| `a_terra` | `chi` gruppo, `dove` testo | è fermo su quella pista o su quel ponte. Mai nelle missioni d'aria | atto 1 |
+| `a_terra` | `chi` gruppo, `dove` luogo | è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria | op1-s1 |
 
 <!-- fine:condizioni -->
 
@@ -176,7 +177,12 @@ L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio
 
 `prova-a-secco.mjs` muove gruppi e navi lungo le rotte, fa correre siluri e bombe, finge i duelli e fa giocare alcuni giocatori finti. Come gioca ognuno sta in `godot/strumenti/campagna/copioni/<id>.mjs`, uno per missione: chi sgancia da troppo lontano, chi viene abbattuto, chi perde il compagno. Ogni obiettivo deve riuscire almeno a uno di loro, e se il copione elenca `risposte`, a ogni domanda fatta alla radio deve rispondere una voce sola. Con `attesi` il copione dice quale obiettivo deve riuscire e quale fallire a un certo giocatore finto: è il modo di provare che il gesto della missione conta davvero. Con `tacciono` dice quali inneschi non devono scattare a un certo giocatore: così la radio non chiede di tornare a chi è già tornato. `dietro` dice a quali gruppi un giocatore finto si mette in coda, `a_segno` quante bombe colpiscono se arrivano in tanti aerei, `feriti` chi è già danneggiato. A chi non fa niente non riesce nessun obiettivo. Dice che la storia sta in piedi, che ogni battuta prima o poi si sente, che la radio non si accavalla e non tace troppo, che si vince e si perde quando si deve. **Non** dice se è divertente né se un duello dura così. Va rifatta in volo, su iPhone, appena c'è la `Battaglia`.
 
-`gioca_vero.tscn` gioca la stessa missione nel motore vero, senza grafica: `godot --headless --path godot res://prove/campagna/gioca_vero.tscn -- --missione=op3-m1 --bravura=0.6 --seme=1 --ascolta=salva_tre:zero_b,difendi:kate,difendi:val --radio`. Il pilota finto va ad aiutare chi lo chiama alla radio (`ascolta`: obiettivo e gruppo da cacciare, in ordine). Dice esito, chi cade e di che cosa, le battute rimaste mute perché chi doveva dirle è già caduto e i silenzi oltre 35 secondi. Vale solo per le missioni di un formato che la `Battaglia` sa già giocare.
+`gioca_vero.tscn` gioca la stessa missione nel motore vero, senza grafica, in due modi.
+
+- **Con il copione della prova a secco**, così i due racconti si confrontano: `node godot/strumenti/campagna/piani.mjs > /tmp/piani.json`, poi `godot --headless --path godot res://prove/campagna/gioca_vero.tscn -- --missione=op1-m2 --copione=medio --piani=/tmp/piani.json --radio`. `PilotaCopione` esegue i passi del copione con i comandi, le armi e le bombe veri e alla fine il programma scrive che cosa è scattato in più o in meno rispetto alla prova a secco, di quanto le bombe hanno mancato e i silenzi. `--cambia=tbd:tbf,p40:f4f` mette un aereo al posto di uno che il motore non ha ancora; `--ogni=10` dice dove sta ciascuno ogni dieci secondi. Un pilota finto è più goffo di una persona: conta che la storia vada come deve, non quante stelle prende.
+- **Con un pilota che va da chi chiama alla radio**: `--missione=op3-m1 --bravura=0.6 --seme=1 --ascolta=salva_tre:zero_b,difendi:kate,difendi:val --radio` (`ascolta`: obiettivo e gruppo da cacciare, in ordine).
+
+Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva dirle è già caduto. Vale solo per le missioni di un formato che la `Battaglia` sa già giocare. Nel motore vero gli aerei virano larghi e tutto dura un po' di più: le battute che servono solo lì, per riempire un'attesa che a secco non c'è, si elencano nel copione sotto `solo_vero`.
 
 ## 11. Aggiungere una missione
 

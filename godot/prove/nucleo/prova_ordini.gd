@@ -50,3 +50,28 @@ func prova_la_missione_puo_dire_di_no() -> void:
 	var b: Battaglia = _apri(_missione([g]))
 	uguale(b.gregari_in_ascolto(), 0, "chi comanda non prende ordini")
 	verifica(not Ordini.dai(b, Ordini.Ordine.ATTACCA), "e l'ordine non parte")
+
+
+## chi riceve un ordine risponde: il più vicino, con due frasi a turno. Un ordine che nessuno sente lo dice il pilota
+func prova_la_radio_risponde() -> void:
+	var b: Battaglia = _con_due_nemici()
+	var dette: Array[String] = []
+	for o: Ordini.Ordine in [Ordini.Ordine.COPRIMI, Ordini.Ordine.COPRIMI, Ordini.Ordine.A_CASA, Ordini.Ordine.ATTACCA]:
+		b.eventi.clear()
+		_ordina(b, o)
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.RADIO and String(e.nome).begins_with("comune."):
+				dette.append(String(e.nome))
+				uguale(e.chi, b.giocatore.id if dette.size() == 4 else b.primo_di(&"rosso").id, "chi parla nella risposta %d" % dette.size())
+	uguale(dette, ["comune.radio.ordine_1", "comune.radio.ordine_1_b", "comune.radio.ordine_6", "comune.radio.nessuno_risponde_b"] as Array[String], "le risposte")
+	for d: String in dette:
+		verifica(Campagna.testo(StringName(d), &"it") != d and Campagna.testo(StringName(d), &"it") != "", d + " ha il suo testo")
+
+
+func prova_senza_bersaglio_davanti_non_risponde_a_vanvera() -> void:
+	var b: Battaglia = _con_due_nemici()
+	for id: StringName in [&"davanti", &"vicini"]:
+		for a: Mezzo in b.mezzi_di(id):
+			a.pos = Vector3(0.0, 3000.0, 3000.0)
+	_ordina(b, Ordini.Ordine.IL_MIO_BERSAGLIO)
+	verifica(not b.eventi.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.RADIO), "nessuna frase se davanti non c'è nessuno")

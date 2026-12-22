@@ -3,6 +3,7 @@
  "nome": "Mitsubishi G3M",
  "nazione": "Giappone",
  "volo": {
+  "carrello_s": 15,
   "nota": "maneggio e valori senza fonte: stime di gioco per analogia con b25 e g4m [DA VERIFICARE]; i dati di «storico» vincono",
   "motori": 2,
   "massa_combattimento_kg": 8000,
@@ -24,6 +25,16 @@
   "coppia": 0.02,
   "cd_freno": 0.02,
   "rollio_kmh_gradi": [[200, 18], [300, 24], [450, 14]]
+ },
+ "armamento": {
+  "nota": "G3M2 modello 22: 20 mm nella torretta dorsale fissa (tamburi da 60), 7,7 mm nella torretta dorsale a scomparsa e nelle due bolle dei fianchi; la quarta 7,7 della cabina non c'è. Posizioni stimate [DA VERIFICARE col modello]",
+  "gruppi": [],
+  "torrette": [
+   {"nome": "DORSAL CANNON", "arma": "tipo99_dif", "pos": [0, 1.15, 3.2], "asse": [0, 0.55, 1], "cos": 0.45, "canne": 1, "colpi": 60, "portata": 480},
+   {"nome": "DORSAL GUN", "arma": "tipo92", "pos": [0, 1.3, -0.6], "asse": [0, 1, -0.2], "cos": 0.15, "canne": 1, "colpi": 600, "portata": 480},
+   {"nome": "LEFT WINDOW GUN", "arma": "tipo92", "pos": [-0.9, 0.2, 3.9], "asse": [-1, -0.1, 0.55], "cos": 0.5, "canne": 1, "colpi": 600, "portata": 480},
+   {"nome": "RIGHT WINDOW GUN", "arma": "tipo92", "pos": [0.9, 0.2, 3.9], "asse": [1, -0.1, 0.55], "cos": 0.5, "canne": 1, "colpi": 600, "portata": 480}
+  ]
  },
  "sagoma": {
   "nota": "volumi del g4m portati alle misure del G3M [DA VERIFICARE col modello]",

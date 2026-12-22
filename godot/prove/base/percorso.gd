@@ -16,6 +16,7 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		_opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	Impostazioni.salva_su_disco = false
+	Risoluzione.viva = false
 	Impostazioni.scrivi("grafica/profilo", _opzioni.get("profilo", "mobile"))
 	if _opzioni.has("lingua"):
 		Impostazioni.scrivi("gioco/lingua", _opzioni["lingua"])
@@ -46,11 +47,17 @@ func _gioca() -> void:
 	var b: Battaglia = Sessione.partita as Battaglia
 	await _aspetta(5.0)
 	await _scatta("apertura")
+	while Sessione.comandi_fermi:                  # il filmato finisce da solo solo se passano i fotogrammi
+		await _aspetta(0.5)
 	Sessione.set_block_signals(true)
 	while b.storia.esito == &"" and b.secondi() < TETTO:
 		Sessione.un_passo()
 	Sessione.set_block_signals(false)
-	print("ESITO %s a %.0f s" % [b.storia.esito, b.secondi()])
+	Sessione._fine_detta = false                   # l'esito è uscito a segnali chiusi: al prossimo passo si ridice, e il gioco va al debriefing
+	var presi: PackedStringArray = []
+	for g: GruppoMissione in b.elenco:
+		presi.append("%s %d/%d" % [g.nome, g.vivi(), g.membri.size()])
+	print("ESITO %s a %.0f s · salute %.2f · %s" % [b.storia.esito, b.secondi(), b.giocatore.salute, " ".join(presi)])
 	while _principale.scena != &"debriefing" and b.secondi() < TETTO + 60.0:
 		await _aspetta(1.0)
 	await _aspetta(1.0)
@@ -59,11 +66,13 @@ func _gioca() -> void:
 	await _scatta("debriefing-pieno")
 
 
-## lascia passare del tempo di gioco senza disegnare
+## lascia passare del tempo di gioco senza disegnare. Si spegne la vista: con render_loop_enabled Godot disegna lo stesso, se c'è qualcosa
+## da aggiornare, e gli ultimi 16 secondi della missione duravano sei minuti
 func _aspetta(secondi: float) -> void:
-	RenderingServer.render_loop_enabled = false
+	var vista: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_active(vista, false)
 	await get_tree().create_timer(secondi).timeout
-	RenderingServer.render_loop_enabled = true
+	RenderingServer.viewport_set_active(vista, true)
 
 
 func _scatta(tappa: String) -> void:

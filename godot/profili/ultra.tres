@@ -6,6 +6,7 @@
 script = ExtResource("1")
 nome = &"ultra"
 scala_3d = 1.0
+scala_minima = 0.67
 fps_obiettivo = 60
 antialias = 3
 renderer = &"forward_plus"

@@ -1,6 +1,6 @@
 // Il controllo delle missioni si controlla così: si rompe una copia della missione in un modo solo e si guarda se se ne accorge.
 // Uso: node godot/strumenti/campagna/prova-controlli.mjs   (esce con 1 se un guasto passa inosservato)
-import { controllaApertura, controllaMissione, leggi } from './missione.mjs';
+import { controllaApertura, controllaComuni, controllaMissione, leggi } from './missione.mjs';
 import { verifica } from './prova-a-secco.mjs';
 
 const operazioni = leggi('campagna.json').operazioni;
@@ -15,6 +15,9 @@ const GUASTI = { 'op1-m1': {
   'chi non fa niente vince a tempo': m => { innesco(m, 'rompono').se.di[0] = { tipo: 'dopo', innesco: 'veloce', secondi: 60 }; },
   'nessuno risponde alla torre': m => { innesco(m, 'siamo_tre').se.di[1].stato = 'fallito'; },
   'file troppo fragili': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 2; },
+  'chi fa strada ascolta gli ordini': m => { delete gruppo(m, 'capo').obbedisce; },
+  'un nemico che non obbedisce': m => { m.gruppi.find(g => g.parte === 'giappone').obbedisce = false; },
+  'un punto con il nome della partenza': m => { m.punti.partenza = [0, 0]; },
 }, 'op1-m2': {
   'cosa del formato 3 in una missione del formato 2': m => { m.contraerea[0].spara_a_tutti = true; },
   'velocità chiesta in una missione del formato 2': m => { innesco(m, 'dove_sei').se.di[1] = { tipo: 'velocita', chi: 'giocatore', almeno: 90 }; },
@@ -143,6 +146,14 @@ function guai(id, rompi) {
   return fermi.length ? fermi : verifica(m, t, scheda).guai;
 }
 const prove = Object.entries(GUASTI).flatMap(([id, guasti]) => Object.entries(guasti).map(([nome, rompi]) => [id, nome, rompi]));
+const COMUNI = {
+  'un ordine senza seconda variante': c => { delete c.testi['comune.radio.ordine_4_b']; },
+  'una risposta senza portoghese': c => { delete c.testi['comune.radio.ordine_2'].pt; },
+  'una risposta lunga come un discorso': c => { c.testi['comune.radio.ordine_6'].it = 'Va bene, allora io adesso rientro alla base e tu resta pure qui finché vuoi.'; },
+  'una risposta a un ordine che non c\'è': c => { c.testi['comune.radio.ordine_7'] = c.testi['comune.radio.ordine_1']; },
+};
+const comuni = rompi => { const c = leggi('testi/comune.json'); rompi(c); return controllaComuni(c); };
 const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
+sani.push(...comuni(() => {})); sfuggiti.push(...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
 if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
-console.log(`MISSIONI, controlli: PASS · ${prove.length} guasti messi apposta, tutti trovati`);
+console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length} guasti messi apposta, tutti trovati`);

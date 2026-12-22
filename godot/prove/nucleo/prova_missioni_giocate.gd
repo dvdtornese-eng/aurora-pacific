@@ -1,30 +1,6 @@
-extends Prova
+extends "res://prove/nucleo/base_giocate.gd"
 ## Le missioni giocate dall'inizio alla fine senza grafica, con un pilota automatico che usa gli stessi comandi di una mano vera:
 ## chi gioca bene vince, chi non fa niente perde, nel tempo previsto e dentro il costo per passo.
-
-const COSTO_MASSIMO: float = 4.0     ## ms a passo in media sulla macchina delle prove (qui 1,2): oltre, qualcosa si è rotto
-
-
-func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "medio", nave: StringName = &"", poi: StringName = &"") -> Battaglia:
-	var dati: Dictionary = Campagna.missione(id).duplicate(true)
-	dati["difficolta"] = difficolta
-	var b: Battaglia = Battaglia.new()
-	b.prepara(dati, seme)
-	var chi: PilotaFinto = PilotaFinto.new()
-	chi.bravura = bravura
-	chi.nave = nave
-	chi.poi = poi
-	var inizio: int = Time.get_ticks_usec()
-	while not b.finita and b.secondi() < 600.0:
-		b.eventi.clear()
-		b.passo(chi.decidi(b))
-		b.passo_n += 1
-	var costo: float = (Time.get_ticks_usec() - inizio) * 0.001 / b.passo_n
-	nota("%s, bravura %.1f, seme %d: %s in %.0f s, stelle %s, %.2f ms a passo" % [id, bravura, seme, b.esito, b.secondi(), b.storia.stelle(b), costo])
-	verifica(b.finita, "%s finisce" % id)
-	verifica(costo < COSTO_MASSIMO, "%s costa %.2f ms a passo" % [id, costo])
-	return b
-
 
 func prova_midway_chi_gioca_bene_vince() -> void:
 	var b: Battaglia = _gioca(&"op3-m1", 0.6, 1)

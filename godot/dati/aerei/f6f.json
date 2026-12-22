@@ -3,6 +3,7 @@
  "nome": "Grumman F6F-5 Hellcat",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 10,
   "motori": 1,
   "massa_combattimento_kg": 5779,
   "superficie_alare_m2": 31.03,
@@ -153,6 +154,7 @@
   "origine": {"muso_z": -3.13, "da": "modello del gioco"}
  },
  "storico": {
+  "carrello_s": {"v": 10, "fonte": "AN01_85FB1", "note": "tempo della discesa d'emergenza ad aria; quello normale non è scritto [DA VERIFICARE]"},
   "variante": "F6F-5, motore R-2800-10W, combattimento senza carichi",
   "massa_combattimento_kg": {"v": 5779, "fonte": "SAC_F6F5"},
   "massa_vuoto_kg": {"v": 4190, "fonte": "SAC_F6F5"},

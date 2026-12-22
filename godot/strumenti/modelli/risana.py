@@ -195,11 +195,6 @@ def unisci(pezzi):
 
 # ------------------------------------------------------------------ texture
 
-def linea(d, mezza, px):
-    """copertura 0..1 di una riga larga 2·mezza alla distanza d, anche se è più sottile di un punto"""
-    return np.clip((mezza - np.abs(d)) / px + .5, 0, 1) * min(1, 2 * mezza / px + .35)
-
-
 def dipingi(o, nomi, r, lato):
     ids = o.data.attributes.new('pezzo', 'FLOAT_COLOR', 'CORNER')
     k = np.empty(len(o.data.polygons), np.int32)
@@ -219,31 +214,9 @@ def dipingi(o, nomi, r, lato):
     B.di(f'texture: {px * 1000:.1f} mm per punto')
     col = np.broadcast_to(B.srgb(BASE), (lato, lato, 3)).copy()
     ruv, met = np.full((lato, lato), .55, np.float32), np.zeros((lato, lato), np.float32)
-    alto, riga, chiodi = (np.zeros((lato, lato), np.float32) for _ in range(3))
-    tono = np.ones((lato, lato), np.float32)
+    alto = np.zeros((lato, lato), np.float32)
     ax = np.abs(p[..., 0])
-    C = r.get('corda')
-    corda = None
-    if C:
-        da, a = np.interp(ax, C['x'], C['davanti']), np.interp(ax, C['x'], C['dietro'])
-        corda = (p[..., 2] - da) / (a - da)
-    for i, g in enumerate(r.get('linee', [])):
-        w = L._dove({**g.get('dove', {}), 'sfuma': .004}, p, n)
-        if 'pezzo' in g:
-            w = w * np.isin(quale, [nomi.index(x) for x in g['pezzo']])
-        asse = g['asse']
-        v = corda * (a - da) if asse == 'corda' else ax if asse == 'x' else p[..., 'xyz'.index(asse)]
-        lungo = p[..., 2] if asse == 'x' else ax if asse == 'corda' else (p[..., 1] + ax if asse == 'z' else p[..., 2])
-        cella = np.zeros((lato, lato), np.float32)
-        for u in g['linee']:
-            t = u * (a - da) if asse == 'corda' else u
-            d = v - t
-            cella += d > 0
-            l = linea(d, .0025, px) * w
-            riga = np.maximum(riga, l)
-            for s in (-.016, .016):                               # chiodi ai due lati del giunto, uno ogni 4 centimetri
-                chiodi = np.maximum(chiodi, linea(d - s, .003, px) * (np.abs((lungo / .04) % 1 - .5) < .22) * w)
-        tono *= 1 + (((np.sin(cella * 12.9898 + i * 78.233) * 43758.5453) % 1) - .5) * .07 * w
+    riga, chiodi, _, tono = L.giunti(p, n, px, r.get('linee', []), r.get('corda'), quale, nomi)
     alto -= riga * .0012 - chiodi * .0005
     # sporco che corre all'indietro, macchie larghe, giunti più scuri
     corre = B.rumore(p, [.05, .05, .9], 3) * .6 + B.rumore(p, [.018, .018, .4], 4) * .4
@@ -280,9 +253,9 @@ def dipingi(o, nomi, r, lato):
         for asse, val in V['montanti'].items():
             for u in val:
                 d = (ax if asse == 'x' else p[..., 'xyz'.index(asse)]) - u
-                telaio = np.maximum(telaio, linea(d, V['mezza'], px))
+                telaio = np.maximum(telaio, L.linea(d, V['mezza'], px))
         dav = p[..., 1] - np.interp(p[..., 2], V['davanzale']['z'], V['davanzale']['y'])
-        telaio = np.maximum(telaio, linea(dav, V['mezza'], px))
+        telaio = np.maximum(telaio, L.linea(dav, V['mezza'], px))
         w = L.ndimage.gaussian_filter(k.astype(np.float32), .6) * (1 - telaio)
         fondo = B.srgb(V.get('tinta', '#4c5160')) * (.75 + .5 * B.rumore(p, [.3, .25, .5], 11))[..., None]
         col += (fondo - col) * w[..., None]

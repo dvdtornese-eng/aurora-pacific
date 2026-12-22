@@ -3,6 +3,7 @@
  "nome": "Mitsubishi G4M1",
  "nazione": "Giappone",
  "volo": {
+  "carrello_s": 15,
   "motori": 2,
   "massa_combattimento_kg": 9500,
   "superficie_alare_m2": 78.13,
@@ -25,18 +26,20 @@
   "rollio_kmh_gradi": [[200, 18], [300, 26], [450, 15]]
  },
  "armamento": {
+  "nota": "modello 11 (1941-42): 7,7 mm nel muso, sul dorso e nei due fianchi, un cannone da 20 solo in coda; il 20 mm dorsale arriva col modello 22",
   "gruppi": [],
   "torrette": [
    {
-    "nome": "DORSAL TURRET",
-    "arma": "tipo99_dif",
+    "nome": "DORSAL GUN",
+    "arma": "tipo92",
     "pos": [0, 1.85, 0.85],
     "asse": [0, 1, 0.35],
     "cos": 0.15,
     "canne": 1,
-    "colpi": 300,
+    "colpi": 600,
     "portata": 480
    },
+   {"nome": "NOSE GUN", "arma": "tipo92", "pos": [0, -0.1, -7.2], "asse": [0, 0, -1], "cos": 0.7, "canne": 1, "colpi": 600, "portata": 480},
    {"nome": "TAIL CANNON", "arma": "tipo99_dif", "pos": [0, 0.3, 12.31], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 1, "colpi": 300, "portata": 480},
    {
     "nome": "LEFT WINDOW GUN",

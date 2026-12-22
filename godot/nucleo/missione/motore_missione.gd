@@ -92,6 +92,14 @@ func _annuncia(o: Dictionary, come: float, b: Battaglia) -> void:
 	e.forza = come
 
 
+## quanti obiettivi di un genere (principale, dinamico) sono riusciti
+func riusciti(genere: String) -> int:
+	var n: int = 0
+	for o: Dictionary in dati.get("obiettivi", []):
+		n += int(o["genere"] == genere and stati.get(o["id"], &"") == &"riuscito")
+	return n
+
+
 ## le tre stelle: contano solo con la vittoria
 func stelle(b: Battaglia) -> Array[bool]:
 	var s: Array[bool] = []
@@ -322,9 +330,9 @@ func _radio(a: Dictionary, giro: int, b: Battaglia) -> void:
 	var chi: Mezzo = null
 	if a.has("da"):
 		var suoi: Array[Mezzo] = b.mezzi_di(StringName(a["da"]))
-		if suoi.is_empty():
+		if suoi.is_empty() and b.vivi(StringName(a["da"])) == 0:
 			return
-		chi = suoi[0]
+		chi = suoi[0] if not suoi.is_empty() else null      # chi è già tornato a casa parla lo stesso: tace solo chi è caduto
 	var battute: Array[StringName] = Campagna.battute(a)
 	var e: Evento = b.evento(Evento.Tipo.RADIO, chi.pos if chi != null else b.giocatore.pos, chi.id if chi != null else -1)
 	e.nome = battute[giro % battute.size()]

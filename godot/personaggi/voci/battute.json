@@ -1,5 +1,6 @@
 {
  "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in quali lingue è recitata e con quale voce di Kokoro. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi) e voci.py li ricopia da lì. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. Dopo una modifica: strumenti/personaggi/LEGGIMI.md, «Aggiungere una battuta».",
+ "da_registrare": ["op3-m3.radio.quaranta"],
  "battute": {
   "op3-m1_briefing": {
    "testo": "op3-m1.briefing",

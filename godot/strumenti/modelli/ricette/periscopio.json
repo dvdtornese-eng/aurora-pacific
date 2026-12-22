@@ -1,0 +1,94 @@
+{
+ "id": "periscopio",
+ "categoria": "nave",
+ "nome": "Periscopio di un sommergibile giapponese classe I",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Ciò che si vede di un sommergibile immerso: missione op1-s2.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "ritaglio": {
+   "x": [
+    -0.01,
+    0.02
+   ],
+   "y": [
+    -0.295,
+    -0.262
+   ],
+   "z": [
+    -0.05,
+    0.12
+   ]
+  },
+  "dritto": true,
+  "togli": [
+   {
+    "z": [
+     -1,
+     0.012
+    ]
+   }
+  ]
+ },
+ "scala": 54.0,
+ "quota": -3.0,
+ "triangoli": {
+  "vicino": 300,
+  "lontano": 40
+ },
+ "texture": {
+  "vicino": 256,
+  "lontano": 32
+ },
+ "lontano_da": 300,
+ "sporge": 0.02,
+ "raggio": 0.4,
+ "ombra_m": 0.5,
+ "lontano_cuoci": [
+  0.05,
+  0.3
+ ],
+ "scheda": {
+  "pescaggio": 3.0
+ },
+ "livrea": {
+  "chiaro": 1,
+  "dettaglio": 0.4,
+  "zone": [
+   {
+    "colore": "#4E5553",
+    "ruvido": 0.5,
+    "metallo": 0.3
+   }
+  ],
+  "colature": "#3A3A36",
+  "sabbia": "#4E5553"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Sommergibile I-15 tipo B1», fatto con Meshy sull'account di Davide il 18/12/2026: uno dei suoi periscopi",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): staccato dal sommergibile, misura vera, texture nuove."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "È il solo tubo, rastremato: la testa con la lente non ha dettaglio."
+ ],
+ "fonti": {
+  "misure": "in scala con il sommergibile lungo 108,7 m [DA VERIFICARE]"
+ },
+ "leviga": 2
+}
