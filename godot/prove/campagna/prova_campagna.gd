@@ -44,7 +44,7 @@ func prova_risposte_agli_ordini() -> void:
 	var chiavi: Array[StringName] = []
 	for n: int in ComandiGiocatore.ORDINI.size():
 		chiavi.append(StringName("comune.radio.ordine_%d" % (n + 1)))
-	chiavi.append(&"comune.radio.nessuno_risponde")
+	chiavi.append_array([&"comune.radio.nessuno_risponde", &"comune.radio.niente_bersaglio"])
 	for chiave: StringName in chiavi:
 		for variante: StringName in [chiave, StringName(String(chiave) + "_b")] as Array[StringName]:
 			var sentite: Dictionary[String, bool] = {}
@@ -112,6 +112,7 @@ func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op1-m3", [&"sbd", &"sbd", &"sbd", &"sbd"], 7)
 	_soggetti(&"op1-m4", [&"lexington", &"f4f", &"g4m", &"f4f", &"f4f"], 16)
 	_soggetti(&"op1-s1", [&"sbd", &"sbd", &"patdoheny", &"sbd", &"sbd"], 2)
+	_soggetti(&"op1-g1", [&"g3m", &"a6m", &"a6m", &"g3m", &"a6m"], 21)
 	_soggetti(&"op1-s2", [&"enterprise", &"f4f", &"f4f", &"mccall", &"f4f"], 2)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
@@ -252,6 +253,30 @@ func prova_partenze_verso_oahu() -> void:
 	var forte: Dictionary = m["contraerea"][0]
 	var qui: Vector3 = (ford + (ewa - ford).slide(Vector3.UP).normalized() * sparano).slide(Vector3.UP)
 	verifica(qui.distance_to(Vector3(forte["pos"][0], 0, forte["pos"][1])) < float(forte["portata_m"]), "quando la radio dice «ci sparano» il forte arriva fin lì")
+
+
+## op1-g1: i bimotori dell'Esercito vengono incontro più bassi, i P-40 salgono da un lato e gli altri tre scendono dall'alto,
+## e l'inseguitore entra alle spalle del Tre: senza radio bisogna vederli dove il pensiero dice di guardare
+func prova_partenze_della_scorta() -> void:
+	var m: Dictionary = Campagna.missione(&"op1-g1")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var nell: Vector3 = Campagna.partenza(m, &"nell")
+	verifica(io.y - nell.y > 300.0 and io.distance_to(nell) < 800.0, "si comincia sopra i bombardieri, vicini")
+	verifica(Campagna.verso(Campagna.rotta(m, &"giocatore")).dot(Campagna.verso(Campagna.rotta(m, &"nell"))) > 0.99, "con la stessa rotta")
+	for id: StringName in [&"capo", &"tre"] as Array[StringName]:
+		verifica(Campagna.partenza(m, id).distance_to(io) < 120.0, "%s è abbastanza vicino da vederne i gesti" % id)
+	var esercito: Vector3 = Campagna.partenza(m, &"esercito")
+	verifica(esercito.y < nell.y - 500.0, "«più bassi»: i bimotori dell'Esercito stanno sotto")
+	verifica(Campagna.verso(Campagna.rotta(m, &"esercito")).dot(Campagna.verso(Campagna.rotta(m, &"nell"))) < -0.9, "«ci vengono incontro»")
+	verifica(Campagna.partenza(m, &"p40a").y < nell.y - 300.0, "«in salita»: i primi tre P-40 partono da sotto")
+	verifica(Campagna.partenza(m, &"p40b").y > nell.y + 300.0, "«già in alto»: gli altri tre partono da sopra")
+	for id: String in ["p40a", "quarto", "p40b"]:
+		verifica(Campagna.gruppo(m, StringName(id)).get("in_attesa", false), "%s: all'inizio il cielo è vuoto" % id)
+	var quarto: Dictionary = Campagna.gruppo(m, &"quarto")["compito"]
+	verifica(quarto["capo"] == "tre" and float(quarto["scarto"][0]) < -200.0, "l'inseguitore sta in coda al Tre, a tiro")
+	for g: Dictionary in m["gruppi"]:
+		if g["parte"] == "giappone" and g["ruolo"] == "caccia":
+			uguale(g.get("obbedisce", true), false, "%s: senza radio nessuno sente gli ordini" % g["id"])
 
 
 ## op1-s2: ciò che la radio indica sta davvero lì: la scia davanti al McCall, il ritorno davanti al Blue, i bimotori a dritta di prua
