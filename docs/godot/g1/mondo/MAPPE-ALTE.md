@@ -58,7 +58,8 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 
 - **Dove**: `isole/cuoci/case.py` legge le zone della mappa (città, officine, paesi, parchi, piste, acqua) e scrive `isole/dati/<id>/case.bin`,
   un isolato per riga e un bit per casa, sulla stessa griglia di vie dipinta sul terreno (`giappone.py`, `ISOLATO`). Solo le case, in meno di
-  un minuto: `isole/cuoci/case.py tokyo` (o `kanoya`). Una mappa nuova le ha se il suo file dichiara `CASE` e `case()`.
+  un minuto: `isole/cuoci/case.py tokyo` (o `kanoya`). Attorno ai bersagli a terra delle missioni non ne
+  mette: cambiata una missione su queste mappe, si rifà (`prova_bersagli_liberi` lo dice). Una mappa nuova le ha se il suo file dichiara `CASE` e `case()`.
 - **Come**: vicino il modello intero, poi la copia leggera casa per casa (nel .glb si chiama `<nome>_lontana` o `_lontano`), nei quartieri
   lontani un tetto solo per ogni fila di quattro. Distanze per profilo in `SCELTE` (browser: 120 m, 220 m, 1.500 m).
 - **Peso nel browser**: al peggio 529 mila triangoli e 71 ordini di disegno tutto attorno alla camera, circa un terzo sullo schermo; i tetti stanno in
