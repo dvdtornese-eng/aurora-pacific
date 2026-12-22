@@ -9,6 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -18,6 +19,7 @@ const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
 const numero = v => typeof v === 'number' && Number.isFinite(v);
+const piano = (a, b) => Math.hypot(a[0] - b[0], a.at(-1) - b.at(-1));
 const terna = v => Array.isArray(v) && v.length === 3 && v.every(numero);
 const lista = v => Array.isArray(v) ? v : [v];
 export const testoIntero = (t, lingua) => t?.frasi ? t.frasi.map(f => f[lingua] ?? '').join(' ') : t?.[lingua];
@@ -46,6 +48,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   function voce(genere, v, dove, navale) {
     const def = FORMATO[genere][v?.tipo];
     if (!def) return no(dove, `«${v?.tipo}» non è fra ${genere}`);
+    if ((VERSIONE[def.dal] ?? 1) > m.formato) no(dove, `«${v.tipo}» c'è dal formato ${VERSIONE[def.dal]}, la missione dichiara il ${m.formato}`);
     const campi = new Map(Object.entries(def.campi).map(([k, t]) => [k.replace('?', ''), { t, facoltativo: k.endsWith('?') }]));
     for (const k of Object.keys(v)) if (k !== 'tipo' && !campi.has(k)) no(dove, `${v.tipo}: campo «${k}» sconosciuto`);
     for (const [k, { t, facoltativo }] of campi) {
@@ -60,6 +63,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
+    if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }
     if (Array.isArray(v.bersagli) && v.aerei_per_bersaglio) {
       const g = [...gruppi.values()].find(x => x.compito === v);
       if (g && v.bersagli.length * v.aerei_per_bersaglio !== g.quanti) no(dove, `${g.quanti} aerei non si dividono su ${v.bersagli.length} bersagli`);
@@ -79,7 +83,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
     else if (!g.accanto || !gruppi.get(g.accanto.a)?.pos || !terna(g.accanto.scarto)) no(dove, 'manca il punto di partenza');
-    if (id === 'giocatore') continue;
+    if (g.pos && piano(g.pos, m.giocatore.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
+    if (id === 'giocatore') { if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso'); continue; }
     if (!FORMAZIONI.includes(g.formazione) || !ESPERIENZE.includes(g.esperienza) || !(g.quanti >= 1)) no(dove, 'formazione, esperienza o numero');
     voce('compiti', g.compito, dove, false);
   }
@@ -94,6 +99,13 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const [n, p] of Object.entries(m.punti)) dentro(p, `punto ${n}`, 6000);
   for (const b of m.bersagli) dentro(b.pos, b.id);
   for (const c of m.contraerea) if (c.nave ? !navi.has(c.nave) || c.pos : !c.pos) no(c.id, 'una batteria sta su una nave che esiste o in un posto a terra'); else if (c.pos) dentro(c.pos, c.id);
+  for (const c of m.contraerea) if (c.spara_a_tutti !== undefined && c.spara_a_tutti !== true) no(c.id, '«spara_a_tutti» è vero oppure non c\'è');
+  const q = m.ambiente, scarto_h = ((q.fuso - q.lon / 15 + 36) % 24) - 12;      // da qui il cielo calcola il sole vero di quel giorno
+  if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
+  if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
+  const nuovi = [m.giocatore.armi_cariche, m.ambiente.suolo_m, ...m.bersagli.map(b => b.raffiche_per_cadere), ...m.contraerea.map(c => c.spara_a_tutti)];
+  if (m.formato < 3 && nuovi.some(x => x !== undefined)) no('formato', 'usa campi nati con il formato 3');
+  if (!(Number.isInteger(m.formato) && m.formato >= 1 && m.formato <= FORMATO.versione)) no('formato', `versione ${m.formato} sconosciuta`);
   for (const id of navi.keys()) if (gruppi.has(id) || bersagli.has(id)) no('nomi', `«${id}» è usato due volte`);
   if (gruppi.size !== m.gruppi.length + 1 || inneschi.size !== m.inneschi.length || obiettivi.size !== m.obiettivi.length || bersagli.size !== m.bersagli.length) no('nomi', 'un id è ripetuto');
 
@@ -180,6 +192,7 @@ export function controllaApertura(m, f) {
     if (!x.in_piedi) no(`${nome}: manca la versione per il telefono in piedi`);
     if (!soggetto || (x.guarda_chi && !altro)) return no(`${nome}: soggetto che non c'è`);
     if (x.camera !== 'legata') return;
+    for (const v of [x, { ...x, ...x.in_piedi }]) for (const [k, p] of [[0, v.da], [1, v.a ?? v.da]]) if (soggetto.nodi === undefined && dove(soggetto, quando_s[k])[1] + p[1] < (m.ambiente.suolo_m ?? 0) + 1.5) no(`${nome}: camera sotto terra`);
     // il soggetto è l'origine; l'altro mezzo sta dove l'avranno portato rotta e velocità in quel momento
     const mira = k => { if (!altro) return null; const [a, b] = [dove(soggetto, quando_s[k]), dove(altro, quando_s[k])], [fx, fz] = verso(soggetto), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; return [d[2] * fx - d[0] * fz, d[1], -(d[0] * fx + d[2] * fz)]; };
     for (const [schermo, aspetto, v] of [['di lato', 844 / 390, x], ['4:3', 4 / 3, x], ['in piedi', 390 / 844, { ...x, ...x.in_piedi }]]) for (const [quando, k] of [['inizio', 0], ['fine', 1]]) {
@@ -193,7 +206,7 @@ export function controllaApertura(m, f) {
 
 const soglia = (n, c) => (c.almeno === undefined || n >= c.almeno) && (c.al_massimo === undefined || n <= c.al_massimo);
 
-/** Valutatore di riferimento. `s` è lo stato visto dalla missione: funzioni t, scattato, vivi, attivi, ordigni, caduti, distanza, quota, punta, nascosto, eventi, in_piedi, salute, obiettivo, esito, fase. */
+/** Valutatore di riferimento. `s` è lo stato visto dalla missione: funzioni t, scattato, vivi, attivi, ordigni, caduti, distanza, quota, velocita, punta, nascosto, inseguito, osservato, carrello, eventi, in_piedi, salute, obiettivo, esito, fase. */
 export function vera(c, s) {
   const somma = (f, ids) => lista(ids).reduce((n, g) => n + f(g), 0);
   switch (c.tipo) {
@@ -209,8 +222,12 @@ export function vera(c, s) {
     case 'obiettivo': return s.obiettivo(c.id) === c.stato;
     case 'esito': return s.esito === c.stato;
     case 'quota': { const q = s.quota(c.chi); return Number.isFinite(q) && (c.sotto_m === undefined || q < c.sotto_m) && (c.sopra_m === undefined || q > c.sopra_m); }
+    case 'velocita': return soglia(s.velocita(c.chi), c);
     case 'punta': { const a = s.punta(c.chi, c.verso); return Number.isFinite(a) && (c.entro_gradi === undefined || Math.abs(a) <= c.entro_gradi) && (c.oltre_gradi === undefined || Math.abs(a) > c.oltre_gradi) && (c.lato === undefined || (c.lato === 'destra') === (a > 0)); }
     case 'nascosto': return s.nascosto(c.chi, c.secondi);
+    case 'carrello': return s.carrello(c.chi) === c.giu;
+    case 'osservato': return s.osservato(c.cosa, c.entro_m) >= c.secondi;
+    case 'inseguito': return s.inseguito(c.chi, c.da, c.secondi);
     case 'evento': return s.eventi(c) >= c.almeno;
     case 'fase': return s.fase === c.id;
     case 'tutte': return c.di.every(x => vera(x, s));

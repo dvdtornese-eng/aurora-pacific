@@ -9,8 +9,7 @@ uniform sampler2D nuvole : filter_nearest, repeat_disable;
 uniform sampler2D distanze : filter_nearest, repeat_disable;
 uniform sampler2D profondita : hint_depth_texture, filter_nearest, repeat_disable;
 
-const float FORZA_SOLE = 0.93;
-const float FORZA_CIELO = 0.95;
+const float FORZA_SOLE = 0.82;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -44,11 +43,19 @@ void fragment() {
 		discard;
 	}
 	vec3 dir = normalize((INV_VIEW_MATRIX * vec4(normalize(v.xyz), 0.0)).xyz);
-	float su = clamp(n.g / n.a, 0.0, 1.0);
 	vec3 alto = luce_cielo(vec3(0.0, 1.0, 0.0));
-	vec3 basso = luce_cielo(vec3(0.0, -1.0, 0.0)) * vec3(0.55, 0.65, 0.78) + sole_colore * 0.035;   // più il riverbero del sole sul mare
-	vec3 col = sole_colore * n.r * FORZA_SOLE + mix(basso, alto, su) * (0.45 + 0.75 * su) * n.a * FORZA_CIELO;
-	vec4 aria = aria_verso(CAMERA_POSITION_WORLD + dir * n.b, CAMERA_POSITION_WORLD);
+	vec3 basso = luce_cielo(vec3(0.0, -1.0, 0.0)) * vec3(0.55, 0.65, 0.78) + sole_colore * 0.04;   // più il riverbero del sole sul mare
+	// stessi colori delle sagome dei telefoni: n.g = cielo visto dalla parte alta, n.b da quella bassa
+	vec3 col = sole_colore * n.r * FORZA_SOLE * mix(1.0, 0.25, tempesta) + alto * n.g + basso * n.b;
+	// la distanza delle nuvole: la più vicina che copre qualcosa qui intorno
+	float lontana = 65000.0;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			ivec2 p = clamp(ivec2(base) + ivec2(i, j), ivec2(0), misura - 1);
+			if (texelFetch(nuvole, p, 0).a > 0.02) lontana = min(lontana, texelFetch(distanze, p, 0).g);
+		}
+	}
+	vec4 aria = aria_verso(CAMERA_POSITION_WORLD + dir * min(lontana, 42000.0), CAMERA_POSITION_WORLD);
 	col = mix(col, aria.rgb * n.a, aria.a);
 	ALBEDO = col;
 	ALPHA = n.a;

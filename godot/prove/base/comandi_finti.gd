@@ -10,4 +10,5 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 	c.flap = 0.31
 	c.fuoco = passo % 10 == 0
 	c.sgancio = passo == 5
+	c.freni_picchiata = passo % 11 < 5
 	c.ordine = 3 if passo == 8 else 0

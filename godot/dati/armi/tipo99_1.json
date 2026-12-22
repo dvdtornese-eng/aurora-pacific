@@ -1,0 +1,19 @@
+{
+ "id": "tipo99_1",
+ "nome": "Type 99-1 da 20 mm",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 600.0,
+ "massa": 0.128,
+ "cadenza_vera": 520,
+ "veri_per_colpo": 2,
+ "cadenza_simulata": 260.0,
+ "dispersione": 0.007,
+ "energia": 23040,
+ "danno": 14.0,
+ "p_incendio": 0.09,
+ "penetrazione": 12.0,
+ "resistenza": 0.0012,
+ "raggio_scoppio": 0.8,
+ "vita": 2.2,
+ "tracciante_ogni": 1
+}

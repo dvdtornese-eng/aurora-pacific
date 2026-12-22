@@ -1,0 +1,453 @@
+{
+ "modello": "p51d di JSBSim 1.3.3 (file 'P-51D (JSBSim)' 2.0 BETA)",
+ "massa_kg": 3864,
+ "carico": "ali piene, fusoliera vuota, 1880 colpi (scelto da noi, non è il predefinito di 3673 kg)",
+ "condizioni": "atmosfera standard, 120 Hz, carrello e ipersostentatori dentro, miscela e passo automatici",
+ "avvertenze": [
+  "misure fatte con piloti automatici scritti per questa prova, non con un collaudatore",
+  "il modello non limita lo sforzo sulla barra: il rollio ad alta velocità non è storico",
+  "a 3000 m il comando 75 inHg dà meno potenza e meno velocità di 67 inHg: comportamento del modello",
+  "la virata ammette fino a 100 m di scarto di quota all'ingresso (l'energia è contata nel calcolo)",
+  "nessun confronto con prove storiche in questo file",
+  "nel file l'ala perde portanza in modo irregolare tra 11 e 15 gradi di incidenza"
+ ],
+ "velocita_massima_67inhg": [
+  {
+   "quota_m": 0,
+   "tas_kmh": 546,
+   "ias_cas_kmh": 545,
+   "potenza_hp": 1593,
+   "pressione_inhg": 67.0
+  },
+  {
+   "quota_m": 3000,
+   "tas_kmh": 679,
+   "ias_cas_kmh": 592,
+   "potenza_hp": 1662,
+   "pressione_inhg": 67.0
+  },
+  {
+   "quota_m": 7600,
+   "tas_kmh": 717,
+   "ias_cas_kmh": 496,
+   "potenza_hp": 1394,
+   "pressione_inhg": 67.0
+  }
+ ],
+ "velocita_massima_75inhg": [
+  {
+   "quota_m": 0,
+   "tas_kmh": 632,
+   "ias_cas_kmh": 631,
+   "potenza_hp": 1806,
+   "pressione_inhg": 75.1
+  },
+  {
+   "quota_m": 3000,
+   "tas_kmh": 675,
+   "ias_cas_kmh": 589,
+   "potenza_hp": 1620,
+   "pressione_inhg": 75.1
+  },
+  {
+   "quota_m": 7600,
+   "tas_kmh": 719,
+   "ias_cas_kmh": 498,
+   "potenza_hp": 1419,
+   "pressione_inhg": 68.3
+  }
+ ],
+ "salita_iniziale_67inhg": {
+  "migliore": {
+   "velocita_kmh": 378,
+   "salita_ms": 21.4
+  },
+  "punti": [
+   {
+    "velocita_kmh": 301,
+    "salita_ms": 18.4
+   },
+   {
+    "velocita_kmh": 325,
+    "salita_ms": 18.2
+   },
+   {
+    "velocita_kmh": 350,
+    "salita_ms": 19.4
+   },
+   {
+    "velocita_kmh": 378,
+    "salita_ms": 21.4
+   },
+   {
+    "velocita_kmh": 407,
+    "salita_ms": 20.3
+   }
+  ]
+ },
+ "salita_iniziale_75inhg": {
+  "migliore": {
+   "velocita_kmh": 388,
+   "salita_ms": 25.1
+  },
+  "punti": [
+   {
+    "velocita_kmh": 308,
+    "salita_ms": 21.2
+   },
+   {
+    "velocita_kmh": 333,
+    "salita_ms": 21.8
+   },
+   {
+    "velocita_kmh": 359,
+    "salita_ms": 24.2
+   },
+   {
+    "velocita_kmh": 388,
+    "salita_ms": 25.1
+   },
+   {
+    "velocita_kmh": 414,
+    "salita_ms": 22.3
+   }
+  ]
+ },
+ "stallo_pulito_1g": {
+  "cas_kmh": 174,
+  "alfa_gradi": 11.6,
+  "cl": 1.04,
+  "nota": "motore al minimo, 1000 m; CAS"
+ },
+ "rollio_massimo_1000m": [
+  {
+   "cas_richiesta_kmh": 250,
+   "cas_kmh": 250,
+   "rollio_gradi_s": 60
+  },
+  {
+   "cas_richiesta_kmh": 350,
+   "cas_kmh": 351,
+   "rollio_gradi_s": 91
+  },
+  {
+   "cas_richiesta_kmh": 450,
+   "cas_kmh": 449,
+   "rollio_gradi_s": 114
+  },
+  {
+   "cas_richiesta_kmh": 600,
+   "cas_kmh": 600,
+   "rollio_gradi_s": 142
+  }
+ ],
+ "virata_sostenuta_300m_67inhg": {
+  "velocita_tas_kmh": 405,
+  "tempo_360_s": 14.8,
+  "raggio_m": 265,
+  "g": 4.86,
+  "incidenza_gradi": 10.3,
+  "eccesso_residuo_ms": 0.4,
+  "errore_quota_m": 81
+ },
+ "virata_sostenuta_punti": [
+  {
+   "velocita_tas_kmh": 276,
+   "tempo_360_s": 24.3,
+   "raggio_m": 297,
+   "g": 2.16,
+   "incidenza_gradi": 13.1,
+   "eccesso_residuo_ms": 2.1,
+   "errore_quota_m": 34
+  },
+  {
+   "velocita_tas_kmh": 286,
+   "tempo_360_s": 24.5,
+   "raggio_m": 311,
+   "g": 2.25,
+   "incidenza_gradi": 12.4,
+   "eccesso_residuo_ms": 1.4,
+   "errore_quota_m": 28
+  },
+  {
+   "velocita_tas_kmh": 293,
+   "tempo_360_s": 24.3,
+   "raggio_m": 316,
+   "g": 2.35,
+   "incidenza_gradi": 12.3,
+   "eccesso_residuo_ms": 0.2,
+   "errore_quota_m": 28
+  },
+  {
+   "velocita_tas_kmh": 303,
+   "tempo_360_s": 23.9,
+   "raggio_m": 320,
+   "g": 2.47,
+   "incidenza_gradi": 12.0,
+   "eccesso_residuo_ms": 0.2,
+   "errore_quota_m": 27
+  },
+  {
+   "velocita_tas_kmh": 310,
+   "tempo_360_s": 23.3,
+   "raggio_m": 320,
+   "g": 2.59,
+   "incidenza_gradi": 11.9,
+   "eccesso_residuo_ms": 0.0,
+   "errore_quota_m": 27
+  },
+  {
+   "velocita_tas_kmh": 318,
+   "tempo_360_s": 22.4,
+   "raggio_m": 315,
+   "g": 2.72,
+   "incidenza_gradi": 11.7,
+   "eccesso_residuo_ms": 0.4,
+   "errore_quota_m": 28
+  },
+  {
+   "velocita_tas_kmh": 326,
+   "tempo_360_s": 21.2,
+   "raggio_m": 306,
+   "g": 2.86,
+   "incidenza_gradi": 11.6,
+   "eccesso_residuo_ms": 0.2,
+   "errore_quota_m": 30
+  },
+  {
+   "tempo_360_s": null,
+   "velocita_tas_kmh": 310,
+   "motivo": "nessun equilibrio stabile (limite di portanza o controllo instabile)"
+  },
+  {
+   "velocita_tas_kmh": 341,
+   "tempo_360_s": 19.0,
+   "raggio_m": 287,
+   "g": 3.25,
+   "incidenza_gradi": 11.3,
+   "eccesso_residuo_ms": 1.1,
+   "errore_quota_m": 36
+  },
+  {
+   "tempo_360_s": null,
+   "velocita_tas_kmh": 330,
+   "motivo": "nessun equilibrio stabile (limite di portanza o controllo instabile)"
+  },
+  {
+   "velocita_tas_kmh": 358,
+   "tempo_360_s": 17.2,
+   "raggio_m": 273,
+   "g": 3.73,
+   "incidenza_gradi": 10.8,
+   "eccesso_residuo_ms": 2.5,
+   "errore_quota_m": 43
+  },
+  {
+   "velocita_tas_kmh": 364,
+   "tempo_360_s": 17.4,
+   "raggio_m": 280,
+   "g": 3.77,
+   "incidenza_gradi": 11.0,
+   "eccesso_residuo_ms": 0.1,
+   "errore_quota_m": 48
+  },
+  {
+   "velocita_tas_kmh": 371,
+   "tempo_360_s": 16.8,
+   "raggio_m": 276,
+   "g": 3.94,
+   "incidenza_gradi": 11.0,
+   "eccesso_residuo_ms": 0.1,
+   "errore_quota_m": 56
+  },
+  {
+   "velocita_tas_kmh": 379,
+   "tempo_360_s": 16.4,
+   "raggio_m": 274,
+   "g": 4.12,
+   "incidenza_gradi": 11.0,
+   "eccesso_residuo_ms": 0.4,
+   "errore_quota_m": 64
+  },
+  {
+   "velocita_tas_kmh": 387,
+   "tempo_360_s": 15.8,
+   "raggio_m": 271,
+   "g": 4.34,
+   "incidenza_gradi": 10.8,
+   "eccesso_residuo_ms": 0.4,
+   "errore_quota_m": 67
+  },
+  {
+   "velocita_tas_kmh": 393,
+   "tempo_360_s": 15.5,
+   "raggio_m": 269,
+   "g": 4.5,
+   "incidenza_gradi": 10.8,
+   "eccesso_residuo_ms": 0.2,
+   "errore_quota_m": 73
+  },
+  {
+   "velocita_tas_kmh": 398,
+   "tempo_360_s": 15.3,
+   "raggio_m": 269,
+   "g": 4.64,
+   "incidenza_gradi": 10.7,
+   "eccesso_residuo_ms": 0.0,
+   "errore_quota_m": 80
+  },
+  {
+   "velocita_tas_kmh": 405,
+   "tempo_360_s": 14.8,
+   "raggio_m": 265,
+   "g": 4.86,
+   "incidenza_gradi": 10.3,
+   "eccesso_residuo_ms": 0.4,
+   "errore_quota_m": 81
+  },
+  {
+   "velocita_tas_kmh": 412,
+   "tempo_360_s": 14.8,
+   "raggio_m": 269,
+   "g": 4.95,
+   "incidenza_gradi": 9.9,
+   "eccesso_residuo_ms": 0.1,
+   "errore_quota_m": 83
+  },
+  {
+   "velocita_tas_kmh": 420,
+   "tempo_360_s": 14.9,
+   "raggio_m": 277,
+   "g": 4.99,
+   "incidenza_gradi": 9.4,
+   "eccesso_residuo_ms": 0.0,
+   "errore_quota_m": 84
+  },
+  {
+   "velocita_tas_kmh": 428,
+   "tempo_360_s": 15.2,
+   "raggio_m": 287,
+   "g": 5.01,
+   "incidenza_gradi": 8.9,
+   "eccesso_residuo_ms": 0.0,
+   "errore_quota_m": 84
+  },
+  {
+   "velocita_tas_kmh": 436,
+   "tempo_360_s": 15.4,
+   "raggio_m": 298,
+   "g": 5.02,
+   "incidenza_gradi": 8.4,
+   "eccesso_residuo_ms": 0.0,
+   "errore_quota_m": 83
+  },
+  {
+   "velocita_tas_kmh": 445,
+   "tempo_360_s": 15.9,
+   "raggio_m": 313,
+   "g": 4.99,
+   "incidenza_gradi": 7.9,
+   "eccesso_residuo_ms": 0.0,
+   "errore_quota_m": 80
+  }
+ ],
+ "raggio_minimo_istantaneo_300m": {
+  "cas_kmh": 500,
+  "tas_al_picco_kmh": 504,
+  "g_massimo": 7.68,
+  "incidenza_gradi": 10.5,
+  "raggio_m": 263
+ },
+ "richiamate_punti": [
+  {
+   "cas_kmh": 189,
+   "tas_al_picco_kmh": 197,
+   "g_massimo": 1.14,
+   "incidenza_gradi": 15.0,
+   "raggio_m": 562
+  },
+  {
+   "cas_kmh": 208,
+   "tas_al_picco_kmh": 217,
+   "g_massimo": 1.4,
+   "incidenza_gradi": 15.0,
+   "raggio_m": 379
+  },
+  {
+   "cas_kmh": 229,
+   "tas_al_picco_kmh": 238,
+   "g_massimo": 1.69,
+   "incidenza_gradi": 14.9,
+   "raggio_m": 326
+  },
+  {
+   "cas_kmh": 251,
+   "tas_al_picco_kmh": 259,
+   "g_massimo": 2.01,
+   "incidenza_gradi": 15.0,
+   "raggio_m": 302
+  },
+  {
+   "cas_kmh": 281,
+   "tas_al_picco_kmh": 289,
+   "g_massimo": 2.51,
+   "incidenza_gradi": 15.0,
+   "raggio_m": 285
+  },
+  {
+   "cas_kmh": 320,
+   "tas_al_picco_kmh": 328,
+   "g_massimo": 3.23,
+   "incidenza_gradi": 10.5,
+   "raggio_m": 275
+  },
+  {
+   "cas_kmh": 361,
+   "tas_al_picco_kmh": 368,
+   "g_massimo": 4.08,
+   "incidenza_gradi": 10.5,
+   "raggio_m": 270
+  },
+  {
+   "cas_kmh": 400,
+   "tas_al_picco_kmh": 408,
+   "g_massimo": 5.0,
+   "incidenza_gradi": 10.6,
+   "raggio_m": 267
+  },
+  {
+   "cas_kmh": 449,
+   "tas_al_picco_kmh": 455,
+   "g_massimo": 6.24,
+   "incidenza_gradi": 10.5,
+   "raggio_m": 264
+  },
+  {
+   "cas_kmh": 500,
+   "tas_al_picco_kmh": 504,
+   "g_massimo": 7.68,
+   "incidenza_gradi": 10.5,
+   "raggio_m": 263
+  }
+ ],
+ "sintesi": {
+  "massa_kg": 3864,
+  "v_max_tas_kmh_0_3000_7600_m_67inhg": [
+   546,
+   679,
+   717
+  ],
+  "salita_iniziale_ms_67inhg": 21.4,
+  "stallo_cas_kmh": 174,
+  "rollio_gradi_s_250_350_450_600": [
+   60,
+   91,
+   114,
+   142
+  ],
+  "virata_sostenuta_s": 14.8,
+  "virata_sostenuta_tas_kmh": 405,
+  "raggio_minimo_istantaneo_m": 263
+ },
+ "durata_misura_s": 10.5
+}

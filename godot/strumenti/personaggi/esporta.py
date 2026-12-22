@@ -1,9 +1,10 @@
 # uso: python -I esporta.py <volto.blend> <uscita.glb> <lato texture> <usa|giap>
-# texture ritagliate sul solo busto (2048), osso della testa, esportazione .glb con le forme
+# texture ritagliate sul solo busto (2048), mappa degli occhi, osso della testa, esportazione .glb con le forme
 import bpy,sys,math,numpy as np
 from mathutils import Vector
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1]); out=sys.argv[2]; LATO=int(sys.argv[3]); LATO_ID=sys.argv[4]
-OCCHI={'usa':([(-0.0306,-0.1286),(0.0300,-0.1282)],1.0),'giap':([(-0.0338,-0.1418),(0.0333,-0.1418)],0.0)}[LATO_ID]; OZ={'usa':0,'giap':-0.026}[LATO_ID]
+OZ={'usa':0,'giap':-0.026}[LATO_ID]
+ZOCC={'usa':-0.1287,'giap':-0.1420}[LATO_ID]   # altezza degli occhi, come in volto.py e occhi.py
 o=bpy.data.objects['Volto']; 
 for x in list(bpy.data.objects):
     if x is not o: bpy.data.objects.remove(x)
@@ -44,33 +45,12 @@ mt=me.materials[0]; nt=mt.node_tree; img=[bpy.data.images['Image_0'],bpy.data.im
 usc=[x for x in nt.nodes if x.type=='OUTPUT_MATERIAL'][0]; em=nt.nodes.new('ShaderNodeEmission'); ts=nt.nodes.new('ShaderNodeTexImage'); uvn=nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map='vecchia'; nt.links.new(uvn.outputs[0],ts.inputs[0]); nt.links.new(ts.outputs[0],em.inputs[0]); nt.links.new(em.outputs[0],usc.inputs[0])
 nu=me.uv_layers['UVMap']; me.uv_layers.active=nu; nu.active_render=True; nuove=[]
 de=nt.nodes.new('ShaderNodeTexImage')
-def nodo(t,**k):
-    x=nt.nodes.new(t)
-    for a,b in k.items(): setattr(x,a,b)
-    return x
-geo=nodo('ShaderNodeNewGeometry'); sepa=nodo('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Position'],sepa.inputs[0])
-def mat(op,a,b):
-    x=nodo('ShaderNodeMath',operation=op)
-    for i,v in enumerate((a,b)):
-        if isinstance(v,(int,float)): x.inputs[i].default_value=v
-        else: nt.links.new(v,x.inputs[i])
-    return x.outputs[0]
-def rampa(v,a,b):    # 1 dentro a, 0 oltre b
-    x=nodo('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); nt.links.new(v,x.inputs[0]); x.inputs[1].default_value=a; x.inputs[2].default_value=b; x.inputs[3].default_value=1; x.inputs[4].default_value=0; return x.outputs[0]
-dist=None
-for cx,cz in OCCHI[0]:
-    dx=mat('SUBTRACT',sepa.outputs[0],cx); dz=mat('SUBTRACT',sepa.outputs[2],cz); d1=mat('SQRT',mat('ADD',mat('MULTIPLY',dx,dx),mat('MULTIPLY',dz,dz)),0)
-    dist=d1 if dist is None else mat('MINIMUM',dist,d1)
-FO=OCCHI[1]; scuro=mat('SUBTRACT',1,mat('ADD',mat('MULTIPLY',rampa(dist,0.0018,0.0030),0.62*FO),mat('MULTIPLY',rampa(dist,0.0046,0.0060),0.34*FO)))
-mix=nodo('ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mix.inputs['Factor'].default_value=1; nt.links.new(ts.outputs[0],mix.inputs[6])
-cm=nodo('ShaderNodeCombineColor'); [nt.links.new(scuro,cm.inputs[k]) for k in range(3)]; nt.links.new(cm.outputs[0],mix.inputs[7])
-luc=nodo('ShaderNodeMix',data_type='RGBA'); nt.links.new(rampa(dist,0.0070,0.0095),luc.inputs['Factor']); nt.links.new(ts.outputs[0],luc.inputs[6]); luc.inputs[7].default_value=(1,0.16,0,1)
-def tocca(i): nt.links.new((mix.outputs[2],luc.outputs[2],ts.outputs[0])[i],em.inputs[0])
+nt.links.new(ts.outputs[0],em.inputs[0])
 other=[]
 for ma in list(me.materials)[1:]:
     t=ma.node_tree.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.new('butta',8,8); ma.node_tree.nodes.active=t; other.append((ma,t))
 for i,(im,l,nome) in enumerate(zip(img,(LATO,LATO//2,LATO),('colore','orm','normali'))):
-    tocca(i); ts.image=im; w=bpy.data.images.new(nome,l,l,alpha=False); 
+    ts.image=im; w=bpy.data.images.new(nome,l,l,alpha=False); 
     if i: w.colorspace_settings.name='Non-Color'
     de.image=w; nt.nodes.active=de; bpy.ops.object.bake(type='EMIT'); w.pack(); nuove.append(w); print('cotta',nome,l)
 for ma,t in other: ma.node_tree.nodes.remove(t)
@@ -80,6 +60,12 @@ for t,w in zip(tx,nuove): t.image=w
 sep=nt.nodes.new('ShaderNodeSeparateColor'); nm=nt.nodes.new('ShaderNodeNormalMap')
 L=nt.links.new; L(tx[0].outputs[0],p.inputs['Base Color']); L(tx[1].outputs[0],sep.inputs[0]); L(sep.outputs[1],p.inputs['Roughness']); L(sep.outputs[2],p.inputs['Metallic']); L(tx[2].outputs[0],nm.inputs['Color']); L(nm.outputs[0],p.inputs['Normal'])
 mt.name='Volto'; me.uv_layers.remove(me.uv_layers['vecchia'])
+# seconda mappa: la zona degli occhi vista di fronte (104 x 36 mm), la usa volto.gdshader; tutto il resto sta fuori dal riquadro
+u2=me.uv_layers.new(name='Occhi'); me.uv_layers.active=me.uv_layers['UVMap']; me.uv_layers['UVMap'].active_render=True
+for p in me.polygons:
+    c=p.center; dentro=p.material_index==0 and c.y<-0.03 and abs(c.x)<0.058 and abs(c.z-ZOCC)<0.024
+    for k in p.loop_indices:
+        v=me.vertices[me.loops[k].vertex_index].co; u2.data[k].uv=((v.x+0.052)/0.104,(v.z-ZOCC+0.018)/0.036) if dentro else (-1,-1)
 # due ossa: il busto fermo e la testa, col peso che sfuma nel collo
 ar=bpy.data.armatures.new('Scheletro'); A=bpy.data.objects.new('Scheletro',ar); sc.collection.objects.link(A)
 bpy.context.view_layer.objects.active=A; bpy.ops.object.mode_set(mode='EDIT')

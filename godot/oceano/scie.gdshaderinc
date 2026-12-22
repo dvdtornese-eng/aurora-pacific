@@ -1,82 +1,193 @@
-// Scie delle navi, disegnate a partire da posizione, rotta e velocità (nessuno stato accumulato): baffo di prua,
-// schiuma lungo i fianchi, V di Kelvin (aperta di 19,47°) e scia turbolenta di poppa.
+// Scie delle navi: baffo di prua, schiuma lungo i fianchi, V di Kelvin (aperta di 19,47°), acqua battuta dalle eliche e la
+// lunga striscia liscia e più chiara che resta per centinaia di metri. Si disegnano da posizione, prua e velocità; in
+// virata seguono la rotta dell'ultimo minuto (rotta.gd). La trama della schiuma è legata ai metri percorsi e al traverso,
+// quindi resta ferma sull'acqua mentre la nave va avanti.
 const int SCAFI_MAX = 8;
+const int ROTTA_PUNTI = 16;
 const float APERTURA_KELVIN = 0.3536;      // tan(19,47°)
+const float FINE_SCIA = 2400.0;            // metri dietro la prua oltre i quali non resta niente
 uniform int n_scafi = 0;
 uniform vec4 scafo_posto[SCAFI_MAX];       // x, z, direzione della prua (x, z)
-uniform vec4 scafo_misure[SCAFI_MAX];      // lunghezza, larghezza, velocità (m/s), 0
+uniform vec4 scafo_misure[SCAFI_MAX];      // lunghezza, larghezza, velocità (m/s), metri percorsi
+uniform vec4 scafo_scatola[SCAFI_MAX];     // x e z minime e massime della scia curva
+uniform int scafo_punti[SCAFI_MAX];        // punti di rotta dietro la nave (0 = scia dritta)
+uniform vec3 scafo_rotta[128];             // SCAFI_MAX × ROTTA_PUNTI: x, z, metri di rotta dal centro della nave
+
+// filamenti marmorizzati (R), strie (G), grumi (B), grana (A): cuoci/cuoci_schiuma.py
+uniform sampler2D schiuma_trama : filter_linear_mipmap_anisotropic, repeat_enable;
 
 struct Scia {
-	float schiuma;   // quanta superficie è bianca
-	float aria;      // bollicine sotto il pelo (acqua verde-azzurra)
+	float schiuma;   // quanto il bianco copre il pixel
+	float aria;      // bollicine sotto il pelo (acqua più chiara)
 	float liscio;    // le onde piccole sono spianate
+	float grana;     // chiaroscuro dentro la schiuma
 	vec2 pendenza;   // onde della V
 };
 
-Scia leggi_scie(vec2 p, float rumore_largo, float rumore_fine, float impronta) {
-	Scia s = Scia(0.0, 0.0, 0.0, vec2(0.0));
+// metri dietro la prua (x), metri di traverso (y, positivo a dritta) e direzione della nave quando è passata di lì (zw)
+vec4 nella_rotta(int i, vec2 p) {
+	vec2 centro = scafo_posto[i].xy;
+	vec2 dir = scafo_posto[i].zw;
+	float mezzo = scafo_misure[i].x * 0.5;
+	vec2 d = p - centro;
+	float avanti = dot(d, dir);
+	int n = scafo_punti[i];
+	if (n == 0) {
+		return vec4(mezzo - avanti, dot(d, vec2(-dir.y, dir.x)), dir);
+	}
+	// primo tratto: lo scafo, rigido, dal centro in avanti
+	vec2 scarto = d - dir * max(avanti, 0.0);
+	float vicina = dot(scarto, scarto);
+	vec4 esce = vec4(mezzo - max(avanti, 0.0), dot(d, vec2(-dir.y, dir.x)), dir);
+	vec2 a = centro;
+	float sa = 0.0;
+	for (int k = 0; k < n; k++) {
+		vec3 b = scafo_rotta[i * ROTTA_PUNTI + k];
+		vec2 tratto = b.xy - a;
+		float lungo = max(length(tratto), 0.01);
+		vec2 verso = -tratto / lungo;
+		float t = dot(p - a, tratto) / (lungo * lungo);
+		t = k < n - 1 ? clamp(t, 0.0, 1.0) : max(t, 0.0);      // l'ultimo tratto continua dritto
+		scarto = p - a - tratto * t;
+		float q = dot(scarto, scarto);
+		if (q < vicina) {
+			vicina = q;
+			float fuori = dot(scarto, vec2(-verso.y, verso.x));
+			esce = vec4(mezzo + sa + t * lungo, sqrt(q) * (fuori < 0.0 ? -1.0 : 1.0), verso);
+		}
+		a = b.xy;
+		sa = b.z;
+	}
+	return esce;
+}
+
+Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
+	Scia s = Scia(0.0, 0.0, 0.0, 0.5, vec2(0.0));
 	for (int i = 0; i < n_scafi; i++) {
-		vec2 dir = scafo_posto[i].zw;
-		vec2 fianco = vec2(-dir.y, dir.x);
-		vec2 d = p - scafo_posto[i].xy;
-		float avanti = dot(d, dir);
-		float lato = dot(d, fianco);
+		if (scafo_punti[i] > 0 && (any(lessThan(p, scafo_scatola[i].xy)) || any(greaterThan(p, scafo_scatola[i].zw)))) {
+			continue;
+		}
 		float lungo = scafo_misure[i].x;
 		float largo = scafo_misure[i].y;
 		float vel = scafo_misure[i].z;
-		float x = lungo * 0.5 - avanti;                        // metri dalla prua verso poppa
-		float al = abs(lato);
-		if (x < -6.0 || x > 2200.0 || al > largo * 2.0 + max(x, 0.0) * 0.42 + 8.0) {
+		float forza = smoothstep(1.5, 11.0, vel);
+		if (forza <= 0.0) {
 			continue;
 		}
-		float forza = smoothstep(1.0, 9.0, vel);
+		vec4 r = nella_rotta(i, p);
+		float x = r.x;
+		float al = abs(r.y);
+		float dopo = max(x, 0.0);
+		float braccio = largo * 0.15 + dopo * APERTURA_KELVIN;
+		if (x < -8.0 || x > FINE_SCIA || al > braccio * 1.15 + largo + 14.0) {
+			continue;
+		}
+		vec2 verso = r.zw;
+		vec2 fianco = vec2(-verso.y, verso.x);
+		// coordinate della trama: metri di strada (fermi sull'acqua) e traverso
+		vec2 w = vec2(scafo_misure[i].w + lungo * 0.5 - x, r.y);
+		vec2 dwx = vec2(dot(dpx, verso), dot(dpx, fianco));
+		vec2 dwy = vec2(dot(dpy, verso), dot(dpy, fianco));
+		vec4 grumi = textureGrad(schiuma_trama, w / vec2(113.0, 47.0), dwx / vec2(113.0, 47.0), dwy / vec2(113.0, 47.0));
+		// i bordi si sfrangiano solo lungo la rotta (diversi a dritta e a sinistra): se cambiassero anche di traverso
+		// lascerebbero isolette di schiuma in fila fuori dalla scia
+		float lato_s = r.y < 0.0 ? 2.3 : 0.0;
+		float sfr = sin(w.x * 0.061 + lato_s) * 0.24 + sin(w.x * 0.173 + lato_s * 2.0) * 0.14 + sin(w.x * 0.417 + lato_s * 3.0) * 0.07;
+		float q = 0.0;       // parte coperta dal merletto
+		float densa = 0.0;   // schiuma piena
+
+		// ---- baffo di prua e schiuma lungo i fianchi ----
 		float t = clamp(x / lungo, 0.0, 1.0);
 		float semi = largo * 0.5 * clamp(1.0 - pow(abs(2.0 * t - 1.0), 2.6), 0.0, 1.0);
 		if (t > 0.5) {
-			semi = largo * 0.5 * (1.0 - 0.25 * smoothstep(0.75, 1.0, t));
+			semi = largo * 0.5 * (1.0 - 0.22 * smoothstep(0.75, 1.0, t));
 		}
-		// fianchi: un orlo di schiuma che cresce verso poppa
-		if (x < lungo * 1.02) {
-			float fuori = max(al - semi, 0.0);
-			float orlo = exp(-fuori / (1.0 + 3.5 * t + 3.0 * rumore_fine)) * smoothstep(-3.0, 3.0, x);
-			s.schiuma = max(s.schiuma, orlo * forza * (0.55 + 0.45 * t));
+		if (x < lungo * 1.05) {
+			float nasce = smoothstep(-5.0, 1.0, x);
+			float asse = semi + 0.8 + max(x - lungo * 0.06, 0.0) * 0.085;
+			float spesso = 1.4 + 3.8 * smoothstep(0.0, lungo * 0.22, x) + 0.4 * impronta;
+			float dal = (al - asse + sfr * spesso * 1.7) / spesso;
+			float baffo = exp(-dal * dal) * nasce;
+			densa = baffo * (1.35 - 1.05 * smoothstep(lungo * 0.04, lungo * 0.38, x));
+			q = baffo * (1.0 - 0.45 * smoothstep(lungo * 0.3, lungo, x));
+			float orlo = exp(-max(al - semi, 0.0) / (1.8 + 3.0 * t + 4.0 * max(sfr, 0.0))) * smoothstep(-2.0, 4.0, x);
+			densa = max(densa, exp(-max(al - semi, 0.0) / 1.3) * nasce * 0.75);
+			q = max(q, orlo * (0.45 + 0.20 * t));
 		}
-		float dopo = max(x, 0.0);
-		// baffo di prua e braccia della V
-		float braccio = largo * 0.12 + dopo * APERTURA_KELVIN;
-		float dal_braccio = al - braccio + (rumore_largo - 0.5) * min(dopo * 0.05, 9.0);
-		float spesso = 1.3 + dopo * 0.05 + 0.6 * impronta;
-		float cresta = exp(-pow(dal_braccio / spesso, 2.0)) * smoothstep(-5.0, 4.0, x);
-		// verso la coda il braccio si sfrangia in ciuffi obliqui
-		float ciuffi = mix(1.0, 0.35 + 1.3 * smoothstep(0.2, 0.9, sin(dopo * 0.21 + al * 0.33 + rumore_largo * 7.0) * 0.5 + 0.5), smoothstep(10.0, 90.0, dopo));
-		s.schiuma = max(s.schiuma, cresta * forza * exp(-dopo / (lungo * 1.1)) * (0.45 + 0.5 * rumore_fine) * ciuffi);
-		s.aria = max(s.aria, cresta * forza * exp(-dopo / (lungo * 2.0)) * 0.45);
-		// onde della V: divergenti (creste a 55° dalla rotta) lungo i bracci, trasversali dentro
-		float dentro = smoothstep(braccio * 1.12 + 3.0, braccio * 0.85, al) * smoothstep(0.0, lungo * 0.3, x);
-		if (dentro > 0.0) {
-			float onda_t = 6.2832 * vel * vel / 9.81;
-			float onda_d = max(onda_t * 0.33, 6.0);
-			float vicino_braccio = smoothstep(0.35, 0.95, al / (braccio + 2.0));
-			float spegne = exp(-dopo / 900.0) * forza * (1.0 - smoothstep(onda_d * 0.2, onda_d * 0.6, impronta));
-			vec2 k = normalize(-dir * 0.574 + fianco * sign(lato) * 0.819);
-			float fase = 6.2832 / onda_d * (dopo * 0.574 + al * 0.819) + rumore_largo * 2.0;
-			s.pendenza += k * cos(fase) * 0.16 * vicino_braccio * dentro * spegne;
-			s.pendenza += -dir * cos(6.2832 / onda_t * dopo) * 0.035 * (1.0 - vicino_braccio) * dentro * spegne;
-			s.schiuma = max(s.schiuma, pow(max(sin(fase), 0.0), 6.0) * vicino_braccio * dentro * forza * exp(-dopo / (lungo * 0.9)) * rumore_fine * 0.8);
+
+		// ---- acqua battuta dalle eliche: piena a poppa, poi merletto, poi solo liscia e chiara ----
+		float y = x - lungo * 0.9;
+		float ampia = semi;      // mezza larghezza dell'acqua battuta: lì i bracci non si disegnano
+		if (y > 0.0) {
+			float nasce = smoothstep(0.0, lungo * 0.07, y);
+			float cuore = (largo * 0.42 + pow(y, 0.62) * 0.50) * (1.0 + sfr * 0.55);
+			float larga = max(largo * 0.62 + min(y, 900.0) * 0.048, cuore * 1.25);      // senza sfrangiature
+			ampia = larga * (1.0 + sfr * 0.80);
+			float dentro_cuore = 1.0 - smoothstep(0.35, 1.30, al / cuore);
+			float dentro = 1.0 - smoothstep(0.55, 1.20, al / ampia);
+			densa = max(densa, dentro_cuore * nasce * 1.20 * exp(-y / (35.0 + vel * 5.5)));
+			float orli = (al / ampia - 0.82) * 4.0;
+			float velo = dentro * (0.66 * exp(-y / 230.0) + 0.18 * exp(-y / 750.0))
+					+ exp(-orli * orli) * 0.30 * exp(-y / 260.0)
+					+ dentro_cuore * 0.30 * exp(-y / 320.0);
+			q = max(q, velo * nasce);
+			s.aria = max(s.aria, forza * nasce * (dentro * 0.75 * exp(-y / 520.0) + dentro_cuore * 0.45 * exp(-y / 260.0)));
+			s.liscio = max(s.liscio, forza * nasce * (1.0 - smoothstep(0.55, 1.70, al / larga)) * exp(-y / 1100.0));
 		}
-		// scia turbolenta: parte sotto la poppa, si allarga e sbiadisce in centinaia di metri
-		float poppa = x - lungo * 0.9;
-		if (poppa > 0.0) {
-			float mezza = largo * 0.5 + pow(poppa, 0.8) * 0.2 + (rumore_largo - 0.5) * min(poppa * 0.08, 10.0);
-			float q = al / max(mezza, 1.0);
-			float nucleo = 1.0 - smoothstep(0.55, 1.15, q);
-			float bordi = exp(-pow((q - 0.85) * 3.5, 2.0));
-			float nasce = smoothstep(0.0, lungo * 0.12, poppa);
-			float grumi = smoothstep(0.25, 0.75, rumore_largo * 0.55 + rumore_fine * 0.45);
-			float bianca = (nucleo * exp(-poppa / 230.0) + bordi * 0.45 * exp(-poppa / 420.0)) * (0.35 + 0.95 * grumi);
-			s.schiuma = max(s.schiuma, clamp(bianca * nasce * forza * 1.15, 0.0, 1.0));
-			s.aria = max(s.aria, nucleo * nasce * forza * exp(-poppa / 520.0));
-			s.liscio = max(s.liscio, (1.0 - smoothstep(0.8, 1.5, q)) * nasce * forza * exp(-poppa / 1100.0));
+
+		// ---- i bracci della V: creste corte sfalsate, con un po' di schiuma solo vicino alla nave ----
+		float onda_d = clamp(1.571 * vel * vel / 9.81, 9.0, 60.0);     // un quarto della lunghezza delle onde trasversali
+		float dal_braccio = al - braccio + sfr * min(dopo * 0.07, 8.0);
+		float spesso_b = 2.4 + dopo * 0.045 + 0.5 * impronta;
+		float fase = 6.2832 / onda_d * (dopo * 0.574 + al * 0.819) + grumi.r * 3.5 + grumi.b * 2.0;
+		float creste = smoothstep(0.0, 1.0, sin(fase));
+		float cresta = exp(-pow(dal_braccio / spesso_b, 2.0)) * smoothstep(-5.0, 3.0, x);
+		float fascia = exp(-pow(dal_braccio / (spesso_b + 3.0), 2.0)) * smoothstep(0.0, lungo * 0.2, x);
+		// la schiuma dei bracci sta solo sulle creste, a tratti obliqui, e solo vicino alla nave
+		float fuori_scia = smoothstep(ampia * 0.9, ampia * 1.7, al);
+		float cime = fascia * smoothstep(0.45, 1.0, sin(fase)) * fuori_scia * exp(-dopo / (lungo * 0.55));
+		q = max(q, cresta * 0.45 * exp(-dopo / (lungo * 0.6)));
+		// l'onda del braccio non è uguale dappertutto: a tratti si spegne
+		float spegne = exp(-dopo / 240.0) * forza * (1.0 - smoothstep(onda_d * 0.18, onda_d * 0.55, impronta))
+				* (0.75 + 0.5 * grumi.g);
+		vec2 k = -verso * 0.574 + fianco * (r.y < 0.0 ? -0.819 : 0.819);
+		s.pendenza += k * cos(fase) * 0.10 * fascia * spegne;
+		s.aria = max(s.aria, cresta * creste * fuori_scia * 0.16 * exp(-dopo / (lungo * 0.9)) * forza);
+		// le onde trasversali dentro la V, appena accennate
+		float dentro_v = (1.0 - smoothstep(braccio * 0.55, braccio, al)) * smoothstep(lungo, lungo * 1.6, x);
+		float onda_t = onda_d * 4.0;
+		s.pendenza -= verso * cos(6.2832 / onda_t * dopo + grumi.r * 3.0) * 0.022 * dentro_v * exp(-dopo / 600.0) * forza;
+
+		q = clamp(q * forza, 0.0, 1.0);
+		densa = clamp(densa * forza, 0.0, 1.3);
+		if (q < 0.004 && densa < 0.004 && cime < 0.004) {
+			continue;
+		}
+		// ---- merletto: filamenti lunghi nel verso della scia, sfrangiati ----
+		// a chiazze anche viste da lontano: la scia non è una striscia di vernice
+		float chiazze = smoothstep(0.18, 0.82, grumi.b * 0.65 + grumi.r * 0.35);
+		q = clamp(q * (0.55 + 0.90 * chiazze), 0.0, 1.0);
+		vec2 torto = vec2(grumi.r - 0.5, grumi.b - 0.5);
+		const vec2 LARGA = vec2(109.0, 53.0);
+		const vec2 STRETTA = vec2(43.0, 29.0);
+		const mat2 STORTA = mat2(vec2(0.86, 0.51), vec2(-0.51, 0.86));     // girata: non si ripete lungo la rotta
+		// derivate un po' strette: i filamenti restano leggibili anche quando il pixel è grande
+		vec4 trama = textureGrad(schiuma_trama, w / LARGA + torto * vec2(0.16, 0.22), dwx * 0.6 / LARGA, dwy * 0.6 / LARGA);
+		vec4 fine = textureGrad(schiuma_trama, STORTA * w / STRETTA + torto * 0.6, STORTA * dwx * 0.7 / STRETTA, STORTA * dwy * 0.7 / STRETTA);
+		// filamenti lunghi (strie) e merletto fine, sovrapposti senza fare la media: la media li chiude in macchie
+		float soglia = 0.90 - q + (fine.a - 0.5) * 0.22;      // la grana sfrangia i bordi
+		float lunghi = smoothstep(soglia - 0.10, soglia + 0.58, trama.g * 0.8 + trama.r * 0.2);
+		float fini = smoothstep(soglia - 0.10, soglia + 0.58, fine.r);
+		float velata = 1.0 - (1.0 - lunghi * 0.66) * (1.0 - fini * 0.70);
+		velata = clamp(velata * mix(0.55, 1.0, q) + q * 0.16, 0.0, 0.93) * smoothstep(0.0, 0.18, q);
+		float marmo = trama.r * 0.45 + fine.r * 0.40 + fine.a * 0.15;
+		float piena = clamp(densa * (0.24 + 1.15 * marmo) + max(densa - 0.95, 0.0) * 1.0 - 0.07, 0.0, 1.0);
+		float media = max(q * (0.18 + 0.45 * q), min(densa, 1.0) * 0.72);
+		float copre = mix(max(velata, piena), media, smoothstep(5.0, 18.0, impronta));
+		copre = max(copre, clamp(cime * forza * (0.05 + 1.0 * chiazze) * smoothstep(0.1, 0.9, fine.r) * 0.95, 0.0, 0.7));
+		if (copre > s.schiuma) {
+			s.schiuma = copre;
+			s.grana = marmo;
 		}
 	}
 	return s;

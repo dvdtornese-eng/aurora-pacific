@@ -27,6 +27,8 @@ global uniform vec4 nuvole_ombra_rettangolo;                             // x0, 
 
 // forma della tabella: le stesse costanti stanno in cielo/cuoci/atmosfera.py
 #define ARIA_LUT_DIM vec3(64.0, 64.0, 32.0)
+const float ARIA_DENSITA = 4.5e-5;      // estinzione per metro al livello del mare (cielo.gd usa gli stessi due numeri)
+const float ARIA_LIMPIDA = 0.6;         // quota della densità nei primi chilometri, con il bel tempo
 const float ARIA_SOLE_A0 = -0.890601;   // atan(4 · sin(-18°))
 const float ARIA_SOLE_A1 = 1.325818;    // atan(4)
 // la luna sta sempre lì (come Mondo.LUNA)
@@ -121,8 +123,16 @@ vec3 cielo_colore(vec3 dir) {
 	float velo = smoothstep(0.45, 0.9, copertura);
 	if (velo > 0.0) {
 		float basso = (1.0 - h) * (1.0 - h) * (1.0 - h);
-		vec3 grigio = mix(mix(vec3(0.085, 0.115, 0.145), vec3(0.024, 0.035, 0.048), tempesta),
-				mix(vec3(0.300, 0.340, 0.368), vec3(0.120, 0.150, 0.172), tempesta), basso);
+		vec3 grigio = mix(mix(vec3(0.085, 0.115, 0.145), vec3(0.026, 0.038, 0.052), tempesta),
+				mix(vec3(0.300, 0.340, 0.368), vec3(0.180, 0.215, 0.240), tempesta), basso);
+		// sotto il temporale l'orizzonte è a fasce: scrosci lontani più scuri e squarci più chiari, contro cui le sagome
+		// si leggono. Dipende solo dalla direzione, così cielo, riflessi e foschia restano d'accordo
+		if (tempesta > 0.0) {
+			float x = (atan(piano.y, piano.x) / TAU + 0.5) * 40.0 + tempo_mondo * 0.004;
+			int i = int(floor(x));
+			float n = mix(aria_caso(i % 40, 31), aria_caso((i + 1) % 40, 31), smoothstep(0.0, 1.0, fract(x)));
+			grigio *= 1.0 + (n - 0.5) * 0.95 * tempesta * (1.0 - smoothstep(0.02, 0.16, h));
+		}
 		float giorno = smoothstep(-0.14, 0.35, sole.y);
 		// sotto il coperto resta un po' del colore del momento (caldo verso il sole basso)
 		grigio = mix(grigio * vec3(0.012, 0.016, 0.028) / 0.02, grigio, giorno) + c * 0.06;
@@ -153,8 +163,19 @@ vec4 aria_verso(vec3 punto, vec3 camera) {
 	// densità che cala con la quota (scala 1800 m), integrata lungo il raggio
 	float k = 1.0 / 1800.0, dy = dir.y * d * k;
 	float medio = exp(-max(camera.y, 0.0) * k) * (abs(dy) > 1e-3 ? (1.0 - exp(-dy)) / dy : 1.0);
-	float a = clamp(1.0 - exp(-d * medio * 4.5e-5 * nebbia_densita), 0.0, 1.0);
-	vec3 c = cielo_colore(normalize(vec3(dir.x, max(dir.y, 0.015), dir.z)));
+	// con il bel tempo i primi chilometri sono più limpidi (i colori di isole e navi non si devono lavare); da 35 km in
+	// poi la densità è piena, così l'orizzonte resta fuso col cielo
+	float limpido = mix(mix(ARIA_LIMPIDA, 1.0, tempesta), 1.0, smoothstep(6000.0, 35000.0, d));
+	float a = clamp(1.0 - exp(-d * medio * ARIA_DENSITA * limpido * nebbia_densita), 0.0, 1.0);
+	vec3 verso = normalize(vec3(dir.x, max(dir.y, 0.015), dir.z));
+	vec3 c = cielo_colore(verso);
+	// con il sole basso pochi chilometri d'aria non sono arrossati né abbaglianti come l'orizzonte, che ne somma
+	// centinaia: da vicino si usa quasi il colore di fianco al sole (una lettura in più), così i colori non si lavano
+	vec3 sole = aria_sole_vero();
+	float basso = (1.0 - smoothstep(0.35, 0.60, sole.y)) * smoothstep(-0.05, 0.05, sole.y) * (1.0 - smoothstep(0.45, 0.9, copertura));
+	if (basso > 0.0 && textureSize(cielo_lut, 0).x >= 32) {
+		c = mix(c, mix(aria_tabella(sole.y, 0.0, verso.y), c, 0.25), basso * (1.0 - a * a));
+	}
 	// a media distanza l'aria è più azzurra (Rayleigh), lontano diventa il bianco lattiginoso dell'orizzonte
 	return vec4(c * mix(vec3(0.80, 0.90, 1.04), vec3(1.0), a), a);
 }

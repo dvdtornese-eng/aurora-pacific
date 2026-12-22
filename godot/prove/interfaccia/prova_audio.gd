@@ -1,0 +1,131 @@
+extends Prova
+## Audio: bus e volumi, mappa degli eventi, licenze dei file, clic dei menu fuori dal volo.
+
+const DT: float = 1.0 / 60.0
+
+
+func prova_bus_coi_nomi_dei_contratti() -> void:
+	BusAudio.prepara()
+	BusAudio.prepara()
+	for nome: StringName in [&"Master", &"Musica", &"Motori", &"Armi", &"Effetti", &"Ambiente", &"Voci", &"Interfaccia"]:
+		var quanti: int = 0
+		for i: int in AudioServer.bus_count:
+			quanti += 1 if AudioServer.get_bus_name(i) == nome else 0
+		uguale(quanti, 1, "un solo bus «%s»" % nome)
+	uguale(AudioServer.bus_count, 8, "nessun bus in più")
+	var lim: AudioEffectHardLimiter = BusAudio.effetto(&"Master", "limite") as AudioEffectHardLimiter
+	verifica(lim != null and lim.ceiling_db <= -1.0, "limitatore sul Master, sotto -1 dB")
+	uguale(AudioServer.get_bus_effect_count(0), 1, "preparare due volte non raddoppia gli effetti")
+	verifica(not BusAudio.acceso(&"Voci", "radio_alti"), "il filtro radio è spento finché nessuno trasmette")
+	# guasto voluto: un bus che manca si rifà
+	AudioServer.set_bus_name(AudioServer.get_bus_index(&"Voci"), "Sbagliato")
+	uguale(AudioServer.get_bus_index(&"Voci"), -1, "il bus è sparito")
+	BusAudio.prepara()
+	verifica(AudioServer.get_bus_index(&"Voci") >= 0, "il bus mancante viene ricreato")
+	AudioServer.remove_bus(AudioServer.get_bus_index(&"Sbagliato"))
+
+
+func prova_volumi_dalle_impostazioni() -> void:
+	BusAudio.prepara()
+	var db: Callable = func(n: StringName) -> float: return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(n))
+	Impostazioni.scrivi("audio/musica", 0.5)
+	vicino(db.call(&"Musica"), -6.02, 0.05, "musica a metà: -6 dB, senza chiamare nessuno")
+	Impostazioni.scrivi("audio/effetti", 0.25)
+	for nome: StringName in [&"Motori", &"Armi", &"Effetti", &"Ambiente", &"Interfaccia"]:
+		vicino(db.call(nome), -12.04, 0.05, "effetti a un quarto su %s" % nome)
+	vicino(db.call(&"Voci"), 0.0, 0.05, "le voci non seguono gli effetti")
+	Impostazioni.scrivi("audio/generale", 0.0)
+	verifica(AudioServer.is_bus_mute(0), "generale a zero: tutto muto")
+	for voce: String in ["audio/generale", "audio/musica", "audio/effetti"]:
+		Impostazioni.scrivi(voce, Impostazioni.PARTENZA[voce])
+	verifica(not AudioServer.is_bus_mute(0), "rimesso com'era")
+
+
+func prova_ogni_tipo_di_evento_ha_una_riga() -> void:
+	var t: TabellaSuoni = TabellaSuoni.unica()
+	uguale(t.errori, PackedStringArray(), "suoni.json senza righe rotte")
+	var tipi: PackedStringArray = PackedStringArray(Evento.Tipo.keys())
+	uguale(t.mancanti(tipi), PackedStringArray(), "ogni Evento.Tipo ha un suono o il motivo per non averlo")
+	nota("%d tipi: %d con un suono, %d muti apposta" % [tipi.size(), t.eventi.size(), t.muti.size()])
+	uguale(t.eventi.size() + t.muti.size(), tipi.size(), "nessuna riga per tipi che non esistono")
+	# guasti voluti: un tipo nuovo senza riga, una riga tolta, un suono che non c'è
+	var nuovi: PackedStringArray = tipi.duplicate()
+	nuovi.append("TIPO_NUOVO")
+	uguale(t.mancanti(nuovi), PackedStringArray(["TIPO_NUOVO"]), "un tipo nuovo senza riga si vede")
+	var d: Dictionary = t.grezza.duplicate(true)
+	(d["eventi"] as Dictionary).erase("SPARO")
+	(d["eventi"] as Dictionary)["COLPO_MARE"] = {"suoni": ["non_esiste"]}
+	var rotta: TabellaSuoni = TabellaSuoni.da_dizionario(d)
+	uguale(rotta.mancanti(tipi), PackedStringArray(["SPARO"]), "la riga tolta si vede")
+	uguale(rotta.errori.size(), 1, "il suono inesistente si vede")
+
+
+## che cosa non va in un elenco di risorse rispetto ai file veri
+func _difetti(risorse: Array, file: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var dichiarati: Dictionary = {}
+	for r: Dictionary in risorse:
+		dichiarati[r["file"]] = true
+		if not ["CC0", "CC-BY-4.0", "propria"].has(r["licenza"]):
+			out.append(r["file"] + ": licenza " + r["licenza"])
+		if "pixabay" in JSON.stringify(r).to_lower():
+			out.append(r["file"] + ": pixabay")
+		if r["licenza"] == "CC-BY-4.0" and str(r.get("autore", "")) == "":
+			out.append(r["file"] + ": manca l'autore")
+		if not file.has(r["file"]):
+			out.append(r["file"] + ": dichiarato ma non c'è")
+	for f: String in file:
+		if not dichiarati.has(f):
+			out.append(f + ": non dichiarato")
+	return out
+
+
+func prova_solo_suoni_ripubblicabili() -> void:
+	var file: PackedStringArray = PackedStringArray()
+	for f: String in DirAccess.get_files_at("res://audio/suoni"):
+		if f.get_extension() in ["ogg", "wav", "mp3"]:
+			file.append(f)
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/suoni/RISORSE.json"))
+	uguale(_difetti(d["risorse"], file), PackedStringArray(), "ogni file è dichiarato e ripubblicabile")
+	# guasti voluti
+	var finti: Array = (d["risorse"] as Array).duplicate(true)
+	finti[0]["origine"] = "https://pixabay.com/sound-effects/x/"
+	uguale(_difetti(finti, file).size(), 1, "un suono Pixabay si vede")
+	var piu: PackedStringArray = file.duplicate()
+	piu.append("intruso.ogg")
+	uguale(_difetti(d["risorse"], piu), PackedStringArray(["intruso.ogg: non dichiarato"]), "un file non dichiarato si vede")
+
+
+func prova_clic_dei_menu_fuori_dal_volo() -> void:
+	verifica(DirettoreAudio.attivo == null, "nessun direttore: siamo fuori dal volo")
+	var albero: SceneTree = radice.get_tree()
+	albero.paused = true
+	var l: AudioStreamPlayer = SuoniUI.suona(&"conferma")
+	await fotogrammi(2)
+	verifica(l.is_inside_tree() and l.playing and l.can_process(), "suona, anche in pausa")
+	uguale(l.bus, &"Interfaccia", "sul bus Interfaccia")
+	uguale(l.playback_type, AudioServer.PLAYBACK_TYPE_DEFAULT, "fuori dal web la riproduzione resta quella di sempre")
+	albero.paused = false
+	for i: int in 10:
+		SuoniUI.suona(&"clic")
+	await fotogrammi(2)
+	verifica(SuoniUI.vivi.size() <= SuoniUI.INSIEME, "mai più di due clic insieme")
+	await albero.create_timer(0.6).timeout
+	await fotogrammi(2)
+	uguale(albero.root.find_children("*", "AudioStreamPlayer", false, false).size(), 0, "finiti, se ne vanno")
+	BusAudio.web = true
+	var w: AudioStreamPlayer = SuoniUI.suona(&"clic")
+	uguale(w.playback_type, AudioServer.PLAYBACK_TYPE_STREAM, "sul web: riproduzione «Stream»")
+	BusAudio.web = false
+	await albero.create_timer(0.3).timeout
+
+
+func prova_cambiare_un_suono_e_una_riga() -> void:
+	var t: TabellaSuoni = TabellaSuoni.unica()
+	var d: Dictionary = t.grezza.duplicate(true)
+	(d["suoni"]["flak"] as Dictionary)["file"] = ["sirena.ogg"]
+	var nuova: TabellaSuoni = TabellaSuoni.da_dizionario(d)
+	uguale(nuova.errori, PackedStringArray(), "la riga nuova si legge")
+	uguale(nuova.scheda(&"flak").flussi[0].resource_path, "res://audio/suoni/sirena.ogg", "e suona il file nuovo")
+	(d["suoni"]["flak"] as Dictionary)["file"] = ["che_non_ce"]
+	verifica(not TabellaSuoni.da_dizionario(d).errori.is_empty(), "un file che manca si vede")

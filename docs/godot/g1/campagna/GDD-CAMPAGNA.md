@@ -90,11 +90,11 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Decollo sotto le bombe | 7/12/1941 | Difesa di una base + combattimento aereo | P-40 | Prendere velocità rasoterra, appena staccati dalla pista, prima di poter affrontare i picchiatori su Wheeler. |
-| m2 · Wake non si arrende | 11/12/1941 | Attacco a navi | F4F Wildcat | Inseguire navi in fuga con un caccia e bombe piccole, prima che escano dalla zona. |
-| m3 · Il primo colpo di ritorno | 1/2/1942 | Da portaerei + bombardamento | SBD Dauntless | Lanciarsi dal ponte al buio e sganciare solo dopo aver riconosciuto l'isola nella foschia. |
-| m4 · I bimotori su Lexington (finale) | 20/2/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Lasciare la prima formazione a metà e correre dal lato opposto, dove arriva la seconda. |
-| s1 · Alba verso Oahu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla contraerea amica: carrello giù e rotta dritta sotto il suo fuoco. |
+| m1 · Decollo sotto le bombe | 7/12/1941 | Difesa di una base + combattimento aereo | P-40 | Staccarsi da terra in mezzo all'attacco, restare rasoterra finché non c'è velocità, poi mettersi in fila dietro a chi mitraglia il campo. |
+| m2 · Wake non si arrende | 11/12/1941 | Attacco a navi | F4F Wildcat | Attaccare navi con bombe troppo piccole per affondarle: mirare a quello che brucia, poi finire il lavoro con le mitragliatrici. |
+| m3 · Il primo colpo di ritorno | 1/2/1942 | Bombardamento + combattimento aereo | SBD Dauntless | Riconoscere l'isola giusta nella foschia grazie a chi guarda all'indietro, poi volare dritto nel sole con i caccia in coda perché il mitragliere possa mirare. |
+| m4 · I bimotori sulla Lexington (finale) | 20/2/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Disobbedire: lasciare l'ala del capo, che insegue chi scappa, e tornare da solo sull'altro lato della flotta, dove arriva la seconda formazione. |
+| s1 · Musica da Honolulu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando. |
 | s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Sorvolare la scia di un periscopio per indicarla ai cacciatorpediniere, senza sparare. |
 | g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Staccarsi pochi secondi, colpire i P-40 ancora in salita e rientrare subito in formazione. |
 | g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Sganciare in volo orizzontale tenendo il proprio posto in formazione, protetti dalle mitragliatrici dei compagni. |
@@ -224,7 +224,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
-| Combattimento aereo | 9, più 34 miste | 3 | 15 |
+| Combattimento aereo | 9, più 34 miste | 3 | 16 |
 | Intercettazione | 8 | 4 | 12 |
 | Scorta | 11 | 10 | 1 |
 | Difesa della flotta | 8 | 14 | 5 |
@@ -232,10 +232,10 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Attacco a terra | 15 | 7 | 2 |
 | Ricognizione | 0 | 8 | 0 |
 | Pattugliamento | 0 | 6 | 3 |
-| Bombardamento | 0 | 2 | 4 |
+| Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |
-| Da portaerei | 1 | 4 | 4 |
+| Da portaerei | 1 | 3 | 4 |
 
 <!-- fine:tipi -->
 
@@ -537,7 +537,7 @@ Missioni nuove costruite su una missione di oggi.
 |---|---|
 | op1-m1 Decollo sotto le bombe | bombers BOMBERS INBOUND |
 | op1-m2 Wake non si arrende | convoy CONVOY STRIKE |
-| op1-m4 I bimotori su Lexington | ironwall IRON WALL |
+| op1-m4 I bimotori sulla Lexington | ironwall IRON WALL |
 | op1-s2 La scia del periscopio | hornets HORNETS' NEST |
 | op1-g1 La scorta sopra Luzon | fortress FORTRESS ESCORT |
 | op1-g2 Mezzogiorno su Wake | op5m8 RAZE THE FIELD |

@@ -1,0 +1,64 @@
+extends Node
+## Gioca una missione senza grafica e la racconta: serve a tararla.
+##   godot --headless --path godot res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=1 --seme=3 [--prima=zero_a,kate] [--difficolta=medio]
+
+func _ready() -> void:
+	var o: Dictionary = {}
+	for a: String in OS.get_cmdline_user_args():
+		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	var dati: Dictionary = Campagna.missione(StringName(o["missione"])).duplicate(true) if o.has("missione") else {}
+	dati["difficolta"] = o.get("difficolta", "medio")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(dati, (o.get("seme", "1") as String).to_int())
+	var chi: PilotaFinto = PilotaFinto.new()
+	chi.bravura = (o.get("bravura", "1") as String).to_float()
+	for g: String in (o.get("prima", "") as String).split(",", false):
+		chi.preferiti.append(StringName(g))
+	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)
+	var zitto: bool = o.has("riassunto")
+	var addosso: Dictionary[String, int] = {}
+	var usati: int = 0
+	var peggio: int = 0
+	while b.passo_n < massimo and not b.finita:
+		b.eventi.clear()
+		var c: ComandiVolo = chi.decidi(b)
+		var t0: int = Time.get_ticks_usec()
+		b.passo(c)
+		var t: int = Time.get_ticks_usec() - t0
+		usati += t
+		peggio = maxi(peggio, t)
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			if e.chi == b.giocatore.id and e.tipo == Evento.Tipo.COLPO_AEREO:
+				var di: String = "%s %s" % [b.gruppo_di(e.da), e.nome]
+				addosso[di] = addosso.get(di, 0) + 1
+			elif e.chi == b.giocatore.id and e.tipo != Evento.Tipo.SPARO and not (zitto and e.tipo != Evento.Tipo.ABBATTUTO):
+				print("%6.1f  giocatore: %s %s %.2f da %s, salute %.2f, pilota %.2f, colpi %s" % [b.secondi(), Evento.Tipo.keys()[e.tipo], e.nome, e.forza, b.gruppo_di(e.da), b.giocatore.salute, (b.giocatore.danni as Danni).salute_pilota, addosso])
+		if zitto:
+			continue
+		for e: Evento in b.eventi:
+			if e.tipo in [Evento.Tipo.SPARO, Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_MARE, Evento.Tipo.COLPO_TERRA, Evento.Tipo.FUMO, Evento.Tipo.SCOPPIO_FLAK, Evento.Tipo.PEZZO_PERSO, Evento.Tipo.SCHIANTO_MARE, Evento.Tipo.SCHIANTO_TERRA, Evento.Tipo.PARACADUTE, Evento.Tipo.INCENDIO]:
+				continue
+			print("%6.1f  %-14s chi %-14s da %-14s %s %s" % [b.secondi(), Evento.Tipo.keys()[e.tipo], b.gruppo_di(e.chi), b.gruppo_di(e.da), e.nome, "" if e.forza == 0.0 else "%.1f" % e.forza])
+		if o.has("ogni") and b.passo_n % int((o["ogni"] as String).to_float() * 60.0) == 0:
+			_stato(b)
+	var presi: PackedStringArray = []
+	for g: GruppoMissione in b.elenco:
+		if g.squadra != b.giocatore.squadra:
+			presi.append("%s %d+%d/%d" % [g.nome, g.abbattuti(&"giocatore"), g.caduti.size() - g.abbattuti(&"giocatore"), g.membri.size()])
+		else:
+			presi.append("%s %d/%d" % [g.nome, g.vivi(), g.membri.size()])
+	print("  ".join(presi))
+	print("esito %s a %.1f s, stelle %s, salute %.2f, %.3f ms a passo (peggiore %.1f), aerei %d" % [b.esito, b.secondi(), b.storia.stelle(b), b.giocatore.salute, usati * 0.001 / maxi(b.passo_n, 1), peggio * 0.001, b.aerei.size()])
+	get_tree().quit()
+
+
+func _stato(b: Battaglia) -> void:
+	var r: PackedStringArray = ["%6.1f" % b.secondi()]
+	for g: GruppoMissione in b.gruppi.values():
+		var a: Aereo = b.primo_di(g.nome) if g.nome != &"giocatore" else b.giocatore
+		if a == null:
+			r.append("%s –" % g.nome)
+			continue
+		r.append("%s×%d [%d %d %d] %.0f d%.0f %s" % [g.nome, b.in_scena(g.nome).size(), a.pos.x, a.pos.y, a.pos.z, a.tas, (a.pos - b.giocatore.pos).length(), a.intento.nota])
+	print(" | ".join(r))

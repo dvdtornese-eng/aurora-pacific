@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Qui il terreno è a 255 metri e gli aerei sono a pochi metri da terra: nessuna camera scende sotto il giocatore di più di 5 metri. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-m1",
+ "comandi_fermi": true,
+ "vero": "I P-40 che ripartono da Wheeler mentre il campo viene mitragliato, uno in un verso e uno nell'altro; le cassette di munizioni lasciate sull'ala, che cadono al decollo; gli attaccanti in fila, bassi e lenti, lungo gli hangar.",
+ "inventato": "Il terzo P-40, quello del giocatore, le parole alla radio e la distanza fra gli aerei.",
+ "inquadrature": [
+  { "dura": 3.0, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-7, 4.2, 17], "a": [-5, 3.4, 12.5], "guarda": [1, -1, -14], "fov": [48, 44], "mano": 0.35,
+   "in_piedi": { "da": [-4.5, 5.6, 21], "a": [-3.2, 4.6, 16], "guarda": [0.5, -1, -12], "fov": [62, 58] },
+   "nota": "Subito dietro al primo picchiatore, carrello fisso e ruote carenate: davanti a lui il campo, due hangar che bruciano e una colonna di fumo nero. Suono: motore pieno, sirena lontana, una voce che grida alla radio." },
+  { "dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [4.6, -1.4, -13], "a": [3.4, -0.6, -9.5], "guarda": [0, 0.4, 0], "fov": [46, 42], "vicino": 0.1, "mano": 0.5,
+   "in_piedi": { "da": [3.4, -1.0, -17], "a": [2.6, -0.4, -13], "fov": [58, 52] },
+   "nota": "Di fronte, a filo d'erba: le ruote del P-40 si sono appena staccate da terra, una cassetta di munizioni dimenticata sull'ala scivola e cade. Suono: motore al massimo, il colpo della cassetta sul metallo." },
+  { "dura": 2.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-4.6, 2.4, 13], "a": [-3.6, 2.0, 10], "guarda": [1.5, -0.5, -20], "fov": [50, 46], "mano": 0.45,
+   "in_piedi": { "da": [-2.6, 3.4, 18], "a": [-2.0, 2.8, 14], "guarda": [0.5, -0.5, -20], "fov": [64, 60] },
+   "nota": "Il capo decolla nel verso opposto: da dietro la sua coda si vede arrivare di fronte il P-40 del giocatore, i due si incrociano nel fumo. Suono: due motori che si vengono incontro." },
+  { "dura": 2.6, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [5, -1.5, -30], "a": [3, -0.5, -20], "guarda": [0, 0, 0], "fov": [36, 32], "mano": 0.4,
+   "in_piedi": { "da": [3.5, -1.5, -38], "a": [2.2, -0.5, -27], "fov": [46, 42] },
+   "nota": "La risposta: il picchiatore di faccia, lento e basso, le armi di prua che lampeggiano; dietro, in fila, tutti gli altri. Suono: raffiche regolari, colpi sull'asfalto." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 1.6, 12], "guarda": [0, -0.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-4, 2.6, 17], "guarda": [0, -1, -30], "fov": [58, 60] },
+   "nota": "Dalla coda del giocatore la camera scivola dietro e si ferma dove comincia il gioco: pochi metri da terra, l'erba che corre, il fumo davanti. Suono: il vento che cresce insieme alla velocità." }
+ ]
+}

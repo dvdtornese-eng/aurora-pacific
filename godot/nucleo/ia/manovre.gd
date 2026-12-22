@@ -1,0 +1,580 @@
+class_name Manovre
+extends RefCounted
+## La libreria delle manovre. Ognuna ha un inizio (avvia), uno svolgimento a fasi (passo), una fine e un motivo (chiudi),
+## e un tempo massimo. Lo stato sta nel PilotaIA: qui non si crea niente.
+
+enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI }
+
+const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo"]
+const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0]
+const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true]
+
+
+static func avvia(p: PilotaIA, a: Aereo, tipo: int) -> void:
+	if p.manovra == tipo:
+		return
+	p.manovra = tipo
+	p.fase = 0
+	p.manovra_da = p.tempo
+	p.fase_da = p.tempo
+	p._mira_prima = Vector3.ZERO
+	p._tasso = Vector3.ZERO
+	var f: Vector3 = a.avanti()
+	var h: Vector3 = Vector3(f.x, 0.0, f.z)
+	p.rotta = h.normalized() if h.length_squared() > 0.01 else Vector3.FORWARD
+	var o: Aereo = p.minac if p.minac != null else p.bers
+	if o != null:
+		p.lato = 1.0 if (o.pos - a.pos).dot(a.destra()) >= 0.0 else -1.0
+
+
+static func chiudi(p: PilotaIA, motivo: StringName) -> void:
+	if p.manovra == Tipo.NESSUNA:
+		return
+	p.manovra = Tipo.NESSUNA
+	p.motivo_fine = motivo
+
+
+## dopo ogni decisione: se non c'è una manovra in corso (o quella in corso non serve più) se ne sceglie una
+static func scegli(p: PilotaIA, a: Aereo, s: Situazione) -> void:
+	# chi combatte di energia contro chi vira ha un solo modo di combattere, attacco e difesa insieme
+	if p.contro_virata and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.DIFESA, PilotaIA.Obiettivo.ENERGIA]:
+		avvia(p, a, Tipo.PASSAGGI)
+		return
+	match p.obiettivo:
+		PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO:
+			_scegli_attacco(p, a, s)
+		PilotaIA.Obiettivo.DIFESA:
+			if p.manovra < Tipo.ROTTURA or p.manovra > Tipo.RIFUGIO:
+				_scegli_difesa(p, a, s)
+		PilotaIA.Obiettivo.ENERGIA:
+			avvia(p, a, Tipo.SALITA)
+		PilotaIA.Obiettivo.DISIMPEGNO:
+			avvia(p, a, Tipo.ESTENSIONE)
+		PilotaIA.Obiettivo.RIENTRO:
+			avvia(p, a, Tipo.RIENTRO)
+		PilotaIA.Obiettivo.RICONGIUNGI:
+			avvia(p, a, Tipo.RICONGIUNGI)
+		PilotaIA.Obiettivo.MISSIONE:
+			if p.profilo.dottrina == ProfiliIA.Dottrina.ATTACCO:
+				avvia(p, a, Tipo.PICCHIATA_BOMBA)
+			elif p.profilo.dottrina == ProfiliIA.Dottrina.SILURO:
+				avvia(p, a, Tipo.SILURO)
+			else:
+				avvia(p, a, Tipo.BOMBARDAMENTO)
+		_:
+			avvia(p, a, Tipo.PATTUGLIA)
+
+
+static func _scegli_attacco(p: PilotaIA, a: Aereo, s: Situazione) -> void:
+	if p.bers == null:
+		avvia(p, a, Tipo.PATTUGLIA)
+		return
+	var d: Vector3 = p.bers.pos - a.pos
+	var dist: float = d.length() + 0.001
+	var u: Vector3 = d / dist
+	var ata: float = a.avanti().dot(u)          # coseni: 1 = davanti
+	var asp: float = p.bers.avanti().dot(u)     # 1 = gli sto in coda, -1 = di fronte
+	var chiude: float = -(p.bers.vel - a.vel).dot(u)
+	var liv: int = p.profilo.esperienza
+	var corrente: int = p.manovra
+	var eta: float = p.tempo - p.manovra_da
+	# le manovre lunghe si finiscono
+	if corrente == Tipo.BOOM_ZOOM or corrente == Tipo.FRONTALE or corrente == Tipo.YOYO_ALTO or corrente == Tipo.YOYO_BASSO:
+		return
+	if corrente >= Tipo.ANTICIPO and corrente <= Tipo.RITARDO and eta < 1.2:
+		return
+	if asp < -0.6 and ata > 0.7 and dist < 1200.0 and dist > 250.0:
+		avvia(p, a, Tipo.FRONTALE)
+		return
+	if liv > 0 and dist < 350.0 and chiude > 30.0 and ata > 0.3 and asp > 0.2:
+		avvia(p, a, Tipo.YOYO_ALTO)      # sto per passargli davanti
+		return
+	if p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA:
+		if liv > 0 and s.d_energia > 300.0 and dist > 500.0 and a.pos.y > p.bers.pos.y + 150.0 and asp > -0.3:
+			avvia(p, a, Tipo.BOOM_ZOOM)
+			return
+	elif liv > 0 and dist > 300.0 and dist < 800.0 and asp > 0.3 and ata > 0.5 and chiude < 5.0 and s.quota_libera > 500.0:
+		avvia(p, a, Tipo.YOYO_BASSO)     # non lo raggiungo in virata: scambio quota con velocità
+		return
+	if liv == 0:
+		avvia(p, a, Tipo.PURO if dist > 400.0 or asp < 0.3 else Tipo.ANTICIPO)
+	elif dist < 220.0 and asp < 0.3 and chiude > 15.0:
+		avvia(p, a, Tipo.RITARDO)        # vicino e di traverso: resto dietro la sua coda
+	elif dist > 900.0 and asp > 0.0:
+		avvia(p, a, Tipo.PURO)
+	else:
+		avvia(p, a, Tipo.ANTICIPO)
+
+
+static func _scegli_difesa(p: PilotaIA, a: Aereo, s: Situazione) -> void:
+	if p.minac == null:
+		return
+	var liv: int = p.profilo.esperienza
+	var alto: float = s.quota_libera
+	var dist: float = (p.minac.pos - a.pos).length()
+	var energia: bool = p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA
+	var zero: bool = p.minac.tipo == &"a6m"
+	var sole: Vector3 = s.mondo.sole
+	# pesi delle mosse possibili (zero = non si può o il pilota non la conosce)
+	var rottura: float = 1.0
+	var forbici: float = 0.0
+	var split: float = 0.0
+	var spirale: float = 0.25 if alto > 600.0 else 0.0
+	var picchiata: float = 0.0
+	var verso_sole: float = 0.0
+	var amici: float = 0.0
+	if liv >= 1:
+		if s.minaccia_chiusura > 15.0 and dist < 300.0:
+			forbici = 0.5 if energia else 1.3
+		if alto > 900.0 and a.tas < 120.0:
+			split = 0.4
+		if energia and zero and alto > 900.0:
+			picchiata = 1.4
+		elif energia and alto > 900.0:
+			picchiata = 0.5
+		if s.amico_vicino != null:
+			amici = 0.5 * p.profilo.disciplina
+	if liv >= 2 and sole.y > 0.2 and sole.dot(a.avanti()) > -0.2 and alto > 250.0 and dist > 250.0:
+		verso_sole = 0.5
+	if liv == 0:
+		spirale *= 2.0
+	var x: float = p.caso.numero() * (rottura + forbici + split + spirale + picchiata + verso_sole + amici)
+	var scelta: int = Tipo.ROTTURA
+	x -= rottura
+	if x > 0.0:
+		x -= forbici
+		scelta = Tipo.FORBICI
+	if x > 0.0:
+		x -= split
+		scelta = Tipo.SPLIT_S
+	if x > 0.0:
+		x -= spirale
+		scelta = Tipo.SPIRALE
+	if x > 0.0:
+		x -= picchiata
+		scelta = Tipo.PICCHIATA
+	if x > 0.0:
+		x -= verso_sole
+		scelta = Tipo.SOLE
+	if x > 0.0:
+		scelta = Tipo.RIFUGIO
+	avvia(p, a, scelta)
+
+
+## colpisco e scappo: soglie di gioco, tarate sui duelli di prova [DA VERIFICARE]
+const TE_VANTAGGIO: float = 150.0   ## m di energia in più per attaccare
+const TE_VEL_ATTACCO: float = 100.0 ## m/s sotto i quali non si attacca
+const TE_STACCO: float = 130.0      ## m: fine del passaggio
+const TE_ROMPI: float = 0.87        ## nel frontale si scarta a questa frazione della distanza degli altri
+const TE_TIRATA: float = 1.4        ## quanto si tira nel passaggio (multiplo della virata sostenibile)
+const TE_USCITA: float = 800.0      ## m: fine dell'uscita
+const TE_SPAZIO: float = 1000.0     ## m: sotto, e con lui di lato o dietro, non ci si gira
+
+
+static func _fase(p: PilotaIA, n: int) -> void:
+	p.fase = n
+	p.fase_da = p.tempo
+
+
+static func _piano(v: Vector3, scorta: Vector3) -> Vector3:
+	var h: Vector3 = Vector3(v.x, 0.0, v.z)
+	return h.normalized() if h.length_squared() > 1e-4 else scorta
+
+
+## velocità per stare dietro a un bersaglio senza passargli davanti (il novellino va a tutta)
+static func _vel_inseguo(p: PilotaIA, a: Aereo, dist: float) -> float:
+	var massima: float = VoloLontano.vel_limite(a.tipo)
+	if p.profilo.esperienza == 0 or p.bers == null:
+		return massima
+	var dietro: float = p.bers.avanti().dot(p.bers.pos - a.pos) / maxf(dist, 1.0)
+	if dietro < 0.3 or dist > 700.0:
+		return massima
+	return clampf(p.bers.tas + (dist - 180.0) * 0.12, VoloLontano.vel_crociera(a.tipo) * 0.75, massima)
+
+
+static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
+	var it: Intento = a.intento
+	var m: int = p.manovra
+	var f: Vector3 = a.avanti()
+	if m == Tipo.NESSUNA:
+		it.dir = _piano(f, p.rotta)
+		it.nota = &"guardo intorno"
+		return
+	it.nota = NOMI[m]
+	var t: float = p.tempo - p.manovra_da
+	var tf: float = p.tempo - p.fase_da
+	if t > T_MAX[m]:
+		chiudi(p, &"tempo finito")
+		it.dir = _piano(f, p.rotta)
+		return
+	var vmax: float = VoloLontano.vel_massima(a.tipo)
+	var vne: float = VoloLontano.vel_limite(a.tipo)
+	var vcr: float = VoloLontano.vel_crociera(a.tipo)
+	var alto: float = a.pos.y - mondo.quota_suolo(a.pos.x, a.pos.z)
+	var o: Aereo = p.bers
+	var mi: Aereo = p.minac
+	if m >= Tipo.ANTICIPO and m <= Tipo.FRONTALE and o == null:
+		chiudi(p, &"bersaglio perso")
+		it.dir = _piano(f, p.rotta)
+		return
+	var d: Vector3 = Vector3.ZERO
+	var dist: float = 0.0
+	if o != null:
+		d = o.pos - a.pos
+		dist = d.length() + 0.001
+	var destra: Vector3 = _piano(a.destra(), Vector3.RIGHT)
+
+	match m:
+		Tipo.ANTICIPO, Tipo.PURO, Tipo.RITARDO:
+			var u: Vector3
+			if m == Tipo.PURO:
+				u = d / dist
+			elif m == Tipo.RITARDO:
+				u = (d - o.avanti() * minf(dist * 0.4, 120.0)).normalized()
+			elif dist < 800.0:
+				u = p.mira(a, o, true)
+			else:
+				u = (d + o.vel * (dist / 250.0)).normalized()
+			it.dir = p.insegui(u, dt)
+			it.vel = _vel_inseguo(p, a, dist)
+			it.virata_max = 1.35 if p.profilo.dottrina == ProfiliIA.Dottrina.VIRATA or dist < 500.0 else 1.1
+			if dist < 70.0 and f.dot(d) > 0.4 * dist:
+				it.dir = (it.dir + Vector3(0.0, 0.5, 0.0)).normalized()    # non si sperona
+		Tipo.YOYO_ALTO:
+			if p.fase == 0:
+				it.dir = (d / dist + Vector3(0.0, 0.8, 0.0)).normalized()
+				it.vel = vcr * 0.9
+				if tf > 1.4:
+					_fase(p, 1)
+			else:
+				it.dir = p.insegui(p.mira(a, o, true), dt)
+				it.vel = _vel_inseguo(p, a, dist)
+				it.virata_max = 1.35
+				if tf > 2.0:
+					chiudi(p, &"fatto")
+		Tipo.YOYO_BASSO:
+			var taglio: Vector3 = (d + o.vel * 1.2).normalized()
+			it.vel = vne
+			it.virata_max = 1.25
+			if p.fase == 0:
+				it.dir = (taglio + Vector3(0.0, -0.35, 0.0)).normalized()
+				if tf > 2.2 or alto < 400.0:
+					_fase(p, 1)
+			else:
+				it.dir = p.insegui(p.mira(a, o, true), dt)
+				if tf > 2.0:
+					chiudi(p, &"fatto")
+		Tipo.BOOM_ZOOM:
+			if p.fase == 0:
+				it.dir = p.insegui(p.mira(a, o, true) if dist < 700.0 else (d + o.vel * (dist / 250.0)).normalized(), dt)
+				it.vel = vne
+				it.virata_max = 1.0
+				# si tira via se si è arrivati addosso, se è sfilato di lato o se si è scesi sotto di lui
+				if dist < 150.0 or (tf > 1.0 and f.dot(d) < 0.55 * dist and dist < 500.0) or a.pos.y < o.pos.y - 120.0:
+					_fase(p, 1)
+					p.rotta = _piano(f, p.rotta)
+			else:
+				it.dir = Vector3(p.rotta.x, 0.55, p.rotta.z).normalized()
+				it.vel = vmax
+				if tf > 5.0 or a.tas < vcr * 0.8:
+					chiudi(p, &"risalito")
+		Tipo.PASSAGGI:
+			_passaggi(p, a, alto, dt)
+		Tipo.FRONTALE:
+			if p.fase == 0:
+				it.dir = p.insegui(p.mira(a, o, true), dt)
+				it.vel = vmax
+				# il novellino scarta tardi, chi è prudente prima
+				if dist < 110.0 + 160.0 * p.profilo.prudenza or f.dot(d) < 0.0:
+					_fase(p, 1)
+					p.rotta = _piano(f, p.rotta)
+			else:
+				# uscita: il novellino tira dritto; gli altri si rigirano subito in salita (chi ha energia più ripido)
+				var su: float = 0.45 if p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA else 0.2
+				if p.profilo.esperienza == 0:
+					it.dir = (p.rotta + Vector3(0.0, su, 0.0)).normalized()
+				elif tf < 0.8:
+					it.dir = (p.rotta * 0.3 + destra * p.lato + Vector3(0.0, su, 0.0)).normalized()
+					it.virata_max = 1.6
+				else:
+					it.dir = (d / dist + Vector3(0.0, su, 0.0)).normalized()
+					it.virata_max = 1.6
+				it.vel = vcr
+				if tf > 4.0 or (tf > 1.0 and f.dot(d) > 0.8 * dist):
+					chiudi(p, &"fatto")
+		Tipo.ROTTURA:
+			if mi == null:
+				chiudi(p, &"non è più in coda")
+				it.dir = _piano(f, p.rotta)
+				return
+			# si vira verso di lui, stretto
+			it.dir = (_piano(f, p.rotta) * 0.15 + destra * p.lato + Vector3(0.0, -0.08, 0.0)).normalized()
+			it.virata_max = 2.0
+			it.vel = vcr
+		Tipo.FORBICI:
+			var lato: float = p.lato if int(floorf(t / 1.5)) % 2 == 0 else -p.lato
+			it.dir = (p.rotta * 0.25 + p.rotta.cross(Vector3.UP) * lato + Vector3(0.0, 0.05, 0.0)).normalized()
+			it.virata_max = 1.8
+			it.vel = vcr * 0.7
+			if mi == null and t > 2.0:
+				chiudi(p, &"non è più in coda")
+		Tipo.SPLIT_S:
+			if p.fase == 0:
+				it.dir = (-p.rotta * 0.25 + Vector3.DOWN).normalized()
+				it.virata_max = 1.8
+				if f.y < -0.6 or alto < 650.0:
+					_fase(p, 1)
+			else:
+				it.dir = -p.rotta
+				it.virata_max = 1.8
+				it.vel = vmax
+				if (f.dot(-p.rotta) > 0.85) or tf > 4.0:
+					chiudi(p, &"uscito in senso opposto")
+		Tipo.SPIRALE:
+			it.dir = (_piano(f, p.rotta) * 0.45 + destra * p.lato * 0.7 + Vector3(0.0, -0.4, 0.0)).normalized()
+			it.virata_max = 1.4
+			it.vel = vmax
+			if alto < 450.0 or (mi == null and t > 3.0):
+				chiudi(p, &"abbastanza giù")
+		Tipo.PICCHIATA:
+			var via: Vector3 = p.rotta if mi == null else _piano(a.pos - mi.pos, p.rotta)
+			var pendenza: float = 0.0 if alto < 700.0 else -0.6
+			it.dir = (via + Vector3(0.0, pendenza, 0.0)).normalized()
+			it.vel = vne
+			if (mi == null and t > 4.0) or (alto < 500.0 and t > 3.0):
+				chiudi(p, &"seminato" if mi == null else &"quota finita")
+		Tipo.SOLE:
+			var s: Vector3 = mondo.sole
+			var h: Vector3 = _piano(s, p.rotta)
+			it.dir = Vector3(h.x, clampf(s.y, 0.2, 0.6), h.z).normalized()
+			it.vel = vmax
+			it.virata_max = 1.6
+			if mi == null and t > 3.0:
+				chiudi(p, &"non è più in coda")
+		Tipo.RIFUGIO:
+			var r: Aereo = p.rifugio
+			if r == null or not r.vivo:
+				chiudi(p, &"amico perso")
+				it.dir = _piano(f, p.rotta)
+				return
+			var verso: Vector3 = (r.pos - a.pos).normalized()
+			it.dir = (verso + destra * Numeri.sen(t * 2.6) * 0.45).normalized()    # serpeggia: non si lascia mirare
+			it.virata_max = 1.5
+			it.vel = vmax
+			if mi == null and t > 3.0:
+				chiudi(p, &"non è più in coda")
+		Tipo.SALITA:
+			var h: Vector3 = _piano(f, p.rotta)
+			if o != null:
+				var verso: Vector3 = _piano(d, h)
+				# vicino al nemico prima ci si allontana dritti, con lo spazio si sale, da lontano si torna su di lui
+				var k: float = clampf((dist - 1200.0) / 400.0, -1.0, 1.0)
+				h = _piano(verso * k + verso.cross(Vector3.UP) * p.lato * 0.6 * (1.0 - absf(k)), verso)
+			var ripida: float = 0.22 if a.tas > vcr and (o == null or dist > 450.0) else 0.02
+			it.dir = Vector3(h.x, ripida, h.z).normalized()
+			it.vel = vmax
+			if o != null and a.energia() - o.energia() > 260.0:
+				chiudi(p, &"ho il vantaggio")
+				p.obiettivo_da = -10.0
+		Tipo.ESTENSIONE:
+			var via: Vector3 = p.rotta
+			if mi != null:
+				via = _piano(a.pos - mi.pos, via)
+			elif o != null:
+				via = _piano(a.pos - o.pos, via)
+			else:
+				via = _piano(p.casa - a.pos, via)
+			it.dir = Vector3(via.x, -0.15 if alto > 600.0 else 0.0, via.z).normalized()
+			if mi != null:
+				it.dir = (it.dir + destra * Numeri.sen(t * 1.9) * 0.3).normalized()
+			it.vel = vne
+		Tipo.PATTUGLIA:
+			var h: Vector3 = _piano(f, p.rotta)
+			var verso_casa: Vector3 = p.casa - a.pos
+			if verso_casa.x * verso_casa.x + verso_casa.z * verso_casa.z > 5000.0 * 5000.0:
+				h = _piano(verso_casa, h)
+			else:
+				h = _piano(h + h.cross(Vector3.UP) * p.lato * 0.25, h)
+			it.dir = Vector3(h.x, clampf((900.0 - alto) / 800.0, -0.15, 0.2), h.z).normalized()
+		Tipo.RICONGIUNGI:
+			var k: Aereo = null
+			if o != null and o.id == p.capo:
+				k = o
+			elif p.rifugio != null and p.rifugio.id == p.capo:
+				k = p.rifugio
+			if k == null:
+				chiudi(p, &"capo non in vista")
+				it.dir = _piano(f, p.rotta)
+				return
+			var verso: Vector3 = k.pos - k.avanti() * 80.0 - a.pos
+			it.dir = verso.normalized()
+			it.vel = vmax if verso.length() > 300.0 else k.tas + verso.length() * 0.05
+		Tipo.RIENTRO:
+			var verso: Vector3 = p.casa - a.pos
+			var h: Vector3 = _piano(verso, p.rotta)
+			var oriz: float = sqrt(verso.x * verso.x + verso.z * verso.z)
+			if oriz < 600.0:
+				h = _piano(_piano(f, h) + _piano(f, h).cross(Vector3.UP) * 0.6, h)
+			it.dir = Vector3(h.x, clampf((p.casa.y - a.pos.y) / 1500.0, -0.2, 0.15), h.z).normalized()
+			if mi != null:
+				it.dir = (it.dir + destra * Numeri.sen(t * 2.2) * 0.4).normalized()
+			it.vel = vcr if mi == null else vmax
+		Tipo.PICCHIATA_BOMBA:
+			var verso: Vector3 = p.bersaglio_a_terra - a.pos
+			var h: Vector3 = _piano(verso, p.rotta)
+			var oriz: float = sqrt(verso.x * verso.x + verso.z * verso.z)
+			var h_sopra: float = -verso.y
+			if p.fase == 0:    # avvicinamento in quota
+				var quota: float = p.bersaglio_a_terra.y + 1700.0
+				it.dir = Vector3(h.x, clampf((quota - a.pos.y) / 700.0, -0.1, 0.25), h.z).normalized()
+				it.vel = vcr
+				p.manovra_da = maxf(p.manovra_da, p.tempo - 60.0)    # l'avvicinamento può essere lungo
+				# 70° di picchiata: si punta il muso giù quando la distanza è 0,36 volte l'altezza (più lo spazio per girarsi)
+				if h_sopra > 700.0 and oriz < h_sopra * 0.36 + a.tas * 1.6:
+					_fase(p, 1)
+			elif p.fase == 1:  # giù a 70°
+				var t_cad: float = h_sopra / maxf(a.tas, 60.0)
+				var punto: Vector3 = verso + p.bersaglio_vel * t_cad
+				var ph: Vector3 = _piano(punto, h)
+				it.dir = Vector3(ph.x * 0.342, -0.94, ph.z * 0.342)
+				it.vel = vcr + 30.0
+				it.virata_max = 1.4
+				if h_sopra < 550.0 or tf > 25.0:
+					p.sgancio = true
+					p.ha_carico = false
+					_fase(p, 2)
+					p.rotta = _piano(f, h)
+			else:              # richiamata e via
+				it.dir = Vector3(p.rotta.x, 0.3, p.rotta.z).normalized()
+				it.virata_max = 2.0
+				it.vel = vmax
+				if tf > 8.0:
+					chiudi(p, &"bombe sganciate")
+		Tipo.SILURO:
+			var verso: Vector3 = p.bersaglio_a_terra - a.pos
+			var oriz: float = sqrt(verso.x * verso.x + verso.z * verso.z)
+			if p.fase == 0:
+				var t_sil: float = oriz / 22.0    # siluro a 22 m/s, come nel gioco di oggi
+				var punto: Vector3 = verso + p.bersaglio_vel * t_sil if oriz < 1400.0 else verso
+				var h: Vector3 = _piano(punto, p.rotta)
+				it.dir = Vector3(h.x, clampf((p.bersaglio_a_terra.y + 30.0 - a.pos.y) / 250.0, -0.2, 0.15), h.z).normalized()
+				it.vel = vcr
+				it.ali_livellate = oriz < 1500.0
+				if oriz > 1500.0:
+					p.manovra_da = maxf(p.manovra_da, p.tempo - 30.0)
+				if oriz < 950.0 and f.dot(h) > 0.97 and alto < 60.0:
+					p.sgancio = true
+					p.ha_carico = false
+					_fase(p, 1)
+					p.rotta = _piano(f, h)
+				elif oriz < 250.0:
+					_fase(p, 1)     # troppo vicino: si passa oltre col siluro
+					p.rotta = _piano(f, h)
+			else:
+				var fuori: Vector3 = p.rotta + p.rotta.cross(Vector3.UP) * p.lato * 0.8 if tf > 2.0 else p.rotta
+				var h: Vector3 = _piano(fuori, p.rotta)
+				it.dir = Vector3(h.x, clampf((60.0 - alto) / 200.0, -0.05, 0.15), h.z).normalized()
+				it.vel = vmax
+				if tf > 9.0:
+					chiudi(p, &"siluro lanciato" if not p.ha_carico else &"rifaccio il passaggio")
+		Tipo.BOMBARDAMENTO:
+			var verso: Vector3 = p.bersaglio_a_terra - a.pos
+			var oriz: float = sqrt(verso.x * verso.x + verso.z * verso.z)
+			var h: Vector3 = _piano(verso, p.rotta) if oriz > 300.0 else _piano(f, p.rotta)
+			it.dir = Vector3(h.x, 0.0, h.z)
+			it.vel = vcr
+			it.ali_livellate = oriz < 2000.0
+			if oriz > 2500.0:
+				p.manovra_da = maxf(p.manovra_da, p.tempo - 30.0)
+			var caduta: float = a.tas * sqrt(maxf(0.0, -verso.y) * 2.0 / Numeri.G)
+			if p.ha_carico and oriz < caduta + 20.0 and f.dot(h) > 0.95:
+				p.sgancio = true
+				p.ha_carico = false
+				chiudi(p, &"bombe sganciate")
+
+
+## Colpisco e scappo (rapporti USA 1943-45): si resta veloci, si attacca da sopra, si spara nel passaggio, si esce diritti
+## e si torna solo con il vantaggio. Tre tempi (p.tempo_e): 0 mi preparo, 1 attacco, 2 esco.
+static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
+	var it: Intento = a.intento
+	var f: Vector3 = a.avanti()
+	var o: Aereo = p.bers if p.bers != null else p.minac
+	if o == null:
+		chiudi(p, &"bersaglio perso")
+		it.dir = _piano(f, p.rotta)
+		return
+	var d: Vector3 = o.pos - a.pos
+	var dist: float = d.length() + 0.001
+	var u: Vector3 = d / dist
+	var suo: float = -o.avanti().dot(u)         # 1 = mi punta
+	var mio: float = f.dot(u)                    # 1 = lo punto
+	var sopra: float = a.pos.y - o.pos.y
+	var vantaggio: float = a.energia() - o.energia()
+	var vmax: float = VoloLontano.vel_massima(a.tipo)
+	var vne: float = VoloLontano.vel_limite(a.tipo)
+	var inseguito: bool = suo > 0.8 and mio < -0.3 and dist < 800.0
+	var frontale: bool = suo > 0.7 and mio > 0.85 and dist < 900.0
+	var tf: float = p.tempo - p.tempo_e_da
+	var nuovo: int = p.tempo_e
+	if inseguito:
+		nuovo = 2
+	elif p.tempo_e == 0:
+		if dist < 2200.0 and mio > 0.3 and vantaggio > TE_VANTAGGIO and a.tas > TE_VEL_ATTACCO and (suo < 0.7 or sopra > 250.0 or vantaggio > 500.0):
+			nuovo = 1
+		elif dist < 700.0 and mio > 0.9 and (suo < 0.3 or frontale):
+			nuovo = 1
+	elif p.tempo_e == 1:
+		if dist < (TE_ROMPI * (110.0 + 160.0 * p.profilo.prudenza) if suo > 0.8 else TE_STACCO) or (mio < 0.75 and dist < 500.0 and tf > 1.0) or a.tas < 95.0 or alto < 350.0 or sopra < -200.0 or tf > 20.0:
+			nuovo = 2
+	elif (dist > TE_USCITA and tf > 2.0) or tf > 25.0:
+		nuovo = 0
+	if nuovo != p.tempo_e:
+		p.tempo_e = nuovo
+		p.tempo_e_da = p.tempo
+		tf = 0.0
+		p._mira_prima = Vector3.ZERO
+		p._tasso = Vector3.ZERO
+		p.rotta = _piano(f, p.rotta)
+	match p.tempo_e:
+		1:
+			it.dir = p.insegui(p.mira(a, o, true) if dist < 800.0 else (d + o.vel * (dist / 300.0)).normalized(), dt)
+			it.vel = vne
+			it.virata_max = TE_TIRATA
+			it.nota = &"passo all'attacco"
+		2:
+			var via: Vector3 = p.rotta
+			if inseguito:
+				via = _piano(-d, via) if mio < -0.5 else via
+				# in coda: velocità e quota buttata giù, mai una virata; si serpeggia appena per non farsi mirare
+				var giu: float = -0.45 if alto > 900.0 else (-0.15 if alto > 450.0 else 0.0)
+				it.dir = Vector3(via.x, giu, via.z).normalized()
+				if dist < 500.0:
+					var fianco: Vector3 = via.cross(Vector3.UP)
+					it.dir = (it.dir + fianco * Numeri.sen(p.tempo * 2.4) * 0.15 + Vector3(0.0, Numeri.coseno(p.tempo * 1.7) * 0.15, 0.0)).normalized()
+					it.virata_max = 1.4
+				it.vel = vne
+				it.nota = &"scappo in picchiata"
+			else:
+				var su: float = 0.5 if a.tas > 130.0 else (0.25 if a.tas > 115.0 else 0.0)
+				it.dir = Vector3(via.x, su, via.z).normalized()
+				it.vel = vne
+				it.nota = &"risalgo diritto"
+		_:
+			var verso: Vector3 = _piano(d, _piano(f, p.rotta))
+			var h: Vector3 = verso
+			var su: float = 0.0
+			if dist < TE_SPAZIO and mio < 0.3:
+				h = _piano(f, p.rotta)          # prima lo spazio, diritti e veloci: girarsi davanti a lui è regalargli la coda
+				su = 0.1 if a.tas > 130.0 else 0.0
+			elif mio < 0.7:
+				var muso: Vector3 = _piano(f, p.rotta)
+				var fianco: Vector3 = muso.cross(Vector3.UP)    # la sua destra
+				h = _piano(muso * 0.5 + fianco * (1.0 if fianco.dot(verso) >= 0.0 else -1.0), verso)   # virata larga in piano, mai un gran volta
+			else:
+				su = 0.25 if a.tas > 120.0 else (0.1 if a.tas > 110.0 else -0.1)
+			if alto < 400.0:
+				su = maxf(su, 0.05)
+			it.dir = Vector3(h.x, su, h.z).normalized()
+			it.vel = vmax if su >= 0.0 else vne
+			it.virata_max = 1.05
+			it.nota = &"prendo quota e velocità"

@@ -1,0 +1,213 @@
+{
+ "id": "p47",
+ "nome": "Republic P-47D Thunderbolt",
+ "nazione": "USA",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 6350,
+  "superficie_alare_m2": 27.87,
+  "apertura_m": 12.42,
+  "potenza_emergenza_kw": 1890,
+  "potenza_militare_kw": 1491,
+  "vmax_livello_mare_ms": 155,
+  "vmax_quota_ms": 191,
+  "quota_vmax_m": 8800,
+  "salita_iniziale_ms": 16.0,
+  "stallo_pulito_ms": 48.0,
+  "cd0": 0.022,
+  "mach_critico": 0.73,
+  "v_duro_ms": 185,
+  "giratore_rollio": 0.13,
+  "wn_beccheggio": 2.8,
+  "wn_imbardata": 2.1,
+  "coppia": 0.12,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[250, 65], [370, 85], [470, 85], [600, 70]]
+ },
+ "armamento": {
+  "gruppi": [
+   {
+    "arma": "m2_50",
+    "comando": "fuoco",
+    "colpi": 3400,
+    "bocche": [
+     [-2.73, -0.395, -2.99],
+     [2.73, -0.395, -2.99],
+     [-2.91, -0.385, -2.85],
+     [2.91, -0.385, -2.85],
+     [-3.09, -0.375, -2.75],
+     [3.09, -0.375, -2.75],
+     [-3.27, -0.365, -2.65],
+     [3.27, -0.365, -2.65]
+    ]
+   }
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 12.42, "lunghezza": 11.0, "altezza": 4.3},
+  "struttura": {
+   "robustezza": 1.7,
+   "autosigillanti": true,
+   "corazza_pilota": 13.0,
+   "parabrezza": 38.0,
+   "corazza_motore": 10.0,
+   "liquido": false,
+   "g_rottura": 12.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.8], "p1": [0, 0.0, -3.3], "r": 0.75},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.6, -1.1], "p1": [0, 0.6, -0.4], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.4], "p1": [0, 0.0, 0.4], "r": 0.75},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, 0.4], "p1": [0, 0.18, 4.1], "r": 0.465},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.06, -0.485, -1.749],
+    "meta": [1.31, 0.17, 1.095],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.79, -0.247, -1.821],
+    "meta": [1.42, 0.11, 0.698],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.819, -0.244, -0.902],
+    "meta": [1.107, 0.07, 0.221],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.06, -0.485, -1.749],
+    "meta": [1.31, 0.17, 1.095],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.79, -0.247, -1.821],
+    "meta": [1.42, 0.11, 0.698],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.819, -0.244, -0.902],
+    "meta": [1.107, 0.07, 0.221],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, -0.2, -2.7], "p1": [0, -0.2, -1.4], "r": 0.55},
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, -0.3, 0.2], "p1": [0, -0.3, 1.0], "r": 0.45},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.275, 0.3, 4.0], "meta": [1.175, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.275, 0.3, 4.75], "meta": [1.175, 0.06, 0.3]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.275, 0.3, 4.0], "meta": [1.175, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.275, 0.3, 4.75], "meta": [1.175, 0.06, 0.3]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 3.96], "meta": [0.07, 0.8, 0.51]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 4.81], "meta": [0.06, 0.8, 0.34]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.2, -0.386, -2.02],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.2, -0.386, -2.02],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "P-47D (primi modelli, con gobba: 'Razorback')",
+  "massa_combattimento_kg": {"v": 6033, "fonte": "P47_MAN", "note": "il museo USAF scrive 13500 lb"},
+  "massa_vuoto_kg": {"v": 4853, "fonte": "P47_MAN", "note": "'tactical empty'"},
+  "superficie_alare_m2": {"v": 27.87, "fonte": "SKYT_P47"},
+  "apertura_m": {"v": 12.43, "fonte": "P47_MAN"},
+  "lunghezza_m": {"v": 10.85, "fonte": "P47_MAN", "note": "P-47C/D/G; il museo USAF scrive 36 ft 1 in"},
+  "potenza_decollo_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": 1812, "fonte": "NMUSAF_P47"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 193.6, "fonte": "NMUSAF_P47", "note": "quota non dichiarata"},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_pulito_ms": {"v": 51.4, "fonte": "P47_MAN", "note": "IAS; massa circa di combattimento [DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": 44.7, "fonte": "P47_MAN", "note": "IAS, flap e carrello giù"},
+  "vne_ms": {"v": 223.5, "fonte": "P47_MAN", "note": "IAS; alettoni pesanti sopra 350 mph"},
+  "rollio_gradi_s": [
+   {
+    "v": 57.5,
+    "fonte": "NACA868",
+    "ias_ms": 71.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+   },
+   {
+    "v": 72,
+    "fonte": "NACA868",
+    "ias_ms": 89.4,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+   },
+   {
+    "v": 84,
+    "fonte": "NACA868",
+    "ias_ms": 111.8,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+   },
+   {
+    "v": 81,
+    "fonte": "NACA868",
+    "ias_ms": 134.1,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+   },
+   {
+    "v": 74.5,
+    "fonte": "NACA868",
+    "ias_ms": 156.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+   },
+   {
+    "v": 67,
+    "fonte": "NACA868",
+    "ias_ms": 174.3,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+   }
+  ],
+  "virata": {"v": 302, "fonte": "AAF_PERF44", "tipo": "raggio di virata a 4 g, 10000 ft (m)", "note": "peso 13000 lb"},
+  "tangenza_m": {"v": 12802, "fonte": "NMUSAF_P47"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm",
+    "quante": {"v": 8, "fonte": "P47_MAN"},
+    "colpi_totali": {"v": 3400, "fonte": "P47_MAN"},
+    "note": "massimo 425 colpi per arma; carichi normali 6x300 o 8x200"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "corazza": {"v": true, "fonte": "P47_MAN", "note": "davanti e dietro al pilota"}
+ }
+}

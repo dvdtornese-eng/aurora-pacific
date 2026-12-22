@@ -1,0 +1,182 @@
+{
+ "id": "d3a",
+ "nome": "Aichi D3A1",
+ "nazione": "Giappone",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 3650,
+  "superficie_alare_m2": 34.9,
+  "apertura_m": 14.37,
+  "potenza_emergenza_kw": 800,
+  "potenza_militare_kw": 746,
+  "vmax_livello_mare_ms": 100,
+  "vmax_quota_ms": 108,
+  "quota_vmax_m": 3000,
+  "salita_iniziale_ms": 7.5,
+  "stallo_pulito_ms": 33.0,
+  "cd0": 0.027,
+  "mach_critico": 0.63,
+  "v_duro_ms": 125,
+  "giratore_rollio": 0.125,
+  "wn_beccheggio": 2.8,
+  "wn_imbardata": 2.0,
+  "coppia": 0.08,
+  "cd_freno": 0.1,
+  "rollio_kmh_gradi": [[200, 55], [300, 68], [450, 42]]
+ },
+ "armamento": {
+  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.2, 0.8, -3.6], [0.2, 0.8, -3.6]]}],
+  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.9, 1.0], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
+ },
+ "sagoma": {
+  "misure": {"apertura": 14.37, "lunghezza": 10.2, "altezza": 3.85},
+  "struttura": {
+   "robustezza": 0.8,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 9.5,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.8], "p1": [0, 0.0, -3.3], "r": 0.65},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.75, -1.9], "p1": [0, 0.75, -1.0], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.4], "p1": [0, 0.0, -0.2], "r": 0.62},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -0.2], "p1": [0, 0.18, 3.7], "r": 0.384},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.196, -0.434, -1.752],
+    "meta": [1.576, 0.17, 1.118],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.478, -0.089, -1.815],
+    "meta": [1.707, 0.11, 0.68],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.512, -0.086, -0.92],
+    "meta": [1.331, 0.07, 0.215],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.196, -0.434, -1.752],
+    "meta": [1.576, 0.17, 1.118],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.478, -0.089, -1.815],
+    "meta": [1.707, 0.11, 0.68],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.512, -0.086, -0.92],
+    "meta": [1.331, 0.07, 0.215],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.3, -0.529, -1.89],
+    "meta": [0.6, 0.15, 0.65],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.3, -0.529, -1.89],
+    "meta": [0.6, 0.15, 0.65],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -2.9], "p1": [0, 0.0, -2.2], "r": 0.4},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 3.6], "meta": [1.25, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 4.35], "meta": [1.25, 0.06, 0.3]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 3.6], "meta": [1.25, 0.08, 0.45]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 4.35], "meta": [1.25, 0.06, 0.3]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 3.58], "meta": [0.07, 0.8, 0.48]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.1, 4.38], "meta": [0.06, 0.8, 0.32]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.2, -0.434, -2.035],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.2, -0.434, -2.035],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "D3A1 modello 11 (Val)",
+  "massa_combattimento_kg": {"v": 3650, "fonte": "PROF241"},
+  "massa_vuoto_kg": {"v": 2408, "fonte": "PROF241"},
+  "superficie_alare_m2": {"v": 34.9, "fonte": "TOW_D3A"},
+  "apertura_m": {"v": 14.365, "fonte": "PROF241"},
+  "lunghezza_m": {"v": 10.195, "fonte": "PROF241"},
+  "potenza_decollo_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_militare_kw": {"v": 738, "fonte": "PROF241", "quota_m": 2800, "note": "Kinsei 43; lettura OCR"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 107.5, "fonte": "PROF241", "quota_m": 3000, "note": "387 km/h"},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 9300, "fonte": "PROF241"},
+  "armi": [
+   {
+    "arma": "mitragliatrice 7,7 mm fissa",
+    "quante": {"v": 2, "fonte": "TOW_D3A"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+   },
+   {
+    "arma": "mitragliatrice 7,7 mm posteriore",
+    "quante": {"v": 1, "fonte": "TOW_D3A"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": false, "fonte": "PROF241"},
+  "corazza": {"v": false, "fonte": "PROF241"}
+ }
+}

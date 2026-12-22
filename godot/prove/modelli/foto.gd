@@ -2,7 +2,8 @@ extends Node3D
 ## Le foto dei modelli: il mezzo montato con la sua vista vera (VistaAereo, VistaNave), nel mondo vero, con comandi e carrello in
 ## una posizione scelta. Le pose stanno in prove/modelli/pose.json. Si usa con
 ##   SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh --res 1440x900 --profilo=high --tipo=f6f --pose=a,b --foto=CARTELLA
-## Con --gioco si fotografa il gioco vero (ScenaVolo e la camera della Regia) dietro a quell'aereo.
+## Con --gioco si fotografa la partita vera (ScenaVolo, Battaglia, camera della Regia) ai secondi scelti, giocata da PilotaFinto:
+##   … --gioco --missione=op3-m1 --secondi=20,60,120 --bravura=0.6 [--seme=1] [--tocco=2] [--lingua=it] [--vista=N] [--nome=…]
 ## Altre opzioni: --livrea=… --solo=cielo (senza mare) --attesa=N fotogrammi.
 
 const PEZZI: Array[StringName] = [&"cielo", &"oceano", &"nuvole"]
@@ -42,23 +43,68 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## la partita vera, giocata da un pilota automatico: si corre senza disegnare fino a un attimo prima di ogni foto
 func _in_gioco(profilo: ProfiloGrafico) -> void:
 	_camera.queue_free()
 	Impostazioni.salva_su_disco = false
 	Impostazioni.scrivi("grafica/profilo", String(profilo.nome))
+	if _opzioni.has("lingua"):
+		Impostazioni.scrivi("gioco/lingua", _opzioni["lingua"])
+	if _opzioni.has("tocco"):                                              # come sul telefono: pulsanti a tocco, N pixel per punto
+		HudVolo.tocco_prova = 1
+		var punti: Vector2 = Vector2(DisplayServer.window_get_size()) / float(_opzioni["tocco"])
+		HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
+	var dati: Dictionary = Campagna.missione(StringName(_opzioni["missione"])) if _opzioni.has("missione") else VoloLibero.dati({"aereo": _opzioni.get("tipo", "f6f")})
 	var scena: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	scena.missione = dati
 	add_child(scena)
-	var partita: PartitaFinta = PartitaFinta.new()
-	partita.tipo_aerei = StringName(_opzioni.get("tipo", "f6f"))
-	partita.partenza.y = float(_opzioni.get("quota", "900"))
-	Mondo.imposta(float(_opzioni.get("ora", "9.5")), 0.0, 0.0)
-	Sessione.inizia(partita, {}, 7, ComandiFinti.new())
-	for i: int in int(_opzioni.get("attesa", "40")):
-		await get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	var via: String = _opzioni.get("foto", "user://").path_join("%s-gioco-%s.png" % [partita.tipo_aerei, profilo.nome])
-	get_viewport().get_texture().get_image().save_png(via)
-	print("FOTO ", via)
+	var battaglia: Battaglia = Battaglia.new()
+	var chi: MandaPilota = MandaPilota.new()
+	chi.battaglia = battaglia
+	chi.pilota.bravura = float(_opzioni.get("bravura", "0.6"))
+	chi.pilota.preferiti.assign(Array(_opzioni.get("prima", "").split(",", false)).map(func(x: String) -> StringName: return StringName(x)))
+	Sessione.inizia(battaglia, dati, int(_opzioni.get("seme", "1")), chi)
+	if _opzioni.has("vista"):
+		scena.regia.metti_vista(int(_opzioni["vista"]) as Regia.Vista)
+	for quando: String in _opzioni.get("secondi", "20").split(","):
+		Sessione.set_block_signals(true)
+		var costo: int = Time.get_ticks_usec()
+		var passi: int = battaglia.passo_n
+		while battaglia.secondi() < float(quando) - 2.0:
+			Sessione.un_passo()
+		costo = (Time.get_ticks_usec() - costo) / maxi(1, battaglia.passo_n - passi)
+		Sessione.set_block_signals(false)
+		Mondo.metti_origine(battaglia.giocatore.pos)
+		scena._allinea()
+		for v: VistaMezzo in scena.viste.values():
+			v.passo_fatto()
+			v.passo_fatto()
+		scena.regia.inquadra(scena.viste[battaglia.giocatore.id])
+		while battaglia.secondi() < float(quando):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var via: String = _opzioni.get("foto", "user://").path_join("gioco-%s-%s.png" % [_opzioni.get("nome", profilo.nome), quando])
+		get_viewport().get_texture().get_image().save_png(via)
+		var conti: String = ""
+		for genere: int in [Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_TYPE_CANVAS]:
+			conti += " %s %d/%dk" % [["scena", "ombre", "schermo"][genere], get_viewport().get_render_info(genere, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+				get_viewport().get_render_info(genere, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000]
+		print("FOTO %s · chiamate/triangoli%s · aerei %d · colpi %d · %.2f ms a passo" % [via, conti, battaglia.aerei.size(), battaglia.colpi.quanti, costo * 0.001])
+
+
+class MandaPilota:
+	extends SorgenteComandi
+	var battaglia: Battaglia
+	var pilota: PilotaFinto = PilotaFinto.new()
+
+	func leggi(c: ComandiVolo, _passo: int) -> void:
+		var d: ComandiVolo = pilota.decidi(battaglia)
+		c.rollio = d.rollio
+		c.beccheggio = d.beccheggio
+		c.emergenza = d.emergenza
+		c.freno = d.freno
+		c.fuoco = d.fuoco
+		c.fuoco_cannone = d.fuoco
 
 
 func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:
@@ -68,7 +114,7 @@ func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:
 	a.tipo = tipo
 	a.livrea = StringName(_opzioni.get("livrea", ""))
 	a.squadra = Mezzo.GIAPPONE if _opzioni.has("giappone") else Mezzo.USA
-	a.metti(Vector3(4000.0, p.get("quota", 900.0), -3000.0), Vector3(0.35, 0.0, -1.0), p.get("vel", 110.0))
+	a.metti(Vector3(4000.0, p.get("quota", 420.0), -3000.0), Vector3(0.35, 0.0, -1.0), p.get("vel", 110.0))
 	a.assetto = a.assetto * Quaternion.from_euler(_v(p.get("assetto", [0, 0, 0])) * (PI / 180.0))
 	a.giri = p.get("giri", 0.8)
 	var c: Array = p.get("comandi", [0, 0, 0, 0, 0])      # rollio, beccheggio, imbardata, flap, carrello

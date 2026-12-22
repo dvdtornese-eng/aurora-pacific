@@ -1,0 +1,918 @@
+{
+ "id": "b5n",
+ "nome": "Nakajima B5N2 modello 12 «Kate»",
+ "risana": {
+  "posa": {
+   "muso": "+x",
+   "apertura": 15.518
+  },
+  "saldatura": 0.003,
+  "pezzi": {
+   "siluro": {
+    "scatola": [
+     [
+      -0.5,
+      0.2
+     ],
+     [
+      0.9,
+      1.6
+     ],
+     [
+      -6.4,
+      -0.8
+     ]
+    ],
+    "via": true
+   },
+   "attacco": {
+    "scatola": [
+     [
+      -0.5,
+      0.1
+     ],
+     [
+      1.1,
+      1.6
+     ],
+     [
+      -1.5,
+      -0.8
+     ]
+    ],
+    "via": true
+   },
+   "elica": {
+    "scatola": [
+     [
+      -1.6,
+      1.6
+     ],
+     [
+      0.7,
+      3.4
+     ],
+     [
+      -7.2,
+      -6.5
+     ]
+    ]
+   },
+   "mozzo": {
+    "scatola": [
+     [
+      -0.1,
+      0.15
+     ],
+     [
+      2.2,
+      2.6
+     ],
+     [
+      -7.2,
+      -6.0
+     ]
+    ]
+   },
+   "cofano": {
+    "scatola": [
+     [
+      -0.8,
+      0.8
+     ],
+     [
+      1.5,
+      3.3
+     ],
+     [
+      -6.7,
+      -5.2
+     ]
+    ]
+   },
+   "ala": {
+    "scatola": [
+     [
+      -8,
+      8
+     ],
+     [
+      1.5,
+      2.8
+     ],
+     [
+      -5.2,
+      -0.4
+     ]
+    ],
+    "specchia": true
+   },
+   "tettuccio": {
+    "scatola": [
+     [
+      -0.5,
+      0.5
+     ],
+     [
+      2.5,
+      3.45
+     ],
+     [
+      -5.2,
+      -0.8
+     ]
+    ]
+   },
+   "antenna": {
+    "scatola": [
+     [
+      0.3,
+      0.45
+     ],
+     [
+      2.5,
+      3.9
+     ],
+     [
+      -2.3,
+      -2.0
+     ]
+    ]
+   },
+   "coda": {
+    "scatola": [
+     [
+      -2.6,
+      2.6
+     ],
+     [
+      1.8,
+      2.1
+     ],
+     [
+      0.8,
+      3.4
+     ]
+    ],
+    "specchia": true
+   },
+   "deriva": {
+    "scatola": [
+     [
+      -0.2,
+      0.1
+     ],
+     [
+      1.6,
+      3.8
+     ],
+     [
+      1.1,
+      3.5
+     ]
+    ]
+   }
+  },
+  "morbido": {
+   "giri": 2,
+   "spigolo": 42,
+   "ombra": 35
+  },
+  "corda": {
+   "x": [
+    0.6,
+    3.4,
+    6.9,
+    7.4,
+    7.75
+   ],
+   "davanti": [
+    -4.98,
+    -4.77,
+    -4.42,
+    -4.25,
+    -3.95
+   ],
+   "dietro": [
+    -1.75,
+    -2.1,
+    -2.75,
+    -3.1,
+    -3.7
+   ]
+  },
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.14,
+     0.4,
+     0.66
+    ],
+    "dove": {
+     "x": [
+      0.75,
+      7.3
+     ]
+    },
+    "pezzo": [
+     "ala"
+    ]
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.15,
+     1.8,
+     2.5,
+     3.38,
+     3.46,
+     4.1,
+     4.75,
+     5.4,
+     6.05,
+     6.7
+    ],
+    "pezzo": [
+     "ala"
+    ]
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -5.12,
+     -4.62,
+     -4.05,
+     -3.45,
+     -2.85,
+     -2.2,
+     -1.6,
+     -1.0,
+     -0.4,
+     0.2,
+     0.8,
+     1.4
+    ],
+    "pezzo": [
+     "cellula"
+    ]
+   },
+   {
+    "asse": "y",
+    "linee": [
+     1.95,
+     2.3,
+     2.62
+    ],
+    "dove": {
+     "z": [
+      -5.12,
+      1.4
+     ]
+    },
+    "pezzo": [
+     "cellula"
+    ]
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -6.36,
+     -5.5
+    ],
+    "pezzo": [
+     "cofano"
+    ]
+   },
+   {
+    "asse": "y",
+    "linee": [
+     2.0,
+     2.75
+    ],
+    "pezzo": [
+     "cofano"
+    ]
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.7,
+     1.25,
+     1.8
+    ],
+    "pezzo": [
+     "coda"
+    ]
+   },
+   {
+    "asse": "z",
+    "linee": [
+     2.05
+    ],
+    "pezzo": [
+     "coda"
+    ]
+   },
+   {
+    "asse": "y",
+    "linee": [
+     2.45,
+     2.95
+    ],
+    "pezzo": [
+     "deriva"
+    ]
+   }
+  ],
+  "vernici": {
+   "cofano": {
+    "tinta": "#1b1e24",
+    "ruvido": 0.42
+   },
+   "elica": {
+    "tinta": "#8E9190",
+    "ruvido": 0.35,
+    "metallo": 0.8
+   },
+   "mozzo": {
+    "tinta": "#5d6062",
+    "ruvido": 0.4,
+    "metallo": 0.8
+   },
+   "antenna": {
+    "tinta": "#2d3129",
+    "ruvido": 0.6
+   }
+  },
+  "vetri": {
+   "pezzo": [
+    "tettuccio"
+   ],
+   "tinta": "#1f262d",
+   "mezza": 0.017,
+   "davanzale": {
+    "z": [
+     -5.0,
+     -3.0,
+     -1.1
+    ],
+    "y": [
+     3.02,
+     2.93,
+     2.84
+    ]
+   },
+   "montanti": {
+    "z": [
+     -4.98,
+     -4.62,
+     -4.2,
+     -3.85,
+     -3.5,
+     -3.15,
+     -2.8,
+     -2.45,
+     -2.1,
+     -1.75,
+     -1.4,
+     -1.12
+    ],
+    "x": [
+     0.0,
+     0.21
+    ],
+    "y": [
+     3.17
+    ]
+   }
+  },
+  "consumo": [
+   {
+    "dove": {
+     "x": [
+      0.7,
+      2.6
+     ],
+     "z": [
+      -4.6,
+      -1.6
+     ],
+     "su": [
+      0.4,
+      1
+     ],
+     "sfuma": 0.5
+    },
+    "quanto": 0.3
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      8
+     ],
+     "z": [
+      -5.2,
+      -4.55
+     ],
+     "y": [
+      1.5,
+      2.8
+     ],
+     "sfuma": 0.25
+    },
+    "quanto": 0.33
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.8
+     ],
+     "z": [
+      -5.6,
+      1.0
+     ],
+     "sfuma": 0.8
+    },
+    "quanto": 0.24
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      8
+     ],
+     "sfuma": 0.8
+    },
+    "quanto": 0.2
+   }
+  ],
+  "metallo": "#B6B8B6",
+  "fumo": [
+   {
+    "da": [
+     0.62,
+     2.0,
+     -5.35
+    ],
+    "lungo": 4.6,
+    "largo": 0.2,
+    "scende": 0.05
+   }
+  ]
+ },
+ "origine": {
+  "file": "aereo-b5n.glb",
+  "ramo": "main, app-sorgenti/aurora-squadron/pacifico/src/modelli/ (passa prima da risana.py)",
+  "muso": "+y",
+  "apertura": 15.518,
+  "beccheggio": 0,
+  "centro": [
+   0,
+   2.2,
+   -3.95
+  ],
+  "ombra": 35
+ },
+ "misure_vere": {
+  "apertura": 15.518,
+  "lunghezza": 10.3
+ },
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.03,
+    0.05,
+    0.02
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.1,
+    0.17,
+    0.16
+   ],
+   "ruvido": 0.6
+  },
+  "sotto": {
+   "colore": [
+    0.03,
+    0.05,
+    0.02
+   ],
+   "ruvido": 0.55
+  }
+ },
+ "stazioni": [
+  {
+   "asse": "z",
+   "punti": [
+    [
+     -3.2,
+     -3.2
+    ],
+    [
+     2.5,
+     2.5
+    ],
+    [
+     7.33,
+     7.16
+    ]
+   ]
+  }
+ ],
+ "elica": {
+  "centro": [
+   -0.0,
+   0.22,
+   -2.85
+  ],
+  "raggio": 1.75,
+  "z": -2.665,
+  "mozzo": 0.26,
+  "raggio_vero": 1.6,
+  "pale": 3,
+  "verso": 1
+ },
+ "carrello": {},
+ "superfici": {
+  "Alettone_dx": {
+   "tratti": [
+    {
+     "a": [
+      3.95,
+      0,
+      1.17
+     ],
+     "b": [
+      6.95,
+      0,
+      0.73
+     ],
+     "a_dietro": [
+      3.95,
+      0,
+      2.05
+     ],
+     "b_dietro": [
+      6.95,
+      0,
+      1.45
+     ]
+    }
+   ]
+  },
+  "Flap_dx": {
+   "tratti": [
+    {
+     "a": [
+      1.2,
+      0,
+      1.5
+     ],
+     "b": [
+      3.36,
+      0,
+      1.25
+     ],
+     "a_dietro": [
+      1.2,
+      0,
+      2.548
+     ],
+     "b_dietro": [
+      3.36,
+      0,
+      2.15
+     ]
+    }
+   ]
+  },
+  "Equilibratore": {
+   "specchio": true,
+   "tratti": [
+    {
+     "a": [
+      0.24,
+      0,
+      6.234
+     ],
+     "b": [
+      2.2,
+      0,
+      6.33
+     ],
+     "a_dietro": [
+      0.24,
+      0,
+      7.083
+     ],
+     "b_dietro": [
+      2.2,
+      0,
+      6.986
+     ],
+     "mezza_altezza": 0.3
+    }
+   ]
+  },
+  "Timone": {
+   "asse": "y",
+   "tratti": [
+    {
+     "a": [
+      0,
+      -0.1,
+      6.263
+     ],
+     "b": [
+      0,
+      1.2,
+      6.311
+     ],
+     "a_dietro": [
+      0,
+      -0.1,
+      7.372
+     ],
+     "b_dietro": [
+      0,
+      1.2,
+      7.276
+     ],
+     "mezza_altezza": 0.3
+    }
+   ]
+  }
+ },
+ "triangoli": {
+  "Corpo": 27000,
+  "Elica": 2600,
+  "Alettone_dx": 1000,
+  "Flap_dx": 900,
+  "Equilibratore": 1500,
+  "Timone": 1100,
+  "lontano": 1500
+ },
+ "texture": 4096,
+ "livrea": {
+  "nome": "Hiryu, 4 giugno 1942",
+  "classi": {
+   "base": "#808080",
+   "nero": "#1b1e24",
+   "vetro": "#1f262d",
+   "metallo": "#B6B8B6",
+   "palo": "#2d3129"
+  },
+  "zone": [
+   {
+    "colore": "#9FA093"
+   },
+   {
+    "colore": "#33402C",
+    "x": [
+     0,
+     0.62
+    ],
+    "y": [
+     -0.02,
+     3
+    ],
+    "onda": 0.03,
+    "sfuma": 0.03
+   },
+   {
+    "colore": "#33402C",
+    "x": [
+     0.36,
+     9
+    ],
+    "su": [
+     0.06,
+     1.1
+    ],
+    "sfuma_su": 0.1
+   },
+   {
+    "colore": "#33402C",
+    "z": [
+     5.05,
+     8
+    ],
+    "su": [
+     0.06,
+     1.1
+    ],
+    "sfuma_su": 0.1
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "hinomaru",
+    "lato": "sopra",
+    "centro": [
+     5.35,
+     0.42
+    ],
+    "misura": 1.5,
+    "bordo": 0.05,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "sotto",
+    "centro": [
+     5.35,
+     0.42
+    ],
+    "misura": 1.5,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "fianchi",
+    "centro": [
+     3.62,
+     0.12
+    ],
+    "misura": 0.78,
+    "bordo": 0.05
+   },
+   {
+    "forma": "fascia",
+    "lato": "giro",
+    "z": [
+     4.42,
+     4.6
+    ],
+    "colore": "#3E6A93",
+    "x": [
+     0,
+     0.5
+    ]
+   },
+   {
+    "forma": "fascia",
+    "lato": "giro",
+    "z": [
+     4.74,
+     4.92
+    ],
+    "colore": "#3E6A93",
+    "x": [
+     0,
+     0.5
+    ]
+   },
+   {
+    "forma": "testo",
+    "testo": "BII-320",
+    "colore": "#A8231F",
+    "lato": "fianchi",
+    "centro": [
+     6.3,
+     0.76
+    ],
+    "misura": 0.82,
+    "grassetto": 0.05
+   }
+  ],
+  "tieni": [
+   {
+    "classi": [
+     "nero",
+     "vetro"
+    ]
+   },
+   {
+    "classi": [
+     "metallo"
+    ]
+   },
+   {
+    "classi": [
+     "palo"
+    ],
+    "x": [
+     0.3,
+     0.45
+    ],
+    "y": [
+     0.5,
+     2
+    ]
+   },
+   {
+    "z": [
+     -3.3,
+     -2.64
+    ]
+   }
+  ],
+  "forza": 1.0,
+  "macchie": 0.12,
+  "tagli": {
+   "taglio": "#33402C",
+   "sotto": "#9FA093",
+   "vano": "#5E8283"
+  }
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59 «Nakajima B5N 'Kate' Bomber»",
+   "autore": "abhinab.das000",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/risana.py e prepara_aereo.py): pezzi chiusi, arrotondati e uniti in un solido, tolto il siluro, misure vere, parti mobili."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Fatte dallo script (strumenti/modelli/risana.py e livrea.py): pannelli, chiodi, usura, tinte e insegne della Marina giapponese del 1942",
+   "autore": "Davide Tornese",
+   "licenza": "propria"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1941-12-07",
+  "al": "1944-12-31",
+  "licenza": "cc-by-4.0",
+  "tettuccio": "opaco",
+  "uso": "Aerosilurante e bombardiere in quota delle portaerei giapponesi: Pearl Harbor, Mar dei Coralli, Midway (con bombe sull'atollo).",
+  "lontano_da": 350,
+  "elica_raggio": 1.6,
+  "elica_pale": 3,
+  "carrello": "non modellato: vola sempre con le ruote dentro",
+  "punti": {
+   "bocche": [
+    [
+     0,
+     1.0,
+     2.7
+    ]
+   ],
+   "scarichi": [
+    [
+     0.62,
+     -0.2,
+     -1.4
+    ],
+    [
+     -0.62,
+     -0.2,
+     -1.4
+    ]
+   ],
+   "luci": [
+    [
+     7.6,
+     0.45,
+     0.2
+    ],
+    [
+     -7.6,
+     0.45,
+     0.2
+    ],
+    [
+     0,
+     0.1,
+     7.05
+    ]
+   ],
+   "serbatoi": [
+    [
+     1.5,
+     -0.2,
+     0.2
+    ],
+    [
+     -1.5,
+     -0.2,
+     0.2
+    ]
+   ],
+   "carichi": [
+    [
+     0,
+     -0.62,
+     0.0
+    ]
+   ]
+  },
+  "da_rifare": [
+   "Il tettuccio è opaco e il motore non si vede: il modello di partenza ha solo la forma esterna.",
+   "Il carrello non c'è: per un decollo o un ammaraggio serve un modello migliore.",
+   "L'originale ha 5 mila triangoli: qui è arrotondato e ha texture nuove, ma da vicino resta sotto lo Zero."
+  ],
+  "fonti": {
+   "misure": "https://en.wikipedia.org/wiki/Nakajima_B5N (B5N2: 15,518 x 10,30 m)",
+   "livrea": "Verde scuro sopra e grigio sotto; due fasce blu e codice BII = Hiryu. BII-320 a Midway [DA VERIFICARE]"
+  }
+ },
+ "ruvido": 0.42
+}

@@ -48,7 +48,7 @@ func _cuoci(chiave: String, lingua: String, scheda: Dictionary) -> Error:
 	b.frasi = PackedFloat32Array(dati["frasi"] as Array)
 	b.priorita = int(scheda.get("priorita", 1))
 	b.durata = b.voce.get_length()
-	if scheda.get("tipo", "") != "radio":
+	if not scheda.has("tipo"):   # «radio» e «voce» si sentono e basta
 		b.durata += CODA
 		b.movimenti = _movimenti(dati, b.durata)
 	return ResourceSaver.save(b, "%s/%s/%s.res" % [Battuta.CARTELLA, lingua, chiave], ResourceSaver.FLAG_COMPRESS)

@@ -12,6 +12,7 @@ const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"
 const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia"]
 
 var profilo: ProfiloGrafico
+var missione: Dictionary = {}        ## i dati della missione, da mettere prima di aggiungere la scena all'albero
 var viste: Dictionary[int, VistaMezzo] = {}
 var pezzi: Dictionary[StringName, Node] = {}
 
@@ -23,9 +24,10 @@ func _ready() -> void:
 	profilo = Impostazioni.profilo_grafico()
 	regia.viste = viste
 	applica_profilo(get_viewport(), profilo)
+	AmbienteMissione.applica(missione)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
 		_monta(nome)
-	Mondo.origine_spostata.connect(func(_salto: Vector3) -> void: palcoscenico.position = -Mondo.origine)
+	Mondo.origine_spostata.connect(_origine_spostata)
 	palcoscenico.position = -Mondo.origine
 	Sessione.partita_iniziata.connect(_partita_iniziata)
 	Sessione.passo_fatto.connect(_passo_fatto)
@@ -35,8 +37,22 @@ func _ready() -> void:
 		_partita_iniziata(Sessione.partita)
 
 
+## una scena tolta non deve più ascoltare la partita nuova, anche se Godot la cancella solo a fine fotogramma
+func _exit_tree() -> void:
+	Mondo.origine_spostata.disconnect(_origine_spostata)
+	Sessione.partita_iniziata.disconnect(_partita_iniziata)
+	Sessione.passo_fatto.disconnect(_passo_fatto)
+	Sessione.evento.disconnect(_evento)
+	Sessione.partita_chiusa.disconnect(_svuota)
+
+
+func _origine_spostata(_salto: Vector3) -> void:
+	palcoscenico.position = -Mondo.origine
+
+
 static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
 	vp.scaling_3d_scale = p.scala_3d
+	vp.mesh_lod_threshold = p.mezzi_errore_px
 	vp.msaa_3d = Viewport.MSAA_2X if p.antialias == 2 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
@@ -49,7 +65,13 @@ func _monta(nome: StringName) -> void:
 	var via: String = "res://%s/%s.tscn" % [nome, nome]
 	if not ResourceLoader.exists(via):
 		return
+	var mappa: String = AmbienteMissione.mappa(missione)
+	if nome == &"isole" and mappa == "":
+		Mondo.mare_aperto()
+		return
 	var n: Node = (load(via) as PackedScene).instantiate()
+	if nome == &"isole":
+		n.call(&"imposta_mappa", mappa)
 	add_child(n)
 	pezzi[nome] = n
 	_chiama(n, &"imposta_profilo", profilo)
@@ -85,7 +107,7 @@ func _allinea() -> void:
 	for m: Mezzo in _tutti(p):
 		presenti[m.id] = true
 		if not viste.has(m.id):
-			var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaMezzo.new())
+			var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaTerra.new())
 			palcoscenico.add_child(v)
 			v.prepara(m, profilo)
 			viste[m.id] = v

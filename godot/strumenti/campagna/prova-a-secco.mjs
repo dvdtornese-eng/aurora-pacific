@@ -11,6 +11,7 @@ const SILURO = 17;                      // m/s, 33 nodi: scelta di gioco vicina 
 const PICCHIATA = 118;                  // m/s, scelta di gioco come nel Coordinatore
 const SALITA = 28;                      // m/s, quanto in fretta cambia quota un aereo finto
 const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell'operazione 3)
+const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
 const primaDiPicchiare = (da, a) => (da - a) / Math.tan(RIPIDA);   // metri sul piano che servono per scendere fin lì
 export const durataBattuta = t => 0.6 + t.trim().split(/\s+/).length / 2.7;   // secondi: parlato radio svelto
@@ -27,10 +28,11 @@ const scarto = (p, r, [avanti, destra, su]) => { const [x, z] = versoDi(r); retu
 export function gioca(m, testi, chi, lingua = 'en') {
   const C = COPIONI[m.id], G = C.giocatori[chi];
   const def = new Map(m.gruppi.map(g => [g.id, g])), gruppi = new Map(), navi = new Map(), caduti = new Map(), scattati = new Map(), ultimi = new Map(), volte = new Map();
-  const stati = new Map(), storia = [], radio = [], bombe = [], eventi = [], spenti = new Set();
-  const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0 }]));
+  const stati = new Map(), storia = [], radio = [], bombe = [], eventi = [], spenti = new Set(), feriti = new Map();
+  const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0, raffiche: 0 }]));
+  const visti = new Map();                   // quanto il giocatore ha guardato ogni cosa, in secondi
   let t = 0, esito, fine, fase = '', ripresa;
-  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined };
+  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false };
   const nota = x => storia.push({ t: +t.toFixed(1), ...x });
   const evento = (tipo, chi_, da, nome) => eventi.push({ tipo, chi: chi_, da, nome });
 
@@ -45,7 +47,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
   /** dà un compito a un gruppo; chi bombarda, picchia o silura si divide in sezioni, una per bersaglio */
   function ordina(g, compito) {
     g.adesso = compito; g.k = 0;
-    if (compito.bersagli) Object.assign(g, { mira: compito, sezioni: compito.bersagli.map(() => compito.aerei_per_bersaglio), t_sgancio: compito.bersagli.map(() => undefined), discesa: [] });
+    if (compito.aerei_per_bersaglio) Object.assign(g, { mira: compito, sezioni: compito.bersagli.map(() => compito.aerei_per_bersaglio), t_sgancio: compito.bersagli.map(() => undefined), discesa: [] });
     if (compito.tipo === 'rientra') g.via = true;
   }
   const vivo = n => n === 'giocatore' ? io.vivo : navi.has(n) ? colpi(n) > 0 : gruppi.get(n).vivi > 0 && gruppi.get(n).in_volo;
@@ -56,16 +58,26 @@ export function gioca(m, testi, chi, lingua = 'en') {
   const s = {
     get t() { return t; }, get esito() { return esito; }, get fase() { return fase; },
     scattato: i => scattati.get(i), obiettivo: i => stati.get(i),
-    in_piedi: b => navi.has(b) ? colpi(b) > 0 : bersagli.get(b).colpi < bersagli.get(b).bombe_per_cadere,
+    in_piedi: b => navi.has(b) ? colpi(b) > 0 : bersagli.get(b).colpi < bersagli.get(b).bombe_per_cadere && !(bersagli.get(b).raffiche >= bersagli.get(b).raffiche_per_cadere),
     vivi: g => g === 'giocatore' ? +io.vivo : navi.has(g) ? +(colpi(g) > 0) : gruppi.get(g).vivi,
-    salute: g => g === 'giocatore' ? (io.vivo ? io.salute : 0) : navi.has(g) ? Math.max(0, colpi(g) / (navi.get(g).resiste ?? 1)) : +(gruppi.get(g).vivi > 0),
+    salute: g => g === 'giocatore' ? (io.vivo ? io.salute : 0) : navi.has(g) ? Math.max(0, colpi(g) / (navi.get(g).resiste ?? 1)) : gruppi.get(g).vivi > 0 ? feriti.get(g) ?? 1 : 0,
     attivi: g => { if (g === 'giocatore') return +io.vivo; const x = gruppi.get(g); return x.via ? 0 : x.mira && x.adesso === x.mira ? x.sezioni.reduce((a, n, i) => a + (x.t_sgancio[i] === undefined ? n : 0), 0) : x.vivi; },
     ordigni: g => bombe.filter(b => b.di === g && !b.fatto).length,
     caduti: (g, da) => (caduti.get(g) ?? []).filter(x => !da || x === da).length,
     distanza: (a, b) => { const [p, q] = [luogo(a), luogo(b)]; return p && q ? piano(p, q) : NaN; },
     quota: g => vivo(g) ? quota(chiE(g).p) : NaN,
+    velocita: g => vivo(g) ? g === 'giocatore' ? io.v : chiE(g).velocita : NaN,
     punta: (g, l) => { const q = luogo(l); return vivo(g) && q ? (bussola(chiE(g).p, q) - chiE(g).rotta + 540) % 360 - 180 : NaN; },
     nascosto: (g, secondi) => (C.nuvola ?? []).some(n => n.chi === g && (!n.solo || n.solo(G)) && vera(n.se, s) && t - (n.da ??= t) >= secondi),
+    carrello: g => { if (g !== 'giocatore') throw new Error('carrello: a secco si sa solo del giocatore'); return io.vivo && io.carrello; },
+    // a secco conta la distanza: se lo tiene davvero in vista lo sa solo il motore
+    osservato: (cosa, entro) => {
+      const k = `${cosa} ${entro}`, v = visti.get(k) ?? { secondi: 0, t: -1 };
+      if (v.t !== t && io.vivo && s.distanza('giocatore', cosa) < entro) { v.secondi += DT; v.t = t; }
+      visti.set(k, v); return v.secondi;
+    },
+    // chi si mette in coda a chi lo dice il copione («dietro»): qui gli aerei finti non hanno un muso da puntare
+    inseguito: (g, da, secondi) => { if (!lista(da).includes('giocatore')) throw new Error('inseguito: a secco si sa solo del giocatore'); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
   };
   for (const n of C.nuvola ?? []) delete n.da;
@@ -80,7 +92,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     const prima = s.in_piedi(b);
     (navi.get(b) ?? bersagli.get(b)).colpi++;
     if (navi.has(b)) { evento('NAVE_COLPITA', b, da); nota({ che: 'nave colpita', chi: b, da }); }
-    if (prima && !s.in_piedi(b)) nota({ che: 'bersaglio perso', chi: b });
+    if (prima && !s.in_piedi(b)) { if (navi.has(b)) evento('NAVE_AFFONDA', b, da); nota({ che: 'bersaglio perso', chi: b }); }
   }
   const azione = (a, giro) => {
     if (a.tipo === 'radio') { if (a.da && !vivo(a.da)) return; const k = lista(a.battuta)[giro % lista(a.battuta).length]; radio.push({ t, chiave: k, urgente: !!a.urgente, dura: durataBattuta(testi.testi[k][lingua]) }); nota({ che: 'radio', chi: k }); }
@@ -104,7 +116,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
 
   function vola(g) {
     const c = g.adesso, v = g.velocita;
-    if (c.bersagli) {
+    if (c.tipo === 'mitraglia') mitraglia(g, c, v);
+    else if (c.bersagli) {
       const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda';
       if (d > 5) muovi(g, [meta[0], silura ? 40 : g.p[1], meta.at(-1)], v);
       c.bersagli.forEach((b, i) => {
@@ -113,7 +126,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
         if (d < (silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
         if (g.discesa[i] === undefined || t < g.discesa[i] + (silura || dritto ? 0 : (g.p[1] - c.sgancio_quota_m) / PICCHIATA)) return;
         g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura ? 'siluro' : 'bomba');
-        for (let k = 0; k < g.sezioni[i]; k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !silura && !C.mancano?.includes(g.id), nome: silura ? 'siluro' : 'bomba' });
+        for (let k = 0; k < g.sezioni[i]; k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !silura && !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i]) ?? Infinity), nome: silura ? 'siluro' : 'bomba' });
       });
       if (g.t_sgancio.every((x, i) => x !== undefined || g.sezioni[i] <= 0) && c.uscita && g.vivi > 0) { const k = g.sezioni; ordina(g, { tipo: 'rotta', punti: [m.punti[c.uscita]], poi: 'esci' }); g.mira = c; g.sezioni = k; g.via = true; }
     } else if (c.tipo === 'rotta') { if (g.k < c.punti.length && muovi(g, c.punti[g.k], v)) g.k++; if (g.k >= c.punti.length) { if (c.poi === 'gira') g.k = 0; else if (c.poi === 'esci') g.via = true; else muovi(g, scarto(g.p, g.rotta, [1000, 0, 0]), v); } }
@@ -122,6 +135,15 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (c.tipo === 'pattuglia') { const o = luogo(c.centro); if (o) { const r = bussola(o, g.p) + 20, [a, b] = versoDi(r); muovi(g, [o[0] + a * c.raggio_m, g.p[1], o.at(-1) + b * c.raggio_m], v); } }
     else if (c.tipo === 'guida') { const x = chiE(c.chi), qui = c.punti[Math.min(g.k, c.punti.length - 1)]; if (piano(g.p, x.p) < c.davanti_m || piano(x.p, qui) < piano(g.p, qui)) { if (muovi(g, qui, v * 1.2) && g.k < c.punti.length - 1) g.k++; } }
     else if (c.tipo === 'fuggi' || c.tipo === 'rientra') muovi(g, [luogo(c.verso)[0], g.p[1], luogo(c.verso).at(-1)], v * 1.1);
+  }
+  /** in fila intorno al campo: ogni aereo tira una raffica a giro, tutte sul primo bersaglio ancora in piedi */
+  function mitraglia(g, c, v) {
+    const su = c.bersagli.map(b => bersagli.get(b).pos), r = v * c.ogni_s / (2 * Math.PI), lato = c.giro === 'destra' ? 1 : -1, [a, b] = versoDi(c.rotta + 90 * lato);
+    const o = [su.reduce((n, p) => n + p[0], 0) / su.length + a * r, su.reduce((n, p) => n + p.at(-1), 0) / su.length + b * r], angolo = bussola(o, g.p) + 25 * lato, [x, z] = versoDi(angolo);
+    if (g.vivi > 0) muovi(g, [o[0] + x * r, (m.ambiente.suolo_m ?? 0) + c.quota_m, o[1] + z * r], v);
+    if (piano(g.p, o) > r * 1.5) return;
+    g.raffica = (g.raffica ?? 0) + g.vivi * DT / c.ogni_s;
+    if (g.raffica >= 1) { g.raffica--; const k = c.bersagli.find(s.in_piedi); if (k) { bersagli.get(k).raffiche++; if (!s.in_piedi(k)) nota({ che: 'bersaglio perso', chi: k }); } }
   }
   const luogoFisso = n => navi.get(n)?.p ?? bersagli.get(n)?.pos ?? luogo(n);
 
@@ -135,7 +157,10 @@ export function gioca(m, testi, chi, lingua = 'en') {
   /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
-    const v = x.velocita ?? m.giocatore.velocita;
+    // un aereo appena staccato da terra non ha subito la velocità che vuole: «accelera» nel copione, m/s ogni secondo
+    const chiesta = x.velocita ?? (x.fai === 'caccia' ? 120 : m.giocatore.velocita), v = io.v = C.accelera ? Math.min(chiesta, io.v + C.accelera * DT) : chiesta;
+    if (x.carrello !== undefined) io.carrello = x.carrello;
+    if (x.fai !== 'caccia') io.dietro = undefined;
     if (x.finche && vera(x.finche, s)) return avanti();
     if (x.fai === 'dritto') { muovi(io, scarto([io.p[0], x.quota ?? io.p[1], io.p[2]], io.rotta, [1000, 0, 0]), v); if (x.secondi !== undefined && t - io.da_passo >= x.secondi) avanti(); }
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
@@ -149,11 +174,16 @@ export function gioca(m, testi, chi, lingua = 'en') {
       const passo = Math.min(d, PICCHIATA * Math.cos(RIPIDA) * DT), [a, b] = versoDi(io.rotta);
       io.p = [io.p[0] + a * passo, io.p[1] - giu * DT, io.p[2] + b * passo];
       if (io.p[1] <= x.sgancio_m) { lascia(x, cadutaBomba(io.p[1], giu)); avanti(); } }
+    else if (x.fai === 'mitraglia') {   // passate con le armi di bordo su una nave: arriva, tira una raffica, si allontana, torna
+      const n = luogoFisso(x.su); muovi(io, [n[0], x.quota ?? 120, n.at(-1)], v);
+      if (piano(io.p, n) < 350) io.prossimo ??= { t, passate: 0 };
+      if (io.prossimo && t >= io.prossimo.t) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', x.su, 'giocatore'); nota({ che: 'il giocatore mitraglia', chi: x.su }); io.prossimo.t = t + (G.ogni ?? 18); if (++io.prossimo.passate >= x.passate) avanti(); } }
     else if (x.fai === 'caccia') {
       const preda = x.gruppi.map(k => gruppi.get(k)).find(g => g.in_volo && s.attivi(g.id) > 0);
       if (!preda) { if (x.poi_avanti) avanti(); return; }
       const d = piano(io.p, preda.p);
-      if (d > 300) muovi(io, preda.p, Math.min(d / DT, x.velocita ?? 120));
+      if (d > 300) muovi(io, preda.p, Math.min(d / DT, v));
+      if (d >= 900) io.dietro = undefined; else if (G.dietro?.includes(preda.id) && io.dietro?.gruppo !== preda.id) io.dietro = { gruppo: preda.id, da: t };
       if (d >= 900 || G.ogni === undefined) return;
       io.prossimo ??= t + 8;
       if (t >= io.prossimo) { cade(preda.id, 'giocatore'); io.prossimo = t + G.ogni; }
@@ -171,6 +201,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     }
     // ciò che i compagni e i nemici fanno agli altri: poco, e solo per non fingere che non ci siano
     for (const [i, c] of (C.cadono ?? []).entries()) if (!ultimi.has(`cadono ${i}`) && (!c.solo || c.solo(G)) && vera(c.se, s)) { ultimi.set(`cadono ${i}`, t); for (let k = 0; k < (c.quanti ?? 1); k++) cade(c.gruppo, c.da); }
+    for (const f of C.feriti ?? []) if (!feriti.has(f.gruppo) && (!f.solo || f.solo(G)) && vera(f.se, s)) feriti.set(f.gruppo, f.salute);
     // poi la missione, nell'ordine del formato: inneschi, obiettivi, esito
     for (const i of m.inneschi) {
       const giro = volte.get(i.id) ?? 0;
@@ -208,6 +239,7 @@ export function verifica(m, testi, scheda) {
   const [minimo, massimo] = m.durata_prevista_s, per = chi => partite.find(p => p.chi === chi);
   for (const chi of ['fermo', 'medio', 'bravo', 'abbattuto']) if (!per(chi)) { no(`nel copione manca il giocatore «${chi}»`); return { guai, partite }; }
   if (per('fermo').esito !== 'sconfitta') no('chi non fa niente deve perdere');
+  for (const [o, stato] of Object.entries(per('fermo').obiettivi)) if (stato === 'riuscito') no(`l'obiettivo «${o}» riesce anche a chi non fa niente`);
   if (per('abbattuto').esito !== 'sconfitta') no('chi viene abbattuto deve perdere');
   for (const c of ['medio', 'bravo']) if (per(c).esito !== 'vittoria') no(`il giocatore ${c} deve vincere, invece: ${per(c).esito}`);
   if (!per('bravo').stelle.every(Boolean)) no('il giocatore bravo deve prendere tre stelle');
@@ -215,6 +247,13 @@ export function verifica(m, testi, scheda) {
   for (const i of m.inneschi) if (!scattano.has(i.id)) no(`l'innesco «${i.id}» non scatta mai`);
   const sentite = new Set(partite.flatMap(p => p.radio.filter(r => !r.persa).map(r => r.chiave)));
   for (const k of new Set(partite.flatMap(p => p.radio.map(r => r.chiave)))) if (!sentite.has(k)) no(`la battuta ${k} non si sente mai: arriva sempre tardi`);
+  for (const o of m.obiettivi) if (!partite.some(p => p.obiettivi[o.id] === 'riuscito')) no(`l'obiettivo «${o.id}» non riesce a nessuno`);
+  for (const [chi, attesi] of Object.entries(COPIONI[m.id].attesi ?? {})) for (const [o, stato] of Object.entries(attesi))   // il gesto della missione conta davvero: chi non lo fa non riesce
+    if (per(chi)?.obiettivi[o] !== stato) no(`${chi}: l'obiettivo «${o}» doveva essere ${stato}, invece è ${per(chi)?.obiettivi[o]}`);
+  for (const [chi, muti] of Object.entries(COPIONI[m.id].tacciono ?? {})) for (const i of muti)   // la radio non dice a uno ciò che vale per un altro
+    if (!per(chi)?.mai.includes(i)) no(`${chi}: «${i}» non doveva scattare`);
+  for (const p of partite) for (const [domanda, risposte] of Object.entries(COPIONI[m.id].risposte ?? {}))   // chi fa una domanda alla radio riceve sempre una risposta, e una sola
+    if (!p.mai.includes(domanda) && risposte.filter(r => !p.mai.includes(r)).length !== 1) no(`${p.chi}: a «${domanda}» non risponde una sola voce`);
   for (const p of partite) {
     const persa = p.storia.find(x => x.che === 'esito' && x.chi === 'sconfitta');
     if (persa && p.ripresa >= persa.t) no(`${p.chi}: il punto di ripresa salva una partita già persa`);

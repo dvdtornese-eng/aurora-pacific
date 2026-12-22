@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
 const VERSIONE_REGOLE: int = 1
+## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
+const FORMATI: Array[int] = [1]
 const DT: float = 1.0 / 60.0
 
 var seme: int = 1
@@ -18,7 +20,14 @@ var giocatore: Aereo = null
 var aerei: Array[Aereo] = []
 var navi: Array[Nave] = []
 var altri: Array[Mezzo] = []       ## siluri, veicoli, installazioni
+var colpi: Balistica = null        ## i proiettili in aria (pos, vel, arma, traccia): chi disegna i traccianti legge da qui
+var ripresa_chiesta: bool = false  ## la missione dice che questo è un buon punto da cui ricominciare: Sessione ne fa il ritratto
 var eventi: Array[Evento] = []     ## solo quelli dell'ultimo passo: Sessione li distribuisce subito dopo
+
+
+## il ritratto della partita in questo istante, null se non si può fare
+func istantanea() -> Partita:
+	return null
 
 
 ## prepara la partita dai dati della missione (vuoto = volo libero)
