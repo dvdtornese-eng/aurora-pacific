@@ -6,7 +6,8 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b25"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const TEXTURE_PIENA: float = 0.3        ## parte della texture coperta dalla pelle
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b25", "tbf", "b5n"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
@@ -621,6 +622,26 @@ func prova_normali_dalla_parte_giusta() -> void:
 		m.free()
 		var tetto: float = 0.002 if DA_PEZZI.has(id) else 0.015
 		verifica(storta <= tutta * tetto, "%s: %.2f%% della pelle ha la luce dalla parte sbagliata, il massimo è %.1f%%" % [id, 100.0 * storta / tutta, 100.0 * tetto])
+
+
+## Un'isola storta lunga quanto la texture rimpicciolisce tutte le altre: i file sono da 4096 ma i pannelli si vedono sfocati (TBF, 22/12)
+func prova_texture_piena() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		var piena: float = 0.0
+		for pezzo: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (pezzo as MeshInstance3D).mesh
+			for s: int in mesh.get_surface_count():
+				if mesh.surface_get_material(s) == null or not mesh.surface_get_material(s).resource_name.begins_with("vernice"):
+					continue
+				var a: Array = mesh.surface_get_arrays(s)
+				var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+				var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				for i: int in range(0, ind.size(), 3):
+					piena += absf((uv[ind[i + 1]] - uv[ind[i]]).cross(uv[ind[i + 2]] - uv[ind[i]])) * 0.5
+		m.free()
+		nota("%s: texture piena al %d%%" % [id, roundi(piena * 100.0)])
+		verifica(piena > TEXTURE_PIENA, "%s: la texture è piena solo al %d%%, il minimo è %d%%" % [id, roundi(piena * 100.0), roundi(TEXTURE_PIENA * 100.0)])
 
 
 func prova_occlusione_chiara() -> void:

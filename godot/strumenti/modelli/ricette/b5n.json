@@ -1,922 +1,298 @@
 {
  "id": "b5n",
  "nome": "Nakajima B5N2 modello 12 «Kate»",
- "risana": {
-  "posa": {
-   "muso": "+x",
-   "apertura": 15.518
-  },
-  "saldatura": 0.003,
-  "pezzi": {
-   "siluro": {
-    "scatola": [
-     [
-      -0.5,
-      0.2
-     ],
-     [
-      0.9,
-      1.6
-     ],
-     [
-      -6.4,
-      -0.8
-     ]
-    ],
-    "via": true
-   },
-   "attacco": {
-    "scatola": [
-     [
-      -0.5,
-      0.1
-     ],
-     [
-      1.1,
-      1.6
-     ],
-     [
-      -1.5,
-      -0.8
-     ]
-    ],
-    "via": true
-   },
-   "elica": {
-    "scatola": [
-     [
-      -1.6,
-      1.6
-     ],
-     [
-      0.7,
-      3.4
-     ],
-     [
-      -7.2,
-      -6.5
-     ]
-    ]
-   },
-   "mozzo": {
-    "scatola": [
-     [
-      -0.1,
-      0.15
-     ],
-     [
-      2.2,
-      2.6
-     ],
-     [
-      -7.2,
-      -6.0
-     ]
-    ]
-   },
-   "cofano": {
-    "scatola": [
-     [
-      -0.8,
-      0.8
-     ],
-     [
-      1.5,
-      3.3
-     ],
-     [
-      -6.7,
-      -5.2
-     ]
-    ]
-   },
-   "ala": {
-    "scatola": [
-     [
-      -8,
-      8
-     ],
-     [
-      1.5,
-      2.8
-     ],
-     [
-      -5.2,
-      -0.4
-     ]
-    ],
-    "specchia": true
-   },
-   "tettuccio": {
-    "scatola": [
-     [
-      -0.5,
-      0.5
-     ],
-     [
-      2.5,
-      3.45
-     ],
-     [
-      -5.2,
-      -0.8
-     ]
-    ]
-   },
-   "antenna": {
-    "scatola": [
-     [
-      0.3,
-      0.45
-     ],
-     [
-      2.5,
-      3.9
-     ],
-     [
-      -2.3,
-      -2.0
-     ]
-    ]
-   },
-   "coda": {
-    "scatola": [
-     [
-      -2.6,
-      2.6
-     ],
-     [
-      1.8,
-      2.1
-     ],
-     [
-      0.8,
-      3.4
-     ]
-    ],
-    "specchia": true
-   },
-   "deriva": {
-    "scatola": [
-     [
-      -0.2,
-      0.1
-     ],
-     [
-      1.6,
-      3.8
-     ],
-     [
-      1.1,
-      3.5
-     ]
-    ]
-   }
-  },
-  "morbido": {
-   "giri": 2,
-   "spigolo": 42,
-   "ombra": 35
-  },
-  "corda": {
-   "x": [
-    0.6,
-    3.4,
-    6.9,
-    7.4,
-    7.75
-   ],
-   "davanti": [
-    -4.98,
-    -4.77,
-    -4.42,
-    -4.25,
-    -3.95
-   ],
-   "dietro": [
-    -1.75,
-    -2.1,
-    -2.75,
-    -3.1,
-    -3.7
-   ]
-  },
-  "linee": [
-   {
-    "asse": "corda",
-    "linee": [
-     0.14,
-     0.4,
-     0.66
-    ],
-    "dove": {
-     "x": [
-      0.75,
-      7.3
-     ]
-    },
-    "pezzo": [
-     "ala"
-    ]
-   },
-   {
-    "asse": "x",
-    "linee": [
-     1.15,
-     1.8,
-     2.5,
-     3.38,
-     3.46,
-     4.1,
-     4.75,
-     5.4,
-     6.05,
-     6.7
-    ],
-    "pezzo": [
-     "ala"
-    ]
-   },
-   {
-    "asse": "z",
-    "linee": [
-     -5.12,
-     -4.62,
-     -4.05,
-     -3.45,
-     -2.85,
-     -2.2,
-     -1.6,
-     -1.0,
-     -0.4,
-     0.2,
-     0.8,
-     1.4
-    ],
-    "pezzo": [
-     "cellula"
-    ]
-   },
-   {
-    "asse": "y",
-    "linee": [
-     1.95,
-     2.3,
-     2.62
-    ],
-    "dove": {
-     "z": [
-      -5.12,
-      1.4
-     ]
-    },
-    "pezzo": [
-     "cellula"
-    ]
-   },
-   {
-    "asse": "z",
-    "linee": [
-     -6.36,
-     -5.5
-    ],
-    "pezzo": [
-     "cofano"
-    ]
-   },
-   {
-    "asse": "y",
-    "linee": [
-     2.0,
-     2.75
-    ],
-    "pezzo": [
-     "cofano"
-    ]
-   },
-   {
-    "asse": "x",
-    "linee": [
-     0.7,
-     1.25,
-     1.8
-    ],
-    "pezzo": [
-     "coda"
-    ]
-   },
-   {
-    "asse": "z",
-    "linee": [
-     2.05
-    ],
-    "pezzo": [
-     "coda"
-    ]
-   },
-   {
-    "asse": "y",
-    "linee": [
-     2.45,
-     2.95
-    ],
-    "pezzo": [
-     "deriva"
-    ]
-   }
-  ],
-  "vernici": {
-   "cofano": {
-    "tinta": "#1b1e24",
-    "ruvido": 0.42
-   },
-   "elica": {
-    "tinta": "#8E9190",
-    "ruvido": 0.35,
-    "metallo": 0.8
-   },
-   "mozzo": {
-    "tinta": "#5d6062",
-    "ruvido": 0.4,
-    "metallo": 0.8
-   },
-   "antenna": {
-    "tinta": "#2d3129",
-    "ruvido": 0.6
-   }
-  },
-  "vetri": {
-   "pezzo": [
-    "tettuccio"
-   ],
-   "tinta": "#1f262d",
-   "mezza": 0.017,
-   "davanzale": {
-    "z": [
-     -5.0,
-     -3.0,
-     -1.1
-    ],
-    "y": [
-     3.02,
-     2.93,
-     2.84
-    ]
-   },
-   "montanti": {
-    "z": [
-     -4.98,
-     -4.62,
-     -4.2,
-     -3.85,
-     -3.5,
-     -3.15,
-     -2.8,
-     -2.45,
-     -2.1,
-     -1.75,
-     -1.4,
-     -1.12
-    ],
-    "x": [
-     0.0,
-     0.21
-    ],
-    "y": [
-     3.17
-    ]
-   }
-  },
-  "consumo": [
-   {
-    "dove": {
-     "x": [
-      0.7,
-      2.6
-     ],
-     "z": [
-      -4.6,
-      -1.6
-     ],
-     "su": [
-      0.4,
-      1
-     ],
-     "sfuma": 0.5
-    },
-    "quanto": 0.3
-   },
-   {
-    "dove": {
-     "x": [
-      0,
-      8
-     ],
-     "z": [
-      -5.2,
-      -4.55
-     ],
-     "y": [
-      1.5,
-      2.8
-     ],
-     "sfuma": 0.25
-    },
-    "quanto": 0.33
-   },
-   {
-    "dove": {
-     "x": [
-      0,
-      0.8
-     ],
-     "z": [
-      -5.6,
-      1.0
-     ],
-     "sfuma": 0.8
-    },
-    "quanto": 0.24
-   },
-   {
-    "dove": {
-     "x": [
-      0,
-      8
-     ],
-     "sfuma": 0.8
-    },
-    "quanto": 0.2
-   }
-  ],
-  "metallo": "#B6B8B6",
-  "fumo": [
-   {
-    "da": [
-     0.62,
-     2.0,
-     -5.35
-    ],
-    "lungo": 4.6,
-    "largo": 0.2,
-    "scende": 0.05
-   }
-  ]
- },
  "origine": {
-  "file": "aereo-b5n.glb",
-  "ramo": "main, app-sorgenti/aurora-squadron/pacifico/src/modelli/ (passa prima da risana.py)",
-  "muso": "+y",
+  "file": "b5n-nakajima_b5n_kate.glb",
+  "pagina": "https://sketchfab.com/3d-models/030b98bbffd6481ebc86f6133e42ebcd",
+  "muso": "-x",
   "apertura": 15.518,
   "beccheggio": 0,
-  "centro": [
-   0,
-   2.2,
-   -3.95
-  ],
-  "ombra": 35
+  "centro": [0, 0, -2.2],
+  "orienta": true,
+  "stacca": true,
+  "stazioni": []
  },
- "misure_vere": {
-  "apertura": 15.518,
-  "lunghezza": 10.3
- },
- "colori": {
-  "taglio": {
-   "colore": [
-    0.03,
-    0.05,
-    0.02
-   ],
-   "ruvido": 0.6
-  },
-  "vano": {
-   "colore": [
-    0.1,
-    0.17,
-    0.16
-   ],
-   "ruvido": 0.6
-  },
-  "sotto": {
-   "colore": [
-    0.03,
-    0.05,
-    0.02
-   ],
-   "ruvido": 0.55
-  }
- },
- "stazioni": [
+ "innesti": [
   {
-   "asse": "z",
-   "punti": [
-    [
-     -3.2,
-     -3.2
-    ],
-    [
-     2.5,
-     2.5
-    ],
-    [
-     7.33,
-     7.16
-    ]
-   ]
+   "file": "a6m.glb",
+   "nota": "mitsubishi-zero-and-nakajima-kate_aperto.glb di mgg8: il sedile dello Zero, qui non ce n'erano",
+   "origine": {"muso": "-y", "apertura": 10.99, "beccheggio": 11.22, "centro": [0, 1.065, -2.2], "stazioni": []},
+   "scatola": [[-0.23, 0.23], [0.08, 0.69], [0.38, 0.9]],
+   "facce": [108, 108],
+   "sposta": [0, -0.29, -0.52]
+  },
+  {
+   "file": "a6m.glb",
+   "nota": "osservatore",
+   "origine": {"muso": "-y", "apertura": 10.99, "beccheggio": 11.22, "centro": [0, 1.065, -2.2], "stazioni": []},
+   "scatola": [[-0.23, 0.23], [0.08, 0.69], [0.38, 0.9]],
+   "facce": [108, 108],
+   "sposta": [0, -0.29, 0.5]
+  },
+  {
+   "file": "a6m.glb",
+   "nota": "mitragliere: guarda indietro",
+   "origine": {"muso": "-y", "apertura": 10.99, "beccheggio": 11.22, "centro": [0, 1.065, -2.2], "stazioni": []},
+   "scatola": [[-0.23, 0.23], [0.08, 0.69], [0.38, 0.9]],
+   "facce": [108, 108],
+   "sposta": [0, -0.29, 1.2],
+   "gira": {"a": [0, 0, 0.65], "b": [0, 1, 0.65], "gradi": 180}
+  },
+  {
+   "file": "a6m.glb",
+   "nota": "la cloche dello Zero",
+   "origine": {"muso": "-y", "apertura": 10.99, "beccheggio": 11.22, "centro": [0, 1.065, -2.2], "stazioni": []},
+   "scatola": [[-0.03, 0.03], [-0.12, 0.36], [0.22, 0.34]],
+   "facce": [40, 108],
+   "sposta": [0, -0.16, -0.5]
+  },
+  {
+   "file": "b25.glb",
+   "nota": "north-american-b-25-mitchell_aperto.glb di mgg8: una mitragliatrice, rimpicciolita alla misura della 7,7 mm",
+   "origine": {"muso": "-y", "apertura": 20.6, "beccheggio": 0, "centro": [0, 2.14, -1.68], "stazioni": []},
+   "scatola": [[0.12, 0.2], [1.39, 1.72], [-1.49, -0.05]],
+   "facce": [40, 120],
+   "sposta": [-0.16, -0.83, 3.36]
+  },
+  {
+   "file": "a6m.glb",
+   "nota": "il sostegno della mitragliatrice: un'altra cloche",
+   "origine": {"muso": "-y", "apertura": 10.99, "beccheggio": 11.22, "centro": [0, 1.065, -2.2], "stazioni": []},
+   "scatola": [[-0.03, 0.03], [-0.12, 0.3], [0.22, 0.34]],
+   "facce": [40, 40],
+   "sposta": [0, 0.42, 1.96]
   }
  ],
- "elica": {
-  "centro": [
-   -0.0,
-   0.22,
-   -2.85
-  ],
-  "raggio": 1.75,
-  "z": -2.665,
-  "mozzo": 0.26,
-  "raggio_vero": 1.6,
-  "pale": 3,
-  "verso": 1
- },
- "carrello": {},
+ "misure_vere": {"apertura": 15.518, "lunghezza": 10.3},
+ "vernici": ["_texture"],
+ "tinte": {},
+ "colori": {"taglio": {"colore": [0.033, 0.051, 0.025], "ruvido": 0.6}, "vano": {"colore": [0.1, 0.17, 0.16], "ruvido": 0.6}, "sotto": {"colore": [0.34, 0.35, 0.29], "ruvido": 0.5}},
+ "pezzi": [
+  {"nodo": "via", "scatola": [[-0.3, 0.3], [-1.4, -0.7], [-2.1, 3.1]], "materiale": "torpedo", "nota": "il siluro lo appende il gioco"},
+  {"nodo": "via", "scatola": [[-0.3, 0.3], [0.25, 0.6], [-0.7, -0.5]], "materiale": "_text\\.png|_flaps|_fuelselector|_pitch", "nota": "targhette bianche, manette di un aereo da turismo"},
+  {"nodo": "via", "scatola": [[-0.3, 0.3], [0.25, 0.6], [-0.7, -0.5]], "materiale": "transparent$", "nota": "vetrini degli strumenti"},
+  {"gruppo": "elica", "scatola": [[-1.7, 1.7], [-1.9, 0.8], [-2.85, -2.6]], "nodo": "Elica", "materiale": "_texture", "facce": [200, 220]},
+  {"gruppo": "elica", "scatola": [[-0.15, 0.15], [-0.3, 0], [-3.0, -2.4]], "nodo": "Elica", "materiale": "_texture", "facce": [864, 864]},
+  {"gruppo": "scarichi", "scatola": [[0.15, 0.5], [-0.8, -0.5], [-1.75, -1.3]], "lati": "", "materiale": "_texture", "facce": [224, 224], "colore": "#4B3A30", "ruvido": 0.65},
+  {"gruppo": "ruote", "scatola": [[1.8, 2.1], [-2.3, -1.4], [-0.7, 0.15]], "nodo": "Carrello", "lati": "dx", "materiale": "_texture", "facce": [1600, 1600]},
+  {"gruppo": "carrello", "scatola": [[1.75, 2.25], [-1.95, -0.5], [-0.45, 0.1]], "nodo": "Carrello", "lati": "dx", "materiale": "_texture", "facce": [20, 384]},
+  {"gruppo": "ruotino", "scatola": [[-0.06, 0.06], [-0.45, 0], [6.8, 7.1]], "materiale": "_texture"},
+  {"gruppo": "gancio", "scatola": [[-0.05, 0.05], [-0.5, -0.1], [5.3, 6.6]], "materiale": "_texture", "facce": [864, 864]},
+  {"gruppo": "alette", "scatola": [[-0.7, 0.7], [-0.8, 0.5], [-2.5, -1.5]], "materiale": "DefaultWhite$", "facce": [165, 200], "sfoltisci": 22000, "nota": "le alette dei cilindri"},
+  {"gruppo": "motore", "scatola": [[-0.7, 0.7], [-0.8, 0.5], [-3.1, -1.5]], "materiale": "DefaultWhite$", "facce": [230, 1700], "sfoltisci": 26000},
+  {"nodo": "via", "scatola": [[-0.7, 0.7], [-0.8, 0.6], [-3.1, -1.3]], "materiale": "DefaultWhite$", "nota": "bulloni e fascette: non si vedono"},
+  {
+   "gruppo": "quadranti",
+   "scatola": [[-0.3, 0.3], [0.25, 0.6], [-0.7, -0.5]],
+   "materiale": "_(boost|asi|turn|vsi|divers|fo-psi|tach|alt|ai|ai2|compass|cyltemp|egt|clock|adf|oiltemp)\\.png",
+   "nota": "i fondi: sopra ci vanno gli strumenti giapponesi (cruscotto)",
+   "colore": "#1E2224",
+   "ruvido": 0.6
+  },
+  {"gruppo": "pannello", "scatola": [[-0.3, 0.3], [0.25, 0.6], [-0.95, -0.5]], "materiale": "panel", "colore": "#3B433D", "ruvido": 0.7},
+  {"gruppo": "sedili", "scatola": [[-0.25, 0.25], [-0.45, 0.5], [-0.4, 2.2]], "materiale": "Palette", "facce": [1, 107], "colore": "#2B2E2C", "ruvido": 0.6},
+  {"gruppo": "sedili", "scatola": [[-0.25, 0.25], [-0.45, 0.5], [-0.4, 2.2]], "materiale": "Palette", "facce": [108, 108], "colore": "#6A6F5E", "ruvido": 0.75},
+  {"gruppo": "cavalletto", "scatola": [[-0.05, 0.05], [0.2, 0.75], [2.1, 2.4]], "materiale": "Palette", "facce": [40, 40], "colore": "#24272A", "ruvido": 0.45},
+  {"gruppo": "arma", "scatola": [[-0.1, 0.1], [0.45, 1.2], [1.8, 3.5]], "materiale": "Palette", "scala": [0.65, 0.65, 0.65], "colore": "#24272A", "ruvido": 0.45},
+  {"gruppo": "telaio_dietro_dentro", "scatola": [[-0.3, 0.3], [0.35, 0.8], [1.88, 2.5]], "materiale": "interior", "colore": "#55695A", "ruvido": 0.75, "sposta": [0, 0, -0.52]},
+  {"gruppo": "telaio_dietro", "scatola": [[-0.3, 0.3], [0.35, 0.8], [1.88, 2.5]], "materiale": "_texture", "facce": [78, 78], "sposta": [0, 0, -0.52]},
+  {"gruppo": "telai_dentro", "scatola": [[-0.35, 0.35], [0.35, 0.85], [-0.5, 0.2]], "materiale": "interior", "colore": "#55695A", "ruvido": 0.75},
+  {"gruppo": "telai", "scatola": [[-0.35, 0.35], [0.35, 0.85], [-0.5, 1.4]], "materiale": "_texture", "facce": [74, 76]},
+  {"gruppo": "vasca", "scatola": [[-0.65, 0.65], [-0.35, 0.9], [-1, 3.35]], "materiale": "interior", "colore": "#55695A", "ruvido": 0.75},
+  {"gruppo": "antenna", "scatola": [[-0.05, 0.05], [0.7, 1.55], [1.8, 6.1]], "materiale": "_texture", "facce": [16, 224]},
+  {"gruppo": "vetro_dietro", "nodo": "Vetro", "materiale": "transparentExt", "scatola": [[-0.3, 0.3], [0.35, 0.85], [1.93, 2.43]], "sposta": [0, 0, -0.52]},
+  {"gruppo": "vetro", "nodo": "Vetro", "materiale": "transparentExt", "scatola": [[-0.35, 0.35], [0.35, 0.9], [-0.95, 2.9]]},
+  {"gruppo": "Alettone", "scatola": [[3.8, 7.1], [-0.5, 0.05], [1.15, 2.05]], "nodo": "Alettone", "lati": "dx", "materiale": "_texture", "facce": [88, 88]},
+  {"gruppo": "Equilibratore", "scatola": [[-2.4, 2.4], [0, 0.2], [6.2, 7.05]], "nodo": "Equilibratore", "materiale": "_texture", "facce": [348, 348]},
+  {"gruppo": "Timone", "scatola": [[-0.1, 0.1], [0.3, 1.85], [6.3, 7.05]], "nodo": "Timone", "materiale": "_texture", "facce": [504, 504]},
+  {"gruppo": "radiatore", "scatola": [[-0.25, 0.25], [-0.95, -0.6], [-1.8, -0.95]], "materiale": "_texture", "facce": [128, 128]},
+  {"gruppo": "cofano", "scatola": [[-0.6, 0.6], [-0.75, 0.42], [-2.6, -1.7]], "materiale": "_texture", "facce": [480, 480]},
+  {"gruppo": "ali", "scatola": [[-7.8, 7.8], [-0.85, 0.1], [-1.2, 4.4]], "materiale": "_texture", "facce": [1470, 1480]},
+  {"gruppo": "coda", "scatola": [[-2.4, 2.4], [-0.05, 0.25], [5.2, 7.1]], "materiale": "_texture", "facce": [768, 768]},
+  {"gruppo": "fusoliera", "scatola": [[-0.65, 0.65], [-0.9, 1.8], [-2.6, 7.4]], "materiale": "_texture", "facce": [3000, 3150]}
+ ],
+ "elica": {"centro": [0, -0.165, -2.715], "raggio": 1.61, "pale": 3, "verso": 1},
+ "cerniere": {"Alettone_dx": {"a": [3.88, -0.41, 1.46], "b": [7.06, -0.03, 1.24]}, "Equilibratore": {"a": [-1, 0.1, 6.34], "b": [1, 0.1, 6.34]}, "Timone": {"a": [0, 0.4, 6.4], "b": [0, 1.7, 6.4]}},
+ "tramezzi": ["ali"],
  "superfici": {
-  "Alettone_dx": {
-   "tratti": [
-    {
-     "a": [
-      3.95,
-      0,
-      1.17
-     ],
-     "b": [
-      6.95,
-      0,
-      0.73
-     ],
-     "a_dietro": [
-      3.95,
-      0,
-      2.05
-     ],
-     "b_dietro": [
-      6.95,
-      0,
-      1.45
-     ]
-    }
-   ]
-  },
   "Flap_dx": {
+   "da": "ali",
+   "buchi": 5,
    "tratti": [
-    {
-     "a": [
-      1.2,
-      0,
-      1.5
-     ],
-     "b": [
-      3.36,
-      0,
-      1.25
-     ],
-     "a_dietro": [
-      1.2,
-      0,
-      2.548
-     ],
-     "b_dietro": [
-      3.36,
-      0,
-      2.15
-     ]
-    }
-   ]
-  },
-  "Equilibratore": {
-   "specchio": true,
-   "tratti": [
-    {
-     "a": [
-      0.24,
-      0,
-      6.234
-     ],
-     "b": [
-      2.2,
-      0,
-      6.33
-     ],
-     "a_dietro": [
-      0.24,
-      0,
-      7.083
-     ],
-     "b_dietro": [
-      2.2,
-      0,
-      6.986
-     ],
-     "mezza_altezza": 0.3
-    }
-   ]
-  },
-  "Timone": {
-   "asse": "y",
-   "tratti": [
-    {
-     "a": [
-      0,
-      -0.1,
-      6.263
-     ],
-     "b": [
-      0,
-      1.2,
-      6.311
-     ],
-     "a_dietro": [
-      0,
-      -0.1,
-      7.372
-     ],
-     "b_dietro": [
-      0,
-      1.2,
-      7.276
-     ],
-     "mezza_altezza": 0.3
-    }
+    {"a": [1.02, -0.6, 1.62], "b": [2.3, -0.58, 1.53], "a_dietro": [1.02, -0.55, 2.6], "b_dietro": [2.3, -0.53, 2.5], "mezza_altezza": 0.25},
+    {"a": [2.29, -0.58, 1.53], "b": [3.84, -0.4, 1.42], "a_dietro": [2.29, -0.53, 2.5], "b_dietro": [3.84, -0.4, 2.25], "mezza_altezza": 0.25}
    ]
   }
  },
+ "carrello": {"Carrello_dx": {"perno": [1.97, -0.6, -0.14], "gamba": [-0.02, -1.23, -0.14], "chiuso": {"lato": 88, "piega": 0, "torsione": 0}}},
+ "fodera": [
+  {"gruppo": "fusoliera", "nota": "davanti al cruscotto", "scatola": [[0, 0.7], [-0.2, 0.6], [-1.7, -0.55]], "colore": "#55695A", "dentro": 0.012, "triangoli": 900},
+  {"gruppo": "cofano", "nota": "dentro la cappottatura", "scatola": [[0, 0.7], [-0.9, 0.6], [-2.6, -1.6]], "colore": "#22262A", "ruvido": 0.8, "dentro": 0.025, "triangoli": 900}
+ ],
  "triangoli": {
-  "Corpo": 27000,
-  "Elica": 2600,
-  "Alettone_dx": 1000,
-  "Flap_dx": 900,
-  "Equilibratore": 1500,
-  "Timone": 1100,
-  "lontano": 1500
+  "elica": 1500,
+  "scarichi": 300,
+  "ruote": 600,
+  "carrello": 440,
+  "ruotino": 300,
+  "gancio": 160,
+  "alette": 3200,
+  "motore": 3400,
+  "quadranti": 500,
+  "pannello": 260,
+  "sedili": 404,
+  "arma": 236,
+  "cavalletto": 40,
+  "telaio_dietro_dentro": 226,
+  "telaio_dietro": 78,
+  "telai_dentro": 214,
+  "telai": 150,
+  "vasca": 1200,
+  "antenna": 120,
+  "Alettone": 88,
+  "Equilibratore": 696,
+  "Timone": 504,
+  "radiatore": 128,
+  "cofano": 480,
+  "ali": 3200,
+  "Flap": 600,
+  "coda": 768,
+  "fusoliera": 3400,
+  "vetro": 400,
+  "vetro_dietro": 60,
+  "lontano": 2400
  },
+ "lontano": ["fusoliera", "cofano", "ali", "coda", "Alettone", "Flap", "Equilibratore", "Timone", "telai", "telaio_dietro"],
  "texture": 4096,
+ "ruvido": 0.6,
+ "normali_esatte": true,
+ "luce_cabina": {"raggio": 1.4, "minimo": 0.8},
+ "cruscotto": {
+  "disegno": "giappone",
+  "scatola": [[-0.3, 0.3], [0.26, 0.6], [-0.95, -0.5]],
+  "quadranti": [
+   ["pressione", -0.115, 0.505, 0.026],
+   ["velocita", -0.063, 0.505, 0.026],
+   ["virata", 0.005, 0.505, 0.026],
+   ["salita", 0.066, 0.505, 0.026],
+   ["aria", 0.118, 0.502, 0.022],
+   ["olio", -0.165, 0.43, 0.02],
+   ["giri", -0.115, 0.447, 0.026],
+   ["quota", -0.063, 0.447, 0.026],
+   ["orizzonte", 0, 0.436, 0.031],
+   ["bussola", 0.072, 0.43, 0.025],
+   ["temperatura", 0.135, 0.434, 0.021],
+   ["benzina", -0.115, 0.391, 0.021],
+   ["benzina_dx", -0.062, 0.391, 0.021],
+   ["pressione_benzina", -0.21, 0.336, 0.026],
+   ["temperatura", -0.061, 0.336, 0.026],
+   ["olio", 0.24, 0.34, 0.022]
+  ]
+ },
  "livrea": {
   "nome": "Hiryu, 4 giugno 1942",
-  "classi": {
-   "base": "#808080",
-   "nero": "#1b1e24",
-   "vetro": "#1f262d",
-   "metallo": "#B6B8B6",
-   "palo": "#2d3129"
-  },
+  "classi": {"verde": "#4f6357", "marrone": "#8a5a3c", "grigio": "#a9a9b4", "scuro": "#1c1c1e", "nero": "#3c3c3f", "rosso": "#c02018", "giallo": "#d8c028", "blu": "#36568a"},
   "zone": [
-   {
-    "colore": "#9FA093"
-   },
-   {
-    "colore": "#33402C",
-    "x": [
-     0,
-     0.62
-    ],
-    "y": [
-     -0.02,
-     3
-    ],
-    "onda": 0.03,
-    "sfuma": 0.03
-   },
-   {
-    "colore": "#33402C",
-    "x": [
-     0.36,
-     9
-    ],
-    "su": [
-     0.06,
-     1.1
-    ],
-    "sfuma_su": 0.1
-   },
-   {
-    "colore": "#33402C",
-    "z": [
-     5.05,
-     8
-    ],
-    "su": [
-     0.06,
-     1.1
-    ],
-    "sfuma_su": 0.1
-   }
-  ],
-  "insegne": [
-   {
-    "forma": "hinomaru",
-    "lato": "sopra",
-    "centro": [
-     5.35,
-     0.42
-    ],
-    "misura": 1.5,
-    "bordo": 0.05,
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
-    "lato": "sotto",
-    "centro": [
-     5.35,
-     0.42
-    ],
-    "misura": 1.5,
-    "specchio": true
-   },
-   {
-    "forma": "hinomaru",
-    "lato": "fianchi",
-    "centro": [
-     3.62,
-     0.12
-    ],
-    "misura": 0.78,
-    "bordo": 0.05
-   },
-   {
-    "forma": "fascia",
-    "lato": "giro",
-    "z": [
-     4.42,
-     4.6
-    ],
-    "colore": "#3E6A93",
-    "x": [
-     0,
-     0.5
-    ]
-   },
-   {
-    "forma": "fascia",
-    "lato": "giro",
-    "z": [
-     4.74,
-     4.92
-    ],
-    "colore": "#3E6A93",
-    "x": [
-     0,
-     0.5
-    ]
-   },
-   {
-    "forma": "testo",
-    "testo": "BII-320",
-    "colore": "#A8231F",
-    "lato": "fianchi",
-    "centro": [
-     6.3,
-     0.76
-    ],
-    "misura": 0.82,
-    "grassetto": 0.05
-   }
+   {"colore": "#9FA093"},
+   {"nota": "verde sopra", "colore": "#33402C", "x": [0, 0.64], "y": [-0.5, 3], "su": [-0.5, 1.1], "sfuma_su": 0.1, "onda": 0.03, "sfuma": 0.03},
+   {"colore": "#33402C", "x": [0.3, 9], "su": [0.06, 1.1], "sfuma_su": 0.1},
+   {"colore": "#33402C", "x": [0, 0.1], "y": [0.2, 2], "z": [4.8, 8]},
+   {"nota": "cofano nero", "colore": "#1B1E24", "x": [0, 0.7], "y": [-0.95, 0.6], "z": [-2.6, -1.73], "sfuma": 0.004},
+   {"colore": "#1B1E24", "x": [0, 0.25], "y": [-0.95, -0.62], "z": [-1.8, -0.95], "sfuma": 0.02},
+   {"nota": "gambe del carrello", "colore": "#9FA093", "x": [1.75, 2.25], "y": [-2.3, -0.78], "z": [-0.7, 0.2]},
+   {"nota": "elica di metallo, due righe rosse", "colore": "#8E9190", "x": [0, 1.8], "y": [-1.9, 1.6], "z": [-3.1, -2.58], "sfuma": 0.004},
+   {"colore": "#A8231F", "raggio": [-0.165, 1.8, 0, 1.42], "z": [-2.9, -2.58], "sfuma": 0.004},
+   {"colore": "#8E9190", "raggio": [-0.165, 1.8, 0, 1.47], "z": [-2.9, -2.58], "sfuma": 0.004},
+   {"colore": "#A8231F", "raggio": [-0.165, 1.8, 0, 1.5], "z": [-2.9, -2.58], "sfuma": 0.004},
+   {"colore": "#8E9190", "raggio": [-0.165, 1.8, 0, 1.55], "z": [-2.9, -2.58], "sfuma": 0.004}
   ],
   "tieni": [
-   {
-    "classi": [
-     "nero",
-     "vetro"
-    ]
-   },
-   {
-    "classi": [
-     "metallo"
-    ]
-   },
-   {
-    "classi": [
-     "palo"
-    ],
-    "x": [
-     0.3,
-     0.45
-    ],
-    "y": [
-     0.5,
-     2
-    ]
-   },
-   {
-    "z": [
-     -3.3,
-     -2.64
-    ]
-   }
+   {"nota": "ruote", "x": [1.8, 2.1], "y": [-2.3, -1.4], "z": [-0.7, 0.15]},
+   {"nota": "ruotino", "x": [0, 0.06], "y": [-0.45, -0.12], "z": [6.8, 7.1]},
+   {"nota": "vani del carrello", "classi": ["scuro", "nero"], "x": [0.35, 2.1], "y": [-0.72, -0.38], "z": [-0.75, 0.2]}
   ],
-  "forza": 1.0,
+  "forza": 0,
   "macchie": 0.12,
-  "tagli": {
-   "taglio": "#33402C",
-   "sotto": "#9FA093",
-   "vano": "#5E8283"
-  }
+  "tagli": {"taglio": "#33402C", "sotto": "#9FA093", "vano": "#5E8283"},
+  "insegne": [
+   {"forma": "hinomaru", "lato": "sopra", "centro": [5.35, 0.55], "misura": 1.45, "bordo": 0.05, "specchio": true},
+   {"forma": "hinomaru", "lato": "sotto", "centro": [5.35, 0.55], "misura": 1.45, "specchio": true},
+   {"forma": "hinomaru", "lato": "fianchi", "centro": [3.75, 0.0], "misura": 0.78, "bordo": 0.05},
+   {"forma": "fascia", "lato": "giro", "z": [4.42, 4.6], "colore": "#3E6A93", "x": [0, 0.5]},
+   {"forma": "fascia", "lato": "giro", "z": [4.74, 4.92], "colore": "#3E6A93", "x": [0, 0.5]},
+   {"forma": "testo", "testo": "BII-320", "colore": "#A8231F", "lato": "fianchi", "centro": [6.12, 0.78], "misura": 0.78, "grassetto": 0.05}
+  ],
+  "corda": [
+   {
+    "x": [0.7, 0.9, 1.2, 2.0, 2.8, 3.5, 4.0, 5.0, 6.0, 7.0, 7.4, 7.6, 7.76],
+    "davanti": [-0.89, -0.81, -0.77, -0.67, -0.57, -0.49, -0.43, -0.31, -0.19, -0.05, 0.11, 0.32, 0.7],
+    "dietro": [2.9, 2.38, 2.32, 2.22, 2.13, 2.04, 1.98, 1.86, 1.73, 1.55, 1.33, 1.12, 0.72]
+   },
+   {"x": [0.2, 0.6, 1.0, 1.5, 2.0, 2.2, 2.36], "davanti": [5.0, 5.5, 5.65, 5.83, 6.02, 6.13, 6.4], "dietro": [7.0, 6.96, 6.92, 6.85, 6.79, 6.7, 6.45]}
+  ],
+  "linee": [
+   {"asse": "corda", "linee": [0.13, 0.38, 0.62], "dove": {"x": [0.85, 7.5], "y": [-0.85, 0.12], "z": [-0.9, 1.6]}},
+   {"asse": "x", "linee": [0.95, 1.5, 2.1, 2.7, 3.3, 3.9, 4.5, 5.1, 5.7, 6.3, 6.9, 7.4], "dove": {"x": [0.85, 7.5], "y": [-0.85, 0.12], "z": [-0.9, 1.6]}},
+   {"asse": "corda", "linee": [0.25], "dove": {"x": [0.3, 2.3], "y": [-0.05, 0.25], "z": [5.2, 6.3]}, "bordi": 1},
+   {"asse": "x", "linee": [0.45, 0.9, 1.35, 1.8], "dove": {"x": [0.3, 2.3], "y": [-0.05, 0.25], "z": [5.2, 6.3]}, "bordi": 1},
+   {"asse": "z", "linee": [-2.35, -1.15, -0.55, 0.05, 0.65, 1.25, 1.85, 2.45, 3.05, 3.65, 4.25, 4.85, 5.45, 6.05, 6.6], "dove": {"x": [0, 0.64], "y": [-0.9, 0.38], "z": [-2.5, 6.8]}},
+   {"asse": "y", "linee": [-0.38, 0.02, 0.3], "dove": {"x": [0.2, 0.64], "z": [-1.7, 4.8]}},
+   {"asse": "y", "linee": [0.6, 0.95, 1.3], "dove": {"x": [0, 0.1], "y": [0.4, 1.75], "z": [5.0, 6.35]}},
+   {"asse": "z", "linee": [6.0], "dove": {"x": [0, 0.1], "y": [0.5, 1.6]}}
+  ]
+ },
+ "usura": {
+  "metallo": "#8E918F",
+  "scaglie": 0.4,
+  "metallico": 0.5,
+  "fumo": [{"da": [0.33, -0.66, -1.42], "lungo": 2.0, "largo": 0.12, "forza": 0.5}],
+  "consumo": [
+   {"dove": {"su": [-0.2, 2], "x": [0.8, 7.6], "z": [-0.95, -0.3], "y": [-0.8, 0.1]}, "quanto": 0.14},
+   {"dove": {"su": [0.3, 2], "x": [0.5, 1.7], "z": [-0.7, 1.7], "y": [-0.8, 0]}, "quanto": 0.22},
+   {"dove": {"x": [0, 0.65], "y": [-0.9, 0.5], "z": [-2.6, -0.9]}, "quanto": 0.13},
+   {"dove": {"x": [0, 0.65], "y": [-0.6, 0.38], "z": [-0.9, 6.5]}, "quanto": 0.07}
+  ]
  },
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59 «Nakajima B5N 'Kate' Bomber»",
-   "autore": "abhinab.das000",
+   "origine": "https://sketchfab.com/3d-models/030b98bbffd6481ebc86f6133e42ebcd «Nakajima B5N \"Kate\"»; sedili e cloche da https://sketchfab.com/3d-models/d4c7c301d2754e9da0a37e9992886a2a «Mitsubishi Zero», mitragliatrice da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25 Mitchell», tutti e due di mgg8 (CC0)",
+   "autore": "helijah (https://sketchfab.com/helijah); sedili, cloche e mitragliatrice: mgg8",
    "licenza": "cc-by-4.0",
-   "modifiche": "Blender 5.3 (strumenti/modelli/risana.py e prepara_aereo.py): pezzi chiusi, arrotondati e uniti in un solido, tolto il siluro, misure vere, parti mobili."
+   "prova_licenza": "Pagina di Sketchfab e dati dentro il file, letti il 22/12/2026: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+   "modifiche": "MODIFICATO. In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta b5n.json: flap mobili, elica e carrello separati, tolti siluro e strumenti moderni, aggiunti tre sedili, cloche e mitragliatrice, posto di dietro aperto, livrea nuova, modello lontano"
   },
   {
    "file": "*.webp",
-   "origine": "Fatte dallo script (strumenti/modelli/risana.py e livrea.py): pannelli, chiodi, usura, tinte e insegne della Marina giapponese del 1942",
-   "autore": "Davide Tornese",
-   "licenza": "propria"
+   "origine": "Tinte, pannelli, insegne e codice della Hiryu disegnati dallo script (strumenti/modelli/livrea.py); gomme, vani e tettuccio dalla texture di helijah; occlusione calcolata in Blender",
+   "autore": "helijah (https://sketchfab.com/helijah), modificato",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Come il modello"
   }
  ],
  "scheda": {
-  "versione": 1,
+  "versione": 2,
   "dal": "1941-12-07",
   "al": "1944-12-31",
   "licenza": "cc-by-4.0",
-  "tettuccio": "opaco",
+  "tettuccio": "trasparente",
   "uso": "Aerosilurante e bombardiere in quota delle portaerei giapponesi: Pearl Harbor, Mar dei Coralli, Midway (con bombe sull'atollo).",
   "lontano_da": 350,
   "elica_raggio": 1.6,
   "elica_pale": 3,
-  "carrello": "non modellato: vola sempre con le ruote dentro",
   "punti": {
-  "coda": [[0.0, 1.83, 6.96]],
-  "muso": [[0.0, 1.64, -0.68]],
-  "ala": [[4.27, 0.98, 1.49]],
-  "dorso": [[0.39, 1.98, 3.04]],
-   "bocche": [
-    [
-     0,
-     1.0,
-     2.7
-    ]
-   ],
-   "scarichi": [
-    [
-     0.62,
-     -0.2,
-     -1.4
-    ],
-    [
-     -0.62,
-     -0.2,
-     -1.4
-    ]
-   ],
-   "luci": [
-    [
-     7.6,
-     0.45,
-     0.2
-    ],
-    [
-     -7.6,
-     0.45,
-     0.2
-    ],
-    [
-     0,
-     0.1,
-     7.05
-    ]
-   ],
-   "serbatoi": [
-    [
-     1.5,
-     -0.2,
-     0.2
-    ],
-    [
-     -1.5,
-     -0.2,
-     0.2
-    ]
-   ],
-   "carichi": [
-    [
-     0,
-     -0.62,
-     0.0
-    ]
-   ]
+   "coda": [[0.0, 2.24, 7.15]],
+   "muso": [[0.39, 1.01, -0.89]],
+   "ala": [[4.27, 0.57, 1.69]],
+   "dorso": [[0.39, 1.47, 3.24]],
+   "bocche": [[0, 0.85, 3.1]],
+   "scarichi": [[0.33, -0.66, -1.42], [-0.33, -0.66, -1.42]],
+   "luci": [[7.6, 0.07, 0.7], [-7.6, 0.07, 0.7], [0, 0.25, 7.0]],
+   "serbatoi": [[1.5, -0.77, 0.3], [-1.5, -0.77, 0.3]],
+   "carichi": [[0, -0.83, 0.3]],
+   "occhi": [[0, 0.64, -0.02]]
   },
-  "da_rifare": [
-   "Il tettuccio è opaco e il motore non si vede: il modello di partenza ha solo la forma esterna.",
-   "Il carrello non c'è: per un decollo o un ammaraggio serve un modello migliore.",
-   "L'originale ha 5 mila triangoli: qui è arrotondato e ha texture nuove, ma da vicino resta sotto lo Zero."
-  ],
-  "fonti": {
-   "misure": "https://en.wikipedia.org/wiki/Nakajima_B5N (B5N2: 15,518 x 10,30 m)",
-   "livrea": "Verde scuro sopra e grigio sotto; due fasce blu e codice BII = Hiryu. BII-320 a Midway [DA VERIFICARE]"
-  }
- },
- "ruvido": 0.42
+  "da_rifare": ["Pilota, osservatore e mitragliere non ci sono ancora."],
+  "fonti": {"misure": "https://en.wikipedia.org/wiki/Nakajima_B5N (B5N2: 15,518 x 10,30 m)", "livrea": "Verde scuro sopra e grigio sotto; due fasce blu e codice BII = Hiryu. BII-320 a Midway [DA VERIFICARE]"}
+ }
 }

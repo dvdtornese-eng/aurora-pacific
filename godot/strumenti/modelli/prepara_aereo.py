@@ -617,7 +617,7 @@ def chiudi_buchi(o, massimo=0.05):
             if e.is_boundary:
                 l = e.link_loops[0]; a, b = l.link_loop_next.vert, l.vert    # il buco gira al contrario della sua faccia
                 dopo.setdefault(a, []).append(b)
-                colore[a, b] = l.link_loop_next[uv].uv.copy(), l[uv].uv.copy()
+                colore[a, b] = l.link_loop_next[uv].uv.copy(), l[uv].uv.copy(), l.face.material_index
         if not dopo:
             break
         while dopo:
@@ -637,7 +637,7 @@ def chiudi_buchi(o, massimo=0.05):
                 for i, v in enumerate(g):
                     w = g[(i + 1) % len(g)]; f = bm.faces.new((v, w, c)); f.smooth = True
                     # sulla texture il triangolo nuovo è una riga lungo il bordo del buco: non copre le isole dei vicini
-                    t = colore[v, w]
+                    t = colore[v, w]; f.material_index = t[2]           # del materiale del vicino, o resta una toppa del colore del primo della lista
                     for l, q in zip(f.loops, (t[0], t[1], (t[0] + t[1]) / 2)):
                         l[uv].uv = q
     if chiusi or tolte or saldati:
@@ -855,6 +855,42 @@ def separa(o):
         dico(f'{o.name}: {prima} triangoli erano stesi su un altro, separati in {giro} giri')
 
 
+def _aree_uv(o):
+    o.data.calc_loop_triangles(); t = np.empty(len(o.data.loop_triangles) * 3, np.int32); o.data.loop_triangles.foreach_get('loops', t)
+    uv = np.empty(len(o.data.loops) * 2, np.float32); o.data.uv_layers.active.data.foreach_get('uv', uv); a, b, c = np.moveaxis(uv.reshape(-1, 2)[t.reshape(-1, 3)], 1, 0)
+    return ((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])) / 2
+
+
+def isole_a_misura(oggetti, massimo=2.5):
+    """una scheggia senza area, pareggiata per area, diventa una riga lunga quanto la texture e rimpicciolisce tutto il resto (timone del TBF,
+    22/12: pannelli da 5 a 10 mm per punto). Le isole con i lati troppo lunghi per la loro misura vera tornano nella scala delle altre"""
+    isole = []
+    for o in oggetti:
+        me = o.data; uv = me.uv_layers.active.data; padre = {}
+        def capo(k):
+            while padre.setdefault(k, k) != k:
+                padre[k] = padre[padre[k]]; k = padre[k]
+            return k
+        chi = lambda l: (me.loops[l].vertex_index, round(uv[l].uv.x, 6), round(uv[l].uv.y, 6))
+        for f in me.polygons:
+            k = [chi(l) for l in f.loop_indices]
+            for x in k[1:]:
+                padre[capo(x)] = capo(k[0])
+        gruppi = {}
+        for f in me.polygons:
+            q = list(f.loop_indices); g = gruppi.setdefault(capo(chi(q[0])), [[], 0.0, 0.0]); g[0] += q
+            for a, b in zip(q, q[1:] + q[:1]):
+                g[1] += (uv[a].uv - uv[b].uv).length; g[2] += (me.vertices[me.loops[a].vertex_index].co - me.vertices[me.loops[b].vertex_index].co).length
+        isole += [(uv, *g) for g in gruppi.values() if g[2] > 1e-6]
+    r = np.array([u / v for _, _, u, v in isole]); lunghe = np.array([v for *_, v in isole]); ordine = np.argsort(r); somma = np.cumsum(lunghe[ordine])
+    mezzo = r[ordine[np.searchsorted(somma, somma[-1] / 2)]]; storte = np.flatnonzero(r > massimo * mezzo)
+    for i in storte:
+        uv, anelli, _, _ = isole[i]; c = sum((uv[l].uv for l in anelli), Vector((0, 0))) / len(anelli); k = mezzo / r[i]
+        for l in anelli:
+            uv[l].uv = c + (uv[l].uv - c) * k
+    return len(storte)
+
+
 def stendi(oggetti, margine):
     scegli(oggetti)
     bpy.ops.object.mode_set(mode='EDIT')
@@ -868,8 +904,15 @@ def stendi(oggetti, margine):
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
+    bpy.ops.object.mode_set(mode='OBJECT')
+    rimpicciolite = isole_a_misura(oggetti)
+    bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.uv.pack_islands(margin_method='FRACTION', margin=margine, rotate=True, shape_method='CONCAVE')
     bpy.ops.object.mode_set(mode='OBJECT')
+    piena = sum(np.abs(_aree_uv(o)).sum() for o in oggetti)
+    dico(f'texture piena al {piena:.0%}' + (f', {rimpicciolite} isole storte riportate a misura' if rimpicciolite else ''))
+    if piena < .3:
+        raise SystemExit(f'la texture è piena solo al {piena:.0%}: un\'isola storta rimpicciolisce tutte le altre')
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 
 

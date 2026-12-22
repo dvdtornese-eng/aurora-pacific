@@ -2,117 +2,123 @@
  "id": "b5n",
  "categoria": "aereo",
  "nome": "Nakajima B5N2 modello 12 «Kate»",
- "versione": 1,
+ "versione": 2,
  "misure": [
   15.52,
-  2.25,
-  10.32
+  2.71,
+  10.31
  ],
  "scatola": [
   [
    -7.759,
-   -0.665,
-   -3.156
+   -0.913,
+   -2.948
   ],
   [
    7.759,
-   1.582,
-   7.167
+   1.797,
+   7.359
   ]
  ],
  "scena": "res://mezzi/aerei/b5n/b5n.tscn",
  "dal": "1941-12-07",
  "al": "1944-12-31",
  "licenza": "cc-by-4.0",
- "tettuccio": "opaco",
+ "tettuccio": "trasparente",
  "uso": "Aerosilurante e bombardiere in quota delle portaerei giapponesi: Pearl Harbor, Mar dei Coralli, Midway (con bombe sull'atollo).",
  "lontano_da": 350,
  "elica_raggio": 1.6,
  "elica_pale": 3,
- "carrello": "non modellato: vola sempre con le ruote dentro",
  "punti": {
-  "coda": [[0.0, 1.83, 6.96]],
-  "muso": [[0.0, 1.64, -0.68]],
-  "ala": [[4.27, 0.98, 1.49]],
-  "dorso": [[0.39, 1.98, 3.04]],
+  "coda": [[0.0, 2.24, 7.15]],
+  "muso": [[0.39, 1.01, -0.89]],
+  "ala": [[4.27, 0.57, 1.69]],
+  "dorso": [[0.39, 1.47, 3.24]],
   "bocche": [
    [
     0,
-    1.0,
-    2.7
+    0.85,
+    3.1
    ]
   ],
   "scarichi": [
    [
-    0.62,
-    -0.2,
-    -1.4
+    0.33,
+    -0.66,
+    -1.42
    ],
    [
-    -0.62,
-    -0.2,
-    -1.4
+    -0.33,
+    -0.66,
+    -1.42
    ]
   ],
   "luci": [
    [
     7.6,
-    0.45,
-    0.2
+    0.07,
+    0.7
    ],
    [
     -7.6,
-    0.45,
-    0.2
+    0.07,
+    0.7
    ],
    [
     0,
-    0.1,
-    7.05
+    0.25,
+    7.0
    ]
   ],
   "serbatoi": [
    [
     1.5,
-    -0.2,
-    0.2
+    -0.77,
+    0.3
    ],
    [
     -1.5,
-    -0.2,
-    0.2
+    -0.77,
+    0.3
    ]
   ],
   "carichi": [
    [
     0,
-    -0.62,
-    0.0
+    -0.83,
+    0.3
+   ]
+  ],
+  "occhi": [
+   [
+    0,
+    0.64,
+    -0.02
    ]
   ],
   "eliche": [
    [
-    -0.0,
-    0.22,
-    -2.85
+    0,
+    -0.165,
+    -2.715
    ]
   ]
  },
  "da_rifare": [
-  "Il tettuccio è opaco e il motore non si vede: il modello di partenza ha solo la forma esterna.",
-  "Il carrello non c'è: per un decollo o un ammaraggio serve un modello migliore.",
-  "L'originale ha 5 mila triangoli: qui è arrotondato e ha texture nuove, ma da vicino resta sotto lo Zero."
+  "Pilota, osservatore e mitragliere non ci sono ancora."
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Nakajima_B5N (B5N2: 15,518 x 10,30 m)",
   "livrea": "Verde scuro sopra e grigio sotto; due fasce blu e codice BII = Hiryu. BII-320 a Midway [DA VERIFICARE]"
  },
  "materiali": [
-  "vernice"
+  "vernice",
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 36000,
-  "lontano": 1500
+  "vicino": 37357,
+  "lontano": 2399
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -120,10 +126,10 @@
   {
    "testo": "BII-320",
    "centro": [
-    6.3,
-    0.76
+    6.12,
+    0.78
    ],
-   "misura": 0.82
+   "misura": 0.78
   }
  ]
 }

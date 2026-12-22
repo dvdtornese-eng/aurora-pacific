@@ -7,6 +7,8 @@ Voce «cruscotto» della ricetta (metri, sistema del gioco):
   disegno    "usa" | "giappone": metà di sopra o di sotto di mezzi/materiali/cruscotto_colore.webp (disegna_cruscotto.py)
   scatola    [[x0, x1], [y0, y1], [z0, z1]]: dentro qui le facce del Corpo girate verso il pilota diventano cruscotto
   centro, alto, largo   dove cade il disegno: x del mezzo, y del bordo di sopra, larghezza in metri (è alto la metà)
+  quadranti  [["orizzonte", x, y, raggio], …] al posto di centro, alto e largo: uno strumento per volta, dove sta nell'aereo vero (nomi in
+             QUADRANTI). Per i pannelli ad arco, dove il disegno intero verrebbe tagliato
   verso      quanto una faccia deve guardare indietro per valere (0,45)
   pezzi      in quali oggetti cercare (["Corpo"])
 Voce «luce_cabina» (facoltativa): {"centro", "raggio", "minimo"}: lì attorno l'ombra cotta non scende sotto «minimo» (0,75). Senza la voce
@@ -24,6 +26,15 @@ from PIL import Image
 
 NOME = 'cruscotto'
 TIPI = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+# dove sono gli strumenti nel disegno: centro e raggio, in parti della sua larghezza
+QUADRANTI = {'usa': {k: tuple(round(q / 1400, 4) for q in v) for k, v in {
+    'pressione': (148, 142, 76), 'giri': (321, 137, 82), 'velocita': (500, 137, 84), 'bussola': (699, 142, 76), 'quota': (899, 137, 78),
+    'virata': (1080, 137, 80), 'salita': (1253, 140, 74), 'temperatura': (177, 328, 70), 'magneti': (344, 336, 61), 'carrello': (549, 323, 48),
+    'orizzonte': (700, 345, 99), 'benzina': (1061, 335, 70), 'olio': (1231, 328, 70)}.items()},
+    'giappone': {k: tuple(round(q / 1400, 4) for q in v) for k, v in {
+    'pressione': (148, 142, 76), 'giri': (320, 137, 80), 'velocita': (500, 135, 84), 'bussola': (700, 145, 78), 'quota': (900, 135, 84),
+    'virata': (1080, 137, 80), 'salita': (1252, 142, 76), 'temperatura': (178, 325, 62), 'olio': (328, 334, 62), 'pressione_benzina': (511, 334, 57),
+    'orizzonte': (700, 346, 98), 'aria': (888, 334, 57), 'benzina': (1080, 333, 62), 'benzina_dx': (1227, 325, 62)}.items()}}
 QUANTI = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
 
@@ -84,24 +95,39 @@ class Glb:
         return p
 
 
-def ritaglia(poli, asse, dove, sopra):
-    """taglia dei poligoni (liste di righe [x y z nx ny nz u v]) con un piano: torna (dentro, fuori)"""
+def ritaglia(poligoni, a, b, c):
+    """divide i poligoni (righe di 8 numeri: punto, normale, uv) con la retta a·x + b·y = c. Torna (dove a·x + b·y ≥ c, gli altri)"""
     dentro, fuori = [], []
-    for p in poli:
-        s = [(v[asse] - dove) * (1 if sopra else -1) for v in p]
-        if min(s) >= -1e-6:
+    for p in poligoni:
+        s = [a * v[0] + b * v[1] - c for v in p]
+        if min(s) >= -1e-9:
             dentro.append(p); continue
-        if max(s) <= 1e-6:
+        if max(s) <= 1e-9:
             fuori.append(p); continue
-        a, b = [], []
+        q, r = [], []
         for i, v in enumerate(p):
             w = p[(i + 1) % len(p)]; sv, sw = s[i], s[(i + 1) % len(p)]
-            (a if sv >= 0 else b).append(v)
+            (q if sv >= 0 else r).append(v)
             if (sv > 0) != (sw > 0) and abs(sv - sw) > 1e-9:
-                k = v + (w - v) * (sv / (sv - sw)); a.append(k); b.append(k)
-        if len(a) > 2: dentro.append(a)
-        if len(b) > 2: fuori.append(b)
+                k = v + (w - v) * (sv / (sv - sw)); q.append(k); r.append(k)
+        if len(q) > 2: dentro.append(q)
+        if len(r) > 2: fuori.append(r)
     return dentro, fuori
+
+
+def toppe(voce):
+    """dove cade il disegno sul pannello: [(rette del bordo, da punto a disegno), …]. O tutto intero, o uno strumento per volta"""
+    v0 = {'usa': 0.0, 'giappone': .5}[voce['disegno']]
+    if 'quadranti' in voce:
+        for nome, x, y, r in voce['quadranti']:
+            u, v, ru = QUADRANTI[voce['disegno']][nome]; giri = np.arange(12) * np.pi / 6
+            yield [(-np.cos(k), -np.sin(k), -np.cos(k) * x - np.sin(k) * y - r * np.cos(np.pi / 12)) for k in giri], \
+                lambda p, x=x, y=y, r=r, u=u, v=v, ru=ru: np.stack([u + (p[..., 0] - x) / r * ru, v0 + v - (p[..., 1] - y) / r * ru], -1)
+        return
+    (x0, x1), (y0, y1), _ = voce['scatola']; largo, cx, su = voce['largo'], voce.get('centro', 0.0), voce['alto']
+    x0, x1, y0, y1 = max(x0, cx - largo / 2), min(x1, cx + largo / 2), max(y0, su - largo / 2), min(y1, su)
+    yield [(1, 0, x0), (-1, 0, -x1), (0, 1, y0), (0, -1, -y1)], \
+        lambda p: np.stack([(p[..., 0] - cx) / largo + .5, v0 + np.clip((su - p[..., 1]) / largo, 0, .5)], -1)
 
 
 def ventaglio(poli):
@@ -127,9 +153,10 @@ def monta(g, voce):
     if k is None:
         k = len(mat); mat.append({'doubleSided': True, 'name': NOME, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': .7}})
     (x0, x1), (y0, y1), (z0, z1) = voce['scatola']
-    largo, cx, su = voce['largo'], voce.get('centro', 0.0), voce['alto']
-    x0, x1, y0, y1 = max(x0, cx - largo / 2), min(x1, cx + largo / 2), max(y0, su - largo / 2), min(y1, su)
-    v0 = {'usa': 0.0, 'giappone': .5}[voce['disegno']]; area = 0.0
+    if 'largo' in voce:
+        cx, su = voce.get('centro', 0.0), voce['alto']
+        x0, x1, y0, y1 = max(x0, cx - voce['largo'] / 2), min(x1, cx + voce['largo'] / 2), max(y0, su - voce['largo'] / 2), min(y1, su)
+    area = 0.0
     for nome in voce.get('pezzi', ['Corpo']):
         n = g.nodo(nome); m = g.j['meshes'][n['mesh']]; qui = g.posa(nome)
         p = next(p for p in m['primitives'] if mat[p['material']]['name'] == 'vernice')
@@ -142,10 +169,17 @@ def monta(g, voce):
         buone = (nf[:, 2] > voce.get('verso', .45)) & (c[:, 2] > z0) & (c[:, 2] < z1) & (mx[:, 0] > x0) & (mn[:, 0] < x1) & (mx[:, 1] > y0) & (mn[:, 1] < y1)
         if not buone.any():
             continue
-        dentro = [list(r) for r in righe[tri[buone]]]; fuori = []
-        for asse, dove, sopra in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
-            dentro, f = ritaglia(dentro, asse, dove, sopra); fuori += f
-        d, f = ventaglio(dentro), ventaglio(fuori)
+        resto = [list(r) for r in righe[tri[buone]]]; d, uv = [], []
+        for bordo, disegno in toppe(voce):
+            dentro, fuori = resto, []
+            for retta in bordo:
+                dentro, f = ritaglia(dentro, *retta); fuori += f
+            resto = fuori; q = ventaglio(dentro)
+            if len(q):
+                d.append(q); uv.append(disegno(q[:, :, :2]))
+        if not d:
+            continue
+        d, uv, f = np.concatenate(d), np.concatenate(uv), ventaglio(resto)
         area += float(np.linalg.norm(np.cross(d[:, 1, :3] - d[:, 0, :3], d[:, 2, :3] - d[:, 0, :3]), axis=1).sum() / 2)
         # quel che resta fuori dal disegno rimane vernice, con le sue UV
         vv, vi = unisci(f) if len(f) else (np.zeros((0, 8), np.float32), np.zeros(0, np.int64))
@@ -155,7 +189,6 @@ def monta(g, voce):
         g.dati[a['TEXCOORD_0']] = np.vstack([g.dati[a['TEXCOORD_0']], vv[:, 6:8]]).astype(np.float32)
         idx = np.concatenate([tri[~buone].reshape(-1), vi + base]); tipo = np.uint16 if idx.max() < 65535 else np.uint32
         p['indices'] = g.nuovo(idx.astype(tipo), 'SCALAR')
-        uv = np.stack([(d[:, :, 0] - cx) / largo + .5, v0 + np.clip((su - d[:, :, 1]) / largo, 0, .5)], -1)
         # il disegno è piatto: anche le normali, un poco (altrimenti le gobbe della lamiera lo sporcano)
         nn = d[:, :, 3:6] * .3 + np.array([0, 0, .7]); nn /= np.linalg.norm(nn, axis=2, keepdims=True)
         w, wi = unisci(np.concatenate([d[:, :, :3] - qui, nn, uv], -1))
