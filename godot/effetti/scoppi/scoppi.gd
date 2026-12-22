@@ -409,9 +409,16 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 # sul telefono si caricano le copie piccole: i fogli interi da soli peserebbero 60 MB
 func _foglio(nome: String) -> Texture:
 	if not _texture.has(nome):
-		var piccolo: String = VIA_FOGLI + nome + "_telefono.webp"
-		_texture[nome] = load(piccolo if _telefono and ResourceLoader.exists(piccolo) else VIA_FOGLI + nome + ".webp")
+		_texture[nome] = load(via_foglio(nome, _telefono, ResourceLoader.exists))
 	return _texture[nome]
+
+
+## prima la misura giusta per il dispositivo, poi l'altra: l'app per iPhone e iPad porta con sé solo le copie piccole, qualunque
+## profilo grafico si scelga
+static func via_foglio(nome: String, telefono: bool, esiste: Callable) -> String:
+	var piccolo: String = VIA_FOGLI + nome + "_telefono.webp"
+	var intero: String = VIA_FOGLI + nome + ".webp"
+	return piccolo if esiste.call(piccolo) and (telefono or not esiste.call(intero)) else intero
 
 
 func _crea_posto() -> Posto:

@@ -1,0 +1,209 @@
+{
+ "id": "p40",
+ "nome": "Curtiss P-40B Tomahawk",
+ "nazione": "USA",
+ "volo": {
+  "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con p51 e f4f [DA VERIFICARE]",
+  "motori": 1,
+  "massa_combattimento_kg": 3323,
+  "superficie_alare_m2": 21.92,
+  "apertura_m": 11.38,
+  "potenza_emergenza_kw": 813,
+  "potenza_militare_kw": 745,
+  "vmax_livello_mare_ms": 133.8,
+  "vmax_quota_ms": 157.4,
+  "quota_vmax_m": 4572,
+  "salita_iniziale_ms": 14.5,
+  "stallo_pulito_ms": 40.2,
+  "cd0": 0.021,
+  "mach_critico": 0.72,
+  "v_duro_ms": 160,
+  "giratore_rollio": 0.12,
+  "wn_beccheggio": 2.9,
+  "wn_imbardata": 2.2,
+  "coppia": 0.09,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 60], [300, 80], [430, 95], [550, 75]]
+ },
+ "armamento": {
+  "gruppi": [
+   {"arma": "m2_50", "comando": "fuoco", "colpi": 760, "bocche": [[-0.2, 0.5, -1.55], [0.2, 0.5, -1.55]]},
+   {
+    "arma": "an_30",
+    "comando": "fuoco",
+    "colpi": 1960,
+    "bocche": [[-2.1, -0.35, -0.75], [2.1, -0.35, -0.75], [-2.4, -0.33, -0.72], [2.4, -0.33, -0.72]]
+   }
+  ]
+ },
+ "sagoma": {
+  "geometria": {
+   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 30% della lunghezza [DA VERIFICARE]",
+   "misure": {"apertura": 11.38, "lunghezza": 9.67, "altezza": 3.23},
+   "motori": [{"x": 0, "y": 0.1, "z": [-2.4, -0.95], "r": 0.46}],
+   "abitacolo": {"y": 0.62, "z": [0.85, 1.6]},
+   "fusoliera": [{"y": [0.0, 0.0], "z": [-2.3, 1.9], "r": 0.55}, {"y": [0.0, 0.2], "z": [1.9, 6.1], "r": 0.34}],
+   "ala": {"y": -0.45, "da_x": 0.5, "bordo_radice_z": -0.75, "corda_radice": 2.7, "bordo_punta_z": -0.35, "corda_punta": 1.25, "diedro": 6.0},
+   "serbatoi": [{"x": 0.75, "z": 0.35, "meta": [0.55, 0.15, 0.7]}, {"x": 0, "y": 0.1, "z": 2.35, "meta": [0.32, 0.35, 0.35]}],
+   "quota_coda": {"y": 0.35, "z": 5.05, "semi": 1.85, "corda": 1.35},
+   "deriva": {"y": 1.0, "z": 5.25, "corda": 1.4, "mezza_altezza": 0.72},
+   "radiatori": [{"y": -0.5, "z": -1.75, "meta": [0.42, 0.25, 0.4]}],
+   "munizioni": [{"x": 0, "y": 0.35, "z": -0.5, "meta": [0.35, 0.15, 0.25]}, {"x": 2.7, "z": 0.35, "meta": [0.35, 0.09, 0.3]}]
+  },
+  "struttura": {
+   "robustezza": 1.15,
+   "autosigillanti": true,
+   "corazza_pilota": 9.0,
+   "parabrezza": 20.0,
+   "corazza_motore": 0.0,
+   "liquido": true,
+   "g_rottura": 11.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.1, -2.4], "p1": [0.0, 0.1, -0.95], "r": 0.46},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.62, 0.85], "p1": [0.0, 0.62, 1.6], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.3], "p1": [0.0, 0.0, 1.9], "r": 0.55},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 1.9], "p1": [0.0, 0.2, 6.1], "r": 0.34},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.746, -0.319, 0.522],
+    "meta": [1.246, 0.17, 1.176],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.341, -0.046, 0.181],
+    "meta": [1.349, 0.11, 0.635],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.341, -0.046, 0.994],
+    "meta": [1.053, 0.07, 0.179],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.746, -0.319, 0.522],
+    "meta": [1.246, 0.17, 1.176],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.341, -0.046, 0.181],
+    "meta": [1.349, 0.11, 0.635],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.341, -0.046, 0.994],
+    "meta": [1.053, 0.07, 0.179],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-0.75, -0.424, 0.35],
+    "meta": [0.55, 0.15, 0.7],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [0.75, -0.424, 0.35],
+    "meta": [0.55, 0.15, 0.7],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, 0.1, 2.35], "meta": [0.32, 0.35, 0.35]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.025, 0.35, 5.455], "meta": [0.925, 0.08, 0.405]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.025, 0.35, 6.13], "meta": [0.925, 0.06, 0.27]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.025, 0.35, 5.455], "meta": [0.925, 0.08, 0.405]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.025, 0.35, 6.13], "meta": [0.925, 0.06, 0.27]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 5.67], "meta": [0.07, 0.72, 0.42]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 6.37], "meta": [0.06, 0.72, 0.28]},
+   {"parte": "radiatore", "lato": 0, "forma": "scatola", "c": [0.0, -0.5, -1.75], "meta": [0.42, 0.25, 0.4]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.35, -0.5], "meta": [0.35, 0.15, 0.25]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.7, -0.219, 0.35],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.7, -0.219, 0.35],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   }
+  ],
+  "misure": {"apertura": 11.38, "lunghezza": 9.67, "altezza": 3.23}
+ },
+ "storico": {
+  "variante": "P-40B (Hawk 81), motore Allison V-1710-33, Pearl Harbor, dicembre 1941",
+  "massa_combattimento_kg": {"v": 3323, "fonte": "PROFILE_35", "note": "7326 lb a pieno carico normale"},
+  "massa_vuoto_kg": {"v": 2536, "fonte": "PROFILE_35", "note": "5590 lb"},
+  "superficie_alare_m2": {"v": 21.92, "fonte": "NHHC_P40B", "note": "235,9 ft2"},
+  "apertura_m": {"v": 11.38, "fonte": "NHHC_P40B", "note": "37 ft 4 in"},
+  "lunghezza_m": {"v": 9.67, "fonte": "PROFILE_35", "note": "31 ft 8,75 in"},
+  "potenza_decollo_kw": {"v": 776, "fonte": "NHHC_P40B", "note": "1040 hp; altre fonti danno 1090 e 1150 hp [DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": 813, "fonte": "PHQ_1227", "note": "1090 hp a 15000 ft, 3000 giri"},
+  "vmax_quota_ms": {"v": 157.4, "fonte": "PHQ_1227", "quota_m": 4572, "note": "352 mph a 15000 ft, a 6835 lb"},
+  "vmax_livello_mare_ms": {
+   "v": null,
+   "fonte": null,
+   "note": "non misurata nella prova: 319 mph a 5000 ft. In «volo» c'è il valore ricavato con potenza e densità, circa 299 mph [DA VERIFICARE]"
+  },
+  "salita_iniziale_ms": {"v": 14.5, "fonte": "PROFILE_35", "note": "2860 ft/min; la prova a 6835 lb dà 2900 (PHQ_1227)"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "in «volo» ricavato con CL massimo 1,5; atterraggio 80 mph (PROFILE_35) [DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 9876, "fonte": "PROFILE_35", "note": "32400 ft"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm",
+    "quante": {"v": 2, "fonte": "NHHC_P40B"},
+    "colpi_totali": {"v": 760, "fonte": "TDIA_P40B"},
+    "note": "nel muso, 380 per arma"
+   },
+   {
+    "arma": "Browning M2 7,62 mm",
+    "quante": {"v": 4, "fonte": "NHHC_P40B"},
+    "colpi_totali": {"v": 1960, "fonte": "INACTION_26"},
+    "note": "nelle ali, 500 e 480 per arma"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "INACTION_26"},
+  "corazza": {"v": true, "fonte": "INACTION_26", "note": "pilota e parabrezza; spessori [DA VERIFICARE]"}
+ }
+}

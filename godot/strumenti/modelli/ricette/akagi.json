@@ -1,0 +1,345 @@
+{
+ "id": "akagi",
+ "categoria": "nave",
+ "nome": "Portaerei Akagi",
+ "versione": 1,
+ "dal": "1938-08-31",
+ "al": "1942-06-05",
+ "licenza": "meshy",
+ "uso": "Ammiraglia delle portaerei giapponesi a Midway: isola a sinistra, fumaiolo a dritta. Si atterra sul ponte.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 1.0,
+  "x": 1.32,
+  "quote": {
+   "chiglia": -0.1867,
+   "galleggiamento": -0.127,
+   "ponte": 0.0405,
+   "sopra": 0.85
+  }
+ },
+ "misure": {
+  "lunghezza": 260.67,
+  "pescaggio": 8.71,
+  "quota_ponte": 20.0
+ },
+ "isola": {
+  "x": [
+   -27.511345646437995,
+   -9.170448548812665
+  ],
+  "y": [
+   -27.511345646437995,
+   4.5852242744063325
+  ],
+  "sposta": [
+   0.0,
+   0.0
+  ],
+  "base_dritta": 0.45
+ },
+ "togli": [
+  {
+   "x": [
+    8.024142480211083,
+    34.389182058047496
+   ],
+   "y": [
+    -5.731530343007916,
+    19.487203166226912
+   ],
+   "z": [
+    19.65,
+    60.0
+   ]
+  }
+ ],
+ "ponte_mezza_max": 15.25,
+ "lamiere_sotto": 16.5,
+ "ascensori": [
+  {
+   "x": 2.0,
+   "y": 46.0,
+   "largo": 13.0,
+   "lungo": 11.8
+  },
+  {
+   "x": 1.0,
+   "y": -28.0,
+   "largo": 13.0,
+   "lungo": 11.8
+  },
+  {
+   "x": 0.0,
+   "y": -78.0,
+   "largo": 8.4,
+   "lungo": 12.8
+  }
+ ],
+ "spessori": {
+  "pozzo": 6.0,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "quota_circa": 20.0,
+  "tavole": "lungo",
+  "ferri": 0.45,
+  "corsia_x": 0.0,
+  "cavi_mezza": 11.0,
+  "cavi": [
+   66.5,
+   57.3,
+   48.1,
+   -40.1,
+   -49.3,
+   -58.5,
+   -67.6,
+   -87.1,
+   -96.3
+  ],
+  "strisce": [
+   {
+    "x": -4.6,
+    "mezza": 0.3,
+    "da": 121,
+    "a": 97,
+    "colore": "#D9D6CB"
+   },
+   {
+    "x": 4.6,
+    "mezza": 0.3,
+    "da": 121,
+    "a": 97,
+    "colore": "#D9D6CB"
+   },
+   {
+    "x": 0.0,
+    "mezza": 0.22,
+    "da": 75,
+    "a": -109,
+    "colore": "#D9D6CB",
+    "sopra": false
+   }
+  ],
+  "hinomaru": {
+   "y": 86,
+   "raggio": 8.0,
+   "quadrato": [
+    19.0,
+    20.0
+   ]
+  },
+  "segno": {
+   "tratti": [
+    [
+     [
+      0.05,
+      0.93
+     ],
+     [
+      0.93,
+      0.93
+     ],
+     [
+      0.8,
+      0.7
+     ],
+     [
+      0.6,
+      0.54
+     ]
+    ],
+    [
+     [
+      0.52,
+      0.72
+     ],
+     [
+      0.5,
+      0.38
+     ],
+     [
+      0.36,
+      0.16
+     ],
+     [
+      0.12,
+      0.02
+     ]
+    ]
+   ],
+   "x": -7.0,
+   "y": -103,
+   "alto": 10.0,
+   "largo": 8.0,
+   "spessore": 1.2,
+   "colore": "#D9D6CB"
+  },
+  "acciaio": -113.5,
+  "zebra": {
+   "a": -115.8,
+   "passo": 1.8,
+   "colori": [
+    "#9C1C22",
+    "#D9D6CB"
+   ]
+  }
+ },
+ "livrea": {
+  "nome": "Grigio di Kure, giugno 1942",
+  "sotto_acqua": "#5C2D25",
+  "fasce": [
+   {
+    "da": -0.6,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.6,
+    "colore": "#54595E"
+   }
+  ],
+  "ponte": "#94754B",
+  "legno": "#B39768",
+  "acciaio": "#55595B",
+  "ascensori": "#7E6C4D",
+  "rosso": "#9C1C22",
+  "bianco": "#D9D6CB"
+ },
+ "punti": {
+  "occhi": [
+   [
+    -14.9,
+    -8.0,
+    7.5
+   ]
+  ],
+  "fumaiolo": [
+   [
+    17.8,
+    6.9,
+    -2.0
+   ]
+  ],
+  "albero": [
+   [
+    -17.2,
+    -14.9,
+    15.0
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    11.5,
+    0.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    -68.8,
+    0.0
+   ]
+  ],
+  "bocche": [
+   [
+    -18.9,
+    59.6,
+    -2.0
+   ],
+   [
+    -18.9,
+    43.6,
+    -2.0
+   ],
+   [
+    -18.9,
+    -43.6,
+    -2.0
+   ],
+   [
+    -18.9,
+    -59.6,
+    -2.0
+   ],
+   [
+    18.9,
+    59.6,
+    -2.0
+   ],
+   [
+    18.9,
+    43.6,
+    -2.0
+   ],
+   [
+    18.9,
+    -43.6,
+    -2.0
+   ],
+   [
+    18.9,
+    -59.6,
+    -2.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 76000,
+  "isola": 14000,
+  "lontano": 5800
+ },
+ "lontano_unisci": 2.0,
+ "lontano_togli_sotto": 16.0,
+ "lontano_da": 1400,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei giapponese del 1942 fatta con Meshy sull'account e sul Mac di Davide il 13/12/2026 (modello 3D 01a26ec3-1023-7506-b423-ae8a3e6c85c0); originale «nave-multi.glb» nella cartella MODELLI TRAILER W5, 1,84 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Akagi, tolta la ciminiera che saliva sopra il ponte (resta il condotto curvo), ponte rifatto piatto, tre ascensori mobili, riduzione. Il piano del ponte e le pareti dei tre pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Cannoni, mitragliere e antenne generici di Meshy, non parti mobili.",
+  "Approssimazione dichiarata: lo scafo è quello della portaerei di Meshy (tipo Hiryu) portato alle misure di questa nave; non ha le forme dello scafo da incrociatore da battaglia o da corazzata, né le sue casematte.",
+  "La vera Akagi aveva accanto al fumaiolo curvo un secondo fumaiolo piccolo verticale: non c'è.",
+  "Disco rosso, strisce, zebratura e carattere ア ricostruiti da descrizioni."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Akagi (260,67 m, larga 31,32, pescaggio 8,71, ponte 249,17 x 30,5, isola a sinistra, fumaiolo curvo a dritta, nove cavi); altezza del ponte circa 20 m da https://japanese-warship.com/carrier/akagi-2 [DA VERIFICARE per la nave rimodernata]",
+  "ascensori": "stessa pagina di Wikipedia (11,8x13 spostato a dritta, 11,8x13, 12,8x8,4 in mezzeria); posizioni lungo il ponte [DA VERIFICARE]",
+  "segni": "https://teletype.in/@henryred/kaga-no-hinomaru (disco rosso su quadrato bianco); carattere ア a poppa a sinistra: https://j-aircraft.com/faq/aircraft_carrier_pt2.htm; misure dei segni [DA VERIFICARE]",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, incerto); tinte esatte [DA VERIFICARE]",
+  "cavi": "posizione [DA VERIFICARE]"
+ },
+ "tinte": [
+  {
+   "centro": [
+    20.86277044854881,
+    -6.648575197889182,
+    7.8125
+   ],
+   "raggi": [
+    4.126701846965699,
+    3.4389182058047494,
+    2.96875
+   ],
+   "colore": "#141414"
+  }
+ ]
+}

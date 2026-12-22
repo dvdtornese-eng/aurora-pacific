@@ -35,6 +35,8 @@ var meta: Vector3 = Vector3.ZERO
 var ha_meta: bool = false
 var base: Vector3 = Vector3.ZERO
 var vel_crociera: float = 90.0
+var quota_minima: float = 30.0    ## m sul suolo sotto cui nessuno della squadriglia scende
+var mondo: MondoSim = null        ## chi crea la squadriglia lo dà se sotto c'è terra: senza, sotto è tutto mare
 var vel_min: float = 55.0
 var vel_max: float = 145.0
 var bancata_virata: float = 30.0 * Numeri.GRADI
@@ -212,8 +214,10 @@ func anticollisione(tutti: Array[Aereo]) -> void:
 
 
 func _suolo(a: Aereo) -> void:
-	# mai dentro il mare: sotto i 60 m il muso va almeno in piano (i siluranti a 30 m restano livellati)
-	var minimo: float = 30.0
+	# mai dentro il mare o una collina: sotto quota_minima il muso va almeno in piano (i siluranti a 30 m restano livellati)
+	var minimo: float = quota_minima
+	if mondo != null:
+		minimo += maxf(mondo.quota_suolo(a.pos.x, a.pos.z), mondo.quota_suolo(a.pos.x + a.vel.x * 5.0, a.pos.z + a.vel.z * 5.0))
 	var q: float = a.pos.y + a.vel.y * 5.0
 	if q < minimo and a.intento.dir.y < 0.2:
 		a.intento.dir.y = clampf((minimo - q) / 60.0, 0.02, 0.35)
@@ -229,6 +233,9 @@ func aggiorna(dt: float, tutti: Array[Aereo]) -> void:
 		return
 	if formazione == null or formazione.avanti.size() != membri.size():
 		disponi(nome_formazione, true)
+	for a: Aereo in membri:
+		a.intento.quota_minima = minf(quota_minima, 90.0)
+		a.intento.freni_picchiata = false
 	_virata_del_capo(dt)
 	if (ordine != Ordine.COVER or del_giocatore) and passi % GUARDA == int(capo.id) % GUARDA:
 		_riguarda(tutti)

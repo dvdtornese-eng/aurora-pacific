@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Cacciatorpediniere americano Fletcher DD-445 fatto con Meshy sull'account di Davide il 18/12/2026 (anteprima 01a2891b-89f8-7247-af3f-dbe7b998e143, rifinitura 01a2891c-b597-725d-a265-69fcd5ff1162); originale «fletcher-dd445.glb», 1,08 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, quattro torri staccate con un taglio e rese mobili, quelle di poppa girate verso poppa e tolta una canna doppia, livrea ridipinta, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

@@ -71,7 +71,9 @@ func prova_salita_e_discesa() -> void:
 	for tipo: String in ["f6f", "a6m", "b25"]:
 		for caso: Array in [[Vector3(1.0, 0.25, -1.0), "su"], [Vector3(-1.0, -0.4, -0.3), "giù"], [Vector3(0.0, -2.0, -1.0), "molto in basso"], [Vector3(0.2, -1.0, 1.0), "giù e indietro"]]:
 			# quasi in verticale serve più cielo per arrivare sulla direzione prima del richiamo
-			var partenza: float = 6000.0 if caso[1] == "molto in basso" else 4000.0
+			var partenza: float = 4000.0
+			if caso[1] == "molto in basso":
+				partenza = 7000.0 if tipo == "b25" else 6000.0    # il bombardiere ci mette 20 s a girarsi in giù
 			var a: Aereo = _nuovo(tipo, partenza, 100.0)
 			var d: Vector3 = caso[0]
 			# un bombardiere non sale a 10°: gli si chiede quello che il motore dà

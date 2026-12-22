@@ -314,12 +314,12 @@ func prova_armi_e_mitraglieri() -> void:
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti == 0, "il B-25 spara dal muso: %d" % bal.quanti)
 	z.pos = Vector3(0.0, 2005.0, 300.0)
-	for k: int in 60:
+	for k: int in 150:                  # un secondo circa per inquadrarlo, poi una raffica
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti > 3, "il mitragliere di coda tace")
 	# e a 300 m, stessa rotta, qualche colpo arriva
 	var mondo: MondoSim = MondoSim.new()
-	for k: int in 90:
+	for k: int in 360:
 		b17.pos += b17.vel * DT
 		z.pos += z.vel * DT
 		bal.passo(DT, lista, mondo, eventi, caso)

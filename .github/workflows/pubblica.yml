@@ -11,6 +11,7 @@ on:
       - 'godot/**'                                                        # (22/12) il gioco nuovo in Godot non tocca quello online
       - 'godot-prove/**'
       - 'docs/godot/**'
+      - '.github/workflows/godot-*.yml'
   workflow_dispatch:
 
 concurrency:

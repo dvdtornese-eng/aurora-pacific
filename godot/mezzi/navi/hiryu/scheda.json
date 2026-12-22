@@ -1,0 +1,268 @@
+{
+ "id": "hiryu",
+ "categoria": "nave",
+ "nome": "Portaerei Hiryu",
+ "versione": 1,
+ "misure": [
+  43.42,
+  35.31,
+  227.44
+ ],
+ "scatola": [
+  [
+   -20.546,
+   -7.827,
+   -113.746
+  ],
+  [
+   22.877,
+   27.482,
+   113.693
+  ]
+ ],
+ "scena": "res://mezzi/navi/hiryu/hiryu.tscn",
+ "dal": "1939-07-05",
+ "al": "1942-06-05",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 90411,
+  "lontano": 5797
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei giapponese di Midway (giugno 1942): isola a sinistra, fumaiolo a dritta. Si atterra sul ponte.",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1400,
+ "pescaggio": 7.8,
+ "ponte": {
+  "quota": 12.758,
+  "prua_z": -109.14,
+  "poppa_z": 111.02,
+  "corsia_x": 0.0,
+  "cavi_z": [
+   -58,
+   -50,
+   -42,
+   35,
+   43,
+   51,
+   59,
+   76,
+   84
+  ],
+  "cavi_mezza": 9.5,
+  "mezza_larghezza": [
+   [
+    111.0,
+    9.34
+   ],
+   [
+    99.0,
+    10.99
+   ],
+   [
+    87.0,
+    12.14
+   ],
+   [
+    75.0,
+    13.1
+   ],
+   [
+    63.0,
+    13.4
+   ],
+   [
+    51.0,
+    13.4
+   ],
+   [
+    39.0,
+    13.4
+   ],
+   [
+    27.0,
+    13.4
+   ],
+   [
+    14.9,
+    13.4
+   ],
+   [
+    2.9,
+    13.4
+   ],
+   [
+    -9.1,
+    13.4
+   ],
+   [
+    -21.1,
+    13.4
+   ],
+   [
+    -33.1,
+    13.4
+   ],
+   [
+    -45.1,
+    13.4
+   ],
+   [
+    -57.1,
+    13.4
+   ],
+   [
+    -69.1,
+    13.4
+   ],
+   [
+    -81.1,
+    12.19
+   ],
+   [
+    -93.1,
+    11.24
+   ],
+   [
+    -105.1,
+    9.31
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     0.0,
+     12.758,
+     -14.0
+    ],
+    "misure": [
+     16.0,
+     13.0
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     1.5,
+     12.758,
+     27.0
+    ],
+    "misure": [
+     13.0,
+     12.0
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_3",
+    "centro": [
+     1.5,
+     12.758,
+     68.0
+    ],
+    "misure": [
+     13.0,
+     11.8
+    ],
+    "corsa": 5.550000000000001
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    -13.0,
+    20.258,
+    7.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    15.5,
+    10.758,
+    -6.0
+   ]
+  ],
+  "albero": [
+   [
+    -15.0,
+    27.758,
+    13.0
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    12.758,
+    -10.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    12.758,
+    60.0
+   ]
+  ],
+  "bocche": [
+   [
+    -16.5,
+    10.758,
+    -52.0
+   ],
+   [
+    -16.5,
+    10.758,
+    -38.0
+   ],
+   [
+    -16.5,
+    10.758,
+    38.0
+   ],
+   [
+    -16.5,
+    10.758,
+    52.0
+   ],
+   [
+    16.5,
+    10.758,
+    -52.0
+   ],
+   [
+    16.5,
+    10.758,
+    -38.0
+   ],
+   [
+    16.5,
+    10.758,
+    38.0
+   ],
+   [
+    16.5,
+    10.758,
+    52.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "La vera Hiryu aveva due fumaioli curvi affiancati a dritta: il modello di Meshy ne ha uno.",
+  "Cannoni, mitragliere e antenne sono quelli generici di Meshy: la vera aveva sei impianti doppi da 127 mm, 7 tripli e 5 doppi da 25 mm.",
+  "I cannoni non sono parti mobili: sull'originale sono fusi con le piazzole.",
+  "Segni del ponte (misure e posizione del disco rosso, del carattere ヒ, delle strisce e della zebratura di poppa) ricostruiti da descrizioni, non da disegni."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiry%C5%AB (227,4 m, pescaggio 7,8, ponte 216,9 x 27 a 12,8 m sull'acqua, isola a sinistra, fumaioli curvi a dritta, ascensori 16x13, 13x12, 11,8x13, nove cavi di cui tre a prua)",
+  "ascensori": "stessa pagina (quello di prora accanto all'isola, gli altri spostati a dritta); posizioni lungo il ponte e verso dei lati [DA VERIFICARE]",
+  "segni": "https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/midway/USAF-75712.html (carattere ヒ a poppa, 4/6/1942); https://j-aircraft.com/faq/aircraft_carrier_pt2.htm (disco rosso con bordo bianco tondo attraversato da due strisce, zebratura di poppa); che il disco fosse rosso è discusso [DA VERIFICARE]",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, di Sasebo o di Kure: incerto); tinte esatte [DA VERIFICARE]",
+  "cavi": "posizione [DA VERIFICARE]"
+ }
+}

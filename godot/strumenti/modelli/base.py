@@ -217,7 +217,7 @@ def materiale_emette(nome, img=None, attributo=None):
     return m
 
 
-def cuoci(basso, tipo, lato, alti=None, sporge=0.15, raggio=0.6, campioni=1, margine=8, alto_px=None):
+def cuoci(basso, tipo, lato, alti=None, sporge=0.15, raggio=0.6, campioni=1, margine=8, alto_px=None, spazio='TANGENT'):
     """una mappa di «basso» (da «alti», se ci sono) come matrice in virgola mobile, riga 0 in alto"""
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
@@ -240,7 +240,7 @@ def cuoci(basso, tipo, lato, alti=None, sporge=0.15, raggio=0.6, campioni=1, mar
     if alti:
         arg.update(use_selected_to_active=True, cage_extrusion=sporge, max_ray_distance=raggio)
     if tipo == 'NORMAL':
-        arg.update(normal_space='TANGENT')
+        arg.update(normal_space=spazio)
     bpy.ops.object.bake(**arg)
     px = np.empty(lato * (alto_px or lato) * 4, np.float32)
     img.pixels.foreach_get(px)

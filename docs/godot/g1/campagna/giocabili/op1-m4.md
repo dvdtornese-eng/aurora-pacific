@@ -38,7 +38,7 @@
 | clark | cacciatorpediniere | -2280, 1286 | 234 | 25 |
 | bagley | cacciatorpediniere | 1081, -1404 | 234 | 25 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `g4m` usa `g3m`, `lexington` usa `yorktown`, `minneapolis` usa `trento`, `indianapolis` usa `trento`, `clark` usa `fletcher`, `bagley` usa `fletcher`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `lexington` usa `yorktown`, `minneapolis` usa `fletcher`, `indianapolis` usa `fletcher`, `clark` usa `fletcher`, `bagley` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

@@ -30,6 +30,8 @@ class Scheda extends RefCounted:
 	var cd_flap: float = 0.07
 	var cd_carrello: float = 0.025
 	var cd_freno: float = 0.02
+	var picchiata_freni: float = 0.0           ## m/s a cui si ferma una picchiata di 70° coi freni aperti; 0 = non ne ha
+	var cd_freni_picchiata: float = 0.0
 	var mach_critico: float = 0.72
 	var v_duro: float = 170.0                  ## velocità indicata oltre cui l'equilibratore si indurisce, m/s
 	var inerzia_rollio: float = 10000.0
@@ -177,6 +179,10 @@ static func _costruisci(tipo: StringName, d: Dictionary) -> Scheda:
 	s.wn_imbardata = float(d["wn_imbardata"])
 	s.coppia = float(d["coppia"])
 	s.cd_freno = float(d.get("cd_freno", 0.02))
+	s.picchiata_freni = float(d.get("picchiata_freni_ms", 0.0))
+	if s.picchiata_freni > 0.0:
+		# la resistenza dei freni che ferma una picchiata di 70° (seno 0,94) a quella velocità, a 2000 m (densità 0,82), motore al minimo
+		s.cd_freni_picchiata = s.massa * Numeri.G * 0.94 / (0.5 * RHO0 * 0.82 * s.picchiata_freni * s.picchiata_freni * s.superficie) - s.cd0
 	var curva: Array = d["rollio_kmh_gradi"]
 	for punto: Array in curva:
 		s.rollio_kmh.append(float(punto[0]))
