@@ -1,0 +1,450 @@
+{
+ "id": "rabaul",
+ "nome": "Rabaul e Simpson Harbor, novembre 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 1400.0,
+ "file": "rabaul.bin",
+ "origine": {
+  "lat": -4.22,
+  "lon": 152.18
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "lakunai",
+   "tipo": "corallo",
+   "centro": [
+    570.0,
+    370.0
+   ],
+   "direzione": [
+    0.82904,
+    0.55919
+   ],
+   "lunghezza": 1330.0,
+   "larghezza": 135.0,
+   "quota": 5.0
+  },
+  {
+   "nome": "vunakanau",
+   "tipo": "cemento",
+   "centro": [
+    -5000.0,
+    11250.0
+   ],
+   "direzione": [
+    0.70711,
+    0.70711
+   ],
+   "lunghezza": 1235.0,
+   "larghezza": 45.0,
+   "quota": 357.0
+  },
+  {
+   "nome": "vunakanau_erba",
+   "tipo": "erba",
+   "centro": [
+    -5000.0,
+    11250.0
+   ],
+   "direzione": [
+    0.70711,
+    0.70711
+   ],
+   "lunghezza": 1555.0,
+   "larghezza": 200.0,
+   "quota": 357.0
+  },
+  {
+   "nome": "rapopo",
+   "tipo": "cemento",
+   "centro": [
+    14300.0,
+    13980.0
+   ],
+   "direzione": [
+    0.05234,
+    -0.99863
+   ],
+   "lunghezza": 1400.0,
+   "larghezza": 60.0,
+   "quota": 26.0
+  },
+  {
+   "nome": "tobera",
+   "tipo": "cemento",
+   "centro": [
+    4900.0,
+    19900.0
+   ],
+   "direzione": [
+    0.76604,
+    -0.64279
+   ],
+   "lunghezza": 1097.0,
+   "larghezza": 35.0,
+   "quota": 197.0
+  },
+  {
+   "nome": "keravat",
+   "tipo": "terra",
+   "centro": [
+    -18650.0,
+    9850.0
+   ],
+   "direzione": [
+    1.0,
+    -0.0
+   ],
+   "lunghezza": 1460.0,
+   "larghezza": 90.0,
+   "quota": 13.0
+  }
+ ],
+ "punti": {
+  "rabaul": [
+   550.0,
+   19.4,
+   -1350.0
+  ],
+  "lakunai": [
+   570.0,
+   5.0,
+   370.0
+  ],
+  "vunakanau": [
+   -5000.0,
+   357.0,
+   11250.0
+  ],
+  "rapopo": [
+   14300.0,
+   26.0,
+   13980.0
+  ],
+  "tobera": [
+   4900.0,
+   197.0,
+   19900.0
+  ],
+  "keravat": [
+   -18650.0,
+   13.0,
+   9850.0
+  ],
+  "kokopo": [
+   9900.0,
+   58.4,
+   13900.0
+  ],
+  "vulcan": [
+   -1950.0,
+   156.3,
+   4600.0
+  ],
+  "tavurvur": [
+   3400.0,
+   164.6,
+   2150.0
+  ],
+  "madre": [
+   4400.0,
+   217.1,
+   -100.0
+  ],
+  "figlia_nord": [
+   -900.0,
+   396.3,
+   -4900.0
+  ],
+  "figlia_sud": [
+   5300.0,
+   273.9,
+   2600.0
+  ],
+  "rabalankaia": [
+   1900.0,
+   78.6,
+   -350.0
+  ],
+  "matupit": [
+   800.0,
+   22.1,
+   2500.0
+  ],
+  "praed": [
+   3300.0,
+   26.8,
+   3000.0
+  ],
+  "malaguna": [
+   -1700.0,
+   41.8,
+   -2700.0
+  ],
+  "raluana": [
+   3600.0,
+   63.7,
+   8900.0
+  ],
+  "simpson": [
+   -1500.0,
+   0.0,
+   600.0
+  ],
+  "rada_sud": [
+   -1000.0,
+   0.0,
+   2600.0
+  ],
+  "matupi_harbor": [
+   1850.0,
+   0.0,
+   1600.0
+  ],
+  "blanche": [
+   3000.0,
+   0.0,
+   5600.0
+  ],
+  "bocca": [
+   9500.0,
+   0.0,
+   6500.0
+  ],
+  "stretto": [
+   20000.0,
+   0.0,
+   2500.0
+  ],
+  "watom": [
+   -11800.0,
+   170.5,
+   -12800.0
+  ]
+ },
+ "strade": {
+  "città": [
+   [
+    250,
+    -300
+   ],
+   [
+    420,
+    -1000
+   ],
+   [
+    500,
+    -1900
+   ],
+   [
+    -100,
+    -2450
+   ],
+   [
+    -1100,
+    -2550
+   ],
+   [
+    -2000,
+    -2500
+   ],
+   [
+    -2600,
+    -1600
+   ],
+   [
+    -3150,
+    -400
+   ],
+   [
+    -3400,
+    900
+   ],
+   [
+    -3250,
+    2300
+   ],
+   [
+    -3050,
+    3600
+   ],
+   [
+    -3300,
+    5200
+   ],
+   [
+    -2900,
+    6700
+   ],
+   [
+    -2700,
+    8000
+   ],
+   [
+    -1700,
+    9300
+   ]
+  ],
+  "kokopo": [
+   [
+    -1700,
+    9300
+   ],
+   [
+    -300,
+    10300
+   ],
+   [
+    1600,
+    9750
+   ],
+   [
+    3400,
+    9100
+   ],
+   [
+    5200,
+    10200
+   ],
+   [
+    7000,
+    11900
+   ],
+   [
+    9000,
+    13300
+   ],
+   [
+    10800,
+    13950
+   ],
+   [
+    13300,
+    13800
+   ],
+   [
+    15400,
+    13500
+   ],
+   [
+    18200,
+    13700
+   ],
+   [
+    21000,
+    12700
+   ]
+  ],
+  "vunakanau": [
+   [
+    -1700,
+    9300
+   ],
+   [
+    -2600,
+    10800
+   ],
+   [
+    -3900,
+    11700
+   ],
+   [
+    -5200,
+    12250
+   ],
+   [
+    -7300,
+    12700
+   ],
+   [
+    -10500,
+    11600
+   ],
+   [
+    -14500,
+    9700
+   ],
+   [
+    -18000,
+    9400
+   ]
+  ],
+  "tobera": [
+   [
+    9000,
+    13300
+   ],
+   [
+    7400,
+    15800
+   ],
+   [
+    6300,
+    18000
+   ],
+   [
+    5400,
+    19300
+   ]
+  ],
+  "costa_nord": [
+   [
+    -2000,
+    -2500
+   ],
+   [
+    -3600,
+    -2700
+   ],
+   [
+    -5600,
+    -1100
+   ],
+   [
+    -9000,
+    -1300
+   ],
+   [
+    -14000,
+    -2300
+   ],
+   [
+    -19500,
+    -2700
+   ]
+  ],
+  "lakunai": [
+   [
+    420,
+    -1000
+   ],
+   [
+    900,
+    -250
+   ],
+   [
+    1450,
+    650
+   ]
+  ]
+ },
+ "da_verificare": [
+  "verso delle piste di Vunakanau e Lakunai e posto esatto di Vunakanau",
+  "piantagioni, strade e pianta della città",
+  "i vulcani sono quelli delle misure del 2000: nel 1943 il cono di Tavurvur era un poco diverso",
+  "la costa inventata a sud, a ovest e in Nuova Irlanda"
+ ]
+}

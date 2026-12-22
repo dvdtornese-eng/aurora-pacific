@@ -5,6 +5,7 @@ extends Node3D
 ##   --solo=oceano,cielo  solo questi pezzi          --foto=CARTELLA   salva NOME-PROFILO.png
 ##   --misura=SECONDI     misura ogni inquadratura   --rapporto=FILE   scrive le misure in JSON
 ##   --attesa=N           fotogrammi prima della foto (predefinito 6)
+##   --aa=fxaa|smaa|msaa4 un altro antialias al posto di quello del profilo, per confronto
 ##   --modelli=CARTELLA   dove stanno i .glb di prova (f4u, zero, fletcher, portaerei): solo per dare la scala
 ##   --scatto             ogni inquadratura due volte, con l'origine della scena in due posti: le immagini devono coincidere
 ## Nell'inquadratura, facoltativi: "mappa" (quale teatro caricare, di partenza midway) e "azimut" (azimut vero del sole),
@@ -40,6 +41,10 @@ func _ready() -> void:
 	_profilo = load("res://profili/%s.tres" % _opzioni.get("profilo", "high")) as ProfiloGrafico
 	Mondo.scorre = _opzioni.has("misura")
 	ScenaVolo.applica_profilo(get_viewport(), _profilo)
+	match _opzioni.get("aa", ""):
+		"fxaa": get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+		"smaa": get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+		"msaa4": get_viewport().msaa_3d = Viewport.MSAA_4X
 	if _opzioni.has("scatto"):
 		get_viewport().use_taa = false      # l'antialias temporale ricorda le immagini prima: qui si confrontano immagini singole
 	var solo: PackedStringArray = _opzioni.get("solo", "").split(",", false)
