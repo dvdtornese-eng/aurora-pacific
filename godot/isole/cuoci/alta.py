@@ -29,6 +29,7 @@ TESSERE = pathlib.Path(os.environ.get("QUOTE_DEM", "/tmp/dem"))
 CELLE = 16                                       # celle per lato di una piastrella, per l'errore dell'albero
 ORIZZONTE_MASSIMO = 0.6                          # radianti: l'angolo più alto scritto nella mappa delle normali
 # che cosa cresce in un punto (gli stessi numeri di vegetazione_alta.gd)
+OLTRE_IL_GIOCO = 38000.0                         # metri dallo zero: si vola entro 30 km e un albero si vede a meno di 4
 NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI = range(8)
 
 
@@ -929,6 +930,17 @@ class Alta:
         """Scrive gli isolati di case vere e dice a isole.json che cosa ha scritto; niente se la mappa non ne ha."""
         return None
 
+    GRANA_LONTANA = None                         # (raggio, pianura, monti): oltre `raggio` metri le quote vanno a passi più grossi
+
+    def grana_quote(self):
+        """A passi di quanti metri si scrivono le quote: 10 cm, ma su una mappa molto larga il fondo non li mostra e pesa."""
+        if self.GRANA_LONTANA is None:
+            return 0.1
+        raggio, pianura, monti = self.GRANA_LONTANA
+        x, z = self.centri(self.X0, self.Z0, self.PASSO, self.N)
+        g = np.where(np.hypot(x, z) < raggio, 0.1, np.where(self.h > 150.0, monti, pianura))
+        return np.where((self.h > 150.0) & (g < 0.5), 0.5, np.where(np.abs(self.h) < 2.0, 0.1, g))      # la riva resta fine
+
     # ---------------------------------------------------------------- uscite
     def cuoci(self):
         self.dati = QUI.parent / "dati" / self.ID
@@ -937,7 +949,8 @@ class Alta:
         self.prepara()
         # la mappa del contratto, a passi di 10 cm (comprime meglio in git): da qui in poi tutti leggono quella
         campo = self.QUOTA_MAX - self.QUOTA_MIN
-        interi = np.round((np.round(self.h * 10.0) / 10.0 - self.QUOTA_MIN) / campo * 65535.0).astype("<u2")
+        g = self.grana_quote()
+        interi = np.round((np.round(self.h / g) * g - self.QUOTA_MIN) / campo * 65535.0).astype("<u2")
         scrivi(MAPPE / (self.ID + ".bin"), interi)
         self.h = (self.QUOTA_MIN + interi.astype(np.float32) / 65535.0 * campo).astype(np.float32)
         self._legge_quote()
@@ -950,7 +963,9 @@ class Alta:
                            np.full((self.MASCHERA_N, self.MASCHERA_N), -50.0))
         # gli alberi fuori dalle aree fitte: un codice per punto della mappa, l'infittimento lo fa vegetazione_alta.gd
         x, z = (v[::2, ::2] for v in self.centri(self.X0, self.Z0, self.PASSO / 2, self.N * 2))
-        scrivi(self.dati / "piante_largo.bin", self.piante(x, z, *(v[::2, ::2] for v in (chiome, coltura, *altro))))
+        alberi = self.piante(x, z, *(v[::2, ::2] for v in (chiome, coltura, *altro)))
+        alberi[np.hypot(x, z) > OLTRE_IL_GIOCO] = NIENTE
+        scrivi(self.dati / "piante_largo.bin", alberi)
         del c, chiome, coltura, orient, altro, x, z
         aree, fatte = {}, []
         for nome, (x0, z0, n, passo, *larga) in self.AREE.items():       # una quinta voce = area larga: solo colori, maschera a metà

@@ -43,7 +43,7 @@ func prova_la_mappa_rispetta_il_contratto() -> void:
 	var m: Dictionary = _json("res://dati/mappe/oahu.json")
 	for campo: String in ["id", "rettangolo", "passo", "quota_min", "quota_max", "file", "piste", "punti", "lati"]:
 		verifica(m.has(campo), "in oahu.json manca «%s»" % campo)
-	uguale(FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
+	uguale(GrigliaQuote.leggi("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
 			"oahu.bin: due byte per campione")
 	vicino(float(m["lati"][0]) * float(m["passo"]), m["rettangolo"][2], 0.01, "passo e lati coprono il rettangolo")
 	uguale(m["rettangolo"][2], m["rettangolo"][3], "il rettangolo è quadrato (lo vuole la mappa dei frangenti)")

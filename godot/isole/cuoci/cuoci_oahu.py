@@ -636,7 +636,7 @@ def main():
     # ---- la mappa del contratto, a passi di 10 cm (comprime meglio in git) ----
     h = np.round(t.h * 10.0) / 10.0
     interi = np.round((h - QUOTA_MIN) / (QUOTA_MAX - QUOTA_MIN) * 65535.0).astype("<u2")
-    (MAPPE / "oahu.bin").write_bytes(interi.tobytes())
+    scrivi(MAPPE / "oahu.bin", interi)
     t.h = (QUOTA_MIN + interi.astype(np.float32) / 65535.0 * (QUOTA_MAX - QUOTA_MIN)).astype(np.float32)
     t.q = Griglia(t.h)
 
