@@ -17,7 +17,7 @@
 
  "giocatore": {
   "tipo": "a6m", "parte": "giappone", "ruolo": "caccia",
-  "pos": [-12478, 3310, -15374], "rotta": 148, "velocita": 78, "manetta": 0.8
+  "pos": [-12557, 3490, -15501], "rotta": 148, "velocita": 78, "manetta": 0.8
  },
 
  "gruppi": [
@@ -30,7 +30,7 @@
 
   { "id": "capo", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [70, 50, 6] }, "rotta": 148, "velocita": 78,
-   "compito": { "tipo": "scorta", "gruppo": "guida", "scarto": [-420, 70, -340], "ingaggia_m": 0 } },
+   "compito": { "tipo": "scorta", "gruppo": "guida", "scarto": [-540, 70, -158], "ingaggia_m": 0 } },
   { "id": "tre", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [-30, -60, 5] }, "rotta": 148, "velocita": 78,
    "compito": { "tipo": "segui", "capo": "capo", "scarto": [-90, -110, 0] } },
@@ -249,7 +249,7 @@
     { "tipo": "dopo", "innesco": "da_sotto", "secondi": 24 },
     { "tipo": "attivi", "gruppo": "ultimi", "almeno": 1 },
     { "tipo": "distanza", "a": "ultimi", "b": "guida", "sotto_m": 1000 } ] }, "allora": [
-   { "tipo": "proteggi", "gruppo": "guida", "secondi": 28, "salute_minima": 0.35 },
+   { "tipo": "proteggi", "gruppo": "guida", "secondi": 38, "salute_minima": 0.35 },
    { "tipo": "radio", "battuta": "op3-g1.radio.addosso", "da": "capo", "urgente": true } ] },
   { "id": "nessuno_li_toglie", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "addosso", "secondi": 16 },

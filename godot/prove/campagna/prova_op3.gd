@@ -17,7 +17,7 @@ func prova_cielo_scoperto() -> void:
 	verifica(b.storia.scattati.has(&"kaga_brucia") and b.storia.scattati.has(&"un_ponte"), "il finale non si può evitare: resta un ponte solo")
 
 
-## la scorta vista dagli Zero: su otto semi, a bravura 0,5, se ne vincono sette. Chi si mette sulla strada dei caccia li fa girare prima
+## la scorta vista dagli Zero: su otto semi, a bravura 0,5, si vincono tutti. Chi si mette sulla strada dei caccia li fa girare prima
 ## che sparino; chi vola dritto li lascia passare tutte e due le volte
 func prova_scorta_su_midway() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op3-g1", 0.5, 3)

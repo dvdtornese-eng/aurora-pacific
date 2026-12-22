@@ -12,13 +12,13 @@
    "assetto": "rotta",
    "da": [
     7,
-    -7.5,
-    14
+    -5.6,
+    15.5
    ],
    "a": [
     5.5,
-    -6.5,
-    12
+    -4.8,
+    13.5
    ],
    "guarda_chi": "gregario_1",
    "fov": [
@@ -188,7 +188,7 @@
    ],
    "guarda": [
     0,
-    -2,
+    4,
     -30
    ],
    "fov": [
@@ -206,7 +206,7 @@
     ],
     "guarda": [
      0,
-     -2.5,
+     4,
      -30
     ],
     "fov": [
@@ -214,7 +214,7 @@
      60
     ]
    },
-   "nota": "Dietro al giocatore: davanti e in alto la fila dei bombardieri, giusta e tranquilla. La camera si ferma dove comincia il gioco, e un attimo dopo il capo grida. Suono: solo il motore."
+   "nota": "Dietro al giocatore: davanti e poco più in alto la fila dei bombardieri, giusta e tranquilla. La camera si ferma dove comincia il gioco, e un attimo dopo il capo grida. Suono: solo il motore."
   }
  ]
 }

@@ -14,13 +14,13 @@
 | 3.4-6.4 | gregario_1 | La guida, dal lato del sole: tre uomini sotto un tettuccio lungo, la bomba appesa sotto. Il pilota guarda avanti e non si gira. È lui che bisogna riportare a casa. Suono: un motore grosso, regolare. |
 | 6.4-9.0 | gregario_9 | Il Tre dall'alto, piegato di lato per guardare sotto di sé: solo mare, liscio e vuoto. Suono: vento, un colpo di timone. |
 | 9.0-12.0 | nemico_1, guardando gregario_1 | Mille metri più su, alle spalle di un Wildcat: laggiù i bombardieri in fila, puntini d'oro, e nessuno che guarda in alto. L'obiettivo stringe. Suono: un altro motore, più acuto, che comincia a salire di giri. |
-| 12.0-15.0 | giocatore | Dietro al giocatore: davanti e in alto la fila dei bombardieri, giusta e tranquilla. La camera si ferma dove comincia il gioco, e un attimo dopo il capo grida. Suono: solo il motore. |
+| 12.0-15.0 | giocatore | Dietro al giocatore: davanti e poco più in alto la fila dei bombardieri, giusta e tranquilla. La camera si ferma dove comincia il gioco, e un attimo dopo il capo grida. Suono: solo il motore. |
 
 ## Chi c'è e dove comincia
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 a6m | -12478, -15374 | 3310 | 148 | 78 | il giocatore |
+| giocatore | 1 a6m | -12557, -15501 | 3490 | 148 | 78 | il giocatore |
 | guida | 1 b5n | -12213, -14950 | 3660 | 148 | 74 | bombarda hangar |
 | kate | 6 b5n | -110, 0, -8 da guida |  | 148 | 74 | bombarda serbatoi, deposito_nord |
 | capo | 1 a6m | +70, +50, +6 da giocatore |  | 148 | 78 | scorta guida |
@@ -56,10 +56,10 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:07 | nuovo obiettivo: davanti |  |
 | 1:07 |  | tre: «Altri! Davanti, in alto! Scendono!» |
 | 1:18 |  | io: «Ecco. Adesso per arrivare a loro devono passare da me.» |
-| 1:18 | obiettivo riuscito: davanti |  |
-| 1:24 |  | tre: «Virano! Non hanno nemmeno sparato!» |
+| 1:19 | obiettivo riuscito: davanti |  |
+| 1:25 |  | tre: «Virano! Non hanno nemmeno sparato!» |
 | 1:27 | cade alti (giocatore) |  |
-| 1:48 | cade alti (capo) |  |
+| 1:49 | cade alti (capo) |  |
 | 1:58 |  | io: «La guida non si è spostata di un metro. Vola come se niente fosse.» |
 | 1:58 | comincia la fase respiro |  |
 | 2:08 | entra destri |  |
