@@ -65,8 +65,10 @@ PY
 python3 "$QUI/strumenti/effetti/trailer_controlla.py" "$CARTELLA"      # un fotogramma che manca, vuoto o con la grana: non si monta
 NOME="$CARTELLA/trailer-$RES.mp4"
 N=$((FPS / 30))
-# ogni fotogramma finito è la media degli N disegnati nel suo trentesimo: gli stacchi cadono sempre fra un gruppo e l'altro
-FONDI=""; [ "$N" -gt 1 ] && FONDI="tmix=frames=$N,select='eq(mod(n\\,$N)\\,$((N - 1)))',setpts=N/30/TB,"
+# Ogni fotogramma finito è la media dei primi M disegnati nel suo trentesimo, poco più della metà: l'otturatore a 180 gradi del cinema, mosso
+# ma nitido. Gli stacchi cadono sempre fra un gruppo e l'altro. A 60 non si fonde: due immagini sole si vedrebbero doppie.
+M=$(((N * 5 + 7) / 8)); [ "$N" -lt 4 ] && M=1
+FONDI=""; [ "$N" -gt 1 ] && FONDI="tmix=frames=$M,select='eq(mod(n\\,$N)\\,$((M - 1)))',setpts=N/30/TB,"
 "$FFMPEG" -v error -y -framerate "$FPS" -i "$CARTELLA/fotogrammi/f%05d.jpg" -i "$CARTELLA/colonna.wav" \
   -vf "${FONDI}scale=in_range=full:out_range=tv:out_color_matrix=bt709" -r 30 -frames:v "$(python3 -c "import json;s=json.load(open('$CARTELLA/suoni.json'));print(s['riprese'][-1]['fine']*30//s['fps'])")" \
   -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart "$NOME"

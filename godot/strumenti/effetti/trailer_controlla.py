@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter, ImageStat
 
-GRANA = 1.5     # quante volte la grana del secondo fotogramma
+GRANA = 1.5     # quante volte la grana del secondo fotogramma; sotto 0,4 di differenza è un quadro liscio, non grana
 
 
 def grana(im: Image.Image) -> float:
@@ -40,7 +40,7 @@ def main() -> None:
         if i in stacchi and via.with_name(f"f{i + 1:05d}.jpg").exists():
             uno, due = grana(im), grana(Image.open(via.with_name(f"f{i + 1:05d}.jpg")))
             print(f"stacco {i} «{stacchi[i]}»: grana {uno:.2f}, poi {due:.2f}")
-            if uno > due * GRANA:
+            if uno > due * GRANA and uno - due > 0.4:
                 guai.append(f"{i} ha la grana: il primo dopo lo stacco")
         im = Image.open(via)
         im.draft("RGB", (320, 320))
