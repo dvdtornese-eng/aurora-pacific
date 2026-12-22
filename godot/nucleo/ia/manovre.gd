@@ -3,11 +3,11 @@ extends RefCounted
 ## La libreria delle manovre. Ognuna ha un inizio (avvia), uno svolgimento a fasi (passo), una fine e un motivo (chiudi),
 ## e un tempo massimo. Lo stato sta nel PilotaIA: qui non si crea niente.
 
-enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI }
+enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI, FIANCO }
 
-const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo"]
-const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0]
-const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true]
+const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo", &"passaggio di fianco dall'alto"]
+const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0, 90.0]
+const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true]
 
 
 static func avvia(p: PilotaIA, a: Aereo, tipo: int) -> void:
@@ -36,6 +36,10 @@ static func chiudi(p: PilotaIA, motivo: StringName) -> void:
 
 ## dopo ogni decisione: se non c'è una manovra in corso (o quella in corso non serve più) se ne sceglie una
 static func scegli(p: PilotaIA, a: Aereo, s: Situazione) -> void:
+	# contro chi ha un mitragliere in coda non ci si mette dietro: solo il novellino ci casca
+	if p.profilo.esperienza > 0 and p.bers != null and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.ENERGIA] and ProfiliIA.difesa_dietro(p.bers.tipo) > 0:
+		avvia(p, a, Tipo.FIANCO)
+		return
 	# chi combatte di energia contro chi vira ha un solo modo di combattere, attacco e difesa insieme
 	if p.contro_virata and p.obiettivo in [PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.DIFESA, PilotaIA.Obiettivo.ENERGIA]:
 		avvia(p, a, Tipo.PASSAGGI)
@@ -280,6 +284,8 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 					chiudi(p, &"risalito")
 		Tipo.PASSAGGI:
 			_passaggi(p, a, alto, dt)
+		Tipo.FIANCO:
+			_fianco(p, a, alto, dt)
 		Tipo.FRONTALE:
 			if p.fase == 0:
 				it.dir = p.insegui(p.mira(a, o, true), dt)
@@ -495,6 +501,68 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 				p.sgancio = true
 				p.ha_carico = false
 				chiudi(p, &"bombe sganciate")
+
+
+const FI_LATO: Array[float] = [0.0, 430.0, 700.0]     ## m di fianco, secondo quanto è difeso dietro: fuori dal tiro utile di chi spara forte
+const FI_SOPRA: float = 280.0    ## m sopra
+const FI_AVANTI: Array[float] = [0.0, -420.0, 250.0]  ## m davanti: da lì la virata d'attacco finisce di quarto (1) o al suo traverso (2)
+const FI_STACCO: float = 110.0   ## m: fine del passaggio
+
+
+## Passaggio di fianco dall'alto, quello che si insegnava contro i bombardieri: ci si porta di lato, più in alto e un po'
+## avanti, si vira dentro sparando d'anticipo da 520 a 110 m, si passa oltre in velocità e si ricomincia dall'altra parte.
+## Fasi: 0 al posto, 1 dentro, 2 fuori. Le soglie sono di gioco [DA VERIFICARE].
+static func _fianco(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
+	var it: Intento = a.intento
+	var f: Vector3 = a.avanti()
+	var o: Aereo = p.bers
+	if o == null or ProfiliIA.difesa_dietro(o.tipo) == 0:
+		chiudi(p, &"bersaglio cambiato")
+		it.dir = _piano(f, p.rotta)
+		return
+	var fo: Vector3 = _piano(o.vel, Vector3.FORWARD)
+	var ro: Vector3 = fo.cross(Vector3.UP)
+	var r: Vector3 = a.pos - o.pos
+	var lungo: float = r.dot(fo)
+	var fianco: float = r.dot(ro)
+	var dist: float = r.length() + 0.001
+	var tf: float = p.tempo - p.fase_da
+	var vne: float = VoloLontano.vel_limite(a.tipo)
+	var difesa: int = ProfiliIA.difesa_dietro(o.tipo)
+	it.vel = vne
+	match p.fase:
+		0:
+			if tf < dt * 1.5 or absf(fianco) > 350.0:
+				p.lato = 1.0 if fianco >= 0.0 else -1.0
+			# fin che si è dietro si resta larghi: si sorpassa fuori tiro, non attraverso la sua coda
+			var larghezza: float = FI_LATO[difesa] * (1.4 if difesa == 2 and lungo < -200.0 and absf(fianco) < 600.0 else 1.0)
+			var arrivo: float = clampf(dist / 120.0, 0.0, 6.0)
+			var punto: Vector3 = o.pos + o.vel * arrivo + fo * FI_AVANTI[difesa] + ro * (p.lato * larghezza) + Vector3(0.0, FI_SOPRA, 0.0)
+			var d: Vector3 = punto - a.pos
+			it.dir = _piano(d, f)
+			it.dir = Vector3(it.dir.x, clampf(d.y / 900.0, -0.25, 0.18), it.dir.z).normalized()
+			it.virata_max = 1.2
+			it.nota = &"mi porto di fianco"
+			var pronto: bool = lungo > FI_AVANTI[difesa] - 400.0 - 30.0 * tf * (1.0 - p.profilo.disciplina) and absf(fianco) > FI_LATO[difesa] * 0.55 and dist < 1500.0
+			if pronto and (r.y > 80.0 or tf > 14.0):
+				_fase(p, 1)
+				p._mira_prima = Vector3.ZERO
+				p._tasso = Vector3.ZERO
+		1:
+			it.dir = p.insegui(p.mira(a, o, true) if dist < 800.0 else (-r + o.vel * (dist / 260.0)).normalized(), dt)
+			it.virata_max = 1.6
+			it.nota = NOMI[Tipo.FIANCO]
+			var in_coda: bool = lungo < (-0.9 if difesa == 2 else -0.97) * dist and dist < 600.0
+			if dist < FI_STACCO or in_coda or (f.dot(-r) < 0.35 * dist and dist < 700.0) or tf > 16.0:
+				_fase(p, 2)
+				p.rotta = _piano(f, p.rotta)
+		_:
+			# si passa oltre, sotto se c'è spazio, tenendo la velocità; mai girarsi davanti alle sue canne
+			it.dir = Vector3(p.rotta.x, -0.2 if alto > 700.0 and tf < 2.5 else (0.12 if a.tas > 115.0 else 0.0), p.rotta.z).normalized()
+			it.virata_max = 1.0
+			it.nota = &"passo oltre"
+			if dist > 600.0 or tf > 6.0:
+				_fase(p, 0)
 
 
 ## Colpisco e scappo (rapporti USA 1943-45): si resta veloci, si attacca da sopra, si spara nel passaggio, si esce diritti

@@ -1,10 +1,11 @@
 extends Prova
 ## Mischie fra squadriglie con i colpi, i danni e le manovre veri: si combatte davvero? Ogni pilota deve arrivare a sparare,
 ## qualcuno deve cadere, chi è più bravo deve vincere di più, e nessuno deve passare la battaglia a scappare.
-## AURORA_SEMI=n allunga la misura (di norma 3 battaglie per tipo).
+## AURORA_LUNGA=1 allunga la misura (sei battaglie per tipo).
 
 const DT: float = 1.0 / 60.0
 
+var LUNGA: bool = OS.get_environment("AURORA_LUNGA") != ""
 var _armi: Armi = Armi.new()
 var _sagome: Sagome = Sagome.new()
 
@@ -21,7 +22,7 @@ class Esito:
 	var campioni: int = 0
 
 
-func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: StringName, tipo_b: StringName, minuti: float, alto_a: float = 0.0) -> Esito:
+func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: StringName, tipo_b: StringName, minuti: float, alto_a: float = 0.0, altri: int = 0) -> Esito:
 	var e: Esito = Esito.new()
 	var aerei: Array[Aereo] = []
 	var squadre: Array[Squadriglia] = []
@@ -34,7 +35,7 @@ func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: Strin
 	coord.automatico = true
 	for parte: int in 2:
 		var scarto: Vector3 = Vector3.ZERO
-		for i: int in per_parte:
+		for i: int in per_parte if parte == 0 or altri == 0 else altri:
 			var a: Aereo = Aereo.new()
 			a.id = aerei.size() + 1
 			a.squadra = Mezzo.USA if parte == 0 else Mezzo.GIAPPONE
@@ -52,7 +53,13 @@ func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: Strin
 			squadre.back().aggiungi(a)
 	for s: Squadriglia in squadre:
 		s.disponi(&"finger_four", true)
-		s.ordina(Squadriglia.Ordine.ATTACK, aerei)
+		if altri > 0 and s.capo.squadra == Mezzo.GIAPPONE:
+			s.ordina(Squadriglia.Ordine.FORM_UP, aerei)      # bombardieri: dritti in formazione, si difendono i mitraglieri
+			s.vel_crociera = 85.0
+			s.meta = s.capo.pos + Vector3(0.0, 0.0, 60000.0)
+			s.ha_meta = true
+		else:
+			s.ordina(Squadriglia.Ordine.ATTACK, aerei)
 	sit.aerei = aerei
 	sit.mondo = mondo
 	var sparato: Dictionary[int, bool] = {}
@@ -60,7 +67,7 @@ func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: Strin
 	for n: int in int(minuti * 3600.0):
 		coord.aggiorna(squadre, aerei, DT)
 		for a: Aereo in aerei:
-			if a.vivo:
+			if a.vivo and (altri == 0 or a.squadra == Mezzo.USA):
 				(a.pilota as PilotaIA).decidi(a, sit, DT)
 		coord.anticollisione(squadre, aerei)
 		for a: Aereo in aerei:
@@ -77,6 +84,7 @@ func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: Strin
 			if not a.vivo:
 				continue
 			_armi.spara(a, bal, eventi, DT, caso)
+			_armi.difesa(a, aerei, bal, eventi, DT, caso)
 			vivi += 1
 			if a.intento.fuoco:
 				e.fuoco += 1.0
@@ -86,8 +94,8 @@ func _battaglia(per_parte: int, seme: int, liv_a: int, liv_b: int, tipo_a: Strin
 			if n % 60 == 0:
 				e.campioni += 1
 				e.note[a.intento.nota] = e.note.get(a.intento.nota, 0) + 1
-		e.caduti = [per_parte - ora[0], per_parte - ora[1]]
-		if e.primo_caduto < 0.0 and ora[0] + ora[1] < per_parte * 2:
+		e.caduti = [per_parte - ora[0], (altri if altri > 0 else per_parte) - ora[1]]
+		if e.primo_caduto < 0.0 and e.caduti[0] + e.caduti[1] > 0:
 			e.primo_caduto = n * DT
 		e.a_segno += eventi.conta(Eventi.Tipo.IMPATTO)
 		eventi.svuota()
@@ -111,10 +119,32 @@ func _riga(nome: String, e: Esito) -> void:
 
 
 func prova_quattro_contro_quattro() -> void:
-	for seme: int in 3:
-		_riga("4 F6F - 4 Zero, seme %d" % seme, _battaglia(4, seme, 2, 2, &"f6f", &"a6m", 4.0))
+	for seme: int in (6 if LUNGA else 2):
+		var e: Esito = _battaglia(4, seme, 2, 2, &"f6f", &"a6m", 4.0)
+		_riga("4 F6F - 4 Zero, seme %d" % seme, e)
+		verifica(e.hanno_sparato >= 5, "si combatte: hanno sparato in %d su 8" % e.hanno_sparato)
+		verifica(e.caduti[0] + e.caduti[1] >= 1, "in 4 minuti qualcuno cade")
+		verifica(e.primo_colpo >= 0.0 and e.primo_colpo < 70.0, "il primo colpo arriva entro un minuto (%.0f s)" % e.primo_colpo)
 
 
 func prova_otto_contro_otto() -> void:
-	for seme: int in 2:
-		_riga("8 F4U - 8 Zero, seme %d" % seme, _battaglia(8, seme, 1, 1, &"f4u", &"a6m", 4.0))
+	for seme: int in (6 if LUNGA else 1):
+		var e: Esito = _battaglia(8, seme, 1, 1, &"f4u", &"a6m", 4.0)
+		_riga("8 F4U - 8 Zero, seme %d" % seme, e)
+		verifica(e.hanno_sparato >= 10, "si combatte: hanno sparato in %d su 16" % e.hanno_sparato)
+		verifica(e.caduti[0] + e.caduti[1] >= 2, "in 4 minuti ne cadono almeno due")
+
+
+## caccia contro bombardieri col mitragliere in coda: chi sa volare passa di fianco dall'alto, il novellino si mette in coda
+func prova_caccia_contro_bombardieri() -> void:
+	var persi: PackedInt32Array = [0, 0]
+	var presi: PackedInt32Array = [0, 0]
+	for seme: int in (6 if LUNGA else 2):
+		for k: int in 2:
+			var e: Esito = _battaglia(4, seme, 2 * k, 1, &"f4f", &"g4m", 3.0, 300.0, 6)
+			_riga("4 F4F (%s) - 6 G4M, seme %d" % ["veterani" if k else "novellini", seme], e)
+			persi[k] += e.caduti[0]
+			presi[k] += e.caduti[1]
+	nota("contro i G4M: novellini persi %d presi %d, veterani persi %d presi %d" % [persi[0], presi[0], persi[1], presi[1]])
+	verifica(persi[1] < persi[0], "chi passa di fianco si salva più di chi si mette in coda al cannone")
+	verifica(presi[1] >= presi[0], "e ne abbatte almeno altrettanti")

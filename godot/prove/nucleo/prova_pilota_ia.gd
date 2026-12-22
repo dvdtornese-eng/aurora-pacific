@@ -192,6 +192,11 @@ var _quota_min: float = INF
 var _lunga: float = 0.0
 
 
+## di norma 3 duelli per gruppo (24 in tutto); con AURORA_LUNGA=1 tutti e 200, circa due minuti
+func _fino(da: int, a_: int) -> int:
+	return a_ if OS.get_environment("AURORA_LUNGA") != "" else da + 3
+
+
 func _suolo(da: int, a_: int) -> void:
 	var tipi: Array[StringName] = [&"f6f", &"a6m", &"f4u", &"p47", &"p38", &"p51"]
 	var toccati: int = 0
@@ -215,35 +220,35 @@ func _suolo(da: int, a_: int) -> void:
 
 
 func prova_suolo_0() -> void:
-	_suolo(0, 25)
+	_suolo(0, _fino(0, 25))
 
 
 func prova_suolo_1() -> void:
-	_suolo(25, 50)
+	_suolo(25, _fino(25, 50))
 
 
 func prova_suolo_2() -> void:
-	_suolo(50, 75)
+	_suolo(50, _fino(50, 75))
 
 
 func prova_suolo_3() -> void:
-	_suolo(75, 100)
+	_suolo(75, _fino(75, 100))
 
 
 func prova_suolo_4() -> void:
-	_suolo(100, 125)
+	_suolo(100, _fino(100, 125))
 
 
 func prova_suolo_5() -> void:
-	_suolo(125, 150)
+	_suolo(125, _fino(125, 150))
 
 
 func prova_suolo_6() -> void:
-	_suolo(150, 175)
+	_suolo(150, _fino(150, 175))
 
 
 func prova_suolo_7() -> void:
-	_suolo(175, 200)
+	_suolo(175, _fino(175, 200))
 
 
 func prova_danneggiato_si_disimpegna() -> void:

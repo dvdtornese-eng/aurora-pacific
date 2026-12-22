@@ -13,6 +13,10 @@ extends RefCounted
 enum Obiettivo { PATTUGLIA, ATTACCA, ENERGIA, DISIMPEGNO, DIFESA, AIUTO, RIENTRO, RICONGIUNGI, MISSIONE }
 const N_OBIETTIVI: int = 9
 const PORTATA_PASSAGGIO: float = 420.0
+const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in conto prima (1 faceva sparare sempre troppo avanti)
+const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
+const PORTATA_FIANCO: float = 520.0
+const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
 const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo [DA VERIFICARE]: la balistica vera è di un altro pezzo
 
 var profilo: ProfiliIA
@@ -65,6 +69,8 @@ var _pausa_fino: float = 0.0
 var paura: float = 0.0
 var _mira_prima: Vector3 = Vector3.ZERO
 var _tasso: Vector3 = Vector3.ZERO
+var _muso: Vector3 = Vector3.FORWARD
+var _corretto: Vector3 = Vector3.ZERO
 
 var _prossima: float = 0.0
 var _visto: PackedFloat64Array = PackedFloat64Array()   ## per id: quando lo ha notato (-1 mai)
@@ -155,6 +161,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		manovra = Manovre.Tipo.NESSUNA
 		return false
 	var it: Intento = a.intento
+	_muso = a.avanti()
 	it.fuoco = false
 	it.ali_livellate = false
 	it.bancata = NAN
@@ -251,7 +258,13 @@ func insegui(voluta: Vector3, dt: float) -> Vector3:
 		if tasso.length_squared() < 1.5:
 			_tasso += (tasso - _tasso) * 0.15
 	_mira_prima = voluta
-	return (voluta + _tasso * (profilo.compenso / VoloLontano.MIRA_K)).normalized()
+	# e quello che ancora manca lo si corregge guardando dove punta il muso davvero: chi è bravo lo azzera
+	var manca: Vector3 = voluta - _muso
+	if manca.length_squared() < 0.04:
+		_corretto = (_corretto + manca * (CORREGGI * dt)).limit_length(0.12)
+	else:
+		_corretto *= 0.97
+	return (voluta + (_tasso * (ANTICIPA / VoloLontano.MIRA_K) + _corretto) * profilo.compenso).normalized()
 
 
 func _fuoco(a: Aereo, dt: float) -> void:
@@ -259,6 +272,8 @@ func _fuoco(a: Aereo, dt: float) -> void:
 	if tempo >= _err_cambio:
 		_err_cambio = tempo + caso.tra(0.5, 1.1)
 		var amp: float = profilo.errore_mira * (1.0 + 0.18 * maxf(0.0, absf(a.carico) - 1.5)) * (1.0 + 1.2 * paura)
+		if bers != null:
+			amp *= lerpf(MIRA_SU_CHI_VA_DRITTO, 1.0, clampf(absf(bers.carico - 1.0) * 0.8, 0.0, 1.0))
 		_err_x1 = caso.tra(-amp, amp)
 		_err_y1 = caso.tra(-amp, amp)
 	var k: float = minf(1.0, 3.0 * dt)
@@ -276,7 +291,9 @@ func _fuoco(a: Aereo, dt: float) -> void:
 	a.intento.bersaglio = o.id
 	var d2: float = (o.pos - a.pos).length_squared()
 	# nel passaggio la finestra dura poco: le .50 si aprono da lontano (senza, l'asso, che spara solo da vicino, ci perdeva)
-	var portata: float = maxf(profilo.portata, PORTATA_PASSAGGIO) if manovra == Manovre.Tipo.PASSAGGI else profilo.portata
+	var portata: float = maxf(profilo.portata, PORTATA_PASSAGGIO) if manovra >= Manovre.Tipo.PASSAGGI else profilo.portata
+	if manovra == Manovre.Tipo.FIANCO:
+		portata = PORTATA_FIANCO         # un bombardiere è grosso e il passaggio dura tre secondi
 	if d2 > portata * portata:
 		return
 	var cono: float = 0.012 + 12.0 / maxf(sqrt(d2), 60.0) + (0.03 if profilo.esperienza == 0 else 0.0)
@@ -298,7 +315,7 @@ func _salva_dal_suolo(a: Aereo, mondo: MondoSim) -> void:
 	var suolo: float = maxf(mondo.quota_suolo(a.pos.x, a.pos.z), mondo.quota_suolo(a.pos.x + v.x * 2.5, a.pos.z + v.z * 2.5))
 	var libero_m: float = a.pos.y - suolo
 	var margine: float = 110.0 + maxf(0.0, -v.y) * 4.0
-	if manovra >= Manovre.Tipo.ANTICIPO and manovra <= Manovre.Tipo.RIENTRO or manovra == Manovre.Tipo.PASSAGGI:
+	if manovra >= Manovre.Tipo.ANTICIPO and manovra <= Manovre.Tipo.RIENTRO or manovra >= Manovre.Tipo.PASSAGGI:
 		# combattendo vicino all'acqua non si molla il nemico: si toglie solo la parte dell'ordine che porta troppo in basso
 		var fondo: float = 70.0 + 30.0 * profilo.prudenza
 		var piu_giu: float = -clampf((libero_m - fondo) / maxf(v.length() * 3.5, 200.0), -0.12, 1.0)

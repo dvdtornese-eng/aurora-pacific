@@ -30,6 +30,9 @@ var t_raffica: float = 1.0         ## s
 var t_pausa: float = 0.6           ## s
 var compenso: float = 0.7          ## quanto anticipa il ritardo del proprio muso (0..1)
 
+const DIFESA_FORTE: float = 3.0
+static var _dietro: Dictionary[StringName, int] = {}
+
 const _REAZIONE: Array[float] = [1.8, 1.0, 0.6, 0.35]
 const _DECISIONE: Array[float] = [0.40, 0.32, 0.25, 0.20]
 const _CAMPO: Array[float] = [-0.1, -0.45, -0.7, -0.8]
@@ -52,6 +55,19 @@ static func dottrina_di(tipo: StringName) -> int:
 			return Dottrina.ORIZZONTALE
 		_:
 			return Dottrina.ENERGIA
+
+
+## quanto fuoco sa mandare all'indietro: 0 niente, 1 una mitragliatrice leggera brandeggiata, 2 torrette, cannoni o più armi
+static func difesa_dietro(tipo: StringName) -> int:
+	if not _dietro.has(tipo):
+		var peso: float = 0.0
+		for t: Dictionary in DatiAerei.parte(tipo, "armamento").get("torrette", []):
+			var asse: Array = t["asse"]
+			if float(asse[2]) > 0.3:
+				var w: Dictionary = DatiAerei.leggi_json(Armi.CARTELLA + (t["arma"] as String) + ".json")
+				peso += float(t["canne"]) * float(w["danno"])
+		_dietro[tipo] = 0 if peso <= 0.0 else (1 if peso < DIFESA_FORTE else 2)
+	return _dietro[tipo]
 
 
 static func crea(tipo: StringName, liv: int, caso: Caso) -> ProfiliIA:
