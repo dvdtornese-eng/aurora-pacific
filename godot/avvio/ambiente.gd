@@ -18,27 +18,30 @@ static func mappa(missione: Dictionary) -> String:
 ## di ripiego), e così ogni cosa da difendere o da colpire a terra: un nemico invisibile è peggio di una missione che manca. Il menu
 ## mostra solo queste
 static func giocabili() -> Array[StringName]:
-	var pronte: Array[StringName] = []
-	for id: StringName in Campagna.giocabili():
-		var m: Dictionary = Campagna.missione(id)
-		var chiesta: String = (m["ambiente"] as Dictionary)["mappa"]
-		if int(m["formato"]) in Partita.FORMATI and (chiesta == "mare" or mappa(m) != "") and _si_vedono(m):
-			pronte.append(id)
-	return pronte
+	return Campagna.giocabili().filter(func(id: StringName) -> bool: return manca(Campagna.missione(id)).is_empty())
 
 
-static func _si_vedono(m: Dictionary) -> bool:
+## che cosa manca a una missione per entrare nel menu: la mappa, un aereo, una nave o un bersaglio a terra senza modello
+static func manca(m: Dictionary) -> PackedStringArray:
+	var r: PackedStringArray = []
+	var chiesta: String = (m["ambiente"] as Dictionary)["mappa"]
+	if not int(m["formato"]) in Partita.FORMATI:
+		r.append("formato %d" % int(m["formato"]))
+	if chiesta != "mare" and mappa(m) == "":
+		r.append("mappa " + chiesta)
 	var prima: Dictionary = SchedaMezzo.ripieghi
 	SchedaMezzo.ripieghi = m.get("ripiego_modelli", {})
-	var tutti: bool = SchedaMezzo.di(StringName((m["giocatore"] as Dictionary)["tipo"])) != null
-	for g: Dictionary in m["gruppi"]:
-		tutti = tutti and SchedaMezzo.di(StringName(g["tipo"])) != null
+	for g: Dictionary in [m["giocatore"]] + (m["gruppi"] as Array):
+		if SchedaMezzo.di(StringName(g["tipo"])) == null:
+			r.append(g["tipo"])
 	for n: Dictionary in m.get("navi", []):
-		tutti = tutti and SchedaMezzo.di(StringName(n["tipo"]), &"nave") != null
-	for x: Dictionary in m.get("bersagli", []):
-		tutti = tutti and (VistaTerra.cartella(StringName(x["tipo"])) != &"" or StringName(x["tipo"]) in SENZA_MODELLO)
+		if SchedaMezzo.di(StringName(n["tipo"]), &"nave") == null:
+			r.append(n["tipo"])
 	SchedaMezzo.ripieghi = prima
-	return tutti
+	for x: Dictionary in m.get("bersagli", []):
+		if VistaTerra.cartella(StringName(x["tipo"])) == &"" and not StringName(x["tipo"]) in SENZA_MODELLO:
+			r.append(x["tipo"])
+	return r
 
 
 static func applica(missione: Dictionary) -> void:

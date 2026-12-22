@@ -3,6 +3,7 @@ extends PilotaFinto
 ## Gioca nel motore vero il piano di un giocatore finto della prova a secco (strumenti/campagna/copioni/<id>.mjs, letto da piani.mjs):
 ## gli stessi passi nello stesso ordine, ma con i comandi, le armi e le bombe di una partita vera.
 
+const COLPO_D_ALA: float = 0.75      ## s di qua, s di là
 const ALTA: float = 2.75             ## tangente di 70 gradi: la picchiata
 
 var passi: Array = []
@@ -36,9 +37,22 @@ func decidi(b: Battaglia) -> ComandiVolo:
 			_punta(b, Vector3(io.pos.x + h.x * 1500.0, x.get("quota", quota), io.pos.z + h.z * 1500.0), x)
 			if x.has("secondi") and b.secondi() - da >= float(x["secondi"]):
 				_avanti(b)
+		"ali":                                      # tira dritto, poi di qua e di là quante volte dice il passo
+			var c: Vector3 = b.giocatore.pos + b.giocatore.vel * 10.0
+			_punta(b, Vector3(c.x, quota, c.z), x)
+			var colpo: int = int((b.secondi() - da) / COLPO_D_ALA)
+			comandi.rollio = 1.0 if colpo % 2 == 0 else -1.0
+			if colpo >= int(x["volte"]):
+				_avanti(b)
+		"vai" when x.has("accanto") and b.primo_di(StringName(x["a"])) != null:
+			_accanto(b, x)
 		"vai":
 			var l: Vector3 = _luogo(b, x["a"])
 			var d: Vector3 = Vector3(l.x - io.pos.x, 0.0, l.z - io.pos.z).rotated(Vector3.UP, -deg_to_rad(float(x.get("storto", 0.0))))
+			# appena passato sopra: si allarga dritto e poi torna, se no gli gira intorno senza ripassarci mai
+			_via = d.length() < (1400.0 if _via else 700.0) and (_via or d.dot(io.vel) < 0.0)
+			if _via:
+				d = Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 1500.0
 			_punta(b, Vector3(io.pos.x + d.x, x.get("quota", l.y), io.pos.z + d.z), x)
 			if d.length() < float(x.get("entro_m", 200.0)) and not x.has("finche"):
 				_avanti(b)
@@ -50,6 +64,12 @@ func decidi(b: Battaglia) -> ComandiVolo:
 			_picchia(b, x)
 		"mitraglia":
 			_mitraglia(b, x)
+		"ordina":
+			var chi: Aereo = b.primo_di(StringName(x.get("contro", "")))
+			var va: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 1500.0
+			_punta(b, chi.pos if chi != null else Vector3(io.pos.x + va.x, quota, io.pos.z + va.z), x)
+			if ordina(b, comandi, x) or (x.has("contro") and chi == null):
+				_avanti(b)
 		_:                           # fermo e ciò che ancora non sa fare: gira in tondo, in quota
 			var v: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized() * 1500.0
 			_punta(b, Vector3(io.pos.x + v.x - v.z * 0.4, quota, io.pos.z + v.z + v.x * 0.4), {})
@@ -79,12 +99,17 @@ func _punta(b: Battaglia, meta: Vector3, x: Dictionary, basso: float = 60.0) -> 
 	if io.pos.y - suolo < basso + maxf(0.0, -io.vel.y) * 2.5 and meta.y < io.pos.y + 20.0 and basso > 0.0:
 		meta.y = maxf(meta.y, io.pos.y + (40.0 if io.pos.y - suolo < basso else 0.0))
 	var d: Vector3 = meta - io.pos
-	# la quota si cambia a gradi: mai più di 35 di pendenza, se non si picchia
-	if basso > 0.0:
+	# la quota si cambia a gradi: mai più di 35 di pendenza, se non si picchia o si mira
+	if basso > 0.0 and not x.has("canne"):
 		d.y = clampf(d.y, -0.7 * Vector2(d.x, d.z).length() - 1.0, 0.7 * Vector2(d.x, d.z).length() + 1.0)
 		if absf(d.y) < 400.0 and Vector2(d.x, d.z).length() < 900.0:
 			var p: Vector3 = Vector3(d.x, 0.0, d.z).normalized() * 900.0
 			d = Vector3(p.x, d.y, p.z)
+	# chi sta alle spalle si raggiunge virando in piano: la via più corta sarebbe un giro della morte
+	var ora: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	if basso > 0.0 and not x.has("canne") and Vector3(d.x, 0.0, d.z).normalized().dot(ora) < -0.1:
+		var destra: Vector3 = ora.cross(Vector3.UP)
+		d = destra * (900.0 if d.dot(destra) >= 0.0 else -900.0) + Vector3(0.0, clampf(d.y, -300.0, 300.0), 0.0)
 	var l: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto).inverse() * d.normalized()
 	var di_lato: float = Numeri.arcotan2(l.x, -l.z)
 	comandi.rollio = clampf(di_lato * 3.2, -1.0, 1.0)
@@ -93,6 +118,21 @@ func _punta(b: Battaglia, meta: Vector3, x: Dictionary, basso: float = 60.0) -> 
 		comandi.emergenza = io.vel.length() < float(x["velocita"]) - 1.0
 		comandi.freno = io.vel.length() > float(x["velocita"]) + 14.0
 	return Vector2(di_lato, l.y)
+
+
+## vola con qualcuno, al posto che dice «accanto» (metri avanti, metri a destra): lo raggiunge, poi gli tiene il passo
+func _accanto(b: Battaglia, x: Dictionary) -> void:
+	var io: Aereo = b.giocatore
+	var a: Aereo = b.primo_di(StringName(x["a"]))
+	var f: Vector3 = Vector3(a.vel.x, 0.0, a.vel.z).normalized()
+	var posto: Vector3 = a.pos + f * float(x["accanto"][0]) + Vector3(-f.z, 0.0, f.x) * float(x["accanto"][1])
+	var manca: float = (posto - io.pos).dot(f)
+	var via: Vector3 = posto + f * 900.0
+	_punta(b, posto if (posto - io.pos).length() > 1500.0 else Vector3(via.x, x.get("quota", a.pos.y), via.z), {})
+	comandi.emergenza = manca > 60.0
+	comandi.freno = manca < -60.0
+	if absf(manca) < 200.0 and (posto - io.pos).length() < float(x.get("entro_m", 300.0)) and not x.has("finche"):
+		_avanti(b)
 
 
 func _caccia(b: Battaglia, x: Dictionary) -> void:
@@ -138,12 +178,18 @@ func _insegue(b: Battaglia) -> void:
 	var io: Aereo = b.giocatore
 	var dist: float = (preda.pos - io.pos).length()
 	var meta: Vector3 = preda.pos + (preda.vel - io.vel) * dist / 850.0 if dist < 900.0 else preda.pos + Vector3(0.0, 60.0, 0.0)
+	# troppo vicino e troppo svelto: si tira su, se no si finisce addosso a chi si insegue
+	var arrivo: float = (io.vel - preda.vel).dot((preda.pos - io.pos).normalized())
+	if dist < 45.0 + 1.3 * maxf(arrivo, 0.0):
+		_punta(b, preda.pos + preda.vel * 1.5 + Vector3(0.0, 140.0, 0.0), {"canne": true})
+		comandi.freno = true
+		return
 	if b.passo_n % 25 == 0:
 		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
-	var mira: Vector2 = _punta(b, meta, {}, 120.0 if preda.pos.y > 300.0 else 25.0)
+	var mira: Vector2 = _punta(b, meta, {"canne": true} if dist < 600.0 else {}, 120.0 if preda.pos.y > 300.0 else 45.0)
 	comandi.rollio = clampf(comandi.rollio + _tremo.x * 3.2, -1.0, 1.0)
 	comandi.beccheggio = clampf(comandi.beccheggio + _tremo.y * 3.2, -1.0, 1.0)
-	comandi.emergenza = dist > 380.0
+	comandi.emergenza = dist > 230.0                     # a 380 m si va alla pari e non si colpisce niente: ci si stringe
 	comandi.freno = dist < 130.0
 	comandi.fuoco = dist < 420.0 and absf(mira.x + _tremo.x) < 0.05 and absf(mira.y + _tremo.y) < 0.05
 

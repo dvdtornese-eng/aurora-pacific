@@ -33,6 +33,7 @@ func _ready() -> void:
 		chi.bravura = 0.6
 	var dette: Array[Array] = []           # [quando, battuta]
 	var caduti: PackedStringArray = []
+	var presi: PackedStringArray = []
 	var mute: PackedStringArray = []
 	var bombe: PackedStringArray = []
 	var giri: Dictionary[String, int] = {}
@@ -55,6 +56,8 @@ func _ready() -> void:
 				var g: GruppoMissione = b.gruppi.get(b.gruppo_di(e.chi))
 				if g != null and g.squadra == b.giocatore.squadra:
 					caduti.append("%s@%.0f da %s (%s%s)" % [g.nome, b.secondi(), b.gruppo_di(e.da), _perche(b, e.chi), ", era protetto" if b.secondi() < g.protetto_fino else ""])
+				elif g != null:
+					presi.append("%s@%.0f da %s" % [g.nome, b.secondi(), b.gruppo_di(e.da)])
 		for i: Dictionary in dati["inneschi"]:
 			var id: String = i["id"]
 			if b.storia.volte.get(id, 0) == giri.get(id, 0):
@@ -72,6 +75,7 @@ func _ready() -> void:
 	var perso: String = "" if b.finita else " (MAI FINITA)"
 	print("%s bravura %s seme %s %s: %s a %.0f s%s, salute %.2f, stelle %s, obiettivi %s" % [o.get("missione", "op3-m1"), o.get("copione", o.get("bravura", "0.6")), o.get("seme", "1"), dati["difficolta"], b.esito, b.secondi(), perso, b.giocatore.salute, b.storia.stelle(b), b.storia.stati])
 	print("   caduti: %s" % ", ".join(caduti))
+	print("   nemici presi: %s" % ", ".join(presi))
 	if not bombe.is_empty():
 		print("   bombe del giocatore: %s" % ", ".join(bombe))
 	print("   battute mute: %s" % ", ".join(mute))

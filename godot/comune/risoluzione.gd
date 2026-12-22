@@ -1,10 +1,12 @@
 class_name Risoluzione
 extends Node
 ## A quanti pixel si disegna il 3D, e chi lo riporta alla misura dello schermo. L'interfaccia resta sempre a piena risoluzione.
-## In volo la scala segue la scheda grafica: se i fotogrammi non arrivano in tempo si scende. Ogni cambio rifà i buffer dell'immagine e
-## ferma il gioco un ottavo di secondo (misurato sul Mac), quindi in volo non si risale mai: ciò che si è imparato vale per il volo dopo,
-## che parte già dalla scala giusta, o da un gradino più su se quello di prima è andato via liscio.
+## In volo la scala segue la scheda grafica: se i fotogrammi non arrivano in tempo si scende. Non si risale mentre si combatte, perché la
+## nitidezza che va e viene si nota: ciò che si è imparato vale per il volo dopo, che parte già dalla scala giusta, o da un gradino più su
+## se quello di prima è andato via liscio.
 
+## 0 = il più nitido, 2 = il meno. A 0,2, com'è in Godot, la grana del mare lontano trema (misura del tremolio, 22/12)
+const NITIDEZZA_FSR: float = 0.8
 const GRADINI: Array[float] = [1.0, 0.85, 0.75, 0.67, 0.58, 0.5]
 
 static var viva: bool = true          ## falso nelle misure dei collaudi: la scala resta quella messa a mano
@@ -22,23 +24,23 @@ static func tetto(p: ProfiloGrafico, finestra: Vector2i) -> float:
 	return p.scala_3d if p.pixel_3d_max <= 0 else clampf(sqrt(p.pixel_3d_max / pixel), p.scala_minima, p.scala_3d)
 
 
-## chi ingrandisce l'immagine. Con l'antialias nel tempo: MetalFX sui Mac che ce l'hanno, altrove FSR2 sotto la piena risoluzione e TAA alla
-## piena. Negli altri casi l'ingrandimento semplice, che non costa niente
+## chi ingrandisce l'immagine: MetalFX semplice sui dispositivi Apple, FSR 1 altrove, tutti e due sopra l'antialias nel tempo del motore.
+## Misurati sul Mac il 22/12: MetalFX e FSR 2 «nel tempo» costano 3-4 ms in più, e MetalFX nel tempo ferma il gioco 115 ms a ogni cambio.
+## Senza antialias nel tempo (telefoni) l'ingrandimento semplice, che non costa niente
 static func metti(vp: Viewport, p: ProfiloGrafico, scala: float) -> void:
 	var nel_tempo: bool = p.antialias >= 3 and RenderingServer.get_current_rendering_method() == "forward_plus"
 	var modo: Viewport.Scaling3DMode = Viewport.SCALING_3D_MODE_BILINEAR
-	if nel_tempo and _ha_metalfx():
-		modo = Viewport.SCALING_3D_MODE_METALFX_TEMPORAL
-	elif nel_tempo and (scala < 0.99 or p.antialias == 4):
-		modo = Viewport.SCALING_3D_MODE_FSR2
-	vp.use_taa = nel_tempo and modo == Viewport.SCALING_3D_MODE_BILINEAR
+	if nel_tempo and scala < 0.99:
+		modo = Viewport.SCALING_3D_MODE_METALFX_SPATIAL if _ha_metalfx() else Viewport.SCALING_3D_MODE_FSR
+	vp.use_taa = nel_tempo
+	vp.fsr_sharpness = NITIDEZZA_FSR
 	vp.scaling_3d_mode = modo
 	vp.scaling_3d_scale = scala
 
 
 static func _ha_metalfx() -> bool:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	return rd != null and rd.has_feature(RenderingDevice.SUPPORTS_METALFX_TEMPORAL)
+	return rd != null and rd.has_feature(RenderingDevice.SUPPORTS_METALFX_SPATIAL)
 
 
 func _init(p: ProfiloGrafico = null) -> void:

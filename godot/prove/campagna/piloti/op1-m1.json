@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "veloce", "fai": "vai", "dove": [-2600, 1500], "quota": 330},
+  {"dopo": "uno_solo", "finche": "eccolo", "fai": "vai", "dove": "ewa", "quota": 130},
+  {"dopo": "uno_solo", "fai": "caccia", "chi": ["solo"], "bassa": 40},
+  {"dopo": "rompono", "fai": "vai", "dove": "batteria", "quota": 130},
+  {"dopo": "aiuto", "finche": "capo_colpito", "fai": "caccia", "chi": ["zero"]},
+  {"fai": "caccia", "chi": ["giro"], "bassa": 25}
+ ]
+}

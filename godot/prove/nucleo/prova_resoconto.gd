@@ -59,3 +59,25 @@ func prova_il_volo_libero_non_ha_stelle() -> void:
 	b.passo(ComandiVolo.new())
 	verifica(not b.resoconto().has("stelle"), "niente stelle senza missione")
 	uguale(b.resoconto()["abbattuti"], 0, "ancora nessuno")
+
+
+## in picchiata il debriefing diceva «0 abbattuti, 0 colpi»: di una missione con le bombe si contano quelle, partite e arrivate
+func prova_le_bombe_partite_e_arrivate() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op3-m3"), 1)
+	var pilota: PilotaFinto = PilotaFinto.new()
+	pilota.nave = &"kaga"
+	pilota.poi = &"casa"
+	var partite: int = 0
+	var arrivate: int = 0
+	while not b.finita and b.passo_n < 60 * 600:
+		b.eventi.clear()
+		b.passo(pilota.decidi(b))
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			partite += int(e.tipo == Evento.Tipo.SGANCIO and e.chi == b.giocatore.id)
+			arrivate += int(e.tipo == Evento.Tipo.NAVE_COLPITA and e.da == b.giocatore.id)
+	var r: Dictionary = b.resoconto()
+	nota("%s, %s" % [b.esito, r])
+	verifica(partite > 0 and arrivate > 0, "il pilota di prova ha sganciato e colpito")
+	uguale([r["sganciate"], r["a_bersaglio"]], [partite, arrivate], "partite e arrivate")

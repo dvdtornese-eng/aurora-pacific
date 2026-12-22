@@ -140,6 +140,13 @@ func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	verifica(_testi(a).contains("MISSION ABORTED") and not a.parlando and a.frasi.is_empty(), "abbandono: nessun commento")
 	var u: SchermataDebriefing = await _debriefing(schermo("844x390"), &"vittoria", &"op3-m3")
 	verifica(not u.tasto_avanti.visible and u.tasto_menu.has_focus(), "dopo l'ultima missione il principale è MENU")
+	var bombe: PartitaPercorso = PartitaPercorso.finita_cosi(&"vittoria")
+	bombe.fatto = {"stelle": [true, false, true], "abbattuti": 0, "colpi_a_segno": 0, "sganciate": 2, "a_bersaglio": 1}
+	var p: SchermataDebriefing = _schermata("debriefing", schermo("844x390"), &"op3-m3", Ascolto.new()) as SchermataDebriefing
+	p.imposta_esito(bombe)
+	await fotogrammi(3)
+	verifica(_testi(p).contains("1 / 2") and _testi(p).contains("ON TARGET"), "chi porta bombe legge quante sono andate a segno")
+	verifica(not _testi(p).contains("ENEMIES DOWN") and not _testi(p).contains("HITS"), "e non gli zeri del duello aereo")
 	var senza: PartitaPercorso = PartitaPercorso.finita_cosi(&"vittoria")
 	senza.fatto = {}
 	var s: SchermataDebriefing = _schermata("debriefing", schermo("844x390"), &"op3-m2", Ascolto.new()) as SchermataDebriefing

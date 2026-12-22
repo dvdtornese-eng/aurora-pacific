@@ -5,6 +5,7 @@ extends Partita
 ## contraerea → danni e urti → eventi → storia della missione. Le missioni sono dati (dati/campagna/missioni/); senza missione è volo libero.
 
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
+const FUORI_MAX: float = 60.0                 ## s fuori dall'area, con la radio che richiama ogni 20: poi ha abbandonato la battaglia
 const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
@@ -44,6 +45,7 @@ var _centro: Vector3 = Vector3.ZERO
 var _raggio: float = 0.0
 var _richiamo: StringName = &""
 var _richiamato: float = -100.0
+var _dentro: float = 0.0                          ## s, l'ultima volta che il giocatore era nell'area
 var _max_assalitori: int = 2
 var _carichi: Dictionary[int, Array] = {}     ## id → bombe ancora appese
 var _sgancio_prima: bool = false
@@ -311,6 +313,7 @@ func passo(c: ComandiVolo) -> void:
 		_turni()
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
+		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
 	for a: Aereo in aerei:
@@ -361,8 +364,11 @@ func _comandi(c: ComandiVolo) -> void:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0
 	# fuori dall'area la radio lo richiama
-	var lontano: float = Compiti.piano(giocatore.pos, _centro)
-	if lontano > _raggio and secondi() - _richiamato > 20.0 and _richiamo != &"":
+	if _richiamo == &"" or Compiti.piano(giocatore.pos, _centro) <= _raggio:
+		_dentro = secondi()
+	elif secondi() - _dentro > FUORI_MAX:
+		storia.abbandona()
+	elif secondi() - _richiamato > 20.0:
 		_richiamato = secondi()
 		var e: Evento = evento(Evento.Tipo.RADIO, giocatore.pos)
 		e.nome = _richiamo
@@ -377,9 +383,7 @@ func _ordina(o: Ordini.Ordine) -> void:
 	var frase: String = "nessuno_risponde"
 	var parla: Aereo = giocatore
 	if not chi.is_empty():
-		if not Ordini.dai(self, o):
-			return                       # hanno sentito, ma non c'è niente da attaccare
-		frase = "ordine_%d" % o
+		frase = "ordine_%d" % o if Ordini.dai(self, o) else "niente_bersaglio"   # hanno sentito, ma non c'è niente da attaccare
 		parla = Ordini.vicino(self, chi)
 	_ordini_dati += 1
 	e = evento(Evento.Tipo.RADIO, parla.pos, parla.id)
