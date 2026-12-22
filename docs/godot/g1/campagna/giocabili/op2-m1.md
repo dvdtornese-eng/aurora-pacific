@@ -141,7 +141,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 **Inventato per il gioco:**
 
 - Il giocatore guida un diciassettesimo B-25 immaginario, con equipaggio e parole inventati: ne partirono sedici, e dopo il sedicesimo il ponte era vuoto
-- Il B-25 del gioco ha il muso con le .50, che i B-25B del raid non avevano: va detto nella scheda dell'aereo
+- Il modello del B-25 ha il muso con le .50, che i B-25B del raid non avevano: si vedono ma non sparano, le armi sono quelle vere dell'aprile 1942
 - Le quattro ore di volo verso il Giappone e il tratto fra la costa e la baia sono tagliati con il nero
 - Il vento: quella mattina ce n'erano più di trenta nodi e i decolli riuscivano anche nei momenti sbagliati. Qui è appena una brezza, così il momento scelto conta
 - Il bimotore che saluta con le ali e il tipo dei caccia

@@ -189,7 +189,7 @@ const GUASTI = { 'op1-m1': {
   'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
   'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
 }, 'op2-m1': {
-  'un\'arma finta che l\'aereo non ha': m => { m.giocatore.armi_finte = ['NOSE GUN']; },
+  'una versione che il bimotore non ha': m => { gruppo(m, 'bimotore').versione = 'doolittle'; },
   'un\'ala contro l\'isola della nave': m => { m.giocatore.sul_ponte.lato = 9; },
   'nessuno dice «adesso»': m => { for (const i of m.inneschi) if (i.id.startsWith('sale_')) i.se.di[0].secondi = 900; },
   'si salta fuori dal mondo': m => { innesco(m, 'salto_baia').allora[0].pos = [-70000, 32, 3800]; },

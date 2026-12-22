@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Yorktown (mappa mare). Il gesto nuovo: mettersi accanto a un contatto e riconoscerlo prima di sparare; il radar vede un puntino e il compagno ha fretta. Il primo è un ricognitore americano con la radio rotta, il secondo è l'idrovolante che conta le navi. L'H6K non ha ancora né modello né scheda di volo: qui c'è il G4M, e finché manca il modello la missione resta fuori dal menu.",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Yorktown (mappa mare). Il gesto nuovo: mettersi accanto a un contatto e riconoscerlo prima di sparare; il radar vede un puntino e il compagno ha fretta. Il primo è un ricognitore americano con la radio rotta, il secondo è l'idrovolante che conta le navi. L'H6K non ha ancora né modello né scheda di volo: al suo posto vola il G4M.",
  "id": "op2-s2",
  "formato": 7,
  "durata_prevista_s": [120, 330],
@@ -74,6 +74,7 @@
   {"id": "dalla_nave", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "conta", "secondi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "giu", "secondi": 0}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.dalla_nave"}]},
   {"id": "quasi_via", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "trasmette", "secondi": 34}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "giu", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.quasi_via"}]},
   {"id": "trasmette", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "un_altro", "secondi": 95}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "giu", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.trasmette", "urgente": true}]},
+  {"id": "due_aiuta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "fuoco", "secondi": 0}, {"tipo": "dopo", "innesco": "trasmette", "secondi": 3}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "giu", "secondi": 0}}]}, "allora": [{"tipo": "compito", "gruppo": "due", "compito": {"tipo": "attacca", "gruppi": ["idro"], "stile": "coda"}}]},
   {"id": "ancora_uno", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "trasmette", "secondi": 9}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "giu", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.ancora_uno"}]},
   {"id": "giu", "se": {"tipo": "vivi", "gruppo": "idro", "al_massimo": 0}, "allora": [{"tipo": "fase", "id": "giu"}, {"tipo": "radio", "battuta": "op2-s2.radio.giu", "da": "due", "urgente": true}]},
   {"id": "altoparlanti", "se": {"tipo": "dopo", "innesco": "giu", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.altoparlanti"}]},

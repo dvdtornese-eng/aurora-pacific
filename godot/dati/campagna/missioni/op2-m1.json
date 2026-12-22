@@ -12,10 +12,10 @@
   "fabbrica": [-28945, 5, 3800],
   "campo": [-25750, 300, -620]
  },
- "giocatore": {"tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "carico": "bombe_500_x4", "armi_finte": ["TAIL GUN"], "sul_ponte": {"nave": "hornet", "posto": 0, "lato": -5}},
+ "giocatore": {"tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "livrea": "doolittle-1942", "versione": "doolittle", "carico": "bombe_500_x4", "sul_ponte": {"nave": "hornet", "posto": 0, "lato": -5}},
  "gruppi": [
-  {"id": "sedici", "tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "pos": [56170, 42, 29810], "rotta": 300, "velocita": 74, "compito": {"tipo": "rotta", "punti": [[50500, 260, 26540], [45000, 300, 23360]], "poi": "esci"}},
-  {"id": "bimotore", "tipo": "g4m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "visto_come": "ignoto", "armi_finte": ["DORSAL GUN", "NOSE GUN", "TAIL CANNON", "LEFT WINDOW GUN", "RIGHT WINDOW GUN"], "pos": [31925, 60, 12192], "rotta": 275, "velocita": 90, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [230, 140, 15]}},
+  {"id": "sedici", "tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "livrea": "doolittle-1942", "versione": "doolittle", "pos": [56170, 42, 29810], "rotta": 300, "velocita": 74, "compito": {"tipo": "rotta", "punti": [[50500, 260, 26540], [45000, 300, 23360]], "poi": "esci"}},
+  {"id": "bimotore", "tipo": "g4m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "visto_come": "ignoto", "versione": "disarmato", "pos": [31925, 60, 12192], "rotta": 275, "velocita": 90, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [230, 140, 15]}},
   {"id": "caccia", "tipo": "a5m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "novellino", "in_attesa": true, "pos": [-26500, 900, -1500], "rotta": 190, "velocita": 100, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}},
   {"id": "altri", "tipo": "a5m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale", "in_attesa": true, "pos": [-25500, 500, -1200], "rotta": 130, "velocita": 100, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}}
  ],
