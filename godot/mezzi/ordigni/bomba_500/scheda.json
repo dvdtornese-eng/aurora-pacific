@@ -1,0 +1,45 @@
+{
+ "id": "bomba_500",
+ "categoria": "ordigno",
+ "nome": "Bomba AN-M64 da 500 libbre",
+ "versione": 1,
+ "misure": [
+  0.38,
+  0.38,
+  1.5
+ ],
+ "scatola": [
+  [
+   -0.188,
+   -0.189,
+   -0.751
+  ],
+  [
+   0.188,
+   0.189,
+   0.751
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/bomba_500/bomba_500.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 1300,
+  "lontano": 150
+ },
+ "texture_px": 512,
+ "uso": "Bomba americana da 500 libbre: SBD, F6F, F4U, B-25.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 120,
+ "punti": {},
+ "da_rifare": [
+  "Le alette dell'originale sono poco più larghe del corpo: quelle vere sporgono di più."
+ ],
+ "fonti": {
+  "misure": "AN-M64: 1,503 m x 36 cm, alette 48 cm (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "verde oliva con due fasce gialle, in uso dal 1942 [DA VERIFICARE]"
+ }
+}

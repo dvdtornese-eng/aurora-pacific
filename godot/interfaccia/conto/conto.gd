@@ -214,19 +214,16 @@ func _per_pixel() -> float:
 func _margini_sicuri() -> Vector4:
 	if margini_simulati.x >= 0.0:
 		return margini_simulati * _punto()
-	if not OS.has_feature("mobile"):
-		return Vector4.ZERO
-	var sicura: Rect2i = DisplayServer.get_display_safe_area()
-	var schermo: Vector2i = DisplayServer.screen_get_size()
-	return Vector4(sicura.position.x, sicura.position.y,
-		maxi(0, schermo.x - sicura.end.x), maxi(0, schermo.y - sicura.end.y)) * _per_pixel()
+	return Schermo.margini(get_window()) * _per_pixel()
 
 
 func _altezza_tastiera() -> float:
 	if tastiera_simulata >= 0.0:
 		return tastiera_simulata * _punto()
-	# nel browser la funzione c'è ma l'altezza no: chiederla a ogni fotogramma riempie la console di errori
-	if web or not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+	# nel browser la funzione di Godot c'è ma l'altezza no (e riempie la console di errori): la dice il browser
+	if web:
+		return PaginaWeb.tastiera() * _punto()
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		return 0.0
 	return DisplayServer.virtual_keyboard_get_height() * _per_pixel()
 

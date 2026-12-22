@@ -39,7 +39,7 @@ export default {
   ],
   danni: [
     { da: dopo('visti', 10), finche: dopo('nuvole'), al_secondo: 1 / 160 },
-    { da: dopo('allarme'), finche: dopo('nelle_nuvole'), al_secondo: 1 / 260 },
+    { da: dopo('fuoco'), finche: dopo('nelle_nuvole'), al_secondo: 1 / 260 },
   ],
   attesi: {
     scarso: { zitti: 'fallito', sgancia: 'riuscito' }, medio: { zitti: 'riuscito', stretti: 'riuscito' }, bravo: { zitti: 'riuscito', stretti: 'riuscito' },

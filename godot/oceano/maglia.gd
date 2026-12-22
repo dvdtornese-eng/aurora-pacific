@@ -62,7 +62,7 @@ static func gonna(da: float, a: float, spicchi: int) -> ArrayMesh:
 
 
 ## La depressione (radianti) a cui lo shader disegna un punto del mare piatto lontano `distanza`, visto da `quota`
-## metri: gemella di `mare_piegato()` in mare.gdshader. Oltre MARE_PIEGA il mare si alza piano, così che il suo bordo
+## metri: gemella di `mare_piegato()` in piega.gdshaderinc. Oltre MARE_PIEGA il mare si alza piano, così che il suo bordo
 ## (MARE_FINE) cada esattamente sull'orizzonte vero della Terra, sqrt(2 · quota / raggio)
 const RAGGIO_TERRA := 6360000.0
 const MARE_PIEGA := 16000.0
@@ -76,6 +76,22 @@ static func depressione_disegnata(quota: float, distanza: float) -> float:
 	var fine: float = atan2(quota, MARE_FINE)
 	var meta: float = lerpf(fine, sqrt(2.0 * maxf(quota, 0.0) / RAGGIO_TERRA), smoothstep(100.0, 400.0, quota))
 	return inizio - (inizio - vera) * (inizio - meta) / (inizio - fine)
+
+
+## di quanti metri si alza (o si abbassa, dal basso) il mare lontano `distanza`, e con lui la terra: vedi `terra_alzata()` in
+## piega.gdshaderinc
+static func alzata(quota: float, distanza: float) -> float:
+	if quota < 100.0 or distanza < MARE_PIEGA:
+		return 0.0
+	return quota - distanza * tan(depressione_disegnata(quota, minf(distanza, MARE_FINE)))
+
+
+## Il riquadro di una piastrella del terreno (maglia di lato 1 scalata a `lungo` metri), allungato quanto lo shader può
+## alzarla vista da `occhio`: senza, guardando in su le terre lontane sparirebbero. Tutto in coordinate vere
+static func riquadro_alzato(sotto: float, cima: float, da: Vector2, lungo: float, occhio: Vector3) -> AABB:
+	var angolo := Vector2(maxf(absf(da.x - occhio.x), absf(da.x + lungo - occhio.x)), maxf(absf(da.y - occhio.z), absf(da.y + lungo - occhio.z)))
+	var su: float = alzata(occhio.y, angolo.length())
+	return AABB(Vector3(0.0, sotto + minf(su, 0.0), 0.0), Vector3(1.0, cima - sotto + absf(su) * 1.15, 1.0))
 
 
 static func _mesh(punti: PackedVector3Array, indici: PackedInt32Array) -> ArrayMesh:

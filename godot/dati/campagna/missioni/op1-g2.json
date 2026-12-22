@@ -27,7 +27,7 @@
  ],
  "contraerea": [
   {"id": "punta_sud", "parte": "usa", "pos": [1900, 1215], "arma": "flak_76", "portata_m": 5500, "efficacia": 0.3},
-  {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.6},
+  {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.35},
   {"id": "wilkes", "parte": "usa", "pos": [-3850, -2035], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.3}
  ],
  "obiettivi": [
@@ -76,7 +76,8 @@
   {"id": "sgancia_lui", "se": {"tipo": "evento", "evento": "SGANCIO", "chi": "guida", "almeno": 1}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.adesso", "da": "giocatore", "urgente": true}]},
   {"id": "presi", "se": {"tipo": "bersagli", "elenco": ["fila_a", "officina", "fila_b", "ricambi"], "in_piedi": {"al_massimo": 3}}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.presi", "da": "giocatore"}]},
   {"id": "scoppia", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 14}, {"tipo": "bersagli", "elenco": ["fila_a", "officina", "fila_b", "ricambi"], "in_piedi": {"al_massimo": 3}}]}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.scoppia", "da": "giocatore"}]},
-  {"id": "allarme", "se": {"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 13}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}, {"tipo": "compito", "gruppo": "guida", "compito": {"tipo": "rotta", "punti": [[-3600, 700, -100], [-5600, 860, 260], [-11500, 900, 900]], "poi": "esci"}}, {"tipo": "compito", "gruppo": "avanti", "compito": {"tipo": "rotta", "punti": [[-3600, 700, -100], [-5600, 860, 260], [-11500, 900, 900]], "poi": "esci"}}]},
+  {"id": "allarme", "se": {"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 13}, "allora": [{"tipo": "compito", "gruppo": "guida", "compito": {"tipo": "rotta", "punti": [[-3600, 700, -100], [-5600, 860, 260], [-11500, 900, 900]], "poi": "esci"}}, {"tipo": "compito", "gruppo": "avanti", "compito": {"tipo": "rotta", "punti": [[-3600, 700, -100], [-5600, 860, 260], [-11500, 900, 900]], "poi": "esci"}}]},
+  {"id": "fuoco", "se": {"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 21}, "allora": [{"tipo": "contraerea", "stato": "fuoco"}]},
   {"id": "corrono", "se": {"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 19}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.corrono", "da": "giocatore"}]},
   {"id": "ancora_bombe", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 13}, {"tipo": "bersagli", "elenco": ["fila_a", "officina", "fila_b", "ricambi"], "in_piedi": {"almeno": 3}}, {"tipo": "non", "di": {"tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 4}}]}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.ancora_bombe", "da": "giocatore", "urgente": true}]},
   {"id": "sparano", "se": {"tipo": "dopo", "innesco": "sgancia_lui", "secondi": 25}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.sparano", "da": "giocatore"}]},
@@ -100,7 +101,7 @@
   {"campo": "bersagli.fila_a", "fatto": "Otto Wildcat erano a terra accanto alla pista, a un centinaio di iarde l'uno dall'altro: sette bruciarono, uno restò con un serbatoio danneggiato", "fonti": ["F29"]},
   {"campo": "bersagli.serbatoio", "fatto": "Il serbatoio di benzina avio da 25.000 galloni fu colpito nel primo passaggio", "fonti": ["F29"]},
   {"campo": "giocatore.carico", "fatto": "Bombe a frammentazione da circa 100 libbre", "fonti": ["F29"]},
-  {"campo": "inneschi.allarme", "fatto": "La contraerea pesante non fece in tempo a reagire; nessun bombardiere fu abbattuto, alcuni furono danneggiati", "fonti": ["F29", "F57"]},
+  {"campo": "inneschi.fuoco", "fatto": "La contraerea pesante non fece in tempo a reagire; nessun bombardiere fu abbattuto, alcuni furono danneggiati", "fonti": ["F29", "F57"]},
   {"campo": "inneschi.due_caccia", "fatto": "Due dei Wildcat in volo, scendendo fra le nuvole rotte, videro le formazioni a 1.500 piedi e cercarono di raggiungerle mentre si ritiravano verso ovest: non ci riuscirono", "fonti": ["F6"]},
   {"campo": "inneschi.ali", "fatto": "Un osservatore giapponese presente all'attacco raccontò che i piloti sorridevano tutti e che ognuno batté le ali", "fonti": ["F29"]}
  ]

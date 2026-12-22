@@ -5,7 +5,7 @@
  "vero": "I bimotori della Marina giapponese in volo stretto a tremila metri, partiti al mattino dalle Marshall; il tempo rotto, con le nuvole e la pioggia più basse.",
  "inventato": "Questo equipaggio e il suo posto nella formazione; il numero sulle code.",
  "inquadrature": [
-  { "dura": 3.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-46, -7, -58], "a": [-38, -6, -47], "guarda": [10, 1, 26], "fov": [46, 42], "mano": 0.25,
+  { "dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-46, -7, -58], "a": [-38, -6, -47], "guarda": [-12, 1, 38], "fov": [46, 42], "mano": 0.25,
    "in_piedi": { "da": [-40, -9, -84], "a": [-34, -8, -72], "guarda": [4, 1, 16], "fov": [58, 54] },
    "nota": "Davanti al capo, un po' più in basso: due bimotori e il Tre, uno dietro l'altro, le ali quasi si toccano. Vengono verso di noi, piccoli contro tutto quel cielo. Suono: tanti motori insieme, bassi e regolari, da ore." },
   { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [-7.5, 1.6, -17], "a": [-6.2, 1.2, -14.5], "guarda": [0, -0.1, -6], "fov": [44, 39], "vicino": 0.2, "mano": 0.2,

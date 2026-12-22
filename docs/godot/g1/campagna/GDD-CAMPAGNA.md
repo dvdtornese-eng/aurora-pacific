@@ -97,7 +97,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Musica da Honolulu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando. |
 | s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te. |
 | g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Parlare con le ali: due colpi a destra e a sinistra per farsi guardare, per fermare il capo, per dire di no. |
-| g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Sganciare in volo orizzontale tenendo il proprio posto in formazione, protetti dalle mitragliatrici dei compagni. |
+| g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Fare quello che fa il capo, nello stesso momento: motori al minimo con lui, giù con lui nella pioggia, bombe quando cadono le sue. |
 
 **2. Doolittle e il Mar dei Coralli** (18 aprile - 8 maggio 1942)
 
@@ -108,7 +108,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
 | m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
 | s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Portare il rapporto a mano: passare bassi e lenti sul ponte della propria portaerei e farci cadere il foglio. |
-| s2 · L'occhio sopra la flotta | 7/5/1942 | Pattugliamento + intercettazione | F4F Wildcat | Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare. |
+| s2 · L'occhio sopra la flotta | 7/5/1942 | Intercettazione + pattugliamento | F4F Wildcat | Mettersi accanto a un contatto senza nome e riconoscerlo prima di sparare, mentre il compagno ha fretta. |
 | g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Tenere libero il ponte finché decollano gli ultimi tre, poi obbedire all'ordine e portarli via battendo le ali. |
 | g2 · La scorta del mattino | 8/5/1942 | Scorta + combattimento aereo | A6M Zero | Farsi inseguire: colpire una volta chi attacca gli aerosiluranti, tirarselo dietro, poi tornare subito dai propri. |
 
@@ -136,7 +136,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
 | g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore. |
-| g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + pattugliamento | A6M Zero | Scegliere quale trasporto coprire, mentre le navi si fermano una dopo l'altra fino al tramonto. |
+| g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + intercettazione | A6M Zero | Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua. |
 
 **5. Nuova Guinea e il Mare di Bismarck** (dicembre 1942 - agosto 1943)
 
@@ -225,13 +225,13 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
 | Combattimento aereo | 9, più 34 miste | 3 | 16 |
-| Intercettazione | 8 | 4 | 12 |
+| Intercettazione | 8 | 5 | 12 |
 | Scorta | 11 | 10 | 1 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
 | Ricognizione | 0 | 8 | 0 |
-| Pattugliamento | 0 | 5 | 4 |
+| Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |

@@ -19,7 +19,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 sbd | 6200, 2200 | 700 | 310 | 82 | il giocatore |
+| giocatore | 1 sbd | 6200, 2200 | 560 | 310 | 82 | il giocatore |
 | idro | 1 b5n | 5600, 900 | 420 | 230 | 80 | rotta |
 | bombardieri | 6 sbd | 9600, 9900 | 1150 | 322 | 78 | rotta |
 | siluranti | 3 tbd | 10200, 10200 | 850 | 322 | 78 | rotta |
@@ -34,7 +34,7 @@
 | yorktown | portaerei | 9500, 11300 | 140 | 10 |
 | portland | incrociatore | 10700, 10900 | 140 | 10 |
 
-Finché manca il modello giusto: `tbd` usa `tbf`, `f4f` usa `f6f`, `aoba` usa `haruna`, `kako` usa `haruna`, `tenryu` usa `fubuki`, `portland` usa `fletcher`.
+Finché manca il modello giusto: `tbd` usa `tbf`, `f4f` usa `f6f`, `aoba` usa `haruna`, `kako` usa `haruna`, `tenryu` usa `nagara`, `portland` usa `minneapolis`.
 
 ## Come va, secondo per secondo
 
