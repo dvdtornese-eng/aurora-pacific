@@ -303,6 +303,8 @@ func _taglia() -> void:
 		if giocatore.modello is VoloArcade:
 			(giocatore.modello as VoloArcade).inizia(giocatore)
 			_metti_muri(giocatore.modello as VoloArcade)
+		elif giocatore.modello is VoloFisico:
+			(giocatore.modello as VoloFisico).riparte()
 		_dentro = secondi()
 		_di_un_salto(1.0)
 	_salto = {}
