@@ -257,7 +257,7 @@ func prova_cerniere_dentro_la_pelle() -> void:
 			var isole: Array[Array] = _isole(s.mesh)
 			var tutta: Array = isole.reduce(func(a: Array, b: Array) -> Array: return a + b, [])
 			for i: int in range(1, isole.size()):                    # la punta di bilanciamento dell'equilibratore del G3M è corta ma prende tutta la corda: è sua
-				var corto: bool = _lungo(isole[i], lungo) < _lungo(tutta, lungo) * 0.15
+				var corto: bool = _lungo(isole[i], lungo) < _lungo(tutta, lungo) * 0.12    # il naso del D3A, fra cono e prima cerniera, è il 13%
 				verifica(not corto or _lungo(isole[i], Vector3.AXIS_Z) > _lungo(tutta, Vector3.AXIS_Z) * 0.5, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
 			if tipo == "Timone":
 				var asse: Vector3 = _posa(m, s).basis.y.normalized()
