@@ -65,5 +65,16 @@
   2.6,
   2.4,
   1.75
- ]
+ ],
+ "case": {
+  "cella": 128.0,
+  "file": "case.bin",
+  "modelli": "res://mezzi/citta/pacifico/pacifico.glb",
+  "piccole": "MAI",
+  "citta": 0,
+  "paesi": 0,
+  "officine": 22,
+  "villaggi": 2432,
+  "caserme": 236
+ }
 }

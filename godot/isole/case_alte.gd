@@ -21,13 +21,16 @@ const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [5000.0, 900.0, 420.0], &"high": [3800.0, 600.0, 300.0], &"medium": [3000.0, 420.0, 200.0],
 	&"low": [1200.0, 150.0, 0.0], &"mobile": [1700.0, 240.0, 130.0], &"web": [1500.0, 220.0, 120.0],
 }
+const PAESI := 200                        ## sotto questo numero di isolati la mappa ha solo paesi: pesano poco e si vedono da più lontano…
+const PIU_IN_LA := 1.7                    ## … di quanto
 const TEMPO := 1500                       ## microsecondi al più per fotogramma, dopo il primo giro (sempre almeno un pezzo)…
 const TEMPO_TAGLIO := 7000                ## … e quando la camera salta altrove, finché non ha finito
 const SALTO := 400.0                      ## metri in un colpo solo: è un'altra inquadratura
 ## i tetti della fotografia sono più scuri della città dipinta: schiariti e scaldati finché da lontano le due si confondono
 const TONO := Color(1.52, 1.46, 1.38)
-## la casa piccola da lontano è la grande rimpicciolita: un ordine di disegno in meno per cella
-const PICCOLA := Vector3(0.46, 0.71, 0.75)
+## la casa piccola: di solito da lontano è la grande rimpicciolita (un ordine di disegno in meno per cella). A Clark è una capanna col
+## tetto di foglie e resta sé stessa; a Oahu capanne non ce n'erano, ed è sempre la grande rimpicciolita
+enum Piccole { VICINO, SEMPRE, MAI }
 
 ## un quartiere: il nodo da lontano e, se è aperto, le sue celle
 class Quartiere:
@@ -44,6 +47,7 @@ var _per_quartiere: Dictionary[Vector2i, Array] = {}     ## quartiere -> le sue 
 var _inizio: int = 0                      ## dove cominciano le righe
 var _quota: Callable
 var _scelta: Array = SCELTE[&"high"]
+var _fin_dove: float = 3800.0             ## fin dove si vedono, con questo profilo e questa mappa
 var _ombre: bool = true
 var _vivi: Dictionary[Vector2i, Quartiere] = {}
 var _da_fare: Array[Array] = []           ## [distanza, quartiere, cella o null, modello intero]
@@ -52,11 +56,14 @@ var _primo_giro: bool = true
 var _taglio: bool = false
 var _maglie: Dictionary[StringName, Mesh] = {}
 var _materiale: ShaderMaterial
+var _piccole: Piccole = Piccole.VICINO
+var _rimpicciolita := Vector3.ONE         ## quanto si stringe la grande per fare la piccola
 
 
 ## `modelli`: il .glb con casa_grande, casa_piccola, capannone, ciminiera e, se ci sono, le copie leggere «_lontana» o «_lontano»
-func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray) -> void:
+func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray, piccole: Piccole = Piccole.VICINO) -> void:
 	_quota = quota
+	_piccole = piccole
 	_byte = byte
 	var quante: int = byte.decode_s32(0)
 	_inizio = TESTA + quante * 16
@@ -72,6 +79,7 @@ func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray) -> vo
 	for f: Node in radice.find_children("*", "MeshInstance3D", true, false):
 		_maglie[StringName(f.name)] = (f as MeshInstance3D).mesh
 	radice.free()
+	_rimpicciolita = _maglie[&"casa_piccola"].get_aabb().size / _maglie[&"casa_grande"].get_aabb().size
 	_materiale = ShaderMaterial.new()
 	_materiale.shader = load("res://isole/casa.gdshader")
 	_materiale.set_shader_parameter(&"foto", load(modelli.resource_path.get_basename() + "_colore.webp"))
@@ -79,8 +87,9 @@ func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray) -> vo
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_scelta = SCELTE.get(p.nome, SCELTE[p.come()])
+	_fin_dove = float(_scelta[0]) * (PIU_IN_LA if _byte.decode_s32(4) < PAESI else 1.0)
 	_ombre = not p.leggero()
-	_materiale.set_shader_parameter(&"sfuma", float(_scelta[0]))
+	_materiale.set_shader_parameter(&"sfuma", _fin_dove)
 	for f: Node in get_children():
 		f.queue_free()
 	_vivi.clear()
@@ -114,14 +123,13 @@ static func _distanza(occhio: Vector3, alto: float, c: Vector2i, lato: float) ->
 ## quali quartieri tenere, quali aprire, che cosa resta da costruire
 func _scegli(occhio: Vector3) -> void:
 	var alto: float = maxf(occhio.y - maxf(float(_quota.call(occhio.x, occhio.z)), 0.0), 0.0)
-	var fin_dove: float = _scelta[0]
 	var apri: float = _scelta[1]
 	var intero: float = _fin_dove_intere()
 	var mio := Vector2i(floori(occhio.x / LATO), floori(occhio.z / LATO))
-	var giro: int = ceili(fin_dove / LATO)
+	var giro: int = ceili(_fin_dove / LATO)
 	_da_fare.clear()
 	for q: Vector2i in _vivi.keys():
-		if _distanza(occhio, alto, q, LATO) > fin_dove + SPORGE * 2.0:
+		if _distanza(occhio, alto, q, LATO) > _fin_dove + SPORGE * 2.0:
 			_chiudi(_vivi[q])
 			if _vivi[q].lontano != null:
 				_vivi[q].lontano.queue_free()
@@ -132,7 +140,7 @@ func _scegli(occhio: Vector3) -> void:
 			if not _per_quartiere.has(q):
 				continue
 			var d: float = _distanza(occhio, alto, q, LATO)
-			if d > fin_dove:
+			if d > _fin_dove:
 				continue
 			if not _vivi.has(q):
 				_vivi[q] = Quartiere.new()
@@ -283,6 +291,8 @@ func _fai_cella(c: Vector2i, intere: bool) -> Node3D:
 	if not intere:
 		return _nodo(mezzo, CELLA, _alleggerisci(case), fino, 0.0, false)
 	var nodo: Node3D = _nodo(mezzo, CELLA, {}, 0.0, 0.0, false)
+	if _piccole == Piccole.MAI:
+		case = _unisci(case)
 	for nome: StringName in case:
 		_gruppo(nodo, _maglie[nome], case[nome], CELLA, 0.0, fino, _ombre)
 	return nodo
@@ -300,15 +310,19 @@ func _fai_quartiere(q: Vector2i) -> Node3D:
 	return _nodo(mezzo, LATO, tutte, 0.0, 0.0, false)
 
 
-## da lontano le casette sono la casa grande rimpicciolita, e ogni maglia è la sua copia leggera
 func _alleggerisci(case: Dictionary[StringName, PackedFloat32Array]) -> Dictionary[StringName, PackedFloat32Array]:
+	return case if _piccole == Piccole.SEMPRE else _unisci(case)
+
+
+## le casette diventano la casa grande rimpicciolita
+func _unisci(case: Dictionary[StringName, PackedFloat32Array]) -> Dictionary[StringName, PackedFloat32Array]:
 	var tutte: PackedFloat32Array = case[&"casa_grande"]
 	var piccole: PackedFloat32Array = case[&"casa_piccola"]
 	for i: int in range(0, piccole.size(), 16):
 		for r: int in 3:
-			piccole[i + r * 4] *= PICCOLA.x
-			piccole[i + r * 4 + 1] *= PICCOLA.y
-			piccole[i + r * 4 + 2] *= PICCOLA.z
+			piccole[i + r * 4] *= _rimpicciolita.x
+			piccole[i + r * 4 + 1] *= _rimpicciolita.y
+			piccole[i + r * 4 + 2] *= _rimpicciolita.z
 	tutte.append_array(piccole)
 	return {&"casa_grande": tutte, &"capannone": case[&"capannone"], &"ciminiera": case[&"ciminiera"]}
 

@@ -18,7 +18,9 @@ from rumore import Campo
 
 DATI = Path(__file__).resolve().parents[1] / "dati"
 MAPPE = Path(__file__).resolve().parents[2] / "dati" / "mappe"
-MODELLI = "res://mezzi/citta/pacifico/citta_pacifico.glb"
+MODELLI = "res://mezzi/citta/pacifico/pacifico.glb"
+# le capanne col tetto di foglie: a Clark sì, anche da lontano; a Oahu i lavoratori delle piantagioni stavano in case di legno e lamiera
+PICCOLE = {"oahu": "MAI", "luzon": "SEMPRE"}
 FORESTA, BOSCAGLIA = 2, 3
 V, C, O = case.VILLAGGIO_FILE, case.CASERME, case.OFFICINE
 # tipo, centro (x, z), giro in gradi, isolati in largo e in lungo, raggio oltre il quale non si costruisce più
@@ -129,7 +131,7 @@ def fai(nome):
         (DATI / nome / "case.bin").unlink()
         return
     via = DATI / nome / "isole.json"
-    t.info["case"] = {"cella": case.CELLA, "file": "case.bin", "modelli": MODELLI, **conti}
+    t.info["case"] = {"cella": case.CELLA, "file": "case.bin", "modelli": MODELLI, "piccole": PICCOLE[nome], **conti}
     via.write_text(json.dumps(t.info, indent=1) + "\n")
     via = MAPPE / f"{nome}.json"
     t.mappa["case"] = MODELLI

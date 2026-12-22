@@ -84,9 +84,10 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 		var mappa: String = AmbienteMissione.mappa(m)
 		verifica(mappa == "" or StringName("mappa-" + mappa) in suoi, "%s: chiede la mappa %s" % [id, mappa])
 	# e le mappe con le case vere le fanno arrivare: senza, la città resterebbe dipinta
-	for mappa: String in ["tokyo", "kanoya"]:
+	var case: Dictionary[String, StringName] = {"tokyo": &"citta-tokyo", "kanoya": &"citta-tokyo", "oahu": &"citta-pacifico", "luzon": &"citta-pacifico"}
+	for mappa: String in case:
 		var suoi: Array[StringName] = Pacchetti.della_missione({"id": "finta", "ambiente": {"mappa": mappa}})
-		verifica(&"citta-tokyo" in suoi, "%s: chiede le sue case" % mappa)
+		verifica(case[mappa] in suoi, "%s: chiede le sue case" % mappa)
 
 
 ## `solo_suoi`: si parte solo dai file di quei pacchetti (nell'elenco ci sono anche quelli degli altri)
