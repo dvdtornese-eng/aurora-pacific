@@ -217,3 +217,5 @@ func prova_operazione_i() -> void:
 	for g: StringName in [&"sette", &"prima", &"seconda", &"terza"]:
 		tornati += b.vivi(g)
 	verifica(tornati >= 6, "tornano almeno in sei")
+
+

@@ -387,10 +387,15 @@ async function tappa(motore, server, quale, nome, dove) {
       await pausa(500);
     }
   };
+  let al_primo_menu = 0;
   const foto = async (cosa) => {
     const dati = await pagina.foto(), [w, h] = await pagina.lati();
     const peso = pagina.pesi?.();
     if (peso) console.log(`       ${nome} ${cosa}, memoria: ${peso}`);
+    // chi riapre il gioco non deve tenersi in memoria anche la pagina di prima: 505, 567, 556, 540 MB in https, 520, 1366, 1440 se resta (22/12, Safari 26)
+    const mb = parseInt(peso, 10);
+    if (cosa === 'menu') al_primo_menu = mb;
+    if (server.via().startsWith('https') && cosa.startsWith('ritorno-') && mb > al_primo_menu * 1.6) difetti.push(`${cosa}: ${mb} MB contro ${al_primo_menu} la prima volta, la pagina di prima è rimasta in memoria`);
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
