@@ -50,7 +50,7 @@ const PULSANTI_PAD: Dictionary[StringName, Array] = {
 
 ## guida inclinando il telefono
 static var inclinazione_scelta: bool:
-	get: return Impostazioni.leggi("comandi/inclinazione")
+	get: return inclinazione_possibile() and Impostazioni.leggi("comandi/inclinazione")
 	set(si): Impostazioni.scrivi("comandi/inclinazione", si)
 
 var dispositivo: StringName = &""           ## "", tocco, controller, tastiera, mouse
@@ -502,6 +502,11 @@ func _inclinazione(sens: float) -> Vector2:
 	var rollio: float = 0.0 if piatto else atan2(-su.x, su.y)
 	var beccheggio: float = asin(clampf(su.z, -1.0, 1.0)) - _neutro
 	return Vector2(curva(clampf(rollio / INCLINA_ROLLIO * sens, -1.0, 1.0)), curva(clampf(-beccheggio / INCLINA_BECCHEGGIO * sens, -1.0, 1.0)))
+
+
+## nel browser Godot 4.8 non legge i sensori: lì la voce non si offre, e se è accesa dall'app si guida lo stesso col dito
+static func inclinazione_possibile(web: bool = OS.has_feature("web")) -> bool:
+	return not web
 
 
 # ---------------------------------------------------------------- vibrazione

@@ -1169,23 +1169,25 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "Zero fatto con Meshy sull'account di Davide il 18/12/2026; originale «zero-top-down.glb» nel ramo claude/meshy-caccia-1812, 239 mila triangoli",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_aereo.py): proporzioni vere, tagli delle parti mobili, vani e portelli del carrello, tolto il serbatoio, riduzione."
+   "origine": "https://www.meshy.ai/posts/019e1c1d-b865-73aa-a170-eca6f717de53 «Zero Fighter Top-Down», Community di Meshy; originale «zero-top-down.glb» nel ramo claude/meshy-caccia-1812.",
+   "autore": "quyngaihotran (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_aereo.py): proporzioni vere, tagli delle parti mobili, vani e portelli del carrello, tolto il serbatoio, riduzione.",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore trovato per titolo"
   },
   {
    "file": "*.webp",
    "origine": "Pannelli, sporco e usura dell'originale di Meshy; tinte e insegne della Marina giapponese del 1942 date dallo script (strumenti/modelli/livrea.py)",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "autore": "quyngaihotran (Community di Meshy)",
+   "licenza": "cc0",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore trovato per titolo"
   }
  ],
  "scheda": {
   "versione": 1,
   "dal": "1940-08-19",
   "al": "1945-08-15",
-  "licenza": "meshy",
+  "licenza": "cc0",
   "tettuccio": "opaco",
   "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
   "lontano_da": 350,

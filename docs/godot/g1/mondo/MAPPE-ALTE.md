@@ -7,6 +7,8 @@ Una libreria sola (`isole/cuoci/alta.py`) e un file corto per mappa (`isole/cuoc
 |---|---|---|---|---|
 | `guadalcanal` | in mezzo allo stretto, 9,2665 S 160,1024 E | 82 km, 40 m | Lunga e Henderson, Tulagi, Tassafaronga | op2-m2, op4-m2, op4-m4, op4-s1, op4-g2, op6-g1 |
 | `luzon` | Clark Field, 15,186 N 120,56 E, suolo a 148 m | 197 km, 96 m | Clark (8 m), la piana attorno (24 m, solo colori) | op1-g1, op9-g2 |
+| `truk` | centro della laguna, 7,42 N 151,78 E | 82 km, 40 m | Moen, Dublon con Eten e Fefan, Param | op7-m4, op7-s1, op7-s2, op7-g2 |
+| `saipan` | Aslito, 15,119 N 145,729 E, suolo a 65 m | 49 km, 24 m | Aslito e Charan Kanoa, Marpi, Ushi, Gurguan e Tinian | op8-m1, op8-s1, op8-s2 |
 
 I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.json` → `punti`.
 
@@ -30,3 +32,8 @@ La terra che nella realtà continua oltre la mappa finisce in una costa inventat
   circa un miglio a est; piantagioni, praterie di kunai, strade del perimetro disegnate a mano. Fighter Two (fine 1942) non c'è.
 - **Luzon**: il campo in erba di Clark del 1941 (misure, verso, posto degli hangar); il Pinatubo è rifatto com'era prima del 1991 (1.745 m);
   risaie, canna e praterie sono verosimili, le città e le strade principali stanno al posto vero.
+- **Truk**: le quote pubbliche non hanno la scogliera, quindi l'anello (`BARRIERE`) è una linea a mano che passa per gli isolotti veri, con sette
+  passaggi; piste di Eten, Moen 1, Moen 2 e Param con le misure del 1944, verso e posto esatto da confermare.
+- **Saipan e Tinian**: le tessere fingono terra al largo dove il radar non ha misure; la riva vera si trova allagando dai due lati di una sagoma a
+  mano (`SAGOME`). Lagune (`LAGUNE`), scogliera e canale del porto, campi di canna con filari frangivento, posto e verso di Marpi, Charan Kanoa,
+  Ushi 3 e Gurguan sono ricostruiti; la quarta pista di Tinian, mai finita, non c'è.
