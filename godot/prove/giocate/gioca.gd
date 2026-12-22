@@ -4,10 +4,12 @@ extends Node
 ## com'è giocarla. La mira di chi ci gioca davvero sarà migliore o peggiore: contano i buchi, le attese e ciò che non si legge.
 ##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
+##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--sottotitoli] [--lingua=it]
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
+const Misure := preload("res://prove/giocate/misure.gd")
 const NOTI: Array[Evento.Tipo] = [Evento.Tipo.ABBATTUTO, Evento.Tipo.OBIETTIVO, Evento.Tipo.RADIO, Evento.Tipo.FINE, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SGANCIO,
 	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
 
@@ -16,6 +18,7 @@ const VUOTO_M: float = 2500.0             ## un nemico più lontano di così, ch
 var _opzioni: Dictionary[String, String] = {}
 var _principale: Principale
 var _mano: Mano
+var _misure: Misure = Misure.new()
 var _da_scattare: PackedFloat32Array = []
 var _scatta_ora: StringName = &""
 var _occupato: bool = false
@@ -74,6 +77,7 @@ func _ready() -> void:
 	_mano = Mano.new(_principale.seme)
 	_mano.bravura = _opzioni.get("bravura", "0.5").to_float()
 	Sessione.evento.connect(_evento)
+	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
 	await get_tree().process_frame
 	if _principale.scena != &"volo":
 		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")))
@@ -102,6 +106,8 @@ func _process(delta: float) -> void:
 		volo.regia.salta()
 	if not _opzioni.has("fermo") and not b.finita:
 		_mano.muovi(delta)
+	if not ui.hud.filmato and not b.finita:
+		_misure.schermo(ui.hud)
 	_annota(b, delta)
 	if _opzioni.has("brucia") and _t() >= _opzioni["brucia"].to_float():      # per provare: a quel secondo si accende un serbatoio
 		_opzioni.erase("brucia")
@@ -211,6 +217,7 @@ func _dice(che: String, cosa: String) -> void:
 func _evento(e: Evento) -> void:
 	var b: Battaglia = Sessione.partita as Battaglia
 	var io: int = b.giocatore.id
+	_misure.evento(e, b)
 	if e.tipo in [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE]:
 		if e.da == io:
 			_colpi += 1
@@ -278,8 +285,14 @@ func _chiudi(b: Battaglia) -> void:
 		_scarti.sort()
 		_dice("MANO", "col bersaglio a tiro %d s · scarto dal pallino: metà del tempo sotto %d punti, un quarto sotto %d" % [roundi(_scarti.size() / 30.0), _scarti[_scarti.size() / 2], _scarti[_scarti.size() / 4]])
 	_dice("URTI", str(_urti))
+	var detto: Dictionary[String, String] = _misure.racconta()
+	for che: String in detto:
+		_dice(che, detto[che])
+	var male: PackedStringArray = _misure.mancate(_opzioni.get("pretendi", ""), _t())
+	for r2: String in male:
+		_dice("SOGLIA", r2)
 	if _opzioni.has("foto"):
 		var f: FileAccess = FileAccess.open(_opzioni["foto"].path_join("%s-diario.txt" % _opzioni.get("nome", _opzioni.get("missione", "volo"))), FileAccess.WRITE)
 		f.store_string("\n".join(_righe) + "\n")
 		f.close()
-	get_tree().quit()
+	get_tree().quit(0 if male.is_empty() else 1)
