@@ -240,5 +240,6 @@ func prova_chi_si_fa_riconoscere() -> void:
 	uguale([segni.segnati(b, dati, false).size(), segni.luoghi(b, dati, false).size()], [4, 0], "«adesso su»: si segnano i quattro edifici")
 	b.storia.scattati["via"] = b.secondi()
 	uguale([segni.segnati(b, dati, false).size(), Array(segni.luoghi(b, dati, false))], [0, [b.luogo(&"ovest")]], "«a ovest»: si segna la strada della Cina")
+	uguale(segni.quadro(b, dati, false)[0], "ENEMY", "e il riquadro in alto non la chiama bersaglio")
 	verifica(b.storia.scattati.has("cessa") and b.storia.scattati.has("gia_sveglia"), "lo sanno tutti")
 	uguale([b.storia.stati.get("basso", &""), b.vivi(&"altri") > 0 and b.primo_di(&"altri") != null], [&"fallito", true], "e sono già in volo")
