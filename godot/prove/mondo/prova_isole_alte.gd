@@ -225,12 +225,15 @@ func _contratto(id: String, m: Dictionary, isole: Isole) -> void:
 	for campo: String in ["id", "nome", "tipo", "rettangolo", "passo", "quota_min", "quota_max", "file", "piste", "punti", "lati", "origine", "da_verificare"]:
 		verifica(m.has(campo), "%s.json: manca «%s»" % [id, campo])
 	uguale(m["id"], id, "%s.json: id" % id)
-	uguale(FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
+	uguale(GrigliaQuote.leggi("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
 			"%s.bin: due byte per campione" % id)
+	verifica(FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"])).slice(0, 2) == PackedByteArray([0x1f, 0x8b]),
+			"%s.bin è compresso: nel browser il pacchetto resta tutto in memoria" % id)
 	vicino(float(m["lati"][0]) * float(m["passo"]), m["rettangolo"][2], 0.01, "%s: passo e lati coprono il rettangolo" % id)
 	uguale(m["rettangolo"][2], m["rettangolo"][3], "%s: il rettangolo è quadrato (lo vuole la mappa dei frangenti)" % id)
 	var sim := MondoSim.new()
 	sim.apri(id)
+	uguale(sim._terra, isole._globale, "%s: simulazione e disegno tengono una copia sola delle quote" % id)
 	for nome: String in m["punti"]:
 		var p: Array = m["punti"][nome]
 		vicino(sim.quota_suolo(p[0], p[2]), maxf(isole.quota(p[0], p[2]), 0.0), 0.05, "%s: simulazione e disegno in «%s»" % [id, nome])
@@ -306,7 +309,7 @@ func _albero(id: String, dati: String, info: Dictionary, attese: Dictionary) -> 
 ## più di 110 metri sopra tutto ciò che la circonda a 160 metri
 func _guglie(id: String, m: Dictionary) -> void:
 	var n: int = int(m["lati"][0])
-	var valori: PackedByteArray = FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"]))
+	var valori: PackedByteArray = GrigliaQuote.leggi("res://dati/mappe/" + String(m["file"]))
 	var scala: float = (float(m["quota_max"]) - float(m["quota_min"])) / 65535.0
 	var k: int = maxi(1, roundi(160.0 / float(m["passo"])))
 	var salto: int = roundi(110.0 / scala)
@@ -345,7 +348,11 @@ func _missioni(id: String, isole: Isole) -> void:
 				verifica(isole.quota(n["pos"][0], n["pos"][2]) < -5.0, "%s: la nave «%s» sta in acqua" % [g["id"], n["id"]])
 		var suolo: float = (g["ambiente"] as Dictionary).get("suolo_m", NAN)
 		if not is_nan(suolo):
-			vicino(isole.quota(0.0, 0.0), suolo, 1.5, "%s: il suolo della missione è quello della mappa" % g["id"])
+			# il campo della missione sta allo zero della mappa; a Tokyo lo zero è mare e il campo è dove stanno i suoi bersagli
+			var campo: Vector2 = Vector2.ZERO
+			if isole.quota(0.0, 0.0) < 0.0 and not (g.get("bersagli", []) as Array).is_empty():
+				campo = Vector2(g["bersagli"][0]["pos"][0], g["bersagli"][0]["pos"][1])
+			vicino(isole.quota(campo.x, campo.y), suolo, 1.5, "%s: il suolo della missione è quello della mappa" % g["id"])
 
 
 func _aree(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:

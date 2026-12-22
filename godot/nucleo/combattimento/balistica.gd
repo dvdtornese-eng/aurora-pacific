@@ -62,7 +62,8 @@ func _init(le_armi: Armi = null) -> void:
 	_prima.resize(MAX_AEREI)
 
 
-func lancia(p: Vector3, v: Vector3, id_arma: int, id_padrone: int, la_squadra: int, tracciante: bool) -> bool:
+## `dura` = secondi di volo, per chi tira più lontano di un aereo (la contraerea). Squadra -1 = colpisce chiunque
+func lancia(p: Vector3, v: Vector3, id_arma: int, id_padrone: int, la_squadra: int, tracciante: bool, dura: float = 0.0) -> bool:
 	if quanti >= CAPIENZA:
 		persi += 1
 		return false
@@ -70,7 +71,7 @@ func lancia(p: Vector3, v: Vector3, id_arma: int, id_padrone: int, la_squadra: i
 	var i: int = quanti
 	pos[i] = p
 	vel[i] = v
-	vita[i] = w.vita
+	vita[i] = maxf(w.vita, dura)
 	krho[i] = w.resistenza * MondoSim.densita_relativa(p.y) if con_resistenza else 0.0
 	arma[i] = id_arma
 	padrone[i] = id_padrone
@@ -168,7 +169,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 						continue
 					var q0: Vector3 = _inversi[j] * r0
 					var q1: Vector3 = _inversi[j] * (r0 + rd)
-					var t: float = sag.primo(q0, q1)
+					var t: float = sag.primo(q0, q1, d.parti_mancanti)
 					if t >= 0.0 and t < meglio:
 						meglio = t
 						chi = j
@@ -221,7 +222,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 func _su_nave(i: int, p0: Vector3, p1: Vector3, navi: Array[Nave]) -> bool:
 	for k: int in navi.size():
 		var n: Nave = navi[k]
-		if n.squadra == squadra[i] or n.allagamento > 0.8:
+		if n.squadra == squadra[i] or squadra[i] < 0 or n.allagamento > 0.8:
 			continue
 		var t: float = n.taglia(p0, p1)
 		if t >= 0.0:

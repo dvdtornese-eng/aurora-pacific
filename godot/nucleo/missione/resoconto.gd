@@ -12,6 +12,8 @@ var colpi_a_segno: int = 0      ## pallottole su aerei e navi nemiche
 var sganciate: int = 0          ## bombe, razzi e siluri partiti dal suo aereo
 var a_bersaglio: int = 0        ## quanti di quelli hanno preso una nave o un bersaglio a terra
 var gregari_persi: int = 0      ## caccia amici caduti, per mano di chiunque
+var vittorie: Dictionary[int, int] = {}      ## id di un amico → nemici che ha abbattuto lui
+var lanciati: Dictionary[int, bool] = {}     ## id di chi si è lanciato: il paracadute si è aperto
 
 
 ## ciò che fa lui a un mezzo (Evento.da = giocatore, Evento.chi = il mezzo)
@@ -28,6 +30,11 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 		elif e.da == io:
 			abbattuti += 1
 			bombardieri += int(g.ruolo != &"caccia")
+		elif e.da >= 0:
+			vittorie[e.da] = vittorie.get(e.da, 0) + 1
+		return
+	if e.tipo == Evento.Tipo.PARACADUTE:
+		lanciati[e.chi] = true
 		return
 	if e.tipo == Evento.Tipo.SGANCIO:
 		sganciate += int(e.chi == io)
@@ -52,7 +59,23 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 func dati(b: Battaglia) -> Dictionary:
 	var d: Dictionary = {"abbattuti": abbattuti, "bombardieri": bombardieri, "terra": terra, "navi": navi, "portaerei": portaerei,
 		"colpi_a_segno": colpi_a_segno, "sganciate": sganciate, "a_bersaglio": a_bersaglio, "gregari_persi": gregari_persi, "obiettivi_dinamici": b.storia.riusciti("dinamico")}
+	d["compagni"] = compagni(b)
 	var stelle: Array[bool] = b.storia.stelle(b)
 	if not stelle.is_empty():
 		d["stelle"] = stelle
 	return d
+
+
+## com'è andata agli amici che volavano sul suo stesso aereo: { gruppo, posto, abbattuti, vivo, salvo (si è lanciato) }. Chi la missione
+## non ha mai messo in volo non c'è. La carriera ne ricorda qualcuno (Compagni)
+func compagni(b: Battaglia) -> Array[Dictionary]:
+	var r: Array[Dictionary] = []
+	for g: GruppoMissione in b.elenco:
+		if g.squadra != b.giocatore.squadra or not g.in_volo:
+			continue
+		for k: int in g.membri.size():
+			var a: Aereo = g.membri[k]
+			if a != b.giocatore and a.tipo == b.giocatore.tipo:
+				r.append({"gruppo": String(g.nome), "posto": k, "abbattuti": vittorie.get(a.id, 0), "vivo": a.vivo,
+					"salvo": not a.vivo and (lanciati.has(a.id) or b.sta_per_lanciarsi(a.id))})
+	return r

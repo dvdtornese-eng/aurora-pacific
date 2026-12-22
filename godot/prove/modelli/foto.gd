@@ -82,6 +82,7 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 			Sessione.un_passo()
 		costo = (Time.get_ticks_usec() - costo) / maxi(1, battaglia.passo_n - passi)
 		Sessione.set_block_signals(false)
+		scena._tempo_che_fa(Sessione.partita)                              # se intanto ha saltato altrove, ora e tempo sono altri
 		Mondo.metti_origine(battaglia.giocatore.pos)
 		scena._allinea()
 		for v: VistaMezzo in scena.viste.values():
@@ -142,6 +143,11 @@ class MandaPilota:
 		var d: ComandiVolo = pilota.decidi(battaglia)
 		c.rollio = d.rollio
 		c.beccheggio = d.beccheggio
+		c.imbardata = d.imbardata
+		c.manetta = d.manetta
+		c.flap = d.flap
+		c.carrello = d.carrello
+		c.ordine = d.ordine
 		c.emergenza = d.emergenza
 		c.freno = d.freno
 		c.fuoco = d.fuoco

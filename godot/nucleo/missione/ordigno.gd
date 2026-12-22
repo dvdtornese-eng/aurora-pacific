@@ -9,7 +9,9 @@ const PESI: Dictionary[StringName, float] = {     ## kg: le giapponesi portano i
 ## i carichi delle missioni: che cosa si stacca a ogni tocco, in ordine
 const CARICHI: Dictionary[StringName, Array] = {
 	&"bomba_800": [&"bomba_800"], &"bomba_250": [&"bomba_250"], &"bomba_1000": [&"bomba_1000"],
-	&"bombe_250_250": [&"bomba_250", &"bomba_250"], &"bombe_500_100_100": [&"bomba_500", &"bomba_100", &"bomba_100"], &"bombe_100_100": [&"bomba_100", &"bomba_100"],
+	&"bombe_250_250": [&"bomba_250", &"bomba_250"], &"bombe_500_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
+	&"bombe_500_100_100": [&"bomba_500", &"bomba_100", &"bomba_100"], &"bombe_100_100": [&"bomba_100", &"bomba_100"],
+	&"bombe_60_x4": [&"bomba_60", &"bomba_60", &"bomba_60", &"bomba_60"],
 	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"],
 }
 ## i siluri: velocità in acqua (m/s: 33,5 nodi il Mk 13 del 1942, 42 il Tipo 91), corsa in m, massima velocità verticale e in avanti

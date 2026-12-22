@@ -55,6 +55,16 @@ static func missione(chiave: String) -> Dictionary:
 	return {"stelle": m.get("stelle", [0, 0, 0]), "volte": m.get("volte", 0), "riuscite": m.get("riuscite", 0), "tempo": m.get("tempo", 0)}
 
 
+## chi volerà col giocatore in questa missione (Compagni.assegna su una copia: non scrive niente)
+static func compagni(dati_missione: Dictionary) -> Array[Dictionary]:
+	return Compagni.assegna(conto().leggi_carriera(), dati_missione)
+
+
+## la squadriglia per il libretto: { vivi, caduti }
+static func squadriglia(parte: String) -> Dictionary:
+	return Compagni.elenco(conto().leggi_carriera(), parte)
+
+
 ## un volo finito: punti, stelle, medaglie, promozione (vedi RegoleCarriera.fine_missione). Con «partita» in `esito`
 ## la stessa partita non si conta due volte
 static func fine_missione(esito: Dictionary) -> Dictionary:

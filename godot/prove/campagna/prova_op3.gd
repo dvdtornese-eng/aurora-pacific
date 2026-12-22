@@ -29,8 +29,10 @@ func prova_quarta_portaerei() -> void:
 ## e si passa accanto per la fotografia: è il gesto della missione
 func prova_incrociatori_in_fuga() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op3-s2", 0.5, 2)
-	for nome: StringName in [&"quella", &"presa", &"si_ferma", &"scatto"]:
+	for nome: StringName in [&"quella", &"si_ferma", &"scatto"]:
 		verifica(b.storia.scattati.has(nome), "l'attacco passa da «%s»" % nome)
+	# le strade sono due: la bomba a segno, oppure le tre bombe in mare e la porta aperta alla coda della formazione
+	verifica(b.storia.scattati.has(&"presa") or b.storia.scattati.has(&"porta_aperta"), "la Mikuma la ferma il giocatore, o chi lui fa passare")
 	verifica(not b.storia.scattati.has(&"infierisce"), "chi smette di sparare non viene sgridato")
 	verifica(b.storia.scattati[&"scatto"] > b.storia.scattati[&"si_ferma"], "la fotografia viene dopo che la nave si è fermata")
 
@@ -70,3 +72,9 @@ static func _verso(rotta: float) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(rotta))
 
 
+## la scorta vista dagli Zero: su otto semi, a bravura 0,5, si vincono tutti. Chi si mette sulla strada dei caccia li fa girare prima
+## che sparino; chi vola dritto li lascia passare tutte e due le volte
+func prova_scorta_su_midway() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op3-g1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mezzo") and b.storia.scattati.has(&"in_mezzo_2"), "li fa girare tutte e due le volte")
+	verifica((b.gruppi[&"guida"].membri[0].danni as Danni).perdita > 0.0, "la guida torna con la sua riga bianca")

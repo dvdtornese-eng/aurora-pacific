@@ -50,6 +50,7 @@ var parti_mancanti: int = 0      ## bit i = la parte i della sagoma è staccata
 var _tempo_critico: float = 0.0
 var _soglia_scoppio: float = 6.0
 var _livello_fumo: int = 0
+var _livello_perdita: int = 0
 var _annunciato: bool = false
 var _t: PackedFloat32Array = PackedFloat32Array()
 
@@ -58,7 +59,7 @@ var _t: PackedFloat32Array = PackedFloat32Array()
 static func prepara(a: Aereo, sagome: Sagome, armi: Armi) -> Danni:
 	var d: Danni = Danni.new()
 	d.sagoma = sagome.di(a.tipo)
-	d.armamento = armi.armamento(a.tipo)
+	d.armamento = armi.armamento(a.tipo, a.versione)
 	var n: int = d.sagoma.quante
 	d.integ.resize(n)
 	d.pieni.resize(n)
@@ -250,7 +251,7 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 				_accendi(a, i, 0.3, eventi)
 		Sagome.Parte.MUNIZIONI:
 			if caso.numero() < 0.06 * n:
-				armamento.lati_fuori |= 2 if lato > 0 else 1
+				armamento.lati_fuori |= 2 if lato > 0 else (1 if lato < 0 else 4)     # 4 = le armi sul muso
 			if caso.numero() < 0.0015 * n * letalita * sconto * (w.danno / 3.2):
 				_accendi(a, i, 0.5, eventi)
 
@@ -355,15 +356,23 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 
 	# carburante
 	var scia: float = 0.0
+	var peggiore: int = 0
 	for i: int in sagoma.quante:
 		if perdite[i] > 0.0:
 			scia += perdite[i]
+			if perdite[i] > perdite[peggiore]:
+				peggiore = i
 			# i serbatoi autosigillanti si richiudono piano
 			if sagoma.autosigillanti:
 				perdite[i] = maxf(0.0, perdite[i] - 0.0004 * dt)
 	# chi è protetto dalla storia perde carburante ma non resta a secco: se no cade lo stesso, un minuto dopo
 	carburante = maxf(minf(carburante, 0.15) if minimo > 0.0 else 0.0, carburante - scia * dt)
 	perdita = clampf(scia / 0.012, 0.0, 1.0) if carburante > 0.0 else 0.0
+	var livello: int = 0 if perdita <= 0.08 else 1 + mini(2, int(perdita * 3.0))
+	if livello != _livello_perdita:
+		_livello_perdita = livello
+		eventi.aggiungi(Eventi.Tipo.PERDITA, a.pos + a.assetto * sagoma.centro(peggiore), a.avanti(), a.vel, a.id, perdita if livello > 0 else 0.0,
+				Sagome.Parte.SERBATOIO, sagoma.lato[peggiore])
 
 	if fuoco > 0.0:
 		_brucia(a, dt, eventi, caso)
@@ -500,12 +509,20 @@ func abbatti(a: Aereo, chi: int, eventi: Eventi) -> void:
 	aggiorna(a, eventi)
 
 
+## la missione buca un serbatoio d'ala: la scia bianca, e il carburante che se ne va (frazione del pieno al secondo)
+func buca(al_secondo: float) -> void:
+	for i: int in sagoma.quante:
+		if sagoma.parte[i] == Sagome.Parte.SERBATOIO and sagoma.lato[i] != 0:
+			perdite[i] = maxf(perdite[i], al_secondo)
+			colpi_presi = maxi(colpi_presi, 1)       # da qui i suoi danni si contano a ogni passo
+			return
+
+
 ## la contraerea: schegge su poche parti a caso
 func schegge(a: Aereo, punti: float, eventi: Eventi, caso: Caso) -> void:
 	if not presente():
 		return
-	colpi_presi += 1
-	ultimo_attaccante = -1
+	colpi_presi += 1                    # chi l'aveva già colpito resta l'ultimo: una scheggia non gli toglie l'abbattimento
 	for k: int in 3:
 		var i: int = mini(sagoma.quante - 1, int(caso.numero() * float(sagoma.quante)))
 		if sagoma.parte[i] == Sagome.Parte.ABITACOLO:
@@ -617,11 +634,18 @@ func aggiorna(a: Aereo, eventi: Eventi) -> void:
 	fiamma = fuoco
 	var bianco: float = 0.0
 	var grigio: float = 0.0
+	var fuma: int = -1                       # la parte da cui esce: il motore messo peggio, o dove brucia
+	var peggio: float = 0.0
 	for k: int in motori.size():
-		if liquido[k] > 0.0:
-			bianco = maxf(bianco, clampf(perdita_liquido[k] * 25.0, 0.0, 0.8))
-		grigio = maxf(grigio, clampf(perdita_olio[k] * 25.0 + calore[k] * 0.6, 0.0, 0.85))
-		grigio = maxf(grigio, (1.0 - frazione(motori[k])) * 0.7)
+		var bia: float = clampf(perdita_liquido[k] * 25.0, 0.0, 0.8) if liquido[k] > 0.0 else 0.0
+		var gri: float = maxf(clampf(perdita_olio[k] * 25.0 + calore[k] * 0.6, 0.0, 0.85), (1.0 - frazione(motori[k])) * 0.7)
+		bianco = maxf(bianco, bia)
+		grigio = maxf(grigio, gri)
+		if maxf(bia, gri) > peggio:
+			peggio = maxf(bia, gri)
+			fuma = motori[k]
+	if fuoco > 0.0:
+		fuma = fuoco_parte
 	fumo = maxf(maxf(bianco, grigio), fuoco)
 	if fuoco > 0.0:
 		colore_fumo = Fumo.NERO
@@ -634,7 +658,8 @@ func aggiorna(a: Aereo, eventi: Eventi) -> void:
 	var livello: int = 0 if fumo <= 0.05 else 1 + mini(2, int(fumo * 3.0))
 	if livello != _livello_fumo:
 		_livello_fumo = livello
-		eventi.aggiungi(Eventi.Tipo.FUMO, a.pos, a.avanti(), a.vel, a.id, fumo, colore_fumo, 0)
+		var dove: Vector3 = a.pos if fuma < 0 else a.pos + a.assetto * sagoma.centro(fuma)
+		eventi.aggiungi(Eventi.Tipo.FUMO, dove, a.avanti(), a.vel, a.id, fumo, colore_fumo, 0 if fuma < 0 else sagoma.lato[fuma])
 
 
 ## urti fra aerei: sfere larghe, poi le parti come segmenti con un raggio, in 4 istanti del passo (moto relativo)
@@ -731,11 +756,11 @@ func _botta(a: Aereo, i: int, punti: float, eventi: Eventi) -> void:
 	colpi_presi += 1
 	var prima: float = integ[i]
 	if sagoma.parte[i] == Sagome.Parte.ABITACOLO:
-		if punti > 200.0:
+		if punti > 200.0 and minimo <= 0.0:
 			piloti_vivi = 0
 			salute_pilota = 0.0
 	else:
-		integ[i] = maxf(0.0, prima - punti)
+		integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti)
 		if prima > 0.0 and integ[i] <= 0.0:
 			_stacca(a, i, eventi)
 	aggiorna(a, eventi)

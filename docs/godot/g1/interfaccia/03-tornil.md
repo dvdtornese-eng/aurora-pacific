@@ -122,6 +122,18 @@ deposito sicuro; le note di versione dichiarano Godot 4.7, **4.8 `[DA VERIFICARE
 `pulisci()` (riga 299) ricostruisce la carriera **da zero**: solo le voci note, numeri interi tra 0 e un tetto, testi senza
 caratteri di controllo né `<>`, date `AAAA-MM-GG`, solo missioni/trofei/medaglie esistenti; stelle azzerate se la prima manca.
 
+### I compagni di squadriglia (`servizi/compagni.gd`)
+
+La carriera del gioco web aveva già `squadra` e `reclute` (`squadriglia.js`): il gioco nuovo usa gli stessi campi, gli stessi nomi e lo
+stesso ordine di arrivo, quindi la squadriglia è una sola nei due giochi. Differenze volute:
+
+- volano al massimo tre compagni, quelli con lo stesso aereo del giocatore; chi comanda la formazione è un personaggio, non un compagno;
+- la sorte la decide il volo (`resoconto()["compagni"]`): paracadute aperto = ferito, salta due voli vinti; chiuso = caduto, resta in memoria;
+- contano solo le missioni vinte: una persa si rigioca con gli stessi uomini;
+- i giapponesi sono un'altra squadriglia, in `godot.giappone` (`squadra`, `reclute`), unita con le stesse regole.
+
+Si vedono nel briefing (obiettivi), nel rapporto finale e nel libretto del pilota. Prove: `prova_compagni`, `prova_menu`, `prova_menu_schermate`.
+
 ### Ritrovare la carriera, e convivenza delle due versioni
 
 Un giocatore di oggi la ritrova entrando con lo stesso account (stesso `app=aurora-pacifico`). La carriera dell'ospite sta solo in memoria.
@@ -175,6 +187,9 @@ e stato della sincronizzazione persistente (`conto`, `giro`, impronta dell'ultim
 
 - Oggi il gioco registra seme e comandi (`registro.js`) ma **non li manda**: il server non rigioca nulla. La verifica è un'intenzione (`sim/numeri.js:1-6`).
 - Finché non c'è, una classifica in rete del Pacifico va presentata come amichevole, non come certificata.
+- **Fatta e accesa** (22/12, scelta di Davide): `SchermoClassifica`, dal libretto del pilota. Un numero per account, i punti di carriera, con le chiamate che il sito
+  ha già (`giochi.punteggio`, `giochi.classifica`): nessuna modifica al sito. Si entra in classifica solo aprendola la prima volta. Provata col sito
+  finto delle prove e con una copia locale del server vero.
 - Per verificare serve rigiocare la simulazione: sull'hosting c'è solo PHP, quindi o un porting in PHP (costo alto, doppia manutenzione)
   o un controllore separato che gira altrove (es. Godot headless in un lavoro pianificato) `[DA PROGETTARE]`.
 - Determinismo in Godot (col thread volo): `float` di GDScript a 64 bit; **niente `Vector3`/`Basis` dentro la simulazione** (32 bit nelle build standard);

@@ -247,22 +247,6 @@ func prova_incendio_serbatoi() -> void:
 	verifica(_danni(a).stato == Danni.Stato.ESPLOSO and not a.vivo, "l'incendio non fa esplodere (%s)" % _danni(a).stato)
 
 
-## chi è protetto dalla storia non cade per i serbatoi bucati; senza protezione resta a secco
-func prova_protetto_non_resta_a_secco() -> void:
-	for protetto: bool in [true, false]:
-		var a: Aereo = _aereo(1, &"a6m", 1, Vector3(0.0, 2000.0, 0.0))
-		var d: Danni = _danni(a)
-		d.minimo = 0.45 if protetto else 0.0
-		var eventi: Eventi = Eventi.new()
-		_concentra(a, d.sagoma.parte.find(Sagome.Parte.SERBATOIO), 3, Vector3.FORWARD, eventi, Caso.new(3))
-		d.fuoco = 0.0                          # si guarda solo la perdita
-		_lungo_passo(a, 300.0, eventi, Caso.new(3))
-		if protetto:
-			verifica(d.carburante >= 0.149 and d.carburante < 0.3, "protetto: perde, ma gliene resta (%.2f)" % d.carburante)
-		else:
-			verifica(d.carburante == 0.0, "non protetto: resta a secco (%.2f)" % d.carburante)
-
-
 func prova_ala_cede_a_6g() -> void:
 	var eventi: Eventi = Eventi.new()
 	var caso: Caso = Caso.new(5)
@@ -333,6 +317,21 @@ func prova_armi_e_mitraglieri() -> void:
 	for k: int in 150:                  # un secondo circa per inquadrarlo, poi una raffica
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti > 3, "il mitragliere di coda tace")
+	# il mitragliere del giocatore non spara a chi nessuno ha ancora riconosciuto; quello di un compagno sa già chi è
+	z.visto_come = &"ignoto"
+	bal.svuota()
+	for k: int in 150:
+		armi.difesa(b17, lista, bal, eventi, DT, caso)
+	verifica(bal.quanti > 3, "il mitragliere di un compagno aspetta il giocatore")
+	b17.giocatore = true
+	bal.svuota()
+	for k: int in 150:
+		armi.difesa(b17, lista, bal, eventi, DT, caso)
+	uguale(bal.quanti, 0, "il mitragliere del giocatore spara a uno che non si sa di chi è")
+	z.visto_come = &""
+	b17.giocatore = false
+	z.pos = Vector3(0.0, 2005.0, 300.0)
+	lista = [b17, z]
 	# e a 300 m, stessa rotta: in venti secondi qualche colpo arriva, ma i più vanno fuori
 	var mondo: MondoSim = MondoSim.new()
 	var munizioni: int = _danni(b17).armamento.torrette[1].colpi
@@ -472,3 +471,35 @@ func prova_costo() -> void:
 	nota("24 aerei e circa %d colpi in volo: %.0f us per passo (balistica + danni), %d a segno in 5 s" % [int(r[3]), r[1], int(r[4])])
 	verifica(r[2] >= 600.0, "meno di 600 colpi in volo")
 	verifica(r[1] < 6000.0, "troppo lento: %.0f us" % r[1])
+
+
+## 22/12: un serbatoio bucato si annuncia una volta sola e lascia la sua riga finché c'è carburante; la missione può bucarlo da sé
+func prova_serbatoio_bucato_dalla_missione() -> void:
+	var eventi: Eventi = Eventi.new()
+	var caso: Caso = Caso.new(5)
+	var a: Aereo = _aereo(1, &"b5n", Aereo.GIAPPONE, Vector3(0.0, 3000.0, 0.0))
+	_lungo_passo(a, 1.0, eventi, caso)
+	uguale(eventi.conta(Eventi.Tipo.PERDITA), 0, "serbatoi sani: nessuna riga")
+	_danni(a).buca(0.002)
+	_lungo_passo(a, 60.0, eventi, caso)
+	uguale(eventi.conta(Eventi.Tipo.PERDITA), 1, "una perdita, un evento")
+	verifica(_danni(a).carburante < 0.9 and _danni(a).carburante > 0.85, "in un minuto se ne va il 12%% (%s)" % _danni(a).carburante)
+	verifica(_danni(a).presente() and _danni(a).fuoco == 0.0, "vola ancora e non brucia")
+	_danni(a).buca(0.02)
+	_lungo_passo(a, 60.0, eventi, caso)
+	uguale(_danni(a).perdita, 0.0, "finito il carburante finisce la riga")
+	uguale(eventi.conta(Eventi.Tipo.PERDITA), 3, "si allarga, poi finisce")
+
+
+## 22/12: chi la storia protegge cadeva lo stesso, senza benzina, un minuto dopo una raffica nei serbatoi
+func prova_chi_e_protetto_non_resta_a_secco() -> void:
+	var eventi: Eventi = Eventi.new()
+	var caso: Caso = Caso.new(5)
+	var a: Aereo = _aereo(1, &"b5n", Aereo.GIAPPONE, Vector3(0.0, 3000.0, 0.0))
+	_danni(a).minimo = 0.4
+	_danni(a).buca(0.03)
+	_lungo_passo(a, 120.0, eventi, caso)
+	verifica(_danni(a).presente() and _danni(a).perdita > 0.9, "perde a fiumi e vola ancora")
+	_danni(a).minimo = 0.0
+	_lungo_passo(a, 20.0, eventi, caso)
+	uguale(_danni(a).carburante, 0.0, "finita la protezione finisce anche il carburante")

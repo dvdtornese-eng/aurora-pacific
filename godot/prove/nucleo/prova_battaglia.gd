@@ -191,6 +191,69 @@ func prova_istantanea_identica() -> void:
 	uguale(c.storia.scattati, b.storia.scattati, "anche la storia")
 
 
+## l'azione «salto» (op2-m1): dopo mezzo secondo di nero il giocatore è altrove, a un'altra ora e con un altro tempo; il resto non si muove
+func prova_salto() -> void:
+	var di_la: Dictionary = {"tipo": "salto", "scritta": "x.scritta", "pos": [24000, 300, -8000], "rotta": 270, "velocita": 95,
+		"area": {"centro": [22000, -8000], "raggio_m": 9000, "tetto_m": 3000}, "ambiente": {"ora": 12.2, "livello": 0.1, "foschia": 0.4}}
+	var b: Battaglia = _apri(_missione([_gruppo("loro", "a6m", "giappone", 1, [0, 3000, -9000], 0, {"tipo": "rotta", "punti": [[0, 3000, -30000]], "poi": "avanti"})], {
+		"ambiente": TERRA.merged({"livello": 2.0, "rovesci": 4}, true), "area": {"centro": [0, 0], "raggio_m": 9000, "tetto_m": 6500, "richiamo": "op3-m1.radio.torna"},
+		"inneschi": [{"id": "via", "se": {"tipo": "tempo", "secondi": 2}, "allora": [di_la]}]}))
+	var e: Array[Evento] = _vola(b, 1.0)
+	var prima: Battaglia = b.istantanea() as Battaglia
+	e = _vola(b, 1.3)
+	uguale(_quanti(e, Evento.Tipo.SALTO), 1, "si annuncia, e la scena ha il tempo di farsi nera")
+	verifica(b.giocatore.pos.x < 100.0, "intanto è ancora di qua")
+	var nemico: Vector3 = b.gruppi[&"loro"].membri[0].pos
+	e = _vola(b, 0.5)
+	uguale(_quanti(e, Evento.Tipo.SALTO, &"x.scritta"), 1, "poi succede, una volta sola")
+	verifica(b.giocatore.pos.distance_to(Vector3(24000, 300, -8000)) < 60.0, "il giocatore è di là: %s" % b.giocatore.pos)
+	verifica(b.giocatore.vel.normalized().dot(Vector3.LEFT) > 0.99 and absf(b.giocatore.vel.length() - 95.0) < 6.0, "sulla sua rotta, alla sua velocità: %s" % b.giocatore.vel)
+	verifica(b.gruppi[&"loro"].membri[0].pos.distance_to(nemico) < 100.0, "gli altri restano dove sono")
+	uguale([b.ambiente["ora"], b.mondo.livello, b.ambiente["mappa"], b.ambiente.has("rovesci")], [12.2, 0.1, "mare", false], "ora e tempo nuovi, stessa mappa, i rovesci restano di là")
+	e = _vola(b, 25.0)
+	verifica(b.giocatore.pos.x < 23000.0 and b.giocatore.vivo and _quanti(e, Evento.Tipo.RADIO) == 0, "vola dritto e nessuno lo richiama: l'area è quella nuova")
+	uguale(prima.mondo.livello, 2.0, "il ritratto fatto prima ha ancora il suo tempo")
+	var dopo: Battaglia = b.istantanea() as Battaglia
+	_vola(b, 5.0)
+	_vola(dopo, 5.0)
+	uguale(_impronta(dopo), _impronta(b), "ripreso dopo il salto va avanti uguale")
+	_vola(prima, 1.3 + 0.5 + 25.0 + 5.0)
+	uguale(_impronta(prima), _impronta(b), "ripreso prima del salto lo rifà uguale")
+
+
+## chi salta dal ponte di una portaerei si ritrova in volo, con le ruote dentro
+func prova_salto_dal_ponte() -> void:
+	for volo: String in ["arcade", "realistica"]:
+		var m: Dictionary = _missione([], {"volo": {"profilo": volo}, "navi": [{"id": "hornet", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 90, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}],
+			"inneschi": [{"id": "via", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "salto", "scritta": "x.scritta", "pos": [9000, 500, 0], "rotta": 90, "velocita": 100}]}]})
+		(m["giocatore"] as Dictionary).erase("pos")
+		(m["giocatore"] as Dictionary).erase("rotta")
+		m["giocatore"]["sul_ponte"] = {"nave": "hornet", "posto": 2}
+		var b: Battaglia = _apri(m)
+		verifica(b.giocatore.a_terra, "%s: comincia sul ponte" % volo)
+		_vola(b, 6.0)
+		verifica(b.giocatore.vivo and not b.giocatore.a_terra and b.giocatore.pos.x > 9250.0 and b.giocatore.pos.y > 300.0, "%s: vola di là (%s)" % [volo, b.giocatore.pos])
+		uguale(b.giocatore.carrello, 0.0, "%s: con le ruote dentro" % volo)
+
+
+## il B-25 porta quattro bombe da 500 libbre: ogni tocco ne lascia una, e scoppiano tutte
+func prova_quattro_bombe() -> void:
+	var m: Dictionary = _missione([])
+	m["giocatore"]["carico"] = "bombe_500_x4"
+	m["giocatore"]["pos"] = [0, 600, 0]
+	var b: Battaglia = _apri(m)
+	uguale(b.giocatore.carico_rimasto, 4, "quattro sotto l'aereo")
+	var c: ComandiVolo = ComandiVolo.new()
+	var e: Array[Evento] = []
+	for i: int in 1200:
+		c.sgancio = i < 300 and i % 60 < 10
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+		e.append_array(b.eventi)
+	uguale([_quanti(e, Evento.Tipo.SGANCIO), _quanti(e, Evento.Tipo.SCOPPIO_BOMBA), b.giocatore.carico_rimasto], [4, 4, 0], "quattro tocchi, quattro scoppi, il quinto tocco non fa niente")
+
+
 ## il carrello si muove col tempo del suo aereo: fino ad allora non è né fuori né dentro (op1-s1: le ruote giù fermano la contraerea amica)
 func prova_condizioni_carrello_e_a_terra() -> void:
 	var b: Battaglia = _apri(_missione([], {"punti": {"pista": [0, 0, 0]}}))

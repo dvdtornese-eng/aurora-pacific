@@ -1,0 +1,15 @@
+{
+ "passi": [
+  {"finche": "lancia_1", "fai": "vai", "dove": "pista", "quota": 450},
+  {"dopo": "lancia_1", "finche": "deciso_1", "fai": "caccia", "chi": ["gatti_1"]},
+  {"finche": "lancia_2", "fai": "vai", "dove": "pista", "quota": 450},
+  {"dopo": "lancia_2", "finche": "deciso_2", "fai": "caccia", "chi": ["gatti_2"]},
+  {"finche": "lancia_3", "fai": "vai", "dove": "pista", "quota": 450},
+  {"dopo": "lancia_3", "finche": "deciso_3", "fai": "caccia", "chi": ["gatti_3"]},
+  {"finche": "lancia_4", "fai": "vai", "dove": "pista", "quota": 450},
+  {"dopo": "lancia_4", "finche": "lancia_5", "fai": "caccia", "chi": ["gatti_4"]},
+  {"dopo": "lancia_5", "finche": "deciso_5", "fai": "caccia", "chi": ["gatti_5"]},
+  {"finche": "deciso_4", "fai": "caccia", "chi": ["gatti_4"]},
+  {"fai": "vai", "dove": "pista", "quota": 450}
+ ]
+}

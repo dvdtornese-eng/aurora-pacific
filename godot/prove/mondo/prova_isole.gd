@@ -195,14 +195,17 @@ func prova_piante_solo_dove_possono_stare() -> void:
 
 ## erba e sassi stanno a quadrati di più celle (un nodo costa quanto cento piante): pochi nodi, e ogni pianta al suo posto
 func prova_piante_in_pochi_nodi() -> void:
-	var tetti: Dictionary[String, int] = {"high": 1400, "mobile": 1300}
+	var tetti: Dictionary[String, int] = {"high": 1850, "mobile": 1000}
 	for profilo: String in tetti:
-		var piante := _monta(profilo).find_children("*", "PianteIsole", true, false)[0] as PianteIsole
-		var nodi: int = 0
-		for f: Node in piante.get_children():
-			nodi += 0 if f.is_queued_for_deletion() else 1
-		verifica(nodi < tetti[profilo], "%s: le piante di Midway stanno in %d nodi (tetto %d)" % [profilo, nodi, tetti[profilo]])
-		nota("Midway %s: piante in %d nodi" % [profilo, nodi])
+		for mappa: StringName in [&"midway", &"wake", &"roi"]:
+			var isole: Isole = _monta(profilo)
+			isole.imposta_mappa(mappa)
+			var delle_isole := isole.find_children("*", "PianteIsole", true, false)[-1] as PianteIsole
+			var nodi: int = 0
+			for f: Node in delle_isole.get_children():
+				nodi += 0 if f.is_queued_for_deletion() else 1
+			verifica(nodi > 100 and nodi < tetti[profilo], "%s: le piante di %s stanno in %d nodi (tetto %d)" % [profilo, mappa, nodi, tetti[profilo]])
+			nota("%s %s: piante in %d nodi" % [mappa, profilo, nodi])
 	# i posti dopo aver unito le celle (senza finestra il MultiMesh non restituisce i suoi dati: si guardano le righe)
 	var piante := _monta().find_children("*", "PianteIsole", true, false)[0] as PianteIsole
 	for specie: int in PianteIsole.CELLE_UNITE:
@@ -565,3 +568,13 @@ func prova_il_browser_usa_le_misure_del_telefono() -> void:
 	uguale(lontani, 1, "gli alberi lontani sono un ordine solo")
 	verifica(alberi > 1000, "e ci sono tutti (%d)" % alberi)
 	isole.queue_free()
+
+
+## nel browser le quote arrivano col pacchetto della mappa: prima di allora il menu fa già una partita di prova per contare i mezzi, e
+## ogni aereo che chiedeva la quota del suolo leggeva fuori da un elenco vuoto
+func prova_senza_quote_e_mare_aperto() -> void:
+	verifica(GrigliaQuote.di_mappa({"file": "non-ancora-arrivata.bin"}) == null, "una mappa non ancora scaricata non dà una griglia vuota")
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mappe/midway.json"))
+	var una: GrigliaQuote = GrigliaQuote.di_mappa(m)
+	uguale(GrigliaQuote.di_mappa(m), una, "la seconda richiesta riceve la stessa griglia, non un'altra copia")
+	uguale(una.byte.size(), una.nx * una.nz * 2, "due byte per campione")

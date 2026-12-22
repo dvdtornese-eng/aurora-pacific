@@ -5,6 +5,7 @@ extends Mezzo
 
 const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIFICARE]
 const RAGGIO_SCOPPIO: float = 26.0  ## m: entro qui le schegge fanno danno [scelta di gioco]
+const VOLA_PER: float = 1.8         ## quante volte il tempo che ci metterebbe senza l'aria: così il proiettile arriva alla portata dichiarata
 const SALVA: float = 1.7            ## s fra una salva e la successiva della batteria [scelta di gioco]
 
 ## le batterie che tirano proiettili veri, con l'arma di dati/armi che le rappresenta; le altre sono cannoni a tempo
@@ -93,7 +94,7 @@ func _mitraglia(a: Aereo, b: Battaglia) -> void:
 	var bocca: Vector3 = pos + Vector3(0.0, 1.6, 0.0)
 	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, a.pos, a.vel, Vector3.ZERO, w), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0
-	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, squadra, traccia):
+	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, -1 if a_tutti else squadra, traccia, portata / w.velocita * VOLA_PER):
 		var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, id)
 		e.nome = w.chiave
 		e.verso = v

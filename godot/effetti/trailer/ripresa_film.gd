@@ -298,6 +298,7 @@ func _contraerea(s: Dictionary) -> void:
 # --- la camera ------------------------------------------------------------------------------------------------------------
 ## { "chi": id a cui è attaccata, 0 = ferma nel mondo      "telaio": "rotta" (orizzonte dritto) | "aereo" (si inclina con lui)
 ##   "da": dove sta, nel tempo, metri nel telaio (o nel mondo se è ferma; con "vicino_a" e "vicino_quando" parte da dov'è un aereo a quel secondo)
+##   "dagli_occhi": true = "da" e "guarda" partono dagli occhi del pilota, che ogni modello ha nel suo punto, e non dal centro dell'aereo
 ##   "guarda_chi": id, 0 = un punto del mondo      "guarda": punto guardato nel tempo, nel telaio di chi si guarda
 ##   "campo": gradi in verticale nel tempo   "rollio": gradi   "morbida": s, il peso della camera   "mano": 0..1   "scosse": [[s, forza], …] }
 
@@ -340,11 +341,16 @@ func _telaio(chi: int, quale: String, t: float) -> Basis:
 	return attori[chi].assetto(t) if quale == "aereo" else attori[chi].volo.rotta(t - attori[chi].ritardo)
 
 
+func _occhi(chi: int) -> Vector3:
+	var occhi: Array = SchedaMezzo.di(attori[chi].tipo).punti.get(&"occhi", []) if _camera.get("dagli_occhi", false) else []
+	return occhi[0] if not occhi.is_empty() else Vector3.ZERO
+
+
 func _voluta(t: float) -> Vector3:
 	var p: Vector3 = VoloFilm.punto_nel_tempo(_camera["da"], t)
 	var chi: int = int(_camera.get("chi", 0))
 	if chi > 0:
-		return attori[chi].pos(t) + _telaio(chi, _camera.get("telaio", "rotta"), t) * p
+		return attori[chi].pos(t) + _telaio(chi, _camera.get("telaio", "rotta"), t) * (p + _occhi(chi))
 	if _camera.has("vicino_a"):
 		var q: float = float(_camera.get("vicino_quando", 0.0))
 		return attori[int(_camera["vicino_a"])].pos(q) + attori[int(_camera["vicino_a"])].volo.rotta(q) * p
@@ -356,7 +362,7 @@ func _guardata(t: float) -> Vector3:
 	var chi: int = int(_camera.get("guarda_chi", _camera.get("chi", 0)))
 	if scafi.has(chi):
 		return scafi[chi].posa(t) * p
-	return attori[chi].pos(t) + _telaio(chi, _camera.get("guarda_telaio", _camera.get("telaio", "rotta")), t) * p if chi > 0 else p
+	return attori[chi].pos(t) + _telaio(chi, _camera.get("guarda_telaio", _camera.get("telaio", "rotta")), t) * (p + _occhi(chi)) if chi > 0 else p
 
 
 ## dove sta la camera al secondo t, in coordinate vere, col tremito della mano e delle scosse

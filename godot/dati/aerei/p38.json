@@ -138,24 +138,7 @@
    {"parte": "timone", "lato": 1, "forma": "scatola", "c": [2.39, 0.85, 6.989], "meta": [0.06, 0.7, 0.224]},
    {"parte": "radiatore", "lato": -1, "forma": "scatola", "c": [-2.75, 0.0, 3.489], "meta": [0.25, 0.25, 0.7]},
    {"parte": "radiatore", "lato": 1, "forma": "scatola", "c": [2.75, 0.0, 3.489], "meta": [0.25, 0.25, 0.7]},
-   {
-    "parte": "munizioni",
-    "lato": -1,
-    "forma": "scatola",
-    "c": [-0.45, -0.103, 0.12],
-    "meta": [0.35, 0.09, 0.345],
-    "x": [0.998, -0.07, 0.0],
-    "y": [0.07, 0.998, 0.0]
-   },
-   {
-    "parte": "munizioni",
-    "lato": 1,
-    "forma": "scatola",
-    "c": [0.45, -0.103, 0.12],
-    "meta": [0.35, 0.09, 0.345],
-    "x": [0.998, 0.07, 0.0],
-    "y": [-0.07, 0.998, 0.0]
-   }
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.05, -2.2], "meta": [0.3, 0.2, 0.4]}
   ],
   "origine": {"muso_z": -4.21, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
