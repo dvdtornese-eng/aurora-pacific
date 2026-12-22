@@ -1,0 +1,73 @@
+class_name GrigliaQuote
+extends RefCounted
+## Una mappa di quote (contratto, sezione 6): interi a 16 bit senza segno, righe da nord a sud, byte basso prima. Il
+## campione (i, j) sta in x0 + (i + 0,5) * passo: la lettura è la stessa che fa la scheda grafica su una texture.
+
+var x0: float
+var z0: float
+var passo: float
+var nx: int
+var nz: int
+var quota_min: float
+var quota_max: float
+var byte: PackedByteArray
+
+
+func _init(x: float, z: float, ogni: float, colonne: int, righe: int, minima: float, massima: float, dati: PackedByteArray) -> void:
+	x0 = x
+	z0 = z
+	passo = ogni
+	nx = colonne
+	nz = righe
+	quota_min = minima
+	quota_max = massima
+	byte = dati
+
+
+## i file del dettaglio sono compressi con gzip (il nome resta .bin: l'esportazione include solo quelli)
+static func apri_gz(via: String) -> PackedByteArray:
+	return FileAccess.get_file_as_bytes(via).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+
+
+func contiene(x: float, z: float) -> bool:
+	return x >= x0 and z >= z0 and x < x0 + nx * passo and z < z0 + nz * passo
+
+
+## rettangolo in metri: x0, z0, largo, lungo
+func rettangolo() -> Vector4:
+	return Vector4(x0, z0, nx * passo, nz * passo)
+
+
+func texture() -> ImageTexture:
+	return ImageTexture.create_from_image(Image.create_from_data(nx, nz, false, Image.FORMAT_R16, byte))
+
+
+## quota in metri, interpolata; fuori dal rettangolo è la quota minima (mare aperto)
+func quota(x: float, z: float) -> float:
+	if not contiene(x, z):
+		return quota_min
+	var u: float = clampf((x - x0) / passo - 0.5, 0.0, nx - 1.001)
+	var v: float = clampf((z - z0) / passo - 0.5, 0.0, nz - 1.001)
+	var i: int = int(u)
+	var j: int = int(v)
+	var o: int = (j * nx + i) * 2
+	var a: float = lerpf(byte.decode_u16(o), byte.decode_u16(o + 2), u - i)
+	var b: float = lerpf(byte.decode_u16(o + nx * 2), byte.decode_u16(o + nx * 2 + 2), u - i)
+	return lerpf(quota_min, quota_max, lerpf(a, b, v - j) / 65535.0)
+
+
+## quota più bassa e più alta dentro un quadrato, a campioni: per scartare il mare e fare le scatole delle piastrelle
+func estremi(x: float, z: float, lungo: float) -> Vector2:
+	var salto: float = maxf(lungo / 24.0, passo)
+	var basso: float = quota_max
+	var alto: float = quota_min
+	var pz: float = z
+	while pz <= z + lungo + 0.1:
+		var px: float = x
+		while px <= x + lungo + 0.1:
+			var q: float = quota(px, pz)
+			basso = minf(basso, q)
+			alto = maxf(alto, q)
+			px += salto
+		pz += salto
+	return Vector2(basso, alto)

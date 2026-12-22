@@ -30,7 +30,7 @@ const peggio = (...e) => (e.includes(1) ? 1 : e.find((x) => x) ?? 0);
 
 async function controprove() {
   const env = { ...process.env, GODOT: trovaGodot() };
-  const prove = ['prova-motore.mjs', 'controlli/prova-controlli.mjs', 'immagini/prova-immagini.mjs', 'prestazioni/prova-prestazioni.mjs', 'registro/prova-registro.mjs'];
+  const prove = ['prova-motore.mjs', 'controlli/prova-controlli.mjs', 'immagini/prova-immagini.mjs', 'prestazioni/prova-prestazioni.mjs', 'registro/prova-registro.mjs', 'piattaforme/prova-piattaforme.mjs'];
   return peggio(...await inParallelo(prove, 3, async (f) => {
     const r = await lancia([process.execPath, path.join(QUI, f)], { env, limite: 420000 });
     console.log(`\n— ${f}: ${r.stato === 0 ? 'bene' : 'MALE'}\n${r.testo.trim()}`);

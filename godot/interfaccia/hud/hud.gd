@@ -9,7 +9,7 @@ const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Leva := preload("res://interfaccia/hud/leva.gd")
 const Strumento := preload("res://interfaccia/hud/strumento.gd")
 const Contatori := preload("res://interfaccia/hud/contatori.gd")
-const Danni := preload("res://interfaccia/hud/danni.gd")
+const PezzoDanni := preload("res://interfaccia/hud/danni.gd")
 const Minimappa := preload("res://interfaccia/hud/minimappa.gd")
 const Radio := preload("res://interfaccia/hud/radio.gd")
 const Spia := preload("res://interfaccia/hud/spia.gd")
@@ -47,7 +47,7 @@ var kmh: Strumento
 var motore: Strumento
 var quota: Strumento
 var contatori: Contatori
-var danni: Danni
+var danni: PezzoDanni
 var carta: Minimappa
 var radio: Radio
 var spia: Spia
@@ -82,7 +82,7 @@ func _ready() -> void:
 	quota = _nuovo(Strumento, "Quota") as Strumento
 	quota.tipo = &"alt"
 	contatori = _nuovo(Contatori, "Contatori") as Contatori
-	danni = _nuovo(Danni, "Danni") as Danni
+	danni = _nuovo(PezzoDanni, "Danni") as PezzoDanni
 	danni.visible = false
 	carta = _nuovo(Minimappa, "Carta") as Minimappa
 	radio = _nuovo(Radio, "Radio") as Radio
@@ -129,12 +129,9 @@ func pulsante_interfaccia(p: Vector2) -> StringName:
 func _margini() -> Array[float]:
 	if not sicura_prova.is_empty():
 		return sicura_prova
-	if not OS.has_feature("mobile"):
-		return [0.0, 0.0, 0.0, 0.0]
-	var finestra: Vector2 = Vector2(DisplayServer.window_get_size())
-	var r: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-	var u: float = get_viewport_rect().size.x / maxf(1.0, finestra.x) / k
-	return [r.position.y * u, (finestra.x - r.end.x) * u, (finestra.y - r.end.y) * u, r.position.x * u]
+	var u: float = get_viewport_rect().size.x / maxf(1.0, get_window().size.x) / k     # da pixel della finestra a punti
+	var m: Vector4 = Schermo.margini(get_window()) * u
+	return [m.y, m.z, m.w, m.x]
 
 
 func _posto(n: Control, r: Rect2, specchia: bool = false) -> void:

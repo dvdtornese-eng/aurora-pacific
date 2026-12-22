@@ -58,6 +58,19 @@
   "op3-m1.radio.due_giu": { "voce": "quattro", "en": "Red Two is hit! Red Two is going down!", "it": "Hanno preso il Due! Il Due va giù!" },
   "op3-m1.radio.torna": { "voce": "capo", "en": "Red Two, you're too far out. Come back to the atoll.", "it": "Due, sei troppo lontano. Torna verso l'atollo." },
 
+  "op3-m1.debriefing.vittoria": { "voce": "capo", "frasi": [
+   { "en": "Good work up there. You broke up their attack.", "it": "Ottimo lavoro lassù. Avete spezzato il loro attacco." },
+   { "en": "The squadron went up against a much larger force. Only ten fighters came back, and just two of them can still fly.", "it": "La squadriglia ha affrontato una forza molto superiore. Sono rientrati solo dieci caccia, e appena due possono ancora volare." },
+   { "en": "The base was hit hard, but it is still in business.", "it": "La base è stata colpita duramente, ma funziona ancora." },
+   { "en": "Most of our fighters this morning were old Buffalos, outclassed by the Zero.", "it": "La maggior parte dei nostri caccia, stamattina, erano vecchi Buffalo, superati dagli Zero." },
+   { "en": "Get some rest. This day isn't over.", "it": "Riposatevi. La giornata non è finita." } ] },
+  "op3-m1.debriefing.sconfitta": { "voce": "capo", "frasi": [
+   { "en": "The bombers got through, and the base paid for it.", "it": "I bombardieri sono passati, e la base l'ha pagata cara." },
+   { "en": "The squadron went up against a much larger force. Only ten fighters came back, and just two of them can still fly.", "it": "La squadriglia ha affrontato una forza molto superiore. Sono rientrati solo dieci caccia, e appena due possono ancora volare." },
+   { "en": "The base was hit hard, but it is still in business.", "it": "La base è stata colpita duramente, ma funziona ancora." },
+   { "en": "Most of our fighters this morning were old Buffalos, outclassed by the Zero.", "it": "La maggior parte dei nostri caccia, stamattina, erano vecchi Buffalo, superati dagli Zero." },
+   { "en": "Learn from it. Next time, go for the bombers first.", "it": "Fatene tesoro. La prossima volta, prima i bombardieri." } ] },
+
   "op3-m1.fine.vittoria": { "en": "Midway held", "it": "Midway ha resistito" },
   "op3-m1.fine.sconfitta": { "en": "The base is out of action", "it": "La base è fuori combattimento" },
   "op3-m1.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },

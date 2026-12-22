@@ -9,6 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -47,6 +48,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   function voce(genere, v, dove, navale) {
     const def = FORMATO[genere][v?.tipo];
     if (!def) return no(dove, `«${v?.tipo}» non è fra ${genere}`);
+    if ((VERSIONE[def.dal] ?? 1) > m.formato) no(dove, `«${v.tipo}» c'è dal formato ${VERSIONE[def.dal]}, la missione dichiara il ${m.formato}`);
     const campi = new Map(Object.entries(def.campi).map(([k, t]) => [k.replace('?', ''), { t, facoltativo: k.endsWith('?') }]));
     for (const k of Object.keys(v)) if (k !== 'tipo' && !campi.has(k)) no(dove, `${v.tipo}: campo «${k}» sconosciuto`);
     for (const [k, { t, facoltativo }] of campi) {
@@ -98,6 +100,9 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const b of m.bersagli) dentro(b.pos, b.id);
   for (const c of m.contraerea) if (c.nave ? !navi.has(c.nave) || c.pos : !c.pos) no(c.id, 'una batteria sta su una nave che esiste o in un posto a terra'); else if (c.pos) dentro(c.pos, c.id);
   for (const c of m.contraerea) if (c.spara_a_tutti !== undefined && c.spara_a_tutti !== true) no(c.id, '«spara_a_tutti» è vero oppure non c\'è');
+  const nuovi = [m.giocatore.armi_cariche, m.ambiente.suolo_m, ...m.bersagli.map(b => b.raffiche_per_cadere), ...m.contraerea.map(c => c.spara_a_tutti)];
+  if (m.formato < 3 && nuovi.some(x => x !== undefined)) no('formato', 'usa campi nati con il formato 3');
+  if (!(Number.isInteger(m.formato) && m.formato >= 1 && m.formato <= FORMATO.versione)) no('formato', `versione ${m.formato} sconosciuta`);
   for (const id of navi.keys()) if (gruppi.has(id) || bersagli.has(id)) no('nomi', `«${id}» è usato due volte`);
   if (gruppi.size !== m.gruppi.length + 1 || inneschi.size !== m.inneschi.length || obiettivi.size !== m.obiettivi.length || bersagli.size !== m.bersagli.length) no('nomi', 'un id è ripetuto');
 

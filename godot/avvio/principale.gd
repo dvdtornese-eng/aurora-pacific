@@ -82,6 +82,8 @@ func vai(nome: StringName) -> void:
 	Sessione.chiudi()
 	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
 	scena = nome
+	if nome == &"volo":
+		(attuale as ScenaVolo).missione = missione
 	if attuale.has_signal(&"chiede"):
 		attuale.connect(&"chiede", _chiede)
 	add_child(attuale)

@@ -45,6 +45,11 @@ ${guasto ? `	_tasto("Piccolo", Rect2(420, 200, 20, 20))
 	niente.queue_free()
 ` : ''}
 
+func _process(_delta: float) -> void:
+	# il disegno pesa sempre, gli script solo nel progetto guasto: la misura deve distinguerli
+	OS.delay_usec(${guasto ? 25000 : 100})
+
+
 func _tasto(nome: String, r: Rect2) -> void:
 	var b: Button = Button.new()
 	b.name = nome
@@ -87,6 +92,9 @@ const [sano, guasto] = await Promise.all([giro(nomi[0], false), giro(nomi[1], tr
 controllo(sano.r.stato === 0 && sano.rapporto?.finito, 'progetto sano: verde', sano.r.testo.slice(-1500));
 controllo(sano.foto('apertura') && sano.foto('tocco'), 'progetto sano: le foto ci sono');
 controllo(sano.rapporto?.tappe[0].audio_db > -20, 'progetto sano: il suono si sente', sano.rapporto?.tappe[0].audio_db);
+const script = (g) => g.rapporto?.tappe[0].script_ms;
+controllo(script(sano) < 5, 'progetto sano: il disegno non conta come tempo degli script', `${script(sano)} ms`);
+controllo(script(guasto) >= 25 && script(guasto) < 40, 'script lento → misurato', `${script(guasto)} ms`);
 controllo(guasto.r.stato === 1, 'progetto guasto: esce con 1', `${guasto.r.stato} ${guasto.r.testo.slice(-800)}`);
 const testi = (guasto.rapporto?.errori || []).map((e) => `[${e.tipo}] ${e.testo}`).join('\n');
 for (const [re, cosa] of [

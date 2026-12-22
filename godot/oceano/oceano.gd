@@ -7,9 +7,13 @@ extends Node3D
 const GONNA_FINO_A := 52000.0
 const ALTEZZA_BOX := 24.0
 const SHADER := preload("res://oceano/mare.gdshader")
+const TRAMA_SCHIUMA := preload("res://oceano/dati/schiuma.png")
 
-## quante navi hanno la scia insieme (come SCAFI_MAX in scie.gdshaderinc)
+## quante navi hanno la scia insieme (come SCAFI_MAX in scie.gdshaderinc) e quanto è lunga la scia al più
 const SCAFI := 8
+const FINE_SCIA := 2400.0
+## di quanto si allarga il riquadro di una scia curva, per i bracci della V
+const MARGINE_SCIA := 340.0
 
 var _camera: Camera3D
 var _scena: ScenaVolo
@@ -24,9 +28,11 @@ var _m: int = 32
 var _n_anelli: int = 7
 var _scafi_max: int = 8
 var _scafi: Array[Dictionary] = []
+var _rotte: Dictionary[int, RottaNave] = {}      # per nodo: la rotta recente, per la scia in virata
 var _fondale_vecchio: Texture = null
 var _fondale: Image = null
-# il rettangolo e le quote della mappa sono quelli del patto (project.godot); rileggerli dal motore a gioco acceso costa troppo
+var _barriera: ImageTexture = null
+# il rettangolo e le quote della mappa: dal pezzo «isole» se li pubblica, altrimenti dal progetto
 var _fondale_rett: Vector4 = ProjectSettings.get_setting("shader_globals/fondale_rettangolo")["value"]
 var _fondale_quote: Vector2 = ProjectSettings.get_setting("shader_globals/fondale_quote")["value"]
 
@@ -56,6 +62,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		m.set_shader_parameter(&"tre_cascate", p.mare_cascate >= 3)
 		m.set_shader_parameter(&"caustiche_accese", p.mare_caustiche)
 		m.set_shader_parameter(&"schiuma_accesa", p.mare_schiuma)
+		m.set_shader_parameter(&"leggero", p.renderer == &"mobile")
 
 
 func _prepara(cascate: int, passo: float, anelli: int) -> void:
@@ -98,6 +105,7 @@ func _materiale(morfa: bool) -> ShaderMaterial:
 		&"smax_calmo": d.smax[0], &"smax_agitato": d.smax[1], &"m2_calmo": d.m2[0], &"m2_agitato": d.m2[1],
 		&"altezza_significativa": d.hs, &"morfa": morfa,
 		&"maglia_passo": _passo, &"maglia_m": float(_m), &"maglia_raggio": _raggio(),
+		&"schiuma_trama": TRAMA_SCHIUMA, &"barriera_mappa": _barriera,
 	}
 	for k: StringName in valori:
 		m.set_shader_parameter(k, valori[k])
@@ -118,10 +126,20 @@ func _istanza(mesh: ArrayMesh, mat: ShaderMaterial) -> MeshInstance3D:
 
 
 ## una nave fuori dalla partita (foto, hangar, menu). Con `galleggia` il mare la fa anche salire e scendere: mai per le navi
-## della partita, la loro posa la decide la simulazione
-func aggiungi_scafo(nodo: Node3D, lungo: float, largo: float, nodi: float, galleggia: bool = false) -> void:
+## della partita, la loro posa la decide la simulazione. Con `virata_gradi_s` (positiva a dritta) la scia nasce già curva
+func aggiungi_scafo(nodo: Node3D, lungo: float, largo: float, nodi: float, galleggia: bool = false, virata_gradi_s: float = 0.0) -> void:
 	_scafi.append({"nodo": nodo, "lungo": lungo, "largo": largo, "ms": nodi * 0.5144, "quota": nodo.position.y, "galleggia": galleggia})
+	if virata_gradi_s != 0.0:
+		var p: Vector3 = Mondo.in_simulazione(nodo.global_position)
+		_rotta(nodo).arco(Vector2(p.x, p.z), _prua(nodo), nodi * 0.5144, deg_to_rad(virata_gradi_s), Mondo.tempo)
 	_aggiorna_scafi()
+
+
+func _rotta(nodo: Node3D) -> RottaNave:
+	var id: int = nodo.get_instance_id()
+	if not _rotte.has(id):
+		_rotte[id] = RottaNave.new()
+	return _rotte[id]
 
 
 func _process(_delta: float) -> void:
@@ -132,7 +150,48 @@ func _process(_delta: float) -> void:
 		if _camera == null:
 			return
 	_segui(_camera.global_position)
+	_segui_fondale()
 	_aggiorna_scafi()
+
+
+## la mappa delle isole cambia con la missione: quando cambia si rifanno la copia per il processore e la barriera
+func _segui_fondale() -> void:
+	var rett: Vector4 = _fondale_rett
+	var quote: Vector2 = _fondale_quote
+	var isole: Node = _pezzo_isole()
+	if isole != null:
+		if isole.get(&"fondale_rettangolo") is Vector4:
+			rett = isole.get(&"fondale_rettangolo")
+		if isole.get(&"fondale_quote") is Vector2:
+			quote = isole.get(&"fondale_quote")
+	var mappa: Texture = Mondo._mappe.get(&"fondale_mappa")
+	if mappa == _fondale_vecchio and rett == _fondale_rett and quote == _fondale_quote:
+		return
+	_fondale_vecchio = mappa
+	_fondale_rett = rett
+	_fondale_quote = quote
+	_fondale = null
+	_barriera = null
+	# senza isole resta la tinta 4×4 di partenza: niente da copiare
+	if mappa is Texture2D and (mappa as Texture2D).get_width() > 8:
+		_fondale = (mappa as Texture2D).get_image()
+		if _fondale.is_compressed():
+			_fondale.decompress()
+		# serve solo la quota: si tiene un canale solo (un quarto della memoria)
+		_fondale.convert(Image.FORMAT_RH)
+		_barriera = ImageTexture.create_from_image(MappaBarriera.calcola(_fondale, quote, rett.z))
+	for m: ShaderMaterial in [_mat, _mat_gonna]:
+		m.set_shader_parameter(&"barriera_mappa", _barriera)
+
+
+## il pezzo «isole»: lo dà la scena di volo; nelle scene di prova è un fratello
+func _pezzo_isole() -> Node:
+	if _scena != null:
+		return _scena.pezzi.get(&"isole")
+	for n: Node in get_parent().get_children():
+		if n.get(&"fondale_rettangolo") is Vector4:
+			return n
+	return null
 
 
 ## ogni anello scatta di due delle sue celle; il buco cade dove sta l'anello dentro
@@ -151,44 +210,92 @@ func _segui(c: Vector3) -> void:
 
 func _aggiorna_scafi() -> void:
 	_scafi = _scafi.filter(func(s: Dictionary) -> bool: return is_instance_valid(s["nodo"]) and not (s["nodo"] as Node).is_queued_for_deletion())
-	# x, z veri, direzione della prua; lunghezza, larghezza, velocità; quanto dista dalla camera
-	var tutti: Array[Array] = []
+	# per ogni nave: posto e prua, misure, rotta; quanto dista dalla camera
+	var tutti: Array[Dictionary] = []
 	for s: Dictionary in _scafi:
 		var nodo: Node3D = s["nodo"]
 		var dir: Vector2 = _prua(nodo)
 		var p: Vector3 = Mondo.in_simulazione(nodo.global_position)
 		if s["galleggia"]:
 			_galleggia(s, Vector2(p.x, p.z), dir)
-		_segna(tutti, p, dir, Vector4(s["lungo"], s["largo"], s["ms"], 0.0))
+		_segna(tutti, nodo, p, dir, Vector3(s["lungo"], s["largo"], s["ms"]))
 	if _scena != null:
 		for v: VistaMezzo in _scena.viste.values():
 			var nave := v.mezzo as Nave
 			if nave != null and nave.allagamento < 0.9:
 				var m: Vector3 = v.misure()
-				_segna(tutti, Mondo.in_simulazione(v.global_position), _prua(v), Vector4(m.z, m.x, Vector2(nave.vel.x, nave.vel.z).length(), 0.0))
-	tutti.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
+				_segna(tutti, v, Mondo.in_simulazione(v.global_position), _prua(v), Vector3(m.z, m.x, Vector2(nave.vel.x, nave.vel.z).length()))
+	# le rotte di navi sparite si buttano
+	if _rotte.size() > tutti.size():
+		var vive: Array = tutti.map(func(t: Dictionary) -> int: return t["id"])
+		for id: int in _rotte.keys():
+			if not vive.has(id):
+				_rotte.erase(id)
+	tutti.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["lontano"] < b["lontano"])
+	_manda_scafi(tutti)
+
+
+func _segna(tutti: Array[Dictionary], nodo: Node3D, p: Vector3, dir: Vector2, misure: Vector3) -> void:
+	var occhio: Vector3 = _occhio_vero(p)
+	var qui := Vector2(p.x, p.z)
+	var rotta: RottaNave = _rotta(nodo)
+	rotta.segui(qui, dir, Mondo.tempo)
+	tutti.append({"id": nodo.get_instance_id(), "posto": Vector4(p.x, p.z, dir.x, dir.y), "misure": misure, "rotta": rotta,
+			"lontano": qui.distance_to(Vector2(occhio.x, occhio.z))})
+
+
+func _manda_scafi(tutti: Array[Dictionary]) -> void:
 	var posti := PackedVector4Array()
 	var misure := PackedVector4Array()
+	var scatole := PackedVector4Array()
+	var quanti := PackedInt32Array()
+	var rotte := PackedVector3Array()
 	posti.resize(SCAFI)
 	misure.resize(SCAFI)
+	scatole.resize(SCAFI)
+	quanti.resize(SCAFI)
+	rotte.resize(SCAFI * RottaNave.PUNTI)
 	var n: int = mini(tutti.size(), _scafi_max)
 	for i: int in n:
-		posti[i] = tutti[i][0]
-		misure[i] = tutti[i][1]
+		var t: Dictionary = tutti[i]
+		var posto: Vector4 = t["posto"]
+		var m: Vector3 = t["misure"]
+		var rotta: RottaNave = t["rotta"]
+		var punti: PackedVector3Array = rotta.punti()
+		posti[i] = posto
+		misure[i] = Vector4(m.x, m.y, m.z, rotta.strada())
+		quanti[i] = punti.size()
+		for k: int in punti.size():
+			rotte[i * RottaNave.PUNTI + k] = punti[k]
+		if not punti.is_empty():
+			scatole[i] = _scatola_scia(posto, m, punti)
 	for m: ShaderMaterial in [_mat, _mat_gonna]:
 		m.set_shader_parameter(&"n_scafi", n)
 		m.set_shader_parameter(&"scafo_posto", posti)
 		m.set_shader_parameter(&"scafo_misure", misure)
+		m.set_shader_parameter(&"scafo_scatola", scatole)
+		m.set_shader_parameter(&"scafo_punti", quanti)
+		m.set_shader_parameter(&"scafo_rotta", rotte)
+
+
+## il riquadro (x e z minime, massime) che contiene una scia curva: fuori, lo shader non fa nemmeno i conti
+func _scatola_scia(posto: Vector4, m: Vector3, punti: PackedVector3Array) -> Vector4:
+	var centro := Vector2(posto.x, posto.y)
+	var scatola := Rect2(centro + Vector2(posto.z, posto.w) * m.x, Vector2.ZERO).expand(centro)
+	var prima: Vector2 = centro
+	var ultimo: Vector2 = centro
+	for k: Vector3 in punti:
+		prima = ultimo
+		ultimo = Vector2(k.x, k.y)
+		scatola = scatola.expand(ultimo)
+	var resto: float = maxf(FINE_SCIA - punti[punti.size() - 1].z, 0.0)
+	scatola = scatola.expand(ultimo + (ultimo - prima).normalized() * resto).grow(MARGINE_SCIA + m.y)
+	return Vector4(scatola.position.x, scatola.position.y, scatola.end.x, scatola.end.y)
 
 
 func _prua(n: Node3D) -> Vector2:
 	var a: Vector3 = -n.global_transform.basis.z
 	return Vector2(a.x, a.z).normalized()
-
-
-func _segna(tutti: Array[Array], p: Vector3, dir: Vector2, misure: Vector4) -> void:
-	var occhio: Vector3 = _occhio_vero(p)
-	tutti.append([Vector4(p.x, p.z, dir.x, dir.y), misure, Vector2(p.x - occhio.x, p.z - occhio.z).length()])
 
 
 ## dove sta la camera, in coordinate vere (`altrimenti` se la camera non c'è ancora)
@@ -258,16 +365,9 @@ func _onda(p: Vector2, dist: float, tempesta: float) -> Vector3:
 
 ## quota del suolo dalla mappa delle isole (bilineare come nello shader)
 func _quota_fondo(p: Vector2) -> float:
-	var mappa: Texture = Mondo._mappe.get(&"fondale_mappa")
-	if mappa != _fondale_vecchio:
-		_fondale_vecchio = mappa
-		_fondale = null
-		if mappa is Texture2D:
-			_fondale = (mappa as Texture2D).get_image()
-			if _fondale.is_compressed():
-				_fondale.decompress()
-			# serve solo la quota: si tiene un canale solo (un quarto della memoria)
-			_fondale.convert(Image.FORMAT_RH)
+	# chiamata anche prima del primo fotogramma: la mappa può essere già cambiata
+	if Mondo._mappe.get(&"fondale_mappa") != _fondale_vecchio:
+		_segui_fondale()
 	if _fondale == null:
 		return -1000.0
 	var u: float = (p.x - _fondale_rett.x) / _fondale_rett.z
