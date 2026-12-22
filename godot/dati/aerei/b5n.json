@@ -1,0 +1,177 @@
+{
+ "id": "b5n",
+ "nome": "Nakajima B5N2",
+ "nazione": "Giappone",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 3800,
+  "superficie_alare_m2": 37.7,
+  "apertura_m": 15.52,
+  "potenza_emergenza_kw": 746,
+  "potenza_militare_kw": 690,
+  "vmax_livello_mare_ms": 96,
+  "vmax_quota_ms": 105,
+  "quota_vmax_m": 3600,
+  "salita_iniziale_ms": 6.5,
+  "stallo_pulito_ms": 33.0,
+  "cd0": 0.025,
+  "mach_critico": 0.62,
+  "v_duro_ms": 115,
+  "giratore_rollio": 0.13,
+  "wn_beccheggio": 2.4,
+  "wn_imbardata": 1.8,
+  "coppia": 0.08,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 38], [300, 45], [450, 25]]
+ },
+ "armamento": {
+  "gruppi": [],
+  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.9, 1.0], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
+ },
+ "sagoma": {
+  "misure": {"apertura": 15.52, "lunghezza": 10.3, "altezza": 3.7},
+  "struttura": {
+   "robustezza": 0.75,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 8.0,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -4.9], "p1": [0, 0.0, -3.4], "r": 0.65},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.8, -2.2], "p1": [0, 0.8, -1.3], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.5], "p1": [0, 0.0, -0.5], "r": 0.65},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -0.5], "p1": [0, 0.18, 3.75], "r": 0.403},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.356, -0.251, -1.758],
+    "meta": [1.706, 0.17, 1.162],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.911, 0.06, -1.827],
+    "meta": [1.849, 0.11, 0.718],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-5.948, 0.064, -0.882],
+    "meta": [1.442, 0.07, 0.227],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.356, -0.251, -1.758],
+    "meta": [1.706, 0.17, 1.162],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.911, 0.06, -1.827],
+    "meta": [1.849, 0.11, 0.718],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [5.948, 0.064, -0.882],
+    "meta": [1.442, 0.07, 0.227],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.4, -0.334, -1.9],
+    "meta": [0.7, 0.15, 0.7],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.4, -0.334, -1.9],
+    "meta": [0.7, 0.15, 0.7],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.0, -0.194, -1.9],
+    "meta": [0.8, 0.15, 0.6],
+    "x": [0.996, -0.087, 0.0],
+    "y": [0.087, 0.996, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.0, -0.194, -1.9],
+    "meta": [0.8, 0.15, 0.6],
+    "x": [0.996, 0.087, 0.0],
+    "y": [-0.087, 0.996, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 3.68], "meta": [1.25, 0.08, 0.48]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.35, 0.3, 4.48], "meta": [1.25, 0.06, 0.32]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 3.68], "meta": [1.25, 0.08, 0.48]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.35, 0.3, 4.48], "meta": [1.25, 0.06, 0.32]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.15, 3.68], "meta": [0.07, 0.85, 0.48]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.15, 4.48], "meta": [0.06, 0.85, 0.32]}
+  ]
+ },
+ "storico": {
+  "variante": "B5N2 (Kate 12), motore Sakae 11",
+  "massa_combattimento_kg": {"v": 3800, "fonte": "PHAM_B5N", "note": "il TAIC dà 9946 lb (4511 kg) in sovraccarico con siluro"},
+  "massa_vuoto_kg": {"v": 2279, "fonte": "PHAM_B5N", "note": "TAIC 5439 lb (2467 kg)"},
+  "superficie_alare_m2": {"v": 37.7, "fonte": "PHAM_B5N", "note": "TAIC 415 ft2"},
+  "apertura_m": {"v": 15.5, "fonte": "PHAM_B5N"},
+  "lunghezza_m": {"v": 10.3, "fonte": "PHAM_B5N"},
+  "potenza_decollo_kw": {"v": 735, "fonte": "TAIC", "note": "Sakae 11; tabella TAIC letta con OCR [DA VERIFICARE]"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 104.9, "fonte": "PHAM_B5N", "quota_m": 3600},
+  "salita_iniziale_ms": {"v": 5.6, "fonte": "TAIC", "note": "a 9946 lb"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 8260, "fonte": "PHAM_B5N", "note": "TAIC 24000 ft (7315 m) in sovraccarico"},
+  "armi": [
+   {
+    "arma": "mitragliatrice 7,7 mm posteriore",
+    "quante": {"v": 1, "fonte": "PHAM_B5N"},
+    "colpi_totali": {"v": 582, "fonte": "PHAM_B5N"},
+    "note": "sei tamburi da 97; il TAIC elenca anche due armi in avanti, dubbio [DA VERIFICARE]"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": false, "fonte": "TAIC"},
+  "corazza": {"v": false, "fonte": "TAIC"}
+ }
+}

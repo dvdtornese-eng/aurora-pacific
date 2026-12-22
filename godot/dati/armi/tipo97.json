@@ -1,0 +1,19 @@
+{
+ "id": "tipo97",
+ "nome": "Type 97 da 7,7 mm",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 750.0,
+ "massa": 0.0113,
+ "cadenza_vera": 900,
+ "veri_per_colpo": 4,
+ "cadenza_simulata": 225.0,
+ "dispersione": 0.006,
+ "energia": 3178,
+ "danno": 1.1,
+ "p_incendio": 0.015,
+ "penetrazione": 8.0,
+ "resistenza": 0.0009,
+ "raggio_scoppio": 0.0,
+ "vita": 2.2,
+ "tracciante_ogni": 2
+}

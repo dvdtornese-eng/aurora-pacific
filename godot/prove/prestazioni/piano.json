@@ -2,8 +2,17 @@
   "tappe": [
     {
       "nome": "menu",
-      "attesa": 20,
-      "foto": false
+      "azioni": [
+        {
+          "chiama": ".",
+          "metodo": "vai",
+          "argomenti": [
+            "menu"
+          ],
+          "dal_secondo_giro": true
+        }
+      ],
+      "attesa": 40
     },
     {
       "nome": "volo",

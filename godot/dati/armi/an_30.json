@@ -1,0 +1,19 @@
+{
+ "id": "an_30",
+ "nome": "Browning AN/M2 .30",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 835.0,
+ "massa": 0.0099,
+ "cadenza_vera": 1200,
+ "veri_per_colpo": 4,
+ "cadenza_simulata": 300.0,
+ "dispersione": 0.006,
+ "energia": 3451,
+ "danno": 1.1,
+ "p_incendio": 0.012,
+ "penetrazione": 8.0,
+ "resistenza": 0.00085,
+ "raggio_scoppio": 0.0,
+ "vita": 2.2,
+ "tracciante_ogni": 2
+}
