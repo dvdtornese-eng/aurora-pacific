@@ -285,7 +285,7 @@ func prova_in_cabina_le_righe_del_cielo_si_spengono() -> void:
 func prova_gocce_solo_sul_vetro_della_cabina() -> void:
 	var e: Effetti = _effetti(11.0)
 	_aereo(1, Mezzo.USA, Vector3(0.0, 500.0, 0.0))
-	_aereo(4, Mezzo.USA, Vector3(0.0, 500.0, 90.0), &"tbf")
+	_aereo(4, Mezzo.USA, Vector3(0.0, 500.0, 90.0), &"c47")
 	var g: GocceVetro = e.vetro
 	var bagna: Callable = func(v: VistaMezzo, cabina: bool, piove: float, secondi: float) -> void:
 		for i: int in roundi(secondi * 20.0):
@@ -317,3 +317,33 @@ func prova_i_rovesci_delle_missioni() -> void:
 		if r is Array:
 			giusto = (r as Array).size() <= Rovesci.MASSIMO and (r as Array).all(func(p: Variant) -> bool: return p is Array and (p as Array).size() == 2)
 		verifica(giusto, "%s: «rovesci» è un numero o un elenco di punti [x, z]" % via)
+
+
+## op8-m4 «Accendete le luci»: di lontano una portaerei si riconosce dalle due file di lampade, un cacciatorpediniere no. Il telefono ha 64
+## posti e ci devono stare tutte le navi della flotta
+func prova_la_flotta_si_accende() -> void:
+	var e: Effetti = _effetti(20.8)
+	var ponte: Nave = _nave(2, Mezzo.USA, Vector3(0.0, 0.0, -1800.0))
+	ponte.classe = &"portaerei"
+	var caccia: Nave = _nave(3, Mezzo.USA, Vector3(400.0, 0.0, -1500.0))
+	_passa(e, 1.5)
+	uguale(e.notte.luci.quante(), 0, "al buio finché nessuno dà l'ordine")
+	caccia.illuminata = true
+	_passa(e, 1.5)
+	var una: int = e.notte.luci.quante()
+	ponte.illuminata = true
+	_passa(e, 1.5)
+	var due: int = e.notte.luci.quante() - una
+	nota("cacciatorpediniere %d luci, portaerei %d" % [una, due])
+	verifica(due >= 3 * una, "la portaerei si riconosce: ne ha almeno il triplo")
+	for i: int in 2:
+		_nave(4 + i, Mezzo.USA, Vector3(3000.0 * i, 0.0, -5000.0)).illuminata = true
+	var altra: Nave = _nave(8, Mezzo.USA, Vector3(-900.0, 0.0, -5200.0))
+	altra.classe = &"portaerei"
+	altra.illuminata = true
+	_passa(e, 1.5)
+	verifica(e.notte.luci.quante() < 60, "due portaerei e tre caccia stanno nei posti del telefono (%d)" % e.notte.luci.quante())
+	ponte.illuminata = false
+	var tutte: int = e.notte.luci.quante()
+	_passa(e, 0.2)
+	verifica(e.notte.luci.quante() < tutte, "e si spengono")

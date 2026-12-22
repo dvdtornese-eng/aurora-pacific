@@ -78,7 +78,11 @@
  "obiettivi": [
   { "id": "porto", "genere": "principale", "testo": "op6-g2.obiettivo.porto", "segna": [{ "cosa": "primi", "fino": "muro" }, { "cosa": "onda_a", "fino": "onda_b" }, { "cosa": "onda_b", "fino": "onda_c" }, "onda_c"], "poi": ["sella"],
    "riesce": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "onda_c", "secondi": 5 },
+    { "tipo": "una", "di": [
+     { "tipo": "dopo", "innesco": "onda_c", "secondi": 5 },
+     { "tipo": "tutte", "di": [
+      { "tipo": "dopo", "innesco": "arriva_c", "secondi": 5 },
+      { "tipo": "vivi", "gruppo": "onda_c", "al_massimo": 0 } ] } ] },
     { "tipo": "attivi", "gruppo": ["onda_a", "onda_b", "onda_c"], "al_massimo": 0 },
     { "tipo": "ordigni", "gruppo": ["onda_a", "onda_b", "onda_c"], "al_massimo": 0 } ] },
    "fallisce": { "tipo": "una", "di": [

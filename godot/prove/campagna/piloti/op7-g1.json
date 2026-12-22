@@ -1,0 +1,7 @@
+{
+ "passi": [
+  {"finche": "larga", "fai": "posto", "chi": "capo", "scarto": [-150, 60, -4]},
+  {"finche": "lanciato", "fai": "silura", "su": ["incrociatore"]},
+  {"fai": "vai", "dove": "casa", "quota": 45}
+ ]
+}

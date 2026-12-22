@@ -177,6 +177,7 @@ func _taglio(e: Evento) -> void:
 	if _nero == null:
 		_nero = Sipario.new()
 		_nero.layer = 90                      # sopra strumenti e comandi, sotto il sipario fra una schermata e l'altra
+		_nero.lascia_passare = true           # il pollice appoggiato nel buio è già sullo stick quando si riapre
 		add_child(_nero)
 	if e.forza < 0.5:
 		regia.salta()
