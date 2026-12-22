@@ -30,9 +30,14 @@ permissions:
 jobs:
   prove:
     if: inputs.solo != 'browser'
-    name: Struttura, compilazione, prove
+    # Tre macchine: con 50 missioni una sola superava i 20 minuti che prova.sh concede (22/12). Chi fa che cosa: collaudi/parti.mjs
+    name: Struttura, compilazione, prove ${{ matrix.parte }} di 3
     runs-on: ubuntu-24.04
-    timeout-minutes: 45   # il 22/12 le missioni sono 35 e in 20 minuti non finiva più
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -57,10 +62,13 @@ jobs:
       # Due pollici che toccano lo schermo vero e guardano solo ciò che c'è disegnato: i difetti trovati da Davide giocando (22/12) non devono tornare.
       # A 15 fotogrammi al secondo come a 30: su un telefono che fatica si deve colpire lo stesso. Sta qui perché importare il gioco costa 9 minuti
       - name: Partita coi pollici, difetti di Davide
+        if: matrix.parte == 3
         run: node godot/strumenti/collaudi/giocata.mjs
       - name: Prove del gioco (strumenti/prova.sh)
         if: ${{ !cancelled() && steps.importa.outcome == 'success' }}
-        run: godot/strumenti/prova.sh
+        run: |
+          SALTA="$(node godot/strumenti/collaudi/parti.mjs ${{ matrix.parte }})"   # riga a sé: se la divisione fallisce il passo si ferma
+          export SALTA; godot/strumenti/prova.sh
 
   controlli:   # accanto alle prove, non dopo: ognuno importa il gioco da zero e in fila duravano il doppio
     if: inputs.solo != 'browser'
