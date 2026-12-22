@@ -1,0 +1,342 @@
+{
+ "id": "nagara",
+ "categoria": "nave",
+ "nome": "Incrociatore classe Nagara",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-07",
+ "licenza": "meshy",
+ "uso": "Incrociatore leggero giapponese a tre fumaioli (op1-m2, op3-m2): uno per tutti i Nagara, e il più vicino a Yubari e Tenryu finché non hanno il loro.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.852,
+  "quote": {
+   "chiglia": -0.2063,
+   "galleggiamento": -0.19,
+   "ponte": -0.122,
+   "sopra": 1.0
+  }
+ },
+ "misure": {
+  "lunghezza": 162.1,
+  "pescaggio": 4.8,
+  "quota_ponte": 5.0
+ },
+ "togli": [
+  {
+   "x": [
+    -13.0,
+    -5.98
+   ],
+   "y": [
+    -66.0,
+    -65.0
+   ],
+   "z": [
+    -0.5,
+    3.4
+   ]
+  },
+  {
+   "x": [
+    5.98,
+    13.0
+   ],
+   "y": [
+    -66.0,
+    -65.0
+   ],
+   "z": [
+    -0.5,
+    3.4
+   ]
+  },
+  {
+   "x": [
+    -13.0,
+    -5.98
+   ],
+   "y": [
+    -63.1,
+    -62.1
+   ],
+   "z": [
+    -0.5,
+    3.4
+   ]
+  },
+  {
+   "x": [
+    5.98,
+    13.0
+   ],
+   "y": [
+    -63.1,
+    -62.1
+   ],
+   "z": [
+    -0.5,
+    3.4
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    28.6,
+    33.6
+   ],
+   "z": [
+    24.0,
+    27.5
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    33.7,
+    45.0
+   ],
+   "z": [
+    19.5,
+    26.0
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    45.1,
+    56.0
+   ],
+   "z": [
+    15.5,
+    22.0
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    56.1,
+    66.0
+   ],
+   "z": [
+    12.5,
+    18.5
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    66.1,
+    74.0
+   ],
+   "z": [
+    10.5,
+    14.6
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    74.1,
+    77.0
+   ],
+   "z": [
+    9.75,
+    11.9
+   ]
+  },
+  {
+   "x": [
+    -7.0,
+    7.0
+   ],
+   "y": [
+    -51.0,
+    14.0
+   ],
+   "z": [
+    24.3,
+    31.5
+   ]
+  }
+ ],
+ "chiudi": true,
+ "torri": [
+  {
+   "x": [
+    -3.0,
+    3.0
+   ],
+   "y": [
+    45.6,
+    56.6
+   ],
+   "z": [
+    9.35,
+    14.2
+   ],
+   "perno": [
+    0,
+    50.0
+   ],
+   "guarda": "prua"
+  },
+  {
+   "x": [
+    -3.0,
+    3.0
+   ],
+   "y": [
+    -67.2,
+    -60.3
+   ],
+   "z": [
+    5.6,
+    9.9
+   ],
+   "perno": [
+    0,
+    -62.9
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "livrea": {
+  "nome": "Grigio d'arsenale, 1941",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.4,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.5,
+    "colore": "#5A6066"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 1.9,
+   "sotto": 8.6,
+   "colore": "#4F4036"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    31,
+    22
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    1.5,
+    17
+   ],
+   [
+    0,
+    -11,
+    16.5
+   ],
+   [
+    0,
+    -23.5,
+    17
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    21,
+    33
+   ],
+   [
+    0,
+    -56,
+    31
+   ]
+  ],
+  "bocche": [
+   [
+    -5.0,
+    -27,
+    8
+   ],
+   [
+    5.0,
+    -27,
+    8
+   ],
+   [
+    -5,
+    34,
+    13.5
+   ],
+   [
+    5,
+    34,
+    13.5
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 43500,
+  "torre": 1500,
+  "lontano": 5800
+ },
+ "lontano_da": 1100,
+ "lontano_togli_sotto": 8.0,
+ "lontano_grana": 0.2,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Incrociatore classe Nagara fatto con Meshy sull'account di Davide il 22/12/2026 da una fotografia dell'Abukuma del 1941 (dominio pubblico in Giappone); originale senza texture di 1.760.120 triangoli, 42 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere, tolti i fili delle antenne e quattro aste sui fianchi, cannoni di prua e di poppa staccati con un taglio e resi mobili, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo dell'originale di Meshy, tinte del 1941 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "I cannoni da 140 della classe Nagara erano sette, singoli: il modello ne ha due binati in caccia e in ritirata e due binati ai lati, fusi con lo scafo.",
+  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
+  "Catapulta e idrovolante non ci sono.",
+  "Le insegne e il nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/MODELLI-DA-GENERARE.md: 162,1 x 14,2 m, pescaggio 4,8; altezza del ponte [DA VERIFICARE]",
+  "livrea": "grigio d'arsenale e coperta di linoleum bruno; tinte [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
+ }
+}

@@ -52,25 +52,26 @@ def stato(missione):
     return nuove, cambiate, tolte
 
 
-def recita(d):
+def recita(d, lingua):
+    d = d | {'voci': {lingua: d['voci'][lingua]}} | (d.get('in_giapponese', {}) if lingua == 'ja' else {})
     return {k: d[k] for k in ('voci', *RECITA.values()) if k in d and k != 'priorita'}
 
 
 def da_registrare():
-    """le battute scritte la cui voce non c'è, dice un altro testo o è recitata in un altro modo"""
+    """le battute scritte la cui voce non c'è, dice un altro testo o è recitata in un altro modo: «lingua/battuta»"""
     r = []
     for chiave, d in battute.items():
-        l = next(iter(d['voci'])); via = MOVIMENTI / l / f'{chiave}.json'
-        if not via.exists() or not (VOCI / l / f'{chiave}.ogg').exists():
-            r.append(chiave); continue
-        fatta = leggi(via)
-        if fatta['testo'] != [f[l] for f in d['frasi']] or fatta.get('recita', recita(d)) != recita(d):
-            r.append(chiave)
+        for l in d['voci']:
+            via = MOVIMENTI / l / f'{chiave}.json'
+            if via.exists() and (VOCI / l / f'{chiave}.ogg').exists():
+                fatta = leggi(via)
+                if fatta['testo'] == [f[l] for f in d['frasi']] and fatta.get('recita', recita(d, l)) == recita(d, l): continue
+            r.append(f'{l}/{chiave}')
     return r
 
 
 def riepilogo():
-    aspettano = collections.Counter(battute[c].get('testo', c).split('.')[0] for c in da_registrare())
+    aspettano = collections.Counter(battute[c].get('testo', c).split('.')[0] for c in (x.split('/')[1] for x in da_registrare()))
     mute = 0
     for m in campagna:
         nuove, cambiate, tolte = stato(m)
@@ -132,8 +133,8 @@ def scrivi(via):
 
 
 def togli(chiave):
-    l = next(iter(battute.pop(chiave)['voci']))
-    for f in (*(VOCI / l).glob(f'{chiave}.*'), MOVIMENTI / l / f'{chiave}.json'): f.unlink(missing_ok=True)
+    for l in battute.pop(chiave)['voci']:
+        for f in (*(VOCI / l).glob(f'{chiave}.*'), MOVIMENTI / l / f'{chiave}.json'): f.unlink(missing_ok=True)
     print('tolta', chiave)
 
 
@@ -142,12 +143,12 @@ def fai():
     godot = [os.environ.get('GODOT_BIN', 'godot'), '--headless', '--path', RADICE]
     if chiavi:
         subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--kokoro', a.kokoro, '--rhubarb', a.rhubarb, *chiavi], check=True)
-        inglesi = [c for c in chiavi if 'en' in battute[c]['voci']]
+        inglesi = [c[3:] for c in chiavi if c.startswith('en/')]
         if inglesi: subprocess.run([sys.executable, '-I', QUI / 'ascolta.py', *inglesi])   # dice quali rifare, non ferma
     subprocess.run([sys.executable, '-I', QUI / 'voci.py', '--csv', RADICE / 'lingue/voci.csv'], check=True)
     if a.caratteri: subprocess.run([sys.executable, '-I', RADICE / 'strumenti/interfaccia/font_giapponese.py', a.caratteri], check=True)
     subprocess.run([*godot, '--import'], check=True, capture_output=True)
-    if chiavi: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *chiavi], check=True)
+    if chiavi: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *{c[3:] for c in chiavi}], check=True)
     print(f'{len(chiavi)} registrate. Restano: prova.sh personaggi, prova.sh lingue, prova.sh sottotitoli, e ascoltarle.')
 
 

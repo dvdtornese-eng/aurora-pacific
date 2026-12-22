@@ -2,7 +2,7 @@
  "id": "f4u",
  "categoria": "aereo",
  "nome": "Vought F4U-1A Corsair",
- "versione": 1,
+ "versione": 2,
  "misure": [
   12.5,
   3.17,
@@ -17,14 +17,13 @@
   [
    6.25,
    2.321,
-   6.998
+   6.997
   ]
  ],
  "scena": "res://mezzi/aerei/f4u/f4u.tscn",
  "dal": "1943-02-01",
  "al": "1945-12-31",
- "licenza": "cc0",
- "tettuccio": "opaco",
+ "licenza": "cc-by-4.0",
  "uso": "giocatore e gregari: caccia dei Marines e della Marina, dalle Salomone in poi; livrea del VF-17 per il trailer di Rabaul",
  "lontano_da": 380,
  "elica_raggio": 1.99,
@@ -136,6 +135,13 @@
     7.9
    ]
   ],
+  "occhi": [
+   [
+    0,
+    1.03,
+    1.82
+   ]
+  ],
   "eliche": [
    [
     0,
@@ -145,16 +151,16 @@
   ]
  },
  "da_rifare": [
-  "Il tettuccio è opaco: il pilota non si vede.",
   "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
   "La scheda di volo è quella dell'F4U-1D; la livrea e la fusoliera sono quelle dell'F4U-1A del VF-17."
  ],
  "carrello": "non modellato: vola sempre con le ruote dentro",
  "materiali": [
-  "vernice"
+  "vernice",
+  "vetro"
  ],
  "triangoli": {
-  "vicino": 48396,
+  "vicino": 54295,
   "lontano": 2598
  },
  "texture_px": 4096,

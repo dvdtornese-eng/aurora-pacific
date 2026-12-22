@@ -169,3 +169,40 @@ func prova_la_schermata_di_scaricamento() -> void:
 	KitMenu.punto_finto = punto_di_prima
 	Pacchetti.usa(null)
 	DirAccess.remove_absolute(via)
+
+
+## l'hangar mostra anche gli aerei ancora da scaricare: li fa arrivare quando li si sceglie, e se la linea cade torna quello di prima
+func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
+	var via: String = "user://prova_pacchetto3.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto3.txt", "tre".to_utf8_buffer())
+	p.flush()
+	var pagina: PaginaFinta = PaginaFinta.new([&"aerei-a6m", &"aerei-tbf"] as Array[StringName], via)
+	Pacchetti.usa(pagina)
+	var vista: SubViewport = SubViewport.new()
+	vista.size = Vector2i(844, 390)
+	vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	radice.add_child(vista)
+	var h: HangarScena = (load("res://interfaccia/hangar/hangar.tscn") as PackedScene).instantiate() as HangarScena
+	vista.add_child(h)
+	h.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+	h.elenco = [&"f6f", &"a6m", &"tbf"]
+	var parti: Array[float] = []
+	h.in_arrivo.connect(func(_id: StringName, x: float) -> void: parti.append(x))
+	h.mostra(&"a6m")
+	uguale(h.id_aereo(), &"f6f", "si apre sull'aereo che c'è già")
+	for difettoso: String in ["aerei-a6m", ""]:
+		pagina.difettoso = difettoso
+		parti.clear()
+		h.cambia(1)
+		var fine: int = Time.get_ticks_msec() + 6000
+		while (h.fase != 0 or parti.is_empty()) and Time.get_ticks_msec() < fine:
+			h.avanza(0.1)
+			await fotogrammi(1)
+		uguale(h.id_aereo(), &"f6f" if difettoso != "" else &"a6m", "linea caduta: rientra quello di prima" if difettoso != "" else "arrivato: è lui")
+		verifica(not parti.is_empty() and is_equal_approx(parti[-1], -1.0 if difettoso != "" else 1.0), "e l'hangar lo dice (%s)" % [parti])
+	verifica(not "aerei-tbf" in pagina.chiesti, "gli altri non si scaricano da soli")
+	vista.queue_free()
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)

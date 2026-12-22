@@ -80,6 +80,12 @@ func aggiorna(occhio: Vector3) -> void:
 	for chiave: Vector4i in volute:
 		if not _usate.has(chiave):
 			_usate[chiave] = _piastrella(chiave)
+	# da alta quota lo shader alza la terra lontana insieme al mare: il riquadro che decide se disegnarla la segue
+	for chiave: Vector4i in _usate:
+		var m: MeshInstance3D = _usate[chiave]
+		var r: AABB = MagliaMare.riquadro_alzato(-40.0, 20.0, Vector2(m.position.x, m.position.z), m.scale.x, occhio)
+		if not r.is_equal_approx(m.custom_aabb):
+			m.custom_aabb = r
 
 
 ## quante piastrelle e quanti triangoli ci sono adesso (serve alla prova)

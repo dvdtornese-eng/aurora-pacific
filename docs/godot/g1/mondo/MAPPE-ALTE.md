@@ -17,6 +17,12 @@ Una libreria sola (`isole/cuoci/alta.py`) e un file corto per mappa (`isole/cuoc
 | `huon` | Stretto di Vitiaz e golfo di Huon, 7,0 S 148,2 E | 164 km, 80 m | Finschhafen; il resto è mare aperto con i monti lontani | op5-m3, op5-g1 |
 | `moresby` | Port Moresby, 9,44 S 147,20 E | 82 km, 40 m | Jackson, Wards e Kila; Berry, Schwimmer e Durand; la rada | op5-s1, op5-g2 |
 | `wau` | Wau, 7,35 S 146,72 E | 82 km, 40 m | la conca di Wau, Bulolo, il passo verso Salamaua | op5-m2 |
+| `leyte` | Golfo di Leyte, 11,00 N 125,20 E | 164 km, 80 m | Tacloban con la rada; la piana di Dulag e Burauen | op9-s1, op9-s2 |
+| `munda` | Munda, 8,33 S 157,30 E | 82 km, 40 m | la pista e Bibilo Hill; Kolombangara, la laguna di Roviana, Rendova | op6-s1 |
+| `kanoya` | Kanoya, 31,37 N 130,85 E | 82 km, 40 m | le basi sulla terrazza (Kanoya, Kasanohara, Kushira); Sakurajima, Kaimon, baia di Kagoshima | op10-s2 |
+| `tokyo` | Baia di Tokyo, 35,55 N 140,05 E | 164 km, 80 m | Tokyo, Yokohama, i campi di Chiba e Kujukuri, il Fuji | op2-m1, op10-m2, op10-g1 |
+| `iwo` | Iwo Jima, 24,78 N 141,32 E | 20 km, 10 m | il Suribachi, le spiagge dello sbarco, i tre campi di Motoyama | op10-m1 |
+| `tarawa` | Tarawa, 1,36 N 172,93 E | 41 km, 20 m | Betio con la pista e il molo; il resto dell'atollo e la laguna | op7-m1 |
 
 I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.json` → `punti`.
 
@@ -32,6 +38,13 @@ I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.js
    Le piste d'erba hanno anche `usura` (0..0,95: quanto le ruote hanno consumato il centro; senza, da lontano non si trovano) e, se il
    campo è in salita, `pendenza` (metri per metro lungo la rotta; la `quota` è quella del centro). Le torri false delle quote pubbliche
    si tolgono da sole (`senza_guglie`) e la prova `_guglie` controlla che non ce ne siano.
+   Ogni mappa nuova mette `SENZA_RIPETERE = True` (senza, da lontano la giungla mostra macchie uguali a intervalli regolari).
+   Altri attrezzi: `CORSI` fiumi a mano dove la pianura non li guida, `FIUMI_SOPRA` spegne quelli trovati dalle quote sotto una quota,
+   zone `crateri` con `CRATERI` (quanto è fitto il bombardamento), `RIPIDO` per le scogliere a picco, `TOGLI` e `TERRE` per la costa del 1942.
+   `ORLO` (5% del lato) è la striscia in cui un'area fitta sfuma nei colori attorno: senza, città e campi finivano con un taglio dritto.
+   `CRATERI_SPOGLIANO` = quanta vegetazione tolgono i bombardamenti; `striscia()` in `TERRE` mette la terra sotto una pista in riva al mare.
+   Il Giappone parte da `giappone.py` (campi, boschetti allineati, città, officine, parchi) e non da `alta.py`.
+   Sopra i 3.270 m l'albero delle quote passa da 10 a 20 cm per gradino da solo (`unita` in `isole.json`): prima il terreno intero spariva.
 3. Si legge ciò che il cuocitore stampa (quota e distanza dalla riva di ogni punto): un punto in acqua o a quota sbagliata si corregge lì.
 4. Prova nuova in `prove/mondo/prova_isole_alte.gd`, inquadrature in `prove/mondo/inquadrature.json`, foto guardate con i profili `high` e
    `mobile`, voce in `isole/RISORSE.json`.
@@ -57,3 +70,9 @@ La terra che nella realtà continua oltre la mappa finisce in una costa inventat
 - **Golfo di Huon**: mappa larga (164 km) perché il convoglio passa in mare aperto; Finschhafen nel marzo 1943 non ha ancora una pista; Umboi e la Nuova Britannia sono tagliate dal bordo con una costa inventata.
 - **Port Moresby**: sei campi con le misure del 1943; Wards e Durand stanno sulla parte piana più vicina alle coordinate, che cadono su un fianco di collina; verso di Kila, Schwimmer, Berry e Durand, barriera corallina e passaggio Basilisk, strade e savana disegnati a mano.
 - **Wau**: **le quote sono abbassate**. La valle vera sta a 1.090 m, più in alto della base delle nuvole del gioco (650 m): i primi 900 m sono schiacciati in 110 e da lì in su le montagne sono alte quanto le vere sopra la valle. Il centro della pista sta a 300 m e la pista scende verso nord-est dell'8,5 per cento (`pendenza` nel JSON). Misure e pendenza da confermare: le fonti dicono dal 5 al 12 per cento.
+- **Leyte**: Tacloban sulla penisola di Cataisan (quella di oggi, un poco più larga); Dulag, San Pablo, Buri e Bayug al loro posto con piste d'erba consumata, verso e misure da confermare; risaie verdi della stagione delle piogge, palmeti, villaggi e strade disegnati a mano.
+- **Munda**: la pista di fine luglio 1943 (1.000 m più un allungamento), Kokengolo e le tre cime di Bibilo rialzate a mano sul rilievo vero, radure e crateri dei bombardamenti (zona `crateri`), posto delle linee americane; la Nuova Georgia a est e Rendova a sud finiscono in una costa inventata.
+- **Kanoya**: due piste di cemento quasi parallele a Kanoya, due incrociate in terra a Kasanohara, due a V a Kushira, tutte con posto e verso da confermare; la costa di Kagoshima ha qualche terrapieno venuto dopo; campi di maggio (orzo maturo, patate dolci), boschi, paesi e strade disegnati a mano; a nord e a ovest il Kyushu finisce in una costa inventata.
+- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno dipinta con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m. Le case con il tetto in rilievo mancano: aspettano un modello.
+- **Iwo Jima**: il Suribachi riportato a 169 m con il cratere aperto, sabbia nera a gradoni, tre campi in terra e cenere sull'altopiano, crateri e boschetti bruciati; la costa è quella di oggi, che si è alzata di qualche metro e allargata dal 1945.
+- **Tarawa**: Betio con il contorno del novembre 1943 (stretta, senza i terrapieni di oggi), il molo lungo, la pista di corallo e i crateri dello sbarramento; Bairiki, Bonriki e Buariki senza le strade rialzate venute dopo; la barriera è disegnata a mano. I bunker e le palizzate mancano: aspettano i modelli.

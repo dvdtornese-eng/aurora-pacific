@@ -301,6 +301,31 @@ func prova_bombardieri_su_una_nave() -> void:
 	verifica(_quanti(e, Evento.Tipo.NAVE_COLPITA) >= 1, "e su una nave che non schiva qualcosa arriva (%d)" % _quanti(e, Evento.Tipo.NAVE_COLPITA))
 
 
+## «segui» una nave con lo scarto sotto il ponte: ci si butta contro. Prima il limite dei 30 metri lo teneva sopra gli alberi (op10-m4)
+func prova_chi_si_butta_arriva_sulla_nave() -> void:
+	var g: Dictionary = _gruppo("k", "a6m", "giappone", 1, [6000, 700, 0], 270, {"tipo": "segui", "capo": "x", "scarto": [0, 0, -55]}, {"velocita": 100})
+	var b: Battaglia = _apri(_missione([g], {"navi": [_nave("x", "fletcher", "cacciatorpediniere", [0, 0, 0], 0, 15, {"parte": "usa"})]}))
+	var vicino_m: float = INF
+	var quota: float = INF
+	for i: int in 90 * 60:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+		if b.vivi(&"k") == 0:
+			break
+		if b.distanza(&"k", &"x") < vicino_m:
+			vicino_m = b.distanza(&"k", &"x")
+			quota = b.primo_di(&"k").pos.y
+	verifica(vicino_m < 56.0, "arriva sulla nave (%.0f m dal centro)" % vicino_m)
+	verifica(quota < 16.0, "più basso della plancia (%.0f m)" % quota)
+	b = _apri(_missione([_gruppo("k", "a6m", "giappone", 1, [3000, 300, 0], 270, {"tipo": "segui", "capo": "x", "scarto": [0, 0, -55]}, {"velocita": 100})],
+			{"punti": {"via": [-9000, 300, 0]}, "navi": [_nave("x", "fletcher", "cacciatorpediniere", [0, 0, 0], 0, 15, {"parte": "usa"})]}))
+	_vola(b, 15.0)
+	b.ordina(&"k", {"tipo": "rotta", "punti": [[-9000, 300, 0]], "poi": "avanti"})
+	_vola(b, 40.0)
+	uguale(b.vivi(&"k"), 1, "chi riceve un altro ordine torna a tenersi alto sul mare")
+
+
 func prova_partenza_da_terra() -> void:
 	var b: Battaglia = _apri(_missione([_gruppo("c", "f4f", "usa", 1, [0, 300, 500], 0, {"tipo": "rotta", "punti": [[0, 600, -20000]], "poi": "avanti"}, {"velocita": 48})]))
 	_vola(b, 25.0)

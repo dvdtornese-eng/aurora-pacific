@@ -133,3 +133,27 @@ func prova_il_foglio_cade_solo_se_si_va_piano() -> void:
 			passati = b.storia.scattati.has(&"consegnato") or b.storia.scattati.has(&"troppo_veloce")
 		uguale(b.storia.scattati.has(&"troppo_veloce"), veloce, "a tutta manetta il foglio non si lancia")
 		uguale(b.storia.scattati.has(&"consegnato"), not veloce, "piano sì")
+
+
+## il primo contatto è un amico, il secondo no: chi va a guardare li distingue
+func prova_l_occhio_sopra_la_flotta() -> void:
+	_si_vince_e_si_perde(&"op2-s2")
+
+
+## chi si mette accanto al ricognitore lo salva; chi tira dritto sente il compagno sparargli, e la seconda stella è persa
+func prova_chi_non_guarda_perde_un_amico() -> void:
+	for guarda: bool in [true, false]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op2-s2").duplicate(true), 1)
+		var chi: PilotaFinto = PilotaMissione.per(&"op2-s2", 1)
+		chi.bravura = 0.6
+		var dritto: ComandiVolo = ComandiVolo.new()
+		dritto.manetta = 0.7
+		while not b.finita and b.secondi() < 120.0 and not b.storia.scattati.has(&"un_altro"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b) if guarda else dritto)
+			b.passo_n += 1
+		uguale(b.storia.scattati.has(&"riconosciuto"), guarda, "lo riconosce solo chi gli va accanto")
+		uguale(b.storia.scattati.has(&"era_nostro"), not guarda, "a chi esita il compagno non dà tempo")
+		var amico: Aereo = b.primo_di(&"amico")
+		uguale(amico != null and amico.vivo, guarda, "il ricognitore resta in volo")
