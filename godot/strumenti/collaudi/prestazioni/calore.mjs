@@ -1,8 +1,8 @@
 // Il gioco si scalda o perde memoria? Serie lunga sullo stesso telefono, una misura al minuto per 15-20 minuti.
 // Uso: node calore.mjs <serie.json> [--profilo mobile|minimo|…] [--json <esito.json>]
 // Ingresso: un elenco, oppure { "profilo": "mobile", "software": false, "debug": false, "serie": [ … ] }.
-// Ogni voce: { "minuto": 1, "fps_mediani": 59.8, "ms_p95": 17.9, "memoria_mb": 620, "batteria": 87, "stato_termico": "nominal" }
-//   memoria_mb: memoria del processo; batteria: percentuale; stato_termico: iOS nominal|fair|serious|critical,
+// Ogni voce: { "minuto": 1, "fps_mediani": 59.8, "ms_p95": 17.9, "memoria_mb": 620, "blocchi": 0, "batteria": 87, "stato_termico": "nominal" }
+//   blocchi: fotogrammi oltre 100 ms in quel minuto; memoria_mb: memoria del processo; batteria: percentuale; stato_termico: iOS nominal|fair|serious|critical,
 //   Android none|light|moderate|severe|critical|emergency|shutdown. Ciò che il telefono non sa dare vale null.
 // «software» e «debug» assenti valgono false: la serie si registra su un telefono vero.
 // Soglie (ipotesi da validare in G2): calo fps oltre 10%, p95 oltre +20%, memoria oltre 2 MB/min e oltre 30 MB in tutto.
@@ -41,6 +41,18 @@ else {
 	const inizio = mediana(p95.slice(0, 3).map(p => p[1])), fine = mediana(p95.slice(-5).map(p => p[1]));
 	riga('calore: p95', fine > inizio * 1.2 + 1 ? ROSSO : VERDE, `da ${inizio} a ${fine} ms`);
 }
+
+// Scatti: la mediana e il p95 non vedono due blocchi al minuto, chi gioca sì. Il primo minuto carica la partita; uno solo si perdona al sistema.
+const blocchi = punti('blocchi').filter(p => p[0] > 0);
+if (dati.software === true) riga('fluidità: blocchi', NV, `non verificato: ${perche}`);
+else if (!blocchi.length) riga('fluidità: blocchi', NV, 'non verificato: la serie non li conta');
+else {
+	const quanti = blocchi.reduce((n, p) => n + p[1], 0);
+	if (quanti <= 1 && !lunga(blocchi)) corta('fluidità: blocchi');
+	else riga('fluidità: blocchi', quanti > 1 ? ROSSO : VERDE, `${quanti} fotogrammi oltre 100 ms in ${blocchi.length} minuti`);
+}
+const scale = punti('scala_3d');
+if (scale.length) riga('nitidezza: scala del 3D', NV, `mediana ${mediana(scale.map(p => p[1]))}, minimo ${Math.min(...serie.map(v => v.scala_minima ?? 1))}: solo informazione`);
 
 // Pendenza di Theil-Sen (mediana delle pendenze): un picco isolato non la sposta. I primi 3 minuti sono di riscaldamento.
 const mem = punti('memoria_mb');

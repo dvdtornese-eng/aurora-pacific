@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 4,
+ "versione": 5,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -26,6 +26,7 @@
   "punta": { "dal": "op3-m2", "campi": { "chi": "gruppo", "verso": "luogo", "entro_gradi?": "numero", "oltre_gradi?": "numero", "lato?": ["sinistra", "destra"] }, "vera_se": "l'angolo sul piano fra dove sta andando e quel posto rispetta la soglia; con «lato» conta solo se il posto è da quella parte. È la voce che dice «vieni a destra»" },
   "nascosto": { "dal": "op3-m2", "campi": { "chi": "gruppo", "secondi": "numero" }, "vera_se": "è dentro una nuvola da tanti secondi di fila" },
   "evento": { "dal": "op3-m2", "campi": { "evento": "evento", "chi?": "gruppo", "da?": "gruppo", "nome?": "testo", "almeno": "numero" }, "vera_se": "quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici" },
+  "ali": { "dal": "op1-g1", "campi": { "chi": "gruppo", "volte": "numero", "entro_s": "numero" }, "vera_se": "ha battuto le ali almeno tante volte negli ultimi «entro_s» secondi. Un colpo d'ala è un'inclinazione oltre 38 gradi da una parte; si contano di fila, una parte e poi l'altra, a meno di 1,8 secondi l'uno dall'altro: chi vira resta piegato e non sta salutando" },
   "a_terra": { "dal": "op1-s1", "campi": { "chi": "gruppo", "dove": "luogo" }, "vera_se": "è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria" }
  },
  "azioni": {
@@ -38,11 +39,12 @@
   "proteggi": { "dal": "G2", "campi": { "gruppo": "gruppo", "secondi": "numero", "salute_minima": "numero" }, "fa": "per quel tempo i colpi non lo portano sotto quella salute: tiene viva una scena, non rende invincibile il giocatore" },
   "abbatti": { "dal": "G2", "campi": { "gruppo": "gruppo", "paracadute": "si_no", "quanti?": "numero" }, "fa": "l'aereo prende fuoco e cade, come se l'avesse colpito chi gli sta in coda; con il paracadute se richiesto. Senza «quanti» cade tutto il gruppo; con «quanti» cadono gli ultimi della formazione. Non si usa sul giocatore" },
   "colpisci": { "dal": "op3-m3", "campi": { "bersaglio": "bersaglio", "colpi": "numero" }, "fa": "tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri" },
+  "gesto": { "dal": "op1-g1", "campi": { "gruppo": "gruppo", "gesto": ["ali", "rovescio"] }, "fa": "il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa" },
   "strumenti": { "dal": "op3-m2", "campi": { "spegni?": "strumenti", "accendi?": "strumenti" }, "fa": "spegne o riaccende gli strumenti del giocatore, in cabina e sull'HUD. Non cambia come vola" }
  },
  "compiti": {
   "rotta": { "dal": "G2", "campi": { "punti": "rotta", "poi": ["gira", "esci", "avanti"] }, "finisce": "all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto" },
-  "segui": { "dal": "G2", "campi": { "capo": "gruppo", "scarto?": "scarto" }, "finisce": "mai. Se il capo cade segue il giocatore, se è della stessa parte" },
+  "segui": { "dal": "G2", "campi": { "capo": "gruppo", "scarto?": "scarto" }, "finisce": "mai. Se il capo cade segue il giocatore, se è della stessa parte. Se il capo è un nemico gli resta in coda e gli spara, e non si cura di chi arriva: serve a mettere un inseguitore dietro a qualcuno («scarto» indietro di 200-300 metri)" },
   "scorta": { "dal": "G2", "campi": { "gruppo": "gruppo", "scarto": "scarto", "ingaggia_m": "numero" }, "finisce": "mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto" },
   "attacca": { "dal": "G2", "campi": { "gruppi": "gruppi", "stile": ["passata", "duello", "coda"] }, "finisce": "quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo" },
   "fuggi": { "dal": "G2", "campi": { "da": "gruppo", "verso": "luogo" }, "finisce": "mai: scappa a zig zag, senza mai uscire dall'area" },

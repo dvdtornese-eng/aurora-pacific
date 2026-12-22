@@ -1,0 +1,1839 @@
+{
+ "id": "b25",
+ "nome": "North American B-25C Mitchell",
+ "rifinisci": {
+  "posa": {
+   "muso": "+y",
+   "apertura": 20.6
+  },
+  "specchio": "sx",
+  "via": [
+   {
+    "scatola": [
+     [
+      -3.15,
+      -0.72
+     ],
+     [
+      -0.5,
+      2.2
+     ],
+     [
+      1.75,
+      5.2
+     ]
+    ],
+    "tocca": true
+   },
+   {
+    "scatola": [
+     [
+      -3.6,
+      -0.72
+     ],
+     [
+      0.95,
+      2.2
+     ],
+     [
+      -4.3,
+      5.2
+     ]
+    ],
+    "tocca": true
+   },
+   {
+    "scatola": [
+     [
+      -0.72,
+      -0.2
+     ],
+     [
+      1.24,
+      2.2
+     ],
+     [
+      -4.0,
+      1.35
+     ]
+    ],
+    "tocca": true
+   },
+   {
+    "scatola": [
+     [
+      -0.8,
+      -0.5
+     ],
+     [
+      0.2,
+      2.2
+     ],
+     [
+      2.6,
+      5.2
+     ]
+    ],
+    "tocca": false
+   },
+   {
+    "scatola": [
+     [
+      -3.22,
+      -2.4
+     ],
+     [
+      0.3,
+      0.52
+     ],
+     [
+      5.0,
+      5.97
+     ]
+    ],
+    "tocca": true
+   },
+   {
+    "scatola": [
+     [
+      -0.3,
+      0.3
+     ],
+     [
+      1.4,
+      1.95
+     ],
+     [
+      -3.88,
+      -3.1
+     ]
+    ],
+    "tocca": true
+   },
+   {
+    "scatola": [
+     [
+      -0.1,
+      0.1
+     ],
+     [
+      1.6,
+      1.95
+     ],
+     [
+      -1.3,
+      -0.12
+     ]
+    ],
+    "tocca": true
+   },
+   {
+    "cilindro": [
+     -2.87,
+     0.04,
+     0.45
+    ],
+    "z": [
+     -4.7,
+     -3.97
+    ]
+   }
+  ],
+  "morbido": {
+   "giri": 1,
+   "spigolo": 40,
+   "ombra": 40,
+   "fermo": true
+  },
+  "tappa": [
+   {
+    "dischi": [
+     [
+      2.87,
+      -1.25,
+      0.45
+     ],
+     [
+      2.87,
+      -0.8,
+      0.46
+     ],
+     [
+      2.87,
+      -0.35,
+      0.46
+     ],
+     [
+      2.87,
+      0.1,
+      0.44
+     ],
+     [
+      2.87,
+      0.5,
+      0.36
+     ],
+     [
+      2.87,
+      0.9,
+      0.2
+     ]
+    ],
+    "spesso": 0.3,
+    "raccorda": true
+   },
+   {
+    "dischi": [
+     [
+      0,
+      -6.3,
+      0.36
+     ],
+     [
+      0,
+      -5.8,
+      0.36
+     ]
+    ],
+    "spesso": 0.04
+   }
+  ],
+  "innesti": [
+   {
+    "file": "f6f-hellcat.glb",
+    "origine": {
+     "muso": "-x",
+     "apertura": 13.06,
+     "beccheggio": 9.7,
+     "centro": [
+      0,
+      -0.35,
+      -2.0
+     ]
+    },
+    "pezzi": [
+     {
+      "cilindro": [
+       0.007,
+       0.055,
+       2.2
+      ],
+      "z": [
+       -3.4,
+       -2.6
+      ]
+     },
+     {
+      "cilindro": [
+       0.007,
+       0.055,
+       0.5
+      ],
+      "z": [
+       -2.65,
+       -2.02
+      ]
+     }
+    ],
+    "facce": 50000,
+    "scala": 0.985,
+    "sposta": [
+     2.863,
+     -0.015,
+     -1.5
+    ]
+   },
+   {
+    "file": "f6f-hellcat.glb",
+    "origine": {
+     "muso": "-x",
+     "apertura": 13.06,
+     "beccheggio": 9.7,
+     "centro": [
+      0,
+      -0.35,
+      -2.0
+     ]
+    },
+    "pezzi": [
+     {
+      "cilindro": [
+       0.007,
+       0.055,
+       2.2
+      ],
+      "z": [
+       -3.4,
+       -2.6
+      ]
+     },
+     {
+      "cilindro": [
+       0.007,
+       0.055,
+       0.5
+      ],
+      "z": [
+       -2.65,
+       -2.02
+      ]
+     }
+    ],
+    "facce": 50000,
+    "scala": 0.985,
+    "sposta": [
+     -2.8770000000000002,
+     -0.015,
+     -1.5
+    ]
+   }
+  ],
+  "spiana": [
+   {
+    "centro": [
+     3.5,
+     0.35
+    ],
+    "raggio": 0.66
+   },
+   {
+    "sopra": true,
+    "centro": [
+     9.0,
+     -1.05
+    ],
+    "raggio": 0.62
+   },
+   {
+    "sopra": true,
+    "centro": [
+     6.85,
+     -1.1
+    ],
+    "raggio": 0.72
+   }
+  ]
+ },
+ "origine": {
+  "file": "giocatore-b25.glb",
+  "ramo": "main, app-sorgenti/aurora-squadron/pacifico/src/modelli/ (passa prima da rifinisci.py)",
+  "muso": "+y",
+  "apertura": 20.6,
+  "beccheggio": 0,
+  "centro": [
+   0,
+   0,
+   -1.4
+  ],
+  "ombra": 40
+ },
+ "misure_vere": {
+  "apertura": 20.6,
+  "lunghezza": 16.13,
+  "sporge": 0.73
+ },
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.105,
+    0.1,
+    0.045
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.25,
+    0.28,
+    0.27
+   ],
+   "ruvido": 0.6
+  },
+  "sotto": {
+   "colore": [
+    0.105,
+    0.1,
+    0.045
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "elica": {
+  "centro": [
+   2.87,
+   0.04,
+   -2.8
+  ],
+  "raggio": 2.0,
+  "z": -2.65,
+  "pale": 3,
+  "verso": 1,
+  "specchio": true
+ },
+ "carrello": {},
+ "superfici": {
+  "Alettone_dx": {
+   "tratti": [
+    {
+     "a": [
+      5.89,
+      0,
+      1.31
+     ],
+     "b": [
+      8.83,
+      0,
+      1.05
+     ],
+     "a_dietro": [
+      5.89,
+      0,
+      2.15
+     ],
+     "b_dietro": [
+      8.83,
+      0,
+      1.75
+     ]
+    }
+   ]
+  },
+  "Flap_dx": {
+   "tratti": [
+    {
+     "a": [
+      0.74,
+      0,
+      1.65
+     ],
+     "b": [
+      2.2,
+      0,
+      1.65
+     ],
+     "a_dietro": [
+      0.74,
+      0,
+      2.65
+     ],
+     "b_dietro": [
+      2.2,
+      0,
+      2.6
+     ]
+    },
+    {
+     "a": [
+      3.9,
+      0,
+      1.49
+     ],
+     "b": [
+      5.83,
+      0,
+      1.32
+     ],
+     "a_dietro": [
+      3.9,
+      0,
+      2.4
+     ],
+     "b_dietro": [
+      5.83,
+      0,
+      2.2
+     ]
+    }
+   ]
+  },
+  "Equilibratore": {
+   "specchio": true,
+   "tratti": [
+    {
+     "a": [
+      0.575,
+      0,
+      8.08
+     ],
+     "b": [
+      3.1,
+      0,
+      8.08
+     ],
+     "a_dietro": [
+      0.575,
+      0,
+      9.2
+     ],
+     "b_dietro": [
+      3.1,
+      0,
+      9.2
+     ],
+     "mezza_altezza": 0.25
+    }
+   ]
+  },
+  "Timone": {
+   "asse": "y",
+   "gemello": true,
+   "tratti": [
+    {
+     "a": [
+      3.365,
+      0.05,
+      8.12
+     ],
+     "b": [
+      3.365,
+      2.5,
+      8.15
+     ],
+     "a_dietro": [
+      3.365,
+      0.05,
+      9.35
+     ],
+     "b_dietro": [
+      3.365,
+      2.5,
+      9.35
+     ],
+     "mezza_altezza": 0.2,
+     "raggio": [
+      0.07,
+      0.05
+     ]
+    }
+   ]
+  }
+ },
+ "triangoli": {
+  "Corpo": 36000,
+  "Elica": 3200,
+  "Alettone_dx": 1100,
+  "Flap_dx": 1500,
+  "Equilibratore": 2000,
+  "Timone": 1000,
+  "lontano": 2800
+ },
+ "texture": 4096,
+ "ruvido": 0.55,
+ "normali_esatte": true,
+ "livrea": {
+  "nome": "Esercito USA, Nuova Guinea 1943",
+  "classi": {
+   "oliva": "#49483f",
+   "vetro": "#252526",
+   "blu": "#3a558c",
+   "bianco": "#e8e8e8",
+   "rosso": "#d0403a",
+   "oro": "#b08850",
+   "rosa": "#c9a58d",
+   "arancio": "#c67a2c"
+  },
+  "cancella": {
+   "classi": [
+    "blu",
+    "bianco",
+    "rosso",
+    "oro",
+    "rosa"
+   ],
+   "zone": [
+    {
+     "x": [
+      6.2,
+      8.8
+     ],
+     "z": [
+      -0.5,
+      1.0
+     ],
+     "piana": 0.6,
+     "sfuma": 0.1
+    },
+    {
+     "x": [
+      0.3,
+      1.2
+     ],
+     "y": [
+      -0.62,
+      0.9
+     ],
+     "z": [
+      3.05,
+      6.45
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      0.25,
+      0.74
+     ],
+     "y": [
+      -0.75,
+      0.24
+     ],
+     "z": [
+      -6.04,
+      -3.22
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      0.4,
+      0.8
+     ],
+     "y": [
+      0.28,
+      0.54
+     ],
+     "z": [
+      -3.8,
+      -2.5
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      0,
+      0.7
+     ],
+     "y": [
+      -0.75,
+      -0.3
+     ],
+     "z": [
+      -6.04,
+      -5.3
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      3.1,
+      3.6
+     ],
+     "y": [
+      0.82,
+      1.2
+     ],
+     "z": [
+      7.48,
+      8.76
+     ],
+     "pari": 1,
+     "piana": 0.6,
+     "sfuma": 0.04
+    },
+    {
+     "x": [
+      1.9,
+      3.8
+     ],
+     "y": [
+      -1.0,
+      -0.2
+     ],
+     "z": [
+      -0.4,
+      2.5
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      0,
+      0.5
+     ],
+     "y": [
+      -1.1,
+      -0.6
+     ],
+     "z": [
+      -5.4,
+      -3.9
+     ],
+     "liscia": true
+    },
+    {
+     "x": [
+      0,
+      0.8
+     ],
+     "y": [
+      -1.2,
+      -0.5
+     ],
+     "z": [
+      -6.0,
+      8.8
+     ],
+     "pari": 0.7,
+     "piana": 0.3,
+     "sfuma": 0.1
+    },
+    {
+     "x": [
+      5.9,
+      8.86
+     ],
+     "z": [
+      -0.4500000000000002,
+      0.98
+     ],
+     "su": [
+      0.2,
+      1.1
+     ],
+     "liscia": true
+    }
+   ]
+  },
+  "zone": [
+   {
+    "colore": "#55513b"
+   },
+   {
+    "colore": "#7f8488",
+    "su": [
+     -1.1,
+     -0.42
+    ],
+    "sfuma_su": 0.16,
+    "onda": 0.03
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     0,
+     1.0
+    ],
+    "y": [
+     -1.2,
+     -0.5
+    ],
+    "onda": 0.05,
+    "sfuma": 0.06,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     1.9,
+     3.9
+    ],
+    "y": [
+     -1.2,
+     -0.42
+    ],
+    "onda": 0.05,
+    "sfuma": 0.06,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "z",
+    "linee": [
+     3.15,
+     3.75,
+     4.35,
+     4.95,
+     5.55,
+     6.15
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      1.0
+     ],
+     "y": [
+      -0.62,
+      0.9
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.32,
+     0.62
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      1.0
+     ],
+     "z": [
+      3.05,
+      6.45
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -5.6,
+     -5.0,
+     -4.4,
+     -3.8
+    ],
+    "dove": {
+     "x": [
+      0.25,
+      0.75
+     ],
+     "y": [
+      -0.75,
+      0.0
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -0.35,
+     0.85,
+     1.75
+    ],
+    "dove": {
+     "x": [
+      2.1,
+      3.6
+     ],
+     "y": [
+      -1.0,
+      -0.45
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     6.35,
+     8.5
+    ],
+    "dove": {
+     "x": [
+      5.9,
+      8.86
+     ],
+     "z": [
+      -0.4500000000000002,
+      0.98
+     ],
+     "su": [
+      0.2,
+      1.1
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella",
+    "lato": "sopra",
+    "centro": [
+     -7.47,
+     0.2
+    ],
+    "misura": 1.3
+   },
+   {
+    "forma": "stella",
+    "lato": "sotto",
+    "centro": [
+     7.47,
+     0.2
+    ],
+    "misura": 1.3
+   },
+   {
+    "forma": "stella",
+    "lato": "fianchi",
+    "centro": [
+     4.4,
+     0.24
+    ],
+    "misura": 1.05
+   },
+   {
+    "forma": "testo",
+    "testo": "112971",
+    "colore": "#C79A35",
+    "lato": "fianchi",
+    "centro": [
+     8.12,
+     1.01
+    ],
+    "misura": 1.05,
+    "grassetto": 0.03
+   }
+  ],
+  "tieni": [
+   {
+    "x": [
+     1.0,
+     4.95
+    ],
+    "z": [
+     -5.6,
+     -2.61
+    ]
+   },
+   {
+    "raggio": [
+     0.04,
+     0.47,
+     2.87
+    ],
+    "z": [
+     -2.7,
+     -1.8
+    ]
+   }
+  ],
+  "sopra": [
+   {
+    "classi": [
+     "vetro"
+    ],
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.25,
+    "z": [
+     -6.05,
+     -4.62
+    ],
+    "y": [
+     0.05,
+     0.9
+    ]
+   },
+   {
+    "classi": [
+     "vetro"
+    ],
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.25,
+    "z": [
+     -6.48,
+     -6.0
+    ],
+    "y": [
+     -0.6,
+     0.75
+    ]
+   },
+   {
+    "classi": [
+     "vetro"
+    ],
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.25,
+    "z": [
+     -4.26,
+     -2.62
+    ],
+    "y": [
+     0.6,
+     1.2
+    ],
+    "x": [
+     0,
+     0.74
+    ]
+   },
+   {
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.12,
+    "z": [
+     3.02,
+     4.2
+    ],
+    "y": [
+     1.1,
+     1.7
+    ],
+    "x": [
+     0,
+     0.5
+    ]
+   },
+   {
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.12,
+    "z": [
+     8.87,
+     9.35
+    ],
+    "y": [
+     0.1,
+     0.6
+    ],
+    "x": [
+     0,
+     0.32
+    ]
+   },
+   {
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.12,
+    "z": [
+     -2.36,
+     -2.02
+    ],
+    "y": [
+     1.21,
+     1.45
+    ],
+    "x": [
+     0,
+     0.2
+    ]
+   },
+   {
+    "classi": [
+     "arancio",
+     "oro",
+     "rosso"
+    ],
+    "colore": "#55513b",
+    "x": [
+     1.9,
+     3.85
+    ],
+    "z": [
+     -2.68,
+     -1.8
+    ]
+   },
+   {
+    "colore": "#1b252c",
+    "lucido": 0.1,
+    "forza": 0.4,
+    "z": [
+     -6.48,
+     -6.04
+    ],
+    "y": [
+     -0.75,
+     -0.12
+    ],
+    "su": [
+     -1.1,
+     0.2
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "forza": 0.5,
+    "z": [
+     4.24,
+     5.1
+    ],
+    "y": [
+     1.02,
+     1.5
+    ],
+    "x": [
+     0,
+     0.6
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "forza": 0.5,
+    "z": [
+     -7.6,
+     -6.48
+    ],
+    "x": [
+     0,
+     0.2
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "forza": 0.5,
+    "z": [
+     9.37,
+     10.4
+    ],
+    "x": [
+     0,
+     0.5
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "forza": 0.5,
+    "z": [
+     -3.35,
+     -2.62
+    ],
+    "y": [
+     -0.8,
+     0.2
+    ],
+    "x": [
+     0.74,
+     1.0
+    ]
+   }
+  ],
+  "forza": 0.9,
+  "macchie": 0.12,
+  "tagli": {
+   "taglio": "#55513b",
+   "sotto": "#7f8488",
+   "vano": "#6d7f6a"
+  }
+ },
+ "livree": {
+  "doolittle-1942": {
+   "nome": "Raid di Doolittle, 18 aprile 1942",
+   "classi": {
+    "oliva": "#49483f",
+    "vetro": "#252526",
+    "blu": "#3a558c",
+    "bianco": "#e8e8e8",
+    "rosso": "#d0403a",
+    "oro": "#b08850",
+    "rosa": "#c9a58d",
+    "arancio": "#c67a2c"
+   },
+   "cancella": {
+    "classi": [
+     "blu",
+     "bianco",
+     "rosso",
+     "oro",
+     "rosa"
+    ],
+    "zone": [
+     {
+      "x": [
+       6.2,
+       8.8
+      ],
+      "z": [
+       -0.5,
+       1.0
+      ],
+      "piana": 0.6,
+      "sfuma": 0.1
+     },
+     {
+      "x": [
+       0.3,
+       1.2
+      ],
+      "y": [
+       -0.62,
+       0.9
+      ],
+      "z": [
+       3.05,
+       6.45
+      ],
+      "liscia": true
+     },
+     {
+      "x": [
+       0.25,
+       0.74
+      ],
+      "y": [
+       -0.75,
+       0.24
+      ],
+      "z": [
+       -6.04,
+       -3.22
+      ],
+      "liscia": true
+     },
+     {
+      "x": [
+       0.4,
+       0.8
+      ],
+      "y": [
+       0.28,
+       0.54
+      ],
+      "z": [
+       -3.8,
+       -2.5
+      ],
+      "liscia": true
+     },
+     {
+      "x": [
+       0,
+       0.7
+      ],
+      "y": [
+       -0.75,
+       -0.3
+      ],
+      "z": [
+       -6.04,
+       -5.3
+      ],
+      "liscia": true
+     },
+     {
+      "x": [
+       3.1,
+       3.6
+      ],
+      "y": [
+       0.82,
+       1.2
+      ],
+      "z": [
+       7.48,
+       8.76
+      ],
+      "pari": 1,
+      "piana": 0.6,
+      "sfuma": 0.04
+     },
+     {
+      "x": [
+       1.9,
+       3.8
+      ],
+      "y": [
+       -1.0,
+       -0.2
+      ],
+      "z": [
+       -0.4,
+       2.5
+      ],
+      "liscia": true
+     },
+     {
+      "x": [
+       0,
+       0.5
+      ],
+      "y": [
+       -1.1,
+       -0.6
+      ],
+      "z": [
+       -5.4,
+       -3.9
+      ],
+      "liscia": true
+     },
+     {
+      "x": [
+       0,
+       0.8
+      ],
+      "y": [
+       -1.2,
+       -0.5
+      ],
+      "z": [
+       -6.0,
+       8.8
+      ],
+      "pari": 0.7,
+      "piana": 0.3,
+      "sfuma": 0.1
+     },
+     {
+      "x": [
+       5.9,
+       8.86
+      ],
+      "z": [
+       -0.4500000000000002,
+       0.98
+      ],
+      "su": [
+       0.2,
+       1.1
+      ],
+      "liscia": true
+     }
+    ]
+   },
+   "zone": [
+    {
+     "colore": "#55513b"
+    },
+    {
+     "colore": "#7f8488",
+     "su": [
+      -1.1,
+      -0.42
+     ],
+     "sfuma_su": 0.16,
+     "onda": 0.03
+    },
+    {
+     "colore": "#7f8488",
+     "x": [
+      0,
+      1.0
+     ],
+     "y": [
+      -1.2,
+      -0.5
+     ],
+     "onda": 0.05,
+     "sfuma": 0.06,
+     "su": [
+      -1.1,
+      0.4
+     ]
+    },
+    {
+     "colore": "#7f8488",
+     "x": [
+      1.9,
+      3.9
+     ],
+     "y": [
+      -1.2,
+      -0.42
+     ],
+     "onda": 0.05,
+     "sfuma": 0.06,
+     "su": [
+      -1.1,
+      0.4
+     ]
+    }
+   ],
+   "linee": [
+    {
+     "asse": "z",
+     "linee": [
+      3.15,
+      3.75,
+      4.35,
+      4.95,
+      5.55,
+      6.15
+     ],
+     "dove": {
+      "x": [
+       0.3,
+       1.0
+      ],
+      "y": [
+       -0.62,
+       0.9
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      -0.32,
+      0.62
+     ],
+     "dove": {
+      "x": [
+       0.3,
+       1.0
+      ],
+      "z": [
+       3.05,
+       6.45
+      ]
+     }
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -5.6,
+      -5.0,
+      -4.4,
+      -3.8
+     ],
+     "dove": {
+      "x": [
+       0.25,
+       0.75
+      ],
+      "y": [
+       -0.75,
+       0.0
+      ]
+     }
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -0.35,
+      0.85,
+      1.75
+     ],
+     "dove": {
+      "x": [
+       2.1,
+       3.6
+      ],
+      "y": [
+       -1.0,
+       -0.45
+      ]
+     }
+    },
+    {
+     "asse": "x",
+     "linee": [
+      6.35,
+      8.5
+     ],
+     "dove": {
+      "x": [
+       5.9,
+       8.86
+      ],
+      "z": [
+       -0.4500000000000002,
+       0.98
+      ],
+      "su": [
+       0.2,
+       1.1
+      ]
+     }
+    }
+   ],
+   "insegne": [
+    {
+     "forma": "stella",
+     "lato": "sopra",
+     "centro": [
+      -7.47,
+      0.2
+     ],
+     "misura": 1.3,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "stella",
+     "lato": "sotto",
+     "centro": [
+      7.47,
+      0.2
+     ],
+     "misura": 1.3,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "stella",
+     "lato": "fianchi",
+     "centro": [
+      4.4,
+      0.24
+     ],
+     "misura": 1.05,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "testo",
+     "testo": "02344",
+     "colore": "#C79A35",
+     "lato": "fianchi",
+     "centro": [
+      8.12,
+      1.01
+     ],
+     "misura": 0.88,
+     "grassetto": 0.03
+    }
+   ],
+   "tieni": [
+    {
+     "x": [
+      1.0,
+      4.95
+     ],
+     "z": [
+      -5.6,
+      -2.61
+     ]
+    },
+    {
+     "raggio": [
+      0.04,
+      0.47,
+      2.87
+     ],
+     "z": [
+      -2.7,
+      -1.8
+     ]
+    }
+   ],
+   "sopra": [
+    {
+     "classi": [
+      "vetro"
+     ],
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.25,
+     "z": [
+      -6.05,
+      -4.62
+     ],
+     "y": [
+      0.05,
+      0.9
+     ]
+    },
+    {
+     "classi": [
+      "vetro"
+     ],
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.25,
+     "z": [
+      -6.48,
+      -6.0
+     ],
+     "y": [
+      -0.6,
+      0.75
+     ]
+    },
+    {
+     "classi": [
+      "vetro"
+     ],
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.25,
+     "z": [
+      -4.26,
+      -2.62
+     ],
+     "y": [
+      0.6,
+      1.2
+     ],
+     "x": [
+      0,
+      0.74
+     ]
+    },
+    {
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.12,
+     "z": [
+      3.02,
+      4.2
+     ],
+     "y": [
+      1.1,
+      1.7
+     ],
+     "x": [
+      0,
+      0.5
+     ]
+    },
+    {
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.12,
+     "z": [
+      8.87,
+      9.35
+     ],
+     "y": [
+      0.1,
+      0.6
+     ],
+     "x": [
+      0,
+      0.32
+     ]
+    },
+    {
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.12,
+     "z": [
+      -2.36,
+      -2.02
+     ],
+     "y": [
+      1.21,
+      1.45
+     ],
+     "x": [
+      0,
+      0.2
+     ]
+    },
+    {
+     "classi": [
+      "arancio",
+      "oro",
+      "rosso"
+     ],
+     "colore": "#55513b",
+     "x": [
+      1.9,
+      3.85
+     ],
+     "z": [
+      -2.68,
+      -1.8
+     ]
+    },
+    {
+     "colore": "#1b252c",
+     "lucido": 0.1,
+     "forza": 0.4,
+     "z": [
+      -6.48,
+      -6.04
+     ],
+     "y": [
+      -0.75,
+      -0.12
+     ],
+     "su": [
+      -1.1,
+      0.2
+     ]
+    },
+    {
+     "colore": "#23262a",
+     "forza": 0.5,
+     "z": [
+      4.24,
+      5.1
+     ],
+     "y": [
+      1.02,
+      1.5
+     ],
+     "x": [
+      0,
+      0.6
+     ]
+    },
+    {
+     "colore": "#23262a",
+     "forza": 0.5,
+     "z": [
+      -7.6,
+      -6.48
+     ],
+     "x": [
+      0,
+      0.2
+     ]
+    },
+    {
+     "colore": "#23262a",
+     "forza": 0.5,
+     "z": [
+      9.37,
+      10.4
+     ],
+     "x": [
+      0,
+      0.5
+     ]
+    },
+    {
+     "colore": "#23262a",
+     "forza": 0.5,
+     "z": [
+      -3.35,
+      -2.62
+     ],
+     "y": [
+      -0.8,
+      0.2
+     ],
+     "x": [
+      0.74,
+      1.0
+     ]
+    }
+   ],
+   "forza": 0.9,
+   "macchie": 0.12,
+   "tagli": {
+    "taglio": "#55513b",
+    "sotto": "#7f8488",
+    "vano": "#6d7f6a"
+   }
+  }
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "B-25 Mitchell generato con Meshy sull'account di Davide; copia «giocatore-b25.glb» del gioco web. Eliche e frontale dei motori dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta b25.json: tolti i fili d'antenna, metà destra rifatta sulla sinistra, vani del carrello chiusi, ammaccature spianate, due eliche e superfici mobili sui perni, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e matricole disegnate dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1942-04-01",
+  "al": "1945-12-31",
+  "licenza": "meshy",
+  "tettuccio": "opaco",
+  "due_derive": true,
+  "uso": "giocatore (op2-m1, op5-m3, op5-m4) e bombardiere alleato; controfigura del B-26 a Midway (op3-m2) finché manca il suo modello",
+  "lontano_da": 425,
+  "elica_raggio": 1.93,
+  "elica_pale": 3,
+  "punti": {
+   "bocche": [
+    [
+     0.86,
+     -0.08,
+     -3.2
+    ],
+    [
+     -0.86,
+     -0.08,
+     -3.2
+    ],
+    [
+     0.84,
+     -0.52,
+     -3.2
+    ],
+    [
+     -0.84,
+     -0.52,
+     -3.2
+    ],
+    [
+     0,
+     0.03,
+     -7.05
+    ]
+   ],
+   "torrette": [
+    [
+     0,
+     1.3,
+     3.65
+    ],
+    [
+     0,
+     0.12,
+     9.35
+    ]
+   ],
+   "scarichi": [
+    [
+     3.55,
+     0.1,
+     -1.5
+    ],
+    [
+     -3.55,
+     0.1,
+     -1.5
+    ]
+   ],
+   "luci": [
+    [
+     10.2,
+     0.55,
+     0.2
+    ],
+    [
+     -10.2,
+     0.55,
+     0.2
+    ],
+    [
+     0,
+     0.3,
+     9.2
+    ]
+   ],
+   "carichi": [
+    [
+     0,
+     -0.95,
+     -0.6
+    ]
+   ],
+   "dorso": [
+    [
+     0.5,
+     1.1,
+     4.5
+    ]
+   ],
+   "ala": [
+    [
+     6.5,
+     0.75,
+     1.0
+    ]
+   ],
+   "muso": [
+    [
+     0,
+     0.9,
+     -5.0
+    ]
+   ],
+   "coda": [
+    [
+     3.36,
+     2.4,
+     8.6
+    ]
+   ]
+  },
+  "da_rifare": [
+   "I vetri sono opachi: l'equipaggio non si vede.",
+   "Il carrello non c'è: per un decollo o un atterraggio serve un modello migliore.",
+   "Il vano bombe è chiuso: le bombe si staccano da «carichi» 0, sotto la pancia.",
+   "È un B-25C/D con le quattro mitragliatrici ai lati del muso e quelle in coda, montate sul campo dal 1943: nel raid di Doolittle (B-25B) non c'erano."
+  ],
+  "carrello": "non modellato: vola sempre con le ruote dentro"
+ }
+}

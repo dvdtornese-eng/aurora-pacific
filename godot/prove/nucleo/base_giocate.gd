@@ -13,13 +13,19 @@ func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "med
 	chi.bravura = bravura
 	chi.nave = nave
 	chi.poi = poi
-	var inizio: int = Time.get_ticks_usec()
+	var inizio: int = _lavoro_us()
 	while not b.finita and b.secondi() < 600.0:
 		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
-	var costo: float = (Time.get_ticks_usec() - inizio) * 0.001 / b.passo_n
+	var costo: float = (_lavoro_us() - inizio) * 0.001 / b.passo_n
 	nota("%s, bravura %.1f, seme %d: %s in %.0f s, stelle %s, %.2f ms a passo" % [id, bravura, seme, b.esito, b.secondi(), b.storia.stelle(b), costo])
 	verifica(b.finita, "%s finisce" % id)
 	verifica(costo < COSTO_MASSIMO, "%s costa %.2f ms a passo" % [id, costo])
 	return b
+
+
+## microsecondi di lavoro di questo processo: quelli passati ad aspettare la macchina occupata non contano. Dove il sistema non lo dice (Mac), l'orologio
+static func _lavoro_us() -> int:
+	var f: FileAccess = FileAccess.open("/proc/thread-self/schedstat", FileAccess.READ)
+	return f.get_line().get_slice(" ", 0).to_int() / 1000 if f != null else Time.get_ticks_usec()
