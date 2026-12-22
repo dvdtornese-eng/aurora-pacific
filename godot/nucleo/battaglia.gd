@@ -21,6 +21,7 @@ var gruppi: Dictionary[StringName, GruppoMissione] = {}
 var elenco: Array[GruppoMissione] = []        ## gli stessi, nell'ordine del file
 var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
+var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
@@ -112,6 +113,9 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_gruppo(g)
 	for x: Dictionary in _dati.get("navi", []):
 		_metti_nave(x)
+	Portaerei.prepara(self)
+	for g: GruppoMissione in [gruppi[&"giocatore"]] + elenco:
+		_sul_ponte(g)
 	for x: Dictionary in _dati.get("bersagli", []):
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
@@ -147,9 +151,9 @@ static func _parte(nome: String) -> int:
 
 
 func _metti_giocatore(d: Dictionary) -> void:
-	verso_iniziale = Campagna.verso(d["rotta"])
-	inizio_giocatore = Campagna.punto(d["pos"])
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d["velocita"], &"giocatore")
+	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
+	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore")
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -187,7 +191,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.obbedisce = d.get("obbedisce", true)
 	g.inizio = Campagna.partenza(_dati, g.nome)
 	var rotta: Vector3 = Campagna.verso(Campagna.rotta(_dati, g.nome))
-	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary)["velocita"])
+	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary).get("velocita", VoloLontano.vel_crociera(StringName(d["tipo"]))))
 	var esperto: int = ESPERIENZA[d["esperienza"]]
 	if g.squadra != giocatore.squadra and difficolta == "facile":
 		esperto = maxi(esperto - 1, 0)
@@ -220,6 +224,16 @@ func _metti_gruppo(d: Dictionary) -> void:
 	elenco.append(g)
 	if g.in_volo:
 		aerei.append_array(g.membri)
+
+
+## chi nella missione ha «sul_ponte» comincia lì, in fila, e non in volo
+func _sul_ponte(g: GruppoMissione) -> void:
+	var d: Dictionary = Campagna.gruppo(_dati, g.nome)
+	if not d.has("sul_ponte") or not g.in_volo:
+		return
+	Portaerei.imbarca(self, g, d["sul_ponte"])
+	if g.nome == &"giocatore":
+		inizio_giocatore = giocatore.pos
 
 
 func _carica(a: Aereo, carico: StringName) -> void:
@@ -316,10 +330,13 @@ func passo(c: ComandiVolo) -> void:
 		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
+	for p: Ponte in ponti:
+		p.aggiorna()
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
 			a.muovi_carrello(DT)
+	Portaerei.passo(self)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
 	for a: Aereo in aerei:
@@ -355,7 +372,7 @@ func _comandi(c: ComandiVolo) -> void:
 	m.carrello = c.carrello
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
-	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:
+	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
 		_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
 	if c.ordine > 0:
@@ -604,7 +621,7 @@ func _contro_le_navi() -> void:
 	if navi.is_empty():
 		return
 	for a: Aereo in aerei:
-		if a.pos.y > 60.0 or not (a.danni as Danni).presente():
+		if a.pos.y > 60.0 or a.modello is Rullaggio or not (a.danni as Danni).presente():
 			continue
 		for n: Nave in navi:
 			if n.taglia(a.pos - a.vel * DT, a.pos) >= 0.0:
@@ -891,6 +908,7 @@ func entra(gruppo: StringName) -> void:
 	if not g.in_volo:
 		g.in_volo = true
 		g.da = passo_n
+		_sul_ponte(g)
 		aerei.append_array(g.membri)
 
 

@@ -72,6 +72,8 @@ static func partenza(dati: Dictionary, id: StringName) -> Vector3:
 	var g: Dictionary = gruppo(dati, id)
 	if g.has("pos"):
 		return punto(g["pos"])
+	if g.has("sul_ponte"):                 # il posto preciso glielo dà Portaerei, quando la nave c'è
+		return partenza(dati, StringName((g["sul_ponte"] as Dictionary)["nave"]))
 	var accanto: Dictionary = g["accanto"]
 	var capo: Dictionary = gruppo(dati, StringName(accanto["a"]))
 	var s: Vector3 = punto(accanto["scarto"])
@@ -82,7 +84,10 @@ static func partenza(dati: Dictionary, id: StringName) -> Vector3:
 ## la rotta di partenza in gradi bussola: la sua, o quella di chi ha accanto
 static func rotta(dati: Dictionary, id: StringName) -> float:
 	var g: Dictionary = gruppo(dati, id)
-	return g["rotta"] if g.has("rotta") else rotta(dati, StringName((g["accanto"] as Dictionary)["a"]))
+	if g.has("rotta"):
+		return g["rotta"]
+	var altro: Dictionary = g["sul_ponte"] if g.has("sul_ponte") else g["accanto"]
+	return rotta(dati, StringName(altro.get("nave", altro.get("a", ""))))
 
 
 ## un gruppo di aerei, il giocatore o una nave, per nome

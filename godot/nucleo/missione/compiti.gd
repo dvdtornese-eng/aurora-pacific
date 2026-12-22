@@ -25,7 +25,7 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	if sq == null or not g.in_volo:
 		return
 	sq._togli_caduti()
-	if sq.capo == null:
+	if sq.capo == null or (g.partenza != GruppoMissione.Partenza.IN_VOLO and Portaerei.partenza(b, g, dt)):
 		return
 	match g.compito.get("tipo", ""):
 		"rotta": _rotta(b, g)
