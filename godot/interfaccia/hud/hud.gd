@@ -16,6 +16,7 @@ const Radio := preload("res://interfaccia/hud/radio.gd")
 const Spia := preload("res://interfaccia/hud/spia.gd")
 const Stick := preload("res://interfaccia/hud/stick.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
+const Caduta := preload("res://interfaccia/hud/caduta.gd")
 const RadioRotta := preload("res://interfaccia/hud/radio_rotta.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
@@ -59,6 +60,7 @@ var radio: Radio
 var spia: Spia
 var stick: Stick
 var segni: Segni
+var caduta: Caduta                   ## dove finirebbe la bomba o il siluro mollato adesso
 var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
@@ -67,7 +69,8 @@ var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scri
 var picchiata: bool = false
 var _partita: Partita = null         ## quella di cui sono i dati qui sotto
 var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo libero
-var _sagome: PackedByteArray = []    ## il carico di partenza
+var _sagome: PackedByteArray = []    ## il carico di partenza, o l'ultimo appeso a terra
+var _scattati: int = 0               ## inneschi già guardati, per accorgersi di un carico nuovo
 var _sporco: bool = true
 var _giro: int = 0
 var _suolo_m: float = 0.0            ## quota del terreno scritta nella missione, per quando il mondo non ha la mappa
@@ -80,6 +83,8 @@ func _ready() -> void:
 	tela.name = "Tela"
 	add_child(tela)
 	segni = _nuovo(Segni, "Segni") as Segni
+	caduta = _nuovo(Caduta, "Caduta") as Caduta
+	caduta.segni = segni
 	for nome: StringName in PULSANTI:
 		var b: Pulsante = _nuovo(Pulsante, String(nome).capitalize()) as Pulsante
 		b.colore = PULSANTI[nome][3]
@@ -131,7 +136,7 @@ func _nuovo(tipo: GDScript, nome: String) -> Control:
 func elementi() -> Array[Pezzo]:
 	var v: Array[Pezzo] = []
 	for c: Node in get_children():
-		if c is Pezzo and c != segni and c != stick and (c as Control).visible:
+		if c is Pezzo and c != segni and c != caduta and c != stick and (c as Control).visible:
 			v.append(c as Pezzo)
 	return v
 
@@ -191,6 +196,7 @@ func disponi() -> void:
 	var giu: float = area.end.y
 
 	_posto(segni, Rect2(Vector2.ZERO, dim))
+	_posto(caduta, Rect2(Vector2.ZERO, dim))
 	stick.k = k
 	stick.size = Vector2(128, 128) * k
 
@@ -202,8 +208,10 @@ func disponi() -> void:
 
 	# il gruppo del pollice, dall'angolo in basso a destra: [dal bordo destro, dal basso]
 	var base: float = dq + 10.0 if stretto else (0.0 if telefono else 24.0)
-	# su un telefono la carta sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva virtuale sparirebbe
-	var carta_alta: bool = telefono and schermo_a_tocco()
+	# col tocco la carta sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva virtuale sparirebbe
+	# (22/12: anche sui tablet, dove in basso a sinistra il pollice ci finiva proprio sopra)
+	var carta_alta: bool = schermo_a_tocco()
+	var in_piedi: bool = dim.y > dim.x
 	var posti: Dictionary[StringName, Vector2] = {
 		&"fuoco": Vector2(0, 0), &"turbo": Vector2(104, 4), &"freno": Vector2(108, 80), &"schivata": Vector2(14, 104),
 		&"ordine": Vector2(180, 8), &"carrello": Vector2(180, 80), &"flap": Vector2(180, 136) if stretto else Vector2(238, 80),
@@ -227,15 +235,24 @@ func disponi() -> void:
 	var rm: float = (52.0 if stretto else 48.0) if telefono else clampf(minf(dim.x, dim.y) * 0.11, 80.0, 105.0)
 	var dm: float = rm * 2.0 + 8.0
 	# la carta in alto di lato sta accanto ai tasti di pausa e vista; da mancini, nell'angolo opposto, prima dei contatori
-	var carta_a_sinistra: bool = carta_alta and mancino and not stretto
+	var carta_a_sinistra: bool = carta_alta and mancino and not in_piedi
 	var cont_x: float = da_c + (dm + 8.0 if carta_a_sinistra else 0.0)
 	_posto(contatori, Rect2(cont_x, alto_a, largo_c, contatori.altezza()))
 	var sotto: float = alto_a + contatori.altezza() + 8.0
 	_posto(danni, Rect2(cont_x, sotto, 56, 56))
+	# col telefono di lato, nel gruppo del pollice, carrello e flap stavano sulla punta dell'ala: passano in alto, dalla parte
+	# opposta, dove l'aereo non arriva mai. Accanto ai danni, o da mancini sotto pausa e vista
+	if telefono and not stretto:
+		var due: Array[Pulsante] = [pulsanti[&"carrello"], pulsanti[&"flap"]]
+		for i: int in 2:
+			var passo_due: float = 60.0 * i
+			_posto(due[i], Rect2(dx - 54.0 - passo_due, alto_a + 52.0, 54, 54) if mancino else Rect2(cont_x + 64.0 + passo_due, sotto, 54, 54))
 
 	var dove_carta: Rect2 = Rect2(sx, giu - (dq + 10.0 if stretto else 0.0) - dm, dm, dm)
 	if carta_alta and stretto:
 		dove_carta.position = Vector2(sx if mancino else dx - dm, sotto + 64.0)
+	elif carta_alta and in_piedi:      # sotto i tasti d'angolo: accanto finirebbe in mezzo al cielo, dove sta il nemico
+		dove_carta.position = Vector2(sx, sotto + 64.0) if mancino else Vector2(dx - dm, alto_a + 64.0)
 	elif carta_alta:
 		dove_carta.position = Vector2(da_c if mancino else dx - 104.0 - dm, alto_a)
 	_posto(carta, dove_carta, mancino and not carta_alta)
@@ -244,7 +261,7 @@ func disponi() -> void:
 		_posto(radio, Rect2(sx + 64.0, sotto, area.size.x - 64.0, 56.0))
 	else:
 		var da: float = cont_x + largo_c + 12.0
-		var a: float = dove_carta.position.x - 8.0 if carta_alta and not mancino else dx - 96.0 - 12.0
+		var a: float = dove_carta.position.x - 8.0 if carta_alta and not mancino and not in_piedi else dx - 96.0 - 12.0
 		var w: float = minf(480.0, a - da)
 		_posto(radio, Rect2(clampf(dim.x / 2.0 - w / 2.0, da, a - w), alto_a, w, 56.0))
 	_posto(radio_rotta, Rect2(radio.position.x / k + radio.size.x / k / 2.0 - 22.0, alto_a, 44, 44))
@@ -324,6 +341,7 @@ func _impostazione_cambiata(gruppo: StringName, _chiave: StringName) -> void:
 func azzera() -> void:
 	radio.zitta()
 	segni.azzera()
+	caduta.azzera()
 	obiettivi.azzera()
 	for nome: StringName in STRUMENTI:
 		_strumento(nome, false)
@@ -403,7 +421,8 @@ func aggiorna(delta: float) -> void:
 		_partita = p
 		_dati = Campagna.missione(p.missione) if p.missione != &"" else {}
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
-		_sagome = sagome_del_carico(String((_dati.get("giocatore", {}) as Dictionary).get("carico", "")))
+		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
+		_scattati = 0
 	if comandi != null:
 		comandi.schermo = size
 		comandi.punto = k
@@ -419,6 +438,7 @@ func aggiorna(delta: float) -> void:
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
 	obiettivi.aggiorna(p)
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
+	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
 	segni.difesi = obiettivi.difesi(p, _dati)
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
@@ -458,6 +478,8 @@ func aggiorna(delta: float) -> void:
 				segni.occupati_tondi.append(e.tondo)
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
+	caduta.aggiorna(p, camera, area)
+	pulsanti[&"sgancio"].metti_a_segno(caduta.a_segno)
 
 
 func _contatori(p: Partita, io: Aereo, rimasto: int) -> void:
@@ -488,7 +510,8 @@ func _strumenti(p: Partita, io: Aereo) -> void:
 	kmh.metti(roundi(io.tas * 3.6))
 	# sopra terra si legge l'altezza dal suolo, sul mare quella sul mare
 	quota.metti(maxi(0, roundi(io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m))))
-	var manetta: float = comandi.manetta if comandi != null else c.manetta
+	# col volo arcade la manetta non c'è: il quadrante dice quanto spinge il motore, che si regola da sé
+	var manetta: float = io.giri if not io.modello is VoloFisico else (comandi.manetta if comandi != null else c.manetta)
 	motore.metti(roundi(manetta * 100.0), c.emergenza and p.passo_n > 0)
 
 
@@ -501,17 +524,22 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	_mostra(pulsanti[&"freno"], si or freni)
 	pulsanti[&"freno"].metti_testo("" if freni else "BRAKE")
 	pulsanti[&"freno"].metti_icona(&"freni" if freni else &"", freni and comandi.freni_aperti)
-	_mostra(leva, si)
-	if si:
+	# manetta e flap li sente solo il volo realistico: nell'arcade erano comandi che non facevano niente (22/12)
+	var fisico: bool = si and io.modello is VoloFisico
+	_mostra(leva, fisico)
+	if fisico:
 		leva.metti(comandi.manetta, comandi.tenuto(&"turbo"))
 	var basso: bool = si and (io.a_terra or io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m) < QUOTA_CARRELLO)
 	_mostra(pulsanti[&"carrello"], si and io.secondi_carrello > 0.0 and (basso or comandi.carrello))
-	_mostra(pulsanti[&"flap"], si and (basso or comandi.flap > 0.0))
+	_mostra(pulsanti[&"flap"], fisico and (basso or comandi.flap > 0.0))
 	var gregari: bool = si and p.gregari_in_ascolto() > 0
 	_mostra(pulsanti[&"ordine"], gregari)
 	if gregari:
 		pulsanti[&"ordine"].metti_testo(ComandiGiocatore.ORDINI[comandi.ordine_n])
 	# il carico: quello scritto nella missione; nel volo libero quanto ne dice il nucleo
+	if p is Battaglia and (p as Battaglia).storia.scattati.size() != _scattati:
+		_scattati = (p as Battaglia).storia.scattati.size()
+		_sagome = sagome_del_carico(carico_adesso(_dati, (p as Battaglia).storia.scattati))
 	var sagome: PackedByteArray = _sagome
 	if _dati.is_empty() and rimasto > 0 and _sagome.size() < rimasto:
 		_sagome.resize(rimasto)   # tutte bombe grandi: non c'è scritto di più
@@ -526,6 +554,20 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 		if pulsanti[&"carrello"].colore != c:
 			pulsanti[&"carrello"].colore = c
 			pulsanti[&"carrello"].queue_redraw()
+
+
+## il carico del giocatore: quello con cui parte, o l'ultimo che gli hanno appeso a terra o sul ponte (azione «carica»)
+static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
+	var carico: String = String((dati.get("giocatore", {}) as Dictionary).get("carico", ""))
+	var quando: float = -1.0
+	for i: Dictionary in dati.get("inneschi", []):
+		if float(scattati.get(i["id"], -1.0)) <= quando:
+			continue
+		for a: Dictionary in i["allora"]:
+			if a["tipo"] == "carica" and a["gruppo"] == "giocatore":
+				carico = String(a["carico"])
+				quando = float(scattati[i["id"]])
+	return carico
 
 
 ## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono

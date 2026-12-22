@@ -18,10 +18,16 @@ Serve il gioco sotto `/apps/aurora-pacific-3d/gioco/` con una CSP come quella di
 | Volo con due dita; pausa; telefono girato in pausa e in volo | sì |
 | Solo controller (DualSense finto, mappa «standard»): menu, opzioni, hangar, campagna, briefing, volo, pausa, vibrazione | sì |
 | Pausa se il controller si spegne, se si cambia app, se Esc libera il puntatore; schermo intero sul computer | sì |
+| In volo la scheda grafica non prepara altro (`NATI_IN_VOLO`): ogni programma compilato volando è uno scatto. Resta 1, le scie di fumo | quasi |
 
 Cose del motore da ricordare: `RenderingDevice` e le classi `RD…` nel browser non esistono (uno script che le nomina non si compila: lo controlla
 `prova_pagina_web`); i controller si chiamano tutti «Standard Gamepad Mapping», il nome vero è in `navigator.getGamepads()`; Godot non li fa
 vibrare, lo fa `PaginaWeb`; su iPhone Safari non fa vibrare né telefono né controller `[DA VERIFICARE]`; gli shader non restano sul disco.
+
+**Programmi mai usati** (`strumenti/web/programmi.js`). Per ogni materiale Godot 4.8 compila quattro programmi con le opzioni di partenza e poi,
+per disegnare, un quinto con quelle vere: i primi quattro non servono mai (il perché, con le funzioni del motore da rileggere a ogni versione
+nuova, è in testa al file). La pagina glieli dà vuoti: 104 su 186. Compilare passa da 12,5 a 5,6 secondi in Chromium senza scheda grafica, e
+la preparazione di menu e volo da 104 a 89. Su Safari `[DA VERIFICARE]`. Il giro `volo` è rosso se un programma vuoto disegna.
 
 **Scorta audio** (`audio/driver/output_latency.web`). Senza thread il suono si prepara fra un fotogramma e l'altro. Quanto tace un tono fisso
 se ogni fotogramma tiene occupato il gioco per tanti ms:

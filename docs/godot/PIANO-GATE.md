@@ -82,28 +82,37 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | `op3-m4` «Difendere la Yorktown» | ✅ 7 su 8 | F4F, Val, incrociatore americano |
 | `op1-s1` «Musica da Honolulu», Oahu | ✅ foto dal telefono; 4 su 4 | |
 | `op2-m4` «Difendete la Lady Lex» | ✅ 7 su 8 | la Lexington e i Val veri |
-| `op3-g2` «Il cielo lasciato scoperto», dalla parte degli Zero | ✅ foto dall'iPad; 8 su 8 a mano media, 0 a mani ferme | TBD, B-26 e F4F veri; voci da registrare |
-| `op4-m1` «Picchiata sulla Enterprise», Salomone orientali | ✅ foto dal telefono; 7 su 8, 0 a mani ferme | il Val e una corazzata americana; voci da registrare |
-| `op8-m1` «Spazzare il cielo», Saipan | ✅ foto dal telefono; 8 su 8, 0 a mani ferme | voci da registrare |
+| `op3-g2` «Il cielo lasciato scoperto», dalla parte degli Zero | ✅ foto dall'iPad; 8 su 8 a mano media, 0 a mani ferme | TBD, B-26 e F4F veri |
+| `op4-m1` «Picchiata sulla Enterprise», Salomone orientali | ✅ foto dal telefono; 7 su 8, 0 a mani ferme | il Val e una corazzata americana |
+| `op8-m1` «Spazzare il cielo», Saipan | ✅ foto dal telefono; 8 su 8, 0 a mani ferme |  |
 | `op8-m2` «Il giorno del tiro al bersaglio», mare delle Filippine | ✅ foto dall'iPad; 6 su 8 | |
-| `op3-s1` «La quarta portaerei», ricognizione | ✅ foto dal telefono; 8 su 8, 0 a mani ferme | incrociatori giapponesi; voci da registrare |
-| `op3-g1` «Scorta su Midway», dalla parte degli Zero: la guida perde carburante | ✅ 8 su 8 a bravura 0,5, 0 a mani ferme | voci da registrare |
-| `op4-s2` «Occhi sulla Slot», Guadalcanal, ricognizione | ✅ 8 su 8, 0 a mani ferme | navi giapponesi vere; voci da registrare |
-| `op8-g1` «La prima ondata», dalla parte degli Zero | ✅ 7 su 8, 0 a mani ferme | il B6N (vola il B5N); voci da registrare |
-| `op7-m1` «Ombre nel tramonto», Tarawa | ✅ 7 su 8 | portaerei Independence ed Essex vere; voci da registrare |
-| `op6-g2` «Il cielo di Rabaul», dalla parte degli Zero | ✅ 8 su 8, 0 a mani ferme | navi Shigure e Haguro; voci da registrare |
+| `op3-s1` «La quarta portaerei», ricognizione | ✅ foto dal telefono; 8 su 8, 0 a mani ferme | incrociatori giapponesi |
+| `op3-g1` «Scorta su Midway», dalla parte degli Zero: la guida perde carburante | ✅ 8 su 8 a bravura 0,5, 0 a mani ferme |  |
+| `op4-s2` «Occhi sulla Slot», Guadalcanal, ricognizione | ✅ 8 su 8, 0 a mani ferme | navi giapponesi vere |
+| `op8-g1` «La prima ondata», dalla parte degli Zero | ✅ 7 su 8, 0 a mani ferme | il B6N (vola il B5N) |
+| `op7-m1` «Ombre nel tramonto», Tarawa | ✅ 7 su 8 | portaerei Independence ed Essex vere |
+| `op6-g2` «Il cielo di Rabaul», dalla parte degli Zero | ✅ 8 su 8, 0 a mani ferme | navi Shigure e Haguro |
 | `op7-m4` «Grandine su Truk» | | idrovolante OS2U; 7 su 8 |
 | `op1-m4` Bougainville | ✅ 6 su 8 | la Lexington vera |
-| `op1-s2` | ✅ il G4M al posto del G3M | il G3M; testi del rapporto finale |
-| `op1-g1` Luzon | ✅ il G4M al posto di G3M e Ki-21 | G3M, Ki-21, P-40 |
-| `op7-m3`, Atto 2 | ✅ | voci da registrare |
-| `op3-s2` «Gli incrociatori in fuga» | ✅ 8 su 8, 0 a mani ferme | incrociatori Mogami; voci da registrare |
-| `op9-g2` «Cielo sopra Luzon» | ✅ 6 su 8, 0 a mani ferme | voci da registrare |
-| `op2-g1` «Ultima pattuglia sulla Shoho», `op2-g2` «La scorta del mattino», dalla parte degli Zero | ✅ 7 e 8 su 8, 0 a mani ferme | voci da registrare |
-| `op2-m2` «La rada di Tulagi», `op2-s1` «Due portaerei, forse» | ✅ 7 e 8 su 8, 0 a mani ferme | voci da registrare |
-| `op4-s1` «La spiaggia di Tassafaronga», `op4-g2` «Fino al tramonto» | ✅ 6 su 8, 0 a mani ferme | voci da registrare |
-| `op10-m4` «Il picchetto numero 15», Okinawa | ✅ 8 su 8, 0 a mani ferme | il Val vero; voci da registrare |
-| `op2-s2` «L'occhio sopra la flotta» | ✅ 8 su 8, 0 a mani ferme | l'idrovolante H6K (vola il G4M); voci da registrare |
+| `op1-s2` | ✅ col G3M vero, 7 su 8 | testi del rapporto finale |
+| `op1-g1` Luzon | ✅ coi G3M, Ki-21 e P-40E veri, 7 su 8 | volo e armi del P-40 sono ancora del modello B |
+| `op7-m3`, Atto 2 | ✅ |  |
+| `op3-s2` «Gli incrociatori in fuga» | ✅ 8 su 8, 0 a mani ferme | incrociatori Mogami |
+| `op9-g2` «Cielo sopra Luzon» | ✅ 6 su 8, 0 a mani ferme |  |
+| `op2-g1` «Ultima pattuglia sulla Shoho», `op2-g2` «La scorta del mattino», dalla parte degli Zero | ✅ 7 e 8 su 8, 0 a mani ferme |  |
+| `op2-m2` «La rada di Tulagi», `op2-s1` «Due portaerei, forse» | ✅ 7 e 8 su 8, 0 a mani ferme |  |
+| `op4-s1` «La spiaggia di Tassafaronga», `op4-g2` «Fino al tramonto» | ✅ 6 su 8, 0 a mani ferme |  |
+| `op10-m4` «Il picchetto numero 15», Okinawa | ✅ 8 su 8, 0 a mani ferme | il Val vero |
+| `op10-g1` «Cielo di Chiba», dalla parte giapponese | ✅ 8 su 8, 0 a mani ferme |  |
+| `op4-m4` «La notte non li salverà»: siluro, atterraggio a Henderson, bombe sul convoglio | ✅ 6 su 8, 0 a mani ferme |  |
+| `op7-g2` «Sveglia a Truk», dalla parte giapponese: cinque decolli sotto gli Hellcat | ✅ 8 su 8, 0 a mani ferme |  |
+| `op1-g2` «Mezzogiorno su Wake», in formazione dietro al capo | ✅ 7 su 8, 0 a mani ferme | il Wildcat (vola l'Hellcat) |
+| `op10-s2` «Le piste di Kanoya» | ✅ 8 su 8, 0 a mani ferme |  |
+| `op2-m1` «Partenza prima del previsto»: il B-25 di Doolittle dal ponte della Hornet | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
+| `op4-m3` «Santa Cruz: colpire il ponte»: picchiata sulla Shokaku, poi si apponta sulla Enterprise | ✅ 7 su 8, 0 a mani ferme | Shokaku, Enterprise e Hornet vere (Soryu e Yorktown al loro posto); voci da registrare |
+| `op6-m2` «18 aprile»: il volo più lungo, sotto i venti metri | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
+| `op9-s2` «Guardia sul golfo»: si contano gli amici che rientrano | ✅ 7 su 8, 0 a mani ferme | voci da registrare |
+| `op2-s2` «L'occhio sopra la flotta» | ✅ 8 su 8, 0 a mani ferme | l'idrovolante H6K (vola il G4M) |
 
 **Si supera quando** tutto questo gira nel browser dell'iPhone di Davide con i numeri scritti sopra, e Davide l'ha provata. L'app sul Mac e sull'iPhone conta di nuovo quando Davide lo dice. Le parti che non hanno bisogno di Davide vanno avanti comunque.
 
@@ -129,7 +138,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 
 | Attività | Area | Prova | Si accetta quando |
 |---|---|---|---|
-| Missioni: 35 su 80 scritte, 34 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
+| Missioni: 44 su 80 scritte, 43 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
 | Volo arcade, realistico e su misura | volo-ia | contro i dati storici di ogni aereo | la scelta cambia davvero stallo, coppia e danni, e si spiega in una riga |
 | Danni completi | volo-ia, effetti | ogni parte si rompe, si vede e si sente nei comandi | motore, ali, code, comandi, serbatoi, pilota |
 | Partenza e ritorno: pista e ponte che si muove | volo-ia, modelli | decollo e appontaggio in due missioni | mancare i cavi non è la fine |

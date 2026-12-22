@@ -7,12 +7,29 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 | Quando | Che cosa | Dove |
 |---|---|---|
-| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), un telefono con OpenGL (errori che Vulkan non dà), controprove | `godot-prove.yml`, circa 10 minuti |
-| ogni modifica a `godot/` su main (sui rami solo se tocca le build) | esportazione da Linux e **avvio vero** su Mac, Windows, simulatori di iPhone e iPad, emulatori Android; una pagina sola con foto e misure | `godot-piattaforme.yml` |
+| ogni modifica a `godot/` su main; dai rami a mano | struttura, compilazione, prove della logica, script, scene, licenze, segreti, controprove, un telefono con OpenGL; **il gioco nel browser**: la pagina di tornil.it coi suoi pacchetti, aperta e giocata in Chromium, WebKit e Safari vero | `godot-prove.yml` (a mano si può scegliere «solo: browser») |
+| ogni notte | foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac) | `godot-prove.yml` |
+| **in pausa dal 22/12** (prima la webapp, decisione di Davide) | esportazione da Linux e avvio vero su Mac, Windows, simulatori di iPhone e iPad, emulatori Android | `godot-piattaforme.yml`, solo a mano |
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
 
-## Risultati veri (22/12)
+## Il gioco nel browser
+
+`prova-browser.mjs` fa ciò che fa chi gioca: apre la pagina, aspetta il menu, tocca «Vola» dove lo vede (lo riconosce dal colore), aspetta lo scarico e il briefing,
+tocca ancora «Vola», vola. Diventa rossa se c'è un errore nella console, una foto vuota, la pagina che riparte da capo, o un numero sopra i tetti «web» di `tetti.json`.
+
+| Misura del 22/12 | Chromium e WebKit (senza scheda grafica) | Safari 27.2, Mac virtuale di GitHub |
+|---|---|---|
+| Percorso intero | senza errori: iPhone, iPad e Mac in Chromium, iPhone e iPad di lato in WebKit | menu, briefing e Midway senza errori sulla versione delle 9:02 |
+| Da scaricare | 65 MB per il menu, 90-93 con la prima missione (prima 153) | uguale |
+| Apertura fino al menu | 13-17 s (prima 43-51) | 80 s sulla versione delle 9:02, prima dell'attesa accorciata |
+| Memoria | WebAssembly 227-272 MB, texture 66-145 MB | WebAssembly 227 MB, texture 84-141 MB |
+| Shader nati in volo | 0 | non ancora misurato |
+| Triangoli | Midway 133-208 mila; **rosso** Pearl Harbor, 451-574 mila su 450 | Midway 208 mila |
+
+I tempi per fotogramma di queste macchine non valgono: iPhone e iPad veri sono ancora **da provare**.
+
+## Risultati veri delle app (22/12)
 
 | Dove | Esito |
 |---|---|
@@ -54,6 +71,9 @@ per telefono le texture che hanno già la versione `_telefono` (66); `controlli`
 godot/strumenti/prova.sh                                                  # struttura e logica
 node godot/strumenti/collaudi/collauda.mjs tutto --progetto gioco         # controlli, foto, misure, giudizio
 node godot/strumenti/collaudi/collauda.mjs giudica --approva menu         # le foto di oggi di quella tappa diventano il riferimento (dopo averle guardate)
+node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web  # il gioco per il browser, tagliato in pacchetti
+node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
+node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --formati iphone,iphone-lato,ipad,mac   # la pagina, giocata; --motore webkit | safari
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac (doppio clic: gioco-su-iphone.command)
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --lunga 30     # foto, misure e 30 minuti di volo sull'iPhone vero

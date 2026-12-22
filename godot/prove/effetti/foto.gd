@@ -6,6 +6,9 @@ extends Node3D
 ##   --scatto            ogni istante due volte, con l'origine della scena in due posti: le immagini devono coincidere
 ##   --ora=21            un'altra ora del giorno             --tipo=b5n  un altro aereo al posto di quello scritto
 ##   --moto              i pezzi degli aerei stanno dove dicono i conti in GDScript (moto.gd)? Se no, gli spruzzi nascono altrove
+##   --giudica           conta i colori: ogni inquadratura con «vede» dice in quale istante ci devono essere fuoco vivo, arancio o fumo scuro
+##   --prepara           prima fa la preparazione vera del gioco (interfaccia/attesa/preparazione.gd), poi scrive «INIZIA nome» a ogni inquadratura:
+##                       chi conta gli shader compilati sa se uno nasce in battaglia (strumenti/effetti/prova-browser.mjs)
 ##   --crudo             senza la correzione dei colori del cielo: per confrontare due renderer sugli effetti e basta
 ##   --solo=effetti      senza cielo, mare e nuvole (più svelto) --misura    scrive chiamate, triangoli e memoria per ogni istante
 ## Il tempo del mondo lo muove questa scena a passi di 1/60: fra un istante e l'altro non si disegna niente.
@@ -13,6 +16,9 @@ extends Node3D
 const PEZZI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
 const DT: float = 1.0 / 60.0
 const SCATTO_MEDIA: float = 1.2           ## differenza media ammessa fra le due origini (0..255)
+## quanta parte dello schermo, in millesimi, deve avere quel colore. Un terzo di quel che si vede quando va bene (Mobile e Chrome, 22/12):
+## con le esplosioni nere, la scia sparita o il fumo viola che il browser ha avuto si scende sotto
+const VEDE: Dictionary[String, float] = {"fuoco vivo": 0.8, "arancio": 0.8, "fumo scuro": 2.0}
 
 var _opzioni: Dictionary[String, String] = {}
 var _effetti: Effetti
@@ -48,17 +54,38 @@ func _ready() -> void:
 	_effetti.metti_viste(_viste)
 	_effetti.chiazze.metti_oceano(get_node_or_null(^"Oceano"))
 	_effetti._isole = _isole
-	_effetti.rovesci.cielo = get_node_or_null(^"Cielo")
 	_effetti.rovesci.nuvole = get_node_or_null(^"Nuvole")
 	if _opzioni.has("moto"):
 		await _prova_moto()
 		print("MOTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
 		get_tree().quit(1 if _falliti > 0 else 0)
 		return
+	if _opzioni.has("prepara"):
+		await _prepara_tutto()
 	await _giro()
-	if _opzioni.has("scatto"):
-		print("SCATTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
+	for che: String in ["scatto", "giudica"]:
+		if _opzioni.has(che):
+			print("%s: %s" % [che.to_upper(), "FAIL" if _falliti > 0 else "PASS"])
 	get_tree().quit(1 if _falliti > 0 else 0)
+
+
+# quel che il gioco disegna di nascosto prima di far volare: solo i passi del volo, con la missione di partenza e gli aerei che qui ci sono
+func _prepara_tutto() -> void:
+	var p := Preparazione.new()
+	add_child(p)
+	p.elenca(StringName(_opzioni.get("missione", "op3-g1")), false, true)
+	SchedaMezzo.ripieghi = p._missione.get("ripiego_modelli", {})
+	p.passi.assign(p.passi.filter(func(x: Dictionary) -> bool:
+		var cosa: PackedStringArray = (x["chiave"] as String).split(":")
+		if cosa[0] == "mezzo":
+			var s: SchedaMezzo = SchedaMezzo.di(StringName(cosa[1].get_slice("|", 0)), &"aereo")
+			return s != null and ResourceLoader.exists(s.scena)
+		return not cosa[0] in ["carica", "ordigno"] and cosa[1] != "isole"))
+	await p.esegui()
+	print("PREPARATI ", ", ".join(p.passi.map(func(x: Dictionary) -> String: return "%s %d ms" % [x["chiave"], p.tempi.get(x["chiave"], 0)])))
+	p.queue_free()
+	for i: int in 3:                    # cielo, mare e nuvole di questa scena: ci sono già prima di ogni effetto
+		await RenderingServer.frame_post_draw
 
 
 func _monta(nome: StringName) -> Node:
@@ -99,6 +126,8 @@ func _giro() -> void:
 			q["ora"] = _opzioni["ora"].to_float()
 		for a: Dictionary in q.get("aerei", []) if _opzioni.has("tipo") else []:
 			a["tipo"] = _opzioni["tipo"]
+		if _opzioni.has("prepara"):
+			print("INIZIA ", q["nome"])
 		var foto: Array[Image] = await _striscia(q, Vector3.ZERO)
 		if _opzioni.has("scatto"):
 			var altre: Array[Image] = await _striscia(q, Vector3(1100.0, 0.0, -1100.0))
@@ -106,6 +135,8 @@ func _giro() -> void:
 				var d: float = _diversa(foto[i], altre[i])
 				_falliti += 0 if d <= SCATTO_MEDIA else 1
 				print("%s  scatto «%s» istante %d: differenza media %.3f su 255" % ["ok  " if d <= SCATTO_MEDIA else "NO  ", q["nome"], i, d])
+		if _opzioni.has("giudica"):
+			_giudica(q, foto)
 		if _opzioni.has("foto"):
 			_salva(foto, _opzioni["foto"].path_join("%s-%s.jpg" % [q["nome"], _profilo.nome]))
 
@@ -152,6 +183,31 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, _effetti.scoppi.vivi()])
 	return foto
+
+
+func _giudica(q: Dictionary, foto: Array[Image]) -> void:
+	var vede: Dictionary = q.get("vede", {})
+	for i: String in vede:
+		var cosa: String = vede[i]
+		var quanto: float = _colore(foto[int(i)], cosa)
+		var basta: bool = quanto >= VEDE[cosa]
+		_falliti += 0 if basta else 1
+		print("%s  %s, dopo %.2f s: %s su %.1f millesimi dello schermo (almeno %.1f)" % ["ok  " if basta else "NO  ", q["nome"], q["tempi"][int(i)], cosa, quanto, VEDE[cosa]])
+
+
+# quanti punti su mille hanno quel colore. Nuvole, cielo e mare non ne hanno nessuno: sono grigi chiari o blu
+func _colore(im: Image, cosa: String) -> float:
+	var d: PackedByteArray = im.get_data()
+	var quanti: int = 0
+	for i: int in range(0, d.size(), 12):       # un punto su quattro
+		var r: int = d[i]
+		var g: int = d[i + 1]
+		var b: int = d[i + 2]
+		match cosa:
+			"fuoco vivo": quanti += int(r > 225 and g > 190 and b < r - 25)
+			"arancio": quanti += int(r > 190 and g > 60 and g < 170 and b < 90)
+			"fumo scuro": quanti += int(maxi(maxi(r, g), b) < 95 and absi(b - r) < 35)
+	return quanti * 12000.0 / d.size()
 
 
 func _guarda(q: Dictionary) -> void:

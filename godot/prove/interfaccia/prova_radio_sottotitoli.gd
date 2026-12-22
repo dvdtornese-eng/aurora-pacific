@@ -12,7 +12,7 @@ var d: DirettoreAudio
 
 
 func _monta(formato: String) -> void:
-	Impostazioni.scrivi("accesso/sottotitoli", true)      # di partenza sono spenti: in volo niente scritte
+	Impostazioni.scrivi("accesso/sottotitoli", true)
 	b = Banco.new(radice, formato)
 	d = (load("res://audio/audio.tscn") as PackedScene).instantiate() as DirettoreAudio
 	radice.add_child(d)
@@ -81,6 +81,14 @@ func prova_solo_se_accesi_col_nome_e_la_frase() -> void:
 	verifica(not _radio().visible, "spenti a metà: via subito")
 	Impostazioni.scrivi("accesso/sottotitoli", true)
 	_smonta()
+
+
+## in una partita vera la scritta era già sfumata e la cornice no: per un attimo restava una targa vuota in mezzo al cielo
+func prova_la_targa_sfuma_con_la_scritta() -> void:
+	for quanto: float in [1.0, 0.5, 0.0]:
+		var s: StyleBoxFlat = Radio.stile_targa(1.0, 8.0, 0.5, quanto)
+		for parte: Array in [["fondo", s.bg_color.a, 0.5], ["bordo", s.border_color.a, 0.28], ["ombra", s.shadow_color.a, 0.22]]:
+			vicino(parte[1], float(parte[2]) * quanto, 0.005, "%s a %d%%" % [parte[0], quanto * 100])
 
 
 ## ogni battuta che può passare in volo, in ogni lingua e formato

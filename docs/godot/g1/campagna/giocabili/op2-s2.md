@@ -48,6 +48,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:12 | nuovo obiettivo: amico |  |
 | 0:34 |  | due: «Lo vedo! Basso, un motore! Un bel bersaglio. Sparo?» |
 | 0:39 |  | io: «Non spara nessuno. Mi metto accanto a lui.» |
+| 0:46 | riconosciuto amico |  |
 | 0:46 | fa un segno (ali): amico |  |
 | 0:46 | obiettivo riuscito: amico |  |
 | 0:46 |  | io: «Stella sull'ala! È dei nostri! Giù le dita dal grilletto!» |
@@ -62,10 +63,13 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:14 |  | nave: «Vieni a sinistra. Ancora. Ce l'hai a sinistra.» |
 | 1:19 |  | nave: «È sparito dallo schermo. No, eccolo. Gioca con la pioggia.» |
 | 1:46 |  | due: «Andiamo, o gli mandiamo una cartolina?» |
+| 1:47 | riconosciuto affamato |  |
 | 1:47 | fa un segno (ali): affamato |  |
 | 1:51 |  | io: «Quello piccolo è nostro, muove le ali. Quello grosso dov'è?» |
 | 1:57 |  | nave: «Due miglia. Ormai dovresti vederlo.» |
-| 2:06 |  | io: «Quattro motori, l'ala alta come un tetto. Questo non è dei nostri.» |
+| 2:06 |  | io: «Grosso. Grosso davvero. E tondi rossi sulle ali. Questo non è dei nostri.» |
+| 2:06 | riconosciuto idro |  |
+| 2:06 | riconosciuto affamato |  |
 | 2:06 | comincia la fase attacco |  |
 | 2:06 | nuovo obiettivo: idro |  |
 | 2:12 |  | nave: «Allora ci sta contando. Buttalo giù prima che si metta a parlare!» |

@@ -74,13 +74,13 @@
     { "tipo": "attivi", "gruppo": ["bettya", "bettyb"], "al_massimo": 0 },
     { "tipo": "ordigni", "gruppo": ["bettya", "bettyb"], "al_massimo": 0 } ] },
    "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "lexington", "almeno": 3 } },
-  { "id": "torna", "genere": "dinamico", "testo": "op1-m4.obiettivo.torna",
+  { "id": "torna", "genere": "dinamico", "testo": "op1-m4.obiettivo.torna", "segna": ["bettyb"],
    "quando": { "tipo": "dopo", "innesco": "nuova", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "bombe_b", "secondi": 0 },
     { "tipo": "dopo", "innesco": "gira", "secondi": 0 } ] } },
-  { "id": "ultimo", "genere": "dinamico", "testo": "op1-m4.obiettivo.ultimo",
+  { "id": "ultimo", "genere": "dinamico", "testo": "op1-m4.obiettivo.ultimo", "segna": ["capofila"],
    "quando": { "tipo": "dopo", "innesco": "gira", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "ultimo_giu", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "schianto", "secondi": 0 } }

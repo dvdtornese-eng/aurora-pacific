@@ -8,6 +8,8 @@ import { spawn } from 'node:child_process';
 import { RADICE, godot } from '../collaudi/comune.mjs';
 
 const FOTOGRAMMI = 600, SCADE = 180000;
+// Godot chiuso di colpo a metà volo conta ciò che era ancora in uso: dipende dall'istante, non dai pacchetti, e nel browser non si chiude mai
+const CHIUSURA = /^ERROR: \d+ (resources still in use|RID allocations .* leaked) at exit/;
 const [cartella, ...chieste] = process.argv.slice(2);
 if (!cartella || !fs.existsSync(path.join(cartella, 'index.pck'))) { console.error('uso: prova-missioni.mjs <cartella di confeziona.mjs> [missioni]'); process.exit(2); }
 const DA = path.resolve(cartella), GODOT = godot(), CASA = fs.mkdtempSync(path.join(os.tmpdir(), 'missioni-'));
@@ -21,7 +23,7 @@ const apri = (id) => new Promise((fatto) => {
     '--', `--pacchetti=${path.join(DA, 'pacchetti')}`, '--profilo=web', '--scena=volo', `--missione=${id}`], { env: { ...process.env, HOME: casa, XDG_DATA_HOME: casa }, timeout: SCADE });
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { detto += d; });
   p.on('close', (codice) => {
-    const errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r)))];
+    const errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r) && !CHIUSURA.test(r)))];
     if (codice !== 0) errori.push(`uscito con ${codice}`);
     if (!detto.includes('SCENA volo')) errori.push('il volo non è cominciato');
     fatto({ id, errori });

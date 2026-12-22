@@ -30,6 +30,7 @@ var storia: MotoreMissione = MotoreMissione.new()
 var conto: Resoconto = Resoconto.new()
 var caso: Caso = Caso.new()
 var sit: Situazione = Situazione.new()
+var coordinatore: Coordinatore = Coordinatore.new()   ## gli attacchi in squadra (Insieme)
 var armi: Armi = null
 var sagome: Sagome = null
 var difficolta: String = "medio"
@@ -79,7 +80,9 @@ func sta_per_lanciarsi(id: int) -> bool:
 
 func istantanea() -> Partita:
 	eventi.clear()
-	return Copia.di(self) as Partita
+	var c: Battaglia = Copia.di(self) as Battaglia
+	c.sit.aerei = c.aerei              # la copia duplica gli elenchi: i piloti devono guardare quello della loro partita
+	return c
 
 
 # ---- preparare ----
@@ -157,11 +160,12 @@ static func _sole(a: Dictionary) -> Vector3:
 	return SoleVero.direzione(p.x, p.y).snappedf(0.01).normalized() if p.x > 0.0 else Vector3.ZERO
 
 
-func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso: Vector3, velocita: float, di: StringName) -> Aereo:
+func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso: Vector3, velocita: float, di: StringName, versione: StringName) -> Aereo:
 	var a: Aereo = Aereo.new()
 	a.id = _prossimo_id
 	_prossimo_id += 1
 	a.tipo = tipo_aereo
+	a.versione = versione              # prima di Danni.prepara, che sceglie le armi
 	a.squadra = squadra_aereo
 	a.metti(p, verso, velocita)
 	a.secondi_carrello = SchedeVolo.scheda(tipo_aereo).carrello_s
@@ -178,7 +182,7 @@ static func _parte(nome: String) -> int:
 func _metti_giocatore(d: Dictionary) -> void:
 	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
 	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore")
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(d.get("versione", "")))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -196,8 +200,6 @@ func _metti_giocatore(d: Dictionary) -> void:
 		_metti_muri(m)
 		giocatore.modello = m
 	carica(giocatore, StringName(d.get("carico", "")))
-	for torretta: String in d.get("armi_finte", []):
-		dn.armamento.ammutolisci(torretta)
 	aerei.append(giocatore)
 	var g: GruppoMissione = GruppoMissione.new()
 	g.nome = &"giocatore"
@@ -222,8 +224,9 @@ func _metti_gruppo(d: Dictionary) -> void:
 	elif g.squadra != giocatore.squadra and difficolta == "difficile":
 		esperto = mini(esperto + 1, ProfiliIA.Esperienza.ASSO)
 	g.sq = Squadriglia.new((seme * 31 + elenco.size() * 977 + 7) & Numeri.M32, float(esperto) / 3.0)
+	g.sq.mondo = mondo                 # le formazioni stanno sopra i monti, non solo sopra il mare
 	for i: int in int(d["quanti"]):
-		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome)
+		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome, StringName(d.get("versione", "")))
 		a.ruolo = g.ruolo
 		a.livrea = StringName(d.get("livrea", ""))
 		a.visto_come = StringName(d.get("visto_come", ""))
@@ -385,6 +388,54 @@ func _metti_batteria(d: Dictionary) -> void:
 	_gruppo_di[x.id] = x.a_bordo.nome
 
 
+# ---- stare dietro a qualcuno ----
+
+const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si insegue
+const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
+const CODA_AMICO: float = 140.0
+const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
+var _davanti: int = -1                 ## chi si sta seguendo: lo si lascia andare un po' più tardi di come lo si è preso
+
+func _segue_me(a: Aereo) -> bool:
+	return gruppi[_gruppo_di[a.id]].compito.get("capo", "") == "giocatore"
+
+
+## la velocità (m/s) per restare dietro a chi si ha davanti al muso e va dalla stessa parte: prima i nemici, poi i compagni in
+## formazione. 0 = nessuno
+func _passo_di_chi_e_davanti() -> float:
+	var io: Aereo = giocatore
+	# all'atterraggio e sul ponte la velocità la decide chi gioca
+	if not io.vivo or io.a_terra or io.comandi.carrello:
+		return 0.0
+	var muso: Vector3 = io.avanti()
+	var meglio: Aereo = null
+	var voto: float = 0.0
+	for a: Aereo in aerei:
+		if a == io or not a.vivo or a.a_terra:
+			continue
+		var r: Vector3 = a.pos - io.pos
+		var d: float = r.length()
+		var nemico: bool = a.pare_nemico(io)
+		if not nemico and _segue_me(a):          # chi si regola su di noi non può farci da riferimento
+			continue
+		if d > CODA_LONTANO * (1.0 if nemico else 0.6) or d < 1.0:
+			continue
+		var c: float = r.dot(muso) / d
+		var stretto: float = (0.88 if nemico else 0.94) - (0.06 if a.id == _davanti else 0.0)
+		if c < stretto or a.vel.dot(muso) < 0.35 * a.tas:
+			continue
+		var v: float = (2.0 if nemico else 1.0) + c - d / CODA_LONTANO * 0.5 + (0.2 if a.id == _davanti else 0.0)
+		if v > voto:
+			voto = v
+			meglio = a
+	_davanti = meglio.id if meglio != null else -1
+	if meglio == null:
+		return 0.0
+	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
+	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
+	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
+
+
 # ---- un passo ----
 
 func passo(c: ComandiVolo) -> void:
@@ -404,6 +455,8 @@ func passo(c: ComandiVolo) -> void:
 		Navigazione.passo(self, n, DT)
 	for p: Ponte in ponti:
 		p.aggiorna()
+	if giocatore.modello is VoloArcade:
+		(giocatore.modello as VoloArcade).accanto = _passo_di_chi_e_davanti()
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
@@ -850,6 +903,10 @@ func gregari_in_ascolto() -> int:
 	return Ordini.gregari(self).size()
 
 
+func velocita_di_sgancio() -> Vector3:
+	return _aiuta_la_bomba() if giocatore.carico_rimasto > 0 else giocatore.vel
+
+
 ## il gruppo (o il bersaglio) a cui appartiene un id; «» se nessuno
 func gruppo_di(id: int) -> StringName:
 	return _gruppo_di.get(id, &"")
@@ -899,6 +956,11 @@ func anticipo(nome: StringName, secondi_dopo: float) -> Vector3:
 
 
 ## dov'è un gruppo, un punto o un bersaglio. (INF, 0, 0) se non c'è più
+## vero se è un punto scritto nella missione, non un aereo, una nave o un'installazione
+func punto_di_missione(nome: StringName) -> bool:
+	return _punti.has(String(nome)) and not (gruppi.has(nome) or per_nave.has(nome) or installazioni.has(nome))
+
+
 func luogo(nome: StringName) -> Vector3:
 	if gruppi.has(nome):
 		var a: Aereo = primo_di(nome)

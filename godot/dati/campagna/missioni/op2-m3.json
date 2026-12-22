@@ -74,20 +74,20 @@
  ],
 
  "obiettivi": [
-  { "id": "ponte", "genere": "principale", "testo": "op2-m3.obiettivo.ponte",
+  { "id": "ponte", "genere": "principale", "testo": "op2-m3.obiettivo.ponte", "segna": ["shoho"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
     { "tipo": "dopo", "innesco": "una_di_meno", "secondi": 3 } ] },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "finite", "secondi": 4 },
     { "tipo": "dopo", "innesco": "tardi", "secondi": 3 } ] } },
-  { "id": "scorta", "genere": "dinamico", "testo": "op2-m3.obiettivo.scorta",
+  { "id": "scorta", "genere": "dinamico", "testo": "op2-m3.obiettivo.scorta", "segna": ["claude", "zero", "siluria", "silurib"],
    "quando": { "tipo": "dopo", "innesco": "difendi", "secondi": 0 },
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "lanciati", "secondi": 4 },
     { "tipo": "vivi", "gruppo": ["siluria", "silurib"], "almeno": 5 } ] },
    "fallisce": { "tipo": "abbattuti", "gruppo": ["siluria", "silurib"], "almeno": 2 } },
-  { "id": "piccole", "genere": "dinamico", "testo": "op2-m3.obiettivo.piccole",
+  { "id": "piccole", "genere": "dinamico", "testo": "op2-m3.obiettivo.piccole", "segna": ["shoho"],
    "quando": { "tipo": "dopo", "innesco": "risali", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "piccola_buona", "secondi": 0 },
    "fallisce": { "tipo": "una", "di": [

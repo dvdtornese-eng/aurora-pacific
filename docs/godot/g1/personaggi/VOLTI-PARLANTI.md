@@ -88,8 +88,8 @@ La nostra cottura dà passaggi morbidi senza componenti aggiunti. Non è stato a
 
 ## 7. Prima missione: radio, pilota in cabina, debriefing (aggiunto per G2)
 
-**Radio di «Sopra l'atollo».** Le 32 battute scritte dalla campagna (`dati/campagna/testi/op3-m1.json`), più 8 che servono in ogni missione
-(`radio_in_coda`, `radio_quota`, `radio_fumo`…). In inglese, con i sottotitoli nelle sette lingue. Si caricano dalla chiave dell'evento:
+**Radio di «Sopra l'atollo».** Le 32 battute scritte dalla campagna (`dati/campagna/testi/op3-m1.json`), più 7 che servono in ogni missione
+(`radio_in_coda`, `radio_quota`, `radio_fumo`…). In inglese, e in giapponese quando si vola con i giapponesi, con i sottotitoli nelle sette lingue. Si caricano dalla chiave dell'evento:
 `Battuta.da_evento(evento.nome).voce`. La voce è asciutta: fruscio, banda stretta e tasto li mette chi suona la radio.
 
 | Chi parla | Voce di Kokoro | Perché |

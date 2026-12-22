@@ -195,14 +195,17 @@ func prova_piante_solo_dove_possono_stare() -> void:
 
 ## erba e sassi stanno a quadrati di più celle (un nodo costa quanto cento piante): pochi nodi, e ogni pianta al suo posto
 func prova_piante_in_pochi_nodi() -> void:
-	var tetti: Dictionary[String, int] = {"high": 1400, "mobile": 1300}
+	var tetti: Dictionary[String, int] = {"high": 1850, "mobile": 1000}
 	for profilo: String in tetti:
-		var piante := _monta(profilo).find_children("*", "PianteIsole", true, false)[0] as PianteIsole
-		var nodi: int = 0
-		for f: Node in piante.get_children():
-			nodi += 0 if f.is_queued_for_deletion() else 1
-		verifica(nodi < tetti[profilo], "%s: le piante di Midway stanno in %d nodi (tetto %d)" % [profilo, nodi, tetti[profilo]])
-		nota("Midway %s: piante in %d nodi" % [profilo, nodi])
+		for mappa: StringName in [&"midway", &"wake", &"roi"]:
+			var isole: Isole = _monta(profilo)
+			isole.imposta_mappa(mappa)
+			var delle_isole := isole.find_children("*", "PianteIsole", true, false)[-1] as PianteIsole
+			var nodi: int = 0
+			for f: Node in delle_isole.get_children():
+				nodi += 0 if f.is_queued_for_deletion() else 1
+			verifica(nodi > 100 and nodi < tetti[profilo], "%s: le piante di %s stanno in %d nodi (tetto %d)" % [profilo, mappa, nodi, tetti[profilo]])
+			nota("%s %s: piante in %d nodi" % [mappa, profilo, nodi])
 	# i posti dopo aver unito le celle (senza finestra il MultiMesh non restituisce i suoi dati: si guardano le righe)
 	var piante := _monta().find_children("*", "PianteIsole", true, false)[0] as PianteIsole
 	for specie: int in PianteIsole.CELLE_UNITE:

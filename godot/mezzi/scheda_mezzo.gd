@@ -24,8 +24,6 @@ var grezza: Dictionary = {}                ## tutto il file, per hangar, crediti
 ## modelli che fanno le veci di quelli che mancano (f4f → f6f): li dichiara la missione, «ripiego_modelli». Quando arriva il modello
 ## giusto vince da solo
 static var ripieghi: Dictionary = {}
-## i ripieghi che valgono in ogni missione: il siluro americano è più corto e più grosso, finché manca il suo si usa quello giapponese
-const SEMPRE: Dictionary[StringName, StringName] = {&"siluro_mk13": &"siluro_91"}
 static var _lette: Dictionary[StringName, SchedaMezzo] = {}
 
 
@@ -34,7 +32,7 @@ static func di(id_mezzo: StringName, cat: StringName = &"aereo") -> SchedaMezzo:
 		return _lette[id_mezzo]
 	var via: String = CARTELLE[cat] + id_mezzo + "/scheda.json"
 	if not FileAccess.file_exists(via):
-		var veci: StringName = StringName(ripieghi.get(String(id_mezzo), SEMPRE.get(id_mezzo, &"")))
+		var veci: StringName = StringName(ripieghi.get(String(id_mezzo), ""))
 		return di(veci, cat) if veci != &"" and veci != id_mezzo else null
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via))
 	if not d is Dictionary:

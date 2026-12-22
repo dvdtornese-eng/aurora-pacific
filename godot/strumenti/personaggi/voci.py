@@ -19,8 +19,12 @@ RADIO, VOLTO = ['-ar', '16000', '-q:a', '2'], ['-q:a', '4']
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
 DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima'},
-         # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», gli uomini in divisa «shichi-nin»
-         'ja': {'一機': 'いっき', '一回': 'いっかい', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう'}}
+         # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», i siluri «nihon», i colpi «ippatsu», gli uomini in divisa «shichi-nin»
+         'ja': {'一機': 'いっき', '一回': 'いっかい', '一隻': 'いっせき', '一発': 'いっぱつ', '三発': 'さんぱつ', '四発': 'よんぱつ', '一本': 'いっぽん', '二本': 'にほん', '三本': 'さんぼん',
+                '一分': 'いっぷん', '三分': 'さんぷん', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう',
+                # senza aiuto legge «okonatta», eseguire: nei nostri testi è sempre «itta», andare
+                '行った': 'いった', '行って': 'いって', '兵と米': '兵とこめ', '砂粒': 'すなつぶ', '攻撃隊の下': '攻撃隊のした',
+                '左前': 'ひだりまえ', '何を': 'なにを', '何が': 'なにが', '、数を': '、かずを', '来させ': 'こさせ', '一日、': 'いちにち、', '楓島': 'かえでしま', '一滴': 'いってき', '今日三度目': 'きょう三度目', '降りはじめ': 'おりはじめ'}}
 
 a = argparse.ArgumentParser()
 a.add_argument('--kokoro'); a.add_argument('--rhubarb'); a.add_argument('--csv'); a.add_argument('chiavi', nargs='*')
@@ -37,8 +41,11 @@ if a.csv:
     sys.exit()
 
 import numpy as np, soundfile as sf
+import onnxruntime
 from kokoro_onnx import Kokoro
-k = Kokoro(f'{a.kokoro}/kokoro-v1.0.onnx', f'{a.kokoro}/voices-v1.0.bin')
+# un filo solo: missioni.py lancia un processo per nucleo, e con più fili a testa si pestano i piedi (tre volte più lento)
+filo = onnxruntime.SessionOptions(); filo.intra_op_num_threads = 1
+k = Kokoro.from_session(onnxruntime.InferenceSession(f'{a.kokoro}/kokoro-v1.0.onnx', filo, providers=['CPUExecutionProvider']), f'{a.kokoro}/voices-v1.0.bin')
 giapponese = None   # il lettore si carica solo se serve
 
 

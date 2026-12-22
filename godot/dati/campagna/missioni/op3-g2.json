@@ -81,13 +81,13 @@
  ],
 
  "obiettivi": [
-  { "id": "guardia", "genere": "principale", "testo": "op3-g2.obiettivo.guardia",
+  { "id": "guardia", "genere": "principale", "testo": "op3-g2.obiettivo.guardia", "segna": ["sei_nuovi", "bimotori", "planata", "da_sud", "sul_fianco", "ultimi"],
    "riesce": { "tipo": "dopo", "innesco": "allarme", "secondi": 2 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "kaga", "almeno": 2 },
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "akagi", "almeno": 2 },
     { "tipo": "evento", "evento": "SILURO_A_SEGNO", "chi": "hiryu", "almeno": 2 } ] } },
-  { "id": "bombe", "genere": "dinamico", "testo": "op3-g2.obiettivo.bombe",
+  { "id": "bombe", "genere": "dinamico", "testo": "op3-g2.obiettivo.bombe", "segna": ["planata"],
    "quando": { "tipo": "dopo", "innesco": "altre_nuvole", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "hiryu_intera", "secondi": 0 },
    "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "hiryu", "almeno": 1 } },
