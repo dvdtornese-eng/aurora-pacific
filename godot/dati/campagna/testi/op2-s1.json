@@ -1,0 +1,371 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op2-s1",
+ "voci": {
+  "capo": {
+   "chi": "L'ufficiale che manda fuori i ricognitori",
+   "tono": "uomo sui quarant'anni, stanco, ironico senza cattiveria",
+   "canale": "sala piloti, voce vicina"
+  },
+  "mitragliere": {
+   "chi": "Il mitragliere e marconista del giocatore, seduto all'indietro",
+   "tono": "uomo sui trent'anni, spiritoso per noia; dà del lei al pilota; l'ultima battuta è quasi senza voce",
+   "canale": "interfono: vicino, niente fruscio di radio, vento forte"
+  },
+  "io": {
+   "chi": "Chi vola, solo sul mare",
+   "tono": "uomo di venticinque anni, calmo; «Quali portaerei?» è una domanda vera, non una battuta",
+   "canale": "interfono, dentro la cabina; alla Yorktown risponde per radio"
+  },
+  "nave": {
+   "nome": {
+    "en": "YORKTOWN",
+    "it": "YORKTOWN",
+    "es": "YORKTOWN",
+    "fr": "YORKTOWN",
+    "de": "YORKTOWN",
+    "ja": "ヨークタウン",
+    "pt": "YORKTOWN"
+   },
+   "chi": "La sala radio della Yorktown",
+   "tono": "uomo sui trent'anni; la prima volta è euforico, l'ultima parla piano",
+   "canale": "radio di bordo, più pulita di quella d'aereo"
+  }
+ },
+ "testi": {
+  "op2-s1.titolo": {
+   "en": "BLIND SEARCH",
+   "it": "Due portaerei, forse"
+  },
+  "op2-s1.luogo": {
+   "en": "North of the Louisiades, Coral Sea, May 7, 1942. 0815 hours",
+   "it": "A nord delle Louisiade, Mar dei Coralli, 7 maggio 1942. Ore 8:15"
+  },
+  "op2-s1.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Their carriers are somewhere north of here. Ours are waiting for you to find them.",
+     "it": "Le loro portaerei sono da qualche parte a nord. Le nostre aspettano che tu le trovi."
+    },
+    {
+     "en": "You're alone. No bomb, just fuel and a good pair of eyes behind you.",
+     "it": "Sei solo. Niente bomba: benzina, e due occhi buoni dietro di te."
+    },
+    {
+     "en": "Go close and count the ships, one by one. A wrong word sends ninety planes to the wrong place.",
+     "it": "Va' vicino e conta le navi, una per una. Una parola sbagliata manda novanta aerei nel posto sbagliato."
+    },
+    {
+     "en": "Then come home and drop your note on the deck.",
+     "it": "Poi torna e lascia cadere il foglio sul ponte."
+    }
+   ]
+  },
+  "op2-s1.obiettivo.rapporto": {
+   "en": "Bring your report back to the Yorktown",
+   "it": "Porta il rapporto alla Yorktown"
+  },
+  "op2-s1.obiettivo.conta": {
+   "en": "Go close to all four ships",
+   "it": "Va' vicino a tutte e quattro le navi"
+  },
+  "op2-s1.obiettivo.idro": {
+   "en": "Shoot down the enemy scout before he finds our ships",
+   "it": "Abbatti il ricognitore nemico prima che trovi le nostre navi"
+  },
+  "op2-s1.stella.1": {
+   "en": "The report lands on the deck of the Yorktown",
+   "it": "Il rapporto arriva sul ponte della Yorktown"
+  },
+  "op2-s1.stella.2": {
+   "en": "All four ships seen from close by",
+   "it": "Tutte e quattro le navi viste da vicino"
+  },
+  "op2-s1.stella.3": {
+   "en": "The enemy scout never finds the carriers",
+   "it": "Il ricognitore nemico non trova le portaerei"
+  },
+  "op2-s1.radio.mare": {
+   "voce": "mitragliere",
+   "en": "Two hours of water, sir. I've started counting the waves.",
+   "it": "Due ore d'acqua, signore. Ho cominciato a contare le onde."
+  },
+  "op2-s1.radio.silenzio": {
+   "voce": "io",
+   "en": "Count ships instead. And stay off the radio until we have some.",
+   "it": "Conta le navi, piuttosto. E niente radio finché non ne troviamo."
+  },
+  "op2-s1.radio.scie": {
+   "voce": "io",
+   "en": "There. Wakes, on the left. Big ones.",
+   "it": "Là. Scie, a sinistra. Grosse."
+  },
+  "op2-s1.radio.quante": {
+   "voce": "mitragliere",
+   "en": "Carriers?",
+   "it": "Portaerei?"
+  },
+  "op2-s1.radio.una_per_una": {
+   "voce": "io",
+   "en": "Too far to say. We go close, one ship at a time.",
+   "it": "Da qui non si capisce. Andiamo vicino, una nave alla volta."
+  },
+  "op2-s1.radio.lampeggia": {
+   "voce": "mitragliere",
+   "en": "They're flashing a light at us. They want to know who we are.",
+   "it": "Ci fanno segnali con una luce. Vogliono sapere chi siamo."
+  },
+  "op2-s1.radio.zitti": {
+   "voce": "io",
+   "en": "Let them wonder.",
+   "it": "Lasciamoli nel dubbio."
+  },
+  "op2-s1.radio.sparano": {
+   "voce": "mitragliere",
+   "en": "Now they know! They're shooting!",
+   "it": "Adesso lo sanno! Sparano!"
+  },
+  "op2-s1.radio.nave_aoba": {
+   "voce": "mitragliere",
+   "en": "Heavy cruiser. Big guns, front and back.",
+   "it": "Incrociatore pesante. Cannoni grossi, davanti e dietro."
+  },
+  "op2-s1.radio.nave_kako": {
+   "voce": "mitragliere",
+   "en": "Another heavy one, just like her.",
+   "it": "Un altro pesante, uguale a quello."
+  },
+  "op2-s1.radio.nave_tenryu": {
+   "voce": "mitragliere",
+   "en": "This one's smaller. A light cruiser.",
+   "it": "Questo è più piccolo. Incrociatore leggero."
+  },
+  "op2-s1.radio.nave_tatsuta": {
+   "voce": "mitragliere",
+   "en": "Light cruiser. I can see men running on deck.",
+   "it": "Incrociatore leggero. Vedo gli uomini che corrono sul ponte."
+  },
+  "op2-s1.radio.ne_mancano": {
+   "voce": "io",
+   "en": "That's not all of them. Hold on, I'm going around.",
+   "it": "Non sono tutte. Tieniti, faccio il giro."
+  },
+  "op2-s1.radio.tutte": {
+   "voce": "mitragliere",
+   "en": "Two heavy, two light. Not one flat deck.",
+   "it": "Due pesanti, due leggeri. Nemmeno un ponte piatto."
+  },
+  "op2-s1.radio.via": {
+   "voce": "io",
+   "en": "Put it in code and send it. We're going home.",
+   "it": "Mettilo in codice e trasmetti. Si torna a casa."
+  },
+  "op2-s1.radio.poche": {
+   "voce": "mitragliere",
+   "en": "No more fuel for this, sir. I'll send what we saw.",
+   "it": "La benzina è quella che è, signore. Trasmetto quello che abbiamo visto."
+  },
+  "op2-s1.radio.niente": {
+   "voce": "mitragliere",
+   "en": "That's our fuel, sir. We go home with a blank page.",
+   "it": "La benzina è finita, signore. Torniamo con il foglio bianco."
+  },
+  "op2-s1.radio.codice": {
+   "voce": "mitragliere",
+   "en": "New code pad. Row, column... there. Sent.",
+   "it": "Il cifrario è nuovo. Riga, colonna... ecco. Trasmesso."
+  },
+  "op2-s1.radio.ricevuto": {
+   "voce": "nave",
+   "en": "Message received, Scout. Great work! Really great work!",
+   "it": "Messaggio ricevuto, ricognitore. Ottimo lavoro! Davvero ottimo!"
+  },
+  "op2-s1.radio.contenti": {
+   "voce": "mitragliere",
+   "en": "They sound very happy. For a few cruisers?",
+   "it": "Sembrano molto contenti. Per qualche incrociatore?"
+  },
+  "op2-s1.radio.aereo": {
+   "voce": "mitragliere",
+   "en": "Plane ahead of us, low! One engine, and it's not ours!",
+   "it": "Aereo davanti a noi, basso! Un motore, e non è dei nostri!"
+  },
+  "op2-s1.radio.cerca_noi": {
+   "voce": "io",
+   "en": "He's doing our job, for the other side. If he finds our ships, he talks.",
+   "it": "Fa il nostro mestiere, per gli altri. Se trova le nostre navi, parla."
+  },
+  "op2-s1.radio.non_ci_vede": {
+   "voce": "io",
+   "en": "He hasn't seen us. He's looking down, like we were.",
+   "it": "Non ci ha visti. Guarda in basso, come facevamo noi."
+  },
+  "op2-s1.radio.quasi": {
+   "voce": "mitragliere",
+   "en": "Our ships are right there, sir. He's almost in sight of them.",
+   "it": "Le nostre navi sono lì, signore. Tra poco le vede."
+  },
+  "op2-s1.radio.sbrigati": {
+   "voce": "mitragliere",
+   "en": "Fuel for one more minute here, sir. No more.",
+   "it": "Benzina per un altro minuto qui, signore. Non di più."
+  },
+  "op2-s1.radio.ancora": {
+   "voce": "mitragliere",
+   "en": "Two more miles. I can almost smell the coffee.",
+   "it": "Altre due miglia. Mi sembra già di sentire il caffè."
+  },
+  "op2-s1.radio.via_libera": {
+   "voce": "mitragliere",
+   "en": "Brakes, sir. If we're too fast, all they get is confetti.",
+   "it": "Apra i freni, signore. Se andiamo troppo veloci gli arrivano coriandoli."
+  },
+  "op2-s1.radio.fuma": {
+   "voce": "mitragliere",
+   "en": "He's smoking! Stay on him!",
+   "it": "Fa fumo! Gli stia dietro!"
+  },
+  "op2-s1.radio.preso": {
+   "voce": "mitragliere",
+   "en": "He's in the water. He never touched his radio.",
+   "it": "È in acqua. La radio non l'ha nemmeno toccata."
+  },
+  "op2-s1.radio.scappa": {
+   "voce": "mitragliere",
+   "en": "He's running for home. He never got near our ships.",
+   "it": "Scappa verso casa. Alle nostre navi non ci è nemmeno arrivato."
+  },
+  "op2-s1.radio.lascialo": {
+   "voce": "mitragliere",
+   "en": "Leave him, sir. This note is worth more than he is.",
+   "it": "Lo lasci andare, signore. Questo foglio vale più di lui."
+  },
+  "op2-s1.radio.trasmette": {
+   "voce": "mitragliere",
+   "en": "He's turning back. He saw them, sir. He's on the radio right now.",
+   "it": "Torna indietro. Le ha viste, signore. Sta parlando alla radio."
+  },
+  "op2-s1.radio.stormo": {
+   "voce": "mitragliere",
+   "en": "Look up! That's the whole air group. Ours and the Lexington's!",
+   "it": "Guardi su! È il gruppo aereo al completo. Il nostro e quello della Lexington!"
+  },
+  "op2-s1.radio.tutto_questo": {
+   "voce": "io",
+   "en": "All that for four cruisers?",
+   "it": "Tutto questo per quattro incrociatori?"
+  },
+  "op2-s1.radio.salutano": {
+   "voce": "mitragliere",
+   "en": "They're waving back, sir. And they keep going.",
+   "it": "Rispondono al saluto, signore. E tirano dritto."
+  },
+  "op2-s1.radio.casa": {
+   "voce": "io",
+   "en": "There she is. Radio off. We drop the note on her deck.",
+   "it": "Eccola. Radio spenta. Il foglio lo buttiamo sul ponte."
+  },
+  "op2-s1.radio.come_si_fa": {
+   "voce": "mitragliere",
+   "en": "Low and slow over the deck, sir. I'll do the throwing.",
+   "it": "Basso e lento sul ponte, signore. A lanciare ci penso io."
+  },
+  "op2-s1.radio.piu_basso": {
+   "voce": "mitragliere",
+   "en": "Too high! The wind will take it!",
+   "it": "Troppo alti! Se lo porta via il vento!"
+  },
+  "op2-s1.radio.troppo_veloce": {
+   "voce": "mitragliere",
+   "en": "Too fast! It'll land in the sea. Go around again!",
+   "it": "Troppo veloci! Finisce in mare. Rifacciamo il giro!"
+  },
+  "op2-s1.radio.consegnato": {
+   "voce": "mitragliere",
+   "en": "Note's away! A sailor has it! He's running!",
+   "it": "Foglio lanciato! Un marinaio l'ha preso! Corre!"
+  },
+  "op2-s1.radio.dove": {
+   "voce": "nave",
+   "en": "Scout, we have your note. It says cruisers. Where are the two carriers?",
+   "it": "Ricognitore, abbiamo il foglio. Dice incrociatori. Le due portaerei dove sono?"
+  },
+  "op2-s1.radio.quali": {
+   "voce": "io",
+   "en": "What carriers?",
+   "it": "Quali portaerei?"
+  },
+  "op2-s1.radio.novanta": {
+   "voce": "nave",
+   "en": "The two you reported. Ninety planes just left to sink them.",
+   "it": "Le due che hai segnalato. Novanta aerei sono appena partiti per affondarle."
+  },
+  "op2-s1.radio.riga": {
+   "voce": "mitragliere",
+   "en": "The code pad, sir. It's one row off.",
+   "it": "Il cifrario, signore. È spostato di una riga."
+  },
+  "op2-s1.radio.niente_benzina": {
+   "voce": "io",
+   "en": "Engine's quitting. We won't make it back.",
+   "it": "Il motore si spegne. Non ce la facciamo a tornare."
+  },
+  "op2-s1.radio.rispondi": {
+   "voce": "nave",
+   "en": "Scout, answer. Scout?",
+   "it": "Ricognitore, rispondi. Ricognitore?"
+  },
+  "op2-s1.radio.torna": {
+   "voce": "mitragliere",
+   "en": "There's nothing out here, sir. Let's turn back.",
+   "it": "Qui non c'è niente, signore. Torniamo indietro."
+  },
+  "op2-s1.debriefing.vittoria": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Your eyes were right. Your code pad wasn't. Nobody is blaming you. Not out loud.",
+     "it": "I tuoi occhi avevano ragione. Il cifrario no. Nessuno ti dà la colpa. Non ad alta voce."
+    },
+    {
+     "en": "The admiral could have called ninety planes back. He let them go.",
+     "it": "L'ammiraglio poteva richiamare novanta aerei. Li ha lasciati andare."
+    },
+    {
+     "en": "There must be something up there worth finding. Let's hope he's right.",
+     "it": "Lassù qualcosa ci dev'essere. Speriamo che abbia ragione."
+    }
+   ]
+  },
+  "op2-s1.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "The planes left for two carriers, and nobody could tell us you never saw them.",
+     "it": "Gli aerei sono partiti per due portaerei, e nessuno ci ha detto che tu non le avevi viste."
+    },
+    {
+     "en": "Pass close to each ship, then come back low and slow over the deck.",
+     "it": "Passa vicino a ogni nave, poi torna basso e lento sul nostro ponte."
+    }
+   ]
+  },
+  "op2-s1.fine.vittoria": {
+   "en": "The note was right. The message was wrong",
+   "it": "Il foglio diceva il vero. Il messaggio no"
+  },
+  "op2-s1.fine.sconfitta": {
+   "en": "The report never came back",
+   "it": "Il rapporto non è mai arrivato"
+  },
+  "op2-s1.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op2-s1.storia": {
+   "en": "It really happened. The pilot had seen cruisers, but his code pad was set wrong, and the message said two carriers. When he landed and they asked him about them, he said: what carriers? The strike was not called back. Then a new report came in: a real carrier, the Shoho, was close by. According to one historian, she was among the ships he had seen.",
+   "it": "Successe davvero. Il pilota aveva visto degli incrociatori, ma il cifrario era messo male e il messaggio diceva due portaerei. Atterrato, gliene chiesero conto: «Quali portaerei?». L'attacco non fu richiamato. Poi arrivò un'altra segnalazione: lì vicino c'era una portaerei vera, la Shoho. Secondo uno storico era proprio fra le navi che lui aveva visto."
+  }
+ }
+}

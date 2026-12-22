@@ -1,7 +1,11 @@
 // Coperto basso del maltempo per i telefoni: un solo piano attorno alla camera, con due letture di rumore.
 // Il livello delle letture segue la distanza (non l'angolo di vista): guardato di taglio non si striscia.
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;      // vedi comune/colore.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 
@@ -31,6 +35,10 @@ void fragment() {
 			: cielo * 0.8 + sole_colore * (0.35 + 0.6 * n);
 	vec4 a = aria_verso(punto, CAMERA_POSITION_WORLD);
 	col = mix(col, a.rgb, sotto ? smoothstep(2500.0, 24000.0, dist) : a.a);
+#ifdef NEL_BROWSER
+	ALBEDO = al_motore(col);
+#else
 	ALBEDO = col * alfa;
+#endif
 	ALPHA = alfa;
 }

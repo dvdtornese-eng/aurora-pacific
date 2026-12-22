@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Fa vedere subito il fumo, che è il segno da riconoscere. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-s2",
+ "comandi_fermi": true,
+ "vero": "I picchiatori della Enterprise e i loro caccia sopra i due incrociatori in ritirata, con due cacciatorpediniere, in una mattina serena.",
+ "inventato": "Le parole, il fumo così netto e la distanza fra le navi.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-26, 9, 30], "a": [-20, 7, 23], "guarda": [10, -3, -14], "fov": [46, 42], "mano": 0.15,
+   "in_piedi": {"da": [-13, 13, 40], "a": [-10, 10, 31], "guarda": [4, -4, -14], "fov": [60, 56]},
+   "nota": "In alto, nella luce piena, i Dauntless in formazione; più in basso i quattro caccia che li accompagnano. Suono: motori regolari, aria sottile, la voce del capo." },
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [4.6, 2.4, 8.4], "a": [3.6, 2.1, 6.2], "guarda": [0, 0.9, 0.6], "fov": [44, 38], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": {"da": [5.4, 2.8, 10.6], "a": [4.3, 2.4, 8.0], "fov": [54, 48]},
+   "nota": "Il mitragliere guarda giù, fuori dal tettuccio aperto. Accanto a lui, sotto la cinghia, c'è una macchina fotografica che ancora non serve. Suono: il vento che entra, la sua voce." },
+  {"dura": 2.2, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-560, 950, 330], "a": [-540, 880, 300], "guarda": [-80, 0, -330], "fov": [60, 56], "mano": 0.08,
+   "in_piedi": {"da": [-160, 1500, 520], "a": [-160, 1390, 480], "guarda": [-180, 0, -420], "fov": [74, 70]},
+   "nota": "Dall'alto: due scie grosse e due sottili, tutte dalla stessa parte. Una sola brucia, e il suo fumo se ne va di lato. Suono: quasi niente." },
+  {"dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [250, 70, -330], "a": [215, 58, -280], "guarda": [0, 45, 60], "fov": [44, 41], "mano": 0.12,
+   "in_piedi": {"da": [150, 80, -400], "a": [125, 65, -340], "guarda": [0, 70, 60], "fov": [60, 56]},
+   "nota": "Da prua e di lato, l'incrociatore ferito viene avanti: dietro si lascia una striscia di nafta che brucia, e il fumo nero sale altissimo. Suono: vento, macchine lontane." },
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.2, 12], "guarda": [0, -2, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": {"da": [4.6, 4.4, 17], "guarda": [0, -2.5, -30], "fov": [58, 60]},
+   "nota": "La camera scivola dietro al giocatore e si ferma dove comincia il gioco: due navi grosse davanti, una a destra e una a sinistra. Suono: una nota tenuta, molto bassa." }
+ ]
+}

@@ -2,7 +2,11 @@
 // grigiastri, mai verde prato), vento leggero, normali gonfiate perché la chioma prenda luce come un volume. Vicino al
 // limite di distanza la pianta si rimpicciolisce fino a sparire, così non salta. Una lettura di texture per pixel.
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
+#else
 render_mode cull_disabled, ambient_light_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
@@ -26,6 +30,9 @@ varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float alto;
 varying float ombra_nubi;
+#ifdef NEL_BROWSER
+varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
+#endif
 
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
@@ -81,12 +88,14 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(foto, UV);
+	t.rgb = da_foto(t.rgb);
+	vec3 verde_suo = da_foto(tinta);
 	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
-	float verde = smoothstep(0.96, 1.12, t.g / max(t.r, 0.004));
-	vec3 foglie = tinta * clamp(lum * 9.0, 0.45, 1.9);
+	float verde = quanto_foglia(t.rgb);
+	vec3 foglie = verde_suo * clamp(lum * 9.0, 0.45, 1.9);
 	vec3 col;
 	if (piena) {
-		col = tinta * clamp(lum * 5.0 + 0.2, 0.5, 1.4);
+		col = verde_suo * clamp(lum * 5.0 + 0.2, 0.5, 1.4);
 		col *= 0.8 + 0.4 * alto;
 	} else if (cartoncino) {
 		ALPHA = t.a;
@@ -102,7 +111,7 @@ void fragment() {
 			legno = CASUARINA_LEGNO * lum;
 			ALPHA *= verde > 0.5 ? casuarina_aghi(UV) : 1.0;
 		}
-		col = mix(legno, mix(t.rgb, foglie, quanto_tinta), verde);
+		col = mix(legno, mix(FOGLIA_VERA * lum, foglie, quanto_tinta), verde);
 	}
 	col *= COLOR.rgb;
 	// la chioma rada lascia passare il cielo: meno ombra verso il basso
@@ -112,16 +121,21 @@ void fragment() {
 		col = t.rgb * COLOR.rgb;
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
-	ALBEDO = col * ao;
+	ALBEDO = al_motore(col * ao);
 	ROUGHNESS = 0.95;
 	float schiarita = piena ? 1.0 : schiarita_fogliame(aria_sole_vero().y, 1.0);
-	EMISSION = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 * schiarita + sole_colore * 0.02
+	vec3 riempie = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 * schiarita + sole_colore * 0.02
 			+ ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 	if (casuarina || cartoncino) {
 		// controluce l'ombra propria e quelle degli altri rami la farebbero nera: il cielo passa fra gli aghi
-		EMISSION *= 1.9;
+		riempie *= 1.9;
 	}
+#ifdef NEL_BROWSER
+	v_riempie = riempie;
+#else
+	EMISSION = riempie;
 	FOG = v_aria;
+#endif
 }
 
 void light() {
@@ -135,5 +149,10 @@ void light() {
 	}
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
 	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
-	DIFFUSE_LIGHT += (diffusa + attraverso) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	vec3 arriva = (diffusa + attraverso) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+#ifdef NEL_BROWSER
+	SPECULAR_LIGHT += luce_tutta(arriva * ALBEDO, LIGHT, VIEW_MATRIX, v_riempie, v_aria);
+#else
+	DIFFUSE_LIGHT += arriva;
+#endif
 }

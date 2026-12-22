@@ -16,3 +16,11 @@ func prova_grandine_su_truk() -> void:
 	verifica(b.storia.scattati.has(&"vira"), "il cacciatorpediniere ha virato sotto le mitragliatrici")
 	vicino(angle_difference(b.per_nave[&"fumizuki"].rotta, deg_to_rad(60.0)), 0.0, 0.1, "e si allontana sulla rotta nuova")
 	verifica(b.per_nave[&"kingfisher"].nodi < 1.0, "l'idrovolante si è fermato accanto al pilota")
+
+
+## chi spara per primo e brucia i caccia col motore acceso lascia dormire il campo; chi vola dritto no (14 su 16 e 0 su 8 il 22/12)
+func prova_alba_su_roi() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-m3")
+	verifica(b.storia.scattati.has(&"rullano"), "due Zero decollano comunque")
+	verifica(b.storia.scattati.has(&"motore"), "il capo resta senza motore")
+	verifica(b.vivi(&"capo") == 1, "e il capo arriva in fondo")

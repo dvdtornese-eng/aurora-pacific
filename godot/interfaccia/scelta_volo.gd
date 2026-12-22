@@ -13,7 +13,7 @@ static var missione: StringName = &"op3-m1"   ## chiave in dati/campagna/mission
 static var aereo: StringName = &""             ## chiave in mezzi/aerei/; vuota = lo decide chi prepara la partita
 static var livrea: StringName = &""            ## id di una livrea della scheda; vuota = quella di fabbrica
 static var carico: StringName = &"pulito"
-static var missione_campagna: StringName = &"op3-m1"   ## l'ultima scelta in campagna, anche mentre si fa altro
+static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna, anche mentre si fa altro; vuota = la prossima da volare
 ## dove stanno i dati del volo libero: finché dogfight.json e libera.json non ci sono, quei due modi non si vedono
 static var cartella_libera: String = Campagna.CARTELLA + "missioni/"
 static var _pronte: Array[StringName] = []
@@ -32,13 +32,6 @@ static func campagna() -> Array[StringName]:
 	if _pronte.is_empty():
 		_pronte = AmbienteMissione.giocabili().filter(func(id: StringName) -> bool: return String(id).begins_with("op"))
 	return _pronte
-
-
-## la missione giocabile che viene dopo, o nessuna
-static func dopo(id: StringName) -> StringName:
-	var tutte: Array[StringName] = campagna()
-	var i: int = tutte.find(id)
-	return tutte[i + 1] if i >= 0 and i + 1 < tutte.size() else &""
 
 
 ## titolo e luogo nella lingua di chi gioca (la campagna li ha in inglese e italiano)
@@ -63,6 +56,8 @@ static func scegli(nuova_modalita: StringName, id_missione: StringName = &"") ->
 	modalita = nuova_modalita if disponibile(nuova_modalita) else &"campagna"
 	if id_missione != &"":
 		missione_campagna = id_missione
+	if not StatoCampagna.si_gioca(missione_campagna):
+		missione_campagna = StatoCampagna.prossima()
 	missione = dati_missione(missione_campagna)["id"] if modalita == &"campagna" else modalita
 	if modalita == &"campagna":
 		missione_campagna = missione
