@@ -79,7 +79,7 @@ class Kwajalein(Alta):
     SENZA_RIPETERE = True
     SOLE_AZIMUT = 110.0
     FONDALE_N = 1536
-    AREE = {"isola": (-1920.0, -2560.0, 1280, 2.5), "ebeye": (-640.0, -8320.0, 640, 4.0), "enubuj": (-6400.0, -4480.0, 640, 4.0)}
+    AREE = {"isola": (-2560.0, -2560.0, 1536, 2.5), "ebeye": (-1280.0, -8960.0, 640, 6.0), "enubuj": (-6400.0, -3840.0, 320, 8.0)}      # multipli di 1.280 m
     PISTE = [pista("bombardieri", "corallo", lungo((PRONTA - LUNGA) / 2), ROTTA, PRONTA, LARGA, 3.0)]
     SPIANATE = [((0.0, 0.0), ROTTA, LUNGA / 2, CORSIA / 2, 3.0, 60.0)]
     PUNTI = {
@@ -139,6 +139,8 @@ class Kwajalein(Alta):
         for (a, b), larga in ARGINI:                 # gli argini sono stretti quanto due punti della mappa: si alzano a mano
             d = spezzata(x, z, [a, b], 60.0)
             h = np.where((d < larga / 2 + 4.0) & (h < 1.9), 1.9, h)
+        orlo = np.minimum(np.minimum(x - self.X0, z - self.Z0), np.minimum(-self.X0 - 7680.0 - x, -self.Z0 - 7680.0 - z))
+        h = np.where(orlo < 400.0, np.minimum(h, -1.0), h)      # la scogliera non arriva mai fuori dall'acqua sul bordo della mappa
         return h.astype(np.float32)
 
     # ---- terra ----

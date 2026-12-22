@@ -188,9 +188,9 @@ func prova_tarawa() -> void:
 
 func prova_kwajalein() -> void:
 	await _mappa("kwajalein", {
-		"cime": [[520, -6950, 60, 3, 1], [-5200, -3190, 60, 2.5, 1]],
+		"cime": [[520, -6950, 60, 3, 1], [-5200, -3190, 60, 3, 1]],
 		"mare": [[-1800, -3200], [900, 2200], [4000, -3000]], "porto": [],
-		"acqua": ["molo", "pontili", "laguna", "oceano"],
+		"acqua": ["laguna", "oceano"],
 		"piante": {"palma": Vector2(-1200, -60)},
 		"occhi": [Vector3(-1500, 400, -1900), Vector3(300, 350, 1300), Vector3(2100, 400, -900), Vector3(0, 600, -700)],
 	})

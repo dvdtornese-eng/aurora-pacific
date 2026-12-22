@@ -2,31 +2,31 @@
  "nota": "Scritto da isole/cuoci/cuoci_kwajalein.py: non modificare a mano.",
  "aree": {
   "isola": {
-   "x0": -1920.0,
+   "x0": -2560.0,
    "z0": -2560.0,
    "lati": [
-    1280,
-    1280
+    1536,
+    1536
    ],
    "passo": 2.5
   },
   "ebeye": {
-   "x0": -640.0,
-   "z0": -8320.0,
+   "x0": -1280.0,
+   "z0": -8960.0,
    "lati": [
     640,
     640
    ],
-   "passo": 4.0
+   "passo": 6.0
   },
   "enubuj": {
    "x0": -6400.0,
-   "z0": -4480.0,
+   "z0": -3840.0,
    "lati": [
-    640,
-    640
+    320,
+    320
    ],
-   "passo": 4.0
+   "passo": 8.0
   }
  },
  "fondale": {

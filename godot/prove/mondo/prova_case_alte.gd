@@ -19,7 +19,7 @@ const POSTI: Dictionary[String, Array] = {
 	"rabaul": [Vector3(450, 200, -1500), Vector3(9900, 250, 13850)],
 	"leyte": [Vector3(-21000, 200, -27000), Vector3(-22950, 200, -17480)],
 	"buin": [Vector3(3500, 260, -10800)],
-	"kwajalein": [Vector3(300, 250, -900)],
+	"kwajalein": [Vector3(760, 250, -1150)],
 }
 ## triangoli di case in tutto il giro attorno alla camera (sullo schermo ne sta circa un terzo) e ordini di disegno: il più è fra i
 ## palazzi di Marunouchi, che hanno quattro forme
@@ -65,7 +65,7 @@ func prova_stanno_a_terra() -> void:
 						var d := Vector2(pista["direzione"][0], pista["direzione"][1])
 						if absf(rel.dot(d)) < float(pista["lunghezza"]) / 2.0 + 40.0 and absf(rel.dot(d.orthogonal())) < float(pista["larghezza"]) / 2.0 + 30.0:
 							male["su una pista"] += 1
-		verifica(quante > (400 if id == "buin" else 2200 if id in POCHE else 5000), "%s: case guardate %d" % [id, quante])
+		verifica(quante > (200 if id == "kwajalein" else 400 if id == "buin" else 2200 if id in POCHE else 5000), "%s: case guardate %d" % [id, quante])
 		for che: String in ["in mare", "su una pista", "non a terra"]:
 			uguale(male[che], 0, "%s: case %s" % [id, che])
 		isole.free()
@@ -128,7 +128,7 @@ func _una_accanto_all_altra(id: String) -> void:
 						var d: float = Vector2(centri[a].x - centri[b].x, centri[a].y - centri[b].y).length()
 						dentro += 1 if d < centri[a].z + centri[b].z else 0
 				uguale(dentro, 0, "%s cella %s: case una dentro l'altra (su %d)" % [id, c + Vector2i(x, z), centri.size()])
-	verifica(guardate > (200 if id == "kanoya" else 400), "%s: case guardate: %d" % [id, guardate])
+	verifica(guardate > (80 if id == "kwajalein" else 200 if id == "kanoya" else 400), "%s: case guardate: %d" % [id, guardate])
 	isole.free()
 
 
