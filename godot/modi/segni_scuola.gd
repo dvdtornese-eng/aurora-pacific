@@ -28,7 +28,7 @@ var titolo: Label = null
 var come: Label = null
 
 var _frecce: Array[MeshInstance3D] = []
-var _colore: StandardMaterial3D = null
+var _colore: ShaderMaterial = null
 var _verde: float = 0.0
 var _passo: int = -1
 var _fatto: bool = false
@@ -45,13 +45,11 @@ func _init(s: ScenaVolo) -> void:
 
 func _ready() -> void:
 	process_priority = 50                  # dopo la camera
-	_colore = StandardMaterial3D.new()
-	_colore.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_colore.vertex_color_use_as_albedo = true
-	_colore.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_colore.disable_fog = true
+	_colore = ShaderMaterial.new()
+	_colore.shader = load("res://modi/freccia.gdshader") as Shader
 	_colore.render_priority = 100          # sopra alle nuvole
-	var forma: ArrayMesh = _freccia()
+	var forma: QuadMesh = QuadMesh.new()
+	forma.size = Vector2.ONE * 2.4
 	for i: int in FRECCE:
 		var f: MeshInstance3D = MeshInstance3D.new()
 		f.mesh = forma
@@ -82,29 +80,6 @@ func _scritta(font: Font, dove: Container) -> Label:
 	return l
 
 
-## una punta di freccia che guarda in su, con lo spessore e un'ombra dietro che la stacca dal cielo chiaro
-static func _freccia() -> ArrayMesh:
-	var giro: PackedVector2Array = [Vector2(0, 0.72), Vector2(0.9, -0.14), Vector2(0.9, -0.72), Vector2(0, 0.14), Vector2(-0.9, -0.72), Vector2(-0.9, -0.14)]
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_faccia(st, giro, 1.2, -0.2, Color(0, 0, 0, 0.4))
-	for i: int in giro.size():
-		var a: Vector2 = giro[i]
-		var b: Vector2 = giro[(i + 1) % giro.size()]
-		var luce: float = 0.5 + 0.2 * (b - a).orthogonal().normalized().dot(Vector2(-0.4, 0.9))
-		st.set_color(Color(luce, luce, luce))
-		for v: Vector3 in [Vector3(a.x, a.y, 0.16), Vector3(a.x, a.y, -0.16), Vector3(b.x, b.y, 0.16), Vector3(b.x, b.y, 0.16), Vector3(a.x, a.y, -0.16), Vector3(b.x, b.y, -0.16)]:
-			st.add_vertex(v)
-	_faccia(st, giro, 1.0, 0.16, Color.WHITE)
-	return st.commit()
-
-
-static func _faccia(st: SurfaceTool, g: PackedVector2Array, grande: float, z: float, c: Color) -> void:
-	st.set_color(c)
-	for i: int in [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]:
-		st.add_vertex(Vector3(g[i].x * grande, g[i].y * grande, z))
-
-
 func _process(delta: float) -> void:
 	var p: Battaglia = Sessione.partita as Battaglia
 	var camera: Camera3D = scena.regia.camera
@@ -126,7 +101,7 @@ func _process(delta: float) -> void:
 	var dove: Vector3 = _meta(p, ModoScuola.PASSI[n])
 	ok = _fatto or fa(segno, p.giocatore, dove)
 	_verde = move_toward(_verde, 1.0 if ok else 0.0, delta * SVELTO)
-	_colore.albedo_color = ROSSO.lerp(VERDE, _verde)
+	_colore.set_shader_parameter(&"colore", ROSSO.lerp(VERDE, _verde))
 	_disegna(segno, dove, camera, p.giocatore)
 	_scrivi(segno)
 
