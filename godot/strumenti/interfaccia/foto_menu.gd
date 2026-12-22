@@ -1,0 +1,85 @@
+extends Node
+## Foto del menu nei cinque formati (per guardarle, non per confrontarle). Serve uno schermo vero o xvfb:
+##   godot --path godot res://strumenti/interfaccia/foto_menu.tscn -- --uscita=/tmp/foto-menu [--formati=844x390,390x844]
+##         [--casi=casa,hangar,...] [--lingua=it] [--aerei=res://uscite/aerei_prova/] [--profilo=mobile]
+## Stampa anche triangoli e chiamate di disegno di ogni foto.
+
+## formato -> margini dell'area sicura in punti (sinistra, sopra, destra, sotto): valori tipici
+const FORMATI: Dictionary = {"390x844": Vector4(0, 47, 0, 34), "844x390": Vector4(47, 0, 47, 21), "820x1180": Vector4(0, 24, 0, 20),
+	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0)}
+
+var _o: Dictionary = {"uscita": "/tmp/foto-menu", "formati": ",".join(FORMATI.keys()), "casi": "casa,hangar,impostazioni", "lingua": "it",
+	"aerei": "res://uscite/aerei_prova/", "profilo": "auto"}
+var _menu: MenuPrincipale
+
+
+func _ready() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		_o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	Impostazioni.salva_su_disco = false
+	Impostazioni.scrivi("gioco/lingua", _o["lingua"])
+	Impostazioni.scrivi("grafica/profilo", _o["profilo"])
+	CatalogoHangar.cartella_aerei = _o["aerei"]
+	DirAccess.make_dir_recursive_absolute(_o["uscita"])
+	for formato: String in String(_o["formati"]).split(","):
+		await _formato(formato)
+	get_tree().quit()
+
+
+func _formato(formato: String) -> void:
+	var misura: Vector2i = Vector2i(int(formato.get_slice("x", 0)), int(formato.get_slice("x", 1)))
+	get_window().size = misura
+	KitMenu.sicura_finta = FORMATI[formato]
+	await _attendi(3)
+	for caso: String in String(_o["casi"]).split(","):
+		SceltaVolo.scegli(&"libera" if caso.ends_with("carico") else &"campagna")
+		SceltaVolo.aereo = &""
+		SceltaVolo.livrea = &""
+		_menu = (load("res://interfaccia/menu.tscn") as PackedScene).instantiate() as MenuPrincipale
+		add_child(_menu)
+		await _attendi(2)
+		await _prepara(caso)
+		_menu.hangar.vai_vicino(_menu.pagina == &"hangar", true)
+		await _attendi(8)
+		await RenderingServer.frame_post_draw
+		var nome: String = "%s/%s-%s-%s.png" % [_o["uscita"], RenderingServer.get_current_rendering_method().left(6), formato, caso]
+		get_viewport().get_texture().get_image().save_png(nome)
+		print("%s  triangoli %d  chiamate %d" % [nome, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		_menu.queue_free()
+		await _attendi(3)
+
+
+func _cambia(dove: int) -> void:
+	_menu.hangar.cambia(dove)
+	for i: int in 40:
+		_menu.hangar.avanza(0.1)
+
+
+func _prepara(caso: String) -> void:
+	match caso.get_slice("_", 0):
+		"hangar":
+			_menu.apri_hangar()
+			if caso.begins_with("hangar_2"):
+				_cambia(1)
+			if caso.begins_with("hangar_3"):
+				_cambia(2)
+			if caso.ends_with("vernice") and _menu.hangar.aereo.livree.size() > 1:
+				_menu._vernice(StringName(_menu.hangar.aereo.livree[1]["id"]))
+			if caso.ends_with("dati"):
+				_menu._apri_dati()
+			if caso.contains("giro"):
+				_menu.hangar.orbita(float(caso.get_slice("giro", 1)), 0.1)
+		"impostazioni":
+			_menu.apri_voce(&"impostazioni")
+			await _attendi(2)
+			var s: SchedaImpostazioni = _menu.sopra as SchedaImpostazioni
+			if caso.contains("_"):
+				s.apri_scheda(StringName(caso.get_slice("_", 1)))
+		"campagna", "volo", "pilota":
+			_menu.apri_voce(StringName(caso))
+
+
+func _attendi(n: int) -> void:
+	for i: int in n:
+		await get_tree().process_frame
