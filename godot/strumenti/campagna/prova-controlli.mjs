@@ -235,6 +235,8 @@ const PONTE = {
   'fuori dal ponte, di lato': m => { m.giocatore.sul_ponte.lato = -9; },
   'due aerei nello stesso posto': m => { gruppo(m, 'tre').sul_ponte.posto = 1; },
   'un giapponese sul ponte della Lexington': m => { gruppo(m, 'bettya').sul_ponte = { nave: 'lexington', posto: 5 }; delete gruppo(m, 'bettya').pos; },
+  'chi entra accanto con il formato di ieri': m => { innesco(m, 'prova_lso').allora.push({ tipo: 'entra', gruppo: 'capofila', accanto: { a: 'giocatore', scarto: [-900, 0, 300] } }); },
+  'chi entra davanti agli occhi': m => { m.formato = 11; innesco(m, 'prova_lso').allora.push({ tipo: 'entra', gruppo: 'capofila', accanto: { a: 'giocatore', scarto: [300, 0, 50] } }); },
   'in volo accanto a chi è sul ponte': m => { delete gruppo(m, 'tre').sul_ponte; gruppo(m, 'tre').accanto = { a: 'giocatore', scarto: [-30, 60, 6] }; },
   'parcheggiati con il formato di ieri': m => { gruppo(m, 'altri').sul_ponte.fermi = true; },
   'parcheggiati oltre la prua': m => { m.formato = 10; Object.assign(gruppo(m, 'altri').sul_ponte, { posto: -10, fermi: true }); },
