@@ -174,6 +174,21 @@ try {
     prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
     await x.close();
   }
+  // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
+  const portale = await contesto.newPage();
+  await portale.goto(URL_GIOCO.replace('gioco/', ''));
+  await portale.evaluate((u) => { document.body.innerHTML = `<iframe src="${u}" width="800" height="380"></iframe>`; }, URL_GIOCO);
+  const riquadro = await (await portale.waitForSelector('iframe')).contentFrame();
+  await riquadro.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('icona della schermata Home fuori dall’accesso', (await riquadro.getAttribute('link[rel=apple-touch-icon]', 'href')) === '/icona-aurora-pacific-3d.png');
+  await portale.evaluate(() => document.querySelector('iframe').remove());
+  prova('cambiare pagina nel Portale non sembra una caduta', await portale.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
+  await portale.evaluate((u) => { document.body.innerHTML = `<iframe src="${u}" width="800" height="380"></iframe>`; }, URL_GIOCO);
+  const dinuovo = await (await portale.waitForSelector('iframe')).contentFrame();
+  await dinuovo.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  await Promise.all([portale.waitForURL(/\/dashboard#\/app$/, { timeout: 10000 }).catch(() => {}), dinuovo.evaluate(() => window.auroraPagina.esci()).catch(() => {})]);
+  prova('uscire dal riquadro del Portale porta via la pagina intera', portale.url().endsWith('/dashboard#/app'), portale.url());
+  await portale.close();
   await contesto.close();
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
