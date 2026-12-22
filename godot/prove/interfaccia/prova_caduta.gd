@@ -70,6 +70,24 @@ func prova_la_bomba_cade_dove_dice() -> void:
 	verifica(a_segno >= 8 and fuori >= 8, "provati tutti e due i casi")
 
 
+## mollata quella che basta, il mirino si spegne su quella nave: se no si butta la seconda (op7-s2, 22/12). Se ne servono due resta acceso
+func prova_non_si_butta_la_seconda_bomba() -> void:
+	for resiste: int in [1, 2]:
+		var b: Battaglia = _pronta("trasporto", 50.0, 8.0, &"bombe_500_500")
+		var n: Nave = b.per_nave[&"x"]
+		n.resiste = resiste
+		var v: Vector3 = Vector3(0.0, 0.0, 95.0)
+		var t: float = Ordigno.tempo_di_caduta(750.0, v.y)
+		var dove: Vector3 = n.pos + n.vel * t - v * t + Vector3(0.0, 750.0 + n.ponte(), 0.0)
+		_metti(b, dove, v)
+		var r: Caduta.Previsione = Caduta.prevedi(b)
+		verifica(r != null and r.preso == n, "sopra la nave il mirino è acceso (resiste %d)" % resiste)
+		b._molla(b.giocatore, &"giocatore", null, b.velocita_di_sgancio())
+		_metti(b, dove, v)
+		r = Caduta.prevedi(b)
+		uguale(r != null and r.preso == n, resiste == 2, "con la prima in aria, resiste %d" % resiste)
+
+
 ## sopra le colline il segno sta sul terreno, non sul mare che c'è sotto
 func prova_la_bomba_sul_terreno() -> void:
 	var m: Dictionary = _missione([], {"navi": [_nave("trasporto", 0.0, 0.0)]})

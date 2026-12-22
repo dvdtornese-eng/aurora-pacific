@@ -57,6 +57,30 @@ func prova_bombe_al_buio() -> void:
 	verifica(b.storia.scattati.has(&"via_d"), "l'ultima bomba è per la petroliera")
 
 
+## sull'isolotto il mirino di caduta non si accende: finché il radarista dice di guardare non c'è un ordine di sganciare, e il mirino rosso
+## sopra la sabbia invitava a buttarci una bomba (col pollice finto 2 volte su 8, 22/12)
+func prova_il_mirino_aspetta_sull_isolotto() -> void:
+	var b: Battaglia = Battaglia.new()
+	var dati: Dictionary = Campagna.missione(&"op7-s2").duplicate(true)
+	b.prepara(dati, 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op7-s2", 1)
+	var segni: Obiettivi = Obiettivi.new()
+	var guardati: int = 0
+	var invitati: int = 0
+	while not b.finita and b.secondi() < 200.0 and not b.storia.scattati.has(&"oltre_isolotto"):
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		if b.passo_n % 60 != 0:
+			continue
+		segni.aggiorna(b)
+		if b.storia.scattati.has(&"passato") and not b.storia.scattati.has(&"oltre_isolotto"):
+			guardati += 1
+			invitati += int(not segni.trattieni(b, dati))
+	verifica(guardati >= 3, "l'isolotto è stato cercato (%d controlli)" % guardati)
+	uguale(invitati, 0, "mentre si guarda il mirino di caduta resta spento")
+
+
 ## chi va a guardare da vicino trova la fila dalle fiammelle, difende la Enterprise e toglie l'intruso di dosso all'Avenger senza colpire il compagno;
 ## chi vola dritto lascia partire tre siluri insieme (8 su 8 e 0 su 8 il 22/12)
 func prova_caccia_nel_buio() -> void:
