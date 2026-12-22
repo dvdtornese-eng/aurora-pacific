@@ -21,7 +21,13 @@ var aerei: Array[Aereo] = []
 var navi: Array[Nave] = []
 var altri: Array[Mezzo] = []       ## siluri, veicoli, installazioni
 var colpi: Balistica = null        ## i proiettili in aria (pos, vel, arma, traccia): chi disegna i traccianti legge da qui
+var ripresa_chiesta: bool = false  ## la missione dice che questo è un buon punto da cui ricominciare: Sessione ne fa il ritratto
 var eventi: Array[Evento] = []     ## solo quelli dell'ultimo passo: Sessione li distribuisce subito dopo
+
+
+## il ritratto della partita in questo istante, null se non si può fare
+func istantanea() -> Partita:
+	return null
 
 
 ## prepara la partita dai dati della missione (vuoto = volo libero)

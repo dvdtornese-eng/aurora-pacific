@@ -10,7 +10,7 @@ ricetta["risana"]  (metri, sistema del gioco dopo «posa», cioè muso a -z, ape
   posa       {"muso": "+x", "apertura": 15.52}
   saldatura  distanza sotto cui due vertici sono lo stesso
   pezzi      nome → scatola [[x0,x1],[y0,y1],[z0,z1]]: ogni pezzo staccato prende il nome della prima scatola che lo contiene;
-             "via": true lo toglie. Chi non sta in nessuna scatola si chiama «cellula»
+             "via": true lo toglie; "specchia": true butta i pezzi di sinistra e rifà la sinistra uguale alla destra. Chi non sta in nessuna scatola si chiama «cellula»
   morbido    {"giri": 2, "spigolo": 40}: suddivisioni, e angolo oltre il quale uno spigolo resta vivo
   vernici    nome del pezzo → {"tinta", "ruvido", "metallo"}
   linee      elenco di {"asse": "x|y|z|corda", "linee": […], "dove", "pezzo"}: giunti fra le lamiere
@@ -74,14 +74,14 @@ def separa(o, r):
     pezzi = []
     for g in isole(bm):
         p = np.array([(v.co.x, v.co.z, -v.co.y) for v in g])
-        nome, via = 'cellula', False
+        nome, via, doppio = 'cellula', False, False
         for k, d in r['pezzi'].items():
             s = np.array(d['scatola'], float)
             if np.all(p.min(0) >= s[:, 0]) and np.all(p.max(0) <= s[:, 1]):
-                nome, via = k, d.get('via', False)
+                nome, via, doppio = k, d.get('via', False), d.get('specchia', False)
                 break
         facce = {f for v in g for f in v.link_faces}
-        if via or len(facce) < 4:
+        if via or len(facce) < 4 or doppio and p[:, 0].mean() < 0:
             continue
         nuovo = bmesh.new()
         mappa = {v: nuovo.verts.new(v.co) for v in g}
@@ -98,6 +98,12 @@ def separa(o, r):
         n = bpy.data.objects.new(nome, me)
         bpy.context.scene.collection.objects.link(n)
         pezzi.append((nome, n))
+        if doppio:
+            m = bpy.data.objects.new(nome, me.copy())
+            m.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+            m.data.flip_normals()
+            bpy.context.scene.collection.objects.link(m)
+            pezzi.append((nome, m))
     bm.free()
     return pezzi
 
@@ -170,10 +176,17 @@ def unisci(pezzi):
     bm = bmesh.new()
     bm.from_mesh(tutto.data)
     bmesh.ops.triangulate(bm, faces=bm.faces)
-    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    aperti = sum(not e.is_manifold for e in bm.edges)
-    bm.to_mesh(tutto.data)
+    # dove due pezzi si incrociano restano schegge lunghe e sottili: via le più grosse che si possono togliere tenendo chiuso il solido
+    for d in (1e-3, 5e-4, 2e-4, 1e-4, 1e-5):
+        q = bm.copy()
+        bmesh.ops.dissolve_degenerate(q, edges=q.edges, dist=d)
+        bmesh.ops.triangulate(q, faces=q.faces)
+        aperti = sum(not e.is_manifold for e in q.edges)
+        if not aperti:
+            q.to_mesh(tutto.data)
+            B.di('schegge tolte fino a', d)
+            break
+        q.free()
     bm.free()
     tutto.name = 'Risanato'
     B.di('unito:', len(tutto.data.polygons), 'triangoli, spigoli aperti', aperti)

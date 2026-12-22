@@ -38,7 +38,7 @@ var _prima: PackedVector3Array = PackedVector3Array()
 var _giro: int = 0
 
 
-func _init(le_armi: Armi) -> void:
+func _init(le_armi: Armi = null) -> void:
 	armi = le_armi
 	pos.resize(CAPIENZA)
 	vel.resize(CAPIENZA)

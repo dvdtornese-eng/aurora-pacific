@@ -30,8 +30,9 @@ export function gioca(m, testi, chi, lingua = 'en') {
   const def = new Map(m.gruppi.map(g => [g.id, g])), gruppi = new Map(), navi = new Map(), caduti = new Map(), scattati = new Map(), ultimi = new Map(), volte = new Map();
   const stati = new Map(), storia = [], radio = [], bombe = [], eventi = [], spenti = new Set(), feriti = new Map();
   const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0, raffiche: 0 }]));
+  const visti = new Map();                   // quanto il giocatore ha guardato ogni cosa, in secondi
   let t = 0, esito, fine, fase = '', ripresa;
-  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined };
+  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false };
   const nota = x => storia.push({ t: +t.toFixed(1), ...x });
   const evento = (tipo, chi_, da, nome) => eventi.push({ tipo, chi: chi_, da, nome });
 
@@ -68,6 +69,13 @@ export function gioca(m, testi, chi, lingua = 'en') {
     velocita: g => vivo(g) ? g === 'giocatore' ? io.v : chiE(g).velocita : NaN,
     punta: (g, l) => { const q = luogo(l); return vivo(g) && q ? (bussola(chiE(g).p, q) - chiE(g).rotta + 540) % 360 - 180 : NaN; },
     nascosto: (g, secondi) => (C.nuvola ?? []).some(n => n.chi === g && (!n.solo || n.solo(G)) && vera(n.se, s) && t - (n.da ??= t) >= secondi),
+    carrello: g => { if (g !== 'giocatore') throw new Error('carrello: a secco si sa solo del giocatore'); return io.vivo && io.carrello; },
+    // a secco conta la distanza: se lo tiene davvero in vista lo sa solo il motore
+    osservato: (cosa, entro) => {
+      const k = `${cosa} ${entro}`, v = visti.get(k) ?? { secondi: 0, t: -1 };
+      if (v.t !== t && io.vivo && s.distanza('giocatore', cosa) < entro) { v.secondi += DT; v.t = t; }
+      visti.set(k, v); return v.secondi;
+    },
     // chi si mette in coda a chi lo dice il copione («dietro»): qui gli aerei finti non hanno un muso da puntare
     inseguito: (g, da, secondi) => { if (!lista(da).includes('giocatore')) throw new Error('inseguito: a secco si sa solo del giocatore'); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
@@ -151,6 +159,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
     // un aereo appena staccato da terra non ha subito la velocità che vuole: «accelera» nel copione, m/s ogni secondo
     const chiesta = x.velocita ?? (x.fai === 'caccia' ? 120 : m.giocatore.velocita), v = io.v = C.accelera ? Math.min(chiesta, io.v + C.accelera * DT) : chiesta;
+    if (x.carrello !== undefined) io.carrello = x.carrello;
     if (x.fai !== 'caccia') io.dietro = undefined;
     if (x.finche && vera(x.finche, s)) return avanti();
     if (x.fai === 'dritto') { muovi(io, scarto([io.p[0], x.quota ?? io.p[1], io.p[2]], io.rotta, [1000, 0, 0]), v); if (x.secondi !== undefined && t - io.da_passo >= x.secondi) avanti(); }

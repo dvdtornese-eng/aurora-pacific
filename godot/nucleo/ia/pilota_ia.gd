@@ -79,7 +79,9 @@ var contro_virata: bool = false           ## combatto di energia contro chi vira
 var _util: PackedFloat64Array = PackedFloat64Array()
 
 
-func _init(a: Aereo, esperienza: int, seme: int) -> void:
+func _init(a: Aereo = null, esperienza: int = 1, seme: int = 1) -> void:
+	if a == null:             # una Copia: i campi arrivano dopo
+		return
 	caso = Caso.new((seme * 7919 + a.id * 104729 + 1) & Numeri.M32)
 	profilo = ProfiliIA.crea(a.tipo, esperienza, caso)
 	_prossima = float(posmod(a.id * 7, 16)) / 60.0
