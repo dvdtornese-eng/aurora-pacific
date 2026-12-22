@@ -134,7 +134,7 @@ func prova_battute_complete() -> void:
 		for lingua: String in (scheda["voci"] as Dictionary):
 			var dove: String = "%s %s" % [chiave, lingua]
 			verifica(ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, lingua, chiave]), dove + ": non è cotta")
-			var b: Battuta = Battuta.carica(StringName(chiave))
+			var b: Battuta = Battuta.carica(StringName(chiave), lingua)
 			uguale(b.lingua, lingua, dove + ": lingua")
 			uguale(b.frasi.size(), quante, dove + ": numero di frasi")
 			for f: Dictionary in (scheda["frasi"] as Array):
@@ -166,8 +166,12 @@ func prova_ognuno_parla_la_sua_lingua() -> void:
 	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
 	for chiave: String in elenco:
 		var voci: Dictionary = (elenco[chiave] as Dictionary)["voci"]
-		uguale(voci.size(), 1, chiave + ": una battuta si recita in una lingua sola")
-		uguale(Battuta.lingua_di(StringName(chiave)), voci.keys()[0], chiave + ": lingua della voce")
+		# gregari e avvisi sono gli stessi in ogni missione: a chi vola con i giapponesi rispondono in giapponese
+		var di_tutte: bool = chiave.begins_with("radio_") or chiave.begins_with("comune_")
+		uguale(voci.size(), 2 if di_tutte else 1, chiave + ": in quante lingue è recitata")
+		for parte: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+			var sua: String = Battuta.lingua_della_parte(parte)
+			uguale(Battuta.lingua_di(StringName(chiave), sua), sua if di_tutte else voci.keys()[0], "%s: lingua della voce per chi vola con la parte %d" % [chiave, parte])
 		if (elenco[chiave] as Dictionary)["chi"] == "pilota-giap":
 			uguale(voci.keys()[0], "ja", chiave + ": il pilota giapponese parla giapponese")
 	var prima: String = Traduzioni.lingua
