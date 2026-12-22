@@ -139,6 +139,20 @@ try {
   prova('grafica persa: avviso, a che punto si era e tasto', await p.isVisible('#riprova') && /\nmenu · \d+ s · \d+ MB · prova$/.test(await p.textContent('#nota')), await p.textContent('#nota'));
 
   // iOS chiude la pagina di colpo: la volta dopo ci si ferma a dirlo. Uscire o passare ad altro non conta
+  // Safari rifiuta di accendere l'audio quando l'uscita non parte: Godot non guarda la risposta, non deve diventare un errore della pagina
+  prova('audio che non parte: nessun errore, si riprova al tocco', await p.evaluate(async () => {
+    const vero = Object.getPrototypeOf(AudioContext.prototype), prima = vero.resume, rifiuti = [];
+    let volte = 0;
+    addEventListener('unhandledrejection', (e) => { rifiuti.push(String(e.reason)); });
+    vero.resume = () => { volte++; return Promise.reject(new DOMException('The object is in an invalid state.', 'InvalidStateError')); };
+    new AudioContext().resume();
+    Object.defineProperty(vero, 'state', { get: () => 'suspended', configurable: true });
+    dispatchEvent(new Event('touchend'));
+    await new Promise((f) => setTimeout(f, 200));
+    vero.resume = prima;
+    return volte > 1 && !rifiuti.length;
+  }));
+
   await p.goto('about:blank');
   const segnalibro = 'aurora-pacific-3d-diario', attesa = { fase: 'volo', secondi: 74, mega: 285, versione: 'prova' };
   for (const [che, segno, scritto] of [['chiusa di colpo', { ...attesa, dietro: false }, true], ['chiusa mentre stava dietro', { ...attesa, dietro: true }, false]]) {

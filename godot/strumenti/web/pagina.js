@@ -109,6 +109,8 @@
 	if (Vero) {
 		window.AudioContext = class extends Vero {
 			constructor(...a) { super(...a); contesti.push(this); }
+			// Safari rifiuta se l'uscita audio non parte (telefonata, nessun altoparlante) e Godot non guarda la risposta: si riprova al tocco dopo
+			resume() { return super.resume().catch((e) => console.warn('audio non ancora acceso: ' + e.message)); }
 		};
 	}
 	// dopo una telefonata o il blocco dello schermo lo stato è «interrupted», non «suspended»
