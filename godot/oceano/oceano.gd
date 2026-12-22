@@ -2,12 +2,15 @@ class_name Oceano
 extends Node3D
 ## Il mare: maglia ad anelli che segue la camera, onde cotte (dati_onde.gd), scie e galleggiamento delle navi.
 ## API per gli altri: `altezza(x, z)` in coordinate vere, `aggiungi_scafo(…)`, `imposta_camera`, `imposta_profilo`, `imposta_scena`.
-## Le navi della partita le trova da solo (imposta_scena) e disegna loro attorno scia e schiuma: non le sposta mai.
+## Le navi della partita le trova da solo (imposta_scena) e disegna loro attorno scia e schiuma: non le sposta mai (tranne un
+## idrovolante sul galleggiante, che sale e scende con le onde: sulle altre si atterra, su di lui no).
 
 const GONNA_FINO_A := MagliaMare.MARE_FINE
 ## fin dove può salire la gonna vista da molto in alto: serve al riquadro che decide se disegnarla
 const GONNA_ALTA := 20000.0
 const ALTEZZA_BOX := 24.0
+## a pieno carico il galleggiante di un idrovolante sta un po' più giù dello zero del modello
+const PESCA_IDRO := 0.12
 const SHADER := preload("res://oceano/mare.gdshader")
 const TRAMA_SCHIUMA := preload("res://oceano/dati/schiuma.png")
 
@@ -249,6 +252,10 @@ func _aggiorna_scafi() -> void:
 			var nave := v.mezzo as Nave
 			if nave != null and nave.allagamento < 0.9:
 				var m: Vector3 = v.misure()
+				if nave.classe == &"idrovolante" and not nave.affonda:      # dieci metri di galleggiante: segue le onde che si vedono, se no ci vola sopra
+					var qui: Vector3 = Mondo.in_simulazione(v.global_position)
+					m.x *= 0.12                                                    # nell'acqua c'è il galleggiante, non l'apertura alare
+					_galleggia({"nodo": v, "lungo": m.z, "largo": m.x, "quota": -PESCA_IDRO}, Vector2(qui.x, qui.z), _prua(v))
 				_segna(tutti, v, Mondo.in_simulazione(v.global_position), _prua(v), Vector3(m.z, m.x, Vector2(nave.vel.x, nave.vel.z).length()))
 	# le rotte di navi sparite si buttano
 	if _rotte.size() > tutti.size():
@@ -352,7 +359,7 @@ func _galleggia(s: Dictionary, centro: Vector2, dir: Vector2) -> void:
 			poppa = h
 		dritta += a / 3.0
 		sinistra += b / 3.0
-	var segue: float = clampf(90.0 / lungo, 0.3, 0.85)
+	var segue: float = clampf(90.0 / lungo, 0.3, 0.85) if lungo > 20.0 else 1.0      # un canotto o un idrovolante sale con tutta l'onda
 	var oscilla: float = sin(Mondo.tempo * 0.71 + centro.x * 0.013) * (0.6 + 4.5 * Mondo.tempesta()) * segue
 	nodo.position.y = float(s["quota"]) + somma * segue
 	nodo.rotation.x = atan2(prua - poppa, lungo * 0.68) * segue

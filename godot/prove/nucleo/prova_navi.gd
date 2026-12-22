@@ -345,3 +345,19 @@ func prova_siluri_giapponesi_a_segno() -> void:
 		for e: Evento in b.eventi:
 			a_segno += int(e.tipo == Evento.Tipo.SILURO_A_SEGNO and e.forza > 0.0)
 	verifica(a_segno >= 2, "contro una nave che va dritta almeno due su tre (%d)" % a_segno)
+
+
+## 22/12, op7-m4: rollio e sussulto crescono quanto più lo scafo è corto, e l'idrovolante di dieci metri si rovesciava a pancia in su
+func prova_nessuna_nave_si_rovescia_sull_onda() -> void:
+	for classe: StringName in Nave.MISURE:
+		var n: Nave = Nave.new()
+		n.classe = classe
+		n.tipo = classe
+		var storta: float = 0.0
+		var salto: float = 0.0
+		for i: int in 17 * 60:                         # diciassette navi (la fase viene dall'id) per due minuti, col mare più mosso
+			n.id = i % 17
+			Navigazione.posa(n, i * 0.12, 2.2)
+			storta = maxf(storta, n.sopra().angle_to(Vector3.UP))
+			salto = maxf(salto, absf(n.pos.y))
+		verifica(rad_to_deg(storta) < 10.0 and salto < 1.7, "%s: sull'onda si inclina di %.0f gradi e sale di %.1f m" % [classe, rad_to_deg(storta), salto])
