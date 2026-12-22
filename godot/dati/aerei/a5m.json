@@ -3,6 +3,7 @@
  "nome": "Mitsubishi A5M4 «Claude»",
  "nazione": "Giappone",
  "volo": {
+  "carrello_fisso": true,
   "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con a6m [DA VERIFICARE]",
   "motori": 1,
   "massa_combattimento_kg": 1671,

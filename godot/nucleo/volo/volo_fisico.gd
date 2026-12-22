@@ -186,8 +186,7 @@ func _sottopasso(a: Aereo, h: float, mondo: MondoSim) -> void:
 	# ---- resistenza ----
 	var cl: float = 0.5 * (cl_sx + cl_dx)
 	var cd: float = s.cd0 * men.resistenza + s.k_indotta * aiuti.molt_indotta * cl * cl + s.cd_flap * flap
-	if c.carrello:
-		cd += s.cd_carrello
+	cd += s.cd_carrello * a.carrello
 	if c.freni_picchiata and s.cd_freni_picchiata > 0.0:
 		cd += s.cd_freni_picchiata
 	elif c.freno:

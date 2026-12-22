@@ -13,11 +13,16 @@ dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
   "zone":    [{"colore": "#A3A189", …dove}, …]              le tinte nuove, l'ultima vince
   "insegne": [{"forma": "hinomaru", "lato": "sopra", "centro": [x, z], "misura": 1.2}, …]
   "cancella": ["rosso", "bianco", "giallo"]                 insegne e scritte vecchie: via anche il loro rilievo e il loro alone
-              oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" in un dove si toglie lì tutto il rilievo
+              oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" in un dove si toglie lì tutto il rilievo,
+                                                             con "liscia" anche il disegno dei pannelli (poi si rifanno con «linee»);
+                                                             "pari": 0..1 toglie le chiazze di tinta e lascia il rilievo
 Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
 nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
 «testo» con lato «fianchi» esce dritto su tutti e due.
   "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
+  "linee":   [{"asse": "x|y|z|corda", "linee": […], "dove"}, …]   giunti e chiodi nuovi, dove il rilievo dell'originale è stato tolto
+             {"asse": "fori", "x": [a, b, passo], "corda": [da, a, file], "raggio": m, "dove"}   file di fori (freni in picchiata); anche "z"
+  "corda":   {"x": […], "davanti": […], "dietro": […]}       bordi dell'ala, per le linee a parti di corda. Un elenco se servono anche i piani di coda
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
 dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale
 lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
@@ -183,6 +188,72 @@ def _stendi(col, usura, p, n, e):
     return col
 
 
+# ------------------------------------------------------------------ giunti fra le lamiere, chiodi, fori
+
+def linea(d, mezza, px):
+    """copertura 0..1 di una riga larga 2·mezza alla distanza d, anche se è più sottile di un punto"""
+    return np.clip((mezza - np.abs(d)) / px + .5, 0, 1) * min(1, 2 * mezza / px + .35)
+
+
+def giunti(p, n, px, elenco, bordi=None, quale=None, nomi=()):
+    """riga (0..1), chiodi (0..1), fori (0..1) e tono (attorno a 1) di ogni pannello"""
+    forma = p.shape[:2]
+    riga, chiodi, fori = (np.zeros(forma, np.float32) for _ in range(3))
+    tono = np.ones(forma, np.float32)
+    for i, g in enumerate(elenco):
+        w = _dove({**g.get('dove', {}), 'sfuma': .004}, p, n)
+        if 'pezzo' in g:
+            w = w * np.isin(quale, [nomi.index(x) for x in g['pezzo']])
+        qui = np.nonzero(w > 0)                                   # si lavora solo sui punti della zona
+        w, q = w[qui], p[qui]
+        ax, asse = np.abs(q[:, 0]), g['asse']
+        if asse in ('corda', 'fori'):
+            da, a = np.interp(ax, bordi['x'], bordi['davanti']), np.interp(ax, bordi['x'], bordi['dietro'])
+            corda = (q[:, 2] - da) / (a - da)
+        if asse == 'fori':                                        # righe dritte fra le due corde, buchi a passo fisso
+            x0, x1, passo = g['x']
+            c0, c1, file = g['corda']
+            u = np.clip(np.round((ax - x0) / passo), 0, round((x1 - x0) / passo)) * passo + x0
+            k = np.clip(np.round((corda - c0) / (c1 - c0) * (file - 1)), 0, file - 1)
+            z = (c0 + k / (file - 1) * (c1 - c0)) * (a - da) + da
+            d = np.hypot(ax - u, q[:, 2] - z)
+            fori[qui] = np.maximum(fori[qui], np.clip((g['raggio'] - d) / px + .5, 0, 1) * w)
+            continue
+        v = corda * (a - da) if asse == 'corda' else ax if asse == 'x' else q[:, 'xyz'.index(asse)]
+        lungo = q[:, 2] if asse == 'x' else ax if asse == 'corda' else (q[:, 1] + ax if asse == 'z' else q[:, 2])
+        a_passo = np.abs((lungo / .04) % 1 - .5) < .22
+        cella, r, c = (np.zeros(len(w), np.float32) for _ in range(3))
+        for u in g['linee']:
+            d = v - (u * (a - da) if asse == 'corda' else u)
+            cella += d > 0
+            r = np.maximum(r, linea(d, .0025, px) * w)
+            for s in (-.016, .016):                               # chiodi ai due lati del giunto, uno ogni 4 centimetri
+                c = np.maximum(c, linea(d - s, .003, px) * a_passo * w)
+        riga[qui], chiodi[qui] = np.maximum(riga[qui], r), np.maximum(chiodi[qui], c)
+        tono[qui] *= 1 + (((np.sin(cella * 12.9898 + i * 78.233) * 43758.5453) % 1) - .5) * .07 * w
+    return riga, chiodi, fori, tono
+
+
+def _incidi(materiale, alto, px, w):
+    """aggiunge alla mappa delle normali dell'originale un rilievo in metri, dove w > 0"""
+    gy, gx = np.gradient(ndimage.gaussian_filter(alto, .5), px)
+    for n in materiale.node_tree.nodes:
+        if n.type == 'NORMAL_MAP' and n.inputs['Color'].links:
+            nodo = n.inputs['Color'].links[0].from_node
+            lx, ly = nodo.image.size
+            k = np.empty(lx * ly * 4, np.float32)
+            nodo.image.pixels.foreach_get(k)
+            k = k.reshape(ly, lx, 4)
+            z = lambda q: ndimage.zoom(q, (ly / q.shape[0], lx / q.shape[1]), order=1)[::-1] if q.shape != (ly, lx) else q[::-1]
+            v = k[..., :3] * 2 - 1
+            v[..., 0] -= z(gx) * z(w)
+            v[..., 1] += z(gy) * z(w)
+            k[..., :3] = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6) * .5 + .5
+            nodo.image = nodo.image.copy()
+            nodo.image.pixels.foreach_set(k.ravel())
+            nodo.image.update()
+
+
 # ------------------------------------------------------------------
 
 def _classi(c, classi):
@@ -241,9 +312,28 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
         segni = ndimage.gaussian_filter(ndimage.binary_dilation(segni, iterations=lato // 340).astype(np.float32), lato / 1400)
         det = det + (1 - det) * segni
         piana = [_dove({**z, 'sfuma': .1}, p, n) for z in via.get('zone', []) if z.get('piana')] if 'zone' in via else []
-        _spiana(materiale, np.max([segni, *piana], 0))
+        lisce = [_dove({**z, 'sfuma': z.get('sfuma', .06)}, p, n) for z in via.get('zone', []) if z.get('liscia')] if 'zone' in via else []
+        for z in via.get('zone', []) if 'zone' in via else []:
+            if z.get('pari'):                                     # resta il rilievo, vanno via le chiazze di tinta
+                det = det + (1 - det) * _dove(z, p, n) * z['pari']
+        if lisce:                                                 # via rilievo e disegno: la pelle torna nuda, ci pensano le «linee»
+            det = det + (1 - det) * np.max(lisce, 0)
+        _spiana(materiale, np.max([segni, *piana, *lisce], 0))
         if not dati.get('zone'):
             c = _allarga(c, segni, qui)
+    buchi = None
+    if 'linee' in dati:
+        px = 1 / _px_metro(p, pieno)
+        B.di(f'giunti: {px * 1000:.1f} mm per punto')
+        bordi = dati.get('corda')
+        gruppi = [(dati['linee'], bordi)] if not isinstance(bordi, list) else [([g for g in dati['linee'] if g.get('bordi', 0) == i], b) for i, b in enumerate(bordi)]
+        alto, buchi = np.zeros(p.shape[:2], np.float32), np.zeros(p.shape[:2], np.float32)
+        for elenco, b in gruppi:
+            riga, chiodi, fori, tono = giunti(p, n, px, elenco, b)
+            det = det * tono * (1 - .42 * riga) * (1 - .12 * chiodi) * (1 - .30 * ndimage.gaussian_filter(riga, .012 / px))
+            alto += chiodi * .0005 - riga * .0012 - fori * .004
+            buchi = np.maximum(buchi, fori)
+        _incidi(materiale, alto, px, np.ones_like(alto))
     usura = np.clip((det - 1.12) * 3, 0, 1)
     intatta = not dati.get('zone')
     nuovo = c.copy() if intatta else np.broadcast_to(B.srgb(dati['zone'][0]['colore']), c.shape).copy()
@@ -270,6 +360,10 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
             k = np.isin(quale, [nomi.index(q) for q in z['classi']]).astype(np.float32)
             w = w * ndimage.gaussian_filter(k, .7)
         nuovo += (B.srgb(z['colore']) * (1 + (det - 1) * z.get('forza', 1))[..., None] - nuovo) * w[..., None]
+        if 'lucido' in z:                                         # vetri riconosciuti dal colore dell'originale
+            _lucida(materiale, w, z['lucido'])
+    if buchi is not None and buchi.any():
+        nuovo += (B.srgb(dati.get('dentro_i_fori', '#15181b')) - nuovo) * buchi[..., None]
     if 'vetri' in dati:
         v = dati['vetri']
         w = _vetri(v['poligoni'], p, n)
@@ -313,11 +407,13 @@ def _vetri(poligoni, p, n, fitto=1200):
         ImageDraw.Draw(im).polygon([tuple(k) for k in (q - a) * fitto], fill=255)
         m = ndimage.gaussian_filter(np.asarray(im, np.float32) / 255, 2)
         if g['lato'] == 'sopra':
-            u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > .6
+            u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > g.get('su', .6)
         else:
             s = 1 if g['lato'] == 'dx' else -1
             u, v, faccia = p[..., 2], p[..., 1], (n[..., 0] * s > .3) & (n[..., 1] < .75) & (p[..., 0] * s > 0)
         x, y = (u - a[0]) * fitto, (v - a[1]) * fitto
+        if 'y' in g:                                              # non anche l'antenna che sta sopra il vetro
+            faccia = faccia & (p[..., 1] > g['y'][0]) & (p[..., 1] < g['y'][1])
         k = faccia & (x > 0) & (y > 0) & (x < lx - 1) & (y < ly - 1)
         w[k] = np.maximum(w[k], ndimage.map_coordinates(m, [y[k], x[k]], order=1))
     return w

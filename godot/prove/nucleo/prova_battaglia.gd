@@ -173,7 +173,7 @@ func prova_istantanea_identica() -> void:
 	uguale(c.storia.scattati, b.storia.scattati, "anche la storia")
 
 
-## il carrello si muove in sei secondi: fino ad allora non è né fuori né dentro (op1-s1: le ruote giù fermano la contraerea amica)
+## il carrello si muove col tempo del suo aereo: fino ad allora non è né fuori né dentro (op1-s1: le ruote giù fermano la contraerea amica)
 func prova_condizioni_carrello_e_a_terra() -> void:
 	var b: Battaglia = _apri(_missione([], {"punti": {"pista": [0, 0, 0]}}))
 	var giu: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": true}
@@ -181,9 +181,9 @@ func prova_condizioni_carrello_e_a_terra() -> void:
 	verifica(b.storia.vera(su, b) and not b.storia.vera(giu, b), "si parte con le ruote dentro")
 	var c: ComandiVolo = ComandiVolo.new()
 	c.carrello = true
-	for i: int in 300:
+	for i: int in int(b.giocatore.secondi_carrello * 60.0) - 60:
 		b.passo(c)
-	verifica(not b.storia.vera(giu, b), "a cinque secondi si sta ancora muovendo")
+	verifica(not b.storia.vera(giu, b), "un secondo prima si sta ancora muovendo")
 	for i: int in 90:
 		b.passo(c)
 	verifica(b.storia.vera(giu, b) and not b.storia.vera(su, b), "poi è fuori e bloccato (%.3f, vivo %s)" % [b.giocatore.carrello, b.giocatore.vivo])

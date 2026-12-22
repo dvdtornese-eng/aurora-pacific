@@ -263,8 +263,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
 	var suolo: float = mondo.quota_suolo(x, z)
 	if y <= suolo + 1.0:
-		y = suolo + 1.0
-		a.a_terra = true
+		y = suolo + 1.0          # chi tocca in volo si schianta, e lo decide Danni: segnarlo «a terra» qui lo lasciava vivo e fermo sul mare
 	_scrivi(a, f_prima, phi_prima, dt, clampf(0.6 + (v_voluta - v) * 0.05, 0.2, 1.0))
 
 

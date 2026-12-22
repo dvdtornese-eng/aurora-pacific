@@ -1,0 +1,86 @@
+extends "res://prove/nucleo/base_battaglia.gd"
+## I difetti usciti giocando nel motore vero gli stessi copioni della prova a secco (prove/campagna/gioca_vero): qui restano fermi.
+
+
+func _nave(id: String, tipo: String, classe: String, parte: String, pos: Array, rotta: float, nodi: float) -> Dictionary:
+	return {"id": id, "tipo": tipo, "classe": classe, "parte": parte, "pos": pos, "rotta": rotta, "nodi": nodi, "compito": {"tipo": "naviga", "schiva_m": 0}}
+
+
+## op1-s2: la portaerei colpita dalla storia era persa, ma la condizione che conta i colpi non lo sapeva e la missione non finiva mai
+func prova_cio_che_fa_la_storia_conta_per_la_storia() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 9000], 90, 20)], "inneschi": [
+		{"id": "scoppi", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "colpisci", "bersaglio": "cv", "colpi": 3}]},
+		{"id": "contati", "se": {"tipo": "evento", "evento": "NAVE_COLPITA", "chi": "cv", "almeno": 3}, "allora": [{"tipo": "fase", "id": "contati"}]}]}))
+	uguale(_quanti(_vola(b, 3.0), Evento.Tipo.FASE, &"contati"), 1, "tre colpi della storia sono tre colpi")
+
+
+## op1-s2: il bombardiere che punta il ponte restava a girare in tondo, poi finiva in mare
+func prova_segui_una_nave() -> void:
+	var g: Dictionary = _gruppo("nell", "g3m", "giappone", 1, [-3500, 700, 6000], 250, {"tipo": "segui", "capo": "cv", "scarto": [0, 0, 12]}, {"ruolo": "bombardiere", "formazione": "colonna"})
+	var b: Battaglia = _apri(_missione([g], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 9000], 90, 25)]}))
+	var vicini: float = INF
+	for i: int in 220:
+		_vola(b, 0.5)
+		if b.attivi(&"nell") == 0:
+			break
+		var a: Aereo = b.primo_di(&"nell")
+		if a.pos.y > 4.0:
+			vicini = minf(vicini, (a.pos - b.luogo(&"cv")).length())
+	verifica(vicini < 150.0, "arriva sul ponte partendo di spalle (%.0f m)" % vicini)
+
+
+## op1-m2: chi è già tornato a casa vivo doveva parlare e taceva; tace solo chi è caduto
+func prova_parla_chi_e_uscito_vivo() -> void:
+	var va: Dictionary = {"tipo": "rotta", "punti": [[0, 3000, 11600]], "poi": "esci"}
+	var radio: Array = [{"tipo": "radio", "da": "rosso", "battuta": "x.casa"}]
+	var m: Dictionary = _missione([_gruppo("rosso", "f4f", "usa", 1, [0, 3000, 11000], 180, va, {"formazione": "colonna"})],
+		{"inneschi": [{"id": "casa", "se": {"tipo": "tempo", "secondi": 60}, "allora": radio}]})
+	var b: Battaglia = _apri(m)
+	var e: Array[Evento] = _vola(b, 62.0)
+	verifica(b.in_scena(&"rosso").is_empty() and b.vivi(&"rosso") == 1, "è uscito di scena, vivo")
+	uguale(_quanti(e, Evento.Tipo.RADIO, &"x.casa"), 1, "e la sua voce si sente")
+	b = _apri(m)
+	b.primo_di(&"rosso").vivo = false
+	uguale(_quanti(_vola(b, 62.0), Evento.Tipo.RADIO, &"x.casa"), 0, "chi è caduto no")
+
+
+## la bomba del giocatore lasciata quasi giusta colpisce, come quella dei compagni; una sbagliata resta sbagliata
+func prova_aiuto_alla_bomba() -> void:
+	for caso_: Array in [["medio", 24.0, 1], ["medio", 70.0, 0], ["difficile", 40.0, 0]]:
+		var m: Dictionary = _missione([], {"navi": [_nave("x", "kongomaru", "trasporto", "giappone", [0, 0, 6000], 0, 0)]})
+		m["difficolta"] = caso_[0]
+		var b: Battaglia = _apri(m)
+		var n: Nave = b.per_nave[&"x"]
+		var io: Aereo = b.giocatore
+		io.vel = Vector3(0.0, 0.0, 80.0)
+		io.pos = Vector3(n.pos.x + float(caso_[1]), 600.0, n.pos.z - 80.0 * Ordigno.tempo_di_caduta(600.0, 0.0))
+		b._carichi[io.id] = [&"bomba_500"]
+		io.carico_rimasto = 1
+		b._molla(io, &"giocatore", null, b._aiuta_la_bomba())
+		uguale(_quanti(_vola(b, 14.0), Evento.Tipo.NAVE_COLPITA), caso_[2], "%s, %.0f m di lato" % [caso_[0], caso_[1]])
+
+
+## op1-m4: chi doveva sbagliare di 900 metri metteva tre bombe sulla nave, perché la correzione del puntatore si mangiava l'errore
+func prova_chi_mira_male_sbaglia() -> void:
+	for caso_: Array in [[40, 0, 60], [900, 300, 900]]:
+		var compito: Dictionary = {"tipo": "bombarda", "bersagli": ["cv"], "aerei_per_bersaglio": 1, "separa_a_m": 0, "errore_m": caso_[0], "uscita": "via"}
+		var lontano: float = 0.0
+		var quante: int = 0
+		for seme: int in range(1, 9):
+			var b: Battaglia = _apri(_missione([_gruppo("uno", "g4m", "giappone", 1, [0, 3000, -4500], 180, compito, {"velocita": 87, "carico": "bombe_250_250"})],
+				{"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 0], 180, 0)], "punti": {"via": [0, 3000, 9000]}}), seme)
+			for e: Evento in _vola(b, 58.0):
+				if e.tipo == Evento.Tipo.SCOPPIO_BOMBA:
+					lontano += Compiti.piano(e.pos, b.luogo(&"cv"))
+					quante += 1
+		uguale(quante, 16, "tutte le bombe arrivano giù")
+		lontano /= maxf(quante, 1.0)
+		verifica(lontano > float(caso_[1]) and lontano < float(caso_[2]), "errore %d m: in media cadono a %.0f m dalla nave" % [caso_[0], lontano])
+
+
+## op1-s2, op1-m4: un aereo che toccava il mare restava vivo, fermo sull'acqua, e la missione aspettava lui per sempre
+func prova_chi_tocca_il_mare_cade() -> void:
+	var b: Battaglia = _apri(_missione([_gruppo("basso", "b5n", "giappone", 1, [0, 0.5, 5000], 180, {"tipo": "rotta", "punti": [[0, 300, 9000]], "poi": "avanti"}, {"velocita": 80})]))
+	var e: Array[Evento] = _vola(b, 1.0)
+	uguale(b.vivi(&"basso"), 0, "non è più vivo")
+	uguale(_quanti(e, Evento.Tipo.SCHIANTO_MARE), 1, "e lo schianto si vede")

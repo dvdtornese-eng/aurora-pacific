@@ -18,10 +18,9 @@ const PARTI = ['usa', 'giappone'];
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
-// i modelli che si vedono davvero: hanno la scheda in godot/mezzi/. Quelli «in arrivo» sono finiti sul loro ramo e aspettano solo di essere uniti
-const IN_ARRIVO = { aereo: [], nave: ['akagi', 'fletcher', 'fubuki', 'hiryu', 'kaga', 'soryu'] };
+// i modelli che si vedono davvero: hanno la scheda in godot/mezzi/
 const CARTELLE = { aereo: new URL('godot/mezzi/aerei/', RADICE), nave: new URL('godot/mezzi/navi/', RADICE) };
-export const siVede = (id, genere) => IN_ARRIVO[genere].includes(id) || existsSync(new URL(`${id}/scheda.json`, CARTELLE[genere]));
+export const siVede = (id, genere) => existsSync(new URL(`${id}/scheda.json`, CARTELLE[genere]));
 export const mezziDi = m => new Map([...[m.giocatore, ...m.gruppi].map(g => [g.tipo, 'aereo']), ...(m.navi ?? []).map(n => [n.tipo, 'nave'])]);
 /** i mezzi di una missione che non si vedrebbero: né il modello giusto né quello di riserva */
 export const invisibili = m => [...mezziDi(m)].filter(([id, genere]) => !siVede(id, genere) && !(m.ripiego_modelli?.[id] && siVede(m.ripiego_modelli[id], genere))).map(([id]) => id);
@@ -49,7 +48,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     gruppo: v => esiste(gruppi, v) || esiste(navi, v), gruppi: v => lista(v).length > 0 && lista(v).every(x => esiste(gruppi, x) || esiste(navi, x)),
     bersagli: v => Array.isArray(v) && v.length > 0 && v.every(x => esiste(bersagli, x) || esiste(navi, x)), bersaglio: v => esiste(bersagli, v) || esiste(navi, v), contraeree: v => Array.isArray(v) && v.every(x => esiste(contraeree, x)),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
-    luogo: v => [punti, gruppi, bersagli, navi].some(x => esiste(x, v)), soggetto: v => [gruppi, bersagli, navi].some(x => esiste(x, v)),
+    luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato
+    soggetto: v => [gruppi, bersagli, navi].some(x => esiste(x, v)),
     strumenti: v => Array.isArray(v) && v.length > 0 && v.every(x => FORMATO.strumenti.includes(x)), numeri: v => Array.isArray(v) && v.every(numero),
     battuta: v => lista(v).length > 0 && lista(v).every(x => esiste(new Set(Object.keys(testi.testi)), x)), soglia: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => ['almeno', 'al_massimo'].includes(k) && numero(x)),
   };
@@ -95,6 +95,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (id === 'giocatore') { if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso'); continue; }
     if (!FORMAZIONI.includes(g.formazione) || !ESPERIENZE.includes(g.esperienza) || !(g.quanti >= 1)) no(dove, 'formazione, esperienza o numero');
     voce('compiti', g.compito, dove, false);
+    // gli ordini del giocatore: li ascoltano i caccia dalla sua parte. Chi fa strada o recita una scena non può lasciarla
+    const ascolta = g.ruolo === 'caccia' && g.parte === m.giocatore.parte, azioni = m.inneschi.flatMap(i => i.allora).filter(a => a.gruppo === id);
+    if (g.obbedisce !== undefined && (g.obbedisce !== false || !ascolta)) no(dove, '«obbedisce» è falso oppure non c\'è, e si scrive solo sui caccia amici');
+    if (ascolta && g.obbedisce !== false && (['rotta', 'guida', 'pattuglia'].includes(g.compito?.tipo) || azioni.some(a => a.tipo === 'abbatti' || ['fuggi', 'rientra', 'guida'].includes(a.compito?.tipo)))) no(dove, 'fa strada o recita una scena: serve «obbedisce»: falso');
   }
   for (const n of navi.values()) {
     const dove = `nave ${n.id}`;
@@ -119,6 +123,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   const nuovi = [m.giocatore.armi_cariche, m.ambiente.suolo_m, ...m.bersagli.map(b => b.raffiche_per_cadere), ...m.contraerea.map(c => c.spara_a_tutti)];
   if (m.formato < 3 && nuovi.some(x => x !== undefined)) no('formato', 'usa campi nati con il formato 3');
   if (!(Number.isInteger(m.formato) && m.formato >= 1 && m.formato <= FORMATO.versione)) no('formato', `versione ${m.formato} sconosciuta`);
+  for (const x of [gruppi, navi, bersagli, punti]) if (x.has('partenza')) no('nomi', '«partenza» è il posto dove comincia il giocatore: non si può dare ad altri');
   for (const id of navi.keys()) if (gruppi.has(id) || bersagli.has(id)) no('nomi', `«${id}» è usato due volte`);
   if (gruppi.size !== m.gruppi.length + 1 || inneschi.size !== m.inneschi.length || obiettivi.size !== m.obiettivi.length || bersagli.size !== m.bersagli.length) no('nomi', 'un id è ripetuto');
 
@@ -168,6 +173,22 @@ export function controllaMissione(m, testi, scheda, operazione) {
     let v = m;
     for (const passo of s.campo.replace(/\[(\d+)\]/g, '.$1').split('.')) v = Array.isArray(v) && !/^\d+$/.test(passo) ? v.find(x => x.id === passo) : v?.[passo];
     if (v === undefined) no(`storico ${s.campo}`, 'il campo non esiste');
+  }
+  return guai;
+}
+
+const LINGUE = ['en', 'it', 'es', 'fr', 'de', 'ja', 'pt'];
+const ORDINI = readFileSync(new URL('godot/comandi/comandi_giocatore.gd', RADICE), 'utf8').match(/const ORDINI[^=]*= \[([^\]]*)\]/)[1].split(',').length;
+
+/** I testi che valgono in ogni missione: a ogni ordine del tasto rispondono due battute corte, nelle sette lingue. */
+export function controllaComuni(comuni) {
+  const guai = [], no = (k, testo) => guai.push(`testi comuni, ${k}: ${testo}`);
+  const servono = [...Array.from({ length: ORDINI }, (_, i) => `ordine_${i + 1}`), 'nessuno_risponde'].flatMap(k => [`comune.radio.${k}`, `comune.radio.${k}_b`]);
+  for (const k of servono) if (!comuni.testi[k]) no(k, 'manca');
+  for (const [k, t] of Object.entries(comuni.testi)) {
+    if (!servono.includes(k)) no(k, 'non la usa nessuno');
+    if (!comuni.voci[t.voce]) no(k, 'senza voce');
+    for (const l of LINGUE) if (!t[l]?.trim() || /[—–\[\]]|\bTODO\b/.test(t[l]) || (l === 'ja' ? t[l].length > 20 : t[l].split(/\s+/).length > 9)) no(k, `${l}: manca, è lunga o ha un segno da togliere`);
   }
   return guai;
 }

@@ -16,11 +16,12 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 
 | Dove | Esito |
 |---|---|
-| Un Mac vero con M3 Pro (app definitiva, **senza battaglia**: da rifare) | 120 fps fissi per 30 minuti, scheda grafica 2,6 ms, nessun errore; memoria video 517 MB nel menu e 773 in volo (tetto 700: **rosso**) |
+| Un Mac vero con M3 Pro, finestra 1440x900 pixel (un quarto dello schermo Retina: il giro pieno è da fare) | menu 3,1 ms, volo 7,5 ms, folla con 27 aerei 9,1 ms: 109-115 fps per 3 minuti, nessun errore. **Rossi**: memoria video 933 MB su 700, ombre 144 chiamate su 120, strumenti a schermo |
+| L'app per Mac | 557 MB, primo avvio 9 s (tetto 5: **rosso**) |
 | Prima apertura sullo stesso Mac | 32 s con le cache vuote, poi 1,1 s: serve una schermata di attesa. Lo shader baker di Godot 4.8.0 su Metal rende poco (26 s) e dà errori: spento fino alla correzione (Godot 126543 e 123266) |
-| Mac di GitHub | si apre nei tre formati. È una macchina virtuale: Metal vi dà attese finte (Godot 124859), si disegna senza sincronia a barriere |
-| Windows (GitHub) | si apre, vola, nessun errore |
-| Android telefono e tablet (emulatori) | si aprono e volano; memoria video sopra il tetto (301-355 MB contro 320): causa da trovare |
+| Mac di GitHub | vola e combatte nei tre formati. È una macchina virtuale: Metal vi dà attese finte (Godot 124859); in formato Mac resta qualche «timeout waiting for fence» anche senza barriere |
+| Windows (GitHub) | si apre, vola, combatte, nessun errore; memoria video 802 MB su 700 (**rosso**) |
+| Android telefono e tablet (emulatori) | si aprono, volano, combattono; la scheda finta apre le texture compresse (414 MB invece di 151), quindi la memoria video lì non si giudica `[DA VERIFICARE]` |
 | Simulatori di iPhone e iPad | si aprono senza errori; iPhone in piedi: menu e volo fotografati. Il giro completo non finiva in tempo (10-30 s a fotogramma: disegna il processore) |
 | iPhone e iPad, app vera | compilata senza firma, 363 MB; su un telefono vero **non ancora provata** |
 | iPhone sul banco, op3-m1 con 27 aerei (tappa «folla») | scena 33 chiamate su 150, ombre 2 su 40, memoria video 196 MB su 320; **rossi** i comandi a schermo (421 chiamate su 60) e i nodi (2071 su 2000) |
@@ -30,7 +31,7 @@ nuvole 14, texture di aerei e navi circa 95, il resto è del motore. Metal tiene
 confrontano `memoria_texture_mb` e `memoria_buffer_mb`, non il totale.
 
 **Peso**: ogni app porta solo il formato di texture della sua scheda grafica (BC sui computer, ETC2/ASTC sui telefoni). `piattaforme/peso-telefono.mjs` toglie dalle app
-per telefono le texture che hanno già la versione `_telefono`: circa 170 MB, si accende quando modelli e effetti sanno fare a meno di quelle grandi.
+per telefono le texture che hanno già la versione `_telefono` (58); `controlli` diventa rosso se l'elenco non è in ordine (`--scrivi` lo aggiorna).
 
 ## Tre regole del banco
 
