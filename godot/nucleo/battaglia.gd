@@ -48,6 +48,7 @@ var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino:
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
+var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi gioca, e qualcuno gli taglia la strada
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
@@ -106,6 +107,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	_dati = dati_missione if dati_missione.has("giocatore") else VoloLibero.dati(dati_missione)
 	seme = seme_partita
 	caso = Caso.new(seme_partita)
+	mischia = Mischia.new(seme_partita)
 	armi = Armi.new()
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
@@ -493,6 +495,7 @@ func passo(c: ComandiVolo) -> void:
 	_comandi(c)
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()
+	mischia.passo(self)
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
 		Gesti.muovi(g, secondi())

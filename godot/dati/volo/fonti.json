@@ -140,7 +140,13 @@
    "indirizzo": "https://www.docdroid.net/ZK8E2iA/grumman-tbf-1tbm-1-pilots-handbook-pdf",
    "tipo": "primaria"
   },
-  "DOOLITTLE_DOD": {"titolo": "Doolittle Raiders (scheda)", "ente": "US Department of Defense", "anno": "2021", "indirizzo": "https://media.defense.gov/2023/Apr/17/2003201418/-1/-1/1/2FB_DOOLITTLERAIDERS.PDF", "tipo": "primaria"},
+  "DOOLITTLE_DOD": {
+   "titolo": "Doolittle Raiders (scheda)",
+   "ente": "US Department of Defense",
+   "anno": "2021",
+   "indirizzo": "https://media.defense.gov/2023/Apr/17/2003201418/-1/-1/1/2FB_DOOLITTLERAIDERS.PDF",
+   "tipo": "primaria"
+  },
   "B25J_CS": {
    "titolo": "B-25J Characteristics Summary",
    "ente": "US Air Force",
@@ -447,6 +453,62 @@
    "ente": "320th Bomb Group",
    "anno": "",
    "indirizzo": "https://320thbg.org/b-26_models.html",
+   "tipo": "ripiego"
+  },
+  "PROC_PBY": {
+   "titolo": "The Cause: PBY, «Don't Fly High»… dati del PBY-5A e del PBY-6A",
+   "ente": "USNI Proceedings",
+   "anno": "1978",
+   "indirizzo": "https://www.usni.org/magazines/proceedings/1978/april/cause-pby-dont-fly-high",
+   "tipo": "ripiego"
+  },
+  "TDIA_PBY": {
+   "titolo": "3 June 1942: contact (il PBY-5A di Reid)",
+   "ente": "This Day in Aviation",
+   "anno": "2026",
+   "indirizzo": "https://www.thisdayinaviation.com/3-june-1942-contact",
+   "tipo": "ripiego"
+  },
+  "AEROPEDIA_PBY": {
+   "titolo": "Consolidated PBY-5A Catalina, scheda",
+   "ente": "Aeropedia",
+   "anno": "2026",
+   "indirizzo": null,
+   "tipo": "ripiego"
+  },
+  "NHHC_PBY": {
+   "titolo": "PBY-5A Catalina",
+   "ente": "National Naval Aviation Museum, NHHC",
+   "anno": "2026",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/pby-5a-catalina.html",
+   "tipo": "ripiego"
+  },
+  "AOPA_PBY": {
+   "titolo": "Prova in volo di un PBY",
+   "ente": "AOPA Pilot",
+   "anno": "2014",
+   "indirizzo": "https://www.aopa.org/news-and-media/all-news/2014/august/pilot/f_pby",
+   "tipo": "ripiego"
+  },
+  "PBYCATALINA": {
+   "titolo": "Specifications",
+   "ente": "PBY Catalina International Association",
+   "anno": "2026",
+   "indirizzo": "https://pbycatalina.com/specifications",
+   "tipo": "ripiego"
+  },
+  "FLYGUNS": {
+   "titolo": "Gun tables; World War 2 fighter armament effectiveness",
+   "ente": "Flying Guns (Williams, Gustin)",
+   "anno": "2026",
+   "indirizzo": "https://flying-guns.com/world-war-2-fighter-armament-effectiveness",
+   "tipo": "ripiego"
+  },
+  "PWE_HO103": {
+   "titolo": "12.7mm Type 1 Machine Gun",
+   "ente": "Pacific War Online Encyclopedia",
+   "anno": "2026",
+   "indirizzo": "http://pwencycl.kgbudge.com/J/a/Japanese_12p7mm_Type_1_gun.htm",
    "tipo": "ripiego"
   }
  }

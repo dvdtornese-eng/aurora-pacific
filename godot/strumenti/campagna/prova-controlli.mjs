@@ -140,6 +140,17 @@ const GUASTI = { 'op1-m1': {
   'si ordina a chi attacca': m => { delete gruppo(m, 'attacco').obbedisce; },
   'gesto in una missione del formato 4': m => { m.formato = 4; },
   'camera sott\'acqua': (m, t, f) => { f.inquadrature[0].da = [34, -40, -60]; },
+}, 'op6-m3': {
+  'il primo incrociatore non brucia mai, e nessuno insegna la regola': m => { m.inneschi = m.inneschi.filter(i => !['maya_brucia', 'maya_mancata'].includes(i.id)); },
+  'chi sbaglia tutte le bombe resta senza rimedio': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'ci_penso_io'); },
+  'chi riporta a casa le bombe vince lo stesso': m => { innesco(m, 'primo_colpo').se = { tipo: 'dopo', innesco: 'adesso', secondi: 60 }; },
+  'il gregario non perde benzina': m => { innesco(m, 'due_colpito').allora = innesco(m, 'due_colpito').allora.filter(a => a.tipo !== 'perde'); m.inneschi = m.inneschi.filter(i => i.id !== 'preso'); },
+  'gli Zero non arrivano mai sul gregario': m => { innesco(m, 'entrano').allora = []; },
+  'gli ultimi due non entrano': m => { innesco(m, 'altri_due').allora = innesco(m, 'altri_due').allora.filter(a => a.tipo !== 'entra'); },
+  'incrociatore segnato con un nome sbagliato': m => { m.obiettivi[0].segna[0].cosa = 'kumano'; },
+  'si torna a casa in anticipo': m => { m.esito.vittoria.attesa_s = 0; innesco(m, 'fuori').se = { tipo: 'dopo', innesco: 'liberi', secondi: 1 }; },
+  'punto di ripresa prima delle bombe': m => { const i = innesco(m, 'due_colpito'); i.allora = i.allora.filter(a => a.tipo !== 'ripresa'); innesco(m, 'zoppi').allora.push({ tipo: 'ripresa' }); },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
 }, 'op6-s1': {
   'il fumo falso non nasce mai': m => { innesco(m, 'fumo_falso').allora = []; m.inneschi = m.inneschi.filter(i => i.id !== 'scendo_io'); },
   'nessuno si accorge delle bombe sui nostri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'erano_nostri'); },
@@ -264,6 +275,7 @@ const GUASTI = { 'op1-m1': {
   'ordine a una nave che non c\'è': m => { innesco(m, 'portaerei').allora.push({ tipo: 'nodi', nave: 'soryu', nodi: 0 }); },
   'carico che il motore non conosce': m => { innesco(m, 'portaerei').allora.push({ tipo: 'carica', gruppo: 'giocatore', carico: 'siluro_mk99' }); },
   'contraerea su una nave che non c\'è': m => { m.contraerea[0].nave = 'yamato'; },
+  'batteria che nessuno accende': m => { for (const i of m.inneschi) i.allora = i.allora.filter(a => a.tipo !== 'contraerea'); },
   'siluranti senza siluro': m => { delete m.giocatore.carico; },
   'gruppo in attesa che nessuno fa entrare': m => { gruppo(m, 'zero_coda').in_attesa = true; },
   'strumento inventato': m => { innesco(m, 'fuori').allora.find(a => a.tipo === 'strumenti').spegni = ['radar']; },
@@ -319,6 +331,11 @@ const GUASTI = { 'op1-m1': {
   'bombe corte di cinquanta metri': m => { gruppo(m, 'betty').compito.corte_m = 50; },
   'chi ha un motore solo se ne va per conto suo': m => { m.stelle[1].se.almeno = 2; },
   'il Tre non si addormenta mai': m => { innesco(m, 'tre_scende').se = { tipo: 'tempo', secondi: 900 }; },
+}, 'op9-m2': {
+  'una nave sbandata oltre il capovolgimento': m => { innesco(m, 'prima_di_tutto').allora[0].gradi = 40; },
+  'una nave che si inclina senza dire di quanto': m => { const a = innesco(m, 'prima_di_tutto').allora[0]; delete a.gradi; delete a.prua_gradi; },
+  'inclinare una nave con il formato vecchio': m => { m.formato = 13; },
+  'una batteria su due resta muta': m => { const a = innesco(m, 'cannoni_grossi').allora.find(x => x.tipo === 'contraerea'); a.elenco = a.elenco.slice(1); },
 } };
 
 function guai(id, rompi) {

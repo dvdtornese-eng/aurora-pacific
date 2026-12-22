@@ -7296,6 +7296,20 @@
      "ente": "NHHC (Combat Narrative)",
      "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/solomon-islands-campaign-x-operations-in-the-new-georgia-area-21-june--august-1943.html",
      "aperta": true
+    },
+    {
+     "id": "F39",
+     "titolo": "IJN Maya: Tabular Record of Movement",
+     "ente": "Combined Fleet",
+     "url": "https://www.combinedfleet.com/maya_t.htm",
+     "aperta": true
+    },
+    {
+     "id": "F40",
+     "titolo": "Interrogatorio del capitano Shiki Tsuneo (USSBS n. 82)",
+     "ente": "US Strategic Bombing Survey (HyperWar)",
+     "url": "http://www.ibiblio.org/hyperwar/AAF/USSBS/IJO/IJO-82.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7309,7 +7323,8 @@
     "Livrea, insegne e versione dei Corsair del VF-17 (vedi trailer_base).",
     "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita.",
     "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina.",
-    "op6-s1: tempo atmosferico del 25 luglio 1943; dove e quando i giapponesi usarono il fumo bianco sulle linee americane; presenza di caccia giapponesi sopra Munda quel pomeriggio."
+    "op6-s1: tempo atmosferico del 25 luglio 1943; dove e quando i giapponesi usarono il fumo bianco sulle linee americane; presenza di caccia giapponesi sopra Munda quel pomeriggio.",
+    "op6-m3: posizione degli incrociatori nel porto alle 10:50; quante bombe da 500 e da 1.000 libbre portarono gli SBD (le fonti giapponesi parlano di bombe da 500)."
    ],
    "discordanze": [
     "Base del VF-17 l'11 novembre: ONI dice Munda, AcePilots Ondonga (Pacific Wrecks conferma il trasferimento a Ondonga il 27 ottobre). Sono vicine, in Nuova Georgia.",
@@ -7679,52 +7694,61 @@
      "titolo_it": "Il porto di Rabaul",
      "titolo_en": "SIMPSON HARBOR",
      "data": "1943-11-05",
-     "ora": "circa 10:50 (orario del rapporto ONI)",
+     "ora": "10:50, l'ora in cui il gruppo arrivò sul porto",
      "luogo": "Simpson Harbor, Rabaul",
      "tipo": "attacco_navi",
      "tipo2": "bombardamento",
      "aereo": "sbd",
      "reparto": "Bombing 12, USS Saratoga",
-     "carico": "1 bomba da 1.000 libbre",
-     "gesto_unico": "Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano.",
+     "carico": "1 bomba da 500 libbre e 2 da 100",
+     "gesto_unico": "Una bomba per nave: chi brucia è già fatto. Si lascia l'incrociatore colpito, anche se basterebbe un'altra bomba per affondarlo, e se ne cerca uno intero.",
      "storicita": "documentata",
-     "briefing_it": "Il nemico ha radunato a Rabaul incrociatori pesanti per colpire Bougainville, e le nostre navi non bastano a fermarli. Li colpiremo in porto. Il comandante vuole molti incrociatori danneggiati, non uno solo affondato. Resta in formazione fino alla picchiata, sgancia, poi esci basso insieme agli altri. Chi resta solo è perduto.",
-     "obiettivo": "Metti a segno la bomba su un incrociatore pesante.",
+     "briefing_it": "Quegli incrociatori sono arrivati a Rabaul stamattina. Domani notte spareranno sulla nostra spiaggia a Bougainville. In mare non abbiamo niente che li fermi. Allora li prendiamo in porto. Non ne voglio uno a fondo. Li voglio tutti zoppi. Una bomba per nave.",
+     "obiettivo": "Colpisci un incrociatore che non brucia ancora, poi esci dal porto con gli altri",
      "stelle": [
-      "Colpo diretto sganciando sotto i 600 metri",
-      "Rientra nel gruppo con danni inferiori al 40 per cento"
+      "Due incrociatori diversi colpiti",
+      "Nessuna bomba su chi brucia già, e l'aereo ancora in buono stato"
      ],
      "svolgimento": [
-      "0:00 formazione sul canale di San Giorgio, Zero che osservano a distanza",
-      "1:30 il porto si apre sotto, navi che salpano",
-      "2:30 picchiata e sgancio",
-      "3:30 checkpoint: uscita fra le navi e la contraerea",
-      "4:00 Zero addosso a chi rientra",
-      "6:00 ricongiungimento con gli Avenger e i Hellcat"
+      "0:00 sopra il vulcano Madre: il porto è pieno di navi ferme",
+      "0:18 il comandante dà la regola: una bomba per nave",
+      "0:25 gli Zero girano sopra la formazione e aspettano che si divida",
+      "0:36 ognuno sceglie il suo e giù",
+      "1:00 il primo incrociatore brucia: è già fatto",
+      "1:25 la bomba del giocatore",
+      "1:35 un altro scappa verso l'uscita, intero",
+      "2:08 punto di ripresa: il gregario è colpito e perde benzina",
+      "2:21 tre Zero vedono la scia bianca",
+      "2:46 altri due, dal vulcano, vogliono il giocatore",
+      "3:10 arrivano gli Hellcat",
+      "3:38 quanti affondati? Nessuno. Perfetto"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:08",
      "obiettivi_dinamici": [
       {
-       "se": "il bersaglio si mette in moto",
-       "allora": "la radio indica la nuova rotta e il punto di mira cambia"
+       "se": "il primo incrociatore è colpito",
+       "allora": "lasciarlo e cercarne un altro che non brucia ancora"
       },
       {
-       "se": "un SBD resta solo in uscita",
-       "allora": "affiancarlo fino al gruppo"
+       "se": "il gregario perde benzina e gli Zero vedono la scia",
+       "allora": "stargli accanto: due mitraglieri insieme"
+      },
+      {
+       "se": "tutte le bombe finiscono in acqua",
+       "allora": "colpisce il gregario, e si continua senza la seconda stella"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4.1,
      "meteo": "cielo quasi sereno, visibilità ottima",
      "nemici": [
-      "incrociatori (Trento usato come giapponese)",
-      "fubuki",
-      "contraerea costiera",
-      "a6m"
+      "5 incrociatori pesanti, fra cui Maya, Takao, Atago e Mogami",
+      "1 incrociatore leggero e 1 cacciatorpediniere",
+      "8 A6M, in tre gruppi"
      ],
      "alleati": [
-      "f6f",
-      "tbf",
-      "sbd"
+      "4 SBD: il capo, due picchiatori e il gregario",
+      "3 TBF con i siluri",
+      "4 F6F, due all'inizio e due alla fine"
      ],
      "documentato": [
       {
@@ -7735,38 +7759,69 @@
        ]
       },
       {
-       "fatto": "Gli SBD portavano bombe da 1.000 libbre; la contraerea di navi e costa fu molto intensa.",
+       "fatto": "L'ordine era di non disperdere gli attacchi e di danneggiare seriamente più navi possibile, soprattutto incrociatori, invece di affondarne poche.",
+       "fonti": [
+        "F2",
+        "F5"
+       ]
+      },
+      {
+       "fatto": "Il gruppo arrivò sul porto alle 10:50, con cielo quasi sereno e visibilità ottima. Gli incrociatori erano arrivati quella mattina e stavano facendo nafta.",
+       "fonti": [
+        "F30",
+        "F40"
+       ]
+      },
+      {
+       "fatto": "Gli Zero aspettavano che la formazione si dividesse; il comandante la tenne unita dentro la contraerea fino all'ultimo.",
+       "fonti": [
+        "F1"
+       ]
+      },
+      {
+       "fatto": "Un incrociatore sparò anche con i cannoni principali contro gli Avenger.",
+       "fonti": [
+        "F15"
+       ]
+      },
+      {
+       "fatto": "All'uscita i picchiatori passarono bassi, fra le navi e sopra di loro, per quattro o sei miglia di fuoco; poi li assalirono gli Zero, fin nel canale di San Giorgio.",
        "fonti": [
         "F2"
        ]
       },
       {
-       "fatto": "Furono danneggiati soprattutto incrociatori pesanti, fra cui Maya, Mogami, Atago e Takao.",
+       "fatto": "Solo metà circa dei piloti fece fotografie o ebbe il tempo di pensarci.",
        "fonti": [
-        "F1",
-        "F5"
+        "F2"
        ]
       },
       {
-       "fatto": "Il contrattacco previsto degli incrociatori giapponesi fu annullato.",
+       "fatto": "La Maya fu colpita da un picchiatore del Bombing 12 e bruciò in sala macchine; Takao e Mogami furono colpite, Atago e Chikuma ebbero bombe vicinissime. Nessun incrociatore affondò, e la sera la squadra ripartì per Truk.",
        "fonti": [
+        "F39",
+        "F40",
         "F1"
        ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario, aggiunto al Bombing 12.",
-      "Il bersaglio assegnato al giocatore e l'ordine degli eventi in volo sono composti da noi."
+      "Il comandante, il capo, il gregario e il mitragliere fotografo, con tutto ciò che si dicono.",
+      "Le posizioni e le rotte delle navi nel porto.",
+      "Il giocatore porta una bomba da 500 libbre e due da 100, invece di una sola da 1.000, per poter sbagliare e per colpire due navi.",
+      "Che cosa colpisce il giocatore: la Takao e la Mogami furono davvero colpite, ma non da lui.",
+      "Il gregario che perde benzina e gli Zero che seguono la scia: è la nostra versione di «chi resta solo è perduto».",
+      "Maya, Takao, Atago e Chikuma hanno in gioco il modello della Mogami, che è di un'altra classe, finché non c'è il loro."
      ],
-     "debriefing_it": "Sei dei sette incrociatori furono danneggiati, quattro in modo grave, e il contrattacco navale contro la testa di ponte di Bougainville fu annullato. Le perdite americane furono nell'ordine di una decina di aerei, con diversi equipaggi uccisi o dispersi nel cielo di Rabaul.",
+     "debriefing_it": "Il 5 novembre 1943 novantasette aerei di due portaerei colpirono Rabaul con quest'ordine: danneggiare più incrociatori possibile, senza badare ad affondarli. Non ne affondò nessuno, ma quattro furono danneggiati gravemente e la sera la squadra tornò a Truk. L'attacco allo sbarco di Bougainville non ci fu mai. Una decina di aerei americani non rientrò. Il fotografo è inventato.",
      "riusa": [
       "attacco a navi con bombe",
-      "bombardieri in picchiata (meccanica)",
-      "contraerea"
+      "mitragliere che spara se si vola dritto",
+      "serbatoio bucato"
      ],
      "nuovo": [
-      "porto di Rabaul con caldera e vulcani",
-      "picchiata con freni per il giocatore"
+      "una bomba per nave: chi brucia già non conta",
+      "uscita bassa fra le navi in un porto chiuso dai vulcani"
      ],
      "teatro_kit": "rabaul",
      "si_apre_dopo": "op6-m2"
@@ -10963,6 +11018,27 @@
      "ente": "warhistory.org (secondaria)",
      "url": "https://warhistory.org/2020/10/17/battle-off-cape-engano-i/",
      "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "IJN Musashi: Tabular Record of Movement",
+     "ente": "Imperial Japanese Navy Page (combinedfleet.com)",
+     "url": "http://www.combinedfleet.com/musashi.htm",
+     "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "IJN Kiyoshimo: Tabular Record of Movement",
+     "ente": "Imperial Japanese Navy Page (combinedfleet.com)",
+     "url": "http://www.combinedfleet.com/kiyosh_t.htm",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Sound and Fury Over Sibuyan Sea",
+     "ente": "Naval History, U.S. Naval Institute, ottobre 2024",
+     "url": "https://www.usni.org/magazines/naval-history/2024/october/sound-and-fury-over-sibuyan-sea",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10980,7 +11056,8 @@
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
     "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
     "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)",
-    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa"
+    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa",
+    "Musashi, siluri a segno: circa 19 per la marina americana (F1), 11 nel rapporto dei danni giapponese riportato da F25; la missione dice «circa diciannove»"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -11139,7 +11216,7 @@
      "titolo_it": "La Musashi nel Sibuyan",
      "titolo_en": "STEEL IN SIBUYAN",
      "data": "1944-10-24",
-     "ora": "13:30 locali [ora esatta da verificare]",
+     "ora": "13:40 e poi 15:25 locali: due momenti veri della stessa giornata, uno dopo l'altro",
      "luogo": "Mare di Sibuyan",
      "tipo": "siluri",
      "tipo2": "attacco_navi",
@@ -11148,33 +11225,39 @@
      "carico": "siluri",
      "gesto_unico": "Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata.",
      "storicita": "ispirata",
-     "briefing_it": "La forza da battaglia giapponese attraversa il Sibuyan, diretta allo stretto di San Bernardino. Il bersaglio è la corazzata più grande, già ferita. Scendete bassi, ali livellate, e lanciate solo alla distanza giusta. La contraerea sarà fittissima. Niente eroismi: lanciate e uscite. Tornate tutti insieme.",
-     "obiettivo": "Mettere a segno il siluro sulla Musashi",
+     "briefing_it": "Cinque corazzate attraversano il Sibuyan. La più grande si chiama Musashi. A un siluro può voltare la prua. A due no. Quindi il tuo gregario va da una parte, e tu dall'altra. Bassi, piano, ali pari. Sganciate da vicino, poi via.",
+     "obiettivo": "Metti a segno un siluro sulla Musashi",
      "stelle": [
-      "Due siluri a segno nella missione",
-      "Tenaglia: tu e il gregario a segno da lati opposti nello stesso passaggio"
+      "Due corse, due siluri a segno",
+      "Tenaglia: tu e il gregario a segno da lati opposti"
      ],
      "svolgimento": [
-      "0:00 avvicinamento in formazione, la radio conta le navi",
-      "1:30 caccia e Helldiver attaccano per primi, la contraerea si divide",
-      "2:30 prima corsa a bassa quota",
-      "4:00 disimpegno e riarmo simbolico: secondo passaggio con un gregario (checkpoint)",
-      "6:00 ultimo lancio e uscita",
-      "7:00 la radio riferisce che la nave rallenta"
+      "0:00 la squadra intera davanti, la contraerea spara già",
+      "0:16 il gregario va a destra, il giocatore a sinistra",
+      "1:00 prima corsa: lei gira verso uno dei due",
+      "1:20 siluro, e via bassi sul mare",
+      "2:10 taglio: due ore dopo",
+      "2:25 la Musashi è rimasta indietro, con la prua bassa",
+      "2:50 seconda corsa, con due navi sole a difenderla",
+      "3:40 basta così: si torna"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:15",
      "obiettivi_dinamici": [
       {
        "se": "il primo siluro colpisce",
-       "allora": "la nave rallenta e sbanda, il secondo passaggio diventa più facile"
+       "allora": "la nave rallenta e si inclina, e la radio lo dice"
       },
       {
-       "se": "il primo siluro manca",
-       "allora": "un gregario apre un varco e il giocatore riprova dall'altro lato"
+       "se": "il primo siluro manca, o non parte",
+       "allora": "si torna due ore dopo, e una seconda corsa può ancora bastare"
+      },
+      {
+       "se": "il giocatore e il gregario colpiscono da lati opposti nella stessa corsa",
+       "allora": "è una tenaglia: la terza stella"
       }
      ],
-     "durata_min": 8,
-     "meteo": "primo pomeriggio, nuvole sparse [da verificare], mare interno calmo tra isole",
+     "durata_min": 4.5,
+     "meteo": "primo pomeriggio, nuvole sparse [da verificare], mare interno quasi calmo; alla seconda corsa sole più basso e più foschia (scelta di gioco)",
      "nemici": [
       "MANCA:corazzata classe Yamato (provvisoria: corazzata)",
       "incrociatori",
@@ -11204,23 +11287,44 @@
         "F1",
         "F7"
        ]
+      },
+      {
+       "fatto": "Fra le 13:31 e le 13:55 sei Avenger attaccarono a coppie da lati opposti: quattro siluri a segno, due per fianco; dopo, la nave restò indietro con la prua più bassa di quattro metri",
+       "fonti": [
+        "F25"
+       ]
+      },
+      {
+       "fatto": "Agli ultimi attacchi, dopo le 15:15, la Musashi andava piano e con la prua bassa; la Tone e il Kiyoshimo ebbero l'ordine di restare con lei",
+       "fonti": [
+        "F25",
+        "F26"
+       ]
+      },
+      {
+       "fatto": "Contro gli attacchi non arrivò quasi nessun caccia giapponese: la difesa era la contraerea delle navi",
+       "fonti": [
+        "F27"
+       ]
       }
      ],
      "inventato": [
-      "La corsa del giocatore e la sua posizione nell'ondata",
-      "Durata compressa: nella realtà gli attacchi durarono ore",
-      "Il contributo del giocatore non decide da solo l'affondamento"
+      "La corsa del giocatore e la sua posizione nell'ondata, il gregario, il mitragliere e le parole",
+      "Il secondo volo: gli ultimi attacchi del pomeriggio furono soprattutto di altre portaerei, e nessun equipaggio della Essex risulta sulla Musashi due volte [da verificare]",
+      "Le due ore fra una corsa e l'altra passano in un taglio; nella realtà gli attacchi durarono dalla mattina alle 15:30 passate",
+      "La posizione delle altre navi attorno alla Musashi, e quali aerei arrivano insieme al giocatore alla seconda corsa",
+      "Il contributo del giocatore non decide da solo l'affondamento: in scena la nave non affonda"
      ],
-     "debriefing_it": "La Musashi incassò circa diciannove siluri e diciassette bombe. Si capovolse e affondò verso le 19:30, con 1.023 uomini. Gli americani persero 18 aerei. Kurita invertì la rotta nel pomeriggio, poi tornò verso lo stretto. Le ondate vennero da sei portaerei.",
+     "debriefing_it": "Ci vollero circa diciannove siluri e diciassette bombe. Alle 19:36 di quella sera la Musashi si rovesciò e affondò. Dei 2.399 uomini a bordo, 1.023 morirono. Gli americani persero diciotto aerei. Mentre tutti guardavano lei, Kurita riportò le altre corazzate verso lo stretto.",
      "riusa": [
       "siluro",
       "contraerea",
-      "gregari con ordini",
-      "attacco a navi"
+      "taglio dentro la missione",
+      "secondo carico"
      ],
      "nuovo": [
-      "modello Musashi",
-      "danni progressivi: sbandamento e rallentamento"
+      "tenaglia: la nave gira verso uno e mostra il fianco all'altro",
+      "danni che si vedono: prua bassa, nave inclinata, che rallenta"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op9-m1"
@@ -12239,6 +12343,20 @@
      "ente": "US Strategic Bombing Survey, HyperWar",
      "url": "https://ibiblio.org/hyperwar/AAF/USSBS/IJO/IJO-32.html",
      "aperta": true
+    },
+    {
+     "id": "F42",
+     "titolo": "The Twilight Warriors, cap. 24 (Robert Gandt)",
+     "ente": "libro (copia in rete)",
+     "url": "https://erenow.org/ww/the-twilight-warriors/24.php",
+     "aperta": true
+    },
+    {
+     "id": "F43",
+     "titolo": "Closing In: Marines in the Seizure of Iwo Jima, D-Day (Joseph H. Alexander)",
+     "ente": "National Park Service (USMC)",
+     "url": "https://www.nps.gov/parkhistory/online_books/wapa/extContent/usmc/pcn-190-003131-00/pcn-190-003131-00/sec3.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -12250,7 +12368,8 @@
     "Totale navi picchetto affondate e danneggiate a Okinawa",
     "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)",
     "Mobara, 16 febbraio: di quale portaerei fossero i Corsair che mitragliarono il campo, l'ora di quel passaggio e dove stavano hangar e aerei fermi (qui l'ora è le 8)",
-    "Kanoya, 13 maggio: dove stavano davvero gli aerei nascosti, quelli finti e la contraerea, e che tempo faceva quella mattina"
+    "Kanoya, 13 maggio: dove stavano davvero gli aerei nascosti, quelli finti e la contraerea, e che tempo faceva quella mattina",
+    "Uomini in mare, 7 aprile: a che ora il Mariner raccolse il pilota dell'Avenger, e se dei caccia giapponesi si fecero vedere (qui è inventato)"
    ],
    "discordanze": [
     "P-51 del 7 aprile: 91 (HistoryNet), 91 di 108 (Pacific Wrecks), 96 (pagina 506th Iwo), 119 (pagina 506th VLR)",
@@ -12308,48 +12427,54 @@
      "titolo_it": "La spiaggia nera",
      "titolo_en": "BLACK SAND",
      "data": "1945-02-19",
-     "ora": "08:15 locali",
+     "ora": "08:57 locali",
      "luogo": "Spiagge di sbarco di Iwo Jima, ai fianchi del monte Suribachi",
      "tipo": "attacco_terra",
-     "tipo2": "portaerei",
+     "tipo2": "scorta",
      "aereo": "f4u",
      "reparto": "VMF-124 (Marines), portaerei Essex; il pilota è immaginario",
-     "carico": "bombe e razzi",
-     "gesto_unico": "Spostare il tiro verso l'interno all'ordine, nell'istante in cui i mezzi toccano riva.",
+     "carico": "nessuno: solo mitragliatrici, razzi e napalm li hanno già usati alle 08:05",
+     "gesto_unico": "Smettere di sparare: all'ordine il tiro lascia la spiaggia e va 500 metri nell'interno, nell'istante in cui i mezzi toccano la sabbia.",
      "storicita": "documentata",
-     "briefing_it": "Tra meno di un'ora i Marines scendono su quella sabbia. Tu voli basso sui fianchi delle spiagge, sotto il Suribachi, e colpisci le postazioni sulle alture. Quando i mezzi da sbarco arrivano a riva, sposti il fuoco nell'interno. Non sparare mai sulla linea dei nostri.",
-     "obiettivo": "Distruggi le postazioni che dominano le spiagge prima e durante l'arrivo della prima ondata",
+     "briefing_it": "Fra tre minuti i nostri sono su quella spiaggia. Il colonnello vuole che strisciamo la pancia sulla sabbia. Parole sue. Quando dico di allungare, allunghi. Subito. Cinquecento metri più in là. Davanti al fumo bianco ci sono loro. Dietro, ci siamo noi.",
+     "obiettivo": "Copri lo sbarco: colpisci ciò che spara sulla spiaggia",
      "stelle": [
-      "Distruggi almeno 8 postazioni",
-      "Nessun colpo sulla zona dei Marines dopo l'ordine di allungare"
+      "Fai tacere il monte, la cava e i quattro mortai",
+      "Nessun colpo sulla spiaggia dopo l'ordine"
      ],
      "svolgimento": [
-      "0:00 decollo dalla Essex",
-      "1:00 avvicinamento a bassa quota, Suribachi davanti",
-      "2:00 primo passaggio: razzi e bombe sulle postazioni",
-      "4:00 checkpoint: i mezzi da sbarco si muovono",
-      "4:30 il fuoco si sposta nell'interno",
-      "6:30 ultimo passaggio e rientro sul mare"
+      "0:00 rasente al mare, il Suribachi a sinistra e la fila dei mezzi davanti",
+      "0:20 la prima passata lungo la riva, dietro agli altri Corsair",
+      "0:44 una seconda fila più in alto; e nessuno spara sui mezzi, e non piace a nessuno",
+      "1:32 checkpoint: toccano la sabbia; l'ordine di allungare, fumo bianco sulla linea dei nostri",
+      "1:50 la spiaggia si sveglia: il monte, poi i mortai, poi la cava dall'altra parte",
+      "2:55 salgono sul gradone: si allunga ancora, verso il campo",
+      "4:15 si vede il campo d'aviazione"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:32",
      "obiettivi_dinamici": [
       {
-       "se": "una batteria sul fianco apre il fuoco sui mezzi",
-       "allora": "la radio la segnala come bersaglio urgente"
+       "se": "i mezzi toccano la sabbia",
+       "allora": "l'ordine di allungare: da lì ogni raffica sulla spiaggia cade sui nostri, costa una stella e avvicina la sconfitta"
       },
       {
-       "se": "i mezzi toccano la riva",
-       "allora": "la radio ordina di allungare il tiro; colpire la spiaggia fa fallire la prova"
+       "se": "un cannone o un mortaio resta in piedi",
+       "allora": "ogni nove secondi una granata sulla spiaggia; a trenta i Marines non avanzano più e la missione è persa"
+      },
+      {
+       "se": "i mortai tacciono presto",
+       "allora": "i Marines salgono sul gradone prima, e si allunga ancora"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 4.3,
      "meteo": "mattino sereno, visibilità ottima, mare quasi calmo, vento leggero da nord",
      "nemici": [
-      "postazioni di mortaio, mitragliatrici e contraerea"
+      "contraerea",
+      "postazioni a terra"
      ],
      "alleati": [
-      "Corsair del VMF-124",
-      "mezzi da sbarco",
+      "f4u",
+      "MANCA:LVT",
       "navi in appoggio"
      ],
      "documentato": [
@@ -12377,18 +12502,20 @@
       }
      ],
      "inventato": [
-      "Il pilota, i bersagli precisi (postazioni di mortaio e mitragliatrici), i tempi di gioco compressi e il passaggio finale a comando radio"
+      "Chi vola, i compagni, Barca Sei e le parole alla radio, tranne la frase del colonnello e il rapporto «resistenza moderata, terreno pessimo»",
+      "I posti precisi delle postazioni e dei mortai",
+      "I tempi: il silenzio dei giapponesi durò circa un'ora e la salita ai gradoni tutta la mattina, qui passano in un minuto",
+      "Il fumo bianco sulla linea dei Marines"
      ],
-     "debriefing_it": "I Marines sbarcarono alle 09:00. La sabbia vulcanica e un alto gradone li rallentarono sotto il fuoco dal Suribachi e dalle alture. A sera circa 30.000 uomini erano a terra, con 519 morti in combattimento e 47 per le ferite. La bandiera sul Suribachi salì il 23 febbraio.",
+     "debriefing_it": "I primi mezzi toccarono la spiaggia fra le 08:59 e le 09:03, e il mitragliamento si spostò di 500 iarde nell'interno. I giapponesi aspettarono che la spiaggia fosse piena, poi spararono dal Suribachi, dalla cava e dai gradoni. A sera circa 30.000 uomini erano a terra, con 519 morti in combattimento e 47 per le ferite. La battaglia durò trentasei giorni.",
      "riusa": [
-      "attacco a base/contraerea",
-      "sbarco",
-      "decollo con catapulta"
+      "fumogeni che segnano un punto",
+      "zona amica da non colpire",
+      "postazioni che si mitragliano"
      ],
      "nuovo": [
-      "isola di Iwo Jima con Suribachi",
-      "napalm",
-      "zona amica da non colpire"
+      "linea del fuoco che avanza con chi è a terra",
+      "mezzi da sbarco che arrivano sulla sabbia (per ora il Higgins)"
      ],
      "teatro_kit": "iwo",
      "si_apre_dopo": "op9-m4"
@@ -12727,48 +12854,57 @@
      "titolo_it": "Uomini in mare",
      "titolo_en": "DUMBO CALLS",
      "data": "1945-04-07",
-     "ora": "pomeriggio (ora da verificare)",
+     "ora": "15:30 circa (ora da verificare)",
      "luogo": "Mare a sud-ovest del Kyushu, dopo l'attacco alla Yamato",
-     "tipo": "ricognizione",
-     "tipo2": "scorta",
+     "tipo": "scorta",
+     "tipo2": "combattimento",
      "aereo": "f6f",
-     "reparto": "INVENTATO: sezione F6F della Task Force 58 che copre gli idrovolanti Mariner del VPB-21",
+     "reparto": "INVENTATO: sezione F6F della Task Force 58 che copre un idrovolante Mariner del VPB-21",
      "carico": "nessuno",
-     "gesto_unico": "Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare.",
+     "gesto_unico": "Fare da esca: passare sul cacciatorpediniere e davanti agli Zero perché inseguano te e non l'idrovolante fermo in mare.",
      "storicita": "ispirata",
-     "briefing_it": "Qualcuno dei nostri è finito in acqua vicino al punto dell'attacco. Il mare è grosso e il giorno si accorcia. Cerca i segni: tintura sull'acqua, un canotto, uno specchio. Quando li trovi, resta sopra di loro e guida il Mariner. Finché non è ripartito, non te ne vai.",
-     "obiettivo": "Trova i canotti e proteggi il Mariner fino al decollo",
+     "briefing_it": "Uno dei nostri piloti è in un canotto, dove è affondata la Yamato. I cacciatorpediniere rimasti sono ancora lì, a raccogliere i loro. Io posso mettergli accanto un idrovolante. È lento, è grosso e non vira. Quindi dai a quelli qualcosa di meglio da inseguire. Te.",
+     "obiettivo": "Proteggi l'idrovolante finché non riparte con il pilota",
      "stelle": [
-      "Trova tutti e tre i canotti",
-      "Il Mariner riparte senza danni"
+      "Attira il cacciatorpediniere e tutte e quattro le coppie di Zero",
+      "Nessun buco nell'idrovolante"
      ],
      "svolgimento": [
-      "0:00 zona di ricerca",
-      "1:00 cerca tintura e riflessi",
-      "3:00 primo canotto trovato",
-      "4:00 checkpoint: il Mariner ammara",
-      "4:30 copertura da un ricognitore e due caccia",
-      "6:30 il Mariner decolla"
+      "0:00 un canotto giallo, e un Avenger che gli gira sopra sotto il fuoco di un cacciatorpediniere",
+      "0:18 passa basso sulla nave: adesso spara a te, e l'idrovolante si muove",
+      "0:30 tre Zero dalle nuvole",
+      "0:55 checkpoint: altri due, bassi, dritti sull'idrovolante; tagliagli la strada e ti inseguono",
+      "1:30 altri due da nord",
+      "2:25 l'idrovolante spegne i motori accanto al canotto, e ne arrivano due da est",
+      "2:45 il pilota è a bordo; in acqua ci sono altri due uomini, giapponesi",
+      "3:20 la corsa contro vento, con l'ultima coppia alle spalle",
+      "3:55 è fuori: tornano tutti a casa"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "0:55",
      "obiettivi_dinamici": [
       {
-       "se": "lasci il canotto senza segnalarlo",
-       "allora": "la radio ripete il punto e il tempo scorre"
+       "se": "passi sotto i mille metri dal cacciatorpediniere",
+       "allora": "i cannoni lasciano l'Avenger e sparano a te, e l'idrovolante parte subito; se non ci vai, parte lo stesso ma più tardi"
       },
       {
-       "se": "compare un caccia",
-       "allora": "la priorità passa alla difesa dell'idrovolante"
+       "se": "tagli la strada a una coppia di Zero, o la colpisci",
+       "allora": "lascia l'idrovolante e insegue te; dopo una ventina di secondi chi è rimasto si stanca e torna da lui"
+      },
+      {
+       "se": "l'idrovolante prende troppi colpi",
+       "allora": "brucia, e la missione è persa"
       }
      ],
-     "durata_min": 7,
-     "meteo": "nuvole basse, piovaschi, mare mosso",
+     "durata_min": 4.2,
+     "meteo": "nuvole basse, vento, mare mosso",
      "nemici": [
       "a6m",
-      "jfight"
+      "contraerea"
      ],
      "alleati": [
-      "MANCA:PBM Mariner"
+      "MANCA:PBM Mariner",
+      "tbf",
+      "f6f"
      ],
      "documentato": [
       {
@@ -12788,21 +12924,30 @@
        "fonti": [
         "F20"
        ]
+      },
+      {
+       "fatto": "Il pilota di un Avenger abbattuto passò ore in un canotto fra i naufraghi della Yamato; un Mariner si fece sparare dal cacciatorpediniere più vicino mentre un altro ammarava, al terzo tentativo, spegneva i motori e derivava fino a lui. Due uomini lo tirarono su con un mezzo marinaio, e l'idrovolante ripartì con i razzi",
+       "fonti": [
+        "F42"
+       ]
       }
      ],
      "inventato": [
-      "La sezione di caccia, la ricerca dei canotti, i tempi, l'eventuale caccia nemico in arrivo"
+      "Chi vola, il gregario, Mike e le parole alla radio",
+      "Gli Zero contro l'idrovolante: le fonti lette parlano solo del fuoco delle navi",
+      "Che a fare da esca sia un caccia: quel giorno lo fece un secondo Mariner",
+      "Che i due giapponesi li abbia raccolti lo stesso idrovolante, e i tempi, molto accorciati",
+      "Le distanze fra il canotto, le navi e l'idrovolante"
      ],
-     "debriefing_it": "Quel giorno i Mariner ammararono in mare aperto e riportarono a casa diversi aviatori. Gli equipaggi dei soccorsi, chiamati Dumbo, lavorarono per tutta la campagna: in due mesi il solo VH-3 salvò 63 uomini, a volte sotto il tiro delle batterie costiere.",
+     "debriefing_it": "Dopo l'attacco alla Yamato due idrovolanti Mariner cercarono gli aviatori in acqua. Uno si fece sparare dal cacciatorpediniere più vicino; l'altro ammarò nel mare grosso, spense i motori e derivò fino al canotto del pilota di un Avenger. Ripartì con i razzi. Un altro Mariner raccolse anche alcuni superstiti giapponesi. Questi equipaggi li chiamavano Dumbo.",
      "riusa": [
-      "ricognizione",
-      "difesa di un alleato",
-      "temporali"
+      "idrovolante sull'acqua",
+      "contraerea di bordo",
+      "difesa di un alleato"
      ],
      "nuovo": [
-      "modello PBM",
-      "ammaraggio e decollo dell'idrovolante",
-      "segnali in mare"
+      "fare da esca: chi insegue l'idrovolante passa a inseguire chi gioca",
+      "modello PBM Mariner (per ora il PBY)"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op10-m3"

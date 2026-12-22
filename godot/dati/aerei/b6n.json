@@ -28,10 +28,21 @@
  },
  "armamento": {
   "gruppi": [],
-  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 1.35, 2.2], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
+  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.86, 2.9], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
  },
  "sagoma": {
-  "misure": {"apertura": 14.89, "lunghezza": 10.87, "altezza": 3.8},
+  "geometria": {
+   "nota": "misurata sul modello del gioco (mezzi/aerei/b6n, 22/12), origine nel baricentro al 28% della corda media",
+   "misure": {"apertura": 14.89, "lunghezza": 10.87, "altezza": 3.8},
+   "motori": [{"x": 0, "y": 0.08, "z": [-2.75, -1.6], "r": 0.66}],
+   "abitacolo": {"y": 0.72, "z": [0.05, 0.85]},
+   "fusoliera": [{"y": [0.04, 0.05], "z": [-1.6, 2.6], "r": 0.7}, {"y": [-0.1, -0.28], "z": [2.6, 6.95], "r": 0.44}],
+   "ala": {"y": -0.34, "da_x": 0.7, "bordo_radice_z": -1.03, "corda_radice": 3.38, "bordo_punta_z": -0.36, "corda_punta": 1.4, "diedro": 5.9},
+   "serbatoi": [{"x": 1.5, "z": 0.4, "meta": [0.7, 0.15, 0.75]}, {"x": 3.3, "z": 0.3, "meta": [0.8, 0.13, 0.6]}],
+   "quota_coda": {"y": -0.1, "z": 6.0, "semi": 2.75, "corda": 1.2},
+   "deriva": {"y": 0.75, "z": 5.95, "corda": 1.4, "mezza_altezza": 0.75},
+   "munizioni": []
+  },
   "struttura": {
    "robustezza": 0.85,
    "autosigillanti": false,
@@ -43,121 +54,109 @@
    "piloti": 1,
    "estintore": false
   },
-  "geometria": {
-   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 31% della lunghezza [DA VERIFICARE]",
-   "misure": {"apertura": 14.89, "lunghezza": 10.87, "altezza": 3.8},
-   "motori": [{"x": 0, "y": 0.0, "z": [-2.85, -1.6], "r": 0.68}],
-   "abitacolo": {"y": 0.8, "z": [-0.4, 0.5]},
-   "fusoliera": [{"y": [0.0, 0.0], "z": [-1.6, 2.6], "r": 0.66}, {"y": [0.0, 0.15], "z": [2.6, 7.0], "r": 0.42}],
-   "ala": {"y": -0.45, "da_x": 0.65, "bordo_radice_z": -1.05, "corda_radice": 3.45, "bordo_punta_z": -0.3, "corda_punta": 1.5, "diedro": 6.0},
-   "serbatoi": [{"x": 1.4, "z": 0.1, "meta": [0.7, 0.15, 0.75]}, {"x": 3.0, "z": 0.1, "meta": [0.8, 0.14, 0.65]}],
-   "quota_coda": {"y": 0.3, "z": 5.9, "semi": 2.6, "corda": 1.4},
-   "deriva": {"y": 1.0, "z": 5.7, "corda": 1.6, "mezza_altezza": 0.8},
-   "munizioni": []
-  },
   "parti": [
-   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.85], "p1": [0.0, 0.0, -1.6], "r": 0.68},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.8, -0.4], "p1": [0.0, 0.8, 0.5], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.6], "p1": [0.0, 0.0, 2.6], "r": 0.66},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 2.6], "p1": [0.0, 0.15, 7.0], "r": 0.42},
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.08, -2.75], "p1": [0.0, 0.08, -1.6], "r": 0.66},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.72, 0.05], "p1": [0.0, 0.72, 0.85], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.04, -1.6], "p1": [0.0, 0.05, 2.6], "r": 0.7},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.1, 2.6], "p1": [0.0, -0.28, 6.95], "r": 0.44},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-2.281, -0.279, 0.621],
-    "meta": [1.631, 0.17, 1.491],
-    "x": [0.995, -0.105, 0.0],
-    "y": [0.105, 0.995, 0.0]
+    "c": [-2.319, -0.173, 0.583],
+    "meta": [1.619, 0.17, 1.452],
+    "x": [0.995, -0.103, 0.0],
+    "y": [0.103, 0.995, 0.0]
    },
    {
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-5.678, 0.078, 0.288],
-    "meta": [1.767, 0.11, 0.783],
-    "x": [0.995, -0.105, 0.0],
-    "y": [0.105, 0.995, 0.0]
+    "c": [-5.691, 0.176, 0.213],
+    "meta": [1.754, 0.11, 0.747],
+    "x": [0.995, -0.103, 0.0],
+    "y": [0.103, 0.995, 0.0]
    },
    {
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-5.678, 0.078, 1.291],
-    "meta": [1.378, 0.07, 0.221],
-    "x": [0.995, -0.105, 0.0],
-    "y": [0.105, 0.995, 0.0]
+    "c": [-5.691, 0.176, 1.17],
+    "meta": [1.368, 0.07, 0.211],
+    "x": [0.995, -0.103, 0.0],
+    "y": [0.103, 0.995, 0.0]
    },
    {
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [2.281, -0.279, 0.621],
-    "meta": [1.631, 0.17, 1.491],
-    "x": [0.995, 0.105, 0.0],
-    "y": [-0.105, 0.995, 0.0]
+    "c": [2.319, -0.173, 0.583],
+    "meta": [1.619, 0.17, 1.452],
+    "x": [0.995, 0.103, 0.0],
+    "y": [-0.103, 0.995, 0.0]
    },
    {
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [5.678, 0.078, 0.288],
-    "meta": [1.767, 0.11, 0.783],
-    "x": [0.995, 0.105, 0.0],
-    "y": [-0.105, 0.995, 0.0]
+    "c": [5.691, 0.176, 0.213],
+    "meta": [1.754, 0.11, 0.747],
+    "x": [0.995, 0.103, 0.0],
+    "y": [-0.103, 0.995, 0.0]
    },
    {
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [5.678, 0.078, 1.291],
-    "meta": [1.378, 0.07, 0.221],
-    "x": [0.995, 0.105, 0.0],
-    "y": [-0.105, 0.995, 0.0]
+    "c": [5.691, 0.176, 1.17],
+    "meta": [1.368, 0.07, 0.211],
+    "x": [0.995, 0.103, 0.0],
+    "y": [-0.103, 0.995, 0.0]
    },
    {
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.4, -0.371, 0.1],
+    "c": [-1.5, -0.257, 0.4],
     "meta": [0.7, 0.15, 0.75],
-    "x": [0.995, -0.105, 0.0],
-    "y": [0.105, 0.995, 0.0]
+    "x": [0.995, -0.103, 0.0],
+    "y": [0.103, 0.995, 0.0]
    },
    {
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.4, -0.371, 0.1],
+    "c": [1.5, -0.257, 0.4],
     "meta": [0.7, 0.15, 0.75],
-    "x": [0.995, 0.105, 0.0],
-    "y": [-0.105, 0.995, 0.0]
+    "x": [0.995, 0.103, 0.0],
+    "y": [-0.103, 0.995, 0.0]
    },
    {
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-3.0, -0.203, 0.1],
-    "meta": [0.8, 0.14, 0.65],
-    "x": [0.995, -0.105, 0.0],
-    "y": [0.105, 0.995, 0.0]
+    "c": [-3.3, -0.071, 0.3],
+    "meta": [0.8, 0.13, 0.6],
+    "x": [0.995, -0.103, 0.0],
+    "y": [0.103, 0.995, 0.0]
    },
    {
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [3.0, -0.203, 0.1],
-    "meta": [0.8, 0.14, 0.65],
-    "x": [0.995, 0.105, 0.0],
-    "y": [-0.105, 0.995, 0.0]
+    "c": [3.3, -0.071, 0.3],
+    "meta": [0.8, 0.13, 0.6],
+    "x": [0.995, 0.103, 0.0],
+    "y": [-0.103, 0.995, 0.0]
    },
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.4, 0.3, 6.32], "meta": [1.3, 0.08, 0.42]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.4, 0.3, 7.02], "meta": [1.3, 0.06, 0.28]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.4, 0.3, 6.32], "meta": [1.3, 0.08, 0.42]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.4, 0.3, 7.02], "meta": [1.3, 0.06, 0.28]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 6.18], "meta": [0.07, 0.8, 0.48]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 6.98], "meta": [0.06, 0.8, 0.32]}
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.475, -0.1, 6.36], "meta": [1.375, 0.08, 0.36]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.475, -0.1, 6.96], "meta": [1.375, 0.06, 0.24]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.475, -0.1, 6.36], "meta": [1.375, 0.08, 0.36]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.475, -0.1, 6.96], "meta": [1.375, 0.06, 0.24]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.75, 6.37], "meta": [0.07, 0.75, 0.42]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.75, 7.07], "meta": [0.06, 0.75, 0.28]}
   ],
-  "origine": {"muso_z": -3.37, "da": "stima [DA VERIFICARE]"}
+  "misure": {"apertura": 14.89, "lunghezza": 10.87, "altezza": 3.8}
  },
  "storico": {
   "variante": "B6N2 Tenzan modello 12 (Jill), motore Kasei 25",

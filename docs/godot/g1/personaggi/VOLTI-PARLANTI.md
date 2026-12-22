@@ -28,7 +28,8 @@ di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in
    sommava le luci due volte e la pelle sembrava plastica bruciata.
 8. **Come si muove**: a ogni frase una posa nuova della testa, che ci arriva con una molla; annuisce sugli accenti, prende fiato prima di parlare, le spalle respirano, le sopracciglia seguono la
    voce, batte le palpebre quando gira la testa. Dopo una vittoria l'accenno di un sorriso, dopo una sconfitta lo sguardo pesante. La camera è tenuta a mano e si avvicina piano.
-9. **Sfondo**: il ponte della portaerei di chi parla, Yorktown o Akagi, all'alba e sfocato come in un ritratto, fatto con i modelli del gioco (`strumenti/personaggi/ponte.py`).
+9. **Sfondo**: il posto da cui si parte, all'alba e sfocato come in un ritratto, fatto con i modelli del gioco (`strumenti/personaggi/ponte.py`): il ponte della portaerei di chi parla
+   (Yorktown o Akagi) oppure, per chi decolla da una pista, un campo di volo con la torre, le baracche, le palme e gli aerei parcheggiati. Lo dice ogni battuta (`sfondo` in `battute.json`).
 
 | Pezzo | Dove |
 |---|---|

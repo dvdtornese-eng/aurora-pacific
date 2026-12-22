@@ -1,0 +1,237 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Pomeriggio, nuvole basse, vento e mare mosso.",
+ "id": "op10-s1",
+ "comandi_fermi": true,
+ "vero": "Un pilota di Avenger in un canotto giallo dove è affondata la Yamato, i cacciatorpediniere rimasti che raccolgono i loro, un idrovolante di soccorso in mare aperto con le onde grosse.",
+ "inventato": "Chi vola, l'Avenger che resta a segnare il canotto, le distanze. Il canotto non si vede: il modello non c'è ancora.",
+ "inquadrature": [
+  {
+   "dura": 3.4,
+   "camera": "legata",
+   "chi": "gregario_2",
+   "assetto": "rotta",
+   "da": [
+    14,
+    5,
+    22
+   ],
+   "a": [
+    11,
+    4,
+    17
+   ],
+   "guarda": [
+    -3,
+    -3,
+    -22
+   ],
+   "fov": [
+    52,
+    48
+   ],
+   "mano": 0.35,
+   "in_piedi": {
+    "da": [
+     8,
+     8,
+     30
+    ],
+    "a": [
+     6.5,
+     6.5,
+     24
+    ],
+    "guarda": [
+     -2,
+     -3,
+     -18
+    ],
+    "fov": [
+     64,
+     60
+    ]
+   },
+   "nota": "Un Avenger che vira basso sul mare grigio, sempre sullo stesso punto. Suono: vento, un motore stanco, onde."
+  },
+  {
+   "dura": 3.2,
+   "camera": "legata",
+   "chi": "nave_2",
+   "assetto": "rotta",
+   "da": [
+    -46,
+    9,
+    -70
+   ],
+   "a": [
+    -38,
+    8,
+    -58
+   ],
+   "guarda": [
+    0,
+    8,
+    0
+   ],
+   "fov": [
+    46,
+    42
+   ],
+   "mano": 0.3,
+   "in_piedi": {
+    "da": [
+     -30,
+     14,
+     -98
+    ],
+    "a": [
+     -25,
+     12,
+     -82
+    ],
+    "guarda": [
+     0,
+     8,
+     0
+    ],
+    "fov": [
+     56,
+     52
+    ]
+   },
+   "nota": "Il cacciatorpediniere giapponese, quasi fermo: i cannoni sono girati in su e sparano. Suono: colpi secchi, uno dietro l'altro."
+  },
+  {
+   "dura": 3.2,
+   "camera": "legata",
+   "chi": "nave_1",
+   "assetto": "rotta",
+   "da": [
+    19,
+    4.2,
+    -27
+   ],
+   "a": [
+    16,
+    3.8,
+    -22
+   ],
+   "guarda": [
+    0,
+    3,
+    0
+   ],
+   "fov": [
+    46,
+    43
+   ],
+   "mano": 0.4,
+   "in_piedi": {
+    "da": [
+     12,
+     5.6,
+     -38
+    ],
+    "a": [
+     10,
+     5,
+     -32
+    ],
+    "guarda": [
+     0,
+     3.4,
+     0
+    ],
+    "fov": [
+     56,
+     53
+    ]
+   },
+   "nota": "L'idrovolante in mezzo alle onde, col muso che sale e scende. È grosso, ed è fermo. Suono: acqua contro il metallo, due motori al minimo."
+  },
+  {
+   "dura": 2.0,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    -5.8,
+    1.4,
+    -6.2
+   ],
+   "a": [
+    -5.0,
+    1.3,
+    -5.3
+   ],
+   "guarda": [
+    0,
+    0.5,
+    0
+   ],
+   "fov": [
+    44,
+    40
+   ],
+   "vicino": 0.1,
+   "mano": 0.3,
+   "in_piedi": {
+    "da": [
+     -4.4,
+     1.9,
+     -9.2
+    ],
+    "a": [
+     -3.8,
+     1.7,
+     -7.8
+    ],
+    "fov": [
+     58,
+     54
+    ]
+   },
+   "nota": "Il giocatore di profilo, guarda giù. Suono: il motore vicino, un respiro."
+  },
+  {
+   "dura": 3.2,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    -5.5,
+    2.6,
+    13
+   ],
+   "guarda": [
+    0,
+    -1.5,
+    -30
+   ],
+   "fov": [
+    52,
+    58
+   ],
+   "vicino": 0.5,
+   "mano": 0,
+   "arrivo": "gioco",
+   "in_piedi": {
+    "da": [
+     -4,
+     3.6,
+     17
+    ],
+    "guarda": [
+     0,
+     -2,
+     -30
+    ],
+    "fov": [
+     58,
+     60
+    ]
+   },
+   "nota": "Dietro al giocatore: davanti, basso sull'acqua, il cacciatorpediniere che spara. La camera si ferma dove comincia il gioco."
+  }
+ ]
+}

@@ -126,6 +126,18 @@ func prova_dal_volo_al_rapporto() -> void:
 		await radice.get_tree().process_frame
 	verifica(Sessione.in_ripresa() and Sessione.partita != p, "si rivede la giocata")
 	verifica(p.passo_n - g._finale.migliore.passo < 600, "senza aspettare: %d passi dopo il colpo" % (p.passo_n - g._finale.migliore.passo))
+	# 22/12, solo su GitHub: finito il filmato la battaglia rifatta vola ancora qualche istante dietro il sipario, e un altro abbattimento restava segnato
+	var mio: Evento = Evento.new()
+	mio.tipo = Evento.Tipo.ABBATTUTO
+	mio.da = Sessione.partita.giocatore.id
+	mio.chi = g._finale.migliore.preda
+	g._finale._mia = false
+	g._finale.dimentica()
+	g._finale._ritratti.append(Sessione.partita.istantanea())
+	Sessione.partita.passo_n += 1
+	Sessione.evento.emit(mio)
+	verifica(g._finale.migliore == null, "la ripresa non si segna i suoi colpi")
+	g._finale._mia = true
 	(g.attuale as ScenaVolo).regia.salta()
 	while g.scena != &"debriefing":
 		await g.scena_cambiata

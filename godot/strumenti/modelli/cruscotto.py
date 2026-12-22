@@ -3,7 +3,9 @@
   python cruscotto.py ../../mezzi/aerei/p40 --cerca            che cosa vede il pilota davanti a sé: propone la voce per la ricetta
   python cruscotto.py ../../mezzi/aerei/p40 ricette/p40.json   lo monta (si può rilanciare: riparte dal pannello di prima)
 
-Voce «cruscotto» della ricetta (metri, sistema del gioco):
+  python cruscotto.py ../../mezzi/aerei/d3a ricette/d3a.json --solo 1   aggiunge soltanto il secondo pannello dell'elenco
+
+Voce «cruscotto» della ricetta (metri, sistema del gioco); un elenco se i pannelli sono a profondità diverse:
   disegno    "usa" | "giappone": metà di sopra o di sotto di mezzi/materiali/cruscotto_colore.webp (disegna_cruscotto.py)
   scatola    [[x0, x1], [y0, y1], [z0, z1]]: dentro qui le facce del Corpo girate verso il pilota diventano cruscotto
   centro, alto, largo   dove cade il disegno: x del mezzo, y del bordo di sopra, larghezza in metri (è alto la metà)
@@ -159,6 +161,10 @@ def monta(g, voce):
         # il disegno è piatto: anche le normali, un poco (altrimenti le gobbe della lamiera lo sporcano)
         nn = d[:, :, 3:6] * .3 + np.array([0, 0, .7]); nn /= np.linalg.norm(nn, axis=2, keepdims=True)
         w, wi = unisci(np.concatenate([d[:, :, :3] - qui, nn, uv], -1))
+        prima = next((q for q in m['primitives'] if q['material'] == k), None)      # un altro pannello c'è già: un pezzo solo, una chiamata di disegno sola
+        if prima:
+            m['primitives'].remove(prima); b = prima['attributes']; wi = np.concatenate([g.dati[prima['indices']].reshape(-1), wi + len(g.dati[b['POSITION']])])
+            w = np.vstack([np.hstack([g.dati[b['POSITION']], g.dati[b['NORMAL']], g.dati[b['TEXCOORD_0']]]), w]).astype(np.float32)
         m['primitives'].append({'attributes': {'POSITION': g.nuovo(w[:, :3], 'VEC3'), 'NORMAL': g.nuovo(w[:, 3:6], 'VEC3'), 'TEXCOORD_0': g.nuovo(w[:, 6:8], 'VEC2')},
                                 'indices': g.nuovo(wi.astype(np.uint16), 'SCALAR'), 'material': k})
     return area
@@ -232,24 +238,27 @@ def cerca(g, occhi):
         print(f'  z {bordi[i]:.2f}…{bordi[i + 1]:.2f}: {conta[i]} raggi, x {q[:, 0].min():.2f}…{q[:, 0].max():.2f}, y {q[:, 1].min():.2f}…{q[:, 1].max():.2f}, da {q[:, 4].min():.0f}° a {q[:, 4].max():.0f}°')
 
 
-def applica(cartella, r):
-    """monta il cruscotto e schiarisce la cabina come dice la ricetta r. Lo chiamano anche prepara_aereo.py e monta_pezzi.py a fine cottura"""
+def applica(cartella, r, solo=None):
+    """monta il cruscotto e schiarisce la cabina come dice la ricetta r. Lo chiamano anche prepara_aereo.py e monta_pezzi.py a fine cottura.
+    «solo»: monta solo quel pannello dell'elenco, su un .glb che ha già gli altri"""
     cartella = Path(cartella).resolve(); nome = r.get('id', cartella.name); file = cartella / f'{nome}.glb'
     scheda = json.loads((cartella / 'scheda.json').read_text(encoding='utf-8'))
     g = Glb(file)
-    if any(m['name'] == NOME for m in g.j['materials']):
+    if solo is None and any(m['name'] == NOME for m in g.j['materials']):
         sys.exit(f'{nome}: il cruscotto c\'è già: riparti dal .glb di prima (git checkout -- {file.name})')
     occhi = scheda['punti'].get('occhi', [None])[0]
     luce = {'centro': occhi, 'raggio': 1.2, 'minimo': .75, **r.get('luce_cabina', {})}
-    if luce['centro'] and luce['minimo'] > 0:
+    if solo is None and luce['centro'] and luce['minimo'] > 0:
         print(f'{nome}: luce in cabina, {schiarisci(g, cartella, nome, luce["centro"], luce["raggio"], luce["minimo"])} punti')
     if 'cruscotto' in r:
-        area = monta(g, r['cruscotto'])
-        assert area > .05, f'{nome}: nella scatola non c\'è nessun pannello ({area:.3f} m²)'
+        voci = r['cruscotto'] if isinstance(r['cruscotto'], list) else [r['cruscotto']]
+        area = sum(monta(g, v) for v in (voci if solo is None else voci[solo:solo + 1]))
+        assert area > (.05 if solo is None else .02), f'{nome}: nella scatola non c\'è nessun pannello ({area:.3f} m²)'
         tutti = sum(len(g.dati[p['indices']].reshape(-1, 3)) for n in g.j['nodes'] if 'mesh' in n for p in g.j['meshes'][n['mesh']]['primitives'])
         g.scrivi(file); print(f'{nome}: cruscotto di {area:.2f} m²')
         if NOME not in scheda['materiali']:
             scheda['materiali'].append(NOME)
+        if scheda['triangoli']['vicino'] != tutti or solo is None:
             scheda['triangoli']['vicino'] = tutti
             (cartella / 'scheda.json').write_text(json.dumps(scheda, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
@@ -259,7 +268,8 @@ def main():
     if '--cerca' in sys.argv:
         occhi = json.loads((cartella / 'scheda.json').read_text(encoding='utf-8'))['punti'].get('occhi', [None])[0]
         print(cartella.name, 'occhi', occhi); cerca(Glb(cartella / f'{cartella.name}.glb'), occhi); return
-    applica(cartella, json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))
+    solo = int(sys.argv[sys.argv.index('--solo') + 1]) if '--solo' in sys.argv else None
+    applica(cartella, json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')), solo)
 
 
 if __name__ == '__main__':

@@ -13,7 +13,7 @@ const CHIUSURA = /^ERROR: \d+ (resources still in use|RID allocations .* leaked)
 const [cartella, ...chieste] = process.argv.slice(2);
 if (!cartella || !fs.existsSync(path.join(cartella, 'index.pck'))) { console.error('uso: prova-missioni.mjs <cartella di confeziona.mjs> [missioni]'); process.exit(2); }
 const DA = path.resolve(cartella), GODOT = godot(), CASA = fs.mkdtempSync(path.join(os.tmpdir(), 'missioni-'));
-const tutte = fs.readdirSync(path.join(RADICE, 'godot/dati/campagna/missioni')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).concat('dogfight', 'libera', 'sopravvivenza');   // e i voli liberi (godot/modi)
+const tutte = fs.readdirSync(path.join(RADICE, 'godot/dati/campagna/missioni')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).concat('dogfight', 'libera', 'sopravvivenza', 'scuola');   // e i voli liberi (godot/modi)
 
 const MENU = ['menu', 'hangar'], NIENTE = path.join(CASA, 'niente');
 fs.mkdirSync(NIENTE);

@@ -31,7 +31,7 @@
 | dietro | 2 f6f | -5200, -1500 | 7000 | 95 | 135 | attacca giocatore |
 | altri | 2 f6f | 3200, 5500 | 7500 | 0 | 130 | attacca jill |
 
-Finché manca il modello giusto: `b6n` usa `b5n`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 

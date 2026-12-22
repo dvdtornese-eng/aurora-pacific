@@ -1,0 +1,252 @@
+{
+ "id": "casablanca",
+ "categoria": "nave",
+ "nome": "Portaerei di scorta Casablanca (CVE-55)",
+ "versione": 1,
+ "misure": [
+  33.66,
+  40.77,
+  156.1
+ ],
+ "scatola": [
+  [
+   -16.773,
+   -6.296,
+   -78.046
+  ],
+  [
+   16.888,
+   34.474,
+   78.049
+  ]
+ ],
+ "scena": "res://mezzi/navi/casablanca/casablanca.tscn",
+ "dal": "1943-07-08",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 66276,
+  "lontano": 5599
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei di scorta americana dal 1943, piccola e lenta: ce n'erano cinquanta. A Samar (op9-m4) sono loro a scappare davanti alla Yamato; caccia ai sommergibili (op8-s1) e soccorso in mare (op10-s1).",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1200,
+ "pescaggio": 6.3,
+ "ponte": {
+  "quota": 12.243,
+  "prua_z": -68.5,
+  "poppa_z": 76.0,
+  "corsia_x": 0,
+  "cavi_z": [
+   24,
+   29,
+   34,
+   50.5,
+   55,
+   59.5,
+   64,
+   68.5
+  ],
+  "cavi_mezza": 9,
+  "mezza_larghezza": [
+   [
+    76.0,
+    9.97
+   ],
+   [
+    65.4,
+    10.99
+   ],
+   [
+    53.2,
+    11.66
+   ],
+   [
+    41.1,
+    12.1
+   ],
+   [
+    28.9,
+    12.18
+   ],
+   [
+    16.8,
+    12.15
+   ],
+   [
+    4.6,
+    12.21
+   ],
+   [
+    -7.5,
+    12.04
+   ],
+   [
+    -19.7,
+    12.07
+   ],
+   [
+    -31.9,
+    11.93
+   ],
+   [
+    -44.0,
+    11.97
+   ],
+   [
+    -56.2,
+    11.5
+   ],
+   [
+    -68.3,
+    10.14
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     0.0,
+     12.243,
+     -38.0
+    ],
+    "misure": [
+     12.6,
+     10.1
+    ],
+    "corsa": 4.8500000000000005
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     0.0,
+     12.243,
+     42.0
+    ],
+    "misure": [
+     12.7,
+     11.5
+    ],
+    "corsa": 4.8500000000000005
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    14.2,
+    19.543,
+    -25.6
+   ]
+  ],
+  "fumaiolo": [
+   [
+    13.0,
+    12.743,
+    14.0
+   ],
+   [
+    -13.0,
+    12.743,
+    14.0
+   ]
+  ],
+  "albero": [
+   [
+    14.25,
+    34.243,
+    -19.9
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    12.243,
+    -5.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    12.243,
+    50.0
+   ]
+  ],
+  "bocche": [
+   [
+    -13.5,
+    11.043,
+    -50.0
+   ],
+   [
+    -13.5,
+    11.043,
+    -8.0
+   ],
+   [
+    -13.5,
+    11.043,
+    10.0
+   ],
+   [
+    -13.5,
+    11.043,
+    30.0
+   ],
+   [
+    -13.5,
+    11.043,
+    48.0
+   ],
+   [
+    -13.5,
+    11.043,
+    64.0
+   ],
+   [
+    13.5,
+    11.043,
+    -50.0
+   ],
+   [
+    13.5,
+    11.043,
+    -8.0
+   ],
+   [
+    13.5,
+    11.043,
+    10.0
+   ],
+   [
+    13.5,
+    11.043,
+    30.0
+   ],
+   [
+    13.5,
+    11.043,
+    48.0
+   ],
+   [
+    13.5,
+    11.043,
+    64.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Yorktown. La vera aveva fianchi alti e chiusi, da nave da carico.",
+  "I quattro sfoghi del fumo, bassi sui due bordi, non ci sono: il fumo esce dal punto giusto ma senza il tubo.",
+  "Cannoni generici; manca il pezzo da 127 mm a poppa.",
+  "Altezza del ponte, posizione di plancia, ascensori, cavi e numeri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://www.navypedia.org/ships/usa/us_cv_casablanca.htm (156,1 m, larga 19,9 al galleggiamento e 32,9 in tutto, pescaggio 6,32, ponte 144,5 x 24,4 m, ascensori 12,6 x 10,1 e 12,7 x 11,5 m)",
+  "livrea": "Measure 14 come le navi del 1943-44; tinte esatte [DA VERIFICARE]"
+ }
+}
