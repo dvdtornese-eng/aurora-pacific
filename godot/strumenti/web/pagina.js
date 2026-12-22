@@ -13,27 +13,27 @@
 	const TESTI = {
 		it: ['Scarico il gioco', 'Accendo i motori', 'Connessione persa: riprovo', 'Lo scaricamento non è riuscito. Controlla la connessione.', 'Riprova',
 			'Questo browser non può aprire il gioco. Aggiornalo o provane un altro.', 'Per entrare serve di nuovo l’accesso a Tornil.', 'Entra',
-			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.'],
+			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.', 'L’ultima volta il gioco si è chiuso da solo.'],
 		en: ['Downloading the game', 'Starting engines', 'Connection lost: trying again', 'The download failed. Check your connection.', 'Try again',
 			'This browser cannot run the game. Update it or try another one.', 'Please sign in to Tornil again.', 'Sign in',
-			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.'],
+			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.', 'Last time the game closed on its own.'],
 		es: ['Descargando el juego', 'Arrancando motores', 'Conexión perdida: reintentando', 'La descarga ha fallado. Comprueba la conexión.', 'Reintentar',
 			'Este navegador no puede abrir el juego. Actualízalo o prueba otro.', 'Hay que volver a entrar en Tornil.', 'Entrar',
-			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.'],
+			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.', 'La última vez el juego se cerró solo.'],
 		fr: ['Téléchargement du jeu', 'Démarrage des moteurs', 'Connexion perdue : nouvel essai', 'Le téléchargement a échoué. Vérifiez la connexion.', 'Réessayer',
 			'Ce navigateur ne peut pas ouvrir le jeu. Mettez-le à jour ou essayez-en un autre.', 'Il faut se reconnecter à Tornil.', 'Se connecter',
-			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.'],
+			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.', 'La dernière fois, le jeu s’est fermé tout seul.'],
 		de: ['Spiel wird geladen', 'Motoren starten', 'Verbindung verloren: neuer Versuch', 'Der Download ist fehlgeschlagen. Prüfe die Verbindung.', 'Erneut versuchen',
 			'Dieser Browser kann das Spiel nicht öffnen. Aktualisiere ihn oder nimm einen anderen.', 'Bitte melde dich wieder bei Tornil an.', 'Anmelden',
-			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.'],
+			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.', 'Beim letzten Mal hat sich das Spiel von selbst geschlossen.'],
 		ja: ['ゲームをダウンロード中', 'エンジン始動', '接続が切れました。再試行中', 'ダウンロードに失敗しました。接続を確認してください。', '再試行',
 			'このブラウザではゲームを開けません。更新するか別のブラウザをお試しください。', 'Tornilにもう一度ログインしてください。', 'ログイン',
-			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。'],
+			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。', '前回、ゲームが自動的に終了しました。'],
 		pt: ['A transferir o jogo', 'A ligar os motores', 'Ligação perdida: nova tentativa', 'A transferência falhou. Verifica a ligação.', 'Tentar de novo',
 			'Este navegador não consegue abrir o jogo. Atualiza-o ou tenta outro.', 'É preciso entrar de novo no Tornil.', 'Entrar',
-			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.'],
+			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.', 'Da última vez o jogo fechou-se sozinho.'],
 	};
-	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova'];
+	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova', 'caduto'];
 	const lingua = (navigator.languages || [navigator.language || 'en']).map((l) => l.slice(0, 2).toLowerCase()).find((l) => TESTI[l]) || 'en';
 	const t = (voce) => TESTI[lingua][VOCI.indexOf(voce)];
 	document.documentElement.lang = lingua;
@@ -55,6 +55,32 @@
 		} catch (e) { /* il browser non lo permette: si resta alla densità piena */ }
 	}
 
+	// ---------------------------------------------------------------- a che punto si era
+	// Quando iOS chiude una pagina o le toglie la grafica non dice perché, e dal telefono di chi gioca non arriva niente. La pagina si segna
+	// a che punto è e quanta memoria ha il motore: se la volta dopo trova il segno ancora aperto si ferma a dirlo, e una foto dello schermo
+	// basta a capire. Fermarsi spezza anche il giro di Safari, che riapre da solo una pagina appena caduta. Resta tutto sul dispositivo.
+	const DIARIO = 'aurora-pacific-3d-diario', nascita = Date.now();
+	let fase = 'scarico', memoria = null, uscita = false;
+	const sistema = (/Version\/([\d.]+)/.exec(navigator.userAgent) || (IPAD ? [] : /CPU (?:iPhone )?OS ([\d_]+)/.exec(navigator.userAgent)) || [])[1]; // la versione di iOS che Safari dichiara è ferma, la sua no
+	const punto = () => ({ fase, secondi: Math.round((Date.now() - nascita) / 1000), mega: memoria ? Math.round(memoria.buffer.byteLength / 1e6) : 0, dietro: document.hidden, versione: config.versione });
+	const riga = (d) => [d.fase, d.secondi + ' s', d.mega + ' MB', APPLE ? (IPAD ? 'iPad' : 'iPhone') + (sistema ? ' ' + sistema.replace(/_/g, '.') : '') : '', d.versione].filter(Boolean).join(' · ');
+	const segna = (nuova) => { fase = nuova || fase; if (uscita) return; try { localStorage.setItem(DIARIO, JSON.stringify(punto())); } catch (e) { /* senza memoria si gioca lo stesso */ } };
+	const chiudi = () => { uscita = true; try { localStorage.removeItem(DIARIO); } catch (e) { /* idem */ } };
+	let caduta = null;
+	try { caduta = JSON.parse(localStorage.getItem(DIARIO)); } catch (e) { /* idem */ }
+	if (caduta && caduta.dietro) caduta = null;                  // era dietro ad altre app: chiuderla è il mestiere del telefono
+	if (caduta) console.warn('chiuso da solo: ' + riga(caduta));
+	segna();
+	setInterval(segna, 4000, '');
+	window.addEventListener('pagehide', chiudi);                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
+	window.addEventListener('pageshow', () => { uscita = false; segna(); });
+	document.addEventListener('visibilitychange', () => segna());
+	// la memoria del motore la conosce solo chi lo accende
+	for (const come of ['instantiate', 'instantiateStreaming']) {
+		const vera = WebAssembly[come];
+		if (vera) WebAssembly[come] = (...a) => vera.apply(WebAssembly, a).then((r) => { memoria = Object.values((r.instance || r).exports).find((e) => e instanceof WebAssembly.Memory) || memoria; return r; });
+	}
+
 	// ---------------------------------------------------------------- schermate di avviso
 	function guasto(testo, tasto, fai) {
 		if (!attesa.isConnected) document.body.appendChild(attesa);
@@ -72,7 +98,7 @@
 	tela.addEventListener('webglcontextlost', (e) => {
 		e.preventDefault();
 		e.stopImmediatePropagation();
-		guasto(t('grafica'), t('riprova'), ricarica);
+		guasto(t('grafica') + '\n' + riga(punto()), t('riprova'), ricarica);
 	}, true);
 
 	// ---------------------------------------------------------------- audio: iPhone lo tiene spento finché non si tocca
@@ -156,8 +182,8 @@
 		barra.style.transform = 'scaleX(' + f + ')';
 		if (attesa.classList.contains('guasto')) return;
 		const mega = (n) => Math.round(n / 1e6);
-		const riga = f < 0.999 ? t('scarico') + ' · ' + mega(f * daScaricare) + ' / ' + mega(daScaricare) + ' MB' : t('accendo');
-		nota.textContent = riga + (APPLE && !IN_HOME && !IPAD && f < 0.999 ? '\n' + t('home') : '');
+		const passo = f < 0.999 ? t('scarico') + ' · ' + mega(f * daScaricare) + ' / ' + mega(daScaricare) + ' MB' : t('accendo');
+		nota.textContent = passo + (APPLE && !IN_HOME && !IPAD && f < 0.999 ? '\n' + t('home') : '');
 	}
 
 	class SenzaAccesso extends Error {}
@@ -307,8 +333,8 @@
 				tempi.sort((a, b) => a - b);
 				const fps = 1000 * tempi.length / (ora - ultima), lento = tempi[Math.floor(tempi.length * 0.95)];
 				peggio = Math.max(peggio, tempi[tempi.length - 1]);
-				riquadro.textContent = fps.toFixed(0) + ' fps · 95%: ' + lento.toFixed(0) + ' ms · peggiore ' + peggio.toFixed(0) + ' ms\n'
-					+ tela.width + '×' + tela.height + ' · ' + String(scheda).slice(0, 34) + '\n' + config.versione;
+				riquadro.textContent = fps.toFixed(0) + ' fps · 95%: ' + lento.toFixed(0) + ' ms · peggiore ' + peggio.toFixed(0) + ' ms · ' + fase + '\n'
+					+ tela.width + '×' + tela.height + ' · ' + punto().mega + ' MB · ' + String(scheda).slice(0, 34) + '\n' + config.versione;
 				window.__misura = { fps, lento, peggio };
 				ultima = ora; tempi = [];
 			}
@@ -331,15 +357,20 @@
 		...config.godot,
 		canvas: tela,
 		onExit: () => window.auroraPagina.esci(),
+		onPrint: (...a) => {
+			console.log(...a);
+			const scena = /^SCENA (\w+)/.exec(a.join(' '));
+			if (scena) segna(scena[1]);
+		},
 	});
-	avanza();
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;
-	Promise.all([
+	const parti = () => Promise.all([
 		motore.init(config.godot.executable),
 		intero(config.file[gioco]).then((dati) => motore.preloadFile(dati, gioco)),
 	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;
+		if (fase === 'scarico') segna('avvio');
 		attesa.remove();
 		tela.focus();
 		pulisci().catch(() => {});
@@ -347,4 +378,15 @@
 		if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 		if (domanda.get('misura')) misura();
 	}, fermato);
+	if (caduta && !argomenti.length) {
+		guasto(t('caduto') + '\n' + riga(caduta), t('riprova'), () => {
+			attesa.classList.remove('guasto');
+			riprova.hidden = true;
+			avanza();
+			parti();
+		});
+	} else {
+		avanza();
+		parti();
+	}
 }());
