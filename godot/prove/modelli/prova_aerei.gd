@@ -201,6 +201,29 @@ func prova_scritte_dritte() -> void:
 		m.free()
 
 
+## 22/12: fra ala e alettoni restava una fessura; sul telefono, da dietro, si vedeva una riga di puntini neri. Ora la pelle dell'ala
+## entra di qualche millimetro sotto quella della superficie mobile: due millimetri dietro alla cerniera l'ala c'è ancora
+func prova_cerniere_senza_fessura() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		var vicino: Node3D = m.get_node("Vicino") as Node3D
+		var corpo: MeshInstance3D = vicino.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var pelle: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+		for n: Node in vicino.find_children("*", "MeshInstance3D", true, false):
+			if String(n.name).get_slice("_", 0) not in ["Alettone", "Flap"]:
+				continue
+			var s: MeshInstance3D = n as MeshInstance3D
+			var a: Transform3D = _posa(m, corpo).affine_inverse() * _posa(m, s)
+			var largo: AABB = s.mesh.get_aabb()
+			var piene: int = 0
+			for k: int in 20:
+				var x: float = largo.position.x + largo.size.x * (0.05 + 0.9 * k / 19.0)
+				if not pelle.intersect_segment(a * Vector3(x, 0.5, 0.002), a * Vector3(x, -0.5, 0.002)).is_empty():
+					piene += 1
+			verifica(piene >= 17, "%s: fra ala e %s c'è una fessura (pelle continua in %d punti su 20)" % [id, s.name, piene])
+		m.free()
+
+
 ## una livrea in più è completa: da vicino, per il telefono e da lontano
 func prova_livree_in_piu() -> void:
 	for id: String in _tutti():
