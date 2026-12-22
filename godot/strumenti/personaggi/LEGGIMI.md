@@ -25,7 +25,7 @@ accelera da sola se supera 2,7 parole al secondo, il passo con cui la campagna c
 Nel testo, ` ... ` con gli spazi ai lati vale 1,3 secondi di silenzio vero.
 
 - I nomi che Kokoro legge male (Haleiwa, Ewa, Misima) hanno la pronuncia in `DETTO`, dentro `voci.py`; il sottotitolo resta giusto.
-- In giapponese c'è una sola voce maschile: `t0.92` per il capo. Controllare come legge i segni nuovi, soprattutto i numeri: 一機 è «ikki», non «ichiki».
+- In giapponese c'è una sola voce maschile: in testa al copione si dà a ognuno il suo tono (`capo=jm_kumo:0.92`, un ragazzo `jm_kumo:1.08`). Controllare come legge i segni nuovi, soprattutto i numeri: 一機 è «ikki», non «ichiki».
 - Se il programma che riascolta non capisce una battuta, rallentarla (`v0.85`) o chiedere alla campagna una frase più lunga: «Pull up! Pull up!» diventava «let collapse».
 - Un debriefing detto da chi non ha un volto è `"tipo": "voce"`: `PalcoBriefing` lascia il fondale e fa sentire la voce. Lo decide da solo chi parla (`capo` ha il volto).
 - Le otto battute `radio_…` che servono in ogni missione non sono della campagna: si scrivono a mano in `battute.json`, poi `--fai`.

@@ -87,12 +87,11 @@ def copione(missione):
     dati = MISSIONI / f'{missione}.json'
     lingua = 'ja' if dati.exists() and leggi(dati)['giocatore']['parte'] == 'giappone' else 'en'
     nuove, cambiate, _ = stato(missione)
-    cast = {battute[k.replace('.', '_')]['chi' if 'tipo' in battute[k.replace('.', '_')] else 'testo']: next(iter(battute[k.replace('.', '_')]['voci'].values()))
-            for k in testi if k not in nuove}
-    cast = {testi[k]['voce'] if k in testi else k: v for k, v in cast.items()}
+    dette = {testi[k]['voce']: battute[k.replace('.', '_')] for k in testi if k not in nuove}
+    cast = {c: ':'.join([*d['voci'].values(), *([str(d['tono'])] if 'tono' in d else [])]) for c, d in dette.items()}
     libere = [v for v in AMERICANE if v not in cast.values()]
     for c in dict.fromkeys(t['voce'] for k, t in testi.items() if k in nuove):
-        if c not in cast: cast[c] = 'jm_kumo' if lingua == 'ja' else 'am_michael' if c == 'capo' else libere.pop(0)
+        if c not in cast: cast[c] = ('jm_kumo:0.92' if c == 'capo' else 'jm_kumo') if lingua == 'ja' else 'am_michael' if c == 'capo' else libere.pop(0)
     print(f"# {missione} {lingua} {' '.join(f'{c}={v}' for c, v in cast.items())}")
     for c in cast: print(f"#   {c}: {chi.get(c, {}).get('chi', '')}; {chi.get(c, {}).get('tono', '')}")
     print('# chiave | come si recita | es | fr | de | ja | pt     (più frasi: « // »)')
@@ -122,7 +121,8 @@ def scrivi(via):
         d = {} if '.radio.' in chiave else {'tipo': 'voce'}
         if '.radio.' in chiave: d['tipo'] = 'radio'
         elif testo['voce'] == 'capo': d = {}   # ha un volto: niente «tipo», la bocca si muove
-        d |= {'testo': chiave, 'chi': testo['voce'] if 'tipo' in d else VOLTO[parte], 'voci': {lingua: cast[testo['voce']]}}
+        voce, _, tono = cast[testo['voce']].partition(':')   # jm_kumo:0.92 = la stessa voce, più grande
+        d |= {'testo': chiave, 'chi': testo['voce'] if 'tipo' in d else VOLTO[parte], 'voci': {lingua: voce}, **({'tono': float(tono)} if tono else {})}
         for x in come.split():
             m = re.fullmatch(r'([a-z]+)(-?[\d.]+)', x); d[RECITA[m[1]]] = float(m[2]) if '.' in m[2] else int(m[2])
         d['frasi'] = [{'en': f['en'], 'it': f['it'], **{l: t[i] for l, t in zip(TRADUZIONI, tradotte)}} for i, f in enumerate(suoi)]
