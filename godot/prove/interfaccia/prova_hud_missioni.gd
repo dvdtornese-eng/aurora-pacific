@@ -582,6 +582,22 @@ func prova_chi_ha_sganciato_non_e_piu_l_obiettivo() -> void:
 	uguale(Array(o.segnati(b, d, false)), [uno.id], "è a tiro: lo si può finire")
 
 
+## chi ha sganciato e poi riceve l'ordine di attaccare non se ne sta andando: in op8-s1 i due Zero tornavano addosso senza segno (22/12)
+func prova_chi_ha_sganciato_e_torna_ad_attaccare_non_se_ne_va() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g2"
+	b.prepara(Campagna.missione(&"op3-g2"), 1)
+	b.passo(ComandiVolo.new())
+	var g: GruppoMissione = b.gruppi[&"bimotori"]
+	var uno: Aereo = g.membri[0]
+	g.via = false
+	g.compito = { "tipo": "rotta" }
+	g.finito[uno.id] = true
+	verifica(Segni.se_ne_va(b, uno), "ha sganciato e torna a casa: se ne va")
+	g.compito = { "tipo": "attacca" }
+	verifica(not Segni.se_ne_va(b, uno), "ha sganciato e ora attacca: resta un bersaglio")
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
