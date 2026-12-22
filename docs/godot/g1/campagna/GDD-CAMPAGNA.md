@@ -183,7 +183,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · Spazzare il cielo | 11/6/1944 | Combattimento aereo + pattugliamento | F6F Hellcat | Combattere sopra un pavimento invisibile: sotto i seicento metri spara la contraerea di Aslito. |
 | m2 · Il giorno del tiro al bersaglio | 19/6/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Scegliere tra attaccanti alti e bassi, e affidare l'altro gruppo ai gregari con un ordine. |
-| m3 · Dove sono le portaerei | 20/6/1944 | Ricognizione | TBF Avenger | Leggere gli indizi sul mare, come la scia di una petroliera, per scegliere dove cercare. |
+| m3 · Dove sono le portaerei | 20/6/1944 | Ricognizione + scorta | F6F Hellcat | Seguire un ricognitore nemico da lontano perché ti porti a casa sua, o abbatterlo prima che parli. |
 | m4 · Accendete le luci (finale) | 20/6/1944 | Da portaerei + siluri | TBF Avenger | Appontare di notte su una flotta illuminata, senza scambiare un cacciatorpediniere per un ponte. |
 | s1 · Catapultati su Saipan | 22/6/1944 | Da portaerei + attacco a terra | P-47D Thunderbolt | Farsi catapultare con un caccia dell'esercito, posarsi sull'isola e ripartire armati per la fanteria. |
 | s2 · Le piste di Tinian | 5/7/1944 | Attacco a terra + bombardamento | P-47D Thunderbolt | Mettere i crateri nei punti giusti per spezzare una pista in tronconi inutilizzabili. |
@@ -214,7 +214,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Uomini in mare | 7/4/1945 | Ricognizione + scorta | F6F Hellcat | Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare. |
 | s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
 | g1 · Cielo di Chiba | 16/2/1945 | Intercettazione | A6M Zero | Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle. |
-| g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore nel punto in cui uscirà dalle nuvole, indicato dal gregario. |
+| g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore dove finisce la nuvola: la radio dice da dove uscirà, e chi è già lì gli arriva in coda. |
 
 <!-- fine:missioni -->
 
@@ -226,7 +226,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|
 | Combattimento aereo | 9, più 34 miste | 3 | 16 |
 | Intercettazione | 8 | 5 | 12 |
-| Scorta | 11 | 10 | 1 |
+| Scorta | 11 | 10 | 2 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |

@@ -42,7 +42,7 @@
 | scorta_est | cacciatorpediniere | 5600, -900 | 300 | 26 |
 | scorta_sud | cacciatorpediniere | 1200, 3000 | 300 | 26 |
 
-Finché manca il modello giusto: `tbd` usa `tbf`, `b26` usa `b25`, `f4f` usa `f6f`, `hagikaze` usa `fubuki`, `maikaze` usa `fubuki`.
+Finché manca il modello giusto: `b26` usa `b25`, `hagikaze` usa `fubuki`, `maikaze` usa `fubuki`.
 
 ## Come va, secondo per secondo
 
