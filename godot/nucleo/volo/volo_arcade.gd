@@ -318,6 +318,13 @@ func _copia(a: Aereo, ax: float, ay: float, az: float) -> void:
 	a.giri = clampf(_voluta / _turbo, 0.0, 1.0)
 
 
+func sposta(a: Aereo, di: Vector3) -> void:
+	px += di.x
+	py += di.y
+	pz += di.z
+	a.pos = Vector3(px, py, pz)
+
+
 ## un passo di 1/60 s con il comando di oggi: stick −100..100 (sy + = si tira) e tasti a bit. Non tocca nessun Aereo.
 func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> void:
 	passo_n += 1

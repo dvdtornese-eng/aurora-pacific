@@ -43,6 +43,8 @@ var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
 var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
+var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
 
@@ -111,6 +113,9 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		"realistica": volo_fisico = AiutiVolo.realistica()
 		"personalizzata": volo_fisico = AiutiVolo.personalizzata(volo.get("aiuti", {}))
 	_punti = _dati.get("punti", {})
+	posti.clear()
+	for nome: String in _punti:
+		posti.append(Campagna.punto(_punti[nome]))
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
@@ -486,6 +491,7 @@ func passo(c: ComandiVolo) -> void:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
 			a.muovi_carrello(DT)
+	strada.passo(self, giocatore)
 	Portaerei.passo(self)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
