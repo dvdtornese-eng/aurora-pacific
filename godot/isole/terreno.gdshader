@@ -117,9 +117,11 @@ void fragment() {
 	vec4 r2 = texture(t_rumore, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / 29.0);
 	vec2 p_sabbia = p / 5.3;
 	vec4 sab = texture(t_sabbia, p_sabbia);
-	vec3 det = texture(t_detriti, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 7.7).rgb;
-	vec3 erb = texture(t_erba, p / 9.3 + (r2.ba - 0.5) * 0.12).rgb;
+	sab.rgb = da_foto(sab.rgb);
+	vec3 det = da_foto(texture(t_detriti, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 7.7).rgb);
+	vec3 erb = da_foto(texture(t_erba, p / 9.3 + (r2.ba - 0.5) * 0.12).rgb);
 	vec4 mac = texture(t_macchia, mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * p / 21.0 + (r2.rg - 0.5) * 0.1);
+	mac.rgb = da_foto(mac.rgb);
 
 	float costa = (m.r - 0.5) * 128.0;        // metri dalla riva, positivi a terra
 	float strada = (m.b - 0.5) * 8.0;         // metri dentro strade e spiazzi (fra -4 e 4)
@@ -341,12 +343,12 @@ void fragment() {
 	float ao = mix(1.0, 0.60 + 0.40 * mac.a, w_macchia * (1.0 - w_strada) * (1.0 - sotto) * (1.0 - alta));
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = col * ao;
+	ALBEDO = al_motore(col * ao);
 	ROUGHNESS = ruvido;
 	// la macchia con il sole basso si schiarisce alla luce del cielo (dall'alto no: ci pensa già la foschia)
 	float schiarita = mix(1.0, schiarita_fogliame(aria_sole_vero().y, 3.2), w_macchia * (1.0 - w_spiaggia) * (1.0 - w_strada)
 			* (1.0 - smoothstep(1500.0, 4500.0, dist)));
-	EMISSION = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	EMISSION = al_motore(col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao);
 	FOG = v_aria;
 }
 

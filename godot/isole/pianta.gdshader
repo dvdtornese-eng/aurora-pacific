@@ -81,12 +81,14 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(foto, UV);
+	t.rgb = da_foto(t.rgb);
+	vec3 verde_suo = da_foto(tinta);
 	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
 	float verde = smoothstep(0.96, 1.12, t.g / max(t.r, 0.004));
-	vec3 foglie = tinta * clamp(lum * 9.0, 0.45, 1.9);
+	vec3 foglie = verde_suo * clamp(lum * 9.0, 0.45, 1.9);
 	vec3 col;
 	if (piena) {
-		col = tinta * clamp(lum * 5.0 + 0.2, 0.5, 1.4);
+		col = verde_suo * clamp(lum * 5.0 + 0.2, 0.5, 1.4);
 		col *= 0.8 + 0.4 * alto;
 	} else if (cartoncino) {
 		ALPHA = t.a;
@@ -112,15 +114,16 @@ void fragment() {
 		col = t.rgb * COLOR.rgb;
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
-	ALBEDO = col * ao;
+	ALBEDO = al_motore(col * ao);
 	ROUGHNESS = 0.95;
 	float schiarita = piena ? 1.0 : schiarita_fogliame(aria_sole_vero().y, 1.0);
-	EMISSION = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 * schiarita + sole_colore * 0.02
+	vec3 riempie = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 * schiarita + sole_colore * 0.02
 			+ ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 	if (casuarina || cartoncino) {
 		// controluce l'ombra propria e quelle degli altri rami la farebbero nera: il cielo passa fra gli aghi
-		EMISSION *= 1.9;
+		riempie *= 1.9;
 	}
+	EMISSION = al_motore(riempie);
 	FOG = v_aria;
 }
 

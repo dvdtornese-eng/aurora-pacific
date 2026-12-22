@@ -88,7 +88,7 @@ void fragment() {
 	float pix = max(length(fwidth(p)), 0.05);
 
 	vec2 uv = (p - area.xy) / area.zw;
-	vec3 col = texture(albedo, uv).rgb;
+	vec3 col = da_foto(texture(albedo, uv).rgb);
 	vec4 m = texture(maschere, uv);
 	vec3 nb = texture(normali, uv_quote(p)).rgb;
 	vec3 n = leggi_normale(nb.rg);
@@ -237,9 +237,9 @@ void fragment() {
 	float ao = 1.0 - 0.18 * (1.0 - ombra_monti);
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = col;
+	ALBEDO = al_motore(col);
 	ROUGHNESS = ruvido;
-	EMISSION = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	EMISSION = al_motore(col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao);
 	FOG = v_aria;
 }
 

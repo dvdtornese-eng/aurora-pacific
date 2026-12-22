@@ -62,8 +62,11 @@ func scrivi(voce: String, valore: Variant) -> void:
 	cambiata.emit(StringName(voce.get_slice("/", 0)), StringName(voce.get_slice("/", 1)))
 
 
-## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer
+## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer. Nel browser c'è un renderer solo
+## (Compatibility), quindi un profilo solo: gli altri chiedono effetti che lì non esistono
 func profilo_grafico() -> ProfiloGrafico:
+	if OS.has_feature("web"):
+		return load("res://profili/web.tres") as ProfiloGrafico
 	var nome: String = leggi("grafica/profilo")
 	if nome == "auto":
 		nome = "mobile" if Schermo.e_telefono() else "high"

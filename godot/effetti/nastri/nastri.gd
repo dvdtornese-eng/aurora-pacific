@@ -97,7 +97,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var posti: int = SEGMENTI_MOBILE if p.renderer == &"mobile" else SEGMENTI_ALTI
+	var posti: int = SEGMENTI_MOBILE if p.renderer != &"forward_plus" else SEGMENTI_ALTI
 	_passo_k = 1.0 / sqrt(clampf(p.particelle_densita, 0.35, 1.0))
 	if posti != _posti:
 		_posti = posti
