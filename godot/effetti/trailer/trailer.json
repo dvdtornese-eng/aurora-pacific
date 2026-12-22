@@ -30,7 +30,7 @@
     { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [-16, 0.5, 12], "ritardo": 0.25 }
    ],
    "camera": { "chi": 1, "telaio": "aereo", "dagli_occhi": true, "da": [[0, [1.92, 0.2, 0.0]], [1.8, [1.72, 0.22, -0.62]]], "guarda": [0, -0.06, -0.1], "campo": 24, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
-   "camera_in_piedi": { "campo": 34 },
+   "camera_in_piedi": { "guarda": [0, -0.06, 0.0], "campo": 34 },
    "se_opaco": {
     "si_vede": "Il muso, l'elica e l'ala a gabbiano del nostro caccia, nella luce bassa del sole. Comincia a inclinarsi.",
     "si_gira": "Agganciata davanti all'ala destra, si inclina con lui e scivola indietro; dietro, il gregario.",
