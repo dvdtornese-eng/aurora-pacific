@@ -96,7 +96,20 @@ async function foto(p) {
   }));
 }
 
+/** Le misure in una tabella leggibile anche nel diario di GitHub. */
+function riassunto() {
+  if (!fs.existsSync(USCITE)) return;
+  const righe = fs.readdirSync(USCITE, { recursive: true }).filter((f) => path.basename(f) === 'rapporto.json').sort().flatMap((f) => {
+    const r = leggiJson(path.join(USCITE, f));
+    const d = r.dispositivo;
+    return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
+      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate · ${t.triangoli} triangoli · video ${t.memoria_video_mb} MB · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
+  });
+  if (righe.length) console.log(`\nMisure\n${righe.join('\n')}\n`);
+}
+
 function giudica() {
+  riassunto();
   const a = nodo('prestazioni/valuta.mjs', '--uscite', USCITE, '--json', path.join(RESOCONTO, 'esito-prestazioni.json'));
   const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(QUI, 'riferimenti'), '--rapporto', RESOCONTO, ...(op.approva ? ['--approva'] : []));
   console.log(`\nResoconto: ${path.relative(process.cwd(), path.join(RESOCONTO, 'index.html'))}`);

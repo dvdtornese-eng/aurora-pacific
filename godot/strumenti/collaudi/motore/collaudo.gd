@@ -137,7 +137,9 @@ func _tappa(t: Dictionary, formato: String) -> void:
 			OS.delay_msec(20)
 			picco = maxf(picco, _senti())
 	var esito: Dictionary = {"nome": t["nome"], "foto": null}
-	if t.get("foto", true):
+	if not t.get("foto", true):
+		esito["senza_foto"] = true   # lo ha scelto il piano: non è una foto mancata
+	else:
 		await RenderingServer.frame_post_draw
 		var immagine: Image = get_viewport().get_texture().get_image()
 		if immagine == null or immagine.is_empty():

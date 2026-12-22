@@ -141,6 +141,8 @@ prova('senza riferimento → nuova, codice 0; con --nuove-vietate 1', () => {
   assert.equal(confronta({ ...g, nuoveVietate: true }).codice, 1);
 });
 prova('zero foto → codice 2', () => assert.equal(confronta(giro({})).codice, 2));
+prova('zero foto perché il piano le esclude → codice 0', () => assert.equal(confronta(giro({}, {}, {}, { tappe: [{ nome: 'volo', foto: null, senza_foto: true }] })).codice, 0));
+prova('zero foto senza che il piano lo dica → codice 2', () => assert.equal(confronta(giro({}, {}, {}, { tappe: [{ nome: 'volo', foto: null }] })).codice, 2));
 prova('cartella delle uscite vuota → codice 2', () => {
   const vuota = join(base, 'vuota');
   mkdirSync(vuota);

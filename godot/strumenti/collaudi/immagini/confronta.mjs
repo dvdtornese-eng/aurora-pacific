@@ -269,6 +269,7 @@ export function confronta({ uscite, riferimenti, approva = false, nuoveVietate =
   const foto = [];
   const problemi = []; // { testo, grave }: grave = non si è potuto lavorare
   let dichiarate = 0;
+  let esentate = 0; // tappe che il piano ha escluso dalle foto con «foto»: false
   const fatti = new Set();
   const piattaforme = new Set();
 
@@ -295,6 +296,7 @@ export function confronta({ uscite, riferimenti, approva = false, nuoveVietate =
         problemi.push({ testo: `${chiave}: tappa con nome vuoto, doppio o non ammesso «${nome}»`, grave: true });
         continue;
       }
+      if (tappa.senza_foto === true) esentate++;
       if (!tappa.foto) continue;
       viste.add(nome);
       dichiarate++;
@@ -397,7 +399,8 @@ export function confronta({ uscite, riferimenti, approva = false, nuoveVietate =
   for (const v of foto) conteggi[v.esito]++;
   const falliti = approva ? ['mancante', 'rotta'] : ['cambiata', 'mancante', 'rotta', ...(nuoveVietate ? ['nuova'] : [])];
   let codice = falliti.some((e) => conteggi[e]) || problemi.length ? 1 : 0;
-  if (!dichiarate) problemi.push({ testo: 'Nessuna foto da controllare', grave: true });
+  if (!dichiarate && esentate) console.log(`Nessuna foto: il piano le ha escluse in tutte le ${esentate} tappe`);
+  else if (!dichiarate) problemi.push({ testo: 'Nessuna foto da controllare', grave: true });
   if (problemi.some((p) => p.grave)) codice = 2;
 
   const risultato = { codice, conteggi, foto, problemi: problemi.map((p) => p.testo), approvate, approva };

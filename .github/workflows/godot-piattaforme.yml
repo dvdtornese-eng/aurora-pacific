@@ -292,3 +292,40 @@ jobs:
             godot-prove/resoconto/
             emulatore.log
           retention-days: 7
+
+  resoconto:
+    name: Resoconto di tutte le piattaforme
+    needs: [serve, mac, windows, simulatore, android, iphone-vero]
+    if: ${{ !cancelled() && needs.serve.outputs.si == 'si' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: prova-*
+          merge-multiple: true
+          path: godot-prove
+      - name: Tutte le foto e le misure in una pagina sola
+        run: rm -rf godot-prove/resoconto && node $STRUMENTI/collauda.mjs giudica
+      - name: Foglio delle foto (piccolo, anche nel diario)
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          cd godot-prove/uscite
+          find . -name '*.png' ! -name 'diario*' | sort > /tmp/foto.txt; cat /tmp/foto.txt
+          montage -label '%d/%t' @/tmp/foto.txt -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg
+          echo INIZIO-FOGLIO; base64 -w 160 ../resoconto/foglio.jpg; echo FINE-FOGLIO
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: resoconto
+          path: |
+            godot-prove/uscite/
+            godot-prove/resoconto/
+          retention-days: 14
+      - name: Tutte le piattaforme sono partite?
+        if: ${{ !cancelled() && contains(needs.*.result, 'failure') }}
+        run: |
+          echo "Almeno una piattaforma è rossa: vedi i lavori sopra"
+          exit 1

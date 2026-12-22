@@ -55,6 +55,10 @@ File `prova_*.gd` nel progetto, che estendono una classe con `errori: Array[Stri
 Ognuno scrive **solo** nella propria cartella. Motore, `collauda.mjs`, `piattaforme/`, `godot-prove/banco/` e workflow: coordinatore del thread. Niente commit dagli agenti: li fa il coordinatore.
 Nel cloud ci sono 4 processori divisi con altri: un solo Godot per agente alla volta, comandi sotto il minuto dove si può.
 
+## Tappe senza foto
+
+`"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.
+
 ## Suono
 
 Nel piano una tappa può chiedere `"suono": true` (si deve sentire qualcosa) oppure un numero, il picco minimo in decibel: `"suono": -8` nella tappa degli spari distingue la mitraglia dal rumore del mare. Il motore registra ciò che esce dal canale finale, quindi sente anche i suoni brevi partiti durante un fotogramma lento.
