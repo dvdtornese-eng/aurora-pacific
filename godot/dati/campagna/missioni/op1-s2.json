@@ -54,18 +54,18 @@
  ],
 
  "obiettivi": [
-  { "id": "nave", "genere": "principale", "testo": "op1-s2.obiettivo.nave",
+  { "id": "nave", "genere": "principale", "testo": "op1-s2.obiettivo.nave", "segna": ["nell", "capofila", {"cosa": "cresta", "dopo": "vai_tu", "fino": "onda"}],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "cariche_b", "secondi": 2 },
     { "tipo": "vivi", "gruppo": "capofila", "al_massimo": 0 },
     { "tipo": "attivi", "gruppo": "nell", "al_massimo": 0 },
     { "tipo": "ordigni", "gruppo": "nell", "al_massimo": 0 } ] },
    "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 3 } },
-  { "id": "scia", "genere": "dinamico", "testo": "op1-s2.obiettivo.scia",
+  { "id": "scia", "genere": "dinamico", "testo": "op1-s2.obiettivo.scia", "segna": ["periscopio"],
    "quando": { "tipo": "dopo", "innesco": "mccall", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "passa_2", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "siluri", "secondi": 0 } },
-  { "id": "seconda", "genere": "dinamico", "testo": "op1-s2.obiettivo.seconda",
+  { "id": "seconda", "genere": "dinamico", "testo": "op1-s2.obiettivo.seconda", "segna": ["ritorno"],
    "quando": { "tipo": "dopo", "innesco": "blue", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "passa_b", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "siluri_b", "secondi": 0 } }

@@ -74,7 +74,7 @@
  ],
 
  "obiettivi": [
-  { "id": "bomba", "genere": "principale", "testo": "op3-m3.obiettivo.bomba",
+  { "id": "bomba", "genere": "principale", "testo": "op3-m3.obiettivo.bomba", "segna": ["kaga"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
     { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sopra_m": 15500 },
@@ -84,13 +84,13 @@
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "finite", "secondi": 4 },
     { "tipo": "dopo", "innesco": "tardi", "secondi": 3 } ] } },
-  { "id": "secondo", "genere": "dinamico", "testo": "op3-m3.obiettivo.secondo",
+  { "id": "secondo", "genere": "dinamico", "testo": "op3-m3.obiettivo.secondo", "segna": ["kaga"],
    "quando": { "tipo": "dopo", "innesco": "mancata", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "finite", "secondi": 0 },
     { "tipo": "dopo", "innesco": "tardi", "secondi": 0 } ] } },
-  { "id": "stringiti", "genere": "dinamico", "testo": "op3-m3.obiettivo.stringiti",
+  { "id": "stringiti", "genere": "dinamico", "testo": "op3-m3.obiettivo.stringiti", "segna": ["compagni"],
    "quando": { "tipo": "dopo", "innesco": "ritrovo", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "fuoco_incrociato", "secondi": 0 },
    "fallisce": { "tipo": "una", "di": [

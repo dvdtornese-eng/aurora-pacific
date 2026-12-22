@@ -39,9 +39,9 @@
   {"id": "fuoco_yamaura", "parte": "giappone", "nave": "yamaura", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05}
  ],
  "obiettivi": [
-  {"id": "convoglio", "genere": "principale", "testo": "op4-g2.obiettivo.convoglio", "riesce": {"tipo": "dopo", "innesco": "avanti", "secondi": 1}, "fallisce": {"tipo": "vivi", "gruppo": ["shinanogawa", "arizona", "nako", "hirokawa", "kinugawa", "yamatsuki", "yamaura"], "al_massimo": 3}},
-  {"id": "soccorsi", "genere": "dinamico", "testo": "op4-g2.obiettivo.soccorsi", "quando": {"tipo": "dopo", "innesco": "due_gruppi", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "soccorsi_salvi", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "relitto_colpito", "secondi": 0}},
-  {"id": "ultimo", "genere": "dinamico", "testo": "op4-g2.obiettivo.ultimo", "quando": {"tipo": "dopo", "innesco": "uno_solo", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "ultimo_giu", "secondi": 0}, "fallisce": {"tipo": "evento", "evento": "SGANCIO", "chi": "solo", "almeno": 1}}
+  {"id": "convoglio", "genere": "principale", "testo": "op4-g2.obiettivo.convoglio", "segna": ["picchia", "vivi", "relitto", "dal_sole", "solo"], "riesce": {"tipo": "dopo", "innesco": "avanti", "secondi": 1}, "fallisce": {"tipo": "vivi", "gruppo": ["shinanogawa", "arizona", "nako", "hirokawa", "kinugawa", "yamatsuki", "yamaura"], "al_massimo": 3}},
+  {"id": "soccorsi", "genere": "dinamico", "testo": "op4-g2.obiettivo.soccorsi", "segna": ["relitto"], "quando": {"tipo": "dopo", "innesco": "due_gruppi", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "soccorsi_salvi", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "relitto_colpito", "secondi": 0}},
+  {"id": "ultimo", "genere": "dinamico", "testo": "op4-g2.obiettivo.ultimo", "segna": ["solo"], "quando": {"tipo": "dopo", "innesco": "uno_solo", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "ultimo_giu", "secondi": 0}, "fallisce": {"tipo": "evento", "evento": "SGANCIO", "chi": "solo", "almeno": 1}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "convoglio", "stato": "riuscito"}, "attesa_s": 33},
