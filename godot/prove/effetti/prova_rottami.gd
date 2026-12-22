@@ -147,6 +147,7 @@ func prova_ogni_pezzo_perso_parte_da_un_posto_vero() -> void:
 			e.svuota()               # i feriti seguiti insieme sono 64: qui gli aerei sono di più
 			_viste.erase(id)
 			v.queue_free()
+		e.danni.svuota()          # i posti dei feriti sono 64: in battaglia li libera chi cade, qui nessuno
 
 
 func prova_chi_perde_l_ala_resta_senza() -> void:

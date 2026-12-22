@@ -9,11 +9,12 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12, 'op9-m2': 16, 'op9-m4': 20 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12, 'op9-m2': 16, 'op9-m4': 20, 'op8-m4': 20 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38', 'pb4y', 'b29'];   // chi può perderne uno e restare in volo
 const NAVE_NASCOSTA = 15;   // da questo formato una nave nemica può restare senza segno, anche sulla carta, finché qualcuno non la trova
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
+const CATAPULTA = 14;   // da questo formato un aereo può cominciare agganciato alla catapulta di prua («catapulta»)
 const FILA = 19;   // da questo formato ci sono le bombe col paracadutino, che si lasciano a file
 const FERMI = 10;   // da questo formato un gruppo può restare parcheggiato sul ponte («fermi»), anche verso prua
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
@@ -68,6 +69,9 @@ export const daFermare = c => !c ? [] : [
 const allontanarsi = c => !c ? [] : [
   ...(c.tipo === 'distanza' && c.a === 'giocatore' && c.sopra_m !== undefined ? [c] : []),
   ...(Array.isArray(c.di) ? c.di.flatMap(allontanarsi) : [])];
+
+/** la condizione di sconfitta contiene «di quel gruppo non resta nessuno» */
+const siPerdeCon = (c, gruppo) => c?.tipo === 'vivi' ? c.al_massimo === 0 && [c.gruppo].flat().includes(gruppo) : (c?.di instanceof Array ? c.di : []).some(d => siPerdeCon(d, gruppo));
 
 /** Tutti gli errori di una missione: campi sconosciuti o mancanti, riferimenti a cose che non esistono, luoghi impossibili, testi. */
 // 22/12, op6-g2: l'ultima ondata doveva arrivare vicino alla città, ma chi giocava bene l'aveva già abbattuta, e la missione non finiva più.
@@ -176,7 +180,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
     else if (g.sul_ponte) {
-      const { nave, posto, lato = 0, fermi } = g.sul_ponte, quanti = g.quanti ?? 1;
+      const { nave, posto, lato = 0, fermi, catapulta } = g.sul_ponte, quanti = g.quanti ?? 1;
       if (lato && m.formato < 8) no(dove, '«lato» c\'è dal formato 8');
       if (!(Math.abs(lato) <= 6)) no(dove, 'sul ponte ci si sposta di lato al massimo di 6 metri');
       if (m.formato < 6) no(dove, '«sul_ponte» c\'è dal formato 6');
@@ -185,9 +189,15 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (g.accanto || g.rotta !== undefined) no(dove, 'chi parte dal ponte non ha «accanto» né «rotta»: è in fila sulla nave');
       if (fermi !== undefined && (fermi !== true || id === 'giocatore')) no(dove, '«fermi» è vero oppure non c\'è, e non vale per il giocatore');
       if (fermi && m.formato < FERMI) no(dove, `«fermi» c'è dal formato ${FERMI}`);
+      if (catapulta !== undefined) {
+        if (m.formato < CATAPULTA) no(dove, `«catapulta» c'è dal formato ${CATAPULTA}, la missione dichiara il ${m.formato}`);
+        if (catapulta !== true || quanti > 1 || posto !== undefined || g.sul_ponte.lato !== undefined || fermi) no(dove, 'sulla catapulta sta un aereo solo, senza «posto», «lato» né «fermi»');
+        if (!g.in_attesa) { const k = `${nave} catapulta`; if (occupati.has(k)) no(dove, 'la catapulta è già presa'); occupati.add(k); }
+        if ([...gruppi.values()].some(x => x.sul_ponte?.fermi && x.sul_ponte.nave === nave && x.sul_ponte.posto < 0)) no(dove, 'davanti alla catapulta è parcheggiato qualcuno');
+      }
       const primo = fermi ? -VERSO_PRUA : 0;
-      if (!Number.isInteger(posto) || posto < primo || posto + quanti > POSTI) no(dove, `sul ponte ci sono i posti da ${primo} a ${POSTI - 1}`);
-      for (let i = 0; i < quanti; i++) { const k = `${nave} ${posto + i}`; if (occupati.has(k)) no(dove, `il posto ${posto + i} è già preso`); occupati.add(k); }
+      if (!catapulta) if (!Number.isInteger(posto) || posto < primo || posto + quanti > POSTI) no(dove, `sul ponte ci sono i posti da ${primo} a ${POSTI - 1}`);
+      if (!catapulta) for (let i = 0; i < quanti; i++) { const k = `${nave} ${posto + i}`; if (occupati.has(k)) no(dove, `il posto ${posto + i} è già preso`); occupati.add(k); }
     }
     else if (!g.accanto || !gruppi.get(g.accanto.a)?.pos || !terna(g.accanto.scarto)) no(dove, 'manca il punto di partenza');
     if (g.pos && io.pos && piano(g.pos, io.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
@@ -217,6 +227,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (n.visto_come !== undefined && !(n.visto_come === 'niente' && n.parte !== m.giocatore.parte)) no(dove, '«visto_come» di una nave può essere solo niente, e solo per una nemica');
     if (n.visto_come && m.formato < NAVE_NASCOSTA) no(dove, `una nave con «visto_come» si può dal formato ${NAVE_NASCOSTA}, la missione dichiara il ${m.formato}`);
     if (!!n.visto_come !== trovata) no(dove, '«visto_come» e l\'azione «riconosci» vanno insieme');
+    if (n.insegna !== undefined && !(/^[A-Z][A-Z .]{1,13}$/.test(n.insegna) && m.formato >= VERSIONE['op8-m4'])) no(dove, `«insegna» è il nome vero della nave, in maiuscolo e fino a 14 lettere, dal formato ${VERSIONE['op8-m4']}`);
     if (n.esplode !== undefined && (n.esplode !== true || !n.resiste)) no(dove, '«esplode» è vero oppure non c\'è, e vuole «resiste»');
     if (n.esplode && m.formato < RIMBALZO) no(dove, `«esplode» c'è dal formato ${RIMBALZO}, la missione dichiara il ${m.formato}`);
     voce('compiti', n.compito, dove, true);
@@ -289,6 +300,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (!o.poi) no(`obiettivo ${o.id}`, `si riesce lontano da «${c.b}»: serve «poi» con la strada per andarsene`);
       if ((o.segna ?? []).some(x => (x.cosa ?? x) === c.b && !x.fino && !x.col_carico)) no(`obiettivo ${o.id}`, `«${c.b}» resta segnato anche quando bisogna allontanarsene`);
     }
+    // il segno di casa non deve portare via chi gioca da chi deve coprire (22/12, op8-m3: finita la conta delle navi portava a 14 km dall'Avenger)
+    const segnate = new Set(m.obiettivi.flatMap(q => q.segna ?? []).map(x => x.cosa ?? x));
+    if (o.genere === 'principale') for (const x of o.poi ?? []) if (x.casa && !segnate.has(x.cosa)) for (const g of m.gruppi)
+      if (g.parte === m.giocatore.parte && siPerdeCon(o.fallisce, g.id) && !segnate.has(g.id)) no(`obiettivo ${o.id}`, `si perde se cade «${g.id}», ma il segno porta a «${x.cosa}» e su «${g.id}» non va mai: serve in «segna»`);
   }
   for (const x of troppoPresto(m)) no('esito', `chi abbatte «${x.gruppo}» prima che si avvicini non finisce mai la missione (${x.strada}): serve anche il caso «vivi al_massimo 0»`);
   for (const k of ['vittoria', 'sconfitta']) { voce('condizioni', m.esito[k].se, k); if (!(m.esito[k].attesa_s >= 0)) no(k, 'manca l\'attesa'); }
@@ -324,7 +339,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   uguale('stella.2', scheda.stelle[0]); uguale('stella.3', scheda.stelle[1]);
   if (testi.testi[`${m.id}.titolo`]?.en !== scheda.titolo_en) no('testi', 'titolo inglese diverso da campagna.json');
   if (m.giocatore.tipo !== scheda.aereo) no('giocatore', `vola ${m.giocatore.tipo}, la scheda dice ${scheda.aereo}`);
-  if (/^nessuno/.test(scheda.carico) && (m.giocatore.carico || JSON.stringify(m).includes('"a_terra"'))) no('giocatore', 'missione d\'aria: niente carichi e niente atterraggio');
+  if (/^nessuno/.test(scheda.carico) && (m.giocatore.carico || (scheda.tipo !== 'portaerei' && JSON.stringify(m).includes('"a_terra"')))) no('giocatore', 'missione d\'aria: niente carichi e niente atterraggio');
   if (!/^nessuno/.test(scheda.carico) && !m.giocatore.carico) no('giocatore', 'missione d\'attacco senza carico');
   const fonti = new Set(operazione.fonti.filter(f => f.aperta).map(f => f.id));
   for (const s of m.storici) {

@@ -6,8 +6,8 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "pb4y", "b29", "tbf", "b5n", "p38"]        ## fatti con strumenti/modelli/monta_pezzi.py
-const APPESI_ALLA_PANCIA: Array[String] = ["p47"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38", "g4m", "j2m", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const APPESI_ALLA_PANCIA: Array[String] = ["p47", "j2m"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
 const TEXTURE_PIENA: float = 0.3        ## parte della texture coperta dalla pelle
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
@@ -380,26 +380,36 @@ func prova_carrello() -> void:
 		v.queue_free()
 
 
-## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
-func prova_carrello_chiuso_dentro_la_pianta() -> void:
+## 22/12: da chiuso il portello dell'F6F pendeva 13 centimetri sotto l'ala, davanti, e se ne vedeva l'interno. Ogni punto del portello si
+## confronta con la pelle rivolta in giù che gli sta attorno
+func prova_portelli_a_filo() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
 		v.disegna(1.0, 0.03)
-		if not v.scheda.grezza.has("carrello"):
-			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
-			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
-			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
-			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
-				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
-				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
-				for i: int in range(0, facce.size(), 3):
-					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
-					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
-							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
-					if not dentro:
-						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
-			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
-			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
+		var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		for n: Node in v.find_children("Portello_*", "MeshInstance3D", true, false):
+			var punti: PackedVector3Array = _posa(v, n) * ((n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			var zona: AABB = AABB(punti[0], Vector3.ZERO)
+			for p: Vector3 in punti:
+				zona = zona.expand(p)
+			# i portelli larghi (il ruotino del B-29) in mezzo hanno solo il cielo del vano: si guarda fino al bordo più vicino
+			var attorno: float = maxf(0.25, minf(zona.size.x, zona.size.z) + 0.1)
+			zona = zona.grow(attorno)
+			var a: Array = corpo.mesh.surface_get_arrays(0)
+			var dove: Transform3D = _posa(v, corpo)
+			var pelle: PackedVector3Array = PackedVector3Array()
+			for i: int in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+				if (a[Mesh.ARRAY_NORMAL][i] as Vector3).y < -0.85 and zona.has_point(dove * (a[Mesh.ARRAY_VERTEX][i] as Vector3)):
+					pelle.append(dove * (a[Mesh.ARRAY_VERTEX][i] as Vector3))
+			var peggio: float = 0.0
+			for p: Vector3 in punti:
+				var bassa: float = INF
+				for q: Vector3 in pelle:                    # la più bassa lì attorno: il cielo del vano sta sopra e non conta
+					if Vector2(p.x - q.x, p.z - q.z).length() < attorno:
+						bassa = minf(bassa, q.y)
+				peggio = maxf(peggio, bassa - p.y if bassa != INF else 0.0)
+			nota("%s: %s sporge al più di %.2f m" % [id, n.name, peggio])
+			verifica(peggio < 0.06, "%s: chiuso, %s pende %.2f m sotto la pelle" % [id, n.name, peggio])
 		v.queue_free()
 
 
@@ -470,7 +480,11 @@ func prova_portelli_non_pendono() -> void:
 					continue
 				if v.find_children(gamba, "MeshInstance3D", true, false).is_empty():
 					gamba = gamba.trim_suffix("_dx").trim_suffix("_sx")          # il ruotino del B-29: due portelli per una gamba sola
-				verifica(tornato or _scatola(v, nome).grow(0.06).intersects(_scatola(v, gamba)), "%s: a carrello giù «%s» pende lontano dalla gamba" % [id, nome])
+				var vicini: AABB = _scatola(v, gamba)
+				var asta: String = gamba.insert(gamba.find("_"), "_gamba")        # chi ha ruota e gamba in due nodi (F6F): Carrello_gamba_dx
+				if v.find_child(asta, true, false) != null:
+					vicini = vicini.merge(_scatola(v, asta))
+				verifica(tornato or _scatola(v, nome).grow(0.06).intersects(vicini), "%s: a carrello giù «%s» pende lontano dalla gamba" % [id, nome])
 		v.queue_free()
 
 
@@ -677,6 +691,18 @@ func prova_ritocchi_applicati() -> void:
 			continue
 		var ricetta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(via))
 		for voce: Dictionary in ricetta.get("ritocchi_pelle", []):
+			if voce["fai"] == "liscia":
+				_liscia(id, voce)
+				continue
+			if voce["fai"] == "fondo":
+				var c: Vector3 = Vector3(voce["centro"][0], voce["centro"][1], voce["sezioni"][1])
+				_chiuso(id, AABB(c, Vector3.ZERO).grow(0.002))
+				continue
+			if voce["fai"] == "tappo":
+				var t: Array = voce["scatola"]
+				var mezzo: Vector3 = Vector3((t[0][0] + t[0][1]) / 2.0, t[1][0], (t[2][0] + t[2][1]) / 2.0)
+				_chiuso(id, AABB(mezzo, Vector3(0.0, t[1][1] - t[1][0], 0.0)).grow(0.002))
+				continue
 			var spiana: bool = voce["fai"] == "spiana"
 			var file: String = "%s%s/%s_%s.webp" % [CARTELLA, id, id, "normali" if spiana else "colore"]
 			var img: Image = Image.load_from_file(ProjectSettings.globalize_path(file))
@@ -689,12 +715,51 @@ func prova_ritocchi_applicati() -> void:
 				for c: Color in qui:
 					storti += 1 if Vector2(c.r - 0.5, c.g - 0.5).length() > 0.1 else 0
 				verifica(storti <= qui.size() / 50, "%s: ammaccatura sulla pelle in %s, %d punti su %d" % [id, voce["scatola"], storti, qui.size()])
+			elif voce["fai"] == "vernicia":
+				var dato: Color = Color.html(voce["colore"])
+				var visto: Color = _medio(qui)
+				verifica(maxf(absf(visto.r - dato.r), maxf(absf(visto.g - dato.g), absf(visto.b - dato.b))) < 0.08, "%s: in %s c'è %s invece della vernice %s" % [id, voce["scatola"], visto.to_html(false), voce["colore"]])
 			else:
 				var fonte: Array[Color] = _colori_in(id, img, voce, Vector3(da[0], da[1], da[2]))
 				var a: Color = _medio(qui)
 				var b: Color = _medio(fonte)
 				var scarto: float = maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
 				verifica(scarto < 0.03, "%s: macchia di un altro colore in %s, scarto %.3f" % [id, voce["scatola"], scarto])
+
+
+## la luce sui piani mobili segue la forma: un alettone tagliato dall'ala aveva normali prese dalla faccia di taglio e sembrava ammaccato (F6F)
+func _liscia(id: String, voce: Dictionary) -> void:
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+		if String(n.name).get_slice("_", 0) not in voce["nodi"]:
+			continue
+		var a: Array = (n as MeshInstance3D).mesh.surface_get_arrays(0)
+		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var luce: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var tutta: float = 0.0
+		var storta: float = 0.0
+		for i: int in range(0, ind.size(), 3):
+			var fuori: Vector3 = (p[ind[i + 2]] - p[ind[i]]).cross(p[ind[i + 1]] - p[ind[i]])
+			tutta += fuori.length()
+			for k: int in 3:
+				if luce[ind[i + k]].dot(fuori.normalized()) < cos(deg_to_rad(float(voce.get("angolo", 35.0)) + 5.0)):
+					storta += fuori.length()
+					break
+		verifica(storta < tutta * 0.03, "%s: su %s la luce non segue la forma nel %.0f%% della pelle" % [id, n.name, 100.0 * storta / tutta])
+	m.free()
+
+
+## le toppe della fusoliera ci sono: senza il fondo si vede il cielo dalla presa d'aria (P-51), senza il tappo un buco davanti alla gamba (F6F)
+func _chiuso(id: String, dove: AABB) -> void:
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	var mesh: Mesh = (m.get_node("Vicino").find_child("Corpo", true, false) as MeshInstance3D).mesh
+	var trovati: int = 0
+	for s: int in mesh.get_surface_count():
+		for p: Vector3 in mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			trovati += 1 if dove.has_point(p) else 0
+	m.free()
+	verifica(trovati > 0, "%s: manca la toppa in %s" % [id, dove.get_center()])
 
 
 func _medio(colori: Array[Color]) -> Color:
@@ -712,32 +777,46 @@ func _colori_in(id: String, img: Image, voce: Dictionary, da: Vector3) -> Array[
 	var v: Array = voce.get("verso", [0.0, 0.0, 0.0])
 	var verso: Vector3 = Vector3(v[0], v[1], v[2]).normalized()
 	var colori: Array[Color] = []
+	var stringe: Dictionary = voce.get("affusola", {})
 	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
-	var corpo: MeshInstance3D = m.get_node("Vicino").find_child("Corpo", true, false)
-	var a: Array = corpo.mesh.surface_get_arrays(0)
-	var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
-	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	for i: int in range(0, ind.size(), 3):
-		var t: Array[Vector3] = [p[ind[i]], p[ind[i + 1]], p[ind[i + 2]]]
-		var minimo: Vector3 = t[0].min(t[1]).min(t[2])
-		var massimo: Vector3 = t[0].max(t[1]).max(t[2])
-		if massimo.x < basso.x or minimo.x > alto.x or massimo.y < basso.y or minimo.y > alto.y or massimo.z < basso.z or minimo.z > alto.z:
+	for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+		if (n as MeshInstance3D).mesh.surface_get_material(0).resource_name != "vernice":
 			continue
-		var fuori: Vector3 = (t[2] - t[0]).cross(t[1] - t[0])
-		if verso != Vector3.ZERO and fuori.normalized().dot(verso) < 0.5:
-			continue
-		var passi: int = clampi(ceili(sqrt(fuori.length()) / 0.02), 1, 60)
-		for h: int in passi:
-			for k: int in passi - h:
-				var x: float = (h + 0.33) / passi
-				var y: float = (k + 0.33) / passi
-				var q: Vector3 = t[0] * (1.0 - x - y) + t[1] * x + t[2] * y
-				if q.clamp(basso, alto) == q:
-					var w: Vector2 = uv[ind[i]] * (1.0 - x - y) + uv[ind[i + 1]] * x + uv[ind[i + 2]] * y
-					colori.append(img.get_pixel(clampi(int(w.x * img.get_width()), 0, img.get_width() - 1), clampi(int(w.y * img.get_height()), 0, img.get_height() - 1)))
+		var a: Array = (n as MeshInstance3D).mesh.surface_get_arrays(0)
+		var qui: Vector3 = (n as Node3D).position                  # solo spostato, non girato: come fa ritocca.py
+		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for i: int in range(0, ind.size(), 3):
+			var t: Array[Vector3] = [p[ind[i]] + qui, p[ind[i + 1]] + qui, p[ind[i + 2]] + qui]
+			var minimo: Vector3 = t[0].min(t[1]).min(t[2])
+			var massimo: Vector3 = t[0].max(t[1]).max(t[2])
+			if massimo.x < basso.x or minimo.x > alto.x or massimo.y < basso.y or minimo.y > alto.y or massimo.z < basso.z or minimo.z > alto.z:
+				continue
+			var fuori: Vector3 = (t[2] - t[0]).cross(t[1] - t[0])
+			if verso != Vector3.ZERO and fuori.normalized().dot(verso) < 0.5:
+				continue
+			var passi: int = clampi(ceili(sqrt(fuori.length()) / 0.02), 1, 60)
+			for h: int in passi:
+				for k: int in passi - h:
+					var x: float = (h + 0.33) / passi
+					var y: float = (k + 0.33) / passi
+					var q: Vector3 = t[0] * (1.0 - x - y) + t[1] * x + t[2] * y
+					if q.clamp(basso, alto) == q and (stringe.is_empty() or absf(q.x) <= alto.x * _lungo_z(stringe, q.z) - 0.01):
+						var w: Vector2 = uv[ind[i]] * (1.0 - x - y) + uv[ind[i + 1]] * x + uv[ind[i + 2]] * y
+						colori.append(img.get_pixel(clampi(int(w.x * img.get_width()), 0, img.get_width() - 1), clampi(int(w.y * img.get_height()), 0, img.get_height() - 1)))
 	m.free()
 	return colori
+
+
+## «affusola» della ricetta: quanto è larga la scatola a questa z
+func _lungo_z(stringe: Dictionary, z: float) -> float:
+	var zz: Array = stringe["z"]
+	var kk: Array = stringe["k"]
+	for i: int in range(1, zz.size()):
+		if z < zz[i]:
+			return lerpf(kk[i - 1], kk[i], clampf(inverse_lerp(zz[i - 1], zz[i], z), 0.0, 1.0))
+	return kk[-1]
 
 
 ## Un'isola storta lunga quanto la texture rimpicciolisce tutte le altre: i file sono da 4096 ma i pannelli si vedono sfocati (TBF, 22/12)
@@ -758,6 +837,36 @@ func prova_texture_piena() -> void:
 		m.free()
 		nota("%s: texture piena al %d%%" % [id, roundi(piena * 100.0)])
 		verifica(piena > TEXTURE_PIENA, "%s: la texture è piena solo al %d%%, il minimo è %d%%" % [id, roundi(piena * 100.0), roundi(TEXTURE_PIENA * 100.0)])
+
+
+## marconista, osservatore e mitragliere siedono dove dice la scheda: «equipaggio» guarda avanti, «mitragliere» indietro
+func prova_equipaggio_a_bordo() -> void:
+	for id: String in _tutti():
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		var avanti: int = s.punti.get(&"equipaggio", []).size()
+		var dietro: int = s.punti.get(&"mitragliere", []).size()
+		if avanti + dietro == 0:
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var chi: Array[Node] = v.find_children("*", "PilotaInCabina", false, false)
+		uguale(chi.size(), avanti + dietro + 1, "%s: pilota ed equipaggio a bordo" % id)
+		var girati: int = 0
+		for p: Node in chi:
+			var n: Node3D = p as Node3D
+			girati += 1 if (n.basis * Vector3.FORWARD).z > 0.5 else 0
+			for q: Node in chi:
+				verifica(p == q or n.position.distance_to((q as Node3D).position) > 0.6, "%s: due persone nello stesso posto" % id)
+		uguale(girati, dietro, "%s: i mitraglieri guardano indietro" % id)
+		v.free()
+
+
+## chi ha un tettuccio di vetro vero non ha finestrini dipinti: sull'Avenger erano riquadri scuri sui montanti
+func prova_niente_vetri_dipinti() -> void:
+	for id: String in DA_PEZZI:
+		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/modelli/ricette/%s.json" % id))
+		var livree: Array = (r.get("livree", {}) as Dictionary).values() + [r["livrea"]]
+		for l: Dictionary in livree:
+			verifica(not l.has("vetri"), "%s: la livrea ridipinge i vetri («vetri» nella ricetta) sopra quelli veri" % id)
 
 
 func prova_occlusione_chiara() -> void:

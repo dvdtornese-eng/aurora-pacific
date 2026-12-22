@@ -10,10 +10,6 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   categoria   «nave» per un idrovolante che sta sull'acqua (os2u): lo zero è sul pelo dell'acqua e la cartella è mezzi/navi/
   origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni e pianta (vedi forma.py),
               stacca: true = dove cambia il materiale il pezzo si divide (cabina e vetri cuciti alla fusoliera)
-  innesti     due forme: [{"file", "origine", "scatola", "facce", "sposta", "gira"}] un pezzo solo; [{"file", "origine", "nome", "volte", "pezzi": [{"scatola", "facce", "materiale"}]}]: pezzi presi da un altro originale (la cabina che questo non
-              ha), nelle misure della ricetta di quello; "volte": [{"scala", "perno", "sposta"}] dove si posano, una copia per voce. I loro materiali
-              si chiamano «nome materiale»: così «pezzi» li riconosce. Il file sta accanto all'originale o nella cartella --innesti
-  stacca      [parte del nome di un materiale]: le sue facce diventano isole a parte (la cupola di una torretta saldata alla sua lamiera)
   origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni e pianta (vedi forma.py),
               "orienta": true se i materiali del file sono a due facce (helijah): il davanti si sceglie qui; "trasparenti": parte del nome dei vetri;
               "stacca": true se pelle, vetri e cabina sono cuciti insieme: i pezzi si dividono anche dove cambia il materiale
@@ -50,8 +46,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   cerniere    nodo → {"asse": "x"|"y", "a", "b"} se la misura automatica (naso tondo del pezzo) non va
   carrello    nodo → {"perno", "chiuso": {"piega", "lato", "torsione"} in gradi, "gamba": direzione, "sposta": metri quando è chiuso, "tempi", "sparisce",
               "figlio_di": nodo da cui pende e con cui si muove, stesso perno (la gamba della ruota, che chiusa sparisce)}
-  elica       centro, raggio, pale, verso, specchio; «opposte»: quella di sinistra gira al contrario (P-38); «gruppo» di partenza si chiama Elica.
-              Quadrimotori: "fuori" = il centro dei motori esterni, nodo Elica_3 (e Elica_4)
+  elica       centro, raggio, pale, verso, specchio; «opposte»: quella di sinistra gira al contrario (P-38); «gruppo» di partenza si chiama Elica
   fodera      [{"gruppo", "scatola", "colore", "dentro": m, "triangoli", "fino_a": [gruppi], "liscia": giri, "salto": m}]: il guscio visto da dentro (cabina, cofani, vani):
               nel gioco le facce hanno un lato solo. «fino_a»: il bordo dell'apertura si liscia e sale a toccare il primo di quei gruppi che trova entro «salto» (rotaia del tettuccio)
               "asse": [x, y] = la mezzeria del guscio: si sposta verso di lei, senza i risvolti che la guardano già
@@ -156,32 +151,6 @@ def innesta(o, cartella, e):
         a, b = P.B(e['gira']['a']), P.B(e['gira']['b']); m = m @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(e['gira']['gradi']), 4, b - a) @ Matrix.Translation(-a)
     n.data.transform(m); B.di(f"innesto da {e['file']}: {len(presi)} isole, {len(n.data.polygons)} facce")
     return B.fondi([o, n], 'Originale')
-
-
-def innesta_gruppo(o, cartella, g):
-    """i pezzi scelti di un altro originale, in posa sul nostro: niente forme nuove, sono i suoi"""
-    dove = next(iter(sorted(cartella.rglob(g['file']))), None)
-    if not dove:
-        raise SystemExit(f"innesti: {g['file']} non c'è in {cartella}")
-    altro = apri(dove, g, False); z = Grezzo(altro); nomi = [m.name for m in altro.data.materials]; presi = np.zeros(len(z.quante), bool)
-    for i in range(len(z.quante)):
-        suoi = [nomi[m] for m in np.unique(z.mat[z.isola == i])]
-        presi[i] = any(all(s[0] <= a and b <= s[1] for a, b, s in zip(z.giu[i], z.su[i], q['scatola'])) and ('facce' not in q or q['facce'][0] <= z.quante[i] <= q['facce'][1])
-                       and ('materiale' not in q or all(re.search(q['materiale'], n) for n in suoi)) for q in g['pezzi'])
-    if not presi.any():
-        raise SystemExit(f"innesti: in {g['file']} le scatole non prendono nessun pezzo")
-    bm = bmesh.new(); bm.from_mesh(altro.data); bm.faces.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[f for f, i in zip(bm.faces, z.isola) if not presi[i]], context='FACES'); bm.to_mesh(altro.data); bm.free()
-    usati = np.unique(z.mat[presi[z.isola]])
-    for i, m in enumerate(altro.data.materials):
-        m.name = f"{g['nome']} {m.name}" if i in usati else m.name
-    B.di(f"innesto da {g['file']}: {presi.sum()} pezzi, {len(altro.data.polygons)} triangoli")
-    copie = []
-    for v in g.get('volte', [{}]):
-        c = P.copia(altro, 'innesto'); k = v.get('scala', [1, 1, 1]); p = P.B(v.get('perno', [0, 0, 0]))
-        c.data.transform(Matrix.Translation(p + P.B(v.get('sposta', [0, 0, 0]))) @ Matrix.Diagonal((k[0], k[2], k[1], 1)) @ Matrix.Translation(-p)); copie.append(c)
-    P.butta(altro)
-    return B.fondi([o, *copie], 'Originale')
 
 
 def apri(file, r, primo=True):
@@ -645,8 +614,12 @@ def distacca(o, pianta, lato, nome):
     bmesh.ops.triangulate(bm, faces=bm.faces); bm.faces.ensure_lookup_table(); albero = BVHTree.FromBMesh(bm)
 
     def coperta(c):                                             # la pelle dell'ala guarda in su: il soffitto di un vano che la buca di un pelo non conta
-        n = albero.ray_cast(c + Vector((0, 0, .0015)), Vector((0, 0, 1)))[1]
-        return n is not None and n.z > 0
+        for _ in range(8):                                      # sopra la pelle di sotto ci può essere un secondo foglio: si passa oltre
+            p, n, _, _ = albero.ray_cast(c + Vector((0, 0, .0015)), Vector((0, 0, 1)))
+            if p is None or n.z > 0:
+                return p is not None
+            c = p
+        return False
     suo = {f.index for f in bm.faces if dentro(f.calc_center_median()) and coperta(f.calc_center_median())}
     bm.to_mesh(o.data); bm.free(); flap = P.copia(o, nome)
     for ob, tiene in ((o, False), (flap, True)):
@@ -718,6 +691,24 @@ def riduci(alto, quanti):
     if quanti < n:
         P.scegli([b]); m = b.modifiers.new('r', 'DECIMATE'); m.ratio = quanti / n; m.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='r')
     return b
+
+
+def briciole(o, nodo):
+    """un'ala ridotta lascia in punta scaglie staccate: con flap, alettoni e timoni girerebbero nel vuoto (prova_cerniere_dentro_la_pelle)"""
+    lungo = 2 if nodo == 'Timone' else 0; bm = bmesh.new(); bm.from_mesh(o.data); viste, isole = set(), []
+    for v in bm.verts:
+        if v in viste: continue
+        giro, isola = [v], []
+        while giro:
+            q = giro.pop()
+            if q in viste: continue
+            viste.add(q); isola.append(q); giro += [e.other_vert(q) for e in q.link_edges]
+        isole.append(isola)
+    misura = lambda vv, asse: max(v.co[asse] for v in vv) - min(v.co[asse] for v in vv)
+    tutta = [v for v in bm.verts]; intera = {a: misura(tutta, a) for a in (lungo, 1)}
+    via = [v for i in isole for v in i if misura(i, lungo) < intera[lungo] * .12 and misura(i, 1) < intera[1] * .5]
+    if via and len(via) < len(tutta) / 2: bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(o.data)
+    bm.free()
 
 
 def luci(alto, basso):
@@ -928,9 +919,8 @@ def main():
         raise SystemExit('la livrea ha «vetri» ma il modello ha i vetri veri: togliere la voce')
     o = apri(a.originale, r)
     for e in r.get('innesti', []):
-        o = (innesta_gruppo if 'pezzi' in e else innesta)(o, Path(a.innesti or Path(a.originale).parent), e)
-    prepara_materiali(o, r); nomi = [m.name for m in P.MATERIALI]
-    z = Grezzo(o, [i for i, n in enumerate(nomi) if any(s in n for s in r.get('stacca', []))]); P.butta(o)
+        o = innesta(o, Path(a.innesti or Path(a.originale).parent), e)
+    prepara_materiali(o, r); z = Grezzo(o); nomi = [m.name for m in P.MATERIALI]; P.butta(o)
     if a.fino == 'elenco':
         elenca(z, nomi); return
     preso = riconosci(z, r, nomi)
@@ -1049,6 +1039,7 @@ def main():
             if quanti is None:
                 raise SystemExit(f'triangoli: manca il gruppo {k} ({len(ob.data.polygons)} facce)')
             bassi.setdefault(n, {})[k] = riduci(ob, quanti)
+            if n.split('_')[0] in ('Alettone', 'Flap', 'Equilibratore', 'Timone'): briciole(bassi[n][k], n.split('_')[0])
     for g, ob in segni.items():                                 # solo sul modello che si copia, non su quello che si vede
         for k in next(v['sopra'] for v in r['pezzi'] if v.get('nodo') == 'Segni' and v['gruppo'] == g):
             for n in pezzi:

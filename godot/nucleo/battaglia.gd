@@ -359,6 +359,7 @@ func carica(a: Aereo, carico: StringName) -> void:
 		_carichi[a.id].fill(una)
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0])
+	a.portati.assign(_carichi[a.id])
 	a.ritardate = Ordigno.RITARDATI.has(carico)
 	a.frenate = Ordigno.FRENATE.has(carico)
 
@@ -406,6 +407,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
 	n.visto_come = StringName(d.get("visto_come", ""))
+	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)

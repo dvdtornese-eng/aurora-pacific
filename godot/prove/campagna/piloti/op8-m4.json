@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "sganciato", "alt": "ritorno", "fai": "silura", "su": ["hiyo"], "anticipa": true},
+  {"finche": "ritorno", "fai": "vai", "dove": "via", "quota": 60},
+  {"finche": "due_file", "fai": "vai", "dove": "flotta", "quota": 400},
+  {"finche": "occupato", "fai": "vai", "dove": "belleau", "quota": 260},
+  {"finche": "segnato", "alt": "ruote", "fai": "vai", "dove": "canotto", "quota": 180},
+  {"finche": "ruote", "fai": "vai", "dove": "lexington", "quota": 260},
+  {"fai": "atterra", "su": "lexington"}
+ ]
+}

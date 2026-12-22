@@ -43,7 +43,7 @@ func _ready() -> void:
 	HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
 	KitMenu.punto_finto = HudVolo.punto_prova
 	var id: StringName = StringName(_opzioni.get("missione", "dogfight"))
-	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3")), "carico": "si" if _opzioni.has("razzi") else "pulito"}
+	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3")), "carico": "si" if _opzioni.has("razzi") or _opzioni.has("carico") else "pulito"}
 	if _opzioni.has("giorno"):
 		scelte["giorno"] = _opzioni["giorno"]
 	var dati: Dictionary = Modi.missione(id, scelte) if Modi.ha(id) else Campagna.missione(id)
