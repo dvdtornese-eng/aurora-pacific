@@ -1,0 +1,126 @@
+{
+ "_come_si_legge": "Quale file fa quale suono. Per cambiare un suono: file nuovo in suoni/ con un nome suo (OGG, oppure nome.wav) e la sua riga in suoni/RISORSE.json, poi il nome qui; lo script prepara_suoni.py tocca solo i file che ha fatto lui. db = guadagno, db_var e tono_var = variazione a caso, unit = distanza di riferimento in metri (oltre si dimezza ogni raddoppio), max = oltre non si sente, priorita = chi resta quando le voci finiscono (0..100), insieme = quante copie al massimo, pausa = secondi minimi fra due partenze, anello = si ripete.",
+ "cartella": "res://audio/suoni/",
+ "tetto_voci": { "mobile": 32, "low": 32, "altri": 56 },
+ "kill_cam_mondo_db": -9.0,
+ "radio_abbassa_db": -10.0,
+  "voce_db": 2.0,
+
+ "suoni": {
+  "mia_mg50": { "file": ["mg50"], "bus": "Armi", "db": -9, "priorita": 92, "anello": true, "_cadenza": "12,5 colpi/s [DA VERIFICARE]" },
+  "mia_mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -10, "priorita": 80, "insieme": 2 },
+  "mia_mg77": { "file": ["mg77"], "bus": "Armi", "db": -8, "priorita": 92, "anello": true, "_cadenza": "15 colpi/s [DA VERIFICARE]" },
+  "mia_mg77_coda": { "file": ["mg77_coda"], "bus": "Armi", "db": -7, "priorita": 80, "insieme": 2 },
+  "mia_cannone20": { "file": ["cannone20"], "bus": "Armi", "db": -8, "priorita": 93, "anello": true, "_cadenza": "8 colpi/s [DA VERIFICARE]" },
+  "mia_cannone20_coda": { "file": ["cannone20_coda"], "bus": "Armi", "db": -6, "priorita": 80, "insieme": 2 },
+  "mg50": { "file": ["mg50"], "bus": "Armi", "db": -5, "unit": 60, "max": 2500, "priorita": 55, "anello": true },
+  "mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -3, "unit": 60, "max": 2500, "priorita": 40, "insieme": 3 },
+  "mg77": { "file": ["mg77"], "bus": "Armi", "db": -4, "unit": 60, "max": 2500, "priorita": 55, "anello": true },
+  "mg77_coda": { "file": ["mg77_coda"], "bus": "Armi", "db": -2, "unit": 60, "max": 2500, "priorita": 40, "insieme": 3 },
+  "cannone20": { "file": ["cannone20"], "bus": "Armi", "db": -2, "unit": 80, "max": 3500, "priorita": 57, "anello": true },
+  "cannone20_coda": { "file": ["cannone20_coda"], "bus": "Armi", "db": -2, "unit": 80, "max": 3500, "priorita": 40, "insieme": 3 },
+
+  "lamiera_mia": { "file": ["lamiera1", "lamiera2", "lamiera3"], "bus": "Effetti", "db": -5, "db_var": 2, "tono_var": 0.08, "priorita": 88, "insieme": 3, "pausa": 0.07 },
+  "lamiera": { "file": ["lamiera1", "lamiera2", "lamiera3"], "bus": "Effetti", "db": -1, "db_var": 2, "tono_var": 0.1, "unit": 60, "max": 1500, "priorita": 62, "insieme": 3, "pausa": 0.06 },
+  "acqua": { "file": ["acqua1", "acqua2", "acqua3"], "bus": "Effetti", "db": -5, "db_var": 2, "tono_var": 0.12, "unit": 40, "max": 900, "priorita": 30, "insieme": 4, "pausa": 0.06 },
+  "terra": { "file": ["terra1", "terra2"], "bus": "Effetti", "db": -4, "db_var": 2, "tono_var": 0.12, "unit": 40, "max": 900, "priorita": 30, "insieme": 3, "pausa": 0.07 },
+  "tuffo": { "file": ["tuffo_grande"], "bus": "Effetti", "db": -1, "tono_var": 0.08, "unit": 140, "max": 3500, "priorita": 60, "insieme": 3 },
+  "esplosione": { "file": ["esplosione1", "esplosione2"], "bus": "Effetti", "db": -2, "tono_var": 0.07, "unit": 220, "max": 6000, "priorita": 75, "insieme": 5 },
+  "esplosione_lontana": { "file": ["lontana1", "lontana2"], "bus": "Effetti", "db": -2, "tono_var": 0.07, "unit": 600, "max": 12000, "priorita": 50, "insieme": 4 },
+  "esplosione_mia": { "file": ["esplosione2"], "bus": "Effetti", "db": -1, "priorita": 98, "insieme": 2 },
+  "flak": { "file": ["flak1", "flak2"], "bus": "Effetti", "db": -4, "db_var": 1.5, "tono_var": 0.1, "unit": 120, "max": 5000, "priorita": 52, "insieme": 5, "pausa": 0.08 },
+  "strappo": { "file": ["strappo1", "strappo2"], "bus": "Effetti", "db": -1, "tono_var": 0.08, "unit": 80, "max": 2500, "priorita": 68, "insieme": 3 },
+  "strappo_mio": { "file": ["strappo1", "strappo2"], "bus": "Effetti", "db": -2, "priorita": 96, "insieme": 2 },
+  "schianto_mio": { "file": ["tuffo_grande"], "bus": "Effetti", "db": 0, "priorita": 97, "insieme": 1 },
+  "cannone_navale": { "file": ["cannone_navale"], "bus": "Effetti", "db": -1, "tono_var": 0.06, "unit": 250, "max": 9000, "priorita": 58, "insieme": 4, "pausa": 0.1 },
+  "sirena": { "file": ["sirena"], "bus": "Ambiente", "db": -6, "unit": 250, "max": 6000, "priorita": 64, "insieme": 1 },
+  "sgancio": { "file": ["aggancio"], "bus": "Effetti", "db": -6, "tono_var": 0.05, "unit": 20, "max": 300, "priorita": 45, "insieme": 2 },
+  "sgancio_mio": { "file": ["aggancio"], "bus": "Effetti", "db": -5, "priorita": 85, "insieme": 2 },
+  "aggancio_mio": { "file": ["aggancio"], "bus": "Effetti", "db": -1, "priorita": 85, "insieme": 1 },
+  "tocco": { "file": ["terra1"], "bus": "Effetti", "db": -4, "unit": 30, "max": 500, "priorita": 45, "insieme": 2 },
+  "tocco_mio": { "file": ["terra2"], "bus": "Effetti", "db": -3, "priorita": 86, "insieme": 2 },
+  "motore_rotto": { "file": ["motore_rotto"], "bus": "Motori", "db": -4, "tono_var": 0.06, "unit": 70, "max": 2000, "priorita": 48, "insieme": 2 },
+  "motore_rotto_mio": { "file": ["motore_rotto"], "bus": "Motori", "db": -3, "priorita": 99, "insieme": 1 },
+
+  "vento": { "file": ["vento"], "bus": "Ambiente", "db": -11, "priorita": 90, "anello": true },
+  "mare": { "file": ["mare"], "bus": "Ambiente", "db": -11, "priorita": 34, "anello": true },
+  "vibrazione": { "file": ["vibrazione"], "bus": "Ambiente", "db": -5, "priorita": 89, "anello": true },
+  "picchiata": { "file": ["picchiata"], "bus": "Ambiente", "db": -9, "priorita": 86, "anello": true },
+  "cabina": { "file": ["cabina"], "bus": "Ambiente", "db": -17, "priorita": 70, "anello": true },
+  "fuoco_mio": { "file": ["fuoco"], "bus": "Effetti", "db": -8, "priorita": 87, "anello": true },
+  "fuoco": { "file": ["fuoco"], "bus": "Effetti", "db": -6, "unit": 40, "max": 700, "priorita": 33, "anello": true, "insieme": 3 },
+
+  "squelch_apri": { "file": ["squelch_apri"], "bus": "Voci", "db": -5, "priorita": 100, "insieme": 1 },
+  "squelch_chiudi": { "file": ["squelch_chiudi"], "bus": "Voci", "db": -5, "priorita": 100, "insieme": 1 },
+  "fruscio": { "file": ["fruscio"], "bus": "Voci", "db": -5, "priorita": 100, "anello": true },
+
+  "ui_clic": { "file": ["ui_clic"], "bus": "Interfaccia", "db": -4, "tono_var": 0.04 },
+  "ui_conferma": { "file": ["ui_conferma"], "bus": "Interfaccia", "db": -4 },
+  "ui_indietro": { "file": ["ui_indietro"], "bus": "Interfaccia", "db": -4 },
+  "ui_errore": { "file": ["ui_errore"], "bus": "Interfaccia", "db": -4 }
+ },
+
+ "eventi": {
+  "SPARO": { "speciale": "raffica" },
+  "SCOPPIO_FLAK": { "suoni": ["flak"] },
+  "COLPO_AEREO": { "suoni": ["lamiera"], "su_di_me": ["lamiera_mia"] },
+  "COLPO_NAVE": { "suoni": ["lamiera"] },
+  "COLPO_MARE": { "suoni": ["acqua"] },
+  "COLPO_TERRA": { "suoni": ["terra"] },
+  "PEZZO_PERSO": { "suoni": ["strappo"], "su_di_me": ["strappo_mio"] },
+  "INCENDIO": { "speciale": "incendio" },
+  "MOTORE_FERMO": { "speciale": "motore_fermo" },
+  "ABBATTUTO": { "speciale": "motore_fermo" },
+  "ESPLOSIONE": { "suoni": ["esplosione"], "lontano": ["esplosione_lontana"], "da_metri": 600, "su_di_me": ["esplosione_mia"] },
+  "SCHIANTO_MARE": { "suoni": ["tuffo", "strappo"], "su_di_me": ["schianto_mio", "strappo_mio"] },
+  "SCHIANTO_TERRA": { "suoni": ["esplosione", "strappo"], "lontano": ["esplosione_lontana"], "da_metri": 600, "su_di_me": ["esplosione_mia", "strappo_mio"] },
+  "COLLISIONE": { "suoni": ["strappo"], "su_di_me": ["strappo_mio"] },
+  "SGANCIO": { "suoni": ["sgancio"], "su_di_me": ["sgancio_mio"] },
+  "SCOPPIO_BOMBA": { "suoni": ["esplosione"], "lontano": ["esplosione_lontana"], "da_metri": 800, "per_nome": { "mare": ["tuffo", "esplosione"] } },
+  "SILURO_IN_ACQUA": { "suoni": ["tuffo"] },
+  "SILURO_A_SEGNO": { "suoni": ["esplosione", "tuffo"], "lontano": ["esplosione_lontana"], "da_metri": 800 },
+  "SALVA_NAVE": { "suoni": ["cannone_navale"] },
+  "NAVE_COLPITA": { "suoni": ["strappo"] },
+  "NAVE_AFFONDA": { "suoni": ["sirena"] },
+  "TOCCO": { "suoni": ["tocco"], "su_di_me": ["tocco_mio"], "per_nome": { "mare": ["acqua"] } },
+  "AGGANCIO": { "suoni": ["sgancio"], "su_di_me": ["aggancio_mio"] },
+  "RADIO": { "speciale": "radio" },
+  "FINE": { "speciale": "fine" }
+ },
+ "eventi_muti": {
+  "FUMO": "il fumo non fa rumore",
+  "PARACADUTE": "si vede soltanto",
+  "DECOLLO": "lo racconta già il motore",
+  "ORDINE": "l'ordine si sente alla radio (evento RADIO)",
+  "OBIETTIVO": "lo mostra l'interfaccia",
+  "FASE": "la annuncia la radio"
+ },
+
+ "armi": {
+  "_come_si_legge": "Il nome dell'arma (evento SPARO) è riconosciuto dal primo pezzo di testo che contiene; altrimenti conta la squadra di chi spara (0 Giappone, 1 USA). tenuta = secondi senza SPARO dopo i quali la raffica finisce.",
+  "tenuta": 0.16,
+  "riconosci": [["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
+  "per_squadra": ["mg77", "mg50"]
+ },
+
+ "motori": {
+  "_come_si_legge": "Due strati per famiglia (giri bassi e alti), con la versione da dentro l'abitacolo. tono = altezza al minimo e al massimo. I radiali sono timbri DERIVATI dalle registrazioni, in attesa di registrazioni vere.",
+  "famiglie": {
+   "radiale": { "file": "motore_radiale", "tono_basso": [0.8, 1.3], "tono_alto": [0.75, 1.12], "db": -8, "db_altri": -5, "unit": 45, "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "sbd", "b25", "b17", "b29", "t28", "sb2c"] },
+   "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.8, 1.25], "tono_alto": [0.78, 1.15], "db": -11, "db_altri": -7, "unit": 45, "aerei": ["a6m", "zero", "b5n", "d3a", "g3m", "g4m", "j2m", "n1k", "ki43", "jfight", "shinden"] },
+   "linea": { "file": "motore_linea", "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -8, "db_altri": -5, "unit": 45, "aerei": ["p51", "p40", "p38", "spitfire", "ki61"] }
+  },
+  "per_squadra": ["radiale_giapponese", "radiale"]
+ },
+
+ "musica": {
+  "_come_si_legge": "Brani di Kevin MacLeod (CC BY 4.0, credito obbligatorio nel gioco). I cambi aspettano la battuta. bpm stimati [DA VERIFICARE a orecchio].",
+  "db": -12,
+  "stati": {
+   "calma": { "file": "musica_calma", "bpm": 103, "anello": true, "brano": "Americana" },
+   "ingaggio": { "file": "musica_ingaggio", "bpm": 102, "anello": true, "brano": "At Launch" },
+   "vittoria": { "file": "musica_vittoria", "bpm": 64, "anello": false, "brano": "Thaxted" },
+   "sconfitta": { "file": "musica_sconfitta", "bpm": 58, "anello": false, "brano": "Thaxted" }
+  }
+ }
+}

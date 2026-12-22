@@ -1,0 +1,152 @@
+# Misure sui WAV registrati da misura.sh.  uso: python3 -I analizza.py cartella_esiti [ascolto.mp3]
+#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza
+import json
+import re
+import subprocess
+import sys
+
+import numpy as np
+
+DIR = sys.argv[1]
+SR = 48000
+C = 343.0
+rossi = []
+
+
+def carica(nome):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{DIR}/{nome}.wav', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
+                       capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).astype(np.float64)
+
+
+def tratto(x, da, a):
+    return x[int(da * SR):int(a * SR)]
+
+
+def giudica(bene, testo):
+    print(('  VERDE  ' if bene else '  ROSSO  ') + testo)
+    if not bene:
+        rossi.append(testo)
+
+
+def ebur(nome, da=None, a=None):
+    taglio = [] if da is None else ['-ss', str(da), '-to', str(a)]
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *taglio, '-i', f'{DIR}/{nome}.wav', '-af', 'ebur128=peak=true',
+                        '-f', 'null', '-'], capture_output=True, text=True).stderr
+    fine = r[r.rindex('Summary:'):]
+    lufs = float(re.search(r'I:\s+(-?[\d.]+) LUFS', fine).group(1))
+    picco = float(re.search(r'Peak:\s+(-?[\d.]+|-inf) dBFS', fine).group(1))
+    return lufs, picco
+
+
+def volume(solo_picco=False):
+    if solo_picco:
+        lufs, picco = ebur('caos')
+        giudica(picco <= -1.0, f'caos: picco vero {picco:.1f} dBTP (max -1)')
+        return
+    for nome in ('demo', 'caos'):
+        lufs, picco = ebur(nome)
+        giudica(picco <= -1.0, f'{nome}: picco vero {picco:.1f} dBTP (max -1); {lufs:.1f} LUFS su tutto')
+    # il combattimento: dall'ingaggio all'esplosione dello Zero
+    lufs, picco = ebur('demo', 18, 37)
+    giudica(-20 <= lufs <= -14, f'combattimento (18-37 s): {lufs:.1f} LUFS (fra -20 e -14)')
+    calmo, _ = ebur('demo', 0, 13)
+    print(f'         volo calmo (0-13 s): {calmo:.1f} LUFS; caos (30 aerei): {ebur("caos")[0]:.1f} LUFS')
+
+
+def frequenza(y):
+    s = np.log(np.abs(np.fft.rfft(y * np.hanning(len(y)), 1 << 19)) + 1e-12)
+    i = int(np.argmax(s))
+    d = 0.5 * (s[i - 1] - s[i + 1]) / (s[i - 1] - 2 * s[i] + s[i + 1])
+    return (i + d) * SR / (1 << 19)
+
+
+def doppler():
+    # lo Zero: x = -600 + 150 t, a 40 m di lato e circa 13 davanti all'ascolto (la camera sta 13 m dietro al giocatore)
+    x = carica('doppler')
+
+    def atteso(da, a):
+        t = np.linspace(da, a, 400)
+        te = t.copy()
+        for _ in range(30):     # istante in cui è partito il suono che arriva in t
+            px = -600 + 150 * te + 13.0
+            te = t - np.sqrt(px ** 2 + 40.0 ** 2 + 3.4 ** 2) / C
+        px = -600 + 150 * te + 13.0
+        r = np.sqrt(px ** 2 + 40.0 ** 2 + 3.4 ** 2)
+        return float(np.mean(440 * 0.95 * C / (C + 150 * px / r)))    # 0,95: il tono del motore a metà giri
+    prima, dopo = frequenza(tratto(x, 1.0, 2.0)), frequenza(tratto(x, 7.0, 8.0))
+    ap, ad = atteso(1.0, 2.0), atteso(7.0, 8.0)
+    err = (prima / dopo) / (ap / ad) - 1
+    giudica(abs(err) < 0.02, f'Doppler: tono di 440 Hz a 150 m/s -> {prima:.0f} Hz in arrivo (attesi {ap:.0f}), {dopo:.0f} Hz '
+            f'in uscita (attesi {ad:.0f}); errore sul rapporto {err * 100:+.2f}% (max 2%)')
+
+
+def radio():
+    x = carica('radio')
+
+    def liv(da, a):
+        v = []
+        for t in np.arange(da, a, 0.05):
+            y = tratto(x, t, t + 0.05)
+            s = np.fft.rfft(y * np.hanning(len(y)))
+            f = np.fft.rfftfreq(len(y), 1 / SR)
+            v.append(20 * np.log10(np.abs(s[(f > 7900) & (f < 8100)]).max() / len(y) + 1e-12))
+        return float(np.median(v))
+    base = liv(0.5, 1.8)
+    sotto = base - liv(2.4, 5.4)
+    dopo = base - liv(6.8, 7.8)
+    voce = tratto(x, 2.4, 5.4)
+    s = np.abs(np.fft.rfft(voce)) ** 2
+    f = np.fft.rfftfreq(len(voce), 1 / SR)
+    banda = lambda a, b: s[(f >= a) & (f < b)].sum()
+    fuori = 10 * np.log10((banda(30, 250) + banda(4500, 7500)) / banda(400, 2900))
+    giudica(sotto >= 8 and abs(dopo) < 0.5, f'radio: il mondo scende di {sotto:.1f} dB mentre parla (almeno 8) e torna a {dopo:+.2f} dB')
+    giudica(fuori < -12, f'radio: fuori dalla banda della voce (sotto 250 Hz e fra 4,5 e 7,5 kHz) resta {fuori:.1f} dB (sotto -12)')
+
+
+def ritardo():
+    y = np.abs(carica('ritardo'))
+    i = int(np.argmax(y > y.max() * 0.03))
+    # un fotogramma per l'evento, uno per il lettore 3D
+    giudica(abs(i / SR - 3.0) < 0.05, f'ritardo: scoppio a 686 m all\'istante 1,00 s, si sente a {i / SR:.3f} s (attesi 3,00)')
+
+
+def cadenza():
+    y = tratto(carica('cadenza'), 0.9, 2.95)
+    h = 48
+    e = np.array([np.abs(y[i:i + h * 4]).max() for i in range(0, len(y) - h * 4, h)])
+    salita = np.maximum(e[4:] - e[:-4], 0)
+    ist = []
+    for i in np.argsort(salita)[::-1]:
+        if salita[i] < 0.3 * np.percentile(salita, 99.5):
+            break
+        if all(abs(i - j) > 55 for j in ist):
+            ist.append(i)
+    d = np.diff(np.sort(ist)) * h / SR * 1000
+    giudica(22 <= len(ist) <= 27 and abs(np.median(d) - 80) < 3 and d.max() < 100 and d.min() > 60,
+            f'raffica .50: {len(ist)} colpi in 2 s (25 attesi), intervallo mediano {np.median(d):.1f} ms (80), min {d.min():.0f}, max {d.max():.0f}')
+
+
+if len(sys.argv) > 3 and sys.argv[2] == '--solo':
+    volume(True) if sys.argv[3] == 'volume' else globals()[sys.argv[3]]()
+    sys.exit(1 if rossi else 0)
+
+for prova in (volume, doppler, radio, ritardo, cadenza):
+    prova()
+
+if len(sys.argv) > 2:
+    mp3 = sys.argv[2]
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{DIR}/demo.wav', '-c:a', 'libmp3lame', '-b:a', '160k', mp3], check=True)
+    esito = json.loads(re.search(r'ESITO (\{.*\})', open(f'{DIR}/demo.log', encoding='utf-8').read()).group(1))
+    with open(re.sub(r'\.mp3$', '', mp3) + '.txt', 'w', encoding='utf-8') as f:
+        f.write('Aurora Pacific 3D: ascolto del modulo audio (registrato dal motore di gioco, partita a copione).\n'
+                'Nessuno lo ha ascoltato: è controllato solo con le misure.\n\n')
+        for quando, che in esito['minutaggi']:
+            f.write(f'{int(quando // 60)}:{int(quando % 60):02d}  {che}\n')
+        f.write('\nLe voci sono le battute in inglese del filmato d\'apertura del gioco web (Kokoro-82M, Apache 2.0).\n'
+                'Musica: Kevin MacLeod (incompetech.com), "Americana", "At Launch", "Thaxted" (CC BY 4.0, tagliati e '
+                'regolati in volume). Suoni: Freesound (CC0).\n')
+    print('ascolto:', mp3)
+
+print('MISURE VERDI' if not rossi else f'MISURE ROSSE: {len(rossi)}')
+sys.exit(1 if rossi else 0)
