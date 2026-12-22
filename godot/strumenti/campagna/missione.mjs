@@ -9,8 +9,9 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12, 'op9-m2': 16, 'op10-m3': 16 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12, 'op9-m2': 16, 'op10-m3': 16 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
+const NAVE_NASCOSTA = 15;   // da questo formato una nave nemica può restare senza segno, anche sulla carta, finché qualcuno non la trova
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
 const FERMI = 10;   // da questo formato un gruppo può restare parcheggiato sul ponte («fermi»), anche verso prua
@@ -82,6 +83,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     // il salto dentro una missione: dove si riapre, con che tempo, che cosa si legge sul nero (un testo senza voce)
     area: v => v && terna([...(v.centro ?? []), v.raggio_m]) && numero(v.tetto_m) && Object.keys(v).length === 3, scritta: v => /\.scritta\./.test(v) && esiste(new Set(Object.keys(testi.testi)), v) && !testi.testi[v].voce,
     tempo: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => k === 'vento' ? terna(x) : k === 'rovesci' ? Number.isInteger(x) && x > 0 && x <= 6 : k === 'fumi' ? Array.isArray(x) && x.every(f => FUMI.includes(f.brucia) && f.pos?.length === 2 && f.pos.every(numero)) : ['ora', 'livello', 'foschia'].includes(k) && numero(x) && x >= 0),
+    arrivo: v => m.formato >= 11 && v && (esiste(gruppi, v.a) || esiste(navi, v.a)) && numero(v.m) && v.m >= 1000 && Object.keys(v).every(k => ['a', 'm', 'gradi', 'su'].includes(k)),
     vicino_a: v => v && esiste(gruppi, v.a) && terna(v.scarto) && Object.keys(v).length === 2,
     aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
@@ -187,6 +189,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!terna(n.pos) || n.pos[1] !== 0) no(dove, 'posizione: serve [x, 0, z]'); else dentro(n.pos, dove);
     if (!numero(n.rotta) || n.rotta < 0 || n.rotta >= 360 || !(n.nodi >= 0 && n.nodi <= 36)) no(dove, 'rotta o nodi');
     if (n.resiste !== undefined && !(n.resiste >= 1)) no(dove, '«resiste» è il numero di colpi che regge');
+    const trovata = m.inneschi.some(i => i.allora.some(a => a.tipo === 'riconosci' && a.gruppo === n.id));
+    if (n.visto_come !== undefined && !(n.visto_come === 'niente' && n.parte !== m.giocatore.parte)) no(dove, '«visto_come» di una nave può essere solo niente, e solo per una nemica');
+    if (n.visto_come && m.formato < NAVE_NASCOSTA) no(dove, `una nave con «visto_come» si può dal formato ${NAVE_NASCOSTA}, la missione dichiara il ${m.formato}`);
+    if (!!n.visto_come !== trovata) no(dove, '«visto_come» e l\'azione «riconosci» vanno insieme');
     if (n.esplode !== undefined && (n.esplode !== true || !n.resiste)) no(dove, '«esplode» è vero oppure non c\'è, e vuole «resiste»');
     if (n.esplode && m.formato < RIMBALZO) no(dove, `«esplode» c'è dal formato ${RIMBALZO}, la missione dichiara il ${m.formato}`);
     voce('compiti', n.compito, dove, true);

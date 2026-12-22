@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1942-10-15", "fuso": 11, "lat": -9.37, "lon": 159.87, "ora": 10.5, "livello": 0.35, "foschia": 0.2, "vento": [-4, 0, -2]},
  "area": {"centro": [-20500, 12500], "raggio_m": 16000, "tetto_m": 5000, "richiamo": "op4-s1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"f4f": "f6f", "samidare": "fubuki", "harusame": "fubuki", "murasame": "fubuki"},
+ "ripiego_modelli": {"samidare": "fubuki", "harusame": "fubuki", "murasame": "fubuki"},
  "punti": {"largo": [-19000, 1200, 8500], "spiaggia": [-23000, 60, 14600], "campo": [-5230, 9, 17862]},
  "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100", "pos": [-13300, 2900, 12500], "rotta": 281, "velocita": 85, "manetta": 0.75},
  "gruppi": [

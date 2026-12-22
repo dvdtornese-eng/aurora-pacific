@@ -46,7 +46,7 @@
 | hayashio | cacciatorpediniere | -8727, 10273 | 130 | 11 |
 | naganami | cacciatorpediniere | -10087, 10960 | 130 | 11 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `hayashio` usa `fubuki`, `naganami` usa `fubuki`.
+Finché manca il modello giusto: `hayashio` usa `fubuki`, `naganami` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

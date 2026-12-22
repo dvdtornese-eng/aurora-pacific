@@ -494,5 +494,8 @@
   "la quarta pista di Tinian, incompiuta, non c'è",
   "linea della scogliera, profondità della laguna, canale del porto",
   "strade, zuccherificio e confini dei campi"
+ ],
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
  ]
 }

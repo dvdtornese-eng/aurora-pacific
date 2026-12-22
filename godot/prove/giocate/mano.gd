@@ -10,6 +10,8 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const RITARDO: float = 0.25          ## s fra ciò che si vede e ciò che fa la mano
 const SVELTO: float = 420.0          ## punti al secondo del pollice sinistro
 const CAMBIA_TASTO: float = 0.22     ## s per spostare il pollice destro
+const PAZIENZA: float = 30.0         ## s dietro a uno che non si riesce ad avvicinare; poi si torna a fare la missione
+const ALLARGA: float = 9.0           ## s: passati sopra un bersaglio a terra si tira dritto, poi si torna (se no gli si gira intorno all'infinito)
 const PIENO: float = 64.0            ## punti di leva per il massimo (ComandiGiocatore.RAGGIO_STICK)
 
 var hud: HudVolo
@@ -30,6 +32,12 @@ var _tempo: float = 0.0
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
 var _tremo: Vector2 = Vector2.ZERO
 var _sganciato: float = -100.0
+var _dietro_a: int = -1              ## chi si insegue senza raggiungerlo, e da quando
+var _dietro_da: float = 0.0
+var _lascia_id: int = -1             ## chi si è lasciato perdere, e fino a quando
+var _lascia_fino: float = 0.0
+var _passato_id: int = -1            ## il bersaglio a terra sopra cui si è appena passati, e quando
+var _passato_a: float = -100.0
 var _errore_prima: Vector2 = Vector2.ZERO
 var _segue_prima: int = -1
 var _quota_prima: float = 0.0
@@ -97,6 +105,8 @@ func _guarda() -> Dictionary:
 func _cerca(visto: Dictionary, specie: int, id: int = -1) -> Dictionary:
 	var meglio: Dictionary = {}
 	for s: Dictionary in visto["segni"]:
+		if id < 0 and s["id"] == _lascia_id and _tempo < _lascia_fino and specie not in [Segni.Specie.OBIETTIVO, Segni.Specie.OBIETTIVO_FUORI]:
+			continue                                      # l'ha lasciato perdere
 		if s["specie"] == specie and (id < 0 or s["id"] == id) and (meglio.is_empty() or s["dist"] < meglio["dist"]):
 			meglio = s
 	return meglio
@@ -126,24 +136,33 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	if not a.is_empty():
 		var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, a["id"])
 		distanza = r.get("dist", -1.0)
+		if a["id"] != _dietro_a or distanza < 500.0:
+			_dietro_a = a["id"]
+			_dietro_da = _tempo
+		elif _tempo - _dietro_da > PAZIENZA:
+			_lascia_id = _dietro_a
+			_lascia_fino = _tempo + PAZIENZA
 		guida = &"anticipo"
 		segue = a["id"]
 		errore = mira.distance_to(a["p"])
 		if errore < 26.0 and distanza > 0.0 and distanza < 550.0:
 			_tasto_voluto = &"fuoco"
-		elif distanza > 700.0:
+		elif distanza > 450.0:
 			_tasto_voluto = &"turbo"
 		return _verso(a["p"] - mira)
 	# 2. l'obiettivo sullo schermo (ambra), poi un riquadro qualsiasi
 	for specie: int in [Segni.Specie.OBIETTIVO, Segni.Specie.RIQUADRO, Segni.Specie.LUOGO, Segni.Specie.PUNTO]:
 		var o: Dictionary = _cerca(visto, specie)
-		if o.is_empty():
-			continue
+		if o.is_empty() or (specie == Segni.Specie.PUNTO and not _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty()):
+			continue                                      # un puntino lontano non vale una freccia ambra
 		var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, o["id"])
 		distanza = maxf(r.get("dist", -1.0), o["dist"])
 		guida = {Segni.Specie.OBIETTIVO: &"obiettivo", Segni.Specie.RIQUADRO: &"riquadro", Segni.Specie.LUOGO: &"luogo", Segni.Specie.PUNTO: &"punto"}[specie]
 		segue = o["id"]
 		errore = mira.distance_to(o["p"])
+		if distanza > 0.0 and distanza < 700.0 and (specie == Segni.Specie.LUOGO or not r.is_empty()):
+			_passato_id = segue
+			_passato_a = _tempo
 		# un compagno da coprire: ci si mette accanto, non dentro
 		if specie == Segni.Specie.OBIETTIVO and r.is_empty() and distanza < 350.0 and not o["nave"]:
 			return _verso(o["p"] + Vector2(120.0 if o["p"].x < mira.x else -120.0, -60.0) - mira)
@@ -161,6 +180,9 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 			continue
 		guida = &"freccia_obiettivo" if specie == Segni.Specie.OBIETTIVO_FUORI else &"freccia_nemico"
 		segue = f["id"]
+		if segue == _passato_id and _tempo - _passato_a < ALLARGA:
+			guida = &"si_allarga"
+			return Vector2.ZERO
 		var d: Vector2 = Vector2.from_angle(f["angolo"])
 		d.y = clampf(d.y, -0.6, 0.0 if visto["basso"] else 0.35)  # si gira di lato: nessuno infila il muso nel mare per seguire una freccia
 		if absf(d.x) < 0.35:

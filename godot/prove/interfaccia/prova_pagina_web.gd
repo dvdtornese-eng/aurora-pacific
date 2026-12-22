@@ -18,6 +18,23 @@ class PaginaFinta:
 	func esci() -> void:
 		uscite += 1
 
+	var gira_ora: Array[bool] = []
+	var video: bool = false
+	var condivisi: Array[String] = []
+
+	func gira(si: bool) -> void:
+		gira_ora.append(si)
+		video = not si
+
+	func haVideo() -> bool:
+		return video
+
+	func condividiVideo(nome: String) -> void:
+		condivisi.append(nome)
+
+	func buttaVideo() -> void:
+		video = false
+
 
 class Motorino:
 	extends RefCounted
@@ -167,6 +184,45 @@ func prova_ipad_si_dice_mac() -> void:
 	verifica(not PaginaWeb.e_ipad(false, false), "un portatile Windows a tocco non è un iPad")
 	_fuori_dal_browser()
 	verifica(not PaginaWeb.e_ipad(true, false), "fuori dal browser no")
+
+
+## il video della giocata migliore: la pagina lo fa mentre la si rivede, e nel rapporto finale c'è il tasto per mandarlo
+func prova_il_video_della_giocata_migliore() -> void:
+	var prima_web: bool = PaginaWeb.web
+	verifica(not PaginaWeb.ha_video(), "fuori dal browser non c'è niente")
+	PaginaWeb.gira(true)
+	_nel_browser()
+	PaginaWeb.gira(true)
+	verifica(not PaginaWeb.ha_video(), "mentre gira non è ancora pronto")
+	PaginaWeb.gira(false)
+	uguale(_pag.gira_ora, [true, false] as Array[bool], "comincia e finisce")
+	var conto: ServizioConto = Archivio.conto()
+	Archivio.apri(ServizioLocale.new("user://prova_video"))      # la carriera vera non si tocca
+	for formato: Vector2i in [Vector2i(390, 844), Vector2i(844, 390), Vector2i(667, 375), Vector2i(1440, 900)]:
+		var v: SubViewport = SubViewport.new()
+		v.size = formato
+		KitMenu.punto_finto = 1.0
+		radice.add_child(v)
+		var d: SchermataDebriefing = (load("res://interfaccia/debriefing.tscn") as PackedScene).instantiate() as SchermataDebriefing
+		v.add_child(d)
+		d.imposta_missione(Campagna.missione(&"op3-m1"))
+		d.imposta_esito(preload("res://prove/interfaccia/partita_percorso.gd").finita_cosi(&"vittoria"))
+		await fotogrammi(3)
+		verifica(d.tasto_video.is_visible_in_tree(), "%s: il tasto c'è" % formato)
+		var suo: Rect2 = d.tasto_video.get_global_rect()
+		verifica(suo.size.x >= 44.0 and suo.size.y >= 44.0 and Rect2(Vector2.ZERO, formato).encloses(suo), "%s: si tocca col dito e sta nello schermo (%s)" % [formato, suo])
+		for altro: Control in [d.tasto_dettagli, d.tasto_salta, d.tasto_menu, d.tasto_riprova, d.tasto_avanti]:
+			verifica(not altro.is_visible_in_tree() or not altro.get_global_rect().intersects(suo), "%s: non copre «%s»" % [formato, altro.name])
+		d.tasto_video.pressed.emit()
+		v.queue_free()
+	Archivio.apri(conto)
+	uguale(_pag.condivisi.size(), 4, "un tocco lo condivide")
+	uguale(_pag.condivisi[0], "aurora-pacific-op3-m1", "col nome della missione")
+	PaginaWeb.butta_video()
+	verifica(not PaginaWeb.ha_video(), "col volo dopo se ne va")
+	KitMenu.punto_finto = 0.0
+	_fuori_dal_browser()
+	PaginaWeb.web = prima_web
 
 
 func prova_tasti_della_pagina_nel_menu() -> void:

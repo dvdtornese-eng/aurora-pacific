@@ -46,7 +46,8 @@
  },
  "albero": {
   "livelli": 8,
-  "celle": 16
+  "celle": 16,
+  "unita": 0.1
  },
  "orizzonte": {
   "azimut": 72.0,
@@ -61,5 +62,17 @@
   1.35,
   1.7,
   1.05
- ]
+ ],
+ "piante_largo": 2048,
+ "case": {
+  "cella": 128.0,
+  "file": "case.bin",
+  "modelli": "res://mezzi/citta/pacifico/pacifico.glb",
+  "piccole": "MAI",
+  "citta": 0,
+  "paesi": 0,
+  "officine": 0,
+  "villaggi": 6605,
+  "caserme": 287
+ }
 }

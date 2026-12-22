@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1942-11-14", "fuso": 11, "lat": -9.37, "lon": 160.0, "ora": 16.4, "livello": 0.2, "foschia": 0.2, "vento": [-2, 0, 1]},
  "area": {"centro": [-10500, 11000], "raggio_m": 16000, "tetto_m": 5000, "richiamo": "op4-m4.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"f4f": "f6f", "hayashio": "fubuki", "naganami": "fubuki"},
+ "ripiego_modelli": {"hayashio": "fubuki", "naganami": "fubuki"},
  "punti": {
   "henderson": [-5230, 9, 17862],
   "ingresso": [-8100, 150, 19000],

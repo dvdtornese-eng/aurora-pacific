@@ -36,7 +36,7 @@
 | pensacola | incrociatore | 640, 1650 | 100 | 20 |
 | hale | cacciatorpediniere | -1320, -1150 | 100 | 20 |
 
-Finché manca il modello giusto: `independence` usa `yorktown`, `pensacola` usa `minneapolis`.
+Finché manca il modello giusto: `pensacola` usa `minneapolis`.
 
 ## Come va, secondo per secondo
 
