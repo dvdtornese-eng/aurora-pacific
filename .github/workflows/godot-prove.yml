@@ -313,11 +313,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: |   # le prove usano la pagina già fatta: scaricare tutto il gioco costava 45 secondi a ogni lavoro
-            .github
-            godot/strumenti
-            godot/dati
-        with:
           sparse-checkout: godot/strumenti/web
       - uses: actions/download-artifact@v6
         with:
