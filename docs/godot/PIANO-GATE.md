@@ -32,6 +32,9 @@ Aggiornato il 22/12/2026 sera, su main `b5dba5b55` (dodicesimo giro, online). Un
   - voci meno metalliche: «Far parlare i personaggi» (in registrazione);
   - ultima passata su tutte le missioni: «Migliorare il gioco giocando ogni missione».
 
+## Dopo il G4, prima del G8: richieste mai fatte (senza gruppo per ora)
+Scelta del pilota e del tipo di munizioni (con o senza traccianti) nell'hangar; rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».
+
 ## G5 account e salvataggi: implementato, provato con un server finto
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.
 - **Manca:** la prova sul sito. Il replay in classifica non c'è (lo chiedeva il piano di prima, non la direttiva).
