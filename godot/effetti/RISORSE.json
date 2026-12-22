@@ -1,0 +1,7 @@
+{
+  "risorse": [
+    {"file": "fogli/*_moto.webp", "origine": "Spostamenti fra un fotogramma e l'altro, dallo stesso programma dei fogli (godot-prove/effetti-combattimento/forno)", "licenza": "propria", "senza_compressione": "sono numeri, non colori: i blocchi della compressione farebbero saltare il fumo; pesano 64 KB l'una sul telefono"},
+    {"file": "fogli/*_moto_telefono.webp", "origine": "Copia piccola (strumenti/effetti/fogli_telefono.py)", "licenza": "propria", "senza_compressione": "vedi sopra"},
+    {"file": "fogli/*.webp", "origine": "Fuoco, fumo, acqua e terra simulati e disegnati da programmi nostri con seme fisso (godot-prove/effetti-combattimento/forno); nessuna foto di altri", "licenza": "propria"}
+  ]
+}

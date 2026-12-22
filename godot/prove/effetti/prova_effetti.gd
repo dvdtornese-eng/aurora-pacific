@@ -1,0 +1,218 @@
+extends Prova
+## Gli effetti del combattimento, senza scheda grafica: si controllano i numeri scritti nei disegni e le regole delle ricette.
+## Com'è bello lo dicono le foto (strumenti/effetti/scatta.sh); qui si ferma ciò che si romperebbe senza accorgersene.
+
+const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
+const TETTO_TELEFONO_MB: float = 12.0
+
+var _palco: Node3D
+var _viste: Dictionary[int, VistaMezzo] = {}
+
+
+func _effetti(profilo: String = "mobile") -> Effetti:
+	Mondo.metti_origine(POSTO)
+	Mondo.scorre = false
+	Mondo.tempo = 100.0
+	_viste.clear()
+	_palco = Node3D.new()
+	_palco.position = -Mondo.origine
+	radice.add_child(_palco)
+	var e: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(e)
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	e.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+	e.imposta_camera(camera)
+	e.metti_viste(_viste)
+	return e
+
+
+func _aereo(id: int, tipo: StringName = &"a6m") -> Aereo:
+	var a := Aereo.new()
+	a.id = id
+	a.tipo = tipo
+	a.metti(POSTO, Vector3(0.0, 0.0, -110.0), 110.0)
+	var v := VistaAereo.new()
+	_palco.add_child(v)
+	v.prepara(a, load("res://profili/mobile.tres") as ProfiloGrafico)
+	v.disegna(1.0, 0.016)
+	_viste[id] = v
+	return a
+
+
+func _evento(tipo: Evento.Tipo, chi: int = -1, forza: float = 1.0, nome: StringName = &"") -> Evento:
+	var e := Evento.new(tipo, POSTO + Vector3(1.0, 0.0, 0.5))
+	e.chi = chi
+	e.da = 2
+	e.forza = forza
+	e.nome = nome
+	e.verso = Vector3(0.0, 0.0, -1.0)
+	e.vel = Vector3(0.0, 0.0, -110.0)
+	return e
+
+
+func _passa(e: Effetti, secondi: float) -> void:
+	for i: int in roundi(secondi * 60.0):
+		Mondo.tempo += 1.0 / 60.0
+		for v: VistaMezzo in _viste.values():
+			v.mezzo.pos += v.mezzo.vel / 60.0
+			v.passo_fatto()
+			v.disegna(1.0, 1.0 / 60.0)
+		e.fotogramma(1.0 / 60.0)
+
+
+func prova_ogni_evento_si_vede_senza_errori() -> void:
+	for profilo: String in ["mobile", "high"]:
+		var e: Effetti = _effetti(profilo)
+		_aereo(1)
+		_aereo(2, &"f6f")
+		for t: int in Evento.Tipo.values():
+			for chi: int in [1, 77, -1]:                   # un aereo in scena, uno già tolto, nessuno
+				for forza: float in [0.0, 0.4, 3.0]:
+					for nome: StringName in [&"", &"m2_50", &"nero", &"mare", &"aereo"]:
+						e.evento(_evento(t as Evento.Tipo, chi, forza, nome))
+			_passa(e, 0.05)
+		verifica(e.scoppi.vivi() > 0, "%s: qualcosa si vede" % profilo)
+		verifica(e.scoppi.vivi() <= (Scoppi.POSTI_TELEFONO if profilo == "mobile" else Scoppi.POSTI_PC), "%s: il numero di scoppi ha un tetto" % profilo)
+		e.svuota()
+		uguale(e.scoppi.vivi(), 0, "%s: svuota toglie gli scoppi" % profilo)
+		uguale(e.traccianti.in_volo(), 0, "%s: svuota toglie i traccianti" % profilo)
+		uguale(e.aerei.quanti(), 0, "%s: svuota spegne gli aerei" % profilo)
+		_passa(e, 0.05)
+		e.queue_free()
+
+
+## 22/12: un aereo che esplode esce subito dalla simulazione; l'evento arriva quando la sua vista non c'è già più
+func prova_aereo_gia_tolto_esplode_da_aereo() -> void:
+	var e: Effetti = _effetti()
+	e.evento(_evento(Evento.Tipo.ESPLOSIONE, 5, 1.0, &"aereo"))
+	uguale(e.scoppi._posti[0].nome, &"aereo", "è lo scoppio di un aereo, non di un deposito")
+
+
+## la riga di luce deve arrivare dove arriva il colpo della simulazione
+func prova_traccianti_volano_come_i_colpi_veri() -> void:
+	for quota: float in [100.0, 4000.0]:
+		var k: float = 0.00058 * MondoSim.densita_relativa(quota)
+		var p: Vector3 = Vector3(0.0, quota, 0.0)
+		var v: Vector3 = Vector3(100.0, 20.0, -940.0)
+		var v0: Vector3 = v
+		var peggio: float = 0.0
+		for i: int in 90:                                   # come Balistica.passo
+			var dopo: Vector3 = v + Vector3(0.0, -Traccianti.G / 60.0, 0.0)
+			dopo /= 1.0 + k * dopo.length() / 60.0
+			p += (v + dopo) / 120.0
+			v = dopo
+			peggio = maxf(peggio, p.distance_to(Traccianti.lungo_volo(Vector3(0.0, quota, 0.0), v0, k, (i + 1) / 60.0)))
+		verifica(peggio < 4.0, "a %d m il tracciante resta entro 4 m dal colpo per un secondo e mezzo (%.2f m)" % [quota, peggio])
+		nota("scarto fra tracciante e colpo a %d m: %.2f m" % [quota, peggio])
+
+
+func prova_il_colpo_a_segno_ferma_il_suo_tracciante() -> void:
+	var e: Effetti = _effetti()
+	var a: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.0, &"usa_50", 2)
+	var b: int = e.traccianti.spara(POSTO + Vector3(30.0, 0.0, 0.0), Vector3(0.0, 0.0, -900.0), 2.0, &"usa_50", 2)
+	var c: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.0, &"giappone_77", 3)
+	Mondo.tempo += 0.3
+	uguale(e.traccianti.a_segno(2, POSTO + Vector3(0.4, -0.3, -260.0)), a, "si ferma quello di chi ha sparato, sulla sua strada")
+	uguale(e.traccianti.in_volo(), 2, "gli altri due continuano")
+	uguale(e.traccianti.a_segno(2, POSTO + Vector3(200.0, 0.0, -260.0)), -1, "un colpo lontano da ogni riga non era un tracciante")
+	verifica(b != a and c != a, "ogni colpo ha il suo numero")
+
+
+func prova_la_canna_lampeggia_al_ritmo_vero() -> void:
+	var e: Effetti = _effetti()
+	_aereo(1, &"f6f")
+	e.evento(_evento(Evento.Tipo.SPARO, 1, 0.0, &"m2_50"))
+	uguale(e.traccianti._accese.size(), 4, "un colpo della simulazione vale quattro colpi veri: quattro lampi")
+	uguale(e.traccianti.in_volo(), 1, "e fra quattro colpi veri un tracciante c'è sempre")
+
+
+## l'origine mobile salta ogni chilometro: i numeri scritti sono coordinate vere e non si toccano, si spostano solo le scatole.
+## Che l'immagine resti identica lo controlla la foto doppia: strumenti/effetti/scatta.sh --scatto
+func prova_il_salto_dell_origine() -> void:
+	var e: Effetti = _effetti()
+	e.lancia(&"aereo", POSTO)
+	vicino(e.scoppi._dati[3], 100.0, 1.5, "nelle particelle c'è l'ora vera di nascita")
+	verifica(Vector3(e.scoppi._dati[0], e.scoppi._dati[4], e.scoppi._dati[8]).distance_to(POSTO) < 30.0, "e la posizione vera, non quella di scena")
+	for salto: Vector3 in [Vector3.ZERO, Vector3(1024.0, 0.0, -1024.0), Vector3(-5000.0, 0.0, 3000.0)]:
+		Mondo.metti_origine(POSTO + salto)
+		vicino(e.scoppi._posti[0].nodo.custom_aabb.get_center().distance_to(Mondo.in_scena(POSTO)), 0.0, 0.01, "la scatola segue la scena")
+
+
+## il replay deve rivedere lo stesso scoppio
+func prova_lo_stesso_scoppio_e_identico() -> void:
+	var e: Effetti = _effetti()
+	e.lancia(&"bomba_nave", POSTO)
+	var uno: PackedFloat32Array = e.scoppi._dati.duplicate()
+	verifica(uno[2] > 0.0, "le particelle sono scritte")
+	e.svuota()
+	e.lancia(&"bomba_nave", POSTO)
+	verifica(e.scoppi._dati == uno, "stessa posizione e stessa ora, stesse particelle")
+
+
+## Davide, 16/12: niente puntini né nuvolette in fila. Gli sbuffi dietro un aereo compaiono solo quando si toccano fra loro
+func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
+	var strati: Array = RicetteScoppi.AEREI["strati"]
+	for s: int in 3:
+		var r: Dictionary = strati[s]
+		for velocita: float in [60.0, 110.0, 160.0]:
+			var fra_loro: float = maxf(EffettiAerei.PASSO, velocita / EffettiAerei.RITMO)
+			# quando lo sbuffo è visibile a un quarto (smoothstep = 0,25 a circa un terzo della comparsa)
+			var f: float = float(r["compare"]) * 0.326
+			var raggio: float = lerpf(r["r0"][0], r["r1"][0], pow(f, r["cresce"])) * 0.7
+			verifica(raggio * 2.0 > fra_loro * 0.55, "strato %d a %d m/s: sbuffi larghi %.1f m ogni %.1f m" % [s, velocita, raggio * 2.0, fra_loro])
+	var e: Effetti = _effetti()
+	_aereo(1)
+	e.evento(_evento(Evento.Tipo.FUMO, 1, 0.8, &"nero"))
+	_passa(e, 1.0)
+	uguale(e.nastri.vive(), 1, "il fumo che esce è un nastro continuo")
+	e.evento(_evento(Evento.Tipo.INCENDIO, 1, 1.0, &"serbatoio"))
+	_passa(e, 0.05)
+	uguale(e.nastri.vive(), 1, "quando prende fuoco la scia di prima si chiude subito, senza tagli")
+
+
+func prova_gli_incendi_si_accendono_e_si_spengono() -> void:
+	var e: Effetti = _effetti()
+	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))
+	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))
+	uguale(e.scoppi.vivi(), 1, "lo stesso incendio non si accende due volte")
+	_passa(e, 1.0)
+	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 0.0, &"grande"))
+	verifica(e.scoppi._posti[0].libero_da < INF, "spento: il fumo finisce la sua vita e il posto torna libero")
+	Mondo.tempo += 60.0
+	uguale(e.scoppi.vivi(), 0, "dopo un minuto non c'è più niente")
+
+
+## tetto deciso il 22/12: tutti i disegni degli effetti sotto 12 MB sul telefono (compressi, un byte per punto, con i livelli)
+func prova_i_disegni_pesano_poco_sul_telefono() -> void:
+	var peso: float = 0.0
+	for nome: String in RicetteScoppi.FOGLI:
+		for coda: String in ["_telefono", "_moto_telefono"]:
+			var via: String = Scoppi.VIA_FOGLI + nome + coda + ".webp"
+			verifica(ResourceLoader.exists(via), "%s: c'è la copia per il telefono" % nome)
+			var t: Resource = load(via)
+			var a: TextureLayered = t as TextureLayered
+			if a != null:
+				peso += a.get_width() * a.get_height() * a.get_layers() * 4.0 / 3.0
+			else:
+				peso += _peso_piana(t as Texture2D)
+	peso += _peso_piana(load(Scoppi.VIA_FOGLI + "minuti.webp") as Texture2D)
+	verifica(peso / 1048576.0 < TETTO_TELEFONO_MB, "disegni degli effetti sul telefono: %.1f MB, tetto %.0f" % [peso / 1048576.0, TETTO_TELEFONO_MB])
+	nota("disegni degli effetti sul telefono: %.1f MB" % (peso / 1048576.0))
+
+
+func _peso_piana(t: Texture2D) -> float:
+	return t.get_width() * t.get_height() * 4.0 / 3.0
+
+
+func prova_le_ricette_stanno_nei_posti() -> void:
+	for nome: StringName in RicetteScoppi.TUTTE:
+		var r: Dictionary = RicetteScoppi.TUTTE[nome]
+		var quante: int = 0
+		var lunga: float = 0.0
+		for s: Dictionary in r["strati"]:
+			quante += int(s["n"])
+			lunga = maxf(lunga, float(s["vita"][1]) * 0.93 + (float(s["ritardo"][1]) if s.has("ritardo") else 0.0))
+		verifica(quante <= Scoppi.PARTICELLE, "%s: %d particelle, posto per %d" % [nome, quante, Scoppi.PARTICELLE])
+		if float(r["durata"]) > 0.0:
+			verifica(float(r["durata"]) >= lunga * 0.9, "%s: il posto si libera (%.1f s) solo quando il fumo è svanito (%.1f s)" % [nome, r["durata"], lunga])

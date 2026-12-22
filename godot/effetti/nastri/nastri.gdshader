@@ -1,0 +1,212 @@
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+// Aurora Pacific 3D: le scie continue (vedi nastri.gd). Ogni istanza è un TRATTO tra due punti della scia, scritto una volta.
+// Il vertex shader calcola dall'età di ciascun capo dove sono finiti i due punti (vento, salita, serpeggio), ci passa in mezzo
+// con una curva (niente spigoli), gira il nastro verso la camera e decide larghezza e forza. Due tratti vicini usano gli
+// stessi numeri per il punto che hanno in comune, quindi i bordi del giunto coincidono esattamente: né fessure né doppioni.
+//
+// Dati di un'istanza (il nodo sta all'identità, quindi MODEL_MATRIX sono i numeri grezzi):
+//   (posizioni in coordinate VERE: meno `origine` sono quelle di scena)
+//   colonna 0 = posizione del capo vecchio, 1 = sua velocità, 2 = posizione del capo nuovo, 3 = sua velocità
+//   COLOR     = (nato capo vecchio, nato capo nuovo, forza+largo vecchio, forza+largo nuovo)
+//   CUSTOM    = (metri di scia al capo nuovo, curva al capo vecchio, stile + 16·capi + seme, curva al capo nuovo)
+//               capi: 1 = la scia comincia qui, 2 = finisce qui. Curva: quanto e verso dove gira la scia in quel punto (1/m).
+// I metri al capo vecchio si rifanno qui: metri nuovi meno la lunghezza del tratto (nastri.gd li conta allo stesso modo).
+#include "res://comune/aria.gdshaderinc"
+
+uniform sampler2D rumore : repeat_enable, filter_linear_mipmap;
+// una riga per stile (la tabella sta in nastri.gd)
+uniform vec4 misure[16];   // raggio alla nascita, raggio a fine vita, vita (s), opacità
+uniform vec4 colore_da[16]; // rgb lineare alla nascita, a: quanto il bordo è strappato (0..1)
+uniform vec4 colore_a[16]; // rgb lineare a fine vita, a: metri di scia per un ciclo del rumore
+uniform vec4 moto[16];     // salita (m/s), quanto segue il vento (0..1), serpeggio (m), fuoco in testa (0..1)
+
+const float MARGINE = 1.5;   // il quadro è più largo del fumo: il rumore del bordo può uscire
+
+varying vec4 q;       // x: metri di scia / grana, y: traverso (-MARGINE..MARGINE), z: età/vita, w: forza
+varying vec4 sole;    // sole lungo il lato, verso la camera, lungo la scia; w: età (s)
+varying vec3 ambiente;
+varying vec3 albedo;
+varying vec4 aria;
+varying vec3 stile;   // x: strappo, y: fuoco, z: seme
+varying float quota;
+varying float punta;   // 0 sul taglio di un capo della scia, 1 dentro
+
+// dove il vento e il calore hanno portato un punto di età eta (s); «deriva» è la velocità di quello spostamento,
+// «piega» quanto il serpeggio inclina la scia (metri di lato per ogni metro di scia), «torce» quanto la fa girare (1/m)
+vec3 spostamento(float eta, float s, int st, float seme, out vec3 deriva, out vec3 piega, out vec3 torce) {
+	vec3 w = vec3(vento.x, 0.0, vento.y) * moto[st].y;
+	float a = 1.0 - exp(-eta / 1.5);             // il vento lo prende piano
+	float b = exp(-eta / 2.5);                   // il caldo sale e poi si ferma
+	vec3 d = w * (eta - 1.5 * a) + vec3(0.0, moto[st].x * (2.5 * (1.0 - b) + 0.35 * eta), 0.0);
+	deriva = w * a + vec3(0.0, moto[st].x * (b + 0.35), 0.0);
+	// serpeggio: il fumo vecchio non resta una riga, si torce. Onde lunghe (parecchi tratti), altrimenti il nastro si piega su di sé
+	float amp = moto[st].z * smoothstep(0.0, 2.2, eta);
+	float k = 1.0 / max(colore_a[st].a, 1.0);
+	vec3 kk = vec3(0.75, 0.95, 0.62) * k;
+	vec3 fase = s * kk + seme * vec3(40.0, 120.0, 200.0) + eta * vec3(0.7, 0.5, 0.6);
+	d += amp * vec3(sin(fase.x), 0.7 * sin(fase.y), cos(fase.z));
+	piega = amp * kk * vec3(cos(fase.x), 0.7 * cos(fase.y), -sin(fase.z));
+	torce = -amp * kk * kk * vec3(sin(fase.x), 0.7 * sin(fase.y), cos(fase.z));
+	return d;
+}
+
+// la curva di un punto, tre numeri in uno (8 bit ciascuno, fino a 0,04 per metro = raggio 25 m)
+vec3 curva_di(float n) {
+	float z = floor(n / 65536.0);
+	float y = floor((n - z * 65536.0) / 256.0);
+	float x = n - z * 65536.0 - y * 256.0;
+	return (vec3(x, y, z) - 128.0) / 127.0 * 0.04;
+}
+
+void vertex() {
+	vec3 P0 = MODEL_MATRIX[0].xyz - origine, V0 = MODEL_MATRIX[1].xyz, P1 = MODEL_MATRIX[2].xyz - origine, V1 = MODEL_MATRIX[3].xyz;
+	float t0 = COLOR.r, t1 = COLOR.g;
+	float l0 = floor(COLOR.b / 1024.0), f0 = (COLOR.b - l0 * 1024.0) / 1023.0;
+	float l1 = floor(COLOR.a / 1024.0), f1 = (COLOR.a - l1 * 1024.0) / 1023.0;
+	int codice = int(floor(INSTANCE_CUSTOM.z));
+	int st = codice & 15, capi = codice >> 4;
+	float seme = fract(INSTANCE_CUSTOM.z);
+	float vita = misure[st].z;
+	float u_in = VERTEX.x, lato_v = VERTEX.y * MARGINE;
+	if (f0 + f1 <= 0.0 || tempo_mondo - t1 > vita || tempo_mondo < t0) {
+		// tratto morto (o non ancora nato, nel replay all'indietro): triangoli di area zero
+		VERTEX = vec3(0.0);
+	} else {
+		float dt = max(t1 - t0, 1e-4);
+		float s1 = INSTANCE_CUSTOM.x;
+		float s0 = s1 - length(P1 - P0) - moto[st].x * (t1 - t0) * 0.6;
+		// all'indietro nel tempo il tratto si accorcia dalla parte nuova
+		float u = min(u_in, clamp((tempo_mondo - t0) / dt, 0.0, 1.0));
+		vec3 d0v, d1v, g0, g1, h0, h1;
+		vec3 Q0 = P0 + spostamento(max(tempo_mondo - t0, 0.0), s0, st, seme, d0v, g0, h0);
+		vec3 Q1 = P1 + spostamento(max(tempo_mondo - t1, 0.0), s1, st, seme, d1v, g1, h1);
+		vec3 M0 = (V0 - d0v + g0 * length(V0)) * dt, M1 = (V1 - d1v + g1 * length(V1)) * dt;
+		// le tangenti non possono essere molto più lunghe del tratto (la direzione ai capi non cambia)
+		float lungo = length(Q1 - Q0);
+		M0 *= min(1.0, 1.6 * lungo / max(length(M0), 1e-5));
+		M1 *= min(1.0, 1.6 * lungo / max(length(M1), 1e-5));
+		float u2 = u * u, u3 = u2 * u;
+		vec3 p = (2.0 * u3 - 3.0 * u2 + 1.0) * Q0 + (u3 - 2.0 * u2 + u) * M0 + (-2.0 * u3 + 3.0 * u2) * Q1 + (u3 - u2) * M1;
+		vec3 tg = (6.0 * u2 - 6.0 * u) * (Q0 - Q1) + (3.0 * u2 - 4.0 * u + 1.0) * M0 + (3.0 * u2 - 2.0 * u) * M1;
+		if (dot(tg, tg) < 1e-6) {
+			tg = Q1 - Q0 + vec3(0.0, 1e-4, 0.0);
+		}
+		tg = normalize(tg);
+
+		float eta = max(tempo_mondo - mix(t0, t1, u), 0.0);
+		float f = clamp(eta / vita, 0.0, 1.0);
+		float r = mix(misure[st].x, misure[st].y, pow(f, 0.55)) * mix(l0, l1, u) / 256.0 * mix(0.55, 1.0, clamp(eta * 9.0, 0.0, 1.0));
+		// la colonna di chi precipita resta piena e nera molto più a lungo
+		float a = misure[st].w * mix(f0, f1, u) * pow(1.0 - f, mix(1.25, 0.55, moto[st].w)) * clamp(eta * 14.0 + 0.2, 0.0, 1.0);
+
+		vec3 verso = CAMERA_POSITION_WORLD - p;
+		float d = length(verso);
+		verso /= max(d, 1e-4);
+		vec3 c = cross(tg, verso);
+		float sn = length(c);
+		// guardato di punta il nastro si stringe (senza mai rigirarsi di colpo)
+		vec3 lato = c / max(sn, 0.22);
+		// mai più sottile di un pixel e mezzo: da lontano più trasparente, invece
+		float px = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+		float minimo = px * 0.9;
+		if (r < minimo) {
+			a *= max(0.3, r / minimo);
+			r = minimo;
+		}
+		// da vicinissimo sparisce invece di coprire lo schermo; un nastro largo visto di punta si schiaccerebbe in lame: si dirada
+		a *= smoothstep(1.5, 7.0, d) * smoothstep(r * 1.2, r * 6.0, d);
+		// accanto alla camera il nastro è anche più stretto: i triangoli enormi diventerebbero lame scure
+		r = min(r, d * 0.16);
+		a *= mix(1.0, 0.45 + 0.55 * smoothstep(0.06, 0.5, sn), clamp((r / d - 0.006) * 70.0, 0.0, 1.0));
+		// largo E vicino: di punta i triangoli si aprono a ventaglio e si accavallano (righe nere): lì sparisce del tutto
+		a *= mix(1.0, smoothstep(0.1, 0.6, sn), smoothstep(0.05, 0.16, r / d));
+		// dalla parte interna di una curva il lato non può andare oltre il centro della curva (vista così com'è sullo
+		// schermo), se no il nastro si accartoccia: lì si stringe. La curva è un dato del punto, uguale per i due tratti
+		float largo = r * lato_v;
+		float ks = dot(mix(curva_di(INSTANCE_CUSTOM.y) + h0, curva_di(INSTANCE_CUSTOM.w) + h1, u), c / max(sn, 1e-4));
+		if (largo * ks > 0.0) {
+			float tetto = max(0.8 * sn * sn / max(abs(ks), 1e-5), r * 0.15);
+			// quel lato stretto si fa anche più tenue: dove il nastro si piega su di sé gli strati si sommerebbero in lame scure
+			a *= mix(0.3, 1.0, clamp(tetto / max(abs(largo), 1e-4), 0.0, 1.0));
+			largo = sign(largo) * min(abs(largo), tetto);
+		}
+		vec3 mondo = p + lato * largo;
+		quota = mondo.y;
+		punta = 1.0;
+		if ((capi & 1) != 0) {
+			punta = u_in * 1.6;
+		}
+		if ((capi & 2) != 0) {
+			punta = min(punta, (1.0 - u_in) * 1.6);
+		}
+		VERTEX = (VIEW_MATRIX * vec4(mondo, 1.0)).xyz;
+
+		float s = mix(s0, s1, u);
+		q = vec4(s / colore_a[st].a, lato_v, f, a);
+		vec3 lato_n = sn > 1e-4 ? c / sn : vec3(0.0, 1.0, 0.0);
+		vec3 fronte = normalize(cross(lato_n, tg));
+		sole = vec4(dot(lato_n, sole_dir), dot(fronte, sole_dir), dot(tg, sole_dir), eta);
+		// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro (come in particelle.gdshader)
+		ambiente = luce_cielo(vec3(0.0, 0.35, 0.0)) * (1.0 + 0.35 * lato_n.y * sign(lato_v));
+		ambiente = mix(ambiente, vec3(dot(ambiente, vec3(0.3, 0.5, 0.2))), 0.65);
+		albedo = mix(colore_da[st].rgb, colore_a[st].rgb, clamp(f * mix(1.6, 0.9, moto[st].w), 0.0, 1.0));
+		aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+		stile = vec3(colore_da[st].a, moto[st].w, seme);
+	}
+}
+
+void fragment() {
+	float vn = q.y, f = q.z, eta = sole.w;
+	// vicino a chi la lascia la scia è liscia e piena, poi si strappa
+	float strappo = stile.x * (0.35 + 0.65 * smoothstep(0.0, 0.22, f));
+	vec2 p = vec2(q.x * 0.20 + stile.z * 13.7, vn * 0.19 + stile.z * 7.1);
+	vec4 n1 = texture(rumore, p + vec2(eta * 0.012, eta * 0.005));
+	vec4 n2 = texture(rumore, p * vec2(2.9, 2.3) + vec2(-eta * 0.031, eta * 0.017) + (n1.gb - 0.5) * 0.11);
+	// il bordo: i grandi sbuffi lo gonfiano e lo mordono, il dettaglio lo sfilaccia
+	float r = abs(vn) + ((0.5 - n1.r) * 1.7 + (0.5 - n2.a) * 0.7) * strappo;
+	float corpo = 1.0 - smoothstep(0.12, 1.22, r);
+	corpo *= 1.0 - smoothstep(MARGINE - 0.35, MARGINE, abs(vn));
+	// dove la scia comincia o finisce: punta tonda e sfrangiata, mai un taglio dritto
+	float tondo = clamp(punta, 0.0, 1.0);
+	corpo *= smoothstep(0.0, 1.0, tondo * (1.6 - min(abs(vn), 1.0) * 0.7) - (0.5 - n2.a) * 0.9 * (1.0 - tondo));
+	float grumi = 0.6 * n1.r + 0.4 * n2.a;
+	float densita = corpo * mix(1.0, 0.25 + 1.5 * grumi, strappo);
+	// con l'età i buchi si allargano
+	float soglia = f * 0.42 * stile.x;
+	float a = q.w * smoothstep(soglia, soglia + 0.8, densita);
+
+	// volume finto: un cilindro di fumo illuminato dal lato del sole, con i grumi in rilievo
+	float v = clamp(vn, -1.0, 1.0);
+	vec2 g = (n1.gb - 0.5) + 0.55 * (n2.gb - 0.5);
+	// il rilievo si spegne con l'età e ha un limite: sul fumo vecchio visto da vicino farebbe righe nere
+	float rilievo = clamp((g.x * sole.z + g.y * sole.x) * 2.6 * strappo, -0.4, 0.4) * (1.0 - smoothstep(0.15, 0.5, f));
+	float ndl = sole.x * v + sole.y * sqrt(max(1.0 - v * v, 0.0)) - rilievo;
+	float diffusa = clamp(ndl * 0.6 + 0.42, 0.0, 1.0);
+	vec3 luce = ambiente * 0.8 + sole_colore * diffusa * diffusa * 0.85;
+	// sole dietro il fumo: le parti sottili si accendono
+	float controluce = pow(max(-sole.y, 0.0), 5.0) * (1.0 - corpo * 0.8);
+	luce += sole_colore * controluce * 0.5;
+	// dove il fumo è sottile la luce lo attraversa e lo schiarisce: senza questo, contro il mare, il bordo sembra blu
+	vec3 tinta = mix(albedo, max(albedo, vec3(0.20, 0.19, 0.18)), (1.0 - corpo) * 0.75);
+	vec3 c = tinta * luce * (0.55 + 0.9 * n2.a * strappo + 0.45 * (1.0 - strappo));
+	c = mix(c, aria.rgb, aria.a);
+
+	// chi precipita: il cuore di fuoco subito dietro, che si spegne in brace dentro il nero
+	vec3 fuoco = vec3(0.0);
+	if (stile.y > 0.0) {
+		float vicino = exp(-eta / 0.095);
+		float brace = exp(-eta / 0.17) * smoothstep(0.62, 0.86, n2.a) * 0.25;
+		float nucleo = corpo * (1.0 - smoothstep(0.1, 0.85, abs(vn) + (0.5 - n2.a) * 0.9));
+		float calore = vicino * nucleo * (0.55 + 0.9 * n2.a);
+		fuoco = mix(vec3(1.3, 0.22, 0.015), vec3(2.3, 1.15, 0.22), clamp(calore * 1.3 - 0.25, 0.0, 1.0)) * clamp(calore * 1.5, 0.0, 1.0);
+		fuoco += vec3(1.1, 0.2, 0.01) * brace * nucleo;
+		fuoco *= stile.y * step(0.001, q.w) * (1.0 - aria.a * 0.6);
+		a = max(a, clamp(calore, 0.0, 1.0) * 0.8 * stile.y * step(0.001, q.w));
+	}
+	// il fumo che tocca il mare si sfuma con la quota (niente profondità dello schermo)
+	float terra = smoothstep(-0.3, 1.6, quota);
+	a *= terra;
+	ALBEDO = c * a + fuoco * terra;
+	ALPHA = a;
+}
