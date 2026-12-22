@@ -126,7 +126,8 @@ static func se_ne_va(p: Partita, a: Aereo) -> bool:
 	if not p is Battaglia or not a.pare_nemico(p.giocatore):
 		return false
 	var g: GruppoMissione = (p as Battaglia).gruppi.get((p as Battaglia).gruppo_di(a.id))
-	return g != null and (g.via or g.finito.has(a.id))
+	# chi ha sganciato e poi riceve l'ordine di attaccare non se ne sta andando: op8-s1, i due Zero «tornano» e restavano senza segno (22/12)
+	return g != null and (g.via or g.finito.has(a.id) and g.compito.get("tipo", "") != "attacca")
 
 
 static func sfuma(d: float) -> float:
