@@ -119,6 +119,18 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
+## Il gioco sceglie la grafica dal sistema: su un computer che fa finta di essere un telefono prenderebbe quella da computer,
+## e foto, memoria e conteggi non direbbero niente del telefono (22/12: 279 MB invece di 120).
+func _controlla_profilo(formato: String) -> void:
+	var impostazioni: Node = get_node_or_null(^"/root/Impostazioni")
+	if impostazioni == null or not impostazioni.has_method(&"profilo_grafico"):
+		return
+	var usato: Resource = impostazioni.call(&"profilo_grafico")
+	_rapporto["profilo_gioco"] = String(usato.get(&"nome")) if usato != null else ""
+	if _rapporto["profilo_gioco"] != _rapporto["profilo"]:
+		push_error("collaudo: il formato %s vuole la grafica «%s», il gioco usa «%s»" % [formato, _rapporto["profilo"], _rapporto["profilo_gioco"]])
+
+
 func _giro(formato: String) -> void:
 	_rapporto = {
 		"versione": 1, "progetto": _piano["progetto"], "piattaforma": OS.get_name().to_lower().replace("os x", "macos"), "formato": formato,
@@ -131,6 +143,7 @@ func _giro(formato: String) -> void:
 			continue
 		await _tappa(t, formato)
 		_salva(formato)
+	_controlla_profilo(formato)
 	_rapporto["finito"] = true
 	_salva(formato)
 
@@ -319,6 +332,7 @@ func _misura() -> Dictionary:
 		"memoria_mb": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1) if debug else null,
 		"processo_mb": _memoria_processo(),
 		"memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"memoria_buffer_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, 0.1),
 		"memoria_texture_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"shader_compilati": (_pipeline() - compilati) if RenderingServer.get_current_rendering_method() != "gl_compatibility" else null,
 	}

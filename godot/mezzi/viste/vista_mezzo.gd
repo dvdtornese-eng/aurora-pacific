@@ -20,7 +20,7 @@ func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
 	scheda = SchedaMezzo.di(m.tipo, categoria())
 	if scheda != null and ResourceLoader.exists(scheda.scena):
 		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
-		Vestito.metti(modello, scheda, p.nome)
+		Vestito.metti(modello, scheda, p, m.livrea)
 		add_child(modello)
 	else:
 		push_warning("manca il modello di «%s»" % m.tipo)

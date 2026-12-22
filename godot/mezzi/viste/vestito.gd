@@ -12,20 +12,37 @@ const ELICA: Shader = preload("res://mezzi/materiali/elica.gdshader")
 const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
+## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
 const TELEFONO: Array[StringName] = [&"low", &"mobile"]
 
 static var _fatti: Dictionary[String, Material] = {}
 
 
-## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano». livrea vuota = quella di serie
-static func metti(radice: Node, scheda: SchedaMezzo, profilo: StringName, livrea: String = "") -> void:
-	var stacco: float = scheda.grezza.get("lontano_da", 0.0)
+## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano» (e «Rovina» per gli edifici). livrea vuota = quella di serie
+static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "") -> void:
+	var stacco: float = stacco_di(scheda, profilo)
 	for quale: String in ["Vicino", "Lontano"]:
 		var n: Node = radice.get_node_or_null(quale)
 		if n == null:
 			continue
-		_vesti(n, scheda, livrea, profilo in TELEFONO)
+		_vesti(n, scheda, livrea, profilo.nome in TELEFONO)
 		_distanze(n, 0.0 if quale == "Vicino" else stacco, stacco if quale == "Vicino" else 0.0)
+	if radice.has_node(^"Rovina"):
+		_vesti(radice.get_node(^"Rovina"), scheda, livrea, profilo.nome in TELEFONO)
+	if not profilo.mezzi_ombre_fini:
+		for n: MeshInstance3D in _maglie(radice):
+			if String(n.name).get_slice("_", 0) in PEZZI_FINI:
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## a quanti metri il modello da lontano prende il posto di quello vicino, su questo dispositivo. Una nave resta grande sullo schermo
+## anche lontano: per lei l'accorciamento vale la metà
+static func stacco_di(scheda: SchedaMezzo, profilo: ProfiloGrafico) -> float:
+	var parte: float = profilo.mezzi_dettaglio
+	if scheda.categoria != &"aereo":
+		parte = lerpf(1.0, parte, 0.5)
+	return scheda.grezza.get("lontano_da", 0.0) * parte
 
 
 static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool) -> void:
