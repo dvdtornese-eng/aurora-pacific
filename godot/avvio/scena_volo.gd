@@ -64,7 +64,9 @@ func _origine_spostata(_salto: Vector3) -> void:
 
 static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
 	vp.mesh_lod_threshold = p.mezzi_errore_px
-	vp.msaa_3d = Viewport.MSAA_2X if p.antialias == 2 else Viewport.MSAA_DISABLED
+	# senza scheda grafica (foto nel cloud) il 2x non esiste e si spegne da solo: lì si usa il 4x, sui dispositivi veri non cambia niente
+	var doppio: Viewport.MSAA = Viewport.MSAA_4X if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_CPU else Viewport.MSAA_2X
+	vp.msaa_3d = doppio if p.antialias == 2 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	Risoluzione.metti(vp, p, Risoluzione.tetto(p, vp.get_visible_rect().size if vp is not Window else (vp as Window).size))
 

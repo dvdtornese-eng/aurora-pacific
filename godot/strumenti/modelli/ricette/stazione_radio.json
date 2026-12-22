@@ -430,15 +430,15 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Frontier Supply Depot» (20/10/2026) e il traliccio in cima a «la torre dell'aeroporto» (1/12/2026), fatti con Meshy sull'account di Davide; originali fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
+   "origine": "«Frontier Supply Depot» (20/10/2026) e il traliccio in cima a «la torre dell'aeroporto» (1/12/2026), creato con Meshy, file del Mac di Davide; originali fuori dal repository. La baracca viene dalla Community di Meshy (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli)",
+   "autore": "rg6166328 (Community di Meshy) la baracca; Davide Tornese, con Meshy, il traliccio",
    "licenza": "meshy",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): il solo edificio con la tettoia, muri puliti, più due copie del traliccio ingrandito; riduzione, tinte, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale di Meshy; tinte, tavole, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
+   "autore": "rg6166328 (Community di Meshy) la baracca; Davide Tornese, con Meshy, il traliccio",
    "licenza": "meshy"
   }
  ],

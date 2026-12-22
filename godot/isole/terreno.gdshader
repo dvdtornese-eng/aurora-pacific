@@ -8,6 +8,7 @@ render_mode cull_disabled, ambient_light_disabled;
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
+#include "res://isole/centro.gdshaderinc"
 
 uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap_anisotropic;       // R costa, G macchia, B strade, A erba/terra
@@ -42,6 +43,7 @@ uniform vec4 scivolo;               // da x, z a x, z
 
 varying vec3 mondo;                 // nella scena
 varying vec3 v_normale;
+varying flat vec3 v_normale_ferma;
 varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float ombra_nubi;
@@ -59,7 +61,10 @@ void vertex() {
 	v_normale = normalize(vec3(-dx, 2.0 * passo_quote, -dz));
 	VERTEX.y = h + min(VERTEX.y, 0.0) * (length(MODEL_MATRIX[0].xyz) / gonna_celle * 0.6 + 0.5);
 	mondo = vec3(w.x, h, w.z);
+	v_cella = cella_di(w, h, length(MODEL_MATRIX[0].xyz) / gonna_celle, CAMERA_POSITION_WORLD);
 	v_cielo = luce_cielo(v_normale);
+	v_normale_ferma = v_normale;
+	v_cielo_fermo = vec4(v_cielo, h);
 	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
 	ombra_nubi = sole_tra_nuvole(mondo);
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -87,16 +92,20 @@ float riga(float x, float mezza, float morbido) {
 }
 
 void fragment() {
-	vec2 p = mondo.xz + origine.xz;
-	float h = mondo.y;
+	vec2 qui = punto_a_terra(mondo, CAMERA_POSITION_WORLD);
+	vec2 p = qui + origine.xz;
+	float h = qui == mondo.xz ? mondo.y : leggi_quota(p);
 	if (corona && (dentro(p, taglio0) || dentro(p, taglio1) || dentro(p, taglio2) || h < -0.75)) {
 		discard;
 	}
-	float dist = length(mondo - CAMERA_POSITION_WORLD);
+	float dist = length(vec3(qui.x, h, qui.y) - CAMERA_POSITION_WORLD);
 	float pix = max(length(fwidth(p)), 0.05);
 	// lontano la terra sott'acqua non si disegna: la copre il mare (e con la profondità a 24 bit, che il mare tiene un
 	// poco indietro, si vedrebbe attraverso)
-	if (h < mix(-4.0, -0.05, smoothstep(150.0, 600.0, dist))) {
+	// (un triangolo che parte da terra resta: il taglio netto lungo la riva lo fa il mare, che l'antialias vede)
+	float sommersa = mix(-4.0, -0.05, smoothstep(150.0, 600.0, dist));
+	bool lontano = da_lontano(CAMERA_POSITION_WORLD);
+	if (h < sommersa && !(lontano && v_cielo_fermo.w > sommersa)) {
 		discard;
 	}
 
@@ -319,7 +328,8 @@ void fragment() {
 	}
 
 	// ---- rilievo: la normale della mappa, più la grana da vicino ----
-	vec3 n = normalize(v_normale);
+	// lontano in un punto stanno decine di dune: la loro normale media guarda in su
+	vec3 n = lontano ? normalize(mix(v_normale_ferma, vec3(0.0, 1.0, 0.0), smoothstep(PIANO_DA, 4000.0, dist))) : normalize(v_normale);
 	// sui lavori di terra le facce ripide si addolciscono: col sole basso quella in ombra non deve diventare un tratto nero
 	n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.5 * smoothstep(0.010, 0.050, 1.0 - n.y)));
 	if (rilievo_fine) {
@@ -336,7 +346,7 @@ void fragment() {
 	// la macchia con il sole basso si schiarisce alla luce del cielo (dall'alto no: ci pensa già la foschia)
 	float schiarita = mix(1.0, schiarita_fogliame(aria_sole_vero().y, 3.2), w_macchia * (1.0 - w_spiaggia) * (1.0 - w_strada)
 			* (1.0 - smoothstep(1500.0, 4500.0, dist)));
-	EMISSION = col * (v_cielo * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	EMISSION = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.35 * schiarita + sole_colore * 0.022 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 	FOG = v_aria;
 }
 
@@ -345,7 +355,7 @@ void light() {
 	float nl = dot(NORMAL, LIGHT);
 	float diffusa = clamp(nl * 0.85 + 0.17 * smoothstep(0.0, 0.25, nl), 0.0, 1.0);
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
-	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
+	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) : 1.0;
 	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
 	if (ROUGHNESS < 0.5) {
 		float lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0);

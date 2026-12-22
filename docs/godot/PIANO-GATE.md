@@ -39,7 +39,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Sequenza di apertura, 10-15 secondi | regia, campagna | si salta con un tocco, finisce nel gioco senza stacco |
 | Build | build | aperta su iPhone vero e su Mac; fps, memoria e calore misurati per 30 minuti |
 
-**A che punto è (22/12, ore 08:25)**
+**A che punto è (22/12, ore 09:00)**
 
 | Pezzo | Stato | Prova |
 |---|---|---|
@@ -51,7 +51,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Audio | 🟡 | nessun suono mancante nelle prove; non ascoltato da nessuno |
 | Filmato d'apertura | ✅ | si salta con un tocco, senza strumenti a schermo, finisce nella camera di gioco |
 | Punto di ripresa, difficoltà, volti nel briefing | ✅ | prove automatiche e filmato guardato |
-| Mac | 🟡 | M3 Pro, 2880x1800, High, 16 minuti di battaglie: **58-63 fps in ogni minuto** (0e327c5; prima 40-51 con cali a 20). Lo scatto di 115-130 ms a ogni cambio di risoluzione veniva da MetalFX «nel tempo»: misurati cinque modi, ora si usa MetalFX semplice (FSR 1 dove non c'è), che costa anche 4 ms in meno, **da rimisurare per 16 minuti**. Nel momento più pieno (0:55) la scheda chiede ancora 20-26 ms: servono nuvole più leggere. Memoria video 1,4 GB, primo avvio 8-9 s: rossi. A schermo Retina le tele dello schermo sono 439 MB, modelli e texture 214: tolti 32 MB di ombre dei fari che in volo non esistono, e gli aerei già visti si liberano cambiando schermata. Il volo si carica durante il briefing (`avvio/scorta.gd`): qui, senza scheda grafica, da «Vola» al volo 2,6 s invece di 5,8, **da rimisurare sul Mac** |
+| Mac | 🟡 | M3 Pro, 2880x1800, High, 16 minuti di battaglie: **58-63 fps in ogni minuto** (0e327c5; prima 40-51 con cali a 20). Lo scatto di 115-130 ms a ogni cambio di risoluzione veniva da MetalFX «nel tempo»: misurati cinque modi, ora si usa MetalFX semplice (FSR 1 dove non c'è), che costa anche 4 ms in meno, **da rimisurare per 16 minuti**. Nel momento più pieno (0:55) la scheda chiedeva ancora 20-26 ms: le nuvole ora leggono 7-14 milioni di campioni invece di 50-149, **da rimisurare**. Memoria video 1,4 GB, primo avvio 8-9 s: rossi. A schermo Retina le tele dello schermo sono 439 MB, modelli e texture 214: tolti 32 MB di ombre dei fari che in volo non esistono, e gli aerei già visti si liberano cambiando schermata. Il volo si carica durante il briefing (`avvio/scorta.gd`): qui, senza scheda grafica, da «Vola» al volo 2,6 s invece di 5,8, **da rimisurare sul Mac** |
 | iPhone e iPad | 🟡 | nei simulatori (iPhone 17 e iPad, iOS 26.5) si apre, vola e combatte senza errori, 169-173 MB di memoria video su 320; **mai su un iPhone vero** |
 
 **Le altre missioni** (la regola è in `avvio/ambiente.gd`, l'elenco lo stampa `prova_ambiente`: una missione entra nel menu da sola quando non le manca più niente)
@@ -65,10 +65,15 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | `op3-m2` siluranti di Midway | ✅ B-25 al posto del B-26 | il B-26 vero |
 | `op3-m3` «Dieci e ventidue», picchiata sulle portaerei | ✅ giocata dal menu al rapporto finale sul telefono | |
 | `op3-m4` «Difendere la Yorktown» | ✅ 7 su 8 | F4F, Val, incrociatore americano; voci da registrare |
-| `op1-s1` Oahu | | corazzata in porto (in preparazione); 4 su 4 |
+| `op1-s1` «Musica da Honolulu», Oahu | ✅ foto dal telefono; 4 su 4 | |
+| `op2-m4` «Difendete la Lady Lex» | ✅ 7 su 8 | la Lexington e i Val veri; voci da registrare |
+| `op3-g2` «Il cielo lasciato scoperto», dalla parte degli Zero | ✅ foto dall'iPad; 8 su 8 a mano media, 0 a mani ferme | TBD, B-26 e F4F veri; voci da registrare |
+| `op4-m1` «Picchiata sulla Enterprise», Salomone orientali | ✅ foto dal telefono; 7 su 8, 0 a mani ferme | il Val e una corazzata americana; voci da registrare |
+| `op8-m1` «Spazzare il cielo», Saipan | ✅ foto dal telefono; 8 su 8, 0 a mani ferme | voci da registrare |
+| `op8-m2` «Il giorno del tiro al bersaglio», mare delle Filippine | ✅ foto dall'iPad; 6 su 8 | voci da registrare |
 | `op1-m4` | | G4M |
 | `op1-s2` | | G3M |
-| `op1-g1` Luzon | | mappa di Luzon, G3M, Ki-21 |
+| `op1-g1` Luzon | | G3M, Ki-21 |
 
 **Si supera quando** tutto questo gira su un iPhone vero e sul Mac con i numeri scritti qui, e Davide l'ha provata. Le parti che non hanno bisogno di Davide vanno avanti comunque.
 
@@ -94,14 +99,14 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 
 | Attività | Area | Prova | Si accetta quando |
 |---|---|---|---|
-| Missioni: 12 su 80 scritte, 8 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
+| Missioni: 17 su 80 scritte, 14 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
 | Volo arcade, realistico e su misura | volo-ia | contro i dati storici di ogni aereo | la scelta cambia davvero stallo, coppia e danni, e si spiega in una riga |
 | Danni completi | volo-ia, effetti | ogni parte si rompe, si vede e si sente nei comandi | motore, ali, code, comandi, serbatoi, pilota |
 | Partenza e ritorno: pista e ponte che si muove | volo-ia, modelli | decollo e appontaggio in due missioni | mancare i cavi non è la fine |
 | Dodici tipi di missione (`tipo` e `tipo2` in `campagna.json`) | campagna, motore | una missione provata per tipo | ogni tipo ha almeno una missione giocata nel motore vero |
 | Carriera: gradi, aerei che si aprono, compagni che restano o cadono | interfaccia, personaggi | prova che salva, chiude e riapre | nessun progresso perso cambiando versione |
 | Voci, volti, filmati d'apertura delle missioni nuove | personaggi | nessuna battuta muta | come `op3-m1` |
-| Mappe: Truk, Saipan e Tinian, Rabaul, Bougainville, Nuova Guinea, Tokyo, Leyte, Iwo Jima, Tarawa, Kyushu | isole | foto | come in G3 |
+| Mappe: Guadalcanal, Luzon, Truk, Saipan e Tinian fatte, foto guardate da chi le ha fatte; anche Rabaul, Buin e Torokina; restano Nuova Guinea, Tokyo, Leyte, Iwo Jima, Tarawa, Kyushu | isole | foto | come in G3 |
 
 ## Dopo
 

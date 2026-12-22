@@ -31,6 +31,8 @@ a ogni fotogramma     Mondo.segui → VistaMezzo.disegna (morbido fra due passi)
 - **La simulazione comanda, la scena guarda.** `nucleo/` non conosce nodi, camera, suoni. La scena legge `Sessione.partita` e riceve `Evento`; non scrive mai nello stato.
 - **Stesso seme e stessi comandi = stessa partita**, su ogni dispositivo. Per questo nel nucleo si usano solo `Numeri` e `Caso`. Chi cambia l'esito di una partita alza `Partita.VERSIONE_REGOLE`.
 - **L'orologio del mondo è quello della partita.** In volo `ScenaVolo` mette `Mondo.tempo` a ogni fotogramma: onde, nuvole e fumi si fermano, rallentano e riprendono con la simulazione. Fuori dal volo il mondo va da solo.
+- **Qui il tempo è diverso.** Chi mette un rovescio attorno alla camera chiama `Mondo.tempo_qui(quanto, livello, foschia)` a ogni fotogramma (0 = fuori): cielo, luce, aria e pioggia seguono da soli. `Mondo.livello` e `Mondo.foschia` restano quelli veri e non si toccano; chi disegna ciò che si vede da qui legge `livello_qui()`, `tempesta_qui()`, `copertura_qui()`, `nebbia_qui()`.
+- **In cabina** si mette `in_cabina` del cielo a true: le righe di pioggia si spengono e l'acqua resta sul vetro.
 - **Riprendere da metà.** `Partita.istantanea()` copia tutto lo stato (`nucleo/copia.gd`): un campo tipizzato è stato e si copia, un `Dictionary` o `Array` senza tipo sono dati di file e si condividono. Ogni classe del nucleo si deve poter creare senza argomenti.
 - Trappola: una `const` di tipo `Dictionary[StringName, PackedFloat32Array]` non viene convertita e la funzione che la legge si ferma senza dire niente. Per le costanti si usa `Dictionary[StringName, Array]`.
 - Rallentatore: `Engine.time_scale`. Pausa: `get_tree().paused`; l'interfaccia ha `process_mode = ALWAYS`.

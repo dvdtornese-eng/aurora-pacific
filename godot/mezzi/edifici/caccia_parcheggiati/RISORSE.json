@@ -2,16 +2,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Rustwing Relic», fatto con Meshy sull'account di Davide il 25/10/2026; originale di 541 mila triangoli, 25 MB, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
+   "origine": "«Rustwing Relic», dalla Community di Meshy (https://www.meshy.ai/posts/01a1be26-14ad-740e-9932-83db7eff3288, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 25/10/2026; originale di 541 mila triangoli, 25 MB, fuori dal repository",
+   "autore": "ibanezhcu (Community di Meshy)",
+   "licenza": "cc0",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure del P-36, seduto sulla coda, quattro copie in fila, riduzione, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale; tinte, insegne, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "autore": "ibanezhcu (Community di Meshy)",
+   "licenza": "cc0"
   }
  ]
 }

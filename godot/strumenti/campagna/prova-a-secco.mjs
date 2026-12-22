@@ -107,6 +107,8 @@ export function gioca(m, testi, chi, lingua = 'en') {
     else if (a.tipo === 'entra') { gruppi.get(a.gruppo).in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
     else if (a.tipo === 'abbatti') for (let i = a.quanti ?? gruppi.get(a.gruppo).vivi; i > 0; i--) cade(a.gruppo, 'copione');
     else if (a.tipo === 'colpisci') for (let i = 0; i < a.colpi; i++) colpito(a.bersaglio, 'copione');
+    else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
+    else if (a.tipo === 'nodi') navi.get(a.nave).nodi = a.nodi;
     else if (a.tipo === 'gesto') { if (vivo(a.gruppo)) nota({ che: `fa un segno (${a.gesto}):`, chi: a.gruppo }); }
     else if (a.tipo === 'strumenti') { for (const x of a.spegni ?? []) spenti.add(x); for (const x of a.accendi ?? []) spenti.delete(x); nota({ che: 'strumenti spenti:', chi: [...spenti].join(', ') || 'nessuno' }); }
   };

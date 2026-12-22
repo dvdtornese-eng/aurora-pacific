@@ -1,0 +1,7 @@
+{
+ "passi": [
+  {"dopo": "gira", "fai": "caccia", "chi": ["val_nord"]},
+  {"dopo": "seconda", "fai": "vai", "dove": "a_mezza_strada", "quota": 2300},
+  {"fai": "caccia", "chi": ["val"]}
+ ]
+}
