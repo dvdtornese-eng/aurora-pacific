@@ -374,5 +374,7 @@
   "risaie, canna e praterie disegnate a mano",
   "la costa a est di Cabanatuan è anticipata per finire nella mappa"
  ],
- "case": "res://mezzi/citta/pacifico/pacifico.glb"
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
+ ]
 }

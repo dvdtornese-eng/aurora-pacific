@@ -153,7 +153,9 @@ void fragment() {
 	// erba secca, ciuffi più scuri e, qua e là, la terra che affiora
 	float secco = smoothstep(0.50, 0.72, r2.r * 0.6 + r.b * 0.4);
 	float folto = smoothstep(0.52, 0.70, r2.b * 0.65 + det.g * 0.35);
-	float incolto = aperto * (1.0 - smoothstep(0.15, 0.4, coltura)) * (1.0 - smoothstep(2500.0, 7000.0, dist) * 0.6);
+	// (sul selciato grigio di città e piazzali non cresce niente: lì il colore della mappa è quasi senza tinta)
+	float tinta = 1.0 - min(col.r, min(col.g, col.b)) / max(max(col.r, max(col.g, col.b)), 0.001);
+	float incolto = aperto * (1.0 - smoothstep(0.15, 0.4, coltura)) * (1.0 - smoothstep(2500.0, 7000.0, dist) * 0.6) * smoothstep(0.22, 0.42, tinta);
 	col = mix(col, col * vec3(1.30, 1.10, 0.92), secco * incolto * 0.8);
 	col *= 1.0 - 0.34 * folto * incolto;
 	col = mix(col, mix(terra_strade, col, 0.35) * (0.75 + 0.5 * det.g), smoothstep(0.62, 0.86, r2.a * 0.8 + det.g * 0.2) * incolto * 0.45);

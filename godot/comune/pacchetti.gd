@@ -55,8 +55,7 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		vie.append(MondoSim.MAPPE % [mappa, "bin"])
 		# le città del Giappone sono fatte di case vere, che stanno in un pacchetto loro (lo usano più mappe)
 		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
-		if dati.has("case"):
-			vie.append(dati["case"])
+		vie.append_array(PackedStringArray(dati.get("case", [])))
 	var nomi: Array[StringName] = [StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)

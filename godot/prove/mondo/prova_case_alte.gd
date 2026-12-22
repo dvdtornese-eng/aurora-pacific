@@ -6,14 +6,15 @@ const CASE: Dictionary[String, String] = {"tokyo": "res://mezzi/citta/tokyo/toky
 	"oahu": "res://mezzi/citta/pacifico/pacifico.glb", "luzon": "res://mezzi/citta/pacifico/pacifico.glb"}
 ## dove le case sono poche si guardano tutte, altrimenti una cella ogni nove
 const POCHE: Array[String] = ["oahu", "luzon"]
-## in mezzo alla città bassa, sulle officine di Shiba, sul paese accanto al campo di Mobara; Wahiawa e le caserme Schofield; Angeles
+## fra i palazzi di Marunouchi, in mezzo alla città bassa, sulle officine di Shiba, sul paese accanto al campo di Mobara; Wahiawa e le caserme Schofield; Angeles
 const POSTI: Dictionary[String, Array] = {
-	"tokyo": [Vector3(-27900, 130, -13300), Vector3(-22300, 150, -11400), Vector3(22300, 180, 12300)],
+	"tokyo": [Vector3(-25750, 150, -13900), Vector3(-27900, 130, -13300), Vector3(-22300, 150, -11400), Vector3(22300, 180, 12300)],
 	"kanoya": [Vector3(900, 150, -1950)],
 	"oahu": [Vector3(1750, 420, -2250), Vector3(-1900, 420, 350)],
 	"luzon": [Vector3(3000, 300, 4540)],
 }
-## triangoli di case in tutto il giro attorno alla camera (sullo schermo ne sta circa un terzo) e ordini di disegno
+## triangoli di case in tutto il giro attorno alla camera (sullo schermo ne sta circa un terzo) e ordini di disegno: il più è fra i
+## palazzi di Marunouchi, che hanno quattro forme
 const TETTI: Dictionary[StringName, Vector2i] = {&"web": Vector2i(600000, 150), &"mobile": Vector2i(720000, 170)}
 
 
@@ -34,7 +35,7 @@ func prova_stanno_a_terra() -> void:
 	for id: String in POSTI:
 		var isole: Isole = _monta(id, "web")
 		var case: CaseAlte = _case(isole)
-		uguale(isole.mappa["case"], CASE[id], "%s: la mappa dice quali case far arrivare nel browser" % id)
+		uguale((isole.mappa["case"] as Array)[0], CASE[id], "%s: la mappa dice quali case far arrivare nel browser" % id)
 		var male: Dictionary[String, int] = {"in mare": 0, "su una pista": 0, "non a terra": 0}
 		var quante: int = 0
 		var n: int = 0

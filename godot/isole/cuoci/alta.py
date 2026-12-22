@@ -923,6 +923,7 @@ class Alta:
         return q
 
     CASE = ""                                    # il .glb delle case vere da spargere nei paesi, se la mappa le ha
+    CENTRO = ""                                  # e quello dei palazzi in muratura per la zona «uffici»
 
     def case(self):
         """Scrive gli isolati di case vere e dice a isole.json che cosa ha scritto; niente se la mappa non ne ha."""
@@ -1012,7 +1013,7 @@ class Alta:
                  "piste": self.PISTE, "punti": punti, "strade": {k: [list(p) for p in v[1]] for k, v in self.STRADE.items()},
                  "da_verificare": self.DA_VERIFICARE}
         if self.CASE:
-            mappa["case"] = self.CASE                # i modelli che servono con la mappa (nel browser arrivano con lei: Pacchetti)
+            mappa["case"] = [self.CASE] + ([self.CENTRO] if self.CENTRO else [])      # i modelli che servono con la mappa (nel browser arrivano con lei: Pacchetti)
         (MAPPE / (self.ID + ".json")).write_text(json.dumps(mappa, indent=1, ensure_ascii=False) + "\n")
         for nome, v in punti.items():
             x, z = np.array([v[0]], float), np.array([v[2]], float)

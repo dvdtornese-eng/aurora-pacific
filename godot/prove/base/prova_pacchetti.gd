@@ -88,6 +88,7 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 	for mappa: String in case:
 		var suoi: Array[StringName] = Pacchetti.della_missione({"id": "finta", "ambiente": {"mappa": mappa}})
 		verifica(case[mappa] in suoi, "%s: chiede le sue case" % mappa)
+		verifica((&"citta-tokyo_centro" in suoi) == (mappa == "tokyo"), "%s: i palazzi in muratura servono solo a Tokyo" % mappa)
 
 
 ## `solo_suoi`: si parte solo dai file di quei pacchetti (nell'elenco ci sono anche quelli degli altri)

@@ -145,6 +145,8 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 			_case = CaseAlte.new()
 			_case.prepara(quota, modelli, GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])),
 					CaseAlte.Piccole[String(info["case"].get("piccole", "VICINO"))])
+			if ResourceLoader.exists(info["case"].get("centro", "")):
+				_case.aggiungi_modelli(load(info["case"]["centro"]) as PackedScene)
 			_suolo.add_child(_case)
 		else:
 			push_warning("Isole: mancano le case di " + String(mappa["id"]))

@@ -134,7 +134,7 @@ def fai(nome):
     t.info["case"] = {"cella": case.CELLA, "file": "case.bin", "modelli": MODELLI, "piccole": PICCOLE[nome], **conti}
     via.write_text(json.dumps(t.info, indent=1) + "\n")
     via = MAPPE / f"{nome}.json"
-    t.mappa["case"] = MODELLI
+    t.mappa["case"] = [MODELLI]
     via.write_text(json.dumps(t.mappa, indent=1, ensure_ascii=False) + "\n")
 
 
