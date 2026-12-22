@@ -2,6 +2,7 @@
 # Registra il direttore dell'audio con Movie Maker e misura il risultato. Serve: xvfb, ffmpeg, python3 con numpy.
 #   godot/strumenti/interfaccia/audio/misura.sh CARTELLA_ESITI [ascolto.mp3]
 #   godot/strumenti/interfaccia/audio/misura.sh CARTELLA_ESITI --rompi    guasti voluti: ogni misura deve diventare rossa
+#   SOLO="ascolto demo" godot/strumenti/interfaccia/audio/misura.sh CARTELLA_ESITI           registra solo queste scene (.wav), senza misure
 # Con il secondo argomento salva anche l'ascolto di un minuto e, accanto, i minutaggi (.txt). Esce con 0 solo se è tutto verde.
 set -uo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"
@@ -12,8 +13,9 @@ mkdir -p "$E"
 CASA="$(mktemp -d)"; trap 'rm -rf "$CASA"' EXIT
 export HOME="$CASA" XDG_DATA_HOME="$CASA" XDG_CONFIG_HOME="$CASA" XDG_CACHE_HOME="$CASA"
 "$GODOT" --headless --path "$PROGETTO" --import >"$E/import.log" 2>&1 || { tail -20 "$E/import.log"; exit 1; }
-registra() {  # nome scenario [guasto]
-	timeout 900 xvfb-run -a -s "-screen 0 640x480x24" "$GODOT" --path "$PROGETTO" --rendering-method gl_compatibility \
+registra() {  # nome scenario [guasto]: ognuna ha la sua cartella personale, se no si pestano la cache degli shader
+	local C="$CASA/$1"; mkdir -p "$C"
+	HOME="$C" XDG_DATA_HOME="$C" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$C" timeout 900 xvfb-run -a -s "-screen 0 640x480x24" "$GODOT" --path "$PROGETTO" --rendering-method gl_compatibility \
 		--audio-driver Dummy --resolution 64x64 --fixed-fps 60 --quit-after 5000 --write-movie "$E/$1.avi" \
 		res://strumenti/interfaccia/audio/misura.tscn -- --scenario="$2" ${3:+--rompi="$3"} >"$E/$1.log" 2>&1
 	if ! grep -q '^ESITO ' "$E/$1.log" || grep -q '^SCRIPT ERROR\|^ERROR' "$E/$1.log"; then
@@ -44,7 +46,21 @@ GUASTI
 	exit $male
 fi
 
-for s in demo caos doppler radio ritardo cadenza ascolto picchiata; do registra "$s" "$s"; done
-registra ascolto_muta ascolto muta_voce     # la scena di confronto senza la voce: ciò che resta è il mondo
-registra picchiata_lineare picchiata lineare   # la picchiata senza saturazione né limitatore
+# il tempo del filmato non è quello vero: le scene si possono registrare insieme, una per processore
+# ascolto_muta: la scena di confronto senza la voce, ciò che resta è il mondo; picchiata_lineare: senza saturazione né limitatore
+export -f registra; export E GODOT PROGETTO CASA
+SCELTE="${SOLO:-[a-z_]+}"
+grep -E "^(${SCELTE// /|}) " <<'SCENE' | xargs -P "${PROCESSI:-$(getconf _NPROCESSORS_ONLN)}" -L 1 bash -c 'registra "$@"' _ || exit 1
+demo demo
+ascolto ascolto
+ascolto_muta ascolto muta_voce
+caos caos
+picchiata picchiata
+picchiata_lineare picchiata lineare
+doppler doppler
+radio radio
+ritardo ritardo
+cadenza cadenza
+SCENE
+[ -z "${SOLO:-}" ] || exit 0
 python3 -I "$QUI/analizza.py" "$E" ${2:+"$2"}

@@ -209,7 +209,7 @@ func prova_il_segno_del_colpo() -> void:
 ## un nemico non ancora riconosciuto ha il segno degli amici, o nessuno, e non si conta; riconosciuto, torna nemico
 ## le frecce non finiscono sotto la frase della radio, da qualunque parte venga il nemico
 func prova_le_frecce_scansano_la_radio() -> void:
-	for formato: String in ["iphone-in-piedi", "iphone-di-lato", "ipad-in-piedi"]:
+	for formato: String in ["iphone-in-piedi", "iphone-di-lato", "ipad-in-piedi", "mac-quadrato"]:
 		var b: Banco = _schieramento(formato)
 		b.hud.radio.di("Zeros diving out of the sun, break left, break left, they are right behind you!")
 		b.passi()
@@ -218,6 +218,35 @@ func prova_le_frecce_scansano_la_radio() -> void:
 		for i: int in 36:
 			var p: Vector2 = segni._sul_bordo(i * TAU / 36.0, b.hud.area)
 			verifica(not segni.striscia.grow(12.0).has_point(p), "%s: freccia a %d gradi sotto la radio" % [formato, i * 10])
+		b.smonta()
+
+
+## Midway, 22/12: ventiquattro bombardieri in formazione a tre chilometri erano un mucchio di segni uno sull'altro
+class Stormo extends "res://prove/interfaccia/finta_volo.gd":
+	func prepara(dati: Dictionary, s: int) -> void:
+		zeri.clear()
+		for i: int in 24:
+			zeri.append(Vector3((i % 8) * 35.0 - 120.0, (i / 8) * 12.0, 2700.0 + (i % 3) * 40.0))
+		super.prepara(dati, s)
+
+
+func prova_i_segni_lontani_non_si_ammucchiano() -> void:
+	for formato: String in ["mac", "mac-quadrato", "iphone-di-lato"]:
+		var b: Banco = Banco.new(radice, formato, Stormo.new())
+		b.passi()
+		var nemici: PackedInt32Array = []
+		for a: Aereo in b.partita.aerei:
+			if a.squadra != b.partita.giocatore.squadra:
+				nemici.append(a.id)
+		_rifai_segni(b, nemici)
+		var visti: Array = []
+		for i: int in b.hud.segni.quanti:
+			var s: RefCounted = b.hud.segni.segni[i]
+			if s.specie == Segni.Specie.PUNTO:
+				for t: Vector2 in visti:
+					verifica(t.distance_to(s.p) >= Segni.AMMUCCHIATI, "%s: due segni a %.0f punti" % [formato, t.distance_to(s.p)])
+				visti.append(s.p)
+		verifica(visti.size() >= 1 and visti.size() < 24, "%s: la formazione si vede con %d segni, non con 24" % [formato, visti.size()])
 		b.smonta()
 
 
@@ -340,6 +369,24 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 				var t: Rect2 = Rect2(s.p.x + s.dove.x - Segni.LARGA_SCRITTA / 2.0, s.p.y + s.dove.y, Segni.LARGA_SCRITTA, s.alta)
 				verifica(not segni.coperto(t), "%s: distanza sopra uno strumento" % formato)
 		verifica(sotto > 0, "%s: il tappeto di nemici arriva sotto gli strumenti (%d)" % [formato, sotto])
+		b.smonta()
+
+
+## Una freccia sotto il pollice che tiene la leva non la vede nessuno (foto di op2-m2, op2-m3 e op2-s1, 22/12)
+func prova_niente_frecce_sotto_il_pollice() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-in-piedi", "ipad-di-lato"]:
+		if not Banco.FORMATI.has(formato):
+			continue
+		var b: Banco = Banco.new(radice, formato, Tappeto.new())
+		b.passi(2)
+		var segni: Node = b.hud.segni
+		for centro: Vector2 in [Vector2(0.15, 0.72), Vector2(0.22, 0.6), Vector2(0.28, 0.8)]:
+			segni.pollice = Rect2(segni.dim() * centro, Vector2.ZERO).grow(64.0)
+			var sotto: int = 0
+			for i: int in 72:
+				sotto += int(segni._sul_bordo(TAU * i / 72.0, b.hud.area).distance_to(segni.pollice.get_center()) < 64.0)
+			uguale(sotto, 0, "%s, pollice in %s: frecce sotto il pollice" % [formato, centro])
+		segni.pollice = Rect2()
 		b.smonta()
 
 

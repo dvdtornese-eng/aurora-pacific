@@ -3,7 +3,8 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --anticipo 1: riapre coi programmi della scheda grafica ricordati.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina, senza e con i programmi in anticipo.
+// --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
@@ -19,6 +20,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { RADICE } from '../comune.mjs';
 import { codifica } from '../immagini/png.mjs';
+import { mettiProgrammi } from '../../web/registra-programmi.mjs';
 import { apriAperto, macchina, posta, ubbidisci } from './browser-aperto.mjs';
 
 const op = {};
@@ -32,6 +34,7 @@ const CHI = {
   ipad: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${SAFARI} Safari/605.1.15`,
 };
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
+let cartella;
 const TETTI = JSON.parse(fs.readFileSync(path.join(RADICE, 'godot/strumenti/collaudi/prestazioni/tetti.json'), 'utf8')).web;
 
 const stampa = (f) => {   // i punti letti dalla scheda grafica, in un PNG
@@ -362,7 +365,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.anticipo ? '?anticipo=1' : ''}`);
+    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -397,16 +400,18 @@ async function tappa(motore, server, quale, nome, dove) {
         await pausa(8000);
         for (const x of await pagina.valuta(() => window.__spia.chi || [])) console.log(`       ${String(Math.round(x.triangoli)).padStart(8)} triangoli, ${x.chiamate} chiamate, fino a ${x.copie} copie, tela ${x.dove}: ${x.nomi}`);
       }
-      if (op.anticipo) {   // la seconda apertura, coi programmi della scheda grafica ricordati dalla prima (strumenti/web/programmi.js)
-        const conto = () => pagina.valuta(() => JSON.stringify(window.auroraProgrammi || {}));
-        console.log(`       ${nome}: prima apertura, programmi ${await conto()}`);
+      const conto = () => pagina.valuta(() => JSON.stringify(window.auroraProgrammi || {}));
+      console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
+      if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
+      // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
+      for (const come of op.ritorno ? ['?anticipo=0', ''] : []) {
         const da = secondi();
-        await pagina.vai(`http://127.0.0.1:${server.address().port}/?anticipo=1`);
-        const menu = await scena('menu') - da, al_menu2 = await compila();
-        await foto('ritorno');
+        await pagina.vai(`http://127.0.0.1:${server.address().port}/${come}`);
+        const menu = await scena('menu') - da, al_menu = await compila();
+        await foto(come ? 'ritorno-senza' : 'ritorno');
         const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
-        esito.ritorno = { menu_s: menu, briefing_s: briefing, compila_ms: [al_menu2, await compila() - al_menu2] };
-        console.log(`       ${nome}: seconda apertura, menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorno.compila_ms.join(' + ')} ms, programmi ${await conto()}`);
+        (esito.ritorni ||= []).push({ come, menu_s: menu, briefing_s: briefing, compila_ms: [al_menu, await compila() - al_menu] });
+        console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       }
       console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
@@ -431,7 +436,7 @@ async function tappa(motore, server, quale, nome, dove) {
 }
 
 try {
-  const cartella = path.resolve(op.cartella || path.join(RADICE, 'godot-prove/pacchi/pagina-web'));
+  cartella = path.resolve(op.cartella || path.join(RADICE, 'godot-prove/pacchi/pagina-web'));
   if (!fs.existsSync(path.join(cartella, 'index.html'))) throw new Error(`manca ${cartella}/index.html: va preparata, i comandi sono in cima a questo file`);
   const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `browser-${motore}`);
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(dove, { recursive: true });

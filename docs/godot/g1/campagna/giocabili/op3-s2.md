@@ -34,7 +34,7 @@
 | arashio | cacciatorpediniere | 9140, -10055 | 290 | 10 |
 | asashio | cacciatorpediniere | 5900, -11300 | 290 | 10 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `mikuma` usa `haruna`, `mogami` usa `haruna`, `arashio` usa `fubuki`, `asashio` usa `fubuki`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `mikuma` usa `mogami`, `arashio` usa `fubuki`, `asashio` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

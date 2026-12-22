@@ -12,24 +12,23 @@ const SCHERMI: Dictionary[String, Vector2i] = {
 
 func prova_forme_e_peso() -> void:
 	for chi: StringName in CHI:
-		for profilo: String in ["high", "mobile"]:
-			var p: Personaggio = _personaggio(chi, profilo)
-			var maglia: ArrayMesh = _volto(p).mesh as ArrayMesh
-			var nomi: Array[String] = []
-			for i: int in maglia.get_blend_shape_count():
-				nomi.append(String(maglia.get_blend_shape_name(i)))
-			for f: String in FORME:
-				verifica(f in nomi, "%s %s: manca la forma %s" % [chi, profilo, f])
-			var triangoli: int = 0
-			for i: int in maglia.get_surface_count():
-				triangoli += maglia.surface_get_array_index_len(i) / 3
-			var tetto: int = 30000 if profilo == "high" else 12000
-			verifica(triangoli <= tetto, "%s %s: %d triangoli, tetto %d" % [chi, profilo, triangoli, tetto])
-			var memoria: int = _memoria_texture(maglia)
-			nota("%s %s: %d triangoli, texture %.1f MB in memoria" % [chi, profilo, triangoli, memoria / 1048576.0])
-			verifica(memoria <= (13 if profilo == "high" else 4) * 1048576, "%s %s: texture non compresse per la scheda grafica (%.1f MB)" % [chi, profilo, memoria / 1048576.0])
-			_mandibola(maglia, "%s %s" % [chi, profilo])
-			p.queue_free()
+		var p: Personaggio = _personaggio(chi)
+		var maglia: ArrayMesh = _volto(p).mesh as ArrayMesh
+		var panni: ArrayMesh = _panni(p).mesh as ArrayMesh
+		var nomi: Array[String] = []
+		for i: int in maglia.get_blend_shape_count():
+			nomi.append(String(maglia.get_blend_shape_name(i)))
+		for f: String in FORME:
+			verifica(f in nomi, "%s: manca la forma %s" % [chi, f])
+		uguale(panni.get_blend_shape_count(), 0, "%s: casco e giubbotto non hanno forme (peserebbero quattro volte tanto)" % chi)
+		var viso: int = _triangoli(maglia)
+		var tutto: int = viso + _triangoli(panni)
+		verifica(viso <= 7000 and tutto <= 36000, "%s: %d triangoli, %d col volto che si muove: tetti 36000 e 7000" % [chi, tutto, viso])
+		var memoria: int = _memoria_texture([maglia, panni])
+		nota("%s: %d triangoli (%d si muovono), texture %.1f MB in memoria" % [chi, tutto, viso, memoria / 1048576.0])
+		verifica(memoria <= 24 * 1048576, "%s: texture non compresse per la scheda grafica (%.1f MB)" % [chi, memoria / 1048576.0])
+		_mandibola(maglia, chi)
+		p.queue_free()
 
 
 ## aprire la bocca muove il mento e non tocca casco e occhi
@@ -48,52 +47,158 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 	verifica(fuori < 0.0005, "%s: aprendo la bocca si muove anche la fronte (%.1f mm)" % [di_chi, fuori * 1000.0])
 
 
-## telefoni e browser usano il modello leggero; se il pacchetto porta un modello solo, si usa quello
-func prova_modello_giusto() -> void:
+## il modello è uno solo per computer e telefono: nel browser viaggia in un pacchetto suo, con tutte le sue immagini
+func prova_il_volto_arriva_dappertutto() -> void:
 	for chi: StringName in CHI:
-		var p: Personaggio = _personaggio(chi, "high")
-		for profilo: StringName in [&"low", &"mobile", &"web"]:
-			uguale(p.modello_per(profilo), p.modello_leggero, "%s in %s" % [chi, profilo])
-		uguale(p.modello_per(&"high"), p.modello_pieno, "%s in high" % chi)
-		var pieno: String = p.modello_pieno
-		p.modello_pieno = "res://personaggi/non_nel_pacchetto.glb"
-		uguale(p.modello_per(&"high"), p.modello_leggero, "%s: senza il modello pieno si usa il leggero" % chi)
-		p.modello_leggero = p.modello_pieno
-		p.modello_pieno = pieno
-		uguale(p.modello_per(&"web"), pieno, "%s: senza il leggero si usa il pieno" % chi)
-		# chi toglie dal pacchetto il modello pieno toglie anche le sue immagini: il leggero non deve usarne nessuna
-		for da: String in ResourceLoader.get_dependencies(p.scene_file_path.replace(".tscn", "_leggero.glb")):
+		var p: Personaggio = _personaggio(chi)
+		var immagini: int = 0
+		for da: String in ResourceLoader.get_dependencies(p.modello):
 			var via: String = da.get_slice("::", 2) if "::" in da else da
-			verifica("_leggero" in via or not via.ends_with(".webp"), "%s: il modello leggero usa %s" % [chi, via])
+			verifica(ResourceLoader.exists(via), "%s: manca %s" % [chi, via])
+			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO, StringName("volti-" + chi)], "%s arriva prima di ogni missione in cui parla" % via)
+			immagini += int(via.ends_with(".webp"))
+		uguale(immagini, 8, "%s: immagini del modello" % chi)
+		uguale(Taglio.di(p.modello), StringName("volti-" + chi), "%s arriva prima di ogni missione in cui parla" % p.modello)
 		p.queue_free()
+
+
+## la luce è già nei colori: niente luci sul palco (nel browser una luce con l'ombra si somma due volte e brucia la pelle), shader che non ne
+## chiedono, e colori né neri né bruciati
+func prova_luce_nei_colori() -> void:
+	var palco: PalcoBriefing = _palco()
+	uguale(palco.find_children("*", "Light3D", true, false).size(), 0, "luci sul palco")
+	for chi: StringName in CHI:
+		palco.metti(chi)
+		var pezzi: Array[MeshInstance3D] = [_volto(palco.personaggio), _panni(palco.personaggio)]
+		for m: MeshInstance3D in pezzi:
+			for i: int in m.mesh.get_surface_count():
+				var veste: ShaderMaterial = m.get_surface_override_material(i) as ShaderMaterial
+				verifica(veste != null and "unshaded" in veste.shader.code, "%s %s: la superficie %d aspetta una luce che non c'è" % [chi, m.name, i])
+				verifica(veste.get_shader_parameter(&"colore") is Texture2D, "%s %s: la superficie %d non ha colore" % [chi, m.name, i])
+			var foglio: Image = ((m.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter(&"colore") as Texture2D).get_image()
+			foglio.decompress()
+			foglio.resize(64, 64, Image.INTERPOLATE_BILINEAR)
+			var media: float = 0.0
+			var bruciati: int = 0
+			for q: int in 4096:
+				var luce: float = 2.0 * pow(foglio.get_pixel(q % 64, q / 64).get_luminance(), 2.2)
+				media += luce / 4096.0
+				bruciati += int(luce > 1.6)
+			verifica(media > 0.04 and media < 0.6 and bruciati < 80, "%s %s: luce media %.2f, punti bruciati %d su 4096" % [chi, m.name, media, bruciati])
+	palco.queue_free()
+
+
+## il bordo delle labbra guarda avanti come la pelle attorno (contando anche le pareti della bocca guardava in su e brillava bianco) e lì il
+## cielo non arriva (a bocca chiusa fra le labbra correva un filo di luce)
+func prova_labbra_senza_filo_bianco() -> void:
+	for chi: StringName in CHI:
+		var p: Personaggio = _personaggio(chi)
+		var maglia: ArrayMesh = _volto(p).mesh as ArrayMesh
+		var pelle: Array = maglia.surface_get_arrays(0)
+		var punti: PackedVector3Array = pelle[Mesh.ARRAY_VERTEX]
+		var indici: PackedInt32Array = pelle[Mesh.ARRAY_INDEX]
+		var normali: PackedVector3Array = pelle[Mesh.ARRAY_NORMAL]
+		var vere: Dictionary[Vector3i, Vector3] = {}      # la normale della sola pelle, rifatta dai triangoli
+		for t: int in range(0, indici.size(), 3):
+			var n: Vector3 = (punti[indici[t + 2]] - punti[indici[t]]).cross(punti[indici[t + 1]] - punti[indici[t]])
+			for k: int in 3:
+				var q: Vector3i = Vector3i(punti[indici[t + k]] * 1e5)
+				vere[q] = vere.get(q, Vector3.ZERO) + n
+		var bordo: Dictionary[Vector3i, bool] = {}
+		for i: int in range(1, maglia.get_surface_count()):
+			for v: Vector3 in (maglia.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				bordo[Vector3i(v * 1e5)] = true
+		var dove: PackedVector2Array = pelle[Mesh.ARRAY_TEX_UV]
+		var ombre: Image = ((_volto(p).get_surface_override_material(0) as ShaderMaterial).get_shader_parameter(&"orm") as Texture2D).get_image()
+		ombre.decompress()
+		var visti: int = 0
+		var storti: int = 0
+		var chiari: int = 0
+		for i: int in punti.size():
+			var q: Vector3i = Vector3i(punti[i] * 1e5)
+			if bordo.has(q):
+				visti += 1
+				storti += int(normali[i].dot(vere[q].normalized()) < 0.85)
+				chiari += int(ombre.get_pixelv(Vector2i(dove[i].posmod(1.0) * Vector2(ombre.get_size()))).r > 0.3)
+		verifica(visti > 40 and storti <= visti / 4, "%s: %d punti del bordo delle labbra su %d guardano altrove" % [chi, storti, visti])
+		verifica(chiari <= visti / 10, "%s: in %d punti del bordo delle labbra su %d arriva la luce del cielo" % [chi, chiari, visti])
+		p.queue_free()
+
+
+## parlando la testa e il busto si muovono come quelli di una persona: si vede, ma il volto resta nel suo riquadro su ogni schermo
+func prova_si_muove_e_resta_inquadrato() -> void:
+	const PASSO: float = 1.0 / 30.0
+	for schermo: String in ["iPhone in piedi", "iPhone di lato"]:
+		for quale: StringName in [&"op3-m1_briefing", &"op1-g1_briefing"]:
+			var finestra: SubViewport = SubViewport.new()
+			finestra.size = SCHERMI[schermo]
+			radice.add_child(finestra)
+			var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
+			finestra.add_child(palco)
+			palco.presenta(quale)
+			var p: Personaggio = palco.personaggio
+			p.set_process(false)
+			palco.set_process(false)
+			(p.get_node(^"Voce") as AudioStreamPlayer).stop()
+			var ossa: Skeleton3D = p.get_node(^"Modello/Scheletro/Skeleton3D") as Skeleton3D
+			var camera: Camera3D = palco.get_node(^"Camera") as Camera3D
+			var riquadro: Rect2 = Rect2(Vector2.ZERO, Vector2(finestra.size))
+			var testa: AABB = AABB()
+			var busto: AABB = AABB()
+			var palpebre: float = 0.0
+			var scatto: float = 0.0
+			var prima: Vector3 = Vector3.INF
+			var fuori: bool = false
+			for i: int in 20 * 30:
+				p._process(PASSO)
+				palco._process(PASSO)
+				var giri: Vector3 = _giri(ossa, &"Testa")
+				testa = AABB(giri, Vector3.ZERO) if i == 0 else testa.expand(giri)
+				busto = AABB(_giri(ossa, &"Busto"), Vector3.ZERO) if i == 0 else busto.expand(_giri(ossa, &"Busto"))
+				if i > 0:
+					scatto = maxf(scatto, (giri - prima).length() / PASSO)
+				prima = giri
+				palpebre = maxf(palpebre, _volto(p).get_blend_shape_value(_indice(_volto(p).mesh as ArrayMesh, "eyeBlink")))
+				var osso: int = ossa.find_bone("Testa")
+				var porta: Transform3D = ossa.global_transform * ossa.get_bone_global_pose(osso) * ossa.get_bone_global_rest(osso).affine_inverse()
+				for v: Vector3 in [Vector3(0, -0.01, -0.02), Vector3(-0.1, -0.12, 0), Vector3(0.1, -0.12, 0), Vector3(0, -0.24, 0.08)]:
+					var q: Vector2 = camera.unproject_position(porta * v)
+					if not fuori and not riquadro.has_point(q):
+						fuori = true
+						verifica(false, "%s, %s: a %.1f s il punto %s della testa esce dallo schermo (%s)" % [schermo, quale, i * PASSO, v, q])
+			nota("%s: in 20 s la testa gira di %s gradi, il busto di %s" % [quale, testa.size.snappedf(0.1), busto.size.snappedf(0.1)])
+			verifica(testa.size.x > 3.0 and testa.size.y > 4.0 and testa.size.x < 16.0 and testa.size.y < 22.0, "%s: la testa si muove di %s gradi" % [quale, testa.size])
+			verifica(busto.size.length() > 1.0 and busto.size.length() < 10.0, "%s: il busto si muove di %s gradi" % [quale, busto.size])
+			verifica(scatto < 60.0, "%s: la testa scatta (%.0f gradi al secondo)" % [quale, scatto])
+			verifica(palpebre > 0.95, "%s: in 20 secondi non batte mai le palpebre (%.2f)" % [quale, palpebre])
+			finestra.queue_free()
 
 
 ## l'iride sta in mezzo alle palpebre (una volta la pupilla era finita dipinta sopra la palpebra) e gli occhi seguono chi hanno davanti
 func prova_occhi() -> void:
 	for chi: StringName in CHI:
-		for profilo: String in ["high", "mobile"]:
-			var p: Personaggio = _personaggio(chi, profilo)
-			_iride_al_suo_posto(p, "%s %s" % [chi, profilo])
-			p.set_process(false)
-			p.set(&"_cambia_a", INF)       # niente occhiate altrove mentre si misura
-			p.set(&"_tremito_a", INF)
-			p.guarda = Node3D.new()
-			radice.add_child(p.guarda)
-			var ossa: Skeleton3D = p.get_node(^"Modello/Scheletro/Skeleton3D") as Skeleton3D
-			var testa: int = ossa.find_bone("Testa")
-			var riposo: Quaternion = ossa.get_bone_rest(testa).basis.get_rotation_quaternion()
-			for gradi: Vector2 in [Vector2.ZERO, Vector2(15, 0), Vector2(-15, 0), Vector2(0, 9), Vector2(-10, -9), Vector2(70, 0)]:
-				for girata: float in [0.0, 6.0]:
-					ossa.set_bone_pose_rotation(testa, riposo * Quaternion(Vector3.UP, deg_to_rad(girata)))
-					var verso: Vector3 = Basis.from_euler(Vector3(-deg_to_rad(gradi.y), deg_to_rad(gradi.x), 0.0)) * Vector3.BACK
-					p.guarda.global_position = p.to_global(p.fra_gli_occhi + verso * 40.0)
-					for i: int in 12:
-						p.call(&"_guarda_intorno", 0.03)
-					var atteso: Vector2 = Vector2(minf(gradi.x - girata, rad_to_deg(Personaggio.SGUARDO_LARGO)), gradi.y)
-					var letto: Vector2 = Vector2(rad_to_deg(p.sguardo.x), rad_to_deg(p.sguardo.y))
-					verifica(letto.distance_to(atteso) < 1.0, "%s: guarda a %s con la testa girata di %d gradi, gli occhi stanno a %s" % [chi, gradi, girata, letto])
-			p.guarda.queue_free()
-			p.queue_free()
+		var p: Personaggio = _personaggio(chi)
+		_iride_al_suo_posto(p, chi)
+		p.set_process(false)
+		p.set(&"_cambia_a", INF)       # niente occhiate altrove mentre si misura
+		p.set(&"_tremito_a", INF)
+		p.guarda = Node3D.new()
+		radice.add_child(p.guarda)
+		var ossa: Skeleton3D = p.get_node(^"Modello/Scheletro/Skeleton3D") as Skeleton3D
+		var testa: int = ossa.find_bone("Testa")
+		var riposo: Quaternion = ossa.get_bone_rest(testa).basis.get_rotation_quaternion()
+		for gradi: Vector2 in [Vector2.ZERO, Vector2(15, 0), Vector2(-15, 0), Vector2(0, 9), Vector2(-10, -9), Vector2(70, 0)]:
+			for girata: float in [0.0, 6.0]:
+				ossa.set_bone_pose_rotation(testa, riposo * Quaternion(Vector3.UP, deg_to_rad(girata)))
+				var verso: Vector3 = Basis.from_euler(Vector3(-deg_to_rad(gradi.y), deg_to_rad(gradi.x), 0.0)) * Vector3.BACK
+				p.guarda.global_position = p.to_global(p.fra_gli_occhi + verso * 40.0)
+				for i: int in 12:
+					p.call(&"_guarda_intorno", 0.03)
+				var atteso: Vector2 = Vector2(minf(gradi.x - girata, rad_to_deg(Personaggio.SGUARDO_LARGO)), gradi.y)
+				var letto: Vector2 = Vector2(rad_to_deg(p.sguardo.x), rad_to_deg(p.sguardo.y))
+				verifica(letto.distance_to(atteso) < 1.0, "%s: guarda a %s con la testa girata di %d gradi, gli occhi stanno a %s" % [chi, gradi, girata, letto])
+		p.guarda.queue_free()
+		p.queue_free()
 
 
 func _iride_al_suo_posto(p: Personaggio, di_chi: String) -> void:
@@ -114,15 +219,6 @@ func _iride_al_suo_posto(p: Personaggio, di_chi: String) -> void:
 			var q: Vector2 = (centro + spostata) / Vector2(104, 36)
 			var dentro: float = mappa.get_pixel(int(q.x * mappa.get_width()), int(q.y * mappa.get_height())).r
 			verifica(dentro > 0.9, "%s: a %s mm dal centro l'occhio è già coperto (%.2f)" % [di_chi, spostata, dentro])
-
-
-## la luce che arriva da dietro la testa deve fare ombra: senza, attraversa il cranio e accende l'interno della bocca
-func prova_luce_da_dietro() -> void:
-	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
-	for l: Node in palco.find_children("*", "Light3D", true, false):
-		var luce: Light3D = l as Light3D
-		verifica(luce.position.z > 0.0 or luce.shadow_enabled, "%s sta dietro la testa e non fa ombra" % luce.name)
-	palco.free()
 
 
 ## ogni battuta dell'elenco esiste nelle sue lingue, è lunga quanto la voce e muove cose che ci sono davvero
@@ -149,15 +245,14 @@ func prova_battute_complete() -> void:
 				continue
 			verifica(b.durata >= b.voce.get_length() + 0.3 and b.durata < b.voce.get_length() + 2.0, dove + ": durata diversa dalla voce, va ricotta")
 			vicino(b.movimenti.length, b.durata, 0.01, dove + ": lunghezza dei movimenti")
-			for profilo: String in ["high", "mobile"]:
-				var p: Personaggio = _personaggio(b.chi, profilo)
-				for t: int in b.movimenti.get_track_count():
-					var via: NodePath = b.movimenti.track_get_path(t)
-					var nodo: Node = p.get_node_or_null(NodePath(String(via.get_concatenated_names())))
-					verifica(nodo != null, "%s: la traccia %s non trova il nodo" % [dove, via])
-					if nodo is MeshInstance3D:
-						verifica((nodo as MeshInstance3D).find_blend_shape_by_name(via.get_concatenated_subnames()) >= 0, "%s: la traccia %s non trova la forma" % [dove, via])
-				p.queue_free()
+			var p: Personaggio = _personaggio(b.chi)
+			for t: int in b.movimenti.get_track_count():
+				var via: NodePath = b.movimenti.track_get_path(t)
+				var nodo: Node = p.get_node_or_null(NodePath(String(via.get_concatenated_names())))
+				verifica(nodo != null, "%s: la traccia %s non trova il nodo" % [dove, via])
+				if nodo is MeshInstance3D:
+					verifica((nodo as MeshInstance3D).find_blend_shape_by_name(via.get_concatenated_subnames()) >= 0, "%s: la traccia %s non trova la forma" % [dove, via])
+			p.queue_free()
 			_bocca_chiusa(b, dove)
 
 
@@ -269,7 +364,7 @@ func _bocca_chiusa(b: Battuta, dove: String) -> void:
 ## recita tutto il briefing, otto volte più in fretta
 func prova_parla_fino_in_fondo() -> void:
 	const FRETTA: float = 8.0
-	var p: Personaggio = _personaggio(&"pilota-usa", "mobile")
+	var p: Personaggio = _personaggio(&"pilota-usa")
 	var chiavi: Array[StringName] = []
 	var fini: Array[int] = [0]
 	p.frase.connect(func(c: StringName) -> void: chiavi.append(c))
@@ -292,7 +387,7 @@ func prova_parla_fino_in_fondo() -> void:
 
 ## a velocità vera la bocca sta sulla voce anche dopo che il gioco si è fermato per un terzo di secondo
 func prova_bocca_a_tempo() -> void:
-	var p: Personaggio = _personaggio(&"pilota-usa", "mobile")
+	var p: Personaggio = _personaggio(&"pilota-usa")
 	p.parla(&"op3-m1_briefing")
 	var scarti: Array[float] = []
 	var quando: int = Time.get_ticks_msec()
@@ -394,15 +489,37 @@ func prova_inquadratura() -> void:
 		finestra.queue_free()
 
 
-func _personaggio(chi: StringName, profilo: String) -> Personaggio:
+func _palco() -> PalcoBriefing:
+	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
+	radice.add_child(palco)
+	return palco
+
+
+## di quanti gradi un osso è girato rispetto al riposo: mento in giù, di lato, piegato
+func _giri(ossa: Skeleton3D, osso: String) -> Vector3:
+	var quale: int = ossa.find_bone(osso)
+	return (ossa.get_bone_rest(quale).basis.get_rotation_quaternion().inverse() * ossa.get_bone_pose_rotation(quale)).get_euler() * (180.0 / PI)
+
+
+func _personaggio(chi: StringName) -> Personaggio:
 	var p: Personaggio = (load("res://personaggi/%s/%s.tscn" % [chi, chi]) as PackedScene).instantiate() as Personaggio
 	radice.add_child(p)
-	p.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
 	return p
 
 
 func _volto(p: Personaggio) -> MeshInstance3D:
 	return p.get_node(^"Modello/Scheletro/Skeleton3D/Volto") as MeshInstance3D
+
+
+func _panni(p: Personaggio) -> MeshInstance3D:
+	return p.get_node(^"Modello/Scheletro/Skeleton3D/Panni") as MeshInstance3D
+
+
+func _triangoli(maglia: ArrayMesh) -> int:
+	var quanti: int = 0
+	for i: int in maglia.get_surface_count():
+		quanti += maglia.surface_get_array_index_len(i) / 3
+	return quanti
 
 
 func _indice(maglia: ArrayMesh, forma: String) -> int:
@@ -416,13 +533,14 @@ func _traccia(a: Animation, forma: String) -> int:
 	return a.find_track(NodePath("Modello/Scheletro/Skeleton3D/Volto:" + forma), Animation.TYPE_BLEND_SHAPE)
 
 
-func _memoria_texture(maglia: ArrayMesh) -> int:
+func _memoria_texture(maglie: Array[ArrayMesh]) -> int:
 	var viste: Dictionary[Texture2D, bool] = {}
 	var totale: int = 0
-	for i: int in maglia.get_surface_count():
-		var m: StandardMaterial3D = maglia.surface_get_material(i) as StandardMaterial3D
-		for t: Texture2D in [m.albedo_texture, m.normal_texture, m.roughness_texture, m.metallic_texture]:
-			if t != null and not viste.has(t):
-				viste[t] = true
-				totale += t.get_image().get_data_size()
+	for maglia: ArrayMesh in maglie:
+		for i: int in maglia.get_surface_count():
+			var m: StandardMaterial3D = maglia.surface_get_material(i) as StandardMaterial3D
+			for t: Texture2D in [m.albedo_texture, m.normal_texture, m.roughness_texture, m.metallic_texture]:
+				if t != null and not viste.has(t):
+					viste[t] = true
+					totale += t.get_image().get_data_size()
 	return totale
