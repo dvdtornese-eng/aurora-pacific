@@ -7,6 +7,7 @@ extends RefCounted
 ##     sorpassi  inseguimenti finiti col nemico alle spalle, al massimo su 100
 ##     coda      secondi in coda a un nemico, almeno             tasti   cose da toccare insieme sullo schermo, al massimo
 ##     vuoto     secondi di fila senza un nemico entro 2,5 km, al massimo
+##     muto      secondi di fila senza un segno che dica dove andare o a chi sparare, al massimo
 
 const CODA_M: float = 350.0            ## «in coda»: più vicino di così,
 const CODA_COS: float = 0.8            ## con lui davanti al muso (37 gradi)
@@ -14,6 +15,7 @@ const STESSA_VIA: float = 0.3          ## e che va più o meno dalla stessa part
 const PERSO_S: float = 5.0             ## dopo tanto l'inseguimento è finito
 const MINIMO_COLPI: int = 60           ## con meno colpi, o meno inseguimenti, la percentuale non dice niente
 const MINIMO_CODE: int = 4
+const SENZA_GUIDA: Array[StringName] = [&"niente", &"niente_mirino", &"tira_su"]     ## la mano non ha trovato niente da seguire
 
 var sparati: int = 0
 var a_segno: int = 0
@@ -25,7 +27,10 @@ var in_coda_s: float = 0.0
 var tasti: int = 0                     ## il massimo visto insieme
 var quali: String = ""
 var vuoto: float = 0.0                 ## il tratto più lungo senza niente da combattere (lo scrive gioca.gd)
+var muto: float = 0.0                  ## il tratto più lungo in cui lo schermo non dice che cosa fare
+var muto_a: float = 0.0                ## e quando comincia
 
+var _muto_da: float = -1.0
 var _visti: Dictionary[int, Vector2] = {}   ## id → (inizio, ultima volta in coda)
 
 
@@ -79,6 +84,18 @@ func schermo(hud: HudVolo) -> void:
 		quali = " ".join(ora)
 
 
+## a ogni fotogramma, che cosa guida la mano: op8-m1 e op2-s2 lasciavano volare un minuto o due verso il niente (22/12)
+func guida(quale: StringName, ora: float) -> void:
+	if not SENZA_GUIDA.has(quale):
+		_muto_da = -1.0
+		return
+	if _muto_da < 0.0:
+		_muto_da = ora
+	if ora - _muto_da > muto:
+		muto = ora - _muto_da
+		muto_a = _muto_da
+
+
 func percento() -> float:
 	return 100.0 * a_segno / maxi(1, sparati)
 
@@ -89,6 +106,7 @@ func racconta() -> Dictionary[String, String]:
 			"%.0f s" % (primo_abbattuto - primo_sparo) if primo_abbattuto >= 0.0 else "mai"],
 		"CODA": "agganci %d · sorpassi %d · in coda %.0f s" % [agganci, sorpassi, in_coda_s],
 		"TASTI": "%d insieme: %s" % [tasti, quali],
+		"MUTO": "%.0f s senza un segno da seguire, dal secondo %.0f" % [muto, muto_a],
 	}
 
 
@@ -119,6 +137,9 @@ func mancate(pretese: String, fine: float) -> PackedStringArray:
 			"vuoto":
 				if vuoto > v:
 					male.append("%.0f s di fila senza un nemico vicino, al massimo %.0f" % [vuoto, v])
+			"muto":
+				if muto > v:
+					male.append("%.0f s di fila senza un segno da seguire (dal secondo %.0f), al massimo %.0f" % [muto, muto_a, v])
 			_:
 				male.append("soglia sconosciuta: %s" % p)
 	return male

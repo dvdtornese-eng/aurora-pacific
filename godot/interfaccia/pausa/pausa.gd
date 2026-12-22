@@ -5,17 +5,21 @@ extends Control
 signal riprendi
 signal ricomincia
 signal menu_principale
+signal fotografa(si: bool)          ## il modo foto si apre e si chiude: intanto l'HUD non si vede
 
 const IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
 
 var k: float = 1.0                  ## unità per punto
 var area: Rect2 = Rect2()           ## area sicura in punti; vuota = tutto lo schermo
 var con_inclinazione: bool = false
+var scena: ScenaVolo = null         ## con la scena c'è il modo foto; senza (prove, HUD da solo) il tasto non compare
 var bottoni: Dictionary[StringName, Button] = {}
 var targa: PanelContainer
 var _scelte: Control
 var _conferma: Control
 var _impostazioni: Node = null
+var _foto: ModoFoto = null
+var _velo: ColorRect
 
 
 func _ready() -> void:
@@ -72,13 +76,13 @@ func _bottone(nome: StringName, chiave: String, largo: float, dentro: Control, f
 
 func _costruisci() -> void:
 	for c: Node in get_children():
-		if c != _impostazioni:
+		if c != _impostazioni and c != _foto:
 			c.queue_free()
 	bottoni.clear()
-	var velo: ColorRect = ColorRect.new()
-	velo.color = Color(TemaUI.NOTTE, 0.6)
-	add_child(velo)
-	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_velo = ColorRect.new()
+	_velo.color = Color(TemaUI.NOTTE, 0.6)
+	add_child(_velo)
+	_velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var centro: CenterContainer = CenterContainer.new()
 	add_child(centro)
 	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -113,6 +117,8 @@ func _costruisci() -> void:
 	_bottone(&"ricomincia", "RESTART", largo, griglia, func() -> void: ricomincia.emit())
 	if ResourceLoader.exists(IMPOSTAZIONI):
 		_bottone(&"impostazioni", "SETTINGS", largo, griglia, apri_impostazioni)
+	if scena != null:
+		_bottone(&"foto", "PHOTO MODE", largo, griglia, apri_foto)
 	if con_inclinazione:
 		_bottone(&"inclinazione", "Tilt steering", largo, griglia, func(si: bool) -> void: ComandiGiocatore.inclinazione_scelta = si, true)
 	_bottone(&"menu", "MAIN MENU", largo, griglia, chiedi_conferma.bind(true))
@@ -131,7 +137,9 @@ func _costruisci() -> void:
 func ridisponi(nuovo_k: float, nuova_area: Rect2) -> void:
 	k = nuovo_k
 	area = nuova_area
-	if _impostazioni == null:
+	if _foto != null:
+		_foto.ridisponi(k, area)
+	elif _impostazioni == null:
 		_costruisci()
 
 
@@ -161,8 +169,28 @@ func _impostazioni_chiuse() -> void:
 		_costruisci()   # lingua e disposizione possono essere cambiate
 
 
+## fermi in pausa, la camera gira attorno all'aereo (foto/modo_foto.gd)
+func apri_foto() -> void:
+	if _foto != null or scena == null or scena.regia.soggetto == null:
+		return
+	targa.visible = false
+	_velo.visible = false
+	fotografa.emit(true)
+	_foto = ModoFoto.new()
+	add_child(_foto)
+	_foto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_foto.apri(scena, k, area)
+	_foto.chiuso.connect(_foto_chiusa)
+
+
+func _foto_chiusa() -> void:
+	_foto = null
+	fotografa.emit(false)
+	_costruisci()        # il telefono può essere stato girato nel frattempo
+
+
 func _unhandled_input(e: InputEvent) -> void:
-	if _impostazioni != null or not (e.is_action_pressed(&"vola_pausa") or e.is_action_pressed(&"ui_cancel")):
+	if _impostazioni != null or _foto != null or not (e.is_action_pressed(&"vola_pausa") or e.is_action_pressed(&"ui_cancel")):
 		return
 	get_viewport().set_input_as_handled()
 	if _conferma.visible:
@@ -172,5 +200,5 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _notification(cosa: int) -> void:
-	if cosa == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+	if cosa == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _foto == null:
 		_costruisci()

@@ -7,6 +7,16 @@ func prova_yorktown() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op3-m4", 0.5, 2)
 	verifica(b.storia.scattati.has(&"si_dividono"), "arriva la seconda ondata, da due lati")
 	verifica(b.abbattuti(&"val", &"giocatore") >= 2 and b.abbattuti(&"prua", &"giocatore") >= 1, "gli abbattimenti decisivi sono suoi")
+	# buttati giù gli aerosiluranti si restava un minuto a guardare le scie: gli Zero rimasti vengono addosso, e si aspetta meno
+	var attesa: float = b.secondi() - 18.0 - (b.storia.scattati[&"lanciati"] as float)
+	verifica(attesa < 50.0, "dall'ultimo silurante alla vittoria passano %.0f s" % attesa)
+
+
+func prova_yorktown_gli_zero_rimasti_attaccano() -> void:
+	for i: Dictionary in Campagna.missione(&"op3-m4")["inneschi"]:
+		if i["id"] == "lanciati":
+			var chi: Array = (i["allora"] as Array).filter(func(x: Dictionary) -> bool: return x.get("gruppo", "") == "zero_due")
+			verifica(chi.size() == 1 and (chi[0]["compito"] as Dictionary)["gruppi"] == ["giocatore"], "mentre i siluri corrono c'è ancora chi combattere")
 
 
 ## le portaerei giapponesi dalla parte degli Zero: su otto semi, a bravura 0,5, se ne vincono sei. Chi vola dritto lascia passare i siluri

@@ -29,6 +29,7 @@ class Rabaul(Alta):
     ID, NOME = "rabaul", "Rabaul e Simpson Harbor, novembre 1943"
     LAT, LON = -4.22, 152.18
     X0, Z0 = -40960.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 1400.0
     SOGLIA = 3.0
     SEME = 4404
