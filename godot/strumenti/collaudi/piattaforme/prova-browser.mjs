@@ -228,8 +228,9 @@ function servi(cartella) {
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
   };
   // --https CARTELLA: col certificato di certificato-prova.sh. Safari butta la pagina «no-store» solo in https, e la memoria di chi riapre si misura così
-  const s = op.https ? https.createServer({ key: fs.readFileSync(path.join(op.https, 'chiave.pem')), cert: fs.readFileSync(path.join(op.https, 'certificato.pem')) }, rispondi) : http.createServer(rispondi);
-  s.via = () => `http${op.https ? 's' : ''}://127.0.0.1:${s.address().port}/`;
+  const sicuro = op.https && fs.existsSync(path.join(op.https, 'fidato'));
+  const s = sicuro ? https.createServer({ key: fs.readFileSync(path.join(op.https, 'chiave.pem')), cert: fs.readFileSync(path.join(op.https, 'certificato.pem')) }, rispondi) : http.createServer(rispondi);
+  s.via = () => `http${sicuro ? 's' : ''}://127.0.0.1:${s.address().port}/`;
   return new Promise((fatto) => { s.listen(0, '127.0.0.1', () => fatto(s)); });
 }
 
