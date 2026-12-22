@@ -109,5 +109,5 @@ void sky() {
 			}
 		}
 	}
-	COLOR = c;
+	COLOR = al_motore(c);
 }

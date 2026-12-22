@@ -1,7 +1,7 @@
 {
  "_come_si_legge": "Quale file fa quale suono. Per cambiare un suono: file nuovo in suoni/ con un nome suo (OGG, oppure nome.wav) e la sua riga in suoni/RISORSE.json, poi il nome qui; lo script prepara_suoni.py tocca solo i file che ha fatto lui. db = guadagno, db_var e tono_var = variazione a caso, unit = distanza di riferimento in metri (oltre si dimezza ogni raddoppio), max = oltre non si sente, priorita = chi resta quando le voci finiscono (0..100), insieme = quante copie al massimo, pausa = secondi minimi fra due partenze, anello = si ripete.",
  "cartella": "res://audio/suoni/",
- "tetto_voci": { "mobile": 32, "low": 32, "altri": 56 },
+ "tetto_voci": { "mobile": 32, "low": 32, "web": 32, "altri": 56 },
  "kill_cam_mondo_db": -9.0,
  "radio_abbassa_db": -14.0,
  "voce_db": 2.0,

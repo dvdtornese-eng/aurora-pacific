@@ -5,6 +5,8 @@ Le ragioni delle scelte stanno in `docs/godot/G1-ARCHITETTURA.md`.
 
 ## 1. Come si lavora
 
+0. **Prima di tutto nel browser** (sezione 11): è la destinazione principale del gioco.
+
 1. **Un progetto solo**, `godot/`. Ogni cartella ha un proprietario (`PROPRIETA.json`, `node strumenti/controlla-struttura.mjs --di <file>`). Nessuno scrive in quella di un altro.
 2. **Prova isolata finché serve, poi si consegna qui.** Le prove isolate stanno fuori, in `godot-prove/<nome>/` alla radice del repository. Consegnare = i file nella propria cartella di `godot/`, sul proprio ramo partito da `main` aggiornato, con `strumenti/prova.sh` verde. Poi un messaggio all'integratore con ramo, commit e che cosa resta aperto. Su `main` unisce l'integratore.
 3. **Documenti** della propria area in `docs/godot/g1/<area>/`.
@@ -129,7 +131,31 @@ Bombe, siluri e navi:
 - `Impostazioni.leggi("gruppo/chiave")` e `scrivi`; l'elenco delle chiavi è in `comune/impostazioni.gd`.
 - Audio, bus con questi nomi: `Master`, `Musica`, `Motori`, `Armi`, `Effetti`, `Ambiente`, `Voci`, `Interfaccia`.
 
-## 11. Camera e filmati
+## 11. Prima di tutto nel browser
+
+Davide, 22/12: per ora si fa **solo la webapp**, su tornil.it, giocata soprattutto da iPhone. Le app per Mac e telefoni restano ferme finché non lo dice. Tutto ciò che entra su `main` deve reggere nel browser:
+
+- **Un renderer solo, Compatibility (WebGL 2).** Niente shader di calcolo, nuvole a volume, SSAO, texture dello schermo dentro le nebbie. La classe `RenderingDevice` nel browser **non esiste**: scritta come tipo o come costante impedisce allo script di compilarsi, e il gioco non parte. Si chiama per nome (`ClassDB`, `call`), come in `comune/risoluzione.gd`.
+- **Colori.** Ogni shader che fa dei conti usa `da_foto()` e `al_motore()` di `comune/colore.gdshaderinc`; `blend_premul_alpha` nel browser va fatto `blend_mix`. Senza, tutto esce scuro o con i bordi chiari.
+- **Profilo `web`**: lo sceglie il gioco da solo. Chi ha due misure chiede `p.leggero()` (telefono, tablet, browser), mai `p.renderer == "mobile"`; chi ha una tabella per nome la legge con `p.come()`.
+- **Nessun thread**: `load_threaded_request` funziona ma lavora nello stesso filo; `Thread` e `WorkerThreadPool` non danno niente in più. Un lavoro lungo si divide in passi, uno per fotogramma.
+- **Si scarica a pacchetti** (`comune/pacchetti.gd`): partenza, una mappa, ogni mezzo, le voci di ogni missione. `Taglio.di(via)` (`comune/taglio.gd`) dice dove va un file; `prova_pacchetti` si ferma se una missione usa un file di un pacchetto che non chiede. Chi carica a gioco acceso qualcosa che la missione non nomina (un aereo dell'hangar) chiama prima `await Pacchetti.prendi([nome])`.
+- **Rilievo e materiali dei mezzi hanno un tetto** nel file `.import`: 1024 aerei e navi, 512 edifici e cannoni. Lo scrive `node strumenti/pacchetti/rilievi.mjs --scrivi`, da lanciare dopo aver aggiunto un modello; `prova.sh` si ferma se manca.
+- **Un comando solo** esporta e taglia: `node godot/strumenti/pacchetti/confeziona.mjs --in <cartella>`; poi `strumenti/web/impacchetta.mjs` prepara la pagina. Un push su `main` fa tutto da solo e carica il gioco su tornil.it (`godot-web-pubblica.yml`).
+- **Un pacchetto montato resta in memoria**, non compresso: è il peso che conta su iPhone, più di quello che si scarica.
+
+| Peso non compresso | Tetto | Oggi (22/12) |
+|---|---|---|
+| Partenza | 70 MB | 80 MB |
+| Una mappa | 14 MB | 6-25 MB |
+| Un aereo | 10 MB | 8-12 MB |
+| Una nave grande | 12 MB | 8-11 MB |
+| Un edificio | 4 MB | 3-4 MB (corazzata in porto 14) |
+| Tutta una missione, partenza compresa | 200 MB | da misurare |
+
+Tetti di partenza, scelti sul peso dei file: valgono finché non arrivano i limiti misurati su un iPhone vero [DA VERIFICARE].
+
+## 12. Camera e filmati
 
 - Durante un filmato gli strumenti a schermo non ci sono. Se il filmato tiene fermi i comandi, un tocco lo salta (non prima di 0,6 s, così il tocco del menu non vale); nella ripresa di un abbattimento il tocco la salta e vale anche come comando.
 - Su Forward+ le nuvole usano `Camera3D.compositor`: chi vuole un altro effetto di compositing lo **aggiunge** all'elenco che c'è già, non lo sostituisce.

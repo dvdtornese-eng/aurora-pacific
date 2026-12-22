@@ -65,7 +65,7 @@ fra le inquadrature di prova (mediana della più leggera, 95° percentile della 
 | fra le nuvole | 88,3 | 12,9 |
 | dal mare | 50,4 | 7,0 |
 
-`prove/mondo/nuvole/peso.tscn` li riconta e si ferma sopra 24 milioni. Il tempo sul Mac con le nuvole nuove: `[DA MISURARE]`.
+`prove/mondo/nuvole/peso.tscn` li riconta e si ferma sopra 24 milioni. Dal 22/12 mattina, entro 900 m dall'occhio, un rumore in più da 10-40 m (prima da vicinissimo erano pennellate lisce): gli assaggi restano quelli (al massimo 13,8), ognuno di quelli vicini all'orlo costa una lettura in più. Il tempo sul Mac con le nuvole nuove: `[DA MISURARE]`.
 
 **Nuvole del telefono:** schermi ridisegnati nelle pose di op3-m1 da 1,27 a 0,62 in media, da 2,62 a 0,98 nel caso peggiore.
 **Memoria delle texture delle isole, profilo Mobile:** Midway 21,7 MB, Wake 12,5, Roi 17,6, Oahu circa 25.
