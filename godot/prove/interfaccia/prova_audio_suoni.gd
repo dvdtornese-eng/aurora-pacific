@@ -141,23 +141,103 @@ func prova_macchine_e_prua_vicino_alle_navi() -> void:
 	verifica(not d.voci.voci.any(func(v: VoceAudio) -> bool: return v.scheda.bus == &"Ambiente" and v.posizionale), "lontano tacciono")
 
 
-func prova_musica_di_tensione() -> void:
+## una partita a ondate come la vive chi gioca: ogni passaggio ha la sua musica, e la seconda battaglia non è la prima
+func prova_la_musica_segue_le_ondate() -> void:
 	_monta()
 	p.aerei[1].squadra = Mezzo.USA
 	_avanti(0.1)
 	uguale(d.musica.stato, &"calma", "nessuno in giro")
-	var zero: Aereo = _nemico(80, p.giocatore.pos + Vector3(5000.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	var zero: Aereo = _nemico(80, p.giocatore.pos + Vector3(8000.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
 	_avanti(0.1)
-	uguale(d.musica.stato, &"calma", "a 5 km ancora calma")
-	zero.pos = p.giocatore.pos + Vector3(1800.0, 0.0, 0.0)
+	uguale(d.musica.stato, &"calma", "a 8 km ancora calma")
+	zero.pos = p.giocatore.pos + Vector3(4000.0, 0.0, 0.0)
 	_avanti(0.1)
-	uguale(d.musica.stato, &"tensione", "a 1800 m sale la tensione")
+	uguale(d.musica.stato, &"tensione", "a 4 km: arrivano i nemici")
 	zero.pos = p.giocatore.pos + Vector3(500.0, 0.0, 0.0)
 	_avanti(0.1)
 	uguale(d.musica.stato, &"ingaggio", "addosso: combattimento")
-	zero.vivo = false
-	_avanti(DirettoreAudio.COMBATTIMENTO + 0.2)
-	uguale(d.musica.stato, &"calma", "finito tutto, torna la calma")
+	_abbatti(zero)
+	_avanti(1.0)
+	uguale(d.musica.stato, &"ingaggio", "un secondo dopo suona ancora la battaglia")
+	_avanti(0.7)
+	uguale(d.musica.stato, &"respiro", "l'ondata è finita: il finale del brano")
+	_evento(Evento.Tipo.SPARO, 2.0, p.giocatore.id)
+	_avanti(0.1)
+	uguale(d.musica.stato, &"respiro", "uno sparo al vento non riapre la battaglia")
+	_avanti(9.0)
+	uguale(d.musica.stato, &"ripresa", "poi si riparte, con un'altra musica")
+	# la seconda ondata, di due
+	var due: Array[Aereo] = [_nemico(81, p.giocatore.pos + Vector3(3000.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0)),
+			_nemico(82, p.giocatore.pos + Vector3(2500.0, 0.0, 100.0), Vector3(100.0, 0.0, 0.0))]
+	_avanti(0.1)
+	uguale(d.musica.stato, &"tensione", "ne arrivano altri")
+	due[0].pos = p.giocatore.pos + Vector3(400.0, 0.0, 0.0)
+	_avanti(0.1)
+	uguale(d.musica.stato, &"ingaggio2", "la seconda battaglia ha la sua musica")
+	_abbatti(due[0])
+	_avanti(3.0)
+	uguale(d.musica.stato, &"ingaggio2", "giù uno, ma l'altro è ancora in giro")
+	# un'altra ondata è già in viaggio: non deve impedire a questa di finire (nelle missioni vere succedeva quasi sempre),
+	# e finito il respiro si sente arrivare, senza passare dalla ripresa
+	var terzo: Aereo = _nemico(83, p.giocatore.pos + Vector3(3800.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	d.silenzio(true)
+	_abbatti(due[1])
+	_avanti(4.0)
+	uguale(d.musica.stato, &"ingaggio2", "nella kill cam la musica tace: il finale aspetta")
+	d.silenzio(false)
+	_avanti(1.7)
+	uguale(d.musica.stato, &"respiro2", "e parte quando si può sentire")
+	_avanti(9.0)
+	uguale(d.musica.stato, &"tensione", "chi sta arrivando si sente")
+	terzo.pos = p.giocatore.pos + Vector3(300.0, 0.0, 0.0)
+	_avanti(0.1)
+	uguale(d.musica.stato, &"ingaggio", "la terza battaglia torna al primo brano")
+	_evento(Evento.Tipo.FINE, 0.0, -1, &"vittoria")
+	uguale(d.musica.stato, &"vittoria", "fine del quadro")
+
+
+func _abbatti(a: Aereo) -> void:
+	a.vivo = false
+	var e: Evento = Evento.new(Evento.Tipo.ABBATTUTO, a.pos)
+	e.chi = a.id
+	e.da = p.giocatore.id
+	d.evento(e)
+
+
+func prova_chi_se_ne_va_non_e_una_vittoria() -> void:
+	_monta()
+	p.aerei[1].squadra = Mezzo.USA
+	var zero: Aereo = _nemico(80, p.giocatore.pos + Vector3(500.0, 0.0, 0.0), Vector3(100.0, 0.0, 0.0))
+	var fermo: Aereo = _nemico(81, p.giocatore.pos + Vector3(300.0, 0.0, 0.0), Vector3.ZERO)
+	_avanti(0.1)
+	uguale(d.musica.stato, &"ingaggio", "si combatte")
+	zero.pos += Vector3(9000.0, 0.0, 0.0)
+	_avanti(5.0)
+	uguale(d.musica.stato, &"ingaggio", "scappato: la battaglia si spegne piano")
+	_avanti(2.9)
+	uguale(d.musica.stato, &"ingaggio", "ancora un attimo")
+	_avanti(1.1)
+	uguale(d.musica.stato, &"ripresa", "e si riparte senza festeggiare; quello parcheggiato non conta")
+	verifica(fermo.vivo and d.regia_musica.ondate == 1, "l'ondata è comunque chiusa")
+	d.azzera()
+	uguale(d.regia_musica.ondate, 0, "alla partita dopo si ricomincia da capo")
+
+
+## gli anelli devono durare un numero intero di battute, se no a ogni giro la musica inciampa e i cambi cadono fuori tempo
+func prova_i_brani_sono_fatti_di_battute_intere() -> void:
+	var stati: Dictionary = TabellaSuoni.unica().grezza["musica"]["stati"]
+	uguale(stati.size(), MusicaAudio.STATI.size(), "un brano per ogni stato")
+	for nome: StringName in MusicaAudio.STATI:
+		var r: Dictionary = stati[String(nome)]
+		var s: AudioStream = load(CARTELLA + String(r["file"]) + ".ogg")
+		if r["anello"]:
+			var battute: float = s.get_length() * float(r["bpm"]) / 60.0 / float(r.get("misura", 4))
+			vicino(battute, roundf(battute), 0.01, "%s: battute intere" % nome)
+		else:
+			verifica(s.get_length() > 6.0, "%s: un finale che si fa sentire" % nome)
+	var regia: Dictionary = TabellaSuoni.unica().grezza["musica"]["regia"]
+	for finale: StringName in [&"musica_respiro", &"musica_respiro2"] as Array[StringName]:
+		verifica((load(CARTELLA + finale + ".ogg") as AudioStream).get_length() >= float(regia["respiro_s"]), "%s non finisce prima della ripresa" % finale)
 
 
 func prova_radio_di_honolulu_segue_le_fasi() -> void:
