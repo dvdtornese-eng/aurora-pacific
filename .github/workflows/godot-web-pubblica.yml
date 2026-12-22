@@ -5,7 +5,7 @@ name: Pubblica il gioco Godot nel browser
 
 on:
   push:
-    branches: [main, 'claude/project-thread-fdde3a']   # il ramo di chi cura la versione web: serve a metterla online senza aspettare main
+    branches: [main]   # solo da qui: due rami che pubblicano nella stessa cartella si coprono a vicenda
     paths:
       - 'godot/**'
       - '.github/workflows/godot-web-pubblica.yml'
