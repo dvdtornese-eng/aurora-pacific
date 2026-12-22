@@ -1,0 +1,384 @@
+{
+ "note": [
+  "Valori di riserva scritti a memoria, senza fonte consultata [DA VERIFICARE]: valgono solo dove dati/storici.json non ha il numero.",
+  "Maneggio (cd0, mach_critico, v_duro_ms, giratore_rollio, frequenze, coppia, curva di rollio IAS km/h -> gradi/s): stime di lavoro tratte a memoria da rapporti NACA e da Loftin (NASA SP-468), non ricontrollate [DA VERIFICARE].",
+  "motori = numero di motori; le potenze di riserva sono la somma. storico = nomi con cui cercare l'aereo in storici.json. L'id g3m del gioco è il G4M (in storici.json «G3M» è il Nell, un altro aereo).",
+  "Dove storici.json ha lo stallo senza posizione dei flap, il CLmax ricavato può risultare alto (tbf, f6f, p38, sbd): [DA VERIFICARE]."
+ ],
+ "aerei": {
+  "f4u": {
+   "storico": [
+    "F4U-1D"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 5522,
+   "superficie_alare_m2": 29.17,
+   "apertura_m": 12.5,
+   "potenza_emergenza_kw": 1678,
+   "potenza_militare_kw": 1491,
+   "vmax_livello_mare_ms": 160,
+   "vmax_quota_ms": 182.8,
+   "quota_vmax_m": 6066,
+   "salita_iniziale_ms": 17.1,
+   "stallo_pulito_ms": 39.1,
+   "cd0": 0.024,
+   "mach_critico": 0.72,
+   "v_duro_ms": 175,
+   "giratore_rollio": 0.125,
+   "wn_beccheggio": 3.1,
+   "wn_imbardata": 2.2,
+   "coppia": 0.12,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [250, 65],
+    [370, 85],
+    [470, 90],
+    [600, 70]
+   ]
+  },
+  "f6f": {
+   "storico": [
+    "F6F-5",
+    "F6F-3"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 5779,
+   "superficie_alare_m2": 31.03,
+   "apertura_m": 13.06,
+   "potenza_emergenza_kw": 1514,
+   "potenza_militare_kw": 1491,
+   "vmax_livello_mare_ms": 142,
+   "vmax_quota_ms": 169.8,
+   "quota_vmax_m": 7132,
+   "salita_iniziale_ms": 15.1,
+   "stallo_pulito_ms": 40.7,
+   "cd0": 0.023,
+   "mach_critico": 0.71,
+   "v_duro_ms": 170,
+   "giratore_rollio": 0.125,
+   "wn_beccheggio": 3.0,
+   "wn_imbardata": 2.2,
+   "coppia": 0.11,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [250, 60],
+    [370, 75],
+    [470, 75],
+    [600, 55]
+   ]
+  },
+  "p51": {
+   "storico": [
+    "P-51D"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 4427,
+   "superficie_alare_m2": 21.65,
+   "apertura_m": 11.28,
+   "potenza_emergenza_kw": 1215,
+   "potenza_militare_kw": 1119,
+   "vmax_livello_mare_ms": 167.6,
+   "vmax_quota_ms": 197.6,
+   "quota_vmax_m": 7925,
+   "salita_iniziale_ms": 18.3,
+   "stallo_pulito_ms": 44.7,
+   "cd0": 0.017,
+   "mach_critico": 0.76,
+   "v_duro_ms": 185,
+   "giratore_rollio": 0.12,
+   "wn_beccheggio": 3.2,
+   "wn_imbardata": 2.3,
+   "coppia": 0.13,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [250, 65],
+    [370, 90],
+    [470, 100],
+    [600, 95]
+   ]
+  },
+  "p38": {
+   "storico": [
+    "P-38L",
+    "P-38J",
+    "P-38"
+   ],
+   "motori": 2,
+   "massa_combattimento_kg": 7940,
+   "superficie_alare_m2": 30.47,
+   "apertura_m": 15.85,
+   "potenza_emergenza_kw": 2386,
+   "potenza_militare_kw": 2126,
+   "vmax_livello_mare_ms": 154,
+   "vmax_quota_ms": 185,
+   "quota_vmax_m": 7620,
+   "salita_iniziale_ms": 23.0,
+   "stallo_pulito_ms": 47.0,
+   "cd0": 0.026,
+   "mach_critico": 0.66,
+   "v_duro_ms": 160,
+   "giratore_rollio": 0.17,
+   "wn_beccheggio": 2.7,
+   "wn_imbardata": 2.0,
+   "coppia": 0.0,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [250, 45],
+    [370, 65],
+    [470, 75],
+    [600, 75]
+   ]
+  },
+  "p47": {
+   "storico": [
+    "P-47D",
+    "P-47"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 6350,
+   "superficie_alare_m2": 27.87,
+   "apertura_m": 12.42,
+   "potenza_emergenza_kw": 1890,
+   "potenza_militare_kw": 1491,
+   "vmax_livello_mare_ms": 155,
+   "vmax_quota_ms": 191,
+   "quota_vmax_m": 8800,
+   "salita_iniziale_ms": 16.0,
+   "stallo_pulito_ms": 48.0,
+   "cd0": 0.022,
+   "mach_critico": 0.73,
+   "v_duro_ms": 185,
+   "giratore_rollio": 0.13,
+   "wn_beccheggio": 2.8,
+   "wn_imbardata": 2.1,
+   "coppia": 0.12,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [250, 65],
+    [370, 85],
+    [470, 85],
+    [600, 70]
+   ]
+  },
+  "a6m": {
+   "storico": [
+    "A6M2",
+    "A6M5",
+    "A6M"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 2520,
+   "superficie_alare_m2": 22.44,
+   "apertura_m": 12.0,
+   "potenza_emergenza_kw": 730,
+   "potenza_militare_kw": 671,
+   "vmax_livello_mare_ms": 120.7,
+   "vmax_quota_ms": 145.7,
+   "quota_vmax_m": 4877,
+   "salita_iniziale_ms": 14.0,
+   "stallo_pulito_ms": 34.9,
+   "cd0": 0.023,
+   "mach_critico": 0.68,
+   "v_duro_ms": 115,
+   "giratore_rollio": 0.125,
+   "wn_beccheggio": 3.6,
+   "wn_imbardata": 2.3,
+   "coppia": 0.08,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [200, 60],
+    [300, 88],
+    [370, 75],
+    [450, 40],
+    [550, 22]
+   ]
+  },
+  "sbd": {
+   "storico": [
+    "SBD-5",
+    "SBD-3",
+    "SBD"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 4240,
+   "superficie_alare_m2": 30.19,
+   "apertura_m": 12.66,
+   "potenza_emergenza_kw": 895,
+   "potenza_militare_kw": 820,
+   "vmax_livello_mare_ms": 112,
+   "vmax_quota_ms": 114,
+   "quota_vmax_m": 4265,
+   "salita_iniziale_ms": 8.6,
+   "stallo_pulito_ms": 36.0,
+   "cd0": 0.026,
+   "mach_critico": 0.65,
+   "v_duro_ms": 145,
+   "giratore_rollio": 0.125,
+   "wn_beccheggio": 2.5,
+   "wn_imbardata": 1.9,
+   "coppia": 0.09,
+   "cd_freno": 0.12,
+   "rollio_kmh_gradi": [
+    [200, 40],
+    [300, 55],
+    [450, 40]
+   ]
+  },
+  "tbf": {
+   "storico": [
+    "TBF-1",
+    "TBF-1C",
+    "TBM-3",
+    "TBF"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 7200,
+   "superficie_alare_m2": 45.52,
+   "apertura_m": 16.51,
+   "potenza_emergenza_kw": 1268,
+   "potenza_militare_kw": 1190,
+   "vmax_livello_mare_ms": 113,
+   "vmax_quota_ms": 121,
+   "quota_vmax_m": 3660,
+   "salita_iniziale_ms": 7.3,
+   "stallo_pulito_ms": 36.0,
+   "cd0": 0.025,
+   "mach_critico": 0.63,
+   "v_duro_ms": 135,
+   "giratore_rollio": 0.135,
+   "wn_beccheggio": 2.1,
+   "wn_imbardata": 1.7,
+   "coppia": 0.08,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [200, 30],
+    [300, 42],
+    [450, 28]
+   ]
+  },
+  "b25": {
+   "storico": [
+    "B-25J",
+    "B-25D",
+    "B-25C",
+    "B-25"
+   ],
+   "motori": 2,
+   "massa_combattimento_kg": 13000,
+   "superficie_alare_m2": 56.67,
+   "apertura_m": 20.6,
+   "potenza_emergenza_kw": 2536,
+   "potenza_militare_kw": 2360,
+   "vmax_livello_mare_ms": 118,
+   "vmax_quota_ms": 122,
+   "quota_vmax_m": 4000,
+   "salita_iniziale_ms": 7.0,
+   "stallo_pulito_ms": 46.0,
+   "cd0": 0.026,
+   "mach_critico": 0.63,
+   "v_duro_ms": 135,
+   "giratore_rollio": 0.17,
+   "wn_beccheggio": 1.8,
+   "wn_imbardata": 1.5,
+   "coppia": 0.03,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [200, 20],
+    [300, 30],
+    [450, 24]
+   ]
+  },
+  "g3m": {
+   "storico": [
+    "G4M1",
+    "G4M2",
+    "G4M"
+   ],
+   "motori": 2,
+   "massa_combattimento_kg": 9500,
+   "superficie_alare_m2": 78.13,
+   "apertura_m": 24.9,
+   "potenza_emergenza_kw": 2280,
+   "potenza_militare_kw": 2140,
+   "vmax_livello_mare_ms": 107,
+   "vmax_quota_ms": 119,
+   "quota_vmax_m": 4200,
+   "salita_iniziale_ms": 9.2,
+   "stallo_pulito_ms": 36.0,
+   "cd0": 0.024,
+   "mach_critico": 0.62,
+   "v_duro_ms": 125,
+   "giratore_rollio": 0.16,
+   "wn_beccheggio": 1.8,
+   "wn_imbardata": 1.5,
+   "coppia": 0.02,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [200, 18],
+    [300, 26],
+    [450, 15]
+   ]
+  },
+  "b5n": {
+   "storico": [
+    "B5N2",
+    "B5N"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 3800,
+   "superficie_alare_m2": 37.7,
+   "apertura_m": 15.52,
+   "potenza_emergenza_kw": 746,
+   "potenza_militare_kw": 690,
+   "vmax_livello_mare_ms": 96,
+   "vmax_quota_ms": 105,
+   "quota_vmax_m": 3600,
+   "salita_iniziale_ms": 6.5,
+   "stallo_pulito_ms": 33.0,
+   "cd0": 0.025,
+   "mach_critico": 0.62,
+   "v_duro_ms": 115,
+   "giratore_rollio": 0.13,
+   "wn_beccheggio": 2.4,
+   "wn_imbardata": 1.8,
+   "coppia": 0.08,
+   "cd_freno": 0.02,
+   "rollio_kmh_gradi": [
+    [200, 38],
+    [300, 45],
+    [450, 25]
+   ]
+  },
+  "d3a": {
+   "storico": [
+    "D3A1",
+    "D3A2",
+    "D3A"
+   ],
+   "motori": 1,
+   "massa_combattimento_kg": 3650,
+   "superficie_alare_m2": 34.9,
+   "apertura_m": 14.37,
+   "potenza_emergenza_kw": 800,
+   "potenza_militare_kw": 746,
+   "vmax_livello_mare_ms": 100,
+   "vmax_quota_ms": 108,
+   "quota_vmax_m": 3000,
+   "salita_iniziale_ms": 7.5,
+   "stallo_pulito_ms": 33.0,
+   "cd0": 0.027,
+   "mach_critico": 0.63,
+   "v_duro_ms": 125,
+   "giratore_rollio": 0.125,
+   "wn_beccheggio": 2.8,
+   "wn_imbardata": 2.0,
+   "coppia": 0.08,
+   "cd_freno": 0.1,
+   "rollio_kmh_gradi": [
+    [200, 55],
+    [300, 68],
+    [450, 42]
+   ]
+  }
+ }
+}

@@ -1,0 +1,2207 @@
+{
+ "meta": {
+  "unita": "SI: kg, m, m2, kW, m/s, gradi/s. 'v' null = non trovato [DA VERIFICARE].",
+  "conversioni": "Dalle unità della fonte: 1 lb=0,45359237 kg; 1 hp=0,745699872 kW; 1 mph=0,44704 m/s; 1 kn=0,514444 m/s; 1 ft/min=0,00508 m/s; 1 ft2=0,09290304 m2.",
+  "velocita": "Vmax sono velocità vere (TAS); stallo, vne e rollio sono indicate (IAS/CAS) se non scritto altrimenti.",
+  "campi": "rollio_gradi_s: lista di punti {v, ias_ms}; virata: raggio in m (se documentato); potenze dei plurimotori: totale dei motori; i conteggi delle armi sono in quante e colpi_totali.",
+  "tipo_fonte": "primaria = documento del tempo (rapporto, scheda o manuale); ripiego = museo, sito o enciclopedia di oggi."
+ },
+ "fonti": {
+  "SAC_F6F5": {
+   "titolo": "Standard Aircraft Characteristics F6F-5 Hellcat (NAVAER 1335)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1949-1950",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/f6f/f6f-5.pdf",
+   "tipo": "primaria"
+  },
+  "ACP_F4U1D": {
+   "titolo": "Airplane Characteristics & Performance F4U-1D/-1C (NAVAER 1519A)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1945",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/f4u/f4u-1d-acp.pdf",
+   "tipo": "primaria"
+  },
+  "T15342": {
+   "titolo": "Flight Tests on the North American P-51D, AAF 44-15342 (Memo TSCEP5E-1908)",
+   "ente": "USAAF, Wright Field",
+   "anno": "1945",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/mustang/p51d-15342.html",
+   "tipo": "primaria"
+  },
+  "IIS85": {
+   "titolo": "Informational Intelligence Summary No. 85, Flight Characteristics of the Japanese Zero Fighter",
+   "ente": "USAAF Intelligence Service",
+   "anno": "1942",
+   "indirizzo": "https://en.wikisource.org/wiki/Informational_Intelligence_Summary_No._85",
+   "tipo": "primaria"
+  },
+  "WIKI_P51": {
+   "titolo": "North American P-51 Mustang (ripiego dichiarato)",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang",
+   "tipo": "ripiego"
+  },
+  "F4U_MAN": {
+   "titolo": "F4U Pilot's Handbook AN 01-45HA-1",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944-1945",
+   "indirizzo": "https://www.vmfa251.org/pdffiles/Corsair%20Manual.pdf",
+   "tipo": "primaria"
+  },
+  "HELLCAT_MAN": {
+   "titolo": "Pilot's Handbook F6F Hellcat, AN 01-85FB-1 (copia non ufficiale)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944-1945",
+   "indirizzo": "https://macos.retro-os.live/jdownloads/MacOS%20Files/Games/h/Hellcats_Handbook.pdf",
+   "tipo": "primaria"
+  },
+  "NACA868": {
+   "titolo": "NACA Report 868, Summary of Lateral-Control Research (T. Toll), figura 47",
+   "ente": "NACA",
+   "anno": "1947",
+   "indirizzo": "https://ntrs.nasa.gov/api/citations/19930090943/downloads/19930090943.pdf",
+   "tipo": "primaria"
+  },
+  "AAF_PERF44": {
+   "titolo": "Performance Data on Fighter Aircraft",
+   "ente": "USAAF Materiel Command",
+   "anno": "1944",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/mustang/Performance_Data_on_Fighter_Aircraft.pdf",
+   "tipo": "primaria"
+  },
+  "PROF129": {
+   "titolo": "Profile Publications 129, Mitsubishi A6M2 Zero-Sen",
+   "ente": "Profile Publications",
+   "anno": "1966 circa",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-129---Mitsubishi-A6M2-Zero-Sen.pdf",
+   "tipo": "ripiego"
+  },
+  "AEROPEDIA_A6M": {
+   "titolo": "Mitsubishi A6M Zero-Sen",
+   "ente": "aeropedia.com.au (D. C. Eyre)",
+   "anno": "2019",
+   "indirizzo": "https://aeropedia.com.au/content/mitsubishi-a6m-zero-sen",
+   "tipo": "ripiego"
+  },
+  "ACP_SBD5": {
+   "titolo": "Airplane Characteristics & Performance SBD-5 (NAVAER 1335A)",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/naval-aircraft/pdfs/sbd-5.pdf",
+   "tipo": "primaria"
+  },
+  "P38J_WF": {
+   "titolo": "Flight test P-38J 42-67869, Memorandum Report Eng-47-1706-A",
+   "ente": "USAAF, Wright Field",
+   "anno": "1944",
+   "indirizzo": "https://wwiiaircraftperformance.com/org/p-38/p-38-67869.html",
+   "tipo": "primaria"
+  },
+  "MOF_P38L": {
+   "titolo": "Lockheed P-38L Lightning",
+   "ente": "Museum of Flight",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.museumofflight.org/Exhibits-and-Events/Aircraft/lockheed-p-38l-lightning",
+   "tipo": "ripiego"
+  },
+  "P47_MAN": {
+   "titolo": "Pilot's manual Republic P-47, T.O. 01-65BC-1",
+   "ente": "USAAF",
+   "anno": "1943-1945",
+   "indirizzo": "https://mildepot.wordpress.com/wp-content/uploads/2010/12/pilot__s_manual_for_republic_p-47_thunderbolt.pdf",
+   "tipo": "primaria"
+  },
+  "NMUSAF_P47": {
+   "titolo": "Republic P-47D (Razorback) fact sheet",
+   "ente": "National Museum of the US Air Force",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version",
+   "tipo": "ripiego"
+  },
+  "ACP_TBF1": {
+   "titolo": "Airplane Characteristics & Performance TBF-1 / TBF-1C",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1943",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/naval-aircraft/pdfs/tbf-1.pdf",
+   "tipo": "primaria"
+  },
+  "TBF_MAN": {
+   "titolo": "Pilot's Handbook TBF-1 / TBM-1",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1943",
+   "indirizzo": "https://www.docdroid.net/ZK8E2iA/grumman-tbf-1tbm-1-pilots-handbook-pdf",
+   "tipo": "primaria"
+  },
+  "B25J_CS": {
+   "titolo": "B-25J Characteristics Summary",
+   "ente": "US Air Force",
+   "anno": "1950",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/B-25/B-25J_Characteristics_Summary.pdf",
+   "tipo": "primaria"
+  },
+  "B25_MAN": {
+   "titolo": "Pilot's Flight Operating Instructions B-25C/D, T.O. 01-60GB-1",
+   "ente": "USAAF",
+   "anno": "1942-1943",
+   "indirizzo": "http://www.airwar.ru/other/manuals/[aviation]%20-%20[manuals]%20-%20B-25%20Pilots%20Manual.pdf",
+   "tipo": "primaria"
+  },
+  "NNAM_B25": {
+   "titolo": "B-25J Mitchell",
+   "ente": "National Naval Aviation Museum / NHHC",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/b/b-25j-mitchell.html",
+   "tipo": "ripiego"
+  },
+  "B17E_WF": {
+   "titolo": "Prove di accettazione B-17E 41-2399 (PHQ-M-19-1315-A)",
+   "ente": "USAAF, Wright Field",
+   "anno": "1941",
+   "indirizzo": "https://wwiiaircraftperformance.com/org/B-17/B-17.html",
+   "tipo": "primaria"
+  },
+  "B17_PTM": {
+   "titolo": "Pilot Training Manual for the B-17 Flying Fortress",
+   "ente": "USAAF",
+   "anno": "1943-1945",
+   "indirizzo": "https://archive.org/stream/50-13/Pilot%20Training%20Manual%20for%20the%20B-17%20Flying%20Fortress_djvu.txt",
+   "tipo": "primaria"
+  },
+  "PROF77": {
+   "titolo": "Profile Publications 77, Boeing B-17E & F",
+   "ente": "Profile Publications",
+   "anno": "1966 circa",
+   "indirizzo": "http://www.jets-are-for-kids.ch/pdf/boeing_b17e-f_ProfilePublications_77.pdf",
+   "tipo": "ripiego"
+  },
+  "PROF210": {
+   "titolo": "Profile Publications 210, Mitsubishi G4M",
+   "ente": "Profile Publications",
+   "anno": "1971 circa",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-210---Mitsubishi-G4M-Betty.pdf",
+   "tipo": "ripiego"
+  },
+  "PACW_G4M": {
+   "titolo": "G4M Betty, technical information",
+   "ente": "Pacific Wrecks",
+   "anno": "[senza data]",
+   "indirizzo": "http://pacificwrecks.com/aircraft/g4m/tech.html",
+   "tipo": "ripiego"
+  },
+  "AIRPAGES_G4M": {
+   "titolo": "Mitsubishi G4M",
+   "ente": "airpages.ru",
+   "anno": "[senza data]",
+   "indirizzo": "http://airpages.ru/eng/jp/g4m.shtml",
+   "tipo": "ripiego"
+  },
+  "TAIC": {
+   "titolo": "TAIC Manual No.1, Japanese Aircraft Performance & Characteristics (dati calcolati, testo letto con OCR)",
+   "ente": "Technical Air Intelligence Center",
+   "anno": "1944-1945",
+   "indirizzo": "https://archive.org/details/japanese-aircraft-performance-characteristics-taic-manual",
+   "tipo": "primaria"
+  },
+  "PHAM_B5N": {
+   "titolo": "Nakajima B5N2 Kate",
+   "ente": "Pearl Harbor Aviation Museum",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.pearlharboraviationmuseum.org/news/blog-archives/nakajima-b5n2-kate-type-97-3-carrier-attack-aircraft-at-pearl-harbor",
+   "tipo": "ripiego"
+  },
+  "PROF241": {
+   "titolo": "Profile Publications 241, Aichi D3A / Yokosuka D4Y",
+   "ente": "Profile Publications",
+   "anno": "1971 circa",
+   "indirizzo": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-241---Aichi-D3A-Yokosuka-D4Y.pdf",
+   "tipo": "ripiego"
+  },
+  "TOW_D3A": {
+   "titolo": "Aichi D3A Val",
+   "ente": "TracesOfWar",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.tracesofwar.com/articles/7913/Aichi-D3A-Val.htm",
+   "tipo": "ripiego"
+  },
+  "KGB_G3M": {
+   "titolo": "G3M Nell",
+   "ente": "Pacific War Online Encyclopedia (K. Budge)",
+   "anno": "[senza data]",
+   "indirizzo": "http://pwencycl.kgbudge.com/G/3/G3M_Nell.htm",
+   "tipo": "ripiego"
+  },
+  "NMUSAF_C47": {
+   "titolo": "Douglas C-47D Skytrain fact sheet",
+   "ente": "National Museum of the US Air Force",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196271/douglas-c-47d-skytrain",
+   "tipo": "ripiego"
+  },
+  "HURL_AC47": {
+   "titolo": "AC-47 Spooky fact sheet (cellula C-47)",
+   "ente": "US Air Force, Hurlburt Field",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.hurlburt.af.mil/About-Us/Fact-Sheets/Fact-Sheets/Article/204592/ac-47-spooky",
+   "tipo": "ripiego"
+  },
+  "C47_MAN": {
+   "titolo": "Flight Operating Instructions C-47 / C-47A, AN 01-40NC-1",
+   "ente": "US Air Force",
+   "anno": "1951",
+   "indirizzo": "http://www.usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/41-c-47?download=169:an-01-40nc-1-handbook-flight-operating-instructions-c-47-c-47a-02-11-1951",
+   "tipo": "primaria"
+  },
+  "P51_MAN": {
+   "titolo": "Pilot Training Manual for the P-51 Mustang, AAF Manual 51-127-5",
+   "ente": "USAAF",
+   "anno": "1945",
+   "indirizzo": "http://www.armyaircorpsmuseum.org/docs/p51-training-manual.pdf",
+   "tipo": "primaria"
+  },
+  "NHHC_A6M": {
+   "titolo": "A6M2 Zero (scheda)",
+   "ente": "National Naval Aviation Museum / NHHC",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/a/a6m2-zero0.html",
+   "tipo": "ripiego"
+  },
+  "SKYT_P47": {
+   "titolo": "Republic P-47D (scheda)",
+   "ente": "skytamer.com",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.skytamer.com/Republic_F-047D-25.html",
+   "tipo": "ripiego"
+  },
+  "NASM_F4U": {
+   "titolo": "Vought F4U-1D Corsair (scheda dell'oggetto)",
+   "ente": "Smithsonian National Air and Space Museum",
+   "anno": "[senza data]",
+   "indirizzo": "https://airandspace.si.edu/collection-objects/vought-f4u-1d-corsair/nasm_A19610124000",
+   "tipo": "ripiego"
+  },
+  "NASM_G4M": {
+   "titolo": "Mitsubishi G4M3 Betty (scheda, con storia della G4M)",
+   "ente": "Smithsonian National Air and Space Museum",
+   "anno": "[senza data]",
+   "indirizzo": "https://www.si.edu/object/mitsubishi-g4m3-model-34-betty:nasm_A19600336000",
+   "tipo": "ripiego"
+  }
+ },
+ "aerei": {
+  "F4U-1D": {
+   "variante": "F4U-1D (vale anche FG-1D), motore R-2800-8W, caccia senza carichi esterni",
+   "massa_combattimento_kg": {
+    "v": 5522,
+    "fonte": "ACP_F4U1D"
+   },
+   "massa_vuoto_kg": {
+    "v": 4089,
+    "fonte": "ACP_F4U1D"
+   },
+   "superficie_alare_m2": {
+    "v": 29.17,
+    "fonte": "ACP_F4U1D"
+   },
+   "apertura_m": {
+    "v": 12.5,
+    "fonte": "F4U_MAN",
+    "note": "letto con OCR; fonti britanniche 40 ft per le ali tagliate"
+   },
+   "lunghezza_m": {
+    "v": 10.2,
+    "fonte": "NASM_F4U"
+   },
+   "potenza_decollo_kw": {
+    "v": 1491,
+    "fonte": "ACP_F4U1D",
+    "quota_m": 0
+   },
+   "potenza_militare_kw": {
+    "v": 1491,
+    "fonte": "ACP_F4U1D",
+    "quota_m": 518,
+    "altre_quote": [
+     {
+      "kw": 1342,
+      "quota_m": 4785
+     },
+     {
+      "kw": 1230,
+      "quota_m": 6401
+     }
+    ]
+   },
+   "potenza_emergenza_kw": {
+    "v": 1678,
+    "fonte": "ACP_F4U1D",
+    "quota_m": 0,
+    "note": "combat power con acqua; circa 8,5 minuti"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 160.0,
+    "fonte": "ACP_F4U1D",
+    "note": "combat power, con i due piloni alari"
+   },
+   "vmax_quota_ms": {
+    "v": 182.8,
+    "fonte": "ACP_F4U1D",
+    "quota_m": 6066,
+    "note": "pulito (senza piloni): 417 mph a 20000 ft"
+   },
+   "salita_iniziale_ms": {
+    "v": 17.1,
+    "fonte": "ACP_F4U1D",
+    "note": "combat power"
+   },
+   "stallo_pulito_ms": {
+    "v": 44.8,
+    "fonte": "F4U_MAN",
+    "massa_kg": 5456,
+    "note": "IAS, motore al minimo, flap su"
+   },
+   "stallo_flap_ms": {
+    "v": 38.6,
+    "fonte": "F4U_MAN",
+    "massa_kg": 5456,
+    "note": "IAS, flap 50 gradi, motore al minimo. La scheda ACP dà 87,5 mph, coerente con la configurazione di atterraggio"
+   },
+   "vne_ms": {
+    "v": 200.6,
+    "fonte": "F4U_MAN",
+    "quota_m": 3048,
+    "altre_quote": [
+     {
+      "ias_ms": 172.3,
+      "quota_m": 6096
+     },
+     {
+      "ias_ms": 131.2,
+      "quota_m": 9144
+     }
+    ],
+    "note": "limite in picchiata o manovra a 3 g; alettoni a fondo corsa fino a 300 kn"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 12192,
+    "fonte": "ACP_F4U1D"
+   },
+   "armi": [
+    {
+     "arma": "Browning M2 12,7 mm",
+     "quante": {
+      "v": 6,
+      "fonte": "ACP_F4U1D"
+     },
+     "colpi_totali": {
+      "v": 2400,
+      "fonte": "ACP_F4U1D"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "ACP_F4U1D",
+    "note": "237 gal interni protetti"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "ACP_F4U1D",
+    "note": "piastre davanti e dietro al pilota, vetro blindato"
+   }
+  },
+  "F6F-5": {
+   "variante": "F6F-5, motore R-2800-10W, combattimento senza carichi",
+   "massa_combattimento_kg": {
+    "v": 5779,
+    "fonte": "SAC_F6F5"
+   },
+   "massa_vuoto_kg": {
+    "v": 4190,
+    "fonte": "SAC_F6F5"
+   },
+   "superficie_alare_m2": {
+    "v": 31.03,
+    "fonte": "SAC_F6F5"
+   },
+   "apertura_m": {
+    "v": 13.06,
+    "fonte": "SAC_F6F5"
+   },
+   "lunghezza_m": {
+    "v": 10.24,
+    "fonte": "SAC_F6F5"
+   },
+   "potenza_decollo_kw": {
+    "v": 1491,
+    "fonte": "SAC_F6F5",
+    "quota_m": 0
+   },
+   "potenza_militare_kw": {
+    "v": 1491,
+    "fonte": "SAC_F6F5",
+    "quota_m": 305,
+    "altre_quote": [
+     {
+      "kw": 1342,
+      "quota_m": 4724
+     },
+     {
+      "kw": 1230,
+      "quota_m": 6858
+     }
+    ],
+    "note": "potenze nominali; nelle prove in volo 1960 hp a 3400 ft"
+   },
+   "potenza_emergenza_kw": {
+    "v": 1514,
+    "fonte": "SAC_F6F5",
+    "quota_m": 0,
+    "note": "combat power misurata in volo; 2110 hp a 13100 ft"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 142.0,
+    "fonte": "SAC_F6F5"
+   },
+   "vmax_quota_ms": {
+    "v": 169.8,
+    "fonte": "SAC_F6F5",
+    "quota_m": 7132
+   },
+   "salita_iniziale_ms": {
+    "v": 15.1,
+    "fonte": "SAC_F6F5",
+    "note": "combat power"
+   },
+   "stallo_pulito_ms": {
+    "v": 40.7,
+    "fonte": "SAC_F6F5",
+    "massa_kg": 6258,
+    "note": "senza potenza, con serbatoio da 150 gal; configurazione flap non scritta [DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": 226.4,
+    "fonte": "HELLCAT_MAN",
+    "note": "IAS sotto 10000 ft, aerei con la modifica (BuNo 71098 e seguenti); altrimenti 15 kn in meno. Alettoni liberi fino a 260 kn"
+   },
+   "rollio_gradi_s": [
+    {
+     "v": 51,
+     "fonte": "NACA868",
+     "ias_ms": 71.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+    },
+    {
+     "v": 59,
+     "fonte": "NACA868",
+     "ias_ms": 89.4,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+    },
+    {
+     "v": 67,
+     "fonte": "NACA868",
+     "ias_ms": 111.8,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+    },
+    {
+     "v": 67.5,
+     "fonte": "NACA868",
+     "ias_ms": 134.1,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+    },
+    {
+     "v": 64.5,
+     "fonte": "NACA868",
+     "ias_ms": 156.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+    },
+    {
+     "v": 62,
+     "fonte": "NACA868",
+     "ias_ms": 174.3,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva dell'F6F-3"
+    }
+   ],
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 10272,
+    "fonte": "SAC_F6F5",
+    "note": "quota a cui restano 500 ft/min (ceiling for 500 fpm)"
+   },
+   "armi": [
+    {
+     "arma": "cannone 20 mm",
+     "quante": {
+      "v": 2,
+      "fonte": "SAC_F6F5"
+     },
+     "colpi_totali": {
+      "v": 450,
+      "fonte": "SAC_F6F5"
+     },
+     "note": "allestimento misto; molti aerei hanno invece 6 da 12,7 mm"
+    },
+    {
+     "arma": "Browning M2 12,7 mm",
+     "quante": {
+      "v": 4,
+      "fonte": "SAC_F6F5"
+     },
+     "colpi_totali": {
+      "v": 1600,
+      "fonte": "SAC_F6F5"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "SAC_F6F5",
+    "note": "250 gal interni protetti"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "SAC_F6F5",
+    "note": "corazza pilota: 605 lb davanti, 150 lb dietro (voce 'protection')"
+   }
+  },
+  "A6M2": {
+   "variante": "A6M2 tipo 0 modello 21 (l'esemplare di Akutan)",
+   "massa_combattimento_kg": {
+    "v": 2520,
+    "fonte": "IIS85",
+    "note": "peso a pieno carico militare"
+   },
+   "massa_vuoto_kg": {
+    "v": 1680,
+    "fonte": "PROF129",
+    "note": "altre fonti di ripiego: 1745 kg"
+   },
+   "superficie_alare_m2": {
+    "v": 22.44,
+    "fonte": "PROF129"
+   },
+   "apertura_m": {
+    "v": 12.0,
+    "fonte": "PROF129"
+   },
+   "lunghezza_m": {
+    "v": 9.06,
+    "fonte": "PROF129"
+   },
+   "potenza_decollo_kw": {
+    "v": 701,
+    "fonte": "AEROPEDIA_A6M",
+    "note": "la stessa pagina scrive anche 925 hp"
+   },
+   "potenza_militare_kw": {
+    "v": 671,
+    "fonte": "IIS85",
+    "quota_m": 4877,
+    "note": "stima americana"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 120.7,
+    "fonte": "IIS85"
+   },
+   "vmax_quota_ms": {
+    "v": 145.7,
+    "fonte": "IIS85",
+    "quota_m": 4877,
+    "note": "Wikisource scrive 15000 ft; altre copie dello stesso rapporto e il Pearl Harbor Aviation Museum dicono 16000 ft. R. Dunn: il dato sottostima l'aereo (un memo BuAer del 19-10-1942 dava 335 mph)"
+   },
+   "salita_iniziale_ms": {
+    "v": 14.0,
+    "fonte": "IIS85"
+   },
+   "stallo_pulito_ms": {
+    "v": 34.9,
+    "fonte": "IIS85",
+    "massa_kg": 2520,
+    "note": "IAS, motore al minimo, carrello su; con potenza 74 mph. La massa è quella del rapporto, non dichiarata per la prova di stallo"
+   },
+   "stallo_flap_ms": {
+    "v": 30.8,
+    "fonte": "IIS85",
+    "massa_kg": 2520,
+    "note": "IAS, senza potenza, carrello e flap giù; con potenza 61 mph"
+   },
+   "vne_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]. IIS85: lieve vibrazione di coda a 313 mph IAS (139,9 m/s); sopra 300 mph IAS quasi impossibile invertire la virata"
+   },
+   "rollio_gradi_s": [
+    {
+     "v": 56,
+     "fonte": "NACA868",
+     "ias_ms": 71.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+    },
+    {
+     "v": 54.5,
+     "fonte": "NACA868",
+     "ias_ms": 89.4,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+    },
+    {
+     "v": 50,
+     "fonte": "NACA868",
+     "ias_ms": 111.8,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+    },
+    {
+     "v": 42,
+     "fonte": "NACA868",
+     "ias_ms": 134.1,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+    },
+    {
+     "v": 37,
+     "fonte": "NACA868",
+     "ias_ms": 147.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+    }
+   ],
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 11735,
+    "fonte": "IIS85",
+    "note": "circa"
+   },
+   "armi": [
+    {
+     "arma": "cannone 20 mm Type 99-1",
+     "quante": {
+      "v": 2,
+      "fonte": "AEROPEDIA_A6M"
+     },
+     "colpi_totali": {
+      "v": 120,
+      "fonte": "AEROPEDIA_A6M"
+     },
+     "note": "60 colpi per arma"
+    },
+    {
+     "arma": "mitragliatrice 7,7 mm Type 97",
+     "quante": {
+      "v": 2,
+      "fonte": "AEROPEDIA_A6M"
+     },
+     "colpi_totali": {
+      "v": 1000,
+      "fonte": "AEROPEDIA_A6M"
+     },
+     "note": "500 colpi per arma"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": false,
+    "fonte": "IIS85",
+    "note": "tre serbatoi non protetti: 2x54 gal nelle ali, 37 gal in fusoliera"
+   },
+   "corazza": {
+    "v": false,
+    "fonte": "NHHC_A6M"
+   }
+  },
+  "P-51D": {
+   "variante": "P-51D-15, motore V-1650-7, 9760 lb, con i due rastrelli bombe alari",
+   "massa_combattimento_kg": {
+    "v": 4427,
+    "fonte": "T15342",
+    "note": "peso al decollo della prova: ali piene, 25 gal nel serbatoio di fusoliera, munizioni"
+   },
+   "massa_vuoto_kg": {
+    "v": 3463,
+    "fonte": "WIKI_P51"
+   },
+   "superficie_alare_m2": {
+    "v": 21.65,
+    "fonte": "WIKI_P51",
+    "note": "la CAF scrive 235 ft2"
+   },
+   "apertura_m": {
+    "v": 11.28,
+    "fonte": "WIKI_P51"
+   },
+   "lunghezza_m": {
+    "v": 9.83,
+    "fonte": "WIKI_P51"
+   },
+   "potenza_decollo_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_militare_kw": {
+    "v": 1119,
+    "fonte": "T15342",
+    "quota_m": 0,
+    "note": "3000 giri, 61 inHg; 1560 hp a 13200 ft, 1288 hp a 28000 ft"
+   },
+   "potenza_emergenza_kw": {
+    "v": 1215,
+    "fonte": "T15342",
+    "quota_m": 0,
+    "note": "WEP 67 inHg in volo livellato; in salita 1780 hp a livello del mare; 1700 hp a 10000 ft"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 167.6,
+    "fonte": "T15342",
+    "note": "WEP; militare 364 mph"
+   },
+   "vmax_quota_ms": {
+    "v": 197.6,
+    "fonte": "T15342",
+    "quota_m": 7925,
+    "note": "WEP; il museo USAF scrive 437 mph"
+   },
+   "salita_iniziale_ms": {
+    "v": 18.3,
+    "fonte": "T15342",
+    "note": "WEP, 9760 lb"
+   },
+   "stallo_pulito_ms": {
+    "v": 44.7,
+    "fonte": "WIKI_P51",
+    "note": "massa e flap non dichiarati [DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": 225.8,
+    "fonte": "P51_MAN",
+    "note": "IAS sotto circa 5000 ft; più in alto cala (a 35000 ft 290 mph IAS, a 40000 ft 260)"
+   },
+   "rollio_gradi_s": [
+    {
+     "v": 55,
+     "fonte": "NACA868",
+     "ias_ms": 71.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+    },
+    {
+     "v": 71,
+     "fonte": "NACA868",
+     "ias_ms": 89.4,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+    },
+    {
+     "v": 87,
+     "fonte": "NACA868",
+     "ias_ms": 111.8,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+    },
+    {
+     "v": 93.5,
+     "fonte": "NACA868",
+     "ias_ms": 134.1,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+    },
+    {
+     "v": 93,
+     "fonte": "NACA868",
+     "ias_ms": 156.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+    },
+    {
+     "v": 87,
+     "fonte": "NACA868",
+     "ias_ms": 174.3,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-51B-1"
+    }
+   ],
+   "virata": {
+    "v": 263,
+    "fonte": "AAF_PERF44",
+    "tipo": "raggio di virata a 4 g, 10000 ft (m)",
+    "note": "dato del P-51B a 9000 lb"
+   },
+   "tangenza_m": {
+    "v": 12680,
+    "fonte": "T15342",
+    "note": "WEP, quota con 100 ft/min"
+   },
+   "armi": [
+    {
+     "arma": "Browning M2 12,7 mm",
+     "quante": {
+      "v": 6,
+      "fonte": "P51_MAN"
+     },
+     "colpi_totali": {
+      "v": 1880,
+      "fonte": "P51_MAN"
+     },
+     "note": "400 per le armi interne, 270 per le altre"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "P51_MAN",
+    "note": "ali 2x92 gal e fusoliera 85 gal; i serbatoi sganciabili no"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "P51_MAN",
+    "note": "dietro al sedile, sulla paratia motore e dietro l'ogiva"
+   }
+  },
+  "P-38J": {
+   "variante": "P-38J-10 (42-67869 provato a Wright Field), senza serbatoi esterni",
+   "massa_combattimento_kg": {
+    "v": 7528,
+    "fonte": "P38J_WF"
+   },
+   "massa_vuoto_kg": {
+    "v": 5797,
+    "fonte": "MOF_P38L",
+    "note": "dato del P-38L"
+   },
+   "superficie_alare_m2": {
+    "v": 30.47,
+    "fonte": "P38J_WF"
+   },
+   "apertura_m": {
+    "v": 15.85,
+    "fonte": "P38J_WF"
+   },
+   "lunghezza_m": {
+    "v": 11.53,
+    "fonte": "P38J_WF"
+   },
+   "potenza_decollo_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": 2312,
+    "fonte": "P38J_WF",
+    "quota_m": 0,
+    "note": "totale dei due motori (circa 1550 hp ciascuno), WER 60 inHg"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 154.2,
+    "fonte": "P38J_WF",
+    "note": "WER"
+   },
+   "vmax_quota_ms": {
+    "v": 188.4,
+    "fonte": "P38J_WF",
+    "quota_m": 7864,
+    "note": "WER"
+   },
+   "salita_iniziale_ms": {
+    "v": 20.3,
+    "fonte": "P38J_WF"
+   },
+   "stallo_pulito_ms": {
+    "v": 44.3,
+    "fonte": "P38J_WF",
+    "massa_kg": 7528,
+    "note": "IAS senza potenza"
+   },
+   "stallo_flap_ms": {
+    "v": 34.9,
+    "fonte": "P38J_WF",
+    "massa_kg": 7528,
+    "note": "IAS, carrello e flap giù"
+   },
+   "vne_ms": {
+    "v": 187.8,
+    "fonte": "AAF_PERF44",
+    "note": "IAS, a 10000 ft"
+   },
+   "rollio_gradi_s": [
+    {
+     "v": 39,
+     "fonte": "AAF_PERF44",
+     "ias_ms": 178.8,
+     "note": "senza servocomando; con servocomando 120 stimati (dal P-38J-25)"
+    }
+   ],
+   "virata": {
+    "v": 255,
+    "fonte": "AAF_PERF44",
+    "tipo": "raggio di virata a 4 g, 10000 ft (m)",
+    "note": "peso 15000 lb"
+   },
+   "tangenza_m": {
+    "v": 12192,
+    "fonte": "P38J_WF"
+   },
+   "armi": [
+    {
+     "arma": "Browning M2 12,7 mm",
+     "quante": {
+      "v": 4,
+      "fonte": "P38J_WF"
+     },
+     "colpi_totali": {
+      "v": 1200,
+      "fonte": "P38J_WF"
+     },
+     "note": "colpi ricavati dalla zavorra della prova"
+    },
+    {
+     "arma": "cannone 20 mm",
+     "quante": {
+      "v": 1,
+      "fonte": "P38J_WF"
+     },
+     "colpi_totali": {
+      "v": 150,
+      "fonte": "P38J_WF"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "corazza": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   }
+  },
+  "P-47D": {
+   "variante": "P-47D (primi modelli, con gobba: 'Razorback')",
+   "massa_combattimento_kg": {
+    "v": 6033,
+    "fonte": "P47_MAN",
+    "note": "il museo USAF scrive 13500 lb"
+   },
+   "massa_vuoto_kg": {
+    "v": 4853,
+    "fonte": "P47_MAN",
+    "note": "'tactical empty'"
+   },
+   "superficie_alare_m2": {
+    "v": 27.87,
+    "fonte": "SKYT_P47"
+   },
+   "apertura_m": {
+    "v": 12.43,
+    "fonte": "P47_MAN"
+   },
+   "lunghezza_m": {
+    "v": 10.85,
+    "fonte": "P47_MAN",
+    "note": "P-47C/D/G; il museo USAF scrive 36 ft 1 in"
+   },
+   "potenza_decollo_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": 1812,
+    "fonte": "NMUSAF_P47"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 193.6,
+    "fonte": "NMUSAF_P47",
+    "note": "quota non dichiarata"
+   },
+   "salita_iniziale_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_pulito_ms": {
+    "v": 51.4,
+    "fonte": "P47_MAN",
+    "note": "IAS; massa circa di combattimento [DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": 44.7,
+    "fonte": "P47_MAN",
+    "note": "IAS, flap e carrello giù"
+   },
+   "vne_ms": {
+    "v": 223.5,
+    "fonte": "P47_MAN",
+    "note": "IAS; alettoni pesanti sopra 350 mph"
+   },
+   "rollio_gradi_s": [
+    {
+     "v": 57.5,
+     "fonte": "NACA868",
+     "ias_ms": 71.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+    },
+    {
+     "v": 72,
+     "fonte": "NACA868",
+     "ias_ms": 89.4,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+    },
+    {
+     "v": 84,
+     "fonte": "NACA868",
+     "ias_ms": 111.8,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+    },
+    {
+     "v": 81,
+     "fonte": "NACA868",
+     "ias_ms": 134.1,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+    },
+    {
+     "v": 74.5,
+     "fonte": "NACA868",
+     "ias_ms": 156.5,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+    },
+    {
+     "v": 67,
+     "fonte": "NACA868",
+     "ias_ms": 174.3,
+     "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva del P-47C-1"
+    }
+   ],
+   "virata": {
+    "v": 302,
+    "fonte": "AAF_PERF44",
+    "tipo": "raggio di virata a 4 g, 10000 ft (m)",
+    "note": "peso 13000 lb"
+   },
+   "tangenza_m": {
+    "v": 12802,
+    "fonte": "NMUSAF_P47"
+   },
+   "armi": [
+    {
+     "arma": "Browning M2 12,7 mm",
+     "quante": {
+      "v": 8,
+      "fonte": "P47_MAN"
+     },
+     "colpi_totali": {
+      "v": 3400,
+      "fonte": "P47_MAN"
+     },
+     "note": "massimo 425 colpi per arma; carichi normali 6x300 o 8x200"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "P47_MAN",
+    "note": "davanti e dietro al pilota"
+   }
+  },
+  "SBD-5": {
+   "variante": "SBD-5, motore R-1820-60, con bomba da 1000 lb",
+   "massa_combattimento_kg": {
+    "v": 4719,
+    "fonte": "ACP_SBD5"
+   },
+   "massa_vuoto_kg": {
+    "v": 2963,
+    "fonte": "ACP_SBD5"
+   },
+   "superficie_alare_m2": {
+    "v": 30.19,
+    "fonte": "ACP_SBD5"
+   },
+   "apertura_m": {
+    "v": 12.65,
+    "fonte": "ACP_SBD5"
+   },
+   "lunghezza_m": {
+    "v": 10.06,
+    "fonte": "ACP_SBD5"
+   },
+   "potenza_decollo_kw": {
+    "v": 895,
+    "fonte": "ACP_SBD5",
+    "quota_m": 0
+   },
+   "potenza_militare_kw": {
+    "v": 895,
+    "fonte": "ACP_SBD5",
+    "quota_m": 579,
+    "altre_quote": [
+     {
+      "kw": 746,
+      "quota_m": 4206
+     }
+    ]
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 106.4,
+    "fonte": "ACP_SBD5",
+    "note": "potenza militare"
+   },
+   "vmax_quota_ms": {
+    "v": 112.7,
+    "fonte": "ACP_SBD5",
+    "quota_m": 4206
+   },
+   "salita_iniziale_ms": {
+    "v": 8.6,
+    "fonte": "ACP_SBD5"
+   },
+   "stallo_pulito_ms": {
+    "v": 35.7,
+    "fonte": "ACP_SBD5",
+    "massa_kg": 4719,
+    "note": "senza potenza; configurazione flap non scritta [DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 7407,
+    "fonte": "ACP_SBD5"
+   },
+   "armi": [
+    {
+     "arma": "Browning 12,7 mm fissa",
+     "quante": {
+      "v": 2,
+      "fonte": "ACP_SBD5"
+     },
+     "colpi_totali": {
+      "v": 360,
+      "fonte": "ACP_SBD5"
+     }
+    },
+    {
+     "arma": "Browning 7,62 mm brandeggiabile (dietro)",
+     "quante": {
+      "v": 2,
+      "fonte": "ACP_SBD5"
+     },
+     "colpi_totali": {
+      "v": 2000,
+      "fonte": "ACP_SBD5"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "ACP_SBD5",
+    "note": "254 gal protetti; dalla SBD-3 in poi"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "ACP_SBD5",
+    "note": "pilota davanti e dietro, mitragliere"
+   }
+  },
+  "TBF-1C": {
+   "variante": "TBF-1C, con siluro Mk 13 (vale in parte per TBM-1C; il TBM-3 ha motore più potente [DA VERIFICARE])",
+   "massa_combattimento_kg": {
+    "v": 7444,
+    "fonte": "ACP_TBF1"
+   },
+   "massa_vuoto_kg": {
+    "v": 4788,
+    "fonte": "ACP_TBF1"
+   },
+   "superficie_alare_m2": {
+    "v": 45.52,
+    "fonte": "ACP_TBF1"
+   },
+   "apertura_m": {
+    "v": 16.51,
+    "fonte": "ACP_TBF1"
+   },
+   "lunghezza_m": {
+    "v": 12.48,
+    "fonte": "ACP_TBF1"
+   },
+   "potenza_decollo_kw": {
+    "v": 1268,
+    "fonte": "ACP_TBF1",
+    "quota_m": 0
+   },
+   "potenza_militare_kw": {
+    "v": 1268,
+    "fonte": "ACP_TBF1",
+    "quota_m": 914,
+    "altre_quote": [
+     {
+      "kw": 1081,
+      "quota_m": 3658
+     }
+    ]
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": 111.3,
+    "fonte": "ACP_TBF1",
+    "note": "potenza militare; lettura OCR di una tabella sfalsata [DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 114.9,
+    "fonte": "ACP_TBF1",
+    "quota_m": 3658,
+    "note": "lettura OCR [DA VERIFICARE]"
+   },
+   "salita_iniziale_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_pulito_ms": {
+    "v": 34.4,
+    "fonte": "ACP_TBF1",
+    "massa_kg": 7444,
+    "note": "senza potenza; configurazione flap non scritta [DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": 146.6,
+    "fonte": "TBF_MAN",
+    "note": "IAS a 16000 lb; 315 kn fino a 14500 lb"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 6523,
+    "fonte": "ACP_TBF1"
+   },
+   "armi": [
+    {
+     "arma": "Browning 12,7 mm alari",
+     "quante": {
+      "v": 2,
+      "fonte": "ACP_TBF1"
+     },
+     "colpi_totali": {
+      "v": 600,
+      "fonte": "ACP_TBF1"
+     }
+    },
+    {
+     "arma": "Browning 12,7 mm in torretta",
+     "quante": {
+      "v": 1,
+      "fonte": "ACP_TBF1"
+     },
+     "colpi_totali": {
+      "v": 400,
+      "fonte": "ACP_TBF1"
+     },
+     "note": "la scheda dà 200 o 400 secondo il carico"
+    },
+    {
+     "arma": "Browning 7,62 mm ventrale",
+     "quante": {
+      "v": 1,
+      "fonte": "ACP_TBF1"
+     },
+     "colpi_totali": {
+      "v": 500,
+      "fonte": "ACP_TBF1"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "ACP_TBF1",
+    "note": "335 gal protetti"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "ACP_TBF1",
+    "note": "pilota dietro, torretta, postazione ventrale"
+   }
+  },
+  "B-25J": {
+   "variante": "B-25J, motori R-2600-29, 12 mitragliatrici",
+   "massa_combattimento_kg": {
+    "v": 12428,
+    "fonte": "B25J_CS"
+   },
+   "massa_vuoto_kg": {
+    "v": 8859,
+    "fonte": "B25J_CS"
+   },
+   "superficie_alare_m2": {
+    "v": 56.67,
+    "fonte": "NNAM_B25"
+   },
+   "apertura_m": {
+    "v": 20.6,
+    "fonte": "NNAM_B25"
+   },
+   "lunghezza_m": {
+    "v": 16.31,
+    "fonte": "B25J_CS"
+   },
+   "potenza_decollo_kw": {
+    "v": 2536,
+    "fonte": "B25J_CS",
+    "quota_m": 0,
+    "note": "totale due motori"
+   },
+   "potenza_militare_kw": {
+    "v": 2536,
+    "fonte": "B25J_CS",
+    "quota_m": 1372,
+    "note": "totale due motori"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 131.2,
+    "fonte": "B25J_CS",
+    "quota_m": 4572,
+    "note": "potenza normale; il museo scrive 275 mph (239 kn). La stessa scheda dà 245 kn 'combat speed' a 10000 ft"
+   },
+   "salita_iniziale_ms": {
+    "v": 9.6,
+    "fonte": "B25J_CS"
+   },
+   "stallo_pulito_ms": {
+    "v": 45.2,
+    "fonte": "B25_MAN",
+    "massa_kg": 11544,
+    "note": "IAS, dato del B-25C/D"
+   },
+   "stallo_flap_ms": {
+    "v": 49.9,
+    "fonte": "B25J_CS",
+    "massa_kg": 15876,
+    "note": "flap giù al peso di decollo; il B-25C/D scende di 20 mph con i flap (81 mph a 25450 lb)"
+   },
+   "vne_ms": {
+    "v": 152.0,
+    "fonte": "B25_MAN",
+    "note": "IAS, dato del B-25C/D"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 7376,
+    "fonte": "B25J_CS",
+    "note": "quota con 500 ft/min"
+   },
+   "armi": [
+    {
+     "arma": "Browning M2 12,7 mm",
+     "quante": {
+      "v": 12,
+      "fonte": "B25J_CS"
+     },
+     "colpi_totali": {
+      "v": 4600,
+      "fonte": "B25J_CS"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "B25J_CS",
+    "note": "1137 gal protetti"
+   },
+   "corazza": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   }
+  },
+  "B-17E": {
+   "variante": "B-17E (le note indicano dove il dato è del B-17F)",
+   "massa_combattimento_kg": {
+    "v": 18262,
+    "fonte": "B17E_WF",
+    "note": "peso di progetto della prova; massimo di progetto del B-17F 48726 lb"
+   },
+   "massa_vuoto_kg": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "superficie_alare_m2": {
+    "v": 131.92,
+    "fonte": "PROF77"
+   },
+   "apertura_m": {
+    "v": 31.63,
+    "fonte": "PROF77"
+   },
+   "lunghezza_m": {
+    "v": 22.5,
+    "fonte": "PROF77",
+    "note": "OCR incerto; B-17F 74 ft 9 in"
+   },
+   "potenza_decollo_kw": {
+    "v": 3580,
+    "fonte": "B17E_WF",
+    "quota_m": 0,
+    "note": "totale quattro motori R-1820-65"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 141.7,
+    "fonte": "B17E_WF",
+    "quota_m": 7681,
+    "note": "1200 hp per motore; 289 mph a 15000 ft"
+   },
+   "salita_iniziale_ms": {
+    "v": 7.3,
+    "fonte": "B17E_WF",
+    "note": "1000 hp per motore"
+   },
+   "stallo_pulito_ms": {
+    "v": 47.4,
+    "fonte": "B17_PTM",
+    "massa_kg": 20412,
+    "note": "IAS, senza potenza, B-17F (il suo anemometro legge alto; sul B-17G 95 mph)"
+   },
+   "stallo_flap_ms": {
+    "v": 40.7,
+    "fonte": "B17_PTM",
+    "massa_kg": 20412,
+    "note": "IAS, flap tutti giù, carrello su, B-17F (B-17G 84)"
+   },
+   "vne_ms": {
+    "v": 120.7,
+    "fonte": "B17_PTM",
+    "note": "IAS, B-17F con equilibratori modificati; 305 mph con anche lo stabilizzatore rinforzato; 220 mph senza modifiche"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 10973,
+    "fonte": "B17E_WF",
+    "note": "circa, quota con 100 ft/min"
+   },
+   "armi": [
+    {
+     "arma": "Browning M2 12,7 mm (torrette, fianchi e coda)",
+     "quante": {
+      "v": 8,
+      "fonte": "PROF77"
+     },
+     "colpi_totali": {
+      "v": null,
+      "fonte": null,
+      "note": "[DA VERIFICARE]"
+     },
+     "note": "colpi per arma: torrette superiore e ventrale 500, fianchi 400, coda 500; numero delle armi [DA VERIFICARE] (c'è anche l'armamento di prua)"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": true,
+    "fonte": "B17_PTM",
+    "note": "introdotti con il B-17D"
+   },
+   "corazza": {
+    "v": true,
+    "fonte": "B17_PTM",
+    "note": "B-17F/G, nelle postazioni dell'equipaggio"
+   }
+  },
+  "G4M1": {
+   "variante": "G4M1 modello 11 (Betty)",
+   "massa_combattimento_kg": {
+    "v": 9500,
+    "fonte": "PROF210",
+    "note": "carico"
+   },
+   "massa_vuoto_kg": {
+    "v": 6800,
+    "fonte": "PROF210"
+   },
+   "superficie_alare_m2": {
+    "v": 78.12,
+    "fonte": "PROF210"
+   },
+   "apertura_m": {
+    "v": 24.89,
+    "fonte": "PACW_G4M"
+   },
+   "lunghezza_m": {
+    "v": 19.97,
+    "fonte": "PACW_G4M"
+   },
+   "potenza_decollo_kw": {
+    "v": 2282,
+    "fonte": "PACW_G4M",
+    "note": "totale due Kasei; il TAIC dà 1440 hp al decollo al Kasei 15"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 118.9,
+    "fonte": "PROF210",
+    "quota_m": 4200
+   },
+   "salita_iniziale_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]; Profile 210: 22965 ft in 18 minuti"
+   },
+   "stallo_pulito_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "armi": [
+    {
+     "arma": "cannone 20 mm (coda)",
+     "quante": {
+      "v": 1,
+      "fonte": "PROF210"
+     },
+     "colpi_totali": {
+      "v": null,
+      "fonte": null,
+      "note": "[DA VERIFICARE]"
+     },
+     "note": "tamburi da 45 colpi"
+    },
+    {
+     "arma": "mitragliatrice 7,7 mm",
+     "quante": {
+      "v": 4,
+      "fonte": "PROF210"
+     },
+     "colpi_totali": {
+      "v": null,
+      "fonte": null,
+      "note": "[DA VERIFICARE]"
+     },
+     "note": "tamburi da 97 colpi; numero e disposizione cambiano tra le fonti [DA VERIFICARE]"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": false,
+    "fonte": "AIRPAGES_G4M",
+    "note": "CONTRADDIZIONE: Profile 210 parla di protezione (28 mm) salvo i serbatoi esterni; Pacific Wrecks: protezione aggiunta più tardi"
+   },
+   "corazza": {
+    "v": false,
+    "fonte": "NASM_G4M"
+   }
+  },
+  "B5N2": {
+   "variante": "B5N2 (Kate 12), motore Sakae 11",
+   "massa_combattimento_kg": {
+    "v": 3800,
+    "fonte": "PHAM_B5N",
+    "note": "il TAIC dà 9946 lb (4511 kg) in sovraccarico con siluro"
+   },
+   "massa_vuoto_kg": {
+    "v": 2279,
+    "fonte": "PHAM_B5N",
+    "note": "TAIC 5439 lb (2467 kg)"
+   },
+   "superficie_alare_m2": {
+    "v": 37.7,
+    "fonte": "PHAM_B5N",
+    "note": "TAIC 415 ft2"
+   },
+   "apertura_m": {
+    "v": 15.5,
+    "fonte": "PHAM_B5N"
+   },
+   "lunghezza_m": {
+    "v": 10.3,
+    "fonte": "PHAM_B5N"
+   },
+   "potenza_decollo_kw": {
+    "v": 735,
+    "fonte": "TAIC",
+    "note": "Sakae 11; tabella TAIC letta con OCR [DA VERIFICARE]"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 104.9,
+    "fonte": "PHAM_B5N",
+    "quota_m": 3600
+   },
+   "salita_iniziale_ms": {
+    "v": 5.6,
+    "fonte": "TAIC",
+    "note": "a 9946 lb"
+   },
+   "stallo_pulito_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 8260,
+    "fonte": "PHAM_B5N",
+    "note": "TAIC 24000 ft (7315 m) in sovraccarico"
+   },
+   "armi": [
+    {
+     "arma": "mitragliatrice 7,7 mm posteriore",
+     "quante": {
+      "v": 1,
+      "fonte": "PHAM_B5N"
+     },
+     "colpi_totali": {
+      "v": 582,
+      "fonte": "PHAM_B5N"
+     },
+     "note": "sei tamburi da 97; il TAIC elenca anche due armi in avanti, dubbio [DA VERIFICARE]"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": false,
+    "fonte": "TAIC"
+   },
+   "corazza": {
+    "v": false,
+    "fonte": "TAIC"
+   }
+  },
+  "D3A1": {
+   "variante": "D3A1 modello 11 (Val)",
+   "massa_combattimento_kg": {
+    "v": 3650,
+    "fonte": "PROF241"
+   },
+   "massa_vuoto_kg": {
+    "v": 2408,
+    "fonte": "PROF241"
+   },
+   "superficie_alare_m2": {
+    "v": 34.9,
+    "fonte": "TOW_D3A"
+   },
+   "apertura_m": {
+    "v": 14.365,
+    "fonte": "PROF241"
+   },
+   "lunghezza_m": {
+    "v": 10.195,
+    "fonte": "PROF241"
+   },
+   "potenza_decollo_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_militare_kw": {
+    "v": 738,
+    "fonte": "PROF241",
+    "quota_m": 2800,
+    "note": "Kinsei 43; lettura OCR"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 107.5,
+    "fonte": "PROF241",
+    "quota_m": 3000,
+    "note": "387 km/h"
+   },
+   "salita_iniziale_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_pulito_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 9300,
+    "fonte": "PROF241"
+   },
+   "armi": [
+    {
+     "arma": "mitragliatrice 7,7 mm fissa",
+     "quante": {
+      "v": 2,
+      "fonte": "TOW_D3A"
+     },
+     "colpi_totali": {
+      "v": null,
+      "fonte": null,
+      "note": "[DA VERIFICARE]"
+     }
+    },
+    {
+     "arma": "mitragliatrice 7,7 mm posteriore",
+     "quante": {
+      "v": 1,
+      "fonte": "TOW_D3A"
+     },
+     "colpi_totali": {
+      "v": null,
+      "fonte": null,
+      "note": "[DA VERIFICARE]"
+     }
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": false,
+    "fonte": "PROF241"
+   },
+   "corazza": {
+    "v": false,
+    "fonte": "PROF241"
+   }
+  },
+  "G3M": {
+   "variante": "G3M (Nell); il TAIC descrive il G3M3, le fonti di ripiego il G3M2",
+   "massa_combattimento_kg": {
+    "v": 8000,
+    "fonte": "KGB_G3M",
+    "note": "TAIC (G3M3): 20400 lb (9253 kg)"
+   },
+   "massa_vuoto_kg": {
+    "v": 4965,
+    "fonte": "KGB_G3M",
+    "note": "TAIC (G3M3): 10950 lb"
+   },
+   "superficie_alare_m2": {
+    "v": 75.0,
+    "fonte": "KGB_G3M",
+    "note": "CONTRADDIZIONE: TAIC 862 ft2 (80,1 m2)"
+   },
+   "apertura_m": {
+    "v": 25.0,
+    "fonte": "KGB_G3M"
+   },
+   "lunghezza_m": {
+    "v": 16.45,
+    "fonte": "KGB_G3M"
+   },
+   "potenza_decollo_kw": {
+    "v": 1604,
+    "fonte": "KGB_G3M",
+    "note": "totale; TAIC (G3M3, Kinsei 53): 1280 hp ciascuno"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 116.7,
+    "fonte": "KGB_G3M",
+    "quota_m": 4180,
+    "note": "TAIC (G3M3, calcolato): circa 270 mph a 19600 ft"
+   },
+   "salita_iniziale_ms": {
+    "v": 8.0,
+    "fonte": "TAIC",
+    "note": "G3M3, calcolato"
+   },
+   "stallo_pulito_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "stallo_flap_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vne_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 9130,
+    "fonte": "KGB_G3M",
+    "note": "TAIC (G3M3): 34250 ft"
+   },
+   "armi": [
+    {
+     "arma": "cannone 20 mm dorsale",
+     "quante": {
+      "v": 1,
+      "fonte": "TAIC"
+     },
+     "colpi_totali": {
+      "v": 60,
+      "fonte": "TAIC"
+     }
+    },
+    {
+     "arma": "mitragliatrice 7,7 mm (avanti)",
+     "quante": {
+      "v": 1,
+      "fonte": "TAIC"
+     },
+     "colpi_totali": {
+      "v": 300,
+      "fonte": "TAIC"
+     }
+    },
+    {
+     "arma": "mitragliatrice 7,7 mm (fianchi)",
+     "quante": {
+      "v": 2,
+      "fonte": "TAIC"
+     },
+     "colpi_totali": {
+      "v": 600,
+      "fonte": "TAIC"
+     },
+     "note": "300 per arma [DA VERIFICARE]"
+    }
+   ],
+   "serbatoi_autosigillanti": {
+    "v": false,
+    "fonte": "TAIC"
+   },
+   "corazza": {
+    "v": false,
+    "fonte": "TAIC"
+   }
+  },
+  "C-47": {
+   "variante": "C-47 / C-47A, due R-1830 da 1200 hp",
+   "massa_combattimento_kg": {
+    "v": 11793,
+    "fonte": "C47_MAN",
+    "note": "peso di progetto; massimo 33000 lb"
+   },
+   "massa_vuoto_kg": {
+    "v": 7698,
+    "fonte": "HURL_AC47"
+   },
+   "superficie_alare_m2": {
+    "v": 91.7,
+    "fonte": "TAIC",
+    "note": "dato della copia giapponese del DC-3 ('Tabby')"
+   },
+   "apertura_m": {
+    "v": 28.96,
+    "fonte": "HURL_AC47"
+   },
+   "lunghezza_m": {
+    "v": 19.65,
+    "fonte": "HURL_AC47"
+   },
+   "potenza_decollo_kw": {
+    "v": 1790,
+    "fonte": "NMUSAF_C47",
+    "note": "totale due motori"
+   },
+   "potenza_militare_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "potenza_emergenza_kw": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_livello_mare_ms": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "vmax_quota_ms": {
+    "v": 103.7,
+    "fonte": "NMUSAF_C47",
+    "note": "quota non dichiarata"
+   },
+   "salita_iniziale_ms": {
+    "v": 5.7,
+    "fonte": "HURL_AC47"
+   },
+   "stallo_pulito_ms": {
+    "v": 34.4,
+    "fonte": "C47_MAN",
+    "massa_kg": 11793,
+    "note": "IAS senza potenza; 69 a 21000 lb, 87 a 33000 lb"
+   },
+   "stallo_flap_ms": {
+    "v": 30.0,
+    "fonte": "C47_MAN",
+    "massa_kg": 11793,
+    "note": "IAS, flap tutti giù"
+   },
+   "vne_ms": {
+    "v": 114.0,
+    "fonte": "C47_MAN",
+    "massa_kg": 11793,
+    "note": "IAS in planata; 207 a 29000 lb, 185 a 33000 lb; picchiata vietata"
+   },
+   "rollio_gradi_s": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "virata": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "tangenza_m": {
+    "v": 7300,
+    "fonte": "HURL_AC47"
+   },
+   "armi": [],
+   "serbatoi_autosigillanti": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   },
+   "corazza": {
+    "v": null,
+    "fonte": null,
+    "note": "[DA VERIFICARE]"
+   }
+  }
+ }
+}
