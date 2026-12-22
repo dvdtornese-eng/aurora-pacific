@@ -230,7 +230,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       const d = piano(io.p, preda.p);
       if (d > 300) muovi(io, preda.p, Math.min(d / DT, v));
       if (d >= 900) io.dietro = undefined; else if (G.dietro?.includes(preda.id) && io.dietro?.gruppo !== preda.id) io.dietro = { gruppo: preda.id, da: t };
-      if (d >= 900 || G.ogni === undefined) return;
+      if (d >= 900 || G.ogni === undefined || x.non_spara) return;   // non_spara: gli sta dietro e basta
       io.prossimo ??= t + 8;
       if (t >= io.prossimo) { cade(preda.id, 'giocatore'); io.prossimo = t + G.ogni; }
     }
