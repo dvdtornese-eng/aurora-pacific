@@ -26,7 +26,8 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
             si tengono le texture del file (8192) invece di ricopiarle; pezze e vetri prendono un punto di tinta e li ridipinge la livrea
   tesa      {"onda": 0.5}: via le ammaccature più corte di «onda» metri (vengono dai triangoli grandi e storti degli originali poveri).
             I punti si muovono al massimo di «fino» (0.02 m); spigoli, bordi d'attacco e dettagli stretti restano fermi,
-            e anche tutto ciò che sta nelle scatole «fermi»: [[[x0, x1], [y0, y1], [z0, z1]], …]
+            e anche tutto ciò che sta nelle scatole «fermi»: [[[x0, x1], [y0, y1], [z0, z1]], …]. Con "dove": [[x0, x1], [y0, y1], [z0, z1]]
+            si muove solo quella parte (un tettuccio bitorzoluto: "curva" 200 e «fino» largo). Una lista = più passate, una dopo l'altra
   cabina    {"z": [a, b], "davanzale": [[z, y], …], "fondo": [[z, y], …], "vasca": mezza larghezza, "spesso": 0.015,
              "vetri": [{"lato": "lati|dx|sx|sopra|davanti", "punti": […], "y"|"z": [a, b] fin dove arriva il taglio}],
              "interno": tinta della vasca}
@@ -358,6 +359,8 @@ def tesa(o, m):
         fermo = g
     for b in m.get('fermi', []):
         fermo[np.all([(v[:, i] >= min(l)) & (v[:, i] <= max(l)) for i, l in enumerate(b)], 0)] = 1
+    if 'dove' in m:
+        fermo[~np.all([(v[:, i] >= min(l)) & (v[:, i] <= max(l)) for i, l in enumerate(m['dove'])], 0)] = 1
     L = sparse.diags(4 / np.maximum(passo, .008) ** 2) @ (sparse.identity(n) - sparse.diags(1 / grado) @ A)
     mu = (2 * np.pi / m['onda']) ** 4 * area * (1 + 1e5 * fermo ** 2)
     f = splu((L.T @ sparse.diags(area) @ L + sparse.diags(mu)).tocsc())
@@ -1059,8 +1062,8 @@ def main():
     for d in r.get('tappa', []):
         if d.get('prima'):
             tappa(o, d)
-    if r.get('tesa'):
-        tesa(o, r['tesa'])
+    for d in r['tesa'] if isinstance(r.get('tesa'), list) else [r['tesa']] if r.get('tesa') else []:
+        tesa(o, d)
     if r.get('spiana'):
         spiana(o, r['spiana'])
     for d in r.get('bordo', []):

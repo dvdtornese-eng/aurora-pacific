@@ -3,6 +3,8 @@ extends Prova
 ## otto una cabina che non c'era. Qui si guarda da ogni camera attaccata all'aereo, con la maglia vera. Le foto: foto_visuali.gd
 
 const CARTELLA: String = "res://mezzi/aerei/"
+## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
+const SENZA_CRUSCOTTO: Array[String] = ["f4u", "f6f"]
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 
@@ -47,6 +49,55 @@ func prova_cabina_chiusa() -> void:
 		verifica(aria >= 0.12, "%s, cabina: qualcosa a %.2f m dagli occhi" % [id, aria])
 		verifica(q[&"sopra"] <= 0.6, "%s, cabina: davanti non si vede fuori (%d%% coperto)" % [id, roundi(q[&"sopra"] * 100)])
 		v.free()
+
+
+## Il pilota ha davanti strumenti che si leggono: il 22/12 i pannelli erano neri e vuoti in tutti gli aerei. Si contano i quadranti che
+## stanno nel campo visivo (il disegno comune ne ha sette nella prima fila) e si guarda che niente li copra tutti
+func prova_strumenti_davanti_al_pilota() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi"):
+			continue
+		var v: VistaAereo = _monta(id)
+		var occhi: Vector3 = v.punto(&"occhi")
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var visti: Dictionary[int, bool] = {}
+		for n: MeshInstance3D in v.find_children("*", "MeshInstance3D", true, false):
+			for i: int in n.mesh.get_surface_count():
+				var m: Material = n.mesh.surface_get_material(i)
+				if m == null or m.resource_name != "cruscotto":
+					continue
+				var a: Array = n.mesh.surface_get_arrays(i)
+				var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+				var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				for t: int in range(0, ind.size(), 3):
+					for q: int in 7:                                   # i centri della prima fila, vedi disegna_cruscotto.py
+						var c: Vector2 = Vector2([108, 234, 366, 512, 658, 790, 916][q], 100) / 1024.0
+						if uv[ind[t]].y > 0.5 or uv[ind[t + 1]].y > 0.5:
+							c.y += 0.5
+						var b: Vector3 = _pesi(c, uv[ind[t]], uv[ind[t + 1]], uv[ind[t + 2]])
+						if minf(b.x, minf(b.y, b.z)) < 0.0:
+							continue
+						var p: Vector3 = v.global_transform.affine_inverse() * n.global_transform * (punti[ind[t]] * b.x + punti[ind[t + 1]] * b.y + punti[ind[t + 2]] * b.z)
+						var dir: Vector3 = p - occhi
+						if absf(rad_to_deg(atan2(-dir.y, -dir.z))) < 50.0 and campo.distanza(occhi, dir.normalized(), 3.0) > dir.length() - 0.05:
+							visti[q] = true
+		nota("%s quadranti in vista %d" % [id, visti.size()])
+		if id in SENZA_CRUSCOTTO:
+			verifica(visti.is_empty(), "%s adesso ha il cruscotto: togliere il nome da SENZA_CRUSCOTTO" % id)
+		else:
+			verifica(visti.size() >= 4, "%s, cabina: dal posto del pilota si vedono solo %d strumenti (cruscotto.py --cerca)" % [id, visti.size()])
+		v.free()
+
+
+## quanto pesa ogni vertice di un triangolo su un punto del piano: tutti positivi = è dentro
+func _pesi(p: Vector2, a: Vector2, b: Vector2, c: Vector2) -> Vector3:
+	var d: float = (b - a).cross(c - a)
+	if absf(d) < 1e-12:
+		return Vector3(-1, -1, -1)
+	var y: float = (p - a).cross(c - a) / d
+	var z: float = (b - a).cross(p - a) / d
+	return Vector3(1.0 - y - z, y, z)
 
 
 func _monta(id: String) -> VistaAereo:

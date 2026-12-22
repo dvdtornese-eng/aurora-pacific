@@ -2594,7 +2594,7 @@
     [
      0,
      1.03,
-     1.013
+     0.9
     ]
    ],
    "bocche": [
@@ -2705,5 +2705,6 @@
    "A Wake e a Rabaul volava l'F4F-3, con l'ala fissa e quattro mitragliatrici: qui la forma è quella dell'F4F-4."
   ],
   "carrello": "modellato chiuso: vola sempre con le ruote dentro"
- }
+ },
+ "cruscotto": {"disegno": "usa", "scatola": [[-0.34, 0.34], [0.45, 0.95], [0.2, 0.4]], "alto": 0.81, "largo": 0.68}
 }

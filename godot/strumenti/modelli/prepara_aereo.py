@@ -40,7 +40,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import forma, livrea as pittura  # noqa: E402
+import cruscotto, forma, livrea as pittura  # noqa: E402
 from consegna import consegna  # noqa: E402
 from nascosti import togli_nascosti  # noqa: E402
 
@@ -552,7 +552,7 @@ def monta(corpo, cabina):
     """la cabina presa da un altro aereo entra nel vuoto del tettuccio, col suo materiale: la livrea non la tocca"""
     if chiudi_buchi(cabina, 0.3):                                             # dove due pezzi si toccano su uno spigolo ne resta un triangolo lungo e stretto
         raise SystemExit('la cabina non è un solido chiuso')
-    suo = cabina.data.materials[0]; MATERIALI.append(suo); corpo.data.materials.append(suo)
+    suo = cabina.data.materials[0]; suo['chiaro'] = .56; MATERIALI.append(suo); corpo.data.materials.append(suo)
     i = len(corpo.data.materials) - 1
     cabina.data.materials.clear()
     for m in corpo.data.materials:
@@ -698,7 +698,8 @@ def per_trasferire(quale):
         for l in list(emette.inputs[0].links):
             nt.links.remove(l)
         if quale == 'tagli':                                                  # bianco dove si è tagliato: serve a schiarire l'occlusione
-            emette.inputs[0].default_value = (1, 1, 1, 1) if m.name == 'taglio' else (0, 0, 0, 1)
+            q = 1 if m.name == 'taglio' else m.get('chiaro', 0)               # negli abitacoli meno, ma mai neri: il sole vero rimbalza sulle pareti
+            emette.inputs[0].default_value = (q, q, q, 1)
         elif quale == 'colore' and 'Interno' in nt.nodes:
             nt.links.new(nt.nodes['Interno'].outputs[0], emette.inputs[0])
         elif 'colore' in m:
@@ -1224,6 +1225,7 @@ def main():
         misura = scheda['misure'][i] - (veri.get('sporge', 0) if i == 2 else 0)
         if asse in veri and abs(misura / veri[asse] - 1) > 0.015:
             raise SystemExit(f"{asse}: {misura:.2f} m invece di {veri[asse]}")
+    cruscotto.applica(fuori, r)
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 

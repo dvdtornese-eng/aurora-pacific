@@ -33,7 +33,7 @@
    [
     0,
     1.03,
-    1.013
+    0.9
    ]
   ],
   "bocche": [
@@ -153,7 +153,8 @@
  "carrello": "modellato chiuso: vola sempre con le ruote dentro",
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
   "vicino": 51818,

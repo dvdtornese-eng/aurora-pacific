@@ -1343,5 +1343,6 @@
    "misure": "Apertura 10,84 m, lunghezza 8,92 m (Ki-43-II)",
    "livrea": "Verde scuro n. 21 steso ai reparti e metallo sotto: N. Millman, armahobbynews.pl 9/5/2025 e aviationofjapan.com 24/10/2012. Fulmine diagonale dell'11° Sentai: pacificwrecks.com/unit/jaaf/11.html (1ª squadriglia bianca) e j-aircraft.com (3ª bianca): il colore per squadriglia è [DA VERIFICARE]. La forma esatta del fulmine è disegnata a memoria delle descrizioni [DA VERIFICARE]"
   }
- }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.34, 0.34], [0.2, 0.66], [0.04, 0.21]], "alto": 0.605, "largo": 0.7}
 }
