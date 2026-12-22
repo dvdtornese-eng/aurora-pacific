@@ -45,13 +45,13 @@ const _COMPENSO: Array[float] = [0.25, 0.65, 0.9, 1.0]
 
 static func dottrina_di(tipo: StringName) -> int:
 	match tipo:
-		&"a6m", &"a5m":
+		&"a6m", &"a5m", &"ki43":
 			return Dottrina.VIRATA
 		&"sbd", &"d3a", &"d4y":
 			return Dottrina.ATTACCO
 		&"tbf", &"b5n", &"b6n", &"tbd":
 			return Dottrina.SILURO
-		&"b25", &"b26", &"b17", &"c47", &"g4m", &"g3m", &"ki21":
+		&"b25", &"b26", &"b17", &"c47", &"g4m", &"g3m", &"ki21", &"pby":
 			return Dottrina.ORIZZONTALE
 		_:
 			return Dottrina.ENERGIA

@@ -1,0 +1,19 @@
+{
+ "id": "ho103",
+ "nome": "Ho-103 da 12,7 mm",
+ "fonte": "Flying Guns (Williams, Gustin): perforante 35,4 g a 760-770 m/s, 800-900 colpi al minuto; danno e incendio in proporzione all'energia, fra Type 97 e M2 [DA VERIFICARE]",
+ "velocita": 765.0,
+ "massa": 0.0354,
+ "cadenza_vera": 800,
+ "veri_per_colpo": 4,
+ "cadenza_simulata": 200.0,
+ "dispersione": 0.005,
+ "energia": 10359,
+ "danno": 2.3,
+ "p_incendio": 0.04,
+ "penetrazione": 13.0,
+ "resistenza": 0.00075,
+ "raggio_scoppio": 0.0,
+ "vita": 2.2,
+ "tracciante_ogni": 2
+}

@@ -1,0 +1,192 @@
+{
+ "id": "ki43",
+ "nome": "Nakajima Ki-43-II Hayabusa",
+ "nazione": "Giappone",
+ "volo": {
+  "carrello_s": 10,
+  "nota": "maneggio senza fonte: stime di gioco per analogia con a6m [DA VERIFICARE]; i dati di «storico» vincono",
+  "motori": 1,
+  "massa_combattimento_kg": 2590,
+  "superficie_alare_m2": 21.4,
+  "apertura_m": 10.84,
+  "potenza_emergenza_kw": 869,
+  "potenza_militare_kw": 809,
+  "vmax_livello_mare_ms": 131.9,
+  "vmax_quota_ms": 155.1,
+  "quota_vmax_m": 6096,
+  "salita_iniziale_ms": 16.7,
+  "stallo_pulito_ms": 36.0,
+  "cd0": 0.023,
+  "mach_critico": 0.68,
+  "v_duro_ms": 120,
+  "giratore_rollio": 0.122,
+  "wn_beccheggio": 3.7,
+  "wn_imbardata": 2.4,
+  "coppia": 0.09,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 62], [300, 90], [370, 80], [450, 48], [550, 26]]
+ },
+ "armamento": {
+  "nota": "due mitragliatrici da 12,7 mm nel muso, 250 colpi per arma",
+  "gruppi": [{"arma": "ho103", "comando": "fuoco", "colpi": 500, "bocche": [[-0.13, 0.56, -1.95], [0.13, 0.56, -1.95]]}]
+ },
+ "sagoma": {
+  "geometria": {
+   "nota": "misurata sul modello del gioco (mezzi/aerei/ki43, 22/12), origine nel baricentro al 28% della corda media",
+   "misure": {"apertura": 10.84, "lunghezza": 8.92, "altezza": 3.27},
+   "motori": [{"x": 0, "y": -0.05, "z": [-1.95, -1.05], "r": 0.54}],
+   "abitacolo": {"y": 0.52, "z": [0.1, 0.9]},
+   "fusoliera": [{"y": [-0.05, -0.05], "z": [-1.05, 2.0], "r": 0.5}, {"y": [-0.02, 0.08], "z": [2.0, 6.1], "r": 0.31}],
+   "ala": {"y": -0.41, "da_x": 0.5, "bordo_radice_z": -0.766, "corda_radice": 2.55, "bordo_punta_z": -0.71, "corda_punta": 1.15, "diedro": 5.6},
+   "serbatoi": [{"x": 0.95, "z": 0.2, "meta": [0.42, 0.13, 0.6]}, {"x": 2.0, "z": 0.05, "meta": [0.5, 0.11, 0.4]}],
+   "quota_coda": {"y": 0.1, "z": 5.0, "semi": 2.05, "corda": 1.15},
+   "deriva": {"y": 0.8, "z": 5.15, "corda": 1.25, "mezza_altezza": 0.6},
+   "munizioni": [{"x": 0, "y": 0.3, "z": -0.7, "meta": [0.28, 0.12, 0.2]}]
+  },
+  "struttura": {
+   "robustezza": 0.65,
+   "autosigillanti": true,
+   "corazza_pilota": 12.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 10.5,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, -0.05, -1.95], "p1": [0.0, -0.05, -1.05], "r": 0.54},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.52, 0.1], "p1": [0.0, 0.52, 0.9], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.05, -1.05], "p1": [0.0, -0.05, 2.0], "r": 0.5},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.02, 2.0], "p1": [0.0, 0.08, 6.1], "r": 0.31},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.681, -0.294, 0.354],
+    "meta": [1.181, 0.17, 1.107],
+    "x": [0.995, -0.098, 0.0],
+    "y": [0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.141, -0.053, -0.134],
+    "meta": [1.279, 0.11, 0.59],
+    "x": [0.995, -0.098, 0.0],
+    "y": [0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.141, -0.053, 0.623],
+    "meta": [0.998, 0.07, 0.167],
+    "x": [0.995, -0.098, 0.0],
+    "y": [0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.681, -0.294, 0.354],
+    "meta": [1.181, 0.17, 1.107],
+    "x": [0.995, 0.098, 0.0],
+    "y": [-0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.141, -0.053, -0.134],
+    "meta": [1.279, 0.11, 0.59],
+    "x": [0.995, 0.098, 0.0],
+    "y": [-0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.141, -0.053, 0.623],
+    "meta": [0.998, 0.07, 0.167],
+    "x": [0.995, 0.098, 0.0],
+    "y": [-0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-0.95, -0.366, 0.2],
+    "meta": [0.42, 0.13, 0.6],
+    "x": [0.995, -0.098, 0.0],
+    "y": [0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [0.95, -0.366, 0.2],
+    "meta": [0.42, 0.13, 0.6],
+    "x": [0.995, 0.098, 0.0],
+    "y": [-0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.0, -0.263, 0.05],
+    "meta": [0.5, 0.11, 0.4],
+    "x": [0.995, -0.098, 0.0],
+    "y": [0.098, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.0, -0.263, 0.05],
+    "meta": [0.5, 0.11, 0.4],
+    "x": [0.995, 0.098, 0.0],
+    "y": [-0.098, 0.995, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.125, 0.1, 5.345], "meta": [1.025, 0.08, 0.345]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.125, 0.1, 5.92], "meta": [1.025, 0.06, 0.23]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.125, 0.1, 5.345], "meta": [1.025, 0.08, 0.345]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.125, 0.1, 5.92], "meta": [1.025, 0.06, 0.23]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.8, 5.525], "meta": [0.07, 0.6, 0.375]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.8, 6.15], "meta": [0.06, 0.6, 0.25]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.3, -0.7], "meta": [0.28, 0.12, 0.2]}
+  ],
+  "misure": {"apertura": 10.84, "lunghezza": 8.92, "altezza": 3.27}
+ },
+ "storico": {
+  "variante": "Ki-43-II (Oscar), motore Ha-115",
+  "massa_combattimento_kg": {"v": 2590, "fonte": "NASM_KI43", "note": "TAIC 152A: 2495 kg da caccia normale, 2830 in sovraccarico"},
+  "massa_vuoto_kg": {"v": 1910, "fonte": "NASM_KI43", "note": "TAIC 152A: 1891"},
+  "superficie_alare_m2": {"v": 21.4, "fonte": "BAUGHER_KI43"},
+  "apertura_m": {"v": 10.84, "fonte": "BAUGHER_KI43"},
+  "lunghezza_m": {"v": 8.92, "fonte": "BAUGHER_KI43"},
+  "potenza_decollo_kw": {"v": 824, "fonte": "TAIC152A"},
+  "potenza_militare_kw": {"v": 809, "fonte": "TAIC152A", "quota_m": 2804},
+  "potenza_emergenza_kw": {"v": 869, "fonte": "TAIC152A", "quota_m": 2438},
+  "vmax_livello_mare_ms": {"v": 131.9, "fonte": "TAIC152A", "note": "valore calcolato dagli americani, con la potenza di emergenza"},
+  "vmax_quota_ms": {"v": 155.1, "fonte": "TAIC152A", "quota_m": 6096, "note": "valore calcolato, con la potenza di emergenza; BAUGHER_KI43 scrive 147,1 m/s a 4000 m"},
+  "salita_iniziale_ms": {"v": 16.7, "fonte": "TAIC152A"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": 166.3, "fonte": "TAIC152A", "note": "limite in picchiata, IAS"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 11308, "fonte": "TAIC152A"},
+  "armi": [
+   {
+    "arma": "mitragliatrice Ho-103 da 12,7 mm",
+    "quante": {"v": 2, "fonte": "TAIC152A"},
+    "colpi_totali": {"v": 500, "fonte": "TAIC152A", "note": "PACW_KI43 scrive 270 colpi per arma"},
+    "note": "sincronizzate con l'elica"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "TAIC152A", "note": "protezione di gomma, leggera"},
+  "corazza": {"v": true, "fonte": "TAIC152A", "note": "12 mm dietro al pilota"}
+ }
+}
