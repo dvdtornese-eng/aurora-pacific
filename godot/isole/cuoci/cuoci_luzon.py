@@ -46,6 +46,7 @@ class Luzon(Alta):
              **{k: ll(*CITTA[k][:2])[0] for k in ("angeles", "mabalacat", "bamban", "tarlac", "san_fernando", "manila", "dagupan")},
              "lingayen": ll(16.12, 120.25)[0], "baia_manila": ll(14.70, 120.75)[0]}
     KUNAI_VIVO, KUNAI_GOLE = 1.0, 3.0
+    ALBERI_ENTRO = 38000.0
     GRANA_LONTANA = (40000.0, 1.0, 3.0)          # 196 km di lato: senza, le quote pesano 5,3 MB invece di 3,5
     TERRA_STRADE = (0.300, 0.225, 0.140)
     TONO_FORESTA = (1.45, 1.55, 1.0)

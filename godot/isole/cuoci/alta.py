@@ -29,7 +29,6 @@ TESSERE = pathlib.Path(os.environ.get("QUOTE_DEM", "/tmp/dem"))
 CELLE = 16                                       # celle per lato di una piastrella, per l'errore dell'albero
 ORIZZONTE_MASSIMO = 0.6                          # radianti: l'angolo più alto scritto nella mappa delle normali
 # che cosa cresce in un punto (gli stessi numeri di vegetazione_alta.gd)
-OLTRE_IL_GIOCO = 38000.0                         # metri dallo zero: si vola entro 30 km e un albero si vede a meno di 4
 NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI = range(8)
 
 
@@ -930,6 +929,7 @@ class Alta:
         """Scrive gli isolati di case vere e dice a isole.json che cosa ha scritto; niente se la mappa non ne ha."""
         return None
 
+    ALBERI_ENTRO = None                          # metri dallo zero: oltre, su una mappa molto larga, niente alberi veri (si vola entro 30 km)
     GRANA_LONTANA = None                         # (raggio, pianura, monti): oltre `raggio` metri le quote vanno a passi più grossi
 
     def grana_quote(self):
@@ -964,7 +964,8 @@ class Alta:
         # gli alberi fuori dalle aree fitte: un codice per punto della mappa, l'infittimento lo fa vegetazione_alta.gd
         x, z = (v[::2, ::2] for v in self.centri(self.X0, self.Z0, self.PASSO / 2, self.N * 2))
         alberi = self.piante(x, z, *(v[::2, ::2] for v in (chiome, coltura, *altro)))
-        alberi[np.hypot(x, z) > OLTRE_IL_GIOCO] = NIENTE
+        if self.ALBERI_ENTRO is not None:
+            alberi[np.hypot(x, z) > self.ALBERI_ENTRO] = NIENTE
         scrivi(self.dati / "piante_largo.bin", alberi)
         del c, chiome, coltura, orient, altro, x, z
         aree, fatte = {}, []
