@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "fuori_ora", "fai": "vai", "dove": [18900, 10700], "quota": 900},
+  {"finche": "sul_campo", "fai": "caccia", "chi": ["coppia"], "bassa": 500},
+  {"finche": "tregua", "fai": "caccia", "chi": ["corsari_a", "corsari_b"], "bassa": 220},
+  {"finche": "dalla_spiaggia", "fai": "vai", "dove": "hangar_2", "quota": 600},
+  {"finche": "aiuto", "fai": "caccia", "chi": ["bassi_a", "bassi_b"], "bassa": 220},
+  {"finche": "aiutato", "fai": "caccia", "chi": ["cacciatori"], "bassa": 300},
+  {"finche": "vanno_via", "fai": "caccia", "chi": ["bassi_a", "bassi_b"], "bassa": 220},
+  {"fai": "vai", "dove": "hangar_2", "quota": 600}
+ ]
+}

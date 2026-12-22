@@ -17,6 +17,7 @@ const CADUTA_SILURO: float = 2.4       ## s da QUOTA_SILURO all'acqua
 const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RAFFICA_DA: float = 750.0        ## m: da qui chi mitraglia a terra apre il fuoco
+const PUNTO_IN_CIELO: float = 300.0     ## m sul terreno: un punto più alto è una quota voluta, non un posto a terra
 
 enum Fase { ARRIVA, GIU, FUORI }
 
@@ -28,11 +29,13 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	sq._togli_caduti()
 	if sq.capo == null or (g.partenza != GruppoMissione.Partenza.IN_VOLO and Portaerei.partenza(b, g, dt)):
 		return
-	match g.compito.get("tipo", ""):
+	var tesse: bool = g.compito.get("tesse", false) and Insieme.tesse(b, g, dt)
+	match g.compito.get("tipo", "") if not tesse else "tesse":
+		"tesse": pass
 		"rotta": _rotta(b, g)
 		"segui": _segui(b, g, dt)
 		"scorta": _scorta(b, g, dt)
-		"attacca": _attacca(b, g)
+		"attacca": _attacca(b, g, dt)
 		"fuggi": _fuggi(b, g)
 		"bombarda": _bombarda(b, g, dt)
 		"picchiata": _picchiata(b, g)
@@ -55,6 +58,8 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			p.tempo += dt                 # bombardieri e scorta stretta: niente da decidere
 		elif sq.comandato[i] == 0:
 			p.decidi(a, b.sit, dt)
+		elif tesse:
+			p.tempo += dt
 	for a: Aereo in sq.membri:
 		Formazione.evita(a, b.aerei, sq.apertura)
 		if g.fase.get(a.id, Fase.ARRIVA) != Fase.GIU:
@@ -151,7 +156,15 @@ static func _pattuglia_libera(b: Battaglia, g: GruppoMissione) -> void:
 		(g.sq.membri[i].pilota as PilotaIA).casa = b.giocatore.pos + Vector3(0.0, 300.0, 0.0)
 
 
-## gira in tondo, in senso orario, alla quota della partenza; attacca chi entra nella distanza d'ingaggio e poi torna a girare
+## quota di una pattuglia: quella del centro quando è un punto in cielo; se è una nave, un campo o un punto a terra, quella della
+## partenza
+static func quota_pattuglia(b: Battaglia, g: GruppoMissione, centro: Vector3) -> float:
+	if b.punto_di_missione(StringName(g.compito["centro"])) and centro.y - b.mondo.quota_suolo(centro.x, centro.z) >= PUNTO_IN_CIELO:
+		return centro.y
+	return g.inizio.y
+
+
+## gira in tondo, in senso orario, alla sua quota; attacca chi entra nella distanza d'ingaggio e poi torna a girare
 static func _pattuglia(b: Battaglia, g: GruppoMissione) -> void:
 	var sq: Squadriglia = g.sq
 	sq.ordine = Squadriglia.Ordine.COVER
@@ -183,7 +196,7 @@ static func _pattuglia(b: Battaglia, g: GruppoMissione) -> void:
 	var d: Vector3 = _verso(c.pos - centro, Vector3.FORWARD)
 	var avanti: float = clampf(g.velocita * 6.0 / raggio, 0.15, 0.8)
 	var dove: Vector3 = d * Numeri.coseno(avanti) + d.cross(Vector3.UP) * -Numeri.sen(avanti)
-	_vai(c, Vector3(centro.x, g.inizio.y, centro.z) + dove * raggio, g.velocita, false, 0.6)
+	_vai(c, Vector3(centro.x, quota_pattuglia(b, g, centro), centro.z) + dove * raggio, g.velocita, false, 0.6)
 	c.intento.nota = &"in pattuglia"
 
 
@@ -366,8 +379,10 @@ static func _difendi(b: Battaglia, g: GruppoMissione, chi: StringName, entro: fl
 
 # ---- combattere ----
 
-static func _attacca(b: Battaglia, g: GruppoMissione) -> void:
+static func _attacca(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	g.sq.ordine = Squadriglia.Ordine.COVER
+	if not g.sciolti and Insieme.attacca(b, g, _prede_di(b, g), dt):
+		return
 	var fermo: bool = b.passo_n % GUARDA != g.sq.capo.id % GUARDA
 	for i: int in g.sq.membri.size():
 		var o: Aereo = b.aereo_di(g.sq.bersaglio[i])
@@ -375,13 +390,18 @@ static func _attacca(b: Battaglia, g: GruppoMissione) -> void:
 			fermo = false
 	if fermo:
 		return
-	var prede: Array[Aereo] = []
-	for nome: String in g.compito["gruppi"]:
-		prede.append_array(b.in_scena(StringName(nome)))
+	var prede: Array[Aereo] = _prede_di(b, g)
 	if prede.is_empty():
 		_attacco_finito(b, g)
 		return
 	_prede(b, g, prede)
+
+
+static func _prede_di(b: Battaglia, g: GruppoMissione) -> Array[Aereo]:
+	var prede: Array[Aereo] = []
+	for nome: String in g.compito["gruppi"]:
+		prede.append_array(b.in_scena(StringName(nome)))
+	return prede
 
 
 static func _attacco_finito(b: Battaglia, g: GruppoMissione) -> void:

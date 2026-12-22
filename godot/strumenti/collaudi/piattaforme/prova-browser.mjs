@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { RADICE } from '../comune.mjs';
 
@@ -32,7 +32,7 @@ const TETTI = JSON.parse(fs.readFileSync(path.join(RADICE, 'godot/strumenti/coll
 // dentro la pagina, prima del gioco: conta ciò che passa da WebGL e tiene d'occhio la memoria di WebAssembly
 function spia() {
   const s = window.__spia = { chiamate: 0, triangoli: 0, quadri: 0, immagini: 0, programmi: 0, memoria: null, giri: [], conti: [], righe: [], guasti: [] };
-  for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
+  for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (!s.motore && String(a[0]).includes('Godot Engine')) s.motore = performance.now(); if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
   addEventListener('error', (e) => s.guasti.push(String(e.message))); addEventListener('unhandledrejection', (e) => s.guasti.push(String(e.reason)));
   const P = WebGL2RenderingContext.prototype, legata = new Map(), pesi = new WeakMap();
   let unita = 0;
@@ -93,6 +93,16 @@ const leggiSpia = () => {
   return { conti: s.conti.sort((a, b) => a - b)[s.conti.length >> 1] || 0, immagini: s.immagini, programmi: s.programmi, quadri: s.quadri, righe: s.righe, guasti: s.guasti, chiamate: mezzo(0), triangoli: mezzo(1), memoria: s.memoria ? s.memoria.buffer.byteLength : 0 };
 };
 
+// quanto è durato ogni passo dell'attesa: il gioco lo scrive in attesa.cfg per la barra della volta dopo, e nel browser i suoi file stanno in IndexedDB
+const leggiAttesa = async () => {
+  const chiedi = (q) => new Promise((si, no) => { q.onsuccess = () => si(q.result); q.onerror = () => no(q.error); });
+  const base = await chiedi(indexedDB.open('/userfs')), voci = base.transaction('FILE_DATA').objectStore('FILE_DATA');
+  const via = (await chiedi(voci.getAllKeys())).find((k) => k.endsWith('/attesa.cfg'));
+  const testo = via ? new TextDecoder().decode((await chiedi(base.transaction('FILE_DATA').objectStore('FILE_DATA').get(via))).contents) : '';
+  base.close();
+  return { motore: Math.round(window.__spia.motore), passi: [...testo.matchAll(/^"(.+)": ([\d.]+),?$/gm)].map((m) => [m[1], Math.round(m[2])]) };
+};
+
 function servi(cartella) {
   const s = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x'), f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
@@ -122,6 +132,17 @@ async function apri(motore, nome) {
   });
 }
 
+/** accende un iPhone o un iPad simulato e aspetta che sia pronto: safaridriver da solo non aspetta abbastanza */
+function accendi(tipo) {
+  const xcrun = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const tutti = Object.entries(JSON.parse(xcrun('list', 'devices', 'available', '-j')).devices).filter(([s]) => s.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true }));
+  const d = tutti.flatMap(([, l]) => l).find((x) => x.name.startsWith(tipo));
+  if (!d) throw new Error(`nessun ${tipo} simulato su questo Mac`);
+  if (d.state !== 'Booted') xcrun('boot', d.udid);
+  xcrun('bootstatus', d.udid, '-b');
+  return d.udid;
+}
+
 async function apriSafari(nome) {
   const porta = 4800 + Math.floor(Math.random() * 1000), autista = spawn('safaridriver', ['-p', String(porta)], { stdio: 'inherit' });
   const chiedi = async (metodo, via, corpo) => {
@@ -132,8 +153,11 @@ async function apriSafari(nome) {
   };
   for (let i = 0; i < 40; i++) { try { await chiedi('GET', '/status'); break; } catch { await pausa(500); } }
   const vuole = nome === 'mac' ? { browserName: 'Safari' } : { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceType': nome.startsWith('ipad') ? 'iPad' : 'iPhone' };
+  if (nome !== 'mac') vuole['safari:deviceUDID'] = accendi(nome.startsWith('ipad') ? 'iPad' : 'iPhone');
   let aperta;
-  try { aperta = await chiedi('POST', '/session', { capabilities: { alwaysMatch: vuole } }); } catch (e) { autista.kill(); throw e; }
+  for (let giro = 1; !aperta; giro++) {   // su un Mac di GitHub il simulatore appena acceso può non rispondere al primo colpo
+    try { aperta = await chiedi('POST', '/session', { capabilities: { alwaysMatch: vuole } }); } catch (e) { if (giro === 4) { autista.kill(); throw e; } console.log(`Safari non risponde (${e.message.slice(0, 120)}), riprovo`); await pausa(15000); }
+  }
   console.log(`Safari ${aperta.capabilities.browserVersion}, ${aperta.capabilities['safari:deviceName'] || 'Mac'} ${aperta.capabilities['safari:platformVersion'] || ''}`);
   const s = `/session/${aperta.sessionId}`;
   if (nome === 'mac') await chiedi('POST', `${s}/window/rect`, { width: SCHERMI.mac[0], height: SCHERMI.mac[1] });
@@ -188,13 +212,23 @@ async function tappa(motore, server, quale, nome, dove) {
     esito.pronta_s = await scena(quale);
     await pausa(Number(op.secondi || 40) * 1000);
     await foto(quale);
-    if (quale === 'menu') {   // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
+    if (quale === 'menu') {
+      const a = await pagina.valuta(leggiAttesa).catch((e) => ({ passi: [], guasto: e.message }));
+      a.passi.sort((x, y) => y[1] - x[1]);
+      console.log(`       apertura ${nome}: motore acceso a ${a.motore / 1000} s, poi ${a.passi.length} passi in ${Math.round(a.passi.reduce((t, x) => t + x[1], 0) / 1000)} s${a.guasto ? ` (${a.guasto})` : ''}\n         ${a.passi.slice(0, 14).map(([k, ms]) => `${k} ${ms} ms`).join('\n         ')}`);
+      esito.attesa = a;
+      // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
       esito.briefing_s = await vola('menu', 'briefing');
       await pausa(8000);
       await foto('briefing');
       esito.decollo_s = await vola('briefing', 'volo');
+      // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
+      await pausa(5000);
+      const prima = await pagina.valuta(() => window.__spia.programmi);
       await pausa(20000);
+      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.programmi) - prima;
       await foto('decollo');
+      console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
   } catch (e) { difetti.push(e.message.split('\n')[0]); }
   if (!pagina.chiusa) {

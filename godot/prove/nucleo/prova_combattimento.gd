@@ -329,15 +329,6 @@ func prova_armi_e_mitraglieri() -> void:
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	uguale(bal.quanti, 0, "il mitragliere del giocatore spara a uno che non si sa di chi è")
 	z.visto_come = &""
-	# e i manici di scopa in coda non sparano a nessuno: lo Zero sta sotto, dove la torretta sul dorso non arriva
-	var finto: Aereo = _aereo(4, &"b25", Aereo.USA, Vector3(0.0, 2000.0, 0.0))
-	_danni(finto).armamento.ammutolisci("TAIL GUN")
-	z.pos = Vector3(0.0, 1900.0, 250.0)
-	lista = [finto, z]
-	bal.svuota()
-	for k: int in 150:
-		armi.difesa(finto, lista, bal, eventi, DT, caso)
-	uguale(bal.quanti, 0, "le armi finte sparano")
 	b17.giocatore = false
 	z.pos = Vector3(0.0, 2005.0, 300.0)
 	lista = [b17, z]

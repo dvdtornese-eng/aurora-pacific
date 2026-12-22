@@ -115,6 +115,8 @@ controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strume
 
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));
+controlla("nessun segno di conflitto lasciato da un'unione", file.filter(f => /\.(gd|gdshader|gdshaderinc|cfg|csv|json|md|sh|mjs|py|tres|tscn|godot|yml|html)$/.test(f)).flatMap(f =>
+  leggi(f).split('\n').flatMap((r, i) => /^(<{7}|>{7}) /.test(r) ? [`${f}:${i + 1}  ${r.slice(0, 40)}`] : [])));
 controlla('nessuna chiave o password nei file', file.filter(f => /\.(gd|cfg|json|md|sh|mjs|py|tres|tscn|godot|yml)$/.test(f)).filter(f =>
   /-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{24,}|(password|passwd|api_?key|secret|token)\s*[:=]\s*["'][^"'\s]{12,}["']/i.test(leggi(f))));
 

@@ -190,6 +190,7 @@ func prova_manetta_e_pulsanti_di_volo() -> void:
 	var p: Banco.FintaVolo = Banco.FintaVolo.new()
 	p.quota_partenza = 100.0
 	var b: Banco = Banco.new(radice, "iphone-di-lato", p)
+	p.giocatore.modello = VoloFisico.new()   # manetta e flap ci sono solo col volo realistico
 	vicino(b.passi().manetta, 0.7, 0.004, "si parte al 70%")   # la registrazione arrotonda a 8 bit
 	var leva: Rect2 = Rect2(b.hud.leva.get_global_rect().position / b.hud.k, b.hud.leva.get_global_rect().size / b.hud.k)
 	b.dito(0, Vector2(leva.get_center().x, leva.position.y + 6), true)
@@ -238,6 +239,8 @@ func prova_disposizione_scambiata() -> void:
 
 func prova_controller() -> void:
 	var b: Banco = Banco.new(radice)
+	b.partita.giocatore.modello = VoloFisico.new()
+	b.passi()
 	verifica(b.hud.pulsanti[&"fuoco"].visible and b.hud.leva.visible, "sul telefono i pulsanti ci sono")
 	b.asse(JOY_AXIS_LEFT_X, 1.0)
 	b.bottone_pad(JOY_BUTTON_A, true)

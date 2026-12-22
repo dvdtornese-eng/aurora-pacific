@@ -7,6 +7,7 @@ mkdir -p resoconto; LAVORO="$(mktemp -d)"
 if [ "$1" = tutte ]; then
   (cd uscite && find . -name '*.png' | sort) > "$LAVORO/elenco"; cat "$LAVORO/elenco"
   foto=(); while read -r f; do foto+=("$f"); done < "$LAVORO/elenco"   # (il bash dei Mac non ha mapfile) uno per uno: le regole di ImageMagick su GitHub vietano l'elenco con @
+  [ ${#foto[@]} -gt 0 ] || { echo "nessuna foto"; exit 0; }
   cd uscite; montage -label '%d/%t' "${foto[@]}" -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg; cd ..
 else
   n=0
