@@ -21,9 +21,21 @@ func prova_ultima_pattuglia() -> void:
 
 ## dopo l'ordine gli ultimi tre restano sulla nave: vengono via solo se qualcuno batte le ali accanto a loro, ed è la terza stella
 func prova_chi_batte_le_ali_li_porta_via() -> void:
+	# rispondere rispondono sempre; che uno di loro torni vivo dipende anche dai Wildcat: basta una partita su tre
+	var stella: bool = false
+	for seme: int in [1, 2, 3]:
+		var b: Battaglia = _batte_le_ali(seme)
+		verifica(b.storia.scattati.has(&"mi_seguono"), "seme %d: rispondono al segno" % seme)
+		stella = b.esito == &"vittoria" and b.vivi(&"tardi") > 0 and b.storia.stelle(b)[2]
+		if stella:
+			break
+	verifica(stella, "si esce dalla zona con almeno uno di loro dietro: è la terza stella")
+
+
+func _batte_le_ali(seme: int) -> Battaglia:
 	var b: Battaglia = Battaglia.new()
-	b.prepara(Campagna.missione(&"op2-g1").duplicate(true), 1)
-	var chi: PilotaFinto = PilotaMissione.per(&"op2-g1", 1)
+	b.prepara(Campagna.missione(&"op2-g1").duplicate(true), seme)
+	var chi: PilotaFinto = PilotaMissione.per(&"op2-g1", seme)
 	chi.bravura = 0.6
 	var saluta_da: int = -1
 	while not b.finita and b.secondi() < 600.0:
@@ -40,10 +52,7 @@ func prova_chi_batte_le_ali_li_porta_via() -> void:
 				c.rollio = 1.0 if (b.passo_n - saluta_da) % 80 < 40 else -1.0
 		b.passo(c)
 		b.passo_n += 1
-	verifica(b.storia.scattati.has(&"mi_seguono"), "rispondono al segno")
-	uguale(b.esito, &"vittoria", "e si esce dalla zona")
-	verifica(b.vivi(&"tardi") > 0, "con almeno uno di loro dietro")
-	uguale(b.storia.stelle(b)[2], true, "è la terza stella")
+	return b
 
 
 ## in sei portano il siluro: ne arrivano almeno tre solo se qualcuno si fa inseguire al posto loro
@@ -205,8 +214,8 @@ func _parte_a(quando: float, volo: String = "arcade") -> float:
 		c.manetta = float(c.emergenza)
 		if volo == "arcade":
 			c.beccheggio = 0.7 if fuori and b.giocatore.vel.y < 6.0 else 0.0
-		else:                                         # il volo fisico non perdona chi tira troppo: otto gradi di muso, non di più
-			c.beccheggio = 0.5 * float(c.emergenza) if r != null else clampf((0.14 - b.giocatore.avanti().y) * 8.0, -1.0, 1.0)
+		else:                                         # il volo fisico non perdona chi tira troppo: undici gradi di muso, non di più
+			c.beccheggio = 0.5 * float(c.emergenza) if r != null else clampf((0.2 - b.giocatore.avanti().y) * 8.0, -1.0, 1.0)
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1

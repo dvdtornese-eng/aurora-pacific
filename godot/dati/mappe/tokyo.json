@@ -643,5 +643,6 @@
   "Fuji portato a metà strada fra il suo posto e Tokyo, alto com'è davvero e un poco più stretto; i monti Tanzawa davanti sono abbassati",
   "contorni di città, officine e parchi disegnati a mano: non segna i quartieri bruciati nel marzo 1945",
   "fiumi di pianura, laghi, strade e ferrovie disegnati a mano"
- ]
+ ],
+ "case": "res://mezzi/citta/tokyo/tokyo.glb"
 }

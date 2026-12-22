@@ -6,6 +6,7 @@ extends RefCounted
 
 const POSTI: int = 7                   ## quanti ne stanno in fila; il posto 0 è il primo a partire e ha il ponte più corto davanti
 const FILA: float = 14.0               ## m fra un aereo e l'altro: il più lungo, il TBF, è 12,5
+const AVANTI: int = 9                  ## altri posti davanti allo 0, da -1 a -9 verso prua: solo per chi resta fermo («fermi»), lì non c'è corsa per partire
 const DALLA_POPPA: float = 8.0         ## m dal bordo all'ultimo posto
 const TOCCATO: float = 12.0            ## m fra due aerei sul ponte sotto cui si urtano
 
@@ -49,13 +50,14 @@ static func posto(p: Ponte, n: int) -> float:
 	return p.poppa - DALLA_POPPA - FILA * (POSTI - 1 - n)
 
 
-## mette sul ponte, a motore pronto, gli aerei di un gruppo (o il giocatore): «sul_ponte»: { "nave": …, "posto": …, "lato": metri a dritta }
+## mette sul ponte, a motore pronto, gli aerei di un gruppo (o il giocatore): «sul_ponte»: { "nave": …, "posto": …, "lato": metri a dritta, "fermi": resta parcheggiato }
 static func imbarca(b: Battaglia, g: GruppoMissione, d: Dictionary) -> void:
 	var p: Ponte = di(b, StringName(d["nave"]))
 	for i: int in g.membri.size():
 		posa(g.membri[i], p, int(d["posto"]) + i, float(d.get("lato", 0.0)))
 	g.inizio = g.membri[0].pos
 	g.partenza = GruppoMissione.Partenza.SUL_PONTE
+	g.fermi = d.get("fermi", false)
 
 
 static func posa(a: Aereo, p: Ponte, n: int, lato: float = 0.0) -> void:
@@ -132,6 +134,10 @@ static func _urta_un_altro(b: Battaglia, a: Aereo, r: Rullaggio) -> void:
 
 ## su una nave si esplode lì, sul ponte; a terra è uno schianto come gli altri
 static func _perde(b: Battaglia, a: Aereo, p: Ponte) -> void:
+	if a.modello is Rullaggio and (a.danni as Danni).intoccabile:
+		return                                        # fase di prova: resta fermo dov'è, contro l'ostacolo
+	if b.risparmia(a):
+		return
 	if p.nave != null:
 		(a.danni as Danni).esplodi(a, b._ev)
 	else:
@@ -187,6 +193,12 @@ static func _tocco_duro(b: Battaglia, a: Aereo) -> void:
 ## volo va dritto, piano e in salita dolce, e gli altri lo raggiungono
 static func partenza(b: Battaglia, g: GruppoMissione, dt: float) -> bool:
 	var sq: Squadriglia = g.sq
+	if g.fermi:                                       # parcheggiati: il ponte se li porta dietro, e sono un ostacolo vero
+		for a: Aereo in sq.membri:
+			a.comandi.azzera()
+			a.comandi.carrello = true
+			a.comandi.freno = true
+		return true
 	if g.partenza == GruppoMissione.Partenza.FATTA:
 		g.inizio.y = maxf(g.inizio.y, sq.capo.pos.y)  # la quota di chi attacca è quella a cui è salito, non quella del ponte
 		return false

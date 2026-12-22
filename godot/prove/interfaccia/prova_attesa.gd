@@ -52,6 +52,90 @@ func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
 		verifica(ResourceLoader.exists(via) and not str(Preparazione.ESCLUSE[via]).is_empty(), "un'esclusione ha il suo perché ed esiste ancora: " + via)
 
 
+## il pilota da vicino si compilava alla prima occhiata da vicino, in volo: ora c'è un passo per squadra, che ne mostra uno di qua e uno
+## di là dallo stacco. (Che in volo non nasca più niente lo conta la scheda grafica: giro «volo» di prova-web.mjs)
+func prova_il_pilota_da_vicino_e_da_lontano() -> void:
+	var a: Attesa = _nuova(radice)
+	a.preparazione.elenca(&"op3-m1", false, true)
+	var chiavi: Array = a.preparazione.passi.map(func(x: Dictionary) -> String: return x["chiave"])
+	verifica(chiavi.has("pilota:%d" % Mezzo.USA), "c'è il passo del pilota americano")
+	a.preparazione._pilota(Mezzo.USA)
+	var vicini: int = 0
+	var lontani: int = 0
+	for m: MeshInstance3D in a.preparazione.find_children("*", "MeshInstance3D", true, false):
+		var d: float = m.global_position.distance_to(Vector3(0.0, 60.0, 0.0))
+		if m.is_visible_in_tree() and d >= m.visibility_range_begin and d <= m.visibility_range_end:
+			vicini += int(m.skin != null)
+			lontani += int(m.skin == null)
+	verifica(vicini > 0 and lontani > 0, "si vedono la versione con le ossa (%d) e quella da lontano (%d)" % [vicini, lontani])
+	a.queue_free()
+	await fotogrammi(1)
+
+
+## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): arrivano con la prima missione, una volta sola
+func prova_i_volti_aspettano_la_prima_missione() -> void:
+	var prima: bool = Preparazione._volti_pronti
+	var a: Attesa = _nuova(radice)
+	var quanti: Callable = func(menu: bool, volo: bool, gia: bool) -> Array[int]:
+		Preparazione._volti_pronti = gia
+		a.preparazione.elenca(&"op3-m1", menu, volo)
+		var n: Array[int] = [0, 0]
+		for p: Dictionary in a.preparazione.passi:
+			n[0] += int((p["chiave"] as String).begins_with("volto:"))
+			for chi: StringName in Preparazione.personaggi():
+				n[1] += int(p["chiave"] == "carica:res://personaggi/%s/%s.tscn" % [chi, chi])
+		return n
+	var tutti: int = Preparazione.personaggi().size()
+	verifica(tutti >= 2, "i personaggi ci sono (%d)" % tutti)
+	uguale(quanti.call(true, false, false), [0, 0] as Array[int], "browser, apertura: nessun volto")
+	uguale(quanti.call(false, true, false), [tutti, tutti] as Array[int], "browser, prima missione: tutti")
+	uguale(quanti.call(false, true, true), [0, 0] as Array[int], "browser, missioni dopo: già fatti")
+	uguale(quanti.call(true, true, false), [tutti, tutti] as Array[int], "dove il gioco è intero: all'apertura")
+	Preparazione._volti_pronti = prima
+	a.queue_free()
+	await fotogrammi(1)
+
+
+## nel browser mare, cielo, isole e mezzi arrivano con la missione: l'apertura non li carica, e l'hangar che costruisce è quello che il
+## menu mostra (prima se ne costruivano due uguali, uno dopo l'altro)
+func prova_nel_browser_l_apertura_prepara_solo_il_menu() -> void:
+	var v: Dictionary = prima()
+	var a: Attesa = _nuova(radice, FILE_PROVA)
+	PaginaWeb.web = true
+	await a.avvia()
+	PaginaWeb.web = false
+	var estranei: Array = []
+	var aerei: Array = CatalogoHangar.aerei().map(func(id: StringName) -> String: return CatalogoHangar.scheda(id).scena)
+	for p: Dictionary in a.preparazione.passi:
+		var via: String = (p["chiave"] as String).trim_prefix("carica:")
+		if not (p["chiave"] as String).begins_with("hangar:") and not via.begins_with("res://interfaccia/") and not via in aerei:
+			estranei.append(p["chiave"])
+	verifica(estranei.is_empty(), "all'apertura niente che serva solo in volo: " + ", ".join(estranei))
+	verifica(a.preparazione.passi.size() > aerei.size(), "i passi ci sono (%d)" % a.preparazione.passi.size())
+	var suo: HangarScena = HangarScena.pronto
+	verifica(is_instance_valid(suo) and suo.aereo != null and suo.get_parent() == null, "l'hangar è pronto, con l'aereo dentro, e aspetta il menu")
+	if not is_instance_valid(suo):
+		return
+	SceltaVolo.aereo = suo.aereo.id
+	var vestito: AereoHangar = suo.aereo
+	var m: MenuPrincipale = (load(Principale.SCENE[&"menu"]) as PackedScene).instantiate() as MenuPrincipale
+	radice.add_child(m)
+	await fotogrammi(3)
+	verifica(m.hangar == suo and m.hangar.aereo == vestito and HangarScena.pronto == null, "il menu mostra quello, con lo stesso aereo")
+	verifica(m.hangar.camera.current and m.hangar.get_viewport() == radice.get_viewport(), "nella finestra vera, con la sua camera")
+	uguale(radice.find_children("*", "HangarScena", true, false).size(), 1, "e non ce n'è un altro")
+	m.queue_free()
+	a.congeda()
+	for chiave: String in ["avvio", "schermata", "menu"]:
+		verifica(a.preparazione.tempi.has(chiave), "si annota quanto è durata la parte «%s»" % chiave)
+	a.queue_free()
+	await fotogrammi(1)
+	var altro: HangarScena = HangarScena.prendi()
+	verifica(altro != suo and altro.aereo == null, "la volta dopo il menu se ne costruisce uno nuovo")
+	altro.free()
+	dopo(v)
+
+
 func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	DirAccess.remove_absolute(FILE_PROVA)
 	Mondo.imposta(9.0, 1.0, 0.0, NAN)

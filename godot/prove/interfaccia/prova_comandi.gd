@@ -95,6 +95,25 @@ func prova_parita_col_gioco_web() -> void:
 	Impostazioni.scrivi("comandi/sensibilita", 1.0)
 
 
+## su iPhone e iPad carrello, flap e freno li decide l'aereo, e spara da sé se non lo si è spento; col controller, il mouse e la tastiera no
+func prova_col_dito_l_aereo_fa_da_se() -> void:
+	var c: ComandiGiocatore = _nuovo()
+	c.tocco_presente = false
+	var v: ComandiVolo = _leggi(c)
+	verifica(not v.automatico and not v.fuoco_automatico, "senza schermo a tocco decide chi gioca")
+	c.tocco_presente = true
+	v = _leggi(c)
+	verifica(v.automatico and v.fuoco_automatico, "col tocco fa da sé anche prima che si appoggi il dito")
+	Impostazioni.scrivi("comandi/fuoco_automatico", false)
+	v = _leggi(c)
+	verifica(v.automatico and not v.fuoco_automatico, "lo sparo da solo si può spegnere")
+	Impostazioni.scrivi("comandi/fuoco_automatico", true)
+	for d: StringName in [&"controller", &"tastiera", &"mouse"]:
+		c.dispositivo = d
+		v = _leggi(c)
+		verifica(not v.automatico and not v.fuoco_automatico, "%s: decide chi gioca" % d)
+
+
 ## dal dito fino all'aereo: destra = ala destra giù, su = muso su; l'inversione tocca solo il beccheggio
 func prova_segni() -> void:
 	var c: ComandiGiocatore = _nuovo()
@@ -177,12 +196,13 @@ func prova_schivata_col_pollice_sullo_stick() -> void:
 	v = b.passi(ComandiGiocatore.SCHIVATA_PASSI)
 	verifica(v.rollio < 0.0 and v.rollio > -1.0 and not v.emergenza, "finita la schivata torna lo stick")
 	# troppo presto non si ripete
-	b.dito(1, b.centro(b.hud.pulsanti[&"schivata"]), true)
-	b.dito(1, b.centro(b.hud.pulsanti[&"schivata"]), false)
-	verifica(not b.passi().emergenza, "la schivata si ricarica")
-	b.passi(ComandiGiocatore.SCHIVATA_RICARICA)
-	b.dito(1, b.centro(b.hud.pulsanti[&"schivata"]), true)
-	verifica(b.passi().emergenza, "ricaricata, il pulsante schiva")
+	for ricaricata: bool in [false, true]:
+		if ricaricata:
+			b.passi(ComandiGiocatore.SCHIVATA_RICARICA)
+		for volta: int in 2:
+			b.dito(1, libero, true)
+			b.dito(1, libero, false)
+		uguale(b.passi().emergenza, ricaricata, "la schivata si ricarica" if not ricaricata else "ricaricata, si schiva di nuovo")
 	b.smonta()
 
 
@@ -190,6 +210,7 @@ func prova_manetta_e_pulsanti_di_volo() -> void:
 	var p: Banco.FintaVolo = Banco.FintaVolo.new()
 	p.quota_partenza = 100.0
 	var b: Banco = Banco.new(radice, "iphone-di-lato", p)
+	p.giocatore.modello = VoloFisico.new()   # la manetta c'è solo col volo realistico
 	vicino(b.passi().manetta, 0.7, 0.004, "si parte al 70%")   # la registrazione arrotonda a 8 bit
 	var leva: Rect2 = Rect2(b.hud.leva.get_global_rect().position / b.hud.k, b.hud.leva.get_global_rect().size / b.hud.k)
 	b.dito(0, Vector2(leva.get_center().x, leva.position.y + 6), true)
@@ -199,21 +220,75 @@ func prova_manetta_e_pulsanti_di_volo() -> void:
 	b.trascina(0, leva.get_center())
 	b.dito(0, leva.get_center(), false)
 	vicino(b.passi(10).manetta, 0.5, 0.05, "la manetta resta dove la si lascia")
-	b.dito(1, b.centro(b.hud.pulsanti[&"carrello"]), true)
-	b.dito(1, b.centro(b.hud.pulsanti[&"carrello"]), false)
-	verifica(b.passi().carrello, "carrello giù")
-	verifica(b.passi().carrello, "il carrello è uno stato, resta giù")
-	b.dito(1, b.centro(b.hud.pulsanti[&"flap"]), true)
-	b.dito(1, b.centro(b.hud.pulsanti[&"flap"]), false)
-	vicino(b.passi().flap, 0.5, 0.04, "flap a metà")
-	b.dito(1, b.centro(b.hud.pulsanti[&"ordine"]), true)
+	b.smonta()
+	# carrello, flap, ordini e freno: tastiera (e controller), a tocco non hanno più un pulsante
+	b = Banco.new(radice, "mac")
+	for tasto: Key in [KEY_G, KEY_F]:
+		b.tasto(tasto, true)
+		b.tasto(tasto, false)
+	var v: ComandiVolo = b.passi(2)
+	verifica(v.carrello, "carrello giù: è uno stato, resta giù")
+	vicino(v.flap, 0.5, 0.04, "flap a metà")
+	b.tasto(KEY_T, true)
 	uguale(b.passi().ordine, 2, "primo ordine dopo COVER: ATTACK")
 	uguale(b.passi().ordine, 0, "l'ordine vale un passo solo")
-	b.dito(1, b.centro(b.hud.pulsanti[&"ordine"]), false)
-	b.dito(1, b.centro(b.hud.pulsanti[&"freno"]), true)
-	var v: ComandiVolo = b.passi()
+	b.tasto(KEY_T, false)
+	b.tasto(KEY_Q, true)
+	v = b.passi()
 	verifica(v.freno and not v.emergenza, "freno")
 	b.smonta()
+
+
+## toccando la carta (o con M, o col tasto Create) crescono insieme lei e i tre quadranti, che le restano attaccati; un altro tocco e
+## tornano piccoli. Il dito della carta non comanda l'aereo
+func prova_la_carta_si_ingrandisce() -> void:
+	for formato: String in Banco.FORMATI:
+		for lato: String in ["destra", "sinistra"]:
+			Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+			var b: Banco = Banco.new(radice, formato)
+			b.passi(2)
+			var prima: Array = b.strumento().map(func(c: Control) -> float: return c.size.x)
+			var dove: Vector2 = b.centro(b.hud.carta)
+			for volta: int in 2:
+				if Banco.FORMATI[formato][2] == 1:
+					dove = b.centro([b.hud.carta, b.hud.quota][volta])      # va bene toccare anche un quadrante
+					b.dito(0, dove, true)
+					b.dito(0, dove, false)
+				elif volta == 0:
+					b.tasto(KEY_M, true)
+					b.tasto(KEY_M, false)
+				else:
+					b.bottone_pad(JOY_BUTTON_BACK, true)
+					b.bottone_pad(JOY_BUTTON_BACK, false)
+				verifica(b.hud.kmh.scale.x != 1.0, "%s: non scatta, cresce" % formato)
+				b.passi(20)
+				verifica(not b.hud.stick.visible and not Sessione.comandi.fuoco, "%s: il dito della carta non vola e non spara" % formato)
+				var pezzi: Array[Control] = b.strumento()
+				for i: int in 4:
+					var quanto: float = pezzi[i].size.x * pezzi[i].scale.x / prima[i]
+					verifica(quanto > 1.4 if volta == 0 else is_equal_approx(quanto, 1.0), "%s, tocco %d: %s grande %.2f volte" % [formato, volta + 1, pezzi[i].name, quanto])
+				var c: Vector2 = pezzi[0].position + pezzi[0].size / 2.0
+				for i: int in range(1, 4):
+					var aria: float = c.distance_to(pezzi[i].position + pezzi[i].size / 2.0) - (pezzi[0].size.x + pezzi[i].size.x) / 2.0
+					verifica(aria <= 0.0 and aria > -8.0 * b.hud.k, "%s, %s: %s attaccato alla carta (%.1f)" % [formato, lato, pezzi[i].name, aria / b.hud.k])
+			b.smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+
+
+## dove il pollice che vola si appoggia non ci può stare la carta: sull'iPad finiva sotto la leva (22/12)
+func prova_la_carta_non_sta_sotto_il_pollice() -> void:
+	for formato: String in Banco.FORMATI:
+		if Banco.FORMATI[formato][2] == 0:
+			continue
+		var b: Banco = Banco.new(radice, formato)
+		var schermo: Vector2 = Vector2(Banco.FORMATI[formato][0])
+		for lato: String in ["destra", "sinistra"]:
+			Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+			var c: Vector2 = b.centro(b.hud.carta)
+			var pollice: Rect2 = Rect2(0.0 if lato == "destra" else schermo.x / 2.0, schermo.y / 2.0, schermo.x / 2.0, schermo.y / 2.0)
+			verifica(not pollice.has_point(c), "%s, fuoco a %s: la carta sta a %s, sotto il pollice" % [formato, lato, c])
+		Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+		b.smonta()
 
 
 func prova_disposizione_scambiata() -> void:
@@ -221,7 +296,7 @@ func prova_disposizione_scambiata() -> void:
 	var largo: float = 844.0
 	var fuoco: float = b.centro(b.hud.pulsanti[&"fuoco"]).x
 	var carta: float = b.centro(b.hud.carta).x
-	# sul telefono la carta sta in alto, dalla parte dove il pollice che vola non arriva
+	# col tocco la carta sta in alto, dalla parte dove il pollice che vola non arriva
 	verifica(fuoco > largo / 2.0 and carta > largo / 2.0, "di serie: fuoco a destra, carta in alto a destra")
 	Impostazioni.scrivi("comandi/disposizione_tocco", "sinistra")
 	vicino(b.centro(b.hud.pulsanti[&"fuoco"]).x, largo - fuoco, 1.0, "scambiata: il fuoco va a sinistra, allo specchio")
@@ -238,6 +313,8 @@ func prova_disposizione_scambiata() -> void:
 
 func prova_controller() -> void:
 	var b: Banco = Banco.new(radice)
+	b.partita.giocatore.modello = VoloFisico.new()
+	b.passi()
 	verifica(b.hud.pulsanti[&"fuoco"].visible and b.hud.leva.visible, "sul telefono i pulsanti ci sono")
 	b.asse(JOY_AXIS_LEFT_X, 1.0)
 	b.bottone_pad(JOY_BUTTON_A, true)

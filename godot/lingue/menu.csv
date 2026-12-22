@@ -64,6 +64,7 @@ FINAL MISSION,FINAL MISSION,MISSIONE FINALE,MISIÓN FINAL,MISSION FINALE,LETZTE 
 SIDE MISSION,SIDE MISSION,MISSIONE SECONDARIA,MISIÓN SECUNDARIA,MISSION SECONDAIRE,NEBENMISSION,サブ任務,MISSÃO SECUNDÁRIA
 JAPANESE SIDE,JAPANESE SIDE,LATO GIAPPONESE,BANDO JAPONÉS,CÔTÉ JAPONAIS,JAPANISCHE SEITE,日本側,LADO JAPONÊS
 COMING SOON,COMING SOON,IN ARRIVO,PRÓXIMAMENTE,À VENIR,KOMMT BALD,近日登場,EM BREVE
+ALL OPEN,ALL OPEN,TUTTO APERTO,TODO ABIERTO,TOUT OUVERT,ALLES OFFEN,全任務開放,TUDO ABERTO
 LATER,LATER,PIÙ AVANTI,MÁS ADELANTE,PLUS TARD,SPÄTER,後で,MAIS TARDE
 Opens after {},Opens after {0},Si apre dopo {0},Se abre tras {0},S'ouvre après {0},Öffnet nach {0},{0}の後に開放,Abre depois de {0}
 "Rudder, and engine power up and down","Rudder, and engine power up and down","Pedali, e motore più forte o più piano","Pedales, y motor más o menos fuerte","Palonnier, et puissance du moteur","Seitenruder, und mehr oder weniger Motor",ラダーとエンジン出力,"Pedais, e motor mais ou menos forte"
@@ -83,3 +84,5 @@ The leaderboard compares the career points of pilots with a tornil.it account.,T
 Nobody here yet: finish a mission and be the first.,Nobody here yet: finish a mission and be the first.,Non c'è ancora nessuno: finisci una missione e sarai il primo nome.,Todavía no hay nadie: termina una misión y estrena la lista.,Personne pour l'instant : termine une mission et ouvre la liste.,Noch niemand hier: Schließ eine Mission ab und eröffne die Liste.,まだ誰もいません。任務を終えて最初の一人になろう。,Ainda não há ninguém: termine uma missão e abra a lista.
 YOUR POINTS: {},YOUR POINTS: {0},I TUOI PUNTI: {0},TUS PUNTOS: {0},TES POINTS : {0},DEINE PUNKTE: {0},あなたのポイント：{0},SEUS PONTOS: {0}
 A friendly board: you are on it from the first time you open this page.,A friendly board: you are on it from the first time you open this page.,È una classifica fra amici: ci sei da quando apri questa pagina la prima volta.,Es una clasificación entre amigos: estás en ella desde la primera vez que abres esta página.,Un classement entre amis : tu y es dès la première fois que tu ouvres cette page.,"Eine Rangliste unter Freunden: Du stehst darin, sobald du diese Seite zum ersten Mal öffnest.",仲間うちのランキングです。このページを初めて開いた時から載ります。,Uma classificação entre amigos: você entra nela na primeira vez que abre esta página.
+Automatic fire (touch),Automatic fire (touch),Sparo automatico (col tocco),Disparo automático (táctil),Tir automatique (tactile),Automatisches Feuer (Touch),自動射撃（タッチ操作）,Tiro automático (toque)
+Enlarge the map and the instruments,Enlarge the map and the instruments,Ingrandisci la mappa e gli strumenti,Amplía el mapa y los instrumentos,Agrandir la carte et les instruments,Karte und Instrumente vergrößern,地図と計器を拡大,Ampliar o mapa e os instrumentos

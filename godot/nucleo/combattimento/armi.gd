@@ -74,12 +74,38 @@ class Armamento:
 	## canne fuori uso: bit 0 = lato sinistro, bit 1 = destro, bit 2 = centro (lo scrive Danni)
 	var lati_fuori: int = 0
 	var torrette_fuori: int = 0       ## bit per torretta
+	var presa: Presa = null           ## solo il giocatore: chi ha nel mirino, e quindi dove vanno i colpi
 
 	func colpi_rimasti() -> int:
 		var n: int = 0
 		for g: Gruppo in gruppi:
 			n += g.colpi
 		return n
+
+	## l'arma che fa più male sparando in avanti: su quella si regola il mirino. null = non c'è
+	func principale() -> Arma:
+		var meglio: Arma = null
+		var voto: float = 0.0
+		for g: Gruppo in gruppi:
+			var x: float = g.arma.danno * g.arma.cadenza_vera * g.bocche.size()
+			if g.colpi > 0 and x > voto:
+				voto = x
+				meglio = g.arma
+		return meglio
+
+	## secondi che i colpi in caccia mettono a fare `d` metri, `aria` = densità relativa. Con cannoni lenti e mitragliatrici veloci
+	## insieme si mira in mezzo, più vicino a chi fa più male. 0 = non c'è niente che spari in avanti
+	func tempo_di_volo(d: float, aria: float) -> float:
+		var somma: float = 0.0
+		var peso: float = 0.0
+		for g: Gruppo in gruppi:
+			if g.colpi <= 0:
+				continue
+			var w: float = g.arma.danno * g.arma.cadenza_vera * g.bocche.size()
+			var x: float = g.arma.resistenza * aria * d
+			somma += w * d / g.arma.velocita * (1.0 + x * (0.5 + x / 6.0))
+			peso += w
+		return somma / peso if peso > 0.0 else 0.0
 
 	## versore di tiro di ogni canna: verso il punto di convergenza, con un filo di alzo per la caduta
 	func versori() -> void:
@@ -225,8 +251,13 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 				continue
 			g.colpi = maxi(0, g.colpi - w.veri_per_colpo)
 			g.contatore += 1
-			var versore: Vector3 = a.assetto * disperdi(m._versori[k][c], w.dispersione, caso)
-			_lancia(a, bal, eventi, w, a.pos + a.assetto * bocca, versore, g.contatore)
+			var da: Vector3 = a.pos + a.assetto * bocca
+			var versore: Vector3 = Vector3.ZERO
+			if m.presa != null and m.presa.bersaglio != null:
+				versore = disperdi(m.presa.versore(a, da, w), w.dispersione + m.presa.sparge, caso)
+			else:
+				versore = a.assetto * disperdi(m._versori[k][c], w.dispersione, caso)
+			_lancia(a, bal, eventi, w, da, versore, g.contatore)
 		g.accumulo = minf(g.accumulo, 2.0)
 
 

@@ -31,3 +31,114 @@ func _risponde(b: Battaglia, si: Array[StringName], no: Array[StringName]) -> vo
 		verifica(b.storia.scattati.has(id), "op9-g2: si passa da «%s»" % id)
 	for id: StringName in no:
 		verifica(not b.storia.scattati.has(id), "op9-g2: non si passa da «%s»" % id)
+
+
+## op9-s2: tre volte uno di troppo, e chi va a guardare lo trova prima che arrivi alle navi
+func prova_op9_s2_uno_di_troppo() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-s2", 0.5, 1)
+	for id: StringName in [&"cinque", &"primo_visto", &"dietro_di_noi", &"betty_visto", &"al_suo_posto", &"terzo_visto", &"fanno_quattro"]:
+		verifica(b.storia.scattati.has(id), "op9-s2: si passa da «%s»" % id)
+	for g: String in ["blu", "gialli", "verdi", "rossi"]:
+		verifica(b.gruppi[StringName(g)].membri.all(func(a: Aereo) -> bool: return a.vivo), "op9-s2: i %s tornano tutti a casa" % g)
+
+
+## il gesto: finché nessuno lo guarda, il quinto sta in fila con i quattro e porta il segno degli amici. Chi resta sopra le navi lo vede
+## solo quando si butta, e se non fa niente la nave viene colpita
+func prova_op9_s2_chi_non_guarda() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-s2").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op9-s2", 1) as PilotaMissione
+	chi._copione = [{"fai": "vai", "dove": "banjo", "quota": 1500.0}]
+	var lui: Aereo = b.primo_di(&"senza_biglietto")
+	var capo: Aereo = b.primo_di(&"blu")
+	var lontano_m: float = 0.0
+	var in_fila: int = 0
+	while b.secondi() < 110.0 and b.per_nave[&"mercy"].integrita >= 1.0:
+		if not b.storia.scattati.has(&"primo_giu"):
+			if b.passo_n % 600 == 0:
+				verifica(not lui.pare_nemico(b.giocatore), "op9-s2: a %.0f s il quinto ha ancora il segno degli amici" % b.secondi())
+			lontano_m = maxf(lontano_m, lui.pos.distance_to(capo.pos))
+			in_fila = b.aerei.filter(func(a: Aereo) -> bool: return a.vivo and not a.pare_nemico(b.giocatore) and a.pos.distance_to(capo.pos) < 420.0).size()
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	nota("in fila %d, il quinto mai oltre %.0f m dal capo dei Blu; la Mercy colpita a %.0f s" % [in_fila, lontano_m, b.secondi()])
+	uguale(in_fila, 5, "op9-s2: sono partiti in quattro, se ne contano cinque")
+	verifica(lontano_m < 420.0, "op9-s2: resta nascosto fra loro (%.0f m)" % lontano_m)
+	verifica(b.storia.scattati.has(&"primo_giu") and not b.storia.scattati.has(&"primo_visto"), "op9-s2: chi non va a guardare lo vede solo quando si butta")
+	verifica(lui.pare_nemico(b.giocatore), "op9-s2: da lì in poi è un nemico")
+	verifica(b.per_nave[&"mercy"].integrita < 1.0, "op9-s2: se nessuno lo ferma la nave viene colpita")
+
+
+## chi vola senza sapere dove sono: sente solo la torre. «Acqua» vira, «fuochino» vira piano, «fuoco» va dritto; se lo perde, torna indietro
+class Orecchio extends PilotaMissione:
+	const DA_TROVARE: Dictionary[StringName, StringName] = {&"primi": &"primi_visto", &"due_posti": &"val_visto", &"terzi": &"terzi_visto"}
+	var detto: String = ""
+	var lato: float = -1.0
+	var alla_quota: float = 150.0
+
+	func senti(battuta: String) -> void:
+		for parola: String in ["acqua", "fuochino", "fuoco"]:
+			if battuta.contains("radio.%s_" % parola) or battuta.contains("radio.uno_%s_" % parola) or battuta.ends_with("sento_%s" % parola):
+				if detto == "fuoco" and parola == "fuochino":
+					lato = -lato
+				detto = parola
+
+	func decidi(b: Battaglia) -> ComandiVolo:
+		var cerca: bool = false
+		for da: StringName in DA_TROVARE:
+			if b.storia.scattati.has(da):
+				cerca = not b.storia.scattati.has(DA_TROVARE[da])
+				alla_quota = 850.0 if da == &"due_posti" else 150.0
+		if not cerca or detto == "":
+			return super.decidi(b)
+		comandi.azzera()
+		var io: Aereo = b.giocatore
+		var f: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+		var gradi: float = {"acqua": 80.0, "fuochino": 35.0, "fuoco": 0.0}[detto]
+		comandi.emergenza = detto == "fuoco"
+		return _in_piano(b, io, comandi, io.pos + f.rotated(Vector3.UP, -lato * deg_to_rad(gradi)) * 800.0, maxf(alla_quota, io.pos.y - 200.0))
+
+
+func _a_orecchio(seme: int) -> Battaglia:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-s1").duplicate(true), seme)
+	var chi: Orecchio = Orecchio.new()
+	chi._copione = JSON.parse_string(FileAccess.get_file_as_string(PilotaMissione.CARTELLA % "op9-s1"))["passi"]
+	chi._caso = Caso.new(4242 + seme)
+	chi.bravura = 0.5
+	while not b.finita and b.secondi() < 600.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.RADIO:
+				chi.senti(String(e.nome))
+	return b
+
+
+## op9-s1: chi arriva raso terra non ha segno, né davanti né sulla carta. Con la sola voce della torre («acqua, fuochino, fuoco») si trovano
+## tutti e tre i gruppi, e si vince
+func prova_op9_s1_acqua_fuochino_fuoco() -> void:
+	_si_vince_e_si_perde(&"op9-s1", 0.5, 1)
+	for seme: int in [1, 2]:
+		var b: Battaglia = _a_orecchio(seme)
+		nota("a orecchio, seme %d: %s a %.0f s, trovati a %s" % [seme, b.esito, b.secondi(), ["primi_visto", "val_visto", "terzi_visto"].map(func(x: String) -> float: return b.storia.scattati.get(StringName(x), -1.0))])
+		uguale(b.esito, &"vittoria", "op9-s1, seme %d: si vince ascoltando la torre" % seme)
+
+
+## chi non ascolta e gira al largo: i Val sganciano, la benzina copre la torre, che guida a orecchio finché la colpiscono; poi nessuno parla più
+func prova_op9_s1_chi_non_ascolta() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-s1").duplicate(true), 2)
+	var chi: PilotaMissione = PilotaMissione.per(&"op9-s1", 2) as PilotaMissione
+	var dopo: Array = chi._copione.filter(func(p: Dictionary) -> bool: return p.get("dopo", "") != "due_posti")
+	chi._copione = [{"dopo": "due_posti", "finche": "davanti_al_fuoco", "fai": "vai", "dove": "nord", "quota": 900.0}] + dopo
+	chi.bravura = 0.5
+	while not b.finita and b.secondi() < 600.0:
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	nota("al largo: %s a %.0f s" % [b.esito, b.secondi()])
+	for id: StringName in [&"benzina_brucia", &"li_sento", &"torre_giu", &"nessuno_parla", &"davanti_al_fuoco"]:
+		verifica(b.storia.scattati.has(id), "op9-s1: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"trovati_tutti"), "op9-s1: caduta la torre, non è più lei a dire che sono finiti")

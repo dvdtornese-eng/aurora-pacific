@@ -108,12 +108,14 @@ func prova_inneschi_e_condizioni() -> void:
 	e.append_array(_vola(b, 38.0))
 	uguale(b.vivi(&"rosso"), 2, "chi è protetto non cade")
 	verifica(b.salute(&"rosso") >= 0.3, "salute dei protetti %.2f" % b.salute(&"rosso"))
-	e.append_array(_vola(b, 18.0))
+	e.append_array(_vola(b, 15.9))
+	var dopo: Array[Evento] = _vola(b, 2.1)               # al minuto la storia ne abbatte uno
+	e.append_array(dopo)
 	uguale(_quanti(e, Evento.Tipo.STRUMENTO), 3, "un innesco che si ripete tre volte")
 	verifica(b.esito == &"" and b.storia.esito == &"vittoria", "vinta, ma si vola ancora qualche secondo")
-	e = _vola(b, 8.0)
-	verifica(_quanti(e, Evento.Tipo.PARACADUTE) >= 1, "chi è abbattuto dalla storia si lancia")
-	uguale(_quanti(e, Evento.Tipo.FINE, &"vittoria"), 1, "un solo FINE")
+	dopo.append_array(_vola(b, 8.0))
+	verifica(_quanti(dopo, Evento.Tipo.PARACADUTE) >= 1, "chi è abbattuto dalla storia si lancia")
+	uguale(_quanti(dopo, Evento.Tipo.FINE, &"vittoria"), 1, "un solo FINE")
 	verifica(b.finita and b.esito == &"vittoria", "partita finita: %s" % b.esito)
 
 

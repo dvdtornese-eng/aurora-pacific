@@ -206,7 +206,9 @@ const richieste = [];
 const PAGINA = {
   'index.html': `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Prova</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="stylesheet" href="pagina.css"></head>
-<body><canvas id="canvas" tabindex="0"></canvas><script src="index.js"></script><script src="pagina.js"></script></body></html>`,
+<body><canvas id="canvas" tabindex="0"></canvas><script src="programmi.js"></script><script src="index.js"></script><script src="pagina.js"></script></body></html>`,
+  // quello vero della pagina di tornil.it
+  'programmi.js': fs.readFileSync(path.join(REPO, 'strumenti/web/programmi.js'), 'utf8'),
   'pagina.css': 'html,body{margin:0;height:100%;overflow:hidden;background:#0a1216}canvas{display:block;outline:none;touch-action:none}',
   // ciò che la pagina vera offre al gioco, con la tacca che decide la prova
   'pagina.js': `window.auroraPagina = { margini: () => window.__tacca, densita: () => devicePixelRatio, esci: () => { window.__uscite++; }, inHome: false,
@@ -295,6 +297,29 @@ function aggancia() {
       return r;
     };
   }
+  // i programmi della scheda grafica, col momento in cui nascono: in volo ognuno è uno scatto. Il nome sono i suoi valori e le sue opzioni
+  window.__programmi = [];
+  const gl = WebGL2RenderingContext.prototype, testi = new WeakMap(), pezzi = new WeakMap();
+  const sorgente = gl.shaderSource, attacca = gl.attachShader, lega = gl.linkProgram;
+  gl.shaderSource = function (o, t) { testi.set(o, t); return sorgente.call(this, o, t); };
+  gl.attachShader = function (p, o) { pezzi.set(p, [...(pezzi.get(p) || []), testi.get(o) || '']); return attacca.call(this, p, o); };
+  gl.linkProgram = function (p) {
+    const t = (pezzi.get(p) || []).join('\n');
+    const valori = [...new Set(t.match(/\bm_[a-z_0-9]+/g) || [])].slice(0, 5).join(' ');
+    const opzioni = [...new Set([...t.matchAll(/^#define ([A-Z][A-Z_0-9]+)\s*(?:true)?$/gm)].map(x => x[1]))].join(' ');
+    if (t.length < 200 && t.includes('void main() {}')) { vuoti.add(p); window.__vuoti.quanti++; }
+    window.__programmi.push({ ms: Math.round(performance.now()), valori, opzioni, lungo: t.length });
+    return lega.call(this, p);
+  };
+  // i programmi che programmi.js svuota perché Godot non li usa: se uno disegnasse, qualcosa sullo schermo mancherebbe
+  const vuoti = new WeakSet(), usa = gl.useProgram;
+  let vuoto = false;
+  window.__vuoti = { quanti: 0, disegni: 0 };
+  gl.useProgram = function (p) { vuoto = !!p && vuoti.has(p); return usa.call(this, p); };
+  for (const n of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    const disegna = gl[n];
+    gl[n] = function (...a) { if (vuoto) window.__vuoti.disegni++; return disegna.apply(this, a); };
+  }
   // dove e quando il gioco chiede la tastiera: Safari la apre solo se è dentro un tocco
   const fuoco = HTMLElement.prototype.focus;
   HTMLInputElement.prototype.focus = function (...a) { window.__fuoco.push({ tipo: this.type, evento: window.event?.type || '' }); return fuoco.apply(this, a); };
@@ -327,6 +352,9 @@ function spettro(x, hz) {
 }
 
 // ------------------------------------------------------------------ il browser
+/// quanti programmi (non vuoti) possono nascere in volo: uno, quello dei nastri di fumo, che il passo «scie» dell'attesa mostra senza che
+/// disegnino niente (lo corregge il lavoro sugli effetti: poi 0)
+const NATI_IN_VOLO = 1;
 let browser = null;
 const server = [];
 const esterne = new Set();
@@ -341,7 +369,7 @@ const FORMATI = {
 };
 const tacca_di = (f, w, h) => { const [sinistra, alto, destra, basso] = f.tacca?.[w > h ? 'lato' : 'piedi'] || [0, 0, 0, 0]; return { sinistra, alto, destra, basso }; };
 
-/// `diretto` salta la schermata di caricamento (qui, senza scheda grafica, dura un minuto e mezzo): la guardano i giri iphone e volo
+/// `diretto` salta le schermate di caricamento (qui, senza scheda grafica, durano un minuto e mezzo): le guardano i giri iphone e volo
 async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, diretto = false } = {}) {
   const f = FORMATI[formato], telefono = formato !== 'computer';
   const c = await browser.newContext(telefono
@@ -619,10 +647,15 @@ async function prova_volo(url) {
 async function volo(g) {
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
   await tocca(g, 'vola');
-  let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing');
+  const da = Date.now();
+  let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing', 280000);   // prima si prepara la missione
+  await ordine(g, { fa: 'tempi' });
+  esito.numeri.attesa = (await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi;
+  esito.numeri.apertura = { menu_s: +(g.al_menu / 1000).toFixed(1), prima_missione_s: +((Date.now() - da) / 1000).toFixed(1) };
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
   s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
   prova('in volo le nuvole si caricano', s.nuvole === true);
+  const gia_pronti = await js(g, () => window.__programmi.length);
   if (s.filmato) {
     await foto(g, '04-filmato');
     let tocchi = 0;     // i primi sei decimi (di gioco) non si saltano
@@ -633,24 +666,24 @@ async function volo(g) {
     }
     prova('un tocco salta il filmato d’apertura', !s.filmato, `${tocchi} tocchi`);
   }
-  s = await aspetta(g, 'i comandi a tocco', x => x.posti.leva && x.posti.pausa);
-  const [lx, ly, , lh] = s.posti.leva;
+  s = await aspetta(g, 'i comandi a tocco', x => x.posti.turbo && x.posti.pausa);
+  const [tx, ty] = s.posti.turbo;
   const cdp = await g.c.newCDPSession(g.p);
   const dita = (tipo, punti) => cdp.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: punti.map(([x, y, id]) => ({ x, y, id })) });
   const sx = 110, sy = s.finestra[1] / 3 * 0.62;
   await dita('touchStart', [[sx, sy, 1]]);
-  await dita('touchStart', [[sx, sy, 1], [lx, ly, 2]]);
-  await dita('touchMove', [[sx + 55, sy - 45, 1], [lx, ly - lh * 0.6, 2]]);
+  await dita('touchStart', [[sx, sy, 1], [tx, ty, 2]]);
+  await dita('touchMove', [[sx + 55, sy - 45, 1], [tx, ty, 2]]);
   await fotogrammi(g, 6);
   s = await stato(g);
   const v = s.volo;
-  prova('due dita insieme: leva e gas', v.stick && v.rollio > 0.2 && Math.abs(v.beccheggio) > 0.1 && v.manetta > 0.95,
-    `rollio ${v.rollio.toFixed(2)} beccheggio ${v.beccheggio.toFixed(2)} manetta ${v.manetta.toFixed(2)}`);
+  prova('due dita insieme: leva e TURBO', v.stick && v.rollio > 0.2 && Math.abs(v.beccheggio) > 0.1 && v.turbo,
+    `rollio ${v.rollio.toFixed(2)} beccheggio ${v.beccheggio.toFixed(2)} turbo ${v.turbo}`);
   await foto(g, '04-volo-due-dita');
-  await dita('touchMove', [[sx + 55, sy - 45, 1], [lx, ly + lh, 2]]);
+  await dita('touchEnd', [[tx, ty, 2]]);     // Chromium vuole qui il dito che si alza, non quelli che restano
   await fotogrammi(g, 6);
   s = await stato(g);
-  prova('il gas scende mentre l’altro dito tiene la leva', s.volo.manetta < 0.05 && s.volo.rollio > 0.2, `manetta ${s.volo.manetta.toFixed(2)}`);
+  prova('lasciato TURBO, l’altro dito tiene la leva', !s.volo.turbo && s.volo.rollio > 0.2, `turbo ${s.volo.turbo}, rollio ${s.volo.rollio.toFixed(2)}`);
   await dita('touchEnd', []);
   await fotogrammi(g, 6);
   s = await stato(g);
@@ -673,10 +706,24 @@ async function volo(g) {
   await tocca(g, 'riprendi');
   s = await aspetta(g, 'ripresa', x => !x.pausa);
   s = await aspetta(g, 'HUD di lato', x => x.posti.pausa && x.posti.pausa[0] > 390);
-  prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.leva[1] < 390 - 21, JSON.stringify(s.posti.pausa));
+  prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.turbo[1] < 390 - 21, JSON.stringify(s.posti.pausa));
   await foto(g, '07-volo-di-lato');
+  const larga = s.carta.larga;
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa ingrandita', x => x.carta.grande && x.carta.larga > larga * 1.4);
+  prova('un tocco sulla mappa la ingrandisce, e resta nello schermo', s.posti.carta[0] + s.carta.larga / 2 <= 844 - 59 + 1 && !s.pausa,
+    `${Math.round(larga)} → ${Math.round(s.carta.larga)} punti`);
+  await foto(g, '08-mappa-ingrandita');
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa piccola', x => !x.carta.grande && x.carta.larga < larga * 1.05);
   await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);
+  const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), gia_pronti);     // quelli vuoti non costano
+  esito.numeri.programmi = { pronti: gia_pronti, in_volo: nuovi };
+  prova('in volo la scheda grafica non deve preparare altro', nuovi.length <= NATI_IN_VOLO,
+    `${gia_pronti} programmi pronti prima, ${nuovi.length} nati volando${nuovi.map(n => `\n         ${n.valori || '(ossa)'}`).join('')}`);
+  const vuoti = esito.numeri.vuoti = await js(g, () => window.__vuoti);
+  prova('i programmi svuotati dalla pagina ci sono e non disegnano mai', vuoti.quanti > 50 && vuoti.disegni === 0, `${vuoti.quanti} vuoti, ${vuoti.disegni} disegni`);
 }
 
 /// iPad: Safari dice «Macintosh», il gioco deve capire che è un tablet
