@@ -363,7 +363,11 @@ if (prova.status !== 0) {
 }
 if (!prova.stdout.startsWith(attesa)) difetto('progetto Godot', `il Godot usato è ${prova.stdout.trim()}, atteso ${attesa}`);
 
-const imp = esegui(['--import']);
+let imp = esegui(['--import']);
+if (imp.r.signal || imp.r.status > 128) {        // a volte Godot 4.8 cade mentre importa in parallelo (22/12, SIGABRT su un cambio di lingua): si riprova una volta
+  console.log(`  Godot è caduto mentre importava (${imp.r.signal ?? imp.r.status}): secondo giro`);
+  imp = esegui(['--import']);
+}
 conta('importazione');
 if (imp.r.status !== 0) difetto('importazione', imp.r.error ? `Godot interrotto: ${imp.r.error.code}` : `Godot è uscito con ${imp.r.status ?? imp.r.signal}`);
 for (const e of errori(imp.righe).filter((x) => x.tipo)) difetto('importazione', `${e.testo}${e.dove ? ` (${e.dove})` : ''}`);

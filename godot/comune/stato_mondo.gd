@@ -55,11 +55,16 @@ var origine: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
-	# finché i componenti non mettono le loro mappe: fondale a -60 m ovunque, nessuna scia, nessuna ombra di nuvola
-	mappa(&"fondale_mappa", _tinta(Color(0.0, 1.0, 0.0, 0.0)))
+	# finché i componenti non mettono le loro mappe: mare aperto, nessuna scia, nessuna ombra di nuvola
+	mare_aperto()
 	mappa(&"scie_mappa", _tinta(Color(0.0, 0.0, 0.0, 0.0)))
 	mappa(&"nuvole_ombra", _tinta(Color(1.0, 1.0, 1.0, 1.0)))
 	aggiorna()
+
+
+## fondale a -60 m ovunque: all'avvio, e quando si vola lontano da ogni isola
+func mare_aperto() -> void:
+	mappa(&"fondale_mappa", _tinta(Color(0.0, 1.0, 0.0, 0.0)))
 
 
 ## mette una texture in una variabile globale degli shader e la tiene viva (il server ne conserva solo il numero)

@@ -126,7 +126,9 @@ for (const r of rapporti) {
 	for (const t of tappe) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
-		assoluto(`${nt} · memoria`, t.processo_mb === undefined ? MEMORIA : [...MEMORIA, ['processo_mb', x => x.processo_mb]], t, tetti);
+		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
+		// disegnando col processore, nel processo finiscono anche le texture e il codice generato da llvmpipe: non dice niente di un telefono
+		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, perche === 'debug' ? null : perche);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);
 		// Fotogrammi lunghi: se il peggiore sta sotto la soglia sono zero di sicuro, altrimenti serve il conteggio.
 		const soglia = tetti.soglia_lungo_ms.v;

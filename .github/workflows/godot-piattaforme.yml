@@ -37,7 +37,9 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_REF" = refs/heads/main ]; then si=si
           else
             git cat-file -e "$PRIMA^{commit}" 2>/dev/null || PRIMA="$(git merge-base origin/main HEAD)"
-            git diff --name-only "$PRIMA" HEAD | grep -E '^(\.github/workflows/godot-piattaforme\.yml|godot/(export_presets\.cfg|project\.godot|avvio/|addons/|strumenti/collaudi/(piattaforme/|motore/|comune\.mjs|collauda\.mjs))|godot-prove/banco/)' && si=si
+            # contano solo i file cambiati in questo push E dal ramo stesso: unire main non deve occupare le macchine Mac
+            comm -12 <(git diff --name-only "$PRIMA" HEAD | sort) <(git diff --name-only origin/main...HEAD | sort) \
+              | grep -E '^(\.github/workflows/godot-piattaforme\.yml|godot/(export_presets\.cfg|project\.godot|avvio/|addons/|strumenti/collaudi/(piattaforme/|motore/|comune\.mjs|collauda\.mjs))|godot-prove/banco/)' && si=si
           fi
           echo "si=$si" | tee -a "$GITHUB_OUTPUT"
 

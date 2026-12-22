@@ -1,0 +1,22 @@
+{
+ "risorse": [
+  {
+   "file": "texture/*",
+   "origine": "Disegnate da noi con cuoci/cuoci_texture.py (rumori e forme, seme fisso; nessuna immagine presa altrove)",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_midway.py. I contorni delle isole (cuoci/midway_contorni.json) vengono dal mosaico Terrain Tiles, che lì usa i dati SRTM dell'USGS (pubblico dominio), ritagliati come nel 1942 [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM",
+   "licenza": "propria"
+  },
+  {
+   "file": "modelli/piante*",
+   "origine": "Il file src/modelli/piante.glb del gioco web, copiato senza modifiche (vedi CREDITS.md del gioco): roccia «Low Poly Rock Formation» fatta con Meshy (CC BY 4.0, «Model created with Meshy – CC BY 4.0 License»); albero e foglie del cespuglio da «Island Tree 01» di Poly Haven, scansione di Rob Tuytel, pulizia di Rico Cilliers (CC0); palma fatta da noi; rami del cespuglio generati con EZ-Tree di Daniel Greenheck (MIT)",
+   "autore": "Meshy (roccia); Rob Tuytel e Rico Cilliers, Poly Haven (albero); Daniel Greenheck, EZ-Tree (forma dei rami); progetto Aurora Pacific",
+   "licenza": "cc-by-4.0"
+  }
+ ]
+}

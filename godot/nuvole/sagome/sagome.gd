@@ -1,33 +1,44 @@
 extends Node3D
-## Nuvole per i telefoni: sbuffi cotti, tutti in un MultiMesh (una chiamata), presi dallo stesso elenco di nuvole delle
-## volumetriche. A ogni fotogramma sceglie quelli in vista, li ordina dal più lontano e tiene sotto controllo quante
-## volte si ridisegna lo schermo (schermi_ridisegnati). Il coperto del maltempo è un secondo piano (velo).
+## Nuvole per i telefoni: ogni nuvola è la sua forma intera cotta di lato, da 40 gradi e dall'alto (cuoci.py), su un solo
+## cartello; a quelle vicine si aggiungono pochi sbuffi al posto delle gobbe grandi, per dare spessore. Stesso elenco,
+## stessi posti e stesse misure delle volumetriche. Tutto in un MultiMesh (una chiamata), ordinato dal più lontano, con un
+## tetto a quante volte si ridisegna lo schermo. In più: il coperto del maltempo (un piano) e il bianco dentro la nuvola.
 
 const Meteo := preload("res://nuvole/meteo.gd")
 const RISORSE := "res://nuvole/risorse/"
-const LATO := 512
-const VICINE := 9000.0          # oltre, di ogni nuvola restano uno o due sbuffi grandi
-const ORIZZONTE := 30000.0
-const TETTO_SCHERMI := 1.25
-const AREA_OTTAGONO := 0.83     # parte del quadrato davvero disegnata
+const ORIZZONTE := 28000.0
+const TETTO_GRANDI := 1.35          # schermi ridisegnati dalle nuvole che coprono almeno l'1% dello schermo
+const TETTO_PICCOLE := 0.45         # e da quelle piccole e lontane
+const PICCOLA_AREA := 0.01
+const AREA_OTTAGONO := 0.68          # parte del rettangolo davvero disegnata
+const SBUFFI_DA := 3000.0            # entro qui le nuvole prendono spessore
+const SBUFFI_PIENI := 1700.0
+const SBUFFI_PER_NUVOLA := 4
+const QUADRETTO := 4000.0
+const LATI := 8                      # quadretti per lato del quadrato che si ripete
+const PICCOLO := 0.005               # sotto questa mezza altezza sullo schermo non vale la pena disegnare
+const LARGO_OTTAGONO := 0.85
 
 var meteo: Meteo
 var schermi_ridisegnati: float = 0.0
+var disegnati: int = 0
 var camera: Camera3D
 var _massimo: int = 300
 var _multi := MultiMesh.new()
+var _cartelli := ShaderMaterial.new()
+var _quadretti: Array[Array] = []      # le nuvole divise a quadretti
 var _velo: MeshInstance3D
-var _vicine: Array[Array] = []   # per nuvola: sbuffi [scostamento Vector3, semilarghezza, semialtezza, variante, specchio]
-var _lontane: Array[Array] = []
+var _dentro: MeshInstance3D
 
 
 func prepara(m: Meteo, p: ProfiloGrafico) -> void:
 	meteo = m
 	_massimo = p.nuvole_sagome_max if p.nuvole_sagome_max > 0 else 300
-	var materiale := ShaderMaterial.new()
+	var materiale: ShaderMaterial = _cartelli
 	materiale.shader = load("res://nuvole/sagome/sagoma.gdshader")
-	materiale.set_shader_parameter(&"luci_a", _immagine("sagome_a.bin"))
-	materiale.set_shader_parameter(&"luci_b", _immagine("sagome_b.bin"))
+	materiale.set_shader_parameter(&"luci_a", load(RISORSE + "atlante_a.png"))
+	materiale.set_shader_parameter(&"luci_b", load(RISORSE + "atlante_b.png"))
+	materiale.set_shader_parameter(&"rumore", _fetta_rumore())
 	materiale.render_priority = -100
 	_multi.transform_format = MultiMesh.TRANSFORM_3D
 	_multi.use_custom_data = true
@@ -41,19 +52,15 @@ func prepara(m: Meteo, p: ProfiloGrafico) -> void:
 	i.custom_aabb = AABB(Vector3(-1e6, -1e6, -1e6), Vector3(2e6, 2e6, 2e6))
 	add_child(i)
 	_monta_velo()
+	_monta_dentro()
 
 
-func _immagine(nome: String) -> ImageTexture:
-	var i := Image.create_from_data(LATO, LATO, false, Image.FORMAT_RGBA8, FileAccess.get_file_as_bytes(RISORSE + nome))
-	i.generate_mipmaps()
-	return ImageTexture.create_from_image(i)
-
-
+## il cartello con gli angoli tagliati, soprattutto in alto dove la nuvola non arriva
 func _ottagono() -> ArrayMesh:
+	const L := LARGO_OTTAGONO
+	var orlo: Array[Vector2] = [Vector2(-L + 0.2, -1), Vector2(L - 0.2, -1), Vector2(L, -0.7), Vector2(L, 0.3),
+		Vector2(0.35, 0.92), Vector2(-0.35, 0.92), Vector2(-L, 0.3), Vector2(-L, -0.7)]
 	var v := PackedVector3Array()
-	const T := 0.45
-	var orlo: Array[Vector2] = [Vector2(-T, -1), Vector2(T, -1), Vector2(1, -T), Vector2(1, T),
-		Vector2(T, 1), Vector2(-T, 1), Vector2(-1, T), Vector2(-1, -T)]
 	for k: int in 8:
 		for q: Vector2 in [Vector2.ZERO, orlo[k], orlo[(k + 1) % 8]]:
 			v.append(Vector3(q.x, q.y, 0.0))
@@ -65,19 +72,23 @@ func _ottagono() -> ArrayMesh:
 	return m
 
 
-func _monta_velo() -> void:
-	# una fetta del rumore volumetrico: lo stesso disegno delle altre versioni
+## una fetta del rumore volumetrico: lo stesso disegno delle altre versioni
+func _fetta_rumore() -> ImageTexture:
 	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(0, 128 * 128)
 	var i := Image.create_from_data(128, 128, false, Image.FORMAT_L8, fetta)
 	i.generate_mipmaps()
+	return ImageTexture.create_from_image(i)
+
+
+func _monta_velo() -> void:
 	var materiale := ShaderMaterial.new()
 	materiale.shader = load("res://nuvole/sagome/velo.gdshader")
-	materiale.set_shader_parameter(&"rumore", ImageTexture.create_from_image(i))
+	materiale.set_shader_parameter(&"rumore", _fetta_rumore())
 	materiale.render_priority = -101
 	var piano := PlaneMesh.new()
-	piano.size = Vector2(60000, 60000)
-	piano.subdivide_width = 24
-	piano.subdivide_depth = 24
+	piano.size = Vector2(110000, 110000)
+	piano.subdivide_width = 32
+	piano.subdivide_depth = 32
 	_velo = MeshInstance3D.new()
 	_velo.mesh = piano
 	_velo.material_override = materiale
@@ -85,50 +96,27 @@ func _monta_velo() -> void:
 	add_child(_velo)
 
 
+func _monta_dentro() -> void:
+	var materiale := ShaderMaterial.new()
+	materiale.shader = load("res://nuvole/sagome/dentro.gdshader")
+	materiale.render_priority = 100          # sopra tutto: si è dentro la nuvola
+	var quadro := QuadMesh.new()
+	quadro.size = Vector2(2, 2)
+	_dentro = MeshInstance3D.new()
+	_dentro.mesh = quadro
+	_dentro.material_override = materiale
+	_dentro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dentro.custom_aabb = AABB(Vector3(-1e6, -1e6, -1e6), Vector3(2e6, 2e6, 2e6))
+	_dentro.visible = false
+	add_child(_dentro)
+
+
 func rigenera(nuova: bool) -> void:
+	if nuova or _quadretti.is_empty():
+		_riparti()
 	_velo.visible = meteo.strato > 0.01
 	(_velo.material_override as ShaderMaterial).set_shader_parameter(&"strato", meteo.strato)
-	if not nuova and not _vicine.is_empty():
-		_aggiorna()
-		return
-	_vicine.clear()
-	_lontane.clear()
-	var caso := RandomNumberGenerator.new()
-	caso.seed = Meteo.SEME
-	for n: Dictionary in meteo.nuvole:
-		var vicine: Array = []
-		var c: Vector2 = n["centro"]
-		var r: float = n["raggio"]
-		var alta: float = float(n["cima"]) - Meteo.BASE
-		var cb: bool = n["tipo"] == 1
-		var lobi: Array = n["lobi"]
-		# lo zoccolo largo (tagliato piatto alla base), poi i lobi più grossi: sbuffi sovrapposti fino alla loro cima.
-		# Lo sbuffo cotto occupa circa sei decimi del cartello: i cartelli vanno fatti larghi e accavallati.
-		vicine.append([Vector3(0, Meteo.BASE + r * 0.22, 0), r * 1.6, r * 1.05, caso.randi() % 4, 1.0])
-		var scelti: Array = lobi.duplicate()
-		scelti.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.z * (a.w - Meteo.BASE) > b.z * (b.w - Meteo.BASE))
-		for b: Vector4 in scelti.slice(0, 14 if cb else 6):
-			var semi: float = b.z * 1.75
-			var cima: float = b.w - Meteo.BASE
-			var basso: float = semi * 0.22
-			var sommo: float = maxf(cima - semi * 0.5, basso)
-			var piani: int = clampi(1 + ceili((sommo - basso) / (semi * 0.55)), 1, 7 if cb else 4)
-			for k: int in piani:
-				var su: float = 0.0 if piani == 1 else float(k) / (piani - 1)
-				var sb: float = semi * (1.0 - 0.22 * su)
-				vicine.append([Vector3(b.x - c.x, Meteo.BASE + lerpf(basso, sommo, su), b.y - c.y), sb, sb * 0.92, caso.randi() % 4, 1.0 if caso.randf() < 0.5 else -1.0])
-		var lontane: Array = [[Vector3(0, Meteo.BASE + minf(alta * 0.3, r * 0.7), 0), r * 1.7, r * 1.45 * clampf(alta / r * 0.7, 0.8, 1.6), caso.randi() % 4, 1.0]]
-		if alta > r * 1.4:
-			lontane.append([Vector3(r * 0.1, Meteo.BASE + alta * 0.72, 0), r * 0.95, r * 1.1, caso.randi() % 4, -1.0])
-		if cb and float(n["cima"]) > 4600.0:
-			var vv: Vector2 = Meteo.VENTO_IN_QUOTA.normalized()
-			for k: int in 4:
-				var q: Vector2 = vv * r * (0.1 + 0.75 * k)
-				var incudine: Array = [Vector3(q.x, 5350.0 + 60.0 * k, q.y), r * (1.25 - 0.1 * k), r * (0.55 - 0.08 * k), k % 4, 1.0]
-				vicine.append(incudine)
-				lontane.append(incudine)
-		_vicine.append(vicine)
-		_lontane.append(lontane)
+	_cartelli.set_shader_parameter(&"strato", meteo.strato)
 	_aggiorna()
 
 
@@ -137,76 +125,178 @@ func _process(_delta: float) -> void:
 		_aggiorna()
 
 
+## quanta parte di un lato dello schermo (da -1 a 1) copre un tratto con quel centro e quella mezza misura
+static func _quota(centro: float, mezza: float) -> float:
+	return maxf(minf(centro + mezza, 1.0) - maxf(centro - mezza, -1.0), 0.0) * 0.5
+
+
+## quante volte si ridisegna lo schermo, e chi svanisce per restare sotto il tetto. Prima le nuvole grandi dalla più
+## vicina (quelle dietro sono in gran parte coperte), poi gli sbuffi con quel che avanza; le piccole e lontane, che
+## costano poco e fanno l'orizzonte, hanno la loro parte; i cumulonembi si vedono sempre.
+func _conta_schermi(lista: Array[Array], ordine: PackedInt64Array, vero: Vector3, avanti: Vector3, tan_mezzo: float, forma: float) -> void:
+	var destra: Vector3 = camera.global_basis.x
+	var su: Vector3 = camera.global_basis.y
+	var grandi: float = 0.0
+	var piccole: float = 0.0
+	for sbuffi: bool in [false, true]:
+		for k: int in ordine.size():
+			var s: Array = lista[ordine[k] & 0xFFFF]
+			if (int(s[7]) == 1) != sbuffi or float(s[6]) <= 0.01:
+				continue
+			# solo la parte che sta davvero nello schermo
+			var c: Vector3 = (s[1] as Vector3) - Vector3(0.0, vero.y, 0.0)
+			var fondo: float = maxf(c.dot(avanti), float(s[2]) * 0.6) * tan_mezzo
+			var area: float = _quota(c.dot(destra) / fondo / forma, float(s[2]) / fondo / forma) \
+				* _quota(c.dot(su) / fondo, float(s[3]) * 0.5 / fondo) * AREA_OTTAGONO
+			if area < PICCOLA_AREA:
+				if piccole + area > TETTO_PICCOLE:
+					s[6] = 0.0
+					continue
+				piccole += area
+				continue
+			if int(s[7]) != 2:
+				# chi ci sta si disegna intero, chi sfora di poco svanisce
+				s[6] = float(s[6]) * clampf((TETTO_GRANDI - grandi - area) / 0.15 + 1.0, 0.0, 1.0)
+			if float(s[6]) > 0.01:
+				grandi += area
+	schermi_ridisegnati = grandi + piccole
+
+
+## sfumatura da 0 a 1 fra due distanze
+static func _sfuma(a: float, b: float, x: float) -> float:
+	return smoothstep(a, b, x)
+
+
+## le nuvole divise in quadretti di 4 km, per guardare solo quelle davanti
+func _riparti() -> void:
+	_quadretti.clear()
+	for k: int in LATI * LATI:
+		_quadretti.append([])
+	for n: Dictionary in meteo.nuvole:
+		var c: Vector2 = n["centro"]
+		_quadretti[(int(c.y / QUADRETTO) % LATI) * LATI + int(c.x / QUADRETTO) % LATI].append(n)
+
+
+## l'elenco dei cartelli da disegnare da un punto vero guardando in una direzione.
+## Ogni voce: [distanza, centro (x e z relativi alla camera, y vera), semilarghezza, altezza, forma, specchio, opacità,
+## genere: 0 cumulo, 1 sbuffo, 2 cumulonembo]. Si può chiamare senza disegnare (lo fanno le prove).
+func elenca(vero: Vector3, avanti: Vector3, cono: float, tan_mezzo: float) -> Array[Array]:
+	var spinta: Vector2 = Mondo.vento * Mondo.tempo
+	var qui := Vector2(vero.x - spinta.x, vero.z - spinta.y)
+	var seno: float = sqrt(maxf(1.0 - cono * cono, 0.0))
+	var lista: Array[Array] = []
+	# il quadrato del meteo si ripete: i quadretti si contano senza tornare da capo, fino all'orizzonte
+	for gz: int in range(floori((qui.y - ORIZZONTE) / QUADRETTO), floori((qui.y + ORIZZONTE) / QUADRETTO) + 1):
+		for gx: int in range(floori((qui.x - ORIZZONTE) / QUADRETTO), floori((qui.x + ORIZZONTE) / QUADRETTO) + 1):
+			var mezzo := Vector3((gx + 0.5) * QUADRETTO - qui.x, 2000.0 - vero.y, (gz + 0.5) * QUADRETTO - qui.y)
+			var lontano_q: float = mezzo.length()
+			if lontano_q - 6500.0 > ORIZZONTE or mezzo.dot(avanti) < lontano_q * cono - 6500.0 * (seno + 1.0):
+				continue
+			var spostato := Vector2(floorf(float(gx) / LATI), floorf(float(gz) / LATI)) * Meteo.PERIODO - qui
+			for n: Dictionary in _quadretti[posmod(gz, LATI) * LATI + posmod(gx, LATI)]:
+				var rel: Vector2 = (n["centro"] as Vector2) + spostato
+				var lontano: float = rel.length()
+				if lontano > ORIZZONTE:
+					continue
+				var raggio: float = n["raggio"]
+				var alta: float = n["alta"]
+				var d := Vector3(rel.x, Meteo.BASE + alta * 0.5 - vero.y, rel.y)
+				var dist: float = d.length()
+				var grande: float = maxf(raggio, alta * 0.5)
+				if d.dot(avanti) < dist * cono - grande * (seno + 1.0):
+					continue
+				var mezza: float = maxf(alta * 0.5, raggio * 0.5 * absf(d.y) / maxf(dist, 1.0)) / maxf(dist, 1.0) / tan_mezzo
+				if mezza < PICCOLO:
+					continue
+				# vicinissima: il cartello piatto sfuma e restano gli sbuffi e il bianco
+				var scalata: float = Vector3(rel.x, (Meteo.BASE + alta * 0.35 - vero.y) * raggio / maxf(alta, 1.0), rel.y).length()
+				var opaco: float = _sfuma(raggio * 0.2, raggio * 0.65, scalata) * (1.0 - _sfuma(ORIZZONTE * 0.82, ORIZZONTE, lontano))
+				var centro := Vector3(rel.x, Meteo.BASE + alta * 0.5, rel.y)
+				var torre: bool = int(n["tipo"]) == 1
+				lista.append([dist, centro, raggio, alta, n["forma"], n["specchio"], opaco, 2.0 if torre else 0.0])
+				if dist < SBUFFI_DA + raggio and not torre:
+					_sbuffi(lista, n, centro, vero.y, 1.0 - _sfuma(SBUFFI_PIENI, SBUFFI_DA, dist - raggio))
+	return lista
+
+
+func _sbuffi(lista: Array[Array], n: Dictionary, centro: Vector3, quota: float, quanto: float) -> void:
+	var forma: Dictionary = meteo.forme[int(n["forma"])]
+	var raggio: float = n["raggio"]
+	var alta: float = n["alta"]
+	var gobbe: Array = forma["gobbe"]
+	for k: int in mini(SBUFFI_PER_NUVOLA, gobbe.size()):
+		var g: Array = gobbe[k]
+		var semi: float = float(g[3]) * raggio * 1.1
+		var p := Vector3(centro.x + float(g[0]) * float(n["specchio"]) * raggio,
+			Meteo.BASE + float(g[1]) / float(forma["aspetto"]) * alta, centro.z + float(g[2]) * raggio)
+		var dist: float = (p - Vector3(0.0, quota, 0.0)).length()
+		var opaco: float = quanto * _sfuma(semi * 0.4, semi * 1.6, dist)
+		if opaco > 0.02:
+			# forme diverse e girate, così non si ripetono
+			lista.append([dist, p, semi, semi * 0.82, (k + int(n["seme"])) % 4, -float(n["specchio"]) if k % 2 == 0 else float(n["specchio"]), opaco * 0.85, 1.0])
+
+
 func _aggiorna() -> void:
 	if camera == null or not camera.is_inside_tree():
 		return
 	var occhio: Vector3 = camera.global_position
 	var vero: Vector3 = Mondo.in_simulazione(occhio)
 	var avanti: Vector3 = -camera.global_basis.z
-	var vento: Vector2 = Mondo.vento * Mondo.tempo
 	var tan_mezzo: float = tan(deg_to_rad(camera.fov) * 0.5)
 	var forma: float = get_viewport().get_visible_rect().size.aspect()
 	var cono: float = cos(minf(atan(tan_mezzo * sqrt(1.0 + forma * forma)) + 0.06, 1.5))
-	var seno: float = sqrt(1.0 - cono * cono)
-	var lista: Array[Array] = []
-	for i: int in meteo.nuvole.size():
-		var rel: Vector2 = Meteo._giro((meteo.nuvole[i]["centro"] as Vector2) + vento - Vector2(vero.x, vero.z))
-		var lontananza: float = rel.length()
-		if lontananza > ORIZZONTE:
-			continue
-		var all_orizzonte: float = 1.0 - smoothstep(ORIZZONTE * 0.75, ORIZZONTE, lontananza)
-		for s: Array in (_vicine[i] if lontananza < VICINE else _lontane[i]):
-			var p: Vector3 = (s[0] as Vector3) + Vector3(occhio.x + rel.x, 0.0, occhio.z + rel.y)
-			var d: Vector3 = p - occhio
-			var dist: float = d.length()
-			var grande: float = maxf(s[1], s[2])
-			var lungo: float = d.dot(avanti)
-			# fuori dal cono di vista
-			if lungo < dist * cono - grande * (seno + 1.0):
-				continue
-			# metà altezza del cartello rispetto a metà schermo
-			var sullo_schermo: float = float(s[2]) / maxf(dist, 1.0) / tan_mezzo
-			lista.append([dist, p, s, sullo_schermo, all_orizzonte])
-	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var lista: Array[Array] = elenca(vero, avanti, cono, tan_mezzo)
+	# ordinate per distanza; se sono troppe si tengono le più grandi sullo schermo (chiavi intere: l'ordine è svelto)
+	var ordine := PackedInt64Array()
+	ordine.resize(lista.size())
 	if lista.size() > _massimo:
-		lista.resize(_massimo)
+		for i: int in lista.size():
+			ordine[i] = (int(float(lista[i][3]) / maxf(lista[i][0], 1.0) * 1e7) << 16) | i
+		ordine.sort()
+		ordine = ordine.slice(ordine.size() - _massimo)
+	else:
+		for i: int in lista.size():
+			ordine[i] = i
+	for k: int in ordine.size():
+		var i: int = ordine[k] & 0xFFFF
+		ordine[k] = (int(lista[i][0]) << 16) | i
+	ordine.sort()
 	# conto degli schermi ridisegnati dal più vicino: raggiunto il tetto, i cartelli grandi che stanno dietro (in gran
-	# parte coperti) svaniscono; quelli piccoli e lontani costano poco e restano. Chi riempirebbe lo schermo sfuma.
-	var opacita := PackedFloat32Array()
-	opacita.resize(lista.size())
-	schermi_ridisegnati = 0.0
-	for i: int in lista.size():
-		var s: Array = lista[i][2]
-		var h: float = lista[i][3]
-		var a: float = (1.0 - smoothstep(1.1, 1.9, h)) * smoothstep(float(s[1]) * 0.4, float(s[1]) * 1.3, lista[i][0]) * float(lista[i][4])
-		var area: float = minf(h, 1.0) * minf(h * float(s[1]) / float(s[2]) / forma, 1.0) * AREA_OTTAGONO
-		if area > 0.002:
-			a *= clampf((TETTO_SCHERMI - schermi_ridisegnati) / 0.25, 0.0, 1.0)
-		opacita[i] = a
-		if a > 0.01:
-			schermi_ridisegnati += area
+	# parte coperti) svaniscono; quelli piccoli e lontani costano poco e restano
+	_conta_schermi(lista, ordine, vero, avanti, tan_mezzo, forma)
 	var dati := PackedFloat32Array()
 	dati.resize(_massimo * 16)
 	var n: int = 0
-	for i: int in range(lista.size() - 1, -1, -1):
-		if opacita[i] <= 0.01:
+	for k: int in range(ordine.size() - 1, -1, -1):
+		var s: Array = lista[ordine[k] & 0xFFFF]
+		if float(s[6]) <= 0.01:
 			continue
-		var p: Vector3 = lista[i][1]
-		var s: Array = lista[i][2]
-		var k: int = n * 16
-		dati[k] = s[1]
-		dati[k + 3] = p.x
-		dati[k + 5] = s[2]
-		dati[k + 7] = p.y
-		dati[k + 10] = 1.0
-		dati[k + 11] = p.z
-		dati[k + 12] = s[3]
-		dati[k + 13] = s[4]
-		dati[k + 14] = opacita[i]
-		dati[k + 15] = Meteo.BASE
+		var p: Vector3 = s[1]
+		var o: int = n * 16
+		dati[o] = s[2]
+		dati[o + 3] = p.x + occhio.x
+		dati[o + 5] = s[3]
+		dati[o + 7] = p.y
+		dati[o + 10] = 1.0
+		dati[o + 11] = p.z + occhio.z
+		dati[o + 12] = s[4]
+		dati[o + 13] = s[5]
+		dati[o + 14] = s[6]
+		dati[o + 15] = s[7]
 		n += 1
+	disegnati = n
 	_multi.buffer = dati
 	_multi.visible_instance_count = n
 	_velo.global_position = Vector3(occhio.x, 1150.0, occhio.z)
+	# dentro una nuvola: tutto diventa bianco
+	var spinta: Vector2 = Mondo.vento * Mondo.tempo
+	# anche quella subito davanti, così ci si entra per gradi
+	var fitta: float = 0.0
+	for k: int in 3:
+		var p: Vector3 = vero + avanti * (k * 70.0)
+		fitta = maxf(fitta, meteo.densita_meteo(p.x - spinta.x, p.y, p.z - spinta.y) * (1.0 - 0.3 * k))
+	_dentro.visible = fitta > 0.01
+	if _dentro.visible:
+		(_dentro.material_override as ShaderMaterial).set_shader_parameter(&"quanto", smoothstep(0.0, 0.9, fitta))
 	if OS.has_environment("NUVOLE_CONTA"):
 		print("NUVOLE sagome %d, schermi ridisegnati %.2f" % [n, schermi_ridisegnati])

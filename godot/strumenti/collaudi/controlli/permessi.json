@@ -16,6 +16,10 @@
     {
       "percorso": "res://nuvole/sagome/sagome.gd",
       "perche": "foglietti piatti su cui si disegnano gli sbuffi delle nuvole"
+    },
+    {
+      "percorso": "res://prove/interfaccia/prova_menu_aiuto.gd",
+      "perche": "aerei finti di scatole per provare il menu senza i modelli veri: solo nelle prove, il gioco non li vede"
     }
   ],
   "plugin": []

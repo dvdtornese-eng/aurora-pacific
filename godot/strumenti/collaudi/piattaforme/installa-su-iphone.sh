@@ -21,7 +21,7 @@ xcodebuild -version | head -1
 # (il bash del Mac è vecchio: niente virgolette e programmi dentro $( … ), stanno in due variabili)
 read -r -d '' LEGGI_TEAM <<'P' || true
 import plistlib, sys
-d = plistlib.load(sys.stdin.buffer)
+d = plistlib.loads(sys.stdin.buffer.read())   # load() vuole tornare indietro nel file e da un comando non si può
 squadre = [t for k in ("IDEProvisioningTeamByIdentifier", "IDEProvisioningTeams") for v in (d.get(k) or {}).values() for t in (v if isinstance(v, list) else [v])]
 squadre.sort(key=lambda t: not t.get("isFreeProvisioningTeam"))
 print(squadre[0]["teamID"] if squadre else "")

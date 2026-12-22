@@ -18,6 +18,7 @@ func prova_ogni_lingua_ha_ogni_frase() -> void:
 		if not ResourceLoader.exists("res://lingue/%s.en.translation" % g):
 			continue
 		var inglese: Translation = load("res://lingue/%s.en.translation" % g) as Translation
+		verifica(inglese.get_message_list().size() > 0, "%s: elenco delle frasi vuoto (nel .csv.import serve compress=0)" % g)
 		for l: String in Traduzioni.LINGUE:
 			var t: Translation = load("res://lingue/%s.%s.translation" % [g, l]) as Translation
 			for chiave: String in inglese.get_message_list():
