@@ -206,6 +206,8 @@
 			if (!f) return -1;
 			return Math.min(0.99, f.pezzi.reduce((a, p) => a + (scesi[p.nome] || 0), 0) / f.pezzi.reduce((a, p) => a + p.byte, 0));
 		},
+		/** byte che devono ancora passare dalla rete: ciò che è già sul dispositivo non conta */
+		daScaricare: (nome) => ((config.pacchetti && config.pacchetti[nome] || { pezzi: [] }).pezzi).reduce((a, p) => a + (tenuti.has(p.nome) ? 0 : p.byte), 0),
 		viaPacchetto: (nome) => '/tmp/pacchetti/' + nome + '.pck',
 		anticipaPacchetti: (nomi) => { anticipa(nomi.split(',')); },
 		/** il menu si sta preparando dietro al video: a che punto è, da 0 a 1 */
@@ -223,6 +225,8 @@
 	const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
 	const DISPENSA = 'aurora-pacific-3d';
 	const dispensa = 'caches' in window ? caches.open(DISPENSA).catch(() => null) : Promise.resolve(null);
+	const tenuti = new Set();                       // i pezzi già sul dispositivo
+	dispensa.then((d) => d && d.keys()).then((k) => { for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, '')); }).catch(() => {});
 	const prendiVero = window.fetch.bind(window);
 	const primi = Object.values(config.file).flatMap((f) => f.pezzi);
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
@@ -276,6 +280,7 @@
 			const dati = await gia.arrayBuffer();
 			if (dati.byteLength === p.byte) { scesi[p.nome] = p.byte; avanza(); return dati; }
 			await d.delete(p.nome).catch(() => {});
+			tenuti.delete(p.nome);
 		}
 		for (let giro = 1; ; giro++) {
 			try {
@@ -297,7 +302,7 @@
 				}
 				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
 				// se lo spazio sul dispositivo è finito si gioca lo stesso: la prossima volta si riscarica
-				if (d) p.tenuto = d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
+				if (d) p.tenuto = d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).then(() => { tenuti.add(p.nome); }).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
 				return dati.buffer;
 			} catch (e) {
 				if (e instanceof SenzaAccesso || e instanceof Superata || giro >= TENTATIVI) throw e;

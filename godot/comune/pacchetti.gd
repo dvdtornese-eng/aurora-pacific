@@ -41,6 +41,9 @@ class Cartella:
 	func anticipaPacchetti(_nomi: String) -> void:
 		pass
 
+	func daScaricare(nome: String) -> int:
+		return FileAccess.open(viaPacchetto(nome), FileAccess.READ).get_length() if FileAccess.file_exists(viaPacchetto(nome)) else 0
+
 	func statoPacchetto(nome: String) -> float:
 		return 2.0 if FileAccess.file_exists(viaPacchetto(nome)) else -1.0
 
@@ -80,7 +83,15 @@ static func deve_arrivare(via: String) -> bool:
 	return not mancano([Taglio.di(via)]).is_empty()
 
 
-## byte da scaricare, per dirlo prima
+## byte che devono ancora passare dalla rete, per dirlo prima: ciò che è sceso in anticipo non conta
+static func da_scaricare(nomi: Array[StringName]) -> int:
+	var t: int = 0
+	for n: StringName in mancano(nomi):
+		t += int(fonte.call(&"daScaricare", String(n)))
+	return t
+
+
+## quanto pesano, già scesi o no
 static func peso(nomi: Array[StringName]) -> int:
 	var t: int = 0
 	for n: StringName in nomi:

@@ -225,8 +225,11 @@ try {
 
   // mentre si guarda il menu ciò che servirà scende sul dispositivo, senza occupare memoria
   const conta = () => c.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).filter((r) => r.url.includes('aerei-f4f')).length);
+  const mancano = () => c.evaluate(() => window.auroraPagina.daScaricare('aerei-f4f')), prima = await mancano();
   await c.evaluate(() => window.auroraPagina.anticipaPacchetti('aerei-f4f,niente'));
   for (let i = 0; i < 60 && await conta() < 2; i++) await c.waitForTimeout(100);
+  await c.waitForTimeout(200);
+  prova('e il gioco sa che non c’è più niente da scaricare', prima >= 7e6 && await mancano() === 0, `${prima} byte, poi ${await mancano()}`);
   prova('in anticipo scende sul dispositivo e non in memoria', await conta() === 2 && await c.evaluate(() => Object.keys(window.__fs).length) === 0);
   chiesti = [];
   await c.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));

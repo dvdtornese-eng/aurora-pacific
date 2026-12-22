@@ -7,6 +7,7 @@ class PaginaFinta:
 	extends RefCounted
 	var chiesti: Array[String] = []
 	var lasciati: Array[String] = []
+	var scesi: Array[String] = []          ## già sul dispositivo, scesi mentre si guardava il menu
 	var difettoso: String = ""
 	var _a_che_punto: Dictionary[String, float] = {}
 	var _via: String = ""
@@ -24,6 +25,9 @@ class PaginaFinta:
 
 	func chiediPacchetto(nome: String) -> void:
 		chiesti.append(nome)
+
+	func daScaricare(nome: String) -> int:
+		return 0 if nome in scesi else 1000000
 
 	func statoPacchetto(nome: String) -> float:
 		if nome == difettoso:
@@ -212,6 +216,35 @@ func prova_la_schermata_di_scaricamento() -> void:
 			uguale(esito, [riprova] as Array[bool], "%s: come è finita" % ("riprova" if riprova else "torna al menu"))
 			vista.queue_free()
 	KitMenu.punto_finto = punto_di_prima
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
+
+
+## una missione scesa mentre si guardava il menu non «si scarica» un'altra volta: chi è in rete col telefono non deve leggere 68 MB
+## (22/12: lo diceva lo stesso)
+func prova_si_dicono_solo_i_mega_che_mancano() -> void:
+	var via: String = "user://prova_pacchetto6.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto6.txt", "sei".to_utf8_buffer())
+	p.flush()
+	var nomi: Array[StringName] = [&"mappa-finta", &"aerei-finto"]
+	for scesi: Array in [[], ["mappa-finta"], ["mappa-finta", "aerei-finto"]]:
+		var pagina: PaginaFinta = PaginaFinta.new(nomi, via)
+		pagina.scesi.assign(scesi)
+		Pacchetti.usa(pagina)
+		var s: Scarico = Scarico.new("Midway")
+		radice.add_child(s)
+		var esito: Array[bool] = []
+		(func() -> void: esito.append(await s.porta(nomi))).call()
+		var mega: int = 2 - scesi.size()
+		if mega > 0:
+			verifica(s._fase.text.ends_with(" %d MB" % mega), "mancano %d MB: «%s»" % [mega, s._fase.text])
+		else:
+			verifica(not s._fase.text.contains("MB"), "è già qui: «%s»" % s._fase.text)
+		await _finche(func() -> bool: return not esito.is_empty())
+		uguale(esito, [true] as Array[bool], "e arriva")
+		s.queue_free()
 	Pacchetti.usa(null)
 	DirAccess.remove_absolute(via)
 
