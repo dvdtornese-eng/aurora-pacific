@@ -23,12 +23,14 @@ const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
 const INTERI: int = 4                  ## riquadri interi insieme
 const ASSALITORI: int = 2
 const DIST_ATTACCO: float = 1200.0
+const VIA_DA: float = 450.0            ## m: chi se ne va ed è più lontano di così si lascia andare
 const DA_VICINO: float = 400.0         ## m: più vicino di così sul bersaglio non si disegna niente
 const POCHI_SEGNETTI: int = 4          ## sullo schermo a tocco: nemici col segnetto, e metà amici
 const FRECCE_OBIETTIVO: int = 2
 const DURA_COLPO: float = 0.16         ## s: i trattini del colpo a segno
 const DURA_ABBATTUTO: float = 0.55
 const VICINE: float = 80.0             ## punti: più vicini di così, scrive uno solo
+const AMMUCCHIATI: float = 15.0        ## punti: due segnetti uguali più vicini di così sono uno solo, quello del più vicino
 const LARGA_SCRITTA: float = 64.0
 const SPAZIO_FRECCIA: float = 30.0     ## punti fra il centro di una freccia e ciò che non deve toccare
 const SOTTO_HUD: float = 0.3           ## quanto resta di un segno intero finito sotto uno strumento
@@ -64,6 +66,7 @@ var segni: Array[Segno] = []           ## riusati di fotogramma in fotogramma
 var quanti: int = 0
 var occupati: Array[Rect2] = []        ## gli elementi dell'HUD, in punti: niente scritte sopra
 var occupati_tondi: Array[bool] = []   ## quali di quelli sono cerchi
+var pollice: Rect2 = Rect2()           ## il cerchio della leva mentre un dito la tiene: lì sotto una freccia non la vede nessuno
 var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
 var preso: int = -1                    ## id di chi sta nella presa del mirino (`Presa`), -1 = nessuno
@@ -111,6 +114,15 @@ static func mi_attacca(a: Aereo, io: Aereo) -> bool:
 	var v: Vector3 = io.pos - a.pos
 	var d: float = v.length()
 	return d < DIST_ATTACCO and (d < 1.0 or a.avanti().dot(v / d) > 0.5)
+
+
+## Un nemico che ha finito e torna a casa. Il 22/12 il cerchio dell'anticipo restava su uno Zero senza più colpi, veloce quanto chi gioca:
+## chi lo seguiva finiva fuori dalla zona e la missione era «abbandonata» (op3-m2)
+static func se_ne_va(p: Partita, a: Aereo) -> bool:
+	if not p is Battaglia or not a.pare_nemico(p.giocatore):
+		return false
+	var g: GruppoMissione = (p as Battaglia).gruppi.get((p as Battaglia).gruppo_di(a.id))
+	return g != null and g.via
 
 
 static func sfuma(d: float) -> float:
@@ -198,6 +210,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
 	var assalitori: Array = []
 	var di_missione: Array = []
+	var lasciati: Dictionary[int, bool] = {}      # nemici che se ne vanno: un puntino sbiadito, né cerchio né freccia
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
 			if m == io or not m.vivo or not segnabile(m):
@@ -214,6 +227,11 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			if mio_obiettivo:
 				di_missione.append(voce)
 			if not m.pare_nemico(io) or not m is Aereo:
+				continue
+			if d > VIA_DA and not mio_obiettivo and se_ne_va(partita, m as Aereo):
+				lasciati[m.id] = true
+				if m.id == preso:
+					preso = -1
 				continue
 			if d < PORTATA_MIRA and d > 1.0:
 				var a: float = muso.angle_to(v / d)
@@ -248,8 +266,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var ignoti: PackedVector3Array = []    # chi ha già il suo rombo sopra: il posto della missione non lo copre con l'anello
 	var segnetti: int = 0
 	var amici: int = 0
-	if pochi:
-		tutti.sort_custom(_piu_vicino)     # il posto va ai più vicini
+	tutti.sort_custom(_piu_vicino)     # il posto va ai più vicini
 	for voce: Array in tutti:
 		var d: float = voce[0]
 		var m: Mezzo = voce[1]
@@ -280,7 +297,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + 9.0) if pochi else s2)
 				s.lato = 10.0
 				s.colore = AMBRA if mio_obiettivo else colore_nemico
-				s.alfa = 1.0 if mio_obiettivo else sfuma(d)
+				s.alfa = 1.0 if mio_obiettivo else (0.4 if lasciati.has(m.id) else sfuma(d))
 			elif m.visto_come == &"ignoto":                  # sopra e non addosso: è proprio lui che si deve guardare per capire chi è
 				ignoti.append(m.pos)
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + SOPRA_CHI_NON_SI_SA))
@@ -297,8 +314,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			s.nave = m is Nave
 			s.alta = 27.0 if m is Aereo and not pochi else 14.0
 			s.dist = d
-		elif nemico and not senza_frecce and not mio_obiettivo:
+		elif nemico and not senza_frecce and not mio_obiettivo and not lasciati.has(m.id):
 			fuori.append([d, m.id, _verso(occhio, p)])
+
+	_sfoltisci(riquadri)
 
 	# le frecce: i nemici fuori vista più vicini
 	fuori.sort_custom(_piu_vicino)
@@ -325,6 +344,31 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
+
+
+## una formazione lontana è un mucchio di segni uno sull'altro: dove se ne vedrebbero due attaccati ne resta uno, e dentro un riquadro
+## nessuno. Avvicinandosi si separano da soli
+func _sfoltisci(riquadri: Array[Segno]) -> void:
+	var tenuti: int = 0
+	for i: int in quanti:
+		var s: Segno = segni[i]
+		if (s.specie == Specie.PUNTO or s.specie == Specie.AMICO) and _doppione(s, tenuti, riquadri):
+			continue
+		segni[i] = segni[tenuti]
+		segni[tenuti] = s
+		tenuti += 1
+	quanti = tenuti
+
+
+func _doppione(s: Segno, tenuti: int, riquadri: Array[Segno]) -> bool:
+	for r: Segno in riquadri:
+		if maxf(absf(r.p.x - s.p.x), absf(r.p.y - s.p.y)) < r.lato * 0.5 + 4.0:
+			return true
+	for i: int in tenuti:
+		var t: Segno = segni[i]
+		if t.specie == s.specie and t.nave == s.nave and t.colore == s.colore and t.p.distance_squared_to(s.p) < AMMUCCHIATI * AMMUCCHIATI:
+			return true
+	return false
 
 
 static func _piu_vicino(a: Array, b: Array) -> bool:
@@ -533,10 +577,14 @@ func _sul_bordo(angolo: float, dentro: Rect2) -> Vector2:
 	while t > 0.3:
 		p = c + Vector2(cos(angolo), sin(angolo)) * raggi * t
 		var q: Rect2 = Rect2(p, Vector2.ZERO).grow(SPAZIO_FRECCIA)
-		if not coperto(q) and not striscia.intersects(q):
+		if not coperto(q) and not striscia.intersects(q) and not _sotto_il_pollice(p):
 			break
 		t -= 0.05
 	return p
+
+
+func _sotto_il_pollice(p: Vector2) -> bool:
+	return pollice.has_area() and p.distance_to(pollice.get_center()) < pollice.size.x / 2.0 + SPAZIO_FRECCIA / 2.0
 
 
 ## l'arma con cui si mira: quella che fa più danno al secondo fra chi ha ancora colpi. Nello Zero sono i 20 mm finché durano

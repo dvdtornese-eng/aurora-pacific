@@ -55,3 +55,18 @@ func prova_menu_briefing_volo_debriefing_menu() -> void:
 	g.queue_free()
 	await fotogrammi(3)
 	dopo(v)
+
+
+## 22/12, Safari sul Mac con la finestra di 899x925: in piedi il volto è largo quanto lo schermo, e in una finestra quasi quadrata il casco
+## finiva sotto il titolo. Vale quanto si vede in altezza: mai meno che su un iPad in piedi
+func prova_in_una_finestra_quasi_quadrata_il_casco_non_tocca_il_titolo() -> void:
+	for misura: Vector2i in [Vector2i(390, 844), Vector2i(820, 1180), Vector2i(899, 925), Vector2i(920, 925)]:
+		var v: SubViewport = SubViewport.new()
+		v.size = misura
+		radice.add_child(v)
+		var palco: PalcoBriefing = (load(SchermataPalco.PALCO) as PackedScene).instantiate() as PalcoBriefing
+		v.add_child(palco)
+		palco.inquadra()
+		var alto: float = tan(deg_to_rad(palco._camera.fov) * 0.5) * misura.y / misura.x
+		verifica(alto >= tan(deg_to_rad(12.5)) / 0.7201, "%s: si vede troppo poco sopra il casco (%.3f)" % [misura, alto])
+		v.queue_free()

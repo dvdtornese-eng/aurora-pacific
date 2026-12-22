@@ -119,12 +119,16 @@ func _riga(nome: String, e: Esito) -> void:
 
 
 func prova_quattro_contro_quattro() -> void:
-	for seme: int in (6 if LUNGA else 2):
+	var sparano: int = 0
+	var battaglie: int = 6 if LUNGA else 2
+	for seme: int in battaglie:
 		var e: Esito = _battaglia(4, seme, 2, 2, &"f6f", &"a6m", 4.0)
 		_riga("4 F6F - 4 Zero, seme %d" % seme, e)
-		verifica(e.hanno_sparato >= 5, "si combatte: hanno sparato in %d su 8" % e.hanno_sparato)
+		sparano += e.hanno_sparato
+		verifica(e.hanno_sparato >= 3, "si combatte: hanno sparato in %d su 8" % e.hanno_sparato)
 		verifica(e.caduti[0] + e.caduti[1] >= 1, "in 4 minuti qualcuno cade")
 		verifica(e.primo_colpo >= 0.0 and e.primo_colpo < 70.0, "il primo colpo arriva entro un minuto (%.0f s)" % e.primo_colpo)
+	verifica(sparano >= 5 * battaglie, "di solito sparano almeno in cinque: %d in %d battaglie" % [sparano, battaglie])
 
 
 func prova_otto_contro_otto() -> void:

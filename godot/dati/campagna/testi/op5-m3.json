@@ -1,0 +1,401 @@
+{
+ "_come_si_legge": "Testi e voci di op5-m3. Chiave delle battute op5-m3.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende). La radio si accende sulle navi e si spegne sugli uomini: le ultime due battute non esultano, e a schermo nessuno li mostra.",
+ "missione": "op5-m3",
+ "voci": {
+  "capo": {
+   "chi": "Il maggiore che guida i dodici B-25 del 90th",
+   "tono": "uomo di ventisei anni, asciutto; ha provato questo attacco per settimane contro un relitto e parla come a un'esercitazione",
+   "canale": "radio d'aereo, due motori sotto la voce"
+  },
+  "tre": {
+   "nome": {
+    "en": "THREE",
+    "it": "TRE",
+    "es": "TRES",
+    "fr": "TROIS",
+    "de": "DREI",
+    "ja": "3番機",
+    "pt": "TRÊS"
+   },
+   "chi": "Il Tre, che vola a sinistra",
+   "tono": "uomo di ventiquattro anni, entusiasta finché guarda le navi, poi sempre meno",
+   "canale": "radio d'aereo, disturbi"
+  },
+  "secondo": {
+   "nome": {
+    "en": "COPILOT",
+    "it": "SECONDO PILOTA",
+    "es": "COPILOTO",
+    "fr": "COPILOTE",
+    "de": "KOPILOT",
+    "ja": "コパイロット",
+    "pt": "COPILOTO"
+   },
+   "chi": "Il secondo pilota, seduto accanto: chiama la quota, la distanza e il momento",
+   "tono": "uomo di ventitré anni, preciso; quando dice «ora» è un colpo di frusta",
+   "canale": "interfono: vicino, niente fruscio di radio, due motori sotto"
+  },
+  "mitragliere": {
+   "chi": "Il mitragliere della torretta: è l'unico che vede che cosa hanno fatto le bombe",
+   "tono": "uomo di vent'anni, voce giovane; racconta ciò che vede e alla fine vorrebbe non averlo visto",
+   "canale": "interfono: vicino, vento forte"
+  },
+  "beau": {
+   "nome": {
+    "en": "BEAU LEAD",
+    "it": "CAPO DEI BEAUFIGHTER",
+    "es": "LÍDER BEAUFIGHTER",
+    "fr": "LEADER BEAUFIGHTER",
+    "de": "BEAUFIGHTER-FÜHRER",
+    "ja": "ボーファイター隊長",
+    "pt": "LÍDER BEAUFIGHTER"
+   },
+   "chi": "L'australiano che guida i Beaufighter, appena uscito dalla passata",
+   "tono": "uomo di trent'anni, australiano, senza fiato e contento di essere vivo",
+   "canale": "radio d'aereo, disturbi, motori che si allontanano"
+  },
+  "p38": {
+   "nome": {
+    "en": "P-38 LEAD",
+    "it": "CAPO DEI P-38",
+    "es": "LÍDER P-38",
+    "fr": "LEADER P-38",
+    "de": "P-38-FÜHRER",
+    "ja": "P-38隊長",
+    "pt": "LÍDER P-38"
+   },
+   "chi": "Chi guida i P-38 di copertura",
+   "tono": "uomo di venticinque anni, svelto, occupato",
+   "canale": "radio d'aereo da lontano, respiro nella maschera"
+  }
+ },
+ "testi": {
+  "op5-m3.titolo": {
+   "en": "BISMARCK SEA STRAFERS",
+   "it": "Il Mare di Bismarck"
+  },
+  "op5-m3.luogo": {
+   "en": "Huon Gulf, New Guinea, March 3, 1943. Ten in the morning",
+   "it": "Golfo di Huon, Nuova Guinea, 3 marzo 1943. Le dieci del mattino"
+  },
+  "op5-m3.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "The convoy is carrying a division to Lae.",
+     "it": "Il convoglio porta una divisione a Lae."
+    },
+    {
+     "en": "Your B-25 has guns in the nose, and bombs that wait before they go off.",
+     "it": "Il tuo B-25 ha le mitragliatrici nel muso, e bombe che aspettano prima di scoppiare."
+    },
+    {
+     "en": "The Australian Beaufighters go first, for the ships' guns.",
+     "it": "Prima passano i Beaufighter australiani, sui cannoni delle navi."
+    },
+    {
+     "en": "Then you: almost on the water, sweep the deck, let go four hundred yards out.",
+     "it": "Poi tocca a te: quasi sull'acqua, spazza il ponte, sgancia a quattrocento metri."
+    },
+    {
+     "en": "The bomb skips and hits the side. You go over the masts.",
+     "it": "La bomba rimbalza e prende il fianco. Tu salti gli alberi."
+    }
+   ]
+  },
+  "op5-m3.debriefing.vittoria": {
+   "voce": "mitragliere",
+   "frasi": [
+    {
+     "en": "Fifteen minutes. We spent weeks learning it, and it took fifteen minutes.",
+     "it": "Quindici minuti. Ci abbiamo messo settimane a impararlo, ed è durato quindici minuti."
+    },
+    {
+     "en": "Everybody wants to know how many ships.",
+     "it": "Tutti vogliono sapere quante navi."
+    },
+    {
+     "en": "Nobody asks how many men were on them.",
+     "it": "Nessuno chiede quanti uomini c'erano sopra."
+    }
+   ]
+  },
+  "op5-m3.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "They got through, Two. Some of them.",
+     "it": "Sono passati, Due. Qualcuno è passato."
+    },
+    {
+     "en": "Lower, and closer. Don't let go until you can count the portholes.",
+     "it": "Più basso e più vicino. Non mollare finché non riesci a contare gli oblò."
+    },
+    {
+     "en": "Then pull, because those masts are real.",
+     "it": "Poi tira, perché quegli alberi sono veri."
+    }
+   ]
+  },
+  "op5-m3.obiettivo.mercantili": {
+   "en": "Sink two transports",
+   "it": "Affondare due trasporti."
+  },
+  "op5-m3.obiettivo.in_mezzo": {
+   "en": "Sink the destroyer in the way, or go around",
+   "it": "Affonda il cacciatorpediniere in mezzo, o giragli intorno"
+  },
+  "op5-m3.obiettivo.benzina": {
+   "en": "No bombs left: set the gasoline ship on fire",
+   "it": "Bombe finite: incendia la nave della benzina"
+  },
+  "op5-m3.stella.1": {
+   "en": "Two transports sunk",
+   "it": "Due trasporti affondati"
+  },
+  "op5-m3.stella.2": {
+   "en": "Two skip hits in a row",
+   "it": "Due centri a rimbalzo di seguito"
+  },
+  "op5-m3.stella.3": {
+   "en": "Sink a destroyer too",
+   "it": "Affondare anche un cacciatorpediniere"
+  },
+  "op5-m3.radio.spazzato": {
+   "voce": "beau",
+   "en": "Beaufighters coming out. We've swept their decks for you. All yours, Mitchells.",
+   "it": "Beaufighter in uscita. I ponti ve li abbiamo spazzati. Adesso tocca a voi, Mitchell."
+  },
+  "op5-m3.radio.in_linea": {
+   "voce": "capo",
+   "en": "Thank you, Beaus. Ninetieth, side by side now. Down on the water.",
+   "it": "Grazie, Beau. Novantesimo, uno accanto all'altro. Giù sull'acqua."
+  },
+  "op5-m3.radio.la_tua": {
+   "voce": "capo",
+   "en": "Two, the big one in front is yours. In the side, and she'll take two.",
+   "it": "Due, la grossa davanti è tua. Nel fianco, e ce ne vorranno due."
+  },
+  "op5-m3.radio.piu_basso_1": {
+   "voce": "secondo",
+   "en": "Lower. From up here a bomb just sinks.",
+   "it": "Più basso. Da quassù la bomba va a fondo e basta."
+  },
+  "op5-m3.radio.piu_basso_2": {
+   "voce": "secondo",
+   "en": "Too high. Get her down on the water.",
+   "it": "Troppo alti. Portalo giù sull'acqua."
+  },
+  "op5-m3.radio.raso": {
+   "voce": "secondo",
+   "en": "That's it. Hold it there. I can taste the salt.",
+   "it": "Così. Tienilo qui. Sento il sale in bocca."
+  },
+  "op5-m3.radio.fortezze": {
+   "voce": "mitragliere",
+   "en": "B-17s, way up. Look at that sea jump.",
+   "it": "Le Fortezze, lassù in alto. Guarda come salta il mare."
+  },
+  "op5-m3.radio.spazza": {
+   "voce": "secondo",
+   "en": "They're shooting. Guns! Sweep the deck, keep their heads down!",
+   "it": "Sparano. Le armi! Spazza il ponte, falli stare giù!"
+  },
+  "op5-m3.radio.ora_1": {
+   "voce": "secondo",
+   "en": "Now! Let it go!",
+   "it": "Ora! Mollala!"
+  },
+  "op5-m3.radio.ora_2": {
+   "voce": "secondo",
+   "en": "Drop! Now!",
+   "it": "Sgancia! Ora!"
+  },
+  "op5-m3.radio.ora_3": {
+   "voce": "secondo",
+   "en": "Now!",
+   "it": "Ora!"
+  },
+  "op5-m3.radio.tacciono": {
+   "voce": "secondo",
+   "en": "Their guns have stopped.",
+   "it": "I loro cannoni tacciono."
+  },
+  "op5-m3.radio.alberi_1": {
+   "voce": "secondo",
+   "en": "It skipped! Pull up! The masts!",
+   "it": "È rimbalzata! Tira su! Gli alberi!"
+  },
+  "op5-m3.radio.alberi_2": {
+   "voce": "secondo",
+   "en": "She's in! Up, up!",
+   "it": "È dentro! Su, su!"
+  },
+  "op5-m3.radio.a_segno": {
+   "voce": "mitragliere",
+   "en": "It went off under her! She's slowing down, but she's still floating!",
+   "it": "È scoppiata sotto! Rallenta, ma galleggia ancora!"
+  },
+  "op5-m3.radio.diretta": {
+   "voce": "secondo",
+   "en": "Straight in, too close! Pull up, the masts!",
+   "it": "Dentro dritta, troppo vicino! Tira su, gli alberi!"
+  },
+  "op5-m3.radio.in_alto": {
+   "voce": "mitragliere",
+   "en": "It went off high up. She's hurt, but she's still floating.",
+   "it": "È scoppiata in alto. È ferita, ma galleggia ancora."
+  },
+  "op5-m3.radio.in_mare_1": {
+   "voce": "mitragliere",
+   "en": "Into the sea. Too far out, or too high.",
+   "it": "In mare. Troppo lontano, o troppo alti."
+  },
+  "op5-m3.radio.in_mare_2": {
+   "voce": "mitragliere",
+   "en": "That one sank too. Closer, and lower.",
+   "it": "È andata a fondo anche questa. Più vicino, e più bassi."
+  },
+  "op5-m3.radio.prima_giu": {
+   "voce": "tre",
+   "en": "She's rolling over! That's one for Two!",
+   "it": "Si sta rovesciando! E una per il Due!"
+  },
+  "op5-m3.radio.arashio_presa": {
+   "voce": "tre",
+   "en": "The skipper hit a destroyer! Right under the bridge!",
+   "it": "Il capo ha preso un cacciatorpediniere! Proprio sotto la plancia!"
+  },
+  "op5-m3.radio.urto": {
+   "voce": "secondo",
+   "en": "Nobody's steering her! She's run into her own transport!",
+   "it": "Non la governa più nessuno! È finita addosso al suo mercantile!"
+  },
+  "op5-m3.radio.gira": {
+   "voce": "capo",
+   "en": "Come around wide, Two. Get your distance back, then in again.",
+   "it": "Gira largo, Due. Riprendi distanza, poi di nuovo dentro."
+  },
+  "op5-m3.radio.zero": {
+   "voce": "mitragliere",
+   "en": "Fighters, up high! A lot of fighters!",
+   "it": "Caccia, in alto! Tanti caccia!"
+  },
+  "op5-m3.radio.coperti": {
+   "voce": "p38",
+   "en": "Mitchells, the P-38s are on them. You stay down there.",
+   "it": "Mitchell, ci sono sopra i P-38. Voi restate giù."
+  },
+  "op5-m3.radio.di_traverso": {
+   "voce": "capo",
+   "en": "Destroyer cutting across to cover them. Sink her, or go around.",
+   "it": "Un cacciatorpediniere si mette in mezzo. Affondalo, o giragli intorno."
+  },
+  "op5-m3.radio.allinea": {
+   "voce": "secondo",
+   "en": "Take her from the side. That way you've got the whole ship to hit.",
+   "it": "Prendila di fianco. Così hai tutta la nave da colpire."
+  },
+  "op5-m3.radio.passati": {
+   "voce": "mitragliere",
+   "en": "Two got through! Behind us! I'm on them!",
+   "it": "Due sono passati! Dietro di noi! Ci penso io!"
+  },
+  "op5-m3.radio.sotto": {
+   "voce": "capo",
+   "en": "Stay on the water, Two. They can't get underneath you.",
+   "it": "Resta sull'acqua, Due. Da sotto non ti prendono."
+  },
+  "op5-m3.radio.via_da_noi": {
+   "voce": "mitragliere",
+   "en": "They're off us. Go on, do your work.",
+   "it": "Non ci sono più addosso. Vai, fai il tuo lavoro."
+  },
+  "op5-m3.radio.quante": {
+   "voce": "mitragliere",
+   "en": "I count four of them burning. There are still some moving.",
+   "it": "Ne conto quattro che bruciano. Qualcuna si muove ancora."
+  },
+  "op5-m3.radio.sbrigati_2": {
+   "voce": "tre",
+   "en": "What's left of them is turning north, Two.",
+   "it": "Quelle che restano girano verso nord, Due."
+  },
+  "op5-m3.radio.sbrigati_1": {
+   "voce": "capo",
+   "en": "We can't stay much longer, Two. Finish it.",
+   "it": "Non possiamo restare ancora molto, Due. Finiamola."
+  },
+  "op5-m3.radio.ultima": {
+   "voce": "capo",
+   "en": "Last run, Two. After this one we go home.",
+   "it": "Ultimo passaggio, Due. Dopo questo si torna."
+  },
+  "op5-m3.radio.solo_armi": {
+   "voce": "secondo",
+   "en": "That was the last bomb. The small one carries gasoline. Use the guns!",
+   "it": "Era l'ultima bomba. La nave piccola porta benzina. Usa le armi!"
+  },
+  "op5-m3.radio.benzina": {
+   "voce": "mitragliere",
+   "en": "That was gasoline. All of it.",
+   "it": "Era benzina. Tutta."
+  },
+  "op5-m3.radio.a_mani_vuote": {
+   "voce": "capo",
+   "en": "You're out of bombs, Two. Nothing more we can do here.",
+   "it": "Hai finito le bombe, Due. Qui non possiamo fare altro."
+  },
+  "op5-m3.radio.due_giu": {
+   "voce": "capo",
+   "en": "That's two transports. That's what we came for.",
+   "it": "E sono due trasporti. Eravamo qui per questo."
+  },
+  "op5-m3.radio.ne_resta": {
+   "voce": "secondo",
+   "en": "We've still got a bomb. The destroyer?",
+   "it": "Ci resta una bomba. Il cacciatorpediniere?"
+  },
+  "op5-m3.radio.basta": {
+   "voce": "capo",
+   "en": "Ninetieth, that's enough. South, stay low, we're going home.",
+   "it": "Novantesimo, basta così. A sud, bassi, si torna a casa."
+  },
+  "op5-m3.radio.in_acqua": {
+   "voce": "mitragliere",
+   "en": "There are men in the water. A lot of men.",
+   "it": "Ci sono uomini in acqua. Tanti uomini."
+  },
+  "op5-m3.radio.guarda_il_cielo": {
+   "voce": "secondo",
+   "en": "I know. You watch the sky.",
+   "it": "Lo so. Tu guarda il cielo."
+  },
+  "op5-m3.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the convoy's back here. Come around.",
+   "it": "Due, il convoglio è da questa parte. Torna indietro."
+  },
+  "op5-m3.radio.giocatore_giu": {
+   "voce": "tre",
+   "en": "Two's in the water! Two's gone in!",
+   "it": "Il Due è in acqua! È finito in mare!"
+  },
+  "op5-m3.fine.vittoria": {
+   "en": "Two transports sunk",
+   "it": "Due trasporti affondati"
+  },
+  "op5-m3.fine.sconfitta": {
+   "en": "The convoy held together",
+   "it": "Il convoglio ha tenuto"
+  },
+  "op5-m3.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-m3.storia": {
+   "en": "All 8 transports and 4 of the 8 destroyers were sunk by March 4. Only a small part of the soldiers reached Lae. In the days that followed, Allied aircraft and torpedo boats machine-gunned rafts and lifeboats to keep the survivors from reaching land: a hard page, which marked many crews.",
+   "it": "Tutti gli 8 trasporti e 4 degli 8 cacciatorpediniere furono affondati entro il 4 marzo. A Lae arrivò una piccola parte dei soldati. Nei giorni seguenti aerei e motosiluranti alleati mitragliarono zattere e scialuppe per impedire ai superstiti di raggiungere terra: una pagina dura, che segnò molti equipaggi."
+  }
+ }
+}
