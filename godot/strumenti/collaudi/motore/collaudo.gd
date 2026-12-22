@@ -13,6 +13,7 @@ const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", 
 const FOTOGRAMMI_SOFTWARE: int = 6
 const BLOCCO: float = 100.0             ## ms: un fotogramma così si vede come uno scatto
 const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
+const LIMITE_APERTURA: int = 600        ## secondi: di più, la schermata d'attesa non finisce mai
 const FOTOGRAMMI_LENTI: int = 1       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
 var _piano: Dictionary = {}
@@ -167,6 +168,8 @@ func _giro(formato: String) -> void:
 		"dispositivo": _dispositivo(), "avvio_ms": Time.get_ticks_msec(), "tappe": [], "errori": [], "avvisi": [],
 	}
 	_salva(formato)
+	if _giri == 1:
+		await _aperto()
 	for t: Dictionary in _piano["tappe"]:
 		if t.has("formati") and not (t["formati"] as Array).has(formato):
 			continue
@@ -175,6 +178,22 @@ func _giro(formato: String) -> void:
 	_controlla_profilo(formato)
 	_rapporto["finito"] = true
 	_salva(formato)
+
+
+## "attesa_di": il nodo che copre il gioco mentre si apre. Finché c'è, foto e misure sarebbero sue, e quando finisce il gioco cambia scena sotto la
+## tappa in corso (22/12: volo tolto a metà della foto, shader e triangoli della preparazione contati come del gioco)
+func _aperto() -> void:
+	var chi: String = _piano.get("attesa_di", "")
+	if chi == "":
+		return
+	var inizio: int = Time.get_ticks_msec()
+	while get_tree().current_scene == null or get_tree().current_scene.get_node_or_null(NodePath(chi)) != null:
+		if Time.get_ticks_msec() - inizio > LIMITE_APERTURA * 1000:
+			push_error("collaudo: dopo %d s «%s» copre ancora il gioco" % [LIMITE_APERTURA, chi])
+			return
+		await get_tree().process_frame
+	_rapporto["attesa_ms"] = Time.get_ticks_msec() - inizio
+	print("COLLAUDO ATTESA «%s» finita in %.1f s" % [chi, _rapporto["attesa_ms"] / 1000.0])
 
 
 func _tappa(t: Dictionary, formato: String) -> void:

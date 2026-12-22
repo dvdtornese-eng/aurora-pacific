@@ -9,7 +9,7 @@ godot/strumenti/effetti/trailer.sh --res 1080x1920 --fogli CARTELLA2     # telef
 python3 godot/strumenti/effetti/trailer_foglio.py CARTELLA CARTELLA2 foglio.jpg
 ```
 Restano i fotogrammi (`fotogrammi/fNNNN.jpg`, 60 al secondo), `trailer-RES.mp4` e i fogli per guardarli tutti. Se il giro si ferma si rilancia
-uguale e riprende. Per rifare una ripresa si cancellano i suoi fotogrammi. Senza scheda grafica un fotogramma 1280×720 costa 4-5 secondi.
+uguale e riprende. Si disegna un sedicesimo in più e si ritaglia il centro (`--ritaglio`): ai bordi le nuvole appena entrate hanno la grana. Per rifare una ripresa si cancellano i suoi fotogrammi. Senza scheda grafica un fotogramma 1280×720 costa 4-5 secondi.
 Con una scheda grafica va anche Movie Maker: `SCENA=res://effetti/trailer/trailer.tscn strumenti/mondo/scatta.sh --res 1920x1080 --passo 60 --uscita film.avi`.
 
 Per provare in fretta, `effetti/trailer/trailer.tscn` con: `--racconta` (niente immagini: dove sta ogni aereo nel quadro, rollio, g, quota),

@@ -1,0 +1,78 @@
+{
+ "id": "huon",
+ "nome": "Golfo di Huon e Finschhafen, marzo 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -81920.0,
+  -81920.0,
+  163840.0,
+  163840.0
+ ],
+ "passo": 80.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 4200.0,
+ "file": "huon.bin",
+ "origine": {
+  "lat": -7.0,
+  "lon": 148.2
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [],
+ "punti": {
+  "convoglio": [
+   7400.0,
+   0.0,
+   -7400.0
+  ],
+  "cacciatorpediniere": [
+   15000.0,
+   0.0,
+   4000.0
+  ],
+  "arrivo_bassi": [
+   2000.0,
+   0.0,
+   26000.0
+  ],
+  "arrivo_alti": [
+   -8000.0,
+   0.0,
+   22000.0
+  ],
+  "rotta_lae": [
+   -28000.0,
+   0.0,
+   -4000.0
+  ],
+  "tami": [
+   -32100.0,
+   0.0,
+   -26900.0
+  ],
+  "capo_cretin": [
+   -39500.0,
+   23.0,
+   -38500.0
+  ],
+  "finschhafen": [
+   -38900.0,
+   26.6,
+   -44600.0
+  ],
+  "rientro_rabaul": [
+   28000.0,
+   0.0,
+   -24000.0
+  ]
+ },
+ "strade": {},
+ "da_verificare": [
+  "punto del convoglio alle 10: qui fra i posti in cui affondarono i trasporti e i cacciatorpediniere",
+  "villaggi, palmeti e prati disegnati a mano",
+  "le coste inventate ai bordi della mappa"
+ ]
+}

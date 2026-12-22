@@ -21,6 +21,20 @@ func prova_rotta_e_nodi() -> void:
 	verifica(b.navi.size() == 1 and b.cerca("nave_1") == n, "i filmati la trovano come nave_1")
 
 
+## compito «naviga» con una rotta nuova: la nave mitragliata vira e se ne va, l'idrovolante di classe sua tiene la rotta (op7-m4)
+func prova_rotta_nuova_dalla_missione() -> void:
+	var b: Battaglia = _apri(_missione([], {"navi": [_nave("x", "fubuki", "cacciatorpediniere", [0, 0, 6000], 215, 34), _nave("kf", "os2u", "idrovolante", [3000, 0, 6000], 14, 25)]}))
+	var n: Nave = b.per_nave[&"x"]
+	b.ordina(&"x", {"tipo": "naviga", "schiva_m": 0, "rotta": 60.0})
+	b.ordina(&"kf", {"tipo": "naviga", "schiva_m": 0})
+	_vola(b, 10.0)
+	verifica(absf(angle_difference(n.rotta, deg_to_rad(215.0))) < deg_to_rad(60.0), "vira con il timone, non di colpo")
+	_vola(b, 110.0)
+	vicino(angle_difference(n.rotta, deg_to_rad(60.0)), 0.0, 0.06, "e arriva sulla rotta che la missione le ha dato")
+	vicino(n.nodi, 34.0, 2.0, "senza cambiare andatura")
+	vicino(angle_difference(b.per_nave[&"kf"].rotta, deg_to_rad(14.0)), 0.0, 0.02, "senza una rotta nuova tiene la sua")
+
+
 ## azione «nodi»: il trasporto si ferma dopo i colpi e resta lì (op4-m4, op4-g2)
 func prova_si_ferma_a_comando() -> void:
 	var ferma: Array = [{"tipo": "colpisci", "bersaglio": "x", "colpi": 1}, {"tipo": "nodi", "nave": "x", "nodi": 0}]
