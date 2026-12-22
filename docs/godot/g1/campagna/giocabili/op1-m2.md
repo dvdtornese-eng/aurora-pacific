@@ -92,8 +92,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:05 |  | due: «Lunedì avevamo dodici aerei. Dodici. Ti ricordi?» |
 | 3:10 |  | capo: «Uno per uno.» |
 | 3:16 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
-| 3:41 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
-| 3:47 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
+| 3:36 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
+| 3:42 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
 | 3:58 |  | due: «Vedo del bianco. È la risacca?» |
 | 4:11 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
 | 4:11 | obiettivo riuscito: porta_due |  |
