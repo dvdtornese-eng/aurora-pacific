@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "eccolo", "fai": "vai", "dove": "a_sud", "quota": 1300, "piano": true},
+  {"dopo": "eccolo", "finche": "addosso", "alt": "racconta", "fai": "vai", "dove": "ricognitore", "quota": 1200},
+  {"dopo": "addosso", "finche": "racconta", "fai": "posto", "chi": "ricognitore", "scarto": [-280, 0, 10]},
+  {"dopo": "da_sud", "finche": "silenzio", "fai": "caccia", "chi": ["sud", "ovest"], "bassa": 25},
+  {"dopo": "ancora", "finche": "benzina", "fai": "caccia", "chi": ["sole", "prua"], "bassa": 25},
+  {"dopo": "nessun_ponte", "fai": "vai", "dove": "luzon", "quota": 900},
+  {"fai": "vai", "dove": "zuikaku", "quota": 700}
+ ]
+}

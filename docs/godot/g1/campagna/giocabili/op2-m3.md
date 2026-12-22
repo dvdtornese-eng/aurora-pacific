@@ -41,7 +41,7 @@
 | kako | incrociatore | -2900, 2100 | 355 | 18 |
 | sazanami | cacciatorpediniere | 900, 1200 | 355 | 20 |
 
-Finché manca il modello giusto: `tbd` usa `tbf`, `a5m` usa `a6m`, `shoho` usa `soryu`, `aoba` usa `fubuki`, `kinugasa` usa `fubuki`, `furutaka` usa `fubuki`, `kako` usa `fubuki`, `sazanami` usa `fubuki`.
+Finché manca il modello giusto: `tbd` usa `tbf`, `a5m` usa `a6m`, `aoba` usa `mogami`, `kinugasa` usa `mogami`, `furutaka` usa `mogami`, `kako` usa `mogami`, `sazanami` usa `fubuki`.
 
 ## Come va, secondo per secondo
 
@@ -129,6 +129,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | bravo | vittoria | 6:02 | 5 | 83% | 3 |
 | sprecone | sconfitta | 4:34 | 2 | 72% | 0 |
 | solo_la_grossa | vittoria | 6:07 | 0 | 78% | 1 |
+| ne_tiene_una | vittoria | 5:57 | 0 | 78% | 3 |
 | lento | sconfitta | 5:30 | 0 | 89% | 0 |
 | abbattuto | sconfitta | 2:11 | 0 | 0% | 0 |
 

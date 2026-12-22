@@ -1,8 +1,12 @@
 {
  "risorse": [
-  {"file": "a_segno1.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
-  {"file": "a_segno2.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
-  {"file": "abbattuto.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
+  {"file": "a_segno1.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS + https://archive.org/details/Red_Library_Crashes", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "a_segno2.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS + https://archive.org/details/Red_Library_Crashes", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "a_segno3.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS + https://archive.org/details/Red_Library_Crashes", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "a_segno4.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS + https://archive.org/details/Red_Library_Crashes", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "a_segno5.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS + https://archive.org/details/Red_Library_Crashes", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "abbattuto1.ogg", "origine": "https://archive.org/details/Red_Library_Crashes + https://archive.org/details/SSE_Library_EXPLOSIONS + https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "abbattuto2.ogg", "origine": "https://archive.org/details/Red_Library_Crashes + https://archive.org/details/SSE_Library_EXPLOSIONS + https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "acqua1.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "acqua2.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "acqua3.ogg", "origine": "https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},

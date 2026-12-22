@@ -40,7 +40,7 @@
 | phelps | cacciatorpediniere | 1720, 1205 | 125 | 25 |
 | morris | cacciatorpediniere | -1230, -860 | 125 | 25 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `lexington` usa `yorktown`, `neworleans` usa `minneapolis`, `phelps` usa `fletcher`, `morris` usa `fletcher`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `neworleans` usa `minneapolis`, `phelps` usa `fletcher`, `morris` usa `fletcher`.
 
 ## Come va, secondo per secondo
 
@@ -70,17 +70,17 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:07 |  | io: «Si dividono. Tre vanno dritti alla nave, e quelli sono miei.» |
 | 1:14 |  | io: «In basso: bombardieri. Li usano come caccia, e aspettano noi.» |
 | 1:21 |  | io: «Sono in coda ai nostri. Se non scendo, li prendono uno alla volta.» |
-| 1:34 |  | io: «Si girano contro di me. Questi non scappano.» |
+| 1:31 |  | io: «Si girano contro di me. Questi non scappano.» |
 | 1:34 | cade bassi (giocatore) |  |
+| 1:40 |  | io: «Non restare qui a girare. Torna dai nostri.» |
 | 1:42 | entra stretti |  |
-| 1:43 |  | io: «Non restare qui a girare. Torna dai nostri.» |
+| 1:45 |  | io: «Altri due, dall'alto. E le navi hanno cominciato a sparare.» |
 | 1:45 | comincia la fase ultimo_tratto |  |
 | 1:46 | cade kate2 (copione) |  |
-| 1:48 |  | io: «Altri due, dall'alto. E le navi hanno cominciato a sparare.» |
-| 1:52 |  | io: «Dall'altra parte cade uno di quelli del capo. Gliene restano due.» |
-| 1:58 | comincia la fase ultimi_secondi |  |
-| 2:01 |  | io: «Anche questi. Ancora pochi secondi. Dritti, dritti.» |
+| 1:50 |  | io: «Dall'altra parte cade uno di quelli del capo. Gliene restano due.» |
+| 1:56 |  | io: «Anche questi. Ancora pochi secondi. Dritti, dritti.» |
 | 2:01 | cade stretti (giocatore) |  |
+| 2:21 | cade stretti (giocatore) |  |
 | 2:21 |  | io: «Hanno lanciato! Adesso possono virare.» |
 | 2:21 | comincia la fase siluri |  |
 | 2:21 | punto di ripresa |  |
@@ -96,7 +96,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:04 | obiettivo riuscito: ritorno |  |
 | 3:07 | nave colpita lexington (kate1) |  |
 | 3:07 | nave colpita lexington (kate1) |  |
-| 3:07 |  | io: «Una colonna d'acqua, più alta della nave.» |
+| 3:08 |  | io: «Una colonna d'acqua, più alta della nave.» |
 | 3:10 | cade inseguitori (giocatore) |  |
 | 3:30 |  | io: «Dietro non c'è più nessuno. Li conto: sono meno di stamattina.» |
 | 3:30 | cade inseguitori (giocatore) |  |
@@ -109,12 +109,12 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 2:02 | 0 | 100% | 0 |
+| fermo | sconfitta | 2:12 | 0 | 100% | 0 |
 | scarso | vittoria | 4:10 | 1 | 36% | 2 |
-| medio | vittoria | 3:46 | 5 | 57% | 3 |
+| medio | vittoria | 3:46 | 6 | 56% | 3 |
 | bravo | vittoria | 3:34 | 6 | 74% | 3 |
 | duellante | sconfitta | 2:30 | 0 | 78% | 0 |
-| abbattuto | sconfitta | 1:52 | 2 | 0% | 0 |
+| abbattuto | sconfitta | 1:49 | 2 | 0% | 0 |
 
 ## Che cosa è storico
 
