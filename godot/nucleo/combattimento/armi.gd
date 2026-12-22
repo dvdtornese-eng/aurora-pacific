@@ -6,8 +6,8 @@ extends RefCounted
 const CARTELLA: String = "res://dati/armi/"
 const PATH_TIRO: String = "res://dati/volo/tiro.json"
 ## i mitraglieri: errore fermo (rad) e secondi di ritardo con cui la canna rincorre chi passa. Numeri di gioco [DA VERIFICARE]
-const MIRA_MITRAGLIERE: float = 0.015
-const RITARDO_MITRAGLIERE: float = 0.18
+const MIRA_MITRAGLIERE: float = 0.024
+const RITARDO_MITRAGLIERE: float = 0.32
 const ERRORE_MANO: Array[float] = [1.5, 1.1, 0.85, 0.7]   ## per esperienza dell'equipaggio
 
 
