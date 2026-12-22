@@ -26,10 +26,10 @@
  ],
  "bersagli": [],
  "contraerea": [],
- "segna": [{"cosa": "affamato", "dopo": "pranzo", "fino": "piccolo"}, {"cosa": "idro", "dopo": "pranzo", "fino": "quattro_motori"}],
+ "segna": [{"cosa": "affamato", "dopo": "pranzo", "fino": "piccolo", "nascosto": true}, {"cosa": "idro", "dopo": "pranzo", "fino": "quattro_motori", "nascosto": true}],
  "obiettivi": [
-  {"id": "amico", "genere": "dinamico", "testo": "op2-s2.obiettivo.amico", "segna": ["amico"], "quando": {"tipo": "dopo", "innesco": "vai_a_vedere", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "riconosciuto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sparo_io", "secondi": 0}, {"tipo": "dopo", "innesco": "cessa", "secondi": 0}]}},
-  {"id": "idro", "genere": "principale", "testo": "op2-s2.obiettivo.idro", "segna": ["idro"], "quando": {"tipo": "dopo", "innesco": "quattro_motori", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "dieci_puntini", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "perso", "secondi": 3}}
+  {"id": "amico", "genere": "dinamico", "testo": "op2-s2.obiettivo.amico", "segna": [{"cosa": "amico", "nascosto": true}], "quando": {"tipo": "dopo", "innesco": "vai_a_vedere", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "riconosciuto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sparo_io", "secondi": 0}, {"tipo": "dopo", "innesco": "cessa", "secondi": 0}]}},
+  {"id": "idro", "genere": "principale", "testo": "op2-s2.obiettivo.idro", "segna": [{"cosa": "idro", "nascosto": true}], "quando": {"tipo": "dopo", "innesco": "quattro_motori", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "dieci_puntini", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "perso", "secondi": 3}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "idro", "stato": "riuscito"}, "attesa_s": 7},

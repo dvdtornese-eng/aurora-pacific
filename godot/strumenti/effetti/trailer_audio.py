@@ -93,6 +93,18 @@ def soffio(lungo, centro, largo, hz=1400.0):
     return x / np.abs(x).max() * np.exp(-0.5 * ((t - centro) / largo) ** 2).astype(np.float32)
 
 
+def tuono(lungo=2.4):
+    """Un fulmine vicino: lo strappo secco, poi il rotolare basso che va e viene."""
+    t = np.arange(int(lungo * SR)) / SR
+    rumore = CASO.normal(0, 1, len(t)).astype(np.float32)
+    strappo = (rumore - passa_basso(rumore, 900.0)) * np.exp(-t * 16) * (1 + 0.8 * np.sign(np.sin(2 * np.pi * 27 * t)))
+    rotola = passa_basso(CASO.normal(0, 1, len(t)).astype(np.float32), 110.0)
+    onda = passa_basso(np.abs(CASO.normal(0, 1, len(t))).astype(np.float32), 5.0)
+    rotola = rotola / np.abs(rotola).max() * (0.4 + onda / onda.max()) * (1 - np.exp(-t * 40)) * np.exp(-t * 1.5)
+    x = 0.35 * strappo / np.abs(strappo).max() + rotola / np.abs(rotola).max()
+    return bordi((x / np.abs(x).max()).astype(np.float32), 0.001, 0.3)
+
+
 def sale(lungo):
     """Il fiato che cresce prima di uno stacco forte."""
     t = np.linspace(0, 1, int(lungo * SR))
@@ -183,6 +195,14 @@ def fatti(pista, forti, r):
             pista.metti(suono("esplosione2"), t - 0.03, 1.3, lato)
             pista.metti(colpo_basso(70, 28, 1.1), t, 1.2)
             forti.append((t, t + 0.7, 0.6))
+        elif cosa == "SILURO_A_SEGNO":
+            pista.metti(suono("siluro"), t + dopo * 0.3, 1.3, lato)
+            pista.metti(suono("esplosione1"), t + dopo * 0.3, 0.9, lato)
+            pista.metti(suono("tuffo_grande"), t + 0.25, 0.8, lato)
+            pista.metti(colpo_basso(66, 26, 1.3), t, 1.4)
+            forti.append((t, t + 1.0, 0.6))
+        elif cosa == "SILURO_IN_ACQUA":
+            pista.metti(suono("tuffo_grande"), t, 0.6 * vicinanza(d, 60.0), lato)
         elif cosa == "SCOPPIO_FLAK" and t - ultimo.get(cosa, -9) > 0.11 and e["t"] > -0.2:
             pista.metti(suono("flak1" if k % 2 else "flak2"), t + dopo, 0.75 * vicinanza(d, 130.0), lato)
             ultimo[cosa] = t
@@ -205,6 +225,8 @@ def fatti(pista, forti, r):
         nome, quando, forza = s["suono"], da + float(s["t"]), float(s.get("forza", 1.0))
         if nome == "colpo":
             pista.metti(colpo_basso(60, 32, 0.9), quando, forza)
+        elif nome == "tuono":
+            pista.metti(tuono(), quando, forza)
         elif nome == "sale":
             pista.metti(sale(float(s.get("lungo", 0.8))), quando, forza)
         else:
@@ -264,7 +286,7 @@ def main():
         piano = np.minimum(piano, 1 - quanto * dentro)
     motori.x *= np.minimum(1.0, 0.55 + 0.45 * piano)[:, None]
     tutto = musica * piano[:, None] + effetti.x * EFFETTI + motori.x * MOTORI
-    n = int(FINE_NERO * SR)
+    n = int(float(d.get("sfuma", FINE_NERO)) * SR)
     tutto[-n:] *= (np.linspace(1, 0, n) ** 1.5)[:, None]
     # si porta al volume giusto, si smussano i picchi, si rimisura: due giri bastano
     guadagno = 1.0

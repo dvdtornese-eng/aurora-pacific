@@ -50,10 +50,10 @@
    "compito": { "tipo": "silura", "bersagli": ["kaga"], "aerei_per_bersaglio": 3, "separa_a_m": 2600, "uscita": "midway" } },
 
   { "id": "ultimi", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "vic", "esperienza": "novellino", "in_attesa": true,
-   "pos": [6600, 500, 3800], "rotta": 305, "velocita": 60, "carico": "siluro_mk13",
+   "pos": [800, 500, 700], "rotta": 340, "velocita": 60, "carico": "siluro_mk13",
    "compito": { "tipo": "silura", "bersagli": ["hiryu"], "aerei_per_bersaglio": 3, "separa_a_m": 2600, "uscita": "midway" } },
   { "id": "scorta", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 3, "formazione": "sezione", "esperienza": "veterano", "in_attesa": true,
-   "accanto": { "a": "ultimi", "scarto": [-300, 200, 700] }, "rotta": 305, "velocita": 90,
+   "accanto": { "a": "ultimi", "scarto": [-300, 200, 700] }, "rotta": 340, "velocita": 90,
    "compito": { "tipo": "scorta", "gruppo": "ultimi", "scarto": [-200, 150, 500], "ingaggia_m": 3500 } },
   { "id": "dall_alto", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 5, "formazione": "vic", "esperienza": "veterano", "in_attesa": true,
    "pos": [-7200, 4400, 1900], "rotta": 45, "velocita": 88, "carico": "bombe_500_100_100",

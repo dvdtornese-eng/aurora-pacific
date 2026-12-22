@@ -246,6 +246,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 
 	var riquadri: Array[Segno] = []
 	var fuori: Array = []
+	var ignoti: PackedVector3Array = []    # chi ha già il suo rombo sopra: il posto della missione non lo copre con l'anello
 	var segnetti: int = 0
 	var amici: int = 0
 	tutti.sort_custom(_piu_vicino)     # il posto va ai più vicini
@@ -281,6 +282,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.colore = AMBRA if mio_obiettivo else colore_nemico
 				s.alfa = 1.0 if mio_obiettivo else sfuma(d)
 			elif m.visto_come == &"ignoto":                  # sopra e non addosso: è proprio lui che si deve guardare per capire chi è
+				ignoti.append(m.pos)
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + SOPRA_CHI_NON_SI_SA))
 				s.lato = 10.0
 				s.colore = AMBRA
@@ -315,7 +317,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		s.dist = f[0]
 		s.colore = colore_nemico
 		s.lato = 1.25 if angoli.size() == 1 else 1.0
-	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale)
+	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale, ignoti)
 	_attenua()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
@@ -373,7 +375,7 @@ static func _gia_li(angoli: PackedFloat32Array, a: float) -> bool:
 ## il segno ambra sugli obiettivi: sopra quelli col riquadro (e sugli amici da coprire), e per i due più vicini fuori
 ## vista una freccia al bordo (se ancora si può). Lo stesso per i posti: un anello con la distanza
 func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, di_missione: Array, interi: PackedInt32Array, riquadri: Array[Segno],
-		principale: Mezzo) -> void:
+		principale: Mezzo, ignoti: PackedVector3Array) -> void:
 	var angoli: PackedFloat32Array = PackedFloat32Array()
 	var amici: int = 0
 	# col tocco, se uno da colpire (o da proteggere) si vede già, la freccia per gli altri della stessa specie è di troppo
@@ -404,6 +406,8 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 		var d: float = io.pos.distance_to(luoghi[i])
 		var s2: Vector2 = _schermo(camera, p) if not camera.is_position_behind(p) else Vector2.INF
 		if s2.is_finite() and dentro.has_point(s2):
+			if _segnato(ignoti, luoghi[i]):
+				continue
 			var s: Segno = _segno(Specie.LUOGO, PRIMO_LUOGO - i, s2)
 			s.lato = LATO_LUOGO
 			s.dist = d
@@ -412,6 +416,14 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 			riquadri.append(s)
 		else:
 			_fuori_vista(PRIMO_LUOGO - i, d, _verso(occhio, p), dentro, angoli)
+
+
+## in quel posto c'è uno sconosciuto che ha già il suo segno (il posto si rilegge qualche volta al secondo: basta che sia vicino)
+static func _segnato(ignoti: PackedVector3Array, posto: Vector3) -> bool:
+	for p: Vector3 in ignoti:
+		if p.distance_squared_to(posto) < 150.0 * 150.0:
+			return true
+	return false
 
 
 func _fuori_vista(id: int, d: float, angolo: float, dentro: Rect2, angoli: PackedFloat32Array) -> void:
