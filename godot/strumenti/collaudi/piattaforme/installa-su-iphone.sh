@@ -5,7 +5,7 @@
 #   installa-su-iphone.sh --prepara        esporta e compila tutto ciò che non chiede account né telefono: dopo, l'installazione dura poco
 #   installa-su-iphone.sh --lunga 30       come --prova, più 30 minuti di volo per vedere se il telefono si scalda
 # Serve, una volta sola: Xcode › Settings › Apple Accounts con il proprio account; sull'iPhone Impostazioni › Privacy e sicurezza ›
-# Modalità sviluppatore accesa; dopo la prima installazione Impostazioni › Generali › VPN e gestione dispositivo › «Autorizza».
+# Modalità sviluppatore accesa; dopo la prima installazione Impostazioni › Generali › VPN e gestione dispositivi › «Autorizza».
 # Non scrive da nessuna parte account, team o nomi dei telefoni.
 set -euo pipefail
 QUI="$(cd "$(dirname "$0")" && pwd)"; RADICE="$(cd "$QUI/../../../.." && pwd)"
@@ -32,7 +32,9 @@ import json, sys
 v = [d for d in json.load(open(sys.argv[1]))["result"]["devices"]
      if d["hardwareProperties"].get("platform") in ("iOS", "iPadOS") and d["hardwareProperties"].get("reality") == "physical"
      and d["connectionProperties"].get("tunnelState") != "unavailable"]
-print(v[0]["hardwareProperties"]["udid"], v[0]["hardwareProperties"]["deviceType"]) if v else print("- -")
+d = v[0] if v else {}
+manca = "accoppiare" if d.get("connectionProperties", {}).get("pairingState") == "unpaired" else "modalita" if d.get("deviceProperties", {}).get("developerModeStatus") == "disabled" else "niente"
+print(d["hardwareProperties"]["udid"], manca, d["hardwareProperties"]["deviceType"]) if v else print("- - -")
 P
 if [ $PREPARA = no ]; then
   if [ -z "${TEAM:-}" ]; then TEAM="$(defaults export com.apple.dt.Xcode - 2>/dev/null | python3 -c "$LEGGI_TEAM" 2>/dev/null || true)"; fi
@@ -42,9 +44,14 @@ if [ $PREPARA = no ]; then
   fi
   LISTA="$(mktemp)"; xcrun devicectl list devices --json-output "$LISTA" > /dev/null
   TELEFONO="$(python3 -c "$LEGGI_TELEFONI" "$LISTA")"; rm -f "$LISTA"
-  UDID="${TELEFONO% *}"; TIPO="${TELEFONO#* }"
+  read -r UDID MANCA TIPO <<< "$TELEFONO"
   [ "$UDID" != - ] || { echo "Nessun iPhone o iPad collegato. Collegalo col cavo, sbloccalo e tocca «Autorizza»." >&2; exit 2; }
   echo "Dispositivo: $TIPO"
+  case "$MANCA" in
+    accoppiare) xcrun devicectl manage pair --device "$UDID" > /dev/null 2>&1 || true
+      echo "Il telefono non conosce ancora questo Mac. Sbloccalo, tocca «Autorizza», scrivi il codice e rifai doppio clic." >&2; exit 2;;
+    modalita) echo "Sul telefono manca la Modalità sviluppatore: Impostazioni › Privacy e sicurezza › Modalità sviluppatore, accendila, tocca «Riavvia» e dopo il riavvio «Abilita». Poi rifai doppio clic." >&2; exit 2;;
+  esac
 fi
 
 unset GITHUB_ENV
@@ -71,7 +78,7 @@ APP="$(ls -d "$PACCO/dd/Build/Products/Debug-iphoneos/"*.app)"
 xcrun devicectl device install app --device "$UDID" "$APP" > /dev/null
 echo "Installato. Scade tra 7 giorni."
 if [ $PROVA = no ]; then
-  xcrun devicectl device process launch --device "$UDID" "$BUNDLE" > /dev/null || echo "Apri tu il gioco sul telefono. La prima volta va autorizzato in Impostazioni › Generali › VPN e gestione dispositivo."
+  xcrun devicectl device process launch --device "$UDID" "$BUNDLE" > /dev/null || echo "Apri tu il gioco sul telefono. La prima volta va autorizzato in Impostazioni › Generali › VPN e gestione dispositivi."
   exit 0
 fi
 ARG=(-- ++ "--collaudo-lunga=$LUNGA")   # «--» è per devicectl, «++» per Godot

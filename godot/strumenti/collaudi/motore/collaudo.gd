@@ -299,6 +299,10 @@ func _misura() -> Dictionary:
 	var gpu: PackedFloat64Array = []
 	var fisica: PackedFloat64Array = []
 	var chiamate: int = 0
+	var divise: PackedInt32Array = [0, 0, 0]   # scena, ombre, schermo (comandi, scritte)
+	var viste: Array[Viewport] = [get_viewport()]
+	for v: Node in get_tree().root.find_children("*", "SubViewport", true, false):
+		viste.append(v as Viewport)
 	var triangoli: int = 0
 	var oggetti: int = 0
 	_tempi_script.clear()
@@ -313,6 +317,11 @@ func _misura() -> Dictionary:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vista) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 		fisica.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		for tipo: int in 3:
+			var somma: int = 0
+			for v: Viewport in viste:
+				somma += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME) if is_instance_valid(v) else 0
+			divise[tipo] = maxi(divise[tipo], somma)
 		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 		oggetti = maxi(oggetti, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
@@ -329,7 +338,8 @@ func _misura() -> Dictionary:
 		"cpu_ms": {"mediano": _quantile(cpu, 0.5), "p95": _quantile(cpu, 0.95)},
 		"gpu_ms": {"mediano": _quantile(gpu, 0.5), "p95": _quantile(gpu, 0.95)} if gpu_nota else null,
 		"script_ms": _quantile(_tempi_script, 0.5) if not _tempi_script.is_empty() else null, "fisica_ms": _quantile(fisica, 0.5),
-		"chiamate": chiamate, "triangoli": triangoli, "oggetti": oggetti,
+		"chiamate": chiamate, "chiamate_scena": divise[0], "chiamate_ombre": divise[1], "chiamate_schermo": divise[2],
+		"triangoli": triangoli, "oggetti": oggetti,
 		"nodi": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"nodi_orfani": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) if debug else null,
 		"particelle": _particelle(),

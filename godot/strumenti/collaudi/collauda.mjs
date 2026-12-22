@@ -110,7 +110,7 @@ function riassunto() {
     const r = leggiJson(path.join(USCITE, f));
     const d = r.dispositivo;
     return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
-      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate · ${t.triangoli} triangoli · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
+      ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate (scena ${t.chiamate_scena ?? '—'}, ombre ${t.chiamate_ombre ?? '—'}, schermo ${t.chiamate_schermo ?? '—'}) · ${t.triangoli} triangoli · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
   });
   if (righe.length) console.log(`\nMisure\n${righe.join('\n')}\n`);
 }

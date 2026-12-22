@@ -29,10 +29,18 @@ const nessuno = python('LEGGI_TEAM', plist(''));
 controllo(nessuno === '', 'nessun account in Xcode: vuoto', nessuno);
 
 const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'prova-piattaforme-')), 'telefoni.json');
-const telefono = (udid, tunnelState, reality = 'physical') => ({ hardwareProperties: { platform: 'iOS', reality, udid, deviceType: 'iPhone' }, connectionProperties: { tunnelState } });
+const telefono = (udid, tunnelState, reality = 'physical', pairingState = 'paired', developerModeStatus = 'enabled') => ({ hardwareProperties: { platform: 'iOS', reality, udid, deviceType: 'iPhone' }, connectionProperties: { tunnelState, pairingState }, deviceProperties: { developerModeStatus } });
 fs.writeFileSync(file, JSON.stringify({ result: { devices: [telefono('SPENTO', 'unavailable'), telefono('FINTO', 'connected', 'virtual'), telefono('VERO', 'disconnected')] } }));
 const trovato = python('LEGGI_TELEFONI', '', file);
-controllo(trovato === 'VERO iPhone', 'iPhone collegato: trovato quello vero', trovato);
+controllo(trovato === 'VERO niente iPhone', 'iPhone collegato: trovato quello vero', trovato);
+for (const [atteso, che, ...stato] of [['VERO accoppiare iPhone', 'iPhone che non conosce il Mac: lo dice', 'unpaired', 'disabled'], ['VERO modalita iPhone', 'iPhone senza Modalità sviluppatore: lo dice', 'paired', 'disabled']]) {
+  fs.writeFileSync(file, JSON.stringify({ result: { devices: [telefono('VERO', 'disconnected', 'physical', ...stato)] } }));
+  const visto = python('LEGGI_TELEFONI', '', file);
+  controllo(visto === atteso, che, visto);
+}
+fs.writeFileSync(file, JSON.stringify({ result: { devices: [] } }));
+const vuoto = python('LEGGI_TELEFONI', '', file);
+controllo(vuoto === '- - -', 'nessun telefono: vuoto', vuoto);
 fs.rmSync(path.dirname(file), { recursive: true, force: true });
 
 console.log(`\nControprove delle piattaforme: ${falliti ? `${falliti} FALLITE` : 'tutte superate'}`);
