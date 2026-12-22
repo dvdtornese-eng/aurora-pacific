@@ -78,7 +78,7 @@
  ],
 
  "obiettivi": [
-  { "id": "ponte", "genere": "principale", "testo": "op2-g1.obiettivo.ponte", "segna": ["vs2", {"cosa": "siluria", "fino": "ordine"}, {"cosa": "silurib", "fino": "ordine"}, {"cosa": "bomba2", "fino": "ordine"}, {"cosa": "casa", "dopo": "vivi", "casa": true}],
+  { "id": "ponte", "genere": "principale", "testo": "op2-g1.obiettivo.ponte", "segna": ["vs2", {"cosa": "siluria", "fino": "ordine"}, {"cosa": "silurib", "fino": "ordine"}, {"cosa": "bomba2", "dopo": "si_decolla", "fino": "ordine"}, {"cosa": "casa", "dopo": "vivi", "casa": true}],
    "riesce": { "tipo": "dopo", "innesco": "fuori", "secondi": 1 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "bruciano", "secondi": 2 },

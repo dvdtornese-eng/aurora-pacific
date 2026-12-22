@@ -213,6 +213,35 @@ func prova_chi_si_scorta_regge() -> void:
 					verifica((g.membri[0].danni as Danni).sconto == 1.0, "%s: i nemici restano come sono" % x[0])
 
 
+## una perdita scritta nella missione è una sola: chi vola accanto resta protetto (prima ne cadevano altri due, e la scorta era persa)
+func prova_una_perdita_scritta_e_una_sola() -> void:
+	var b: Battaglia = _apri(Campagna.missione(&"op3-g1").duplicate(true))
+	b.proteggi(&"kate", 100.0, 0.3)
+	b.abbatti(&"kate", 1, false)
+	_passa(b, 1.0, _dito())
+	var kate: Array[Aereo] = (b.gruppi[&"kate"] as GruppoMissione).membri
+	uguale((kate[kate.size() - 1].danni as Danni).minimo, 0.0, "chi deve cadere non è protetto")
+	verifica(not kate[kate.size() - 1].vivo, "e cade")
+	for i: int in kate.size() - 1:
+		uguale((kate[i].danni as Danni).minimo, 0.3, "il compagno %d resta protetto" % i)
+
+
+## chi resta indietro in un duello ritrova i compagni che deve proteggere: rallentano loro finché non li riprende, non oltre
+func prova_chi_si_scorta_aspetta() -> void:
+	for x: Array in [[&"op8-g1", &"jill"], [&"op7-g2", &"parte_2"]]:
+		var b: Battaglia = _apri(Campagna.missione(x[0]).duplicate(true))
+		var g: GruppoMissione = b.gruppi[x[1]]
+		var c: Aereo = g.membri[0]
+		verifica(b.si_scortano.has(x[1]), "%s: %s va riportato a casa" % x)
+		var avanti: Vector3 = c.vel.normalized()
+		for y: Array in [[-5000.0, 0.7, "5 km avanti a me: rallenta"], [5000.0, 1.0, "5 km dietro di me: tira dritto"], [-12000.0, 1.0, "12 km avanti: la missione non si ferma"]]:
+			b.giocatore.pos = c.pos + avanti * (y[0] as float)
+			vicino(Compiti._passo_col_giocatore(b, g, c), g.velocita * (y[1] as float), 0.1, "%s, %s" % [x[1], y[2]])
+		b.giocatore.pos = c.pos - avanti * 5000.0
+		b.si_scortano.clear()
+		vicino(Compiti._passo_col_giocatore(b, g, c), g.velocita, 0.1, "%s: chi non è da proteggere non aspetta nessuno" % x[0])
+
+
 ## un posto solo per spegnerla, e chi la legge la legge davvero
 func prova_l_interruttore() -> void:
 	var m: Dictionary = {}

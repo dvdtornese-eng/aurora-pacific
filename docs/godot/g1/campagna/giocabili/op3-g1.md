@@ -55,11 +55,11 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:07 | comincia la fase prima_picchiata |  |
 | 1:07 | nuovo obiettivo: davanti |  |
 | 1:07 |  | tre: «Altri! Davanti, in alto! Scendono!» |
-| 1:18 |  | io: «Ecco. Adesso per arrivare a loro devono passare da me.» |
-| 1:19 | obiettivo riuscito: davanti |  |
-| 1:25 |  | tre: «Virano! Non hanno nemmeno sparato!» |
+| 1:16 |  | io: «Ecco. Adesso per arrivare a loro devono passare da me.» |
+| 1:16 | obiettivo riuscito: davanti |  |
+| 1:22 |  | tre: «Virano! Non hanno nemmeno sparato!» |
 | 1:27 | cade alti (giocatore) |  |
-| 1:49 | cade alti (capo) |  |
+| 1:46 | cade alti (capo) |  |
 | 1:58 |  | io: «La guida non si è spostata di un metro. Vola come se niente fosse.» |
 | 1:58 | comincia la fase respiro |  |
 | 2:08 | entra destri |  |
