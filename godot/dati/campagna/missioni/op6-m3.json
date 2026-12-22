@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "rabaul", "data": "1943-11-05", "fuso": 11, "lat": -4.22, "lon": 152.18, "ora": 10.83, "livello": 0.06, "foschia": 0.08, "vento": [-3, 0, -2]},
  "area": {"centro": [1000, 1500], "raggio_m": 13000, "tetto_m": 4200, "richiamo": "op6-m3.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"maya": "mogami", "takao": "mogami", "atago": "mogami", "chikuma": "mogami"},
+ "ripiego_modelli": {"maya": "mogami", "takao": "mogami", "atago": "mogami", "chikuma": "mogami", "noshiro": "nagara"},
  "punti": {"baia": [3600, 130, 6000], "praed": [5200, 900, 2600]},
  "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100", "pos": [3700, 1650, -1500], "rotta": 249, "velocita": 82, "manetta": 0.75},
  "gruppi": [
@@ -27,7 +27,7 @@
   {"id": "atago", "tipo": "atago", "classe": "incrociatore", "parte": "giappone", "pos": [-2150, 0, 1000], "rotta": 140, "nodi": 4, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "mogami", "tipo": "mogami", "classe": "incrociatore", "parte": "giappone", "pos": [-850, 0, 2150], "rotta": 152, "nodi": 11, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "chikuma", "tipo": "chikuma", "classe": "incrociatore", "parte": "giappone", "pos": [1250, 0, 4700], "rotta": 118, "nodi": 13, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "noshiro", "tipo": "nagara", "classe": "incrociatore", "parte": "giappone", "pos": [-1900, 0, 2150], "rotta": 125, "nodi": 6, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "noshiro", "tipo": "noshiro", "classe": "incrociatore", "parte": "giappone", "pos": [-1900, 0, 2150], "rotta": 125, "nodi": 6, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "fujinami", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-650, 0, 900], "rotta": 165, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "cisterna", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [-1650, 0, -820], "rotta": 95, "nodi": 0, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],

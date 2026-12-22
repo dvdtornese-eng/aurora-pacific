@@ -24,7 +24,7 @@
  ],
  "navi": [
   {"id": "essex", "tipo": "essex", "classe": "portaerei", "parte": "usa", "pos": [9200, 0, 1500], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 2000}},
-  {"id": "reno", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [8900, 0, 0], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "reno", "tipo": "reno", "insegna": "RENO", "classe": "incrociatore", "parte": "usa", "pos": [8900, 0, 0], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "nord", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10700, 0, 600], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "sud", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10100, 0, 3000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "ovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7500, 0, 2000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}}
@@ -109,7 +109,7 @@
   {"id": "quanto_dura", "se": {"tipo": "dopo", "innesco": "finito", "secondi": 12}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.quanto_dura", "da": "due"}]},
   {"id": "lontano", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 30}, {"tipo": "distanza", "a": "giocatore", "b": "cerchio", "sopra_m": 11000}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "rompe", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op9-m1.radio.lontano", "da": "due", "urgente": true}]}
  ],
- "ripiego_modelli": {},
+ "ripiego_modelli": {"reno": "minneapolis"},
  "storici": [
   {"campo": "ambiente.data", "fatto": "Il 24 ottobre 1944 verso le 07:50 il radar vide una grossa formazione; la Essex fece decollare in fretta i caccia rimasti", "fonti": ["F1"]},
   {"campo": "giocatore", "fatto": "McCampbell e Rushing restarono soli contro i caccia nemici: gli altri cinque erano scesi sui bombardieri", "fonti": ["F21"]},

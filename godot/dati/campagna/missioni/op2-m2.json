@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "guadalcanal", "data": "1942-05-04", "fuso": 11, "lat": -9.12, "lon": 160.17, "ora": 9.0, "livello": 0.4, "foschia": 0.2, "vento": [-5.5, 0, -5.5], "rovesci": 3},
  "area": {"centro": [7600, -16500], "raggio_m": 13500, "tetto_m": 4600, "richiamo": "op2-m2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"okinoshima": "fubuki", "kikuzuki": "fubuki", "yuzuki": "fubuki", "azumasan": "fubuki"},
+ "ripiego_modelli": {"okinoshima": "fubuki", "kikuzuki": "fubuki", "yuzuki": "fubuki"},
  "punti": {
   "ormeggio": [7000, 0, -18400],
   "a_sud": [4200, 250, -11500],
@@ -26,7 +26,7 @@
   {"id": "okinoshima", "tipo": "okinoshima", "classe": "incrociatore", "parte": "giappone", "pos": [7000, 0, -18400], "rotta": 140, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "kikuzuki", "tipo": "kikuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [6985, 0, -18387], "rotta": 140, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "yuzuki", "tipo": "yuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [7015, 0, -18413], "rotta": 140, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "azumasan", "tipo": "azumasan", "classe": "trasporto", "parte": "giappone", "pos": [8700, 0, -18500], "rotta": 20, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "azumasan", "tipo": "trasporto", "classe": "trasporto", "parte": "giappone", "pos": [8700, 0, -18500], "rotta": 20, "nodi": 0, "resiste": 12, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],
  "bersagli": [],
  "contraerea": [
