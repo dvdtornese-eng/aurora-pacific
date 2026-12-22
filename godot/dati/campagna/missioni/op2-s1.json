@@ -11,7 +11,7 @@
  "punti": {
   "nostre": [9500, 0, 11300]
  },
- "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "pos": [6200, 560, 2200], "rotta": 310, "velocita": 82, "manetta": 0.7},
+ "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "pos": [6200, 700, 2200], "rotta": 310, "velocita": 82, "manetta": 0.7},
  "gruppi": [
   {"id": "idro", "tipo": "b5n", "parte": "giappone", "ruolo": "ricognitore", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "pos": [5600, 420, 900], "rotta": 230, "velocita": 80, "compito": {"tipo": "rotta", "punti": [[2600, 380, 3500], [4200, 380, 5600], [9300, 380, 11000]], "poi": "avanti"}},
   {"id": "bombardieri", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 6, "formazione": "vic", "esperienza": "normale", "in_attesa": true, "pos": [9600, 1150, 9900], "rotta": 322, "velocita": 78, "compito": {"tipo": "rotta", "punti": [[3400, 1300, 3400]], "poi": "esci"}, "carico": "bomba_1000"},

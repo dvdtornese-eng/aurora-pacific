@@ -112,6 +112,8 @@ static func registra_azioni() -> void:
 			continue
 		InputMap.add_action(azione)
 		for tasto: Key in TASTI[azione]:
+			if tasto == KEY_CTRL and PaginaWeb.web:
+				continue   # Ctrl+W chiude la scheda del browser: chi frena salendo perderebbe il volo
 			var k: InputEventKey = InputEventKey.new()
 			k.physical_keycode = tasto
 			InputMap.action_add_event(azione, k)
@@ -369,6 +371,15 @@ func tenuto(nome: StringName) -> bool:
 	return _dita.values().has(nome)
 
 
+## il controller in uso si è scollegato (batteria, fuori portata): si torna al tocco, o a ciò che si toccherà. Falso se era un altro
+func controller_perso(quale: int) -> bool:
+	if dispositivo != &"controller" or quale != _pad:
+		return false
+	dispositivo = &""
+	_pad = -1
+	return true
+
+
 ## lascia tutto: pausa, app in secondo piano, finestra che perde il fuoco. Manetta, flap e carrello restano dove sono
 func rilascia() -> void:
 	for nome: StringName in _dita.values():
@@ -537,8 +548,12 @@ func vibra(forte: float, ms: int) -> void:
 		return
 	if dispositivo == &"controller":
 		vibrazioni += 1
-		Input.start_joy_vibration(_pad, forte, forte * 0.6 if forte >= 0.3 else 0.0, ms / 1000.0)
-	elif dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente):
+		var debole: float = forte * 0.6 if forte >= 0.3 else 0.0
+		if PaginaWeb.web:
+			PaginaWeb.vibra_controller(_pad, debole, forte, ms)   # nel browser «strong» è il motore grosso: in Godot è il secondo numero
+		else:
+			Input.start_joy_vibration(_pad, forte, debole, ms / 1000.0)
+	elif (dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente)) and PaginaWeb.vibra_telefono():
 		vibrazioni += 1
 		Input.vibrate_handheld(ms, forte)
 

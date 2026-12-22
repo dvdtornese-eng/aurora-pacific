@@ -39,8 +39,10 @@ static func metti(vp: Viewport, p: ProfiloGrafico, scala: float) -> void:
 
 
 static func _ha_metalfx() -> bool:
-	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	return rd != null and rd.has_feature(RenderingDevice.SUPPORTS_METALFX_SPATIAL)
+	if not ClassDB.class_exists(&"RenderingDevice"):   # nel browser: scrivere il suo nome come tipo impedirebbe allo script di compilarsi
+		return false
+	var rd: Object = RenderingServer.call(&"get_rendering_device")
+	return rd != null and rd.call(&"has_feature", ClassDB.class_get_integer_constant(&"RenderingDevice", &"SUPPORTS_METALFX_SPATIAL"))
 
 
 func _init(p: ProfiloGrafico = null) -> void:

@@ -108,6 +108,7 @@ func _ready() -> void:
 	_ambiente.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	_ambiente.fog_aerial_perspective = 0.0
 	_ambiente.fog_sky_affect = 0.0
+	_ambiente.volumetric_fog_sky_affect = 0.0      # il cielo ha già la sua aria: scurito di nuovo, faceva una riga all'orizzonte
 	_ambiente.adjustment_enabled = true
 	# bagliore contenuto: solo ciò che supera il bianco (sole, lampi, esplosioni)
 	_ambiente.glow_intensity = 0.45
@@ -151,6 +152,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_cielo.radiance_size = radianza(avanti)
 	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
+	# Nel browser senza bagliore ogni materiale mette da sé la curva dello schermo: niente passata finale sull'immagine (la
+	# correzione colore ne vorrebbe una) e le luci forti non si tagliano a 1,0
+	_ambiente.adjustment_enabled = p.bagliore or RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	# dithering fermo (niente TIME) di mezzo livello sull'immagine finita: senza, le sfumature del cielo a 8 bit fanno fasce
 	if is_inside_tree():
 		get_viewport().use_debanding = true

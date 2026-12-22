@@ -1,0 +1,132 @@
+class_name Pacchetti
+extends RefCounted
+## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, strumenti, mare, cielo, dati e schede di tutto) e, prima di
+## ogni missione, solo ciò che le serve: la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Dove il gioco è intero
+## (app, editor, prove) qui non succede niente.
+##
+## In quale pacchetto sta un file lo dice Taglio.di: la stessa regola con cui strumenti/pacchetti/dividi.gd taglia l'esportazione.
+## La prova prova_pacchetti controlla che a nessuna missione manchi un file.
+##
+## Chi li porta è `fonte`: nel browser la pagina (window.auroraPagina, strumenti/web/), fuori dal browser una cartella, per provare
+## (--pacchetti=CARTELLA). Un pacchetto arrivato resta montato finché il gioco è aperto.
+
+const RESPIRO: float = 0.1                 ## secondi fra una domanda e l'altra alla fonte
+
+static var fonte: Object = null
+static var elenco: Dictionary = {}         ## nome → {scaricare, disco}, in byte
+static var montati: Dictionary[StringName, bool] = {}
+static var _cercata: bool = false
+
+
+## fuori dal browser: una cartella con i pacchetti tagliati da dividi.gd. Stesse domande che si fanno alla pagina
+class Cartella:
+	extends RefCounted
+	var dove: String = ""
+
+	func _init(cartella: String) -> void:
+		dove = cartella
+
+	func pacchetti() -> String:
+		var t: Dictionary = {}
+		for f: String in DirAccess.get_files_at(dove):
+			if f.ends_with(".pck"):
+				var peso: int = FileAccess.open(dove.path_join(f), FileAccess.READ).get_length()
+				t[f.trim_suffix(".pck")] = {"scaricare": peso, "disco": peso}
+		return JSON.stringify(t)
+
+	func chiediPacchetto(_nome: String) -> void:
+		pass
+
+	func statoPacchetto(nome: String) -> float:
+		return 2.0 if FileAccess.file_exists(viaPacchetto(nome)) else -1.0
+
+	func viaPacchetto(nome: String) -> String:
+		return dove.path_join(nome + ".pck")
+
+
+## tutti i pacchetti che una missione usa, montati o no
+static func della_missione(missione: Dictionary) -> Array[StringName]:
+	var vie: PackedStringArray = Scorta.modelli(missione)
+	var mappa: String = AmbienteMissione.mappa(missione)
+	if mappa != "":
+		vie.append(MondoSim.MAPPE % [mappa, "bin"])
+	var nomi: Array[StringName] = [StringName("voci-%s" % missione.get("id", ""))]
+	for v: String in vie:
+		var n: StringName = Taglio.di(v)
+		if n != Taglio.PARTENZA and not n in nomi:
+			nomi.append(n)
+	return nomi
+
+
+## fra questi, quelli da far arrivare. Vuoto dove il gioco è intero
+static func mancano(nomi: Array[StringName]) -> Array[StringName]:
+	_cerca()
+	return nomi.filter(func(n: StringName) -> bool: return elenco.has(String(n)) and not montati.has(n))
+
+
+## byte da scaricare, per dirlo prima
+static func peso(nomi: Array[StringName]) -> int:
+	var t: int = 0
+	for n: StringName in nomi:
+		t += int((elenco.get(String(n), {}) as Dictionary).get("scaricare", 0))
+	return t
+
+
+## fa arrivare e monta i pacchetti che mancano. `avanza` riceve la parte fatta, da 0 a 1. Falso se uno non è arrivato: richiamarla
+## riprova solo quelli
+static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bool:
+	var da_fare: Array[StringName] = mancano(nomi)
+	var pesi: Dictionary[StringName, float] = {}
+	var totale: float = 0.0
+	for n: StringName in da_fare:
+		pesi[n] = maxf(1.0, peso([n]))
+		totale += pesi[n]
+		fonte.call(&"chiediPacchetto", String(n))
+	var fatto: float = 0.0
+	while not da_fare.is_empty():
+		var in_arrivo: float = 0.0
+		for n: StringName in da_fare.duplicate() as Array[StringName]:
+			var s: float = float(fonte.call(&"statoPacchetto", String(n)))
+			if s < 0.0:
+				return false
+			if s < 2.0:
+				in_arrivo += pesi[n] * minf(s, 1.0)
+				continue
+			if not ProjectSettings.load_resource_pack(String(fonte.call(&"viaPacchetto", String(n)))):
+				push_error("pacchetto illeggibile: " + n)
+				return false
+			montati[n] = true
+			fatto += pesi[n]
+			da_fare.erase(n)
+		if avanza.is_valid():
+			avanza.call((fatto + in_arrivo) / totale)
+		if not da_fare.is_empty():
+			await (Engine.get_main_loop() as SceneTree).create_timer(RESPIRO, true, false, true).timeout
+	return true
+
+
+static func _cerca() -> void:
+	if _cercata:
+		return
+	_cercata = true
+	if fonte == null and OS.has_feature("web"):
+		fonte = JavaScriptBridge.get_interface("auroraPagina")
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--pacchetti="):
+			fonte = Cartella.new(a.get_slice("=", 1))
+	if fonte != null:
+		usa(fonte)
+
+
+## da qui in poi i pacchetti li porta `f` (null: il gioco è intero)
+static func usa(f: Object) -> void:
+	_cercata = true
+	fonte = f
+	elenco = {}
+	montati.clear()
+	if f != null:
+		var d: Variant = JSON.parse_string(String(f.call(&"pacchetti")))
+		if d is Dictionary:
+			elenco = d
+		else:
+			push_error("la pagina non dice quali pacchetti ci sono")

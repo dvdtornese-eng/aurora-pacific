@@ -99,7 +99,7 @@ func _exit_tree() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_colpi = COLPI if p.renderer != &"mobile" else COLPI / 2
+	_colpi = COLPI if not p.leggero() else COLPI / 2
 	svuota()
 
 

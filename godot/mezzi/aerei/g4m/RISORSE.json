@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai «Emerald Warbird», Model created with Meshy, CC BY 4.0; file del 28/11/2026, nei file del progetto",
+   "autore": "autore non trovato (Model created with Meshy)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Autore non trovato: se il modello viene dalla Community di Meshy è CC0, se è nato con un piano gratuito è CC BY 4.0 (Condizioni d'uso di Meshy, 4/12/2026, punti 3.2 e 3.3); si dà il credito della seconda",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta g4m.json: tolte le ruote e la coppia di mitragliatrici dorsali in avanti, vani chiusi, vetri nelle vetrate, eliche alla misura vera, superfici mobili sui perni, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, dischi rossi e codice disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "autore non trovato (Model created with Meshy)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "Autore non trovato: se il modello viene dalla Community di Meshy è CC0, se è nato con un piano gratuito è CC BY 4.0 (Condizioni d'uso di Meshy, 4/12/2026, punti 3.2 e 3.3); si dà il credito della seconda"
+  }
+ ]
+}

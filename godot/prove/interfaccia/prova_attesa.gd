@@ -90,6 +90,10 @@ func prova_la_preparazione_arriva_in_fondo_e_rimette_a_posto() -> void:
 	a.queue_free()
 	var b: Attesa = _nuova(radice, FILE_PROVA)
 	verifica(not b.prima_volta and b.preparazione.tempi.size() > 40, "la seconda volta si sa già quanto pesa ogni passo")
+	uguale(b.tetto(), Attesa.DI_NUOVO, "e dura poco: gli shader sono già sul disco")
+	PaginaWeb.web = true
+	uguale(b.tetto(), 0.0, "nel browser no, lì non si salvano: si prepara tutto ogni volta")
+	PaginaWeb.web = false
 	# dalla seconda apertura in poi c'è un tempo massimo: il menu si prepara sempre, volo e armi solo se ci stanno
 	var fatti: Array[StringName] = []
 	b.preparazione.avanzata.connect(func(_f: float, g: StringName) -> void:

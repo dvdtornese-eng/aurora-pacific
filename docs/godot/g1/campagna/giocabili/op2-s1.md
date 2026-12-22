@@ -19,7 +19,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 sbd | 6200, 2200 | 560 | 310 | 82 | il giocatore |
+| giocatore | 1 sbd | 6200, 2200 | 700 | 310 | 82 | il giocatore |
 | idro | 1 b5n | 5600, 900 | 420 | 230 | 80 | rotta |
 | bombardieri | 6 sbd | 9600, 9900 | 1150 | 322 | 78 | rotta |
 | siluranti | 3 tbd | 10200, 10200 | 850 | 322 | 78 | rotta |
