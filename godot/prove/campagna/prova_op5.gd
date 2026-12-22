@@ -52,3 +52,22 @@ func prova_op5_m3_col_dito_si_scende_abbastanza() -> void:
 				dove[e.nome] = dove.get(e.nome, 0) + 1
 	verifica(dove.has(&"mare") and dove.has(&"nave"), "op5-m3: la bomba salta e arriva (%s)" % dove)
 	verifica(b.storia.scattati.has(&"tacciono"), "op5-m3: lo sparo automatico fa tacere la contraerea della nave")
+
+
+## op5-g1: i quadrimotori in alto sono un trucco. Il gesto: lasciarli perdere e buttarsi sui bimotori a pelo d'acqua
+func prova_op5_g1_l_inganno_dei_quadrimotori() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-g1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mare"), "op5-g1: chi viene colpito prima dello sgancio butta le bombe in mare")
+	verifica(b.storia.scattati.has(&"cambio") and not b.storia.scattati.has(&"tutte"), "op5-g1: arriva il cambio del turno e una nave naviga ancora")
+
+
+## chi resta in alto a guardare perde tutto il convoglio, una nave dopo l'altra, e il capo lo richiama giù
+func prova_op5_g1_chi_guarda_in_alto_perde_le_navi() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op5-g1"), 2)
+	while not b.storia.scattati.has(&"altri") and not b.finita and b.secondi() < 160.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"scendi"), "op5-g1: il capo richiama chi resta in alto")
+	verifica(b.storia.scattati.has(&"presa_a_uno") and b.storia.scattati.has(&"presa_a_due"), "op5-g1: chi arriva indisturbato prende la sua nave")
