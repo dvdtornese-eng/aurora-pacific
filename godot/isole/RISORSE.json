@@ -37,6 +37,12 @@
    "licenza": "propria"
   },
   {
+   "file": "dati/kwajalein/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_kwajalein.py e cuoci/alta.py (anche dati/mappe/kwajalein.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod) solo i fondali al largo (ETOPO1 della NOAA, pubblico dominio); rive del 1943, scogliera, laguna, pista finita a metà, moli, palme ed edifici disegnati a mano sulle misure di Crowl e Love, «Seizure of the Gilberts and Marshalls» (US Army, pubblico dominio) [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/iwo/**",
    "origine": "Calcolate da noi con cuoci/cuoci_iwo.py e cuoci/alta.py (anche dati/mappe/iwo.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; campi, strade, crateri e gradoni di cenere disegnati a mano [DA VERIFICARE]",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",

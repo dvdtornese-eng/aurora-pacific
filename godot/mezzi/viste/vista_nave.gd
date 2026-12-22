@@ -2,7 +2,8 @@ class_name VistaNave
 extends VistaMezzo
 ## Una nave in scena. La posa (onda compresa) arriva dalla simulazione: il mare le si disegna attorno.
 ## Un idrovolante che naviga sul galleggiante (il Kingfisher del salvataggio) è una nave anche lui: in più ha l'elica che gira e
-## l'equipaggio seduto ai suoi posti, i punti «occhi» (chi guida) ed «equipaggio» (chi gli siede dietro, voltato verso la coda).
+## l'equipaggio seduto ai suoi posti, come sugli aerei: i punti «occhi» (chi guida), «equipaggio» (guarda
+## avanti) e «mitragliere» (guarda verso la coda).
 
 const MINIMO: float = 0.26                ## parte di GIRI_MAX col motore al minimo, a scafo fermo
 const PER_NODO: float = 0.012             ## quanto sale per ogni nodo di velocità
@@ -24,12 +25,12 @@ func _montato() -> void:
 	_posto.tipo = mezzo.tipo
 	_posto.id = mezzo.id
 	_posto.squadra = mezzo.squadra
-	for nome_punto: StringName in [&"occhi", &"equipaggio"]:
-		if scheda.punti.has(nome_punto):
+	for nome_punto: StringName in [&"occhi", &"equipaggio", &"mitragliere"]:
+		for occhi: Vector3 in scheda.punti.get(nome_punto, []):
 			var p: PilotaInCabina = PilotaInCabina.per_squadra(mezzo.squadra)
 			add_child(p)
-			p.siedi(punto(nome_punto), Vestito.stacco_di(scheda, profilo))
-			p.rotation.y = 0.0 if nome_punto == &"occhi" else PI
+			p.siedi(occhi, Vestito.stacco_di(scheda, profilo))
+			p.rotation.y = PI if nome_punto == &"mitragliere" else 0.0
 			_a_bordo.append(p)
 
 

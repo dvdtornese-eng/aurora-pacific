@@ -561,6 +561,8 @@ static func _bombarda(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			var oriz: float = piano(meta, a.pos)
 			_vai(a, Vector3(meta.x, _quota_di_corsa(g), meta.z), g.velocita, oriz < 3500.0)
 			a.intento.nota = &"corsa di bombardamento"
+			if a.frenate:                                # la calotta le ferma subito: si lasciano quasi sopra
+				volo = Ordigno.APRE + Ordigno.FRENA
 			if oriz <= Vector2(a.vel.x, a.vel.z).length() * (volo + dt):
 				_sgancia_sezione(b, g, s, a, meta)
 		else:
@@ -586,7 +588,9 @@ static func _sgancia_sezione(b: Battaglia, g: GruppoMissione, s: int, guida: Aer
 		if not a.vivo or g.finito.has(a.id) or _sezione(g, a) != s:
 			continue
 		var d: Vector3 = a.pos - guida.pos
-		if d.length_squared() < 500.0 * 500.0:
+		if d.length_squared() < 500.0 * 500.0 and a.frenate:
+			b.semina(a, g.nome, a.carico_rimasto, bersaglio, g.compito["errore_m"])      # ognuno la sua fila, lungo la sua strada
+		elif d.length_squared() < 500.0 * 500.0:
 			for k: int in a.carico_rimasto:              # tutto il carico, una bomba dietro l'altra
 				b.sgancia(a, g.nome, bersaglio, meta + Vector3(d.x, 0.0, d.z) * 0.6 + _verso(a.vel, Vector3.FORWARD) * (45.0 * k),
 						g.compito["errore_m"], CORREGGE_QUOTA)

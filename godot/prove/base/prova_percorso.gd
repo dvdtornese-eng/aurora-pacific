@@ -187,6 +187,8 @@ func prova_salto_dentro_una_missione() -> void:
 	while Sessione.partita.passo_n < 110:
 		Sessione.un_passo()
 	uguale([Mondo.livello, s._nero._nero.modulate.a, Sessione.comandi_fermi], [0.1, 1.0, true], "dietro al nero cambia il tempo")
+	# il pollice appoggiato mentre è nero deve avere lo stick in mano quando si riapre: se il nero si tiene il tocco, l'aereo non risponde più
+	uguale(s._nero._nero.mouse_filter, Control.MOUSE_FILTER_IGNORE, "il nero non si tiene i tocchi")
 	var io: Aereo = Sessione.partita.giocatore
 	verifica(Mondo.origine.distance_to(Vector3(24000, 0, -9000)) < 2.0 * Mondo.SCATTO_ORIGINE, "l'origine va con lui: %s" % Mondo.origine)
 	verifica(s.viste[io.id].mezzo == io and s.viste[io.id]._pos_a.distance_to(io.pos) < 5.0, "il suo aereo si disegna di là, non a metà strada")

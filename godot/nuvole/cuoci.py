@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Cuoce le risorse delle nuvole, tutte da zero (nessun file esterno). Uso: /opt/venv-mondo/bin/python cuoci.py [rumori|forme|atlante]
+- risorse/rumore_piccolo.bin una fetta 128x128 e il livello da 64^3 di rumore_base.bin: ciò che ne usano meteo e sagome (il browser riceve solo questo)
 - risorse/rumore_base.bin    128^3 L8: Perlin-Worley (tecnica di A. Schneider, «Nubis», SIGGRAPH 2015)
 - risorse/rumore_fine.bin    32^3 L8: Worley a tre frequenze, per sfrangiare i bordi
 - risorse/blu.bin            64x64 L8: rumore blu (void-and-cluster di R. Ulichney, 1993)
@@ -158,6 +159,8 @@ def blu(n, rng):
 def cuoci_rumori():
     rng = np.random.default_rng(SEME)
     scrivi_mip("rumore_base.bin", rumore_base(128, rng))
+    b = (QUI / "rumore_base.bin").read_bytes()
+    (QUI / "rumore_piccolo.bin").write_bytes(b[:128 ** 2] + b[128 ** 3:128 ** 3 + 64 ** 3])
     scrivi("rumore_fine.bin", rumore_fine(32, rng))
     scrivi("blu.bin", blu(64, rng))
 

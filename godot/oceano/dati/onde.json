@@ -63,34 +63,47 @@
  "voci": {
   "spost0_calmo": {
    "inizio": 0,
+   "byte": 267408,
    "strati": 32,
-   "lato": 64
+   "lato": 64,
+   "colonne": 8
   },
   "spost1_calmo": {
-   "inizio": 524288,
+   "inizio": 267408,
+   "byte": 239736,
    "strati": 32,
-   "lato": 64
+   "lato": 64,
+   "colonne": 8
   },
   "spost0_agitato": {
-   "inizio": 1048576,
+   "inizio": 507144,
+   "byte": 270400,
    "strati": 32,
-   "lato": 64
+   "lato": 64,
+   "colonne": 8
   },
   "spost1_agitato": {
-   "inizio": 1572864,
+   "inizio": 777544,
+   "byte": 248582,
    "strati": 32,
-   "lato": 64
+   "lato": 64,
+   "colonne": 8
   },
   "dettagli": {
-   "inizio": 2097152,
+   "inizio": 1026126,
+   "byte": 520282,
    "strati": 1,
-   "lato": 512
+   "lato": 512,
+   "colonne": 1
   },
   "pend2_fermo": {
-   "inizio": 3145728,
+   "inizio": 1546408,
+   "byte": 33112,
    "strati": 1,
-   "lato": 128
+   "lato": 128,
+   "colonne": 1
   }
  },
- "byte": 3211264
+ "byte": 1579520,
+ "impronta": "feeffeb28ae7d144470d4aaf2689e91c3d701990a80d55b3d44f6b1f6a96cf95"
 }

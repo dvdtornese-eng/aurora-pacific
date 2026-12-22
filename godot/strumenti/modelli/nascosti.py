@@ -45,9 +45,9 @@ def visti_dagli_occhi(albero, occhi):
     return visti
 
 
-def togli_nascosti(oggetti, occhi=(), raggi=600000):
+def togli_nascosti(oggetti, occhi=(), raggi=600000, solo=None, bordo=BORDO):
     """toglie i triangoli nascosti da un pezzo, o da più oggetti che nel gioco sono un pezzo solo (si fanno ombra fra loro). `occhi`: punti nel
-    riferimento del pezzo. Restituisce (tolti, totale)"""
+    riferimento del pezzo. `solo`: da quale oggetto togliere, gli altri fanno solo ombra. Restituisce (tolti, totale)"""
     oggetti = list(oggetti) if isinstance(oggetti, (list, tuple)) else [oggetti]
     maglie = []
     for o in oggetti:
@@ -60,6 +60,8 @@ def togli_nascosti(oggetti, occhi=(), raggi=600000):
     lo, hi = p.min((0, 1)), p.max((0, 1)); caso = np.random.default_rng(7)
     subito = visti_da_fuori(albero, (lo + hi) / 2, np.linalg.norm(hi - lo) / 2, raggi, caso) | visti_dagli_occhi(albero, occhi)
     vede[list(subito)] = True
+    if solo is not None:                                                          # le facce degli altri non serve giudicarle
+        vede |= np.concatenate([np.full(len(bm.faces), o is not solo) for o, bm in zip(oggetti, maglie)])
     versi = sfera(96); versi_v = [Vector(v) for v in versi]
     for pesi in PUNTI:
         q = np.einsum('k,ikj->ij', np.array(pesi), p) + norma * .001
@@ -71,15 +73,15 @@ def togli_nascosti(oggetti, occhi=(), raggi=600000):
     tolti = primo = 0
     for o, bm in zip(oggetti, maglie):
         suoi = vede[primo:primo + len(bm.faces)]; primo += len(bm.faces)
-        via = [f for f, si in zip(bm.faces, _col_bordo(bm, suoi)) if not si]; tolti += len(via)
+        via = [f for f, si in zip(bm.faces, _col_bordo(bm, suoi, bordo)) if not si] if solo in (None, o) else []; tolti += len(via)
         if via:
             bmesh.ops.delete(bm, geom=via, context='FACES'); bm.to_mesh(o.data)
         bm.free()
     return tolti, n
 
 
-def _col_bordo(bm, vede):
-    """si cammina sulla pelle, da vertice a vertice, per BORDO metri oltre ciò che si vede: anche quella resta"""
+def _col_bordo(bm, vede, bordo):
+    """si cammina sulla pelle, da vertice a vertice, per «bordo» metri oltre ciò che si vede: anche quella resta"""
     lontano = {}; pila = []
     for f in bm.faces:
         if vede[f.index]:
@@ -91,7 +93,7 @@ def _col_bordo(bm, vede):
         for v in pila:
             for e in v.link_edges:
                 w = e.other_vert(v); d = lontano[v] + e.calc_length()
-                if d < BORDO and d < lontano.get(w, 9):
+                if d < bordo and d < lontano.get(w, 9):
                     lontano[w] = d; nuova.append(w)
         pila = nuova
-    return [vede[f.index] or any(v in lontano for v in f.verts) for f in bm.faces]
+    return [vede[f.index] or bordo > 0 and any(v in lontano for v in f.verts) for f in bm.faces]

@@ -1,0 +1,14 @@
+{
+ "passi": [
+  {"dopo": "fuori", "fai": "vai", "dove": "valle", "quota": 620},
+  {"dopo": "ripassa_p", "fai": "vai", "dove": "testa_p", "quota": 340},
+  {"dopo": "in_fila_p", "fai": "vai", "dove": "coda_p", "quota": 340},
+  {"dopo": "nascosti", "fai": "vai", "dove": "imbocco_p", "quota": 340},
+  {"dopo": "via", "fai": "vai", "dove": "largo", "quota": 340},
+  {"dopo": "ripassa_b", "fai": "vai", "dove": "testa_b", "quota": 340},
+  {"dopo": "verso_boram", "fai": "vai", "dove": "coda_b", "quota": 340},
+  {"dopo": "ripassa_w", "fai": "vai", "dove": "testa_w", "quota": 340},
+  {"dopo": "in_fila", "fai": "vai", "dove": "coda_w", "quota": 340},
+  {"fai": "vai", "dove": "imbocco_w", "quota": 340}
+ ]
+}

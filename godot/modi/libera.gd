@@ -24,7 +24,7 @@ const AEREI: Dictionary[String, Dictionary] = {
 }
 ## il carico di chi gioca, se l'ha chiesto: quello del suo aereo, o quello di tutti
 const CARICHI: Dictionary[String, String] = {"sbd": "bomba_1000", "tbf": "siluro_mk13", "b25": "bombe_500_x4", "b5n": "siluro_91", "g4m": "siluro_91",
-	"a6m": "bomba_250", "": "bombe_500_100_100"}
+	"a6m": "bomba_250", "f4u": "razzi_x8", "f6f": "razzi_x8", "p47": "razzi_x8", "": "bombe_500_100_100"}
 
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
