@@ -164,6 +164,8 @@ func congeda() -> void:
 	_radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t: Tween = create_tween().set_ignore_time_scale(true)
 	t.tween_property(_radice, "modulate:a", 0.0, 0.45)
+	if solo_menu():
+		t.tween_callback(Preparazione.leggi_il_volo.bind(get_tree()))
 	t.tween_callback(queue_free)
 
 

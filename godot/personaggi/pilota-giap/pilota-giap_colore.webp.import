@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://icfi3hppj6kv"
+uid="uid://chc50p027umwf"
 path.s3tc="res://.godot/imported/pilota-giap_colore.webp-a07cb037e49693b9ea3c533dd0aa510d.s3tc.ctex"
 path.etc2="res://.godot/imported/pilota-giap_colore.webp-a07cb037e49693b9ea3c533dd0aa510d.etc2.ctex"
 metadata={
@@ -10,7 +10,7 @@ metadata={
 "vram_texture": true
 }
 generator_parameters={
-"md5": "2852506dc25e96c485fbd0412c6a03c7"
+"md5": "1ce94ff627c2ed06985a3a98e2a30ef2"
 }
 
 [deps]

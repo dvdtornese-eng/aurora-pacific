@@ -5,7 +5,7 @@
    "origine": "Pilota americano fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b); originale «pilota-usa-a.glb» sul Mac, 1,4 milioni di triangoli",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy",
-   "modifiche": "Ritagliato al busto, alleggerito, tagliata la linea delle labbra, 12 forme del volto e osso della testa in Blender 5.3 (strumenti/personaggi). L'interno della bocca e i denti non sono di Meshy: sono superfici aggiunte dallo script, con denti e lingua dipinti."
+   "modifiche": "Ritagliato al busto, alleggerito, tagliata la linea delle labbra, 12 forme del volto, ossa della testa e del busto in Blender 5.3 (strumenti/personaggi). Toni della pelle, pori, barba e luce del palco calcolati sull'originale e scritti nei colori. L'interno della bocca e i denti non sono di Meshy: sono superfici aggiunte dallo script, con denti e lingua dipinti."
   },
   {
    "file": "pilota-*/pilota-*_occhi.webp",
@@ -15,9 +15,22 @@
   },
   {
    "file": "pilota-usa/*.webp",
-   "origine": "Le texture del file .glb accanto, estratte da Godot all'importazione",
+   "origine": "Le texture del file .glb accanto, scritte da strumenti/personaggi/esporta.py",
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy"
+  },
+  {
+   "file": "palco/ponte-*.webp",
+   "origine": "Ponti della Yorktown e dell'Akagi all'alba, sfocati: foto fatte in Blender 5.3 (strumenti/personaggi/ponte.py) con i modelli del gioco: mezzi/navi/yorktown e akagi (Meshy, di Davide), mezzi/aerei/sbd e a6m (Community di Meshy, CC0)",
+   "autore": "Davide Tornese, con Meshy; humble_fern904 e quyngaihotran (Community di Meshy)",
+   "licenza": "meshy",
+   "senza_compressione": "cielo e legno sfocati sono sfumature lente: la compressione a blocchi le riduce a quadretti. 1024 punti, 3 MB di memoria, uno solo per volta"
+  },
+  {
+   "file": "palco/luce.gdshaderinc",
+   "origine": "La curva della pellicola è l'approssimazione di AgX di Benjamin Wrensch, https://iolite-engine.com/blog_posts/minimal_agx_implementation (MIT); il resto è del progetto",
+   "autore": "Benjamin Wrensch (curva AgX); Progetto Aurora Pacific",
+   "licenza": "mit"
   },
   {
    "file": "pilota-giap/*.glb",

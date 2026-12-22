@@ -12,14 +12,18 @@ import os
 import sys
 
 import bpy
+import bmesh  # dopo bpy: è lui che lo porta
 import numpy as np
 from mathutils.geometry import tessellate_polygon
 from mathutils import Vector
 from scipy import ndimage
+from scipy.spatial import ConvexHull
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B  # noqa: E402
+import lontano as L  # noqa: E402
 from consegna import consegna  # noqa: E402
+from prepara_edificio import tappa  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 MEZZI = os.path.normpath(os.path.join(QUI, '..', '..', 'mezzi', 'navi'))
@@ -57,6 +61,8 @@ def raddrizza(m, r):
                            np.where(alto < t, (alto - g) * su / (t - g), su + (alto - t) * k * q.get('sopra', 1.0)))
     else:
         v[:, 2] -= v[:, 2].min() + r['misure']['pescaggio']
+    if 'carena' in o:                                            # lo scafo sotto il ponte più stretto (o più largo) del resto
+        v[:, 0] *= np.interp(v[:, 2], o['carena']['z'], [o['carena']['stringi'], 1.0])
     v[:, 0] += o.get('x', 0.0)                                   # il ponte dell'originale non sta per forza nel mezzo
     base = np.zeros((3, 3))
     for riga, nome in enumerate((o['destra'], o['avanti'], o['alto'])):
@@ -75,6 +81,60 @@ def dentro_scatole(c, scatole):
                 k &= (c[:, i] > q[n][0]) & (c[:, i] < q[n][1])
         s |= k
     return s
+
+
+def ritaglia(m, scatola):
+    """la parte di maglia dentro la scatola, tagliata di netto sui suoi piani e chiusa a ogni taglio: gli orli combaciano senza denti"""
+    for i, n in enumerate('xyz'):
+        for verso, q in zip((-1, 1), scatola.get(n, ())):
+            if (m.v[m.t][..., i] * verso <= q * verso).all():
+                continue
+            o = m.crea('ritaglia')
+            B.applica(o, 'WELD', merge_threshold=1e-6)
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            no, co = [0, 0, 0], [0, 0, 0]
+            no[i], co[i] = verso, q
+            bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-5, plane_co=co, plane_no=no, clear_outer=True)
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
+            bm.to_mesh(o.data)
+            bm.free()
+            m = B.leggi(o)
+            bpy.data.objects.remove(o)
+            m = tappa(m)
+    return m
+
+
+def monta(m, pezzi, z):
+    """la stessa isola in un'altra disposizione: ogni voce prende i pezzi dentro le sue scatole («da») e li mette altrove, anche allungati
+    («scala», dal perno), girati prua-poppa («specchia») o ripetuti in fila («volte», ogni «passo» metri). Coordinate di prima di «sposta»"""
+    tutto = None
+    for q in pezzi:
+        x = None
+        for d in q['da']:                                        # una scatola per volta
+            k = ritaglia(m, d)                                  # chiuso dove è tagliato: fra due pezzi vicini si vede lamiera, non il cielo
+            x = k if x is None else x.piu(k)
+        perno = np.array([*q['perno'], z])
+        s = np.array(q.get('scala', [1, 1, 1]), float)
+        if q.get('specchia'):
+            s[1] = -s[1]
+            x.t, x.uv = x.t[:, ::-1].copy(), x.uv[:, ::-1].copy()
+        v = (x.v - perno) * s + [*q['a'], z]
+        for i in range(q.get('volte', 1)):
+            k = B.Maglia(v + [0, i * q.get('passo', 0), 0], x.t, x.uv)
+            tutto = k if tutto is None else tutto.piu(k)
+    return tutto
+
+
+def coperchio(m, quali):
+    """la lastra piana che chiude i vertici dati (tutti alla stessa quota): il contorno è il loro, il colore è quello che hanno accanto"""
+    p = m.v[quali]
+    giro = ConvexHull(p[:, :2]).vertices
+    v = np.concatenate([p[giro], [p[giro].mean(0)]]) + [0, 0, .03]
+    n = len(giro)
+    t = np.array([[i, (i + 1) % n, n] for i in range(n)])
+    vicino = np.argmax((m.t == quali[giro[0]]).any(1))
+    return B.Maglia(v, t, np.broadcast_to(m.uv[vicino][:1], (n, 3, 2)).copy())
 
 
 def grandi_pezzi(m, soglia):
@@ -170,6 +230,25 @@ def orienta(m, fuori):
     return m
 
 
+def posa_isola(isola, iso, z):
+    """l'isola dell'originale messa dove stava davvero: girata, rimontata, rimpicciolita, piantata nel ponte"""
+    if iso.get('specchia'):
+        isola.v[:, 0] = -isola.v[:, 0]
+        isola.t = isola.t[:, ::-1].copy()
+        isola.uv = isola.uv[:, ::-1].copy()
+    if 'monta' in iso:
+        isola = monta(isola, iso['monta'], z)
+    if 'scala' in iso:                                           # più piccola o più grande, ferma sul ponte e sul suo centro
+        k = np.array([(isola.v[:, 0].min() + isola.v[:, 0].max()) / 2, (isola.v[:, 1].min() + isola.v[:, 1].max()) / 2, z])
+        isola.v = k + (isola.v - k) * np.array(iso['scala'])
+    isola.v += np.array([iso['sposta'][0], iso['sposta'][1], -.12])
+    # la base dell'isola scende mezzo metro dentro il bordo del ponte: senza, si vede una fessura
+    isola.v[:, 2] -= .55 * np.clip(1 - (isola.v[:, 2] - z) / .3, 0, 1)
+    if 'base_dritta' in iso:                                     # il taglio dell'originale è frastagliato: l'orlo scende tutto alla stessa quota
+        isola.v[isola.v[:, 2] < z + iso['base_dritta'], 2] = z - .6
+    return isola
+
+
 def forma(r, a, lav):
     B.vuota()
     grezzo, mat = B.importa(a.originale)
@@ -181,6 +260,10 @@ def forma(r, a, lav):
     ys, w = contorno_ponte(m, z)
     if 'ponte_mezza_max' in r:                                   # piattaforme alla stessa quota non allargano il ponte
         w = np.minimum(w, r['ponte_mezza_max'])
+    if 'tratto' in r['ponte']:                                   # un ponte più corto dello scafo: la prua resta scoperta
+        k = (ys > r['ponte']['tratto'][0]) & (ys < r['ponte']['tratto'][1])
+        dove = np.clip([r['ponte']['tratto'][0], *ys[k], r['ponte']['tratto'][1]], ys[0], ys[-1])
+        ys, w = dove, np.interp(dove, ys, w)
     B.di(f'ponte a {z:.2f} m, largo {2 * w.max():.1f} m, lungo {ys[-1] - ys[0]:.1f} m')
     n, _ = m.normali()
     c = m.centri()
@@ -190,50 +273,38 @@ def forma(r, a, lav):
     dentro = np.interp(c[:, 1], ys, w, left=0, right=0)
     piano = (abs(c[:, 2] - z) < .45) & (abs(c[:, 0]) < dentro - .02) & (abs(n[:, 2]) > .35) & ~e_isola
     resti = (c[:, 2] > z - .2) & (abs(c[:, 0]) < dentro - .35) & ~e_isola
-    isola, scafo = m.prendi(e_isola), m.prendi(~e_isola & ~piano & ~resti)
-    if iso.get('specchia'):
-        isola.v[:, 0] = -isola.v[:, 0]
-        isola.t = isola.t[:, ::-1].copy()
-        isola.uv = isola.uv[:, ::-1].copy()
-    isola.v += np.array([iso['sposta'][0], iso['sposta'][1], -.12])
-    # la base dell'isola scende mezzo metro dentro il bordo del ponte: senza, si vede una fessura
-    isola.v[:, 2] -= .55 * np.clip(1 - (isola.v[:, 2] - z) / .3, 0, 1)
-    if 'base_dritta' in iso:                                     # il taglio dell'originale è frastagliato: l'orlo scende tutto alla stessa quota
-        isola.v[isola.v[:, 2] < z + iso['base_dritta'], 2] = z - .6
+    scafo = m.prendi(~e_isola & ~piano & ~resti)
+    isola = None if iso.get('assente') else posa_isola(m.prendi(e_isola), iso, z)     # «assente»: ponte tutto libero, l'isola dell'originale se ne va
+    for q in r.get('schiaccia', []):                             # ciò che sale sopra una quota diventa un coperchio (la canna di un fumaiolo)
+        k = np.unique(scafo.t[dentro_scatole(scafo.centri(), [q])])
+        k = k[scafo.v[k, 2] > q['z'][0]]
+        scafo.v[k, 2] = q['z'][0]
+        scafo = scafo.piu(coperchio(scafo, k))
     if 'togli' in r:
         scafo = scafo.prendi(~dentro_scatole(scafo.centri(), r['togli']))
-    # briciole staccate: via tutto ciò che è più piccolo di mezzo metro
-    for nome, x in (('isola', isola), ('scafo', scafo)):
-        p = x.pezzi()
-        alto = np.full(p.max() + 1, -1e9)
-        basso = np.full(p.max() + 1, 1e9)
-        for k in range(3):
-            q = x.v[x.t].reshape(-1, 3)[:, k]
-            i = np.repeat(p, 3)
-            alto[:], basso[:] = -1e9, 1e9
-            np.maximum.at(alto, i, q)
-            np.minimum.at(basso, i, q)
-            grandi = (alto - basso) if k == 0 else np.maximum(grandi, alto - basso)
-        t = grandi[p] > .5
-        B.di(nome, len(x.t), 'triangoli,', (~t).sum(), 'di briciole tolti')
-        if nome == 'isola':
-            isola = x.prendi(t)
-        else:
-            scafo = x.prendi(t)
+    for q in r.get('copia', []):                                 # un pezzo dello scafo ripetuto più avanti o più indietro (il secondo fumaiolo)
+        x = scafo.prendi(dentro_scatole(scafo.centri(), q['da']))
+        x.v = x.v + np.array(q['sposta'])
+        scafo = scafo.piu(x)
+    # briciole staccate: via tutto ciò che è più piccolo di mezzo metro (o di quanto dice «isola.briciole»: resti dei pezzi rimontati)
+    pezzi = {'scafo': scafo.prendi(grandi_pezzi(scafo, .5))}
+    if isola is not None:
+        pezzi['isola'] = isola.prendi(grandi_pezzi(isola, iso.get('briciole', .5)))
+    B.di('triangoli:', {k: len(x.t) for k, x in pezzi.items()})
     piano, pozzi, piatti = ponte(ys, w, z, r['ascensori'], r['spessori'])
     dati = {'ponte_z': z, 'contorno': [[round(float(y), 2), round(float(x), 2)] for y, x in zip(ys, w)],
-            'misure': np.ptp(np.concatenate([isola.v, scafo.v]), axis=0).round(2).tolist()}
+            'misure': np.ptp(np.concatenate([x.v for x in pezzi.values()]), axis=0).round(2).tolist()}
     json.dump(dati, open(f'{lav}/dati.json', 'w'))
 
     img = B.immagine_colore(mat)
     em = B.materiale_emette('originale', img=img)
-    scafo.crea('Scafo_alto', em)
-    isola.crea('Isola_alto', em)
+    for nome, x in pezzi.items():
+        x.crea(f'{nome.capitalize()}_alto', em)
     f = .35 if a.prova else 1
     basso = []
-    for nome, x, quanti in (('Scafo', scafo, r['triangoli']['scafo']), ('Isola', isola, r['triangoli']['isola'])):
-        o = B.Maglia(x.v, x.t).crea(nome)
-        B.di(nome, B.riduci(o, int(quanti * f)), 'triangoli')
+    for nome, x in pezzi.items():
+        o = B.Maglia(x.v, x.t).crea(nome.capitalize())
+        B.di(nome, B.riduci(o, int(r['triangoli'][nome] * f)), 'triangoli')
         basso.append(o)
     basso += [p.crea(f'Pozzo_{i + 1}', liscia=False) for i, p in enumerate(pozzi)]
     nave = B.fondi(basso, 'Nave')
@@ -308,7 +379,7 @@ def dipingi_scafo(r, a, lav):
     # il dettaglio dipinto da Meshy resta (giunti, sporco, spigoli); la tinta la decide la livrea
     lum = c @ np.array([.2126, .7152, .0722], np.float32)
     medio = B.sfoca(lum, 40) + 1e-3
-    dett = np.clip(lum / medio, .55, 1.6) ** .75
+    dett = np.clip(lum / medio, .55, 1.6) ** L.get('dettaglio', .75)
     col = np.empty_like(c)
     grana = B.rumore(p, [9, 14, 5], 3) * .6 + B.rumore(p, [2.2, 3.0, 1.5], 4) * .4
     zona = [(-1e9, L['sotto_acqua'])] + [(f['da'], f['colore']) for f in L['fasce']]

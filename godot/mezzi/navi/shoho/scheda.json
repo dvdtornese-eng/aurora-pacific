@@ -1,0 +1,238 @@
+{
+ "id": "shoho",
+ "categoria": "nave",
+ "nome": "Portaerei leggera Shoho",
+ "versione": 1,
+ "misure": [
+  37.02,
+  27.05,
+  205.49
+ ],
+ "scatola": [
+  [
+   -17.356,
+   -6.58,
+   -102.748
+  ],
+  [
+   19.666,
+   20.47,
+   102.744
+  ]
+ ],
+ "scena": "res://mezzi/navi/shoho/shoho.tscn",
+ "dal": "1941-11-30",
+ "al": "1944-10-25",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 80329,
+  "lontano": 5798
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei leggera giapponese affondata nel Mar dei Coralli (7 maggio 1942); la gemella Zuiho combatte fino al 1944. Ponte tutto libero, senza isola, prua scoperta. Bersaglio della picchiata di op2-m3 e di op2-g1.",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1400,
+ "pescaggio": 6.58,
+ "ponte": {
+  "quota": 11.36,
+  "prua_z": -79.0,
+  "poppa_z": 100.33,
+  "corsia_x": 0.0,
+  "cavi_z": [
+   -4,
+   10,
+   24,
+   38,
+   58,
+   68
+  ],
+  "cavi_mezza": 8.5,
+  "mezza_larghezza": [
+   [
+    100.3,
+    7.88
+   ],
+   [
+    92.2,
+    8.98
+   ],
+   [
+    80.0,
+    10.23
+   ],
+   [
+    67.8,
+    11.15
+   ],
+   [
+    55.7,
+    11.5
+   ],
+   [
+    43.5,
+    11.5
+   ],
+   [
+    31.3,
+    11.5
+   ],
+   [
+    19.1,
+    11.5
+   ],
+   [
+    6.9,
+    11.5
+   ],
+   [
+    -5.2,
+    11.5
+   ],
+   [
+    -17.4,
+    11.5
+   ],
+   [
+    -29.6,
+    11.5
+   ],
+   [
+    -41.8,
+    11.5
+   ],
+   [
+    -54.0,
+    11.5
+   ],
+   [
+    -66.2,
+    10.96
+   ],
+   [
+    -78.3,
+    10.33
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     0.0,
+     11.36,
+     -38.0
+    ],
+    "misure": [
+     13,
+     12
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     0.0,
+     11.36,
+     47.0
+    ],
+    "misure": [
+     12,
+     10.8
+    ],
+    "corsa": 5.550000000000001
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    9.5,
+    8.36,
+    -60.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    13.2,
+    9.36,
+    -5.4
+   ]
+  ],
+  "albero": [
+   [
+    -13.0,
+    17.36,
+    40.0
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    11.36,
+    -5.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    11.36,
+    55.0
+   ]
+  ],
+  "bocche": [
+   [
+    -13.8,
+    9.36,
+    -47.0
+   ],
+   [
+    -13.8,
+    9.36,
+    -34.0
+   ],
+   [
+    -13.8,
+    9.36,
+    34.0
+   ],
+   [
+    -13.8,
+    9.36,
+    47.0
+   ],
+   [
+    13.8,
+    9.36,
+    -47.0
+   ],
+   [
+    13.8,
+    9.36,
+    -34.0
+   ],
+   [
+    13.8,
+    9.36,
+    34.0
+   ],
+   [
+    13.8,
+    9.36,
+    47.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Hiryu, senza isola, con le misure e il ponte corto della Shoho; la forma dello scafo e le piazzole vere sono diverse.",
+  "A sinistra resta la piattaforma che sull'originale porta l'isola.",
+  "Cannoni e mitragliere generici: la vera aveva quattro impianti doppi da 127 mm e quattro tripli da 25 mm.",
+  "Altezza del ponte sull'acqua, posizione di ascensori, cavi e segni [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Sh%C5%8Dh%C5%8D (205,5 x 18,2 m, pescaggio 6,58, ponte 180 x 23 m, due ascensori ottagonali 13x12 e 12x10,8, sei cavi, un fumaiolo curvo a dritta, niente isola); http://navypedia.org/ships/japan/jap_cv_zuiho.htm; altezza del ponte sull'acqua [DA VERIFICARE]",
+  "segni": "https://vanguard.my.coocan.jp/study/study2.htm (foto della Zuiho del 1942: tre linee bianche dalla poppa, un segno del vento semplice a prua; il disco rosso c'era sulla Zuiho prima di Midway, sulla Shoho non risulta)",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, incerto); tinte esatte [DA VERIFICARE]"
+ }
+}
