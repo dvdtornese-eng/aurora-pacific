@@ -6,6 +6,7 @@ extends RefCounted
 ##     segno     colpi a segno ogni 100, almeno                 primo   secondi dal primo sparo al primo abbattimento, al massimo
 ##     sorpassi  inseguimenti finiti col nemico alle spalle, al massimo su 100
 ##     coda      secondi in coda a un nemico, almeno             tasti   cose da toccare insieme sullo schermo, al massimo
+##     vuoto     secondi di fila senza un nemico entro 2,5 km, al massimo
 
 const CODA_M: float = 350.0            ## «in coda»: più vicino di così,
 const CODA_COS: float = 0.8            ## con lui davanti al muso (37 gradi)
@@ -23,6 +24,7 @@ var sorpassi: int = 0
 var in_coda_s: float = 0.0
 var tasti: int = 0                     ## il massimo visto insieme
 var quali: String = ""
+var vuoto: float = 0.0                 ## il tratto più lungo senza niente da combattere (lo scrive gioca.gd)
 
 var _visti: Dictionary[int, Vector2] = {}   ## id → (inizio, ultima volta in coda)
 
@@ -114,6 +116,9 @@ func mancate(pretese: String, fine: float) -> PackedStringArray:
 			"tasti":
 				if tasti == 0 or tasti > v:
 					male.append("%d cose da toccare insieme, al massimo %.0f: %s" % [tasti, v, quali])
+			"vuoto":
+				if vuoto > v:
+					male.append("%.0f s di fila senza un nemico vicino, al massimo %.0f" % [vuoto, v])
 			_:
 				male.append("soglia sconosciuta: %s" % p)
 	return male

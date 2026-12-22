@@ -1,6 +1,6 @@
 # Volo, IA, formazioni, combattimento e danni: progetto tecnico
 
-22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 15), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
+22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 16), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
 
 ## 1. In breve
 
@@ -47,6 +47,18 @@ Due soli ponti, scelti apposta stretti:
 - **Le schede di `VoloLontano` sono numeri di gioco**, scelti per i rapporti fra gli aerei (lo Zero gira più stretto e si indurisce in velocità, gli americani picchiano meglio). Quelle di `VoloFisico` partono dai dati storici dove c'è una fonte. Le une e le altre portano `[DA VERIFICARE]` riga per riga.
 - Il profilo «Realistico» che si sceglie nel menu è `VoloFisico` senza aiuti. Fino alle regole 13 aveva due difetti: ogni aereo volava con la scheda del Corsair, anche il P-40 e il Dauntless, e nei filmati, dove chi gioca non tocca i comandi, l'aereo scendeva da solo (in `op1-m1` e `op7-g2` si schiantava prima che finissero). Ora ogni aereo ha la sua scheda e nei filmati lo tiene `ManoFisica` (`Battaglia.tieni_dritto`). Lo tiene fermo `prova_volo_realistico.gd`.
 - `ManoFisica` è anche la mano del pilota di prova: `racconta.tscn -- --volo=realistica` gioca una missione intera col modello a forze. Con la scheda giusta il Dauntless picchia a 123-127 m/s coi freni aperti, come nei dati storici (prima passava i 250). Il pilota di prova, a bravura 0,8, vince 5 partite su 9 (`op1-m1`, `op1-m2`, `op1-m4`, `op3-g2`); nelle picchiate sgancia ancora fuori bersaglio: è un limite suo, non del modello.
+
+### Chi gioca a dito (regole 16)
+
+Nati dalla prima partita di Davide, il 22/12. Il pilota di prova mira troppo bene per accorgersi di questi difetti: si misurano con `prove/nucleo/pollice.gd`, una mano che vede con 0,22 s di ritardo, sbaglia di un grado e mezzo e punta l'aereo invece dell'anticipo. Nessuna persona è stata misurata.
+
+- **Presa** (`nucleo/combattimento/presa.gd`): i colpi di chi gioca vanno dalle canne al punto d'anticipo del nemico che sta nel cerchio, sempre meno stretti verso il bordo. Prima quella mano metteva a segno 2 colpi su 100; ora 33 in duello e 38 contro i bombardieri di Midway. I colpi fanno meno danno di prima (`Battaglia.AIUTO_GIOCATORE`), così un caccia cade dopo due o tre secondi buoni invece che al primo contatto. Nel «Realistico» è spenta.
+- **Quanto regge chi è colpito**: stando incollati alla coda, un caccia cade dopo circa 2 secondi di fuoco e un bombardiere dopo circa 4 (`Battaglia.AIUTO_GIOCATORE`, `DURO_BOMBARDIERE`): senza, in op1-m4 un G4M cadeva prima di averlo inseguito. Nel «Realistico» senza dito non c'è la presa e i colpi fanno male come prima (`AIUTO_SENZA_PRESA`).
+- **Inseguimento**: vicino a chi si insegue TURBO dà al massimo una dozzina di m/s più di lui (`VoloArcade.tetto_turbo`), e il nemico con chi gioca in coda serpeggia, sale e picchia a una velocità che si segue (`Manovre.DANZA`). Su «difficile» difende come prima.
+- **Secondo pilota** (`nucleo/volo/secondo.gd`, `ComandiVolo.automatico`): carrello, flap, freno, decollo, discesa, sosta e ripartenza, con gli stessi comandi di una mano. Scende su una portaerei della sua parte, su una pista con cose della sua parte vicino, o dove la missione lo aspetta (`MotoreMissione.aspetta`), mai con un nemico entro 2,5 km. Barra tenuta forte per 0,6 s, o TURBO: chi gioca si riprende l'aereo. Tiene anche il muso fuori dall'acqua.
+- **Fase di prova** (`comune/fase_prova.gd`): i colpi arrivano e si sentono, l'aereo non si rompe e non va perduto. Un interruttore solo, da spegnere quando lo dice Davide.
+
+Lo tengono fermo le 18 prove di `prove/nucleo/prova_a_dito.gd`.
 
 ## 4. Piloti
 

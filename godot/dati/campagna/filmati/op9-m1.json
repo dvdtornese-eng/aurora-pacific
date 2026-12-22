@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: il controllo parla a 1,5 e a 12 secondi, il Due a 7 (inneschi della missione), così si sentono anche se il filmato si salta. Mattina presto: il sole è alle spalle dei due Hellcat, a est; davanti e sotto, le file che arrivano.",
+ "id": "op9-m1",
+ "comandi_fermi": true,
+ "vero": "Due Hellcat della Essex sopra una quarantina di caccia, il 24 ottobre 1944: gli altri cinque erano scesi sui bombardieri.",
+ "inventato": "Questa coppia, le parole alla radio, il numero di aerei che si vede.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-20, 9, 42], "a": [-15, 7, 34], "guarda": [6, -10, -70], "fov": [50, 46], "mano": 0.25, "in_piedi": {"da": [-10, 12, 52], "a": [-8, 10, 44], "guarda": [4, -10, -60], "fov": [62, 58]}, "nota": "Da dietro e dall'alto: due Hellcat soli sopra un mare di nuvole. Suono: due motori, vento sottile di quota."},
+  {"dura": 3.6, "camera": "legata", "chi": "nemico_6", "assetto": "volo", "da": [9, 3.2, 17], "a": [7.5, 2.8, 14], "guarda": [-4, 0, -40], "fov": [48, 44], "mano": 0.3, "in_piedi": {"da": [5.5, 4.4, 23], "a": [4.8, 3.8, 20], "guarda": [-2, 0, -40], "fov": [60, 56]}, "nota": "In mezzo alle file degli Zero: ce ne sono davanti, di lato, dietro. Suono: tanti motori insieme, bassi."},
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-6.8, 1.8, -9.5], "a": [-6.0, 1.6, -8.4], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.2, "mano": 0.3, "in_piedi": {"da": [-5.0, 2.2, -13.2], "a": [-4.5, 2.0, -11.8], "guarda": [0, 0.5, 0], "fov": [58, 54]}, "nota": "Il Due di faccia mentre conta quanti sono rimasti. Suono: la radio."},
+  {"dura": 4.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.6, 2.9, 15], "guarda": [0, -0.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.2, 3.9, 19], "guarda": [0, -1.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: sotto, piccole, le file. La camera si ferma dove comincia il gioco."}
+ ]
+}

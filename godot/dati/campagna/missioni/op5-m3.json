@@ -1,7 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = mare aperto a sud-est di Finschhafen, dov'è il mercantile di testa. Un gesto solo, fatto due volte o più: bassi sull'acqua, raffica sul ponte, la bomba lasciata a quattrocento metri che rimbalza contro il fianco, poi su sopra gli alberi. Ogni passata trova il convoglio cambiato: prima è in ordine, poi un cacciatorpediniere senza governo sperona un mercantile, poi un altro si mette in mezzo e i caccia scendono. Quattro bombe; finite quelle resta la nave della benzina, che brucia con le armi di bordo. Rotte, distanze e parole sono scelte di gioco, tranne ciò che è in «storici».",
  "id": "op5-m3",
- "formato": 12,
+ "formato": 13,
  "durata_prevista_s": [120, 350],
  "apertura_s": 15,
  "ambiente": {"mappa": "huon", "data": "1943-03-03", "fuso": 10, "lat": -7.25, "lon": 148.5, "ora": 10.0, "livello": 0.3, "foschia": 0.12, "vento": [-3, 0, 1]},

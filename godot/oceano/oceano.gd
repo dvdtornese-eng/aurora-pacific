@@ -9,7 +9,7 @@ const GONNA_FINO_A := MagliaMare.MARE_FINE
 const GONNA_ALTA := 20000.0
 const ALTEZZA_BOX := 24.0
 const SHADER := preload("res://oceano/mare.gdshader")
-const TRAMA_SCHIUMA := preload("res://oceano/dati/schiuma.png")
+const TRAMA_SCHIUMA: String = "res://oceano/dati/schiuma.png"   # si carica col mare: nel browser arriva dopo il menu
 
 ## quante navi hanno la scia insieme (come SCAFI_MAX in scie.gdshaderinc) e quanto è lunga la scia al più
 const SCAFI := 8
@@ -130,7 +130,7 @@ func _materiale(morfa: bool) -> ShaderMaterial:
 		&"smax_calmo": d.smax[0], &"smax_agitato": d.smax[1], &"m2_calmo": d.m2[0], &"m2_agitato": d.m2[1],
 		&"altezza_significativa": d.hs, &"morfa": morfa,
 		&"maglia_passo": _passo, &"maglia_m": float(_m), &"maglia_raggio": _raggio(),
-		&"schiuma_trama": TRAMA_SCHIUMA, &"barriera_mappa": _barriera, &"passi_profondita": passi_profondita(),
+		&"schiuma_trama": load(TRAMA_SCHIUMA), &"barriera_mappa": _barriera, &"passi_profondita": passi_profondita(),
 	}
 	for k: StringName in valori:
 		m.set_shader_parameter(k, valori[k])

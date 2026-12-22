@@ -4809,6 +4809,20 @@
      "ente": "USNI",
      "url": "https://www.usni.org/magazines/naval-history/1992/september/oral-history-first-marine-ace",
      "aperta": true
+    },
+    {
+     "id": "F45",
+     "titolo": "Combat Narratives, Solomon Islands Campaign: The Landing in the Solomons, 7-8 August 1942, capitolo 15",
+     "ente": "US Navy, Office of Naval Intelligence (HyperWar)",
+     "url": "https://www.ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-15.html",
+     "aperta": true
+    },
+    {
+     "id": "F46",
+     "titolo": "Saburo Sakai: Zero Ace Over Guadalcanal",
+     "ente": "Warfare History Network",
+     "url": "https://warfarehistorynetwork.com/article/saburo-sakai-zero-ace-over-guadalcanal/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4837,7 +4851,8 @@
     "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC.",
     "26 ottobre, orari: F37 usa un'ora in più (partenza 08:30, attacco verso le 10:30), F2 dice 07:32 e 09:27. Nel gioco vale F2.",
     "26 ottobre, bombe sulla Shokaku: almeno quattro per F2 e F37, almeno tre per F38. Nel racconto finale si dice «almeno tre».",
-    "26 agosto, bombardieri: F42 ne conta 17, ma cita registri con 16 o 18; i Wildcat in volo sono fra 12 e 14 perché manca un conto sicuro. Un'altra ricostruzione mette l'incursione poco dopo mezzogiorno: nel gioco vale l'11:24 di F42."
+    "26 agosto, bombardieri: F42 ne conta 17, ma cita registri con 16 o 18; i Wildcat in volo sono fra 12 e 14 perché manca un conto sicuro. Un'altra ricostruzione mette l'incursione poco dopo mezzogiorno: nel gioco vale l'11:24 di F42.",
+    "7 agosto, ora dello sgancio: 12:20 locali per F8, 13:20 per F45, che usa l'ora delle navi americane. Bombardieri: 27 per F8 e F42, fra 20 e 25 per F45. Wildcat perduti: 9 in combattimento per F42, 11 per F45."
    ],
    "missioni": [
     {
@@ -5575,79 +5590,92 @@
      "titolo_it": "La rotta lunga",
      "titolo_en": "THE LONG WAY",
      "data": "1942-08-07",
-     "ora": "12:20 locali",
+     "ora": "12:20 circa (partenza da Rabaul alle 08:06)",
      "luogo": "Da Rabaul al canale davanti a Guadalcanal",
      "tipo": "scorta",
      "tipo2": null,
      "aereo": "a6m",
      "reparto": "Kokutai Tainan (reparto vero), con un pilota immaginario",
      "carico": "nessuno",
-     "gesto_unico": "Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore.",
+     "gesto_unico": "Restare: volare piano accanto a un bombardiere con un motore solo, e svegliare con le ali il gregario che si è addormentato.",
      "storicita": "ispirata",
-     "briefing_it": "Si va a Guadalcanal. Sono più di cinquecento miglia nautiche da Rabaul, tante per un caccia. Scorterai i bombardieri fino alle navi nel canale. Resta vicino alla formazione, non inseguire lontano. Dopo il bombardamento ci aspettano ancora molte ore sopra il mare. Risparmia le forze e tieni d'occhio il gregario.",
-     "obiettivo": "Porta i bombardieri allo sgancio con almeno 6 superstiti su 9",
+     "briefing_it": "Guadalcanal. Cinquecentosessanta miglia. Andare è facile, è tornare che è lungo. Portiamo i bombardieri sopra le navi, e li riportiamo fuori. Chi spara e scappa non conta. Guardate chi deve ancora arrivare. Niente radio. Guardate le mie ali. E guardatevi fra voi.",
+     "obiettivo": "Riporta fuori almeno sei bombardieri su nove",
      "stelle": [
-      "7 bombardieri arrivano al rientro",
-      "gregario riportato fino al punto di rientro"
+      "Torna anche quello con un motore solo",
+      "Svegli il Tre in tempo"
      ],
      "svolgimento": [
-      "0:00 in formazione dopo ore di volo, radio stanca",
-      "0:40 primi Wildcat dall'alto",
-      "2:30 sgancio sulle navi, forte contraerea",
-      "3:30 punto di controllo: comincia il rientro",
-      "4:00 seconda ondata sui bombardieri danneggiati",
-      "6:00 gregario in difficoltà da accompagnare fino alle isole del nord"
+      "0:00 in formazione dopo quattro ore di volo, senza radio",
+      "0:30 due Wildcat passano e scappano in basso: è un'esca",
+      "1:05 tre Wildcat dall'altra parte, quelli veri",
+      "1:55 contraerea delle navi, un bombardiere perde un motore",
+      "2:35 sgancio: le bombe cadono corte",
+      "3:20 altri Wildcat sul bombardiere rimasto indietro",
+      "4:40 silenzio: si vola piano accanto a lui; il Tre si addormenta",
+      "5:40 fra le isole, sulla strada di casa"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "3:15",
      "obiettivi_dinamici": [
       {
-       "se": "un bombardiere perde un motore e resta indietro",
-       "allora": "la radio chiede di coprirlo fino a che rientra in formazione"
+       "se": "i primi due Wildcat scappano in basso",
+       "allora": "chi li insegue lascia scoperti i bombardieri per quelli che arrivano dopo"
       },
       {
-       "se": "il giocatore si allontana troppo",
-       "allora": "il capo formazione lo richiama e i bombardieri restano scoperti"
+       "se": "un bombardiere perde un motore e resta indietro",
+       "allora": "lo si copre finché gli ultimi Wildcat tornano alle navi"
+      },
+      {
+       "se": "il Tre si addormenta e scende verso il mare",
+       "allora": "ci si mette accanto e si battono le ali; se no si sveglia da solo, molto più in basso"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 6,
      "meteo": "mezzogiorno, nubi sparse, mare calmo, foschia sulle isole",
      "nemici": [
       "F4F Wildcat (MANCA:F4F)",
-      "SBD in volo sopra le navi",
       "contraerea navale"
      ],
      "alleati": [
-      "G4M (g3m nel gioco)",
+      "G4M",
       "altri Zero"
      ],
      "documentato": [
       {
        "fatto": "La mattina del 7 agosto 27 bombardieri G4M partirono da Rabaul (Vunakanau, alle 08:06) scortati da 17 Zero del Tainan (18 in formazione, uno rinunciò); sganciarono verso le 12:20.",
        "fonti": [
-        "F8"
+        "F8",
+        "F42"
        ]
       },
       {
-       "fatto": "Guadalcanal è a circa 565 miglia nautiche (650 miglia terrestri) da Rabaul.",
+       "fatto": "Guadalcanal è a circa 565 miglia nautiche (650 miglia terrestri) da Rabaul; un pilota del Tainan quel giorno restò in volo quasi nove ore.",
        "fonti": [
         "F15",
-        "F16"
+        "F16",
+        "F46"
        ]
       },
       {
-       "fatto": "Nel primo giorno il Tainan ebbe due caduti e altri aerei colpiti; diversi bombardieri non rientrarono.",
+       "fatto": "I bombardieri furono visti sopra Savo fra 10.000 e 14.000 piedi, in formazione stretta, interessati solo ai trasporti davanti a Guadalcanal; le bombe caddero corte e nessuna nave fu colpita.",
        "fonti": [
-        "F8"
+        "F45"
+       ]
+      },
+      {
+       "fatto": "Quattro G4M abbattuti, uno sceso in mare a Buka e uno distrutto a Rabaul; il Tainan perse due Zero.",
+       "fonti": [
+        "F42"
        ]
       }
      ],
      "inventato": [
-      "Il pilota del giocatore e il suo gregario sono immaginari.",
-      "Il volo di andata è compresso in pochi secondi di filmato e radio.",
-      "Il rientro è ridotto a un tratto breve con punti di riferimento sulle isole.",
-      "Numero di caccia avversari per ondata scelto per il gioco."
+      "Il pilota del giocatore, il capo e il Tre sono immaginari: sono gli stessi di «La scorta sopra Luzon».",
+      "Che quel giorno volassero senza radio è una scelta del gioco [DA VERIFICARE].",
+      "L'esca dei primi due Wildcat, il motore fermo e il sonno del Tre sono inventati.",
+      "Il volo di andata è già finito quando si comincia, e il rientro è ridotto al primo tratto, fino alle isole."
      ],
-     "debriefing_it": "Fu la prima missione giapponese su Guadalcanal: un volo di molte ore, con perdite pesanti fra i bombardieri e due piloti del Tainan caduti. Lo sbarco non fu fermato. La distanza da Rabaul pesò su tutta la campagna. Per quei piloti ogni ritorno era una prova in sé.",
+     "debriefing_it": "Il 7 agosto ventisette bombardieri e diciassette Zero volarono da Rabaul a Guadalcanal: circa 560 miglia nautiche all'andata e altrettante al ritorno. Le bombe caddero corte e non colpirono nessuna nave. Quattro bombardieri furono abbattuti, altri due andarono distrutti sulla via di casa; mancarono due Zero. Gli americani persero una decina di Wildcat.",
      "riusa": [
       "scorta a bombardieri",
       "ondate di caccia",
@@ -5656,8 +5684,8 @@
      ],
      "nuovo": [
       "MANCA:F4F",
-      "luce e radio della stanchezza (voci lente, pause)",
-      "bombardiere ritardatario con motore fumante"
+      "bombardiere con un motore fermo",
+      "il gregario che si addormenta"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op4-m4"
@@ -7240,6 +7268,34 @@
      "ente": "This Day in Aviation",
      "url": "https://www.thisdayinaviation.com/3-february-1944",
      "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Up the Slot: Marines in the Central Solomons",
+     "ente": "US Marine Corps (National Park Service)",
+     "url": "https://npshistory.com/publications/wapa/npswapa/extContent/usmc/pcn-190-003121-00/sec3.htm",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "July 25, 1943",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/date/1943/07/25.html",
+     "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "Isolation of Rabaul, parte III, cap. 6",
+     "ente": "US Marine Corps (HyperWar)",
+     "url": "http://www.ibiblio.org/hyperwar//USMC/II/USMC-II-III-6.html",
+     "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "Solomon Islands Campaign X: Operations in the New Georgia Area",
+     "ente": "NHHC (Combat Narrative)",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/solomon-islands-campaign-x-operations-in-the-new-georgia-area-21-june--august-1943.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7252,7 +7308,8 @@
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
     "Livrea, insegne e versione dei Corsair del VF-17 (vedi trailer_base).",
     "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita.",
-    "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina."
+    "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina.",
+    "op6-s1: tempo atmosferico del 25 luglio 1943; dove e quando i giapponesi usarono il fumo bianco sulle linee americane; presenza di caccia giapponesi sopra Munda quel pomeriggio."
    ],
    "discordanze": [
     "Base del VF-17 l'11 novembre: ONI dice Munda, AcePilots Ondonga (Pacific Wrecks conferma il trasferimento a Ondonga il 27 ottobre). Sono vicine, in Nuova Georgia.",
@@ -7842,39 +7899,51 @@
      "aereo": "sbd",
      "reparto": "INVENTATO: sezione di SBD dei Marine aggregata ad AirSols",
      "carico": "bombe",
-     "gesto_unico": "Picchiare su una collina contesa senza sganciare oltre la linea dei fumogeni amici.",
+     "gesto_unico": "Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri.",
      "storicita": "ispirata",
-     "briefing_it": "La fanteria è ferma nella giungla davanti a Munda. Sulla collina di Bibilo le contraeree coprono il campo. Picchia sulle postazioni, una alla volta, e tieni d'occhio i fumogeni che segnano le nostre linee: oltre quel segno non si sgancia nulla. Poi mitraglia ciò che resta.",
-     "obiettivo": "Distruggi le tre postazioni contraeree sulla collina.",
+     "briefing_it": "Il campo di Munda è dietro quella collina. La fanteria ci prova da tre settimane. Lassù ci sono tre cannoni contraerei. Li togliamo prima che arrivino gli Avenger. Da terra ci guida uno dei nostri. È un pilota. Lo chiamano Talpa.",
+     "obiettivo": "Distruggi i tre cannoni sulla collina prima che arrivino gli Avenger",
      "stelle": [
-      "Tre postazioni con al massimo due passaggi ciascuna",
-      "Nessun colpo oltre la linea dei fumogeni"
+      "Al massimo due bombe sganciate",
+      "Nessuna bomba sulle nostre linee, e l'aereo ancora in buono stato"
      ],
      "svolgimento": [
-      "0:00 arrivo dal mare, Rendova sulla destra",
-      "1:00 prima postazione",
-      "2:30 seconda postazione",
-      "3:30 checkpoint: caccia giapponesi in arrivo",
-      "4:30 terza postazione",
-      "6:00 uscita sul mare"
+      "0:00 dal mare, sotto le nuvole; Talpa parla dalla sua buca",
+      "0:31 le prime nuvolette nere",
+      "0:39 primo fumo bianco: il maggiore picchia sul cannone a ovest",
+      "0:50 secondo fumo bianco, in cima: tocca al giocatore",
+      "1:44 due Zero alle spalle; il mitragliere spara se si vola dritto",
+      "2:18 un fumo bianco nasce a est, ma è addosso a Talpa",
+      "2:36 punto di ripresa: Talpa conta fino a tre, il cannone è l'ultimo fumo che nasce",
+      "3:46 il terzo cannone tace",
+      "3:52 Talpa agita le braccia; gli Avenger passano sulla pista"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:36",
      "obiettivi_dinamici": [
       {
-       "se": "compare un fumogeno vicino a una postazione",
-       "allora": "attaccare solo con le armi di bordo dal lato mare"
+       "se": "il secondo fumo bianco nasce in cima alla collina",
+       "allora": "picchiare e sganciare sul bianco"
+      },
+      {
+       "se": "i giapponesi sparano fumo bianco addosso a Talpa",
+       "allora": "non sganciare e aspettare il fumo che nasce per ultimo"
+      },
+      {
+       "se": "i tre cannoni tacciono",
+       "allora": "passare bassi sopra Talpa, che saluta"
       }
      ],
-     "durata_min": 7,
-     "meteo": "caldo, cumuli sull'isola [non verificato]",
+     "durata_min": 4.3,
+     "meteo": "caldo, poche nuvole sull'isola [non verificato]",
      "nemici": [
-      "contraerea",
-      "a6m"
+      "3 cannoni contraerei da 76 mm",
+      "2 A6M"
      ],
      "alleati": [
-      "sbd",
-      "tbf",
-      "f4u"
+      "2 SBD: il maggiore e il gregario",
+      "2 F4U di scorta",
+      "6 TBF diretti alla pista",
+      "Talpa, a terra con la fanteria"
      ],
      "documentato": [
       {
@@ -7888,19 +7957,48 @@
        "fonti": [
         "F14"
        ]
+      },
+      {
+       "fatto": "Nel pomeriggio, oltre ai B-24 su Bibilo Hill, SBD e TBF colpirono in picchiata le postazioni dei cannoni.",
+       "fonti": [
+        "F36"
+       ]
+      },
+      {
+       "fatto": "Gli attacchi su Munda li facevano soprattutto SBD con bombe da 1.000 libbre e TBF con bombe da 2.000 libbre.",
+       "fonti": [
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Gli aerei prendevano contatto con una squadra a terra che li guidava con radio, luci, fumo o teli. Il generale Mulcahy giudicò poco pratico l'appoggio vicino alle linee.",
+       "fonti": [
+        "F35"
+       ]
+      },
+      {
+       "fatto": "I giapponesi sparavano fumo bianco sulle linee dei Marine per farle bombardare dai loro stessi aerei; a Bougainville le linee furono poi segnate con fumi colorati e i bersagli con il bianco.",
+       "fonti": [
+        "F37"
+       ]
       }
      ],
      "inventato": [
-      "La fonte non dice quali tipi volarono quel pomeriggio: la presenza del giocatore su SBD è nostra.",
-      "Numero e posizione delle postazioni."
+      "Talpa, il maggiore, il gregario e il mitragliere, con tutto ciò che si dicono.",
+      "Il trucco del fumo bianco è documentato nelle Salomone, ma la fonte non dice che successe proprio quel giorno a Bibilo Hill.",
+      "Numero e posizione dei cannoni, e il posto esatto delle linee americane.",
+      "Il giocatore porta una bomba da 500 libbre e due da 100, invece di una sola da 1.000, per poter sbagliare.",
+      "I due Zero: quel giorno le fonti lette non dicono di caccia giapponesi sopra Munda.",
+      "Il fumo dei mortai è più alto del vero, perché si veda da lontano."
      ],
-     "debriefing_it": "Il campo di Munda fu preso il 5 agosto 1943, dopo settimane di combattimenti nella giungla. Fra il 30 giugno e quel giorno l'aviazione alleata aveva volato oltre milleottocento sortite programmate, contro Munda e altri obiettivi. Rimesso in funzione, il campo ospitò poi i caccia alleati.",
+     "debriefing_it": "Talpa è inventato, il trucco no: nelle Salomone i giapponesi sparavano fumo bianco sulle linee americane, per farle bombardare dagli aerei americani. Il 25 luglio 1943 più di ottanta bombardieri colpirono i cannoni di Bibilo Hill. Il campo di Munda cadde il 5 agosto. Più tardi, a Bougainville, le linee si segnarono con fumi colorati, i bersagli con il bianco.",
      "riusa": [
-      "attacco a base e contraerea con bombe"
+      "attacco a contraerea con bombe",
+      "mitragliere che spara se si vola dritto"
      ],
      "nuovo": [
-      "isola con collina e pista di corallo",
-      "fumogeni di linea"
+      "fumogeni bianchi che segnano i bersagli",
+      "un fumogeno falso sulle linee amiche"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op6-m2"
@@ -10608,6 +10706,27 @@
      "ente": "US Navy, copia HyperWar",
      "url": "https://www.ibiblio.org/hyperwar/USN/ref/RADEIGHTA/RADEIGHTA-26.html",
      "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "Hellcat Ace in a Day, Twice (racconto di David McCampbell)",
+     "ente": "USNI, Naval History, gennaio 2011",
+     "url": "https://www.usni.org/magazines/naval-history-magazine/2011/january/hellcat-ace-day-twice",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Relentless in Battle",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/relentless-in-battle/",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "In One Mission in October 1944, Two F6F Hellcats Shot Down a Record 15 Enemy Aircraft",
+     "ente": "Smithsonian Magazine",
+     "url": "https://www.smithsonianmag.com/smithsonian-institution/in-one-mission-in-october-1944-two-f6f-hellcats-shot-down-a-record-15-enemy-aircraft-180978897/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10623,7 +10742,8 @@
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
     "Unità kamikaze e nomi dei piloti: non usati",
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
-    "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva"
+    "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
+    "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10632,7 +10752,9 @@
     "Ritiro di Kurita: la pagina NHHC su Samar dice che ruppe l'azione poco dopo le 09:00, il rapporto del Task Force 77 registra la ritirata verso San Bernardino alle 12:55",
     "Affondamento Musashi: H-038-2 verso le 19:30, la scheda foto dice circa quattro ore dopo l'ultimo colpo",
     "Attacco a Essex e Musashi: Osprey dà lancio alle 10:50 per il TG 38.3, H-038-2 dà la prima ondata (Intrepid e Cabot) alle 10:30",
-    "Clark, 5 novembre: il comunicato americano dichiara 58 caccia abbattuti su 80, il museo di Bamban, dai rapporti di Hornet e Wasp, 29 in tutta la giornata"
+    "Clark, 5 novembre: il comunicato americano dichiara 58 caccia abbattuti su 80, il museo di Bamban, dai rapporti di Hornet e Wasp, 29 in tutta la giornata",
+    "McCampbell, 24 ottobre: atterrò sulla Langley (il suo racconto, HistoryNet) o sulla Essex (Smithsonian); seguito il racconto. Sigaretta: durante l'attesa sopra il cerchio (il suo racconto) o dopo, inseguendo (HistoryNet)",
+    "Caccia nemici del 24 ottobre: 40 contati, poi 37 nel cerchio (HistoryNet); circa 60 aerei in tutto, bombardieri compresi (Smithsonian)"
    ],
    "missioni": [
     {
@@ -10648,35 +10770,34 @@
      "aereo": "f6f",
      "reparto": "VF-15, portaerei Essex (pilota immaginario, sezione inventata)",
      "carico": "nessuno",
-     "gesto_unico": "Rompere una formazione enorme: chi perde i ranghi rinuncia, quindi disperdere vale quanto abbattere.",
+     "gesto_unico": "Non sparare: quando i nemici si chiudono in cerchio si resta sopra ad aspettare, il tempo di una sigaretta, finché il cerchio si rompe da solo.",
      "storicita": "ispirata",
-     "briefing_it": "Il radar ha una grossa formazione in arrivo da ovest. Metà dei nostri caccia è già su Luzon: restate voi. Decollate, salite e rompete il gruppo prima che arrivi sulle portaerei. Non inseguite chi scappa. La Essex e la Princeton contano su di voi. Parlate poco alla radio.",
-     "obiettivo": "Abbatti o disperdi almeno metà della formazione prima che arrivi alle portaerei",
+     "briefing_it": "Metà dei nostri caccia è già su Luzon. Restate voi. Il radar ha sessanta aerei in arrivo da ovest. Non dovete abbatterli tutti. Chi perde la formazione se ne torna a casa. E non inseguite chi scappa: dietro di voi ci sono le portaerei.",
+     "obiettivo": "Spezza la formazione prima che arrivi alla Essex",
      "stelle": [
-      "Nessun attaccante della formazione principale sgancia sulla Essex",
-      "Chiudere con almeno metà della salute"
+      "Nessuno sgancia sulla Essex",
+      "Hai aspettato sopra il cerchio, senza entrarci"
      ],
      "svolgimento": [
-      "0:00 in volo sopra il gruppo, la radio dà rotta e quota",
-      "1:00 primo contatto con la scorta di caccia",
-      "2:30 si arriva sugli aerei d'attacco: chi esce dai ranghi rinuncia e torna indietro",
-      "4:00 checkpoint: la formazione si divide in due gruppi",
-      "5:00 ultimo gruppo diretto alla Essex",
-      "6:30 formazione spezzata, obiettivo deciso",
-      "7:15 la radio: un aereo isolato, sbucato dalle nuvole in un altro settore, ha colpito la Princeton"
+      "0:00 in due sopra la formazione, con mezzo serbatoio; gli altri cinque sono scesi sui bombardieri",
+      "0:20 una passata dall'alto, uno a testa",
+      "0:45 gli Zero si chiudono in cerchio: si aspetta sopra, il Due si accende una sigaretta",
+      "1:40 checkpoint: il cerchio si rompe e vanno a casa in fila; una fila che perde due aerei rinuncia",
+      "2:20 tre picchiatori si voltano verso le navi; il Due ha finito le munizioni e resta a guardare",
+      "4:00 lo schermo è pulito, ma il ponte è pieno"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:40",
      "obiettivi_dinamici": [
       {
-       "se": "la scorta viene dispersa",
-       "allora": "i bombardieri restano scoperti e la radio li indica"
+       "se": "gli Zero si chiudono in cerchio",
+       "allora": "chi resta sopra e vicino li vede rompere presto; chi entra se ne trova otto addosso e il cerchio dura di più"
       },
       {
-       "se": "un attaccante supera il giocatore",
-       "allora": "la contraerea apre il fuoco e il controllo chiede di restare fuori dal suo cono"
+       "se": "una fila perde due aerei",
+       "allora": "gli altri due rinunciano e il Due dice di lasciarli andare"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4.5,
      "meteo": "mattina, nuvole a banchi utili per nascondersi [da verificare], mare mosso moderato",
      "nemici": [
       "a6m",
@@ -10710,14 +10831,56 @@
         "F1",
         "F2"
        ]
+      },
+      {
+       "fatto": "McCampbell partì con il serbatoio ventrale pieno e quelli principali a metà: non c'era tempo di finire il rifornimento",
+       "fonti": [
+        "F21",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Per un equivoco cinque dei sette Hellcat scesero sui bombardieri: McCampbell e Rushing restarono soli contro i caccia",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "I caccia si chiusero in un cerchio difensivo; i due aspettarono circa 3.000 piedi più in alto, ciascuno con una sigaretta, per dieci minuti o poco più",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Quando il cerchio si ruppe, diretti a Manila, i due fecero una ventina di attacchi dall'alto, dicendosi ogni volta da che parte scendevano",
+       "fonti": [
+        "F21",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Rushing finì le munizioni e scelse di restare lo stesso accanto al suo capo",
+       "fonti": [
+        "F21",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Al rientro il ponte della Essex era pieno: McCampbell scese sulla Langley e il motore si fermò sul ponte per mancanza di benzina",
+       "fonti": [
+        "F21",
+        "F22"
+       ]
       }
      ],
      "inventato": [
-      "La sezione del giocatore e i suoi compagni",
-      "Ordine delle ondate, quote, numeri in volo",
-      "Il gioco stringe in pochi minuti quasi due ore: dall'allarme radar delle 07:50 alla bomba sulla Princeton delle 09:38"
+      "La coppia del giocatore: vive ciò che McCampbell raccontò di sé e di Rushing",
+      "I tre picchiatori che si voltano verso la Essex: nella realtà nessuno di quella formazione arrivò alle navi",
+      "Che una fila rinunci dopo due abbattuti",
+      "Quote, distanze e numeri in volo; l'attesa di dieci minuti dura meno di uno",
+      "Le parole alla radio, tranne «ho finito le munizioni», che Rushing disse davvero"
      ],
-     "debriefing_it": "Molti attaccanti furono abbattuti o respinti. Uno passò: colpì la Princeton, che affondò nel pomeriggio dopo una grande esplosione; le navi amiche la finirono alle 17:50. Quel mattino il comandante McCampbell, della Essex, ottenne nove abbattimenti in un solo volo.",
+     "debriefing_it": "Quel mattino due Hellcat della Essex, McCampbell e Rushing, seguirono una quarantina di caccia quasi fino a Luzon. Ne dichiararono quindici: nove e sei. McCampbell scese sulla Langley perché il ponte della Essex era pieno, e il motore gli si fermò sul ponte. Un solo picchiatore passò, da un'altra parte: colpì la Princeton, che affondò nel pomeriggio.",
      "riusa": [
       "ondate di caccia con assi",
       "bombardieri in picchiata nemici",
@@ -10725,8 +10888,8 @@
       "contraerea amica"
      ],
      "nuovo": [
-      "D4Y",
-      "portaerei leggera in fiamme (evento scenico)"
+      "cerchio difensivo che si rompe se lo si aspetta",
+      "file che rinunciano quando si spezzano"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op8-m4"
