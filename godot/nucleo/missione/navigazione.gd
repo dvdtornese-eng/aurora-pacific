@@ -58,7 +58,7 @@ static func _scansa(b: Battaglia, n: Nave) -> void:
 	var prua: Vector3 = _prua(n.rotta)
 	var destra: Vector3 = Vector3(-prua.z, 0.0, prua.x)
 	for o: Nave in b.navi:
-		if o == n or not o.vivo or Compiti.piano(o.pos, n.pos) > SCANSA_ENTRO:
+		if o == n or not o.vivo or o.nome == n.urta or n.nome == o.urta or Compiti.piano(o.pos, n.pos) > SCANSA_ENTRO:
 			continue
 		var verso: Vector3 = o.pos - n.pos
 		if prua.dot(verso) < -0.25 * n.lunga():          # è dietro: tocca a lei
@@ -82,7 +82,7 @@ static func _scansa(b: Battaglia, n: Nave) -> void:
 ## rete di sicurezza: due scafi che si toccano si allontanano di lato
 static func _stacca(b: Battaglia, n: Nave, dt: float) -> void:
 	for o: Nave in b.navi:
-		if o == n or not o.vivo:
+		if o == n or not o.vivo or o.nome == n.urta or n.nome == o.urta:
 			continue
 		var d: Vector3 = Vector3(n.pos.x - o.pos.x, 0.0, n.pos.z - o.pos.z)
 		if d.length_squared() > 0.3 * (n.lunga() + o.lunga()) * (n.lunga() + o.lunga()):

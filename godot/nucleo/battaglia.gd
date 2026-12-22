@@ -472,6 +472,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.visto_come = StringName(d.get("visto_come", ""))
 	n.insegna = d.get("insegna", "")
 	n.esplode = d.get("esplode", false)
+	n.urta = StringName(d.get("urta", ""))
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)
 	_gruppo_di[n.id] = n.nome

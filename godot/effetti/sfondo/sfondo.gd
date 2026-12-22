@@ -111,6 +111,9 @@ func prepara(p: Partita, missione: Dictionary) -> void:
 	})
 	if not (CopioneSfondo.senza(id).has("bolla")):
 		bolla = BollaSfondo.new(hash([id, p.seme, "bolla"]), _scoppi_telefono)
+	# dove carri e jeep sono veri (agenti), le colonne dipinte non ci vogliono
+	if p.altri.any(func(m: Mezzo) -> bool: return m.tipo in TipiAgenti.LEGGERI):
+		copione.colonne.clear()
 	var e: int = CopioneSfondo.epoca(id, String(p.giocatore.tipo))
 	for squadra: int in 2:
 		_voli_modello[squadra] = CopioneSfondo.CACCIA[e][squadra][0]
