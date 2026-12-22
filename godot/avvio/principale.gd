@@ -17,9 +17,12 @@ const SCENE: Dictionary[StringName, String] = {
 }
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
+const RIPRESA: String = "res://foto/ripresa_finale.gd"           ## anche questi due per percorso: nominano la battaglia,
+const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## e all'apertura del gioco si leggerebbe mezza battaglia prima della barra
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
 var scena: StringName = &""
@@ -34,7 +37,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
-var _finale: RipresaFinale = RipresaFinale.new()    ## l'ultimo abbattimento, rivisto prima del risultato
+var _finale: Node = null                   ## la giocata migliore, rivista prima del risultato: arriva col primo volo
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -42,7 +45,6 @@ var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richi
 
 func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
-	add_child(_finale)
 	var opzioni: Dictionary[String, String] = {}
 	for a: String in OS.get_cmdline_user_args():
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
@@ -100,6 +102,7 @@ func _fai_arrivare() -> bool:
 		return false
 	var servono: Array[StringName] = Pacchetti.della_missione(missione)
 	if Pacchetti.mancano(servono).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
+		missione = Modi.col_cielo(missione)
 		return true
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
@@ -108,6 +111,8 @@ func _fai_arrivare() -> bool:
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
+	if arrivati:
+		missione = Modi.col_cielo(missione)
 	if arrivati and not _preparate.has(id):
 		await _scarico.prepara(id)
 		_preparate[id] = true
@@ -204,6 +209,9 @@ func _un_altro() -> void:
 
 
 func _comincia_il_volo() -> void:
+	if _finale == null:
+		_finale = (load(RIPRESA) as GDScript).new() as Node
+		add_child(_finale)
 	var comandi: SorgenteComandi = nuovi_comandi.call() as SorgenteComandi
 	if _da_ripresa:                         # niente apertura: si è già in volo
 		_da_ripresa = false
@@ -217,6 +225,8 @@ func _comincia_il_volo() -> void:
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
+	if missione.has("scuola"):
+		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):
 		var f: Filmato = Filmato.da_file(via)
@@ -228,7 +238,14 @@ func _partita_finita(_esito: StringName) -> void:
 	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
-	if _finale.pronta():
+	if _finale != null and _finale.pronta():
+		_finale.prepara()
+		var fine: int = p.passo_n
+		var almeno: int = 0 if Modi.ha(p.missione) else int(PRIMA_DELLA_RIPRESA / Partita.DT)
+		while get_tree().paused or p.passo_n < fine + almeno or (not _finale.arrivata() and p.passo_n < fine + int(DOPO_LA_FINE / Partita.DT)):
+			await get_tree().process_frame
+			if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
+				return
 		await _finale.mostra(attuale as ScenaVolo, sipario)
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa

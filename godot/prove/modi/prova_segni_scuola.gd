@@ -1,0 +1,74 @@
+extends Prova
+## I segni della scuola in una scena di volo vera: davanti all'aereo e mai fra lui e la camera, rossi e poi verdi, dentro lo schermo, e la
+## targa con le scritte non copre mai il mirino.
+
+var _scena: ScenaVolo = null
+
+
+func prova_davanti_rossi_poi_verdi() -> void:
+	var m: Dictionary = Modi.missione(&"scuola", {"aereo": "f6f", "seme": 1})
+	_scena = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	_scena.missione = m
+	radice.add_child(_scena)
+	var b: Battaglia = Battaglia.new()
+	var mano: Mano = Mano.new()
+	Sessione.inizia(b, m, 1, mano)
+	var segni: SegniScuola = SegniScuola.new(_scena)
+	_scena.add_child(segni)
+	var pilota: PilotaScuola = PilotaScuola.new()
+	var visti: Dictionary = {}
+	for i: int in ModoScuola.PASSI.size() - 1:
+		var id: String = ModoScuola.PASSI[i]["id"]
+		while not b.storia.scattati.has("p_" + id) and b.secondi() < 400.0:
+			mano.metti(pilota.decidi(b))
+			Sessione.un_passo()
+		for giro: int in 2:                       # prima senza toccare niente, poi facendo la cosa
+			for x: int in 40 if giro == 0 else 240:
+				if giro == 1 and x > 0 and SegniScuola.fa(id, b.giocatore, Vector3.INF):
+					break
+				mano.metti(ComandiVolo.new() if giro == 0 else pilota.decidi(b))
+				Sessione.un_passo()
+			for x: int in 90:                     # dopo un abbattimento gli strumenti tornano con una dissolvenza
+				await radice.get_tree().process_frame
+				if x >= 3 and segni.visible:
+					break
+			if b.storia.scattati.has("fatto_" + id) or _scena.pezzi[&"interfaccia"].hud.filmato:       # la camera è su chi è appena caduto
+				continue
+			_guarda(segni, id, giro)
+			visti["%s%d" % [id, int(segni.ok)]] = true
+	for id: String in ["sinistra", "destra", "su", "giu", "turbo", "schivata"]:
+		verifica(visti.has(id + "0") and visti.has(id + "1"), "«%s»: rosso se non si fa niente, verde mentre lo si fa" % id)
+	Sessione.chiudi()
+	_scena.queue_free()
+	await radice.get_tree().process_frame
+
+
+func _guarda(segni: SegniScuola, id: String, giro: int) -> void:
+	var camera: Camera3D = _scena.regia.camera
+	var chi: String = "«%s», %s" % [id, "fermo" if giro == 0 else "facendolo"]
+	verifica(segni.visible, chi + ": il segno c'è")
+	var aereo: float = camera.global_position.distance_to(Mondo.in_scena(Sessione.partita.giocatore.pos))
+	var vista: Rect2 = segni.get_viewport().get_visible_rect()
+	var quante: int = 0
+	for f: MeshInstance3D in segni._frecce:
+		if f.visible:
+			quante += 1
+			verifica(camera.global_position.distance_to(f.global_position) > aereo + 40.0, chi + ": la freccia sta oltre l'aereo")
+			verifica(vista.has_point(camera.unproject_position(f.global_position)), chi + ": la freccia è nello schermo")
+	verifica(quante >= 3, chi + ": almeno tre frecce (%d)" % quante)
+	verifica(segni.titolo.text != "" and not segni.titolo.text.begins_with("scuola."), chi + ": la scritta c'è")
+	var targa: Rect2 = Rect2(segni._targa.position, segni._targa.size)
+	verifica(not targa.grow(0.03 * vista.size.y).has_point(segni._mirino), chi + ": la targa non copre il mirino")
+
+
+class Mano:
+	extends SorgenteComandi
+	var dati: ComandiVolo = ComandiVolo.new()
+
+	func metti(c: ComandiVolo) -> void:
+		dati = c
+
+	func leggi(c: ComandiVolo, _passo: int) -> void:
+		for p: Dictionary in dati.get_property_list():
+			if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				c.set(p["name"], dati.get(p["name"]))

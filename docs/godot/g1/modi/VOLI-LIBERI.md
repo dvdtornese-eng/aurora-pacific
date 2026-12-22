@@ -1,4 +1,4 @@
-# Voli liberi, foto e ripresa finale
+# Voli liberi, foto e giocata migliore
 
 Ciò che il gioco web aveva fuori dalla campagna e che nel gioco nuovo mancava. Codice in `godot/modi/` e `godot/foto/`, prove in `godot/prove/modi/` e `godot/prove/foto/`.
 
@@ -18,9 +18,30 @@ Ciò che il gioco web aveva fuori dalla campagna e che nel gioco nuovo mancava. 
 ## Modo foto (`foto/modo_foto.gd`)
 Dalla pausa. Un dito gira attorno all'aereo, due avvicinano; sei pellicole (`filtro.gdshader`). La partita è ferma, il mare e il cielo seguono la camera. Nel browser la foto passa da `PaginaWeb.salva_foto`: sul telefono si apre il foglio «Condividi» (da lì si salva in Foto), sul computer si scarica.
 
-## Ripresa finale (`foto/ripresa_finale.gd`)
-Vinto il dogfight si rivede l'ultimo abbattimento dal davanti e al rallentatore; un tocco la salta. Non è un filmato: è la partita rifatta. Quando un colpo va a segno sull'ultimo nemico si prende un ritratto della partita (al massimo uno ogni 4 s, 8 ms l'uno), poi `Sessione.rigioca(ritratto)` rilegge i comandi registrati da lì in poi. Mentre si rivede, `Sessione.in_ripresa()` è vero: niente radio, premi o strumenti.
-**Ogni comando nuovo di `ComandiVolo` deve entrare in `Registrazione`**, altrimenti la ripresa mostra un'altra battaglia: `prova_registrazione_conserva_i_comandi` e `prova_si_rivede_lo_stesso_abbattimento` se ne accorgono.
+## La giocata migliore (`foto/ripresa_finale.gd`)
+Finita bene una missione si rivede il colpo più bello di chi ha giocato, al rallentatore, prima del risultato; un tocco la salta, `gioco/riprese` la spegne. Vale in campagna e nei voli liberi (nella sopravvivenza anche se si cade: finisce sempre così).
+- **Non è un filmato**: è la partita rifatta. Mentre chi gioca spara, e finché una sua bomba o un suo siluro è in viaggio, si prende un ritratto della partita ogni 10 s (5 ms l'uno); a partita finita si riparte dal ritratto giusto coi comandi registrati (`Sessione.rigioca`). Il pezzo fino al momento si rifà durante i secondi in cui si vola ancora, così al buio non si aspetta. Mentre si rivede, `Sessione.in_ripresa()` è vero: niente radio, premi o strumenti.
+- **Quale**: `RipresaFinale.valore`. Una portaerei più di un caccia, due in otto secondi più di uno, da vicino e a pelo d'acqua più che da lontano; l'ultimo nemico rimasto vale tre punti in più (nel dogfight vince quasi sempre lui). Un salto della missione in un altro posto butta i ritratti di prima.
+- **Le inquadrature**: per un aereo, chi cade viene verso la camera. Per una nave o un bersaglio a terra, prima chi l'ha colpito visto dal davanti, poi il colpo ripreso dalla parte verso cui vola. Ognuna ha la versione in piedi.
+- **Il video**: nel browser la pagina registra ciò che si vede e si sente (`auroraPagina.gira`, 1280 punti sul lato lungo, MP4 dove si può) e nel rapporto finale c'è il tasto VIDEO, che apre il foglio di condivisione dell'iPhone. Dove il browser non sa registrare il tasto non compare. `[DA VERIFICARE su Safari e su un iPhone vero]`
+
+**Ogni comando nuovo di `ComandiVolo` deve entrare in `Registrazione`**, altrimenti la ripresa mostra un'altra battaglia: `prova_registrazione_conserva_i_comandi` e `prova_si_rivede_lo_stesso_abbattimento` se ne accorgono. Per guardarla: `prove/foto/vedi.tscn -- --missione=op2-m3 --ripresa`.
+
+## Scuola di volo (`modi/scuola.gd`, `modi/segni_scuola.gd`)
+Dieci passi in tre minuti su Guadalcanal, dalla prima virata all'atterraggio a Henderson. È una missione generata come gli altri voli liberi (id `scuola`, formato 14).
+- **Un passo è fatto quando chi gioca fa quella cosa**: condizione `comando` (turbo, schivata, su, giu). Su e giù si misurano dal muso, non dalla quota: con lo stick tenuto si fa un giro della morte e la quota torna uguale.
+- **Le frecce** stanno 60 m oltre l'aereo, rosse e poi verdi mentre lo si fa. La targa dice come si fa con ciò che si ha in mano: dito, tasti o controller.
+- **Il bersaglio facile** ha `docile` nel compito `rotta`: ferito non scappa.
+- **Quota 1750 m**: fra 700 e 1500 ci sono le nuvole e non si vede niente.
+
+## Cinegiornale (`foto/cinegiornale.gd`)
+Finita l'ultima missione principale di un'operazione, prima di andare avanti parte un film d'epoca: titolo, fino a cinque foto con la didascalia, fine. Un tocco lo salta; da solo parte una volta sola.
+- **Le foto** le scatta la giocata migliore, 20 passi dopo il colpo. Di ogni missione resta la più bella, in `user://cinegiornale/`: stanno sul dispositivo, non nel conto online.
+- **Riguardarlo**: `Cinegiornale.pronto(op)` dice se c'è, poi `Cinegiornale.new(op)` e si aspetta `finito`.
+- Nel browser il tasto VIDEO, dopo, condivide il cinegiornale.
+- `prove/foto/vedi_cinegiornale.tscn` lo fotografa con foto qualsiasi (opzioni in testa al file).
+
+**All'apertura non si legge la battaglia**: `avvio/principale.gd` chiama `RipresaFinale` e `SegniScuola` per percorso, mai per nome (`prova_all_apertura_non_si_legge_la_battaglia`).
 
 ## Foto delle schermate
 `prove/foto/vedi.tscn` con `strumenti/mondo/scatta.sh` (opzioni in testa a `vedi.gd`): in volo, pausa, modo foto, sfida di un giorno qualsiasi (`--giorno=2026-12-25`) e la ripresa finale (`--ripresa --passo 10`).

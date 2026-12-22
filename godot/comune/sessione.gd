@@ -15,6 +15,7 @@ var registrazione: Registrazione = null
 var comandi: ComandiVolo = ComandiVolo.new()   ## quelli dell'ultimo passo: li leggono cloche in cabina e HUD
 var ripresa: Partita = null                    ## il ritratto dell'ultimo punto da cui si può ricominciare
 var comandi_fermi: bool = false                ## durante i filmati l'aereo vola dritto da solo, chi gioca non lo tocca
+var _rifatti: ComandiVolo = ComandiVolo.new()
 var _rivede: bool = false
 var _ripresa_finale: bool = false
 var _fine_detta: bool = false
@@ -67,6 +68,14 @@ func rigioca(ritratto: Partita) -> void:
 	_rivede = true
 	_ripresa_finale = true
 	_avvia(ritratto, null)
+
+
+## manda avanti una copia della partita coi comandi registrati, senza che nessuno la veda o la senta (RipresaFinale)
+func rifai_un_passo(copia: Partita) -> void:
+	registrazione.leggi(copia.passo_n, _rifatti)
+	copia.eventi.clear()
+	copia.passo(_rifatti)
+	copia.passo_n += 1
 
 
 ## si sta guardando un pezzo di ciò che si è appena giocato: niente strumenti, e chi premia o parla alla radio non lo fa due volte
