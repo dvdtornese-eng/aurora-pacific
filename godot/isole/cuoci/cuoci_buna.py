@@ -10,6 +10,7 @@ class Buna(Alta):
     ID, NOME = "buna", "Buna, Sanananda, Gona e Dobodura, dicembre 1942"
     LAT, LON = -8.72, 148.38
     X0, Z0 = -40960.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 2200.0
     SOGLIA = 2.0
     SEME = 4408

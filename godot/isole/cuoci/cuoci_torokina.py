@@ -9,6 +9,7 @@ class Torokina(Alta):
     ID, NOME = "torokina", "Baia dell'Imperatrice Augusta, novembre 1943"
     LAT, LON = -6.25, 155.04
     X0, Z0 = -40960.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 2800.0
     SOGLIA = 1.8
     SEME = 4406

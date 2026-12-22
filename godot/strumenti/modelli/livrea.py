@@ -28,7 +28,7 @@ nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro
   "nudo":    {"metallo": .9, "ruvido": .36}                  aereo in metallo nudo: la prima zona è metallo dappertutto, il resto (zone, insegne) è vernice sopra.
                                                              Una zona con "metallo": 0..1 resta in parte metallo; «tieni» tiene anche il metallo dell'originale
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
-dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria
+dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria; "dentro": 1.1 = solo ciò che guarda l'asse a quella quota (il telaio di un tettuccio visto dal pilota); "pianta": [[|x|, z], …] = dentro questo contorno visto dall'alto
 forma = hinomaru | stella | stella_barre | testo | fascia | poligono (vani dipinti: «punti» in metri attorno al centro)
 lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
 """
@@ -99,8 +99,16 @@ def _dove(d, p, n):
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
-    if d.get('dentro'):                                           # solo ciò che guarda la mezzeria: la fodera di una cabina, non la pelle di fuori lì accanto
+    if d.get('dentro') and d['dentro'] is not True:
+        verso = np.stack([-p[..., 0], d['dentro'] - p[..., 1]], -1)
+        w *= np.clip(((n[..., :2] * verso).sum(-1) / np.maximum(np.hypot(verso[..., 0], verso[..., 1]), 1e-4) - .25) / .2 + .5, 0, 1)
+    elif d.get('dentro'):                                           # solo ciò che guarda la mezzeria: la fodera di una cabina, non la pelle di fuori lì accanto
         w *= np.clip((.3 - n[..., 0] * np.sign(p[..., 0])) / .1 + .5, 0, 1)
+    if 'pianta' in d:                                             # contorno visto dall'alto, [|x|, z]: il ripiano sopra il cruscotto, dietro un parabrezza curvo
+        q = np.array(d['pianta'], float); a = q.min(0) - .03; fitto = 500; lx, lz = np.ceil((q.max(0) + .03 - a) * fitto).astype(int)
+        im = Image.new('L', (int(lx), int(lz))); ImageDraw.Draw(im).polygon([tuple(k) for k in (q - a) * fitto], fill=255)
+        m = ndimage.gaussian_filter(np.asarray(im, np.float32) / 255, max(s * fitto / 3, .5))
+        w *= ndimage.map_coordinates(m, [(p[..., 2] - a[1]) * fitto, (np.abs(p[..., 0]) - a[0]) * fitto], order=1)
     if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
         lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
         r = np.hypot(lato, p[..., 1] - d['raggio'][0])

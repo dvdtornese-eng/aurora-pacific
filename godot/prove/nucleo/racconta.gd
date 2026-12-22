@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --path godot res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=1 --seme=3 [--prima=zero_a,kate] [--difficolta=medio]
 ## Con --nave=hiryu --poi=sand il pilota finto porta il suo carico su quella nave e poi vola a quel punto.
 ## Le missioni che hanno un copione (prove/campagna/piloti/) lo usano da sole.
+## I voli liberi hanno gli stessi comandi: --missione=dogfight, libera, sopravvivenza.
 ## Con --volo=realistica il giocatore vola col modello a forze, come chi lo sceglie nel menu.
 ## Con --cambia=tbd:tbf si prova una missione prima che ci siano tutti i suoi aerei.
 
@@ -13,6 +14,8 @@ func _ready() -> void:
 	var o: Dictionary = {}
 	for a: String in OS.get_cmdline_user_args():
 		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	if Modi.ha(StringName(o.get("missione", ""))):               # un volo libero: --aereo=f4u --carico=bombe, il seme decide anche la missione
+		Modi.missione(StringName(o["missione"]), {"aereo": o.get("aereo", "f6f"), "carico": o.get("carico", "pulito"), "seme": (o.get("seme", "1") as String).to_int(), "difficolta": o.get("difficolta", "medio")})
 	var dati: Dictionary = Campagna.missione(StringName(o["missione"])).duplicate(true) if o.has("missione") else {}
 	dati["difficolta"] = o.get("difficolta", "medio")
 	if o.has("volo"):                                          # --volo=realistica: il profilo che si sceglie nel menu
@@ -35,7 +38,9 @@ func _ready() -> void:
 	chi.poi = StringName(o.get("poi", chi.poi))
 	# chi guarda il filmato d'apertura vola dritto finché non finisce; --fermo=0 è chi lo salta subito
 	var fermo: float = (o.get("fermo", str(dati.get("apertura_s", 0))) as String).to_float()
-	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)
+	# fino in fondo anche le missioni lunghe: a 480 secondi op4-m4, che ne può durare 860, risultava persa quando era solo a metà
+	var fine: float = maxf(480.0, float((dati.get("durata_prevista_s", [0, 0]) as Array)[1]) + 60.0)
+	var massimo: int = int((o.get("fino", str(fine)) as String).to_float() * 60.0)
 	var zitto: bool = o.has("riassunto")
 	var addosso: Dictionary[String, int] = {}
 	var dati_colpi: int = 0

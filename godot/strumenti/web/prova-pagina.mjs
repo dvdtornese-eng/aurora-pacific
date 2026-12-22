@@ -125,6 +125,51 @@ try {
   await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 20000 });
   prova('e richiesto torna dal disco, intero', await p.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('aerei-f4f')].byteLength) === 7e6, `${chiesti.length} pezzi riscaricati`);
 
+  // il video della giocata migliore: una tela WebGL che lampeggia di rosso e un suono, registrati e riaperti
+  const giocata = await p.evaluate(async () => {
+    const a = window.auroraPagina, aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    a.gira(true); a.gira(false);
+    if (!window.MediaRecorder) return { niente: true, ha: a.haVideo() };
+    a.buttaVideo();
+    const c = document.getElementById('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    const giro = () => { gl.clearColor(1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (!window.__basta) requestAnimationFrame(giro); };
+    requestAnimationFrame(giro);
+    const audio = new AudioContext(), nota = audio.createOscillator();
+    nota.connect(audio.destination); nota.start();
+    await Promise.race([audio.resume(), aspetta(500)]);
+    a.gira(true);
+    await aspetta(1800);
+    const prima = a.haVideo();
+    a.gira(false);
+    window.__basta = true;
+    for (let i = 0; i < 40 && !a.haVideo(); i++) await aspetta(50);
+    let dato = null;
+    navigator.canShare = () => true;
+    navigator.share = async (d) => { dato = d.files[0]; };
+    const cliccato = HTMLAnchorElement.prototype.click, crea = URL.createObjectURL;
+    HTMLAnchorElement.prototype.click = function () { this.scaricato = true; };
+    URL.createObjectURL = (f) => { dato = f; return crea.call(URL, f); };
+    a.condividiVideo('prova');
+    HTMLAnchorElement.prototype.click = cliccato; URL.createObjectURL = crea;
+    const r = { prima, ha: a.haVideo(), nome: dato && dato.name, tipo: dato && dato.type, byte: dato && dato.size, suono: audio.state };
+    if (dato) {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(dato);
+      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('non si apre')); });
+      await v.play(); await aspetta(700);
+      const t = document.createElement('canvas'); t.width = t.height = 8;
+      t.getContext('2d').drawImage(v, 0, 0, 8, 8);
+      r.colore = [...t.getContext('2d').getImageData(4, 4, 1, 1).data].slice(0, 3);
+      r.misura = [v.videoWidth, v.videoHeight];
+      r.traccia = v.captureStream ? v.captureStream().getAudioTracks().length : -1;
+    }
+    a.buttaVideo();
+    r.dopo = a.haVideo();
+    return r;
+  }).catch((e) => ({ errore: e.message }));
+  prova('la giocata migliore diventa un video che si apre, si vede e si condivide', giocata.niente ? giocata.ha === false : !giocata.errore && giocata.prima === false && giocata.ha && giocata.dopo === false && /^prova\.(mp4|webm)$/.test(giocata.nome)
+    && giocata.colore[0] > 180 && giocata.colore[1] < 60 && Math.max(...giocata.misura) <= 1280 && giocata.misura.every((n) => n % 2 === 0) && (giocata.suono !== 'running' || giocata.traccia !== 0), JSON.stringify(giocata));
+
   guastaLinea = false;
   const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
   for (let i = 0; i < 40 && await tenuti() < rotti.size; i++) await p.waitForTimeout(250);   // scrive sul disco mentre si gioca

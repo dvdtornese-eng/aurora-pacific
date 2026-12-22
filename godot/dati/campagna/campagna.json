@@ -1276,14 +1276,14 @@
       "0:16 la vedetta grida periscopio: si va a vedere, sotto i duecento metri. È un'onda",
       "1:05 il McCall ne vede un'altra, un miglio avanti, e questa va dritta contro vento",
       "1:20 due passaggi bassi sopra la scia, poi le cariche di profondità; chi tarda sente partire i siluri",
-      "2:35 punto di ripresa: il radar conta cinque apparecchi nelle nubi. Si sale a mille metri e si aspetta",
-      "2:48 i quattro Wildcat mandati incontro hanno le armi inceppate",
-      "3:03 i cinque bimotori escono dalle nubi; la contraerea amica scoppia dietro di loro, dove sta chi li insegue",
-      "4:03 le bombe: la più vicina cade a trenta metri",
-      "4:26 punto di ripresa: il capofila torna indietro contro il ponte, e davanti al Blue ricompare la scia. Il capo va su uno, il giocatore sull'altra",
-      "5:28 nessuno ha mai visto il sommergibile"
+      "2:32 punto di ripresa: il radar conta cinque apparecchi nelle nubi. Si sale a mille metri e si aspetta",
+      "2:43 i quattro Wildcat mandati incontro hanno le armi inceppate",
+      "2:53 i cinque bimotori escono dalle nubi; la contraerea amica scoppia dietro di loro, dove sta chi li insegue",
+      "3:49 le bombe: la più vicina cade a trenta metri",
+      "4:09 punto di ripresa: il capofila torna indietro contro il ponte, e davanti al Blue ricompare la scia. Il capo va su uno, il giocatore sull'altra",
+      "5:14 nessuno ha mai visto il sommergibile"
      ],
-     "punto_di_ripresa": "4:26",
+     "punto_di_ripresa": "4:09",
      "obiettivi_dinamici": [
       {
        "se": "il McCall segnala una scia vera",
@@ -1298,7 +1298,7 @@
        "allora": "si va avanti lo stesso: solo tre colpi la fermano"
       }
      ],
-     "durata_min": 5.75,
+     "durata_min": 5.5,
      "meteo": "primo pomeriggio, sole alto, nubi basse a cumuli, vento da est, mare lungo con le creste bianche",
      "nemici": [
       "1 sommergibile, di cui si vede solo la scia del periscopio, due volte",
@@ -3805,7 +3805,7 @@
       "2:45 punto di ripresa: la nave conta i danni, un'altra nave prende il radar, seconda ondata da nord",
       "3:00 cielo vuoto a tremila metri: i siluranti sono sotto e si dividono, un gruppo verso la poppa e uno verso la prua",
       "4:20 primi siluri da poppa: la nave gli offre la poppa e scopre il fianco a quelli di prua",
-      "5:00 le scie in acqua; la nave vira con i nodi che le restano"
+      "5:00 le scie in acqua: la nave vira con i nodi che le restano, e gli Zero rimasti vengono addosso al giocatore"
      ],
      "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
@@ -7576,7 +7576,7 @@
      "aereo": "p38",
      "reparto": "339th Fighter Squadron, USAAF (gruppo di copertura)",
      "carico": "nessuno",
-     "gesto_unico": "Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata.",
+     "gesto_unico": "Volare sotto i sessanta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata.",
      "storicita": "documentata",
      "briefing_it": "Stamattina un ammiraglio atterra a Ballale. Sappiamo il minuto. Facciamo il giro largo, a pelo d'acqua, radio muta. Quando batto le ali, viri con me. Quattro dei nostri vanno sul suo bombardiere. Io e te gli leviamo di dosso gli Zero. E nessuno mi chieda come lo sappiamo.",
      "obiettivo": "Riporta a casa almeno tre dei quattro aerei d'attacco",
@@ -7586,16 +7586,16 @@
      ],
      "svolgimento": [
       "0:00 a pelo d'acqua dietro al capo, in silenzio radio: si contano gli squali",
-      "0:23 il capo batte le ali e vira; si vira con lui",
-      "0:51 ancora le ali: si gira verso la costa",
-      "1:40 avvistati alle ore undici, in alto; via i serbatoi, la sezione d'attacco va, a due aerei il serbatoio non si stacca",
-      "1:50 gli Zero di scorta scendono sui due d'attacco: si sale incontro a loro",
-      "2:45 il primo bombardiere cade nella giungla",
-      "3:15 il secondo cade in mare",
-      "3:20 punto di ripresa: polvere su Kahili, tutti a casa; tre Zero inseguono i due rimasti indietro",
-      "4:50 al largo, a decidere che cosa raccontare"
+      "0:17 il capo batte le ali e vira; si vira con lui",
+      "0:31 ancora le ali: si gira verso la costa",
+      "0:50 avvistati alle ore undici, in alto; via i serbatoi, la sezione d'attacco va, a due aerei il serbatoio non si stacca",
+      "1:00 gli Zero di scorta scendono sui due d'attacco: si sale incontro a loro",
+      "1:51 il primo bombardiere cade nella giungla",
+      "2:06 il secondo cade in mare",
+      "2:12 punto di ripresa: polvere su Kahili, tutti a casa; tre Zero inseguono i due rimasti indietro",
+      "3:18 al largo, a decidere che cosa raccontare"
      ],
-     "punto_di_ripresa": "3:25",
+     "punto_di_ripresa": "2:12",
      "obiettivi_dinamici": [
       {
        "se": "gli Zero di scorta scendono sui due P-38 d'attacco",
@@ -7606,7 +7606,7 @@
        "allora": "scortarli fino al mare aperto mentre salgono tre Zero da Kahili"
       }
      ],
-     "durata_min": 5.4,
+     "durata_min": 3.6,
      "meteo": "mattino limpido, mare calmo [non verificato]",
      "nemici": [
       "6 A6M di scorta",
@@ -7684,7 +7684,7 @@
      "inventato": [
       "Il giocatore è un pilota immaginario della copertura: non spara ai bombardieri.",
       "Il combattimento della copertura con la scorta e con gli Zero in salita da Kahili: nella realtà la copertura salì in alto e quasi non combatté.",
-      "Le rotte sono quelle vere solo nel disegno: l'ultimo tratto dura un minuto e mezzo invece di mezz'ora, e il capo gira a destra per la costa.",
+      "Le rotte sono quelle vere solo nel disegno: l'ultimo tratto dura meno di un minuto invece di mezz'ora, e il capo gira a destra per la costa.",
       "I nomi in codice, le parole dei piloti e la battuta finale.",
       "Il secondo bombardiere cade in mare davanti a Bougainville, più vicino di dov'è davvero."
      ],
@@ -8310,7 +8310,7 @@
      "obiettivi_dinamici": [
       {
        "se": "il giocatore colpisce una coppia prima dello sgancio",
-       "allora": "le sue bombe cadono larghe: non serve abbatterla"
+       "allora": "le sue bombe cadono larghe: non serve abbatterla, e le coppie dopo mirano peggio"
       },
       {
        "se": "il giocatore segue i B-25 sopra le navi",
@@ -9433,19 +9433,19 @@
      "svolgimento": [
       "0:00 già staccato da terra, basso e lento, con gli aerei in fiamme dietro (il decollo è nel filmato)",
       "0:22 con un po' di velocità si torna sopra la pista",
-      "0:31 due Hellcat da ovest; parte il Due, in pigiama",
-      "1:07 due da nord, sopra la collina di Dublon; parte il Tre nel fumo",
-      "1:44 due da sud, bassi; parte il Quattro con l'aereo di un altro",
-      "2:26 punto di ripresa: quattro Avenger in arrivo da est, fra un minuto la pista non c'è più",
-      "2:37 partono in due, il Cinque e il capo, con una coppia di Hellcat ciascuno: con almeno due compagni già salvi, al Cinque ci pensano loro",
-      "3:35 le bombe chiudono la pista",
-      "3:45 in volo, a contarsi: anche gli altri campi bruciano"
+      "0:33 due Hellcat da ovest; parte il Due, in pigiama",
+      "1:25 quando si è di nuovo sopra la pista, due da nord, sopra la collina di Dublon; parte il Tre nel fumo",
+      "2:40 due da sud, bassi; parte il Quattro con l'aereo di un altro",
+      "3:31 punto di ripresa: quattro Avenger in arrivo da est, fra un minuto la pista non c'è più",
+      "3:42 partono in due, il Cinque e il capo, con una coppia di Hellcat ciascuno: con almeno due compagni già salvi, al Cinque ci pensano loro",
+      "4:24 le bombe chiudono la pista",
+      "4:34 in volo, a contarsi: anche gli altri campi bruciano"
      ],
-     "punto_di_ripresa": "2:26",
+     "punto_di_ripresa": "3:31",
      "obiettivi_dinamici": [
       {
        "se": "una coppia di Hellcat scende su chi decolla",
-       "allora": "arrivarle addosso e sparare finché molla; dopo otto secondi in coda il compagno cade"
+       "allora": "arrivarle addosso e sparare finché molla; dopo diciotto secondi in coda il compagno cade"
       },
       {
        "se": "almeno due dei primi tre compagni sono salvi",
@@ -9453,10 +9453,10 @@
       },
       {
        "se": "gli Hellcat mollano la presa",
-       "allora": "per un quarto di minuto se la prendono con il giocatore"
+       "allora": "si battono girando con il giocatore, dove uno Zero vince; se nessuno li insegue se ne vanno"
       }
      ],
-     "durata_min": 4.25,
+     "durata_min": 4.9,
      "meteo": "mattino, nuvole sparse, fumo sui campi [non verificato]",
      "nemici": [
       "12 F6F, a coppie",
@@ -9772,6 +9772,27 @@
      "ente": "Pacific Maritime Heritage Trail",
      "url": "https://pacificmaritimeheritagetrail.com/history-of-the-battle",
      "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "The Turkey Shoot (David H. Lippman)",
+     "ente": "Warfare History Network (secondaria)",
+     "url": "https://warfarehistorynetwork.com/article/the-turkey-shoot/",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Battle of the Philippine Sea: Operation A-Go",
+     "ente": "HistoryNet (secondaria)",
+     "url": "https://historynet.com/battle-of-the-philippine-sea-operation-a-go/",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "USS Enterprise, notizie di luglio 1944: il racconto di Nelson all'Associated Press",
+     "ente": "copia del sito CV-6 (trascrizione di giornali dell'epoca)",
+     "url": "http://cns74238.hostwindsdns.com/news/44-07.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -9783,7 +9804,8 @@
     "Se i P-47 ebbero bombe e prime missioni già il 22 giugno su Saipan (la sequenza della s1 è composta)",
     "Uso di razzi da parte del 318th a Saipan e Tinian: non usati nel gioco",
     "Composizione esatta delle navi giapponesi presenti al tramonto del 20 attorno alla Hiyo",
-    "Scopo B-29 delle Marianne: fatto noto, non verificato con pagina aperta per questa bozza (USMC accenna solo alle basi B-29 costruite a Tinian)"
+    "Scopo B-29 delle Marianne: fatto noto, non verificato con pagina aperta per questa bozza (USMC accenna solo alle basi B-29 costruite a Tinian)",
+    "20 giugno: di chi fu lo sbaglio di 60 miglia nel primo rapporto (il gioco lo dà al marconista, inventato); fuso orario delle ore americane di quel giorno"
    ],
    "discordanze": [
     "Perdite aeree giapponesi del 19 giugno: NHHC H-032-1 dà circa 220-224 aerei imbarcati, circa 261 con quelli di base e la contraerea, circa 314 con quelli distrutti a terra (i piloti dichiararono 299 in volo). Air & Space Forces: dei 374 lanciati da Ozawa tornarono 130, più 50 da Guam e Rota e 22 con le portaerei affondate, oltre 300.",
@@ -9794,7 +9816,9 @@
     "Uomini: NHHC Turkey Shoot 143 recuperati su 185 finiti in mare; USNI 38 aviatori perduti; HistoryNet 16 piloti e 33 aviatori (49); Air & Space Forces quasi tutti salvati.",
     "Cattura di Aslito: US Army 18 giugno alle 10:16; Pacific Wrecks notte 16-17 giugno.",
     "Siluri sulla Shokaku: tre secondo NHHC, alcune ricostruzioni quattro.",
-    "Caccia giapponesi il 20: NHHC 65 persi su 75; Air & Space Forces 80 aerei abbattuti."
+    "Caccia giapponesi il 20: NHHC 65 persi su 75; Air & Space Forces 80 aerei abbattuti.",
+    "Chi vide per primo le portaerei il 20 giugno: Nelson alle 15:39-15:42 (F1, F16) oppure Laster, della coppia vicina (F21)",
+    "Primo rapporto del 20 giugno: 275 miglia da Mitscher (F22), circa 230 (F1); poi la flotta risultò circa 60 miglia più lontana (F1, F22)"
    ],
    "missioni": [
     {
@@ -9986,50 +10010,55 @@
      "titolo_it": "Dove sono le portaerei",
      "titolo_en": "FIND OZAWA",
      "data": "1944-06-20",
-     "ora": "15:39 locali",
+     "ora": "15:35 locali",
      "luogo": "Mare delle Filippine, a ovest della Task Force 58",
      "tipo": "ricognizione",
-     "tipo2": null,
-     "aereo": "tbf",
-     "reparto": "Squadra di ricerca della Enterprise (pilota immaginario aggregato)",
+     "tipo2": "scorta",
+     "aereo": "f6f",
+     "reparto": "INVENTATO: il caccia di scorta di una squadra di ricerca della Enterprise, due Avenger e un Hellcat",
      "carico": "nessuno",
-     "gesto_unico": "Leggere gli indizi sul mare, come la scia di una petroliera, per scegliere dove cercare.",
+     "gesto_unico": "Seguire un ricognitore nemico da lontano perché ti porti a casa sua, o abbatterlo prima che parli.",
      "storicita": "ispirata",
-     "briefing_it": "La flotta nemica si è ritirata a ovest e non sappiamo dove sia. Vi assegno un settore. Volate basso finché serve, poi salite a guardare oltre le nubi. Se la trovate, contate le navi, trasmettete posizione e rotta, e venite via. Niente duelli: oggi vale di più il rapporto.",
-     "obiettivo": "Trovare la flotta e trasmettere la posizione",
+     "briefing_it": "La flotta nemica si è ritirata a ovest, e nessuno sa dove sia. Due Avenger vanno a cercarla. La scorta sei tu, da solo. Se la trovate, per il rapporto servono un paio di minuti tranquilli. Quei minuti li devi trovare tu.",
+     "obiettivo": "Trova le portaerei e copri l'Avenger finché il rapporto non arriva",
      "stelle": [
-      "Contare tre portaerei",
-      "Fuggire senza colpi a segno subiti"
+      "Conta tre portaerei",
+      "Fai arrivare la posizione giusta"
      ],
      "svolgimento": [
-      "0:00 rotta nel settore, solo mare",
-      "1:30 scia di petroliere, primo indizio",
-      "3:00 checkpoint e scelta tra due banchi di nubi",
-      "4:00 avvistamento delle portaerei",
-      "5:00 restare in vista per il rapporto mentre salgono i caccia",
-      "6:30 fuga nelle nubi"
+      "0:00 due ore di mare vuoto, poi un'increspatura sull'orizzonte",
+      "0:20 una petroliera, e un Kate che le gira sopra: parte per tornare a casa",
+      "0:35 seguirlo da lontano o abbatterlo; se si accorge chiama, e gli Zero partono prima",
+      "1:10 checkpoint: una scia in tondo, è una portaerei che vira",
+      "1:35 il rapporto parte a pezzi, e si ferma ogni volta che uno Zero va in coda all'Avenger",
+      "2:30 dalla nave non hanno capito: si sale e si ripete, con altri due Zero addosso",
+      "3:20 la posizione era sbagliata di sessanta miglia: restare a correggerla o andare via",
+      "4:00 fuga nelle nuvole con gli ultimi alle spalle"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "1:10",
      "obiettivi_dinamici": [
       {
-       "se": "un ricognitore nemico vi vede",
-       "allora": "abbatterlo prima che chiami, altrimenti i caccia arrivano prima"
+       "se": "il ricognitore si accorge di essere seguito",
+       "allora": "ci sono quindici secondi per abbatterlo, poi chiama e i primi Zero arrivano prima; se cade, resta la prua della petroliera, che va dove va la flotta"
       },
       {
-       "se": "la trasmissione è disturbata",
-       "allora": "salire di quota e ripetere"
+       "se": "uno Zero va in coda all'Avenger",
+       "allora": "il rapporto si ferma finché non lo si toglie di lì"
+      },
+      {
+       "se": "il marconista si accorge di aver sbagliato la posizione",
+       "allora": "restargli accanto per la correzione, o portare tutti a casa: si vince in tutti e due i modi"
       }
      ],
-     "durata_min": 7,
-     "meteo": "pomeriggio, cumuli, mare calmo",
+     "durata_min": 4.5,
+     "meteo": "pomeriggio, cumuli sparsi, mare calmo",
      "nemici": [
       "a6m",
-      "ricognitore (MANCA:idrovolante giapponese)",
+      "b5n",
       "contraerea"
      ],
      "alleati": [
-      "tbf",
-      "f6f di scorta"
+      "tbf"
      ],
      "documentato": [
       {
@@ -10043,19 +10072,54 @@
        "fonti": [
         "F1"
        ]
+      },
+      {
+       "fatto": "La posizione trasmessa alle 15:42 fu 135° 25' est e 15° 00' nord",
+       "fonti": [
+        "F16"
+       ]
+      },
+      {
+       "fatto": "Il pilota che le trovò raccontò di aver visto un'increspatura sull'orizzonte e di averla fissata per qualche momento, per essere sicuro; poi salì fra le nuvole, contò le navi e mandò il rapporto",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Una portaerei stava virando e lasciava una scia in tondo; i giapponesi ascoltarono il rapporto e lo portarono a Ozawa",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Il primo rapporto era confuso e fu ripetuto male: la flotta era circa 60 miglia più a ovest. Alcuni equipaggi lo seppero prima del decollo, altri per radio quando erano già in volo",
+       "fonti": [
+        "F1",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Ozawa quel pomeriggio doveva rifornire le navi; saputo di essere stato visto rinunciò e passò da 20 a 24 nodi",
+       "fonti": [
+        "F1"
+       ]
       }
      ],
      "inventato": [
-      "Il terzo aereo del giocatore, la ricerca a settore, l'incontro con l'idrovolante e le nubi"
+      "Chi vola, le parole alla radio, la petroliera e il Kate che fanno da guida: quel giorno le petroliere erano una trentina di miglia a est delle portaerei",
+      "Gli Zero contro la squadra di ricerca: le fonti lette non ne parlano",
+      "Che lo sbaglio di sessanta miglia sia del marconista e che la correzione parta subito",
+      "Le distanze fra i gruppi di navi, molto accorciate"
      ],
-     "debriefing_it": "La squadra della Enterprise trovò le portaerei nel pomeriggio del 20 giugno. Era tardi e la distanza grande, ma Mitscher decise di lanciare lo stesso. Partì così l'attacco del tramonto, contro una flotta protetta da caccia e contraerea, con il lungo rientro nel buio.",
+     "debriefing_it": "Alle 15:39 del 20 giugno due Avenger e un Hellcat della Enterprise trovarono le portaerei giapponesi. Il primo rapporto era confuso, e la flotta era circa sessanta miglia più lontana di quanto diceva. Mitscher lanciò lo stesso. L'attacco arrivò al tramonto, e per i piloti la parte più dura fu il ritorno al buio.",
      "riusa": [
       "ricognitore nemico da intercettare",
-      "gregari con ordini"
+      "scorta agli aerosiluranti",
+      "conteggio delle navi"
      ],
      "nuovo": [
-      "conteggio navi e rapporto radio",
-      "idrovolante giapponese"
+      "un nemico che fa da guida",
+      "un rapporto radio che va avanti solo se si tiene libera la coda di chi trasmette"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op8-m2"
@@ -12044,11 +12108,38 @@
      "ente": "US Strategic Bombing Survey, copia della Biblioteca nazionale giapponese",
      "url": "https://ndlsearch.ndl.go.jp/file/rnavi/occupation/USB_6/USB_6.pdf",
      "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "The Imperial Navy's Final Sortie (racconto di chi era sul ponte della Yahagi)",
+     "ente": "USNI Naval History, ottobre 2007",
+     "url": "https://www.usni.org/magazines/naval-history/2007/october/imperial-navys-final-sortie",
+     "aperta": true
+    },
+    {
+     "id": "F39",
+     "titolo": "Intervista a Uematsu Masae, che guidò gli ultimi Zero sopra la Yamato",
+     "ente": "Gendai Media (Kōdansha), Kōdachi Naoki, aprile 2025, in giapponese",
+     "url": "https://gendai.media/articles/-/151027",
+     "aperta": true
+    },
+    {
+     "id": "F40",
+     "titolo": "Battleship Yamato, cronologia del 7 aprile",
+     "ente": "sito dei veterani del VT-17 (secondaria)",
+     "url": "https://vt17.com/yamato.html",
+     "aperta": true
+    },
+    {
+     "id": "F41",
+     "titolo": "Interrogations of Japanese Officials, NAV No. 32",
+     "ente": "US Strategic Bombing Survey, HyperWar",
+     "url": "https://ibiblio.org/hyperwar/AAF/USSBS/IJO/IJO-32.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Orario del combattimento sopra Tokyo il 7 aprile e tipi di caccia giapponesi presenti (quanti Zero)",
-    "Reparti veri degli Zero di copertura alla Yamato",
     "VT-9: numero di Avenger, profondità dei siluri e orario hanno una sola fonte (sito di veterani): cercare il rapporto d'azione",
     "Meteo del mattino a Iwo Jima il 19 febbraio; meteo su Kanoya il 13 maggio",
     "Hadley ed Evans, 11 maggio: posizione esatta della stazione 15 (qui circa 27,2 N 127,7 E) e aereo per aereo i tipi degli attaccanti; i rapporti letti citano Kate, Zeke, un Betty e un idrovolante; il Val qui è una scelta di gioco",
@@ -12068,7 +12159,9 @@
     "Superstiti Yamato: 3.332 uomini e 3.055 morti (NHHC, con nota su Morison che conta 269 superstiti)",
     "Aviatori salvati il 7 aprile: USNI parla di diversi aviatori americani, NHHC cita superstiti giapponesi raccolti da un Mariner",
     "Evans, 11 maggio 1945: 30 morti e 29 feriti (NHHC, H-Gram 46), 32 morti e 27 feriti (NHHC, DANFS)",
-    "Mobara, 16 febbraio: il reparto giapponese dichiara 24 Hellcat abbattuti, 10 dei quali incerti, contro 9 Zero perduti; i numeri americani non li confermano e qui non si usano"
+    "Mobara, 16 febbraio: il reparto giapponese dichiara 24 Hellcat abbattuti, 10 dei quali incerti, contro 9 Zero perduti; i numeri americani non li confermano e qui non si usano",
+    "Zero sopra la Yamato la mattina del 7 aprile: nove promessi dalle 6 alle 10 (F38), sei all'alba e 14 in tutto (F17, F40), da 3 a 5 per volta (F41), dodici guidati da Uematsu dalle 9 (F39)",
+    "Ora del primo Hellcat sopra la Yamato: 8:23 (F17), 8:32 (F40); i sette in cerchio 8:40 (F17, F40) o verso le 8:45 (F38)"
    ],
    "epilogo": {
     "titolo_it": "Tutti in cielo",
@@ -12829,49 +12922,54 @@
      "titolo_it": "Fino alle dieci",
      "titolo_en": "UNTIL TEN",
      "data": "1945-04-07",
-     "ora": "07:00 - 10:00 locali",
-     "luogo": "Sopra la squadra della Yamato, a sud-ovest del Kyushu",
+     "ora": "09:55 locali",
+     "luogo": "Sopra la squadra della Yamato, a ovest del Kyushu",
      "tipo": "pattugliamento",
      "tipo2": "intercettazione",
      "aereo": "a6m",
-     "reparto": "INVENTATO: sezione di caccia della Marina giapponese in copertura alla squadra",
+     "reparto": "INVENTATO: una coppia di Zero dell'ultimo turno di copertura, partita da Kasanohara",
      "carico": "nessuno",
-     "gesto_unico": "Aspettare un ricognitore nel punto in cui uscirà dalle nuvole, indicato dal gregario.",
+     "gesto_unico": "Aspettare un ricognitore dove finisce la nuvola: la radio dice da dove uscirà, e chi è già lì gli arriva in coda.",
      "storicita": "ispirata",
-     "briefing_it": "Coprite la squadra finché potete. Il vostro turno finisce alle dieci e dopo non è previsto il cambio. Il nemico la cerca: allontanate chi si avvicina. Tra le nuvole basse restate a vista delle navi. Alle dieci si rientra, qualunque cosa succeda. Non inseguite lontano.",
-     "obiettivo": "Allontana tre ricognitori dalle navi prima dell'ordine di rientro",
+     "briefing_it": "La squadra della Yamato va a Okinawa. Di aerei non ne ha. La coprite voi fino alle dieci. Dopo, nessuno. Gli americani la cercano fra le nuvole: chi esce a guardare, ricacciatelo dentro. Alle dieci si rientra. Qualunque cosa vediate.",
+     "obiettivo": "Ricaccia nelle nuvole tre ricognitori prima delle dieci",
      "stelle": [
-      "Nessun ricognitore resta in vista delle navi per più di 60 secondi",
-      "Metti a segno colpi su almeno due ricognitori appena escono dalle nuvole"
+      "Nessun ricognitore resta sopra le navi per più di un minuto",
+      "Colpisci due ricognitori appena escono dalle nuvole"
      ],
      "svolgimento": [
-      "0:00 alba sopra le navi",
-      "1:00 primo contatto radio",
-      "2:00 un Hellcat in ricognizione",
-      "4:00 checkpoint: arrivano altri ricognitori",
-      "5:30 ultimo inseguimento tra le nuvole",
-      "7:00 ordine di rientro, le navi restano sole"
+      "0:00 bassi sotto le nuvole, accanto alla Yamato; dal ponte salutano",
+      "0:45 il primo Hellcat: la radio dice dove esce dalla nuvola, lo si aspetta lì",
+      "2:00 checkpoint: altri due, uno per il compagno e uno per chi gioca",
+      "3:00 sette in cerchio, lontani; due spariscono e scendono dalla nuvola sopra la testa",
+      "4:30 le dieci: ordine di rientro, le navi restano sole",
+      "5:00 sulla via di casa, l'Asashimo rimasta indietro, e benzina per un giro solo"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:00",
      "obiettivi_dinamici": [
       {
-       "se": "il ricognitore entra nelle nuvole",
-       "allora": "il gregario indica dove riemerge"
+       "se": "un ricognitore resta sopra le navi più di un minuto",
+       "allora": "rientra nella nuvola con quello che ha visto, e non si conta più"
       },
       {
-       "se": "ti allontani troppo dalle navi",
-       "allora": "ti richiamano"
+       "se": "suonano le dieci",
+       "allora": "si deve girare verso casa, anche se il cielo non è pulito"
+      },
+      {
+       "se": "sulla via di casa si trova l'Asashimo sola con un Hellcat addosso",
+       "allora": "si può fare un ultimo giro o tirare dritto: si vince in tutti e due i modi"
       }
      ],
-     "durata_min": 8,
-     "meteo": "alba grigia, nuvole basse",
+     "durata_min": 6,
+     "meteo": "mattina grigia, nuvole basse, foschia",
      "nemici": [
       "f6f"
      ],
      "alleati": [
-      "corazzata",
-      "incrociatore",
-      "cacciatorpediniere Fubuki"
+      "a6m",
+      "MANCA:corazzata Yamato (provvisoria: Haruna)",
+      "incrociatore Yahagi (provvisorio: Nagara)",
+      "cacciatorpediniere (provvisori: Fubuki)"
      ],
      "documentato": [
       {
@@ -12891,19 +12989,62 @@
        "fonti": [
         "F19"
        ]
+      },
+      {
+       "fatto": "Alle 9 una pattuglia di Zero partita da Kasanohara diede il cambio a quelli del 203° gruppo e girò sotto le nuvole, a meno di 300 metri, in vista delle navi: dal ponte della Yamato gli uomini salutavano con la mano",
+       "fonti": [
+        "F39"
+       ]
+      },
+      {
+       "fatto": "Verso le 8:40 sette Hellcat girarono intorno alla squadra tenendosi lontani; gli Zero di scorta non li videro",
+       "fonti": [
+        "F38",
+        "F40",
+        "F17"
+       ]
+      },
+      {
+       "fatto": "Alle 6:57 l'Asashimo segnalò un guasto alle macchine e poi: posso fare 12 nodi, seguirò il grosso. Restò indietro e sparì nella foschia; verso le 12:10 segnalò che combatteva e non si salvò nessuno",
+       "fonti": [
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Le navi erano in cerchio intorno alla Yamato, con la Yahagi 1500 metri davanti",
+       "fonti": [
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Alle 10:14 la squadra avvistò due idrovolanti Mariner",
+       "fonti": [
+        "F17",
+        "F40"
+       ]
+      },
+      {
+       "fatto": "La Yamato esplose alle 14:23; i morti della squadra furono più di 3700",
+       "fonti": [
+        "F39",
+        "F38"
+       ]
       }
      ],
      "inventato": [
-      "La sezione, il duello col ricognitore e la sua durata; il ricognitore non si abbatte in modo da cambiare la storia"
+      "La coppia di chi gioca e le parole alla radio: le radio degli Zero funzionavano male e la squadra parlava poco",
+      "Gli Hellcat inseguiti fra le nuvole: quella mattina gli Zero non riuscirono a prenderne nessuno",
+      "L'incontro con l'Asashimo sulla via di casa e il suo segnale con la lampada: le parole sono quelle vere delle 6:57"
      ],
-     "debriefing_it": "I caccia rientrarono alle 10:00. La squadra era già stata avvistata e da quel momento restò senza copertura aerea. Gli attacchi cominciarono poco dopo mezzogiorno e verso le 14:30 la Yamato affondò, portando con sé la gran parte del suo equipaggio.",
+     "debriefing_it": "Gli ultimi Zero lasciarono la squadra alle 10:00. Quattordici minuti dopo i giapponesi videro due idrovolanti americani, e da lì nessuno li perse più di vista. L'Asashimo, rimasta indietro da sola, combatté verso le 12:10: non si salvò nessuno. La Yamato affondò alle 14:23. Quel giorno morirono più di 3700 uomini della squadra.",
      "riusa": [
       "ricognitore da intercettare",
       "alba",
       "gregari"
      ],
      "nuovo": [
-      "MANCA:PBM se si vuole il ricognitore vero"
+      "un nemico da aspettare dove uscirà",
+      "un turno che finisce a un'ora precisa, in tempo reale"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op10-m4"
