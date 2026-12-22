@@ -34,7 +34,7 @@
 | yorktown | portaerei | 9500, 11300 | 140 | 10 |
 | portland | incrociatore | 10700, 10900 | 140 | 10 |
 
-Finché manca il modello giusto: `tbd` usa `tbf`, `f4f` usa `f6f`, `aoba` usa `haruna`, `kako` usa `haruna`, `tenryu` usa `fubuki`, `portland` usa `fletcher`.
+Finché manca il modello giusto: `tbd` usa `tbf`, `f4f` usa `f6f`, `aoba` usa `haruna`, `kako` usa `haruna`, `tenryu` usa `fubuki`, `portland` usa `minneapolis`.
 
 ## Come va, secondo per secondo
 
