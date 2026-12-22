@@ -1,0 +1,47 @@
+{
+ "id": "bimotore_parcheggiato",
+ "categoria": "edificio",
+ "nome": "Bombardiere G4M parcheggiato",
+ "versione": 1,
+ "misure": [
+  25.0,
+  5.34,
+  19.28
+ ],
+ "scatola": [
+  [
+   -12.499,
+   0.0,
+   -9.64
+  ],
+  [
+   12.499,
+   5.339,
+   9.64
+  ]
+ ],
+ "scena": "res://mezzi/edifici/bimotore_parcheggiato/bimotore_parcheggiato.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 6799,
+  "lontano": 729,
+  "rovina": 9500
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op1-m3 (Roi): un bimotore fermo sulla piazzola. Rovina: bruciato al centro, restano coda e punte delle ali.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 600,
+ "punti": {},
+ "da_rifare": [
+  "Viene dalla versione leggera del gioco web: quando il G4M sarà rifatto dall'originale (oggi su iCloud) va rigenerato.",
+  "Le mitragliere di prua e di coda sono senza canna, come smontate: quelle dell'originale leggero erano due spilli."
+ ],
+ "fonti": {
+  "misure": "G4M1: 25 x 20 m [DA VERIFICARE]"
+ }
+}

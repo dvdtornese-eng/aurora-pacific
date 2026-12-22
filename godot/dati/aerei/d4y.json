@@ -1,0 +1,184 @@
+{
+ "id": "d4y",
+ "nome": "Yokosuka D4Y1",
+ "nazione": "Giappone",
+ "volo": {
+  "nota": "misure dalla fonte in «storico» (dati del D4Y2, cellula quasi uguale); velocità e potenza un po' più basse per il motore da 895 kW del D4Y1. Il resto stime di gioco per analogia con d3a [DA VERIFICARE]",
+  "carrello_s": 10,
+  "motori": 1,
+  "massa_combattimento_kg": 4250,
+  "superficie_alare_m2": 23.6,
+  "apertura_m": 11.5,
+  "potenza_emergenza_kw": 895,
+  "potenza_militare_kw": 820,
+  "vmax_livello_mare_ms": 126,
+  "vmax_quota_ms": 150,
+  "quota_vmax_m": 4750,
+  "salita_iniziale_ms": 11.0,
+  "stallo_pulito_ms": 42.0,
+  "cd0": 0.021,
+  "mach_critico": 0.68,
+  "v_duro_ms": 150,
+  "giratore_rollio": 0.12,
+  "wn_beccheggio": 2.8,
+  "wn_imbardata": 2.0,
+  "coppia": 0.08,
+  "cd_freno": 0.09,
+  "picchiata_freni_ms": 130,
+  "rollio_kmh_gradi": [[200, 55], [300, 70], [450, 50]]
+ },
+ "armamento": {
+  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 800, "bocche": [[-0.22, 0.62, -2.0], [0.22, 0.62, -2.0]]}],
+  "torrette": [{"nome": "REAR GUN", "arma": "tipo92", "pos": [0, 0.95, 1.6], "asse": [0, 0.25, 1], "cos": 0.2, "canne": 1, "colpi": 500, "portata": 480}]
+ },
+ "sagoma": {
+  "misure": {"apertura": 11.5, "lunghezza": 10.22, "altezza": 3.74},
+  "struttura": {
+   "robustezza": 0.72,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": true,
+   "g_rottura": 9.5,
+   "piloti": 1,
+   "estintore": false
+  },
+  "geometria": {
+   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 32% della lunghezza [DA VERIFICARE]",
+   "misure": {"apertura": 11.5, "lunghezza": 10.22, "altezza": 3.74},
+   "motori": [{"x": 0, "y": 0.0, "z": [-2.75, -1.1], "r": 0.48}],
+   "abitacolo": {"y": 0.65, "z": [-0.45, 0.45]},
+   "fusoliera": [{"y": [0.0, 0.0], "z": [-1.1, 2.4], "r": 0.55}, {"y": [0.0, 0.15], "z": [2.4, 6.5], "r": 0.36}],
+   "ala": {"y": -0.3, "da_x": 0.55, "bordo_radice_z": -1.0, "corda_radice": 2.85, "bordo_punta_z": -0.35, "corda_punta": 1.2, "diedro": 6.0},
+   "serbatoi": [{"x": 1.25, "z": 0.1, "meta": [0.6, 0.13, 0.65]}, {"x": 0, "y": -0.1, "z": 0.9, "meta": [0.35, 0.3, 0.45]}],
+   "quota_coda": {"y": 0.25, "z": 5.55, "semi": 1.95, "corda": 1.2},
+   "deriva": {"y": 0.85, "z": 5.45, "corda": 1.35, "mezza_altezza": 0.7},
+   "radiatori": [{"y": -0.62, "z": -1.9, "meta": [0.32, 0.16, 0.4]}],
+   "munizioni": [{"x": 0, "y": 0.4, "z": -1.2, "meta": [0.25, 0.12, 0.2]}]
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.75], "p1": [0.0, 0.0, -1.1], "r": 0.48},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.65, -0.45], "p1": [0.0, 0.65, 0.45], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.1], "p1": [0.0, 0.0, 2.4], "r": 0.55},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 2.4], "p1": [0.0, 0.15, 6.5], "r": 0.36},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.798, -0.169, 0.383],
+    "meta": [1.248, 0.17, 1.227],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.398, 0.104, 0.116],
+    "meta": [1.352, 0.11, 0.635],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.398, 0.104, 0.931],
+    "meta": [1.055, 0.07, 0.179],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.798, -0.169, 0.383],
+    "meta": [1.248, 0.17, 1.227],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.398, 0.104, 0.116],
+    "meta": [1.352, 0.11, 0.635],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.398, 0.104, 0.931],
+    "meta": [1.055, 0.07, 0.179],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.25, -0.226, 0.1],
+    "meta": [0.6, 0.13, 0.65],
+    "x": [0.995, -0.105, 0.0],
+    "y": [0.105, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.25, -0.226, 0.1],
+    "meta": [0.6, 0.13, 0.65],
+    "x": [0.995, 0.105, 0.0],
+    "y": [-0.105, 0.995, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, -0.1, 0.9], "meta": [0.35, 0.3, 0.45]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.075, 0.25, 5.91], "meta": [0.975, 0.08, 0.36]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.075, 0.25, 6.51], "meta": [0.975, 0.06, 0.24]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.075, 0.25, 5.91], "meta": [0.975, 0.08, 0.36]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.075, 0.25, 6.51], "meta": [0.975, 0.06, 0.24]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.85, 5.855], "meta": [0.07, 0.7, 0.405]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.85, 6.53], "meta": [0.06, 0.7, 0.27]},
+   {"parte": "radiatore", "lato": 0, "forma": "scatola", "c": [0.0, -0.62, -1.9], "meta": [0.32, 0.16, 0.4]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.4, -1.2], "meta": [0.25, 0.12, 0.2]}
+  ],
+  "origine": {"muso_z": -3.27, "da": "stima [DA VERIFICARE]"}
+ },
+ "storico": {
+  "variante": "D4Y1 Suisei modello 11 (Judy), motore Atsuta 12; misure del D4Y2",
+  "massa_combattimento_kg": {"v": 4250, "fonte": "WIKI_D4Y", "note": "D4Y2"},
+  "massa_vuoto_kg": {"v": 2440, "fonte": "WIKI_D4Y", "note": "D4Y2"},
+  "superficie_alare_m2": {"v": 23.6, "fonte": "WIKI_D4Y"},
+  "apertura_m": {"v": 11.5, "fonte": "WIKI_D4Y"},
+  "lunghezza_m": {"v": 10.22, "fonte": "WIKI_D4Y"},
+  "potenza_decollo_kw": {"v": 895, "fonte": "WIKI_D4Y"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 152.8, "fonte": "WIKI_D4Y", "note": "D4Y2: 550 km/h; altre fonti 580. Quota non detta dalla fonte [DA VERIFICARE]"},
+  "salita_iniziale_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 9400, "fonte": "WIKI_D4Y", "note": "D4Y1; il D4Y3 oltre 10.000"},
+  "armi": [
+   {
+    "arma": "due Tipo 97 da 7,7 mm nel muso",
+    "quante": {"v": 2, "fonte": "WIKI_D4Y"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+   },
+   {
+    "arma": "Tipo 1 da 7,92 mm posteriore",
+    "quante": {"v": 1, "fonte": "WIKI_D4Y"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+    "note": "nel gioco usa i dati della Tipo 92"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": false, "fonte": "WIKI_D4Y", "note": "i primi modelli non avevano serbatoi protetti né corazza"},
+  "corazza": {"v": false, "fonte": "WIKI_D4Y"}
+ }
+}

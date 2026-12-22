@@ -4,8 +4,8 @@
  "voci": {
   "capo": { "chi": "Capo della sezione, l'Uno", "tono": "uomo sui trentacinque anni, sicuro, gli brucia aver mancato Wake; ride corto quando insegue. Alla fine la voce gli scende, e non è rabbia", "canale": "radio d'aereo, motore sotto la voce" },
   "tre": { "chi": "Il Tre", "tono": "ragazzo di ventun anni, allegro, crede che sia facile", "canale": "radio d'aereo, disturbi" },
-  "riserva": { "chi": "Il pilota di riserva sopra la nave, quello con le armi inceppate", "tono": "uomo sui ventott'anni, asciutto, ironico per non sembrare spaventato; personaggio inventato, non imita nessuno", "canale": "radio d'aereo, motore sotto la voce" },
-  "controllo": { "chi": "Il direttore dei caccia, davanti al radar della Lexington", "tono": "uomo sui trentacinque anni, voce bassa e uguale, parla per numeri; quando ha paura fa pause più corte, non alza il volume", "canale": "radio di bordo, stanza chiusa, ventole; quando la nave vira si sente scricchiolare tutto" }
+  "riserva": { "nome": { "en": "RESERVE PILOT", "it": "LA RISERVA", "es": "EL RESERVA", "fr": "LE RÉSERVISTE", "de": "RESERVEPILOT", "ja": "予備機", "pt": "O RESERVA" }, "chi": "Il pilota di riserva sopra la nave, quello con le armi inceppate", "tono": "uomo sui ventott'anni, asciutto, ironico per non sembrare spaventato; personaggio inventato, non imita nessuno", "canale": "radio d'aereo, motore sotto la voce" },
+  "controllo": { "nome": { "en": "LEXINGTON", "it": "LEXINGTON", "es": "LEXINGTON", "fr": "LEXINGTON", "de": "LEXINGTON", "ja": "レキシントン", "pt": "LEXINGTON" }, "chi": "Il direttore dei caccia, davanti al radar della Lexington", "tono": "uomo sui trentacinque anni, voce bassa e uguale, parla per numeri; quando ha paura fa pause più corte, non alza il volume", "canale": "radio di bordo, stanza chiusa, ventole; quando la nave vira si sente scricchiolare tutto" }
  },
 
  "testi": {

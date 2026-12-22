@@ -1,0 +1,286 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Enterprise all'inizio della missione, circa 14,7 N 143,5 E [DA VERIFICARE: è la posizione della Lexington, nello stesso gruppo]. Le navi vanno controvento verso est e si allontanano dai nemici: i punti del finale tengono conto di dove saranno arrivate. Le ondate della mattina sono compresse in sei minuti. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "id": "op8-m2",
+ "formato": 5,
+ "durata_prevista_s": [205, 460],
+ "apertura_s": 15,
+ "ambiente": { "mappa": "mare", "data": "1944-06-19", "fuso": 10, "lat": 14.7, "lon": 143.5, "ora": 10.45, "livello": 0.25, "foschia": 0.1, "vento": [-6, 0, -1] },
+ "area": { "centro": [-4000, 0], "raggio_m": 18000, "tetto_m": 7000, "richiamo": "op8-m2.radio.torna" },
+ "regole": { "attaccanti_sul_giocatore_max": 2 },
+ "ripiego_modelli": { "b6n": "b5n", "d4y": "b5n", "enterprise": "yorktown" },
+
+ "punti": {
+  "raduno": [-12500, 5500, 1200],
+  "ovest": [-20500, 3000, 1000],
+  "nord": [1000, 60, -14000]
+ },
+
+ "giocatore": {
+  "tipo": "f6f", "parte": "usa", "ruolo": "caccia",
+  "pos": [-7000, 5900, 600], "rotta": 264, "velocita": 115, "manetta": 0.8
+ },
+
+ "gruppi": [
+  { "id": "due", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "obbedisce": false,
+   "accanto": { "a": "giocatore", "scarto": [-40, 48, 4] },
+   "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-40, 48, 4] } },
+  { "id": "tre", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano",
+   "accanto": { "a": "giocatore", "scarto": [-80, -130, 15] },
+   "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-80, -130, 15] } },
+  { "id": "essex", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "obbedisce": false,
+   "pos": [-7600, 6300, -2400], "rotta": 255, "velocita": 115,
+   "compito": { "tipo": "attacca", "gruppi": ["scorta"], "stile": "passata" } },
+
+  { "id": "bombe", "tipo": "a6m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 5, "formazione": "chutai", "esperienza": "novellino", "carico": "bomba_250",
+   "pos": [-12500, 5500, 100], "rotta": 90, "velocita": 92,
+   "compito": { "tipo": "pattuglia", "centro": "raduno", "raggio_m": 1100, "ingaggia_m": 0 } },
+  { "id": "scorta", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale",
+   "pos": [-13800, 6000, 1200], "rotta": 0, "velocita": 92,
+   "compito": { "tipo": "scorta", "gruppo": "bombe", "scarto": [-250, 120, 450], "ingaggia_m": 1500 } },
+
+  { "id": "judy", "tipo": "d4y", "parte": "giappone", "ruolo": "picchiatore", "quanti": 4, "formazione": "chutai", "esperienza": "novellino", "in_attesa": true, "carico": "bomba_250",
+   "pos": [-15600, 4600, 3300], "rotta": 80, "velocita": 106,
+   "compito": { "tipo": "picchiata", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 2500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 40, "uscita": "ovest" } },
+  { "id": "alti", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "in_attesa": true,
+   "accanto": { "a": "judy", "scarto": [-250, 0, 350] }, "rotta": 80, "velocita": 106,
+   "compito": { "tipo": "scorta", "gruppo": "judy", "scarto": [-250, 0, 350], "ingaggia_m": 1500 } },
+  { "id": "jill", "tipo": "b6n", "parte": "giappone", "ruolo": "silurante", "quanti": 4, "formazione": "siluranti_linea", "esperienza": "novellino", "in_attesa": true, "carico": "siluro_91",
+   "pos": [-14200, 1200, -3900], "rotta": 104, "velocita": 98,
+   "compito": { "tipo": "silura", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 3500, "uscita": "nord" } }
+ ],
+
+ "navi": [
+  { "id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
+  { "id": "nordest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1500, 0, -1000], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "sudest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1000, 0, 1600], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "nordovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1100, 0, -1500], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "sudovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1600, 0, 1000], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+ ],
+
+ "bersagli": [],
+
+ "contraerea": [
+  { "id": "cannoni_enterprise", "parte": "usa", "nave": "enterprise", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "mitragliere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
+  { "id": "cannoni_nordest", "parte": "usa", "nave": "nordest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "cannoni_nordovest", "parte": "usa", "nave": "nordovest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  { "id": "cannoni_sudovest", "parte": "usa", "nave": "sudovest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 }
+ ],
+
+ "obiettivi": [
+  { "id": "flotta", "genere": "principale", "testo": "op8-m2.obiettivo.flotta",
+   "riesce": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "seconda", "secondi": 20 },
+    { "tipo": "attivi", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },
+    { "tipo": "ordigni", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 } ] },
+   "fallisce": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 3 } },
+  { "id": "varco", "genere": "dinamico", "testo": "op8-m2.obiettivo.varco",
+   "quando": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "passano_bassi", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "passano_alti", "secondi": 0 } ] },
+   "riesce": { "tipo": "attivi", "gruppo": ["judy", "jill"], "al_massimo": 0 },
+   "fallisce": { "tipo": "una", "di": [
+    { "tipo": "tutte", "di": [
+     { "tipo": "dopo", "innesco": "passano_bassi", "secondi": 0 },
+     { "tipo": "evento", "evento": "SGANCIO", "chi": "jill", "almeno": 1 } ] },
+    { "tipo": "tutte", "di": [
+     { "tipo": "dopo", "innesco": "passano_alti", "secondi": 0 },
+     { "tipo": "evento", "evento": "SGANCIO", "chi": "judy", "almeno": 1 } ] } ] } }
+ ],
+
+ "esito": {
+  "vittoria": { "se": { "tipo": "obiettivo", "id": "flotta", "stato": "riuscito" }, "attesa_s": 23 },
+  "sconfitta": { "se": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 },
+    { "tipo": "obiettivo", "id": "flotta", "stato": "fallito" } ] }, "attesa_s": 8 }
+ },
+
+ "stelle": [
+  { "testo": "op8-m2.stella.1", "se": { "tipo": "obiettivo", "id": "flotta", "stato": "riuscito" } },
+  { "testo": "op8-m2.stella.2", "se": { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_COLPITA", "almeno": 1 } } },
+  { "testo": "op8-m2.stella.3", "se": { "tipo": "abbattuti", "gruppo": ["bombe", "judy", "jill"], "da": "giocatore", "almeno": 6 } }
+ ],
+
+ "inneschi": [
+  { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
+   { "tipo": "fase", "id": "avvicinamento" },
+   { "tipo": "proteggi", "gruppo": "due", "secondi": 460, "salute_minima": 0.5 },
+   { "tipo": "proteggi", "gruppo": "tre", "secondi": 460, "salute_minima": 0.4 } ] },
+  { "id": "vettore", "se": { "tipo": "tempo", "secondi": 0.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.vettore" } ] },
+  { "id": "dove_mi_metto", "se": { "tipo": "tempo", "secondi": 8.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.dove_mi_metto", "da": "due" } ] },
+  { "id": "girano", "se": { "tipo": "tempo", "secondi": 15.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.girano", "da": "tre" } ] },
+  { "id": "quelli_giusti", "se": { "tipo": "tempo", "secondi": 22 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.quelli_giusti", "da": "tre" } ] },
+
+  { "id": "rompono", "se": { "tipo": "una", "di": [
+    { "tipo": "distanza", "a": "giocatore", "b": "bombe", "sotto_m": 1500 },
+    { "tipo": "tempo", "secondi": 45 } ] }, "allora": [
+   { "tipo": "fase", "id": "prima_ondata" },
+   { "tipo": "compito", "gruppo": "bombe", "compito": { "tipo": "picchiata", "bersagli": ["enterprise"], "aerei_per_bersaglio": 5, "separa_a_m": 2500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 90, "uscita": "ovest" } },
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "attacca", "gruppi": ["scorta"], "stile": "passata" } },
+   { "tipo": "radio", "battuta": "op8-m2.radio.rompono", "da": "due", "urgente": true } ] },
+  { "id": "sbagliato", "se": { "tipo": "tutte", "di": [
+    { "tipo": "inseguito", "chi": "scorta", "da": "giocatore", "entro_m": 700, "secondi": 3 },
+    { "tipo": "attivi", "gruppo": "bombe", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.sbagliato", "da": "tre" } ] },
+  { "id": "primo", "se": { "tipo": "abbattuti", "gruppo": "bombe", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.primo", "da": "due" } ] },
+  { "id": "nel_quarantadue", "se": { "tipo": "dopo", "innesco": "rompono", "secondi": 27 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.nel_quarantadue", "da": "tre" } ] },
+  { "id": "ancora_bombe", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "rompono", "secondi": 52 },
+    { "tipo": "attivi", "gruppo": "bombe", "almeno": 2 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.ancora_bombe" } ] },
+
+  { "id": "seconda", "se": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "rompono", "secondi": 78 },
+    { "tipo": "tutte", "di": [
+     { "tipo": "dopo", "innesco": "rompono", "secondi": 40 },
+     { "tipo": "attivi", "gruppo": "bombe", "al_massimo": 1 } ] } ] }, "allora": [
+   { "tipo": "fase", "id": "seconda_ondata" },
+   { "tipo": "entra", "gruppo": "judy" },
+   { "tipo": "entra", "gruppo": "alti" },
+   { "tipo": "entra", "gruppo": "jill" },
+   { "tipo": "ripresa" },
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-80, -130, 15] } },
+   { "tipo": "radio", "battuta": "op8-m2.radio.seconda", "urgente": true } ] },
+  { "id": "due_gruppi", "se": { "tipo": "dopo", "innesco": "seconda", "secondi": 8 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.due_gruppi", "da": "due" } ] },
+  { "id": "a_chi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "due_gruppi", "secondi": 5 },
+    { "tipo": "una", "di": [
+     { "tipo": "distanza", "a": "giocatore", "b": "judy", "sotto_m": 5600 },
+     { "tipo": "distanza", "a": "giocatore", "b": "jill", "sotto_m": 6600 },
+     { "tipo": "dopo", "innesco": "due_gruppi", "secondi": 40 } ] },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "affidati", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.a_chi", "da": "tre" } ] },
+  { "id": "affidati", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "seconda", "secondi": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "faccio_io", "secondi": 0 } },
+    { "tipo": "una", "di": [
+     { "tipo": "ordine", "contro": "jill", "chi": "tre" },
+     { "tipo": "ordine", "contro": "judy", "chi": "tre" } ] } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.affidati", "da": "tre" } ] },
+  { "id": "faccio_io", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "a_chi", "secondi": 20 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "affidati", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.faccio_io", "da": "tre" } ] },
+  { "id": "ai_bassi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "faccio_io", "secondi": 0 },
+    { "tipo": "vivi", "gruppo": "jill", "almeno": 1 },
+    { "tipo": "punta", "chi": "giocatore", "verso": "jill", "oltre_gradi": 25 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "attacca", "gruppi": ["jill"], "stile": "passata" } } ] },
+  { "id": "agli_alti", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "faccio_io", "secondi": 0.5 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "ai_bassi", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "attacca", "gruppi": ["judy"], "stile": "passata" } } ] },
+
+  { "id": "non_deviano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "seconda", "secondi": 56 },
+    { "tipo": "attivi", "gruppo": ["judy", "jill"], "almeno": 2 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.non_deviano" } ] },
+  { "id": "conta_i_colpi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "seconda", "secondi": 92 },
+    { "tipo": "attivi", "gruppo": ["judy", "jill"], "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.conta_i_colpi", "da": "tre" } ] },
+  { "id": "ancora_dentro", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "seconda", "secondi": 130 },
+    { "tipo": "attivi", "gruppo": ["judy", "jill"], "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.ancora_dentro" } ] },
+
+  { "id": "judy_giu", "se": { "tipo": "abbattuti", "gruppo": "judy", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.judy_giu", "da": "due" } ] },
+  { "id": "jill_giu", "se": { "tipo": "abbattuti", "gruppo": "jill", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.jill_giu", "da": "due" } ] },
+  { "id": "anche_noi", "se": { "tipo": "una", "di": [
+    { "tipo": "abbattuti", "gruppo": "judy", "da": "tre", "almeno": 1 },
+    { "tipo": "abbattuti", "gruppo": "jill", "da": "tre", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.anche_noi", "da": "tre" } ] },
+
+  { "id": "a_tiro", "se": { "tipo": "una", "di": [
+    { "tipo": "distanza", "a": "bombe", "b": "enterprise", "sotto_m": 5200 },
+    { "tipo": "distanza", "a": "judy", "b": "enterprise", "sotto_m": 5200 },
+    { "tipo": "distanza", "a": "jill", "b": "enterprise", "sotto_m": 5200 } ] }, "allora": [
+   { "tipo": "contraerea", "stato": "fuoco" },
+   { "tipo": "radio", "battuta": "op8-m2.radio.a_tiro" } ] },
+  { "id": "passano_bassi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "distanza", "a": "jill", "b": "enterprise", "sotto_m": 6500 },
+    { "tipo": "attivi", "gruppo": "jill", "almeno": 1 },
+    { "tipo": "distanza", "a": "giocatore", "b": "jill", "sopra_m": 2000 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passano_alti", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.passano_bassi", "urgente": true } ] },
+  { "id": "passano_alti", "se": { "tipo": "tutte", "di": [
+    { "tipo": "distanza", "a": "judy", "b": "enterprise", "sotto_m": 6500 },
+    { "tipo": "attivi", "gruppo": "judy", "almeno": 1 },
+    { "tipo": "distanza", "a": "giocatore", "b": "judy", "sopra_m": 2000 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passano_bassi", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.passano_alti", "urgente": true } ] },
+  { "id": "sulla_testa", "se": { "tipo": "tutte", "di": [
+    { "tipo": "distanza", "a": "judy", "b": "enterprise", "sotto_m": 2600 },
+    { "tipo": "attivi", "gruppo": "judy", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.sulla_testa", "urgente": true } ] },
+  { "id": "siluri", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "jill", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.siluri", "urgente": true } ] },
+  { "id": "corrono", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "siluri", "secondi": 24 },
+    { "tipo": "ordigni", "gruppo": "jill", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.corrono" } ] },
+  { "id": "nella_scia", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "siluri", "secondi": 30 },
+    { "tipo": "ordigni", "gruppo": "jill", "al_massimo": 0 },
+    { "tipo": "non", "di": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "da": "jill", "almeno": 1 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.nella_scia" } ] },
+  { "id": "colpiti", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "obiettivo", "id": "flotta", "stato": "fallito" } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.colpiti", "urgente": true } ] },
+  { "id": "colpiti_ancora", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "enterprise", "almeno": 2 },
+    { "tipo": "dopo", "innesco": "colpiti", "secondi": 3 },
+    { "tipo": "non", "di": { "tipo": "obiettivo", "id": "flotta", "stato": "fallito" } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.colpiti_ancora", "urgente": true } ] },
+
+  { "id": "tornate", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "seconda", "secondi": 60 },
+    { "tipo": "una", "di": [
+     { "tipo": "attivi", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },
+     { "tipo": "dopo", "innesco": "seconda", "secondi": 235 } ] } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.tornate" } ] },
+
+  { "id": "vinta", "se": { "tipo": "esito", "stato": "vittoria" }, "allora": [
+   { "tipo": "fase", "id": "cessato_allarme" },
+   { "tipo": "contraerea", "stato": "ferma" },
+   { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "segui", "capo": "giocatore", "scarto": [-80, -130, 15] } } ] },
+  { "id": "schermo_vuoto", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.schermo_vuoto" } ] },
+  { "id": "tacchini", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 7.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.tacchini", "da": "due" } ] },
+  { "id": "dove_sono_finiti", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 13 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.dove_sono_finiti", "da": "tre" } ] },
+  { "id": "non_lo_so", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 19.5 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.non_lo_so", "da": "due" } ] },
+  { "id": "persa", "se": { "tipo": "obiettivo", "id": "flotta", "stato": "fallito" }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.senza_ponte", "urgente": true } ] },
+  { "id": "giocatore_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
+   { "tipo": "radio", "battuta": "op8-m2.radio.uno_giu", "da": "tre", "urgente": true } ] }
+ ],
+
+ "storici": [
+  { "campo": "ambiente.data", "fatto": "19 giugno 1944: il radar vede la prima ondata poco prima delle 10 a circa 150 miglia; i caccia la incontrano verso le 10:30, la seconda fra le 11:07 e le 11:40. Qui sono compresse in pochi minuti", "fonti": ["F1", "F16", "F17"] },
+  { "campo": "giocatore.rotta", "fatto": "I caccia della Enterprise e dell'Essex furono mandati a ovest, fra 250 e 270 gradi", "fonti": ["F16", "F17"] },
+  { "campo": "navi.enterprise.rotta", "fatto": "Alle 10:23 la Task Force 58 volta nel vento, verso est e un po' a sud, a 22 nodi", "fonti": ["F16"] },
+  { "campo": "navi.enterprise", "fatto": "La Enterprise era nel gruppo 58.3 con Lexington, Princeton e San Jacinto e tredici cacciatorpediniere. Qui quattro, in posti scelti per il gioco e senza nome", "fonti": ["F1", "F16"] },
+  { "campo": "gruppi.bombe", "fatto": "La prima ondata aveva 69 aerei, in gran parte Zero con una bomba, e girò in tondo per riordinarsi prima di attaccare", "fonti": ["F1", "F17"] },
+  { "campo": "gruppi.bombe.pos[1]", "fatto": "La prima ondata fu incontrata fra 18.000 e 20.000 piedi (5.500-6.100 m)", "fonti": ["F1", "F17"] },
+  { "campo": "gruppi.bombe.esperienza", "fatto": "La formazione era disordinata e pochi piloti avevano esperienza", "fonti": ["F1", "F16"] },
+  { "campo": "gruppi.essex", "fatto": "Furono gli Hellcat dell'Essex a incontrare per primi tutte e due le ondate; nella seconda metà prese i Judy e metà la scorta di Zero", "fonti": ["F1", "F17"] },
+  { "campo": "gruppi.judy", "fatto": "Seconda ondata: i Judy volavano più in alto dei Jill. Ne persero 42 su 53 i primi, 23 su 27 i secondi", "fonti": ["F1", "F17"] },
+  { "campo": "gruppi.jill", "fatto": "Alcuni Judy e Jill arrivarono fino alla Enterprise e alla Princeton", "fonti": ["F1"] },
+  { "campo": "inneschi.a_chi", "fatto": "Chi si legava con gli Zero perdeva i bombardieri, chi inseguiva i bombardieri perdeva i siluranti: lo racconta un pilota della Enterprise", "fonti": ["F16"] },
+  { "campo": "inneschi.nella_scia", "fatto": "Un Jill lanciò contro la Enterprise e il siluro scoppiò nella sua scia; una bomba cadde vicino alla poppa", "fonti": ["F1"] },
+  { "campo": "contraerea", "fatto": "Le navi facevano un ombrello di scoppi e i caccia avevano l'ordine di restarne fuori", "fonti": ["F16"] }
+ ]
+}

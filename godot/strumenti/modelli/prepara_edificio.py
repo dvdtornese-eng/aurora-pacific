@@ -10,9 +10,10 @@ import json
 import os
 import sys
 
-import bpy
+import bpy  # prima di bmesh e mathutils: stanno dentro bpy
+import bmesh
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +30,7 @@ def argomenti():
     a = argparse.ArgumentParser()
     a.add_argument('ricetta')
     a.add_argument('--originale', required=True)
+    a.add_argument('--altri', nargs='*', default=[], help='gli altri originali di «unisci»: nome=file.glb')
     a.add_argument('--lavoro', default='/tmp/modelli')
     a.add_argument('--passo', default='forma')
     a.add_argument('--fino', default='esporta')
@@ -139,6 +141,9 @@ def raddrizza(m, r):
         base[riga, assi[nome[-1]]] = -1 if nome[0] == '-' else 1
     gira = np.linalg.det(base) < 0
     m = B.Maglia(m.v @ base.T, m.t[:, ::-1] if gira else m.t, m.uv[:, ::-1] if gira else m.uv)
+    if 'impenna' in o:                                           # gradi: un aereo fermo sta seduto sulla coda, l'originale è in linea di volo
+        g = np.radians(o['impenna'])
+        m.v = m.v @ np.array([[1, 0, 0], [0, np.cos(g), np.sin(g)], [0, -np.sin(g), np.cos(g)]])
     if 'ritaglio' in o:                                          # solo i pezzi che stanno per intero in una scatola: un siluro sotto il suo aereo
         p = m.pezzi()
         fuori = np.bincount(p, (~in_scatola(m.v[m.t].reshape(-1, 3), o['ritaglio'])).reshape(-1, 3).any(1)) > 0
@@ -154,6 +159,8 @@ def raddrizza(m, r):
         for t in s.get('salvo', []):                             # quello che dentro la scatola resta (i pali di una tettoia)
             tenuto, via = spacca(via, t)
             m = R.unisci([m, tenuto])
+    if o.get('tappa'):                                           # i buchi lasciati da «togli» si chiudono: l'originale era chiuso
+        m = tappa(m)
     for s in o.get('copia', []):                                 # nell'ordine: ognuna vede le precedenti
         m = copia(m, s)
     for s in o.get('ripeti', []):
@@ -177,21 +184,173 @@ def raddrizza(m, r):
     return m if 'voxel' in r else senza_fondo(m, r)
 
 
+def tappa(m):
+    o = m.crea('tappa')
+    B.applica(o, 'WELD', merge_threshold=1e-6)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    orli = [e for e in bm.edges if e.is_boundary]
+    f = bmesh.ops.holes_fill(bm, edges=orli, sides=0)['faces']
+    uv = bm.loops.layers.uv.active
+    for x in f:                                                  # la tinta è quella dell'orlo
+        for q in x.loops:
+            vicini = [k for k in q.vert.link_loops if k.face not in f]
+            q[uv].uv = vicini[0][uv].uv if vicini else (0, 0)
+    bmesh.ops.triangulate(bm, faces=f)
+    bm.to_mesh(o.data)
+    bm.free()
+    q = B.leggi(o)
+    bpy.data.objects.remove(o)
+    B.di('tappati', len(f), 'buchi')
+    return q
+
+
 def senza_fondo(m, r):
     """il fondo appoggiato a terra non si vede mai"""
     n, _ = m.normali()
     return m.prendi(~((n[:, 2] < -.9) & (m.centri()[:, 2] < r.get('fondo', .15))))
 
 
-def pelle(m, r, passo, quanti, nome):
-    """reti, sacchi, tavole: prima si fondono in una pelle sola a «passo» metri, poi si riduce. Vuole l'originale ancora chiuso"""
+def pelle(m, r, passo, quanti, nome, briciole=0, gonfia=0):
+    """reti, sacchi, tavole: prima si fondono in una pelle sola a «passo» metri, poi si riduce. Vuole l'originale ancora chiuso.
+    «gonfia» (metri) ingrossa prima ogni lastra dalle due parti: una lamiera più sottile del passo si bucherebbe"""
     o = m.crea('pelle')
+    if gonfia:
+        B.applica(o, 'WELD', merge_threshold=1e-5)
+        B.applica(o, 'DISPLACE', strength=gonfia, mid_level=0)
     B.applica(o, 'REMESH', mode='VOXEL', voxel_size=passo)
     q = senza_fondo(B.leggi(o), r)
     bpy.data.objects.remove(o)
+    from prepara_nave import grandi_pezzi
+    if briciole:                                                 # via i pezzi staccati più piccoli di così, prima e dopo aver ridotto
+        q = q.prendi(grandi_pezzi(q, briciole))
     o = q.crea(nome, B.materiale(nome))
     B.riduci(o, quanti)
+    if briciole:
+        q = B.leggi(o)
+        bpy.data.objects.remove(o)
+        o = q.prendi(grandi_pezzi(q, briciole)).crea(nome, B.materiale(nome))
     return o
+
+
+def posa(m, p):
+    """la maglia messa in un posto: [x, y, z, giro in pianta (gradi), quanto è inclinata (gradi), ingrandimento]; dopo il giro non serve altro"""
+    x, y, z, giro, piega, k = [*p, *[0, 0, 0, 0, 0, 1][len(p):]]
+    t = Matrix.Translation((x, y, z)) @ Matrix.Rotation(np.radians(giro), 4, 'Z') @ Matrix.Rotation(np.radians(piega), 4, 'X') @ Matrix.Scale(k, 4)
+    t = np.array(t)
+    return B.Maglia(m.v @ t[:3, :3].T + t[:3, 3], m.t, m.uv)
+
+
+def leggera(m, quanti):
+    """la stessa maglia ridotta a «quanti» triangoli"""
+    o = m.crea('leggera')
+    if len(m.t) > quanti:
+        B.riduci(o, quanti, 1e-5)
+        m = B.leggi(o)
+        bpy.data.objects.remove(o)
+        o = m.crea('leggera')                                    # Blender, creandola, butta i triangoli doppi e quelli nulli
+    q = B.leggi(o)
+    bpy.data.objects.remove(o)
+    return q
+
+
+def involucro(m, da=-1e9, a=1e9):
+    """il guscio convesso dei punti fra due quote: da lontano una piazzola di sacchi è questo, con sopra la sua immagine"""
+    bm = bmesh.new()
+    for p in m.v[(m.v[:, 2] >= da) & (m.v[:, 2] <= a)]:
+        bm.verts.new(p)
+    q = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=list({x for x in (*q['geom_interior'], *q['geom_unused']) if isinstance(x, bmesh.types.BMVert)}), context='VERTS')
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.verts.index_update()
+    v = np.array([x.co for x in bm.verts])
+    t = np.array([[x.index for x in f.verts] for f in bm.faces])
+    bm.free()
+    q = B.Maglia(v, t, np.zeros((len(t), 3, 2)))
+    n, _ = q.normali()                                           # tutte le facce guardano in fuori
+    dentro = ((q.centri() - v.mean(0)) * n).sum(1) < 0
+    q.t[dentro] = q.t[dentro][:, ::-1]
+    return q
+
+
+def di_involucri(m, scatole):
+    """la copia lontana fatta di gusci convessi, uno per scatola (la casa, la tettoia, la merce davanti): forme piene e nette con
+    pochissimi triangoli. Con «pezzi» ogni cosa staccata nella scatola ha il suo guscio (i tiranti di un traliccio)"""
+    fuori = []
+    for s in scatole:
+        if s.get('pezzi'):
+            q = m.prendi(in_scatola(m.centri(), s))
+            p = q.pezzi()
+            parti = [q.prendi(p == k) for k in np.where(np.bincount(p) >= s['pezzi'])[0]]
+        else:
+            parti = [m]
+        for x in parti:
+            v = x.v if s.get('pezzi') else x.v[in_scatola(x.v, s)]
+            fuori.append(leggera(involucro(B.Maglia(v, None)), s['triangoli']))
+    return R.unisci(fuori)
+
+
+def lontana(m, q):
+    """la copia lontana di un pezzo di «unisci»"""
+    if 'involucri_lontano' in q:
+        return di_involucri(m, q['involucri_lontano'])
+    return leggera(involucro(m), q['lontano'])
+
+
+def composto(r, a, m, em):
+    """più originali in un modello solo («unisci»): sacchi di sabbia e casse, una casa e il suo traliccio. Ogni pezzo ha la sua
+    riduzione e i suoi posti, e resta un oggetto a parte finché serve. Torna Vicino, Lontano e la base della rovina, da srotolare"""
+    file = dict(x.split('=', 1) for x in a.altri)
+    T = r['triangoli']
+    lm = posa(lontana(m, {'lontano': T['lontano'], **r}), r.get('posto', []))
+    m = posa(m, r.get('posto', []))
+    vicino, lontano, alti, cadono = [leggera(m, T['vicino'])], [lm], [(m, em)], [None]
+    letti = {}
+    for q in r['unisci']:
+        if q['nome'] not in letti:
+            g, mat = B.importa(file[q['nome']])
+            letti[q['nome']] = g, B.materiale_emette(q['nome'], img=B.immagine_colore(mat))
+        g, e = letti[q['nome']]
+        p = raddrizza(g, q)
+        h = base = leggera(p, q.get('alto', 40000))
+        if 'involucri' in q:                                     # casse: listelli e maniglie li dà l'immagine, la forma è il loro involucro
+            base = R.unisci([involucro(h, *z) for z in q['involucri']])
+        v, l = leggera(base, q['vicino']), lontana(h, q)
+        for k, posto in enumerate(q['posti']):
+            vicino.append(posa(v, posto))
+            lontano.append(posa(l, posto))
+            alti.append((posa(h, posto), e))
+            cadono.append((posto, q['posti_rovina'][k]) if 'posti_rovina' in q else None)
+        B.di(q['nome'], len(q['posti']), 'x', len(v.t), 'triangoli,', np.ptp(p.v, axis=0).round(2))
+    tutto = np.concatenate([x.v for x in vicino])
+    via = np.array([*(-(tutto.min(0) + tutto.max(0))[:2] / 2), 0])  # il centro della pianta è quello di tutto l'insieme
+    for x in [*vicino, *lontano, *(h for h, _ in alti)]:
+        x.v = x.v + via
+    for k, e in enumerate({e.name: e for _, e in alti}.values()):  # un oggetto per immagine: la cottura li ripassa tutti ogni volta
+        R.unisci([h for h, x in alti if x == e]).crea(f'Vicino_alto{k or ""}', e)
+    R.unisci(lontano).crea('Lontano', B.materiale('Lontano'))
+    o = R.unisci(vicino).crea('Vicino', B.materiale('Vicino'))
+    di_chi = np.repeat(np.arange(len(vicino)), [len(x.t) for x in vicino])
+    if len(o.data.polygons) != len(di_chi):
+        raise SystemExit('un pezzo ha triangoli doppi o nulli: non so più di chi sono')
+    return o, di_chi, cadono, via
+
+
+def rovina_composta(r, o, di_chi, cadono, via):
+    """i pezzi che cadono interi (un traliccio) si stendono dove dice la ricetta; tutto il resto brucia insieme"""
+    m = B.leggi(o)
+    interi = [k for k, c in enumerate(cadono) if c]
+    q = [R.fai(leggera(m.prendi(~np.isin(di_chi, interi)), r['triangoli']['rovina_base']), r['rovina'])]
+    for k in interi:
+        x = m.prendi(di_chi == k)
+        (px, py, pz, giro, piega, s), fine = [*cadono[k][0], *[0, 0, 0, 0, 0, 1][len(cadono[k][0]):]], cadono[k][1]
+        x.v = x.v - via - (px, py, pz)
+        t = np.array(Matrix.Rotation(np.radians(giro), 3, 'Z') @ Matrix.Rotation(np.radians(piega), 3, 'X') @ Matrix.Scale(s, 3))
+        x.v = x.v @ np.linalg.inv(t).T
+        x = spacca(posa(x, fine), {'z': [-.3, 1e9]})[0]          # steso a terra, non sotto
+        x.v = x.v + via
+        q.append(x)
+    return R.unisci(q)
 
 
 def visibili(o, soglia=2):
@@ -225,28 +384,39 @@ def forma(r, a, lav):
     B.di('misure', np.ptp(m.v, axis=0).round(2), len(m.t), 'triangoli tenuti')
     em = B.materiale_emette('originale', img=B.immagine_colore(mat))
     T = r['triangoli']
-    m.crea('Vicino_alto', em)
-    if 'voxel' in r:
-        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino')
-        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano')
+    if 'unisci' not in r:
+        m.crea('Vicino_alto', em)
+    if 'unisci' in r:
+        o, *chi = composto(r, a, m, em)
+    elif 'voxel' in r:
+        g = r['voxel'].get('gonfia', [0, 0])
+        o = pelle(m, r, r['voxel']['vicino'], T['vicino'], 'Vicino', gonfia=g[0])
+        pelle(m, r, r['voxel']['lontano'], T['lontano'], 'Lontano', gonfia=g[1])
     else:
         o = m.crea('Vicino', B.materiale('Vicino'))
         if 'leviga' in r:                                        # un originale troppo squadrato: spigoli arrotondati per suddivisione
             B.applica(o, 'WELD', merge_threshold=1e-3)
             B.applica(o, 'SUBSURF', levels=r['leviga'], render_levels=r['leviga'])
         B.riduci(o, T['vicino'])
+        if 'involucri_lontano' in r:
+            di_involucri(m, r['involucri_lontano']).crea('Lontano', B.materiale('Lontano'))
+        if 'lontano_voxel' in r:                                 # la copia lontana da una pelle sola: fili e antenne spariscono interi
+            pelle(m, r, r['lontano_voxel'], T['lontano'], 'Lontano', r.get('briciole', 1.2))
     B.di('vicino', B.triangoli(o), 'triangoli')
     if 'spigoli' in r:                                           # gradi: oltre questi lo spigolo resta vivo (falde e gronde piatte)
         o.data.set_sharp_from_angle(angle=np.radians(r['spigoli']))
     B.srotola(o, a.lato, 60, 4)
     if 'rovina' in r:
         # la rovina parte dalla forma leggera e ne tiene le coordinate di texture
-        c = o.copy()
-        c.data = o.data.copy()
-        bpy.context.scene.collection.objects.link(c)
-        B.riduci(c, T.get('rovina_base', T['vicino'] // 2))
-        q = R.fai(B.leggi(c), r['rovina']).crea('Rovina', B.materiale('Rovina'), liscia=False)
-        bpy.data.objects.remove(c)
+        if 'unisci' in r:
+            q = rovina_composta(r, o, *chi).crea('Rovina', B.materiale('Rovina'), liscia=False)
+        else:
+            c = o.copy()
+            c.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(c)
+            B.riduci(c, T.get('rovina_base', T['vicino'] // 2))
+            q = R.fai(B.leggi(c), r['rovina']).crea('Rovina', B.materiale('Rovina'), liscia=False)
+            bpy.data.objects.remove(c)
         B.di('rovina', B.riduci(q, T['rovina'], .004), 'triangoli')
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=f'{lav}/forma.blend')
@@ -260,7 +430,7 @@ def cuoci(r, a, lav):
     s = bpy.context.scene
     s.world = s.world or bpy.data.worlds.new('w')
     s.world.light_settings.distance = r.get('ombra_m', 5.0)
-    o, alti = ob['Vicino'], [ob['Vicino_alto']]
+    o, alti = ob['Vicino'], [x for x in ob if x.name.startswith('Vicino_alto')]
     sp, rg = r.get('sporge', .15), r.get('raggio', .5)
     np.save(f'{lav}/colore.npy', B.cuoci(o, 'EMIT', a.lato, alti, sp, rg)[..., :3].astype(np.float16))
     np.save(f'{lav}/normali.npy', B.cuoci(o, 'NORMAL', a.lato, alti, sp, rg)[..., :3].astype(np.float16))
@@ -331,6 +501,8 @@ def dipingi(r, a, lav):
     for k, q in enumerate(L.get('macchie', [])):
         m = np.clip((B.rumore(p, q['passo'], 60 + k) * .75 + B.rumore(p, [x / 3 for x in q['passo']], 70 + k) * .25 - q['soglia']) * 25, 0, 1)
         col += (B.srgb(q['colore']) * dett[..., None] - col) * (m * q.get('forza', 1.0))[..., None]
+    for q in L.get('insegne', []):
+        col = insegna(col, dett, q, p, n)
     # sole, sale e pioggia: macchie larghe, colature in verticale, sabbia ai piedi dei muri
     grana = B.rumore(p, [6, 6, 4], 3) * .6 + B.rumore(p, [1.4, 1.4, 1.1], 4) * .4
     col *= (.84 + .32 * grana)[..., None]
@@ -352,6 +524,35 @@ def dipingi(r, a, lav):
         col, ruv = brucia(r, col, ruv, p, n, z)
         finisci('rovina_', col, ruv, met * 0)
         B.salva(nn[::2, ::2], f'{lav}/tex/rovina_normali.webp', True, 90)
+
+
+def insegna(col, dett, q, p, n):
+    """stella americana del 1941 (disco rosso al centro) o sole nascente: «sul» asse da cui si guarda («z», «-x»…), centro e raggio in metri"""
+    k = 'xyz'.index(q['sul'][-1])
+    verso = -1 if q['sul'][0] == '-' else 1
+    a, b = [i for i in range(3) if i != k]
+    u, v = (p[..., a] - q['centro'][0]) / q['raggio'], (p[..., b] - q['centro'][1]) / q['raggio']
+    if q.get('gira'):                                            # la punta della stella verso il muso o verso l'alto
+        g = np.radians(q['gira'])
+        u, v = u * np.cos(g) - v * np.sin(g), u * np.sin(g) + v * np.cos(g)
+    qui = (n[..., k] * verso > .3).astype(np.float32)
+    for asse, lim in q.get('dove', {}).items():
+        w = p[..., 'xyz'.index(asse)]
+        qui = qui * (w >= lim[0]) * (w <= lim[1])
+    d, orlo = np.hypot(u, v), .03
+
+    def metti(col, dentro, tinta):
+        m = np.clip(dentro / orlo + .5, 0, 1) * qui
+        return col + (B.srgb(tinta) * np.clip(dett, .7, 1.2)[..., None] - col) * m[..., None]
+    if q['tipo'] == 'sole':
+        return metti(col, 1 - d, '#9B2A22')
+    ang = (np.arctan2(u, v) + np.pi / 5) % (2 * np.pi / 5) - np.pi / 5            # una punta alla volta
+    x, y = d * np.abs(np.sin(ang)), d * np.cos(ang)
+    g = np.radians(18)
+    stella = (1 - y) * np.sin(g) - x * np.cos(g)
+    col = metti(col, 1 - d, '#27324A')
+    col = metti(col, stella, '#C9C8BE')
+    return metti(col, .31 - d, '#94332B')
 
 
 def brucia(r, col, ruv, p, n, z):
@@ -411,11 +612,38 @@ def spoglio(nome):
     return m
 
 
+def in_fila(o, f, rovina):
+    """più copie della stessa cosa una accanto all'altra, da destra a sinistra, con la stessa texture: aerei ala contro ala, capanne.
+    Nessuna è messa proprio come la vicina; le rovine sono girate di più, e una sì e una no è riflessa"""
+    caso = np.random.default_rng(f.get('seme', 7))
+    bm = bmesh.new()
+    for k in range(f['quanti']):
+        g = np.radians((caso.random() - .5) * 2 * f.get('storto', 1.5) * (4 if rovina else 1))
+        m = Matrix.Translation(((k - (f['quanti'] - 1) / 2) * f['passo'], (caso.random() - .5) * f.get('sfasa', .6), 0)) @ Matrix.Rotation(g, 4, 'Z')
+        c = o.data.copy()
+        specchio = rovina and k % 2 == 1
+        c.transform(m @ Matrix.Scale(-1, 4, (1, 0, 0)) if specchio else m)
+        if specchio:
+            c.flip_normals()
+        bm.from_mesh(c)
+        bpy.data.meshes.remove(c)
+    x = [v.co.x for v in bm.verts]
+    y = [v.co.y for v in bm.verts]
+    if not rovina:
+        for v in bm.verts:
+            v.co.x -= (min(x) + max(x)) / 2
+            v.co.y -= (min(y) + max(y)) / 2
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.update()
+
+
 def esporta(r, a, lav):
     from PIL import Image
     bpy.ops.wm.open_mainfile(filepath=f'{lav}/forma.blend')
     ob = bpy.data.objects
-    ob.remove(ob['Vicino_alto'])
+    for x in [x for x in ob if x.name.startswith('Vicino_alto')]:
+        ob.remove(x)
     fuori = os.path.join(MEZZI, CARTELLE[r['categoria']], r['id']) if not a.prova else f'{lav}/uscita'
     os.makedirs(fuori, exist_ok=True)
     tri = {}
@@ -444,11 +672,15 @@ def esporta(r, a, lav):
     lont.data.materials.append(spoglio('lontano'))
     B.srotola(lont, lato, 66, 3)
     vicino.data.materials[0] = B.materiale_emette('e', img=B.immagine(f'{lav}/tex/colore.webp'))
-    c = B.cuoci(lont, 'EMIT', lato, [vicino], *r.get('lontano_cuoci', (1.5, 5.0)), 4, 4)
-    B.salva(c[..., :3], f'{lav}/tex/lontano_colore.webp')
+    c = B.cuoci(lont, 'EMIT', lato, [vicino], *r.get('lontano_cuoci', (1.5, 5.0)), 4, 4)[..., :3]
+    vuoto = c.max(-1) < .003                                     # dove il raggio non ha trovato niente: il colore più vicino
+    c = c[tuple(ndimage.distance_transform_edt(vuoto, return_distances=False, return_indices=True))]
+    B.salva(c, f'{lav}/tex/lontano_colore.webp')
     lont.data.validate(clean_customdata=False)
     for nome, file, mat in (('Vicino', '', 'vernice'), ('Lontano', '_lontano', 'lontano'), ('Rovina', '_rovina', 'rovina')):
         if nome in ob:
+            if 'fila' in r:
+                in_fila(ob[nome], r['fila'], nome == 'Rovina')
             ob[nome].data.materials[0] = spoglio(mat)
             B.esporta([ob[nome]], f'{fuori}/{r["id"]}{file}.glb')
             tri[nome.lower()] = B.triangoli(ob[nome])
