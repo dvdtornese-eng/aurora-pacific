@@ -8,13 +8,14 @@ on:
     branches: [main]
     paths: ['godot/**', 'godot-prove/banco/**', '.github/workflows/godot-prove.yml']
   schedule:
-    - cron: '17 2 * * *'   # le foto con la scheda da computer e da telefono: una volta per notte, su main
+    - cron: '17 2 * * *'   # una volta per notte su main, da capo: anche l'importazione da zero
   workflow_dispatch:
     inputs:
       solo:
         description: Che cosa provare
         type: choice
-        options: [tutto, consegna, browser]   # consegna = ciò che serve per andare online (collaudi/candidato.sh)
+        options: [consegna, browser, tutto]   # consegna = ciò che serve per andare online (collaudi/candidato.sh); tutto = anche le foto delle app
+        default: consegna
       simulatori:
         description: Anche iPhone e iPad simulati (sui Mac virtuali cade la loro scheda grafica)
         type: boolean
@@ -314,8 +315,11 @@ jobs:
           retention-days: 5
           compression-level: 0
 
-  foto:   # in pausa a ogni push dal 22/12 (prima la webapp, e la coda era piena): di notte su main, o a mano
-    if: github.event_name != 'push' && inputs.solo != 'browser' && inputs.solo != 'consegna'
+  # Le foto coi due disegni delle APP (Forward+ e Mobile), che nel browser non esistono. Davide, 22/12: «per ora concentrati solo sulla web app»: girano
+  # solo a mano (solo = tutto) finché non richiede le app, poi rimettere anche la notte (github.event_name == 'schedule'). Oggi superano i 20 minuti
+  # sulla scheda grafica finta: da sistemare prima di riaccenderle. Il disegno del browser lo guardano ogni volta «opengl» e i lavori «Browser»
+  foto:
+    if: inputs.solo == 'tutto'
     name: Foto ${{ matrix.progetto }} ${{ matrix.schermo }}
     runs-on: ubuntu-26.04   # Mesa 26: con la 25 della 24.04 l'aereo usciva senza le sue texture
     timeout-minutes: 30
