@@ -52,7 +52,7 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	var c: ComandiVolo = comandi
 	c.azzera()
 	var io: Aereo = b.giocatore
-	if bravura <= 0.0 or not io.vivo:
+	if bravura <= 0.0 or not io.vivo or _spegne(b, io, c):
 		return c
 	for i: int in _copione.size():
 		var p: Dictionary = _copione[i]
