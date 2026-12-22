@@ -68,6 +68,9 @@ jobs:
       - name: Giudizio
         if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs giudica --formati ${{ matrix.schermo == 'mac' && 'mac' || format('{0}-dritto,{0}-lato', matrix.schermo) }}
+      - name: Foto cambiate nel diario (prima, dopo, differenza)
+        if: ${{ failure() }}
+        run: sudo apt-get install -y -qq imagemagick > /dev/null; godot/strumenti/collaudi/immagini/foglio.sh cambiate
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

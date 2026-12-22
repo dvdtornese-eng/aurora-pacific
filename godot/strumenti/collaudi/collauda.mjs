@@ -118,7 +118,7 @@ function riassunto() {
 function giudica() {
   riassunto();
   const a = nodo('prestazioni/valuta.mjs', '--uscite', USCITE, '--json', path.join(RESOCONTO, 'esito-prestazioni.json'));
-  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(QUI, 'riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva'] : []));
+  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(USCITE, '../riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva'] : []));
   console.log(`\nResoconto: ${path.relative(process.cwd(), path.join(RESOCONTO, 'index.html'))}`);
   return peggio(a, b);
 }
