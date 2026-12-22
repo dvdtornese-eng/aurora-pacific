@@ -269,6 +269,37 @@ func prova_una_battuta_che_manca_non_rompe_nulla() -> void:
 	verifica(coda.in_corso == null and coda.attesa.is_empty(), "anche una chiave sconosciuta passa senza danni")
 
 
+## chi parla ha un nome in ogni missione, e quello giusto: dalla Lexington non risponde Midway
+func prova_ogni_missione_ha_i_suoi_nomi() -> void:
+	_monta()
+	var battute: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://personaggi/voci/battute.json"))["battute"]
+	var senza: Dictionary[String, bool] = {}
+	for chiave: String in battute:
+		var b: Dictionary = battute[chiave]
+		if not chiave.contains("_radio_") or b["chi"] == "io":
+			continue
+		var c: CodaRadio.Chiamata = CodaRadio.Chiamata.new()
+		c.testo = StringName(b["testo"])
+		c.chi = StringName(b["chi"])
+		c.durata = 1.0
+		coda.missione = StringName((b["testo"] as String).get_slice(".", 0))
+		coda.in_corso = c
+		if coda.sottotitolo().get("nome", "") == "":
+			senza["%s in %s" % [c.chi, coda.missione]] = true
+	verifica(senza.is_empty(), "senza nome: %s" % [senza.keys()])
+	coda.in_corso.chi = &"controllo"
+	coda.missione = &"op1-m4"
+	uguale(coda.sottotitolo()["nome"], "LEXINGTON", "op1-m4")
+	coda.missione = &"op3-m1"
+	uguale(coda.sottotitolo()["nome"], "MIDWAY", "op3-m1")
+	coda.in_corso.chi = &"mitragliere"
+	uguale(coda.timbro_di(coda.in_corso), &"interfono", "il mitragliere parla a bordo")
+	coda.missione = &"op1-s1"
+	coda.in_corso.testo = &"op1-s1.radio.trasmette"
+	uguale(coda.timbro_di(coda.in_corso), &"aereo", "ma quando trasmette lo sentono tutti")
+	coda.in_corso = null
+
+
 func prova_ogni_voce_ha_il_suo_timbro() -> void:
 	_monta()
 	var alti: Dictionary[StringName, float] = {}
