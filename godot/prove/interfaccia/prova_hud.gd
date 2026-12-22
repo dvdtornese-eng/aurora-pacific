@@ -1,0 +1,306 @@
+extends Prova
+## L'HUD di volo: disposizione nei cinque formati e nelle lingue lunghe, segni sui bersagli, campi che il nucleo può non
+## avere, partite che cambiano o finiscono, replay, costo di un fotogramma.
+
+const Banco := preload("res://prove/interfaccia/banco_volo.gd")
+const Segni := preload("res://interfaccia/hud/segni.gd")
+const Pezzo := preload("res://interfaccia/hud/pezzo.gd")
+
+## le frasi di radio più lunghe nelle lingue provate
+const RADIO: Array[String] = [
+	"Bomb run, Leader: stay low and level, tap BOMB as the target passes under you.",
+	"Sakura Leader, you're on reserve fuel. Land at the base or on the carrier to refuel.",
+]
+
+
+## un aereo di un nucleo che dice anche salute, munizioni e carico
+class Ricco extends Aereo:
+	var salute: float = 0.6
+	var munizioni: float = 0.2
+	var carico_rimasto: int = 2
+
+
+## tutto acceso: bassi, gregari, carico, salute, munizioni
+class Piena extends "res://prove/interfaccia/finta_volo.gd":
+	func prepara(dati: Dictionary, s: int) -> void:
+		quota_partenza = 150.0
+		super.prepara(dati, s)
+		var r: Ricco = Ricco.new()
+		r.id = giocatore.id
+		r.tipo = giocatore.tipo
+		r.squadra = giocatore.squadra
+		r.giocatore = true
+		r.metti(giocatore.pos, Vector3(0, 0, -1), 120.0)
+		aerei[0] = r
+		giocatore = r
+
+
+class Folla extends "res://prove/interfaccia/finta_volo.gd":
+	func prepara(dati: Dictionary, s: int) -> void:
+		for i: int in 36:
+			zeri.append(Vector3((i % 9) * 170.0 - 700.0, (i % 5) * 45.0 - 90.0, (i % 7) * 380.0 - 700.0))
+		zeri = zeri.slice(4)
+		super.prepara(dati, s)
+
+
+func _radio(frase: String) -> void:
+	var e: Evento = Evento.new(Evento.Tipo.RADIO)
+	e.nome = StringName(frase)
+	Sessione.evento.emit(e)
+
+
+## accende ogni elemento dell'HUD insieme: danni, allarme, radio
+func _accendi(b: Banco) -> void:
+	var io: Aereo = b.partita.giocatore
+	io.menomazioni.portanza_dx = 0.4
+	io.vel.y = -30.0
+	for frase: String in RADIO:
+		b.ui.evento(_frase(frase))
+	b.passi()
+
+
+func _frase(frase: String) -> Evento:
+	var e: Evento = Evento.new(Evento.Tipo.RADIO)
+	e.nome = StringName(frase)
+	return e
+
+
+static func _rettangolo(b: Banco, c: Control) -> Rect2:
+	return Rect2(c.position / b.hud.k, c.size / b.hud.k)
+
+
+static func _si_toccano(a: Pezzo, ra: Rect2, b: Pezzo, rb: Rect2) -> bool:
+	if a.tondo and b.tondo:
+		return ra.get_center().distance_to(rb.get_center()) < (ra.size.x + rb.size.x) / 2.0 - 0.5
+	if a.tondo or b.tondo:
+		var cerchio: Rect2 = ra if a.tondo else rb
+		var retto: Rect2 = rb if a.tondo else ra
+		var vicino_a: Vector2 = cerchio.get_center().clamp(retto.position, retto.end)
+		return vicino_a.distance_to(cerchio.get_center()) < cerchio.size.x / 2.0 - 0.5
+	return ra.grow(-0.5).intersects(rb)
+
+
+## che cosa non va nella disposizione: fuori dall'area sicura, sovrapposti, piccoli da toccare, scritte che non stanno
+func _difetti(b: Banco, formato: String) -> PackedStringArray:
+	var f: Array = Banco.FORMATI[formato]
+	var punti: Vector2 = Vector2(f[0] as Vector2i)
+	var m: Array = f[1]
+	var sicura: Rect2 = Rect2(m[3], m[0], punti.x - m[1] - m[3], punti.y - m[0] - m[2])
+	var male: PackedStringArray = PackedStringArray()
+	var tutti: Array[Pezzo] = b.hud.elementi()
+	for i: int in tutti.size():
+		var a: Pezzo = tutti[i]
+		var r: Rect2 = _rettangolo(b, a)
+		if not sicura.grow(0.5).encloses(r):
+			male.append("%s esce dall'area sicura: %s in %s" % [a.name, r, sicura])
+		if a.tocco and (r.size.x < TemaUI.TOCCO_MINIMO - 0.1 or r.size.y < TemaUI.TOCCO_MINIMO - 0.1):
+			male.append("%s è piccolo da toccare: %s" % [a.name, r.size])
+		for t: String in a.testi_stretti():
+			male.append("%s: %s" % [a.name, t])
+		for j: int in range(i + 1, tutti.size()):
+			if _si_toccano(a, r, tutti[j], _rettangolo(b, tutti[j])):
+				male.append("%s sopra %s" % [a.name, tutti[j].name])
+	return male
+
+
+func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
+	for lato: String in ["destra", "sinistra"]:
+		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+		for formato: String in Banco.FORMATI:
+			var b: Banco = Banco.new(radice, formato, Piena.new())
+			for lingua: String in ["en", "de", "ja", "it", "fr", "es", "pt"]:
+				Traduzioni.imposta(lingua)
+				b.hud.radio.zitta()
+				_accendi(b)
+				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
+				var attesi: int = 19 if Banco.FORMATI[formato][2] == 1 else 10
+				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
+				for d: String in _difetti(b, formato):
+					verifica(false, "%s %s %s: %s" % [formato, lingua, lato, d])
+				verifica(true, "")
+			b.smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+	Traduzioni.imposta("it")
+
+
+## guasti voluti: il controllo della disposizione deve accorgersene
+func prova_il_controllo_vede_i_guasti() -> void:
+	var b: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())
+	_accendi(b)
+	uguale(_difetti(b, "iphone-di-lato").size(), 0, "di partenza è a posto")
+	var turbo: Control = b.hud.pulsanti[&"turbo"]
+	var dove: Vector2 = turbo.position
+	turbo.position = b.hud.pulsanti[&"fuoco"].position
+	verifica(str(_difetti(b, "iphone-di-lato")).contains("sopra"), "non vede due pulsanti sovrapposti")
+	turbo.position = Vector2.ZERO
+	verifica(str(_difetti(b, "iphone-di-lato")).contains("area sicura"), "non vede un pulsante fuori dall'area sicura")
+	turbo.position = dove
+	turbo.size = Vector2(30, 30) * b.hud.k
+	verifica(str(_difetti(b, "iphone-di-lato")).contains("piccolo"), "non vede un bersaglio piccolo")
+	turbo.size = Vector2(68, 68) * b.hud.k
+	b.hud.pulsanti[&"turbo"].metti_testo("Progress in this mission will be lost.")
+	verifica(str(_difetti(b, "iphone-di-lato")).contains("non sta"), "non vede una scritta che non ci sta")
+	b.smonta()
+
+
+func _segno(b: Banco, specie: int, id: int) -> RefCounted:
+	for i: int in b.hud.segni.quanti:
+		var s: RefCounted = b.hud.segni.segni[i]
+		if s.specie == specie and s.id == id:
+			return s
+	return null
+
+
+func _segni_di(b: Banco, id: int) -> int:
+	var n: int = 0
+	for i: int in b.hud.segni.quanti:
+		n += 1 if b.hud.segni.segni[i].id == id else 0
+	return n
+
+
+func prova_segni_sui_bersagli() -> void:
+	var b: Banco = Banco.new(radice)
+	b.passi(5)
+	await fotogrammi(2)
+	var davanti: int = 4     # il primo Zero della partita finta, a 420 m davanti
+	var dietro: int = 7      # quello alle spalle
+	var riquadro: RefCounted = _segno(b, Segni.Specie.RIQUADRO, davanti)
+	verifica(riquadro != null and riquadro.scritta, "lo Zero davanti ha riquadro, distanza e quota")
+	if riquadro != null:
+		uguale(riquadro.colore, TemaUI.nemico(), "rosso il nemico")
+		vicino(riquadro.dist, 425.0, 40.0, "distanza")
+		var atteso: Vector2 = b.camera.unproject_position(Mondo.in_scena(b.partita.aerei[3].pos)) / b.hud.k
+		verifica(riquadro.p.distance_to(atteso) < 1.0, "il segno sta dov'è il nemico")
+	verifica(_segno(b, Segni.Specie.ANTICIPO, davanti) != null, "punto d'anticipo sul nemico principale")
+	verifica(_segno(b, Segni.Specie.MIRA, -1) != null, "collimatore")
+	var freccia: RefCounted = _segno(b, Segni.Specie.FRECCIA, dietro)
+	verifica(freccia != null, "freccia per il nemico alle spalle")
+	if freccia != null:
+		var r: Rect2 = Rect2(freccia.p - Vector2(12, 12), Vector2(24, 24))
+		verifica(b.hud.area.encloses(r), "la freccia sta nell'area sicura")
+		for e: Pezzo in b.hud.elementi():
+			if e != b.hud.radio and e != b.hud.spia:
+				verifica(not _rettangolo(b, e).intersects(r), "freccia sopra %s" % e.name)
+	for i: int in b.hud.segni.quanti:
+		var s: RefCounted = b.hud.segni.segni[i]
+		if s.id == 2 or s.id == 3:
+			uguale(s.specie, Segni.Specie.AMICO, "i gregari hanno il segno amico")
+			uguale(s.colore, TemaUI.amico(), "e il colore amico")
+	verifica(_segno(b, Segni.Specie.PUNTO, 100) != null, "la nave lontana ha il suo segno")
+	Impostazioni.scrivi("accesso/colori", "daltonici")
+	b.passi()
+	riquadro = _segno(b, Segni.Specie.RIQUADRO, davanti)
+	verifica(riquadro != null and riquadro.colore == TemaUI.NEMICO_DALTONICI, "colori per daltonici")
+	Impostazioni.scrivi("accesso/colori", "normali")
+	# abbattuto o tolto dalla partita: non resta niente
+	await fotogrammi(2)
+	verifica(b.hud.segni._scritte.has(davanti), "le scritte del nemico sono in memoria finché c'è")
+	b.partita.aerei[3].vivo = false
+	b.passi()
+	uguale(_segni_di(b, davanti), 0, "abbattuto: nessun segno")
+	verifica(not b.hud.segni._scritte.has(davanti), "abbattuto: dimenticato")
+	b.partita.aerei.remove_at(6)
+	b.passi()
+	uguale(_segni_di(b, dietro), 0, "tolto dalla partita: nessun segno")
+	b.smonta()
+
+
+func prova_campi_che_il_nucleo_puo_non_avere() -> void:
+	var b: Banco = Banco.new(radice)
+	b.passi()
+	uguale(b.hud.contatori.salute, -1.0, "senza il campo, niente salute")
+	uguale(b.hud.contatori.munizioni, -1.0, "senza il campo, niente munizioni")
+	verifica(not b.hud.pulsanti[&"sgancio"].visible, "senza carico, niente sgancio")
+	verifica(not b.hud.danni.visible, "intero: niente sagoma dei danni")
+	b.partita.giocatore.menomazioni.spinta = 0.5
+	b.passi()
+	verifica(b.hud.danni.visible, "danneggiato: compare la sagoma")
+	b.smonta()
+	b = Banco.new(radice, "iphone-di-lato", Piena.new())
+	b.passi()
+	await fotogrammi(2)
+	vicino(b.hud.contatori.salute, 0.6, 0.001, "salute")
+	vicino(b.hud.contatori.munizioni, 0.2, 0.001, "munizioni")
+	verifica(b.hud.pulsanti[&"sgancio"].visible and b.hud.pulsanti[&"sgancio"].conta == 2, "sgancio col numero di bombe")
+	b.smonta()
+
+
+func prova_allarmi_e_radio() -> void:
+	var b: Banco = Banco.new(radice)
+	b.passi()
+	uguale(b.hud.spia.allarme, "", "in quota nessun allarme")
+	b.partita.giocatore.stallo = 0.8
+	b.passi()
+	uguale(b.hud.spia.allarme, "STALL", "stallo")
+	b.partita.giocatore.stallo = 0.0
+	b.partita.giocatore.pos.y = 100.0
+	b.partita.giocatore.vel.y = -30.0
+	b.passi()
+	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")
+	b.comandi.carrello = true
+	b.passi()
+	uguale(b.hud.spia.allarme, "", "col carrello giù si sta atterrando: niente allarme")
+	b.comandi.carrello = false
+	_radio("chiave_interna")
+	verifica(not b.hud.radio.visible, "una chiave senza testo non si mostra")
+	_radio(RADIO[0])
+	b.ui.evento(_frase(RADIO[0]))
+	verifica(b.hud.radio.visible and b.hud.radio.messaggi.size() == 1, "il messaggio radio compare")
+	for i: int in 9 * 60:
+		b.ui.fotogramma(1.0 / 60.0)
+	verifica(not b.hud.radio.visible, "e dopo un po' sparisce")
+	b.smonta()
+
+
+func prova_partita_che_cambia_finisce_e_replay() -> void:
+	var b: Banco = Banco.new(radice)
+	b.dito(0, Vector2(150, 200), true)
+	b.ui.evento(_frase(RADIO[0]))
+	b.passi(30)
+	var registrata: Registrazione = Sessione.registrazione
+	# un'altra partita con l'HUD acceso
+	Sessione.inizia(Banco.FintaVolo.new(), {}, 2, ComandiGiocatore.new())
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(b.hud.visible and b.hud.radio.messaggi.is_empty(), "partita nuova: radio pulita")
+	verifica(b.hud.comandi == Sessione.sorgente and not b.hud.stick.visible, "partita nuova: comandi nuovi, niente stick rimasto")
+	# finisce
+	Sessione.partita.finita = true
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(not b.hud.pulsanti[&"fuoco"].visible and b.hud.segni.quanti == 0, "partita finita: niente pulsanti né segni")
+	b.ui.apri_pausa()
+	verifica(b.ui.pausa == null, "a partita finita non si va in pausa")
+	Sessione.chiudi()
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(not b.hud.visible, "senza partita l'HUD non si vede")
+	b.dito(0, Vector2(150, 200), false)
+	# replay: nessuno comanda
+	verifica(Sessione.rivedi(Banco.FintaVolo.new(), {}, registrata), "il replay parte")
+	Mondo.metti_origine(Sessione.partita.giocatore.pos)
+	for i: int in 10:
+		Sessione.un_passo()
+		b.ui.fotogramma(1.0 / 60.0)
+	b.dito(1, Vector2(150, 200), true)
+	b.ui.evento(_frase(RADIO[0]))
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(b.hud.visible and b.hud.kmh.visible, "replay: strumenti accesi")
+	verifica(not b.hud.pulsanti[&"fuoco"].visible and not b.hud.leva.visible and not b.hud.stick.visible, "replay: nessun comando a schermo")
+	b.smonta()
+
+
+func prova_costo_con_quaranta_mezzi() -> void:
+	var b: Banco = Banco.new(radice, "iphone-di-lato", Folla.new())
+	uguale(b.partita.aerei.size() + b.partita.navi.size(), 40, "quaranta mezzi")
+	var somma: int = 0
+	var peggiore: int = 0
+	for i: int in 300:
+		Sessione.un_passo()
+		b.inquadra()
+		var t: int = Time.get_ticks_usec()
+		b.ui.fotogramma(1.0 / 60.0)
+		t = Time.get_ticks_usec() - t
+		somma += t
+		peggiore = maxi(peggiore, t)
+	nota("fotogramma dell'HUD con 40 mezzi: media %.2f ms, peggiore %.2f ms (senza il disegno; %d segni)" % [somma / 300000.0,
+			peggiore / 1000.0, b.hud.segni.quanti])
+	verifica(somma / 300 < 8000, "un fotogramma dell'HUD costa troppo")
+	b.smonta()

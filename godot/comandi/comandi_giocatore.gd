@@ -1,0 +1,478 @@
+class_name ComandiGiocatore
+extends SorgenteComandi
+## I comandi del giocatore: tocco, inclinazione, controller, tastiera e mouse (curve e numeri del gioco di oggi).
+## Gli eventi arrivano da `ricevi` (li passa l'interfaccia di volo), a ogni passo di simulazione `leggi` scrive ComandiVolo:
+## stessi eventi fra le stesse letture = stessi comandi.
+##   Sessione.inizia(partita, missione, seme, ComandiGiocatore.new())
+
+signal stick_cambiato(visibile: bool, origine: Vector2, pomello: Vector2)   ## unità dell'interfaccia
+signal premuto_cambiato(nome: StringName, premuto: bool)
+
+const Mira := preload("res://comandi/mira.gd")
+
+const RAGGIO_STICK: float = 64.0            ## punti: spostamento del pollice per lo stick pieno
+const INSEGUE_STICK: float = 80.0           ## oltre, il centro dello stick segue il pollice
+const ZONA_MORTA: float = 0.06
+const INCLINA_ROLLIO: float = deg_to_rad(32.0)
+const INCLINA_BECCHEGGIO: float = deg_to_rad(22.0)
+const DOPPIO_MS: float = 320.0
+const DOPPIO_PUNTI: float = 70.0
+const PASSO_MANETTA: float = 0.01           ## tenendo il tasto, per passo: da zero a tutto in 1,7 s
+const TACCA_ROTELLA: float = 0.08
+const SCHIVATA_PASSI: int = 66              ## rotta di evasione: 1,1 s
+const SCHIVATA_TIRA: int = 14               ## prima si inclina, da qui si tira
+const SCHIVATA_RICARICA: int = 150          ## 2,5 s fra una e l'altra, come oggi
+## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
+const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
+## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
+const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"freno"]
+
+## azione -> [tasti fisici], azione -> [pulsanti del controller]
+const TASTI: Dictionary[StringName, Array] = {
+	&"vola_sinistra": [KEY_A, KEY_LEFT], &"vola_destra": [KEY_D, KEY_RIGHT],
+	&"vola_su": [KEY_W, KEY_UP], &"vola_giu": [KEY_S, KEY_DOWN],
+	&"vola_pedale_sx": [KEY_Z], &"vola_pedale_dx": [KEY_X],
+	&"vola_fuoco": [KEY_SPACE, KEY_J], &"vola_turbo": [KEY_SHIFT, KEY_K], &"vola_freno": [KEY_Q, KEY_CTRL, KEY_L],
+	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
+	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
+	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3],
+	&"vola_visuale": [KEY_V], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+}
+const PULSANTI_PAD: Dictionary[StringName, Array] = {
+	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],
+	&"vola_ordine": [JOY_BUTTON_LEFT_SHOULDER], &"vola_sgancio": [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT], &"vola_flap": [JOY_BUTTON_LEFT_STICK],
+	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_pausa": [JOY_BUTTON_START],
+}
+
+## guida inclinando il telefono. Non c'è ancora la chiave nelle Impostazioni: la scelta vale finché il gioco resta aperto
+static var inclinazione_scelta: bool = false
+
+var dispositivo: StringName = &""           ## "", tocco, controller, tastiera, mouse
+var schermo: Vector2 = Vector2(1280.0, 720.0)   ## in unità dell'interfaccia (lo scrive l'HUD)
+var punto: float = 1.0                      ## unità per punto
+var tocco_presente: bool = false            ## c'è uno schermo a tocco
+var manetta: float = 0.7
+var flap: float = 0.0
+var carrello: bool = false
+var ordine_n: int = 0                       ## ordine in corso, posto in ORDINI
+var stick_visibile: bool = false
+var stick_origine: Vector2 = Vector2.ZERO
+var stick_pomello: Vector2 = Vector2.ZERO
+var puntatore_bloccato: bool = false        ## le prove: il mouse non si può catturare senza finestra
+var orologio_ms: float = -1.0               ## >= 0: orologio finto per le prove
+var gravita_finta: Vector3 = Vector3.ZERO   ## le prove: al posto del sensore
+var vibrazioni: int = 0                     ## quante ne sono partite (per le prove)
+
+var mira: Mira = Mira.new()
+var _pulsanti: Dictionary[StringName, Control] = {}
+var _leva: Control = null
+var _dita: Dictionary[int, StringName] = {}     ## dito -> pulsante, &"stick", &"leva" o &"" (libero)
+var _tocco_x: float = 0.0
+var _tocco_y: float = 0.0
+var _tocco_t0: float = 0.0
+var _doppio_t: float = -1000.0
+var _doppio_p: Vector2 = Vector2.ZERO
+var _tenute: Dictionary[String, StringName] = {}   ## tasto o pulsante premuto -> azione
+var _asse: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _pad: int = -1
+var _mouse_fuoco: bool = false
+var _schivata: bool = false
+var _schivata_passo: int = -10000
+var _schivata_verso: float = 1.0
+var _sgancio: bool = false
+var _ordine: bool = false
+var _avviato: bool = false
+var _tara: bool = true
+var _neutro: float = 0.0
+var _passo_vibra: int = -100
+var _passo: int = 0
+
+
+func _init() -> void:
+	registra_azioni()
+
+
+## scrive nell'InputMap le azioni di volo (project.godot non le ha). Si può chiamare quante volte si vuole
+static func registra_azioni() -> void:
+	for azione: StringName in TASTI:
+		if InputMap.has_action(azione):
+			continue
+		InputMap.add_action(azione)
+		for tasto: Key in TASTI[azione]:
+			var k: InputEventKey = InputEventKey.new()
+			k.physical_keycode = tasto
+			InputMap.action_add_event(azione, k)
+		for bottone: JoyButton in PULSANTI_PAD.get(azione, []):
+			var b: InputEventJoypadButton = InputEventJoypadButton.new()
+			b.button_index = bottone
+			b.device = -1
+			InputMap.action_add_event(azione, b)
+
+
+## zona morta e curva per asse: più fine vicino al centro, piena ai bordi (src/comandi.js)
+static func curva(v: float) -> float:
+	var a: float = absf(v)
+	if a < ZONA_MORTA:
+		return 0.0
+	var t: float = minf(1.0, (a - ZONA_MORTA) / (1.0 - ZONA_MORTA))
+	return signf(v) * (0.35 * t + 0.65 * t * t)
+
+
+## i bersagli a tocco dell'HUD: li smista questo script, così più dita valgono insieme
+func registra_pulsanti(mappa: Dictionary[StringName, Control], leva: Control = null) -> void:
+	_pulsanti = mappa
+	_leva = leva
+
+
+func mancino() -> bool:
+	return Impostazioni.leggi("comandi/disposizione_tocco") == "sinistra"
+
+
+func ricevi(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		var t: InputEventScreenTouch = e
+		if t.pressed:
+			_dito_giu(t.index, t.position)
+		else:
+			_dito_su(t.index, t.canceled)
+	elif e is InputEventScreenDrag:
+		_dito_muovi((e as InputEventScreenDrag).index, (e as InputEventScreenDrag).position)
+	elif e is InputEventKey:
+		var k: InputEventKey = e
+		if not k.echo:
+			var codice: Key = k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+			if _azione(e, "k%d" % codice, k.pressed):
+				dispositivo = &"tastiera"
+	elif e is InputEventJoypadButton:
+		var b: InputEventJoypadButton = e
+		_pad = b.device
+		if b.pressed:
+			dispositivo = &"controller"
+		_azione(e, "j%d" % b.button_index, b.pressed)
+	elif e is InputEventJoypadMotion:
+		var m: InputEventJoypadMotion = e
+		if m.axis < _asse.size():
+			_asse[m.axis] = m.axis_value
+			if absf(m.axis_value) > (0.4 if m.axis >= JOY_AXIS_TRIGGER_LEFT else 0.2):
+				_pad = m.device
+				dispositivo = &"controller"
+	elif e is InputEventMouse and e.device != InputEvent.DEVICE_ID_EMULATION:
+		_mouse(e as InputEventMouse)
+
+
+func _azione(e: InputEvent, chiave: String, giu: bool) -> bool:
+	if not giu:
+		_tenute.erase(chiave)
+		return false   # lasciare un tasto non cambia il dispositivo in uso
+	for azione: StringName in TASTI:
+		if azione == &"vola_pausa" or azione == &"vola_visuale" or not e.is_action(azione):
+			continue
+		_tenute[chiave] = azione
+		match azione:
+			&"vola_schivata": _schivata = true
+			&"vola_carrello": carrello = not carrello
+			&"vola_flap": _cambia_flap()
+			&"vola_ordine": _ordine = true
+			&"vola_sgancio": _sgancio = true
+		return true
+	return false
+
+
+func _mouse(e: InputEventMouse) -> void:
+	if e is InputEventMouseMotion:
+		var m: InputEventMouseMotion = e
+		var mosso: Vector2 = m.screen_relative / maxf(1.0, DisplayServer.screen_get_scale())
+		if dispositivo != &"controller" or absf(mosso.x) + absf(mosso.y) > 4.0:
+			if puntatore_bloccato or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+				dispositivo = &"mouse"
+				var sens: float = Impostazioni.leggi("comandi/sensibilita")
+				mira.muovi(mosso.x * sens, mosso.y * sens, schermo.x / punto, schermo.y / punto)
+		return
+	var b: InputEventMouseButton = e
+	match b.button_index:
+		MOUSE_BUTTON_LEFT:
+			_mouse_fuoco = b.pressed
+		MOUSE_BUTTON_RIGHT:
+			if b.pressed:
+				_schivata = true
+		MOUSE_BUTTON_WHEEL_UP:
+			if b.pressed:
+				manetta = minf(1.0, manetta + TACCA_ROTELLA)
+		MOUSE_BUTTON_WHEEL_DOWN:
+			if b.pressed:
+				manetta = maxf(0.0, manetta - TACCA_ROTELLA)
+		_:
+			return
+	if b.pressed:
+		dispositivo = &"mouse"
+
+
+# ---------------------------------------------------------------- tocco
+
+func _pulsante_sotto(p: Vector2) -> StringName:
+	for nome: StringName in _pulsanti:
+		var c: Control = _pulsanti[nome]
+		if not is_instance_valid(c) or not c.is_visible_in_tree():
+			continue
+		var r: Rect2 = c.get_global_rect()
+		if p.distance_to(r.get_center()) <= r.size.x / 2.0:
+			return nome
+	return &""
+
+
+func _dito_giu(dito: int, p: Vector2) -> void:
+	dispositivo = &"tocco"
+	var nome: StringName = _pulsante_sotto(p)
+	if nome != &"":
+		_dita[dito] = nome
+		_premi(nome)
+		return
+	if _leva != null and is_instance_valid(_leva) and _leva.is_visible_in_tree() and _leva.get_global_rect().has_point(p):
+		_dita[dito] = &"leva"
+		_tira_leva(p)
+		return
+	# la metà dello stick: il 60% dal lato del pollice che vola
+	var di_stick: bool = p.x > schermo.x * 0.4 if mancino() else p.x < schermo.x * 0.6
+	if di_stick and not _dita.values().has(&"stick"):
+		_dita[dito] = &"stick"
+		_tocco_t0 = _adesso()
+		_tocco_x = p.x
+		_tocco_y = p.y
+		stick_origine = p
+		stick_pomello = Vector2.ZERO
+		stick_visibile = true
+		stick_cambiato.emit(true, stick_origine, stick_pomello)
+		return
+	# doppio tocco nello spazio libero = schivata. Vale anche col pollice sullo stick (oggi nel gioco web non va)
+	_dita[dito] = &""
+	var ora: float = _adesso()
+	if ora - _doppio_t < DOPPIO_MS and p.distance_to(_doppio_p) < DOPPIO_PUNTI * punto:
+		_schivata = true
+		_doppio_t = -1000.0
+		_vibra_tocco()
+	else:
+		_doppio_t = ora
+		_doppio_p = p
+
+
+func _premi(nome: StringName) -> void:
+	match nome:
+		&"schivata": _schivata = true
+		&"carrello": carrello = not carrello
+		&"flap": _cambia_flap()
+		&"ordine": _ordine = true
+		&"sgancio": _sgancio = true
+	premuto_cambiato.emit(nome, true)
+	_vibra_tocco()
+
+
+func _dito_muovi(dito: int, p: Vector2) -> void:
+	match _dita.get(dito, &""):
+		&"stick":
+			_tocco_x = p.x
+			_tocco_y = p.y
+			var d: Vector2 = p - stick_origine
+			var massimo: float = INSEGUE_STICK * punto
+			if d.length() > massimo:
+				stick_origine += d * (1.0 - massimo / d.length())
+			stick_pomello = (p - stick_origine).limit_length(RAGGIO_STICK * punto)
+			stick_cambiato.emit(true, stick_origine, stick_pomello)
+		&"leva":
+			_tira_leva(p)
+
+
+func _dito_su(dito: int, annullato: bool) -> void:
+	if not _dita.has(dito):
+		return
+	var nome: StringName = _dita[dito]
+	_dita.erase(dito)
+	if nome == &"stick":
+		# un tocco breve e fermo ricentra l'inclinazione
+		var fermo: bool = Vector2(_tocco_x, _tocco_y).distance_to(stick_origine) < 10.0 * punto
+		if inclinazione_scelta and not annullato and fermo and _adesso() - _tocco_t0 < 250.0:
+			_tara = true
+		stick_visibile = false
+		stick_cambiato.emit(false, stick_origine, Vector2.ZERO)
+	elif nome != &"" and nome != &"leva" and not _dita.values().has(nome):
+		premuto_cambiato.emit(nome, false)
+
+
+## la manetta segue il dito sulla leva e resta dove la si lascia
+func _tira_leva(p: Vector2) -> void:
+	var r: Rect2 = _leva.get_global_rect()
+	var margine: float = 14.0 * punto
+	manetta = clampf((r.end.y - margine - p.y) / maxf(1.0, r.size.y - margine * 2.0), 0.0, 1.0)
+
+
+func _cambia_flap() -> void:
+	flap = 0.0 if flap >= 1.0 else flap + 0.5
+
+
+func tenuto(nome: StringName) -> bool:
+	return _dita.values().has(nome)
+
+
+## lascia tutto: pausa, app in secondo piano, finestra che perde il fuoco. Manetta, flap e carrello restano dove sono
+func rilascia() -> void:
+	for nome: StringName in _dita.values():
+		if nome != &"stick" and nome != &"leva" and nome != &"":
+			premuto_cambiato.emit(nome, false)
+	_dita.clear()
+	_tenute.clear()
+	_asse.fill(0.0)
+	_mouse_fuoco = false
+	_schivata = false
+	_sgancio = false
+	_ordine = false
+	_schivata_passo = -10000
+	_doppio_t = -1000.0
+	_tara = true
+	mira.centra()
+	if stick_visibile:
+		stick_visibile = false
+		stick_cambiato.emit(false, stick_origine, Vector2.ZERO)
+
+
+# ---------------------------------------------------------------- la lettura
+
+func _ha(azione: StringName) -> bool:
+	return _tenute.values().has(azione)
+
+
+func leggi(c: ComandiVolo, passo: int) -> void:
+	_passo = passo
+	if not _avviato:
+		_avviato = true
+		var io: Aereo = Sessione.partita.giocatore if Sessione.partita != null else null
+		if io != null and io.a_terra:
+			manetta = 0.0
+			carrello = true
+	var sens: float = Impostazioni.leggi("comandi/sensibilita")
+	var sx: float = 0.0
+	var sy: float = 0.0
+	var pedale: float = 0.0
+	var fuoco: bool = _mouse_fuoco or tenuto(&"fuoco") or _ha(&"vola_fuoco")
+	var turbo: bool = tenuto(&"turbo") or _ha(&"vola_turbo")
+	var freno: bool = tenuto(&"freno") or _ha(&"vola_freno")
+
+	if dispositivo == &"controller":
+		sx = curva(_asse[JOY_AXIS_LEFT_X] * sens)
+		sy = curva(_asse[JOY_AXIS_LEFT_Y] * sens)   # levetta avanti = muso giù
+		pedale = curva(_asse[JOY_AXIS_RIGHT_X])
+		manetta = clampf(manetta - curva(_asse[JOY_AXIS_RIGHT_Y]) * PASSO_MANETTA, 0.0, 1.0)
+		turbo = turbo or _asse[JOY_AXIS_TRIGGER_RIGHT] > 0.4
+		freno = freno or _asse[JOY_AXIS_TRIGGER_LEFT] > 0.4
+	elif dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente):
+		if stick_visibile:
+			var pieno: float = RAGGIO_STICK * punto
+			sx = curva(clampf((_tocco_x - stick_origine.x) / pieno * sens, -1.0, 1.0))
+			sy = curva(clampf(-(_tocco_y - stick_origine.y) / pieno * sens, -1.0, 1.0))
+		elif inclinazione_scelta:
+			var i: Vector2 = _inclinazione(sens)
+			sx = i.x
+			sy = i.y
+	elif dispositivo == &"mouse":
+		var m: Vector2 = mira.stick()
+		sx = m.x
+		sy = m.y
+
+	# la tastiera vince sugli assi
+	var kx: int = int(_ha(&"vola_destra")) - int(_ha(&"vola_sinistra"))
+	var ky: int = int(_ha(&"vola_su")) - int(_ha(&"vola_giu"))
+	if kx != 0:
+		sx = kx
+	if ky != 0:
+		sy = ky
+	var kp: int = int(_ha(&"vola_pedale_dx")) - int(_ha(&"vola_pedale_sx"))
+	if kp != 0:
+		pedale = kp
+	manetta = clampf(manetta + (int(_ha(&"vola_manetta_su")) - int(_ha(&"vola_manetta_giu"))) * PASSO_MANETTA, 0.0, 1.0)
+	if Impostazioni.leggi("comandi/inverti_beccheggio"):
+		sy = -sy
+
+	# schivata: una sfuggita di lato scritta sui comandi di sempre (ala giù, poi si tira), quindi entra anche nel replay
+	if _schivata and passo - _schivata_passo >= SCHIVATA_RICARICA:
+		_schivata_passo = passo
+		_schivata_verso = -1.0 if sx < -0.1 else 1.0
+	_schivata = false
+	var da: int = passo - _schivata_passo
+	if da >= 0 and da < SCHIVATA_PASSI:
+		sx = _schivata_verso
+		if da >= SCHIVATA_TIRA:
+			sy = 1.0
+		turbo = true
+
+	c.rollio = sx
+	c.beccheggio = sy
+	c.imbardata = pedale
+	c.manetta = manetta
+	c.emergenza = turbo
+	c.freno = freno and not turbo
+	c.flap = flap
+	c.carrello = carrello
+	c.fuoco = fuoco
+	c.fuoco_cannone = fuoco
+	c.sgancio = _sgancio
+	_sgancio = false
+	c.ordine = 0
+	if _ordine:
+		_ordine = false
+		ordine_n = (ordine_n + 1) % ORDINI.size()
+		c.ordine = ordine_n + 1
+
+
+## rollio e beccheggio dal telefono inclinato: 32° e 22° per il massimo, ricentrabile. [DA VERIFICARE sul telefono]
+func _inclinazione(sens: float) -> Vector2:
+	var g: Vector3 = gravita_finta if gravita_finta != Vector3.ZERO else Input.get_gravity()
+	if g.length() < 1.0:
+		return Vector2.ZERO
+	var su: Vector3 = -g.normalized()
+	if _tara:
+		_neutro = asin(clampf(su.z, -1.0, 1.0))
+		_tara = false
+	var piatto: bool = Vector2(su.x, su.y).length() < 0.3
+	var rollio: float = 0.0 if piatto else atan2(-su.x, su.y)
+	var beccheggio: float = asin(clampf(su.z, -1.0, 1.0)) - _neutro
+	return Vector2(curva(clampf(rollio / INCLINA_ROLLIO * sens, -1.0, 1.0)), curva(clampf(-beccheggio / INCLINA_BECCHEGGIO * sens, -1.0, 1.0)))
+
+
+# ---------------------------------------------------------------- vibrazione
+
+## un colpetto per gli spari, più forte per i colpi presi e il tocco a terra. `io` = id del giocatore
+func evento(e: Evento, io: int) -> void:
+	match e.tipo:
+		Evento.Tipo.SPARO:
+			if e.chi == io and e.passo - _passo_vibra >= 8:   # non a ogni colpo: sarebbe un ronzio continuo
+				_passo_vibra = e.passo
+				vibra(0.2, 14)
+		Evento.Tipo.COLPO_AEREO:
+			if e.chi == io:
+				vibra(0.6, 80)
+		Evento.Tipo.TOCCO:
+			if e.chi == io:
+				if e.forza > 3.0:
+					vibra(0.9, 160)
+				else:
+					vibra(0.5, 80)
+		Evento.Tipo.ABBATTUTO:
+			if e.chi == io:
+				vibra(1.0, 400)
+
+
+func vibra(forte: float, ms: int) -> void:
+	if not Impostazioni.leggi("comandi/vibrazione"):
+		return
+	if dispositivo == &"controller":
+		vibrazioni += 1
+		Input.start_joy_vibration(_pad, forte, forte * 0.6 if forte >= 0.3 else 0.0, ms / 1000.0)
+	elif dispositivo == &"tocco" or (dispositivo == &"" and tocco_presente):
+		vibrazioni += 1
+		Input.vibrate_handheld(ms, forte)
+
+
+func _vibra_tocco() -> void:
+	vibra(0.3, 8)
+
+
+func _adesso() -> float:
+	return orologio_ms if orologio_ms >= 0.0 else float(Time.get_ticks_msec())
