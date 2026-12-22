@@ -193,7 +193,7 @@ func _metti_giocatore(d: Dictionary) -> void:
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
 	if volo_fisico != null:
-		giocatore.modello = VoloFisico.new(null, volo_fisico)
+		giocatore.modello = VoloFisico.new(SchedeVolo.scheda(giocatore.tipo), volo_fisico)
 	elif volo_fisico == null:
 		var m: VoloArcade = VoloArcade.new()
 		m.muri = false
@@ -847,6 +847,13 @@ func _e_caduto(id: int, da: int) -> void:
 
 func aereo_di(id: int) -> Aereo:
 	return _per_id.get(id)
+
+
+## col volo arcade basta lasciare i comandi; col modello a forze un aereo lasciato a sé stesso scende, e un filmato dura 15 secondi
+func tieni_dritto(c: ComandiVolo) -> void:
+	c.azzera()
+	if giocatore.vivo and giocatore.modello is VoloFisico:
+		ManoFisica.dritto(giocatore, c, mondo)
 
 
 func gregari_in_ascolto() -> int:

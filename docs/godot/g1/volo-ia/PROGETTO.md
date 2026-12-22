@@ -38,14 +38,15 @@ Due soli ponti, scelti apposta stretti:
 |---|---|---|---|
 | `VoloArcade` | il giocatore | porto di `sim/volo.js`: velocità che insegue un valore, stallo spento per scelta di Davide (22-24/11) | non misurato da solo |
 | `VoloLontano` | tutti gli aerei del computer | porto di `gira()` di `nemici.js` più 12 numeri per tipo: virata, g, rollio, velocità, picchiata, quando i comandi si induriscono | circa 0,015 ms per aereo |
-| `VoloFisico` | nessuno di partenza: si accende dalle impostazioni della partita (`realistica`, `personalizzata`) | portanza su due semiali, resistenza, elica, peso, stallo e vite; due sottopassi | circa 0,1 ms per aereo |
+| `VoloFisico` | il giocatore, se nel menu sceglie «Realistico» (`realistica`) o «Personalizzato» (`personalizzata`) | portanza su due semiali, resistenza, elica, peso, stallo e vite; due sottopassi | circa 0,1 ms per aereo |
 | `VoloCaduta` | chi è perduto | quattro cadute diverse: fumo, spirale, vite, senza un'ala | non misurato da solo |
 | `Rullaggio` | chi ha le ruote su un ponte o una pista | nave che si muove, cavo, flap, corsa di decollo | non misurato da solo |
 
 - Che cosa ha in più l'arcade rispetto al web: la salita costa velocità secondo il motore e la quota di tangenza (`salita_vera`; a 0 torna quello del web, ed è così che la prova lo confronta), l'emergenza, i freni di picchiata, il motore danneggiato, i confini della missione al posto dei muri del web.
 - L'arcade tiene il suo stato a 64 bit e lo ricopia in `Aereo` a fine passo. Chi sposta un aereo da fuori deve richiamare `inizia()`.
 - **Le schede di `VoloLontano` sono numeri di gioco**, scelti per i rapporti fra gli aerei (lo Zero gira più stretto e si indurisce in velocità, gli americani picchiano meglio). Quelle di `VoloFisico` partono dai dati storici dove c'è una fonte. Le une e le altre portano `[DA VERIFICARE]` riga per riga.
-- Il profilo «realistico» chiesto dalla direttiva è `VoloFisico`: regge le sue prove, ma con gli aiuti di partenza è meno immediato dell'arcade. Prima di offrirlo va provato da Davide.
+- Il profilo «Realistico» che si sceglie nel menu è `VoloFisico` senza aiuti. Fino alle regole 13 aveva due difetti: ogni aereo volava con la scheda del Corsair, anche il P-40 e il Dauntless, e nei filmati, dove chi gioca non tocca i comandi, l'aereo scendeva da solo (in `op1-m1` e `op7-g2` si schiantava prima che finissero). Ora ogni aereo ha la sua scheda e nei filmati lo tiene `ManoFisica` (`Battaglia.tieni_dritto`). Lo tiene fermo `prova_volo_realistico.gd`.
+- `ManoFisica` è anche la mano del pilota di prova: `racconta.tscn -- --volo=realistica` gioca una missione intera col modello a forze.
 
 ## 4. Piloti
 
@@ -83,7 +84,7 @@ Due soli ponti, scelti apposta stretti:
 
 ## 7. Prove e misure
 
-Le prove stanno in `godot/prove/nucleo/` (28 file) e `godot/prove/campagna/`; girano con `strumenti/prova.sh`. I tre tipi che contano:
+Le prove stanno in `godot/prove/nucleo/` (29 file) e `godot/prove/campagna/`; girano con `strumenti/prova.sh`. I tre tipi che contano:
 
 1. **Uguale al web**: l'arcade e il volo leggero contro i numeri registrati dal gioco web, bit per bit.
 2. **Rifà la stessa partita**: stesso seme, stessi comandi, stesso esito, anche ripartendo da un ritratto a metà.
@@ -165,4 +166,4 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 2. Dare agli Zero una risposta a chi passa sopra di loro che non li indebolisca nei duelli (una vera scalata a spirale, non solo la virata), poi rimisurare tutte le missioni con caccia nemici.
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
-5. Far provare a Davide il profilo realistico prima di metterlo nelle impostazioni.
+5. Far provare a Davide il profilo realistico: è già nel menu, ma nessuna persona l'ha ancora giudicato.

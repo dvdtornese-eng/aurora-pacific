@@ -38,6 +38,11 @@ func istantanea() -> Partita:
 @abstract func passo(c: ComandiVolo) -> void
 
 
+## i comandi di chi non può toccarli (filmati, salti di tempo): l'aereo va dritto da solo
+func tieni_dritto(c: ComandiVolo) -> void:
+	c.azzera()
+
+
 ## quanti gruppi amici sentono un ordine del giocatore adesso: 0 = il tasto degli ordini non serve
 func gregari_in_ascolto() -> int:
 	return 0

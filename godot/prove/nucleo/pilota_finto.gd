@@ -79,10 +79,15 @@ func _a_caccia(b: Battaglia, io: Aereo, c: ComandiVolo, libera: float) -> Comand
 ## porta il muso su un punto, senza scendere sotto `libera` metri dal suolo
 func _verso(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, libera: float) -> ComandiVolo:
 	var meta: Vector3 = dove
+	if io.modello is VoloFisico:
+		libera += ManoFisica.richiamata(io)
 	if io.pos.y - _suolo_davanti(b, io) < libera:
 		meta = io.pos + Vector3(io.vel.x, 60.0, io.vel.z)
 	if b.passo_n % 25 == 0:
 		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
+	if io.modello is VoloFisico:
+		ManoFisica.verso(io, c, meta, _tremo, preda.vel if preda != null and meta.distance_to(preda.pos) < 300.0 else Vector3.INF)
+		return c
 	var s: Vector2 = _scarto(io, meta)
 	c.rollio = clampf(s.x * 3.2, -1.0, 1.0)
 	c.beccheggio = clampf(s.y * 3.2, -1.0, 1.0) if absf(s.x) < 2.2 else 0.4

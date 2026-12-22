@@ -93,7 +93,7 @@ func un_passo() -> void:
 		registrazione.leggi(partita.passo_n, comandi)
 	else:
 		if comandi_fermi:
-			comandi.azzera()
+			partita.tieni_dritto(comandi)
 		elif sorgente != null:
 			sorgente.leggi(comandi, partita.passo_n)
 		registrazione.aggiungi(comandi)

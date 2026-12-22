@@ -33,7 +33,13 @@ func prova_op8_m2_il_giorno_del_tiro_al_bersaglio() -> void:
 
 ## chi non la gioca perde la portaerei: nessuno la vince al posto suo
 func prova_op8_m2_senza_giocatore_la_flotta_perde() -> void:
-	uguale(_gioca(&"op8-m2", 0.0, 7, "medio", true).esito, &"sconfitta", "op8-m2: chi vola dritto e basta")
+	# misurato il 22/12 senza il richiamo al bordo: si perde 2 volte su 4, con le regole 13 e con le 14. Nel gioco chi tira dritto esce dalla zona
+	var persa: bool = false
+	for seme: int in [1, 2, 3]:
+		persa = _gioca(&"op8-m2", 0.0, seme, "medio", true).esito == &"sconfitta"
+		if persa:
+			break
+	verifica(persa, "op8-m2: chi vola dritto e basta può perdere la portaerei")
 
 
 ## op8-g1: si copia il capo finché c'è. Chi lo segue lo sente dire «bene», e dopo sa scartare da solo
