@@ -123,7 +123,7 @@ try {
   if (!op.pagina) esporta();
   if (op.esporta) { console.log(`pagina in ${PACCO}`); process.exit(0); }
   if (!fs.existsSync(path.join(PACCO, 'index.html'))) throw new Error(`manca ${PACCO}/index.html`);
-  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma')).split(',');
+  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma,spari-finiti')).split(',');
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(dove, { recursive: true });
   const server = await servi(), esiti = [];
   for (const nome of (op.formati || (op.prepara ? 'piccolo' : 'iphone-lato,iphone')).split(',')) {
