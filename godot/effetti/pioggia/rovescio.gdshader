@@ -86,6 +86,6 @@ void fragment() {
 			}
 		}
 	}
-	ALBEDO = tinta;
+	ALBEDO = al_motore(tinta);
 	ALPHA = clamp(a, 0.0, 0.97);
 }

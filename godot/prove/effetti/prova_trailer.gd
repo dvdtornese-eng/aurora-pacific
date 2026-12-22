@@ -150,3 +150,15 @@ func prova_la_formazione_si_vede_tutta() -> void:
 			for i: int in 23:
 				var q: Vector3 = r.nel_quadro(a.pos(r.durata * i / 22.0), r.durata * i / 22.0, IN_PIEDI if in_piedi else LARGO)
 				verifica(q.z > 0.5 and absf(q.x) < 0.9 and absf(q.y) < 0.9, "%s: l'aereo %d esce dal quadro, %.2f %.2f" % ["in piedi" if in_piedi else "largo", a.id, q.x, q.y])
+
+
+## il primo piano è del pilota se il modello ha il vetro; col tettuccio opaco si gira lo stesso momento da fuori, mai una cabina murata
+func prova_il_primo_piano_segue_il_tettuccio() -> void:
+	for chi: String in ["f6f", "f4u"]:
+		var film: Dictionary = _film.duplicate()
+		film["protagonista"] = chi
+		var vetro: bool = not (SchedaMezzo.di(StringName(chi)).punti.get(&"occhi", []) as Array).is_empty()
+		for in_piedi: bool in [false, true]:
+			var r: RipresaFilm = RipresaFilm.new(film, 2, in_piedi)
+			var lontana: float = r.camera(r.durata * 0.5).origin.distance_to(r.attori[1].pos(r.durata * 0.5))
+			verifica(lontana < 4.0 if vetro else lontana > 6.0, "%s, tettuccio %s: la camera sta a %.1f m" % [chi, "di vetro" if vetro else "opaco", lontana])

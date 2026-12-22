@@ -1,9 +1,14 @@
 shader_type spatial;
 // La vernice di aerei, navi e mezzi: texture della catena dei modelli (colore, orm, normali) e l'aria di cielo/ al posto della
 // nebbia di Godot, così un aereo lontano sfuma nello stesso cielo del mare. L'aria si calcola per vertice: un aereo è piccolo.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_back, ambient_light_disabled, fog_disabled;       // la luce la fa browser.gdshaderinc
+#else
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
+#include "res://mezzi/materiali/browser.gdshaderinc"
 
 uniform sampler2D colore : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;   // R occlusione, G ruvidità, B metallo
@@ -15,6 +20,9 @@ varying vec4 v_aria;
 
 void vertex() {
 	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
+#ifdef NEL_BROWSER
+	BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)
+#endif
 }
 
 void fragment() {
@@ -26,5 +34,15 @@ void fragment() {
 	METALLIC = m.b;
 	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = rilievo;
+#ifdef NEL_BROWSER
+	BROWSER_RIEMPI(rilievo)
+#else
 	FOG = v_aria;
+#endif
 }
+
+#ifdef NEL_BROWSER
+void light() {
+	BROWSER_SOLE
+}
+#endif

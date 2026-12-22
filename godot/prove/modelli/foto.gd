@@ -82,6 +82,7 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 			Sessione.un_passo()
 		costo = (Time.get_ticks_usec() - costo) / maxi(1, battaglia.passo_n - passi)
 		Sessione.set_block_signals(false)
+		scena._tempo_che_fa(Sessione.partita)                              # se intanto ha saltato altrove, ora e tempo sono altri
 		Mondo.metti_origine(battaglia.giocatore.pos)
 		scena._allinea()
 		for v: VistaMezzo in scena.viste.values():

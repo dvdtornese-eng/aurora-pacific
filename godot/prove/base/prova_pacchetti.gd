@@ -171,41 +171,6 @@ func prova_la_schermata_di_scaricamento() -> void:
 	DirAccess.remove_absolute(via)
 
 
-## a pacchetti l'apertura prepara solo il menu, e il volo di una missione si prepara quando la sua mappa e i suoi mezzi ci sono
-## (22/12: si preparava prima, senza quote né modelli, e terreno e navi si compilavano in battaglia)
-func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
-	var missione: Dictionary = Campagna.missione(&"op3-m1")
-	var pagina: PaginaFinta = PaginaFinta.new(Pacchetti.della_missione(missione), "")
-	Pacchetti.usa(pagina)
-	var a: Attesa = Attesa.new()
-	a.parte_da_sola = false
-	a.file = "user://prova_pacchetti_attesa.cfg"
-	radice.add_child(a)
-	uguale(await _fasi(a.preparazione, a.avvia.bind(&"op3-m1")), [&"carica", &"hangar", &"fine"], "all'apertura solo il menu")
-	verifica(not a.preparazione.passi.any(func(x: Dictionary) -> bool: return String(x["chiave"]).begins_with("mezzo:")), "nessun mezzo che non c'è ancora")
-	a.queue_free()
-	DirAccess.remove_absolute("user://prova_pacchetti_attesa.cfg")
-	for volta: int in 2:
-		var p: Preparazione = Preparazione.new()
-		radice.add_child(p)
-		p.elenca(&"op3-m1", false)
-		var chiavi: Array = p.passi.map(func(x: Dictionary) -> String: return x["chiave"])
-		verifica(chiavi.has("volo:isole") and chiavi.any(func(x: String) -> bool: return x.begins_with("mezzo:")), "poi terreno e mezzi della missione")
-		uguale(await _fasi(p, p.esegui), [&"carica", &"volo", &"armi", &"fine"] if volta == 0 else [&"carica", &"volo", &"fine"],
-				"e le armi, che bastano una volta" if volta == 0 else "alla seconda missione le armi sono già pronte")
-		p.queue_free()
-	Pacchetti.usa(null)
-
-
-func _fasi(p: Preparazione, fai: Callable) -> Array:
-	var viste: Array = []
-	p.avanzata.connect(func(_f: float, g: StringName) -> void:
-		if not viste.has(g):
-			viste.append(g))
-	await fai.call()
-	return viste
-
-
 ## l'hangar mostra anche gli aerei ancora da scaricare: li fa arrivare quando li si sceglie, e se la linea cade torna quello di prima
 func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
 	var via: String = "user://prova_pacchetto3.pck"
@@ -241,3 +206,36 @@ func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
 	vista.queue_free()
 	Pacchetti.usa(null)
 	DirAccess.remove_absolute(via)
+## a pacchetti l'apertura prepara solo il menu, e il volo di una missione si prepara quando la sua mappa e i suoi mezzi ci sono
+## (22/12: si preparava prima, senza quote né modelli, e terreno e navi si compilavano in battaglia)
+func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
+	var missione: Dictionary = Campagna.missione(&"op3-m1")
+	var pagina: PaginaFinta = PaginaFinta.new(Pacchetti.della_missione(missione), "")
+	Pacchetti.usa(pagina)
+	var a: Attesa = Attesa.new()
+	a.parte_da_sola = false
+	a.file = "user://prova_pacchetti_attesa.cfg"
+	radice.add_child(a)
+	uguale(await _fasi(a.preparazione, a.avvia.bind(&"op3-m1")), [&"carica", &"hangar", &"fine"], "all'apertura solo il menu")
+	verifica(not a.preparazione.passi.any(func(x: Dictionary) -> bool: return String(x["chiave"]).begins_with("mezzo:")), "nessun mezzo che non c'è ancora")
+	a.queue_free()
+	DirAccess.remove_absolute("user://prova_pacchetti_attesa.cfg")
+	for volta: int in 2:
+		var p: Preparazione = Preparazione.new()
+		radice.add_child(p)
+		p.elenca(&"op3-m1", false)
+		var chiavi: Array = p.passi.map(func(x: Dictionary) -> String: return x["chiave"])
+		verifica(chiavi.has("volo:isole") and chiavi.any(func(x: String) -> bool: return x.begins_with("mezzo:")), "poi terreno e mezzi della missione")
+		uguale(await _fasi(p, p.esegui), [&"carica", &"volo", &"armi", &"fine"] if volta == 0 else [&"carica", &"volo", &"fine"],
+				"e le armi, che bastano una volta" if volta == 0 else "alla seconda missione le armi sono già pronte")
+		p.queue_free()
+	Pacchetti.usa(null)
+
+
+func _fasi(p: Preparazione, fai: Callable) -> Array:
+	var viste: Array = []
+	p.avanzata.connect(func(_f: float, g: StringName) -> void:
+		if not viste.has(g):
+			viste.append(g))
+	await fai.call()
+	return viste

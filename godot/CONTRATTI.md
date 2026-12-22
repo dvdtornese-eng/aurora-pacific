@@ -105,7 +105,7 @@ Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
 
 ## 8. Eventi
 
-L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia.
+L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia. `SALTO` porta il giocatore in un altro posto della stessa mappa, con un'altra ora e un altro tempo (azione «salto» delle missioni): con forza 0 lo annuncia e `ScenaVolo` fa nero, con forza 1 è fatto. Chi tiene in scena qualcosa dell'altro posto offre l'aggancio `stacco(p: Partita)`; ora e tempo di adesso stanno in `Partita.ambiente`, non nei dati della missione.
 
 Bombe, siluri e navi:
 
@@ -117,6 +117,7 @@ Bombe, siluri e navi:
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |
+| `PERDITA` | un serbatoio bucato perde carburante, e ogni volta che perde di più | `chi` = l'aereo, `pos` = da dove esce, `forza` = quanto, 0..1; 0 = finito o svuotato. Gli effetti ne fanno la riga bianca dietro l'ala |
 
 ## 9. Dati
 
