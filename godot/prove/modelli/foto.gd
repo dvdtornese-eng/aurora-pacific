@@ -142,6 +142,11 @@ class MandaPilota:
 		var d: ComandiVolo = pilota.decidi(battaglia)
 		c.rollio = d.rollio
 		c.beccheggio = d.beccheggio
+		c.imbardata = d.imbardata
+		c.manetta = d.manetta
+		c.flap = d.flap
+		c.carrello = d.carrello
+		c.ordine = d.ordine
 		c.emergenza = d.emergenza
 		c.freno = d.freno
 		c.fuoco = d.fuoco
