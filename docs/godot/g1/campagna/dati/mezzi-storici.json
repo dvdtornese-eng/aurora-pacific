@@ -1,0 +1,1422 @@
+{
+ "aerei": [
+  {
+   "id": "p51",
+   "nome": "P-51D Mustang",
+   "primo_combattimento_pacifico": "1945-01 (P-51 da ricognizione a Lingayen, Luzon, dal 17 gennaio; primo impiego in assoluto nel Pacifico da verificare); 1945-04-07 (prima scorta ai B-29 da Iwo Jima)",
+   "reparto": "VII Fighter Command, 15th FG (reparto da verificare)",
+   "ruolo": "caccia dell'esercito a lungo raggio, scorta e spazzate",
+   "operazioni_in_cui_c_e": [
+    10
+   ],
+   "imbarcato": "mai su portaerei USA",
+   "nota_gioco": "Oggi vola nella battaglia di Midway 1942 e fra i parcheggiati: toglierlo prima dell'operazione 10. È l'aereo gratuito di partenza: nella campagna storica serve un altro aereo iniziale (F4F).",
+   "fonti": [
+    "F14"
+   ]
+  },
+  {
+   "id": "p38",
+   "nome": "P-38 Lightning",
+   "primo_combattimento_pacifico": "1942-08-04 (primo combattimento, nelle Aleutine, presso Atka); 1942-12-27 (primo combattimento nel Pacifico sud-occidentale, sopra Buna)",
+   "reparto": "54th Fighter Squadron (Aleutine); 39th Fighter Squadron (Nuova Guinea)",
+   "ruolo": "caccia dell'esercito a lungo raggio",
+   "operazioni_in_cui_c_e": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "mai su portaerei USA",
+   "nota_gioco": "Non c'era a Midway né a Guadalcanal nella finestra iniziale (Guadalcanal da fine 1942, da verificare). Mai dal ponte.",
+   "fonti": [
+    "F12",
+    "F13"
+   ]
+  },
+  {
+   "id": "p47",
+   "nome": "P-47 Thunderbolt (bubbletop)",
+   "primo_combattimento_pacifico": "da verificare (la versione a goccia arriva dopo; il primo P-47 in combattimento, razorback, è del 16 agosto 1943 in Nuova Guinea)",
+   "reparto": "348th Fighter Group",
+   "ruolo": "caccia e cacciabombardiere dell'esercito",
+   "operazioni_in_cui_c_e": [
+    9,
+    10
+   ],
+   "imbarcato": "mai su portaerei USA",
+   "nota_gioco": "La versione a goccia arriva nel Pacifico solo nel 1944-45 (mese da verificare). Oggi fa anche da F4F Wildcat nella battaglia di Midway: errore.",
+   "fonti": [
+    "F11"
+   ]
+  },
+  {
+   "id": "p47d",
+   "nome": "P-47D razorback",
+   "primo_combattimento_pacifico": "1943-08-16",
+   "reparto": "348th Fighter Group",
+   "ruolo": "caccia e cacciabombardiere dell'esercito",
+   "operazioni_in_cui_c_e": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "imbarcato": "mai su portaerei USA",
+   "nota_gioco": "Il modello ha le strisce d'invasione della Normandia (giugno 1944): vanno ridipinte.",
+   "fonti": [
+    "F11"
+   ]
+  },
+  {
+   "id": "f4u",
+   "nome": "F4U-1 Corsair",
+   "primo_combattimento_pacifico": "1943-02-13 (prima missione, scorta a bombardieri su Bougainville; il reparto era arrivato a Guadalcanal il 12)",
+   "reparto": "VMF-124",
+   "ruolo": "caccia dei Marine basato a terra; dal 1944 anche imbarcato",
+   "operazioni_in_cui_c_e": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "Reparti dei Marine su Essex da fine dicembre 1944, prima missione 3 gennaio 1945. Prima: piccoli distaccamenti notturni di F4U-2 (VF(N)-101) su portaerei nel 1944.",
+   "nota_gioco": "Oggi vola nella battaglia di Midway 1942. In operazione 5 solo alla fine (Salomone, da febbraio 1943), da terra.",
+   "fonti": [
+    "F6",
+    "F7",
+    "F8",
+    "F9"
+   ]
+  },
+  {
+   "id": "f6f",
+   "nome": "F6F-3/5 Hellcat",
+   "primo_combattimento_pacifico": "1943-08-31 (incursione su Marcus)",
+   "reparto": "VF-5, USS Yorktown (CV-10)",
+   "ruolo": "caccia imbarcato principale dal 1943",
+   "operazioni_in_cui_c_e": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "dal 31 agosto 1943",
+   "nota_gioco": "Va bene dall'operazione 7. Un'altra pagina NHHC indica come debutto Wake il 5 ottobre 1943.",
+   "fonti": [
+    "F5",
+    "F9",
+    "F10"
+   ]
+  },
+  {
+   "id": "tbf",
+   "nome": "TBF/TBM Avenger",
+   "primo_combattimento_pacifico": "1942-06-04 (da terra, da Midway)",
+   "reparto": "distaccamento di VT-8",
+   "ruolo": "aerosilurante e bombardiere",
+   "operazioni_in_cui_c_e": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "in combattimento da portaerei almeno dal 24 agosto 1942 (Saratoga ed Enterprise, Salomone orientali)",
+   "nota_gioco": "A Midway partono solo dall'isola, non dalle portaerei. Il TBM è la versione costruita dalla General Motors (da verificare).",
+   "fonti": [
+    "F3",
+    "F9"
+   ]
+  },
+  {
+   "id": "sbd",
+   "nome": "SBD Dauntless",
+   "primo_combattimento_pacifico": "1941-12-07 (SBD di Enterprise, Scouting Six, in combattimento su Pearl Harbor); poi Mar dei Coralli e Midway",
+   "reparto": "VB/VS imbarcati; VMSB-241 a Midway",
+   "ruolo": "bombardiere in picchiata e ricognitore",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "imbarcato": "dall'inizio della guerra",
+   "nota_gioco": "Va bene nel 1942. Dalle Marianne (giugno 1944) è affiancato e poi sostituito dall'SB2C.",
+   "fonti": [
+    "F3",
+    "F4",
+    "F9"
+   ]
+  },
+  {
+   "id": "b25",
+   "nome": "B-25 Mitchell",
+   "primo_combattimento_pacifico": "1942-04-12 (missione Royce, da Mindanao su Cebu); 1942-04-18 (raid Doolittle dalla Hornet)",
+   "reparto": "raid Doolittle; in Nuova Guinea 3rd e 38th Bombardment Group",
+   "ruolo": "bombardiere medio dell'esercito",
+   "operazioni_in_cui_c_e": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "una sola volta, il raid Doolittle (Hornet)",
+   "nota_gioco": "Il muso pieno di mitragliatrici .50 è una modifica successiva (in Nuova Guinea dal 1943, da verificare): al raid Doolittle il muso era a vetri.",
+   "fonti": [
+    "F15",
+    "F12"
+   ]
+  },
+  {
+   "id": "c47",
+   "nome": "C-47 Skytrain",
+   "primo_combattimento_pacifico": "1942-10 (13 C-47 in Australia a metà ottobre; voli Moresby-Wanigela dal 14)",
+   "reparto": "squadrone da trasporto in Nuova Guinea (numero da verificare)",
+   "ruolo": "trasporto e lanci, non combatte",
+   "operazioni_in_cui_c_e": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "mai su portaerei USA",
+   "nota_gioco": "Il modello ha le strisce della Normandia. Nel gioco non deve essere un caccia: solo da scortare.",
+   "fonti": [
+    "F12",
+    "F11"
+   ]
+  },
+  {
+   "id": "a6m",
+   "nome": "A6M Zero",
+   "primo_combattimento_pacifico": "1940 estate (Cina); 1941-12-07 a Pearl Harbor",
+   "reparto": "Kido Butai; gruppi aerei Chitose e Tainan",
+   "ruolo": "caccia della marina",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "imbarcato su portaerei giapponesi, non USA",
+   "nota_gioco": "La versione cambia: A6M2 nel 1941-42, A6M5 nel 1944.",
+   "fonti": [
+    "F16",
+    "F17",
+    "F10",
+    "F19"
+   ]
+  },
+  {
+   "id": "a6m46",
+   "nome": "A6M Zero verde",
+   "primo_combattimento_pacifico": "schema verde scuro: dal 1943 circa (da verificare)",
+   "reparto": "gruppo di terra, codice di coda da verificare",
+   "ruolo": "caccia della marina",
+   "operazioni_in_cui_c_e": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "non USA",
+   "nota_gioco": "Non usarlo nelle operazioni 1-4 (nel 1941-42 gli Zero imbarcati erano grigio chiaro, da verificare).",
+   "fonti": []
+  },
+  {
+   "id": "g3m",
+   "nome": "G4M Betty (il file si chiama g3m)",
+   "primo_combattimento_pacifico": "1941-12 (Filippine e Malesia: da verificare)",
+   "reparto": "gruppi di terra della marina",
+   "ruolo": "bombardiere bimotore a lungo raggio",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "non imbarcato",
+   "nota_gioco": "Va chiamato Betty. Il vero G3M Nell è un altro aereo.",
+   "fonti": [
+    "F10"
+   ]
+  },
+  {
+   "id": "jfight",
+   "nome": "caccia radiale giapponese non identificato",
+   "primo_combattimento_pacifico": "non documentabile",
+   "reparto": "INVENTATO",
+   "ruolo": "caccia",
+   "operazioni_in_cui_c_e": [],
+   "imbarcato": "no",
+   "nota_gioco": "Senza un tipo preciso non ha data. Proposta: ridipingerlo e usarlo solo come nemico generico 1944-45, oppure sostituirlo con MANCA:Ki-43.",
+   "fonti": []
+  },
+  {
+   "id": "b17",
+   "nome": "B-17 Fortress",
+   "primo_combattimento_pacifico": "1941-12-07 (arrivano a Pearl Harbor durante l'attacco)",
+   "reparto": "gruppi dell'esercito a Hawaii, Midway e poi nel Pacifico sud",
+   "ruolo": "bombardiere quadrimotore",
+   "operazioni_in_cui_c_e": [
+    1,
+    3,
+    4,
+    5,
+    6
+   ],
+   "imbarcato": "mai su portaerei USA",
+   "nota_gioco": "Dal 1943 nel Pacifico lascia il posto al B-24 (da verificare): non metterlo dopo l'operazione 6.",
+   "fonti": [
+    "F19",
+    "F3"
+   ]
+  },
+  {
+   "id": "b5n",
+   "nome": "B5N Kate",
+   "primo_combattimento_pacifico": "1941-12-07",
+   "reparto": "Kido Butai",
+   "ruolo": "aerosilurante e bombardiere orizzontale",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "imbarcato": "portaerei giapponesi",
+   "nota_gioco": "Nel 1944 in gran parte sostituito dal B6N, ma ancora in uso alle Marianne.",
+   "fonti": [
+    "F19",
+    "F10",
+    "F4"
+   ]
+  },
+  {
+   "id": "d3a",
+   "nome": "D3A Val",
+   "primo_combattimento_pacifico": "1941-12-07",
+   "reparto": "Kido Butai",
+   "ruolo": "bombardiere in picchiata",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "imbarcato": "portaerei giapponesi",
+   "nota_gioco": "Alle Marianne quasi tutto sostituito dal D4Y; a Leyte usato soprattutto da terra (da verificare).",
+   "fonti": [
+    "F19",
+    "F10",
+    "F4"
+   ]
+  },
+  {
+   "id": "shinden",
+   "nome": "J7W1 Shinden",
+   "primo_combattimento_pacifico": "nessuno: primo volo di prova il 3 agosto 1945",
+   "reparto": "prototipo",
+   "ruolo": "intercettore sperimentale",
+   "operazioni_in_cui_c_e": [],
+   "imbarcato": "mai",
+   "nota_gioco": "Oggi è uno Zero su tre fra i nemici a Midway: toglierlo dalla campagna. Al massimo sfida inventata dichiarata, fuori dalla storia.",
+   "fonti": [
+    "F20"
+   ]
+  },
+  {
+   "id": "t28",
+   "nome": "T-28 Trojan",
+   "primo_combattimento_pacifico": "nessuno: primo volo settembre 1949",
+   "reparto": "nessuno",
+   "ruolo": "addestratore del dopoguerra",
+   "operazioni_in_cui_c_e": [],
+   "imbarcato": "mai",
+   "nota_gioco": "Toglierlo dai parcheggi.",
+   "fonti": [
+    "F21"
+   ]
+  }
+ ],
+ "mancanti": [
+  {
+   "nome": "F4F-4 Wildcat / FM-2",
+   "perche": "Caccia della marina e dei Marine nel 1941-43; FM-2 sulle portaerei di scorta fino al 1945. Senza di lui le operazioni 1-4 non stanno in piedi: a Wake c'erano 12 F4F-3 di VMF-211.",
+   "operazioni": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10
+   ],
+   "priorita": 1,
+   "fonti": [
+    "F22",
+    "F4",
+    "F3",
+    "F10"
+   ]
+  },
+  {
+   "nome": "P-40",
+   "perche": "Caccia dell'esercito a Pearl Harbor e poi in Nuova Guinea (anche australiani a Milne Bay).",
+   "operazioni": [
+    1,
+    4,
+    5,
+    6
+   ],
+   "priorita": 2,
+   "fonti": [
+    "F19",
+    "F12",
+    "F11"
+   ]
+  },
+  {
+   "nome": "Ki-43 Oscar",
+   "perche": "Caccia dell'esercito giapponese, a Rabaul e Nuova Guinea dal 18 dicembre 1942.",
+   "operazioni": [
+    5,
+    6,
+    9
+   ],
+   "priorita": 2,
+   "fonti": [
+    "F17"
+   ]
+  },
+  {
+   "nome": "SB2C Helldiver",
+   "perche": "Picchiatore della marina dall'11 novembre 1943 (Rabaul).",
+   "operazioni": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "priorita": 2,
+   "fonti": [
+    "F9",
+    "F10"
+   ]
+  },
+  {
+   "nome": "D4Y Judy",
+   "perche": "Picchiatore giapponese delle Marianne e dopo.",
+   "operazioni": [
+    8,
+    9,
+    10
+   ],
+   "priorita": 2,
+   "fonti": [
+    "F10"
+   ]
+  },
+  {
+   "nome": "nave da trasporto giapponese",
+   "perche": "Bersaglio di convogli (Midway, Guadalcanal, Mare di Bismarck). Nel gioco c'è già il modello 'aki': basta dichiararlo trasporto d'epoca e verificarne la forma.",
+   "operazioni": [
+    1,
+    3,
+    4,
+    5,
+    9
+   ],
+   "priorita": 2,
+   "fonti": [
+    "F23"
+   ]
+  },
+  {
+   "nome": "B6N Jill",
+   "perche": "Aerosilurante giapponese del 1944-45.",
+   "operazioni": [
+    8,
+    9,
+    10
+   ],
+   "priorita": 3,
+   "fonti": [
+    "F10"
+   ]
+  },
+  {
+   "nome": "TBD Devastator",
+   "perche": "Aerosilurante USA del 1941-42, fino a Midway.",
+   "operazioni": [
+    1,
+    2,
+    3
+   ],
+   "priorita": 2,
+   "fonti": [
+    "F4",
+    "F3"
+   ]
+  },
+  {
+   "nome": "PBY Catalina",
+   "perche": "Idrovolante da ricognizione: avvista, salva piloti. Utile come alleato da scortare.",
+   "operazioni": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "priorita": 3,
+   "fonti": [
+    "F3",
+    "F24"
+   ]
+  },
+  {
+   "nome": "Ki-61 Tony",
+   "perche": "Caccia in linea dell'esercito giapponese, a Rabaul da fine aprile 1943.",
+   "operazioni": [
+    6,
+    9,
+    10
+   ],
+   "priorita": 3,
+   "fonti": [
+    "F17"
+   ]
+  },
+  {
+   "nome": "B-29",
+   "perche": "Primo combattimento 5 giugno 1944 dall'India; dalle Marianne da ottobre-novembre 1944. Da scortare a Iwo Jima.",
+   "operazioni": [
+    8,
+    9,
+    10
+   ],
+   "priorita": 3,
+   "fonti": [
+    "F25",
+    "F14"
+   ]
+  },
+  {
+   "nome": "F2A-3 Buffalo",
+   "perche": "Il grosso dei caccia dei Marine a Midway: 21 F2A-3 e 7 F4F-3 al 31 maggio 1942.",
+   "operazioni": [
+    3
+   ],
+   "priorita": 2,
+   "fonti": [],
+   "fonti_url": [
+    "https://ibiblio.org/hyperwar/USMC/I/USMC-I-V-3.html"
+   ]
+  },
+  {
+   "nome": "SB2U-3 Vindicator e B-26 Marauder",
+   "perche": "A Midway al 31 maggio 1942: 17 SB2U-3 dei Marine e 4 B-26 dell'esercito.",
+   "operazioni": [
+    3
+   ],
+   "priorita": 3,
+   "fonti": [],
+   "fonti_url": [
+    "https://ibiblio.org/hyperwar/USMC/I/USMC-I-V-3.html"
+   ]
+  }
+ ],
+ "navi": [
+  {
+   "id": "portaerei",
+   "nome": "portaerei classe Yorktown (CV-5, CV-6, CV-8)",
+   "primo_combattimento_pacifico": "1942-02 (incursioni su Marshall e Gilbert)",
+   "reparto": "Yorktown, Enterprise, Hornet",
+   "ruolo": "portaerei di squadra",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "imbarcato": "Yorktown in servizio dal 1937, persa il 7 giugno 1942; Hornet persa nell'ottobre 1942 (da verificare)",
+   "nota_gioco": "Il modello del gioco (249 m, ponte dritto) va bene per il 1942.",
+   "fonti": [
+    "F26",
+    "F3"
+   ]
+  },
+  {
+   "id": "MANCA:essex",
+   "nome": "portaerei classe Essex",
+   "primo_combattimento_pacifico": "1943-08-31 (Essex, incursione su Marcus)",
+   "reparto": "Essex (CV-9), Yorktown (CV-10)",
+   "ruolo": "portaerei di squadra 1943-45",
+   "operazioni_in_cui_c_e": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "Essex in servizio dal 31 dicembre 1942",
+   "nota_gioco": "Manca: serve dall'operazione 7. In alternativa dichiarare il modello attuale come Enterprise, che è l'unica scelta storica possibile fino al 1945 (da verificare).",
+   "fonti": [
+    "F27",
+    "F5"
+   ]
+  },
+  {
+   "id": "MANCA:lexington",
+   "nome": "USS Lexington CV-2",
+   "primo_combattimento_pacifico": "presente al Mar dei Coralli",
+   "reparto": "Lexington",
+   "ruolo": "portaerei",
+   "operazioni_in_cui_c_e": [
+    1,
+    2
+   ],
+   "imbarcato": "persa l'8 maggio 1942",
+   "nota_gioco": "La radio chiama LADY LEX la portaerei anche a Midway: era già affondata.",
+   "fonti": [
+    "F28"
+   ]
+  },
+  {
+   "id": "corazzata",
+   "nome": "corazzata USA",
+   "primo_combattimento_pacifico": "classe e debutto da verificare (le corazzate veloci compaiono da Guadalcanal, 1942)",
+   "reparto": "da verificare",
+   "ruolo": "scorta contraerea",
+   "operazioni_in_cui_c_e": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "no",
+   "nota_gioco": "Toglierla dalle missioni di Midway con le portaerei (nessuna corazzata USA nelle task force: da verificare).",
+   "fonti": []
+  },
+  {
+   "id": "indianapolis",
+   "nome": "USS Indianapolis CA-35",
+   "primo_combattimento_pacifico": "1942-02-20 (a sud di Rabaul)",
+   "reparto": "CA-35",
+   "ruolo": "incrociatore pesante",
+   "operazioni_in_cui_c_e": [
+    1,
+    7,
+    8,
+    10
+   ],
+   "imbarcato": "no",
+   "nota_gioco": "Non era a Midway (da verificare). Affondata il 30 luglio 1945: oltre quella data mai. Niente missione sull'atomica.",
+   "fonti": [
+    "F29"
+   ]
+  },
+  {
+   "id": "fletcher",
+   "nome": "cacciatorpediniere classe Fletcher",
+   "primo_combattimento_pacifico": "DD-445 in servizio dal 30 giugno 1942; prima azione 30 ottobre 1942 (Guadalcanal)",
+   "reparto": "USS Fletcher",
+   "ruolo": "scorta",
+   "operazioni_in_cui_c_e": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "imbarcato": "no",
+   "nota_gioco": "Non esisteva in operazioni 1-3: oggi è la scorta a Midway. Serve MANCA:caccia classe Sims o Benson (da verificare).",
+   "fonti": [
+    "F30"
+   ]
+  },
+  {
+   "id": "fubuki",
+   "nome": "cacciatorpediniere Fubuki",
+   "primo_combattimento_pacifico": "1941-12-08 (Malesia)",
+   "reparto": "Destroyer Division 11",
+   "ruolo": "cacciatorpediniere",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "imbarcato": "no",
+   "nota_gioco": "La Fubuki fu affondata l'11 ottobre 1942. Dopo, usare il modello come 'classe Fubuki' (navi sorelle), non con quel nome.",
+   "fonti": [
+    "F31"
+   ]
+  },
+  {
+   "id": "trento",
+   "nome": "Trento (NAVE ITALIANA usata come giapponese)",
+   "primo_combattimento_pacifico": "nessuno: non combatté nel Pacifico",
+   "reparto": "Regia Marina",
+   "ruolo": "incrociatore",
+   "operazioni_in_cui_c_e": [],
+   "imbarcato": "no",
+   "nota_gioco": "Il modello è l'incrociatore pesante italiano Trento. Serve un incrociatore pesante giapponese classe Tone (Tone o Chikuma: Pearl Harbor e Midway); seconda scelta classe Takao per Guadalcanal e Leyte.",
+   "fonti": [
+    "F32",
+    "F23"
+   ]
+  },
+  {
+   "id": "portaereiGiap",
+   "nome": "portaerei giapponese 1942",
+   "primo_combattimento_pacifico": "1941-12-07",
+   "reparto": "Kido Butai (Akagi, Kaga, Soryu, Hiryu a Midway: da verificare)",
+   "ruolo": "portaerei",
+   "operazioni_in_cui_c_e": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "imbarcato": "non USA",
+   "nota_gioco": "Dalla 8 servono portaerei più recenti (Taiho, classe Unryu: MANCA, da verificare).",
+   "fonti": []
+  }
+ ],
+ "insegne": [
+  {
+   "dal": "1941-12",
+   "al": "1942-05",
+   "usa": "stella bianca su disco blu con disco rosso al centro; marina anche strisce orizzontali bianche e rosse sul timone dal 5 gennaio 1942",
+   "giappone": "disco rosso (hinomaru)",
+   "fonti": [
+    "F33"
+   ]
+  },
+  {
+   "dal": "1942-05",
+   "al": "1943-06",
+   "usa": "stella bianca su disco blu, senza disco rosso (15 maggio 1942); via le strisce sul timone (maggio 1942)",
+   "giappone": "hinomaru, sugli aerei verdi con bordo bianco (da verificare)",
+   "fonti": [
+    "F33"
+   ]
+  },
+  {
+   "dal": "1943-06-28",
+   "al": "1943-08",
+   "usa": "stella con barre bianche ai lati, bordo ROSSO",
+   "giappone": "hinomaru",
+   "fonti": [
+    "F33"
+   ]
+  },
+  {
+   "dal": "1943-09",
+   "al": "1946",
+   "usa": "stella e barre bianche con bordo BLU (cambio del 14 agosto, in pratica da settembre); sugli aerei della marina blu scuro il bordo blu spesso non si vede",
+   "giappone": "hinomaru",
+   "fonti": [
+    "F33"
+   ]
+  }
+ ],
+ "anacronismi_oggi": [
+  {
+   "cosa": "terra-pantsir (contraerea pesante)",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/grafica/flotta.js:122; nemici3d.js:817",
+   "perche": "Pantsir-S1 è un semovente contraereo russo moderno",
+   "rimedio": "cannone contraereo giapponese Tipo 88 da 75 mm, modello Meshy",
+   "fonte_url": "https://lonesentry.com/manuals/handbook-japanese-military/japanese-antiaircraft.html"
+  },
+  {
+   "cosa": "terra-flak (contraerea leggera)",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/grafica/flotta.js:121; nemici3d.js:817",
+   "perche": "Flakvierling 38 tedesco",
+   "rimedio": "contraerea giapponese Tipo 96 da 25 mm, binata o trinata",
+   "fonte_url": "https://lonesentry.com/manuals/handbook-japanese-military/japanese-antiaircraft.html"
+  },
+  {
+   "cosa": "terra-tiger (carro)",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/grafica/flotta.js:120; nemici3d.js:817",
+   "perche": "carro tedesco Tiger II, mai nel Pacifico",
+   "rimedio": "carro giapponese Tipo 95 Ha-Go",
+   "fonte_url": "https://www.awm.gov.au/media/press-releases/fact-sheet-type-95-ha-go-light-tank"
+  },
+  {
+   "cosa": "mitragliera M71 attorno alle piste di Midway",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/grafica/flotta.js:123-124",
+   "perche": "nome e data non verificati; le quadrinate .50 sono più tarde del giugno 1942 (da verificare)",
+   "rimedio": "mitragliatrici .50 in piazzola di sacchi, cannoni da 20 mm o 37 mm, o cannone contraereo da 3 pollici",
+   "fonte_url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Midway/USMC-M-Midway-4.html"
+  },
+  {
+   "cosa": "T-28 parcheggiato",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/nemici3d.js:806; grafica/flotta.js:108",
+   "perche": "primo volo 1949",
+   "rimedio": "F4F Wildcat; in attesa, SBD"
+  },
+  {
+   "cosa": "Parcheggio di Midway con P-38, B-25, F4U, P-51, P-47",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/nemici3d.js:806",
+   "perche": "nessuno di questi era a Midway nel giugno 1942",
+   "rimedio": "F4F, F2A Buffalo, SBD, SB2U, TBF, PBY, B-17, B-26 (F2A, SB2U, PBY, B-26 sono modelli da fare)",
+   "fonte_url": "https://ibiblio.org/hyperwar/USMC/I/USMC-I-V-3.html"
+  },
+  {
+   "cosa": "battaglia di Midway con F4F vestito da P-47, F4U e P-51",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/sim/battaglia.js:28-30; nemici3d.js:474 (VESTE)",
+   "perche": "F4U dal 1943, P-51 nel Pacifico centrale dal 1945, P-47 dal 1943",
+   "rimedio": "solo F4F e F2A Buffalo (MANCA), con SBD e TBF",
+   "fonte_url": "https://ibiblio.org/hyperwar/USMC/I/USMC-I-V-3.html"
+  },
+  {
+   "cosa": "P-51D aereo di partenza nel 1942",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/aerei/p51.js:18; nemici3d.js:562",
+   "perche": "prima missione dal Pacifico vicino al Giappone: aprile 1945",
+   "rimedio": "F4F come aereo iniziale; P-51 sbloccato all'operazione 10"
+  },
+  {
+   "cosa": "Shinden fra i nemici",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/nemici3d.js:557 e 562",
+   "perche": "primo volo 3 agosto 1945, mai in combattimento",
+   "rimedio": "solo A6M grigio chiaro nel 1942"
+  },
+  {
+   "cosa": "strisce della Normandia su P-47D",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/aerei/p47d.js:6-9 (texture del modello); grafica/flotta.js:91-93 (p47)",
+   "perche": "strisce da sbarco in Europa, giugno 1944",
+   "rimedio": "ridipingere la texture: verde oliva senza strisce, insegne del mese"
+  },
+  {
+   "cosa": "strisce della Normandia su C-47",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/aerei/c47.js:5",
+   "perche": "come sopra",
+   "rimedio": "ridipingere"
+  },
+  {
+   "cosa": "incrociatore Trento come giapponese",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/grafica/flotta.js:67; nemici3d.js:816 e 869",
+   "perche": "nave italiana",
+   "rimedio": "incrociatore pesante classe Tone (Tone a Pearl Harbor e a Midway), modello Meshy",
+   "fonte_url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-006/h-006-3.html"
+  },
+  {
+   "cosa": "Fletcher a Midway",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/nemici3d.js:813-816",
+   "perche": "in servizio dal 30 giugno 1942",
+   "rimedio": "cacciatorpediniere classe Sims o Benson (da verificare), oppure accettarlo dichiarandolo"
+  },
+  {
+   "cosa": "LADY LEX come portaerei amica",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/radio.js:85-119",
+   "perche": "Lexington affondata l'8 maggio 1942",
+   "rimedio": "nome per operazione: ENTERPRISE a Midway; LADY LEX solo nelle operazioni 1-2"
+  },
+  {
+   "cosa": "Kirishima che entra nella laguna di Midway",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/radio.js:112-114",
+   "perche": "azione inventata: nessuna corazzata giapponese entrò nella laguna (da verificare)",
+   "rimedio": "togliere dalla campagna o dichiararla inventata senza nome di nave vera"
+  },
+  {
+   "cosa": "North Carolina a Midway (lato Giappone)",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/lato.js:18",
+   "perche": "non risulta a Midway (da verificare)",
+   "rimedio": "nome generico 'American battleship' o togliere"
+  },
+  {
+   "cosa": "filmati: tutti e dieci a Midway, 3-7 giugno 1942, con 'All Mustangs'",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/apertura/filmati-dati.js:22-57 (riga 7 dei filmati per i Mustang)",
+   "perche": "la campagna storica va dal 1941 al 1945; Mustang nel 1942 impossibile",
+   "rimedio": "un filmato per ciascuna delle dieci operazioni con data, luogo e aerei giusti"
+  },
+  {
+   "cosa": "portaerei americana uguale per tutta la guerra",
+   "dove": "app-sorgenti/aurora-squadron/pacifico/src/grafica/flotta.js:53-56",
+   "perche": "dal 1943 la portaerei tipica è la classe Essex",
+   "rimedio": "aggiungere modello Essex"
+  }
+ ],
+ "fonti": [
+  {
+   "id": "F3",
+   "titolo": "H-072-1, il distaccamento TBF di VT-8 a Midway",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-072/h-072-1.html",
+   "aperta": true
+  },
+  {
+   "id": "F4",
+   "titolo": "H-005-2, Mar dei Coralli",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-005/h-005-2.html",
+   "aperta": true
+  },
+  {
+   "id": "F5",
+   "titolo": "F6F-3 Hellcat",
+   "ente": "NHHC, National Naval Aviation Museum",
+   "url": "https://history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f6f-3-hellcat.html",
+   "aperta": true
+  },
+  {
+   "id": "F6",
+   "titolo": "Chance Vought F4U Corsair",
+   "ente": "historyofwar.org",
+   "url": "https://www.historyofwar.org/articles/weapons_F4U_us.html",
+   "aperta": true
+  },
+  {
+   "id": "F7",
+   "titolo": "VMF-124",
+   "ente": "Pacific Wrecks",
+   "url": "https://img.pacificwrecks.com/unit/usmc/VMF-124.html",
+   "aperta": true
+  },
+  {
+   "id": "F8",
+   "titolo": "Leathernecks on Essex",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/content/history/museums/nnam/education/articles/history-up-close/leathernecks-on-essex.html",
+   "aperta": true
+  },
+  {
+   "id": "F9",
+   "titolo": "H-024-1, Bougainville e Rabaul",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-024/h-024-1.html",
+   "aperta": true
+  },
+  {
+   "id": "F10",
+   "titolo": "H-032-1, Marianne",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-032/h-032-1.html",
+   "aperta": true
+  },
+  {
+   "id": "F11",
+   "titolo": "AAF in World War II, vol. IV, cap. 6",
+   "ente": "ibiblio HyperWar",
+   "url": "https://ibiblio.org/hyperwar/AAF/IV/AAF-IV-6.html",
+   "aperta": true
+  },
+  {
+   "id": "F12",
+   "titolo": "AAF in World War II, vol. IV, cap. 4",
+   "ente": "ibiblio HyperWar",
+   "url": "https://ibiblio.org/hyperwar/AAF/IV/AAF-IV-4.html",
+   "aperta": true
+  },
+  {
+   "id": "F13",
+   "titolo": "27 dicembre 1942",
+   "ente": "Pacific Wrecks",
+   "url": "https://pacificwrecks.com/date/1942/12/27.html",
+   "aperta": true
+  },
+  {
+   "id": "F14",
+   "titolo": "Iwo Jima",
+   "ente": "National Museum USAF",
+   "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196200/iwo-jima/",
+   "aperta": true
+  },
+  {
+   "id": "F15",
+   "titolo": "Doolittle Raid",
+   "ente": "National Museum USAF",
+   "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196211",
+   "aperta": true
+  },
+  {
+   "id": "F16",
+   "titolo": "Mitsubishi A6M2 Zero",
+   "ente": "National Museum USAF",
+   "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196313",
+   "aperta": true
+  },
+  {
+   "id": "F17",
+   "titolo": "Japanese air operations over New Guinea",
+   "ente": "Australian War Memorial",
+   "url": "https://www.awm.gov.au/journal/j34/shindo.asp",
+   "aperta": true
+  },
+  {
+   "id": "F19",
+   "titolo": "AAF, 7 December 1941, cap. 4",
+   "ente": "ibiblio HyperWar",
+   "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/7Dec41-4.html",
+   "aperta": true
+  },
+  {
+   "id": "F20",
+   "titolo": "Volo di prova dello Shinden",
+   "ente": "Pacific Wrecks",
+   "url": "https://img.pacificwrecks.com/aircraft/j7w1/prototype1/1945/shinden-test-flight-08-03-45.html",
+   "aperta": true
+  },
+  {
+   "id": "F21",
+   "titolo": "North American T-28A",
+   "ente": "National Museum USAF",
+   "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198100/north-american-t-28a-trojan/",
+   "aperta": true
+  },
+  {
+   "id": "F22",
+   "titolo": "USMC: Wake",
+   "ente": "ibiblio HyperWar",
+   "url": "https://ibiblio.org/hyperwar/USMC/USMC-C-Wake.html",
+   "aperta": true
+  },
+  {
+   "id": "F23",
+   "titolo": "Midway order of battle (solo indice)",
+   "ente": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Midway_order_of_battle",
+   "aperta": true
+  },
+  {
+   "id": "F24",
+   "titolo": "Naval Aviation 1940-1945",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/browse-by-topic/communities/naval-aviation/1940-1945.html",
+   "aperta": true
+  },
+  {
+   "id": "F25",
+   "titolo": "Development of the B-29",
+   "ente": "National Museum USAF",
+   "url": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196652/development-of-the-boeing-b-29/",
+   "aperta": true
+  },
+  {
+   "id": "F26",
+   "titolo": "DANFS Yorktown III",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/research/histories/ship-histories/danfs/y/yorktown-iii.html",
+   "aperta": true
+  },
+  {
+   "id": "F27",
+   "titolo": "DANFS Essex IV",
+   "ente": "NHHC",
+   "url": "https://www.history.navy.mil/research/histories/ship-histories/danfs/e/essex-iv.html",
+   "aperta": true
+  },
+  {
+   "id": "F28",
+   "titolo": "DANFS Lexington IV",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/research/histories/ship-histories/danfs/l/lexington-cv-2-iv.html",
+   "aperta": true
+  },
+  {
+   "id": "F29",
+   "titolo": "DANFS Indianapolis II",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/research/histories/ship-histories/danfs/i/indianapolis-ii.html",
+   "aperta": true
+  },
+  {
+   "id": "F30",
+   "titolo": "DANFS Fletcher",
+   "ente": "NHHC",
+   "url": "https://history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html",
+   "aperta": true
+  },
+  {
+   "id": "F31",
+   "titolo": "IJN Fubuki",
+   "ente": "Pacific Wrecks",
+   "url": "https://img.pacificwrecks.com/ship/ijn/fubuki.html",
+   "aperta": true
+  },
+  {
+   "id": "F32",
+   "titolo": "IJN Tone",
+   "ente": "Pacific Wrecks",
+   "url": "https://img.pacificwrecks.com/ship/ijn/tone.html",
+   "aperta": true
+  },
+  {
+   "id": "F33",
+   "titolo": "United States military aircraft national insignia (solo indice)",
+   "ente": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/United_States_military_aircraft_national_insignia",
+   "aperta": true
+  }
+ ],
+ "da_verificare": [
+  "Insegne: date (disco rosso 15 maggio 1942, barre 28 giugno 1943, bordo blu 14 agosto/settembre 1943) viste solo su Wikipedia: serve una seconda fonte. Anche le strisce sul timone e il bordo dell'hinomaru.",
+  "P-51: data di arrivo a Iwo Jima e reparto; P-47 bubbletop: mese di arrivo nel Pacifico; P-38 nelle Aleutine e a Guadalcanal.",
+  "B-25 col muso di mitragliatrici: dal 1943; B-17 ritirato dal Pacifico nel 1943; G4M primo impiego; schema verde dello Zero.",
+  "Navi: corazzate USA a Midway, Indianapolis a Midway (era altrove: nelle Aleutine?), North Carolina, portaerei giapponesi per nome, Hornet, classi Sims e Benson, Kirishima.",
+  "Armi di terra proposte come sostituti (Tipo 88, Tipo 96, Tipo 95, Tipo 97, cannone da 3 pollici) e data della quadrinata .50: da fonti, non aperte.",
+  "Il modello 'aki' è davvero un trasporto giapponese d'epoca?",
+  "La colonna 'operazioni_in_cui_c_e' è una deduzione dalle date e dai teatri, non un fatto documentato operazione per operazione (es. SB2C, B-17, P-40, Ki-43)."
+ ],
+ "modelli_richiesti": [
+  {
+   "modello": "F4F Wildcat (anche come FM-2)",
+   "missioni": [
+    "op1-m2",
+    "op1-m4",
+    "op1-s2",
+    "op1-g2",
+    "op2-m4",
+    "op2-s2",
+    "op2-g1",
+    "op2-g2",
+    "op3-m1",
+    "op3-m4",
+    "op3-g1",
+    "op4-m1",
+    "op4-m2",
+    "op4-m3",
+    "op4-m4",
+    "op4-g1",
+    "op4-g2",
+    "op6-g1",
+    "op9-m4"
+   ],
+   "quante": 19,
+   "pilotato_in": 8,
+   "serve_dall_atto": 1,
+   "nota": "aereo del giocatore e gregari"
+  },
+  {
+   "modello": "TBD Devastator",
+   "missioni": [
+    "op2-m2",
+    "op2-m3",
+    "op2-g1",
+    "op3-g2"
+   ],
+   "quante": 4,
+   "pilotato_in": 0,
+   "serve_dall_atto": 1,
+   "nota": "aerosilurante alleato e bersaglio; oggi ripiego TBF"
+  },
+  {
+   "modello": "F2A-3 Buffalo",
+   "missioni": [
+    "op3-m1",
+    "op3-g1"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 1,
+   "nota": "il caccia più numeroso dei Marine a Midway"
+  },
+  {
+   "modello": "Portaerei giapponese leggera (Shoho, Zuiho)",
+   "missioni": [
+    "op2-m3",
+    "op9-m3"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 1,
+   "nota": "ripiego: portaerei giapponese ridotta"
+  },
+  {
+   "modello": "Incrociatore pesante giapponese classe Tone",
+   "missioni": [
+    "op2-m3",
+    "op2-s1",
+    "op2-g1",
+    "op3-s2",
+    "op4-s2",
+    "op6-m3",
+    "op9-m4"
+   ],
+   "quante": 7,
+   "pilotato_in": 0,
+   "serve_dall_atto": 1,
+   "nota": "oggi c'è il Trento, nave italiana"
+  },
+  {
+   "modello": "P-40 (e P-39 / P-400)",
+   "missioni": [
+    "op1-m1",
+    "op1-g1",
+    "op4-m2",
+    "op4-s1",
+    "op5-m2",
+    "op5-s1",
+    "op5-g2",
+    "op6-s2",
+    "op6-g1"
+   ],
+   "quante": 9,
+   "pilotato_in": 1,
+   "serve_dall_atto": 1,
+   "nota": "aereo del giocatore nella prima missione"
+  },
+  {
+   "modello": "Idrovolante unico (PBY, poi PBM, OS2U, H6K)",
+   "missioni": [
+    "op2-m2",
+    "op2-s1",
+    "op2-s2",
+    "op3-s1",
+    "op7-m4",
+    "op8-m3",
+    "op10-s1",
+    "op10-g2"
+   ],
+   "quante": 8,
+   "pilotato_in": 1,
+   "serve_dall_atto": 1,
+   "nota": "un solo modello, un solo percorso: ammara, raccoglie, riparte"
+  },
+  {
+   "modello": "Ki-43 Hayabusa",
+   "missioni": [
+    "op5-m1",
+    "op5-m2",
+    "op5-m3",
+    "op5-m4",
+    "op5-s2",
+    "op5-g1",
+    "op9-m1",
+    "op9-s1"
+   ],
+   "quante": 8,
+   "pilotato_in": 0,
+   "serve_dall_atto": 2,
+   "nota": "caccia dell'esercito giapponese in Nuova Guinea e a Leyte"
+  },
+  {
+   "modello": "Portaerei classe Essex",
+   "missioni": [
+    "op6-m4",
+    "op7-m1",
+    "op7-m2",
+    "op7-m4",
+    "op9-m1"
+   ],
+   "quante": 5,
+   "pilotato_in": 0,
+   "serve_dall_atto": 2,
+   "nota": "dal novembre 1943 in poi; serve anche al trailer"
+  },
+  {
+   "modello": "Portaerei leggera USA (Independence, Belleau Wood, Princeton)",
+   "missioni": [
+    "op6-m4",
+    "op7-m1",
+    "op8-m4",
+    "op9-m1"
+   ],
+   "quante": 4,
+   "pilotato_in": 0,
+   "serve_dall_atto": 2,
+   "nota": ""
+  },
+  {
+   "modello": "SB2C Helldiver",
+   "missioni": [
+    "op8-m4",
+    "op8-g2",
+    "op9-m2",
+    "op9-m3",
+    "op9-g1"
+   ],
+   "quante": 5,
+   "pilotato_in": 0,
+   "serve_dall_atto": 2,
+   "nota": ""
+  },
+  {
+   "modello": "Ki-48, Ki-61",
+   "missioni": [
+    "op5-m2",
+    "op5-m4",
+    "op5-s2"
+   ],
+   "quante": 3,
+   "pilotato_in": 0,
+   "serve_dall_atto": 4,
+   "nota": "due missioni sole: ripiego G4M e A6M dichiarati, o tagliati"
+  },
+  {
+   "modello": "P-38 da ricognizione (F-5)",
+   "missioni": [
+    "op5-s2"
+   ],
+   "quante": 1,
+   "pilotato_in": 1,
+   "serve_dall_atto": 2,
+   "nota": "P-38 con muso senza armi: variante, non modello nuovo"
+  },
+  {
+   "modello": "PB4Y Liberator",
+   "missioni": [
+    "op6-m1",
+    "op7-s1"
+   ],
+   "quante": 2,
+   "pilotato_in": 1,
+   "serve_dall_atto": 3,
+   "nota": "ripiego B-17 dichiarato"
+  },
+  {
+   "modello": "Beaufighter",
+   "missioni": [
+    "op5-m3",
+    "op5-g1"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 4,
+   "nota": "ripiego: passano solo nella radio e nel filmato"
+  },
+  {
+   "modello": "Classe Yamato",
+   "missioni": [
+    "op9-m2",
+    "op9-m4",
+    "op10-m3"
+   ],
+   "quante": 3,
+   "pilotato_in": 0,
+   "serve_dall_atto": 3,
+   "nota": "due missioni forti: Sibuyan e ultima uscita"
+  },
+  {
+   "modello": "D4Y Judy",
+   "missioni": [
+    "op8-m2",
+    "op9-m1"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 3,
+   "nota": ""
+  },
+  {
+   "modello": "B6N Jill",
+   "missioni": [
+    "op8-m2",
+    "op8-g1"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 3,
+   "nota": ""
+  },
+  {
+   "modello": "Portaerei di scorta (classe Casablanca)",
+   "missioni": [
+    "op8-s1",
+    "op9-m4"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 3,
+   "nota": "Samar e catapulta dei P-47"
+  },
+  {
+   "modello": "Zuikaku",
+   "missioni": [
+    "op9-m3",
+    "op9-g1"
+   ],
+   "quante": 2,
+   "pilotato_in": 0,
+   "serve_dall_atto": 3,
+   "nota": "ripiego: portaerei giapponese 1942 dichiarata"
+  },
+  {
+   "modello": "B-29",
+   "missioni": [
+    "op10-m2"
+   ],
+   "quante": 1,
+   "pilotato_in": 0,
+   "serve_dall_atto": 3,
+   "nota": "scorta da Iwo Jima ed epilogo"
+  },
+  {
+   "modello": "B-26, SB2U, A5M, P1Y, Rufe",
+   "missioni": [
+    "op2-m2",
+    "op2-m3",
+    "op3-m2",
+    "op3-g2",
+    "op6-m1",
+    "op9-s2"
+   ],
+   "quante": 6,
+   "pilotato_in": 0,
+   "serve_dall_atto": 4,
+   "nota": "una o due missioni: comparse, si tolgono o si fanno alla fine"
+  },
+  {
+   "modello": "G3M Nell",
+   "missioni": [
+    "op1-g2"
+   ],
+   "quante": 1,
+   "pilotato_in": 1,
+   "serve_dall_atto": 1,
+   "nota": "il file del gioco che si chiama g3m è in realtà un G4M Betty: fa da ripiego dichiarato"
+  }
+ ]
+}

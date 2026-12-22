@@ -1,0 +1,25 @@
+{
+ "stato": "progetto, non ancora realizzato",
+ "trailer": {
+  "durata_s": 15.0,
+  "esclude": "schermata di caricamento",
+  "data_storica": "1943-11-11",
+  "luogo": "A sud-est di Rabaul, sopra la Task Group 50.3 (Essex, Bunker Hill, Independence)",
+  "protagonista": "F4U Corsair del VF-17, di base a terra",
+  "avversario": "A6M Zero",
+  "musica": { "brano": "Epic 3 (già nel gioco)", "taglio_da_s": 20.07, "taglio_a_s": 35.07, "colpi_s": [3.95, 9.55, 12.50] },
+  "inquadrature": [
+   { "n": 1, "da": 0.0, "a": 2.0, "tipo": "panoramica di formazione", "si_vede": "Quattro Corsair blu a coppie sopra i cumuli. Sotto, il mare; in fondo un'isola con il vulcano.", "camera": "Scorre dal quarto aereo al capo, stessa velocità della formazione, poi lo lascia passare.", "suono": "Motori radiali veri, vento, attacco della musica.", "in_piedi": "Scala in verticale: capo in basso, gli altri in diagonale verso l'alto.", "modelli": ["f4u"], "riparte_da": "Formazione del trailer di oggi (inquadrature 1-3)" },
+   { "n": 2, "da": 2.0, "a": 3.95, "tipo": "cabina", "si_vede": "Dalla spalla del pilota: la mano spinge la manetta, la testa gira verso il sole.", "camera": "Fissata all'aereo, con la vibrazione del motore.", "suono": "Radio: «Contatto a nord-ovest. Centodiciannove miglia.»", "in_piedi": "Mirino al centro, casco in basso.", "modelli": ["f4u", "pilota"], "riparte_da": "Riprese ravvicinate del pilota già fatte per il trailer" },
+   { "n": 3, "da": 3.95, "a": 5.6, "tipo": "dinamica", "si_vede": "Sul primo colpo di musica gli Zero scendono dal sole. I Corsair rompono a coppie, una a destra e una a sinistra.", "camera": "Dal basso, a mano, segue il primo Zero che attraversa il quadro.", "suono": "Colpo di musica, urlo dei motori in picchiata.", "in_piedi": "Il sole in alto, gli Zero cadono lungo tutto lo schermo.", "modelli": ["f4u", "a6m"], "riparte_da": "Inquadratura 7 di oggi" },
+   { "n": 4, "da": 5.6, "a": 7.4, "tipo": "inseguimento", "si_vede": "Un Corsair dietro uno Zero, a pelo di nuvola. Raffica delle sei mitragliatrici, bossoli, traccianti.", "camera": "Dietro e sopra il Corsair, molla morbida, si avvicina durante la raffica.", "suono": "«Ta ta ta ta ta» secco e pieno, i bossoli che escono.", "in_piedi": "Zero in alto, Corsair in basso, stessa linea.", "modelli": ["f4u", "a6m"], "riparte_da": "Inquadrature 9 e 10 di oggi" },
+   { "n": 5, "da": 7.4, "a": 8.4, "tipo": "ravvicinata", "si_vede": "I colpi salgono lungo l'ala dello Zero, il serbatoio prende fuoco, pezzi di lamiera passano accanto alla camera.", "camera": "Affiancata allo Zero, scossa breve all'impatto.", "suono": "Colpi sul metallo, fiammata.", "in_piedi": "Ala in diagonale.", "modelli": ["a6m"], "riparte_da": "Inquadratura 10b di oggi" },
+   { "n": 6, "da": 8.4, "a": 9.55, "tipo": "panoramica bassa", "si_vede": "A pelo d'acqua: le navi in virata con le scie, la contraerea che si apre, un Corsair che passa tra gli scoppi.", "camera": "Radente all'acqua, sale verso le navi.", "suono": "Cannoni delle navi, scoppi vicini e lontani.", "in_piedi": "Scia al centro, nave in alto, scoppi sopra.", "modelli": ["f4u", "fletcher", "essex"], "riparte_da": "Inquadratura 12 di oggi", "se_manca": "Finché la classe Essex non c'è si vedono solo i cacciatorpediniere Fletcher, che nel 1943 sono giusti." },
+   { "n": 7, "da": 9.55, "a": 11.2, "tipo": "impatto", "si_vede": "Sul secondo colpo di musica lo Zero in fiamme tocca il mare: colonna d'acqua, palla di fuoco, onda che si allarga.", "camera": "Bassa sull'acqua, ferma, trema quando arriva il suono.", "suono": "Esplosione su tre strati: botto, acqua, coda lunga. La musica si abbassa per mezzo secondo.", "in_piedi": "La colonna d'acqua riempie l'altezza.", "modelli": ["a6m"], "riparte_da": "Inquadrature 11 e 15 di oggi" },
+   { "n": 8, "da": 11.2, "a": 12.5, "tipo": "dinamica", "si_vede": "Il Corsair esce dal fumo e passa vicinissimo, in virata sopra la barriera corallina di un'isola.", "camera": "Ferma nello spazio, ruota per seguirlo.", "suono": "Passaggio ravvicinato con effetto doppler.", "in_piedi": "Attraversa dal basso in alto.", "modelli": ["f4u"], "riparte_da": "Inquadratura 14 di oggi, rifatta" },
+   { "n": 9, "da": 12.5, "a": 15.0, "tipo": "titolo", "si_vede": "Sul terzo colpo di musica i quattro Corsair si ricompongono in controluce sopra il mare. Titolo AURORA PACIFIC 3D.", "camera": "Allontanamento lento, orizzonte fermo.", "suono": "Coda della musica, un motore che si perde.", "in_piedi": "Titolo su due righe al centro, aerei sopra.", "modelli": ["f4u"], "riparte_da": "Inquadratura 16 di oggi" }
+  ],
+  "mai": ["scritte diverse dal titolo", "la dicitura MIDWAY 1942: il Corsair allora non c'era", "una nave americana colpita in pieno: quel giorno non successe", "Judy, Mustang o altri aerei non presenti", "armi, aerei o meccaniche che nel gioco non si trovano", "aerei fermi con la camera che gira intorno"]
+ },
+ "filmati_durata_s": { "apertura_operazione": 25, "lancio_catapulta": 3, "aggancio_cavo": 2.6, "abbattimento": [1.7, 3.4], "stacco_riarmo": 5, "epilogo": 30 }
+}
