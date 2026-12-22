@@ -7,7 +7,7 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 | Quando | Che cosa | Dove |
 |---|---|---|
-| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), controprove | `godot-prove.yml`, circa 4 minuti |
+| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), un telefono con OpenGL (errori che Vulkan non dà), controprove | `godot-prove.yml`, circa 10 minuti |
 | ogni modifica a `godot/` su main (sui rami solo se tocca le build) | esportazione da Linux e **avvio vero** su Mac, Windows, simulatori di iPhone e iPad, emulatori Android; una pagina sola con foto e misure | `godot-piattaforme.yml` |
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
@@ -30,6 +30,9 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 | Simulatori di iPhone e iPad (iOS 26.5) | giro completo nei due versi: menu, volo e battaglia (disegna il processore, 20-45 s a fotogramma: 25 minuti in tutto). **Rosso**: un errore dei segni dei danni, solo con OpenGL |
 | iPhone e iPad, app vera | compilata senza firma, 361 MB, 225 da scaricare; su un telefono vero **non ancora provata** |
 | iPhone sul banco, op3-m1 con 27 aerei (tappa «folla») | scena 33 chiamate su 150, ombre 2 su 40, memoria video 196 MB su 320; **rossi** i comandi a schermo (421 chiamate su 60) e i nodi (2071 su 2000) |
+
+**Memoria video a 2880x1800** (`memoria.json`, Linux, scala 3D 0,79): 893 MB, di cui texture, modelli ed effetti 214 e tele dello schermo 439. Si liberano: antialias nel
+tempo 74, ingrandimento FSR 1 64, bagliore 41, atlante delle ombre delle luci 32 (in volo nessuna luce ha ombre: si può togliere), SSAO 27; a metà scala 220.
 
 **Memoria video, profilo alto a 1440x900** (Linux, 517 MB): effetti a schermo 57, altri buffer dello schermo 46, isole 44, cielo 35, ombre del sole 32, oceano 22,
 nuvole 14, texture di aerei e navi circa 95, il resto è del motore. Metal tiene per sé 200-400 MB in più, che non sono contenuti del gioco: fra computer diversi si

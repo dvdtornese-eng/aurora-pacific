@@ -29,6 +29,7 @@ var seme: int = 0
 var nuova_partita: Callable = func() -> Partita: return _crea(PARTITA_VERA) as Partita
 var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) as SorgenteComandi
 
+var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
 var _da_ripresa: bool = false
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
@@ -81,6 +82,9 @@ func vai(nome: StringName) -> void:
 		remove_child(attuale)
 		attuale.queue_free()
 		attuale = null
+	if nome != scena:
+		Vestito.dimentica()
+	_provvedi(nome)
 	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
 	scena = nome
 	if nome == &"volo":
@@ -101,6 +105,18 @@ func vai(nome: StringName) -> void:
 		if not is_inside_tree():            # il gioco si sta chiudendo
 			return
 	sipario.apri()
+
+
+## al briefing si comincia a caricare il volo; in volo e al rapporto finale si tiene, per chi riprova; altrove si butta
+func _provvedi(nome: StringName) -> void:
+	if _scorta != null and nome == &"volo":
+		_scorta.smetti()
+	elif _scorta != null and nome != &"debriefing":
+		_scorta.butta()
+		_scorta = null
+	if nome == &"briefing":
+		_scorta = Scorta.new(missione, Impostazioni.profilo_grafico())
+		add_child(_scorta)
 
 
 func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
