@@ -93,7 +93,7 @@ static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 		t = Ordigno.tempo_di_caduta(da.y - suolo, v.y)
 		r.punto = _dove(da, v, t)
 	for n: Nave in p.navi:
-		if n.vivo and n.pare_nemico(io) and n.allagamento <= 0.8 and _prende(n, da, v):
+		if n.vivo and n.pare_nemico(io) and n.allagamento <= 0.8 and _prende(n, da, v) and not _spacciata(p, io, n):
 			r.preso = n
 			r.punto = _dove(da, v, Ordigno.tempo_di_caduta(da.y - n.pos.y - n.ponte(), v.y))
 			return r
@@ -102,6 +102,18 @@ static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 			r.preso = m
 			return r
 	return r
+
+
+## vero se le bombe già in aria bastano ad affondarla: un'altra sarebbe buttata, e il mirino non deve invitare a mollarla
+static func _spacciata(p: Partita, io: Aereo, n: Nave) -> bool:
+	if n.resiste <= 0:
+		return false
+	var in_aria: int = 0
+	for m: Mezzo in p.altri:
+		var o: Ordigno = m as Ordigno
+		if o != null and o.vivo and o.padrone == io.id and not (o.siluro() or o.razzo() or o.ritardata or o.frenata) and _prende(n, o.pos, o.vel):
+			in_aria += 1
+	return n.bombe + in_aria >= n.resiste
 
 
 ## una fila di bombe col paracadutino, tirando dritto: basta che una vada a segno

@@ -278,7 +278,8 @@ func prova_partenze_della_scorta() -> void:
 	var m: Dictionary = Campagna.missione(&"op1-g1")
 	var io: Vector3 = Campagna.partenza(m, &"giocatore")
 	var nell: Vector3 = Campagna.partenza(m, &"nell")
-	verifica(io.y - nell.y > 300.0 and io.distance_to(nell) < 800.0, "si comincia sopra i bombardieri, vicini")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"nell"))
+	verifica(io.y > nell.y and (nell - io).dot(avanti) > 300.0 and io.distance_to(nell) < 900.0, "si comincia dietro ai bombardieri, un po' sopra e vicini: così si vedono")
 	verifica(Campagna.verso(Campagna.rotta(m, &"giocatore")).dot(Campagna.verso(Campagna.rotta(m, &"nell"))) > 0.99, "con la stessa rotta")
 	for id: StringName in [&"capo", &"tre"] as Array[StringName]:
 		verifica(Campagna.partenza(m, id).distance_to(io) < 120.0, "%s è abbastanza vicino da vederne i gesti" % id)
