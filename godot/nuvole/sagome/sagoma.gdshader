@@ -302,12 +302,15 @@ void fragment() {
 	screzio += (n.r - m.r) * (0.62 - 0.12 * vicina) + ((n.g - m.g) * 0.6 + (n.a - m.a) * 0.45) * a_due_passi * vicina;
 	if (accanto > 0.0) {
 		// da vicino il disegno dell'atlante è ingrandito cinque volte: il minuto (bozzi di 10-80 m) lo mette il rumore, e
-		// l'orlo si sfrangia in brandelli che si sciolgono, non è più un ritaglio. Le velate si sfrangiano di più
+		// l'orlo si sfrangia in brandelli che si sciolgono, non è più un ritaglio. Una velata, o la pancia vista da sotto, copre
+		// a mezzo dappertutto: rosa allo stesso modo diventava una spugna, quindi si scioglie soltanto
+		float compatta = vicina * diretta.a;
 		vec4 f = texture(rumore, grana.xy * 5.3 + 0.21);
 		float minuto = f.r * 0.6 + f.a * 0.25 + f.g * 0.15;
-		screzio += (minuto - 0.5) * 0.60 * accanto * smoothstep(0.15, 0.9, copre);
-		float roso = clamp(copre * 1.75 - (1.0 - g) * mix(0.75, 0.45, vicina) - (1.0 - minuto) * 0.75, 0.0, 1.0);
-		copre = mix(copre, roso * roso * (3.0 - 2.0 * roso), accanto);
+		screzio += (minuto - 0.5) * mix(0.20 * accanto, 0.60, compatta) * smoothstep(0.15, 0.9, copre);
+		float roso = clamp(copre * 1.75 - (1.0 - g) * 0.45 - (1.0 - minuto) * 0.75, 0.0, 1.0);
+		float sciolta = copre * smoothstep(0.0, 0.75, copre + (minuto - 0.5) * 0.35 + (g - 0.5) * 0.5);
+		copre = mix(mix(copre, sciolta, accanto), roso * roso * (3.0 - 2.0 * roso), compatta);
 	}
 	float alfa = copre * modo.y;
 	float quota = posto.w;
