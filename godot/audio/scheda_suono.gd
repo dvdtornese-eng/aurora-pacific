@@ -21,6 +21,7 @@ var max_m: float = 5000.0   ## m: oltre non si sente
 var priorita: int = 50
 var insieme: int = 8        ## copie al massimo nello stesso momento
 var pausa: float = 0.0      ## s minimi fra due partenze
+var pausa_var: float = 0.0  ## s in più, a caso ogni volta
 var anello: bool = false
 
 
@@ -37,6 +38,7 @@ static func da(nome: StringName, d: Dictionary, cartella: String, errori: Packed
 	s.priorita = int(d.get("priorita", 50))
 	s.insieme = int(d.get("insieme", 8))
 	s.pausa = d.get("pausa", 0.0)
+	s.pausa_var = d.get("pausa_var", 0.0)
 	s.anello = d.get("anello", false)
 	if not BusAudio.NOMI.has(s.bus):
 		errori.append("%s: bus sconosciuto «%s»" % [nome, s.bus])

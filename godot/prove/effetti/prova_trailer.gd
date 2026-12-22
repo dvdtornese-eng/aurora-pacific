@@ -183,3 +183,37 @@ func prova_il_primo_piano_segue_il_tettuccio() -> void:
 			var r: RipresaFilm = RipresaFilm.new(film, 2, in_piedi)
 			var lontana: float = r.camera(r.durata * 0.5).origin.distance_to(r.attori[1].pos(r.durata * 0.5))
 			verifica(lontana < 4.0 if vetro else lontana > 6.0, "%s, tettuccio %s: la camera sta a %.1f m" % [chi, "di vetro" if vetro else "opaco", lontana])
+
+
+## ogni fotogramma finito fonde quelli disegnati a 240 al secondo (960 nelle riprese «fitta»): se fra uno e l'altro l'immagine si sposta troppo,
+## il mosso si vede a gradini e l'aereo sembra stampato cinque volte. In punti del video finito (1280 di lato lungo)
+func prova_il_mosso_non_va_a_gradini() -> void:
+	for in_piedi: bool in [false, true]:
+		for r: RipresaFilm in _riprese(in_piedi):
+			var dt: float = 1.0 / (960.0 if r.dati.get("fitta", false) else 240.0)
+			var peggio: float = 0.0
+			var quando: float = 0.0
+			var t: float = 0.0
+			while t < r.durata - dt:
+				var alto: float = 1280.0 if in_piedi else 720.0
+				var fuoco: float = alto * 0.5 / tan(deg_to_rad(r.campo(t)) * 0.5)
+				var passo: float = r.camera(t).basis.z.angle_to(r.camera(t + dt).basis.z) * fuoco
+				if passo > peggio:
+					peggio = passo
+					quando = t
+				t += 1.0 / 120.0
+			verifica(peggio < 12.0, "«%s»%s: a %.2f s l'immagine salta di %.0f punti fra un disegno e l'altro" % [r.nome, " in piedi" if in_piedi else "", quando, peggio])
+
+
+## la scritta cresce piano: se Godot la appoggia ai punti interi, sale a scatti
+func prova_il_titolo_cresce_liscio() -> void:
+	var finestra: SubViewport = SubViewport.new()
+	finestra.size = Vector2i(1280, 720)
+	radice.add_child(finestra)
+	var titolo: TitoloFilm = TitoloFilm.new()
+	finestra.add_child(titolo)
+	titolo.testo("AURORA", {"da": 0.0, "entra": 0.3})
+	verifica(not finestra.gui_snap_controls_to_pixels, "il titolo si muove a punti interi: cresce a scatti")
+	titolo.testo("", {})
+	verifica(finestra.gui_snap_controls_to_pixels, "finito il titolo, il resto torna ai punti interi")
+	finestra.queue_free()

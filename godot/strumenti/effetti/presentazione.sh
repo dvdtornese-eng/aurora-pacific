@@ -14,7 +14,7 @@ LAVORO="$(mktemp -d)"; trap 'rm -rf "$LAVORO"' EXIT
 
 comprimi() {                                                   # originale, nome, misura
   local durata kb
-  durata="$("$FFMPEG" -hide_banner -i "$1" 2>&1 | sed -n 's/.*Duration: \([0-9:.]*\).*/\1/p' | awk -F: '{print $1*3600+$2*60+$3}')"
+  durata="$({ "$FFMPEG" -hide_banner -i "$1" 2>&1 || true; } | sed -n 's/.*Duration: \([0-9:.]*\).*/\1/p' | awk -F: '{print $1*3600+$2*60+$3}')"
   kb="$(awk -v p="$PESO" -v d="$durata" 'BEGIN{print int((p*8/d-128000-4000)/1000)}')"
   local video=(-map 0:v:0 -vf "scale=${3/x/:}:flags=lanczos" -r 30 -c:v libx264 -preset veryslow -profile:v high -level:v 4.0 -pix_fmt yuv420p
     -b:v "${kb}k" -maxrate "$((kb * 3))k" -bufsize "$((kb * 6))k" -g 150 -aq-mode 3 -psy-rd "0.9:0.1"

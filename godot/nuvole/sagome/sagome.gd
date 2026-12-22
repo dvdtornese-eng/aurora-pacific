@@ -36,6 +36,8 @@ const SPOSTATA := 150.0             # metri e
 const GIRATA := 0.05                # radianti dopo i quali si ricomincia un giro
 const SALTO := 150.0                # metri e
 const SCATTO := 0.2                 # radianti in un solo fotogramma: è uno stacco, l'elenco si rifà subito
+const RAGGI := 80                   # la ruota del coperto: spicchi, e anelli in metri
+const ANELLI: Array[float] = [900.0, 2000.0, 3500.0, 5500.0, 8000.0, 11500.0, 16000.0, 22000.0, 30000.0, 40000.0, 52000.0]
 const DATI := 6                     # numeri per nuvola in _n
 
 enum {FERMO, GUARDA, SCEGLI, ORDINA, SCRIVI}
@@ -191,15 +193,33 @@ func _monta_velo() -> void:
 	materiale.shader = load("res://nuvole/sagome/velo.gdshader")
 	materiale.set_shader_parameter(&"rumore", _fetta_rumore())
 	materiale.render_priority = -101
-	var piano := PlaneMesh.new()
-	piano.size = Vector2(110000, 110000)
-	piano.subdivide_width = 32
-	piano.subdivide_depth = 32
 	_velo = MeshInstance3D.new()
-	_velo.mesh = piano
+	_velo.mesh = _ruota()
 	_velo.material_override = materiale
 	_velo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_velo)
+
+
+## il coperto è una ruota attorno alla camera: raggi fitti quanto le fasce dell'orizzonte (aria.gdshaderinc), anelli fitti vicino
+static func _ruota() -> ArrayMesh:
+	var v: PackedVector3Array = [Vector3.ZERO]
+	var indici: PackedInt32Array = []
+	for a: int in ANELLI.size():
+		for k: int in RAGGI:
+			var qui: int = 1 + a * RAGGI + k
+			var dopo: int = 1 + a * RAGGI + (k + 1) % RAGGI
+			v.append(Vector3(cos(TAU * k / RAGGI), 0.0, sin(TAU * k / RAGGI)) * ANELLI[a])
+			if a == 0:
+				indici.append_array([0, qui, dopo])
+			else:
+				indici.append_array([qui - RAGGI, qui, dopo, qui - RAGGI, dopo, dopo - RAGGI])
+	var d: Array = []
+	d.resize(Mesh.ARRAY_MAX)
+	d[Mesh.ARRAY_VERTEX] = v
+	d[Mesh.ARRAY_INDEX] = indici
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, d)
+	return m
 
 
 func _monta_dentro() -> void:

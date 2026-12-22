@@ -18,18 +18,24 @@ di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in
 2. **Voce**: Kokoro legge le frasi. Il file è asciutto; il filtro radio lo mette il gioco.
 3. **Bocca**: Rhubarb ascolta la voce e scrive quando le labbra si chiudono, si arrotondano, si aprono. `cuoci_battute.gd` ne fa un'animazione.
 4. **In gioco**: `parla(&"op3-m1_briefing")`, e alla fine il segnale `finito`. La bocca insegue l'orologio della voce, quindi resta a tempo anche se il telefono
-   perde un colpo. Quando tace, il personaggio batte le palpebre e muove appena la testa.
+   perde un colpo.
 5. **Occhi**: quelli di Meshy sono dipinti sul volto. `volto.gdshader` ci mette sopra un occhio vero: bianco, iride e pupilla che si girano, riflesso della luce,
    ombra della palpebra. Il contorno delle palpebre è preso dal volto originale (`strumenti/personaggi/occhi.py`). Gli occhi restano su chi gioca anche se la testa si muove,
    ogni tanto vanno altrove, e chi guarda in basso abbassa la palpebra. `personaggio.guarda = nodo` li punta su qualcos'altro.
 6. **Bocca**: denti con le misure vere e lingua, dipinti dallo script; `bocca.gdshader` ci fa arrivare solo la luce che viene da davanti.
+7. **Pelle e luce** (dal 22/12, «un po' più realistico»): la luce del palco è calcolata una volta in Blender sull'originale di Meshy, con ombre morbide e luce che passa sotto la pelle, e sta già
+   nei colori del modello. Il gioco ci aggiunge riflessi, contorno e occhi (`volto.gdshader`, `palco/luce.gdshaderinc`), così il volto è uguale nel browser, sul telefono e sul Mac. Prima il browser
+   sommava le luci due volte e la pelle sembrava plastica bruciata.
+8. **Come si muove**: a ogni frase una posa nuova della testa, che ci arriva con una molla; annuisce sugli accenti, prende fiato prima di parlare, le spalle respirano, le sopracciglia seguono la
+   voce, batte le palpebre quando gira la testa. Dopo una vittoria l'accenno di un sorriso, dopo una sconfitta lo sguardo pesante. La camera è tenuta a mano e si avvicina piano.
+9. **Sfondo**: il ponte della portaerei di chi parla, Yorktown o Akagi, all'alba e sfocato come in un ritratto, fatto con i modelli del gioco (`strumenti/personaggi/ponte.py`).
 
 | Pezzo | Dove |
 |---|---|
 | `Personaggio`: `parla`, `zitto`, segnali `frase(chiave)` e `finito` | `godot/personaggi/personaggio.gd`, `pilota-usa/`, `pilota-giap/` |
 | `Battuta`: voce, movimenti, inizio delle frasi | `godot/personaggi/battuta.gd`, `voci/<lingua>/<chiave>.res` |
 | Occhi e bocca: `volto.gdshader`, `bocca.gdshader`, texture `_occhi` e `_iride` | `godot/personaggi/`, `pilota-usa/`, `pilota-giap/` |
-| `PalcoBriefing`: luci, fondale, inquadratura, `presenta`, `salta` | `godot/personaggi/palco/` |
+| `PalcoBriefing`: fondale, inquadratura, `presenta`, `salta` | `godot/personaggi/palco/` |
 | Catena di lavorazione | `godot/strumenti/personaggi/LEGGIMI.md` |
 | Prove | `godot/prove/personaggi/` |
 
@@ -37,15 +43,16 @@ La stessa `Battuta`, senza volto, serve alla radio in volo: si usa solo `voce`.
 
 ## 3. Quanto pesa
 
-| | Pieno (High, Ultra, Medium) | Leggero (Mobile, Low) |
+Un modello solo per tutti i dispositivi (prima erano due, pieno e leggero).
+
+| | Americano | Giapponese |
 |---|---|---|
-| Triangoli, americano / giapponese | 25.489 / 27.786 | 9.232 / 9.585 |
-| Texture in memoria video | 8,8 MB | 2,3 MB |
-| File | 3,7 / 3,5 MB | 1,5 / 1,4 MB |
+| Triangoli (quelli che si muovono con la bocca) | 35.231 (6.387) | 35.585 (6.798) |
+| Texture in memoria video, telefono e Mac / browser (`LATI_WEB` in `esporta.mjs`) | 14,2 MB / 5,8 MB | 14,2 MB / 5,8 MB |
+| File `.glb` | 4,2 MB | 3,9 MB |
 | Una battuta di 20 secondi | 150 KB in tutto | la stessa |
 
-Affiancati a 780 punti di altezza i due livelli si distinguono appena. Per un telefono è poco: nel briefing c'è solo il volto. **Il tempo di disegno su iPhone non è
-misurato** `[DA VERIFICARE in G2, con Xcode]`.
+Sul palco c'è solo il volto, senza luci né ombre da calcolare. **Il tempo di disegno su un iPhone vero non è misurato** `[DA VERIFICARE]`.
 
 ## 4. Dove usarli
 
@@ -162,9 +169,9 @@ da lontano diventano trasparenti invece che tratteggiate, e oltre 250 m non si d
 
 ## 8. Che cosa è provato e che cosa no
 
-Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 19 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
+Provato in Godot 4.8 (`strumenti/prova.sh personaggi`): le 12 forme ci sono in tutti e due i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
 si chiudono; nessuna forma supera i limiti; bocca e voce distano meno di 5 millesimi di secondo nel 95% dei fotogrammi, anche dopo un blocco di un terzo di secondo; volto intero e testo
-libero su iPhone e iPad nei due versi e su Mac. Le foto sono fatte col renderer Mobile e una scheda grafica simulata.
+libero su iPhone e iPad nei due versi e su Mac, anche mentre si muove; colori né neri né bruciati; niente filo bianco sulle labbra. Le foto sono fatte col renderer del browser e una scheda grafica simulata.
 
 Non provato o provvisorio:
 
@@ -180,7 +187,7 @@ Non provato o provvisorio:
 - **Occhi**: le forme delle palpebre sono solo due, aperta e chiusa; le ciglia sono dipinte.
 
 **Difetti trovati il 22/12 guardando da vicino.** Nel pilota americano la catena dipingeva le pupille sulla palpebra, un centimetro sopra l'iride: si vede nei filmati di briefing fatti prima di
-allora. E la luce alle spalle attraversava la testa e accendeva l'interno della bocca. Li controllano `prova_occhi` e `prova_luce_da_dietro`, provate mettendo apposta i due guasti.
+allora. E la luce alle spalle attraversava la testa e accendeva l'interno della bocca. Il primo lo controlla `prova_occhi`; il secondo non può più succedere, perché sul palco non ci sono luci (`prova_luce_nei_colori`).
 
 ## 9. Prossimi passi
 
