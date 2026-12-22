@@ -36,10 +36,10 @@
   {"id": "mitragliere_pista", "parte": "usa", "pos": [-4600, 17900], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.15}
  ],
  "obiettivi": [
-  {"id": "campo", "genere": "principale", "testo": "op4-m2.obiettivo.campo", "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "atterra_tre", "secondi": 0}, {"tipo": "bersagli", "elenco": ["pagoda", "radio", "scorte", "officina", "fila_1", "fila_2"], "in_piedi": {"almeno": 2}}]}, "fallisce": {"tipo": "bersagli", "elenco": ["pagoda", "radio", "scorte", "officina", "fila_1", "fila_2"], "in_piedi": {"al_massimo": 1}}},
-  {"id": "sopra", "genere": "dinamico", "testo": "op4-m2.obiettivo.sopra", "quando": {"tipo": "dopo", "innesco": "sali", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "sopra_a", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "sotto_a", "secondi": 0}},
-  {"id": "risali", "genere": "dinamico", "testo": "op4-m2.obiettivo.risali", "quando": {"tipo": "dopo", "innesco": "altri_otto", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "sopra_b", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "sotto_b", "secondi": 0}},
-  {"id": "tre", "genere": "dinamico", "testo": "op4-m2.obiettivo.tre", "quando": {"tipo": "dopo", "innesco": "uno_dietro", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "da_solo", "secondi": 0}}
+  {"id": "campo", "genere": "principale", "testo": "op4-m2.obiettivo.campo", "segna": ["betty_a", "betty_b"], "poi": [{"cosa": "campo", "casa": true}], "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "atterra_tre", "secondi": 0}, {"tipo": "bersagli", "elenco": ["pagoda", "radio", "scorte", "officina", "fila_1", "fila_2"], "in_piedi": {"almeno": 2}}]}, "fallisce": {"tipo": "bersagli", "elenco": ["pagoda", "radio", "scorte", "officina", "fila_1", "fila_2"], "in_piedi": {"al_massimo": 1}}},
+  {"id": "sopra", "genere": "dinamico", "testo": "op4-m2.obiettivo.sopra", "segna": ["betty_a"], "quando": {"tipo": "dopo", "innesco": "sali", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "sopra_a", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "sotto_a", "secondi": 0}},
+  {"id": "risali", "genere": "dinamico", "testo": "op4-m2.obiettivo.risali", "segna": ["betty_b"], "quando": {"tipo": "dopo", "innesco": "altri_otto", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "sopra_b", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "sotto_b", "secondi": 0}},
+  {"id": "tre", "genere": "dinamico", "testo": "op4-m2.obiettivo.tre", "segna": ["zero_solo"], "quando": {"tipo": "dopo", "innesco": "uno_dietro", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "da_solo", "secondi": 0}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "campo", "stato": "riuscito"}, "attesa_s": 20},

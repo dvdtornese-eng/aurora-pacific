@@ -42,9 +42,9 @@
   {"id": "fuoco_phelps", "parte": "usa", "nave": "phelps", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.03}
  ],
  "obiettivi": [
-  {"id": "scorta", "genere": "principale", "testo": "op2-g2.obiettivo.scorta", "riesce": {"tipo": "dopo", "innesco": "contiamoci", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "ne_restano_due", "secondi": 2}},
-  {"id": "alto", "genere": "dinamico", "testo": "op2-g2.obiettivo.alto", "quando": {"tipo": "dopo", "innesco": "due_alti", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "mi_guardano", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "uno_brucia", "secondi": 0}},
-  {"id": "ritorno", "genere": "dinamico", "testo": "op2-g2.obiettivo.ritorno", "quando": {"tipo": "dopo", "innesco": "due_dietro", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "lasciateli", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tornava", "secondi": 0}}
+  {"id": "scorta", "genere": "principale", "testo": "op2-g2.obiettivo.scorta", "segna": ["kate1", "kate2", "bassi", "stretti"], "riesce": {"tipo": "dopo", "innesco": "contiamoci", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "ne_restano_due", "secondi": 2}},
+  {"id": "alto", "genere": "dinamico", "testo": "op2-g2.obiettivo.alto", "segna": ["alti"], "quando": {"tipo": "dopo", "innesco": "due_alti", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "mi_guardano", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "uno_brucia", "secondi": 0}},
+  {"id": "ritorno", "genere": "dinamico", "testo": "op2-g2.obiettivo.ritorno", "segna": ["inseguitori"], "quando": {"tipo": "dopo", "innesco": "due_dietro", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "lasciateli", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "tornava", "secondi": 0}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "scorta", "stato": "riuscito"}, "attesa_s": 15},

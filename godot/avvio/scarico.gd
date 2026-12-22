@@ -6,8 +6,8 @@ extends CanvasLayer
 signal _scelta(riprova: bool)
 
 const NOTTE: Color = Color(0.02, 0.04, 0.07)
-const ARRIVO: float = 0.6                  ## la parte di barra che spetta allo scaricamento; il resto è la preparazione del volo
 
+var arrivo: float = 0.6                    ## la parte di barra che spetta allo scaricamento; il resto è la preparazione del volo
 var barra: Attesa.Barra = Attesa.Barra.new()
 var riprova: Button = KitMenu.pulsante("via")
 var indietro: Button = KitMenu.pulsante()
@@ -69,7 +69,7 @@ func porta(nomi: Array[StringName]) -> bool:
 
 
 func _avanza(parte: float) -> void:
-	barra.vera = parte * ARRIVO
+	barra.vera = parte * arrivo
 	_percento.text = "%d%%" % floori(barra.vera * 100.0)
 
 
@@ -78,7 +78,7 @@ func prepara(id_missione: StringName) -> void:
 	var p: Preparazione = Preparazione.new()
 	add_child(p)
 	p.avanzata.connect(func(parte: float, gruppo: StringName) -> void:
-		barra.vera = lerpf(ARRIVO, 1.0, parte)
+		barra.vera = lerpf(arrivo, 1.0, parte)
 		_percento.text = "%d%%" % floori(barra.vera * 100.0)
 		if gruppo != _prepara:
 			_prepara = gruppo

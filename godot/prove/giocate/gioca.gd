@@ -1,0 +1,250 @@
+extends Node
+## Una missione giocata col telefono in mano: due pollici che toccano lo schermo vero e guardano solo ciò che c'è disegnato (mano.gd).
+## Scrive un diario (che cosa si vedeva, che cosa seguiva la mano, quando non sapeva dove andare) e scatta foto. Non dice se si vince: dice
+## com'è giocarla. La mira di chi ci gioca davvero sarà migliore o peggiore: contano i buchi, le attese e ciò che non si legge.
+##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
+##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
+##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--sottotitoli] [--lingua=it]
+
+const Mano := preload("res://prove/giocate/mano.gd")
+const Segni := preload("res://interfaccia/hud/segni.gd")
+const NOTI: Array[Evento.Tipo] = [Evento.Tipo.ABBATTUTO, Evento.Tipo.OBIETTIVO, Evento.Tipo.RADIO, Evento.Tipo.FINE, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SGANCIO,
+	Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.SILURO_IN_ACQUA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.COLLISIONE, Evento.Tipo.STRUMENTO, Evento.Tipo.ORDINE]
+
+const VUOTO_M: float = 2500.0             ## un nemico più lontano di così, chi gioca non lo vede
+
+var _opzioni: Dictionary[String, String] = {}
+var _principale: Principale
+var _mano: Mano
+var _da_scattare: PackedFloat32Array = []
+var _scatta_ora: StringName = &""
+var _occupato: bool = false
+var _righe: PackedStringArray = []
+var _conto: Dictionary[StringName, float] = {}   ## secondi per ogni guida
+var _guida: StringName = &""
+var _guida_da: float = 0.0
+var _colpi: int = 0
+var _presi: int = 0
+var _urti: int = 0
+var _scarti: PackedFloat32Array = []   ## punti fra mirino e pallino, a tiro
+var _urto: float = -99.0
+var _primo: Dictionary[String, float] = {}
+var _tetto: float = 420.0
+var _dopo: float = 0.0
+var _stato_a: float = 15.0
+var _vuoto_da: float = -1.0               ## da quando non c'è nessun nemico entro VUOTO_M
+var _vuoti: Array[Vector2] = []           ## (inizio, durata) dei tratti vuoti di almeno 15 s
+
+
+func _ready() -> void:
+	process_priority = 1000                 # dopo HUD, regia e tutto il resto
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a: String in OS.get_cmdline_user_args():
+		_opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	Impostazioni.salva_su_disco = false
+	Risoluzione.viva = false
+	Impostazioni.scrivi("grafica/profilo", _opzioni.get("profilo", "web"))
+	Impostazioni.scrivi("gioco/lingua", _opzioni.get("lingua", "it"))
+	if _opzioni.has("sottotitoli"):
+		Impostazioni.scrivi("accesso/sottotitoli", true)
+	if DisplayServer.get_name() == "headless":        # senza schermo la finestra non ha misura: --misura la decide
+		var m: PackedStringArray = _opzioni.get("misura", "1266x585").split("x")
+		get_window().size = Vector2i(m[0].to_int(), m[1].to_int())
+	var punti: Vector2 = Vector2(get_window().size) / _opzioni.get("tocco", "1.5").to_float()
+	HudVolo.tocco_prova = 1
+	HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
+	# la tacca di un iPhone: di lato 59 punti per parte e 21 sotto, in piedi 59 sopra e 34 sotto
+	HudVolo.sicura_prova.assign([0.0, 59.0, 21.0, 59.0] if punti.x > punti.y else [59.0, 0.0, 34.0, 0.0])
+	_tetto = _opzioni.get("fino", "420").to_float()
+	for s: String in _opzioni.get("secondi", "").split(",", false):
+		_da_scattare.append(s.to_float())
+	if _opzioni.has("ogni"):
+		var ogni: float = _opzioni["ogni"].to_float()
+		var t: float = ogni
+		while t < _tetto:
+			_da_scattare.append(t)
+			t += ogni
+	_da_scattare.sort()
+	_principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	add_child(_principale)
+	_principale.seme = _opzioni.get("seme", "1").to_int()
+	_mano = Mano.new(_principale.seme)
+	_mano.bravura = _opzioni.get("bravura", "0.5").to_float()
+	Sessione.evento.connect(_evento)
+	await get_tree().process_frame
+	if _principale.scena != &"volo":
+		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")))
+		await _principale.vai(&"volo")
+	_disegna(false)
+
+
+func _disegna(si: bool) -> void:
+	RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), si)
+
+
+func _t() -> float:
+	return (Sessione.partita as Battaglia).secondi() if Sessione.partita != null else -1.0
+
+
+func _process(delta: float) -> void:
+	if _occupato or Sessione.partita == null:
+		return
+	var b: Battaglia = Sessione.partita as Battaglia
+	if b == null or _principale.scena != &"volo":
+		return
+	var volo: ScenaVolo = _principale.attuale as ScenaVolo
+	var ui: InterfacciaVolo = volo.pezzi[&"interfaccia"] as InterfacciaVolo
+	_mano.hud = ui.hud
+	if _opzioni.has("salta") and ui.in_filmato() and _t() > 1.5 and Sessione.comandi_fermi:
+		volo.regia.salta()
+	if not _opzioni.has("fermo") and not b.finita:
+		_mano.muovi(delta)
+	_annota(b, delta)
+	if _t() >= _stato_a:
+		_stato_a += 5.0
+		var io: Aereo = b.giocatore
+		_dice("stato", "quota %d m · %d km/h · salute %.2f · %s · nemico a %d m" % [roundi(io.pos.y), roundi(io.tas * 3.6), io.salute, _mano.guida, roundi(minf(99999.0, _nemico_vicino(b)))])
+	if b.finita:
+		if _dopo == 0.0:
+			_scatta_ora = &"fine"
+			_mano.lascia()
+		_dopo += delta
+	if not _da_scattare.is_empty() and _t() >= _da_scattare[0]:
+		_da_scattare.remove_at(0)
+		_scatta(&"")
+	elif _scatta_ora != &"":
+		_scatta(_scatta_ora)
+		_scatta_ora = &""
+	if _dopo > 4.0 or _t() > _tetto:
+		_chiudi(b)
+
+
+func _annota(b: Battaglia, delta: float) -> void:
+	var g: StringName = _mano.guida
+	_conto[g] = _conto.get(g, 0.0) + delta
+	if g != _guida:
+		if _t() - _guida_da > 1.0 or g == &"niente":
+			_dice("guarda", "%s (era %s da %.1f s) · id %d a %d m" % [g, _guida, _t() - _guida_da, _mano.segue, roundi(_mano.distanza)])
+		_guida = g
+		_guida_da = _t()
+	_guarda_vuoto(b, g == &"filmato")
+	if g in [&"anticipo", &"riquadro"]:
+		_prima("bersaglio a tiro d'occhio")
+	if g == &"anticipo" and _mano.distanza > 0.0 and _mano.distanza < 550.0:
+		_scarti.append(_mano.errore)
+	if _mano.errore >= 0.0 and _mano.errore < 26.0 and _mano.distanza > 0.0 and _mano.distanza < 550.0:
+		_prima("si spara")
+
+
+## quanto a lungo si vola senza avere niente vicino: né un nemico da combattere né uno da temere
+func _guarda_vuoto(b: Battaglia, filmato: bool) -> void:
+	var vicino: float = _nemico_vicino(b)
+	if vicino > VUOTO_M and not filmato and not b.finita:
+		if _vuoto_da < 0.0:
+			_vuoto_da = _t()
+	elif _vuoto_da >= 0.0:
+		if _t() - _vuoto_da >= 15.0:
+			_vuoti.append(Vector2(_vuoto_da, _t() - _vuoto_da))
+			_dice("VUOTO", "%.0f s senza nemici entro %d m" % [_t() - _vuoto_da, roundi(VUOTO_M)])
+		_vuoto_da = -1.0
+
+
+func _nemico_vicino(b: Battaglia) -> float:
+	var d: float = INF
+	for a: Aereo in b.aerei:
+		if a.vivo and a.squadra != b.giocatore.squadra:
+			d = minf(d, a.pos.distance_to(b.giocatore.pos))
+	for n: Nave in b.navi:
+		if n.vivo and n.squadra != b.giocatore.squadra:
+			d = minf(d, n.pos.distance_to(b.giocatore.pos))
+	return d
+
+
+func _prima(che: String) -> void:
+	if not _primo.has(che):
+		_primo[che] = _t()
+		_dice("PRIMA", che)
+		if _opzioni.has("momenti"):
+			_scatta_ora = StringName("prima-" + che.get_slice(" ", 0))
+
+
+func _dice(che: String, cosa: String) -> void:
+	var r: String = "%6.1f  %-9s %s" % [_t(), che, cosa]
+	_righe.append(r)
+	print(r)
+
+
+func _evento(e: Evento) -> void:
+	var b: Battaglia = Sessione.partita as Battaglia
+	var io: int = b.giocatore.id
+	if e.tipo in [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE]:
+		if e.da == io:
+			_colpi += 1
+			_prima("primo colpo a segno")
+		elif e.chi == io:
+			_presi += 1
+			_prima("mi colpiscono")
+	if not e.tipo in NOTI:
+		return
+	var nome: String = String(e.nome)
+	match e.tipo:
+		Evento.Tipo.RADIO:
+			_dice("radio", "%s: «%s»" % [nome, TestiMissione.testo(nome) if nome.contains(".") else nome])
+		Evento.Tipo.OBIETTIVO:
+			_dice("OBIETTIVO", "%s %s: %s" % [nome, "nuovo" if e.forza == 0.0 else ("riuscito" if e.forza > 0.0 else "FALLITO"), TestiMissione.testo(nome) if nome.contains(".") else ""])
+		Evento.Tipo.ABBATTUTO:
+			var mio: bool = e.da == io
+			if mio:
+				_prima("primo abbattimento")
+			_dice("ABBATTUTO", "%s da %s" % ["IO" if e.chi == io else String(b.gruppo_di(e.chi)), "ME" if mio else String(b.gruppo_di(e.da))])
+		Evento.Tipo.COLLISIONE:
+			_urti += 1
+			if _t() - _urto > 5.0:             # dopo un urto il nucleo può ripeterlo a ogni passo: qui basta il primo
+				_dice("COLLISIONE", "%s con %s" % ["IO" if e.chi == io else String(b.gruppo_di(e.chi)), "ME" if e.da == io else String(b.gruppo_di(e.da))])
+			_urto = _t()
+		_:
+			if e.tipo != Evento.Tipo.SCOPPIO_BOMBA or e.da == io:
+				_dice(Evento.Tipo.keys()[e.tipo], "%s chi %s da %s %.2f" % [nome, "IO" if e.chi == io else String(b.gruppo_di(e.chi)), "ME" if e.da == io else String(b.gruppo_di(e.da)), e.forza])
+
+
+## accende il disegno per tre fotogrammi, scatta e torna a correre
+func _scatta(perche: StringName) -> void:
+	if not _opzioni.has("foto") or DisplayServer.get_name() == "headless":
+		return
+	_occupato = true
+	get_tree().paused = true                # il tempo della partita non passa mentre si disegna
+	_disegna(true)
+	for i: int in 2:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var via: String = _opzioni["foto"].path_join("%s-%05.1f%s.jpg" % [_opzioni.get("nome", _opzioni.get("missione", "volo")), _t(), "-" + perche if perche != &"" else ""])
+	get_viewport().get_texture().get_image().save_jpg(via, 0.86)
+	_dice("FOTO", "%s · disegni %d · triangoli %dk" % [via.get_file(), get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
+	_disegna(false)
+	get_tree().paused = false
+	_occupato = false
+
+
+func _chiudi(b: Battaglia) -> void:
+	_occupato = true
+	var r: Dictionary = b.resoconto()
+	_dice("FINE", "esito %s · salute %.2f · abbattuti %d · colpi a segno %d · presi %d" % [b.storia.esito, b.giocatore.salute, r.get("abbattuti", 0), _colpi, _presi])
+	var tot: float = 0.0
+	for g: StringName in _conto:
+		tot += _conto[g]
+	var parti: PackedStringArray = []
+	for g: StringName in _conto:
+		parti.append("%s %d%%" % [g, roundi(_conto[g] / tot * 100.0)])
+	_dice("TEMPO", " · ".join(parti))
+	_dice("PRIMI", str(_primo))
+	_dice("VUOTI", str(_vuoti))
+	if not _scarti.is_empty():
+		_scarti.sort()
+		_dice("MANO", "col bersaglio a tiro %d s · scarto dal pallino: metà del tempo sotto %d punti, un quarto sotto %d" % [roundi(_scarti.size() / 30.0), _scarti[_scarti.size() / 2], _scarti[_scarti.size() / 4]])
+	_dice("URTI", str(_urti))
+	if _opzioni.has("foto"):
+		var f: FileAccess = FileAccess.open(_opzioni["foto"].path_join("%s-diario.txt" % _opzioni.get("nome", _opzioni.get("missione", "volo"))), FileAccess.WRITE)
+		f.store_string("\n".join(_righe) + "\n")
+		f.close()
+	get_tree().quit()
