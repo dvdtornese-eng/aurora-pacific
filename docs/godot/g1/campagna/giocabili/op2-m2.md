@@ -79,35 +79,35 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:28 | obiettivo riuscito: cannoni |  |
 | 2:40 |  | silurante: «Così va bene. Ci servono trenta secondi, dritti e in linea.» |
 | 2:46 | il giocatore mitraglia kikuzuki |  |
-| 3:07 |  | silurante: «Siluri in acqua! Adesso via di qui!» |
-| 3:07 | comincia la fase siluri |  |
-| 3:13 |  | silurante: «Il mio non si stacca. Non vuole scendere!» |
-| 3:22 |  | capo: «Qui dentro non può virare. È troppo lunga per questa rada.» |
-| 3:38 |  | mitragliere: «Dai. Dai!» |
-| 4:05 |  | mitragliere: «Un siluro a segno! È già inclinata!» |
-| 4:05 | nave colpita kikuzuki (siluria) |  |
-| 4:05 | comincia la fase a_segno |  |
-| 4:05 | punto di ripresa |  |
-| 4:12 |  | mitragliere: «Si è fermata. Da questa rada non esce più.» |
-| 4:19 |  | silurante: «Tre dei nostri hanno lanciato sulla nave da carico. I siluri le sono passati sotto.» |
-| 4:27 |  | capo: «A tutte le squadriglie: che cosa abbiamo affondato?» |
-| 4:27 | comincia la fase conta |  |
-| 4:31 |  | esploratori: «Un incrociatore, due cacciatorpediniere, e almeno altre quattro!» |
-| 4:37 |  | capo: «E tu, Due? Tu che cosa hai visto?» |
-| 4:41 |  | io: «Una, signore. Una sola.» |
-| 4:42 | obiettivo riuscito: nave |  |
-| 4:42 | esito: vittoria |  |
+| 3:08 |  | silurante: «Siluri in acqua! Adesso via di qui!» |
+| 3:08 | comincia la fase siluri |  |
+| 3:14 |  | silurante: «Il mio non si stacca. Non vuole scendere!» |
+| 3:23 |  | capo: «Qui dentro non può virare. È troppo lunga per questa rada.» |
+| 3:39 |  | mitragliere: «Dai. Dai!» |
+| 4:06 |  | mitragliere: «Un siluro a segno! È già inclinata!» |
+| 4:06 | nave colpita kikuzuki (siluria) |  |
+| 4:06 | comincia la fase a_segno |  |
+| 4:06 | punto di ripresa |  |
+| 4:13 |  | mitragliere: «Si è fermata. Da questa rada non esce più.» |
+| 4:20 |  | silurante: «Tre dei nostri hanno lanciato sulla nave da carico. I siluri le sono passati sotto.» |
+| 4:28 |  | capo: «A tutte le squadriglie: che cosa abbiamo affondato?» |
+| 4:28 | comincia la fase conta |  |
+| 4:32 |  | esploratori: «Un incrociatore, due cacciatorpediniere, e almeno altre quattro!» |
+| 4:38 |  | capo: «E tu, Due? Tu che cosa hai visto?» |
+| 4:42 |  | io: «Una, signore. Una sola.» |
+| 4:43 | obiettivo riuscito: nave |  |
+| 4:43 | esito: vittoria |  |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 4:53 | 0 | 80% | 0 |
-| scarso | vittoria | 5:09 | 0 | 50% | 1 |
-| medio | vittoria | 4:49 | 0 | 70% | 2 |
-| bravo | vittoria | 4:49 | 0 | 83% | 3 |
-| credulone | sconfitta | 4:46 | 0 | 64% | 0 |
-| spettatore | sconfitta | 4:46 | 0 | 61% | 0 |
+| fermo | sconfitta | 5:45 | 0 | 75% | 0 |
+| scarso | vittoria | 5:10 | 0 | 50% | 1 |
+| medio | vittoria | 4:50 | 0 | 70% | 2 |
+| bravo | vittoria | 4:50 | 0 | 83% | 3 |
+| credulone | vittoria | 6:24 | 0 | 59% | 2 |
+| spettatore | sconfitta | 5:38 | 0 | 52% | 0 |
 | abbattuto | sconfitta | 2:09 | 0 | 0% | 0 |
 
 ## Che cosa è storico

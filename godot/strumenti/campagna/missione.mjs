@@ -9,13 +9,13 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
 const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const PARTI = ['usa', 'giappone'];
-const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile'];
+const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
 const CARICHI = [...readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const CARICHI')[1].split('\n}')[0].matchAll(/&"([a-z0-9_]+)": \[/g)].map(x => x[1]);
@@ -75,7 +75,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
-    if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }
+    if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!navi.has(b) && !(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }
+    if (v.tipo === 'naviga' && v.rotta !== undefined) { if (m.formato < 6) no(dove, 'una rotta nuova per una nave c\'è dal formato 6'); if (!(v.rotta >= 0 && v.rotta < 360)) no(dove, 'rotta impossibile'); }
     if (Array.isArray(v.bersagli) && v.aerei_per_bersaglio) {
       const g = [...gruppi.values()].find(x => x.compito === v);
       if (g && v.bersagli.length * v.aerei_per_bersaglio !== g.quanti) no(dove, `${g.quanti} aerei non si dividono su ${v.bersagli.length} bersagli`);
@@ -249,7 +250,7 @@ export function controllaApertura(m, f) {
     for (const [schermo, aspetto, v] of [['di lato', 844 / 390, x], ['4:3', 4 / 3, x], ['in piedi', 390 / 844, { ...x, ...x.in_piedi }]]) for (const [quando, k] of [['inizio', 0], ['fine', 1]]) {
       const posto = k ? v.a ?? v.da : v.da, [h, w] = nelQuadro(posto, mira(k) ?? v.guarda ?? [0, 0, 0], [0, 0, 0], v.fov[k], aspetto);
       if (h > 0.85 || w > 0.85) no(`${nome}, ${schermo}, ${quando}: il soggetto è fuori dal quadro (${h.toFixed(2)}, ${w.toFixed(2)})`);
-      if (Math.hypot(...posto) < (soggetto.nodi !== undefined ? 60 : 5)) no(`${nome}, ${schermo}, ${quando}: camera dentro il soggetto`);
+      if (Math.hypot(...posto) < (soggetto.classe === 'idrovolante' ? 8 : soggetto.nodi !== undefined ? 60 : 5)) no(`${nome}, ${schermo}, ${quando}: camera dentro il soggetto`);
     }
   });
   return guai;
