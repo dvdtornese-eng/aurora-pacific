@@ -78,6 +78,21 @@ disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggon
 
 Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata: valgono come numeri di chiamate, **non come velocità**.
 
+## Nel browser (renderer Compatibility, il solo che c'è in Safari su iPhone)
+Cinque cose lì sono diverse, e ognuna ha già rotto qualcosa. Le prove stanno in `prove/effetti/prova_browser.gd`.
+1. **La curva dello schermo sta in ogni materiale e le trasparenze si sommano dopo.** Un colore già moltiplicato per la copertura esce nero o con gli
+   orli colorati. Quindi tutti gli shader trasparenti lì sono `blend_mix` e finiscono con `uscita_mista` (`effetti/uscita.gdshaderinc`), che dà il colore
+   pieno e quanto copre. Si cambia solo rifacendo uguale la copia in `prova_browser.gd`: controlla 8 corpi su 4 fondi fino a 8 strati.
+2. **La luce pura copre invece di sommare**: l'alone largo di uno scoppio si disegna per primo, dietro al cuore (`Scoppi._in_ordine`).
+3. **Colore e dati liberi di un MultiMesh arrivano a 16 bit** (interi esatti fino a 2048): un'ora scritta com'è va a scatti di un secondo e una scia sparisce.
+   Le ore si scrivono in due numeri (`effetti/sedici_bit.gd`), i numeri grandi vanno nella matrice, che resta a 32 bit.
+4. **I colori delle texture e in uscita non sono convertiti**: `da_foto` in lettura, `al_motore` in scrittura (`comune/colore.gdshaderinc`).
+5. **Una luce con le ombre si disegna in un secondo giro**, sommato dopo la curva: per questo lì il sole non fa ombre (`Cielo.sole_con_ombre`).
+
+I limiti sono quelli del telefono (`ProfiloGrafico.leggero()`). Foto col renderer del browser senza browser: `apt-get install libegl1 libgles2`, poi
+`xvfb-run godot --rendering-method gl_compatibility --rendering-driver opengl3_es` su `prove/effetti/foto.tscn` con `--profilo=web`. Nel pacchetto web
+le stesse foto finiscono in `window.foto`.
+
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a
 16 bit (`FORMAT_RGBAH`), mai a 32: Godot la converte e il secondo aggiornamento viene rifiutato. A 16 bit gli interi sono esatti fino a 2048.
