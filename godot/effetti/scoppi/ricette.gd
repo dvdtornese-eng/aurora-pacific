@@ -177,7 +177,7 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	]},
 	# un 20 mm che scoppia sulla lamiera
 	&"granata": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.5, 0.9], "r0": [0.6, 0.9], "r1": [1.5, 2.1], "posto": 0.35, "vel": [1.0, 4.0], "eredita": 0.92, "attrito": 1.4, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#7a746d"), "opacita": 0.45, "angolo": [-3.1, 3.1]},
+		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.30, 0.50], "r0": [0.6, 0.9], "r1": [1.5, 2.1], "posto": 0.35, "vel": [1.0, 4.0], "eredita": 0.92, "attrito": 1.4, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#7a746d"), "opacita": 0.45, "angolo": [-3.1, 3.1]},
 		{"disegno": LAMPO, "n": 1, "vita": [0.06, 0.08], "r0": [1.4, 1.8], "r1": [2.0, 2.5], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
 		{"disegno": SCINTILLA, "forma": "scintilla", "n": 9, "vita": [0.25, 0.65], "r0": [0.03, 0.05], "r1": [0.01, 0.02], "vel": [16.0, 48.0], "cono": 90.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.020, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.66, 0.3), "fino_a": 700.0},
 	]},

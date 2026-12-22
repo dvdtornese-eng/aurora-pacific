@@ -27,7 +27,7 @@
 | zero | 2 a6m | 900, -2600 | 1900 | 300 | 95 | pattuglia wahiawa |
 | solo | 1 d3a | -1066, 16100 | 140 | 90 | 68 | pattuglia ewa |
 
-Finché manca il modello giusto: `p40` usa `p51`.
+Finché manca il modello giusto: `p40` usa `f6f`, `d3a` usa `b5n`.
 
 ## Come va, secondo per secondo
 

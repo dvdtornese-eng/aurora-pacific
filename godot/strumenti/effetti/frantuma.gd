@@ -12,7 +12,7 @@ extends SceneTree
 
 const USCITA: String = "res://effetti/rottami/maglie/"
 const SEME: int = 1942
-const LEGGERI: int = 5200                 ## triangoli della versione da telefono, prima della suddivisione
+const LEGGERI: int = 13000                ## triangoli della versione da telefono, prima della suddivisione: con 5000 il F6F, perso un pezzo, cambiava riflessi
 const LATO: float = 0.55                  ## lato massimo di un triangolo in metri: versione piena e da telefono
 const LATO_LEGGERO: float = 1.3
 ## i nodi del modello che fanno un pezzo da soli: «+x» e «-x» = la metà destra e la sinistra

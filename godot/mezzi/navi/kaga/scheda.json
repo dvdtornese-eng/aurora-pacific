@@ -1,0 +1,272 @@
+{
+ "id": "kaga",
+ "categoria": "nave",
+ "nome": "Portaerei Kaga",
+ "versione": 1,
+ "misure": [
+  48.7,
+  47.21,
+  247.67
+ ],
+ "scatola": [
+  [
+   -23.096,
+   -9.513,
+   -123.853
+  ],
+  [
+   25.606,
+   37.696,
+   123.817
+  ]
+ ],
+ "scena": "res://mezzi/navi/kaga/kaga.tscn",
+ "dal": "1935-06-25",
+ "al": "1942-06-04",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 90435,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei giapponese di Midway (giugno 1942): isola piccola a dritta, fumaiolo curvo a dritta. Si atterra sul ponte.",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1400,
+ "pescaggio": 9.48,
+ "ponte": {
+  "quota": 21.616,
+  "prua_z": -118.78,
+  "poppa_z": 120.86,
+  "corsia_x": 0.0,
+  "cavi_z": [
+   -63.2,
+   -54.5,
+   -45.7,
+   38.1,
+   46.8,
+   55.5,
+   64.3,
+   82.8,
+   91.5
+  ],
+  "cavi_mezza": 11.0,
+  "mezza_larghezza": [
+   [
+    120.9,
+    10.09
+   ],
+   [
+    108.7,
+    12.07
+   ],
+   [
+    96.5,
+    13.46
+   ],
+   [
+    84.3,
+    14.54
+   ],
+   [
+    72.1,
+    15.1
+   ],
+   [
+    59.9,
+    15.25
+   ],
+   [
+    47.8,
+    15.25
+   ],
+   [
+    35.6,
+    15.25
+   ],
+   [
+    23.4,
+    15.25
+   ],
+   [
+    11.2,
+    15.25
+   ],
+   [
+    -1.0,
+    15.25
+   ],
+   [
+    -13.2,
+    15.25
+   ],
+   [
+    -25.4,
+    15.25
+   ],
+   [
+    -37.5,
+    15.25
+   ],
+   [
+    -49.7,
+    15.25
+   ],
+   [
+    -61.9,
+    15.25
+   ],
+   [
+    -74.1,
+    14.97
+   ],
+   [
+    -86.3,
+    13.75
+   ],
+   [
+    -98.5,
+    12.37
+   ],
+   [
+    -110.7,
+    10.81
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     0.0,
+     21.616,
+     -62.0
+    ],
+    "misure": [
+     12.0,
+     11.5
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     2.0,
+     21.616,
+     20.0
+    ],
+    "misure": [
+     15.85,
+     10.7
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_3",
+    "centro": [
+     0.0,
+     21.616,
+     74.0
+    ],
+    "misure": [
+     9.15,
+     12.8
+    ],
+    "corsa": 5.550000000000001
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    14.158,
+    29.116,
+    -28.315
+   ]
+  ],
+  "fumaiolo": [
+   [
+    16.88,
+    19.616,
+    -6.534
+   ]
+  ],
+  "albero": [
+   [
+    16.336,
+    36.616,
+    -21.781
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    21.616,
+    -10.891
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    21.616,
+    65.343
+   ]
+  ],
+  "bocche": [
+   [
+    -17.969,
+    19.616,
+    -56.631
+   ],
+   [
+    -17.969,
+    19.616,
+    -41.384
+   ],
+   [
+    -17.969,
+    19.616,
+    41.384
+   ],
+   [
+    -17.969,
+    19.616,
+    56.631
+   ],
+   [
+    17.969,
+    19.616,
+    -56.631
+   ],
+   [
+    17.969,
+    19.616,
+    -41.384
+   ],
+   [
+    17.969,
+    19.616,
+    41.384
+   ],
+   [
+    17.969,
+    19.616,
+    56.631
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Cannoni, mitragliere e antenne generici di Meshy, non parti mobili.",
+  "Approssimazione dichiarata: lo scafo è quello della portaerei di Meshy (tipo Hiryu) portato alle misure di questa nave; non ha le forme dello scafo da incrociatore da battaglia o da corazzata, né le sue casematte.",
+  "L'isola è quella della portaerei di Meshy specchiata: la vera era piccola e diversa. A sinistra resta il rigonfiamento dello scafo che stava sotto l'isola.",
+  "Disco rosso con bordo bianco, strisce e zebratura: della Kaga a Midway non ci sono foto chiare. Il carattere カ non è documentato e non c'è."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Kaga (247,65 m, larga 32,5, pescaggio 9,48, ponte 248,55 x 30,5, isola a dritta, un fumaiolo curvo a dritta); altezza del ponte 21,7 m da https://ja.wikipedia.org/wiki/加賀_(空母)",
+  "ascensori": "stessa pagina di Wikipedia in inglese (11,5x12 a prua, 10,67x15,85 spostato a dritta, 12,8x9,15 in mezzeria); posizioni lungo il ponte [DA VERIFICARE]",
+  "segni": "https://teletype.in/@henryred/kaga-no-hinomaru (supposizione per analogia con la Hiryu) [DA VERIFICARE]",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, forse di Sasebo: incerto); tinte esatte [DA VERIFICARE]",
+  "cavi": "numero (nove) e posizione [DA VERIFICARE]"
+ }
+}

@@ -6,8 +6,9 @@ extends Node
 
 const PIANO: String = "res://addons/collaudo/piano.json"
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
-const FOTOGRAMMI_SOFTWARE: int = 12
-const FOTOGRAMMI_LENTI: int = 2       ## nei simulatori: un fotogramma 3D può costare decine di secondi
+const FOTOGRAMMI_SOFTWARE: int = 6
+const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
+const FOTOGRAMMI_LENTI: int = 1       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
 var _piano: Dictionary = {}
 var _formato: String = "mac"
@@ -18,6 +19,7 @@ var _ascolto: Ascolto
 var _rapporto: Dictionary = {}
 var _software: bool = false
 var _telefono: bool = false
+var _si_disegna: bool = true
 var _lento: bool = false               ## simulatore Apple: OpenGL disegnato dal processore a schermo pieno, decine di secondi a fotogramma
 var _orecchio: AudioEffectCapture
 var _inizio_script: int = 0
@@ -87,8 +89,8 @@ func _ready() -> void:
 	if _software and _telefono and not _lento:
 		get_viewport().scaling_3d_scale = 0.5   # emulatori Android: circa 0,2 secondi a fotogramma, si può guardare tutto
 	if _lento:
-		# qui si guarda che tutto funzioni, non la nitidezza: il 3D si accende solo per la foto e la misura, e piccolo
-		get_viewport().disable_3d = true
+		# qui si guarda che tutto funzioni, non la nitidezza: si disegna solo per la foto e la misura, e il 3D è piccolo
+		_disegna(false)
 	var partenza: int = Time.get_ticks_msec()
 	for i: int in 3 if _lento else 10:
 		await get_tree().process_frame
@@ -178,15 +180,14 @@ func _tappa(t: Dictionary, formato: String) -> void:
 	var passato: float = 0.0
 	var al_buio: int = attesa - int(t.get("disegna", attesa)) if _software else 0
 	while passati < attesa or passato < attesa / 60.0 - 0.001:
-		if not _lento and al_buio > 0:
-			get_viewport().disable_3d = passati < al_buio
+		_disegna(not _lento and passati >= al_buio)
 		await get_tree().process_frame
 		passati += 1
 		passato += get_process_delta_time() / maxf(Engine.time_scale, 0.001)
 	orologio.append(Time.get_ticks_msec())
 	if _lento:
 		get_viewport().scaling_3d_scale = 0.15   # qui e non all'avvio: il gioco sceglie la sua quando apre una scena
-		get_viewport().disable_3d = false
+		_disegna(true)
 		for i: int in FOTOGRAMMI_LENTI:
 			await get_tree().process_frame
 	orologio.append(Time.get_ticks_msec())
@@ -219,9 +220,8 @@ func _tappa(t: Dictionary, formato: String) -> void:
 	esito.merge(await _misura())
 	orologio.append(Time.get_ticks_msec())
 	if _lento:
-		print("COLLAUDO   attesa %d ms, 3D acceso %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
-	if _lento:
-		get_viewport().disable_3d = true
+		print("COLLAUDO   attesa %d ms, disegno %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
+		_disegna(false)
 	esito["audio_db"] = snappedf(picco, 0.1)
 	if t.has("suono") and picco < soglia:
 		var suonano: PackedStringArray = []
@@ -261,6 +261,13 @@ func _senti() -> float:
 	return maxf(linear_to_db(massimo), -200.0)
 
 
+## RenderingServer.render_loop_enabled non basta: Godot disegna lo stesso, senza mostrare, finché c'è una texture o un buffer da aggiornare
+func _disegna(acceso: bool) -> void:
+	if acceso != _si_disegna:
+		_si_disegna = acceso
+		RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), acceso)
+
+
 ## {"chiama": "." (scena) o un percorso, "metodo": "x", "argomenti": []} · {"comando": "fuoco", "premi": true} · {"aspetta": N fotogrammi}
 ## {"tocco": [0..1, 0..1] della finestra, oppure "su": nome di un comando a schermo con "tocco" dentro il suo riquadro, "dito": 0, "premi": true}
 ## {"prova": "res://prove/….gd", "metodo": "x", "argomenti": []}: un aiutante del progetto, per ciò che non si fa con i soli comandi
@@ -270,7 +277,9 @@ func _azione(a: Dictionary) -> void:
 		if aiuto == null:
 			push_error("collaudo: manca %s" % a["prova"])
 		else:
+			_disegna(false)
 			await aiuto.callv(StringName(a["metodo"]), a.get("argomenti", []))
+			_disegna(not _lento)
 	elif a.has("chiama"):
 		var nodo: Node = _nodo(a["chiama"])
 		if nodo == null:
@@ -319,11 +328,11 @@ func _misura() -> Dictionary:
 	var fisica: PackedFloat64Array = []
 	var chiamate: int = 0
 	var divise: PackedInt32Array = [0, 0, 0]   # scena, ombre, schermo (comandi, scritte)
+	var pezzi: PackedInt32Array = [0, 0, 0]    # gli stessi tre: sullo schermo ogni lettera è un pezzo, quindi non si sommano agli oggetti 3D
 	var viste: Array[Viewport] = [get_viewport()]
 	for v: Node in get_tree().root.find_children("*", "SubViewport", true, false):
 		viste.append(v as Viewport)
 	var triangoli: int = 0
-	var oggetti: int = 0
 	_tempi_script.clear()
 	var inizio: int = Time.get_ticks_usec()
 	var prima: int = inizio
@@ -337,14 +346,21 @@ func _misura() -> Dictionary:
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 		fisica.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		for tipo: int in 3:
-			var somma: int = 0
+			var somma: Vector2i = Vector2i.ZERO
 			for v: Viewport in viste:
-				somma += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME) if is_instance_valid(v) else 0
-			divise[tipo] = maxi(divise[tipo], somma)
+				if is_instance_valid(v):
+					somma.x += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+					somma.y += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+			divise[tipo] = maxi(divise[tipo], somma.x)
+			pezzi[tipo] = maxi(pezzi[tipo], somma.y)
 		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-		oggetti = maxi(oggetti, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
 	_inizio_script = 0
+	if _software and not _lento:
+		_disegna(false)
+		for i: int in PASSI_MISURA - giri.size():
+			await get_tree().process_frame
+		_disegna(true)
 	var gpu_nota: bool = _quantile(gpu, 0.5) > 0.0
 	var medio: float = _quantile(giri, 0.5)
 	var lunghi: int = 0
@@ -358,7 +374,7 @@ func _misura() -> Dictionary:
 		"gpu_ms": {"mediano": _quantile(gpu, 0.5), "p95": _quantile(gpu, 0.95)} if gpu_nota else null,
 		"script_ms": _quantile(_tempi_script, 0.5) if not _tempi_script.is_empty() else null, "fisica_ms": _quantile(fisica, 0.5),
 		"chiamate": chiamate, "chiamate_scena": divise[0], "chiamate_ombre": divise[1], "chiamate_schermo": divise[2],
-		"triangoli": triangoli, "oggetti": oggetti,
+		"triangoli": triangoli, "oggetti": pezzi[0] + pezzi[1], "pezzi_schermo": pezzi[2],
 		"nodi": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		"nodi_orfani": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) if debug else null,
 		"particelle": _particelle(),

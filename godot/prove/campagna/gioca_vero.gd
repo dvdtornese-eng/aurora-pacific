@@ -2,6 +2,8 @@ extends Node
 ## Gioca una missione nel motore vero, senza grafica, e guarda la storia: è il confronto con la prova a secco.
 ## Il pilota automatico «ascolta»: quando si apre un obiettivo va ad aiutare chi ha chiesto, come farebbe una persona.
 ##   godot --headless --path godot res://prove/campagna/gioca_vero.tscn -- --missione=op3-m1 --bravura=0.6 --seme=1 [--difficolta=medio] [--ascolta=salva_tre:zero_b,difendi:kate,...] [--radio]
+## Con --piani=/tmp/piani.json (strumenti/campagna/piani.mjs) e --copione=medio gioca il piano di quel giocatore finto della prova a secco e
+## dice dove il racconto vero se ne allontana. --cambia=p40:f4f,a5m:a6m mette un aereo al posto di quelli che il nucleo non conosce ancora.
 ## Dice in poche righe: esito, obiettivi, chi cade e quando, silenzi lunghi, battute mute perché chi doveva dirle è già caduto.
 
 const SILENZIO: float = 35.0          ## secondi: oltre, la radio sembra rotta (la prova a secco si ferma a 45)
@@ -12,15 +14,27 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	var dati: Dictionary = Campagna.missione(StringName(o.get("missione", "op3-m1"))).duplicate(true)
+	for x: String in o.get("cambia", "").split(",", false):
+		for g: Dictionary in [dati["giocatore"]] + (dati["gruppi"] as Array):
+			if g["tipo"] == x.get_slice(":", 0):
+				g["tipo"] = x.get_slice(":", 1)
 	dati["difficolta"] = o.get("difficolta", "medio")
 	var aiuti: PackedStringArray = o.get("ascolta", "").split(",", false)      # obiettivo:gruppo, in ordine di importanza
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, o.get("seme", "1").to_int())
 	var chi: PilotaFinto = PilotaFinto.new()
-	chi.bravura = o.get("bravura", "0.6").to_float()
+	var piano: Dictionary = {}
+	if o.has("piani"):
+		piano = JSON.parse_string(FileAccess.get_file_as_string(o["piani"]))[o["missione"]][o["copione"]]
+		chi = PilotaCopione.new(piano["piano"], piano["ogni"], b)
+	elif o.has("bravura"):
+		chi.bravura = o["bravura"].to_float()
+	else:
+		chi.bravura = 0.6
 	var dette: Array[Array] = []           # [quando, battuta]
 	var caduti: PackedStringArray = []
 	var mute: PackedStringArray = []
+	var bombe: PackedStringArray = []
 	var giri: Dictionary[String, int] = {}
 	while b.secondi() < 700.0 and not b.finita:
 		b.eventi.clear()
@@ -35,6 +49,8 @@ func _ready() -> void:
 			if e.tipo == Evento.Tipo.RADIO:
 				sentite.append(e.nome)
 				dette.append([b.secondi(), String(e.nome).get_slice(".", 2)])
+			elif e.tipo == Evento.Tipo.SCOPPIO_BOMBA and b.gruppo_di(e.da) == &"giocatore":
+				bombe.append("%s@%.0f%s" % [e.nome, b.secondi(), _quanto_manca(b, e)])
 			elif e.tipo == Evento.Tipo.ABBATTUTO:
 				var g: GruppoMissione = b.gruppi.get(b.gruppo_di(e.chi))
 				if g != null and g.squadra == b.giocatore.squadra:
@@ -47,18 +63,53 @@ func _ready() -> void:
 			for a: Dictionary in i["allora"]:
 				if a["tipo"] == "radio" and not Campagna.battute(a).any(func(k: StringName) -> bool: return k in sentite):
 					mute.append("%s@%.0f (%s è caduto)" % [String(Campagna.battute(a)[0]).get_slice(".", 2), b.secondi(), a.get("da", "?")])
+		if o.has("ogni") and b.passo_n % (o["ogni"].to_int() * 60) == 0:
+			_dove(b)
 	var silenzi: PackedStringArray = []
 	for k: int in range(1, dette.size()):
 		if float(dette[k][0]) - float(dette[k - 1][0]) > SILENZIO:
 			silenzi.append("%.0f s fra %s e %s" % [float(dette[k][0]) - float(dette[k - 1][0]), dette[k - 1][1], dette[k][1]])
 	var perso: String = "" if b.finita else " (MAI FINITA)"
-	print("%s bravura %s seme %s %s: %s a %.0f s%s, salute %.2f, stelle %s, obiettivi %s" % [o.get("missione", "op3-m1"), o.get("bravura", "0.6"), o.get("seme", "1"), dati["difficolta"], b.esito, b.secondi(), perso, b.giocatore.salute, b.storia.stelle(b), b.storia.stati])
+	print("%s bravura %s seme %s %s: %s a %.0f s%s, salute %.2f, stelle %s, obiettivi %s" % [o.get("missione", "op3-m1"), o.get("copione", o.get("bravura", "0.6")), o.get("seme", "1"), dati["difficolta"], b.esito, b.secondi(), perso, b.giocatore.salute, b.storia.stelle(b), b.storia.stati])
 	print("   caduti: %s" % ", ".join(caduti))
+	if not bombe.is_empty():
+		print("   bombe del giocatore: %s" % ", ".join(bombe))
 	print("   battute mute: %s" % ", ".join(mute))
 	print("   silenzi: %s" % ", ".join(silenzi))
+	if not piano.is_empty():
+		var p: Dictionary = piano["previsto"]
+		print("   a secco: %s a %d s, stelle %s; il piano è arrivato al passo %d di %d" % [p["esito"], p["durata"], p["stelle"], (chi as PilotaCopione).k + 1, (piano["piano"] as Array).size()])
+		print("   non scattati, a secco sì: %s" % ", ".join((p["scattano"] as Array).filter(func(i: String) -> bool: return not b.storia.scattati.has(i))))
+		print("   scattati, a secco no: %s" % ", ".join(b.storia.scattati.keys().filter(func(i: String) -> bool: return not (p["scattano"] as Array).has(i))))
 	if o.has("radio"):
 		print("   radio: %s" % " ".join(dette.map(func(x: Array) -> String: return "%s@%.0f" % [x[1], x[0]])))
 	get_tree().quit()
+
+
+## dove sta ciascuno: gruppo×quanti [x y z], distanza dal giocatore, che cosa sta facendo; poi le cose a terra ancora in piedi
+func _dove(b: Battaglia) -> void:
+	var r: PackedStringArray = ["%4.0f io [%d %d %d] %.0f m/s, salute %.2f" % [b.secondi(), b.giocatore.pos.x, b.giocatore.pos.y, b.giocatore.pos.z, b.giocatore.tas, b.giocatore.salute]]
+	for g: GruppoMissione in b.elenco:
+		var a: Aereo = b.primo_di(g.nome)
+		if a != null:
+			r.append("%s×%d [%d %d %d] a %.0f %s" % [g.nome, b.in_scena(g.nome).size(), a.pos.x, a.pos.y, a.pos.z, (a.pos - b.giocatore.pos).length(), a.intento.nota])
+	r.append("in piedi %d di %d" % [b.installazioni.values().filter(func(x: Installazione) -> bool: return x.vivo).size(), b.installazioni.size()])
+	print(" | ".join(r))
+
+
+## una bomba in mare o a terra: quanto è lontana dalla cosa nemica più vicina
+func _quanto_manca(b: Battaglia, e: Evento) -> String:
+	var meglio: float = INF
+	var chi: StringName = b.gruppo_di(e.chi)
+	for n: Nave in b.navi:
+		if n.squadra != b.giocatore.squadra and Compiti.piano(n.pos, e.pos) < meglio:
+			meglio = Compiti.piano(n.pos, e.pos)
+			chi = n.nome
+	for x: Installazione in b.installazioni.values():
+		if x.squadra != b.giocatore.squadra and Compiti.piano(x.pos, e.pos) < meglio:
+			meglio = Compiti.piano(x.pos, e.pos)
+			chi = x.nome
+	return " a %.0f m da %s" % [meglio, chi]
 
 
 ## di che cosa è caduto: chi è «protetto» dalla storia non dovrebbe cadere mai, e questo dice da dove è passato il guaio

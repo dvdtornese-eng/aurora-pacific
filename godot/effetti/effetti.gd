@@ -273,7 +273,7 @@ func _sparo(e: Evento) -> void:
 
 # un'ala, un piano di coda, il timone: il pezzo vero vola via e l'aereo resta senza
 func _pezzo_perso(e: Evento) -> void:
-	scoppi.colpetto(&"granata", _sul_mezzo(e), 1.8, e.verso, e.vel)
+	scoppi.colpetto(&"granata", _sul_mezzo(e), 1.15, e.verso, e.vel)
 	var v: VistaMezzo = _vista(e.chi)
 	var t: Rottami.Tipo = _tipo(e.chi)
 	if v == null or t == null:

@@ -385,6 +385,7 @@ func _picchiata(z: Azione, dt: float) -> void:
 			var mira: Vector3 = d + z.nave_vel * (d.length() / 120.0)
 			it.dir = mira.normalized()
 			it.vel = 120.0
+			it.freni_picchiata = it.dir.y < -0.7
 			it.virata_max = 1.5
 			it.bancata = NAN
 			it.ali_livellate = false

@@ -6,7 +6,7 @@ const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
 const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n"]
 const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
 	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
-const TETTO_TRIANGOLI_TELEFONO: int = 10000
+const TETTO_TRIANGOLI_TELEFONO: int = 20000
 
 var _palco: Node3D
 var _viste: Dictionary[int, VistaMezzo] = {}
@@ -70,6 +70,8 @@ func prova_i_pezzi_sono_dei_modelli_di_oggi() -> void:
 			if quale != "":
 				var triangoli: int = m.surface_get_array_index_len(0) / 3
 				verifica(triangoli <= TETTO_TRIANGOLI_TELEFONO, "%s: %d triangoli sul telefono" % [id, triangoli])
+				var pieni: int = (load(Rottami.MAGLIE % [id, ""]) as ArrayMesh).surface_get_array_index_len(0) / 3
+				verifica(triangoli >= pieni * 0.22, "%s: %d triangoli contro %d, troppo pochi: perso un pezzo, l'aereo cambierebbe riflessi" % [id, triangoli, pieni])
 
 
 ## ogni aereo della simulazione che ha un modello suo deve saper andare in pezzi
