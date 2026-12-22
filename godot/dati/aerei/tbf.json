@@ -150,7 +150,7 @@
   "origine": {"muso_z": -4.17, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
  "storico": {
-  "variante": "TBF-1C, con siluro Mk 13 (vale in parte per TBM-1C; il TBM-3 ha motore più potente [DA VERIFICARE])",
+  "variante": "TBF-1 di Midway: davanti una sola 7,62 nel cofano (NHHC H-Gram 072, Smithsonian A19610117000); i 300 colpi sono una stima [DA VERIFICARE]. Pesi, velocità e le armi alari qui sotto vengono dalla scheda del TBF-1C del 1943, stesso motore",
   "massa_combattimento_kg": {"v": 7444, "fonte": "ACP_TBF1"},
   "massa_vuoto_kg": {"v": 4788, "fonte": "ACP_TBF1"},
   "superficie_alare_m2": {"v": 45.52, "fonte": "ACP_TBF1"},

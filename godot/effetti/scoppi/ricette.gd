@@ -12,6 +12,11 @@ extends RefCounted
 ##   vento · cresce (esponente) · compare, sparisce (frazioni di vita) · contatto · tempo (esponente dei fotogrammi)
 ##   emissione · spegne · giorno (quanto prende la luce) · sotto (acceso dal fuoco sotto) e cala (quanto in fretta) · ripete
 ##   primo (0..1: da che punto del filmato si parte; 0,5 di «scoppio» è solo fumo) · posa (s, scintille)
+##   fisso (non si dirada sui telefoni) · in_fila: metri di qua e di là del punto, lungo il `verso` (aerei parcheggiati)
+##   in_scala: la vita cresce con la grandezza (colonne: una piccola è più bassa, non più rada)
+##   salva: quanti scoppi insieme, in fila a un centinaio di metri (quattro cannoni = quattro nuvolette)
+##   sparpaglia: chi rinasce cambia posto entro questi metri · lontano: sfuma quando chi guarda è a meno di questi metri
+##   senza_aria: 0..1 di foschia in meno, per ciò che deve guidare da molto lontano
 ##   tinta, tinta2 (a caso fra le due) · opacita · fino_a: oltre questa distanza lo strato non si fa · alzata: metri sopra il punto
 
 ## foglio: raggio della cella (m), punto che sta sul centro, esponente con cui sono presi i fotogrammi, durata vera
@@ -165,6 +170,59 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 			{"disegno": "a", "forma": "asse", "n": 8, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [1.8, 3.6], "r1": [1.8, 3.6], "posto": 6.0, "schiaccia": 0.0, "asse_piega": 0.2, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.3, "ripete": true},
 		],
 	},
+	# un hangar: fiamme su tutta la pianta, che escono alte dal tetto sfondato. Il fumo di questi tre fa la stessa strada della «colonna»,
+	# che gli sta sempre sopra: qui c'è solo il primo tratto, quello che si guarda da vicino
+	&"rogo": {
+		"fogli": [&"fiamma", &"fumo"], "durata": 0.0, "lampo": {}, "scossa": 0.0,
+		"strati": [
+			{"disegno": "b", "n": 24, "fisso": true, "ritardo": [0.0, 15.0], "a_passo": true, "vita": [15.0, 15.0], "r0": [7.0, 10.0], "r1": [32.0, 44.0], "cresce": 0.6, "posto": 18.0, "schiaccia": 0.1, "alzata": 9.0, "vel": [7.5, 10.5], "cono": 8.0, "attrito": 0.06, "spinta": 0.3, "vento": 0.8,
+				"compare": 0.04, "sparisce": 0.35, "tinta": Color("#1d1a18"), "tinta2": Color("#332e2a"), "opacita": 0.96, "sotto": 1.5, "cala": 9.0, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.06, 0.06], "ripete": true},
+			{"disegno": "a", "forma": "asse", "n": 18, "fisso": true, "ritardo": [0.0, 1.7], "a_passo": true, "vita": [1.7, 1.7], "r0": [6.0, 13.0], "r1": [6.0, 13.0], "posto": 22.0, "schiaccia": 0.0, "asse_piega": 0.12, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#4a3c33"), "contatto": 0.6, "ripete": true},
+		],
+	},
+	# aerei parcheggiati ala contro ala: un fuoco per ognuno, in fila; `verso` è la direzione della fila
+	&"fila": {
+		"fogli": [&"fiamma", &"fumo"], "durata": 0.0, "lampo": {}, "scossa": 0.0,
+		"strati": [
+			{"disegno": "b", "n": 30, "fisso": true, "in_fila": 22.0, "ritardo": [0.0, 13.0], "vita": [13.0, 13.0], "r0": [3.0, 4.6], "r1": [19.0, 27.0], "cresce": 0.65, "posto": 3.0, "schiaccia": 0.05, "alzata": 3.5, "vel": [6.0, 9.0], "cono": 8.0, "attrito": 0.06, "spinta": 0.3, "vento": 0.8,
+				"compare": 0.04, "sparisce": 0.35, "tinta": Color("#211d1b"), "tinta2": Color("#3a3430"), "opacita": 0.95, "sotto": 1.4, "cala": 10.0, "contatto": 0.8, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07], "ripete": true},
+			{"disegno": "a", "forma": "asse", "n": 20, "fisso": true, "in_fila": 25.0, "ritardo": [0.0, 1.3], "vita": [1.3, 1.3], "r0": [2.6, 6.0], "r1": [2.6, 6.0], "posto": 2.2, "schiaccia": 0.0, "asse_piega": 0.2, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.4, "ripete": true},
+		],
+	},
+	# la nafta di una nave squarciata che brucia sull'acqua del porto: isole di fuoco basse e larghe, fumo che striscia prima di salire
+	&"nafta": {
+		"fogli": [&"fiamma", &"fumo"], "durata": 0.0, "lampo": {}, "scossa": 0.0,
+		"strati": [
+			{"disegno": "b", "n": 30, "fisso": true, "ritardo": [0.0, 18.0], "a_passo": true, "vita": [18.0, 18.0], "r0": [9.0, 13.0], "r1": [34.0, 48.0], "cresce": 0.6, "posto": 42.0, "schiaccia": 0.0, "alzata": 5.0, "vel": [5.0, 9.0], "cono": 10.0, "attrito": 0.06, "spinta": 0.3, "vento": 0.8,
+				"compare": 0.06, "sparisce": 0.35, "tinta": Color("#1b1816"), "tinta2": Color("#302b28"), "opacita": 0.95, "sotto": 1.5, "cala": 9.0, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.06, 0.06], "ripete": true},
+			{"disegno": "a", "forma": "asse", "n": 34, "fisso": true, "ritardo": [0.0, 1.5], "vita": [1.5, 1.5], "r0": [4.0, 11.0], "r1": [4.0, 11.0], "posto": 58.0, "schiaccia": 0.0, "asse_piega": 0.25, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#4a3c33"), "contatto": 0.4, "ripete": true},
+		],
+	},
+}
+
+## ciò che si vede da molto lontano e dura: tutti gli esemplari in un disegno solo (colonne/colonne.gd). `righe` = particelle di ognuno
+const LUNGHE: Dictionary[StringName, Dictionary] = {
+	# la colonna di un grande incendio, alta due chilometri: sotto sbuffi fitti, sopra pochi e grandi, stessa strada per tutti e due.
+	# Fra uno sbuffo e il successivo ci sono sempre meno metri del suo raggio: se no si vedono le palle
+	&"colonna": {"righe": 62, "fogli": [&"fiamma", &"fumo"], "strati": [
+		{"disegno": "b", "primo": 0.12, "n": 26, "fisso": true, "in_scala": true, "ritardo": [0.0, 364.0], "a_passo": true, "vita": [364.0, 364.0], "r0": [44.0, 56.0], "r1": [380.0, 470.0], "cresce": 0.55, "posto": 14.0, "schiaccia": 0.0, "alzata": 10.0, "vel": [8.0, 10.0], "cono": 4.0, "attrito": 0.06, "spinta": 0.30, "vento": 0.8,
+			"compare": 0.14, "sparisce": 0.50, "tinta": Color("#38322d"), "tinta2": Color("#4d4640"), "opacita": 0.94, "senza_aria": 0.50, "angolo": [-3.1, 3.1], "giro": [-0.006, 0.006], "ripete": true},
+		{"disegno": "b", "n": 30, "fisso": true, "in_scala": true, "ritardo": [0.0, 56.0], "a_passo": true, "vita": [56.0, 56.0], "r0": [24.0, 32.0], "r1": [118.0, 145.0], "cresce": 0.55, "posto": 14.0, "schiaccia": 0.0, "alzata": 12.0, "vel": [8.0, 10.0], "cono": 4.0, "attrito": 0.06, "spinta": 0.30, "vento": 0.8,
+			"compare": 0.02, "sparisce": 0.55, "tinta": Color("#1d1a17"), "tinta2": Color("#302a26"), "opacita": 0.97, "senza_aria": 0.50, "sotto": 1.5, "cala": 20.0, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.03, 0.03], "ripete": true},
+		{"disegno": "a", "forma": "asse", "n": 6, "fisso": true, "ritardo": [0.0, 2.4], "a_passo": true, "vita": [2.4, 2.4], "r0": [16.0, 27.0], "r1": [16.0, 27.0], "posto": 18.0, "schiaccia": 0.0, "asse_piega": 0.1, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#3a2e28"), "contatto": 1.0, "ripete": true},
+	]},
+	# il cielo sopra un porto attaccato: scoppi neri che si aprono e restano appesi in un velo di fumo, traccianti che salgono da ogni
+	# parte. È scena: chi ferisce è la contraerea della simulazione, e per questo vicino a chi guarda non scoppia niente
+	&"sbarramento": {"righe": 172, "fogli": [&"flak", &"fumo"], "strati": [
+		{"disegno": "b", "primo": 0.3, "n": 16, "fisso": true, "ritardo": [0.0, 60.0], "a_passo": true, "vita": [60.0, 60.0], "r0": [90.0, 130.0], "r1": [210.0, 300.0], "posto": 800.0, "schiaccia": 0.35, "alzata": 1150.0, "sparpaglia": 700.0, "lontano": 500.0, "attrito": 1.0, "vento": 0.8,
+			"compare": 0.3, "sparisce": 0.5, "tinta": Color("#6b645d"), "tinta2": Color("#857d75"), "opacita": 0.27, "angolo": [-3.1, 3.1], "ripete": true},
+		{"disegno": "b", "primo": 0.10, "tempo": 0.55, "n": 112, "fisso": true, "salva": 4, "ritardo": [0.0, 38.0], "vita": [38.0, 38.0], "r0": [17.0, 24.0], "r1": [46.0, 74.0], "cresce": 0.40, "posto": 850.0, "schiaccia": 0.3, "alzata": 1200.0, "sparpaglia": 900.0, "lontano": 300.0, "attrito": 1.0, "vento": 0.8,
+			"compare": 0.01, "sparisce": 0.20, "tinta": Color("#3d3833"), "tinta2": Color("#5d564f"), "opacita": 0.90, "senza_aria": 0.0, "angolo": [-3.1, 3.1], "ripete": true},
+		{"disegno": "a", "n": 20, "fisso": true, "salva": 4, "ritardo": [0.0, 3.6], "vita": [3.6, 3.6], "r0": [12.0, 16.0], "r1": [19.0, 26.0], "cresce": 0.4, "posto": 850.0, "schiaccia": 0.3, "alzata": 1200.0, "sparpaglia": 900.0, "lontano": 260.0, "attrito": 1.0, "vento": 0.8,
+			"compare": 0.0, "sparisce": 0.25, "tempo": 1.6, "tinta": Color("#554e48"), "tinta2": Color("#6d655f"), "emissione": 1.08, "angolo": [-3.1, 3.1], "ripete": true},
+		{"disegno": SCINTILLA, "forma": "scintilla", "n": 24, "fisso": true, "ritardo": [0.0, 3.1], "a_passo": true, "vita": [3.1, 3.1], "r0": [0.30, 0.36], "r1": [0.20, 0.24], "posto": 350.0, "schiaccia": 0.0, "sparpaglia": 450.0, "lontano": 160.0, "vel": [620.0, 780.0], "cono": 24.0, "attrito": 0.30, "spinta": -9.8, "vento": 0.0,
+			"posa": 0.055, "emissione": 1.7, "spegne": 0.5, "giorno": 0.0, "compare": 0.02, "sparisce": 0.8, "tinta": Color(1.0, 0.42, 0.16), "ripete": true},
+	]},
 }
 
 ## colpi e schizzi piccoli: tanti insieme, tutti in un disegno solo (scoppi.gd, `colpetto`)
