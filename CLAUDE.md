@@ -6,6 +6,7 @@ Leggi prima `app-sorgenti/aurora-squadron/pacifico/CLAUDE.md` (corto: comandi, a
 
 **Gioco nuovo in Godot 4.8** (dal 22/12): sta in `godot/`, documenti in `docs/godot/`. Leggi `godot/CONTRATTI.md` (cartelle, proprietari, interfacce) e prova con
 `godot/strumenti/prova.sh`. Il gioco web qui sotto resta online e congelato: solo correzioni gravi. Le due parti non si toccano.
+**Richieste di Davide**: `docs/godot/RICHIESTE-DAVIDE.md`. Si rilegge dopo ogni compattazione; ogni richiesta nuova si scrive lì subito.
 
 - Compilare: `npm ci && npm run build` → `dist/_privato/apps/aurora-squadron/pacifico/`. Provare: `npm run dev`.
 - Un push su `main` compila e carica su Aruba solo la cartella del gioco (`.github/workflows/pubblica.yml`, Secrets FTP del repo).

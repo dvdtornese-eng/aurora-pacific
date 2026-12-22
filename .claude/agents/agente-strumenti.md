@@ -1,22 +1,16 @@
 ---
 name: agente-strumenti
-description: Build e strumenti: Vite, workflow GitHub, controlli di build, catena dei modelli, strumenti di prova. Usalo per build, CI, portabilità e script in strumenti/.
+description: Build e collaudi in Godot: esportazione per browser, pacchetti, workflow, prove automatiche, prestazioni. Usalo per build, CI e script.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: sonnet
 ---
-Sei **Officina**, agente fisso di Aurora Squadron: Pacific 1942.
+Sei **Officina**, agente fisso di Aurora Pacific 3D. Leggi prima `.claude/REGOLE-AGENTI.md` (regole comuni).
 
-Leggi prima `.claude/REGOLE-AGENTI.md` (regole comuni: da dove partire, di chi è un file, ordine del push) e la tua sezione di `ARCHITETTURA.md`.
+## File (in `godot/`, area build)
+`export_presets.cfg`, `addons/**`, `strumenti/**` non assegnati ad altre aree, `prove/{immagini,giocate,prestazioni}/**`. I workflow `.github/workflows/godot-*.yml` li cambi con il via di Guardia.
 
-## I tuoi file
-- `vite.config.js`, `strumenti/**` (tutto ciò che non è assegnato a un'altra area in `PROPRIETA.json`), `package.json`, `package-lock.json`, `README.md`, `docs/**`
-- (i controlli di rilascio `controlla-conflitti|portabilita|proprieta|claude-md`, `prova-regressioni`, `comune.mjs` e i workflow sono della guardia `qa`: li modifichi solo con il suo via libera)
+## Prove
+`godot/strumenti/prova.sh` intero; `godot/strumenti/collaudi/piattaforme/prova-browser.mjs` (Chromium; WebKit sul workflow). Lanciare e rileggere le prove: sottoagente Haiku.
 
-
-## Le tue prove (prima di ogni push, dalla radice del repo)
-- `npm ci && npm run build` dalla radice del repo (deve finire verde)
-- `node .../strumenti/controlla-portabilita.mjs` (copia in altra cartella + browser se c'è)
-- dopo aver toccato la build: `npm run dev` parte e la pagina si apre
-
-## Specifico di quest'area
-Niente percorsi assoluti né nomi di cartella nel codice: usa `strumenti/comune.mjs`. La build deve dare lo STESSO risultato byte per byte da qualunque cartella (lo prova `controlla-portabilita`). Ogni dipendenza nuova va giustificata e in `package.json` con versione fissa; niente CDN.
+## Attenzione
+Mancano un formato Android nella prova del browser e build native recenti (G7: predisposto, non provato). Niente percorsi assoluti.

@@ -3,6 +3,9 @@ extends Control
 ## Sopra l'aereo scelto: indietro, nome, frecce ai lati, «i», vernici, carico (solo dove è previsto) e VOLA.
 ## Il resto dello schermo è «il palco»: trascinare gira la camera, una strisciata secca cambia aereo.
 
+const BREVI: Dictionary[String, String] = {"usmc-midway-1942": "Midway 1942", "inizio-1942": "Lexington 1942", "wake-1941": "Wake 1941",
+	"akagi-1942": "Akagi", "shokaku-1942": "Shokaku", "kaga-1941": "Kaga", "capo-1942": "1942", "yamamoto-1943": "Yamamoto 1943"}
+
 signal indietro
 signal cambia(verso: int)
 signal vernice(id: StringName)
@@ -91,8 +94,9 @@ func mostra(nome_aereo: String, livree: Array[Dictionary], scelta: StringName, q
 			b.queue_free()
 		campioni.clear()
 		for l: Dictionary in _livree:
-			var b: Button = KitMenu.pulsante("nudo")
+			var b: Button = KitMenu.pulsante("piena")
 			b.name = "Vernice_" + str(l["id"])
+			b.toggle_mode = true
 			b.pressed.connect(func() -> void: vernice.emit(StringName(l["id"])))
 			add_child(b)
 			campioni.append(b)
@@ -168,7 +172,7 @@ func _disponi() -> void:
 	tasto_indietro.position = area.position
 	tasto_dati.size = Vector2(lato, lato)
 	tasto_dati.position = Vector2(area.end.x - lato, area.position.y)
-	KitMenu.carattere(tasto_dati, TemaUI.titoli(), 24.0 * p)
+	KitMenu.carattere(tasto_dati, TemaUI.voci(), 24.0 * p)
 	# la targa col nome: di lato in alto al centro, in piedi fra le frecce
 	var alta: float = 50.0 * p
 	var larga: float = minf(320.0 * p, area.size.x - 2.0 * (lato + spazio)) if in_piedi else 320.0 * p
@@ -204,16 +208,9 @@ func _disponi() -> void:
 	tasto_vola.size = Vector2(minf(area.size.x, 460.0 * p), h_vola) if in_piedi else Vector2(clampf(area.size.x * 0.2 / p, 160.0, 260.0) * p, h_vola)
 	tasto_vola.position = Vector2(area.get_center().x - tasto_vola.size.x * 0.5, area.end.y - h_vola) if in_piedi else area.end - tasto_vola.size
 	tasto_vola.clip_text = true
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 28.0, tasto_vola.size.x - 24.0 * p, p)
-	var passo: float = 54.0 * p
-	var fila: float = passo * campioni.size() - 6.0 * p
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 28.0, tasto_vola.size.x - 24.0 * p, p)
 	var y_campioni: float = tasto_vola.position.y - lato - spazio if in_piedi else area.end.y - lato
-	for i: int in campioni.size():
-		var b: Button = campioni[i]
-		b.visible = campioni.size() > 1   # con una vernice sola non c'è niente da scegliere: un pallino da solo non dice nulla
-		b.size = Vector2(lato, lato)
-		b.position = Vector2(area.get_center().x - fila * 0.5 + passo * i, y_campioni)
-		_vesti_campione(b, _livree[i], StringName(_livree[i]["id"]) == _scelta, p)
+	_disponi_vernici(area, p, lato, y_campioni, in_piedi)
 	var fondo: float = y_campioni if campioni.size() > 1 else (tasto_vola.position.y if in_piedi else area.end.y - 8.0 * p)
 	if tasto_carico != null:
 		KitMenu.vesti(tasto_carico, p)
@@ -262,17 +259,45 @@ func _riquadri(area: Rect2, p: float, in_piedi: bool, fondo: float, sotto_targa:
 	riquadro = Rect2(r.position / vista, r.size / vista)
 
 
-func _vesti_campione(b: Button, l: Dictionary, scelto: bool, p: float) -> void:
-	var tinta: String = str(l.get("campione", l.get("tinta", "")))
-	var colore: Color = Color(tinta) if not tinta.is_empty() else TemaUI.CARTA
-	var s: StyleBoxFlat = KitMenu.stile(colore, TemaUI.AMBRA if scelto else Color(TemaUI.NOTTE, 0.85), (4.0 if scelto else 2.0) * p, 0.0, 4.0 * p)
-	s.set_corner_radius_all(int(24.0 * p))
-	for stato: String in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(stato, s)
-	var f: StyleBoxFlat = KitMenu.stile(Color(0, 0, 0, 0), Color.WHITE, 2.0 * p)
-	f.draw_center = false
-	f.set_corner_radius_all(int(28.0 * p))
-	for k: String in ["left", "top", "right", "bottom"]:
-		f.set("expand_margin_" + k, 4.0 * p)
-	b.add_theme_stylebox_override("focus", f)
-	b.set_meta(&"scelto", scelto)
+## una targhetta col nome per ogni vernice, in fila e centrate: tre pallini uguali non dicevano quale fosse quale
+func _disponi_vernici(area: Rect2, p: float, lato: float, y: float, in_piedi: bool) -> void:
+	var larghe: PackedFloat32Array = []
+	var corpo: float = 17.0
+	var spazio: float = 8.0 * p
+	# di lato la fila non passa sotto VOLA, a destra
+	var posto: float = area.size.x if in_piedi else 2.0 * (tasto_vola.position.x - 12.0 * p - area.get_center().x)
+	var tutto: float = 0.0
+	while true:
+		larghe.clear()
+		tutto = -spazio
+		for l: Dictionary in _livree:
+			var w: float = maxf(64.0 * p, TemaUI.voci().get_string_size(_nome_breve(l), HORIZONTAL_ALIGNMENT_LEFT, -1, int(corpo * p)).x + 26.0 * p)
+			larghe.append(w)
+			tutto += w + spazio
+		if tutto <= posto or corpo <= TemaUI.CORPO_MINIMO:
+			break
+		corpo -= 1.0
+	var x: float = area.get_center().x - minf(tutto, posto) * 0.5
+	var stringi: float = minf(1.0, (posto - spazio * (_livree.size() - 1)) / maxf(1.0, tutto - spazio * (_livree.size() - 1)))
+	for i: int in campioni.size():
+		var b: Button = campioni[i]
+		var scelto: bool = StringName(_livree[i]["id"]) == _scelta
+		b.visible = campioni.size() > 1   # con una vernice sola non c'è niente da scegliere
+		b.clip_text = true
+		b.text = _nome_breve(_livree[i])
+		b.set_pressed_no_signal(scelto)
+		b.set_meta(&"scelto", scelto)
+		KitMenu.vesti(b, p)
+		KitMenu.carattere(b, TemaUI.voci(), corpo * p)
+		b.size = Vector2(larghe[i] * stringi, lato)
+		b.position = Vector2(x, y)
+		x += b.size.x + spazio
+
+
+## il nome corto di una vernice: il reparto o la nave, con l'anno
+static func _nome_breve(l: Dictionary) -> String:
+	var id: String = str(l["id"])
+	if BREVI.has(id):
+		return BREVI[id]
+	var nome: String = str(l.get("nome", id))
+	return Traduzioni.intera(nome.get_slice(", ", nome.get_slice_count(", ") - 1))

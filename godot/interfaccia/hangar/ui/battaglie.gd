@@ -67,7 +67,7 @@ func impagina() -> void:
 	_indietro.size = Vector2(lato, lato)
 	_indietro.position = area.position
 	var largo: float = area.size.x - lato - spazio * 1.5
-	KitMenu.adatta(_titolo, Traduzioni.t("CHOOSE YOUR FLIGHT"), TemaUI.titoli(), 26.0, largo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t("CHOOSE YOUR FLIGHT"), TemaUI.voci(), 26.0, largo, p)
 	_titolo.add_theme_color_override("font_shadow_color", Color(TemaUI.NOTTE, 0.7))
 	_titolo.size = Vector2(largo, lato)
 	_titolo.position = area.position + Vector2(lato + spazio * 1.5, 0.0)
