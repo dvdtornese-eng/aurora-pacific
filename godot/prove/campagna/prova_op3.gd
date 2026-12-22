@@ -15,3 +15,11 @@ func prova_cielo_scoperto() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op3-g2", 0.5, 3)
 	verifica(b.abbattuti(&"sul_fianco", &"giocatore") >= 2, "il gruppo sul fianco della Kaga lo ferma il giocatore")
 	verifica(b.storia.scattati.has(&"kaga_brucia") and b.storia.scattati.has(&"un_ponte"), "il finale non si può evitare: resta un ponte solo")
+
+
+## «La quarta portaerei»: su otto semi, a bravura 0,5, si vince sempre; chi va avanti dritto non la trova mai. Il rapporto dice tutto solo a chi ha contato
+func prova_quarta_portaerei() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op3-s1")
+	for nome: StringName in [&"vista", &"tutte", &"trasmette_tutto", &"ricevuto"]:
+		verifica(b.storia.scattati.has(nome), "la ricognizione passa da «%s»" % nome)
+	verifica(b.storia.scattati[&"ricevuto"] - b.storia.scattati[&"trasmette"] > 40.0, "il messaggio in Morse prende il suo tempo")

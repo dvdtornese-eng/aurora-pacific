@@ -1,0 +1,56 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_buna.py: non modificare a mano.",
+ "aree": {
+  "buna": {
+   "x0": 0.0,
+   "z0": -10240.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "dobodura": {
+   "x0": -10240.0,
+   "z0": 0.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "sanananda": {
+   "x0": -10240.0,
+   "z0": -14080.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 100.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.215,
+  0.165,
+  0.11
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}
