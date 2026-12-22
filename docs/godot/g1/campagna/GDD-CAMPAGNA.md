@@ -157,7 +157,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Portare gli Zero che ti inseguono davanti alle mitragliatrici dei quadrimotori amici. |
 | m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i sessanta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
-| m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
+| m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Una bomba per nave: chi brucia è già fatto. Si lascia l'incrociatore colpito, anche se basterebbe un'altra bomba per affondarlo, e se ne cerca uno intero. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
 | s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri. |
 | s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota, da solo, per scendere a cacciare gli Zero che mitragliano la spiaggia, e poi risalire. |

@@ -140,6 +140,17 @@ const GUASTI = { 'op1-m1': {
   'si ordina a chi attacca': m => { delete gruppo(m, 'attacco').obbedisce; },
   'gesto in una missione del formato 4': m => { m.formato = 4; },
   'camera sott\'acqua': (m, t, f) => { f.inquadrature[0].da = [34, -40, -60]; },
+}, 'op6-m3': {
+  'il primo incrociatore non brucia mai, e nessuno insegna la regola': m => { m.inneschi = m.inneschi.filter(i => !['maya_brucia', 'maya_mancata'].includes(i.id)); },
+  'chi sbaglia tutte le bombe resta senza rimedio': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'ci_penso_io'); },
+  'chi riporta a casa le bombe vince lo stesso': m => { innesco(m, 'primo_colpo').se = { tipo: 'dopo', innesco: 'adesso', secondi: 60 }; },
+  'il gregario non perde benzina': m => { innesco(m, 'due_colpito').allora = innesco(m, 'due_colpito').allora.filter(a => a.tipo !== 'perde'); m.inneschi = m.inneschi.filter(i => i.id !== 'preso'); },
+  'gli Zero non arrivano mai sul gregario': m => { innesco(m, 'entrano').allora = []; },
+  'gli ultimi due non entrano': m => { innesco(m, 'altri_due').allora = innesco(m, 'altri_due').allora.filter(a => a.tipo !== 'entra'); },
+  'incrociatore segnato con un nome sbagliato': m => { m.obiettivi[0].segna[0].cosa = 'kumano'; },
+  'si torna a casa in anticipo': m => { m.esito.vittoria.attesa_s = 0; innesco(m, 'fuori').se = { tipo: 'dopo', innesco: 'liberi', secondi: 1 }; },
+  'punto di ripresa prima delle bombe': m => { const i = innesco(m, 'due_colpito'); i.allora = i.allora.filter(a => a.tipo !== 'ripresa'); innesco(m, 'zoppi').allora.push({ tipo: 'ripresa' }); },
+  'camera dentro la fusoliera': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
 }, 'op6-s1': {
   'il fumo falso non nasce mai': m => { innesco(m, 'fumo_falso').allora = []; m.inneschi = m.inneschi.filter(i => i.id !== 'scendo_io'); },
   'nessuno si accorge delle bombe sui nostri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'erano_nostri'); },
