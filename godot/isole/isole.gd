@@ -132,18 +132,29 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_vegetazione.prepara(quota)
 	if info.has("foresta"):
 		_vegetazione.tono_foresta = Color(info["foresta"][0], info["foresta"][1], info["foresta"][2])
+	if OmbreTerra.servono():
+		_vegetazione.fai_ombre(largo)
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
 		if not a.get("piante", true):           # le aree larghe portano solo i colori
 			continue
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
 		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
+	if info.has("piante_largo"):
+		var tutta: Vector4 = _globale.rettangolo()
+		_vegetazione.aggiungi_mappa(Rect2(tutta.x, tutta.y, tutta.z, tutta.w), tutta.z / float(info["piante_largo"]),
+				GrigliaQuote.apri_gz(cartella + "piante_largo.bin"))
 	_suolo.add_child(_vegetazione)
 	if info.has("case"):
 		var modelli: PackedScene = load(info["case"]["modelli"]) as PackedScene if ResourceLoader.exists(info["case"]["modelli"]) else null
 		if modelli != null:
 			_case = CaseAlte.new()
-			_case.prepara(quota, modelli, GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])))
+			_case.prepara(quota, modelli, GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])),
+					CaseAlte.Piccole[String(info["case"].get("piccole", "VICINO"))])
+			if ResourceLoader.exists(info["case"].get("centro", "")):
+				_case.aggiungi_modelli(load(info["case"]["centro"]) as PackedScene)
+			if OmbreTerra.servono():
+				_case.fai_ombre(largo)
 			_suolo.add_child(_case)
 		else:
 			push_warning("Isole: mancano le case di " + String(mappa["id"]))
@@ -185,6 +196,13 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 	m.set_shader_parameter(&"attorno_piste", Vector4(attorno.position.x, attorno.position.y, attorno.end.x, attorno.end.y)
 			if attorno.size != Vector2.ZERO else Vector4(1e9, 1e9, 1e9, 1e9))
 	return m
+
+
+## al prossimo fotogramma piante e case attorno alla camera si costruiscono tutte insieme: per le foto e dove si può aspettare
+func tutto_subito() -> void:
+	for n: Node in [_vegetazione, _case]:
+		if n != null:
+			n.set(&"_primo_giro", true)
 
 
 func imposta_camera(c: Camera3D) -> void:

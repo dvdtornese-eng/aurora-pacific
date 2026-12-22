@@ -249,5 +249,8 @@
   "punto in cui cadde l'aereo di Yamamoto",
   "strade, villaggi, piantagioni e campi",
   "la costa inventata a nord e a ovest: Torokina ha la sua mappa"
+ ],
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
  ]
 }

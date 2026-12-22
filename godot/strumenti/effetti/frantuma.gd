@@ -80,7 +80,7 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.2, 0.05, 6.1)], ["piano_dx", "piano_dx", Vector3(1.2, 0.05, 6.1)],
 		["radice_sx", "ala_sx", Vector3(-2.0, -0.5, 0.4)], ["ala_sx", "ala_sx", Vector3(-4.6, -0.2, 0.4)], ["punta_sx", "ala_sx", Vector3(-6.4, 0.0, 0.4)],
 		["radice_dx", "ala_dx", Vector3(2.0, -0.5, 0.4)], ["ala_dx", "ala_dx", Vector3(4.6, -0.2, 0.4)], ["punta_dx", "ala_dx", Vector3(6.4, 0.0, 0.4)]]},
-	"tbd": {"leggeri": 7500, "motore_z": -1.6, "ala_x": 0.9, "ala_z": 2.6, "coda_z": 5.0, "stab_x": 0.35, "deriva_y": 0.5, "semi": [
+	"tbd": {"leggeri": 5000, "motore_z": -1.6, "ala_x": 0.9, "ala_z": 2.6, "coda_z": 5.0, "stab_x": 0.35, "deriva_y": 0.5, "semi": [
 		["motore_sx", "motore", Vector3(-0.45, -0.2, -2.3)], ["motore_dx", "motore", Vector3(0.45, -0.2, -2.3)],
 		["muso", "fusoliera", Vector3(0.0, 0.1, -1.0)], ["abitacolo", "fusoliera", Vector3(0.0, 0.6, 0.6)],
 		["ventre", "fusoliera", Vector3(0.0, -0.8, 0.8)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, -0.1, 3.7)],
@@ -287,7 +287,46 @@ func _riduci(a: Array, voluti: int) -> PackedInt32Array:
 		var ind: PackedInt32Array = im.get_surface_lod_indices(0, i)
 		if ind.size() / 3 >= voluti * 0.8 and ind.size() < meglio.size():
 			meglio = ind
-	return meglio
+	return _senza_minuterie(a[Mesh.ARRAY_VERTEX], meglio, voluti) if meglio.size() / 3 > voluti * 1.5 else meglio
+
+
+## un aereo fatto di centinaia di pezzetti (centine della cabina, strumenti, viti del motore) non scende: ogni pezzetto tiene i suoi triangoli.
+## Nei rottami sul telefono non si vedono: via i pezzi staccati più piccoli, cominciando dai minimi, finché si arriva al numero voluto. Mai uno più lungo di mezzo metro
+static func _senza_minuterie(punti: PackedVector3Array, ind: PackedInt32Array, voluti: int) -> PackedInt32Array:
+	var primo: Dictionary[Vector3i, int] = {}
+	var capo: PackedInt32Array = []
+	for i: int in punti.size():
+		capo.append(primo.get_or_add(Vector3i((punti[i] * 5000.0).round()), i))
+	var trova: Callable = func(i: int) -> int:
+		while capo[i] != i:
+			capo[i] = capo[capo[i]]
+			i = capo[i]
+		return i
+	for f: int in ind.size() / 3:
+		var r: int = trova.call(ind[f * 3])
+		capo[trova.call(ind[f * 3 + 1])] = r
+		capo[trova.call(ind[f * 3 + 2])] = r
+	var quanti: Dictionary[int, int] = {}
+	var scatole: Dictionary[int, AABB] = {}
+	for f: int in ind.size() / 3:
+		var r: int = trova.call(ind[f * 3])
+		quanti[r] = quanti.get(r, 0) + 1
+		for c: int in 3:
+			scatole[r] = scatole.get(r, AABB(punti[ind[f * 3 + c]], Vector3.ZERO)).expand(punti[ind[f * 3 + c]])
+	var pezzi: Array[int] = quanti.keys()
+	pezzi.sort_custom(func(x: int, y: int) -> bool: return scatole[x].get_longest_axis_size() < scatole[y].get_longest_axis_size())
+	var restano: int = ind.size() / 3
+	var via_questi: Dictionary[int, bool] = {}
+	for r: int in pezzi:
+		if restano <= voluti or scatole[r].get_longest_axis_size() > 0.5:
+			break
+		via_questi[r] = true
+		restano -= quanti[r]
+	var fuori: PackedInt32Array = []
+	for f: int in ind.size() / 3:
+		if not via_questi.has(trova.call(ind[f * 3])):
+			fuori.append_array(ind.slice(f * 3, f * 3 + 3))
+	return fuori
 
 
 ## divide a metà gli spigoli più lunghi di `lato`: la stessa scelta per i due triangoli che li condividono, quindi niente fessure

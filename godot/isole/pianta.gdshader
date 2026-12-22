@@ -82,7 +82,7 @@ void vertex() {
 		vec3 su = sopra ? cross(verso, destra) : vec3(0.0, 1.0, 0.0);
 		// la cella di questo albero è vicina: lì c'è il modello vero, la fotografia si chiude in un punto
 		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
-		bool vero = celle_da > 0.0 && distance(vec3(mia.x, -origine.y, mia.y), CAMERA_POSITION_WORLD) < celle_da;
+		bool vero = celle_da > 0.0 && distance(vec3(mia.x, base.y, mia.y), CAMERA_POSITION_WORLD) < celle_da;
 		vec2 grande = sopra ? vec2(largo) * FOTO_LATO.x : vec2(largo * FOTO_LATO.x, lungo * FOTO_LATO.y);
 		grande *= vero ? 0.0 : 1.0 - smoothstep(celle_a * 0.85, celle_a, distance(base, CAMERA_POSITION_WORLD));
 		mondo = mezzo + (destra * q.x * grande.x + su * q.y * grande.y) * 0.5;
@@ -156,12 +156,13 @@ void fragment() {
 
 void light() {
 	float d = dot(NORMAL, LIGHT);
-	float diffusa = clamp(d * 0.75 + 0.25, 0.0, 1.0);
-	float attraverso = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * 0.3;
+	// una chioma non ha un lato nero: la luce filtra fra le foglie e, controluce, le accende (gli alberi di Oahu al mattino erano macchie nere)
+	float diffusa = clamp(d * 0.55 + 0.45, 0.0, 1.0);
+	float attraverso = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * 0.45;
 	if (casuarina) {
 		// aghi sottili: la luce li attraversa e non c'è mai un lato nero
 		diffusa = clamp(d * 0.45 + 0.55, 0.0, 1.0);
-		attraverso *= 2.2;
+		attraverso *= 1.45;
 	}
 	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
 	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;

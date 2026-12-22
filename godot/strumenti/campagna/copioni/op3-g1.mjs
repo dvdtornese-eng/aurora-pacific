@@ -34,7 +34,7 @@ export default {
     { se: dopo('in_mezzo', 30), gruppo: 'alti', da: 'capo' },
     { se: dopo('da_sotto', 40), gruppo: 'ultimi', da: 'tre' },
   ],
-  solo_vero: ['tienili'],                  // a secco chi attacca non lascia mai la sua strada: nel motore vero si gira contro chi gli arriva addosso
+  solo_vero: ['tienili', 'nessuno_li_ferma'],                  // a secco chi attacca non lascia mai la sua strada: nel motore vero si gira contro chi gli arriva addosso
   attesi: {
     scarso: { davanti: 'fallito', scorta: 'fallito' }, medio: { davanti: 'riuscito', sotto: 'riuscito' }, bravo: { davanti: 'riuscito', sotto: 'riuscito' },
     insegue: { davanti: 'fallito' }, non_scende: { davanti: 'riuscito', scorta: 'fallito' },

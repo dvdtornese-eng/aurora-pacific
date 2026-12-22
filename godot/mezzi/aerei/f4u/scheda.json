@@ -2,108 +2,108 @@
  "id": "f4u",
  "categoria": "aereo",
  "nome": "Vought F4U-1A Corsair",
- "versione": 3,
+ "versione": 4,
  "misure": [
   12.5,
-  3.17,
-  10.2
+  3.44,
+  10.17
  ],
  "scatola": [
   [
    -6.25,
-   -0.849,
-   -3.201
+   -0.911,
+   -3.196
   ],
   [
    6.25,
-   2.321,
-   6.997
+   2.525,
+   6.973
   ]
  ],
  "scena": "res://mezzi/aerei/f4u/f4u.tscn",
  "dal": "1943-02-01",
  "al": "1945-12-31",
- "licenza": "cc-by-4.0",
+ "licenza": "cc0",
  "uso": "giocatore e gregari: caccia dei Marines e della Marina, dalle Salomone in poi; livrea del VF-17 per il trailer di Rabaul",
  "lontano_da": 380,
- "elica_raggio": 1.99,
+ "elica_raggio": 2.03,
  "elica_pale": 3,
  "punti": {
   "bocche": [
    [
-    -3.05,
-    -0.47,
-    -0.87
+    -2.51,
+    -0.655,
+    -0.97
    ],
    [
-    3.05,
-    -0.47,
-    -0.87
+    2.51,
+    -0.655,
+    -0.97
    ],
    [
-    -3.45,
-    -0.41,
-    -0.83
+    -2.68,
+    -0.63,
+    -0.96
    ],
    [
-    3.45,
-    -0.41,
-    -0.83
+    2.68,
+    -0.63,
+    -0.96
    ],
    [
-    -3.85,
-    -0.36,
-    -0.79
+    -2.85,
+    -0.605,
+    -0.95
    ],
    [
-    3.85,
-    -0.36,
-    -0.79
+    2.85,
+    -0.605,
+    -0.95
    ]
   ],
   "scarichi": [
    [
-    0.5,
-    -0.52,
-    -1.3
+    0.55,
+    -0.42,
+    -1.25
    ],
    [
-    -0.5,
-    -0.52,
-    -1.3
+    -0.55,
+    -0.42,
+    -1.25
    ]
   ],
   "luci": [
    [
     6.2,
-    0,
-    -0.1
+    -0.08,
+    -0.12
    ],
    [
     -6.2,
-    0,
-    -0.1
+    -0.08,
+    -0.12
    ],
    [
     0,
-    0.35,
+    0.5,
     6.95
    ]
   ],
   "carichi": [
    [
     0,
-    -0.65,
+    -0.72,
     0.1
    ],
    [
     1.2,
-    -0.78,
+    -0.86,
     0.2
    ],
    [
     -1.2,
-    -0.78,
+    -0.86,
     0.2
    ]
   ],
@@ -138,8 +138,8 @@
   "occhi": [
    [
     0,
-    1.03,
-    1.82
+    1.1,
+    1.65
    ]
   ],
   "eliche": [
@@ -151,17 +151,18 @@
   ]
  },
  "da_rifare": [
-  "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
-  "La scheda di volo è quella dell'F4U-1D; la livrea e la fusoliera sono quelle dell'F4U-1A del VF-17."
+  "I vani delle ruote non sono incavati.",
+  "La scheda di volo è quella dell'F4U-1D; livrea e fusoliera sono quelle dell'F4U-1A del VF-17."
  ],
- "carrello": "non modellato: vola sempre con le ruote dentro",
+ "carrello": "gambe che ruotano indietro; chiuse spariscono nell'ala, i portelli chiusi sono pelle liscia",
  "materiali": [
   "vernice",
-  "vetro"
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 54295,
-  "lontano": 2598
+  "vicino": 59459,
+  "lontano": 2746
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -173,6 +174,12 @@
     0.2
    ],
    "misura": 0.85
+  }
+ ],
+ "livree": [
+  {
+   "id": "vf17-1",
+   "nome": "VF-17 «Jolly Rogers», numero 1 del comandante Blackburn, Isole Salomone 1943-44"
   }
  ]
 }

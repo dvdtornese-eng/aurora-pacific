@@ -3,7 +3,7 @@
  "id": "op6-m2",
  "comandi_fermi": true,
  "vero": "Un gruppo di P-38 in volo per ore a pochi metri dal mare, in silenzio radio, il mattino del 18 aprile 1943.",
- "inventato": "I piloti e quello che pensano. Per farlo durare un minuto e mezzo si gioca solo l'ultimo tratto.",
+ "inventato": "I piloti e quello che pensano. Per farlo durare meno di un minuto si gioca solo l'ultimo tratto.",
  "inquadrature": [
   {"dura": 3.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [34, -6, -60], "a": [22, -8, -36], "guarda": [0, 0, 20], "fov": [46, 42], "mano": 0.3, "in_piedi": {"da": [18, -6, -74], "a": [12, -8, -48], "guarda": [0, 1, 20], "fov": [58, 54]}, "nota": "Il muso del capo che viene avanti a pelo d'acqua, le due travi dietro. Suono: due motori, l'acqua che corre, nessuna radio."},
   {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-7, 1.8, -7.5], "a": [-6, 1.6, -6.4], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-5.6, 2.2, -10], "a": [-4.8, 2, -8.6], "fov": [56, 52]}, "nota": "Chi vola, di profilo, sudato. Guarda il capo, non il mare. Suono: il ticchettio di un orologio da polso."},

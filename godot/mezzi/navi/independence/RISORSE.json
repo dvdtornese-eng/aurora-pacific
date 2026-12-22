@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei americana del 1942 fatta con Meshy sull'account di Davide il 18/12/2026; originale «portaerei-usa-1942.glb» nel ramo claude/meshy-grezzi-1812, 1,16 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Independence, plancia piccola fuori bordo, quattro fumaioli ricavati da quello dell'originale, ponte più corto dello scafo rifatto piatto, due ascensori mobili, riduzione. Il piano del ponte, le pareti dei due pozzi e i tre piani sotto plancia e fumaioli sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinta Measure 14 data dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}
