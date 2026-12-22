@@ -22,6 +22,21 @@ var _posa: Node3D = Node3D.new()
 var _dipinte: Array[Dictionary] = []                   # {mesh, superficie, originale, copie}
 var _faccette: PackedVector3Array = PackedVector3Array()
 
+## La posa (assetto, ingombro, punti, ombra) di un modello si calcola una volta sola: costa più di un secondo per aereo.
+static var _pose: Dictionary[String, Posa] = {}
+static var _lavori: Dictionary[String, int] = {}       # chiave -> lavoro in un altro filo
+static var _in_arrivo: Dictionary[String, Posa] = {}   # la posa che quel lavoro sta riempiendo
+
+
+class Posa:
+	var assetto: float = 0.0
+	var trasformata: Transform3D
+	var ingombro: AABB
+	var punti: PackedVector3Array
+	var ombra_img: Image
+	var ombra: ImageTexture
+	var ombra_rett: Vector4
+
 
 func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	scheda = s
@@ -35,8 +50,14 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	_veste("")
 	_posa.add_child(modello)
 	_carrello_giu(modello)
-	_leggi_maglie(modello)
-	_appoggia(imbardata)
+	var chiave: String = _chiave(s, imbardata)
+	_aspetta_lavoro(chiave)
+	_leggi_maglie(modello, not _pose.has(chiave))
+	if not _pose.has(chiave):
+		_pose[chiave] = Posa.new()
+		_appoggia(_faccette, imbardata, _pose[chiave])
+	_faccette = PackedVector3Array()
+	_metti_in_posa(_pose[chiave])
 	for v: Variant in s.grezza.get("livree", []):
 		if v is Dictionary and (v as Dictionary).has("id"):
 			livree.append(v as Dictionary)
@@ -69,8 +90,8 @@ static func _rispetto_a(n: Node3D, antenato: Node) -> Transform3D:
 	return t
 
 
-## vertici di ogni maglia vicina (non quelle da lontano) nelle coordinate del modello
-func _leggi_maglie(modello: Node3D) -> void:
+## le superfici dipinte e, se serve la posa, i vertici di ogni maglia vicina (non quelle da lontano) nelle coordinate del modello
+func _leggi_maglie(modello: Node3D, vertici_servono: bool) -> void:
 	for n: Node in modello.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = n as MeshInstance3D
 		if m.mesh == null or m.visibility_range_begin > 0.0:
@@ -84,15 +105,19 @@ func _leggi_maglie(modello: Node3D) -> void:
 		var t: Transform3D = _rispetto_a(m, _posa)
 		for i: int in m.mesh.get_surface_count():
 			superfici += 1
-			var arrays: Array = m.mesh.surface_get_arrays(i)
-			var vertici: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var indici: Variant = arrays[Mesh.ARRAY_INDEX]
-			var lista: PackedInt32Array = indici if indici != null else PackedInt32Array()
-			var quanti: int = lista.size() if not lista.is_empty() else vertici.size()
-			triangoli += quanti / 3
-			if not elica:   # l'elica in moto non tocca terra: non conta per l'appoggio
-				for k: int in quanti:
-					_faccette.append(t * vertici[lista[k] if not lista.is_empty() else k])
+			# quanti indici, senza leggere i vertici (lo sanno le maglie importate; per le altre si leggono)
+			var indici_n: int = m.mesh.call(&"surface_get_array_index_len", i) if m.mesh.has_method(&"surface_get_array_index_len") else 0
+			if indici_n == 0 or (vertici_servono and not elica):
+				var arrays: Array = m.mesh.surface_get_arrays(i)
+				var vertici: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var indici: Variant = arrays[Mesh.ARRAY_INDEX]
+				var lista: PackedInt32Array = indici if indici != null else PackedInt32Array()
+				var quanti: int = lista.size() if not lista.is_empty() else vertici.size()
+				indici_n = quanti
+				if vertici_servono and not elica:   # l'elica in moto non tocca terra: non conta per l'appoggio
+					for k: int in quanti:
+						_faccette.append(t * vertici[lista[k] if not lista.is_empty() else k])
+			triangoli += indici_n / 3
 			var mat: BaseMaterial3D = m.get_active_material(i) as BaseMaterial3D
 			if mat != null and mat.albedo_texture != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
 				_dipinte.append({"mesh": m, "superficie": i, "originale": mat, "copie": {}})
@@ -132,15 +157,59 @@ static func assetto_di_terra(vertici: PackedVector3Array) -> float:
 	return 0.0
 
 
-func _appoggia(imbardata: float) -> void:
-	assetto = assetto_di_terra(_faccette)
-	var giro: Basis = Basis(Vector3.UP, imbardata) * Basis(Vector3.RIGHT, assetto)
+# ---------------------------------------------------------------- posa
+
+static func _chiave(s: SchedaMezzo, imbardata: float) -> String:
+	return "%s|%.3f" % [s.scena, imbardata]
+
+
+static func posa_pronta(s: SchedaMezzo, imbardata: float) -> bool:
+	var chiave: String = _chiave(s, imbardata)
+	if _lavori.has(chiave) and WorkerThreadPool.is_task_completed(_lavori[chiave]):
+		_aspetta_lavoro(chiave)
+	return not _lavori.has(chiave)
+
+
+static func _aspetta_lavoro(chiave: String) -> void:
+	if _lavori.has(chiave):
+		WorkerThreadPool.wait_for_task_completion(_lavori[chiave])
+		_lavori.erase(chiave)
+		_pose[chiave] = _in_arrivo[chiave]
+		_in_arrivo.erase(chiave)
+
+
+## calcola la posa in un altro filo, così l'attesa intanto si muove. `dove` ospita per un attimo il modello da leggere
+static func prepara_posa(dove: Node, s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
+	var chiave: String = _chiave(s, imbardata)
+	if _pose.has(chiave) or _lavori.has(chiave):
+		return
+	var a: AereoHangar = AereoHangar.new()
+	a.scheda = s
+	a.visible = false
+	a.add_child(a._posa)
+	dove.add_child(a)
+	var modello: Node3D = scena.instantiate() as Node3D
+	a._modello = modello
+	a._veste("")   # come in `prepara`: vestito decide quali maglie sono quelle vicine
+	a._posa.add_child(modello)
+	a._carrello_giu(modello)
+	a._leggi_maglie(modello, true)
+	var faccette: PackedVector3Array = a._faccette
+	a.free()
+	var p: Posa = Posa.new()
+	_in_arrivo[chiave] = p
+	_lavori[chiave] = WorkerThreadPool.add_task(func() -> void: _appoggia(faccette, imbardata, p))
+
+
+static func _appoggia(faccette: PackedVector3Array, imbardata: float, posa: Posa) -> void:
+	posa.assetto = assetto_di_terra(faccette)
+	var giro: Basis = Basis(Vector3.UP, imbardata) * Basis(Vector3.RIGHT, posa.assetto)
 	var basso: float = INF
 	var vertici: PackedVector3Array = PackedVector3Array()
-	vertici.resize(_faccette.size())
+	vertici.resize(faccette.size())
 	var scatola: AABB
-	for i: int in _faccette.size():
-		var v: Vector3 = giro * _faccette[i]
+	for i: int in faccette.size():
+		var v: Vector3 = giro * faccette[i]
 		vertici[i] = v
 		basso = minf(basso, v.y)
 		if i == 0:
@@ -148,17 +217,26 @@ func _appoggia(imbardata: float) -> void:
 		scatola = scatola.expand(v)
 	# il centro della sagoma va sul centro della pedana, le ruote sul pavimento
 	var sposta: Vector3 = -Vector3(scatola.get_center().x, basso, scatola.get_center().z)
-	_posa.transform = Transform3D(giro, sposta)
+	posa.trasformata = Transform3D(giro, sposta)
 	for i: int in vertici.size():
 		vertici[i] += sposta
-	_faccette = vertici
-	ingombro = AABB(scatola.position + sposta, scatola.size)
-	_cerca_estremi()
-	_cuoci_ombra()
-	_faccette = PackedVector3Array()
+	posa.ingombro = AABB(scatola.position + sposta, scatola.size)
+	posa.punti = _cerca_estremi(vertici)
+	_cuoci_ombra(vertici, posa)
 
 
-func _cerca_estremi() -> void:
+func _metti_in_posa(p: Posa) -> void:
+	assetto = p.assetto
+	_posa.transform = p.trasformata
+	ingombro = p.ingombro
+	punti = p.punti
+	if p.ombra == null:
+		p.ombra = ImageTexture.create_from_image(p.ombra_img)
+	ombra = p.ombra
+	ombra_rett = p.ombra_rett
+
+
+static func _cerca_estremi(vertici: PackedVector3Array) -> PackedVector3Array:
 	var direzioni: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.FORWARD, Vector3.BACK]
 	for i: int in 90:   # spirale di Fibonacci: direzioni ben sparse sulla sfera
 		var y: float = 1.0 - 2.0 * (float(i) + 0.5) / 90.0
@@ -168,29 +246,31 @@ func _cerca_estremi() -> void:
 	var migliori: PackedFloat32Array = PackedFloat32Array()
 	migliori.resize(direzioni.size())
 	migliori.fill(-INF)
-	punti.resize(direzioni.size())
-	for v: Vector3 in _faccette:
+	var estremi: PackedVector3Array = PackedVector3Array()
+	estremi.resize(direzioni.size())
+	for v: Vector3 in vertici:
 		for i: int in direzioni.size():
 			var k: float = v.dot(direzioni[i])
 			if k > migliori[i]:
 				migliori[i] = k
-				punti[i] = v
+				estremi[i] = v
+	return estremi
 
 
-## L'ombra di contatto: i triangoli schiacciati sul pavimento (più scuri quanto più vicini), poi sfumati. Si calcola una volta.
-func _cuoci_ombra() -> void:
-	var meta: Vector2 = Vector2(ingombro.size.x, ingombro.size.z) * 0.62
-	var centro: Vector2 = Vector2(ingombro.get_center().x, ingombro.get_center().z)
-	ombra_rett = Vector4(centro.x, centro.y, meta.x, meta.y)
+## L'ombra di contatto: i triangoli schiacciati sul pavimento (più scuri quanto più vicini), poi sfumati.
+static func _cuoci_ombra(faccette: PackedVector3Array, posa: Posa) -> void:
+	var meta: Vector2 = Vector2(posa.ingombro.size.x, posa.ingombro.size.z) * 0.62
+	var centro: Vector2 = Vector2(posa.ingombro.get_center().x, posa.ingombro.get_center().z)
+	posa.ombra_rett = Vector4(centro.x, centro.y, meta.x, meta.y)
 	var n: int = OMBRA_PX
 	var buio: PackedFloat32Array = PackedFloat32Array()
 	buio.resize(n * n)
 	var scala: Vector2 = Vector2(n, n) / (meta * 2.0)
 	var origine: Vector2 = centro - meta
-	for t: int in _faccette.size() / 3:
-		var a: Vector3 = _faccette[t * 3]
-		var b: Vector3 = _faccette[t * 3 + 1]
-		var c: Vector3 = _faccette[t * 3 + 2]
+	for t: int in faccette.size() / 3:
+		var a: Vector3 = faccette[t * 3]
+		var b: Vector3 = faccette[t * 3 + 1]
+		var c: Vector3 = faccette[t * 3 + 2]
 		var pa: Vector2 = (Vector2(a.x, a.z) - origine) * scala
 		var pb: Vector2 = (Vector2(b.x, b.z) - origine) * scala
 		var pc: Vector2 = (Vector2(c.x, c.z) - origine) * scala
@@ -219,7 +299,7 @@ func _cuoci_ombra() -> void:
 		byte[i] = int(clampf(buio[i], 0.0, 1.0) * 255.0)
 	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_L8, byte)
 	img.generate_mipmaps()
-	ombra = ImageTexture.create_from_image(img)
+	posa.ombra_img = img
 
 
 static func _sfuma(v: PackedFloat32Array, n: int, passo: int) -> PackedFloat32Array:
