@@ -18,6 +18,7 @@ const RESTA: float = 55.0                ## s che la scia di un siluro si vede
 const LARGA: Vector2 = Vector2(2.2, 7.5) ## m, alla nascita e alla fine
 const TAGLIO: float = 20.0               ## m di scia dietro un periscopio
 const LARGO_TAGLIO: Vector2 = Vector2(0.45, 1.8)
+const MAI: float = 262144.0              ## s: non ancora finita (una potenza di due: resta intera a 16 bit)
 const FERMO: float = 0.4                 ## m/s: sotto, un periscopio non taglia niente
 
 class Scia:
@@ -52,7 +53,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.renderer != &"forward_plus"
 	_prepara(POSTI_TELEFONO if telefono else POSTI_PC, TRATTI_TELEFONO if telefono else TRATTI_PC)
 
 
@@ -134,14 +135,21 @@ func fotogramma() -> void:
 
 func _ferma(s: Scia) -> void:
 	s.finita = Mondo.tempo
-	_mm.set_instance_custom_data(s.posto, Color(s.nata, s.finita, 0.0, 0.0))
+	_mm.set_instance_custom_data(s.posto, ore(s.nata, s.finita))
 
 
 func _scrivi(i: int, da: Vector3, verso: Vector3, v: float, ritardo: float, larga: Vector2, resta: float, bianca: float, nata: float, finita: float) -> void:
 	var seme: float = fposmod(da.x * 0.0137 + da.z * 0.0291, 1.0) if ritardo > 0.0 else 0.31
 	_mm.set_instance_transform(i, Transform3D(Vector3(verso.x, verso.z, v), Vector3(ritardo, larga.x, larga.y), Vector3(resta, bianca, seme), da))
-	_mm.set_instance_custom_data(i, Color(nata, minf(finita, 1.0e9), 0.0, 0.0))
+	_mm.set_instance_custom_data(i, ore(nata, finita))
 	_nodo.visible = true
+
+
+## i dati liberi di una scia: quando parte e quando finisce
+static func ore(nata: float, finita: float) -> Color:
+	var a: Vector2 = SediciBit.ora(nata)
+	var b: Vector2 = SediciBit.ora(minf(finita, MAI))
+	return Color(a.x, a.y, b.x, b.y)
 
 
 func _togli(i: int) -> void:

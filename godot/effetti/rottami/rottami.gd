@@ -54,6 +54,15 @@ class Volo:
 	var pezzi: int
 	var insieme: bool
 
+	# i numeri di uno scoppio come li legge rottami.gdshader: a 16 bit restano esatti (sedici_bit.gd)
+	func colore() -> Color:
+		var ora: Vector2 = SediciBit.ora(nato)
+		return Color(ora.x, ora.y, pezzi & ((1 << PRIMI) - 1), pezzi >> PRIMI)
+
+	func liberi() -> Color:
+		var caso: float = seme * 32.0 + roundf(spinta * 20.0)
+		return Color(vel.x, vel.y, vel.z, -caso if insieme else caso)
+
 var posti: int = POSTI_PC
 var telefono: bool = false
 var _tipi: Dictionary[String, Tipo] = {}
@@ -62,7 +71,7 @@ var _prossimo: int = 1
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	telefono = p.renderer == &"mobile"
+	telefono = p.renderer != &"forward_plus"
 	posti = POSTI_TELEFONO if telefono else POSTI_PC
 	for t: Tipo in _tipi.values():
 		t.nodo.queue_free()
@@ -95,8 +104,16 @@ func tipo_di(v: VistaMezzo) -> Tipo:
 	return _tipi[chiave]
 
 
+## la maglia tagliata giusta per il dispositivo, o l'unica che c'è: il pacchetto per il browser porta solo quelle leggere
+static func via_maglia(id: StringName, leggera: bool, esiste: Callable) -> String:
+	var vie: PackedStringArray = [MAGLIE % [id, "_telefono"], MAGLIE % [id, ""]]
+	if not leggera:
+		vie.reverse()
+	return vie[0] if esiste.call(vie[0]) else vie[1]
+
+
 func _carica(v: VistaMezzo) -> Tipo:
-	var via: String = MAGLIE % [v.scheda.id, "_telefono" if telefono else ""]
+	var via: String = via_maglia(v.scheda.id, telefono, ResourceLoader.exists)
 	var corpo: MeshInstance3D = v.find_child("Corpo", true, false) as MeshInstance3D
 	if not ResourceLoader.exists(via) or corpo == null:
 		push_warning("Rottami: «%s» non è stato tagliato (strumenti/effetti/frantuma.gd)" % v.scheda.id)
@@ -183,8 +200,8 @@ func _vola(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int, spin
 	w.nato = Mondo.tempo
 	w.posa = Transform3D(posa.basis.orthonormalized(), posa.origin)
 	w.vel = vel
-	w.seme = absi(seme) % 2000
-	w.spinta = spinta
+	w.seme = 1 + absi(seme) % 63          # con la spinta deve stare in 11 bit; mai zero, il segno dice se volano insieme
+	w.spinta = clampf(roundf(spinta * 20.0), 0.0, 31.0) / 20.0
 	w.pezzi = pezzi
 	w.insieme = insieme
 	var id: int = _prossimo
@@ -192,9 +209,8 @@ func _vola(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int, spin
 	_voli[id] = w
 	t.chi[posto] = id
 	t.mm.set_instance_transform(posto, w.posa)
-	t.mm.set_instance_custom_data(posto, Color(vel.x, vel.y, vel.z, w.nato))
-	var primi: int = (1 << PRIMI) - 1
-	t.mm.set_instance_color(posto, Color(w.seme, -spinta if insieme else spinta, pezzi & primi, pezzi >> PRIMI))
+	t.mm.set_instance_custom_data(posto, w.liberi())
+	t.mm.set_instance_color(posto, w.colore())
 	t.mm.visible_instance_count = maxi(t.mm.visible_instance_count, posto + 1)
 	t.nodo.visible = true
 	_scatola(t)

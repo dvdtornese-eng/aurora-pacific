@@ -52,7 +52,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_telefono = p.renderer == &"mobile"
+	_telefono = p.renderer != &"forward_plus"
 	_densita = p.particelle_densita
 	_quanti = POSTI_TELEFONO if _telefono else POSTI_PC
 	_materiali.clear()
@@ -119,7 +119,7 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	_caso.seed = hash([nome, roundi(pos.x * 8.0), roundi(pos.y * 8.0), roundi(pos.z * 8.0), roundi(Mondo.tempo * 60.0)])
 	var n: int = 0
 	var distanza: float = _distanza(pos)
-	for s: Dictionary in _ricette[nome]:
+	for s: Dictionary in _in_ordine(_ricette[nome], RenderingServer.get_current_rendering_method() == "gl_compatibility"):
 		n = _riempi(s, n, pos, scala, verso, vel, suolo, distanza, Mondo.tempo - gia_da, PARTICELLE)
 	RenderingServer.multimesh_set_buffer(p.mm.get_rid(), _dati)
 	p.mm.visible_instance_count = n
@@ -205,7 +205,7 @@ func sbuffo(rid: RID, posto: int, strato: int, pos: Vector3, vel: Vector3, nato:
 	RenderingServer.multimesh_instance_set_transform(rid, posto, Transform3D(pos, vel,
 		Vector3(_fra(s["r0"]) * scala, _fra(s["r1"]) * scala, _fra(s["vita"])), Vector3(nato, _fra(s["angolo"]), _fra(s["giro"]))))
 	RenderingServer.multimesh_instance_set_color(rid, posto, Color(t.r, t.g, t.b, float(s["opacita"]) * opacita))
-	RenderingServer.multimesh_instance_set_custom_data(rid, posto, Color(strato, seme, 1.0, 0.0))
+	RenderingServer.multimesh_instance_set_custom_data(rid, posto, Color(strato * 64.0, seme, 1.0, 0.0))
 
 
 ## un disegno solo per `copie` esemplari di una ricetta di RicetteScoppi.LUNGHE: lo riempie Colonne con `righe`
@@ -315,7 +315,7 @@ func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, 
 		_dati[o + 13] = t.g
 		_dati[o + 14] = t.b
 		_dati[o + 15] = s["opacita"]
-		_dati[o + 16] = float(s["indice"]) + 0.01 * disegno
+		_dati[o + 16] = float(s["indice"]) * 64.0 + disegno
 		_dati[o + 17] = _caso.randf() if salva <= 1 else float(della_salva[2])
 		_dati[o + 18] = 1.0
 		_dati[o + 19] = suolo
@@ -406,6 +406,14 @@ const _BASE: Dictionary = {
 
 
 # riempie i valori non detti e prepara ciò che serve a scrivere in fretta
+# nel browser la luce non si somma, copre: l'alone largo davanti alla palla di fuoco le spegnerebbe il cuore, quindi lì sta dietro
+static func _in_ordine(strati: Array, browser: bool) -> Array:
+	if not browser:
+		return strati
+	var alone: Callable = func(s: Dictionary) -> bool: return (s["celle"] as Array).has(RicetteScoppi.BAGLIORE)
+	return strati.filter(alone) + strati.filter(func(s: Dictionary) -> bool: return not alone.call(s))
+
+
 func _completa(strati: Array, fogli: Array) -> Array:
 	var tutti: Array = []
 	for grezzo: Dictionary in strati:

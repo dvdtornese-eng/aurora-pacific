@@ -43,6 +43,7 @@ const SEGMENTI_ALTI: int = 4096
 const SEGMENTI_MOBILE: int = 3072
 const TAGLI: int = 3                 # pezzi per tratto (curva morbida)
 const BUCO: float = 0.3              # senza chiamate per tanto (s) la scia è finita
+const CAPI: float = 4194304.0        # 2^22: sopra forza e larghezza, che insieme ne occupano 22
 const COS_PIEGA: float = 0.984       # circa 10 gradi: oltre si chiude il tratto
 
 class Scia:
@@ -67,6 +68,17 @@ class Scia:
 	var b_s: float
 	var b_c: float
 	var curva: Vector3   # quanto e verso dove gira, adesso (1/m)
+
+	# i numeri di un tratto come li legge nastri.gdshader. Quelli che vogliono tante cifre stanno nella posa, a 32 bit; colore e dati
+	# liberi nel browser ne hanno 16 (sedici_bit.gd)
+	func posa() -> Transform3D:
+		return Transform3D(a_p, Vector3(SediciBit.ora_tonda(a_t), b_s, a_c), b_p, Vector3(b_k, a_k + CAPI * (int(inizio) + 2 * int(fine)), b_c))
+
+	func colore() -> Color:
+		return Color(a_v.x, a_v.y, a_v.z, SediciBit.ora_tonda(b_t) - SediciBit.ora_tonda(a_t))
+
+	func liberi() -> Color:
+		return Color(b_v.x, b_v.y, b_v.z, stile + seme)
 
 var _indice: Dictionary[StringName, int] = {}
 var _scie: Dictionary[int, Scia] = {}
@@ -97,7 +109,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var posti: int = SEGMENTI_MOBILE if p.renderer == &"mobile" else SEGMENTI_ALTI
+	var posti: int = SEGMENTI_MOBILE if p.renderer != &"forward_plus" else SEGMENTI_ALTI
 	_passo_k = 1.0 / sqrt(clampf(p.particelle_densita, 0.35, 1.0))
 	if posti != _posti:
 		_posti = posti
@@ -160,7 +172,7 @@ func punto(chi: int, stile: StringName, pos: Vector3, forza: float = 1.0, largo:
 	var riga: Dictionary = STILI[st]
 	# metri di scia dal capo vecchio (lo shader rifà lo stesso conto al contrario); chi sta fermo (un relitto che brucia)
 	# avanza con la salita, così il rumore scorre lo stesso
-	s.b_s = s.a_s + s.a_p.distance_to(s.b_p) + float(riga["sale"]) * (s.b_t - s.a_t) * 0.6
+	s.b_s = s.a_s + s.a_p.distance_to(s.b_p) + float(riga["sale"]) * (SediciBit.ora_tonda(s.b_t) - SediciBit.ora_tonda(s.a_t)) * 0.6
 	_scrivi(s)
 	var piega: bool = s.b_s - s.a_s > 1.0 and s.a_v.dot(v) < COS_PIEGA * s.a_v.length() * v.length()
 	s.chiuso = piega or s.b_s - s.a_s >= float(riga["passo"]) * _passo_k or s.b_t - s.a_t >= float(riga["tempo"])
@@ -192,12 +204,6 @@ func tratti() -> int:
 	return _usati
 
 
-## i dati grezzi di un tratto (per le prove): [Transform3D, Color dei tempi e delle forze, Color di metri e stile]
-func dati_tratto(i: int) -> Array:
-	return [RenderingServer.multimesh_instance_get_transform(_rid, i), RenderingServer.multimesh_instance_get_color(_rid, i),
-		RenderingServer.multimesh_instance_get_custom_data(_rid, i)]
-
-
 func _process(_delta: float) -> void:
 	# chi non chiama più da un po' si chiude da solo, con la testa sfumata
 	var t: float = Mondo.tempo
@@ -215,7 +221,7 @@ func _nuova(chiave: int, st: int, pos: Vector3, t: float, forza: float, largo: f
 	_nate += 1
 	s.chiave = chiave
 	s.stile = st
-	s.seme = fposmod(float(_nate) * 0.6180339887, 1.0) * 0.99
+	s.seme = floorf(fposmod(float(_nate) * 0.6180339887, 1.0) * 64.0) / 64.0
 	s.posto = -1
 	s.chiuso = false
 	s.inizio = true
@@ -259,9 +265,9 @@ func _posto() -> int:
 
 func _scrivi(s: Scia) -> void:
 	# tre scritture da pochi numeri: Godot ricarica sulla scheda solo il blocco toccato, non tutto
-	RenderingServer.multimesh_instance_set_transform(_rid, s.posto, Transform3D(s.a_p, s.a_v, s.b_p, s.b_v))
-	RenderingServer.multimesh_instance_set_color(_rid, s.posto, Color(s.a_t, s.b_t, s.a_k, s.b_k))
-	RenderingServer.multimesh_instance_set_custom_data(_rid, s.posto, Color(s.b_s, s.a_c, float(s.stile + 16 * (int(s.inizio) + 2 * int(s.fine))) + s.seme, s.b_c))
+	RenderingServer.multimesh_instance_set_transform(_rid, s.posto, s.posa())
+	RenderingServer.multimesh_instance_set_color(_rid, s.posto, s.colore())
+	RenderingServer.multimesh_instance_set_custom_data(_rid, s.posto, s.liberi())
 
 
 # forza (0..1) e larghezza (0..16) in un numero solo, intero esatto anche in un float
