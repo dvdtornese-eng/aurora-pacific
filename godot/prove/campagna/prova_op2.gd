@@ -168,6 +168,21 @@ func prova_due_portaerei_forse() -> void:
 	_si_vince_e_si_perde(&"op2-s1")
 
 
+## mentre la radio ordina di abbattere il ricognitore la Yorktown non è segnata: il segno ambra a schermo portava a casa, l'idrovolante
+## restava solo una freccia e il pollice non lo attaccava mai (due minuti senza un nemico, obiettivo fallito, 22/12). Preso o scappato, torna
+func prova_durante_la_caccia_al_ricognitore_il_segno_non_porta_a_casa() -> void:
+	var b: Battaglia = Battaglia.new()
+	var dati: Dictionary = Campagna.missione(&"op2-s1").duplicate(true)
+	b.prepara(dati, 1)
+	b.passo(ComandiVolo.new())
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["rapporto"] = 0
+	var yorktown: int = b.per_nave[&"yorktown"].id
+	for passo: Array in [["ricevuto", true], ["aereo", false], ["cerca_noi", false], ["preso", true]]:
+		b.storia.scattati[StringName(passo[0])] = b.secondi()
+		uguale(o.segnati(b, dati, false).has(yorktown), passo[1], "dopo «%s» la Yorktown %s segnata" % [passo[0], "è" if passo[1] else "non è"])
+
+
 ## sul ponte si passa bassi e piano: troppo veloci il foglio finisce in mare, e bisogna rifare il giro
 func prova_il_foglio_cade_solo_se_si_va_piano() -> void:
 	for veloce: bool in [true, false]:

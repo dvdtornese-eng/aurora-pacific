@@ -53,7 +53,7 @@
    "segna": [
     { "cosa": "a", "fino": "via_a", "col_carico": true },
     { "cosa": "a", "dopo": "via_a", "attesa_s": 9, "fino": "passato", "col_carico": true },
-    { "cosa": "isolotto", "dopo": "passato", "attesa_s": 4, "fino": "via_isolotto", "col_carico": true },
+    { "cosa": "isolotto", "dopo": "passato", "attesa_s": 4, "fino": "via_isolotto" },
     { "cosa": "b", "dopo": "oltre_isolotto", "fino": "via_b", "col_carico": true },
     { "cosa": "b", "dopo": "via_b", "attesa_s": 9, "fino": "oltre_b", "col_carico": true },
     { "cosa": "c", "dopo": "oltre_b", "attesa_s": 5, "fino": "via_c", "col_carico": true },
@@ -80,7 +80,7 @@
      { "tipo": "dopo", "innesco": "finite", "secondi": 2 },
      { "tipo": "dopo", "innesco": "basta", "secondi": 0 } ] } ] } },
   { "id": "quale", "genere": "dinamico", "testo": "op7-s2.obiettivo.quale",
-   "segna": [ { "cosa": "isolotto", "fino": "via_isolotto", "col_carico": true } ],
+   "segna": [ { "cosa": "isolotto", "fino": "via_isolotto" } ],
    "quando": { "tipo": "dopo", "innesco": "altra_eco", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "e_un_isolotto", "secondi": 0 },
    "fallisce": { "tipo": "bersagli", "elenco": ["isolotto"], "in_piedi": { "al_massimo": 0 } } }
