@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la Independence parla a 1,2 secondi, il capo a 6,5, il Tre a 12 (inneschi della missione), così si sentono anche se il filmato si salta. Si vedono prima i Corsair, poi le tre portaerei tutte insieme, poi i tre gruppi: è la domanda della missione, tre navi e tre gruppi. Numeri di ripresa da rifinire guardandola.",
+ "id": "op6-m4",
+ "comandi_fermi": true,
+ "vero": "I Corsair del VF-17, di base a terra, sopra Essex, Bunker Hill e Independence l'11 novembre 1943, mentre i loro aerei erano su Rabaul.",
+ "inventato": "Questa sezione di tre Corsair, le parole alla radio, le posizioni delle navi, un gruppo di picchiatori per ogni portaerei.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [26, 7, 30], "a": [20, 5, 24], "guarda": [-10, -3, -30], "fov": [50, 46], "mano": 0.2, "in_piedi": {"da": [14, 11, 42], "a": [11, 8, 35], "guarda": [-5, -4, -30], "fov": [62, 58]}, "nota": "Tre Corsair in quota, nel sole del pomeriggio, sul mare vuoto. Suono: motori regolari, la voce della Independence."},
+  {"dura": 3.6, "camera": "legata", "chi": "nave_2", "assetto": "rotta", "da": [-420, 330, 520], "a": [-370, 290, 440], "guarda": [700, 0, -500], "fov": [52, 48], "mano": 0.1, "in_piedi": {"da": [-300, 460, 640], "a": [-260, 400, 560], "guarda": [450, 0, -500], "fov": [64, 60]}, "nota": "Le tre portaerei nella stessa inquadratura: la Bunker Hill vicina, la Essex davanti, la Independence più in là. Suono: vento, macchine, un motore che si scalda sul ponte."},
+  {"dura": 3.2, "camera": "legata", "chi": "nemico_4", "assetto": "rotta", "da": [55, 16, -95], "a": [46, 12, -78], "guarda": [-20, 0, 40], "fov": [46, 43], "mano": 0.15, "in_piedi": {"da": [34, 22, -120], "a": [28, 18, -100], "guarda": [-10, 4, 40], "fov": [60, 56]}, "nota": "I picchiatori di fronte, le ruote fisse sotto le ali, tre e poi altri tre dietro. Suono: motori diversi, più bassi."},
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.6, 2.9, 15], "guarda": [0, -0.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.2, 3.9, 19], "guarda": [0, -1.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore. La camera si ferma dove comincia il gioco. Suono: una nota tenuta, bassa."}
+ ]
+}

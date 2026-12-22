@@ -1,0 +1,2351 @@
+{
+ "id": "b29",
+ "nome": "Boeing B-29 Superfortress",
+ "origine": {
+  "file": "boeing-b-29-superfortress_aperto.glb",
+  "pagina": "https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c",
+  "muso": "-y",
+  "apertura": 43.04,
+  "beccheggio": 0,
+  "centro": [
+   0,
+   2.5,
+   -4.47
+  ]
+ },
+ "misure_vere": {
+  "apertura": 43.05,
+  "lunghezza": 30.18,
+  "sporge": 0.3
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.5,
+    0.52,
+    0.54
+   ],
+   "ruvido": 0.45
+  },
+  "vano": {
+   "colore": [
+    0.36,
+    0.42,
+    0.32
+   ],
+   "ruvido": 0.6
+  },
+  "sotto": {
+   "colore": [
+    0.2,
+    0.22,
+    0.24
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "innesti": [
+  {
+   "file": "north-american-b-25-mitchell_aperto.glb",
+   "nome": "cabina",
+   "origine": {
+    "muso": "-y",
+    "apertura": 20.6,
+    "beccheggio": 0,
+    "centro": [
+     0,
+     2.14,
+     -1.68
+    ]
+   },
+   "nota": "pavimento, cruscotto e due sedili del B-25 dello stesso autore dietro il muso di vetro: si scorta da vicino e il vuoto si vedrebbe",
+   "pezzi": [
+    {
+     "scatola": [
+      [
+       -0.62,
+       0.62
+      ],
+      [
+       0.1,
+       0.95
+      ],
+      [
+       -4.05,
+       -2.2
+      ]
+     ],
+     "facce": [
+      12,
+      12
+     ],
+     "materiale": "PaletteMaterial001"
+    },
+    {
+     "scatola": [
+      [
+       -0.6,
+       0.6
+      ],
+      [
+       0.15,
+       1.0
+      ],
+      [
+       -4.05,
+       -2.7
+      ]
+     ],
+     "facce": [
+      64,
+      108
+     ],
+     "materiale": "PaletteMaterial001"
+    }
+   ],
+   "volte": [
+    {
+     "scala": [
+      0.95,
+      1,
+      1
+     ],
+     "sposta": [
+      0,
+      -0.76,
+      -5.5
+     ]
+    }
+   ]
+  }
+ ],
+ "pezzi": [
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     11.9,
+     15.3
+    ],
+    [
+     0.5,
+     0.9
+    ],
+    [
+     -0.03,
+     1.82
+    ]
+   ],
+   "nota": "insegne del dopoguerra sull'ala, con la striscia rossa nelle barre",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.64,
+     1.35
+    ],
+    [
+     -0.17,
+     1.25
+    ],
+    [
+     8.25,
+     10.89
+    ]
+   ],
+   "nota": "insegne del dopoguerra sui fianchi",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     1.14,
+     1.32
+    ],
+    [
+     0.67,
+     0.9
+    ],
+    [
+     -5.83,
+     -2.23
+    ]
+   ],
+   "nota": "scritta UNITED STATES AIR FORCE: l'aeronautica nasce nel 1947",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.94,
+     1.43
+    ],
+    [
+     -0.55,
+     0.45
+    ],
+    [
+     -9.78,
+     -7.83
+    ]
+   ],
+   "nota": "disegno «It's Hawg Wild», aereo del museo di Duxford",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    1,
+    9000
+   ],
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.0,
+     0.18
+    ],
+    [
+     2.1,
+     5.02
+    ],
+    [
+     14.97,
+     17.92
+    ]
+   ],
+   "nota": "lettera, quadrato e numero sulla deriva",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.18,
+     0.21
+    ],
+    [
+     1.78,
+     2.12
+    ],
+    [
+     13.07,
+     14.37
+    ]
+   ],
+   "nota": "numeri di serie sulla deriva",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.24,
+     0.51
+    ],
+    [
+     0.94,
+     1.28
+    ],
+    [
+     18.12,
+     19.12
+    ]
+   ],
+   "nota": "targhette in coda",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.32,
+     0.36
+    ],
+    [
+     -1.6,
+     -1.39
+    ],
+    [
+     -9.21,
+     -8.83
+    ]
+   ],
+   "nota": "numero 748 sui portelli del ruotino",
+   "materiale": "PaletteMaterial001",
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -1.12,
+     1.12
+    ],
+    [
+     -0.53,
+     -0.47
+    ],
+    [
+     -10.5,
+     -7.86
+    ]
+   ],
+   "facce": [
+    12,
+    12
+   ],
+   "nota": "lastra piatta che attraversa il muso e sporge dai fianchi"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     1.0,
+     6.7
+    ],
+    [
+     -5.53,
+     18.47
+    ]
+   ],
+   "facce": [
+    40,
+    40
+   ],
+   "nota": "filo d'antenna lungo 20 metri: a distanza trema"
+  },
+  {
+   "gruppo": "vetro",
+   "scatola": [
+    [
+     -1.7,
+     1.7
+    ],
+    [
+     -1.5,
+     1.8
+    ],
+    [
+     -10.93,
+     19.87
+    ]
+   ],
+   "nodo": "Vetro",
+   "materiale": "^PaletteMaterial002"
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -1.2,
+     1.2
+    ],
+    [
+     -1.3,
+     1.1
+    ],
+    [
+     -10.13,
+     -7.03
+    ]
+   ],
+   "materiale": "^cabina"
+  },
+  {
+   "gruppo": "eliche",
+   "scatola": [
+    [
+     1.7,
+     6.8
+    ],
+    [
+     -2.3,
+     2.8
+    ],
+    [
+     -4.53,
+     -4.29
+    ]
+   ],
+   "nodo": "Elica",
+   "lati": "2",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    3500,
+    3700
+   ],
+   "ribalta": 4.27
+  },
+  {
+   "gruppo": "ogive",
+   "scatola": [
+    [
+     3.9,
+     4.7
+    ],
+    [
+     -0.2,
+     0.6
+    ],
+    [
+     -4.93,
+     -3.93
+    ]
+   ],
+   "nodo": "Elica",
+   "lati": "2",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    40,
+    330
+   ],
+   "colore": "#6B6E70",
+   "ruvido": 0.35
+  },
+  {
+   "gruppo": "eliche_fuori",
+   "scatola": [
+    [
+     6.85,
+     12.0
+    ],
+    [
+     -1.9,
+     3.2
+    ],
+    [
+     -4.19,
+     -3.93
+    ]
+   ],
+   "nodo": "Elica_3",
+   "lati": "2",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    3500,
+    3700
+   ],
+   "ribalta": 9.42
+  },
+  {
+   "gruppo": "ogive_fuori",
+   "scatola": [
+    [
+     9.0,
+     9.85
+    ],
+    [
+     0.3,
+     1.0
+    ],
+    [
+     -4.53,
+     -3.63
+    ]
+   ],
+   "nodo": "Elica_3",
+   "lati": "2",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    40,
+    330
+   ],
+   "colore": "#6B6E70",
+   "ruvido": 0.35
+  },
+  {
+   "gruppo": "cofani",
+   "scatola": [
+    [
+     3.4,
+     10.3
+    ],
+    [
+     -1.1,
+     1.5
+    ],
+    [
+     -4.13,
+     -0.13
+    ]
+   ],
+   "materiale": "nac_paint",
+   "facce": [
+    4424,
+    4424
+   ],
+   "lati": ""
+  },
+  {
+   "gruppo": "gondole",
+   "scatola": [
+    [
+     3.4,
+     10.3
+    ],
+    [
+     -1.1,
+     1.5
+    ],
+    [
+     -2.03,
+     4.07
+    ]
+   ],
+   "materiale": "nac_paint",
+   "lati": ""
+  },
+  {
+   "gruppo": "motori",
+   "scatola": [
+    [
+     3.4,
+     10.3
+    ],
+    [
+     -1.1,
+     1.5
+    ],
+    [
+     -4.13,
+     -1.93
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    180,
+    920
+   ],
+   "lati": ""
+  },
+  {
+   "gruppo": "alettoni",
+   "scatola": [
+    [
+     13.3,
+     20.8
+    ],
+    [
+     0.6,
+     1.7
+    ],
+    [
+     1.77,
+     2.97
+    ]
+   ],
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "b29_paint",
+   "facce": [
+    2352,
+    2352
+   ]
+  },
+  {
+   "gruppo": "flap",
+   "scatola": [
+    [
+     1.5,
+     13.35
+    ],
+    [
+     -0.6,
+     1.1
+    ],
+    [
+     1.67,
+     3.47
+    ]
+   ],
+   "nodo": "Flap",
+   "lati": "dx",
+   "materiale": "b29_paint",
+   "facce": [
+    3942,
+    3942
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "scatola": [
+    [
+     0.6,
+     5.9
+    ],
+    [
+     0.9,
+     1.45
+    ],
+    [
+     16.47,
+     18.07
+    ]
+   ],
+   "nodo": "Equilibratore",
+   "materiale": "b29_paint",
+   "facce": [
+    2433,
+    2433
+   ],
+   "lati": ""
+  },
+  {
+   "gruppo": "timone",
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     1.8,
+     6.0
+    ],
+    [
+     16.47,
+     18.87
+    ]
+   ],
+   "nodo": "Timone",
+   "materiale": "b29_paint",
+   "facce": [
+    3526,
+    3526
+   ]
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     3.6,
+     4.95
+    ],
+    [
+     -0.75,
+     -0.67
+    ],
+    [
+     -1.03,
+     2.17
+    ]
+   ],
+   "facce": [
+    12,
+    14
+   ],
+   "lati": "",
+   "nota": "rettangolo scuro del vano principale: qui i portelli sono chiusi in volo"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.33,
+     0.33
+    ],
+    [
+     -1.4,
+     -1.32
+    ],
+    [
+     -9.73,
+     -6.93
+    ]
+   ],
+   "facce": [
+    12,
+    14
+   ],
+   "nota": "rettangolo scuro del vano del ruotino"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     3.55,
+     5.0
+    ],
+    [
+     -1.3,
+     -0.7
+    ],
+    [
+     -0.83,
+     2.07
+    ]
+   ],
+   "facce": [
+    12,
+    12
+   ],
+   "lati": "",
+   "nota": "portelli principali, quattro lastre: in volo spariscono nella gondola, che nell'originale è già chiusa"
+  },
+  {
+   "gruppo": "portelli_muso",
+   "scatola": [
+    [
+     0.2,
+     0.45
+    ],
+    [
+     -2.02,
+     -1.0
+    ],
+    [
+     -9.68,
+     -6.93
+    ]
+   ],
+   "nodo": "Portello_muso",
+   "lati": "dx",
+   "facce": [
+    108,
+    108
+   ],
+   "colore": "#AEB2B5",
+   "ruvido": 0.4,
+   "vernice": true
+  },
+  {
+   "gruppo": "carrello",
+   "scatola": [
+    [
+     3.65,
+     4.9
+    ],
+    [
+     -2.51,
+     -0.4
+    ],
+    [
+     -0.73,
+     1.57
+    ]
+   ],
+   "nodo": "Carrello",
+   "lati": "dx",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "gruppo": "ruotino",
+   "scatola": [
+    [
+     -0.36,
+     0.36
+    ],
+    [
+     -2.51,
+     -1.05
+    ],
+    [
+     -10.15,
+     -8.63
+    ]
+   ],
+   "nodo": "Carrello_muso",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.6,
+     1.5
+    ],
+    [
+     -10.43,
+     19.47
+    ]
+   ],
+   "materiale": "b29_paint",
+   "facce": [
+    35000,
+    37000
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "scatola": [
+    [
+     -22,
+     22
+    ],
+    [
+     -0.7,
+     1.7
+    ],
+    [
+     -2.33,
+     3.47
+    ]
+   ],
+   "materiale": "b29_paint",
+   "facce": [
+    16742,
+    16742
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "scatola": [
+    [
+     -6.6,
+     6.6
+    ],
+    [
+     0.9,
+     1.45
+    ],
+    [
+     14.27,
+     18.07
+    ]
+   ],
+   "materiale": "b29_paint",
+   "facce": [
+    7220,
+    7220
+   ]
+  },
+  {
+   "gruppo": "deriva",
+   "scatola": [
+    [
+     -0.25,
+     0.25
+    ],
+    [
+     1.1,
+     6.5
+    ],
+    [
+     6.97,
+     18.97
+    ]
+   ],
+   "materiale": "b29_paint",
+   "facce": [
+    5471,
+    5471
+   ]
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     1.15,
+     1.46
+    ],
+    [
+     0.4,
+     0.9
+    ],
+    [
+     -0.13,
+     1.27
+    ]
+   ],
+   "nota": "scritta gialla di oggi sul fianco destro sopra l'ala",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    1500,
+    1560
+   ],
+   "lati": ""
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.03,
+     0.03
+    ],
+    [
+     1.4,
+     1.9
+    ],
+    [
+     -5.63,
+     2.07
+    ]
+   ],
+   "nota": "tre scritte gialle in piedi sulla schiena",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    700,
+    1100
+   ],
+   "lati": ""
+  },
+  {
+   "gruppo": "torrette",
+   "scatola": [
+    [
+     -0.7,
+     0.7
+    ],
+    [
+     -1.8,
+     1.8
+    ],
+    [
+     -6.93,
+     14.07
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    160,
+    480
+   ],
+   "colore": "#AEB2B5",
+   "ruvido": 0.4,
+   "vernice": true
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.2,
+     1.35
+    ],
+    [
+     0.5,
+     1.35
+    ],
+    [
+     -9.83,
+     -7.23
+    ]
+   ],
+   "nota": "lastre scure dei finestrini dei piloti: diventano vetro vero (nascoste, vetro)",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    60,
+    520
+   ],
+   "lati": ""
+  },
+  {
+   "gruppo": "paratia",
+   "scatola": [
+    [
+     -1.45,
+     1.45
+    ],
+    [
+     -1.5,
+     1.4
+    ],
+    [
+     -7.88,
+     -7.78
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    252,
+    252
+   ],
+   "scala": [
+    0.955,
+    0.955,
+    1
+   ],
+   "nota": "a filo della pelle la bucava"
+  },
+  {
+   "gruppo": "anello_muso",
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     -1.1,
+     0.7
+    ],
+    [
+     -10.33,
+     -9.73
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    2035,
+    2035
+   ],
+   "raddrizza": true,
+   "colore": "#AEB2B5",
+   "ruvido": 0.4,
+   "vernice": true
+  },
+  {
+   "gruppo": "telai",
+   "scatola": [
+    [
+     -1.2,
+     1.2
+    ],
+    [
+     -0.9,
+     1.4
+    ],
+    [
+     -10.83,
+     -9.73
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    100,
+    1800
+   ],
+   "colore": "#AEB2B5",
+   "ruvido": 0.4,
+   "vernice": true
+  },
+  {
+   "gruppo": "armi",
+   "scatola": [
+    [
+     -0.8,
+     0.8
+    ],
+    [
+     -1.8,
+     1.9
+    ],
+    [
+     -8.03,
+     19.77
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    40,
+    60
+   ],
+   "colore": "#23272A",
+   "ruvido": 0.45
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -22,
+     22
+    ],
+    [
+     -2.6,
+     6.6
+    ],
+    [
+     -10.93,
+     19.87
+    ]
+   ]
+  }
+ ],
+ "elica": {
+  "centro": [
+   4.27,
+   0.22,
+   -4.414
+  ],
+  "fuori": [
+   9.42,
+   0.64,
+   -4.064
+  ],
+  "raggio": 2.52,
+  "pale": 4,
+  "verso": 1
+ },
+ "cerniere": {
+  "Equilibratore": {
+   "a": [
+    0,
+    1.173,
+    16.609
+   ],
+   "b": [
+    5.7,
+    1.173,
+    16.609
+   ]
+  },
+  "Timone": {
+   "a": [
+    0,
+    1.93,
+    16.636
+   ],
+   "b": [
+    0,
+    5.83,
+    16.706
+   ]
+  }
+ },
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    4.27,
+    -0.5,
+    0.75
+   ],
+   "chiuso": {
+    "piega": 100
+   },
+   "sparisce": true
+  },
+  "Carrello_muso": {
+   "perno": [
+    0,
+    -1.12,
+    -9.43
+   ],
+   "chiuso": {
+    "piega": -115
+   },
+   "sparisce": true
+  },
+  "Portello_muso_dx": {
+   "perno": [
+    0.41,
+    -1.1,
+    -8.33
+   ],
+   "chiuso": {
+    "lato": 112
+   }
+  }
+ },
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "asse": [
+    0,
+    0
+   ],
+   "nota": "dietro il muso di vetro",
+   "scatola": [
+    [
+     0,
+     1.5
+    ],
+    [
+     -1.6,
+     1.5
+    ],
+    [
+     -10.43,
+     -6.93
+    ]
+   ],
+   "colore": "#5E6B4A",
+   "dentro": 0.05,
+   "triangoli": 2600
+  },
+  {
+   "gruppo": "gondole",
+   "nota": "la bocca d'uscita sopra l'ala: senza, ci si vedeva attraverso",
+   "scatola": [
+    [
+     3.4,
+     10.3
+    ],
+    [
+     0.0,
+     1.4
+    ],
+    [
+     -2.03,
+     0.57
+    ]
+   ],
+   "colore": "#2A2D2F",
+   "dentro": 0.03,
+   "triangoli": 1300
+  },
+  {
+   "gruppo": "cofani",
+   "scatola": [
+    [
+     3.4,
+     10.3
+    ],
+    [
+     -1.1,
+     1.5
+    ],
+    [
+     -4.13,
+     -0.13
+    ]
+   ],
+   "colore": "#3A3D38",
+   "dentro": 0.03,
+   "triangoli": 600
+  }
+ ],
+ "triangoli": {
+  "fusoliera": 6100,
+  "torrette": 1000,
+  "ali": 3900,
+  "alettoni": 500,
+  "flap": 600,
+  "coda": 1000,
+  "equilibratore": 600,
+  "deriva": 800,
+  "timone": 450,
+  "cofani": 2500,
+  "gondole": 2600,
+  "motori": 1600,
+  "eliche": 1100,
+  "ogive": 200,
+  "eliche_fuori": 1100,
+  "ogive_fuori": 200,
+  "carrello": 500,
+  "ruotino": 350,
+  "portelli_muso": 120,
+  "paratia": 60,
+  "anello_muso": 500,
+  "telai": 1200,
+  "armi": 300,
+  "particolari": 900,
+  "cabina": 500,
+  "vetro": 1300,
+  "lontano": 2900
+ },
+ "lontano": [
+  "fusoliera",
+  "ali",
+  "cofani",
+  "gondole",
+  "coda",
+  "deriva",
+  "timone",
+  "equilibratore",
+  "alettoni",
+  "flap",
+  "torrette"
+ ],
+ "texture": 4096,
+ "ruvido": 0.45,
+ "normali_esatte": true,
+ "nascoste": [
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.55,
+     1.12
+    ],
+    [
+     0.45,
+     1.2
+    ],
+    [
+     -9.770999999999999,
+     -9.39
+    ]
+   ],
+   "pianta": [
+    [
+     0.893,
+     -9.4
+    ],
+    [
+     0.625,
+     -9.4
+    ],
+    [
+     0.56,
+     -9.761
+    ],
+    [
+     0.798,
+     -9.761
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.55,
+     1.12
+    ],
+    [
+     0.45,
+     1.2
+    ],
+    [
+     -9.35,
+     -8.98
+    ]
+   ],
+   "pianta": [
+    [
+     0.689,
+     -8.99
+    ],
+    [
+     0.637,
+     -9.34
+    ],
+    [
+     0.908,
+     -9.34
+    ],
+    [
+     0.983,
+     -8.99
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.55,
+     1.12
+    ],
+    [
+     0.45,
+     1.2
+    ],
+    [
+     -8.940999999999999,
+     -8.589
+    ]
+   ],
+   "pianta": [
+    [
+     1.05,
+     -8.599
+    ],
+    [
+     0.735,
+     -8.599
+    ],
+    [
+     0.696,
+     -8.931
+    ],
+    [
+     0.994,
+     -8.931
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.55,
+     1.12
+    ],
+    [
+     0.45,
+     1.2
+    ],
+    [
+     -8.549999999999999,
+     -8.21
+    ]
+   ],
+   "pianta": [
+    [
+     1.1,
+     -8.22
+    ],
+    [
+     0.771,
+     -8.22
+    ],
+    [
+     0.741,
+     -8.54
+    ],
+    [
+     1.057,
+     -8.54
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.2,
+     0.72
+    ],
+    [
+     0.7,
+     1.45
+    ],
+    [
+     -9.770999999999999,
+     -9.39
+    ]
+   ],
+   "pianta": [
+    [
+     0.251,
+     -9.4
+    ],
+    [
+     0.225,
+     -9.761
+    ],
+    [
+     0.501,
+     -9.761
+    ],
+    [
+     0.56,
+     -9.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.2,
+     0.72
+    ],
+    [
+     0.7,
+     1.45
+    ],
+    [
+     -9.35,
+     -8.98
+    ]
+   ],
+   "pianta": [
+    [
+     0.616,
+     -8.99
+    ],
+    [
+     0.277,
+     -8.99
+    ],
+    [
+     0.257,
+     -9.34
+    ],
+    [
+     0.57,
+     -9.34
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.2,
+     0.72
+    ],
+    [
+     0.7,
+     1.45
+    ],
+    [
+     -8.939,
+     -8.589
+    ]
+   ],
+   "pianta": [
+    [
+     0.657,
+     -8.599
+    ],
+    [
+     0.296,
+     -8.599
+    ],
+    [
+     0.279,
+     -8.929
+    ],
+    [
+     0.622,
+     -8.929
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrini dei piloti: i quattro angoli della lastra dell'originale",
+   "scatola": [
+    [
+     0.2,
+     0.72
+    ],
+    [
+     0.7,
+     1.45
+    ],
+    [
+     -8.549999999999999,
+     -8.21
+    ]
+   ],
+   "pianta": [
+    [
+     0.689,
+     -8.22
+    ],
+    [
+     0.311,
+     -8.22
+    ],
+    [
+     0.298,
+     -8.54
+    ],
+    [
+     0.663,
+     -8.54
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "tutte": true,
+   "vetro": true,
+   "nota": "finestrino laterale",
+   "asse": "x",
+   "scatola": [
+    [
+     0.9,
+     1.45
+    ],
+    [
+     0.55,
+     0.98
+    ],
+    [
+     -7.8,
+     -7.28
+    ]
+   ],
+   "pianta": [
+    [
+     0.563,
+     -7.319
+    ],
+    [
+     0.563,
+     -7.76
+    ],
+    [
+     0.963,
+     -7.781
+    ],
+    [
+     0.963,
+     -7.3
+    ]
+   ]
+  }
+ ],
+ "luce_cabina": {
+  "centro": [
+   0,
+   0.4,
+   -8.6
+  ],
+  "raggio": 1.9,
+  "minimo": 0.6
+ },
+ "usura": {
+  "metallo": "#B6B8B6",
+  "scaglie": 0,
+  "metallico": 0.8,
+  "fumo": [
+   {
+    "da": [
+     4.27,
+     -0.53,
+     -0.93
+    ],
+    "lungo": 2.6,
+    "largo": 0.4,
+    "forza": 0.45
+   },
+   {
+    "da": [
+     9.42,
+     -0.11,
+     -0.53
+    ],
+    "lungo": 2.6,
+    "largo": 0.4,
+    "forza": 0.45
+   }
+  ],
+  "consumo": []
+ },
+ "livrea": {
+  "nome": "73° Bomb Wing, Isley Field (Saipan), primavera 1945",
+  "nota": "Metallo nudo, niente ventre nero (arriva per le missioni di notte), stelle con le barre dal settembre 1943, senza la striscia rossa del 1947. Deriva alla maniera della 73ª squadra fino all'aprile 1945: lettera del gruppo sopra un quadrato vuoto; il numero dell'aereo manca perché tutta la formazione usa questo modello",
+  "classi": {
+   "grigio": "#b4b8b9",
+   "nero": "#101112"
+  },
+  "forza": 0.0,
+  "macchie": 0.05,
+  "nudo": {
+   "metallo": 0.88,
+   "ruvido": 0.36
+  },
+  "zone": [
+   {
+    "colore": "#B9BDC0"
+   },
+   {
+    "nota": "lamiere di un altro lotto",
+    "colore": "#A3A8AC",
+    "metallo": 0.85,
+    "x": [
+     0,
+     1.6
+    ],
+    "z": [
+     -7.83,
+     -5.53
+    ],
+    "su": [
+     -0.75,
+     0.75
+    ],
+    "sfuma_su": 0.05
+   },
+   {
+    "colore": "#C3C6C8",
+    "metallo": 0.9,
+    "x": [
+     0,
+     1.6
+    ],
+    "z": [
+     -0.53,
+     3.27
+    ]
+   },
+   {
+    "colore": "#ADB1B4",
+    "metallo": 0.85,
+    "x": [
+     0,
+     1.6
+    ],
+    "z": [
+     11.87,
+     14.47
+    ]
+   },
+   {
+    "nota": "ala, cassone",
+    "colore": "#C2C5C7",
+    "metallo": 0.9,
+    "x": [
+     1.5,
+     21.3
+    ],
+    "y": [
+     -0.7,
+     1.7
+    ],
+    "z": [
+     -1.13,
+     1.27
+    ]
+   },
+   {
+    "nota": "superfici mobili in tela verniciata d'alluminio",
+    "colore": "#B4B8BA",
+    "metallo": 0.35,
+    "x": [
+     13.4,
+     20.7
+    ],
+    "y": [
+     0.6,
+     1.7
+    ],
+    "z": [
+     1.87,
+     2.87
+    ]
+   },
+   {
+    "colore": "#B4B8BA",
+    "metallo": 0.35,
+    "x": [
+     0.7,
+     5.8
+    ],
+    "y": [
+     0.9,
+     1.4
+    ],
+    "z": [
+     16.59,
+     18.07
+    ]
+   },
+   {
+    "colore": "#B4B8BA",
+    "metallo": 0.35,
+    "x": [
+     0,
+     0.13
+    ],
+    "y": [
+     1.9,
+     5.9
+    ],
+    "z": [
+     17.07,
+     18.87
+    ]
+   },
+   {
+    "nota": "la fessura davanti a flap e alettoni: il metallo lucido ci faceva un filo bianco",
+    "colore": "#43474A",
+    "metallo": 0.15,
+    "x": [
+     1.5,
+     3.4
+    ],
+    "y": [
+     -0.7,
+     1.7
+    ],
+    "z": [
+     1.47,
+     3.17
+    ],
+    "su": [
+     -0.8,
+     0.95
+    ]
+   },
+   {
+    "nota": "la fessura davanti a flap e alettoni: il metallo lucido ci faceva un filo bianco",
+    "colore": "#43474A",
+    "metallo": 0.15,
+    "x": [
+     3.4,
+     5.15
+    ],
+    "y": [
+     0.1,
+     1.7
+    ],
+    "z": [
+     1.47,
+     3.17
+    ],
+    "su": [
+     -0.8,
+     0.95
+    ]
+   },
+   {
+    "nota": "la fessura davanti a flap e alettoni: il metallo lucido ci faceva un filo bianco",
+    "colore": "#43474A",
+    "metallo": 0.15,
+    "x": [
+     5.15,
+     8.55
+    ],
+    "y": [
+     -0.2,
+     1.7
+    ],
+    "z": [
+     1.47,
+     3.17
+    ],
+    "su": [
+     -0.8,
+     0.95
+    ]
+   },
+   {
+    "nota": "la fessura davanti a flap e alettoni: il metallo lucido ci faceva un filo bianco",
+    "colore": "#43474A",
+    "metallo": 0.15,
+    "x": [
+     8.55,
+     10.3
+    ],
+    "y": [
+     0.5,
+     1.7
+    ],
+    "z": [
+     1.47,
+     3.17
+    ],
+    "su": [
+     -0.8,
+     0.95
+    ]
+   },
+   {
+    "nota": "la fessura davanti a flap e alettoni: il metallo lucido ci faceva un filo bianco",
+    "colore": "#43474A",
+    "metallo": 0.15,
+    "x": [
+     10.3,
+     20.8
+    ],
+    "y": [
+     0.4,
+     1.7
+    ],
+    "z": [
+     1.47,
+     3.17
+    ],
+    "su": [
+     -0.8,
+     0.95
+    ]
+   },
+   {
+    "nota": "nacelle dietro i flabelli: metallo cotto dagli scarichi",
+    "colore": "#8F9294",
+    "metallo": 0.7,
+    "x": [
+     3.3699999999999997,
+     5.17
+    ],
+    "y": [
+     -1.13,
+     1.12
+    ],
+    "z": [
+     -2.13,
+     0.07
+    ],
+    "su": [
+     -1.1,
+     0.2
+    ],
+    "sfuma": 0.25,
+    "sfuma_su": 0.2
+   },
+   {
+    "colore": "#8F9294",
+    "metallo": 0.7,
+    "x": [
+     8.52,
+     10.32
+    ],
+    "y": [
+     -0.71,
+     1.54
+    ],
+    "z": [
+     -1.73,
+     0.47
+    ],
+    "su": [
+     -1.1,
+     0.2
+    ],
+    "sfuma": 0.25,
+    "sfuma_su": 0.2
+   },
+   {
+    "nota": "quadrato vuoto sulla deriva",
+    "colore": "#15171A",
+    "x": [
+     0,
+     0.25
+    ],
+    "y": [
+     2.52,
+     3.52
+    ],
+    "z": [
+     15.47,
+     16.47
+    ]
+   },
+   {
+    "colore": "#B9BDC0",
+    "metallo": 1,
+    "x": [
+     0,
+     0.25
+    ],
+    "y": [
+     2.67,
+     3.37
+    ],
+    "z": [
+     15.62,
+     16.32
+    ]
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     1.5,
+     21.5
+    ],
+    "davanti": [
+     -2.06,
+     0.35
+    ],
+    "dietro": [
+     3.33,
+     2.52
+    ]
+   },
+   {
+    "x": [
+     0.3,
+     6.5
+    ],
+    "davanti": [
+     14.37,
+     16.07
+    ],
+    "dietro": [
+     17.97,
+     17.67
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.15,
+     0.62
+    ],
+    "dove": {
+     "x": [
+      1.5,
+      21.3
+     ],
+     "y": [
+      -0.7,
+      1.7
+     ],
+     "z": [
+      -2.23,
+      3.47
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     2.4,
+     3.4,
+     5.2,
+     6.2,
+     7.3,
+     8.5,
+     10.4,
+     11.5,
+     12.6,
+     13.4,
+     14.6,
+     15.9,
+     17.2,
+     18.5,
+     19.8,
+     20.9
+    ],
+    "dove": {
+     "x": [
+      1.5,
+      21.4
+     ],
+     "y": [
+      -0.7,
+      1.7
+     ],
+     "z": [
+      -2.23,
+      3.47
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.9,
+     1.9,
+     2.9,
+     3.9,
+     4.9
+    ],
+    "dove": {
+     "x": [
+      0.5,
+      6.3
+     ],
+     "y": [
+      0.9,
+      1.4
+     ],
+     "z": [
+      14.37,
+      16.57
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -9.13,
+     -7.83,
+     -7.03,
+     -5.23,
+     -4.33,
+     -3.43,
+     -2.53,
+     -1.63,
+     -0.53,
+     0.57,
+     1.67,
+     3.27,
+     4.27,
+     5.37,
+     6.87,
+     8.37,
+     9.47,
+     10.67,
+     11.87,
+     13.07,
+     14.47,
+     15.57,
+     16.67,
+     17.67,
+     18.57
+    ],
+    "dove": {
+     "x": [
+      0,
+      1.5
+     ],
+     "y": [
+      -1.6,
+      1.45
+     ],
+     "z": [
+      -9.23,
+      18.77
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -1.0,
+     -0.45,
+     0.4,
+     0.9
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      1.5
+     ],
+     "z": [
+      -9.03,
+      18.67
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     2.0,
+     2.8,
+     3.6,
+     4.4,
+     5.2,
+     5.9
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.24
+     ],
+     "z": [
+      12.97,
+      16.57
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -3.23,
+     -0.83,
+     0.87
+    ],
+    "dove": {
+     "x": [
+      3.4,
+      5.1
+     ],
+     "y": [
+      -1.1,
+      1.0
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -2.83,
+     -0.23,
+     1.27
+    ],
+    "dove": {
+     "x": [
+      8.6,
+      10.3
+     ],
+     "y": [
+      -0.7,
+      1.45
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella_barre",
+    "lato": "sopra",
+    "centro": [
+     -13.6,
+     0.91
+    ],
+    "misura": 3.3
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "sotto",
+    "centro": [
+     13.6,
+     0.91
+    ],
+    "misura": 3.3
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "fianchi",
+    "centro": [
+     9.57,
+     0.25
+    ],
+    "misura": 2.7,
+    "solo": {
+     "x": [
+      0.2,
+      1.6
+     ]
+    }
+   },
+   {
+    "forma": "testo",
+    "testo": "Z",
+    "colore": "#15171A",
+    "lato": "fianchi",
+    "centro": [
+     16.02,
+     4.45
+    ],
+    "misura": 1.35,
+    "grassetto": 0.05
+   }
+  ],
+  "tagli": {
+   "taglio": "#B9BDC0",
+   "sotto": "#5B6166",
+   "vano": "#6d7f6a"
+  }
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c «Boeing B-29 Superfortress»; sedili e cruscotto dietro il muso da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagine dei due modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta b29.json: via insegne e scritte del dopoguerra, disegno sul muso e una lastra che lo attraversava, metallo nudo e stelle del 1945, quattro eliche, carrello, portelli e superfici sui perni, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievi, vetri e motori dagli originali; lamiere, giunti e stelle disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagine dei due modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1944-06-01",
+  "al": "1945-12-31",
+  "licenza": "cc0",
+  "tettuccio": "opaco",
+  "uso": "bombardiere alleato da scortare (op10-m2, il cielo di Tokyo)",
+  "lontano_da": 420,
+  "elica_raggio": 2.52,
+  "elica_pale": 4,
+  "punti": {
+  "coda": [[0.0, 6.9, 17.28]],
+  "muso": [[0.0, 2.5, -3.46]],
+  "ala": [[13.99, 2.17, 1.42]],
+  "dorso": [[0.0, 3.26, 5.99]],
+   "torrette": [
+    [
+     0,
+     1.65,
+     -6.18
+    ],
+    [
+     0,
+     1.6,
+     7.64
+    ],
+    [
+     0,
+     -1.65,
+     -6.03
+    ],
+    [
+     0,
+     -0.55,
+     13.37
+    ],
+    [
+     0,
+     0.5,
+     19.37
+    ]
+   ],
+   "scarichi": [
+    [
+     4.27,
+     -0.6,
+     -0.73
+    ],
+    [
+     -4.27,
+     -0.6,
+     -0.73
+    ],
+    [
+     9.42,
+     -0.2,
+     -0.33
+    ],
+    [
+     -9.42,
+     -0.2,
+     -0.33
+    ]
+   ],
+   "luci": [
+    [
+     21.5,
+     1.52,
+     1.37
+    ],
+    [
+     -21.5,
+     1.52,
+     1.37
+    ],
+    [
+     0,
+     6.4,
+     17.07
+    ]
+   ],
+   "carichi": [
+    [
+     0,
+     -1.4,
+     -2.03
+    ]
+   ]
+  },
+  "da_rifare": [
+   "Manca l'equipaggio.",
+   "Dietro il muso di vetro ci sono sedili e cruscotto del B-25 dello stesso autore, non i suoi.",
+   "Finestrini dei piloti in alto dipinti, non trasparenti."
+  ],
+  "fonti": {
+   "misure": "Apertura 141 piedi e 3 pollici, lunghezza 99 piedi: museo dell'USAF e l'originale",
+   "livrea": "Segni della 73ª squadra: Wikipedia «USAAF unit identification aircraft markings» e cooksontributeb29.com. Il giorno esatto del passaggio alla lettera grande, in aprile 1945, è [DA VERIFICARE]"
+  }
+ }
+}
