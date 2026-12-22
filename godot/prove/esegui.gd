@@ -1,6 +1,7 @@
 extends Node
 ## Tutte le prove, con un comando solo:  strumenti/prova.sh [parte del percorso]
-## --parte=1/4 esegue una prova ogni quattro a partire dalla prima: strumenti/prova.sh ne lancia quattro insieme
+## --coda=CARTELLA: più processi si dividono le prove, ognuno prende la prossima ancora libera (strumenti/prova.sh ne lancia quattro)
+## --parte=1/4 una prova ogni quattro a partire dalla prima, per chi le lancia su computer diversi
 ## 1) compila ogni script e ogni shader del progetto (Godot, da solo, non lo fa: con un errore di sintassi esce «senza errori»)
 ## 2) esegue i metodi `prova_*` dei file prove/**/prova_*.gd
 ## L'ultima riga è il verdetto: PROVE: PASS … oppure PROVE: FAIL …
@@ -14,6 +15,7 @@ var _controlli: int = 0
 var _parte: int = 0
 var _parti: int = 1
 var _viste: int = 0
+var _coda: String = ""
 
 
 func _ready() -> void:
@@ -26,6 +28,8 @@ func _ready() -> void:
 		if a.begins_with("--parte="):
 			_parte = a.get_slice("=", 1).get_slice("/", 0).to_int() - 1
 			_parti = a.get_slice("/", 1).to_int()
+		if a.begins_with("--coda="):
+			_coda = a.trim_prefix("--coda=")
 	var tutti: PackedStringArray = _file("res://")
 	_compila(tutti)
 	for i: int in 3:                       # il fotogramma lunghissimo della compilazione non deve far scadere i timer della prima prova
@@ -82,6 +86,11 @@ func _compila(tutti: PackedStringArray) -> void:
 		print("  ok    si compilano %d script e %d shader" % [script, shader])
 
 
+## creare una cartella riesce a uno solo: chi ci riesce ha preso la prova
+func _tocca_a_me(numero: int) -> bool:
+	return _coda == "" or DirAccess.make_dir_absolute(_coda.path_join(str(numero))) == OK
+
+
 func _esegui(via: String) -> void:
 	var copione: GDScript = load(via) as GDScript
 	if copione == null or not copione.can_instantiate():
@@ -93,7 +102,7 @@ func _esegui(via: String) -> void:
 		if not metodo.begins_with("prova_"):
 			continue
 		_viste += 1
-		if (_viste - 1) % _parti != _parte:
+		if (_viste - 1) % _parti != _parte or not _tocca_a_me(_viste):
 			continue
 		var p: Prova = copione.new() as Prova
 		p.radice = Node.new()

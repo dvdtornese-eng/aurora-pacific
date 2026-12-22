@@ -228,8 +228,8 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		return
 	var sq: Squadriglia = g.sq
 	sq.ordine = Squadriglia.Ordine.COVER
-	# un nemico in coda a chi si segue: prima quello. Chi segue un nemico invece gli sta dietro e basta: è lui che ce l'ha in coda
-	if rif.squadra == g.squadra and b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
+	# un nemico in coda a chi si segue: prima quello, se si è caccia. Chi segue un nemico invece gli sta dietro e basta: è lui che ce l'ha in coda
+	if rif.squadra == g.squadra and g.ruolo == &"caccia" and b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
 		var minaccia: int = -1
 		for o: Aereo in b.aerei:
 			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):

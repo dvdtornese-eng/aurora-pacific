@@ -156,11 +156,10 @@
  "triangoli": {
   "scafo": 38000,
   "torre": 1300,
-  "lontano": 3000
+  "lontano": 5800
  },
  "lontano_da": 900,
- "lontano_unisci": 0.8,
- "lontano_togli_sotto": 6.0,
+ "lontano_togli_sotto": 8.0,
  "texture": {
   "vicino": 2048,
   "lontano": 512

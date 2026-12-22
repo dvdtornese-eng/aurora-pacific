@@ -93,36 +93,35 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:48 |  | blue: «Blue a tutti! Periscopio davanti a noi! Guardavamo tutti in aria!» |
 | 4:48 | nuovo obiettivo: seconda |  |
 | 4:53 |  | capo: «Il bombardiere è mio. Tu vai sulla scia. Subito!» |
+| 5:12 |  | blue: «Giù! Rasente all'acqua, o non capiamo dov'è!» |
 | 5:13 | cade capofila (copione) |  |
-| 5:13 |  | enterprise: «Ha tagliato la coda a un aereo parcheggiato! È finito in mare!» |
-| 5:20 |  | blue: «Giù! Rasente all'acqua, o non capiamo dov'è!» |
-| 5:26 |  | enterprise: «In quell'aereo c'era un mitragliere. Non ha mai smesso di sparare. È vivo!» |
-| 5:31 |  | enterprise: «Qualcuno ci mostri quel periscopio! Non possiamo virare alla cieca!» |
-| 5:32 | obiettivo riuscito: seconda |  |
-| 5:36 |  | blue: «Segnata! Togliti di lì!» |
-| 5:37 | nave colpita ritorno (copione) |  |
-| 5:37 | bersaglio perso: ritorno |  |
-| 5:39 | obiettivo riuscito: nave |  |
-| 5:39 | esito: vittoria |  |
-| 5:39 | comincia la fase cessato_allarme |  |
-| 5:43 |  | blue: «Sparito. Né nafta né rottami.» |
-| 5:46 |  | capo: «Ma qualcuno l'ha visto, questo sommergibile?» |
-| 5:50 |  | mccall: «Nessuno. Solo la scia.» |
-| 5:53 |  | capo: «Allora chiedete scusa alla vedetta, da parte mia.» |
-| 5:57 |  | enterprise: «Riferito. Dice che ormai vede solo onde.» |
+| 5:18 |  | enterprise: «Ha tagliato la coda a un aereo parcheggiato! È finito in mare!» |
+| 5:23 |  | enterprise: «In quell'aereo c'era un mitragliere. Non ha mai smesso di sparare. È vivo!» |
+| 5:31 | obiettivo riuscito: seconda |  |
+| 5:31 |  | blue: «Segnata! Togliti di lì!» |
+| 5:36 | nave colpita ritorno (copione) |  |
+| 5:36 | bersaglio perso: ritorno |  |
+| 5:38 | obiettivo riuscito: nave |  |
+| 5:38 | esito: vittoria |  |
+| 5:38 | comincia la fase cessato_allarme |  |
+| 5:42 |  | blue: «Sparito. Né nafta né rottami.» |
+| 5:45 |  | capo: «Ma qualcuno l'ha visto, questo sommergibile?» |
+| 5:49 |  | mccall: «Nessuno. Solo la scia.» |
+| 5:52 |  | capo: «Allora chiedete scusa alla vedetta, da parte mia.» |
+| 5:56 |  | enterprise: «Riferito. Dice che ormai vede solo onde.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 6:44 | 0 | 100% | 0 |
-| scarso | vittoria | 6:50 | 1 | 5% | 1 |
-| medio | vittoria | 6:01 | 2 | 85% | 2 |
+| fermo | sconfitta | 7:00 | 0 | 100% | 0 |
+| scarso | vittoria | 6:51 | 1 | 5% | 1 |
+| medio | vittoria | 6:00 | 2 | 85% | 2 |
 | bravo | vittoria | 5:30 | 3 | 91% | 3 |
 | asso | vittoria | 5:26 | 3 | 97% | 3 |
 | distratto | vittoria | 6:47 | 2 | 85% | 2 |
 | cacciatore | vittoria | 6:01 | 4 | 85% | 3 |
-| ostinato | sconfitta | 5:55 | 3 | 85% | 0 |
+| ostinato | sconfitta | 6:11 | 3 | 85% | 0 |
 | abbattuto | sconfitta | 3:42 | 1 | 0% | 0 |
 
 ## Che cosa è storico

@@ -5,6 +5,8 @@ extends Node
 ## nitidezza che va e viene si nota: ciò che si è imparato vale per il volo dopo, che parte già dalla scala giusta, o da un gradino più su
 ## se quello di prima è andato via liscio.
 
+## 0 = il più nitido, 2 = il meno. A 0,2, com'è in Godot, la grana del mare lontano trema (misura del tremolio, 22/12)
+const NITIDEZZA_FSR: float = 0.8
 const GRADINI: Array[float] = [1.0, 0.85, 0.75, 0.67, 0.58, 0.5]
 
 static var viva: bool = true          ## falso nelle misure dei collaudi: la scala resta quella messa a mano
@@ -31,6 +33,7 @@ static func metti(vp: Viewport, p: ProfiloGrafico, scala: float) -> void:
 	if nel_tempo and scala < 0.99:
 		modo = Viewport.SCALING_3D_MODE_METALFX_SPATIAL if _ha_metalfx() else Viewport.SCALING_3D_MODE_FSR
 	vp.use_taa = nel_tempo
+	vp.fsr_sharpness = NITIDEZZA_FSR
 	vp.scaling_3d_mode = modo
 	vp.scaling_3d_scale = scala
 
