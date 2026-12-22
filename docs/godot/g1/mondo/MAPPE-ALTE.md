@@ -69,7 +69,8 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
   paesi e si vedono 1,7 volte più lontano (`PIU_IN_LA`). Le case piccole: capanne di foglie a Clark, la casa grande rimpicciolita a Oahu
   (`piccole` in `isole.json`). La pianta delle vie è ricostruita [DA VERIFICARE].
 - **Scarico**: pacchetto `citta-tokyo` o `citta-pacifico`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
-- **Non ci sono ancora**: i palazzi in muratura del centro, attorno al palazzo imperiale, che restano dipinti.
+- **Centro di Tokyo**: 2.281 palazzi in muratura (`mezzi/citta/tokyo_centro`, quattro forme) nella zona «uffici»: Marunouchi, Ginza, Nihonbashi. Le copie
+  leggere restano a quartieri anche da vicino (`Quartiere.palazzi`): quattro forme per ogni cella sarebbero 337 ordini di disegno, così sono 133.
 
 ## Alberi lontani, savana e bordi netti (22/12)
 
@@ -107,6 +108,6 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Leyte**: Tacloban sulla penisola di Cataisan (quella di oggi, un poco più larga); Dulag, San Pablo, Buri e Bayug al loro posto con piste d'erba consumata, verso e misure da confermare; risaie verdi della stagione delle piogge, palmeti, villaggi e strade disegnati a mano.
 - **Munda**: la pista di fine luglio 1943 (1.000 m più un allungamento), Kokengolo e le tre cime di Bibilo rialzate a mano sul rilievo vero, radure e crateri dei bombardamenti (zona `crateri`), posto delle linee americane; la Nuova Georgia a est e Rendova a sud finiscono in una costa inventata.
 - **Kanoya**: due piste di cemento quasi parallele a Kanoya, due incrociate in terra a Kasanohara, due a V a Kushira, tutte con posto e verso da confermare; la costa di Kagoshima ha qualche terrapieno venuto dopo; campi di maggio (orzo maturo, patate dolci), boschi, paesi e strade disegnati a mano; a nord e a ovest il Kyushu finisce in una costa inventata.
-- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno (case vere vicino, dipinta lontano) con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m. Le case con il tetto in rilievo mancano: aspettano un modello.
+- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno (case vere vicino, dipinta lontano) con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m.
 - **Iwo Jima**: il Suribachi riportato a 169 m con il cratere aperto, sabbia nera a gradoni, tre campi in terra e cenere sull'altopiano, crateri e boschetti bruciati; la costa è quella di oggi, che si è alzata di qualche metro e allargata dal 1945.
 - **Tarawa**: Betio con il contorno del novembre 1943 (stretta, senza i terrapieni di oggi), il molo lungo, la pista di corallo e i crateri dello sbarramento; Bairiki, Bonriki e Buariki senza le strade rialzate venute dopo; la barriera è disegnata a mano. I bunker e le palizzate mancano: aspettano i modelli.
