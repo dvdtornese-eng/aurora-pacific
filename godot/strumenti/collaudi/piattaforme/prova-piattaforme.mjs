@@ -11,7 +11,7 @@ const QUI = path.dirname(fileURLToPath(import.meta.url));
 let falliti = 0;
 const controllo = (ok, nome, extra = '') => { if (!ok) falliti++; console.log(`${ok ? 'bene ' : 'MALE '} ${nome}${ok || !extra ? '' : ` → ${extra}`}`); };
 
-for (const f of fs.readdirSync(QUI).filter((n) => n.endsWith('.sh'))) {
+for (const f of fs.readdirSync(QUI).filter((n) => /\.(sh|command)$/.test(n))) {
   const r = spawnSync('bash', ['-n', path.join(QUI, f)], { encoding: 'utf8' });
   controllo(r.status === 0, `${f} si legge`, r.stderr);
 }
