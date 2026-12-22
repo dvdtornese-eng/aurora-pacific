@@ -1,4 +1,17 @@
 {
- "battute": 24,
- "dubbie": []
+ "battute": 144,
+ "dubbie": [
+  {
+   "battuta": "en/op3-s2_radio_sgancia_ora",
+   "voto": 0.75,
+   "scritto": "Three thousand feet! Drop it, drop it now!",
+   "udito": "3,000 feet! Drop it! Drop it now!"
+  },
+  {
+   "battuta": "en/op3-m3_radio_diecimila",
+   "voto": 0.11,
+   "scritto": "Ten thousand.",
+   "udito": "10,000."
+  }
+ ]
 }

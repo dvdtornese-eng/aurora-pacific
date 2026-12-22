@@ -1,0 +1,29 @@
+{
+ "battute": 144,
+ "dubbie": [
+  {
+   "battuta": "en/op3-m3_radio_ottomila",
+   "voto": 0.0,
+   "scritto": "Eight thousand.",
+   "udito": "8000."
+  },
+  {
+   "battuta": "en/op3-s1_radio_posizione",
+   "voto": 0.57,
+   "scritto": "Position: three one, one five north. One seven nine, zero five west. Twenty knots.",
+   "udito": "Position 3-1, 1-5 North, 1-7-9, 0-5 West, 20 knots."
+  },
+  {
+   "battuta": "en/op1-s1_debriefing_vittoria",
+   "voto": 0.78,
+   "scritto": "I counted the holes. Forty-one.",
+   "udito": "I counted the holes 41."
+  },
+  {
+   "battuta": "en/op1-m2_radio_erano_dodici",
+   "voto": 0.79,
+   "scritto": "Twelve planes on Monday. Twelve. You remember?",
+   "udito": "12 planes on Monday.  12. You remember?"
+  }
+ ]
+}
