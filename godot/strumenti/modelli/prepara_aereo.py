@@ -9,7 +9,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   origine      muso (asse del file dopo l'importazione: -x, +y…), apertura vera, beccheggio (gradi: muso alto del file), centro (dove
                cade il baricentro nel modello raddrizzato e in scala, prima dello spostamento)
   togli        elenco di solidi {nome, punti} da cancellare (fili d'antenna, pezzi rotti)
-  elica        z del taglio dietro al mozzo, raggio, centro. "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
+  elica        z del taglio dietro al mozzo, raggio, centro («taglio» = raggio del cilindro che la stacca, se no il 10% in più; «da_x» = non più vicino di così alla mezzeria). "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
   superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita. asse "x" (ali, piani di coda) o "y"
                (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx.
                "gemello": true = il pezzo di sinistra è a parte, col suo perno: «Timone» a destra, «Timone_2» a sinistra (due derive)
@@ -947,8 +947,13 @@ def main():
     e = r['elica']; y = -e['z']
     for lato, nome_elica in ((1, 'Elica'), (-1, 'Elica_2')) if e.get('specchio') else ((1, 'Elica'),):
         c = B(e['centro']) * Vector((lato, 1, 1))
-        disco = lambda y0: solido([[Vector((c.x + math.cos(t) * e['raggio'] * 1.1, yy, c.z + math.sin(t) * e['raggio'] * 1.1)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
+        largo = e.get('taglio', e['raggio'] * 1.1)
+        da_x = e.get('da_x', -9)                # bimotori: quanto il cilindro può avvicinarsi alla fusoliera
+        disco = lambda y0: solido([[Vector((lato * max(abs(c.x) + math.cos(t) * largo, da_x) if 'da_x' in e else c.x + math.cos(t) * largo, yy, c.z + math.sin(t) * largo)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
         parti[nome_elica] = (stacca(corpo, nome_elica, disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
+        fuori_giri = max(math.hypot(v.co.x - c.x, v.co.z - c.z) for v in parti[nome_elica][0].data.vertices)
+        if fuori_giri > largo * .99 or min(v.co.x * lato for v in parti[nome_elica][0].data.vertices) < da_x + .002:      # nel P-38 il cilindro mordeva i fianchi del muso, che sta in mezzo alle due eliche
+            raise SystemExit(f'{nome_elica}: il taglio (raggio {largo:.2f} m) porta via anche un pezzo di fusoliera, stringerlo con «taglio» o «da_x»')
         if 'raggio_vero' in e:
             allunga_pale(parti[nome_elica][0], c, e['mozzo'], e['raggio_vero'])
     parti.update(fai_carrello(corpo, r.get('carrello', {})))

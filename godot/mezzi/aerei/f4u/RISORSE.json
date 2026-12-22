@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "F4U Corsair generato con Meshy sull'account di Davide; copia ridotta «giocatore-f4u.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta f4u.json: pelle lisciata, ali e coda nella pianta vera, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e numeri della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

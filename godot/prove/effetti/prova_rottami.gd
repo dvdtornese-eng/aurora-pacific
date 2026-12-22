@@ -180,7 +180,8 @@ func prova_i_fori_cadono_sulla_pelle() -> void:
 		var v: VistaMezzo = _aereo(10 + MODELLI.find(id), id)
 		var t: Rottami.Tipo = e.rottami.tipo_di(v)
 		var largo: float = v.scheda.misure.x * 0.5
-		for locale: Vector3 in [Vector3(largo * 0.4, 0.0, 0.4), Vector3(-largo * 0.6, 0.0, 0.3), Vector3(0.0, 0.3, 2.5)]:
+		var dietro: float = 2.39 if id == &"p38" else 0.0          # nel P-38 dietro l'ala in mezzo c'è aria: la fusoliera sono le due travi
+		for locale: Vector3 in [Vector3(largo * 0.4, 0.0, 0.4), Vector3(-largo * 0.6, 0.0, 0.3), Vector3(dietro, 0.3, 2.5)]:
 			for verso: Vector3 in [Vector3(0.0, 0.0, -1.0), Vector3(0.3, -0.8, -0.5).normalized()]:
 				var preso: Dictionary = e.danni.trova_pelle(t, locale, verso)
 				if verso.y < -0.5:

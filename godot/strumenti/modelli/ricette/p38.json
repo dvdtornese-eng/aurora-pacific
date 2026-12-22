@@ -242,6 +242,7 @@
    -2.66
   ],
   "raggio": 1.79,
+  "taglio": 1.81,
   "z": -2.54,
   "pale": 3,
   "verso": 1,
@@ -939,6 +940,7 @@
   "uso": "giocatore, gregari e nemici: caccia pesante dell'Esercito, Nuova Guinea e Filippine",
   "lontano_da": 400,
   "elica_raggio": 1.75,
+  "mozzo": 0.35,
   "elica_pale": 3,
   "punti": {
    "bocche": [
