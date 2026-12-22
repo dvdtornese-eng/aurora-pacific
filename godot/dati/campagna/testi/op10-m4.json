@@ -11,7 +11,7 @@
 
  "testi": {
   "op10-m4.titolo": {"en": "PICKET LINE", "it": "Il picchetto numero 15"},
-  "op10-m4.luogo": {"en": "Radar picket station 15, northwest of Okinawa, May 11, 1945. About 0830 hours", "it": "Stazione radar picchetto 15, a nord-ovest di Okinawa, 11 maggio 1945. Verso le 8:30"},
+  "op10-m4.luogo": {"en": "Picket station 15, northwest of Okinawa, May 11, 1945. About 0830 hours", "it": "Stazione 15, a nord-ovest di Okinawa, 11 maggio 1945. Verso le 8:30"},
   "op10-m4.briefing": { "voce": "capo", "frasi": [
    {"en": "Those two destroyers are the eyes of the fleet.", "it": "Quei due cacciatorpediniere sono gli occhi della flotta."},
    {"en": "They warn everybody else, and that's why they get hit first.", "it": "Avvisano tutti e per questo vengono colpiti per primi."},

@@ -31,3 +31,37 @@ func prova_op10_m4_senza_sparare() -> void:
 		fuori += int(id.ends_with("_giu") and id not in ["h4_giu", "due_giu"])
 	nota("senza sparare: %s in %.0f s, %d attaccanti fuori strada, Hadley %d colpi, Evans %d" % [b.esito, b.secondi(), fuori, b.per_nave[&"hadley"].bombe, b.per_nave[&"evans"].bombe])
 	verifica(fuori >= 2, "op10-m4: chi sta addosso senza sparare ne manda fuori strada almeno due (%d)" % fuori)
+
+
+## op10-g1: chi ha i Corsair in coda entra nella nuvola, conta fino a dieci e li ritrova davanti; poi si torna a difendere il campo
+func prova_op10_g1_la_nuvola() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-g1", 0.5, 1)
+	for id: StringName in [&"sparito", &"fuori_ora", &"davanti", &"mollano", &"dalla_spiaggia", &"aiuto", &"cessato"]:
+		verifica(b.storia.scattati.has(id), "op10-g1: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"testardo"), "op10-g1: chi si nasconde non viene rimproverato")
+	uguale(_gioca(&"op10-g1", 0.0, 4, "medio", true).esito, &"sconfitta", "op10-g1: il Vecchio e la contraerea non bastano da soli")
+
+
+## la nuvola del gesto c'è davvero, sulla strada del giocatore e grande abbastanza da contarci dentro fino a dieci
+func prova_op10_g1_la_nuvola_c_e() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-g1").duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op10-g1", 1)
+	chi.bravura = 0.5
+	var di_fila: float = 0.0
+	var piu_lunga: float = 0.0
+	var davanti_m: float = INF
+	while not b.finita and b.secondi() < 60.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		var dentro: bool = b.mondo.nuvola(b.giocatore.pos, b.secondi()) > 0.35
+		di_fila = di_fila + 1.0 / 60.0 if dentro else 0.0
+		piu_lunga = maxf(piu_lunga, di_fila)
+		if b.storia.scattati.has(&"fuori_ora"):
+			for a: Mezzo in b.mezzi_di(&"coppia"):
+				var verso: Vector3 = a.pos - b.giocatore.pos
+				davanti_m = minf(davanti_m, verso.length())
+	nota("nella nuvola %.0f secondi di fila; all'uscita i Corsair a %.0f m" % [piu_lunga, davanti_m])
+	verifica(piu_lunga >= 8.0, "op10-g1: nella nuvola ci si sta almeno otto secondi di fila (%.1f)" % piu_lunga)
+	verifica(davanti_m < 900.0, "op10-g1: quando si esce i Corsair sono vicini (%.0f m)" % davanti_m)
