@@ -8,7 +8,7 @@
   "fumi": [{ "pos": [28900, 16600], "brucia": "grande" }] },
  "area": { "centro": [-3500, 1500], "raggio_m": 17500, "tetto_m": 5500, "richiamo": "op7-m1.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "independence": "yorktown", "essex": "yorktown", "pensacola": "fletcher" },
+ "ripiego_modelli": { "independence": "yorktown", "pensacola": "minneapolis" },
 
  "punti": {
   "ovest": [-21000, 60, 3000],

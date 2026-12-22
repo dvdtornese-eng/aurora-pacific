@@ -107,7 +107,15 @@ func prova_contro_chi_ha_un_mitragliere() -> void:
 	_riga("passata", passata)
 	_riga("coda   ", coda)
 	verifica(passata.volte >= 5 and passata.volte <= 25, "%d passaggi veri, non attacchi e fughe a ogni passo" % passata.volte)
-	verifica(coda.dietro > passata.dietro * 1.3, "in coda ci si mette dietro, col rischio che costa")
+	# una battaglia sola non basta: spostare di mezzo metro i cannoni dello Zero la cambia dall'inizio alla fine (22/12)
+	var sta_p: float = 0.0
+	var sta_c: float = 0.0
+	for seme: int in 4:
+		var p: Conto = passata if seme == 0 else _scontro("passata", "a6m", "tbf", 1 + seme)
+		var c: Conto = coda if seme == 0 else _scontro("coda", "a6m", "tbf", 1 + seme)
+		sta_p += p.dietro / maxf(1.0, p.passi)
+		sta_c += c.dietro / maxf(1.0, c.passi)
+	verifica(sta_c > sta_p * 1.3, "in quattro battaglie chi sta in coda si mette dietro, col rischio che costa (%.2f volte)" % (sta_c / sta_p))
 	verifica(passata.a_segno > 10 and coda.a_segno > 10, "colpiscono (%d e %d)" % [passata.a_segno, coda.a_segno])
 
 

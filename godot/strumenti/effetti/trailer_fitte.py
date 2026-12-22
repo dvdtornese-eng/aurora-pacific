@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Fonde a quattro a quattro i fotogrammi delle riprese girate quattro volte più fitte (`trailer.sh --fitte=3,13`).
-  trailer_fitte.py CARTELLA 3,13            da CARTELLA/fitti a CARTELLA/fotogrammi, poi cancella quelli fitti
-  trailer_fitte.py CARTELLA 3,13 --mancano  stampa solo quali di queste riprese non hanno ancora tutti i fotogrammi"""
+"""Fonde a quattro a quattro i fotogrammi delle riprese girate quattro volte più fitte (`"fitta": true` in trailer.json).
+  trailer_fitte.py CARTELLA RIPRESE            da CARTELLA/fitti a CARTELLA/fotogrammi, poi cancella quelli fitti
+  trailer_fitte.py CARTELLA RIPRESE --mancano  stampa solo quali non hanno ancora tutti i fotogrammi
+RIPRESE è un elenco come 3,13; vuoto = tutte quelle fitte."""
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -12,8 +13,8 @@ from PIL import Image, JpegImagePlugin
 
 QUANTI = 4
 
-d, quali = Path(sys.argv[1]), [int(x) for x in sys.argv[2].split(",")]
-riprese = [r for r in json.loads((d / "suoni.json").read_text())["riprese"] if r["numero"] in quali]
+d, quali = Path(sys.argv[1]), [int(x) for x in sys.argv[2].split(",") if x]
+riprese = [r for r in json.loads((d / "suoni.json").read_text())["riprese"] if r["fitta"] and (not quali or r["numero"] in quali)]
 
 
 def finito(i: int) -> Path:

@@ -6,8 +6,8 @@ Lo mostra la pagina del gioco mentre scarica (`godot/strumenti/web/presentazione
 
 ## Come si fa
 ```bash
-godot/strumenti/effetti/trailer.sh --res 1920x1080 --fps 240 --fitte=3,12,13 --profilo=ultra --fogli LARGO     # orizzontale
-godot/strumenti/effetti/trailer.sh --res 1080x1920 --fps 240 --fitte=3,12,13 --profilo=ultra --fogli PIEDI     # in piedi: camere scritte apposta, non un ritaglio
+godot/strumenti/effetti/trailer.sh --res 1920x1080 --fps 240 --profilo=ultra --fogli LARGO     # orizzontale
+godot/strumenti/effetti/trailer.sh --res 1080x1920 --fps 240 --profilo=ultra --fogli PIEDI     # in piedi: camere scritte apposta, non un ritaglio
 godot/strumenti/effetti/presentazione.sh LARGO/trailer-1920x1080.mp4 PIEDI/trailer-1080x1920.mp4   # i file della pagina, sotto 6 MB
 ```
 **Si gira sul Mac** (M3 Pro: 2-4 centesimi di secondo a fotogramma); senza scheda grafica un fotogramma costa 5-40 secondi e bastano le foto.
@@ -15,7 +15,7 @@ Restano i fotogrammi (`fotogrammi/fNNNNN.jpg`), `trailer-RES.mp4` e i fogli per 
 Per rifare una ripresa si cancellano i suoi fotogrammi.
 - `--fps`: quanti se ne disegnano al secondo. Il video è sempre a 30: i fotogrammi in più si fondono a gruppi ed è il mosso vero di una cinepresa.
 - Si disegna un sedicesimo in più e si ritaglia il centro (`--ritaglio`): ai bordi le nuvole appena entrate hanno la grana.
-- `--fitte=3,12,13`: dove un aereo passa a pochi metri 240 non bastano (l'ala si vede a gradini). Quelle riprese si disegnano a 960 e si fondono subito a quattro a quattro; per rifarle si cancellano i loro fotogrammi in `fotogrammi/`.
+- `"fitta": true`: dove un aereo passa a pochi metri 240 non bastano (l'ala si vede a gradini). Quelle riprese si disegnano a 960 e si fondono subito a quattro a quattro; per rifarle si cancellano i loro fotogrammi in `fotogrammi/`. `prova_il_mosso_non_va_a_gradini` misura il passo e dice quando serve, o quando l'aereo passa troppo vicino.
 - Le riprese possono stare su mappe diverse (`"mappa": "rabaul"`): `trailer.sh` apre un Godot per mappa.
 - Rimpicciolire da 1920 a 1280 pulisce i bordi. A parità di peso un quadro mosso e pulito si comprime meglio.
 
