@@ -214,7 +214,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Uomini in mare | 7/4/1945 | Ricognizione + scorta | F6F Hellcat | Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare. |
 | s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
 | g1 · Cielo di Chiba | 16/2/1945 | Intercettazione | A6M Zero | Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle. |
-| g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore nel punto in cui uscirà dalle nuvole, indicato dal gregario. |
+| g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore dove finisce la nuvola: la radio dice da dove uscirà, e chi è già lì gli arriva in coda. |
 
 <!-- fine:missioni -->
 
