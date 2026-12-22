@@ -67,7 +67,7 @@ func fotogramma(delta: float) -> void:
 
 
 func in_filmato() -> bool:
-	return regia != null and regia.filmato != null
+	return (regia != null and regia.filmato != null) or Sessione.rivede()
 
 
 ## ciò che le dita chiedono alla camera: guardare dietro finché si tiene, e lo sguardo trascinato
@@ -231,9 +231,11 @@ func apri_pausa() -> void:
 	pausa = PAUSA.instantiate() as PausaVolo
 	pausa.k = hud.k
 	pausa.area = hud.area
+	pausa.scena = hud.scena
 	pausa.con_inclinazione = hud.schermo_a_tocco() and ComandiGiocatore.inclinazione_possibile()
 	add_child(pausa)
 	pausa.riprendi.connect(chiudi_pausa)
+	pausa.fotografa.connect(func(si: bool) -> void: hud.visible = not si)
 	pausa.ricomincia.connect(_lascia.bind(&"volo"))
 	pausa.menu_principale.connect(_lascia.bind(&"menu"))
 

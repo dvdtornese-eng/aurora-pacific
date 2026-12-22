@@ -273,7 +273,7 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
 		Evento.Tipo.PERDITA:
 			if _aereo(e.chi):
-				aerei.perdita(e.chi, e.forza, SulModello.punto(_vista(e.chi), _vista(e.chi).global_transform.affine_inverse() * Mondo.in_scena(e.pos)))
+				aerei.perdita(e.chi, e.forza, _locale(e))
 		Evento.Tipo.FUMO:
 			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if _aereo(e.chi) else Vector3.ZERO)
 			if _aereo(e.chi) and e.nome == &"olio":

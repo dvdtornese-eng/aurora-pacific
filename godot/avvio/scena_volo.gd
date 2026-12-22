@@ -201,7 +201,22 @@ func _taglio(e: Evento) -> void:
 	_nero.apri()
 
 
+## la partita è andata avanti senza che la scena lo sapesse (la corsa al buio di una ripresa): tutto al suo posto, niente scie da là a qua
+func riallinea() -> void:
+	var p: Partita = Sessione.partita
+	Mondo.metti_origine(p.giocatore.pos)
+	_allinea()
+	for v: VistaMezzo in viste.values():
+		v.passo_fatto()
+		v.stacca()
+	regia.inquadra(viste[p.giocatore.id])
+	for n: Node in pezzi.values():
+		_chiama(n, &"stacco", p)
+
+
 func _evento(e: Evento) -> void:
+	if e.tipo == Evento.Tipo.RADIO and Sessione.rivede():
+		return                                 # l'ha già sentita
 	regia.evento(e)
 	if e.tipo == Evento.Tipo.SALTO:
 		_taglio(e)

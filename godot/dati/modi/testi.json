@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "I testi dei voli liberi, in sette lingue. «comune» vale per tutti i modi; i nomi dei luoghi sono in «luoghi». Le chiavi «radio» si sentono o si leggono nei sottotitoli: in volo non compare nessun'altra scritta. Modi (modi.gd) mette davanti il nome del modo.",
+ "_come_si_legge": "I testi dei voli liberi, in sette lingue. «giorno» è il titolo della sfida del giorno; «comune» vale per tutti i modi; i nomi dei luoghi sono in «luoghi». Le chiavi «radio» si sentono o si leggono nei sottotitoli: in volo non compare nessun'altra scritta. Modi (modi.gd) mette davanti il nome del modo.",
  "voci": {},
  "luoghi": {
   "mare": {
@@ -74,6 +74,15 @@
    "ja": "ロイ・ナムル",
    "pt": "Roi-Namur"
   }
+ },
+ "giorno": {
+  "en": "Daily challenge",
+  "it": "Sfida del giorno",
+  "es": "Desafío diario",
+  "fr": "Défi du jour",
+  "de": "Tagesherausforderung",
+  "ja": "デイリーチャレンジ",
+  "pt": "Desafio do dia"
  },
  "comune": {
   "radio.torna": {

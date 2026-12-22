@@ -114,20 +114,20 @@ func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
 	SceltaVolo._pronte = []
 
 
-func prova_i_quattro_voli() -> void:
+func prova_i_cinque_voli() -> void:
 	var v: Dictionary = prima()
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
 	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
-	uguale(voci.size(), 4, "campagna, dogfight, sopravvivenza, battaglia libera")
+	uguale(voci.size(), 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno")
 	for formato: String in ["844x390", "667x375"]:
 		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
 		di_lato.apri_voce(&"volo")
 		await fotogrammi(3)
-		var ultima: Control = (di_lato.sopra as PannelloMenu)._fuocabili()[3]
+		var ultima: Control = (di_lato.sopra as PannelloMenu)._fuocabili()[4]
 		var finestra: ScrollContainer = _scorrevole_di(ultima)
-		verifica(finestra.get_global_rect().grow(1.0).encloses(ultima.get_global_rect()), "%s: i quattro voli si vedono senza scorrere" % formato)
+		verifica(finestra.get_global_rect().grow(1.0).encloses(ultima.get_global_rect()), "%s: i cinque voli si vedono senza scorrere (%s dentro %s)" % [formato, ultima.get_global_rect(), finestra.get_global_rect()])
 	uguale(_scritte(m.sopra).count("ROCKET"), 0, "guasto voluto: non si promettono razzi che il motore non ha")
 	(voci[0] as Button).pressed.emit()
 	await fotogrammi(3)
@@ -151,6 +151,9 @@ func prova_che_cosa_si_chiede() -> void:
 	SceltaVolo.aereo = &"ki43"
 	uguale(SceltaVolo.richiesta()["aereo"], "a6m", "il Ki-43 non ha ancora i dati di volo: si vola con lo Zero")
 	uguale(SceltaVolo.richiesta()["livrea"], "", "e non con la vernice dell'altro")
+	SceltaVolo.scegli(&"giorno")
+	uguale([SceltaVolo.richiesta()["missione"], SceltaVolo.richiesta()["giorno"], SceltaVolo.richiesta()["carico"]], ["sopravvivenza", ModoSopravvivenza.oggi(), "pulito"], "la sfida del giorno è una sopravvivenza con la data di oggi")
+	verifica(SceltaVolo.SPIEGA_GIORNO.values().has(SceltaVolo.spiega(&"giorno")), "e dice che cosa aspettarsi oggi")
 	SceltaVolo.scegli(&"campagna")
 	verifica(not SceltaVolo.richiesta().has("aereo"), "in campagna l'aereo lo dà la missione")
 	dopo(v)

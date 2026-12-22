@@ -175,8 +175,9 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	return rapporto
 
 
-## una partita di sopravvivenza nella sua classifica (gli stessi campi del gioco web). Vero se nessuna era andata meglio
-static func sopravvivenza(c: Dictionary, esito: Dictionary) -> bool:
+## una partita di sopravvivenza nella sua classifica (gli stessi campi del gioco web). Se è la sfida del giorno
+## (`giorno`, `sfida`) conta anche fra quelle di oggi. Restituisce {record, oggi, meglio_oggi}: primato di sempre, primato di oggi, punti da battere oggi
+static func sopravvivenza(c: Dictionary, esito: Dictionary) -> Dictionary:
 	var s: Dictionary = c["sopravvivenza"]
 	var punti: int = Carriera.intero(esito.get("punti", 0))
 	var onda: int = Carriera.intero(esito.get("onda", 0), 999)
@@ -186,10 +187,21 @@ static func sopravvivenza(c: Dictionary, esito: Dictionary) -> bool:
 	s["onda"] = maxi(s["onda"], onda)
 	if punti > 0:
 		var top: Array = s["top"]
-		top.append({"p": punti, "o": onda, "d": Carriera.oggi(), "n": c["pilota"]["nome"], "a": str(esito.get("aereo", "")), "g": "", "m": ""})
+		top.append({"p": punti, "o": onda, "d": Carriera.oggi(), "n": c["pilota"]["nome"], "a": str(esito.get("aereo", "")), "g": esito.get("giorno", ""), "m": esito.get("sfida", "")})
 		Carriera._ordina(top, func(a: Dictionary, b: Dictionary) -> bool: return a["p"] > b["p"])
 		s["top"] = top.slice(0, Carriera.TOP_MAX)
-	return primato
+	var meglio_oggi: bool = false
+	if esito.get("giorno", "") != "":
+		var g: Dictionary = s["giorno"]
+		if g["d"] != esito["giorno"]:
+			g = {"d": esito["giorno"], "p": 0, "o": 0, "partite": 0}
+			s["giorno"] = g
+		g["partite"] += 1
+		meglio_oggi = punti > g["p"]
+		if meglio_oggi:
+			g["p"] = punti
+			g["o"] = onda
+	return {"record": primato, "oggi": meglio_oggi, "meglio_oggi": s["giorno"]["p"] if esito.get("giorno", "") != "" else 0}
 
 
 # [frase da tradurre, pezzi, punti]

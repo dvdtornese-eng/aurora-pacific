@@ -140,6 +140,27 @@ func prova_ondate() -> void:
 	uguale(ModoSopravvivenza.vinte({}), 0, "nessuna ondata vinta")
 
 
+## la sfida del giorno è la stessa battaglia per tutti, qualunque difficoltà abbiano scelto, e cambia ogni giorno
+func prova_la_sfida_del_giorno() -> void:
+	var uno: Dictionary = Modi.missione(&"sopravvivenza", {"aereo": "f4u", "giorno": "2026-12-22", "difficolta": "facile"})
+	var altro: Dictionary = Modi.missione(&"sopravvivenza", {"aereo": "f4u", "giorno": "2026-12-22", "difficolta": "difficile", "seme": 99})
+	uguale(JSON.stringify(uno), JSON.stringify(altro), "stesso giorno, stessa battaglia")
+	uguale(String(Campagna.testo(&"sopravvivenza.titolo", &"it")), "Sfida del giorno", "e si chiama così")
+	verifica(JSON.stringify(uno) != JSON.stringify(Modi.missione(&"sopravvivenza", {"aereo": "f4u", "giorno": "2026-12-23"})), "guasto voluto: domani è un'altra")
+	Modi.missione(&"sopravvivenza", {"aereo": "f4u", "seme": 3})
+	uguale(String(Campagna.testo(&"sopravvivenza.titolo", &"it")), "Sopravvivenza", "la sopravvivenza di sempre tiene il suo nome")
+	var viste: Dictionary[String, int] = {}
+	for g: int in range(1, 32):
+		var data: String = "2027-01-%02d" % g
+		var sfida: String = ModoSopravvivenza.sfida_di(data)
+		viste[sfida] = viste.get(sfida, 0) + 1
+	for sfida: String in ModoSopravvivenza.SFIDE:
+		verifica(viste.get(sfida, 0) >= 4, "in un mese «%s» capita più volte (%s)" % [sfida, viste])
+		verifica(SceltaVolo.SPIEGA_GIORNO.has(sfida) and Carriera.MODI_SFIDA.has(sfida), "«%s» ha la sua riga nel menu e il suo posto in classifica" % sfida)
+	uguale([ModoSopravvivenza.esperienza(1), ModoSopravvivenza.esperienza(1, "assi"), ModoSopravvivenza.esperienza(7, "assi")], ["novellino", "veterano", "asso"], "con gli assi si comincia già in salita")
+	uguale([ModoSopravvivenza.punti({"abbattuti": 4}, 2), ModoSopravvivenza.punti({"abbattuti": 4}, 2, "notte"), ModoSopravvivenza.punti({"abbattuti": 4}, 2, "assi")], [1000, 1250, 1500], "e vale di più")
+
+
 func _apri(id: StringName, seme: int, aereo: String = "f6f", difficolta: String = "medio") -> Battaglia:
 	var m: Dictionary = Modi.missione(id, {"aereo": aereo, "seme": seme, "difficolta": difficolta})
 	m["difficolta"] = difficolta

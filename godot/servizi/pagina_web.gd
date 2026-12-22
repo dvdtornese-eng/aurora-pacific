@@ -88,6 +88,15 @@ static func esci() -> void:
 		(pagina as Object).call(&"esci")
 
 
+## una foto (JPEG) alla pagina: su iPhone e iPad apre il foglio di condivisione, con «Salva immagine», altrove la scarica. Da chiamare
+## dentro un tocco. Falso se la pagina è più vecchia del gioco e non lo sa fare
+static func salva_foto(jpeg: PackedByteArray, nome: String) -> bool:
+	if not web or not _offre(pagina, &"foto"):
+		return false
+	(pagina as Object).call(&"foto", Marshalls.raw_to_base64(jpeg), nome)
+	return true
+
+
 # ---------------------------------------------------------------- pagina nascosta, schermo acceso
 
 ## `chi` riceve vero quando la pagina torna in vista e falso quando si nasconde (altra app, altra scheda, telefono bloccato).

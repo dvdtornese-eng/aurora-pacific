@@ -122,7 +122,7 @@ func _scritte() -> void:
 ## il sottotitolo: dove e quando si vola (senza l'ora); di un volo libero, che cosa si fa: il posto cambia ogni volta
 func _dove() -> String:
 	if SceltaVolo.modalita != &"campagna":
-		return Traduzioni.t(SceltaVolo.SPIEGA[SceltaVolo.modalita])
+		return Traduzioni.t(SceltaVolo.spiega(SceltaVolo.modalita))
 	return str(SceltaVolo.dati_missione(SceltaVolo.missione_campagna)["luogo"]).get_slice(". ", 0)
 
 

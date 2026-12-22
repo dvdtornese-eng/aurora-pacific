@@ -34,6 +34,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
+var _finale: RipresaFinale = RipresaFinale.new()    ## l'ultimo abbattimento, rivisto prima del risultato
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -41,6 +42,7 @@ var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richi
 
 func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
+	add_child(_finale)
 	var opzioni: Dictionary[String, String] = {}
 	for a: String in OS.get_cmdline_user_args():
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
@@ -220,12 +222,17 @@ func _comincia_il_volo() -> void:
 
 
 func _partita_finita(_esito: StringName) -> void:
-	if scena != &"volo":
+	if scena != &"volo" or Sessione.rivede():
 		return
 	var p: Partita = Sessione.partita
-	await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
-	if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
-		return
+	if _finale.pronta():
+		await _finale.mostra(attuale as ScenaVolo, sipario)
+		if not is_inside_tree() or Sessione.partita == null or not Sessione.rivede() or scena != &"volo":
+			return                             # se n'è andato dalla pausa
+	else:
+		await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
+		if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
+			return
 	if not esiste(&"debriefing"):
 		_chiede(&"menu")
 		return

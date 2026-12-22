@@ -17,6 +17,10 @@ const STELLE: Array[int] = [5, 10, ONDATE]     ## quante ondate per ogni stella
 ## da che ondata i nemici sono più esperti
 const ESPERTI: Dictionary[int, String] = {1: "novellino", 4: "normale", 9: "veterano", 15: "asso"}
 ## aerei di chi attacca, per parte: caccia, silurante, bombardiere e il suo carico
+## la sfida del giorno: la stessa battaglia per tutti, scritta dalla data (UTC), con una difficoltà in più che moltiplica i punti
+const SFIDE: Dictionary[String, float] = {"notte": 1.25, "tempesta": 1.25, "assi": 1.5}
+const CIELI: Dictionary[String, Dictionary] = {"notte": {"ora": 22.5, "livello": 0.2, "foschia": 0.1}, "tempesta": {"livello": 0.85, "foschia": 0.6, "rovesci": 4}}
+const PIU_ESPERTI: int = 8           ## con «assi» ogni ondata ha i piloti di quella che verrebbe tante ondate dopo
 const AEREI: Dictionary[String, Dictionary] = {
 	"giappone": {"caccia": "a6m", "siluranti": "b5n", "bombardieri": "g4m", "siluro": "siluro_91", "bombe": "bombe_250_250"},
 	"usa": {"caccia": "f6f", "siluranti": "tbf", "bombardieri": "b25", "siluro": "siluro_mk13", "bombe": "bombe_500_x4"},
@@ -35,12 +39,36 @@ static func quanti(cosa: String, n: int, difficolta: String) -> int:
 	return clampi(int(float(q[0]) + float(q[1]) * n) + piu, 1, int(q[2]))
 
 
-static func esperienza(n: int) -> String:
+static func esperienza(n: int, sfida: String = "") -> String:
+	var conta: int = n + (PIU_ESPERTI if sfida == "assi" else 0)
 	var e: String = "novellino"
 	for da: int in ESPERTI:
-		if n >= da:
+		if conta >= da:
 			e = ESPERTI[da]
 	return e
+
+
+static func oggi() -> String:
+	return Time.get_date_string_from_system(true)
+
+
+## un numero da 1 a `quanti`, sempre lo stesso per la stessa data (lo stesso conto del gioco di prima)
+static func dal_giorno(data: String, quanti_sono: int) -> int:
+	var h: int = 2166136261
+	for i: int in data.length():
+		h = ((h ^ data.unicode_at(i)) * 16777619) & 0xffffffff
+	return h % quanti_sono + 1
+
+
+static func sfida_di(data: String) -> String:
+	return SFIDE.keys()[dal_giorno(data, SFIDE.size()) - 1]
+
+
+## le scelte di chi vola la sfida del giorno: l'aereo è il suo, il resto è uguale per tutti
+static func scelte_del_giorno(s: Dictionary) -> void:
+	s["seme"] = dal_giorno(s["giorno"], 0x7fffffff)
+	s["sfida"] = sfida_di(s["giorno"])
+	s["difficolta"] = "medio"
 
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
@@ -48,13 +76,14 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var loro: String = ScritturaModi.contro(parte)
 	var a: Dictionary = AEREI[loro]
 	var liv: String = s.get("difficolta", "medio")
+	var sfida: String = s.get("sfida", "")
 	var rotta: float = 100.0
 	var gruppi: Array = [ScritturaModi.compagno(s, parte)]
 	var inneschi: Array = [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [ScritturaModi.radio("sopravvivenza", "via", "gregario")])]
 	var tutti: Array = []
 	var prima: String = "via"
 	for n: int in range(1, ONDATE + 1):
-		var miei: Array = _ondata(n, a, loro, liv, caso, gruppi)
+		var miei: Array = _ondata(n, a, loro, liv, caso, gruppi, sfida)
 		var id: String = "onda%d" % n
 		var arrivano: Array = [ScritturaModi.radio("sopravvivenza", tema(n), "gregario", true)]
 		for x: Array in miei:
@@ -79,6 +108,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	inneschi.append(ScritturaModi.innesco("nave_male", {"tipo": "salute", "chi": NAVE, "al_massimo": 0.4}, [ScritturaModi.radio("sopravvivenza", "nave_male", "gregario", true)]))
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NAVE)])
 	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m4", &"op2-m4", &"op1-m4", &"op4-m1"], caso))
+	if sfida in ["notte", "tempesta"]:
+		amb.merge(CIELI[sfida], true)
 	return {
 		"teatro": "mare", "ambiente": amb, "durata_prevista_s": [120, 1500],
 		"area": {"centro": [0, 0], "raggio_m": 16000, "tetto_m": 5000, "richiamo": "sopravvivenza.radio.torna"},
@@ -106,11 +137,11 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 
 
 ## chi arriva nell'ondata n: aggiunge i gruppi e restituisce [nome, azione che lo fa entrare] per ognuno
-static func _ondata(n: int, a: Dictionary, loro: String, liv: String, caso: Caso, gruppi: Array) -> Array:
+static func _ondata(n: int, a: Dictionary, loro: String, liv: String, caso: Caso, gruppi: Array, sfida: String) -> Array:
 	var r: Array = []
 	var da: float = roundf(caso.tra(-180.0, 180.0))
 	var t: String = tema(n)
-	var esperti: String = esperienza(n)
+	var esperti: String = esperienza(n, sfida)
 	if t == "siluranti" or (t == "capo" and n % (OGNI_CAPO * 2) == 0):
 		_attacco(r, gruppi, "s%d" % n, "siluranti", a, loro, n, liv, esperti, da)
 	elif t == "bombardieri" or t == "capo":
@@ -159,7 +190,8 @@ static func stelle(ondate: int) -> Array:
 	return STELLE.map(func(n: int) -> bool: return ondate >= n)
 
 
-## i punti della sopravvivenza: gli stessi numeri del gioco di prima
-static func punti(resoconto: Dictionary, ondate: int) -> int:
+## i punti della sopravvivenza: gli stessi numeri del gioco di prima; la sfida del giorno li moltiplica
+static func punti(resoconto: Dictionary, ondate: int, sfida: String = "") -> int:
 	var capi: int = ondate / OGNI_CAPO
-	return int(resoconto.get("abbattuti", 0)) * 100 + int(resoconto.get("bombardieri", 0)) * 20 + ondate * 300 + capi * 1000
+	var somma: int = int(resoconto.get("abbattuti", 0)) * 100 + int(resoconto.get("bombardieri", 0)) * 20 + ondate * 300 + capi * 1000
+	return roundi(somma * SFIDE.get(sfida, 1.0))

@@ -7,14 +7,14 @@
   "modelli": "Aerei, navi, mezzi, edifici: catena Meshy, Blender, Godot",
   "effetti": "Esplosioni, fuoco, fumo, traccianti, impatti, scie, danni visibili, scossa",
   "personaggi": "Piloti, comandanti, volti, voci recitate",
-  "modi": "Voli liberi generati: dogfight, battaglia libera, sopravvivenza",
+  "modi": "Voli liberi generati (dogfight, battaglia libera, sopravvivenza, sfida del giorno) e modo foto",
   "campagna": "Missioni, briefing, filmati, dati storici",
   "interfaccia": "Menu, HUD, hangar, comandi, audio, lingue, account e salvataggi",
   "build": "Esportazione, controlli automatici, confronto foto, prestazioni"
  },
  "regole": [
   ["integratore", ["project.godot", "CONTRATTI.md", "PROPRIETA.json", "icona.*", "RISORSE.json", "avvio/**", "comune/**", "profili/**", "regia/**", "prove/*", "prove/base/**", "mezzi/scheda_mezzo.gd*", "mezzi/viste/**", "strumenti/pacchetti/**", "strumenti/controlla-struttura.mjs", "strumenti/prova-controlli.mjs", "strumenti/prova.sh"]],
-  ["modi", ["modi/**", "dati/modi/**", "prove/modi/**"]],
+  ["modi", ["modi/**", "dati/modi/**", "prove/modi/**", "foto/**", "prove/foto/**"]],
   ["volo-ia", ["nucleo/**", "dati/aerei/**", "dati/armi/**", "dati/volo/**", "dati/ia/**", "prove/nucleo/**", "strumenti/oro/**"]],
   ["mondo", ["cielo/**", "oceano/**", "nuvole/**", "isole/**", "dati/mappe/**", "prove/mondo/**", "strumenti/mondo/**"]],
   ["modelli", ["mezzi/**", "prove/modelli/**", "strumenti/modelli/**"]],

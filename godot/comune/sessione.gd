@@ -60,6 +60,18 @@ func rivedi(p: Partita, dati_missione: Dictionary, r: Registrazione) -> bool:
 	return true
 
 
+## rivede la partita appena giocata a partire da un suo ritratto, con i comandi registrati da lì in poi (RipresaFinale)
+func rigioca(ritratto: Partita) -> void:
+	chiudi()
+	_rivede = true
+	_avvia(ritratto, null)
+
+
+## si sta guardando qualcosa di già giocato: chi conta, premia o parla alla radio non lo fa due volte
+func rivede() -> bool:
+	return partita != null and _rivede
+
+
 func _avvia(p: Partita, chi_comanda: SorgenteComandi) -> void:
 	partita = p
 	sorgente = chi_comanda

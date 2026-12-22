@@ -9,6 +9,7 @@ signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (
 @export var apre_hangar: bool = false
 
 const SCENA_HANGAR: String = "res://interfaccia/hangar/hangar.tscn"
+const BASSO: float = 420.0         ## punti: sotto, è un telefono di lato
 const SCENA_IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
 
 ## l'account è di un'altra area: la voce compare solo se la sua scena c'è
@@ -361,8 +362,11 @@ func vola() -> void:
 
 func _righe_volo(c: VBoxContainer, p: float) -> void:
 	var missione: Dictionary = SceltaVolo.dati_missione(SceltaVolo.missione_campagna)
+	if KitMenu.area(get_viewport()).size.y / p < BASSO:      # su un telefono di lato i cinque voli si vedono tutti senza scorrere
+		c.add_theme_constant_override("separation", int(4.0 * p))
+		p *= 0.86
 	for m: StringName in SceltaVolo.MODALITA:
-		var spiega: String = str(missione["nome"]) if m == &"campagna" else Traduzioni.t(SceltaVolo.SPIEGA[m])
+		var spiega: String = str(missione["nome"]) if m == &"campagna" else Traduzioni.t(SceltaVolo.spiega(m))
 		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega, SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
 
 

@@ -124,8 +124,13 @@ func imposta_esito(p: Partita) -> void:
 func _conta_le_ondate(p: Partita) -> void:
 	_ondate = ModoSopravvivenza.vinte((p as Battaglia).storia.scattati) if p is Battaglia else 0
 	if rapporto.get("contato", false):
-		var punti: int = ModoSopravvivenza.punti(_resoconto, _ondate)
-		rapporto["primato"] = Archivio.fine_sopravvivenza({"punti": punti, "onda": _ondate, "aereo": String(p.giocatore.tipo) if p.giocatore != null else ""})
+		var scelte: Dictionary = missione.get("scelte", {})
+		var sfida: String = scelte.get("sfida", "")
+		var punti: int = ModoSopravvivenza.punti(_resoconto, _ondate, sfida)
+		var primati: Dictionary = Archivio.fine_sopravvivenza({"punti": punti, "onda": _ondate, "aereo": String(p.giocatore.tipo) if p.giocatore != null else "",
+			"giorno": scelte.get("giorno", ""), "sfida": sfida})
+		rapporto["primato"] = primati["record"]
+		rapporto["primato_di_oggi"] = primati["oggi"]
 		rapporto["punti_ondate"] = punti
 
 
@@ -286,6 +291,8 @@ func _premi() -> PackedStringArray:
 	var r: PackedStringArray = []
 	if rapporto.get("primato", false):
 		r.append(Traduzioni.t("NEW RECORD"))
+	elif rapporto.get("primato_di_oggi", false):
+		r.append(Traduzioni.t("BEST TODAY"))
 	if rapporto.get("record", false) and Archivio.missione(id_missione())["riuscite"] > 1:
 		r.append(Traduzioni.t("NEW BEST TIME"))
 	if int(rapporto.get("promozione", -1)) >= 0:

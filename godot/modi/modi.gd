@@ -20,6 +20,8 @@ static func ha(id: StringName) -> bool:
 ## un volo nuovo, pronto per la partita. Resta anche in Campagna: strumenti, radio e pacchetti lo leggono come una missione qualunque
 static func missione(id: StringName, scelte: Dictionary = {}) -> Dictionary:
 	var s: Dictionary = scelte.duplicate(true)
+	if id == &"sopravvivenza" and s.has("giorno"):
+		ModoSopravvivenza.scelte_del_giorno(s)
 	if int(s.get("seme", 0)) == 0:
 		s["seme"] = (randi() & 0x7fffffff) + 1
 	if not FileAccess.file_exists("res://dati/aerei/%s.json" % s.get("aereo", "")):
@@ -47,4 +49,6 @@ static func _testi_di(id: StringName, d: Dictionary) -> Dictionary:
 		for k: String in _testi[gruppo]:
 			t["%s.%s" % [id, k]] = _testi[gruppo][k]
 	t["%s.luogo" % id] = _testi["luoghi"][d["teatro"]]
+	if d["scelte"].has("giorno"):
+		t["%s.titolo" % id] = _testi["giorno"]
 	return {"missione": String(id), "voci": _testi["voci"], "testi": t}

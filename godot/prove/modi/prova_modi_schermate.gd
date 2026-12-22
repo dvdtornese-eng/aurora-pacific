@@ -61,6 +61,31 @@ func prova_la_sopravvivenza_ha_il_suo_primato() -> void:
 	dopo(v)
 
 
+## la sfida del giorno tiene il conto di oggi: il primo volo è il migliore di oggi, uno peggiore no, e domani si ricomincia
+func prova_la_sfida_ha_il_primato_di_oggi() -> void:
+	var v: Dictionary = prima()
+	var c: Dictionary = Carriera.carriera_vuota()
+	c["sopravvivenza"]["record"] = 50000
+	var primo: Dictionary = RegoleCarriera.sopravvivenza(c, {"punti": 3000, "onda": 6, "aereo": "f6f", "giorno": "2026-12-22", "sfida": "notte"})
+	uguale(primo, {"record": false, "oggi": true, "meglio_oggi": 3000}, "non è il primato di sempre, ma quello di oggi")
+	uguale(RegoleCarriera.sopravvivenza(c, {"punti": 2000, "onda": 4, "giorno": "2026-12-22", "sfida": "notte"}), {"record": false, "oggi": false, "meglio_oggi": 3000}, "guasto voluto: un volo peggiore non lo batte")
+	uguale(c["sopravvivenza"]["giorno"], {"d": "2026-12-22", "p": 3000, "o": 6, "partite": 2}, "i conti di oggi")
+	uguale([c["sopravvivenza"]["top"][0]["g"], c["sopravvivenza"]["top"][0]["m"]], ["2026-12-22", "notte"], "in classifica si ricorda quale sfida era")
+	uguale(RegoleCarriera.sopravvivenza(c, {"punti": 10, "onda": 0, "giorno": "2026-12-23", "sfida": "assi"})["oggi"], true, "domani si ricomincia")
+	uguale(Carriera.pulisci(c)["sopravvivenza"]["giorno"], c["sopravvivenza"]["giorno"], "e il salvataggio lo tiene")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Modi.missione(&"sopravvivenza", {"aereo": "f6f", "giorno": "2026-12-22"}), 5)
+	b.passo_n = 6000
+	b.storia.scattati["fine1"] = 40.0
+	b.finita = true
+	b.esito = &"sconfitta"
+	Archivio.fine_sopravvivenza({"punti": 90000, "onda": 9})
+	var d: SchermataDebriefing = _apri(&"sopravvivenza", b, schermo("844x390"))
+	await fotogrammi(3)
+	verifica(_testi(d).contains("BEST TODAY"), "il risultato lo dice: " + _testi(d))
+	dopo(v)
+
+
 ## un volo libero non è una missione: niente «prossima», niente stelle nella campagna, nessun compagno di squadriglia perso
 func prova_non_tocca_la_campagna() -> void:
 	var v: Dictionary = prima()
