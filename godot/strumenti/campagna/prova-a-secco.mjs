@@ -3,7 +3,7 @@
 // né se i duelli durano così: quello lo dice il gioco. Che cosa fanno i giocatori finti sta in copioni/<id>.mjs, uno per missione.
 // Uso: node godot/strumenti/campagna/prova-a-secco.mjs [id] [--racconta[=giocatore]]
 import { pathToFileURL } from 'node:url';
-import { elencoMissioni, leggi, vera } from './missione.mjs';
+import { alPosto, elencoMissioni, leggi, vera } from './missione.mjs';
 
 const DT = 0.1;                         // il motore valuta gli inneschi ogni 6 passi da 1/60
 const NODO = 0.5144;                    // m/s
@@ -27,7 +27,8 @@ const bussola = (a, b) => (Math.atan2(b[0] - a[0], a.at(-1) - b.at(-1)) * 180 / 
 const versoDi = r => [Math.sin(r * Math.PI / 180), -Math.cos(r * Math.PI / 180)];
 const scarto = (p, r, [avanti, destra, su]) => { const [x, z] = versoDi(r); return [p[0] + x * avanti - z * destra, p[1] + su, p[2] + z * avanti + x * destra]; };
 
-export function gioca(m, testi, chi, lingua = 'en') {
+export function gioca(missione, testi, chi, lingua = 'en') {
+  const m = alPosto(missione);
   const C = COPIONI[m.id], G = C.giocatori[chi];
   const def = new Map(m.gruppi.map(g => [g.id, g])), gruppi = new Map(), navi = new Map(), caduti = new Map(), scattati = new Map(), ultimi = new Map(), volte = new Map();
   const stati = new Map(), storia = [], radio = [], bombe = [], eventi = [], spenti = new Set(), feriti = new Map();

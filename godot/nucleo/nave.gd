@@ -31,6 +31,7 @@ var timone: float = 0.0            ## -1..1, per la scia; + = a dritta
 var integrita: float = 1.0         ## 0..1
 var allagamento: float = 0.0       ## 0..1: quanto è già sott'acqua
 var affonda: bool = false
+var ponte_chiuso: bool = false     ## una portaerei che non può ricevere nessuno: i cavi non fermano (azione «ponte»)
 var torri: PackedFloat32Array = PackedFloat32Array()   ## brandeggio di ogni torre, rad rispetto alla prua
 
 var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a schivare
