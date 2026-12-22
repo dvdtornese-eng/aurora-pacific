@@ -1,0 +1,38 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_huon.py: non modificare a mano.",
+ "aree": {
+  "finschhafen": {
+   "x0": -46080.0,
+   "z0": -48640.0,
+   "lati": [
+    1024,
+    1024
+   ],
+   "passo": 10.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 92.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.215,
+  0.15,
+  0.092
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

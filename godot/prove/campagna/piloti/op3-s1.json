@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "scie", "fai": "vai", "dove": [-5200, 3000], "quota": 880},
+  {"finche": "corazzate", "alt": "trasmette", "fai": "vai", "dove": "haruna", "quota": 880},
+  {"finche": "vista", "fai": "vai", "dove": "hiryu", "quota": 880},
+  {"finche": "incrociatori", "alt": "trasmette", "fai": "vai", "dove": "scorta_est", "quota": 880},
+  {"finche": "ricevuto", "fai": "vai", "dove": "casa", "quota": 880},
+  {"fai": "caccia", "chi": ["zero"]},
+  {"fai": "vai", "dove": "casa", "quota": 880}
+ ]
+}

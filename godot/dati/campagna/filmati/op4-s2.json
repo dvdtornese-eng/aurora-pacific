@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattina, sole a est già alto, cumuli bassi, mare vuoto. Numeri di ripresa da rifinire guardandola.",
+ "id": "op4-s2",
+ "comandi_fermi": true,
+ "vero": "Due Dauntless in coppia, da due ore sopra il mare; un incrociatore che brucia a prua e la sua squadra che torna a casa.",
+ "inventato": "La coppia del giocatore, le parole, e che si vedano le navi prima di trovarle.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [2.4, 1.9, 6.6], "a": [1.8, 1.7, 5.6], "guarda": [0, 0.8, 0.6], "fov": [42, 38], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [1.6, 2.3, 8.0], "a": [1.2, 2.0, 6.8], "guarda": [0, 0.8, 0.8], "fov": [56, 52]}, "nota": "Dalla coda: il mitragliere seduto all'indietro, un quaderno sulle ginocchia, conta le onde. Suono: il motore, vento, la matita che batte."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-26, 5, 24], "a": [-21, 4, 18], "guarda": [2, -1.5, -14], "fov": [44, 40], "mano": 0.2, "in_piedi": {"da": [-16, 7, 30], "a": [-13, 5.6, 24], "guarda": [1, -2, -12], "fov": [58, 54]}, "nota": "Il secondo Dauntless sopra un tappeto di cumuli bassi: le ombre delle nuvole sul mare, nessuna scia. Suono: due motori che battono insieme e si sfasano."},
+  {"dura": 3.4, "camera": "legata", "chi": "nave_2", "assetto": "rotta", "da": [-190, 26, -230], "a": [-165, 22, -196], "guarda": [0, 22, 0], "fov": [42, 40], "mano": 0.3, "in_piedi": {"da": [-170, 36, -300], "a": [-150, 30, -262], "guarda": [0, 30, 0], "fov": [56, 53]}, "nota": "L'incrociatore che brucia a prua, preso da pelo d'acqua: le torri ferme, il fumo che si piega all'indietro. Dietro, le altre navi in fila. Suono: turbine, fuoco, una voce all'altoparlante."},
+  {"dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.6, 1.4, -6.2], "a": [4.8, 1.3, -5.3], "guarda": [0, 0.6, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [4.2, 1.9, -9.2], "a": [3.6, 1.7, -7.8], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Il giocatore si pulisce gli occhiali con il guanto e guarda la riga dell'orizzonte. Suono: il vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 12.5], "guarda": [0, -1.4, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 17], "guarda": [0, -1.8, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: nuvole basse a gruppi, e lontanissimo, dove il mare finisce, un filo di fumo. La camera si ferma dove comincia il gioco. Suono: il mitragliere si schiarisce la voce."}
+ ]
+}

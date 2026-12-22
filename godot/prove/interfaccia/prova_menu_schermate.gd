@@ -88,6 +88,7 @@ func prova_il_tedesco_legge_le_frasi_recitate_in_inglese() -> void:
 
 func prova_missione_senza_voce() -> void:
 	var v: Dictionary = prima()
+	Battuta.finta_muta = "op1-s2"
 	var b: SchermataBriefing = await _briefing(schermo("1180x820"), &"op1-s2")
 	verifica(not b.parlando and b.palco.personaggio != null, "il pilota è in scena, zitto")
 	uguale(_voci_accese(b), 0, "nessuna voce")
@@ -97,6 +98,7 @@ func prova_missione_senza_voce() -> void:
 	verifica(not _testi(b).contains("The periscope is back"), "le sorprese della missione non si dicono prima")
 	var d: SchermataDebriefing = await _debriefing(schermo("844x390"), &"sconfitta", &"op1-s2")
 	verifica(not d.parlando and _testi(d).contains("dead in the water"), "debriefing senza voce: si legge")
+	Battuta.finta_muta = ""
 	dopo(v)
 
 
@@ -263,7 +265,9 @@ func _giro(formato: String, lingua: String) -> void:
 	var chi: String = "%s %s " % [formato, lingua]
 	var vista: SubViewport = schermo(formato)
 	for missione: StringName in [&"op3-m1", &"op1-s2"]:
+		Battuta.finta_muta = "op1-s2"   # una con la voce e una senza
 		var b: SchermataBriefing = await _briefing(vista, missione)
+		Battuta.finta_muta = ""
 		if b.parlando:
 			# la frase più lunga, che è il caso peggiore
 			var lunga: int = 0

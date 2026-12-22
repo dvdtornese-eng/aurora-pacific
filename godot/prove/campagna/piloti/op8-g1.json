@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "non_voltarti", "fai": "vai", "dove": "capo", "quota": 5900, "piano": true},
+  {"finche": "andiamo", "fai": "vai", "dove": "jill", "quota": 6000},
+  {"dopo": "dietro_a_me", "finche": "scartati", "fai": "vai", "dove": "dietro", "quota": 5700},
+  {"fai": "caccia", "chi": ["ultimi", "altri"], "bassa": 1500},
+  {"fai": "vai", "dove": "jill", "quota": 6000}
+ ]
+}

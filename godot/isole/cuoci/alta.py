@@ -74,11 +74,14 @@ def spezzata(x, z, punti, raggio):
     return d
 
 
-def pista(nome, tipo, centro, rotta, lunga, larga, quota):
+def pista(nome, tipo, centro, rotta, lunga, larga, quota, pendenza=0.0, usura=0.0):
+    """`quota` al centro; `pendenza` = metri che si salgono per ogni metro lungo la rotta (solo per i campi in salita, come Wau);
+    `usura` (0..0,95) = quanto le ruote hanno consumato il centro di una pista d'erba: da lontano è ciò che la fa trovare."""
     d = verso(rotta)
+    altro = {k: float(v) for k, v in (("pendenza", pendenza), ("usura", usura)) if v}
     return {"nome": nome, "tipo": tipo, "centro": [round(float(centro[0]), 1), round(float(centro[1]), 1)],
             "direzione": [round(float(d[0]), 5), round(float(d[1]), 5)], "lunghezza": float(lunga), "larghezza": float(larga),
-            "quota": float(quota)}
+            "quota": float(quota), **altro}
 
 
 class Griglia:
@@ -250,6 +253,27 @@ class Stato:
     """Ciò che si sa di un gruppo di punti mentre si dipinge."""
 
 
+def senza_guglie(h, passo, limite=100.0):
+    """Le quote pubbliche hanno qualche torre falsa (nuvole o buchi del radar riempiti male): una cima più alta di `limite` metri
+    di tutto ciò che sta a 160 m da lei. Si toglie e al suo posto va la quota media di ciò che la circonda."""
+    k = max(1, round(160.0 / passo))
+    gz, gx = np.mgrid[-k - 1:k + 2, -k - 1:k + 2]
+    disco = np.hypot(gx, gz) <= k + 1.2
+    for _ in range(12):
+        b = np.pad(h, k, mode="edge")
+        n, m = h.shape
+        anello = np.max([b[k + dz:k + dz + n, k + dx:k + dx + m] for dz in (-k, 0, k) for dx in (-k, 0, k) if dz or dx], axis=0)
+        cime = (h - anello > limite) & (h == ndimage.maximum_filter(h, 3))
+        if not cime.any():
+            break
+        print("torri false tolte:", int(cime.sum()))
+        corpo = ndimage.binary_dilation(cime, disco)
+        fuori = np.where(corpo, 0.0, 1.0).astype(np.float32)
+        media = ndimage.gaussian_filter(h * fuori, 0.8 * k) / np.maximum(ndimage.gaussian_filter(fuori, 0.8 * k), 1e-4)
+        h = np.where(corpo, media, h).astype(np.float32)
+    return h
+
+
 class Alta:
     """Le mappe derivano da qui e dicono almeno: ID NOME DATA LAT LON X0 Z0 QUOTA_MAX AREE PISTE SPIANATE PUNTI.
     LATO deve essere N * PASSO e le aree fitte devono stare sui multipli di LATO / 64 (la prova lo controlla)."""
@@ -276,6 +300,7 @@ class Alta:
     SAGOME_FINO = None                           # se le tessere sono sporche solo a nord di una certa z: a sud vale la soglia semplice
     RADURA_MOSSA = (80.0, 70.0)                  # orlo e mossa delle radure (le grandi vogliono orli più frastagliati)
     LAGUNE = []                                  # (poligono, profondità): acqua bassa fra la riva e la scogliera
+    KUNAI_GOLE = 0.0                             # quanto l'erba alta scende nelle gole al posto degli alberi (0 = foresta in ogni gola)
     BARRIERE = []                                # scogliere al largo: (mezza larghezza, [punti], [(x, z, mezza larghezza del passaggio)])
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
     GALLERIA = 0.0                               # larghezza degli alberi lungo i corsi d'acqua dove il resto è coltivato, metri
@@ -336,6 +361,9 @@ class Alta:
         """Costa, quote e fondale di tutta la mappa."""
         n16, p16 = 4096, self.LATO / 4096
         self.nr = {k: Campo(self.SEME + s, m) for k, s, m in (("largo", 1, 4300), ("riva", 2, 420), ("sasso", 3, 160), ("bordo", 4, 47000))}
+        if self.SENZA_RIPETERE:                      # le stesse forme in campi molto più grandi: il corallo non torna uguale ogni 160 metri
+            for k, s, m, volte, n in (("largo", 1, 4300, 6, 2048), ("riva", 2, 420, 16, 2048), ("sasso", 3, 160, 24, 2048)):
+                self.nr[k] = Campo(self.SEME + s, m * volte, n=n, minimo=2.0 * volte, massimo=min(m / 10.0 * volte, 0.45 * n))
         self.zone = {k: [Zona(p) for p in v] for k, v in self.ZONE.items()}
         self.lagune = [(Zona(p), fonda) for p, fonda in self.LAGUNE]
         dem = Quote(self, self.ZOOM)
@@ -366,7 +394,7 @@ class Alta:
         del x, z, d16, terra, bordo, pezzi
         x, z = self.centri(self.X0, self.Z0, self.PASSO, self.N)
         # le quote pubbliche contano le cime degli alberi: in pianura resta una buccia d'arancia che si toglie
-        h = dem(x, z)
+        h = senza_guglie(dem(x, z), self.PASSO)
         molle = ndimage.gaussian_filter(h, 2.0)
         pend = np.hypot(*np.gradient(ndimage.gaussian_filter(h, 3.0), self.PASSO))
         h = molle + (h - molle) * liscio(self.PIANA[0], self.PIANA[1], pend)
@@ -453,6 +481,9 @@ class Alta:
         for centro, rotta, lungo, largo, quota, sfuma in self.SPIANATE:
             s = rettangolo(x, z, centro, verso(rotta), lungo, largo)
             w = liscio(-sfuma, 0.0, s) * liscio(0.0, 40.0, d)
+            if isinstance(quota, tuple):             # (quota al centro, pendenza lungo la rotta): i campi in salita
+                r = verso(rotta)
+                quota = quota[0] + quota[1] * np.clip((x - centro[0]) * r[0] + (z - centro[1]) * r[1], -lungo, lungo)
             h = h * (1.0 - w) + quota * w
         return np.clip(h, self.QUOTA_MIN, self.QUOTA_MAX).astype(np.float32)
 
@@ -487,6 +518,11 @@ class Alta:
         x, z = self.centri(self.X0, self.Z0, passo, n)
         punti, mezze = [], []
         for p, km2 in corsi_d_acqua(ndimage.gaussian_filter(h, 0.7), self.costa(x, z) > 0.0, self.X0, self.Z0, passo, self.FIUMI_DA):
+            if self.SENZA_RIPETERE:                      # in piano le quote non guidano l'acqua e il corso viene dritto: lì fa le anse
+                p = np.asarray(p, np.float32)
+                piano_qui = 1.0 - liscio(0.012, 0.05, self.pendenza(p[:, 0], p[:, 1]))
+                anse = [230.0 * self.nr["largo"](p[:, 0] * 1.3 + g, p[:, 1] * 1.3 - g) + 45.0 * self.nr["riva"](p[:, 0] + g, p[:, 1]) for g in (0.0, 9100.0)]
+                p = p + np.stack(anse, 1) * piano_qui[:, None]
             for (a, b, ka) in zip(p[:-1], p[1:], km2):
                 m = max(int(np.hypot(*(b - a)) / 5.0), 1)
                 t = np.arange(m)[:, None] / m
@@ -497,6 +533,16 @@ class Alta:
     def tinta(self, s, a, b, w):
         """Due tinte mescolate secondo `w`."""
         return sopra(piano(self.t[a], s.x.shape), colore(*self.t[b]), w)
+
+    SENZA_RIPETERE = False                       # vero nelle mappe nuove: in pianura le macchie della giungla non tornano uguali
+
+    def macchie(self, nome, x, z):
+        """Un rumore del suolo. Ogni campo si ripete dopo pochi chilometri: sommato a se stesso girato di un angolo qualunque, no."""
+        a = self.n[nome](x, z)
+        if not self.SENZA_RIPETERE:
+            return a
+        c, s = math.cos(0.63), math.sin(0.63)
+        return ((a + self.n[nome](c * x - s * z + 3137.0, s * x + c * z - 911.0)) * 0.7071).astype(np.float32)
 
     SFUMA_ZONE = 1.0                             # quante volte più larghi (e più mossi) gli orli delle zone sulle mappe larghe
 
@@ -521,7 +567,7 @@ class Alta:
         # i confini fra un paesaggio e l'altro non sono tirati col righello
         s.sx, s.sz = x + 55.0 * n["storto_x"](x, z), z + 55.0 * n["storto_z"](x, z)
         s.pend, s.conca = self.pendenza(s.sx, s.sz), self.conca(s.sx, s.sz)
-        s.vasto, s.medio, s.fine, s.minuto = (n[k](x, z) for k in ("vasto", "medio", "fine", "minuto"))
+        s.vasto, s.medio, s.fine, s.minuto = (self.macchie(k, x, z) for k in ("vasto", "medio", "fine", "minuto"))
         zero = lambda: np.zeros(x.shape, np.float32)
         s.chiome, s.coltura, s.orient, s.boscaglia, s.paese, s.palmeto, s.erbalta, s.porto = (zero() for _ in range(8))
         s.strada = np.full(x.shape, -50.0, np.float32)
@@ -556,7 +602,7 @@ class Alta:
         w = self.dentro(s, "kunai", 250.0, 160.0)
         if not w.any():
             return
-        alto = liscio(-2.5, 1.5, s.conca + 1.6 * s.medio + 0.9 * s.fine + 1.2 * (s.pend < 0.05))
+        alto = liscio(-2.5, 1.5, s.conca + 1.6 * s.medio + 0.9 * s.fine + 1.2 * (s.pend < 0.05) + self.KUNAI_GOLE)
         w = w * alto
         erba = self.tinta(s, "kunai2", "kunai", liscio(-0.7, 0.9, s.fine + 0.5 * s.medio))
         cespi = self.n["cespi"](s.x, s.z)

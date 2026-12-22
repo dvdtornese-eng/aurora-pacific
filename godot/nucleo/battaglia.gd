@@ -882,7 +882,10 @@ func in_piedi(nome: StringName) -> bool:
 
 func ordina(gruppo: StringName, compito: Dictionary) -> void:
 	if per_nave.has(gruppo):
-		per_nave[gruppo].compito = compito
+		var n: Nave = per_nave[gruppo]
+		n.compito = compito
+		if compito.has("rotta"):                         # la missione le dà una rotta nuova: ci va con il timone, non di colpo
+			n.rotta_ordinata = Navigazione._giro(float(compito["rotta"]) * Numeri.GRADI)
 		return
 	(gruppi[gruppo] as GruppoMissione).assegna(compito, passo_n)
 

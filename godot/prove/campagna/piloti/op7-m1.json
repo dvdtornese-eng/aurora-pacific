@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "giu", "fai": "avanti", "quota": 2400},
+  {"finche": "visti", "alt": "in_ritardo", "fai": "vai", "dove": "linea", "quota": 150},
+  {"dopo": "dal_buio", "fai": "caccia", "chi": ["davanti", "giro"], "bassa": 25},
+  {"dopo": "giro_torna", "fai": "caccia", "chi": ["giro", "linea"], "bassa": 25},
+  {"fai": "caccia", "chi": ["linea", "giro"], "bassa": 25},
+  {"fai": "vai", "dove": "independence", "quota": 500}
+ ]
+}

@@ -17,14 +17,17 @@ func _init() -> void:
 	_scritta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
+## `quadro`: la parte di schermo che si tiene, al centro (0..1; zero = tutto)
 ## `d`: { "da": s in cui comincia, "entra": s, "nero": s prima della fine in cui si comincia a chiudere, "alto": 0..1 dove sta }
-func testo(t: String, d: Dictionary) -> void:
+func testo(t: String, d: Dictionary, quadro: Vector2 = Vector2.ZERO) -> void:
 	_d = d
 	_scritta.visible = not d.is_empty()
 	_velo.visible = not d.is_empty()
 	if d.is_empty():
 		return
-	var schermo: Vector2 = get_viewport().get_visible_rect().size
+	var tutto: Vector2 = get_viewport().get_visible_rect().size
+	var schermo: Vector2 = tutto * quadro if quadro != Vector2.ZERO else tutto
+	var bordo: Vector2 = (tutto - schermo) * 0.5
 	var in_piedi: bool = schermo.aspect() < 1.0
 	_scritta.text = t.replace(" ", "\n") if in_piedi else t
 	var corpo: float = schermo.x * (0.155 if in_piedi else 0.078)
@@ -37,9 +40,9 @@ func testo(t: String, d: Dictionary) -> void:
 	_scritta.add_theme_constant_override(&"shadow_outline_size", roundi(corpo * 0.12))
 	_scritta.add_theme_constant_override(&"line_spacing", -roundi(corpo * 0.1))
 	_scritta.size = Vector2(schermo.x, corpo * (4.0 if in_piedi else 1.6))
-	_scritta.position = Vector2(0.0, schermo.y * float(d.get("alto_in_piedi" if in_piedi else "alto", 0.5)) - _scritta.size.y * 0.5)
+	_scritta.position = bordo + Vector2(0.0, schermo.y * float(d.get("alto_in_piedi" if in_piedi else "alto", 0.5)) - _scritta.size.y * 0.5)
 	_scritta.pivot_offset = _scritta.size * 0.5
-	_velo.size = schermo
+	_velo.size = tutto
 
 
 func mostra(t: float, durata: float) -> void:
