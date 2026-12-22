@@ -81,7 +81,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:52 |  | mitragliere: «Presa! In pieno! Capo, si piega in due!» |
 | 1:53 | nave colpita brisbane (giocatore) |  |
 | 1:53 | bersaglio perso: brisbane |  |
-| 1:57 |  | due: «Anche il mio. Si corica. Va bene. Andiamo a casa.» |
+| 1:58 |  | due: «Anche il mio. Si corica. Va bene. Andiamo a casa.» |
 | 1:58 | nave colpita nagara (due) |  |
 | 1:58 | bersaglio perso: nagara |  |
 | 1:58 | nave colpita nagara (copione) |  |

@@ -404,12 +404,8 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 				h = _piano(h + h.cross(Vector3.UP) * p.lato * 0.25, h)
 			it.dir = Vector3(h.x, clampf((900.0 - alto) / 800.0, -0.15, 0.2), h.z).normalized()
 		Tipo.RICONGIUNGI:
-			var k: Aereo = null
-			if o != null and o.id == p.capo:
-				k = o
-			elif p.rifugio != null and p.rifugio.id == p.capo:
-				k = p.rifugio
-			if k == null:
+			var k: Aereo = p.chi_guida
+			if k == null or not k.vivo:
 				chiudi(p, &"capo non in vista")
 				it.dir = _piano(f, p.rotta)
 				return

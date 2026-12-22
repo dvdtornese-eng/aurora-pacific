@@ -134,6 +134,26 @@ func sincronizza() -> void:
 			_prenota(fra * (4.0 if codice == 429 else 1.0))
 
 
+## si è in classifica da quando la si guarda la prima volta: aprendola si segnano i punti della carriera, se sono più di quelli che
+## il sito conosce. Nient'altro ci mette nessuno
+func classifica() -> Dictionary:
+	if not collegato():
+		return super()
+	var epoca: int = _epoca
+	var r: Dictionary = await chiamate.classifica()
+	var punti: int = locale.leggi_carriera()["punti"]
+	if epoca == _epoca and r["codice"] == 200 and punti > (0 if r["mio"] == null else int(r["mio"])):
+		var s: Dictionary = await chiamate.segna(punti)
+		if epoca == _epoca:
+			r = await chiamate.classifica() if s["codice"] == 200 else s
+	if epoca != _epoca:
+		return {"codice": 0}
+	if r["codice"] == 401:
+		chiamate.dimentica()
+		_metti(Stato.SCADUTO)
+	return r
+
+
 func chiudi() -> void:
 	_epoca += 1
 	_prenotazione += 1

@@ -14,6 +14,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
 | op2-g2 «La scorta del mattino» | A6M Zero | 4 minuti | [op2-g2.md](giocabili/op2-g2.md) |
@@ -36,6 +37,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op4-m4 «La notte non li salverà» | TBF Avenger | 7 minuti | [op4-m4.md](giocabili/op4-m4.md) |
 | op4-s1 «La spiaggia di Tassafaronga» | SBD Dauntless | 5 minuti | [op4-s1.md](giocabili/op4-s1.md) |
 | op4-s2 «Occhi sulla Slot» | SBD Dauntless | 6 minuti | [op4-s2.md](giocabili/op4-s2.md) |
+| op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
 | op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
@@ -103,7 +105,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 4. Il motore parla solo con gli `Evento` che ci sono già. RADIO: `nome` è la chiave della battuta, `chi` è l'id di chi parla (-1 per il controllo a terra). OBIETTIVO: `nome` è la chiave del testo, `forza` 0, 1 o -1. FASE: `nome` è l'id della fase. FINE: `nome` è vittoria o sconfitta.
 5. **Radio**: `battuta` può essere un elenco: se l'innesco si ripete, dice la prima, poi la seconda, e ricomincia. Una voce alla volta. Le urgenti passano davanti; chi aspetta da più di 8 secondi si butta, perché direbbe una cosa vecchia. La coda la tiene chi suona la radio, non il motore. In volo nessuna scritta: i sottotitoli solo se il giocatore li accende.
 6. **Punto di ripresa**: si salva l'intero stato della partita in quel passo. Chi perde dopo quel punto riparte da lì, con il cielo com'era. Una missione può averne più d'uno: vale l'ultimo passato. Se in quel momento la corazza era sotto un terzo, si riparte da un terzo: un punto di ripresa non deve mai essere una trappola.
-7. Le voci recitate si chiamano come la chiave, con `_` al posto dei punti: `op3-m1.radio.aiuto` diventa `op3-m1_radio_aiuto`. Un testo diviso in `frasi` ha una frase per ogni sottotitolo. Se ci sono `<id>.debriefing.vittoria` e `<id>.debriefing.sconfitta`, a fine missione qualcuno le recita; `<id>.storia` resta il testo dei fatti veri, da leggere.
+7. Le voci recitate si chiamano come la chiave, con `_` al posto dei punti: `op3-m1.radio.aiuto` diventa `op3-m1_radio_aiuto`. Un testo diviso in `frasi` ha una frase per ogni sottotitolo. `<id>.debriefing.vittoria` e `<id>.debriefing.sconfitta` ci vogliono sempre (dal 22/12): a fine missione qualcuno le recita, tre o quattro frasi corte; `<id>.storia` resta il testo dei fatti veri, da leggere.
 
 ## 5. Condizioni
 
@@ -177,10 +179,10 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Tipo | Campi | Quando finisce | Serve da |
 |---|---|---|---|
-| `rotta` | `punti` rotta, `poi` gira o esci o avanti | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto | G2 |
+| `rotta` | `punti` rotta, `poi` gira o esci o avanti, `tesse?` si_no | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto. «tesse»: vedi scorta | G2 |
 | `segui` | `capo` gruppo, `scarto?` scarto | mai. Se il capo cade segue il giocatore, se è della stessa parte. Se il capo è un nemico gli resta in coda e gli spara, e non si cura di chi arriva: serve a mettere un inseguitore dietro a qualcuno («scarto» indietro di 200-300 metri) | G2 |
-| `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto | G2 |
-| `attacca` | `gruppi` gruppi, `stile` passata o duello o coda | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo | G2 |
+| `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero, `tesse?` si_no | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto. «tesse»: vero = chi si trova un nemico in coda non scappa, incrocia la rotta con il compagno finché il nemico c'è (tessitura di Thach) | G2 |
+| `attacca` | `gruppi` gruppi, `stile` passata o duello o coda, `insieme?` tenaglia o successione, `tesse?` si_no | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo. «insieme» = prima di attaccare il gruppo prende posto sopra il bersaglio (tenaglia: dai due lati, tutti a un segnale; successione: in fila dall'alto, uno ogni 4 secondi), poi ognuno combatte il suo. Misurato: rende ai Wildcat che partono più in alto, agli Zero fa male: capitolo 13. «tesse»: vedi scorta | G2 |
 | `fuggi` | `da` gruppo, `verso` luogo | mai: scappa a zig zag, senza mai uscire dall'area | G2 |
 | `bombarda` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita. In quota e in formazione; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via | G2 |
 | `picchiata` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `sgancio_quota_m` numero, `intervallo_s` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Le sezioni attaccano insieme, dentro la sezione uno ogni «intervallo_s» | G2 |
@@ -257,7 +259,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 
 **Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`. Il Mk 13 americano è più lento del Tipo 91 (17 metri al secondo contro 21,6): la nave deve cominciare a virare prima, `schiva_m` 1.600, se no il secondo gruppo la trova ancora di prua e non la prende nessuno.
 
-**Mitraglieri.** Chi sta fermo in coda a un bombardiere o a un silurante viene preso, e uno Zero regge pochissimo. Conta l'`esperienza` del gruppo (`novellino` sbaglia il doppio di `asso`) e quanto in fretta si attraversa. Se la missione mette il giocatore contro mitraglieri veri, glielo dice la radio e il copione del pilota di prova usa `fianco`; dietro ad aerei lenti e rasenti al mare il pilota di prova riesce solo con `caccia`.
+**Mitraglieri.** Chi sta fermo in coda a un bombardiere o a un silurante viene preso, e uno Zero regge pochissimo. Conta l'`esperienza` del gruppo (`novellino` sbaglia il doppio di `asso`) e quanto in fretta si attraversa. Se la missione mette il giocatore contro mitraglieri veri, glielo dice la radio e il copione del pilota di prova usa `fianco`; dietro ad aerei lenti e rasenti al mare il pilota di prova riesce solo con `caccia`. I mitraglieri del giocatore sparano da soli a ogni nemico entro 480 metri, ma non a chi ha `visto_come`: finché nessuno lo riconosce aspettano.
 
 **Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
 
@@ -302,7 +304,35 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 
 **Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. Niente catapulta: i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco conosce l'atterraggio (`a_terra`) ma non il `sentiero`, che è sempre falso: i suoi inneschi vanno in `solo_vero`.
 
-## 13. Aperto
+## 13. Combattere in squadra
+
+Due campi facoltativi dei compiti. Se mancano non cambia niente. Li prova `prove/nucleo/prova_insieme.gd`.
+
+**`insieme`** (in `attacca`): il gruppo si avvicina in formazione, da 4,5 km prende posto sopra il bersaglio più vicino, attacca, poi ognuno combatte il suo. Si rinuncia subito se si parte a meno di 900 m, se qualcuno viene colpito o se arriva un nemico in coda. Misura, 4 contro 4, chi usa il piano è veterano e parte 500 m più in alto, gli altri sono normali; ogni riga 48 battaglie da 3 minuti, `successione` 24:
+
+| Aerei persi : abbattuti | senza | `tenaglia` | `successione` |
+|---|---|---|---|
+| Wildcat in quota contro Zero | 89 : 26 | 61 : 81 | 3 : 92 |
+| Zero in quota contro Wildcat | 13 : 160 | 65 : 132 | 37 : 45 |
+
+- Va dato ai Wildcat che partono più in alto. **Agli Zero fa male.** Hellcat, Corsair e P-38, che picchiano ancora meglio, non sono stati misurati [DA VERIFICARE].
+- `successione` è fortissima, e il merito non sembra della fila: nella battaglia seguita passo per passo il piano si era già sciolto prima dei passaggi. Il gruppo non aveva buttato via la quota all'incontro, e gli Zero del computer gli salivano incontro fino a restare quasi fermi (circa 50 m/s). È un punto debole loro, che può sfruttare anche il giocatore. Finché non è corretto, `successione` rende una missione molto più facile o più difficile: va riprovata con `semi.sh`.
+- Contro chi non si accorge di niente i piani non servono: l'agguato semplice abbatte già tutti (24 su 24).
+- L'esca è stata provata e tolta: 115 persi e 43 abbattuti in 48 battaglie, contro 54 e 87 senza piano.
+
+**`tesse`** (in `rotta`, `scorta`, `attacca`): chi si trova un nemico in coda non rompe la formazione, incrocia la rotta col compagno e spara a chi insegue lui: la tessitura di Thach dei Wildcat a Midway. Smette 8 secondi dopo che i nemici sono lontani. Misura, 4 Wildcat veterani sorpresi da dietro da 4 Zero, 12 battaglie da 3 minuti:
+
+| | persi | abbattuti |
+|---|---|---|
+| ognuno per sé, si combatte | 20 | 18 |
+| `tesse` | 20 | 33 |
+| compito `rotta` senza `tesse`: si scappa in picchiata | 2 | 3 |
+
+Serve quindi a chi **deve restare** (una scorta, la difesa di una nave), non a chi può andarsene: fuggire in picchiata salva più aerei. Dodici battaglie sono poche: sono indicazioni, non promesse.
+
+**Quota delle pattuglie**: `pattuglia` gira alla quota del suo `centro` quando è un punto almeno 300 m sopra il terreno; se è una nave, un gruppo o un punto a terra resta alla quota di partenza.
+
+## 14. Aperto
 
 - **Bersagli a terra**: posizioni verosimili ma non storiche. Vanno controllati sulla mappa di Midway quando c'è, perché cadano sulla terra. [DA VERIFICARE]
 - **Fusi orari**: a Wake nel dicembre 1941 l'orologio stava forse a +11, con il sole sorto da poco alle 7; per la Kaga il luogo è approssimato. [DA VERIFICARE]

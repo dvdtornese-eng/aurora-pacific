@@ -140,6 +140,24 @@ func prova_la_carriera_si_conta_una_volta_sola() -> void:
 	dopo(v)
 
 
+## la carriera ricorda i compagni: chi parte si legge nel briefing, chi non torna nel rapporto, e la volta dopo al suo posto c'è un altro
+func prova_i_compagni_dal_briefing_al_rapporto() -> void:
+	var v: Dictionary = prima()
+	var b: SchermataBriefing = await _briefing(schermo("390x844"))
+	b.mostra_scheda(&"ordini")
+	await fotogrammi(2)
+	verifica(b.linguette[&"ordini"].button_pressed and not b.linguette[&"testo"].button_pressed, "una sola linguetta accesa")
+	verifica(_testi(b).contains("FLYING WITH YOU\nJ. NOVAK\nFirst flight\nR. WHITLOCK\nFirst flight"), "nel briefing: %s" % _testi(b))
+	uguale(Archivio.squadriglia("usa")["vivi"].size(), 0, "leggere il briefing non scrive la carriera")
+	var persa: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")
+	verifica(persa.find_child("Compagni", true, false) == null, "missione persa: si rigioca, nessuno è caduto")
+	var d: SchermataDebriefing = await _debriefing(schermo("390x844"), &"vittoria")
+	uguale((d.find_child("Compagni", true, false) as Label).text, "J. NOVAK was shot down and did not come back.\nR. WHITLOCK was shot down, but bailed out and is back wounded.", "nel rapporto")
+	b = await _briefing(schermo("1180x820"))
+	verifica(not _testi(b).contains("NOVAK") and not _testi(b).contains("WHITLOCK") and _testi(b).contains("W. SANTORO"), "al loro posto due nuovi: %s" % _testi(b))
+	dopo(v)
+
+
 func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	var v: Dictionary = prima()
 	var d: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")

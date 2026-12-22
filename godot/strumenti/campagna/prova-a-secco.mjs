@@ -25,6 +25,7 @@ const COPIONI = Object.fromEntries(await Promise.all(elencoMissioni().map(async 
 export const giocatoriDi = id => Object.keys(COPIONI[id].giocatori);
 
 const lista = v => Array.isArray(v) ? v : [v];
+const CORSA_SUL_PONTE = 13;             // s: un B-25 carico dal posto 0, misurato nel motore (prova_doolittle_la_prua)
 const piano = (a, b) => Math.hypot(a[0] - b[0], a.at(-1) - b.at(-1));
 const bussola = (a, b) => (Math.atan2(b[0] - a[0], a.at(-1) - b.at(-1)) * 180 / Math.PI + 360) % 360;
 const versoDi = r => [Math.sin(r * Math.PI / 180), -Math.cos(r * Math.PI / 180)];
@@ -148,7 +149,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       });
       if (g.t_sgancio.every((x, i) => x !== undefined || g.sezioni[i] <= 0) && c.uscita && g.vivi > 0) { const k = g.sezioni; ordina(g, { tipo: 'rotta', punti: [m.punti[c.uscita]], poi: 'esci' }); g.mira = c; g.sezioni = k; g.via = true; }
     } else if (c.tipo === 'rotta') { if (g.k < c.punti.length && muovi(g, c.punti[g.k], v)) g.k++; if (g.k >= c.punti.length) { if (c.poi === 'gira') g.k = 0; else if (c.poi === 'esci') g.via = true; else muovi(g, scarto(g.p, g.rotta, [1000, 0, 0]), v); } }
-    else if (c.tipo === 'segui' || c.tipo === 'scorta') { const x = chiE(c.capo ?? c.gruppo); if (x && vivo(x.id)) muovi(g, scarto(x.p, x.rotta, c.scarto ?? [-60, 40, 0]), v * 1.25); }
+    else if (c.tipo === 'segui' || c.tipo === 'scorta') { const x = chiE(c.capo ?? c.gruppo); if (x && vivo(x.id)) { const k = c.tipo === 'segui' && x === io ? 1.6 : 1; muovi(g, scarto(x.p, x.rotta, (c.scarto ?? [-60, 40, 0]).map(m => m * k)), v * 1.25); } }   // dietro a chi combatte si sta più larghi: compiti.gd
     else if (c.tipo === 'attacca') { const x = vicino(g.p, c.gruppi); if (x && piano(g.p, x.p) > 200) muovi(g, x.p, v * 1.25); }
     else if (c.tipo === 'pattuglia') { const o = luogo(c.centro); if (o) { const r = bussola(o, g.p) + 20, [a, b] = versoDi(r); muovi(g, [o[0] + a * c.raggio_m, g.p[1], o.at(-1) + b * c.raggio_m], v); } }
     else if (c.tipo === 'guida') { const x = chiE(c.chi), qui = c.punti[Math.min(g.k, c.punti.length - 1)]; if (piano(g.p, x.p) < c.davanti_m || piano(x.p, qui) < piano(g.p, qui)) { if (muovi(g, qui, v * 1.2) && g.k < c.punti.length - 1) g.k++; } }
@@ -180,7 +181,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     if (prima && !s.in_piedi(su)) nota({ che: 'bersaglio perso', chi: su, da: 'giocatore' });
   }
 
-  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina */
+  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina, decolla */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
     // un aereo appena staccato da terra non ha subito la velocità che vuole: «accelera» nel copione, m/s ogni secondo
@@ -194,6 +195,11 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       if (t >= io.prossimo) { io.ali.push(t); io.prossimo = t + COLPO_D_ALA; if (io.ali.filter(k => k > io.da_passo).length >= x.volte) { nota({ che: 'batte le ali', chi: 'giocatore' }); avanti(); } } }
     else if (x.fai === 'ordina') {    // dà un ordine ai gregari: «quale», e «contro» chi
       muovi(io, scarto(io.p, io.rotta, [1000, 0, 0]), v); io.ordine = { quale: x.quale, contro: x.contro }; evento('ORDINE', 'giocatore', undefined, x.quale); nota({ che: `ordina ${x.quale}`, chi: x.contro ?? 'gregari' }); avanti(); }
+    else if (x.fai === 'decolla') {   // dal ponte: la corsa, poi si stacca e per un attimo si abbassa fino a «basso» metri sul mare
+      io.prossimo ??= t + CORSA_SUL_PONTE;
+      io.v = m.giocatore.velocita * Math.min(1, 0.3 + 0.7 * (t - io.da_passo) / CORSA_SUL_PONTE); muovi(io, scarto(io.p, io.rotta, [1000, 0, 0]), io.v);
+      if (t >= io.prossimo && !io.staccato) { io.staccato = true; io.p[1] = x.basso ?? 15; evento('DECOLLO', 'giocatore', m.giocatore.sul_ponte?.nave, 'ponte'); nota({ che: 'si stacca dal ponte', chi: 'giocatore' }); }
+      if (t >= io.prossimo + 1) avanti(); }
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
     else if (x.fai === 'atterra') {   // scende su «su» (una portaerei o un punto della pista) e resta lì, fermo, finché non riparte
       const l = luogoFisso(x.su);

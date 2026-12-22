@@ -29,9 +29,21 @@ func _gioca(id: StringName, bravura: float, seme: int, difficolta: String = "med
 
 ## il minimo di ogni missione nuova (prove/campagna/prova_op7.gd e simili: un metodo per missione): chi gioca vince, chi vola dritto no.
 ## Quante volte si vince lo misura strumenti/campagna/semi.sh su otto semi
+## Una partita sola non basta: una missione che si vince 8 volte su 10 cambierebbe verdetto a ogni ritocco delle regole. Ne servono due
+## vinte su tre semi; se le prime due sono vinte la terza non si gioca. Restituisce l'ultima vinta
 func _si_vince_e_si_perde(id: StringName, bravura: float = 0.6, seme: int = 1) -> Battaglia:
-	var b: Battaglia = _gioca(id, bravura, seme)
-	uguale(b.esito, &"vittoria", "%s: chi gioca" % id)
+	var b: Battaglia = null
+	var vinte: int = 0
+	for k: int in 3:
+		var prova: Battaglia = _gioca(id, bravura, seme + k)
+		if prova.esito == &"vittoria":
+			vinte += 1
+			b = prova
+		elif b == null:
+			b = prova
+		if vinte == 2 or k - vinte == 1:
+			break                          # deciso: due vinte, o due perse
+	verifica(vinte == 2, "%s: chi gioca vince due volte su tre (vinte %d)" % [id, vinte])
 	verifica(_gioca(id, 0.0, seme).esito in NON_VINTA, "%s: chi non fa niente non vince" % id)
 	return b
 
