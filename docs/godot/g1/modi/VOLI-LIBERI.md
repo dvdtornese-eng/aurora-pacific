@@ -43,12 +43,20 @@ Finita l'ultima missione principale di un'operazione, prima di andare avanti par
 
 **All'apertura non si legge la battaglia**: `avvio/principale.gd` chiama `RipresaFinale` e `SegniScuola` per percorso, mai per nome (`prova_all_apertura_non_si_legge_la_battaglia`).
 
-## Razzi (`nucleo/missione/ordigno.gd`, regole 21)
-Nella Battaglia libera F4U, F6F e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`): un tocco dello sgancio, due razzi, uno per ala.
+## Razzi (`nucleo/missione/ordigno.gd`, regole 23)
+Nella Battaglia libera F4U e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`), l'F6F sei come quello vero (`razzi_x6`): un tocco dello sgancio, due razzi, uno per ala.
 - **Vanno dove guarda il muso**: nessun mirino di caduta. Se una nave o un bersaglio a terra sta entro pochi gradi dal mirino (`AIUTO_RAZZO`) vanno su quello.
 - **Tre a segno su una nave valgono una bomba** (`RAZZI_PER_BOMBA`); a terra ognuno vale un colpo.
-- Spingono dritti per 1,2 secondi, poi cadono: così il conto di dove arrivano è esatto. La velocità aggiunta (420 m/s) è [DA VERIFICARE con i manuali].
+- Spingono dritti per 1,2 secondi, poi cadono: così il conto di dove arrivano è esatto. La velocità aggiunta è quella vera: 1375 piedi al secondo, 419 m/s (U.S. Rocket Ordnance, 1946).
+- **Il modello** (`mezzi/ordigni/razzo_127`) è il «Tiny Tim» di jokesforboats portato alle misure dell'HVAR (Smithsonian). Ogni aereo che li porta ha i suoi attacchi, `punti.razzi`: sinistra e destra alternati, dalla punta verso la fusoliera, nell'ordine in cui partono. Un aereo nuovo coi razzi senza attacchi ferma `prova_i_razzi_stanno_sotto_le_ali`. A che distanza stanno lungo l'ala è [DA VERIFICARE].
 - Fumo: stile `razzo` dei nastri. Suono: evento `SGANCIO`, nome `razzo`. Per guardarli: `vedi.tscn --missione=libera --aereo=f4u --razzi=1500`.
+
+## I carichi che si vedono (`mezzi/viste/vista_ordigno.gd`, `vista_aereo.gd`)
+- Ogni pezzo di `Aereo.portati` sta al suo attacco (`punti.carichi` della scheda): il primo sotto la pancia, gli altri sotto le ali; due pezzi con tre attacchi vanno sulle ali. Se i pezzi sono più degli attacchi si vede chi è di turno (B-25).
+- Quando se ne stacca uno, la bomba parte dal suo attacco e raggiunge piano la traiettoria della simulazione, che sgancia sempre dal centro.
+- Quelle sotto le ali oltre la distanza del modello da lontano non si disegnano: su iPhone non costano.
+- `modi/libera.gd` CARICHI dice che cosa porta ogni aereo nella Battaglia libera. Le bombe da 60 kg non hanno ancora un modello.
+- Prove in `prove/modelli/prova_ordigni.gd`: posti, sgancio, distanza dell'attacco dall'aereo. Foto: `strumenti/modelli/fotografa.sh aereo/sbd CARTELLA --appeso=bombe_500_100_100`.
 
 ## Foto delle schermate
 `prove/foto/vedi.tscn` con `strumenti/mondo/scatta.sh` (opzioni in testa a `vedi.gd`): in volo, pausa, modo foto, sfida di un giorno qualsiasi (`--giorno=2026-12-25`) e la ripresa finale (`--ripresa --passo 10`).

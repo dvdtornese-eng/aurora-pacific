@@ -3,7 +3,7 @@
 // né se i duelli durano così: quello lo dice il gioco. Che cosa fanno i giocatori finti sta in copioni/<id>.mjs, uno per missione.
 // Uso: node godot/strumenti/campagna/prova-a-secco.mjs [id] [--racconta[=giocatore]]
 import { pathToFileURL } from 'node:url';
-import { A_FILA, FRENATE, RITARDATI, alPosto, elencoMissioni, leggi, vera } from './missione.mjs';
+import { A_FILA, FRENATE, RITARDATI, alPosto, elencoMissioni, leggi, pisteDi, pisteVere, vera } from './missione.mjs';
 
 const DT = 0.1;                         // il motore valuta gli inneschi ogni 6 passi da 1/60
 const NODO = 0.5144;                    // m/s
@@ -32,6 +32,7 @@ export const giocatoriDi = id => Object.keys(COPIONI[id].giocatori);
 
 const lista = v => Array.isArray(v) ? v : [v];
 const CORSA_SUL_PONTE = 13;             // s: un B-25 carico dal posto 0, misurato nel motore (prova_doolittle_la_prua)
+const FINALE_LENTO = 0.72;   // un trasporto in finale vola a poco più della sua minima
 const FINALE = { lontano_m: 1900, quota: 150, tocco: 24, velocita: 45, frena_s: 2 };   // l'appontaggio finto: da dove si allinea, a che quota arriva sui cavi, m/s, secondi per fermarsi
 const piano = (a, b) => Math.hypot(a[0] - b[0], a.at(-1) - b.at(-1));
 const bussola = (a, b) => (Math.atan2(b[0] - a[0], a.at(-1) - b.at(-1)) * 180 / Math.PI + 360) % 360;
@@ -167,6 +168,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       });
       if (g.t_sgancio.every((x, i) => x !== undefined || g.sezioni[i] <= 0) && c.uscita && g.vivi > 0) { const k = g.sezioni; ordina(g, { tipo: 'rotta', punti: [m.punti[c.uscita]], poi: 'esci' }); g.mira = c; g.sezioni = k; g.via = true; }
     } else if (c.tipo === 'rotta') { if (g.k < c.punti.length && muovi(g, c.punti[g.k], v)) g.k++; if (g.k >= c.punti.length) { if (c.poi === 'gira') g.k = 0; else if (c.poi === 'esci') g.via = true; else muovi(g, scarto(g.p, g.rotta, [1000, 0, 0]), v); } }
+    else if (c.tipo === 'atterra') { if (g.a_terra) return; const giu = pisteDi(m.ambiente.mappa).includes(c.pista) ? pisteVere(m.ambiente.mappa).find(x => x.nome === c.pista) : undefined; if (g.k < c.punti.length ? muovi(g, c.punti[g.k], v) : muovi(g, giu ? [giu.centro[0], giu.quota, giu.centro[1]] : luogoFisso(c.pista), v * FINALE_LENTO)) { if (g.k++ < c.punti.length) return; g.a_terra = true; evento('TOCCO', g.id, undefined, giu ? 'pista' : 'ponte'); nota({ che: 'atterra', chi: g.id }); } }
     else if (c.tipo === 'segui' || c.tipo === 'scorta') { const x = chiE(c.capo ?? c.gruppo); if (x && vivo(x.id)) { const k = c.tipo === 'segui' && x === io ? 1.6 : 1; muovi(g, scarto(x.p, x.rotta, (c.scarto ?? [-60, 40, 0]).map(m => m * k)), v * 1.25); } }   // dietro a chi combatte si sta più larghi: compiti.gd
     else if (c.tipo === 'attacca') { const x = vicino(g.p, c.gruppi); if (x && piano(g.p, x.p) > 200) muovi(g, x.p, v * 1.25); }
     else if (c.tipo === 'pattuglia') { const o = luogo(c.centro); if (o) { const r = bussola(o, g.p) + 20, [a, b] = versoDi(r); muovi(g, [o[0] + a * c.raggio_m, g.p[1], o.at(-1) + b * c.raggio_m], v); } }

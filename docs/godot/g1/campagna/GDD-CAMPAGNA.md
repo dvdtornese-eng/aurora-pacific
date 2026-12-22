@@ -143,7 +143,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota. |
-| m2 · Il ponte di Wau | 6/2/1943 | Scorta + difesa di una base | P-38 Lightning | Coprire trasporti lenti che si infilano in una valle e si posano in salita. |
+| m2 · Il ponte di Wau | 6/2/1943 | Scorta + difesa di una base | P-38 Lightning | Scendere nella valle cieca con ogni trasporto, togliergli i caccia di dosso e tirare su prima della montagna in fondo. |
 | m3 · Il Mare di Bismarck | 3/3/1943 | Attacco a navi | B-25 Mitchell | Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi. |
 | m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Volare bassi e dritti lungo la fila di aerei parcheggiati, lasciando dietro di sé una fila di bombe appese ai paracadute. |
 | s1 · Allarme su Port Moresby | 12/4/1943 | Difesa di una base + intercettazione | P-38 Lightning | Attaccare i bimotori di muso, tutta la formazione davanti, e rompere un attimo prima dell'urto. |
@@ -172,7 +172,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · Caccia nel buio | 26/11/1943 | Intercettazione + difesa della flotta | F6F Hellcat | Trovare i bombardieri nel buio dalle sole fiammelle dei loro scarichi. |
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso. |
 | m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
-| s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
+| s1 · La foto di Kwajalein | 4/12/1943 | Ricognizione | TBF Avenger | Girare attorno all'isola tenendola sempre dalla stessa parte, e decidere se un altro scatto da vicino vale il rischio. |
 | s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Capire al buio, dalla sagoma, dall'acqua intorno e da ciò che dice l'uomo del radar, quale eco è una nave e quale un isolotto. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare al buio, davanti alla prua e più lontano degli altri, che la nave virando mostri il fianco. |
 | g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
@@ -185,7 +185,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · Il giorno del tiro al bersaglio | 19/6/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Scegliere tra attaccanti alti e bassi, e affidare l'altro gruppo ai gregari con un ordine. |
 | m3 · Dove sono le portaerei | 20/6/1944 | Ricognizione + scorta | F6F Hellcat | Seguire un ricognitore nemico da lontano perché ti porti a casa sua, o abbatterlo prima che parli. |
 | m4 · Accendete le luci (finale) | 20/6/1944 | Da portaerei + siluri | TBF Avenger | Appontare di notte su una flotta illuminata, senza scambiare un cacciatorpediniere per un ponte. |
-| s1 · Catapultati su Saipan | 22/6/1944 | Da portaerei + attacco a terra | P-47D Thunderbolt | Farsi catapultare con un caccia dell'esercito, posarsi sull'isola e ripartire armati per la fanteria. |
+| s1 · Catapultati su Saipan | 23/6/1944 | Da portaerei + difesa della flotta | P-47D Thunderbolt | Farsi lanciare dalla catapulta con un caccia dell'esercito che non ha il gancio: indietro non si torna, si atterra sull'isola. |
 | s2 · Le piste di Tinian | 5/7/1944 | Attacco a terra + bombardamento | P-47D Thunderbolt | Mettere due crateri nei punti giusti della pista, ai lati di quello del capo, per spezzarla in quattro. |
 | g1 · La prima ondata | 19/6/1944 | Scorta + combattimento aereo | A6M Zero | Imitare le manovre del capo sezione, finché scompare e bisogna cavarsela da soli. |
 | g2 · Ultima luce sulla Hiyo | 20/6/1944 | Difesa della flotta | A6M Zero | Fare la guardia, al tramonto, ai cacciatorpediniere fermi a raccogliere i naufraghi della Hiyo. |
@@ -209,7 +209,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · La spiaggia nera | 19/2/1945 | Attacco a terra + scorta | F4U Corsair | Smettere di sparare: all'ordine il tiro lascia la spiaggia e va 500 metri nell'interno, nell'istante in cui i mezzi toccano la sabbia. |
 | m2 · La prima rotta lunga | 7/4/1945 | Scorta + combattimento aereo | P-51D Mustang | Mettersi davanti ai B-29 e fermare un asso che li attacca di muso. |
-| m3 · L'ultima uscita della Yamato | 7/4/1945 | Siluri + attacco a navi | TBF Avenger | Cercare il fianco scoperto di una corazzata sbandata, che cambia lato a ogni virata. |
+| m3 · L'ultima uscita della Yamato | 7/4/1945 | Siluri + attacco a navi | TBF Avenger | Cercare il fianco scoperto di una corazzata sbandata, che si sposta a ogni virata. |
 | m4 · Il picchetto numero 15 (finale) | 11/5/1945 | Difesa della flotta | F4U Corsair | Restare incollati a due piccole navi e lasciare gli inseguimenti lontani agli altri caccia. |
 | s1 · Uomini in mare | 7/4/1945 | Scorta + combattimento aereo | F6F Hellcat | Fare da esca: passare sul cacciatorpediniere e davanti agli Zero perché inseguano te e non l'idrovolante fermo in mare. |
 | s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
@@ -227,9 +227,9 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Combattimento aereo | 9, più 34 miste | 3 | 17 |
 | Intercettazione | 8 | 5 | 12 |
 | Scorta | 11 | 11 | 2 |
-| Difesa della flotta | 8 | 15 | 4 |
+| Difesa della flotta | 8 | 15 | 5 |
 | Attacco a navi | 14 | 11 | 5 |
-| Attacco a terra | 15 | 7 | 2 |
+| Attacco a terra | 15 | 7 | 1 |
 | Ricognizione | 0 | 7 | 0 |
 | Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
@@ -442,11 +442,11 @@ Le otto riprese chieste dalla direttiva ci sono tutte: inseguimento, dinamica, r
 | Portaerei leggera USA (Independence, Belleau Wood, Princeton) | 4 |  | 2 |  |
 | P-38 da ricognizione (F-5) | 1 | 1 | 2 | P-38 con muso senza armi: variante, non modello nuovo |
 | Classe Yamato | 3 |  | 3 | due missioni forti: Sibuyan e ultima uscita |
-| PB4Y Liberator | 2 | 1 | 3 | ripiego B-17 dichiarato |
 | D4Y Judy | 2 |  | 3 |  |
 | B6N Jill | 2 |  | 3 |  |
 | Portaerei di scorta (classe Casablanca) | 2 |  | 3 | Samar e catapulta dei P-47 |
 | Zuikaku | 2 |  | 3 | ripiego: portaerei giapponese 1942 dichiarata |
+| PB4Y Liberator | 1 |  | 3 | ripiego B-17 dichiarato |
 | B-29 | 1 |  | 3 | scorta da Iwo Jima ed epilogo |
 | B-26, SB2U, A5M, P1Y, Rufe | 6 |  | alla fine | una o due missioni: comparse, si tolgono o si fanno alla fine |
 | Ki-48, Ki-61 | 3 |  | alla fine | due missioni sole: ripiego G4M e A6M dichiarati, o tagliati |
@@ -468,8 +468,8 @@ Undici ambienti coprono tutta la campagna. Per l'Atto 1 ne servono sei. Tre esis
 | Isole verdi (Salomone, Leyte, Sibuyan) | 12 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2 |
 | Atolli (Midway, Wake, Roi, Tarawa) | 6 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m3 |
 | Nuova Guinea: montagne e piste | 6 | 5 | op5-m1, op5-m2, op5-m4, op5-s1, op5-s2, op5-g2 |
-| Truk: laguna con isole alte | 4 | 7 | op7-m4, op7-s1, op7-s2, op7-g2 |
 | Coste del Giappone | 4 | 2 | op2-m1, op10-m2, op10-s2, op10-g1 |
+| Truk: laguna con isole alte | 3 | 7 | op7-m4, op7-s2, op7-g2 |
 | Marianne: Saipan e Tinian | 3 | 8 | op8-m1, op8-s1, op8-s2 |
 | Rabaul: porto nella caldera | 2 | 6 | op6-m3, op6-g2 |
 | Oahu | 2 | 1 | op1-m1, op1-s1 |
@@ -617,8 +617,8 @@ Missioni nuove costruite su una missione di oggi.
 | Aerei parcheggiati e depositi distruggibili, da colpire o da salvare | 11 | piccolo | I bersagli a terra esistono: serve solo poterli assegnare anche al lato amico. |
 | Nave amica con stato di danno: integra, lenta, ferma | 10 | medio | Tre stati soli, con fumo e velocità diversa. Il timone bloccato di op4-m1 è lo stesso stato lento con rotta in cerchio. |
 | Guida a voce del controllo caccia: rotta, quota, distanza | 8 | medio | Frasi registrate a pezzi: ore dell'orologio, alto o basso, vicino o lontano. Nessuna freccia a schermo. |
-| Nuvole che nascondono: dentro la nube caccia, contraerea e navi perdono il bersaglio | 7 | medio | Sfere invisibili messe sopra le nuvole già disegnate: se sei dentro, chi ti insegue ti perde dopo 2 secondi. Serve già nell'Atto 1. |
 | Osservare un bersaglio: riconoscere, contare, fotografare | 7 | medio | Un solo comando per tutte: bersaglio inquadrato per 2 secondi e il gregario conferma a voce. La foto è lo stesso comando con in più le ali livellate. |
+| Nuvole che nascondono: dentro la nube caccia, contraerea e navi perdono il bersaglio | 6 | medio | Sfere invisibili messe sopra le nuvole già disegnate: se sei dentro, chi ti insegue ti perde dopo 2 secondi. Serve già nell'Atto 1. |
 | Nave che vira per schivare o mostra il fianco | 6 | piccolo | La virata stretta delle navi c'è già nella simulazione: va solo legata alla corsa di lancio del giocatore. |
 | Aerei che rullano e si alzano, da pista o dall'acqua | 6 | medio | Un percorso fisso di 15 secondi: prima di staccarsi è un bersaglio a terra, poi diventa un caccia normale. |
 | Nave nemica che rallenta, sbanda e si ferma | 5 | medio | Stessi tre stati della nave amica più un'inclinazione fissa dello scafo; il capovolgimento si racconta per radio. |

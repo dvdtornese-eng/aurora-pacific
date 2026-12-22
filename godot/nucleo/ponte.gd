@@ -10,7 +10,10 @@ extends RefCounted
 ## scheda (65): col mare mosso anche un pilota perfetto arriva lungo, e così ha cavi davanti e dietro [scelta di gioco, misurata]
 const YORKTOWN: Dictionary = {"quota": 17.18, "prua": -114.43, "poppa": 122.59, "corsia": -1.0, "mezza": 12.8, "contatto": 75.0,
 	"cavi": [98.5, 93.0, 87.5, 82.0, 76.5, 62.0, 56.0, 50.0], "isola": [6.0, 16.0, -30.5, 16.0]}
-const MISURATI: Dictionary[StringName, Dictionary] = {&"yorktown": YORKTOWN, &"enterprise": YORKTOWN, &"hornet": YORKTOWN}
+## Le portaerei di scorta classe Casablanca, dalla scheda e dallo scafo di mezzi/navi/casablanca: ponte corto e stretto, l'isola tutta fuori bordo
+const CASABLANCA: Dictionary = {"quota": 12.243, "prua": -68.5, "poppa": 76.0, "corsia": 0.0, "mezza": 12.0, "contatto": 57.0,
+	"cavi": [68.5, 64.0, 59.5, 55.0, 50.5, 34.0, 29.0, 24.0], "isola": [12.4, 16.0, -30.0, -14.0]}
+const MISURATI: Dictionary[StringName, Dictionary] = {&"yorktown": YORKTOWN, &"enterprise": YORKTOWN, &"hornet": YORKTOWN, &"casablanca": CASABLANCA}
 const PENDENZA: float = 0.0612         ## tangente di 3,5 gradi: la discesa verso il punto di contatto (pista.js)
 ## Le altre usano le misure di Nave, e i cavi del gioco web: 42, 54, 66 e 78 m dalla poppa, con il punto di contatto sul terzo (mondo.js) [DA VERIFICARE]
 const CAVI_DA_POPPA: Array[float] = [42.0, 54.0, 66.0, 78.0]
@@ -23,6 +26,7 @@ var poppa: float = 0.0
 var corsia: float = 0.0                ## x della mezzeria dipinta: l'isola toglie spazio a dritta
 var mezza: float = 0.0                 ## mezza larghezza
 var contatto: float = 0.0              ## z a cui mira chi atterra
+var pendenza: float = 0.0             ## metri che si salgono per ogni metro verso la prua: solo le piste in salita, come Wau
 var cavi: PackedFloat64Array = PackedFloat64Array()   ## z di ogni cavo, dal primo che si incontra
 var isola: Rect2 = Rect2()             ## x, z
 
@@ -58,7 +62,7 @@ static func di_nave(n: Nave) -> Ponte:
 	return p
 
 
-## una pista della mappa: {nome, centro [x, z], direzione [dx, dz], lunghezza, larghezza, quota}
+## una pista della mappa: {nome, centro [x, z], direzione [dx, dz], lunghezza, larghezza, quota, pendenza}. La quota è quella del centro
 static func di_pista(m: Dictionary) -> Ponte:
 	var p: Ponte = Ponte.new()
 	p.nome = StringName(m["nome"])
@@ -70,6 +74,10 @@ static func di_pista(m: Dictionary) -> Ponte:
 	p.rotta = Numeri.arcotan2(m["direzione"][0], -float(m["direzione"][1]))
 	p._centro = Vector3(m["centro"][0], 0.0, m["centro"][1])
 	p._giro = verso(p.rotta)
+	p.pendenza = m.get("pendenza", 0.0)
+	if p.pendenza != 0.0:                 # il piano gira attorno al centro della pista, non attorno al mare che le sta sotto
+		p._giro = p._giro * Quaternion(Vector3.RIGHT, Numeri.arcotan2(p.pendenza, 1.0))
+		p._centro = Vector3(p._centro.x, p.quota, p._centro.z) - p._giro * Vector3(0.0, p.quota, 0.0)
 	p._rotta_prima = p.rotta
 	p._centro_prima = p._centro
 	p._giro_prima = p._giro
@@ -126,6 +134,8 @@ func sopra(x: float, z: float, testa: float = 0.0, lato: float = 0.0) -> bool:
 ## poppa. Si misura in piano: col rollio e il beccheggio della nave, a un chilometro, la linea ballerebbe di dieci metri
 func sentiero(p: Vector3) -> Vector3:
 	var d: Vector3 = p - _centro
+	if pendenza != 0.0:                   # il centro vero della pista, e la quota del punto di contatto
+		d = p - punto(0.0, 0.0) + Vector3(0.0, quota + pendenza * contatto, 0.0)
 	var fx: float = Numeri.sen(rotta)
 	var fz: float = -Numeri.coseno(rotta)
 	var dietro: float = -(d.x * fx + d.z * fz)

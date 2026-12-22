@@ -7,7 +7,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, 
 #include "res://comune/aria.gdshaderinc"
 
 uniform float quanto = 0.0;
-uniform float vicino = 48.0;               // metri: il proprio aereo sta tutto entro qui (sagome.gd)
+uniform float vicino = 52.0;               // metri: il proprio aereo sta tutto entro qui (sagome.gd)
 uniform sampler2D rumore : filter_linear_mipmap, repeat_enable;
 
 // quanto copre la nebbia in tutto dopo ogni foglio, e a quante volte `vicino` sta il foglio

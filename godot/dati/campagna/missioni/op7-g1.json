@@ -71,7 +71,7 @@
 
  "obiettivi": [
   { "id": "lancia", "genere": "principale", "testo": "op7-g1.obiettivo.lancia",
-   "segna": [{ "cosa": "capo", "fino": "arrivati" }, { "cosa": "incrociatore", "dopo": "viste", "col_carico": true }], "poi": [{ "cosa": "casa", "casa": true }],
+   "segna": [{ "cosa": "capo", "fino": "larga" }, { "cosa": "incrociatore", "dopo": "larga", "col_carico": true }], "poi": [{ "cosa": "casa", "casa": true }],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "fuori", "secondi": 1 },
     { "tipo": "una", "di": [
@@ -86,7 +86,7 @@
     { "tipo": "dopo", "innesco": "nei_fari", "secondi": 0 },
     { "tipo": "quota", "chi": "giocatore", "sotto_m": 60 } ] },
    "fallisce": { "tipo": "dopo", "innesco": "nei_fari", "secondi": 15 } },
-  { "id": "angolo", "genere": "dinamico", "testo": "op7-g1.obiettivo.angolo", "segna": [{ "cosa": "incrociatore", "col_carico": true }],
+  { "id": "angolo", "genere": "dinamico", "testo": "op7-g1.obiettivo.angolo", "segna": [{ "cosa": "incrociatore", "dopo": "larga", "col_carico": true }],
    "quando": { "tipo": "dopo", "innesco": "di_prua", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "nuovo_angolo", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "lancio_storto", "secondi": 0 } }

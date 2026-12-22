@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "lanciato", "fai": "parti"},
+  {"finche": "di_prua", "fai": "caccia", "chi": ["primi"], "bassa": 200},
+  {"finche": "liberi_a", "alt": "presa_a", "fai": "caccia", "chi": ["muso"], "bassa": 200},
+  {"finche": "da_sinistra", "fai": "caccia", "chi": ["muso", "primi"], "bassa": 200},
+  {"finche": "radar", "fai": "caccia", "chi": ["sinistra", "muso", "primi"], "bassa": 200},
+  {"finche": "isola", "fai": "posto", "chi": "due", "scarto": [-80, 60, 20]},
+  {"finche": "finita_j", "fai": "caccia", "chi": ["jill"], "bassa": 60},
+  {"fai": "atterra", "su": "aslito"}
+ ]
+}

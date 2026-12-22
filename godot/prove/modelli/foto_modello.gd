@@ -44,8 +44,9 @@ func _ready() -> void:
 			(m as GeometryInstance3D).visibility_range_begin = 0.0
 			(m as GeometryInstance3D).visibility_range_end = 0.0
 	if o.has("appeso"):
-		var sotto: Node3D = VistaOrdigno.sotto(scheda, StringName(o["appeso"]), profilo)
-		if sotto != null:
+		var portati: Array[StringName] = []
+		portati.assign(Ordigno.CARICHI.get(StringName(o["appeso"]), [StringName(o["appeso"])]))
+		for sotto: Node3D in VistaOrdigno.sotto(scheda, portati, portati.size(), profilo):
 			sotto.position += zero
 			add_child(sotto)
 	var anima: AnimationPlayer = modello.find_child("AnimationPlayer", true, false) as AnimationPlayer

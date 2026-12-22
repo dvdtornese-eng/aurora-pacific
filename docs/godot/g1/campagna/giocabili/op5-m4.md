@@ -30,8 +30,6 @@
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
 
-Finché manca il modello giusto: `parafrag` usa `bomba_100`.
-
 ## Come va, secondo per secondo
 
 Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il gioco.

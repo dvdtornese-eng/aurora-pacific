@@ -23,6 +23,9 @@ const QUOTA_VOLO: float = 2.4          ## m sopra le ruote a riposo: oltre si vo
 const VEL_MAX: float = 70.0
 const VEL_FUORI: float = 20.0          ## m/s: oltre, chi esce di pista o prende un ostacolo è perduto (velSchianto)
 const OLTRE_PISTA: Vector2 = Vector2(14.0, 25.0)   ## m d'erba oltre il lato e oltre i capi in cui si può ancora rullare
+const CAT_CORSA: float = 22.0          ## m di corsa della catapulta idraulica di prua (H 2-1 delle portaerei di scorta: 73 piedi)
+const CAT_VEL: float = 36.0            ## m/s rispetto alla nave alla fine della corsa: circa 70 nodi [DA VERIFICARE per un P-47]
+const CAT_MOTORE: float = 1.2          ## s a tutto motore, poi l'ufficiale fa scattare
 const GANCIO: float = 5.0              ## m dietro le ruote principali
 const BOLTER_DOPO: float = 6.0         ## m oltre l'ultimo cavo: mancato
 const FERMA_IN: float = 60.0           ## m: il gioco web dice 55, 60, 66 e 72 secondo il cavo; qui uno per tutti
@@ -38,16 +41,19 @@ const PORTANZA_MAX: float = STACCO * STACCO   ## oltre c'è lo stallo
 const RESISTENZA_IN_ARIA: float = 1.2  ## m/s² in più per un aereo lento, a muso alto e carrello fuori [DA VERIFICARE]
 
 ## per aereo: quanto stanno sotto le ruote (m, aerei-dati.js) e l'assetto in rad da fermo, in corsa a coda alta e al decollo (ASSETTO di
-## pista.js). Chi ha il carrello nel modello ha i primi due misurati lì, e prova_aerei li controlla. L'F4F non è nel gioco web: ha i numeri dell'F6F, che ne fa le veci anche in scena [DA VERIFICARE]
+## pista.js). Chi ha il carrello nel modello ha i primi due misurati lì, e prova_aerei li controlla.
 const TERRA: Dictionary[StringName, Array] = {
-	&"sbd": [1.77, 0.206, 0.0, 0.12], &"tbf": [2.06, 0.194, 0.0, 0.12], &"f6f": [2.27, 0.179, 0.0, 0.11], &"f4f": [2.53, 0.176, 0.0, 0.11],
+	&"sbd": [1.77, 0.206, 0.0, 0.12], &"tbf": [2.06, 0.194, 0.0, 0.12], &"f6f": [2.03, 0.144, 0.0, 0.11], &"f4f": [1.27, 0.127, 0.0, 0.11],
 	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [1.52, 0.197, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [1.90, 0.216, 0.0, 0.12],
-	&"p40": [2.18, 0.248, 0.0, 0.1], &"b25": [2.18, 0.002, 0.06, 0.08], &"g3m": [2.58, 0.161, 0.0, 0.08], &"ki21": [2.74, 0.144, 0.0, 0.08], &"ki43": [1.79, 0.221, 0.0, 0.1],
+	&"p40": [2.18, 0.248, 0.0, 0.1], &"b25": [2.18, 0.002, 0.06, 0.08], &"pb4y": [2.48, 0.004, 0.06, 0.08], &"b29": [2.55, 0.0, 0.06, 0.08], &"g3m": [2.58, 0.161, 0.0, 0.08], &"ki21": [2.74, 0.144, 0.0, 0.08], &"ki43": [1.79, 0.221, 0.0, 0.1],
 	&"b26": [2.24, 0.002, 0.0, 0.08], &"b6n": [2.23, 0.115, 0.0, 0.1], &"d4y": [1.87, 0.192, 0.0, 0.1], &"b5n": [2.07, 0.248, 0.0, 0.1],
 	&"p38": [2.04, 0.0, 0.0, 0.1],                      ## triciclo: fermo e in corsa sta dritto
+	&"g4m": [2.59, 0.1, 0.0, 0.08],                     ## misurato sul modello del 22/12
+	&"j2m": [1.92, 0.2, 0.0, 0.1],
+	&"c47": [3.2, 0.176, 0.0, 0.1],
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
-const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b29", &"j2m", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
+const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"pb4y", &"b29", &"j2m", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
 
 var ponte: Ponte = null
 var volo: ModelloVolo = null           ## chi lo fa volare quando si stacca
@@ -61,6 +67,9 @@ var assetto: float = 0.0               ## rad, muso su
 var cavo: int = 0                      ## quello che lo tiene, dal primo da poppa; 0 = nessuno
 var atterra: bool = false              ## è sceso dal cielo: il gancio cerca un cavo. Chi parte ha i cavi abbassati
 var successo: StringName = &""         ## che cosa è successo in questo passo: cavo, mancato, vola, urto, fuori. Lo legge Portaerei
+
+var catapulta: float = 0.0             ## m di corsa che restano sulla catapulta; 0 = non c'è, o ha già lasciato
+var _al_massimo: float = 0.0           ## s da quando chi è sulla catapulta ha dato tutto motore
 
 var in_aria: bool = false              ## oltre il bordo, ma ancora troppo lento per volare
 var px: float = 0.0
@@ -131,7 +140,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 
 func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt: float) -> void:
 	var posate: bool = sopra <= 0.02
-	if v > 0.3:                             # da fermo non gira su sé stesso
+	if v > 0.3 and catapulta <= 0.0:                             # da fermo non gira su sé stesso
 		muso += destra * 0.8 * clampf(v / 10.0, 0.3, 1.0) / (1.0 + v / 40.0) * (1.0 if posate else 0.4) * dt
 	var rotta: float = ponte.rotta + muso
 	var fx: float = Numeri.sen(rotta)
@@ -157,9 +166,13 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 		acc -= FRENO * peso
 	elif gas <= 0.0 and v > 2.0 and v < 0.86 * _porta_a:
 		acc -= FRENO_AUTO * peso
+	if ponte.pendenza != 0.0 and v > 0.0:
+		acc -= Numeri.G * ponte.pendenza * Numeri.coseno(muso)      # in salita ci si ferma prima, in discesa dopo
 	if cavo > 0:
 		acc = -_frena                       # il cavo decide tutto, anche col motore al massimo
 	v = clampf(v + acc * dt, 0.0, VEL_MAX)
+	if catapulta > 0.0:
+		_tira(gas, dt)
 	if cavo > 0 and v < 1.0:
 		v = 0.0
 		cavo = 0
@@ -177,6 +190,18 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 		_lascia_il_ponte(fx, fz)
 	_scrivi(a, aria)
 	a.giri = 0.25 + 0.75 * gas
+
+
+## sulla catapulta: fermo finché il motore non è al massimo da CAT_MOTORE secondi, poi una spinta sola fino alla fine della corsa
+func _tira(gas: float, dt: float) -> void:
+	muso = 0.0
+	if catapulta >= CAT_CORSA:
+		v = 0.0
+		_al_massimo = _al_massimo + dt if gas > 0.0 else 0.0
+		if _al_massimo < CAT_MOTORE:
+			return
+	v = CAT_VEL * sqrt(maxf(0.002, 1.0 - catapulta / CAT_CORSA))      # spinta costante: circa tre volte il peso
+	catapulta = maxf(0.0, catapulta - v * dt)
 
 
 ## contro l'isola, un altro aereo o fuori pista: piano ci si ferma lì, di corsa è finita
@@ -290,6 +315,8 @@ func _scrivi(a: Aereo, aria: float) -> void:
 	else:
 		var rotta: float = ponte.rotta + muso
 		a.vel = ponte.velocita(x, z) + Vector3(Numeri.sen(rotta) * v, sale, -Numeri.coseno(rotta) * v)
+		if ponte.pendenza != 0.0:
+			a.vel.y += ponte.pendenza * Numeri.coseno(muso) * v
 		a.pos = ponte.punto(x, z, sopra + _ruote)
 		a.assetto = (ponte.assetto() * Ponte.verso(muso) * _alza()).normalized()
 	a.assetto_volo = a.assetto

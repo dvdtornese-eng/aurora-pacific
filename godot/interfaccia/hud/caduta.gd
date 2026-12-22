@@ -4,7 +4,8 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## - Bomba ritardata, bassi sull'acqua: un puntino a ogni rimbalzo, e il cerchietto sulla nave che prende o dove va a fondo.
 ## - Bombe col paracadutino: il cerchietto dove cade la prima, un puntino per ognuna delle altre della fila.
 ## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
-##   linea va messa dentro la porta. Se la nave sa schivare si accende solo da vicino (CERTO).
+##   linea va messa dentro la porta. Se la nave sa schivare si accende solo da vicino (CERTO), e solo per le navi
+##   a cui la missione destina il siluro.
 ## Crema = cade qui e non prende niente; pieno e del colore dei nemici = mollando adesso va a segno; una croce = il siluro si
 ## romperebbe toccando l'acqua (troppo alto o troppo veloce) o arriverebbe prima di essere innescato.
 ## Si vede solo con qualcosa appeso e un nemico sul mare o a terra entro PORTATA.
@@ -18,6 +19,8 @@ const RAGGIO: float = 9.0
 const PORTA_MINIMA: float = 16.0       ## punti fra i due pali
 const PALO: float = 18.0
 const CONO_SILURO: float = 1.0         ## rad: una nave veloce di traverso chiede fino a 45 gradi di anticipo
+const PASSO_CURVA: float = 0.5         ## s fra due punti della virata prevista di una nave
+const CODA: float = 25.0               ## s di virata guardati oltre il punto d'incontro: chi prende la poppa o la prua ci arriva prima o dopo
 const CERTO: float = 850.0             ## m di corsa: da più lontano una nave che schiva fa in tempo a girare, e il segno pieno sarebbe una bugia
 const SCURO: Color = Color(0.02, 0.04, 0.05)
 
@@ -37,6 +40,7 @@ class Previsione extends RefCounted:
 var segni: Segni = null                ## per sapere che cosa è coperto dagli strumenti
 var ora: Previsione = null             ## null = niente da mostrare
 var a_segno: bool = false
+var trattieni: bool = false            ## la missione non ha ancora dato l'ordine: niente mirino (Obiettivi.trattieni)
 var _p: Vector2 = Vector2.ZERO         ## punti
 var _fine: Vector2 = Vector2.ZERO
 var _porta: PackedVector2Array = []    ## i piedi dei due pali, vuota = non si vede
@@ -47,7 +51,7 @@ var _angolo: float = 0.0
 
 # ---------------------------------------------------------------- i conti
 
-## `scelte`: gli id delle navi segnate dalla missione. Il siluro mira a quelle, se ce n'è una davanti; se no alla più vicina alla linea
+## `scelte`: gli id delle navi segnate dalla missione. Finché ce n'è una a galla il siluro mira solo a quelle; se no alla più vicina alla linea
 static func prevedi(p: Partita, scelte: PackedInt32Array = []) -> Previsione:
 	var io: Aereo = p.giocatore
 	if io == null or not io.vivo or io.a_terra or io.carico_rimasto <= 0 or io.appeso == &"" or p.finita:
@@ -150,7 +154,28 @@ static func _prende(n: Nave, da: Vector3, v: Vector3, dopo: float = 0.0, pezzi: 
 	return false
 
 
+## le navi a cui la missione destina il siluro (`col_carico` nei segni di un obiettivo), anche se non è ancora il loro momento; vuoto = tutte
+static func _da_silurare(p: Partita) -> PackedInt32Array:
+	var v: PackedInt32Array = []
+	if p is Battaglia:
+		var b: Battaglia = p
+		for o: Dictionary in b.storia.dati.get("obiettivi", []):
+			if o.get("segna") is Array:
+				for voce: Variant in o["segna"]:
+					if not voce is Dictionary or not voce.get("col_carico", false):
+						continue
+					if not b.per_nave.has(StringName(voce["cosa"])):
+						return []                # «*nave»: va bene una qualunque (op3-m2)
+					v.append(b.per_nave[StringName(voce["cosa"])].id)
+	return v
+
+
 static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array) -> Previsione:
+	# la missione dice a chi va il siluro: finché il segno è altrove (prima si gira dietro la poppa, op10-m3) il mirino non invita a
+	# sganciare, e davanti alla scorta non si accende mai
+	var sue: PackedInt32Array = _da_silurare(p)
+	if not sue.is_empty() and not Array(sue).any(func(id: int) -> bool: return scelte.has(id)):
+		return null
 	var r: Previsione = Previsione.new()
 	r.siluro = true
 	var dati: Array = Ordigno.SILURI[io.appeso]
@@ -163,12 +188,15 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array
 	var h: Vector3 = piano.normalized()
 	var corre: float = dati[0]
 	var portata: float = dati[1]
-	# la nave più vicina alla linea è quella a cui si sta mirando; ma quella che la missione ha segnato viene prima di tutte
+	# la nave più vicina alla linea è quella a cui si sta mirando. Se la missione ne ha segnata una, il mirino parla solo di lei: in op7-g1,
+	# con l'incrociatore ancora lontano, si accendeva sul cacciatorpediniere di scorta e l'unico siluro partiva per la nave sbagliata
 	var meglio: float = CONO_SILURO
 	var mira: Nave = null
-	var scelta: bool = false
+	var vira: PackedVector3Array = []
+	var prua: float = 0.0
+	var segnata: bool = p.navi.any(func(n: Nave) -> bool: return scelte.has(n.id) and _da_affondare(n, io))
 	for n: Nave in p.navi:
-		if not n.vivo or not n.pare_nemico(io) or n.allagamento > 0.4:
+		if not _da_affondare(n, io) or (segnata and not scelte.has(n.id)):
 			continue
 		var li: Vector3 = n.pos + n.vel * t
 		li.y = 0.0
@@ -176,25 +204,35 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array
 		if tempo < 0.0 or tempo * corre > portata:
 			continue
 		var la: Vector3 = li + n.vel * tempo
+		var curva: PackedVector3Array = _curva(n, t + tempo + CODA)
+		if not curva.is_empty():
+			tempo = _incontro_in_curva(curva, r.punto, t, corre)
+			if tempo < 0.0:
+				continue
+			la = _nella_curva(curva, t + tempo)
 		var fuori: float = h.angle_to(la - r.punto)
-		var sua: bool = scelte.has(n.id)
-		if fuori < CONO_SILURO and (fuori < meglio or (sua and not scelta)) and (sua or not scelta):
+		if fuori < meglio:
 			meglio = fuori
 			mira = n
-			scelta = sua
 			r.incontro = Vector3(la.x, 0.0, la.z)
+			vira = curva
+			prua = n.rotta if curva.is_empty() else la.y
 	if mira == null:
 		r.fine = r.punto + h * minf(portata, 1500.0)
 		return r
 	var lungo: float = r.punto.distance_to(r.incontro)
 	r.fine = r.punto + h * lungo
-	r.mezza_nave = mira.avanti() * mira.lunga() * 0.5
-	r.mezza_nave.y = 0.0
+	r.mezza_nave = Vector3(sin(prua), 0.0, -cos(prua)) * mira.lunga() * 0.5
 	r.buono = r.buono and lungo - mira.larga() * 0.5 > Ordigno.ARMA
 	var gira: bool = float(mira.compito.get("schiva_m", 0.0)) > 0.0
-	if r.buono and (lungo <= CERTO or not gira) and _arriva(mira, r.punto, h * corre, t, portata / corre):
+	if r.buono and (lungo <= CERTO or not gira) and (sue.is_empty() or sue.has(mira.id)) and (
+			_arriva(mira, r.punto, h * corre, t, portata / corre) if vira.is_empty() else _arriva_in_curva(mira, vira, r.punto, h * corre, t, portata / corre)):
 		r.preso = mira
 	return r
+
+
+static func _da_affondare(n: Nave, io: Aereo) -> bool:
+	return n.vivo and n.pare_nemico(io) and n.allagamento <= 0.4
 
 
 ## secondi perché chi corre a `corre` m/s raggiunga una nave che ora sta a `d` e va a `va`; -1 se non ce la fa
@@ -205,6 +243,56 @@ static func _incontro(d: Vector3, va: Vector3, corre: float) -> float:
 	if a <= 0.01:
 		return -1.0
 	return (b + sqrt(b * b + a * c)) / a
+
+
+## dove sarà, secondo per secondo, una nave che adesso sta virando: x e z sono il posto, y la rotta. Vuota se va dritta. È la virata di
+## Navigazione, senza la velocità persa: un siluro corre anche quaranta secondi, e intanto una corazzata gira di trenta gradi
+static func _curva(n: Nave, quanto: float) -> PackedVector3Array:
+	var strada: PackedVector3Array = []
+	if absf(n.timone) < 0.05 or n.affonda:
+		return strada
+	var v: float = Vector2(n.vel.x, n.vel.z).length()
+	var ora_e: Vector3 = Vector3(n.pos.x, n.rotta, n.pos.z)
+	var timone: float = n.timone
+	strada.append(ora_e)
+	for i: int in ceili(quanto / PASSO_CURVA) + 1:
+		var manca: float = wrapf(n.rotta_voluta - ora_e.y, -PI, PI)
+		timone += clampf(clampf(manca / 0.3, -1.0, 1.0) - timone, -PASSO_CURVA / Navigazione.TIMONE_S, PASSO_CURVA / Navigazione.TIMONE_S)
+		ora_e.y += timone * v / n.raggio_virata() * PASSO_CURVA
+		ora_e += Vector3(sin(ora_e.y), 0.0, -cos(ora_e.y)) * v * PASSO_CURVA
+		strada.append(ora_e)
+	return strada
+
+
+static func _nella_curva(strada: PackedVector3Array, quando: float) -> Vector3:
+	var i: int = clampi(floori(quando / PASSO_CURVA), 0, strada.size() - 2)
+	return strada[i].lerp(strada[i + 1], clampf(quando / PASSO_CURVA - i, 0.0, 1.0))
+
+
+## secondi di corsa perché il siluro, che entra in acqua in `da` fra `dopo` secondi, raggiunga una nave che vira; -1 se non ce la fa
+static func _incontro_in_curva(strada: PackedVector3Array, da: Vector3, dopo: float, corre: float) -> float:
+	var manca_prima: float = INF
+	for i: int in strada.size():
+		var s: float = i * PASSO_CURVA - dopo
+		if s < 0.0:
+			continue
+		var manca: float = Vector2(strada[i].x - da.x, strada[i].z - da.z).length() - corre * s
+		if manca <= 0.0:
+			return s if manca_prima == INF else s - PASSO_CURVA * manca / (manca - manca_prima)
+		manca_prima = manca
+	return -1.0
+
+
+## come `_arriva`, per una nave che vira: la corsa vista da lei non è più dritta, e la si guarda un pezzetto alla volta
+static func _arriva_in_curva(n: Nave, strada: PackedVector3Array, da: Vector3, va: Vector3, dopo: float, massimo: float) -> bool:
+	var s: float = 0.0
+	while s < massimo and s + dopo < (strada.size() - 1) * PASSO_CURVA:
+		var lei: Vector3 = _nella_curva(strada, dopo + s)
+		var q: Vector3 = (da + va * s - Vector3(lei.x, 0.0, lei.z)).rotated(Vector3.UP, lei.y)
+		if absf(q.x) <= n.larga() * 0.2 and n.sulla_pianta(q):
+			return true
+		s += 0.2 if q.length() < n.lunga() else 1.0
+	return false
 
 
 ## se la corsa passa sotto la nave: vista dalla nave è una linea dritta, basta guardarla dove attraversa la chiglia, i bordi e le punte
@@ -237,7 +325,7 @@ func azzera() -> void:
 
 func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 	var prima: bool = ora != null
-	ora = prevedi(p, segni.obiettivi if segni != null else PackedInt32Array()) if p != null and camera != null else null
+	ora = prevedi(p, segni.obiettivi if segni != null else PackedInt32Array()) if p != null and camera != null and not trattieni else null
 	a_segno = ora != null and ora.preso != null
 	if ora == null:
 		if prima:
