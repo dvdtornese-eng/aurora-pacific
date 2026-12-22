@@ -6,13 +6,15 @@ extends RefCounted
 ## sull'acqua accanto alla terra, `quota` dove comincia il volo (m)
 const TEATRI: Array[Dictionary] = [
 	{"id": "midway", "da": &"op3-m1", "centro": [1000, 3000], "quota": 1500},
-	{"id": "guadalcanal", "da": &"op2-m2", "centro": [7600, -16500], "quota": 1700},
-	{"id": "rabaul", "da": &"op6-g2", "centro": [500, 0], "quota": 1800},
+	{"id": "guadalcanal", "da": &"op2-m2", "centro": [7600, -16500], "quota": 1700, "esercito": true},
+	{"id": "rabaul", "da": &"op6-g2", "centro": [500, 0], "quota": 1800, "esercito": true},
 	{"id": "truk", "da": &"op7-m4", "centro": [11500, 9000], "quota": 1600},
 	{"id": "saipan", "da": &"op8-m1", "centro": [-9000, 0], "quota": 1700},
-	{"id": "leyte", "da": &"op9-s2", "centro": [-12500, -13000], "quota": 1700},
+	{"id": "leyte", "da": &"op9-s2", "centro": [-12500, -13000], "quota": 1700, "esercito": true},
 	{"id": "roi", "da": &"op7-m3", "centro": [2500, 0], "quota": 1500},
 ]
+## dove volavano anche i caccia dell'esercito giapponese (`esercito` nei teatri): Guadalcanal e Rabaul dalla fine del 1942, Leyte nel 1944
+const ESERCITO: Array = ["ki43"]
 ## i caccia di ogni parte: quelli contro cui si vola, e i compagni di chi gioca
 const CACCIA: Dictionary[String, Array] = {"usa": ["f6f", "f4u", "p38", "p40"], "giappone": ["a6m"]}
 const SCAPPATO_A: float = 2400.0     ## m: un ferito più lontano di così non torna

@@ -16,6 +16,7 @@ var comandi: ComandiVolo = ComandiVolo.new()   ## quelli dell'ultimo passo: li l
 var ripresa: Partita = null                    ## il ritratto dell'ultimo punto da cui si può ricominciare
 var comandi_fermi: bool = false                ## durante i filmati l'aereo vola dritto da solo, chi gioca non lo tocca
 var _rivede: bool = false
+var _ripresa_finale: bool = false
 var _fine_detta: bool = false
 
 
@@ -64,12 +65,13 @@ func rivedi(p: Partita, dati_missione: Dictionary, r: Registrazione) -> bool:
 func rigioca(ritratto: Partita) -> void:
 	chiudi()
 	_rivede = true
+	_ripresa_finale = true
 	_avvia(ritratto, null)
 
 
-## si sta guardando qualcosa di già giocato: chi conta, premia o parla alla radio non lo fa due volte
-func rivede() -> bool:
-	return partita != null and _rivede
+## si sta guardando un pezzo di ciò che si è appena giocato: niente strumenti, e chi premia o parla alla radio non lo fa due volte
+func in_ripresa() -> bool:
+	return partita != null and _ripresa_finale
 
 
 func _avvia(p: Partita, chi_comanda: SorgenteComandi) -> void:
@@ -86,6 +88,7 @@ func chiudi() -> void:
 	partita = null
 	sorgente = null
 	comandi_fermi = false
+	_ripresa_finale = false
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	partita_chiusa.emit()

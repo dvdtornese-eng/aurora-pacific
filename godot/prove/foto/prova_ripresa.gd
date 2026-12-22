@@ -66,7 +66,7 @@ func _con_la_scena(r: RipresaFinale, sipario: Sipario, m: Dictionary, p: Partita
 	Sessione.evento.disconnect(ascolta)
 	verifica(esito, "nella partita rifatta cade lo stesso aereo")
 	verifica(dette.has(Evento.Tipo.ABBATTUTO), "e lo si vede cadere: l'evento arriva alla scena")
-	verifica(Sessione.partita != p and Sessione.rivede(), "la partita vera non è stata toccata")
+	verifica(Sessione.partita != p and Sessione.in_ripresa(), "la partita vera non è stata toccata")
 	verifica(Sessione.partita.passo_n >= passo and Sessione.partita.passo_n < passo + 240, "ci si ferma poco dopo (passo %d, abbattuto al %d)" % [Sessione.partita.passo_n, passo])
 	uguale(Engine.time_scale, 1.0, "il tempo torna normale")
 	uguale(Sessione.registrazione.passi(), p.passo_n, "la registrazione resta quella")

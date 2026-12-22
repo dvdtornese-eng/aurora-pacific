@@ -215,7 +215,7 @@ func riallinea() -> void:
 
 
 func _evento(e: Evento) -> void:
-	if e.tipo == Evento.Tipo.RADIO and Sessione.rivede():
+	if e.tipo == Evento.Tipo.RADIO and Sessione.in_ripresa():
 		return                                 # l'ha già sentita
 	regia.evento(e)
 	if e.tipo == Evento.Tipo.SALTO:

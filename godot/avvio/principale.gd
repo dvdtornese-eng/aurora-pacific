@@ -223,12 +223,12 @@ func _comincia_il_volo() -> void:
 
 
 func _partita_finita(_esito: StringName) -> void:
-	if scena != &"volo" or Sessione.rivede():
+	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
 	if _finale.pronta():
 		await _finale.mostra(attuale as ScenaVolo, sipario)
-		if not is_inside_tree() or Sessione.partita == null or not Sessione.rivede() or scena != &"volo":
+		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa
 	else:
 		await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout

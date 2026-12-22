@@ -148,8 +148,8 @@ func prova_che_cosa_si_chiede() -> void:
 	SceltaVolo.aereo = &"f4u"
 	SceltaVolo.livrea = &"blu"
 	uguale(SceltaVolo.richiesta(), {"missione": "dogfight", "difficolta": Impostazioni.leggi("gioco/difficolta"), "aereo": "f4u", "livrea": "blu", "carico": "pulito"}, "la richiesta di un duello")
-	SceltaVolo.aereo = &"ki43"
-	uguale(SceltaVolo.richiesta()["aereo"], "a6m", "il Ki-43 non ha ancora i dati di volo: si vola con lo Zero")
+	SceltaVolo.aereo = &"j2m"
+	uguale(SceltaVolo.richiesta()["aereo"], "a6m", "il J2M non ha ancora i dati di volo: si vola con lo Zero")
 	uguale(SceltaVolo.richiesta()["livrea"], "", "e non con la vernice dell'altro")
 	SceltaVolo.scegli(&"giorno")
 	uguale([SceltaVolo.richiesta()["missione"], SceltaVolo.richiesta()["giorno"], SceltaVolo.richiesta()["carico"]], ["sopravvivenza", ModoSopravvivenza.oggi(), "pulito"], "la sfida del giorno è una sopravvivenza con la data di oggi")

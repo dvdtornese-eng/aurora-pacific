@@ -19,7 +19,7 @@ Ciò che il gioco web aveva fuori dalla campagna e che nel gioco nuovo mancava. 
 Dalla pausa. Un dito gira attorno all'aereo, due avvicinano; sei pellicole (`filtro.gdshader`). La partita è ferma, il mare e il cielo seguono la camera. Nel browser la foto passa da `PaginaWeb.salva_foto`: sul telefono si apre il foglio «Condividi» (da lì si salva in Foto), sul computer si scarica.
 
 ## Ripresa finale (`foto/ripresa_finale.gd`)
-Vinto il dogfight si rivede l'ultimo abbattimento dal davanti e al rallentatore; un tocco la salta. Non è un filmato: è la partita rifatta. Quando un colpo va a segno sull'ultimo nemico si prende un ritratto della partita (al massimo uno ogni 4 s, 8 ms l'uno), poi `Sessione.rigioca(ritratto)` rilegge i comandi registrati da lì in poi. Mentre si rivede, `Sessione.rivede()` è vero: niente radio, premi o strumenti.
+Vinto il dogfight si rivede l'ultimo abbattimento dal davanti e al rallentatore; un tocco la salta. Non è un filmato: è la partita rifatta. Quando un colpo va a segno sull'ultimo nemico si prende un ritratto della partita (al massimo uno ogni 4 s, 8 ms l'uno), poi `Sessione.rigioca(ritratto)` rilegge i comandi registrati da lì in poi. Mentre si rivede, `Sessione.in_ripresa()` è vero: niente radio, premi o strumenti.
 **Ogni comando nuovo di `ComandiVolo` deve entrare in `Registrazione`**, altrimenti la ripresa mostra un'altra battaglia: `prova_registrazione_conserva_i_comandi` e `prova_si_rivede_lo_stesso_abbattimento` se ne accorgono.
 
 ## Foto delle schermate

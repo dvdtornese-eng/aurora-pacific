@@ -63,7 +63,7 @@ func fotogramma(delta: float) -> void:
 
 
 func in_filmato() -> bool:
-	return (regia != null and regia.filmato != null) or Sessione.rivede()
+	return (regia != null and regia.filmato != null) or Sessione.in_ripresa()
 
 
 ## ciò che le dita chiedono alla camera: guardare dietro finché si tiene, e lo sguardo trascinato

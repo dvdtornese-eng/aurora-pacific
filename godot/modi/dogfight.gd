@@ -27,7 +27,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var amb: Dictionary = ScritturaModi.ambiente(t["da"])
 	var bravi: Array = BRAVURE[parte]
 	var incontro: String = ScritturaModi.uno(INCONTRI, caso)
-	var nemico: String = ScritturaModi.uno(ScritturaModi.CACCIA[loro], caso)
+	var nemico: String = ScritturaModi.uno(ScritturaModi.CACCIA[loro] + (ScritturaModi.ESERCITO if loro == "giappone" and t.get("esercito", false) else []), caso)
 	var attacca: Dictionary = {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}
 	var li: Array = DOVE[incontro]       # il primo nemico visto da noi: di lato, lontano, più in alto, verso dove va
 	var la: Array = ScritturaModi.punto([0, 0, 0], rotta + li[0], li[1], li[2])
