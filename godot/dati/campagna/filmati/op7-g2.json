@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Il giocatore è a pochi metri da terra: nessuna camera scende sotto di lui di più di 4 metri. Numeri di ripresa da rifinire guardandola.",
+ "id": "op7-g2",
+ "comandi_fermi": true,
+ "vero": "I caccia di Truk che decollano mentre i campi vengono mitragliati, gli Hellcat già sopra l'atollo, gli aerei in fiamme lungo la pista.",
+ "inventato": "Il giocatore, la sua squadriglia e le parole.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [5.4, -1.2, -15], "a": [4.0, -0.4, -10.5], "guarda": [0, 0.6, 0], "fov": [48, 44], "vicino": 0.1, "mano": 0.5, "in_piedi": {"da": [3.8, -0.8, -19], "a": [2.8, -0.2, -14], "fov": [60, 54]}, "nota": "Di fronte, a filo di pista: lo Zero si è appena staccato da terra, dietro di lui la fila degli aerei che bruciano e il fumo nero sopra gli hangar. Suono: motore al massimo, una sirena che si spegne."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.4, 1.5, -6.2], "a": [-4.7, 1.4, -5.4], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.4, "in_piedi": {"da": [-4.3, 1.9, -9.0], "a": [-3.7, 1.7, -7.6], "fov": [58, 54]}, "nota": "Il pilota di profilo: guarda indietro, verso la pista, dove ci sono ancora tutti gli altri. Suono: il motore vicino."},
+  {"dura": 3.8, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [7, 4.5, 17], "a": [5.5, 3.8, 13.5], "guarda": [0, -7, -34], "fov": [50, 46], "mano": 0.3, "in_piedi": {"da": [5, 5.6, 21], "a": [4, 4.8, 17], "guarda": [0, -8, -32], "fov": [64, 60]}, "nota": "In alto: dietro un Hellcat che si butta giù, e sotto di lui le isole verdi, la laguna chiara, tre colonne di fumo. Suono: vento, un motore che sale di tono."},
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 1.6, 12], "guarda": [0, -0.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4, 2.6, 17], "guarda": [0, -1, -30], "fov": [58, 60]}, "nota": "Dalla coda del giocatore la camera si ferma dove comincia il gioco: pochi metri sull'acqua, la laguna aperta davanti. Suono: il vento che cresce insieme alla velocità."}
+ ]
+}
