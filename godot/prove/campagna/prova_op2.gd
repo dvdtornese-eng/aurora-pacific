@@ -1,6 +1,8 @@
 extends "res://prove/nucleo/base_giocate.gd"
 ## Mar dei Coralli, giocate intere: chi gioca vince, chi vola dritto e basta no.
 
+const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
+
 
 ## la bomba si mette anticipando la nave, e i siluranti tornano tutti solo se qualcuno li difende
 func prova_la_shoho() -> void:
@@ -212,7 +214,7 @@ func _parte_a(quando: float, volo: String = "arcade") -> float:
 		c.manetta = float(c.emergenza)
 		if volo == "arcade":
 			c.beccheggio = 0.7 if fuori and b.giocatore.vel.y < 6.0 else 0.0
-		else:                                         # col peso vero del B-25 servono undici gradi di muso: con otto si sfiora l'acqua
+		else:                                         # il volo fisico non perdona chi tira troppo: undici gradi di muso, non di più
 			c.beccheggio = 0.5 * float(c.emergenza) if r != null else clampf((0.2 - b.giocatore.avanti().y) * 8.0, -1.0, 1.0)
 		b.eventi.clear()
 		b.passo(c)
@@ -226,7 +228,10 @@ func _parte_a(quando: float, volo: String = "arcade") -> float:
 ## il bimotore che saluta: chi gli va addosso si fa riconoscere, sveglia la baia prima del tempo e trova sei caccia invece di tre
 func prova_chi_si_fa_riconoscere() -> void:
 	var b: Battaglia = Battaglia.new()
-	b.prepara(Campagna.missione(&"op2-m1").duplicate(true), 1)
+	var dati: Dictionary = Campagna.missione(&"op2-m1").duplicate(true)
+	b.prepara(dati, 1)
+	var segni: Obiettivi = Obiettivi.new()
+	var vuoti: Array[float] = []
 	var chi: PilotaFinto = PilotaMissione.per(&"op2-m1", 1)
 	chi.bravura = 0.6
 	while not b.finita and not b.storia.scattati.has("su") and b.secondi() < 400.0:
@@ -236,5 +241,14 @@ func prova_chi_si_fa_riconoscere() -> void:
 			b.primo_di(&"bimotore").pos = b.giocatore.pos + Vector3(-300.0, 10.0, 0.0)     # lì davanti: si prova che cosa succede, non la rincorsa
 		b.passo(c)
 		b.passo_n += 1
+		if b.passo_n % 60 == 0 and b.storia.scattati.has("su_dal_ponte"):
+			segni.aggiorna(b)
+			if segni.segnati(b, dati, false).is_empty() and segni.luoghi(b, dati, false).is_empty():
+				vuoti.append(b.secondi())
+	verifica(vuoti.is_empty(), "dal ponte alla fabbrica c'è sempre un segno che dice dove andare (mancava a %s)" % [vuoti])
+	uguale([segni.segnati(b, dati, false).size(), segni.luoghi(b, dati, false).size()], [4, 0], "«adesso su»: si segnano i quattro edifici")
+	b.storia.scattati["via"] = b.secondi()
+	uguale([segni.segnati(b, dati, false).size(), Array(segni.luoghi(b, dati, false))], [0, [b.luogo(&"ovest")]], "«a ovest»: si segna la strada della Cina")
+	uguale(segni.quadro(b, dati, false)[0], "ENEMY", "e il riquadro in alto non la chiama bersaglio")
 	verifica(b.storia.scattati.has("cessa") and b.storia.scattati.has("gia_sveglia"), "lo sanno tutti")
 	uguale([b.storia.stati.get("basso", &""), b.vivi(&"altri") > 0 and b.primo_di(&"altri") != null], [&"fallito", true], "e sono già in volo")

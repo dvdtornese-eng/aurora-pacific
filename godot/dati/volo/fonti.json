@@ -379,6 +379,20 @@
    "indirizzo": "http://pwencycl.kgbudge.com/A/5/A5M_Claude.htm",
    "tipo": "ripiego"
   },
+  "TAIC152A": {
+   "titolo": "TAIC Manual 1, Oscar 2 (152A)",
+   "ente": "Technical Air Intelligence Center, Marina USA",
+   "anno": "1944-45",
+   "indirizzo": "https://www.wwiiaircraftperformance.org/japan/Ki-43-152A.pdf",
+   "tipo": "primaria"
+  },
+  "AEROPEDIA_KI43": {
+   "titolo": "Nakajima Ki.43 Hayabusa «Oscar»",
+   "ente": "Aeropedia, David C. Eyre",
+   "anno": "2019",
+   "indirizzo": "https://aeropedia.com.au/content/nakajima-ki-43-hayabusa",
+   "tipo": "secondaria"
+  },
   "HOW_A5M": {
    "titolo": "Mitsubishi A5M Claude",
    "ente": "historyofwar.org",

@@ -10,7 +10,7 @@
  "ambiente": {"mappa": "leyte", "data": "1944-11-01", "fuso": 9, "lat": 11.0, "lon": 125.2, "ora": 13.5, "livello": 0.15, "foschia": 0.3, "vento": [2, 0, 1]},
  "area": {"centro": [-12500, -13000], "raggio_m": 14500, "tetto_m": 5500, "richiamo": "op9-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "punti": {"tacloban": [-18930, 150, -25050], "ovest": [-29500, 1500, -12000]},
+ "punti": {"guardia": [-12500, 300, -13000], "da_ovest": [-17600, 980, -12300], "da_sud": [-13900, 880, -8500], "tacloban": [-18930, 150, -25050], "ovest": [-29500, 1500, -12000]},
  "giocatore": {"tipo": "p38", "parte": "usa", "ruolo": "caccia", "pos": [-10900, 1350, -13500], "rotta": 275, "velocita": 120, "manetta": 0.8},
  "gruppi": [
   {"id": "due", "tipo": "p38", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false, "accanto": {"a": "giocatore", "scarto": [-80, 75, 8]}, "velocita": 120, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-80, 75, 8]}},
@@ -37,7 +37,7 @@
   {"id": "mitragliere_banjo", "parte": "usa", "nave": "banjo", "arma": "mitragliere_127", "portata_m": 800, "efficacia": 0}
  ],
  "obiettivi": [
-  {"id": "navi", "genere": "principale", "testo": "op9-s2.obiettivo.navi", "segna": ["senza_biglietto", "zitto", "posto_vuoto", "est_a", "est_b", "dietro_al_quarto"], "poi": ["banjo"], "riesce": {"tipo": "dopo", "innesco": "finito", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "troppe", "secondi": 0}},
+  {"id": "navi", "genere": "principale", "testo": "op9-s2.obiettivo.navi", "segna": ["senza_biglietto", "zitto", "posto_vuoto", "est_a", "est_b", "dietro_al_quarto"], "poi": [{"cosa": "guardia", "fino": "i_blu", "casa": true}, {"cosa": "da_ovest", "dopo": "i_blu", "fino": "cinque"}, {"cosa": "guardia", "dopo": "cinque", "fino": "due_voli", "casa": true}, {"cosa": "da_sud", "dopo": "due_voli", "fino": "uno_dietro"}, {"cosa": "guardia", "dopo": "uno_dietro", "fino": "al_suo_posto", "casa": true}, {"cosa": "da_ovest", "dopo": "al_suo_posto", "fino": "due_dietro"}, {"cosa": "guardia", "dopo": "due_dietro", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "finito", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "troppe", "secondi": 0}},
   {"id": "quarto", "genere": "dinamico", "testo": "op9-s2.obiettivo.quarto", "segna": ["quarto"], "quando": {"tipo": "dopo", "innesco": "due_dietro", "secondi": 3}, "riesce": {"tipo": "dopo", "innesco": "fanno_quattro", "secondi": 0}, "fallisce": {"tipo": "vivi", "gruppo": "quarto", "al_massimo": 0}}
  ],
  "esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "navi", "stato": "riuscito"}, "attesa_s": 16}, "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "navi", "stato": "fallito"}]}, "attesa_s": 9}},
