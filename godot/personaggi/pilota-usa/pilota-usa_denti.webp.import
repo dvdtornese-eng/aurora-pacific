@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://r66nv2dg78o7"
+uid="uid://ipyt8ptix4ng"
 path.s3tc="res://.godot/imported/pilota-usa_denti.webp-a7fd20f245d8d51f138ec387f540e640.s3tc.ctex"
 path.etc2="res://.godot/imported/pilota-usa_denti.webp-a7fd20f245d8d51f138ec387f540e640.etc2.ctex"
 metadata={
@@ -10,7 +10,7 @@ metadata={
 "vram_texture": true
 }
 generator_parameters={
-"md5": "e0b96cd53c8feea308159b0e129d89de"
+"md5": "4a7af36f5b2465c7b3c0db504a84a711"
 }
 
 [deps]

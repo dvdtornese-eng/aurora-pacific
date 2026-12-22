@@ -1,0 +1,319 @@
+{
+ "id": "essex",
+ "categoria": "nave",
+ "nome": "Portaerei Essex (CV-9)",
+ "versione": 1,
+ "dal": "1942-12-31",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Portaerei americana dal 1943: Truk, Filippine, Okinawa. Più lunga e più larga della Yorktown, isola compatta a dritta. Si atterra sul ponte.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "-y",
+  "alto": "z",
+  "stringi": 0.892,
+  "quote": {
+   "chiglia": -0.2165,
+   "galleggiamento": -0.156,
+   "ponte": -0.0247,
+   "sopra": 0.912
+  },
+  "carena": {
+   "z": [
+    1.0,
+    11.0
+   ],
+   "stringi": 0.9
+  }
+ },
+ "misure": {
+  "lunghezza": 265.8,
+  "pescaggio": 8.7,
+  "quota_ponte": 16.8
+ },
+ "isola": {
+  "x": [
+   0.4,
+   12.7
+  ],
+  "y": [
+   -40.3,
+   13.7
+  ],
+  "scala": [
+   0.82,
+   0.86,
+   1.05
+  ],
+  "sposta": [
+   7.4,
+   19
+  ]
+ },
+ "ascensori": [
+  {
+   "x": 2,
+   "y": 78,
+   "largo": 13.5,
+   "lungo": 14.7
+  },
+  {
+   "x": 2,
+   "y": -46,
+   "largo": 13.5,
+   "lungo": 14.7
+  }
+ ],
+ "spessori": {
+  "pozzo": 8.4,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "quota_circa": 16.8,
+  "corsia_x": -1.5,
+  "cavi_mezza": 11,
+  "cavi": [
+   -57,
+   -62,
+   -67,
+   -72,
+   -77,
+   -82,
+   -87,
+   -92,
+   -97,
+   -102,
+   -107,
+   -112
+  ],
+  "righe": [
+   {
+    "x": -1.5,
+    "mezza": 0.15,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 108,
+    "a": -122
+   },
+   {
+    "x": -13.2,
+    "mezza": 0.12,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 100,
+    "a": -112
+   },
+   {
+    "x": 10.2,
+    "mezza": 0.12,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 100,
+    "a": -112
+   }
+  ],
+  "segno": {
+   "tratti": [
+    [
+     [
+      0.9,
+      0.62
+     ],
+     [
+      0.72,
+      0.5
+     ],
+     [
+      0.28,
+      0.5
+     ],
+     [
+      0.1,
+      0.62
+     ],
+     [
+      0.1,
+      0.86
+     ],
+     [
+      0.28,
+      0.98
+     ],
+     [
+      0.72,
+      0.98
+     ],
+     [
+      0.9,
+      0.86
+     ],
+     [
+      0.9,
+      0.2
+     ],
+     [
+      0.72,
+      0.04
+     ],
+     [
+      0.28,
+      0.04
+     ],
+     [
+      0.12,
+      0.14
+     ]
+    ]
+   ],
+   "x": -1.5,
+   "y": 117,
+   "alto": 11,
+   "largo": 6.5,
+   "spessore": 1.1,
+   "colore": "#A9AEAC"
+  }
+ },
+ "livrea": {
+  "nome": "Measure 21, febbraio 1944",
+  "sotto_acqua": "#4A2A25",
+  "fasce": [
+   {
+    "da": -0.7,
+    "colore": "#1D1F21"
+   },
+   {
+    "da": 0.6,
+    "colore": "#36455A"
+   }
+  ],
+  "ponte": "#475460",
+  "legno": "#6F675A",
+  "righe": "#A9AEAC",
+  "dettaglio": 0.5
+ },
+ "punti": {
+  "occhi": [
+   [
+    13.5,
+    33,
+    10.5
+   ]
+  ],
+  "fumaiolo": [
+   [
+    15.5,
+    14,
+    18
+   ]
+  ],
+  "albero": [
+   [
+    15.5,
+    20,
+    30
+   ]
+  ],
+  "decollo": [
+   [
+    -1.5,
+    20,
+    0
+   ]
+  ],
+  "contatto": [
+   [
+    -1.5,
+    -80,
+    0
+   ]
+  ],
+  "bocche": [
+   [
+    -20.5,
+    84,
+    -1.2
+   ],
+   [
+    -20.5,
+    40,
+    -1.2
+   ],
+   [
+    -20.5,
+    -46,
+    -1.2
+   ],
+   [
+    -20.5,
+    -77,
+    -1.2
+   ],
+   [
+    -20.5,
+    -104,
+    -1.2
+   ],
+   [
+    20.5,
+    84,
+    -1.2
+   ],
+   [
+    20.5,
+    40,
+    -1.2
+   ],
+   [
+    20.5,
+    -46,
+    -1.2
+   ],
+   [
+    20.5,
+    -77,
+    -1.2
+   ],
+   [
+    20.5,
+    -104,
+    -1.2
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 66000,
+  "isola": 34000,
+  "lontano": 5800
+ },
+ "lontano_da": 1400,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei americana del 1942 fatta con Meshy sull'account di Davide il 18/12/2026; originale «portaerei-usa-1942.glb» nel ramo claude/meshy-grezzi-1812, 1,16 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Essex, isola portata a dritta e raccolta, ponte rifatto piatto, due ascensori mobili, riduzione. Il piano del ponte e le pareti dei due pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinta Measure 21 data dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Yorktown, con le misure della Essex. Manca l'ascensore sul bordo a sinistra, che la vera aveva di fronte all'isola.",
+  "Cannoni generici: la vera aveva quattro torri doppie da 127 mm vicino all'isola, quattro pezzi singoli a sinistra e impianti quadrupli da 40 mm.",
+  "Radar e albero fusi con l'isola.",
+  "Posizione di ascensori, cavi e numeri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://www.globalsecurity.org/military/systems/ship/cv-9-design.htm (872 piedi, ponte 862 x 108 piedi, larga 93 al galleggiamento, pescaggio 28 piedi e 7 pollici, ascensori 48,3 x 44,3 piedi, sedici cavi) e https://en.wikipedia.org/wiki/USS_Essex_(CV-9); altezza del ponte sull'acqua [DA VERIFICARE]",
+  "livrea": "https://www.shipcamouflage.com/measure_21.htm (Navy Blue 5-N su tutto) e https://www.shipcamouflage.com/5_4.htm (ponte tinto n. 21, uguale a 5-O); tinte esatte [DA VERIFICARE]"
+ }
+}

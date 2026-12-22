@@ -28,12 +28,25 @@ const INSIEME: int = 4       ## esplosioni preparate in un colpo solo
 static var tenute: Array[Resource] = []
 static var ultimi_tempi: Dictionary = {}  ## `tempi` dell'ultima preparazione finita: li legge la prova nel browser
 static var _sorvegliata: bool = false
-static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
-static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
+static var _armi_pronte: bool = false   ## le esplosioni sono le stesse per ogni missione: una volta basta
 
 ## mare, nuvole, effetti, mezzi e piloti già disegnati da quando il gioco è aperto: gli shader sono in `tenute`, e la missione dopo
 ## prepara solo ciò che ha di suo. Il cielo (da cui viene la luce) e le isole (ogni mappa ha le sue) si rifanno sempre
 static var gia_visti: Dictionary[String, bool] = {}
+## vero = si prepara anche ciò che questa missione non ha: serve a raccogliere tutti i programmi grafici (strumenti/web/registra-programmi.mjs)
+static var _tutto: bool = OS.get_cmdline_user_args().has("--prepara=tutto")
+
+## IL CODICE DELLA BATTAGLIA NON SI LEGGE ALL'APERTURA. Godot legge uno script insieme a tutti quelli che nomina: scrivere qui `Effetti` portava
+## nel menu anche battaglia, piloti ed effetti, metà di tutto il codice, e prima della barra si aspettava il doppio (22/12). Perciò effetti e
+## ricette qui si chiamano per percorso, e nel browser questi si leggono a menu aperto, uno ogni pochi fotogrammi (leggi_il_volo). L'ordine
+## conta: prima chi non ha bisogno degli altri, così nessuno si sente. Il resto (nucleo/battaglia.gd) arriva con la prima missione.
+const BATTAGLIA: PackedStringArray = ["effetti/scoppi/ricette.gd", "effetti/armi_viste.gd", "effetti/sedici_bit.gd", "effetti/scoppi/scoppi.gd", "effetti/traccianti/traccianti.gd",
+	"effetti/nastri/nastri.gd", "effetti/sul_modello.gd", "effetti/notte/luci_notte.gd", "effetti/aerei.gd", "effetti/luci.gd",
+	"effetti/chiazze/chiazze.gd", "effetti/scie/scie_mare.gd", "effetti/navi.gd", "effetti/colonne/colonne.gd", "nucleo/ia/formazione.gd",
+	"nucleo/ia/squadriglia.gd"]
+const RICETTE: String = "res://effetti/scoppi/ricette.gd"
+const RESPIRO: int = 6                   ## fotogrammi fra uno script e l'altro
+static var _letti: Array[Script] = []    ## se no Godot li dimentica
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
 var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volta, o in questa)
@@ -48,7 +61,7 @@ var _viste: Dictionary[StringName, SubViewport] = {}
 var _hangar: HangarScena
 var _solo_menu: bool = false
 var _palco: PalcoBriefing
-var _effetti: Effetti
+var _effetti: Node3D                     ## Effetti: il nome della classe qui non si scrive, vedi BATTAGLIA
 var _mezzi: Dictionary[int, VistaMezzo] = {}
 
 
@@ -211,28 +224,29 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	_missione = Campagna.missione(id_missione) if volo else {}
 	_partita = partita_di(_missione)
 	passi.clear()
-	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, aspettano la prima missione
+	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi, ognuno aspetta la prima missione in cui parla
 	var volti: Array[StringName] = []
-	if volo and (menu or not _volti_pronti):
-		volti = personaggi()
+	if volo:
+		if menu or _tutto:
+			volti = personaggi()
+		elif not gia_visti.has("volto:" + Scorta.volto(_missione)):
+			volti = [Scorta.volto(_missione)]
 	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
 	_solo_menu = menu and not volo
 	for chi: StringName in personaggi():
 		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
-		if volti.is_empty() and da_caricare.has(via):
+		if not volti.has(chi) and da_caricare.has(via):
 			da_caricare.remove_at(da_caricare.find(via))
-		elif not volti.is_empty() and not da_caricare.has(via):
+		elif volti.has(chi) and not da_caricare.has(via):
 			da_caricare.append(via)
 	for via: String in da_caricare:
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
 	if menu:
 		_passi_hangar()
 	if volo:
-		_passi_volo(menu or not _armi_pronte)
+		_passi_volo(menu or not _armi_pronte, COSE_DEL_TEMPO if menu or _tutto else tempo_di(_missione))
 	for chi: StringName in volti:
-		_passo("volto:" + chi, &"hangar" if menu else &"volo", func() -> void:
-			_sul_palco(chi)
-			_volti_pronti = true)
+		_passo("volto:" + chi, &"hangar" if menu else &"volo", _sul_palco.bind(chi))
 
 
 ## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato.
@@ -264,7 +278,7 @@ func esegui(limite: float = 0.0) -> void:
 		if p["gruppo"] == &"hangar" or p["chiave"].begins_with("volto:"):   # aerei dell'hangar e volti si danno il cambio: alla fine ne resterebbe uno solo
 			_raccogli_tutto()
 		_togli_di_mezzo()
-		if p["gruppo"] == &"volo":
+		if p["gruppo"] in [&"volo", &"armi"]:
 			gia_visti[p["chiave"]] = true
 		tempi[p["chiave"]] = (Time.get_ticks_usec() - da) / 1000.0
 		fatto += peso
@@ -397,7 +411,7 @@ func _sul_palco(chi: StringName) -> void:
 
 # ---------------------------------------------------------------- volo
 
-func _passi_volo(armi: bool) -> void:
+func _passi_volo(armi: bool, del_tempo: Array[StringName]) -> void:
 	_passo("volo:partita", &"volo", func() -> void:
 		SchedaMezzo.ripieghi = _missione.get("ripiego_modelli", {})
 		AmbienteMissione.applica(_missione)
@@ -424,24 +438,44 @@ func _passi_volo(armi: bool) -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
 			n.position = _davanti(0.0, 20.0)
 			_vista(&"volo").add_child(n))
-	if not armi:
-		_passo("volo:insieme", &"volo", _tutto_insieme)
-		return
-	if ResourceLoader.exists("res://effetti/effetti.tscn"):
-		var scoppi: Array = RicetteScoppi.TUTTE.keys()
+	if armi and ResourceLoader.exists("res://effetti/effetti.tscn"):
+		var scoppi: Array = (_costante(RICETTE, "TUTTE") as Dictionary).keys()
 		for i: int in range(0, scoppi.size(), INSIEME):
 			_passo("scoppio:" + scoppi[i], &"armi", _scoppi.bind(scoppi.slice(i, i + INSIEME)))
 		_passo("colpetti", &"armi", func() -> void:
-			for tipo: StringName in RicetteScoppi.COLPETTI:
+			for tipo: StringName in _costante(RICETTE, "COLPETTI"):
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
 		_passo("fumo", &"armi", _fumo_e_traccianti)
-		for cosa: StringName in Effetti.DA_MOSTRARE:
-			_passo("effetto:" + cosa, &"armi", func() -> void: _effetti.mostra(cosa, _davanti(0.0, 60.0)))
-	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
-	_passo("volo:pioggia", &"volo", func() -> void:
-		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
+	if ResourceLoader.exists("res://effetti/effetti.tscn"):
+		for cosa: StringName in _costante("res://effetti/effetti.gd", "DA_MOSTRARE"):
+			if (armi and not cosa in COSE_DEL_TEMPO) or (cosa in del_tempo and (armi or not gia_visti.has("effetto:" + cosa))):
+				_passo("effetto:" + cosa, &"armi", func() -> void: _effetti.mostra(cosa, _davanti(0.0, 60.0)))
+	_passo("volo:insieme", &"volo", func() -> void:
 		_tutto_insieme()
 		_armi_pronte = true)
+	if &"pioggia" in del_tempo and (armi or not gia_visti.has("volo:pioggia")):   # righe, tende e nuvole grosse si vedono solo col brutto tempo
+		_passo("volo:pioggia", &"volo", func() -> void:
+			Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
+			_tutto_insieme())
+
+
+## ciò che una missione può non avere: prepararlo sempre erano due secondi di attesa su dieci in Safari (22/12), e su 51 missioni piove in cinque.
+## Con margine: chi manca qui si compila in volo, ed è uno scatto. Una missione che non dice il suo tempo prepara tutto
+const COSE_DEL_TEMPO: Array[StringName] = [&"pioggia", &"rovescio", &"notte"]
+
+
+static func tempo_di(missione: Dictionary) -> Array[StringName]:
+	var a: Dictionary = missione.get("ambiente", {})
+	if a.is_empty():
+		return COSE_DEL_TEMPO
+	var r: Array[StringName] = []
+	var rovesci: Variant = a.get("rovesci", 0)
+	if float(a.get("livello", 0.0)) > 0.85 or (not (rovesci as Array).is_empty() if rovesci is Array else int(rovesci) > 0):
+		r.append_array([&"pioggia", &"rovescio"])
+	var ora: float = AmbienteMissione.ora(missione)
+	if ora > 17.5 or ora < 6.5:             # le luci si accendono quando Mondo.buio() lascia lo zero: 18 e 6
+		r.append(&"notte")
+	return r
 
 
 func _monta(nome: StringName) -> void:
@@ -455,7 +489,7 @@ func _monta(nome: StringName) -> void:
 		n.call(&"imposta_mappa", mappa)
 	_vista(&"volo").add_child(n)
 	if nome == &"effetti":
-		_effetti = n as Effetti
+		_effetti = n as Node3D
 		_effetti.metti_viste(_mezzi)
 	for m: StringName in [&"imposta_profilo", &"imposta_camera"]:
 		if n.has_method(m):
@@ -500,6 +534,20 @@ func _pilota(squadra: int) -> void:
 		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
 		_vista(&"volo").add_child(p)
 		p.siedi(_davanti(0.0, lontano))
+
+
+static func _costante(via: String, nome: String) -> Variant:
+	return (load(via) as GDScript).get_script_constant_map()[nome]
+
+
+## a menu aperto, mentre si guarda: vedi BATTAGLIA
+static func leggi_il_volo(albero: SceneTree) -> void:
+	if not _letti.is_empty():
+		return
+	for via: String in BATTAGLIA:
+		for i: int in RESPIRO:
+			await albero.process_frame
+		_letti.append(load("res://" + via) as Script)
 
 
 ## scoppi diversi nello stesso fotogramma: lo shader è uno solo, e ogni fotogramma in più è attesa

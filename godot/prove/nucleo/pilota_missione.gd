@@ -5,6 +5,8 @@ extends PilotaFinto
 ##   dopo, finche   inneschi della missione: il passo comincia col primo e smette col secondo
 ##   fai            vai (dove, quota sul mare, ruote, piano) | caccia (chi, bassa) | fianco (chi) | bombe (su) | mitraglia (su) | guida (chi, dove, quota)
 ##                  fila (su, quota): le bombe in volo orizzontale, una per bersaglio, nell'ordine; se ne restano ripassa
+##                  rimbalza (su): a pelo d'acqua contro la prima nave dell'elenco ancora a galla: raffica, una bomba, sopra gli alberi, via e di nuovo;
+##                  con «armi» le stesse passate anche senza più bombe
 ##                  silura (su): corsa bassa e un siluro solo | atterra (su: portaerei o pista) e resta fermo | parti: di corsa, da dove si è fermato
 ##                  posto (chi, scarto): sta in formazione, tanti metri avanti, a destra e in su; non sa di più di ciò che si vede dal suo posto
 ##                  ali (chi, scarto): va accanto a lui e batte le ali finché serve; chi è meno bravo ci pensa più tardi
@@ -20,6 +22,7 @@ const SOPRA: float = 450.0
 const DAVANTI: float = 500.0
 const SBAGLIO_BOMBA: float = 100.0  ## m: di quanto al massimo sbaglia il punto di mira chi ha bravura 0 [stima: nessuna persona misurata]
 
+const SBAGLIO_LANCIO: float = 260.0 ## m: di quanto al massimo sbaglia la distanza chi ha bravura 0, quando fa rimbalzare la bomba [stima]
 const DI_LATO: float = 1000.0       ## m dall'asse della pista: oltre, non è ancora un avvicinamento
 
 var _copione: Array = []
@@ -31,6 +34,8 @@ var _sbaglio: Vector3 = Vector3.ZERO  ## l'errore di mira di questa picchiata
 var _bombe_viste: int = -1
 var _mirati: Array[String] = []  ## «fila»: i bersagli a cui in questo passaggio ha già dato una bomba
 var _oltre: bool = false            ## «fila»: è passato e si allontana prima di tornare
+var _da_lasciare: int = -1          ## «rimbalza»: quante bombe aveva, e a che distanza molla la prossima
+var _da_quanto: float = 400.0
 var passo_ora: int = -1             ## quale riga del copione sta facendo, per chi racconta
 
 
@@ -121,6 +126,12 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			if io.carico_rimasto == 0 or _bersaglio(b, p["su"]) == null:
 				return false
 			_in_fila(b, io, c, p["su"], p["quota"])
+		"rimbalza":
+			var n: Nave = _bersaglio(b, p["su"]) as Nave
+			if n == null or (io.carico_rimasto == 0 and not p.get("armi", false)):
+				return false
+			_mira_di_nuovo(io)
+			_a_rimbalzo(b, io, c, n)
 		"silura":
 			var n: Nave = _bersaglio(b, p["su"]) as Nave
 			if n == null or io.carico_rimasto == 0:
@@ -227,6 +238,33 @@ func _in_fila(b: Battaglia, io: Aereo, c: ComandiVolo, su: Array, quota: float) 
 		_mirati.append(quale)
 
 
+## basso e veloce contro la fiancata: raffiche sul ponte, una bomba, poi su sopra gli alberi. Dopo ogni passata si allontana, si volta e torna.
+## Chi è meno bravo tiene la linea peggio e molla troppo presto o troppo tardi
+func _a_rimbalzo(b: Battaglia, io: Aereo, c: ComandiVolo, n: Nave) -> void:
+	var piano: float = Compiti.piano(io.pos, n.pos)
+	var via: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	var verso: float = Vector3(n.pos.x - io.pos.x, 0.0, n.pos.z - io.pos.z).normalized().dot(via)
+	c.emergenza = true
+	if io.carico_rimasto != _da_lasciare:                # appena sganciata, o all'inizio
+		_oltre = _da_lasciare > io.carico_rimasto and _da_lasciare > 0
+		_da_lasciare = io.carico_rimasto
+		_da_quanto = 400.0 + _caso.tra(-1.0, 1.0) * SBAGLIO_LANCIO * (1.0 - bravura)
+	if not _oltre and piano < _da_quanto - 150.0:         # troppo sotto per mollare: si passa sopra e si rifà
+		_oltre = true
+	if _oltre:
+		_oltre = piano < 1600.0 or (verso > 0.0 and piano < 2000.0 and verso < 0.9)
+		_in_piano(b, io, c, io.pos + io.vel * 20.0, 62.0)
+		return
+	var la: Vector3 = n.pos + n.vel * (piano / maxf(io.tas, 60.0)) + _sbaglio
+	if piano > 900.0 or piano < 520.0:
+		_in_piano(b, io, c, la, 34.0 if piano < 2500.0 else 60.0)
+	else:
+		_verso(b, io, c, Vector3(la.x, 10.0, la.z), 26.0)
+	var mira: float = absf(_scarto(io, la).x)
+	c.fuoco = piano < 900.0 and mira < 0.07
+	c.sgancio = piano < _da_quanto and mira < 0.09 and io.pos.y < 75.0 and b.passo_n % 20 < 3
+
+
 ## una picchiata nuova o un altro siluro, un errore nuovo
 func _mira_di_nuovo(io: Aereo) -> void:
 	if io.carico_rimasto != _bombe_viste:
@@ -249,7 +287,7 @@ func _tutti(b: Battaglia, chi: Array) -> Array[Aereo]:
 func _bersaglio(b: Battaglia, su: Variant) -> Mezzo:
 	for nome: String in (su if su is Array else [su]):
 		var m: Mezzo = b.bersaglio(StringName(nome))
-		if m != null and m.vivo:
+		if m != null and m.vivo and not (m is Nave and (m as Nave).affonda):
 			return m
 	return null
 

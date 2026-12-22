@@ -28,6 +28,7 @@ const _FONT: String = "res://interfaccia/tema/font/"
 static var _pronti: bool = false
 static var _titoli: FontFile
 static var _testo: FontFile
+static var _piccolo: FontFile
 static var _titoli_ja: FontFile
 static var _testo_ja: FontFile
 static var _voci: FontFile
@@ -41,19 +42,21 @@ static func _prepara() -> void:
 	_pronti = true
 	_titoli = load(_FONT + "stardos-stencil-latin-700-normal.woff2") as FontFile
 	_testo = load(_FONT + "courier-prime-latin-400-normal.woff2") as FontFile
+	_piccolo = load(_FONT + "barlow-semi-condensed-latin-600-normal.woff2") as FontFile
 	_titoli_ja = load(_FONT + "noto-sans-jp-700.woff2") as FontFile
 	_testo_ja = load(_FONT + "noto-sans-jp-400.woff2") as FontFile
 	var simboli: FontFile = load(_FONT + "simboli-inter-subset.woff2") as FontFile
 	# un carattere che manca si cerca nei simboli, poi nel giapponese; mai di nascosto nel telefono: se manca lo dice una prova
 	_titoli.fallbacks = [simboli, _titoli_ja]
 	_testo.fallbacks = [simboli, _testo_ja]
+	_piccolo.fallbacks = [simboli, _titoli_ja]
 	_titoli_ja.fallbacks = [simboli]
 	_testo_ja.fallbacks = [simboli]
 	_voci = load(_FONT + "barlow-condensed-latin-600-normal.woff2") as FontFile
 	_note = load(_FONT + "barlow-condensed-latin-500-normal.woff2") as FontFile
 	_voci.fallbacks = [simboli, _titoli_ja]
 	_note.fallbacks = [simboli, _testo_ja]
-	for f: FontFile in [_titoli, _testo, _titoli_ja, _testo_ja, _voci, _note, simboli]:
+	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, _voci, _note, simboli]:
 		f.allow_system_fallback = false
 
 
@@ -63,7 +66,7 @@ static func titoli() -> Font:
 	return _titoli_ja if Traduzioni.lingua == "ja" else _titoli
 
 
-## macchina da scrivere: testi, radio, dati
+## macchina da scrivere: testi, dati
 static func testo() -> Font:
 	_prepara()
 	return _testo_ja if Traduzioni.lingua == "ja" else _testo
@@ -79,6 +82,12 @@ static func voci() -> Font:
 static func note() -> Font:
 	_prepara()
 	return _testo_ja if Traduzioni.lingua == "ja" else _note
+
+
+## stretto e pieno: si legge anche piccolo e senza fondo, contro il cielo (la radio in volo)
+static func piccolo() -> Font:
+	_prepara()
+	return _titoli_ja if Traduzioni.lingua == "ja" else _piccolo
 
 
 static func nemico() -> Color:

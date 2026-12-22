@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-05-07", "fuso": 11, "lat": -10.48, "lon": 152.92, "ora": 11.17, "livello": 0.3, "foschia": 0.15, "vento": [-5.8, 0, -2.1] },
  "area": { "centro": [0, 0], "raggio_m": 17000, "tetto_m": 5000, "richiamo": "op2-g1.radio.dove_vado" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "a5m": "a6m", "f4f": "f6f", "tbd": "tbf", "shoho": "soryu", "aoba": "fubuki", "kinugasa": "fubuki", "furutaka": "fubuki", "kako": "fubuki", "sazanami": "fubuki" },
+ "ripiego_modelli": { "a5m": "a6m", "f4f": "f6f", "tbd": "tbf", "aoba": "mogami", "kinugasa": "mogami", "furutaka": "mogami", "kako": "mogami", "sazanami": "fubuki" },
 
  "punti": {
   "nave_qui": [0, 0, -1500],
@@ -78,7 +78,7 @@
  ],
 
  "obiettivi": [
-  { "id": "ponte", "genere": "principale", "testo": "op2-g1.obiettivo.ponte", "segna": ["vs2", {"cosa": "siluria", "fino": "ordine"}, {"cosa": "silurib", "fino": "ordine"}, {"cosa": "bomba2", "fino": "ordine"}, {"cosa": "casa", "dopo": "vivi", "casa": true}],
+  { "id": "ponte", "genere": "principale", "testo": "op2-g1.obiettivo.ponte", "segna": ["vs2", {"cosa": "siluria", "fino": "ordine"}, {"cosa": "silurib", "fino": "ordine"}, {"cosa": "bomba2", "dopo": "si_decolla", "fino": "ordine"}, {"cosa": "casa", "dopo": "vivi", "casa": true}],
    "riesce": { "tipo": "dopo", "innesco": "fuori", "secondi": 1 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "bruciano", "secondi": 2 },

@@ -32,7 +32,7 @@
 | portland | incrociatore | 1100, -700 | 25 | 20 |
 | morris | cacciatorpediniere | -700, -1300 | 25 | 20 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `lexington` usa `yorktown`, `portland` usa `minneapolis`, `morris` usa `fletcher`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `portland` usa `minneapolis`, `morris` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

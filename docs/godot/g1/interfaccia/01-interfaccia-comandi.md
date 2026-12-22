@@ -18,8 +18,15 @@ tabelle qui sotto, che descrivono il gioco web di partenza.
 - **Segni:** col tocco un riquadro al bersaglio e uno a chi attacca, al massimo quattro segnetti nemici e due amici, una freccia per i nemici e una
   per l'obiettivo. Sotto i 400 m niente sopra chi si insegue, su nessun dispositivo: resta il punto d'anticipo.
 - **Colpo a segno:** quattro trattini attorno al mirino e un suono secco (`a_segno`); per l'abbattimento trattini rossi e un suono pieno (`abbattuto`).
+- **Radio:** «orribile» quando usciva al centro (Davide, 22/12). Sta di lato, sotto l'obiettivo: tre righe al massimo, 11–13 punti, senza fondo,
+  carattere stretto (Barlow Semi Condensed). Il terzo di mezzo dello schermo resta vuoto da ogni pezzo dell'HUD, allarmi compresi
+  (`prova_radio_sottotitoli`, `prova_niente_scritte_in_faccia_al_giocatore`).
 - Prove: `prova_hud_segni` (pochi segni, bersaglio scoperto, frecce fuori dalla radio), `prova_hud_missioni` (pochi pulsanti), `prova_comandi`
   (mappa, automatico), `prova_audio_volo` (suoni), giro `volo` di `prova-web.mjs` (tocco vero sulla mappa). Foto: `misura_hud.tscn -- --foto=CARTELLA`.
+
+- **Sempre dove andare** (22/12): se per due secondi non c'è un segno da seguire, ne compare uno solo, con la distanza (`Obiettivi.riserva`): il centro della
+  zona per chi ne è uscito, i nemici dell'obiettivo ovunque siano, chi si scorta, il capo, la pista. Sparisce appena c'è altro. Non indica mai chi se ne va
+  né chi non si sa ancora chi è: in op2-s2 tace apposta.
 
 ## In breve
 - Si recuperano **logica, numeri, testi, disposizioni**; il disegno (HTML/CSS/canvas 2D) si rifà tutto con `Control`.
@@ -180,6 +187,7 @@ Vincolo di Davide (9/12, commento in `stile.css` ~208): **niente marrone o rosso
 |---|---|---|---|
 | Stardos Stencil | radio, nomi | OFL 1.1, nome riservato «Stardos» | sì |
 | Courier Prime | radio | OFL 1.1 | sì |
+| Barlow Semi Condensed | radio in volo | OFL 1.1 | sì (`LICENZA-barlow.txt`) |
 | Saira Stencil One | titoli | OFL 1.1 | **no** |
 | Chakra Petch | interfaccia | OFL 1.1 | **no** |
 | IBM Plex Mono | briefing | OFL 1.1, nome riservato «Plex» | **no** (`CREDITS.md:111` cita un file che non c'è) |

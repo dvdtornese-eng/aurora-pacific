@@ -236,20 +236,20 @@ func disponi() -> void:
 	contatori.solo_uno = a_tocco
 	var largo_c: float = 124.0 if a_tocco else 230.0
 	_posto(contatori, Rect2(sx, alto_a, largo_c, contatori.altezza()), mancino)
-	var sotto: float = alto_a + contatori.altezza() + 8.0
-	_posto(danni, Rect2(sx, sotto, 56, 56), mancino)
-
+	_posto(danni, Rect2(sx + largo_c + 8.0, alto_a, 56, 56), mancino)
+	# sotto l'obiettivo, di lato, quello che si dice alla radio. In piedi lo spazio è quello accanto alla carta, che ingrandita se lo prende
+	var sotto: float = alto_a + maxf(contatori.altezza(), 56.0) + 6.0
+	var largo_r: float = 200.0 if telefono else (230.0 if a_tocco else 270.0)
 	if stretto:
-		_posto(radio, Rect2(sx, angolo.y + lato + 8.0, area.size.x, 56.0))
-	else:
-		var da: float = sx + largo_c + 12.0
-		var a: float = pulsanti[&"pausa"].position.x / k - 12.0 if not mancino else area.position.x + area.end.x - pulsanti[&"pausa"].position.x / k - 56.0
-		var w: float = minf(480.0, a - da)
-		_posto(radio, Rect2(clampf(dim.x / 2.0 - w / 2.0, da, a - w), alto_a, w, 56.0), mancino)
-	_posto(radio_rotta, Rect2(radio.position.x / k + radio.size.x / k / 2.0 - 22.0, radio.position.y / k, 44, 44))
+		largo_r = area.size.x - lato - 10.0
+		if grande:
+			largo_r = area.size.x
+			sotto = angolo.y + lato + 8.0
+	_posto(radio, Rect2(sx, sotto, largo_r, Radio.ALTA), mancino)
+	_posto(radio_rotta, Rect2(sx, sotto, 44, 44), mancino)
 
-	# in piedi la spia sta sopra la zona dove di solito nasce la leva, se no il pallino la copre
-	_posto(spia, Rect2(dim.x / 2.0 - 80.0, giu - (400.0 if stretto else (34.0 if a_tocco else 60.0)), 160, 26))
+	# gli allarmi stanno in basso, lontani dall'aereo; in piedi lì c'è il pollice: vanno nella colonna di lato, sotto la radio
+	_posto(spia, Rect2(sx, sotto + Radio.ALTA + 6.0, 160, 26) if stretto else Rect2(dim.x / 2.0 - 80.0, giu - (34.0 if a_tocco else 60.0), 160, 26), mancino and stretto)
 	_sporco = true
 	_disegna_tela()
 
@@ -449,6 +449,7 @@ func aggiorna(delta: float) -> void:
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
 	segni.luoghi = obiettivi.luoghi(p, _dati, rimasto == 0)
 	segni.difesi = obiettivi.difesi(p, _dati)
+	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
 	_contatori(p, io, rimasto)
@@ -467,7 +468,7 @@ func aggiorna(delta: float) -> void:
 	kmh.metti_radente(radente and kmh.guasto < 0.0)
 	quota.metti_radente(radente and quota.guasto < 0.0)
 	if vola and not io.a_terra:
-		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello)
+		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello) and not p.basso_apposta()
 		if basso:
 			allarme = "PULL UP"
 		elif io.danni is Danni and (io.danni as Danni).fuoco > 0.0:
@@ -488,7 +489,8 @@ func aggiorna(delta: float) -> void:
 			if e != radio and e != spia:
 				segni.occupati.append(Rect2(e.position / k, e.size / k))
 				segni.occupati_tondi.append(e.tondo)
-	segni.striscia = Rect2(radio.position / k + radio.riquadro.position + Vector2(0, radio.sposta), radio.riquadro.size) if radio.visible else Rect2()
+	segni.striscia = Rect2(radio.position / k + radio.riquadro.position, radio.riquadro.size) if radio.visible else Rect2()
+	segni.pollice = Rect2(stick.position / k, stick.size / k) if stick.visible else Rect2()
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
 	caduta.aggiorna(p, camera, area)

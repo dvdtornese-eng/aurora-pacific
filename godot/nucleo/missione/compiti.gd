@@ -7,6 +7,7 @@ extends RefCounted
 const GUARDA: int = 20                 ## ogni quanti passi si riguarda chi attaccare e chi coprire
 const FUORI_VISTA: float = 7000.0      ## m dal giocatore oltre i quali chi se ne va esce di scena
 const SPARISCE_DOPO: float = 90.0      ## s: chi se ne va e il giocatore non lo segue da vicino, esce comunque
+const ASPETTA_FINO: float = 9000.0     ## m: fin qui i gruppi da scortare rallentano per farsi riprendere
 const POSTI: Array[Vector3] = [Vector3(-60, 40, 0), Vector3(-60, -45, 4), Vector3(-115, 85, 8), Vector3(-115, -90, 12)]   ## avanti, destra, su
 const POSTI_SEZIONE: Array[Vector3] = [Vector3.ZERO, Vector3(-24, -21, 2), Vector3(-24, 21, 2), Vector3(-48, 0, 4), Vector3(-48, -42, 6), Vector3(-48, 42, 6)]
 const DISCESA: float = 0.12              ## quanto ripida è la discesa di una formazione in rotta, se il compito non dice altro (seno dell'angolo)
@@ -17,6 +18,8 @@ const VEL_SILURO: float = 68.0         ## m/s al lancio, al massimo
 const CADUTA_SILURO: float = 2.4       ## s da QUOTA_SILURO all'acqua
 const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
+const RASO: float = 34.0               ## m sull'acqua per chi fa rimbalzare le bombe: sopra gli alberi di una nave da carico
+const LANCIO_RASO: float = 400.0       ## m dalla nave (Rodman: giù all'altezza degli alberi fra le 400 e le 600 iarde)
 const RAFFICA_DA: float = 750.0        ## m: da qui chi mitraglia a terra apre il fuoco
 const PUNTO_IN_CIELO: float = 300.0     ## m sul terreno: un punto più alto è una quota voluta, non un posto a terra
 
@@ -131,11 +134,16 @@ static func _passo_col_giocatore(b: Battaglia, g: GruppoMissione, c: Aereo) -> f
 	var io: Aereo = b.giocatore
 	if _un_motore_solo(c):
 		return g.velocita
-	if g.squadra != io.squadra or not io.vivo or (io.pos - c.pos).length_squared() > 3000.0 * 3000.0:
+	if g.squadra != io.squadra or not io.vivo:
 		return g.velocita
 	var f: Vector3 = _verso(c.vel, Vector3.FORWARD)
 	var voluto: float = (g.inizio - b.inizio_giocatore).dot(b.verso_iniziale)
 	var avanti: float = (c.pos - io.pos).dot(f)
+	var lontano: float = (io.pos - c.pos).length()
+	if lontano > 3000.0:
+		# chi si scorta aspetta anche da più lontano: finito il primo duello non li si riprendeva più, e cadevano senza nessuno
+		# accanto (op2-g2, op3-g1, 22/12)
+		return g.velocita * 0.7 if lontano < ASPETTA_FINO and avanti > 0.0 and g.nome in b.si_scortano else g.velocita
 	return clampf(io.vel.dot(f) + clampf((voluto - avanti) * 0.15, -18.0, 22.0), g.velocita * 0.7, g.sq.vel_max)
 
 
@@ -610,6 +618,9 @@ static func _silura(b: Battaglia, g: GruppoMissione) -> void:
 		quanti[s] = k + 1
 		var nome: StringName = StringName(bersagli[s])
 		var lontano: float = piano(b.luogo(nome), a.pos)
+		if a.ritardate:
+			_a_rimbalzo(b, g, a, nome, k)
+			continue
 		# si punta dove la nave sarà quando il siluro arriva; chi vola accanto lancia un po' più a lato
 		var siluro: StringName = a.appeso if Ordigno.SILURI.has(a.appeso) else &"siluro_mk13"
 		var meta: Vector3 = _incontro(b, nome, a.pos, float(Ordigno.SILURI[siluro][0]), g.velocita)
@@ -622,6 +633,20 @@ static func _silura(b: Battaglia, g: GruppoMissione) -> void:
 			b.lancia_siluro(a, g.nome, b.bersaglio(nome), ERRORE_SILURO)
 			g.finito[a.id] = true
 	_controlla_finito(b, g)
+
+
+## basso e veloce contro la fiancata: due bombe a LANCIO_RASO metri, poi dritto sopra gli alberi. Chi vola accanto ne prende un altro tratto
+static func _a_rimbalzo(b: Battaglia, g: GruppoMissione, a: Aereo, nome: StringName, k: int) -> void:
+	var lontano: float = piano(b.luogo(nome), a.pos)
+	var meta: Vector3 = b.anticipo(nome, lontano / maxf(a.vel.length(), 40.0))
+	var f: Vector3 = _verso(meta - a.pos, _verso(a.vel, Vector3.FORWARD))
+	meta += f.cross(Vector3.UP) * (22.0 * float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0))
+	var dritto: float = _verso(a.vel, f).dot(_verso(meta - a.pos, f))
+	_vai(a, Vector3(meta.x, RASO, meta.z), g.velocita, lontano < LANCIO_RASO * 3.0 and dritto > 0.995)
+	a.intento.nota = &"corsa di lancio"
+	if lontano < LANCIO_RASO and dritto > 0.97:
+		b.lancia_siluro(a, g.nome, b.bersaglio(nome), ERRORE_SILURO * 0.5)
+		g.finito[a.id] = true
 
 
 ## dove un siluro lanciato a LANCIO metri incontra la nave: finché l'aereo si avvicina va veloce l'aereo, poi il siluro cade per

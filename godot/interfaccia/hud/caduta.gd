@@ -1,6 +1,7 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## Il mirino di caduta: dove finirebbe adesso l'ordigno appeso, con gli stessi conti della simulazione. Niente parole.
 ## - Bomba: un cerchietto sul punto in cui cadrebbe. Se il punto è fuori vista sta sul bordo, dalla sua parte.
+## - Bomba ritardata, bassi sull'acqua: un puntino a ogni rimbalzo, e il cerchietto sulla nave che prende o dove va a fondo.
 ## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
 ##   linea va messa dentro la porta.
 ## Crema = cade qui e non prende niente; pieno e del colore dei nemici = mollando adesso va a segno; una croce = il siluro si
@@ -11,6 +12,7 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const PORTATA: float = 6000.0
 const QUOTA_MINIMA: float = 15.0       ## m: sotto non c'è una caduta da mostrare
 const PEZZI: int = 6                   ## in quanti tratti si guarda l'ultimo pezzo di caduta, dall'alto della nave al mare
+const PEZZI_RASO: int = 32             ## e in quanti un salto sull'acqua, che è lungo e basso
 const RAGGIO: float = 9.0
 const PORTA_MINIMA: float = 16.0       ## punti fra i due pali
 const PALO: float = 18.0
@@ -27,6 +29,7 @@ class Previsione extends RefCounted:
 	var fine: Vector3 = Vector3.ZERO       ## fin dove si disegna la corsa
 	var incontro: Vector3 = Vector3.INF    ## dove sarà la nave quando il siluro ci arriva
 	var mezza_nave: Vector3 = Vector3.ZERO ## dal suo centro alla prua, sul mare
+	var tocchi: PackedVector3Array = []    ## bomba ritardata: dove rimbalza prima di arrivare
 
 
 var segni: Segni = null                ## per sapere che cosa è coperto dagli strumenti
@@ -35,6 +38,7 @@ var a_segno: bool = false
 var _p: Vector2 = Vector2.ZERO         ## punti
 var _fine: Vector2 = Vector2.ZERO
 var _porta: PackedVector2Array = []    ## i piedi dei due pali, vuota = non si vede
+var _tocchi: PackedVector2Array = []   ## i rimbalzi che si vedono
 var _bordo: bool = false
 var _angolo: float = 0.0
 
@@ -66,6 +70,10 @@ static func _dove(da: Vector3, v: Vector3, t: float) -> Vector3:
 static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	var r: Previsione = Previsione.new()
 	var v: Vector3 = p.velocita_di_sgancio()
+	if io.ritardate:
+		var archi: Array[Array] = Ordigno.archi(da, v)
+		if archi.size() > 2 and p.mondo.quota_suolo((archi[1][1] as Vector3).x, (archi[1][1] as Vector3).z) <= 0.3:
+			return _rimbalzi(p, io, archi, r)
 	# il terreno non è piano: qualche giro per trovare la quota del punto in cui si arriva
 	var t: float = Ordigno.tempo_di_caduta(da.y, v.y)
 	r.punto = _dove(da, v, t)
@@ -85,14 +93,30 @@ static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	return r
 
 
-## se la bomba passa per la nave, che intanto va avanti: gli stessi due controlli della simulazione, visti dalla nave
-static func _prende(n: Nave, da: Vector3, v: Vector3) -> bool:
+## la bomba che salta sull'acqua: un puntino a ogni tocco, il cerchietto dove trova una nave o dove va a fondo
+static func _rimbalzi(p: Partita, io: Aereo, archi: Array[Array], r: Previsione) -> Previsione:
+	r.punto = archi[-1][1]
+	for i: int in archi.size() - 1:
+		for n: Nave in p.navi:
+			if n.vivo and n.pare_nemico(io) and n.allagamento <= 0.8 and _prende(n, archi[i][1], archi[i][2], archi[i][0], PEZZI_RASO):
+				r.preso = n
+				r.punto = n.pos + n.vel * float(archi[i + 1][0])
+				r.punto.y = n.ponte() * 0.5
+				return r
+		if i + 2 < archi.size():
+			r.tocchi.append(archi[i + 1][1])
+	return r
+
+
+## se la bomba passa per la nave, che intanto va avanti: gli stessi due controlli della simulazione, visti dalla nave.
+## `dopo` = i secondi già passati quando comincia questa caduta
+static func _prende(n: Nave, da: Vector3, v: Vector3, dopo: float = 0.0, pezzi: int = PEZZI) -> bool:
 	var t0: float = Ordigno.tempo_di_caduta(da.y - n.pos.y - n.alta(), v.y) if da.y > n.pos.y + n.alta() else 0.0
 	var t1: float = Ordigno.tempo_di_caduta(da.y - n.pos.y, v.y)
-	var a: Vector3 = _dove(da, v, t0) - n.vel * t0
-	for i: int in range(1, PEZZI + 1):
-		var t: float = lerpf(t0, t1, float(i) / PEZZI)
-		var b: Vector3 = _dove(da, v, t) - n.vel * t
+	var a: Vector3 = _dove(da, v, t0) - n.vel * (t0 + dopo)
+	for i: int in range(1, pezzi + 1):
+		var t: float = lerpf(t0, t1, float(i) / pezzi)
+		var b: Vector3 = _dove(da, v, t) - n.vel * (t + dopo)
 		var dove: float = n.taglia(a, b)
 		if dove >= 0.0 and n.sulla_pianta(n.dentro(a.lerp(b, dove)), 1.0):
 			return true
@@ -190,6 +214,7 @@ func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 			queue_redraw()
 		return
 	_porta.clear()
+	_tocchi.clear()
 	_bordo = false
 	if ora.siluro:
 		_linea(camera)
@@ -199,6 +224,10 @@ func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 
 
 func _metti(camera: Camera3D, dentro: Rect2) -> void:
+	for x: Vector3 in ora.tocchi:
+		var q: Vector3 = Mondo.in_scena(x)
+		if not camera.is_position_behind(q) and dentro.has_point(camera.unproject_position(q) / k):
+			_tocchi.append(camera.unproject_position(q) / k)
 	var c: Vector3 = Mondo.in_scena(ora.punto)
 	if not camera.is_position_behind(c):
 		_p = camera.unproject_position(c) / k
@@ -284,6 +313,9 @@ func _draw() -> void:
 		else:
 			timbro(_figura(&"croce"), _fine, CREMA)
 		return
+	for x: Vector2 in _tocchi:
+		tondo_pieno(x, 3.4, Color(SCURO, 0.7))
+		tondo_pieno(x, 2.2, col)
 	cerchio_vuoto(_p, RAGGIO, Color(SCURO, 0.7), 3.8)
 	cerchio_vuoto(_p, RAGGIO, col, 2.0)
 	if a_segno:

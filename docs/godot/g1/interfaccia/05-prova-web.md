@@ -68,6 +68,9 @@ Dove se ne va: la console della pagina scrive `ATTESA <ms> in N passi: …` a og
   mentre scarica e Godot li trova pronti. Li raccoglie `prova-browser.mjs --registra true` prima di pubblicare, un elenco per WebKit e uno per
   gli altri: Safari chiede testi diversi da Chromium (0 uguali su 197), Mac e iPhone gli stessi. `window.auroraProgrammi` dice quanti ne ha
   usati; `?anticipo=0` spegne; `--ritorno true` misura la seconda apertura senza e con.
+- **Solo ciò che la missione ha** (22/12): i volti di chi parla lì (`Preparazione.chi_parla`), pioggia e rovesci dove possono arrivare, le luci dove è buio
+  (`Preparazione.tempo_di`). Una missione che non dice il suo tempo prepara tutto. `?prepara=tutto` prepara tutto comunque: lo usa
+  `prova-browser.mjs --registra`, se no ai programmi in anticipo mancherebbero pioggia e notte.
 
 ## Solo letto (iPhone vero non provato)
 
