@@ -14,7 +14,7 @@
     "es": "COPILOTO",
     "fr": "COPILOTE",
     "de": "KOPILOT",
-    "ja": "副操縦士",
+    "ja": "コパイロット",
     "pt": "COPILOTO"
    },
    "chi": "Il secondo pilota, seduto accanto",
@@ -186,6 +186,11 @@
    "voce": "nave",
    "en": "That's it. Everybody out. That plane goes over the side.",
    "it": "Basta così. Scendete tutti. Quell'aereo va a mare."
+  },
+  "op2-m1.radio.flap": {
+   "voce": "secondo",
+   "en": "Flaps all the way down. We need every meter.",
+   "it": "Flap giù, tutti. Ci serve ogni metro."
   },
   "op2-m1.radio.corre": {
    "voce": "secondo",

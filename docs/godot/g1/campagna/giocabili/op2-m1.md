@@ -46,8 +46,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:10 |  | secondo: «Centoquaranta metri. Poi c'è il mare.» |
 | 0:14 | nuovo obiettivo: prua |  |
 | 0:15 |  | secondo: «Guarda la prua. Se scende, aspettiamo. Quando ricomincia a salire, tutto motore.» |
-| 0:24 |  | secondo: «Scende. Aspetta.» |
-| 0:26 |  | secondo: «Sale! Adesso!» |
+| 0:20 |  | secondo: «Flap giù, tutti. Ci serve ogni metro.» |
+| 0:25 |  | secondo: «Scende. Aspetta.» |
+| 0:27 |  | secondo: «Sale! Adesso!» |
 | 0:32 |  | secondo: «Scende ancora. Non adesso.» |
 | 0:35 |  | secondo: «Adesso! Tutto motore!» |
 | 0:37 |  | secondo: «Dritto. Dritto. Al resto pensa il ponte.» |
@@ -126,6 +127,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 - `ambiente.ora`: I sedici B-25 partirono dalla Hornet fra le 8:20 e le 9:20, circa dieci ore prima del previsto, perché un battello di vedetta aveva visto la flotta. [F1](https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-004/h-004-4.html) [F2](https://ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html) [F5](https://www.usni.org/magazines/navalhistory/2015-04/navy-targets-tokyo)
 - `giocatore.sul_ponte`: Il primo aereo aveva 467 piedi di ponte, 142 metri. Sul ponte erano dipinte due righe, per la ruota sinistra e per quella davanti, e l'ala passava a sei piedi dall'isola. [F5](https://www.usni.org/magazines/navalhistory/2015-04/navy-targets-tokyo) [F32](https://www.airandspaceforces.com/article/0409doolittle/)
+- `inneschi.flap`: Per partire in così poco ponte i flap andavano giù del tutto; sul ponte arrivavano la velocità della nave e più di trenta nodi di vento. [F2](https://ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html) [F33](http://catdir.loc.gov/catdir/samples/random044/91003353.html) [F34](https://www.doolittle-raid.net/all-kinds-of/crew-1-pilot-report-james-h-doolittle)
 - `inneschi.sale_0`: L'ufficiale con la bandiera dava il via guardando il beccheggio, così che l'aereo arrivasse in fondo al ponte con la prua in alto. [F31](https://www.army.mil/article/124003) [F33](http://catdir.loc.gov/catdir/samples/random044/91003353.html)
 - `giocatore.carico`: Quattro bombe da 500 libbre ciascuno; su tredici aerei una o più erano grappoli incendiari. [F2](https://ibiblio.org/hyperwar/AAF/rep/Doolittle/Report.html) [F6](https://allhands.navy.mil/Stories/Display-Story/Article/1840344/doolittle-and-his-raiders-pt-2)
 - `inneschi.salutano`: La gente sulla costa salutava agitando le braccia: gli aerei furono scambiati per giapponesi. [F31](https://www.army.mil/article/124003)
@@ -141,7 +143,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 - Il giocatore guida un diciassettesimo B-25 immaginario, con equipaggio e parole inventati: ne partirono sedici, e dopo il sedicesimo il ponte era vuoto
 - Il B-25 del gioco ha il muso con le .50, che i B-25B del raid non avevano: va detto nella scheda dell'aereo
 - Le quattro ore di volo verso il Giappone e il tratto fra la costa e la baia sono tagliati con il nero
-- Il vento: quella mattina ce n'erano più di trenta nodi e i decolli riuscivano anche nei momenti sbagliati. Qui è calmo, così il momento scelto conta
+- Il vento: quella mattina ce n'erano più di trenta nodi e i decolli riuscivano anche nei momenti sbagliati. Qui è appena una brezza, così il momento scelto conta
 - Il bimotore che saluta con le ali e il tipo dei caccia
 - La fabbrica: quattro edifici in fila sulla riva di Kawasaki, senza persone visibili. I palloni di sbarramento, visti da un equipaggio a Yokohama, non ci sono
 - Il volo verso la Cina non si gioca

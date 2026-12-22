@@ -178,22 +178,33 @@ func prova_doolittle_la_prua() -> void:
 		var bene: float = _parte_a(v + 1.5)
 		var male: float = _parte_a(v + 5.5)
 		nota("«adesso» a %.1f s: resta a %.1f m; quattro secondi più tardi scende a %.1f m" % [v, bene, male])
-		verifica(bene > 8.5, "a %.1f s l'«adesso» è quello giusto (%.1f m)" % [v, bene])
-		verifica(male < 7.0 and male > 0.0, "quattro secondi dopo si sfiora l'acqua, ma si resta in volo (%.1f m)" % male)
+		verifica(bene > 12.5, "a %.1f s l'«adesso» è quello giusto (%.1f m)" % [v, bene])
+		verifica(male < 11.2 and male > 0.0, "quattro secondi dopo si sfiora l'acqua, ma si resta in volo (%.1f m)" % male)
+	for v: float in [voci[0], voci[3], voci[5]]:       # col volo realistico servono i flap giù del tutto, come dice il secondo pilota
+		var vero: float = _parte_a(v + 1.5, "realistica")
+		verifica(vero > 5.0, "col volo realistico e i flap giù si parte (%.1f m)" % vero)
 
 
 ## quanto resta alto sull'acqua, nei nove secondi dopo il ponte, chi dà motore in quel momento e tira solo quando è fuori: il meno bravo
-func _parte_a(quando: float) -> float:
+func _parte_a(quando: float, volo: String = "arcade") -> float:
 	var b: Battaglia = Battaglia.new()
-	b.prepara(Campagna.missione(&"op2-m1").duplicate(true), 1)
+	var dati: Dictionary = Campagna.missione(&"op2-m1").duplicate(true)
+	dati["volo"] = {"profilo": volo}
+	b.prepara(dati, 1)
 	var c: ComandiVolo = ComandiVolo.new()
+	c.carrello = true
+	c.flap = 1.0
 	var basso: float = INF
 	var da: float = INF
 	while b.secondi() < minf(quando + 25.0, da + 9.0) and b.giocatore.vivo:
 		var r: Rullaggio = b.giocatore.modello as Rullaggio
 		var fuori: bool = r == null or r.in_aria
 		c.emergenza = b.secondi() >= quando
-		c.beccheggio = 0.7 if fuori and b.giocatore.vel.y < 6.0 else 0.0
+		c.manetta = float(c.emergenza)
+		if volo == "arcade":
+			c.beccheggio = 0.7 if fuori and b.giocatore.vel.y < 6.0 else 0.0
+		else:                                         # il volo fisico non perdona chi tira troppo: otto gradi di muso, non di più
+			c.beccheggio = 0.5 * float(c.emergenza) if r != null else clampf((0.14 - b.giocatore.avanti().y) * 8.0, -1.0, 1.0)
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1
