@@ -7,6 +7,7 @@ render_mode cull_disabled, ambient_light_disabled;
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
+#include "res://isole/centro.gdshaderinc"
 
 #define PISTE 10
 const float ERBA = 0.0;
@@ -54,7 +55,10 @@ void vertex() {
 	// la «gonna» chiude le fessure fra riquadri di misura diversa
 	VERTEX.y = h + min(VERTEX.y, 0.0) * (length(MODEL_MATRIX[0].xyz) / celle * 0.5 + 3.0);
 	mondo = vec3(w.x, h, w.z);
-	v_cielo = luce_cielo(leggi_normale(textureLod(normali, uv_quote(p), 1.0).rg));
+	vec3 n = leggi_normale(textureLod(normali, uv_quote(p), 1.0).rg);
+	v_cella = cella_di(w, h, length(MODEL_MATRIX[0].xyz) / celle * (n.y > 0.995 ? 1.0 : -1.0), CAMERA_POSITION_WORLD);
+	v_cielo = luce_cielo(n);
+	v_cielo_fermo = vec4(v_cielo, h);
 	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
 	ombra_nubi = sole_tra_nuvole(mondo);
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -69,11 +73,14 @@ float caso(vec2 v) {
 }
 
 void fragment() {
-	vec2 p = mondo.xz + origine.xz;
-	float h = mondo.y;
-	float dist = length(mondo - CAMERA_POSITION_WORLD);
+	vec2 qui = punto_a_terra(mondo, CAMERA_POSITION_WORLD);
+	vec2 p = qui + origine.xz;
+	float h = qui == mondo.xz ? mondo.y : leggi_quota(p);
+	float dist = length(vec3(qui.x, h, qui.y) - CAMERA_POSITION_WORLD);
 	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
-	if (h < mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist))) {
+	float sommersa = mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist));
+	bool lontano = da_lontano(CAMERA_POSITION_WORLD);
+	if (h < sommersa && !(lontano && v_cielo_fermo.w > sommersa)) {
 		discard;
 	}
 	float pix = max(length(fwidth(p)), 0.05);
@@ -227,7 +234,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = col;
 	ROUGHNESS = ruvido;
-	EMISSION = col * (v_cielo * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	EMISSION = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 	FOG = v_aria;
 }
 
@@ -236,7 +243,7 @@ void light() {
 	float diffusa = clamp(nl * 0.86 + 0.14 * smoothstep(-0.05, 0.25, nl), 0.0, 1.0);
 	float ombra = 1.0;
 	if (LIGHT_IS_DIRECTIONAL) {
-		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) * mix(0.10, 1.0, ombra_monti);
+		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) * mix(0.10, 1.0, ombra_monti);
 	}
 	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
 	if (ROUGHNESS < 0.5) {

@@ -437,3 +437,16 @@ func prova_piste_di_corallo_e_macchia_all_alba() -> void:
 	for via: String in ["res://isole/terreno.gdshader", "res://isole/pianta.gdshader"]:
 		verifica(FileAccess.get_file_as_string(via).contains("schiarita_fogliame(aria_sole_vero().y"), "%s schiarisce il fogliame all'alba" % via)
 	isole.queue_free()
+
+
+## con l'antialias dei telefoni i valori interpolati si leggono anche fuori dal triangolo: un'isola lontana si riempiva di
+## buchi e puntini chiari. Posto, quota e luce del terreno passano sempre da isole/centro.gdshaderinc
+func prova_le_isole_lontane_non_hanno_buchi() -> void:
+	for nome: String in ["terreno", "oahu"]:
+		var testo: String = FileAccess.get_file_as_string("res://isole/%s.gdshader" % nome)
+		var punti: String = testo.get_slice("void fragment()", 1)
+		verifica(testo.contains("v_cella = cella_di(") and punti.contains("punto_a_terra(mondo, CAMERA_POSITION_WORLD)"), "%s: il punto si riporta a terra" % nome)
+		uguale(punti.count("mondo.xz"), 1, "%s: nessun'altra lettura del posto interpolato" % nome)
+		uguale(punti.count("mondo.y"), 1, "%s: né della quota" % nome)
+		verifica(punti.contains("v_cielo_fermo.w > sommersa"), "%s: la riva lontana la taglia il mare, non lo scarto a punti interi" % nome)
+		verifica(not punti.contains(", ombra_nubi)"), "%s: l'ombra delle nuvole resta fra 0 e 1" % nome)
