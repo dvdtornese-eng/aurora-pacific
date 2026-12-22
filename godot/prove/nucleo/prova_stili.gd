@@ -106,16 +106,22 @@ func prova_contro_chi_ha_un_mitragliere() -> void:
 	var coda: Conto = _scontro("coda", "a6m", "tbf", 1)
 	_riga("passata", passata)
 	_riga("coda   ", coda)
-	verifica(passata.volte >= 5 and passata.volte <= 25, "%d passaggi veri, non attacchi e fughe a ogni passo" % passata.volte)
-	# una battaglia sola non basta: spostare di mezzo metro i cannoni dello Zero la cambia dall'inizio alla fine (22/12)
-	var sta_p: float = 0.0
-	var sta_c: float = 0.0
+	# una battaglia sola non basta: spostare di mezzo metro i cannoni dello Zero o la torretta dell'Avenger la cambia dall'inizio alla fine
+	# (22/12). Si contano quattro battaglie; il tempo in coda balla da solo, i colpi a segno no (su otto semi 546 contro 186)
+	var volte: int = 0
+	var sta: Array[float] = [0.0, 0.0]
+	var segno: Array[int] = [0, 0]
 	for seme: int in 4:
 		var p: Conto = passata if seme == 0 else _scontro("passata", "a6m", "tbf", 1 + seme)
 		var c: Conto = coda if seme == 0 else _scontro("coda", "a6m", "tbf", 1 + seme)
-		sta_p += p.dietro / maxf(1.0, p.passi)
-		sta_c += c.dietro / maxf(1.0, c.passi)
-	verifica(sta_c > sta_p * 1.3, "in quattro battaglie chi sta in coda si mette dietro, col rischio che costa (%.2f volte)" % (sta_c / sta_p))
+		volte += p.volte
+		sta[0] += p.dietro / maxf(1.0, p.passi)
+		sta[1] += c.dietro / maxf(1.0, c.passi)
+		segno[0] += p.a_segno
+		segno[1] += c.a_segno
+	verifica(volte >= 20 and volte <= 100, "%d passaggi veri in quattro battaglie, non attacchi e fughe a ogni passo" % volte)
+	verifica(sta[1] > sta[0], "chi sta in coda si mette dietro più di chi passa (%.2f volte)" % (sta[1] / sta[0]))
+	verifica(segno[1] > segno[0] * 3 / 2, "e col rischio che costa colpisce molto di più (%d contro %d)" % [segno[1], segno[0]])
 	verifica(passata.a_segno > 10 and coda.a_segno > 10, "colpiscono (%d e %d)" % [passata.a_segno, coda.a_segno])
 
 
@@ -129,3 +135,21 @@ func prova_lo_stile_cambia_col_compito() -> void:
 	g.assegna({"tipo": "pattuglia", "centro": "preda", "raggio_m": 1500, "ingaggia_m": 0}, b.passo_n)
 	_vola(b, 0.1)
 	uguale((g.sq.membri[0].pilota as PilotaIA).stile, PilotaIA.Stile.LIBERO, "con un altro compito torna a decidere lui")
+
+
+## chi arriva da molto più in alto scende e attacca: in op8-g1 due Hellcat, 2900 m sopra la preda, continuavano a salire e non attaccavano mai,
+## mentre la radio diceva «ci sono passati accanto» (22/12)
+func prova_chi_e_molto_sopra_scende_e_attacca() -> void:
+	for seme: int in 3:
+		var dati: Dictionary = _missione([
+			_gruppo("alti", "f6f", "usa", 2, [0, 5900, 6000], 0, {"tipo": "attacca", "gruppi": ["preda"], "stile": "passata"}, {"velocita": 130}),
+			_gruppo("preda", "a6m", "giappone", 2, [0, 3000, 0], 0, {"tipo": "rotta", "punti": [[0, 3000, -9000], [9000, 3000, -9000], [9000, 3000, 0]], "poi": "gira"})])
+		dati["giocatore"]["pos"] = [15000, 5500, 15000]
+		var b: Battaglia = _apri(dati, 1 + seme)
+		var vicino: float = INF
+		for s: int in 90:
+			_vola(b, 1.0)
+			for a: Aereo in b.gruppi[&"alti"].membri:
+				for o: Aereo in b.gruppi[&"preda"].membri:
+					vicino = minf(vicino, a.pos.distance_to(o.pos)) if a.vivo and o.vivo else vicino
+		verifica(vicino < 500.0, "seme %d: in un minuto e mezzo sono addosso alla preda (%.0f m)" % [1 + seme, vicino])

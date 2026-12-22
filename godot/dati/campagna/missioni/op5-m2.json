@@ -7,7 +7,6 @@
  "ambiente": {"mappa": "wau", "data": "1943-02-06", "fuso": 10, "lat": -7.345, "lon": 146.718, "ora": 10.5, "livello": 0.35, "foschia": 0.14, "vento": [-2, 0, 1]},
  "area": {"centro": [1500, -3500], "raggio_m": 13000, "tetto_m": 4500, "richiamo": "op5-m2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"c47": "b25"},
  "punti": {"testa_pista": [-300, 340, 330], "kaindi": [-4300, 1448, 1700], "valle": [2524, 700, -1659], "attesa": [3600, 1300, -5000], "nord": [1500, 1500, -13000], "ovest": [-7000, 1600, -8000]},
  "giocatore": {"tipo": "p38", "parte": "usa", "ruolo": "caccia", "pos": [6370, 1250, -4568], "rotta": 233, "velocita": 140, "manetta": 0.9},
  "gruppi": [

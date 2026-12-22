@@ -85,3 +85,85 @@ func prova_op5_m3_col_dito_si_scende_abbastanza() -> void:
 				dove[e.nome] = dove.get(e.nome, 0) + 1
 	verifica(dove.has(&"mare") and dove.has(&"nave"), "op5-m3: la bomba salta e arriva (%s)" % dove)
 	verifica(b.storia.scattati.has(&"tacciono"), "op5-m3: lo sparo automatico fa tacere la contraerea della nave")
+
+
+## op5-g2: i P-38 non si inseguono in giù, si aspettano in cima; chi li ferma lì salva i bimotori, e i compagni da soli non bastano
+func prova_op5_g2_scorta_su_port_moresby() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-g2", 0.5, 3)
+	for id: StringName in [&"passati_1", &"sei_sul_campo", &"vogliono_te", &"passati_3", &"oltre"]:
+		verifica(b.storia.scattati.has(id), "op5-g2: chi la vince passa da «%s»" % id)
+	verifica(b.storia.scattati.has(&"presi_1") or b.storia.scattati.has(&"presi_2") or b.storia.scattati.has(&"presi_3"), "op5-g2: almeno un'ondata si ferma in cima")
+	for k: int in [1, 2, 3]:
+		verifica(b.storia.scattati.has(StringName("presi_%d" % k)) != b.storia.scattati.has(StringName("caduto_%d" % k)), "op5-g2: l'ondata %d finisce in un modo solo" % k)
+	uguale(_gioca(&"op5-g2", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-g2: i compagni non la vincono da soli")
+
+
+## op5-m4: tre file di aerei parcheggiati, una fila di bombe col paracadutino per tocco, sempre bassi; e chi le lascia ne resta fuori
+func prova_op5_m4_pioggia_di_paracadute() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-m4", 0.5, 3)
+	for id: StringName in [&"boram_a_segno", &"wewak", &"miccia", &"gira", &"caccia", &"boram_ancora", &"abbastanza"]:
+		verifica(b.storia.scattati.has(id), "op5-m4: chi la vince passa da «%s»" % id)
+	uguale(_gioca(&"op5-m4", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-m4: i compagni non la vincono da soli")
+
+
+## il capo e il Tre seminano la loro fila lungo la strada che fanno: le file accanto a quelle del giocatore bruciano davvero
+func prova_op5_m4_i_compagni_seminano_la_loro_fila() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op5-m4"), 3)
+	var chi: PilotaFinto = PilotaMissione.per(&"op5-m4", 3)
+	while not b.finita and b.secondi() < 80.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	for fila: Array in [["c", 6], ["s", 6]]:
+		var giu: int = 0
+		for i: int in fila[1]:
+			giu += int(not b.bersaglio(StringName("%s%d" % [fila[0], i + 1])).vivo)
+		verifica(giu >= 3, "op5-m4: della fila «%s» ne bruciano almeno tre (%d)" % [fila[0], giu])
+	verifica(b.giocatore.vivo and b.giocatore.salute > 0.6, "op5-m4: le proprie bombe non lo toccano (%.2f)" % b.giocatore.salute)
+
+
+## op5-s2: niente armi, solo le macchine fotografiche: la foto viene a chi tiene l'aereo dritto lungo la pista, non a chi la taglia di traverso
+func prova_op5_s2_gli_occhi_su_wewak() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-s2", 0.5, 3)
+	for id: StringName in [&"w_due", &"b_due", &"nascosti", &"p_due", &"fuori", &"mollano"]:
+		verifica(b.storia.scattati.has(id), "op5-s2: chi la vince passa da «%s»" % id)
+	verifica((b.giocatore.danni as Danni).armamento.gruppi.is_empty(), "op5-s2: l'F-5 non ha armi")
+
+
+func prova_op5_s2_di_traverso_la_foto_non_viene() -> void:
+	var dati: Dictionary = Campagna.missione(&"op5-s2")
+	var dove: Array = []
+	for x: Dictionary in dati["bersagli"]:
+		if x["id"] == "w2":
+			dove = x["pos"]
+	for di_traverso: bool in [false, true]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		var lungo: Vector3 = (b.luogo("coda_w") - b.luogo("testa_w")).normalized()
+		var rotta: Vector3 = lungo.rotated(Vector3.UP, deg_to_rad(35.0)) if di_traverso else lungo
+		b.giocatore.metti(Vector3(dove[0], 340.0, dove[1]) - rotta * 250.0, rotta, 135.0)
+		var c: ComandiVolo = ComandiVolo.new()
+		for i: int in 120:
+			b.passo(c)
+			b.passo_n += 1
+		uguale(b.storia.scattati.has(&"foto_w2"), not di_traverso, "op5-s2: foto %s" % ("di traverso" if di_traverso else "lungo la pista"))
+
+
+## op5-g1: i quadrimotori in alto sono un trucco. Il gesto: lasciarli perdere e buttarsi sui bimotori a pelo d'acqua
+func prova_op5_g1_l_inganno_dei_quadrimotori() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-g1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mare"), "op5-g1: chi viene colpito prima dello sgancio butta le bombe in mare")
+	verifica(b.storia.scattati.has(&"cambio") and not b.storia.scattati.has(&"tutte"), "op5-g1: arriva il cambio del turno e una nave naviga ancora")
+
+
+## chi resta in alto a guardare perde tutto il convoglio, una nave dopo l'altra, e il capo lo richiama giù
+func prova_op5_g1_chi_guarda_in_alto_perde_le_navi() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op5-g1"), 2)
+	while not b.storia.scattati.has(&"altri") and not b.finita and b.secondi() < 160.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"scendi"), "op5-g1: il capo richiama chi resta in alto")
+	verifica(b.storia.scattati.has(&"presa_a_uno") and b.storia.scattati.has(&"presa_a_due"), "op5-g1: chi arriva indisturbato prende la sua nave")

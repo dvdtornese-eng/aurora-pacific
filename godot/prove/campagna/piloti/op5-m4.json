@@ -1,0 +1,6 @@
+{
+ "passi": [
+  {"finche": "basta", "fai": "semina", "file": [["a1", "a2", "a3", "a4", "a5"], ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"], ["d1", "d2", "d3", "d4", "d5", "d6", "d7"], ["e1", "e2", "e3", "e4", "e5", "e6"]], "quota": 38},
+  {"fai": "vai", "dove": "mare", "quota": 70}
+ ]
+}

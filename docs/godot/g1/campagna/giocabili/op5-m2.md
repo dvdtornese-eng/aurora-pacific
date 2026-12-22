@@ -37,8 +37,6 @@
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
 
-Finché manca il modello giusto: `c47` usa `b25`.
-
 ## Come va, secondo per secondo
 
 Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il gioco.
@@ -120,9 +118,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 ## Che cosa è storico
 
-- `ambiente.ora`: Alle 10:30 i C-47 erano nel circuito per atterrare a Wau; il tempo era dato per buono. [F31](https://pacificwrecks.com/aircraft/c-47/41-38658.html)
+- `ambiente.ora`: Alle 10:30 i C-47 erano nel circuito per atterrare a Wau; il tempo era dato per buono. [F31](https://media.defense.gov/2017/Dec/29/2001861960/-1/-1/0/T_GANN_FIFTH_AIR_FORCE.PDF)
 - `gruppi.uno.compito`: La pista di Wau si usava in salita, con pendenza tra il 5 e il 10 per cento. [F6](https://img.pacificwrecks.com/airfield/png/wau/index.html)
-- `gruppi.due.compito`: Alcuni C-47 giravano sopra la valle aspettando il proprio turno, altri erano già a terra. [F31](https://pacificwrecks.com/aircraft/c-47/41-38658.html) [F32](https://en.wikipedia.org/wiki/Battle_of_Wau)
+- `gruppi.due.compito`: Alcuni C-47 giravano sopra la valle aspettando il proprio turno, altri erano già a terra. [F31](https://media.defense.gov/2017/Dec/29/2001861960/-1/-1/0/T_GANN_FIFTH_AIR_FORCE.PDF) [F32](https://en.wikipedia.org/wiki/Battle_of_Wau)
 - `gruppi.lupi_a.tipo`: La scorta erano 29 Ki-43 dell'11 Sentai, che gli Alleati scambiarono per Zero. [F12](https://img.pacificwrecks.com/date/1943/02/06.html) [F33](https://pacificwrecks.com/airfield/png/wau/missions-wau.html)
 - `gruppi.sally.tipo`: I bombardieri erano nove Ki-48 del 45 Sentai; i piloti americani dichiararono dei «Sally», cioè dei Ki-21. [F32](https://en.wikipedia.org/wiki/Battle_of_Wau) [F33](https://pacificwrecks.com/airfield/png/wau/missions-wau.html)
 - `bersagli.wirraway`: Una fila di bombe cadde lungo la pista e distrusse un Wirraway. [F33](https://pacificwrecks.com/airfield/png/wau/missions-wau.html)

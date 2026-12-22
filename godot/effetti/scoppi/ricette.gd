@@ -16,6 +16,7 @@ extends RefCounted
 ##   in_scala: la vita cresce con la grandezza (colonne: una piccola è più bassa, non più rada)
 ##   salva: quanti scoppi insieme, in fila a un centinaio di metri (quattro cannoni = quattro nuvolette)
 ##   sparpaglia: chi rinasce cambia posto entro questi metri · lontano: sfuma quando chi guarda è a meno di questi metri
+##   dirada: 0..1, quanto sparisce ciò che riempirebbe lo schermo (fumo che si attraversa volando); non per le scintille
 ##   senza_aria: 0..1 di foschia in meno, per ciò che deve guidare da molto lontano
 ##   pelle: prende il colore di chi è colpito, `tinta` è il metallo sotto (solo colpetti)
 ##   tinta, tinta2 (a caso fra le due) · opacita · fino_a: oltre questa distanza lo strato non si fa · alzata: metri sopra il punto
@@ -50,7 +51,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"scossa": 0.9, "raggio_scossa": 450.0,
 		"strati": [
 			{"disegno": "b", "primo": 0.3, "n": 9, "ritardo": [0.25, 0.9], "vita": [6.5, 10.5], "r0": [3.5, 5.5], "r1": [9.0, 14.0], "posto": 5.0, "vel": [3.0, 9.0], "eredita": 0.42,
-				"attrito": 1.1, "spinta": 1.3, "vento": 0.9, "compare": 0.10, "sparisce": 0.35, "tinta": Color("#2f2b29"), "tinta2": Color("#4d4844"), "opacita": 0.85, "giro": [-0.08, 0.08], "angolo": [-3.1, 3.1]},
+				"attrito": 1.1, "spinta": 1.3, "vento": 0.9, "compare": 0.10, "sparisce": 0.35, "tinta": Color("#2f2b29"), "tinta2": Color("#4d4844"), "opacita": 0.85, "dirada": 0.85, "giro": [-0.08, 0.08], "angolo": [-3.1, 3.1]},
 			{"disegno": "a", "n": 1, "vita": [2.6, 2.9], "r0": [10.7, 11.5], "r1": [12.0, 13.0], "eredita": 0.42, "attrito": 1.1, "spinta": 1.2, "vento": 0.6,
 				"compare": 0.0, "sparisce": 0.72, "tinta": Color("#3f3a37"), "tempo": 1.22, "sotto": 1.0, "cala": 5.0, "emissione": 1.05, "angolo": [-0.5, 0.5]},
 			{"disegno": "a", "n": 4, "ritardo": [0.03, 0.28], "vita": [1.7, 2.6], "r0": [5.0, 7.5], "r1": [6.0, 9.0], "posto": 5.5, "vel": [5.0, 15.0], "eredita": 0.5, "attrito": 1.5, "spinta": 1.0, "vento": 0.6,
@@ -280,9 +281,9 @@ const FOGLI_COLPETTI: Array[StringName] = [&"acqua", &"fumo"]
 const AEREI: Dictionary = {"fogli": [&"fiamma", &"fumo"], "strati": [
 	# 0: fumo sottile o vapore   1: fumo denso   2: fumo acceso dal fuoco   3: fiamma attaccata all'aereo
 	# i primi tre compaiono tardi (quando si toccano fra loro): fino a lì il fumo è il nastro
-	{"disegno": "b", "primo": 0.30, "vita": [3.0, 4.2], "r0": [0.6, 0.9], "r1": [6.6, 8.6], "attrito": 3.0, "spinta": 0.4, "vento": 0.9, "cresce": 0.6, "compare": 0.70, "sparisce": 0.55, "tinta": Color("#a5a29d"), "tinta2": Color("#bdbab6"), "opacita": 0.40, "contatto": 1.0, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
-	{"disegno": "b", "primo": 0.30, "vita": [4.6, 6.0], "r0": [0.8, 1.2], "r1": [8.0, 11.5], "attrito": 3.0, "spinta": 0.6, "vento": 0.9, "cresce": 0.6, "compare": 0.50, "sparisce": 0.45, "tinta": Color("#3b3734"), "tinta2": Color("#504b47"), "opacita": 0.80, "contatto": 1.0, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
-	{"disegno": "b", "primo": 0.30, "vita": [5.0, 6.4], "r0": [1.0, 1.5], "r1": [10.0, 14.0], "attrito": 3.0, "spinta": 0.8, "vento": 0.9, "cresce": 0.6, "compare": 0.42, "sparisce": 0.45, "tinta": Color("#312d2a"), "tinta2": Color("#47423e"), "opacita": 0.90, "contatto": 1.0, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
+	{"disegno": "b", "primo": 0.30, "vita": [3.0, 4.2], "r0": [0.6, 0.9], "r1": [6.6, 8.6], "attrito": 3.0, "spinta": 0.4, "vento": 0.9, "cresce": 0.6, "compare": 0.70, "sparisce": 0.55, "tinta": Color("#a5a29d"), "tinta2": Color("#bdbab6"), "opacita": 0.40, "contatto": 1.0, "dirada": 0.88, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
+	{"disegno": "b", "primo": 0.30, "vita": [4.6, 6.0], "r0": [0.8, 1.2], "r1": [8.0, 11.5], "attrito": 3.0, "spinta": 0.6, "vento": 0.9, "cresce": 0.6, "compare": 0.50, "sparisce": 0.45, "tinta": Color("#3b3734"), "tinta2": Color("#504b47"), "opacita": 0.80, "contatto": 1.0, "dirada": 0.88, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
+	{"disegno": "b", "primo": 0.30, "vita": [5.0, 6.4], "r0": [1.0, 1.5], "r1": [10.0, 14.0], "attrito": 3.0, "spinta": 0.8, "vento": 0.9, "cresce": 0.6, "compare": 0.42, "sparisce": 0.45, "tinta": Color("#312d2a"), "tinta2": Color("#47423e"), "opacita": 0.90, "contatto": 1.0, "dirada": 0.88, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
 	{"disegno": "a", "forma": "asse", "vita": [1.2, 1.2], "r0": [1.6, 2.2], "r1": [1.6, 2.2], "compare": 0.0, "sparisce": 1.0, "emissione": 1.05, "tinta": Color("#4a3c33"), "ripete": true, "opacita": 0.95},
 	# 4: la colonna nera di una nave   5: le fiamme sul ponte   6: il vapore quando il mare arriva sul fuoco
 	{"disegno": "b", "vita": [19.0, 21.0], "r0": [4.0, 5.4], "r1": [15.0, 22.0], "vel": [2.5, 4.0], "attrito": 0.22, "spinta": 1.15, "vento": 1.0, "cresce": 0.55, "compare": 0.03, "sparisce": 0.30, "tinta": Color("#25211f"), "tinta2": Color("#3d3733"), "opacita": 0.95,

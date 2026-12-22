@@ -32,16 +32,20 @@ class Tipo:
 	var nodo: MultiMeshInstance3D
 	var mm: MultiMesh
 	var chi: PackedInt32Array = []           ## per posto: il numero dello scoppio
+	var pieni: int = 0                       ## i pezzi che esistono davvero: chi ha due derive non ha il «timone» in mezzo (frantuma.gd)
 
 	func tutti() -> int:
-		return (1 << nomi.size()) - 1
+		return pieni
 
 	func maschera(quali: PackedStringArray) -> int:
 		var m: int = 0
 		for q: String in quali:
 			var i: int = nomi.find(q)
 			m |= 1 << i if i >= 0 else 0
-		return m
+		return m & pieni
+
+	func due_derive() -> bool:
+		return maschera(["timone"]) == 0
 
 class Volo:
 	extends RefCounted
@@ -130,6 +134,8 @@ func _carica(v: VistaMezzo) -> Tipo:
 	t.nomi = t.maglia.get_meta(&"nomi")
 	t.perni = t.maglia.get_meta(&"perni")
 	t.raggi = t.maglia.get_meta(&"raggi")
+	for i: int in t.raggi.size():
+		t.pieni |= 1 << i if t.raggi[i] > 0.0 else 0
 	t.centro = Vector3(0.0, v.scheda.centro.y - 0.3, v.scheda.centro.z - v.scheda.misure.z * 0.18)
 	t.apertura = v.scheda.misure.x
 	t.vernice = corpo.get_active_material(0) as ShaderMaterial

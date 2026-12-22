@@ -91,3 +91,30 @@ func prova_chi_cade_o_corre_ha_la_sua_vista() -> void:
 	v.prepara(o, load("res://profili/mobile.tres") as ProfiloGrafico)
 	verifica(v.get_child_count() == 1 and v.scheda.id == &"siluro_mk13", "il Mk 13 ha il suo modello, non più il Tipo 91")
 	v.queue_free()
+
+
+## le bombe a file (22/12): in stiva finché non si lasciano, poi la calotta esce e si gonfia dietro la coda. Il modello vero manca: fa le veci la 100 libbre
+func prova_le_bombe_frenate_hanno_la_calotta() -> void:
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = {"parafrag": "bomba_100"}
+	var a: VistaAereo = _aereo(&"b25", &"parafrag")
+	verifica(a.get_node_or_null(^"bomba_100") == null and a.get_node_or_null(^"parafrag") == null, "a portelli chiusi non si vede")
+	a.queue_free()
+	var o: Ordigno = Ordigno.new()
+	o.id = 9
+	o.tipo = &"parafrag"
+	o.frenata = true
+	var v: VistaMezzo = ScenaVolo._vista_per(o)
+	radice.add_child(v)
+	v.prepara(o, load("res://profili/mobile.tres") as ProfiloGrafico)
+	uguale(v.get_child_count(), 2, "la bomba e la calotta")
+	var c: Node3D = v.get_child(1) as Node3D
+	verifica(not c.visible, "appena lasciata è ancora chiusa")
+	o.eta = 1.0
+	v.disegna(1.0, 0.016)
+	var cupola: MeshInstance3D = c.get_node(^"Cupola") as MeshInstance3D
+	var b: AABB = (c.transform * cupola.transform) * cupola.mesh.get_aabb()
+	verifica(c.visible and b.size.x > 1.8 and b.size.x < 3.0, "poi è piena (%.1f m)" % b.size.x)
+	verifica(b.position.z > 1.5, "dietro la coda, con la bocca verso la bomba (%s)" % b)
+	v.queue_free()
+	SchedaMezzo.ripieghi = prima

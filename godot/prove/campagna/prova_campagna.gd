@@ -15,10 +15,17 @@ func prova_ogni_missione_si_legge() -> void:
 	verifica(Campagna.missione(&"op9-m9").is_empty(), "una missione che non c'è deve essere vuota")
 
 
+## missioni scritte che aspettano apposta un modello (docs/godot/g1/campagna/dati/modelli-mancanti.json): quando arriva si toglie la riga
+const ASPETTANO: Dictionary[StringName, String] = {&"op10-m2": "b29"}
+
+
 ## una missione scritta ma con un formato non ancora in Partita.FORMATI, o senza la sua mappa o i suoi modelli, sparisce dal menu senza dire niente
 func prova_ogni_missione_scritta_arriva_nel_menu() -> void:
 	for id: StringName in Campagna.giocabili():
 		var manca: PackedStringArray = AmbienteMissione.manca(Campagna.missione(id))
+		if ASPETTANO.has(id):
+			verifica(manca.has(ASPETTANO[id]), "%s non aspetta più %s: togliere la riga da ASPETTANO" % [id, ASPETTANO[id]])
+			continue
 		verifica(manca.is_empty(), "%s resta fuori dal menu: manca %s" % [id, ", ".join(manca)])
 
 

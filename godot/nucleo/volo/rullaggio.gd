@@ -40,14 +40,15 @@ const RESISTENZA_IN_ARIA: float = 1.2  ## m/s² in più per un aereo lento, a mu
 ## per aereo: quanto stanno sotto le ruote (m, aerei-dati.js) e l'assetto in rad da fermo, in corsa a coda alta e al decollo (ASSETTO di
 ## pista.js). Chi ha il carrello nel modello ha i primi due misurati lì, e prova_aerei li controlla. L'F4F non è nel gioco web: ha i numeri dell'F6F, che ne fa le veci anche in scena [DA VERIFICARE]
 const TERRA: Dictionary[StringName, Array] = {
-	&"sbd": [1.77, 0.206, 0.0, 0.12], &"tbf": [2.26, 0.045, 0.0, 0.1], &"f6f": [2.27, 0.179, 0.0, 0.11], &"f4f": [2.53, 0.176, 0.0, 0.11],
+	&"sbd": [1.77, 0.206, 0.0, 0.12], &"tbf": [2.06, 0.194, 0.0, 0.12], &"f6f": [2.27, 0.179, 0.0, 0.11], &"f4f": [2.53, 0.176, 0.0, 0.11],
 	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [1.52, 0.197, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [1.90, 0.216, 0.0, 0.12],
 	&"p40": [2.18, 0.248, 0.0, 0.1], &"b25": [2.18, 0.002, 0.06, 0.08], &"g3m": [2.58, 0.161, 0.0, 0.08], &"ki21": [2.74, 0.144, 0.0, 0.08], &"ki43": [1.79, 0.221, 0.0, 0.1],
-	&"b26": [2.24, 0.002, 0.0, 0.08], &"b6n": [2.23, 0.115, 0.0, 0.1], &"d4y": [1.87, 0.192, 0.0, 0.1],
+	&"b26": [2.24, 0.002, 0.0, 0.08], &"b6n": [2.23, 0.115, 0.0, 0.1], &"d4y": [1.87, 0.192, 0.0, 0.1], &"b5n": [2.07, 0.248, 0.0, 0.1],
+	&"p38": [2.04, 0.0, 0.0, 0.1],                      ## triciclo: fermo e in corsa sta dritto
 	&"c47": [3.2, 0.176, 0.0, 0.1],
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
-const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
+const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b29", &"j2m", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
 
 var ponte: Ponte = null
 var volo: ModelloVolo = null           ## chi lo fa volare quando si stacca
