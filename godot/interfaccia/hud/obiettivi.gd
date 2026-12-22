@@ -17,10 +17,13 @@ const BERSAGLI: Dictionary[String, Array] = {
 	"op1-s1.nome": ["cisterna"],
 	"op3-m2.siluro": ["hiryu"], "op3-m2.incrociatore": [NAVE_VICINA],
 	"op3-m3.bomba": ["kaga"], "op3-m3.secondo": ["kaga"], "op3-m3.stringiti": ["compagni"],
-	"op8-m1.quattro": ["quattro"],
+	"op7-m3.campo": ["pronti_nord", "pronti_ovest", "fila_1", "fila_2", "fila_3", "bimotore"], "op7-m3.capo": ["falsi_b"],
+	"op7-m3.pronti": ["pronti_nord", "pronti_ovest"], "op7-m4.pilota": ["kingfisher"], "op7-m4.nave": ["fumizuki"],
+	"op8-m1.quattro": ["quattro"], "op8-g1.virata": ["jill"], "op8-g1.capo": ["capo"],
+	"op9-g2.campo": ["nord", "sud"], "op9-g2.bassi": ["bassi", "altri_bassi"],
 }
 ## dove si va quando non c'è più niente da colpire
-const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand"}
+const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand", "op9-g2.campo": &"hangar_1"}
 ## qui la nave si prende solo con ciò che si porta: sganciato quello, non si segna più (altrove restano le mitragliatrici)
 const SOLO_COL_CARICO: Array[String] = ["op3-m2.siluro", "op3-m2.incrociatore"]
 
@@ -97,7 +100,7 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 			return ["BASE", Segni.distanza(io.pos.distance_to(p.call(&"luogo", meta))), true]
 	var nemici: Array[Aereo] = []
 	for a: Aereo in p.aerei:
-		if a.vivo and a.squadra != io.squadra:
+		if a.vivo and a.pare_nemico(io):
 			nemici.append(a)
 	if nemici.is_empty():
 		return []
@@ -133,7 +136,7 @@ func _mezzi(p: Partita, dati: Dictionary, id: String, senza_carico: bool) -> Arr
 		for nome: String in nomi:
 			trovati.append_array(_cerca(p, nome))
 	return trovati.filter(func(m: Mezzo) -> bool:
-		return m.vivo and m != p.giocatore and not (m is Nave and (_colpite.has(m.id) or (senza_carico and chiave in SOLO_COL_CARICO))))
+		return m.vivo and m != p.giocatore and m.visto_come == &"" and not (m is Nave and (_colpite.has(m.id) or (senza_carico and chiave in SOLO_COL_CARICO))))
 
 
 ## le installazioni proprie che un obiettivo ancora aperto chiede di tenere in piedi: le sole che si segnano

@@ -27,7 +27,7 @@
 | La risoluzione del 3D si adatta da sola in volo per tenere 60 fotogrammi (`comune/risoluzione.gd`); gli strumenti restano sempre nitidi | sul Mac di Davide a schermo intero la battaglia girava a 40-51 e a 20 vicino alle nuvole grandi; a due terzi con MetalFX o FSR2 l'immagine è quasi uguale | quando ci sono i numeri del «dopo» |
 | In High rilievo e materiali dei mezzi a 2048, colore a 4096; tutto pieno in Ultra e nell'hangar | memoria video del Mac a 1,2-1,5 GB contro un tetto di 700 MB | insieme alla misura |
 | Carrello: ogni aereo col suo tempo, dai manuali dove ci sono | uno solo per tutti era finto; Val e Claude lo avevano fisso | i valori segnati [DA VERIFICARE] nelle schede |
-| Una battuta senza voce si pubblica solo se è scritta in `da_registrare` (battute.json) | le missioni crescono prima delle voci; così nessuna manca di nascosto | no |
+| Una missione si pubblica anche senza voci: `prova_testi_e_voci_uguali` elenca le battute mute e quelle con il testo cambiato, e le registra `strumenti/personaggi/missioni.py` | cinque thread scrivono missioni insieme e le voci arrivano dopo; così nessuna manca di nascosto e nessuno si ferma | no |
 | In volo la risoluzione del 3D scende soltanto; quella trovata si ricorda e il volo dopo parte da lì | ogni cambio ferma il gioco 130 ms (Mac, 14 volte su 14) | con la misura dei cinque modi di ingrandire |
 | Una missione con bersagli a terra senza modello resta fuori dal menu (tranne i serbatoi di Midway, che si riconoscono dal fuoco) | un bersaglio invisibile è peggio di una missione che manca | quando arrivano i modelli |
 | Il TBF fa le veci del TBD nella missione della picchiata; il Tipo 91 quelle del siluro Mk 13 | si vedono da lontano, e i modelli giusti mancano | scelta dei modelli al mattino |
@@ -35,6 +35,9 @@
 | Ingrandimento del 3D: MetalFX semplice su Apple, FSR 1 altrove, sopra il TAA del motore | cinque modi misurati sul Mac: i modi «nel tempo» costano 3-4 ms in più e MetalFX nel tempo ferma il gioco 115 ms a ogni cambio | se in movimento sfarfalla |
 | Il B-25 fa le veci del B-26 nella missione dei siluranti di Midway | stesso ruolo e stessa mole, i quattro B-26 passano lontani | quando arriva il B-26 |
 | Musica: brani nuovi con licenza che permette di ripubblicarli | il repository è pubblico | G4 |
+| **Prima la webapp**: il gioco nuovo si fa per il browser su tornil.it, le app dopo (Davide, 22/12 09:24-09:26) | parole sue: «per ora concentrati solo sulla web app», «ti dirò io quando fare le altre applicazioni» | la riapre Davide |
+| Nel browser il gioco si scarica a pacchetti: partenza, mappa, mezzi e voci della missione scelta | intero pesa circa 800 MB, una missione molto meno; un aereo o una mappa già presi non si riscaricano | coi limiti misurati su iPhone |
+| Il G4M fa le veci di G3M e Ki-21 finché non arrivano | bimotori giapponesi della stessa epoca e mole, visti da qualche centinaio di metri | quando arrivano i modelli |
 
 ## Da chiedere a Davide
 

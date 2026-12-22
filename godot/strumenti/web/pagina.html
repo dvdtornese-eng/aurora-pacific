@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1216">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aurora Pacific">
+<title>Aurora Pacific 3D</title>
+<link rel="icon" type="image/png" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
+<link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="attesa" role="status" aria-live="polite">
+<img src="icona.png" alt="" width="112" height="112">
+<h1>AURORA PACIFIC</h1>
+<div id="pista"><div id="barra"></div></div>
+<p id="nota"></p>
+<button id="riprova" type="button" hidden></button>
+</div>
+<!-- Nessuno script scritto qui dentro: le regole di sicurezza del sito lo bloccano. Questo è un blocco di dati, lo legge pagina.js. -->
+<script type="application/json" id="configurazione">{}</script>
+<script src="motore.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>

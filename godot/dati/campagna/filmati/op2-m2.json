@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi, così si sente anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op2-m2",
+ "comandi_fermi": true,
+ "vero": "Tre navi da guerra legate fianco a fianco nella rada di Tulagi; gli SBD degli esploratori che si buttano per primi; una bomba da 1.000 libbre a testa.",
+ "inventato": "Le parole, le distanze e il posto esatto di ogni nave.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [190, 70, -260], "a": [150, 55, -215], "guarda": [0, 8, 0], "fov": [38, 34], "mano": 0.12, "in_piedi": {"da": [220, 150, -380], "a": [180, 120, -320], "guarda": [0, 8, 0], "fov": [48, 44]}, "nota": "Le tre navi legate, ferme, con le colline di Florida dietro. Suono: gabbiani, una campana di bordo, nessun motore."},
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-15, 7, 24], "a": [-11, 5, 18], "guarda": [2, -3, -16], "fov": [48, 42], "mano": 0.25, "in_piedi": {"da": [-10, 9, 32], "a": [-8, 7, 25], "guarda": [0, -3, -14], "fov": [60, 54]}, "nota": "I quattro esploratori davanti, visti da dietro; sotto, la rada. Suono: motori regolari, aria sottile."},
+  {"dura": 2.6, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [-3.4, -1.7, -5.2], "a": [-2.7, -1.5, -4.0], "guarda": [0, -0.8, 0.5], "fov": [50, 46], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-4.0, -2.0, -6.8], "a": [-3.3, -1.8, -5.4], "guarda": [0, -0.6, 0.5], "fov": [58, 54]}, "nota": "Sotto la pancia: una bomba sola, grande. Suono: il vento sulla bomba."},
+  {"dura": 2.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-3.6, 2.0, -5.2], "a": [-3.2, 1.8, -4.5], "guarda": [0, 0.7, 0.4], "fov": [36, 32], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-2.4, 2.0, -5.6], "a": [-2.0, 1.8, -4.8], "guarda": [0, 0.7, 0.4], "fov": [48, 44]}, "nota": "Pilota e mitragliere, schiena contro schiena. Suono: il motore da vicino."},
+  {"dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.2, 12], "guarda": [0, -2, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.6, 4.4, 17], "guarda": [0, -2.5, -30], "fov": [58, 60]}, "nota": "Dalla coda del giocatore la camera si ferma dove comincia il gioco: il capo a destra, la rada davanti e sotto. Suono: una nota tenuta, bassa."}
+ ]
+}

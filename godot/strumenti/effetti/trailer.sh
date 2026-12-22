@@ -23,7 +23,9 @@ mkdir -p "$CARTELLA/fotogrammi"; CARTELLA="$(cd "$CARTELLA" && pwd)"
 GODOT="${GODOT_BIN:-$(command -v godot || true)}"
 SCENA=res://effetti/trailer/trailer.tscn
 if [ "$SOLO" = 0 ]; then
-  SCENA="$SCENA" SCADE="${SCADE:-7000}" bash "$QUI/strumenti/mondo/scatta.sh" --res "$RES" --passo 60 --profilo="$PROF" $RIPRESE --fotogrammi="$CARTELLA/fotogrammi"
+  # un sedicesimo in più per lato lungo, poi si ritaglia: la grana delle nuvole ai bordi resta fuori
+  GRANDE="$((${RES%x*} * 17 / 16 / 2 * 2))x$((${RES#*x} * 17 / 16 / 2 * 2))"
+  SCENA="$SCENA" SCADE="${SCADE:-7000}" bash "$QUI/strumenti/mondo/scatta.sh" --res "$GRANDE" --passo 60 --profilo="$PROF" $RIPRESE --ritaglio="$RES" --fotogrammi="$CARTELLA/fotogrammi"
 fi
 PIEDI=""; [ "${RES%x*}" -lt "${RES#*x}" ] && PIEDI="--in-piedi"
 "$GODOT" --headless --path "$QUI" "$SCENA" -- $PIEDI --suoni="$CARTELLA/suoni.json" >/dev/null 2>&1
@@ -33,8 +35,6 @@ import json, sys
 from pathlib import Path
 d, fogli = Path(sys.argv[1]), sys.argv[2] == "1"
 s = json.loads((d / "suoni.json").read_text())
-tutti = round(s["durata"] * 60)
-mancano = [i for i in range(tutti) if not (d / f"fotogrammi/f{i:04d}.jpg").exists()]
 if fogli:
     from PIL import Image, ImageDraw
     for r in s["riprese"]:
@@ -51,9 +51,8 @@ if fogli:
             ImageDraw.Draw(x).text((5, 4), f"{r['numero']}  {quali[k] / 60:.2f}", fill=(255, 235, 90))
             f.paste(x, (k % col * larga, k // col * alta))
         f.save(d / f"foglio-{r['numero']}.jpg", quality=88)
-if mancano:
-    sys.exit(f"TRAILER: mancano {len(mancano)} fotogrammi su {tutti} (dal {mancano[0]}): non monto")
 PY
+python3 "$QUI/strumenti/effetti/trailer_controlla.py" "$CARTELLA"      # un fotogramma che manca, vuoto o con la grana: non si monta
 NOME="$CARTELLA/trailer-$RES.mp4"
 ffmpeg -v error -y -framerate 60 -i "$CARTELLA/fotogrammi/f%04d.jpg" -i "$CARTELLA/colonna.wav" -frames:v "$(python3 -c "import json;print(round(json.load(open('$CARTELLA/suoni.json'))['durata']*60))")" \
   -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709" -c:a aac -b:a 256k -movflags +faststart -shortest "$NOME"

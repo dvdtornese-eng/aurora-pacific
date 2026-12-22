@@ -3,13 +3,15 @@ extends Control
 ## La prima schermata: il titolo, le voci ai bordi e VOLA. L'aereo resta libero nel mezzo.
 
 signal vola
-signal voce(quale: StringName)   ## &"volo", &"campagna", &"hangar", &"pilota", &"impostazioni", &"account"
+signal voce(quale: StringName)   ## &"volo", &"campagna", &"hangar", &"pilota", &"impostazioni", &"account"; nel browser &"esci" e &"intero"
 
 const VOCI: Array[Array] = [[&"campagna", "CAMPAIGN"], [&"hangar", "HANGAR"], [&"pilota", "PILOT"], [&"impostazioni", "SETTINGS"], [&"account", "ACCOUNT"]]
 
 var tasti: Dictionary[StringName, Button] = {}
 var tasto_vola: Button = KitMenu.pulsante("via")
 var tasto_volo: Button = KitMenu.pulsante("targa")   ## che cosa si vola: apre la scelta del volo
+## solo nel browser, negli angoli in alto: torna al Portale, e schermo intero dove si può (su iPhone no)
+var angoli: Dictionary[StringName, Button] = {}
 var riquadro: Rect2                                  ## il posto lasciato all'aereo, in frazioni dello schermo
 
 var _titolo: Label = KitMenu.etichetta("AURORA PACIFIC")
@@ -33,6 +35,10 @@ func _init(con_account: bool = false) -> void:
 		b.pressed.connect(func() -> void: voce.emit(v[0]))
 		add_child(b)
 		tasti[v[0]] = b
+	if PaginaWeb.schermo_intero_possibile():
+		_angolo(&"intero", "Full screen")
+	if PaginaWeb.si_esce():
+		_angolo(&"esci", "EXIT")
 	add_child(tasto_volo)
 	tasto_volo.name = "Volo"
 	tasto_volo.pressed.connect(func() -> void: voce.emit(&"volo"))
@@ -41,6 +47,45 @@ func _init(con_account: bool = false) -> void:
 	add_child(tasto_vola)
 	tasto_vola.name = "Vola"
 	tasto_vola.pressed.connect(func() -> void: vola.emit())
+
+
+func _angolo(quale: StringName, nome: String) -> void:
+	var b: Button = KitMenu.pulsante("targa")
+	b.name = String(quale)
+	b.accessibility_name = Traduzioni.t(nome)
+	b.pressed.connect(func() -> void: voce.emit(quale))
+	b.draw.connect(_segno.bind(b, quale))
+	add_child(b)
+	angoli[quale] = b
+
+
+## la figura del tasto: una porta con la freccia, o i quattro angoli dello schermo
+static func _segno(b: Button, quale: StringName) -> void:
+	var c: Vector2 = b.size * 0.5
+	var a: float = b.size.x * 0.21
+	var t: float = maxf(1.0, b.size.x * 0.05)
+	var colore: Color = TemaUI.CREMA
+	if quale == &"esci":
+		b.draw_polyline([c + Vector2(a * 0.1, -a), c + Vector2(-a, -a), c + Vector2(-a, a), c + Vector2(a * 0.1, a)], colore, t, true)
+		b.draw_line(c + Vector2(-a * 0.3, 0.0), c + Vector2(a * 1.1, 0.0), colore, t, true)
+		b.draw_polyline([c + Vector2(a * 0.5, -a * 0.55), c + Vector2(a * 1.1, 0.0), c + Vector2(a * 0.5, a * 0.55)], colore, t, true)
+		return
+	for lato: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var v: Vector2 = c + lato * a
+		b.draw_polyline([v - Vector2(lato.x * a * 0.7, 0.0), v, v - Vector2(0.0, lato.y * a * 0.7)], colore, t, true)
+
+
+## di lato stanno in alto a destra, uno accanto all'altro; in piedi il titolo è in mezzo e ne sta uno per angolo
+func _impagina_angoli(area: Rect2, p: float, in_piedi: bool) -> void:
+	var x: float = area.end.x
+	for quale: StringName in [&"esci", &"intero"]:
+		if not angoli.has(quale):
+			continue
+		var b: Button = angoli[quale]
+		KitMenu.vesti(b, p)
+		b.size = Vector2(44.0, 44.0) * p
+		b.position = Vector2(area.position.x if in_piedi and quale == &"intero" else x - b.size.x, area.position.y)
+		x -= b.size.x + 8.0 * p
 
 
 func aggiorna(nome_aereo: String) -> void:
@@ -159,6 +204,7 @@ func impagina(area: Rect2, p: float) -> void:
 		var x0: float = area.position.x + largo + spazio
 		var alto: float = area.position.y + (h_titolo * 0.6 if area.position.x + w_titolo < x0 + area.size.x * 0.1 else h_titolo + h_sotto * 0.5)
 		riquadro = _frazioni(Rect2(x0, alto, area.end.x - x0, tasto_volo.position.y - alto - 4.0 * p), vista)
+	_impagina_angoli(area, p, in_piedi)
 	for i: int in ids.size():
 		var t: Button = tasti[ids[i]]
 		var scritta: String = Traduzioni.t(VOCI.filter(func(v: Array) -> bool: return v[0] == ids[i])[0][1])

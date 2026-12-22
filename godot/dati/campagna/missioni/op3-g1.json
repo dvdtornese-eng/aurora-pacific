@@ -1,7 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = 28,2075 N 177,35 O, come op3-m1: è la stessa mattina, vista dagli Zero. I bombardieri arrivano da nord-ovest, sganciano su Sand e tornano verso nord-ovest. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
  "id": "op3-g1",
- "formato": 6,
+ "formato": 8,
  "durata_prevista_s": [270, 390],
  "apertura_s": 15,
  "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] },

@@ -14,6 +14,7 @@ const MISURE: Dictionary[StringName, Array] = {
 	&"petroliera": [145.0, 19.0, 6.0, 22.0, 420.0],
 	&"trasporto": [125.0, 17.0, 7.0, 24.0, 380.0],
 	&"sommergibile": [90.0, 9.0, 0.5, 1.0, 250.0],     # immerso: sopra il mare c'è solo il periscopio
+	&"idrovolante": [10.3, 11.0, 1.4, 4.6, 45.0],      # un Kingfisher che naviga sul galleggiante: lungo, apertura alare, altezza
 }
 ## le lunghezze fuori tutto delle navi che hanno un nome, m
 const LUNGHE: Dictionary[StringName, float] = {
@@ -31,6 +32,7 @@ var timone: float = 0.0            ## -1..1, per la scia; + = a dritta
 var integrita: float = 1.0         ## 0..1
 var allagamento: float = 0.0       ## 0..1: quanto è già sott'acqua
 var affonda: bool = false
+var ponte_chiuso: bool = false     ## una portaerei che non può ricevere nessuno: i cavi non fermano (azione «ponte»)
 var torri: PackedFloat32Array = PackedFloat32Array()   ## brandeggio di ogni torre, rad rispetto alla prua
 
 var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a schivare

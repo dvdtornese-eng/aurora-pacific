@@ -5,7 +5,7 @@ extends RefCounted
 ## La partita gli arriva come argomento a ogni chiamata: qui dentro resta solo ciò che è già successo.
 
 const OGNI: int = 6
-const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali"]   ## condizioni che contano i secondi: si misurano sempre
+const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali", "sentiero"]   ## condizioni che contano i secondi: si misurano sempre
 const FITTA: float = 0.35                         ## nuvola abbastanza fitta da nascondere
 const IN_CODA: float = 0.866                      ## coseno di 30 gradi
 const IN_VISTA: float = 0.64                      ## coseno di 50 gradi: chi guarda fuori dal parabrezza
@@ -123,7 +123,7 @@ func stelle(b: Battaglia) -> Array[bool]:
 ## tiene nota di ciò che le condizioni «evento» possono contare
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
-			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE]:
+			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
 		successi.append({"tipo": Evento.Tipo.keys()[e.tipo], "chi": b.gruppo_di(e.chi), "da": b.gruppo_di(e.da), "nome": String(e.nome)})
 
 
@@ -136,14 +136,15 @@ func _raccogli(x: Variant) -> void:
 	elif x is Dictionary:
 		var d: Dictionary = x
 		if d.get("tipo", "") is String and d.get("tipo", "") in A_TEMPO:
-			_misurate.append(d)
+			if not _misurate.has(d):              # scritta uguale in due inneschi si conta una volta sola, se no i secondi corrono doppi
+				_misurate.append(d)
 			if d["tipo"] == "ali" and not _ali.has(StringName(d["chi"])):
 				_ali[StringName(d["chi"])] = Gesti.new()
 		for y: Variant in d.values():
 			_raccogli(y)
 
 
-## «inseguito» e «nascosto» contano i secondi di fila, «osservato» quelli in tutto
+## «inseguito», «nascosto» e «sentiero» contano i secondi di fila, «osservato» quelli in tutto
 func _misura(c: Dictionary, b: Battaglia) -> void:
 	if c["tipo"] == "ali":
 		return
@@ -159,6 +160,8 @@ func _misura(c: Dictionary, b: Battaglia) -> void:
 			var io: Aereo = b.giocatore
 			var d: Vector3 = b.luogo(StringName(c["cosa"])) - io.pos
 			si = io.vivo and Vector2(d.x, d.z).length() < float(c["entro_m"]) and io.avanti().dot(d.normalized()) > IN_VISTA
+		"sentiero":
+			si = Portaerei.sul_sentiero(b, c)
 	if si:
 		_durate[k] = _durate.get(k, 0.0) + OGNI * Partita.DT
 	elif c["tipo"] != "osservato":
@@ -245,8 +248,8 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			var dove: Vector3 = b.luogo(StringName(c["dove"]))
 			var tutti: Array[Aereo] = b.in_scena(StringName(c["chi"]))
 			return not tutti.is_empty() and tutti.all(func(a: Aereo) -> bool:
-				return a.a_terra and a.vel.length() < FERMO and Compiti.piano(a.pos, dove) < POSTO)
-		"inseguito", "nascosto", "osservato":
+				return a.a_terra and Rullaggio.velocita_a_terra(a) < FERMO and Compiti.piano(a.pos, dove) < POSTO)
+		"inseguito", "nascosto", "osservato", "sentiero":
 			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
 		"ali":
 			return b.primo_di(StringName(c["chi"])) != null and _ali[StringName(c["chi"])].contati(_t, c["entro_s"]) >= int(c["volte"])
@@ -326,6 +329,8 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			for x: Batteria in b.batterie:
 				if not a.has("elenco") or String(x.nome) in (a["elenco"] as Array):
 					x.accesa = a["stato"] == "fuoco"
+		"ponte":
+			b.per_nave[StringName(a["nave"])].ponte_chiuso = a["stato"] == "chiuso"
 		"proteggi":
 			b.proteggi(StringName(a["gruppo"]), _t + float(a["secondi"]), a["salute_minima"])
 		"abbatti":
@@ -342,6 +347,9 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"gesto":
 			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
 			b.gruppi[StringName(a["gruppo"])].gesto_da = _t
+		"riconosci":
+			for m: Mezzo in b.mezzi_di(StringName(a["gruppo"])):
+				m.visto_come = &""
 		"strumenti":
 			for x: String in a.get("spegni", []):
 				_strumento(x, 0.0, b)

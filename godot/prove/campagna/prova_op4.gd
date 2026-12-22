@@ -8,3 +8,19 @@ func prova_enterprise() -> void:
 	verifica(b.storia.scattati.has(&"di_nuovo"), "arriva il secondo gruppo")
 	verifica(b.abbattuti(&"val", &"giocatore") >= 2 and b.abbattuti(&"val_nord", &"giocatore") >= 1, "gli abbattimenti decisivi sono suoi")
 	verifica(b.per_nave[&"northcarolina"].bombe == 0, "la corazzata si difende da sola")
+
+
+## i bombardieri scendono perché il giocatore si mostra: il rapporto è stato corretto, e chi si nasconde non si prende gli altri tre Zero
+func prova_occhi_sulla_slot() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-s2", 0.5, 2)
+	verifica(b.storia.scattati.has(&"correzione"), "l'ultima nave è stata guardata da vicino")
+	verifica(b.storia.scattati.has(&"visti") and not b.storia.scattati.has(&"allo_scoperto"), "si nasconde, poi si mostra quando serve")
+	verifica(b.per_nave[&"kinugasa"].bombe > 0, "l'attacco colpisce davvero l'incrociatore")
+
+
+## i rifornimenti li trova volando basso e facendosi sparare addosso; almeno due mucchi su tre bruciano per mano sua
+func prova_tassafaronga() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-s1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"nessuno_difende"), "le mitragliere sotto le palme si fanno sentire")
+	verifica(b.storia.scattati.has(&"due_bruciano"), "due mucchi di casse bruciano")
+	verifica(b.per_nave[&"sasako"].bombe > 0, "il primo trasporto è colpito dagli altri")

@@ -28,9 +28,10 @@ enum Tipo {
 	NAVE_COLPITA,       ## forza = integrità rimasta, 0..1
 	NAVE_AFFONDA,       ## nome = come affonda (di lato, di prua, spezzata, esplosa)
 	PARACADUTE,
-	DECOLLO,
-	TOCCO,              ## ruote a terra: nome = pista, ponte, mare; forza = velocità verticale in m/s
-	AGGANCIO,           ## cavo d'arresto preso: forza = numero del cavo
+	DECOLLO,            ## staccato dal ponte o dalla pista: nome = ponte, pista; da = la nave; forza = velocità nell'aria in m/s
+	TOCCO,              ## ruote a terra: nome = pista, ponte, mare; da = la nave; forza = velocità verticale in m/s. nome = mancato: era sul
+						## ponte ma nessun cavo l'ha preso, si dà motore e si riprova (forza 0)
+	AGGANCIO,           ## cavo d'arresto preso: da = la nave, forza = numero del cavo, dal primo da poppa
 	ORDINE,             ## ordine ai gregari: nome = ordine, chi = chi lo dà
 	RADIO,              ## nome = chiave della frase, chi = chi parla
 	OBIETTIVO,          ## nome = chiave, forza: 0 = nuovo, 1 = riuscito, -1 = fallito

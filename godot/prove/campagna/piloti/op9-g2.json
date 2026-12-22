@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "due_gruppi", "fai": "vai", "dove": [3500, 100], "quota": 2500},
+  {"finche": "fumo", "fai": "caccia", "chi": ["nord"], "bassa": 600},
+  {"finche": "finire", "fai": "vai", "dove": "hangar_2", "quota": 1100},
+  {"finche": "cessato", "fai": "caccia", "chi": ["bassi", "altri_bassi"], "bassa": 220},
+  {"fai": "vai", "dove": "hangar_2", "quota": 1200}
+ ]
+}

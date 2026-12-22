@@ -1,0 +1,331 @@
+// Aurora Pacific 3D nel browser: scarica il gioco a pezzi, lo accende e offre a Godot ciò che solo la pagina sa.
+// La configurazione (blocco di dati in index.html) la scrive impacchetta.mjs. Niente eval: le regole di sicurezza del sito lo bloccano.
+(function () {
+	'use strict';
+
+	const config = JSON.parse(document.getElementById('configurazione').textContent);
+	const elemento = (id) => document.getElementById(id);
+	const attesa = elemento('attesa'), barra = elemento('barra'), nota = elemento('nota'), riprova = elemento('riprova');
+	const tela = elemento('canvas');
+	const domanda = new URLSearchParams(location.search);
+
+	// ---------------------------------------------------------------- testi
+	const TESTI = {
+		it: ['Scarico il gioco', 'Accendo i motori', 'Connessione persa: riprovo', 'Lo scaricamento non è riuscito. Controlla la connessione.', 'Riprova',
+			'Questo browser non può aprire il gioco. Aggiornalo o provane un altro.', 'Per entrare serve di nuovo l’accesso a Tornil.', 'Entra',
+			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».'],
+		en: ['Downloading the game', 'Starting engines', 'Connection lost: trying again', 'The download failed. Check your connection.', 'Try again',
+			'This browser cannot run the game. Update it or try another one.', 'Please sign in to Tornil again.', 'Sign in',
+			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.'],
+		es: ['Descargando el juego', 'Arrancando motores', 'Conexión perdida: reintentando', 'La descarga ha fallado. Comprueba la conexión.', 'Reintentar',
+			'Este navegador no puede abrir el juego. Actualízalo o prueba otro.', 'Hay que volver a entrar en Tornil.', 'Entrar',
+			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».'],
+		fr: ['Téléchargement du jeu', 'Démarrage des moteurs', 'Connexion perdue : nouvel essai', 'Le téléchargement a échoué. Vérifiez la connexion.', 'Réessayer',
+			'Ce navigateur ne peut pas ouvrir le jeu. Mettez-le à jour ou essayez-en un autre.', 'Il faut se reconnecter à Tornil.', 'Se connecter',
+			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».'],
+		de: ['Spiel wird geladen', 'Motoren starten', 'Verbindung verloren: neuer Versuch', 'Der Download ist fehlgeschlagen. Prüfe die Verbindung.', 'Erneut versuchen',
+			'Dieser Browser kann das Spiel nicht öffnen. Aktualisiere ihn oder nimm einen anderen.', 'Bitte melde dich wieder bei Tornil an.', 'Anmelden',
+			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.'],
+		ja: ['ゲームをダウンロード中', 'エンジン始動', '接続が切れました。再試行中', 'ダウンロードに失敗しました。接続を確認してください。', '再試行',
+			'このブラウザではゲームを開けません。更新するか別のブラウザをお試しください。', 'Tornilにもう一度ログインしてください。', 'ログイン',
+			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。'],
+		pt: ['A transferir o jogo', 'A ligar os motores', 'Ligação perdida: nova tentativa', 'A transferência falhou. Verifica a ligação.', 'Tentar de novo',
+			'Este navegador não consegue abrir o jogo. Atualiza-o ou tenta outro.', 'É preciso entrar de novo no Tornil.', 'Entrar',
+			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».'],
+	};
+	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home'];
+	const lingua = (navigator.languages || [navigator.language || 'en']).map((l) => l.slice(0, 2).toLowerCase()).find((l) => TESTI[l]) || 'en';
+	const t = (voce) => TESTI[lingua][VOCI.indexOf(voce)];
+	document.documentElement.lang = lingua;
+
+	// ---------------------------------------------------------------- che dispositivo è
+	const TOCCO = navigator.maxTouchPoints > 1;
+	const IPAD = /Macintosh/.test(navigator.userAgent) && TOCCO;                     // l'iPad si presenta come un Mac
+	const APPLE = /iPhone|iPod|iPad/.test(navigator.userAgent) || IPAD;
+	// Godot guarda solo il nome che il browser si dà: senza questo su iPad farebbe un gioco da computer, senza comandi a tocco
+	if (IPAD) Object.defineProperty(navigator, 'userAgent', { value: navigator.userAgent.replace('Macintosh; Intel Mac OS X', 'iPad; CPU OS'), configurable: true });
+	const IN_HOME = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+
+	// Oltre 2 pixel veri per punto l'occhio non vede differenza, ma la scheda grafica lavora più del doppio.
+	const TETTO = 2;
+	const vera = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+	if (vera && vera.get) {
+		try {
+			Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(TETTO, vera.get.call(window)) });
+		} catch (e) { /* il browser non lo permette: si resta alla densità piena */ }
+	}
+
+	// ---------------------------------------------------------------- schermate di avviso
+	function guasto(testo, tasto, fai) {
+		if (!attesa.isConnected) document.body.appendChild(attesa);
+		attesa.classList.add('guasto');
+		nota.textContent = testo;
+		riprova.hidden = !tasto;
+		riprova.textContent = tasto || '';
+		riprova.onclick = fai || null;
+	}
+	const ricarica = () => location.reload();
+	const entra = () => location.assign('/?torna=' + encodeURIComponent(location.pathname));
+
+	for (const gesto of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(gesto, (e) => e.preventDefault());
+	// iOS toglie la grafica alle pagine che pesano troppo o restano a lungo dietro: si spiega e si riparte con un tocco
+	tela.addEventListener('webglcontextlost', (e) => {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		guasto(t('grafica'), t('riprova'), ricarica);
+	}, true);
+
+	// ---------------------------------------------------------------- audio: iPhone lo tiene spento finché non si tocca
+	// «playback» = si sente anche con il tasto del silenzioso, come nelle app di giochi e video
+	try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* Safari vecchio */ }
+	const contesti = [];
+	const Vero = window.AudioContext || window.webkitAudioContext;
+	if (Vero) {
+		window.AudioContext = class extends Vero {
+			constructor(...a) { super(...a); contesti.push(this); }
+		};
+	}
+	// dopo una telefonata o il blocco dello schermo lo stato è «interrupted», non «suspended»
+	const riaccendi = () => {
+		for (const c of contesti) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+	};
+	for (const gesto of ['touchend', 'pointerup', 'keydown']) window.addEventListener(gesto, riaccendi, { capture: true, passive: true });
+	document.addEventListener('visibilitychange', () => {
+		if (document.hidden) for (const c of contesti) { if (c.state === 'running') c.suspend().catch(() => {}); } else riaccendi();
+	});
+	window.addEventListener('pageshow', riaccendi);
+
+	// ---------------------------------------------------------------- ciò che il gioco può chiedere alla pagina (window.auroraPagina)
+	const righello = document.createElement('div');
+	righello.id = 'margini';
+	document.body.appendChild(righello);
+	window.auroraPagina = {
+		inHome: IN_HOME,
+		apple: APPLE,
+		tocco: TOCCO,
+		densita: () => window.devicePixelRatio || 1,
+		/** spazio di tacca, angoli e barra Home, in punti CSS */
+		margini() {
+			const s = getComputedStyle(righello), n = (v) => parseFloat(v) || 0;
+			return { sinistra: n(s.paddingLeft), alto: n(s.paddingTop), destra: n(s.paddingRight), basso: n(s.paddingBottom) };
+		},
+		puoSchermoIntero: () => Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+		/** va chiamata dentro un tocco o un clic */
+		schermoIntero() {
+			const d = document.documentElement, dentro = document.fullscreenElement || document.webkitFullscreenElement;
+			const fai = dentro ? (document.exitFullscreen || document.webkitExitFullscreen).bind(document) : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).bind(d);
+			Promise.resolve(fai()).catch(() => {});
+		},
+		esci() { location.assign('/dashboard'); },
+		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
+		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
+			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),
+		chiediPacchetto,
+		/** da 0 a 1 mentre scende, 2 = pronto da montare, -1 = non riuscito (si può richiedere) */
+		statoPacchetto(nome) {
+			const s = statoPacchetti[nome];
+			if (s !== undefined && s !== 0) return s;
+			const f = config.pacchetti && config.pacchetti[nome];
+			if (!f) return -1;
+			return Math.min(0.99, f.pezzi.reduce((a, p) => a + (scesi[p.nome] || 0), 0) / f.pezzi.reduce((a, p) => a + p.byte, 0));
+		},
+		viaPacchetto: (nome) => '/tmp/pacchetti/' + nome + '.pck',
+	};
+
+	// ---------------------------------------------------------------- scaricare: pezzi piccoli, tre alla volta, tenuti sul dispositivo
+	const INSIEME = 3, TENTATIVI = 6;
+	const aspetta = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+	const DISPENSA = 'aurora-pacific-3d';
+	const dispensa = 'caches' in window ? caches.open(DISPENSA).catch(() => null) : Promise.resolve(null);
+	const prendiVero = window.fetch.bind(window);
+	const primi = Object.values(config.file).flatMap((f) => f.pezzi);
+	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
+	const scesi = {};                               // nome del pezzo → byte arrivati
+	const statoPacchetti = {};
+	let motore = null, motoreAcceso = false;
+
+	function avanza() {
+		if (motoreAcceso) return;
+		const f = Math.min(1, primi.reduce((n, p) => n + (scesi[p.nome] || 0), 0) / daScaricare);
+		barra.style.transform = 'scaleX(' + f + ')';
+		if (attesa.classList.contains('guasto')) return;
+		const mega = (n) => Math.round(n / 1e6);
+		const riga = f < 0.999 ? t('scarico') + ' · ' + mega(f * daScaricare) + ' / ' + mega(daScaricare) + ' MB' : t('accendo');
+		nota.textContent = riga + (APPLE && !IN_HOME && !IPAD && f < 0.999 ? '\n' + t('home') : '');
+	}
+
+	class SenzaAccesso extends Error {}
+
+	/** Godot non si accorge di uno scaricamento fallito a metà e aspetterebbe per sempre: lo si dice da qui */
+	function fermato(errore) {
+		if (motoreAcceso) return;
+		console.error(errore);
+		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
+		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
+		else guasto(t('fallito'), t('riprova'), ricarica);
+	}
+
+	async function pezzo(p) {
+		const d = await dispensa;
+		const gia = d && await d.match(p.nome).catch(() => null);
+		if (gia) {
+			const dati = await gia.arrayBuffer();
+			if (dati.byteLength === p.byte) { scesi[p.nome] = p.byte; avanza(); return dati; }
+			await d.delete(p.nome).catch(() => {});
+		}
+		for (let giro = 1; ; giro++) {
+			try {
+				const r = await prendiVero(p.nome, { credentials: 'same-origin' });
+				if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
+				if (!r.ok) throw new Error('HTTP ' + r.status);
+				const dati = new Uint8Array(p.byte);
+				const lettore = r.body.getReader();
+				let n = 0;
+				for (;;) {
+					const { done, value } = await lettore.read();
+					if (done) break;
+					if (n + value.length > p.byte) throw new Error('più lungo del previsto');
+					dati.set(value, n);
+					n += value.length;
+					scesi[p.nome] = n;
+					avanza();
+				}
+				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
+				// se lo spazio sul dispositivo è finito si gioca lo stesso: la prossima volta si riscarica
+				if (d) d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
+				return dati.buffer;
+			} catch (e) {
+				if (e instanceof SenzaAccesso || giro >= TENTATIVI) throw e;
+				scesi[p.nome] = 0;
+				if (!motoreAcceso) nota.textContent = t('persa');
+				console.warn('pezzo ' + p.nome + ', giro ' + giro + ': ' + e.message);
+				await aspetta(Math.min(8000, 500 * 2 ** giro));
+			}
+		}
+	}
+
+	/** i pezzi di un file, in ordine, come un flusso solo; intanto si scaricano i successivi */
+	function flusso(f) {
+		const attesi = [];
+		let prossimo = 0;
+		const lancia = () => {
+			while (prossimo < f.pezzi.length && attesi.length < INSIEME) {
+				const p = pezzo(f.pezzi[prossimo++]);
+				p.catch(() => {});                  // l'errore lo raccoglie chi aspetta quel pezzo, più sotto
+				attesi.push(p);
+			}
+		};
+		return new ReadableStream({
+			start: lancia,
+			async pull(via) {
+				if (!attesi.length) { via.close(); return; }
+				const dati = await attesi.shift().catch((e) => { fermato(e); throw e; });
+				lancia();
+				via.enqueue(new Uint8Array(dati));
+			},
+		}, { highWaterMark: 0 });
+	}
+
+	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': tipo } });
+
+	/** un file aperto in un blocco solo della misura giusta: su iPhone il momento più pesante è l'apertura, e ogni copia in più conta doppio */
+	async function intero(f) {
+		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream('gzip')).getReader();
+		let n = 0;
+		for (;;) {
+			const { done, value } = await lettore.read();
+			if (done) break;
+			if (n + value.length > f.byte) throw new Error('più lungo del previsto');
+			dati.set(value, n);
+			n += value.length;
+		}
+		if (n !== f.byte) throw new Error('pesa ' + n + ', attesi ' + f.byte);
+		return dati.buffer;
+	}
+
+	/** un pacchetto in più mentre il gioco va: si scarica, si apre e si mette dove Godot lo può montare */
+	function chiediPacchetto(nome) {
+		const f = config.pacchetti && config.pacchetti[nome];
+		if (!f || statoPacchetti[nome] === 0 || statoPacchetti[nome] === 2) return;
+		statoPacchetti[nome] = 0;
+		intero(f).then((dati) => {
+			motore.copyToFS(window.auroraPagina.viaPacchetto(nome), dati);
+			statoPacchetti[nome] = 2;
+		}).catch((e) => {
+			console.error('pacchetto ' + nome + ': ' + e.message);
+			statoPacchetti[nome] = -1;
+		});
+	}
+
+	// Godot chiede il motore con fetch(): gli si dà il flusso già ricomposto e aperto, e lo compila mentre arriva
+	window.fetch = (che, opzioni) => {
+		const nome = typeof che === 'string' ? che.split('?')[0].split('/').pop() : '';
+		const f = Object.prototype.hasOwnProperty.call(config.file, nome) ? config.file[nome] : null;
+		if (!f) return prendiVero(che, opzioni);
+		return Promise.resolve(aperto(f, nome.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'));
+	};
+
+	async function pulisci() {
+		const d = await dispensa;
+		if (!d) return;
+		const vivi = new Set([...Object.values(config.file), ...Object.values(config.pacchetti || {})].flatMap((f) => f.pezzi.map((p) => new URL(p.nome, location.href).href)));
+		for (const r of await d.keys()) if (!vivi.has(r.url)) await d.delete(r);
+	}
+
+	// ---------------------------------------------------------------- ?misura=1: fotogrammi e memoria a schermo, da fotografare sul telefono vero
+	function misura() {
+		const riquadro = document.createElement('pre');
+		riquadro.style.cssText = 'position:fixed;left:50%;top:env(safe-area-inset-top);transform:translateX(-50%);margin:0;padding:3px 8px;font:11px/1.35 ui-monospace,monospace;color:#fff;background:#000a;pointer-events:none;z-index:9;white-space:pre';
+		document.body.appendChild(riquadro);
+		const gl = tela.getContext('webgl2');
+		const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+		const scheda = gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : '?';
+		let tempi = [], prima = performance.now(), ultima = prima, peggio = 0;
+		const passo = (ora) => {
+			tempi.push(ora - prima);
+			prima = ora;
+			if (ora - ultima > 1000) {
+				tempi.sort((a, b) => a - b);
+				const fps = 1000 * tempi.length / (ora - ultima), lento = tempi[Math.floor(tempi.length * 0.95)];
+				peggio = Math.max(peggio, tempi[tempi.length - 1]);
+				riquadro.textContent = fps.toFixed(0) + ' fps · 95%: ' + lento.toFixed(0) + ' ms · peggiore ' + peggio.toFixed(0) + ' ms\n'
+					+ tela.width + '×' + tela.height + ' · ' + String(scheda).slice(0, 34) + '\n' + config.versione;
+				window.__misura = { fps, lento, peggio };
+				ultima = ora; tempi = [];
+			}
+			requestAnimationFrame(passo);
+		};
+		requestAnimationFrame(passo);
+	}
+
+	// ---------------------------------------------------------------- partenza
+	const manca = Engine.getMissingFeatures({ threads: false });
+	if (!('DecompressionStream' in window)) manca.push('DecompressionStream');
+	if (manca.length) {
+		console.error(manca.join('\n'));
+		guasto(t('vecchio'));
+		return;
+	}
+	// per le prove: ?scena=volo&missione=op3-m1&seme=7&profilo=mobile diventano gli argomenti di Godot
+	const argomenti = ['scena', 'missione', 'seme', 'profilo'].filter((k) => /^[a-z0-9_-]{1,40}$/i.test(domanda.get(k) || '')).map((k) => '--' + k + '=' + domanda.get(k));
+	motore = new Engine({
+		...config.godot,
+		canvas: tela,
+		onExit: () => window.auroraPagina.esci(),
+	});
+	avanza();
+	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
+	const gioco = config.godot.mainPack;
+	Promise.all([
+		motore.init(config.godot.executable),
+		intero(config.file[gioco]).then((dati) => motore.preloadFile(dati, gioco)),
+	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
+		motoreAcceso = true;
+		attesa.remove();
+		tela.focus();
+		pulisci().catch(() => {});
+		// chiede al browser di non buttare salvataggi e pacchetto quando manca spazio
+		if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+		if (domanda.get('misura')) misura();
+	}, fermato);
+}());
