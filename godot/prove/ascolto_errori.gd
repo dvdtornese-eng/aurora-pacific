@@ -9,6 +9,9 @@ var trovati: Array[String] = []
 func _log_error(_funzione: String, file: String, riga: int, codice: String, perche: String, _avvisa: bool, genere: int, tracce: Array[ScriptBacktrace]) -> void:
 	if genere == ERROR_TYPE_WARNING:
 		return
+	# il disegno finto di --headless si lamenta di un materiale già tolto, una volta ogni tanto: con OpenGL vero la stessa missione non lo fa (22/12, op1-m4)
+	if file.contains("servers/rendering/dummy/") and codice.contains("\"material\" is null"):
+		return
 	var dove: String = "%s:%d" % [file, riga]
 	for t: ScriptBacktrace in tracce:
 		if t.get_frame_count() > 0:

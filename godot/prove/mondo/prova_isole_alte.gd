@@ -214,6 +214,7 @@ func _mappa(id: String, attese: Dictionary) -> void:
 		_bosco(id, dati, m, attese["bosco"])
 	_fondale(id, dati, m, info, attese)
 	_piante(id, isole, attese["piante"])
+	_triangoli_piante(id, isole, attese["piante"])
 	_pesi(id, dati, m, info)
 	await _triangoli(id, isole, attese["occhi"])
 	isole.queue_free()
@@ -466,6 +467,34 @@ func _piante(id: String, isole: Isole, dove: Dictionary) -> void:
 			for i: int in parte:
 				a_sud += 1 if (elenco[i][0] as Vector3).z > (mezzo.y + 0.6) * VegetazioneAlta.CELLA else 0
 			verifica(parte < 20 or a_sud > parte * 0.15, "%s: gli alberi disegnati da lontano riempiono tutta la cella (%d su %d in fondo)" % [id, a_sud, parte])
+
+
+## il difetto: nel browser i palmeti di Guadalcanal erano 1,9 milioni di triangoli, perché ogni palma fino a 450 m era un modello.
+## Qui si contano le piante accese TUTTO ATTORNO a chi passa basso sul posto più fitto (il disegno ne vede circa un terzo)
+func _triangoli_piante(id: String, isole: Isole, dove: Dictionary) -> void:
+	var veg := isole.find_children("*", "VegetazioneAlta", true, false)[0] as VegetazioneAlta
+	for profilo: String in ["mobile", "web"]:
+		veg.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+		for nome: String in dove:
+			var posto: Vector2 = dove[nome]
+			var occhio := Vector3(posto.x, isole.quota(posto.x, posto.y) + 40.0, posto.y)
+			veg.aggiorna(occhio)
+			var tutti: int = 0
+			var lontane: int = 0
+			var foto: bool = false
+			for n: MultiMeshInstance3D in veg.find_children("*", "MultiMeshInstance3D", true, false):
+				foto = foto or n.multimesh.mesh is QuadMesh
+				var cella := n.get_parent() as Node3D
+				var d: float = occhio.distance_to(cella.position)
+				if cella.is_queued_for_deletion() or d < n.visibility_range_begin or d >= n.visibility_range_end:
+					continue
+				var facce: int = 2 if n.multimesh.mesh is QuadMesh else n.multimesh.mesh.get_faces().size() / 3
+				tutti += facce * n.multimesh.instance_count
+				lontane += n.multimesh.instance_count if n.multimesh.mesh is QuadMesh else 0
+			verifica(tutti < 420000, "%s, %s: %d triangoli di piante attorno a «%s» (tetto 420000)" % [id, profilo, tutti, nome])
+			verifica(nome == "canna" or nome == "kunai" or foto, "%s, %s: attorno a «%s» le piante lontane sono fotografie" % [id, profilo, nome])
+			nota("%s, %s: «%s» %d triangoli, %d piante lontane" % [id, profilo, nome, tutti, lontane])
+	veg.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
 
 
 func _pesi(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:

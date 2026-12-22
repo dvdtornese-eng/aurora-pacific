@@ -5,7 +5,7 @@ extends RefCounted
 ## Senza data, fuso, lat e lon l'ora si usa com'è.
 
 ## bersagli ancora senza modello con cui si gioca lo stesso: a Midway fuoco e fumo dicono dove sono. Da togliere quando arrivano [DA VERIFICARE]
-const SENZA_MODELLO: Array[StringName] = [&"serbatoi_carburante", &"deposito_carburante"]
+const SENZA_MODELLO: Array[StringName] = [&"serbatoi_carburante", &"deposito_carburante", &"fumogeno"]
 
 
 ## la mappa da caricare: vuota = mare aperto. Una missione senza ambiente (volo libero) si vola a Midway

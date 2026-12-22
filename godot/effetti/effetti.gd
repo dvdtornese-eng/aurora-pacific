@@ -9,8 +9,7 @@ extends Node3D
 ## Posizioni in coordinate vere, sempre. Documento: docs/godot/g1/effetti/LEGGIMI.md
 
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
-const SI_VEDE_FINO_A: float = 60.0        ## metri: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
-const PIU_GRANDE: Vector2 = Vector2(5.5, 2.4)      ## quanto al massimo: i centri del giocatore, quelli degli altri
+const PIU_GRANDE: Vector2 = Vector2(5.5, 2.4)      ## quanto può crescere da lontano un centro del giocatore, e quello di un altro
 const RIMBALZI: float = 0.35              ## quanti colpi a segno schizzano via dalla lamiera, ancora accesi
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
@@ -287,7 +286,7 @@ func evento(e: Evento) -> void:
 				danni.olio(_vista(e.chi), _tipo(e.chi), _locale(e))
 			elif _aereo(e.chi) and e.nome == &"nero":
 				danni.brucia(_vista(e.chi), _tipo(e.chi), &"motore", 0.55 * e.forza)
-		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel)
+		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel, -1.0e6, 1.0, _pelle(e.chi))
 		Evento.Tipo.INCENDIO: _incendio(e)
 		Evento.Tipo.ABBATTUTO: aerei.abbattuto(e.chi)
 		Evento.Tipo.PEZZO_PERSO: _pezzo_perso(e)
@@ -357,11 +356,11 @@ func _in_acqua() -> void:
 # un colpo a segno. Chi spara deve capire che ha preso: il centro si vede anche a trecento metri, e qualche tracciante schizza via
 func _centro(e: Evento, dove: Vector3, scala: float) -> void:
 	var suo: bool = e.da == aerei.giocatore
+	var cresce: float = PIU_GRANDE.x if suo else PIU_GRANDE.y
 	if e.chi == aerei.giocatore:
 		scala *= 0.6                     # addosso alla camera: lo schermo resta libero, ci pensa la scossa
-	else:
-		scala *= clampf(scoppi.distanza(dove) / SI_VEDE_FINO_A, 1.0, PIU_GRANDE.x if suo else PIU_GRANDE.y)
-	scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", dove, scala, -e.verso, e.vel)
+		cresce = 1.0
+	scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", dove, scala, -e.verso, e.vel, -1.0e6, cresce, _pelle(e.chi))
 	var caso: int = hash([e.passo, e.da, roundi(e.pos.x * 8.0), roundi(e.pos.y * 8.0)])
 	if e.da >= 0 and (caso & 1023) < RIMBALZI * 1024.0:
 		var v: VistaMezzo = _vista(e.da)
@@ -405,7 +404,7 @@ func _sparo(e: Evento) -> void:
 
 # un'ala, un piano di coda, il timone: il pezzo vero vola via e l'aereo resta senza
 func _pezzo_perso(e: Evento) -> void:
-	scoppi.colpetto(&"granata", _sul_mezzo(e), 1.15, e.verso, e.vel)
+	scoppi.colpetto(&"granata", _sul_mezzo(e), 1.15, e.verso, e.vel, -1.0e6, 1.0, _pelle(e.chi))
 	var v: VistaMezzo = _vista(e.chi)
 	var t: Rottami.Tipo = _tipo(e.chi)
 	if v == null or t == null:
@@ -513,6 +512,15 @@ func _schianto(e: Evento) -> void:
 
 func _vista(chi: int) -> VistaMezzo:
 	return viste.get(chi)
+
+
+# di che colore è la vernice di un mezzo, per i pezzetti che ne saltano via
+func _pelle(chi: int) -> Color:
+	if not _aereo(chi):
+		return RicetteScoppi.PELLE_NAVE
+	var m: Mezzo = _vista(chi).mezzo
+	var parte: Color = RicetteScoppi.PELLE_PARTE[m.squadra]
+	return RicetteScoppi.PELLE.get(m.tipo, parte) if m.livrea == &"" else parte
 
 
 func _aereo(chi: int) -> bool:

@@ -53,6 +53,8 @@ func _dividi(uscita: String) -> int:
 		var peso: int = 0
 		for f: String in dove[n]:
 			var dati: PackedByteArray = _zip.read_file(f)
+			if f == "icona.png":
+				dati = _piccola(dati)
 			peso += dati.size()
 			if p.add_file_from_buffer("res://" + f, dati) != OK:
 				printerr("non entra nel pacchetto: " + f)
@@ -62,6 +64,15 @@ func _dividi(uscita: String) -> int:
 			return 1
 		print("PACCHETTO %s · %d file · %.1f MB" % ["partenza" if n == Regola.PARTENZA else String(n), dove[n].size(), peso / 1048576.0])
 	return 0
+
+
+## l'icona della finestra: nel browser diventa quella della scheda, 1024 punti e un megabyte e mezzo non servono a nessuno
+func _piccola(dati: PackedByteArray) -> PackedByteArray:
+	var i: Image = Image.new()
+	if i.load_png_from_buffer(dati) != OK:
+		return dati
+	i.resize(128, 128, Image.INTERPOLATE_LANCZOS)
+	return i.save_png_to_buffer()
 
 
 func _rimandi(f: String) -> PackedStringArray:
