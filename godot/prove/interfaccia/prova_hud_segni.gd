@@ -171,6 +171,8 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 			elif segni.coperto(r):
 				sotto += 1
 				verifica(s.alfa <= Segni.SOTTO_HUD + 0.001, "%s: segno pieno sotto uno strumento (%.2f)" % [formato, s.alfa])
+			if s.specie == Segni.Specie.RIQUADRO and s.scritta:
+				verifica(s.alfa_scritta == 1.0 or s.alfa_scritta == 0.0, "%s: una targhetta o si legge o non c'è" % formato)
 			if s.specie == Segni.Specie.RIQUADRO and s.alfa_scritta == 1.0:
 				var t: Rect2 = Rect2(s.p.x + s.dove.x - Segni.LARGA_SCRITTA / 2.0, s.p.y + s.dove.y, Segni.LARGA_SCRITTA, s.alta)
 				verifica(not segni.coperto(t), "%s: distanza sopra uno strumento" % formato)

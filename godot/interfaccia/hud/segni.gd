@@ -383,8 +383,9 @@ func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2, fer
 		var rb: int = 0 if b.id == fermo else (1 if b.id == bersaglio else 2)
 		return ra < rb or (ra == rb and a.dist < b.dist))
 	_messe.clear()
-	for s: Segno in riquadri:
-		_messe.append(ingombro(s))
+	for i: int in quanti:
+		if segni[i].specie == Specie.RIQUADRO or segni[i].specie == Specie.OBIETTIVO:
+			_messe.append(ingombro(segni[i]))
 	# gli ostacoli «morbidi», da scansare se si può: il collimatore e i segnetti
 	_molli.clear()
 	_molli.append(reticolo)
@@ -407,7 +408,7 @@ func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2, fer
 			posti.append(Vector2(0, reticolo.end.y - s.p.y + 2.0))
 		s.scritta = true
 		s.dove = posti[0]
-		s.alfa_scritta = SOTTO_HUD
+		s.alfa_scritta = 0.0           # se non c'è un posto libero non si scrive: mezza targhetta sotto uno strumento non si legge
 		# due giri: il primo fuori anche dagli ostacoli morbidi, il secondo si accontenta
 		for giro: int in posti.size() * 2:
 			var q: Vector2 = posti[giro % posti.size()]
@@ -633,7 +634,7 @@ func _draw() -> void:
 					var a: Vector2 = p + v * h
 					_doppio(a, a - Vector2(v.x * l, 0), tinta, forte)
 					_doppio(a, a - Vector2(0, v.y * l), tinta, forte)
-				if s.scritta:
+				if s.scritta and s.alfa_scritta > 0.0:
 					_etichetta(s, p + s.dove, s.alfa_scritta)
 			Specie.PUNTO:
 				timbro(_figura(&"scafo" if s.nave else &"segnetto"), p, tinta)
