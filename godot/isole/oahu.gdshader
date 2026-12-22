@@ -24,6 +24,8 @@ uniform vec4 area;                  // lo stesso per albedo e maschere (mappa la
 uniform vec2 scala_quote;           // quota di R = 0, escursione
 uniform float celle = 16.0;
 uniform vec3 orizzonte;             // verso il sole per cui è cotto (x, z) e angolo di B = 1 (radianti)
+uniform vec3 terra_strade = vec3(0.285, 0.112, 0.052);   // strade e terra smossa: rossa a Oahu, bruna o grigia altrove
+uniform vec3 tinta_monti = vec3(0.74, 0.86, 0.66);      // quanto si scurisce la foresta sopra i 320-650 m
 uniform vec4 piste[PISTE];          // centro x, z, direzione x, z
 uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo
 uniform vec4 attorno_piste;         // il rettangolo (x0, z0, x1, z1) che le contiene quasi tutte, per saltare i conti
@@ -131,11 +133,11 @@ void fragment() {
 
 	// ---- strade di terra rossa e viottoli fra i campi ----
 	float w_strada = smoothstep(-0.6 - pix * 0.6, 0.6 + pix * 0.6, strada + grana * 2.0);
-	vec3 rossa = vec3(0.285, 0.112, 0.052) * (0.86 + 0.3 * r.a + grana * 0.3);
+	vec3 rossa = terra_strade * (0.86 + 0.3 * r.a + grana * 0.3);
 	col = mix(col, rossa, w_strada * (0.92 - 0.35 * smoothstep(1500.0, 7000.0, dist)));
 
 	// in alto foresta di pioggia, più fonda: sotto dieci chilometri d'aria le montagne non devono parere di gesso
-	col *= mix(vec3(1.0), vec3(0.74, 0.86, 0.66), smoothstep(320.0, 650.0, h));
+	col *= mix(vec3(1.0), tinta_monti, smoothstep(320.0, 650.0, h));
 
 	// ---- pareti: righe di pietra lungo la massima pendenza, verde nelle pieghe ----
 	float parete = smoothstep(0.42, 0.95, pendenza + (r.g - 0.5) * 0.35);

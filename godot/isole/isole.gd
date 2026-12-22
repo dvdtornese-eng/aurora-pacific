@@ -11,6 +11,8 @@ const FONDALE_QUOTE := Vector2(-48.0, 8.0)
 ## sul telefono le quote del disegno sono a metà misura (la maglia più fitta ha celle di 5 m), e a metà anche le maschere
 ## delle isole già grossolane, da questo passo in su (Wake a 3 m, gli isolotti di Roi a 4 m): quasi metà della memoria delle isole
 const MASCHERE_GROSSE := 3.0
+## quante piste e piazzali tiene lo shader delle isole alte (PISTE in oahu.gdshader)
+const PISTE_ALTE := 10
 
 ## il json della mappa: piste, punti notevoli, strade…
 var mappa: Dictionary = {}
@@ -116,11 +118,21 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 				info["orizzonte"])
 		_materiali.append(m)
 		_alto.aggiungi_area(r, m)
+	# il colore della terra smossa cambia da isola a isola (senza, resta il rosso di Oahu)
+	if info.has("terra"):
+		var t: Array = info["terra"]
+		for m: ShaderMaterial in _materiali:
+			m.set_shader_parameter(&"terra_strade", Vector3(t[0], t[1], t[2]))
+			m.set_shader_parameter(&"tinta_monti", Vector3.ONE)
 	_suolo.add_child(_alto)
 	_vegetazione = VegetazioneAlta.new()
 	_vegetazione.prepara(quota)
+	if info.has("foresta"):
+		_vegetazione.tono_foresta = Color(info["foresta"][0], info["foresta"][1], info["foresta"][2])
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
+		if not a.get("piante", true):           # le aree larghe portano solo i colori
+			continue
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
 		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
 	_suolo.add_child(_vegetazione)
@@ -153,8 +165,10 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 		# solo le piste che cadono in quest'area: nelle altre piastrelle il conto si salta
 		if Rect2(area.x, area.y, area.z, area.w).intersects(giro):
 			attorno = giro if attorno.size == Vector2.ZERO else attorno.merge(giro)
-	piste.resize(10)
-	misure.resize(10)
+	# i posti vuoti vanno lontano: con direzione e misure a zero lo shader vedrebbe una pista dappertutto
+	while piste.size() < PISTE_ALTE:
+		piste.append(Vector4(1e7, 1e7, 1.0, 0.0))
+		misure.append(Vector3.ZERO)
 	m.set_shader_parameter(&"piste", piste)
 	m.set_shader_parameter(&"piste_misure", misure)
 	m.set_shader_parameter(&"attorno_piste", Vector4(attorno.position.x, attorno.position.y, attorno.end.x, attorno.end.y)
