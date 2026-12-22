@@ -145,8 +145,8 @@
   { "id": "corsa_b", "se": { "tipo": "distanza", "a": "onda_b", "b": "citta", "sotto_m": 350 }, "allora": [
    { "tipo": "compito", "gruppo": "onda_b", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 9, "uscita": "baia" } } ] },
   { "id": "nervosi_b", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_b", "secondi": 0.4 }, { "tipo": "attivi", "gruppo": "onda_b", "almeno": 1 },
-    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "storti_a", "secondi": 0 }, { "tipo": "abbattuti", "gruppo": ["primi", "onda_a", "onda_b", "onda_c"], "da": "giocatore", "almeno": 2 } ] } ] }, "allora": [
-   { "tipo": "compito", "gruppo": "onda_b", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 45, "uscita": "baia" } } ] },
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "storti_a", "secondi": 0 }, { "tipo": "abbattuti", "gruppo": ["primi", "onda_a", "onda_b", "onda_c"], "da": "giocatore", "almeno": 1 } ] } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "onda_b", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 85, "uscita": "baia" } } ] },
   { "id": "lascialo_b", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_b", "secondi": 0 }, { "tipo": "distanza", "a": "onda_b", "b": "shigure", "sotto_m": 1050 }, { "tipo": "distanza", "a": "giocatore", "b": "onda_b", "sotto_m": 1200 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op6-g2.radio.lascialo_b", "urgente": true } ] },
   { "id": "storti_b", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_b", "secondi": 1 }, { "tipo": "attivi", "gruppo": "onda_b", "almeno": 1 },
@@ -161,14 +161,20 @@
   { "id": "corsa_c", "se": { "tipo": "distanza", "a": "onda_c", "b": "citta", "sotto_m": 350 }, "allora": [
    { "tipo": "compito", "gruppo": "onda_c", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 8, "uscita": "baia" } } ] },
   { "id": "nervosi_c", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_c", "secondi": 0.4 }, { "tipo": "attivi", "gruppo": "onda_c", "almeno": 1 },
-    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "storti_a", "secondi": 0 }, { "tipo": "dopo", "innesco": "storti_b", "secondi": 0 }, { "tipo": "abbattuti", "gruppo": ["primi", "onda_a", "onda_b", "onda_c"], "da": "giocatore", "almeno": 2 } ] } ] }, "allora": [
-   { "tipo": "compito", "gruppo": "onda_c", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 60, "uscita": "baia" } } ] },
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "storti_a", "secondi": 0 }, { "tipo": "dopo", "innesco": "storti_b", "secondi": 0 }, { "tipo": "abbattuti", "gruppo": ["primi", "onda_a", "onda_b", "onda_c"], "da": "giocatore", "almeno": 1 } ] } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "onda_c", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 110, "uscita": "baia" } } ] },
   { "id": "lascialo_c", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_c", "secondi": 0 }, { "tipo": "distanza", "a": "onda_c", "b": "shigure", "sotto_m": 1050 }, { "tipo": "distanza", "a": "giocatore", "b": "onda_c", "sotto_m": 1200 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op6-g2.radio.lascialo_c", "urgente": true } ] },
   { "id": "storti_c", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_c", "secondi": 1 }, { "tipo": "attivi", "gruppo": "onda_c", "almeno": 1 },
     { "tipo": "distanza", "a": "giocatore", "b": "onda_c", "sotto_m": 900 }, { "tipo": "salute", "chi": "onda_c", "al_massimo": 0.985 } ] }, "allora": [
    { "tipo": "compito", "gruppo": "onda_c", "compito": { "tipo": "bombarda", "bersagli": ["haguro"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "errore_m": 170, "uscita": "baia" } } ] },
 
+  { "id": "cede_a", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_a", "secondi": 14 }, { "tipo": "attivi", "gruppo": "onda_a", "al_massimo": 0 }, { "tipo": "vivi", "gruppo": "onda_a", "almeno": 1 },
+    { "tipo": "distanza", "a": "giocatore", "b": "onda_a", "sotto_m": 900 }, { "tipo": "salute", "chi": "onda_a", "al_massimo": 0.55 } ] }, "allora": [ { "tipo": "abbatti", "gruppo": "onda_a", "quanti": 1, "paracadute": true } ] },
+  { "id": "cede_b", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_b", "secondi": 14 }, { "tipo": "attivi", "gruppo": "onda_b", "al_massimo": 0 }, { "tipo": "vivi", "gruppo": "onda_b", "almeno": 1 },
+    { "tipo": "distanza", "a": "giocatore", "b": "onda_b", "sotto_m": 900 }, { "tipo": "salute", "chi": "onda_b", "al_massimo": 0.55 } ] }, "allora": [ { "tipo": "abbatti", "gruppo": "onda_b", "quanti": 1, "paracadute": true } ] },
+  { "id": "cede_c", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "corsa_c", "secondi": 14 }, { "tipo": "attivi", "gruppo": "onda_c", "al_massimo": 0 }, { "tipo": "vivi", "gruppo": "onda_c", "almeno": 1 },
+    { "tipo": "distanza", "a": "giocatore", "b": "onda_c", "sotto_m": 900 }, { "tipo": "salute", "chi": "onda_c", "al_massimo": 0.55 } ] }, "allora": [ { "tipo": "abbatti", "gruppo": "onda_c", "quanti": 1, "paracadute": true } ] },
   { "id": "dodici", "se": { "tipo": "dopo", "innesco": "onda_c", "secondi": 24 }, "allora": [ { "tipo": "radio", "battuta": "op6-g2.radio.dodici", "da": "tre" } ] },
   { "id": "primo", "se": { "tipo": "abbattuti", "gruppo": ["primi", "onda_a", "onda_b", "onda_c"], "da": "giocatore", "almeno": 1 }, "allora": [ { "tipo": "radio", "battuta": "op6-g2.radio.primo" } ] },
   { "id": "quattro", "se": { "tipo": "abbattuti", "gruppo": ["primi", "onda_a", "onda_b", "onda_c"], "da": "giocatore", "almeno": 4 }, "allora": [ { "tipo": "radio", "battuta": "op6-g2.radio.quattro" } ] },
