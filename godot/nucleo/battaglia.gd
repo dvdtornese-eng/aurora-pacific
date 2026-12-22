@@ -172,6 +172,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.nome = StringName(d["id"])
 	g.squadra = _parte(d["parte"])
 	g.ruolo = StringName(d["ruolo"])
+	g.obbedisce = d.get("obbedisce", true)
 	g.inizio = Campagna.partenza(_dati, g.nome)
 	var rotta: Vector3 = Campagna.verso(Campagna.rotta(_dati, g.nome))
 	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary)["velocita"])
@@ -304,6 +305,7 @@ func passo(c: ComandiVolo) -> void:
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
+			a.carrello = move_toward(a.carrello, 1.0 if a.comandi.carrello else 0.0, DT / Aereo.SECONDI_CARRELLO)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
 	for a: Aereo in aerei:
@@ -332,11 +334,14 @@ func _comandi(c: ComandiVolo) -> void:
 	m.freno = c.freno
 	m.freni_picchiata = c.freni_picchiata
 	m.flap = c.flap
+	m.carrello = c.carrello
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:
 		_molla(giocatore, &"giocatore", null, giocatore.vel)
 	_sgancio_prima = c.sgancio
+	if c.ordine > 0:
+		Ordini.dai(self, c.ordine as Ordini.Ordine)
 	for g: Armi.Gruppo in (giocatore.danni as Danni).armamento.gruppi:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0
@@ -687,6 +692,10 @@ func aereo_di(id: int) -> Aereo:
 	return _per_id.get(id)
 
 
+func gregari_in_ascolto() -> int:
+	return Ordini.gregari(self).size()
+
+
 ## il gruppo (o il bersaglio) a cui appartiene un id; «» se nessuno
 func gruppo_di(id: int) -> StringName:
 	return _gruppo_di.get(id, &"")
@@ -747,6 +756,8 @@ func luogo(nome: StringName) -> Vector3:
 		return Vector3(n.pos.x, n.ponte() * 0.5, n.pos.z) if n.vivo else Vector3(INF, 0.0, 0.0)
 	if _punti.has(String(nome)):
 		return Campagna.punto(_punti[String(nome)])
+	if nome == &"partenza":
+		return inizio_giocatore
 	push_error("luogo sconosciuto: " + nome)
 	return Vector3(INF, 0.0, 0.0)
 
