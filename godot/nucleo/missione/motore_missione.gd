@@ -414,7 +414,9 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"compito":
 			b.ordina(StringName(a["gruppo"]), a["compito"])
 		"entra":
-			b.entra(StringName(a["gruppo"]), a.get("accanto", {}))
+			b.entra(StringName(a["gruppo"]), a.get("accanto", {}), a.get("arriva", {}))
+		"ripara":
+			b.ripara(StringName(a["chi"]))
 		"fase":
 			fase = StringName(a["id"])
 			b.evento(Evento.Tipo.FASE, b.giocatore.pos).nome = fase

@@ -130,6 +130,13 @@ static func _scatola(a: Vector3, b: Vector3, minimo: Vector3, massimo: Vector3) 
 	return entra
 
 
+## le squadre di bordo hanno spento gli incendi: le bombe prese finora non contano più
+func riparata() -> void:
+	if not affonda:
+		bombe = 0
+		integrita = 1.0
+
+
 ## tante bombe a segno. Vero se la fanno affondare adesso
 func colpita(quante: int, passo: int) -> bool:
 	if colpita_nel_passo != passo:

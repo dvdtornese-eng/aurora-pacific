@@ -117,6 +117,11 @@ var wy: float = 0.0
 var rol: float = 0.0
 var rol_auto: int = 0
 var tieni: int = 0
+## a dito: con poca leva l'aereo torna sempre dritto, anche da ali verticali o rovesciate. Nel gioco web oltre gli 80° le ali restavano
+## dov'erano finché la leva non era lasciata del tutto: op7-g2, 22/12, tre minuti con l'orizzonte in verticale dietro a un nemico
+var raddrizza: bool = false
+var _storto: int = 0                     ## passi di fila con le ali oltre gli 80° e poca leva
+const STORTO_DA: int = 45                ## 0,75 s: un tonneau o una gran volta passano di lì e non vanno disturbati
 var manovra: int = 0             ## 0 nessuna, 1 tonneau, 2 Immelmann, 3 scarto
 var manovra_da: int = 0
 var manovra_lato: int = 1
@@ -249,6 +254,7 @@ func _metti(x: float, y: float, z: float, w0: float, x0: float, y0: float, z0: f
 	wy = 0.0
 	rol = 0.0
 	rol_auto = 0
+	_storto = 0
 	tieni = 0
 	manovra = 0
 	manovra_da = 0
@@ -377,6 +383,9 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	elif manovra == 0:
 		var cedevole: float = clampf((0.55 - absf(sy)) / 0.35, 0.0, 1.0)
 		var alto: float = clampf((uy + 0.2) / 0.3, 0.0, 1.0)
+		_storto = _storto + 1 if raddrizza and uy < 0.17 and cedevole > 0.0 else 0
+		if _storto > STORTO_DA:
+			alto = maxf(alto, minf(1.0, float(_storto - STORTO_DA) / 30.0))
 		var piano: float = clampf((orizz - 0.3) / 0.25, 0.0, 1.0)
 		rollio = clampf(-b * 3.0, -1.5, 1.5) * cedevole * alto * piano
 		rollio += sbilancio * 0.8

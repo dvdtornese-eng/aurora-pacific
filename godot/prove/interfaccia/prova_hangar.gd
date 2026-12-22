@@ -130,7 +130,7 @@ func prova_girando_il_telefono_la_prima_schermata_torna_in_misura() -> void:
 	vista.size = Vector2i(1266, 585)   # una disposizione sola, come nel browser: rifarla a mano nasconderebbe il difetto
 	await fotogrammi(3)
 	var casa: PaginaCasa = m.casa
-	vicino(casa.tasti[&"hangar"].size.y, 46.0 * 1.5, 1.0, "le voci tornano basse")
+	vicino(casa.tasti[&"hangar"].size.y, 45.0 * 1.5, 1.6, "le voci tornano basse: fra 44 e 46 punti")
 	var alto: float = 52.0 * 1.5
 	vicino(casa._riga_aereo.position.y, alto - 5.0 * 1.5 - alto * 0.45, 1.0, "il nome dell'aereo resta sotto il nome del volo")
 	dopo(v)

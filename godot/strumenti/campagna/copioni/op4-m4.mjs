@@ -13,7 +13,7 @@ const siluro = ([su, a_segno]) => [{ fai: 'vai', a: su, quota: 30, velocita: 85,
 const bombe = ([su, a_segno]) => [{ fai: 'vai', a: su, quota: 1500, velocita: 100, entro_m: 1200 }, { fai: 'picchia', su, sgancio_m: 500, cosa: 'bomba', quante: 3, a_segno }];
 const largo = finche => ({ fai: 'vai', a: 'largo', quota: 400, velocita: 100, finche });
 const chi = g => ({ ...g, piano: [
-  { fai: 'dritto', secondi: 20, velocita: 85 }, ...siluro(g.siluro), { fai: 'dritto', secondi: 14, quota: 40, velocita: 100 },
+  { fai: 'dritto', secondi: 20, velocita: 85 }, ...(g.siluro ? [...(g.attende ? [largo(g.attende)] : []), ...siluro(g.siluro), { fai: 'dritto', secondi: 14, quota: 40, velocita: 100 }] : [largo(dopo('pista_libera'))]),
   ...(g.giro ? [largo(dopo('pista_libera', g.giro))] : []),
   ...scendi('carica', g.vuoto), ...(g.aspetta ? [largo(dopo('attacco', g.aspetta[0]))] : []), ...bombe(g.bombe),
   ...(g.ultimo ? [largo(dopo('niente_sotto', 9)), ...scendi('carica_ancora'), ...(g.aspetta ? [largo(dopo('carica_ancora', g.aspetta[1]))] : []), ...siluro(g.ultimo)] : []),
@@ -32,6 +32,10 @@ export default {
     lento: chi({ danno: 0.3, siluro: ['nako', 0], giro: 90, aspetta: [66, 96], bombe: ['kinugawa', 0], ultimo: ['kinugawa', 0] }),
     // riparte senza bombe, torna, poi le spende sulla nave già ferma
     frettoloso: chi({ danno: 0.4, siluro: ['brisbane', 0], vuoto: true, bombe: ['sado', 3] }),
+    // gira in tondo e non sgancia mai: torna col siluro appeso, e vince lo stesso con le bombe
+    indeciso: chi({ danno: 0.3, siluro: null, bombe: ['nako', 2] }),
+    // si decide quando l'occasione è già andata, sulla via di casa
+    tardivo: chi({ danno: 0.3, attende: dopo('fuori', 4), siluro: ['brisbane', 1], bombe: ['kinugawa', 2] }),
     // non torna mai a riarmare
     vagabondo: { danno: 0.3, piano: [{ fai: 'vai', a: 'brisbane', quota: 400, velocita: 85, entro_m: 1200 }, { fai: 'sgancia', su: 'brisbane', quota: 30, velocita: 75, entro_m: 900, cosa: 'siluro', a_segno: 1 }, { fai: 'vai', a: 'largo', quota: 300, velocita: 90 }, { fai: 'fermo' }] },
     abbattuto: { ...chi({ danno: 0.9, siluro: ['brisbane', 1], bombe: ['nako', 2] }), muore: dopo('attacco', 6) },
@@ -43,8 +47,8 @@ export default {
   ],
   a_segno: { due: () => 1, tre: () => 1, marines: () => 1 },
   mancano: ['due_ancora', 'marines_ancora'],
-  attesi: { medio: { riarma: 'riuscito', in_moto: 'riuscito' }, lento: { convoglio: 'fallito' }, scarso: { convoglio: 'riuscito' }, testardo: { riarma: 'riuscito', convoglio: 'riuscito' }, frettoloso: { in_moto: 'fallito', convoglio: 'fallito' }, vagabondo: { riarma: 'fallito', convoglio: 'fallito' } },
-  tacciono: { medio: ['siluro_mancato', 'troppo_alto', 'niente_sotto', 'vuoto', 'luce_finita'], fermo: ['sganciato'], vagabondo: ['a_terra'] },
+  attesi: { medio: { riarma: 'riuscito', in_moto: 'riuscito' }, lento: { convoglio: 'fallito' }, scarso: { convoglio: 'riuscito' }, testardo: { riarma: 'riuscito', convoglio: 'riuscito' }, indeciso: { riarma: 'riuscito', convoglio: 'riuscito' }, tardivo: { riarma: 'riuscito', convoglio: 'riuscito' }, fermo: { convoglio: 'fallito' }, frettoloso: { in_moto: 'fallito', convoglio: 'fallito' }, vagabondo: { riarma: 'fallito', convoglio: 'fallito' } },
+  tacciono: { medio: ['siluro_mancato', 'troppo_alto', 'niente_sotto', 'vuoto', 'luce_finita'], fermo: ['sganciato', 'a_terra'], indeciso: ['sganciato', 'sganciato_tardi', 'secondo_siluro', 'luce_finita'], tardivo: ['sganciato', 'secondo_siluro'], vagabondo: ['a_terra'] },
   solo_vero: ['gira', 'sali', 'calci', 'sentiero_alto', 'sentiero_basso', 'sentiero_destra', 'sentiero_sinistra', 'sentiero_veloce', 'sentiero_buono'],
   risposte: { niente_sotto: ['a_terra_ancora', 'non_scende'], a_terra: ['carica'] },
 };
