@@ -8,11 +8,11 @@
  "area": {"centro": [-9000, 4500], "raggio_m": 11500, "tetto_m": 3800, "richiamo": "op8-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
  "punti": {"canale": [-5200, 700, 700], "largo": [-14500, 500, 3200], "ushi": [-9900, 32, 4420]},
- "giocatore": {"tipo": "p47", "parte": "usa", "ruolo": "caccia", "carico": "bombe_250_250", "pos": [-4980, 610, 3552], "rotta": 260, "velocita": 112, "manetta": 0.8},
+ "giocatore": {"tipo": "p47", "parte": "usa", "ruolo": "caccia", "carico": "bombe_500_500", "pos": [-4980, 610, 3552], "rotta": 260, "velocita": 112, "manetta": 0.8},
  "gruppi": [
-  {"id": "capo", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false, "carico": "bombe_250_250", "accanto": {"a": "giocatore", "scarto": [800, -70, 250]}, "compito": {"tipo": "rotta", "punti": [[-9500, 860, 4350]], "poi": "avanti"}},
-  {"id": "due", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false, "carico": "bombe_250_250", "accanto": {"a": "giocatore", "scarto": [18, -34, -5]}, "compito": {"tipo": "rotta", "punti": [[-9300, 700, 4500]], "poi": "avanti"}},
-  {"id": "quattro", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "obbedisce": false, "carico": "bombe_250_250", "accanto": {"a": "giocatore", "scarto": [-42, 40, 8]}, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-90, 75, 20]}},
+  {"id": "capo", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false, "carico": "bombe_500_500", "accanto": {"a": "giocatore", "scarto": [800, -70, 250]}, "compito": {"tipo": "rotta", "punti": [[-9500, 860, 4350]], "poi": "avanti"}},
+  {"id": "due", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false, "carico": "bombe_500_500", "accanto": {"a": "giocatore", "scarto": [18, -34, -5]}, "compito": {"tipo": "rotta", "punti": [[-9300, 700, 4500]], "poi": "avanti"}},
+  {"id": "quattro", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "obbedisce": false, "carico": "bombe_500_500", "accanto": {"a": "giocatore", "scarto": [-42, 40, 8]}, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-90, 75, 20]}},
   {"id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "novellino", "in_attesa": true, "pos": [-9350, 40, 5162], "rotta": 260, "velocita": 50, "compito": {"tipo": "rotta", "punti": [[-10700, 110, 5400], [-12200, 320, 5000], [-11500, 480, 3600]], "poi": "gira"}},
   {"id": "terzo", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "in_attesa": true, "accanto": {"a": "giocatore", "scarto": [-800, 280, 260]}, "velocita": 165, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "duello"}}
  ],

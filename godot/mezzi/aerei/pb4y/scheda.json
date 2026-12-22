@@ -12,11 +12,11 @@
   [
    -16.77,
    -1.974,
-   -8.315
+   -8.314
   ],
   [
    16.77,
-   3.005,
+   3.007,
    13.375
   ]
  ],
@@ -26,7 +26,7 @@
  "licenza": "cc0",
  "tettuccio": "trasparente",
  "due_derive": true,
- "uso": "giocatore (op7-s1, fotografie di Truk) e bombardiere alleato da scortare (operazione 6)",
+ "uso": "bombardiere alleato da scortare (op6-m1); ha anche la cabina",
  "lontano_da": 425,
  "elica_raggio": 1.765,
  "elica_pale": 3,
@@ -34,7 +34,7 @@
   "coda": [[0.84, 2.54, 11.64]],
   "muso": [[0.0, 1.79, -3.11]],
   "ala": [[10.9, 2.14, 1.45]],
-  "dorso": [[0.84, 2.73, 0.79]],
+  "dorso": [[0.84, 2.73, 0.8]],
   "occhi": [
    [
     -0.43,
@@ -141,12 +141,12 @@
  "da_rifare": [
   "Manca l'equipaggio oltre al pilota.",
   "La cabina è quella del B-25 dello stesso autore, allargata: disposizione degli strumenti non quella vera.",
-  "Il vano bombe è chiuso: qui porta macchine fotografiche."
+  "Il vano bombe è chiuso.",
+  "La torretta nel muso è di aerei più tardi: nel febbraio 1943 il muso era di vetro, con le mitragliatrici a mano [DA VERIFICARE su una foto della VB-101]."
  ],
  "fonti": {
   "misure": "Apertura 110 piedi (33,53 m), lunghezza 67 piedi e 3 pollici (20,5 m): mcara.us e l'originale",
-  "torretta": "I due aerei della VMD-254 su Truk avevano la torretta nel muso: Naval History, febbraio 1999, «Photo Mission: Truk»",
-  "livrea": "Schema a tre toni della Marina dal 1 febbraio 1943: NHHC, cronologia dell'aviazione navale. Numeri della VMD-254 [DA VERIFICARE]"
+  "livrea": "Pacific Wrecks, PB4Y-1 31948 della VB-101 (perso il 5 marzo 1943): verde oliva sopra, grigio sotto, mai ridipinto dalla Marina; sui fianchi 51-P-11. Tinte prese dalle altre schede del gioco"
  },
  "materiali": [
   "vernice",
@@ -154,7 +154,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 57089,
+  "vicino": 39822,
   "lontano": 2899
  },
  "texture_px": 4096,
