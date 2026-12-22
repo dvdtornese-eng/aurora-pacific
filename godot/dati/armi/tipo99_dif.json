@@ -1,0 +1,19 @@
+{
+ "id": "tipo99_dif",
+ "nome": "Type 99 da 20 mm in torretta",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 600.0,
+ "massa": 0.128,
+ "cadenza_vera": 500,
+ "veri_per_colpo": 2,
+ "cadenza_simulata": 250.0,
+ "dispersione": 0.02,
+ "energia": 23040,
+ "danno": 14.0,
+ "p_incendio": 0.09,
+ "penetrazione": 12.0,
+ "resistenza": 0.0012,
+ "raggio_scoppio": 0.8,
+ "vita": 2.2,
+ "tracciante_ogni": 1
+}

@@ -14,7 +14,7 @@ PASSO = 0.02      # s fra due misure del volume
 AL_SECONDO = 2.7  # parole al secondo in radio: è il passo con cui la prova a secco della campagna conta i tempi
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
-DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah'},
+DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn'},
          'it': {'Midway': 'Mìduei', 'Wheeler': 'Uìler', 'Haleiwa': 'Aleìva', 'Wake': 'Uèic'}}
 
 a = argparse.ArgumentParser()

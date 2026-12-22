@@ -96,6 +96,7 @@ func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op1-m1", [&"d3a", &"p40", &"p40", &"d3a", &"p40"], 14)
 	_soggetti(&"op1-m2", [&"f4f", &"hayate", &"f4f", &"f4f", &"f4f"], 5)
 	_soggetti(&"op1-m3", [&"sbd", &"sbd", &"sbd", &"sbd"], 7)
+	_soggetti(&"op1-m4", [&"lexington", &"f4f", &"g4m", &"f4f", &"f4f"], 16)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
 	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
@@ -182,6 +183,29 @@ func prova_partenze_di_roi() -> void:
 	verifica(avanti.dot(Campagna.verso(sole.y)) < -0.8, "all'inizio il sole sta alle spalle")
 	for b: Dictionary in m["bersagli"]:
 		verifica(Vector2(b["pos"][0], b["pos"][1]).length() < 1700.0, "%s sta su Roi o su Namur" % b["id"])
+
+
+## op1-m4: i primi vengono da sotto il sole vero di quel pomeriggio, i secondi dal lato opposto; in mezzo c'è la nave
+func prova_partenze_della_lexington() -> void:
+	var m: Dictionary = Campagna.missione(&"op1-m4")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var nave: Vector3 = Campagna.partenza(m, &"lexington")
+	var primi: Vector3 = Campagna.partenza(m, &"bettya")
+	var secondi: Vector3 = Campagna.partenza(m, &"bettyb")
+	verifica((primi - io).slide(Vector3.UP).normalized().dot(avanti) > 0.99, "la prima formazione è davanti al muso")
+	verifica(io.y - primi.y > 400.0, "e il giocatore sta più in alto")
+	verifica((nave - io).dot(avanti) < 0.0, "la nave resta alle spalle: è quella da difendere")
+	verifica((nave - primi).normalized().dot(Campagna.verso(Campagna.rotta(m, &"bettya"))) > 0.95, "la prima formazione va verso la nave")
+	verifica((primi - nave).slide(Vector3.UP).normalized().dot((secondi - nave).slide(Vector3.UP).normalized()) < -0.8, "la seconda arriva dal lato opposto")
+	verifica(secondi.distance_to(primi) > 20000.0, "chi insegue i primi è lontano dai secondi")
+	var a: Dictionary = m["ambiente"]
+	var g: PackedStringArray = (a["data"] as String).split("-")
+	var sole: Vector2 = SoleVero.posizione(g[0].to_int(), g[1].to_int(), g[2].to_int(), a["ora"], a["fuso"], a["lat"], a["lon"])
+	verifica(sole.x > 15.0 and sole.x < 35.0, "il sole è basso ma non tramonta (%.1f gradi)" % sole.x)
+	verifica(avanti.dot(Campagna.verso(sole.y)) > 0.97, "«proprio sotto il sole» è vero: il sole sta davanti al muso (%.1f gradi)" % sole.y)
+	for b: Dictionary in m["gruppi"]:
+		verifica(b["parte"] == "usa" or b["ruolo"] == "bombardiere", "nessun caccia giapponese: quel giorno non c'era scorta")
 
 
 ## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti

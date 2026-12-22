@@ -351,6 +351,13 @@
      "ente": "NHHC",
      "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/b/building-the-navys-bases/buidling-navys-bases-vol-2-chapter-26.html",
      "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "The CXAM Goes to War, cap. 6 di Radar and the Fighter Directors",
+     "ente": "Engineering and Technology History Wiki",
+     "url": "https://ethw.org/The_CXAM_Goes_to_War_-_Chapter_6_of_Radar_and_the_Fighter_Directors",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -365,7 +372,8 @@
     "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero).",
     "op1-m2: forma dell'atollo e posto della spiaggia dove scese Elrod; vento e nubi dell'11 dicembre (le fonti dicono solo mare grosso e vento forte la sera prima); dove stavano i fusti sul Kongo Maru e i siluri sul Tenryu.",
     "op1-m2: fuso orario di Wake nel dicembre 1941 (qui +11: il sole sorge verso le 6:20, i Wildcat decollano al buio e alle 7 la luce è bassa).",
-    "op1-m3: posto di hangar, radio, deposito e contraerea su Roi nel febbraio 1942 (qui: hangar a est delle piste, radio su Namur, il resto scelto per il gioco); quanto era fitta la foschia; fuso orario (qui +12: il sole sorge verso le 7:12 al livello del mare, e i rapporti vedono la punta del sole poco prima, da 15.000 piedi)."
+    "op1-m3: posto di hangar, radio, deposito e contraerea su Roi nel febbraio 1942 (qui: hangar a est delle piste, radio su Namur, il resto scelto per il gioco); quanto era fitta la foschia; fuso orario (qui +12: il sole sorge verso le 7:12 al livello del mare, e i rapporti vedono la punta del sole poco prima, da 15.000 piedi).",
+    "op1-m4: posizione esatta della Lexington alle 16:40 (qui 2,8 S 157,5 E, ricavata da distanza e direzione di Rabaul), fuso orario (qui +11), vento, posto delle navi di scorta; se l'altro pilota di riserva rimase in formazione dopo l'inceppamento."
    ],
    "discordanze": [
     "Caccia decollati a Pearl Harbor: af.mil dice sei aerei; il museo dell'Esercito (F18) parla di cinque piloti; il museo USAF racconta quattro P-36 decollati da Wheeler, che sommati ai soli Welch e Taylor e al pilota di Bellows superano sei. army.mil riporta 25 missioni di volo dell'Army nella giornata. I numeri non vanno detti in gioco.",
@@ -789,106 +797,149 @@
     {
      "id": "op1-m4",
      "ruolo": "finale",
-     "titolo_it": "I bimotori su Lexington",
+     "titolo_it": "I bimotori sulla Lexington",
      "titolo_en": "LEXINGTON UNDER ATTACK",
      "data": "1942-02-20",
-     "ora": "circa 16:30-17:10 (vedi discordanze)",
-     "luogo": "Mar dei Coralli/Salomone, al largo di Bougainville, a nord-est di Rabaul",
+     "ora": "16:40 circa (il primo contatto radar è alle 15:42 secondo F10b, alle 16:11 secondo F12; la seconda formazione alle 17:00)",
+     "luogo": "Al largo di Bougainville, a nord-est di Rabaul",
      "tipo": "difesa_flotta",
      "tipo2": "intercettazione",
      "aereo": "f4f",
      "reparto": "VF-3 della USS Lexington (gregario immaginario)",
      "carico": "nessuno",
-     "gesto_unico": "Lasciare la prima formazione a metà e correre dal lato opposto, dove arriva la seconda.",
+     "gesto_unico": "Disobbedire: lasciare l'ala del capo, che insegue chi scappa, e tornare da solo sull'altro lato della flotta, dove arriva la seconda formazione.",
      "storicita": "ispirata",
-     "briefing_it": "Il radar ha contatti in avvicinamento: bombardieri bimotori, senza scorta. Volano bene e sono armati anche in coda. Sali sopra di loro con la tua sezione e attacca in passate veloci. Nessuno deve arrivare a sganciare sulla Lexington. Restate in coppia e non fermatevi dietro le loro code.",
-     "obiettivo": "Fermare i bombardieri prima che colpiscano la portaerei.",
+     "briefing_it": "Il radar vede una grossa formazione, da ovest. Bombardieri, senza scorta. Non aspettatevi che scappino: vengono dritti e non deviano mai. Colpiteli dall'alto e di lato. In coda hanno un cannone. Se bucano il ponte della Lexington, stasera non abbiamo dove atterrare. Due, tu resti sulla mia ala. Qualunque cosa succeda.",
+     "obiettivo": "Non lasciare che buchino il ponte della Lexington",
      "stelle": [
-      "Nessuna bomba o aereo a segno sulla Lexington",
-      "Abbattere 4 bombardieri"
+      "Nemmeno un colpo sulla Lexington",
+      "Attacca di lato: mai fermo in coda a un bombardiere"
      ],
      "svolgimento": [
-      "0:00 salita con la sezione verso il contatto",
-      "1:00 prima formazione avvistata",
-      "2:00 passate dall'alto sulla formazione",
-      "4:00 checkpoint: bombe sulle navi, superstiti in fuga",
-      "4:30 seconda formazione da un altro lato, pochi caccia in posizione",
-      "6:00 rientro a tutta velocità e inseguimento degli ultimi"
+      "0:00 a 4.000 metri, con il sole basso davanti: nove bimotori in formazione serrata, senza scorta",
+      "0:28 passate dall'alto e di lato; il Tre si mette in coda a uno e il cannone lo prende",
+      "2:15 i superstiti sganciano lontano e scappano: il capo li insegue e ti vuole con sé",
+      "2:27 punto di ripresa: seconda formazione da nord-est, sul lato vuoto; il controllo chiede chi può tornare",
+      "3:10 da solo sopra la flotta, con i mitraglieri della nave che quasi ti sparano",
+      "3:50 due Wildcat contro otto, uno con le armi inceppate: lui a destra, tu a sinistra",
+      "5:20 punto di ripresa: il capofila, senza un motore, vira e punta la nave",
+      "5:45 fermato o no: il ponte dice chi può atterrare"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "5:20",
      "obiettivi_dinamici": [
       {
-       "se": "un bombardiere danneggiato punta la portaerei",
-       "allora": "diventa il bersaglio prioritario detto per radio"
+       "se": "il radar vede la seconda formazione sul lato opposto",
+       "allora": "il capo vuole la sua ala accanto, il controllo cerca qualcuno che torni: chi resta con il capo trova il ponte bucato"
       },
       {
-       "se": "il giocatore resta in coda a un G4M",
-       "allora": "il mitragliere di coda lo colpisce e la radio consiglia la passata laterale"
+       "se": "il capofila, senza un motore, punta la portaerei",
+       "allora": "va fermato di lato, in fretta, perché in coda sparano ancora; se arriva vale due bombe"
+      },
+      {
+       "se": "il giocatore si ferma in coda a un bombardiere",
+       "allora": "il cannone di coda lo colpisce e il capo grida di attaccare di lato; la terza stella è persa"
       }
      ],
-     "durata_min": 8,
-     "meteo": "pomeriggio, nubi da 850 a 7.500 metri con ampie schiarite, mare poco mosso, luce calda",
+     "durata_min": 6,
+     "meteo": "tardo pomeriggio, sole basso a ovest, nubi da 850 a 7.500 metri con ampie schiarite, mare poco mosso",
      "nemici": [
-      "g3m (G4M Betty) in due formazioni"
+      "17 bombardieri G4M in due formazioni, 9 e 8 (modello g3m)"
      ],
      "alleati": [
-      "F4F della VF-3",
-      "portaerei USA 1942",
-      "incrociatori",
-      "cacciatorpediniere"
+      "8 F4F della VF-3, giocatore compreso, due dei quali tenuti sopra la nave",
+      "portaerei Lexington (per ora il modello Yorktown)",
+      "incrociatori Minneapolis e Indianapolis",
+      "cacciatorpediniere Clark e Bagley"
      ],
      "documentato": [
       {
-       "fatto": "La Task Force della Lexington puntava su Rabaul; scoperta, viene attaccata da bombardieri bimotori in due ondate.",
+       "fatto": "La squadra della Lexington puntava su Rabaul; scoperta da idrovolanti a largo raggio, viene attaccata da bombardieri bimotori in due formazioni, senza caccia di scorta.",
        "fonti": [
         "F10b",
-        "F9"
-       ]
-      },
-      {
-       "fatto": "Il 4° gruppo aereo giapponese lancia 17 bombardieri G4M da Rabaul, divisi in due formazioni di 9 e 8.",
-       "fonti": [
-        "F11",
+        "F9",
         "F12"
        ]
       },
       {
-       "fatto": "Edward O'Hare affronta da solo la seconda formazione; al tempo gli furono riconosciute cinque vittorie e la Medal of Honor.",
+       "fatto": "Il 4° gruppo aereo giapponese lancia 17 G4M. Il maltempo li divide: nove trovano la nave per primi, da ovest; otto arrivano una ventina di minuti dopo, dal lato opposto.",
+       "fonti": [
+        "F11",
+        "F12",
+        "F37"
+       ]
+      },
+      {
+       "fatto": "Il radar della Lexington dà direzione e distanza, non la quota: a guidare i caccia per radio è un ufficiale seduto davanti allo schermo.",
+       "fonti": [
+        "F12",
+        "F37"
+       ]
+      },
+      {
+       "fatto": "I Wildcat abbattono cinque aerei della prima formazione prima dello sgancio; gli altri quattro lasciano cadere le bombe a 3.000 iarde dalla nave.",
+       "fonti": [
+        "F10b"
+       ]
+      },
+      {
+       "fatto": "Quasi tutti i caccia inseguono i superstiti verso ovest. Contro la seconda formazione ne restano due, e a uno si inceppano subito le armi: Edward O'Hare attacca da solo, dal lato destro.",
+       "fonti": [
+        "F10b",
+        "F12",
+        "F13"
+       ]
+      },
+      {
+       "fatto": "A O'Hare furono riconosciute cinque vittorie e la Medal of Honor; studi successivi gliene attribuiscono tre. Dei 17 bombardieri ne tornarono due.",
        "fonti": [
         "F13",
-        "F9"
-       ]
-      },
-      {
-       "fatto": "Studi successivi gli attribuiscono tre bombardieri abbattuti; i giapponesi ne persero in tutto 15 su 17.",
-       "fonti": [
         "F11",
         "F12"
        ]
       },
       {
-       "fatto": "Gli americani persero due caccia e un pilota.",
+       "fatto": "Le bombe della seconda formazione cadono a poppa, la più vicina a 100 piedi.",
        "fonti": [
+        "F10b",
+        "F12"
+       ]
+      },
+      {
+       "fatto": "Il bombardiere del comandante, senza un motore, cerca di schiantarsi sulla Lexington e cade in mare a circa 1.500 iarde dalla prua.",
+       "fonti": [
+        "F10b",
         "F11",
+        "F12"
+       ]
+      },
+      {
+       "fatto": "I due Wildcat perduti attaccavano dritti da dietro: li prese il cannone da 20 mm in coda. Un pilota si salvò con il paracadute, uno morì.",
+       "fonti": [
         "F12"
        ]
       }
      ],
      "inventato": [
-      "Il gregario del giocatore non esiste e combatte contro la prima formazione; non prende il posto di O'Hare.",
-      "Dell'azione di O'Hare il giocatore sente solo la radio anonima e vede il finale da lontano.",
-      "Quote, rotte e numero di caccia in volo sono semplificati."
+      "Il giocatore, il suo capo, il Tre e tutte le parole alla radio. Il giocatore non prende il posto di O'Hare: arriva ad aiutare, dal lato sinistro.",
+      "Che uno dei caccia all'inseguimento sia tornato indietro in tempo: quel giorno non ci riuscì nessuno.",
+      "Che il pilota con le armi inceppate sia rimasto apposta per fare numero.",
+      "Che il Tre sia insieme il pilota salvato e quello che attacca da dietro all'inizio: i due Wildcat caddero più tardi, inseguendo.",
+      "Distanze e tempi accorciati, posto delle navi, vento zero. Nel gioco le bombe possono colpire la nave: quel giorno nessuna ci riuscì."
      ],
-     "debriefing_it": "Nessuna bomba colpì la Lexington. Il 4° gruppo aereo giapponese perse 15 bombardieri su 17. O'Hare affrontò quasi da solo la seconda formazione: allora gli furono riconosciuti cinque abbattimenti, gli studi successivi ne indicano tre. Poi la squadra americana rinunciò al raid su Rabaul.",
+     "debriefing_it": "Nessuna bomba colpì la Lexington, e di 17 bombardieri ne tornarono due. Quasi tutti i caccia inseguivano la prima formazione quando la seconda arrivò dal lato opposto. Edward O'Hare l'affrontò quasi da solo: gliene riconobbero cinque, gli studi successivi dicono tre. I due Wildcat perduti avevano attaccato da dietro: un pilota si salvò, l'altro no.",
      "riusa": [
       "incursioni di bombardieri in formazione",
-      "difesa flotta",
+      "difesa della flotta",
       "gregari",
-      "mitragliere di coda"
+      "contraerea delle navi"
      ],
      "nuovo": [
-      "modello F4F",
-      "radio con annunci radar"
+      "modello F4F (per ora F6F)",
+      "cannone di coda dei G4M che colpisce chi resta dietro",
+      "bombe in quota su una nave che vira",
+      "un bombardiere in fiamme che va a schiantarsi",
+      "danni visibili sul ponte della portaerei",
+      "modello Lexington, con il suo fumaiolo enorme"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op1-m3"
