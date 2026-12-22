@@ -6853,11 +6853,39 @@
      "ente": "USNI, Naval History",
      "url": "https://www.usni.org/magazines/naval-history-magazine/2013/july/north-guadalcanal",
      "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Magic and Lightning (marzo 2006)",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/article/0306yamamoto",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Death by P-38",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/death-by-p-38",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Killing Yamamoto: Operation Vengeance from Roger Ames' Cockpit",
+     "ente": "Warfare History Network",
+     "url": "https://warfarehistorynetwork.com/article/killing-yamamoto-operation-vengeance-from-roger-ames-cockpit",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "The Oregonian who changed history",
+     "ente": "Portland Tribune",
+     "url": "https://portlandtribune.com/2023/04/17/the-oregonian-who-changed-history-the-downing-of-admiral-isoroku-yamamoto",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Ora dei voli del 14 febbraio 1943, meteo di quasi tutte le missioni.",
-    "Ora di decollo dei P-38 il 18 aprile da Guadalcanal (circa 07:25 secondo la memoria comune, non letta).",
+    "Ora di decollo dei P-38 il 18 aprile da Guadalcanal: le fonti lette dicono 07:10 o 07:25.",
     "Ora dell'attacco del 7 aprile e reparto degli Zero di scorta.",
     "Ora esatta del raid del 2 novembre (nella missione le 13:30), tempo atmosferico, e quali navi da guerra erano in moto nel porto.",
     "Vila (Kolombangara): nessuna fonte aperta utile, quindi scelta Munda.",
@@ -7097,47 +7125,52 @@
      "titolo_en": "OVER BOUGAINVILLE",
      "data": "1943-04-18",
      "ora": "circa 09:34 locali",
-     "luogo": "costa sud-ovest di Bougainville",
+     "luogo": "Costa sud-ovest di Bougainville",
      "tipo": "intercettazione",
      "tipo2": "combattimento",
      "aereo": "p38",
      "reparto": "339th Fighter Squadron, USAAF (gruppo di copertura)",
      "carico": "nessuno",
-     "gesto_unico": "Volare sotto i trenta metri in silenzio radio, seguendo solo bussola e orologio.",
+     "gesto_unico": "Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata.",
      "storicita": "documentata",
-     "briefing_it": "Voleremo bassi sul mare, in silenzio radio, seguendo bussola e orologio. Intercetteremo due bombardieri con un alto ufficiale nemico e sei caccia di scorta. Tu sei nella copertura: sali, tieni il cielo pulito e proteggi i quattro che attaccano. Non lasciare il tuo posto. Di questa missione non parlerai.",
-     "obiettivo": "Proteggi i quattro P-38 d'attacco finché non si sganciano.",
+     "briefing_it": "Stamattina un ammiraglio atterra a Ballale. Sappiamo il minuto. Facciamo il giro largo, a pelo d'acqua, radio muta. Quando batto le ali, viri con me. Quattro dei nostri vanno sul suo bombardiere. Io e te gli leviamo di dosso gli Zero. E nessuno mi chieda come lo sappiamo.",
+     "obiettivo": "Riporta a casa almeno tre dei quattro aerei d'attacco",
      "stelle": [
-      "Nessun P-38 del gruppo d'attacco abbattuto",
-      "Resta sotto i 30 metri fino all'avvistamento"
+      "Tornano tutti e quattro",
+      "Nessuno vi ha visti arrivare"
      ],
      "svolgimento": [
-      "0:00 volo radente sul mare, silenzio radio",
-      "1:30 avvistamento puntuale, serbatoi sganciati, la copertura sale",
-      "2:30 la scorta Zero si butta sul gruppo d'attacco",
-      "4:00 checkpoint: i bombardieri sono stati colpiti, la radio lo dice in modo asciutto",
-      "4:30 caccia in salita dai campi vicini",
-      "6:00 rientro, coprire gli ultimi"
+      "0:00 a pelo d'acqua dietro al capo, in silenzio radio: si contano gli squali",
+      "0:23 il capo batte le ali e vira; si vira con lui",
+      "0:51 ancora le ali: si gira verso la costa",
+      "1:40 avvistati alle ore undici, in alto; via i serbatoi, la sezione d'attacco va, a due aerei il serbatoio non si stacca",
+      "1:50 gli Zero di scorta scendono sui due d'attacco: si sale incontro a loro",
+      "2:45 il primo bombardiere cade nella giungla",
+      "3:15 il secondo cade in mare",
+      "3:20 punto di ripresa: polvere su Kahili, tutti a casa; tre Zero inseguono i due rimasti indietro",
+      "4:50 al largo, a decidere che cosa raccontare"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:25",
      "obiettivi_dinamici": [
       {
-       "se": "uno Zero si mette in coda a un P-38 d'attacco",
-       "allora": "priorità assoluta, la radio dà direzione e quota"
+       "se": "gli Zero di scorta scendono sui due P-38 d'attacco",
+       "allora": "salire incontro agli Zero e tenerglieli lontani finché i bombardieri non sono caduti"
       },
       {
-       "se": "un P-38 resta indietro",
-       "allora": "scortarlo fino al mare aperto"
+       "se": "due P-38 restano indietro, uno con il serbatoio attaccato",
+       "allora": "scortarli fino al mare aperto mentre salgono tre Zero da Kahili"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 5.4,
      "meteo": "mattino limpido, mare calmo [non verificato]",
      "nemici": [
-      "a6m",
-      "g3m (G4M, attaccati dal gruppo d'attacco)"
+      "6 A6M di scorta",
+      "2 G4M (li attacca la sezione d'attacco)",
+      "3 A6M da Kahili"
      ],
      "alleati": [
-      "p38"
+      "il capo e il gregario del giocatore",
+      "4 P-38 d'attacco, due dei quali con il serbatoio che non si stacca"
      ],
      "documentato": [
       {
@@ -7167,21 +7200,58 @@
         "F12",
         "F13"
        ]
+      },
+      {
+       "fatto": "Volarono a pelo d'acqua per più di due ore, in silenzio radio, con bussola e orologio; il capo batteva le ali per annunciare le virate.",
+       "fonti": [
+        "F13",
+        "F27"
+       ]
+      },
+      {
+       "fatto": "In cabina faceva molto caldo; per restare svegli qualcuno contava gli squali: uno arrivò a 48. Un P-38 sfiorò l'acqua con le eliche.",
+       "fonti": [
+        "F28",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Il primo a vedere i giapponesi li annunciò alle ore undici, in alto; ci si aspettava un bombardiere solo, erano due.",
+       "fonti": [
+        "F26"
+       ]
+      },
+      {
+       "fatto": "A uno dei quattro d'attacco non si staccò il serbatoio e il suo gregario restò con lui: all'inizio attaccarono in due.",
+       "fonti": [
+        "F13",
+        "F26"
+       ]
+      },
+      {
+       "fatto": "La morte dell'ammiraglio fu annunciata dal Giappone il 21 maggio.",
+       "fonti": [
+        "F12",
+        "F13"
+       ]
       }
      ],
      "inventato": [
-      "Il giocatore è un pilota immaginario della copertura: non spara al bombardiere dell'ammiraglio.",
-      "Il combattimento della copertura con la scorta e con caccia in salita da Kahili è composto da noi.",
-      "Nessun volto e nessuna scena della caduta."
+      "Il giocatore è un pilota immaginario della copertura: non spara ai bombardieri.",
+      "Il combattimento della copertura con la scorta e con gli Zero in salita da Kahili: nella realtà la copertura salì in alto e quasi non combatté.",
+      "Le rotte sono quelle vere solo nel disegno: l'ultimo tratto dura un minuto e mezzo invece di mezz'ora, e il capo gira a destra per la costa.",
+      "I nomi in codice, le parole dei piloti e la battuta finale.",
+      "Il secondo bombardiere cade in mare davanti a Bougainville, più vicino di dov'è davvero."
      ],
-     "debriefing_it": "I due bombardieri furono abbattuti e l'ammiraglio Yamamoto morì. Un pilota di P-38 non rientrò. Chi avesse abbattuto l'aereo dell'ammiraglio fu discusso per decenni: ufficialmente il merito resta diviso a metà fra Rex Barber e Thomas Lanphier. Per la marina giapponese fu un colpo duro.",
+     "debriefing_it": "I due bombardieri furono abbattuti e l'ammiraglio Yamamoto morì. Un pilota di P-38, Raymond Hine, non rientrò. Chi avesse abbattuto l'aereo dell'ammiraglio fu discusso per decenni: ufficialmente il merito è diviso fra Rex Barber e Thomas Lanphier. Per la marina giapponese fu un colpo duro.",
      "riusa": [
-      "ricognitore e bombardieri da intercettare",
-      "gregari"
+      "bombardieri con la scorta",
+      "gregari",
+      "aerei che vanno accompagnati"
      ],
      "nuovo": [
-      "volo radente con silenzio radio",
-      "volo con bussola e tempo"
+      "volo a pelo d'acqua in silenzio radio",
+      "virate annunciate dal capo con le ali"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op6-m1"

@@ -123,6 +123,18 @@ const GUASTI = { 'op1-m1': {
   'l\'idrovolante regge tutto': m => { innesco(m, 'kf_perso').se.di[0].almeno = 9000; },
   'gli Zero non arrivano mai': m => { innesco(m, 'arrivano').se.di[1].secondi = 900; },
   'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
+}, 'op6-m2': {
+  'nessuno segue il capo, e la terza stella arriva lo stesso': m => { m.obiettivi.find(o => o.id === 'basso').riesce.di.pop(); },
+  'si può volare alti senza che nessuno lo dica': m => { innesco(m, 'troppo_alto').se.di[1].sopra_m = 900; },
+  'il capo vira senza battere le ali': m => { innesco(m, 'ali_1').allora[0].gesto = 'saluto'; },
+  'chi guarda e basta non perde nessuno': m => { innesco(m, 'uno_preso').se.di[0].secondi = 900; innesco(m, 'due_presi').se.di[0].secondi = 900; },
+  'gli Zero non mollano mai': m => { innesco(m, 'liberi').se.di[0].secondi = 900; },
+  'i bombardieri arrivano a Ballale': m => { innesco(m, 'primo_giu').se.di[0].secondi = 900; },
+  'da Kahili non si alza nessuno': m => { innesco(m, 'secondo_giu').allora = innesco(m, 'secondo_giu').allora.filter(a => a.tipo !== 'entra'); },
+  'basta un aereo d\'attacco che torna': m => { m.obiettivi[0].fallisce.al_massimo = 0; m.obiettivi[0].riesce.di[1].almeno = 1; },
+  'si ordina a chi attacca': m => { delete gruppo(m, 'attacco').obbedisce; },
+  'gesto in una missione del formato 4': m => { m.formato = 4; },
+  'camera sott\'acqua': (m, t, f) => { f.inquadrature[0].da = [34, -40, -60]; },
 }, 'op6-g2': {
   'chi viene colpito sgancia dritto lo stesso': m => { for (const x of 'abc') innesco(m, 'storti_' + x).se.di[3].al_massimo = 0.1; },
   'due bombe larghe bastano a perdere': m => { m.navi[0].resiste = 1; },

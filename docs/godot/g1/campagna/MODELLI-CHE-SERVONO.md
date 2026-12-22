@@ -20,8 +20,8 @@
 | Incrociatore pesante giapponese |  | `op2-g1`, `op2-m3`, `op2-s1`, `op4-s2`, `op6-g2` |  | manca; il Fubuki può farne le veci solo da lontano | quattro intorno alla Shoho in op2-m3: classi Aoba e Furutaka, 185 metri, tre torri doppie, due fumaioli diversi |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op2-s1`, `op3-m2`, `op3-s1`, `op4-s2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g2`, `op4-s1`, `op7-m4` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
+| G4M Betty |  | `op1-m4`, `op2-s2`, `op6-m2`, `op7-m1` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | Portaerei classe Lexington |  | `op1-m4`, `op2-g2`, `op2-m4`, `op2-s2` |  | manca | il suo fumaiolo enorme si riconosce da lontano |
-| G4M Betty |  | `op1-m4`, `op2-s2`, `op7-m1` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | A5M Claude |  | `op1-m3`, `op2-g1`, `op2-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
 | Portaerei Enterprise |  | `op1-s2`, `op4-m1`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero 6 sul ponte |
@@ -76,6 +76,7 @@
 | `op4-s1` | nessuno | guadalcanal |
 | `op4-s2` | nessuno | mare |
 | `op6-g2` | nessuno | rabaul |
+| `op6-m2` | nessuno | buin |
 | `op7-g2` | nessuno | truk |
 | `op7-m1` | nessuno | mare |
 | `op7-m3` | nessuno | roi |
