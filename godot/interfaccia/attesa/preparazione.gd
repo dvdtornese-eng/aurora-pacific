@@ -32,6 +32,7 @@ var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volt
 var frazione: float = 0.0
 
 var _provvisorie: Array[Resource] = []   ## scene e modelli già letti: servono finché non si vede il menu, poi se ne vanno con l'attesa
+var _visti: Dictionary[Material, bool] = {}   ## i materiali di cui si è già messo via lo shader
 var _profilo: ProfiloGrafico
 var _missione: Dictionary = {}
 var _partita: Partita
@@ -211,11 +212,12 @@ func esegui(limite: float = 0.0) -> void:
 			await get_tree().process_frame
 		if not is_inside_tree():
 			return
+		if p["gruppo"] != &"carica":   # a ogni passo: aerei dell'hangar e volti si danno il cambio, alla fine ne resterebbe uno solo
+			_raccogli_tutto()
 		tempi[p["chiave"]] = (Time.get_ticks_usec() - da) / 1000.0
 		fatto += peso
 		frazione = fatto / totale
 		avanzata.emit(frazione, p["gruppo"])
-	_raccogli_tutto()
 	for v: SubViewport in _viste.values():
 		v.queue_free()
 	_viste.clear()
@@ -404,12 +406,11 @@ func _fumo_e_traccianti() -> void:
 
 ## i materiali disegnati nelle viste: con loro restano vivi gli shader che Godot scrive da sé (StandardMaterial3D, cielo…)
 func _raccogli_tutto() -> void:
-	var visti: Dictionary[Material, bool] = {}
 	for v: SubViewport in _viste.values():
 		for n: Node in v.find_children("*", "", true, false):
 			for m: Material in materiali_di(n):
-				if m != null and not visti.has(m):
-					visti[m] = true
+				if m != null and not _visti.has(m):
+					_visti[m] = true
 					var leggera: Resource = _senza_immagini(m)
 					if not tenute.has(leggera):
 						tenute.append(leggera)
@@ -424,6 +425,7 @@ static func _senza_immagini(m: Material) -> Resource:
 		var c: BaseMaterial3D = m.duplicate() as BaseMaterial3D
 		for i: int in BaseMaterial3D.TEXTURE_MAX:
 			c.set_texture(i, null)
+		c.get_rid()   # Godot scrive lo shader solo quando qualcuno usa il materiale: senza questa riga la copia non tiene vivo niente
 		return c
 	return m
 
@@ -439,6 +441,7 @@ static func materiali_di(n: Node) -> Array[Material]:
 		if maglia != null:
 			for i: int in maglia.get_surface_count():
 				r.append((n as MeshInstance3D).get_active_material(i))
+				r.append(maglia.surface_get_material(i))   # quello del modello, sotto il vestito: Godot prepara anche lui
 	elif n is MultiMeshInstance3D:
 		var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh
 		maglia = mm.mesh if mm != null else null
