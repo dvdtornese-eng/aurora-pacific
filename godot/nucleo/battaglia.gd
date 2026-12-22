@@ -124,6 +124,7 @@ func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso:
 	a.tipo = tipo_aereo
 	a.squadra = squadra_aereo
 	a.metti(p, verso, velocita)
+	a.secondi_carrello = SchedeVolo.scheda(tipo_aereo).carrello_s
 	Danni.prepara(a, sagome, armi)
 	_per_id[a.id] = a
 	_gruppo_di[a.id] = di
@@ -304,6 +305,7 @@ func passo(c: ComandiVolo) -> void:
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
+			a.muovi_carrello(DT)
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
 	for a: Aereo in aerei:
@@ -332,6 +334,7 @@ func _comandi(c: ComandiVolo) -> void:
 	m.freno = c.freno
 	m.freni_picchiata = c.freni_picchiata
 	m.flap = c.flap
+	m.carrello = c.carrello
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:

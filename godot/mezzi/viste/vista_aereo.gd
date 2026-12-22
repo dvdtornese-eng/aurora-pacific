@@ -90,9 +90,9 @@ func _anima(delta: float) -> void:
 	_gira(&"Timone", Vector3.UP, _angoli.z * TIMONE)
 	_gira(&"Flap_sx", Vector3.RIGHT, _angoli.w * FLAP)
 	_gira(&"Flap_dx", Vector3.RIGHT, _angoli.w * FLAP)
-	var giu: float = 1.0 if a.comandi.carrello else 0.0
+	var giu: float = 1.0 if a.comandi.carrello or a.secondi_carrello <= 0.0 else 0.0
 	if _carrello != giu:
-		_carrello = move_toward(_carrello, giu, delta / Aereo.SECONDI_CARRELLO)
+		_carrello = move_toward(_carrello, giu, delta / maxf(a.secondi_carrello, 0.1))
 		_mostra_carrello()
 	if _pilota != null:
 		_pilota.segui(a, delta)

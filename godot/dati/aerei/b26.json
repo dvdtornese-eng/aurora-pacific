@@ -3,6 +3,7 @@
  "nome": "Martin B-26B Marauder",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 15,
   "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con b25 [DA VERIFICARE]",
   "motori": 2,
   "massa_combattimento_kg": 14000,
