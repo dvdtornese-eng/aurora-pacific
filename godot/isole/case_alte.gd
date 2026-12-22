@@ -222,7 +222,7 @@ func case_della_cella(c: Vector2i, mezzo: Vector2, a_file: bool = false) -> Dict
 				while fila & (1 << b) == 0:
 					b -= 1
 				var p: Vector2 = primo + Vector2(k % colonne + (a + b) * 0.5, k / colonne) * passo
-				_metti(grandi, mezzo, centro + p.rotated(giro), giro, caso, caso.randf_range(0.86, 1.08), (b - a) * passo.x / 12.0 + 1.0)
+				_metti(grandi, mezzo, centro + p.rotated(giro), giro, caso, caso.randf_range(0.93, 1.04), (b - a) * passo.x / 12.0 + 1.0, b - a + 1)
 			continue
 		for k: int in colonne * int(forma[1]):
 			if posti & (1 << k) == 0:
@@ -255,15 +255,16 @@ func case_della_cella(c: Vector2i, mezzo: Vector2, a_file: bool = false) -> Dict
 	return {&"casa_grande": grandi, &"casa_piccola": piccole, &"capannone": capannoni, &"ciminiera": ciminiere}
 
 
-## `giro` in senso orario visto dall'alto, come le piste e gli isolati (x est, z sud); `lunga`: quante volte più lunga lungo il colmo
-func _metti(elenco: PackedFloat32Array, mezzo: Vector2, p: Vector2, giro: float, caso: RandomNumberGenerator, tono: float, lunga: float = 1.0) -> void:
+## `giro` in senso orario visto dall'alto, come le piste e gli isolati (x est, z sud); `lunga`: quante volte più lunga lungo il colmo,
+## `quante` case fa finta di essere (lo legge casa.gdshader)
+func _metti(elenco: PackedFloat32Array, mezzo: Vector2, p: Vector2, giro: float, caso: RandomNumberGenerator, tono: float, lunga: float = 1.0, quante: int = 1) -> void:
 	var largo: float = caso.randf_range(0.94, 1.08)
 	var alta: float = caso.randf_range(0.9, 1.14)
 	var c: float = cos(giro) * largo
 	var s: float = sin(giro) * largo
 	var calda: float = caso.randf_range(-0.04, 0.06)
 	elenco.append_array([c * lunga, 0.0, -s, p.x - mezzo.x, 0.0, alta, 0.0, float(_quota.call(p.x, p.y)) - 0.35, s * lunga, 0.0, c, p.y - mezzo.y,
-			TONO.r * tono * (1.0 + calda), TONO.g * tono, TONO.b * tono * (1.0 - calda), 1.0])
+			TONO.r * tono * (1.0 + calda), TONO.g * tono, TONO.b * tono * (1.0 - calda), float(quante)])
 
 
 func _fai_cella(c: Vector2i, intere: bool) -> Node3D:

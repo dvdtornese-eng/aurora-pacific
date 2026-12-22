@@ -51,6 +51,21 @@ I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.js
 
 La terra che nella realtà continua oltre la mappa finisce in una costa inventata, lontano dalla zona di gioco: è scritto in `da_verificare`.
 
+## Le case vere (Tokyo e Kanoya)
+
+`isole/case_alte.gd` (`CaseAlte`) mette attorno alla camera i modelli di `mezzi/citta/tokyo` (Meshy, CC0): Tokyo e Yokohama 949 mila case,
+paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltre il raggio resta la città dipinta sul terreno.
+
+- **Dove**: `isole/cuoci/case.py` legge le zone della mappa (città, officine, paesi, parchi, piste, acqua) e scrive `isole/dati/<id>/case.bin`,
+  un isolato per riga e un bit per casa, sulla stessa griglia di vie dipinta sul terreno (`giappone.py`, `ISOLATO`). Solo le case, in meno di
+  un minuto: `isole/cuoci/case.py tokyo` (o `kanoya`). Una mappa nuova le ha se il suo file dichiara `CASE` e `case()`.
+- **Come**: vicino il modello intero, poi la copia leggera casa per casa (nel .glb si chiama `<nome>_lontana` o `_lontano`), nei quartieri
+  lontani un tetto solo per ogni fila di quattro. Distanze per profilo in `SCELTE` (browser: 120 m, 220 m, 1.500 m).
+- **Peso nel browser**: al peggio 529 mila triangoli e 71 ordini di disegno tutto attorno alla camera, circa un terzo sullo schermo; i tetti stanno in
+  `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser le case non fanno ombra.
+- **Scarico**: pacchetto `citta-tokyo`, chiesto da `Pacchetti.della_missione` perché la mappa dichiara `case` nel suo json.
+- **Non ci sono ancora**: i palazzi in muratura del centro, attorno al palazzo imperiale, che restano dipinti.
+
 ## Che cosa è ricostruito `[DA VERIFICARE]`
 - **Guadalcanal**: Henderson è sull'asse della pista di oggi (rotta vera 68) con le misure del settembre 1942 (3.778 x 150 piedi); Fighter One a
   circa un miglio a est; piantagioni, praterie di kunai, strade del perimetro disegnate a mano. Fighter Two (fine 1942) non c'è.
@@ -73,6 +88,6 @@ La terra che nella realtà continua oltre la mappa finisce in una costa inventat
 - **Leyte**: Tacloban sulla penisola di Cataisan (quella di oggi, un poco più larga); Dulag, San Pablo, Buri e Bayug al loro posto con piste d'erba consumata, verso e misure da confermare; risaie verdi della stagione delle piogge, palmeti, villaggi e strade disegnati a mano.
 - **Munda**: la pista di fine luglio 1943 (1.000 m più un allungamento), Kokengolo e le tre cime di Bibilo rialzate a mano sul rilievo vero, radure e crateri dei bombardamenti (zona `crateri`), posto delle linee americane; la Nuova Georgia a est e Rendova a sud finiscono in una costa inventata.
 - **Kanoya**: due piste di cemento quasi parallele a Kanoya, due incrociate in terra a Kasanohara, due a V a Kushira, tutte con posto e verso da confermare; la costa di Kagoshima ha qualche terrapieno venuto dopo; campi di maggio (orzo maturo, patate dolci), boschi, paesi e strade disegnati a mano; a nord e a ovest il Kyushu finisce in una costa inventata.
-- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno dipinta con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m. Le case con il tetto in rilievo mancano: aspettano un modello.
+- **Tokyo**: la baia com'era prima dei terrapieni del dopoguerra (costa rifatta a mano da Chiba a Yokohama), città di legno (case vere vicino, dipinta lontano) con i viali, i parchi e i fossati del palazzo imperiale, Haneda del 1942; dieci piste con posto e verso da confermare; il Fuji sta 20 km più vicino del vero perché la mappa finisce prima, più stretto di un quinto ma alto 3.776 m. Le case con il tetto in rilievo mancano: aspettano un modello.
 - **Iwo Jima**: il Suribachi riportato a 169 m con il cratere aperto, sabbia nera a gradoni, tre campi in terra e cenere sull'altopiano, crateri e boschetti bruciati; la costa è quella di oggi, che si è alzata di qualche metro e allargata dal 1945.
 - **Tarawa**: Betio con il contorno del novembre 1943 (stretta, senza i terrapieni di oggi), il molo lungo, la pista di corallo e i crateri dello sbarramento; Bairiki, Bonriki e Buariki senza le strade rialzate venute dopo; la barriera è disegnata a mano. I bunker e le palizzate mancano: aspettano i modelli.

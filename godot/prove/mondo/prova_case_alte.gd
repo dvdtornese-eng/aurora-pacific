@@ -57,6 +57,34 @@ func prova_stanno_a_terra() -> void:
 		isole.queue_free()
 
 
+## i bersagli e i cannoni a terra delle missioni non finiscono in mezzo alle case (hangar e file di aerei sono larghi 30-40 m)
+func prova_bersagli_liberi() -> void:
+	var guardati: int = 0
+	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file))
+		var id: String = str((m.get("ambiente", {}) as Dictionary).get("mappa", ""))
+		if not FileAccess.file_exists("res://isole/dati/%s/case.bin" % id):
+			continue
+		var isole: Isole = _monta(id, "web")
+		var case: CaseAlte = _case(isole)
+		for b: Dictionary in (m.get("bersagli", []) as Array) + (m.get("contraerea", []) as Array):
+			if not b.get("pos") is Array:
+				continue
+			var p := Vector2(b["pos"][0], b["pos"][-1])
+			var minimo: float = 1e9
+			for z: int in range(-1, 2):
+				for x: int in range(-1, 2):
+					var c := Vector2i(floori(p.x / CaseAlte.CELLA) + x, floori(p.y / CaseAlte.CELLA) + z)
+					var qui: Dictionary[StringName, PackedFloat32Array] = case.case_della_cella(c, Vector2.ZERO)
+					for nome: StringName in qui:
+						for i: int in range(0, qui[nome].size(), 16):
+							minimo = minf(minimo, p.distance_to(Vector2(qui[nome][i + 3], qui[nome][i + 11])))
+			guardati += 1
+			verifica(minimo > 40.0, "%s: «%s» ha una casa a %.0f m" % [file, b.get("id", "?"), minimo])
+		isole.queue_free()
+	verifica(guardati > 0, "bersagli guardati %d" % guardati)
+
+
 ## una casa non entra in quella accanto, e a ripassarci sono le stesse
 func prova_una_accanto_all_altra() -> void:
 	var isole: Isole = _monta("tokyo", "web")

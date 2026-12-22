@@ -11,12 +11,15 @@ render_mode ambient_light_disabled;
 #include "res://isole/ombra.gdshaderinc"
 
 uniform sampler2D foto : source_color, filter_linear_mipmap;
+const float STACCO = 0.065;          // mezza distanza fra due case, in case
 uniform float sfuma = 1000.0;        // distanza alla quale la casa è sparita
 
 varying vec3 n_mondo;
 varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float ombra_nubi;
+varying float v_lungo;              // lungo la fila, in case: da 0 a quante ce ne sono
+varying float v_seme;
 #ifdef NEL_BROWSER
 varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
 #endif
@@ -29,10 +32,21 @@ void vertex() {
 	v_cielo = luce_cielo(n_mondo);
 	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
 	ombra_nubi = sole_tra_nuvole(base);
+	v_lungo = (VERTEX.x / 12.02 + 0.5) * COLOR.a;
+	v_seme = fract(base.x * 0.137 + base.z * 0.291);
 }
 
 void fragment() {
 	vec3 col = da_foto(texture(foto, UV).rgb) * COLOR.rgb;
+	if (COLOR.a > 1.5) {
+		// un tetto solo per più case (i quartieri lontani): uno stacco scuro fra l'una e l'altra e un tono per ciascuna, così non
+		// sembra una baracca lunga. Dove uno stacco è più stretto di un pixel ne resta solo la media
+		float largo = max(fwidth(v_lungo), 0.001);
+		float bordo = abs(v_lungo - clamp(round(v_lungo), 1.0, COLOR.a - 1.0));
+		float stacco = clamp((STACCO - bordo) / max(largo, 0.02) + 0.5, 0.0, 1.0) * min(4.0 * STACCO / largo, 1.0);
+		float quale = clamp(floor(v_lungo), 0.0, COLOR.a - 1.0);
+		col *= mix(0.78, 1.2, fract(v_seme + quale * 0.618)) * (1.0 - 0.72 * stacco);
+	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n_mondo), 0.0)).xyz);
 	ALBEDO = al_motore(col);
 	ROUGHNESS = 0.9;
