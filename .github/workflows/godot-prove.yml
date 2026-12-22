@@ -20,6 +20,10 @@ on:
         description: Anche iPhone e iPad simulati (sui Mac virtuali cade la loro scheda grafica)
         type: boolean
         default: false
+      missioni:
+        description: Con «browser», apre ognuna di queste missioni in volo col motore di Safari, su iPhone di lato e in piedi (op2-m1 op2-m2 …)
+        type: string
+        default: ''
 
 concurrency:
   group: godot-prove-${{ github.ref }}
@@ -53,7 +57,14 @@ jobs:
       # Si provano su un Mac fisico: prova-browser.mjs --motore aperto --formati iphone. Chromium in tre lavori: in uno solo durava 18 minuti.
       # programmi: quel lavoro raccoglie anche i programmi della scheda grafica per chi apre il gioco la prima volta
       - id: browser
+        env:
+          MISSIONI: ${{ inputs.missioni }}
         run: |
+          if [ -n "$MISSIONI" ]; then   # solo quelle missioni, quattro alla volta: WebKit senza scheda grafica ci mette un paio di minuti l'una
+            [[ "$MISSIONI" =~ ^[a-z0-9\ -]+$ ]] || { echo "missioni: solo id separati da spazi"; exit 1; }
+            echo "elenco=[$(echo $MISSIONI | xargs -n 4 | while read -r q; do for s in iphone-lato iphone; do printf '{"motore":"webkit","schermo":"%s","missioni":"%s"},' "$s" "$q"; done; done | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           {
             echo 'elenco<<FINE'
             echo '[{"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
@@ -263,15 +274,27 @@ jobs:
           path: godot-prove/pacchi/pagina-web/pezzi/programmi-${{ matrix.motore }}-*.bin
           if-no-files-found: ignore
           retention-days: 3
+      - name: Le missioni chieste, in volo
+        if: matrix.missioni
+        env:
+          MISSIONI: ${{ matrix.missioni }}
+        run: |
+          male=0
+          for m in $MISSIONI; do
+            node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --tappe volo --missione "$m" --secondi 40 || { male=1; echo "::error::$m"; }
+            mv godot-prove/uscite/browser-${{ matrix.motore }} "godot-prove/uscite/$m-${{ matrix.schermo }}" || true   # il comando ripulisce la sua cartella a ogni giro
+          done
+          exit $male
       - name: Menu, tocco su «Vola», briefing, volo
+        if: ${{ !matrix.missioni }}
         run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true' || '' }}
       - uses: actions/download-artifact@v6
-        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         with:
           name: pacco-effetti
           path: godot-prove/pacchi/pagina-effetti
       - name: Fuoco e fumo coi colori giusti
-        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario   # comodità, non un controllo: le stesse foto stanno nell'allegato
         if: ${{ !cancelled() }}
