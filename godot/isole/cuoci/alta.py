@@ -929,6 +929,7 @@ class Alta:
         """Scrive gli isolati di case vere e dice a isole.json che cosa ha scritto; niente se la mappa non ne ha."""
         return None
 
+    ALBERI_ALMENO = 0.0                          # fin dove si vedono almeno gli alberi lontani: per un'isola piccola che si guarda tutta da fuori
     ALBERI_ENTRO = None                          # metri dallo zero: oltre, su una mappa molto larga, niente alberi veri (si vola entro 30 km)
     GRANA_LONTANA = None                         # (raggio, pianura, monti): oltre `raggio` metri le quote vanno a passi più grossi
 
@@ -996,6 +997,8 @@ class Alta:
         info = {"nota": f"Scritto da isole/cuoci/cuoci_{self.ID}.py: non modificare a mano.", "aree": aree,
                 "fondale": {"lati": [self.FONDALE_N, self.FONDALE_N]}, "albero": {"livelli": self.LIVELLI, "celle": CELLE, "unita": self.unita_albero()},
                 "orizzonte": {"azimut": self.SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}, "terra": list(self.TERRA_STRADE), "foresta": list(self.TONO_FORESTA), "piante_largo": self.N}
+        if self.ALBERI_ALMENO > 0.0:
+            info["alberi_almeno"] = self.ALBERI_ALMENO
         case = self.case()
         if case:
             info["case"] = case

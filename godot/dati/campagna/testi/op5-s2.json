@@ -1,0 +1,370 @@
+{
+ "_come_si_legge": "Testi e voci di op5-s2. Chiave delle battute op5-s2.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Chi vola è solo: conta le foto a mezza voce, «uno, due, tre», ed è l'unico segnale che la foto è venuta. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op5-s2",
+ "voci": {
+  "capo": {
+   "chi": "L'Uno, che vola l'altro F-5: a lui toccano Dagua e But",
+   "tono": "uomo di ventisette anni, ironico e tranquillo; ha già fatto venti di questi voli e li racconta come consegne",
+   "canale": "radio d'aereo, due motori regolari; dalla seconda metà più lontana, con disturbi"
+  },
+  "io": {
+   "chi": "Chi vola: il Due, da solo in un aereo senza armi",
+   "tono": "ragazzo di ventiquattro anni, parla a sé stesso per non muovere le mani; quando conta le foto la voce è bassissima e precisa",
+   "canale": "nessuna radio e nessun filtro: voce vicinissima, i due motori attutiti dietro"
+  },
+  "lettore": {
+   "nome": {
+    "en": "PHOTO ROOM",
+    "it": "SALA FOTO",
+    "es": "SALA DE FOTOS",
+    "fr": "SALLE PHOTO",
+    "de": "FOTOSTELLE",
+    "ja": "写真判読室",
+    "pt": "SALA DE FOTOS"
+   },
+   "chi": "Chi legge le fotografie a Port Moresby, con la lente",
+   "tono": "uomo di quarant'anni, voce bassa e stanca, abituato a contare di notte",
+   "canale": "a terra, in una baracca: silenzio, pioggia sul tetto di lamiera, nessuna radio"
+  }
+ },
+ "testi": {
+  "op5-s2.titolo": {
+   "en": "EYES ON WEWAK",
+   "it": "Gli occhi su Wewak"
+  },
+  "op5-s2.luogo": {
+   "en": "Wewak, New Guinea, August 13, 1943. Morning",
+   "it": "Wewak, Nuova Guinea, 13 agosto 1943. Mattina"
+  },
+  "op5-s2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "There are no guns on your plane. In the nose there are cameras.",
+     "it": "Sul tuo aereo non ci sono armi. Nel muso ci sono macchine fotografiche."
+    },
+    {
+     "en": "We need Wewak and Boram, with everything parked on them.",
+     "it": "Servono Wewak e Boram, con tutto quello che c'è parcheggiato."
+    },
+    {
+     "en": "Fly over each strip from one end to the other, straight, always at the same height.",
+     "it": "Passa sopra ogni pista da un capo all'altro, dritto, sempre alla stessa quota."
+    },
+    {
+     "en": "They will all be shooting. If you dodge, the picture is lost.",
+     "it": "Spareranno tutti. Se scansi, la foto è persa."
+    },
+    {
+     "en": "Then run. Nothing they have can catch a P-38 that doesn't turn.",
+     "it": "Poi corri. Niente di quello che hanno prende un P-38 che non vira."
+    }
+   ]
+  },
+  "op5-s2.debriefing.vittoria": {
+   "voce": "lettore",
+   "frasi": [
+    {
+     "en": "A hundred and ten bombers. Ninety-two fighters. I counted them twice, with the lens.",
+     "it": "Centodieci bombardieri. Novantadue caccia. Li ho contati due volte, con la lente."
+    },
+    {
+     "en": "The ones hidden on the hills were yours.",
+     "it": "Quelli nascosti sulle colline erano i tuoi."
+    },
+    {
+     "en": "Go and sleep. In a few days somebody will be flying much lower than you did.",
+     "it": "Vai a dormire. Fra qualche giorno qualcuno ci passerà molto più basso di te."
+    }
+   ]
+  },
+  "op5-s2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "No film, Two. So as far as anybody knows, Wewak is empty.",
+     "it": "Niente pellicola, Due. Quindi per tutti Wewak è vuota."
+    },
+    {
+     "en": "One end to the other. Hands still. Count to three.",
+     "it": "Da un capo all'altro. Mani ferme. Conta fino a tre."
+    },
+    {
+     "en": "And when it's done, don't look back. Run.",
+     "it": "E quando è fatta non guardarti dietro. Corri."
+    }
+   ]
+  },
+  "op5-s2.obiettivo.foto": {
+   "en": "Photograph Wewak, Boram and the hidden bombers, and get the film out.",
+   "it": "Fotografare Wewak, Boram e i bombardieri nascosti, e portare via la pellicola."
+  },
+  "op5-s2.obiettivo.nascosti": {
+   "en": "Photograph the bombers hidden on the hills, east of Boram",
+   "it": "Fotografa i bombardieri nascosti sulle colline, a est di Boram"
+  },
+  "op5-s2.obiettivo.fuga": {
+   "en": "Run straight over the hills",
+   "it": "Corri dritto oltre le colline"
+  },
+  "op5-s2.stella.1": {
+   "en": "The film got home",
+   "it": "La pellicola è arrivata a casa"
+  },
+  "op5-s2.stella.2": {
+   "en": "Wewak and Boram complete, one pass each",
+   "it": "Wewak e Boram intere, ognuna in un passaggio solo"
+  },
+  "op5-s2.stella.3": {
+   "en": "Come back with hardly a scratch",
+   "it": "Rientrare quasi senza un graffio"
+  },
+  "op5-s2.radio.dividiamo": {
+   "voce": "capo",
+   "en": "We split here, Two. Dagua and But are mine. Wewak and Boram are yours.",
+   "it": "Qui ci dividiamo, Due. Dagua e But sono mie. Wewak e Boram sono tue."
+  },
+  "op5-s2.radio.niente_armi": {
+   "voce": "capo",
+   "en": "No guns, no friends. All we've got is speed. See you later.",
+   "it": "Niente armi, niente amici. Abbiamo solo la velocità. A dopo."
+  },
+  "op5-s2.radio.macchine": {
+   "voce": "io",
+   "en": "Cameras on.",
+   "it": "Macchine accese."
+  },
+  "op5-s2.radio.allinea": {
+   "voce": "io",
+   "en": "Line up with the runway. Level. Now don't touch anything.",
+   "it": "In fila con la pista. In piano. E adesso non toccare più niente."
+  },
+  "op5-s2.radio.w_una": {
+   "voce": "io",
+   "en": "One. They're still asleep.",
+   "it": "Uno. Dormono ancora."
+  },
+  "op5-s2.radio.w_due": {
+   "voce": "io",
+   "en": "Two. Fighters, wing to wing.",
+   "it": "Due. Caccia, ala contro ala."
+  },
+  "op5-s2.radio.w_tre": {
+   "voce": "io",
+   "en": "Three. The whole strip.",
+   "it": "Tre. Tutta la pista."
+  },
+  "op5-s2.radio.mossa": {
+   "voce": "io",
+   "en": "One came out blurred. But the strip is there.",
+   "it": "Una è venuta mossa. Ma la pista c'è."
+  },
+  "op5-s2.radio.decollano": {
+   "voce": "io",
+   "en": "Boram. Dust on the runway... they're taking off, straight at me!",
+   "it": "Boram. Polvere sulla pista... decollano, e mi vengono incontro!"
+  },
+  "op5-s2.radio.fermo": {
+   "voce": "io",
+   "en": "If I dodge, I lose it. Still. Hold still.",
+   "it": "Se scanso, la perdo. Fermo. Stai fermo."
+  },
+  "op5-s2.radio.b_una": {
+   "voce": "io",
+   "en": "One.",
+   "it": "Uno."
+  },
+  "op5-s2.radio.b_due": {
+   "voce": "io",
+   "en": "Two. Everything's shooting.",
+   "it": "Due. Sparano tutti."
+  },
+  "op5-s2.radio.b_tre": {
+   "voce": "io",
+   "en": "Three!",
+   "it": "Tre!"
+  },
+  "op5-s2.radio.basso_1": {
+   "voce": "io",
+   "en": "Too low, the ground's a smear. Up a little.",
+   "it": "Troppo basso, la terra è una striscia. Un po' più su."
+  },
+  "op5-s2.radio.basso_2": {
+   "voce": "io",
+   "en": "Still too low. Up.",
+   "it": "Ancora troppo basso. Su."
+  },
+  "op5-s2.radio.alto_1": {
+   "voce": "io",
+   "en": "Too high. There's cloud in the way. Down a little.",
+   "it": "Troppo alto. Ci sono nuvole in mezzo. Un po' più giù."
+  },
+  "op5-s2.radio.alto_2": {
+   "voce": "io",
+   "en": "Still too high. Down.",
+   "it": "Ancora troppo alto. Giù."
+  },
+  "op5-s2.radio.ripassa_1": {
+   "voce": "io",
+   "en": "That one's no good. Around again, and this time straight, end to end.",
+   "it": "Quella è da buttare. Di nuovo, e stavolta dritto, da un capo all'altro."
+  },
+  "op5-s2.radio.ripassa_2": {
+   "voce": "io",
+   "en": "Missed it again. Line up first, then the pictures.",
+   "it": "Persa ancora. Prima in fila con la pista, poi le foto."
+  },
+  "op5-s2.radio.via": {
+   "voce": "io",
+   "en": "Got it. Out to sea, everything forward.",
+   "it": "Presa. Verso il mare, tutto avanti."
+  },
+  "op5-s2.radio.dietro": {
+   "voce": "io",
+   "en": "Two behind me. If I turn, they've got me. So I don't turn.",
+   "it": "Due alle spalle. Se viro mi prendono. Quindi non viro."
+  },
+  "op5-s2.radio.quanti": {
+   "voce": "capo",
+   "en": "Two, how many bombers did you count down there?",
+   "it": "Due, quanti bombardieri hai contato, laggiù?"
+  },
+  "op5-s2.radio.pochi": {
+   "voce": "io",
+   "via_radio": true,
+   "en": "Hardly any. Fighters, fighters, and no bombers.",
+   "it": "Quasi nessuno. Caccia, caccia, e niente bombardieri."
+  },
+  "op5-s2.radio.nascosti": {
+   "voce": "capo",
+   "en": "Then they've hidden them. Look on the hills, east of Boram.",
+   "it": "Allora li hanno nascosti. Guarda sulle colline, a est di Boram."
+  },
+  "op5-s2.radio.tornare": {
+   "voce": "io",
+   "en": "Back in there. And now they're all awake.",
+   "it": "Tornare lì dentro. E adesso sono tutti svegli."
+  },
+  "op5-s2.radio.eccoli": {
+   "voce": "io",
+   "en": "Grass, grass... there. Wings in the grass.",
+   "it": "Erba, erba... eccoli. Ali in mezzo all'erba."
+  },
+  "op5-s2.radio.p_una": {
+   "voce": "io",
+   "en": "One. Twin engines.",
+   "it": "Uno. Bimotori."
+  },
+  "op5-s2.radio.p_due": {
+   "voce": "io",
+   "en": "Two. More of them. They never end.",
+   "it": "Due. Altri. Non finiscono più."
+  },
+  "op5-s2.radio.p_tre": {
+   "voce": "io",
+   "en": "Three. That's all of them.",
+   "it": "Tre. Ci sono tutti."
+  },
+  "op5-s2.radio.fuori": {
+   "voce": "io",
+   "en": "It's on the film. Now the film has to get home.",
+   "it": "È sulla pellicola. Adesso la pellicola deve arrivare a casa."
+  },
+  "op5-s2.radio.altri_tre": {
+   "voce": "io",
+   "en": "Three more, above and behind. Straight, over the hills.",
+   "it": "Altri tre, sopra e dietro. Dritto, oltre le colline."
+  },
+  "op5-s2.radio.non_girare_1": {
+   "voce": "io",
+   "en": "Don't turn. Don't turn.",
+   "it": "Non virare. Non virare."
+  },
+  "op5-s2.radio.non_girare_2": {
+   "voce": "io",
+   "en": "They're shooting. Nose down a little, and run.",
+   "it": "Sparano. Muso giù un filo, e corri."
+  },
+  "op5-s2.radio.non_girare_3": {
+   "voce": "io",
+   "en": "Straight. Straight. Straight.",
+   "it": "Dritto. Dritto. Dritto."
+  },
+  "op5-s2.radio.mollano": {
+   "voce": "io",
+   "en": "They're getting smaller.",
+   "it": "Diventano piccoli."
+  },
+  "op5-s2.radio.dagua": {
+   "voce": "capo",
+   "en": "Dagua and But, done. Planes down both sides. Let's go home.",
+   "it": "Dagua e But, fatte. Aerei da una parte e dall'altra. Si torna a casa."
+  },
+  "op5-s2.radio.un_colpo": {
+   "voce": "io",
+   "en": "Not a shot fired. There was nothing to fire.",
+   "it": "Neanche un colpo sparato. Non avevo niente per sparare."
+  },
+  "op5-s2.radio.svelto": {
+   "voce": "capo",
+   "en": "Two, I'm finished here. You've stirred up the whole coast, be quick.",
+   "it": "Due, io qui ho finito. Hai svegliato tutta la costa, fai presto."
+  },
+  "op5-s2.radio.svelto_2": {
+   "voce": "capo",
+   "en": "I can see their dust from here, Two. How many more?",
+   "it": "Vedo la polvere da qui, Due. Quante te ne mancano?"
+  },
+  "op5-s2.radio.svelto_3": {
+   "voce": "capo",
+   "en": "Two, every minute there are more of them up.",
+   "it": "Due, ogni minuto ce ne sono di più in aria."
+  },
+  "op5-s2.radio.dentro_1": {
+   "voce": "io",
+   "en": "The hills are back there, inland. Go.",
+   "it": "Le colline sono là dietro, verso terra. Vai."
+  },
+  "op5-s2.radio.dentro_2": {
+   "voce": "io",
+   "en": "Without the bombers these pictures are worth nothing.",
+   "it": "Senza i bombardieri queste foto non valgono niente."
+  },
+  "op5-s2.radio.ultima": {
+   "voce": "capo",
+   "en": "Last pass, Two. Then come away, whatever you've got.",
+   "it": "Ultimo passaggio, Due. Poi vieni via, con quello che hai."
+  },
+  "op5-s2.radio.tardi": {
+   "voce": "capo",
+   "en": "That's enough, Two. There are too many of them. Come away.",
+   "it": "Basta così, Due. Sono troppi. Vieni via."
+  },
+  "op5-s2.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the strips are behind you.",
+   "it": "Due, le piste sono alle tue spalle."
+  },
+  "op5-s2.radio.giocatore_giu": {
+   "voce": "capo",
+   "en": "Two? ... Two, answer me.",
+   "it": "Due? ... Due, rispondi."
+  },
+  "op5-s2.fine.vittoria": {
+   "en": "The film is safe",
+   "it": "La pellicola è al sicuro"
+  },
+  "op5-s2.fine.sconfitta": {
+   "en": "No photographs",
+   "it": "Niente fotografie"
+  },
+  "op5-s2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-s2.storia": {
+   "en": "By mid-August the planners knew where the Japanese units at Wewak were: on the 13th, 110 bombers and 92 fighters were counted. Four days later the heavy bombers came at night and, on the morning of the 17th, the B-25s with parachute bombs. Who took those photographs, the sources we have read do not say.",
+   "it": "Alla metà di agosto i pianificatori sapevano dove erano i reparti giapponesi a Wewak: il 13 si contarono 110 bombardieri e 92 caccia. Quattro giorni dopo arrivarono i bombardieri pesanti di notte e, al mattino del 17, i B-25 con le bombe a paracadute. Chi fece quelle fotografie, le fonti che abbiamo letto non lo dicono."
+  }
+ }
+}

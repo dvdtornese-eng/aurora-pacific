@@ -1,34 +1,34 @@
 {
  "id": "tbf",
- "stiva": true,
  "categoria": "aereo",
  "nome": "Grumman TBF-1 Avenger",
- "versione": 1,
+ "versione": 2,
  "misure": [
   16.51,
-  4.0,
-  12.61
+  3.65,
+  12.45
  ],
  "scatola": [
   [
    -8.255,
-   -1.505,
-   -4.191
+   -0.945,
+   -4.046
   ],
   [
    8.255,
-   2.496,
-   8.415
+   2.704,
+   8.404
   ]
  ],
  "scena": "res://mezzi/aerei/tbf/tbf.tscn",
+ "stiva": true,
  "dal": "1942-06-01",
  "al": "1945-12-31",
- "licenza": "cc0",
- "tettuccio": "opaco",
+ "licenza": "cc-by-4.0",
+ "tettuccio": "trasparente",
  "uso": "giocatore e gregari: silurante della Marina, da Midway in poi",
  "lontano_da": 425,
- "elica_raggio": 1.99,
+ "elica_raggio": 1.9,
  "elica_pale": 3,
  "punti": {
   "bocche": [
@@ -40,98 +40,112 @@
   ],
   "scarichi": [
    [
-    0.72,
-    -0.45,
-    -2.3
+    0.82,
+    -0.42,
+    -2.1
    ],
    [
-    -0.72,
-    -0.45,
-    -2.3
+    -0.82,
+    -0.42,
+    -2.1
    ]
   ],
   "luci": [
    [
     8.2,
-    0.15,
-    0
+    0.42,
+    0.4
    ],
    [
     -8.2,
-    0.15,
-    0
+    0.42,
+    0.4
    ],
    [
     0,
-    -0.35,
-    8.0
+    0.2,
+    7.9
    ]
   ],
   "carichi": [
    [
     0,
-    -1.25,
-    -0.3
+    -0.95,
+    0.3
    ],
    [
     3.2,
-    -0.45,
-    0.2
+    -0.2,
+    0.6
    ],
    [
     -3.2,
-    -0.45,
-    0.2
+    -0.2,
+    0.6
    ]
   ],
   "dorso": [
    [
-    0.45,
-    1.6,
-    4.6
+    0.41,
+    2.14,
+    3.42
    ]
   ],
   "ala": [
    [
-    4.5,
-    1.0,
-    1.9
+    4.54,
+    1.07,
+    1.56
    ]
   ],
   "muso": [
    [
-    0,
-    1.5,
-    -1.9
+    0.41,
+    1.58,
+    -1.06
    ]
   ],
   "coda": [
    [
+    0.0,
+    3.15,
+    8.16
+   ]
+  ],
+  "occhi": [
+   [
     0,
-    2.6,
-    9.4
+    1.2,
+    -0.17
    ]
   ],
   "eliche": [
    [
     0,
     -0.04,
-    -3.76
+    -3.61
+   ]
+  ],
+  "mitragliere": [
+   [
+    0,
+    1.05,
+    2.55
    ]
   ]
  },
  "da_rifare": [
-  "Il tettuccio e la torretta sono opachi: l'equipaggio non si vede.",
-  "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
-  "Il vano del siluro è disegnato, non si apre: il siluro si stacca da «carichi» 0, sotto la pancia."
+  "Il mitragliere e il radiotelegrafista non ci sono ancora.",
+  "I portelli della stiva restano chiusi: il siluro si stacca da «carichi» 0, sotto la pancia."
  ],
- "carrello": "non modellato: vola sempre con le ruote dentro",
  "materiali": [
-  "vernice"
+  "vernice",
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 47897,
-  "lontano": 2600
+  "vicino": 48559,
+  "lontano": 2598
  },
  "texture_px": 4096,
  "elica_verso": 1,

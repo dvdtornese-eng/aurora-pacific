@@ -49,6 +49,7 @@ func prova_op8_g1_la_prima_ondata() -> void:
 	for id: StringName in [&"bravo", &"passati", &"scartati"]:
 		verifica(b.storia.scattati.has(id), "op8-g1: chi resta col capo passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"perso"), "op8-g1: chi resta col capo non lo perde")
+	verifica(b.vivi(&"jill") >= 3, "op8-g1: gli Hellcat non sterminano la scorta, restano almeno tre siluranti (%d)" % b.vivi(&"jill"))
 
 
 ## chi tira dritto perde il capo di vista, sente che ha tardato, e i siluranti non arrivano alla virata
@@ -104,3 +105,23 @@ func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: floa
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
+
+
+## op8-g2: la nave è persa, si vince tenendo pulito il cielo sopra chi raccoglie i naufraghi. Il gesto: chi viene colpito butta le bombe
+func prova_op8_g2_ultima_luce_sulla_hiyo() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-g2", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mare"), "op8-g2: chi viene colpito butta le bombe in mare")
+	verifica(b.storia.scattati.has(&"buio") and not b.storia.scattati.has(&"tutte_e_due"), "op8-g2: arriva il buio e almeno una nave è salva")
+
+
+## la Hiyo non si salva, qualunque cosa faccia chi gioca; e dopo il taglio in nero non resta in giro nessuno del primo tempo da inseguire
+func prova_op8_g2_dopo_il_taglio_restano_solo_quelli_nuovi() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-g2"), 2)
+	while not b.storia.scattati.has(&"contro_luce") and not b.finita and b.secondi() < 260.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"siluro"), "op8-g2: il siluro ferma la Hiyo")
+	for g: StringName in [&"picchiatori", &"cani", &"da_nord", &"siluri_sud", &"cani_bassi"]:
+		uguale(b.gruppi[g].sq.membri.filter(func(a: Aereo) -> bool: return a.vivo).size(), 0, "op8-g2: dopo il taglio %s non c'è più" % g)

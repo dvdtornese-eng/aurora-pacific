@@ -35,7 +35,7 @@
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
 
-Finché manca il modello giusto: `d3a` usa `b5n`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 

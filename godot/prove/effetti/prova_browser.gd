@@ -247,6 +247,7 @@ func prova_in_battaglia_non_nasce_nessuno_shader() -> void:
 				for m: Material in Preparazione.materiali_di(n):
 					if m is ShaderMaterial and not visti.has((m as ShaderMaterial).shader.resource_path):
 						visti[(m as ShaderMaterial).shader.resource_path] = chiave
+		p._togli_di_mezzo()          # come in `esegui`: da qui in poi quell'aereo non si vede più, e con lui la sua pelle ferita
 	for via: String in _shader():
 		verifica(visti.has(via), "%s si vede la prima volta in battaglia: va aggiunto a Effetti.DA_MOSTRARE" % via)
 	nota("chi li mostra: %s" % ", ".join(Array(_shader()).map(func(v: String) -> String: return "%s %s" % [v.get_file().get_basename(), visti.get(v, "NESSUNO")])))
