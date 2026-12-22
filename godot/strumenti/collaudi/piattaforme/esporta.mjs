@@ -9,6 +9,7 @@
 // Con --leggero true l'app per Mac porta una misura sola di ogni immagine (vestito.gd e scoppi.gd usano quella che trovano): la grande per
 // aerei, navi ed effetti, quella da telefono per gli edifici, che si vedono dall'alto. Serve perché i file del progetto non accettano più
 // di 500 MB. Solo Apple Silicon non conviene: Godot aggiunge ETC2 e ASTC, +500 MB.
+// Con --missione op3-m1 il pacchetto porta solo quella missione: la sua mappa, i suoi mezzi, le sue voci (serve al browser, dove si scarica tutto).
 // Con --puro true esporta invece l'app per i giocatori: niente motore di collaudo, renderer del progetto, Android per telefoni veri.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +32,24 @@ const PACCHI = path.join(RADICE, 'godot-prove/pacchi');
 const PURO = op.puro === 'true';
 if (PURO || op['renderer-vero'] === 'true') PER.ios.impostazioni = [];   // su un iPhone vero si disegna con Metal
 if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
+
+// tutto ciò che una missione non usa: mezzi che non nomina, altre mappe, altre missioni con i loro testi, filmati e voci
+function nonServe(dove, id) {
+  const missione = path.join(dove, 'dati/campagna/missioni', `${id}.json`);
+  if (!fs.existsSync(missione)) throw new Error(`missione sconosciuta: ${id}`);
+  const testo = fs.readFileSync(missione, 'utf8'), mappa = JSON.parse(testo).ambiente?.mappa;
+  if (!mappa) throw new Error(`${id}: manca ambiente.mappa`);
+  const usati = testo + fs.readFileSync(path.join(dove, 'dati/mappe', `${mappa}.json`), 'utf8');
+  const cartelle = (c) => fs.readdirSync(path.join(dove, c), { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name);
+  const via = ['aerei', 'navi', 'terra', 'edifici', 'ordigni'].flatMap((c) => cartelle(`mezzi/${c}`).filter((m) => !usati.includes(`"${m}"`)).map((m) => `mezzi/${c}/${m}/*`));
+  via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `isole/dati/${m}/*`));
+  via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `dati/mappe/${m}.*`));
+  for (const f of fs.readdirSync(path.join(dove, 'dati/campagna/missioni')).filter((f) => f.endsWith('.json') && f !== `${id}.json`)) {
+    const altra = f.replace('.json', '');
+    via.push(`dati/campagna/*/${f}`, `personaggi/voci/*/${altra}_*`);
+  }
+  return via;
+}
 
 function esporta(p, per, g) {
   const x = PER[per];
@@ -56,7 +75,11 @@ function esporta(p, per, g) {
     if (!capo.includes('name="Mac"') || dopo === capo || !via.length) throw new Error('--leggero: il modello «Mac» di export_presets.cfg è cambiato');
     fs.writeFileSync(f, [dopo, ...altri].join(''));
   }
-  const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}${op.leggero === 'true' ? '-leggera' : ''}`);
+  if (op.missione) {
+    const f = path.join(dove, 'export_presets.cfg'), via = nonServe(dove, op.missione).join(', ');
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('exclude_filter="', `exclude_filter="${via}, `));
+  }
+  const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}${op.leggero === 'true' ? '-leggera' : ''}${op.missione ? `-${op.missione}` : ''}`);
   fs.rmSync(uscita, { recursive: true, force: true });
   fs.mkdirSync(uscita, { recursive: true });
   const { comandi, env } = shader ? schermo([g, '--audio-driver', 'Dummy']) : { comandi: [g, '--headless'], env: process.env };
