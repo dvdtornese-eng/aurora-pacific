@@ -1,0 +1,5 @@
+.godot/
+uscite/
+/android/
+*.tmp
+export_credentials.cfg

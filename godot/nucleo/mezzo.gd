@@ -1,0 +1,29 @@
+@abstract
+class_name Mezzo
+extends RefCounted
+## Tutto ciò che ha un posto nella simulazione e si vede in scena: aerei, navi, veicoli, installazioni, siluri.
+## La scena ne legge posizione e assetto; non li scrive mai. Nessun nodo di Godot qui dentro.
+
+const GIAPPONE: int = 0
+const USA: int = 1
+
+var id: int = 0                    ## unico in tutta la partita, anche fra aerei e navi
+var squadra: int = USA
+var tipo: StringName = &""         ## chiave comune a tutte le cartelle: mezzi/, dati/, audio/. Es. f4u, a6m, fletcher
+var livrea: StringName = &""       ## vuoto = quella della scheda
+var vivo: bool = true
+var pos: Vector3 = Vector3.ZERO
+var assetto: Quaternion = Quaternion.IDENTITY
+var vel: Vector3 = Vector3.ZERO
+
+
+func avanti() -> Vector3:
+	return assetto * Vector3.FORWARD
+
+
+func sopra() -> Vector3:
+	return assetto * Vector3.UP
+
+
+func destra() -> Vector3:
+	return assetto * Vector3.RIGHT
