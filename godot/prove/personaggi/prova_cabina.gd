@@ -204,6 +204,14 @@ func prova_perso_e_soggettiva() -> void:
 	p.in_soggettiva = true
 	_vola(p, a, 1)
 	verifica(ossa.get_bone_pose_scale(ossa.find_bone(&"Testa")).x < 0.01, "dalla cabina la sua testa non si vede")
+	for m: Node in p.find_children("Pilota*", "MeshInstance3D", true, false):
+		var alto: float = -INF
+		var maglia: Mesh = (m as MeshInstance3D).mesh
+		for i: int in maglia.get_surface_count():
+			var dati: Array = maglia.surface_get_arrays(i)
+			for k: int in (dati[Mesh.ARRAY_INDEX] as PackedInt32Array):
+				alto = maxf(alto, (dati[Mesh.ARRAY_VERTEX] as PackedVector3Array)[k].y)
+		verifica(alto < -0.15 and alto > -0.45, "dalla cabina il pilota si ferma sotto gli occhi (%.2f m)" % alto)
 	p.in_soggettiva = false
 	a.menomazioni.pilota = 0.0
 	_vola(p, a, 120)
