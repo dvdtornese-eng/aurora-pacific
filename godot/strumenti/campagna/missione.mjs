@@ -212,6 +212,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
       for (const k of ['dopo', 'fino']) if (v[k] !== undefined && !TIPI.innesco(v[k])) no(dove, `l'innesco «${v[k]}» non esiste`);
       if (v.attesa_s !== undefined && !(v.attesa_s > 0 && v.dopo)) no(dove, 'attesa_s vuole un numero e «dopo»');
       if (v.nascosto && !m.gruppi.some(g => g.id === v.cosa && g.visto_come)) no(dove, `«${v.cosa}» non è nascosto: basta il nome`);
+      // 22/12, op2-s2: chi non si sa ancora chi è non ha il segno del suo gruppo, e per due minuti a schermo non c'era niente
+      if (!v.nascosto && m.gruppi.some(g => g.id === v.cosa && g.visto_come === 'ignoto')) no(dove, `«${v.cosa}» non si sa ancora chi è: senza «nascosto» a schermo non c'è niente finché non gli si arriva a 3 km`);
     }
   };
   segni(m.segna, 'segna');

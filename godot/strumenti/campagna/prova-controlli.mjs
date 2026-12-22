@@ -215,6 +215,8 @@ const GUASTI = { 'op1-m1': {
   'camera dentro la portaerei': (m, t, f) => { f.inquadrature[2].da = [-8, 12, -30]; },
   'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
   'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
+}, 'op2-s2': {
+  'uno sconosciuto che a schermo non c\'è': m => { m.obiettivi[0].segna = ['amico']; },
 }, 'op2-m1': {
   'una versione che il bimotore non ha': m => { gruppo(m, 'bimotore').versione = 'doolittle'; },
   'un\'ala contro l\'isola della nave': m => { m.giocatore.sul_ponte.lato = 9; },
