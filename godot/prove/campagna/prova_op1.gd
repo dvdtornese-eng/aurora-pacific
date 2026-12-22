@@ -1,7 +1,17 @@
 extends "res://prove/nucleo/base_giocate.gd"
 ## Le prime missioni della campagna giocate col loro copione (PilotaMissione): discretamente si vince, a mani ferme si perde.
 ## Tarate su 8 semi ciascuna: op1-m2 e op1-m3 sono le facili (8 e 7 vinte su 8 a bravura 0,6), op1-m4 6, op1-s2 5.
-## Mancano op1-m1 e op1-s1: si giocano su Oahu, che non ha ancora la mappa.
+## Su Oahu il terreno sale e scende: il pilota di prova guarda la collina davanti (PilotaFinto._suolo_davanti), se no ci finisce contro.
+## op1-m1 7 su 8 e op1-s1 4 su 4 a bravura 0,5.
+
+
+func prova_pearl_harbor_si_vince_e_si_perde() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op1-m1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"uno_solo"), "arriva fino all'ultimo Val che scappa verso il mare")
+
+
+func prova_musica_da_honolulu_si_vince_e_si_perde() -> void:
+	_si_vince_e_si_perde(&"op1-s1", 0.5, 1)
 
 
 func prova_wake_si_vince_e_si_perde() -> void:

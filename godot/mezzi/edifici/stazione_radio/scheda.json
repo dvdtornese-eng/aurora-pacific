@@ -1,0 +1,49 @@
+{
+ "id": "stazione_radio",
+ "categoria": "edificio",
+ "nome": "Stazione radio di Roi",
+ "versione": 1,
+ "misure": [
+  50.09,
+  29.98,
+  25.62
+ ],
+ "scatola": [
+  [
+   -25.044,
+   -0.011,
+   -12.808
+  ],
+  [
+   25.044,
+   29.967,
+   12.808
+  ]
+ ],
+ "scena": "res://mezzi/edifici/stazione_radio/stazione_radio.tscn",
+ "dal": "1941-12-07",
+ "al": "1944-02-01",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11398,
+  "lontano": 411,
+  "rovina": 11899
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op1-m3 (Roi): la casa degli apparati fra due tralicci alti 30 m. Rovina: casa sventrata, un traliccio a terra e uno piegato.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 900,
+ "punti": {},
+ "da_rifare": [
+  "Forma, misure e colore della vera stazione di Roi non li ho trovati: casa e tralicci sono verosimili.",
+  "Il traliccio viene da una torre dell'aeroporto moderna: ha quattro antenne a stilo in cima che nel 1942 sarebbero fili tesi."
+ ],
+ "fonti": {
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "«radio building demolished», 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
+ }
+}

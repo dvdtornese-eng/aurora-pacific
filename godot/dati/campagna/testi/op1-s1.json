@@ -13,11 +13,13 @@
    "canale": "interfono: vicino, niente fruscio di radio, vento forte; solo «trasmette» va in onda, con il fruscio"
   },
   "sperduto": {
+   "nome": { "en": "LOST PILOT", "it": "PILOTA SPERDUTO", "es": "PILOTO PERDIDO", "fr": "PILOTE PERDU", "de": "VERIRRTER PILOT", "ja": "迷った操縦士", "pt": "PILOTO PERDIDO" },
    "chi": "Un pilota della squadriglia che non si vede mai",
    "tono": "ragazzo, spaventato, poi di colpo pratico quando parla al suo mitragliere",
    "canale": "radio lontana, disturbi forti"
   },
   "coppia": {
+   "nome": { "en": "SEVEN LEADER", "it": "CAPO SETTE", "es": "LÍDER SIETE", "fr": "LEADER SEPT", "de": "FÜHRER SIEBEN", "ja": "7番隊長", "pt": "LÍDER SETE" },
    "chi": "Il capo della coppia Sette, che arriva dietro",
    "tono": "uomo sui venticinque anni; tranquillo se nessuno lo ha avvisato, senza fiato se ha capito",
    "canale": "radio lontana"
@@ -266,6 +268,7 @@
    "it": "Da qui non mi sente nessuno. Portami su, un minuto solo."
   },
   "op1-s1.radio.trasmette": {
+   "via_radio": true,
    "voce": "mitragliere",
    "en": "All planes: Pearl Harbor is under attack. Japanese aircraft. This is no drill.",
    "it": "A tutti gli aerei: Pearl Harbor è sotto attacco. Aerei giapponesi. Non è un'esercitazione."

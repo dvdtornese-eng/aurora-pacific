@@ -16,6 +16,7 @@ uniform float vento_forza = 1.0;
 uniform bool ciuffo = false;         // cartoncini d'erba: normale in su, niente gonfiore
 uniform bool piena = false;          // senza ritaglio (blocchi di corallo)
 uniform bool cartoncino = false;     // la casuarina lontana: la fotografia dell'albero vero, di lato o dall'alto, girata verso la camera
+uniform bool canna = false;          // canna da zucchero: cartoncini chiari come il campo
 uniform bool casuarina = false;      // chioma a pennacchi, rada, verde grigio su tronco chiaro
 uniform float sfuma = 0.0;           // distanza alla quale sparisce (0 = mai)
 
@@ -29,7 +30,13 @@ varying float ombra_nubi;
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
 	if (sfuma > 0.0) {
-		VERTEX *= 1.0 - smoothstep(sfuma * 0.72, sfuma, distance(base, CAMERA_POSITION_WORLD));
+		float fine = sfuma;
+		if (canna) {
+			// ogni cespo sparisce a una distanza sua: il limite della canna vera non è un cerchio netto
+			vec2 q = base.xz + origine.xz;
+			fine *= mix(0.55, 1.0, fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453));
+		}
+		VERTEX *= 1.0 - smoothstep(fine * (canna ? 0.55 : 0.72), fine, distance(base, CAMERA_POSITION_WORLD));
 	}
 	alto = clamp(VERTEX.y / max(centro * 1.3, 0.3), 0.0, 1.0);
 	if (casuarina) {
@@ -107,7 +114,8 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
 	ALBEDO = col * ao;
 	ROUGHNESS = 0.95;
-	EMISSION = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 + sole_colore * 0.02
+	float schiarita = piena ? 1.0 : schiarita_fogliame(aria_sole_vero().y, 1.0);
+	EMISSION = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 * schiarita + sole_colore * 0.02
 			+ ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
 	if (casuarina || cartoncino) {
 		// controluce l'ombra propria e quelle degli altri rami la farebbero nera: il cielo passa fra gli aghi

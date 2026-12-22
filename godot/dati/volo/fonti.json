@@ -182,6 +182,20 @@
    "indirizzo": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat",
    "tipo": "ripiego"
   },
+  "WIKI_B6N": {
+   "titolo": "Nakajima B6N Tenzan, dati del B6N2 presi da Francillon, Japanese Aircraft of the Pacific War",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Nakajima_B6N",
+   "tipo": "ripiego"
+  },
+  "WIKI_D4Y": {
+   "titolo": "Yokosuka D4Y Suisei, dati del D4Y2 e varianti",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Yokosuka_D4Y_Suisei",
+   "tipo": "ripiego"
+  },
   "B17E_WF": {
    "titolo": "Prove di accettazione B-17E 41-2399 (PHQ-M-19-1315-A)",
    "ente": "USAAF, Wright Field",

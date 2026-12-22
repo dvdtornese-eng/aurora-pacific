@@ -31,12 +31,17 @@ func prova_lontano_non_e_metallo() -> void:
 			var n: Node3D = (load(s.scena) as PackedScene).instantiate() as Node3D
 			radice.add_child(n)
 			Vestito.metti(n, s, p)
+			var dette: PackedStringArray = Vestito.immagini(s, p)
 			for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 				for i: int in m.mesh.get_surface_count():
 					var v: ShaderMaterial = m.get_surface_override_material(i) as ShaderMaterial
 					if v == null or v.shader == Vestito.VETRO:
 						continue
 					verifica(v.get_shader_parameter(&"colore") is Texture2D, "%s (%s): %s senza colore" % [s.id, profilo, m.name])
+					for quale: StringName in [&"colore", &"orm", &"normali"]:
+						var t: Texture2D = v.get_shader_parameter(quale) as Texture2D
+						if t != null and t.resource_path != "":
+							verifica(t.resource_path in dette, "%s (%s): %s non è nell'elenco di ciò che si carica prima" % [s.id, profilo, t.resource_path])
 					var orm: Texture2D = v.get_shader_parameter(&"orm") as Texture2D
 					if orm == null:
 						errori.append("%s (%s): %s senza «orm», lo shader la prende per metallo" % [s.id, profilo, m.name])

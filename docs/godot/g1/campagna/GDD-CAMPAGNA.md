@@ -119,7 +119,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Sopra l'atollo | 4/6/1942 | Difesa di una base + intercettazione | F4F Wildcat | Un passaggio veloce sui bombardieri al largo, poi scegliere: salvare un gregario o risalire. |
 | m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola, con il sole sull'ala sinistra, la voce del gregario e il fumo di Midway. |
 | m3 · Dieci e ventidue | 4/6/1942 | Attacco a navi + da portaerei | SBD Dauntless | La picchiata più lunga del gioco: quattromila metri quasi in verticale, con il mitragliere che conta le quote e la portaerei che riempie il mirino. |
-| m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: i danni del primo attacco decidono quanto è lenta nel secondo. |
+| m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: prima in quota, poi a pelo d'acqua, dove i siluranti ti passano sotto. I danni del primo attacco la rendono più lenta nel secondo. |
 | s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
 | s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dalla scia di nafta e smettere di colpire quando si ferma. |
 | g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono. |

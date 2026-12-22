@@ -30,7 +30,7 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"freno": ["BRAKE", 62.0, 12, TemaUI.CREMA],
 	&"schivata": ["EVADE", 68.0, 12, TemaUI.CIELO],
 	&"ordine": ["COVER", 56.0, 11, TemaUI.CIELO],
-	&"carrello": ["GEAR", 54.0, 11, TemaUI.VERDE],
+	&"carrello": ["GEAR", 54.0, 11, TemaUI.CREMA],
 	&"flap": ["FLAPS", 54.0, 11, TemaUI.VERDE],
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
 }
@@ -417,11 +417,12 @@ func aggiorna(delta: float) -> void:
 			stick.visible = false
 	var vola: bool = io != null and io.vivo and not p.finita
 	var rimasto: int = int(opzionale(io, &"carico_rimasto")) if io != null else -1
+	obiettivi.aggiorna(p)
 	segni.obiettivi = obiettivi.segnati(p, _dati, rimasto == 0)
 	segni.difesi = obiettivi.difesi(p, _dati)
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
-	_contatori(p, io)
+	_contatori(p, io, rimasto)
 	_strumenti(p, io)
 	_pulsanti_di_volo(p, io, vola, rimasto)
 	for n: Pezzo in [carta, kmh, quota, radio_rotta]:
@@ -459,18 +460,11 @@ func aggiorna(delta: float) -> void:
 	segni.aggiorna(p, camera, scena, area, delta)
 
 
-func _contatori(p: Partita, io: Aereo) -> void:
-	var nemici: int = 0
-	var zeri: bool = true
-	var squadra: int = io.squadra if io != null else Mezzo.USA
-	for a: Aereo in p.aerei:
-		if a.vivo and a.squadra != squadra:
-			nemici += 1
-			zeri = zeri and a.tipo == &"a6m"
+func _contatori(p: Partita, io: Aereo, rimasto: int) -> void:
 	var alto: float = contatori.altezza()
 	var salute: float = opzionale(io, &"salute") if io != null else -1.0
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
-	contatori.metti("ZEROS" if zeri and nemici > 0 else "ENEMY", nemici, int(p.secondi()), salute, munizioni)
+	contatori.metti(obiettivi.quadro(p, _dati, rimasto == 0), int(p.secondi()), salute, munizioni)
 	contatori.metti_obiettivi(PackedInt32Array(obiettivi.stati.values()))
 	if contatori.altezza() != alto:
 		disponi()
@@ -511,12 +505,9 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	if si:
 		leva.metti(comandi.manetta, comandi.tenuto(&"turbo"))
 	var basso: bool = si and (io.a_terra or io.pos.y - Segni.suolo_sotto(p, io.pos, _suolo_m) < QUOTA_CARRELLO)
-	_mostra(pulsanti[&"carrello"], si and (basso or comandi.carrello))
+	_mostra(pulsanti[&"carrello"], si and io.secondi_carrello > 0.0 and (basso or comandi.carrello))
 	_mostra(pulsanti[&"flap"], si and (basso or comandi.flap > 0.0))
-	var gregari: bool = false
-	if si:
-		for a: Aereo in p.aerei:
-			gregari = gregari or (a != io and a.vivo and a.squadra == io.squadra and a.ruolo == &"caccia")
+	var gregari: bool = si and p.gregari_in_ascolto() > 0
 	_mostra(pulsanti[&"ordine"], gregari)
 	if gregari:
 		pulsanti[&"ordine"].metti_testo(ComandiGiocatore.ORDINI[comandi.ordine_n])
@@ -530,7 +521,8 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	if appeso:
 		pulsanti[&"sgancio"].metti_carico(sagome, rimasto)
 	if si:
-		var c: Color = TemaUI.AMBRA if comandi.carrello else TemaUI.VERDE
+		# la spia delle ruote: crema dentro, ambra mentre si muovono, verde fuori e bloccate
+		var c: Color = TemaUI.CREMA if io.carrello <= 0.0 else (TemaUI.VERDE if io.carrello >= 1.0 else TemaUI.AMBRA)
 		if pulsanti[&"carrello"].colore != c:
 			pulsanti[&"carrello"].colore = c
 			pulsanti[&"carrello"].queue_redraw()

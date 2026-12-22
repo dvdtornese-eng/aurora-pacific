@@ -199,14 +199,9 @@ func ferma() -> void:
 func timbro_di(c: Chiamata) -> StringName:
 	if c.chi == &"":
 		return &"terra"
-	if String(c.testo) in _qui("via_radio", []):
+	if _nella_campagna(c.testo) and Campagna.via_radio(c.testo):
 		return StringName(_cfg["altre"])
 	return StringName((_cfg["voci"] as Dictionary).get(String(c.chi), _cfg["altre"]))
-
-
-## ciò che in questa missione è diverso dal solito («missioni» in suoni.json)
-func _qui(campo: String, senza: Variant) -> Variant:
-	return ((_cfg["missioni"] as Dictionary).get(String(missione), {}) as Dictionary).get(campo, senza)
 
 
 func per_radio(c: Chiamata) -> bool:
@@ -239,8 +234,10 @@ func sottotitolo() -> Dictionary:
 		testo = Campagna.testo(c.testo, StringName(Traduzioni.lingua))
 	if testo == "":
 		return {}
-	var nome: String = (_qui("nomi", _cfg["nomi"]) as Dictionary).get(String(c.chi), (_cfg["nomi"] as Dictionary).get(String(c.chi), ""))
-	return {"nome": Traduzioni.t(nome) if nome != "" else "", "testo": testo,
+	var nome: String = Campagna.nome_alla_radio(missione, c.chi, StringName(Traduzioni.lingua))
+	if nome == "" and (_cfg["nomi"] as Dictionary).has(String(c.chi)):
+		nome = Traduzioni.t(_cfg["nomi"][String(c.chi)])
+	return {"nome": nome, "testo": testo,
 			"avanti": clampf((c.tempo - da) / maxf(a - da, 0.1), 0.0, 1.0)}
 
 
