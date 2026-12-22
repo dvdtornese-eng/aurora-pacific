@@ -4,6 +4,7 @@ extends Node3D
 ##   --inquadrature=a,b  --profilo=ultra|high|medium|low|mobile  --foto=CARTELLA (salva NOME-PROFILO.jpg, tutti gli istanti in fila)
 ##   --colonne=N         istanti per riga (predefinito 3)        --larga=PX  larghezza di ogni istante nella striscia
 ##   --scatto            ogni istante due volte, con l'origine della scena in due posti: le immagini devono coincidere
+##   --ora=21            un'altra ora del giorno             --tipo=b5n  un altro aereo al posto di quello scritto
 ##   --moto              i pezzi degli aerei stanno dove dicono i conti in GDScript (moto.gd)? Se no, gli spruzzi nascono altrove
 ##   --solo=effetti      senza cielo, mare e nuvole (più svelto) --misura    scrive chiamate, triangoli e memoria per ogni istante
 ## Il tempo del mondo lo muove questa scena a passi di 1/60: fra un istante e l'altro non si disegna niente.
@@ -79,6 +80,10 @@ func _giro() -> void:
 	for q: Dictionary in tutte:
 		if not scelte.is_empty() and not scelte.has(q["nome"]):
 			continue
+		if _opzioni.has("ora"):
+			q["ora"] = _opzioni["ora"].to_float()
+		for a: Dictionary in q.get("aerei", []) if _opzioni.has("tipo") else []:
+			a["tipo"] = _opzioni["tipo"]
 		var foto: Array[Image] = await _striscia(q, Vector3.ZERO)
 		if _opzioni.has("scatto"):
 			var altre: Array[Image] = await _striscia(q, Vector3(1100.0, 0.0, -1100.0))

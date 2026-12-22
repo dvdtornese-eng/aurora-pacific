@@ -30,6 +30,9 @@ func _ready() -> void:
 	for g: Dictionary in _dati["gruppi"]:       # un aereo che non ha ancora la sua scheda di volo: vola quello che ne fa le veci
 		if not FileAccess.file_exists("res://dati/aerei/%s.json" % g["tipo"]):
 			g["tipo"] = (_dati.get("ripiego_modelli", {}) as Dictionary).get(g["tipo"], "a6m")
+	for n: Dictionary in _dati.get("navi", []):  # --fragili=2: due bombe bastano, per vedere come vanno a fondo
+		if _opzioni.has("fragili"):
+			n["resiste"] = int(_opzioni["fragili"])
 	_gioca(int(_opzioni.get("seme", "7")))
 	print("BATTAGLIA %s: %s a %.1f s · eventi fin lì: %s" % [_opzioni.get("missione", ""), "trovato" if _trovato != null else "NON TROVATO", _passo_trovato / 60.0, _conto])
 	if _trovato == null:
@@ -60,6 +63,10 @@ func _ready() -> void:
 	_camera.far = 60000.0
 	_camera.fov = 60.0
 	volo.add_child(_camera)
+	for chi: int in volo.viste:                  # --guarda=tipo: la camera sta su quel mezzo invece che dove è successa la cosa
+		if String(volo.viste[chi].mezzo.tipo) == _opzioni.get("guarda", ""):
+			_segui = chi
+			break
 	_mia = _opzioni.get("vista", "") != "gioco"
 	if _mia:
 		_camera.current = true

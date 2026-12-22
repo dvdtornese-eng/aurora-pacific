@@ -117,7 +117,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"fogli": [&"fiamma", &"fumo"], "durata": 0.0, "lampo": {}, "scossa": 0.0,
 		"strati": [
 			{"disegno": "b", "n": 26, "ritardo": [0.0, 20.0], "a_passo": true, "vita": [20.0, 20.0], "r0": [2.0, 3.0], "r1": [15.0, 22.0], "cresce": 0.72, "posto": 1.6, "schiaccia": 0.2, "alzata": 3.0, "vel": [2.5, 4.0], "cono": 12.0, "attrito": 0.22, "spinta": 1.15, "vento": 1.0,
-				"compare": 0.03, "sparisce": 0.30, "tinta": Color("#35302d"), "tinta2": Color("#4f4843"), "opacita": 0.95, "sotto": 1.4, "cala": 16.0, "contatto": 0.6, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07], "ripete": true},
+				"compare": 0.03, "sparisce": 0.30, "tinta": Color("#25211f"), "tinta2": Color("#3d3733"), "opacita": 0.95, "sotto": 1.4, "cala": 16.0, "contatto": 0.6, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07], "ripete": true},
 			{"disegno": "a", "forma": "asse", "n": 6, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [3.0, 5.0], "r1": [3.0, 5.0], "posto": 2.6, "schiaccia": 0.0, "asse_piega": 0.18, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.4, "ripete": true},
 		],
 	},
@@ -177,7 +177,7 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 	]},
 	# un 20 mm che scoppia sulla lamiera
 	&"granata": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.5, 0.9], "r0": [0.6, 0.9], "r1": [1.8, 2.6], "posto": 0.35, "vel": [1.0, 4.0], "eredita": 0.92, "attrito": 1.4, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#7a746d"), "opacita": 0.6, "angolo": [-3.1, 3.1]},
+		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.5, 0.9], "r0": [0.6, 0.9], "r1": [1.5, 2.1], "posto": 0.35, "vel": [1.0, 4.0], "eredita": 0.92, "attrito": 1.4, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#7a746d"), "opacita": 0.45, "angolo": [-3.1, 3.1]},
 		{"disegno": LAMPO, "n": 1, "vita": [0.06, 0.08], "r0": [1.4, 1.8], "r1": [2.0, 2.5], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
 		{"disegno": SCINTILLA, "forma": "scintilla", "n": 9, "vita": [0.25, 0.65], "r0": [0.03, 0.05], "r1": [0.01, 0.02], "vel": [16.0, 48.0], "cono": 90.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.020, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.66, 0.3), "fino_a": 700.0},
 	]},
@@ -202,7 +202,7 @@ const AEREI: Dictionary = {"fogli": [&"fiamma", &"fumo"], "strati": [
 	{"disegno": "b", "primo": 0.30, "vita": [5.0, 6.4], "r0": [1.0, 1.5], "r1": [10.0, 14.0], "attrito": 3.0, "spinta": 0.8, "vento": 0.9, "cresce": 0.6, "compare": 0.42, "sparisce": 0.45, "tinta": Color("#312d2a"), "tinta2": Color("#47423e"), "opacita": 0.90, "contatto": 1.0, "angolo": [-3.1, 3.1], "giro": [-0.2, 0.2]},
 	{"disegno": "a", "forma": "asse", "vita": [1.2, 1.2], "r0": [1.6, 2.2], "r1": [1.6, 2.2], "compare": 0.0, "sparisce": 1.0, "emissione": 1.05, "tinta": Color("#4a3c33"), "ripete": true, "opacita": 0.95},
 	# 4: la colonna nera di una nave   5: le fiamme sul ponte   6: il vapore quando il mare arriva sul fuoco
-	{"disegno": "b", "vita": [19.0, 21.0], "r0": [2.2, 3.2], "r1": [15.0, 22.0], "vel": [2.5, 4.0], "attrito": 0.22, "spinta": 1.15, "vento": 1.0, "cresce": 0.70, "compare": 0.03, "sparisce": 0.30, "tinta": Color("#35302d"), "tinta2": Color("#4f4843"), "opacita": 0.95,
+	{"disegno": "b", "vita": [19.0, 21.0], "r0": [4.0, 5.4], "r1": [15.0, 22.0], "vel": [2.5, 4.0], "attrito": 0.22, "spinta": 1.15, "vento": 1.0, "cresce": 0.55, "compare": 0.03, "sparisce": 0.30, "tinta": Color("#25211f"), "tinta2": Color("#3d3733"), "opacita": 0.95,
 		"sotto": 1.4, "cala": 16.0, "contatto": 0.6, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07]},
 	{"disegno": "a", "forma": "asse", "vita": [1.2, 1.2], "r0": [3.0, 5.0], "r1": [3.0, 5.0], "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.4, "ripete": true},
 	{"disegno": "b", "primo": 0.2, "vita": [3.5, 6.0], "r0": [2.5, 4.0], "r1": [9.0, 14.0], "attrito": 0.9, "spinta": 1.6, "vento": 1.0, "compare": 0.08, "sparisce": 0.25, "tinta": Color("#dfe4e6"), "opacita": 0.55, "contatto": 1.5, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},

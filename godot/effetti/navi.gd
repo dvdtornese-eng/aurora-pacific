@@ -199,7 +199,7 @@ func _esce(s: Stato, f: Focolaio, k: int, p: Vector3, dt: float) -> void:
 	var rid: RID = s.nodo.multimesh.get_rid()
 	var posti: int = Scoppi.SBUFFI_AEREO - FIAMME * focolai
 	var aria: float = (s.vista.mezzo.vel - Vector3(Mondo.vento.x, 0.0, Mondo.vento.y)).length()
-	var al_secondo: float = minf(clampf(aria / 4.0, 1.4, 3.0) * _densita, float(posti) / (DURA_FUMO * s.fuochi.size()))
+	var al_secondo: float = minf(clampf(aria / 4.0, 1.8, 3.4) * lerpf(0.8, 1.0, _densita), float(posti) / (DURA_FUMO * s.fuochi.size()))
 	var cresce: float = smoothstep(0.0, 4.0, Mondo.tempo - f.nato)
 	f.conto += dt * al_secondo
 	while f.conto >= 1.0:
