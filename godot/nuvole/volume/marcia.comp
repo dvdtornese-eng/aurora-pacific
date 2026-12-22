@@ -4,7 +4,7 @@
 // colori (sole, cielo, aria) li mette componi.gdshader, che usa comune/aria.gdshaderinc; accumula.comp fonde i fotogrammi.
 // Ogni nuvola è una delle 16 forme cotte (nuvole/cuoci.py): la mappa dice quali due, al più, passano per ogni punto.
 // Tecniche: A. Schneider «Nubis» (SIGGRAPH 2015/2017), S. Hillaire (Frostbite, 2016: integrazione che conserva
-// energia), M. Wrenninge e altri «Oz: the great and volumetric» (2013: dispersione multipla a ottave).
+// energia), M. Wrenninge e altri «Oz: the great and volumetric» (2013: dispersione multipla approssimata).
 // densita() ha le sue copie in nuvole/meteo.gd e nuvole/cuoci.py: se cambi l'una, cambiano tutte.
 layout(local_size_x = 8, local_size_y = 8) in;
 
@@ -27,7 +27,7 @@ layout(set = 0, binding = 7) uniform sampler2D rumore_blu;
 layout(set = 0, binding = 8, rgba16f) uniform writeonly image2D fuori;     // sole, cielo alto, cielo basso, copertura
 layout(set = 0, binding = 9, rg32f) uniform writeonly image2D fuori_dist;  // distanza della scena e delle nuvole
 layout(set = 0, binding = 10, std430) readonly buffer Nuvole {
-	vec4 n[];          // due a nuvola: (x, z, raggio, altezza) (forma, specchio, seme, -)
+	vec4 n[];          // due a nuvola: (x, z, raggio, altezza) (forma, specchio, seme, densità)
 } nuvole;
 
 const float PERIODO = 32000.0, BASE = 650.0;
@@ -35,6 +35,10 @@ const int LATO = 256;
 const float ESTINZIONE = 0.05;           // per metro, a densità piena
 const vec3 VOXEL = vec3(80.0, 56.0, 80.0);
 const float SCALA_GOBBE = 920.0, SCALA_FINE = 230.0;
+
+float g_fianco = 0.0;          // scritto da densita(): quanto quella parte della nuvola guarda il sole (-1..1)
+
+float g_piega = 1.0;           // scritto da densita(): 0 nelle pieghe fra le bugne, 1 sul colmo
 
 // densità 0..1 nel punto. cielo = quanto cielo vede, alto = quota dentro la nuvola (0..1),
 // libero = di quanto si può avanzare senza trovare niente (per le nuvole di questo punto della mappa)
@@ -68,25 +72,37 @@ float densita(vec3 p, float lod, bool fine, out float cielo, out float alto, out
 				continue;
 			}
 			float sdf = (0.5 - s.r) * 0.4 * raggio;
-			libero = min(libero, sdf - 100.0);
-			if (sdf > 125.0) continue;
+			float velo = 1.0 - b.w;          // le piccole sono velate e sfilacciate
+			libero = min(libero, sdf - 100.0 - 130.0 * velo);
+			if (sdf > 125.0 + 130.0 * velo) continue;
 			vec3 q = vec3(rel.x, p.y, rel.y) + vec3(37.0, 11.0, 53.0) * b.z;
 			float n1 = textureLod(rumore_base, q / SCALA_GOBBE, lod).r;
 			sdf += (0.52 - n1) * min(170.0, 0.23 * raggio);
+			float grana = 0.5;
+			if (velo > 0.01) sdf += (textureLod(rumore_base, q / 520.0, lod).r - 0.44) * 220.0 * velo;
+			// entro 3 km l'orlo si lavora: più stretto, con due scale fini in più
+			float vicino = 1.0 - smoothstep(0.5, 1.6, lod);
 			if (fine) {
 				// in alto bolle tonde, in basso sfilacci
 				float f = textureLod(rumore_fine, q / SCALA_FINE, 0.0).r;
+				grana = f;
 				sdf += (mix(f, 1.0 - f, clamp(l.y * 3.0, 0.0, 1.0)) - 0.5) * 46.0;
-				// da vicino una scala in più, così l'orlo resta lavorato anche a pochi metri
-				if (lod < 0.7) sdf += (textureLod(rumore_fine, q / 67.0, 0.0).r - 0.5) * 18.0 * (1.0 - lod / 0.7);
+				if (vicino > 0.0) {
+					// bioccoli storti dal rumore grande: senza, le bolle di Worley da vicino sembrano dischetti
+					vec3 storto = q + (n1 - 0.5) * 90.0;
+					sdf += (textureLod(rumore_fine, storto / 139.0, 0.0).r - 0.5) * 26.0 * vicino;
+					sdf += (textureLod(rumore_base, q / 190.0, lod).r - 0.5) * 34.0 * vicino;
+				}
 			}
-			float morbido = mix(70.0, 28.0, clamp(l.y * 2.5, 0.0, 1.0));
+			float morbido = mix(70.0, 28.0, clamp(l.y * 2.5, 0.0, 1.0)) * (1.0 - 0.3 * vicino) * (1.0 + 2.0 * velo);
 			float piede = clamp((p.y - BASE - n1 * 110.0 + 75.0) / 80.0, 0.0, 1.0);
-			float di = clamp(-sdf / morbido, 0.0, 1.0) * piede * piede * (3.0 - 2.0 * piede);
+			float di = clamp(-sdf / morbido, 0.0, 1.0) * piede * piede * (3.0 - 2.0 * piede) * b.w;
 			if (di > d) {
 				d = di;
 				cielo = s.g;
 				alto = l.y;
+				g_piega = smoothstep(0.32, 0.72, n1 + (grana - 0.5) * 0.22);
+				g_fianco = dot(normalize(vec3(rel.x, (p.y - BASE - 0.4 * alta) * 1.5 * raggio / alta, rel.y)), u.sole.xyz);
 			}
 		}
 	}
@@ -110,10 +126,11 @@ float densita(vec3 p, float lod, bool fine, out float cielo, out float alto, out
 	return d;
 }
 
-float hg(float c, float g) {
-	float g2 = g * g;
-	return (1.0 - g2) / pow(1.0 + g2 - 2.0 * g * c, 1.5);
-}
+// le stesse due costanti di nuvole/luce.gdshaderinc (qui le variabili globali non ci sono, non si può includere)
+const float NUV_FONDO = 0.06;
+const float NUV_AVANTI = 1.6;
+const float NUV_ROVESCIO = 0.24;
+const float NUV_PIEGA = 0.62;
 
 // luce del sole che arriva nel punto e riparte verso l'occhio
 float luce_sole(vec3 p, float c, float qui, float lod) {
@@ -128,20 +145,13 @@ float luce_sole(vec3 p, float c, float qui, float lod) {
 		passo *= 1.8;
 	}
 	od *= ESTINZIONE;
-	// tre «rimbalzi»: ognuno passa di più dentro la nuvola ed è meno concentrato in avanti
-	float tot = 0.0, a = 1.0, b = 1.0, g = 1.0;
-	for (int i = 0; i < 3; i++) {
-		float fase = mix(hg(c, -0.15 * g), hg(c, 0.62 * g), 0.45);
-		tot += b * exp(-od * a) * fase;
-		a *= 0.22;
-		b *= 0.55;
-		g *= 0.55;
-	}
+	// diffusione multipla con due esponenziali: la stessa di luce() in nuvole/cuoci.py
+	float v = 0.84 * exp(-od * 0.34) + 0.16 * exp(-od * 0.05);
 	// «polvere»: di spalle al sole i bordi sottili sono un poco più scuri delle pieghe
-	float polvere = 1.0 - exp(-(qui * 5.0 + od * 2.0 + 0.6));
-	// in fondo a una nuvola grande arriva ancora un chiarore diffuso: dentro è grigio chiaro, non buio
-	tot += 0.22 * exp(-od * 0.008);
-	return tot * mix(1.0, polvere, clamp(0.45 - 0.45 * c, 0.0, 1.0));
+	float polvere = 1.0 - exp(-(qui * 5.0 + od * 2.0 + 0.9));
+	// guardando verso il sole i bordi sottili si accendono (orlo d'argento)
+	float avanti = 1.0 + NUV_AVANTI * pow(max(c, 0.0), 8.0);
+	return (NUV_FONDO + (1.0 - NUV_FONDO) * v) * avanti * mix(1.0, polvere, clamp(0.3 - 0.3 * c, 0.0, 1.0));
 }
 
 void main() {
@@ -187,6 +197,10 @@ void main() {
 		float lod = clamp(log2(fine / 14.0), 0.0, 4.0);
 		float visto, hr, libero;
 		float d = densita(p, lod, t < 9000.0, visto, hr, libero);
+		// il lato della grande massa: si prende adesso, la marcia verso il sole lo riscrive
+		float fianco = smoothstep(-0.55, 0.6, g_fianco);
+		// le bugne si fanno ombra: nelle pieghe arriva meno sole e meno cielo
+		float piega = mix(NUV_PIEGA, 1.0, g_piega);
 		if (d <= 0.001) {
 			// appena usciti da una nuvola si torna indietro a passi corti; fuori si avanza quanto è libero
 			t += in_nuvola ? fine : clamp(libero, fine, 120.0 + t * 0.012);
@@ -213,7 +227,8 @@ void main() {
 		float aperto = (0.48 + 0.55 * visto);
 		aperto *= 1.0 - 0.45 * clamp(u.meteo.z, 0.0, 1.0) * (1.0 - smoothstep(900.0, 1700.0, p.y));
 		// il piede della nuvola è in ombra: grigio-azzurro, mai nero
-		sole += q * luce_sole(p, c, d, lod) * mix(0.55, 1.0, smoothstep(0.0, 0.5, su));
+		sole += q * luce_sole(p, c, d, lod) * mix(NUV_ROVESCIO, 1.0, fianco) * mix(0.6, 1.0, smoothstep(0.0, 0.45, su)) * piega;
+		aperto *= mix(1.0, piega, 0.6);
 		cielo_alto += q * aperto * su;
 		cielo_basso += q * aperto * (1.0 - su);
 		dist += q * t;

@@ -6,8 +6,11 @@ extends CanvasLayer
 signal lasciato(per: StringName)    ## dalla pausa: `volo` = ricomincia, `menu` = confermato di uscire
 
 const PAUSA: PackedScene = preload("res://interfaccia/pausa/pausa.tscn")
+const SALTA_DOPO: float = 0.6       ## s: chi sta ancora toccando il menu non salta l'apertura senza volerlo
+const COMPARE: float = 0.4          ## s: gli strumenti tornano con una dissolvenza quando il filmato lascia i comandi
 
 var pausa: PausaVolo = null
+var _nel_filmato: float = -1.0      ## da quanti secondi c'è un filmato; -1 = nessuno
 @onready var hud: HudVolo = $Hud
 
 
@@ -38,8 +41,31 @@ func evento(e: Evento) -> void:
 		c.evento(e, Sessione.partita.giocatore.id)
 
 
+## durante un filmato niente strumenti: si guarda
 func fotogramma(delta: float) -> void:
+	if in_filmato():
+		_nel_filmato = maxf(_nel_filmato, 0.0) + delta
+		hud.visible = false
+		hud.modulate.a = 0.0
+		return
+	_nel_filmato = -1.0
+	hud.modulate.a = minf(hud.modulate.a + delta / COMPARE, 1.0)
 	hud.aggiorna(delta)
+
+
+func in_filmato() -> bool:
+	return hud.scena != null and hud.scena.regia.filmato != null
+
+
+## un tocco, un clic o un tasto salta il filmato e dà subito i comandi
+func _salta_filmato(e: InputEvent) -> bool:
+	var tocca: bool = (e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed) \
+			or (e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION and (e as InputEventMouseButton).pressed) \
+			or (e is InputEventKey and (e as InputEventKey).pressed and not e.is_echo()) \
+			or (e is InputEventJoypadButton and (e as InputEventJoypadButton).pressed)
+	if tocca and _nel_filmato > SALTA_DOPO:
+		hud.scena.regia.salta()
+	return tocca
 
 
 func _comandi() -> ComandiGiocatore:
@@ -53,6 +79,12 @@ func _in_volo() -> bool:
 func _unhandled_input(e: InputEvent) -> void:
 	if pausa != null or not _in_volo():
 		return
+	if in_filmato() and not e.is_action_pressed(&"vola_pausa"):
+		var fermi: bool = Sessione.comandi_fermi
+		if _salta_filmato(e) and fermi:
+			get_viewport().set_input_as_handled()
+		if fermi:
+			return       # nella ripresa di un abbattimento invece si continua a pilotare: il tocco vale anche come comando
 	var finto: bool = e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION
 	var premuto: StringName = &""
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:

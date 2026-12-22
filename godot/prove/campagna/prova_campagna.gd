@@ -98,6 +98,7 @@ func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op1-m3", [&"sbd", &"sbd", &"sbd", &"sbd"], 7)
 	_soggetti(&"op1-m4", [&"lexington", &"f4f", &"g4m", &"f4f", &"f4f"], 16)
 	_soggetti(&"op1-s1", [&"sbd", &"sbd", &"patdoheny", &"sbd", &"sbd"], 2)
+	_soggetti(&"op1-s2", [&"enterprise", &"f4f", &"f4f", &"mccall", &"f4f"], 2)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
 	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
@@ -237,6 +238,40 @@ func prova_partenze_verso_oahu() -> void:
 	var forte: Dictionary = m["contraerea"][0]
 	var qui: Vector3 = (ford + (ewa - ford).slide(Vector3.UP).normalized() * sparano).slide(Vector3.UP)
 	verifica(qui.distance_to(Vector3(forte["pos"][0], 0, forte["pos"][1])) < float(forte["portata_m"]), "quando la radio dice «ci sparano» il forte arriva fin lì")
+
+
+## op1-s2: ciò che la radio indica sta davvero lì: la scia davanti al McCall, il ritorno davanti al Blue, i bimotori a dritta di prua
+func prova_partenze_della_scia() -> void:
+	var m: Dictionary = Campagna.missione(&"op1-s2")
+	var prua: Vector3 = Campagna.verso(Campagna.rotta(m, &"enterprise"))
+	var destra: Vector3 = prua.cross(Vector3.UP)
+	var nave: Vector3 = Campagna.partenza(m, &"enterprise")
+	var cresta: Vector3 = Campagna.punto((m["punti"] as Dictionary)["cresta"]) - nave
+	verifica(cresta.dot(prua) > 1000.0 and cresta.dot(destra) > 1000.0, "«a dritta di prua»: l'onda scambiata per periscopio è lì")
+	var a: Array = (m["ambiente"] as Dictionary)["vento"]
+	var vento: Vector3 = Vector3(a[0], a[1], a[2]).normalized()
+	verifica(vento.dot(prua) < -0.9, "la squadra va contro vento")
+	verifica(vento.dot(Campagna.verso(Campagna.rotta(m, &"periscopio"))) < -0.9, "«dritta contro vento»: la scia vera non segue le onde")
+	verifica(_davanti(m, &"mccall", &"periscopio", 80.0), "la prima scia è davanti al McCall")
+	verifica(_davanti(m, &"blue", &"ritorno", 330.0), "la seconda è davanti al Blue quando la grida")
+	for id: String in ["periscopio", "ritorno"]:
+		var s: Dictionary = Campagna.gruppo(m, StringName(id))
+		uguale(s["classe"], "sommergibile", "%s: si vede solo la scia" % id)
+		uguale(int(s["resiste"]), 1, "%s: una scarica lo manda sotto" % id)
+	var nell: Vector3 = (_dopo(m, &"enterprise", 180.0) - Campagna.partenza(m, &"nell")).slide(Vector3.UP) * -1.0
+	var gradi: float = rad_to_deg(atan2(nell.dot(destra), nell.dot(prua)))
+	verifica(gradi > 40.0 and gradi < 75.0, "i bimotori escono a dritta di prua, come nel rapporto (%.0f gradi)" % gradi)
+
+
+func _dopo(m: Dictionary, id: StringName, secondi: float) -> Vector3:
+	var g: Dictionary = Campagna.gruppo(m, id)
+	return Campagna.partenza(m, id) + Campagna.verso(float(g["rotta"])) * float(g["nodi"]) * 0.514444 * secondi
+
+
+## vero se dopo tanti secondi il secondo sta davanti al primo, entro trenta gradi dalla prua e a meno di due miglia
+func _davanti(m: Dictionary, chi: StringName, cosa: StringName, secondi: float) -> bool:
+	var d: Vector3 = _dopo(m, cosa, secondi) - _dopo(m, chi, secondi)
+	return d.length() < 3700.0 and d.normalized().dot(Campagna.verso(Campagna.rotta(m, chi))) > cos(deg_to_rad(30.0))
 
 
 ## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti

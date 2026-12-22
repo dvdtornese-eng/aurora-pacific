@@ -16,12 +16,13 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 
 | Dove | Esito |
 |---|---|
-| Un Mac vero con M3 Pro (app definitiva) | 120 fps fissi per 30 minuti, scheda grafica 2,6 ms, memoria video ferma a 453 MB, nessun errore |
+| Un Mac vero con M3 Pro (app definitiva) | 120 fps fissi per 30 minuti, scheda grafica 2,6 ms, nessun errore; con menu e Midway nuovi memoria video 517 e 773 MB (tetto 700: **rosso**) |
+| Prima apertura sullo stesso Mac | 32 s con le cache vuote, poi 1,1 s: serve una schermata di attesa. Lo shader baker di Godot 4.8.0 su Metal rende poco (26 s) e dà errori: spento fino alla correzione (Godot 126543 e 123266) |
 | Windows (GitHub) | si apre, vola, nessun errore |
 | Android telefono e tablet (emulatori) | si aprono e volano; memoria video sopra il tetto (328-355 MB contro 320): causa da trovare |
-| iPhone e iPad, app vera | compilata senza firma, 142 MB; su un telefono vero **non ancora provata** |
+| iPhone e iPad, app vera | compilata senza firma, 363 MB; su un telefono vero **non ancora provata** |
 | Simulatori di iPhone e iPad | non ancora verificati: aspettano una macchina Mac di GitHub |
-| Formato iPhone sul banco | memoria video 122 MB nel menu, 177 in volo; tetto 320 |
+| iPhone sul banco | memoria video 122 MB nel menu e 177 in volo; alla grandezza vera dello schermo (2622x1206) 171 e 226; tetto 320 |
 
 Il volo misurato è senza battaglia: i numeri vanno rifatti con la tappa «folla» (27 aerei a Midway).
 
@@ -36,7 +37,7 @@ Il volo misurato è senza battaglia: i numeri vanno rifatti con la tappa «folla
 ```bash
 godot/strumenti/prova.sh                                                  # struttura e logica
 node godot/strumenti/collaudi/collauda.mjs tutto --progetto gioco         # controlli, foto, misure, giudizio
-node godot/strumenti/collaudi/collauda.mjs giudica --approva              # le foto di oggi diventano il riferimento (dopo averle guardate)
+node godot/strumenti/collaudi/collauda.mjs giudica --approva menu         # le foto di oggi di quella tappa diventano il riferimento (dopo averle guardate)
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac (doppio clic: gioco-su-iphone.command)
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --lunga 30     # foto, misure e 30 minuti di volo sull'iPhone vero

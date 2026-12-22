@@ -1,10 +1,11 @@
-// Una nuvola intera (o un suo sbuffo) come cartello rivolto alla camera. L'atlante ha 16 forme viste di lato, da 40 gradi
+// Una nuvola intera come cartello rivolto alla camera. L'atlante ha 16 forme viste di lato, da 40 gradi
 // e dall'alto, ognuna con la luce da 6 direzioni: si sfuma fra le due viste più vicine a come la si guarda e il sole di
 // ogni ora accende il lato giusto. Niente lettura della profondità (telefoni): quattro letture per punto.
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
 #include "res://comune/aria.gdshaderinc"
+#include "res://nuvole/luce.gdshaderinc"
 
 uniform sampler2D luci_a : filter_linear_mipmap, repeat_disable;   // destra, sopra, dietro, copertura
 uniform sampler2D luci_b : filter_linear_mipmap, repeat_disable;   // sinistra, sotto, davanti, cielo visibile
@@ -14,16 +15,20 @@ uniform float strato = 0.0;                                        // coperto ba
 
 const vec2 ATLANTE = vec2(2048.0, 1024.0);
 const float QUOTA_BASE = 650.0;
+const float ORIZZONTE = 52000.0;           // le stesse misure di sagome.gd
+const float LONTANO_PICCOLE = 22000.0;
+const float PICCOLO = 0.005;
 
 // pochi «varying»: sui telefoni e nel renderer Mobile sono contati
 varying vec4 uvs;               // coordinate dentro le due viste (xy la prima, zw la seconda)
 varying vec4 posto;             // xy sul cartello (-1..1), z = altezza nella nuvola (0..1), w = altezza nel mondo
 varying vec2 grana;             // coordinate delle increspature
 varying flat vec4 celle;        // forma e vista della prima (xy) e della seconda (zw)
-varying flat vec4 modo;         // quanta seconda vista, guardata da sotto, opacità, è uno sbuffo
+varying flat vec4 modo;         // quanta seconda vista, guardata da sotto, opacità, velo (nuvole piccole)
 varying flat vec4 lontano;      // distanza del centro, mezza profondità, controluce, grana (solo da vicino)
 varying vec3 peso;              // quadrati della direzione del sole nel riferimento del cartello
 varying flat vec3 lato;         // verso del sole sui tre assi
+varying flat vec3 sole_qui;     // il sole nel riferimento del cartello (destra, su, verso chi guarda)
 varying flat vec3 diretta;
 varying flat vec3 alto;
 varying flat vec3 basso;
@@ -45,6 +50,14 @@ void vertex() {
 	vec3 centro = MODEL_MATRIX[3].xyz;
 	float raggio = length(MODEL_MATRIX[0].xyz);
 	float alta = length(MODEL_MATRIX[1].xyz);
+	float torre = step(1.5, INSTANCE_CUSTOM.w);
+	// quanto si vede, secondo la distanza: sfuma quando si sta per entrarci, al suo orizzonte e quando è un puntino
+	vec3 rel = centro - CAMERA_POSITION_WORLD;
+	float scalata = length(vec3(rel.x, (QUOTA_BASE + alta * 0.35 - CAMERA_POSITION_WORLD.y) * raggio / alta, rel.z));
+	float limite = mix(mix(LONTANO_PICCOLE, ORIZZONTE, smoothstep(320.0, 850.0, raggio)), ORIZZONTE, torre);
+	float opaco = INSTANCE_CUSTOM.z * smoothstep(raggio * 0.2, raggio * 0.65, scalata)
+			* (1.0 - smoothstep(limite * 0.84, limite, length(rel.xz)))
+			* smoothstep(PICCOLO * 0.8, PICCOLO * 1.25, alta * 0.5 * abs(PROJECTION_MATRIX[1][1]) / max(length(rel), 1.0));
 	vec3 verso = normalize(CAMERA_POSITION_WORLD - centro);        // dalla nuvola a chi guarda
 	float gradi = degrees(asin(clamp(verso.y, -1.0, 1.0)));
 	// cartello che guarda la camera ma resta «in piedi» (non ruota col rollio); a picco si appoggia all'asse della camera
@@ -54,7 +67,8 @@ void vertex() {
 	vec3 su = cross(verso, destra);
 	float e = radians(abs(gradi));
 	float semi_alto = (alta * cos(e) + 2.0 * raggio * sin(e)) * 0.5;
-	vec3 punto = centro + destra * VERTEX.x * raggio + su * VERTEX.y * semi_alto;
+	// chi non si vede si riduce a un punto e non costa niente
+	vec3 punto = centro + (destra * VERTEX.x * raggio + su * VERTEX.y * semi_alto) * step(0.01, opaco);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(punto, 1.0);
 
 	// le due viste da sfumare
@@ -92,18 +106,21 @@ void vertex() {
 
 	vec3 l = vec3(dot(sole_dir, destra) * specchio, dot(sole_dir, su), dot(sole_dir, verso));
 	peso = l * l;
+	sole_qui = vec3(dot(sole_dir, destra), l.y, l.z);
 	lato = step(vec3(0.0), l);
-	diretta = sole_colore * 0.95 * mix(1.0, 0.25, tempesta);
-	alto = luce_cielo(vec3(0.0, 1.0, 0.0));
-	basso = luce_cielo(vec3(0.0, -1.0, 0.0)) * vec3(0.55, 0.65, 0.78) + sole_colore * 0.04;
-	float argento = 1.6 * pow(max(dot(-verso, sole_dir), 0.0), 8.0);
+	diretta = nuvola_sole();
+	vec3 cima;
+	vec3 piede_mare;
+	nuvola_cielo(cima, piede_mare);
+	alto = cima;
+	basso = piede_mare;
+	float argento = NUV_AVANTI * pow(max(dot(-verso, sole_dir), 0.0), 8.0);
 	aria = aria_verso(centro, CAMERA_POSITION_WORLD);
-	float opaco = INSTANCE_CUSTOM.z;
 	// sotto il coperto il cumulonembo resta quasi tutto nascosto dietro le nuvole basse
-	if (INSTANCE_CUSTOM.w > 1.5 && CAMERA_POSITION_WORLD.y < 1200.0) {
+	if (torre > 0.5 && CAMERA_POSITION_WORLD.y < 1200.0) {
 		opaco *= 1.0 - 0.9 * strato;
 	}
-	modo = vec4(t, sotto, opaco, INSTANCE_CUSTOM.w > 0.5 && INSTANCE_CUSTOM.w < 1.5 ? 1.0 : 0.0);
+	modo = vec4(t, sotto, opaco, 1.0 - (INSTANCE_CUSTOM.w - 2.0 * torre));
 	lontano = vec4(distanza, raggio * 0.8, argento, vicina);
 	posto = vec4(VERTEX.x, VERTEX.y, (punto.y - QUOTA_BASE) / max(alta, 1.0), punto.y);
 }
@@ -131,14 +148,22 @@ void fragment() {
 	vec4 b = mix(b0, b1, k);
 	// fra due disegni diversi l'orlo si sdoppia: lo si ricompatta
 	copre = mix(copre, smoothstep(0.02, 0.85, copre), 4.0 * t * (1.0 - t));
-	float sbuffo = modo.w;
-	// lo sbuffo è morbido ai lati e sotto: dentro la nuvola non deve mostrare il suo bordo
-	copre *= mix(1.0, (1.0 - smoothstep(0.45, 0.95, length(posto.xy))) * smoothstep(-1.0, -0.55, posto.y), sbuffo);
-	float vicina = lontano.w;
+	// le piccole sono velate: il rumore le sfilaccia e lasciano vedere il mare
+	float velo = modo.w;
+	if (velo > 0.01) {
+		float strappi = clamp((texture(rumore, grana * 2.3 + vec2(0.41, 0.17)).r - 0.5) * 2.2 + (g - 0.5) * 1.6 + 0.5, 0.0, 1.0);
+		// da vicino meno strappi: ingranditi diventerebbero un pizzo di puntini
+		float quanto = min(velo * 2.0, 1.0) * (1.0 - 0.7 * lontano.w);
+		copre = mix(copre, clamp((copre - (1.0 - strappi) * 0.6) * 1.35, 0.0, 1.0), quanto) * (1.0 - velo * 0.6);
+		a *= 1.0 + (strappi - 0.5) * 0.3;
+		b.a *= 1.0 + (strappi - 0.5) * 0.3;
+	}
+	float vicina = lontano.w * (1.0 - min(velo * 2.0, 1.0));
 	if (vicina > 0.0) {
 		// ingrandita, la sagoma si sfrangia a bioccoli invece di sfocarsi
 		copre = mix(copre, clamp((copre - (1.0 - g) * 0.42 * (1.0 - copre * copre)) * 1.35, 0.0, 1.0), vicina);
-		a *= 1.0 + (g - 0.5) * 0.12 * vicina;
+		a *= 1.0 + (g - 0.5) * 0.4 * vicina;
+		b.a *= 1.0 + (g - 0.5) * 0.4 * vicina;
 	}
 	float alfa = copre * modo.z;
 	float quota = posto.w;
@@ -160,8 +185,15 @@ void fragment() {
 	// il piede della nuvola è in ombra: grigio-azzurro, mai nero
 	float piede = smoothstep(-0.05, 0.55, posto.z);
 	float cielo = mix(b.a, b.a * 0.55, modo.y * t);
-	vec3 col = diretta * sole * (1.0 + lontano.z * (1.0 - copre * 0.8)) * mix(0.48, 1.0, piede);
+	// il lato della grande massa, come in marcia.comp: il cartello visto come una cupola
+	vec3 dosso = vec3(posto.x * 1.15, (posto.z - 0.4) * 1.5, 0.0);
+	dosso.z = sqrt(max(1.0 - dot(dosso.xy, dosso.xy), 0.0));
+	float fianco = smoothstep(-0.55, 0.6, dot(normalize(dosso), sole_qui));
+	// come luce_sole() della marcia: un fondo ovunque, e l'orlo d'argento guardando verso il sole
+	vec3 col = diretta * (NUV_FONDO + (1.0 - NUV_FONDO) * sole) * (1.0 + lontano.z * (1.0 - copre * 0.5) * (1.0 - min(velo * 3.0, 1.0))) * mix(NUV_ROVESCIO, 1.0, fianco) * mix(0.6, 1.0, piede);
 	col += mix(basso, alto, su) * (0.4 + 0.62 * cielo);
+	// in controluce l'orlo sottile si accende, come nella marcia
+	col += diretta * lontano.z * 0.55 * (1.0 - smoothstep(0.3, 1.0, copre)) * (1.0 - min(velo * 3.0, 1.0));
 	col = mix(col, aria.rgb, max(aria.a, strato * 0.35));
 	ALBEDO = col * alfa;
 	ALPHA = alfa;

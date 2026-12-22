@@ -343,7 +343,7 @@ def campiona(tabella, coord, modo):
     return map_coordinates(tabella, coord, order=1, mode=modo, prefilter=False, output=np.float32)
 
 
-def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n):
+def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n, piega=None):
     """la densità di una nuvola in punti dati in metri rispetto al suo centro (y dalla base). La stessa di marcia.comp."""
     lx, ly, lz = x / R, y / h, z / R
     u = np.clip((lx * 0.5 + 0.5) * NX - 0.5, 0, NX - 1)
@@ -371,6 +371,9 @@ def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n):
     morbido = MORBIDO_BASSO + (MORBIDO_ALTO - MORBIDO_BASSO) * np.clip(ly * 2.5, 0, 1)
     b = np.clip((y - n1 * 110.0 + 75.0) / 80.0, 0, 1)          # base piatta ma non tagliata col righello
     d[k] = np.clip(-sdf / morbido, 0, 1) * b * b * (3 - 2 * b)
+    if piega is not None:                                       # pieghe fra le bugne: come g_piega in marcia.comp
+        p = np.clip((n1 + (f - 0.5) * 0.5 - 0.32) / 0.40, 0, 1)
+        piega[k] = p * p * (3 - 2 * p)
     return d
 
 
@@ -385,12 +388,15 @@ def vista(s_tex, cielo_tex, R, h, gradi, larghezza, altezza, base_n, fine_n, fon
     X = U
     Y = h * 0.5 + V * ce + W * se
     Z = -V * se + W * ce
-    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n)
+    piega = np.ones_like(X, np.float32)
+    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n, piega)
+    piega = 0.62 + 0.38 * piega                                      # NUV_PIEGA
     ao = campiona(cielo_tex, [np.clip((Z / R * 0.5 + 0.5) * NZ - 0.5, 0, NZ - 1), np.clip(Y / h * NY - 0.5, 0, NY - 1),
                               np.clip((X / R * 0.5 + 0.5) * NX - 0.5, 0, NX - 1)], "nearest")
     passi = (2 * D / fondo, H / altezza, 2 * R / larghezza)          # metri lungo (verso, su, destra)
-    ext = 0.045
-    luce = lambda od: np.exp(-od * 0.28) * 0.62 + np.exp(-od * 0.05) * 0.38   # un po' di luce rimbalza dentro
+    ext = 0.05
+    # un po' di luce rimbalza dentro: la stessa curva di luce_sole() in volume/marcia.comp, stessa estinzione
+    luce = lambda od: np.exp(-od * 0.34) * 0.84 + np.exp(-od * 0.05) * 0.16
 
     def attraverso(asse, da_fine):
         v = d * np.float32(ext * passi[asse])
@@ -406,8 +412,8 @@ def vista(s_tex, cielo_tex, R, h, gradi, larghezza, altezza, base_n, fine_n, fon
     # asse 0 = verso chi guarda, asse 1 = righe (cresce verso il basso), asse 2 = destra
     luci = {"destra": (2, True), "sinistra": (2, False), "sopra": (1, False), "sotto": (1, True),
             "davanti": (0, True), "dietro": (0, False)}
-    col = {k: (attraverso(*v) * peso).sum(0) for k, v in luci.items()}
-    col["cielo"] = (ao * peso).sum(0)
+    col = {k: (attraverso(*v) * piega * peso).sum(0) for k, v in luci.items()}
+    col["cielo"] = (ao * (0.4 + 0.6 * piega) * peso).sum(0)
     a = np.stack([col["destra"], col["sopra"], col["dietro"]], -1)
     b = np.stack([col["sinistra"], col["sotto"], col["davanti"], col["cielo"]], -1)
     # dove non c'è nuvola il colore è quello dei vicini: i livelli ridotti non scuriscono l'orlo
