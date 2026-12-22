@@ -24,7 +24,7 @@ const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  N
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
-const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(18e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(13e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
 for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
 fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
 fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
@@ -192,6 +192,20 @@ try {
   prova('uscire apposta dal volo non sembra una caduta, anche se il biglietto arriva tardi', await svelta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
   await svelta.goto(URL_GIOCO.replace('gioco/', ''));
   await svelta.close();
+  // Safari tiene da parte la pagina lasciata: la grafica si libera, e chi torna indietro trova un gioco che riparte
+  const tenuta = await contesto.newPage();
+  await tenuta.goto(URL_GIOCO);
+  await tenuta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('pagina lasciata ma tenuta da parte: libera la grafica senza dire che è un guasto', await tenuta.evaluate(async () => {
+    const gl = document.getElementById('canvas').getContext('webgl2');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    await new Promise((f) => setTimeout(f, 300));
+    return gl.isContextLost() && !document.querySelector('.guasto');
+  }));
+  await tenuta.evaluate(() => { window.__vecchia = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+  prova('  e tornando indietro il gioco riparte', await tenuta.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await tenuta.goto(URL_GIOCO.replace('gioco/', ''));
+  await tenuta.close();
   // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
   const portale = await contesto.newPage();
   await portale.goto(URL_GIOCO.replace('gioco/', ''));

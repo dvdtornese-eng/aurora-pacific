@@ -46,6 +46,9 @@ class PaginaFinta:
 
 func prova_la_regola() -> void:
 	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f.glb"), &"aerei-f4f", "un aereo")
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_colore_telefono.webp"), &"aerei-f4f", "i colori di serie viaggiano con lui")
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_lontano_wake-1941_colore.webp"), &"livrea-f4f_wake-1941", "le livree storiche da sole")
+	uguale(Taglio.di("res://mezzi/aerei/f6f/f6f_usmc-midway-1942_colore_telefono.webp"), &"livrea-f6f_usmc-midway-1942", "anche quelle di chi sta in partenza")
 	uguale(Taglio.di("mezzi/navi/akagi/akagi_colore.webp"), &"navi-akagi", "una nave, senza res://")
 	uguale(Taglio.di("res://mezzi/navi/akagi/scheda.json"), Taglio.PARTENZA, "le schede servono sempre")
 	uguale(Taglio.di("res://mezzi/materiali/vernice.gdshader"), Taglio.PARTENZA, "i materiali sono di tutti")
@@ -220,6 +223,34 @@ func prova_la_schermata_di_scaricamento() -> void:
 	DirAccess.remove_absolute(via)
 
 
+## al posto del fondo nero la carta si avvicina al luogo della battaglia: ogni missione ha il suo, e le scritte non ci finiscono sopra
+func prova_la_carta_porta_al_posto_della_missione() -> void:
+	var punto_di_prima: float = KitMenu.punto_finto
+	KitMenu.punto_finto = 1.0
+	for id: StringName in AmbienteMissione.giocabili():
+		var d: Vector2 = LuoghiMissioni.di(id)
+		verifica(d.is_finite() and Rect2(CartaPacifico.OVEST, CartaPacifico.SUD, CartaPacifico.EST - CartaPacifico.OVEST,
+				CartaPacifico.NORD - CartaPacifico.SUD).has_point(d), "%s ha il suo posto sulla carta" % id)
+	for misura: Vector2i in [Vector2i(390, 844), Vector2i(844, 390), Vector2i(820, 1180), Vector2i(1180, 820), Vector2i(1440, 900)]:
+		for id: StringName in [&"op1-m1", &"op1-g1", &"op2-m1", &"op2-m4", &"op3-m2"]:
+			var vista: SubViewport = SubViewport.new()
+			vista.size = misura
+			radice.add_child(vista)
+			var s: Scarico = Scarico.new(TestiMissione.testo("%s.titolo" % id), id)
+			vista.add_child(s)
+			verifica(vista.disable_3d, "l'hangar là sotto intanto non si disegna")
+			var qui: Vector2 = s._carta.dove(s._dove, true)
+			verifica(Rect2(Vector2.ZERO, Vector2(misura.x, s._titolo.position.y)).grow(-14.0).has_point(qui), "%s, %s: il posto si vede tutto, sopra le scritte (%s)" % [misura, id, qui])
+			for c: Control in [s._titolo, s._luogo, s._fase, s.barra]:
+				verifica(Rect2(Vector2.ZERO, misura).encloses(c.get_rect()), "%s, %s: «%s» sta nello schermo" % [misura, id, c.name])
+			verifica(s._titolo.get_rect().end.y <= s._luogo.position.y + 1.0 and s._luogo.get_rect().end.y <= s._fase.position.y + 1.0, "%s: le righe non si montano (%s, %s, %s)" % [misura, s._titolo.get_rect(), s._luogo.get_rect(), s._fase.get_rect()])
+			vista.remove_child(s)
+			verifica(not vista.disable_3d, "e poi il mondo torna")
+			s.queue_free()
+			vista.queue_free()
+	KitMenu.punto_finto = punto_di_prima
+
+
 ## una missione scesa mentre si guardava il menu non «si scarica» un'altra volta: chi è in rete col telefono non deve leggere 68 MB
 ## (22/12: lo diceva lo stesso)
 func prova_si_dicono_solo_i_mega_che_mancano() -> void:
@@ -281,6 +312,37 @@ func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
 		uguale(h.id_aereo(), &"f6f" if difettoso != "" else &"a6m", "linea caduta: rientra quello di prima" if difettoso != "" else "arrivato: è lui")
 		verifica(not parti.is_empty() and is_equal_approx(parti[-1], -1.0 if difettoso != "" else 1.0), "e l'hangar lo dice (%s)" % [parti])
 	verifica(not "aerei-tbf" in pagina.chiesti, "gli altri non si scaricano da soli")
+	vista.queue_free()
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
+
+
+## una livrea storica arriva quando la si sceglie; finché non c'è l'aereo resta com'era, senza errori
+func prova_l_hangar_fa_arrivare_la_livrea_scelta() -> void:
+	var via: String = "user://prova_pacchetto7.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto7.txt", "sette".to_utf8_buffer())
+	p.flush()
+	var suo: StringName = &"livrea-f6f_usmc-midway-1942"
+	var pagina: PaginaFinta = PaginaFinta.new([suo] as Array[StringName], via)
+	Pacchetti.usa(pagina)
+	var vista: SubViewport = SubViewport.new()
+	vista.size = Vector2i(844, 390)
+	vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	radice.add_child(vista)
+	var h: HangarScena = (load("res://interfaccia/hangar/hangar.tscn") as PackedScene).instantiate() as HangarScena
+	vista.add_child(h)
+	h.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+	h.mostra(&"f6f")
+	var profilo: ProfiloGrafico = load("res://profili/web.tres")
+	var colori: Callable = func() -> String: return Vestito.immagini(h.aereo.scheda, profilo, "usmc-midway-1942")[0]
+	verifica(not suo in pagina.chiesti, "aprire l'hangar non la scarica")
+	verifica(not colori.call().contains("usmc"), "non c'è ancora: si veste quella di serie")
+	h.vesti(&"usmc-midway-1942")
+	await _finche(func() -> bool: return Pacchetti.montati.has(suo))
+	uguale(pagina.chiesti, [String(suo)] as Array[String], "si scarica solo lei")
+	verifica(colori.call().contains("usmc"), "arrivata: si indossa")
 	vista.queue_free()
 	Pacchetti.usa(null)
 	DirAccess.remove_absolute(via)

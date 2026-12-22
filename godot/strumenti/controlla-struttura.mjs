@@ -111,6 +111,9 @@ controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json
 const importa = file.filter(f => /\.(png|jpe?g|webp|tga)\.import$/i.test(f) && /^(mezzi|personaggi|isole|oceano|cielo|nuvole|effetti)\//.test(f) && /importer="texture"/.test(leggi(f)));
 controlla('texture del mondo e dei modelli compresse per la scheda grafica (compress/mode=2)', importa.filter(f => !/^compress\/mode=2$/m.test(leggi(f)) && !senzaCompressione.some(re => re.test(f.replace(/\.import$/, '')))));
 
+// (22/12) la carta della campagna non è una foto: nei suoi colori ci sono distanze. Compressa con perdita sposta le coste di due punti
+controlla('le immagini che portano misure restano esatte (compress/mode=0)', ['interfaccia/campagna/carta.png.import'].filter(f => !/^compress\/mode=0$/m.test(leggi(f))));
+
 // (22/12) nel browser e sul telefono il rilievo di un aereo pesava il doppio del suo colore: ogni .import ha il suo tetto
 controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strumenti/pacchetti/rilievi.mjs --scrivi)', fuoriTetto(RAD).map(([f, t]) => `${path.relative(RAD, f)}: tetto ${t}`));
 

@@ -1,7 +1,7 @@
 class_name Taglio
 extends RefCounted
-## In quale pacchetto del browser sta ogni file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway,
-## voci-op3-m1). La usano il gioco (Pacchetti) e lo strumento che taglia (strumenti/pacchetti/dividi.gd), che gira da solo: per questo
+## In quale pacchetto del browser sta ogni file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, livrea-f4f_wake-1941,
+## navi-akagi, mappa-midway, voci-op3-m1). La usano il gioco (Pacchetti) e lo strumento che taglia (strumenti/pacchetti/dividi.gd), che gira da solo: per questo
 ## qui non si nomina nessun'altra classe.
 
 const PARTENZA: StringName = &""
@@ -22,6 +22,12 @@ const IN_CASA: Array[StringName] = [&"f6f"]
 const VOLTI: Array[String] = ["pilota-usa", "pilota-giap"]
 ## e nel browser l'attesa la copre la pagina, col video di presentazione: il suo fondo non lo vedrebbe nessuno
 const FUORI: Array[String] = ["effetti/trailer/", "strumenti/", "prove/", "isole/cuoci/", "oceano/cuoci/", "interfaccia/attesa/fondo_"]
+
+
+## il pacchetto con i colori di una livrea storica. L'aereo viaggia con quella di serie, le altre le scarica solo chi le indossa: con le
+## sue quattro livree addosso il Wildcat pesava quasi il doppio (22/12)
+static func livrea(aereo: String, quale: String) -> StringName:
+	return StringName("livrea-%s_%s" % [aereo, quale])
 
 
 ## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1)
@@ -48,6 +54,10 @@ static func _di(v: String) -> StringName:
 		"mezzi":
 			# schede e licenze restano in partenza: menu e nucleo leggono quelle di tutti
 			if p.size() > 3 and not p[3].ends_with(".json") and p[1] != "ordigni":
+				# f4f_lontano_wake-1941_colore_telefono.webp: le livree storiche hanno l'anno nel nome
+				var nome: PackedStringArray = p[3].get_basename().trim_suffix("_telefono").split("_")
+				if p[1] == "aerei" and nome[-1] == "colore" and nome[-2].contains("-"):
+					return livrea(p[2], nome[-2])
 				return _mezzo(p[1], StringName(p[2]))
 		"effetti":
 			if v.begins_with("effetti/rottami/maglie/"):

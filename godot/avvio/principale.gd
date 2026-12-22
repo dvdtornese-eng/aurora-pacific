@@ -98,7 +98,7 @@ func _fai_arrivare() -> bool:
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
 	var id: StringName = StringName(missione["id"])
-	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]), id)
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)

@@ -82,8 +82,19 @@
 	if (caduta && caduta.dietro) caduta = null;                  // era dietro ad altre app: chiuderla è il mestiere del telefono
 	segna();
 	setInterval(segna, 4000, '');
-	window.addEventListener('pagehide', chiudi);                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
-	window.addEventListener('pageshow', () => { uscita = false; segna(); });
+	window.addEventListener('pagehide', (e) => {                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
+		chiudi();
+		// Safari può tenere da parte la pagina lasciata, per il tasto «indietro», con il motore e la grafica accesi: riaprendo il gioco ce
+		// n'erano due in memoria (22/12: da 814 a 1454 MB). La grafica si lascia subito, e chi torna indietro riparte da capo
+		if (!e.persisted || !motoreAcceso) return;
+		const gl = elemento('canvas').getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
+		if (spegni) spegni.loseContext();
+	});
+	window.addEventListener('pageshow', (e) => {
+		if (e.persisted) { location.reload(); return; }
+		uscita = false;
+		segna();
+	});
 	document.addEventListener('visibilitychange', () => segna());
 	// la memoria del motore la conosce solo chi lo accende
 	for (const come of ['instantiate', 'instantiateStreaming']) {
@@ -156,6 +167,7 @@
 	tela.addEventListener('webglcontextlost', (e) => {
 		e.preventDefault();
 		e.stopImmediatePropagation();
+		if (uscita) return;                                   // l'ha lasciata la pagina, andandosene
 		guasto(t('grafica') + '\n' + riga(punto()), t('riprova'), ricarica);
 	}, true);
 

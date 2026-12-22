@@ -164,8 +164,18 @@ func vesti(id_livrea: StringName) -> void:
 	if aereo == null:
 		return
 	livree[aereo.id] = id_livrea
-	aereo.vesti(id_livrea)
 	_pausa = PAUSA
+	_indossa()
+
+
+## la livrea scelta per l'aereo che c'è. Nel browser i suoi colori possono dover arrivare: intanto restano quelli di prima
+func _indossa() -> void:
+	var chi: AereoHangar = aereo
+	var quale: StringName = livree[chi.id]
+	var suoi: Array[StringName] = [Taglio.livrea(chi.id, quale)]
+	if not Pacchetti.mancano(suoi).is_empty() and (not await Pacchetti.prendi(suoi) or not is_instance_valid(chi) or chi != aereo or livree[chi.id] != quale):
+		return
+	aereo.vesti(quale)
 	_sveglia()
 
 
@@ -222,7 +232,7 @@ func _monta(i: int) -> void:
 	add_child(aereo)
 	aereo.prepara(s, _scena_di(s), MUSO)
 	if livree.has(aereo.id):
-		aereo.vesti(livree[aereo.id])
+		_indossa()
 	sala.posa_aereo(aereo)
 	_scegli_scala()
 	# i vicini si caricano dietro le quinte, così il cambio non si ferma
