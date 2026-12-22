@@ -25,6 +25,7 @@ var _z0: float
 var _lato: float
 var _livelli: int
 var _albero: PackedByteArray
+var unita := 0.1                                 ## metri per ogni unità dei numeri di `albero.bin`
 var _primo: PackedInt32Array = []                ## per livello: dove cominciano i suoi nodi
 var _largo: ShaderMaterial
 var _aree: Array[Rect2] = []
@@ -88,6 +89,7 @@ func aggiorna(occhio: Vector3) -> void:
 	for chiave: Vector3i in volute:
 		if not _usate.has(chiave):
 			_usate[chiave] = _piastrella(chiave)
+	_alza_riquadri(occhio)
 
 
 ## quante piastrelle e quanti triangoli ci sono adesso tutto attorno (serve alla prova)
@@ -98,7 +100,7 @@ func conta() -> Vector2i:
 ## quota minima, massima ed errore di un nodo, in metri
 func _nodo(liv: int, i: int, j: int) -> Vector3:
 	var o: int = (_primo[liv] + j * (1 << liv) + i) * 6
-	return Vector3(_albero.decode_s16(o), _albero.decode_s16(o + 2), _albero.decode_s16(o + 4)) * 0.1
+	return Vector3(_albero.decode_s16(o), _albero.decode_s16(o + 2), _albero.decode_s16(o + 4)) * unita
 
 
 func _spezza(liv: int, i: int, j: int, occhio: Vector3, volute: Dictionary[Vector3i, bool]) -> void:
@@ -141,7 +143,19 @@ func _piastrella(chiave: Vector3i) -> MeshInstance3D:
 	m.scale = Vector3(lungo, 1.0, lungo)
 	var sotto: float = n.x - lungo / _celle * 0.5 - 4.0
 	m.custom_aabb = AABB(Vector3(0.0, sotto, 0.0), Vector3(1.0, n.y + 2.0 - sotto, 1.0))
+	m.set_meta(&"quote", Vector2(sotto, n.y + 2.0))
 	# le ombre delle creste sono cotte: un giro di ombre del motore su 60 km costerebbe troppo
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 	return m
+
+
+## da alta quota lo shader alza la terra lontana insieme al mare: il riquadro che decide se disegnarla la segue
+func _alza_riquadri(occhio: Vector3) -> void:
+	for chiave: Vector3i in _usate:
+		var m: MeshInstance3D = _usate[chiave]
+		var quote: Vector2 = m.get_meta(&"quote")
+		var lungo: float = _lato / float(1 << chiave.x)
+		var r: AABB = MagliaMare.riquadro_alzato(quote.x, quote.y, Vector2(m.position.x, m.position.z), lungo, occhio)
+		if not r.is_equal_approx(m.custom_aabb):
+			m.custom_aabb = r

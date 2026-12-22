@@ -1,0 +1,39 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_tarawa.py: non modificare a mano.",
+ "aree": {
+  "betio": {
+   "x0": -2560.0,
+   "z0": -2560.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 4.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1536,
+   1536
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16,
+  "unita": 0.1
+ },
+ "orizzonte": {
+  "azimut": 250.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.54,
+  0.48,
+  0.36
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

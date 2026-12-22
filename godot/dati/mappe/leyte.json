@@ -1,0 +1,370 @@
+{
+ "id": "leyte",
+ "nome": "Golfo di Leyte: Tacloban e Dulag, ottobre-novembre 1944",
+ "tipo": "alta",
+ "rettangolo": [
+  -71680.0,
+  -71680.0,
+  163840.0,
+  163840.0
+ ],
+ "passo": 80.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 1500.0,
+ "file": "leyte.bin",
+ "origine": {
+  "lat": 11.0,
+  "lon": 125.2
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS e, al largo, ETOPO1 della NOAA, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "tacloban",
+   "tipo": "corallo",
+   "centro": [
+    -18930.0,
+    -25050.0
+   ],
+   "direzione": [
+    0.05234,
+    -0.99863
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 45.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "dulag",
+   "tipo": "erba",
+   "centro": [
+    -20741.0,
+    5069.0
+   ],
+   "direzione": [
+    0.99939,
+    0.0349
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 50.0,
+   "quota": 8.0,
+   "usura": 0.85
+  },
+  {
+   "nome": "san_pablo",
+   "tipo": "erba",
+   "centro": [
+    -30043.0,
+    1827.0
+   ],
+   "direzione": [
+    1.0,
+    -0.0
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 50.0,
+   "quota": 36.0,
+   "usura": 0.75
+  },
+  {
+   "nome": "buri",
+   "tipo": "erba",
+   "centro": [
+    -32521.0,
+    919.0
+   ],
+   "direzione": [
+    1.0,
+    -0.0
+   ],
+   "lunghezza": 1520.0,
+   "larghezza": 45.0,
+   "quota": 57.0,
+   "usura": 0.75
+  },
+  {
+   "nome": "bayug",
+   "tipo": "erba",
+   "centro": [
+    -31972.0,
+    2168.0
+   ],
+   "direzione": [
+    1.0,
+    -0.0
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 45.0,
+   "quota": 45.0,
+   "usura": 0.75
+  }
+ ],
+ "punti": {
+  "tacloban": [
+   -18930.0,
+   3.0,
+   -25050.0
+  ],
+  "dulag": [
+   -20741.0,
+   8.0,
+   5069.0
+  ],
+  "san_pablo": [
+   -30043.0,
+   36.0,
+   1827.0
+  ],
+  "buri": [
+   -32521.0,
+   57.0,
+   919.0
+  ],
+  "bayug": [
+   -31972.0,
+   45.0,
+   2168.0
+  ],
+  "citta": [
+   -21000.0,
+   9.1,
+   -27000.0
+  ],
+  "palo": [
+   -22950.0,
+   7.3,
+   -17480.0
+  ],
+  "burauen": [
+   -33660.0,
+   59.2,
+   2770.0
+  ],
+  "rada": [
+   -14500.0,
+   0.0,
+   -23500.0
+  ],
+  "spiaggia_rossa": [
+   -20320.0,
+   5.0,
+   -19420.0
+  ],
+  "golfo": [
+   10000.0,
+   0.0,
+   14000.0
+  ],
+  "golfo_sud": [
+   20000.0,
+   0.0,
+   30000.0
+  ],
+  "convoglio": [
+   12000.0,
+   0.0,
+   26000.0
+  ],
+  "homonhon": [
+   55500.0,
+   43.9,
+   28500.0
+  ],
+  "hibuson": [
+   31000.0,
+   109.0,
+   61500.0
+  ],
+  "dinagat": [
+   48000.0,
+   479.2,
+   66000.0
+  ],
+  "arrivo_ovest": [
+   -42000.0,
+   54.2,
+   -22000.0
+  ],
+  "arrivo_nord": [
+   -13000.0,
+   164.7,
+   -46000.0
+  ],
+  "arrivo_sud": [
+   6000.0,
+   0.0,
+   62000.0
+  ],
+  "monti_ovest": [
+   -48000.0,
+   900.2,
+   -2000.0
+  ]
+ },
+ "strade": {
+  "costa": [
+   [
+    -21600,
+    -26600
+   ],
+   [
+    -22600,
+    -22300
+   ],
+   [
+    -22900,
+    -17500
+   ],
+   [
+    -20900,
+    -14800
+   ],
+   [
+    -19900,
+    -12200
+   ],
+   [
+    -18500,
+    -6600
+   ],
+   [
+    -18000,
+    -1500
+   ],
+   [
+    -18500,
+    5000
+   ],
+   [
+    -19300,
+    11500
+   ],
+   [
+    -21500,
+    19500
+   ],
+   [
+    -20700,
+    28200
+   ]
+  ],
+  "campo": [
+   [
+    -22600,
+    -22300
+   ],
+   [
+    -20200,
+    -23100
+   ],
+   [
+    -19300,
+    -23700
+   ],
+   [
+    -19150,
+    -25000
+   ],
+   [
+    -19200,
+    -26200
+   ]
+  ],
+  "carigara": [
+   [
+    -22900,
+    -17500
+   ],
+   [
+    -27500,
+    -18500
+   ],
+   [
+    -31500,
+    -22500
+   ],
+   [
+    -43000,
+    -26000
+   ],
+   [
+    -52000,
+    -31500
+   ]
+  ],
+  "burauen": [
+   [
+    -18500,
+    4600
+   ],
+   [
+    -21500,
+    4400
+   ],
+   [
+    -25500,
+    3300
+   ],
+   [
+    -29500,
+    2700
+   ],
+   [
+    -33660,
+    2770
+   ]
+  ],
+  "piana": [
+   [
+    -22900,
+    -17500
+   ],
+   [
+    -28000,
+    -10500
+   ],
+   [
+    -31500,
+    -4000
+   ],
+   [
+    -33660,
+    2770
+   ]
+  ],
+  "samar": [
+   [
+    -20000,
+    -30800
+   ],
+   [
+    -14000,
+    -31200
+   ],
+   [
+    -6000,
+    -30500
+   ],
+   [
+    -2500,
+    -24000
+   ],
+   [
+    1500,
+    -14500
+   ],
+   [
+    4000,
+    -11500
+   ]
+  ]
+ },
+ "da_verificare": [
+  "posto, verso e misure delle piste di Tacloban, Dulag, San Pablo, Buri e Bayug nell'autunno 1944",
+  "la penisola di Cataisan di oggi è un poco più larga (aeroporto moderno)",
+  "risaie, palmeti, villaggi e strade disegnati a mano"
+ ]
+}

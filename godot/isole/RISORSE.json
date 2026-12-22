@@ -31,6 +31,42 @@
    "licenza": "propria"
   },
   {
+   "file": "dati/tarawa/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_tarawa.py e cuoci/alta.py (anche dati/mappe/tarawa.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; contorno di Betio nel 1943, molo, pista, crateri e palme disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/iwo/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_iwo.py e cuoci/alta.py (anche dati/mappe/iwo.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; campi, strade, crateri e gradoni di cenere disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/tokyo/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_tokyo.py e cuoci/alta.py (anche dati/mappe/tokyo.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; costa del 1942, città, campi, strade e officine disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/kanoya/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_kanoya.py e cuoci/alta.py (anche dati/mappe/kanoya.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; campi, paesi, strade e officine disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/munda/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_munda.py e cuoci/alta.py (anche dati/mappe/munda.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; piantagioni, sentieri, crateri e linee disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/leyte/**",
+   "origine": "Calcolate da noi con cuoci/cuoci_leyte.py e cuoci/alta.py (anche dati/mappe/leyte.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; risaie, palmeti, strade e villaggi disegnati a mano [DA VERIFICARE]",
+   "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
+   "licenza": "propria"
+  },
+  {
    "file": "dati/wau/**",
    "origine": "Calcolate da noi con cuoci/cuoci_wau.py e cuoci/alta.py (anche dati/mappe/wau.*). Dal mosaico Terrain Tiles (s3.amazonaws.com/elevation-tiles-prod), che qui usa dati SRTM dell'USGS e, al largo, ETOPO1 della NOAA, tutti di pubblico dominio; strade, case e prati di kunai disegnati a mano [DA VERIFICARE]",
    "autore": "progetto Aurora Pacific; quote di partenza USGS SRTM, NOAA ETOPO1",
