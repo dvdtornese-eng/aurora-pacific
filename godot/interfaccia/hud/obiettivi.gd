@@ -72,8 +72,11 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 	var io: Aereo = p.giocatore
 	if io == null:
 		return []
-	for o: Dictionary in dati.get("obiettivi", []):
-		if o["genere"] != "principale" or stati.get(o["id"], 1) != 0:
+	# finché il principale non è comparso si parla di quello che c'è (op10-s2: prima le file in vista, che sono finte)
+	var tutti: Array = dati.get("obiettivi", [])
+	var da_venire: bool = tutti.all(func(o: Dictionary) -> bool: return o["genere"] != "principale" or not stati.has(o["id"]))
+	for o: Dictionary in tutti:
+		if stati.get(o["id"], 1) != 0 or (o["genere"] != "principale" and not da_venire):
 			continue
 		var elenco: Array = _voci(p, dati, o, senza_carico)
 		var aerei: Array[Aereo] = []

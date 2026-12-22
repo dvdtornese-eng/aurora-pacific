@@ -27,7 +27,7 @@
  ],
  "contraerea": [
   {"id": "punta_sud", "parte": "usa", "pos": [1900, 1215], "arma": "flak_76", "portata_m": 5500, "efficacia": 0.3},
-  {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.35},
+  {"id": "campo", "parte": "usa", "pos": [-85, 180], "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.18},
   {"id": "wilkes", "parte": "usa", "pos": [-3850, -2035], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.3}
  ],
  "obiettivi": [

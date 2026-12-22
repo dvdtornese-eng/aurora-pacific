@@ -556,17 +556,31 @@ async function prova_telefono(url) {
   await ordine(g, { fa: 'impostazione', voce: 'gioco/difficolta', valore: 'difficile' });
   await ordine(g, { fa: 'pilota', nome: 'Prova Web', nominativo: 'FINTO' });
   await aspetta(g, 'scritto', x => x.difficolta === 'difficile' && x.pilota === 'Prova Web');
-  // Godot scrive in IndexedDB dopo, a pezzi fra un fotogramma e l'altro: si aspetta che ci siano tutti e due i file
+  // Godot scrive in IndexedDB dopo, a pezzi fra un fotogramma e l'altro. I due file c'erano già: si aspetta che dentro ci sia il nuovo
   const scritto = Date.now();
-  let chiavi = [];
-  while (Date.now() - scritto < 20000 && !['carriera.json', 'impostazioni.cfg'].every(n => chiavi.some(k => k.endsWith('/' + n)))) {
+  let chiavi = [], dentro = false;
+  while (Date.now() - scritto < 30000 && !dentro) {
     await pausa(250);
-    chiavi = await js(g, () => new Promise(ok => {
+    [chiavi, dentro] = await js(g, () => new Promise(ok => {
       const r = indexedDB.open('/userfs');
-      r.onsuccess = () => { const q = r.result.transaction('FILE_DATA').objectStore('FILE_DATA').getAllKeys(); q.onsuccess = () => ok(q.result.filter(k => /\.(cfg|json)$/.test(k))); };
-      r.onerror = () => ok([]);
+      r.onerror = () => ok([[], false]);
+      r.onsuccess = () => {
+        const chiavi = [], attese = { 'carriera.json': 'Prova Web', 'impostazioni.cfg': 'difficile' };
+        let trovate = 0;
+        const c = r.result.transaction('FILE_DATA').objectStore('FILE_DATA').openCursor();
+        c.onerror = () => ok([chiavi, false]);
+        c.onsuccess = () => {
+          const q = c.result;
+          if (!q) return ok([chiavi, trovate === 2]);
+          if (/\.(cfg|json)$/.test(q.key)) chiavi.push(q.key);
+          const atteso = attese[String(q.key).split('/').pop()];
+          if (atteso && q.value.contents && new TextDecoder().decode(q.value.contents).includes(atteso)) trovate++;
+          q.continue();
+        };
+      };
     }));
   }
+  prova('impostazioni e carriera arrivano nella memoria del browser', dentro, `${chiavi.map(k => k.split('/').pop())} dopo ${Date.now() - scritto} ms`);
   esito.numeri.in_indexeddb = { file: chiavi, dopo_ms: Date.now() - scritto };
   await g.p.reload({ waitUntil: 'commit' });
   await pronto(g);

@@ -4,7 +4,7 @@ extends "res://prove/nucleo/base_giocate.gd"
 
 ## op9-g2: due gruppi di Avenger arrivano insieme. Chi va dagli hangar li tiene in piedi, i parcheggi no, e la radio lo sa
 func prova_op9_g2_gli_hangar() -> void:
-	var b: Battaglia = _si_vince_e_si_perde(&"op9-g2", 0.5, 1)
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-g2", 0.5, 3)
 	_risponde(b, [&"agli_hangar", &"in_piedi_hangar", &"fine_hangar"], [&"dai_ragazzi", &"in_piedi_file", &"fine_ragazzi"])
 	uguale(_gioca(&"op9-g2", 0.0, 7, "medio", true).esito, &"sconfitta", "op9-g2: i compagni e la contraerea non bastano da soli")
 

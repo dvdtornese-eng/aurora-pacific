@@ -24,7 +24,7 @@
 | guida | 2 g3m | +300, -130, +10 da giocatore |  |  | 72 | rotta |
 | avanti | 6 g3m | +950, +40, +45 da giocatore |  |  | 72 | rotta |
 | pattuglia | 4 f4f | +5000, +750, +620 da giocatore |  | 118 | 86 | rotta |
-| ultimi | 2 f4f | 1357, -296 | 1250 | 285 | 100 | attacca giocatore, guida |
+| ultimi | 2 f4f | 2600, -600 | 1250 | 285 | 100 | attacca giocatore, guida |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
