@@ -649,6 +649,8 @@ async function volo(g) {
   await tocca(g, 'vola');
   const da = Date.now();
   let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing', 280000);   // prima si prepara la missione
+  await ordine(g, { fa: 'tempi' });
+  esito.numeri.attesa = (await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi;
   esito.numeri.apertura = { menu_s: +(g.al_menu / 1000).toFixed(1), prima_missione_s: +((Date.now() - da) / 1000).toFixed(1) };
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
   s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
@@ -706,6 +708,14 @@ async function volo(g) {
   s = await aspetta(g, 'HUD di lato', x => x.posti.pausa && x.posti.pausa[0] > 390);
   prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.turbo[1] < 390 - 21, JSON.stringify(s.posti.pausa));
   await foto(g, '07-volo-di-lato');
+  const larga = s.carta.larga;
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa ingrandita', x => x.carta.grande && x.carta.larga > larga * 1.4);
+  prova('un tocco sulla mappa la ingrandisce, e resta nello schermo', s.posti.carta[0] + s.carta.larga / 2 <= 844 - 59 + 1 && !s.pausa,
+    `${Math.round(larga)} → ${Math.round(s.carta.larga)} punti`);
+  await foto(g, '08-mappa-ingrandita');
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa piccola', x => !x.carta.grande && x.carta.larga < larga * 1.05);
   await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);
   const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), gia_pronti);     // quelli vuoti non costano
