@@ -290,7 +290,8 @@ func _chiudi(b: Battaglia) -> void:
 	_dice("PRIMI", str(_primo))
 	if _vuoto_da >= 0.0 and _t() - _vuoto_da >= 15.0:      # quello in cui si era ancora
 		_vuoti.append(Vector2(_vuoto_da, _t() - _vuoto_da))
-	_dice("VUOTI", "%s · il più lungo %.0f s" % [str(_vuoti), _vuoti.reduce(func(m: float, v: Vector2) -> float: return maxf(m, v.y), 0.0)])
+	_misure.vuoto = _vuoti.reduce(func(m: float, v: Vector2) -> float: return maxf(m, v.y), 0.0)
+	_dice("VUOTI", "%s · il più lungo %.0f s" % [str(_vuoti), _misure.vuoto])
 	_dice("LAMPI", " ".join(_lampi))
 	if not _scarti.is_empty():
 		_scarti.sort()
