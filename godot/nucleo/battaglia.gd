@@ -41,6 +41,7 @@ var installazioni: Dictionary[StringName, Installazione] = {}
 var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var ponti: Array[Ponte] = []                  ## dove si può stare con le ruote: i ponti delle portaerei, poi le piste della mappa
 var batterie: Array[Batteria] = []
+var schiera: Schiera = Schiera.new()   ## gli agenti autonomi (nucleo/agenti/)
 var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
 var storia: MotoreMissione = MotoreMissione.new()
@@ -57,6 +58,7 @@ var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino:
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
+var _riservati: Array[StringName] = []        ## ciò che la missione nomina: gli agenti non lo scelgono
 var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi gioca, e qualcuno gli taglia la strada
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
@@ -140,6 +142,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
+	_riservati = storia.bersagli()
 	si_scortano = storia.preziosi()
 	_preziosi = storia.preziosi() if _dati.get("senza_danni", false) else ([] as Array[StringName])
 	sit.mondo = mondo
@@ -160,6 +163,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
+	schiera.prepara(self, _dati.get("agenti", []))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
@@ -211,6 +215,7 @@ func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso:
 	Danni.prepara(a, sagome, armi)
 	_per_id[a.id] = a
 	_gruppo_di[a.id] = di
+	a.riservato = di in _riservati
 	return a
 
 
@@ -258,8 +263,8 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.squadra = _parte(d["parte"])
 	g.ruolo = StringName(d["ruolo"])
 	g.obbedisce = d.get("obbedisce", true)
-	g.inizio = Campagna.partenza(_dati, g.nome)
-	var rotta: Vector3 = Campagna.verso(Campagna.rotta(_dati, g.nome))
+	g.inizio = Campagna.punto(d["pos"]) if d.has("verso") else Campagna.partenza(_dati, g.nome)   # «verso»: un agente, che la missione non ha
+	var rotta: Vector3 = d["verso"] if d.has("verso") else Campagna.verso(Campagna.rotta(_dati, g.nome))
 	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary).get("velocita", VoloLontano.vel_crociera(StringName(d["tipo"]))))
 	var esperto: int = ESPERIENZA[d["esperienza"]]
 	if g.squadra != giocatore.squadra and difficolta == "facile":
@@ -300,6 +305,51 @@ func _metti_gruppo(d: Dictionary) -> void:
 	elenco.append(g)
 	if g.in_volo:
 		aerei.append_array(g.membri)
+
+
+# ---- agenti: chi entra e chi esce a partita cominciata (li conduce Schiera) ----
+
+func arruola(x: Installazione) -> void:
+	x.id = _prossimo_id
+	_prossimo_id += 1
+	_gruppo_di[x.id] = x.nome
+	installazioni[x.nome] = x
+	altri.append(x)
+	rinnovi += 1
+
+
+func congeda(x: Veicolo) -> void:
+	installazioni.erase(x.nome)
+	altri.erase(x)
+	if x.batteria != null:
+		batterie.erase(x.batteria)
+	_gruppo_di.erase(x.id)
+	rinnovi += 1
+
+
+func arruola_in_volo(d: Dictionary) -> void:
+	_metti_gruppo(d)
+	for a: Aereo in (gruppi[StringName(d["id"])] as GruppoMissione).membri:
+		a.agente = true
+	rinnovi += 1
+
+
+## toglie dalla partita un gruppo caduto. Falso finché i suoi relitti sono ancora in aria
+func sciogli(nome: StringName) -> bool:
+	var g: GruppoMissione = gruppi[nome]
+	for a: Aereo in g.membri:
+		if aerei.has(a) or _lancio.has(a.id) or _in_fila.has(a.id):
+			return false
+	for a: Aereo in g.membri:
+		_per_id.erase(a.id)
+		_gruppo_di.erase(a.id)
+		_carichi.erase(a.id)
+		_fumo_detto.erase(a.id)
+		colpi.fattori.erase(a.id)
+		colpi.duri.erase(a.id)
+	gruppi.erase(nome)
+	elenco.erase(g)
+	return true
 
 
 ## chi nella missione ha «sul_ponte» comincia lì, in fila, e non in volo
@@ -383,6 +433,7 @@ func _a_terra(m: Mezzo, d: Dictionary) -> void:
 	var mezzo_giro: float = -float(d.get("rotta", 0.0)) * Numeri.GRADI * 0.5
 	m.assetto = Quaternion(0.0, Numeri.sen(mezzo_giro), 0.0, Numeri.coseno(mezzo_giro))
 	_gruppo_di[m.id] = StringName(d["id"])
+	m.riservato = _gruppo_di[m.id] in _riservati
 	altri.append(m)
 
 
@@ -390,6 +441,7 @@ func _metti_installazione(d: Dictionary) -> void:
 	var x: Installazione = Installazione.new()
 	x.nome = StringName(d["id"])
 	x.tipo = StringName(d["tipo"])
+	x.riservato = x.nome in _riservati
 	x.raggio = d["raggio_m"]
 	x.bombe_per_cadere = int(d["bombe_per_cadere"])
 	x.raffiche_per_cadere = int(d.get("raffiche_per_cadere", 0))
@@ -545,6 +597,7 @@ func passo(c: ComandiVolo) -> void:
 		if a.vivo:
 			armi.spara(a, colpi, _ev, DT, caso)
 			armi.difesa(a, aerei, colpi, _ev, DT, caso)
+	schiera.passo(self, DT)
 	for x: Batteria in batterie:
 		x.passo(DT, self)
 	_danni()

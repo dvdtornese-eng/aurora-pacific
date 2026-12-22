@@ -37,6 +37,9 @@ static func manca(m: Dictionary) -> PackedStringArray:
 	for n: Dictionary in m.get("navi", []):
 		if SchedaMezzo.di(StringName(n["tipo"]), &"nave") == null:
 			r.append(n["tipo"])
+	for v: Dictionary in m.get("agenti", []):
+		if TipiAgenti.in_aria(v) and SchedaMezzo.di(TipiAgenti.di(v)) == null:
+			r.append(TipiAgenti.di(v))
 	SchedaMezzo.ripieghi = prima
 	for x: Dictionary in m.get("bersagli", []):
 		if VistaTerra.cartella(StringName(x["tipo"])) == &"" and not StringName(x["tipo"]) in SENZA_MODELLO:

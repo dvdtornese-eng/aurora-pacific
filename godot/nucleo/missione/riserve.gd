@@ -49,6 +49,7 @@ static func rifai(b: Battaglia, nome: StringName, cambi: Dictionary) -> void:
 		_dimentica(b, a)
 	b.elenco.erase(g)
 	b._metti_gruppo(d)
+	b.rinnovi += 1
 
 
 ## a `m` metri da `centro`, arrivando dalla parte di `gradi` (bussola) con un'apertura di `largo` gradi per parte, rivolto verso il centro.
@@ -87,6 +88,7 @@ static func nave(b: Battaglia, nome: StringName, p: Vector3, rotta_gradi: float)
 	b.navi.erase(prima)
 	b._gruppo_di.erase(prima.id)
 	b._metti_nave(Campagna.gruppo(b._dati, nome).merged({"pos": [p.x, 0.0, p.z], "rotta": rotta_gradi}, true))
+	b.rinnovi += 1
 	var n: Nave = b.per_nave[nome]
 	for x: Batteria in b.batterie:
 		if x.a_bordo == prima:
@@ -108,6 +110,7 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 	for d: Dictionary in b._dati["bersagli"]:
 		if d["id"] == String(nome):
 			b._metti_installazione(d)
+	b.rinnovi += 1
 
 
 ## toglie quell'aereo da ogni tabella della partita. Resta un poco fra i congedati, perché un pilota potrebbe averlo ancora in mente

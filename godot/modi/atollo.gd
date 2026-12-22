@@ -85,7 +85,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
 		"regole": {"attaccanti_sul_giocatore_max": 2},
-		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, noi, loro), "navi": navi, "bersagli": edifici, "contraerea": cannoni,
+		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, noi, loro), "navi": navi, "bersagli": edifici, "contraerea": cannoni, "agenti": _a_terra(q, noi, loro),
 		"obiettivi": obiettivi,
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
 		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
@@ -94,6 +94,15 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 				"radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
 			"navi": rotte, "terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"]},
 	}
+
+
+## la guerra sulle isole: carri, jeep e cannoni che fanno da soli (nucleo/agenti/). Chi cade torna; non decidono nessun obiettivo
+static func _a_terra(q: Dictionary, noi: String, loro: String) -> Array:
+	var tutti: Array = []
+	for lato: String in ["noi", "loro"]:
+		for v: Dictionary in q.get("agenti", {}).get(lato, []):
+			tutti.append(v.merged({"parte": noi if lato == "noi" else loro}))
+	return tutti
 
 
 ## le navi delle due parti, la rotta di ognuna e i loro cannoni

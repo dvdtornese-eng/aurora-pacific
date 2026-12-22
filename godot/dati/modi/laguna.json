@@ -34,7 +34,7 @@
     "casa_loro": [12500, 1600, 14500],
     "mischia": [13900, 800, 600],
     "stretto": [10600, 900, 1900],
-    "pista_loro": [11640, 900, 7020],
+    "pista_loro": [11640, 900, 7020], "isolotto": [12650, 0, -2950], "spiaggia": [12450, 0, -3500], "base_a_terra": [11640, 0, 7100],
     "pista_noi": [7120, 900, 300]
   },
   "flotta": {
@@ -77,6 +77,19 @@
     "noi": [
       {"id": "flak_moen", "arma": "flak_76", "pos": [7129, 230], "portata_m": 4500, "efficacia": 0.05},
       {"id": "mitragliere_moen", "arma": "mitragliere", "pos": [7185, 369], "portata_m": 1400, "efficacia": 0.04}
+    ]
+  },
+  "agenti": {
+    "loro": [
+      {"id": "presidio", "cosa": "carro", "quanti": 4, "punto": "isolotto", "compito": "difendi", "raggio_m": 400, "sparsi_m": 350, "rinasce_s": 35},
+      {"id": "presidio_jeep", "cosa": "jeep", "quanti": 2, "punto": "isolotto", "compito": "pattuglia", "raggio_m": 500, "sparsi_m": 400, "rinasce_s": 30},
+      {"id": "cannoni_isolotto", "cosa": "contraerea", "quanti": 2, "punto": "isolotto", "compito": "difendi", "sparsi_m": 450, "rinasce_s": 90},
+      {"id": "base_jeep", "cosa": "jeep", "quanti": 3, "punto": "base_a_terra", "compito": "pattuglia", "raggio_m": 450, "sparsi_m": 350, "rinasce_s": 40},
+      {"id": "base_carri", "cosa": "carro", "quanti": 2, "punto": "base_a_terra", "compito": "pattuglia", "raggio_m": 400, "sparsi_m": 300, "rinasce_s": 60}
+    ],
+    "noi": [
+      {"id": "sbarcati", "cosa": "carro", "quanti": 5, "da": "spiaggia", "punto": "isolotto", "compito": "attacca", "raggio_m": 300, "sparsi_m": 220, "rinasce_s": 25},
+      {"id": "sbarcati_jeep", "cosa": "jeep", "quanti": 2, "da": "spiaggia", "punto": "isolotto", "compito": "attacca", "raggio_m": 400, "sparsi_m": 220, "rinasce_s": 30}
     ]
   }
 }

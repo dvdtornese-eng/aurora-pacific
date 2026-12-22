@@ -176,17 +176,52 @@ func prova_i_punti_si_moltiplicano() -> void:
 	uguale(i.punti, 1800, "un obiettivo vale il suo, senza moltiplicatore")
 
 
-## in uno stesso passo uno esce e un altro entra: il conto degli aerei torna, ma il nuovo deve avere il suo aereo disegnato
+## in uno stesso passo uno esce e un altro entra: il conto torna, ma chi disegna lo deve sapere, se no il nuovo resta invisibile
 func prova_chi_entra_si_vede() -> void:
-	var s: ScenaVolo = (load("res://avvio/scena_volo.gd") as GDScript).new() as ScenaVolo
-	var vista: VistaMezzo = VistaMezzo.new()
-	s.viste[7] = vista
-	var c_era: Aereo = Aereo.new()
-	c_era.id = 7
-	var nuovo: Aereo = Aereo.new()
-	nuovo.id = 8
-	verifica(s._ultimo_ha_vista([c_era]) and s._ultimo_ha_vista([]), "se nessuno è entrato non si rifà niente")
-	verifica(not s._ultimo_ha_vista([nuovo]), "guasto voluto: uno per uno, e il nuovo sarebbe rimasto invisibile")
-	s.viste.clear()
-	vista.free()
-	s.free()
+	var b: Battaglia = _apri(4)
+	for i: int in 30:
+		_passo(b, ComandiVolo.new())
+	var prima: int = b.rinnovi
+	Riserve.rifai(b, &"siluranti", {"quanti": 2})
+	verifica(b.rinnovi > prima, "aerei nuovi")
+	prima = b.rinnovi
+	Riserve.nave(b, StringName(ModoAtollo.NOSTRA), Vector3(9000.0, 0.0, -9000.0), 90.0)
+	verifica(b.rinnovi > prima, "una nave nuova")
+	prima = b.rinnovi
+	Riserve.terra(b, &"torre")
+	verifica(b.rinnovi > prima, "un edificio nuovo")
+
+
+## sulle isole si combatte da soli: carri e jeep delle due parti si muovono, si colpiscono e tornano; chi gioca li può colpire e valgono
+func prova_la_guerra_sulle_isole() -> void:
+	var b: Battaglia = _apri(5)
+	var tutti: Array[Veicolo] = b.schiera.veicoli.duplicate()
+	verifica(tutti.size() >= 16 and tutti.size() <= 24, "tanti, ma nel tetto dell'iPhone (%d)" % tutti.size())
+	var bagnati: PackedStringArray = []
+	var dove: Dictionary[int, Vector3] = {}
+	for x: Veicolo in tutti:
+		dove[x.id] = x.pos
+		if x.pos.y < 0.5:
+			bagnati.append(x.nome)
+	uguale(bagnati, PackedStringArray(), "nascono tutti all'asciutto")
+	var c: ComandiVolo = ComandiVolo.new()
+	var mossi: int = 0
+	var caduti: Dictionary[int, bool] = {}
+	while b.secondi() < 90.0:
+		_passo(b, c)
+		for x: Veicolo in b.schiera.veicoli:
+			if not x.vivo:
+				caduti[x.id] = true
+	for x: Veicolo in tutti:
+		mossi += int(x.pos.distance_to(dove[x.id]) > 30.0)
+	verifica(mossi >= 8, "si muovono (%d)" % mossi)
+	verifica(caduti.size() >= 2, "e si combattono da soli (%d caduti in 90 secondi)" % caduti.size())
+	var preda: Veicolo = null
+	for x: Veicolo in b.schiera.veicoli:
+		if x.vivo and x.squadra != b.giocatore.squadra:
+			preda = x
+	var prima: int = b.infinita.punti
+	b.colpisci(preda.nome, b.giocatore.id)
+	b.passo(c)
+	b.passo_n += 1
+	verifica(not preda.vivo and b.infinita.punti > prima, "chi gioca li colpisce, e valgono punti")

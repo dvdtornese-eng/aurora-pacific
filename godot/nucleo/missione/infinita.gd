@@ -21,7 +21,7 @@ const EPISODI_A_GRADO: int = 3         ## quanti episodi finiti per salire di un
 const GRADO_MAX: int = 8
 const MOLT_S: float = 22.0             ## s senza un colpo riuscito prima che il moltiplicatore scenda
 const MOLT_MAX: int = 5
-const PUNTI: Dictionary[String, int] = {"caccia": 100, "altri": 150, "nave": 800, "portaerei": 2500, "terra": 250, "perso": -300}
+const PUNTI: Dictionary[String, int] = {"caccia": 100, "altri": 150, "nave": 800, "portaerei": 2500, "terra": 250, "mezzo": 120, "perso": -300}
 const ESPERTI: Array[String] = ["novellino", "novellino", "normale", "normale", "veterano", "veterano", "asso", "asso", "asso"]
 const TAPPA: float = 450.0             ## m: la nave è arrivata al punto della sua rotta e passa al prossimo
 const PORTATA_NAVI: float = 13000.0    ## m: fin qui le navi si cannoneggiano
@@ -363,7 +363,7 @@ func _cannoneggia(b: Battaglia, n: Nave, t: float) -> void:
 func _terra(b: Battaglia, t: float) -> void:
 	var r: Dictionary = dati["terra"]
 	for nome: StringName in b.installazioni:
-		if b.installazioni[nome].vivo:
+		if b.installazioni[nome].vivo or b.installazioni[nome] is Veicolo:      # carri, jeep e cannoni autonomi li fa tornare la Schiera
 			continue
 		if not libero_da.has(String(nome)):
 			libero_da[String(nome)] = t
@@ -398,7 +398,8 @@ func _conta(e: Evento, b: Battaglia) -> void:
 		Evento.Tipo.ESPLOSIONE:
 			var x: Installazione = b.mezzo(e.chi) as Installazione
 			if mio and x != null and x.squadra != b.giocatore.squadra:
-				_punti("terra", PUNTI["terra"], t)
+				var cosa: String = "mezzo" if x is Veicolo else "terra"
+				_punti(cosa, PUNTI[cosa], t)
 
 
 func _punti(cosa: String, quanti_punti: int, t: float, per: bool = true) -> void:
