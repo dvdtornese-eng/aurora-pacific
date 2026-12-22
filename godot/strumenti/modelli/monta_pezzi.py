@@ -7,15 +7,18 @@ Sketchfab) sono invece centinaia di gusci aperti, uno per pezzo. Qui NON si cost
 riconoscono da dove stanno, si mettono sui loro perni, si riducono e si dipingono con le stesse livree degli altri aerei.
 
 Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), con lo zero già nel baricentro.
+  categoria   «nave» per un idrovolante che sta sull'acqua (os2u): lo zero è sul pelo dell'acqua e la cartella è mezzi/navi/
   origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni (vedi forma.py)
   pezzi       elenco, vince la prima voce che contiene per intero l'isola: {"gruppo", "nodo", "scatola": [[x0,x1],[y0,y1],[z0,z1]], "materiale":
               parte del nome, "facce": [min, max], "lati"}. nodo = come si chiama nel .glb (se manca «Corpo»; «via» = si butta; «Vetro»).
               nodo «Segni» con "sopra": [gruppi] = insegne appoggiate sulla pelle: non diventano geometria, si cuociono nella texture di quei gruppi
               "colore", "ruvido": il pezzo cambia tinta (i finestrini del P-40); con "vernice" la livrea ci dipinge sopra. "scala": [x, y, z]: una cabina che bucava la fusoliera.
               "sposta": [x, y, z] in metri: le ruote del PBY, su nei loro vani
+              "chiudi": un guscio aperto davanti o sotto si tappa (il poggiatesta dell'A5M)
               "raddrizza": le facce che l'originale ha al rovescio tornano dritte
               lati: la scatola vale per |x| e il nodo diventa due: "dx" → Nome_dx e Nome_sx, "2" → Nome e Nome_2, "" → un nodo solo
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
+  taglia      [{"gruppo", "asse": "x|y|z", "da": m}]: via ciò che sta oltre quel piano (il tettuccio del Ki-27, che senza la parte dietro è il parabrezza dell'A5M)
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare
   cerniere    nodo → {"asse": "x"|"y", "a", "b"} se la misura automatica (naso tondo del pezzo) non va
   carrello    nodo → {"perno", "chiuso": {"piega", "lato", "torsione"} in gradi, "gamba": direzione, "tempi", "sparisce"}
@@ -529,8 +532,8 @@ def scrivi_scheda(fuori, r, finali, lont, lato):
     pt = angoli(('Elica', 'Carrello', 'Portello', 'Ruotino')); giu = [min(p[i] for p in pt) for i in range(3)]; su = [max(p[i] for p in pt) for i in range(3)]
     su[1] = max(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
     scatola = [[round(v, 3) for v in P.G(Vector((giu[0], su[1], giu[2])))], [round(v, 3) for v in P.G(Vector((su[0], giu[1], su[2])))]]
-    s = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
-         'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],
+    s = {'id': nome, 'categoria': r.get('categoria', 'aereo'), 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
+         'scena': f"res://mezzi/{'navi' if r.get('categoria') == 'nave' else 'aerei'}/{nome}/{nome}.tscn", **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],
          'triangoli': {'vicino': sum(len(p.vertices) - 2 for o in finali for p in o.data.polygons), 'lontano': len(lont.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
     s['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
     testi = [t for t in r['livrea'].get('insegne', []) if t['forma'] == 'testo' and t['lato'] == 'fianchi']
@@ -566,7 +569,7 @@ def main():
     for (n, g), isole in chiavi.items():
         pezzi.setdefault(n, {})[g] = z.oggetto(f'{n}|{g}', np.isin(z.isola, isole))
     for q in r['pezzi']:
-        for g in [g for g in pezzi.values() if q.get('gruppo') in g and any(k in q for k in ('colore', 'raddrizza', 'scala', 'sposta'))]:
+        for g in [g for g in pezzi.values() if q.get('gruppo') in g and any(k in q for k in ('colore', 'raddrizza', 'scala', 'sposta', 'chiudi'))]:
             m = g[q['gruppo']].data
             if 'colore' in q:
                 tinta_unita(m, q['colore'], q.get('ruvido', .7), q.get('vernice', False))
@@ -575,8 +578,18 @@ def main():
                 m.transform(Matrix.Translation(c) @ Matrix.Diagonal((k[0], k[2], k[1], 1)) @ Matrix.Translation(-c))
             if 'sposta' in q:
                 m.transform(Matrix.Translation(P.B(q['sposta'])))
+            if 'chiudi' in q:
+                P.chiudi_buchi(g[q['gruppo']], q['chiudi'])
             if 'raddrizza' in q:
                 bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(m); bm.free()
+    for d in r.get('taglia', []):
+        n = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[d['asse']]
+        for ob in [g[d['gruppo']] for g in pezzi.values() if d['gruppo'] in g]:
+            bm = bmesh.new(); bm.from_mesh(ob.data); prima = len(bm.faces)
+            bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=P.B([d['da'] * k for k in n]), plane_no=P.B(n), clear_outer=True)
+            if not 0 < len(bm.faces) < prima:
+                raise SystemExit(f"taglia {d['gruppo']}: {prima} facce prima, {len(bm.faces)} dopo, il piano non passa di lì")
+            bm.to_mesh(ob.data); bm.free()
     for d in r.get('dividi', []):
         for lato_, s in (('dx', 1), ('sx', -1)):
             (intero,) = pezzi.pop(f"{d['nodo']}_{lato_}").values()
