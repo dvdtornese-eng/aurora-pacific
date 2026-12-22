@@ -1,0 +1,51 @@
+// Le tende di pioggia lontane sotto le nubi scure: pochi teli verticali sempre rivolti alla camera, con righe che
+// scendono e i bordi sfumati (idea e forme dal gioco attuale, grafica/meteo.js). Un disegno solo, niente texture.
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+#include "res://comune/aria.gdshaderinc"
+
+uniform vec4 base[8];              // x, z, mezza larghezza, acceso (0..1)
+uniform float alto = 1150.0;
+
+varying vec3 vq;                   // x -1..1 di traverso, y 0..1 in altezza, z seme
+varying float va;
+varying vec3 vmondo;
+
+void vertex() {
+	int i = int(VERTEX.z + 0.5);
+	vec4 b = base[i];
+	vec2 verso = b.xy - CAMERA_POSITION_WORLD.xz;
+	float d = max(length(verso), 1.0);
+	vec2 lato = vec2(-verso.y, verso.x) / d;
+	float x = VERTEX.x * b.z;
+	vec3 w = vec3(b.x + lato.x * x, VERTEX.y * alto, b.y + lato.y * x);
+	vq = vec3(VERTEX.x, VERTEX.y, float(i) * 7.13);
+	va = b.w * smoothstep(600.0, 1700.0, d) * (1.0 - smoothstep(4800.0, 5900.0, d));
+	vmondo = w;
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0);
+}
+
+float caso(float x) {
+	return fract(sin(x * 12.9898) * 43758.5453);
+}
+
+float onda(float x) {
+	float i = floor(x), f = fract(x);
+	return mix(caso(i), caso(i + 1.0), f * f * (3.0 - 2.0 * f));
+}
+
+void fragment() {
+	float u = vq.x, v = vq.y, seme = vq.z;
+	// il telo si inclina col vento: in alto è spostato
+	float x = u * 0.5 + 0.5 + v * 0.10;
+	float fili = onda(x * 70.0 + seme) * 0.6 + onda(x * 173.0 + seme * 3.0) * 0.4;
+	float scende = onda(v * 5.0 + tempo_mondo * 0.55 + onda(x * 70.0 + seme) * 9.0);
+	float massa = 0.45 + 0.75 * onda(x * 5.0 + seme + tempo_mondo * 0.03) * (0.6 + 0.4 * onda(v * 2.5 - tempo_mondo * 0.09 + x * 3.0));
+	float bordo = smoothstep(1.0, 0.25, abs(u)) * smoothstep(0.0, 0.05, v) * (1.0 - smoothstep(0.55, 1.0, v));
+	float a = massa * (0.72 + 0.55 * fili * scende) * bordo * va;
+	vec4 aria = aria_verso(vmondo, CAMERA_POSITION_WORLD);
+	vec3 c = cielo_colore(normalize(vec3(vmondo.x - CAMERA_POSITION_WORLD.x, 120.0, vmondo.z - CAMERA_POSITION_WORLD.z))) * 0.42;
+	ALBEDO = mix(c, aria.rgb, aria.a * 0.5) * (0.9 + 0.25 * fili * scende);
+	ALPHA = clamp(a * 0.72, 0.0, 0.8);
+}

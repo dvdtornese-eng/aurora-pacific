@@ -1,6 +1,6 @@
 // Controllo delle regressioni visive: le foto di un giro (uscite/) contro quelle approvate (riferimenti/).
 //
-//   node confronta.mjs --uscite <cartella> --riferimenti <cartella> [--approva] [--nuove-vietate]
+//   node confronta.mjs --uscite <cartella> --riferimenti <cartella> [--approva [--tappe menu,volo]] [--nuove-vietate]
 //                      [--solo progetto/piattaforma/formato,…] [--rapporto <cartella>] [--soglie <file>]
 //
 // Codici di uscita: 0 tutto bene, 1 difetti trovati, 2 non ha potuto lavorare.
@@ -259,7 +259,7 @@ const terne = (radice) =>
   sottocartelle(radice).flatMap((p) =>
     sottocartelle(join(radice, p)).flatMap((pl) => sottocartelle(join(radice, p, pl)).map((f) => [p, pl, f])));
 
-export function confronta({ uscite, riferimenti, approva = false, nuoveVietate = false, solo = '', rapporto = null, soglie = SOGLIE_PREDEFINITE }) {
+export function confronta({ uscite, riferimenti, approva = false, tappe = '', nuoveVietate = false, solo = '', rapporto = null, soglie = SOGLIE_PREDEFINITE }) {
   if (!uscite || !riferimenti) throw new Error('Servono --uscite e --riferimenti');
   if (!existsSync(uscite) || !statSync(uscite).isDirectory()) throw new Error(`La cartella delle uscite non esiste: ${uscite}`);
   const s = caricaSoglie(soglie);
@@ -388,6 +388,7 @@ export function confronta({ uscite, riferimenti, approva = false, nuoveVietate =
   if (approva) {
     for (const v of foto) {
       if (v.esito !== 'nuova' && v.esito !== 'cambiata') continue;
+      if (tappe && !tappe.split(',').includes(v.tappa)) continue;   // chi ha guardato solo il menu non approva anche il volo
       const rif = join(riferimenti, v.progetto, v.piattaforma, v.formato, `${v.tappa}.png`);
       const prima = existsSync(rif);
       mkdirSync(dirname(rif), { recursive: true });
@@ -424,7 +425,7 @@ function principale() {
   const { values: o } = parseArgs({
     options: {
       uscite: { type: 'string' }, riferimenti: { type: 'string' }, rapporto: { type: 'string' },
-      solo: { type: 'string' }, soglie: { type: 'string' },
+      solo: { type: 'string' }, tappe: { type: 'string' }, soglie: { type: 'string' },
       approva: { type: 'boolean' }, 'nuove-vietate': { type: 'boolean' },
     },
   });

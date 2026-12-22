@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59 «Nakajima B5N 'Kate' Bomber»",
+   "autore": "abhinab.das000",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/risana.py e prepara_aereo.py): pezzi chiusi, arrotondati e uniti in un solido, tolto il siluro, misure vere, parti mobili."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Fatte dallo script (strumenti/modelli/risana.py e livrea.py): pannelli, chiodi, usura, tinte e insegne della Marina giapponese del 1942",
+   "autore": "Davide Tornese",
+   "licenza": "propria"
+  }
+ ]
+}

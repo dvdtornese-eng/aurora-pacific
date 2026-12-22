@@ -1,0 +1,192 @@
+#version 450
+// Nuvole volumetriche: marcia dei raggi nello strato 600-6000 m, a risoluzione ridotta. NON calcola colori: scrive
+// quanta luce del sole e del cielo ogni pixel rimanda, quanto copre e a che distanza. I colori (sole, cielo, aria) li
+// mette componi.gdshader, che può usare comune/aria.gdshaderinc: così le nuvole cambiano insieme al resto del cielo.
+// Tecniche: A. Schneider «Nubis» (SIGGRAPH 2015/2017), S. Hillaire (Frostbite, 2016: integrazione che conserva
+// energia), M. Wrenninge e altri «Oz: the great and volumetric» (2013: dispersione multipla a ottave).
+// La forma di densita() ha una copia sul processore in nuvole.gd: se cambi l'una, cambia l'altra.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0, std140) uniform Parametri {
+	mat4 inv_proiezione;
+	mat4 camera;       // dalla vista al mondo
+	vec4 sole;         // xyz verso il sole
+	vec4 meteo;        // xy spostamento del vento (m), z strato coperto, w tempesta
+	vec4 misure;       // pieno.xy, ridotto.xy
+	vec4 passi;        // x passi massimi, y passi verso il sole, z distanza massima, w grandezza dei passi
+} u;
+layout(set = 0, binding = 1) uniform sampler2D profondita;
+layout(set = 0, binding = 2) uniform sampler2D mappa_meteo;   // R copertura, G cima, B incudine, A distanza
+layout(set = 0, binding = 3) uniform sampler3D rumore_base;
+layout(set = 0, binding = 4) uniform sampler3D rumore_fine;
+layout(set = 0, binding = 5) uniform sampler2D rumore_blu;
+layout(set = 0, binding = 6, rgba16f) uniform writeonly image2D fuori;     // sole, cielo, distanza, copertura
+layout(set = 0, binding = 7, r32f) uniform writeonly image2D fuori_dist;   // distanza della scena usata
+
+const float PERIODO = 32000.0, BASE = 700.0, FONDO = 600.0, CIELO = 6000.0;
+const float ESTINZIONE = 0.055;          // per metro, a densità piena
+const float SCALA_BASE = 2100.0, SCALA_FINE = 310.0;
+
+vec4 leggi_meteo(vec3 p) {
+	return textureLod(mappa_meteo, (p.xz - u.meteo.xy) / PERIODO, 0.0);
+}
+
+// densità 0..1; w = lettura della mappa nello stesso punto; fine = con le increspature dei bordi
+float densita(vec3 p, vec4 w, float lod, bool fine) {
+	float y = p.y;
+	vec3 q = vec3(p.x - u.meteo.x, y, p.z - u.meteo.y);
+	float d = 0.0;
+	float cima = FONDO + w.g * (CIELO - FONDO);
+	if (w.r > 0.003 && y > BASE - 30.0 && y < cima) {
+		float hr = clamp((y - BASE) / max(cima - BASE, 120.0), 0.0, 1.0);
+		// le torri alte (congesti, cumulonembi) restano piene fin quasi in cima
+		float orlo = mix(0.55, 0.82, smoothstep(2400.0, 4200.0, cima));
+		float profilo = smoothstep(-15.0, 70.0, y - BASE) * (1.0 - smoothstep(orlo, 1.0, hr));
+		float forma = w.r * (0.25 + 0.75 * profilo) * smoothstep(0.0, 0.12, profilo);
+		float n = textureLod(rumore_base, q / SCALA_BASE, lod).r;
+		// seconda scala di gobbe (100-250 m): è quella che si legge da vicino e nel lato in ombra
+		float m = textureLod(rumore_base, q.zyx / (SCALA_BASE * 0.34) + vec3(0.37, 0.11, 0.71), max(lod - 0.6, 0.0)).r;
+		n = clamp(n + (m - 0.5) * 0.38, 0.0, 1.0);
+		d = clamp((forma * 1.28 - (1.0 - n) * 0.95) * 3.4, 0.0, 1.0);
+		if (fine && d > 0.0 && d < 0.999) {
+			// in alto bolle tonde, in basso sfilacci; il tempo le fa ribollire piano
+			float f = textureLod(rumore_fine, q / SCALA_FINE, 0.0).r;
+			float e = mix(f, 1.0 - f, clamp(hr * 3.0, 0.0, 1.0));
+			// da vicino una seconda scala, piccola, così il bordo resta lavorato anche a pochi metri
+			if (lod < 0.5) e = e * 0.87 + textureLod(rumore_fine, q / (SCALA_FINE * 0.55), 0.0).r * 0.13;
+			d = clamp(d - e * 0.75 * (1.0 - d * d), 0.0, 1.0);
+		}
+	}
+	if (u.meteo.z > 0.0 && y > 850.0 && y < 1750.0) {
+		float h = (y - 850.0) / 900.0;
+		float n = textureLod(rumore_base, vec3(q.x, y * 2.3, q.z) / 4600.0, max(lod - 1.0, 0.0)).r;
+		n += (textureLod(rumore_base, vec3(q.x, y * 1.5, q.z) / 1500.0, lod).r - 0.5) * 0.3;
+		float s = smoothstep(0.0, 0.2, h) * (1.0 - smoothstep(0.35, 1.0, h));
+		d = max(d, clamp((s * u.meteo.z * 1.35 - (1.0 - n) * 0.85) * 2.2, 0.0, 1.0) * 0.55);
+	}
+	// incudine: piatta in cima, spessa sopra la torre e sempre più sottile e sfilacciata verso l'orlo
+	float basso = 5750.0 - 1900.0 * w.b * w.b;
+	if (w.b > 0.003 && y > basso) {
+		float n = textureLod(rumore_base, vec3(q.x / 3900.0, y / 800.0, q.z / 2400.0), lod * 0.5).r;
+		float s = smoothstep(basso, basso + 420.0, y) * (1.0 - smoothstep(5720.0, 5960.0, y));
+		d = max(d, clamp((w.b * 1.75 * s - (1.0 - n) * 1.0) * 1.7, 0.0, 1.0) * 0.24);
+	}
+	return d;
+}
+
+float hg(float c, float g) {
+	float g2 = g * g;
+	return (1.0 - g2) / pow(1.0 + g2 - 2.0 * g * c, 1.5);
+}
+
+// luce del sole che arriva nel punto e riparte verso l'occhio
+float luce_sole(vec3 p, float c, float qui, float lod) {
+	float od = 0.0, t = 0.0, passo = 28.0 * 6.0 / max(u.passi.y, 3.0);
+	int n = int(u.passi.y);
+	for (int i = 0; i < n; i++) {
+		vec3 s = p + u.sole.xyz * (t + passo * 0.5);
+		if (s.y > CIELO) break;
+		od += densita(s, leggi_meteo(s), lod + float(i) * 0.4, i < 2) * passo;
+		t += passo;
+		passo *= 1.9;
+	}
+	od *= ESTINZIONE;
+	float tot = 0.0, a = 1.0, b = 1.0, g = 1.0;
+	for (int i = 0; i < 3; i++) {
+		float fase = mix(hg(c, -0.18 * g), hg(c, 0.72 * g), 0.42);
+		tot += b * exp(-od * a) * fase;
+		a *= 0.24;
+		b *= 0.42;
+		g *= 0.55;
+	}
+	// «polvere»: di spalle al sole i bordi sottili sono più scuri delle pieghe
+	float polvere = 1.0 - exp(-(qui * 5.0 + od * 2.0 + 0.25));
+	return tot * mix(1.0, polvere, clamp(0.55 - 0.55 * c, 0.0, 1.0));
+}
+
+void main() {
+	ivec2 px = ivec2(gl_GlobalInvocationID.xy);
+	ivec2 ridotto = ivec2(u.misure.zw);
+	if (any(greaterThanEqual(px, ridotto))) return;
+	ivec2 pieno = ivec2((vec2(px) + 0.5) * u.misure.xy / u.misure.zw);
+	vec2 uv = (vec2(pieno) + 0.5) / u.misure.xy;
+	float z = texelFetch(profondita, pieno, 0).r;
+	vec4 v = u.inv_proiezione * vec4(uv * 2.0 - 1.0, z, 1.0);
+	v.xyz /= v.w;
+	float scena = z <= 0.0 ? 65000.0 : min(length(v.xyz), 65000.0);
+	vec3 dir = normalize(mat3(u.camera) * normalize(v.xyz));
+	vec3 o = u.camera[3].xyz;
+
+	// ingresso e uscita dallo strato
+	float inv = 1.0 / (abs(dir.y) > 1e-4 ? dir.y : 1e-4);
+	float ta = (FONDO - o.y) * inv, tb = (CIELO - o.y) * inv;
+	float t0 = max(min(ta, tb), 0.0), t1 = min(min(max(ta, tb), scena), u.passi.z);
+
+	float blu = texelFetch(rumore_blu, px & 63, 0).r;
+	float c = dot(dir, u.sole.xyz);
+	float T = 1.0, sole = 0.0, cielo = 0.0, dist = 0.0, peso = 0.0;
+	float piano = max(length(dir.xz), 0.04);
+	bool dentro = false;
+	int vuoti = 0;
+	float t = t0;
+	float primo = clamp(10.0 + t0 * 0.011, 10.0, 320.0) * u.passi.w;
+	t += primo * blu * 0.8;
+	int massimo = int(u.passi.x);
+	for (int i = 0; i < massimo && t < t1; i++) {
+		float fine = clamp(7.0 + t * 0.011, 7.0, 320.0) * u.passi.w;
+		float largo = fine * 2.6;
+		vec3 p = o + dir * t;
+		vec4 w = leggi_meteo(p);
+		// spazio vuoto: si salta fin vicino alla nuvola più prossima
+		float libero = w.a * 4000.0;
+		if (libero > largo && !(u.meteo.z > 0.0 && p.y < 1750.0)) {
+			t += max(libero * 0.9 / piano, largo);
+			dentro = false;
+			continue;
+		}
+		float lod = clamp(log2(fine / 16.0) - 0.6, 0.0, 5.0);
+		float d = densita(p, w, lod, t < 14000.0);
+		if (d <= 0.001) {
+			if (dentro && ++vuoti > 5) dentro = false;
+			t += dentro ? fine : largo;
+			continue;
+		}
+		if (!dentro) {        // trovato il bordo: si cerca per bisezione (niente grana sulla superficie) e si va a passi corti
+			dentro = true;
+			vuoti = 0;
+			float fuoriT = max(t - largo, t0), dentroT = t;
+			for (int k = 0; k < 4; k++) {
+				float m = 0.5 * (fuoriT + dentroT);
+				vec3 pm = o + dir * m;
+				if (densita(pm, leggi_meteo(pm), lod, t < 14000.0) > 0.001) dentroT = m;
+				else fuoriT = m;
+			}
+			t = dentroT + fine * (0.3 + 0.2 * blu);
+			continue;
+		}
+		vuoti = 0;
+		float passo = min(fine, t1 - t);
+		float Tp = exp(-d * ESTINZIONE * passo);
+		float q = (1.0 - Tp) * T;
+		float cima = FONDO + w.g * (CIELO - FONDO);
+		float hr = clamp((p.y - BASE) / max(cima - BASE, 500.0), 0.0, 1.0);
+		// quanta nuvola c'è sopra: le pieghe e il ventre restano in ombra anche senza sole diretto
+		float sopra = densita(p + vec3(0.0, 140.0, 0.0), w, lod + 0.7, false);
+		float amb = mix(0.12, 1.0, hr) * (1.0 - 0.25 * d) * (1.25 - 0.85 * sopra);
+		amb *= 1.0 - 0.6 * u.meteo.z * (1.0 - smoothstep(900.0, 1700.0, p.y));
+		sole += q * luce_sole(p, c, d, lod);
+		cielo += q * amb;
+		dist += q * t;
+		peso += q;
+		T *= Tp;
+		if (T < 0.02) { T = 0.0; break; }
+		t += fine;
+	}
+	float a = 1.0 - T;
+	float lontano = peso > 0.0 ? dist / peso : u.passi.z;
+	float scala = peso > 0.0 ? a / peso : 0.0;
+	// all'orlo della distanza massima le nuvole svaniscono
+	float svanisce = 1.0 - smoothstep(u.passi.z * 0.75, u.passi.z, lontano);
+	imageStore(fuori, px, vec4(sole * scala * svanisce, cielo * scala * svanisce, lontano, a * svanisce));
+	imageStore(fuori_dist, px, vec4(scena));
+}

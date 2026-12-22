@@ -29,6 +29,7 @@ var _dove: PackedVector3Array = PackedVector3Array()
 func passo(dt: float, b: Battaglia) -> void:
 	if a_bordo != null:
 		pos = a_bordo.pos + a_bordo.assetto * scarto
+		vel = a_bordo.vel
 		vivo = vivo and a_bordo.vivo and not a_bordo.affonda
 	var t: float = b.secondi()
 	var i: int = 0
@@ -62,7 +63,7 @@ func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 			continue
 		var d: Vector3 = a.pos - pos
 		var q: float = d.length_squared()
-		if q < vicino and d.y > 0.05 * sqrt(q):
+		if q < vicino and d.y > (0.05 if a_bordo == null else -0.03) * sqrt(q):      # dalle navi si tira anche a chi vola a pelo d'acqua
 			vicino = q
 			meglio = a
 	return meglio

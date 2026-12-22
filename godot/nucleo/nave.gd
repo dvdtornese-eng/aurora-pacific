@@ -2,12 +2,131 @@ class_name Nave
 extends Mezzo
 ## Lo stato di una nave. La sua posa (rollio, beccheggio e sussulto sull'onda lunga compresi) la decide la simulazione con
 ## numeri deterministici, perché sul ponte si atterra: il mare in scena si disegna attorno alla nave, non la sposta.
+## Come si muove lo decide Navigazione; quante bombe regge lo dice la missione.
 
-var classe: StringName = &"cacciatorpediniere"  ## portaerei, corazzata, incrociatore, cacciatorpediniere, trasporto…
+## per classe: lunghezza e larghezza del ponte, altezza del ponte e di ciò che c'è sopra dal mare, raggio della virata più stretta, m.
+## Navi vere del 1942, arrotondate; il raggio è una scelta di gioco vicina alle prove in mare [DA VERIFICARE per ogni classe]
+const MISURE: Dictionary[StringName, Array] = {
+	&"portaerei": [235.0, 28.0, 17.0, 36.0, 520.0],
+	&"corazzata": [215.0, 31.0, 8.0, 38.0, 480.0],
+	&"incrociatore": [178.0, 18.5, 7.0, 30.0, 400.0],
+	&"cacciatorpediniere": [112.0, 10.5, 5.0, 22.0, 330.0],
+	&"petroliera": [145.0, 19.0, 6.0, 22.0, 420.0],
+	&"trasporto": [125.0, 17.0, 7.0, 24.0, 380.0],
+	&"sommergibile": [90.0, 9.0, 0.5, 1.0, 250.0],     # immerso: sopra il mare c'è solo il periscopio
+}
+## le lunghezze fuori tutto delle navi che hanno un nome, m
+const LUNGHE: Dictionary[StringName, float] = {
+	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
+	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0,
+	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
+}
+const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
+
+var nome: StringName = &""         ## l'id nella missione
+var classe: StringName = &"cacciatorpediniere"  ## portaerei, corazzata, incrociatore, cacciatorpediniere, trasporto, petroliera, sommergibile
 var rotta: float = 0.0             ## rad, 0 = nord (-z), + = verso est
 var nodi: float = 0.0
-var timone: float = 0.0            ## -1..1, per la scia
+var timone: float = 0.0            ## -1..1, per la scia; + = a dritta
 var integrita: float = 1.0         ## 0..1
 var allagamento: float = 0.0       ## 0..1: quanto è già sott'acqua
 var affonda: bool = false
 var torri: PackedFloat32Array = PackedFloat32Array()   ## brandeggio di ogni torre, rad rispetto alla prua
+
+var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a schivare
+var rotta_ordinata: float = 0.0    ## quella della missione: ci torna dopo aver schivato
+var rotta_voluta: float = 0.0
+var nodi_ordinati: float = 0.0
+var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
+var bombe: int = 0                 ## prese finora
+var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)
+var affonda_da: int = 0            ## passo in cui ha cominciato
+var colpita_nel_passo: int = -1    ## l'ultimo passo con una bomba a segno, e quante in quel passo
+var colpi_nel_passo: int = 0
+
+
+func lunga() -> float:
+	return LUNGHE.get(tipo, MISURE[classe][0])
+
+
+func larga() -> float:
+	return MISURE[classe][1]
+
+
+## quanto sta sopra il mare il ponte di coperta (di volo, sulle portaerei)
+func ponte() -> float:
+	return MISURE[classe][2]
+
+
+func alta() -> float:
+	return MISURE[classe][3]
+
+
+func raggio_virata() -> float:
+	return MISURE[classe][4]
+
+
+## un punto del mondo visto dalla nave: x a dritta, y in su dal galleggiamento, z verso poppa
+func dentro(p: Vector3) -> Vector3:
+	return assetto.inverse() * (p - pos)
+
+
+## se un punto (visto dalla nave) sta sopra la sua pianta: rettangolare per le portaerei, a punta per le altre
+func sulla_pianta(q: Vector3, margine: float = 0.0) -> bool:
+	var lungo: float = absf(q.z) / (lunga() * 0.5 + margine)
+	if lungo > 1.0:
+		return false
+	var stringe: float = 1.0 if classe == &"portaerei" else 1.0 - 0.75 * lungo * lungo * lungo * lungo
+	return absf(q.x) <= larga() * 0.5 * stringe + margine
+
+
+## se il tratto da a → b (nel mondo) prende la nave, a che frazione; -1 se passa oltre
+func taglia(a: Vector3, b: Vector3) -> float:
+	var r: float = lunga() * 0.5 + 25.0
+	if absf(b.x - pos.x) > r or absf(b.z - pos.z) > r or b.y > pos.y + alta() + 20.0:
+		return -1.0
+	var q0: Vector3 = dentro(a)
+	var q1: Vector3 = dentro(b)
+	var l: float = lunga() * 0.5
+	var s: float = larga() * 0.5
+	var t: float = _scatola(q0, q1, Vector3(-s, -IMMERSIONE, -l), Vector3(s, ponte(), l))
+	# sopra il ponte: l'isola di una portaerei sta a dritta, le altre hanno torri e plancia al centro
+	var su: Vector3 = Vector3(s * 0.5, ponte(), -l * 0.15) if classe == &"portaerei" else Vector3(-s * 0.55, ponte(), -l * 0.5)
+	var giu: Vector3 = Vector3(s, alta(), l * 0.12) if classe == &"portaerei" else Vector3(s * 0.55, alta() * 0.75, l * 0.4)
+	var t2: float = _scatola(q0, q1, su, giu)
+	return t if t2 < 0.0 or (t >= 0.0 and t < t2) else t2
+
+
+static func _scatola(a: Vector3, b: Vector3, minimo: Vector3, massimo: Vector3) -> float:
+	var entra: float = 0.0
+	var esce: float = 1.0
+	for k: int in 3:
+		var d: float = b[k] - a[k]
+		if absf(d) < 1e-6:
+			if a[k] < minimo[k] or a[k] > massimo[k]:
+				return -1.0
+			continue
+		var t0: float = (minimo[k] - a[k]) / d
+		var t1: float = (massimo[k] - a[k]) / d
+		entra = maxf(entra, minf(t0, t1))
+		esce = minf(esce, maxf(t0, t1))
+		if entra > esce:
+			return -1.0
+	return entra
+
+
+## tante bombe a segno. Vero se la fanno affondare adesso
+func colpita(quante: int, passo: int) -> bool:
+	if colpita_nel_passo != passo:
+		colpita_nel_passo = passo
+		colpi_nel_passo = 0
+	colpi_nel_passo += 1
+	bombe += quante
+	# una nave che non deve affondare resta ferita quanto si vuole, ma a galla
+	integrita = maxf(0.0, 1.0 - float(bombe) / resiste) if resiste > 0 else maxf(0.2, 1.0 - 0.18 * bombe)
+	if affonda or resiste <= 0 or bombe < resiste:
+		return false
+	affonda = true
+	affonda_da = passo
+	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 else (&"di_lato" if id % 2 == 0 else &"di_prua")
+	return true

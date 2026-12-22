@@ -1,39 +1,97 @@
 extends Node3D
 ## Nuvole per i telefoni: ogni nuvola è la sua forma intera cotta di lato, da 40 gradi e dall'alto (cuoci.py), su un solo
-## cartello; a quelle vicine si aggiungono pochi sbuffi al posto delle gobbe grandi, per dare spessore. Stesso elenco,
-## stessi posti e stesse misure delle volumetriche. Tutto in un MultiMesh (una chiamata), ordinato dal più lontano, con un
-## tetto a quante volte si ridisegna lo schermo. In più: il coperto del maltempo (un piano) e il bianco dentro la nuvola.
+## cartello. Stesso elenco, stessi posti e stesse misure delle volumetriche. Tutto in un MultiMesh (una chiamata),
+## ordinato dal più lontano, con un tetto a quante volte si ridisegna lo schermo.
+## Si arriva a 52 km: lontano restano solo le nuvole medie e grandi, che svaniscono per gradi (sagoma.gdshader).
+## In più: il coperto del maltempo (un piano) e il bianco dentro la nuvola.
+##
+## Il processore rifà l'elenco a rate (LAVORO unità a fotogramma): i cartelli stanno fermi rispetto a un'ancora che si
+## muove col vento, e tutto ciò che dipende dalla distanza della camera lo calcola lo shader. Solo dopo un salto della
+## camera l'elenco si rifà tutto in una volta. Niente allocazioni mentre si vola.
 
 const Meteo := preload("res://nuvole/meteo.gd")
 const RISORSE := "res://nuvole/risorse/"
-const ORIZZONTE := 28000.0
+const ORIZZONTE := 52000.0          # come in sagoma.gdshader, con le altre tre misure qui sotto
+const LONTANO_PICCOLE := 22000.0    # fin dove si vedono le piccole (raggio 320); le grandi (850) fino all'orizzonte
+const PICCOLO := 0.005              # sotto questa mezza altezza sullo schermo non vale la pena disegnare
+const LONTANI := 50                 # cartelli in più, oltre il tetto del profilo, per l'orizzonte
+const TETTO_CARTELLI := 400
+const SFUMA_TETTO := 0.15
 const TETTO_GRANDI := 1.35          # schermi ridisegnati dalle nuvole che coprono almeno l'1% dello schermo
 const TETTO_PICCOLE := 0.45         # e da quelle piccole e lontane
 const PICCOLA_AREA := 0.01
-const AREA_OTTAGONO := 0.68          # parte del rettangolo davvero disegnata
-const SBUFFI_DA := 3000.0            # entro qui le nuvole prendono spessore
-const SBUFFI_PIENI := 1700.0
-const SBUFFI_PER_NUVOLA := 4
+const AREA_OTTAGONO := 0.68         # parte del rettangolo davvero disegnata
 const QUADRETTO := 4000.0
-const LATI := 8                      # quadretti per lato del quadrato che si ripete
-const PICCOLO := 0.005               # sotto questa mezza altezza sullo schermo non vale la pena disegnare
+const LATI := 8                     # quadretti per lato del quadrato che si ripete
 const LARGO_OTTAGONO := 0.85
+const VICINE := 16000.0              # entro qui nessuna nuvola inquadrata si perde per il tetto dei cartelli
+const CANDIDATI := 4096             # posti per i candidati (l'indice sta in 12 bit)
+const LAVORO := 420                 # unità a fotogramma: una nuvola guardata 1, un cartello scritto 2, quattro quadretti scartati 1
+const MARGINE := 0.34               # radianti in più attorno allo sguardo: ci si gira mentre l'elenco si rifà
+const SPOSTATA := 150.0             # metri e
+const GIRATA := 0.05                # radianti dopo i quali si ricomincia un giro
+const SALTO := 150.0                # metri e
+const SCATTO := 0.2                 # radianti in un solo fotogramma: è uno stacco, l'elenco si rifà subito
+const DATI := 6                     # numeri per nuvola in _n
+
+enum {FERMO, GUARDA, SCEGLI, ORDINA, SCRIVI}
 
 var meteo: Meteo
 var schermi_ridisegnati: float = 0.0
 var disegnati: int = 0
+var lavoro: int = 0                 # unità fatte nell'ultimo fotogramma
+var subito: int = 0                 # quante volte l'elenco è stato rifatto tutto in una volta
+var giri: int = 0                   # elenchi completati
 var camera: Camera3D
+
 var _massimo: int = 300
 var _multi := MultiMesh.new()
+var _nodo := MultiMeshInstance3D.new()
 var _cartelli := ShaderMaterial.new()
-var _quadretti: Array[Array] = []      # le nuvole divise a quadretti
 var _velo: MeshInstance3D
 var _dentro: MeshInstance3D
+# le nuvole, in file di numeri: x, z, raggio, altezza, forma, specchio
+var _n := PackedFloat32Array()
+var _w := PackedFloat32Array()      # densità, +2 se cumulonembo
+var _limite := PackedFloat32Array() # fin dove si vede
+var _quadretti: Array[PackedInt32Array] = []
+var _dati := PackedFloat32Array()   # i numeri del giro in corso
+var _a_schermo := PackedFloat32Array()      # quelli dell'elenco che si vede (si scambiano, senza copie)
+# il giro in corso
+var _passo: int = FERMO
+var _cella: int = 0
+var _nella: int = 0
+var _quanti: int = 0
+var _scelti: int = 0
+var _scritti: int = 0
+var _c_id := PackedInt32Array()
+var _c_x := PackedFloat32Array()
+var _c_z := PackedFloat32Array()
+var _c_d := PackedFloat32Array()
+var _c_peso := PackedFloat32Array()
+var _chiavi := PackedInt64Array()
+var _ancora := Vector2.ZERO         # dove si guardava (coordinate meteo) all'inizio del giro
+var _quota: float = 0.0
+var _avanti := Vector3.FORWARD
+var _destra := Vector3.RIGHT
+var _su := Vector3.UP
+var _tan: float = 0.6
+var _forma: float = 1.78
+var _cono: float = -1.0
+var _grandi: float = 0.0
+var _piccole: float = 0.0
+# l'elenco a schermo
+var _mostrata_ancora := Vector2.ZERO
+var _mostrato_avanti := Vector3.ZERO    # zero = non c'è ancora un elenco
+var _mostrato_tan: float = 0.0
+var _prima_qui := Vector2.ZERO
+var _prima_quota: float = 0.0
+var _prima_avanti := Vector3.ZERO
 
 
 func prepara(m: Meteo, p: ProfiloGrafico) -> void:
 	meteo = m
-	_massimo = p.nuvole_sagome_max if p.nuvole_sagome_max > 0 else 300
+	_massimo = mini((p.nuvole_sagome_max if p.nuvole_sagome_max > 0 else 300) + LONTANI, TETTO_CARTELLI)
 	var materiale: ShaderMaterial = _cartelli
 	materiale.shader = load("res://nuvole/sagome/sagoma.gdshader")
 	materiale.set_shader_parameter(&"luci_a", load(RISORSE + "atlante_a.png"))
@@ -45,12 +103,19 @@ func prepara(m: Meteo, p: ProfiloGrafico) -> void:
 	_multi.mesh = _ottagono()
 	_multi.instance_count = _massimo
 	_multi.visible_instance_count = 0
-	var i := MultiMeshInstance3D.new()
-	i.multimesh = _multi
-	i.material_override = materiale
-	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	i.custom_aabb = AABB(Vector3(-1e6, -1e6, -1e6), Vector3(2e6, 2e6, 2e6))
-	add_child(i)
+	_nodo.multimesh = _multi
+	_nodo.material_override = materiale
+	_nodo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_nodo.custom_aabb = AABB(Vector3(-1e6, -1e6, -1e6), Vector3(2e6, 2e6, 2e6))
+	add_child(_nodo)
+	_dati.resize(_massimo * 16)
+	_a_schermo.resize(_massimo * 16)
+	_c_id.resize(CANDIDATI)
+	_c_x.resize(CANDIDATI)
+	_c_z.resize(CANDIDATI)
+	_c_d.resize(CANDIDATI)
+	_c_peso.resize(CANDIDATI)
+	_chiavi.resize(CANDIDATI)
 	_monta_velo()
 	_monta_dentro()
 
@@ -125,178 +190,304 @@ func _process(_delta: float) -> void:
 		_aggiorna()
 
 
-## quanta parte di un lato dello schermo (da -1 a 1) copre un tratto con quel centro e quella mezza misura
-static func _quota(centro: float, mezza: float) -> float:
-	return maxf(minf(centro + mezza, 1.0) - maxf(centro - mezza, -1.0), 0.0) * 0.5
-
-
-## quante volte si ridisegna lo schermo, e chi svanisce per restare sotto il tetto. Prima le nuvole grandi dalla più
-## vicina (quelle dietro sono in gran parte coperte), poi gli sbuffi con quel che avanza; le piccole e lontane, che
-## costano poco e fanno l'orizzonte, hanno la loro parte; i cumulonembi si vedono sempre.
-func _conta_schermi(lista: Array[Array], ordine: PackedInt64Array, vero: Vector3, avanti: Vector3, tan_mezzo: float, forma: float) -> void:
-	var destra: Vector3 = camera.global_basis.x
-	var su: Vector3 = camera.global_basis.y
-	var grandi: float = 0.0
-	var piccole: float = 0.0
-	for sbuffi: bool in [false, true]:
-		for k: int in ordine.size():
-			var s: Array = lista[ordine[k] & 0xFFFF]
-			if (int(s[7]) == 1) != sbuffi or float(s[6]) <= 0.01:
-				continue
-			# solo la parte che sta davvero nello schermo
-			var c: Vector3 = (s[1] as Vector3) - Vector3(0.0, vero.y, 0.0)
-			var fondo: float = maxf(c.dot(avanti), float(s[2]) * 0.6) * tan_mezzo
-			var area: float = _quota(c.dot(destra) / fondo / forma, float(s[2]) / fondo / forma) \
-				* _quota(c.dot(su) / fondo, float(s[3]) * 0.5 / fondo) * AREA_OTTAGONO
-			if area < PICCOLA_AREA:
-				if piccole + area > TETTO_PICCOLE:
-					s[6] = 0.0
-					continue
-				piccole += area
-				continue
-			if int(s[7]) != 2:
-				# chi ci sta si disegna intero, chi sfora di poco svanisce
-				s[6] = float(s[6]) * clampf((TETTO_GRANDI - grandi - area) / 0.15 + 1.0, 0.0, 1.0)
-			if float(s[6]) > 0.01:
-				grandi += area
-	schermi_ridisegnati = grandi + piccole
-
-
-## sfumatura da 0 a 1 fra due distanze
-static func _sfuma(a: float, b: float, x: float) -> float:
-	return smoothstep(a, b, x)
-
-
 ## le nuvole divise in quadretti di 4 km, per guardare solo quelle davanti
 func _riparti() -> void:
-	_quadretti.clear()
+	var quante: int = meteo.nuvole.size()
+	_n.resize(quante * DATI)
+	_w.resize(quante)
+	_limite.resize(quante)
+	var liste: Array[Array] = []
 	for k: int in LATI * LATI:
-		_quadretti.append([])
-	for n: Dictionary in meteo.nuvole:
+		liste.append([])
+	for i: int in quante:
+		var n: Dictionary = meteo.nuvole[i]
 		var c: Vector2 = n["centro"]
-		_quadretti[(int(c.y / QUADRETTO) % LATI) * LATI + int(c.x / QUADRETTO) % LATI].append(n)
-
-
-## l'elenco dei cartelli da disegnare da un punto vero guardando in una direzione.
-## Ogni voce: [distanza, centro (x e z relativi alla camera, y vera), semilarghezza, altezza, forma, specchio, opacità,
-## genere: 0 cumulo, 1 sbuffo, 2 cumulonembo]. Si può chiamare senza disegnare (lo fanno le prove).
-func elenca(vero: Vector3, avanti: Vector3, cono: float, tan_mezzo: float) -> Array[Array]:
-	var spinta: Vector2 = Mondo.vento * Mondo.tempo
-	var qui := Vector2(vero.x - spinta.x, vero.z - spinta.y)
-	var seno: float = sqrt(maxf(1.0 - cono * cono, 0.0))
-	var lista: Array[Array] = []
-	# il quadrato del meteo si ripete: i quadretti si contano senza tornare da capo, fino all'orizzonte
-	for gz: int in range(floori((qui.y - ORIZZONTE) / QUADRETTO), floori((qui.y + ORIZZONTE) / QUADRETTO) + 1):
-		for gx: int in range(floori((qui.x - ORIZZONTE) / QUADRETTO), floori((qui.x + ORIZZONTE) / QUADRETTO) + 1):
-			var mezzo := Vector3((gx + 0.5) * QUADRETTO - qui.x, 2000.0 - vero.y, (gz + 0.5) * QUADRETTO - qui.y)
-			var lontano_q: float = mezzo.length()
-			if lontano_q - 6500.0 > ORIZZONTE or mezzo.dot(avanti) < lontano_q * cono - 6500.0 * (seno + 1.0):
-				continue
-			var spostato := Vector2(floorf(float(gx) / LATI), floorf(float(gz) / LATI)) * Meteo.PERIODO - qui
-			for n: Dictionary in _quadretti[posmod(gz, LATI) * LATI + posmod(gx, LATI)]:
-				var rel: Vector2 = (n["centro"] as Vector2) + spostato
-				var lontano: float = rel.length()
-				if lontano > ORIZZONTE:
-					continue
-				var raggio: float = n["raggio"]
-				var alta: float = n["alta"]
-				var d := Vector3(rel.x, Meteo.BASE + alta * 0.5 - vero.y, rel.y)
-				var dist: float = d.length()
-				var grande: float = maxf(raggio, alta * 0.5)
-				if d.dot(avanti) < dist * cono - grande * (seno + 1.0):
-					continue
-				var mezza: float = maxf(alta * 0.5, raggio * 0.5 * absf(d.y) / maxf(dist, 1.0)) / maxf(dist, 1.0) / tan_mezzo
-				if mezza < PICCOLO:
-					continue
-				# vicinissima: il cartello piatto sfuma e restano gli sbuffi e il bianco
-				var scalata: float = Vector3(rel.x, (Meteo.BASE + alta * 0.35 - vero.y) * raggio / maxf(alta, 1.0), rel.y).length()
-				var opaco: float = _sfuma(raggio * 0.2, raggio * 0.65, scalata) * (1.0 - _sfuma(ORIZZONTE * 0.82, ORIZZONTE, lontano))
-				var centro := Vector3(rel.x, Meteo.BASE + alta * 0.5, rel.y)
-				var torre: bool = int(n["tipo"]) == 1
-				lista.append([dist, centro, raggio, alta, n["forma"], n["specchio"], opaco, 2.0 if torre else 0.0])
-				if dist < SBUFFI_DA + raggio and not torre:
-					_sbuffi(lista, n, centro, vero.y, 1.0 - _sfuma(SBUFFI_PIENI, SBUFFI_DA, dist - raggio))
-	return lista
-
-
-func _sbuffi(lista: Array[Array], n: Dictionary, centro: Vector3, quota: float, quanto: float) -> void:
-	var forma: Dictionary = meteo.forme[int(n["forma"])]
-	var raggio: float = n["raggio"]
-	var alta: float = n["alta"]
-	var gobbe: Array = forma["gobbe"]
-	for k: int in mini(SBUFFI_PER_NUVOLA, gobbe.size()):
-		var g: Array = gobbe[k]
-		var semi: float = float(g[3]) * raggio * 1.1
-		var p := Vector3(centro.x + float(g[0]) * float(n["specchio"]) * raggio,
-			Meteo.BASE + float(g[1]) / float(forma["aspetto"]) * alta, centro.z + float(g[2]) * raggio)
-		var dist: float = (p - Vector3(0.0, quota, 0.0)).length()
-		var opaco: float = quanto * _sfuma(semi * 0.4, semi * 1.6, dist)
-		if opaco > 0.02:
-			# forme diverse e girate, così non si ripetono
-			lista.append([dist, p, semi, semi * 0.82, (k + int(n["seme"])) % 4, -float(n["specchio"]) if k % 2 == 0 else float(n["specchio"]), opaco * 0.85, 1.0])
+		var raggio: float = n["raggio"]
+		var torre: bool = int(n["tipo"]) == 1
+		_n[i * DATI] = c.x
+		_n[i * DATI + 1] = c.y
+		_n[i * DATI + 2] = raggio
+		_n[i * DATI + 3] = n["alta"]
+		_n[i * DATI + 4] = n["forma"]
+		_n[i * DATI + 5] = n["specchio"]
+		_w[i] = float(n["densa"]) + (2.0 if torre else 0.0)
+		_limite[i] = ORIZZONTE if torre else lerpf(LONTANO_PICCOLE, ORIZZONTE, smoothstep(320.0, 850.0, raggio))
+		liste[(int(c.y / QUADRETTO) % LATI) * LATI + int(c.x / QUADRETTO) % LATI].append(i)
+	_quadretti.clear()
+	for l: Array in liste:
+		# prima quelle che si vedono più lontano: nei quadretti distanti ci si ferma presto
+		l.sort_custom(func(a: int, b: int) -> bool: return _limite[a] > _limite[b])
+		_quadretti.append(PackedInt32Array(l))
+	# l'elenco a schermo non vale più
+	_passo = FERMO
+	_mostrato_avanti = Vector3.ZERO
 
 
 func _aggiorna() -> void:
 	if camera == null or not camera.is_inside_tree():
 		return
-	var occhio: Vector3 = camera.global_position
-	var vero: Vector3 = Mondo.in_simulazione(occhio)
+	var spinta: Vector2 = Mondo.vento * Mondo.tempo
+	var vero: Vector3 = Mondo.in_simulazione(camera.global_position)
+	var qui := Vector2(vero.x - spinta.x, vero.z - spinta.y)
 	var avanti: Vector3 = -camera.global_basis.z
 	var tan_mezzo: float = tan(deg_to_rad(camera.fov) * 0.5)
-	var forma: float = get_viewport().get_visible_rect().size.aspect()
-	var cono: float = cos(minf(atan(tan_mezzo * sqrt(1.0 + forma * forma)) + 0.06, 1.5))
-	var lista: Array[Array] = elenca(vero, avanti, cono, tan_mezzo)
-	# ordinate per distanza; se sono troppe si tengono le più grandi sullo schermo (chiavi intere: l'ordine è svelto)
-	var ordine := PackedInt64Array()
-	ordine.resize(lista.size())
-	if lista.size() > _massimo:
-		for i: int in lista.size():
-			ordine[i] = (int(float(lista[i][3]) / maxf(lista[i][0], 1.0) * 1e7) << 16) | i
-		ordine.sort()
-		ordine = ordine.slice(ordine.size() - _massimo)
+	lavoro = 0
+	# uno stacco di camera si riconosce dal salto in un solo fotogramma; in volo non succede mai
+	var da_rifare: bool = _mostrato_avanti == Vector3.ZERO or qui.distance_to(_prima_qui) > SALTO or absf(vero.y - _prima_quota) > SALTO \
+			or avanti.angle_to(_prima_avanti) > SCATTO or avanti.angle_to(_mostrato_avanti) > MARGINE * 1.6 or absf(tan_mezzo - _mostrato_tan) > 0.08
+	_prima_qui = qui
+	_prima_quota = vero.y
+	_prima_avanti = avanti
+	if da_rifare:
+		subito += 1
+		_comincia(qui, vero.y, avanti, tan_mezzo)
+		_lavora(1 << 30)
 	else:
-		for i: int in lista.size():
-			ordine[i] = i
-	for k: int in ordine.size():
-		var i: int = ordine[k] & 0xFFFF
-		ordine[k] = (int(lista[i][0]) << 16) | i
-	ordine.sort()
-	# conto degli schermi ridisegnati dal più vicino: raggiunto il tetto, i cartelli grandi che stanno dietro (in gran
-	# parte coperti) svaniscono; quelli piccoli e lontani costano poco e restano
-	_conta_schermi(lista, ordine, vero, avanti, tan_mezzo, forma)
-	var dati := PackedFloat32Array()
-	dati.resize(_massimo * 16)
-	var n: int = 0
-	for k: int in range(ordine.size() - 1, -1, -1):
-		var s: Array = lista[ordine[k] & 0xFFFF]
-		if float(s[6]) <= 0.01:
-			continue
-		var p: Vector3 = s[1]
-		var o: int = n * 16
-		dati[o] = s[2]
-		dati[o + 3] = p.x + occhio.x
-		dati[o + 5] = s[3]
-		dati[o + 7] = p.y
-		dati[o + 10] = 1.0
-		dati[o + 11] = p.z + occhio.z
-		dati[o + 12] = s[4]
-		dati[o + 13] = s[5]
-		dati[o + 14] = s[6]
-		dati[o + 15] = s[7]
-		n += 1
-	disegnati = n
-	_multi.buffer = dati
-	_multi.visible_instance_count = n
+		if _passo == FERMO and (qui.distance_to(_mostrata_ancora) > SPOSTATA or avanti.angle_to(_mostrato_avanti) > GIRATA):
+			_comincia(qui, vero.y, avanti, tan_mezzo)
+		if _passo != FERMO:
+			_lavora(LAVORO)
+	# i cartelli stanno fermi rispetto all'ancora: il nodo li porta col vento e segue lo scatto dell'origine
+	_nodo.position = Vector3(_mostrata_ancora.x + spinta.x - Mondo.origine.x, 0.0, _mostrata_ancora.y + spinta.y - Mondo.origine.z)
+	var occhio: Vector3 = camera.global_position
 	_velo.global_position = Vector3(occhio.x, 1150.0, occhio.z)
-	# dentro una nuvola: tutto diventa bianco
-	var spinta: Vector2 = Mondo.vento * Mondo.tempo
+	_bianco_dentro(qui, vero.y, avanti)
+
+
+## dentro una nuvola: tutto diventa bianco
+func _bianco_dentro(qui: Vector2, quota: float, avanti: Vector3) -> void:
 	# anche quella subito davanti, così ci si entra per gradi
 	var fitta: float = 0.0
 	for k: int in 3:
-		var p: Vector3 = vero + avanti * (k * 70.0)
-		fitta = maxf(fitta, meteo.densita_meteo(p.x - spinta.x, p.y, p.z - spinta.y) * (1.0 - 0.3 * k))
+		var avanzo: float = k * 70.0
+		fitta = maxf(fitta, meteo.densita_meteo(qui.x + avanti.x * avanzo, quota + avanti.y * avanzo, qui.y + avanti.z * avanzo) * (1.0 - 0.3 * k))
 	_dentro.visible = fitta > 0.01
 	if _dentro.visible:
 		(_dentro.material_override as ShaderMaterial).set_shader_parameter(&"quanto", smoothstep(0.0, 0.9, fitta))
+
+
+func _comincia(qui: Vector2, quota: float, avanti: Vector3, tan_mezzo: float) -> void:
+	_ancora = qui
+	_quota = quota
+	_avanti = avanti
+	_destra = camera.global_basis.x
+	_su = camera.global_basis.y
+	_tan = tan_mezzo
+	_forma = get_viewport().get_visible_rect().size.aspect()
+	_cono = cos(minf(atan(tan_mezzo * sqrt(1.0 + _forma * _forma)) + MARGINE, 1.6))
+	_passo = GUARDA
+	_cella = 0
+	_nella = 0
+	_quanti = 0
+
+
+## porta avanti il giro in corso per al più `quanto` unità
+func _lavora(quanto: int) -> void:
+	while _passo != FERMO and lavoro < quanto:
+		match _passo:
+			GUARDA:
+				_guarda(quanto)
+			SCEGLI, ORDINA:
+				# un riordino vale un fotogramma intero: non si somma al resto
+				if lavoro > 0 and quanto == LAVORO:
+					return
+				lavoro += LAVORO
+				if quanto == LAVORO:
+					quanto = 0             # il resto del giro al prossimo fotogramma
+				if _passo == SCEGLI:
+					_scegli()
+				else:
+					_ordina()
+			SCRIVI:
+				_scrivi(quanto)
+
+
+## i quadretti attorno all'ancora, e dentro a quelli davanti le nuvole una per una
+func _guarda(quanto: int) -> void:
+	var mezzo_lato: int = ceili(ORIZZONTE / QUADRETTO)
+	var lato: int = mezzo_lato * 2 + 1
+	var primo_x: int = floori(_ancora.x / QUADRETTO) - mezzo_lato
+	var primo_z: int = floori(_ancora.y / QUADRETTO) - mezzo_lato
+	var seno: float = sqrt(maxf(1.0 - _cono * _cono, 0.0))
+	var ax: float = _avanti.x
+	var ay: float = _avanti.y
+	var az: float = _avanti.z
+	while _cella < lato * lato:
+		if lavoro >= quanto:
+			return
+		var gx: int = primo_x + _cella % lato
+		var gz: int = primo_z + _cella / lato
+		if _nella == 0:
+			lavoro += 1 if _cella % 4 == 0 else 0
+			var mx: float = (gx + 0.5) * QUADRETTO - _ancora.x
+			var mz: float = (gz + 0.5) * QUADRETTO - _ancora.y
+			var my: float = 2000.0 - _quota
+			var lontano: float = sqrt(mx * mx + my * my + mz * mz)
+			if lontano - 6500.0 > ORIZZONTE or mx * ax + my * ay + mz * az < lontano * _cono - 6500.0 * (seno + 1.0):
+				_cella += 1
+				continue
+		var lista: PackedInt32Array = _quadretti[posmod(gz, LATI) * LATI + posmod(gx, LATI)]
+		var dx: float = (gx + 0.5) * QUADRETTO - _ancora.x
+		var dz: float = (gz + 0.5) * QUADRETTO - _ancora.y
+		var almeno: float = sqrt(dx * dx + dz * dz) - QUADRETTO * 0.71
+		# il quadrato del meteo si ripete: i quadretti si contano senza tornare da capo, fino all'orizzonte
+		var sx: float = floorf(float(gx) / LATI) * Meteo.PERIODO - _ancora.x
+		var sz: float = floorf(float(gz) / LATI) * Meteo.PERIODO - _ancora.y
+		while _nella < lista.size():
+			if lavoro >= quanto:
+				return
+			lavoro += 1
+			var i: int = lista[_nella]
+			_nella += 1
+			var limite: float = _limite[i]
+			if limite < almeno:
+				_nella = lista.size()
+				break
+			var o: int = i * DATI
+			var x: float = _n[o] + sx
+			var z: float = _n[o + 1] + sz
+			var piano: float = x * x + z * z
+			if piano > limite * limite:
+				continue
+			var raggio: float = _n[o + 2]
+			var alta: float = _n[o + 3]
+			var y: float = Meteo.BASE + alta * 0.5 - _quota
+			var dist: float = sqrt(piano + y * y)
+			var fondo: float = x * ax + y * ay + z * az
+			var grande: float = maxf(raggio, alta * 0.5)
+			if fondo < dist * _cono - grande * (seno + 1.0):
+				continue
+			var mezza: float = maxf(alta * 0.5, raggio * 0.5 * absf(y) / maxf(dist, 1.0)) / maxf(dist, 1.0)
+			if mezza < PICCOLO * _tan or _quanti >= CANDIDATI:
+				continue
+			# prima quelle che si vedono grandi nello schermo; quelle nel margine valgono meno
+			# con un largo margine: quando l'elenco andrà a schermo lo sguardo si sarà già girato un po'
+			var davanti: bool = fondo > 0.0 and absf(x * _destra.x + y * _destra.y + z * _destra.z) < fondo * _tan * _forma * 1.8 + raggio \
+					and absf(x * _su.x + y * _su.y + z * _su.z) < fondo * _tan * 1.8 + alta
+			_c_id[_quanti] = i
+			_c_x[_quanti] = x
+			_c_z[_quanti] = z
+			_c_d[_quanti] = dist
+			var vicina: float = VICINE / maxf(dist, 1.0)
+			_c_peso[_quanti] = mezza * (maxf(vicina * vicina, 1.0) if davanti else 0.3)
+			_quanti += 1
+		_cella += 1
+		_nella = 0
+	_passo = SCEGLI
+
+
+## se sono troppe si tengono le più grandi sullo schermo (chiavi intere: l'ordine è svelto)
+func _scegli() -> void:
+	_scelti = mini(_quanti, _massimo)
+	if _quanti > _massimo:
+		_chiavi.fill(1 << 62)
+		for k: int in _quanti:
+			_chiavi[k] = (int((1000.0 - minf(_c_peso[k], 1000.0)) * 1e7) << 12) | k
+		_chiavi.sort()
+	else:
+		for k: int in _quanti:
+			_chiavi[k] = k
+	_passo = ORDINA
+
+
+## le scelte in ordine di distanza, dalla più vicina
+func _ordina() -> void:
+	for k: int in _scelti:
+		var i: int = _chiavi[k] & 0xFFF
+		_chiavi[k] = (int(_c_d[i]) << 12) | i
+	for k: int in range(_scelti, CANDIDATI):
+		_chiavi[k] = 1 << 62
+	_chiavi.sort()
+	_scritti = 0
+	_grandi = 0.0
+	_piccole = 0.0
+	# i cumulonembi prendono la loro parte di schermo prima di tutti
+	for k: int in _scelti:
+		var i: int = _chiavi[k] & 0xFFF
+		if _w[_c_id[i]] >= 2.0:
+			_grandi += _area(i)
+	_passo = SCRIVI
+
+
+## quante volte lo schermo ridisegna il candidato `k` (solo la parte che ci sta dentro)
+func _area(k: int) -> float:
+	var o: int = _c_id[k] * DATI
+	var x: float = _c_x[k]
+	var z: float = _c_z[k]
+	var raggio: float = _n[o + 2]
+	var alta: float = _n[o + 3]
+	var y: float = Meteo.BASE + alta * 0.5 - _quota
+	var fondo: float = maxf(x * _avanti.x + y * _avanti.y + z * _avanti.z, raggio * 0.6) * _tan
+	return _quota_lato((x * _destra.x + y * _destra.y + z * _destra.z) / fondo / _forma, raggio / fondo / _forma) \
+			* _quota_lato((x * _su.x + y * _su.y + z * _su.z) / fondo, alta * 0.5 / fondo) * AREA_OTTAGONO
+
+
+## i numeri dei cartelli, contando dal più vicino quante volte si ridisegna lo schermo: raggiunto il tetto, i cartelli
+## grandi che stanno dietro (in gran parte coperti) svaniscono. Nel MultiMesh vanno dal più lontano.
+func _scrivi(quanto: int) -> void:
+	while _scritti < _scelti:
+		if lavoro >= quanto:
+			return
+		lavoro += 2
+		var k: int = _chiavi[_scritti] & 0xFFF
+		var i: int = _c_id[k]
+		var o: int = i * DATI
+		var x: float = _c_x[k]
+		var z: float = _c_z[k]
+		var raggio: float = _n[o + 2]
+		var alta: float = _n[o + 3]
+		var mezzo_y: float = Meteo.BASE + alta * 0.5
+		var opaco: float = 1.0
+		if _w[i] < 2.0:          # i cumulonembi si vedono sempre: il loro posto è già contato in _ordina
+			var area: float = _area(k)
+			if area < PICCOLA_AREA:
+				if _piccole + area > TETTO_PICCOLE:
+					opaco = 0.0
+				else:
+					_piccole += area
+			else:
+				# chi ci sta si disegna intero, chi sfora di poco svanisce
+				opaco = clampf((TETTO_GRANDI - _grandi - area) / SFUMA_TETTO + 1.0, 0.0, 1.0)
+				_grandi += area * ceilf(opaco)
+		var d: int = (_scelti - 1 - _scritti) * 16
+		_dati[d] = raggio
+		_dati[d + 3] = x
+		_dati[d + 5] = alta
+		_dati[d + 7] = mezzo_y
+		_dati[d + 10] = 1.0
+		_dati[d + 11] = z
+		_dati[d + 12] = _n[o + 4]
+		_dati[d + 13] = _n[o + 5]
+		_dati[d + 14] = opaco
+		_dati[d + 15] = _w[i]
+		_scritti += 1
+	# pronto: si scambia l'elenco a schermo
+	var libero: PackedFloat32Array = _a_schermo
+	_a_schermo = _dati
+	_dati = libero
+	_multi.buffer = _a_schermo
+	_multi.visible_instance_count = _scelti
+	disegnati = _scelti
+	schermi_ridisegnati = _grandi + _piccole
+	_mostrata_ancora = _ancora
+	_mostrato_avanti = _avanti
+	_mostrato_tan = _tan
+	giri += 1
+	_passo = FERMO
 	if OS.has_environment("NUVOLE_CONTA"):
-		print("NUVOLE sagome %d, schermi ridisegnati %.2f" % [n, schermi_ridisegnati])
+		print("NUVOLE sagome %d (candidate %d), schermi ridisegnati %.2f" % [disegnati, _quanti, schermi_ridisegnati])
+
+
+## quanta parte di un lato dello schermo (da -1 a 1) copre un tratto con quel centro e quella mezza misura
+static func _quota_lato(centro: float, mezza: float) -> float:
+	return maxf(minf(centro + mezza, 1.0) - maxf(centro - mezza, -1.0), 0.0) * 0.5
+
+
+## i cartelli a schermo, per le prove: [posto in coordinate meteo (x, y di mezzo, z), raggio, forma, opacità]
+func voci() -> Array[Array]:
+	var out: Array[Array] = []
+	for k: int in disegnati:
+		var d: int = k * 16
+		out.append([Vector3(_a_schermo[d + 3] + _mostrata_ancora.x, _a_schermo[d + 7], _a_schermo[d + 11] + _mostrata_ancora.y),
+			_a_schermo[d], int(_a_schermo[d + 12]), _a_schermo[d + 14]])
+	return out

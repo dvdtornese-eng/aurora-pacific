@@ -61,7 +61,7 @@ static func sole_vero() -> Vector3:
 		return Mondo.direzione_sole()
 	var sera: bool = ora > 12.0
 	var a: float = deg_to_rad(maxf(8.5 - (ora - 18.0 if sera else 6.0 - ora) * 11.3, -18.0))
-	var verso := Vector2(-0.944, -0.330) if sera else Vector2(0.944, -0.330)
+	var verso: Vector2 = Mondo.verso_sole()
 	return Vector3(verso.x * cos(a), sin(a), verso.y * cos(a))
 
 
@@ -357,7 +357,7 @@ func colore_aria(piano: Vector2) -> Vector3:
 		c += Vector3(0.30, 0.37, 0.56) * f.x * (0.30 + 0.60 * pow(verso, 4.0) * (1.0 - H))
 	var basso: float = (1.0 - smoothstep(0.35, 0.60, sole.y)) * smoothstep(-0.05, 0.05, sole.y) * (1.0 - velo)
 	if basso > 0.0:
-		c = c.lerp(_dati.colore_cielo(sole.y, 0.0, H).lerp(c, 0.25), basso * (1.0 - A * A))
+		c = c.lerp(_dati.colore_cielo(sole.y, 0.0, H).lerp(c, 0.35 * maxf(piano.dot(sole_piano), 0.0)), basso * (1.0 - A * A))
 	return c * Vector3(0.80, 0.90, 1.04).lerp(Vector3.ONE, A)
 
 

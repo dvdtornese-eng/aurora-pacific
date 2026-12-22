@@ -95,7 +95,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m3 · Il primo colpo di ritorno | 1/2/1942 | Bombardamento + combattimento aereo | SBD Dauntless | Riconoscere l'isola giusta nella foschia grazie a chi guarda all'indietro, poi volare dritto nel sole con i caccia in coda perché il mitragliere possa mirare. |
 | m4 · I bimotori sulla Lexington (finale) | 20/2/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Disobbedire: lasciare l'ala del capo, che insegue chi scappa, e tornare da solo sull'altro lato della flotta, dove arriva la seconda formazione. |
 | s1 · Musica da Honolulu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando. |
-| s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Sorvolare la scia di un periscopio per indicarla ai cacciatorpediniere, senza sparare. |
+| s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te. |
 | g1 · La scorta sopra Luzon | 8/12/1941 | Scorta + combattimento aereo | A6M Zero | Staccarsi pochi secondi, colpire i P-40 ancora in salita e rientrare subito in formazione. |
 | g2 · Mezzogiorno su Wake | 8/12/1941 | Bombardamento | G3M Nell | Sganciare in volo orizzontale tenendo il proprio posto in formazione, protetti dalle mitragliatrici dei compagni. |
 

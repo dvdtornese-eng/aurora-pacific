@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Comando unico dei collaudi Godot. Che cosa fa ogni pezzo: CONTRATTO.md.
-//   node godot/strumenti/collaudi/collauda.mjs <comando> [--progetto banco] [--formati a,b] [--binario FILE] [--approva]
+//   node godot/strumenti/collaudi/collauda.mjs <comando> [--progetto banco] [--formati a,b] [--binario FILE] [--approva [tappe]]
 //   controprove   i controlli sanno diventare rossi?
 //   controlli     script, scene, risorse, modelli, licenze, registro dei difetti (le prove della logica le esegue godot/strumenti/prova.sh)
 //   foto          apre il gioco in ogni formato di schermo: foto, misure, errori (con --binario prova l'app esportata)
@@ -119,7 +119,7 @@ function riassunto() {
 function giudica() {
   riassunto();
   const a = nodo('prestazioni/valuta.mjs', '--uscite', USCITE, '--json', path.join(RESOCONTO, 'esito-prestazioni.json'));
-  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(USCITE, '../riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva'] : []));
+  const b = nodo('immagini/confronta.mjs', '--uscite', USCITE, '--riferimenti', path.join(USCITE, '../riferimenti'), '--rapporto', RESOCONTO, ...(op.formati ? ['--solo', String(op.formati).split(',').map((f) => `*/*/${f}`).join(',')] : []), ...(op.approva ? ['--approva', ...(op.approva === true ? [] : ['--tappe', op.approva])] : []));
   console.log(`\nResoconto: ${path.relative(process.cwd(), path.join(RESOCONTO, 'index.html'))}`);
   return peggio(a, b);
 }
