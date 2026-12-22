@@ -14,10 +14,13 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op2-m3 «La Shoho» | SBD Dauntless | 6 minuti | [op2-m3.md](giocabili/op2-m3.md) |
+| op3-g2 «Il cielo lasciato scoperto» | A6M Zero | 6 minuti | [op3-g2.md](giocabili/op3-g2.md) |
 | op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
 | op3-m3 «Dieci e ventidue» | SBD Dauntless | 5 minuti | [op3-m3.md](giocabili/op3-m3.md) |
 | op3-m4 «Difendere la Yorktown» | F4F Wildcat | 6 minuti | [op3-m4.md](giocabili/op3-m4.md) |
+| op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 
 <!-- fine:giocabili -->
 
@@ -111,7 +114,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `evento` | `evento` evento, `chi?` gruppo, `da?` gruppo, `nome?` testo, `almeno` numero | quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici | op3-m2 |
 | `ali` | `chi` gruppo, `volte` numero, `entro_s` numero | ha battuto le ali almeno tante volte negli ultimi «entro_s» secondi. Un colpo d'ala è un'inclinazione oltre 38 gradi da una parte; si contano di fila, una parte e poi l'altra, a meno di 1,8 secondi l'uno dall'altro: chi vira resta piegato e non sta salutando | op1-g1 |
 | `a_terra` | `chi` gruppo, `dove` luogo | è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria | op1-s1 |
-| `ordine` | `chi?` gruppi, `quale?` COVER, ATTACK, FORM UP, MY TARGET, BREAK o GO HOME, `contro?` gruppi | sta eseguendo un ordine del giocatore: «chi» quali gregari (se manca, uno qualunque), «quale» che ordine, «contro» il gruppo che stanno attaccando. Finisce quando la missione gli dà un altro compito o il bersaglio non c'è più. Per «entro quanti secondi» si mette insieme a `dopo`; quante volte l'ha dato, che qualcuno lo senta o no, lo conta `evento` con `ORDINE` | op8-m2 |
+| `ordine` | `chi?` gruppi, `quale?` COVER o ATTACK o FORM UP o MY TARGET o BREAK o GO HOME, `contro?` gruppi | sta eseguendo un ordine del giocatore: «chi» quali gregari (se manca, uno qualunque), «quale» che ordine, «contro» il gruppo che stanno attaccando. Finisce quando la missione gli dà un altro compito o il bersaglio non c'è più | op8-m2 |
 
 <!-- fine:condizioni -->
 
@@ -193,15 +196,32 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 
 ## 11. Aggiungere una missione
 
-1. Parti dalla missione giocabile più simile: `op3-m1` per il combattimento aereo, `op3-m2` per navi, siluri e strumenti rotti, `op3-m3` per bombe in picchiata, `op1-m1` per la partenza da terra, i nemici che mitragliano e la contraerea amica, `op1-m2` per le navi mitragliate e per un compagno ferito da portare a casa, `op1-m3` per le bombe su bersagli a terra scelti dal giocatore e per il mitragliere che colpisce solo se si vola dritto, `op1-m4` per i bombardieri in quota contro una flotta amica, per chi insegue e deve tornare indietro e per il cannone di coda, `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento, `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento, `op1-g1` per la scorta, per una missione senza radio (solo pensieri e gesti: battere le ali, i compagni che rispondono) e per un inseguitore messo dietro a un compagno, `op3-m4` per una portaerei da difendere: bombardieri in picchiata, poi siluranti da due lati. Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
+1. Parti dalla missione giocabile più simile (una riga per missione: aggiungi la tua in fondo alla sua operazione). Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
+   - `op1-g1` per la scorta, per una missione senza radio (solo pensieri e gesti: battere le ali, i compagni che rispondono) e per un inseguitore messo dietro a un compagno
+   - `op1-m1` per la partenza da terra, i nemici che mitragliano e la contraerea amica
+   - `op1-m2` per le navi mitragliate e per un compagno ferito da portare a casa
+   - `op1-m3` per le bombe su bersagli a terra scelti dal giocatore e per il mitragliere che colpisce solo se si vola dritto
+   - `op1-m4` per i bombardieri in quota contro una flotta amica, per chi insegue e deve tornare indietro e per il cannone di coda
+   - `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento
+   - `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento
+   - `op2-m3` per la picchiata su una nave che vira, anticipandola, e per i siluranti amici da difendere con le bombe ormai finite
+   - `op3-m1` per il combattimento aereo
+   - `op3-m2` per navi, siluri e strumenti rotti
+   - `op3-m3` per bombe in picchiata
+   - `op3-m4` per una portaerei da difendere: bombardieri in picchiata, poi siluranti da due lati
+   - `op3-g2` per una difesa senza guida, dove sono le nuvole nere dei cannoni amici a dire da che parte arriva il nemico, e per un finale che non si può evitare
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
 5. **Nel motore vero.** Il copione del pilota di prova sta in `godot/prove/campagna/piloti/<id>.json` (come si scrive: in testa a `prove/nucleo/pilota_missione.gd`; senza file gioca chi attacca ciò che trova). `godot/strumenti/campagna/semi.sh <id>` la gioca su otto semi: **è pronta quando a bravura 0,5 si vince almeno 6 volte su 8 e volando dritto e basta mai.** Per vedere che cosa succede: `racconta.tscn -- --missione=<id> --bravura=0.5 --seme=1`. Chi resta fuori dall'area più di un minuto ha abbandonato: punti, partenze e ritorno stanno dentro il raggio.
 6. **La prova che resta.** Un metodo per missione in `godot/prove/campagna/prova_op<N>.gd`, che estende `res://prove/nucleo/base_giocate.gd`: `_si_vince_e_si_perde(&"<id>")`, più ciò che conta in quella missione. Ogni operazione ha il suo file, così due persone non si pestano i piedi.
-7. **Che cosa le manca per entrare nel menu** lo stampa `prova_ambiente` (mappa, aerei, navi, bersagli senza modello); un mezzo che somiglia a uno che manca si mette in `ripiego_modelli`. Le voci si registrano dopo: una missione senza nessuna voce non fa fallire le prove, una con le voci a metà sì. Chi parla alla radio deve avere un nome in `audio/suoni.json` (`nomi`, o `missioni` se lì si chiama in un altro modo).
+7. **Che cosa le manca per entrare nel menu** lo stampa `prova_ambiente` (mappa, aerei, navi, bersagli senza modello); un mezzo che somiglia a uno che manca si mette in `ripiego_modelli`. Le voci si registrano dopo: una missione senza nessuna voce non fa fallire le prove, una con le voci a metà sì. Chi parla alla radio deve avere un nome per i sottotitoli: se non è uno di quelli di sempre (`radio.nomi` in `audio/suoni.json`) o lì si chiama in un altro modo, si scrive nei testi della missione, fra le `voci`: `"nome": { en, it, es, fr, de, ja, pt }`. Una battuta che chi sta a bordo dice alla radio e non all'interfono ha `"via_radio": true`. Così una missione nuova non tocca nessun file in comune con le altre.
 
-**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`.
+**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`. Il Mk 13 americano è più lento del Tipo 91 (17 metri al secondo contro 21,6): la nave deve cominciare a virare prima, `schiva_m` 1.600, se no il secondo gruppo la trova ancora di prua e non la prende nessuno.
+
+**Mitraglieri.** Chi sta fermo in coda a un bombardiere o a un silurante viene preso, e uno Zero regge pochissimo. Conta l'`esperienza` del gruppo (`novellino` sbaglia il doppio di `asso`) e quanto in fretta si attraversa. Se la missione mette il giocatore contro mitraglieri veri, glielo dice la radio e il copione del pilota di prova usa `fianco`; dietro ad aerei lenti e rasenti al mare il pilota di prova riesce solo con `caccia`.
+
+**Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
 
 ## 12. Aperto
 

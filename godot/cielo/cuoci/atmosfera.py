@@ -221,11 +221,17 @@ def cuoci_cielo(tr, psi):
 
 
 # ---------------------------------------------------------------- l'orizzonte dalla parte opposta al sole
-# Colori (lineari, contano solo i rapporti) della fascia bassa opposta al sole: un rosa-pesca tenue, la «cintura di
-# Venere». Sopra resta l'azzurro dell'atmosfera, e fra i due il passaggio va per un azzurro quasi bianco.
-ROSA_PESCA = np.array([1.24, 0.93, 0.95])
+# Due cose diverse, che prima erano una sola (e a sole alto 15 gradi lasciava una fascia rosa per un quarto di schermo):
+# - la «cintura di Venere» c'è solo al crepuscolo e con il sole appena sorto (sotto i 3-4 gradi): un rosa tenue alto fino
+#   a 10-15 gradi, con sotto la fascia grigio-azzurra dell'ombra della Terra;
+# - a sole alto l'orizzonte opposto è un azzurro chiaro lattiginoso, appena caldo (l'aria del mare), senza verdi né bruni.
+ROSA_PESCA = np.array([1.30, 0.91, 0.96])
+OMBRA_TERRA = np.array([0.86, 0.98, 1.20])
+LATTE = np.array([0.93, 1.0, 1.15])
 LUMA = np.array([0.2126, 0.7152, 0.0722])
-CINTURA_PIENA, CINTURA_FINE = 0.8, 6.5       # gradi di altezza: piena fino al primo, sparita al secondo
+CINTURA_SOLE = (-7.0, -3.0, 1.5, 4.0)       # gradi di sole: nasce, piena, comincia a svanire, sparita
+CINTURA_ALTA = (9.0, 16.0)                  # gradi di altezza: piena fino al primo, sparita al secondo
+LATTE_ALTO = 11.0                           # gradi di altezza fino a dove arriva il velo lattiginoso
 
 
 def liscio(a, b, x):
@@ -233,17 +239,38 @@ def liscio(a, b, x):
     return t * t * (3.0 - 2.0 * t)
 
 
-def cintura_di_venere(cielo, seni, az, el):
-    """cambia il colore, non la luminosità; solo di giorno con il sole non troppo alto e al crepuscolo civile"""
-    tinta = ROSA_PESCA / (ROSA_PESCA @ LUMA)
-    alte = 1.0 - liscio(CINTURA_PIENA, CINTURA_FINE, el)
-    dietro = liscio(math.radians(68.0), math.radians(138.0), az)
+def tingi(cielo, tinta, peso):
+    """porta il colore verso la tinta data senza cambiarne la luminosità"""
+    lum = (cielo @ LUMA)[..., None]
+    return cielo * (1.0 - peso) + tinta / (tinta @ LUMA) * lum * peso
+
+
+def foschia_lattiginosa(cielo, seni, az, el):
+    """di fianco e alle spalle del sole, vicino all'orizzonte, con il sole già alto: chiaro e quasi neutro"""
+    bassi = 1.0 - liscio(1.0, LATTE_ALTO, el)
+    lato = liscio(math.radians(30.0), math.radians(100.0), az)
     for s, seno in enumerate(seni):
         gradi = math.degrees(math.asin(seno))
-        quanto = float(liscio(-6.0, 0.0, gradi) * (1.0 - liscio(18.0, 34.0, gradi)))
-        peso = (quanto * alte[:, None] * dietro[None, :])[..., None]
-        lum = (cielo[s] @ LUMA)[..., None]
-        cielo[s] = cielo[s] * (1.0 - peso) + tinta * lum * peso
+        quanto = float(liscio(2.0, 6.0, gradi) * (1.0 - 0.6 * liscio(30.0, 55.0, gradi)))
+        peso = (0.66 * quanto * bassi[:, None] * lato[None, :])[..., None]
+        cielo[s] = tingi(cielo[s], LATTE, peso)
+
+
+def cintura_di_venere(cielo, seni, az, el):
+    """il rosa sopra, l'ombra della Terra sotto: l'ombra è più alta quanto più il sole è sceso"""
+    dietro = liscio(math.radians(68.0), math.radians(138.0), az)[None, :]
+    for s, seno in enumerate(seni):
+        gradi = math.degrees(math.asin(seno))
+        a, b, c, d = CINTURA_SOLE
+        quanto = float(liscio(a, b, gradi) * (1.0 - liscio(c, d, gradi)))
+        if quanto <= 0.0:
+            continue
+        cima = max(-gradi, 0.0) + 2.6                   # dove finisce l'ombra della Terra
+        ombra = (1.0 - liscio(cima - 1.8, cima + 1.8, el))[:, None]
+        rosa = (liscio(cima - 1.8, cima + 1.8, el) * (1.0 - liscio(CINTURA_ALTA[0], CINTURA_ALTA[1], el)))[:, None]
+        cielo[s] = tingi(cielo[s], ROSA_PESCA, (quanto * rosa * dietro)[..., None])
+        peso = (quanto * ombra * dietro)[..., None]
+        cielo[s] = tingi(cielo[s], OMBRA_TERRA, peso) * (1.0 - 0.22 * peso)
 
 
 def mai_piu_scuro_verso_il_basso(cielo, az):
@@ -291,8 +318,9 @@ def main():
         peso = freddo * np.exp(-el / 25.0)[:, None] * liscio(math.radians(15.0), math.radians(85.0), az)[None, :]
         cielo[s] *= 1.0 + peso[..., None] * (np.array([0.73, 0.95, 1.18]) - 1.0)
 
-    cintura_di_venere(cielo, seni, az, el)
+    foschia_lattiginosa(cielo, seni, az, el)
     mai_piu_scuro_verso_il_basso(cielo, az)
+    cintura_di_venere(cielo, seni, az, el)      # dopo: l'ombra della Terra deve poter essere più scura del cielo sopra
 
     # spalla morbida sui chiarori più forti (l'alone attorno al sole basso non deve diventare un muro bianco)
     massimo = cielo.max(axis=-1, keepdims=True)

@@ -4,8 +4,8 @@
  "voci": {
   "capo": { "chi": "Capo della sezione, l'Uno", "tono": "uomo sui trentacinque anni, insegna mentre combatte, frasi corte e pulite; ha già volato la mattina ed è stanco, ma si sente solo alla fine", "canale": "radio d'aereo, motore sotto la voce" },
   "tre": { "chi": "Il Tre, quello che sta sempre un po' più in basso degli altri", "tono": "ragazzo di ventitré anni, occhi buoni, parla in fretta; quando vede il nemico per primo la voce gli sale", "canale": "radio d'aereo, disturbi" },
-  "nave": { "chi": "Il direttore dei caccia della Yorktown", "tono": "uomo sui quarant'anni, asciutto, ironico quando va bene; quando la nave è colpita non grida: abbassa la voce e rallenta", "canale": "radio di bordo, stanza chiusa, ventole; dopo la prima bomba la corrente va e viene e si sente tossire" },
-  "pensacola": { "chi": "L'operatore radar dell'incrociatore Pensacola", "tono": "uomo sui venticinque anni, preciso, un po' emozionato: è la prima volta che dirige lui", "canale": "radio di bordo, altra stanza, altro fruscio rispetto alla Yorktown" }
+  "nave": { "nome": { "en": "YORKTOWN", "it": "YORKTOWN", "es": "YORKTOWN", "fr": "YORKTOWN", "de": "YORKTOWN", "ja": "ヨークタウン", "pt": "YORKTOWN" }, "chi": "Il direttore dei caccia della Yorktown", "tono": "uomo sui quarant'anni, asciutto, ironico quando va bene; quando la nave è colpita non grida: abbassa la voce e rallenta", "canale": "radio di bordo, stanza chiusa, ventole; dopo la prima bomba la corrente va e viene e si sente tossire" },
+  "pensacola": { "nome": { "en": "PENSACOLA", "it": "PENSACOLA", "es": "PENSACOLA", "fr": "PENSACOLA", "de": "PENSACOLA", "ja": "ペンサコーラ", "pt": "PENSACOLA" }, "chi": "L'operatore radar dell'incrociatore Pensacola", "tono": "uomo sui venticinque anni, preciso, un po' emozionato: è la prima volta che dirige lui", "canale": "radio di bordo, altra stanza, altro fruscio rispetto alla Yorktown" }
  },
 
  "testi": {

@@ -5,7 +5,7 @@ extends Node
 ## Con --piani=/tmp/piani.json (strumenti/campagna/piani.mjs) e --copione=medio gioca il piano di quel giocatore finto della prova a secco e
 ## dice dove il racconto vero se ne allontana. --cambia=p40:f4f,a5m:a6m mette un aereo al posto di quelli che il nucleo non conosce ancora.
 ## --metti="navi/yorktown/compito/schiva_m~900;gruppi/val/quanti~6" prova un numero diverso senza toccare la missione (per tarare).
-## --pilota gioca il copione di prove/campagna/piloti/<id>.json, lo stesso di strumenti/campagna/semi.sh.
+## --pilota gioca il copione di prove/campagna/piloti/<id>.json, lo stesso di strumenti/campagna/semi.sh; --colpi conta chi colpisce chi.
 ## Dice in poche righe: esito, obiettivi, chi cade e quando, silenzi lunghi, battute mute perché chi doveva dirle è già caduto.
 
 const SILENZIO: float = 35.0          ## secondi: oltre, la radio sembra rotta (la prova a secco si ferma a 45)
@@ -40,6 +40,7 @@ func _ready() -> void:
 	var presi: PackedStringArray = []
 	var mute: PackedStringArray = []
 	var bombe: PackedStringArray = []
+	var colpi: Dictionary[String, int] = {}      # «chi spara > chi li prende» → quanti colpi a segno
 	var altrui: PackedStringArray = []     # le bombe e i siluri degli altri: chi li sgancia e quanto lontano, che nave prendono
 	var giri: Dictionary[String, int] = {}
 	while b.secondi() < 700.0 and not b.finita:
@@ -58,6 +59,9 @@ func _ready() -> void:
 				dette.append([b.secondi(), String(e.nome).get_slice(".", 2)])
 			elif e.tipo == Evento.Tipo.SCOPPIO_BOMBA and b.gruppo_di(e.da) == &"giocatore":
 				bombe.append("%s@%.0f%s" % [e.nome, b.secondi(), _quanto_manca(b, e)])
+			elif e.tipo == Evento.Tipo.COLPO_AEREO:
+				var k: String = "%s > %s" % [b.gruppo_di(e.da), b.gruppo_di(e.chi)]
+				colpi[k] = colpi.get(k, 0) + 1
 			elif e.tipo == Evento.Tipo.ABBATTUTO:
 				var g: GruppoMissione = b.gruppi.get(b.gruppo_di(e.chi))
 				if g != null and g.squadra == b.giocatore.squadra:
@@ -82,6 +86,8 @@ func _ready() -> void:
 	print("%s bravura %s seme %s %s: %s a %.0f s%s, salute %.2f, stelle %s, obiettivi %s" % [o.get("missione", "op3-m1"), o.get("copione", o.get("bravura", "0.6")), o.get("seme", "1"), dati["difficolta"], b.esito, b.secondi(), perso, b.giocatore.salute, b.storia.stelle(b), b.storia.stati])
 	print("   caduti: %s" % ", ".join(caduti))
 	print("   nemici presi: %s" % ", ".join(presi))
+	if o.has("colpi"):
+		print("   colpi a segno: %s" % colpi)
 	if not bombe.is_empty():
 		print("   bombe del giocatore: %s" % ", ".join(bombe))
 	print("   sulle navi: %s" % ", ".join(altrui))
@@ -129,6 +135,9 @@ func _dove(b: Battaglia) -> void:
 		var a: Aereo = b.primo_di(g.nome)
 		if a != null:
 			r.append("%s×%d [%d %d %d] a %.0f %s" % [g.nome, b.in_scena(g.nome).size(), a.pos.x, a.pos.y, a.pos.z, (a.pos - b.giocatore.pos).length(), a.intento.nota])
+	for n: Nave in b.navi:
+		if n.classe == &"portaerei":
+			r.append("%s [%d %d] %.0f nodi, integra %.2f%s" % [n.nome, n.pos.x, n.pos.z, n.nodi, n.integrita, ", affonda" if n.affonda else ""])
 	r.append("in piedi %d di %d" % [b.installazioni.values().filter(func(x: Installazione) -> bool: return x.vivo).size(), b.installazioni.size()])
 	print(" | ".join(r))
 

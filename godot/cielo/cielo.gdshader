@@ -83,9 +83,11 @@ void sky() {
 			float nubi = sfumato(d * 7.0);
 			float polvere = smoothstep(0.42, 0.70, sfumato(d * 13.0 + 40.0)) * exp(-fascia * fascia * 90.0);
 			float alto = smoothstep(0.015, 0.22, d.y);
-			c += vec3(0.020, 0.024, 0.036) * banda * (0.25 + 1.5 * nubi * nubi) * (1.0 - 0.75 * polvere) * notte * alto;
+			// stelle e Via Lattea si spengono prima che il sole spunti
+			float scuro = 1.0 - smoothstep(-0.10, -0.01, sole.y);
+			c += vec3(0.020, 0.024, 0.036) * scuro * banda * (0.25 + 1.5 * nubi * nubi) * (1.0 - 0.75 * polvere) * notte * alto;
 			float px = length(fwidth(d));
-			c += (stelle(d, 170.0, 0.026, 0.26, px) * 0.85 + stelle(d, 330.0, 0.014 + 0.10 * banda, 0.40, px) * 0.18) * notte * alto;
+			c += (stelle(d, 170.0, 0.026, 0.26, px) * 0.85 + stelle(d, 330.0, 0.014 + 0.10 * banda, 0.40, px) * 0.18) * notte * alto * scuro;
 
 			// la luna, con la fase, i «mari» scuri e il chiarore intorno
 			float cl = dot(d, ARIA_LUNA);

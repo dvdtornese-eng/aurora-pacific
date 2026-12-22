@@ -78,7 +78,18 @@ static func punto(vista: Viewport) -> float:
 	if finestra == null or finestra.size.x <= 0:
 		return 1.0
 	var scala: float = vista.get_visible_rect().size.x / float(finestra.size.x)
-	return scala * maxf(1.0, DisplayServer.screen_get_scale())
+	return scala * pixel_per_punto()
+
+
+## quanti pixel veri vale un punto dello schermo. L'unico posto che lo decide
+static func pixel_per_punto() -> float:
+	return densita(OS.get_name(), DisplayServer.screen_get_scale(), DisplayServer.screen_get_dpi())
+
+
+## su Android Godot abbassa apposta la scala dello schermo (al massimo il lato corto diviso 600: su un Pixel 7 dice 1,8 invece di
+## 2,6) e i tasti verrebbero piccoli per un dito: lì vale la densità vera, 160 punti per pollice
+static func densita(sistema: String, scala: float, dpi: int) -> float:
+	return maxf(1.0, dpi / 160.0 if sistema == "Android" else scala)
 
 
 ## il più grande corpo, da `corpo` a `minimo`, con cui il testo sta in `largo`; -1 se non ci sta

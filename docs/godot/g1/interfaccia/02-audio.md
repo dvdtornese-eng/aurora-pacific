@@ -196,3 +196,26 @@ Interfacce che servono dagli altri lavori: **volo** (tipo di aereo, giri 0-1, ma
 3. Budget suoni: 0, circa 750 o circa 1.400 dollari.
 4. Ritrovare sul Mac la cartella degli originali Pixabay e le pagine dei 5 brani del 25/11.
 5. iPhone: il gioco deve suonare col tasto silenzioso (come oggi)?
+
+## 8. Il suono del gioco in Godot (22/12, sera)
+
+I punti sopra descrivono il gioco web e il piano; qui c'è ciò che il gioco Godot fa adesso. **Nessuna persona lo ha
+ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prove automatiche.
+
+| Che cosa | Come |
+|---|---|
+| Motori | tre strati (minimo, crociera, pieno), fuori e dentro l'abitacolo, per radiali americani, radiale giapponese (più acuto), bimotori, quadrimotori; il motore in linea resta il Merlin di Freesound a due strati. Le altezze diverse da 1 sono timbri derivati |
+| Armi | anelli alla cadenza (12,5 / 15 / 8 colpi al secondo, **[DA VERIFICARE]**) composti con colpi veri; la coda è quella registrata. Il «20 mm» è artiglieria automatica: di 20 mm non ce n'era |
+| Batterie | flak da 76 e 127 navale: un colpo per ogni sparo, non una raffica |
+| Scoppi e impatti | tre esplosioni vicine, due lontane, quattro flak vicine e due lontane, colonna d'acqua, siluro, lamiera (diversa sulla propria), travi che si torcono, schianto a terra. Un siluro a vuoto non esplode |
+| Passaggio radente | parte prima del punto più vicino e segue l'aereo (entro 70 m, oltre 70 m/s) |
+| Navi | macchine e onda di prua sulla più vicina (entro 700 m), allarme, sirena antiaerea quando bombardano a terra |
+| Musica | calma («Americana»), tensione («The Escalation», nemico entro 2,5 km), ingaggio («Five Armies»), vittoria («Thaxted»), sconfitta («For the Fallen»); menu «Heroic Age» con la classe `MusicaMenu`. Cambi alla battuta |
+| Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
+
+Peso di `godot/audio/suoni`: 4,3 MB (tetto 6). Misure: `strumenti/interfaccia/audio/misura.sh`.
+
+Mancano: **il respiro affannato** (non c'è una registrazione, né un respiro vero con cui confrontare una sintesi: non è
+stato messo nulla), **l'avviamento** (nessuna missione parte da fermo e l'evento `DECOLLO` non viene mai emesso; gli
+originali ci sono: G04-23 e G04-26), razzi, gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
+

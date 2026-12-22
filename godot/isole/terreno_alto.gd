@@ -15,6 +15,9 @@ const SCARTA := -0.75
 ## entro questa distanza le piastrelle si spezzano fino a stare dentro le aree fitte
 const FINO_ALLE_AREE := 6000.0
 const LATO_AREE := 2048.0
+## le piastrelle di costa hanno la maglia due volte più fitta quando le celle normali sono più larghe di così (le quote
+## sono a 32 m): senza, la riva lontana è fatta di scalini
+const CELLA_COSTA := 40.0
 
 var _x0: float
 var _z0: float
@@ -29,6 +32,8 @@ var _celle: int = 16
 var _k: float = 1.0
 var _errore: float = 0.01
 var _maglia: ArrayMesh
+var _maglia_costa: ArrayMesh
+var _triangoli: int = 0
 var _usate: Dictionary[Vector3i, MeshInstance3D] = {}
 var _ultima := Vector3(1e9, 0, 0)
 
@@ -57,11 +62,13 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_k = s[1]
 	_errore = s[2]
 	_maglia = TerrenoIsole.griglia(_celle)
+	_maglia_costa = TerrenoIsole.griglia(_celle * 2)
 	for m: ShaderMaterial in [_largo] + _materiali_aree:
 		m.set_shader_parameter(&"celle", float(_celle))
 	for t: MeshInstance3D in _usate.values():
 		t.queue_free()
 	_usate.clear()
+	_triangoli = 0
 	_ultima = Vector3(1e9, 0, 0)
 
 
@@ -74,6 +81,7 @@ func aggiorna(occhio: Vector3) -> void:
 	_spezza(0, 0, 0, occhio, volute)
 	for chiave: Vector3i in _usate.keys():
 		if not volute.has(chiave):
+			_triangoli -= int(_usate[chiave].get_meta(&"triangoli"))
 			_usate[chiave].queue_free()
 			_usate.erase(chiave)
 	for chiave: Vector3i in volute:
@@ -83,7 +91,7 @@ func aggiorna(occhio: Vector3) -> void:
 
 ## quante piastrelle e quanti triangoli ci sono adesso tutto attorno (serve alla prova)
 func conta() -> Vector2i:
-	return Vector2i(_usate.size(), _usate.size() * (_celle * _celle * 2 + _celle * 8))
+	return Vector2i(_usate.size(), _triangoli)
 
 
 ## quota minima, massima ed errore di un nodo, in metri
@@ -119,7 +127,11 @@ func _piastrella(chiave: Vector3i) -> MeshInstance3D:
 	var da := Vector2(_x0 + chiave.y * lungo, _z0 + chiave.z * lungo)
 	var n: Vector3 = _nodo(chiave.x, chiave.y, chiave.z)
 	var m := MeshInstance3D.new()
-	m.mesh = _maglia
+	var costa: bool = n.x < 0.0 and n.y > 0.0 and lungo / _celle > CELLA_COSTA
+	m.mesh = _maglia_costa if costa else _maglia
+	var quante: int = _celle * (2 if costa else 1)
+	m.set_meta(&"triangoli", quante * quante * 2 + quante * 8)
+	_triangoli += quante * quante * 2 + quante * 8
 	m.material_override = _largo
 	for k: int in _aree.size():
 		if _aree[k].encloses(Rect2(da, Vector2(lungo, lungo))):

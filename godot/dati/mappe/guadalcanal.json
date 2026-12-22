@@ -1,0 +1,348 @@
+{
+ "id": "guadalcanal",
+ "nome": "Guadalcanal, Tulagi e lo stretto, 1942",
+ "tipo": "alta",
+ "rettangolo": [
+  -48640.0,
+  -32000.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 2400.0,
+ "file": "guadalcanal.bin",
+ "origine": {
+  "lat": -9.2665,
+  "lon": 160.1024
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS e, al largo, ETOPO1 della NOAA, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "henderson",
+   "tipo": "corallo",
+   "centro": [
+    -5230.0,
+    17862.0
+   ],
+   "direzione": [
+    0.92718,
+    -0.37461
+   ],
+   "lunghezza": 1152.0,
+   "larghezza": 46.0,
+   "quota": 9.0
+  },
+  {
+   "nome": "henderson_piazzale",
+   "tipo": "corallo",
+   "centro": [
+    -5330.0,
+    17740.0
+   ],
+   "direzione": [
+    0.92718,
+    -0.37461
+   ],
+   "lunghezza": 420.0,
+   "larghezza": 70.0,
+   "quota": 9.0
+  },
+  {
+   "nome": "fighter_one",
+   "tipo": "erba",
+   "centro": [
+    -3560.0,
+    18560.0
+   ],
+   "direzione": [
+    0.89879,
+    -0.43837
+   ],
+   "lunghezza": 1400.0,
+   "larghezza": 91.0,
+   "quota": 8.0
+  }
+ ],
+ "punti": {
+  "henderson": [
+   -5230.0,
+   9.0,
+   17862.0
+  ],
+  "fighter_one": [
+   -3560.0,
+   8.0,
+   18560.0
+  ],
+  "pagoda": [
+   -5480.0,
+   8.8,
+   17640.0
+  ],
+  "deposito": [
+   -4700.0,
+   9.4,
+   17330.0
+  ],
+  "lunga": [
+   -7450.0,
+   5.5,
+   15900.0
+  ],
+  "kukum": [
+   -9900.0,
+   2.1,
+   17150.0
+  ],
+  "cresta": [
+   -6060.0,
+   34.0,
+   20500.0
+  ],
+  "monte_austen": [
+   -12620.0,
+   385.8,
+   23980.0
+  ],
+  "matanikau": [
+   -16100.0,
+   7.5,
+   18300.0
+  ],
+  "kokumbona": [
+   -22300.0,
+   5.5,
+   16480.0
+  ],
+  "tassafaronga": [
+   -25600.0,
+   4.5,
+   12420.0
+  ],
+  "doma": [
+   -33900.0,
+   11.1,
+   4900.0
+  ],
+  "esperance": [
+   -44200.0,
+   13.3,
+   -1400.0
+  ],
+  "savo": [
+   -31000.0,
+   315.1,
+   -14500.0
+  ],
+  "koli": [
+   7600.0,
+   11.1,
+   15850.0
+  ],
+  "tulagi": [
+   5620.0,
+   12.2,
+   -17660.0
+  ],
+  "sesapi": [
+   4300.0,
+   0.7,
+   -18900.0
+  ],
+  "gavutu": [
+   9420.0,
+   43.8,
+   -16650.0
+  ],
+  "tanambogo": [
+   9080.0,
+   35.1,
+   -17160.0
+  ],
+  "rada": [
+   7600.0,
+   0.0,
+   -18000.0
+  ],
+  "florida": [
+   9000.0,
+   54.5,
+   -23000.0
+  ]
+ },
+ "strade": {
+  "costa": [
+   [
+    -44000,
+    -700
+   ],
+   [
+    -38500,
+    2900
+   ],
+   [
+    -33200,
+    7600
+   ],
+   [
+    -28800,
+    10300
+   ],
+   [
+    -25000,
+    12400
+   ],
+   [
+    -21400,
+    15200
+   ],
+   [
+    -18000,
+    17600
+   ],
+   [
+    -16000,
+    18500
+   ],
+   [
+    -12400,
+    18150
+   ],
+   [
+    -10200,
+    17750
+   ],
+   [
+    -8300,
+    17250
+   ],
+   [
+    -6700,
+    16700
+   ],
+   [
+    -4500,
+    17000
+   ],
+   [
+    -2600,
+    17950
+   ],
+   [
+    400,
+    18900
+   ],
+   [
+    4000,
+    18000
+   ],
+   [
+    8000,
+    17800
+   ],
+   [
+    13000,
+    18600
+   ],
+   [
+    19000,
+    18900
+   ],
+   [
+    27000,
+    21000
+   ]
+  ],
+  "campo": [
+   [
+    -7300,
+    16950
+   ],
+   [
+    -6400,
+    17450
+   ],
+   [
+    -5700,
+    17620
+   ],
+   [
+    -4700,
+    17330
+   ],
+   [
+    -4300,
+    17050
+   ]
+  ],
+  "caccia": [
+   [
+    -4550,
+    17650
+   ],
+   [
+    -4150,
+    18150
+   ],
+   [
+    -3300,
+    18350
+   ]
+  ],
+  "cresta": [
+   [
+    -5900,
+    18150
+   ],
+   [
+    -5950,
+    18900
+   ],
+   [
+    -5980,
+    19700
+   ],
+   [
+    -6060,
+    20500
+   ],
+   [
+    -5900,
+    21300
+   ]
+  ],
+  "tulagi": [
+   [
+    6050,
+    -17300
+   ],
+   [
+    5700,
+    -17800
+   ],
+   [
+    5250,
+    -18250
+   ],
+   [
+    4700,
+    -18700
+   ],
+   [
+    4000,
+    -19050
+   ]
+  ]
+ },
+ "da_verificare": [
+  "posto esatto di Fighter One, della Pagoda e del deposito",
+  "piantagioni e praterie disegnate a mano",
+  "strade del perimetro",
+  "la costa sud e quella a est di Tetere sono anticipate di qualche chilometro per finire nella mappa"
+ ]
+}

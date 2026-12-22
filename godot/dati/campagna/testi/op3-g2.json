@@ -4,8 +4,8 @@
  "voci": {
   "io": { "chi": "Chi vola: il Due", "tono": "uomo di ventisei anni, pensa a voce bassa, asciutto, ogni tanto ironico; la Kaga è casa sua da mesi. Nell'ultima parte rallenta, non grida mai", "canale": "nessuna radio e nessun filtro: voce vicinissima, quasi a labbra chiuse, con il motore attutito dietro" },
   "capo": { "chi": "Il capo dei tre, l'Uno", "tono": "uomo sui trentacinque anni, parla a parole singole perché la radio ne mangia metà; nel briefing invece è calmo e quasi gentile", "canale": "radio d'aereo del 1942, molto disturbata: fruscio forte, le sillabe saltano. Nel briefing nessun filtro: sul ponte, vento e motori che scaldano" },
-  "tre": { "chi": "Il Tre, il più giovane", "tono": "ragazzo di vent'anni, voce alta e veloce; quando non capisce una cosa lo dice", "canale": "radio d'aereo del 1942, molto disturbata, più lontana di quella del capo" },
-  "altro": { "chi": "Un pilota di un'altra portaerei, che nessuno conosce", "tono": "uomo qualunque; è l'unico che ha guardato in alto, e la voce gli si rompe", "canale": "radio d'aereo del 1942, lontanissima, quasi coperta dal fruscio" }
+  "tre": { "nome": { "en": "NUMBER THREE", "it": "NUMERO TRE", "es": "NÚMERO TRES", "fr": "NUMÉRO TROIS", "de": "NUMMER DREI", "ja": "3番機", "pt": "NÚMERO TRÊS" }, "chi": "Il Tre, il più giovane", "tono": "ragazzo di vent'anni, voce alta e veloce; quando non capisce una cosa lo dice", "canale": "radio d'aereo del 1942, molto disturbata, più lontana di quella del capo" },
+  "altro": { "nome": { "en": "UNKNOWN PILOT", "it": "PILOTA SCONOSCIUTO", "es": "PILOTO DESCONOCIDO", "fr": "PILOTE INCONNU", "de": "UNBEKANNTER PILOT", "ja": "不明機", "pt": "PILOTO DESCONHECIDO" }, "chi": "Un pilota di un'altra portaerei, che nessuno conosce", "tono": "uomo qualunque; è l'unico che ha guardato in alto, e la voce gli si rompe", "canale": "radio d'aereo del 1942, lontanissima, quasi coperta dal fruscio" }
  },
 
  "testi": {

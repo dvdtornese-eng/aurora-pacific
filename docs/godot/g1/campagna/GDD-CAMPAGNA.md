@@ -123,7 +123,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
 | s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dalla scia di nafta e smettere di colpire quando si ferma. |
 | g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono. |
-| g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Inseguire i siluranti in basso sapendo che ogni discesa lascia scoperto il cielo sopra le portaerei. |
+| g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Difendere senza che nessuno ti guidi: sono le nuvole nere dei cannoni di scorta a dire da che parte arrivano. E ogni volta che scendi, il cielo sopra le portaerei resta vuoto. |
 
 **4. Guadalcanal** (7 agosto - 15 novembre 1942)
 

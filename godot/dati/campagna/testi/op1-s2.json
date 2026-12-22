@@ -3,10 +3,10 @@
  "missione": "op1-s2",
  "voci": {
   "capo": { "chi": "Capo della coppia, l'Uno", "tono": "uomo sui trentadue anni, stanchissimo e per questo spiritoso; quando la scia è vera smette di scherzare di colpo", "canale": "radio d'aereo, motore sotto la voce" },
-  "enterprise": { "chi": "La nave, la voce del ponte", "tono": "ragazzo sui ventitré anni, sveglio, parla in fretta e prende tutto sul serio; quando ha paura diventa preciso", "canale": "radio di bordo, vento e passi; quando la nave vira si sente scricchiolare tutto" },
-  "mccall": { "chi": "Il cacciatorpediniere McCall", "tono": "uomo sui quarant'anni, calmo, frasi corte, abituato a cercare cose che non si vedono", "canale": "radio di bordo, mare grosso, un campanello in fondo" },
-  "blue": { "chi": "Il cacciatorpediniere Blue", "tono": "uomo sui trent'anni, colto di sorpresa, arrabbiato con se stesso", "canale": "radio di bordo, mare grosso" },
-  "alto": { "chi": "Uno dei quattro Wildcat mandati incontro ai bombardieri", "tono": "ragazzo sui venticinque anni, fuori di sé dalla rabbia: tira e non succede niente", "canale": "radio d'aereo, lontana, disturbi" }
+  "enterprise": { "nome": { "en": "ENTERPRISE", "it": "ENTERPRISE", "es": "ENTERPRISE", "fr": "ENTERPRISE", "de": "ENTERPRISE", "ja": "エンタープライズ", "pt": "ENTERPRISE" }, "chi": "La nave, la voce del ponte", "tono": "ragazzo sui ventitré anni, sveglio, parla in fretta e prende tutto sul serio; quando ha paura diventa preciso", "canale": "radio di bordo, vento e passi; quando la nave vira si sente scricchiolare tutto" },
+  "mccall": { "nome": { "en": "McCALL", "it": "McCALL", "es": "McCALL", "fr": "McCALL", "de": "McCALL", "ja": "マッコール", "pt": "McCALL" }, "chi": "Il cacciatorpediniere McCall", "tono": "uomo sui quarant'anni, calmo, frasi corte, abituato a cercare cose che non si vedono", "canale": "radio di bordo, mare grosso, un campanello in fondo" },
+  "blue": { "nome": { "en": "BLUE", "it": "BLUE", "es": "BLUE", "fr": "BLUE", "de": "BLUE", "ja": "ブルー", "pt": "BLUE" }, "chi": "Il cacciatorpediniere Blue", "tono": "uomo sui trent'anni, colto di sorpresa, arrabbiato con se stesso", "canale": "radio di bordo, mare grosso" },
+  "alto": { "nome": { "en": "WILDCAT, UP HIGH", "it": "WILDCAT, IN ALTO", "es": "WILDCAT, ARRIBA", "fr": "WILDCAT, EN HAUT", "de": "WILDCAT, OBEN", "ja": "上空のワイルドキャット", "pt": "WILDCAT, NO ALTO" }, "chi": "Uno dei quattro Wildcat mandati incontro ai bombardieri", "tono": "ragazzo sui venticinque anni, fuori di sé dalla rabbia: tira e non succede niente", "canale": "radio d'aereo, lontana, disturbi" }
  },
 
  "testi": {
