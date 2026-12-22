@@ -10734,6 +10734,13 @@
      "ente": "warhistory.org (secondaria)",
      "url": "https://warhistory.org/2020/10/17/battle-off-cape-engano-i/",
      "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Survival off Samar",
+     "ente": "Warfare History Network, David Alan Johnson",
+     "url": "https://warfarehistorynetwork.com/article/survival-off-samar/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10751,7 +10758,8 @@
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
     "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
     "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)",
-    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa"
+    "Che tempo faceva a est di Capo Engaño la mattina del 25 ottobre, e a che ora i primi ricognitori ritrovarono Ozawa",
+    "Samar, colore delle granate per ogni nave: F28 dice rosa, verde, rosso, giallo e viola; quale nave avesse quale colore non è stato trovato"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -11094,7 +11102,7 @@
      "titolo_it": "Samar: tenerli occupati",
      "titolo_en": "CHARGE OFF SAMAR",
      "data": "1944-10-25",
-     "ora": "07:30 locali",
+     "ora": "07:36 locali, e il resto della mattina in pochi minuti",
      "luogo": "Al largo dell'isola di Samar",
      "tipo": "attacco_navi",
      "tipo2": "portaerei",
@@ -11103,44 +11111,48 @@
      "carico": "siluro (uno), poi nessuno",
      "gesto_unico": "Fingere un attacco col siluro che non hai più, per far virare le navi nemiche.",
      "storicita": "ispirata",
-     "briefing_it": "Corazzate giapponesi all'orizzonte, e noi abbiamo portaerei di scorta. Decollate adesso, con quello che c'è sotto le ali. Colpite gli incrociatori. Quando non avrete più nulla, restate: passate bassi come per lanciare, fategli virare. Ogni minuto guadagnato salva navi. La flotta conta su di voi.",
-     "obiettivo": "Fai virare le navi di Kurita almeno due volte, con il siluro o con finte corse, prima che raggiungano le portaerei di scorta",
+     "briefing_it": "Quelle sono corazzate, e sparano a noi. Noi siamo sei portaerei piccole. Decollate adesso, con quello che avete sotto l'aereo. Quando non avete più niente, non tornate. Andategli addosso lo stesso. Una nave che gira per scansarvi non spara a noi.",
+     "obiettivo": "Fai virare le navi giapponesi almeno due volte",
      "stelle": [
-      "Tre finte corse valide (dentro la distanza di lancio) con la nave che vira",
-      "Siluro a segno e rientro con almeno un terzo di salute"
+      "Tre finti attacchi, tre navi che virano",
+      "Il tuo siluro va a segno, e l'aereo è ancora intero"
      ],
      "svolgimento": [
-      "0:00 catapulta sotto le cannonate, colonne d'acqua attorno alle navi",
-      "1:00 siluro contro un incrociatore pesante tra fumo e piovaschi",
-      "3:00 corsa finta senza armi: la nave vira (checkpoint)",
-      "4:30 mitragliamento del ponte e seconda finta",
-      "6:00 un siluro da un gregario, il giocatore attira il fuoco",
-      "7:30 la radio: le navi stanno virando via"
+      "0:00 le portaerei sotto le cannonate, colonne d'acqua colorate",
+      "0:16 verso l'incrociatore di testa, bassi; al gregario non si stacca il siluro",
+      "0:42 siluro del giocatore",
+      "0:50 il capo, senza più niente, fa virare la corazzata fingendo",
+      "1:00 prima finta del giocatore",
+      "1:12 la corazzata ha preso di mira la portaerei: seconda finta",
+      "2:20 il siluro del gregario si sblocca: terza finta, per fargli da esca",
+      "3:35 le corazzate virano via, nessuno ci crede"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
       {
        "se": "il siluro colpisce",
-       "allora": "l'incrociatore esce dalla linea e il tempo richiesto cala"
+       "allora": "l'incrociatore gira in tondo, esce dalla linea e smette di sparare"
       },
       {
-       "se": "una portaerei di scorta è sotto tiro",
-       "allora": "il controllo chiede una finta contro la nave che spara"
+       "se": "le finte tardano",
+       "allora": "la portaerei del giocatore viene colpita, e la radio lo dice"
+      },
+      {
+       "se": "il siluro del gregario si sblocca",
+       "allora": "si chiede una finta sull'incrociatore, per attirare il fuoco"
       }
      ],
-     "durata_min": 9,
-     "meteo": "mattina, piovaschi e cortine di fumo [da verificare], mare mosso",
+     "durata_min": 4,
+     "meteo": "mattina, piovaschi e cortine di fumo, mare mosso",
      "nemici": [
-      "MANCA:incrociatore pesante giapponese (provvisorio: Trento)",
-      "corazzata",
-      "MANCA:corazzata classe Yamato",
-      "cacciatorpediniere"
+      "MANCA:incrociatore pesante classe Tone (provvisorio: Mogami)",
+      "corazzata Kongo (la Haruna, sua gemella)",
+      "corazzata Yamato"
      ],
      "alleati": [
-      "MANCA:portaerei di scorta classe Casablanca",
+      "portaerei di scorta classe Casablanca",
       "cacciatorpediniere Fletcher",
-      "MANCA:cacciatorpediniere di scorta",
-      "MANCA:FM-2 Wildcat",
+      "f4f",
       "tbf"
      ],
      "documentato": [
@@ -11171,23 +11183,23 @@
       }
      ],
      "inventato": [
-      "La squadriglia, il giocatore e le tre fasi armate e disarmate",
-      "Il secondo riarmo su un'altra portaerei, compresso",
+      "Il giocatore, la squadriglia, il gregario con il siluro bloccato e le parole",
+      "La portaerei da difendere non ha un nome: non è una delle sei vere",
+      "Due ore e mezza di combattimento in quattro minuti, e distanze molto accorciate",
+      "Che siano proprio le finte a far virare la squadra: Kurita ruppe il contatto per molte ragioni",
       "Il giocatore non è il comandante reale che guidò le finte"
      ],
      "debriefing_it": "Kurita ruppe il contatto. Andarono perdute la Gambier Bay, i cacciatorpediniere Hoel e Johnston e il cacciatorpediniere di scorta Samuel B. Roberts. Più tardi un attacco suicida affondò la portaerei di scorta St. Lo. I giapponesi persero tre incrociatori pesanti.",
      "riusa": [
-      "catapulta",
       "siluro",
       "contraerea",
-      "temporali",
-      "attacco a navi"
+      "piovaschi",
+      "mitragliare le navi"
      ],
      "nuovo": [
-      "finta corsa che fa virare la nave",
-      "cortine di fumo",
-      "portaerei di scorta",
-      "radio di ritirata"
+      "finta corsa che fa virare la nave e le fa tacere i cannoni",
+      "cannoni delle navi con colonne d'acqua colorate",
+      "cortine di fumo"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op9-m3"

@@ -443,6 +443,12 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"nodi":
 			if not b.per_nave[StringName(a["nave"])].affonda:
 				b.per_nave[StringName(a["nave"])].nodi_ordinati = a["nodi"]
+		"cannoneggia":
+			var contro: Nave = b.per_nave[StringName(a["contro"])] if a["stato"] == "fuoco" else null
+			Cannoni.ordina(b.per_nave[StringName(a["nave"])], contro, float(a.get("ogni_s", 20.0)), float(a.get("errore_m", 150.0)), _t, b.caso)
+		"illumina":
+			for x: String in a["elenco"]:
+				b.per_nave[StringName(x)].illuminata = a["stato"] == "accese"
 		"gesto":
 			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
 			b.gruppi[StringName(a["gruppo"])].gesto_da = _t

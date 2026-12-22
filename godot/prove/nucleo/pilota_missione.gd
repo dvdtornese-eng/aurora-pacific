@@ -133,7 +133,7 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			if n == null or io.carico_rimasto == 0:
 				return false
 			_mira_di_nuovo(io)
-			_silura(b, io, c, n, _sbaglio)
+			_silura(b, io, c, n, _sbaglio + (_anticipo(io, n) if p.get("anticipa", false) else Vector3.ZERO))
 		"atterra":
 			var dove: Ponte = Portaerei.di(b, StringName(p["su"]))
 			if io.modello is Rullaggio:
@@ -362,3 +362,16 @@ func _mitraglia(b: Battaglia, io: Aereo, c: ComandiVolo, m: Mezzo) -> void:
 	if piano < 180.0 or (piano < 700.0 and io.pos.y < 110.0):
 		_fase = 0
 		_da = ora
+
+
+## contro una nave di traverso il conto di _silura (corsa = distanza dalla nave adesso) dà troppo anticipo: qui la corsa è fino al punto
+## d'incontro, tolti i primi due secondi per aria. È quanto manca fra i due punti
+func _anticipo(io: Aereo, n: Nave) -> Vector3:
+	var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
+	var piano: float = Compiti.piano(io.pos, n.pos)
+	if piano >= 1500.0:
+		return Vector3.ZERO
+	var t: float = 0.0
+	for i: int in 5:
+		t = 2.3 + maxf(Compiti.piano(io.pos, n.pos + n.vel * t) - 2.3 * io.tas, 0.0) / corre
+	return n.vel * (t - piano / corre)

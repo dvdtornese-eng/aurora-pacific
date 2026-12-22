@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12, 'op9-m4': 20 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
@@ -81,7 +81,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     area: v => v && terna([...(v.centro ?? []), v.raggio_m]) && numero(v.tetto_m) && Object.keys(v).length === 3, scritta: v => /\.scritta\./.test(v) && esiste(new Set(Object.keys(testi.testi)), v) && !testi.testi[v].voce,
     tempo: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => k === 'vento' ? terna(x) : k === 'rovesci' ? Number.isInteger(x) && x > 0 && x <= 6 : k === 'fumi' ? Array.isArray(x) && x.every(f => FUMI.includes(f.brucia) && f.pos?.length === 2 && f.pos.every(numero)) : ['ora', 'livello', 'foschia'].includes(k) && numero(x) && x >= 0),
     vicino_a: v => v && esiste(gruppi, v.a) && terna(v.scarto) && Object.keys(v).length === 2,
-    aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
+    aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), navi: v => Array.isArray(v) && v.length > 0 && v.every(x => esiste(navi, x)), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
     luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato
     portaerei: v => navi.get(v)?.classe === 'portaerei',
@@ -106,6 +106,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     for (const [a, b] of [['almeno', 'al_massimo'], ['sotto_m', 'sopra_m'], ['entro_gradi', 'oltre_gradi'], ['spegni', 'accendi']]) if (campi.has(a) && campi.has(b) && v[a] === undefined && v[b] === undefined) no(dove, `${v.tipo}: serve ${a} o ${b}`);
     if (v.tipo === 'salto') { scritte.add(v.scritta); if (!(v.rotta >= 0 && v.rotta < 360) || !(v.velocita > 30 && v.velocita < 200)) no(dove, 'salto: rotta o velocità impossibili'); else if (terna(v.pos)) dentro(v.pos, `${dove}, salto`, 0, [v.area ?? m.area]); }
     if (v.tipo === 'radio') lista(v.battuta).forEach(b => battute.add(b));
+    if (v.tipo === 'cannoneggia' && v.stato === 'fuoco') { if (!v.contro || v.contro === v.nave) no(dove, 'cannoneggia: manca la nave su cui sparare'); if (!(v.ogni_s >= 6 && v.ogni_s <= 90) || !(v.errore_m >= 20 && v.errore_m <= 1500)) no(dove, 'cannoneggia: «ogni_s» da 6 a 90, «errore_m» da 20 a 1500'); }
     if (v.tipo === 'nodi' && !(v.nodi >= 0 && v.nodi <= 40)) no(dove, `nodi: ${v.nodi} non è una velocità da nave`);
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (v.tipo === 'entra' && v.accanto) {

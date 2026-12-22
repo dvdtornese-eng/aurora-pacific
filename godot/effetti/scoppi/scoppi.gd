@@ -100,7 +100,7 @@ func svuota() -> void:
 		_colpetti.visible_instance_count = 0
 
 
-func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = 0.0, gia_da: float = 0.0) -> int:
+func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = 0.0, gia_da: float = 0.0, tinta: Color = Color.WHITE) -> int:
 	if not _materiali.has(nome):
 		push_error("Scoppi: effetto sconosciuto «%s»" % nome)
 		return -1
@@ -122,6 +122,11 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	var lontano: float = distanza(pos)
 	for s: Dictionary in _in_ordine(_ricette[nome], RenderingServer.get_current_rendering_method() == "gl_compatibility"):
 		n = _riempi(s, n, pos, scala, verso, vel, suolo, lontano, Mondo.tempo - gia_da, PARTICELLE)
+	if tinta != Color.WHITE:       # l'acqua colorata delle granate navali
+		for i: int in n:
+			_dati[i * NUMERI + 12] *= tinta.r
+			_dati[i * NUMERI + 13] *= tinta.g
+			_dati[i * NUMERI + 14] *= tinta.b
 	RenderingServer.multimesh_set_buffer(p.mm.get_rid(), _dati)
 	p.mm.visible_instance_count = n
 	p.nodo.material_override = _materiali[nome]

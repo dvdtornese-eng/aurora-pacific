@@ -235,3 +235,69 @@ func prova_op9_g1_chi_lo_abbatte() -> void:
 	verifica(not b.storia.scattati.has(&"racconta"), "op9-g1: chi è caduto non racconta")
 	uguale(dopo_il_silenzio, 0, "op9-g1: dopo il silenzio la nave non parla più")
 	verifica(senza_segno > 0, "op9-g1: chi arriva basso non ha segno finché non lo si vede")
+
+
+## op9-m4: chi va basso e dritto sulle navi le fa girare, anche con la stiva vuota, e alla fine la flotta se ne va
+func prova_op9_m4_tenerli_occupati() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-m4", 0.5, 1)
+	for id: StringName in [&"finta_1", &"finta_2", &"finta_3", &"due_lancia", &"se_ne_vanno"]:
+		verifica(b.storia.scattati.has(id), "op9-m4: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"tardi_1"), "op9-m4: chi finge in tempo salva la portaerei dalle cannonate")
+
+
+## il gesto: la nave gira per chi arriva basso, e mentre gira i suoi cannoni tacciono. A chi passa alto non crede nessuno
+func prova_op9_m4_la_finta() -> void:
+	for alto: bool in [false, true]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op9-m4").duplicate(true), 1)
+		var chi: PilotaMissione = PilotaMissione.per(&"op9-m4", 1) as PilotaMissione
+		chi._copione = [{"finche": "sganciato", "alt": "vuoto", "fai": "silura", "su": ["chikuma"]}, {"fai": "vai", "dove": "haguro", "quota": 260.0 if alto else 45.0}]
+		var lei: Nave = b.per_nave[&"haguro"]
+		var sparava: bool = false
+		while b.secondi() < 125.0 and not b.finita and not b.storia.scattati.has(&"finta_1"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+			sparava = sparava or lei.tira_a >= 0
+		verifica(sparava, "op9-m4: prima l'incrociatore spara sulle portaerei")
+		uguale(b.storia.scattati.has(&"finta_1"), not alto, "op9-m4: %s" % ("chi passa alto non fa girare nessuno" if alto else "chi arriva basso la fa girare"))
+		if not alto:
+			uguale(lei.tira_a, -1, "op9-m4: mentre gira non spara")
+			var prima: float = lei.rotta
+			for i: int in 20 * 60:
+				b.eventi.clear()
+				b.passo(chi.decidi(b))
+				b.passo_n += 1
+			verifica(absf(wrapf(lei.rotta - prima, -PI, PI)) > 0.25, "op9-m4: in venti secondi la nave ha girato davvero (%.0f gradi)" % rad_to_deg(wrapf(lei.rotta - prima, -PI, PI)))
+
+
+## i cannoni delle navi: prima la vampa, poi le colonne d'acqua attorno al bersaglio, dopo il tempo di volo. Da soli non fanno danno
+func prova_op9_m4_le_cannonate() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-m4").duplicate(true), 2)
+	var nostra: Nave = b.per_nave[&"nostra"]
+	var kongo: Nave = b.per_nave[&"kongo"]
+	var prima_vampa: float = -1.0
+	var prima_acqua: float = -1.0
+	var vampe: int = 0
+	var colonne: int = 0
+	while b.secondi() < 50.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.SALVA_NAVE and e.chi == kongo.id:
+				vampe += 1
+				prima_vampa = b.secondi() if prima_vampa < 0.0 else prima_vampa
+				verifica(e.verso.dot((nostra.pos - kongo.pos).normalized()) > 0.9, "la vampa guarda il bersaglio")
+			elif e.tipo == Evento.Tipo.SCOPPIO_BOMBA and e.da == kongo.id:
+				colonne += 1
+				prima_acqua = b.secondi() if prima_acqua < 0.0 else prima_acqua
+				var lontano: float = Compiti.piano(e.pos, nostra.pos)
+				verifica(lontano < 700.0, "la colonna cade attorno alla portaerei (%.0f m)" % lontano)
+				verifica(absf(nostra.dentro(e.pos).x) > nostra.larga() * 0.5 or absf(nostra.dentro(e.pos).z) > nostra.lunga() * 0.5, "mai sul ponte")
+	nota("in 50 s: %d salve della Kongo, %d colonne d'acqua, la prima dopo %.1f s" % [vampe, colonne, prima_acqua - prima_vampa])
+	verifica(vampe >= 3 and vampe <= 6, "una salva ogni dodici secondi circa (%d)" % vampe)
+	verifica(colonne >= 4 * (vampe - 1), "quattro colonne a salva (%d)" % colonne)
+	verifica(prima_acqua - prima_vampa > 9.0, "le granate ci mettono il loro tempo")
+	uguale(nostra.bombe, 0, "le cannonate da sole non fanno danno")

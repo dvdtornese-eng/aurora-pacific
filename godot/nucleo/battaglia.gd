@@ -494,6 +494,7 @@ func passo(c: ComandiVolo) -> void:
 		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
+		Cannoni.passo(self, n)
 	for p: Ponte in ponti:
 		p.aggiorna()
 	if giocatore.modello is VoloArcade:

@@ -50,6 +50,13 @@ var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un somme
 var affonda_da: int = 0            ## passo in cui ha cominciato
 var colpita_nel_passo: int = -1    ## l'ultimo passo con una bomba a segno, e quante in quel passo
 var colpi_nel_passo: int = 0
+var tira_a: int = -1               ## la nave su cui sparano i suoi cannoni (Cannoni), -1 = tacciono
+var tira_ogni: float = 20.0        ## s fra una salva e l'altra
+var tira_errore: float = 150.0     ## m: quanto lontano dallo scafo può cadere la rosa
+var tira_quando: float = 0.0       ## quando parte la prossima salva
+var granate_quando: PackedFloat64Array = PackedFloat64Array()   ## le granate in viaggio: quando e dove cadono
+var granate_dove: PackedVector3Array = PackedVector3Array()
+var illuminata: bool = false       ## di notte: luci del ponte e proiettore verso il cielo, per chi deve ritrovarla (EffettiNotte)
 
 
 func lunga() -> float:
