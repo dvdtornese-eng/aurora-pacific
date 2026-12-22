@@ -5,6 +5,8 @@ extends Prova
 const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
 const SENZA_CRUSCOTTO: Array[String] = ["f6f"]
+## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
+const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 42, "sbd": 26, "p51": 42 }
 const DA_FUORI: Array[Regia.Vista] = [Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]
 
 
@@ -51,6 +53,30 @@ func prova_cabina_chiusa() -> void:
 		v.free()
 
 
+## Da fuori, accanto al pilota (l'inquadratura del filmato e dell'hangar), oltre il vetro si vede l'altra fiancata da dentro, mai il cielo
+## attraverso la lamiera: il 22/12 all'F4U mancava una striscia fra la fiancata e la rotaia del tettuccio
+func prova_fiancate_chiuse_da_fuori() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi"):
+			continue
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var occhi: Vector3 = v.punto(&"occhi")
+		var bucati: int = 0
+		var raggi: int = 0
+		for lato: float in [-1.0, 1.0]:
+			var da: Vector3 = Vector3(occhi.x + lato * 1.9, occhi.y + 0.25, occhi.z)
+			for iz: int in 25:
+				for iy: int in 17:
+					var a: Vector3 = Vector3(occhi.x, occhi.y - 0.5 + iy * 0.04, occhi.z - 0.72 + iz * 0.06)
+					raggi += 1
+					if campo.bucato(da, (a - da).normalized()):
+						bucati += 1
+		nota("%s fiancate: %d raggi su %d passano la lamiera" % [id, bucati, raggi])
+		verifica(bucati <= FIANCATE_DA_CHIUDERE.get(id, raggi / 100), "%s: da fuori, accanto alla cabina, si guarda attraverso la fiancata (%d raggi su %d)" % [id, bucati, raggi])
+		v.free()
+
+
 ## Il pilota ha davanti strumenti che si leggono: il 22/12 i pannelli erano neri e vuoti in tutti gli aerei. Si contano i quadranti che
 ## stanno nel campo visivo (il disegno comune ne ha sette nella prima fila) e si guarda che niente li copra tutti
 func prova_strumenti_davanti_al_pilota() -> void:
@@ -73,7 +99,7 @@ func prova_strumenti_davanti_al_pilota() -> void:
 				for t: int in range(0, ind.size(), 3):
 					for q: int in 7:                                   # i centri della prima fila, vedi disegna_cruscotto.py
 						var c: Vector2 = Vector2([108, 234, 366, 512, 658, 790, 916][q], 100) / 1024.0
-						if uv[ind[t]].y > 0.5 or uv[ind[t + 1]].y > 0.5:
+						if maxf(uv[ind[t]].y, maxf(uv[ind[t + 1]].y, uv[ind[t + 2]].y)) > 0.505:   # il giapponese sta nella metà di sotto
 							c.y += 0.5
 						var b: Vector3 = _pesi(c, uv[ind[t]], uv[ind[t + 1]], uv[ind[t + 2]])
 						if minf(b.x, minf(b.y, b.z)) < 0.0:

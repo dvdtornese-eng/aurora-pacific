@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "prima_lui", "fai": "caccia", "chi": ["zero_a"]},
+  {"dopo": "prima_lui", "finche": "varco", "alt": "senza_varco", "fai": "mitraglia", "su": "akizuki"},
+  {"finche": "fuori_uso", "fai": "bombe", "su": "zuiho"},
+  {"dopo": "apri_tu", "finche": "aperta", "fai": "mitraglia", "su": "zuiho"},
+  {"dopo": "dal_sole", "finche": "vanno_via", "fai": "caccia", "chi": ["zero_b", "zero_c"], "bassa": 60},
+  {"finche": "dal_sole", "fai": "vai", "dove": "avenger", "quota": 500},
+  {"fai": "vai", "dove": "a_sud", "quota": 600}
+ ]
+}

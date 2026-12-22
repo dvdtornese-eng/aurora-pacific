@@ -42,6 +42,27 @@
    "indirizzo": "https://en.wikisource.org/wiki/Informational_Intelligence_Summary_No._85",
    "tipo": "primaria"
   },
+  "WIKI_B29": {
+   "titolo": "Boeing B-29 Superfortress, sezione Specifications (B-29)",
+   "ente": "Wikipedia",
+   "anno": "letta il 22/12/2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress",
+   "tipo": "secondaria"
+  },
+  "FAS_B29": {
+   "titolo": "B-29 Superfortress",
+   "ente": "Federation of American Scientists",
+   "anno": "letta il 22/12/2026",
+   "indirizzo": "https://nuke.fas.org/guide/usa/bomber/b-29.htm",
+   "tipo": "secondaria"
+  },
+  "WIKI_J2M": {
+   "titolo": "Mitsubishi J2M Raiden, sezione Specifications (J2M3 Model 21), da Francillon 1979",
+   "ente": "Wikipedia",
+   "anno": "letta il 22/12/2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Mitsubishi_J2M_Raiden",
+   "tipo": "secondaria"
+  },
   "WIKI_P51": {
    "titolo": "North American P-51 Mustang (ripiego dichiarato)",
    "ente": "Wikipedia",

@@ -129,3 +129,21 @@ func prova_lo_stile_cambia_col_compito() -> void:
 	g.assegna({"tipo": "pattuglia", "centro": "preda", "raggio_m": 1500, "ingaggia_m": 0}, b.passo_n)
 	_vola(b, 0.1)
 	uguale((g.sq.membri[0].pilota as PilotaIA).stile, PilotaIA.Stile.LIBERO, "con un altro compito torna a decidere lui")
+
+
+## chi arriva da molto più in alto scende e attacca: in op8-g1 due Hellcat, 2900 m sopra la preda, continuavano a salire e non attaccavano mai,
+## mentre la radio diceva «ci sono passati accanto» (22/12)
+func prova_chi_e_molto_sopra_scende_e_attacca() -> void:
+	for seme: int in 3:
+		var dati: Dictionary = _missione([
+			_gruppo("alti", "f6f", "usa", 2, [0, 5900, 6000], 0, {"tipo": "attacca", "gruppi": ["preda"], "stile": "passata"}, {"velocita": 130}),
+			_gruppo("preda", "a6m", "giappone", 2, [0, 3000, 0], 0, {"tipo": "rotta", "punti": [[0, 3000, -9000], [9000, 3000, -9000], [9000, 3000, 0]], "poi": "gira"})])
+		dati["giocatore"]["pos"] = [15000, 5500, 15000]
+		var b: Battaglia = _apri(dati, 1 + seme)
+		var vicino: float = INF
+		for s: int in 90:
+			_vola(b, 1.0)
+			for a: Aereo in b.gruppi[&"alti"].membri:
+				for o: Aereo in b.gruppi[&"preda"].membri:
+					vicino = minf(vicino, a.pos.distance_to(o.pos)) if a.vivo and o.vivo else vicino
+		verifica(vicino < 500.0, "seme %d: in un minuto e mezzo sono addosso alla preda (%.0f m)" % [1 + seme, vicino])

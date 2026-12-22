@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "liberi_a", "fai": "caccia", "chi": ["fronte"], "bassa": 600},
+  {"finche": "portali", "fai": "posto", "chi": "liberator", "scarto": [0, -420, 60]},
+  {"finche": "consegna_2", "alt": "coda_finita", "fai": "posto", "chi": "ultimo", "scarto": [-20, -160, 30]},
+  {"finche": "da_sotto", "fai": "posto", "chi": "liberator", "scarto": [-60, -260, 40]},
+  {"finche": "liberi_b", "fai": "caccia", "chi": ["rufe"], "bassa": 400},
+  {"finche": "mollano", "fai": "posto", "chi": "ultimo", "scarto": [-20, -160, 30]},
+  {"fai": "posto", "chi": "liberator", "scarto": [-60, -260, 40]}
+ ]
+}

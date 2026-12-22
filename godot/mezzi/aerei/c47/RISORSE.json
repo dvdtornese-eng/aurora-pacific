@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 «Douglas C-47B Dakota IV — KN645»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta c47.json: messo in linea di volo, tolte coccarde e scritte inglesi, superfici mobili sui perni, carrello che si chiude, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Interni dei motori, eliche e ruote dall'originale; vernici, pannelli, stelle e numeri disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ]
+}

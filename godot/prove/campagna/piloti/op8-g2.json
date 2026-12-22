@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"dopo": "gli_ultimi", "fai": "caccia", "chi": ["ultimo_uno", "ultimo_due", "cani_ultimi"], "bassa": 25},
+  {"dopo": "mitragliano", "finche": "ultimi", "fai": "caccia", "chi": ["mitraglieri"], "bassa": 25},
+  {"dopo": "ripresa", "finche": "mitragliano", "fai": "caccia", "chi": ["luce_uno", "luce_due"], "bassa": 60},
+  {"dopo": "uomini", "fai": "vai", "dove": "soccorso", "quota": 500},
+  {"dopo": "siluranti", "finche": "uomini", "fai": "caccia", "chi": ["siluri_sud", "cani_bassi"], "bassa": 25},
+  {"dopo": "giu", "fai": "fianco", "chi": ["picchiatori", "cani"]},
+  {"fai": "vai", "dove": "est", "quota": 1750}
+ ]
+}
