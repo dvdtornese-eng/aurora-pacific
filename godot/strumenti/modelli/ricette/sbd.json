@@ -332,7 +332,7 @@
    "ala": [[3.48, 0.71, 1.24]],
    "muso": [[0.32, 1.5, -0.85]],
    "coda": [[0, 2.4, 8.2]],
-   "occhi": [[0, 0.9, 0.08]]
+   "occhi": [[0, 0.9, 0.08]], "mitragliere": [[0, 0.88, 1.45]]
   },
   "da_rifare": ["Codice di fusoliera B-1 (VB-6, Enterprise) da verificare con una foto.", "Il mitragliere non c'è ancora: il suo posto è vuoto.", "Il flap centrale, sotto la fusoliera, resta chiuso."]
  },

@@ -644,6 +644,36 @@ func prova_texture_piena() -> void:
 		verifica(piena > TEXTURE_PIENA, "%s: la texture è piena solo al %d%%, il minimo è %d%%" % [id, roundi(piena * 100.0), roundi(TEXTURE_PIENA * 100.0)])
 
 
+## marconista, osservatore e mitragliere siedono dove dice la scheda: «equipaggio» guarda avanti, «mitragliere» indietro
+func prova_equipaggio_a_bordo() -> void:
+	for id: String in _tutti():
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		var avanti: int = s.punti.get(&"equipaggio", []).size()
+		var dietro: int = s.punti.get(&"mitragliere", []).size()
+		if avanti + dietro == 0:
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var chi: Array[Node] = v.find_children("*", "PilotaInCabina", false, false)
+		uguale(chi.size(), avanti + dietro + 1, "%s: pilota ed equipaggio a bordo" % id)
+		var girati: int = 0
+		for p: Node in chi:
+			var n: Node3D = p as Node3D
+			girati += 1 if (n.basis * Vector3.FORWARD).z > 0.5 else 0
+			for q: Node in chi:
+				verifica(p == q or n.position.distance_to((q as Node3D).position) > 0.6, "%s: due persone nello stesso posto" % id)
+		uguale(girati, dietro, "%s: i mitraglieri guardano indietro" % id)
+		v.free()
+
+
+## chi ha un tettuccio di vetro vero non ha finestrini dipinti: sull'Avenger erano riquadri scuri sui montanti
+func prova_niente_vetri_dipinti() -> void:
+	for id: String in DA_PEZZI:
+		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/modelli/ricette/%s.json" % id))
+		var livree: Array = (r.get("livree", {}) as Dictionary).values() + [r["livrea"]]
+		for l: Dictionary in livree:
+			verifica(not l.has("vetri"), "%s: la livrea ridipinge i vetri («vetri» nella ricetta) sopra quelli veri" % id)
+
+
 func prova_occlusione_chiara() -> void:
 	for id: String in _tutti():
 		var t: Texture2D = load("%s%s/%s_orm.webp" % [CARTELLA, id, id]) as Texture2D
