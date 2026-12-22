@@ -1,0 +1,25 @@
+name: Assaggi di voci
+# provvisorio, solo per il ramo delle voci: scarica il modello aperto Qwen3-TTS e fa pochi assaggi da ascoltare
+on:
+  push:
+    branches: ['claude/project-thread-nh4zch']
+    paths: ['godot/strumenti/personaggi/assaggi_voci.py', '.github/workflows/voci-assaggi.yml']
+permissions:
+  contents: read
+jobs:
+  assaggi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: godot/strumenti/personaggi }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -qq && sudo apt-get install -y -qq sox >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts soundfile
+          python -I godot/strumenti/personaggi/assaggi_voci.py
+      - uses: actions/upload-artifact@v4
+        with: { name: assaggi-voci, path: assaggi/, retention-days: 7 }
