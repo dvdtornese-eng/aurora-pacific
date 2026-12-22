@@ -26,6 +26,7 @@ var _guida_da: float = 0.0
 var _colpi: int = 0
 var _presi: int = 0
 var _urti: int = 0
+var _scarti: PackedFloat32Array = []   ## punti fra mirino e pallino, a tiro
 var _urto: float = -99.0
 var _primo: Dictionary[String, float] = {}
 var _tetto: float = 420.0
@@ -129,6 +130,8 @@ func _annota(b: Battaglia, delta: float) -> void:
 	_guarda_vuoto(b, g == &"filmato")
 	if g in [&"anticipo", &"riquadro"]:
 		_prima("bersaglio a tiro d'occhio")
+	if g == &"anticipo" and _mano.distanza > 0.0 and _mano.distanza < 550.0:
+		_scarti.append(_mano.errore)
 	if _mano.errore >= 0.0 and _mano.errore < 26.0 and _mano.distanza > 0.0 and _mano.distanza < 550.0:
 		_prima("si spara")
 
@@ -236,6 +239,9 @@ func _chiudi(b: Battaglia) -> void:
 	_dice("TEMPO", " · ".join(parti))
 	_dice("PRIMI", str(_primo))
 	_dice("VUOTI", str(_vuoti))
+	if not _scarti.is_empty():
+		_scarti.sort()
+		_dice("MANO", "col bersaglio a tiro %d s · scarto dal pallino: metà del tempo sotto %d punti, un quarto sotto %d" % [roundi(_scarti.size() / 30.0), _scarti[_scarti.size() / 2], _scarti[_scarti.size() / 4]])
 	_dice("URTI", str(_urti))
 	if _opzioni.has("foto"):
 		var f: FileAccess = FileAccess.open(_opzioni["foto"].path_join("%s-diario.txt" % _opzioni.get("nome", _opzioni.get("missione", "volo"))), FileAccess.WRITE)

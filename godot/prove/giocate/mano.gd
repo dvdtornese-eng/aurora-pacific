@@ -32,6 +32,9 @@ var _tremo: Vector2 = Vector2.ZERO
 var _sganciato: float = -100.0
 var _errore_prima: Vector2 = Vector2.ZERO
 var _segue_prima: int = -1
+var _quota_prima: float = 0.0
+var _quota_da: float = -1.0
+var _salita: float = 0.0             ## m/s, come li legge chi guarda l'altimetro
 
 
 func _init(seme: int = 1) -> void:
@@ -81,7 +84,12 @@ func _guarda() -> Dictionary:
 	v["su"] = hud.spia.visible and hud.spia.allarme == "PULL UP"
 	v["basso"] = hud.radente
 	v["kmh"] = hud.kmh.valore
+	v["quota"] = hud.quota.valore
 	v["carico"] = hud.pulsanti[&"sgancio"].visible
+	if hud.caduta.ora != null:                            # il mirino di caduta: il cerchietto della bomba, o la linea del siluro e la porta
+		var c: PackedVector2Array = hud.caduta._porta
+		v["caduta"] = {"siluro": hud.caduta.ora.siluro, "buono": hud.caduta.ora.buono, "a_segno": hud.caduta.a_segno, "bordo": hud.caduta._bordo,
+			"p": hud.caduta._fine if hud.caduta.ora.siluro else hud.caduta._p, "porta": (c[0] + c[1]) / 2.0 if c.size() == 2 else Vector2.INF}
 	return v
 
 
@@ -106,6 +114,9 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	if not mira.is_finite():
 		guida = &"niente_mirino"
 		return Vector2.ZERO
+	var attacco: Vector2 = _attacca(visto, mira)
+	if attacco.is_finite():
+		return attacco
 	# 1. il pallino dell'anticipo: è un bersaglio vero, a tiro
 	var a: Dictionary = _cerca(visto, Segni.Specie.ANTICIPO)
 	if not a.is_empty():
@@ -154,6 +165,38 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	guida = &"niente"
 	segue = -1
 	return Vector2.ZERO
+
+
+## con una bomba o un siluro appesi: si porta il segno di caduta sul bersaglio e si molla quando si accende. INF = niente da attaccare
+func _attacca(visto: Dictionary, mira: Vector2) -> Vector2:
+	var salita: float = (visto["quota"] - _quota_prima) / 0.5 if _quota_da >= 0.0 else 0.0
+	if _tempo - _quota_da >= 0.5:
+		_salita = salita
+		_quota_prima = visto["quota"]
+		_quota_da = _tempo
+	var c: Dictionary = visto.get("caduta", {})
+	if c.is_empty():
+		return Vector2.INF
+	var o: Dictionary = {}
+	for specie: int in [Segni.Specie.OBIETTIVO, Segni.Specie.RIQUADRO]:
+		var s: Dictionary = _cerca(visto, specie)
+		if o.is_empty() and not s.is_empty() and (specie == Segni.Specie.OBIETTIVO or s["nave"]):
+			o = s
+	if o.is_empty() and not c["porta"].is_finite():
+		return Vector2.INF
+	segue = o.get("id", -1)
+	distanza = o.get("dist", -1.0)
+	guida = &"mirino_siluro" if c["siluro"] else &"mirino_bombe"
+	if c["a_segno"]:
+		_tasto_voluto = &"sgancio"
+	if c["siluro"]:
+		# bassi sull'acqua, e la linea dentro la porta
+		var vuole: float = clampf((45.0 - visto["quota"]) * 0.25, -28.0, 12.0)
+		var x: float = c["porta"].x - c["p"].x if c["porta"].is_finite() else o["p"].x - mira.x
+		return Vector2(clampf(x * 0.8, -PIENO, PIENO), clampf((_salita - vuole) * 3.0, -40.0, 40.0))
+	if c["bordo"] or distanza > 2500.0:
+		return _verso(o["p"] - mira)
+	return _verso(o["p"] - c["p"])
 
 
 ## la leva per portare il mirino da qui a lì (il mirino va dove va il pollice): più lontano, più leva; e si smorza quando si arriva
