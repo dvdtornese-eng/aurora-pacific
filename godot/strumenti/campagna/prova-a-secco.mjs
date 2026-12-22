@@ -40,7 +40,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
   const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0, raffiche: 0 }]));
   const visti = new Map();                   // quanto il giocatore ha guardato ogni cosa, in secondi
   let t = 0, esito, fine, fase = '', ripresa;
-  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false, ali: [], a_bordo: undefined, sentiero: undefined };
+  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false, ali: [], a_terra: undefined, a_bordo: undefined, sentiero: undefined };
   const nota = x => storia.push({ t: +t.toFixed(1), ...x });
   const evento = (tipo, chi_, da, nome) => eventi.push({ tipo, chi: chi_, da, nome });
 
@@ -78,8 +78,8 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     punta: (g, l) => { const q = luogo(l); return vivo(g) && q ? (bussola(chiE(g).p, q) - chiE(g).rotta + 540) % 360 - 180 : NaN; },
     nascosto: (g, secondi) => (C.nuvola ?? []).some(n => n.chi === g && (!n.solo || n.solo(G)) && vera(n.se, s) && t - (n.da ??= t) >= secondi),
     carrello: g => { if (g !== 'giocatore') throw new Error('carrello: a secco si sa solo del giocatore'); return io.vivo && io.carrello; },
-    // fermo sul ponte dopo il cavo; gli errori del sentiero li dichiara il copione nel passo «apponta»
-    a_terra: (g, dove) => { if (g !== 'giocatore') throw new Error('a_terra: a secco si sa solo del giocatore'); return io.vivo && io.a_bordo?.nave === dove && t - io.a_bordo.da >= FINALE.frena_s; },
+    // il passo «atterra» riesce sempre e non dice niente del sentiero; con «apponta» gli errori e i cavi mancati li dichiara il copione
+    a_terra: (g, dove) => { if (g !== 'giocatore') throw new Error('a_terra: a secco si sa solo del giocatore'); return io.vivo && (io.a_terra === dove || (io.a_bordo?.nave === dove && t - io.a_bordo.da >= FINALE.frena_s)); },
     sentiero: c => { if (c.chi !== 'giocatore') throw new Error('sentiero: a secco si sa solo del giocatore'); const x = io.sentiero; return io.vivo && !!x && x.nave === c.nave && x.errore === c.errore && x.manca <= c.da_m && x.manca >= c.a_m && t - x.da >= c.secondi; },
     ali: (g, entro) => { if (g !== 'giocatore') throw new Error('ali: a secco si sa solo del giocatore'); return io.vivo ? io.ali.filter(x => t - x <= entro).length : 0; },
     // a secco conta la distanza: se lo tiene davvero in vista lo sa solo il motore
@@ -204,6 +204,12 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       if (t >= io.prossimo + 1) avanti(); }
     else if (x.fai === 'apponta') appontaFinto(x, avanti);
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
+    else if (x.fai === 'atterra') {   // scende su «su» (una portaerei o un punto della pista) e resta lì, fermo, finché non riparte
+      const l = luogoFisso(x.su);
+      if (!muovi(io, [l[0], piano(io.p, l) > 1500 ? x.quota ?? 150 : quota(l), l.at(-1)], piano(io.p, l) < 1500 ? Math.min(v, 55) : v)) return;
+      io.a_terra = x.su; io.carrello = true; io.v = 0;
+      evento(navi.has(x.su) ? 'AGGANCIO' : 'TOCCO', 'giocatore', navi.has(x.su) ? x.su : undefined, navi.has(x.su) ? 'ponte' : 'pista'); nota({ che: 'il giocatore atterra su', chi: x.su }); avanti(); }
+    else if (x.fai === 'parti') { evento('DECOLLO', 'giocatore', undefined, navi.has(io.a_terra) ? 'ponte' : 'pista'); nota({ che: 'il giocatore decolla da', chi: io.a_terra }); io.a_terra = undefined; io.carrello = false; avanti(); }
     else if (x.fai === 'vai') { const l = Array.isArray(x.a) ? x.a : luogoFisso(x.a) ?? io.p; if (muovi(io, [l[0], x.quota ?? quota(l), l.at(-1)], v, x.storto?.(G) ?? 0) || (x.entro_m && piano(io.p, l) < x.entro_m)) if (!x.finche) avanti(); }
     else if (x.fai === 'sgancia') { const n = luogoFisso(x.su); muovi(io, [n[0], x.quota, n.at(-1)], v);
       if (piano(io.p, n) < (G.sgancia_a_m ?? x.entro_m)) { lascia(x, x.cosa === 'siluro' ? piano(io.p, n) / SILURO : cadutaBomba(io.p[1])); avanti(); } }

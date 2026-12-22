@@ -132,7 +132,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto. |
 | m2 · Cactus, ora di pranzo | 26/8/1942 | Intercettazione + difesa di una base | F4F Wildcat | Guadagnare quota contro il tempo: chi arriva sopra i bombardieri colpisce per primo. |
 | m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che la propria nave è ferma e brucia: si apponta su quella accanto, con il mitragliere che legge le palette ad alta voce. |
-| m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due sortite nella stessa missione: prima il siluro, poi le bombe, finché c'è luce. |
+| m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due uscite nella stessa missione: siluro, atterraggio vero a Henderson, mezzo carico di bombe a motore acceso, e di nuovo in volo. |
 | s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
 | g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore. |
@@ -175,7 +175,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
 | s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
-| g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che rullano e decollano fra gli aerei in fiamme. |
+| g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
 
 **8. Le Marianne** (11 giugno - agosto 1944)
 

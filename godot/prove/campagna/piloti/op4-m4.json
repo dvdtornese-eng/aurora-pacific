@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "sganciato", "fai": "silura", "su": ["brisbane", "nako", "hirokawa"]},
+  {"dopo": "sganciato", "finche": "carica", "fai": "atterra", "su": "henderson"},
+  {"dopo": "carica", "finche": "niente_sotto", "fai": "parti"},
+  {"dopo": "carica", "finche": "niente_sotto", "fai": "bombe", "su": ["nako", "kinugawa", "yamatsuki", "hirokawa"]},
+  {"dopo": "niente_sotto", "finche": "carica_ancora", "fai": "atterra", "su": "henderson"},
+  {"dopo": "carica_ancora", "fai": "parti"},
+  {"dopo": "carica_ancora", "finche": "secondo_siluro", "fai": "silura", "su": ["kinugawa", "yamatsuki", "hirokawa", "yamaura"]},
+  {"fai": "vai", "dove": "largo", "quota": 500}
+ ]
+}

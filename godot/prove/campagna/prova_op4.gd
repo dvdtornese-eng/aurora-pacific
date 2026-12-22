@@ -41,3 +41,12 @@ func prova_santa_cruz() -> void:
 	verifica(b.storia.scattati.has(&"lampeggia") and b.storia.scattati.has(&"cessate"), "la nave di casa è ferma, e gli amici smettono di sparare")
 	verifica(b.giocatore.a_terra and b.giocatore.pos.distance_to(b.per_nave[&"enterprise"].pos) < 150.0, "è fermo sul ponte della Enterprise")
 	uguale(b.vivi(&"ponte_a") + b.vivi(&"ponte_b"), 5, "gli aerei parcheggiati sono interi")
+
+
+## tre voli in uno: il siluro, l'atterraggio a Henderson per riarmare, le bombe. Chi non torna sulla pista non vince
+func prova_la_notte_non_li_salvera() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-m4", 0.5, 1)
+	verifica(b.storia.scattati.has(&"toccato") and b.storia.scattati.has(&"carica"), "è sceso sulla pista e ha preso le bombe")
+	verifica(b.storia.scattati.has(&"sentiero_buono"), "la voce del campo lo guida fino a terra")
+	verifica(b.storia.scattati.has(&"ripartito") and b.storia.scattati.has(&"prima_bomba"), "è ripartito e le ha sganciate")
+	verifica(b.per_nave[&"sado"].bombe > 0 and not b.per_nave[&"sado"].affonda, "la Sado brucia ferma ma non affonda")
