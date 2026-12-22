@@ -22,6 +22,7 @@ const STRETTO: float = 0.145         ## raggio del cerchio di frecce attorno al 
 const SVELTO: float = 9.0            ## quanto in fretta cambia colore
 const MARGINE: float = 0.1
 const TARGA_IN_PIEDI: float = 0.6    ## dove comincia la targa, in parti dell'altezza: in piedi sta sotto il proprio aereo, sopra il pollice
+const TARGA_SUL_TABLET: float = 0.645  ## sul tablet in piedi l'aereo è più grande: la targa scende per non tagliargli la coda
 const TARGA_DI_LATO: float = 0.02      ## di lato sta in cima: sotto il mirino coprirebbe il proprio aereo
 const RETICOLO: float = 0.09         ## il mirino dell'HUD col suo spazio attorno, in parti del lato corto
 const SCOPPIO_S: float = 0.35        ## s: la targa salta quando il gesto riesce
@@ -329,7 +330,8 @@ func _scrivi(segno: String) -> void:
 		_targa.add_theme_stylebox_override(&"panel", fondo)
 	_targa.size = _targa.get_combined_minimum_size()
 	var in_piedi: bool = vista.y > vista.x
-	var y: float = vista.y * (TARGA_IN_PIEDI if in_piedi else TARGA_DI_LATO)
+	var in_alto: float = TARGA_SUL_TABLET if vista.y < vista.x * 1.7 else TARGA_IN_PIEDI
+	var y: float = vista.y * (in_alto if in_piedi else TARGA_DI_LATO)
 	var r: float = RETICOLO * lato
 	if y < _mirino.y + r and y + _targa.size.y > _mirino.y - r:      # il mirino arriva fin lì: la targa gli lascia il posto
 		y = _mirino.y - r - _targa.size.y if in_piedi else _mirino.y + r
