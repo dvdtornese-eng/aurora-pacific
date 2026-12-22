@@ -174,3 +174,19 @@ func prova_i_punti_si_moltiplicano() -> void:
 	uguale([i.appena_fatti(12.5, 1.0), i.appena_fatti(20.0, 1.0)], [300, 0], "sullo schermo solo quelli appena fatti")
 	i._punti("siluranti", 1200, 13.0, false)
 	uguale(i.punti, 1800, "un obiettivo vale il suo, senza moltiplicatore")
+
+
+## in uno stesso passo uno esce e un altro entra: il conto degli aerei torna, ma il nuovo deve avere il suo aereo disegnato
+func prova_chi_entra_si_vede() -> void:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.gd") as GDScript).new() as ScenaVolo
+	var vista: VistaMezzo = VistaMezzo.new()
+	s.viste[7] = vista
+	var c_era: Aereo = Aereo.new()
+	c_era.id = 7
+	var nuovo: Aereo = Aereo.new()
+	nuovo.id = 8
+	verifica(s._ultimo_ha_vista([c_era]) and s._ultimo_ha_vista([]), "se nessuno è entrato non si rifà niente")
+	verifica(not s._ultimo_ha_vista([nuovo]), "guasto voluto: uno per uno, e il nuovo sarebbe rimasto invisibile")
+	s.viste.clear()
+	vista.free()
+	s.free()

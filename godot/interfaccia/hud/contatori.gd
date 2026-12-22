@@ -47,14 +47,6 @@ func metti_punti(p: int, m: int, n: int) -> void:
 		queue_redraw()
 
 
-## 12450 → «12 450»: lo spazio va bene in ogni lingua
-static func migliaia(n: int) -> String:
-	var t: String = str(n)
-	for i: int in range(t.length() - 3, 0, -3):
-		t = t.insert(i, " ")
-	return t
-
-
 func altezza() -> float:
 	return 40.0 + (22.0 if punti >= 0 else 0.0) + (10.0 if salute >= 0.0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
 
@@ -122,7 +114,7 @@ func _draw() -> void:
 		_cella(d.x - cella, cella, Traduzioni.t("TIME"), "%d:%02d" % [secondi / 60, secondi % 60], 18, Color(AMBRA, 0.85))
 	var y: float = 41.0
 	if punti >= 0:
-		var scritti: String = migliaia(punti)
+		var scritti: String = TemaUI.migliaia(punti)
 		numero(scritti, Vector2(10.0 + largo(scritti, CORPO_PUNTI, TemaUI.titoli()) / 2.0, y + 7.0), CORPO_PUNTI, CREMA)
 		var accanto: String = "+%d" % nuovi if nuovi > 0 else ("×%d" % molt if molt > 1 else "")
 		if accanto != "":

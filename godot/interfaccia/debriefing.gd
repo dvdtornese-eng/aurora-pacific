@@ -291,7 +291,7 @@ func _voci() -> Array[Array]:
 		voci.append(["WAVES", str(_ondate)])
 		voci.append(["POINTS", str(int(rapporto.get("punti_ondate", 0)))])
 	if not _infinita.is_empty():
-		voci.append(["POINTS", str(int(_infinita["punti"]))])
+		voci.append(["POINTS", TemaUI.migliaia(int(_infinita["punti"]))])
 		voci.append(["OBJECTIVES", str(int(_infinita["episodi"]))])
 	var sganciate: int = int(_resoconto.get("sganciate", 0))
 	if sganciate > 0:

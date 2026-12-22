@@ -96,7 +96,7 @@ func prova_la_battaglia_infinita_ha_il_suo_primato() -> void:
 		var d: SchermataDebriefing = _apri(&"atollo", b, schermo(giro[3]))
 		await fotogrammi(3)
 		var t: String = _testi(d)
-		for atteso: String in ["BATTLE OVER", "POINTS", "OBJECTIVES", str(giro[1])]:
+		for atteso: String in ["BATTLE OVER", "POINTS", "OBJECTIVES", TemaUI.migliaia(giro[1])]:
 			verifica(t.contains(atteso), "%s: manca «%s» in %s" % [giro[0], atteso, t])
 		verifica(not t.contains("MISSION"), "%s: non è una missione: %s" % [giro[0], t])
 		uguale(t.contains("NEW RECORD"), giro[4], "%s: primato" % giro[0])

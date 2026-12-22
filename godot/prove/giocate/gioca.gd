@@ -5,6 +5,7 @@ extends Node
 ##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
+##       [--filmato] (disegna sempre: con «--uscita FILE.avi» di scatta.sh si registra la partita, suono compreso)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
 ##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
 
@@ -93,7 +94,8 @@ func _ready() -> void:
 
 
 func _disegna(si: bool) -> void:
-	RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), si)
+	if not _opzioni.has("filmato"):
+		RenderingServer.viewport_set_active(get_viewport().get_viewport_rid(), si)
 
 
 func _t() -> float:
