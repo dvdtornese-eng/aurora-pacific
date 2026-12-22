@@ -87,6 +87,8 @@ func _formato(f: String) -> void:
 	await _scatta(v, f, "7-menu-con-stelle")
 	(m as MenuPrincipale).apri_voce(&"pilota")
 	await _scatta(v, f, "8-pilota", 0.6)
+	((m as MenuPrincipale).sopra.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer).scroll_vertical = int(230.0 * k)
+	await _scatta(v, f, "8-pilota-squadriglia", 0.3)
 	_chiudi(m)
 	var h: Node = await _apri(v, "hangar", 2.5)
 	await _scatta(v, f, "9-hangar")

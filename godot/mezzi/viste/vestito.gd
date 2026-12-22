@@ -17,6 +17,7 @@ const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore",
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture
+static var _chiusi: Dictionary[String, Shader] = {}
 
 
 ## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano» (e «Rovina» per gli edifici). livrea vuota = quella di serie.
@@ -25,14 +26,15 @@ static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, li
 	var stacco: float = stacco_di(scheda, profilo)
 	var telefono: bool = profilo.leggero()
 	var rilievo_mezzo: bool = telefono or (profilo.mezzi_rilievo_mezzo and not in_mostra)
+	var al_chiuso: bool = in_mostra and RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for quale: String in ["Vicino", "Lontano"]:
 		var n: Node = radice.get_node_or_null(quale)
 		if n == null:
 			continue
-		_vesti(n, scheda, livrea, telefono, rilievo_mezzo)
+		_vesti(n, scheda, livrea, telefono, rilievo_mezzo, al_chiuso)
 		_distanze(n, 0.0 if quale == "Vicino" else stacco, stacco if quale == "Vicino" else 0.0)
 	if radice.has_node(^"Rovina"):
-		_vesti(radice.get_node(^"Rovina"), scheda, livrea, telefono, rilievo_mezzo)
+		_vesti(radice.get_node(^"Rovina"), scheda, livrea, telefono, rilievo_mezzo, al_chiuso)
 	if not profilo.mezzi_ombre_fini:
 		for n: MeshInstance3D in _maglie(radice):
 			if String(n.name).get_slice("_", 0) in PEZZI_FINI:
@@ -48,7 +50,7 @@ static func stacco_di(scheda: SchedaMezzo, profilo: ProfiloGrafico) -> float:
 	return scheda.grezza.get("lontano_da", 0.0) * parte
 
 
-static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool, rilievo_mezzo: bool) -> void:
+static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool, rilievo_mezzo: bool, al_chiuso: bool) -> void:
 	var base: String = "%s/%s" % [scheda.scena.get_base_dir(), scheda.id]
 	for n: MeshInstance3D in _maglie(radice):
 		for i: int in n.mesh.get_surface_count():
@@ -59,7 +61,7 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
 				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira))
+				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso))
 
 
 ## fin dove l'elica resta piena quando le pale spariscono, in metri. Un'ogiva grande (P-38) lo dice nella scheda con «mozzo», se no si sgrana
@@ -127,13 +129,26 @@ static func _vetro() -> Material:
 	return _fatti["vetro"]
 
 
+## Nel browser la vernice si illumina da sé col cielo del mondo (mezzi/materiali/browser.gdshaderinc). In una sala chiusa, con luci e
+## riflessi suoi, quel cielo non c'è: lì lo stesso shader lascia fare a Godot, come sugli altri renderer
+static func _al_chiuso(s: Shader) -> Shader:
+	var chiave: String = s.resource_path
+	if not _chiusi.has(chiave):
+		var c: Shader = Shader.new()
+		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0")
+		_chiusi[chiave] = c
+	return _chiusi[chiave]
+
+
 ## mozzo maggiore di zero = è un'elica: le pale oltre quel raggio possono sparire
-static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo: bool, mozzo: float) -> Material:
-	var chiave: String = "%s|%s|%s|%s|%s" % [base, livrea, telefono, rilievo_mezzo, mozzo]
+static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo: bool, mozzo: float, al_chiuso: bool) -> Material:
+	var chiave: String = "%s|%s|%s|%s|%s|%s" % [base, livrea, telefono, rilievo_mezzo, mozzo, al_chiuso]
 	if _fatti.has(chiave):
 		return _fatti[chiave]
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = ELICA if mozzo > 0.0 else VERNICE
+	if al_chiuso:
+		m.shader = _al_chiuso(m.shader)
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
 	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if livrea != "" else null

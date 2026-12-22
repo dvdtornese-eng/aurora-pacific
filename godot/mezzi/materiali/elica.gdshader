@@ -1,9 +1,14 @@
 shader_type spatial;
 // L'elica vera, da ferma e a pochi giri: stessa vernice dell'aereo. Quando gira forte le pale si sciolgono a grana fine e resta
 // il mozzo; al loro posto c'è il disco (elica_disco.gdshader). Solo qui c'è un `discard`: sul resto dell'aereo costerebbe.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_back, ambient_light_disabled, fog_disabled;       // la luce la fa browser.gdshaderinc
+#else
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
+#include "res://mezzi/materiali/browser.gdshaderinc"
 
 uniform sampler2D colore : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -17,6 +22,9 @@ varying float v_raggio;
 void vertex() {
 	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
 	v_raggio = length(VERTEX.xy);
+#ifdef NEL_BROWSER
+	BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)
+#endif
 }
 
 void fragment() {
@@ -30,5 +38,15 @@ void fragment() {
 	ROUGHNESS = max(m.g, 0.44);
 	METALLIC = m.b;
 	NORMAL_MAP = texture(normali, UV).rgb;
+#ifdef NEL_BROWSER
+	BROWSER_RIEMPI(0.0)              // una pala è sottile e si vede piccola: il rilievo conta solo per il sole
+#else
 	FOG = v_aria;
+#endif
 }
+
+#ifdef NEL_BROWSER
+void light() {
+	BROWSER_SOLE
+}
+#endif

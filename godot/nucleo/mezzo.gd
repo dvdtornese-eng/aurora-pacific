@@ -12,7 +12,8 @@ var squadra: int = USA
 var tipo: StringName = &""         ## chiave comune a tutte le cartelle: mezzi/, dati/, audio/. Es. f4u, a6m, fletcher
 var livrea: StringName = &""       ## vuoto = quella della scheda
 var vivo: bool = true
-var visto_come: StringName = &""   ## un nemico che nessuno ha ancora riconosciuto: «amico» = l'HUD lo segna dei nostri, «niente» = non lo segna. Chi combatte lo sa lo stesso
+var visto_come: StringName = &""   ## chi nessuno ha ancora riconosciuto: «amico» = l'HUD lo segna dei nostri, «niente» = non lo segna, «ignoto» = un
+								   ## segno ambra, né nemico né amico: vale anche per uno dei nostri. Chi combatte lo sa lo stesso
 var pos: Vector3 = Vector3.ZERO
 var assetto: Quaternion = Quaternion.IDENTITY
 var vel: Vector3 = Vector3.ZERO

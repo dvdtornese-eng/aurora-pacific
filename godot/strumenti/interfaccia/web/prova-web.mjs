@@ -529,12 +529,13 @@ async function prova_telefono(url) {
   prova('quello che si scrive arriva al gioco', s.conto?.utente === 'pilota.finto' && s.conto?.lettere_password === 11, JSON.stringify(s.conto));
   prova('la password ha il campo da password', tipo_password === 'password', String(tipo_password));
   // la tastiera di iPhone copre la pagina senza rimpicciolirla: si vede solo da visualViewport
-  await js(g, () => Object.defineProperty(window, 'visualViewport', { configurable: true, value: { offsetTop: 0, height: innerHeight - 336, scale: 1 } }));
+  await js(g, () => { Object.defineProperty(window, 'visualViewport', { configurable: true, value: { offsetTop: 0, height: innerHeight - 336, scale: 1 } }); });
   await fotogrammi(g, 4);
   s = await stato(g);
   prova('con la tastiera aperta il campo resta in vista', s.posti.password[1] < 844 - 336 && s.posti.password[1] > m.alto, `password a ${Math.round(s.posti.password[1])}`);
   await foto(g, '02-tastiera');
   await js(g, () => { delete window.visualViewport; });
+  await fotogrammi(g, 4);
   await tocca(g, 'entra');
   s = await aspetta(g, 'risposta all’accesso', x => x.conto?.errore);
   prova('la chiamata all’account parte e la risposta si legge', richieste.some(r => r.via === '/api/accesso.php' && r.corpo.includes('pilota.finto')), `«${s.conto.errore}»`);
