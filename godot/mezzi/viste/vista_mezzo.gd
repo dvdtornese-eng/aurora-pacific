@@ -55,6 +55,14 @@ func passo_fatto() -> void:
 	_ass_b = mezzo.assetto
 
 
+## il mezzo è saltato altrove (azione «salto»): lo si disegna là, non a metà strada fra i due posti
+func stacca() -> void:
+	_pos_a = mezzo.pos
+	_pos_b = mezzo.pos
+	_ass_a = mezzo.assetto
+	_ass_b = mezzo.assetto
+
+
 ## l'assetto senza la bancata, se il mezzo lo sa (vedi Aereo.assetto_volo); tutto zero se non lo sa
 func assetto_volo() -> Quaternion:
 	return Quaternion(0.0, 0.0, 0.0, 0.0)

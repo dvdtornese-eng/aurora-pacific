@@ -89,6 +89,8 @@ static func _pulisci_blocco(d: Variant) -> Dictionary:
 				if typeof(r["missioni"][id]) == TYPE_DICTIONARY:
 					missioni[id] = _pulisci_missione(r["missioni"][id])
 		r["missioni"] = missioni
+	if r.has(Compagni.GIAPPONE):
+		r[Compagni.GIAPPONE] = Compagni.pulisci(r[Compagni.GIAPPONE])
 	return r
 
 
@@ -113,6 +115,8 @@ static func _unisci_blocchi(a: Dictionary, b: Dictionary) -> Dictionary:
 		var ultimo: Dictionary = a if a.get("agg", 0) > b.get("agg", 0) else b
 		if ultimo.has("aereo"):
 			r["aereo"] = ultimo["aereo"]
+	if a.has(Compagni.GIAPPONE) and b.has(Compagni.GIAPPONE):
+		r[Compagni.GIAPPONE] = Compagni.unisci(a[Compagni.GIAPPONE], b[Compagni.GIAPPONE])
 	for id: Variant in r.get("aerei", {}):
 		var date: Array = [a.get("aerei", {}).get(id), b.get("aerei", {}).get(id)].filter(func(x: Variant) -> bool: return x != null)
 		date.sort()

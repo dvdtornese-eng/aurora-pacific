@@ -179,7 +179,7 @@ func _stato() -> Dictionary:
 		"tocco": DisplayServer.is_touchscreen_available(),
 		"margini": [KitMenu.margini().x, KitMenu.margini().y, KitMenu.margini().z, KitMenu.margini().w],
 		"mancanti": "".join(mancanti.keys()), "lingua": Traduzioni.lingua,
-		"frase_hud": Traduzioni.intera("PULL UP"),
+		"frase_hud": Traduzioni.intera("BOMBERS"),
 		"difficolta": Impostazioni.leggi("gioco/difficolta"),
 		"pilota": Archivio.pilota().get("nome", ""),
 		"file_salvati": Array(DirAccess.get_files_at("user://")), "avviso_salvataggio": Archivio.conto().avviso(),

@@ -34,7 +34,7 @@
 | yubari | incrociatore | -7000, 8700 | 220 | 18 |
 | yayoi | cacciatorpediniere | -9300, 11300 | 220 | 18 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `yubari` usa `fubuki`, `tenryu` usa `fubuki`, `kisaragi` usa `fubuki`, `hayate` usa `fubuki`, `yayoi` usa `fubuki`, `kongomaru` usa `fubuki`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `yubari` usa `nagara`, `tenryu` usa `nagara`, `kisaragi` usa `fubuki`, `hayate` usa `fubuki`, `yayoi` usa `fubuki`, `kongomaru` usa `trasporto`.
 
 ## Come va, secondo per secondo
 
@@ -91,17 +91,17 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:59 |  | due: «Vedo qualcosa di azzurro. Se sei tu, Cinque, non muoverti.» |
 | 3:19 |  | due: «Lunedì avevamo dodici aerei. Dodici. Ti ricordi?» |
 | 3:24 |  | capo: «Uno per uno.» |
-| 3:30 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
-| 3:55 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
-| 4:01 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
-| 4:12 |  | due: «Vedo del bianco. È la risacca?» |
-| 4:25 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
-| 4:25 | obiettivo riuscito: porta_due |  |
-| 4:38 |  | terra: «È giù... Si muove. Sta uscendo!» |
-| 4:43 | obiettivo riuscito: trasporto |  |
-| 4:43 | esito: vittoria |  |
-| 4:43 |  | due: «È da buttare. Prendetele i pezzi. Serviranno alle altre.» |
-| 4:43 | comincia la fase casa |  |
+| 3:31 |  | terra: «Vediamo due aerei, bassi. Avanti così.» |
+| 3:56 |  | due: «La pressione è a zero. Alla pista non ci arrivo.» |
+| 4:02 |  | terra: «Mettilo sulla spiaggia a sud. Sono tutti sassi, ma è nostra.» |
+| 4:13 |  | due: «Vedo del bianco. È la risacca?» |
+| 4:26 |  | terra: «È la risacca, Due! Dritto davanti a te! Vai giù!» |
+| 4:26 | obiettivo riuscito: porta_due |  |
+| 4:39 |  | terra: «È giù... Si muove. Sta uscendo!» |
+| 4:44 | obiettivo riuscito: trasporto |  |
+| 4:44 | esito: vittoria |  |
+| 4:44 |  | due: «È da buttare. Prendetele i pezzi. Serviranno alle altre.» |
+| 4:44 | comincia la fase casa |  |
 
 ## Come finisce, a seconda di chi gioca
 
@@ -109,10 +109,10 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 |---|---|---|---|---|---|
 | fermo | sconfitta | 4:44 | 0 | 67% | 0 |
 | scarso | vittoria | 5:41 | 0 | 5% | 1 |
-| medio | vittoria | 4:57 | 0 | 55% | 2 |
-| bravo | vittoria | 4:57 | 0 | 68% | 3 |
-| asso | vittoria | 4:57 | 0 | 87% | 3 |
-| curioso | vittoria | 4:57 | 0 | 72% | 2 |
+| medio | vittoria | 4:58 | 0 | 55% | 2 |
+| bravo | vittoria | 4:58 | 0 | 68% | 3 |
+| asso | vittoria | 4:58 | 0 | 87% | 3 |
+| curioso | vittoria | 4:58 | 0 | 72% | 2 |
 | frettoloso | vittoria | 3:46 | 0 | 78% | 1 |
 | perso | vittoria | 6:15 | 0 | 57% | 2 |
 | sprecone | sconfitta | 4:44 | 0 | 51% | 0 |

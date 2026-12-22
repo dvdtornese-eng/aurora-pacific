@@ -187,10 +187,55 @@ func prova_il_mare_finisce_sull_orizzonte_vero() -> void:
 		verifica(scende, "da %d m più lontano è sempre più in alto, e vicino il mare resta piatto" % quota)
 	vicino(rad_to_deg(MagliaMare.depressione_disegnata(14.0, MagliaMare.MARE_FINE)), rad_to_deg(atan2(14.0, MagliaMare.MARE_FINE)),
 			0.001, "a pelo d'acqua non si piega niente")
-	var codice: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var codice: String = FileAccess.get_file_as_string("res://oceano/piega.gdshaderinc")
 	for costante: String in ["RAGGIO_TERRA = %.1f;" % MagliaMare.RAGGIO_TERRA, "MARE_PIEGA = %.1f;" % MagliaMare.MARE_PIEGA,
 			"MARE_FINE = %.1f;" % MagliaMare.MARE_FINE]:
 		verifica(codice.contains(costante), "nello shader c'è %s" % costante)
+
+
+## il difetto: da 5.200 m sopra Tokyo la terra finiva a 17 km in un cerchio d'acqua, perché il mare lontano si alza verso
+## l'orizzonte e la terra restava piatta. Ora si alza con lui (`terra_alzata`), e i riquadri la seguono
+func prova_da_alta_quota_il_mare_non_copre_la_terra() -> void:
+	for via: String in ["res://isole/oahu.gdshader", "res://isole/terreno.gdshader"]:
+		var codice: String = FileAccess.get_file_as_string(via)
+		verifica(codice.contains("VERTEX.y = terra_alzata(") and codice.contains("terra_coperta("), "%s segue il mare alzato" % via)
+	for quota: float in [500.0, 1500.0, 2900.0, 5200.0, 6500.0]:
+		var sotto: int = 0
+		var fuori: int = 0
+		for i: int in 200:
+			var d: float = lerpf(2000.0, 60000.0, i / 199.0)
+			var mare: float = _mare_disegnato(quota, d)
+			for alto: float in [1.0, 40.0, 3776.0]:
+				var y: float = _terra_disegnata(quota, d, alto)
+				# contro il triangolo del mare, che sta sopra la curva vera, meno il margine con cui arretra lungo lo sguardo
+				sotto += 0 if y > mare else 1
+				var r: AABB = MagliaMare.riquadro_alzato(-1.0, alto + 2.0, Vector2(d - 1280.0, -640.0), 1280.0, Vector3(0.0, quota, 0.0))
+				fuori += 0 if y > r.position.y and y < r.end.y else 1
+		uguale(sotto, 0, "da %d m la terra sta sopra il mare fino a 60 km" % quota)
+		uguale(fuori, 0, "da %d m il riquadro contiene la terra alzata" % quota)
+
+
+## gemella di `terra_alzata()` in piega.gdshaderinc
+func _terra_disegnata(quota: float, d: float, alto: float) -> float:
+	if d < MagliaMare.MARE_PIEGA or quota < 100.0:
+		return alto
+	var su: float = MagliaMare.depressione_disegnata(quota, minf(d, MagliaMare.MARE_FINE)) - atan2(quota, d)
+	return quota - d * tan(atan2(quota - alto, d) + su)
+
+
+## la quota del mare disegnato a `d` metri: dritta fra due giri di vertici della gonna, poi arretrata lungo lo sguardo
+func _mare_disegnato(quota: float, d: float) -> float:
+	if d >= MagliaMare.MARE_FINE:
+		return -1e9
+	var giri: PackedFloat32Array = [8000.0]
+	while giri[-1] < MagliaMare.MARE_FINE:
+		giri.append(minf(MagliaMare.MARE_FINE, giri[-1] * MagliaMare.CRESCITA))
+	var y: float = 0.0
+	for i: int in giri.size() - 1:
+		if d >= giri[i] and d <= giri[i + 1]:
+			y = lerpf(MagliaMare.alzata(quota, giri[i]), MagliaMare.alzata(quota, giri[i + 1]), (d - giri[i]) / (giri[i + 1] - giri[i]))
+	# un punto arretrato del 2% sta dietro alla terra se, sulla stessa linea dello sguardo, la terra è più vicina
+	return y - (quota - y) * 0.02 * smoothstep(MagliaMare.MARE_PIEGA * 0.6, MagliaMare.MARE_PIEGA, d)
 
 
 func prova_il_bordo_del_mare_è_un_cerchio_in_ogni_profilo() -> void:
@@ -404,3 +449,40 @@ func prova_la_schiuma_da_vicino_sta_sulle_creste() -> void:
 	verifica(s.contains("schiumette(filo, s1.w)"), "stanno dove le onde medie si ripiegano")
 	var vicino: String = s.get_slice("vec4 t = textureGrad(schiuma_trama, p1 / LATO_SCHIUMETTE", 1).get_slice("\n\t}\n", 0)
 	verifica(vicino.contains("bianca *= mix(1.0,") and vicino.contains("presso_q);"), "la trama buca anche il bianco delle onde lunghe")
+
+
+## Risacca e frangenti: la trama della schiuma deve tenere i suoi filamenti a ogni distanza. Con una misura fissa (21 m) da
+## 150 m di quota restava la media sfocata, e la soglia la ritagliava in macchie bianche dal bordo netto
+func prova_la_schiuma_di_riva_resta_a_filamenti() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var cerca := RegEx.create_from_string("clamp\\(log2\\(pixel \\* ([0-9.]+) / lato\\), 0\\.0, ([0-9.]+)\\)")
+	var trovato: RegExMatch = cerca.search(testo)
+	verifica(trovato != null, "la misura della trama segue il pixel")
+	if trovato == null:
+		return
+	var trama: Image = (load("res://oceano/dati/schiuma.png") as Texture2D).get_image()
+	trama.decompress()
+	trama.convert(Image.FORMAT_RGBA8)
+	var livelli: Array[float] = []        # quanto sono staccati i filamenti dal fondo, a ogni livello di riduzione
+	while trama.get_width() >= 8:
+		livelli.append(_contrasto(trama))
+		trama.shrink_x2()
+	for pixel: float in [0.1, 0.2, 0.4, 0.6, 0.8]:
+		var misura: float = clampf(log(pixel * trovato.get_string(1).to_float() / 21.0) / log(2.0), 0.0, trovato.get_string(2).to_float())
+		var lato: float = 21.0 * pow(2.0, floorf(misura))
+		var livello: int = clampi(roundi(log(maxf(1.0, pixel * 512.0 / lato)) / log(2.0)), 0, livelli.size() - 1)
+		var resta: float = livelli[livello] / livelli[0]
+		nota("pixel di %.1f m: trama larga %d m, contrasto rimasto %d%%" % [pixel, int(lato), int(resta * 100.0)])
+		verifica(resta > 0.85, "pixel di %.1f m: i filamenti si vedono ancora (%d%%)" % [pixel, int(resta * 100.0)])
+
+
+func _contrasto(i: Image) -> float:
+	var somma: float = 0.0
+	var quadrati: float = 0.0
+	var punti: PackedByteArray = i.get_data()
+	var quanti: int = i.get_width() * i.get_height()
+	for k: int in quanti:
+		var v: float = punti[k * 4] / 255.0
+		somma += v
+		quadrati += v * v
+	return sqrt(maxf(quadrati / quanti - pow(somma / quanti, 2.0), 0.0))

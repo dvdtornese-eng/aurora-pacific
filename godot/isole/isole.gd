@@ -47,10 +47,10 @@ func imposta_mappa(id: String) -> void:
 		push_error("Isole: manca " + via)
 		return
 	mappa = JSON.parse_string(FileAccess.get_file_as_string(via))
-	var r: Array = mappa["rettangolo"]
-	var lati: Array = mappa["lati"]
-	_globale = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"],
-			FileAccess.get_file_as_bytes(MAPPE + String(mappa["file"])))
+	_globale = GrigliaQuote.di_mappa(mappa)
+	if _globale == null:
+		push_error("Isole: mancano le quote di " + id)
+		return
 	var cartella: String = DATI + id + "/"
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cartella + "isole.json"))
 	var alta: bool = mappa.get("tipo", "") == "alta"
@@ -111,6 +111,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_alto = TerrenoAlto.new()
 	_alto.prepara(_globale.x0, _globale.z0, _globale.nx * _globale.passo, int(info["albero"]["livelli"]),
 			GrigliaQuote.apri_gz(cartella + "albero.bin"), largo)
+	_alto.unita = info["albero"].get("unita", 0.1)
 	for nome: String in info["aree"]:
 		var a: Dictionary = info["aree"][nome]
 		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))

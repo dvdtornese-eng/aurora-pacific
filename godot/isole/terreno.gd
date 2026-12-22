@@ -19,7 +19,7 @@ class Strato:
 
 
 ## quante volte il proprio lato deve distare una piastrella per non essere spezzata
-const VICINANZA: Dictionary[StringName, float] = {&"ultra": 2.2, &"high": 1.5, &"medium": 1.3, &"low": 1.0, &"mobile": 1.05}
+const VICINANZA: Dictionary[StringName, float] = {&"ultra": 2.2, &"high": 1.5, &"medium": 1.3, &"low": 1.0, &"mobile": 1.05, &"web": 0.9}
 ## sotto questa quota la piastrella è tutta coperta dal mare
 const SCARTA := -1.2
 ## i riquadri dell'elenco «affiora» sono a questo livello (64 x 64)
@@ -51,7 +51,7 @@ func aggiungi_corona(g: GrigliaQuote, m: ShaderMaterial, affiora: Array) -> void
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_k = VICINANZA.get(p.come(), 1.8)
+	_k = VICINANZA.get(p.nome, VICINANZA[p.come()])
 	var telefono: bool = p.leggero()
 	for s: Strato in _strati:
 		var corona: bool = not s.occupati.is_empty()
@@ -80,6 +80,12 @@ func aggiorna(occhio: Vector3) -> void:
 	for chiave: Vector4i in volute:
 		if not _usate.has(chiave):
 			_usate[chiave] = _piastrella(chiave)
+	# da alta quota lo shader alza la terra lontana insieme al mare: il riquadro che decide se disegnarla la segue
+	for chiave: Vector4i in _usate:
+		var m: MeshInstance3D = _usate[chiave]
+		var r: AABB = MagliaMare.riquadro_alzato(-40.0, 20.0, Vector2(m.position.x, m.position.z), m.scale.x, occhio)
+		if not r.is_equal_approx(m.custom_aabb):
+			m.custom_aabb = r
 
 
 ## quante piastrelle e quanti triangoli ci sono adesso (serve alla prova)

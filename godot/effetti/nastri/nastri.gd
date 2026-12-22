@@ -37,6 +37,8 @@ const STILI: Array[Dictionary] = [
 		"sale": 0.5, "passo": 1.5, "tempo": 0.15, "strappo": 0.75, "grana": 2.5, "vento": 0.6, "onda": 0.3, "fuoco": 0.0, "capi": 0.0},
 	{"nome": &"brucia", "r0": 0.95, "r1": 7.6, "vita": 5.2, "op": 1.0, "da": Color("#2b2623"), "a": Color("#5a534e"),
 		"sale": 1.2, "passo": 8.0, "tempo": 0.2, "strappo": 0.72, "grana": 8.0, "vento": 0.8, "onda": 1.5, "fuoco": 0.55, "capi": 0.7},
+	{"nome": &"carburante", "r0": 0.25, "r1": 2.4, "vita": 5.5, "op": 0.95, "da": Color("#f4f7f8"), "a": Color("#d3d7d9"),
+		"sale": -0.4, "passo": 8.0, "tempo": 0.25, "strappo": 0.6, "grana": 6.0, "vento": 0.7, "onda": 0.45, "fuoco": 0.0, "capi": 0.0},
 ]
 
 const SEGMENTI_ALTI: int = 4096

@@ -193,8 +193,48 @@ func prova_piante_solo_dove_possono_stare() -> void:
 	nota("casuarine %d, scaevola %d, ciuffi %d, palme %d, blocchi %d" % Array(quante))
 
 
+## erba e sassi stanno a quadrati di più celle (un nodo costa quanto cento piante): pochi nodi, e ogni pianta al suo posto
+func prova_piante_in_pochi_nodi() -> void:
+	var tetti: Dictionary[String, int] = {"high": 1400, "mobile": 1300}
+	for profilo: String in tetti:
+		var piante := _monta(profilo).find_children("*", "PianteIsole", true, false)[0] as PianteIsole
+		var nodi: int = 0
+		for f: Node in piante.get_children():
+			nodi += 0 if f.is_queued_for_deletion() else 1
+		verifica(nodi < tetti[profilo], "%s: le piante di Midway stanno in %d nodi (tetto %d)" % [profilo, nodi, tetti[profilo]])
+		nota("Midway %s: piante in %d nodi" % [profilo, nodi])
+	# i posti dopo aver unito le celle (senza finestra il MultiMesh non restituisce i suoi dati: si guardano le righe)
+	var piante := _monta().find_children("*", "PianteIsole", true, false)[0] as PianteIsole
+	for specie: int in PianteIsole.CELLE_UNITE:
+		var vere: Dictionary[Vector2i, bool] = {}
+		var conta: PackedInt32Array = [0, 0, 0]
+		piante.ogni_pianta(func(s: int, p: Vector3, _scala: float) -> void:
+			if s == specie:
+				vere[Vector2i((Vector2(p.x, p.z) * 10.0).round())] = true
+				conta[0] += 1)
+		for g: Dictionary in piante._unisci(specie, PianteIsole.CELLE_UNITE[specie], 1.0):
+			var righe: PackedFloat32Array = g["righe"]
+			uguale(righe.size(), int(g["n"]) * 16, "righe quante le piante")
+			for i: int in int(g["n"]):
+				var p := Vector2(righe[i * 16 + 3], righe[i * 16 + 11]) + (Vector2(g["cx"], g["cz"]) + Vector2.ONE * 0.5) * piante._cella
+				conta[1] += 1
+				conta[2] += 1 if _vicina(vere, p) else 0
+		uguale(conta[1], conta[0], "specie %d: le piante ci sono tutte anche a quadrati" % specie)
+		uguale(conta[2], conta[0], "specie %d: ogni pianta è rimasta al suo posto" % specie)
+
+
+## c'è una pianta vera entro 20 cm? (le posizioni sono arrotondate a 10 cm)
+func _vicina(vere: Dictionary[Vector2i, bool], p: Vector2) -> bool:
+	var q := Vector2i((p * 10.0).round())
+	for x: int in [-1, 0, 1]:
+		for y: int in [-1, 0, 1]:
+			if vere.has(q + Vector2i(x, y)):
+				return true
+	return false
+
+
 func prova_origine_mobile_e_triangoli() -> void:
-	for profilo: String in ["high", "mobile"]:
+	for profilo: String in ["high", "mobile", "web"]:
 		var isole: Isole = _monta(profilo)
 		var terreno := isole.find_children("*", "TerrenoIsole", true, false)[0] as TerrenoIsole
 		var camera := Camera3D.new()
@@ -497,3 +537,41 @@ func prova_il_fondale_non_si_ripete() -> void:
 				peggio = Vector2(salto * 8.0, quanto)
 		verifica(peggio.y < 0.5, "x %d: il fondale si ripete ogni %d m (somiglianza %.2f)" % [x, peggio.x, peggio.y])
 	isole.queue_free()
+
+
+## il profilo «web» non era in nessuna tabella: nel browser dell'iPhone le isole giravano con le misure del Mac (420 ordini di
+## disegno guardando Midway dalla riva, contro 90). Ogni profilo deve avere la sua riga, e il telefono si riconosce con p.leggero()
+func prova_il_browser_usa_le_misure_del_telefono() -> void:
+	for f: String in DirAccess.get_files_at("res://profili/"):
+		if f.get_extension() != "tres":
+			continue
+		var nome := StringName(f.get_basename())
+		verifica(TerrenoIsole.VICINANZA.has(nome), "terreno: misure per «%s»" % nome)
+		verifica(TerrenoAlto.SCELTE.has(nome), "terreno alto: misure per «%s»" % nome)
+		verifica(VegetazioneAlta.SCELTE.has(nome), "vegetazione: misure per «%s»" % nome)
+	for cartella: String in ["cielo", "isole", "nuvole", "oceano"]:
+		for f: String in DirAccess.get_files_at("res://%s/" % cartella):
+			if f.get_extension() == "gd":
+				verifica(not FileAccess.get_file_as_string("res://%s/%s" % [cartella, f]).contains('renderer == &"mobile"'),
+						"%s/%s: il telefono si riconosce con p.leggero()" % [cartella, f])
+	var isole: Isole = _monta("web")
+	var lontani: int = 0
+	var alberi: int = 0
+	for n: Node in isole.find_children("*", "MultiMeshInstance3D", true, false):
+		var m := n as MultiMeshInstance3D
+		if (m.material_override as ShaderMaterial).get_shader_parameter(&"cartoncino"):
+			lontani += 1
+			alberi += m.multimesh.instance_count
+	uguale(lontani, 1, "gli alberi lontani sono un ordine solo")
+	verifica(alberi > 1000, "e ci sono tutti (%d)" % alberi)
+	isole.queue_free()
+
+
+## nel browser le quote arrivano col pacchetto della mappa: prima di allora il menu fa già una partita di prova per contare i mezzi, e
+## ogni aereo che chiedeva la quota del suolo leggeva fuori da un elenco vuoto
+func prova_senza_quote_e_mare_aperto() -> void:
+	verifica(GrigliaQuote.di_mappa({"file": "non-ancora-arrivata.bin"}) == null, "una mappa non ancora scaricata non dà una griglia vuota")
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mappe/midway.json"))
+	var una: GrigliaQuote = GrigliaQuote.di_mappa(m)
+	uguale(GrigliaQuote.di_mappa(m), una, "la seconda richiesta riceve la stessa griglia, non un'altra copia")
+	uguale(una.byte.size(), una.nx * una.nz * 2, "due byte per campione")

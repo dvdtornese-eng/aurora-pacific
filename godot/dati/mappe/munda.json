@@ -1,0 +1,210 @@
+{
+ "id": "munda",
+ "nome": "Munda e Rendova, Nuova Georgia, luglio 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -46080.0,
+  -51200.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 1900.0,
+ "file": "munda.bin",
+ "origine": {
+  "lat": -8.33,
+  "lon": 157.3
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "munda",
+   "tipo": "corallo",
+   "centro": [
+    -4100.0,
+    -220.0
+   ],
+   "direzione": [
+    0.98129,
+    -0.19252
+   ],
+   "lunghezza": 1430.0,
+   "larghezza": 46.0,
+   "quota": 4.5
+  }
+ ],
+ "punti": {
+  "munda": [
+   -4100.0,
+   4.5,
+   -220.0
+  ],
+  "kokengolo": [
+   -4250.0,
+   26.9,
+   -590.0
+  ],
+  "bibilo": [
+   -2750.0,
+   66.0,
+   -1300.0
+  ],
+  "bibilo_ovest": [
+   -3150.0,
+   69.1,
+   -1180.0
+  ],
+  "bibilo_est": [
+   -2350.0,
+   60.0,
+   -1480.0
+  ],
+  "lambeti": [
+   -1900.0,
+   13.0,
+   120.0
+  ],
+  "punta_munda": [
+   -5450.0,
+   3.7,
+   0.0
+  ],
+  "linee": [
+   -1150.0,
+   25.6,
+   -650.0
+  ],
+  "zanana": [
+   7000.0,
+   7.9,
+   -2090.0
+  ],
+  "rendova": [
+   4500.0,
+   24.8,
+   9500.0
+  ],
+  "porto_rendova": [
+   2700.0,
+   0.0,
+   8300.0
+  ],
+  "bairoko": [
+   -9300.0,
+   24.3,
+   -11800.0
+  ],
+  "kolombangara": [
+   -26400.0,
+   1574.2,
+   -37600.0
+  ],
+  "largo_munda": [
+   -6000.0,
+   0.0,
+   5500.0
+  ],
+  "arrivo_mare": [
+   -14000.0,
+   0.0,
+   12000.0
+  ],
+  "arrivo_nemici": [
+   -30000.0,
+   0.0,
+   -8000.0
+  ],
+  "uscita": [
+   -12000.0,
+   0.0,
+   6500.0
+  ]
+ },
+ "strade": {
+  "munda": [
+   [
+    -5400,
+    40
+   ],
+   [
+    -4900,
+    -200
+   ],
+   [
+    -4000,
+    -430
+   ],
+   [
+    -3200,
+    -380
+   ],
+   [
+    -2500,
+    -80
+   ],
+   [
+    -1700,
+    200
+   ],
+   [
+    -1000,
+    -200
+   ]
+  ],
+  "bibilo": [
+   [
+    -3300,
+    -420
+   ],
+   [
+    -3000,
+    -900
+   ],
+   [
+    -2750,
+    -1250
+   ],
+   [
+    -2350,
+    -1420
+   ],
+   [
+    -1500,
+    -1250
+   ]
+  ],
+  "bairoko": [
+   [
+    -3000,
+    -900
+   ],
+   [
+    -3600,
+    -2500
+   ],
+   [
+    -4600,
+    -5000
+   ],
+   [
+    -6500,
+    -8200
+   ],
+   [
+    -9000,
+    -11500
+   ]
+  ]
+ },
+ "da_verificare": [
+  "lunghezza della pista a fine luglio 1943 (1.000 m più un allungamento di circa 450)",
+  "forma e altezza di Kokengolo; quali siano le tre cime di Bibilo",
+  "posto delle linee americane il 25 luglio",
+  "piantagioni, sentieri e crateri disegnati a mano"
+ ]
+}

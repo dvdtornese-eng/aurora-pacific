@@ -6,6 +6,7 @@ render_mode unshaded, world_vertex_coords, cull_back;
 #include "res://comune/aria.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 #include "res://oceano/scie.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 uniform sampler2DArray pend0 : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray pend1 : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -56,20 +57,6 @@ const float LATO_MINUTE = 5.3;
 const float MINUTE_FORZA = 0.8;
 const float LATO_SCHIUMETTE = 9.0;      // m coperti dalla trama che sfrangia la schiuma vista da vicino
 
-// l'orizzonte vero: la gonna, oltre MARE_PIEGA, si alza piano fino a finire alla depressione sqrt(2 · quota / raggio)
-// della Terra tonda (2,1 gradi da 4.300 m). Gemella di MagliaMare.depressione_disegnata()
-const float RAGGIO_TERRA = 6360000.0;
-const float MARE_PIEGA = 16000.0;
-const float MARE_FINE = 52000.0;
-
-// x = depressione vera da cui si comincia ad alzare, y = di quanto si stringono le depressioni più piccole
-vec2 mare_piegato(float quota) {
-	float inizio = atan(quota, MARE_PIEGA);
-	float fine = atan(quota, MARE_FINE);
-	float meta = mix(fine, sqrt(2.0 * quota / RAGGIO_TERRA), smoothstep(100.0, 400.0, quota));
-	return vec2(inizio, (inizio - meta) / max(inizio - fine, 1e-6));
-}
-
 // quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
 float mare_coperto(float dist) {
 	return smoothstep(9000.0, 50000.0, dist);
@@ -109,22 +96,27 @@ void vertex() {
 		vec3 da = VERTEX - CAMERA_POSITION_WORLD;
 		float piano = length(da.xz);
 		float quota = CAMERA_POSITION_WORLD.y;
-		if (piano > MARE_PIEGA && quota > 100.0) {
+		if (piano > MARE_PIEGA && quota > QUOTA_PIEGA) {
 			vec2 piega = mare_piegato(quota);
 			float giu = piega.x - (piega.x - atan(quota, piano)) * piega.y;
 			VERTEX = CAMERA_POSITION_WORLD + vec3(da.x / piano * cos(giu), -sin(giu), da.z / piano * cos(giu)) * length(da);
 		}
 	}
-	// Con la profondità a 24 bit, da quota il mare e la terra bassa cadono nello stesso gradino e le isole vengono a
-	// righe. Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) di un margine che cresce col
-	// quadrato della distanza; la terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	// Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) per due motivi: con la profondità a 24 bit,
+	// da quota, mare e terra bassa cadono nello stesso gradino e le isole vengono a righe (margine che cresce col quadrato
+	// della distanza); e sulla gonna piegata i triangoli, lunghi chilometri, passano decine di metri sopra la curva vera e
+	// coprirebbero le pianure. La terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
+	float z = length(lungo);
+	float dietro = 0.0;
 	if (passi_profondita > 0.0) {
 		vec4 vicino_cam = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
-		vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
-		float z = length(lungo);
-		float dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
-		VERTEX += lungo * (dietro / z);
+		dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
 	}
+	if (!morfa && CAMERA_POSITION_WORLD.y > QUOTA_PIEGA) {
+		dietro = max(dietro, z * 0.02 * smoothstep(MARE_PIEGA * 0.6, MARE_PIEGA, z));
+	}
+	VERTEX += lungo * (dietro / max(z, 0.001));
 }
 
 // pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata
@@ -185,21 +177,28 @@ float merletto(vec2 uv, float quanta, float impronta_uv) {
 	return mix(m, quanta, smoothstep(0.06, 0.30, impronta_uv)) * smoothstep(0.0, 0.06, quanta);
 }
 
-// schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media
-float velo_schiuma(vec2 uv, vec2 dx, vec2 dy, float q, float lontano) {
-	vec4 t = textureGrad(schiuma_trama, uv, dx, dy);
-	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.45 + 0.5, 0.0, 1.0);
-	float morbido = leggero ? 0.08 : 0.0;     // l'immagine a scala ridotta vuole bordi più larghi
-	float velata = smoothstep(0.90 - q - morbido, 1.14 - q + morbido, filo) * smoothstep(0.0, 0.15, q) * mix(0.45, 0.95, q);
-	float piena = smoothstep(0.74, 1.08, q) * (0.28 + 0.72 * filo);
-	return mix(max(velata, piena), q * (0.20 + 0.55 * q), lontano);
+// schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media. `m` sono metri.
+// La trama si allarga con il pixel (due misure vicine sfumate fra loro): a misura fissa da 150 m di quota i filamenti
+// sparivano nella media e restavano macchie dal bordo netto, come carta ritagliata
+float velo_schiuma(vec2 m, vec2 dx, vec2 dy, float lato, float q, float pixel, float lontano) {
+	float misura = clamp(log2(pixel * 230.0 / lato), 0.0, 2.0);
+	float a = lato * exp2(floor(misura));
+	vec4 t = mix(textureGrad(schiuma_trama, m / a, dx / a, dy / a),
+			textureGrad(schiuma_trama, m / (a * 2.0) + 0.37, dx / (a * 2.0), dy / (a * 2.0)), fract(misura));
+	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.25 + 0.5, 0.0, 1.0);
+	// velo largo e trasparente, filamenti più bianchi sopra, piena solo dove l'onda si è appena rotta
+	float velata = smoothstep(0.90 - q, 1.50 - q, filo) * mix(0.60, 0.95, q);
+	float piena = smoothstep(0.70, 1.05, q) * (0.30 + 0.70 * filo);
+	// al quadrato: la schiuma al sole è molto più chiara dell'acqua, e anche mezza trasparente uscirebbe bianca piatta
+	float copre = max(velata, piena) * smoothstep(0.0, 0.2, q);
+	return mix(copre * copre, q * (0.20 + 0.55 * q), lontano);
 }
 
 void fragment() {
 	vec3 camera = CAMERA_POSITION_WORLD;
 	vec3 punto = v_mondo;
 	vec2 piano = v_piano;
-	if (!morfa && camera.y > 100.0) {
+	if (!morfa && camera.y > QUOTA_PIEGA) {
 		// sulla gonna alzata il punto del mare piatto si ricava dallo sguardo (la piega al contrario)
 		vec3 sguardo = normalize((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - camera);
 		float giu = asin(clamp(-sguardo.y, -1.0, 1.0));
@@ -487,8 +486,7 @@ void fragment() {
 					* smoothstep(0.56, 0.80, rompe.z * 0.5 + medio.g * 0.5) * 0.62;
 			float q_r = clamp(zona * max(prima_fila * 1.45, seconda), 0.0, 0.96);
 			if (q_r > 0.001) {
-				vec2 ub = (p + fuori * onde.x * 6.0) / 29.0;
-				bianca = max(bianca, velo_schiuma(ub, dpx / 29.0, dpy / 29.0, q_r, lontano));
+				bianca = max(bianca, velo_schiuma(p + fuori * onde.x * 6.0, dpx, dpy, 29.0, q_r, impronta, lontano));
 			}
 		}
 	}
@@ -506,8 +504,7 @@ void fragment() {
 		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
-			vec2 uc = p / 21.0 + vec2(0.0, fase * 0.12);
-			bianca = max(bianca, velo_schiuma(uc, dpx / 21.0, dpy / 21.0, q_c, lontano));
+			bianca = max(bianca, velo_schiuma(p + vec2(0.0, fase * 2.5), dpx, dpy, 21.0, q_c, impronta, lontano));
 		}
 		// l'orlo dell'acqua resta una riga continua, sfrangiata
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
