@@ -349,7 +349,7 @@
    "nota": "portello interno del vano: chiuso copre il vano dipinto",
    "colore": "#7D8489",
    "ruvido": 0.6,
-   "vernice": true,
+   "vernice": false,
    "nodo": "Portello",
    "lati": "dx",
    "facce": [
@@ -814,6 +814,16 @@
  "fodera": [
   {
    "gruppo": "fusoliera",
+   "nota": "fianchi accanto alla cabina: sotto il binario del tettuccio si vedeva il cielo",
+   "scatola": [[0, 0.75], [-0.55, 0.98], [0.15, 2.6]],
+   "colore": "#3A4230",
+   "ruvido": 0.8,
+   "dentro": 0.012,
+   "fino_a": ["telai"],
+   "salto": 0.08
+  },
+  {
+   "gruppo": "fusoliera",
    "scatola": [
     [
      0,
@@ -881,7 +891,7 @@
   "equilibratore": 2000,
   "alettoni": 2000,
   "flap": 2000,
-  "elica": 4600,
+  "elica": 4200,
   "motore": 2600,
   "scarichi": 900,
   "telai": 1700,
@@ -1355,20 +1365,20 @@
     "misura": 1,
     "punti": [
      [
-      -0.29,
-      -0.4
+      -0.25,
+      -0.36
      ],
      [
-      0.29,
-      -0.4
+      0.25,
+      -0.36
      ],
      [
-      0.29,
-      0.4
+      0.25,
+      0.36
      ],
      [
-      -0.29,
-      0.4
+      -0.25,
+      0.36
      ]
     ],
     "colore": "#23281C",
@@ -1405,7 +1415,7 @@
  },
  "usura": {
   "metallo": "#8E918F",
-  "scaglie": 0.5,
+  "scaglie": 0.2,
   "metallico": 0.5,
   "fumo": [
    {

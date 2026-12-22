@@ -787,7 +787,7 @@
  },
  "triangoli": {
   "fusoliera": 10100,
-  "ali": 9000,
+  "ali": 8850,
   "raccordi": 1200,
   "radiatore": 2200,
   "coda": 2600,
@@ -865,6 +865,7 @@
   }
  ],
  "fodera": [
+  {"gruppo": "cabina", "nota": "il rovescio del cruscotto: senza, sotto il pannello si vedeva il cielo", "scatola": [[0, 0.45], [-0.35, 0.3], [-0.3, 0.1]], "colore": "#1C211A", "ruvido": 0.85, "dentro": 0.004},
   {
    "gruppo": "fusoliera",
    "scatola": [
