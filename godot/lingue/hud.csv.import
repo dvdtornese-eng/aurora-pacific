@@ -13,7 +13,7 @@ dest_files=["res://lingue/hud.en.translation", "res://lingue/hud.it.translation"
 
 [params]
 
-compress=1
+compress=0
 delimiter=0
 unescape_keys=false
 unescape_translations=true

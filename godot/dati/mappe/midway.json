@@ -1,0 +1,334 @@
+{
+ "id": "midway",
+ "nome": "Atollo di Midway, 4 giugno 1942",
+ "nota": "metri; x est, z sud (nord = -z). midway.bin: interi a 16 bit senza segno, byte basso prima, righe da nord a sud; il campione (i, j) sta in x0 + (i + 0.5) * passo, z0 + (j + 0.5) * passo; quota = quota_min + v / 65535 * (quota_max - quota_min). Fuori dal rettangolo vale quota_min. Piste: rettangoli (centro x z, direzione).",
+ "origine_geografica": {
+  "lat": 28.2075,
+  "lon": -177.35
+ },
+ "rettangolo": [
+  -7300.0,
+  -9500.0,
+  12800.0,
+  12800.0
+ ],
+ "passo": 8.0,
+ "lati": [
+  1600,
+  1600
+ ],
+ "quota_min": -60.0,
+ "quota_max": 20.0,
+ "file": "midway.bin",
+ "piste": [
+  {
+   "nome": "sud",
+   "centro": [
+    1872.0,
+    75.0
+   ],
+   "direzione": [
+    0.9982,
+    -0.06001
+   ],
+   "lunghezza": 1615.0,
+   "larghezza": 91.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "nordovest",
+   "centro": [
+    1560.9,
+    -404.5
+   ],
+   "direzione": [
+    0.77092,
+    -0.63693
+   ],
+   "lunghezza": 1372.0,
+   "larghezza": 91.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "est",
+   "centro": [
+    2347.8,
+    -399.4
+   ],
+   "direzione": [
+    0.37001,
+    0.92903
+   ],
+   "lunghezza": 990.0,
+   "larghezza": 91.0,
+   "quota": 3.0
+  }
+ ],
+ "punti": {
+  "hangar": [
+   -2513.0,
+   3.0,
+   179.0
+  ],
+  "serbatoi": [
+   -3169.0,
+   3.0,
+   973.0
+  ],
+  "deposito": [
+   -3402.0,
+   3.0,
+   -171.0
+  ],
+  "centrale": [
+   2200.0,
+   2.7,
+   -250.0
+  ],
+  "mensa": [
+   2050.0,
+   2.73,
+   -700.0
+  ],
+  "comando": [
+   1850.0,
+   2.7,
+   -400.0
+  ],
+  "piazzale": [
+   -2324.5,
+   2.0,
+   472.9
+  ],
+  "scivolo": [
+   -2298.6,
+   2.0,
+   513.3
+  ],
+  "scivolo_acqua": [
+   -2255.4,
+   -1.6,
+   580.6
+  ],
+  "collina": [
+   -2900.0,
+   12.28,
+   -430.0
+  ]
+ },
+ "strade": [
+  [
+   [
+    -2513,
+    179
+   ],
+   [
+    -2700,
+    400
+   ],
+   [
+    -2950,
+    720
+   ],
+   [
+    -3169,
+    973
+   ]
+  ],
+  [
+   [
+    -2513,
+    179
+   ],
+   [
+    -2850,
+    60
+   ],
+   [
+    -3150,
+    -130
+   ],
+   [
+    -3402,
+    -171
+   ]
+  ],
+  [
+   [
+    -2513,
+    179
+   ],
+   [
+    -2150,
+    90
+   ],
+   [
+    -1750,
+    -130
+   ],
+   [
+    -1620,
+    -460
+   ],
+   [
+    -2000,
+    -700
+   ],
+   [
+    -2560,
+    -730
+   ],
+   [
+    -3100,
+    -520
+   ],
+   [
+    -3402,
+    -171
+   ],
+   [
+    -3460,
+    380
+   ],
+   [
+    -3169,
+    973
+   ]
+  ],
+  [
+   [
+    -2850,
+    60
+   ],
+   [
+    -2900,
+    -250
+   ],
+   [
+    -2900,
+    -430
+   ]
+  ],
+  [
+   [
+    1850,
+    -400
+   ],
+   [
+    1960,
+    -550
+   ],
+   [
+    2050,
+    -700
+   ]
+  ],
+  [
+   [
+    2050,
+    -700
+   ],
+   [
+    2150,
+    -470
+   ],
+   [
+    2200,
+    -250
+   ]
+  ],
+  [
+   [
+    2200,
+    -250
+   ],
+   [
+    2010,
+    -330
+   ],
+   [
+    1850,
+    -400
+   ]
+  ],
+  [
+   [
+    1850,
+    -400
+   ],
+   [
+    1760,
+    -200
+   ],
+   [
+    1690,
+    30
+   ]
+  ],
+  [
+   [
+    2200,
+    -250
+   ],
+   [
+    2330,
+    -300
+   ],
+   [
+    2385,
+    -330
+   ]
+  ]
+ ],
+ "piazzale": {
+  "centro": [
+   -2324.5,
+   472.9
+  ],
+  "direzione": [
+   0.842,
+   -0.54
+  ],
+  "lunghezza": 240.0,
+  "larghezza": 124.0
+ },
+ "barriera": {
+  "centro": [
+   -900.0,
+   -3200.0
+  ],
+  "raggio": 5300.0
+ },
+ "canale": {
+  "punti": [
+   [
+    -640,
+    3000
+   ],
+   [
+    -620,
+    1500
+   ],
+   [
+    -650,
+    200
+   ],
+   [
+    -730,
+    -800
+   ],
+   [
+    -900,
+    -1500
+   ]
+  ],
+  "larghezza": 91.0,
+  "quota": -9.0
+ },
+ "da_verificare": [
+  "contorni del 1942 di Sand Island",
+  "orientamento e posizione delle tre piste",
+  "profondità di laguna, corona e scarpata",
+  "tracciato di strade, piazzole e piazzale"
+ ]
+}

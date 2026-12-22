@@ -104,7 +104,7 @@ function rossi(g, attesi) {
 // una sagoma finta nelle prove va bene, se l'esportazione le lascia fuori
 const buono = giro('sano', {
   'prove/sagoma.gd': 'extends Node\n\nfunc f() -> BoxMesh:\n\treturn BoxMesh.new()\n',
-  'export_presets.cfg': '[preset.0]\n\nname="Mac"\nplatform="macOS"\ninclude_filter="*.json"\nexclude_filter="prove/*, uscite/*"\n',
+  'export_presets.cfg': '[preset.0]\n\nname="Linux"\nplatform="Linux"\nexport_filter="all_resources"\ninclude_filter="*.json"\nexclude_filter="prove/*, uscite/*"\nexport_path=""\n\n[preset.0.options]\n\nbinary_format/architecture="x86_64"\n',
 });
 controllo(buono.codice === 0 && buono.rapporto.esito === 'verde', 'progetto sano: verde', buono.testo);
 controllo(buono.rapporto.righe.every((r) => r.esito === 'verde'), 'progetto sano: tutte le righe verificate e verdi', buono.testo);

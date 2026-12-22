@@ -1,15 +1,40 @@
 class_name MondoSim
 extends RefCounted
-## Ciò che il nucleo sa del mondo. Nella prova è mare piatto; nel gioco lo realizza chi fa isole e meteo.
+## Ciò che il nucleo sa del mondo: vento, sole e quote del terreno, lette dagli stessi file che disegna isole/ (CONTRATTI, 6).
+## Finché nessuno chiama apri() è mare piatto.
+
+const MAPPE: String = "res://dati/mappe/%s.%s"
 
 var vento: Vector3 = Vector3.ZERO
 ## direzione VERSO il sole, versore; (0,0,0) = di notte
 var sole: Vector3 = Vector3(0.5, 0.6, 0.62)
+var mappa: Dictionary = {}          ## il json della mappa (piste, punti, strade); vuoto = mare aperto
+
+var _terra: GrigliaQuote = null
+
+
+static func leggi_mappa(id: String) -> Dictionary:
+	var via: String = MAPPE % [id, "json"]
+	if not FileAccess.file_exists(via):
+		return {}
+	return JSON.parse_string(FileAccess.get_file_as_string(via))
+
+
+## carica il terreno di un teatro. Un nome senza mappa («mare») vuol dire mare aperto
+func apri(id: String) -> void:
+	mappa = leggi_mappa(id)
+	_terra = null
+	if mappa.is_empty():
+		return
+	var r: Array = mappa["rettangolo"]
+	var lati: Array = mappa["lati"]
+	_terra = GrigliaQuote.new(r[0], r[1], mappa["passo"], int(lati[0]), int(lati[1]), mappa["quota_min"], mappa["quota_max"],
+			FileAccess.get_file_as_bytes(MAPPE % [id, "bin"]))
 
 
 ## quota del terreno o del mare in un punto, m
-func quota_suolo(_x: float, _z: float) -> float:
-	return 0.0
+func quota_suolo(x: float, z: float) -> float:
+	return maxf(_terra.quota(x, z), 0.0) if _terra != null else 0.0
 
 
 ## densità dell'aria rispetto al livello del mare (atmosfera standard, troposfera): 1 a quota 0, 0,74 a 3000 m

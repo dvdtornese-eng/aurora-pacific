@@ -53,7 +53,7 @@
   },
   "op3-m1_debriefing_vittoria": {
    "chi": "pilota-usa",
-   "dove": "Debriefing di op3-m1: i fatti di campagna.json, detti la sera del 4 giugno 1942",
+   "testo": "op3-m1.debriefing.vittoria",
    "voci": {"en": "am_michael", "it": "im_nicola"},
    "frasi": [
     {"en": "Good work up there. You broke up their attack.",
@@ -95,7 +95,7 @@
   },
   "op3-m1_debriefing_sconfitta": {
    "chi": "pilota-usa",
-   "dove": "Debriefing di op3-m1: i fatti di campagna.json, detti la sera del 4 giugno 1942",
+   "testo": "op3-m1.debriefing.sconfitta",
    "voci": {"en": "am_michael", "it": "im_nicola"},
    "frasi": [
     {"en": "The bombers got through, and the base paid for it.",
@@ -1863,16 +1863,16 @@
    "testo": "op3-m3.radio.fuori",
    "chi": "mitragliere",
    "voci": {"en": "am_adam"},
-   "velocita": 0.8,
+   "velocita": 0.85,
    "volume": 1,
    "frasi": [
-    {"en": "Bomb's gone! Pull!",
-     "it": "Bomba fuori! Tira!",
-     "es": "¡Bomba fuera! ¡Tira!",
-     "fr": "Bombe larguée ! Redresse !",
-     "de": "Bombe ist raus! Hochziehen!",
-     "ja": "投下した！引け！",
-     "pt": "Bomba solta! Suba!"}
+    {"en": "Bomb's gone! Pull up now!",
+     "it": "Bomba fuori! Tira su!",
+     "es": "¡Bomba fuera! ¡Tira ya!",
+     "fr": "Bombe larguée ! Redresse, maintenant !",
+     "de": "Bombe ist raus! Jetzt hochziehen!",
+     "ja": "投下した！引き起こせ、今だ！",
+     "pt": "Bomba solta! Suba agora!"}
    ]
   },
   "op3-m3_radio_presa": {

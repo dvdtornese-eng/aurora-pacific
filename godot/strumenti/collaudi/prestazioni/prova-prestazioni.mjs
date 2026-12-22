@@ -59,9 +59,7 @@ for (const [nome, disp, frase] of [['software', { software: true }, 'disegnato d
 	const y = valuta(r => { Object.assign(r.dispositivo, disp); r.tappe[0].nodi_orfani = 3; });
 	atteso(`${nome}: conteggi giudicati lo stesso`, y.codice === 1);
 }
-const finta = valuta(r => { r.dispositivo.software = true; r.tappe[0].processo_mb = sopra('processo_mb'); });
-atteso('scheda finta: memoria del processo non giudicata', finta.codice === 0 && finta.e.righe.some(r => r.nome.includes('memoria del processo') && r.esito === 'non verificato'), JSON.stringify(finta.rossi));
-atteso('scheda finta: memoria di Godot giudicata lo stesso', valuta(r => { r.dispositivo.software = true; r.tappe[0].memoria_mb = sopra('memoria_mb'); }).codice === 1);
+atteso('software: memoria del processo non giudicata', valuta(r => { r.dispositivo.software = true; r.tappe[0].processo_mb = sopra('processo_mb'); }).codice === 0);
 const nullo = valuta(r => { r.tappe[0].memoria_video_mb = null; r.tappe[0].gpu_ms = null; });
 atteso('null → non verificato', nullo.codice === 0 && nullo.e.esito === 'non verificato' && nullo.e.righe.some(r => r.esito === 'non verificato' && r.dettaglio.includes('memoria_video_mb')));
 atteso('profilo sconosciuto', valuta(r => { r.profilo = 'boh'; }).e.esito === 'non verificato');

@@ -11,6 +11,7 @@ const SILURO = 17;                      // m/s, 33 nodi: scelta di gioco vicina 
 const PICCHIATA = 118;                  // m/s, scelta di gioco come nel Coordinatore
 const SALITA = 28;                      // m/s, quanto in fretta cambia quota un aereo finto
 const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell'operazione 3)
+const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
 const primaDiPicchiare = (da, a) => (da - a) / Math.tan(RIPIDA);   // metri sul piano che servono per scendere fin lì
 export const durataBattuta = t => 0.6 + t.trim().split(/\s+/).length / 2.7;   // secondi: parlato radio svelto
@@ -81,7 +82,7 @@ export function gioca(m, testi, chi, lingua = 'en') {
     const prima = s.in_piedi(b);
     (navi.get(b) ?? bersagli.get(b)).colpi++;
     if (navi.has(b)) { evento('NAVE_COLPITA', b, da); nota({ che: 'nave colpita', chi: b, da }); }
-    if (prima && !s.in_piedi(b)) nota({ che: 'bersaglio perso', chi: b });
+    if (prima && !s.in_piedi(b)) { if (navi.has(b)) evento('NAVE_AFFONDA', b, da); nota({ che: 'bersaglio perso', chi: b }); }
   }
   const azione = (a, giro) => {
     if (a.tipo === 'radio') { if (a.da && !vivo(a.da)) return; const k = lista(a.battuta)[giro % lista(a.battuta).length]; radio.push({ t, chiave: k, urgente: !!a.urgente, dura: durataBattuta(testi.testi[k][lingua]) }); nota({ che: 'radio', chi: k }); }
@@ -161,6 +162,10 @@ export function gioca(m, testi, chi, lingua = 'en') {
       const passo = Math.min(d, PICCHIATA * Math.cos(RIPIDA) * DT), [a, b] = versoDi(io.rotta);
       io.p = [io.p[0] + a * passo, io.p[1] - giu * DT, io.p[2] + b * passo];
       if (io.p[1] <= x.sgancio_m) { lascia(x, cadutaBomba(io.p[1], giu)); avanti(); } }
+    else if (x.fai === 'mitraglia') {   // passate con le armi di bordo su una nave: arriva, tira una raffica, si allontana, torna
+      const n = luogoFisso(x.su); muovi(io, [n[0], x.quota ?? 120, n.at(-1)], v);
+      if (piano(io.p, n) < 350) io.prossimo ??= { t, passate: 0 };
+      if (io.prossimo && t >= io.prossimo.t) { for (let k = 0; k < A_SEGNO; k++) evento('COLPO_NAVE', x.su, 'giocatore'); nota({ che: 'il giocatore mitraglia', chi: x.su }); io.prossimo.t = t + (G.ogni ?? 18); if (++io.prossimo.passate >= x.passate) avanti(); } }
     else if (x.fai === 'caccia') {
       const preda = x.gruppi.map(k => gruppi.get(k)).find(g => g.in_volo && s.attivi(g.id) > 0);
       if (!preda) { if (x.poi_avanti) avanti(); return; }
@@ -227,6 +232,9 @@ export function verifica(m, testi, scheda) {
   for (const i of m.inneschi) if (!scattano.has(i.id)) no(`l'innesco «${i.id}» non scatta mai`);
   const sentite = new Set(partite.flatMap(p => p.radio.filter(r => !r.persa).map(r => r.chiave)));
   for (const k of new Set(partite.flatMap(p => p.radio.map(r => r.chiave)))) if (!sentite.has(k)) no(`la battuta ${k} non si sente mai: arriva sempre tardi`);
+  for (const o of m.obiettivi) if (!partite.some(p => p.obiettivi[o.id] === 'riuscito')) no(`l'obiettivo «${o.id}» non riesce a nessuno`);
+  for (const p of partite) for (const [domanda, risposte] of Object.entries(COPIONI[m.id].risposte ?? {}))   // chi fa una domanda alla radio riceve sempre una risposta, e una sola
+    if (!p.mai.includes(domanda) && risposte.filter(r => !p.mai.includes(r)).length !== 1) no(`${p.chi}: a «${domanda}» non risponde una sola voce`);
   for (const p of partite) {
     const persa = p.storia.find(x => x.che === 'esito' && x.chi === 'sconfitta');
     if (persa && p.ripresa >= persa.t) no(`${p.chi}: il punto di ripresa salva una partita già persa`);

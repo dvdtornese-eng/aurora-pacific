@@ -19,14 +19,7 @@ static func punto(vista: Viewport) -> float:
 static func margini() -> Vector4:
 	if sicura_finta.x >= 0.0:
 		return sicura_finta
-	if not OS.has_feature("mobile"):
-		return Vector4.ZERO
-	var sicura: Rect2i = DisplayServer.get_display_safe_area()
-	var schermo: Vector2i = DisplayServer.screen_get_size()
-	if sicura.size.x <= 0 or sicura.size.y <= 0:
-		return Vector4.ZERO
-	var k: float = maxf(1.0, DisplayServer.screen_get_scale())
-	return Vector4(sicura.position.x, sicura.position.y, schermo.x - sicura.end.x, schermo.y - sicura.end.y).maxf(0.0) / k
+	return Schermo.margini((Engine.get_main_loop() as SceneTree).root) / maxf(1.0, DisplayServer.screen_get_scale())
 
 
 ## il rettangolo in cui si possono mettere scritte e pulsanti, in unità dell'interfaccia

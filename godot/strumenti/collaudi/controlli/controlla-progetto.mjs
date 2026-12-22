@@ -142,7 +142,8 @@ for (const f of visto) {
 
 // Godot mette nell'app solo ciò che riconosce come risorsa: gli altri file letti dagli script vanno nominati nel filtro di esportazione.
 // Nell'editor funziona tutto lo stesso, il difetto si vede solo nell'app (22/12: le nuvole su Windows e Mac).
-const RISORSE_NOTE = new Set(['gd', 'tscn', 'scn', 'tres', 'res', 'gdshader', 'gdshaderinc', 'translation', 'material', 'mesh', 'gdextension']);
+const RISORSE_NOTE = new Set(['gd', 'tscn', 'scn', 'tres', 'res', 'gdshader', 'gdshaderinc', 'translation', 'material', 'mesh', 'gdextension',
+  'wav', 'ogg', 'mp3', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'hdr', 'exr', 'glb', 'gltf', 'ttf', 'otf', 'woff', 'woff2', 'csv']);   // questi li importa Godot
 const modelli = file.includes('export_presets.cfg') ? leggi('export_presets.cfg') : '';
 const filtri = [...modelli.matchAll(/^include_filter="(.*)"$/gm)].map((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean)
   .map((x) => new RegExp(`(^|/)${x.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)));
@@ -366,7 +367,11 @@ if (prova.status !== 0) {
 }
 if (!prova.stdout.startsWith(attesa)) difetto('progetto Godot', `il Godot usato è ${prova.stdout.trim()}, atteso ${attesa}`);
 
-const imp = esegui(['--import']);
+let imp = esegui(['--import']);
+if (imp.r.signal || imp.r.status > 128) {        // a volte Godot 4.8 cade mentre importa in parallelo (22/12, SIGABRT su un cambio di lingua): si riprova una volta
+  console.log(`  Godot è caduto mentre importava (${imp.r.signal ?? imp.r.status}): secondo giro`);
+  imp = esegui(['--import']);
+}
 conta('importazione');
 if (imp.r.status !== 0) difetto('importazione', imp.r.error ? `Godot interrotto: ${imp.r.error.code}` : `Godot è uscito con ${imp.r.status ?? imp.r.signal}`);
 for (const e of errori(imp.righe).filter((x) => x.tipo)) difetto('importazione', `${e.testo}${e.dove ? ` (${e.dove})` : ''}`);

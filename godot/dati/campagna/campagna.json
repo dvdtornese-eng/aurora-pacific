@@ -295,6 +295,34 @@
      "ente": "Wikipedia",
      "url": "https://en.wikipedia.org/wiki/Kenneth_M._Taylor",
      "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "The Defense of Wake, cap. 2",
+     "ente": "US Marine Corps, su ibiblio HyperWar",
+     "url": "https://ibiblio.org/hyperwar/USMC/Wake/USMC-M-Wake-2.html",
+     "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "The Defense of Wake, appendice VII: terreno e fondali",
+     "ente": "US Marine Corps, su ibiblio HyperWar",
+     "url": "https://ibiblio.org/hyperwar/USMC/Wake/USMC-M-Wake-VII.html",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "Japanese destroyer Kisaragi, 1925 (solo indice)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kisaragi_(1925)",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Wake Island Airfield (solo indice)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Wake_Island_Airfield",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -307,7 +335,8 @@
     "Meteo di Wake (8 e 11 dicembre) e di Clark: scelte di gioco finché non c'è una fonte.",
     "Tipo di caccia giapponese a Roi (jfight usato come controfigura).",
     "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M).",
-    "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero)."
+    "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero).",
+    "op1-m2: forma dell'atollo e posto della spiaggia dove scese Elrod; vento e nubi dell'11 dicembre (le fonti dicono solo mare grosso e vento forte la sera prima); dove stavano i fusti sul Kongo Maru e i siluri sul Tenryu."
    ],
    "discordanze": [
     "Caccia decollati a Pearl Harbor: af.mil dice sei aerei; il museo dell'Esercito (F18) parla di cinque piloti; il museo USAF racconta quattro P-36 decollati da Wheeler, che sommati ai soli Welch e Taylor e al pilota di Bellows superano sei. army.mil riporta 25 missioni di volo dell'Army nella giornata. I numeri non vanno detti in gioco.",
@@ -460,77 +489,102 @@
      "titolo_it": "Wake non si arrende",
      "titolo_en": "WAKE HOLDS OUT",
      "data": "1941-12-11",
-     "ora": "dopo le 06:10 locali (i Wildcat erano decollati alle 05:15-05:20 e aspettavano in quota)",
+     "ora": "verso le 07:00 locali (i Wildcat erano decollati fra le 05:15 e le 05:20; il Kisaragi esplose alle 07:31)",
      "luogo": "Atollo di Wake e mare a sud-ovest",
      "tipo": "attacco_navi",
      "tipo2": null,
      "aereo": "f4f",
      "reparto": "VMF-211, US Marine Corps (pilota immaginario aggregato)",
      "carico": "bombe",
-     "gesto_unico": "Inseguire navi in fuga con un caccia e bombe piccole, prima che escano dalla zona.",
+     "gesto_unico": "Attaccare navi con bombe troppo piccole per affondarle: mirare a quello che brucia, poi finire il lavoro con le mitragliatrici.",
      "storicita": "ispirata",
-     "briefing_it": "La flotta nemica ha provato a sbarcare e i nostri cannoni l'hanno respinta. Ora si ritira. Abbiamo quattro caccia buoni e poche bombe da cento libbre. Seguila, colpisci le navi e torna: quegli aerei sono tutta l'aviazione che Wake possiede. Non sprecarli.",
-     "obiettivo": "Metti a segno almeno due bombe sulle navi in ritirata prima che escano dalla zona",
+     "briefing_it": "Hanno provato a sbarcare e i nostri cannoni li hanno respinti. Adesso scappano. Abbiamo due bombe da cento libbre a testa: non bucano una corazza, quindi mira a quello che brucia. Il trasporto ha fusti di benzina sul ponte. Finite le bombe, usa le mitragliatrici. E riporta indietro l'aereo: non ce ne sono altri.",
+     "obiettivo": "Incendia il trasporto prima che sia troppo lontano",
      "stelle": [
-      "Mettere a segno 3 bombe su navi diverse",
-      "Finire con almeno il 60% di salute"
+      "Metti fuori uso i siluri sul ponte dell'incrociatore",
+      "Porta Due fino alla spiaggia e chiudi con almeno metà della corazza"
      ],
      "svolgimento": [
-      "0:00 in volo sopra l'atollo all'alba",
-      "1:00 avvistamento delle navi",
-      "2:00 primo passaggio con bombe e mitragliatrici",
-      "4:00 checkpoint: la radio annuncia l'esplosione di un cacciatorpediniere",
-      "5:00 ultimo passaggio sul trasporto",
-      "7:00 sganciamento verso Wake"
+      "0:00 a 3.660 metri sopra l'atollo: sotto, un cacciatorpediniere esplode sotto i cannoni della costa",
+      "0:16 le navi sono fuori tiro dei cannoni: giù, due bombe piccole a testa",
+      "0:58 dentro la contraerea, senza un solo caccia nemico in cielo",
+      "1:40 il trasporto brucia (primo punto di ripresa); finite le bombe si continua con le mitragliatrici",
+      "1:52 il Due colpisce un cacciatorpediniere; gli altri tornano sull'isola a caricare altre bombe",
+      "2:30 il cacciatorpediniere rimasto indietro salta in aria da solo, davanti al muso",
+      "2:45 punto di ripresa: il Due ha il vetro pieno d'olio, bisogna volare piano davanti a lui",
+      "4:25 il Due scende sui sassi della spiaggia sud"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
-       "se": "la contraerea colpisce il motore di un gregario",
-       "allora": "la radio chiede di scortarlo verso la spiaggia"
+       "se": "se finiscono le bombe e il trasporto non brucia",
+       "allora": "si incendiano i fusti con le mitragliatrici, passata dopo passata, prima che la nave sia troppo lontana"
       },
       {
-       "se": "il trasporto è già in fiamme",
-       "allora": "il bersaglio passa all'incrociatore leggero"
+       "se": "se il cacciatorpediniere colpito dal Due resta indietro",
+       "allora": "la radio chiede di finirlo, ma salta in aria prima che qualcuno sganci"
+      },
+      {
+       "se": "se il Due ha l'olio sul vetro e non vede",
+       "allora": "gli si vola davanti, piano, fino alla spiaggia; se lo si perde si butta con il paracadute"
       }
      ],
-     "durata_min": 8,
-     "meteo": "alba, cielo parzialmente coperto [meteo di gioco], mare mosso",
+     "durata_min": 5,
+     "meteo": "mattina, cielo parzialmente coperto [meteo di gioco], vento e mare mosso",
      "nemici": [
-      "cacciatorpediniere (Fubuki come controfigura del Mutsuki)",
-      "trasporto",
-      "MANCA:incrociatore leggero Yubari"
+      "2 incrociatori leggeri, Yubari e Tenryu (per ora il modello Trento)",
+      "3 cacciatorpediniere, Hayate, Kisaragi e Yayoi (per ora il modello Fubuki)",
+      "il trasporto Kongo Maru (per ora il modello Aki)",
+      "nessun aereo"
      ],
      "alleati": [
-      "3 F4F del VMF-211",
-      "batterie costiere"
+      "4 F4F del VMF-211",
+      "i cannoni della costa, all'inizio"
      ],
      "documentato": [
       {
-       "fatto": "La mattina dell'11 dicembre i cannoni dei Marines colpiscono la forza da sbarco; il cacciatorpediniere Hayate esplode sotto il tiro della batteria costiera.",
-       "fonti": [
-        "F6",
-        "F7"
-       ]
-      },
-      {
-       "fatto": "Quattro Wildcat del VMF-211 decollano intorno alle 5:15-5:20 e attaccano le navi in ritirata.",
-       "fonti": [
-        "F6"
-       ]
-      },
-      {
-       "fatto": "Il cacciatorpediniere Kisaragi affonda dopo un colpo di bomba attribuito al capitano Henry Elrod; l'esplosione non lascia superstiti.",
+       "fatto": "La mattina dell'11 dicembre i cannoni dei Marines respingono la forza da sbarco; il cacciatorpediniere Hayate esplode sotto il tiro della batteria L.",
        "fonti": [
         "F6",
         "F7",
-        "F8"
+        "F29"
        ]
       },
       {
-       "fatto": "L'incrociatore leggero Yubari, ammiraglia, subisce danni; lo sbarco viene annullato.",
+       "fatto": "Quattro Wildcat del VMF-211, con due bombe da 100 libbre ciascuno, decollano fra le 5:15 e le 5:20 e si riuniscono a 12.000 piedi. Controllano che non arrivino altri aerei, poi attaccano le navi in ritirata.",
        "fonti": [
-        "F7"
+        "F6",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "I piloti fanno la spola con l'isola per ricaricare: dieci voli, venti bombe e circa 20.000 colpi in tutto.",
+       "fonti": [
+        "F6",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Il trasporto Kongo Maru prende fuoco, con fusti di benzina incendiati; il Tenryu è mitragliato e perde l'uso di alcuni siluri.",
+       "fonti": [
+        "F6",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Il cacciatorpediniere Kisaragi, colpito da una bomba attribuita al capitano Henry Elrod, esplode alle 7:31 mentre un altro pilota sta per attaccarlo. Nessun superstite.",
+       "fonti": [
+        "F6",
+        "F7",
+        "F8",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "La contraerea ferma l'aereo di Elrod, che arriva fino all'isola e scende fra i massi della spiaggia sud. Il Wildcat è perduto e serve per i pezzi.",
+       "fonti": [
+        "F6",
+        "F29"
        ]
       },
       {
@@ -542,19 +596,23 @@
      ],
      "inventato": [
       "Un quinto Wildcat, quello del giocatore, che non esistette.",
-      "Il giocatore non affonda il Kisaragi: l'esplosione avviene come evento di storia, annunciata per radio.",
-      "Più passaggi d'attacco senza rientro per ricaricare."
+      "L'olio sul vetro e il volo alla cieca dietro al giocatore: Elrod tornò da solo.",
+      "Distanze e tempi accorciati: le navi furono inseguite per più di un'ora, fino a circa 30 miglia.",
+      "Il limite di distanza oltre il quale si torna a coprire l'isola.",
+      "Le parole alla radio, le mitragliatrici senza limite di colpi."
      ],
      "debriefing_it": "Lo sbarco fu respinto: la batteria costiera affondò l'Hayate, i Wildcat il Kisaragi, con un colpo attribuito al capitano Elrod. Fu un successo raro in quei giorni. I giapponesi tornarono il 23 dicembre e Wake cadde. Fino ad allora la piccola guarnigione tenne duro.",
      "riusa": [
       "attacco a navi con bombe",
-      "contraerea",
+      "contraerea navale",
       "gregari"
      ],
      "nuovo": [
-      "modello F4F",
-      "atollo di Wake",
-      "incrociatore leggero"
+      "modello F4F (per ora F6F)",
+      "mappa dell'atollo di Wake",
+      "incrociatore leggero e trasporto",
+      "navi che si danneggiano con le mitragliatrici",
+      "un gregario che segue il giocatore e lo perde se va troppo forte"
      ],
      "teatro_kit": "atollo",
      "si_apre_dopo": "op1-m1"

@@ -15,6 +15,17 @@ const GUASTI = { 'op1-m1': {
   'chi non fa niente vince a tempo': m => { innesco(m, 'rompono').se.di[0] = { tipo: 'dopo', innesco: 'veloce', secondi: 60 }; },
   'nessuno risponde alla torre': m => { innesco(m, 'siamo_tre').se.di[1].stato = 'fallito'; },
   'file troppo fragili': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 2; },
+}, 'op1-m2': {
+  'cosa del formato 3 in una missione del formato 2': m => { m.contraerea[0].spara_a_tutti = true; },
+  'velocità chiesta in una missione del formato 2': m => { innesco(m, 'dove_sei').se.di[1] = { tipo: 'velocita', chi: 'giocatore', almeno: 90 }; },
+  'fusti che non bruciano mai con le mitragliatrici': m => { innesco(m, 'brucia').se.di[1].almeno = 900; },
+  'il trasporto non scappa mai': m => { nave(m, 'trasporto').nodi = 1; },
+  'il trasporto brucia da solo': m => { innesco(m, 'brucia').se.di.push({ tipo: 'tempo', secondi: 90 }); },
+  'il cacciatorpediniere regge allo scoppio': m => { nave(m, 'kisaragi').resiste = 9; },
+  'nessuno risponde a chi ha sganciato': m => { innesco(m, 'nessuno').se.di[1] = innesco(m, 'nessuno').se.di[1].di; },
+  'il Due non arriva mai alla spiaggia': m => { innesco(m, 'sui_sassi').se.di[1].sotto_m = 5; },
+  'il Due perso non si butta mai': m => { innesco(m, 'due_salta').se.di[2].di = [{ tipo: 'distanza', a: 'giocatore', b: 'due', sopra_m: 40000 }]; },
+  'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[1].da = [20, 12, -10]; },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
