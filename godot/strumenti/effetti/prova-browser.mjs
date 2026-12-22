@@ -14,7 +14,7 @@ import { RADICE, godot } from '../collaudi/comune.mjs';
 
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
-const SCHERMI = { iphone: [390, 844], 'iphone-lato': [844, 390], ipad: [820, 1180], 'ipad-lato': [1180, 820], mac: [1440, 900] };
+const SCHERMI = { piccolo: [420, 194], iphone: [390, 844], 'iphone-lato': [844, 390], ipad: [820, 1180], 'ipad-lato': [1180, 820], mac: [1440, 900] };
 const GIOCO = path.join(RADICE, 'godot'), COPIA = path.join(RADICE, 'godot-prove/.lavoro/effetti-web');
 const PACCO = path.resolve(op.pagina || op.esporta || path.join(RADICE, 'godot-prove/pacchi/effetti-web'));
 const AEREI = ['a6m', 'f6f'];         // quelli delle inquadrature che si guardano nel browser
@@ -24,6 +24,14 @@ const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'applica
 function spia() {
   const s = window.__effetti = { righe: [], guasti: [] };
   for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
+  // ogni programma della scheda grafica che nasce: uno nuovo mentre si combatte è uno scatto sul telefono
+  const gl = WebGL2RenderingContext.prototype, testo = new WeakMap(), pezzi = new WeakMap(), { shaderSource, attachShader, linkProgram } = gl;
+  gl.shaderSource = function (sh, t) { testo.set(sh, t); shaderSource.call(this, sh, t); };
+  gl.attachShader = function (p, sh) { pezzi.set(p, (pezzi.get(p) || '') + (testo.get(sh) || '')); attachShader.call(this, p, sh); };
+  gl.linkProgram = function (p) {
+    const t = pezzi.get(p) || '', scelte = [...t.matchAll(/^#define ([A-Z_0-9]+)\s*$/gm)].map((m) => m[1]);
+    s.righe.push(`PROGRAMMA ${[...new Set([...t.slice(t.indexOf('MaterialUniforms')).matchAll(/\bm_(\w+)/g)].map((m) => m[1]))].slice(-7).join(',')} | ${[...new Set(scelte)].join(',')}`); linkProgram.call(this, p);
+  };
   addEventListener('error', (e) => s.guasti.push(String(e.message))); addEventListener('unhandledrejection', (e) => s.guasti.push(String(e.reason)));
 }
 
@@ -31,7 +39,8 @@ function spia() {
 function preset() {
   const pezzi = fs.readFileSync(path.join(GIOCO, 'export_presets.cfg'), 'utf8').split(/(?=^\[preset\.)/m), n = pezzi.find((p) => /^platform="Web"/m.test(p)).match(/^\[preset\.(\d+)\]/)[1];
   const via = ['isole/dati/*', 'dati/mappe/*', 'nuvole/volume/*', 'android/*', 'uscite/*', '*.md', 'PROPRIETA.json', 'audio/*.ogg', 'personaggi/*.ogg'];
-  via.push(...['personaggi', 'interfaccia'].flatMap((c) => ['webp', 'png', 'glb'].map((x) => `${c}/*.${x}`)), ...['terra', 'ordigni', 'navi', 'edifici'].map((c) => `mezzi/${c}/*`));
+  const gente = fs.readdirSync(path.join(GIOCO, 'personaggi'), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'pilota-cabina').map((d) => `personaggi/${d.name}`);
+  via.push(...[...gente, 'interfaccia'].flatMap((c) => ['webp', 'png', 'glb'].map((x) => `${c}/*.${x}`)), ...['terra', 'ordigni', 'navi', 'edifici'].map((c) => `mezzi/${c}/*`));
   via.push(...fs.readdirSync(path.join(GIOCO, 'mezzi/aerei'), { withFileTypes: true }).filter((d) => d.isDirectory() && !AEREI.includes(d.name)).map((d) => `mezzi/aerei/${d.name}/*`));
   for (const c of ['effetti', ...AEREI.map((a) => `mezzi/aerei/${a}`)]) {      // il browser usa le immagini da telefono: le altre restano a casa
     const f = fs.readdirSync(path.join(GIOCO, c), { recursive: true });
@@ -78,7 +87,7 @@ async function apri(motore, [width, height]) {
 async function guarda(motore, nome, porta, dove, scelte) {
   const difetti = [], prese = new Set(), t0 = Date.now(), pagina = await apri(motore, SCHERMI[nome]);
   let righe = [];
-  const args = ['--profilo=web', '--giudica', '--misura', '--foto=user://f', `--larga=${Math.min(SCHERMI[nome][0], 450)}`, `--inquadrature=${scelte.join(',')}`];
+  const args = ['--profilo=web', ...(op.prepara ? ['--prepara'] : ['--giudica']), '--misura', '--foto=user://f', `--larga=${Math.min(SCHERMI[nome][0], 450)}`, `--inquadrature=${scelte.join(',')}`];
   await pagina.vai(`http://127.0.0.1:${porta}/?${args.map((a) => `a=${encodeURIComponent(a)}`).join('&')}`);
   while (!pagina.chiusa && prese.size < scelte.length && Date.now() - t0 < Number(op.attesa || 420) * 1000) {
     await new Promise((f) => { setTimeout(f, 1000); });

@@ -5,6 +5,7 @@ extends Node3D
 ##   lancia(tipo, pos, verso, scala) -> id  un effetto a mano, per filmati e prove; i tipi sono in scoppi/ricette.gd
 ##   spegni(id)                             un incendio smette di bruciare
 ##   svuota()
+##   mostra(cosa, dove)                     prima di volare, in una vista nascosta: disegna una volta ciò che comparirà solo in battaglia
 ## Posizioni in coordinate vere, sempre. Documento: docs/godot/g1/effetti/LEGGIMI.md
 
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
@@ -12,6 +13,10 @@ const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo u
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
+
+## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
+## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"rottami", &"ferite", &"monconi", &"chiazze", &"siluri", &"notte", &"rovescio", &"gocce"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -141,6 +146,37 @@ func svuota() -> void:
 	_da_spegnere.clear()
 
 
+## i nomi sono in DA_MOSTRARE, uno per fotogramma; servono gli aerei della partita in `viste`. Poi si butta via tutto, o svuota()
+func mostra(cosa: StringName, dove: Vector3) -> void:
+	var sul_mare := Vector3(dove.x, 0.0, dove.z * 3.0)
+	match cosa:
+		&"scie": nastri.mostra(dove)
+		&"rottami", &"ferite", &"monconi":
+			for chi: int in viste:
+				var t: Rottami.Tipo = _tipo(chi)
+				if t == null:
+					continue
+				match cosa:
+					&"rottami": rottami.esplodi(t, Transform3D(Basis.IDENTITY, dove), Vector3.ZERO, chi, t.tutti(), 0.2)
+					&"ferite": danni.olio(viste[chi], t)
+					&"monconi": danni.perdi(viste[chi], t, pezzi_di(&"ala_sx", Vector3.LEFT, t.apertura))
+			rottami.fotogramma()
+			danni.fotogramma()
+		&"chiazze":
+			chiazze.sul_mare(sul_mare, 20.0, 30.0)
+			chiazze.sulla_terra(sul_mare, 20.0, 1.0)
+		&"siluri":
+			chiazze.prendi_onde(scie.materiale)
+			scie.corre(-1, sul_mare, Vector3.RIGHT * 20.0)
+			scie.fotogramma()
+		&"notte":
+			notte.luci.comincia()
+			notte.luci.alone(dove, 6.0, 1.0, LuciNotte.LAMPADA)
+			notte.luci.finisci()
+		&"rovescio": rovesci.mostra(sul_mare)
+		&"gocce": vetro.mostra(self, dove)
+
+
 func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
 	aerei.fotogramma()
@@ -236,9 +272,9 @@ func evento(e: Evento) -> void:
 			if _aereo(e.chi):
 				aerei.perdita(e.chi, e.forza, SulModello.punto(_vista(e.chi), _vista(e.chi).global_transform.affine_inverse() * Mondo.in_scena(e.pos)))
 		Evento.Tipo.FUMO:
-			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi)) if _aereo(e.chi) else Vector3.ZERO)
+			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if _aereo(e.chi) else Vector3.ZERO)
 			if _aereo(e.chi) and e.nome == &"olio":
-				danni.olio(_vista(e.chi), _tipo(e.chi))
+				danni.olio(_vista(e.chi), _tipo(e.chi), _locale(e))
 			elif _aereo(e.chi) and e.nome == &"nero":
 				danni.brucia(_vista(e.chi), _tipo(e.chi), &"motore", 0.55 * e.forza)
 		Evento.Tipo.MOTORE_FERMO: scoppi.colpetto(&"granata", _sul_mezzo(e), 0.8, Vector3.UP, e.vel)
@@ -390,7 +426,7 @@ func _tipo(chi: int) -> Rottami.Tipo:
 func _incendio(e: Evento) -> void:
 	if _aereo(e.chi):
 		_annerisce(e)
-		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
+		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
 		return
 	if _vista(e.chi) is VistaNave:
 		if e.forza > 0.0:

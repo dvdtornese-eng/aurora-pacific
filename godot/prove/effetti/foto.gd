@@ -7,6 +7,8 @@ extends Node3D
 ##   --ora=21            un'altra ora del giorno             --tipo=b5n  un altro aereo al posto di quello scritto
 ##   --moto              i pezzi degli aerei stanno dove dicono i conti in GDScript (moto.gd)? Se no, gli spruzzi nascono altrove
 ##   --giudica           conta i colori: ogni inquadratura con «vede» dice in quale istante ci devono essere fuoco vivo, arancio o fumo scuro
+##   --prepara           prima fa la preparazione vera del gioco (interfaccia/attesa/preparazione.gd), poi scrive «INIZIA nome» a ogni inquadratura:
+##                       chi conta gli shader compilati sa se uno nasce in battaglia (strumenti/effetti/prova-browser.mjs)
 ##   --crudo             senza la correzione dei colori del cielo: per confrontare due renderer sugli effetti e basta
 ##   --solo=effetti      senza cielo, mare e nuvole (più svelto) --misura    scrive chiamate, triangoli e memoria per ogni istante
 ## Il tempo del mondo lo muove questa scena a passi di 1/60: fra un istante e l'altro non si disegna niente.
@@ -59,11 +61,35 @@ func _ready() -> void:
 		print("MOTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
 		get_tree().quit(1 if _falliti > 0 else 0)
 		return
+	if _opzioni.has("prepara"):
+		await _prepara_tutto()
 	await _giro()
 	for che: String in ["scatto", "giudica"]:
 		if _opzioni.has(che):
 			print("%s: %s" % [che.to_upper(), "FAIL" if _falliti > 0 else "PASS"])
 	get_tree().quit(1 if _falliti > 0 else 0)
+
+
+# quel che il gioco disegna di nascosto prima di far volare: solo i passi del volo, con la missione di partenza e gli aerei che qui ci sono
+func _prepara_tutto() -> void:
+	var p := Preparazione.new()
+	add_child(p)
+	p.elenca(StringName(_opzioni.get("missione", "op3-g1")), false, true)
+	SchedaMezzo.ripieghi = p._missione.get("ripiego_modelli", {})
+	p.passi.assign(p.passi.filter(func(x: Dictionary) -> bool:
+		var cosa: PackedStringArray = (x["chiave"] as String).split(":")
+		if cosa[0] == "mezzo":
+			var s: SchedaMezzo = SchedaMezzo.di(StringName(cosa[1].get_slice("|", 0)), &"aereo")
+			return s != null and ResourceLoader.exists(s.scena)
+		return not cosa[0] in ["carica", "ordigno"] and cosa[1] != "isole"))
+	if not p.passi.any(func(x: Dictionary) -> bool: return (x["chiave"] as String).begins_with("effetto:")):
+		for cosa: StringName in Effetti.DA_MOSTRARE:
+			p._passo("effetto:" + cosa, &"armi", func() -> void: p._effetti.mostra(cosa, p._davanti(0.0, 60.0)))
+	print("PREPARATI ", p.passi.map(func(x: Dictionary) -> String: return x["chiave"]))
+	await p.esegui()
+	p.queue_free()
+	for i: int in 3:                    # cielo, mare e nuvole di questa scena: ci sono già prima di ogni effetto
+		await RenderingServer.frame_post_draw
 
 
 func _monta(nome: StringName) -> Node:
@@ -104,6 +130,8 @@ func _giro() -> void:
 			q["ora"] = _opzioni["ora"].to_float()
 		for a: Dictionary in q.get("aerei", []) if _opzioni.has("tipo") else []:
 			a["tipo"] = _opzioni["tipo"]
+		if _opzioni.has("prepara"):
+			print("INIZIA ", q["nome"])
 		var foto: Array[Image] = await _striscia(q, Vector3.ZERO)
 		if _opzioni.has("scatto"):
 			var altre: Array[Image] = await _striscia(q, Vector3(1100.0, 0.0, -1100.0))

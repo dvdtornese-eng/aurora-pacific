@@ -167,6 +167,13 @@ func quanto(p: Vector3) -> float:
 	return piu * (1.0 - smoothstep(ALTO * 0.8, ALTO, p.y))
 
 
+## uno solo, lì, senza nuvole né cambio di tempo (Effetti.mostra)
+func mostra(centro: Vector3) -> void:
+	_quali = [{"centro": Vector2(centro.x, centro.z), "raggio": 300.0, "della_nuvola": 1.0, "fitta": 1.0, "seme": 0.0}]
+	_disegna(centro)
+	_quali.clear()
+
+
 func fotogramma() -> void:
 	_rimetti()
 	var dt: float = clampf(Mondo.tempo - _ora, 0.0, 0.1)
