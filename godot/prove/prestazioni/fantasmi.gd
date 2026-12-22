@@ -1,13 +1,14 @@
 extends RefCounted
 ## Le nuvole ricordano i fotogrammi di prima: se la memoria resta dove un aereo si è appena spostato, gli coprono le ali o lasciano una macchia.
 ## Si fotografa lo stesso istante due volte: appena arrivati volando, e dopo un po' a scena ferma, quando la memoria è pulita. Attorno agli
-## aerei le due foto devono essere quasi uguali. Tappa «aerei_e_nuvole» del piano; le due foto servono anche all'occhio.
+## aerei le due foto devono essere quasi uguali. Lo chiama la tappa «folla» del piano, solo in formato mac; le due foto servono anche all'occhio.
 
+const AMMESSO_GIOCO: float = 12.0     ## qui cambiano anche i bordi, che l'antialias sfuma: a posto al massimo 6,6
 const VOLA: int = 12                  ## fotogrammi disegnati in movimento prima della foto
 const FERMA: int = 24                 ## a scena ferma prima del confronto
 const VICINO: float = 900.0           ## metri: più in là un aereo è pochi pixel
 const DIVERSO: float = 0.10           ## differenza di luce (0-1) che si vede
-const AMMESSO: float = 2.0            ## centesimi del riquadro: lontano dalle nuvole ne cambia al massimo 0,5, con il difetto da 4 a 12
+const AMMESSO: float = 3.5            ## centesimi del riquadro. Nuvole a posto: al massimo 2,4; con il difetto da 4 a 12
 
 var foto: String = ""                 ## lo riempie il collaudo: cartella e inizio del nome delle foto
 
@@ -35,12 +36,19 @@ func pesa(_misura: Callable, _assesta: int) -> Array[Dictionary]:
 		await giro.process_frame
 	await RenderingServer.frame_post_draw
 	var fermo: Image = _foto(giro)
-	var esito: Array[Dictionary] = _confronta(volo, in_volo, fermo)
+	# e con l'antialias del gioco: il suo tremolio non deve confondere le distanze delle nuvole
+	vista.scaling_3d_mode = com_era[1]
+	vista.use_taa = com_era[0]
+	for i: int in FERMA:
+		await giro.process_frame
+	await RenderingServer.frame_post_draw
+	var gioco: Image = _foto(giro)
+	var esito: Array[Dictionary] = _confronta(volo, in_volo, fermo, "appena la scena si ferma", AMMESSO)
+	esito.append_array(_confronta(volo, gioco, fermo, "con l'antialias del gioco", AMMESSO_GIOCO))
+	gioco.save_png(foto + "-gioco.png")
 	in_volo.save_png(foto + "-in-volo.png")
 	fermo.save_png(foto + "-fermo.png")
 	giro.paused = false
-	vista.scaling_3d_mode = com_era[1]
-	vista.use_taa = com_era[0]
 	if schermo != null:
 		schermo.visible = true
 	return esito
@@ -53,7 +61,7 @@ func _foto(giro: SceneTree) -> Image:
 
 
 ## per ogni aereo vicino: quanta parte del suo riquadro (in centesimi) è cambiata
-func _confronta(volo: ScenaVolo, a: Image, b: Image) -> Array[Dictionary]:
+func _confronta(volo: ScenaVolo, a: Image, b: Image, quando: String, ammesso: float) -> Array[Dictionary]:
 	var camera: Camera3D = volo.get_viewport().get_camera_3d()
 	var esito: Array[Dictionary] = []
 	for v: VistaMezzo in volo.viste.values():
@@ -72,9 +80,9 @@ func _confronta(volo: ScenaVolo, a: Image, b: Image) -> Array[Dictionary]:
 				if absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()) > DIVERSO:
 					cambiati += 1
 		var quota: float = snappedf(100.0 * cambiati / r.get_area(), 0.1)
-		if quota > AMMESSO:
-			push_error("fantasmi: le nuvole sporcano l'aereo a %d m, %.1f%% del riquadro %s cambia appena la scena si ferma" % [roundi(lontano), quota, r])
-		esito.append({"parte": "aereo a %d m, centesimi cambiati nel riquadro %s" % [roundi(lontano), r], "gpu_ms": quota, "ms": 0.0, "chiamate": 0, "risparmio_ms": 0.0})
+		if quota > ammesso:
+			push_error("fantasmi: le nuvole sporcano l'aereo a %d m, %.1f%% del riquadro %s cambia %s" % [roundi(lontano), quota, r, quando])
+		esito.append({"parte": "aereo a %d m, riquadro %s, centesimi che cambiano %s" % [roundi(lontano), r, quando], "gpu_ms": quota, "ms": 0.0, "chiamate": 0, "risparmio_ms": 0.0})
 	if esito.is_empty():
 		push_error("fantasmi: nessun aereo vicino da controllare")
 	return esito

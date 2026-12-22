@@ -65,6 +65,7 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 	var battaglia: Battaglia = Battaglia.new()
 	var chi: MandaPilota = MandaPilota.new()
 	chi.battaglia = battaglia
+	chi.pilota = PilotaMissione.per(StringName(dati.get("id", "")))
 	chi.pilota.bravura = float(_opzioni.get("bravura", "0.6"))
 	chi.pilota.preferiti.assign(Array(_opzioni.get("prima", "").split(",", false)).map(func(x: String) -> StringName: return StringName(x)))
 	Sessione.inizia(battaglia, dati, int(_opzioni.get("seme", "1")), chi)

@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "brucia", "fai": "bombe", "su": "trasporto"},
+  {"finche": "brucia", "fai": "mitraglia", "su": "trasporto"},
+  {"dopo": "stagli_davanti", "finche": "sui_sassi", "fai": "guida", "chi": "due", "dove": "spiaggia", "quota": 500},
+  {"finche": "siluri_andati", "fai": "mitraglia", "su": "tenryu"},
+  {"fai": "vai", "dove": "attesa", "quota": 900}
+ ]
+}
