@@ -1,0 +1,217 @@
+class_name VegetazioneAlta
+extends Node3D
+## La vegetazione vera di un'isola alta, solo attorno alla camera e solo nelle aree fitte: canna da zucchero (cartoncini
+## alti 2-3 m), alberi delle gole, kiawe della boscaglia, palme di riva, alberi di paese. Che cosa cresce dove è cotto
+## (`piante_<area>.bin`: un numero per punto); i posti esatti nascono cella per cella con un seme fisso, quindi sono
+## sempre gli stessi. I modelli sono quelli di `modelli/piante.glb`. Coordinate vere.
+
+enum Cosa { NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE }
+const CELLA := 128.0
+## per profilo: raggio della canna, raggio degli alberi, fin dove l'albero intero, fin dove quello medio
+const SCELTE: Dictionary[StringName, Array] = {
+	&"ultra": [650.0, 1400.0, 110.0, 420.0], &"high": [450.0, 1000.0, 80.0, 300.0], &"medium": [350.0, 800.0, 60.0, 230.0],
+	&"low": [170.0, 350.0, 0.0, 120.0], &"mobile": [230.0, 480.0, 40.0, 150.0],
+}
+## altezza massima ammessa della canna (la controlla la prova)
+const CANNA_MASSIMA := 3.2
+## quante celle al più si fanno in un fotogramma, dopo il primo giro
+const PER_FOTOGRAMMA := 4
+
+var _aree: Array[Dictionary] = []        ## rettangolo, passo, lati, codici
+var _quota: Callable
+var _scelta: Array = SCELTE[&"high"]
+var _celle: Dictionary[Vector2i, Node3D] = {}
+var _da_fare: Array[Vector2i] = []
+var _ultima := Vector3(1e9, 0, 0)
+var _primo_giro: bool = true
+var _maglie: Dictionary[StringName, Mesh] = {}
+var _materiali: Dictionary[StringName, ShaderMaterial] = {}
+
+
+func prepara(quota: Callable) -> void:
+	_quota = quota
+	var radice: Node = (load("res://isole/modelli/piante.glb") as PackedScene).instantiate()
+	var foto: Dictionary[StringName, Texture2D] = {}
+	for f: Node in radice.find_children("*", "MeshInstance3D", true, false):
+		var m: Mesh = (f as MeshInstance3D).mesh
+		var nome := StringName(f.name)
+		_maglie[nome] = m
+		foto[nome] = (m.surface_get_material(0) as BaseMaterial3D).albedo_texture
+	radice.free()
+	_maglie[&"canna"] = PianteIsole.cartoncini(2, 0.8)
+	foto[&"canna"] = load("res://isole/texture/oahu_canna.png")
+	# nome: tinta, quanto conta sulla foto, centro della chioma, vento
+	for v: Array in [[&"albero", Color("#46552a"), 0.9, 6.0, 0.6], [&"albero-media", Color("#46552a"), 0.9, 6.0, 0.6],
+			[&"cesp-media", Color("#4b5a2e"), 0.9, 0.7, 0.3], [&"palma", Color("#5a6e30"), 0.6, 8.0, 1.0],
+			[&"palma-media", Color("#5a6e30"), 0.6, 8.0, 1.0], [&"canna", Color.WHITE, 0.0, 0.3, 0.7]]:
+		var s := ShaderMaterial.new()
+		s.shader = load("res://isole/pianta.gdshader")
+		s.set_shader_parameter(&"foto", foto[v[0]])
+		s.set_shader_parameter(&"tinta", v[1])
+		s.set_shader_parameter(&"quanto_tinta", v[2])
+		s.set_shader_parameter(&"centro", v[3])
+		s.set_shader_parameter(&"vento_forza", v[4])
+		s.set_shader_parameter(&"ciuffo", v[0] == &"canna")
+		_materiali[v[0]] = s
+
+
+func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
+	_aree.append({"r": r, "passo": passo, "n": roundi(r.size.x / passo), "codici": codici})
+
+
+func imposta_profilo(p: ProfiloGrafico) -> void:
+	_scelta = SCELTE.get(p.nome, SCELTE[&"high"])
+	_materiali[&"canna"].set_shader_parameter(&"sfuma", _scelta[0])
+	for c: Node3D in _celle.values():
+		c.queue_free()
+	_celle.clear()
+	_da_fare.clear()
+	_ultima = Vector3(1e9, 0, 0)
+	_primo_giro = true
+
+
+## che cosa cresce in un punto
+func cosa(x: float, z: float) -> Cosa:
+	for a: Dictionary in _aree:
+		var r: Rect2 = a["r"]
+		if r.has_point(Vector2(x, z)):
+			var i: int = int((x - r.position.x) / float(a["passo"]))
+			var j: int = int((z - r.position.y) / float(a["passo"]))
+			return (a["codici"] as PackedByteArray)[j * int(a["n"]) + i] as Cosa
+	return Cosa.NIENTE
+
+
+## `occhio` in coordinate vere
+func aggiorna(occhio: Vector3) -> void:
+	if Vector2(occhio.x - _ultima.x, occhio.z - _ultima.z).length_squared() > 48.0 * 48.0 or absf(occhio.y - _ultima.y) > 40.0:
+		_ultima = occhio
+		_scegli(occhio)
+	var quante: int = _da_fare.size() if _primo_giro else mini(PER_FOTOGRAMMA, _da_fare.size())
+	for i: int in quante:
+		var c: Vector2i = _da_fare.pop_back()
+		_celle[c] = _fai(c)
+	_primo_giro = false
+
+
+## le celle da tenere: vicine e non troppo sotto la camera
+func _scegli(occhio: Vector3) -> void:
+	var volute: Dictionary[Vector2i, float] = {}
+	var raggio: float = _scelta[1]
+	var alto: float = occhio.y - maxf(float(_quota.call(occhio.x, occhio.z)), 0.0)
+	if alto < raggio:
+		var piano: float = sqrt(raggio * raggio - alto * alto * 0.5)
+		var qui := Vector2(occhio.x, occhio.z)
+		for cz: int in range(floori((qui.y - piano) / CELLA), ceili((qui.y + piano) / CELLA)):
+			for cx: int in range(floori((qui.x - piano) / CELLA), ceili((qui.x + piano) / CELLA)):
+				var d: float = qui.distance_to(Vector2(cx + 0.5, cz + 0.5) * CELLA)
+				if d < piano + CELLA * 0.7:
+					volute[Vector2i(cx, cz)] = d
+	for c: Vector2i in _celle.keys():
+		if not volute.has(c):
+			_celle[c].queue_free()
+			_celle.erase(c)
+	_da_fare.clear()
+	for c: Vector2i in volute:
+		if not _celle.has(c):
+			_da_fare.append(c)
+	# pop_back prende per prime le più vicine
+	_da_fare.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return volute[a] > volute[b])
+
+
+## posti e misure di tutte le piante di una cella: nome della maglia -> [posizione, giro, larghezza, altezza, tono]
+func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
+	var uscita: Dictionary[StringName, Array] = {&"canna": [], &"albero": [], &"cesp-media": [], &"palma": []}
+	var mezzo := Vector2(c.x + 0.5, c.y + 0.5) * CELLA
+	var area: Dictionary = {}
+	for a: Dictionary in _aree:
+		if (a["r"] as Rect2).has_point(mezzo):
+			area = a
+	if area.is_empty():
+		return uscita
+	var caso := RandomNumberGenerator.new()
+	caso.seed = hash(c)
+	var passo: float = area["passo"]
+	var quanti: int = floori(CELLA / passo)
+	for j: int in quanti:
+		for i: int in quanti:
+			var x: float = c.x * CELLA + (i + 0.5) * passo
+			var z: float = c.y * CELLA + (j + 0.5) * passo
+			match cosa(x, z):
+				Cosa.CANNA:
+					for k: int in 5:
+						_metti(uscita[&"canna"], caso, x, z, passo, 2.6, 3.8, 2.0, 3.0)
+				Cosa.FORESTA:
+					if caso.randf() < 0.6:
+						_metti(uscita[&"albero"], caso, x, z, passo, 0.6, 1.05, 0.55, 0.95)
+				Cosa.BOSCAGLIA:
+					if caso.randf() < 0.28:
+						_metti(uscita[&"cesp-media"], caso, x, z, passo, 1.6, 3.2, 1.6, 3.0)
+				Cosa.PALME:
+					if caso.randf() < 0.12:
+						_metti(uscita[&"palma"], caso, x, z, passo, 0.7, 1.1, 0.7, 1.15)
+				Cosa.PAESE:
+					if caso.randf() < 0.16:
+						_metti(uscita[&"albero"], caso, x, z, passo, 0.5, 0.9, 0.45, 0.85)
+	return uscita
+
+
+func _metti(elenco: Array, caso: RandomNumberGenerator, x: float, z: float, passo: float, largo_a: float, largo_b: float,
+		alto_a: float, alto_b: float) -> void:
+	var px: float = x + caso.randf_range(-0.5, 0.5) * passo
+	var pz: float = z + caso.randf_range(-0.5, 0.5) * passo
+	var k: float = caso.randf()
+	# il punto spostato non deve finire fuori (su una strada o una pista)
+	if cosa(px, pz) == Cosa.NIENTE:
+		return
+	elenco.append([Vector3(px, float(_quota.call(px, pz)) - 0.25, pz), caso.randf() * TAU, lerpf(largo_a, largo_b, k),
+			lerpf(alto_a, alto_b, k), caso.randf_range(0.8, 1.18)])
+
+
+func _fai(c: Vector2i) -> Node3D:
+	var nodo := Node3D.new()
+	nodo.position = Vector3((c.x + 0.5) * CELLA, 0.0, (c.y + 0.5) * CELLA)
+	var piante: Dictionary[StringName, Array] = piante_della_cella(c)
+	var vicino: float = _scelta[2]
+	var medio: float = _scelta[3]
+	var margine: float = CELLA * 0.7
+	_gruppo(nodo, &"canna", piante[&"canna"], 0.0, float(_scelta[0]) + margine, 1.0, false)
+	if vicino > 0.0:
+		_gruppo(nodo, &"albero", piante[&"albero"], 0.0, vicino + margine, 1.0, true)
+	_gruppo(nodo, &"albero-media", piante[&"albero"], vicino + margine if vicino > 0.0 else 0.0, medio + margine, 1.0, false)
+	# lontano l'albero è un cespo rotondo largo e alto uguale: poche facce, stessa macchia scura
+	_gruppo(nodo, &"cesp-media", piante[&"albero"], medio + margine, float(_scelta[1]) + margine, 0.6, false, Vector2(3.6, 4.6))
+	_gruppo(nodo, &"cesp-media", piante[&"cesp-media"], 0.0, float(_scelta[1]) * 0.7 + margine, 1.0, false)
+	if vicino > 0.0:
+		_gruppo(nodo, &"palma", piante[&"palma"], 0.0, vicino + margine, 1.0, true)
+	_gruppo(nodo, &"palma-media", piante[&"palma"], vicino + margine if vicino > 0.0 else 0.0, float(_scelta[1]) + margine, 1.0, false)
+	add_child(nodo)
+	return nodo
+
+
+func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float, parte: float, ombre: bool,
+		ingrandisci := Vector2.ONE) -> void:
+	var n: int = int(elenco.size() * parte)
+	if n == 0 or a <= da:
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _maglie[nome]
+	mm.instance_count = n
+	for i: int in n:
+		var p: Array = elenco[i]
+		var pos: Vector3 = p[0]
+		var base := Basis(Vector3.UP, p[1]).scaled(Vector3(float(p[2]) * ingrandisci.x, float(p[3]) * ingrandisci.y,
+				float(p[2]) * ingrandisci.x))
+		mm.set_instance_transform(i, Transform3D(base, pos - nodo.position))
+		var t: float = p[4]
+		# la canna un poco più scura della foto: si confonde con il campo sotto
+		mm.set_instance_color(i, Color(t * 0.90, t * 0.98, t * 0.74) if nome == &"canna" else Color(t, t, t * 0.95))
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = mm
+	m.material_override = _materiali[nome]
+	m.visibility_range_begin = da
+	m.visibility_range_end = a
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nodo.add_child(m)
+

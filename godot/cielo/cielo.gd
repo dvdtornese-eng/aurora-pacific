@@ -15,8 +15,15 @@ const TONI_SALTO := 0.2                # da qui in su è un cambio di scena: si 
 const TONI_FETTE := 2
 const CIELO_SOGLIA := 0.02             # quanto devono cambiare sole, nuvole, tempesta o buio per rifare la radianza
 const PASSA: Array[float] = [1.0, 0.82, 0.34, 0.22]
+## Memoria video sul renderer Mobile (telefono). La radianza (luce e riflessi presi dal cielo) è un cielo sfumato: a 64
+## per lato pesa 1 MB invece di 4,3 e non si distingue. Le ombre del sole restano a 2048, come già sull'iPhone (lo dice il
+## progetto con `size.mobile`): così valgono anche dove Godot non si sente un telefono, e le foto misurano il vero
+const RADIANZA_MOBILE := Sky.RADIANCE_SIZE_64
+const OMBRE_MOBILE := 2048
 ## quanta luce d'ambiente viene dal cielo con il sole basso: il resto è il fondo azzurro uguale da ogni parte
 const OMBRE_PIENE := 0.62
+## m coperti dalla prima delle due mappe d'ombra. Con 54 (profilo Medio) il sole radente disegnava righe curve su tutta l'ala
+const PRIMA_MAPPA := 36.0
 ## i grigi del cielo coperto e la luna: gli stessi di aria.gdshaderinc (la prova controlla che restino uguali)
 const GRIGIO_ALTO := Vector3(0.085, 0.115, 0.145)
 const GRIGIO_ALTO_TEMPESTA := Vector3(0.026, 0.038, 0.052)
@@ -70,7 +77,7 @@ func _ready() -> void:
 
 	_cielo_mat.shader = load("res://cielo/cielo.gdshader")
 	_cielo.sky_material = _cielo_mat
-	_cielo.radiance_size = Sky.RADIANCE_SIZE_128
+	_cielo.radiance_size = radianza(RenderingServer.get_current_rendering_method() == "forward_plus")
 	_cielo.process_mode = Sky.PROCESS_MODE_QUALITY
 
 	_ambiente.background_mode = Environment.BG_SKY
@@ -126,7 +133,8 @@ func imposta_camera(c: Camera3D) -> void:
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_profilo = p
 	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
-	_cielo.radiance_size = Sky.RADIANCE_SIZE_256 if avanti else Sky.RADIANCE_SIZE_128
+	_cielo.radiance_size = radianza(avanti)
+	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
 	# il renderer Mobile taglia l'immagine a 2,0: con la soglia del computer (2,2) sul telefono non brillava niente
 	_ambiente.glow_hdr_threshold = soglia_bagliore(avanti)
@@ -152,7 +160,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		_sole.directional_shadow_split_3 = 0.40
 	else:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_sole.directional_shadow_split_1 = 0.06      # la prima mappa copre 36 m: l'aereo inseguito, con ombre nitide
+		_sole.directional_shadow_split_1 = PRIMA_MAPPA / p.ombre_distanza      # l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
 	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
 	RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
@@ -168,6 +176,15 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 ## risulta tutta in ombra e i modelli vengono quasi neri (visto con il Vulkan software; sull'iPhone [DA VERIFICARE]).
 static func filtro_ombre(avanti: bool) -> RenderingServer.ShadowQuality:
 	return RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if avanti else RenderingServer.SHADOW_QUALITY_HARD
+
+
+static func radianza(avanti: bool) -> Sky.RadianceSize:
+	return Sky.RADIANCE_SIZE_256 if avanti else RADIANZA_MOBILE
+
+
+## lato della mappa delle ombre del sole (a 16 bit: 2048 = 8 MB, 4096 = 32 MB)
+static func lato_ombre(avanti: bool) -> int:
+	return int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")) if avanti else OMBRE_MOBILE
 
 
 ## da quale luminosità parte il bagliore. Deve stare sotto il massimo che il renderer conserva (Mobile: 2,0)

@@ -39,20 +39,20 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | Sequenza di apertura, 10-15 secondi | regia, campagna | si salta con un tocco, finisce nel gioco senza stacco |
 | Build | build | aperta su iPhone vero e su Mac; fps, memoria e calore misurati per 30 minuti |
 
-**A che punto è (22/12, ore 04:20)**
+**A che punto è (22/12, ore 05:30)**
 
 | Pezzo | Stato | Prova |
 |---|---|---|
 | Battaglia della missione | ✅ | giocata nove volte dal pilota finto a difficoltà media: mira pulita 3 vittorie su 3, media 2 su 3, scarsa 1 su 3; a mani ferme si perde; cinque minuti, circa 1 ms a passo |
-| Kate, Zero, F6F al posto dell'F4F | ✅ | dagli originali di Meshy; foto guardate; F6F con la livrea dei Marines di Midway; l'F4F vero non c'è ancora |
+| Kate, Zero, Dauntless, F6F al posto dell'F4F | ✅ | dagli originali di Meshy; foto guardate; F6F con la livrea dei Marines di Midway; l'F4F vero non c'è ancora |
 | Atollo di Midway, mare, cielo, nuvole | 🟡 | sole all'altezza e nella direzione vere (scarto sotto 0,6 gradi); foto guardate; sul telefono le nuvole sembrano ancora un po' batuffoli |
-| Colpi, danni, esplosioni, contraerea | 🟡 | foto dalla partita vera; mancano schiuma, terra bruciata e relitti |
-| Comandi, strumenti, pausa | 🟡 | prove automatiche; gli strumenti costano circa 360 chiamate di disegno, il tetto è 60: riscrittura in corso |
+| Colpi, danni, esplosioni, contraerea | ✅ | foto dalla partita vera: aerei che perdono pezzi e bruciano, navi che bruciano e affondano, schiuma, terra bruciata |
+| Comandi, strumenti, pausa, ordini ai gregari | 🟡 | prove automatiche; carrello e ordini ora agiscono davvero e i gregari rispondono alla radio; gli strumenti costano circa 360 chiamate di disegno, il tetto è 60: riscrittura in corso |
 | Audio | 🟡 | nessun suono mancante nelle prove; non ascoltato da nessuno |
 | Filmato d'apertura | ✅ | si salta con un tocco, senza strumenti a schermo, finisce nella camera di gioco |
 | Punto di ripresa, difficoltà, volti nel briefing | ✅ | prove automatiche e filmato guardato |
-| Mac | 🟡 | 120 fps fermi per 30 minuti senza battaglia; con la battaglia da misurare |
-| iPhone | 🟡 | si apre nel simulatore di iPhone 17 (iOS 26.5) senza errori; **mai su un iPhone vero** |
+| Mac | 🟡 | M3 Pro, 2880x1800, High, battaglia vera (bb2807c): 40-51 fps nei primi 3 minuti, circa 20 vicino alle nuvole grandi, 1,2-1,5 GB di memoria video, primo avvio 9 s; in finestra piccola 109-115 fps. Corretto con la risoluzione che si adatta e le texture più leggere, **da rimisurare** |
+| iPhone e iPad | 🟡 | nei simulatori (iPhone 17 e iPad, iOS 26.5) si apre, vola e combatte senza errori, 169-173 MB di memoria video su 320; **mai su un iPhone vero** |
 
 Oltre alla missione di G2 si giocano già nel motore, senza grafica: `op3-m2` (siluranti) e `op3-m3` (tuffatori), vinte dal pilota finto che sgancia davvero. `op1-m1`, `m2`, `m3`, `m4` e `op1-s2` girano senza errori ma non sono tarate. Restano fuori dal menu finché mancano modelli e aerei.
 

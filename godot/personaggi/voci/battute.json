@@ -1,5 +1,6 @@
 {
  "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in quali lingue è recitata e con quale voce di Kokoro. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi) e voci.py li ricopia da lì. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. Dopo una modifica: strumenti/personaggi/LEGGIMI.md, «Aggiungere una battuta».",
+ "da_registrare": ["op3-m3.radio.quaranta"],
  "battute": {
   "op3-m1_briefing": {
    "testo": "op3-m1.briefing",
@@ -4920,6 +4921,240 @@
      "de": "Wir haben Vier verloren. Bleibt zusammen. Keiner fliegt zurück.",
      "ja": "四番機を失った。離れるな。誰も戻るな。",
      "pt": "Perdemos o Quatro. Fiquem juntos. Ninguém volta."}
+   ]
+  },
+  "comune_radio_ordine_1": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_1",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.1,
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "I've got your back.",
+     "it": "Ti guardo le spalle.",
+     "es": "Te cubro la espalda.",
+     "fr": "Je couvre tes arrières.",
+     "de": "Ich halte dir den Rücken frei.",
+     "ja": "後ろは任せろ。",
+     "pt": "Eu cubro você."}
+   ]
+  },
+  "comune_radio_ordine_1_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_1_b",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.1,
+   "frasi": [
+    {"en": "Staying close. Nobody gets behind you.",
+     "it": "Resto vicino. Da dietro non passa nessuno.",
+     "es": "Me quedo cerca. Por detrás no pasa nadie.",
+     "fr": "Je reste tout près. Personne ne passera derrière.",
+     "de": "Ich bleibe dran. Hinter dich kommt keiner.",
+     "ja": "そばにいる。後ろは取らせない。",
+     "pt": "Fico por perto. Ninguém passa por trás."}
+   ]
+  },
+  "comune_radio_ordine_2": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_2",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.6,
+   "velocita": 0.8,
+   "volume": 1,
+   "frasi": [
+    {"en": "Going in!",
+     "it": "Attacco!",
+     "es": "¡Al ataque!",
+     "fr": "J'attaque !",
+     "de": "Ich greife an!",
+     "ja": "突っ込むぞ！",
+     "pt": "Vou atacar!"}
+   ]
+  },
+  "comune_radio_ordine_2_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_2_b",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.35,
+   "velocita": 0.88,
+   "frasi": [
+    {"en": "I'll take one. Here I go.",
+     "it": "Ne scelgo uno e vado.",
+     "es": "Elijo uno y voy.",
+     "fr": "J'en choisis un et j'y vais.",
+     "de": "Ich nehme mir einen vor.",
+     "ja": "一機もらう。行くぞ。",
+     "pt": "Escolho um e vou."}
+   ]
+  },
+  "comune_radio_ordine_3": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_3",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "velocita": 0.78,
+   "frasi": [
+    {"en": "Back on your wing.",
+     "it": "Torno alla tua ala.",
+     "es": "Vuelvo a tu ala.",
+     "fr": "Je reviens à ton aile.",
+     "de": "Zurück an deinen Flügel.",
+     "ja": "編隊に戻る。",
+     "pt": "Volto para a sua asa."}
+   ]
+  },
+  "comune_radio_ordine_3_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_3_b",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.1,
+   "frasi": [
+    {"en": "Closing up. Give me a second.",
+     "it": "Mi avvicino. Dammi un momento.",
+     "es": "Me acerco. Dame un momento.",
+     "fr": "Je me rapproche. Un instant.",
+     "de": "Ich schließe auf. Einen Moment.",
+     "ja": "今寄せる。少し待て。",
+     "pt": "Estou chegando. Um instante."}
+   ]
+  },
+  "comune_radio_ordine_4": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_4",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.3,
+   "frasi": [
+    {"en": "I see your target. I'm on it.",
+     "it": "Vedo il tuo bersaglio. Ci vado.",
+     "es": "Veo tu blanco. Voy.",
+     "fr": "Je vois ta cible. J'y vais.",
+     "de": "Ich sehe dein Ziel. Bin dran.",
+     "ja": "目標が見えた。行くぞ。",
+     "pt": "Vejo o seu alvo. Estou indo."}
+   ]
+  },
+  "comune_radio_ordine_4_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_4_b",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.15,
+   "velocita": 0.88,
+   "frasi": [
+    {"en": "Same one as you. Together, then.",
+     "it": "Lo stesso tuo. Allora in due.",
+     "es": "El mismo que tú. Entonces, entre dos.",
+     "fr": "Le même que toi. À deux, alors.",
+     "de": "Denselben wie du. Also zu zweit.",
+     "ja": "同じ奴だな。二人でやろう。",
+     "pt": "O mesmo que o seu. Então vamos juntos."}
+   ]
+  },
+  "comune_radio_ordine_5": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_5",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.6,
+   "velocita": 0.9,
+   "volume": 1,
+   "frasi": [
+    {"en": "Breaking! Spread out!",
+     "it": "Rompo! Allarghiamoci!",
+     "es": "¡Rompo! ¡Nos separamos!",
+     "fr": "Je dégage ! On s'écarte !",
+     "de": "Ich breche weg! Auseinander!",
+     "ja": "散開！離れろ！",
+     "pt": "Rompendo! Vamos nos espalhar!"}
+   ]
+  },
+  "comune_radio_ordine_5_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_5_b",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "sforzo": 0.25,
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "Splitting up. Good hunting.",
+     "it": "Mi stacco. Buona caccia.",
+     "es": "Me separo. Buena caza.",
+     "fr": "Je m'écarte. Bonne chasse.",
+     "de": "Ich trenne mich. Gute Jagd.",
+     "ja": "離れるぞ。武運を祈る。",
+     "pt": "Vou me separar. Boa caça."}
+   ]
+  },
+  "comune_radio_ordine_6": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_6",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "Heading home. Don't stay too long.",
+     "it": "Rientro. Tu non restare troppo.",
+     "es": "Vuelvo a la base. No te quedes mucho.",
+     "fr": "Je rentre. Ne traîne pas trop.",
+     "de": "Ich fliege heim. Bleib nicht zu lange.",
+     "ja": "帰投する。長居はするな。",
+     "pt": "Voltando para a base. Não demore."}
+   ]
+  },
+  "comune_radio_ordine_6_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.ordine_6_b",
+   "chi": "gregario",
+   "voci": {"en": "am_puck"},
+   "velocita": 0.95,
+   "frasi": [
+    {"en": "I'm going home. It's all yours.",
+     "it": "Torno alla base. Adesso tocca a te.",
+     "es": "Me vuelvo. Ahora te toca a ti.",
+     "fr": "Je rentre. À toi de jouer.",
+     "de": "Ich drehe ab. Jetzt bist du dran.",
+     "ja": "先に戻る。あとは頼む。",
+     "pt": "Vou para a base. Agora é com você."}
+   ]
+  },
+  "comune_radio_nessuno_risponde": {
+   "tipo": "radio",
+   "testo": "comune.radio.nessuno_risponde",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.45,
+   "velocita": 0.88,
+   "frasi": [
+    {"en": "No answer.",
+     "it": "Non risponde nessuno.",
+     "es": "No contesta nadie.",
+     "fr": "Personne ne répond.",
+     "de": "Keine Antwort.",
+     "ja": "応答なし。",
+     "pt": "Ninguém responde."}
+   ]
+  },
+  "comune_radio_nessuno_risponde_b": {
+   "tipo": "radio",
+   "testo": "comune.radio.nessuno_risponde_b",
+   "chi": "io",
+   "voci": {"en": "am_liam"},
+   "sforzo": -0.4,
+   "velocita": 0.92,
+   "frasi": [
+    {"en": "Nobody's listening. I'm on my own.",
+     "it": "Non mi sente nessuno. Faccio da me.",
+     "es": "No me oye nadie. Voy por mi cuenta.",
+     "fr": "Personne ne m'entend. Je me débrouille.",
+     "de": "Keiner hört mich. Ich mache es allein.",
+     "ja": "誰も聞いていない。一人でやる。",
+     "pt": "Ninguém me ouve. Vou por minha conta."}
    ]
   }
  }

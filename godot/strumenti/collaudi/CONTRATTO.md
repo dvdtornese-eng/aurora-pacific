@@ -70,6 +70,16 @@ del progetto (nelle app di prova `prove/` c'è, in quella dei giocatori no) · `
 fotogrammi non contano), `partite` le conta. `serie.json` ha per ogni minuto fotogrammi al secondo, p95, p99, `gpu_ms` e memoria.
 I formati sono in punti: su un Mac Retina il motore raddoppia finestra e tacca. `--scala 2` lo finge altrove; una finestra più grande dello schermo è un errore.
 
+`traccia.json` ha una riga al secondo (con `stato()` dell'aiutante): i cali di pochi secondi nella media del minuto spariscono.
+
+## Quanto costa ogni parte dell'immagine
+
+`--piano prove/prestazioni/pesi.json --formati mac --misura 1`: a scena ferma l'aiutante scritto in `"pesi"` spegne una parte per volta e rimisura; il rapporto e il diario
+(`COLLAUDO PESO`) dicono quanti millisecondi si risparmiano. Vale solo con una scheda grafica vera.
+
+`--tappe volo,cambio_scala` esegue solo quelle tappe del piano. `cambio_scala` percorre la risoluzione del 3D in volo: chi rifà le sue texture a ogni cambio e le toglie
+mentre il fotogramma le usa ancora lascia un errore del motore, e il collaudo è rosso.
+
 ## Tappe senza foto
 
 `"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.

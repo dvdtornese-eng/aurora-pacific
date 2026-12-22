@@ -40,6 +40,20 @@ func prova_ogni_battuta_radio_ha_testo_e_voce() -> void:
 						verifica(Campagna.voce_di(chiave) != &"", "%s senza voce" % chiave)
 
 
+func prova_risposte_agli_ordini() -> void:
+	var chiavi: Array[StringName] = []
+	for n: int in ComandiGiocatore.ORDINI.size():
+		chiavi.append(StringName("comune.radio.ordine_%d" % (n + 1)))
+	chiavi.append(&"comune.radio.nessuno_risponde")
+	for chiave: StringName in chiavi:
+		for variante: StringName in [chiave, StringName(String(chiave) + "_b")] as Array[StringName]:
+			var sentite: Dictionary[String, bool] = {}
+			for lingua: StringName in [&"en", &"it", &"es", &"fr", &"de", &"ja", &"pt"] as Array[StringName]:
+				sentite[Campagna.testo(variante, lingua)] = true
+			uguale(sentite.size(), 7, "%s: sette lingue, sette testi" % variante)
+			verifica(Campagna.voce_di(variante) != &"", "%s ha una voce" % variante)
+
+
 func prova_partenze() -> void:
 	var m: Dictionary = Campagna.missione(&"op3-m1")
 	vicino(Campagna.verso(90.0).x, 1.0, 1e-5, "90 gradi è est")

@@ -3,6 +3,7 @@
  "nome": "North American P-51D Mustang",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 12.5,
   "motori": 1,
   "massa_combattimento_kg": 4427,
   "superficie_alare_m2": 21.65,
@@ -154,6 +155,7 @@
   "origine": {"muso_z": -3.44, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
  "storico": {
+  "carrello_s": {"v": 12.5, "fonte": "PTM_P51", "note": "«da 10 a 15 secondi per scendere»: valore di mezzo"},
   "variante": "P-51D-15, motore V-1650-7, 9760 lb, con i due rastrelli bombe alari",
   "massa_combattimento_kg": {"v": 4427, "fonte": "T15342", "note": "peso al decollo della prova: ali piene, 25 gal nel serbatoio di fusoliera, munizioni"},
   "massa_vuoto_kg": {"v": 3463, "fonte": "WIKI_P51"},

@@ -21,10 +21,10 @@
  },
 
  "gruppi": [
-  { "id": "rosso1", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "rosso1", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [35, -30, 4] },
    "compito": { "tipo": "rotta", "punti": [[-11249, 4100, -13406]], "poi": "gira" } },
-  { "id": "rosso3", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
+  { "id": "rosso3", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [-25, -95, 6] },
    "compito": { "tipo": "segui", "capo": "rosso1" } },
   { "id": "rosso4", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
