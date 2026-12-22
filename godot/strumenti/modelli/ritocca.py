@@ -7,7 +7,9 @@ Voce «ritocchi_pelle» della ricetta (metri, sistema del gioco; valgono anche p
   verso     [x, y, z] facoltativo: solo le facce che guardano da quella parte
   fai       "spiana"   toglie dalla mappa delle normali l'ammaccatura larga e tiene righe e chiodi
             "copia"    ridipinge in tutte le livree col colore preso «da» [dx, dy, dz] più in là
-            "vernicia" dà in tutte le livree un «colore» opaco («ruvido», 0,8) al metallo che da dentro la cabina non si deve vedere
+            "vernicia" dà in tutte le livree un «colore» opaco («ruvido», 0,8) al metallo che da dentro la cabina non si deve vedere;
+                       con «nodi» solo su quei pezzi, con «al_posto_di» solo dove c'era quel colore (e la mappa orm resta com'è),
+                       con «rilievo» falso spiana anche la mappa delle normali (facce interne cotte male)
             "liscia"   rifà le normali dei «nodi» (senza scatola): curve morbide, spigoli vivi oltre «angolo» gradi (35). Dove un alettone è
                        stato tagliato dall'ala la luce faceva una conca finta
             "cuci"     nei «nodi» salda i bordi aperti che combaciano a meno di «presa» metri (0,0025), anche dove a un lato lungo ne
@@ -30,7 +32,7 @@ TIPI = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}
 QUANTI = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 
 
-def triangoli(glb):
+def triangoli(glb, nodi=None):
     """(posizioni, uv) di ogni triangolo del modello, nel sistema del gioco, pezzi mobili compresi"""
     grezzo = Path(glb).read_bytes()
     lungo = struct.unpack('<I', grezzo[12:16])[0]
@@ -41,7 +43,7 @@ def triangoli(glb):
         return np.frombuffer(dati, TIPI[a['componentType']], a['count'] * k, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k)
     pos, uv = [], []
     for n in j['nodes']:
-        for p in j['meshes'][n['mesh']]['primitives'] if 'mesh' in n else []:
+        for p in j['meshes'][n['mesh']]['primitives'] if 'mesh' in n and (not nodi or n['name'].split('_')[0] in nodi) else []:
             if 'TEXCOORD_0' not in p['attributes'] or j['materials'][p.get('material', 0)]['name'] != 'vernice': continue
             i = leggi(p['indices']).reshape(-1, 3).astype(int)
             pos.append((leggi(p['attributes']['POSITION']) + np.array(n.get('translation', [0, 0, 0]), np.float32))[i]); uv.append(leggi(p['attributes']['TEXCOORD_0'])[i])
@@ -110,10 +112,13 @@ def copia(img, pos, uv, voce):
     return Image.fromarray(np.clip(np.round(a), 0, 255).astype(np.uint8)), len(r)
 
 
-def vernicia(img, pos, uv, voce, tinta):
+def vernicia(img, pos, uv, voce, tinta, glb):
     a = np.asarray(img).copy()
-    r, c, _ = punti(pos, uv, img.width, voce['scatola'], voce.get('verso'), voce.get('affusola'))
+    r, c, _ = punti(*(triangoli(glb, voce['nodi']) if voce.get('nodi') else (pos, uv)), img.width, voce['scatola'], voce.get('verso'), voce.get('affusola'))
     if not len(r): raise SystemExit(f'ritocca: nessun punto nella scatola {voce["scatola"]}')
+    if voce.get('al_posto_di'):
+        k = np.abs(a[r, c].astype(int) - [int(voce['al_posto_di'][i:i + 2], 16) for i in (1, 3, 5)]).max(1) < 24; r, c = r[k], c[k]
+        if not len(r): return img, 0          # già fatto
     a[r, c] = np.where(np.array(tinta) < 0, a[r, c], tinta)          # -1 = lascia com'è (l'ombra nella mappa orm)
     allarga(a, r, c, uv)
     return Image.fromarray(a.astype(np.uint8)), len(r)
@@ -121,6 +126,7 @@ def vernicia(img, pos, uv, voce, tinta):
 
 def tinta_di(voce, file):
     """il colore della voce nelle livree; nella mappa orm (ombra, ruvido, metallo) ruvido e niente metallo"""
+    if file.stem.endswith('_normali'): return [128, 128, 255]
     if file.stem.endswith('_orm'): return [-1, round(voce.get('ruvido', .8) * 255), 0]
     return [int(voce['colore'][i:i + 2], 16) for i in (1, 3, 5)]
 
@@ -292,10 +298,12 @@ if __name__ == '__main__':
         if v['fai'] == 'fondo': print(f"{nome}.glb: fondo, {fondo(glb, v, v['nero'])} facce")
     conta(cartella / f'{nome}.glb', cartella / 'scheda.json')
     livree = [f for f in sorted(cartella.glob(f'{nome}*_colore.webp')) if 'lontano' not in f.name]
-    for fai, file in [('spiana', [cartella / f'{nome}_normali.webp']), ('copia', livree), ('vernicia', [*livree, cartella / f'{nome}_orm.webp'])]:
-        for f in file if any(True for _ in voci(ricetta, fai)) else []:
+    for fai, file in [('spiana', [cartella / f'{nome}_normali.webp']), ('copia', livree), ('vernicia', [*livree, cartella / f'{nome}_orm.webp', cartella / f'{nome}_normali.webp'])]:
+        for f in file:
+            suoi = [v for v in voci(ricetta, fai) if (v.get('rilievo') is False or fai != 'vernicia' or not f.stem.endswith('_normali')) and not (v.get('al_posto_di') and f.stem.endswith('_orm'))]
+            if not suoi: continue
             img = Image.open(f).convert('RGB')
-            for v in voci(ricetta, fai):
-                img, n = vernicia(img, pos, uv, v, tinta_di(v, f)) if fai == 'vernicia' else (spiana if fai == 'spiana' else copia)(img, pos, uv, v)
+            for v in suoi:
+                img, n = vernicia(img, pos, uv, v, tinta_di(v, f), cartella / f'{nome}.glb') if fai == 'vernicia' else (spiana if fai == 'spiana' else copia)(img, pos, uv, v)
                 print(f'{f.name}: {fai} {n} punti')
-            salva(img, f, fai == 'spiana' and ricetta.get('normali_esatte'))
+            salva(img, f, f.stem.endswith('_normali') and ricetta.get('normali_esatte'))

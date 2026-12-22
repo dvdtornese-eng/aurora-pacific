@@ -206,3 +206,14 @@ func prova_armistice_day_si_vedono_le_navi() -> void:
 				verifica(nuvola < 0.3, "op6-m4: a %.0f s niente nuvole fra la %s e chi arriva da %s (%.2f)" % [t, nave["id"], da, nuvola])
 
 
+## si scende accanto ai Val, il comandante non torna mai, e chi si volta contro gli ultimi tre riporta a casa Sette
+func prova_operazione_i() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-g1")
+	verifica(b.storia.scattati.has(&"si_tuffano") and b.storia.scattati.has(&"centrata"), "i Val si tuffano e la petroliera viene colpita")
+	verifica(b.storia.scattati.has(&"accanto_giu"), "ci si tuffa insieme a loro")
+	uguale(b.vivi(&"comandante"), 0, "il comandante non torna mai")
+	verifica(b.storia.scattati.has(&"molla_ultimi") and b.vivi(&"sette") == 1, "gli ultimi tre mollano Sette, che torna")
+	var tornati: int = 0
+	for g: StringName in [&"sette", &"prima", &"seconda", &"terza"]:
+		tornati += b.vivi(g)
+	verifica(tornati >= 6, "tornano almeno in sei")

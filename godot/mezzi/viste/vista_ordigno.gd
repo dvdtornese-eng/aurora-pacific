@@ -2,15 +2,14 @@ class_name VistaOrdigno
 extends VistaMezzo
 ## Una bomba che cade o un siluro che corre. Lo stesso modello sta appeso sotto l'aereo finché non si stacca (VistaAereo).
 ## Un ordigno senza modello non si disegna: lo scoppio e lo spruzzo li mettono gli effetti.
-## Le bombe frenate portano la calotta di chi si lancia (Meshy), rimpicciolita: più larga del vero, se no a cento metri non si vede
-## [scelta di gioco: quella vera era larga meno di un metro].
+## Le bombe frenate hanno calotta e funi nel loro modello: appena lasciate stanno chiuse, poi si gonfiano.
 
-const CALOTTA: String = "res://personaggi/paracadute/calotta.tscn"   ## larga 7,3 m, funi lunghe 7, zero al centro della bocca
-const IN_STIVA: Array[StringName] = [&"parafrag"]                    ## appese dentro la fusoliera di qualunque aereo: prima non si vedono
-const PARTE: float = 0.32
+const IN_STIVA: Array[StringName] = [&"bomba_par_23"]                    ## appese dentro la fusoliera di qualunque aereo: prima non si vedono
+const CHIUSA: float = 0.12                                         ## quanto è larga la calotta quando esce, rispetto a quando è piena
 const GONFIA: Vector2 = Vector2(0.2, 0.75)                           ## s: quando la calotta esce e quando è piena
 
-var _calotta: Node3D = null
+var _calotta: Array[Node3D] = []          ## calotta e funi da vicino
+var _da_lontano: Node3D = null            ## da lontano è un pezzo solo con la bomba: si stringe tutto
 
 
 const SI_RIMETTE_IN: float = 2.5           ## s: chi si stacca da un'ala nasce dov'era appeso, e piano raggiunge la sua strada. In meno si vedeva scivolare di lato
@@ -47,9 +46,11 @@ static func modello(tipo: StringName, p: ProfiloGrafico) -> Node3D:
 ## porta nella stiva, come l'Avenger: a portelli chiusi non si vede. Si chiama come il pezzo, col numero dal secondo in poi
 static func sotto(aereo: SchedaMezzo, portati: Array[StringName], rimasti: int, p: ProfiloGrafico) -> Array[Node3D]:
 	var r: Array[Node3D] = []
-	if aereo.grezza.get("stiva", false) or not aereo.punti.has(&"carichi"):
+	# i razzi hanno i loro attacchi, più fuori: due alla volta, dalla punta dell'ala verso la fusoliera
+	var dove: StringName = &"razzi" if not portati.is_empty() and Ordigno.RAZZI.has(portati[0]) else &"carichi"
+	if aereo.grezza.get("stiva", false) or not aereo.punti.has(dove):
 		return r
-	var attacchi: Array = aereo.punti[&"carichi"]
+	var attacchi: Array = aereo.punti[dove]
 	for d: Vector2i in posti(attacchi, portati.size(), rimasti):
 		var tipo: StringName = portati[d.x]
 		var n: Node3D = null if IN_STIVA.has(tipo) else modello(tipo, p)
@@ -89,15 +90,21 @@ func categoria() -> StringName:
 func _montato() -> void:
 	if not (mezzo is Ordigno and (mezzo as Ordigno).frenata):
 		return
-	_calotta = (load(CALOTTA) as PackedScene).instantiate() as Node3D
-	_calotta.position = Vector3(0.0, 0.0, 7.0 * PARTE + 0.4)      # dietro la coda, con le funi verso la bomba
-	add_child(_calotta)
+	for nome: String in ["Cupola", "Funi"]:
+		var n: Node3D = find_child(nome, true, false) as Node3D
+		if n != null:
+			_calotta.append(n)
+	_da_lontano = find_child("Lontano", true, false) as Node3D
 	_anima(0.0)
 
 
 func _anima(_delta: float) -> void:
-	if _calotta != null:
-		var piena: float = smoothstep(GONFIA.x, GONFIA.y, (mezzo as Ordigno).eta)
-		_calotta.visible = piena > 0.0
-		var largo: float = PARTE * lerpf(0.15, 1.0, piena)
-		_calotta.basis = Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(largo, PARTE, largo))
+	if _calotta.is_empty():
+		return
+	var piena: float = smoothstep(GONFIA.x, GONFIA.y, (mezzo as Ordigno).eta)
+	var largo: float = lerpf(CHIUSA, 1.0, piena)
+	for n: Node3D in _calotta:
+		n.visible = piena > 0.0
+		n.scale = Vector3(largo, largo, 1.0)
+	if _da_lontano != null:
+		_da_lontano.scale = Vector3(largo, largo, 1.0)

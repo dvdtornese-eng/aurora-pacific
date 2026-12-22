@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi, così si sente anche se il filmato si salta. Metà pomeriggio, sole a ovest alle spalle, nuvole a banchi sullo stretto. Numeri di ripresa da rifinire guardandola.",
+ "id": "op6-g1",
+ "comandi_fermi": true,
+ "vero": "Bombardieri in picchiata D3A con scorta di Zero davanti a Tulagi verso le tre del pomeriggio, con le navi all'ancora e in moto sotto le nuvole.",
+ "inventato": "Il mitragliere del Sette, i tre piloti di Zero e le loro parole.",
+ "inquadrature": [
+  {"dura": 4.2, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [3.2, 3.0, -14.5], "a": [2.6, 2.7, -12.5], "guarda": [0.4, 0.6, 20], "fov": [50, 46], "mano": 0.25, "vicino": 0.1, "in_piedi": {"da": [2.0, 4.2, -18], "a": [1.7, 3.8, -15.5], "guarda": [0.3, 0.4, 20], "fov": [62, 58]}, "nota": "Il Sette da davanti, guardando indietro come guarda il mitragliere: il posto dietro, la coda, e gli Zero che seguono. Suono: vento, un motore solo."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.9, 1.3, -5.9], "a": [4.3, 1.2, -5.0], "guarda": [0, 0.6, 0], "fov": [44, 40], "mano": 0.25, "vicino": 0.1, "in_piedi": {"da": [3.9, 1.8, -8.8], "a": [3.4, 1.6, -7.4], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Il giocatore di tre quarti: ecco il muso di cui parla il mitragliere."},
+  {"dura": 2.9, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [-46, 24, -96], "a": [-38, 20, -80], "guarda": [6, -4, 40], "fov": [50, 46], "mano": 0.2, "in_piedi": {"da": [-28, 34, -116], "a": [-23, 29, -98], "guarda": [4, -6, 40], "fov": [64, 60]}, "nota": "Tutti e nove da davanti, stretti, con le nuvole sotto. Suono: i motori insieme."},
+  {"dura": 2.5, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -1.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.2, 3.8, 17], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: davanti i bombardieri. La camera si ferma dove comincia il gioco."}
+ ]
+}
