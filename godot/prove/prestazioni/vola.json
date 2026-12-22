@@ -1,0 +1,10 @@
+{
+  "tappe": [
+    {
+      "nome": "menu",
+      "attesa": 30,
+      "interfaccia": false,
+      "pesi": "res://prove/prestazioni/vola.gd"
+    }
+  ]
+}

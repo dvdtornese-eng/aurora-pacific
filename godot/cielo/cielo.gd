@@ -39,6 +39,7 @@ var toni_modo: Environment.ToneMapper = Environment.TONE_MAPPER_ACES
 var _dati := DatiCielo.new()
 var _ambiente := Environment.new()
 var _sole := DirectionalLight3D.new()
+static var _filtro_messo: int = -1     ## la qualità delle ombre già chiesta al motore (vale per tutto il gioco)
 var _cielo_mat := ShaderMaterial.new()
 var _cielo := Sky.new()
 var _toni := ImageTexture3D.new()
@@ -136,6 +137,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_cielo.radiance_size = radianza(avanti)
 	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
+	# dithering fermo (niente TIME) di mezzo livello sull'immagine finita: senza, le sfumature del cielo a 8 bit fanno fasce
+	if is_inside_tree():
+		get_viewport().use_debanding = true
 	# il renderer Mobile taglia l'immagine a 2,0: con la soglia del computer (2,2) sul telefono non brillava niente
 	_ambiente.glow_hdr_threshold = soglia_bagliore(avanti)
 	# SSAO, SSIL, SSR e nebbia volumetrica: il renderer Mobile non li disegna
@@ -163,8 +167,12 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		_sole.directional_shadow_split_1 = PRIMA_MAPPA / p.ombre_distanza      # l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
 	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
-	RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
-	RenderingServer.positional_soft_shadow_filter_set_quality(filtro)
+	# Solo quando cambia: Godot (provato con la 4.8.0, renderer Mobile) a ogni chiamata, anche con lo stesso valore, butta
+	# tutte le pipeline già compilate, e a ogni volo si ricompilava tutto nei primi fotogrammi.
+	if filtro != _filtro_messo:
+		_filtro_messo = filtro
+		RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
+		RenderingServer.positional_soft_shadow_filter_set_quality(filtro)
 
 	_pioggia.quante = p.pioggia_gocce
 	_pioggia.tende_max = Pioggia.TENDE if avanti else 8

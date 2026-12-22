@@ -7,7 +7,6 @@ const QUANTI: int = 6                   ## insieme: da 4.000 m la discesa dura d
 const VISTO: float = 4000.0             ## m: più in là la calotta è meno di un puntino, e nessuno nasce
 
 var paracadutisti: Array[Paracadutista] = []
-var calotta: PackedScene = null         ## una calotta di prova al posto del modello
 
 var _scena: ScenaVolo
 var _camera: Camera3D
@@ -34,7 +33,7 @@ func _partita_iniziata(_p: Partita) -> void:
 
 
 func evento(e: Evento) -> void:
-	if e.tipo != Evento.Tipo.PARACADUTE or (calotta == null and not Paracadutista.pronto()) or _lontano(e.pos) > VISTO:
+	if e.tipo != Evento.Tipo.PARACADUTE or _lontano(e.pos) > VISTO:
 		return
 	var vista: VistaMezzo = _scena.viste.get(e.chi)
 	if paracadutisti.size() >= QUANTI:
@@ -46,7 +45,7 @@ func evento(e: Evento) -> void:
 		via.queue_free()
 	var p: Paracadutista = Paracadutista.new()
 	_scena.palcoscenico.add_child(p)
-	p.prepara(vista.mezzo.squadra if vista != null else Mezzo.USA, e.pos, e.vel, _profilo, calotta)
+	p.prepara(vista.mezzo.squadra if vista != null else Mezzo.USA, e.pos, e.vel, _profilo)
 	p.arrivato.connect(_arrivato)
 	paracadutisti.append(p)
 

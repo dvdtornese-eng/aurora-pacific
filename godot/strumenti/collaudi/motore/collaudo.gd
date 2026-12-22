@@ -373,15 +373,12 @@ func _misura() -> Dictionary:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vista) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vista))
 		fisica.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		var totale: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var ora_divise: Array[PackedInt32Array] = _dividi(viste, totale)
 		for tipo: int in 3:
-			var somma: Vector2i = Vector2i.ZERO
-			for v: Viewport in viste:
-				if is_instance_valid(v):
-					somma.x += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
-					somma.y += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
-			divise[tipo] = maxi(divise[tipo], somma.x)
-			pezzi[tipo] = maxi(pezzi[tipo], somma.y)
-		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			divise[tipo] = maxi(divise[tipo], ora_divise[0][tipo])
+			pezzi[tipo] = maxi(pezzi[tipo], ora_divise[1][tipo])
+		chiamate = maxi(chiamate, totale)
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	_inizio_script = 0
 	if _software and not _lento:
@@ -503,6 +500,40 @@ func _pipeline() -> int:
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE) \
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH) \
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS)
+
+
+## [chiamate, pezzi] di questo fotogramma, divisi in scena, ombre e schermo. Una tela disegnata una volta sola (UPDATE_ONCE) tiene per sempre i
+## numeri di quella volta: il 22/12 l'HUD in un'immagine unica risultava 885 chiamate, ed erano 1. Una tela ferma conta solo se il totale del
+## fotogramma la contiene davvero, così chi la ridisegna ogni volta non la scampa
+func _dividi(viste: Array[Viewport], totale: int) -> Array[PackedInt32Array]:
+	var chiamate: PackedInt32Array = [0, 0, 0]
+	var pezzi: PackedInt32Array = [0, 0, 0]
+	var ferme: Array[Viewport] = []
+	var resto: int = totale
+	for v: Viewport in viste:
+		if not is_instance_valid(v):
+			continue
+		if RenderingServer.viewport_get_update_mode(v.get_viewport_rid()) == RenderingServer.VIEWPORT_UPDATE_DISABLED:
+			ferme.append(v)
+		else:
+			resto -= _somma(v, chiamate, pezzi)
+	for v: Viewport in ferme:
+		var sue: int = 0
+		for tipo: int in 3:
+			sue += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		if sue > 0 and sue <= resto:
+			resto -= _somma(v, chiamate, pezzi)
+	return [chiamate, pezzi]
+
+
+func _somma(v: Viewport, chiamate: PackedInt32Array, pezzi: PackedInt32Array) -> int:
+	var sue: int = 0
+	for tipo: int in 3:
+		var n: int = v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		chiamate[tipo] += n
+		pezzi[tipo] += v.get_render_info(tipo as Viewport.RenderInfoType, Viewport.RENDER_INFO_OBJECTS_IN_FRAME)
+		sue += n
+	return sue
 
 
 func _particelle() -> int:

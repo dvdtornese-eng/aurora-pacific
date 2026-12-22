@@ -177,7 +177,7 @@ func _disponi() -> void:
 	for l: Dictionary in _livree:
 		if StringName(l["id"]) == _scelta:
 			_nome_livrea = Traduzioni.intera(str(l.get("nome", l["id"])))
-	KitMenu.adatta(_sotto, _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.testo(), 12.0, larga - 16.0 * p, p)
+	KitMenu.adatta(_sotto, _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.testo(), 13.0, larga - 16.0 * p, p)
 	_sotto.position = Vector2(8.0 * p, 29.0 * p)
 	_sotto.size = Vector2(larga - 16.0 * p, 17.0 * p)
 	# frecce
@@ -199,10 +199,11 @@ func _disponi() -> void:
 	var y_campioni: float = tasto_vola.position.y - lato - spazio if in_piedi else area.end.y - lato
 	for i: int in campioni.size():
 		var b: Button = campioni[i]
+		b.visible = campioni.size() > 1   # con una vernice sola non c'è niente da scegliere: un pallino da solo non dice nulla
 		b.size = Vector2(lato, lato)
 		b.position = Vector2(area.get_center().x - fila * 0.5 + passo * i, y_campioni)
 		_vesti_campione(b, _livree[i], StringName(_livree[i]["id"]) == _scelta, p)
-	var fondo: float = y_campioni if not campioni.is_empty() else (tasto_vola.position.y if in_piedi else area.end.y - 8.0 * p)
+	var fondo: float = y_campioni if campioni.size() > 1 else (tasto_vola.position.y if in_piedi else area.end.y - 8.0 * p)
 	if tasto_carico != null:
 		KitMenu.vesti(tasto_carico, p)
 		tasto_carico.clip_text = true

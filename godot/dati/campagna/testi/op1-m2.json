@@ -2,7 +2,7 @@
  "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
  "missione": "op1-m2",
  "voci": {
-  "terra": { "chi": "Il posto di comando di Wake", "tono": "uomo sui trent'anni, voce roca di chi non dorme da tre notti; all'inizio esulta, alla fine parla come se contasse le provviste", "canale": "telefono da campo collegato alla radio, vento e cannoni lontani dietro la voce" },
+  "terra": { "nome": { "en": "WAKE", "it": "WAKE", "es": "WAKE", "fr": "WAKE", "de": "WAKE", "ja": "ウェーク", "pt": "WAKE" }, "chi": "Il posto di comando di Wake", "tono": "uomo sui trent'anni, voce roca di chi non dorme da tre notti; all'inizio esulta, alla fine parla come se contasse le provviste", "canale": "telefono da campo collegato alla radio, vento e cannoni lontani dietro la voce" },
   "capo": { "chi": "Il capo dei Wildcat, l'Uno", "tono": "uomo sui trentotto anni, asciutto, calmo, conta tutto: bombe, aerei, minuti", "canale": "radio d'aereo, motore sotto la voce" },
   "due": { "chi": "Il Due", "tono": "uomo sui trentacinque, del Sud, ironico; quando è nei guai parla più piano, mai più forte", "canale": "radio d'aereo; dalla perdita d'olio in poi il motore dietro la voce batte irregolare" },
   "tre": { "chi": "Il Tre", "tono": "ragazzo sui venticinque, si accende in fretta", "canale": "radio d'aereo, disturbi" }

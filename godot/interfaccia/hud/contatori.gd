@@ -1,18 +1,26 @@
 extends "res://interfaccia/hud/pezzo.gd"
-## In alto a sinistra: nemici rimasti e tempo; sotto, salute e munizioni solo se il nucleo le dice.
+## In alto a sinistra: di che cosa si occupa l'obiettivo (vedi `Obiettivi.quadro`) e il tempo; sotto, salute e munizioni solo se
+## il nucleo le dice.
 
-var chiave_nemici: String = "ENEMY"
-var nemici: int = 0
+const CORPO_DISTANZA: int = 15
+
+var chiave: String = ""        ## «BOMBERS», «KAGA»…; vuota = resta solo il tempo
+var valore: String = ""        ## quanti, o a che distanza
+var amico: bool = false        ## è dei nostri: da coprire, o la base a cui tornare
 var secondi: int = 0
 var salute: float = -1.0       ## -1 = il nucleo non la dice: niente barra
 var munizioni: float = -1.0
 var obiettivi: PackedInt32Array = []   ## uno per obiettivo detto finora: 0 aperto, 1 riuscito, -1 fallito
 
 
-func metti(chiave: String, n: int, s: int, sal: float, mun: float) -> void:
-	if chiave != chiave_nemici or n != nemici or s != secondi or sal != salute or mun != munizioni:
-		chiave_nemici = chiave
-		nemici = n
+## `quadro` = [chiave, valore, amico], vuoto se non c'è niente da dire
+func metti(quadro: Array, s: int, sal: float, mun: float) -> void:
+	var c: String = quadro[0] if not quadro.is_empty() else ""
+	var v: String = quadro[1] if not quadro.is_empty() else ""
+	if c != chiave or v != valore or s != secondi or sal != salute or mun != munizioni:
+		chiave = c
+		valore = v
+		amico = quadro[2] if not quadro.is_empty() else false
 		secondi = s
 		salute = sal
 		munizioni = mun
@@ -31,7 +39,7 @@ func altezza() -> float:
 
 func testi_stretti() -> PackedStringArray:
 	var male: PackedStringArray = PackedStringArray()
-	for k_: String in [chiave_nemici, "TIME", "AMMO"]:
+	for k_: String in [chiave, "TIME", "AMMO"]:
 		if corpo_per(Traduzioni.t(k_), TemaUI.titoli(), 11, dim().x / 2.0 - 16.0) < 0:
 			male.append("«%s» non sta nella cella" % Traduzioni.t(k_))
 	return male
@@ -61,15 +69,16 @@ static func _disegna_rombo(p: Control, stato: int) -> void:
 func cataloga() -> void:
 	targa_figura(6.0, 0.5)
 	cifre(18, "0123456789:")
-	for chiave: String in ["ENEMY", "ZEROS", "TIME"]:
-		parola_pronta(chiave, dim().x / 2.0 - 14.0)
+	cifre(CORPO_DISTANZA, "0123456789 .KM")
+	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
+		parola_pronta(c, dim().x / 2.0 - 14.0)
 	parola_pronta("AMMO", 10000.0)
 	for stato: int in [-1, 0, 1]:
 		_rombo(stato)
 
 
-func parola_pronta(chiave: String, massimo: float) -> void:
-	var t: String = Traduzioni.t(chiave)
+func parola_pronta(che: String, massimo: float) -> void:
+	var t: String = Traduzioni.t(che)
 	var c: int = corpo_per(t, TemaUI.titoli(), 11, massimo)
 	tela.parola(t, c if c > 0 else int(TemaUI.CORPO_MINIMO), TemaUI.titoli(), true)
 
@@ -77,15 +86,11 @@ func parola_pronta(chiave: String, massimo: float) -> void:
 func _draw() -> void:
 	var d: Vector2 = dim()
 	lastra(Rect2(Vector2.ZERO, d), 6.0, 0.5)
-	var cella: float = d.x / 2.0
-	var valori: Array[String] = [str(nemici), "%d:%02d" % [secondi / 60, secondi % 60]]
-	var nomi: Array[String] = [Traduzioni.t(chiave_nemici), Traduzioni.t("TIME")]
-	for i: int in 2:
-		var x: float = cella * i
-		barra(Rect2(x + 6, 7, 2, 26), TemaUI.nemico() if i == 0 else Color(AMBRA, 0.85))
-		var cx: float = x + 8.0 + (cella - 8.0) / 2.0
-		numero(valori[i], Vector2(cx, 14), 18, CREMA)
-		parola(nomi[i], Vector2(cx, 30), 11, SPENTO, cella - 14.0)
+	var solo_tempo: bool = chiave.is_empty()
+	var cella: float = d.x if solo_tempo else d.x / 2.0
+	if not solo_tempo:
+		_cella(0.0, cella, Traduzioni.t(chiave), valore, CORPO_DISTANZA if valore.ends_with("M") else 18, TemaUI.amico() if amico else TemaUI.nemico())
+	_cella(d.x - cella, cella, Traduzioni.t("TIME"), "%d:%02d" % [secondi / 60, secondi % 60], 18, Color(AMBRA, 0.85))
 	var y: float = 41.0
 	if salute >= 0.0:
 		var col: Color = TemaUI.VERDE if salute > 0.5 else (AMBRA if salute > 0.25 else TemaUI.ROSSO)
@@ -105,3 +110,10 @@ func _draw() -> void:
 	# gli obiettivi
 	for i: int in obiettivi.size():
 		timbro(_rombo(obiettivi[i]), Vector2(16.0 + i * 18.0, y + 6.0))
+
+
+func _cella(x: float, larga: float, nome: String, testo: String, corpo: int, colore: Color) -> void:
+	barra(Rect2(x + 6, 7, 2, 26), colore)
+	var cx: float = x + 8.0 + (larga - 8.0) / 2.0
+	numero(testo, Vector2(cx, 14), corpo, CREMA)
+	parola(nome, Vector2(cx, 30), 11, SPENTO, larga - 14.0)

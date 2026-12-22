@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Da dove viene ogni modello .glb che entra nel gioco (18/12, «rimettere i modelli Meshy di Davide»). `origine`: meshy = fatto da Davide con Meshy; sketchfab = modello di terzi con licenza CC (CREDITS.md); misto = pezzi di origini diverse (dice quali); nostro = costruito da noi a codice, ammesso solo se elencato in NOSTRI_PERMESSI di strumenti/controlla-origine-modelli.mjs. `sha256` fissa il file: se cambia, la build si ferma finché chi lo ha cambiato non conferma l'origine con `node strumenti/controlla-origine-modelli.mjs --aggiorna <nome>`. Aerei pilotabili: devono essere di Meshy.",
+ "_come_si_legge": "Da dove viene ogni modello .glb che entra nel gioco (18/12, «rimettere i modelli Meshy di Davide»). `origine`: meshy = modello di Meshy, di Davide o della Community (autore in CREDITS.md); sketchfab = modello di terzi con licenza CC (CREDITS.md); misto = pezzi di origini diverse (dice quali); nostro = costruito da noi a codice, ammesso solo se elencato in NOSTRI_PERMESSI di strumenti/controlla-origine-modelli.mjs. `sha256` fissa il file: se cambia, la build si ferma finché chi lo ha cambiato non conferma l'origine con `node strumenti/controlla-origine-modelli.mjs --aggiorna <nome>`. Aerei pilotabili: devono essere di Meshy.",
  "modelli": {
   "aereo-a6m46": {
    "origine": "meshy",

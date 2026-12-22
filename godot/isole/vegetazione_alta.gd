@@ -1,21 +1,29 @@
 class_name VegetazioneAlta
 extends Node3D
 ## La vegetazione vera di un'isola alta, solo attorno alla camera e solo nelle aree fitte: canna da zucchero (cartoncini
-## alti 2-3 m), alberi delle gole, kiawe della boscaglia, palme di riva, alberi di paese. Che cosa cresce dove è cotto
+## alti 2-3 m), alberi delle gole, kiawe della boscaglia, palme di riva e piantagioni di cocco in file, alberi di paese. Che cosa cresce dove è cotto
 ## (`piante_<area>.bin`: un numero per punto); i posti esatti nascono cella per cella con un seme fisso, quindi sono
 ## sempre gli stessi. I modelli sono quelli di `modelli/piante.glb`. Coordinate vere.
 
-enum Cosa { NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE }
+enum Cosa { NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI }
 const CELLA := 128.0
 ## per profilo: raggio della canna, raggio degli alberi, fin dove l'albero intero, fin dove quello medio
 const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [650.0, 1400.0, 110.0, 420.0], &"high": [450.0, 1000.0, 80.0, 300.0], &"medium": [350.0, 800.0, 60.0, 230.0],
 	&"low": [170.0, 350.0, 0.0, 120.0], &"mobile": [230.0, 480.0, 40.0, 150.0],
 }
+## i toni rispetto alla foto: la canna un poco più chiara, come il campo verde sotto; il kunai (erba alta) giallo come il suo prato
+const TONI: Dictionary[StringName, Color] = {&"canna": Color(1.22, 1.34, 0.92), &"kunai": Color(1.9, 1.95, 1.7)}
+## il kunai è basso: dall'alto i cartoncini sembrano bastoncini, quindi si fermano prima della canna
+const KUNAI_VICINO := 0.5
+const ALTRI_TONI := Color(1.0, 1.0, 0.95)
 ## altezza massima ammessa della canna (la controlla la prova)
 const CANNA_MASSIMA := 3.2
 ## quante celle al più si fanno in un fotogramma, dopo il primo giro
 const PER_FOTOGRAMMA := 4
+
+## la tinta delle chiome di questa mappa rispetto a Oahu (giungla più verde, foreste secche…); si dà prima di aggiungere le aree
+var tono_foresta := Color.WHITE
 
 var _aree: Array[Dictionary] = []        ## rettangolo, passo, lati, codici
 var _quota: Callable
@@ -40,10 +48,13 @@ func prepara(quota: Callable) -> void:
 	radice.free()
 	_maglie[&"canna"] = PianteIsole.cartoncini(2, 0.8)
 	foto[&"canna"] = load("res://isole/texture/oahu_canna.png")
+	_maglie[&"kunai"] = _maglie[&"canna"]
+	foto[&"kunai"] = foto[&"canna"]
 	# nome: tinta, quanto conta sulla foto, centro della chioma, vento
 	for v: Array in [[&"albero", Color("#46552a"), 0.9, 6.0, 0.6], [&"albero-media", Color("#46552a"), 0.9, 6.0, 0.6],
 			[&"cesp-media", Color("#4b5a2e"), 0.9, 0.7, 0.3], [&"palma", Color("#5a6e30"), 0.6, 8.0, 1.0],
-			[&"palma-media", Color("#5a6e30"), 0.6, 8.0, 1.0], [&"canna", Color.WHITE, 0.0, 0.3, 0.7]]:
+			[&"palma-media", Color("#5a6e30"), 0.6, 8.0, 1.0], [&"canna", Color.WHITE, 0.0, 0.3, 0.7],
+			[&"kunai", Color.WHITE, 0.0, 0.3, 1.0]]:
 		var s := ShaderMaterial.new()
 		s.shader = load("res://isole/pianta.gdshader")
 		s.set_shader_parameter(&"foto", foto[v[0]])
@@ -51,7 +62,8 @@ func prepara(quota: Callable) -> void:
 		s.set_shader_parameter(&"quanto_tinta", v[2])
 		s.set_shader_parameter(&"centro", v[3])
 		s.set_shader_parameter(&"vento_forza", v[4])
-		s.set_shader_parameter(&"ciuffo", v[0] == &"canna")
+		s.set_shader_parameter(&"ciuffo", TONI.has(v[0]))
+		s.set_shader_parameter(&"canna", TONI.has(v[0]))
 		_materiali[v[0]] = s
 
 
@@ -61,7 +73,8 @@ func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_scelta = SCELTE.get(p.nome, SCELTE[&"high"])
-	_materiali[&"canna"].set_shader_parameter(&"sfuma", _scelta[0])
+	for nome: StringName in TONI:
+		_materiali[nome].set_shader_parameter(&"sfuma", float(_scelta[0]) * (KUNAI_VICINO if nome == &"kunai" else 1.0))
 	for c: Node3D in _celle.values():
 		c.queue_free()
 	_celle.clear()
@@ -120,7 +133,7 @@ func _scegli(occhio: Vector3) -> void:
 
 ## posti e misure di tutte le piante di una cella: nome della maglia -> [posizione, giro, larghezza, altezza, tono]
 func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
-	var uscita: Dictionary[StringName, Array] = {&"canna": [], &"albero": [], &"cesp-media": [], &"palma": []}
+	var uscita: Dictionary[StringName, Array] = {&"canna": [], &"kunai": [], &"albero": [], &"cesp-media": [], &"palma": []}
 	var mezzo := Vector2(c.x + 0.5, c.y + 0.5) * CELLA
 	var area: Dictionary = {}
 	for a: Dictionary in _aree:
@@ -152,13 +165,27 @@ func piante_della_cella(c: Vector2i) -> Dictionary[StringName, Array]:
 				Cosa.PAESE:
 					if caso.randf() < 0.16:
 						_metti(uscita[&"albero"], caso, x, z, passo, 0.5, 0.9, 0.45, 0.85)
+				Cosa.PALMETO:
+					# una palma per punto, appena fuori posto: le file si vedono
+					if caso.randf() < 0.8:
+						_metti(uscita[&"palma"], caso, x, z, passo, 0.75, 1.0, 0.8, 1.1, 0.12)
+				Cosa.KUNAI:
+					for k: int in 4:
+						_metti(uscita[&"kunai"], caso, x, z, passo, 2.4, 3.6, 1.0, 1.7)
+	# lontano di alberi se ne disegna una parte sola: mescolati, se no manca sempre il fondo della cella e si vedono strisce
+	var alberi: Array = uscita[&"albero"]
+	for i: int in range(alberi.size() - 1, 0, -1):
+		var j: int = caso.randi_range(0, i)
+		var prima: Array = alberi[i]
+		alberi[i] = alberi[j]
+		alberi[j] = prima
 	return uscita
 
 
 func _metti(elenco: Array, caso: RandomNumberGenerator, x: float, z: float, passo: float, largo_a: float, largo_b: float,
-		alto_a: float, alto_b: float) -> void:
-	var px: float = x + caso.randf_range(-0.5, 0.5) * passo
-	var pz: float = z + caso.randf_range(-0.5, 0.5) * passo
+		alto_a: float, alto_b: float, fuori_posto: float = 0.5) -> void:
+	var px: float = x + caso.randf_range(-fuori_posto, fuori_posto) * passo
+	var pz: float = z + caso.randf_range(-fuori_posto, fuori_posto) * passo
 	var k: float = caso.randf()
 	# il punto spostato non deve finire fuori (su una strada o una pista)
 	if cosa(px, pz) == Cosa.NIENTE:
@@ -175,6 +202,7 @@ func _fai(c: Vector2i) -> Node3D:
 	var medio: float = _scelta[3]
 	var margine: float = CELLA * 0.7
 	_gruppo(nodo, &"canna", piante[&"canna"], 0.0, float(_scelta[0]) + margine, 1.0, false)
+	_gruppo(nodo, &"kunai", piante[&"kunai"], 0.0, float(_scelta[0]) * KUNAI_VICINO + margine, 1.0, false)
 	if vicino > 0.0:
 		_gruppo(nodo, &"albero", piante[&"albero"], 0.0, vicino + margine, 1.0, true)
 	_gruppo(nodo, &"albero-media", piante[&"albero"], vicino + margine if vicino > 0.0 else 0.0, medio + margine, 1.0, false)
@@ -198,6 +226,7 @@ func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float,
 	mm.use_colors = true
 	mm.mesh = _maglie[nome]
 	mm.instance_count = n
+	var tono: Color = TONI.get(nome, ALTRI_TONI if nome in [&"palma", &"palma-media"] else ALTRI_TONI * tono_foresta)
 	for i: int in n:
 		var p: Array = elenco[i]
 		var pos: Vector3 = p[0]
@@ -205,8 +234,7 @@ func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float,
 				float(p[2]) * ingrandisci.x))
 		mm.set_instance_transform(i, Transform3D(base, pos - nodo.position))
 		var t: float = p[4]
-		# la canna un poco più scura della foto: si confonde con il campo sotto
-		mm.set_instance_color(i, Color(t * 0.90, t * 0.98, t * 0.74) if nome == &"canna" else Color(t, t, t * 0.95))
+		mm.set_instance_color(i, Color(tono.r * t, tono.g * t, tono.b * t))
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
 	m.material_override = _materiali[nome]
