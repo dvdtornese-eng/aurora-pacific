@@ -598,3 +598,17 @@ func prova_le_fotografie_delle_piante_hanno_il_bordo_vuoto() -> void:
 				sporchi += int(foto.get_pixel(x, y).a > 0.3)
 		uguale(sporchi, 0, "%s: bordi vuoti" % nome)
 	verifica(FileAccess.get_file_as_string("res://isole/pianta.gdshader").contains("t.a *= step(casuarina ? 0.02 : 0.04, UV.y)"), "pianta.gdshader taglia la prima riga della foto")
+
+
+## nel browser le quote viaggiano in un WebP senza perdita: rilette devono essere gli stessi byte, altrimenti si vola su un'altra isola
+func prova_le_quote_strette_sono_le_stesse() -> void:
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mappe/roi.json"))
+	var intere: PackedByteArray = GrigliaQuote.leggi("res://dati/mappe/" + String(m["file"]))
+	var strette: GDScript = load("res://strumenti/pacchetti/quote_strette.gd")
+	var via: String = "user://prova_quote_strette.bin"
+	var f: FileAccess = FileAccess.open(via, FileAccess.WRITE)
+	f.store_buffer(strette.stretta(intere, int(m["lati"][0]), int(m["lati"][1])))
+	f.close()
+	verifica(FileAccess.get_file_as_bytes(via).size() < intere.size() / 3, "strette pesano meno di un terzo")
+	verifica(GrigliaQuote.leggi(via) == intere, "rilette sono le stesse")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(via))
