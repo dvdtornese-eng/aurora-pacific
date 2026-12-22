@@ -7,7 +7,7 @@
   420
  ],
  "apertura_s": 15,
- "ambiente": {"mappa": "tokyo", "data": "1945-02-16", "fuso": 9, "lat": 35.45, "lon": 140.31, "suolo_m": 9, "ora": 8.0, "livello": 0.8, "foschia": 0.7, "vento": [-6, 0, 6], "rovesci": 3},
+ "ambiente": {"mappa": "tokyo", "data": "1945-02-16", "fuso": 9, "lat": 35.45, "lon": 140.31, "suolo_m": 9, "ora": 8.0, "livello": 0.8, "foschia": 0.7, "vento": [-6, 0, 6]},
  "area": {"centro": [22000, 11000], "raggio_m": 17000, "tetto_m": 5000, "richiamo": "op10-g1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
  "punti": {"est": [29800, 1500, 12000], "nuvola": [18900, 900, 10700]},
