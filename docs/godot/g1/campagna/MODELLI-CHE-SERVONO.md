@@ -15,18 +15,18 @@
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
 | SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-m3`, `op2-m4`, `op3-g2`, `op3-m3`, `op3-s1`, `op4-m1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
 | F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op3-g2`, `op3-m1`, `op3-m4`, `op4-m1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op4-s2`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
-| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
 | TBF Avenger |  | `op3-g2`, `op3-m2`, `op7-m1`, `op7-m3` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op3-m2`, `op3-s1`, `op4-s2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | TBD Devastator |  | `op2-m3`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
+| Incrociatore pesante giapponese |  | `op2-m3`, `op4-s2`, `op6-g2` |  | manca; il Fubuki può farne le veci solo da lontano | quattro intorno alla Shoho in op2-m3: classi Aoba e Furutaka, 185 metri, tre torri doppie, due fumaioli diversi |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
 | Portaerei Enterprise |  | `op1-s2`, `op4-m1`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero 6 sul ponte |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | manca | prima missione della campagna; serve anche come nemico a op1-g1 |
 | B-26 Marauder |  | `op3-g2`, `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
-| Incrociatore pesante giapponese |  | `op2-m3`, `op4-s2` |  | manca; il Fubuki può farne le veci solo da lontano | quattro intorno alla Shoho in op2-m3: classi Aoba e Furutaka, 185 metri, tre torri doppie, due fumaioli diversi |
 | A5M Claude |  | `op1-m3`, `op2-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
 | Portaerei classe Lexington |  | `op1-m4`, `op2-m4` |  | manca | il suo fumaiolo enorme si riconosce da lontano |
 | Nakajima B6N2 «Jill» |  | `op8-g1`, `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
@@ -62,6 +62,7 @@
 | `op3-s1` | nessuno | mare |
 | `op4-m1` | nessuno | mare |
 | `op4-s2` | nessuno | mare |
+| `op6-g2` | nessuno | rabaul |
 | `op7-m1` | g4m | mare |
 | `op7-m3` | nessuno | roi |
 | `op7-m4` | os2u, aikokumaru, mercantile | truk |

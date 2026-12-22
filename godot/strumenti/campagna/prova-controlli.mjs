@@ -123,6 +123,16 @@ const GUASTI = { 'op1-m1': {
   'l\'idrovolante regge tutto': m => { innesco(m, 'kf_perso').se.di[0].almeno = 9000; },
   'gli Zero non arrivano mai': m => { innesco(m, 'arrivano').se.di[1].secondi = 900; },
   'camera dentro l\'idrovolante': (m, t, f) => { f.inquadrature[1].da = [2, 1, -3]; },
+}, 'op6-g2': {
+  'chi viene colpito sgancia dritto lo stesso': m => { for (const x of 'abc') innesco(m, 'storti_' + x).se.di[3].al_massimo = 0.1; },
+  'due bombe larghe bastano a perdere': m => { m.navi[0].resiste = 1; },
+  'navi che non affondano mai': m => { for (const n of m.navi) n.resiste = 90; },
+  'nessuno dice quando lasciare la preda': m => { for (const x of 'abc') innesco(m, 'lascialo_' + x).se.di[1].sotto_m = 5; },
+  'il bimotore solitario non torna indietro': m => { innesco(m, 'torna_indietro').se.di[0].sotto_m = 5; },
+  'il solitario non cade mai': m => { innesco(m, 'cade').allora = []; },
+  'nessuno conta i bombardieri': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'dodici'); },
+  'la contraerea nel panico con il formato vecchio': m => { m.formato = 2; },
+  'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[0].da = [2, 6, 3]; },
 }, 'op7-m3': {
   'una fila di aerei che regge a tutto': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 9; },
   'il capo non vede mai i cerchi rossi': m => { const c = innesco(m, 'cerchi').se.di[1].di; c[0].sotto_m = 5; c[1].secondi = 900; },
