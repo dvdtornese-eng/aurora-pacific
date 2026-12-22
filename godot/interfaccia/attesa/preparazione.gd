@@ -26,6 +26,7 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
 static var _sorvegliata: bool = false
+static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
 var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volta, o in questa)
@@ -173,17 +174,20 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
-## costruisce i passi per questa missione
-func elenca(id_missione: StringName) -> void:
+## costruisce i passi per questa missione. Nel browser mappa e mezzi arrivano dopo l'apertura: prima si prepara solo il menu (`volo`
+## falso), poi, quando i pacchetti della missione sono montati, solo il volo (`menu` falso: vedi Scarico.prepara)
+func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> void:
 	_profilo = Impostazioni.profilo_grafico()
-	_missione = Campagna.missione(id_missione)
+	_missione = Campagna.missione(id_missione) if volo else {}
 	_partita = partita_di(_missione)
 	passi.clear()
-	for via: String in risorse(_missione, _partita):
+	for via: String in (risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)):
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
-	_passi_hangar()
-	_passi_volo()
-	for chi: StringName in personaggi():
+	if menu:
+		_passi_hangar()
+	if volo:
+		_passi_volo(menu or not _armi_pronte)
+	for chi: StringName in (personaggi() if menu else [] as Array[StringName]):
 		_passo("volto:" + chi, &"hangar", func() -> void: _sul_palco(chi))
 
 
@@ -314,7 +318,7 @@ func _sul_palco(chi: StringName) -> void:
 
 # ---------------------------------------------------------------- volo
 
-func _passi_volo() -> void:
+func _passi_volo(armi: bool) -> void:
 	_passo("volo:partita", &"volo", func() -> void:
 		SchedaMezzo.ripieghi = _missione.get("ripiego_modelli", {})
 		AmbienteMissione.applica(_missione)
@@ -334,6 +338,8 @@ func _passi_volo() -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
 			n.position = _davanti(0.0, 20.0)
 			_vista(&"volo").add_child(n))
+	if not armi:
+		return
 	if ResourceLoader.exists("res://effetti/effetti.tscn"):
 		for tipo: StringName in RicetteScoppi.TUTTE:
 			_passo("scoppio:" + tipo, &"armi", _scoppio.bind(tipo))
@@ -343,7 +349,9 @@ func _passi_volo() -> void:
 		_passo("scie", &"armi", _scie)
 		_passo("fumo", &"armi", _fumo_e_traccianti)
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
-	_passo("volo:pioggia", &"volo", func() -> void: Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut))
+	_passo("volo:pioggia", &"volo", func() -> void:
+		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
+		_armi_pronte = true)
 
 
 func _monta(nome: StringName) -> void:
