@@ -273,6 +273,8 @@ class Alta:
     ISOLETTE = []                                # (x, z, raggio x, raggio z, giro, altezza): scogli e isole che le quote non hanno
     SAGOME = []                                  # coste disegnate a mano, a ±SAGOMA_ORLO: le tessere dicono dove passa la riva vera
     SAGOMA_ORLO = 260.0
+    SAGOME_FINO = None                           # se le tessere sono sporche solo a nord di una certa z: a sud vale la soglia semplice
+    RADURA_MOSSA = (80.0, 70.0)                  # orlo e mossa delle radure (le grandi vogliono orli più frastagliati)
     LAGUNE = []                                  # (poligono, profondità): acqua bassa fra la riva e la scogliera
     BARRIERE = []                                # scogliere al largo: (mezza larghezza, [punti], [(x, z, mezza larghezza del passaggio)])
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
@@ -324,7 +326,11 @@ class Alta:
         semi[ndimage.distance_transform_edt(~a_mano) > k] = 2
         costo = np.clip(4000.0 - 20.0 * ndimage.gaussian_filter(quote, 0.6), 0.0, 60000.0).astype(np.uint16)
         costo[~terra] = 65000
-        return terra & (ndimage.watershed_ift(costo, semi) == 1)
+        dentro = terra & (ndimage.watershed_ift(costo, semi) == 1)
+        if self.SAGOME_FINO is not None:
+            riga = int((self.SAGOME_FINO - self.Z0) / passo)
+            dentro[riga:] = terra[riga:]
+        return dentro
 
     def prepara(self):
         """Costa, quote e fondale di tutta la mappa."""
@@ -530,7 +536,7 @@ class Alta:
         return np.maximum(liscio(0.16, 0.34, s.pend + 0.035 * s.fine), rada) * np.ones(s.x.shape, np.float32)
 
     def strato_bosco(self, s):
-        s.bosco = np.clip(self.copertura(s), 0, 1) * (1.0 - self.dentro(s, "radura"))
+        s.bosco = np.clip(self.copertura(s), 0, 1) * (1.0 - self.dentro(s, "radura", *self.RADURA_MOSSA))
         verde = self.tinta(s, "foresta", "foresta2", liscio(-1.0, 0.8, s.fine + 0.6 * s.medio))
         verde = sopra(verde, colore(*self.t["chiara"]), liscio(0.3, 1.7, s.medio + 0.7 * s.minuto) * 0.75)
         verde = sopra(verde, colore(*self.t["nebbiosa"]), liscio(800.0, 1500.0, s.h) * 0.7)
@@ -647,6 +653,9 @@ class Alta:
         # «palmeto» = dentro il poligono; «palmeto_riva» = nel poligono, ma solo la striscia lungo il mare
         striscia = self.dentro(s, "palmeto_riva", 120.0, 60.0) * liscio(520.0, 340.0, s.d + 130.0 * s.medio + 60.0 * s.fine)
         striscia = striscia * liscio(-1.3, -0.7, s.medio + 0.5 * s.fine)
+        if "palmeti" in self.zone:                   # tante piantagioni vicine, con la foresta che resta in mezzo
+            sparsi = self.dentro(s, "palmeti", 120.0, 330.0) * liscio(-0.75, -0.45, s.medio + 0.45 * s.fine + 0.25 * s.minuto)
+            striscia = np.maximum(striscia, sparsi)
         w = np.maximum(self.dentro(s, "palmeto", 40.0, 26.0), striscia) * liscio(0.22, 0.12, s.pend) * liscio(14.0, 34.0, s.d)
         if not w.any():
             return

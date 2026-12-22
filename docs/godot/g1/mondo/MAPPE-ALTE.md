@@ -9,6 +9,7 @@ Una libreria sola (`isole/cuoci/alta.py`) e un file corto per mappa (`isole/cuoc
 | `luzon` | Clark Field, 15,186 N 120,56 E, suolo a 148 m | 197 km, 96 m | Clark (8 m), la piana attorno (24 m, solo colori) | op1-g1, op9-g2 |
 | `truk` | centro della laguna, 7,42 N 151,78 E | 82 km, 40 m | Moen, Dublon con Eten e Fefan, Param | op7-m4, op7-s1, op7-s2, op7-g2 |
 | `saipan` | Aslito, 15,119 N 145,729 E, suolo a 65 m | 49 km, 24 m | Aslito e Charan Kanoa, Marpi, Ushi, Gurguan e Tinian | op8-m1, op8-s1, op8-s2 |
+| `rabaul` | Simpson Harbor, 4,22 S 152,18 E | 82 km, 40 m | Simpson e i vulcani, Vunakanau, Kokopo con Rapopo e Tobera, Keravat | op6-m3, op6-g2 |
 
 I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.json` → `punti`.
 
@@ -37,3 +38,5 @@ La terra che nella realtà continua oltre la mappa finisce in una costa inventat
 - **Saipan e Tinian**: le tessere fingono terra al largo dove il radar non ha misure; la riva vera si trova allagando dai due lati di una sagoma a
   mano (`SAGOME`). Lagune (`LAGUNE`), scogliera e canale del porto, campi di canna con filari frangivento, posto e verso di Marpi, Charan Kanoa,
   Ushi 3 e Gurguan sono ricostruiti; la quarta pista di Tinian, mai finita, non c'è.
+- **Rabaul**: vulcani dalle misure del 2000 (il cono di Tavurvur nel 1943 era un poco diverso); coste a nord rifinite con le sagome; posto esatto di Vunakanau,
+  verso di Vunakanau e Lakunai, piantagioni, strade e pianta della città ricostruiti. A sud, a ovest e verso la Nuova Irlanda la costa è inventata.

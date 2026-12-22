@@ -1,0 +1,65 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_rabaul.py: non modificare a mano.",
+ "aree": {
+  "simpson": {
+   "x0": -3840.0,
+   "z0": -3840.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "vunakanau": {
+   "x0": -8960.0,
+   "z0": 7680.0,
+   "lati": [
+    768,
+    768
+   ],
+   "passo": 10.0
+  },
+  "kokopo": {
+   "x0": 2560.0,
+   "z0": 11520.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 12.0
+  },
+  "keravat": {
+   "x0": -21760.0,
+   "z0": 7680.0,
+   "lati": [
+    512,
+    512
+   ],
+   "passo": 10.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16
+ },
+ "orizzonte": {
+  "azimut": 118.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.2,
+  0.172,
+  0.14
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

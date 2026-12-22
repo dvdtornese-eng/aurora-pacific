@@ -47,6 +47,16 @@ func prova_saipan() -> void:
 	})
 
 
+func prova_rabaul() -> void:
+	await _mappa("rabaul", {
+		"cime": [[3540, -820, 500, 688, 40], [4820, 2060, 500, 490, 40], [-2260, 5020, 400, 230, 20], [3420, 1980, 300, 223, 20], [-5000, 11250, 100, 357, 1]],
+		"mare": [[9500, 6500], [0, -20000], [20000, 2500], [-25000, 5000]], "porto": [[-1500, 600], [1850, 1600]],
+		"acqua": ["simpson", "rada_sud", "matupi_harbor", "blanche", "bocca", "stretto"],
+		"piante": {"albero": Vector2(-3712, -3712), "kunai": Vector2(4224, -384), "palma": Vector2(640, 2176)},
+		"occhi": [Vector3(2200, 900, 6800), Vector3(9500, 4200, 5200), Vector3(-1800, 350, 900), Vector3(-3300, 800, 13300)],
+	})
+
+
 func _json(via: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(via))
 
