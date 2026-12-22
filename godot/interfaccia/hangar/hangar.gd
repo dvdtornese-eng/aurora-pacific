@@ -29,6 +29,7 @@ const PRESE: Dictionary[StringName, Dictionary] = {
 	&"impostazioni": {"giro": -0.30, "alto": 0.0, "stringe": 0.44, "su": &"elica"},
 	&"via": {"giro": -0.42, "alto": -0.02, "stringe": 0.40, "su": &"elica"},
 }
+const DI_FIANCO: float = -0.30        ## in piedi la prima schermata guarda l'aereo più di fianco (radianti)
 const BECCHEGGIO_MIN: float = 0.02
 const BECCHEGGIO_MAX: float = 0.52
 const FINTO: Vector3 = Vector3(12.5, 3.6, 10.0)   ## l'ingombro che si inquadra a sala vuota
@@ -182,11 +183,19 @@ func _punto_guardato(quale: StringName) -> Vector3:
 	return aereo.posto(quale) - _centro()
 
 
+## Giro, altezza e quanto stringe di una ripresa. Col telefono in piedi la prima schermata guarda più di fianco: di tre quarti
+## comanderebbe l'apertura alare, e l'aereo resterebbe piccolo in mezzo a tanto pavimento
+func _presa(quale: StringName) -> Vector3:
+	var q: Dictionary = PRESE[quale]
+	var di_fianco: float = DI_FIANCO if quale == &"casa" and _aspetto() < 0.7 else 0.0
+	return Vector3(q["giro"] + di_fianco, q["alto"], q["stringe"])
+
+
 func _lungo_la_carrellata() -> void:
 	var q: Dictionary = PRESE[ripresa]
 	var k: float = _carrello
 	k = k * k * k * (k * (k * 6.0 - 15.0) + 10.0)
-	_ora = _da.lerp(Vector3(q["giro"], q["alto"], q["stringe"]), k)
+	_ora = _da.lerp(_presa(ripresa), k)
 	_mira = _mira_da.lerp(_punto_guardato(q["su"]), k)
 
 
@@ -250,6 +259,8 @@ func imposta_riquadri(largo: Rect2, stretto: Rect2, subito: bool = false) -> voi
 	if subito:
 		_riq_largo = largo
 		_riq_vicino = stretto
+	if _carrello >= 1.0:       # lo schermo può essersi girato: la ripresa si ricalcola
+		_lungo_la_carrellata()
 	_scegli_scala()
 	_sveglia()
 	inquadra()

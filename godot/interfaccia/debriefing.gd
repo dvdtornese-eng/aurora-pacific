@@ -87,7 +87,7 @@ func _costruisci() -> void:
 	testa.name = "TestaFoglio"
 	_foglio_dentro.add_child(testa)
 	tasto_chiudi.name = "Chiudi"
-	tasto_chiudi.text = "×"
+	tasto_chiudi.accessibility_name = "Chiudi"
 	tasto_chiudi.pressed.connect(chiudi_dettagli)
 
 
@@ -271,7 +271,7 @@ func _riempi_foglio() -> void:
 		var totale: HBoxContainer = HBoxContainer.new()
 		totale.add_child(RigheMenu.titoletto(Traduzioni.t("SCORE"), _p))
 		var quanti: Label = KitMenu.etichetta(str(int(rapporto["punti"])), TemaUI.AMBRA)
-		KitMenu.carattere(quanti, TemaUI.titoli(), 24.0 * _corpo * _p)
+		KitMenu.carattere(quanti, TemaUI.voci(), 24.0 * _corpo * _p)
 		totale.add_child(quanti)
 		c.add_child(totale)
 		for r: Array in rapporto["righe"]:
@@ -313,7 +313,7 @@ func _conteggi() -> HBoxContainer:
 		pila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pila.add_theme_constant_override("separation", 0)
 		var numero: Label = KitMenu.etichetta(v[1])
-		KitMenu.carattere(numero, TemaUI.titoli(), 26.0 * _corpo * _p)
+		KitMenu.carattere(numero, TemaUI.voci(), 26.0 * _corpo * _p)
 		var nome: Label = RigheMenu.testo(Traduzioni.t(v[0]).to_upper(), _p, 13.0 * _corpo)
 		for l: Label in [numero, nome]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -372,11 +372,11 @@ func _riempi_cima(largo: float) -> void:
 	var colore: Color = TemaUI.AMBRA if vinta or _ondate >= 0 else (TemaUI.SPENTO if _abbandono else TemaUI.ROSSO)
 	# su un telefono corto in piedi le tre stelle su due righe arriverebbero al casco: il titolo si fa più piccolo
 	var corto: bool = _piedi and get_viewport().get_visible_rect().size.y < 700.0 * _p
-	_titolo_adatto(_titolo, Traduzioni.t(scritta), 24.0 if corto else 30.0 * _corpo, largo)
+	_titolo_adatto(_titolo, Traduzioni.t(scritta), 24.0 if corto else 30.0 * _corpo, largo, TemaUI.titoli())
 	_titolo.add_theme_color_override("font_color", colore)
 	var fine: String = TestiMissione.testo("%s.fine.%s" % [id, "vittoria" if vinta else ("abbattuto" if _abbattuto else "sconfitta")])
 	_sotto.text = TestiMissione.testo(id + ".titolo") if _abbandono or fine.is_empty() else fine
-	KitMenu.carattere(_sotto, TemaUI.testo(), 14.0 * _corpo * _p)
+	KitMenu.carattere(_sotto, TemaUI.note(), 14.0 * _corpo * _p)
 	for l: Label in [_titolo, _sotto]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _piedi else HORIZONTAL_ALIGNMENT_LEFT
@@ -530,8 +530,8 @@ func _sistema_testa(area: Rect2) -> void:
 
 
 func _vesti_foglio(area: Rect2) -> void:
-	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.97), Color(TemaUI.OTTONE, 0.7), _p, 0.0, 12.0 * _p)
-	s.border_width_top = int(3.0 * _p)
+	var s: StyleBoxFlat = KitMenu.carta(_p, 0.97)
+	KitMenu.luce(foglio, 0.06, 0.14, 0.30)
 	s.set_content_margin_all(12.0 * _p)
 	foglio.add_theme_stylebox_override("panel", s)
 	_foglio_dentro.add_theme_constant_override("separation", int(8.0 * _p))
@@ -544,8 +544,7 @@ func _vesti_foglio(area: Rect2) -> void:
 	titolo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	testa.add_child(titolo)
 	testa.add_child(tasto_chiudi)
-	KitMenu.vesti(tasto_chiudi, _p)
-	KitMenu.carattere(tasto_chiudi, TemaUI.titoli(), 24.0 * _p)
+	KitMenu.icona(tasto_chiudi, "chiudi", _p, 20.0, "targa")
 	tasto_chiudi.custom_minimum_size = Vector2(46.0, 46.0) * _p
 	var largo: float = minf(area.size.x, 600.0 * _p)
 	_posa(foglio, Rect2(area.get_center().x - largo * 0.5, area.position.y, largo, area.size.y))
