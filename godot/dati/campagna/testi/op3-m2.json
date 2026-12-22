@@ -69,6 +69,17 @@
   "op3-m2.radio.sette_giu": { "voce": "sei", "en": "Seven's hit! Seven's in the water!", "it": "Hanno preso il Sette! Il Sette è in acqua!" },
   "op3-m2.radio.torna": { "voce": "mitragliere", "en": "There's nothing out here. Turn back.", "it": "Qui non c'è niente. Torna indietro." },
 
+  "op3-m2.debriefing.vittoria": { "voce": "mitragliere", "frasi": [
+   { "en": "We're down. I kissed the runway, and I don't care who saw me.", "it": "Siamo a terra. Ho baciato la pista, e non m'importa chi mi ha visto." },
+   { "en": "Most of the planes that left with us this morning aren't coming back.", "it": "Quasi tutti gli aerei partiti con noi stamattina non torneranno." },
+   { "en": "The Army bombers went in when we did. Nobody sank anything. Not one torpedo.", "it": "I bimotori dell'esercito sono entrati insieme a noi. Nessuno ha affondato niente. Nemmeno un siluro." },
+   { "en": "It was the first fight for this airplane. She took everything they had, and she brought us home.", "it": "Per questo aereo era il primo combattimento. Ha preso di tutto, e ci ha riportati a casa." } ] },
+  "op3-m2.debriefing.sconfitta": { "voce": "controllo", "frasi": [
+   { "en": "Midway to all stations. The torpedo planes are overdue.", "it": "Midway a tutti. I siluranti non sono rientrati." },
+   { "en": "They went in with no fighters to cover them, and the Zeros were waiting.", "it": "Sono entrati senza caccia di scorta, e gli Zero li aspettavano." },
+   { "en": "No enemy ship was hit.", "it": "Nessuna nave nemica è stata colpita." },
+   { "en": "Next time get down to the water sooner, and don't drop until you're close.", "it": "La prossima volta giù sull'acqua prima, e non sganciate finché non siete vicini." } ] },
+
   "op3-m2.fine.vittoria": { "en": "You brought them home", "it": "Li hai riportati a casa" },
   "op3-m2.fine.sconfitta": { "en": "The torpedo never reached them", "it": "Il siluro non è mai arrivato" },
   "op3-m2.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },

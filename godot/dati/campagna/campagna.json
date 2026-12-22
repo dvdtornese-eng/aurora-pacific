@@ -2258,6 +2258,34 @@
      "ente": "USNI Proceedings, ottobre 1964",
      "url": "https://www.usni.org/magazines/proceedings/1964/october/torpedo-squadron-eight-other-chapter",
      "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Rapporto del VS-6 e del VB-6, 4-6 giugno 1942",
+     "ente": "Task Force 16, copia HyperWar",
+     "url": "https://www.ibiblio.org/hyperwar/NHC/NewPDFs/USN/Action%20reports/USN.CTF16-VB6.VS6.reports.Midway.1942-06-04.05.06.pt.II.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "Bombing Squadron 6: Action Report",
+     "ente": "NHHC",
+     "url": "https://history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-battle-of-midway/bombing-squadron-6.html",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "First Strike at Midway: Attacking and Discovering IJN Kaga",
+     "ente": "National WWII Museum",
+     "url": "https://www.nationalww2museum.org/war/articles/first-strike-midway-attacking-and-discovering-ijn-kaga",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "SBD Dauntless Dive Bomber: a Pilot's Perspective",
+     "ente": "National Museum of World War II Aviation",
+     "url": "https://worldwariiaviation.org/sbd-dauntless-dive-bomber-a-pilots-perspective",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -2563,50 +2591,60 @@
      "titolo_it": "Dieci e ventidue",
      "titolo_en": "OUT OF THE SUN",
      "data": "1942-06-04",
-     "ora": "10:05 locali",
+     "ora": "10:22 locali",
      "luogo": "Sopra le portaerei giapponesi, a nord-ovest di Midway",
      "tipo": "attacco_navi",
      "tipo2": "portaerei",
      "aereo": "sbd",
      "reparto": "VS-6, gruppo di volo dell'Enterprise",
-     "carico": "bombe",
-     "gesto_unico": "La picchiata più lunga del gioco: freni aperti, mira al ponte, sgancio basso sulla Kaga.",
+     "carico": "una bomba da 500 libbre e due da 100",
+     "gesto_unico": "La picchiata più lunga del gioco: quattromila metri quasi in verticale, con il mitragliere che conta le quote e la portaerei che riempie il mirino.",
      "storicita": "documentata",
      "briefing_it": "Cerchiamo le portaerei da ore e il carburante è contato. Quando le vedete, seguite il capo sezione. Freni di picchiata aperti, mirate al ponte, sganciate bassi e tirate su. In uscita restate sull'acqua: contraerea e caccia vi aspetteranno. Contate sul mitragliere dietro di voi.",
-     "obiettivo": "Metti a segno la bomba sul ponte della Kaga",
+     "obiettivo": "Metti a segno una bomba sulla Kaga, poi esci dalla flotta",
      "stelle": [
-      "Colpisci il centro del ponte al primo passaggio",
-      "Esci dalla flotta senza superare metà dei danni"
+      "Colpisci la Kaga con la prima bomba",
+      "Esci dalla flotta con più di metà della corazza"
      ],
      "svolgimento": [
-      "0:00 sopra le nuvole, poi la flotta compare sotto",
-      "1:00 ingresso in picchiata",
-      "2:00 sgancio; la nave prende fuoco",
-      "3:00 checkpoint: uscita bassa tra le scorte",
-      "4:30 Zero in caccia, il mitragliere spara",
-      "6:00 distacco e rotta verso casa"
+      "0:00 la flotta compare sotto, il cielo è vuoto: i caccia sono in basso, dietro ai siluranti",
+      "0:16 il capo sceglie il bersaglio; freni aperti",
+      "1:05 giù: quaranta secondi di picchiata, il mitragliere conta le quote (primo punto di ripresa)",
+      "1:43 sgancio e richiamata; la contraerea si sveglia adesso",
+      "1:50 punto di ripresa: uscita a pelo d'acqua nel varco fra due cacciatorpediniere",
+      "2:05 due Zero in coda: spara il mitragliere, il giocatore vola dritto e si stringe ai compagni",
+      "2:45 il mitragliere, seduto all'indietro, vede bruciare tre portaerei",
+      "3:20 altri due Zero di fronte: adesso sparano le armi di prua",
+      "4:20 l'appello per radio; uno non risponde",
+      "4:45 verso casa"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "1:50",
      "obiettivi_dinamici": [
       {
-       "se": "la prima bomba manca",
-       "allora": "la radio indica un secondo passaggio con le bombe rimaste, scelta di gioco"
+       "se": "la prima bomba finisce in mare",
+       "allora": "si rifà il passaggio con le due bombe piccole; se per sbaglio si colpisce l'Akagi invece della Kaga vale lo stesso, senza la seconda stella"
       },
       {
-       "se": "un SBD amico è inseguito",
-       "allora": "puoi coprirlo con le armi di prua"
+       "se": "gli Zero arrivano da dietro",
+       "allora": "ci si stringe ai due compagni: tre mitraglieri insieme ne abbattono uno e l'altro se ne va"
+      },
+      {
+       "se": "due Zero arrivano di fronte",
+       "allora": "tocca alle armi di prua"
       }
      ],
-     "durata_min": 7,
-     "meteo": "Tarda mattina, nubi a tratti [da verificare]",
+     "durata_min": 5,
+     "meteo": "Mattina limpida, visibilità ottima, vento leggero da sud-est",
      "nemici": [
-      "portaerei giapponese 1942",
-      "corazzata e cacciatorpediniere di scorta",
+      "portaerei giapponese 1942 (Kaga, Akagi, Soryu)",
+      "corazzata di scorta (MANCA:Haruna)",
+      "cacciatorpediniere di scorta",
       "Zero (a6m)",
       "contraerea"
      ],
      "alleati": [
-      "SBD di VS-6 e VB-6"
+      "15 SBD di VS-6, VB-6 e VB-3",
+      "3 TBD (MANCA:TBD)"
      ],
      "documentato": [
       {
@@ -2638,12 +2676,39 @@
         "F11",
         "F20"
        ]
+      },
+      {
+       "fatto": "Ogni SBD del VS-6 portava una bomba da 500 libbre e due da 100. Prima dello sgancio nessun caccia li attaccò e la contraerea fu leggera.",
+       "fonti": [
+        "F10",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Uscirono veloci e bassi, da un'apertura fra le navi di scorta; diversi furono attaccati dai caccia dopo la richiamata.",
+       "fonti": [
+        "F22",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "I primi tre a buttarsi sulla Kaga la mancarono, il quarto colpì.",
+       "fonti": [
+        "F24"
+       ]
+      },
+      {
+       "fatto": "Dei 33 SBD della Enterprise 18 non tornarono: quasi tutti finirono in mare senza carburante.",
+       "fonti": [
+        "F10"
+       ]
       }
      ],
      "inventato": [
       "Il giocatore è un gregario immaginario del VS-6",
-      "La ricerca della flotta è ridotta a pochi secondi",
-      "La picchiata inizia da una quota di gioco"
+      "La ricerca della flotta, durata ore, qui non si gioca",
+      "Le parole alla radio, l'appello e il compagno che non risponde",
+      "Le navi sono più vicine fra loro di quanto fossero"
      ],
      "debriefing_it": "In pochi minuti Akagi, Kaga e Soryu furono messe fuori combattimento; la Hiryu restò intatta. L'Enterprise perse circa metà dei suoi SBD, per i danni o per il carburante finito. Il VB-3 della Yorktown, che colpì la Soryu, non ebbe caduti. Fu la svolta della battaglia.",
      "riusa": [
@@ -2652,8 +2717,11 @@
       "gregari"
      ],
      "nuovo": [
-      "picchiata con freni aerodinamici e mitragliere di coda",
-      "incendi sul ponte di volo"
+      "picchiata lunga con freni aerodinamici",
+      "mitragliere di coda che conta le quote e spara",
+      "incendi sul ponte di volo",
+      "modello TBD Devastator",
+      "corazzata classe Kongo"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op3-m2"
