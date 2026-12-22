@@ -142,3 +142,49 @@ func prova_op9_s1_chi_non_ascolta() -> void:
 	for id: StringName in [&"benzina_brucia", &"li_sento", &"torre_giu", &"nessuno_parla", &"davanti_al_fuoco"]:
 		verifica(b.storia.scattati.has(id), "op9-s1: si passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"trovati_tutti"), "op9-s1: caduta la torre, non è più lei a dire che sono finiti")
+
+
+## op9-m1: il gesto è non fare niente. Chi aspetta sopra il cerchio non viene toccato, e il cerchio si rompe da solo
+func prova_op9_m1_una_sigaretta() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-m1", 0.5, 1)
+	verifica(not b.storia.scattati.has(&"dentro"), "op9-m1: il pilota di prova resta sopra")
+	uguale(_gioca(&"op9-m1", 0.0, 1, "medio", true).esito, &"sconfitta", "op9-m1: senza di lui i tre arrivano sulla nave")
+	var sopra: Battaglia = _nel_cerchio([{"dopo": "cerchio", "fai": "vai", "dove": "attesa", "quota": 3700}])
+	var dentro: Battaglia = _nel_cerchio([{"dopo": "cerchio", "fai": "caccia", "chi": ["cer_a", "cer_b", "cer_c"]}])
+	nota("si rompe a %.0f s dopo se si aspetta (salute %.2f), a %.0f s se si entra (salute %.2f)" % [
+		_attesa(sopra), sopra.giocatore.salute, _attesa(dentro), dentro.giocatore.salute])
+	verifica(sopra.storia.scattati.has(&"da_sopra") and not sopra.storia.scattati.has(&"dentro"), "op9-m1: chi aspetta è sopra e fuori")
+	verifica(dentro.storia.scattati.has(&"dentro"), "op9-m1: chi entra viene richiamato")
+	verifica(_attesa(sopra) + 15.0 < _attesa(dentro), "op9-m1: aspettando, il cerchio si rompe prima")
+	var buco: float = _buco(sopra, sopra.luogo(&"cerchio"))
+	verifica(buco < 200.0, "op9-m1: le tre file fanno un cerchio, non un mucchio (il vuoto più largo è di %.0f gradi)" % buco)
+
+
+## il vuoto più largo, in gradi, fra uno Zero e il successivo visti dal centro
+func _buco(b: Battaglia, centro: Vector3) -> float:
+	var gradi: Array[float] = []
+	for g: StringName in [&"cer_a", &"cer_b", &"cer_c"]:
+		for a: Aereo in b.gruppi[g].membri:
+			if a.vivo:
+				gradi.append(fposmod(rad_to_deg(atan2(a.pos.x - centro.x, a.pos.z - centro.z)), 360.0))
+	gradi.sort()
+	var largo: float = gradi[0] + 360.0 - gradi[-1]
+	for i: int in range(1, gradi.size()):
+		largo = maxf(largo, gradi[i] - gradi[i - 1])
+	return largo
+
+
+func _attesa(b: Battaglia) -> float:
+	return b.storia.scattati.get(&"rompe", b.secondi()) - b.storia.scattati[&"cerchio"]
+
+
+func _nel_cerchio(passi: Array) -> Battaglia:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-m1").duplicate(true), 2)
+	var chi: PilotaMissione = PilotaMissione.per(&"op9-m1", 2) as PilotaMissione
+	chi._copione = chi._copione.slice(0, 1) + passi
+	chi.bravura = 0.5
+	while not b.finita and not b.storia.scattati.has(&"rompe") and b.secondi() < 300.0:
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	return b
