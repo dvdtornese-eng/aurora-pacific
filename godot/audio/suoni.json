@@ -125,6 +125,7 @@
   "SGANCIO": { "suoni": ["sgancio"], "su_di_me": ["sgancio_mio"] },
   "SCOPPIO_BOMBA": { "suoni": ["esplosione"], "lontano": ["esplosione_lontana"], "da_metri": 800, "per_nome": { "mare": ["colonna", "tuffo"], "terra": ["esplosione", "sirena"] } },
   "SILURO_IN_ACQUA": { "suoni": ["tuffo"] },
+  "RIMBALZO": { "suoni": ["tuffo"], "per_nome": { "nave": ["lamiera"], "diretta": ["lamiera"] } },
   "SILURO_A_SEGNO": { "suoni": ["siluro", "colonna"], "lontano": ["esplosione_lontana"], "da_metri": 1200, "a_vuoto": ["lamiera"] },
   "SALVA_NAVE": { "suoni": ["cannone_navale"] },
   "NAVE_COLPITA": { "suoni": ["strappo", "allarme_nave"] },

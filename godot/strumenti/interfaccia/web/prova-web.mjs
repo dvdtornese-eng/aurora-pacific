@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // La versione per browser, provata davvero: esporta da una COPIA del progetto (una missione sola, per fare presto), la serve su
 // 127.0.0.1 con la stessa CSP di tornil.it e la apre col Chromium di Playwright: tocca, gira, ricarica, ascolta e fotografa.
-//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,ipad,controller,computer,audio] [--con-thread]
+//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,seconda,ipad,controller,computer,audio] [--con-thread]
 // --solo-pacchetto esporta e basta; poi i giri si possono lanciare uno per processo con --usa-pacchetto.
 // Uscita: 0 tutto bene · 1 almeno un difetto · 2 non si è potuto provare. Foto in /tmp/foto-web/, numeri in esito-<giri>.json.
 // Chromium non è Safari: su iPhone vero resta tutto da provare.
@@ -19,10 +19,11 @@ const REPO = path.resolve(QUI, '../../..');
 // WEB_GIOCO: un'altra cartella del gioco da provare (per esempio una copia con una correzione da verificare)
 const GIOCO = process.env.WEB_GIOCO || REPO;
 const LAVORO = process.env.WEB_LAVORO || '/tmp/web-prova';
+const MISSIONI = (process.env.WEB_MISSIONE || 'op3-m1,op1-m4').split(',');
 const FOTO = process.env.WEB_FOTO || '/tmp/foto-web';
 const GODOT = process.env.GODOT_BIN || '/opt/godot/godot';
 const CON_THREAD = process.argv.includes('--con-thread');
-const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,ipad,controller,computer,audio').slice(7).split(',');
+const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,seconda,ipad,controller,computer,audio').slice(7).split(',');
 const VIA = '/apps/aurora-pacific-3d/gioco/';       // il percorso vero sul sito
 // quella di tornil.it per le app, più ciò che serve a WebAssembly: niente eval, niente script nella pagina
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
@@ -75,18 +76,17 @@ function prepara() {
   fs.symlinkSync(MODELLI, path.join(dati, 'export_templates'));
 }
 
-/// una missione sola con ciò che le serve, e di ogni immagine la misura da telefono: qui si provano interfaccia e comandi, non il peso
+/// due missioni (la seconda serve al giro «seconda») con ciò che serve loro, e di ogni immagine la misura da telefono: qui si provano interfaccia e comandi, non il peso
 function sfoltisci() {
-  const M = process.env.WEB_MISSIONE || 'op3-m1';
-  const missione = JSON.parse(fs.readFileSync(path.join(PROGETTO, `dati/campagna/missioni/${M}.json`), 'utf8'));
-  const testo = JSON.stringify(missione), tieni = (c, si) => {
+  const scelte = MISSIONI.map(m => JSON.parse(fs.readFileSync(path.join(PROGETTO, `dati/campagna/missioni/${m}.json`), 'utf8')));
+  const testo = JSON.stringify(scelte), mia = n => MISSIONI.some(m => n.startsWith(m)), tieni = (c, si) => {
     const dove = path.join(PROGETTO, c);
     for (const n of fs.existsSync(dove) ? fs.readdirSync(dove) : []) if (!si(n)) fs.rmSync(path.join(dove, n), { recursive: true });
   };
-  tieni('dati/campagna/missioni', n => n.startsWith(M));
-  tieni('dati/mappe', n => !/\.bin/.test(n) || n.startsWith(missione.ambiente.mappa));
+  tieni('dati/campagna/missioni', mia);
+  tieni('dati/mappe', n => !/\.bin/.test(n) || scelte.some(m => m.ambiente.mappa && n.startsWith(m.ambiente.mappa)));
   for (const c of ['aerei', 'navi', 'edifici']) tieni('mezzi/' + c, n => testo.includes(`"${n}"`) || !fs.statSync(path.join(PROGETTO, 'mezzi', c, n)).isDirectory());
-  for (const l of ['en', 'ja']) tieni('personaggi/voci/' + l, n => n.startsWith(M) || !/^op\d+-/.test(n));
+  for (const l of ['en', 'ja']) tieni('personaggi/voci/' + l, n => mia(n) || !/^op\d+-/.test(n));
   for (const f of fs.readdirSync(PROGETTO, { recursive: true })) {
     if (!f.endsWith('_telefono.webp') || f.startsWith('.godot')) continue;
     for (const coda of ['.webp', '.webp.import']) fs.rmSync(path.join(PROGETTO, f.replace('_telefono.webp', coda)), { force: true });
@@ -401,7 +401,7 @@ async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, 
   });
   p.on('pageerror', e => { registro.write('[pageerror] ' + e.stack + '\n'); g.errori.push(String(e)); });
   p.on('request', r => { const u = r.url(); if (!/^(http:\/\/127\.0\.0\.1[:/]|blob:|data:)/.test(u)) esterne.add(u); });
-  await p.goto(url + (diretto ? '?diretto' : nome === 'iphone' ? '?anticipo=1' : ''), { waitUntil: 'commit' });
+  await p.goto(url + (diretto ? '?diretto' : ''), { waitUntil: 'commit' });
   await pronto(g);
   return g;
 }
@@ -881,7 +881,7 @@ async function tutto() {
   });
 
   const url = CON_THREAD ? isolato.url : semplice.url;
-  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller], ['computer', prova_computer]]) {
+  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller], ['computer', prova_computer], ['seconda', prova_seconda]]) {
     if (!GIRI.includes(nome)) continue;
     dico(nome);
     const g = await giro(url);
@@ -890,6 +890,34 @@ async function tutto() {
   }
   if (GIRI.includes('audio')) await prova_audio(isolato.url);
   prova('nessuna richiesta fuori da 127.0.0.1', esterne.size === 0, [...esterne].slice(0, 3).join(' '));
+}
+
+/// una missione dopo l'altra: la seconda prepara solo ciò che non si è ancora visto, e in volo non deve nascere niente lo stesso
+async function prova_seconda(url) {
+  const g = await apri(url, 'iphone', 'seconda', { viewport: { width: 844, height: 390 } });
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
+  const attese = [];
+  for (const m of MISSIONI.slice(0, 2)) {
+    await ordine(g, { fa: 'gioca', missione: m });
+    await aspetta(g, `il briefing di ${m}`, x => x.scena === 'briefing' || x.scena === 'volo', 200000);
+    await ordine(g, { fa: 'tempi' });
+    attese.push((await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi);
+    if (attese.length === 1) { await ordine(g, { fa: 'vai', scena: 'menu' }); await aspetta(g, 'il menu', x => x.scena === 'menu', 60000); }
+  }
+  const [prima, dopo] = attese.map(t => Math.round(t.reduce((s, x) => s + x[1], 0) / 1000));
+  esito.numeri.seconda = { prima_s: prima, dopo_s: dopo, passi: attese[1].slice(0, 12) };
+  prova('la seconda missione si prepara in metà tempo', dopo < prima / 2, `${MISSIONI[0]} ${prima} s, ${MISSIONI[1]} ${dopo} s`);
+  const al_briefing = await js(g, () => window.__programmi.length);
+  await ordine(g, { fa: 'vai', scena: 'volo' });
+  let s = await aspetta(g, 'in volo', x => x.volo, 90000);
+  const pronti = await js(g, () => window.__programmi.length);
+  for (let i = 0; s.filmato && i < 12; i++) { await g.p.touchscreen.tap(420, 200); await fotogrammi(g, 3); s = await stato(g); }
+  await new Promise(ok => setTimeout(ok, 20000));
+  await foto(g, '13-seconda-missione');
+  const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), pronti);
+  esito.numeri.seconda.dietro_al_sipario = pronti - al_briefing;
+  prova('e in volo la scheda grafica non prepara altro', nuovi.length <= NATI_IN_VOLO, `${pronti - al_briefing} dietro al sipario, ${nuovi.length} volando${nuovi.map(n => `\n         ${n.valori || '(ossa)'}`).join('')}`);
+  return g;
 }
 
 /// computer: schermo intero, volo con tastiera e mouse, Esc che libera il puntatore

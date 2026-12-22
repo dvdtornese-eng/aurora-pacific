@@ -2,6 +2,7 @@ class_name Ordigno
 extends Mezzo
 ## Una bomba in caduta: parabola pura (la resistenza di una bomba in quel poco tempo sposta di pochi metri [scelta di gioco]).
 ## Il siluro cade allo stesso modo, poi corre in acqua dritto dove puntava l'aereo.
+## Una bomba con la spoletta ritardata, lasciata bassa e veloce, rimbalza sul mare come un sasso piatto finché trova una fiancata.
 
 const PESI: Dictionary[StringName, float] = {     ## kg: le giapponesi portano i chili nel nome, le americane le libbre
 	&"bomba_800": 800.0, &"bomba_250": 250.0, &"bomba_60": 60.0, &"bomba_1000": 454.0, &"bomba_500": 227.0, &"bomba_100": 45.0,
@@ -11,6 +12,7 @@ const CARICHI: Dictionary[StringName, Array] = {
 	&"bomba_800": [&"bomba_800"], &"bomba_250": [&"bomba_250"], &"bomba_1000": [&"bomba_1000"],
 	&"bombe_250_250": [&"bomba_250", &"bomba_250"], &"bombe_500_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
 	&"bombe_500_100_100": [&"bomba_500", &"bomba_100", &"bomba_100"], &"bombe_100_100": [&"bomba_100", &"bomba_100"],
+	&"bombe_500_rit_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
 	&"bombe_60_x4": [&"bomba_60", &"bomba_60", &"bomba_60", &"bomba_60"],
 	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"],
 }
@@ -19,6 +21,15 @@ const CARICHI: Dictionary[StringName, Array] = {
 const SILURI: Dictionary[StringName, Array] = {
 	&"siluro_mk13": [17.2, 5000.0, 31.0, 92.0], &"siluro_91": [21.6, 2000.0, 46.0, 105.0],
 }
+## i carichi con la spoletta ritardata: 3 marzo 1943, bombe da 500 libbre con cinque secondi di ritardo (Rodman, A War of Their Own)
+const RITARDATI: Array[StringName] = [&"bombe_500_rit_x4"]
+## il rimbalzo [scelta di gioco, attorno a ciò che facevano: sgancio fra 10 e 60 m di quota, 400 m prima della nave]
+const RIPIDA: float = 0.36             ## tangente dell'angolo con l'acqua: più ripida di così entra e basta (da 75 m di quota in giù rimbalza)
+const LENTA: float = 45.0              ## m/s in avanti: sotto non rimbalza più
+const RESTA_SU: float = 0.42           ## quanto le resta della velocità in giù, girata in su
+const RESTA_AVANTI: float = 0.84
+const TOCCHI: int = 4                  ## al quinto va a fondo
+const RITARDO: float = 3.0             ## s fra la fiancata e lo scoppio: il tempo di saltare gli alberi [scelta di gioco, erano 5]
 const ARMA: float = 180.0
 const PROFONDITA: float = 3.0
 
@@ -28,6 +39,10 @@ var mirato: Mezzo = null            ## a chi era diretta
 var in_acqua: bool = false          ## un siluro che corre
 var corsa: float = 0.0              ## m già fatti in acqua
 var guasto: bool = false            ## siluro che non scoppia anche se arriva a segno
+var ritardata: bool = false         ## bomba che rimbalza sull'acqua e scoppia dopo
+var tocchi: int = 0                 ## rimbalzi già fatti
+var contro: Nave = null             ## la nave che ha preso: aspetta lì di scoppiare
+var attesa: float = 0.0             ## s allo scoppio
 
 
 func siluro() -> bool:
@@ -78,6 +93,61 @@ func cade(dt: float) -> void:
 	var r: Vector3 = Vector3(-f.z, 0.0, f.x)
 	r = r.normalized() if r.length_squared() > 1e-8 else Vector3.RIGHT
 	assetto = Basis(r, r.cross(f), -f).orthonormalized().get_rotation_quaternion()
+
+
+## tocca il mare. Vero se rimbalza, falso se va a fondo
+func rimbalza() -> bool:
+	if not ritardata or tocchi >= TOCCHI:
+		return false
+	# il passo finisce già sott'acqua: si torna al momento del tocco e da lì si riparte, se no ogni salto perde un metro
+	var dopo: float = clampf(pos.y / minf(vel.y, -0.1), 0.0, 0.05)
+	var v: Vector3 = _di_piatto(vel + Vector3(0.0, Numeri.G * dopo, 0.0))
+	if v == Vector3.ZERO:
+		return false
+	pos += (v - vel) * dopo
+	pos.y = maxf(pos.y, 0.0)
+	vel = v - Vector3(0.0, Numeri.G * dopo, 0.0)
+	tocchi += 1
+	return true
+
+
+## la velocità dopo un tocco sull'acqua; zero se è troppo ripida o troppo lenta
+static func _di_piatto(v: Vector3) -> Vector3:
+	var avanti: float = Vector2(v.x, v.z).length()
+	if avanti < LENTA or -v.y > avanti * RIPIDA:
+		return Vector3.ZERO
+	return Vector3(v.x * RESTA_AVANTI, -v.y * RESTA_SU, v.z * RESTA_AVANTI)
+
+
+## la strada di una bomba ritardata sul mare aperto, un arco dopo l'altro: [quando comincia, da dove, con che velocità]. L'ultimo è dove
+## va a fondo. La legge il mirino di caduta: sono gli stessi conti di `rimbalza`
+static func archi(da: Vector3, v: Vector3) -> Array[Array]:
+	var r: Array[Array] = [[0.0, da, v]]
+	var quando: float = 0.0
+	for i: int in TOCCHI + 1:
+		var t: float = tempo_di_caduta(da.y, v.y)
+		da += v * t
+		da.y = 0.0
+		v.y -= Numeri.G * t
+		quando += t
+		v = _di_piatto(v) if i < TOCCHI else Vector3.ZERO
+		r.append([quando, da, v])
+		if v == Vector3.ZERO:
+			break
+	return r
+
+
+## la correzione di chi sgancia basso: solo di lato, perché la bomba che rimbalza trovi la nave davanti
+static func mira_di_lato(da: Vector3, v: Vector3, a: Vector3, quanto: float) -> Vector3:
+	var h: Vector3 = Vector3(v.x, 0.0, v.z)
+	var corre: float = h.length()
+	if corre < 1.0:
+		return v
+	h /= corre
+	var d: Vector3 = Vector3(a.x - da.x, 0.0, a.z - da.z)
+	var lato: Vector3 = d - h * d.dot(h)
+	var serve: Vector3 = lato * (corre / maxf(d.dot(h), 1.0))
+	return v + serve.limit_length(quanto)
 
 
 ## secondi per scendere di `h` metri con velocità verticale vy (+ = in su)

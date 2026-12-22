@@ -23,6 +23,11 @@ static func recitata(battuta: StringName) -> bool:
 	return Battuta.lingua_di(battuta) != ""
 
 
+## chi la dice, com'è scritto nelle battute: vuoto se la battuta non c'è
+static func chi(battuta: String) -> StringName:
+	return StringName(((_leggi(BATTUTE).get("battute", {}) as Dictionary).get(battuta, {}) as Dictionary).get("chi", ""))
+
+
 ## vero se la campagna ha questo testo («op3-m1.stella.1»): Campagna.testo dà errore su una chiave che non c'è
 static func ha(chiave: String) -> bool:
 	return (_leggi(CAMPAGNA % chiave.get_slice(".", 0)).get("testi", {}) as Dictionary).has(chiave)

@@ -106,8 +106,11 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - `FILO`, `CEDE` e `G` sono scritti sia in `traccianti.gd` sia nello shader: la prova si ferma se non sono uguali.
 - Chi gioca vede i suoi colpi due volte più fitti: ogni colpo del nucleo sono quattro colpi veri, e da qui ne parte un secondo a metà dell'intervallo
   (`gemello`). È solo disegno: si ferma dove si ferma il colpo del nucleo.
-- Un centro (`_centro`) è lampo, scintille, lamiere e fumo che resta indietro. Oltre 60 m cresce con la distanza, fino a 5,5 volte per chi gioca e 2,4 per
-  gli altri: a 300 m, su un iPhone di lato, il lampo è largo 11-14 punti su 390. Sull'aereo di chi gioca è ridotto, per non coprirgli la vista.
+- Un centro (`_centro`) è un lampo breve e quattro scintille (`lamiera`), e basta: una raffica buona sono venti centri al secondo, e con fumo e
+  pezzetti a ogni colpo l'aereo inseguito spariva (Davide, 22/12: «mi piace lo sparo, però meno fumi, meno cose»). Il velo di fumo e i pezzetti
+  (`strappo`) e lo scoppio di granata si vedono al massimo ogni 0,7 secondi per aereo (`STRAPPO`); schizza via un colpo su dieci (`RIMBALZI`).
+  Scena `raffica`. Oltre 60 m il centro cresce con la distanza, fino a 4,5 volte per chi gioca e 2 per gli altri: a 300 m, su un iPhone di lato, il
+  lampo è largo 9 punti su 390. Sull'aereo di chi gioca è ridotto, per non coprirgli la vista.
   **Quanto cresce lo decide lo shader a ogni fotogramma** (`cresce`, `SI_VEDE_FINO_A`), non la nascita: deciso alla nascita, quando la ripresa di un
   abbattimento saltava accanto all'aereo i pezzetti restavano larghi due metri (scena `stacco`). I pezzetti hanno la vernice di chi è colpito
   (`RicetteScoppi.PELLE`: un aereo nuovo che non c'è prende il colore della sua parte) e non si disegnano a meno di 6 metri dalla camera.
