@@ -62,6 +62,7 @@ Se la community ha già uno di questi con la licenza giusta, il suo costo passa 
 | `lexington` | la portaerei americana della Yorktown, allungata a 270,7 m, isola rimontata col fumaiolo lungo e piatto | `op1-m4`, `op2-g2`, `op2-m4`, `op2-s2` | cannoni generici, posizione degli ascensori |
 | `shoho` | la Hiryu accorciata a 205,5 m, senza isola, due ascensori, ponte che finisce prima della prua | bersaglio di `op2-m3` e `op2-g1`; fa anche la gemella Zuiho in `op4-m3` | altezza del ponte e segni [DA VERIFICARE] |
 | `essex` | la Yorktown allungata a 265,8 m e allargata, isola raccolta a dritta, tutta blu | `op7-m1` | manca l'ascensore sul bordo a sinistra |
+| `mogami` | la Haruna rimpicciolita a 200,6 m, plancia e alberi abbassati, cinque torri doppie da 203 al posto delle quattro da 356 | bersaglio di `op3-s2`; fa anche Mikuma e, da lontano, gli altri incrociatori pesanti giapponesi (`op2`, `op3-s1`, `op4-s2`, `op6-g2`) | fumaiolo diritto e non inclinato, mancano catapulte e idrovolanti; posto delle torri [DA VERIFICARE] |
 | `petroliera` | la nave da carico, con ponti e pompe da petroliera | `op1-s1` (Pat Doheny) | generica, non la classe Cimarron |
 | `serbatoi_carburante` | un serbatoio della fabbrica di mattoni (CC0), tre in fila, con la rovina bruciata | `op1-g2`, `op3-g1`, `op3-m1`, `op3-m2` | misure vere [DA VERIFICARE] |
 | `deposito_carburante` | i fusti del «Frontier Supply Depot» (CC0) e i sacchi di sabbia, con la rovina | `op1-g2`, `op3-g1`, `op3-m1` | disposizione inventata |
