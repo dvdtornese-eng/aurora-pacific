@@ -1,0 +1,295 @@
+extends "res://interfaccia/hud/pezzo.gd"
+## Il mirino di caduta: dove finirebbe adesso l'ordigno appeso, con gli stessi conti della simulazione. Niente parole.
+## - Bomba: un cerchietto sul punto in cui cadrebbe. Se il punto è fuori vista sta sul bordo, dalla sua parte.
+## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
+##   linea va messa dentro la porta.
+## Crema = cade qui e non prende niente; pieno e del colore dei nemici = mollando adesso va a segno; una croce = il siluro si
+## romperebbe toccando l'acqua (troppo alto o troppo veloce) o arriverebbe prima di essere innescato.
+## Si vede solo con qualcosa appeso e un nemico sul mare o a terra entro PORTATA.
+
+const Segni := preload("res://interfaccia/hud/segni.gd")
+const PORTATA: float = 6000.0
+const QUOTA_MINIMA: float = 15.0       ## m: sotto non c'è una caduta da mostrare
+const PEZZI: int = 6                   ## in quanti tratti si guarda l'ultimo pezzo di caduta, dall'alto della nave al mare
+const RAGGIO: float = 9.0
+const PORTA_MINIMA: float = 16.0       ## punti fra i due pali
+const PALO: float = 18.0
+const CONO_SILURO: float = 1.0         ## rad: una nave veloce di traverso chiede fino a 45 gradi di anticipo
+const SCURO: Color = Color(0.02, 0.04, 0.05)
+
+
+## che cosa succederebbe mollando adesso
+class Previsione extends RefCounted:
+	var siluro: bool = false
+	var punto: Vector3 = Vector3.ZERO      ## dove tocca (il siluro: dove entra in acqua)
+	var preso: Mezzo = null                ## chi colpisce, null = nessuno
+	var buono: bool = true                 ## il siluro regge l'urto con l'acqua e fa in tempo a innescarsi
+	var fine: Vector3 = Vector3.ZERO       ## fin dove si disegna la corsa
+	var incontro: Vector3 = Vector3.INF    ## dove sarà la nave quando il siluro ci arriva
+	var mezza_nave: Vector3 = Vector3.ZERO ## dal suo centro alla prua, sul mare
+
+
+var segni: Segni = null                ## per sapere che cosa è coperto dagli strumenti
+var ora: Previsione = null             ## null = niente da mostrare
+var a_segno: bool = false
+var _p: Vector2 = Vector2.ZERO         ## punti
+var _fine: Vector2 = Vector2.ZERO
+var _porta: PackedVector2Array = []    ## i piedi dei due pali, vuota = non si vede
+var _bordo: bool = false
+var _angolo: float = 0.0
+
+
+# ---------------------------------------------------------------- i conti
+
+static func prevedi(p: Partita) -> Previsione:
+	var io: Aereo = p.giocatore
+	if io == null or not io.vivo or io.a_terra or io.carico_rimasto <= 0 or io.appeso == &"" or p.finita:
+		return null
+	if io.pos.y - p.mondo.quota_suolo(io.pos.x, io.pos.z) < QUOTA_MINIMA or not _ce_un_bersaglio(p, io):
+		return null
+	var da: Vector3 = io.pos - io.sopra() * 1.6     # come si stacca in Battaglia
+	return _siluro(p, io, da) if Ordigno.SILURI.has(io.appeso) else _bomba(p, io, da)
+
+
+static func _ce_un_bersaglio(p: Partita, io: Aereo) -> bool:
+	for lista: Array in [p.navi, p.altri]:
+		for m: Mezzo in lista:
+			if (m is Nave or m is Installazione) and m.vivo and m.pare_nemico(io) and Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z).length() < PORTATA:
+				return true
+	return false
+
+
+static func _dove(da: Vector3, v: Vector3, t: float) -> Vector3:
+	return da + v * t + Vector3(0.0, -0.5 * Numeri.G * t * t, 0.0)
+
+
+static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
+	var r: Previsione = Previsione.new()
+	var v: Vector3 = p.velocita_di_sgancio()
+	# il terreno non è piano: qualche giro per trovare la quota del punto in cui si arriva
+	var t: float = Ordigno.tempo_di_caduta(da.y, v.y)
+	r.punto = _dove(da, v, t)
+	for giro: int in 4:
+		var suolo: float = p.mondo.quota_suolo(r.punto.x, r.punto.z)
+		t = Ordigno.tempo_di_caduta(da.y - suolo, v.y)
+		r.punto = _dove(da, v, t)
+	for n: Nave in p.navi:
+		if n.vivo and n.pare_nemico(io) and n.allagamento <= 0.8 and _prende(n, da, v):
+			r.preso = n
+			r.punto = _dove(da, v, Ordigno.tempo_di_caduta(da.y - n.pos.y - n.ponte(), v.y))
+			return r
+	for m: Mezzo in p.altri:
+		if m is Installazione and m.vivo and m.pare_nemico(io) and Vector2(m.pos.x - r.punto.x, m.pos.z - r.punto.z).length() <= (m as Installazione).raggio:
+			r.preso = m
+			return r
+	return r
+
+
+## se la bomba passa per la nave, che intanto va avanti: gli stessi due controlli della simulazione, visti dalla nave
+static func _prende(n: Nave, da: Vector3, v: Vector3) -> bool:
+	var t0: float = Ordigno.tempo_di_caduta(da.y - n.pos.y - n.alta(), v.y) if da.y > n.pos.y + n.alta() else 0.0
+	var t1: float = Ordigno.tempo_di_caduta(da.y - n.pos.y, v.y)
+	var a: Vector3 = _dove(da, v, t0) - n.vel * t0
+	for i: int in range(1, PEZZI + 1):
+		var t: float = lerpf(t0, t1, float(i) / PEZZI)
+		var b: Vector3 = _dove(da, v, t) - n.vel * t
+		var dove: float = n.taglia(a, b)
+		if dove >= 0.0 and n.sulla_pianta(n.dentro(a.lerp(b, dove)), 1.0):
+			return true
+		a = b
+	return false
+
+
+static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
+	var r: Previsione = Previsione.new()
+	r.siluro = true
+	var dati: Array = Ordigno.SILURI[io.appeso]
+	var v: Vector3 = p.velocita_di_sgancio()
+	var t: float = Ordigno.tempo_di_caduta(da.y, v.y)
+	r.punto = _dove(da, v, t)
+	r.punto.y = 0.0
+	var piano: Vector3 = Vector3(v.x, 0.0, v.z)
+	r.buono = Numeri.G * t - v.y <= float(dati[2]) and piano.length() <= float(dati[3]) and p.mondo.quota_suolo(r.punto.x, r.punto.z) <= 0.3
+	var h: Vector3 = piano.normalized()
+	var corre: float = dati[0]
+	var portata: float = dati[1]
+	# la nave più vicina alla linea è quella a cui si sta mirando
+	var meglio: float = CONO_SILURO
+	var mira: Nave = null
+	for n: Nave in p.navi:
+		if not n.vivo or not n.pare_nemico(io) or n.allagamento > 0.4:
+			continue
+		var li: Vector3 = n.pos + n.vel * t
+		li.y = 0.0
+		var tempo: float = _incontro(li - r.punto, n.vel, corre)
+		if tempo < 0.0 or tempo * corre > portata:
+			continue
+		var la: Vector3 = li + n.vel * tempo
+		var fuori: float = h.angle_to(la - r.punto)
+		if fuori < meglio:
+			meglio = fuori
+			mira = n
+			r.incontro = Vector3(la.x, 0.0, la.z)
+	if mira == null:
+		r.fine = r.punto + h * minf(portata, 1500.0)
+		return r
+	var lungo: float = r.punto.distance_to(r.incontro)
+	r.fine = r.punto + h * lungo
+	r.mezza_nave = mira.avanti() * mira.lunga() * 0.5
+	r.mezza_nave.y = 0.0
+	r.buono = r.buono and lungo - mira.larga() * 0.5 > Ordigno.ARMA
+	if r.buono and _arriva(mira, r.punto, h * corre, t, portata / corre):
+		r.preso = mira
+	return r
+
+
+## secondi perché chi corre a `corre` m/s raggiunga una nave che ora sta a `d` e va a `va`; -1 se non ce la fa
+static func _incontro(d: Vector3, va: Vector3, corre: float) -> float:
+	var a: float = corre * corre - va.x * va.x - va.z * va.z
+	var b: float = d.x * va.x + d.z * va.z
+	var c: float = d.x * d.x + d.z * d.z
+	if a <= 0.01:
+		return -1.0
+	return (b + sqrt(b * b + a * c)) / a
+
+
+## se la corsa passa sotto la nave: vista dalla nave è una linea dritta, basta guardarla dove attraversa la chiglia, i bordi e le punte
+static func _arriva(n: Nave, da: Vector3, va: Vector3, dopo: float, massimo: float) -> bool:
+	var gira: Quaternion = n.assetto.inverse()
+	var q: Vector3 = gira * (da - n.pos - n.vel * dopo)
+	var w: Vector3 = gira * (va - n.vel)
+	var l: float = n.lunga() * 0.5 - 1.0
+	var s: float = n.larga() * 0.2
+	var tempi: PackedFloat32Array = []
+	if absf(w.x) > 0.01:
+		for x: float in [-s, 0.0, s]:
+			tempi.append((x - q.x) / w.x)
+	if absf(w.z) > 0.01:
+		for z: float in [-l, 0.0, l]:
+			tempi.append((z - q.z) / w.z)
+	for t: float in tempi:
+		if t > 0.0 and t < massimo and n.sulla_pianta(q + w * t):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- sullo schermo
+
+func azzera() -> void:
+	ora = null
+	a_segno = false
+	queue_redraw()
+
+
+func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
+	var prima: bool = ora != null
+	ora = prevedi(p) if p != null and camera != null else null
+	a_segno = ora != null and ora.preso != null
+	if ora == null:
+		if prima:
+			queue_redraw()
+		return
+	_porta.clear()
+	_bordo = false
+	if ora.siluro:
+		_linea(camera)
+	else:
+		_metti(camera, dentro)
+	queue_redraw()
+
+
+func _metti(camera: Camera3D, dentro: Rect2) -> void:
+	var c: Vector3 = Mondo.in_scena(ora.punto)
+	if not camera.is_position_behind(c):
+		_p = camera.unproject_position(c) / k
+		if dentro.grow(-RAGGIO).has_point(_p) and not segni.coperto(Rect2(_p, Vector2.ZERO).grow(RAGGIO)):
+			return
+	_bordo = true
+	_angolo = Segni._verso(camera.global_transform.affine_inverse(), c)
+	_p = segni._sul_bordo(_angolo, dentro)
+
+
+func _linea(camera: Camera3D) -> void:
+	var a: Vector3 = Mondo.in_scena(ora.punto)
+	var b: Vector3 = Mondo.in_scena(ora.fine)
+	# la parte dietro la camera non si può proiettare: si parte da dove comincia a vedersi
+	var occhio: Transform3D = camera.global_transform.affine_inverse()
+	var za: float = -(occhio * a).z
+	var zb: float = -(occhio * b).z
+	var vicino: float = camera.near + 5.0
+	if zb <= vicino:
+		ora = null
+		a_segno = false
+		return
+	if za < vicino:
+		a = a.lerp(b, (vicino - za) / (zb - za))
+	_p = camera.unproject_position(a) / k
+	_fine = camera.unproject_position(b) / k
+	if ora.incontro.is_finite():
+		var pali: Array[Vector3] = [Mondo.in_scena(ora.incontro - ora.mezza_nave), Mondo.in_scena(ora.incontro + ora.mezza_nave)]
+		if camera.is_position_behind(pali[0]) or camera.is_position_behind(pali[1]):
+			return
+		_porta = PackedVector2Array([camera.unproject_position(pali[0]) / k, camera.unproject_position(pali[1]) / k])
+		if _porta[0].x > _porta[1].x:
+			_porta.reverse()
+		# lontana, o vista di prua: resta larga abbastanza da vederla
+		var manca: float = PORTA_MINIMA - (_porta[1].x - _porta[0].x)
+		if manca > 0.0:
+			_porta[0].x -= manca / 2.0
+			_porta[1].x += manca / 2.0
+
+
+func _figura(che: StringName) -> TelaHud.Figura:
+	return figura("caduta|" + che, Rect2(-14, -14, 28, 28), func(p: Control) -> void: _disegna_figura(p, che))
+
+
+static func _disegna_figura(p: Control, che: StringName) -> void:
+	match che:
+		&"croce":
+			for giro: Array in [[Color(SCURO, 0.8), 5.0], [Color.WHITE, 2.4]]:
+				for v: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
+					p.call(&"spezzata", PackedVector2Array([v * -7.0, v * 7.0]), giro[0], giro[1])
+		&"punta":
+			p.call(&"poli", PackedVector2Array([Vector2(12, 0), Vector2(5, -5), Vector2(5, 5)]), Color.WHITE, Color(SCURO, 0.8), 1.0)
+
+
+func cataloga() -> void:
+	for che: StringName in [&"croce", &"punta"]:
+		_figura(che)
+	for r: Array in [[RAGGIO, 3.8], [RAGGIO, 2.0]]:
+		anello_figura(r[0], r[1])
+	for r: float in [3.4, 2.2, RAGGIO - 2.0]:
+		tondo_figura(r)
+	for spesso: float in [2.0, 3.8]:
+		tela.linea(spesso, false)
+		tela.linea(spesso, true)
+
+
+func _draw() -> void:
+	if ora == null:
+		return
+	var col: Color = TemaUI.nemico() if a_segno else CREMA
+	if ora.siluro:
+		tratto(_p, _fine, Color(SCURO, 0.6), 3.8)
+		tratto(_p, _fine, Color(col, 0.95 if a_segno else 0.75), 2.0)
+		for i: int in _porta.size():
+			var dentro: Vector2 = Vector2(4.0 if i == 0 else -4.0, 0.0)
+			var su: Vector2 = _porta[i] - Vector2(0.0, PALO)
+			for giro: Array in [[Color(SCURO, 0.7), 3.8], [TemaUI.nemico(), 2.0]]:
+				tratto(_porta[i], su, giro[0], giro[1])
+				tratto(su, su + dentro, giro[0], giro[1])
+		if ora.buono:
+			tondo_pieno(_fine, 3.4, Color(SCURO, 0.7))
+			tondo_pieno(_fine, 2.2, col)
+		else:
+			timbro(_figura(&"croce"), _fine, CREMA)
+		return
+	cerchio_vuoto(_p, RAGGIO, Color(SCURO, 0.7), 3.8)
+	cerchio_vuoto(_p, RAGGIO, col, 2.0)
+	if a_segno:
+		tondo_pieno(_p, RAGGIO - 2.0, col)
+	else:
+		tondo_pieno(_p, 3.4, Color(SCURO, 0.7))
+		tondo_pieno(_p, 2.2, col)
+	if _bordo:
+		girato(_figura(&"punta"), _p + Vector2.from_angle(_angolo) * 8.0, _angolo, col)

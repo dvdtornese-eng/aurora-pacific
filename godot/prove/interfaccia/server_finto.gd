@@ -5,6 +5,7 @@ extends RefCounted
 
 var utenti: Dictionary = {}          # nome → parola d'accesso
 var carriere: Dictionary = {}        # nome → { dati, giro }
+var record: Dictionary = {}          # nome → il punteggio più alto mandato
 var richieste: Array[Dictionary] = []   # { percorso, intestazioni (nomi minuscoli), corpo }
 var muto: bool = false               # riceve e non risponde
 var cookie_dati: Array[String] = []  # i valori dei cookie di sessione creati
@@ -137,8 +138,25 @@ func _rispondi(p: StreamPeerTCP, r: Dictionary) -> void:
 		else:
 			carriere[sessione["utente"]] = {"dati": corpo["dati"], "giro": s["giro"] + 1}
 			_json(p, 200, {"ok": true, "salvato": true, "giro": s["giro"] + 1})
+	elif percorso.contains("azione=giochi.punteggio"):
+		if intestazioni.get("x-csrf-token") != sessione["csrf"]:
+			_json(p, 419, {"ok": false})
+		else:
+			var prima: Variant = record.get(sessione["utente"])
+			record[sessione["utente"]] = corpo["punti"] if prima == null else maxf(prima, corpo["punti"])
+			_json(p, 200, {"ok": true, "record": record[sessione["utente"]], "nuovo_record": prima == null or corpo["punti"] > prima}.merged(_classifica(sessione["utente"], 5)))
+	elif percorso.contains("azione=giochi.classifica"):
+		_json(p, 200, {"ok": true}.merged(_classifica(sessione["utente"], 10)))
 	else:
 		_json(p, 404, {"ok": false})
+
+
+# come giochi_classifica() del sito: dal più alto, e il numero di chi guarda
+func _classifica(chi: String, quanti: int) -> Dictionary:
+	var nomi: Array = record.keys()
+	nomi.sort_custom(func(a: String, b: String) -> bool: return record[a] > record[b])
+	return {"righe": nomi.slice(0, quanti).map(func(n: String) -> Dictionary: return {"id": n.hash(), "nome": n.capitalize(), "punti": record[n], "partite": 1}),
+		"mio": record.get(chi)}
 
 
 func _nuova(utente: String) -> String:

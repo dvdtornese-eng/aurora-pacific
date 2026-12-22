@@ -33,6 +33,7 @@ var iniziali: int = 0
 
 var meta: Vector3 = Vector3.ZERO
 var ha_meta: bool = false
+var discesa: float = 0.12           ## quanto ripido scende al massimo il capo (seno dell'angolo)
 var base: Vector3 = Vector3.ZERO
 var vel_crociera: float = 90.0
 var quota_minima: float = 30.0    ## m sul suolo sotto cui nessuno della squadriglia scende
@@ -189,6 +190,10 @@ func tessi(rotta: Vector3) -> void:
 
 func tesse() -> bool:
 	return _thach >= 0.0
+
+
+func smetti_di_tessere() -> void:
+	_thach = -1.0
 
 
 func errore_medio() -> float:
@@ -402,7 +407,7 @@ func _comanda_capo(dt: float) -> void:
 	if ha_meta or stato == Stato.RIENTRO:
 		var d: Vector3 = dove - capo.pos
 		var lontano: float = Vector3(d.x, 0.0, d.z).length()
-		salita = clampf(d.y / 600.0, -0.12, 0.12)
+		salita = clampf(d.y / 600.0, -discesa, 0.12)
 		if lontano > 600.0:
 			var err: float = Numeri.arcotan2(d.dot(r), d.dot(_rotta))
 			voluta = clampf(err * 1.8, -bancata_virata, bancata_virata)
@@ -566,10 +571,13 @@ func _passo_thach(dt: float, tutti: Array[Aereo]) -> void:
 				continue
 			var d: Vector3 = o.pos - a.pos
 			var l: float = d.length()
-			if l < 550.0 and l > 1.0 and a.avanti().dot(d) > 0.985 * l:
-				a.intento.bersaglio = o.id
-				a.intento.fuoco = true
-				break
+			if l > 550.0 or l < 1.0 or a.avanti().dot(d) < 0.94 * l:
+				continue
+			a.intento.bersaglio = o.id
+			var mira: Vector3 = (a.pilota as PilotaIA).mira(a, o, true) if a.pilota is PilotaIA else d / l
+			a.intento.dir = mira
+			a.intento.fuoco = a.avanti().dot(mira) > 0.9985
+			break
 
 
 # ---- bersagli ----

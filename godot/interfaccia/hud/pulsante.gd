@@ -9,7 +9,7 @@ var icona: StringName = &""     ## "", mirino, pausa, visuale, freni
 var sagome: PackedByteArray = []
 var restano: int = 0
 var spento: bool = false        ## carico finito: il tasto resta, non fa niente
-var acceso: bool = false        ## freni di picchiata aperti
+var acceso: bool = false        ## freni di picchiata aperti, o la bomba che adesso andrebbe a segno
 var premuto: bool = false:
 	set(v):
 		if v != premuto:
@@ -40,6 +40,13 @@ func metti_carico(s: PackedByteArray, quanti: int) -> void:
 		sagome = s.duplicate()
 		restano = quanti
 		spento = quanti == 0
+		queue_redraw()
+
+
+## mollando adesso si colpisce: il tasto si accende come quando lo si preme
+func metti_a_segno(si: bool) -> void:
+	if si != acceso:
+		acceso = si
 		queue_redraw()
 
 
