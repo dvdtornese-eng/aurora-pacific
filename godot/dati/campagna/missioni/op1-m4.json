@@ -21,19 +21,19 @@
  },
 
  "gruppi": [
-  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [40, -32, 4] },
    "compito": { "tipo": "rotta", "punti": [[-15165, 3950, 4063]], "poi": "gira" } },
-  { "id": "tre", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino",
+  { "id": "tre", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [-30, 60, 6] },
    "compito": { "tipo": "segui", "capo": "capo", "scarto": [-70, 92, 2] } },
   { "id": "altri", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale",
    "accanto": { "a": "giocatore", "scarto": [-90, -190, 30] },
    "compito": { "tipo": "segui", "capo": "capo", "scarto": [-130, -158, 26] } },
-  { "id": "solo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso",
+  { "id": "solo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false,
    "pos": [1200, 3900, -900], "rotta": 324, "velocita": 95,
    "compito": { "tipo": "pattuglia", "centro": "lexington", "raggio_m": 1500, "ingaggia_m": 0 } },
-  { "id": "riserva", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "riserva", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "solo", "scarto": [-50, 40, 5] },
    "compito": { "tipo": "segui", "capo": "solo", "scarto": [-50, 40, 5] } },
 

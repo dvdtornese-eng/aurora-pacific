@@ -25,7 +25,7 @@
  },
 
  "gruppi": [
-  { "id": "capo", "tipo": "p40", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "capo", "tipo": "p40", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "pos": [-400, 262, 302], "rotta": 60, "velocita": 48,
    "compito": { "tipo": "rotta", "punti": [[900, 300, -420], [1900, 420, -1900], [900, 480, -2600]], "poi": "gira" } },
   { "id": "due", "tipo": "p40", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",

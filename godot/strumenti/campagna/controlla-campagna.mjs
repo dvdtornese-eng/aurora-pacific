@@ -1,7 +1,7 @@
 // Controlla i dati della campagna storica: numeri, date, aerei del periodo, fonti, regole di Davide, trailer, e ogni missione giocabile
 // (formato, riferimenti, testi in due lingue, sequenza d'apertura, prova a secco).
 // Uso: node godot/strumenti/campagna/controlla-campagna.mjs   (esce con 1 se qualcosa non va)
-import { controllaApertura, controllaMissione, DOCUMENTI, elencoMissioni, leggi } from './missione.mjs';
+import { controllaApertura, controllaComuni, controllaMissione, DOCUMENTI, elencoMissioni, leggi } from './missione.mjs';
 import { verifica } from './prova-a-secco.mjs';
 
 const campagna = leggi('campagna.json');
@@ -96,6 +96,7 @@ for (const c of trailer.musica.colpi_s) controlla(q.some(x => x.da === c), `trai
 controlla(Math.abs(trailer.musica.taglio_a_s - trailer.musica.taglio_da_s - trailer.durata_s) < 0.001, 'trailer: la musica non dura quanto le immagini');
 
 // missioni giocabili: ognuna ha dati, testi, scheda storica e sequenza d'apertura, e regge alla prova a secco
+guai.push(...controllaComuni(leggi('testi/comune.json')));
 const giocabili = elencoMissioni();
 for (const id of giocabili) {
   const scheda = perId.get(id);

@@ -26,7 +26,7 @@
   "punta": { "dal": "op3-m2", "campi": { "chi": "gruppo", "verso": "luogo", "entro_gradi?": "numero", "oltre_gradi?": "numero", "lato?": ["sinistra", "destra"] }, "vera_se": "l'angolo sul piano fra dove sta andando e quel posto rispetta la soglia; con «lato» conta solo se il posto è da quella parte. È la voce che dice «vieni a destra»" },
   "nascosto": { "dal": "op3-m2", "campi": { "chi": "gruppo", "secondi": "numero" }, "vera_se": "è dentro una nuvola da tanti secondi di fila" },
   "evento": { "dal": "op3-m2", "campi": { "evento": "evento", "chi?": "gruppo", "da?": "gruppo", "nome?": "testo", "almeno": "numero" }, "vera_se": "quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici" },
-  "a_terra": { "dal": "atto1", "campi": { "chi": "gruppo", "dove": "testo" }, "vera_se": "è fermo su quella pista o su quel ponte. Mai nelle missioni d'aria" }
+  "a_terra": { "dal": "op1-s1", "campi": { "chi": "gruppo", "dove": "luogo" }, "vera_se": "è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria" }
  },
  "azioni": {
   "radio": { "dal": "G2", "campi": { "battuta": "battuta", "da?": "gruppo", "urgente?": "si_no" }, "fa": "Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta" },

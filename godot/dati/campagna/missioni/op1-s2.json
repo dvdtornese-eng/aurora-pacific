@@ -22,7 +22,7 @@
  },
 
  "gruppi": [
-  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [45, -38, 5] },
    "compito": { "tipo": "rotta", "punti": [[900, 320, 1450], [2600, 320, 900], [1200, 320, -500]], "poi": "gira" } },
 
