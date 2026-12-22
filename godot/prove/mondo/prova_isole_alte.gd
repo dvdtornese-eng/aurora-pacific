@@ -217,7 +217,7 @@ func _mappa(id: String, attese: Dictionary) -> void:
 	_triangoli_piante(id, isole, attese["piante"])
 	_pesi(id, dati, m, info)
 	await _triangoli(id, isole, attese["occhi"])
-	isole.queue_free()
+	isole.free()
 	Mondo.metti_origine(Vector3.ZERO)
 	await fotogrammi(2)
 
@@ -535,3 +535,26 @@ func _triangoli(id: String, isole: Isole, occhi: Array) -> void:
 		nota("%s, terreno %s: al massimo %d triangoli e %d piastrelle tutto attorno" % [id, profilo, peggio, piastrelle])
 		await fotogrammi(1)
 	camera.queue_free()
+
+
+## da una missione all'altra l'isola di prima se ne va tutta: sull'iPhone due mappe insieme non ci stanno
+func prova_cambiare_isola_libera_la_memoria() -> void:
+	var restano: PackedFloat32Array = []
+	for id: String in ["rabaul", "saipan", "oahu", "luzon", "rabaul"]:
+		var isole := (load("res://isole/isole.tscn") as PackedScene).instantiate() as Isole
+		var camera := Camera3D.new()
+		radice.add_child(isole)
+		radice.add_child(camera)
+		camera.position = Vector3(2000.0, 400.0, -3000.0)
+		isole.imposta_mappa(id)
+		isole.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+		isole.imposta_camera(camera)
+		for i: int in 10:
+			await radice.get_tree().process_frame
+		isole.queue_free()
+		camera.queue_free()
+		for i: int in 3:
+			await radice.get_tree().process_frame
+		restano.append(OS.get_static_memory_usage() / 1048576.0)
+	verifica(restano[0] > 1.0, "la memoria si misura")
+	verifica(restano[4] - restano[0] < 4.0, "dopo cinque isole restano occupati %.0f MB, dopo la prima %.0f" % [restano[4], restano[0]])

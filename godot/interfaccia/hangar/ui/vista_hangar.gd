@@ -15,10 +15,10 @@ const STRISCIATA_MS: int = 260
 const STRISCIATA_PT: float = 60.0
 
 var palco: Control = Control.new()
-var tasto_indietro: Button = KitMenu.pulsante("targa")
+var tasto_indietro: Button = KitMenu.pulsante("tondo")
 var tasto_dati: Button = KitMenu.pulsante("targa")
-var precedente: Button = KitMenu.pulsante("targa")
-var successivo: Button = KitMenu.pulsante("targa")
+var precedente: Button = KitMenu.pulsante("tondo")
+var successivo: Button = KitMenu.pulsante("tondo")
 var tasto_vola: Button = KitMenu.pulsante("via")
 var tasto_carico: Button = null                ## esiste solo dove razzi e bombe sono previsti
 var campioni: Array[Button] = []
@@ -62,9 +62,10 @@ func _init() -> void:
 		(coppia[0] as Button).name = coppia[1]
 		add_child(coppia[0])
 	tasto_indietro.pressed.connect(func() -> void: indietro.emit())
-	precedente.text = "<"   # non «‹»: nel carattere giapponese manca
+	tasto_indietro.icon = load(PaginaCasa.SEGNI % "indietro") as Texture2D
+	precedente.icon = load(PaginaCasa.SEGNI % "precedente") as Texture2D
 	precedente.pressed.connect(func() -> void: cambia.emit(-1))
-	successivo.text = ">"
+	successivo.icon = load(PaginaCasa.SEGNI % "avanti") as Texture2D
 	successivo.pressed.connect(func() -> void: cambia.emit(1))
 	tasto_dati.text = "i"
 	tasto_dati.toggle_mode = true
@@ -163,10 +164,8 @@ func _disponi() -> void:
 	_vuoto.visible = vuoto
 	for b: Button in [tasto_indietro, precedente, successivo, tasto_dati, tasto_vola]:
 		KitMenu.vesti(b, p)
-	tasto_indietro.size = Vector2(lato if in_piedi else 124.0 * p, lato)
+	tasto_indietro.size = Vector2(lato, lato)
 	tasto_indietro.position = area.position
-	tasto_indietro.clip_text = true
-	KitMenu.adatta(tasto_indietro, "×" if in_piedi else "< " + Traduzioni.t("BACK"), TemaUI.testo() if in_piedi else TemaUI.titoli(), 24.0 if in_piedi else 17.0, tasto_indietro.size.x - 22.0 * p, p)
 	tasto_dati.size = Vector2(lato, lato)
 	tasto_dati.position = Vector2(area.end.x - lato, area.position.y)
 	KitMenu.carattere(tasto_dati, TemaUI.titoli(), 24.0 * p)
@@ -176,19 +175,23 @@ func _disponi() -> void:
 	var y_targa: float = area.position.y + (lato + spazio if in_piedi else 0.0)
 	_targa.position = Vector2(area.get_center().x - larga * 0.5, y_targa)
 	_targa.size = Vector2(larga, alta)
-	_targa.add_theme_stylebox_override("panel", KitMenu.stile(Color(TemaUI.NOTTE, 0.72), Color(TemaUI.OTTONE, 0.7), p, 0.0, 6.0 * p))
+	_targa.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	for l: Label in [_nome, _sotto]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.clip_text = true
-	KitMenu.adatta(_nome, _nome_aereo, TemaUI.titoli(), 20.0, larga - 16.0 * p, p)
+		l.add_theme_color_override("font_shadow_color", Color(TemaUI.NOTTE, 0.7))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", int(2.0 * p))
+		l.add_theme_constant_override("shadow_outline_size", int(5.0 * p))
+	KitMenu.adatta(_nome, _nome_aereo, TemaUI.voci(), 26.0, larga - 16.0 * p, p)
 	_nome.position = Vector2(8.0 * p, 3.0 * p)
 	_nome.size = Vector2(larga - 16.0 * p, 27.0 * p)
 	_nome_livrea = ""
 	for l: Dictionary in _livree:
 		if StringName(l["id"]) == _scelta:
 			_nome_livrea = Traduzioni.intera(str(l.get("nome", l["id"])))
-	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.testo(), 13.0, larga - 16.0 * p, p)
-	_sotto.position = Vector2(8.0 * p, 29.0 * p)
+	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.note(), 15.0, larga - 16.0 * p, p)
+	_sotto.position = Vector2(8.0 * p, 32.0 * p)
 	_sotto.size = Vector2(larga - 16.0 * p, 17.0 * p)
 	# frecce
 	precedente.size = Vector2(lato, alta if in_piedi else 76.0 * p)
@@ -196,8 +199,6 @@ func _disponi() -> void:
 	var y_frecce: float = y_targa if in_piedi else area.get_center().y - precedente.size.y * 0.5
 	precedente.position = Vector2(area.position.x, y_frecce)
 	successivo.position = Vector2(area.end.x - lato, y_frecce)
-	for b: Button in [precedente, successivo]:
-		KitMenu.carattere(b, TemaUI.titoli(), 34.0 * p)
 	# in fondo: VOLA, vernici, carico
 	var h_vola: float = 60.0 * p
 	tasto_vola.size = Vector2(minf(area.size.x, 460.0 * p), h_vola) if in_piedi else Vector2(clampf(area.size.x * 0.2 / p, 160.0, 260.0) * p, h_vola)
@@ -223,10 +224,10 @@ func _disponi() -> void:
 			fondo = tasto_carico.position.y
 		else:
 			tasto_carico.position = Vector2(area.position.x, area.end.y - lato)
-		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.NOMI_CARICHI[SceltaVolo.carico]), TemaUI.titoli(), 16.0, tasto_carico.size.x - 24.0 * p, p)
+		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.NOMI_CARICHI[SceltaVolo.carico]), TemaUI.voci(), 18.0, tasto_carico.size.x - 24.0 * p, p)
 	_vuoto.text = Traduzioni.t("The hangar is empty: no aircraft yet.")
-	KitMenu.carattere(_vuoto, TemaUI.testo(), 16.0 * p)
-	var fondino: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.78), Color(TemaUI.OTTONE, 0.7), p, 0.0, 6.0 * p)
+	KitMenu.carattere(_vuoto, TemaUI.note(), 17.0 * p)
+	var fondino: StyleBoxFlat = KitMenu.carta(p, 0.78)
 	fondino.set_content_margin_all(10.0 * p)
 	_vuoto.add_theme_stylebox_override("normal", fondino)
 	_vuoto.size = Vector2(minf(area.size.x - 32.0 * p, 420.0 * p), 72.0 * p)

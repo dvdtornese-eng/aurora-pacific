@@ -4,6 +4,12 @@
       "file": "icona.png",
       "origine": "godot/icona.png rimpicciolita a 512 px per la pagina web e la schermata Home",
       "licenza": "propria"
+    },
+    {
+      "file": "motore/motore.zip",
+      "origine": "https://github.com/godotengine/godot/releases/tag/4.8-stable, compilato da motore/costruisci.sh",
+      "autore": "Juan Linietsky, Ariel Manzur e chi contribuisce a Godot Engine",
+      "licenza": "mit"
     }
   ]
 }

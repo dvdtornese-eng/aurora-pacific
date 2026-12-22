@@ -10,7 +10,7 @@
  "ambiente": {"mappa": "mare", "data": "1944-06-19", "fuso": 10, "lat": 14.7, "lon": 142.8, "ora": 10.5, "livello": 0.25, "foschia": 0.1, "vento": [-6, 0, -1]},
  "area": {"centro": [1500, -1500], "raggio_m": 17000, "tetto_m": 8000, "richiamo": "op8-g1.radio.dove_vado"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"b6n": "b5n"},
+ "ripiego_modelli": {},
  "punti": {"est": [16000, 6500, -1500], "destra": [2500, 5700, 4500]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [0, 6000, 0], "rotta": 90, "velocita": 85, "manetta": 0.8},
  "gruppi": [
