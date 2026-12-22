@@ -222,8 +222,13 @@ async function tappa(motore, server, quale, nome, dove) {
       await pausa(8000);
       await foto('briefing');
       esito.decollo_s = await vola('briefing', 'volo');
+      // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
+      await pausa(5000);
+      const prima = await pagina.valuta(() => window.__spia.programmi);
       await pausa(20000);
+      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.programmi) - prima;
       await foto('decollo');
+      console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
   } catch (e) { difetti.push(e.message.split('\n')[0]); }
   if (!pagina.chiusa) {
