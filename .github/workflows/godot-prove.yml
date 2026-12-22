@@ -86,28 +86,20 @@ jobs:
   # A 15 fotogrammi al secondo come a 30: su un telefono che fatica si deve colpire lo stesso
   giocata:
     if: inputs.solo != 'browser'
-    name: Giocata ${{ matrix.missione }} a ${{ matrix.fps }} fps
+    name: Partita coi pollici, difetti di Davide
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    continue-on-error: true   # finché non sono uniti l'aiuto alla mira e i tasti ridotti: poi questa riga si toglie
-    strategy:
-      fail-fast: false
-      matrix:
-        missione: [op1-m1, op1-m4]
-        fps: [30, 15]
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - uses: actions/cache@v5
         with:
           path: ~/godot
           key: godot-4.8-stable-linux
       - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
-      - run: for giro in 1 2 3; do esito=0; "$GODOT" --headless --path godot --import > importa.log 2>&1 || esito=$?; [ $esito -ge 128 ] || break; done
-      - name: Gioca
-        run: >
-          "$GODOT" --headless --path godot --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps ${{ matrix.fps }}
-          res://prove/giocate/gioca.tscn -- --profilo=web --missione=${{ matrix.missione }} --seme=1 --bravura=0.5 --tocco=1.5 --fino=180
-          --pretendi=segno:20,primo:60,sorpassi:40,tasti:6
+      - run: node godot/strumenti/collaudi/giocata.mjs
 
   # Lo stesso disegno del browser (OpenGL), ma con le tappe, le foto e gli errori del banco. Dal 22/12 col profilo «web»: col profilo «mobile» la
   # preparazione superava i 10 minuti sul processore. Quando tornano le app per telefono, rimettere anche un giro senza --profilo.

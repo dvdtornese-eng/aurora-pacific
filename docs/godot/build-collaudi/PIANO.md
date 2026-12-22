@@ -7,7 +7,7 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 | Quando | Che cosa | Dove |
 |---|---|---|
-| ogni modifica a `godot/` su main; dai rami a mano | struttura, compilazione, prove della logica, script, scene, licenze, segreti, controprove, un telefono con OpenGL; **il gioco nel browser**: la pagina di tornil.it coi suoi pacchetti, aperta e giocata in Chromium, WebKit e Safari vero | `godot-prove.yml` (a mano si può scegliere «solo: browser») |
+| ogni modifica a `godot/` su main; dai rami a mano | struttura, compilazione, prove della logica, **partita coi pollici con le soglie**, script, scene, licenze, segreti, controprove, un telefono con OpenGL; **il gioco nel browser**: la pagina di tornil.it coi suoi pacchetti, aperta e giocata in Chromium, WebKit e Safari vero | `godot-prove.yml` (a mano si può scegliere «solo: browser») |
 | ogni notte | foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac) | `godot-prove.yml` |
 | **in pausa dal 22/12** (prima la webapp, decisione di Davide) | esportazione da Linux e avvio vero su Mac, Windows, simulatori di iPhone e iPad, emulatori Android | `godot-piattaforme.yml`, solo a mano |
 
@@ -77,6 +77,7 @@ node godot/strumenti/collaudi/collauda.mjs tutto --progetto gioco         # cont
 node godot/strumenti/collaudi/collauda.mjs giudica --approva menu         # le foto di oggi di quella tappa diventano il riferimento (dopo averle guardate)
 node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web  # il gioco per il browser, tagliato in pacchetti
 node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
+node godot/strumenti/collaudi/giocata.mjs   # quattro partite coi pollici in 40 s: colpi a segno, primo abbattuto, sorpassi, tasti (difetti di Davide del 22/12)
 node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --formati iphone,iphone-lato,ipad,mac   # la pagina, giocata; --motore webkit | safari
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac (doppio clic: gioco-su-iphone.command)
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono
