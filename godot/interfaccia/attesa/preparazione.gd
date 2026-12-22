@@ -25,6 +25,7 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 ## ciò che resta in memoria per tutto il gioco: una pipeline vive finché vive il suo shader. Solo shader e materiali senza immagini:
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
+static var ultimi_tempi: Dictionary = {}  ## `tempi` dell'ultima preparazione finita: li legge la prova nel browser
 static var _sorvegliata: bool = false
 static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
@@ -274,6 +275,7 @@ func esegui(limite: float = 0.0) -> void:
 	Mondo.mare_aperto()
 	Mondo.imposta(mondo[0], mondo[1], mondo[2], mondo[3])
 	await get_tree().process_frame
+	ultimi_tempi = tempi
 	frazione = 1.0
 	avanzata.emit(1.0, &"fine")
 	finita.emit()
