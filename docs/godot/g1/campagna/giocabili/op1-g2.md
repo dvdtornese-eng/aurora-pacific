@@ -104,7 +104,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | presto | sconfitta | 3:52 | 0 | 100% | 0 |
 | sbandato | vittoria | 5:03 | 0 | 62% | 1 |
 | perso | sconfitta | 1:13 | 0 | 100% | 0 |
-| indeciso | sconfitta | 5:27 | 0 | 84% | 0 |
+| indeciso | sconfitta | 5:37 | 0 | 82% | 0 |
 | solitario | vittoria | 5:46 | 0 | 75% | 3 |
 | abbattuto | sconfitta | 4:28 | 0 | 0% | 0 |
 

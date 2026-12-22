@@ -80,6 +80,12 @@ for (const f of file.filter(f => /\.(gd|tscn|tres|gdshader|gdshaderinc|godot)$/.
 for (const [, n, v] of autoload) if (!fs.existsSync(path.join(RAD, v.slice(6)))) via.push(`autoload ${n}: ${v}`);
 controlla('i percorsi res:// scritti nei file esistono', via);
 
+// (22/12) unendo due rami git può tenere due volte la stessa riga: le funzioni risultano doppie e quello shader non si compila più
+controlla('ogni shader include un file una volta sola', file.filter(f => /\.(gdshader|gdshaderinc)$/.test(f) && !terzi(f)).flatMap(f => {
+  const inclusi = [...leggi(f).matchAll(/^\s*#include\s+"([^"]+)"/gm)].map(m => m[1]);
+  return inclusi.filter((v, i) => inclusi.indexOf(v) !== i).map(v => `${f}: ${v}`);
+}));
+
 const json = [], rotti = [];
 for (const f of file.filter(f => f.endsWith('.json') && !terzi(f))) try { json.push([f, JSON.parse(leggi(f))]); } catch (e) { rotti.push(`${f}: ${e.message}`); }
 controlla('i JSON si leggono', rotti);

@@ -317,6 +317,30 @@ func prova_armi_e_mitraglieri() -> void:
 	for k: int in 150:                  # un secondo circa per inquadrarlo, poi una raffica
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti > 3, "il mitragliere di coda tace")
+	# il mitragliere del giocatore non spara a chi nessuno ha ancora riconosciuto; quello di un compagno sa già chi è
+	z.visto_come = &"ignoto"
+	bal.svuota()
+	for k: int in 150:
+		armi.difesa(b17, lista, bal, eventi, DT, caso)
+	verifica(bal.quanti > 3, "il mitragliere di un compagno aspetta il giocatore")
+	b17.giocatore = true
+	bal.svuota()
+	for k: int in 150:
+		armi.difesa(b17, lista, bal, eventi, DT, caso)
+	uguale(bal.quanti, 0, "il mitragliere del giocatore spara a uno che non si sa di chi è")
+	z.visto_come = &""
+	# e i manici di scopa in coda non sparano a nessuno: lo Zero sta sotto, dove la torretta sul dorso non arriva
+	var finto: Aereo = _aereo(4, &"b25", Aereo.USA, Vector3(0.0, 2000.0, 0.0))
+	_danni(finto).armamento.ammutolisci("TAIL GUN")
+	z.pos = Vector3(0.0, 1900.0, 250.0)
+	lista = [finto, z]
+	bal.svuota()
+	for k: int in 150:
+		armi.difesa(finto, lista, bal, eventi, DT, caso)
+	uguale(bal.quanti, 0, "le armi finte sparano")
+	b17.giocatore = false
+	z.pos = Vector3(0.0, 2005.0, 300.0)
+	lista = [b17, z]
 	# e a 300 m, stessa rotta: in venti secondi qualche colpo arriva, ma i più vanno fuori
 	var mondo: MondoSim = MondoSim.new()
 	var munizioni: int = _danni(b17).armamento.torrette[1].colpi

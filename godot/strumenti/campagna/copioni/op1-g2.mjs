@@ -21,7 +21,7 @@ const chi = g => ({ ritardo: 1, ...g, piano: [
 export default {
   giocatori: {
     fermo: { danno: 0, piano: [{ fai: 'dritto', secondi: 60, velocita: 72 }, { fai: 'fermo' }] },
-    scarso: chi({ danno: 0.8, colpi: 2, giro: true, motore: 108 }),
+    scarso: chi({ danno: 0.8, colpi: 1, giro: true, motore: 108 }),
     medio: chi({ danno: 0.5, colpi: 3, ritardo: 2 }),
     bravo: chi({ danno: 0.3, colpi: 4 }),
     rumoroso: chi({ danno: 0.6, colpi: 4, motore: 110 }),

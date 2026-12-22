@@ -2,7 +2,7 @@
  "passi": [
   {"finche": "aspetto", "fai": "posto", "chi": "guida", "scarto": [-300, 130, -10]},
   {"finche": "sgancia_lui", "fai": "vai", "dove": "fila_a", "quota": 460, "piano": true},
-  {"finche": "nelle_nuvole", "fai": "livella", "su": ["fila_a", "officina", "fila_b", "ricambi"], "quota": 460},
+  {"finche": "presi", "fai": "fila", "su": ["officina", "fila_b", "ricambi"], "quota": 460},
   {"fai": "posto", "chi": "guida", "scarto": [-200, 90, -10]},
   {"fai": "vai", "dove": "nuvole", "quota": 860}
  ]

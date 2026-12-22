@@ -316,6 +316,48 @@
    "en": "Wrong way! Wake is behind us!",
    "it": "Rotta sbagliata! Wake è dietro di noi!"
   },
+  "op1-g2.debriefing.vittoria": {
+   "voce": "coda",
+   "frasi": [
+    {
+     "en": "I sit facing backward. I saw everything after we passed.",
+     "it": "Io sto seduto all'indietro. Ho visto tutto quello che lasciavamo."
+    },
+    {
+     "en": "They only started shooting when we were already leaving.",
+     "it": "Hanno cominciato a sparare quando ce ne stavamo già andando."
+    },
+    {
+     "en": "We all came back. The others are laughing and slapping each other on the back.",
+     "it": "Siamo tornati tutti. Gli altri ridono e si danno pacche sulle spalle."
+    },
+    {
+     "en": "Nobody has asked me what I saw.",
+     "it": "A me nessuno ha chiesto che cosa ho visto."
+    }
+   ]
+  },
+  "op1-g2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "One formation is one blow. Today a piece of it was missing.",
+     "it": "Una formazione è un colpo solo. Oggi ne mancava un pezzo."
+    },
+    {
+     "en": "Watch my nose. When I go down, you're already going down.",
+     "it": "Guardate il mio muso. Quando scendo io, voi state già scendendo."
+    },
+    {
+     "en": "And count my bombs. When they fall, it's your turn.",
+     "it": "E guardate le mie bombe. Quando cadono, tocca a voi."
+    },
+    {
+     "en": "Tomorrow we fly again.",
+     "it": "Domani si riparte."
+    }
+   ]
+  },
   "op1-g2.fine.vittoria": {
    "en": "Back in the clouds, all together",
    "it": "Di nuovo nelle nuvole, tutti insieme"
