@@ -1,0 +1,25 @@
+{
+ "_come_si_legge": "Chi possiede quale cartella del progetto Godot. Vale la PRIMA riga che corrisponde (percorsi da godot/). Nessuno scrive nella cartella di un altro: chiede. Controllo: strumenti/controlla-struttura.mjs.",
+ "aree": {
+  "integratore": "Struttura, contratti, avvio, camera, unione su main",
+  "volo-ia": "Simulazione: volo, IA, formazioni, armi, danni, battaglia, motore delle missioni",
+  "mondo": "Mare, cielo, nuvole, isole, meteo, luce",
+  "modelli": "Aerei, navi, mezzi, edifici: catena Meshy, Blender, Godot",
+  "effetti": "Esplosioni, fuoco, fumo, traccianti, impatti, scie, danni visibili, scossa",
+  "personaggi": "Piloti, comandanti, volti, voci recitate",
+  "campagna": "Missioni, briefing, filmati, dati storici",
+  "interfaccia": "Menu, HUD, hangar, comandi, audio, lingue, account e salvataggi",
+  "build": "Esportazione, controlli automatici, confronto foto, prestazioni"
+ },
+ "regole": [
+  ["integratore", ["project.godot", "CONTRATTI.md", "PROPRIETA.json", "icona.svg*", "avvio/**", "comune/**", "profili/**", "regia/**", "prove/*", "prove/base/**", "mezzi/scheda_mezzo.gd*", "mezzi/viste/**", "strumenti/controlla-struttura.mjs", "strumenti/prova.sh"]],
+  ["volo-ia", ["nucleo/**", "dati/aerei/**", "dati/armi/**", "dati/volo/**", "dati/ia/**", "prove/nucleo/**", "strumenti/oro/**"]],
+  ["mondo", ["cielo/**", "oceano/**", "nuvole/**", "isole/**", "prove/mondo/**", "strumenti/mondo/**"]],
+  ["modelli", ["mezzi/**", "prove/modelli/**", "strumenti/modelli/**"]],
+  ["effetti", ["effetti/**", "prove/effetti/**", "strumenti/effetti/**"]],
+  ["personaggi", ["personaggi/**", "prove/personaggi/**", "strumenti/personaggi/**"]],
+  ["campagna", ["dati/campagna/**", "prove/campagna/**", "strumenti/campagna/**"]],
+  ["interfaccia", ["interfaccia/**", "comandi/**", "audio/**", "servizi/**", "lingue/**", "prove/interfaccia/**", "strumenti/interfaccia/**"]],
+  ["build", ["export_presets.cfg", ".gitignore", ".gitattributes", "addons/**", "prove/immagini/**", "prove/prestazioni/**", "strumenti/**"]]
+ ]
+}

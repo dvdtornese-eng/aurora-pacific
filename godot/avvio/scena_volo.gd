@@ -1,0 +1,128 @@
+class_name ScenaVolo
+extends Node3D
+## Il volo: mette insieme mondo, mezzi, camera, effetti, audio e interfaccia attorno alla partita di Sessione.
+## Ordine di un fotogramma, qui e in nessun altro posto: origine -> mezzi -> regia -> mondo (che segue la camera).
+##
+## Ogni pezzo è una cartella con una scena dello stesso nome e può offrire questi agganci (si chiamano solo se ci sono):
+##   imposta_profilo(p: ProfiloGrafico)   imposta_camera(c: Camera3D)   imposta_scena(s: ScenaVolo)
+##   evento(e: Evento)                    ogni evento della simulazione, in ordine
+##   fotogramma(delta: float)             dopo mezzi e regia
+
+const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
+const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia"]
+
+var profilo: ProfiloGrafico
+var viste: Dictionary[int, VistaMezzo] = {}
+var pezzi: Dictionary[StringName, Node] = {}
+
+@onready var palcoscenico: Node3D = $Palcoscenico   ## tutto ciò che ha coordinate della simulazione
+@onready var regia: Regia = $Regia
+
+
+func _ready() -> void:
+	profilo = Impostazioni.profilo_grafico()
+	applica_profilo(get_viewport(), profilo)
+	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
+		_monta(nome)
+	Mondo.origine_spostata.connect(func(_salto: Vector3) -> void: palcoscenico.position = -Mondo.origine)
+	palcoscenico.position = -Mondo.origine
+	Sessione.partita_iniziata.connect(_partita_iniziata)
+	Sessione.passo_fatto.connect(_passo_fatto)
+	Sessione.evento.connect(_evento)
+	Sessione.partita_chiusa.connect(_svuota)
+	if Sessione.partita != null:
+		_partita_iniziata(Sessione.partita)
+
+
+static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
+	vp.scaling_3d_scale = p.scala_3d
+	vp.msaa_3d = Viewport.MSAA_2X if p.antialias == 2 else Viewport.MSAA_DISABLED
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
+	vp.use_taa = p.antialias == 3 and avanti
+	if p.antialias == 4 and avanti:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+
+
+func _monta(nome: StringName) -> void:
+	var via: String = "res://%s/%s.tscn" % [nome, nome]
+	if not ResourceLoader.exists(via):
+		return
+	var n: Node = (load(via) as PackedScene).instantiate()
+	add_child(n)
+	pezzi[nome] = n
+	_chiama(n, &"imposta_profilo", profilo)
+	_chiama(n, &"imposta_camera", regia.camera)
+	_chiama(n, &"imposta_scena", self)
+
+
+func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
+	if n.has_method(metodo):
+		n.call(metodo, valore)
+
+
+func _partita_iniziata(p: Partita) -> void:
+	_svuota()
+	if p.giocatore != null:
+		Mondo.metti_origine(p.giocatore.pos)
+	_allinea()
+	if p.giocatore != null:
+		regia.inquadra(viste[p.giocatore.id])
+
+
+func _svuota() -> void:
+	regia.soggetto = null
+	for v: VistaMezzo in viste.values():
+		v.queue_free()
+	viste.clear()
+
+
+## una vista per ogni mezzo della partita: nasce quando il mezzo compare, sparisce quando la simulazione lo toglie
+func _allinea() -> void:
+	var p: Partita = Sessione.partita
+	var presenti: Dictionary[int, bool] = {}
+	for m: Mezzo in _tutti(p):
+		presenti[m.id] = true
+		if not viste.has(m.id):
+			var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaMezzo.new())
+			palcoscenico.add_child(v)
+			v.prepara(m, profilo)
+			viste[m.id] = v
+	for id: int in viste.keys():
+		if not presenti.has(id):
+			viste[id].queue_free()
+			viste.erase(id)
+
+
+static func _tutti(p: Partita) -> Array[Mezzo]:
+	var t: Array[Mezzo] = []
+	t.append_array(p.aerei)
+	t.append_array(p.navi)
+	t.append_array(p.altri)
+	return t
+
+
+func _passo_fatto() -> void:
+	var p: Partita = Sessione.partita
+	if viste.size() != p.aerei.size() + p.navi.size() + p.altri.size():
+		_allinea()
+	for v: VistaMezzo in viste.values():
+		v.passo_fatto()
+
+
+func _evento(e: Evento) -> void:
+	for n: Node in pezzi.values():
+		_chiama(n, &"evento", e)
+
+
+func _process(delta: float) -> void:
+	var p: Partita = Sessione.partita
+	if p != null:
+		if p.giocatore != null:
+			Mondo.segui(p.giocatore.pos)
+		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+		for v: VistaMezzo in viste.values():
+			v.disegna(f, delta)
+		regia.aggiorna(delta)
+	for n: Node in pezzi.values():
+		_chiama(n, &"fotogramma", delta)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ProfiloGrafico" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://comune/profilo_grafico.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"high"
+scala_3d = 1.0
+fps_obiettivo = 60
+antialias = 3
+renderer = &"forward_plus"
+mare_passo = 1.0
+mare_anelli = 7
+mare_scie_px = 1024
+nuvole_scala = 0.5
+nuvole_passi = 56
+nuvole_passi_luce = 6
+nuvole_sagome_max = 0
+pioggia_gocce = 8000
+terreno_passo = 4.0
+piante_raggio = 1800.0
+erba_raggio = 120.0
+ombre_distanza = 1500.0
+ssao = true
+particelle_max = 6000
+luci_lampo_max = 6
