@@ -315,6 +315,15 @@ func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
 	verifica(ambiente.fog_density > nebbia * 8.0, "e l'aria è fitta")
 	verifica(salto < luce * 0.05, "la luce cala senza scatti (%.3f)" % salto)
 	verifica(cielo.radianze_rifatte() - prima < 25, "sole e riflessi si rifanno a gradini (%d volte su 100)" % (cielo.radianze_rifatte() - prima))
+	# sopra le nuvole non piove, nemmeno se sotto c'è un temporale
+	var in_basso: Vector3 = pioggia.camera.position
+	pioggia.camera.position.y += Pioggia.FINE_PIOGGIA.y
+	cielo._process(0.016)
+	verifica(not pioggia._strato.visible, "sopra le nuvole niente righe di pioggia")
+	pioggia.camera.position = in_basso
+	cielo._process(0.016)
+	verifica(pioggia._strato.visible, "tornati sotto, piove di nuovo")
+	uguale(ambiente.volumetric_fog_sky_affect, 0.0, "la nebbia a volume non scurisce il cielo: faceva una riga all'orizzonte (Ultra)")
 	cielo.in_cabina = true
 	cielo._process(0.016)
 	verifica(not pioggia._strato.visible, "dalla cabina l'acqua sta sul vetro: niente righe davanti al cruscotto")

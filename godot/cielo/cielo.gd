@@ -108,6 +108,7 @@ func _ready() -> void:
 	_ambiente.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	_ambiente.fog_aerial_perspective = 0.0
 	_ambiente.fog_sky_affect = 0.0
+	_ambiente.volumetric_fog_sky_affect = 0.0      # il cielo ha già la sua aria: scurito di nuovo, faceva una riga all'orizzonte
 	_ambiente.adjustment_enabled = true
 	# bagliore contenuto: solo ciò che supera il bianco (sole, lampi, esplosioni)
 	_ambiente.glow_intensity = 0.45
