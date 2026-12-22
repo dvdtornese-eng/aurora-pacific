@@ -8,17 +8,28 @@ serve in volo (un'ala ripiegata, un tettuccio aperto) e unisce. I vetri veri res
   posa        {"muso", "apertura": m, "beccheggio", "guida": [nomi]}: come in risana.posa (senza «apertura» il file è già in metri); «guida» = gli oggetti che danno l'apertura,
               "scala": [x, y, z] facoltativa per rimettere le proporzioni
   regole      elenco di regole, vale la prima che prende il pezzo (metri, sistema del gioco dopo «posa»: x a destra, y in alto, muso a -z):
-      "da"        inizio del nome dell'oggetto, o elenco
+      "da"        inizio del nome dell'oggetto, o elenco; col dollaro in fondo («Object_4$») è il nome intero, se no prenderebbe anche Object_47
       "scatola"   [[x0, x1], [y0, y1], [z0, z1]]: il pezzo ci sta dentro tutto. Con "specchio": true vale anche a sinistra
       "tocca"     true = basta che il centro del pezzo stia nella scatola
+      "sotto"     metri: il lato più lungo del pezzo è più corto di così (viti, rubinetti, dadi)
+      "grande"    metri: il lato più lungo del pezzo è almeno questo (la fusoliera, non ciò che ha attorno)
+      "poche"     il pezzo ha meno triangoli di così (le alette dei cilindri)
+      "uno_su"    dei pezzi presi ne resta uno ogni tanti, gli altri via
       "aperti"    il pezzo ha almeno tanti spigoli aperti: così si riconoscono i vetri, che sono lastre
       "fai"       "corpo" (di serie) | "vetro" | "via"
       "cresci"    [x, y, z] metri in più per parte: il pezzo entra di poco nei vicini e la fessura sparisce (poi la rifà il taglio, al posto giusto)
       "gira"      {"perno": [x, y, z], "asse": [x, y, z], "gradi"}; poi "scala": [x, y, z] attorno all'origine; poi "sposta": [x, y, z]
+      "fodera"    true = una lamiera disegnata due volte, dentro e fuori alla stessa quota: resta la faccia di fuori (lo spessore lo dà «spesso»)
       "spesso"    metri: una lamiera senza spessore diventa un solido
+      "guscio"    true = via le pareti interne: resta solo ciò che si vede da fuori, poi i buchi si chiudono. Con «spesso» prima si dà lo spessore:
+                  una fusoliera perde le pareti della coda; le stanze da tenere (cabina, motore) si danno al posto di true: [[[x0, x1], [y0, y1], [z0, z1]], …]
       "facce"     tetto di triangoli (il motore vero ne ha centomila, e si vede appena)
+      "colma"     nome di un altro oggetto: lo spazio fra il pezzo e la pelle di quello, sopra di lui, diventa pieno (il vano sopra un flap)
+      "insieme"   nome: i pezzi con lo stesso nome diventano uno solo prima di tutto il resto, e vale la regola del più grande (un flap nel suo
+                  vano: visti insieme il vano è chiuso, e «guscio» toglie le sue pareti)
       "giri"      suddivisioni morbide, "spigolo": gradi oltre i quali lo spigolo resta vivo
 """
+import heapq
 import json
 import math
 import os
@@ -29,6 +40,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 import base as B
 import prepara_aereo as P
@@ -44,37 +56,56 @@ def componi(d, morbido, file, nuovi=None):
     maglie = _apri(d, nuovi or list(bpy.context.scene.objects))
     _posa(maglie, d['posa'])
     materiali = _materiali(maglie)
-    corpo, vetro, tolti = [], [], 0
+    corpo, vetro, tolti, pezzi, gruppi = [], [], 0, [], {}
     for o in maglie:
         for k in _isole(o):
             lati = _scatola(k)
             g = next((g for g in d.get('regole', []) if _prende(g, o.name, lati, k)), {})
-            if g.get('fai') == 'via':
+            g['presi'] = g.get('presi', 0) + 1
+            if g.get('fai') == 'via' or (g['presi'] - 1) % g.get('uno_su', 1):
                 bpy.data.objects.remove(k)
                 tolti += 1
-                continue
-            _muovi(k, g, lati)
-            if g.get('fai') == 'vetro':
-                vetro.append(k)
-                continue
-            if 'spesso' in g:
-                B.applica(k, 'SOLIDIFY', thickness=g['spesso'], offset=0)
-            if P.chiudi_buchi(k, 9):
-                raise SystemExit(f'{o.name}: il pezzo {lati.round(2).tolist()} non si chiude')
-            if not len(k.data.polygons):
-                bpy.data.objects.remove(k)
-                continue
-            _dritto(k)
-            if g.get('giri'):
-                rifinisci.ammorbidisci(k, {**morbido, **g})
-            if 'facce' in g:
-                B.riduci(k, g['facce'], 1e-6)
-                if P.chiudi_buchi(k, 9):
-                    raise SystemExit(f'{o.name}: ridotto a {g["facce"]} triangoli non si chiude più')
-            corpo.append((o.name, k))
+            elif 'insieme' in g:
+                gruppi.setdefault(g['insieme'], []).append((o.name, k, g, lati))
+            else:
+                pezzi.append((o.name, k, g, lati))
+    for gruppo in gruppi.values():
+        nome, k, g, lati = max(gruppo, key=lambda q: len(q[1].data.polygons))
+        B.solo(k)
+        for q in gruppo:
+            q[1].select_set(True)
+        bpy.ops.object.join()
+        pezzi.append((nome, k, g, lati))
+    corpo += [(nome, _colma(k, [o for o in maglie if _si_chiama(o.name, g['colma'])])) for nome, k, g, _ in pezzi if 'colma' in g]
+    for o in maglie:
         bpy.data.objects.remove(o)
+    for nome, k, g, lati in pezzi:
+        _muovi(k, g, lati)
+        if g.get('fai') == 'vetro':
+            vetro.append(k)
+            continue
+        if g.get('fodera'):
+            _sfodera(k)
+        if 'spesso' in g:
+            B.applica(k, 'SOLIDIFY', thickness=g['spesso'], offset=0)
+        if g.get('guscio'):
+            _guscio(k, g['guscio'])
+        if P.chiudi_buchi(k, 9):
+            raise SystemExit(f'{nome}: il pezzo {lati.round(2).tolist()} non si chiude')
+        if not len(k.data.polygons):
+            bpy.data.objects.remove(k)
+            continue
+        _dritto(k)
+        if g.get('giri'):
+            rifinisci.ammorbidisci(k, {**morbido, **g})
+        if 'facce' in g:
+            B.riduci(k, g['facce'], 1e-6)
+            if P.chiudi_buchi(k, 9):
+                raise SystemExit(f'{nome}: ridotto a {g["facce"]} triangoli non si chiude più')
+        corpo.append((nome, k))
     B.di(f'pezzi: {len(corpo)} da unire, {len(vetro)} di vetro, {tolti} tolti')
     tutto = _unisci(corpo)
+    _pieno(tutto)
     if vetro:
         B.solo(vetro[0])
         for k in vetro[1:]:
@@ -233,14 +264,25 @@ def _scatola(k):
     return np.stack([p.min(0), p.max(0)], 1)
 
 
+def _si_chiama(nome, n):
+    return nome == n[:-1] if n.endswith('$') else nome.startswith(n)
+
+
 def _prende(g, nome, lati, k):
-    if 'da' in g and not nome.startswith(tuple([g['da']] if isinstance(g['da'], str) else g['da'])):
+    nomi = [g['da']] if isinstance(g.get('da', []), str) else g.get('da', [])
+    if nomi and not any(_si_chiama(nome, n) for n in nomi):
         return False
     if 'aperti' in g:
         usi = np.zeros(len(k.data.edges), int)
         np.add.at(usi, [l.edge_index for l in k.data.loops], 1)
         if (usi == 1).sum() < g['aperti']:
             return False
+    if 'sotto' in g and np.ptp(lati, axis=1).max() >= g['sotto']:
+        return False
+    if 'grande' in g and np.ptp(lati, axis=1).max() < g['grande']:
+        return False
+    if 'poche' in g and len(k.data.polygons) >= g['poche']:
+        return False
     if 'scatola' not in g:
         return True
     s = np.array(g['scatola'], float)
@@ -268,6 +310,194 @@ def _muovi(k, g, lati):
         k.data.transform(Matrix.Translation(GIOCO.to_3x3() @ Vector(g['sposta'])))
 
 
+def _colma(k, pelle, passo=.05, davanti=.35):
+    """il solido fra il pezzo (e un po' più avanti, dove il vano finisce) e la pelle che ha sopra: un vano chiuso resta vuoto, e il taglio lo aprirebbe"""
+    giu, dg = Vector((0, 0, -1)), bpy.context.evaluated_depsgraph_get()
+    suo, alberi = BVHTree.FromObject(k, dg), [BVHTree.FromObject(o, dg) for o in pelle]
+    (x0, x1), (_, z1), (y1, y0) = _scatola(k)
+    y0, y1 = -y0, -y1                                             # la scatola è negli assi del gioco
+    # a file da dietro in avanti: davanti al pezzo il fondo resta all'altezza dell'ultima fila
+    nx, ny = math.ceil((x1 - x0) / passo) + 1, int((y1 - y0 + davanti) / passo) + 1
+    fondo, bm, nodi = {}, bmesh.new(), {}
+    for i in range(nx):
+        for j in range(ny):
+            q = Vector((x0 + min(max(i * passo, .004), x1 - x0 - .004), y0 + max(j * passo, .004), z1 + .5))
+            sotto = suo.ray_cast(q, giu)[0]
+            if sotto:                                             # dentro il pezzo, ma mai più giù della sua metà: al bordo d'uscita è una lama
+                z = max(sotto.z - .015, (sotto.z + suo.ray_cast(q - Vector((0, 0, 2)), -giu)[0].z) / 2)
+            else:
+                z = fondo.get((i, j - 1))
+            if z is None:
+                continue
+            fondo[i, j] = z
+            fuori = [c.z for t in alberi if (c := t.ray_cast(q - Vector((0, 0, 2)), -giu)[0])]
+            if not sotto and fuori:
+                z = max(z, min(fuori) + .01)
+            sopra = [c.z for t in alberi if (c := t.ray_cast(q, giu)[0])]
+            if sopra and max(sopra) > z + .004:
+                nodi[i, j] = [bm.verts.new((q.x, q.y, h)) for h in (z, max(sopra) - 1e-3)]
+    lati = {}
+    for i, j in nodi:
+        giro = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+        if all(n in nodi for n in giro):
+            bm.faces.new([nodi[n][1] for n in giro])
+            bm.faces.new([nodi[n][0] for n in reversed(giro)])
+            for n, m in zip(giro, giro[1:] + giro[:1]):
+                if lati.pop((m, n), None) is None:
+                    lati[n, m] = True
+    for n, m in lati:
+        bm.faces.new((nodi[n][0], nodi[m][0], nodi[m][1], nodi[n][1]))
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('colma')
+    bm.to_mesh(me)
+    B.di(f'colmato sopra {k.name}: {bm.calc_volume(signed=True):.3f} m³')
+    bm.free()
+    for m in k.data.materials:
+        me.materials.append(m)
+    o = bpy.data.objects.new('colma', me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def _sfodera(k, vicine=4e-3):
+    """due facce di spalle nello stesso posto, triangolate in diagonale diversa, si bucano a denti di sega: via quella che guarda verso l'interno"""
+    bm = bmesh.new()
+    bm.from_mesh(k.data)
+    bm.normal_update()
+    bvh = BVHTree.FromBMesh(bm)
+    bm.faces.ensure_lookup_table()
+    via = []
+    for f in bm.faces:
+        c, n = f.calc_center_median(), f.normal
+        if any(bm.faces[i].normal.dot(n) < -.9 for _, _, i, _ in bvh.find_nearest_range(c, vicine) if i != f.index) and bvh.ray_cast(c + n * vicine * 4, n)[0]:
+            via.append(f)
+    B.di(f'fodera: via {len(via)} facce di {len(bm.faces)}')
+    bmesh.ops.delete(bm, geom=via, context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(k.data)
+    bm.free()
+
+
+def _guscio(k, tieni=(), raggi=64, poco=.1):
+    """un pezzo con pareti interne ha spigoli di tre o quattro facce, e chiuso così si riempie di vele: via le facce che da fuori non si vedono"""
+    bm = bmesh.new()
+    bm.from_mesh(k.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.normal_update()
+    bvh = BVHTree.FromBMesh(bm)
+    d = np.random.default_rng(1).normal(size=(raggi, 3))
+    d = [Vector(q) for q in d / np.linalg.norm(d, axis=1)[:, None]]
+    dentro = []
+    stanze = [] if tieni is True else [np.array(q, float) for q in tieni]
+    for f in bm.faces:
+        c, n = f.calc_center_median(), f.normal
+        g = np.array(GIOCO.transposed() @ c)
+        if any(np.all((g >= q[:, 0]) & (g <= q[:, 1])) for q in stanze):
+            continue
+        liberi = sum(bvh.ray_cast(c + (n if q.dot(n) > 0 else -n) * 2e-5, q)[0] is None for q in d)
+        if liberi < raggi * poco:                                 # una parete dietro una fessura si vede, ma solo da lì
+            dentro.append(f)
+    bmesh.ops.delete(bm, geom=dentro, context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    n = cuci(bm)
+    bm.to_mesh(k.data)
+    bm.free()
+    B.di(f'guscio: via {len(dentro)} facce interne, cuciti {n} buchi')
+
+
+def cuci(bm):
+    """chiude ogni buco con i triangoli di area più piccola: una fessura lunga si cuce da un labbro all'altro, non si riempie di vele"""
+    while sole := [f for f in bm.faces if all(e.is_boundary for e in f.edges)]:
+        bmesh.ops.delete(bm, geom=sole, context='FACES')
+    uv = bm.loops.layers.uv.active
+    dopo, colore = {}, {}
+    for e in bm.edges:
+        if e.is_boundary:
+            q = e.link_loops[0]
+            a, b = q.link_loop_next.vert, q.vert                  # il buco gira al contrario della sua faccia
+            dopo.setdefault(a, []).append(b)
+            colore[a], colore[b] = q.link_loop_next[uv].uv.copy(), q[uv].uv.copy()
+    giri = []
+    while dopo:
+        v = next(iter(dopo))
+        via, posto = [v], {v: 0}
+        while via[-1] in dopo:
+            n = dopo[via[-1]].pop()
+            if not dopo[via[-1]]:
+                del dopo[via[-1]]
+            if n not in posto:
+                posto[n] = len(via)
+                via.append(n)
+                continue
+            giri.append(via[posto[n]:])
+            via = via[:posto[n] + 1]
+            posto = {x: i for i, x in enumerate(via)}
+    for g in giri:
+        n, p = len(g), np.array([v.co for v in g])
+        if n < 3:
+            continue
+        nuovo = np.ones((n, n), bool)                             # uno spigolo che c'è già, con altre due facce ne avrebbe quattro
+        for i in range(n):
+            for j in range(i + 2, n):
+                nuovo[i, j] = (i, j) == (0, n - 1) or bm.edges.get((g[i], g[j])) is None
+        costo, scelta = np.zeros((n, n)), np.zeros((n, n), int)
+        for largo in range(2, n):
+            for i in range(n - largo):
+                k = i + largo
+                j = np.arange(i + 1, k)
+                area = np.linalg.norm(np.cross(p[j] - p[i], p[k] - p[i]), axis=1) / 2
+                c = costo[i, j] + costo[j, k] + area + (0 if nuovo[i, k] else 1e3)
+                costo[i, k], scelta[i, k] = c.min(), j[c.argmin()]
+        pila = [(0, n - 1)]
+        while pila:
+            i, k = pila.pop()
+            if k - i < 2:
+                continue
+            j = scelta[i, k]
+            pila += [(i, j), (j, k)]
+            if bm.faces.get((g[i], g[j], g[k])):
+                continue
+            f = bm.faces.new((g[i], g[j], g[k]))
+            f.smooth = True
+            for q in f.loops:
+                q[uv].uv = colore[q.vert]
+    return len(giri)
+
+
+def _pieno(o):
+    """via i vuoti chiusi dentro un solido (l'altra faccia di una lamiera): non si vedono mai, e si mangiano metà dei triangoli"""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    visti, via, quanti = set(), [], 0
+    for prima in bm.faces:
+        if prima in visti:
+            continue
+        pila, isola = [prima], []
+        visti.add(prima)
+        while pila:
+            f = pila.pop()
+            isola.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in visti:
+                        visti.add(g)
+                        pila.append(g)
+        volume = 0
+        for f in isola:
+            v = [x.vert.co for x in f.loops]
+            volume += sum(v[0].dot(v[i].cross(v[i + 1])) for i in range(1, len(v) - 1))
+        if volume < 0:
+            via += isola
+            quanti += 1
+    if via:
+        bmesh.ops.delete(bm, geom=via, context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(o.data)
+        B.di(f'riempiti {quanti} vuoti, {len(via)} facce in meno')
+    bm.free()
+
+
 def _dritto(k):
     """tutte le facce guardano fuori"""
     bm = bmesh.new()
@@ -280,18 +510,23 @@ def _dritto(k):
 
 
 def _unisci(pezzi):
-    pezzi = sorted(pezzi, key=lambda q: -np.prod([max(x, .01) for x in q[1].dimensions]))
-    tutto = pezzi[0][1]
-    for nome, k in pezzi[1:]:
+    """un solido solo. Si uniscono sempre i due pezzi più leggeri: con centinaia di pezzi (un motore) il grande si tocca poche volte"""
+    coda = [(len(k.data.polygons), n, nome, k) for n, (nome, k) in enumerate(pezzi)]
+    heapq.heapify(coda)
+    while len(coda) > 1:
+        piccolo, grande = heapq.heappop(coda), heapq.heappop(coda)
+        tutto, k = grande[3], piccolo[3]
         m = tutto.modifiers.new('u', 'BOOLEAN')
         m.solver, m.operation, m.object = 'MANIFOLD', 'UNION', k
         dg = bpy.context.evaluated_depsgraph_get()
         nuova = bpy.data.meshes.new_from_object(tutto.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
         tutto.modifiers.clear()
         if len(nuova.polygons) < len(tutto.data.polygons) * .3:
-            raise SystemExit(f'non si unisce: {nome} {_scatola(k).round(2).tolist()}')
+            raise SystemExit(f'non si unisce: {piccolo[2]} {_scatola(k).round(2).tolist()} con {grande[2]}')
         tutto.data = nuova
         bpy.data.objects.remove(k)
-    tutto.name = 'Composto'
+        heapq.heappush(coda, (len(nuova.polygons), grande[1], grande[2], tutto))
+    tutto = coda[0][3]
     B.di('unito:', len(tutto.data.polygons), 'facce')
+    tutto.name = 'Composto'
     return tutto
