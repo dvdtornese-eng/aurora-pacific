@@ -109,9 +109,7 @@ jobs:
           key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-
       - name: Controlli su script, scene, risorse, modelli e licenze
-        run: |
-          [ ! -d godot-prove/.lavoro/gioco/.godot ] || mv godot-prove/.lavoro/gioco/.godot godot/.godot
-          node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
+        run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco   # la copia sta in godot-prove/.lavoro/gioco, dove è appena tornata l'importazione
         env:
           RIUSA_IMPORTATE: ${{ inputs.solo == 'consegna' && 'si' || '' }}
       - name: Scheda grafica finta (Vulkan sul processore)
