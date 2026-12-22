@@ -7,7 +7,7 @@ set -euo pipefail
 QUI="$(cd "$(dirname "$0")/../.." && pwd)"
 GODOT="${GODOT_BIN:-$(command -v godot || true)}"
 [ -n "$GODOT" ] || { echo "Godot non trovato: metti il percorso in GODOT_BIN" >&2; exit 2; }
-RES=1280x720; REND=""; PASSO=15; PROF=high; ALTRI=()
+RES=1280x720; REND=""; PASSO=15; PROF=high; ALTRI=(); SCENA="${SCENA:-res://prove/mondo/foto.tscn}"   # un'altra scena di foto con le stesse opzioni: prove/modelli/foto.tscn
 while [ $# -gt 0 ]; do
   case "$1" in
     --res) RES="$2"; shift 2;;
@@ -30,5 +30,5 @@ if [ "$(uname)" = Linux ] && [ ! -e /dev/dri ] && [ -f /opt/lavapipe/lvp_icd.jso
   COMANDO=(timeout "${SCADE:-170}" nice -n 5 xvfb-run -a -s "-screen 0 ${RES}x24" "${COMANDO[@]}")
 fi
 [ -d "$QUI/.godot/imported" ] || "$GODOT" --headless --path "$QUI" --import >/dev/null 2>&1 || true
-"${COMANDO[@]}" res://prove/mondo/foto.tscn -- ${ALTRI[@]+"${ALTRI[@]}"} 2>&1 | grep -v -E 'ALSA|snd_|audio_driver|^$|All audio drivers' || true
+"${COMANDO[@]}" "$SCENA" -- ${ALTRI[@]+"${ALTRI[@]}"} 2>&1 | grep -v -E 'ALSA|snd_|audio_driver|^$|All audio drivers' || true
 exit "${PIPESTATUS[0]}"

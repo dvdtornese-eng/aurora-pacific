@@ -9,13 +9,19 @@ const TIMONE: float = deg_to_rad(20.0)
 const FLAP: float = deg_to_rad(40.0)
 const GIRI_MAX: float = 150.0            ## rad/s dell'elica a tutta manetta (circa 1.430 giri al minuto)
 const SECONDI_CARRELLO: float = 6.0
+## fra questi due regimi (rad/s) le pale lasciano il posto al disco
+const PALE_FINO_A: float = 22.0
+const DISCO_DA: float = 55.0
 
 var _eliche: Array[Node3D] = []
+var _dischi: Array[MeshInstance3D] = []
+var _fase: float = 0.0
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
 var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap smorzati
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
+var _pilota: PilotaInCabina
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
@@ -30,6 +36,12 @@ func _montato() -> void:
 		var nome_parte: StringName = n.name
 		if String(nome_parte).begins_with("Elica"):
 			_eliche.append(n as Node3D)
+			var d: MeshInstance3D = Vestito.disco(scheda)
+			if d != null:
+				n.get_parent().add_child(d)
+				d.position = (n as Node3D).position
+				d.visibility_range_end = scheda.grezza.get("lontano_da", 0.0)
+				_dischi.append(d)
 		elif String(nome_parte).get_slice("_", 0) in ["Alettone", "Equilibratore", "Timone", "Flap"]:
 			_parti[nome_parte] = n as Node3D
 			_riposo[nome_parte] = (n as Node3D).basis
@@ -40,6 +52,15 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
+	if scheda != null and scheda.punti.has(&"occhi"):
+		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
+		add_child(_pilota)
+		_pilota.siedi(punto(&"occhi"))
+
+
+## chi siede ai comandi: la regia gli dice dove guardare, null se il modello non ha un posto per lui
+func pilota() -> PilotaInCabina:
+	return _pilota
 
 
 func passo_fatto() -> void:
@@ -60,8 +81,7 @@ func assetto_volo() -> Quaternion:
 
 func _anima(delta: float) -> void:
 	var a: Aereo = mezzo as Aereo
-	for e: Node3D in _eliche:
-		e.rotate_object_local(Vector3.BACK, -a.giri * GIRI_MAX * delta * (scheda.elica_verso if scheda != null else 1))
+	_gira_eliche(a.giri * GIRI_MAX, delta)
 	var voluti: Vector4 = Vector4(a.comandi.rollio, a.comandi.beccheggio, a.comandi.imbardata, a.comandi.flap)
 	_angoli = _angoli.lerp(voluti, 1.0 - exp(-12.0 * delta))
 	# x del perno verso destra, bordo d'uscita verso +z: un angolo positivo abbassa il bordo d'uscita
@@ -75,6 +95,24 @@ func _anima(delta: float) -> void:
 	if _carrello != giu:
 		_carrello = move_toward(_carrello, giu, delta / SECONDI_CARRELLO)
 		_mostra_carrello()
+	if _pilota != null:
+		_pilota.segui(a, delta)
+
+
+func _gira_eliche(giri: float, delta: float) -> void:
+	var verso: float = scheda.elica_verso if scheda != null else 1
+	var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, giri)
+	for e: Node3D in _eliche:
+		e.rotate_object_local(Vector3.BACK, -giri * delta * verso)
+		if e is GeometryInstance3D and not _dischi.is_empty():
+			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", mosso)
+	# le strisce scorrono piano nel verso dell'elica, come le vede l'occhio
+	_fase = fposmod(_fase - 5.0 * delta * verso, TAU)
+	for d: MeshInstance3D in _dischi:
+		d.visible = mosso > 0.0
+		if d.visible:
+			d.set_instance_shader_parameter(&"forza", mosso)
+			d.set_instance_shader_parameter(&"fase", _fase)
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:

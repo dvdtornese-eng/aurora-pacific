@@ -81,20 +81,53 @@ di Epic. La pagina di MetaHuman dice ancora che i volti si possono usare in ogni
 **Baked Lipsync: non serve.** È gratuito (MIT) e il suo autore lo dichiara adatto fino a Godot 4.8, ma usa nove bocche a scatti e si appoggia allo stesso Rhubarb.
 La nostra cottura dà passaggi morbidi senza componenti aggiunti. Non è stato avviato in Godot 4.8. Fonte: store.godotengine.org/asset/fbcosentino/baked-lipsync.
 
-## 7. Che cosa è provato e che cosa no
+## 7. Prima missione: radio, pilota in cabina, debriefing (aggiunto per G2)
 
-Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 7 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
+**Radio di «Sopra l'atollo».** Le 32 battute scritte dalla campagna (`dati/campagna/testi/op3-m1.json`), più 8 che servono in ogni missione
+(`radio_in_coda`, `radio_quota`, `radio_fumo`…). In inglese, con i sottotitoli nelle sette lingue. Si caricano dalla chiave dell'evento:
+`Battuta.da_evento(evento.nome).voce`. La voce è asciutta: fruscio, banda stretta e tasto li mette chi suona la radio.
+
+| Chi parla | Voce di Kokoro | Perché |
+|---|---|---|
+| capo della sezione (anche briefing e debriefing) | am_michael | calma, altezza media (116 Hz) |
+| controllo di Midway | am_onyx | la più grave (85 Hz) e asciutta |
+| Rosso Tre | am_fenrir | più alta e mossa (142 Hz) |
+| Rosso Quattro | am_eric | la più alta e svelta (158 Hz) |
+| gregario delle altre missioni | am_puck | non si confonde con le altre quattro |
+
+**Radio di «Sei Avenger da Midway».** Briefing e 44 battute (`op3-m2_…`): capo dei siluranti am_michael (è il volto del briefing), il Sei am_fenrir (i suggerimenti
+che si ripetono sono un poco più lenti), mitragliere am_puck, controllo am_onyx. Il mitragliere (`Battuta.chi == &"mitragliere"`) parla all'interfono: voce vicina,
+vento, niente filtro radio. Il debriefing recitato non c'è: in quella missione il capo cade, e serve un altro volto.
+
+Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
+i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
+
+**Debriefing.** `op3-m1_vittoria` e `op3-m1_sconfitta`, in inglese e italiano: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
+`op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_vittoria")`.
+
+**Pilota in cabina.** `PilotaInCabina` (`personaggi/pilota_in_cabina.gd`), americano per Wildcat e Buffalo, giapponese per lo Zero: i piloti seduti del gioco
+web, fatti da Meshy, con le mani chiuse sui comandi. La destra segue lo stick, la sinistra la manetta; la testa guarda dentro la virata, un bersaglio o
+intorno; il busto resta indietro in virata e si schiaccia coi g; chi perde i sensi si accascia. 4.200 triangoli, 1 MB di texture, 20 piloti = 0,2 ms a
+fotogramma di solo calcolo sul computer di prova. Oltre 160 m non si disegna e non si calcola. `mani_ferme` le blocca (Davide le vuole così nel trailer),
+`in_soggettiva` nasconde la testa quando la camera è in cabina.
+
+## 8. Che cosa è provato e che cosa no
+
+Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 15 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
 si chiudono; nessuna forma supera i limiti; bocca e voce distano meno di 5 millesimi di secondo nel 95% dei fotogrammi, anche dopo un blocco di un terzo di secondo; volto intero e testo
 libero su iPhone e iPad nei due versi e su Mac. Le foto sono fatte col renderer Mobile e una scheda grafica simulata.
 
 Non provato o provvisorio:
 
 - **iPhone, iPad e Mac veri**: né prestazioni né audio.
-- **Pronuncia delle voci**: nessuno le ha ancora ascoltate.
+- **Voci**: nessuna persona le ha ancora ascoltate. Tono e recitazione li giudica solo un orecchio. Le voci non inglesi non sono passate da nessun riconoscimento.
+- **Traduzioni** in spagnolo, francese, tedesco, giapponese e portoghese: non riviste da chi parla la lingua.
+- **Pilota nella cabina vera**: i modelli di Wildcat e Zero non sono ancora nel progetto. Altezza della testa sotto il vetro, mani sui comandi e gambe vanno guardate lì.
+- **Mani**: chiuse a pugno, senza una cloche in mezzo; le dita non si muovono.
 - **Denti e interno della bocca** non vengono da Meshy: sono superfici semplici aggiunte in Blender dallo script, in ombra dietro le labbra. Sono provvisori; vedi il punto 2 sotto.
 - **Occhi**: sono dipinti sul volto, quindi lo sguardo non si sposta.
 
-## 8. Prossimi passi
+## 9. Prossimi passi
 
 1. **G2**: vedere il briefing sull'iPhone. Accettato se resta a 60 fotogrammi al secondo, se la bocca appare a tempo anche con le cuffie Bluetooth e se Davide approva volto e voce.
 2. **Bocca vera**: sostituire denti e lingua con un modello. Candidati gratuiti: un modello della community di Meshy; Google GNM Head (Apache 2.0, con denti, lingua e occhi), da scaricare sul Mac.

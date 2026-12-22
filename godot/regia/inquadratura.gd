@@ -40,7 +40,8 @@ static func larghezza_sicura(schermo: Vector2) -> float:
 
 ## la sagoma dell'aereo ridotta a pochi punti: ali, fusoliera, piani di coda e deriva. La scatola intera lo farebbe sembrare
 ## più grande di com'è (l'angolo alto della deriva finirebbe sul muso)
-static func sagoma(misure: Vector3) -> PackedVector3Array:
+## centro: dove sta il mezzo della scatola rispetto allo zero del modello (lo zero è il baricentro, non la metà della lunghezza)
+static func sagoma(misure: Vector3, centro: Vector3 = Vector3.ZERO) -> PackedVector3Array:
 	var p: PackedVector3Array = PackedVector3Array()
 	var l: float = misure.z
 	for pezzo: Array in [
@@ -52,7 +53,7 @@ static func sagoma(misure: Vector3) -> PackedVector3Array:
 		for x: float in [-1.0, 1.0]:
 			for y: int in [1, 2]:
 				for z: int in [3, 4]:
-					p.append(Vector3(x * float(pezzo[0]), float(pezzo[y]) * misure.y, float(pezzo[z]) * l))
+					p.append(centro + Vector3(x * float(pezzo[0]), float(pezzo[y]) * misure.y, float(pezzo[z]) * l))
 	return p
 
 
@@ -85,14 +86,14 @@ static func sta_dentro(r: Rect2, larghezza: float) -> bool:
 
 
 ## di quante volte allontanare la camera (≥ 1) perché l'aereo stia nel rettangolo sicuro. schermo in punti
-static func allontana(misure: Vector3, vel: float, fov_gradi: float, schermo: Vector2) -> float:
+static func allontana(misure: Vector3, vel: float, fov_gradi: float, schermo: Vector2, centro: Vector3 = Vector3.ZERO) -> float:
 	var mezzo_campo: float = tan(deg_to_rad(fov_gradi) * 0.5)
 	var aspetto: float = schermo.x / maxf(1.0, schermo.y)
 	var d: float = distanza(vel)
 	var k: float = maxf(1.0, misure.x / (LARGO_IN_PIEDI * 2.0 * mezzo_campo * aspetto * d))
 	if aspetto < 1.0:
 		return k
-	var punti: PackedVector3Array = sagoma(misure)
+	var punti: PackedVector3Array = sagoma(misure, centro)
 	var largo: float = larghezza_sicura(schermo)
 	if sta_dentro(proietta(punti, d * k, SOPRA * k, mezzo_campo, aspetto), largo):
 		return k

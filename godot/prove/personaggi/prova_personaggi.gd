@@ -3,6 +3,7 @@ extends Prova
 
 const CHI: Array[StringName] = [&"pilota-usa", &"pilota-giap"]
 const FORME: Array[String] = ["jawOpen", "mouthClose", "mouthFunnel", "mouthPucker", "mouthStretch", "mouthSmile", "mouthUpperUp", "mouthLowerDown", "mouthRollLower", "browInnerUp", "browDown", "eyeBlink"]
+const LINGUE: Array[String] = ["en", "it", "es", "fr", "de", "ja", "pt"]
 const SCHERMI: Dictionary[String, Vector2i] = {
 	"iPhone in piedi": Vector2i(390, 844), "iPhone di lato": Vector2i(844, 390),
 	"iPad in piedi": Vector2i(820, 1180), "iPad di lato": Vector2i(1180, 820), "Mac": Vector2i(1440, 900),
@@ -63,6 +64,11 @@ func prova_battute_complete() -> void:
 				verifica((f.get(lingua, "") as String) != "", dove + ": una frase non ha il testo")
 			for i: int in range(1, b.frasi.size()):
 				verifica(b.frasi[i] > b.frasi[i - 1] + 0.5, dove + ": frasi non in ordine")
+			if scheda.get("tipo", "") == "radio":
+				verifica(b.movimenti == null, dove + ": in radio non servono movimenti")
+				vicino(b.durata, b.voce.get_length(), 0.01, dove + ": durata")
+				uguale(b.priorita, int(scheda.get("priorita", 1)), dove + ": priorità")
+				continue
 			verifica(b.durata >= b.voce.get_length() + 0.3 and b.durata < b.voce.get_length() + 2.0, dove + ": durata diversa dalla voce, va ricotta")
 			vicino(b.movimenti.length, b.durata, 0.01, dove + ": lunghezza dei movimenti")
 			for profilo: String in ["high", "mobile"]:
@@ -76,6 +82,45 @@ func prova_battute_complete() -> void:
 				p.queue_free()
 			_bocca_chiusa(b, dove)
 	verifica(Battuta.carica(&"op3-m1_briefing", "de").lingua == "en", "senza voce tedesca si usa quella inglese")
+
+
+## le voci dicono il testo di adesso, il testo c'è in tutte le lingue, e quello delle missioni è quello della campagna
+func prova_testi_e_voci_uguali() -> void:
+	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	var campagna: Dictionary[String, Dictionary] = {}
+	for chiave: String in elenco:
+		var scheda: Dictionary = elenco[chiave]
+		var frasi: Array = scheda["frasi"]
+		for f: Dictionary in frasi:
+			for l: String in LINGUE:
+				verifica((f.get(l, "") as String).strip_edges() != "", "%s: manca il testo in «%s»" % [chiave, l])
+		for l: String in (scheda["voci"] as Dictionary):
+			var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/personaggi/movimenti/%s/%s.json" % [l, chiave])) as Dictionary
+			uguale(dati["testo"], frasi.map(func(f: Dictionary) -> String: return f[l]), "%s %s: la voce dice un testo vecchio, va rifatta con voci.py" % [chiave, l])
+		if not scheda.has("testo"):
+			continue
+		var suo: String = scheda["testo"]
+		var missione: String = suo.get_slice(".", 0)
+		if not campagna.has(missione):
+			var via: String = "res://dati/campagna/testi/%s.json" % missione
+			campagna[missione] = (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary)["testi"] if FileAccess.file_exists(via) else {}
+			if campagna[missione].is_empty():
+				nota("testi di %s non ancora nel progetto: non li confronto" % missione)
+		if campagna[missione].is_empty():
+			continue
+		uguale(suo.replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
+		var voce: Dictionary = campagna[missione].get(suo, {})
+		if scheda.get("tipo", "") == "radio":
+			uguale(scheda["chi"], voce.get("voce", ""), suo + ": chi parla")
+		var giuste: Array = voce.get("frasi", [voce])
+		uguale(giuste.size(), frasi.size(), suo + ": numero di frasi")
+		for i: int in mini(giuste.size(), frasi.size()):
+			for l: String in ["en", "it"]:
+				uguale((frasi[i] as Dictionary)[l], (giuste[i] as Dictionary).get(l, ""), "%s %s: la campagna ha cambiato il testo, rilanciare voci.py" % [suo, l])
+	for missione: String in campagna:
+		for chiave: String in campagna[missione]:
+			if ".radio." in chiave:
+				verifica(elenco.has(chiave.replace(".", "_")), chiave + ": battuta radio senza voce")
 
 
 ## M, B e P chiudono le labbra; nelle pause e alla fine la bocca è chiusa; nessuna forma esce dai limiti

@@ -3,9 +3,9 @@
 import { controllaApertura, controllaMissione, leggi } from './missione.mjs';
 import { verifica } from './prova-a-secco.mjs';
 
-const ID = 'op3-m1', operazione = leggi('campagna.json').operazioni[2], scheda = operazione.missioni.find(x => x.id === ID);
-const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id);
-const GUASTI = {
+const operazione = leggi('campagna.json').operazioni[2];
+const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id), nave = (m, id) => m.navi.find(x => x.id === id);
+const GUASTI = { 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
   'battuta senza testo': m => { innesco(m, 'mira').allora[0].battuta = 'op3-m1.radio.boh'; },
@@ -23,14 +23,40 @@ const GUASTI = {
   'soggetto fuori dal quadro': (m, t, f) => { f.inquadrature[2].guarda = [90, 40, 36]; },
   'manca la versione in piedi': (m, t, f) => { delete f.inquadrature[1].in_piedi; },
   'inquadratura su un aereo che non c\'è': (m, t, f) => { f.inquadrature[3].chi = 'nemico_40'; },
-};
+}, 'op3-m2': {
+  'nave che non esiste': m => { innesco(m, 'portaerei').se.b = 'soryu'; },
+  'nave troppo veloce': m => { nave(m, 'hiryu').nodi = 60; },
+  'contraerea su una nave che non c\'è': m => { m.contraerea[0].nave = 'yamato'; },
+  'siluranti senza siluro': m => { delete m.giocatore.carico; },
+  'gruppo in attesa che nessuno fa entrare': m => { gruppo(m, 'zero_coda').in_attesa = true; },
+  'strumento inventato': m => { innesco(m, 'fuori').allora.find(a => a.tipo === 'strumenti').spegni = ['radar']; },
+  'evento inventato': m => { innesco(m, 'a_segno').se.evento = 'SILURO'; },
+  'innesco che si ripete a raffica': m => { innesco(m, 'tieni_cosi').ripete_ogni_s = 1; },
+  'una battuta dell\'elenco senza testo': m => { innesco(m, 'tieni_cosi').allora[0].battuta.push('op3-m2.radio.cosi_9'); },
+  'battuta che non si sente mai': m => { innesco(m, 'sei_salvo').se.di[1].almeno = 3; },
+  'ripresa che salva una partita persa': m => { innesco(m, 'fuori').se.di = innesco(m, 'fuori').se.di.filter(c => c.tipo !== 'non'); },
+  'lancio giudicato dopo il lancio': m => { const i = m.inneschi.findIndex(x => x.id === 'sgancio_buono'); m.inneschi.push(...m.inneschi.splice(i, 1)); },
+  'camera dentro la portaerei': (m, t, f) => { f.inquadrature[2].da = [-8, 12, -30]; },
+  'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
+  'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
+}, 'op3-m3': {
+  'gruppo che entra ma non era in attesa': m => { delete gruppo(m, 'zero_fronte').in_attesa; },
+  'colpi della storia su una nave che non c\'è': m => { innesco(m, 'soryu_presa').allora[0].bersaglio = 'hiryu'; },
+  'picchiatori che non si dividono': m => { gruppo(m, 'coda').quanti = 4; },
+  'bomba buona contata dopo la seconda': m => { const p = innesco(m, 'prima_buona').se.di; p[1].di.almeno = 1; },
+  'nessuno dice quando è tardi': m => { innesco(m, 'tardi').se.di[0].di[0].secondi = 900; },
+  'gli Zero di fronte non entrano mai': m => { innesco(m, 'altri_due').se.secondi = 900; },
+  'silenzio lungo in uscita': m => { innesco(m, 'non_restare').volte = 1; },
+  'il compagno risponde dopo la fine': m => { m.obiettivi[0].riesce.di.pop(); m.obiettivi[0].riesce.di[1].sopra_m = 2500; },
+} };
 
-function guai(rompi) {
-  const m = leggi(`missioni/${ID}.json`), t = leggi(`testi/${ID}.json`), f = leggi(`filmati/${ID}.json`);
+function guai(id, rompi) {
+  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), scheda = operazione.missioni.find(x => x.id === id);
   rompi(m, t, f);
   const fermi = [...controllaMissione(m, t, scheda, operazione), ...controllaApertura(m, f)];
   return fermi.length ? fermi : verifica(m, t, scheda).guai;
 }
-const sani = guai(() => {}), sfuggiti = Object.entries(GUASTI).filter(([, rompi]) => !guai(rompi).length).map(([nome]) => nome);
+const prove = Object.entries(GUASTI).flatMap(([id, guasti]) => Object.entries(guasti).map(([nome, rompi]) => [id, nome, rompi]));
+const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
 if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
-console.log(`MISSIONI, controlli: PASS · ${Object.keys(GUASTI).length} guasti messi apposta, tutti trovati`);
+console.log(`MISSIONI, controlli: PASS · ${prove.length} guasti messi apposta, tutti trovati`);
