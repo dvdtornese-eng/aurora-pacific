@@ -93,6 +93,7 @@ func _anima(delta: float) -> void:
 	_gira(&"Alettone_sx", Vector3.RIGHT, _angoli.x * ALETTONE)
 	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE)
 	_gira(&"Timone", Vector3.UP, _angoli.z * TIMONE)
+	_gira(&"Timone_2", Vector3.UP, _angoli.z * TIMONE)       # il secondo, a sinistra, di chi ha due derive (B-25)
 	var flap: float = _angoli.w * FLAP
 	if _parti.has(&"Freno_dx"):
 		_freni = lerpf(_freni, 1.0 if a.comandi.freni_picchiata else 0.0, 1.0 - exp(-FRENO_LENTO * delta))
