@@ -11,6 +11,9 @@ func pesa(misura: Callable, assesta: int) -> Array[Dictionary]:
 	_assesta = assesta
 	var giro: SceneTree = Engine.get_main_loop() as SceneTree
 	var volo: ScenaVolo = (giro.current_scene as Principale).attuale as ScenaVolo
+	if volo == null:
+		push_error("pesi: non si sta volando, la partita è finita prima della misura")
+		return []
 	giro.paused = true
 	var intero: Dictionary = await _dopo(giro, misura)
 	var esito: Array[Dictionary] = [{"parte": "tutto acceso", "gpu_ms": intero["gpu_ms"], "ms": intero["ms"], "chiamate": intero["chiamate"], "risparmio_ms": 0.0}]

@@ -235,17 +235,17 @@ func _tappa(t: Dictionary, formato: String) -> void:
 		var guai: Array[String] = Interfaccia.controlla(get_viewport(), Interfaccia.area_sicura(get_window()), _telefono or formato != "mac", _pixel_per_punto())
 		for g: String in guai:
 			_ascolto.errori.append({"tipo": "interfaccia", "testo": g, "dove": "%s/%s" % [formato, t["nome"]]})
+	if t.has("pesi"):      # prima della misura: lì il tempo scorre e la scena non è più quella della foto
+		var aiuto: Object = (load(t["pesi"]) as GDScript).new()
+		esito["pesi"] = await aiuto.call(&"pesa", _misura_breve, 2 if _software else 30)
+		for v: Dictionary in esito["pesi"]:
+			print("COLLAUDO PESO %s: %s ms (risparmio %s), %d chiamate" % [v["parte"], v["gpu_ms"], v["risparmio_ms"], v["chiamate"]])
 	orologio.append(Time.get_ticks_msec())
 	esito.merge(await _misura())
 	orologio.append(Time.get_ticks_msec())
 	if _lento:
 		print("COLLAUDO   attesa %d ms, disegno %d, foto %d, misura %d" % [orologio[1] - orologio[0], orologio[2] - orologio[1], orologio[3] - orologio[2], orologio[4] - orologio[3]])
 		_disegna(false)
-	if t.has("pesi"):
-		var aiuto: Object = (load(t["pesi"]) as GDScript).new()
-		esito["pesi"] = await aiuto.call(&"pesa", _misura_breve, 2 if _software else 30)
-		for v: Dictionary in esito["pesi"]:
-			print("COLLAUDO PESO %s: %s ms (risparmio %s), %d chiamate" % [v["parte"], v["gpu_ms"], v["risparmio_ms"], v["chiamate"]])
 	esito["audio_db"] = snappedf(picco, 0.1)
 	if t.has("suono") and picco < soglia:
 		var suonano: PackedStringArray = []
