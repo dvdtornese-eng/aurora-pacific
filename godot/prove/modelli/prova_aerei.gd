@@ -255,10 +255,10 @@ func prova_cerniere_dentro_la_pelle() -> void:
 			var lungo: int = Vector3.AXIS_Y if tipo == "Timone" else Vector3.AXIS_X
 			var spesso: int = Vector3.AXIS_X if tipo == "Timone" else Vector3.AXIS_Y
 			var isole: Array[Array] = _isole(s.mesh)
-			var intero: Vector2 = _da_a(isole.reduce(func(a: Array, b: Array) -> Array: return a + b, []), lungo)
-			for i: int in range(1, isole.size()):
-				var q: Vector2 = _da_a(isole[i], lungo)
-				verifica(q.y - q.x > (intero.y - intero.x) * 0.15, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
+			var tutta: Array = isole.reduce(func(a: Array, b: Array) -> Array: return a + b, [])
+			for i: int in range(1, isole.size()):                    # la punta di bilanciamento dell'equilibratore del G3M è corta ma prende tutta la corda: è sua
+				var corto: bool = _lungo(isole[i], lungo) < _lungo(tutta, lungo) * 0.15
+				verifica(not corto or _lungo(isole[i], Vector3.AXIS_Z) > _lungo(tutta, Vector3.AXIS_Z) * 0.5, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
 			if tipo == "Timone":
 				var asse: Vector3 = _posa(m, s).basis.y.normalized()
 				verifica(absf(asse.x) < 0.02, "%s: l'asse di %s pende di lato di %.0f gradi" % [id, s.name, rad_to_deg(asin(absf(asse.x)))])
@@ -270,6 +270,11 @@ func prova_cerniere_dentro_la_pelle() -> void:
 			var largo: Vector2 = _da_a(vicini, spesso)
 			verifica(absf(largo.x + largo.y) * 0.5 < 0.06, "%s: la cerniera di %s passa a %.0f cm dal mezzo della pelle" % [id, s.name, absf(largo.x + largo.y) * 50.0])
 		m.free()
+
+
+func _lungo(punti: Array, asse: int) -> float:
+	var r: Vector2 = _da_a(punti, asse)
+	return r.y - r.x
 
 
 func _da_a(punti: Array, asse: int) -> Vector2:

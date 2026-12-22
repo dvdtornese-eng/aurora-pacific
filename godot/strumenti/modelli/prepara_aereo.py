@@ -831,19 +831,17 @@ def separa(o):
         return foglio
 
     grandi = np.argsort(-np.abs(np.linalg.det(np.stack([uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]], 1))))
-    isola = fogli(grandi, {})
-    contro, prima, posto = {}, 0, uv.copy()
-    for giro in range(40):                                                       # quasi sempre bastano tre giri, l'ultimo solo per controllo
+    contro, prima, posto = {}, 0, uv
+    for giro in range(100):                                                      # quasi sempre bastano tre giri, l'ultimo solo per controllo
         coppie = sovrapposte(posto)
         prima = prima or len(coppie)
         if not coppie:
             break
         for i, j in coppie:
             contro.setdefault(i, set()).add(j); contro.setdefault(j, set()).add(i)
-        foglio, posto, tenuti, fuori = fogli(grandi, contro), uv.copy(), {}, {}
-        for i in grandi:                                                         # il foglio più grande di ogni isola resta dov'è, gli altri vanno ognuno in un riquadro suo
-            if tenuti.setdefault(isola[i], foglio[i]) != foglio[i]:
-                posto[i, :, 0] += 1.1 * (1 + fuori.setdefault(foglio[i], len(fuori)))
+        foglio = fogli(grandi, contro)                                           # ogni foglio in un riquadro suo: poi li impacca «stendi»
+        largo = math.ceil(math.sqrt(foglio.max() + 1))
+        posto = uv + 1.1 * np.stack([foglio % largo, foglio // largo], 1)[:, None]
     else:
         raise SystemExit(f'{o.name}: {len(coppie)} triangoli restano stesi uno sull\'altro')
     uv = posto
@@ -1145,19 +1143,19 @@ def main():
     for n, b in bassi.items():
         b.matrix_world = parti[n][1]
     stendi(list(bassi.values()), 0.0012)
-    lato = 1024 if a.veloce else r.get('texture', 4096)
-    dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
-    for n, b in bassi.items():
-        porta_luce(parti[n][0], b)
-    trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
-
-    # modello lontano: tutto in una mesh sola, senza elica e senza carrello, con i portelli chiusi
+    # modello lontano: tutto in una mesh sola, senza elica e senza carrello, con i portelli chiusi. Prima delle texture, che sono lunghe: se non riesce ci si ferma qui
     fermo = [intero]
     for n in parti:
         if n.startswith('Portello'):
             p = copia(parti[n][0], 'l'); p.data.transform(parti[n][1]); fondi(intero, p); butta(p)
     togli_briciole(intero)
     lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004); porta_luce(fermo[0], lontano)
+    lato = 1024 if a.veloce else r.get('texture', 4096)
+    dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
+    for n, b in bassi.items():
+        porta_luce(parti[n][0], b)
+    trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02), ruvido=r.get('ruvido', 0), esatte=r.get('normali_esatte', False))
+
     trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)
     for n in r.get('livree', {}) if not SOLO_FORMA else ():
         metti_livrea(*livree[n])
