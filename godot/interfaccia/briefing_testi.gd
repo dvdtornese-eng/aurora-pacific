@@ -4,7 +4,6 @@ extends RefCounted
 ## è stata recitata (personaggi/voci/battute.json, sette lingue); altrimenti quelle della campagna (inglese e italiano).
 
 const BATTUTE: String = "res://personaggi/voci/battute.json"
-const CAMPAGNA: String = "res://dati/campagna/testi/%s.json"
 
 static var _lette: Dictionary = {}
 
@@ -25,7 +24,7 @@ static func recitata(battuta: StringName) -> bool:
 
 ## vero se la campagna ha questo testo («op3-m1.stella.1»): Campagna.testo dà errore su una chiave che non c'è
 static func ha(chiave: String) -> bool:
-	return (_leggi(CAMPAGNA % chiave.get_slice(".", 0)).get("testi", {}) as Dictionary).has(chiave)
+	return Campagna.ha_testo(StringName(chiave))
 
 
 static func testo(chiave: String) -> String:

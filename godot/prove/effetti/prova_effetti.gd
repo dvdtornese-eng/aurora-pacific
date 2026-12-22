@@ -121,6 +121,21 @@ func prova_la_riga_bianca_del_carburante() -> void:
 	fx.queue_free()
 
 
+## 22/12, visto nella ripresa finale: la scena disegna un attimo dopo la simulazione, e la riga bianca usciva metri davanti al muso
+func prova_la_riga_bianca_esce_dall_ala_anche_a_pochi_fotogrammi() -> void:
+	var fx: Effetti = _effetti()
+	var a: Aereo = _aereo(7)
+	var v: VistaMezzo = _viste[7]
+	var e: Evento = _evento(Evento.Tipo.PERDITA, 7, 0.5)
+	var ala: Vector3 = Vector3(2.0, 0.0, 0.0)
+	e.pos = a.pos + a.assetto * ala
+	v.global_position -= a.assetto * Vector3(0.0, 0.0, -10.0)       # dieci metri indietro: 400 km/h a dieci fotogrammi al secondo
+	fx.evento(e)
+	var q: Vector4 = fx.aerei._perdite[7]
+	verifica(Vector3(q.x, q.y, q.z).distance_to(SulModello.punto(v, ala)) < 0.05, "esce da %s, il serbatoio è in %s" % [q, ala])
+	fx.queue_free()
+
+
 ## visto nella missione vera: la fiamma del serbatoio e i colpi a segno stavano due metri davanti al muso
 func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	var fx: Effetti = _effetti()

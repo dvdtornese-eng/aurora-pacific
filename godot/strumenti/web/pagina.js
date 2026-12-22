@@ -194,6 +194,19 @@
 		},
 		/** torna al Portale; dentro il riquadro di Tornil si porta via la pagina intera, se no il sito si aprirebbe dentro sé stesso */
 		esci() { (window.top || window).location.assign('/dashboard#/app'); },
+		/** una foto del modo foto (JPEG in base64). Col tocco il foglio di condivisione, dove c'è «Salva immagine»; se non c'è o non si apre, scaricata */
+		foto(dati, nome) {
+			const file = new File([Uint8Array.from(atob(dati), (c) => c.charCodeAt(0))], nome, { type: 'image/jpeg' });
+			const scarica = () => {
+				const a = document.createElement('a');
+				a.href = URL.createObjectURL(file);
+				a.download = nome;
+				a.click();
+				setTimeout(() => URL.revokeObjectURL(a.href), 30000);      // subito interromperebbe lo scarico
+			};
+			if (TOCCO && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== 'AbortError') scarica(); });
+			else scarica();
+		},
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),

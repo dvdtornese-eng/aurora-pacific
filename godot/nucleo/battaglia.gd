@@ -720,6 +720,48 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	e.forza = o.scala()
 
 
+# ---- fra un'ondata e l'altra ----
+
+## chi entra può comparire dove serve adesso e non in un punto fisso: a `m` metri da `a`, a `gradi` dal suo muso (+ = a destra), `su`
+## metri più in alto, già rivolto verso di lui. Se di là si uscirebbe dall'area, viene dalla parte del centro
+func _arriva(g: GruppoMissione, d: Dictionary) -> void:
+	var chi: Array[Mezzo] = mezzi_di(StringName(d["a"]))
+	if chi.is_empty():
+		return
+	var da: Vector3 = chi[0].pos
+	var f: Vector3 = Compiti._verso(chi[0].avanti(), verso_iniziale)
+	var ang: float = float(d.get("gradi", 0.0)) * Numeri.GRADI
+	var dir: Vector3 = f * Numeri.coseno(ang) + f.cross(Vector3.UP) * Numeri.sen(ang)
+	var m: float = d["m"]
+	if Compiti.piano(da + dir * m, _centro) > _raggio * 0.9:
+		dir = Compiti._verso(_centro - da, dir)
+	var p: Vector3 = da + dir * m
+	p.y = clampf(da.y + float(d.get("su", 0.0)), mondo.quota_suolo(p.x, p.z) + 350.0, _centro.y - 250.0)
+	g.inizio = p
+	g.sq.capo.metti(p, -dir, g.velocita)
+	g.sq.schiera()
+	for a: Aereo in g.membri:
+		(a.pilota as PilotaIA).casa = p
+
+
+## l'aereo torna com'era alla partenza; una nave perde i segni delle bombe già prese. Chi sta cadendo o affonda non si ripara più
+func ripara(chi: StringName) -> void:
+	for m: Mezzo in mezzi_di(chi):
+		if m is Nave:
+			(m as Nave).riparata()
+			evento(Evento.Tipo.INCENDIO, m.pos, m.id).forza = 0.0
+		elif m is Aereo and m.vivo and not ((m as Aereo).danni as Danni).fuori_combattimento():
+			var a: Aereo = m as Aereo
+			var prima: Danni = a.danni as Danni
+			var dopo: Danni = Danni.prepara(a, sagome, armi)
+			dopo.sconto = prima.sconto
+			dopo.pilota_tenace = prima.pilota_tenace
+			dopo.cede_sotto = prima.cede_sotto
+			a.menomazioni = Menomazioni.new()
+			if prima.fuoco > 0.0:
+				evento(Evento.Tipo.INCENDIO, a.pos, a.id).forza = 0.0
+
+
 func _bombe() -> void:
 	var i: int = 0
 	while i < ordigni.size():
@@ -1149,14 +1191,17 @@ func ordina(gruppo: StringName, compito: Dictionary) -> void:
 	(gruppi[gruppo] as GruppoMissione).assegna(compito, passo_n)
 
 
-## `accanto` = { a, scarto }: comincia dove è adesso quell'aereo (dal formato 11), e non dove dice la missione
-func entra(gruppo: StringName, accanto: Dictionary = {}) -> void:
+## `accanto` = { a, scarto }: comincia dove è adesso quell'aereo, sulla sua rotta; `arriva` = { a, m, gradi, su }: a quella distanza da lui,
+## rivolto verso di lui (tutt'e due dal formato 11). Senza, dove dice la missione
+func entra(gruppo: StringName, accanto: Dictionary = {}, arriva: Dictionary = {}) -> void:
 	var g: GruppoMissione = gruppi[gruppo]
 	if not g.in_volo:
 		if not accanto.is_empty():
 			_porta_accanto(g, accanto)
 		g.in_volo = true
 		g.da = passo_n
+		if not arriva.is_empty():
+			_arriva(g, arriva)
 		_sul_ponte(g)
 		aerei.append_array(g.membri)
 

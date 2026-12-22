@@ -6,6 +6,7 @@ extends Node
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
+##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -84,7 +85,8 @@ func _ready() -> void:
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
 	await get_tree().process_frame
 	if _principale.scena != &"volo":
-		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")))
+		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")), {"aereo": _opzioni.get("aereo", "f6f"), "carico": _opzioni.get("carico", "pulito"),
+			"seme": _principale.seme, "difficolta": Impostazioni.leggi("gioco/difficolta")})
 		await _principale.vai(&"volo")
 	_disegna(false)
 
