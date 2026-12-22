@@ -19,28 +19,28 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 f4u | 8213, 6839 | 3000 | 340 | 115 | il giocatore |
+| giocatore | 1 f4u | 6213, 6839 | 3000 | 340 | 115 | il giocatore |
 | capo | 1 f4u | +45, -40, +6 da giocatore |  |  |  | rotta |
 | tre | 1 f4u | -35, +60, +8 da giocatore |  |  |  | segui capo |
-| val_a | 3 d3a | 6746, 30 | 2700 | 160 | 85 | picchiata essex |
-| val_b | 3 d3a | 4960, 680 | 2700 | 160 | 85 | picchiata bunker_hill |
-| val_c | 3 d3a | 5853, 355 | 2700 | 160 | 85 | picchiata independence |
+| val_a | 3 d3a | 4746, 30 | 2700 | 160 | 85 | picchiata essex |
+| val_b | 3 d3a | 2960, 680 | 2700 | 160 | 85 | picchiata bunker_hill |
+| val_c | 3 d3a | 3853, 355 | 2700 | 160 | 85 | picchiata independence |
 | zeri | 4 a6m | -600, +150, +500 da val_c |  | 160 | 95 | scorta val_c |
 | hellcat | 1 f6f | sul ponte di bunker_hill, posto 0 |  |  | 100 | attacca val_b |
 | coppia | 2 f6f | sul ponte di bunker_hill, posto 1 |  |  | 110 | attacca kate_2 |
-| kate_1 | 3 b5n | 2400, 12950 | 320 | 70 | 88 | silura bunker_hill |
-| kate_2 | 3 b5n | 19200, 6870 | 320 | 250 | 88 | silura bunker_hill |
-| zero_bassi | 3 a6m | -300, -150, +350 da kate_1 |  | 70 | 95 | scorta kate_1 |
+| kate_1 | 3 b5n | -260, 13190 | 850 | 70 | 88 | silura bunker_hill |
+| kate_2 | 3 b5n | 17860, 6630 | 850 | 250 | 88 | silura bunker_hill |
+| zero_bassi | 3 a6m | -300, -150, +350 da kate_2 |  | 250 | 95 | scorta kate_2 |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
-| essex | portaerei | 9973, 9816 | 130 | 27 |
-| bunker_hill | portaerei | 7807, 9434 | 130 | 27 |
-| independence | portaerei | 9221, 7749 | 130 | 27 |
-| bullard | cacciatorpediniere | 10928, 6702 | 130 | 27 |
-| kidd | cacciatorpediniere | 11298, 10928 | 130 | 27 |
-| murray | cacciatorpediniere | 7072, 11298 | 130 | 27 |
-| chauncey | cacciatorpediniere | 6702, 7072 | 130 | 27 |
+| essex | portaerei | 7973, 9816 | 130 | 27 |
+| bunker_hill | portaerei | 5807, 9434 | 130 | 27 |
+| independence | portaerei | 7221, 7749 | 130 | 27 |
+| bullard | cacciatorpediniere | 8928, 6702 | 130 | 27 |
+| kidd | cacciatorpediniere | 9298, 10928 | 130 | 27 |
+| murray | cacciatorpediniere | 5072, 11298 | 130 | 27 |
+| chauncey | cacciatorpediniere | 4702, 7072 | 130 | 27 |
 
 Finché manca il modello giusto: `d3a` usa `b5n`.
 
@@ -55,16 +55,16 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:01 |  | indip: «A tutti i caccia, qui Independence. Grossa formazione da nord-ovest, dritta su di noi.» |
 | 0:05 |  | capo: «Undici novembre. Venticinque anni fa oggi dissero che era finita. Per sempre.» |
 | 0:11 |  | tre: «Dovevamo essere già a casa. Io di benzina ne ho pochina. Così, per dire.» |
-| 0:19 |  | capo: «Eccoli, un po' sotto di noi. Tre gruppi. Uno per portaerei.» |
+| 0:18 |  | capo: «Eccoli, un po' sotto di noi. Tre gruppi. Uno per portaerei.» |
+| 0:24 |  | capo: «A sinistra vanno sulla Bunker Hill. In mezzo, sulla Independence. A destra, sulla Essex.» |
 | 0:25 | comincia la fase scelta |  |
-| 0:25 |  | capo: «A sinistra vanno sulla Bunker Hill. In mezzo, sulla Independence. A destra, sulla Essex.» |
 | 0:28 | comincia la fase prima_ondata |  |
 | 0:28 | nuovo obiettivo: salva_b |  |
-| 0:30 |  | capo: «Due, scegline uno e buttati. Agli altri due diamo fastidio noi.» |
-| 0:36 |  | bunker: «Quel Corsair è per noi? Bunker Hill a Corsair: grazie. E adesso muoviti.» |
+| 0:29 |  | capo: «Due, scegline uno e buttati. Agli altri due diamo fastidio noi.» |
+| 0:35 |  | bunker: «Quel Corsair è per noi? Bunker Hill a Corsair: grazie. E adesso muoviti.» |
 | 0:37 | cade val_b (giocatore) |  |
 | 0:41 |  | tre: «Uno giù, Due! Quella bomba non va da nessuna parte!» |
-| 0:45 |  | capo: «Zero, dall'alto! Non girarci insieme! Resta sui bombardieri!» |
+| 0:44 |  | capo: «Zero, dall'alto! Non girarci insieme! Resta sui bombardieri!» |
 | 0:52 |  | essex: «A tutte le navi, aprite il fuoco. Corsair, gli scoppi sono nostri. Occhio alla testa.» |
 | 0:57 | cade val_b (giocatore) |  |
 | 0:57 | entra hellcat |  |
@@ -85,45 +85,45 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:52 | punto di ripresa |  |
 | 2:55 |  | bunker: «Due Hellcat in partenza dal nostro ponte, Corsair. Sono tutti per te.» |
 | 2:55 | entra coppia |  |
-| 3:03 |  | bunker: «Aerosiluranti! A ovest, a filo d'acqua! Sono già vicini!» |
-| 3:03 | nuovo obiettivo: siluranti |  |
+| 3:01 |  | bunker: «Aerosiluranti! A ovest, scendono sull'acqua! Sono già vicini!» |
+| 3:01 | nuovo obiettivo: siluranti |  |
 | 3:16 |  | tre: «Altri tre, dall'altra parte! A est! La vogliono prendere in mezzo!» |
-| 3:23 |  | tre: «È finito in acqua! Continua, Due, resta basso!» |
-| 3:23 | cade kate_1 (giocatore) |  |
-| 3:43 | cade kate_1 (giocatore) |  |
-| 3:52 |  | bunker: «Hanno passato i cacciatorpediniere! Corsair, sono dentro!» |
-| 4:03 |  | bunker: «Da quel lato è libero! Adesso possiamo virare verso gli altri! Tenetevi!» |
-| 4:03 | cade kate_1 (giocatore) |  |
-| 4:25 | cade kate_2 (giocatore) |  |
-| 4:25 | obiettivo riuscito: siluranti |  |
-| 4:33 |  | bunker: «Siluro in acqua! Girate la nave! Giratela!» |
-| 4:33 | comincia la fase scie_in_acqua |  |
-| 4:42 |  | bunker: «Vedo la scia. Dritta come un righello. Continua a girare, bella.» |
-| 4:53 |  | bunker: «Passa… passa dietro la poppa…» |
-| 5:18 | obiettivo riuscito: portaerei |  |
-| 5:18 | esito: vittoria |  |
-| 5:18 | comincia la fase cessato_allarme |  |
-| 5:19 |  | bunker: «Bunker Hill a Corsair. Quanta benzina hai? … Allora scendi da noi. C'è il caffè.» |
-| 5:27 |  | tre: «Lo sai che a casa è ancora il dieci? La festa devono ancora cominciarla.» |
+| 3:25 |  | tre: «È finito in acqua! Continua, Due, resta basso!» |
+| 3:25 | cade kate_1 (giocatore) |  |
+| 3:45 |  | bunker: «Ci hai aperto un varco, Corsair! Adesso possiamo virare! Tenetevi!» |
+| 3:45 | cade kate_1 (giocatore) |  |
+| 3:57 |  | bunker: «Hanno passato i cacciatorpediniere! Corsair, sono dentro!» |
+| 4:05 | cade kate_1 (giocatore) |  |
+| 4:31 | cade kate_2 (giocatore) |  |
+| 4:31 | obiettivo riuscito: siluranti |  |
+| 4:40 |  | bunker: «Siluro in acqua! Girate la nave! Giratela!» |
+| 4:41 | comincia la fase scie_in_acqua |  |
+| 4:49 |  | bunker: «Vedo la scia. Dritta come un righello. Continua a girare, bella.» |
+| 5:00 |  | bunker: «Passa… passa dietro la poppa…» |
+| 5:26 | obiettivo riuscito: portaerei |  |
+| 5:26 | esito: vittoria |  |
+| 5:26 | comincia la fase cessato_allarme |  |
+| 5:27 |  | bunker: «Bunker Hill a Corsair. Quanta benzina hai? … Allora scendi da noi. C'è il caffè.» |
+| 5:35 |  | tre: «Lo sai che a casa è ancora il dieci? La festa devono ancora cominciarla.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 2:17 | 0 | 94% | 0 |
-| scarso | vittoria | 5:36 | 4 | 68% | 1 |
-| medio | vittoria | 5:36 | 7 | 80% | 3 |
-| bravo | vittoria | 5:36 | 8 | 88% | 3 |
-| asso | vittoria | 4:32 | 8 | 97% | 3 |
-| tardi_sull_essex | vittoria | 5:27 | 3 | 78% | 1 |
+| scarso | vittoria | 5:44 | 4 | 68% | 1 |
+| medio | vittoria | 5:44 | 7 | 80% | 3 |
+| bravo | vittoria | 5:44 | 8 | 88% | 3 |
+| asso | vittoria | 4:38 | 8 | 97% | 3 |
+| tardi_sull_essex | vittoria | 5:34 | 3 | 78% | 1 |
 | nessuna_scelta | sconfitta | 2:17 | 0 | 90% | 0 |
-| in_alto | sconfitta | 5:09 | 3 | 88% | 0 |
-| abbattuto | sconfitta | 3:20 | 3 | 0% | 0 |
+| in_alto | sconfitta | 5:18 | 3 | 88% | 0 |
+| abbattuto | sconfitta | 3:18 | 3 | 0% | 0 |
 
 ## Che cosa è storico
 
 - `ambiente.ora`: Il primo attacco cominciò alle 13:55, i siluranti arrivarono verso le 14:04 e l'ultimo se ne andò verso le 14:45. Qui tutto sta in cinque minuti. [F2](https://www.govinfo.gov/content/pkg/GOVPUB-D221-PURL-gpo172671/pdf/GOVPUB-D221-PURL-gpo172671.pdf)
-- `gruppi.giocatore`: I 24 Corsair del VF-17 e i 12 Hellcat del VF-33, basati a terra, dovevano rientrare alle 13:15: ebbero l'ordine di restare sopra le navi, e undici se ne andarono lo stesso, probabilmente senza più carburante. [F2](https://www.govinfo.gov/content/pkg/GOVPUB-D221-PURL-gpo172671/pdf/GOVPUB-D221-PURL-gpo172671.pdf)
+- `giocatore.tipo`: I 24 Corsair del VF-17 e i 12 Hellcat del VF-33, basati a terra, dovevano rientrare alle 13:15: ebbero l'ordine di restare sopra le navi, e undici se ne andarono lo stesso, probabilmente senza più carburante. [F2](https://www.govinfo.gov/content/pkg/GOVPUB-D221-PURL-gpo172671/pdf/GOVPUB-D221-PURL-gpo172671.pdf)
 - `inneschi.radar`: La grossa formazione fu presa dai radar della squadra a più di cento miglia (119 per la Bunker Hill, 115 per la Independence) e arrivava da nord-ovest, 340 gradi. [F2](https://www.govinfo.gov/content/pkg/GOVPUB-D221-PURL-gpo172671/pdf/GOVPUB-D221-PURL-gpo172671.pdf) [F2](https://www.govinfo.gov/content/pkg/GOVPUB-D221-PURL-gpo172671/pdf/GOVPUB-D221-PURL-gpo172671.pdf) [F22](https://www.ibiblio.org/hyperwar/USMC/II/USMC-II-V-3.html)
 - `gruppi.val_a.quanti`: I picchiatori erano una trentina: 27 secondo i Marines, 33 contati dai piloti. Qui nove. [F2](https://www.govinfo.gov/content/pkg/GOVPUB-D221-PURL-gpo172671/pdf/GOVPUB-D221-PURL-gpo172671.pdf) [F22](https://www.ibiblio.org/hyperwar/USMC/II/USMC-II-V-3.html)
 - `gruppi.zeri.quanti`: Con loro 67 Zero. Qui sei in tutto. [F22](https://www.ibiblio.org/hyperwar/USMC/II/USMC-II-V-3.html)

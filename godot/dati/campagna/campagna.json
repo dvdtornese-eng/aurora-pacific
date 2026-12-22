@@ -7794,11 +7794,11 @@
      "carico": "nessuno",
      "gesto_unico": "Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare.",
      "storicita": "documentata",
-     "briefing_it": "I loro aerei sono su Rabaul: sopra le tre portaerei ci sei tu. Il radar vede una grossa formazione in arrivo da nord-ovest. Prima i picchiatori, un gruppo per ogni nave: non puoi coprirle tutte, scegline una. Poi i siluranti bassi sull'acqua. Il carburante dei compagni finisce.",
-     "obiettivo": "Le tre portaerei devono restare operative.",
+     "briefing_it": "Tre portaerei, là sotto. I loro aerei sono andati su Rabaul, quindi il tetto siamo noi. I bombardieri in picchiata si divideranno. Un gruppo per ogni nave. In tre posti non puoi stare. Scegli un gruppo e non lasciarlo più. Poi guarda il mare. Dopo le bombe arrivano sempre i siluri.",
+     "obiettivo": "Tieni in azione tutte e tre le portaerei",
      "stelle": [
-      "Quattro aerosiluranti abbattuti su sei",
-      "Nessun colpo sulle tre portaerei"
+      "Quattro aerosiluranti abbattuti",
+      "Nemmeno un colpo sulle portaerei"
      ],
      "svolgimento": [
       "0:00 pattuglia sopra le tre portaerei, allarme radar da nord-ovest",
@@ -7892,7 +7892,7 @@
       "Un gruppo di tre picchiatori per ogni portaerei, la scelta e il favore che ogni nave ricambia: il gioco le riduce a pochi aerei e a cinque minuti.",
       "I sei siluranti vanno tutti sulla Bunker Hill, dai due lati."
      ],
-     "debriefing_it": "L'attacco durò circa 50 minuti e fallì: nessuna portaerei colpita, pochi feriti, perdite molto alte fra Kate e Val. Fu la prima grande prova delle nuove portaerei classe Essex contro un attacco aereo. L'ammiraglio Koga ritirò poi a Truk ciò che restava dei gruppi imbarcati mandati a Rabaul.",
+     "debriefing_it": "L'attacco durò circa cinquanta minuti e nessuna portaerei fu colpita in pieno: solo bombe cadute vicino e pochi feriti. I Corsair di base a terra, mandati a proteggere le navi, atterrarono sui loro ponti per fare il pieno. L'ammiraglio Koga perse così tanti aerei imbarcati su Rabaul che ritirò a Truk quelli rimasti.",
      "riusa": [
       "incursioni di bombardieri",
       "aerosiluranti contro portaerei amica",
