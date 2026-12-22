@@ -160,6 +160,13 @@ func prova_ognuno_parla_la_sua_lingua() -> void:
 				verifica(String(TranslationServer.translate(b.chiave_frase(i))) != String(b.chiave_frase(i)), "%s: manca il sottotitolo %d in «%s»" % [quale, i + 1, l])
 	Traduzioni.imposta(prima)
 	uguale(Battuta.lingua_di(&"non_registrata"), "", "una battuta che manca non ha lingua")
+	# nessuna voce avanzata: un file in un'altra lingua si sentirebbe al posto di quello giusto
+	for cartella: String in ResourceLoader.list_directory(Battuta.CARTELLA):
+		if not cartella.ends_with("/"):
+			continue
+		for nome: String in ResourceLoader.list_directory(Battuta.CARTELLA.path_join(cartella)):
+			var suo: Dictionary = elenco.get(nome.get_basename(), {})
+			verifica((suo.get("voci", {}) as Dictionary).has(cartella.trim_suffix("/")), "%s%s: voce che nessuno dice" % [cartella, nome])
 
 
 ## le voci dicono il testo di adesso, il testo c'è in tutte le lingue, e quello delle missioni è quello della campagna
