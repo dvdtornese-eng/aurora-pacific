@@ -36,7 +36,7 @@ varying vec3 ambiente;
 varying vec3 albedo;
 varying vec4 aria;
 varying float sfondo;  // quanto è chiaro il fondo (serve solo nel browser)
-varying vec3 stile;   // x: strappo, y: fuoco, z: seme
+varying vec4 stile;   // x: strappo, y: fuoco, z: seme, w: quanto riempie lo schermo (0..1)
 varying float quota;
 varying float punta;   // 0 sul taglio di un capo della scia, 1 dentro
 
@@ -124,7 +124,11 @@ void vertex() {
 			r = minimo;
 		}
 		// da vicinissimo sparisce invece di coprire lo schermo; un nastro largo visto di punta si schiaccerebbe in lame: si dirada
-		a *= smoothstep(1.5, 7.0, d) * smoothstep(r * 1.2, r * 6.0, d);
+		a *= smoothstep(1.5, 7.0, d) * (1.0 - smoothstep(0.16, 0.8, r / d));
+		// il fumo già largo che si attraversa volando (come gli sbuffi, DIRADA in particelle.gdshader): lì si vedrebbero solo macchie e
+		// orli accesi dal sole. Quello appena uscito no: è attaccato all'aereo e la ripresa di un abbattimento lo guarda da pochi metri
+		float riempie = smoothstep(0.05, 0.18, r / d);
+		a *= 1.0 - 0.92 * riempie * smoothstep(0.03, 0.16, f);
 		// accanto alla camera il nastro è anche più stretto: i triangoli enormi diventerebbero lame scure
 		r = min(r, d * 0.16);
 		a *= mix(1.0, 0.45 + 0.55 * smoothstep(0.06, 0.5, sn), clamp((r / d - 0.006) * 70.0, 0.0, 1.0));
@@ -162,7 +166,7 @@ void vertex() {
 		albedo = mix(colore_da[st].rgb, colore_a[st].rgb, clamp(f * mix(1.6, 0.9, moto[st].w), 0.0, 1.0));
 		aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
 		sfondo = uscita_dietro(-verso.y);
-		stile = vec3(colore_da[st].a, moto[st].w, seme);
+		stile = vec4(colore_da[st].a, moto[st].w, seme, riempie);
 	}
 }
 
@@ -171,8 +175,8 @@ void fragment() {
 	// vicino a chi la lascia la scia è liscia e piena, poi si strappa
 	float strappo = stile.x * (0.35 + 0.65 * smoothstep(0.0, 0.22, f));
 	vec2 p = vec2(q.x * 0.20 + stile.z * 13.7, vn * 0.19 + stile.z * 7.1);
-	vec4 n1 = texture(rumore, p + vec2(eta * 0.012, eta * 0.005));
-	vec4 n2 = texture(rumore, p * vec2(2.9, 2.3) + vec2(-eta * 0.031, eta * 0.017) + (n1.gb - 0.5) * 0.11);
+	vec4 n1 = texture(rumore, p + vec2(eta * 0.012, eta * 0.005), stile.w * 1.5);
+	vec4 n2 = texture(rumore, p * vec2(2.9, 2.3) + vec2(-eta * 0.031, eta * 0.017) + (n1.gb - 0.5) * 0.11, stile.w * 2.5);
 	// il bordo: i grandi sbuffi lo gonfiano e lo mordono, il dettaglio lo sfilaccia
 	float r = abs(vn) + ((0.5 - n1.r) * 1.7 + (0.5 - n2.a) * 0.7) * strappo;
 	float corpo = 1.0 - smoothstep(0.12, 1.22, r);
@@ -202,17 +206,26 @@ void fragment() {
 	vec3 c = tinta * luce * (0.55 + 0.9 * n2.a * strappo + 0.45 * (1.0 - strappo));
 	c = mix(c, aria.rgb, aria.a);
 
-	// chi precipita: il cuore di fuoco subito dietro, che si spegne in brace dentro il nero
+	// chi brucia o precipita: la fiamma che resta indietro. Si guarda anche da dieci metri (la ripresa di un abbattimento): lingue
+	// larghe e sfocate col cuore quasi bianco. Il rumore fino del fumo, piegato su di sé, lì sembrava marmo venato di marrone
 	vec3 fuoco = vec3(0.0);
-	if (stile.y > 0.0) {
-		float vicino = exp(-eta / 0.095);
-		float brace = exp(-eta / 0.17) * smoothstep(0.62, 0.86, n2.a) * 0.25;
-		float nucleo = corpo * (1.0 - smoothstep(0.1, 0.85, abs(vn) + (0.5 - n2.a) * 0.9));
-		float calore = vicino * nucleo * (0.55 + 0.9 * n2.a);
-		fuoco = mix(vec3(1.3, 0.22, 0.015), vec3(2.3, 1.15, 0.22), clamp(calore * 1.3 - 0.25, 0.0, 1.0)) * clamp(calore * 1.5, 0.0, 1.0);
-		fuoco += vec3(1.1, 0.2, 0.01) * brace * nucleo;
-		fuoco *= stile.y * step(0.001, q.w) * (1.0 - aria.a * 0.6);
-		a = max(a, clamp(calore, 0.0, 1.0) * 0.8 * stile.y * step(0.001, q.w));
+	if (stile.y > 0.0 && eta < 0.7) {
+		vec4 lingue = textureLod(rumore, vec2(q.x * 0.33 + stile.z * 5.3, vn * 0.16 + stile.z * 3.1 + eta * 0.05), 3.0);
+		vec4 guizzi = textureLod(rumore, vec2(q.x * 0.71 - eta * 0.4, vn * 0.27 + stile.z * 9.7), 2.6);
+		float scosta = (lingue.r - 0.5) * 1.5 + (guizzi.a - 0.5) * 0.7;
+		// si assottiglia e si spezza in lingue mentre si spegne
+		float vecchia = clamp(eta / 0.42, 0.0, 1.0);
+		float traverso = abs(vn + scosta * mix(0.25, 0.8, vecchia));
+		float calore = (1.0 - smoothstep(0.0, mix(1.05, 0.70, vecchia), traverso)) * exp(-eta / 0.135);
+		calore = clamp(calore * (1.15 + scosta * mix(0.3, 1.4, vecchia)) - vecchia * 0.10, 0.0, 1.0) * step(0.001, q.w) * tondo;
+		fuoco = mix(vec3(0.75, 0.09, 0.006), vec3(1.55, 0.44, 0.045), smoothstep(0.04, 0.32, calore));
+		fuoco = mix(fuoco, vec3(1.95, 1.05, 0.28), smoothstep(0.28, 0.62, calore));
+		fuoco = mix(fuoco, vec3(2.0, 1.75, 1.15), smoothstep(0.62, 0.95, calore));
+		float acceso = smoothstep(0.0, 0.30, calore) * stile.y;
+		fuoco *= acceso * (1.0 - aria.a * 0.6);
+		// dove c'è fiamma il fumo non c'è ancora: se no i suoi grumi neri la rigano
+		c *= 1.0 - 0.92 * acceso;
+		a = max(a, acceso * 0.85);
 	}
 	// il fumo che tocca il mare si sfuma con la quota (niente profondità dello schermo)
 	float terra = smoothstep(-0.3, 1.6, quota);

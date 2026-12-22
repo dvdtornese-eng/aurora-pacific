@@ -126,11 +126,11 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 ## Che cosa è storico
 
 - `ambiente.data`: 23 giugno 1944: la Manila Bay, attaccata mentre faceva nafta a est di Saipan, lanciò quattro P-47 dell'Esercito in sua difesa; finita la minaccia proseguirono per l'isola. [F3](https://ibiblio.org/hyperwar/USN/ships/dafs/CVE/cve61.html)
-- `ambiente.ora`: L'attacco cominciò verso le 12:05. [F24](http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html)
+- `ambiente.ora`: L'attacco cominciò verso le 12:05. [F27](http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html)
 - `gruppi.primi`: Due cacciabombardieri arrivarono dritti di prua; le quattro bombe caddero larghe, a sinistra. [F3](https://ibiblio.org/hyperwar/USN/ships/dafs/CVE/cve61.html)
 - `giocatore.sul_ponte`: I P-47 dell'Esercito furono lanciati con la catapulta, a circa 60 miglia da Saipan. [F5](https://ibiblio.org/hyperwar/USMC/IV/USMC-IV-V-2.html) [F25](https://catalog.archives.gov/id/65566)
-- `gruppi.jill`: Quel giorno la pattuglia della portaerei di scorta Midway intercettò e distrusse due aerosiluranti vicino a Saipan. [F24](http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html)
-- `contraerea.nafutan`: Il 23 giugno i giapponesi tenevano ancora la punta di Nafutan, a due chilometri dalla pista: ne uscirono nella notte fra il 26 e il 27, e arrivarono fino al campo. [F24](http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html)
+- `gruppi.jill`: Quel giorno la pattuglia della portaerei di scorta Midway intercettò e distrusse due aerosiluranti vicino a Saipan. [F27](http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html)
+- `contraerea.nafutan`: Il 23 giugno i giapponesi tenevano ancora la punta di Nafutan, a due chilometri dalla pista: ne uscirono nella notte fra il 26 e il 27, e arrivarono fino al campo. [F27](http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html)
 - `inneschi.a_terra`: Settantatré P-47 atterrarono ad Aslito fra il 22 e il 24 giugno. [F5](https://ibiblio.org/hyperwar/USMC/IV/USMC-IV-V-2.html)
 
 **Inventato per il gioco:**

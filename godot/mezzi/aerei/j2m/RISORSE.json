@@ -2,17 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://www.meshy.ai/posts/01a20fc9-697c-737a-8abc-d44ac2d9a7a4 «Japanese Fighter Over Landscape», Community di Meshy. Pale dell'elica dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "Marlowe Barlow (Community di Meshy); pale: Davide Tornese, con Meshy",
+   "origine": "https://sketchfab.com/3d-models/87078bfbdb4e40b19d5aeafd4eb26513 «Mitsubishi J2M3 Raiden «Jack»»",
+   "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta j2m.json: lunghezza vera, pelle tesa, tolto il filo dell'antenna, quattro pale, superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta j2m.json: messo in linea di volo, tolti fulmini, fiori, coccarde, numero e filo d'antenna appoggiati, strumenti sul cruscotto, parti mobili sui perni, carrello che ruota, meno triangoli, versione da lontano."
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, dischi rossi e codice disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "Marlowe Barlow (Community di Meshy)",
-   "licenza": "cc0"
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
   }
  ]
 }

@@ -135,10 +135,22 @@ func _allinea() -> void:
 			palcoscenico.add_child(v)
 			v.prepara(m, profilo)
 			viste[m.id] = v
+			if m is Ordigno:
+				_parte_da_dove_era(m as Ordigno, v as VistaOrdigno)
 	for id: int in viste.keys():
 		if not presenti.has(id):
 			viste[id].queue_free()
 			viste.erase(id)
+
+
+## una bomba dell'ala comincia a cadere dall'ala
+func _parte_da_dove_era(o: Ordigno, v: VistaOrdigno) -> void:
+	var da: VistaAereo = viste.get(o.padrone) as VistaAereo
+	if da == null:
+		return
+	var posto: Vector3 = da.lascia()
+	if posto.is_finite():
+		v.si_stacca_da(posto - da.mezzo.assetto.inverse() * (o.pos - da.mezzo.pos))
 
 
 static func _vista_per(m: Mezzo) -> VistaMezzo:
@@ -177,6 +189,7 @@ func _taglio(e: Evento) -> void:
 	if _nero == null:
 		_nero = Sipario.new()
 		_nero.layer = 90                      # sopra strumenti e comandi, sotto il sipario fra una schermata e l'altra
+		_nero.lascia_passare = true           # il pollice appoggiato nel buio è già sullo stick quando si riapre
 		add_child(_nero)
 	if e.forza < 0.5:
 		regia.salta()

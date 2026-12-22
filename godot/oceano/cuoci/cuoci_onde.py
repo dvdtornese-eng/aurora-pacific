@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Cuoce le onde dell'oceano: spettro di Fourier ciclico nel tempo, seme fisso.
 
-Uscita: ../dati/onde.bin (gzip: spostamenti, dettagli) e ../dati/onde.json, più ../dati/pend0|1|2.png: le pendenze di
+Uscita: ../dati/onde.bin (WebP senza perdita: spostamenti, dettagli; vedi impacca_onde.py) e ../dati/onde.json, più ../dati/pend0|1|2.png: le pendenze di
 ogni cascata in un atlante 8×8 (32 fotogrammi calmi, poi 32 agitati) che Godot importa come pila compressa (BC7 sul
 computer, ASTC sul telefono: un quarto della memoria). Rifare: /opt/venv-mondo/bin/python cuoci_onde.py
 Tecnica: J. Tessendorf, «Simulating Ocean Water» (2001); spettro JONSWAP (Hasselmann 1973) con
 dispersione cos^2s; pulsazioni arrotondate a multipli di 2π/periodo così il ciclo si chiude senza salti.
 """
-import gzip
 import json
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
+
+from impacca_onde import impacca
 
 SEME = 1942
 G = 9.81
@@ -254,18 +255,11 @@ def main():
         if i == 2:
             # il telefono tiene delle increspature un fotogramma solo, piccolo: resta non compresso nel file
             dati["pend2_fermo"] = calmo[:1]
-    voci, pezzi, pos = {}, [], 0
-    for nome, a in dati.items():
-        b = a.tobytes()
-        voci[nome] = {"inizio": pos, "strati": a.shape[0], "lato": a.shape[1]}
-        pezzi.append(b)
-        pos += len(b)
-    meta["voci"] = voci
-    meta["byte"] = pos
-    tutto = b"".join(pezzi)
-    (via / "onde.bin").write_bytes(gzip.compress(tutto, 9, mtime=0))
+    tutto, meta["voci"], meta["impronta"] = impacca(dati)
+    meta["byte"] = len(tutto)
+    (via / "onde.bin").write_bytes(tutto)
     (via / "onde.json").write_text(json.dumps(meta, indent=1))
-    print("byte in memoria (senza mipmap):", pos, "compressi:", (via / "onde.bin").stat().st_size)
+    print("onde.bin:", len(tutto), "byte")
 
 
 if __name__ == "__main__":

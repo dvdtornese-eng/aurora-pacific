@@ -270,7 +270,7 @@ func prova_urti() -> void:
 	var eventi: Eventi = Eventi.new()
 	var caso: Caso = Caso.new(5)
 	var a: Aereo = _aereo(1, &"f6f", Aereo.USA, Vector3(0.0, 1000.0, 0.0))
-	var b: Aereo = _aereo(2, &"a6m", Aereo.GIAPPONE, Vector3(8.0, 1000.0, -3.0))
+	var b: Aereo = _aereo(2, &"a6m", Aereo.GIAPPONE, Vector3(8.0, 1000.0, -1.0))          # ali sovrapposte di mezzo metro abbondante: a -3 bastava rimisurare l'ala dell'F6F per mancarsi
 	var c: Aereo = _aereo(3, &"a6m", Aereo.GIAPPONE, Vector3(40.0, 1000.0, 0.0))
 	b.vel = Vector3(-30.0, 0.0, 60.0)
 	var lista: Array[Aereo] = [a, b, c]
@@ -521,3 +521,17 @@ func prova_chi_e_protetto_non_resta_a_secco() -> void:
 	_danni(a).minimo = 0.0
 	_lungo_passo(a, 20.0, eventi, caso)
 	uguale(_danni(a).carburante, 0.0, "finita la protezione finisce anche il carburante")
+
+
+## di muso un bimotore non è «duro»: davanti ci sono i vetri, i piloti e i motori (op5-s1). Un caccia e un monomotore non cambiano
+func prova_di_muso_un_bimotore_regge_meno() -> void:
+	var bal: Balistica = Balistica.new(armi)
+	for caso: Array in [[&"g4m", true, Balistica.DI_MUSO], [&"d3a", true, 0.6], [&"a6m", false, 1.0]]:
+		var a: Aereo = _aereo(7, caso[0], 1, Vector3(0.0, 1000.0, 0.0))
+		if caso[1]:
+			bal.duri[a.id] = 0.6
+		else:
+			bal.duri.erase(a.id)
+		uguale(bal._quanto_regge(a, Vector3(0.0, 0.0, 1.0)), caso[2], "%s: di muso" % caso[0])
+		for verso: Vector3 in [Vector3(0.0, 0.0, -1.0), Vector3(1.0, 0.0, 0.0), Vector3(0.6, 0.0, 0.8)]:
+			uguale(bal._quanto_regge(a, verso), 0.6 if caso[1] else 1.0, "%s: da %s" % [caso[0], verso])

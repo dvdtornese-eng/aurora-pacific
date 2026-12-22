@@ -98,7 +98,8 @@ func _chi_li_attacca(p: Partita, dati: Dictionary, v: PackedInt32Array) -> Packe
 		return v
 	var loro: Array[Array] = []
 	for a: Aereo in p.aerei:
-		if not a.vivo or a.a_terra or not a.pare_nemico(p.giocatore):
+		# chi se ne va e passa vicino ai compagni non è una minaccia: in op3-g1 teneva il segno per mezzo minuto e chi gioca lasciava la guida sola
+		if not a.vivo or a.a_terra or not a.pare_nemico(p.giocatore) or Segni.se_ne_va(p, a):
 			_minaccia.erase(a.id)
 			continue
 		if _gli_sta_addosso(a, nostri):
@@ -215,6 +216,22 @@ func luoghi(p: Partita, dati: Dictionary, senza_carico: bool) -> PackedVector3Ar
 	return v
 
 
+## vero finché la missione non ha dato l'ordine di sganciare: un obiettivo aperto dice contro chi va il carico (`col_carico`) e nessuna di quelle
+## voci vale ancora. Il mirino di caduta aspetta: in op7-g1 si accendeva sulla nave di guardia mentre il capo diceva di seguirlo, il pollice
+## lanciava l'unico siluro a quindici secondi dal via e la missione era persa
+func trattieni(p: Partita, dati: Dictionary) -> bool:
+	var dopo: bool = false
+	for o: Dictionary in dati.get("obiettivi", []):
+		if stati.get(o["id"], -1) != 0:
+			continue
+		for voce: Variant in o.get("segna", []):
+			if voce is Dictionary and (voce as Dictionary).get("col_carico", false):
+				if not _valide(p, [voce], false).is_empty():
+					return false
+				dopo = dopo or ((voce as Dictionary).has("dopo") and _da_quanto(p, voce["dopo"]) < 0.0)
+	return dopo
+
+
 ## il riquadro in alto: [scritta da tradurre, valore, è dei nostri]; vuoto se non c'è niente da dire. Parla dell'obiettivo
 ## principale: quanti bombardieri restano (o quanti da riportare a casa), la nave o il bersaglio con la distanza, poi il posto a
 ## cui andare. Senza un obiettivo che si conti, gli aerei nemici in volo
@@ -243,7 +260,7 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 			return ["FRIEND" if nostri and chi != "BOMBERS" else chi, str(aerei.size()), nostri]
 		if vicino != null:
 			# le navi che hanno un nome si chiamano per nome
-			var nome: String = String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else ("BASE" if vicino.squadra == io.squadra else "TARGET")
+			var nome: String = (vicino as Nave).insegna if vicino is Nave and (vicino as Nave).insegna != "" else String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else ("BASE" if vicino.squadra == io.squadra else "TARGET")
 			return [nome, Segni.distanza(io.pos.distance_to(vicino.pos)), vicino.squadra == io.squadra]
 		for voce: Dictionary in elenco:
 			for posto: Vector3 in _posti(p, dati, voce):
@@ -327,7 +344,17 @@ func _mezzi(p: Partita, elenco: Array) -> Array[Mezzo]:
 				trovati.append(m)
 		else:
 			trovati.append_array(_cerca(p, voce["cosa"]))
-	return trovati.filter(func(m: Mezzo) -> bool: return m.vivo and m != p.giocatore and m.visto_come == &"")
+	trovati = trovati.filter(func(m: Mezzo) -> bool: return m.vivo and m != p.giocatore and m.visto_come == &"")
+	var attaccano: Array[Mezzo] = trovati.filter(func(m: Mezzo) -> bool: return not _se_ne_va(p, m))
+	if not attaccano.is_empty():
+		return attaccano
+	return trovati.filter(func(m: Mezzo) -> bool: return p.giocatore.pos.distance_squared_to(m.pos) < Segni.VIA_DA * Segni.VIA_DA)
+
+
+## Un nemico che ha sganciato e torna a casa non è più da segnare: in op3-g2 un bimotore restava l'obiettivo e chi lo seguiva, a 800 m e alla
+## stessa velocità, usciva dalla zona e perdeva la missione (22/12). Se non ne resta nessun altro, chi l'ha a tiro può finirlo
+static func _se_ne_va(p: Partita, m: Mezzo) -> bool:
+	return m is Aereo and Segni.se_ne_va(p, m as Aereo)
 
 
 ## il posto di una voce: un punto della missione, o il primo di chi è `nascosto`, finché non lo si riconosce

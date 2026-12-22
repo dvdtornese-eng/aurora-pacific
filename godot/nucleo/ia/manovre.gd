@@ -192,6 +192,7 @@ const TE_STACCO: float = 130.0      ## m: fine del passaggio
 const TE_ROMPI: float = 0.87        ## nel frontale si scarta a questa frazione della distanza degli altri
 const TE_TIRATA: float = 1.4        ## quanto si tira nel passaggio (multiplo della virata sostenibile)
 const TE_USCITA: float = 800.0      ## m: fine dell'uscita
+const TE_TROPPO_SOPRA: float = 1000.0 ## m: più in alto di così non si sale ancora. In op8-g1 due Hellcat, 2900 m sopra, non attaccavano mai (22/12)
 const TE_SPAZIO: float = 1000.0     ## m: sotto, e con lui di lato o dietro, non ci si gira
 
 
@@ -784,6 +785,8 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 				var muso: Vector3 = _piano(f, p.rotta)
 				var fianco: Vector3 = muso.cross(Vector3.UP)    # la sua destra
 				h = _piano(muso * 0.5 + fianco * (1.0 if fianco.dot(verso) >= 0.0 else -1.0), verso)   # virata larga in piano, mai un gran volta
+			elif sopra > TE_TROPPO_SOPRA:
+				su = -clampf((sopra - TE_TROPPO_SOPRA * 0.6) / dist, 0.1, 0.7)       # la quota c'è già: si scende su di lui
 			else:
 				su = 0.25 if a.tas > 120.0 * lento else (0.1 if a.tas > 110.0 * lento else -0.1)
 			if alto < 400.0:
@@ -791,4 +794,4 @@ static func _passaggi(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 			it.dir = Vector3(h.x, su, h.z).normalized()
 			it.vel = vmax if su >= 0.0 else vne
 			it.virata_max = 1.05
-			it.nota = &"prendo quota e velocità"
+			it.nota = &"prendo quota e velocità" if su >= 0.0 else &"scendo su di lui"

@@ -10,6 +10,9 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   categoria   «nave» per un idrovolante che sta sull'acqua (os2u): lo zero è sul pelo dell'acqua e la cartella è mezzi/navi/
   origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni e pianta (vedi forma.py),
               stacca: true = dove cambia il materiale il pezzo si divide (cabina e vetri cuciti alla fusoliera)
+  origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni e pianta (vedi forma.py),
+              "orienta": true se i materiali del file sono a due facce (helijah): il davanti si sceglie qui; "trasparenti": parte del nome dei vetri;
+              "stacca": true se pelle, vetri e cabina sono cuciti insieme: i pezzi si dividono anche dove cambia il materiale
   pezzi       elenco, vince la prima voce che contiene per intero l'isola: {"gruppo", "nodo", "scatola": [[x0,x1],[y0,y1],[z0,z1]], "materiale":
               parte del nome, "facce": [min, max], "lati"}. nodo = come si chiama nel .glb (se manca «Corpo»; «via» = si butta; «Vetro»).
               nodo «Segni» con "sopra": [gruppi] = insegne appoggiate sulla pelle: non diventano geometria, si cuociono nella texture di quei gruppi
@@ -20,22 +23,33 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
               "chiudi": un guscio aperto davanti o sotto si tappa (il poggiatesta dell'A5M)
               "gira": {"a", "b", "gradi"}: ruota attorno alla linea ab (a sinistra allo specchio): i flap che l'originale ha aperti
               "ribalta": x del piano a specchio: le pale di un'elica svergolate per girare al contrario
+              "sfoltisci": n facce al massimo, subito: un motore da 250.000 triangoli dentro una cappottatura rallenta tutto e non si vede
               "raddrizza": le facce che l'originale ha al rovescio tornano dritte
               "rovescia": le facce si girano tutte: la vasca della cabina è una scatola chiusa che guarda fuori, e chi ci sta dentro non la vedrebbe
               "rotondo": giri (con "fino": metri, "vivo": gradi): un originale di pochi triangoli torna rotondo, vedi rotondo.py
               "specchio": "dx"|"sx": la metà buona si copia dall'altra parte (il pannello del motore aperto a sinistra dell'F4U)
               lati: la scatola vale per |x| e il nodo diventa due: "dx" → Nome_dx e Nome_sx, "2" → Nome e Nome_2, "" → un nodo solo
+  innesti     [{"file", "origine" come sopra, "scatola", "facce", "gira", "sposta", "nota"}]: pezzi presi da un altro originale nostro, prima di riconoscere i
+              pezzi: poi si nominano in «pezzi» dove sono finiti. Il file sta in --innesti. Autore e licenza vanno in «risorse»
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
   taglia      [{"gruppo", "asse": "x|y|z", "da": m}]: via ciò che sta oltre quel piano (il tettuccio del Ki-27, che senza la parte dietro è il parabrezza dell'A5M)
+  prestiti    [{"file" accanto all'originale, già nel sistema del gioco, "centro", "arriva", "scala"}]: un pezzo di un altro modello (il motore dell'F4U,
+              lo stesso R-2800, al posto di uno da 330.000 triangoli che ridotto era un mucchio di schegge)
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare e "oltre": z, se si taglia solo la coda di una
-              fusoliera (dietro quella quota il pezzo si chiude, si taglia e si ricuce)
+              fusoliera (dietro quella quota il pezzo si chiude, si taglia e si ricuce);
+              "gemello": "copia" = due derive: si taglia la destra e la sinistra è la sua copia allo specchio
   distacca    nome → {"da": gruppo, "pianta": [[x, z], …] convesso}: un flap già disegnato ma cucito all'ala; diventa Nome_dx e Nome_sx
+  estrai      [{"da", "gruppo", "scatola"}]: la parte di un pezzo dentro la scatola diventa un gruppo a sé (la deriva cucita alla fusoliera)
+  tramezzi    [gruppi]: prima dei tagli si buttano le pareti interne cucite alla pelle (costole, cassoni), che da fuori non si vedono
+  superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare; "buchi": fino a che
+              larghezza (m) si chiudono da soli i buchi del pezzo prima del taglio (0,5)
   cerniere    nodo → {"asse": "x"|"y", "a", "b"} se la misura automatica (naso tondo del pezzo) non va
   carrello    nodo → {"perno", "chiuso": {"piega", "lato", "torsione"} in gradi, "gamba": direzione, "sposta": metri quando è chiuso, "tempi", "sparisce",
               "figlio_di": nodo da cui pende e con cui si muove, stesso perno (la gamba della ruota, che chiusa sparisce)}
-  elica       centro, raggio, pale, verso, specchio; «gruppo» di partenza si chiama Elica
+  elica       centro, raggio, pale, verso, specchio; «opposte»: quella di sinistra gira al contrario (P-38); «gruppo» di partenza si chiama Elica
   fodera      [{"gruppo", "scatola", "colore", "dentro": m, "triangoli", "fino_a": [gruppi], "liscia": giri, "salto": m}]: il guscio visto da dentro (cabina, cofani, vani):
               nel gioco le facce hanno un lato solo. «fino_a»: il bordo dell'apertura si liscia e sale a toccare il primo di quei gruppi che trova entro «salto» (rotaia del tettuccio)
+              "asse": [x, y] = la mezzeria del guscio: si sposta verso di lei, senza i risvolti che la guardano già
   nascoste    [{"gruppo", "scatola"}]: lì dentro si buttano le facce che guardano solo l'interno del pezzo (manicotti doppi che bucano la pelle di nero) e non si calcola l'ombra.
               Con "tutte": true si taglia lungo la scatola e si butta tutto quello che c'è dentro: l'ala che passava in mezzo alla vasca del pilota.
               "pianta": [[x, z], …] convesso, al posto dei fianchi della scatola: il vano tondo della ruota. Con "asse": "x" il contorno è [y, z], visto
@@ -85,18 +99,73 @@ STACCO = 60.0                                           # m fra un gruppo e l'al
 
 # ------------------------------------------------------------------ dal file ai pezzi
 
-def apri(file, r):
-    """tutto il file in una maglia sola, saldata, in posa e in metri. Torna (oggetto, nomi dei materiali)"""
-    B.vuota()
-    bpy.ops.import_scene.gltf(filepath=str(file))
-    maglie = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+def orienta(o, trasparenti, raggi=24):
+    """un originale coi materiali a due facce non dice qual è il davanti dei triangoli, e nel gioco se ne vede uno solo: i pezzi chiusi si girano
+    in fuori, quelli aperti (pelle, vasca della cabina) dalla parte da cui si vede il cielo, vetri a parte"""
+    vetro = np.array([bool(re.search(trasparenti, m.name)) for m in o.data.materials])
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=5e-5); bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update(); com_era = [f.normal.copy() for f in bm.faces]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.faces.ensure_lookup_table(); bm.faces.index_update()
+    coppie = np.array([[f.index for f in e.link_faces] for e in bm.edges if len(e.link_faces) == 2]).reshape(-1, 2); n = len(bm.faces)
+    k, gruppo = connected_components(coo_matrix((np.ones(len(coppie), np.int8), coppie.T), shape=(n, n)), directed=False)
+    aperto = np.zeros(k, bool)
+    for e in bm.edges:
+        if len(e.link_faces) != 2:
+            aperto[[gruppo[f.index] for f in e.link_faces]] = True
+    q = np.array([[v.co[:] for v in f.verts] for f in bm.faces]); norma = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); area = np.linalg.norm(norma, axis=1)
+    volume = np.bincount(gruppo, np.einsum('ij,ij->i', q[:, 0] - q.reshape(-1, 3).mean(0), norma), k)
+    opache = [f.verts[:] for f in bm.faces if not vetro[f.material_index]]; bm.verts.index_update()
+    aria = BVHTree.FromPolygons([v.co[:] for v in bm.verts], [[v.index for v in f] for f in opache])
+    caso = np.random.default_rng(7); gira = np.zeros(k, bool); ordine = np.argsort(gruppo, kind='stable'); inizi = np.searchsorted(gruppo[ordine], np.arange(k + 1))
+    for g in range(k):
+        if not aperto[g]:
+            gira[g] = volume[g] < 0; continue
+        ff = ordine[inizi[g]:inizi[g + 1]]; a = area[ff]
+        if a.sum() < 1e-9:
+            continue
+        voto = peso = 0
+        for i in caso.choice(ff, min(len(ff) * 2, 90), p=a / a.sum()):
+            c = Vector(q[i].mean(0)); w = Vector(norma[i] / max(area[i], 1e-12))
+            for d in caso.normal(size=(raggi, 3)):
+                d = Vector(d).normalized(); s = 1 if d.dot(w) > 0 else -1
+                libero = (aria.ray_cast(c + w * s * 1e-3, d)[0] is None) * abs(d.dot(w)); voto += s * libero; peso += libero
+        # le alette del motore il cielo non lo vedono da nessuna parte: restano come le ha fatte l'autore
+        gira[g] = voto < 0 if abs(voto) > .25 * peso and peso > 3 else sum(area[i] * (1 if Vector(norma[i]).dot(com_era[i]) > 0 else -1) for i in ff) < 0
+    bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if gira[gruppo[f.index]]])
+    bm.normal_update(); girate = sum(f.normal.dot(w) < 0 for f, w in zip(bm.faces, com_era))
+    bm.to_mesh(o.data); bm.free(); B.di(f'orienta: {k} gusci, {int(aperto.sum())} aperti; girate {girate} facce su {n}')
+
+
+def innesta(o, cartella, e):
+    """un pezzo da un altro originale nostro (la mitragliatrice nella torretta vuota): si apre come il primo e ne resta ciò che sta nella scatola"""
+    if not (cartella / e['file']).exists():
+        raise SystemExit(f"innesti: manca {cartella / e['file']} ({e.get('nota', '')})")
+    n = apri(cartella / e['file'], e, False); z = Grezzo(n); s = np.array(e['scatola'], float)
+    presi = np.flatnonzero((z.giu >= s[:, 0]).all(1) & (z.su <= s[:, 1]).all(1) & (z.quante >= e.get('facce', [0])[0]) & (z.quante <= e.get('facce', [0, 1e9])[1]))
+    if not len(presi):
+        raise SystemExit(f"innesti: in {e['file']} la scatola {e['scatola']} è vuota")
+    bm = bmesh.new(); bm.from_mesh(n.data); via = ~np.isin(z.isola, presi); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if via[f.index]], context='FACES'); bm.to_mesh(n.data); bm.free()
+    m = Matrix.Translation(P.B(e.get('sposta', [0, 0, 0])))
+    if 'gira' in e:
+        a, b = P.B(e['gira']['a']), P.B(e['gira']['b']); m = m @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(e['gira']['gradi']), 4, b - a) @ Matrix.Translation(-a)
+    n.data.transform(m); B.di(f"innesto da {e['file']}: {len(presi)} isole, {len(n.data.polygons)} facce")
+    return B.fondi([o, n], 'Originale')
+
+
+def apri(file, r, primo=True):
+    """tutto il file in una maglia sola, saldata, in posa e in metri"""
+    if primo:
+        B.vuota()
+    prima = set(bpy.context.scene.objects); bpy.ops.import_scene.gltf(filepath=str(file)); nuovi = set(bpy.context.scene.objects) - prima
+    maglie = [o for o in bpy.context.scene.objects if o in nuovi and o.type == 'MESH']
     for o in maglie:
         m = o.matrix_world.copy(); o.parent = None; o.data.transform(m); o.matrix_world = Matrix.Identity(4)
         if o.data.has_custom_normals:
             o.data.attributes.remove(o.data.attributes['custom_normal'])
     o = B.fondi(maglie, 'Originale')
     for x in list(bpy.context.scene.objects):
-        if x != o:
+        if x != o and x not in prima:
             bpy.data.objects.remove(x)
     og = r['origine']
     v = {'-x': (-1, 0, 0), '+x': (1, 0, 0), '-y': (0, -1, 0), '+y': (0, 1, 0)}[og['muso']]
@@ -113,6 +182,21 @@ def apri(file, r):
         for e in og['pianta']:
             v = forma.pianta(v, t, e)
         o.data.vertices.foreach_set('co', (v @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])).ravel()); o.data.update()
+    for q in r.get('prestiti', []):
+        prima = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=str(Path(file).parent / q['file'])); nuovi = [x for x in bpy.data.objects if x not in prima]
+        for x in nuovi:
+            if x.type == 'MESH':
+                m = x.matrix_world.copy(); x.parent = None; x.matrix_world = Matrix.Identity(4)
+                x.data.transform(Matrix.Translation(P.B(q['arriva'])) @ Matrix.Scale(q.get('scala', 1), 4) @ Matrix.Translation(-P.B(q['centro'])) @ m)
+                if x.data.has_custom_normals:
+                    x.data.attributes.remove(x.data.attributes['custom_normal'])
+                x.data.uv_layers.active.name = o.data.uv_layers.active.name
+        o = B.fondi([o, *(x for x in nuovi if x.type == 'MESH')], 'Originale'); B.di(f"in prestito {q['file']}")
+        for x in list(bpy.context.scene.objects):
+            if x != o:
+                bpy.data.objects.remove(x)
+    if og.get('orienta'):
+        orienta(o, og.get('trasparenti', 'transparent'))
     bm = bmesh.new(); bm.from_mesh(o.data)
     prima = len(bm.verts); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=5e-5); bmesh.ops.triangulate(bm, faces=bm.faces)
     visti = set(); doppie = []                                  # facce disegnate due volte, davanti e dietro: ne resta una (poi «raddrizza»)
@@ -179,7 +263,7 @@ def mostra(quale):
 class Grezzo:
     """la maglia dell'originale in matrici, con le isole"""
 
-    def __init__(self, o):
+    def __init__(self, o, stacca=()):
         m = o.data; n = len(m.polygons)
         c = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', c); self.v = c.reshape(-1, 3)
         t = np.empty(n * 3, np.int32); m.loops.foreach_get('vertex_index', t); self.t = t.reshape(-1, 3)
@@ -188,6 +272,8 @@ class Grezzo:
         e = np.concatenate([self.t[:, [0, 1]], self.t[:, [1, 2]]])
         _, lab = connected_components(coo_matrix((np.ones(len(e), np.int8), (e[:, 0], e[:, 1])), shape=(len(self.v),) * 2), directed=False)
         _, self.isola = np.unique(lab[self.t[:, 0]], return_inverse=True)
+        for m in stacca:                                                             # le facce di quel materiale fanno isola a parte
+            k = self.mat == m; self.isola[k] += self.isola.max() + 1; _, self.isola = np.unique(self.isola, return_inverse=True)
         self.g = np.stack([self.v[:, 0], self.v[:, 2], -self.v[:, 1]], 1)            # nel sistema del gioco
         k = self.isola.max() + 1; q = self.g[self.t]
         self.giu = np.full((k, 3), np.inf); self.su = np.full((k, 3), -np.inf)
@@ -221,7 +307,7 @@ def nodo_di(voce, lato):
     if voce.get('lati') == 'dx':
         return f"{n}_{'dx' if lato > 0 else 'sx'}"
     if voce.get('lati') == '2':
-        return n if lato > 0 else n + '_2'
+        return n if lato > 0 else n[:-1] + '4' if n.endswith('_3') else n + '_2'
     return n
 
 
@@ -268,6 +354,11 @@ def specchia(maglia, lato):
     bmesh.ops.reverse_faces(bm, faces=[x for x in altra if isinstance(x, bmesh.types.BMFace)])
     bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if abs(v.co.x) < 1e-5], dist=2e-5)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.to_mesh(maglia); bm.free()
+
+
+def meta(maglia):
+    """resta la metà destra"""
+    bm = bmesh.new(); bm.from_mesh(maglia); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x < 0], context='VERTS'); bm.to_mesh(maglia); bm.free()
 
 
 def fetta(o, x0, x1):
@@ -336,12 +427,12 @@ def perni(pezzi, r):
             continue
         base = nodo.replace('_sx', '_dx')
         if nodo.startswith('Elica'):
-            c = Vector(r['elica']['centro']); c.x *= -1 if nodo.endswith('_2') else 1; fuori[nodo] = Matrix.Translation(P.B(c))
+            c = Vector(r['elica']['fuori' if nodo.endswith(('_3', '_4')) else 'centro']); c.x *= -1 if nodo.endswith(('_2', '_4')) else 1; fuori[nodo] = Matrix.Translation(P.B(c))
             q = punti_gioco(gruppi.values()); B.di(f'{nodo}: raggio {np.hypot(q[:, 0] - c.x, q[:, 1] - c.y).max():.2f}, z da {q[:, 2].min():.2f} a {q[:, 2].max():.2f}')
             for g, o in gruppi.items():
                 if np.ptp(punti_gioco([o])[:, 1]) < r['elica']['raggio']:           # solo le pale: un mozzo a parte non ha verso
                     continue
-                if verso_elica(o, c) != r['elica'].get('verso', 1):
+                if verso_elica(o, c) != r['elica'].get('verso', 1) * (-1 if r['elica'].get('opposte') and nodo.endswith('_2') else 1):
                     raise SystemExit(f'{nodo}, {g}: le pale sono svergolate per girare dalla parte opposta a «verso»')
             continue
         if nodo.startswith(('Carrello', 'Portello')):
@@ -392,7 +483,13 @@ def fodera(basso, d, gruppi):
     if not bm.faces:
         raise SystemExit(f"fodera di {d['gruppo']}: nella scatola non c'è niente")
     bm.normal_update()
-    for v, n in [(v, v.normal.copy()) for v in bm.verts]:
+    if 'asse' in d:                                              # i risvolti che guardano già dentro, spostati, uscirebbero dalla pelle
+        ax, ay = d['asse']
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.calc_center_median().x - ax) * f.normal.x + (f.calc_center_median().z - ay) * f.normal.z <= 0], context='FACES')
+        sposta = [(v, Vector((v.co.x - ax, 0, v.co.z - ay)).normalized()) for v in bm.verts]      # verso la mezzeria: su una pelle ridotta qualche normale mente
+    else:
+        sposta = [(v, v.normal.copy()) for v in bm.verts]
+    for v, n in sposta:
         v.co -= n * d.get('dentro', .01)
     if 'fino_a' in d:
         orlo = [e for e in bm.edges if e[segno] and e.is_boundary]; vicini = {}
@@ -517,8 +614,12 @@ def distacca(o, pianta, lato, nome):
     bmesh.ops.triangulate(bm, faces=bm.faces); bm.faces.ensure_lookup_table(); albero = BVHTree.FromBMesh(bm)
 
     def coperta(c):                                             # la pelle dell'ala guarda in su: il soffitto di un vano che la buca di un pelo non conta
-        n = albero.ray_cast(c + Vector((0, 0, .0015)), Vector((0, 0, 1)))[1]
-        return n is not None and n.z > 0
+        for _ in range(8):                                      # sopra la pelle di sotto ci può essere un secondo foglio: si passa oltre
+            p, n, _, _ = albero.ray_cast(c + Vector((0, 0, .0015)), Vector((0, 0, 1)))
+            if p is None or n.z > 0:
+                return p is not None
+            c = p
+        return False
     suo = {f.index for f in bm.faces if dentro(f.calc_center_median()) and coperta(f.calc_center_median())}
     bm.to_mesh(o.data); bm.free(); flap = P.copia(o, nome)
     for ob, tiene in ((o, False), (flap, True)):
@@ -526,6 +627,22 @@ def distacca(o, pianta, lato, nome):
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.index in suo) != tiene], context='FACES'); bm.to_mesh(ob.data); bm.free()
     B.di(nome, 'staccato,', len(suo), 'facce')
     return flap
+
+
+def estrai(o, scatola, nome):
+    """la parte di un pezzo che sta in una scatola diventa un pezzo a sé: la deriva cucita alla fusoliera, che da sola si chiude e si taglia"""
+    s = np.array(scatola, float); bm = bmesh.new(); bm.from_mesh(o.data)
+    dentro = lambda p, agio=0: all(s[i, 0] - agio <= v <= s[i, 1] + agio for i, v in enumerate((p.x, p.z, -p.y)))
+    for i in range(3):
+        for x in s[i]:
+            vicine = [f for f in bm.faces if any(dentro(v.co, .3) for v in f.verts) or dentro(f.calc_center_median(), .5)]
+            tutto = list({*vicine, *(e for f in vicine for e in f.edges), *(v for f in vicine for v in f.verts)})
+            bmesh.ops.bisect_plane(bm, geom=tutto, plane_co=P.B(np.where(np.arange(3) == i, x, 0).tolist()), plane_no=P.B(np.eye(3)[i].tolist()))
+    bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); n = P.copia(o, nome)
+    for ob, tieni in ((o, False), (n, True)):
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if dentro(f.calc_center_median()) != tieni], context='FACES'); bm.to_mesh(ob.data); bm.free()
+    B.di(f'{nome}: {len(n.data.polygons)} facce da {o.name}'); return n
 
 
 def ritocca(o, d):
@@ -574,6 +691,24 @@ def riduci(alto, quanti):
     if quanti < n:
         P.scegli([b]); m = b.modifiers.new('r', 'DECIMATE'); m.ratio = quanti / n; m.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='r')
     return b
+
+
+def briciole(o, nodo):
+    """un'ala ridotta lascia in punta scaglie staccate: con flap, alettoni e timoni girerebbero nel vuoto (prova_cerniere_dentro_la_pelle)"""
+    lungo = 2 if nodo == 'Timone' else 0; bm = bmesh.new(); bm.from_mesh(o.data); viste, isole = set(), []
+    for v in bm.verts:
+        if v in viste: continue
+        giro, isola = [v], []
+        while giro:
+            q = giro.pop()
+            if q in viste: continue
+            viste.add(q); isola.append(q); giro += [e.other_vert(q) for e in q.link_edges]
+        isole.append(isola)
+    misura = lambda vv, asse: max(v.co[asse] for v in vv) - min(v.co[asse] for v in vv)
+    tutta = [v for v in bm.verts]; intera = {a: misura(tutta, a) for a in (lungo, 1)}
+    via = [v for i in isole for v in i if misura(i, lungo) < intera[lungo] * .12 and misura(i, 1) < intera[1] * .5]
+    if via and len(via) < len(tutta) / 2: bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(o.data)
+    bm.free()
 
 
 def luci(alto, basso):
@@ -752,14 +887,14 @@ def anima(nodi, ricetta, secondi=2.0, fps=30):
 
 def scrivi_scheda(fuori, r, finali, lont, lato):
     e = r['elica']; nome = r['id']
-    angoli = lambda via: [o.matrix_world @ Vector(v) for o in finali if not o.name.startswith(via) for v in o.bound_box]
+    angoli = lambda via: [o.matrix_world @ v.co for o in finali if not o.name.startswith(via) for v in o.data.vertices]      # i punti veri: la scatola di un timone girato sul perno è più grande di lui
     pt = angoli(('Elica', 'Carrello', 'Portello', 'Ruotino')); giu = [min(p[i] for p in pt) for i in range(3)]; su = [max(p[i] for p in pt) for i in range(3)]
     su[1] = max(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
     scatola = [[round(v, 3) for v in P.G(Vector((giu[0], su[1], giu[2])))], [round(v, 3) for v in P.G(Vector((su[0], giu[1], su[2])))]]
     s = {'id': nome, 'categoria': r.get('categoria', 'aereo'), 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
          'scena': f"res://mezzi/{'navi' if r.get('categoria') == 'nave' else 'aerei'}/{nome}/{nome}.tscn", **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],
          'triangoli': {'vicino': sum(len(p.vertices) - 2 for o in finali for p in o.data.polygons), 'lontano': len(lont.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
-    s['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
+    s['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [p for c in (e['centro'], e.get('fuori')) if c for p in (c, [-c[0], *c[1:]])[:2 if e.get('specchio') else 1]]}
     testi = [t for t in r['livrea'].get('insegne', []) if t['forma'] == 'testo' and t['lato'] == 'fianchi']
     if testi:
         s['scritte'] = [{'testo': t['testo'], 'centro': t['centro'], 'misura': t['misura']} for t in testi]
@@ -777,9 +912,15 @@ def scrivi_scheda(fuori, r, finali, lont, lato):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('ricetta'); ap.add_argument('--originale', required=True); ap.add_argument('--uscita', required=True)
     ap.add_argument('--veloce', action='store_true', help='texture a 1024, per provare'); ap.add_argument('--fino', default='', choices=['', 'elenco', 'pezzi', 'forma'])
-    ap.add_argument('--lavoro', default='/tmp/modelli'); a = ap.parse_args(); Path(a.lavoro).mkdir(parents=True, exist_ok=True)
+    ap.add_argument('--innesti', default='', help='cartella degli altri originali (se manca, quella del primo)'); ap.add_argument('--lavoro', default='/tmp/modelli'); a = ap.parse_args(); Path(a.lavoro).mkdir(parents=True, exist_ok=True)
     r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']; lato = 1024 if a.veloce else r.get('texture', 4096)
-    o = apri(a.originale, r); prepara_materiali(o, r); z = Grezzo(o); nomi = [m.name for m in P.MATERIALI]; P.butta(o)
+    # i finestrini dipinti («vetri» della livrea) servono ai modelli pieni: sopra un tettuccio vero sono riquadri scuri sui montanti (Avenger, 22/12)
+    if any('vetri' in d for d in [r['livrea'], *r.get('livree', {}).values()]) and any(q.get('nodo') == 'Vetro' or q.get('gruppo') == 'vetro' for q in r['pezzi']):
+        raise SystemExit('la livrea ha «vetri» ma il modello ha i vetri veri: togliere la voce')
+    o = apri(a.originale, r)
+    for e in r.get('innesti', []):
+        o = innesta(o, Path(a.innesti or Path(a.originale).parent), e)
+    prepara_materiali(o, r); z = Grezzo(o); nomi = [m.name for m in P.MATERIALI]; P.butta(o)
     if a.fino == 'elenco':
         elenca(z, nomi); return
     preso = riconosci(z, r, nomi)
@@ -817,10 +958,8 @@ def main():
                 s = -1 if n.endswith('_sx') else 1; da, fino_a = (P.B((s * q['gira'][k][0], *q['gira'][k][1:])) for k in 'ab')
                 m.transform(Matrix.Translation(da) @ Matrix.Rotation(math.radians(q['gira']['gradi']), 4, (fino_a - da) * s) @ Matrix.Translation(-da))
             if 'ribalta' in q:                                   # x del piano allo specchio: |x|, a sinistra col segno meno
-                c = q['ribalta'] * (-1 if n.endswith(('_sx', '_2')) else 1)
+                c = q['ribalta'] * (-1 if n.endswith(('_sx', '_2', '_4')) else 1)
                 m.transform(Matrix.Translation((c, 0, 0)) @ Matrix.Diagonal((-1, 1, 1, 1)) @ Matrix.Translation((-c, 0, 0))); m.flip_normals()
-            if 'specchio' in q:
-                specchia(m, 1 if q['specchio'] == 'dx' else -1)
             if 'raddrizza' in q:
                 bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(m); bm.free()
             if 'rovescia' in q:
@@ -847,16 +986,27 @@ def main():
                 pezzi[f'{n}_{lato_}'] = {n: fetta(intero, x0, x1)}
             P.butta(intero)
     segni = pezzi.pop('Segni', {}); dai_tagli = {}
+    for d in r.get('estrai', []):
+        pezzi['Corpo'][d['gruppo']] = estrai(pezzi['Corpo'][d['da']], d['scatola'], d['gruppo'])
+    for k in r.get('tramezzi', []):                              # pareti dentro l'ala, cucite alla pelle: col taglio farebbero buchi
+        B.di(f'{k}: tramezzi tolti', '%d di %d' % togli_nascosti(list(pezzi['Corpo'].values()), raggi=200000, solo=pezzi['Corpo'][k], bordo=0))
     for n, s in r.get('superfici', {}).items():
-        ala = pezzi['Corpo'][s['da']]
+        ala = pezzi['Corpo'][s['da']]; copia = s.get('gemello') == 'copia'
+        if copia:                                                # si taglia la sola destra: la sinistra è la sua copia allo specchio
+            meta(ala.data)
         if 'oltre' in s:                                         # solo la coda della fusoliera: davanti la cabina resta aperta
             davanti, ala = ala, spezza(ala, s['oltre'])
-        aperti = P.chiudi_buchi(ala, 1.2 if 'oltre' in s else .5)
+        aperti = P.chiudi_buchi(ala, s.get('buchi', 1.2 if 'oltre' in s else .5))
         if aperti:
             raise SystemExit(f"{s['da']}: {aperti} spigoli aperti, il taglio di {n} non si può fare")
-        for q, (ob, m) in P.fai_superfici(ala, {n: s}).items():
+        for q, (ob, m) in P.fai_superfici(ala, {n: {**s, 'gemello': False} if copia else s}).items():
             P.togli_briciole(ob, .3); pezzi.setdefault(q, {})[n.replace('_dx', '')] = ob; dai_tagli[q] = m
+            if copia:
+                S = Matrix.Diagonal((-1, 1, 1, 1)); g = P.copia(ob, f'{q}_2|{n}'); g.data.transform(S); g.data.flip_normals()
+                pezzi.setdefault(q + '_2', {})[n] = g; dai_tagli[q + '_2'] = S @ m @ S
         P.togli_briciole(ala, .3)
+        if copia:
+            specchia(ala.data, 1)
         if 'oltre' in s:
             pezzi['Corpo'][s['da']] = ricuci(davanti, ala, s['oltre'])
     for n, d in r.get('distacca', {}).items():
@@ -889,6 +1039,7 @@ def main():
             if quanti is None:
                 raise SystemExit(f'triangoli: manca il gruppo {k} ({len(ob.data.polygons)} facce)')
             bassi.setdefault(n, {})[k] = riduci(ob, quanti)
+            if n.split('_')[0] in ('Alettone', 'Flap', 'Equilibratore', 'Timone'): briciole(bassi[n][k], n.split('_')[0])
     for g, ob in segni.items():                                 # solo sul modello che si copia, non su quello che si vede
         for k in next(v['sopra'] for v in r['pezzi'] if v.get('nodo') == 'Segni' and v['gruppo'] == g):
             for n in pezzi:

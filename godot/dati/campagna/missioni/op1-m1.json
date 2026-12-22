@@ -8,7 +8,7 @@
   "fumi": [{ "pos": [-1066, 17010], "tipo": "caccia_parcheggiati", "brucia": "nero" }, { "pos": [9290, 13190], "tipo": "corazzata_in_porto", "brucia": "nero" }] },
  "area": { "centro": [-500, 8500], "raggio_m": 17000, "tetto_m": 4000, "richiamo": "op1-m1.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "d3a": "b5n" },
+ "ripiego_modelli": {},
 
  "punti": {
   "wheeler": [0, 255, 0],

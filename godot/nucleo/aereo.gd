@@ -29,7 +29,9 @@ var salute: float = 1.0              ## 0..1
 var munizioni: float = -1.0          ## 0..1; −1 = senza limite, e non c'è niente da mostrare
 var carico_rimasto: int = 0          ## bombe, razzi o siluri ancora da sganciare
 var appeso: StringName = &""         ## il prossimo a staccarsi (un tipo di Ordigno): è quello che si vede sotto l'aereo
+var portati: Array[StringName] = []  ## tutto il carico della partenza, nell'ordine in cui si stacca: chi disegna sa che cosa sta sotto quale ala
 var ritardate: bool = false          ## le bombe appese hanno la spoletta ritardata: lasciate basse rimbalzano sull'acqua
+var frenate: bool = false            ## le bombe appese hanno il paracadutino: un tocco ne lascia una fila
 
 var comandi: ComandiVolo = ComandiVolo.new()
 var intento: Intento = Intento.new()
