@@ -87,6 +87,11 @@ func _prepara(caso: String) -> void:
 				if quale.contains("-"):
 					c.mostra(StringName("op" + quale))
 				c.impagina(true)
+		"via":       # un attimo prima di partire: il motore ha preso
+			_menu.casa.esce()
+			_menu.hangar.metti_in_moto()
+			for i: int in 24:
+				_menu.hangar.avanza(0.05)
 		"volo", "pilota":
 			_menu.apri_voce(StringName(caso))
 

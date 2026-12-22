@@ -22,6 +22,13 @@ static func margini() -> Vector4:
 	return Schermo.margini((Engine.get_main_loop() as SceneTree).root) / TemaUI.pixel_per_punto()
 
 
+## il punto dei comandi appoggiati sulla scena: su tablet e computer crescono, se no in tanto spazio sembrano francobolli
+static func punto_scena(vista: Viewport) -> float:
+	var p: float = punto(vista)
+	var a: Rect2 = area(vista)
+	return p * clampf(minf(a.size.x, a.size.y) / p / 560.0, 1.0, 1.4)
+
+
 ## il rettangolo in cui si possono mettere scritte e pulsanti, in unità dell'interfaccia
 static func area(vista: Viewport) -> Rect2:
 	var p: float = punto(vista)

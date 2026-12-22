@@ -240,7 +240,8 @@ func impagina(area: Rect2, p: float) -> void:
 	var giu: float = tasto_volo.position.y - spazio
 	if not _in_piedi:
 		giu = minf(tasto_volo.position.y, y_tessera) - spazio * 0.5
-	riquadro = _frazioni(Rect2(area.position.x, su, area.size.x, giu - su), vista)
+	var aria: float = area.size.x * 0.03                   # la camera dondola: senza, l'elica uscirebbe dal bordo
+	riquadro = _frazioni(Rect2(area.position.x + aria, su, area.size.x - aria * 2.0, giu - su), vista)
 	tasto_vola.clip_text = true
 	for riga: Label in [_riga_volo, _riga_aereo, _sotto]:
 		riga.clip_text = true

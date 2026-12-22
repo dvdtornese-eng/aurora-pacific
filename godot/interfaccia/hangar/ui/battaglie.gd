@@ -47,7 +47,7 @@ func _notification(che: int) -> void:
 
 ## le carte salgono una dopo l'altra
 func entra() -> void:
-	var p: float = KitMenu.punto(get_viewport())
+	var p: float = KitMenu.punto_scena(get_viewport())
 	MosseUI.entra(_indietro, Vector2(-30.0 * p, 0.0))
 	MosseUI.entra(_titolo, Vector2(-30.0 * p, 0.0), MosseUI.FILA)
 	for i: int in carte.size():
@@ -55,7 +55,7 @@ func entra() -> void:
 
 
 func impagina() -> void:
-	var p: float = KitMenu.punto(get_viewport())
+	var p: float = KitMenu.punto_scena(get_viewport())
 	var area: Rect2 = KitMenu.area(get_viewport())
 	var spazio: float = 8.0 * p
 	var lato: float = PaginaCasa.LATO * p

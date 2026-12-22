@@ -131,8 +131,9 @@ func impagina() -> void:
 	var p: float = KitMenu.punto(v)
 	var area: Rect2 = KitMenu.area(v)
 	_ui.theme.default_font_size = int(16.0 * p)
-	casa.impagina(area, p)
-	vista.impagina(area, p)
+	var grande: float = KitMenu.punto_scena(v)
+	casa.impagina(area, grande)
+	vista.impagina(area, grande)
 	var largo: Rect2 = casa.riquadro
 	if sopra is PannelloMenu:
 		var in_piedi: bool = area.size.x < area.size.y
