@@ -129,7 +129,7 @@ func _ready() -> void:
 func _scelte() -> Array[int]:
 	var scelte: Array[int] = []
 	for n: int in range(1, (film["riprese"] as Array).size() + 1):
-		if not _opzioni.has("riprese") or str(n) in _opzioni["riprese"].split(","):
+		if (not _opzioni.has("riprese") or str(n) in _opzioni["riprese"].split(",")) and _ha_istanti(n):
 			if _mappa.is_empty() or RipresaFilm.mappa_di(film, n) == _mappa:
 				scelte.append(n)
 	return scelte
@@ -174,6 +174,13 @@ func _gira(scelte: Array[int]) -> void:
 			if _opzioni.has("fotogrammi"):
 				await RenderingServer.frame_post_draw
 				_salva(via, 0.96)
+
+
+## con `--istanti` contano solo le riprese in cui cadono: così la mappa è quella giusta anche senza dire quale
+func _ha_istanti(n: int) -> bool:
+	var q: Dictionary = film["riprese"][n - 1]
+	return not _opzioni.has("istanti") or Array(_opzioni["istanti"].split(",", false)).any(
+		func(s: String) -> bool: return s.to_float() >= float(q["da"]) and s.to_float() < float(q["a"]))
 
 
 func _suoni_di(n: int) -> Dictionary:
