@@ -1,12 +1,15 @@
 """Dove stanno le case vere (Meshy) sulle mappe del Giappone: isolati interi, una riga di 20 byte l'uno, sopra la città e i paesi
 già dipinti da giappone.py e alta.py (stesse scacchiere, stesse vie). Le case di ogni isolato le mette il gioco, `case_alte.gd`.
+Dove le missioni hanno un bersaglio a terra non ce ne sono: cambiata una missione su queste mappe, si rifanno.
 Rifare solo questo file, senza ricuocere i colori:   /opt/venv-mondo/bin/python isole/cuoci/case.py tokyo"""
 import importlib
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 
+MISSIONI = Path(__file__).resolve().parents[2] / "dati" / "campagna" / "missioni"
 CELLA = 128.0                                    # la stessa di case_alte.gd
 CITTA, PAESE, OFFICINE = 0, 1, 2
 # scacchiera degli isolati (metri) e posti dentro ognuno: colonne, righe, passo fra le case
@@ -49,11 +52,13 @@ def _scacchiera(m, lati, zone, gradi, storto):
 
 
 def _righe(m, tipo, gradi, x, z, vero):
-    """Isolati → righe del file: un bit per posto, acceso dove `vero(stato, x, z)` dice che ci sta una casa."""
+    """Isolati → righe del file: un bit per posto, acceso dove `vero(stato, x, z)` dice che ci sta una casa e nessuna missione ha un bersaglio."""
     du, dv = _posti(tipo)
     c, s = np.cos(np.radians(gradi)), np.sin(np.radians(gradi))
     px, pz = x[:, None] + du * c - dv * s, z[:, None] + du * s + dv * c
     si = np.concatenate([vero(_stato(m, px[k:k + 4096], pz[k:k + 4096]), px[k:k + 4096], pz[k:k + 4096]) for k in range(0, len(x), 4096)]) if len(x) else np.zeros((0, du.size), bool)
+    for bx, bz, raggio in bersagli(m.ID):
+        si &= np.hypot(px - bx, pz - bz) > raggio
     ok = si.any(axis=1)
     r = np.zeros(int(ok.sum()), RIGA)
     r["x"], r["z"], r["tipo"] = x[ok], z[ok], tipo
@@ -61,6 +66,17 @@ def _righe(m, tipo, gradi, x, z, vero):
     r["quante"] = si[ok].sum(axis=1)
     r["posti"] = (si[ok] * (np.uint64(1) << np.arange(du.size, dtype=np.uint64))).sum(axis=1)
     return r
+
+
+def bersagli(nome):
+    """Dove le missioni su questa mappa hanno qualcosa a terra (x, z, raggio da lasciare libero): lì niente case."""
+    tutti = []
+    for via in sorted(MISSIONI.glob("*.json")):
+        missione = json.loads(via.read_text())
+        if missione.get("ambiente", {}).get("mappa") == nome:
+            tutti += [(b["pos"][0], b["pos"][-1], b.get("raggio_m", 25.0) + 35.0) for b in missione.get("bersagli", []) + missione.get("contraerea", [])
+                      if isinstance(b.get("pos"), list)]
+    return np.array(tutti, np.float64).reshape(-1, 3)
 
 
 def _riquadri(m, nome, largo):

@@ -140,9 +140,10 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
 	_suolo.add_child(_vegetazione)
 	if info.has("case"):
-		if ResourceLoader.exists(info["case"]["modelli"]):
+		var modelli: PackedScene = load(info["case"]["modelli"]) as PackedScene if ResourceLoader.exists(info["case"]["modelli"]) else null
+		if modelli != null:
 			_case = CaseAlte.new()
-			_case.prepara(quota, info["case"]["modelli"], GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])))
+			_case.prepara(quota, modelli, GrigliaQuote.apri_gz(cartella + String(info["case"]["file"])))
 			_suolo.add_child(_case)
 		else:
 			push_warning("Isole: mancano le case di " + String(mappa["id"]))

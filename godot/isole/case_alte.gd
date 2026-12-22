@@ -54,7 +54,7 @@ var _materiale: ShaderMaterial
 
 
 ## `modelli`: il .glb con casa_grande, casa_piccola, capannone, ciminiera e, se ci sono, le copie leggere «_lontana» o «_lontano»
-func prepara(quota: Callable, modelli: String, byte: PackedByteArray) -> void:
+func prepara(quota: Callable, modelli: PackedScene, byte: PackedByteArray) -> void:
 	_quota = quota
 	_byte = byte
 	var quante: int = byte.decode_s32(0)
@@ -67,13 +67,13 @@ func prepara(quota: Callable, modelli: String, byte: PackedByteArray) -> void:
 		if not _per_quartiere.has(q):
 			_per_quartiere[q] = []
 		_per_quartiere[q].append(c)
-	var radice: Node = (load(modelli) as PackedScene).instantiate()
+	var radice: Node = modelli.instantiate()
 	for f: Node in radice.find_children("*", "MeshInstance3D", true, false):
 		_maglie[StringName(f.name)] = (f as MeshInstance3D).mesh
 	radice.free()
 	_materiale = ShaderMaterial.new()
 	_materiale.shader = load("res://isole/casa.gdshader")
-	_materiale.set_shader_parameter(&"foto", load(modelli.get_basename() + "_colore.webp"))
+	_materiale.set_shader_parameter(&"foto", load(modelli.resource_path.get_basename() + "_colore.webp"))
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:

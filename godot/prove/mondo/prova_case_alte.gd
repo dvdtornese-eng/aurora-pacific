@@ -80,7 +80,7 @@ func prova_bersagli_liberi() -> void:
 						for i: int in range(0, qui[nome].size(), 16):
 							minimo = minf(minimo, p.distance_to(Vector2(qui[nome][i + 3], qui[nome][i + 11])))
 			guardati += 1
-			verifica(minimo > 40.0, "%s: «%s» ha una casa a %.0f m" % [file, b.get("id", "?"), minimo])
+			verifica(minimo > 40.0, "%s: «%s» ha una casa a %.0f m (rifare: isole/cuoci/case.py %s)" % [file, b.get("id", "?"), minimo, id])
 		isole.queue_free()
 	verifica(guardati > 0, "bersagli guardati %d" % guardati)
 
