@@ -24,6 +24,7 @@ const PER = {
   // nel simulatore di Apple Godot disegna solo con OpenGL, e lo decide questa impostazione: un argomento non basta
   ios: { modello: 'iPhone e iPad', file: 'AuroraPacific3D.xcodeproj', impostazioni: [['rendering', 'renderer/rendering_method.mobile', '"gl_compatibility"']] },
   android: { modello: 'Android emulatore', file: 'AuroraPacific3D.apk', emulatore: true },
+  web: { modello: 'Web', file: 'index.html' },
 };
 const PACCHI = path.join(RADICE, 'godot-prove/pacchi');
 
@@ -66,7 +67,7 @@ function esporta(p, per, g) {
   const guai = errori(testo).filter((e) => !(shader && /Index p_pass = \d+ is out of bounds|expected type: Translation|Failed loading resource: res:\/\/\S+\.csv|"res\.is_null\(\)" is true\. Returning: p_path/.test(e)));
   if (shader && !testo.includes('baking_shaders')) guai.push('gli shader non sono stati preparati: manca «baking_shaders» nel diario');
   const fatti = fs.readdirSync(uscita);
-  if (r.status !== 0 || guai.length || !fatti.some((f) => f.startsWith('AuroraPacific3D'))) {
+  if (r.status !== 0 || guai.length || !fatti.includes(x.file)) {
     console.log(`ERRORE ${p.nome} ${per}: uscita ${r.status ?? r.signal}`);
     console.log(guai.slice(0, 10).join('\n') || testo.split('\n').slice(-25).join('\n'));
     return 1;
