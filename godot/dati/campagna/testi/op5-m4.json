@@ -1,0 +1,361 @@
+{
+ "_come_si_legge": "Testi e voci di op5-m4. Chiave delle battute op5-m4.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende). Il mitragliere guarda indietro e racconta ciò che il pilota non può vedere: le bombe scoppiano sempre dietro la coda.",
+ "missione": "op5-m4",
+ "voci": {
+  "capo": {
+   "chi": "Chi guida i B-25 del 90th",
+   "tono": "uomo di ventisette anni, asciutto e calmo; dà gli ordini come se indicasse una strada",
+   "canale": "radio d'aereo, due motori sotto la voce"
+  },
+  "tre": {
+   "nome": {
+    "en": "THREE",
+    "it": "TRE",
+    "es": "TRES",
+    "fr": "TROIS",
+    "de": "DREI",
+    "ja": "3番機",
+    "pt": "TRÊS"
+   },
+   "chi": "Il Tre, che vola a sinistra e prende la fila di fianco",
+   "tono": "uomo di ventiquattro anni, veloce, si accende presto",
+   "canale": "radio d'aereo, disturbi"
+  },
+  "secondo": {
+   "nome": {
+    "en": "COPILOT",
+    "it": "SECONDO PILOTA",
+    "es": "COPILOTO",
+    "fr": "COPILOTE",
+    "de": "KOPILOT",
+    "ja": "コパイロット",
+    "pt": "COPILOTO"
+   },
+   "chi": "Il secondo pilota, seduto accanto: chiama la fila, la quota e il momento",
+   "tono": "uomo di ventitré anni, preciso; quando dice «ora» è un colpo di frusta, alla fine parla piano",
+   "canale": "interfono: vicino, niente fruscio di radio, due motori sotto"
+  },
+  "mitragliere": {
+   "chi": "Il mitragliere della torretta: guarda indietro, è l'unico che vede cadere le bombe",
+   "tono": "uomo di vent'anni, voce giovane, meravigliato; racconta ciò che vede dietro la coda",
+   "canale": "interfono: vicino, vento forte"
+  },
+  "ottavo": {
+   "nome": {
+    "en": "EIGHTH LEAD",
+    "it": "CAPO DELL'OTTAVO",
+    "es": "LÍDER DEL 8.º",
+    "fr": "LEADER DU 8e",
+    "de": "FÜHRER DER 8.",
+    "ja": "第8中隊長",
+    "pt": "LÍDER DO 8.º"
+   },
+   "chi": "Chi guida lo squadrone appena passato su Boram",
+   "tono": "uomo di trent'anni, senza fiato, contento di essere fuori",
+   "canale": "radio d'aereo, disturbi, motori che si allontanano"
+  },
+  "p38": {
+   "nome": {
+    "en": "P-38 LEAD",
+    "it": "CAPO DEI P-38",
+    "es": "LÍDER P-38",
+    "fr": "LEADER P-38",
+    "de": "P-38-FÜHRER",
+    "ja": "P-38隊長",
+    "pt": "LÍDER P-38"
+   },
+   "chi": "Chi guida i P-38 di copertura",
+   "tono": "uomo di venticinque anni, svelto, occupato",
+   "canale": "radio d'aereo da lontano, respiro nella maschera"
+  }
+ },
+ "testi": {
+  "op5-m4.titolo": {
+   "en": "PARAFRAGS OVER WEWAK",
+   "it": "Pioggia di paracadute su Wewak"
+  },
+  "op5-m4.luogo": {
+   "en": "Wewak, New Guinea, August 17, 1943. Nine in the morning",
+   "it": "Wewak, Nuova Guinea, 17 agosto 1943. Le nove del mattino"
+  },
+  "op5-m4.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "At Wewak their planes are parked wing to wing.",
+     "it": "A Wewak i loro aerei sono parcheggiati ala contro ala."
+    },
+    {
+     "en": "You carry thirty-five small bombs, each with its own parachute.",
+     "it": "Porti trentacinque bombe piccole, ognuna con il suo paracadute."
+    },
+    {
+     "en": "The parachute holds the bomb back, so you can go in right on the palm tops.",
+     "it": "Il paracadute trattiene la bomba, così puoi entrare a filo delle palme."
+    },
+    {
+     "en": "Pick a row, fly straight down it, and tap: nine bombs fall behind you.",
+     "it": "Scegli una fila, percorrila dritto, e tocca: dietro di te cadono nove bombe."
+    },
+    {
+     "en": "Four taps and you're empty. After that, the guns in the nose.",
+     "it": "Quattro tocchi e sei vuoto. Dopo, restano le armi nel muso."
+    }
+   ]
+  },
+  "op5-m4.debriefing.vittoria": {
+   "voce": "mitragliere",
+   "frasi": [
+    {
+     "en": "You two only saw the row in front of you.",
+     "it": "Voi due avete visto solo la fila davanti."
+    },
+    {
+     "en": "I was looking back the whole way.",
+     "it": "Io ho guardato indietro per tutto il tempo."
+    },
+    {
+     "en": "All those little white parachutes. It was almost pretty.",
+     "it": "Tutti quei paracadute bianchi. Era quasi bello."
+    },
+    {
+     "en": "Then they touched the ground.",
+     "it": "Poi hanno toccato terra."
+    }
+   ]
+  },
+  "op5-m4.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Most of them are still standing, Two.",
+     "it": "Sono quasi tutti in piedi, Due."
+    },
+    {
+     "en": "Don't cross the row. Get on the end of it and fly it all the way down.",
+     "it": "Non attraversarla, la fila. Mettiti in fondo e percorrila tutta."
+    },
+    {
+     "en": "Low and straight. The bombs do the rest.",
+     "it": "Basso e dritto. Il resto lo fanno le bombe."
+    }
+   ]
+  },
+  "op5-m4.obiettivo.aerei": {
+   "en": "Destroy fourteen parked aircraft",
+   "it": "Distruggere quattordici aerei a terra."
+  },
+  "op5-m4.obiettivo.armi": {
+   "en": "No bombs left: come back down the rows with the guns",
+   "it": "Bombe finite: ripassa sulle file con le armi"
+  },
+  "op5-m4.stella.1": {
+   "en": "Fourteen aircraft destroyed",
+   "it": "Quattordici aerei distrutti"
+  },
+  "op5-m4.stella.2": {
+   "en": "Twenty aircraft destroyed",
+   "it": "Distruggere venti aerei a terra"
+  },
+  "op5-m4.stella.3": {
+   "en": "Cross Wewak without climbing above the palms",
+   "it": "Attraversare Wewak senza salire sopra le palme"
+  },
+  "op5-m4.radio.boram_brucia": {
+   "voce": "ottavo",
+   "en": "Boram's burning, and we're out. What's left is yours, Ninetieth.",
+   "it": "Boram brucia, e noi siamo fuori. Quello che resta è vostro, Novantesimo."
+  },
+  "op5-m4.radio.in_linea": {
+   "voce": "capo",
+   "en": "Thank you, Eighth. Ninetieth, down. Right on the palm tops.",
+   "it": "Grazie, Ottavo. Novantesimo, giù. A filo delle palme."
+  },
+  "op5-m4.radio.la_tua": {
+   "voce": "capo",
+   "en": "Two, the row on the right is yours. Fly straight down it.",
+   "it": "Due, la fila a destra è tua. Percorrila tutta, dritto."
+  },
+  "op5-m4.radio.paracadute": {
+   "voce": "secondo",
+   "en": "They hang on their parachutes and we're gone before they land. So stay low.",
+   "it": "Restano appese al paracadute, e quando toccano terra noi siamo già via. Quindi resta basso."
+  },
+  "op5-m4.radio.guarda": {
+   "voce": "secondo",
+   "en": "There go the skipper's. See them hanging?",
+   "it": "Ecco quelle del capo. Le vedi, appese?"
+  },
+  "op5-m4.radio.ora_1": {
+   "voce": "secondo",
+   "en": "Now! Let them go!",
+   "it": "Ora! Lasciale andare!"
+  },
+  "op5-m4.radio.ora_2": {
+   "voce": "secondo",
+   "en": "On the row. Now!",
+   "it": "Siamo sulla fila. Ora!"
+  },
+  "op5-m4.radio.ora_3": {
+   "voce": "secondo",
+   "en": "Now! Straight and level!",
+   "it": "Ora! Dritto, così!"
+  },
+  "op5-m4.radio.ancora": {
+   "voce": "secondo",
+   "en": "Again! There's more of them!",
+   "it": "Ancora! Ce ne sono altri!"
+  },
+  "op5-m4.radio.a_segno": {
+   "voce": "mitragliere",
+   "en": "They're going up behind us! One after the other!",
+   "it": "Saltano in aria dietro di noi! Uno dopo l'altro!"
+  },
+  "op5-m4.radio.a_vuoto": {
+   "voce": "mitragliere",
+   "en": "Row's still standing. Get on the end of it, then drop.",
+   "it": "La fila è ancora in piedi. Mettiti in fondo alla fila, poi sgancia."
+  },
+  "op5-m4.radio.wewak": {
+   "voce": "capo",
+   "en": "Wewak, dead ahead. Same again. Two, right-hand row.",
+   "it": "Wewak, dritto davanti. Come prima. Due, la fila di destra."
+  },
+  "op5-m4.radio.svegli": {
+   "voce": "tre",
+   "en": "They're awake down there! Tracers from the beach!",
+   "it": "Laggiù si sono svegliati! Traccianti dalla spiaggia!"
+  },
+  "op5-m4.radio.piu_basso_1": {
+   "voce": "secondo",
+   "en": "Lower. From up here the wind takes them.",
+   "it": "Più basso. Da quassù il vento le porta via."
+  },
+  "op5-m4.radio.piu_basso_2": {
+   "voce": "secondo",
+   "en": "Too high. Everybody down there can see us.",
+   "it": "Troppo alti. Da laggiù ci vedono tutti."
+  },
+  "op5-m4.radio.miccia": {
+   "voce": "mitragliere",
+   "en": "The fire's running down the row! Like a fuse!",
+   "it": "Il fuoco corre lungo la fila! Come una miccia!"
+  },
+  "op5-m4.radio.saltano": {
+   "voce": "secondo",
+   "en": "That was their ammunition!",
+   "it": "Erano le munizioni!"
+  },
+  "op5-m4.radio.gira": {
+   "voce": "capo",
+   "en": "Come around to the right, over the bay. Another row, at the end of the runway.",
+   "it": "Gira a destra, sulla baia. C'è un'altra fila, in fondo alla pista."
+  },
+  "op5-m4.radio.caccia": {
+   "voce": "mitragliere",
+   "en": "Fighters! Three of them, high, coming down!",
+   "it": "Caccia! Tre, in alto, vengono giù!"
+  },
+  "op5-m4.radio.coperti": {
+   "voce": "p38",
+   "en": "Mitchells, we've got them. You stay down there and work.",
+   "it": "Mitchell, ci pensiamo noi. Voi restate giù e lavorate."
+  },
+  "op5-m4.radio.allinea": {
+   "voce": "secondo",
+   "en": "There's the runway. Get on the end of the row, then straighten out.",
+   "it": "Ecco la pista. Mettiti in fondo alla fila, poi raddrizza."
+  },
+  "op5-m4.radio.in_fondo": {
+   "voce": "tre",
+   "en": "Look at that! Two's burned the whole row!",
+   "it": "Guarda là! Il Due ha bruciato tutta la fila!"
+  },
+  "op5-m4.radio.boram_ancora": {
+   "voce": "capo",
+   "en": "Straight on to Boram, Two. One more row on your left. Bombs or guns.",
+   "it": "Dritto su Boram, Due. Ancora una fila, alla tua sinistra. Bombe o armi."
+  },
+  "op5-m4.radio.tardi": {
+   "voce": "mitragliere",
+   "en": "Two more, right behind us! I'm on them!",
+   "it": "Altri due, proprio dietro! Ci penso io!"
+  },
+  "op5-m4.radio.ripassa": {
+   "voce": "capo",
+   "en": "Not enough, Two. Come around and go back over what's standing.",
+   "it": "Non basta, Due. Gira, e ripassa su quello che è in piedi."
+  },
+  "op5-m4.radio.solo_armi": {
+   "voce": "secondo",
+   "en": "That was the last of them. Use the guns!",
+   "it": "Erano le ultime. Usa le armi!"
+  },
+  "op5-m4.radio.quante": {
+   "voce": "mitragliere",
+   "en": "There are whole rows still standing down there.",
+   "it": "Laggiù ci sono ancora file intere in piedi."
+  },
+  "op5-m4.radio.sbrigati_1": {
+   "voce": "capo",
+   "en": "We're running out of time, Two. Finish it.",
+   "it": "Il tempo sta finendo, Due. Finiamola."
+  },
+  "op5-m4.radio.sbrigati_2": {
+   "voce": "tre",
+   "en": "More fighters on the way, Two. Hurry it up.",
+   "it": "Stanno arrivando altri caccia, Due. Sbrigati."
+  },
+  "op5-m4.radio.ultima": {
+   "voce": "capo",
+   "en": "Last pass, Two. After this one we go home.",
+   "it": "Ultimo passaggio, Due. Dopo questo si torna."
+  },
+  "op5-m4.radio.abbastanza": {
+   "voce": "tre",
+   "en": "That's fourteen! No, more. I've lost count!",
+   "it": "E sono quattordici! No, di più. Ho perso il conto!"
+  },
+  "op5-m4.radio.basta": {
+   "voce": "capo",
+   "en": "Ninetieth, that's enough. Out to sea, stay low, we're going home.",
+   "it": "Novantesimo, basta così. Verso il mare, bassi, si torna a casa."
+  },
+  "op5-m4.radio.fumo": {
+   "voce": "mitragliere",
+   "en": "You can still see the parachutes. In all that smoke.",
+   "it": "Si vedono ancora i paracadute. In mezzo a tutto quel fumo."
+  },
+  "op5-m4.radio.fermi": {
+   "voce": "secondo",
+   "en": "Tomorrow there'll be fewer of them in the air.",
+   "it": "Domani in aria ce ne saranno di meno."
+  },
+  "op5-m4.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the fields are back here. Come around.",
+   "it": "Due, i campi sono da questa parte. Torna indietro."
+  },
+  "op5-m4.radio.giocatore_giu": {
+   "voce": "tre",
+   "en": "Two's down! Two's gone in!",
+   "it": "Il Due è giù! È caduto!"
+  },
+  "op5-m4.fine.vittoria": {
+   "en": "Fourteen aircraft destroyed on the ground",
+   "it": "Quattordici aerei distrutti a terra"
+  },
+  "op5-m4.fine.sconfitta": {
+   "en": "The rows are still standing",
+   "it": "Le file sono ancora in piedi"
+  },
+  "op5-m4.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-m4.storia": {
+   "en": "On August 17, 1943, the B-25s found aircraft lined up by the dozen on the Wewak fields. The crews claimed far more than the Japanese records confirm: for that day they list 13 aircraft destroyed and 54 damaged. The attacks went on in the days that followed. For Wewak it was the beginning of the end as an air base, a few weeks before the landing at Lae.",
+   "it": "Il 17 agosto 1943 i B-25 trovarono gli aerei allineati a decine sui campi di Wewak. I piloti dichiararono molte più distruzioni di quante ne confermino i registri giapponesi, che per quel giorno segnano 13 aerei distrutti e 54 danneggiati. Gli attacchi continuarono nei giorni seguenti: per Wewak fu l'inizio della fine come base aerea, poche settimane prima dello sbarco a Lae."
+  }
+ }
+}

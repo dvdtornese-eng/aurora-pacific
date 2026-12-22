@@ -131,6 +131,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 	_vegetazione = VegetazioneAlta.new()
 	_vegetazione.prepara(quota)
 	if info.has("foresta"):
+		_vegetazione.almeno_lontano = float(info.get("alberi_almeno", 0.0))
 		_vegetazione.tono_foresta = Color(info["foresta"][0], info["foresta"][1], info["foresta"][2])
 	if OmbreTerra.servono():
 		_vegetazione.fai_ombre(largo)

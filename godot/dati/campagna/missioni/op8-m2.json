@@ -40,7 +40,7 @@
 
   { "id": "judy", "tipo": "d4y", "parte": "giappone", "ruolo": "picchiatore", "quanti": 4, "formazione": "chutai", "esperienza": "novellino", "in_attesa": true, "carico": "bomba_250",
    "pos": [-15600, 4600, 3300], "rotta": 80, "velocita": 106,
-   "compito": { "tipo": "picchiata", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 2500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 40, "uscita": "ovest" } },
+   "compito": { "tipo": "picchiata", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 2500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 90, "uscita": "ovest" } },
   { "id": "alti", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "in_attesa": true,
    "accanto": { "a": "judy", "scarto": [-250, 0, 350] }, "rotta": 80, "velocita": 106,
    "compito": { "tipo": "scorta", "gruppo": "judy", "scarto": [-250, 0, 350], "ingaggia_m": 1500 } },
