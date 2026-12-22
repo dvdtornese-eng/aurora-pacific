@@ -3,9 +3,19 @@
 import { controllaApertura, controllaMissione, leggi } from './missione.mjs';
 import { verifica } from './prova-a-secco.mjs';
 
-const operazione = leggi('campagna.json').operazioni[2];
+const operazioni = leggi('campagna.json').operazioni;
 const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id), nave = (m, id) => m.navi.find(x => x.id === id);
-const GUASTI = { 'op3-m1': {
+const GUASTI = { 'op1-m1': {
+  'giocatore sotto terra': m => { m.giocatore.pos[1] = 200; },
+  'camera sotto terra': (m, t, f) => { f.inquadrature[1].da[1] = -9; },
+  'file che non dicono quante raffiche reggono': m => { delete m.bersagli.find(b => b.id === 'fila_3').raffiche_per_cadere; },
+  'giro dalla parte che non c\'è': m => { gruppo(m, 'giro').compito.giro = 'avanti'; },
+  'armi che non esistono': m => { m.giocatore.armi_cariche = 'coda'; },
+  'velocità che un P-40 non raggiunge': m => { innesco(m, 'veloce').se.di[0].almeno = 250; },
+  'chi non fa niente vince a tempo': m => { innesco(m, 'rompono').se.di[0] = { tipo: 'dopo', innesco: 'veloce', secondi: 60 }; },
+  'nessuno risponde alla torre': m => { innesco(m, 'siamo_tre').se.di[1].stato = 'fallito'; },
+  'file troppo fragili': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 2; },
+}, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
   'battuta senza testo': m => { innesco(m, 'mira').allora[0].battuta = 'op3-m1.radio.boh'; },
@@ -51,7 +61,7 @@ const GUASTI = { 'op3-m1': {
 } };
 
 function guai(id, rompi) {
-  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), scheda = operazione.missioni.find(x => x.id === id);
+  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), operazione = operazioni.find(o => o.missioni.some(x => x.id === id)), scheda = operazione.missioni.find(x => x.id === id);
   rompi(m, t, f);
   const fermi = [...controllaMissione(m, t, scheda, operazione), ...controllaApertura(m, f)];
   return fermi.length ? fermi : verifica(m, t, scheda).guai;

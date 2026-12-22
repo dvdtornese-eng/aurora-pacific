@@ -239,6 +239,62 @@
      "ente": "USNI",
      "url": "https://www.usni.org/magazines/naval-history-magazine/1992/march/oral-history-butch-ohare-and-thach-weave",
      "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "Interview with Lieutenant George S. Welch, 46th Pursuit Group",
+     "ente": "Hawaii Aviation, copia dell'intervista del 1942",
+     "url": "https://aviation.hawaii.gov/wp-content/uploads/2015/03/Lt.-George-Welch.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "7 December 1941: The Air Force Story, cap. 4",
+     "ente": "US Air Force, su ibiblio HyperWar",
+     "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/7Dec41-4.html",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "Curtiss P-36, Pearl Harbor 1941",
+     "ente": "FlyPast, dicembre 2011",
+     "url": "https://www.jets-are-for-kids.ch/pdf/curtiss_p36_pearl-harbour1941_FlyPast_2011-12.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Valor: Pearl Harbor and Beyond",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/article/valor-pearl-harbor-and-beyond/",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "Wheeler Field",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/airfield/usa/wheeler/index.html",
+     "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Ewa Field",
+     "ente": "Pacific Wrecks",
+     "url": "https://img.pacificwrecks.com/airfield/usa/ewa/index.html",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Haleiwa Fighter Strip (solo indice)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Haleiwa_Fighter_Strip",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Kenneth M. Taylor (solo indice, cita gli atti dell'inchiesta e la stampa)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Kenneth_M._Taylor",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -250,7 +306,8 @@
     "Ora di decollo degli Zero da Formosa l'8 dicembre (09:30 solo su Wikipedia).",
     "Meteo di Wake (8 e 11 dicembre) e di Clark: scelte di gioco finché non c'è una fonte.",
     "Tipo di caccia giapponese a Roi (jfight usato come controfigura).",
-    "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M)."
+    "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M).",
+    "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero)."
    ],
    "discordanze": [
     "Caccia decollati a Pearl Harbor: af.mil dice sei aerei; il museo dell'Esercito (F18) parla di cinque piloti; il museo USAF racconta quattro P-36 decollati da Wheeler, che sommati ai soli Welch e Taylor e al pilota di Bellows superano sei. army.mil riporta 25 missioni di volo dell'Army nella giornata. I numeri non vanno detti in gioco.",
@@ -260,83 +317,114 @@
     "Bombardieri su Wake l'8 dicembre: circa 34 (USMC) contro 36 (NHHC).",
     "Lexington: rapporto d'epoca, 18 bimotori e 16 abbattuti; studi successivi, 17 G4M e 15 persi.",
     "O'Hare: 6 (USNI, ricordo di Thach), 5 più uno danneggiato (cifra ufficiale, NHHC), 3 (Lundstrom via Wikipedia e Warfare History Network).",
-    "Orari del 20 febbraio: il rapporto USA su ibiblio vede il primo contatto radar alle 15:42, Warfare History Network l'avvistamento alle 16:35: probabile differenza di fuso, non verificata."
+    "Orari del 20 febbraio: il rapporto USA su ibiblio vede il primo contatto radar alle 15:42, Warfare History Network l'avvistamento alle 16:35: probabile differenza di fuso, non verificata.",
+    "Attaccanti nel giro intorno a Wheeler alle nove: una trentina (F21), una quindicina (F2), otto-dieci (motivazione della medaglia, F28)."
    ],
    "missioni": [
     {
      "id": "op1-m1",
      "ruolo": "principale",
      "titolo_it": "Decollo sotto le bombe",
-     "titolo_en": "SCRAMBLE FROM HALEIWA",
+     "titolo_en": "TAKEOFF UNDER FIRE",
      "data": "1941-12-07",
-     "ora": "08:15 locali circa",
-     "luogo": "Oahu: campo di Haleiwa, Wheeler Field, cielo di Barbers Point",
+     "ora": "verso le 09:00 locali",
+     "luogo": "Oahu: Wheeler Field, cielo di Wahiawa e di Ewa",
      "tipo": "difesa_base",
      "tipo2": "combattimento",
      "aereo": "p40",
      "reparto": "47th Pursuit Squadron, USAAF (pilota immaginario aggregato)",
      "carico": "nessuno",
-     "gesto_unico": "Prendere velocità rasoterra, appena staccati dalla pista, prima di poter affrontare i picchiatori su Wheeler.",
+     "gesto_unico": "Staccarsi da terra in mezzo all'attacco, restare rasoterra finché non c'è velocità, poi mettersi in fila dietro a chi mitraglia il campo.",
      "storicita": "ispirata",
-     "briefing_it": "Wheeler è sotto attacco. A Haleiwa c'è un P-40 pronto, armato solo in parte. Non aspettare ordini scritti: sei già in aria, resta basso finché non hai velocità e togli i bombardieri dalle nostre piste. Attento alla nostra contraerea: stamattina spara a tutto. Poi torna sopra Wheeler.",
-     "obiettivo": "Impedire ai bombardieri in picchiata di distruggere gli aerei rimasti a terra.",
+     "briefing_it": "Siamo scesi a Wheeler solo per ricaricare, e stanno tornando. Decolliamo adesso, contro di loro. Resta rasoterra finché non hai velocità. Girano intorno al campo in fila, sempre verso destra, e tirano sui caccia che ci restano. Mettiti in fila dietro. Hai solo le armi nelle ali, quindi vai vicino. Attento alla nostra contraerea: stamattina spara a tutto.",
+     "obiettivo": "Salva i caccia rimasti a terra: almeno due file su sei",
      "stelle": [
-      "Salvare almeno il 60% degli aerei parcheggiati",
-      "Abbattere 2 bombardieri in picchiata senza scendere sotto il 50% di salute"
+      "Salva almeno quattro file di caccia",
+      "Abbatti 2 bombardieri e chiudi con almeno metà della corazza"
      ],
      "svolgimento": [
-      "0:00 appena staccato da Haleiwa, basso e lento (il decollo è nel filmato): prendere velocità lungo la costa",
-      "0:45 primi bombardieri in picchiata su Wheeler",
-      "2:30 gli Zero mitragliano gli aerei parcheggiati",
-      "3:30 checkpoint: ultima formazione verso Barbers Point",
-      "4:30 inseguimento sul mare",
-      "6:00 ritorno in volo su Wheeler, fine senza atterrare"
+      "0:00 appena staccato dall'erba di Wheeler, in faccia agli attaccanti: basso, lento, il campo che brucia",
+      "0:16 solo le armi nelle ali; due Zero in quota che non ti hanno ancora visto",
+      "0:34 c'è velocità: in fila dietro ai picchiatori che girano verso destra e mitragliano i parcheggi",
+      "1:10 il capo ha uno Zero in coda sopra Wahiawa: lasciare il campo per lui o no (primo punto di ripresa)",
+      "2:10 punto di ripresa: gli attaccanti rompono e scappano verso il mare",
+      "2:25 a sinistra si vede bruciare il porto",
+      "2:50 contraerea americana che spara a tutto: passare a pelo delle canne da zucchero",
+      "4:10 un ultimo bombardiere gira da solo sopra Ewa",
+      "4:40 il cielo è vuoto; la torre chiede in quanti sono rimasti"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:10",
      "obiettivi_dinamici": [
       {
-       "se": "un P-40 in decollo viene attaccato",
-       "allora": "la radio chiede di coprirlo prima di tornare sui bombardieri"
+       "se": "uno Zero si mette in coda al capo sopra Wahiawa",
+       "allora": "si può lasciare il campo per liberarlo; se nessuno ci va, il capo è ferito e scende a Haleiwa, e alla fine si resta in due"
       },
       {
-       "se": "il giocatore entra nel cono della contraerea amica",
-       "allora": "la radio avvisa di allargare"
+       "se": "si passa in quota vicino alla contraerea americana",
+       "allora": "spara anche a noi: la radio dice di passare rasoterra"
+      },
+      {
+       "se": "un bombardiere resta da solo sopra Ewa",
+       "allora": "va preso prima che scappi sul mare"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattina, nubi sparse sulle montagne, mare calmo, luce bassa da est",
+     "durata_min": 5,
+     "meteo": "mattina, nubi sparse sulle montagne, fumo nero sul campo e sul porto",
      "nemici": [
-      "d3a (bombardieri in picchiata)",
-      "a6m (caccia)"
+      "9 d3a che mitragliano in fila, più uno solo sopra Ewa",
+      "2 a6m"
      ],
      "alleati": [
-      "1-2 P-40 gregari",
-      "contraerea a terra"
+      "2 P-40",
+      "contraerea a terra che spara a tutti"
      ],
      "documentato": [
       {
-       "fatto": "L'attacco comincia alle 7:55 del 7 dicembre; Wheeler Field, base principale dei caccia, è tra i primi campi colpiti.",
+       "fatto": "L'attacco comincia alle 7:55 del 7 dicembre; Wheeler Field, base principale dei caccia, è tra i primi campi colpiti. Le bombe prendono gli hangar 1 e 3.",
        "fonti": [
         "F1",
-        "F2"
+        "F2",
+        "F22"
        ]
       },
       {
-       "fatto": "George Welch e Kenneth Taylor, del 47th Pursuit Squadron, decollano da Haleiwa con P-40 armati solo in parte, senza ordini; tornano a terra per riarmarsi.",
+       "fatto": "Welch e Taylor, del 47th Pursuit Squadron, decollano da Haleiwa con le sole armi da .30, combattono sopra Ewa e scendono a Wheeler a ricaricare.",
        "fonti": [
         "F2",
-        "F4"
+        "F21",
+        "F24"
        ]
       },
       {
-       "fatto": "Welch parte con le sole mitragliatrici calibro .30 e abbatte un bombardiere in picchiata sopra Barbers Point; gli sono accreditate quattro vittorie, a Taylor due.",
+       "fatto": "Mentre ripartono il campo viene mitragliato di nuovo: uno decolla lungo la pista, l'altro nel verso opposto, in faccia agli attaccanti. Le cassette di munizioni rimaste sull'ala cadono al decollo.",
        "fonti": [
-        "F2",
-        "F3"
+        "F21",
+        "F28"
        ]
       },
       {
-       "fatto": "I piloti di Wheeler e Haleiwa abbattono in tutto dieci aerei giapponesi secondo l'Aeronautica USA.",
+       "fatto": "Gli attaccanti giravano intorno al campo in fila, verso destra, quasi a terra; inseguiti, stringevano sempre a destra.",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Sopra Wahiawa Welch abbatte l'aereo in coda a Taylor, che è ferito a un braccio; poi un altro, solo, sulla spiaggia di Barbers Point.",
+       "fonti": [
+        "F21",
+        "F24",
+        "F28"
+       ]
+      },
+      {
+       "fatto": "La contraerea americana spara anche sugli aerei americani e uccide un pilota decollato da Wheeler.",
+       "fonti": [
+        "F22",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Ai due sono accreditate sei vittorie; dieci in tutto quelle dei caccia dell'esercito quel giorno.",
        "fonti": [
         "F1",
         "F3"
@@ -344,21 +432,24 @@
       }
      ],
      "inventato": [
-      "Il giocatore è un terzo pilota che non esiste.",
-      "Ordine e posizione delle ondate sono composti per il gioco.",
-      "Munizioni infinite e nessun rientro per riarmare (regole di gioco)."
+      "Il giocatore è un terzo pilota che non esiste, e solo lui resta con le armi nelle ali.",
+      "I due veri decolli e le due zone di combattimento sono raccolti in una missione sola.",
+      "La batteria amica sulla strada di Ewa e il suo posto.",
+      "Le parole alla radio, le munizioni infinite."
      ],
-     "debriefing_it": "Pochi caccia riuscirono a decollare. Welch e Taylor partirono senza ordini da Haleiwa e ebbero insieme sei vittorie accreditate; ricevettero la Distinguished Service Cross. Gran parte degli aerei americani di Oahu fu distrutta o danneggiata, quasi tutta a terra. Era solo l'inizio della guerra.",
+     "debriefing_it": "Pochi caccia riuscirono a decollare. Welch e Taylor partirono da Haleiwa senza ordini, combatterono sopra Ewa, scesero a Wheeler a ricaricare e ripartirono in mezzo all'attacco. Ebbero insieme sei vittorie accreditate e la Distinguished Service Cross. Gran parte degli aerei americani di Oahu fu distrutta o danneggiata, quasi tutta a terra. Era solo l'inizio della guerra.",
      "riusa": [
-      "ondate di caccia",
+      "duello",
       "bombardieri in picchiata nemici",
-      "difesa base",
-      "gregari"
+      "gregari",
+      "ultimo inseguimento"
      ],
      "nuovo": [
-      "modello P-40",
-      "campo di Haleiwa e Wheeler",
-      "aerei parcheggiati distruggibili"
+      "modello P-40 (per ora P-51)",
+      "Wheeler Field con hangar e caccia parcheggiati distruggibili",
+      "nemici che mitragliano a giro",
+      "contraerea che spara a tutti",
+      "partenza a pochi metri da terra"
      ],
      "teatro_kit": "oahu",
      "si_apre_dopo": null
