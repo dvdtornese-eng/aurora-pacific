@@ -1,13 +1,13 @@
 {
  "passi": [
   {"finche": "in_alto", "fai": "vai", "dove": "sopra", "quota": 3300},
-  {"finche": "prima_finita", "fai": "fianco", "chi": ["picchia"]},
+  {"finche": "prima_finita", "fai": "caccia", "chi": ["picchia"], "bassa": 200},
   {"finche": "bassi", "fai": "vai", "dove": "sopra", "quota": 1300},
   {"finche": "siluri_finiti", "fai": "fianco", "chi": ["vivi", "relitto"], "bassa": 40},
   {"finche": "il_sole", "fai": "vai", "dove": "sopra", "quota": 3500},
-  {"finche": "seconda_finita", "fai": "fianco", "chi": ["dal_sole"]},
+  {"finche": "seconda_finita", "fai": "caccia", "chi": ["dal_sole"], "bassa": 200},
   {"finche": "uno_solo", "fai": "vai", "dove": "sopra", "quota": 2500},
-  {"finche": "avanti", "fai": "fianco", "chi": ["solo"]},
+  {"finche": "avanti", "fai": "caccia", "chi": ["solo"], "bassa": 200},
   {"fai": "vai", "dove": "sopra", "quota": 1500}
  ]
 }

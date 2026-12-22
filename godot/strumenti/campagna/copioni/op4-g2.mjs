@@ -34,8 +34,8 @@ export default {
     { se: dopo('decidi_tu', 26), gruppo: 'vivi', da: 'capo' },
   ],
   a_segno: { vivi: n => (n > 1 ? 1 : 0), relitto: n => n },
-  attesi: { medio: { convoglio: 'riuscito', soccorsi: 'riuscito' }, scarso: { convoglio: 'fallito' }, bravo: { soccorsi: 'riuscito', ultimo: 'riuscito' }, solo_i_vivi: { soccorsi: 'fallito' } },
+  attesi: { medio: { convoglio: 'riuscito', soccorsi: 'riuscito' }, fermo: { convoglio: 'fallito' }, bravo: { soccorsi: 'riuscito', ultimo: 'riuscito' }, solo_i_vivi: { soccorsi: 'fallito' } },
   tacciono: { bravo: ['persa_2', 'relitto_colpito', 'insegue'], fermo: ['primo', 'avanti'], medio: ['persa_3', 'insegue'] },
-  solo_vero: ['acqua', 'le_guardo_io'],
+  solo_vero: ['le_guardo_io', 'serpeggia'],
   risposte: { quale: ['gli_dico'], seconda_finita: ['fino_a_quella'] },
 };

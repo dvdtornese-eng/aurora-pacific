@@ -8,19 +8,19 @@
 
 | Modello | Missioni che ferma | Missioni dove oggi c'è una riserva | Si pilota in (su 80) | Originale | Nota |
 |---|---|---|---|---|---|
+| Nave da trasporto | `op4-g2`, `op4-s1`, `op7-m4` | `op1-m2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | G4M Betty | `op1-m4`, `op7-m1` |  | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | G3M Nell | `op1-g1`, `op1-s2` |  | 1 | manca; il G4M può farne le veci | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
-| Nave da trasporto | `op7-m4` | `op1-m2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | Ki-21 Sally | `op1-g1` |  |  | manca; il G4M può farne le veci | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
-| SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-m3`, `op2-m4`, `op3-g2`, `op3-m3`, `op3-s1`, `op4-m1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
-| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op3-g2`, `op3-m1`, `op3-m4`, `op4-m1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-m3`, `op2-m4`, `op3-g2`, `op3-m3`, `op3-s1`, `op4-g2`, `op4-m1`, `op4-s1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
+| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op3-g2`, `op3-m1`, `op3-m4`, `op4-g2`, `op4-m1`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op4-g2`, `op4-s1`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
-| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
+| TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op7-m1` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op3-m2`, `op3-s1`, `op4-s2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
-| TBF Avenger |  | `op3-g2`, `op3-m2`, `op7-m1` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | TBD Devastator |  | `op2-m3`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
 | Portaerei Enterprise |  | `op1-s2`, `op4-m1`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero 6 sul ponte |
@@ -60,7 +60,9 @@
 | `op3-m3` | nessuno | mare |
 | `op3-m4` | nessuno | mare |
 | `op3-s1` | nessuno | mare |
+| `op4-g2` | trasporto | mare |
 | `op4-m1` | nessuno | mare |
+| `op4-s1` | trasporto | guadalcanal |
 | `op4-s2` | nessuno | mare |
 | `op7-m1` | g4m | mare |
 | `op7-m4` | os2u, aikokumaru, mercantile | truk |

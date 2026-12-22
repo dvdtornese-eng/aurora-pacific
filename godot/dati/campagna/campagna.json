@@ -5187,22 +5187,22 @@
      "carico": "nessuno",
      "gesto_unico": "Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua.",
      "storicita": "ispirata",
-     "briefing_it": "Sono partite undici navi. Sei si muovono ancora. Portano uomini e riso a Guadalcanal. Noi siamo in tre. Il cambio arriva prima del buio, dicono. Non li fermerai tutti. Scegli quello che ha ancora la bomba. Quello che l'ha già sganciata, lascialo andare. Anche se ce l'hai davanti.",
+     "briefing_it": "Sono partite undici navi. Sette si muovono ancora. Portano uomini e riso a Guadalcanal. Noi siamo in tre. Il cambio arriva prima del buio, dicono. Non li fermerai tutti. Scegli quello che ha ancora la bomba. Quello che l'ha già sganciata, lascialo andare. Anche se ce l'hai davanti.",
      "obiettivo": "Fa' arrivare al tramonto almeno quattro trasporti",
      "stelle": [
-      "Ne restano cinque, o di più",
+      "Ne restano almeno sei",
       "Il Tre torna a casa, e nessuno ha colpito gli uomini in acqua"
      ],
      "svolgimento": [
-      "0:00 sopra il convoglio: sei navi in moto, una ferma che brucia",
-      "0:35 picchiatori da sud-ovest, con la scorta",
-      "1:50 siluranti bassi da due lati: tre sulle navi in moto, due sul relitto",
-      "3:00 il cambio non arriva",
-      "3:15 altri picchiatori, dal sole",
-      "4:40 uno solo, sulla prima nave della fila",
-      "5:20 il caccia di testa lampeggia: avanti"
+      "0:00 sopra il convoglio: sette navi in moto, una ferma che brucia",
+      "0:27 picchiatori da sud-ovest, con la scorta",
+      "1:45 siluranti bassi da due lati: tre sulle navi in moto, due sul relitto",
+      "3:05 il cambio non arriva",
+      "3:20 altri picchiatori, dal sole, uno per nave",
+      "5:20 uno solo, sulla prima nave della fila",
+      "5:50 il caccia di testa lampeggia: avanti"
      ],
-     "punto_di_ripresa": "3:15",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
        "se": "due siluranti vanno sulla nave ferma",
@@ -5273,7 +5273,7 @@
      "inventato": [
       "I tre piloti sono immaginari, e anche il fratello del Tre.",
       "Che gli Zero fossero tre e che il cambio non arrivi: è una scena nostra, ispirata agli attacchi in cui sopra le navi c'erano pochi caccia o nessuno.",
-      "Le ondate sono compresse e più piccole.",
+      "Le ondate sono compresse e più piccole. I siluri sulla nave ferma sono nostri: i siluranti veri trovarono altre due navi ferme.",
       "Una bomba basta a fermare un trasporto."
      ],
      "debriefing_it": "Di undici trasporti, quel giorno sei andarono perduti e uno tornò indietro. I cacciatorpediniere salvarono circa cinquemila uomini, ma quasi niente di ciò che le navi portavano. Le ultime quattro si arenarono a Guadalcanal e furono distrutte al mattino. A terra scesero circa duemila soldati. Per chi era già lì, la fame continuò.",
