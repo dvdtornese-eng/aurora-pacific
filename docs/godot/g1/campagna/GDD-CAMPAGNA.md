@@ -207,7 +207,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · La spiaggia nera | 19/2/1945 | Attacco a terra + da portaerei | F4U Corsair | Spostare il tiro verso l'interno all'ordine, nell'istante in cui i mezzi toccano riva. |
+| m1 · La spiaggia nera | 19/2/1945 | Attacco a terra + scorta | F4U Corsair | Smettere di sparare: all'ordine il tiro lascia la spiaggia e va 500 metri nell'interno, nell'istante in cui i mezzi toccano la sabbia. |
 | m2 · La prima rotta lunga | 7/4/1945 | Scorta + combattimento aereo | P-51D Mustang | Mettersi davanti ai B-29 e fermare un asso che li attacca di muso. |
 | m3 · L'ultima uscita della Yamato | 7/4/1945 | Siluri + attacco a navi | TBF Avenger | Cercare il fianco scoperto di una corazzata sbandata, che cambia lato a ogni virata. |
 | m4 · Il picchetto numero 15 (finale) | 11/5/1945 | Difesa della flotta | F4U Corsair | Restare incollati a due piccole navi e lasciare gli inseguimenti lontani agli altri caccia. |
@@ -226,7 +226,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|
 | Combattimento aereo | 9, più 34 miste | 3 | 17 |
 | Intercettazione | 8 | 5 | 12 |
-| Scorta | 11 | 11 | 1 |
+| Scorta | 11 | 11 | 2 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
@@ -235,7 +235,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |
-| Da portaerei | 1 | 3 | 4 |
+| Da portaerei | 1 | 3 | 3 |
 
 <!-- fine:tipi -->
 

@@ -17,6 +17,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 5.75 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-g2 «Fino alle dieci» | A6M Zero | 6 minuti | [op10-g2.md](giocabili/op10-g2.md) |
+| op10-m1 «La spiaggia nera» | F4U Corsair | 4.3 minuti | [op10-m1.md](giocabili/op10-m1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op10-s1 «Uomini in mare» | F6F Hellcat | 4.2 minuti | [op10-s1.md](giocabili/op10-s1.md) |
 | op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5 minuti | [op10-s2.md](giocabili/op10-s2.md) |

@@ -12081,6 +12081,13 @@
      "ente": "libro (copia in rete)",
      "url": "https://erenow.org/ww/the-twilight-warriors/24.php",
      "aperta": true
+    },
+    {
+     "id": "F43",
+     "titolo": "Closing In: Marines in the Seizure of Iwo Jima, D-Day (Joseph H. Alexander)",
+     "ente": "National Park Service (USMC)",
+     "url": "https://www.nps.gov/parkhistory/online_books/wapa/extContent/usmc/pcn-190-003131-00/pcn-190-003131-00/sec3.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -12151,48 +12158,54 @@
      "titolo_it": "La spiaggia nera",
      "titolo_en": "BLACK SAND",
      "data": "1945-02-19",
-     "ora": "08:15 locali",
+     "ora": "08:57 locali",
      "luogo": "Spiagge di sbarco di Iwo Jima, ai fianchi del monte Suribachi",
      "tipo": "attacco_terra",
-     "tipo2": "portaerei",
+     "tipo2": "scorta",
      "aereo": "f4u",
      "reparto": "VMF-124 (Marines), portaerei Essex; il pilota è immaginario",
-     "carico": "bombe e razzi",
-     "gesto_unico": "Spostare il tiro verso l'interno all'ordine, nell'istante in cui i mezzi toccano riva.",
+     "carico": "nessuno: solo mitragliatrici, razzi e napalm li hanno già usati alle 08:05",
+     "gesto_unico": "Smettere di sparare: all'ordine il tiro lascia la spiaggia e va 500 metri nell'interno, nell'istante in cui i mezzi toccano la sabbia.",
      "storicita": "documentata",
-     "briefing_it": "Tra meno di un'ora i Marines scendono su quella sabbia. Tu voli basso sui fianchi delle spiagge, sotto il Suribachi, e colpisci le postazioni sulle alture. Quando i mezzi da sbarco arrivano a riva, sposti il fuoco nell'interno. Non sparare mai sulla linea dei nostri.",
-     "obiettivo": "Distruggi le postazioni che dominano le spiagge prima e durante l'arrivo della prima ondata",
+     "briefing_it": "Fra tre minuti i nostri sono su quella spiaggia. Il colonnello vuole che strisciamo la pancia sulla sabbia. Parole sue. Quando dico di allungare, allunghi. Subito. Cinquecento metri più in là. Davanti al fumo bianco ci sono loro. Dietro, ci siamo noi.",
+     "obiettivo": "Copri lo sbarco: colpisci ciò che spara sulla spiaggia",
      "stelle": [
-      "Distruggi almeno 8 postazioni",
-      "Nessun colpo sulla zona dei Marines dopo l'ordine di allungare"
+      "Fai tacere il monte, la cava e i quattro mortai",
+      "Nessun colpo sulla spiaggia dopo l'ordine"
      ],
      "svolgimento": [
-      "0:00 decollo dalla Essex",
-      "1:00 avvicinamento a bassa quota, Suribachi davanti",
-      "2:00 primo passaggio: razzi e bombe sulle postazioni",
-      "4:00 checkpoint: i mezzi da sbarco si muovono",
-      "4:30 il fuoco si sposta nell'interno",
-      "6:30 ultimo passaggio e rientro sul mare"
+      "0:00 rasente al mare, il Suribachi a sinistra e la fila dei mezzi davanti",
+      "0:20 la prima passata lungo la riva, dietro agli altri Corsair",
+      "0:44 una seconda fila più in alto; e nessuno spara sui mezzi, e non piace a nessuno",
+      "1:32 checkpoint: toccano la sabbia; l'ordine di allungare, fumo bianco sulla linea dei nostri",
+      "1:50 la spiaggia si sveglia: il monte, poi i mortai, poi la cava dall'altra parte",
+      "2:55 salgono sul gradone: si allunga ancora, verso il campo",
+      "4:15 si vede il campo d'aviazione"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:32",
      "obiettivi_dinamici": [
       {
-       "se": "una batteria sul fianco apre il fuoco sui mezzi",
-       "allora": "la radio la segnala come bersaglio urgente"
+       "se": "i mezzi toccano la sabbia",
+       "allora": "l'ordine di allungare: da lì ogni raffica sulla spiaggia cade sui nostri, costa una stella e avvicina la sconfitta"
       },
       {
-       "se": "i mezzi toccano la riva",
-       "allora": "la radio ordina di allungare il tiro; colpire la spiaggia fa fallire la prova"
+       "se": "un cannone o un mortaio resta in piedi",
+       "allora": "ogni nove secondi una granata sulla spiaggia; a trenta i Marines non avanzano più e la missione è persa"
+      },
+      {
+       "se": "i mortai tacciono presto",
+       "allora": "i Marines salgono sul gradone prima, e si allunga ancora"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 4.3,
      "meteo": "mattino sereno, visibilità ottima, mare quasi calmo, vento leggero da nord",
      "nemici": [
-      "postazioni di mortaio, mitragliatrici e contraerea"
+      "contraerea",
+      "postazioni a terra"
      ],
      "alleati": [
-      "Corsair del VMF-124",
-      "mezzi da sbarco",
+      "f4u",
+      "MANCA:LVT",
       "navi in appoggio"
      ],
      "documentato": [
@@ -12220,18 +12233,20 @@
       }
      ],
      "inventato": [
-      "Il pilota, i bersagli precisi (postazioni di mortaio e mitragliatrici), i tempi di gioco compressi e il passaggio finale a comando radio"
+      "Chi vola, i compagni, Barca Sei e le parole alla radio, tranne la frase del colonnello e il rapporto «resistenza moderata, terreno pessimo»",
+      "I posti precisi delle postazioni e dei mortai",
+      "I tempi: il silenzio dei giapponesi durò circa un'ora e la salita ai gradoni tutta la mattina, qui passano in un minuto",
+      "Il fumo bianco sulla linea dei Marines"
      ],
-     "debriefing_it": "I Marines sbarcarono alle 09:00. La sabbia vulcanica e un alto gradone li rallentarono sotto il fuoco dal Suribachi e dalle alture. A sera circa 30.000 uomini erano a terra, con 519 morti in combattimento e 47 per le ferite. La bandiera sul Suribachi salì il 23 febbraio.",
+     "debriefing_it": "I primi mezzi toccarono la spiaggia fra le 08:59 e le 09:03, e il mitragliamento si spostò di 500 iarde nell'interno. I giapponesi aspettarono che la spiaggia fosse piena, poi spararono dal Suribachi, dalla cava e dai gradoni. A sera circa 30.000 uomini erano a terra, con 519 morti in combattimento e 47 per le ferite. La battaglia durò trentasei giorni.",
      "riusa": [
-      "attacco a base/contraerea",
-      "sbarco",
-      "decollo con catapulta"
+      "fumogeni che segnano un punto",
+      "zona amica da non colpire",
+      "postazioni che si mitragliano"
      ],
      "nuovo": [
-      "isola di Iwo Jima con Suribachi",
-      "napalm",
-      "zona amica da non colpire"
+      "linea del fuoco che avanza con chi è a terra",
+      "mezzi da sbarco che arrivano sulla sabbia (per ora il Higgins)"
      ],
      "teatro_kit": "iwo",
      "si_apre_dopo": "op9-m4"

@@ -202,3 +202,47 @@ func prova_op10_s1_senza_esca() -> void:
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"da_solo") and not b.storia.scattati.has(&"vado"), "op10-s1: senza esca l'idrovolante parte da solo, più tardi")
 	uguale(b.esito, &"vittoria", "op10-s1: e si può vincere lo stesso")
+
+
+func prova_op10_m1_la_spiaggia_nera() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m1", 0.5, 2)
+	for id: StringName in [&"prima", &"seconda_fila", &"ordine", &"apre_monte", &"salgono", &"finito", &"nera"]:
+		verifica(b.storia.scattati.has(id), "op10-m1: si passa da «%s»" % id)
+	verifica(b.storia.scattati.get(&"prima", 99.0) < 40.0, "op10-m1: la prima postazione cade nel primo minuto")
+	verifica(b.secondi() < 360.0, "op10-m1: dura meno di sei minuti")
+	for x: String in ["barca_1", "barca_6", "barca_12"]:
+		var n: Nave = b.per_nave[StringName(x)]
+		var suolo: float = b.mondo.quota_suolo(n.pos.x, n.pos.z)
+		verifica(n.nodi < 0.5 and absf(suolo) < 3.0, "op10-m1: %s è ferma sulla riva (il fondo è a %.1f m)" % [x, suolo])
+	uguale(_gioca(&"op10-m1", 0.0, 1, "medio", true).esito, &"sconfitta", "op10-m1: chi non spara perde la spiaggia")
+
+
+## il gesto della missione: sulla stessa sabbia, prima dell'ordine una raffica non costa niente, dopo cade sui nostri
+func prova_op10_m1_allungare() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-m1").duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-m1", 1) as PilotaMissione
+	chi.bravura = 0.5
+	_spara_sulla_sabbia(b, &"sabbia_1")
+	while not b.finita and b.secondi() < 300.0 and not b.storia.scattati.has(&"smettere"):
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"prima_sabbia_1") and not b.storia.scattati.has(&"nostri_sabbia_1"), "op10-m1: prima dell'ordine la sabbia è ancora loro")
+	for r: int in range(1, 9):
+		verifica(not b.in_piedi(StringName("riva_%d" % r)), "op10-m1: all'ordine nessuna postazione di riva resta in piedi in mezzo ai nostri")
+	var prima: int = b.installazioni[&"marines"].colpi
+	_spara_sulla_sabbia(b, &"sabbia_2")
+	for k: int in 30:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"nostri_sabbia_2"), "op10-m1: dopo l'ordine una raffica lì cade sui nostri")
+	uguale(b.installazioni[&"marines"].colpi, prima + 3, "op10-m1: e lo sbarco ne paga il prezzo")
+	uguale(b.storia.stati.get("allunga", &""), &"fallito", "op10-m1: l'obiettivo di allungare è perso")
+
+
+## una passata di chi gioca su un bersaglio: tante pallottole quante ne servono perché conti
+func _spara_sulla_sabbia(b: Battaglia, dove: StringName) -> void:
+	for k: int in Installazione.COLPI_A_RAFFICA:
+		b._mitragliata(b.installazioni[dove].pos, b.giocatore.id)
