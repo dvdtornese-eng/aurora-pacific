@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
 # Gira e monta il video di presentazione: ogni fotogramma del motore vero, poi musica e suoni messi dove succedono le cose.
-#   strumenti/effetti/trailer.sh [--res 1280x720] [--fps 120] [--profilo=high] [--riprese=1,4] [--solo-montaggio] [--fogli] CARTELLA
+#   strumenti/effetti/trailer.sh [--res 1280x720] [--fps 120] [--profilo=high] [--riprese=1,4] [--fitte=3,13] [--solo-montaggio] [--fogli] CARTELLA
 #   in piedi per il telefono: --res 720x1280 (le inquadrature sono altre, scritte in trailer.json, non un ritaglio)
 # Si disegnano --fps fotogrammi al secondo (30, 60, 120, 240) e si fondono a gruppi nei 30 del video finito: è il mosso vero di una cinepresa,
 # e a parità di peso il video compresso esce più pulito. Senza scheda grafica bastano 30 o 60.
+# `--fitte`: le riprese dove un aereo passa a pochi metri si disegnano quattro volte più fitte e si fondono subito a quattro a quattro, se no
+# l'ala che attraversa lo schermo si vede a gradini.
 # In CARTELLA restano `fotogrammi/fNNNNN.jpg`: se il giro si ferma si rilancia uguale e riprende da dove era. Per rifare una ripresa si
 # cancellano i suoi fotogrammi. `--fogli` stampa dieci fotogrammi al secondo di ogni ripresa, per guardarli tutti.
 # Il risultato è l'originale di alta qualità, `trailer-RES.mp4`: lo comprime per la pagina strumenti/effetti/presentazione.sh.
 set -euo pipefail
 QUI="$(cd "$(dirname "$0")/../.." && pwd)"
-RES=1280x720; FPS=120; PROF=high; RIPRESE=""; SOLO=0; FOGLI=0; CARTELLA=""
+RES=1280x720; FPS=120; PROF=high; RIPRESE=""; FITTE=""; SOLO=0; FOGLI=0; CARTELLA=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --res) RES="$2"; shift 2;;
     --fps) FPS="$2"; shift 2;;
     --profilo=*) PROF="${1#*=}"; shift;;
     --riprese=*) RIPRESE="$1"; shift;;
+    --fitte=*) FITTE="${1#*=}"; shift;;
     --solo-montaggio) SOLO=1; shift;;
     --fogli) FOGLI=1; shift;;
     *) CARTELLA="$1"; shift;;
@@ -27,17 +30,30 @@ mkdir -p "$CARTELLA/fotogrammi"; CARTELLA="$(cd "$CARTELLA" && pwd)"
 GODOT="${GODOT_BIN:-$(command -v godot || true)}"
 FFMPEG="${FFMPEG:-ffmpeg}"
 SCENA=res://effetti/trailer/trailer.tscn
+PIEDI=""; [ "${RES%x*}" -lt "${RES#*x}" ] && PIEDI="--in-piedi"
+"$GODOT" --headless --path "$QUI" "$SCENA" -- $PIEDI --fps="$FPS" --suoni="$CARTELLA/suoni.json" >/dev/null 2>&1
+# gira QUALI_RIPRESE FOTOGRAMMI_AL_SECONDO DOVE: un Godot per mappa, così le isole si montano una volta sola
+gira() {
+  local MAPPA
+  mkdir -p "$3"
+  for MAPPA in $("$GODOT" --headless --path "$QUI" "$SCENA" -- --mappe $1 2>/dev/null | sed -n 's/^MAPPA //p'); do
+    SCENA="$SCENA" SCADE="${SCADE:-7000}" bash "$QUI/strumenti/mondo/scatta.sh" --res "$GRANDE" --passo 60 --profilo="$PROF" $1 --mappa="$MAPPA" --fps="$2" \
+      --ritaglio="$RES" --fotogrammi="$3"
+  done
+}
 if [ "$SOLO" = 0 ]; then
   # un sedicesimo in più per lato, poi si ritaglia: la grana delle nuvole ai bordi resta fuori
   GRANDE="$((${RES%x*} * 17 / 16 / 2 * 2))x$((${RES#*x} * 17 / 16 / 2 * 2))"
-  # un Godot per mappa: le isole si montano una volta sola
-  for MAPPA in $("$GODOT" --headless --path "$QUI" "$SCENA" -- --mappe $RIPRESE 2>/dev/null | sed -n 's/^MAPPA //p'); do
-    SCENA="$SCENA" SCADE="${SCADE:-7000}" bash "$QUI/strumenti/mondo/scatta.sh" --res "$GRANDE" --passo 60 --profilo="$PROF" $RIPRESE --mappa="$MAPPA" --fps="$FPS" \
-      --ritaglio="$RES" --fotogrammi="$CARTELLA/fotogrammi"
-  done
+  if [ -n "$FITTE" ]; then
+    # quelle già fuse si saltano; le altre restano in `fitti` finché non sono complete, così un giro interrotto riprende
+    MANCANO="$(python3 "$QUI/strumenti/effetti/trailer_fitte.py" "$CARTELLA" "$FITTE" --mancano)"
+    if [ -n "$MANCANO" ]; then
+      gira "--riprese=$MANCANO" $((FPS * 4)) "$CARTELLA/fitti"
+      python3 "$QUI/strumenti/effetti/trailer_fitte.py" "$CARTELLA" "$MANCANO"
+    fi
+  fi
+  gira "$RIPRESE" "$FPS" "$CARTELLA/fotogrammi"
 fi
-PIEDI=""; [ "${RES%x*}" -lt "${RES#*x}" ] && PIEDI="--in-piedi"
-"$GODOT" --headless --path "$QUI" "$SCENA" -- $PIEDI --fps="$FPS" --suoni="$CARTELLA/suoni.json" >/dev/null 2>&1
 python3 "$QUI/strumenti/effetti/trailer_audio.py" "$CARTELLA/suoni.json" "$CARTELLA/colonna.wav"
 python3 - "$CARTELLA" "$FOGLI" <<'PY'
 import json, sys
