@@ -55,7 +55,8 @@ static func direzione(altezza_gradi: float, azimut_gradi: float) -> Vector3:
 
 ## L'ora da dare a Mondo.imposta perché il sole stia alto quanto stava davvero quel giorno in quel luogo. Mondo ha una
 ## sola tavola del sole (un giorno d'estate ai tropici): il 4 giugno 1942 a Midway le 6:16 dell'orologio sono le 6,75 della tavola.
-## L'azimut resta quello della tavola: a Midway in giugno sbaglia di meno di 2 gradi, d'inverno anche di 40.
+## L'azimut della tavola a Midway in giugno sbaglia di meno di 2 gradi, d'inverno anche di 40: quello vero (posizione().y) si dà a
+## Mondo.imposta come quarto valore.
 static func ora_di_tavola(anno: int, mese: int, giorno: int, ora_locale: float, fuso_ore: float, lat: float, lon: float) -> float:
 	var sole: Vector2 = posizione(anno, mese, giorno, ora_locale, fuso_ore, lat, lon)
 	var mattina: bool = sole.y < 180.0

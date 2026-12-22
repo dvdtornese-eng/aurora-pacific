@@ -24,6 +24,20 @@ struct Scia {
 	vec2 pendenza;   // onde della V
 };
 
+// grumi senza letture di texture (per bordi della scia, sbuffi, frangenti): valori 0..1 a celle di lato 1. `lontano`
+// (0..1) li porta alla media quando la cella è più piccola del pixel, così non brulicano
+float grumo(vec2 p, float lontano) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	uvec2 c = uvec2(ivec2(i));
+	uint k = c.x * 1597u + c.y * 51749u;
+	vec4 v = vec4(float(aria_hash(k) >> 8u), float(aria_hash(k + 1597u) >> 8u), float(aria_hash(k + 51749u) >> 8u),
+			float(aria_hash(k + 53346u) >> 8u)) / 16777216.0;
+	float n = mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
+	return mix(clamp((n - 0.5) * 1.6 + 0.5, 0.0, 1.0), 0.5, lontano);
+}
+
 // metri dietro la prua (x), metri di traverso (y, positivo a dritta) e direzione della nave quando è passata di lì (zw)
 vec4 nella_rotta(int i, vec2 p) {
 	vec2 centro = scafo_posto[i].xy;
@@ -90,9 +104,13 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 		vec2 dwy = vec2(dot(dpy, verso), dot(dpy, fianco));
 		vec4 grumi = textureGrad(schiuma_trama, w / vec2(113.0, 47.0), dwx / vec2(113.0, 47.0), dwy / vec2(113.0, 47.0));
 		// i bordi si sfrangiano solo lungo la rotta (diversi a dritta e a sinistra): se cambiassero anche di traverso
-		// lascerebbero isolette di schiuma in fila fuori dalla scia
-		float lato_s = r.y < 0.0 ? 2.3 : 0.0;
-		float sfr = sin(w.x * 0.061 + lato_s) * 0.24 + sin(w.x * 0.173 + lato_s * 2.0) * 0.14 + sin(w.x * 0.417 + lato_s * 3.0) * 0.07;
+		// lascerebbero isolette di schiuma in fila fuori dalla scia. Il rumore è quello della trama (grumi), non onde
+		// regolari: niente denti di sega
+		float lato_s = r.y < 0.0 ? 0.43 : 0.0;
+		float sfr = (grumo(vec2(w.x / 31.0, lato_s * 40.0), smoothstep(8.0, 30.0, impronta)) - 0.5) * 0.46;
+		// sbuffi di decine di metri lungo la scia: l'acqua battuta esce a grumi
+		float puff = grumo(w / vec2(34.0, 23.0), smoothstep(6.0, 22.0, impronta));
+		float sbuffo = smoothstep(0.22, 0.78, puff * 0.62 + grumi.b * 0.38);
 		float q = 0.0;       // parte coperta dal merletto
 		float densa = 0.0;   // schiuma piena
 
@@ -120,17 +138,20 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 		float ampia = semi;      // mezza larghezza dell'acqua battuta: lì i bracci non si disegnano
 		if (y > 0.0) {
 			float nasce = smoothstep(0.0, lungo * 0.07, y);
-			float cuore = (largo * 0.42 + pow(y, 0.62) * 0.50) * (1.0 + sfr * 0.55);
-			float larga = max(largo * 0.62 + min(y, 900.0) * 0.048, cuore * 1.25);      // senza sfrangiature
-			ampia = larga * (1.0 + sfr * 0.80);
-			float dentro_cuore = 1.0 - smoothstep(0.35, 1.30, al / cuore);
-			float dentro = 1.0 - smoothstep(0.55, 1.20, al / ampia);
-			densa = max(densa, dentro_cuore * nasce * 1.20 * exp(-y / (35.0 + vel * 5.5)));
+			// stretta a poppa, poi si allarga sempre: a un chilometro è tre volte la nave
+			float cuore = (largo * 0.34 + pow(y, 0.66) * 0.56) * (1.0 + sfr * 0.55);
+			float larga = max(largo * 0.50 + min(y, 1500.0) * 0.095, cuore * 1.25);      // senza sfrangiature
+			ampia = larga * (1.0 + sfr * 0.75);
+			// i vortici spingono l'orlo dentro e fuori: bordo a grumi, non una lama
+			float al_t = max(al + (puff - 0.5) * cuore * 0.55 + (grumi.b - 0.5) * cuore * 0.30, 0.0);
+			float dentro_cuore = 1.0 - smoothstep(0.30, 1.40, al_t / cuore);
+			float dentro = 1.0 - smoothstep(0.45, 1.25, al_t / ampia);
+			densa = max(densa, dentro_cuore * nasce * 1.20 * exp(-y / (35.0 + vel * 5.5)) * (0.55 + 0.80 * sbuffo));
 			float orli = (al / ampia - 0.82) * 4.0;
-			float velo = dentro * (0.66 * exp(-y / 230.0) + 0.18 * exp(-y / 750.0))
+			float velo = dentro * (0.66 * exp(-y / 300.0) + 0.20 * exp(-y / 900.0))
 					+ exp(-orli * orli) * 0.30 * exp(-y / 260.0)
 					+ dentro_cuore * 0.30 * exp(-y / 320.0);
-			q = max(q, velo * nasce);
+			q = max(q, velo * nasce * mix(1.0, 0.55 + 0.90 * sbuffo, smoothstep(10.0, 90.0, y)));
 			s.aria = max(s.aria, forza * nasce * (dentro * 0.75 * exp(-y / 520.0) + dentro_cuore * 0.45 * exp(-y / 260.0)));
 			s.liscio = max(s.liscio, forza * nasce * (1.0 - smoothstep(0.55, 1.70, al / larga)) * exp(-y / 1100.0));
 		}
@@ -146,13 +167,14 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 		// la schiuma dei bracci sta solo sulle creste, a tratti obliqui, e solo vicino alla nave
 		float fuori_scia = smoothstep(ampia * 0.9, ampia * 1.7, al);
 		float cime = fascia * smoothstep(0.45, 1.0, sin(fase)) * fuori_scia * exp(-dopo / (lungo * 0.55));
-		q = max(q, cresta * 0.45 * exp(-dopo / (lungo * 0.6)));
+		q = max(q, cresta * (0.30 + 0.35 * creste) * exp(-dopo / (lungo * 1.3)));
 		// l'onda del braccio non è uguale dappertutto: a tratti si spegne
-		float spegne = exp(-dopo / 240.0) * forza * (1.0 - smoothstep(onda_d * 0.18, onda_d * 0.55, impronta))
+		float spegne = exp(-dopo / 520.0) * forza * (1.0 - smoothstep(onda_d * 0.22, onda_d * 0.70, impronta))
 				* (0.75 + 0.5 * grumi.g);
 		vec2 k = -verso * 0.574 + fianco * (r.y < 0.0 ? -0.819 : 0.819);
-		s.pendenza += k * cos(fase) * 0.10 * fascia * spegne;
-		s.aria = max(s.aria, cresta * creste * fuori_scia * 0.16 * exp(-dopo / (lungo * 0.9)) * forza);
+		s.pendenza += k * cos(fase) * 0.16 * fascia * spegne;
+		// da in alto i bracci si leggono come due righe d'acqua mossa, più chiara, che durano centinaia di metri
+		s.aria = max(s.aria, cresta * (0.35 + 0.65 * creste) * fuori_scia * 0.34 * exp(-dopo / (lungo * 2.2)) * forza);
 		// le onde trasversali dentro la V, appena accennate
 		float dentro_v = (1.0 - smoothstep(braccio * 0.55, braccio, al)) * smoothstep(lungo, lungo * 1.6, x);
 		float onda_t = onda_d * 4.0;
@@ -182,12 +204,13 @@ Scia leggi_scie(vec2 p, vec2 dpx, vec2 dpy, float impronta) {
 		velata = clamp(velata * mix(0.55, 1.0, q) + q * 0.16, 0.0, 0.93) * smoothstep(0.0, 0.18, q);
 		float marmo = trama.r * 0.45 + fine.r * 0.40 + fine.a * 0.15;
 		float piena = clamp(densa * (0.24 + 1.15 * marmo) + max(densa - 0.95, 0.0) * 1.0 - 0.07, 0.0, 1.0);
-		float media = max(q * (0.18 + 0.45 * q), min(densa, 1.0) * 0.72);
+		// vista di striscio la trama si perde nella media: restano gli sbuffi, o diventa una fascia di vernice
+		float media = max(q * (0.18 + 0.45 * q), min(densa, 1.0) * (0.30 + 0.62 * sbuffo));
 		float copre = mix(max(velata, piena), media, smoothstep(5.0, 18.0, impronta));
 		copre = max(copre, clamp(cime * forza * (0.05 + 1.0 * chiazze) * smoothstep(0.1, 0.9, fine.r) * 0.95, 0.0, 0.7));
 		if (copre > s.schiuma) {
 			s.schiuma = copre;
-			s.grana = marmo;
+			s.grana = mix(marmo, sbuffo, 0.3);
 		}
 	}
 	return s;
