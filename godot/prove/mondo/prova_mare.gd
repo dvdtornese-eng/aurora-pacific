@@ -447,7 +447,7 @@ func prova_la_schiuma_da_vicino_sta_sulle_creste() -> void:
 	var funzione: String = s.get_slice("float schiumette(", 1).get_slice("\n}\n", 0)
 	verifica(funzione.length() > 60 and not funzione.contains("rumore2"), "le creste piccole non nascono da un rumore a celle")
 	verifica(s.contains("schiumette(filo, s1.w)"), "stanno dove le onde medie si ripiegano")
-	var vicino: String = s.get_slice("vec4 t = textureGrad(schiuma_trama, cresta * p1", 1).get_slice("\n\t}\n", 0)
+	var vicino: String = s.get_slice("vec4 t = texture(schiuma_trama, cresta * p1", 1).get_slice("\n\t}\n", 0)
 	verifica(vicino.contains("bianca *= mix(1.0,") and vicino.contains("presso_q);"), "la trama buca anche il bianco delle onde lunghe")
 
 
@@ -474,6 +474,14 @@ func prova_la_schiuma_di_riva_resta_a_filamenti() -> void:
 		var resta: float = livelli[livello] / livelli[0]
 		nota("pixel di %.1f m: trama larga %d m, contrasto rimasto %d%%" % [pixel, int(lato), int(resta * 100.0)])
 		verifica(resta > 0.85, "pixel di %.1f m: i filamenti si vedono ancora (%d%%)" % [pixel, int(resta * 100.0)])
+
+
+## le onde sono le letture più care del mare: con textureGrad() costavano quasi il doppio, a parità di immagine (misurato in Chromium)
+func prova_le_onde_si_leggono_senza_gradienti_a_mano() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	for trama: String in ["t, vec3(uv", "pend0", "pend1", "pend2"]:
+		verifica(not testo.contains("textureGrad(%s" % trama), "il mare legge «%s» con texture()" % trama)
+	verifica(testo.contains("mix(texture(t, vec3(uv, f.x + base)), texture(t, vec3(uv, f.y + base)), f.z)"), "due fotogrammi delle onde sfumati fra loro")
 
 
 ## il difetto: con l'iPhone in piedi, guardando giù da 400 m, le creste piccole che si rompono erano tondi bianchi pieni (puntini

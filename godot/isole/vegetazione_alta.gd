@@ -21,7 +21,7 @@ const KUNAI_VICINO := 0.5
 const ALTRI_TONI := Color(1.0, 1.0, 0.95)
 ## sul telefono e nel browser una cella con più piante di così (la giungla di Munda, i cocchi di Tarawa) ha solo il modello medio, e
 ## solo da vicino: in un bosco così fitto la pianta intera non si distingue, e da sola valeva mezzo milione di triangoli
-const CELLA_FITTA := 250
+const CELLA_FITTA := 100
 ## altezza massima ammessa della canna (la controlla la prova)
 const CANNA_MASSIMA := 3.2
 ## quante celle al più si fanno in un fotogramma, dopo il primo giro

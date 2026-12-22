@@ -119,8 +119,9 @@ void vertex() {
 	VERTEX += lungo * (dietro / max(z, 0.001));
 }
 
-// pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata
-vec4 leggi_pendenze(sampler2DArray t, vec2 uv, vec2 dx, vec2 dy, float periodo, float sc, float sa, float texel, float impronta) {
+// pendenza media (x, z), varianza nascosta dentro il pixel, schiuma di una cascata. Sono le letture più care del mare (7 decimi del
+// suo costo nel browser): si fanno con texture() e mai con textureGrad(), che a parità di immagine costa quasi il doppio
+vec4 leggi_pendenze(sampler2DArray t, vec2 uv, float periodo, float sc, float sa, float texel, float impronta) {
 	vec3 f = fotogramma(periodo);
 	vec2 media = vec2(0.0);
 	float quadrato = 0.0;
@@ -132,7 +133,7 @@ vec4 leggi_pendenze(sampler2DArray t, vec2 uv, vec2 dx, vec2 dy, float periodo, 
 		}
 		float scala = stato == 0 ? sc : sa;
 		float base = float(stato) * FOTOGRAMMI;
-		vec4 a = mix(textureGrad(t, vec3(uv, f.x + base), dx, dy), textureGrad(t, vec3(uv, f.y + base), dx, dy), f.z);
+		vec4 a = mix(texture(t, vec3(uv, f.x + base)), texture(t, vec3(uv, f.y + base)), f.z);
 		media += (a.xy * 255.0 - 128.0) / 127.0 * scala * peso;
 		quadrato += a.z * 2.0 * scala * scala * peso;
 		schiuma += a.w * peso;
@@ -227,16 +228,15 @@ void fragment() {
 	// sul telefono le chiazze medie si ricavano dalla stessa lettura
 	vec4 medio = vec4(macro.g, macro.b, macro.a, macro.r);
 	if (!leggero) {
-		medio = textureGrad(dettagli, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 910.0 + 0.37,
-				mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * dpx / 910.0, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * dpy / 910.0);
+		medio = texture(dettagli, mat2(vec2(0.6, -0.8), vec2(0.8, 0.6)) * p / 910.0 + 0.37);
 	}
 	float raffica = smoothstep(0.30, 0.70, macro.b * 0.6 + medio.b * 0.4);
 	// le tessere delle onde si leggono in punti storti (onde.gdshaderinc): da quota non si ripetono a griglia
 	vec2 p0 = storto0(p);
 	vec2 p1 = storto1(p);
 
-	vec4 s0 = leggi_pendenze(pend0, p0 / onde_lato.x, dpx / onde_lato.x, dpy / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
-	vec4 s1 = leggi_pendenze(pend1, p1 / onde_lato.y, dpx / onde_lato.y, dpy / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
+	vec4 s0 = leggi_pendenze(pend0, p0 / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
+	vec4 s1 = leggi_pendenze(pend1, p1 / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
 	// il fondo si rilegge in ogni pixel dentro la mappa (fuori non si legge niente): i vertici lontani sono troppo radi
 	vec4 con_apertura = leggi_fondale_e_apertura(p);
 	vec3 fondo = con_apertura.xyz;
@@ -246,12 +246,12 @@ void fragment() {
 	float prof = max(-fondo.x, 0.0);
 	vec4 s2 = vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0);
 	if (tre_cascate && impronta < 0.9) {
-		s2 = leggi_pendenze(pend2, p1 / onde_lato.z, dpx / onde_lato.z, dpy / onde_lato.z, onde_periodo.z, smax_calmo.z, smax_agitato.z, onde_lato.z / 128.0, impronta);
+		s2 = leggi_pendenze(pend2, p1 / onde_lato.z, onde_periodo.z, smax_calmo.z, smax_agitato.z, onde_lato.z / 128.0, impronta);
 		s2 = mix(s2, vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0), smoothstep(0.35, 0.9, impronta));
 	} else if (!tre_cascate && impronta < 0.9 && prof > 7.0) {
 		// profilo leggero: le increspature sono un solo fotogramma che scorre col vento (una lettura); sul basso si saltano
 		vec2 uv = (p1 - vv * tempo_mondo * 0.9) / onde_lato.z;
-		vec4 a = textureGrad(pend2, vec3(uv, 0.0), dpx / onde_lato.z, dpy / onde_lato.z);
+		vec4 a = texture(pend2, vec3(uv, 0.0));
 		vec2 media = (a.xy * 255.0 - 128.0) / 127.0 * mix(smax_calmo.z, smax_agitato.z, tempesta);
 		float quanto = smoothstep(0.35, 0.9, impronta);
 		s2 = vec4(media * (1.0 - quanto), mix(0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), quanto), 0.0);
@@ -275,7 +275,7 @@ void fragment() {
 	if (presso_q > 0.0) {
 		mat2 giro_m = mat2(vec2(0.78, 0.62), vec2(-0.62, 0.78));
 		vec2 um = giro_m * (p1 - vv * tempo_mondo * 0.55) / LATO_MINUTE;
-		minute = textureGrad(pend2, vec3(um, 0.0), giro_m * dpx / LATO_MINUTE, giro_m * dpy / LATO_MINUTE);
+		minute = texture(pend2, vec3(um, 0.0));
 		vec2 inc = transpose(giro_m) * ((minute.xy * 255.0 - 128.0) / 127.0) * mix(smax_calmo.z, smax_agitato.z, tempesta);
 		g += inc * MINUTE_FORZA * presso_q * vivo * piatto * (1.0 - 0.7 * tempesta);
 	}
@@ -438,7 +438,7 @@ void fragment() {
 		// i filamenti sono lunghi come la cresta (di traverso al vento). Larghi uguali, da 400 m con l'iPhone in piedi ogni ciuffo era un
 		// puntino bianco duro
 		mat2 cresta = mat2(vec2(vv.x, vt.x * 0.4), vec2(vv.y, vt.y * 0.4)) / LATO_SCHIUMETTE;
-		vec4 t = textureGrad(schiuma_trama, cresta * p1, cresta * dpx, cresta * dpy);
+		vec4 t = texture(schiuma_trama, cresta * p1);
 		float filo = t.r * 0.6 + t.b * 0.4;
 		bianca *= mix(1.0, 0.25 + 0.75 * smoothstep(0.20, 0.70, filo), presso_q);
 		// col temporale le creste le disegnano già quelle di sopra: qui restano appena
