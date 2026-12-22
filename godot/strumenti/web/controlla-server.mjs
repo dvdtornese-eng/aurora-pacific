@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Dopo il caricamento: ogni file della cartella c'è anche sul server, con la stessa misura, e la pagina è proprio quella nuova.
+// Se è tutto a posto toglie da pezzi/ gli avanzi di un caricamento interrotto, che chi carica non sa di aver lasciato.
 //   FTP_SERVER=… UTENTE=… CHIAVE=… CARTELLA_SITO=/…/gioco/ node godot/strumenti/web/controlla-server.mjs <cartella locale>
 // Usa curl (FTP cifrato); le credenziali passano da un file di configurazione su stdin, non dalla riga di comando.
 import fs from 'node:fs';
@@ -11,8 +12,9 @@ const { FTP_SERVER, UTENTE, CHIAVE, CARTELLA_SITO } = process.env;
 if (!FTP_SERVER || !UTENTE || !CHIAVE || !CARTELLA_SITO) { console.error('mancano i dati FTP'); process.exit(2); }
 const q = (s) => s.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
 
-function prendi(via) {
-  const conf = `user = "${q(UTENTE)}:${q(CHIAVE)}"\nurl = "ftp://${q(FTP_SERVER)}/${q(encodeURI((CARTELLA_SITO + via).replace(/^\/+/, '')))}"\nssl-reqd\ninsecure\nsilent\nshow-error\nmax-time = 60\nretry = 3\n`;
+function prendi(via, dopo = []) {
+  const conf = `user = "${q(UTENTE)}:${q(CHIAVE)}"\nurl = "ftp://${q(FTP_SERVER)}/${q(encodeURI((CARTELLA_SITO + via).replace(/^\/+/, '')))}"\nssl-reqd\ninsecure\nsilent\nshow-error\nmax-time = 60\nretry = 3\n`
+    + dopo.map((c) => `quote = "-${q(c)}"\n`).join('');   // comandi dati nella cartella, dopo averne letto l'elenco
   const r = spawnSync('curl', ['-K', '-'], { input: conf, maxBuffer: 1 << 28 });
   if (r.status !== 0) throw new Error(`${via || 'cartella'}: ${r.stderr.toString().trim()}`);
   return r.stdout;
@@ -39,5 +41,14 @@ for (const sotto of ['', 'pezzi/']) {
   }
 }
 if (!prendi('index.html').equals(fs.readFileSync(path.join(LOCALE, 'index.html')))) guai.push('index.html sul server non è quello nuovo');
+if (!guai.length) {
+  const nostri = new Set(fs.readdirSync(path.join(LOCALE, 'pezzi')));
+  const avanzi = [...elenco('pezzi/').keys()].filter((n) => /^[a-z0-9_-]+-[0-9a-f]{10}-\d{2,}\.bin$/.test(n) && !nostri.has(n));
+  if (avanzi.length) {
+    prendi('pezzi/', avanzi.map((n) => 'DELE ' + n));
+    const restano = avanzi.filter((n) => elenco('pezzi/').has(n));
+    console.log(`avanzi tolti: ${avanzi.length - restano.length} su ${avanzi.length}`);
+  }
+}
 console.log(guai.length ? guai.join('\n') + '\nSERVER: FAIL' : `SERVER: PASS, ${quanti} file, ${(byte / 1e6).toFixed(1)} MB`);
 process.exit(guai.length ? 1 : 0);

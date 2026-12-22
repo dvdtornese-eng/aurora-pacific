@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(ESPORTATO, 'index.js'), `
 class Engine {
 	static getMissingFeatures() { return []; }
 	constructor(c) { this.c = c; window.__config = c; window.__fs = {}; }
-	copyToFS(via, dati) { window.__fs[via] = dati; }
+	copyToFS(via, dati) { if (dati) window.__fs[via] = dati; else delete window.__fs[via]; }
 	async conta(b) { const h = await crypto.subtle.digest('SHA-256', b); return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 	async init(exe) { this.m = await this.conta(await (await fetch(exe + '.wasm')).arrayBuffer()); }
 	async preloadFile(dati, via) { this.via = via; this.g = await this.conta(dati); }
@@ -48,12 +48,13 @@ execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPOR
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
   + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-let chiesti = [], guastaLinea = false, senzaAccesso = false;
+let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false;
 const rotti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
+  if (spariti && via.includes('/pezzi/f4f')) { rs.writeHead(404); rs.end(); return; }
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
   if (!via.startsWith('/gioco/') || !fs.existsSync(f)) { rs.writeHead(404); rs.end(); return; }
   if (via.includes('/pezzi/')) chiesti.push(path.basename(via));
@@ -105,6 +106,12 @@ try {
   prova('un pacchetto chiesto dal gioco arriva intero', pacco === sha(dati['pacchetti/f4f.pck']));
   prova('un pacchetto che non esiste dà -1', await p.evaluate(() => { window.auroraPagina.chiediPacchetto('niente'); return window.auroraPagina.statoPacchetto('niente'); }) === -1);
 
+  prova('un pacchetto lasciato libera la memoria', await p.evaluate(() => { const a = window.auroraPagina; a.lasciaPacchetto('f4f'); return !(a.viaPacchetto('f4f') in window.__fs) && a.statoPacchetto('f4f') < 1; }));
+  chiesti = [];
+  await p.evaluate(() => window.auroraPagina.chiediPacchetto('f4f'));
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === 2, null, { timeout: 20000 });
+  prova('e richiesto torna dal disco, intero', await p.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('f4f')].byteLength) === 8e6, `${chiesti.length} pezzi riscaricati`);
+
   guastaLinea = false;
   const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
   for (let i = 0; i < 40 && await tenuti() < rotti.size; i++) await p.waitForTimeout(250);   // scrive sul disco mentre si gioca
@@ -114,6 +121,17 @@ try {
   await p.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   a = await interi(p);
   prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${scritti} pezzi tenuti, ${chiesti.length} richiesti di nuovo`);
+
+  // esce una versione nuova mentre il gioco è aperto: i pezzi vecchi non ci sono più
+  await p.evaluate(async () => { for (const r of await (await caches.open('aurora-pacific-3d')).keys()) if (r.url.includes('f4f')) await (await caches.open('aurora-pacific-3d')).delete(r); window.__vecchia = true; });
+  spariti = true;
+  await p.evaluate(() => window.auroraPagina.chiediPacchetto('f4f'));
+  prova('versione nuova sul server: la pagina si riapre da sola', await p.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 15000 }).then(() => true, () => false));
+  await p.evaluate(() => { window.__vecchia = true; window.auroraPagina.chiediPacchetto('f4f'); });
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === -1, null, { timeout: 10000 });
+  await p.waitForTimeout(2000);
+  prova('ma non gira a vuoto se il pezzo manca davvero', await p.evaluate(() => window.__vecchia === true));
+  spariti = false;
 
   // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire
   await p.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));

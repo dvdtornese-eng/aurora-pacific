@@ -4,6 +4,8 @@ extends SceneTree
 ##   godot --headless --path godot -s res://strumenti/pacchetti/dividi.gd -- ESPORTAZIONE.zip USCITA
 ## L'esportazione è uno zip fatto da Godot (--export-pack Web nome.zip): risorse già convertite per il browser.
 
+const Regola := preload("res://comune/taglio.gd")   # per percorso: su una copia appena scaricata l'elenco delle classi non c'è ancora
+
 var _zip: ZIPReader = ZIPReader.new()
 
 
@@ -27,23 +29,23 @@ func _dividi(uscita: String) -> int:
 	# prima i rimandi: X.import e X.remap dicono dove sta X convertito, che va nel pacchetto di X
 	for f: String in file:
 		if f.ends_with(".import") or f.ends_with(".remap"):
-			var suo: StringName = Taglio.di(f.get_basename())
+			var suo: StringName = Regola.di(f.get_basename())
 			messi[f] = suo
 			for via: String in _rimandi(f):
 				messi[via] = suo
 	for f: String in file:
 		if f.ends_with("/"):
 			continue
-		var n: StringName = messi[f] if messi.has(f) else Taglio.di(f)
+		var n: StringName = messi[f] if messi.has(f) else Regola.di(f)
 		if not dove.has(n):
 			dove[n] = PackedStringArray()
 		dove[n].append(f)
 	var nomi: Array[StringName] = dove.keys()
 	nomi.sort()
 	for n: StringName in nomi:
-		if n == Taglio.MAI:
+		if n == Regola.MAI:
 			continue
-		var via: String = uscita.path_join("index.pck") if n == Taglio.PARTENZA else uscita.path_join("pacchetti/%s.pck" % n)
+		var via: String = uscita.path_join("index.pck") if n == Regola.PARTENZA else uscita.path_join("pacchetti/%s.pck" % n)
 		var p: PCKPacker = PCKPacker.new()
 		if p.pck_start(via) != OK:
 			printerr("non riesco a scrivere " + via)
@@ -58,7 +60,7 @@ func _dividi(uscita: String) -> int:
 		if p.flush() != OK:
 			printerr("pacchetto non finito: " + via)
 			return 1
-		print("PACCHETTO %s · %d file · %.1f MB" % ["partenza" if n == Taglio.PARTENZA else String(n), dove[n].size(), peso / 1048576.0])
+		print("PACCHETTO %s · %d file · %.1f MB" % ["partenza" if n == Regola.PARTENZA else String(n), dove[n].size(), peso / 1048576.0])
 	return 0
 
 
