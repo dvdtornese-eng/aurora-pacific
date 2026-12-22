@@ -10471,7 +10471,8 @@
     "Che la Zuiho sia il bersaglio adatto alla prima ondata: scelta di gioco",
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
     "Unità kamikaze e nomi dei piloti: non usati",
-    "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva"
+    "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
+    "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10873,41 +10874,41 @@
      "titolo_it": "Il campo di Tacloban",
      "titolo_en": "MUD AT TACLOBAN",
      "data": "1944-10-27",
-     "ora": "tramonto (circa 17:45) [da verificare]",
+     "ora": "tramonto: il sole scende alle 18:16 (calcolato, ora di Tokyo)",
      "luogo": "Pista di Tacloban, Leyte",
      "tipo": "difesa_base",
      "tipo2": "intercettazione",
      "aereo": "p38",
      "reparto": "49th Fighter Group (pilota immaginario, squadriglia non precisata)",
      "carico": "nessuno",
-     "gesto_unico": "Trovare incursori radenti nel crepuscolo e nel fumo, guidati solo dalle direzioni della radio.",
+     "gesto_unico": "Trovare nel crepuscolo chi arriva raso terra, guidati solo dalla voce della torre: acqua, fuochino, fuoco.",
      "storicita": "ispirata",
-     "briefing_it": "Siete appena arrivati e la pista è ancora un cantiere. I giapponesi lo sanno. Al tramonto arriveranno bassi, per colpire gli aerei a terra e le navi nella rada. Tenete i Lightning tra loro e il campo. Se perdiamo la pista, la fanteria resta senza di noi.",
-     "obiettivo": "Difendere la pista e i P-38 parcheggiati",
+     "briefing_it": "Siamo arrivati a mezzogiorno e la pista è ancora un cantiere. I Lightning sono parcheggiati uno attaccato all'altro, perché non c'è altro posto. Al tramonto verranno bassi, dove i radar non li vedono. Sulla torre c'è un uomo con un binocolo: vi guiderà lui, a voce.",
+     "obiettivo": "Difendi la pista: almeno due file di P-38 devono restare intere",
      "stelle": [
-      "Non più di un P-38 a terra distrutto",
-      "Tutti i Val abbattuti prima dello sgancio"
+      "Non più di una fila di P-38 perduta",
+      "I Val abbattuti prima dello sgancio"
      ],
      "svolgimento": [
-      "0:00 in volo sul campo nel tramonto",
-      "1:00 primi Oscar a bassa quota",
-      "3:00 Val in picchiata sulla pista (checkpoint)",
-      "5:00 mitragliamento da due lati",
-      "6:30 il campo segnala cessato allarme"
+      "0:00 in volo sul campo nel tramonto; la carta di bordo non mostra chi vola basso",
+      "0:20 primi due caccia rasenti all'acqua; la torre sbaglia destra e sinistra e passa al gioco dei bambini",
+      "1:40 due gruppi insieme: tre Val dal lato buio, uno per ciascun Lightning da cercare",
+      "2:50 checkpoint: altri tre caccia da due lati, e sparano alla torre; se la benzina brucia, il fumo la copre e lei guida a orecchio",
+      "4:20 il campo segnala cessato allarme, fino a mezzanotte"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "2:50",
      "obiettivi_dinamici": [
       {
-       "se": "un P-38 a terra brucia",
-       "allora": "il fumo riduce la visibilità e la radio guida per direzione"
+       "se": "una bomba prende la benzina",
+       "allora": "il fumo copre la torre, che guida solo a orecchio e più di rado"
       },
       {
-       "se": "i Val vengono fermati",
-       "allora": "restano solo i caccia da inseguire"
+       "se": "la torre viene colpita",
+       "allora": "nessuno guida più: restano gli occhi"
       }
      ],
-     "durata_min": 7,
-     "meteo": "tramonto, nuvole, terreno fangoso",
+     "durata_min": 4.5,
+     "meteo": "tramonto, nuvole [da verificare], terreno fangoso",
      "nemici": [
       "MANCA:Ki-43 Hayabusa",
       "d3a"
@@ -10934,22 +10935,38 @@
        "fonti": [
         "F12"
        ]
+      },
+      {
+       "fatto": "I P-38 erano ammassati lungo la pista perché non c'erano piazzole dove disperderli",
+       "fonti": [
+        "F11"
+       ]
+      },
+      {
+       "fatto": "Quel giorno la difesa aveva già sei radar e un centro di guida caccia provvisorio; la copertura fu poi completata da osservatori a terra",
+       "fonti": [
+        "F11"
+       ]
       }
      ],
      "inventato": [
       "Il giocatore già in volo al momento dell'attacco",
-      "Le fasi e il numero di ondate"
+      "Le fasi, il numero di ondate e da dove arrivano",
+      "La torre, l'uomo con il binocolo, sua figlia e il gioco",
+      "Che chi arrivava basso sfuggisse ai radar proprio quella sera",
+      "Al posto degli Oscar volano Zero, finché manca il Ki-43"
      ],
-     "debriefing_it": "Il 49th fu il primo reparto da caccia dell'esercito di nuovo basato nelle Filippine dal 1942. Le incursioni continuarono nei giorni seguenti. Il 30 ottobre, tra incidenti e maltempo che ritardava i rinforzi, gli aerei in grado di volare erano circa venti.",
+     "debriefing_it": "Il 49th fu il primo reparto da caccia dell'esercito di nuovo basato nelle Filippine dal 1942. Quella sera dodici aerei cercarono più volte di mitragliare la pista. Poco prima di mezzanotte ricominciarono, e andarono avanti quasi fino all'alba. Tre giorni dopo gli aerei in grado di volare erano circa venti.",
      "riusa": [
       "difesa base",
       "alba/tramonto",
       "contraerea"
      ],
      "nuovo": [
-      "pista in piastre metalliche con aerei parcheggiati"
+      "ricerca guidata a voce: acqua, fuochino, fuoco",
+      "torre che si può perdere, e con lei la guida"
      ],
-     "teatro_kit": "salomone",
+     "teatro_kit": "leyte",
      "si_apre_dopo": "op9-m3"
     },
     {
