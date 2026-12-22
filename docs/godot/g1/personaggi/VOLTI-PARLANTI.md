@@ -129,6 +129,10 @@ battute registrate con `missioni.py`, tutte in inglese. Il capo è sempre am_mic
 asciutte am_onyx (McCall, Yorktown, Enterprise nel 1944). Il mitragliere del Dauntless è am_adam, lo stesso di «Dieci e ventidue»; il capo dei siluranti am_onyx. Nelle
 Marianne il Due è am_fenrir e il Tre, che dice i debriefing senza volto, am_eric. `op1-s2` non ha i debriefing nei testi della campagna.
 
+**Il tetto della Kaga, Enterprise ad agosto, Saipan (provvisorie).** `op3-g2` (34 battute, senza debriefing) è tutta in giapponese: una voce sola, jm_kumo, con quattro toni
+(il capo 0,92, chi vola 1, il Tre 1,1, lo sconosciuto 1,04); chi vola pensa a mezza voce e rallenta fino alla fine. `op4-m1` (37): controllo am_onyx, il Tre am_fenrir, gli altri
+piloti che occupano la frequenza am_puck. `op8-m1` (33): le stesse persone della battaglia delle Marianne, il Tre am_eric e il Quattro, che poi sarà l'ala, am_fenrir.
+
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
