@@ -292,6 +292,20 @@ const GUASTI = { 'op1-m1': {
   'una fabbrica che quattro bombe non bastano a colpire': m => { for (const b of m.bersagli) b.bombe_per_cadere = 3; },
 }, 'op2-m3': {
   'un obiettivo che compare già riuscito': m => { m.obiettivi.find(o => o.id === 'piccole').riesce.innesco = 'piccola_buona'; },
+}, 'op8-s1': {
+  'la catapulta in un formato che non la conosce': m => { m.formato = 13; },
+  'due aerei sulla stessa catapulta': m => { gruppo(m, 'due').quanti = 2; },
+  'gli aerei in sosta davanti alla catapulta': m => { gruppo(m, 'parcheggio').sul_ponte.posto = -2; },
+  'agganciato alla catapulta e anche in fila': m => { m.giocatore.sul_ponte.posto = 1; },
+  'chi non parte non perde mai': m => { innesco(m, 'arriva_muso').se = { tipo: 'dopo', innesco: 'lanciato', secondi: 20 }; },
+  'due bombe e la nave è ancora lì': m => { innesco(m, 'affonda').se.di[1].secondi = 9000; },
+  'gli schermi non si puliscono mai': m => { innesco(m, 'radar').se = { tipo: 'tempo', secondi: 9000 }; },
+  'il taglio porta fuori dalla mappa': m => { innesco(m, 'isola').allora[0].pos = [-60000, 420, 5300]; },
+  'il segno di casa in mezzo alla pista': m => { m.punti.soglia = [0, 65, 0]; },
+  'si vince senza essere a terra': m => { m.obiettivi[0].riesce = { tipo: 'dopo', innesco: 'mai', secondi: 0 }; },
+  'gli aerosiluranti non escono mai da Tinian': m => { innesco(m, 'isola').allora = innesco(m, 'isola').allora.filter(a => a.gruppo !== 'jill'); },
+  'atterrare per forza in una missione d\'aria': (m, t, f, s) => { s.tipo = 'difesa_flotta'; },
+  'camera dentro il ponte': (m, t, f) => { f.inquadrature[2].a = [0, 2, 10]; },
 }, 'op8-m3': {
   'la flotta segnata sulla carta prima di trovarla': m => { delete m.navi.find(n => n.id === 'zuikaku').visto_come; },
   'una nave che nessuno trova mai': m => { m.navi.find(n => n.id === 'cisterna').visto_come = 'niente'; },
@@ -330,8 +344,8 @@ const GUASTI = { 'op1-m1': {
 } };
 
 function guai(id, rompi) {
-  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), operazione = operazioni.find(o => o.missioni.some(x => x.id === id)), scheda = operazione.missioni.find(x => x.id === id);
-  rompi(m, t, f);
+  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), operazione = operazioni.find(o => o.missioni.some(x => x.id === id)), scheda = structuredClone(operazione.missioni.find(x => x.id === id));
+  rompi(m, t, f, scheda);
   const fermi = [...controllaMissione(m, t, scheda, operazione), ...controllaApertura(m, f)];
   return fermi.length ? fermi : verifica(m, t, scheda).guai;
 }

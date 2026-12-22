@@ -185,7 +185,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · Il giorno del tiro al bersaglio | 19/6/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Scegliere tra attaccanti alti e bassi, e affidare l'altro gruppo ai gregari con un ordine. |
 | m3 · Dove sono le portaerei | 20/6/1944 | Ricognizione + scorta | F6F Hellcat | Seguire un ricognitore nemico da lontano perché ti porti a casa sua, o abbatterlo prima che parli. |
 | m4 · Accendete le luci (finale) | 20/6/1944 | Da portaerei + siluri | TBF Avenger | Appontare di notte su una flotta illuminata, senza scambiare un cacciatorpediniere per un ponte. |
-| s1 · Catapultati su Saipan | 22/6/1944 | Da portaerei + attacco a terra | P-47D Thunderbolt | Farsi catapultare con un caccia dell'esercito, posarsi sull'isola e ripartire armati per la fanteria. |
+| s1 · Catapultati su Saipan | 23/6/1944 | Da portaerei + difesa della flotta | P-47D Thunderbolt | Farsi lanciare dalla catapulta con un caccia dell'esercito che non ha il gancio: indietro non si torna, si atterra sull'isola. |
 | s2 · Le piste di Tinian | 5/7/1944 | Attacco a terra + bombardamento | P-47D Thunderbolt | Mettere i crateri nei punti giusti per spezzare una pista in tronconi inutilizzabili. |
 | g1 · La prima ondata | 19/6/1944 | Scorta + combattimento aereo | A6M Zero | Imitare le manovre del capo sezione, finché scompare e bisogna cavarsela da soli. |
 | g2 · Ultima luce sulla Hiyo | 20/6/1944 | Difesa della flotta | A6M Zero | Fare la guardia, al tramonto, ai cacciatorpediniere fermi a raccogliere i naufraghi della Hiyo. |
@@ -227,9 +227,9 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Combattimento aereo | 9, più 34 miste | 3 | 17 |
 | Intercettazione | 8 | 5 | 12 |
 | Scorta | 11 | 11 | 2 |
-| Difesa della flotta | 8 | 15 | 4 |
+| Difesa della flotta | 8 | 15 | 5 |
 | Attacco a navi | 14 | 11 | 5 |
-| Attacco a terra | 15 | 7 | 2 |
+| Attacco a terra | 15 | 7 | 1 |
 | Ricognizione | 0 | 7 | 0 |
 | Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
