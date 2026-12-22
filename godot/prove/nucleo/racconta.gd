@@ -35,7 +35,9 @@ func _ready() -> void:
 	chi.poi = StringName(o.get("poi", chi.poi))
 	# chi guarda il filmato d'apertura vola dritto finché non finisce; --fermo=0 è chi lo salta subito
 	var fermo: float = (o.get("fermo", str(dati.get("apertura_s", 0))) as String).to_float()
-	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)
+	# fino in fondo anche le missioni lunghe: a 480 secondi op4-m4, che ne può durare 860, risultava persa quando era solo a metà
+	var fine: float = maxf(480.0, float((dati.get("durata_prevista_s", [0, 0]) as Array)[1]) + 60.0)
+	var massimo: int = int((o.get("fino", str(fine)) as String).to_float() * 60.0)
 	var zitto: bool = o.has("riassunto")
 	var addosso: Dictionary[String, int] = {}
 	var dati_colpi: int = 0
