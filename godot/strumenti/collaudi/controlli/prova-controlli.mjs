@@ -64,6 +64,7 @@ const sano = {
   'scena.tscn': '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" uid="uid://bsanogioco1" path="res://gioco.gd" id="1"]\n\n[node name="R" type="Node3D"]\nscript = ExtResource("1")\n',
   'aria.gdshaderinc': 'float due() { return 2.0; }\n',
   'mare.gdshader': 'shader_type spatial;\n#include "res://aria.gdshaderinc"\nglobal uniform vec3 sole;\nvoid fragment() { ALBEDO = sole * due(); }\n',
+  'legge.gd': 'extends Node\n\nfunc quante(m: MeshInstance3D) -> int:\n\tvar maglia: ArrayMesh = m.mesh as ArrayMesh\n\treturn maglia.get_surface_count()\n',
   'onde.gd': 'extends Node\n\nfunc maglia() -> ArrayMesh:\n\treturn ArrayMesh.new()\n',
   'modelli/aereo.glb': modello,
   'modelli/RISORSE.json': JSON.stringify({ risorse: [{ file: 'aereo.glb', origine: 'Meshy', licenza: 'meshy', autore: 'prova' }] }),
@@ -115,6 +116,7 @@ rossi(giro('guasto-codice', {
   'uid.tres': '[gd_resource type="Resource" format=3]\n\n[resource]\nmetadata/x = "uid://bnonesiste1"\n',
   'aereo.tscn': '[gd_scene load_steps=2 format=3]\n\n[sub_resource type="BoxMesh" id="m"]\n\n[node name="Aereo" type="MeshInstance3D"]\nmesh = SubResource("m")\n',
   'nave.gd': 'extends Node\n\nfunc f() -> void:\n\tvar s: SurfaceTool = SurfaceTool.new()\n\tprint(s)\n',
+  'scafo.gd': 'extends Node\n\nfunc f(m: ArrayMesh, a: Array) -> void:\n\tm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)\n',
   'zitto.gd': 'extends Node\n\n@warning_ignore("untyped_declaration")\nvar z = 1\n',
   'dentro.tscn': '[gd_scene load_steps=3 format=3]\n\n[sub_resource type="Shader" id="s"]\ncode = "shader_type canvas_item;\\nvoid fragment() { COLOR.r = nascosto; }"\n\n[sub_resource type="ShaderMaterial" id="m"]\nshader = SubResource("s")\n\n[node name="R" type="ColorRect"]\nmaterial = SubResource("m")\n',
   'Doppio.txt': 'a',
@@ -148,6 +150,7 @@ rossi(giro('guasto-codice', {
   ['riferimenti', /uid rotto in uid\.tres/, 'uid:// rotto'],
   ['3D costruito in codice', /aereo\.tscn usa BoxMesh/, 'aereo fatto di BoxMesh'],
   ['3D costruito in codice', /nave\.gd usa SurfaceTool/, 'nave costruita con SurfaceTool'],
+  ['3D costruito in codice', /scafo\.gd usa add_surface_from_arrays/, 'scafo costruito a triangoli'],
 ]);
 
 // le stringhe «pericolose» sono composte a pezzi: in questo file non devono comparire intere

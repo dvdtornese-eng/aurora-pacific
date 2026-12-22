@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: godot-piattaforme-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false   # un giro dura fino a un'ora: si finisce, poi parte l'ultimo in attesa
 
 permissions:
   contents: read
@@ -144,7 +144,7 @@ jobs:
           esito=0
           for p in banco gioco; do
             tar -xzf godot-prove/pacchi/$p-windows.tar.gz -C godot-prove/pacchi
-            node $STRUMENTI/collauda.mjs foto --progetto $p --formati mac --binario godot-prove/pacchi/$p-windows/AuroraPacific3D.console.exe --grafica '--rendering-method forward_plus --rendering-driver d3d12' || esito=1
+            node $STRUMENTI/collauda.mjs foto --progetto $p --formati mac --binario godot-prove/pacchi/$p-windows/AuroraPacific3D.console.exe '--grafica=--rendering-method forward_plus --rendering-driver d3d12' || esito=1
           done
           exit $esito
       - name: Giudizio

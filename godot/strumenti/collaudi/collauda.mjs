@@ -14,7 +14,8 @@ import { QUI, USCITE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, imp
 
 const [comando = 'tutto', ...resto] = process.argv.slice(2);
 const op = {};
-for (let i = 0; i < resto.length; i++) if (resto[i].startsWith('--')) op[resto[i].slice(2)] = resto[i + 1] && !resto[i + 1].startsWith('--') ? resto[++i] : true;
+for (let i = 0; i < resto.length; i++) if (/^--\w+=/.test(resto[i])) op[resto[i].slice(2).split('=')[0]] = resto[i].slice(resto[i].indexOf('=') + 1);
+else if (resto[i].startsWith('--')) op[resto[i].slice(2)] = resto[i + 1] && !resto[i + 1].startsWith('--') ? resto[++i] : true;
 const RESOCONTO = path.join(USCITE, '../resoconto');
 const PIATTAFORMA = { linux: 'linux', darwin: 'macos', win32: 'windows' }[process.platform];
 const nomi = String(op.progetto || Object.keys(IMPOSTAZIONI.progetti).join(',')).split(',');

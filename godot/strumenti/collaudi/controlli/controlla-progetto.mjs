@@ -143,6 +143,8 @@ if (attesi.size) nota('riferimenti', `non ancora presenti, cercati con exists() 
 
 // ---------- regola: mai modelli 3D costruiti in codice ----------
 const VIETATI = /\b(CSG(?:Box|Sphere|Cylinder|Torus|Polygon|Mesh|Combiner|Shape|Primitive)3D|(?:Box|Cylinder|Capsule|Prism|Sphere|Torus)Mesh|SurfaceTool|ArrayMesh|MeshDataTool|ImmediateMesh)\b/g;
+// negli script conta chi costruisce, non chi legge la maglia di un modello
+const COSTRUISCE = new RegExp(`${VIETATI.source}(?=\\s*\\.\\s*new\\b)|\\badd_surface_from_(?:arrays|mesh_data)\\b|\\bcreate_from_mesh_arrays\\b`, 'g');
 const voci3d = (permessi.codice3d || []).filter((v) => {
   const ok = v.percorso?.startsWith('res://') && v.percorso !== 'res://' && String(v.perche || '').trim();
   if (!ok) difetto('3D costruito in codice', `voce di permessi.json senza percorso valido o senza «perche»: ${JSON.stringify(v)}`);
@@ -155,13 +157,12 @@ function solidi(f, classi) {
   else difetto('3D costruito in codice', `${f} usa ${[...new Set(classi)].join(', ')} e non è in permessi.json`);
 }
 for (const f of visto) {
-  // le prove non entrano nel gioco esportato: lì una maglia finta serve a provare il codice
-  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f)) || f.startsWith('prove/')) continue;
+  if (!['gd', 'tscn', 'tres', 'cs'].includes(est(f))) continue;
   conta('3D costruito in codice');
   const testo = scomposti.get(f)?.codice ?? leggi(f);
   const trovati = est(f) === 'tscn' || est(f) === 'tres'
     ? [...testo.matchAll(/(?:type=|"type":\s*)"(\w+)"/g)].map((m) => m[1]).filter((t) => t.match(VIETATI))
-    : testo.match(VIETATI);
+    : testo.match(COSTRUISCE);
   if (trovati?.length) solidi(f, trovati);
   if (est(f) === 'gd' && /@warning_ignore\w*\([^)]*untyped_declaration/.test(testo)) difetto('script', `${f}: spegne l'avviso sui tipi con @warning_ignore`);
 }

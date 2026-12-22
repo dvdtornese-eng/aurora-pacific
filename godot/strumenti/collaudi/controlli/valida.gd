@@ -58,6 +58,14 @@ func _incluso(via: String) -> void:
 
 
 func _carica(via: String) -> void:
+	if via.get_extension() == "csv":
+		# una tabella di traduzioni non si apre da sola: Godot ne ricava un file per lingua, e devono aprirsi quelli
+		var scheda: ConfigFile = ConfigFile.new()
+		scheda.load(via + ".import")
+		for lingua: String in scheda.get_value("deps", "files", []) as Array:
+			if load(lingua) == null:
+				_segna("nonva", via)
+		return
 	for d: String in ResourceLoader.get_dependencies(via):
 		var dipende: String = d.get_slice("::", 2) if d.contains("::") else d
 		if dipende != "" and not ResourceLoader.exists(dipende):
