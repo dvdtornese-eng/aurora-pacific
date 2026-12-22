@@ -60,6 +60,9 @@ func _init() -> void:
 	sfondo.nastri = nastri
 	sfondo.colonne = terra.colonne
 	sfondo.suolo = _suolo
+	sfondo.scossa = func(pos: Vector3, forza: float) -> void:
+		if _scena != null:
+			_scena.regia.scuoti(forza, pos, 450.0)
 	sfondo.rumore = func(pos: Vector3, forza: float) -> void:
 		var audio: Node = _scena.pezzi.get(&"audio") if _scena != null else null
 		if audio != null and audio.has_method(&"botto"):
