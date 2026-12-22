@@ -41,7 +41,7 @@ func prova_scena_segue_l_origine() -> void:
 			peggio = maxf(peggio, maxf(absf(v.global_position.x), absf(v.global_position.z)))
 			distacco = maxf(distacco, (v.global_position - Mondo.in_scena(v.position)).length())
 	Mondo.origine_spostata.disconnect(ascolta)
-	verifica(salti.size() >= 2, "l'origine si è spostata alla partenza e in volo (%d volte)" % salti.size())
+	uguale(salti.size(), 7, "l'origine si sposta alla partenza e poi ogni 1024 m (da 20.000 a 27.200 m)")
 	verifica(peggio <= Mondo.SCATTO_ORIGINE + 200.0, "l'aereo resta vicino allo zero della scena (%.0f m)" % peggio)
 	vicino(distacco, 0.0, 0.01, "posizione in scena = posizione vera meno origine")
 	uguale(s.viste.size(), 2, "l'aereo abbattuto e tolto dalla partita sparisce dalla scena")

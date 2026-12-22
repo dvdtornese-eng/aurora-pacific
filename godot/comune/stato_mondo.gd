@@ -7,8 +7,8 @@ signal cambiato
 ## l'origine della scena si è spostata: chi tiene posizioni di SCENA (non figlie del Palcoscenico) toglie `salto`
 signal origine_spostata(salto: Vector3)
 
-## l'origine si muove a scatti di questa misura (m). Le onde e i rumori ripetuti devono avere un lato che la divide (2, 4 … 4096)
-const SCATTO_ORIGINE: float = 4096.0
+## l'origine si muove a scatti di questa misura (m). Le onde e i rumori ripetuti devono avere un lato che la divide (2, 4 … 1024)
+const SCATTO_ORIGINE: float = 1024.0
 
 ## livello del tempo: 0 sereno, 1 nuvoloso, 2 pioggia, 3 temporale (con le sfumature), come nel gioco attuale
 const LIVELLI: Array[StringName] = [&"sereno", &"nuvoloso", &"pioggia", &"temporale"]
@@ -127,7 +127,7 @@ func aggiorna() -> void:
 	cambiato.emit()
 
 
-## da coordinate della simulazione a coordinate della scena, e ritorno. I float della scena tremano oltre 4 km dall'origine:
+## da coordinate della simulazione a coordinate della scena, e ritorno. I float della scena tremano già a 2 km dall'origine:
 ## tutto ciò che si disegna passa di qui (o è figlio del Palcoscenico, che è già spostato)
 func in_scena(p: Vector3) -> Vector3:
 	return p - origine

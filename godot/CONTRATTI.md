@@ -34,11 +34,11 @@ a ogni fotogramma     Mondo.segui → VistaMezzo.disegna (morbido fra due passi)
 
 ## 4. L'origine mobile
 
-I numeri della scena hanno precisione singola: oltre 4 km dallo zero la cabina trema. Perciò lo zero della scena segue il giocatore a scatti di 4096 m.
+I numeri della scena hanno precisione singola: lontano dallo zero la cabina trema (misurato: a 2 km dieci volte più che a zero, a 16 km ottanta). Perciò lo zero della scena segue il giocatore a scatti di 1024 m (`Mondo.SCATTO_ORIGINE`), circa ogni 10 secondi di volo.
 
 - La simulazione usa sempre le coordinate vere. `Mondo.in_scena(p)` e `Mondo.in_simulazione(p)` convertono.
 - Ciò che è figlio di `ScenaVolo.palcoscenico` ragiona in coordinate vere e si sposta da solo.
-- Negli shader la posizione vera è `posizione_di_scena + origine` (variabile globale in `comune/aria.gdshaderinc`). Onde e rumori che si ripetono hanno un lato potenza di due (2, 4 … 4096 m): allo scatto non si vede niente.
+- Negli shader la posizione vera è `posizione_di_scena + origine` (variabile globale in `comune/aria.gdshaderinc`). Onde e rumori che si ripetono hanno un lato potenza di due fino a 1024 m, oppure si calcolano sulla posizione vera: allo scatto non si deve vedere niente.
 - Chi tiene posizioni di scena per conto suo (particelle in coordinate globali, nastri, rottami con la fisica) ascolta `Mondo.origine_spostata(salto)` e toglie `salto`. Nelle particelle si fa nello shader: ognuna ricorda l'origine con cui è nata.
 
 ## 5. Che cosa consegna ogni area
