@@ -349,3 +349,16 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 
 Server MCP configurati in `.mcp.json` (non inclusi nel repository, spiegati in `docs/strumenti-ia.md`): Godot Editor MCP 2026.12.11 (MIT),
 Blender Lab MCP 1.0.3 (GPL-3.0-or-later), GitHub MCP Server ospitato da GitHub (MIT).
+
+## Audio del gioco nuovo in Godot (22/12, `godot/audio/suoni/`)
+
+Ogni file ha origine, autore e licenza in `godot/audio/suoni/RISORSE.json` (da lì li legge anche «Riconoscimenti» nel gioco);
+gli originali, uno per riga, sono in `docs/godot/g1/interfaccia/licenze-audio.csv`. Li rifà tutti
+`godot/strumenti/interfaccia/audio/prepara_suoni.py`; gli originali scaricati non stanno nel repository.
+
+| Risorsa | Origine | Licenza |
+|---|---|---|
+| Motori, armi, contraerea, colpi a segno, scoppi, metallo, navi, sirena, vento e mare (47 registrazioni) | USC Optical Sound Effects Library, su Internet Archive — tagliate, filtrate, chiuse ad anello, mescolate | CC0 1.0 |
+| «Heroic Age», «The Escalation», «Five Armies», «For the Fallen» | Kevin MacLeod (https://incompetech.com) — tagliati, volume, anelli | CC BY 4.0, credito nel gioco |
+| «Americana», «Thaxted» | Kevin MacLeod, i file già elencati sopra — tagliati | CC BY 4.0, credito nel gioco |
+| Restano: clic dei menu, squelch e fruscio della radio; la musica hawaiana della radio di Honolulu | Sintetizzati da `prepara_suoni.py` (melodia composta per questo gioco) | Nostri |

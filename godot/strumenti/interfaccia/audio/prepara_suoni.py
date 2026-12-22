@@ -319,13 +319,17 @@ def motori():
 # ---------------------------------------------------------------- armi
 
 def colpo_vero(x, vicino, durata, smorza):
-    """il colpo registrato che parte intorno al secondo `vicino`: attacco intatto, poi la coda si smorza perché i
-    colpi restino staccati alla cadenza giusta"""
-    a, b = int((vicino - 0.03) * SR), int((vicino + 0.05) * SR)
-    i = a + int(np.argmax(np.abs(x[a:b]) > 0.3 * np.abs(x[a:b]).max()))
-    y = x[i - int(0.001 * SR):i + int(durata * SR)].copy()
+    """il colpo registrato che parte intorno al secondo `vicino`: si taglia dove il volume sale di più (così alla
+    cadenza giusta gli attacchi cadono tutti allo stesso passo), poi la coda si smorza perché i colpi restino staccati"""
+    h = SR // 250      # 4 ms
+    a, b = int((vicino - 0.02) * SR), int((vicino + 0.04) * SR)
+    inviluppo = np.lib.stride_tricks.sliding_window_view(np.abs(x[a - h:b]), h).max(axis=1)
+    i = a + int(np.argmax(inviluppo[h:] - inviluppo[:-h]))
+    y = x[i - int(0.002 * SR):i + int(durata * SR)].copy()
     t = np.arange(len(y)) / SR
     y *= np.exp(-np.maximum(t - 0.015, 0.0) / smorza)
+    y /= np.abs(y[:int(0.012 * SR)]).max() + 1e-12      # il picco dell'attacco vale 1 per tutti
+    y = np.clip(y, -1.15, 1.15)
     return sfuma(y, 0.0005, 0.02)
 
 
@@ -366,8 +370,8 @@ CANNONE = 'armi/cannone20_sostituto__r12-33'      # NON è un 20 mm dichiarato: 
 
 def armi():
     def pesanti():
-        colpi = [picco(colpo_vero(orig(MG50), t, 0.15, 0.05), -4) for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503, 8.431, 11.404)]
-        colpi += [picco(colpo_vero(orig(MG50_B), t, 0.15, 0.05), -4) for t in (2.06, 3.078)]
+        colpi = [colpo_vero(orig(MG50), t, 0.13, 0.03) * 0.63 for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503, 8.431, 11.404)]
+        colpi += [colpo_vero(orig(MG50_B), 3.078, 0.13, 0.03) * 0.63]      # (quello a 2,06 s si porta dietro il colpo dopo)
         botta = picco(filtro(orig(CANNONE, 0.77, 0.9), bassi=260), -13)
         return colpi, sfuma(botta, 0.002, 0.04), orig(MG50_FINE, 6.70, 7.9)
 
@@ -435,7 +439,7 @@ def scoppi():
     r01, r06 = 'impatti/esplosione_vicina__r30-01', 'impatti/esplosione_vicina__r30-06'
     g32, r07 = 'impatti/esplosione_lontana__g33-32', 'impatti/esplosione_lontana__r30-07'
     colpo('esplosione1', orig(grandi, 0.0, 3.4), -2, 0.001, 0.9)
-    colpo('esplosione2', orig(r01, 7.68, 11.0), -2, 0.001, 0.9)
+    colpo('esplosione2', orig(r01, 7.68, 11.0), -5, 0.001, 0.9)
     colpo('esplosione3', orig(r06, 3.15, 6.5), -2, 0.001, 0.9)
     colpo('esplosione_mia', strati_insieme((orig(r06, 9.75, 12.9), -3), (orig(grandi, 0.0, 3.4), -5)), -1.5, 0.001, 0.9)
     colpo('lontana1', filtro(orig(g32, 2.8, 7.3), bassi=1600, ordine=2), -2, 0.004, 1.5)

@@ -1,6 +1,7 @@
 extends Node
 ## Scenari da registrare con Movie Maker (li lancia misura.sh): la ScenaVolo vera, col direttore vero dentro.
-## --scenario=demo | caos | ascolto | doppler | radio | ritardo | cadenza     --rompi=limite | abbassa | suono | cadenza
+## --scenario=demo | caos | ascolto | picchiata | doppler | radio | ritardo | cadenza
+## --rompi=limite | abbassa | suono | cadenza | voce_bassa | comprimi          muta_voce, lineare: servono a misurare (il mondo sotto la voce; la voce senza saturazione)
 
 ## le battute radio in inglese del filmato d'apertura (Kokoro-82M): lette da fuori il progetto, solo per questo ascolto
 const PartitaAscolto = preload("partita_ascolto.gd")
@@ -19,7 +20,7 @@ const DEMO: Array = [
 	[32.0, "lo Zero s'incendia, esplode (col ritardo del suono) e finisce in mare"],
 	[37.0, "picchiata e vibrazione da stallo"],
 	[42.0, "a pelo d'acqua: mare, schizzi, scoppio lontano"],
-	[46.0, "una nave affonda: sirena; seconda battuta alla radio"],
+	[46.0, "una nave affonda: metallo che si torce e allarme; seconda battuta alla radio"],
 	[51.0, "vittoria: la musica finale parte alla battuta dopo"],
 ]
 
@@ -31,6 +32,8 @@ var volo: ScenaVolo
 var audio: DirettoreAudio
 var t: float = 0.0
 var _tono: AudioStreamPlayer
+var _voce_da: float = -1.0          ## quando è cominciata la voce che sta parlando
+var _voci: Array = []               ## [da, a] di ogni voce alla radio: finiscono nell'ESITO
 
 
 class Manetta:
@@ -45,6 +48,7 @@ var manetta: Manetta = Manetta.new()
 
 
 func _ready() -> void:
+	process_priority = 100     # dopo il direttore: così le prove sulle voci vedono quelle appena partite
 	Impostazioni.salva_su_disco = false
 	get_viewport().disable_3d = true    # qui si registra solo il suono
 	for a: String in OS.get_cmdline_user_args():
@@ -74,18 +78,43 @@ func _guasta() -> void:
 			audio.velocita_suono = 1e9
 		"cadenza":
 			audio.tab.scheda(&"mia_mg50").flussi = audio.tab.scheda(&"mia_mg77").flussi
+		"voce_bassa":
+			audio.tab.grezza["voce_db"] = -14.0
+		"lineare":
+			BusAudio.accendi(&"Master", "limite", false)
+		"comprimi":
+			var c: AudioEffectCompressor = AudioEffectCompressor.new()
+			c.threshold = -30.0
+			c.ratio = 8.0
+			AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Voci"), c)
 
 
 func _process(delta: float) -> void:
 	t += delta
+	_segui_la_voce()
 	if t >= durata and volo != null:
-		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": DEMO if scenario == "demo" else (ASCOLTO if scenario == "ascolto" else [])}))
+		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": DEMO if scenario == "demo" else (ASCOLTO if scenario == "ascolto" else []), "voce": _voci}))
 		# si chiude per bene: prima la partita e la scena, poi il programma
 		Sessione.chiudi()
 		volo.queue_free()
 		volo = null
 		await get_tree().create_timer(0.3).timeout
 		get_tree().quit()
+
+
+func _segui_la_voce() -> void:
+	if audio == null or volo == null:
+		return
+	var parla: bool = audio.parlato.lettore.playing
+	if rompi == "lineare":     # il direttore la riaccende a ogni chiamata: si rispegne a ogni fotogramma
+		BusAudio.accendi(&"Voci", "radio_sporco", false)
+	if parla and rompi == "muta_voce":
+		audio.parlato.lettore.volume_db = -80.0
+	if parla and _voce_da < 0.0:
+		_voce_da = t
+	elif not parla and _voce_da >= 0.0:
+		_voci.append([snappedf(_voce_da, 0.01), snappedf(t, 0.01)])
+		_voce_da = -1.0
 
 
 ## vero nel passo in cui l'istante `quando` è passato
@@ -190,7 +219,7 @@ func _copione_demo(p: PartitaAscolto, s: float) -> void:
 
 # ---------------------------------------------------------------- la scena del confronto prima/dopo
 
-## inizio di ogni pezzo: ascolto.py taglia qui e mette «prima» e «dopo» uno di seguito all'altro
+## inizio di ogni pezzo: lì si taglia per mettere «prima» e «dopo» uno di seguito all'altro
 const ASCOLTO: Array = [
 	[0.0, "motore del proprio caccia: minimo, crociera, pieno"],
 	[7.0, "raffiche delle .50 e colpi a segno sullo Zero"],
@@ -322,6 +351,27 @@ func _copione_caos(p: PartitaAscolto, s: float) -> void:
 		audio.radio(_voce(1))
 
 
+# ---------------------------------------------------------------- la radio della picchiata
+
+## le sette battute di op3-m3, che nei file crescono di volume: il canale non deve appiattirle. Due giri: all'interfono
+## (è il mitragliere che parla) e poi le stesse passate dal canale radio, dove c'è la saturazione
+const PICCHIATA: Array[String] = ["diecimila", "ottomila", "seimila", "quattromila", "sgancia_ora", "tira_su", "fuori"]
+
+
+func _prepara_picchiata() -> void:
+	durata = 7.0 * PICCHIATA.size() + 4.0
+	_zitto()
+
+
+func _copione_picchiata(_p: PartitaAscolto, s: float) -> void:
+	var giro: float = 3.5 * PICCHIATA.size() + 2.0
+	if _ora(s, giro):
+		audio.tab.grezza["radio"]["voci"]["mitragliere"] = "aereo"
+	for i: int in PICCHIATA.size():
+		if _ora(s, 1.0 + 3.5 * i) or _ora(s, giro + 1.0 + 3.5 * i):
+			audio.coda_radio.chiama(StringName("op3-m3.radio." + PICCHIATA[i]))
+
+
 # ---------------------------------------------------------------- misure
 
 ## un mondo zitto: niente motore proprio, niente vento, niente musica
@@ -351,7 +401,7 @@ func _prepara_doppler() -> void:
 	_zitto()
 	var z: Aereo = partita.nuovo(2, &"a6m", Mezzo.GIAPPONE, partita.giocatore.pos + Vector3(-600.0, 0.0, -40.0), Vector3(1.0, 0.0, 0.0), 150.0)
 	z.giri = 0.5
-	audio.motori._scheda(&"radiale_giapponese", "alto", true).flussi = [_sinusoide(440.0, 0.5)]
+	audio.motori._scheda(&"radiale_giapponese", "crociera", true).flussi = [_sinusoide(440.0, 0.5)]
 
 
 func _copione_doppler(_p: PartitaAscolto, _s: float) -> void:
