@@ -276,7 +276,9 @@ func prova_nuvole_uguali_a_quelle_viste() -> void:
 	var dopo: Vector3 = dentro + Vector3(s.vento_nuvole.x, 0.0, s.vento_nuvole.y) * 60.0
 	vicino(s.nuvola(dopo, 60.0), s.nuvola(dentro, 0.0), 0.02, "un minuto dopo si è spostata col vento")
 	# non Mondo.vento di adesso: una prova di prima può averlo cambiato con la sua missione
-	uguale(MondoSim.VENTO_NUVOLE, (Mondo.get_script() as GDScript).get_property_default_value(&"vento"), "il vento di partenza è quello della scena")
+	var nuovo: Node = (Mondo.get_script() as GDScript).new() as Node       # fuori dall'editor get_property_default_value risponde null
+	uguale(MondoSim.VENTO_NUVOLE, nuovo.get(&"vento"), "il vento di partenza è quello della scena")
+	nuovo.free()
 
 
 func prova_copia_con_navi() -> void:
