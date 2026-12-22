@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c232kutv4elaw"
-path.s3tc="res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.s3tc.ctex"
-path.etc2="res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.etc2.ctex"
+path.bptc="res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.bptc.ctex"
+path.astc="res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,7 +13,7 @@ metadata={
 [deps]
 
 source_file="res://mezzi/navi/yorktown/yorktown_ponte_orm_telefono.webp"
-dest_files=["res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.s3tc.ctex", "res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.etc2.ctex"]
+dest_files=["res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.bptc.ctex", "res://.godot/imported/yorktown_ponte_orm_telefono.webp-ac13b3da204c0a2f3571718ffdc1a43b.astc.ctex"]
 
 [params]
 

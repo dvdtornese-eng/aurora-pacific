@@ -1186,6 +1186,7 @@
   "dal": "1940-08-19",
   "al": "1945-08-15",
   "licenza": "meshy",
+  "tettuccio": "opaco",
   "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
   "lontano_da": 350,
   "elica_raggio": 1.45,
@@ -1275,5 +1276,9 @@
    "misure": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero (12,0 x 9,06 m); proporzioni lungo la fusoliera [DA VERIFICARE]",
    "livrea": "https://www.j-aircraft.com (zeroclr.htm e out_of_ameiro.htm: grigio oliva chiaro, cofano nero); fascia rossa singola e codice AI = Akagi; AI-155 a Midway [DA VERIFICARE]"
   }
+ },
+ "misure_vere": {
+  "apertura": 12.0,
+  "lunghezza": 9.06
  }
 }

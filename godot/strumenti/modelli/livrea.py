@@ -13,6 +13,10 @@ dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
   "zone":    [{"colore": "#A3A189", …dove}, …]              le tinte nuove, l'ultima vince
   "insegne": [{"forma": "hinomaru", "lato": "sopra", "centro": [x, z], "misura": 1.2}, …]
   "cancella": ["rosso", "bianco", "giallo"]                 insegne e scritte vecchie: via anche il loro rilievo e il loro alone
+              oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" in un dove si toglie lì tutto il rilievo
+Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
+nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
+«testo» con lato «fianchi» esce dritto su tutti e due.
   "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
 dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale
@@ -90,12 +94,12 @@ def _dove(d, p, n):
 BLU_USA, ROSSO_GIAP, BIANCO = '#23314A', '#A8231F', '#D9D8D0'
 
 
-def _stella(d, c, r, colore):
+def _stella(d, c, r, colore, y=None):
     q = []
     for i in range(10):
         a = np.pi / 2 + i * np.pi / 5
         k = r if i % 2 == 0 else r * .381966
-        q.append((c + k * np.cos(a), c - k * np.sin(a)))
+        q.append((c + k * np.cos(a), (c if y is None else y) - k * np.sin(a)))
     d.polygon(q, fill=colore)
 
 
@@ -122,6 +126,17 @@ def disegna(e, px=1024):
     elif f == 'stella':                                          # USA, dal maggio 1942: niente disco rosso, niente barre
         d.ellipse([1, 1, px - 1, px - 1], fill=e.get('colore', BLU_USA))
         _stella(d, c, c - 2, e.get('colore_stella', BIANCO))
+    elif f == 'stella_barre':                                    # USA, da settembre 1943: disco e barre con il bordo blu
+        r = px / 4.25                                            # la misura è la larghezza intera, bordi compresi
+        im = im.crop((0, 0, px, int(r * 2.25) + 1))
+        d = ImageDraw.Draw(im)
+        y, b, blu, bianco = r * 1.125, r / 8, e.get('colore', BLU_USA), e.get('colore_stella', BIANCO)
+        alto = y - r * .309
+        d.rectangle([0, alto - b, px - 1, alto + r / 2 + b], fill=blu)
+        d.ellipse([c - r - b, y - r - b, c + r + b, y + r + b], fill=blu)
+        d.rectangle([b, alto, px - 1 - b, alto + r / 2], fill=bianco)
+        d.ellipse([c - r, y - r, c + r, y + r], fill=blu)
+        _stella(d, c, r, bianco, y)
     else:
         raise ValueError(f'insegna sconosciuta: {f}')
     return im
@@ -214,15 +229,25 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
     nomi, quale = _classi(c, dati['classi'])
     det = dettaglio(c, quale, len(nomi), pieno) ** dati.get('forza', .8)
     if 'cancella' in dati:
-        segni = np.isin(quale, [nomi.index(k) for k in dati['cancella']]) & pieno
+        via = dati['cancella'] if isinstance(dati['cancella'], dict) else {'classi': dati['cancella']}
+        segni = np.isin(quale, [nomi.index(k) for k in via['classi']]) & pieno
+        qui = pieno                                               # da dove si prende la vernice buona: solo lì attorno, non dalle isole vicine
+        if 'zone' in via:
+            qui = pieno & (np.max([_dove(z, p, n) for z in via['zone']], 0) > .5)
+            segni &= qui
         # via i puntini isolati (graffi chiari): si tengono; un segno vero è largo almeno qualche centimetro
-        segni = ndimage.binary_opening(segni, iterations=max(1, lato // 2048))
+        if 'zone' not in via:
+            segni = ndimage.binary_opening(segni, iterations=max(1, lato // 2048))
         segni = ndimage.gaussian_filter(ndimage.binary_dilation(segni, iterations=lato // 340).astype(np.float32), lato / 1400)
         det = det + (1 - det) * segni
-        _spiana(materiale, segni)
+        piana = [_dove({**z, 'sfuma': .1}, p, n) for z in via.get('zone', []) if z.get('piana')] if 'zone' in via else []
+        _spiana(materiale, np.max([segni, *piana], 0))
+        if not dati.get('zone'):
+            c = _allarga(c, segni, qui)
     usura = np.clip((det - 1.12) * 3, 0, 1)
-    nuovo = np.broadcast_to(B.srgb(dati['zone'][0]['colore']), c.shape).copy()
-    for z in dati['zone']:
+    intatta = not dati.get('zone')
+    nuovo = c.copy() if intatta else np.broadcast_to(B.srgb(dati['zone'][0]['colore']), c.shape).copy()
+    for z in dati.get('zone', []):
         w = _dove(z, p, n)[..., None]
         nuovo += (B.srgb(z['colore']) - nuovo) * w
     for e in dati.get('insegne', []):
@@ -230,8 +255,9 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
             for g in ([f] if not f.get('specchio') else [f, {**f, 'centro': [-f['centro'][0], f['centro'][1]]}]):
                 nuovo = _stendi(nuovo, usura, p, n, g)
     # vernice stinta sopra, macchie larghe: poco, il resto lo fa già Meshy
-    stinta = 1 + (B.rumore(p, [1.3, .8, 1.7], 5) - .5) * dati.get('macchie', .10)
-    nuovo *= (det * stinta)[..., None]
+    if not intatta:
+        stinta = 1 + (B.rumore(p, [1.3, .8, 1.7], 5) - .5) * dati.get('macchie', .10)
+        nuovo *= (det * stinta)[..., None]
     for t in dati.get('tieni', []):
         w = _dove(t, p, n)
         if 'classi' in t:
@@ -259,6 +285,21 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
     v.name = v.label = 'Livrea'
     v.image = B.immagine(via)
     return v
+
+
+def _allarga(c, segni, qui):
+    """al posto dei segni cancellati la vernice che hanno attorno: prima da vicino, poi da più lontano dove manca"""
+    buono = (qui & (segni < .02)).astype(np.float32)
+    nuovo = np.where(segni[..., None] > 0, np.median(c[buono > 0], 0), c).astype(np.float32)
+    fatto = np.zeros(buono.shape, bool)
+    for r in (12, 48, 160):
+        w = B.sfoca(buono, r)
+        k = ~fatto & (w > .08) & (segni > 0)
+        for i in range(3):
+            v = B.sfoca(c[..., i] * buono, r)
+            nuovo[..., i][k] = v[k] / w[k]
+        fatto |= k
+    return c + (nuovo - c) * segni[..., None]
 
 
 def _vetri(poligoni, p, n, fitto=1200):

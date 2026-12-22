@@ -25,8 +25,8 @@ import math
 import os
 import sys
 
-import bmesh
 import bpy
+import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -250,7 +250,7 @@ def dipingi(o, nomi, r, lato):
         w = L._dove(g['dove'], p, n)
         s = .5 * B.rumore(p, [.10, .10, .16], 7) + .3 * B.rumore(p, [.03, .03, .05], 8) + .2 * B.rumore(p, [.011, .011, .016], 9)
         k = np.clip((s - (1 - g['quanto'])) * 22, 0, 1) * w
-        col += (B.srgb('#A3A5A4') - col) * k[..., None]
+        col += (B.srgb(r.get('metallo', '#B6B8B6')) - col) * k[..., None]
         met, ruv = np.maximum(met, k * .8), ruv + (.38 - ruv) * k
         alto -= k * .0003
     for nome, v in r.get('vernici', {}).items():
@@ -288,6 +288,7 @@ def main():
     a.add_argument('--originale', required=True)
     a.add_argument('--uscita', required=True)
     a.add_argument('--lato', type=int, default=4096)
+    a.add_argument('--fino', default='', choices=['', 'forma'])
     a = a.parse_args()
     r = json.load(open(a.ricetta, encoding='utf-8'))['risana']
     B.vuota()
@@ -303,6 +304,9 @@ def main():
     tutto, nomi = unisci(pezzi)
     B.solo(tutto)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(r['morbido'].get('ombra', 35)))
+    if a.fino == 'forma':
+        bpy.ops.wm.save_as_mainfile(filepath=a.uscita[:-4] + '.blend')
+        return
     B.srotola(tutto, a.lato)
     col, orm, nor = dipingi(tutto, nomi, r, a.lato)
     base = a.uscita[:-4]

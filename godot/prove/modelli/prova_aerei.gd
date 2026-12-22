@@ -43,7 +43,9 @@ func prova_schede() -> void:
 		for nome: StringName in NEL_CORPO:
 			for i: int in (s.punti.get(nome, []) as Array).size():
 				verifica(scatola.has_point(s.punto(nome, i)), "%s: il punto %s %d è fuori dall'aereo" % [id, nome, i])
-		verifica(s.punti.has(&"occhi") and s.punti.has(&"eliche"), "%s: mancano occhi o eliche" % id)
+		verifica(s.punti.has(&"eliche"), "%s: mancano le eliche" % id)
+		# con il tettuccio dipinto non c'è un posto per il pilota: la scheda lo dice, e allora «occhi» non deve esserci
+		uguale(s.punti.has(&"occhi"), s.grezza.get("tettuccio", "") != "opaco", "%s: «occhi» e tettuccio non vanno d'accordo" % id)
 
 
 ## la missione dice quale modello fa le veci di quello che manca; appena quello giusto c'è, vince lui

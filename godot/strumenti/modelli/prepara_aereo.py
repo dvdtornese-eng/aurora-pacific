@@ -319,6 +319,8 @@ def fai_carrello(corpo, ricetta):
                 if 'sopra_max' in c:
                     q = np.minimum(q, c['sopra_max'])
                 gamba = stacca(corpo, nome_pezzo, campo(ys, q - 0.006, *x, -6.0, TAGLIO))
+            if 'piastra' in c:
+                gira_piastra(gamba, c['piastra'], lato)
             perno = B(c['perno']) * Vector((lato, 1, 1))
             pezzi[nome_pezzo] = (gamba, Matrix.Translation(perno))
             if 'vano' in c:
@@ -337,6 +339,16 @@ def fai_carrello(corpo, ricetta):
                 yb = (b - a).normalized(); xb = yb.cross(Vector((0, 0, 1))).normalized(); zb = xb.cross(yb)
                 pezzi[nome_pezzo.replace('Carrello', 'Portello')] = (port, Matrix.Translation((a + b) / 2) @ Matrix((xb, yb, zb)).transposed().to_4x4())
     return pezzi
+
+
+def gira_piastra(gamba, p, lato):
+    """la piastra attaccata alla gamba: se il file la mette di fianco, la si gira attorno alla gamba finché sta davanti"""
+    v = Vector((lato, 1, 1)); (x0, x1), (y0, y1), (z0, z1) = (p[k] for k in 'xyz')
+    scatola = solido([[B((x, y, z)) * v for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]], TAGLIO)
+    piastra = stacca(gamba, 'Piastra', scatola)
+    a, b = (B(q) * v for q in p['asse'])
+    piastra.data.transform(Matrix.Translation(a) @ Matrix.Rotation(math.radians(p['gradi'] * lato), 4, (b - a).normalized()) @ Matrix.Translation(-a))
+    fondi(gamba, piastra); butta(piastra)
 
 
 def portello(ys, q, vx, vy, m, spesso=0.012):
@@ -445,6 +457,13 @@ def prepara_livree(corpo, r, a):
     elif fatte:
         metti_livrea(*fatte[''])
     return fatte
+
+
+def guarda_livrea(corpo, livree, a, via):
+    """salva l'originale con la livrea addosso, per guardarla prima dei tagli"""
+    metti_livrea(*livree[a.livrea or next(iter(livree))]); nt = MATERIALI[0].node_tree
+    nt.links.new(nt.nodes['Livrea'].outputs[0], next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
+    bpy.ops.wm.save_as_mainfile(filepath=str(via))
 
 
 def metti_livrea(immagine, tagli):
@@ -660,12 +679,14 @@ def esporta(via, oggetti, animazioni=False):
 
 
 def anima_carrello(pezzi, ricetta, secondi=2.0, fps=30):
-    """«carrello»: da tutto su (0) a tutto giù (fine). Prima si apre il portello, poi scende la gamba"""
+    """«carrello»: da tutto su (0) a tutto giù (fine). Prima si apre il portello, poi scende la gamba; con «richiude» nel vano, quando
+    la gamba è fuori il portello torna al suo posto e sotto l'ala non pende niente"""
     sc = bpy.context.scene; sc.render.fps = fps; ultimo = int(secondi * fps); sc.frame_start = 0; sc.frame_end = ultimo
     az = bpy.data.actions.new('carrello')
     for nome, c in ricetta.items():
         for n, lato in ((nome.replace('_dx', '_sx'), -1), (nome, 1)) if nome.endswith('_dx') else ((nome, 1),):
-            for quale, giri, tempi in ((n, c['chiuso'], (0.18, 1.0)), (n.replace('Carrello', 'Portello'), {'y': c.get('vano', {}).get('apre', 0)}, (0.0, 0.3))):
+            torna = c.get('vano', {}).get('richiude', False)
+            for quale, giri, tempi in ((n, c['chiuso'], (0.18, 0.8 if torna else 1.0)), (n.replace('Carrello', 'Portello'), {'y': c.get('vano', {}).get('apre', 0)}, (0.0, 0.3))):
                 if quale not in pezzi:
                     continue
                 o = pezzi[quale]; o.rotation_mode = 'QUATERNION'; giu = o.matrix_basis.to_quaternion()
@@ -681,6 +702,8 @@ def anima_carrello(pezzi, ricetta, secondi=2.0, fps=30):
                 scala = o.matrix_basis.to_scale()
                 for f in range(ultimo + 1):
                     t = f / ultimo; k = min(1, max(0, (t - tempi[0]) / (tempi[1] - tempi[0]))); k = k * k * (3 - 2 * k)
+                    if torna and quale.startswith('Portello') and t > 0.75:
+                        k = (1 - t) / 0.25; k = k * k * (3 - 2 * k)
                     o.rotation_quaternion = passo(k); o.keyframe_insert('rotation_quaternion', frame=f)
                     if c.get('sparisce') and not quale.startswith('Portello'):
                         o.scale = scala * (0.001 if k < 0.02 else 1.0); o.keyframe_insert('scale', frame=f)
@@ -689,8 +712,9 @@ def anima_carrello(pezzi, ricetta, secondi=2.0, fps=30):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('ricetta'); ap.add_argument('--originale', required=True); ap.add_argument('--uscita', required=True)
-    ap.add_argument('--veloce', action='store_true', help='texture piccole, per provare i tagli'); ap.add_argument('--fino', default='', help='posa = solo raddrizzato e in scala, per misurare; tagli = si ferma dopo i tagli. Salva un .blend')
+    ap.add_argument('--veloce', action='store_true', help='texture piccole, per provare i tagli'); ap.add_argument('--fino', default='', help='posa = solo raddrizzato e in scala, per misurare; livrea = dipinta ma intera; tagli = si ferma dopo i tagli. Salva un .blend')
     ap.add_argument('--lavoro', default='/tmp/modelli', help='cartella per le immagini di passaggio')
+    ap.add_argument('--livrea', default='', help='con --fino livrea: quale guardare')
     a = ap.parse_args(); Path(a.lavoro).mkdir(parents=True, exist_ok=True)
     r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -713,7 +737,7 @@ def main():
 
     livree = prepara_livree(corpo, r, a) if a.fino in ('', 'livrea') else {}
     if a.fino == 'livrea':
-        return
+        guarda_livrea(corpo, livree, a, fuori / f'{nome}-livrea.blend'); return
     if a.fino == 'posa':
         bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=str(fuori / f'{nome}-posa.blend')); return
     for t in r.get('togli', []):
