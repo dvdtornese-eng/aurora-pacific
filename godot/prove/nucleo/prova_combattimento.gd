@@ -317,13 +317,17 @@ func prova_armi_e_mitraglieri() -> void:
 	for k: int in 150:                  # un secondo circa per inquadrarlo, poi una raffica
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
 	verifica(bal.quanti > 3, "il mitragliere di coda tace")
-	# e a 300 m, stessa rotta, qualche colpo arriva
+	# e a 300 m, stessa rotta: in venti secondi qualche colpo arriva, ma i più vanno fuori
 	var mondo: MondoSim = MondoSim.new()
-	for k: int in 360:
+	var munizioni: int = _danni(b17).armamento.torrette[1].colpi
+	for k: int in 1200:
 		b17.pos += b17.vel * DT
 		z.pos += z.vel * DT
 		bal.passo(DT, lista, mondo, eventi, caso)
 		armi.difesa(b17, lista, bal, eventi, DT, caso)
+	munizioni -= _danni(b17).armamento.torrette[1].colpi
+	nota("mitragliere di coda su chi sta fermo a 300 m: %d a segno su %d in 20 s" % [bal.urti, munizioni])
+	verifica(bal.urti < munizioni * 0.4, "un uomo che brandeggia una mitragliatrice non è un cecchino: %d a segno su %d" % [bal.urti, munizioni])
 	verifica(bal.urti > 0, "nessun colpo di coda a segno")
 	verifica(armi.in_mira(z, lista) > 0.0 and armi.bersaglio_in_mira == b17.id, "mira assistita: non vede chi ha davanti")
 

@@ -152,7 +152,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		_sole.directional_shadow_split_3 = 0.40
 	else:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_sole.directional_shadow_split_1 = 0.16
+		_sole.directional_shadow_split_1 = 0.06      # la prima mappa copre 36 m: l'aereo inseguito, con ombre nitide
 	_sole.directional_shadow_blend_splits = avanti
 	var filtro: RenderingServer.ShadowQuality = filtro_ombre(avanti)
 	RenderingServer.directional_soft_shadow_filter_set_quality(filtro)
@@ -163,11 +163,11 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	aggiorna()
 
 
-## Qualità del filtro delle ombre. Nel renderer Mobile NON si va oltre VERY_LOW: con SOFT_LOW e oltre (più di una lettura
-## per punto) ogni superficie risulta tutta in ombra e i modelli vengono quasi neri (visto con il caso minimo piano più
-## sfera: 22 su 255 invece di 97). Vale per il Vulkan software; sull'iPhone [DA VERIFICARE], ma VERY_LOW va bene in ogni caso.
+## Qualità del filtro delle ombre. Nel renderer Mobile si usa HARD: una lettura sola, sfumata dalla scheda grafica. SOFT_VERY_LOW
+## legge un punto a caso e copriva aerei e piloti di un retino di puntini; da SOFT_LOW in su (più letture) ogni superficie
+## risulta tutta in ombra e i modelli vengono quasi neri (visto con il Vulkan software; sull'iPhone [DA VERIFICARE]).
 static func filtro_ombre(avanti: bool) -> RenderingServer.ShadowQuality:
-	return RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if avanti else RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
+	return RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if avanti else RenderingServer.SHADOW_QUALITY_HARD
 
 
 ## da quale luminosità parte il bagliore. Deve stare sotto il massimo che il renderer conserva (Mobile: 2,0)

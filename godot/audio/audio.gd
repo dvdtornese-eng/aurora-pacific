@@ -3,6 +3,7 @@ extends Node3D
 ## Il direttore dell'audio in volo, montato da ScenaVolo. Ascolta gli eventi della simulazione e legge lo stato della
 ## partita; non decide nulla. Quale suono per quale cosa: audio/suoni.json.
 ##
+## Le voci di battaglia passano tutte da CodaRadio, una per volta.
 ## Per gli altri pezzi (DirettoreAudio.attivo): radio(voce, sec) · voce(flusso) · silenzio(si) · interfaccia(nome).
 
 const SUONO: float = 343.0              ## m/s
@@ -24,6 +25,8 @@ var ambiente: AmbienteAudio
 var raffiche: RafficheAudio
 var musica: MusicaAudio
 var parlato: RadioAudio
+var coda_radio: CodaRadio
+var sistema: RadioSistema
 var camera: Camera3D
 var scena: ScenaVolo
 var tetto: int = 56
@@ -36,6 +39,8 @@ var _ascolto_prima: Vector3 = Vector3.INF
 var _vel_ascolto: Vector3 = Vector3.ZERO
 var _mondo_db: float = 0.0
 var _musica_db: float = 0.0
+var _tiene_giu: float = 0.0            ## s per cui il mondo resta basso dopo l'ultima voce
+var _filmato: Filmato
 
 
 func _ready() -> void:
@@ -49,6 +54,8 @@ func _ready() -> void:
 	raffiche = RafficheAudio.new(tab, voci)
 	musica = MusicaAudio.new(tab, self)
 	parlato = RadioAudio.new(tab, voci, self)
+	coda_radio = CodaRadio.new(tab, parlato)
+	sistema = RadioSistema.new(tab, coda_radio)
 	_metti_tetto(&"mobile" if OS.has_feature("mobile") else &"")
 	Sessione.partita_iniziata.connect(_partita_iniziata)
 	Sessione.partita_chiusa.connect(azzera)
@@ -92,6 +99,8 @@ func evento(e: Evento) -> void:
 	var io: Aereo = p.giocatore
 	var mio: bool = io != null and e.chi == io.id
 	_senti_combattimento(e, io, mio)
+	coda_radio.missione = p.missione
+	sistema.evento(e, p)
 	var riga: Dictionary = tab.eventi.get(StringName(Evento.Tipo.keys()[e.tipo]), {})
 	if riga.is_empty():
 		return
@@ -101,10 +110,14 @@ func evento(e: Evento) -> void:
 			raffiche.sparo(e, mio, m.squadra if m != null else Mezzo.USA, _ora)
 		"fine":
 			musica.chiudi_con(e.nome == &"vittoria")
+			coda_radio.chiudi_missione()
 		"radio":
 			var chi: Mezzo = p.mezzo(e.chi)
 			if chi == null or io == null or chi.squadra == io.squadra:
-				parlato.radio(null, 0.0)
+				coda_radio.chiama(e.nome)
+		"strumento":
+			if e.nome == &"radio":
+				coda_radio.accendi_radio(e.forza > 0.0)
 		"incendio":
 			if e.forza > 0.0:
 				ambiente.brucia[e.chi] = true
@@ -192,6 +205,10 @@ func fotogramma(delta: float) -> void:
 	ambiente.aggiorna(p, qui, motori.dentro)
 	raffiche.aggiorna(_ora, qui, p)
 	_consegna(qui)
+	_segui_il_filmato()
+	coda_radio.missione = p.missione
+	sistema.aggiorna(p)
+	coda_radio.aggiorna(vero)
 	parlato.aggiorna(vero)
 	_musica(p, io, vero)
 	_abbassa(vero)
@@ -219,9 +236,34 @@ func _musica(p: Partita, io: Aereo, delta: float) -> void:
 	musica.aggiorna(delta)
 
 
-## quando parlano le Voci il mondo scende in fretta e risale piano; la kill cam abbassa i rumori
+## le battute scritte in un filmato. Se chi guarda lo salta, se ne vanno con lui
+func _segui_il_filmato() -> void:
+	var f: Filmato = scena.regia.filmato if scena != null else null
+	if f == _filmato:
+		return
+	if _filmato != null:
+		_filmato.battuta.disconnect(_dal_filmato)
+		if _filmato._totale < _filmato.durata() - 0.05:
+			coda_radio.scarta_filmato()
+	_filmato = f
+	if f != null:
+		f.battuta.connect(_dal_filmato)
+		for i: int in f._detta:   # quelle già passate nel primo fotogramma, prima che ci collegassimo
+			_dal_filmato(StringName(f.battute[i]["frase"]))
+
+
+func _dal_filmato(frase: StringName) -> void:
+	coda_radio.chiama(frase, true)
+
+
+## quando parlano le Voci il mondo scende in fretta e risale piano; fra due battute attaccate resta giù, per non
+## pompare; la kill cam abbassa i rumori
 func _abbassa(delta: float) -> void:
-	var radio_db: float = float(tab.grezza.get("radio_abbassa_db", -10.0)) if parlato.attiva() else 0.0
+	if parlato.attiva() or coda_radio.in_corso != null:
+		_tiene_giu = float(tab.grezza["radio"]["abbassa_ancora_s"])
+	else:
+		_tiene_giu -= delta
+	var radio_db: float = float(tab.grezza.get("radio_abbassa_db", -10.0)) if _tiene_giu > 0.0 else 0.0
 	abbassamento = move_toward(abbassamento, radio_db, delta * (120.0 if radio_db < abbassamento else 25.0))
 	var kill_db: float = float(tab.grezza.get("kill_cam_mondo_db", -9.0)) if musica.silenzio else 0.0
 	_mondo_db = move_toward(_mondo_db, kill_db, delta * 30.0)
@@ -231,13 +273,14 @@ func _abbassa(delta: float) -> void:
 
 # ---------------------------------------------------------------- per gli altri pezzi
 
-## una battuta alla radio. Senza file (voce null) restano squelch e fruscio per `sec` secondi
+## un flusso alla radio, in coda con gli altri. Senza file (voce null) restano squelch e fruscio per `sec` secondi
 func radio(voce_radio: AudioStream = null, sec: float = 0.0) -> void:
-	parlato.radio(voce_radio, sec)
+	coda_radio.chiama_flusso(voce_radio, sec)
 
 
 ## la voce asciutta, di un personaggio che è in scena
 func voce(flusso: AudioStream) -> void:
+	coda_radio.interrompi()
 	parlato.asciutta(flusso)
 
 
@@ -285,7 +328,9 @@ func azzera() -> void:
 	raffiche.ferma()
 	motori.ferma()
 	ambiente.ferma()
-	parlato.ferma()
+	coda_radio.ferma()
+	sistema.azzera()
+	_tiene_giu = 0.0
 	musica.ferma()
 	voci.ferma_tutto()
 	_combattimento = -100.0
