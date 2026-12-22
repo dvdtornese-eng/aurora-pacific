@@ -182,7 +182,10 @@ static func _parte(nome: String) -> int:
 func _metti_giocatore(d: Dictionary) -> void:
 	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
 	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(d.get("versione", "")))
+	# le sole armi che hanno fatto in tempo a caricare sono una versione dell'aereo come le altre
+	var cariche: String = d.get("armi_cariche", "tutte")
+	var versione: String = d.get("versione", "" if cariche == "tutte" else cariche)
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(versione))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -193,7 +196,7 @@ func _metti_giocatore(d: Dictionary) -> void:
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
 	colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
 	if volo_fisico != null:
-		giocatore.modello = VoloFisico.new(null, volo_fisico)
+		giocatore.modello = VoloFisico.new(SchedeVolo.scheda(giocatore.tipo), volo_fisico)
 	elif volo_fisico == null:
 		var m: VoloArcade = VoloArcade.new()
 		m.muri = false
@@ -429,10 +432,12 @@ func _passo_di_chi_e_davanti() -> float:
 			voto = v
 			meglio = a
 	_davanti = meglio.id if meglio != null else -1
+	(io.modello as VoloArcade).serrato = 0.0
 	if meglio == null:
 		return 0.0
 	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
+	(io.modello as VoloArcade).serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
 	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 
@@ -897,6 +902,13 @@ func _e_caduto(id: int, da: int) -> void:
 
 func aereo_di(id: int) -> Aereo:
 	return _per_id.get(id)
+
+
+## col volo arcade basta lasciare i comandi; col modello a forze un aereo lasciato a sé stesso scende, e un filmato dura 15 secondi
+func tieni_dritto(c: ComandiVolo) -> void:
+	c.azzera()
+	if giocatore.vivo and giocatore.modello is VoloFisico:
+		ManoFisica.dritto(giocatore, c, mondo)
 
 
 func gregari_in_ascolto() -> int:

@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "alle_spalle", "fai": "vai", "dove": "nord_ovest", "quota": 3900},
+  {"finche": "sopra_a", "alt": "sotto_a", "fai": "vai", "dove": "montagne", "quota": 4200},
+  {"finche": "lasciali", "fai": "fianco", "chi": ["betty_a"]},
+  {"dopo": "lasciali", "finche": "sopra_b", "alt": "sotto_b", "fai": "vai", "dove": "nord_ovest", "quota": 4200},
+  {"dopo": "uno_dietro", "fai": "caccia", "chi": ["zero_solo"], "bassa": true},
+  {"dopo": "sopra_b", "fai": "fianco", "chi": ["betty_b"]},
+  {"dopo": "sotto_b", "fai": "fianco", "chi": ["betty_b"]},
+  {"fai": "vai", "dove": "campo", "quota": 2500}
+ ]
+}

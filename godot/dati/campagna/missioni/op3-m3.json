@@ -74,7 +74,7 @@
  ],
 
  "obiettivi": [
-  { "id": "bomba", "genere": "principale", "testo": "op3-m3.obiettivo.bomba", "segna": ["kaga"],
+  { "id": "bomba", "genere": "principale", "testo": "op3-m3.obiettivo.bomba", "segna": [{"cosa": "kaga", "col_carico": true}], "poi": [{"cosa": "casa", "casa": true}],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
     { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sopra_m": 15500 },

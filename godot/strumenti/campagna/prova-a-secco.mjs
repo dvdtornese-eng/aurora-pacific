@@ -148,7 +148,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
         if (d < (silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
         if (g.discesa[i] === undefined || t < g.discesa[i] + (silura || dritto ? 0 : (g.p[1] - c.sgancio_quota_m) / PICCHIATA)) return;
         g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura ? 'siluro' : 'bomba');
-        for (let k = 0; k < g.sezioni[i]; k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i], G) ?? (silura ? 0 : Infinity)), nome: silura ? 'siluro' : 'bomba' });
+        for (let k = 0; k < g.sezioni[i] * (C.bombe_per_aereo?.[g.id] ?? 1); k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i], G) ?? (silura ? 0 : Infinity)), nome: silura ? 'siluro' : 'bomba' });
       });
       if (g.t_sgancio.every((x, i) => x !== undefined || g.sezioni[i] <= 0) && c.uscita && g.vivi > 0) { const k = g.sezioni; ordina(g, { tipo: 'rotta', punti: [m.punti[c.uscita]], poi: 'esci' }); g.mira = c; g.sezioni = k; g.via = true; }
     } else if (c.tipo === 'rotta') { if (g.k < c.punti.length && muovi(g, c.punti[g.k], v)) g.k++; if (g.k >= c.punti.length) { if (c.poi === 'gira') g.k = 0; else if (c.poi === 'esci') g.via = true; else muovi(g, scarto(g.p, g.rotta, [1000, 0, 0]), v); } }

@@ -10,7 +10,9 @@
  "ripiego_modelli": {"hornet": "yorktown", "enterprise": "yorktown", "northampton": "minneapolis", "a5m": "a6m"},
  "punti": {
   "fabbrica": [-28945, 5, 3800],
-  "campo": [-25750, 300, -620]
+  "campo": [-25750, 300, -620],
+  "entroterra": [21500, 120, 11500],
+  "ovest": [-38500, 200, 3800]
  },
  "giocatore": {"tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "livrea": "doolittle-1942", "versione": "doolittle", "carico": "bombe_500_x4", "sul_ponte": {"nave": "hornet", "posto": 0, "lato": -5}},
  "gruppi": [
@@ -37,10 +39,11 @@
   {"id": "recinto", "parte": "giappone", "pos": [-28720, 3900], "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.35},
   {"id": "cancello", "parte": "giappone", "pos": [-29260, 3520], "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.35}
  ],
+ "segna": [{"cosa": "sedici", "dopo": "su_dal_ponte", "fino": "salto_costa"}, {"cosa": "entroterra", "dopo": "salto_costa", "fino": "salto_baia"}, {"cosa": "fabbrica", "dopo": "salto_baia", "fino": "su"}, {"cosa": "ovest", "dopo": "via"}],
  "obiettivi": [
-  {"id": "prua", "genere": "dinamico", "testo": "op2-m1.obiettivo.prua", "segna": [], "senza_segno": "è un gesto: decollare quando la prua si alza; si sta correndo sul ponte", "quando": {"tipo": "dopo", "innesco": "guarda", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "bello", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sfiora", "secondi": 0}, {"tipo": "dopo", "innesco": "a_mare", "secondi": 0}]}},
-  {"id": "basso", "genere": "dinamico", "testo": "op2-m1.obiettivo.basso", "segna": [], "senza_segno": "è un gesto: restare sotto la quota detta; la fabbrica è segnata", "quando": {"tipo": "dopo", "innesco": "ripresa", "secondi": 1}, "riesce": {"tipo": "dopo", "innesco": "su", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "troppo_alto", "secondi": 0}, {"tipo": "dopo", "innesco": "gia_sveglia", "secondi": 0}]}},
-  {"id": "fabbrica", "genere": "principale", "testo": "op2-m1.obiettivo.fabbrica", "segna": ["officina", "forno", "deposito", "capannone"], "quando": {"tipo": "dopo", "innesco": "ripresa", "secondi": 3}, "riesce": {"tipo": "dopo", "innesco": "quasi_b", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mancata", "secondi": 3}, {"tipo": "dopo", "innesco": "tardi", "secondi": 3}]}}
+  {"id": "prua", "genere": "dinamico", "testo": "op2-m1.obiettivo.prua", "segna": [], "senza_segno": "è un gesto: tutto motore quando la prua ricomincia a salire; appena in volo è segnato il B-25 partito prima", "quando": {"tipo": "dopo", "innesco": "guarda", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "bello", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sfiora", "secondi": 0}, {"tipo": "dopo", "innesco": "a_mare", "secondi": 0}]}},
+  {"id": "basso", "genere": "dinamico", "testo": "op2-m1.obiettivo.basso", "segna": [], "senza_segno": "è un gesto: volare basso; la fabbrica è segnata", "quando": {"tipo": "dopo", "innesco": "ripresa", "secondi": 1}, "riesce": {"tipo": "dopo", "innesco": "su", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "troppo_alto", "secondi": 0}, {"tipo": "dopo", "innesco": "gia_sveglia", "secondi": 0}]}},
+  {"id": "fabbrica", "genere": "principale", "testo": "op2-m1.obiettivo.fabbrica", "segna": [{"cosa": "fabbrica", "fino": "su"}, {"cosa": "officina", "dopo": "su", "fino": "via"}, {"cosa": "forno", "dopo": "su", "fino": "via"}, {"cosa": "deposito", "dopo": "su", "fino": "via"}, {"cosa": "capannone", "dopo": "su", "fino": "via"}], "quando": {"tipo": "dopo", "innesco": "ripresa", "secondi": 3}, "riesce": {"tipo": "dopo", "innesco": "quasi_b", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mancata", "secondi": 3}, {"tipo": "dopo", "innesco": "tardi", "secondi": 3}]}}
  ],
  "esito": {
   "vittoria": {"se": {"tipo": "obiettivo", "id": "fabbrica", "stato": "riuscito"}, "attesa_s": 4},
