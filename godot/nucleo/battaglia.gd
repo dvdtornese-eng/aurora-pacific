@@ -26,6 +26,9 @@ const RISPARMIA_SU: float = 25.0              ## m: fase di prova, di quanto rip
 const RISPARMIA_NAVE: float = 40.0            ## m: l'altezza di una nave, ciminiere e alberi compresi [stima]
 const RISPARMIA_VEL: float = 70.0             ## m/s
 const TOCCA_TERRA: float = 1.3                ## m: appena prima di Danni.passo, che a 1,2 lo dà per perduto
+const SFIORO_SU: float = 2.0                  ## m: fase di prova, di quanto resta sopra chi ha toccato piano
+const SFIORO_MURO: float = 8.0                ## m: più affondato di così è un fianco di collina: si riparte più su
+const SFIORO_BOTTA: float = 8.0               ## m/s in giù: più forte di così è una botta, e si sente
 const PRIMA_DEL_SALTO: int = 36               ## passi fra l'annuncio di un salto e il salto: il tempo di fare nero (Sipario.SECONDI)
 const ESPERIENZA: Dictionary[String, int] = {
 	"novellino": ProfiliIA.Esperienza.NOVELLINO, "normale": ProfiliIA.Esperienza.NORMALE,
@@ -722,7 +725,7 @@ func _danni() -> void:
 		var g: GruppoMissione = gruppi[_gruppo_di[a.id]]
 		d.minimo = g.salute_minima if t < g.protetto_fino and not _condannati.has(a.id) else 0.0
 		if d.intoccabile and a.vivo and not a.a_terra and a.pos.y - TOCCA_TERRA <= mondo.quota_suolo(a.pos.x, a.pos.z):
-			risparmia(a)
+			sfiora(a)
 		d.passo(a, DT, _ev, caso, mondo)
 		a.salute = d.salute()
 		if a.pilota != null and not d.armamento.gruppi.is_empty():
@@ -1047,6 +1050,30 @@ func risparmia(a: Aereo) -> bool:
 	return true
 
 
+## fase di prova: chi tocca terra o mare non viene lanciato in alto. Resta lì, appena sopra, e tira dritto; la botta si sente solo se era forte
+func sfiora(a: Aereo) -> void:
+	var suolo: float = mondo.quota_suolo(a.pos.x, a.pos.z)
+	if suolo + TOCCA_TERRA - a.pos.y > SFIORO_MURO:
+		risparmia(a)
+		return
+	var botta: bool = a.vel.y < -SFIORO_BOTTA
+	var volo: ModelloVolo = (a.modello as Rullaggio).volo if a.modello is Rullaggio else a.modello as ModelloVolo
+	var dove: Vector3 = Vector3(a.pos.x, suolo + TOCCA_TERRA + SFIORO_SU, a.pos.z)
+	if not botta:
+		volo.sposta(a, dove - a.pos)
+		return
+	var via: Vector3 = Compiti._verso(a.vel, a.avanti())
+	a.metti(dove, (via + Vector3(0.0, 0.05, 0.0)).normalized(), maxf(a.tas, RISPARMIA_VEL))
+	a.modello = volo
+	if volo is VoloArcade:
+		(volo as VoloArcade).inizia(a)
+	elif volo is VoloFisico:
+		(volo as VoloFisico).riparte()
+	var e: Evento = evento(Evento.Tipo.COLLISIONE, a.pos, a.id)
+	e.vel = a.vel
+	e.forza = 0.4
+
+
 func _contro_le_navi() -> void:
 	if navi.is_empty():
 		return
@@ -1218,6 +1245,12 @@ func gregari_in_ascolto() -> int:
 
 func basso_apposta() -> bool:
 	return giocatore.comandi.automatico and secondo.basso_apposta()
+
+
+func suolo_stretto() -> int:
+	if not secondo.assiste:
+		return -1
+	return 1 if secondo.stretto else 0
 
 
 func velocita_di_sgancio() -> Vector3:
