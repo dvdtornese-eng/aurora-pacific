@@ -4,7 +4,9 @@ extends PartitaFinta
 
 var finisce_a: int = 30
 var come: StringName = &"vittoria"
-var fatto: Dictionary = {"stelle": [true, true, false], "abbattuti": 9, "bombardieri": 6, "colpi_a_segno": 143}
+var fatto: Dictionary = {"stelle": [true, true, false], "abbattuti": 9, "bombardieri": 6, "colpi_a_segno": 143,
+	"compagni": [{"gruppo": "rosso3", "posto": 0, "abbattuti": 3, "vivo": false, "salvo": false},
+		{"gruppo": "rosso4", "posto": 0, "abbattuti": 1, "vivo": false, "salvo": true}]}
 
 
 func resoconto() -> Dictionary:

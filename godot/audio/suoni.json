@@ -17,7 +17,7 @@
   "sistema_aspetta_s": 0.5,
   "gia_detto_s": 1.5,
   "senza_voce": { "minimo_s": 1.6, "base_s": 0.6, "parole_al_secondo": 2.7 },
-  "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono", "io": "interfono" },
+  "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono", "io": "interfono", "secondo": "interfono", "puntatore": "interfono" },
   "altre": "aereo",
   "timbri": {
    "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
