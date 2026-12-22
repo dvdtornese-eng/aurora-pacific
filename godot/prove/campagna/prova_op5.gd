@@ -117,6 +117,48 @@ func prova_op5_s2_di_traverso_la_foto_non_viene() -> void:
 		uguale(b.storia.scattati.has(&"foto_w2"), not di_traverso, "op5-s2: foto %s" % ("di traverso" if di_traverso else "lungo la pista"))
 
 
+## i segni della foto stanno in fila sopra la pista, a quota di volo: chi li segue uno dopo l'altro porta via tre foto. Segnati gli aerei a terra
+## si puntava il muso in basso e di sbieco, e col pollice finto si perdeva 3 volte su 3 (22/12)
+func prova_op5_s2_chi_segue_i_segni_fa_le_foto() -> void:
+	var dati: Dictionary = Campagna.missione(&"op5-s2")
+	var segnati: Array = (dati["obiettivi"][0]["segna"] as Array).map(func(v: Dictionary) -> String: return v["cosa"])
+	for pista: String in ["w", "b", "p"]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		var posti: Array[Vector3] = []
+		for n: int in [1, 2, 3]:
+			verifica(segnati.has("sopra_%s%d" % [pista, n]), "op5-s2: il segno sulla pista «%s», foto %d" % [pista, n])
+			posti.append(b.luogo("sopra_%s%d" % [pista, n]))
+		var rotta: Vector3 = (posti[2] - posti[0]).normalized()
+		b.storia.scattati[&"nascosti"] = 0.0
+		b.giocatore.metti(posti[0] - rotta * 250.0, rotta, 135.0)
+		var c: ComandiVolo = ComandiVolo.new()
+		for i: int in 60 * 11:
+			b.passo(c)
+			b.passo_n += 1
+		for n: int in [1, 2, 3]:
+			verifica(b.storia.scattati.has(StringName("foto_%s%d" % [pista, n])), "op5-s2: dritto da un segno all'altro viene la foto %d della pista «%s»" % [n, pista])
+
+
+## op5-g1: i quadrimotori in alto sono un trucco. Il gesto: lasciarli perdere e buttarsi sui bimotori a pelo d'acqua
+func prova_op5_g1_l_inganno_dei_quadrimotori() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-g1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mare"), "op5-g1: chi viene colpito prima dello sgancio butta le bombe in mare")
+	verifica(b.storia.scattati.has(&"cambio") and not b.storia.scattati.has(&"tutte"), "op5-g1: arriva il cambio del turno e una nave naviga ancora")
+
+
+## chi resta in alto a guardare perde tutto il convoglio, una nave dopo l'altra, e il capo lo richiama giù
+func prova_op5_g1_chi_guarda_in_alto_perde_le_navi() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op5-g1"), 2)
+	while not b.storia.scattati.has(&"altri") and not b.finita and b.secondi() < 160.0:
+		b.eventi.clear()
+		b.passo(ComandiVolo.new())
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"scendi"), "op5-g1: il capo richiama chi resta in alto")
+	verifica(b.storia.scattati.has(&"presa_a_uno") and b.storia.scattati.has(&"presa_a_due"), "op5-g1: chi arriva indisturbato prende la sua nave")
+
+
 ## op5-s1: quattro stormi di fila, muso contro muso, poi l'ultimo da raggiungere prima della benzina
 func prova_op5_s1_allarme_su_port_moresby() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-s1", 0.5, 3)
@@ -139,22 +181,3 @@ func prova_op5_s1_di_muso_cadono() -> void:
 			for e: Evento in b.eventi:
 				giu += int(e.tipo == Evento.Tipo.ABBATTUTO and e.da == b.giocatore.id)
 	verifica(giu >= 3, "op5-s1: di muso ne cadono (%d in otto passaggi)" % giu)
-
-
-## op5-g1: i quadrimotori in alto sono un trucco. Il gesto: lasciarli perdere e buttarsi sui bimotori a pelo d'acqua
-func prova_op5_g1_l_inganno_dei_quadrimotori() -> void:
-	var b: Battaglia = _si_vince_e_si_perde(&"op5-g1", 0.5, 3)
-	verifica(b.storia.scattati.has(&"in_mare"), "op5-g1: chi viene colpito prima dello sgancio butta le bombe in mare")
-	verifica(b.storia.scattati.has(&"cambio") and not b.storia.scattati.has(&"tutte"), "op5-g1: arriva il cambio del turno e una nave naviga ancora")
-
-
-## chi resta in alto a guardare perde tutto il convoglio, una nave dopo l'altra, e il capo lo richiama giù
-func prova_op5_g1_chi_guarda_in_alto_perde_le_navi() -> void:
-	var b: Battaglia = Battaglia.new()
-	b.prepara(Campagna.missione(&"op5-g1"), 2)
-	while not b.storia.scattati.has(&"altri") and not b.finita and b.secondi() < 160.0:
-		b.eventi.clear()
-		b.passo(ComandiVolo.new())
-		b.passo_n += 1
-	verifica(b.storia.scattati.has(&"scendi"), "op5-g1: il capo richiama chi resta in alto")
-	verifica(b.storia.scattati.has(&"presa_a_uno") and b.storia.scattati.has(&"presa_a_due"), "op5-g1: chi arriva indisturbato prende la sua nave")

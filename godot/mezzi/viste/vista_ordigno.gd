@@ -13,6 +13,27 @@ const GONFIA: Vector2 = Vector2(0.2, 0.75)                           ## s: quand
 var _calotta: Node3D = null
 
 
+const SI_RIMETTE_IN: float = 2.5           ## s: chi si stacca da un'ala nasce dov'era appeso, e piano raggiunge la sua strada. In meno si vedeva scivolare di lato
+
+var _scarto: Vector3 = Vector3.ZERO        ## da dove passa davvero a dov'era appeso, in assi suoi
+var _manca: float = 0.0                    ## 1 = appena staccato, 0 = sulla sua strada
+
+
+## La simulazione stacca tutto da sotto la pancia: qui si parte dall'attacco vero, se no la bomba dell'ala sparirebbe di là per comparire in mezzo
+func si_stacca_da(scarto: Vector3) -> void:
+	_scarto = scarto
+	_manca = 1.0
+	if get_child_count() > 0:
+		(get_child(0) as Node3D).position = scarto
+
+
+func disegna(f: float, delta: float) -> void:
+	super(f, delta)
+	if _manca > 0.0 and get_child_count() > 0:
+		_manca = maxf(_manca - delta / SI_RIMETTE_IN, 0.0)
+		(get_child(0) as Node3D).position = _scarto * smoothstep(0.0, 1.0, _manca)
+
+
 static func modello(tipo: StringName, p: ProfiloGrafico) -> Node3D:
 	var s: SchedaMezzo = SchedaMezzo.di(tipo, &"ordigno")
 	if s == null or not ResourceLoader.exists(s.scena):
@@ -22,14 +43,43 @@ static func modello(tipo: StringName, p: ProfiloGrafico) -> Node3D:
 	return n
 
 
-## appeso all'attacco dell'aereo, col dorso contro la pancia. Niente se l'aereo lo porta nella stiva, come l'Avenger: a portelli chiusi
-## non si vede
-static func sotto(aereo: SchedaMezzo, tipo: StringName, p: ProfiloGrafico) -> Node3D:
-	var n: Node3D = null if aereo.grezza.get("stiva", false) or IN_STIVA.has(tipo) else modello(tipo, p)
-	if n != null:
-		var s: SchedaMezzo = SchedaMezzo.di(tipo, &"ordigno")
-		n.position = aereo.punto(&"carichi") + Vector3(0.0, s.centro.y - s.misure.y * 0.5, 0.0)
-	return n
+## Tutto quello che l'aereo ha ancora attaccato, ogni pezzo al suo posto: il primo sotto la pancia, gli altri sotto le ali. Niente se lo
+## porta nella stiva, come l'Avenger: a portelli chiusi non si vede. Si chiama come il pezzo, col numero dal secondo in poi
+static func sotto(aereo: SchedaMezzo, portati: Array[StringName], rimasti: int, p: ProfiloGrafico) -> Array[Node3D]:
+	var r: Array[Node3D] = []
+	if aereo.grezza.get("stiva", false) or not aereo.punti.has(&"carichi"):
+		return r
+	var attacchi: Array = aereo.punti[&"carichi"]
+	for d: Vector2i in posti(attacchi, portati.size(), rimasti):
+		var tipo: StringName = portati[d.x]
+		var n: Node3D = null if IN_STIVA.has(tipo) else modello(tipo, p)
+		if n == null:
+			continue
+		n.name = tipo if r.is_empty() else StringName("%s_%d" % [tipo, r.size() + 1])
+		n.position = (attacchi[d.y] as Vector3) + _dorso(tipo)
+		if not r.is_empty() and n.has_node(^"Lontano"):       # sotto le ali si guarda da vicino: da lontano non costa niente
+			n.get_node(^"Lontano").free()
+		r.append(n)
+	return r
+
+
+## quale pezzo (x) sta a quale attacco (y). Coi posti contati ognuno ha il suo; se i pezzi sono di più, chi aspetta prende il posto lasciato
+static func posti(attacchi: Array, quanti: int, rimasti: int) -> Array[Vector2i]:
+	var r: Array[Vector2i] = []
+	var primo: int = quanti - rimasti
+	# due pezzi e tre attacchi: vanno sotto le ali, se no uno sta in mezzo e l'altro da una parte
+	var salta: int = 1 if quanti == 2 and attacchi.size() == 3 else 0
+	for i: int in range(primo, quanti):
+		var a: int = i + salta if quanti <= attacchi.size() else i - primo
+		if a < attacchi.size():
+			r.append(Vector2i(i, a))
+	return r
+
+
+## il centro del pezzo, col dorso contro l'attacco
+static func _dorso(tipo: StringName) -> Vector3:
+	var s: SchedaMezzo = SchedaMezzo.di(tipo, &"ordigno")
+	return Vector3(0.0, s.centro.y - s.misure.y * 0.5, 0.0)
 
 
 func categoria() -> StringName:
