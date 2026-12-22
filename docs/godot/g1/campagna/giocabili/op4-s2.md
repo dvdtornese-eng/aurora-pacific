@@ -39,7 +39,7 @@
 | michishio | cacciatorpediniere | 1917, -1531 | 295 | 18 |
 | kazagumo | cacciatorpediniere | 824, 1049 | 295 | 18 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `chokai` usa `haruna`, `kinugasa` usa `haruna`, `maya` usa `haruna`, `suzuya` usa `haruna`, `isuzu` usa `fubuki`, `arashio` usa `fubuki`, `asashio` usa `fubuki`, `michishio` usa `fubuki`, `kazagumo` usa `fubuki`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `chokai` usa `haruna`, `kinugasa` usa `haruna`, `maya` usa `haruna`, `suzuya` usa `haruna`, `isuzu` usa `nagara`, `arashio` usa `fubuki`, `asashio` usa `fubuki`, `michishio` usa `fubuki`, `kazagumo` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

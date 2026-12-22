@@ -49,17 +49,17 @@ static func posto(p: Ponte, n: int) -> float:
 	return p.poppa - DALLA_POPPA - FILA * (POSTI - 1 - n)
 
 
-## mette sul ponte, a motore pronto, gli aerei di un gruppo (o il giocatore): «sul_ponte»: { "nave": …, "posto": … }
+## mette sul ponte, a motore pronto, gli aerei di un gruppo (o il giocatore): «sul_ponte»: { "nave": …, "posto": …, "lato": metri a dritta }
 static func imbarca(b: Battaglia, g: GruppoMissione, d: Dictionary) -> void:
 	var p: Ponte = di(b, StringName(d["nave"]))
 	for i: int in g.membri.size():
-		posa(g.membri[i], p, int(d["posto"]) + i)
+		posa(g.membri[i], p, int(d["posto"]) + i, float(d.get("lato", 0.0)))
 	g.inizio = g.membri[0].pos
 	g.partenza = GruppoMissione.Partenza.SUL_PONTE
 
 
-static func posa(a: Aereo, p: Ponte, n: int) -> void:
-	Rullaggio.su(a, p, a.modello as ModelloVolo, p.corsia, posto(p, n))
+static func posa(a: Aereo, p: Ponte, n: int, lato: float = 0.0) -> void:
+	Rullaggio.su(a, p, a.modello as ModelloVolo, p.corsia + lato, posto(p, n))
 	a.carrello = 1.0
 	a.comandi.carrello = true
 
