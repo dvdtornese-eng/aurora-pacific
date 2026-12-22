@@ -20,6 +20,7 @@ class Padre:
 
 
 static func prima() -> Dictionary:
+	StatoCampagna.graduale = false
 	SceltaVolo._pronte = [&"op3-m1", &"op3-m2", &"op3-m3"]      # come quando i modelli ci saranno tutti: il menu non cambia
 	var valori: Dictionary = {}
 	for voce: String in Impostazioni.PARTENZA:
