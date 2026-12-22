@@ -7,6 +7,8 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 ## Regole
 | Data | Regola o scelta |
 |---|---|
+| 06/12 | Nessuna risorsa NC, ND, di origine ignota o presa da altri giochi: solo ciò che si può pubblicare |
+| 09/12 | Nei menu niente marrone o rosso come colore dominante |
 | 16/12 | Pubblicare su main senza chiedere; autorizzazione a tutto (ripetuta il 22/12: «pre-approvo tutto») |
 | 16/12 | Lavorare a swarm, senza fermarsi e senza gruppi inattivi; 22/12: «fermati solo se hai finito il gioco» |
 | 16/12 | Niente app store per ora |
@@ -18,6 +20,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 17/12 | Usare il suo Mac lasciato acceso, senza chiedergli clic |
 | 18/12 | `CLAUDE.md` entro 4 KB; 22/12: sessioni e memoria corte |
 | 18/12 | Mai modelli a blocchi («lego»): modelli veri, scaricati o di Meshy; non farli creare agli agenti; nessun credito da comprare |
+| 18/12 | Modelli mancanti: prima quelli gratuiti, poi image-to-3D da foto del mezzo vero, mai text-to-3D; fermarsi sotto i 30 crediti Meshy |
 | 18/12 | Usare le skill che ha dato; 22/12: installate solo in questo progetto |
 | 22/12 | Le decisioni gli si chiedono con domande a risposta multipla |
 | 22/12 | Solo web app, le altre app quando lo dice lui |
@@ -52,6 +55,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | da provare | nessuno |
 | 17/12 | Video con Hellcat o F4U contro un giapponese, mai il P-51, mai l'aereo giallo e grigio; spari da gioco vero | da provare | nessuno |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |
+| 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (in Godot non verificato) | «Migliorare suoni» |
 | 18/12 | Semaforo: uno solo pubblica alla volta | provata | |
 | 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace) | |
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | |
@@ -66,6 +70,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 18/12 | Niente scritte in sovraimpressione: le informazioni via radio | provata | |
 | 18/12 | Su iPhone di lato si vede l'aereo intero, non solo la coda | provata | |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | da provare | |
+| 18/12 | Due aerei non si compenetrano (gregari uno dentro l'altro) | da provare (in Godot non verificato) | nessuno |
 | 18/12 | Hangar come scena 3D vera, mai un menu piatto | provata | |
 | 22/12 | Direttiva 2.0, gate G0-G9 | in corso (G4) | «Costruire la base in Godot» |
 | 22/12 | Gioco portato su Godot e giocabile come web app su tornil.it | provata | |
