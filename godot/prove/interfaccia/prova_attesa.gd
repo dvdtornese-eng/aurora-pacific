@@ -72,28 +72,80 @@ func prova_il_pilota_da_vicino_e_da_lontano() -> void:
 	await fotogrammi(1)
 
 
-## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): arrivano con la prima missione, una volta sola
+## nel browser il menu non aspetta i volti di chi parla al briefing (su Safari 6,5 secondi): ognuno arriva con la prima missione in cui parla
 func prova_i_volti_aspettano_la_prima_missione() -> void:
-	var prima: bool = Preparazione._volti_pronti
+	var prima: Dictionary = Preparazione.gia_visti.duplicate()
 	var a: Attesa = _nuova(radice)
-	var quanti: Callable = func(menu: bool, volo: bool, gia: bool) -> Array[int]:
-		Preparazione._volti_pronti = gia
-		a.preparazione.elenca(&"op3-m1", menu, volo)
-		var n: Array[int] = [0, 0]
+	var quali: Callable = func(id: StringName, menu: bool, volo: bool) -> Array:
+		a.preparazione.elenca(id, menu, volo)
+		var n: Array = [[], []]
 		for p: Dictionary in a.preparazione.passi:
-			n[0] += int((p["chiave"] as String).begins_with("volto:"))
 			for chi: StringName in Preparazione.personaggi():
-				n[1] += int(p["chiave"] == "carica:res://personaggi/%s/%s.tscn" % [chi, chi])
+				if p["chiave"] == "volto:" + chi:
+					n[0].append(chi)
+				if p["chiave"] == "carica:res://personaggi/%s/%s.tscn" % [chi, chi]:
+					n[1].append(chi)
+		n[1].sort()
 		return n
-	var tutti: int = Preparazione.personaggi().size()
-	verifica(tutti >= 2, "i personaggi ci sono (%d)" % tutti)
-	uguale(quanti.call(true, false, false), [0, 0] as Array[int], "browser, apertura: nessun volto")
-	uguale(quanti.call(false, true, false), [tutti, tutti] as Array[int], "browser, prima missione: tutti")
-	uguale(quanti.call(false, true, true), [0, 0] as Array[int], "browser, missioni dopo: già fatti")
-	uguale(quanti.call(true, true, false), [tutti, tutti] as Array[int], "dove il gioco è intero: all'apertura")
-	Preparazione._volti_pronti = prima
+	var tutti: Array = Array(Preparazione.personaggi())
+	var usa: Array = [&"pilota-usa"]
+	verifica(tutti.size() >= 2, "i personaggi ci sono (%d)" % tutti.size())
+	Preparazione.gia_visti.clear()
+	uguale(quali.call(&"op3-m1", true, false), [[], []], "browser, apertura: nessun volto")
+	uguale(quali.call(&"op3-m1", false, true), [usa, usa], "browser, prima missione: solo chi parla lì")
+	Preparazione.gia_visti["volto:pilota-usa"] = true
+	uguale(quali.call(&"op3-m1", false, true), [[], []], "browser, missioni dopo: già fatto")
+	uguale(quali.call(&"op3-m1", true, true)[0], tutti, "dove il gioco è intero: tutti all'apertura")
+	Preparazione.gia_visti = Dictionary(prima, TYPE_STRING, &"", null, TYPE_BOOL, &"", null)
+	# ogni missione: chi apre il briefing è fra quelli preparati
+	var giap: int = 0
+	for id: StringName in AmbienteMissione.giocabili():
+		var chi: StringName = TestiMissione.chi("%s_briefing" % id)
+		var pronti: Array[StringName] = Preparazione.chi_parla(Campagna.missione(id))
+		verifica(chi == &"" or not chi in tutti or chi in pronti, "%s: parla %s, pronti %s" % [id, chi, pronti])
+		giap += int(&"pilota-giap" in pronti)
+	verifica(giap > 3, "il pilota giapponese si prepara dove parla (%d missioni)" % giap)
 	a.queue_free()
 	await fotogrammi(1)
+
+
+## pioggia, notte e rovesci solo a chi li ha: ma chi li ha li deve trovare pronti, se no in battaglia è uno scatto
+func prova_il_brutto_tempo_solo_a_chi_ce_l_ha() -> void:
+	var quante: Dictionary[StringName, int] = {&"pioggia": 0, &"rovescio": 0, &"notte": 0}
+	var mondo: Array = [Mondo.ora, Mondo.livello, Mondo.foschia, Mondo.azimut, Mondo.vento]
+	for id: StringName in AmbienteMissione.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		var cose: Array[StringName] = Preparazione.tempo_di(m)
+		AmbienteMissione.applica(m)
+		var rovesci: Rovesci = Rovesci.new()
+		var piove: bool = Mondo.livello > 1.35 or Rovesci.per_livello(Mondo.livello) > 0 or (m["ambiente"] as Dictionary).has("rovesci")
+		rovesci.free()
+		verifica(not piove or (&"pioggia" in cose and &"rovescio" in cose), "%s: lì può piovere" % id)
+		verifica(Mondo.buio() == 0.0 or &"notte" in cose, "%s: lì è buio" % id)
+		for c: StringName in cose:
+			quante[c] += 1
+	Mondo.vento = mondo[4]
+	Mondo.imposta(mondo[0], mondo[1], mondo[2], mondo[3])
+	nota("si prepara in: %s" % quante)
+	verifica(quante[&"pioggia"] in range(2, 15), "in poche missioni (%d)" % quante[&"pioggia"])
+	uguale(Preparazione.tempo_di({}), Preparazione.COSE_DEL_TEMPO, "chi non dice il suo tempo: tutto")
+	var p: Preparazione = Preparazione.new()
+	Preparazione._armi_pronte = false
+	Preparazione.gia_visti.clear()
+	var ha: Callable = func(id: StringName) -> Array:
+		p.elenca(id, false)
+		var nomi: Array = p.passi.map(func(x: Dictionary) -> String: return x["chiave"])
+		return ["volo:pioggia", "effetto:rovescio", "effetto:siluri"].map(func(k: String) -> bool: return nomi.has(k))
+	uguale(ha.call(&"op3-m1"), [false, false, true], "Midway col sole: niente pioggia")
+	uguale(ha.call(&"op2-m1"), [true, true, true], "nella pioggia sì")
+	Preparazione._armi_pronte = true
+	uguale(ha.call(&"op2-m1"), [true, true, false], "anche se le armi sono già pronte")
+	Preparazione.gia_visti["volo:pioggia"] = true
+	Preparazione.gia_visti["effetto:rovescio"] = true
+	uguale(ha.call(&"op2-m1"), [false, false, false], "una volta basta")
+	Preparazione._armi_pronte = false
+	Preparazione.gia_visti.clear()
+	p.free()
 
 
 ## nel browser mare, cielo, isole e mezzi arrivano con la missione: l'apertura non li carica, e l'hangar che costruisce è quello che il
