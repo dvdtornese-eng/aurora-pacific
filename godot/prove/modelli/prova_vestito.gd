@@ -1,0 +1,49 @@
+extends Prova
+## I materiali che il gioco mette ai modelli: nessuna superficie resta senza vernice e nessuna copia da lontano diventa di metallo.
+
+
+func _tutti() -> Array[SchedaMezzo]:
+	var tutti: Array[SchedaMezzo] = []
+	for cat: StringName in SchedaMezzo.CARTELLE:
+		var cartella: String = SchedaMezzo.CARTELLE[cat]
+		if DirAccess.dir_exists_absolute(cartella):
+			for d: String in DirAccess.get_directories_at(cartella):
+				if FileAccess.file_exists(cartella + d + "/scheda.json"):
+					tutti.append(SchedaMezzo.di(StringName(d), cat))
+	return tutti
+
+
+## quanto è metallo e quanto è ruvida, in media, una superficie già vestita
+static func _media(orm: Texture2D) -> Color:
+	var i: Image = orm.get_image()
+	if i.is_compressed():
+		i.decompress()
+	i.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+	return i.get_pixel(0, 0)
+
+
+## Le navi e gli aerei lontani erano quasi neri: senza la mappa «orm» lo shader leggeva bianco, cioè metallo pieno senza niente da riflettere
+func prova_lontano_non_e_metallo() -> void:
+	var viste: int = 0
+	for profilo: String in ["mobile", "high"]:
+		var p: ProfiloGrafico = load("res://profili/%s.tres" % profilo) as ProfiloGrafico
+		for s: SchedaMezzo in _tutti():
+			var n: Node3D = (load(s.scena) as PackedScene).instantiate() as Node3D
+			radice.add_child(n)
+			Vestito.metti(n, s, p)
+			for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				for i: int in m.mesh.get_surface_count():
+					var v: ShaderMaterial = m.get_surface_override_material(i) as ShaderMaterial
+					if v == null or v.shader == Vestito.VETRO:
+						continue
+					verifica(v.get_shader_parameter(&"colore") is Texture2D, "%s (%s): %s senza colore" % [s.id, profilo, m.name])
+					var orm: Texture2D = v.get_shader_parameter(&"orm") as Texture2D
+					if orm == null:
+						errori.append("%s (%s): %s senza «orm», lo shader la prende per metallo" % [s.id, profilo, m.name])
+						continue
+					if m.mesh.surface_get_material(i).resource_name == "lontano":
+						viste += 1
+						var c: Color = _media(orm)
+						verifica(c.b < 0.1 and c.g > 0.5, "%s (%s): da lontano è metallo %.2f, ruvido %.2f" % [s.id, profilo, c.b, c.g])
+			n.free()
+	verifica(viste > 0, "nessuna copia da lontano guardata")

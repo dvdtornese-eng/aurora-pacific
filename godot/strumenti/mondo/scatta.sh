@@ -44,5 +44,5 @@ if [ "$(uname)" = Linux ] && [ ! -e /dev/dri ] && [ -f /opt/lavapipe/lvp_icd.jso
   COMANDO=(timeout "${SCADE:-170}" nice -n 5 xvfb-run -a -s "-screen 0 ${RES}x24" "${COMANDO[@]}")
 fi
 [ -d "$QUI/.godot/imported" ] || "$GODOT" --headless --path "$QUI" --import >/dev/null 2>&1 || true
-"${COMANDO[@]}" "$SCENA" -- ${ALTRI[@]+"${ALTRI[@]}"} 2>&1 | grep -v -E 'ALSA|snd_|audio_driver|^$|All audio drivers' || true
+"${COMANDO[@]}" "$SCENA" -- ${ALTRI[@]+"${ALTRI[@]}"} 2>&1 | grep --line-buffered -v -E 'ALSA|snd_|audio_driver|^$|All audio drivers' || true
 exit "${PIPESTATUS[0]}"
