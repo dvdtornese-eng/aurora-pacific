@@ -5,6 +5,7 @@ extends Node3D
 ##   sul_mare(pos, raggio, secondi, olio)     olio 0..1: quanto è carburante e non solo schiuma
 ##   sulla_terra(pos, raggio, forza, isole)   isole sa dire la quota del suolo: la chiazza si appoggia lì
 ##   metti_oceano(oceano), svuota(), imposta_profilo(p)
+##   prendi_onde(materiale)                   dà a un altro disegno che galleggia (le scie) le onde del mare che si vede
 ## Posizioni in coordinate VERE.
 
 const MARE_PC: int = 20
@@ -48,16 +49,16 @@ func metti_oceano(oceano: Node) -> void:
 
 # le onde sono quelle del mare che si vede: stesse tabelle, stessi numeri. Si rileggono a ogni chiazza, perché cambiando profilo
 # grafico il mare rifà i suoi materiali. Senza mare le chiazze stanno piatte
-func _prendi_onde() -> void:
-	mare.materiale.set_shader_parameter(&"onde", false)
+func prendi_onde(materiale: ShaderMaterial) -> void:
+	materiale.set_shader_parameter(&"onde", false)
 	if _oceano == null or not is_instance_valid(_oceano):
 		return
 	for n: Node in _oceano.get_children():
 		var m: ShaderMaterial = (n as MeshInstance3D).material_override as ShaderMaterial if n is MeshInstance3D else null
 		if m != null and m.get_shader_parameter(&"spost0") != null:
 			for nome: StringName in DALLE_ONDE:
-				mare.materiale.set_shader_parameter(nome, m.get_shader_parameter(nome))
-			mare.materiale.set_shader_parameter(&"onde", true)
+				materiale.set_shader_parameter(nome, m.get_shader_parameter(nome))
+			materiale.set_shader_parameter(&"onde", true)
 			return
 
 
@@ -75,7 +76,7 @@ func quante() -> int:
 
 
 func sul_mare(pos: Vector3, raggio: float, secondi: float, olio: float = 0.0) -> void:
-	_prendi_onde()
+	prendi_onde(mare.materiale)
 	_scrivi(mare, Transform3D(Basis.from_scale(Vector3.ONE * raggio), Vector3(pos.x, 0.0, pos.z)), secondi, clampf(olio, 0.0, 1.0))
 
 

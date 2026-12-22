@@ -20,6 +20,8 @@ var nastri: Nastri = Nastri.new()
 var aerei: EffettiAerei = EffettiAerei.new()
 var luci: LuciLampo = LuciLampo.new()
 var chiazze: Chiazze = Chiazze.new()
+var scie: ScieMare = ScieMare.new()
+var navi: EffettiNavi = EffettiNavi.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
@@ -30,14 +32,18 @@ var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
 var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogni aereo visto: resta anche quando l'aereo non c'è più
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
+var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, nastri, scoppi, aerei, traccianti, rottami, luci]:
+	for n: Node3D in [chiazze, scie, nastri, scoppi, aerei, navi, traccianti, rottami, luci]:
 		add_child(n)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
+	navi.scoppi = scoppi
+	navi.chiazze = chiazze
+	navi.lancia = lancia
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
@@ -46,7 +52,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	traccianti.imposta_profilo(p)
 	nastri.imposta_profilo(p)
 	luci.imposta_profilo(p)
+	navi.imposta_profilo(p)
 	chiazze.imposta_profilo(p)
+	scie.imposta_profilo(p)
 	danni.imposta_profilo(p)
 	rottami.imposta_profilo(p)
 	_tipi.clear()
@@ -55,6 +63,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 func imposta_camera(c: Camera3D) -> void:
 	scoppi.imposta_camera(c)
 	aerei.imposta_camera(c)
+	navi.imposta_camera(c)
 
 
 func imposta_scena(s: ScenaVolo) -> void:
@@ -70,6 +79,7 @@ func imposta_scena(s: ScenaVolo) -> void:
 func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
 	viste = v
 	aerei.viste = v
+	navi.viste = v
 
 
 func _partita_iniziata(p: Partita) -> void:
@@ -82,8 +92,11 @@ func svuota() -> void:
 	traccianti.svuota()
 	nastri.svuota()
 	aerei.svuota()
+	navi.svuota()
 	luci.svuota()
 	chiazze.svuota()
+	scie.svuota()
+	_siluri.clear()
 	danni.svuota()
 	rottami.svuota()
 	_tipi.clear()
@@ -96,6 +109,8 @@ func svuota() -> void:
 func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
 	aerei.fotogramma()
+	navi.fotogramma()
+	_in_acqua()
 	luci.fotogramma()
 	rottami.fotogramma()
 	for chi: int in viste:
@@ -132,7 +147,7 @@ func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: 
 # ciò che resta per terra o sull'acqua
 func _lascia(tipo: StringName, pos: Vector3, scala: float) -> void:
 	match tipo:
-		&"bomba_mare": chiazze.sul_mare(pos, 30.0 * scala, 50.0)
+		&"bomba_mare", &"siluro": chiazze.sul_mare(pos, 30.0 * scala, 50.0)
 		&"tuffo": chiazze.sul_mare(pos, 19.0 * scala, 34.0)
 		&"fuoco_mare": chiazze.sul_mare(pos, 24.0 * scala, 150.0, 1.0)
 		&"bomba_terra": chiazze.sulla_terra(pos, 15.0 * scala, 1.0, _isole)
@@ -186,13 +201,56 @@ func evento(e: Evento) -> void:
 			lancia(&"aereo", _sul_mezzo(e), Vector3.UP, 0.45, e.vel)
 		Evento.Tipo.SCHIANTO_MARE: _tuffo(e)
 		Evento.Tipo.SCHIANTO_TERRA: _schianto(e)
-		Evento.Tipo.SCOPPIO_BOMBA:
-			var tipo: StringName = {&"mare": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
-			lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2))
-		Evento.Tipo.SILURO_IN_ACQUA: lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.35)
-		Evento.Tipo.SILURO_A_SEGNO:
-			lancia(&"bomba_mare", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 1.5)
-			lancia(&"bomba_nave", e.pos, Vector3.UP, 0.8)
+		Evento.Tipo.SCOPPIO_BOMBA: _bomba(e)
+		Evento.Tipo.SILURO_IN_ACQUA:
+			lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.35)
+			chiazze.prendi_onde(scie.materiale)
+			scie.corre(e.chi, e.pos, e.vel)
+		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
+		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
+		Evento.Tipo.SALVA_NAVE: lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
+
+
+# forza 0 = non è scoppiata: un siluro rotto entrando in acqua fa solo uno spruzzo, uno arrivato a fine corsa niente
+func _bomba(e: Evento) -> void:
+	if e.forza <= 0.0:
+		match e.nome:
+			&"mare":
+				if not scie.finisce_vicino(e.pos):
+					lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.4)
+			&"terra": scoppi.colpetto(&"terra", e.pos, 3.0, Vector3.UP, Vector3.ZERO, e.pos.y)
+			_: scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
+		return
+	var tipo: StringName = {&"mare": &"bomba_mare", &"terra": &"bomba_terra"}.get(e.nome, &"bomba_nave")
+	lancia(tipo, Vector3(e.pos.x, 0.0, e.pos.z) if tipo == &"bomba_mare" else e.pos, Vector3.UP, clampf(e.forza, 0.35, 2.2))
+
+
+# un siluro è arrivato allo scafo. forza 0 = un tonfo e basta: quelli del 1942 spesso non scoppiavano
+func _siluro(e: Evento) -> void:
+	scie.finisce_vicino(e.pos)
+	var fuori: Vector3 = Vector3(e.pos.x, 0.0, e.pos.z) + Vector3(e.verso.x, 0.0, e.verso.z).normalized() * 3.0     # dalla parte di chi l'ha lanciato
+	if e.forza <= 0.0:
+		scoppi.colpetto(&"mare", fuori, 2.2, Vector3.UP, Vector3.ZERO, 0.0)
+	else:
+		lancia(&"siluro", fuori, Vector3.UP, clampf(e.forza, 0.7, 1.4))
+
+
+# le scie dei siluri finiscono quando il siluro non c'è più; i periscopi tagliano l'acqua finché la nave è viva e sotto
+func _in_acqua() -> void:
+	for chi: int in _siluri.keys():
+		if not viste.has(chi):
+			scie.finisce(chi)
+			_siluri.erase(chi)
+	for chi: int in viste:
+		var m: Mezzo = viste[chi].mezzo
+		if m is Nave:
+			if (m as Nave).classe == &"sommergibile" and m.vivo and not (m as Nave).affonda:
+				if scie.quante() == 0:
+					chiazze.prendi_onde(scie.materiale)
+				scie.periscopio(chi, Mondo.in_simulazione(viste[chi].global_position), m.vel)
+		elif scie.in_corsa(chi):
+			_siluri[chi] = true
+	scie.fotogramma()
 
 
 func _sparo(e: Evento) -> void:
@@ -276,6 +334,12 @@ func _incendio(e: Evento) -> void:
 	if _aereo(e.chi):
 		_annerisce(e)
 		aerei.fuoco(e.chi, e.forza, SulModello.motore(_vista(e.chi)) if e.nome == &"motore" else _locale(e, &"serbatoi"))
+		return
+	if _vista(e.chi) is VistaNave:
+		if e.forza > 0.0:
+			navi.brucia(_vista(e.chi), _locale(e), e.forza)
+		else:
+			navi.spegni(e.chi)
 		return
 	var chiave: String = "%d/%s" % [e.chi, e.nome]
 	if e.forza <= 0.0:

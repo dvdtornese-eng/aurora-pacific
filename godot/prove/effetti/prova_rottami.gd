@@ -1,0 +1,245 @@
+extends Prova
+## I pezzi degli aerei e i danni che si vedono addosso: le maglie tagliate sono quelle dei modelli di oggi, chi perde un'ala resta senza,
+## la pelle ferita è la stessa vernice di prima. Com'è bello lo dicono le foto (inquadrature «scoppia», «ala», «ferito»).
+
+const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
+const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n"]
+const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
+	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
+const TETTO_TRIANGOLI_TELEFONO: int = 10000
+
+var _palco: Node3D
+var _viste: Dictionary[int, VistaMezzo] = {}
+
+
+func _effetti(profilo: String = "mobile") -> Effetti:
+	Mondo.metti_origine(POSTO)
+	Mondo.scorre = false
+	Mondo.tempo = 100.0
+	_viste.clear()
+	_palco = Node3D.new()
+	_palco.position = -Mondo.origine
+	radice.add_child(_palco)
+	var e: Effetti = (load("res://effetti/effetti.tscn") as PackedScene).instantiate() as Effetti
+	radice.add_child(e)
+	e.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+	e.metti_viste(_viste)
+	return e
+
+
+func _aereo(id: int, tipo: StringName = &"a6m") -> VistaMezzo:
+	var a := Aereo.new()
+	a.id = id
+	a.tipo = tipo
+	a.metti(POSTO, Vector3(0.0, 0.0, -110.0), 110.0)
+	var v := VistaAereo.new()
+	_palco.add_child(v)
+	v.prepara(a, load("res://profili/mobile.tres") as ProfiloGrafico)
+	v.disegna(1.0, 0.016)
+	_viste[id] = v
+	return v
+
+
+## un evento in un punto del modello (gli eventi veri parlano in metri dalla sagoma dei conti)
+func _evento(tipo: Evento.Tipo, v: VistaMezzo, locale: Vector3, nome: StringName = &"", forza: float = 1.0) -> Evento:
+	var e := Evento.new(tipo, v.mezzo.pos + v.mezzo.assetto * (locale - SulModello.scarto(v)))
+	e.chi = v.mezzo.id
+	e.da = 2
+	e.nome = nome
+	e.forza = forza
+	e.verso = Vector3(0.0, 0.0, -1.0)
+	e.vel = v.mezzo.vel
+	return e
+
+
+## se un modello cambia e non si rifanno i pezzi, l'aereo che perde un'ala diventa quello vecchio
+func prova_i_pezzi_sono_dei_modelli_di_oggi() -> void:
+	for id: StringName in MODELLI:
+		var impronta: String = FileAccess.get_sha256("res://mezzi/aerei/%s/%s.glb" % [id, id])
+		for quale: String in ["", "_telefono"]:
+			var via: String = Rottami.MAGLIE % [id, quale]
+			var m: ArrayMesh = load(via) as ArrayMesh
+			verifica(m != null, "%s c'è" % via)
+			if m == null:
+				continue
+			uguale(m.get_meta(&"modello"), impronta, "%s%s: il modello è cambiato, rifare con strumenti/effetti/frantuma.gd" % [id, quale])
+			uguale(m.get_meta(&"nomi"), PEZZI, "%s%s: i pezzi hanno i nomi giusti" % [id, quale])
+			var perni: PackedVector3Array = m.get_meta(&"perni")
+			verifica(perni[PEZZI.find("ala_sx")].x < -1.0 and perni[PEZZI.find("ala_dx")].x > 1.0, "%s%s: sinistra e destra al loro posto" % [id, quale])
+			verifica(perni[PEZZI.find("deriva")].z > 3.0 and perni[PEZZI.find("motore_sx")].z < -1.0, "%s%s: motore davanti, coda dietro" % [id, quale])
+			if quale != "":
+				var triangoli: int = m.surface_get_array_index_len(0) / 3
+				verifica(triangoli <= TETTO_TRIANGOLI_TELEFONO, "%s: %d triangoli sul telefono" % [id, triangoli])
+
+
+## ogni aereo della simulazione che ha un modello suo deve saper andare in pezzi
+func prova_ogni_aereo_col_modello_sa_andare_in_pezzi() -> void:
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		verifica(ResourceLoader.exists(Rottami.MAGLIE % [id, ""]) and ResourceLoader.exists(Rottami.MAGLIE % [id, "_telefono"]),
+			"%s: manca la ricetta in strumenti/effetti/frantuma.gd" % id)
+
+
+func prova_quali_pezzi_se_ne_vanno() -> void:
+	uguale(Effetti.pezzi_di(&"ala_sx", Vector3(-4.5, 0.0, 0.0), 12.0), PackedStringArray(["ala_sx", "punta_sx", "alettone_sx"]), "mezza ala")
+	uguale(Effetti.pezzi_di(&"ala_dx", Vector3(2.0, 0.0, 0.0), 12.0), PackedStringArray(["ala_dx", "punta_dx", "alettone_dx", "radice_dx"]), "tutta l'ala, dalla radice")
+	uguale(Effetti.pezzi_di(&"coda", Vector3(0.05, 1.0, 5.0), 12.0), PackedStringArray(["deriva", "timone"]), "la deriva")
+	uguale(Effetti.pezzi_di(&"coda", Vector3(-1.2, 0.2, 5.0), 12.0), PackedStringArray(["piano_sx", "equilibratore_sx"]), "mezzo piano di coda")
+	uguale(Effetti.pezzi_di(&"timone", Vector3(0.0, 1.0, 5.5), 12.0), PackedStringArray(["timone"]), "un comando da solo")
+
+
+func prova_chi_perde_l_ala_resta_senza() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	e.evento(_evento(Evento.Tipo.PEZZO_PERSO, v, Vector3(4.5, 0.0, 0.3), &"ala_dx"))
+	var t: Rottami.Tipo = e.rottami.tipo_di(v)
+	uguale(t.tutti() & ~e.danni.restano(1, t), t.maschera(["ala_dx", "punta_dx", "alettone_dx", "elica"]), "manca solo la metà destra (l'elica che gira è quella del modello)")
+	var monco: MeshInstance3D = v.find_child("Monco", true, false) as MeshInstance3D
+	verifica(v.get_node_or_null(^"Monco") != null or monco == null, "il corpo intero lascia il posto a quello senz'ala")
+	verifica(not (v.find_child("Corpo", true, false) as Node3D).visible, "l'ala intera non si vede più")
+	uguale(e.rottami.vivi(), 1, "e quella vera sta cadendo")
+	# la stessa ala non si perde due volte
+	var prima: int = e.rottami._voli.size()
+	e.evento(_evento(Evento.Tipo.PEZZO_PERSO, v, Vector3(4.5, 0.0, 0.3), &"ala_dx"))
+	uguale(e.rottami._voli.size(), prima, "un pezzo già perso non vola di nuovo")
+	# poi esplode: volano gli altri pezzi, non un'altra ala
+	e.evento(_evento(Evento.Tipo.ESPLOSIONE, v, Vector3.ZERO, &"aereo"))
+	var ultimo: Rottami.Volo = e.rottami._voli[e.rottami._voli.keys().max()]
+	uguale(ultimo.pezzi & t.maschera(["ala_dx", "punta_dx"]), 0, "nello scoppio non c'è l'ala che mancava")
+	verifica(ultimo.pezzi & t.maschera(["ala_sx", "deriva", "elica"]) == t.maschera(["ala_sx", "deriva", "elica"]), "tutto il resto sì")
+	e.svuota()
+	verifica((v.find_child("Corpo", true, false) as Node3D).visible, "partita nuova: aereo intero")
+	uguale(e.rottami.vivi(), 0, "partita nuova: niente pezzi in aria")
+
+
+## la simulazione toglie l'aereo nel passo in cui esplode: i pezzi devono volare lo stesso
+func prova_esplode_anche_se_non_c_e_piu() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1, &"b5n")
+	e.fotogramma(0.016)
+	var ev: Evento = _evento(Evento.Tipo.ESPLOSIONE, v, Vector3.ZERO, &"aereo")
+	_viste.erase(1)
+	v.queue_free()
+	e.evento(ev)
+	uguale(e.rottami.vivi(), 1, "i pezzi volano anche senza la vista")
+	Mondo.tempo += Rottami.VITA + 0.1
+	e.fotogramma(0.016)
+	uguale(e.rottami.vivi(), 0, "dopo %d secondi non costano più niente" % Rottami.VITA)
+
+
+func prova_i_posti_non_finiscono() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	var t: Rottami.Tipo = e.rottami.tipo_di(v)
+	for i: int in 20:
+		Mondo.tempo += 0.2
+		e.rottami.esplodi(t, Transform3D(Basis.IDENTITY, POSTO), Vector3(0.0, 0.0, -100.0), i)
+	uguale(e.rottami._voli.size(), Rottami.POSTI_TELEFONO, "sul telefono al massimo %d scoppi dello stesso modello" % Rottami.POSTI_TELEFONO)
+	uguale(e.rottami.vivi(), 1, "tutti in una chiamata di disegno")
+	uguale(e.rottami.esplodi(t, Transform3D(Basis.IDENTITY, POSTO), Vector3(INF, 0.0, 0.0), 1), -1, "numeri rotti: niente")
+
+
+## dove il pezzo tocca l'acqua lo dicono i conti in GDScript: lo spruzzo deve nascere lì
+func prova_lo_spruzzo_nasce_dove_cade_il_pezzo() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	var t: Rottami.Tipo = e.rottami.tipo_di(v)
+	var id: int = e.rottami.esplodi(t, Transform3D(Basis.IDENTITY, Vector3(9000.0, 60.0, -7000.0)), Vector3(0.0, 0.0, -100.0), 5)
+	var arrivi: Array[Array] = e.rottami.arrivi(id, 0.0)
+	uguale(arrivi.size(), Rottami.QUANTI_TOCCANO, "i pezzi più grossi arrivano tutti")
+	var grandi: Array = range(t.raggi.size())
+	grandi.sort_custom(func(a: int, b: int) -> bool: return t.raggi[a] > t.raggi[b])
+	for i: int in arrivi.size():
+		var p: Vector3 = e.rottami.dove(id, grandi[i], arrivi[i][0])
+		verifica(absf(p.y) < 0.6 and Vector2(p.x - arrivi[i][1].x, p.z - arrivi[i][1].z).length() < 0.1, "%s tocca l'acqua dove si alza lo spruzzo (quota %.2f)" % [t.nomi[grandi[i]], p.y])
+
+
+func prova_i_fori_cadono_sulla_pelle() -> void:
+	var e: Effetti = _effetti()
+	for id: StringName in MODELLI:
+		var v: VistaMezzo = _aereo(10 + MODELLI.find(id), id)
+		var t: Rottami.Tipo = e.rottami.tipo_di(v)
+		var largo: float = v.scheda.misure.x * 0.5
+		for locale: Vector3 in [Vector3(largo * 0.4, 0.0, 0.4), Vector3(-largo * 0.6, 0.0, 0.3), Vector3(0.0, 0.3, 2.5)]:
+			for verso: Vector3 in [Vector3(0.0, 0.0, -1.0), Vector3(0.3, -0.8, -0.5).normalized()]:
+				var preso: Dictionary = e.danni.trova_pelle(t, locale, verso)
+				if verso.y < -0.5:
+					verifica(not preso.is_empty(), "%s: un colpo dall'alto in %s trova la pelle" % [id, locale])
+				if not preso.is_empty():
+					verifica((preso["normale"] as Vector3).dot(verso) <= 0.0, "%s: la lamiera guarda chi spara" % id)
+
+
+func prova_un_colpo_lascia_il_segno_e_basta() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	var altro: VistaMezzo = _aereo(2)
+	var corpo: MeshInstance3D = v.find_child("Corpo", true, false) as MeshInstance3D
+	var prima: Material = corpo.get_surface_override_material(0)
+	var colpo: Evento = _evento(Evento.Tipo.COLPO_AEREO, v, Vector3(2.0, 0.0, 0.4), &"ala_radice", 0.8)
+	colpo.verso = Vector3(0.0, -0.8, -0.6)
+	e.evento(colpo)
+	uguale(e.danni.quanti(), 1, "un aereo ferito")
+	verifica(corpo.get_surface_override_material(0) != prima, "l'aereo colpito prende la pelle ferita")
+	verifica((altro.find_child("Corpo", true, false) as MeshInstance3D).get_surface_override_material(0) == prima, "quello accanto resta com'era")
+	for i: int in 60:
+		e.evento(colpo)
+	verifica(e.danni._feriti[1].colpi.size() <= DanniVisibili.COLPI_MAX, "i fori hanno un tetto")
+	e.svuota()
+	verifica(corpo.get_surface_override_material(0) == prima, "partita nuova: torna la vernice di prima")
+
+
+func prova_la_bruciatura_cresce_e_si_ferma() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	e.evento(_evento(Evento.Tipo.INCENDIO, v, Vector3(1.6, 0.0, 0.4), &"serbatoio", 1.0))
+	verifica(e.danni.bruciato(1, &"ala_dx") < 0.05, "appena preso fuoco non è già nero")
+	Mondo.tempo += DanniVisibili.BRUCIA_IN * 0.5
+	var mezzo: float = e.danni.bruciato(1, &"ala_dx")
+	verifica(mezzo > 0.2 and mezzo < 0.8, "a metà strada è a metà (%.2f)" % mezzo)
+	uguale(e.danni.bruciato(1, &"ala_sx"), 0.0, "l'altra ala è sana")
+	e.evento(_evento(Evento.Tipo.INCENDIO, v, Vector3(1.6, 0.0, 0.4), &"serbatoio", 0.0))
+	Mondo.tempo += 30.0
+	vicino(e.danni.bruciato(1, &"ala_dx"), mezzo, 0.01, "spento il fuoco non si allarga più, ma il nero resta")
+
+
+## la pelle ferita rifà i conti della vernice dei mezzi: se una cambia e l'altra no, l'aereo cambia colore al primo colpo
+func prova_la_pelle_ferita_e_la_stessa_vernice() -> void:
+	var vernice: String = FileAccess.get_file_as_string("res://mezzi/materiali/vernice.gdshader")
+	var pelle: String = FileAccess.get_file_as_string("res://effetti/danni/pelle.gdshaderinc")
+	for nome: String in ["colore", "orm", "normali", "rilievo", "ruvidita_minima"]:
+		uguale(_uniforme(pelle, nome), _uniforme(vernice, nome), "l'uniforme «%s» è uguale" % nome)
+	for riga: String in ["texture(orm, UV).rgb", "ALBEDO = texture(colore, UV).rgb;", "ROUGHNESS = max(m.g, ruvidita_minima);", "METALLIC = m.b;", "AO = m.r;", "AO_LIGHT_AFFECT = 0.15;", "FOG = v_aria;", "NORMAL_MAP_DEPTH = rilievo;"]:
+		verifica(vernice.contains(riga), "la vernice fa ancora «%s»: se no va cambiata anche effetti/danni/pelle.gdshaderinc" % riga)
+	verifica(vernice.count(";\n") == 16, "la vernice non ha righe nuove (%d): se servono, vanno anche nella pelle ferita" % vernice.count(";\n"))
+	for via: String in ["res://effetti/danni/ferita.gdshader", "res://effetti/rottami/monco.gdshader"]:
+		var testo: String = FileAccess.get_file_as_string(via)
+		verifica(testo.contains("diffuse_burley") and testo.contains("specular_schlick_ggx"), "%s: la stessa luce della vernice" % via)
+
+
+func _uniforme(testo: String, nome: String) -> String:
+	for riga: String in testo.split("\n"):
+		if riga.begins_with("uniform") and riga.contains(" %s " % nome):
+			return riga.get_slice(";", 0)
+	return "manca"
+
+
+## con «fix_alpha_border» Godot colora i punti trasparenti, e nei fogli che si sommano alla luce attorno ai lampi compaiono riquadri rosa
+func prova_niente_riquadri_attorno_ai_lampi() -> void:
+	var guardati: int = 0
+	for f: String in DirAccess.get_files_at("res://effetti/fogli"):
+		if f.ends_with(".webp.import") and not f.contains("_moto"):          # quelli del moto non hanno trasparenza
+			guardati += 1
+			verifica(not FileAccess.get_file_as_string("res://effetti/fogli/" + f).contains("process/fix_alpha_border=true"), "%s: fix_alpha_border va spento" % f)
+	verifica(guardati >= 9, "i fogli sono stati guardati (%d)" % guardati)
+
+
+## le app da telefono portano solo i fogli piccoli, e lì si può scegliere il profilo alto
+func prova_gli_scoppi_ci_sono_anche_senza_i_fogli_grandi() -> void:
+	var solo_piccoli: Callable = func(via: String) -> bool: return ResourceLoader.exists(via) and (via.ends_with("_telefono.webp") or not ResourceLoader.exists(via.trim_suffix(".webp") + "_telefono.webp"))
+	var solo_grandi: Callable = func(via: String) -> bool: return ResourceLoader.exists(via) and not via.ends_with("_telefono.webp")
+	for nome: String in ["fiamma", "fumo", "acqua", "scoppio", "flak", "terra", "minuti", "fumo_moto", "fiamma_moto"]:
+		for piccolo: bool in [false, true]:
+			for manca: Callable in [solo_piccoli, solo_grandi]:
+				var via: String = Scoppi.via_foglio(nome, piccolo, manca)
+				verifica(ResourceLoader.exists(via) and manca.call(via), "%s: con metà dei fogli si usa quello che c'è (%s)" % [nome, via])
+			verifica(Scoppi.via_foglio(nome, piccolo, ResourceLoader.exists).ends_with("_telefono.webp") == piccolo or not ResourceLoader.exists("res://effetti/fogli/%s_telefono.webp" % nome),
+				"%s: con tutti e due si usa quello giusto" % nome)

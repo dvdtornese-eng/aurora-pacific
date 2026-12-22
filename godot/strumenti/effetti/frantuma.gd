@@ -39,6 +39,14 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.3, 0.1, 5.9)], ["piano_dx", "piano_dx", Vector3(1.3, 0.1, 5.9)],
 		["radice_sx", "ala_sx", Vector3(-2.2, -0.4, 0.2)], ["ala_sx", "ala_sx", Vector3(-4.8, -0.2, 0.2)], ["punta_sx", "ala_sx", Vector3(-6.0, -0.1, 0.2)],
 		["radice_dx", "ala_dx", Vector3(2.2, -0.4, 0.2)], ["ala_dx", "ala_dx", Vector3(4.8, -0.2, 0.2)], ["punta_dx", "ala_dx", Vector3(6.0, -0.1, 0.2)]]},
+	"b5n": {"motore_z": -1.4, "ala_x": 0.8, "ala_z": 2.4, "coda_z": 5.1, "stab_x": 0.3, "deriva_y": 0.32, "semi": [
+		["motore_sx", "motore", Vector3(-0.4, 0.2, -2.0)], ["motore_dx", "motore", Vector3(0.4, 0.2, -2.0)],
+		["muso", "fusoliera", Vector3(0.0, 0.2, -0.8)], ["abitacolo", "fusoliera", Vector3(0.0, 0.8, 0.9)],
+		["ventre", "fusoliera", Vector3(0.0, -0.4, 0.9)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.7)],
+		["tronco_di_coda", "coda", Vector3(0.0, -0.2, 6.2)], ["deriva", "deriva", Vector3(0.0, 0.9, 6.3)],
+		["piano_sx", "piano_sx", Vector3(-1.3, -0.2, 6.1)], ["piano_dx", "piano_dx", Vector3(1.3, -0.2, 6.1)],
+		["radice_sx", "ala_sx", Vector3(-2.5, -0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-5.6, 0.1, 0.4)], ["punta_sx", "ala_sx", Vector3(-7.1, 0.2, 0.3)],
+		["radice_dx", "ala_dx", Vector3(2.5, -0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(5.6, 0.1, 0.4)], ["punta_dx", "ala_dx", Vector3(7.1, 0.2, 0.3)]]},
 }
 
 

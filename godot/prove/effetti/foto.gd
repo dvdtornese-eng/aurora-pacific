@@ -4,6 +4,7 @@ extends Node3D
 ##   --inquadrature=a,b  --profilo=ultra|high|medium|low|mobile  --foto=CARTELLA (salva NOME-PROFILO.jpg, tutti gli istanti in fila)
 ##   --colonne=N         istanti per riga (predefinito 3)        --larga=PX  larghezza di ogni istante nella striscia
 ##   --scatto            ogni istante due volte, con l'origine della scena in due posti: le immagini devono coincidere
+##   --moto              i pezzi degli aerei stanno dove dicono i conti in GDScript (moto.gd)? Se no, gli spruzzi nascono altrove
 ##   --solo=effetti      senza cielo, mare e nuvole (più svelto) --misura    scrive chiamate, triangoli e memoria per ogni istante
 ## Il tempo del mondo lo muove questa scena a passi di 1/60: fra un istante e l'altro non si disegna niente.
 
@@ -16,6 +17,8 @@ var _effetti: Effetti
 var _isole: Node
 var _profilo: ProfiloGrafico
 var _aerei: Array[Dictionary] = []
+var _navi: Array[Nave] = []               ## le muove (e le affonda) la simulazione vera: nucleo/missione/navigazione.gd
+var _mare: Battaglia
 var _viste: Dictionary[int, VistaMezzo] = {}
 var _palco: Node3D = Node3D.new()
 var _falliti: int = 0
@@ -41,6 +44,11 @@ func _ready() -> void:
 	_effetti.metti_viste(_viste)
 	_effetti.chiazze.metti_oceano(get_node_or_null(^"Oceano"))
 	_effetti._isole = _isole
+	if _opzioni.has("moto"):
+		await _prova_moto()
+		print("MOTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
+		get_tree().quit(1 if _falliti > 0 else 0)
+		return
 	await _giro()
 	if _opzioni.has("scatto"):
 		print("SCATTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
@@ -91,6 +99,7 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 	Mondo.imposta(q.get("ora", 10.0), q.get("livello", 0.3), q.get("foschia", 0.0))
 	_effetti.svuota()
 	_prepara_aerei(q)
+	_prepara_navi(q)
 	_guarda(q)
 	var eventi: Array = (q.get("eventi", []) as Array).duplicate()
 	var t: float = 0.0
@@ -148,6 +157,10 @@ func _fai(e: Dictionary, centro: Vector3) -> void:
 		# «locale» è un punto del modello; gli eventi veri parlano in metri dalla sagoma dei conti
 		ev.pos = m.pos + m.assetto * (_v(e.get("locale", [0, 0, 0])) - SulModello.scarto(_viste[ev.chi]))
 		ev.vel = m.vel
+		if ev.tipo == Evento.Tipo.NAVE_AFFONDA:
+			(m as Nave).affonda = true
+			(m as Nave).affonda_da = _passo
+			(m as Nave).affonda_come = ev.nome
 	_effetti.evento(ev)
 	if e.get("sparisce", false) and _viste.has(ev.chi):
 		_viste[ev.chi].queue_free()
@@ -177,7 +190,37 @@ func _prepara_aerei(q: Dictionary) -> void:
 		_aerei.append({"mezzo": a, "dati": d, "conto": 0.0, "colpo": 0})
 
 
+func _prepara_navi(q: Dictionary) -> void:
+	_navi.clear()
+	_mare = Battaglia.new()
+	for d: Dictionary in q.get("navi", []):
+		var n := Nave.new()
+		n.id = int(d["id"])
+		n.tipo = StringName(d["tipo"])
+		n.classe = StringName(d.get("classe", "portaerei"))
+		n.rotta = deg_to_rad(d.get("rotta", 0.0))
+		n.rotta_ordinata = n.rotta
+		n.nodi = d.get("nodi", 0.0)
+		n.nodi_ordinati = n.nodi
+		n.pos = _v(q.get("centro", [0, 0, 0])) + _v(d["pos"])
+		Navigazione.posa(n, 0.0, _mare.mare_mosso)
+		var v := VistaNave.new()
+		_palco.add_child(v)
+		v.prepara(n, _profilo)
+		v.disegna(1.0, DT)
+		_viste[n.id] = v
+		_navi.append(n)
+		var oceano: Node = get_node_or_null(^"Oceano")
+		if oceano != null:
+			oceano.call(&"aggiungi_scafo", v, n.lunga(), n.larga(), n.nodi)
+
+
 func _muovi(dt: float, t: float) -> void:
+	_mare.passo_n = _passo
+	for n: Nave in _navi:
+		Navigazione.passo(_mare, n, dt)
+		_viste[n.id].passo_fatto()
+		_viste[n.id].disegna(1.0, dt)
 	for r: Dictionary in _aerei:
 		var a: Aereo = r["mezzo"]
 		var d: Dictionary = r["dati"]
@@ -213,6 +256,58 @@ func _spara(r: Dictionary, a: Aereo, d: Dictionary, dt: float) -> void:
 
 func _salva(foto: Array[Image], via: String) -> void:
 	print("FOTO ", via, " " if FoglioFoto.salva(foto, via, int(_opzioni.get("colonne", "3")), int(_opzioni.get("larga", str(foto[0].get_width())))) == OK else " NON SCRITTA")
+
+
+# lo shader e moto.gd fanno gli stessi conti due volte: si disegna un pezzo solo, rimpicciolito attorno al suo perno, e si guarda se cade
+# sul punto dove lo mette moto.gd
+func _prova_moto() -> void:
+	var centro: Vector3 = Vector3(9000.0, 420.0, -7000.0)
+	Mondo.metti_origine(centro)
+	_palco.position = -Mondo.origine
+	_prepara_aerei({"centro": [centro.x, centro.y, centro.z], "aerei": [{"tipo": "a6m", "squadra": 0, "pos": [0, 0, 0], "vel": [30, 0, -100]}]})
+	_palco.visible = false
+	var fondo := Environment.new()
+	fondo.background_mode = Environment.BG_COLOR
+	fondo.background_color = Color(0.0, 1.0, 0.0)
+	_camera.environment = fondo
+	_camera.fov = 45.0
+	var t: Rottami.Tipo = _effetti.rottami.tipo_di(_viste[1])
+	(t.nodo.material_override as ShaderMaterial).set_shader_parameter(&"solo_perni", 0.25)
+	for quale: String in ["ala_dx", "deriva", "motore_sx", "punta_sx"]:
+		for eta: float in [0.4, 2.5, 6.0]:
+			for insieme: bool in [false, true]:
+				_effetti.svuota()
+				Mondo.tempo = 100.0
+				var pezzi: int = t.maschera([quale])
+				var posa: Transform3D = Transform3D((_viste[1].mezzo as Aereo).assetto, centro)
+				var id: int = _effetti.rottami.stacca(t, posa, Vector3(30.0, 0.0, -100.0), 11, pezzi) if insieme else _effetti.rottami.esplodi(t, posa, Vector3(30.0, 0.0, -100.0), 11, pezzi)
+				Mondo.tempo = 100.0 + eta
+				_effetti.fotogramma(DT)
+				var dove: Vector3 = Mondo.in_scena(_effetti.rottami.dove(id, t.nomi.find(quale), Mondo.tempo))
+				# la camera guarda un punto di fianco: se il pezzo fosse sempre al centro la prova passerebbe per caso
+				_camera.look_at_from_position(dove + Vector3(5.0, 3.0, 9.0), dove + Vector3(1.2, -0.7, 0.0), Vector3.UP)
+				for i: int in 3:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var im: Image = get_viewport().get_texture().get_image()
+				# l'interfaccia ha le sue misure, la foto le sue: si confrontano le frazioni di schermo
+				var atteso: Vector2 = _camera.unproject_position(dove) / get_viewport().get_visible_rect().size * Vector2(im.get_size())
+				var scarto: float = _macchia(im).distance_to(atteso) / im.get_height()
+				_falliti += 0 if scarto < 0.05 else 1
+				print("%s  moto %s dopo %.1f s%s: scarto %.3f dell'altezza" % ["ok  " if scarto < 0.05 else "NO  ", quale, eta, " (col gruppo)" if insieme else "", scarto])
+
+
+# il centro di ciò che non è fondo verde
+func _macchia(im: Image) -> Vector2:
+	var somma: Vector2 = Vector2.ZERO
+	var quanti: int = 0
+	for y: int in range(0, im.get_height(), 2):
+		for x: int in range(0, im.get_width(), 2):
+			var c: Color = im.get_pixel(x, y)
+			if c.g < 0.6 or c.r > 0.4 or c.b > 0.4:
+				somma += Vector2(x, y)
+				quanti += 1
+	return somma / quanti if quanti > 0 else Vector2(INF, INF)
 
 
 func _diversa(a: Image, b: Image) -> float:
