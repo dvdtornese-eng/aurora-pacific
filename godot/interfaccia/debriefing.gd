@@ -387,7 +387,7 @@ func impagina() -> void:
 	var peso: float = 1.5     # il principale è più largo degli altri
 	var unita: float = (fila - spazio * (tasti.size() - 1)) / (tasti.size() - 1 + peso)
 	var avanti: float = fila_x
-	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION"}
+	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION" if principale == tasto_avanti else "NEXT"}
 	for b: Button in tasti:
 		b.set_meta(&"genere", "via" if b == principale else "targa")
 		var w: float = unita * (peso if b == principale else 1.0)
