@@ -7,6 +7,8 @@ serve in volo (un'ala ripiegata, un tettuccio aperto) e unisce. I vetri veri res
   fermi       {"da": [nomi], "fotogramma", "rispetto": nome}: pezzi che si prendono da un altro fotogramma (timoni dritti), riportati al loro posto sulla fusoliera
   posa        {"muso", "apertura": m, "beccheggio", "guida": [nomi]}: come in risana.posa (senza «apertura» il file è già in metri); «guida» = gli oggetti che danno l'apertura,
               "scala": [x, y, z] facoltativa per rimettere le proporzioni
+  rotondi     {"da": [nomi], "livelli": 3, "fino": 0.04}: pezzi di pochi triangoli che tornano rotondi (vedi rotondo.py). I bordi aperti
+              diventano «livelli» volte tanti: attenzione alle regole con "aperti"
   regole      elenco di regole, vale la prima che prende il pezzo (metri, sistema del gioco dopo «posa»: x a destra, y in alto, muso a -z):
       "da"        inizio del nome dell'oggetto, o elenco; col dollaro in fondo («Object_4$») è il nome intero, se no prenderebbe anche Object_47
       "scatola"   [[x0, x1], [y0, y1], [z0, z1]]: il pezzo ci sta dentro tutto. Con "specchio": true vale anche a sinistra
@@ -45,6 +47,7 @@ from mathutils.bvhtree import BVHTree
 import base as B
 import prepara_aereo as P
 import risana
+from rotondo import arrotonda
 
 GIOCO = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))      # gioco → Blender
 
@@ -55,6 +58,11 @@ def componi(d, morbido, file, nuovi=None):
     _lucidi(file)
     maglie = _apri(d, nuovi or list(bpy.context.scene.objects))
     _posa(maglie, d['posa'])
+    if 'rotondi' in d:
+        t = d['rotondi']
+        for o in maglie:
+            if any(_si_chiama(o.name, n) for n in t['da']):
+                B.di(f"{o.name}: arrotondato, si sposta al massimo di {arrotonda(o, t.get('livelli', 3), t.get('fino', .04)) * 1000:.0f} mm")
     materiali = _materiali(maglie)
     corpo, vetro, tolti, pezzi, gruppi = [], [], 0, [], {}
     for o in maglie:
