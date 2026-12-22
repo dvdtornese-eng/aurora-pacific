@@ -11,7 +11,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = sole_colore * mix(0.42, 0.15, tempesta) + luce_cielo(vec3(0.0, 0.3, 0.0)) * 0.85;
+	ALBEDO = al_motore(sole_colore * mix(0.42, 0.15, tempesta) + luce_cielo(vec3(0.0, 0.3, 0.0)) * 0.85);
 	// un poco più chiaro al centro, come guardando nella nebbia
 	ALPHA = quanto * (0.93 - 0.08 * distance(SCREEN_UV, vec2(0.5)));
 }

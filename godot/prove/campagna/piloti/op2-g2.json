@@ -1,0 +1,10 @@
+{ "passi": [
+  { "finche": "due_alti", "fai": "vai", "dove": [4600, -7600], "quota": 2250 },
+  { "finche": "alti_via", "alt": "si_dividono", "fai": "caccia", "chi": ["alti"] },
+  { "finche": "non_restare", "alt": "altri_due", "dopo": "si_dividono", "fai": "caccia", "chi": ["bassi"], "bassa": 60 },
+  { "dopo": "giu", "finche": "lanciano", "fai": "caccia", "chi": ["stretti", "bassi"], "bassa": 30 },
+  { "finche": "lanciano", "fai": "vai", "dove": [3000, -3400], "quota": 700 },
+  { "dopo": "lanciano", "finche": "due_dietro", "fai": "vai", "dove": "raccolta", "quota": 500 },
+  { "dopo": "due_dietro", "finche": "contiamoci", "fai": "caccia", "chi": ["inseguitori"], "bassa": 40 },
+  { "fai": "vai", "dove": "casa", "quota": 600 }
+] }
