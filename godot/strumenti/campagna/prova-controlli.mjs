@@ -135,6 +135,17 @@ const GUASTI = { 'op1-m1': {
   'si ordina a chi attacca': m => { delete gruppo(m, 'attacco').obbedisce; },
   'gesto in una missione del formato 4': m => { m.formato = 4; },
   'camera sott\'acqua': (m, t, f) => { f.inquadrature[0].da = [34, -40, -60]; },
+}, 'op6-s2': {
+  'gli Zero non arrivano mai sulla spiaggia': m => { innesco(m, 'entra_zero').allora = []; },
+  'cataste che non bruciano mai': m => { for (const b of m.bersagli) b.raffiche_per_cadere = 99; },
+  'restare in quota non costa niente': m => { m.obiettivi[0].fallisce.di.pop(); m.obiettivi[0].riesce.di.splice(1, 1); },
+  'un trasporto colpito non conta': m => { m.obiettivi[0].fallisce.di.shift(); m.obiettivi[0].riesce.di.pop(); m.stelle[1].se.di.pop(); },
+  'i secondi sei non arrivano': m => { innesco(m, 'altri_sei').allora = innesco(m, 'altri_sei').allora.filter(a => a.tipo !== 'entra'); },
+  'Quattro non smette mai di cantare': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'bucato'); },
+  'nessuno dice di scendere': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'vai_tu'); },
+  'si ordina al capo della pattuglia': m => { delete gruppo(m, 'capo').obbedisce; },
+  'il serbatoio bucato con il formato vecchio': m => { m.formato = 7; },
+  'camera sotto la prua del trasporto': (m, t, f) => { f.inquadrature[0].da = [2, -8, -40]; },
 }, 'op6-g2': {
   'chi viene colpito sgancia dritto lo stesso': m => { for (const x of 'abc') innesco(m, 'storti_' + x).se.di[3].al_massimo = 0.1; },
   'due bombe larghe bastano a perdere': m => { m.navi[0].resiste = 1; },
