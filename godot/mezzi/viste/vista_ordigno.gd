@@ -47,9 +47,11 @@ static func modello(tipo: StringName, p: ProfiloGrafico) -> Node3D:
 ## porta nella stiva, come l'Avenger: a portelli chiusi non si vede. Si chiama come il pezzo, col numero dal secondo in poi
 static func sotto(aereo: SchedaMezzo, portati: Array[StringName], rimasti: int, p: ProfiloGrafico) -> Array[Node3D]:
 	var r: Array[Node3D] = []
-	if aereo.grezza.get("stiva", false) or not aereo.punti.has(&"carichi"):
+	# i razzi hanno i loro attacchi, più fuori: due alla volta, dalla punta dell'ala verso la fusoliera
+	var dove: StringName = &"razzi" if not portati.is_empty() and Ordigno.RAZZI.has(portati[0]) else &"carichi"
+	if aereo.grezza.get("stiva", false) or not aereo.punti.has(dove):
 		return r
-	var attacchi: Array = aereo.punti[&"carichi"]
+	var attacchi: Array = aereo.punti[dove]
 	for d: Vector2i in posti(attacchi, portati.size(), rimasti):
 		var tipo: StringName = portati[d.x]
 		var n: Node3D = null if IN_STIVA.has(tipo) else modello(tipo, p)

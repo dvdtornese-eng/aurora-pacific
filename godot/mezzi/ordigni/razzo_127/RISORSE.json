@@ -1,0 +1,20 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/tiny-tim-rocket-79ce5209fb184708b21d92a91a7eee02 «Tiny Tim Rocket»",
+   "autore": "jokesforboats (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/prepara_edificio.py e la ricetta razzo_127.json: portato alle misure vere dell'HVAR (il fratello piccolo del Tiny Tim, stessa forma), testata verde e corpo grigio, alleggerito, versione da lontano.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "jokesforboats (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato: ridipinto e rimpicciolito",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  }
+ ]
+}

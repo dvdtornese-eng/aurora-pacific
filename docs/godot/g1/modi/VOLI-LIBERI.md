@@ -44,10 +44,11 @@ Finita l'ultima missione principale di un'operazione, prima di andare avanti par
 **All'apertura non si legge la battaglia**: `avvio/principale.gd` chiama `RipresaFinale` e `SegniScuola` per percorso, mai per nome (`prova_all_apertura_non_si_legge_la_battaglia`).
 
 ## Razzi (`nucleo/missione/ordigno.gd`, regole 22)
-Nella Battaglia libera F4U, F6F e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`): un tocco dello sgancio, due razzi, uno per ala.
+Nella Battaglia libera F4U e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`), l'F6F sei come quello vero (`razzi_x6`): un tocco dello sgancio, due razzi, uno per ala.
 - **Vanno dove guarda il muso**: nessun mirino di caduta. Se una nave o un bersaglio a terra sta entro pochi gradi dal mirino (`AIUTO_RAZZO`) vanno su quello.
 - **Tre a segno su una nave valgono una bomba** (`RAZZI_PER_BOMBA`); a terra ognuno vale un colpo.
-- Spingono dritti per 1,2 secondi, poi cadono: così il conto di dove arrivano è esatto. La velocità aggiunta (420 m/s) è [DA VERIFICARE con i manuali].
+- Spingono dritti per 1,2 secondi, poi cadono: così il conto di dove arrivano è esatto. La velocità aggiunta è quella vera: 1375 piedi al secondo, 419 m/s (U.S. Rocket Ordnance, 1946).
+- **Il modello** (`mezzi/ordigni/razzo_127`) è il «Tiny Tim» di jokesforboats portato alle misure dell'HVAR (Smithsonian). Ogni aereo che li porta ha i suoi attacchi, `punti.razzi`: sinistra e destra alternati, dalla punta verso la fusoliera, nell'ordine in cui partono. Un aereo nuovo coi razzi senza attacchi ferma `prova_i_razzi_stanno_sotto_le_ali`. A che distanza stanno lungo l'ala è [DA VERIFICARE].
 - Fumo: stile `razzo` dei nastri. Suono: evento `SGANCIO`, nome `razzo`. Per guardarli: `vedi.tscn --missione=libera --aereo=f4u --razzi=1500`.
 
 ## I carichi che si vedono (`mezzi/viste/vista_ordigno.gd`, `vista_aereo.gd`)
