@@ -32,6 +32,11 @@ var salute_pilota: float = 1.0   ## 1 sano, 0,6 ferito, 0 perso (tutti i piloti)
 var piloti_vivi: int = 1
 var motori: PackedInt32Array = PackedInt32Array()   ## indici delle parti motore
 var deriva: int = 0              ## lato dove scivola un aereo senza pilota (-1, +1)
+## regole della partita, le scrive chi la conduce
+var sconto: float = 1.0          ## quanta parte del danno arriva (difficoltà): 1 = tutto
+var pilota_tenace: bool = false  ## il pilota regge più ferite e non perde mano: il giocatore, e chi una scena protegge
+var cede_sotto: float = 0.999    ## un'ala con meno di questa integrità può cedere tirando troppo; 0 = mai (il volo arcade tira sempre 8 g)
+var minimo: float = 0.0          ## > 0: nessuna parte scende sotto questa frazione, niente incendi né piloti persi
 var ultimo_attaccante: int = -1
 var colpi_presi: int = 0
 
@@ -128,7 +133,7 @@ func colpo(a: Aereo, prima: int, entra: Vector3, verso: Vector3, w: Armi.Arma, r
 	ultimo_attaccante = attaccante
 	var rapporto: float = clampf(relativa / w.velocita, 0.35, 1.25)
 	var forza: float = 1.0 if w.raggio_scoppio > 0.0 else rapporto * rapporto
-	var peso: float = w.danno * float(w.veri_per_colpo) * letalita * forza
+	var peso: float = w.danno * float(w.veri_per_colpo) * letalita * forza * sconto
 	var mondo_punto: Vector3 = a.pos + a.assetto * entra
 	var mondo_verso: Vector3 = a.assetto * verso
 	var mondo_normale: Vector3 = a.assetto * sagoma.normale(prima, entra)
@@ -203,36 +208,41 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 	# quanta "parte" di colpo del gioco è arrivata qui, per le probabilità
 	var n: float = float(w.veri_per_colpo) * quota
 	if p == Sagome.Parte.ABITACOLO:
-		if piloti_vivi > 0 and caso.numero() < minf(0.55, 0.035 * n * letalita * (w.danno / 3.2)):
+		if minimo > 0.0:
+			return
+		if piloti_vivi > 0 and caso.numero() < minf(0.55, 0.035 * n * letalita * (w.danno / 3.2)) * sconto:
 			var muore: bool = salute_pilota < 1.0 or caso.numero() < 0.35
+			if pilota_tenace:
+				salute_pilota = maxf(0.0, salute_pilota - 0.25)
+				muore = salute_pilota <= 0.0
 			if muore:
 				piloti_vivi -= 1
 				salute_pilota = 1.0 if piloti_vivi > 0 else 0.0
 				if piloti_vivi == 0:
 					deriva = 1 if caso.numero() < 0.5 else -1
-			else:
+			elif not pilota_tenace:
 				salute_pilota = 0.6
 			eventi.aggiungi(Eventi.Tipo.PILOTA_COLPITO, a.pos + a.assetto * sagoma.centro(i), a.assetto * verso, a.vel, a.id,
 					1.0 if muore else 0.5, p, 0, Eventi.Materiale.CARNE, ultimo_attaccante)
 		return
 
 	var prima: float = integ[i]
-	integ[i] = maxf(0.0, prima - punti)
+	integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti)
 	match p:
 		Sagome.Parte.MOTORE:
-			if caso.numero() < 0.07 * n:
+			if caso.numero() < 0.07 * n * sconto:
 				var k: int = motori.find(i)
 				perdita_olio[k] = minf(0.08, perdita_olio[k] + caso.tra(0.003, 0.01))
-			if caso.numero() < 0.5 * w.p_incendio * n * letalita * (1.0 - frazione(i)):
+			if caso.numero() < 0.5 * w.p_incendio * n * letalita * sconto * (1.0 - frazione(i)):
 				_accendi(a, i, 0.2, eventi)
 		Sagome.Parte.RADIATORE:
 			var k: int = _motore_di(lato)
-			perdita_liquido[k] = minf(0.1, perdita_liquido[k] + 0.004 * n)
+			perdita_liquido[k] = minf(0.1, perdita_liquido[k] + 0.004 * n * sconto)
 		Sagome.Parte.SERBATOIO:
-			var buco: float = 0.0006 * n * (0.12 if sagoma.autosigillanti else 1.0)
+			var buco: float = 0.0006 * n * sconto * (0.12 if sagoma.autosigillanti else 1.0)
 			perdite[i] = minf(0.03, perdite[i] + buco)
 			var pi: float = 1.0 - pow_intero(1.0 - w.p_incendio, int(maxf(1.0, n + 0.5)))
-			pi *= (0.1 if sagoma.autosigillanti else 0.9) * (0.4 + 0.6 * carburante) * letalita
+			pi *= (0.1 if sagoma.autosigillanti else 0.9) * (0.4 + 0.6 * carburante) * letalita * sconto
 			if perdite[i] > 0.004:
 				pi *= 1.5
 			if caso.numero() < pi:
@@ -240,7 +250,7 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 		Sagome.Parte.MUNIZIONI:
 			if caso.numero() < 0.06 * n:
 				armamento.lati_fuori |= 2 if lato > 0 else 1
-			if caso.numero() < 0.0015 * n * letalita * (w.danno / 3.2):
+			if caso.numero() < 0.0015 * n * letalita * sconto * (w.danno / 3.2):
 				_accendi(a, i, 0.5, eventi)
 
 	if prima > 0.0 and integ[i] <= 0.0:
@@ -256,6 +266,8 @@ static func pow_intero(x: float, n: int) -> float:
 
 
 func _accendi(a: Aereo, i: int, forza: float, eventi: Eventi) -> void:
+	if minimo > 0.0:
+		return
 	if fuoco <= 0.0:
 		fuoco = forza
 		fuoco_parte = i
@@ -363,7 +375,7 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 			if (p != Sagome.Parte.ALA_RADICE and p != Sagome.Parte.ALA_ESTERNA) or integ[i] <= 0.0:
 				continue
 			var f: float = frazione(i)
-			if f < 0.999 and g > lerpf(2.5, sagoma.g_rottura, f):
+			if f < cede_sotto and g > lerpf(2.5, sagoma.g_rottura, f):
 				integ[i] = 0.0
 				_stacca(a, i, eventi)
 
@@ -451,6 +463,57 @@ func _resa(i: int) -> float:
 	return 0.0 if f <= 0.0 else clampf(0.25 + 0.75 * f * 1.15, 0.0, 1.0)
 
 
+## lo stato in un numero solo, per strumenti e missioni: 1 intero, 0 perduto. Conta la parte vitale messa peggio e il totale
+func salute() -> float:
+	if fuori_combattimento():
+		return 0.0
+	var peggio: float = 1.0
+	var somma: float = 0.0
+	var quante: int = 0
+	for i: int in sagoma.quante:
+		var p: int = sagoma.parte[i]
+		if p == Sagome.Parte.ABITACOLO or p == Sagome.Parte.MUNIZIONI:
+			continue
+		var f: float = clampf(integ[i] / pieni[i], 0.0, 1.0)
+		somma += f
+		quante += 1
+		if p != Sagome.Parte.ALETTONE and p != Sagome.Parte.TIMONE and p != Sagome.Parte.EQUILIBRATORE:
+			peggio = minf(peggio, f)
+	var s: float = 0.55 * peggio + 0.45 * somma / float(maxi(1, quante))
+	return clampf(s * (0.55 + 0.45 * salute_pilota) * (1.0 - 0.5 * fuoco), 0.01, 1.0)
+
+
+## la missione dice che cade: motore in fiamme e giù, come se l'avesse colpito `chi`
+func abbatti(a: Aereo, chi: int, eventi: Eventi) -> void:
+	if fuori_combattimento():
+		return
+	minimo = 0.0
+	ultimo_attaccante = chi
+	for i: int in motori:
+		integ[i] = 0.0
+	if not motori.is_empty():
+		_accendi(a, motori[0], 0.8, eventi)
+		fuoco = maxf(fuoco, 0.8)
+	aggiorna(a, eventi)
+
+
+## la contraerea: schegge su poche parti a caso
+func schegge(a: Aereo, punti: float, eventi: Eventi, caso: Caso) -> void:
+	if not presente():
+		return
+	colpi_presi += 1
+	ultimo_attaccante = -1
+	for k: int in 3:
+		var i: int = mini(sagoma.quante - 1, int(caso.numero() * float(sagoma.quante)))
+		if sagoma.parte[i] == Sagome.Parte.ABITACOLO:
+			continue
+		var prima: float = integ[i]
+		integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti * sconto * caso.tra(0.6, 1.4))
+		if prima > 0.0 and integ[i] <= 0.0:
+			_stacca(a, i, eventi)
+	aggiorna(a, eventi)
+
+
 ## ricalcola Menomazioni, stato e riassunto dallo stato delle parti
 func aggiorna(a: Aereo, eventi: Eventi) -> void:
 	if not presente():
@@ -524,7 +587,7 @@ func aggiorna(a: Aereo, eventi: Eventi) -> void:
 	m.beccheggio = clampf(equil * coda, 0.05, 1.0)
 	m.imbardata = clampf(timone * coda, 0.05, 1.0)
 	m.resistenza = 1.0 + minf(strappi, 0.8)
-	m.pilota = 0.0 if piloti_vivi <= 0 else salute_pilota
+	m.pilota = 0.0 if piloti_vivi <= 0 else (1.0 if pilota_tenace else salute_pilota)
 
 	# stato
 	var nuovo: Stato = Stato.VOLA

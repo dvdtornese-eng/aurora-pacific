@@ -109,6 +109,11 @@ capo, quindi am_michael. Pearl Harbor: torre di Wheeler am_echo, il Due am_liam.
 a «In quanti siete, lassù?», detta piano; a Wake il Due, che non vede più, perde a ogni frase volume e passo. Grida e mezza voce sono fatte dopo la sintesi
 (`sforzo`, vedi `LEGGIMI.md`): è un effetto, non recitazione.
 
+**«Il primo colpo di ritorno» (Roi).** Briefing, 49 battute radio e i due debriefing (`op1-m3_…`): capo am_michael, il Due am_onyx (il più grave), il Tre am_eric,
+il mitragliere am_adam, la stessa voce di «Dieci e ventidue». Il Due e il mitragliere si parlano addosso: fra le due voci ci sono circa 40 hertz di altezza.
+Il mitragliere non grida mai; il Due, quando prende il comando, si abbassa; il Tre grida per il capo colpito e alla fine parla piano. I debriefing li dice il Due,
+che non ha un volto: si sente la voce sul fondale. Il riconoscimento capisce 8 parole su 10; «Roi» non è nel suo vocabolario e conta sempre come errore.
+
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 

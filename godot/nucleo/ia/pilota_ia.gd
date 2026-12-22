@@ -23,6 +23,7 @@ var ordine: StringName = &""
 var capo: int = -1
 var compagno: int = -1
 var bersaglio_assegnato: int = -1
+var vietato: int = -1             ## id di un aereo che questo pilota non può scegliere come bersaglio
 var libero: bool = true
 var chiede_sgancio: bool = false
 

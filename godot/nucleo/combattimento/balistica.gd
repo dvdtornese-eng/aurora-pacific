@@ -25,6 +25,7 @@ var gravita: float = Numeri.G
 var con_resistenza: bool = true
 var fuoco_amico: bool = false
 var letalita: float = 1.0
+var fattori: Dictionary[int, float] = {}                 ## per chi spara: quanto fanno male i suoi colpi; chi non c'è vale 1
 var urti: int = 0
 var persi: int = 0               ## colpi non lanciati per tabella piena
 
@@ -172,7 +173,7 @@ func passo(dt: float, aerei: Array[Aereo], mondo: MondoSim, eventi: Eventi, caso
 			var dn: Danni = colpito.danni as Danni
 			var w: Armi.Arma = armi.elenco[arma[i]]
 			var relativa: float = (v - colpito.vel).length()
-			dn.colpo(colpito, quale, entra, verso, w, relativa, letalita, padrone[i], eventi, caso)
+			dn.colpo(colpito, quale, entra, verso, w, relativa, letalita * fattori.get(padrone[i], 1.0), padrone[i], eventi, caso)
 			urti += 1
 			togli = true
 		else:

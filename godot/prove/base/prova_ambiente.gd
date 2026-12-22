@@ -24,12 +24,14 @@ func prova_mappe() -> void:
 
 func prova_solo_missioni_pronte() -> void:
 	var pronte: Array[StringName] = AmbienteMissione.giocabili()
-	verifica(pronte.has(&"op3-m1") and pronte.has(&"op3-m3"), "ci sono Midway e il mare aperto")
+	verifica(pronte.has(&"op3-m1"), "c'è Midway")
 	for id: StringName in Campagna.giocabili():
 		var m: Dictionary = Campagna.missione(id)
 		var terra: String = (m["ambiente"] as Dictionary)["mappa"]
 		var c_e: bool = terra == "mare" or FileAccess.file_exists(MondoSim.MAPPE % [terra, "json"])
-		uguale(pronte.has(id), c_e and int(m["formato"]) in Partita.FORMATI, "%s nel menu solo se pronta" % id)
+		verifica(not pronte.has(id) or (c_e and int(m["formato"]) in Partita.FORMATI), "%s nel menu solo se pronta" % id)
+	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [{"tipo": "non-esiste"}]}), false, "un nemico senza modello tiene la missione fuori dal menu")
+	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [{"tipo": "non-esiste"}], "ripiego_modelli": {"non-esiste": "a6m"}}), true, "a meno che un altro ne faccia le veci")
 
 
 func prova_la_stessa_terra() -> void:

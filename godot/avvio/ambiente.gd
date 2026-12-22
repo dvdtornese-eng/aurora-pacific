@@ -11,15 +11,28 @@ static func mappa(missione: Dictionary) -> String:
 	return id if FileAccess.file_exists(MondoSim.MAPPE % [id, "json"]) else ""
 
 
-## le missioni che si possono giocare davvero: il motore sa leggerne il formato e la loro terra c'è. Il menu mostra solo queste
+## le missioni che si possono giocare davvero: il motore sa leggerne il formato, la loro terra c'è e ogni aereo ha un modello (suo o
+## di ripiego): un nemico invisibile è peggio di una missione che manca. Il menu mostra solo queste
 static func giocabili() -> Array[StringName]:
 	var pronte: Array[StringName] = []
 	for id: StringName in Campagna.giocabili():
 		var m: Dictionary = Campagna.missione(id)
 		var chiesta: String = (m["ambiente"] as Dictionary)["mappa"]
-		if int(m["formato"]) in Partita.FORMATI and (chiesta == "mare" or mappa(m) != ""):
+		if int(m["formato"]) in Partita.FORMATI and (chiesta == "mare" or mappa(m) != "") and _si_vedono(m):
 			pronte.append(id)
 	return pronte
+
+
+static func _si_vedono(m: Dictionary) -> bool:
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = m.get("ripiego_modelli", {})
+	var tutti: bool = SchedaMezzo.di(StringName((m["giocatore"] as Dictionary)["tipo"])) != null
+	for g: Dictionary in m["gruppi"]:
+		tutti = tutti and SchedaMezzo.di(StringName(g["tipo"])) != null
+	for n: Dictionary in m.get("navi", []):
+		tutti = tutti and SchedaMezzo.di(StringName(n["tipo"]), &"nave") != null
+	SchedaMezzo.ripieghi = prima
+	return tutti
 
 
 static func applica(missione: Dictionary) -> void:
