@@ -41,7 +41,9 @@ def main():
     largo, piedi, uscita = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     film = json.loads((GODOT / "effetti/trailer/trailer.json").read_text())
     musica = film["musica"]
-    righe = film["riprese"]
+    scheda = json.loads((GODOT / "mezzi/aerei" / film["protagonista"] / "scheda.json").read_text())
+    opaco = not scheda["punti"].get("occhi")          # come RipresaFilm.scritta: col tettuccio opaco il primo piano si gira da fuori
+    righe = [{**r, **(r.get("se_opaco", {}) if opaco else {})} for r in film["riprese"]]
     l16, l9 = round(ALTO * 16 / 9), round(ALTO * 9 / 16)
     W = BORDO * 6 + TESTO + l16 * 3 + l9
     f = Image.new("RGB", (W, 110 + (ALTO + BORDO) * len(righe) + 50), CARTA)

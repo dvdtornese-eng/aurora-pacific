@@ -111,9 +111,19 @@ static func leggi(via: String = DATI) -> Dictionary:
 	return d if d is Dictionary else {}
 
 
+## la ripresa come va girata con questo protagonista: dove il primo piano è del pilota ma il tettuccio del modello è opaco vale «se_opaco»,
+## lo stesso momento visto da fuori. Quando il modello avrà il vetro e il punto «occhi» il primo piano torna da solo
+static func scritta(film: Dictionary, n: int) -> Dictionary:
+	var d: Dictionary = film["riprese"][n - 1]
+	if not d.has("se_opaco"):
+		return d
+	var s: SchedaMezzo = SchedaMezzo.di(StringName(film["protagonista"]))
+	return d if s != null and not (s.punti.get(&"occhi", []) as Array).is_empty() else d.merged(d["se_opaco"] as Dictionary, true)
+
+
 ## `n` da 1. in_piedi = la versione per il telefono in verticale: ogni ripresa ha la sua camera, non un ritaglio
 func _init(film: Dictionary, n: int, in_piedi: bool) -> void:
-	dati = film["riprese"][n - 1]
+	dati = scritta(film, n)
 	numero = n
 	nome = dati["nome"]
 	inizio = float(dati["da"])
