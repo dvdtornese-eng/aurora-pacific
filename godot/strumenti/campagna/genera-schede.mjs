@@ -15,7 +15,7 @@ const progetto = leggi('dati/progettazione.json', DOCUMENTI);
 const TIPO = { combattimento: 'Combattimento aereo', intercettazione: 'Intercettazione', scorta: 'Scorta', difesa_flotta: 'Difesa della flotta', attacco_navi: 'Attacco a navi',
   attacco_terra: 'Attacco a terra', ricognizione: 'Ricognizione', pattugliamento: 'Pattugliamento', bombardamento: 'Bombardamento', siluri: 'Siluri', difesa_base: 'Difesa di una base', portaerei: 'Da portaerei' };
 const AEREO = { p40: 'P-40', f4f: 'F4F Wildcat', sbd: 'SBD Dauntless', b25: 'B-25 Mitchell', tbf: 'TBF Avenger', pby: 'PBY Catalina', p38: 'P-38 Lightning', f5: 'F-5 (P-38 da foto)', f4u: 'F4U Corsair',
-  f6f: 'F6F Hellcat', pb4y: 'PB4Y Liberator', p47d: 'P-47D Thunderbolt', p51: 'P-51D Mustang', a6m: 'A6M Zero', g3m: 'G3M Nell', g4m: 'G4M Betty' };
+  f6f: 'F6F Hellcat', pb4y: 'PB4Y Liberator', p47d: 'P-47D Thunderbolt', p47: 'P-47D Thunderbolt', p51: 'P-51D Mustang', a6m: 'A6M Zero', g3m: 'G3M Nell', g4m: 'G4M Betty' };
 const RUOLO = { principale: 'principale', finale: '**finale**', secondaria: 'secondaria', giapponese: 'lato giapponese' };
 const giorno = d => { const [a, m, g] = d.split('-'); return `${+g}/${+m}/${a}`; };
 const cella = t => String(t ?? '').replace(/\|/g, '/').replace(/\n/g, ' ');

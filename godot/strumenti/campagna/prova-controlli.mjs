@@ -225,6 +225,15 @@ const GUASTI = { 'op1-m1': {
   'nessuno dice che Sette perde benzina': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'riga_bianca'); },
   'quello solo non fuma mai': m => { innesco(m, 'fuma').se = { tipo: 'tempo', secondi: 9000 }; },
   'camera dentro il Val': (m, t, f) => { f.inquadrature[0].da = [0, 0, 0]; },
+}, 'op8-s2': {
+  'il capo non fa mai il buco in mezzo': m => { innesco(m, 'centro').se = { tipo: 'tempo', secondi: 9000 }; },
+  'chi non sgancia resta in volo per sempre': m => { innesco(m, 'intera').se = { tipo: 'tempo', secondi: 9000 }; },
+  'il Quattro non rimedia a chi sbaglia': m => { innesco(m, 'vado_io').se = { tipo: 'tempo', secondi: 9000 }; },
+  'gli Zero non si staccano mai dalla pista': m => { innesco(m, 'elica').allora = innesco(m, 'elica').allora.filter(a => a.tipo !== 'entra'); },
+  'nessuno dice da dove spara la batteria nascosta': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'verso_ovest'); },
+  'la batteria nascosta non tace mai': m => { m.bersagli.find(b => b.id === 'nascosta').raffiche_per_cadere = 90; innesco(m, 'faccio_io').allora.shift(); },
+  'il lato ovest della pista non cade con una bomba': m => { m.bersagli.find(b => b.id === 'taglio_ovest').bombe_per_cadere = 3; },
+  'camera dentro il P-47': (m, t, f) => { f.inquadrature[1].da = [0, 0, 0]; },
 }, 'op7-g2': {
   'gli Hellcat non mollano mai': m => { for (let i = 1; i < 6; i++) innesco(m, 'rotti_' + i).se.di[0].secondi = 900; },
   'chi è salvo non lo dice e non si unisce': m => { m.inneschi = m.inneschi.filter(i => !i.id.startsWith('su_')); },

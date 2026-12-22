@@ -141,6 +141,7 @@
 | `op8-m1` | nessuno | saipan |
 | `op8-m2` | nessuno | mare |
 | `op8-m3` | nessuno | mare |
+| `op8-s2` | nessuno | saipan |
 | `op9-g1` | nessuno | mare |
 | `op9-g2` | nessuno | luzon |
 | `op9-m1` | nessuno | mare |

@@ -10129,6 +10129,27 @@
      "ente": "Combined Fleet (Nihon Kaigun)",
      "url": "http://www.combinedfleet.com/hiyo.htm",
      "aperta": true
+    },
+    {
+     "id": "F49",
+     "titolo": "Campaign in the Marianas, cap. XIII",
+     "ente": "US Army Center of Military History (HyperWar)",
+     "url": "https://ibiblio.org/hyperwar/USA/USA-P-Marianas/USA-P-Marianas-13.html",
+     "aperta": true
+    },
+    {
+     "id": "F50",
+     "titolo": "The Seizure of Tinian, cap. I",
+     "ente": "USMC Historical Division (HyperWar)",
+     "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tinian/USMC-M-Tinian-1.html",
+     "aperta": true
+    },
+    {
+     "id": "F51",
+     "titolo": "The Seizure of Tinian, cap. III",
+     "ente": "USMC Historical Division (HyperWar)",
+     "url": "https://ibiblio.org/hyperwar/USMC/USMC-M-Tinian/USMC-M-Tinian-3.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10142,7 +10163,8 @@
     "Composizione esatta delle navi giapponesi presenti al tramonto del 20 attorno alla Hiyo",
     "Scopo B-29 delle Marianne: fatto noto, non verificato con pagina aperta per questa bozza (USMC accenna solo alle basi B-29 costruite a Tinian)",
     "20 giugno: di chi fu lo sbaglio di 60 miglia nel primo rapporto (il gioco lo dà al marconista, inventato); fuso orario delle ore americane di quel giorno",
-    "Tramonto del 20 giugno sopra la Hiyo: 18:17 secondo F24, una ventina di minuti più tardi per il calcolo del gioco con quella latitudine e il fuso di Tokyo"
+    "Tramonto del 20 giugno sopra la Hiyo: 18:17 secondo F24, una ventina di minuti più tardi per il calcolo del gioco con quella latitudine e il fuso di Tokyo",
+    "Carico esatto dei P-47 contro Tinian: qui due bombe da 250 kg, le più vicine a quelle da 500 libbre."
    ],
    "discordanze": [
     "Perdite aeree giapponesi del 19 giugno: NHHC H-032-1 dà circa 220-224 aerei imbarcati, circa 261 con quelli di base e la contraerea, circa 314 con quelli distrutti a terra (i piloti dichiararono 299 in volo). Air & Space Forces: dei 374 lanciati da Ozawa tornarono 130, più 50 da Guam e Rota e 22 con le portaerei affondate, oltre 300.",
@@ -10685,43 +10707,45 @@
      "titolo_en": "USHI FIELD",
      "data": "1944-07-05",
      "ora": "09:00 locali",
-     "luogo": "Tinian, pista di Ushi e Gurguan",
+     "luogo": "Punta Ushi, Tinian",
      "tipo": "attacco_terra",
      "tipo2": "bombardamento",
-     "aereo": "p47d",
-     "reparto": "318th Fighter Group, da Isely (pilota immaginario aggregato)",
+     "aereo": "p47",
+     "reparto": "318th Fighter Group, da Isely (quattro piloti immaginari)",
      "carico": "bombe",
-     "gesto_unico": "Mettere i crateri nei punti giusti per spezzare una pista in tronconi inutilizzabili.",
+     "gesto_unico": "Mettere due crateri nei punti giusti della pista, ai lati di quello del capo, per spezzarla in quattro.",
      "storicita": "ispirata",
-     "briefing_it": "Le piste di Tinian sono a pochi minuti dal nostro campo e non devono tornare in uso. Il vostro compito: crateri sulla striscia, poi aerei a terra e cannoni antiaerei. Attaccate in fila, uscite verso il mare. Restate sul campo militare e non sparate su altro. La distanza è breve: occhi aperti subito.",
-     "obiettivo": "Mettere fuori uso la pista di Ushi",
+     "briefing_it": "Tinian sta a cinque chilometri da qui. Si vede dalla fila per il rancio. Una pista serve solo intera. Tagliala, e non decolla più niente. Tre crateri: io prendo il centro, tu i due lati. Poi i cannoni intorno. Poi a casa, per pranzo.",
+     "obiettivo": "Taglia la pista: un cratere per lato, accanto a quello del capo",
      "stelle": [
-      "Tre crateri sulla pista",
-      "Distruggere tutte le batterie"
+      "I due crateri sono tutti e due tuoi",
+      "Fai tacere tu la batteria nascosta e si torna a casa in quattro"
      ],
      "svolgimento": [
-      "0:00 decollo breve da Isely, canale tra le due isole",
-      "1:00 prima picchiata sulla pista",
-      "2:30 aerei parcheggiati e depositi",
-      "4:00 checkpoint",
-      "4:30 batterie antiaeree",
-      "7:00 verifica dei crateri e rientro"
+      "0:00 sul canale: dal campo di Isely il meccanico guarda con il binocolo",
+      "0:14 la contraerea di Ushi comincia a sparare",
+      "0:35 il capo mette il cratere al centro; al giocatore i due lati",
+      "1:15 pista spezzata; due Zero si staccano dalla pista nuova e vanno sul Quattro",
+      "1:50 punto di ripresa: Zero finiti",
+      "2:00 una batteria nascosta colpisce il Due: trovarla e farla tacere, con un terzo Zero alle spalle",
+      "3:10 il meccanico li conta uno per uno"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:50",
      "obiettivi_dinamici": [
       {
        "se": "una batteria nascosta apre il fuoco",
        "allora": "la radio la segnala e diventa bersaglio prioritario"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 3.5,
      "meteo": "mattino limpido, mare calmo nel canale",
      "nemici": [
-      "contraerea",
-      "aerei a terra"
+      "contraerea di Ushi, tre postazioni",
+      "una batteria nascosta",
+      "3 A6M Zero, due decollano sotto gli occhi di tutti"
      ],
      "alleati": [
-      "p47d"
+      "4 P-47D, giocatore compreso"
      ],
      "documentato": [
       {
@@ -10735,20 +10759,34 @@
        "fonti": [
         "F12"
        ]
+      },
+      {
+       "fatto": "Tinian è a circa tre miglia e mezzo da Saipan; il campo di Ushi era difeso da pezzi da 75 e da mitragliere da 25, 20 e 13 mm.",
+       "fonti": [
+        "F49"
+       ]
+      },
+      {
+       "fatto": "Il 28 luglio, dopo le riparazioni del genio, un P-47 fu il primo aereo più pesante di un ricognitore leggero ad atterrare a Ushi.",
+       "fonti": [
+        "F51"
+       ]
       }
      ],
      "inventato": [
-      "La data e la singola missione",
-      "I bersagli militari disposti sulla pista; la città e i civili non compaiono mai"
+      "La data e la singola missione, i quattro piloti, il meccanico con il binocolo e le loro parole.",
+      "I tre Zero che decollano: a metà giugno gli aerei di Tinian erano già quasi tutti perduti.",
+      "Il posto delle postazioni e della batteria nascosta; la città e i civili non compaiono mai."
      ],
-     "debriefing_it": "Per un mese i P-47 martellarono le piste di Tinian. Il 22 luglio, due giorni prima dello sbarco, due P-47 sganciarono sull'isola le prime bombe al napalm della guerra del Pacifico. Lo sbarco cominciò il 24 luglio.",
+     "debriefing_it": "Per un mese i P-47 martellarono le piste di Tinian. Il 22 luglio due di loro sganciarono le prime bombe al napalm della guerra del Pacifico. Lo sbarco cominciò il 24. Il genio rimise in ordine Ushi in pochi giorni: il 28 luglio il primo caccia ad atterrarci fu un P-47.",
      "riusa": [
       "attacco a base e contraerea con bombe",
-      "gregari con ordini"
+      "caccia che lasciano la preda se li si insegue"
      ],
      "nuovo": [
       "isola di Tinian",
-      "crateri persistenti sulla pista"
+      "tagliare una pista nei punti giusti",
+      "il meccanico che commenta da terra"
      ],
      "teatro_kit": "marianne",
      "si_apre_dopo": "op8-m3"
