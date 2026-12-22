@@ -187,9 +187,9 @@ e stato della sincronizzazione persistente (`conto`, `giro`, impronta dell'ultim
 
 - Oggi il gioco registra seme e comandi (`registro.js`) ma **non li manda**: il server non rigioca nulla. La verifica è un'intenzione (`sim/numeri.js:1-6`).
 - Finché non c'è, una classifica in rete del Pacifico va presentata come amichevole, non come certificata.
-- **Fatta e spenta** (22/12): `SchermoClassifica`, dal libretto del pilota. Un numero per account, i punti di carriera, con le chiamate che il sito
+- **Fatta e accesa** (22/12, scelta di Davide): `SchermoClassifica`, dal libretto del pilota. Un numero per account, i punti di carriera, con le chiamate che il sito
   ha già (`giochi.punteggio`, `giochi.classifica`): nessuna modifica al sito. Si entra in classifica solo aprendola la prima volta. Provata col sito
-  finto delle prove e con una copia locale del server vero. Si accende con `Archivio.con_classifica`, dopo il sì di Davide.
+  finto delle prove e con una copia locale del server vero.
 - Per verificare serve rigiocare la simulazione: sull'hosting c'è solo PHP, quindi o un porting in PHP (costo alto, doppia manutenzione)
   o un controllore separato che gira altrove (es. Godot headless in un lavoro pianificato) `[DA PROGETTARE]`.
 - Determinismo in Godot (col thread volo): `float` di GDScript a 64 bit; **niente `Vector3`/`Basis` dentro la simulazione** (32 bit nelle build standard);

@@ -16,6 +16,7 @@ const Radio := preload("res://interfaccia/hud/radio.gd")
 const Spia := preload("res://interfaccia/hud/spia.gd")
 const Stick := preload("res://interfaccia/hud/stick.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
+const Caduta := preload("res://interfaccia/hud/caduta.gd")
 const RadioRotta := preload("res://interfaccia/hud/radio_rotta.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
@@ -59,6 +60,7 @@ var radio: Radio
 var spia: Spia
 var stick: Stick
 var segni: Segni
+var caduta: Caduta                   ## dove finirebbe la bomba o il siluro mollato adesso
 var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
@@ -80,6 +82,8 @@ func _ready() -> void:
 	tela.name = "Tela"
 	add_child(tela)
 	segni = _nuovo(Segni, "Segni") as Segni
+	caduta = _nuovo(Caduta, "Caduta") as Caduta
+	caduta.segni = segni
 	for nome: StringName in PULSANTI:
 		var b: Pulsante = _nuovo(Pulsante, String(nome).capitalize()) as Pulsante
 		b.colore = PULSANTI[nome][3]
@@ -131,7 +135,7 @@ func _nuovo(tipo: GDScript, nome: String) -> Control:
 func elementi() -> Array[Pezzo]:
 	var v: Array[Pezzo] = []
 	for c: Node in get_children():
-		if c is Pezzo and c != segni and c != stick and (c as Control).visible:
+		if c is Pezzo and c != segni and c != caduta and c != stick and (c as Control).visible:
 			v.append(c as Pezzo)
 	return v
 
@@ -191,6 +195,7 @@ func disponi() -> void:
 	var giu: float = area.end.y
 
 	_posto(segni, Rect2(Vector2.ZERO, dim))
+	_posto(caduta, Rect2(Vector2.ZERO, dim))
 	stick.k = k
 	stick.size = Vector2(128, 128) * k
 
@@ -324,6 +329,7 @@ func _impostazione_cambiata(gruppo: StringName, _chiave: StringName) -> void:
 func azzera() -> void:
 	radio.zitta()
 	segni.azzera()
+	caduta.azzera()
 	obiettivi.azzera()
 	for nome: StringName in STRUMENTI:
 		_strumento(nome, false)
@@ -458,6 +464,8 @@ func aggiorna(delta: float) -> void:
 				segni.occupati_tondi.append(e.tondo)
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
+	caduta.aggiorna(p, camera, area)
+	pulsanti[&"sgancio"].metti_a_segno(caduta.a_segno)
 
 
 func _contatori(p: Partita, io: Aereo, rimasto: int) -> void:
