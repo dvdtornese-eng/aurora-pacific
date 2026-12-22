@@ -1,0 +1,10 @@
+{
+ "risorse": [
+  {
+   "file": "dati/*",
+   "origine": "Onde, pendenze, schiuma e dettagli calcolati da noi con cuoci/cuoci_onde.py (spettri di Tessendorf e JONSWAP dagli articoli; nessun codice copiato). Ricetta con seme fisso: stessi byte a ogni giro",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "risorse": [
+  {
+   "file": "dati/*",
+   "origine": "Tabelle calcolate da noi con cuoci/atmosfera.py e cuoci/toni.py (metodo dell'articolo di S. Hillaire, «A Scalable and Production Ready Sky and Atmosphere Rendering Technique», 2020; nessun codice copiato)",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  }
+ ]
+}
