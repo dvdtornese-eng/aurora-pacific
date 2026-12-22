@@ -188,6 +188,10 @@ const GUASTI = { 'op1-m1': {
   'la voce di una pista che non c\'è': m => { innesco(m, 'sentiero_alto').se.nave = 'carney'; },
   'la torre aspetta una voce che non esiste': m => { innesco(m, 'pista_ancora_libera').se.di[1].innesco = 'sentiero_buonissimo'; },
   'nessuno torna a terra a prendere le bombe': m => { innesco(m, 'a_terra').se.di[1].dove = 'largo'; },
+}, 'op4-m2': {
+  'otto bombardieri su tre bersagli': m => { gruppo(m, 'betty_b').compito.bersagli.pop(); },
+  'il campo si perde quando ha già vinto': m => { m.obiettivi[0].fallisce.in_piedi.al_massimo = 0; },
+  'la seconda ondata non arriva': m => { innesco(m, 'altri_otto').se.di[0].secondi = 900; },
 } };
 
 function guai(id, rompi) {
