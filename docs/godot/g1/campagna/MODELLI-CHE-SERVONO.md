@@ -46,4 +46,5 @@
 | `op3-m1` | nessuno | midway |
 | `op3-m2` | nessuno | midway |
 | `op3-m3` | nessuno | mare |
+| `op8-m1` | nessuno | **saipan: manca** |
 | `op8-m2` | nessuno | mare |

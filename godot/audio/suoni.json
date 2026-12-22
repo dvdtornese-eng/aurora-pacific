@@ -29,6 +29,7 @@
    "op1-m2": { "nomi": { "terra": "WAKE" } },
    "op1-m4": { "nomi": { "controllo": "LEXINGTON", "riserva": "RESERVE PILOT" } },
    "op1-s1": { "nomi": { "sperduto": "LOST PILOT", "coppia": "SEVEN LEADER" }, "via_radio": ["op1-s1.radio.trasmette"] },
+   "op8-m1": { "nomi": { "tre": "THREE", "quattro": "FOUR" } },
    "op8-m2": { "nomi": { "controllo": "ENTERPRISE", "tre": "THREE" } }
   },
   "sistema": {
