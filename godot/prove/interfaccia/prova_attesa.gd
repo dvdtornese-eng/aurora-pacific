@@ -31,6 +31,9 @@ func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
 	for via: String in shader:
 		verifica(elenco.has(via) and ResourceLoader.exists(via), "shader nell'elenco e che esiste: " + via)
 	verifica(Preparazione.mezzi_da_preparare(p).size() >= 8, "i mezzi della missione, uno per tipo e livrea")
+	var siluri: Dictionary = Campagna.missione(&"op3-m2")
+	verifica(Preparazione.risorse(siluri, Preparazione.partita_di(siluri)).has(SchedaMezzo.di(&"siluro_mk13", &"ordigno").scena),
+		"nella missione dei siluri c'è anche il siluro che esce dalla stiva")
 	# si prepara la missione che sta per partire: ogni scena del gioco deve però stare nell'elenco di almeno una missione
 	var tutto: PackedStringArray = elenco.duplicate()
 	var missioni: PackedStringArray = Preparazione.file_del_gioco(".json", Campagna.CARTELLA + "missioni/")

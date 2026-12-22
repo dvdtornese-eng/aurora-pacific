@@ -16,6 +16,7 @@ const ESCLUSE: Dictionary = {
 	"res://avvio/principale.tscn": "è già caricata: è lei che mostra l'attesa",
 	"res://interfaccia/attesa/attesa.tscn": "è la schermata d'attesa stessa",
 	"res://interfaccia/conto/conto.tscn": "l'account si apre a richiesta: solo pulsanti e testi",
+	"res://mezzi/edifici/torre_controllo/torre_controllo.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
 }
 ## peso di un passo mai misurato, in millisecondi
 const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"armi": 250.0}
@@ -59,6 +60,8 @@ static func risorse(missione: Dictionary, p: Partita) -> PackedStringArray:
 		var s: SchedaMezzo = _scheda_di(m)
 		if s != null:
 			vie.append(s.scena)
+	for tipo: StringName in ordigni_da_preparare(p):
+		vie.append(SchedaMezzo.di(tipo, &"ordigno").scena)
 	SchedaMezzo.ripieghi = prima
 	for id: StringName in CatalogoHangar.aerei():
 		vie.append(CatalogoHangar.scheda(id).scena)
@@ -127,6 +130,16 @@ static func mezzi_da_preparare(p: Partita) -> Array[Mezzo]:
 				visti[chiave] = true
 				uno.append(m)
 	return uno
+
+
+## bombe e siluri con un modello che qualcuno porta: chi li tiene nella stiva li mostra solo allo sgancio, e lì non deve fermarsi niente
+static func ordigni_da_preparare(p: Partita) -> Array[StringName]:
+	var tipi: Array[StringName] = []
+	for a: Aereo in (p.aerei if p != null else [] as Array[Aereo]):
+		var s: SchedaMezzo = SchedaMezzo.di(a.appeso, &"ordigno") if a.appeso != &"" else null
+		if s != null and ResourceLoader.exists(s.scena) and not tipi.has(a.appeso):
+			tipi.append(a.appeso)
+	return tipi
 
 
 ## la partita vera della missione, solo per sapere che mezzi ci sono
@@ -303,6 +316,11 @@ func _passi_volo() -> void:
 			_passo("volo:" + nome, &"volo", _monta.bind(nome))
 	for m: Mezzo in mezzi_da_preparare(_partita):
 		_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
+	for tipo: StringName in ordigni_da_preparare(_partita):
+		_passo("ordigno:" + tipo, &"volo", func() -> void:
+			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
+			n.position = _davanti(0.0, 20.0)
+			_vista(&"volo").add_child(n))
 	if ResourceLoader.exists("res://effetti/effetti.tscn"):
 		for tipo: StringName in RicetteScoppi.TUTTE:
 			_passo("scoppio:" + tipo, &"armi", _scoppio.bind(tipo))
