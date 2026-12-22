@@ -75,6 +75,10 @@ func _ready() -> void:
 	_ui.add_child(_velo)
 	SceltaVolo.scegli(SceltaVolo.modalita)
 	hangar.aereo_montato.connect(func(_id: StringName) -> void: _aereo_cambiato())
+	hangar.in_arrivo.connect(func(id: StringName, parte: float) -> void:
+		if parte < 0.0:
+			_aereo_cambiato()                 # torna quello di prima
+		vista.arriva(CatalogoHangar.scheda(id).nome, parte))
 	_profilo()
 	get_viewport().size_changed.connect(impagina)
 	Impostazioni.cambiata.connect(_impostazione)

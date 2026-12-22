@@ -247,6 +247,22 @@ func prova_incendio_serbatoi() -> void:
 	verifica(_danni(a).stato == Danni.Stato.ESPLOSO and not a.vivo, "l'incendio non fa esplodere (%s)" % _danni(a).stato)
 
 
+## chi è protetto dalla storia non cade per i serbatoi bucati; senza protezione resta a secco
+func prova_protetto_non_resta_a_secco() -> void:
+	for protetto: bool in [true, false]:
+		var a: Aereo = _aereo(1, &"a6m", 1, Vector3(0.0, 2000.0, 0.0))
+		var d: Danni = _danni(a)
+		d.minimo = 0.45 if protetto else 0.0
+		var eventi: Eventi = Eventi.new()
+		_concentra(a, d.sagoma.parte.find(Sagome.Parte.SERBATOIO), 3, Vector3.FORWARD, eventi, Caso.new(3))
+		d.fuoco = 0.0                          # si guarda solo la perdita
+		_lungo_passo(a, 300.0, eventi, Caso.new(3))
+		if protetto:
+			verifica(d.carburante >= 0.149 and d.carburante < 0.3, "protetto: perde, ma gliene resta (%.2f)" % d.carburante)
+		else:
+			verifica(d.carburante == 0.0, "non protetto: resta a secco (%.2f)" % d.carburante)
+
+
 func prova_ala_cede_a_6g() -> void:
 	var eventi: Eventi = Eventi.new()
 	var caso: Caso = Caso.new(5)

@@ -35,9 +35,24 @@ func prova_l_avenger_lo_porta_nella_stiva() -> void:
 
 
 func prova_una_bomba_senza_modello_non_rompe_niente() -> void:
-	var v: VistaAereo = _aereo(&"sbd", &"bomba_1000")
+	var v: VistaAereo = _aereo(&"sbd", &"bomba_che_non_esiste")
 	verifica(v.is_inside_tree(), "l'aereo c'è")
 	v.queue_free()
+
+
+func prova_le_bombe_americane_si_vedono_e_hanno_la_misura_vera() -> void:
+	for d: Array in [[&"bomba_100", 0.977], [&"bomba_500", 1.503], [&"bomba_1000", 1.765]]:
+		var id: StringName = d[0]
+		var s: SchedaMezzo = SchedaMezzo.di(id, &"ordigno")
+		verifica(s != null and s.id == id, "%s ha il suo modello" % id)
+		if s == null:
+			continue
+		verifica(absf(s.misure.z - float(d[1])) < 0.02, "%s lunga %s m" % [id, s.misure.z])
+		verifica(int(s.grezza["triangoli"]["vicino"]) <= 1500 and int(s.grezza["triangoli"]["lontano"]) <= 160, "%s sta nel conto dei triangoli" % id)
+		var v: VistaAereo = _aereo(&"sbd", id)
+		var n: Node3D = v.get_node_or_null(NodePath(String(id))) as Node3D
+		verifica(n != null and n.position.y < v.scheda.punto(&"carichi").y, "%s appesa sotto l'SBD" % id)
+		v.queue_free()
 
 
 func prova_chi_cade_o_corre_ha_la_sua_vista() -> void:
