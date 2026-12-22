@@ -38,6 +38,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 4   # GitHub ne dà 20 in tutto: i candidati di chi pubblica non devono aspettare
       matrix:
         missione: ${{ fromJSON(needs.elenco.outputs.missioni) }}
     steps:
