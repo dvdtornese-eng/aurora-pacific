@@ -2398,6 +2398,10 @@
    ],
    "sfuma": 0.001,
    "nota": "il verde del vano finiva anche sul portello"
-  }
+  },
+  {"scatola": [[-4.4, 4.4], [-0.6, 0.0], [1.2, 2.2]], "verso": [0, 1, 0], "nodi": ["Flap"], "fai": "vernicia", "colore": "#2F3D4B", "ruvido": 0.6, "rilievo": false, "nota": "coi flap giù si vedeva il dietro dell'ipersostentatore: arancione, bianco e nero"},
+  {"scatola": [[-4.4, 4.4], [-0.6, 0.0], [1.2, 2.2]], "verso": [0, 0, -1], "nodi": ["Flap"], "fai": "vernicia", "colore": "#2F3D4B", "ruvido": 0.6, "rilievo": false},
+  {"scatola": [[-4.4, 4.4], [-0.6, 0.0], [1.2, 2.2]], "verso": [1, 0, 0], "nodi": ["Flap"], "fai": "vernicia", "colore": "#2F3D4B", "ruvido": 0.6, "rilievo": false},
+  {"scatola": [[-4.4, 4.4], [-0.6, 0.0], [1.2, 2.2]], "verso": [-1, 0, 0], "nodi": ["Flap"], "fai": "vernicia", "colore": "#2F3D4B", "ruvido": 0.6, "rilievo": false}
  ]
 }

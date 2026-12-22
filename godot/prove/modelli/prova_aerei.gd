@@ -731,6 +731,12 @@ func prova_ritocchi_applicati() -> void:
 				for c: Color in qui:
 					storti += 1 if Vector2(c.r - 0.5, c.g - 0.5).length() > 0.1 else 0
 				verifica(storti <= qui.size() / 50, "%s: ammaccatura sulla pelle in %s, %d punti su %d" % [id, voce["scatola"], storti, qui.size()])
+			elif voce.has("al_posto_di"):
+				var prima: Color = Color.html(voce["al_posto_di"])
+				var rimasti: int = 0
+				for c: Color in qui:
+					rimasti += 1 if maxf(absf(c.r - prima.r), maxf(absf(c.g - prima.g), absf(c.b - prima.b))) < 0.08 else 0
+				verifica(rimasti <= qui.size() / 20, "%s: %d punti su %d di %s hanno ancora il colore %s" % [id, rimasti, qui.size(), voce["nodi"], voce["al_posto_di"]])
 			elif voce["fai"] == "vernicia":
 				var dato: Color = Color.html(voce["colore"])
 				var visto: Color = _medio(qui)
@@ -796,7 +802,7 @@ func _colori_in(id: String, img: Image, voce: Dictionary, da: Vector3) -> Array[
 	var stringe: Dictionary = voce.get("affusola", {})
 	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
 	for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
-		if (n as MeshInstance3D).mesh.surface_get_material(0).resource_name != "vernice":
+		if (n as MeshInstance3D).mesh.surface_get_material(0).resource_name != "vernice" or (voce.has("nodi") and String(n.name).get_slice("_", 0) not in voce["nodi"]):
 			continue
 		var a: Array = (n as MeshInstance3D).mesh.surface_get_arrays(0)
 		var qui: Vector3 = (n as Node3D).position                  # solo spostato, non girato: come fa ritocca.py
