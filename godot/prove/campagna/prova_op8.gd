@@ -56,3 +56,39 @@ func prova_op8_g1_chi_non_copia_il_capo() -> void:
 	uguale(b.esito, &"sconfitta", "op8-g1: chi vola dritto e basta")
 	for id: StringName in [&"tardi", &"perso", &"in_ritardo"]:
 		verifica(b.storia.scattati.has(id), "op8-g1: chi non copia il capo passa da «%s»" % id)
+
+
+## op8-m3: il Kate fa da guida, poi il rapporto va avanti a pezzi solo se nessuno sta in coda a chi trasmette
+func prova_op8_m3_dove_sono_le_portaerei() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-m3", 0.5, 3)
+	verifica(b.storia.scattati.has(&"porta") and not b.storia.scattati.has(&"si_accorge"), "op8-m3: chi segue il Kate da lontano arriva alla flotta senza farsi vedere")
+	verifica(b.storia.scattati.get(&"petroliera", 99.0) < 30.0, "op8-m3: il primo nemico è prima dei trenta secondi")
+	verifica(b.storia.scattati.has(&"tre"), "op8-m3: le tre portaerei si contano")
+
+
+## chi gli va addosso: il Kate scappa e chiama, gli Zero partono subito. Chi lo abbatte in tempo non sveglia nessuno
+func prova_op8_m3_il_kate_parla_o_tace() -> void:
+	var addosso: Battaglia = _con_passi(&"op8-m3", [{"finche": "va_via", "fai": "vai", "dove": "cisterna", "quota": 640}, {"finche": "chiama", "fai": "posto", "chi": "kate", "scarto": [-230, 0, 20]}, {"fai": "vai", "dove": "flotta", "quota": 800}], &"zero_a")
+	verifica(addosso.storia.scattati.has(&"chiama") and not addosso.storia.scattati.has(&"salgono"), "op8-m3: seguito da vicino, il Kate chiama e gli Zero partono per quello")
+	var caduto: Battaglia = _con_passi(&"op8-m3", [{"finche": "va_via", "fai": "vai", "dove": "cisterna", "quota": 640}, {"finche": "prua", "fai": "caccia", "chi": ["kate"]}, {"fai": "vai", "dove": "flotta", "quota": 700}], &"vista")
+	verifica(caduto.storia.scattati.has(&"kate_giu") and not caduto.storia.scattati.has(&"chiama"), "op8-m3: abbattuto in tempo, il Kate non parla")
+	verifica(caduto.storia.scattati.has(&"prua") and caduto.storia.scattati.has(&"vista"), "op8-m3: senza il Kate resta la prua della petroliera, e la flotta si trova lo stesso")
+
+
+## chi lascia solo l'Avenger perde: gli Zero in coda fermano il rapporto. Chi se ne va dopo il «ricevuto» vince lo stesso, senza la correzione
+func prova_op8_m3_il_rapporto() -> void:
+	var solo: Battaglia = _con_passi(&"op8-m3", [{"finche": "va_via", "fai": "vai", "dove": "cisterna", "quota": 640}, {"finche": "vista", "fai": "posto", "chi": "kate", "scarto": [-650, 0, 40]}, {"finche": "tre", "fai": "vai", "dove": "junyo", "quota": 900}, {"fai": "vai", "dove": "casa", "quota": 900}], &"", 420.0)
+	uguale(solo.esito, &"sconfitta", "op8-m3: chi se ne va e lascia solo l'Avenger")
+	verifica(solo.storia.scattati.has(&"interrotto_1") or solo.storia.scattati.has(&"interrotto"), "op8-m3: con uno Zero in coda il rapporto si ferma")
+
+
+func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: float = 260.0) -> Battaglia:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(id).duplicate(true), 1)
+	var chi: PilotaMissione = PilotaMissione.per(id, 1) as PilotaMissione
+	chi._copione = passi
+	chi.bravura = 0.6
+	while not b.finita and b.secondi() < al_massimo and not (fino != &"" and b.storia.scattati.has(fino)):
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	return b
