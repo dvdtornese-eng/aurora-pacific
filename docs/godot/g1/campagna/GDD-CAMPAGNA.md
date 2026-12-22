@@ -211,7 +211,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · La prima rotta lunga | 7/4/1945 | Scorta + combattimento aereo | P-51D Mustang | Mettersi davanti ai B-29 e fermare un asso che li attacca di muso. |
 | m3 · L'ultima uscita della Yamato | 7/4/1945 | Siluri + attacco a navi | TBF Avenger | Cercare il fianco scoperto di una corazzata sbandata, che cambia lato a ogni virata. |
 | m4 · Il picchetto numero 15 (finale) | 11/5/1945 | Difesa della flotta | F4U Corsair | Restare incollati a due piccole navi e lasciare gli inseguimenti lontani agli altri caccia. |
-| s1 · Uomini in mare | 7/4/1945 | Ricognizione + scorta | F6F Hellcat | Trovare canotti dalla tintura sull'acqua, poi proteggere l'idrovolante fermo in mare. |
+| s1 · Uomini in mare | 7/4/1945 | Scorta + combattimento aereo | F6F Hellcat | Fare da esca: passare sul cacciatorpediniere e davanti agli Zero perché inseguano te e non l'idrovolante fermo in mare. |
 | s2 · Le piste di Kanoya | 13/5/1945 | Attacco a terra | F6F Hellcat | Cambiare lato a ogni passata: la contraerea si sveglia dopo che sei passato, e aspetta chi torna dalla stessa parte. |
 | g1 · Cielo di Chiba | 16/2/1945 | Intercettazione | A6M Zero | Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle. |
 | g2 · Fino alle dieci | 7/4/1945 | Pattugliamento + intercettazione | A6M Zero | Aspettare un ricognitore dove finisce la nuvola: la radio dice da dove uscirà, e chi è già lì gli arriva in coda. |
@@ -224,13 +224,13 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
-| Combattimento aereo | 9, più 34 miste | 3 | 16 |
+| Combattimento aereo | 9, più 34 miste | 3 | 17 |
 | Intercettazione | 8 | 5 | 12 |
-| Scorta | 11 | 10 | 2 |
+| Scorta | 11 | 11 | 1 |
 | Difesa della flotta | 8 | 15 | 4 |
 | Attacco a navi | 14 | 11 | 5 |
 | Attacco a terra | 15 | 7 | 2 |
-| Ricognizione | 0 | 8 | 0 |
+| Ricognizione | 0 | 7 | 0 |
 | Pattugliamento | 0 | 4 | 4 |
 | Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |

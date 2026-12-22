@@ -8,12 +8,13 @@
 
 | Modello | Missioni che ferma | Missioni dove oggi c'è una riserva | Si pilota in (su 80) | Originale | Nota |
 |---|---|---|---|---|---|
+| PBM Mariner | `op10-s1` |  |  | manca; il PBY Catalina c'è già in `mezzi/aerei/pby` | in op10-s1 sta sull'acqua e non vola: come il Kingfisher il modello va in `mezzi/navi/`. Riserva accettabile, dichiarata: il PBY |
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
 | SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m3`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-s1` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
 | F4F Wildcat |  | `op1-g2`, `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op2-s2`, `op3-g1`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g1`, `op4-g2`, `op4-m1`, `op4-m2`, `op4-m4`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
-| Cacciatorpediniere giapponesi |  | `op1-m2`, `op10-g2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
+| Cacciatorpediniere giapponesi |  | `op1-m2`, `op10-g2`, `op10-s1`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m1`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-g1`, `op4-m1`, `op4-m3`, `op7-m1`, `op9-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
-| TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op6-s1`, `op7-g2`, `op7-m1`, `op7-m3`, `op8-m3`, `op9-g1`, `op9-g2` | 7 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
+| TBF Avenger |  | `op10-s1`, `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op6-s1`, `op7-g2`, `op7-m1`, `op7-m3`, `op8-m3`, `op9-g1`, `op9-g2` | 7 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op5-m1`, `op6-s2`, `op9-m1`, `op9-s1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g1`, `op4-g2`, `op4-m4`, `op4-s1`, `op6-s2`, `op7-m4`, `op9-s2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | G4M Betty |  | `op1-m4`, `op2-m1`, `op2-s2`, `op4-g1`, `op4-m2`, `op6-m2`, `op7-m1`, `op9-s2` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
@@ -67,6 +68,7 @@
 | `op10-g1` | nessuno | tokyo |
 | `op10-g2` | nessuno | mare |
 | `op10-m4` | nessuno | mare |
+| `op10-s1` | pbm | mare |
 | `op10-s2` | nessuno | kanoya |
 | `op2-g1` | nessuno | mare |
 | `op2-g2` | nessuno | mare |
