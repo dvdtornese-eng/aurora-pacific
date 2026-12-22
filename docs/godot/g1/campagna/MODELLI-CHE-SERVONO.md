@@ -14,7 +14,7 @@
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op7-g2`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
-| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
+| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op9-s1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g2`, `op4-m4`, `op4-s1`, `op7-m4`, `op9-s2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s2`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
 | TBD Devastator |  | `op2-g1`, `op2-m2`, `op2-m3`, `op2-s1`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
@@ -88,4 +88,5 @@
 | `op8-m1` | nessuno | saipan |
 | `op8-m2` | nessuno | mare |
 | `op9-g2` | nessuno | luzon |
+| `op9-s1` | nessuno | leyte |
 | `op9-s2` | nessuno | leyte |
