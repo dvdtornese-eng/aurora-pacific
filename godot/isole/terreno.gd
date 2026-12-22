@@ -57,7 +57,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		var corona: bool = not s.occupati.is_empty()
 		s.celle = 16 if corona else (24 if telefono else 32)
 		s.passo_min = (p.terreno_passo * 2.0) if corona else p.terreno_passo * 0.85
-		s.maglia = _griglia(s.celle)
+		s.maglia = griglia(s.celle)
 		s.materiale.set_shader_parameter(&"gonna_celle", float(s.celle))
 	for m: MeshInstance3D in _usate.values():
 		m.queue_free()
@@ -133,8 +133,8 @@ func _piastrella(chiave: Vector4i) -> MeshInstance3D:
 	return m
 
 
-## griglia unitaria 0..1 con la gonna: i vertici della gonna hanno y = -1, lo shader li abbassa
-func _griglia(c: int) -> ArrayMesh:
+## griglia unitaria 0..1 con la gonna: i vertici della gonna hanno y = -1, lo shader li abbassa (serve anche a TerrenoAlto)
+static func griglia(c: int) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var idx := PackedInt32Array()
 	for j: int in c + 1:
