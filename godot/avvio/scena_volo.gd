@@ -161,8 +161,8 @@ static func _vista_per(m: Mezzo) -> VistaMezzo:
 		return VistaNave.new()
 	if m is Ordigno:
 		return VistaOrdigno.new()
-	# carri e jeep non hanno una scena loro; la contraerea sì
-	return VistaVeicolo.new() if m is Veicolo and VistaTerra.cartella(m.tipo) == &"" else VistaTerra.new()
+	# carri e jeep degli agenti non hanno una scena loro. Qui non si nomina Veicolo: si porterebbe dietro la battaglia prima della barra
+	return VistaVeicolo.new() if m.tipo in TipiAgenti.LEGGERI else VistaTerra.new()
 
 
 static func _tutti(p: Partita) -> Array[Mezzo]:

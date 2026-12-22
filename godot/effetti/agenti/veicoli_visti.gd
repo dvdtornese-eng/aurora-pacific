@@ -2,7 +2,6 @@ class_name VeicoliVisti
 extends Node3D
 ## Carri e jeep degli agenti, tutti insieme: un MultiMesh per modello. Legge i mezzi a terra della partita e non decide niente.
 
-const MODELLI: Array[StringName] = [&"sherman", &"ha_go", &"chi_ha", &"jeep"]
 const POSTI: int = 24          ## per modello
 
 var _mm: Dictionary[StringName, MultiMesh] = {}
@@ -18,7 +17,7 @@ func _process(_delta: float) -> void:
 	position = -Mondo.origine              # il mondo si sposta attorno a chi gioca
 	var quanti: Dictionary[StringName, int] = {}
 	for m: Mezzo in p.altri:
-		if not m.tipo in MODELLI:
+		if not m.tipo in TipiAgenti.LEGGERI:
 			continue
 		var mm: MultiMesh = _di(m.tipo)
 		var n: int = quanti.get(m.tipo, 0)

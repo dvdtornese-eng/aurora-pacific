@@ -4,6 +4,8 @@ extends RefCounted
 ## tirarsi dietro la simulazione.
 
 const DI_CASA: Dictionary[String, Array] = {"carro": ["chi_ha", "sherman"], "jeep": ["ha_go", "jeep"], "contraerea": ["mitragliere_25", "mitragliere_127"]}
+## carri e jeep: non hanno una scena loro, li disegna effetti/agenti/ coi modelli leggeri
+const LEGGERI: Array[StringName] = [&"sherman", &"ha_go", &"chi_ha", &"jeep"]
 
 
 ## per gli aerei il tipo è obbligatorio
