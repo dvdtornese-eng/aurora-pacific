@@ -19,6 +19,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op2-m2 «La rada di Tulagi» | SBD Dauntless | 5 minuti | [op2-m2.md](giocabili/op2-m2.md) |
 | op2-m3 «La Shoho» | SBD Dauntless | 6 minuti | [op2-m3.md](giocabili/op2-m3.md) |
 | op2-m4 «Difendete la Lady Lex» | SBD Dauntless | 5.5 minuti | [op2-m4.md](giocabili/op2-m4.md) |
+| op2-s1 «Due portaerei, forse» | SBD Dauntless | 5 minuti | [op2-s1.md](giocabili/op2-s1.md) |
 | op3-g2 «Il cielo lasciato scoperto» | A6M Zero | 6 minuti | [op3-g2.md](giocabili/op3-g2.md) |
 | op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
@@ -212,6 +213,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op1-m4` per i bombardieri in quota contro una flotta amica, per chi insegue e deve tornare indietro e per il cannone di coda
    - `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento
    - `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento
+   - `op2-s1` per la ricognizione in cui si contano le navi una per una, e per il messaggio lasciato cadere sul ponte
    - `op2-m2` per tornare a guardare che cosa è stato colpito davvero: ciò che si riferisce decide quanti compagni attaccano
    - `op2-m3` per la picchiata su una nave che vira, anticipandola, e per i siluranti amici da difendere con le bombe ormai finite
    - `op2-m4` per aspettare i siluranti dove devono rallentare invece di inseguirli

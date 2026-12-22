@@ -106,3 +106,30 @@ func prova_chi_guarda_decide_dove_vanno_i_siluranti() -> void:
 			b.passo(fermo)
 			b.passo_n += 1
 		uguale(b.in_scena(&"siluria").size() + b.in_scena(&"silurib").size(), 6 if guarda else 3, "e i siluranti vanno dove dice chi ha guardato")
+
+
+## il rapporto arriva solo a chi va a vedere le navi e poi passa basso e lento sul ponte
+func prova_due_portaerei_forse() -> void:
+	_si_vince_e_si_perde(&"op2-s1")
+
+
+## sul ponte si passa bassi e piano: troppo veloci il foglio finisce in mare, e bisogna rifare il giro
+func prova_il_foglio_cade_solo_se_si_va_piano() -> void:
+	for veloce: bool in [true, false]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op2-s1").duplicate(true), 1)
+		var chi: PilotaFinto = PilotaMissione.per(&"op2-s1", 1)
+		chi.bravura = 0.6
+		var passati: bool = false
+		while not b.finita and b.secondi() < 430.0 and not passati:
+			b.eventi.clear()
+			var c: ComandiVolo = chi.decidi(b)
+			if veloce and b.storia.scattati.has(&"casa"):
+				c.manetta = 1.0
+				c.emergenza = true
+				c.freno = false
+			b.passo(c)
+			b.passo_n += 1
+			passati = b.storia.scattati.has(&"consegnato") or b.storia.scattati.has(&"troppo_veloce")
+		uguale(b.storia.scattati.has(&"troppo_veloce"), veloce, "a tutta manetta il foglio non si lancia")
+		uguale(b.storia.scattati.has(&"consegnato"), not veloce, "piano sì")

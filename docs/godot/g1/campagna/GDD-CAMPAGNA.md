@@ -107,7 +107,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Tornare indietro bassi, dopo la bomba, a guardare che cosa è stato colpito davvero: da quello che si riferisce dipende dove vanno i siluranti. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
 | m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
-| s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Scegliere a voce il rapporto giusto, portaerei o incrociatori, dopo averli guardati da vicino. |
+| s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Portare il rapporto a mano: passare bassi e lenti sul ponte della propria portaerei e farci cadere il foglio. |
 | s2 · L'occhio sopra la flotta | 7/5/1942 | Pattugliamento + intercettazione | F4F Wildcat | Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare. |
 | g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Tenere libero il ponte finché decollano gli ultimi tre, poi obbedire all'ordine e portarli via battendo le ali. |
 | g2 · La scorta del mattino | 8/5/1942 | Scorta + combattimento aereo | A6M Zero | Farsi inseguire: colpire una volta chi attacca gli aerosiluranti, tirarselo dietro, poi tornare subito dai propri. |
