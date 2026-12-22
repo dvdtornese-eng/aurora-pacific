@@ -8,6 +8,7 @@ const NODO: float = 0.5144              ## m/s
 const GUARDA: int = 30                  ## ogni quanti passi si riguarda da che parte arriva il pericolo
 const TIMONE_S: float = 7.0             ## secondi per portare il timone tutto da una parte
 const FRENA_VIRANDO: float = 0.3        ## quanta velocità costa una virata stretta
+const ACQUA_CHE_ENTRA: float = 0.0044   ## rad/s: un quarto di grado al secondo, quanto è svelta una nave ferita a inclinarsi [scelta di gioco]
 const DURA: Dictionary[StringName, float] = {&"di_lato": 130.0, &"di_prua": 110.0, &"esplosa": 32.0, &"sotto": 5.0}   ## s per sparire [scelta di gioco]
 
 
@@ -32,6 +33,8 @@ static func passo(b: Battaglia, n: Nave, dt: float) -> void:
 	n.vel = Vector3(Numeri.sen(n.rotta), 0.0, -Numeri.coseno(n.rotta)) * v
 	n.pos.x += n.vel.x * dt
 	n.pos.z += n.vel.z * dt
+	n.sbanda = move_toward(n.sbanda, n.sbanda_voluta, ACQUA_CHE_ENTRA * dt)
+	n.appruata = move_toward(n.appruata, n.appruata_voluta, ACQUA_CHE_ENTRA * dt)
 	posa(n, b.secondi(), b.mare_mosso)
 
 
@@ -69,24 +72,31 @@ static func _rotta(b: Battaglia, n: Nave) -> float:
 	return prua if absf(_giro(prua - n.rotta)) < absf(_giro(poppa - n.rotta)) else poppa
 
 
-## rollio, beccheggio e sussulto: più la nave è corta, più balla, fino a un tetto: senza, l'idrovolante di dieci metri (op7-m4) si
-## rovesciava e saltava di cinque metri. Lui l'onda lunga la segue: sale e scende poco rispetto al mare che si vede. In virata ci si inclina verso l'esterno
+## sotto i 44 m non balla di più: con il conto dei cacciatorpediniere un idrovolante di 10 m, col mare mosso, si rovesciava (110 / 10,3, al quadrato)
+const BALLA_MAX: float = 1.6
+
+
+## rollio, beccheggio e sussulto: più la nave è corta, più balla. In virata si inclina verso l'esterno
 static func posa(n: Nave, t: float, mosso: float) -> void:
-	var piccola: float = minf(110.0 / n.lunga(), 1.6)
+	var piccola: float = minf(110.0 / n.lunga(), BALLA_MAX)
 	var f: float = float(n.id % 17) * 0.7
 	var rollio: float = (Numeri.sen(t * 0.52 + f) + 0.5 * Numeri.sen(t * 0.83 + f * 2.0)) * 0.018 * piccola * piccola * mosso
 	var becco: float = (Numeri.sen(t * 0.71 + f * 1.7) + 0.4 * Numeri.sen(t * 0.44 + f)) * 0.0075 * piccola * mosso
-	n.pos.y = Numeri.sen(t * 0.6 + f * 1.3) * (0.45 * piccola if n.lunga() > 30.0 else 0.12) * mosso
+	n.pos.y = Numeri.sen(t * 0.6 + f * 1.3) * (0.45 * minf(piccola, 1.0) if n.lunga() > 30.0 else 0.12) * mosso     # i piccoli seguono l'onda lunga: salgono e scendono poco rispetto al mare che si vede
 	if n.classe == &"sommergibile":                  # immerso: le onde non lo muovono, e il periscopio va giù dritto
 		rollio = 0.0
 		becco = 0.0
 		n.pos.y = 0.0
-	rollio -= n.timone * minf(n.nodi / 28.0, 1.0) * (0.11 if n.lunga() < 150.0 else 0.06)
+	rollio += n.timone * minf(n.nodi / 28.0, 1.0) * (0.11 if n.lunga() < 150.0 else 0.06)      # timone a dritta: si alza la fiancata di dritta
+	# ferita ma a galla: l'acqua che ha dentro la tiene inclinata e più bassa
+	rollio -= n.sbanda
+	becco -= n.appruata
+	n.pos.y -= absf(n.appruata) * n.lunga() * 0.2 + absf(n.sbanda) * n.larga() * 0.25
 	if n.allagamento > 0.0:
 		var k: float = n.allagamento
 		n.pos.y -= k * k * (n.alta() + 0.12 * n.lunga())
 		match n.affonda_come:
-			&"di_lato": rollio += 1.25 * k
+			&"di_lato": rollio += 1.25 * k * (-1.0 if n.sbanda > 0.0 else 1.0)       # dalla parte dove pendeva già
 			&"di_prua": becco -= 0.42 * k
 			&"sotto": pass
 			_:

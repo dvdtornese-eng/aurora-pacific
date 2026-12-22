@@ -27,6 +27,8 @@ In cima a `godot/effetti/trailer/trailer.json`: `"protagonista": "f4u"`. Si camb
 scheda. Poi `--racconta` e le foto della ripresa 2. Se il modello ha il tettuccio opaco (niente punto `occhi` nella scheda) una ripresa prende i campi
 scritti in `se_opaco`: il primo piano del pilota diventa il muso visto da fuori, e torna da solo quando arriva il vetro.
 
+`"livree": { "1": "vf17-1" }`: l'aereo numero 1 (il capo formazione) porta quella livrea, gli altri quella di serie. Se si cambia protagonista si cambia anche questa.
+
 ## Come si scrive una ripresa
 - **Aerei**: `prua`, `vel`, `piega` (bancata) e `carico` (g) nel tempo, come farebbe un pilota; da lì vengono virata, muso e rollio
   (`volo_film.gd`). `segue` + `posto` + `ritardo` = gregario che respira, o cacciatore in coda. `passa` + `passa_a` = il punto e il secondo dell'incontro.

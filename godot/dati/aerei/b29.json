@@ -77,11 +77,11 @@
  "sagoma": {
   "misure": {"apertura": 43.04, "lunghezza": 30.5, "altezza": 8.21},
   "struttura": {
-   "robustezza": 3.8,
+   "robustezza": 4.4,
    "autosigillanti": true,
    "corazza_pilota": 12.0,
    "parabrezza": 20.0,
-   "corazza_motore": 4.0,
+   "corazza_motore": 0.0,
    "liquido": false,
    "g_rottura": 5.0,
    "piloti": 2,

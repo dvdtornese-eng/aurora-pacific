@@ -1,9 +1,9 @@
 class_name MusicaAudio
 extends RefCounted
-## La musica: calma, tensione, ingaggio e i due finali in un AudioStreamInteractive, che cambia brano alla battuta
-## dopo. Il silenzio (kill cam) non aspetta: sfuma subito. «coperta» = la radio di bordo suona e l'orchestra tace.
+## La musica della partita in un AudioStreamInteractive, che cambia brano alla battuta dopo. Quale ci vuole lo dice RegiaMusica. Il silenzio (kill cam) non aspetta: sfuma subito. «coperta» = la radio di bordo suona e l'orchestra tace.
 
-const STATI: Array[StringName] = [&"calma", &"tensione", &"ingaggio", &"vittoria", &"sconfitta"]
+const STATI: Array[StringName] = [&"calma", &"tensione", &"ingaggio", &"respiro", &"ripresa", &"ingaggio2", &"respiro2",
+		&"vittoria", &"sconfitta"]
 
 var flusso: AudioStreamInteractive = AudioStreamInteractive.new()
 var lettore: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -24,7 +24,7 @@ func _init(t: TabellaSuoni, padre: Node) -> void:
 		var s: AudioStreamOggVorbis = (load(t.grezza["cartella"] + r["file"] + ".ogg") as AudioStreamOggVorbis).duplicate()
 		s.loop = r["anello"]
 		s.bpm = r["bpm"]
-		s.bar_beats = 4
+		s.bar_beats = int(r.get("misura", 4))
 		s.beat_count = int(roundf(s.get_length() * s.bpm / 60.0)) if s.loop else 0
 		flusso.set_clip_name(i, STATI[i])
 		flusso.set_clip_stream(i, s)

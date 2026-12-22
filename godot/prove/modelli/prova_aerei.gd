@@ -363,7 +363,8 @@ func prova_carrello() -> void:
 		v.disegna(1.0, 0.03)
 		var su: float = _piu_basso(v, gambe)
 		var pancia: float = _piu_basso(v, v.find_children("Corpo", "MeshInstance3D", true, false))
-		verifica(su > pancia - 0.05, "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
+		# «ruote_fuori»: metri di ruota che anche l'aereo vero lascia fuori a carrello chiuso (C-47, B-17)
+		verifica(su > pancia - float(v.scheda.grezza.get("ruote_fuori", 0.05)), "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
 		(v.mezzo as Aereo).comandi.carrello = true
 		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
@@ -374,29 +375,6 @@ func prova_carrello() -> void:
 			continue
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
 		nota("%s: pancia a %.2f m, ruote a %.2f m" % [id, pancia, giu])
-		v.queue_free()
-
-
-## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
-func prova_carrello_chiuso_dentro_la_pianta() -> void:
-	for id: String in _tutti():
-		var v: VistaAereo = _monta(id, "mobile")
-		v.disegna(1.0, 0.03)
-		if not v.scheda.grezza.has("carrello"):
-			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
-			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
-			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
-			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
-				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
-				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
-				for i: int in range(0, facce.size(), 3):
-					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
-					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
-							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
-					if not dentro:
-						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
-			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
-			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
 		v.queue_free()
 
 
@@ -433,6 +411,28 @@ func prova_ruote_a_terra() -> void:
 			nota("%s: ruote a %.2f m, muso su %.3f rad" % [id, alto, assetto])
 			verifica(absf(float(suoi[0]) - alto - AFFONDA) < 0.08, "%s: a terra le ruote stanno %.2f m sotto, Rullaggio.TERRA dice %.2f" % [id, alto + AFFONDA, suoi[0]])
 			verifica(absf(float(suoi[1]) - assetto) < 0.03, "%s: da fermo il muso sta su di %.3f rad, Rullaggio.TERRA dice %.3f" % [id, assetto, suoi[1]])
+
+
+## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
+func prova_carrello_chiuso_dentro_la_pianta() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		v.disegna(1.0, 0.03)
+		if not v.scheda.grezza.has("carrello"):
+			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
+			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
+				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+				for i: int in range(0, facce.size(), 3):
+					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
+					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
+							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
+					if not dentro:
+						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
+			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
 		v.queue_free()
 
 
