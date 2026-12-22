@@ -36,6 +36,7 @@ var danni: DanniVisibili = DanniVisibili.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
+var _cielo: Node
 var _da_spegnere: Dictionary[int, float] = {}      ## id -> ora del mondo
 var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogni aereo visto: resta anche quando l'aereo non c'è più
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
@@ -91,7 +92,7 @@ func imposta_scena(s: ScenaVolo) -> void:
 	metti_viste(s.viste)
 	_isole = s.pezzi.get(&"isole")
 	chiazze.metti_oceano(s.pezzi.get(&"oceano"))
-	rovesci.cielo = s.pezzi.get(&"cielo")
+	_cielo = s.pezzi.get(&"cielo")
 	rovesci.nuvole = s.pezzi.get(&"nuvole")
 	if not Sessione.partita_iniziata.is_connected(_partita_iniziata):
 		Sessione.partita_iniziata.connect(_partita_iniziata)
@@ -205,7 +206,11 @@ func fotogramma(_delta: float) -> void:
 func _bagna() -> void:
 	var vista: VistaMezzo = viste.get(aerei.giocatore)
 	var in_cabina: bool = _scena != null and _scena.regia.vista == Regia.Vista.CABINA and vista != null and _scena.regia.soggetto == vista
-	var piove: float = smoothstep(1.35, 2.0, Mondo.livello)
+	if _cielo != null:
+		_cielo.set(&"in_cabina", in_cabina)       # lì l'acqua sta sul vetro: le righe del cielo passerebbero davanti al cruscotto
+	var piove: float = smoothstep(1.35, 2.0, Mondo.livello_qui())
+	if vista != null:
+		piove *= 1.0 - smoothstep(Pioggia.FINE_PIOGGIA.x, Pioggia.FINE_PIOGGIA.y, vista.mezzo.pos.y)      # sopra le nuvole non piove
 	if in_cabina and piove < 0.6 and rovesci.nuvole != null:
 		piove = maxf(piove, 0.6 * smoothstep(0.1, 0.5, rovesci.nuvole.call(&"densita", vista.mezzo.pos)))
 	vetro.fotogramma(vista, in_cabina, piove)

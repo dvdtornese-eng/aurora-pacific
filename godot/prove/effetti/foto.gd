@@ -54,7 +54,6 @@ func _ready() -> void:
 	_effetti.metti_viste(_viste)
 	_effetti.chiazze.metti_oceano(get_node_or_null(^"Oceano"))
 	_effetti._isole = _isole
-	_effetti.rovesci.cielo = get_node_or_null(^"Cielo")
 	_effetti.rovesci.nuvole = get_node_or_null(^"Nuvole")
 	if _opzioni.has("moto"):
 		await _prova_moto()
