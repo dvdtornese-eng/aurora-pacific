@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://mezzi/ordigni/razzo_127/razzo_127.glb" id="1"]
+[ext_resource type="PackedScene" path="res://mezzi/ordigni/razzo_127/razzo_127_lontano.glb" id="2"]
+
+[node name="razzo_127" type="Node3D"]
+
+[node name="Vicino" parent="." instance=ExtResource("1")]
+
+[node name="Lontano" parent="." instance=ExtResource("2")]

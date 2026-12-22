@@ -76,7 +76,7 @@ func cataloga() -> void:
 	targa_figura(6.0, 0.5)
 	cifre(18, "0123456789:")
 	cifre(CORPO_DISTANZA, "0123456789 .KM")
-	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
+	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TRANSPORTS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
 		parola_pronta(c, _massimo() + 2.0)
 	parola_pronta("AMMO", 10000.0)
 	for stato: int in [-1, 0, 1]:

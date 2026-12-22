@@ -19,6 +19,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op10-g2 «Fino alle dieci» | A6M Zero | 6 minuti | [op10-g2.md](giocabili/op10-g2.md) |
 | op10-m1 «La spiaggia nera» | F4U Corsair | 4.3 minuti | [op10-m1.md](giocabili/op10-m1.md) |
 | op10-m2 «La prima rotta lunga» | P-51D Mustang | 4.9 minuti | [op10-m2.md](giocabili/op10-m2.md) |
+| op10-m3 «L'ultima uscita della Yamato» | TBF Avenger | 4.5 minuti | [op10-m3.md](giocabili/op10-m3.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op10-s1 «Uomini in mare» | F6F Hellcat | 4.2 minuti | [op10-s1.md](giocabili/op10-s1.md) |
 | op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
@@ -49,10 +50,12 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-g1 «L'inganno dei quadrimotori» | A6M Zero | 4.5 minuti | [op5-g1.md](giocabili/op5-g1.md) |
 | op5-g2 «Scorta su Port Moresby» | A6M Zero | 4.2 minuti | [op5-g2.md](giocabili/op5-g2.md) |
 | op5-m1 «Fulmini sopra Buna» | P-38 Lightning | 4.5 minuti | [op5-m1.md](giocabili/op5-m1.md) |
+| op5-m2 «Il ponte di Wau» | P-38 Lightning | 4.5 minuti | [op5-m2.md](giocabili/op5-m2.md) |
 | op5-m3 «Il Mare di Bismarck» | B-25 Mitchell | 3.5 minuti | [op5-m3.md](giocabili/op5-m3.md) |
 | op5-m4 «Pioggia di paracadute su Wewak» | B-25 Mitchell | 3 minuti | [op5-m4.md](giocabili/op5-m4.md) |
 | op5-s1 «Allarme su Port Moresby» | P-38 Lightning | 3 minuti | [op5-s1.md](giocabili/op5-s1.md) |
 | op5-s2 «Gli occhi su Wewak» | P-38 Lightning | 3.5 minuti | [op5-s2.md](giocabili/op5-s2.md) |
+| op6-g1 «Operazione I» | A6M Zero | 5 minuti | [op6-g1.md](giocabili/op6-g1.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m1 «Il giorno di San Valentino» | F4U Corsair | 3.4 minuti | [op6-m1.md](giocabili/op6-m1.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 3.6 minuti | [op6-m2.md](giocabili/op6-m2.md) |
@@ -66,6 +69,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op7-m2 «Caccia nel buio» | F6F Hellcat | 4.25 minuti | [op7-m2.md](giocabili/op7-m2.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
 | op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
+| op7-s1 «La foto di Kwajalein» | TBF Avenger | 3.5 minuti | [op7-s1.md](giocabili/op7-s1.md) |
 | op7-s2 «Bombe al buio» | TBF Avenger | 3.75 minuti | [op7-s2.md](giocabili/op7-s2.md) |
 | op8-g1 «La prima ondata» | A6M Zero | 5 minuti | [op8-g1.md](giocabili/op8-g1.md) |
 | op8-g2 «Ultima luce sulla Hiyo» | A6M Zero | 5.5 minuti | [op8-g2.md](giocabili/op8-g2.md) |
@@ -74,6 +78,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op8-m3 «Dove sono le portaerei» | F6F Hellcat | 4.5 minuti | [op8-m3.md](giocabili/op8-m3.md) |
 | op8-m4 «Accendete le luci» | TBF Avenger | 5 minuti | [op8-m4.md](giocabili/op8-m4.md) |
 | op8-s1 «Catapultati su Saipan» | P-47D Thunderbolt | 5.5 minuti | [op8-s1.md](giocabili/op8-s1.md) |
+| op8-s2 «Le piste di Tinian» | P-47D Thunderbolt | 3.5 minuti | [op8-s2.md](giocabili/op8-s2.md) |
 | op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
@@ -141,6 +146,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 - `segna` è un elenco di nomi: gruppi, navi, bersagli a terra o `punti`. `*nave` è la nave nemica più vicina, `*terra` tutto ciò che il nemico ha a terra. Se `segna` manca, si segnano i gruppi delle condizioni `attivi`, `abbattuti` e `vivi … al_massimo` di `riesce`.
 - Una voce può essere `{ "cosa": "ford" }` con: `dopo` e `fino` (da quando e fino a quale innesco), `attesa_s` (quanti secondi dopo `dopo`: per lasciar cercare da soli e poi aiutare), `col_carico` (solo finché c'è qualcosa da sganciare; con un `dopo` è l'ordine di sganciare: fino a lì il mirino di caduta resta spento, e col siluro parla solo delle navi segnate), `casa` (il riquadro in alto scrive BASE e non TARGET; se bisogna scendere su una pista va sul sentiero di discesa, qualche centinaio di metri prima, non a metà pista: chi lo segue a dito tiene il BOOST fin quasi sul segno, e col BOOST l'aereo non scende da solo), `nascosto` (segna il posto di un gruppo con `visto_come` prima che lo si riconosca).
 - Un mezzo ha due frecce ambra sopra, un posto un anello con la distanza; fuori vista, una freccia al bordo. Mai più di due frecce ambra.
+- `conta` (dal formato 22) è un elenco di gruppi: il riquadro in alto dice quanti ne restano vivi, invece di contare chi è segnato. Serve nelle scorte, dove i segni stanno su chi attacca e chi gioca deve sapere quanti trasporti gli restano (op5-m2).
 - Se non c'è davvero niente da indicare (un gesto, come mettere fuori le ruote): `"segna": []` e `"senza_segno": "il motivo"`. Mai per l'obiettivo principale.
 - Se si vince **allontanandosi** da un posto (condizione `distanza` del giocatore con `sopra_m`), quel posto non deve restare segnato e `poi` indica la strada di casa. Il 22/12 in op1-m3 e op3-m3 il segno restava sul bersaglio: chi giocava gli girava intorno finché lo abbattevano. Il controllo lo rifiuta.
 - Un indovinello resta un indovinello: si segnano tutte le risposte possibili (`op3-s2`, le due navi), non quella giusta.
@@ -217,7 +223,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
 | `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
-| `sbanda` | `nave` nave, `gradi?` numero, `prua_gradi?` numero | una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 25), «prua_gradi» la prua che scende (fino a 6). Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è | op9-m2 |
+| `sbanda` | `nave` nave, `gradi?` numero, `prua_gradi?` numero, `subito?` si_no | una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 35), «prua_gradi» la prua che scende (fino a 6). Con «subito» ci sta già: è la nave che comincia la scena ferita. Se poi affonda, si corica da quella parte. Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è | op9-m2 |
 | `cannoneggia` | `nave` nave, `stato` fuoco o ferma, `contro?` nave, `ogni_s?` numero, `errore_m?` numero, `in_aria?` si_no | i cannoni di bordo di una nave sparano su un'altra: la vampa sulla torre e, dopo il volo delle granate, una fila di colonne d'acqua attorno al bersaglio; quelle delle navi giapponesi sono colorate, ogni nave la sua tinta. «ogni_s» è il tempo fra due salve, «errore_m» quanto lontano dallo scafo può cadere la rosa, «in_aria» = sparavano già, le prime granate cadono subito. Da sola non fa danno: un colpo a segno lo dà «colpisci». «ferma» = tacciono | op9-m4 |
 | `illumina` | `elenco` navi, `stato` accese o spente | di notte quelle navi accendono le luci del ponte e un proiettore verso il cielo, così chi torna le ritrova. È solo ciò che si vede | op9-m4 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
@@ -246,6 +252,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `guida` | `chi` gruppo, `punti` rotta, `davanti_m` numero | mai: fa strada lungo i punti, sempre davanti a chi lo segue; se quello resta indietro rallenta e gira, senza mai lasciarlo | op3-m2 |
 | `naviga` | `schiva_m` numero, `rotta?` numero | mai. Solo per le navi: tiene rotta e nodi (con «rotta» ne prende una nuova, e ci arriva con il suo timone: dal formato 6); se un silurante, un picchiatore o un siluro nemico arriva sotto quella distanza vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta. 0 = non schiva | op3-m2 |
 | `mitraglia` | `bersagli` bersagli, `rotta` numero, `giro` destra o sinistra, `quota_m` numero, `ogni_s` numero | mai. In fila indiana, uno per volta: una raffica sul primo bersaglio ancora in piedi, volando su quella rotta a quella quota sul terreno, poi il giro del campo sempre dalla stessa parte e si ricomincia; «ogni_s» è quanto ci mette un aereo a fare il giro. Non attacca gli aerei: chi viene inseguito stringe la virata, sempre dalla parte del giro | op1-m1 |
+| `atterra` | `pista` ponte_o_pista, `punti` rotta, `posto` posto | quando è fermo al suo posto. Per un aereo solo: segue i punti alla sua velocità, dall'ultimo scende dritto sull'asse della pista (o del ponte), mette fuori il carrello a due chilometri, posa le ruote e rulla fino al «posto»: metri oltre il centro della pista nel verso in cui atterra, metri a destra. Nel finale non schiva nessuno: è il momento in cui va coperto. Quando tocca c'è l'evento TOCCO con «chi» il gruppo | op5-m2 |
 | `pattuglia` | `centro` luogo, `raggio_m` numero, `ingaggia_m` numero | mai: gira in tondo e attacca chi entra in quella distanza | op3-m2 |
 
 <!-- fine:compiti -->
@@ -312,6 +319,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op5-m3` per le bombe che rimbalzano sull'acqua, per far tacere la contraerea a mitragliate prima di sganciare, per una nave colpita che ne sperona un'altra, e per una seconda strada a chi ha finito le bombe (la nave carica di benzina, con `esplode`)
    - `op7-s2` per un bersaglio da riconoscere al buio: l'isolotto è un `bersaglio` di tipo `fumogeno` messo su una secca vera della mappa e segnato come le navi, un'eco per volta (due insieme si tradiscono: il segno piccolo di una nave ha la forma di una barca); il segno si spegne quando la bomba parte e torna dopo 9 secondi, così sul telefono non se ne sganciano due sulla stessa nave, con la minimappa spenta perché mostrerebbe solo le navi e rispenta dopo ogni `ripresa`; le navi ferme stanno in asse con chi arriva, perché di traverso una bomba sganciata in piano le scavalca
    - `op7-m2` per una caccia di notte senza segni: i gruppi `visto_come: niente` si svelano con `osservato` (il gioco disegna da sé le fiammelle degli scarichi), un indizio `segna` con `nascosto` arriva solo a chi tarda, le luci galleggianti sono bersagli `fumogeno` accesi da `colpisci`, e alla fine due aerei `ignoto` dietro un compagno: uno è amico e si distingue guardandolo da vicino. Una difesa si perde quando tutti hanno lanciato (`SGANCIO` del gruppo intero), non quando la nave è già stata presa: l'attesa del siluro in corsa dura quasi un minuto
+   - `op7-s1` per una foto dal fianco: `punta` con `lato` e due soglie (`oltre_gradi`, `entro_gradi`) vuole l'isola fuori dal finestrino e non davanti al muso, quattro punti in fila attorno a un posto, un consiglio per ogni sbaglio (muso addosso, lato sbagliato, troppo basso), e una quinta foto facoltativa che nasce dopo la ripresa, da vicino, mentre entrano i caccia alle spalle
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
@@ -379,6 +387,16 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 **Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. La catapulta c'è solo dal formato 14: nel 1942 i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco conosce l'atterraggio (`a_terra`) ma non il `sentiero`, che è sempre falso: i suoi inneschi vanno in `solo_vero`.
 
 **A secco.** Il giocatore finto ha il passo `apponta` (`nave`, `errori: [[da_m, a_m, 'alto'], …]` = che cosa gli dicono le palette e dove, `manca` = quante volte tocca senza cavo, `ruote_a_m` = quando si ricorda del carrello): fa scattare `sentiero`, `a_terra`, `TOCCO` e `AGGANCIO`. Nel motore vero il copione del pilota di prova usa `atterra` con `su` la portaerei.
+
+### Chi atterra da solo (formato 22)
+
+Il compito `atterra` porta giù un aereo della simulazione su una pista della mappa, senza nessuno ai comandi: `{ "tipo": "atterra", "pista": "wau", "punti": [[2524, 400, -1659]], "posto": [330, 0] }`.
+
+- `punti`: la strada fino al finale. L'ultimo sta sull'asse della pista, almeno 1.200 metri fuori dal capo da cui si arriva: è il verso d'atterraggio. `posto`: dove si ferma, metri lungo la pista dal centro e metri di lato; aerei che scendono uno dopo l'altro vogliono posti diversi.
+- Un aereo per gruppo. Il tocco è l'evento `TOCCO` con `chi` quel gruppo; in una missione d'aria non serve altro (la condizione «a_terra» vuole il giocatore che scende). Nella prova a secco il finale conta lento, a 0,72 volte la velocità del gruppo.
+- La pista può salire: `pendenza` in `dati/mappe/<id>.json` sono i metri che si salgono per ogni metro nel senso di `direzione` (Wau: 0,085, in salita verso sud-ovest). In salita ci si ferma prima.
+- Un aereo nuovo che deve toccare terra vuole la sua riga in `Rullaggio.TERRA` (quanto stanno sotto le ruote, assetto da fermo): la misura e la pretende `prove/modelli/prova_aerei.gd`. Senza, il C-47 affondava nella pista fino ai motori.
+- Chi va scortato fino a terra non si difende: chi lo attacca lo abbatte l'innesco (`abbatti`, dopo tanti secondi da quando gli è addosso), così il tempo che chi gioca ha per arrivare è scritto nella missione e non dipende dalla mira di nessuno.
 
 ## 13. Combattere in squadra
 

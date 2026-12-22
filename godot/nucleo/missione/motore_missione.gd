@@ -463,6 +463,9 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			var ferita: Nave = b.per_nave[StringName(a["nave"])]
 			ferita.sbanda_voluta = deg_to_rad(a.get("gradi", rad_to_deg(ferita.sbanda_voluta)))
 			ferita.appruata_voluta = deg_to_rad(a.get("prua_gradi", rad_to_deg(ferita.appruata_voluta)))
+			if a.get("subito", false):
+				ferita.sbanda = ferita.sbanda_voluta
+				ferita.appruata = ferita.appruata_voluta
 		"cannoneggia":
 			var contro: Nave = b.per_nave[StringName(a["contro"])] if a["stato"] == "fuoco" else null
 			Cannoni.ordina(b.per_nave[StringName(a["nave"])], contro, float(a.get("ogni_s", 20.0)), float(a.get("errore_m", 150.0)), _t, b.caso, a.get("in_aria", false))

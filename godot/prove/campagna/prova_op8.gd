@@ -171,3 +171,26 @@ func prova_op8_m4_quello_non_e_un_ponte() -> void:
 		uguale(b.storia.scattati.has(&"non_un_ponte"), caso[1], "op8-m4: basso su «%s»" % caso[0])
 		verifica(b.per_nave[&"belleau"].illuminata, "op8-m4: la flotta è accesa")
 		verifica(not b.per_nave[&"hiyo"].illuminata, "op8-m4: e quella giapponese no")
+
+
+## op8-s2: due crateri ai lati di quello del capo; gli Zero mollano il Quattro se li si insegue, e la batteria nascosta va cercata
+func prova_op8_s2_le_piste_di_tinian() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op8-s2")
+	verifica(b.storia.scattati.has(&"tagliata") and not b.storia.scattati.has(&"vado_io"), "op8-s2: la pista la spezza chi gioca")
+	verifica(b.storia.scattati.get("in_volo", 999.0) < 90.0, "op8-s2: gli Zero si staccano entro un minuto e mezzo")
+	verifica(b.storia.scattati.has(&"molla") and not b.storia.scattati.has(&"preso_quattro"), "op8-s2: gli Zero mollano il Quattro")
+	verifica(b.storia.scattati.has(&"muta") and not b.storia.scattati.has(&"faccio_io"), "op8-s2: la batteria nascosta tace")
+
+
+## op8-s2: chi butta le bombe nella canna da zucchero non perde: il Quattro finisce il lavoro, e le stelle calano
+func prova_op8_s2_chi_sbaglia_le_bombe_non_perde() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-s2"), 1)
+	while not b.finita and not b.storia.scattati.has(&"tagliata") and b.secondi() < 160.0:
+		var c: ComandiVolo = ComandiVolo.new()
+		c.sgancio = b.passo_n % 120 == 60 and b.secondi() < 10.0
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"vado_io"), "op8-s2: il Quattro si offre")
+	verifica(b.storia.scattati.has(&"tagliata"), "op8-s2: e la pista è spezzata lo stesso")

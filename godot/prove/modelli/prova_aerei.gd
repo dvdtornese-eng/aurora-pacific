@@ -410,6 +410,28 @@ func prova_portelli_a_filo() -> void:
 				peggio = maxf(peggio, bassa - p.y if bassa != INF else 0.0)
 			nota("%s: %s sporge al più di %.2f m" % [id, n.name, peggio])
 			verifica(peggio < 0.06, "%s: chiuso, %s pende %.2f m sotto la pelle" % [id, n.name, peggio])
+
+
+## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
+func prova_carrello_chiuso_dentro_la_pianta() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		v.disegna(1.0, 0.03)
+		if not v.scheda.grezza.has("carrello"):
+			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
+			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
+				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+				for i: int in range(0, facce.size(), 3):
+					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
+					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
+							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
+					if not dentro:
+						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
+			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
 		v.queue_free()
 
 
@@ -418,7 +440,9 @@ func prova_portelli_a_filo() -> void:
 func prova_ruote_a_terra() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
-		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or v.scheda.grezza.has("carrello"):
+		# il C-47 spiega il suo carrello nella scheda perché da chiuso sporge a metà (`ruote_fuori`): a terra ci va lo stesso, e senza i
+		# suoi numeri a Wau affondava nella pista fino ai motori (op5-m2). Restano fuori i galleggianti del PBY
+		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or (v.scheda.grezza.has("carrello") and not v.scheda.grezza.has("ruote_fuori")):
 			v.queue_free()
 			continue
 		(v.mezzo as Aereo).comandi.carrello = true
@@ -715,6 +739,12 @@ func prova_ritocchi_applicati() -> void:
 				for c: Color in qui:
 					storti += 1 if Vector2(c.r - 0.5, c.g - 0.5).length() > 0.1 else 0
 				verifica(storti <= qui.size() / 50, "%s: ammaccatura sulla pelle in %s, %d punti su %d" % [id, voce["scatola"], storti, qui.size()])
+			elif voce.has("al_posto_di"):
+				var prima: Color = Color.html(voce["al_posto_di"])
+				var rimasti: int = 0
+				for c: Color in qui:
+					rimasti += 1 if maxf(absf(c.r - prima.r), maxf(absf(c.g - prima.g), absf(c.b - prima.b))) < 0.08 else 0
+				verifica(rimasti <= qui.size() / 20, "%s: %d punti su %d di %s hanno ancora il colore %s" % [id, rimasti, qui.size(), voce["nodi"], voce["al_posto_di"]])
 			elif voce["fai"] == "vernicia":
 				var dato: Color = Color.html(voce["colore"])
 				var visto: Color = _medio(qui)
@@ -780,7 +810,7 @@ func _colori_in(id: String, img: Image, voce: Dictionary, da: Vector3) -> Array[
 	var stringe: Dictionary = voce.get("affusola", {})
 	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
 	for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
-		if (n as MeshInstance3D).mesh.surface_get_material(0).resource_name != "vernice":
+		if (n as MeshInstance3D).mesh.surface_get_material(0).resource_name != "vernice" or (voce.has("nodi") and String(n.name).get_slice("_", 0) not in voce["nodi"]):
 			continue
 		var a: Array = (n as MeshInstance3D).mesh.surface_get_arrays(0)
 		var qui: Vector3 = (n as Node3D).position                  # solo spostato, non girato: come fa ritocca.py
