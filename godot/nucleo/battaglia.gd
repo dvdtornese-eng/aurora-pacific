@@ -46,6 +46,7 @@ var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
 var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
+var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi gioca, e qualcuno gli taglia la strada
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
@@ -104,6 +105,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	_dati = dati_missione if dati_missione.has("giocatore") else VoloLibero.dati(dati_missione)
 	seme = seme_partita
 	caso = Caso.new(seme_partita)
+	mischia = Mischia.new(seme_partita)
 	armi = Armi.new()
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
@@ -489,6 +491,7 @@ func passo(c: ComandiVolo) -> void:
 	_comandi(c)
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()
+	mischia.passo(self)
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
 		Gesti.muovi(g, secondi())

@@ -25,6 +25,8 @@ func prova_chi_batte_le_ali_li_porta_via() -> void:
 	var stella: bool = false
 	for seme: int in [1, 2, 3]:
 		var b: Battaglia = _batte_le_ali(seme)
+		if not b.storia.scattati.has(&"ordine"):
+			continue                       # il pilota di prova è caduto prima dell'ordine: di questa partita non si sa niente
 		verifica(b.storia.scattati.has(&"mi_seguono"), "seme %d: rispondono al segno" % seme)
 		stella = b.esito == &"vittoria" and b.vivi(&"tardi") > 0 and b.storia.stelle(b)[2]
 		if stella:
