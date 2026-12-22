@@ -283,7 +283,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome };
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : ''}`);
+    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.anticipo ? '?anticipo=1' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -315,6 +315,18 @@ async function tappa(motore, server, quale, nome, dove) {
         await pagina.valuta(() => { window.__spia.guarda = true; });
         await pausa(8000);
         for (const x of await pagina.valuta(() => window.__spia.chi || [])) console.log(`       ${String(Math.round(x.triangoli)).padStart(8)} triangoli, ${x.chiamate} chiamate, fino a ${x.copie} copie, tela ${x.dove}: ${x.nomi}`);
+      }
+      if (op.anticipo) {   // la seconda apertura, coi programmi della scheda grafica ricordati dalla prima (strumenti/web/programmi.js)
+        const conto = () => pagina.valuta(() => JSON.stringify(window.auroraProgrammi || {}));
+        console.log(`       ${nome}: prima apertura, programmi ${await conto()}`);
+        const da = secondi();
+        await pagina.vai(`http://127.0.0.1:${server.address().port}/?anticipo=1`);
+        const menu = await scena('menu') - da, al_menu2 = await compila();
+        await foto('ritorno');
+        const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
+        esito.ritorno = { menu_s: menu, briefing_s: briefing, compila_ms: [al_menu2, await compila() - al_menu2] };
+        console.log(`       ${nome}: seconda apertura, menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorno.compila_ms.join(' + ')} ms, programmi ${await conto()}`);
+        for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       }
       console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
