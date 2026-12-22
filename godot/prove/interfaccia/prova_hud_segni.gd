@@ -343,6 +343,24 @@ func prova_niente_segni_sotto_i_pulsanti() -> void:
 		b.smonta()
 
 
+## Una freccia sotto il pollice che tiene la leva non la vede nessuno (foto di op2-m2, op2-m3 e op2-s1, 22/12)
+func prova_niente_frecce_sotto_il_pollice() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "ipad-in-piedi", "ipad-di-lato"]:
+		if not Banco.FORMATI.has(formato):
+			continue
+		var b: Banco = Banco.new(radice, formato, Tappeto.new())
+		b.passi(2)
+		var segni: Node = b.hud.segni
+		for centro: Vector2 in [Vector2(0.15, 0.72), Vector2(0.22, 0.6), Vector2(0.28, 0.8)]:
+			segni.pollice = Rect2(segni.dim() * centro, Vector2.ZERO).grow(64.0)
+			var sotto: int = 0
+			for i: int in 72:
+				sotto += int(segni._sul_bordo(TAU * i / 72.0, b.hud.area).distance_to(segni.pollice.get_center()) < 64.0)
+			uguale(sotto, 0, "%s, pollice in %s: frecce sotto il pollice" % [formato, centro])
+		segni.pollice = Rect2()
+		b.smonta()
+
+
 ## in volo l'immagine dell'HUD non si rifà, i pulsanti fermi non si ridisegnano e nessun pezzo si disegna due volte
 func prova_immagine_fatta_una_volta_e_pochi_ridisegni() -> void:
 	var b: Banco = _schieramento("iphone-di-lato")
