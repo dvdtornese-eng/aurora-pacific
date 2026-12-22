@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://strumenti/interfaccia/audio/misura.gd" id="1"]
+
+[node name="Misura" type="Node"]
+script = ExtResource("1")

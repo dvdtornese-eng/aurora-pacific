@@ -18,25 +18,29 @@ BUNDLE=it.tornil.aurorapacific3d.casa; [ $PROVA = si ] && BUNDLE=$BUNDLE.prova
 
 [ "$(uname -s)" = Darwin ] || { echo "Questo comando va lanciato sul Mac." >&2; exit 2; }
 xcodebuild -version | head -1
-TEAM="${TEAM:-$(defaults export com.apple.dt.Xcode - 2>/dev/null | python3 -c '
+# (il bash del Mac è vecchio: niente virgolette e programmi dentro $( … ), stanno in due variabili)
+read -r -d '' LEGGI_TEAM <<'P' || true
 import plistlib, sys
 d = plistlib.load(sys.stdin.buffer)
 squadre = [t for k in ("IDEProvisioningTeamByIdentifier", "IDEProvisioningTeams") for v in (d.get(k) or {}).values() for t in (v if isinstance(v, list) else [v])]
 squadre.sort(key=lambda t: not t.get("isFreeProvisioningTeam"))
-print(squadre[0]["teamID"] if squadre else "")' 2>/dev/null || true)}"
-if [ -z "$TEAM" ]; then
-  echo "Manca l'account Apple in Xcode. Apri Xcode › Settings › Apple Accounts, premi + e accedi con il tuo account (gratuito)." >&2
-  open -a Xcode || true; exit 2
-fi
-LISTA="$(mktemp)"; xcrun devicectl list devices --json-output "$LISTA" > /dev/null
-read -r UDID TIPO < <(python3 - "$LISTA" <<'P'
+print(squadre[0]["teamID"] if squadre else "")
+P
+read -r -d '' LEGGI_TELEFONI <<'P' || true
 import json, sys
 v = [d for d in json.load(open(sys.argv[1]))["result"]["devices"]
      if d["hardwareProperties"].get("platform") in ("iOS", "iPadOS") and d["hardwareProperties"].get("reality") == "physical"
      and d["connectionProperties"].get("tunnelState") != "unavailable"]
 print(v[0]["hardwareProperties"]["udid"], v[0]["hardwareProperties"]["deviceType"]) if v else print("- -")
 P
-); rm -f "$LISTA"
+if [ -z "${TEAM:-}" ]; then TEAM="$(defaults export com.apple.dt.Xcode - 2>/dev/null | python3 -c "$LEGGI_TEAM" 2>/dev/null || true)"; fi
+if [ -z "$TEAM" ]; then
+  echo "Manca l'account Apple in Xcode. Apri Xcode › Settings › Apple Accounts, premi + e accedi con il tuo account (gratuito)." >&2
+  open -a Xcode || true; exit 2
+fi
+LISTA="$(mktemp)"; xcrun devicectl list devices --json-output "$LISTA" > /dev/null
+TELEFONO="$(python3 -c "$LEGGI_TELEFONI" "$LISTA")"; rm -f "$LISTA"
+UDID="${TELEFONO% *}"; TIPO="${TELEFONO#* }"
 [ "$UDID" != - ] || { echo "Nessun iPhone o iPad collegato. Collegalo col cavo, sbloccalo e tocca «Autorizza»." >&2; exit 2; }
 echo "Dispositivo: $TIPO"
 

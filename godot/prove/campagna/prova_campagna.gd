@@ -93,6 +93,7 @@ func prova_apertura_finisce_dove_comincia_il_gioco() -> void:
 func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op3-m1", [&"f4f", &"f4f", &"b5n", &"a6m", &"f4f"], 27)
 	_soggetti(&"op3-m2", [&"tbf", &"tbf", &"hiryu", &"a6m", &"tbf"], 23)
+	_soggetti(&"op1-m1", [&"d3a", &"p40", &"p40", &"d3a", &"p40"], 14)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
 	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
@@ -125,6 +126,20 @@ func _in_scena(m: Dictionary) -> PartitaFinta:
 		nave.tipo = StringName(n["tipo"])
 		p.navi.append(nave)
 	return p
+
+
+## op1-m1: si comincia a pochi metri da terra, lenti, con il capo che decolla nel verso opposto e gli attaccanti di fronte
+func prova_partenze_del_decollo() -> void:
+	var m: Dictionary = Campagna.missione(&"op1-m1")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var primo: Vector3 = Campagna.partenza(m, &"giro")
+	var terra: float = m["ambiente"]["suolo_m"]
+	verifica(io.y - terra > 3.0 and io.y - terra < 15.0, "il giocatore si è appena staccato da terra")
+	verifica(float(m["giocatore"]["velocita"]) < 55.0, "è ancora lento")
+	verifica(avanti.dot(Campagna.verso(Campagna.rotta(m, &"capo"))) < -0.99, "il capo decolla nel verso opposto")
+	verifica((primo - io).slide(Vector3.UP).normalized().dot(avanti) > 0.97, "gli attaccanti arrivano di fronte")
+	verifica(avanti.dot(Campagna.verso(Campagna.rotta(m, &"giro"))) < -0.99, "e volano contro di lui")
 
 
 ## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti

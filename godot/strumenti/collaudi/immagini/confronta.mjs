@@ -1,7 +1,7 @@
 // Controllo delle regressioni visive: le foto di un giro (uscite/) contro quelle approvate (riferimenti/).
 //
 //   node confronta.mjs --uscite <cartella> --riferimenti <cartella> [--approva] [--nuove-vietate]
-//                      [--solo progetto/piattaforma/formato] [--rapporto <cartella>] [--soglie <file>]
+//                      [--solo progetto/piattaforma/formato,…] [--rapporto <cartella>] [--soglie <file>]
 //
 // Codici di uscita: 0 tutto bene, 1 difetti trovati, 2 non ha potuto lavorare.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
@@ -263,8 +263,9 @@ export function confronta({ uscite, riferimenti, approva = false, nuoveVietate =
   if (!uscite || !riferimenti) throw new Error('Servono --uscite e --riferimenti');
   if (!existsSync(uscite) || !statSync(uscite).isDirectory()) throw new Error(`La cartella delle uscite non esiste: ${uscite}`);
   const s = caricaSoglie(soglie);
-  const filtro = solo.split('/').filter(Boolean);
-  const scelto = (t) => filtro.every((v, i) => v === t[i]);
+  // «solo» può essere un elenco con virgole; * vale per qualunque nome
+  const filtri = solo.split(',').filter(Boolean).map((f) => f.split('/').filter(Boolean));
+  const scelto = (t) => !filtri.length || filtri.some((f) => f.every((v, i) => v === '*' || v === t[i]));
 
   const foto = [];
   const problemi = []; // { testo, grave }: grave = non si è potuto lavorare

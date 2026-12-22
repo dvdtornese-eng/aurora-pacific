@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 2,
+ "versione": 3,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -19,6 +19,7 @@
   "non": { "dal": "op3-m2", "campi": { "di": "condizione" }, "vera_se": "quella dentro è falsa" },
   "fase": { "dal": "atto1", "campi": { "id": "testo" }, "vera_se": "la missione è in quella fase" },
   "quota": { "dal": "op3-m2", "campi": { "chi": "gruppo", "sotto_m?": "numero", "sopra_m?": "numero" }, "vera_se": "la quota del più basso (sotto) o del più alto (sopra) rispetta la soglia" },
+  "velocita": { "dal": "op1-m1", "campi": { "chi": "gruppo", "almeno?": "numero", "al_massimo?": "numero" }, "vera_se": "la velocità in metri al secondo del più lento (almeno) o del più veloce (al massimo) rispetta la soglia" },
   "inseguito": { "dal": "atto1", "campi": { "chi": "gruppo", "da": "gruppi", "entro_m": "numero", "secondi": "numero" }, "vera_se": "uno di loro gli sta in coda, entro 30 gradi, da tanti secondi di fila" },
   "osservato": { "dal": "atto1", "campi": { "cosa": "luogo", "entro_m": "numero", "secondi": "numero" }, "vera_se": "il giocatore lo ha tenuto in vista e a quella distanza per tanti secondi in tutto: è la ricognizione" },
   "punta": { "dal": "op3-m2", "campi": { "chi": "gruppo", "verso": "luogo", "entro_gradi?": "numero", "oltre_gradi?": "numero", "lato?": ["sinistra", "destra"] }, "vera_se": "l'angolo sul piano fra dove sta andando e quel posto rispetta la soglia; con «lato» conta solo se il posto è da quella parte. È la voce che dice «vieni a destra»" },
@@ -50,6 +51,7 @@
   "silura": { "dal": "op3-m2", "campi": { "bersagli": "bersagli", "aerei_per_bersaglio": "numero", "separa_a_m": "numero", "uscita": "punto" }, "finisce": "allo sgancio, poi va all'uscita rasente al mare. Scende a pelo d'acqua prima di separarsi" },
   "guida": { "dal": "op3-m2", "campi": { "chi": "gruppo", "punti": "rotta", "davanti_m": "numero" }, "finisce": "mai: fa strada lungo i punti, sempre davanti a chi lo segue; se quello resta indietro rallenta e gira, senza mai lasciarlo" },
   "naviga": { "dal": "op3-m2", "campi": { "schiva_m": "numero" }, "finisce": "mai. Solo per le navi: tiene rotta e nodi; se un silurante, un picchiatore o un siluro nemico arriva sotto quella distanza vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta. 0 = non schiva" },
+  "mitraglia": { "dal": "op1-m1", "campi": { "bersagli": "bersagli", "rotta": "numero", "giro": ["destra", "sinistra"], "quota_m": "numero", "ogni_s": "numero" }, "finisce": "mai. In fila indiana, uno per volta: una raffica sul primo bersaglio ancora in piedi, volando su quella rotta a quella quota sul terreno, poi il giro del campo sempre dalla stessa parte e si ricomincia; «ogni_s» è quanto ci mette un aereo a fare il giro. Non attacca gli aerei: chi viene inseguito stringe la virata, sempre dalla parte del giro" },
   "pattuglia": { "dal": "op3-m2", "campi": { "centro": "luogo", "raggio_m": "numero", "ingaggia_m": "numero" }, "finisce": "mai: gira in tondo e attacca chi entra in quella distanza" }
  }
 }

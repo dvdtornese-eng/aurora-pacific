@@ -97,13 +97,18 @@ La nostra cottura dà passaggi morbidi senza componenti aggiunti. Non è stato a
 
 **Radio di «Sei Avenger da Midway».** Briefing e 44 battute (`op3-m2_…`): capo dei siluranti am_michael (è il volto del briefing), il Sei am_fenrir (i suggerimenti
 che si ripetono sono un poco più lenti), mitragliere am_puck, controllo am_onyx. Il mitragliere (`Battuta.chi == &"mitragliere"`) parla all'interfono: voce vicina,
-vento, niente filtro radio. Il debriefing recitato non c'è: in quella missione il capo cade, e serve un altro volto.
+vento, niente filtro radio. Il debriefing (`op3-m2_debriefing_vittoria`, `_sconfitta`) lo dicono il mitragliere e il controllo: non hanno un volto, quindi
+sul palco resta il fondale e si sente la voce, con gli stessi segnali `frase` e `finito`.
+
+**Radio di «Dieci e ventidue».** Briefing, 48 battute e i due debriefing del capo (`op3-m3_…`): capo am_michael, Otto am_eric, mitragliere am_adam, la più
+piatta e asciutta. In picchiata conta le quote sempre più forte (da 3 decibel sotto a 2 sopra) fino a «Drop! Now!»; nell'appello finale tutti parlano
+piano, e «Three? ... Three, answer me.» tiene la pausa vuota. Il respiro dopo la richiamata Kokoro non lo sa fare: serve un suono registrato.
 
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
-**Debriefing.** `op3-m1_vittoria` e `op3-m1_sconfitta`, in inglese e italiano: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
-`op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_vittoria")`.
+**Debriefing.** `op3-m1_debriefing_vittoria` e `op3-m1_debriefing_sconfitta`, in inglese e italiano: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
+`op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_debriefing_vittoria")`.
 
 **Pilota in cabina.** `PilotaInCabina` (`personaggi/pilota_in_cabina.gd`), americano per Wildcat e Buffalo, giapponese per lo Zero: i piloti seduti del gioco
 web, fatti da Meshy, con le mani chiuse sui comandi. La destra segue lo stick, la sinistra la manetta; la testa guarda dentro la virata, un bersaglio o
@@ -113,7 +118,7 @@ fotogramma di solo calcolo sul computer di prova. Oltre 160 m non si disegna e n
 
 ## 8. Che cosa è provato e che cosa no
 
-Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 15 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
+Provato in Godot 4.8 (`strumenti/prova.sh personaggi`: 16 prove): le 12 forme ci sono in tutti e quattro i modelli; aprire la bocca non muove fronte e casco; su M, B e P le labbra
 si chiudono; nessuna forma supera i limiti; bocca e voce distano meno di 5 millesimi di secondo nel 95% dei fotogrammi, anche dopo un blocco di un terzo di secondo; volto intero e testo
 libero su iPhone e iPad nei due versi e su Mac. Le foto sono fatte col renderer Mobile e una scheda grafica simulata.
 

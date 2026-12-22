@@ -66,7 +66,7 @@
   "op3-m2.radio.in_due": { "voce": "sei", "en": "Two Avengers, Midway. Just two.", "it": "Due Avenger, Midway. Soltanto due." },
   "op3-m2.radio.uno_solo": { "voce": "mitragliere", "en": "One Avenger, Midway. The others aren't coming.", "it": "Un Avenger, Midway. Gli altri non arrivano." },
   "op3-m2.radio.vi_vediamo": { "voce": "controllo", "en": "We have you in sight. Come on in. Welcome home.", "it": "Vi vediamo. Venite dentro. Bentornati a casa." },
-  "op3-m2.radio.sette_giu": { "voce": "sei", "en": "Seven's hit! Seven's in the water!", "it": "Hanno preso il Sette! Il Sette è in acqua!" },
+  "op3-m2.radio.sette_giu": { "voce": "sei", "en": "Seven is down! He's in the water!", "it": "Hanno preso il Sette! Il Sette è in acqua!" },
   "op3-m2.radio.torna": { "voce": "mitragliere", "en": "There's nothing out here. Turn back.", "it": "Qui non c'è niente. Torna indietro." },
 
   "op3-m2.debriefing.vittoria": { "voce": "mitragliere", "frasi": [
