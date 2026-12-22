@@ -245,13 +245,17 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 
 ## colpi e schizzi piccoli: tanti insieme, tutti in un disegno solo (scoppi.gd, `colpetto`)
 const COLPETTI: Dictionary[StringName, Dictionary] = {
-	# un proiettile sulla lamiera: lampo secco, schegge accese nel verso del colpo, pezzetti di lamiera che cadono e una pezza di fumo che
-	# resta indietro. Da lontano cresce (`cresce` in Scoppi.colpetto): a grandezza vera, a 300 metri, su un telefono è mezzo pixel
+	# un proiettile sulla lamiera: un lampo secco e poche scintille, e basta. Una raffica buona sono venti centri al secondo: con fumo e
+	# pezzetti a ogni colpo l'aereo inseguito spariva (Davide, 22/12: «meno fumi, meno cose»)
+	# Da lontano cresce (`cresce` in Scoppi.colpetto): a grandezza vera, a 300 metri, su un telefono è mezzo pixel
 	&"lamiera": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 1, "vita": [0.55, 0.85], "r0": [0.45, 0.65], "r1": [1.7, 2.4], "vel": [1.0, 4.0], "eredita": 0.72, "attrito": 1.8, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#a9a49d"), "opacita": 0.55, "lontano": 16.0, "angolo": [-3.1, 3.1]},
-		{"disegno": SCHEGGE, "n": 1, "vita": [0.7, 1.1], "r0": [0.40, 0.55], "r1": [0.8, 1.1], "vel": [4.0, 10.0], "cono": 70.0, "eredita": 0.86, "attrito": 0.9, "spinta": -9.8, "cresce": 0.8, "compare": 0.01, "sparisce": 0.7, "pelle": true, "lontano": 6.0, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-7.0, 7.0], "fino_a": 450.0},
-		{"disegno": LAMPO, "n": 1, "vita": [0.09, 0.12], "r0": [1.0, 1.3], "r1": [1.4, 1.8], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.84, 0.55), "angolo": [-3.1, 3.1]},
-		{"disegno": SCINTILLA, "forma": "scintilla", "n": 7, "fisso": true, "vita": [0.22, 0.60], "r0": [0.030, 0.050], "r1": [0.01, 0.018], "vel": [12.0, 38.0], "cono": 65.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.020, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.72, 0.36), "fino_a": 900.0},
+		{"disegno": LAMPO, "n": 1, "vita": [0.07, 0.10], "r0": [0.8, 1.05], "r1": [1.1, 1.4], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.84, 0.55), "angolo": [-3.1, 3.1]},
+		{"disegno": SCINTILLA, "forma": "scintilla", "n": 4, "fisso": true, "vita": [0.18, 0.45], "r0": [0.030, 0.050], "r1": [0.01, 0.018], "vel": [12.0, 34.0], "cono": 60.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.020, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.72, 0.36), "fino_a": 900.0},
+	]},
+	# ogni tanto, insieme al lampo: la lamiera che si strappa, con un velo di fumo (Effetti, `STRAPPO`)
+	&"strappo": {"strati": [
+		{"disegno": "b", "primo": 0.25, "n": 1, "vita": [0.35, 0.50], "r0": [0.35, 0.50], "r1": [1.0, 1.4], "vel": [1.0, 4.0], "eredita": 0.72, "attrito": 1.8, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#a9a49d"), "opacita": 0.28, "lontano": 16.0, "angolo": [-3.1, 3.1]},
+		{"disegno": SCHEGGE, "n": 1, "vita": [0.6, 0.9], "r0": [0.40, 0.55], "r1": [0.8, 1.1], "vel": [4.0, 10.0], "cono": 70.0, "eredita": 0.86, "attrito": 0.9, "spinta": -9.8, "cresce": 0.8, "compare": 0.01, "sparisce": 0.7, "pelle": true, "lontano": 6.0, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-7.0, 7.0], "fino_a": 250.0},
 	]},
 	# un 20 mm che scoppia sulla lamiera
 	&"granata": {"strati": [
