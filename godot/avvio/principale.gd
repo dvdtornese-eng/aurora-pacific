@@ -21,6 +21,7 @@ const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
+const FINALE: String = "res://foto/ripresa_finale.gd"
 
 var scena: StringName = &""
 var attuale: Node = null
@@ -34,7 +35,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
-var _finale: RipresaFinale = RipresaFinale.new()    ## l'ultimo abbattimento, rivisto prima del risultato
+var _finale: Node = null                   ## RipresaFinale, l'ultimo abbattimento rivisto prima del risultato. Nominarla qui farebbe leggere tutta la battaglia all'apertura
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -42,7 +43,6 @@ var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richi
 
 func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
-	add_child(_finale)
 	var opzioni: Dictionary[String, String] = {}
 	for a: String in OS.get_cmdline_user_args():
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
@@ -204,6 +204,9 @@ func _un_altro() -> void:
 
 
 func _comincia_il_volo() -> void:
+	if _finale == null:
+		_finale = (load(FINALE) as GDScript).new() as Node
+		add_child(_finale)
 	var comandi: SorgenteComandi = nuovi_comandi.call() as SorgenteComandi
 	if _da_ripresa:                         # niente apertura: si è già in volo
 		_da_ripresa = false
@@ -228,8 +231,8 @@ func _partita_finita(_esito: StringName) -> void:
 	if scena != &"volo" or Sessione.in_ripresa():
 		return
 	var p: Partita = Sessione.partita
-	if _finale.pronta():
-		await _finale.mostra(attuale as ScenaVolo, sipario)
+	if _finale != null and _finale.call(&"pronta"):
+		await _finale.call(&"mostra", attuale, sipario)
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa
 	else:
