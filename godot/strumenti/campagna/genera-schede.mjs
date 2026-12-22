@@ -1,10 +1,9 @@
-// Dai dati (godot/dati/campagna/ e docs/godot/g1/campagna/dati/) scrive le schede leggibili (schede/opNN.md) e riempie le tabelle di
-// GDD-CAMPAGNA.md e FORMATO-MISSIONI.md
-// tra i segni <!-- tabella:NOME --> e <!-- fine:NOME -->. Le schede non si correggono a mano: si corregge il dato e si rilancia.
+// Dai dati (godot/dati/campagna/ e docs/godot/g1/campagna/dati/) scrive le schede leggibili (schede/opNN.md), una pagina per ogni
+// missione giocabile (giocabili/<id>.md) e le tabelle di GDD-CAMPAGNA.md e FORMATO-MISSIONI.md tra i segni <!-- tabella:NOME --> e <!-- fine:NOME -->. Non si correggono a mano: si corregge il dato e si rilancia.
 // Uso: node godot/strumenti/campagna/genera-schede.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
-import { DOCUMENTI, leggi } from './missione.mjs';
-import { gioca, GIOCATORI } from './prova-a-secco.mjs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { DOCUMENTI, elencoMissioni, leggi } from './missione.mjs';
+import { gioca, giocatoriDi } from './prova-a-secco.mjs';
 
 const qui = p => new URL(p, DOCUMENTI);
 const { operazioni, teatri } = leggi('campagna.json');
@@ -66,27 +65,47 @@ const TABELLE = {
   anacronismi: () => tabella(['Oggi nel gioco', 'Perché è sbagliato', 'Rimedio'], mezzi.anacronismi_oggi.map(a => [a.cosa, a.perche, a.rimedio])),
 };
 
-// pagina del formato: il vocabolario, la sequenza d'apertura e la missione giocabile raccontata dalla prova a secco
-const PRIMA = 'op3-m1';
-const formato = leggi('formato.json'), missione = leggi(`missioni/${PRIMA}.json`), testi = leggi(`testi/${PRIMA}.json`), apertura = leggi(`filmati/${PRIMA}.json`).inquadrature;
-const partite = Object.keys(GIOCATORI).map(chi => gioca(missione, testi, chi));
-const minuto = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+// il vocabolario del formato
+const formato = leggi('formato.json');
 const tipoCampo = t => Array.isArray(t) ? t.join(' o ') : t;
 const vocabolario = (genere, titolo, campo) => () => tabella(['Tipo', 'Campi', titolo, 'Serve da'], Object.entries(formato[genere]).map(([k, v]) =>
   [`\`${k}\``, Object.entries(v.campi).map(([c, t]) => `\`${c}\` ${tipoCampo(t)}`).join(', ') || 'nessuno', v[campo], v.dal.replace('atto', 'atto ')]));
-const FATTI = { fase: 'comincia la fase', cade: 'cade', 'obiettivo nuovo': 'nuovo obiettivo:', 'obiettivo riuscito': 'obiettivo riuscito:', 'obiettivo fallito': 'obiettivo fallito:', 'bersaglio perso': 'bersaglio perso:', esito: 'esito:', ripresa: 'punto di ripresa' };
-const partenza = g => g.pos ? `${g.pos[0]}, ${g.pos[2]}` : `${g.accanto.scarto.map(n => (n > 0 ? '+' : '') + n).join(', ')} da ${g.accanto.a}`;
 const DEL_FORMATO = {
   condizioni: vocabolario('condizioni', 'È vera se', 'vera_se'), azioni: vocabolario('azioni', 'Che cosa fa', 'fa'), compiti: vocabolario('compiti', 'Quando finisce', 'finisce'),
-  apertura: () => { let t = 0; return tabella(['Secondi', 'Soggetto', 'Si vede e si sente'], apertura.map(q => [`${t.toFixed(1)}-${(t += q.dura).toFixed(1)}`, q.chi + (q.guarda_chi ? `, guardando ${q.guarda_chi}` : ''), q.nota])); },
-  gruppi: () => tabella(['Gruppo', 'Quanti e che cosa', 'Partenza (x, z, oppure avanti, destra, su)', 'Quota', 'Rotta', 'Velocità m/s', 'Compito'], [{ ...missione.giocatore, id: 'giocatore', quanti: 1 }, ...missione.gruppi].map(g =>
-    [g.id, `${g.quanti} ${g.tipo}`, partenza(g), g.pos?.[1] ?? '', g.rotta ?? '', g.velocita ?? '', g.compito ? `${g.compito.tipo} ${[g.compito.bersagli ?? g.compito.gruppo ?? g.compito.capo ?? ''].flat().join(', ')}`.trim() : 'il giocatore'])),
-  racconto: () => { const p = partite.find(x => x.chi === 'medio');
-    const righe = [...p.storia.filter(x => x.che !== 'radio').map(x => [x.t, `${FATTI[x.che]} ${x.chi}${x.da ? ` (${x.da})` : ''}`.trim(), '']),
-      ...p.radio.filter(r => !r.persa).map(r => [r.via, '', `${testi.testi[r.chiave].voce}: «${testi.testi[r.chiave].it}»`])].sort((a, b) => a[0] - b[0]);
-    return tabella(['Tempo', 'Succede', 'Radio'], righe.map(([t, a, b]) => [minuto(t), a, b])); },
-  partite: () => tabella(['Giocatore finto', 'Esito', 'Durata', 'Bombardieri abbattuti', 'Bersagli in piedi', 'Stelle'], partite.map(p => [p.chi, p.esito, minuto(p.durata), p.abbattuti, `${p.in_piedi} su ${missione.bersagli.length}`, p.stelle.filter(Boolean).length])),
+  giocabili: () => tabella(['Missione', 'Aereo', 'Durata', 'Pagina'], elencoMissioni().map(id => { const m = missioni.find(x => x.id === id); return [`${id} «${m.titolo_it}»`, AEREO[m.aereo], `${m.durata_min} minuti`, `[${id}.md](giocabili/${id}.md)`]; })),
 };
+
+// una pagina per ogni missione giocabile: apertura, chi c'è, racconto della prova a secco, partite
+const minuto = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const FATTI = { fase: 'comincia la fase', cade: 'cade', 'obiettivo nuovo': 'nuovo obiettivo:', 'obiettivo riuscito': 'obiettivo riuscito:', 'obiettivo fallito': 'obiettivo fallito:', 'bersaglio perso': 'bersaglio perso:', esito: 'esito:', ripresa: 'punto di ripresa' };
+const partenza = g => g.pos ? `${g.pos[0]}, ${g.pos[2]}` : `${g.accanto.scarto.map(n => (n > 0 ? '+' : '') + n).join(', ')} da ${g.accanto.a}`;
+const mira = c => [c.bersagli ?? c.gruppi ?? c.gruppo ?? c.capo ?? c.centro ?? c.chi ?? ''].flat().join(', ');
+const fonti = operazione => new Map(operazione.fonti.map(f => [f.id, f]));
+
+function pagina(id) {
+  const m = leggi(`missioni/${id}.json`), { testi } = leggi(`testi/${id}.json`), { inquadrature } = leggi(`filmati/${id}.json`);
+  const operazione = operazioni.find(o => o.missioni.some(x => x.id === id)), scheda = operazione.missioni.find(x => x.id === id), fonte = fonti(operazione);
+  const partite = giocatoriDi(id).map(chi => gioca(m, { testi }, chi)), medio = partite.find(p => p.chi === 'medio');
+  let t = 0;
+  const righe = [...medio.storia.filter(x => x.che !== 'radio').map(x => [x.t, `${FATTI[x.che] ?? x.che} ${x.chi}${x.da ? ` (${x.da})` : ''}`.trim(), '']),
+    ...medio.radio.filter(r => !r.persa).map(r => [r.via, '', `${testi[r.chiave].voce}: «${testi[r.chiave].it}»`])].sort((a, b) => a[0] - b[0]);
+  const r = [`# ${id} · ${scheda.titolo_it}`, '', `*${testi[`${id}.titolo`].en}. ${testi[`${id}.luogo`].it}.*`, '',
+    '> Pagina generata dai dati di `godot/dati/campagna/`: non correggerla a mano. Il formato è in [FORMATO-MISSIONI.md](../FORMATO-MISSIONI.md), la storia nella [scheda dell\'operazione]'
+    + `(../schede/op${String(operazione.operazione).padStart(2, '0')}.md).`, '',
+    `**${testi[m.obiettivi.find(o => o.genere === 'principale').testo].it}.** ${scheda.gesto_unico}`, '',
+    '## Sequenza d\'apertura', '', tabella(['Secondi', 'Soggetto', 'Si vede e si sente'], inquadrature.map(q => [`${t.toFixed(1)}-${(t += q.dura).toFixed(1)}`, q.chi + (q.guarda_chi ? `, guardando ${q.guarda_chi}` : ''), q.nota])), '',
+    '## Chi c\'è e dove comincia', '', tabella(['Gruppo', 'Quanti e che cosa', 'Partenza (x, z, oppure avanti, destra, su)', 'Quota', 'Rotta', 'Velocità m/s', 'Compito'], [{ ...m.giocatore, id: 'giocatore', quanti: 1 }, ...m.gruppi].map(g =>
+      [g.id, `${g.quanti} ${g.tipo}`, partenza(g), g.pos?.[1] ?? '', g.rotta ?? '', g.velocita ?? '', g.compito ? `${g.compito.tipo} ${mira(g.compito)}`.trim() : 'il giocatore'])), ''];
+  if (m.navi) r.push(tabella(['Nave', 'Classe', 'Partenza (x, z)', 'Rotta', 'Nodi'], m.navi.map(n => [n.id, n.classe, `${n.pos[0]}, ${n.pos[2]}`, n.rotta, n.nodi])), '');
+  if (m.ripiego_modelli) r.push(`Finché manca il modello giusto: ${Object.entries(m.ripiego_modelli).map(([a, b]) => `\`${a}\` usa \`${b}\``).join(', ')}.`, '');
+  r.push('## Come va, secondo per secondo', '', 'Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il gioco.', '', tabella(['Tempo', 'Succede', 'Radio'], righe.map(([s, a, b]) => [minuto(s), a, b])), '',
+    '## Come finisce, a seconda di chi gioca', '', tabella(['Giocatore finto', 'Esito', 'Durata', 'Abbattuti', ...(m.bersagli?.some(b => !b.gia_in_fiamme) ? ['Bersagli in piedi'] : []), 'Corazza alla fine', 'Stelle'],
+      partite.map(p => [p.chi, p.esito, minuto(p.durata), p.abbattuti, ...(m.bersagli?.some(b => !b.gia_in_fiamme) ? [`${p.in_piedi} su ${m.bersagli.length}`] : []), `${Math.round(Math.max(0, p.salute) * 100)}%`, p.stelle.filter(Boolean).length])), '',
+    '## Che cosa è storico', '', ...m.storici.map(x => `- \`${x.campo}\`: ${x.fatto}. ${x.fonti.map(f => `[${f}](${fonte.get(f).url})`).join(' ')}`), '', '**Inventato per il gioco:**', '', ...scheda.inventato.map(x => `- ${x}`), '');
+  return r.join('\n');
+}
+mkdirSync(qui('giocabili/'), { recursive: true });
+for (const id of elencoMissioni()) writeFileSync(qui(`giocabili/${id}.md`), pagina(id));
 
 for (const [nomeFile, tabelle] of [['GDD-CAMPAGNA.md', TABELLE], ['FORMATO-MISSIONI.md', DEL_FORMATO]]) {
   const file = qui(nomeFile);
@@ -98,4 +117,4 @@ for (const [nomeFile, tabelle] of [['GDD-CAMPAGNA.md', TABELLE], ['FORMATO-MISSI
   }
   writeFileSync(file, testo);
 }
-console.log('scritte 10 schede e', Object.keys(TABELLE).length + Object.keys(DEL_FORMATO).length, 'tabelle');
+console.log('scritte 10 schede,', elencoMissioni().length, 'pagine di missioni giocabili e', Object.keys(TABELLE).length + Object.keys(DEL_FORMATO).length, 'tabelle');

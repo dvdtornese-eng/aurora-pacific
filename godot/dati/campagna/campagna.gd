@@ -44,6 +44,14 @@ static func frasi(chiave: StringName, lingua: StringName = &"en") -> PackedStrin
 	return righe
 
 
+## le battute di un'azione «radio»: quasi sempre una; più d'una se l'innesco si ripete, e si dicono a turno
+static func battute(azione: Dictionary) -> Array[StringName]:
+	var chiavi: Array[StringName] = []
+	for c: String in (azione["battuta"] if azione["battuta"] is Array else [azione["battuta"]]):
+		chiavi.append(StringName(c))
+	return chiavi
+
+
 ## chi la dice: controllo, capo, tre, quattro… Vuoto = è un testo da leggere
 static func voce_di(chiave: StringName) -> StringName:
 	return StringName(_voce(chiave).get("voce", ""))
@@ -59,7 +67,7 @@ static func verso(gradi: float) -> Vector3:
 	return Vector3(Numeri.sen(gradi * Numeri.GRADI), 0.0, -Numeri.coseno(gradi * Numeri.GRADI))
 
 
-## dove comincia il capo di un gruppo (o il giocatore). «accanto» = [avanti, destra, su] rispetto a chi ha una posizione sua
+## dove comincia il capo di un gruppo (o il giocatore, o una nave). «accanto» = [avanti, destra, su] rispetto a chi ha una posizione sua
 static func partenza(dati: Dictionary, id: StringName) -> Vector3:
 	var g: Dictionary = gruppo(dati, id)
 	if g.has("pos"):
@@ -77,10 +85,11 @@ static func rotta(dati: Dictionary, id: StringName) -> float:
 	return g["rotta"] if g.has("rotta") else rotta(dati, StringName((g["accanto"] as Dictionary)["a"]))
 
 
+## un gruppo di aerei, il giocatore o una nave, per nome
 static func gruppo(dati: Dictionary, id: StringName) -> Dictionary:
 	if id == &"giocatore":
 		return dati["giocatore"]
-	for g: Dictionary in dati["gruppi"]:
+	for g: Dictionary in (dati["gruppi"] as Array) + (dati.get("navi", []) as Array):
 		if g["id"] == String(id):
 			return g
 	push_error("gruppo sconosciuto: " + id)

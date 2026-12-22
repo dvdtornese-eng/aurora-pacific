@@ -16,6 +16,7 @@ var _riposo: Dictionary[StringName, Basis] = {}
 var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap smorzati
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
+var _pilota: PilotaInCabina
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
@@ -40,6 +41,15 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
+	if scheda != null and scheda.punti.has(&"occhi"):
+		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
+		add_child(_pilota)
+		_pilota.siedi(punto(&"occhi"))
+
+
+## chi siede ai comandi: la regia gli dice dove guardare, null se il modello non ha un posto per lui
+func pilota() -> PilotaInCabina:
+	return _pilota
 
 
 func passo_fatto() -> void:
@@ -75,6 +85,8 @@ func _anima(delta: float) -> void:
 	if _carrello != giu:
 		_carrello = move_toward(_carrello, giu, delta / SECONDI_CARRELLO)
 		_mostra_carrello()
+	if _pilota != null:
+		_pilota.segui(a, delta)
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:
