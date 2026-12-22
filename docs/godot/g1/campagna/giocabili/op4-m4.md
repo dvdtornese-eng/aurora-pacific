@@ -152,13 +152,15 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 4:01 | 0 | 89% | 0 |
+| fermo | sconfitta | 10:18 | 0 | 86% | 0 |
 | scarso | vittoria | 11:19 | 0 | 5% | 1 |
 | medio | vittoria | 6:30 | 0 | 53% | 3 |
 | bravo | vittoria | 6:27 | 0 | 72% | 3 |
 | testardo | vittoria | 7:00 | 0 | 37% | 2 |
 | lento | sconfitta | 14:11 | 0 | 28% | 0 |
 | frettoloso | sconfitta | 12:04 | 0 | 20% | 0 |
+| indeciso | vittoria | 10:12 | 0 | 50% | 2 |
+| tardivo | vittoria | 10:24 | 0 | 53% | 3 |
 | vagabondo | sconfitta | 6:53 | 0 | 84% | 0 |
 | abbattuto | sconfitta | 5:18 | 0 | 0% | 0 |
 
