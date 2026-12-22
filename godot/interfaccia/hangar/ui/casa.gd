@@ -3,9 +3,9 @@ extends Control
 ## La prima schermata: il titolo, le voci ai bordi e VOLA. L'aereo resta libero nel mezzo.
 
 signal vola
-signal voce(quale: StringName)   ## &"volo", &"campagna", &"hangar", &"pilota", &"impostazioni", &"account"; nel browser &"esci" e &"intero"
+signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"hangar", &"pilota", &"impostazioni", &"account"; nel browser &"esci" e &"intero"
 
-const VOCI: Array[Array] = [[&"campagna", "CAMPAIGN"], [&"hangar", "HANGAR"], [&"pilota", "PILOT"], [&"impostazioni", "SETTINGS"], [&"account", "ACCOUNT"]]
+const VOCI: Array[Array] = [[&"campagna", "CAMPAIGN"], [&"volo", "BATTLES"], [&"hangar", "HANGAR"], [&"pilota", "PILOT"], [&"impostazioni", "SETTINGS"], [&"account", "ACCOUNT"]]
 
 var tasti: Dictionary[StringName, Button] = {}
 var tasto_vola: Button = KitMenu.pulsante("via")
@@ -189,11 +189,17 @@ func impagina(area: Rect2, p: float) -> void:
 		_titolo.position = Vector2(area.position.x + 6.0 * p, area.position.y)
 		_sotto.position = Vector2(area.position.x + 6.0 * p, area.position.y + h_titolo)
 		var largo: float = clampf(area.size.x * 0.22 / p, 170.0, 260.0) * p
-		var y: float = area.end.y - ids.size() * h_voce - (ids.size() - 1) * spazio * 0.75
+		# su un iPhone di lato sei voci stanno sotto il titolo solo se si stringono un po': mai meno di 44 punti l'una
+		var fra: float = spazio * 0.75
+		var libero: float = area.size.y - h_titolo - h_sotto
+		if ids.size() * h_voce + (ids.size() - 1) * fra > libero:
+			h_voce = 44.0 * p
+			fra = clampf((libero - ids.size() * h_voce) / (ids.size() - 1), 2.0 * p, fra)
+		var y: float = area.end.y - ids.size() * h_voce - (ids.size() - 1) * fra
 		for i: int in ids.size():
 			var t: Button = tasti[ids[i]]
 			t.size = Vector2(largo, h_voce)
-			t.position = Vector2(area.position.x, y + i * (h_voce + spazio * 0.75))
+			t.position = Vector2(area.position.x, y + i * (h_voce + fra))
 			t.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var largo_vola: float = clampf(area.size.x * 0.27 / p, 220.0, 320.0) * p
 		tasto_vola.size = Vector2(largo_vola, h_vola)

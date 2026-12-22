@@ -37,6 +37,11 @@ func prova_vola_riempie_la_scelta_e_chiede_di_giocare() -> void:
 func _scegli_dal_pannello(m: MenuPrincipale, voce: int) -> void:
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
+	verifica(m.sopra is PannelloMenu, "si aprono dal riquadro sopra VOLA")
+	m.chiudi_sopra()
+	await fotogrammi(2)
+	m.casa.tasti[&"volo"].pressed.emit()        # e dalle voci: il riquadro da solo non lo trovava nessuno
+	await fotogrammi(3)
 	var voci: Array[Control] = (m.sopra as PannelloMenu)._fuocabili()
 	(voci[voce] as Button).pressed.emit()
 	await fotogrammi(2)
