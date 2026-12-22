@@ -42,10 +42,10 @@ function spia() {
 function preset() {
   const pezzi = fs.readFileSync(path.join(GIOCO, 'export_presets.cfg'), 'utf8').split(/(?=^\[preset\.)/m), n = pezzi.find((p) => /^platform="Web"/m.test(p)).match(/^\[preset\.(\d+)\]/)[1];
   const via = ['isole/dati/*', 'dati/mappe/*', 'nuvole/volume/*', 'android/*', 'uscite/*', '*.md', 'PROPRIETA.json', 'audio/*.ogg', 'personaggi/*.ogg'];
-  const gente = fs.readdirSync(path.join(GIOCO, 'personaggi'), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'pilota-cabina').map((d) => `personaggi/${d.name}`);
-  via.push(...[...gente, 'interfaccia'].flatMap((c) => ['webp', 'png', 'glb'].map((x) => `${c}/*.${x}`)), ...['terra', 'ordigni', 'navi', 'edifici'].map((c) => `mezzi/${c}/*`));
+  // i personaggi restano: la preparazione del gioco li disegna tutti, e senza le loro immagini la pagina cade
+  via.push(...['webp', 'png', 'glb'].map((x) => `interfaccia/*.${x}`), 'personaggi/voci/*', ...['terra', 'ordigni', 'navi', 'edifici'].map((c) => `mezzi/${c}/*`));
   via.push(...fs.readdirSync(path.join(GIOCO, 'mezzi/aerei'), { withFileTypes: true }).filter((d) => d.isDirectory() && !AEREI.includes(d.name)).map((d) => `mezzi/aerei/${d.name}/*`));
-  for (const c of ['effetti', ...AEREI.map((a) => `mezzi/aerei/${a}`)]) {      // il browser usa le immagini da telefono: le altre restano a casa
+  for (const c of ['effetti', 'personaggi', ...AEREI.map((a) => `mezzi/aerei/${a}`)]) {      // il browser usa le immagini da telefono: le altre restano a casa
     const f = fs.readdirSync(path.join(GIOCO, c), { recursive: true });
     via.push(...f.filter((x) => x.endsWith('_telefono.webp')).map((x) => x.replace('_telefono.webp', '.webp')).filter((x) => f.includes(x)).map((x) => `${c}/${x}`));
   }
