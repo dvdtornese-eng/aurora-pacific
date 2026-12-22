@@ -138,6 +138,19 @@ static func mezzi_da_preparare(p: Partita) -> Array[Mezzo]:
 	return uno
 
 
+## le squadre che hanno un aereo con il posto del pilota
+static func squadre_con_pilota(missione: Dictionary, p: Partita) -> Array[int]:
+	var squadre: Array[int] = []
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
+	for m: Mezzo in mezzi_da_preparare(p):
+		var s: SchedaMezzo = _scheda_di(m) if m is Aereo else null
+		if s != null and s.punti.has(&"occhi") and not squadre.has(m.squadra):
+			squadre.append(m.squadra)
+	SchedaMezzo.ripieghi = prima
+	return squadre
+
+
 ## bombe e siluri con un modello che qualcuno porta: chi li tiene nella stiva li mostra solo allo sgancio, e lì non deve fermarsi niente
 static func ordigni_da_preparare(p: Partita) -> Array[StringName]:
 	var tipi: Array[StringName] = []
@@ -333,6 +346,8 @@ func _passi_volo(armi: bool) -> void:
 			_passo("volo:" + nome, &"volo", _monta.bind(nome))
 	for m: Mezzo in mezzi_da_preparare(_partita):
 		_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
+	for squadra: int in squadre_con_pilota(_missione, _partita):
+		_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
 	for tipo: StringName in ordigni_da_preparare(_partita):
 		_passo("ordigno:" + tipo, &"volo", func() -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
@@ -384,6 +399,14 @@ func _mezzo(m: Mezzo) -> void:
 	v.prepara(m, _profilo)
 	v.disegna(0.0, 0.0)
 	_mezzi[m.id] = v
+
+
+## il pilota da vicino ha le ossa e un materiale suo: gli aerei qui sopra sono troppo lontani per mostrarlo. Uno accanto e uno oltre lo stacco
+func _pilota(squadra: int) -> void:
+	for lontano: float in [4.0, PilotaInCabina.VICINO_FINO_A + 10.0]:
+		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
+		_vista(&"volo").add_child(p)
+		p.siedi(_davanti(0.0, lontano))
 
 
 func _scoppio(tipo: StringName) -> void:

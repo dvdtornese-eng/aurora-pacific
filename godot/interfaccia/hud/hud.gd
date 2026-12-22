@@ -237,6 +237,13 @@ func disponi() -> void:
 	_posto(contatori, Rect2(cont_x, alto_a, largo_c, contatori.altezza()))
 	var sotto: float = alto_a + contatori.altezza() + 8.0
 	_posto(danni, Rect2(cont_x, sotto, 56, 56))
+	# col telefono di lato, nel gruppo del pollice, carrello e flap stavano sulla punta dell'ala: passano in alto, dalla parte
+	# opposta, dove l'aereo non arriva mai. Accanto ai danni, o da mancini sotto pausa e vista
+	if telefono and not stretto:
+		var due: Array[Pulsante] = [pulsanti[&"carrello"], pulsanti[&"flap"]]
+		for i: int in 2:
+			var passo_due: float = 60.0 * i
+			_posto(due[i], Rect2(dx - 54.0 - passo_due, alto_a + 52.0, 54, 54) if mancino else Rect2(cont_x + 64.0 + passo_due, sotto, 54, 54))
 
 	var dove_carta: Rect2 = Rect2(sx, giu - (dq + 10.0 if stretto else 0.0) - dm, dm, dm)
 	if carta_alta and stretto:

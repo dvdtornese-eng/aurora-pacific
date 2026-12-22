@@ -295,6 +295,19 @@ function aggancia() {
       return r;
     };
   }
+  // i programmi della scheda grafica, col momento in cui nascono: in volo ognuno è uno scatto. Il nome sono i suoi valori e le sue opzioni
+  window.__programmi = [];
+  const gl = WebGL2RenderingContext.prototype, testi = new WeakMap(), pezzi = new WeakMap();
+  const sorgente = gl.shaderSource, attacca = gl.attachShader, lega = gl.linkProgram;
+  gl.shaderSource = function (o, t) { testi.set(o, t); return sorgente.call(this, o, t); };
+  gl.attachShader = function (p, o) { pezzi.set(p, [...(pezzi.get(p) || []), testi.get(o) || '']); return attacca.call(this, p, o); };
+  gl.linkProgram = function (p) {
+    const t = (pezzi.get(p) || []).join('\n');
+    const valori = [...new Set(t.match(/\bm_[a-z_0-9]+/g) || [])].slice(0, 5).join(' ');
+    const opzioni = [...new Set([...t.matchAll(/^#define ([A-Z][A-Z_0-9]+)\s*(?:true)?$/gm)].map(x => x[1]))].join(' ');
+    window.__programmi.push({ ms: Math.round(performance.now()), valori, opzioni, lungo: t.length });
+    return lega.call(this, p);
+  };
   // dove e quando il gioco chiede la tastiera: Safari la apre solo se è dentro un tocco
   const fuoco = HTMLElement.prototype.focus;
   HTMLInputElement.prototype.focus = function (...a) { window.__fuoco.push({ tipo: this.type, evento: window.event?.type || '' }); return fuoco.apply(this, a); };
@@ -327,6 +340,9 @@ function spettro(x, hz) {
 }
 
 // ------------------------------------------------------------------ il browser
+/// quanti programmi possono nascere in volo: i cinque dei nastri di fumo, che il passo «scie» dell'attesa mostra senza che disegnino niente
+/// (lo corregge il lavoro sugli effetti: poi 0)
+const NATI_IN_VOLO = 5;
 let browser = null;
 const server = [];
 const esterne = new Set();
@@ -623,6 +639,7 @@ async function volo(g) {
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
   s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
   prova('in volo le nuvole si caricano', s.nuvole === true);
+  const gia_pronti = await js(g, () => window.__programmi.length);
   if (s.filmato) {
     await foto(g, '04-filmato');
     let tocchi = 0;     // i primi sei decimi (di gioco) non si saltano
@@ -677,6 +694,10 @@ async function volo(g) {
   await foto(g, '07-volo-di-lato');
   await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);
+  const nuovi = await js(g, n => window.__programmi.slice(n), gia_pronti);
+  esito.numeri.programmi = { pronti: gia_pronti, in_volo: nuovi };
+  prova('in volo la scheda grafica non deve preparare altro', nuovi.length <= NATI_IN_VOLO,
+    `${gia_pronti} programmi pronti prima, ${nuovi.length} nati volando${nuovi.map(n => `\n         ${n.valori || '(ossa)'}`).join('')}`);
 }
 
 /// iPad: Safari dice «Macintosh», il gioco deve capire che è un tablet
