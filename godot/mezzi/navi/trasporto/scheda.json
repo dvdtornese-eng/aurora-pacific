@@ -1,0 +1,88 @@
+{
+ "id": "trasporto",
+ "categoria": "nave",
+ "nome": "Nave da carico",
+ "versione": 1,
+ "misure": [
+  19.06,
+  38.5,
+  146.02
+ ],
+ "scatola": [
+  [
+   -9.531,
+   -8.208,
+   -73.025
+  ],
+  [
+   9.53,
+   30.296,
+   72.999
+  ]
+ ],
+ "scena": "res://mezzi/navi/trasporto/trasporto.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 40000,
+  "lontano": 5000
+ },
+ "texture_px": 4096,
+ "uso": "Trasporto giapponese (op1-m2: era a Wake la Kinryu Maru); va bene per ogni nave da carico da 9.000 tonnellate.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1100,
+ "pescaggio": 8.2,
+ "torri": [],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    15.0,
+    10.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    19.0,
+    -2.0
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    28.0,
+    -37.0
+   ],
+   [
+    0.0,
+    28.0,
+    36.0
+   ]
+  ],
+  "bocche": [
+   [
+    0.0,
+    9.5,
+    -65.0
+   ],
+   [
+    0.0,
+    9.5,
+    65.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "È una nave da carico generica della seconda guerra mondiale, con le linee di un Liberty: non riproduce la Kinryu Maru.",
+  "I cannoni di prua e di poppa sono fusi con lo scafo.",
+  "Bandiera e nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/MODELLI-DA-GENERARE.md: 145-147 x 19 m; pescaggio e altezza del ponte [DA VERIFICARE]",
+  "livrea": "grigio dei mercantili requisiti; tinte [DA VERIFICARE]"
+ }
+}

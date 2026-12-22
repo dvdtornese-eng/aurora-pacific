@@ -13,27 +13,27 @@
 	const TESTI = {
 		it: ['Scarico il gioco', 'Accendo i motori', 'Connessione persa: riprovo', 'Lo scaricamento non è riuscito. Controlla la connessione.', 'Riprova',
 			'Questo browser non può aprire il gioco. Aggiornalo o provane un altro.', 'Per entrare serve di nuovo l’accesso a Tornil.', 'Entra',
-			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».'],
+			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.'],
 		en: ['Downloading the game', 'Starting engines', 'Connection lost: trying again', 'The download failed. Check your connection.', 'Try again',
 			'This browser cannot run the game. Update it or try another one.', 'Please sign in to Tornil again.', 'Sign in',
-			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.'],
+			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.'],
 		es: ['Descargando el juego', 'Arrancando motores', 'Conexión perdida: reintentando', 'La descarga ha fallado. Comprueba la conexión.', 'Reintentar',
 			'Este navegador no puede abrir el juego. Actualízalo o prueba otro.', 'Hay que volver a entrar en Tornil.', 'Entrar',
-			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».'],
+			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.'],
 		fr: ['Téléchargement du jeu', 'Démarrage des moteurs', 'Connexion perdue : nouvel essai', 'Le téléchargement a échoué. Vérifiez la connexion.', 'Réessayer',
 			'Ce navigateur ne peut pas ouvrir le jeu. Mettez-le à jour ou essayez-en un autre.', 'Il faut se reconnecter à Tornil.', 'Se connecter',
-			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».'],
+			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.'],
 		de: ['Spiel wird geladen', 'Motoren starten', 'Verbindung verloren: neuer Versuch', 'Der Download ist fehlgeschlagen. Prüfe die Verbindung.', 'Erneut versuchen',
 			'Dieser Browser kann das Spiel nicht öffnen. Aktualisiere ihn oder nimm einen anderen.', 'Bitte melde dich wieder bei Tornil an.', 'Anmelden',
-			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.'],
+			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.'],
 		ja: ['ゲームをダウンロード中', 'エンジン始動', '接続が切れました。再試行中', 'ダウンロードに失敗しました。接続を確認してください。', '再試行',
 			'このブラウザではゲームを開けません。更新するか別のブラウザをお試しください。', 'Tornilにもう一度ログインしてください。', 'ログイン',
-			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。'],
+			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。'],
 		pt: ['A transferir o jogo', 'A ligar os motores', 'Ligação perdida: nova tentativa', 'A transferência falhou. Verifica a ligação.', 'Tentar de novo',
 			'Este navegador não consegue abrir o jogo. Atualiza-o ou tenta outro.', 'É preciso entrar de novo no Tornil.', 'Entrar',
-			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».'],
+			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.'],
 	};
-	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home'];
+	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova'];
 	const lingua = (navigator.languages || [navigator.language || 'en']).map((l) => l.slice(0, 2).toLowerCase()).find((l) => TESTI[l]) || 'en';
 	const t = (voce) => TESTI[lingua][VOCI.indexOf(voce)];
 	document.documentElement.lang = lingua;
@@ -130,6 +130,12 @@
 			return Math.min(0.99, f.pezzi.reduce((a, p) => a + (scesi[p.nome] || 0), 0) / f.pezzi.reduce((a, p) => a + p.byte, 0));
 		},
 		viaPacchetto: (nome) => '/tmp/pacchetti/' + nome + '.pck',
+		/** libera la memoria di un pacchetto già caricato; richiederlo lo rimette allo stesso posto, dal disco del browser */
+		lasciaPacchetto(nome) {
+			if (statoPacchetti[nome] !== 2) return;
+			motore.copyToFS(window.auroraPagina.viaPacchetto(nome), null);
+			delete statoPacchetti[nome];
+		},
 	};
 
 	// ---------------------------------------------------------------- scaricare: pezzi piccoli, tre alla volta, tenuti sul dispositivo
@@ -155,6 +161,17 @@
 	}
 
 	class SenzaAccesso extends Error {}
+	class Superata extends Error {}                 // quel pezzo sul server non c'è più: questa pagina è di una versione vecchia
+
+	/** si riapre da sola con la versione nuova; se è appena successo e non è bastato, è un guasto come gli altri */
+	function rinnova() {
+		let ultima = 0;
+		try { ultima = Number(sessionStorage.getItem(DISPENSA)) || 0; sessionStorage.setItem(DISPENSA, String(Date.now())); } catch (e) { return false; }
+		if (Date.now() - ultima < 60000) return false;
+		guasto(t('nuova'));
+		setTimeout(ricarica, 1500);
+		return true;
+	}
 
 	/** Godot non si accorge di uno scaricamento fallito a metà e aspetterebbe per sempre: lo si dice da qui */
 	function fermato(errore) {
@@ -162,7 +179,7 @@
 		console.error(errore);
 		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
 		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
-		else guasto(t('fallito'), t('riprova'), ricarica);
+		else if (!(errore instanceof Superata) || !rinnova()) guasto(t('fallito'), t('riprova'), ricarica);
 	}
 
 	async function pezzo(p) {
@@ -177,6 +194,7 @@
 			try {
 				const r = await prendiVero(p.nome, { credentials: 'same-origin' });
 				if (r.redirected || (r.headers.get('Content-Type') || '').startsWith('text/html')) throw new SenzaAccesso();
+				if (r.status === 404) throw new Superata('HTTP 404');
 				if (!r.ok) throw new Error('HTTP ' + r.status);
 				const dati = new Uint8Array(p.byte);
 				const lettore = r.body.getReader();
@@ -195,7 +213,7 @@
 				if (d) d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
 				return dati.buffer;
 			} catch (e) {
-				if (e instanceof SenzaAccesso || giro >= TENTATIVI) throw e;
+				if (e instanceof SenzaAccesso || e instanceof Superata || giro >= TENTATIVI) throw e;
 				scesi[p.nome] = 0;
 				if (!motoreAcceso) nota.textContent = t('persa');
 				console.warn('pezzo ' + p.nome + ', giro ' + giro + ': ' + e.message);
@@ -253,6 +271,7 @@
 			statoPacchetti[nome] = 2;
 		}).catch((e) => {
 			console.error('pacchetto ' + nome + ': ' + e.message);
+			if (e instanceof Superata) rinnova();
 			statoPacchetti[nome] = -1;
 		});
 	}

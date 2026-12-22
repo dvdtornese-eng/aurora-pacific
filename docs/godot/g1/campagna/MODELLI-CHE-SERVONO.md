@@ -8,23 +8,23 @@
 
 | Modello | Missioni che ferma | Missioni dove oggi c'è una riserva | Si pilota in (su 80) | Originale | Nota |
 |---|---|---|---|---|---|
-| Nave da trasporto | `op4-s1`, `op7-m4` | `op1-m2`, `op2-m2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
-| SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-m1`, `op4-s1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
-| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-m1`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
-| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-s1`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
-| Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s1`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
+| SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-s1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
+| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op2-s2`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-s1`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
+| Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
+| Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s2`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
+| TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | TBD Devastator |  | `op2-g1`, `op2-m2`, `op2-m3`, `op2-s1`, `op3-g2`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
-| Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
-| TBF Avenger |  | `op3-g2`, `op3-m2`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op2-s1`, `op3-m2`, `op3-s1`, `op4-s2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
+| Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g2`, `op4-s1`, `op7-m4` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | Incrociatore pesante giapponese |  | `op2-g1`, `op2-m3`, `op2-s1`, `op4-s2` |  | manca; il Fubuki può farne le veci solo da lontano | quattro intorno alla Shoho in op2-m3: classi Aoba e Furutaka, 185 metri, tre torri doppie, due fumaioli diversi |
+| Portaerei classe Lexington |  | `op1-m4`, `op2-g2`, `op2-m4`, `op2-s2` |  | manca | il suo fumaiolo enorme si riconosce da lontano |
+| G4M Betty |  | `op1-m4`, `op2-s2`, `op7-m1` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | A5M Claude |  | `op1-m3`, `op2-g1`, `op2-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
-| Portaerei classe Lexington |  | `op1-m4`, `op2-g2`, `op2-m4` |  | manca | il suo fumaiolo enorme si riconosce da lontano |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
 | Portaerei Enterprise |  | `op1-s2`, `op4-m1`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero 6 sul ponte |
-| G4M Betty |  | `op1-m4`, `op7-m1` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
 | G3M Nell |  | `op1-g1`, `op1-s2` | 1 | manca; il G4M può farne le veci | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | manca | prima missione della campagna; serve anche come nemico a op1-g1 |
 | B-26 Marauder |  | `op3-g2`, `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
@@ -39,10 +39,10 @@
 | Portaerei leggera classe Independence |  | `op7-m1` |  | manca | ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave |
 | Yokosuka D4Y1 «Judy» |  | `op8-m2` |  | manca | picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più |
 | Corazzata North Carolina |  | `op4-m1` |  | da controllare: la corazzata Meshy americana che abbiamo può andare bene | in op4-m1 sta a due chilometri dalla Enterprise e la radio ne parla: oggi al suo posto c'è la Haruna, che è giapponese |
-| Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
-| Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
 | Incrociatore antiaereo Atlanta |  | `op4-m1` |  | manca; va bene anche l'incrociatore pesante USA | otto torri piccole: si nota solo da vicino |
 | Posamine Okinoshima |  | `op2-m2` |  | manca; il Fubuki può farne le veci | bersaglio della prima picchiata di op2-m2, legato fra due cacciatorpediniere: 125 metri, i piloti lo presero per un incrociatore leggero |
+| Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
+| Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
 
 ## Che cosa ferma ogni missione
 
@@ -55,7 +55,7 @@
 | `op1-m4` | nessuno | mare |
 | `op1-s1` | nessuno | oahu |
 | `op1-s2` | nessuno | mare |
-| `op10-g1` | nessuno | **tokyo: manca** |
+| `op10-g1` | nessuno | tokyo |
 | `op10-m4` | nessuno | mare |
 | `op2-g1` | nessuno | mare |
 | `op2-g2` | nessuno | mare |
@@ -63,6 +63,7 @@
 | `op2-m3` | nessuno | mare |
 | `op2-m4` | nessuno | mare |
 | `op2-s1` | nessuno | mare |
+| `op2-s2` | nessuno | mare |
 | `op3-g2` | nessuno | mare |
 | `op3-m1` | nessuno | midway |
 | `op3-m2` | nessuno | midway |
@@ -70,12 +71,13 @@
 | `op3-m4` | nessuno | mare |
 | `op3-s1` | nessuno | mare |
 | `op3-s2` | nessuno | mare |
+| `op4-g2` | nessuno | mare |
 | `op4-m1` | nessuno | mare |
-| `op4-s1` | trasporto | guadalcanal |
+| `op4-s1` | nessuno | guadalcanal |
 | `op4-s2` | nessuno | mare |
 | `op7-m1` | nessuno | mare |
 | `op7-m3` | nessuno | roi |
-| `op7-m4` | os2u, aikokumaru, mercantile | truk |
+| `op7-m4` | os2u | truk |
 | `op8-g1` | nessuno | mare |
 | `op8-m1` | nessuno | saipan |
 | `op8-m2` | nessuno | mare |

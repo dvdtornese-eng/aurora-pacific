@@ -2502,7 +2502,8 @@
      "alleati": [
       "portaerei Yorktown",
       "incrociatore Portland (MANCA: al suo posto il Fletcher)",
-      "6 SBD, 3 TBD (MANCA: al loro posto il TBF) e 3 F4F (MANCA: al loro posto l'F6F) che passano"
+      "6 SBD, 3 TBD (MANCA: al loro posto il TBF) e 3 F4F (MANCA: al loro posto l'F6F) che passano",
+      "incrociatore Portland (MANCA: al suo posto il Minneapolis)"
      ],
      "documentato": [
       {
@@ -2566,51 +2567,74 @@
      "titolo_it": "L'occhio sopra la flotta",
      "titolo_en": "SNOOPER PATROL",
      "data": "1942-05-07",
-     "ora": "11:14 locali",
+     "ora": "10:44 locali",
      "luogo": "Cielo sopra la Task Force 17",
-     "tipo": "pattugliamento",
-     "tipo2": "intercettazione",
+     "tipo": "intercettazione",
+     "tipo2": "pattugliamento",
      "aereo": "f4f",
      "reparto": "VF-42 (Fighting Forty-two), USS Yorktown",
      "carico": "nessuno",
-     "gesto_unico": "Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare.",
+     "gesto_unico": "Mettersi accanto a un contatto senza nome e riconoscerlo prima di sparare, mentre il compagno ha fretta.",
      "storicita": "ispirata",
-     "briefing_it": "Pattuglia sopra le navi. Il radar ha un contatto che si fa vedere e sparisce tra i piovaschi. Se è un ricognitore, sta raccontando ai suoi dove siamo. Verifica prima di sparare: metà dei contatti di oggi sono dei nostri.",
-     "obiettivo": "Trovare e abbattere il ricognitore giapponese.",
+     "briefing_it": "I nostri aerei sono lontani, a caccia di una portaerei. Tu resti qui, sopra le navi. Il radar vede dei puntini. Di chi siano non lo sa dire. Alcuni sono i nostri ricognitori, che tornano stanchi. Uno, forse, sta contando le nostre navi. Quindi avvicinati e guarda. Poi decidi.",
+     "obiettivo": "Abbatti l'idrovolante prima che se ne vada",
      "stelle": [
-      "Abbattilo entro 3 minuti dal primo contatto visivo",
-      "Non colpire mai un aereo amico"
+      "Nessun aereo amico viene colpito",
+      "L'idrovolante cade prima di trasmettere"
      ],
      "svolgimento": [
-      "0:00 pattuglia in quota",
-      "1:00 falso contatto: un aereo amico",
-      "2:30 vettore radio verso il quadrimotore",
-      "3:30 checkpoint, inseguimento nelle nuvole",
-      "5:30 abbattimento"
+      "0:00 sopra le navi, pioggia tutto intorno: il radar ha un puntino che non parla",
+      "0:12 la nave guida a voce: a destra, a sinistra, ancora",
+      "0:35 il compagno lo vede e vuole sparare; il giocatore ha quaranta secondi per mettersi accanto e guardare",
+      "0:50 una stella sull'ala: è un ricognitore nostro con l'antenna spezzata. Chi tarda sente il compagno sparare",
+      "1:05 due contatti vicini: uno muove le ali, l'altro tace (punto di ripresa)",
+      "1:50 quattro motori: è l'idrovolante che conta le navi, e ha un cannone in coda",
+      "2:20 giù prima che trasmetta; se ci riesce, almeno che non torni a casa",
+      "2:45 dieci puntini da nord: «i nostri ricognitori, spero. Vai a vedere»"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:05",
      "obiettivi_dinamici": [
       {
-       "se": "il ricognitore resta vivo troppo a lungo",
-       "allora": "arriva una piccola ondata di caccia"
+       "se": "il giocatore si mette accanto al primo contatto entro quaranta secondi",
+       "allora": "riconosce un amico; altrimenti il compagno lo abbatte e la seconda stella è persa"
       },
       {
-       "se": "spari su un amico",
-       "allora": "la radio ti richiama e perdi la seconda stella"
+       "se": "l'idrovolante resta in volo un minuto e mezzo",
+       "allora": "trasmette la posizione delle navi, e la terza stella è persa; dopo un altro minuto è fuori portata"
       }
      ],
-     "durata_min": 6,
-     "meteo": "mattina, piovaschi e banchi di nuvole, vento 12-22 nodi",
+     "durata_min": 3,
+     "meteo": "mattina, rovesci e nuvole basse, vento da 12 a 22 nodi",
      "nemici": [
-      "MANCA:H6K (idrovolante quadrimotore)"
+      "MANCA:H6K (idrovolante quadrimotore): si vola con i numeri del G4M"
      ],
      "alleati": [
-      "MANCA:F4F",
-      "sbd"
+      "F4F (MANCA: al suo posto l'F6F)",
+      "2 SBD di ritorno dalla ricerca",
+      "portaerei Yorktown e Lexington",
+      "incrociatore Portland (MANCA: al suo posto il Minneapolis)",
+      "cacciatorpediniere"
      ],
      "documentato": [
       {
-       "fatto": "Alle 9:03 il radar rilevò un contatto che i caccia mandati incontro non trovarono. Alle 11:14 una sezione di caccia della Yorktown abbatté un idrovolante quadrimotore giapponese a circa 40 miglia dalla formazione.",
+       "fatto": "Alle 9:03 il radar rilevò un aereo solo; i caccia mandati incontro non lo trovarono. Più tardi, verso le 11, una sezione di caccia della Yorktown abbatté un idrovolante giapponese a quattro motori.",
+       "fonti": [
+        "F11",
+        "F17",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Il radar lo aveva visto alle 10:44, a 41 miglia, in avvicinamento. Le fonti non concordano su dove cadde: a sei, a quindici o a quaranta miglia dalle navi.",
+       "fonti": [
+        "F11",
+        "F17",
+        "F18",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "I caccia della Yorktown non avevano apparecchi per farsi riconoscere dal radar, e per questo molta fatica andò sprecata.",
        "fonti": [
         "F11"
        ]
@@ -2623,18 +2647,19 @@
       }
      ],
      "inventato": [
-      "Il giocatore è un caccia immaginario in più nella pattuglia.",
-      "La caccia tra le nuvole e i falsi contatti sono composti per il gioco. Se l'F4F non si farà, va ripensata la missione: l'F6F nel maggio 1942 non era in servizio."
+      "Il giocatore e il compagno sono immaginari, e così le loro parole",
+      "Il ricognitore americano con l'antenna spezzata e quello che ha fame: quella mattina i ricognitori tornavano davvero, ma nessuna fonte racconta uno scambio",
+      "Le distanze sono compresse: si vola a poche miglia dalle navi"
      ],
-     "debriefing_it": "Alle 11:14 una sezione di caccia della Yorktown abbatté un quadrimotore giapponese a circa 40 miglia dalle navi. Quella mattina non tutti i contatti radar portarono a qualcosa: alle 9:03 i caccia erano andati incontro a un segnale senza trovare nessuno.",
+     "debriefing_it": "Il radar del 1942 mostrava un puntino, e i caccia della Yorktown non avevano niente per farsi riconoscere: bisognava andare a vedere, e molta fatica andò sprecata. Quella mattina alle nove inseguirono un contatto e non trovarono nulla. Verso le undici due caccia della Yorktown abbatterono un idrovolante a quattro motori vicino alle navi.",
      "riusa": [
-      "intercettare ricognitore",
-      "gregari con ordini"
+      "intercettare un ricognitore",
+      "guida radio dalla portaerei"
      ],
      "nuovo": [
-      "F4F",
-      "idrovolante quadrimotore",
-      "falsi contatti amici"
+      "riconoscere un aereo prima di sparare",
+      "un compagno che spara se si esita",
+      "idrovolante quadrimotore"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op2-m3"
@@ -2794,7 +2819,8 @@
       "4 F4F (MANCA: al loro posto l'F6F)",
       "portaerei Lexington (MANCA: al suo posto la Yorktown) e Yorktown",
       "due incrociatori pesanti (MANCA: al loro posto il Fletcher)",
-      "due cacciatorpediniere"
+      "due cacciatorpediniere",
+      "incrociatore Minneapolis e un gemello"
      ],
      "alleati": [
       "3 Zero (a6m)",
@@ -4537,6 +4563,20 @@
      "ente": "US Army Center of Military History, copia HyperWar",
      "url": "https://www.ibiblio.org/hyperwar/USA/USA-P-Guadalcanal/USA-P-Guadalcanal-6.html",
      "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Raizo Tanaka, Japan's Losing Struggle for Guadalcanal, parte II (Proceedings, agosto 1956)",
+     "ente": "USNI",
+     "url": "https://www.usni.org/magazines/proceedings/1956/august/japans-losing-struggle-guadalcanal",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "IJA Transport Shinanogawa Maru, Tabular Record of Movement (con le pagine gemelle di Nako e Hirokawa Maru)",
+     "ente": "CombinedFleet",
+     "url": "https://www.combinedfleet.com/Shinanogawa_t.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4561,7 +4601,9 @@
     "24 agosto, cielo: F1 dice che le nuvole nascosero i bombardieri; F30 dice tempo ottimo e visibilità senza limiti, e che non si vedevano perché scendevano dalla parte del sole. Nel gioco vale F30.",
     "24 agosto, timone della Enterprise: il rapporto di F30 dice 18:50, altre pagine 18:21; durò 38 minuti per tutti.",
     "14 novembre, primo avvistamento degli incrociatori: F3 dice 8:15, F14 e F23 dicono 8:50. Nel gioco vale F14.",
-    "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32."
+    "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32.",
+    "14 novembre, l'ultimo trasporto affondato: la pagina CombinedFleet del Nako Maru lo mette nel gruppo veloce e lo dà affondato dopo le 16:10; le pagine di Shinanogawa e Hirokawa nello stesso passo scrivono Naka Maru. Nel gioco vale Nako.",
+    "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC."
    ],
    "missioni": [
     {
@@ -5337,46 +5379,51 @@
      "titolo_it": "Fino al tramonto",
      "titolo_en": "UNTIL SUNSET",
      "data": "1942-11-14",
-     "ora": "12:50 locali",
+     "ora": "15:30-17:41 locali, strette in sei minuti: gli ultimi attacchi e poi l'ordine di proseguire",
      "luogo": "La Slot, fra New Georgia e Santa Isabel, diretti a Guadalcanal",
      "tipo": "difesa_flotta",
-     "tipo2": "pattugliamento",
+     "tipo2": "intercettazione",
      "aereo": "a6m",
      "reparto": "Distaccamento a Buin del gruppo aereo della Hiyo (reparto vero), con un pilota immaginario",
      "carico": "nessuno",
-     "gesto_unico": "Scegliere quale trasporto coprire, mentre le navi si fermano una dopo l'altra fino al tramonto.",
+     "gesto_unico": "Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua.",
      "storicita": "ispirata",
-     "briefing_it": "Il convoglio porta uomini e viveri a chi sta a Guadalcanal. Siamo lontani dalla base e in pochi. Copri le navi dai bombardieri in picchiata e dai siluranti. Non potrai fermarli tutti: scegli chi sta per sganciare. Quando il cambio tarda, resta sopra le navi. Il viaggio di ritorno è ancora lungo.",
-     "obiettivo": "Salva almeno quattro trasporti fino al tramonto",
+     "briefing_it": "Sono partite undici navi. Sette si muovono ancora. Portano uomini e riso a Guadalcanal. Noi siamo in tre. Il cambio arriva prima del buio, dicono. Non li fermerai tutti. Scegli quello che ha ancora la bomba. Quello che l'ha già sganciata, lascialo andare. Anche se ce l'hai davanti.",
+     "obiettivo": "Fa' arrivare al tramonto almeno quattro trasporti",
      "stelle": [
-      "abbatti 3 attaccanti prima dello sgancio",
-      "il gregario resta in volo fino al tramonto"
+      "Ne restano almeno sei",
+      "Il Tre torna a casa, e nessuno ha colpito gli uomini in acqua"
      ],
      "svolgimento": [
-      "0:00 arrivo sul convoglio, mare calmo",
-      "0:40 SBD dall'alto",
-      "2:00 TBF bassi sul mare",
-      "3:30 punto di controllo: navi ferme e in fumo",
-      "4:00 seconda ondata, il cambio non arriva",
-      "6:30 tramonto, il gruppo di testa prosegue"
+      "0:00 sopra il convoglio: sette navi in moto, una ferma che brucia",
+      "0:27 picchiatori da sud-ovest, con la scorta",
+      "1:45 siluranti bassi da due lati: tre sulle navi in moto, due sul relitto",
+      "3:05 il cambio non arriva",
+      "3:20 altri picchiatori, dal sole, uno per nave",
+      "5:20 uno solo, sulla prima nave della fila",
+      "5:50 il caccia di testa lampeggia: avanti"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
-       "se": "un trasporto resta fermo",
-       "allora": "i cacciatorpediniere si fermano a raccogliere gli uomini e vanno coperti"
+       "se": "due siluranti vanno sulla nave ferma",
+       "allora": "il capo prende quelli davanti e lascia decidere al giocatore"
       },
       {
-       "se": "il giocatore insegue un bombardiere in ritirata",
-       "allora": "la radio lo richiama sul convoglio"
+       "se": "resta un solo bombardiere",
+       "allora": "va fermato prima che sganci sulla nave di testa"
+      },
+      {
+       "se": "il giocatore insegue chi ha già sganciato",
+       "allora": "il capo lo richiama sulle navi"
       }
      ],
-     "durata_min": 8,
-     "meteo": "primo pomeriggio fino al tramonto, mare calmo, poche nubi",
+     "durata_min": 6,
+     "meteo": "tardo pomeriggio, sole basso, mare calmo, poche nubi",
      "nemici": [
       "SBD",
       "TBF",
-      "F4F (MANCA:F4F)"
+      "F4F"
      ],
      "alleati": [
       "trasporti",
@@ -5391,24 +5438,46 @@
        ]
       },
       {
-       "fatto": "Verso le 12:50 SBD dei Marines e TBF della Enterprise attaccarono il convoglio da Henderson, e gli attacchi continuarono fino al tramonto.",
+       "fatto": "Undici trasporti partirono in quattro colonne a undici nodi; fra le 12:50 e le 17:30 furono attaccati più volte da aerei che riarmavano a Henderson.",
        "fonti": [
+        "F35",
+        "F14",
         "F3"
        ]
       },
       {
-       "fatto": "Circa sei Zero tentarono di intercettare i TBF.",
+       "fatto": "Shinanogawa e Arizona furono colpiti insieme verso le 15:30, il Nako dopo le 16:10; i cacciatorpediniere raccolsero gli uomini uno per uno.",
        "fonti": [
-        "F14"
+        "F36"
+       ]
+      },
+      {
+       "fatto": "Quattro siluranti trovarono Arizona e Shinanogawa fermi in mare.",
+       "fonti": [
+        "F36"
+       ]
+      },
+      {
+       "fatto": "Alle 17:41 arrivò l'ordine di proseguire con ciò che restava: Hirokawa, Kinugawa, Yamatsuki e Yamaura.",
+       "fonti": [
+        "F36"
+       ]
+      },
+      {
+       "fatto": "I cacciatorpediniere salvarono circa cinquemila uomini.",
+       "fonti": [
+        "F35",
+        "F3"
        ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario.",
-      "La durata del turno di copertura e il passaggio di consegne sono nostri.",
-      "Ondate compresse."
+      "I tre piloti sono immaginari, e anche il fratello del Tre.",
+      "Che gli Zero fossero tre e che il cambio non arrivi: è una scena nostra, ispirata agli attacchi in cui sopra le navi c'erano pochi caccia o nessuno.",
+      "Le ondate sono compresse e più piccole. I siluri sulla nave ferma sono nostri: i siluranti veri trovarono altre due navi ferme.",
+      "Una bomba basta a fermare un trasporto."
      ],
-     "debriefing_it": "La copertura fu troppo debole. Sei trasporti su undici andarono perduti e uno tornò indietro; quattro proseguirono e si arenarono a Guadalcanal. I cacciatorpediniere salvarono migliaia di uomini, ma quasi tutto il materiale non arrivò. Per i soldati sull'isola la fame continuò.",
+     "debriefing_it": "Di undici trasporti, quel giorno sei andarono perduti e uno tornò indietro. I cacciatorpediniere salvarono circa cinquemila uomini, ma quasi niente di ciò che le navi portavano. Le ultime quattro si arenarono a Guadalcanal e furono distrutte al mattino. A terra scesero circa duemila soldati. Per chi era già lì, la fame continuò.",
      "riusa": [
       "difesa flotta",
       "aerosiluranti",
@@ -5416,8 +5485,8 @@
       "ondate"
      ],
      "nuovo": [
-      "gruppo di trasporti che rallenta e si ferma",
-      "passaggio di luce fino al tramonto"
+      "navi che si fermano, bruciano e si piegano",
+      "scegliere chi coprire"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op4-m4"
