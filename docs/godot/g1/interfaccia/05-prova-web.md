@@ -43,17 +43,6 @@ se ogni fotogramma tiene occupato il gioco per tanti ms:
 | Ritardo del suono | — | 44–81 ms | 67 ms | 0–12 ms |
 | Silenzio dopo uno scatto di 250 ms | — | **260–285 ms** | 0 ms | 0 ms |
 
-**Peso** (MB, con il solo F6F): motore `.wasm` 32 (gzip 9,6; brotli 6,8); `.pck` 197 (gzip 130); totale 230 (gzip 141).
-Dentro il `.pck`: texture per computer (S3TC, BPTC) 75, per telefono (ETC2, ASTC) 75, modelli 14, mare 13, audio 6, nuvole 5.
-
-| Da togliere per il telefono | MB (gzip) | Condizione |
-|---|---|---|
-| Texture da computer | 75 (45) | profilo di esportazione separato; non girerà sui computer senza ETC2 `[DA VERIFICARE]` |
-| Aerei a 4096 | 41 (26) | profilo telefono corretto, e `vestito.gd` non deve dare errore se manca la piena |
-| Piloti a piena misura | 27 (19) | restano i «leggero» |
-
-Memoria in Chromium: WASM 137 MB, pagina circa 700 MB; non è quella di un iPhone. Menu dopo 10–16 s, seconda volta 8–9 s (locale, grafica software).
-
 ## Solo letto (iPhone vero non provato)
 
 - WebGL 2 soltanto; thread solo con le due intestazioni; iOS 16 o più recente. [04-piattaforme.md §1]
@@ -63,29 +52,5 @@ Memoria in Chromium: WASM 137 MB, pagina circa 700 MB; non è quella di un iPhon
 - **Inclinazione**: in Godot i sensori funzionano solo nelle app Android e iOS, non nel browser (documentazione `Input` 4.8; nel motore web non c'è
   nemmeno la richiesta di permesso). «Guida inclinando» nella pausa lì non fa nulla.
 - Salvataggi cancellati dopo 7 giorni di uso di Safari senza tornare sul sito. [04 §1]
-- Tastiera: Godot nel browser non ne sa l'altezza, il modulo non si sposta sopra `[DA VERIFICARE]`.
 
-## Profilo di esportazione consigliato (per chi cura `export_presets.cfg`)
-
-```
-[preset.N]
-name="Web"
-platform="Web"
-export_filter="all_resources"
-include_filter="*.json, *.bin, *.comp"
-exclude_filter="prove/*, uscite/*, android/*, PROPRIETA.json, *.md"
-export_path="uscite/web/index.html"
-
-[preset.N.options]
-variant/extensions_support=false
-variant/thread_support=true          ; false se il server non manda le due intestazioni
-vram_texture_compression/for_desktop=true   ; false nel profilo solo telefono
-vram_texture_compression/for_mobile=true
-html/canvas_resize_policy=2
-html/focus_canvas_on_start=true
-html/experimental_virtual_keyboard=true
-progressive_web_app/enabled=false
-shader_baker/enabled=false
-```
-
-La pagina esportata ha uno script al suo interno: con le regole di sicurezza del sito va ammesso con la sua impronta (04 §1).
+Il profilo di esportazione vero è «Web» in `godot/export_presets.cfg` (serve `experimental_virtual_keyboard=true`, senza non si scrive).

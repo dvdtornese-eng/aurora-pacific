@@ -38,16 +38,21 @@ if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
 // La vernice degli aerei resta com'è, è ciò che si guarda sempre da vicino.
 const LATI_WEB = [
   [/_lontano_/, 512], [/^mezzi\/(edifici|terra|ordigni)\//, 512], [/^mezzi\/.*_(normali|orm)/, 1024],
-  [/^mezzi\/navi\//, 1024], [/^personaggi\/.*_leggero_/, 512], [/^personaggi\//, 1024], [/^icona\.png/, 256],
+  [/^mezzi\/navi\//, 1024], [/^personaggi\//, 1024], [/^icona\.png/, 256],
+  // le mappe grandi: i colori interi (più piccoli sfocano campi e crateri), maschere e normali no: a 1024 non si nota e ogni mappa pesa 5-7 MB in meno
+  [/^isole\/dati\/.*\/(maschera|normali)_/, 1024],
 ];
 const rimpicciolisci = (f, testo) => {
   const lato = LATI_WEB.find(([re]) => re.test(f))?.[1];
   return lato ? testo.replace('process/size_limit=0', `process/size_limit=${lato}`) : testo;
 };
-// ciò che nel browser non si usa mai: le nuvole a volume (vogliono RenderingDevice) e le maglie grandi dei rottami che hanno la gemella piccola
+// ciò che nel browser non si usa mai: le nuvole a volume (vogliono RenderingDevice), i volti pieni e le maglie grandi dei rottami che hanno la gemella piccola
 function maiNelBrowser(dove) {
   const maglie = 'effetti/rottami/maglie', ci = fs.existsSync(path.join(dove, maglie)) ? fs.readdirSync(path.join(dove, maglie)) : [];
-  return ['nuvole/volume/*', 'nuvole/risorse/forme.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
+  // dei volti basta il modello leggero (personaggio.gd usa quello che trova); occhi e iride sono gli stessi per tutti e due
+  const volti = ['pilota-usa', 'pilota-giap'].filter((c) => fs.existsSync(path.join(dove, `personaggi/${c}/${c}_leggero.glb`)))
+    .flatMap((c) => ['.glb', ...['colore', 'normali', 'orm', 'bocca', 'denti'].map((x) => `_${x}.webp`)].map((x) => `personaggi/${c}/${c}${x}`));
+  return [...volti, 'nuvole/volume/*', 'nuvole/risorse/forme.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
 }
 
 // tutto ciò che una missione non usa: mezzi che non nomina, altre mappe, altre missioni con i loro testi, filmati e voci
@@ -62,6 +67,9 @@ function nonServe(dove, id) {
   via.push(...cartelle('mezzi/aerei').filter((m) => !usati.includes(`"${m}"`)).map((m) => `effetti/rottami/maglie/${m}*`));
   via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `isole/dati/${m}/*`));
   via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `dati/mappe/${m}.*`));
+  // chi parla in volto nel briefing: le battute di tutti stanno in un file solo, «id» comincia con la missione
+  const parla = JSON.stringify(Object.entries(JSON.parse(fs.readFileSync(path.join(dove, 'personaggi/voci/battute.json'), 'utf8')).battute).filter(([, b]) => JSON.stringify(b).includes(id)));
+  via.push(...['pilota-usa', 'pilota-giap'].filter((c) => !parla.includes(`"${c}"`)).map((c) => `personaggi/${c}/*`));
   for (const f of fs.readdirSync(path.join(dove, 'dati/campagna/missioni')).filter((f) => f.endsWith('.json') && f !== `${id}.json`)) {
     const altra = f.replace('.json', '');
     via.push(`dati/campagna/*/${f}`, `personaggi/voci/*/${altra}_*`);

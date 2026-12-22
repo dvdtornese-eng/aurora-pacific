@@ -163,6 +163,50 @@ func prova_riprendi_dal_punto_di_ripresa() -> void:
 	Sessione.chiudi()
 
 
+## l'azione «salto»: nero con la scritta, comandi fermi, e quando si riapre camera, cielo e origine sono quelli dell'altro posto. Anche
+## riprendendo da un punto dopo il salto
+func prova_salto_dentro_una_missione() -> void:
+	var g: Principale = _principale()
+	g.nuova_partita = func() -> Partita: return Battaglia.new()
+	g.missione = VoloLibero.dati({})
+	g.missione["ambiente"] = {"mappa": "mare", "ora": 8.0, "livello": 2.0, "foschia": 0.5, "vento": [0, 0, 0]}
+	(g.missione["inneschi"] as Array).append_array([
+		{"id": "via", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "salto", "scritta": "op3-m1.luogo", "pos": [24000, 600, -9000], "rotta": 270, "velocita": 95,
+			"area": {"centro": [22000, -8000], "raggio_m": 12000, "tetto_m": 4000}, "ambiente": {"ora": 12.0, "livello": 0.1, "foschia": 0.2}}]},
+		{"id": "qui", "se": {"tipo": "dopo", "innesco": "via", "secondi": 2}, "allora": [{"tipo": "ripresa"}]}])
+	radice.add_child(g)
+	if g.scena != &"volo":
+		g.vai(&"volo")
+		await g.scena_cambiata
+	Sessione.set_physics_process(false)
+	var s: ScenaVolo = g.attuale as ScenaVolo
+	while Sessione.partita.passo_n < 75:
+		Sessione.un_passo()
+	verifica(Sessione.comandi_fermi and s._nero != null and s._nero._scritta.text != "", "si fa nero e si legge dove si va")
+	uguale(Mondo.livello, 2.0, "il cielo non cambia finché si vede ancora")
+	while Sessione.partita.passo_n < 110:
+		Sessione.un_passo()
+	uguale([Mondo.livello, s._nero._nero.modulate.a, Sessione.comandi_fermi], [0.1, 1.0, true], "dietro al nero cambia il tempo")
+	var io: Aereo = Sessione.partita.giocatore
+	verifica(Mondo.origine.distance_to(Vector3(24000, 0, -9000)) < 2.0 * Mondo.SCATTO_ORIGINE, "l'origine va con lui: %s" % Mondo.origine)
+	verifica(s.viste[io.id].mezzo == io and s.viste[io.id]._pos_a.distance_to(io.pos) < 5.0, "il suo aereo si disegna di là, non a metà strada")
+	for i: int in 2:
+		await radice.get_tree().process_frame
+	verifica(s.regia.camera.global_position.distance_to(Mondo.in_scena(io.pos)) < 60.0, "e la camera gli sta dietro")
+	await radice.get_tree().create_timer(ScenaVolo.NERO_DEL_SALTO + Sipario.SECONDI + 0.3).timeout
+	verifica(not Sessione.comandi_fermi and not s._nero._nero.visible, "si riapre e si pilota")
+	while Sessione.ripresa == null:
+		Sessione.un_passo()
+	Mondo.imposta(8.0, 2.0, 0.5)
+	g._chiede(&"riprendi")
+	await g.scena_cambiata
+	uguale([Mondo.livello, Sessione.partita.giocatore.pos.x > 20000.0], [0.1, true], "riprendendo di là il tempo è quello di là")
+	verifica(not Sessione.comandi_fermi, "e i comandi sono liberi")
+	Mondo.imposta(12.0, 0.0, 0.0)
+	Sessione.set_physics_process(true)
+	Sessione.chiudi()
+
+
 ## una scena tolta non ascolta più: la partita nuova parte nello stesso fotogramma in cui la vecchia aspetta di essere cancellata
 func prova_la_scena_tolta_tace() -> void:
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo

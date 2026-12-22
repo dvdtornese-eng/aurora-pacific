@@ -1,0 +1,21 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Primo pomeriggio limpido, porto calmo, vulcani tutto intorno. Numeri di ripresa da rifinire guardandola.",
+ "id": "op6-g2",
+ "comandi_fermi": true,
+ "vero": "Il porto di Rabaul chiuso fra i vulcani, con le navi da guerra tornate la mattina dalla battaglia della baia dell'Imperatrice Augusta.",
+ "inventato": "I tre piloti e le loro parole.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [70, 14, 120], "a": [55, 12, 95], "guarda": [0, 10, -40], "fov": [50, 46], "mano": 0.2,
+   "in_piedi": { "da": [45, 18, 150], "a": [36, 16, 125], "guarda": [0, 12, -30], "fov": [64, 60] },
+   "nota": "Il cacciatorpediniere si muove piano nell'acqua ferma del porto; dietro, i vulcani. Una giornata da cartolina. Suono: acqua contro lo scafo, un gabbiano, motori lontani." },
+  { "dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-5.8, 1.5, -6.6], "a": [-5, 1.4, -5.8], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": { "da": [-4.6, 1.9, -9.4], "a": [-3.9, 1.7, -8], "fov": [58, 54] },
+   "nota": "Il vecchio, di profilo. Parla senza girare la testa: qui si campa dieci giorni. Suono: il suo motore, la radio." },
+  { "dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-24, 4, -95], "a": [-18, 3, -70], "guarda": [0, 0, 0], "fov": [34, 32], "mano": 0.5,
+   "in_piedi": { "da": [-15, 5, -120], "a": [-11, 4, -92], "guarda": [0, 0, 0], "fov": [42, 38] },
+   "nota": "Dall'altra parte dei vulcani: quattro bimotori affiancati, a pelo d'acqua. Suono: un rombo basso che cresce." },
+  { "dura": 4.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 2.6, 13], "guarda": [0, -0.5, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-4, 3.6, 17], "guarda": [0, -1, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: il porto sotto, la città in fondo, i vulcani. La camera si ferma dove comincia il gioco." }
+ ]
+}
