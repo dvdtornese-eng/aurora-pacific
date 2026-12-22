@@ -380,3 +380,9 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Curtiss P-40E Warhawk (`godot/mezzi/aerei/p40`) | «Curtiss P-40E Warhawk (AK875)» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/0fb42a17f7834bfb8b3a679e51e8f0c2 | CC0 1.0 |
 | Nakajima Ki-43 Hayabusa (`godot/mezzi/aerei/ki43`) | «Nakajima Ki-43-II Hayabusa — 6430» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/39680b038f75498d9266ab4016e7e14e | CC0 1.0 |
 | Consolidated PBY Catalina (`godot/mezzi/aerei/pby`) | «PBY-6A Catalina» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/3d59b109c8b741ebad48cb9bc346679a | CC0 1.0 |
+| Vought OS2U Kingfisher (`godot/mezzi/navi/os2u`) | «Vought OS2U-3 Kingfisher — BuNo 5909» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/vought-os2u-3-kingfisher-buno-5909-8a772887a9f544f49a9d94741d7cce04 | CC0 1.0 |
+| Nakajima B6N Tenzan «Jill» (`godot/mezzi/aerei/b6n`) | «Nakajima B6N2 Tenzan — コ-B6-11» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4f523b277b904949a99cdf5fdf132965 | CC0 1.0 |
+| Yokosuka D4Y Suisei «Judy» (`godot/mezzi/aerei/d4y`) | «Yokosuka D4Y1 Suisei — c/n 4316» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/395813c2bbea4b5c9ae0b4c9e2cc01f6 | CC0 1.0 |
+| Mitsubishi A5M «Claude», controfigura (`godot/mezzi/aerei/a5m`) | «Nakajima Ki-27 Otsu» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/cdeb6a704bb04442bfa7f65f09fe4160 | CC0 1.0 |
+| Martin B-26 Marauder (`godot/mezzi/aerei/b26`) | «Martin B-26G Marauder — 43-34581» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/ec9cd1afbdab41c7a080d32f28a76a77 | CC0 1.0 |
+| Lockheed P-38J Lightning (`godot/mezzi/aerei/p38`) | «Lockheed P-38 Lightning — 44-53232» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/da49677724f04f71a5c02d08af382b56 | CC0 1.0 |
