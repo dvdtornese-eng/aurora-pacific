@@ -22,7 +22,7 @@ func prova_luzon() -> void:
 	await _mappa("luzon", {
 		"cime": [[19728, -2160, 700, 1026, 50], [-22600, 4800, 800, 1745, 50], [0, 0, 100, 148, 1]],
 		"mare": [[-75000, 20000], [20000, 60000], [-33000, -105000]], "porto": [], "acqua": ["lingayen", "baia_manila"],
-		"piante": {"kunai": Vector2(1700, 1700), "albero": Vector2(-5000, -4300)},
+		"piante": {"kunai": Vector2(-1500, -2600), "albero": Vector2(-5000, -4300)},
 		"occhi": [Vector3(1500, 560, 2600), Vector3(1500, 5000, -14500), Vector3(9500, 650, 3000), Vector3(-2000, 3000, -9000)],
 	})
 

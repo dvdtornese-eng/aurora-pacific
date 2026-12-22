@@ -17,7 +17,7 @@ INDIRIZZO = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}
 LAT0, LON0 = 21.4836, -158.0397
 M_LAT = 110724.0
 M_LON = 111320.0 * math.cos(math.radians(LAT0))
-CARTELLA = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("OAHU_DEM", "/tmp/oahu_dem"))
+CARTELLA = pathlib.Path(sys.argv[1] if __name__ == "__main__" and len(sys.argv) > 1 else os.environ.get("OAHU_DEM", "/tmp/oahu_dem"))
 
 
 def lonlat(x, z):

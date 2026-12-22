@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1942-11-14", "fuso": 11, "lat": -8.5, "lon": 158.75, "ora": 17.55, "livello": 0.1, "foschia": 0.18, "vento": [-2, 0, 1], "fumi": [{"pos": [-3309, -2124], "brucia": "nero"}]},
  "area": {"centro": [600, 500], "raggio_m": 15000, "tetto_m": 6000, "richiamo": "op4-g2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 1},
- "ripiego_modelli": {"f4f": "f6f", "hayashio": "fubuki", "kawakaze": "fubuki"},
+ "ripiego_modelli": {"hayashio": "fubuki", "kawakaze": "fubuki"},
  "punti": {"sud_est": [9800, 300, 9800], "sopra": [600, 2400, 500], "relitti": [-3260, 200, -1560]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [-1527, 3100, -825], "rotta": 130, "velocita": 95, "manetta": 0.8},
  "gruppi": [
