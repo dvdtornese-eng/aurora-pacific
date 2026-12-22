@@ -38,10 +38,11 @@ const PORTANZA_MAX: float = STACCO * STACCO   ## oltre c'è lo stallo
 const RESISTENZA_IN_ARIA: float = 1.2  ## m/s² in più per un aereo lento, a muso alto e carrello fuori [DA VERIFICARE]
 
 ## per aereo: quanto stanno sotto le ruote (m, aerei-dati.js) e l'assetto in rad da fermo, in corsa a coda alta e al decollo (ASSETTO di
-## pista.js). L'F4F non è nel gioco web: ha i numeri dell'F6F, che ne fa le veci anche in scena [DA VERIFICARE]
+## pista.js). L'F4F non è nel gioco web: ha i numeri dell'F6F, che ne fa le veci anche in scena [DA VERIFICARE]. Il P-47 è misurato
+## sul modello (22/12): da fermo poggia su tre ruote a 12,4 gradi
 const TERRA: Dictionary[StringName, Array] = {
 	&"sbd": [2.28, 0.191, 0.0, 0.12], &"tbf": [2.26, 0.045, 0.0, 0.1], &"f6f": [2.53, 0.176, 0.0, 0.11], &"f4f": [2.53, 0.176, 0.0, 0.11],
-	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [2.06, 0.188, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [2.43, 0.186, 0.0, 0.12],
+	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [2.06, 0.188, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [1.92, 0.216, 0.0, 0.12],
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
 const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra

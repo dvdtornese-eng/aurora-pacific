@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const APPESI_ALLA_PANCIA: Array[String] = ["p47"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
