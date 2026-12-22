@@ -72,7 +72,7 @@ func prova_ogni_bomba_ha_il_suo_posto() -> void:
 func prova_gli_attacchi_stanno_sull_aereo() -> void:
 	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
 		var s: SchedaMezzo = SchedaMezzo.di(StringName(id), &"aereo")
-		if s == null or s.id != StringName(id) or not s.punti.has(&"carichi") or not ResourceLoader.exists(s.scena):
+		if s == null or s.id != StringName(id) or not (s.punti.has(&"carichi") or s.punti.has(&"razzi")) or not ResourceLoader.exists(s.scena):
 			continue
 		var n: Node3D = (load(s.scena) as PackedScene).instantiate() as Node3D
 		radice.add_child(n)
@@ -80,7 +80,7 @@ func prova_gli_attacchi_stanno_sull_aereo() -> void:
 		for m: Node in n.get_node(^"Vicino").find_children("*", "MeshInstance3D", true, false):
 			if not String(m.name).begins_with("Elica"):
 				facce.append_array((n.global_transform.affine_inverse() * (m as MeshInstance3D).global_transform) * (m as MeshInstance3D).mesh.get_faces())
-		for p: Vector3 in s.punti[&"carichi"]:
+		for p: Vector3 in s.punti.get(&"carichi", []) + s.punti.get(&"razzi", []):
 			var sotto: float = INF
 			for dz: float in [-0.25, 0.0, 0.25]:
 				for i: int in range(0, facce.size(), 3):
@@ -89,6 +89,25 @@ func prova_gli_attacchi_stanno_sull_aereo() -> void:
 						sotto = minf(sotto, (c as Vector3).y)
 			verifica(sotto - p.y > -0.12 and sotto - p.y < 0.14, "%s: l'attacco a x %.1f sta a %.2f m dall'aereo" % [id, p.x, sotto - p.y])
 		n.queue_free()
+
+
+## Prima si vedevano partire dal nulla: ogni razzo ha il suo attacco, e quello che se ne va è dalla parte da cui lo lascia la simulazione
+func prova_i_razzi_stanno_sotto_le_ali() -> void:
+	for id: String in ModoLibera.CARICHI:
+		var tipi: Array = Ordigno.CARICHI.get(StringName(ModoLibera.CARICHI[id]), [])
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id), &"aereo")
+		if tipi.is_empty() or not Ordigno.RAZZI.has(tipi[0]) or s == null or s.id != StringName(id):
+			continue
+		var v: VistaAereo = _con(StringName(id), tipi)
+		var x: Array = _appesi(v)
+		uguale(x.size(), tipi.size(), "%s: tanti razzi quanti ne porta" % id)
+		for i: int in x.size():
+			# Battaglia._molla: dopo lo sgancio ne restano pari = destra, dispari = sinistra
+			verifica(signf(x[i]) == (1.0 if (x.size() - i - 1) % 2 == 0 else -1.0) and absf(x[i]) > 2.0, "%s: il razzo %d è dalla sua parte (%s)" % [id, i, x])
+		_stacca(v)
+		_stacca(v)
+		uguale(_appesi(v), x.slice(2), "%s: ne partono due, gli altri non si muovono" % id)
+		v.queue_free()
 
 
 func prova_da_lontano_le_bombe_delle_ali_non_costano() -> void:
@@ -132,7 +151,8 @@ func prova_una_bomba_senza_modello_non_rompe_niente() -> void:
 
 func prova_ogni_ordigno_si_vede_e_ha_la_misura_vera() -> void:
 	for d: Array in [[&"bomba_100", 0.977, &"sbd"], [&"bomba_500", 1.503, &"sbd"], [&"bomba_1000", 1.765, &"sbd"],
-			[&"bomba_250", 1.727, &"a6m"], [&"bomba_800", 2.426, &"b5n"], [&"siluro_91", 5.27, &"b5n"], [&"siluro_mk13", 4.09, &"b5n"]]:
+			[&"bomba_250", 1.727, &"a6m"], [&"bomba_800", 2.426, &"b5n"], [&"siluro_91", 5.27, &"b5n"], [&"siluro_mk13", 4.09, &"b5n"],
+			[&"razzo_127", 1.715, &"f4u"]]:
 		var id: StringName = d[0]
 		var s: SchedaMezzo = SchedaMezzo.di(id, &"ordigno")
 		verifica(s != null and s.id == id, "%s ha il suo modello" % id)
@@ -142,7 +162,8 @@ func prova_ogni_ordigno_si_vede_e_ha_la_misura_vera() -> void:
 		verifica(int(s.grezza["triangoli"]["vicino"]) <= 1500 and int(s.grezza["triangoli"]["lontano"]) <= 160, "%s sta nel conto dei triangoli" % id)
 		var v: VistaAereo = _aereo(d[2], id)
 		var n: Node3D = v.get_node_or_null(NodePath(String(id))) as Node3D
-		verifica(n != null and n.position.y < v.scheda.punto(&"carichi").y, "%s sta sotto l'aereo (%s)" % [id, d[2]])
+		var dove: StringName = &"razzi" if Ordigno.RAZZI.has(id) else &"carichi"
+		verifica(n != null and n.position.y < v.scheda.punto(dove).y, "%s sta sotto l'aereo (%s)" % [id, d[2]])
 		v.queue_free()
 
 

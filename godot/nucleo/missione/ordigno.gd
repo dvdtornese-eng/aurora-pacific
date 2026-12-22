@@ -20,6 +20,7 @@ const CARICHI: Dictionary[StringName, Array] = {
 	&"bombe_500_rit_x4": [&"bomba_500", &"bomba_500", &"bomba_500", &"bomba_500"],
 	&"bombe_60_x4": [&"bomba_60", &"bomba_60", &"bomba_60", &"bomba_60"],
 	&"siluro_mk13": [&"siluro_mk13"], &"siluro_91": [&"siluro_91"], &"parafrag_x35": [&"parafrag"],
+	&"razzi_x6": [&"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127"],
 	&"razzi_x8": [&"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127", &"razzo_127"],
 }
 ## i carichi di tante bombe uguali: quante sono, se non sono scritte una per una
@@ -29,8 +30,8 @@ const TANTE: Dictionary[StringName, int] = {&"parafrag_x35": 35}
 const SILURI: Dictionary[StringName, Array] = {
 	&"siluro_mk13": [17.2, 5000.0, 31.0, 92.0], &"siluro_91": [21.6, 2000.0, 46.0, 105.0],
 }
-## i razzi: spinta in m/s² e per quanti secondi. Quello americano da 5 pollici (HVAR, dal luglio 1944) aggiunge circa 420 m/s alla
-## velocità dell'aereo [DA VERIFICARE con i manuali]
+## i razzi: spinta in m/s² e per quanti secondi. Quello americano da 5 pollici (HVAR, dal luglio 1944) aggiunge 1375 piedi al secondo,
+## 419 m/s, alla velocità dell'aereo (U.S. Rocket Ordnance: Development and Use in World War II, 1946)
 const RAZZI: Dictionary[StringName, Array] = {&"razzo_127": [350.0, 1.2]}
 const SOTTO_L_ALA: float = 2.6         ## m dalla mezzeria: metà a sinistra e metà a destra
 ## i carichi con la spoletta ritardata: 3 marzo 1943, bombe da 500 libbre con cinque secondi di ritardo (Rodman, A War of Their Own)

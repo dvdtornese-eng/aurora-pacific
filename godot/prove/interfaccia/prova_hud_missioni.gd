@@ -178,6 +178,7 @@ func prova_carico_senza_parole() -> void:
 	for quattro: String in ["bombe_500_x4", "bombe_500_rit_x4"]:       # ne mostrava due o tre: leggeva il nome del carico, non che cosa c'è dentro
 		uguale(HudVolo.sagome_del_carico(quattro), PackedByteArray([0, 0, 0, 0]), "%s: quattro bombe grandi" % quattro)
 	uguale(HudVolo.sagome_del_carico("razzi_x8"), PackedByteArray([3, 3, 3, 3]), "otto razzi, quattro coppie")
+	uguale(HudVolo.sagome_del_carico("razzi_x6"), PackedByteArray([3, 3, 3]), "sei razzi, tre coppie")
 	for carico: StringName in Ordigno.CARICHI:
 		verifica(not HudVolo.sagome_del_carico(carico).is_empty(), "%s ha la sua sagoma" % carico)
 	# le tre missioni leggono il carico dai loro dati
