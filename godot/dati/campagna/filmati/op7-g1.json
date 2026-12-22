@@ -1,0 +1,21 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Tutto al buio: si vedono le fiammelle degli scarichi, la schiuma delle prue e il faro della nave di guardia che fruga. Numeri di ripresa da rifinire guardandola.",
+ "id": "op7-g1",
+ "comandi_fermi": true,
+ "vero": "Betty con il siluro a pelo d'acqua dopo il tramonto, mare calmo, niente luna; le navi americane in formazione a est di Makin.",
+ "inventato": "Il capo e l'equipaggio del giocatore, la nave di guardia sulla loro strada, le parole.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-26, -6, -40], "a": [-19, -5, -28], "guarda": [6, 1, 20], "fov": [46, 42], "mano": 0.25,
+   "in_piedi": { "da": [-16, -5, -50], "a": [-12, -4, -38], "guarda": [2, 1, 16], "fov": [60, 56] },
+   "nota": "Davanti al capo, quasi nell'acqua: un'ombra larga che arriva, due fiammelle azzurre sotto le ali, il siluro appeso. Suono: due motori bassi, l'acqua vicina." },
+  { "dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [30, 4, 34], "a": [24, 3, 26], "guarda": [-14, 0, -40], "fov": [48, 44], "mano": 0.2,
+   "in_piedi": { "da": [14, 6, 46], "a": [11, 5, 37], "guarda": [-5, 0, -30], "fov": [62, 58] },
+   "nota": "Dietro al giocatore, da destra: il suo bombardiere e quello del capo uno dietro l'altro, sotto di loro il mare nero. Suono: i motori, il vento." },
+  { "dura": 3.4, "camera": "legata", "chi": "nave_3", "assetto": "rotta", "da": [95, 14, -130], "a": [80, 12, -112], "guarda": [0, 12, 0], "fov": [44, 48], "mano": 0.3,
+   "in_piedi": { "da": [115, 18, -170], "a": [100, 16, -150], "guarda": [0, 14, 0], "fov": [56, 60] },
+   "nota": "La nave di guardia, da prua: la schiuma bianca, il faro che si accende e comincia a frugare. Suono: una campana, passi di corsa sul ferro." },
+  { "dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-9, 5, 30], "guarda": [0, -1, -40], "fov": [54, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-6, 6.5, 36], "guarda": [0, -1.5, -40], "fov": [60, 62] },
+   "nota": "Dietro al giocatore: davanti le due fiammelle del capo e un filo di luce che gira sull'orizzonte. La camera si ferma dove comincia il gioco." }
+ ]
+}

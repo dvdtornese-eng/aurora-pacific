@@ -113,10 +113,10 @@
  ],
  "ripiego_modelli": {"yahagi": "nagara", "fuyuzuki": "fubuki", "yukikaze": "fubuki", "isokaze": "fubuki"},
  "storici": [
-  {"campo": "ambiente.ora", "fatto": "Verso le 14:05 il capo dell'attacco della Yorktown staccò sei Avenger per l'ultimo attacco alla Yamato", "fonti": ["F44", "F18"]},
-  {"campo": "inneschi.concesso", "fatto": "La profondità dei siluri fu cambiata in volo da 10 a 20 piedi (circa 3 e 6 metri), per passare sotto la corazza", "fonti": ["F18", "F44"]},
-  {"campo": "inneschi.dall_altra_parte", "fatto": "La Yamato pendeva a sinistra; i sei Avenger attaccarono da dritta, dal fianco che si era alzato fuori dall'acqua", "fonti": ["F18", "F44"]},
-  {"campo": "navi.yahagi", "fatto": "L'incrociatore Yahagi era fermo circa 3000 metri davanti alla Yamato, con l'Isokaze fermo e in fumo vicino a lui; affondò alle 14:05 dopo 12 bombe e 7 siluri", "fonti": ["F19", "F44"]},
+  {"campo": "ambiente.ora", "fatto": "Verso le 14:05 il capo dell'attacco della Yorktown staccò sei Avenger per l'ultimo attacco alla Yamato", "fonti": ["F47", "F18"]},
+  {"campo": "inneschi.concesso", "fatto": "La profondità dei siluri fu cambiata in volo da 10 a 20 piedi (circa 3 e 6 metri), per passare sotto la corazza", "fonti": ["F18", "F47"]},
+  {"campo": "inneschi.dall_altra_parte", "fatto": "La Yamato pendeva a sinistra; i sei Avenger attaccarono da dritta, dal fianco che si era alzato fuori dall'acqua", "fonti": ["F18", "F47"]},
+  {"campo": "navi.yahagi", "fatto": "L'incrociatore Yahagi era fermo circa 3000 metri davanti alla Yamato, con l'Isokaze fermo e in fumo vicino a lui; affondò alle 14:05 dopo 12 bombe e 7 siluri", "fonti": ["F19", "F47"]},
   {"campo": "navi.fuyuzuki", "fatto": "Il Fuyuzuki (o Fuyutsuki) a sinistra e lo Yukikaze a dritta erano le due scorte ancora intere", "fonti": ["F19"]},
   {"campo": "inneschi.affonda_1", "fatto": "La nave si inclinò fino a 90 gradi, distesa sull'acqua, prima di esplodere", "fonti": ["F19"]},
   {"campo": "regole.attaccanti_sul_giocatore_max", "fatto": "Dalle 10 non c'erano più caccia giapponesi a coprirla", "fonti": ["F17", "F19"]}

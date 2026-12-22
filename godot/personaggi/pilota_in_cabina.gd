@@ -245,7 +245,7 @@ func _in_vista(a: Aereo, chi: Aereo) -> bool:
 ## giro e alzata per guardare un punto della simulazione
 func _verso(a: Aereo, punto: Vector3) -> Vector2:
 	var d: Vector3 = (a.assetto.inverse() * (punto - a.pos)).normalized()
-	var giro: float = atan2(-d.x, -d.z)
+	var giro: float = wrapf(atan2(-d.x, -d.z) - rotation.y, -PI, PI)          # il mitragliere è seduto al contrario
 	# proprio dietro: resta girato dal lato dove guarda già, senza scattare da una spalla all'altra
 	if absf(giro) > 2.6 and _testa_giro.x * giro < 0.0:
 		giro = signf(_testa_giro.x) * 2.6

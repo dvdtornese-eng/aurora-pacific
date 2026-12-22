@@ -544,8 +544,8 @@
 		guasto(t('vecchio'));
 		return;
 	}
-	// per le prove: ?scena=volo&missione=op3-m1&seme=7&profilo=mobile diventano gli argomenti di Godot
-	const argomenti = ['scena', 'missione', 'seme', 'profilo', 'prepara'].filter((k) => /^[a-z0-9_-]{1,40}$/i.test(domanda.get(k) || '')).map((k) => '--' + k + '=' + domanda.get(k));
+	// per le prove: ?scena=volo&missione=op3-m1&seme=7&profilo=mobile diventano gli argomenti di Godot. In un volo libero anche aereo e carico
+	const argomenti = ['scena', 'missione', 'seme', 'profilo', 'prepara', 'aereo', 'carico'].filter((k) => /^[a-z0-9_-]{1,40}$/i.test(domanda.get(k) || '')).map((k) => '--' + k + '=' + domanda.get(k));
 	motore = new Engine({
 		...config.godot,
 		canvas: tela,
