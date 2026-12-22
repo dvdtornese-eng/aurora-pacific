@@ -3,7 +3,8 @@ extends Node3D
 ## Ciò che brucia a terra e in porto, e il cielo sopra chi si difende. Di un grande incendio si vedono due cose:
 ##   da lontano la colonna di fumo (colonne/): alta più di un chilometro, si vede da venti e guida chi vola, tutte in una chiamata;
 ##   da vicino il fuoco vero, diverso per ogni bersaglio: hangar, fila di aerei parcheggiati, nafta sull'acqua, incendio qualunque.
-##   brucia(chi, pos, come, da_prima)   come = grande, medio, nero, piccolo; da_prima: brucia già da un pezzo
+##   brucia(chi, pos, come, da_prima)   come = grande, medio, nero, piccolo, bianco; da_prima: brucia già da un pezzo
+##   bianco = il fumogeno dei mortai: solo fumo che segna un punto, senza fuoco, senza bruciatura e senza scoppio
 ## I bersagli della simulazione li guarda da sé: chi non è più in piedi brucia, anche se si comincia a guardare a metà (replay).
 ##   spegni(chi)     salta(evento) -> vero se lo scoppio lo ha fatto lui     fotogramma(), svuota(), imposta_profilo(p), imposta_camera(c)
 ## `sfondo`: fuochi di scena che non sono bersagli (il porto visto da un'altra missione), dalla voce «fumi» dell'ambiente di missione:
@@ -15,10 +16,13 @@ const LONTANO: float = 3800.0
 const RIPROVA: float = 3.0               ## s: se il posto del fuoco serve ad altro, prima di riprenderlo si aspetta
 const COLONNE: int = 12
 const SBARRAMENTI: int = 4
+const FUMOGENI: int = 8
+const BIANCO: StringName = &"bianco"
+const FUMOGENO: StringName = &"fumogeno"        ## bersaglio senza modello: segna un punto, non salta in aria
 const SFONDO: int = -1000                ## i fuochi di sfondo contano da qui in giù
 const GIA_DA: float = 2000.0             ## s: la colonna di chi bruciava prima della missione è già tutta su
 ## quanto è grande la colonna, quanto il fuoco vicino
-const COME: Dictionary[StringName, Vector2] = {&"nero": Vector2(1.0, 1.2), &"grande": Vector2(0.8, 1.7), &"medio": Vector2(0.55, 1.1), &"piccolo": Vector2(0.0, 0.6)}
+const COME: Dictionary[StringName, Vector2] = {&"nero": Vector2(1.0, 1.2), &"grande": Vector2(0.8, 1.7), &"medio": Vector2(0.55, 1.1), &"piccolo": Vector2(0.0, 0.6), &"bianco": Vector2.ZERO}
 ## il fuoco di ogni tipo di bersaglio: ricetta, grandezza, quanto più grande è la sua colonna. Chi non c'è ha un «incendio» grande come dice COME
 const FUOCHI: Dictionary[StringName, Array] = {
 	&"hangar_caccia": [&"rogo", 1.0, 1.0], &"hangar_bombardieri": [&"rogo", 1.25, 1.2], &"hangar_idrovolanti": [&"rogo", 1.1, 1.1],
@@ -45,6 +49,7 @@ var suolo: Callable                      ## quota del suolo sotto un punto
 var viste: Dictionary[int, VistaMezzo] = {}
 var colonne: Colonne = Colonne.new(&"colonna", COLONNE)
 var sbarramenti: Colonne = Colonne.new(&"sbarramento", SBARRAMENTI)
+var fumogeni: Colonne = Colonne.new(&"fumogeno", FUMOGENI)
 var _fuochi: Dictionary[int, Fuoco] = {}
 var _in_piedi: Dictionary[int, bool] = {}          ## bersagli visti interi: quando cadono la colonna comincia da zero
 var _tacciono: Dictionary[int, bool] = {}          ## batterie: vero = hanno sparato davvero, e quando smettono è finita
@@ -56,17 +61,20 @@ var _camera: Camera3D
 func _init() -> void:
 	add_child(colonne)
 	add_child(sbarramenti)
+	add_child(fumogeni)
 
 
 func metti_scoppi(s: Scoppi) -> void:
 	scoppi = s
 	colonne.scoppi = s
 	sbarramenti.scoppi = s
+	fumogeni.scoppi = s
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	colonne.imposta_profilo(p)
 	sbarramenti.imposta_profilo(p)
+	fumogeni.imposta_profilo(p)
 	for f: Fuoco in _fuochi.values():
 		f.id = -1                            # i disegni li ha appena rifatti Scoppi
 
@@ -75,6 +83,7 @@ func imposta_camera(c: Camera3D) -> void:
 	_camera = c
 	colonne.imposta_camera(c)
 	sbarramenti.imposta_camera(c)
+	fumogeni.imposta_camera(c)
 
 
 func svuota() -> void:
@@ -84,6 +93,7 @@ func svuota() -> void:
 	_attesi.clear()
 	colonne.svuota()
 	sbarramenti.svuota()
+	fumogeni.svuota()
 
 
 func sfondo(fumi: Array) -> void:
@@ -91,6 +101,10 @@ func sfondo(fumi: Array) -> void:
 
 
 func brucia(chi: int, pos: Vector3, come: StringName, da_prima: bool = false, tipo: StringName = &"") -> void:
+	if come == BIANCO:
+		if not fumogeni.acceso(chi):
+			fumogeni.accendi(chi, pos, 1.0, GIA_DA if da_prima else 0.0)
+		return
 	if _fuochi.has(chi):
 		return
 	var misure: Vector2 = COME.get(come, COME[&"medio"])
@@ -119,6 +133,7 @@ func brucia(chi: int, pos: Vector3, come: StringName, da_prima: bool = false, ti
 
 func spegni(chi: int) -> void:
 	colonne.spegni(chi)
+	fumogeni.spegni(chi)
 	if _fuochi.has(chi):
 		scoppi.spegni(_fuochi[chi].id)
 		_fuochi.erase(chi)
@@ -148,6 +163,8 @@ static func lungo_la_fila(m: Mezzo) -> Vector3:
 ## la fine di un bersaglio a terra. Falso: non è affar suo
 func salta(e: Evento) -> bool:
 	var m: Mezzo = viste[e.chi].mezzo if viste.has(e.chi) else null
+	if m is Installazione and m.tipo == FUMOGENO:
+		return true                          # una granata fumogena si apre con un tonfo: niente palla di fuoco
 	if not (m is Installazione) or (FUOCHI.get(m.tipo, [&""]) as Array)[0] != &"fila":
 		return false
 	for c: Array in CATENA:
@@ -165,7 +182,7 @@ func fotogramma() -> void:
 		if m is Installazione:
 			if m.vivo:
 				_in_piedi[chi] = true
-			elif not _fuochi.has(chi) and (m as Installazione).brucia != &"":
+			elif not _fuochi.has(chi) and not fumogeni.acceso(chi) and (m as Installazione).brucia != &"":
 				brucia(chi, m.pos, (m as Installazione).brucia, not _in_piedi.has(chi))
 		elif m is Batteria and (m as Batteria).a_tutti:
 			_contraerea(chi, m as Batteria)
@@ -178,6 +195,7 @@ func fotogramma() -> void:
 		_vicino_o_lontano(f)
 	colonne.fotogramma()
 	sbarramenti.fotogramma()
+	fumogeni.fotogramma()
 
 
 func _vicino_o_lontano(f: Fuoco) -> void:
