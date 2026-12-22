@@ -8578,6 +8578,27 @@
      "ente": "History of War",
      "url": "https://www.historyofwar.org/articles/battles_roi.html",
      "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "Galvanic: Beyond the Reef (la sera del 25 novembre 1943)",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/content/dam/nhhc/research/publications/publication-508-pdf/Galvanic-booklet-508%20A.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "Aleutians, Gilberts and Marshalls, June 1942 - April 1944 (S. E. Morison), pagine 142-143",
+     "ente": "archive.org",
+     "url": "https://archive.org/stream/in.ernet.dli.2015.98802/2015.98802.Aleutians-Gilberts-And-Marshalls-June-1942-April-1944_djvu.txt",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Night Air Action (USS North Carolina, 25 novembre 1943)",
+     "ente": "Battleship North Carolina",
+     "url": "https://battleshipnc.com/night-air-action",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -9285,65 +9306,78 @@
      "aereo": "g4m",
      "reparto": "INVENTATO: equipaggio di G4M di un gruppo navale basato nelle Marshall",
      "carico": "siluro",
-     "gesto_unico": "Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco.",
+     "gesto_unico": "Aspettare al buio, davanti alla prua e più lontano degli altri, che la nave virando mostri il fianco.",
      "storicita": "ispirata",
-     "briefing_it": "Questa notte si va sulle navi al largo delle Gilbert. Volate bassi e uniti, senza luci. Il nemico virerà appena vi sente: scegliete la nave, portatevi sul suo fianco e sganciate solo quando è larga davanti a voi. Dopo il lancio restate sull'acqua e allontanatevi.",
+     "briefing_it": "Questa notte si va sulle navi al largo delle Gilbert. Volate bassi e uniti, senza luci. Le navi virano verso chi hanno più vicino, e di prua una nave è sottile come una lama. Quindi lasciate entrare prima gli altri. Aspettate al buio, davanti a lei, e andate quando è larga davanti a voi. Dopo il lancio restate sull'acqua e allontanatevi.",
      "obiettivo": "Lanciare il siluro su una nave in manovra",
      "stelle": [
       "Lanciare sotto i 30 metri di quota",
       "Rientrare con meno del 50% di danni"
      ],
      "svolgimento": [
-      "0:00 volo radente nel buio",
-      "1:30 scie bianche delle navi in vista",
-      "3:00 contraerea, prima virata del bersaglio",
-      "4:00 checkpoint: nuovo angolo di attacco",
-      "5:00 lancio",
-      "6:00 fuga a pelo d'acqua"
+      "0:00 volo radente nel buio, dietro alle fiammelle del capo",
+      "0:15 il faro e i traccianti della nave di guardia",
+      "0:46 le luci galleggianti accendono la scena dietro alle navi",
+      "1:10 checkpoint: in attesa davanti alla prua, mentre gli altri attaccano da sud e da nord",
+      "2:00 la nave ha virato: il fianco, la corsa e il lancio",
+      "2:45 fuga a pelo d'acqua"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:10",
      "obiettivi_dinamici": [
       {
        "se": "la nave vira verso il giocatore",
        "allora": "rifare il giro e attaccare dall'altro lato"
       },
       {
-       "se": "si accendono i bengala",
-       "allora": "la contraerea diventa precisa: scendere ancora"
+       "se": "si sale sopra i 90 metri",
+       "allora": "i fari trovano l'aereo e la contraerea diventa precisa: scendere ancora"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 4,
      "meteo": "notte, mare calmo, scie fosforescenti",
      "nemici": [
+      "incrociatore Minneapolis",
+      "portaerei di scorta Casablanca",
       "cacciatorpediniere Fletcher",
-      "trasporto",
       "contraerea"
      ],
      "alleati": [
-      "g3m"
+      "g4m"
      ],
      "documentato": [
       {
        "fatto": "La sera del 25 novembre 1943 tredici Betty aerosiluranti attaccarono il gruppo d'assalto nord; le manovre continue delle navi impedirono una buona posizione di lancio.",
        "fonti": [
-        "F4"
+        "F4",
+        "F30",
+        "F31"
+       ]
+      },
+      {
+       "fatto": "I ricognitori illuminarono le navi con file di luci galleggianti e poi con bengala; gli aerosiluranti arrivarono in due gruppi, dai due fianchi.",
+       "fonti": [
+        "F30",
+        "F31"
+       ]
+      },
+      {
+       "fatto": "In 76 minuti venti virate d'emergenza, in media di 64 gradi, per dare la poppa ai siluranti: nessuna nave fu colpita.",
+       "fonti": [
+        "F31"
        ]
       }
      ],
      "inventato": [
       "Base di partenza, reparto, rotta, bersaglio e la possibilità di mettere a segno il siluro."
      ],
-     "debriefing_it": "I tredici bombardieri non riuscirono a mettersi in una buona posizione: le navi continuarono a manovrare. Il giorno dopo la portaerei Enterprise provò per la prima volta a mandare caccia incontro agli attaccanti al buio. Per gli equipaggi giapponesi la notte smetteva di essere un riparo.",
+     "debriefing_it": "Quella sera tredici Betty attaccarono le navi al largo di Makin, illuminate da luci galleggianti e bengala. L'ammiraglio Turner le fece virare insieme, con la poppa ai siluri: venti volte in 76 minuti. Nessuna nave fu colpita. Il giorno dopo, per la prima volta, l'Enterprise mandò i caccia incontro agli attaccanti di notte. Per i giapponesi il buio non era più riparo.",
      "riusa": [
       "siluro",
       "notte",
       "contraerea",
       "navi in movimento"
      ],
-     "nuovo": [
-      "virata evasiva delle navi",
-      "bengala"
-     ],
+     "nuovo": [],
      "teatro_kit": "mare",
      "si_apre_dopo": "op7-m4"
     },

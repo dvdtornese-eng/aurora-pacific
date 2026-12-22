@@ -35,3 +35,11 @@ func prova_sveglia_a_truk() -> void:
 	for i: int in range(1, 6):
 		in_volo += b.vivi(StringName("parte_%d" % i))
 	verifica(in_volo >= 3, "almeno tre compagni in volo: %d" % in_volo)
+
+
+## chi aspetta al buio che la nave giri, e la prende di fianco, vince; chi vola dritto no (8 su 8 e 0 su 8 il 22/12)
+func prova_aerosiluranti_nella_notte() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-g1")
+	verifica(b.storia.scattati.has(&"larga"), "l'incrociatore ha virato verso gli altri e mostra il fianco")
+	verifica(b.storia.scattati.has(&"lancio_buono"), "il siluro è partito dal fianco")
+	verifica(not b.storia.scattati.has(&"nei_fari"), "volando bassi i fari non trovano nessuno")
