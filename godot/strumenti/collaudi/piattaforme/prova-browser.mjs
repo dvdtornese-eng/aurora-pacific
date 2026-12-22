@@ -96,10 +96,23 @@ function spia() {
     const vero = WebAssembly[nome];
     WebAssembly[nome] = async (...a) => { const r = await vero.apply(WebAssembly, a); for (const e of Object.values((r.instance || r).exports)) if (e instanceof WebAssembly.Memory) s.memoria = e; return r; };
   }
+  // il fotogramma appena disegnato, letto dalla scheda grafica: in Safari su un Mac virtuale toDataURL del gioco torna vuoto
+  const copia = (tela) => {
+    const gl = tela.getContext('webgl2'), w = tela.width || 1, h = tela.height || 1, dati = new Uint8Array(w * h * 4), su = new Uint8ClampedArray(w * h * 4);
+    const tenuti = [gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)];
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, dati);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, tenuti[0]); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tenuti[1]);
+    for (let y = 0; y < h; y++) su.set(dati.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+    for (let i = 3; i < su.length; i += 4) su[i] = 255;
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+    c.getContext('2d').putImageData(new ImageData(su, w, h), 0, 0);
+    return c;
+  };
   // «Vola» è l'unico pulsante color ambra pieno: dove sta lo dice l'immagine, così la prova regge se il menu cambia disposizione
   const pulsante = (tela) => {
     const w = 240, h = Math.round(240 * tela.height / tela.width), c = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
-    c.drawImage(tela, 0, 0, w, h);
+    c.drawImage(copia(tela), 0, 0, w, h);
     const p = c.getImageData(0, 0, w, h).data;
     let n = 0, x = 0, y = 0;
     for (let i = 0; i < w * h; i++) if (p[i * 4] > 225 && Math.abs(p[i * 4 + 1] - 177) < 25 && p[i * 4 + 2] < 110) { n++; x += i % w; y += Math.floor(i / w); }
@@ -108,7 +121,7 @@ function spia() {
   };
   // quanto lavora il processore a ogni fotogramma (script, fisica, preparare i disegni): qui è vero, la scheda grafica finta sta in un altro processo
   const chiede = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; if (s.guarda) chi = new Map(); f(x); if (chi?.size) { s.guarda = false; s.chi = elenca(document.querySelector('canvas').getContext('webgl2')); chi = null; } if (s.chiamate > prima) { if (s.scatta) { s.scatta = false; s.scatto = document.querySelector('canvas').toDataURL('image/png'); } if (s.cercaVola) { s.cercaVola = false; s.vola = pulsante(document.querySelector('canvas')); } s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
+  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; if (s.guarda) chi = new Map(); f(x); if (chi?.size) { s.guarda = false; s.chi = elenca(document.querySelector('canvas').getContext('webgl2')); chi = null; } if (s.chiamate > prima) { if (s.scatta) { s.scatta = false; s.scatto = copia(document.querySelector('canvas')).toDataURL('image/png'); } if (s.cercaVola) { s.cercaVola = false; s.vola = pulsante(document.querySelector('canvas')); } s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
   let c = 0, t = 0;
   const giro = () => {
     if (s.chiamate > c) { s.quadri++; s.giri.push([s.chiamate - c, s.triangoli - t]); if (s.giri.length > 40) s.giri.shift(); }
@@ -122,6 +135,11 @@ const leggiScheda = () => {
   if (!gl) return 'WebGL 2 non si apre';
   const vera = gl.getExtension('WEBGL_debug_renderer_info');
   return `${gl.getParameter(vera ? vera.UNMASKED_RENDERER_WEBGL : gl.RENDERER)} · texture ${gl.getParameter(gl.MAX_TEXTURE_SIZE)} · ${gl.getSupportedExtensions().filter((x) => /astc|etc|s3tc|float/.test(x)).map((x) => x.replace(/^(WEBGL|EXT|OES)_/, '')).join(' ')}`;
+};
+// quanto è grande la tela del gioco: in Safari su Mac (22/12) risultava di zero punti, e chi gioca avrebbe visto nero
+const leggiTela = () => {
+  const tele = [...document.querySelectorAll('canvas')], t = tele[0], q = t.getBoundingClientRect();
+  return { vuota: !t.width || !t.height, testo: `tele ${tele.length}, la prima ${t.width}x${t.height} punti (in pagina ${Math.round(q.width)}x${Math.round(q.height)}), finestra ${innerWidth}x${innerHeight} di ${outerWidth}x${outerHeight}, densità ${devicePixelRatio}, schermo ${screen.width}x${screen.height}, ${document.visibilityState}` };
 };
 const leggiSpia = () => {
   const s = window.__spia, mezzo = (i) => s.giri.map((g) => g[i]).sort((a, b) => a - b)[s.giri.length >> 1] || 0;
@@ -162,7 +180,11 @@ async function apri(motore, nome) {
   const p = { chiusa: false, lati: async () => [width, height] };
   pagina.on('crash', () => { p.chiusa = true; });
   return Object.assign(p, {
-    vai: (u) => pagina.goto(u), valuta: (f) => pagina.evaluate(f), foto: () => pagina.screenshot({ timeout: 120000 }),
+    vai: (u) => pagina.goto(u), valuta: (f) => pagina.evaluate(f), foto: async () => {
+      if (!op.lettura) return pagina.screenshot({ timeout: 120000 });
+      await pagina.evaluate(() => { window.__spia.scatto = ''; window.__spia.scatta = true; }); await pausa(4000);
+      return Buffer.from((await pagina.evaluate(() => window.__spia.scatto)).split(',')[1] || '', 'base64');
+    },
     tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })), chiudi: () => browser.close(),
   });
 }
@@ -204,7 +226,7 @@ async function apriSafari(nome) {
     // nella foto di safaridriver il disegno di WebGL manca (Mac di GitHub, 22/12): si prende il fotogramma appena disegnato dal gioco
     foto: async () => {
       await valuta(() => { window.__spia.scatto = ''; window.__spia.scatta = true; });
-      for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return Buffer.from(d.split(',')[1], 'base64'); await pausa(500); }
+      for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return d.length < 100 ? Buffer.alloc(0) : Buffer.from(d.split(',')[1], 'base64'); await pausa(500); }
       throw new Error('il gioco non disegna più: nessun fotogramma in un minuto');
     },
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome === 'mac' ? 'mouse' : 'touch' },
@@ -258,6 +280,9 @@ async function tappa(motore, server, quale, nome, dove) {
     await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
+    const tela = await pagina.valuta(leggiTela);
+    console.log(`       ${nome}: ${tela.testo}`);
+    if (tela.vuota) difetti.push(`la tela del gioco non ha punti: si vede nero (${tela.testo})`);
     await pausa(Number(op.secondi || 40) * 1000);
     await foto(quale);
     if (quale === 'menu') {
