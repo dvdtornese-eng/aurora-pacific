@@ -119,6 +119,11 @@ il mitragliere am_adam, la stessa voce di «Dieci e ventidue». Il Due e il mitr
 Il mitragliere non grida mai; il Due, quando prende il comando, si abbassa; il Tre grida per il capo colpito e alla fine parla piano. I debriefing li dice il Due,
 che non ha un volto: si sente la voce sul fondale. Il riconoscimento capisce 8 parole su 10; «Roi» non è nel suo vocabolario e conta sempre come errore.
 
+**Lexington, Honolulu e Luzon (provvisorie, solo in inglese).** `op1-m4_…` (54 battute): capo am_michael, il Tre am_fenrir, la riserva am_echo, il controllo del
+Lexington am_onyx. `op1-s1_…` (61): capo am_michael, mitragliere am_adam, il pilota sperduto am_fenrir, la coppia dell'esercito am_eric. `op1-g1_…` (49), la scorta
+giapponese sopra Luzon: il volto è `pilota-giap` con am_onyx, il pilota che parla fra sé è am_puck a mezza voce. Il riconoscimento capisce circa 8 parole su 10; le
+più deboli sono quelle di Luzon dette piano. Sono in `"provvisorie"` finché Davide non le ascolta; l'italiano aspetta la sua scelta sulla lingua delle voci.
+
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
