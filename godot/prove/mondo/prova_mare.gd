@@ -511,6 +511,33 @@ func prova_le_creste_piccole_sono_ciuffi_e_non_puntini() -> void:
 		verifica(bianchi < 4096 * 0.25 and somma < 4096 * 0.45, "cresta %.2f: un ciuffo, non un tondo bianco" % nata)
 
 
+## il difetto: col temporale, da 400 m, le creste rotte erano chiazze bianche piene, come lastre di ghiaccio. Dall'alto devono avere
+## buchi, e fra l'una e l'altra ci vogliono righe lunghe nel vento. Qui si rifanno i conti dello shader sulla trama vera
+func prova_la_schiuma_del_temporale_dall_alto_non_e_ghiaccio() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	var cerca := RegEx.create_from_string("tiene = smoothstep\\(([0-9.]+) - ([0-9.]+) \\* bianca, ([0-9.]+) - ([0-9.]+) \\* bianca, ciuffi\\);\\s+float riga = smoothstep\\(([0-9.]+), ([0-9.]+), righe\\)")
+	var t: RegExMatch = cerca.search(testo)
+	verifica(t != null, "ciuffi e righe del temporale si leggono ancora")
+	verifica(testo.contains("max(bianca * (0.12 + 0.88 * tiene), riga), dall_alto)"), "e stanno nella schiuma vista dall'alto")
+	if t == null:
+		return
+	var trama: Image = (load("res://oceano/dati/schiuma.png") as Texture2D).get_image()
+	trama.decompress()
+	var resta: float = 0.0
+	var buchi: int = 0
+	var righe: float = 0.0
+	for j: int in 64:
+		for i: int in 64:
+			var g: float = trama.get_pixel(i * trama.get_width() / 64, j * trama.get_height() / 64).g
+			var tiene: float = smoothstep(t.get_string(1).to_float() - t.get_string(2).to_float() * 0.95, t.get_string(3).to_float() - t.get_string(4).to_float() * 0.95, g)
+			resta += tiene / 4096.0
+			buchi += int(tiene < 0.3)
+			righe += smoothstep(t.get_string(5).to_float(), t.get_string(6).to_float(), g) / 4096.0
+	nota("chiazza piena: ne resta il %d%%, buchi %d%%, righe sul %d%%" % [int(resta * 100.0), int(buchi / 40.96), int(righe * 100.0)])
+	verifica(resta > 0.35 and resta < 0.75 and buchi > 4096 * 0.2, "una chiazza piena si rompe in ciuffi ma non sparisce")
+	verifica(righe > 0.05 and righe < 0.35, "le righe nel vento sono sottili")
+
+
 func _contrasto(i: Image) -> float:
 	var somma: float = 0.0
 	var quadrati: float = 0.0
