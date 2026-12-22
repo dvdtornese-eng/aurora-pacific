@@ -13,6 +13,7 @@ const VOLTO: NodePath = ^"Scheletro/Skeleton3D/Volto"
 const SCHELETRO: NodePath = ^"Scheletro/Skeleton3D"
 ## oltre questo ritardo dalla voce la bocca salta al punto giusto, sotto lo recupera piano
 const SCARTO_MASSIMO: float = 0.08
+const PROFILI_LEGGERI: Array[StringName] = [&"low", &"mobile", &"web"]
 const PELLE: Shader = preload("res://personaggi/volto.gdshader")
 const BOCCA: Shader = preload("res://personaggi/bocca.gdshader")
 const BULBO: float = 12.0                               ## raggio dell'occhio, mm
@@ -74,7 +75,7 @@ func _ready() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var via: String = modello_leggero if p.leggero() and modello_leggero != "" else modello_pieno
+	var via: String = modello_per(p.nome)
 	if via == _via_modello:
 		return
 	if _modello != null:
@@ -91,6 +92,14 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_testa_a_riposo = _ossa.get_bone_global_rest(_testa).affine_inverse()
 	_palpebre = _volto.find_blend_shape_by_name(&"eyeBlink")
 	_vesti()
+
+
+## Il modello per questo profilo. Un pacchetto può portarne uno solo (il browser ha i leggeri): se il suo manca si usa l'altro.
+func modello_per(profilo: StringName) -> String:
+	var leggero: bool = profilo in PROFILI_LEGGERI
+	var suo: String = modello_leggero if leggero else modello_pieno
+	var altro: String = modello_pieno if leggero else modello_leggero
+	return suo if ResourceLoader.exists(suo) or not ResourceLoader.exists(altro) else altro
 
 
 ## Dice una battuta. Se ne stava già dicendo una, la interrompe.

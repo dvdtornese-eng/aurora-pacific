@@ -27,6 +27,7 @@ var missione: StringName = &"":        ## da qui le urgenze: le dice la missione
 		if v != missione:
 			missione = v
 			_urgenti = _urgenze(v)
+var squadra: int = Mezzo.USA            ## di chi vola: gregari e avvisi, uguali in ogni missione, parlano la sua lingua
 var attesa: Array[Chiamata] = []
 var in_corso: Chiamata = null
 var radio_accesa: bool = true          ## lo strumento «radio»: spento, restano solo le voci di bordo
@@ -56,7 +57,7 @@ func chiama(nome: StringName, del_filmato: bool = false, di_sistema: bool = fals
 	c.chiave = chiave
 	c.del_filmato = del_filmato
 	c.di_sistema = di_sistema
-	c.battuta = _registrata(chiave)
+	c.battuta = _registrata(chiave, Battuta.lingua_della_parte(squadra))
 	if _nella_campagna(nome):
 		c.testo = nome
 	if c.battuta != null:
@@ -250,8 +251,8 @@ func _gia_detta(chiave: StringName) -> bool:
 
 
 ## la battuta recitata, o null senza far rumore: una missione nuova può avere battute non ancora registrate
-static func _registrata(chiave: StringName) -> Battuta:
-	return Battuta.carica(chiave) if Battuta.lingua_di(chiave) != "" else null
+static func _registrata(chiave: StringName, lingua: String) -> Battuta:
+	return Battuta.carica(chiave, lingua) if Battuta.lingua_di(chiave) != "" else null
 
 
 static func _nella_campagna(nome: StringName) -> bool:

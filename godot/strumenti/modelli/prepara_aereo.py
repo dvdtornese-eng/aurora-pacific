@@ -533,7 +533,7 @@ def portello(ys, q, vx, vy, m, spesso=0.012):
 # ------------------------------------------------------------------------------------------------ vetro
 def monta(corpo, cabina):
     """la cabina presa da un altro aereo entra nel vuoto del tettuccio, col suo materiale: la livrea non la tocca"""
-    if chiudi_buchi(cabina):
+    if chiudi_buchi(cabina, 0.3):                                             # dove due pezzi si toccano su uno spigolo ne resta un triangolo lungo e stretto
         raise SystemExit('la cabina non è un solido chiuso')
     suo = cabina.data.materials[0]; MATERIALI.append(suo); corpo.data.materials.append(suo)
     i = len(corpo.data.materials) - 1
