@@ -277,6 +277,9 @@ func _insegue(io: Aereo, c: ComandiVolo, meta: Vector3) -> Vector2:
 	if s.length() > 0.25:
 		_spinta = Vector2.ZERO
 		return s
+	if io.modello is VoloFisico:
+		ManoFisica.verso(io, c, meta, _tremo)
+		return s
 	_spinta = (_spinta + s * 0.12).clampf(-1.0, 1.0)
 	c.rollio = clampf(s.x * 5.0 + _spinta.x, -1.0, 1.0)
 	c.beccheggio = clampf(s.y * 5.0 + _spinta.y, -1.0, 1.0)
