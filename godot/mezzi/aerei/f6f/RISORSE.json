@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "F6F Hellcat generato con Meshy sull'account di Davide il 18/12/2026; originale «f6f-hellcat.glb» (801.824 triangoli) nel ramo claude/meshy-grezzi-1812, materiali-meshy-1812",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/prepara_aereo.py e la ricetta f6f.json: elica, superfici, flap e carrello tagliati e messi sui perni, vani e portelli, vetri del tettuccio, alleggerito, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Le texture dell'originale di Meshy, trasferite sul modello alleggerito; occlusione calcolata in Blender",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

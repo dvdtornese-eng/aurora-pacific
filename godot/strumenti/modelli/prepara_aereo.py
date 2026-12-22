@@ -19,6 +19,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   livree       nome → livrea in più sulle stesse UV: escono <id>_<nome>_colore.webp e <id>_lontano_<nome>_colore.webp
   risorse      righe di RISORSE.json: origine, autore, licenza
   triangoli    quanti per pezzo, e quanti per il modello lontano
+  misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma
   scheda       ciò che va in scheda.json e non si misura: date, licenza, punti, uso, lontano_da
 """
 import argparse, json, math, sys, time
@@ -557,10 +558,13 @@ def stendi(oggetti, margine):
 
 
 def importa_compressa(via):
-    """Godot la importa per la scheda grafica, non come immagine da menu: i valori che mancano li mette lui"""
+    """Godot la importa per la scheda grafica, non come immagine da menu: i valori che mancano li mette lui. La ruvidità
+    vuole la compressione migliore: con l'altra i riflessi si vedono a quadretti"""
+    if Path(f'{via}.import').exists():                                    # già in git, con il suo uid: resta quello
+        return
     normale = '_normali' in via.name
     Path(f'{via}.import').write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\n'
-        + f'compress/normal_map={1 if normale else 0}\nmipmaps/generate=true\ndetect_3d/compress_to=0\n')
+        + f'compress/normal_map={1 if normale else 0}\ncompress/high_quality={"true" if "_orm" in via.name else "false"}\nmipmaps/generate=true\ndetect_3d/compress_to=0\n')
 
 
 def altra_livrea(coppie, lato, cartella, nome, distanza):
@@ -647,6 +651,9 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
 
 # ------------------------------------------------------------------------------------------------ uscita
 def esporta(via, oggetti, animazioni=False):
+    for o in oggetti:
+        if o.data.validate(clean_customdata=False):
+            dico('raddrizzata la maglia', o.name)
     scegli(oggetti)
     bpy.ops.export_scene.gltf(filepath=str(via), export_format='GLB', use_selection=True, export_image_format='NONE', export_materials='EXPORT',
         export_animations=animazioni, export_animation_mode='ACTIONS', export_yup=True, export_apply=False, export_tangents=False, export_force_sampling=True, export_optimize_animation_size=False)
@@ -773,8 +780,10 @@ def main():
     esporta(fuori / f'{nome}_lontano.glb', [lontano])
     if 'risorse' in r:
         consegna(fuori, r)
-    pt = [b.matrix_world @ Vector(v) for b in finali if not b.name.startswith(('Elica', 'Carrello')) for v in b.bound_box]
+    angoli = lambda via: [b.matrix_world @ Vector(v) for b in finali if not b.name.startswith(via) for v in b.bound_box]
+    pt = angoli(('Elica', 'Carrello', 'Portello'))
     minimo = [min(p[i] for p in pt) for i in range(3)]; massimo = [max(p[i] for p in pt) for i in range(3)]
+    massimo[1] = max(p[1] for p in angoli(('Carrello', 'Portello')))    # la lunghezza vera va dalla punta dell'ogiva alla coda
     scatola = [[round(v, 3) for v in G(Vector((minimo[0], massimo[1], minimo[2])))], [round(v, 3) for v in G(Vector((massimo[0], minimo[1], massimo[2])))]]
     scheda = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1),
         'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola, 'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'},
@@ -792,6 +801,10 @@ def main():
 
 [node name="Lontano" parent="." instance=ExtResource("2")]
 """)
+    veri = r.get('misure_vere', {})
+    for i, asse in ((0, 'apertura'), (2, 'lunghezza')):
+        if asse in veri and abs(scheda['misure'][i] / veri[asse] - 1) > 0.015:
+            raise SystemExit(f"{asse}: {scheda['misure'][i]} m invece di {veri[asse]}")
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 

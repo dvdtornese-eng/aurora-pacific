@@ -33,7 +33,7 @@ source_file="{r}/{f}"
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality={q}
 compress/normal_map={n}
 mipmaps/generate=true
 detect_3d/compress_to=0
@@ -49,7 +49,7 @@ def consegna(cartella, ricetta):
     for n in sorted(os.listdir(dove)):
         if n.endswith('.webp') and not os.path.exists(f'{dove}/{n}.import'):
             with open(f'{dove}/{n}.import', 'w', encoding='utf-8') as f:
-                f.write(IMPORT.format(r=res, f=n, n=1 if '_normali' in n else 0))
+                f.write(IMPORT.format(r=res, f=n, n=1 if '_normali' in n else 0, q='true' if '_orm' in n else 'false'))
     with open(f'{dove}/RISORSE.json', 'w', encoding='utf-8') as f:
         f.write(json.dumps({'risorse': ricetta['risorse']}, ensure_ascii=False, indent=1) + '\n')
 
