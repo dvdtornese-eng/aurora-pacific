@@ -842,7 +842,7 @@
  },
  "triangoli": {
   "fusoliera": 11000,
-  "ali": 9400,
+  "ali": 8450,
   "raccordi": 800,
   "coda": 2400,
   "deriva": 1200,
@@ -885,6 +885,19 @@
   "motore"
  ],
  "fodera": [
+  {
+   "gruppo": "ali",
+   "nota": "sotto il posto del pilota si guardava dentro il cassone dell'ala dal rovescio, e da lì si vedeva il cielo",
+   "scatola": [
+    [0, 0.8],
+    [-0.9, -0.3],
+    [0.3, 1.5]
+   ],
+   "colore": "#2A3122",
+   "ruvido": 0.9,
+   "dentro": 0.004
+  },
+  {"gruppo": "cabina", "nota": "il rovescio del cruscotto: senza, sotto il pannello si vedeva il cielo", "scatola": [[0, 0.55], [-0.15, 0.65], [0.66, 0.92]], "colore": "#1C211A", "ruvido": 0.85, "dentro": 0.004},
   {
    "gruppo": "fusoliera",
    "scatola": [
