@@ -9,9 +9,9 @@
  "regole": {"attaccanti_sul_giocatore_max": 2},
  "ripiego_modelli": {"g3m": "g4m", "f4f": "f6f"},
  "punti": {"pista": [0, 3, 0], "rovescio": [1870, 300, 1040], "nuvole": [-5400, 860, 250], "ovest": [-11500, 900, 900]},
- "giocatore": {"tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "carico": "bombe_60_60_60_60", "pos": [15121, 3048, 6213], "rotta": 292, "velocita": 72, "manetta": 0.6},
+ "giocatore": {"tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "carico": "bombe_60_x4", "pos": [15121, 3048, 6213], "rotta": 292, "velocita": 72, "manetta": 0.6},
  "gruppi": [
-  {"id": "guida", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 2, "formazione": "echelon_sinistro", "esperienza": "veterano", "carico": "bombe_60_60_60_60", "accanto": {"a": "giocatore", "scarto": [300, -130, 10]}, "velocita": 72, "compito": {"tipo": "rotta", "punti": [[6767, 3058, 2960]], "poi": "avanti"}},
+  {"id": "guida", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 2, "formazione": "echelon_sinistro", "esperienza": "veterano", "carico": "bombe_60_x4", "accanto": {"a": "giocatore", "scarto": [300, -130, 10]}, "velocita": 72, "compito": {"tipo": "rotta", "punti": [[6767, 3058, 2960]], "poi": "avanti"}},
   {"id": "avanti", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 6, "formazione": "chutai", "esperienza": "normale", "carico": "bomba_250", "accanto": {"a": "giocatore", "scarto": [950, 40, 45]}, "velocita": 72, "compito": {"tipo": "rotta", "punti": [[6820, 3093, 2798]], "poi": "avanti"}},
   {"id": "pattuglia", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 4, "formazione": "finger_four", "esperienza": "veterano", "accanto": {"a": "giocatore", "scarto": [5000, 750, 620]}, "rotta": 118, "velocita": 86, "compito": {"tipo": "rotta", "punti": [[22831, 3700, 7398]], "poi": "esci"}},
   {"id": "ultimi", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "pos": [1357, 1250, -296], "rotta": 285, "velocita": 100, "compito": {"tipo": "attacca", "gruppi": ["giocatore", "guida"], "stile": "coda"}}

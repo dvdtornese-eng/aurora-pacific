@@ -177,14 +177,21 @@ float merletto(vec2 uv, float quanta, float impronta_uv) {
 	return mix(m, quanta, smoothstep(0.06, 0.30, impronta_uv)) * smoothstep(0.0, 0.06, quanta);
 }
 
-// schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media
-float velo_schiuma(vec2 uv, vec2 dx, vec2 dy, float q, float lontano) {
-	vec4 t = textureGrad(schiuma_trama, uv, dx, dy);
-	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.45 + 0.5, 0.0, 1.0);
-	float morbido = leggero ? 0.08 : 0.0;     // l'immagine a scala ridotta vuole bordi più larghi
-	float velata = smoothstep(0.90 - q - morbido, 1.14 - q + morbido, filo) * smoothstep(0.0, 0.15, q) * mix(0.45, 0.95, q);
-	float piena = smoothstep(0.74, 1.08, q) * (0.28 + 0.72 * filo);
-	return mix(max(velata, piena), q * (0.20 + 0.55 * q), lontano);
+// schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media. `m` sono metri.
+// La trama si allarga con il pixel (due misure vicine sfumate fra loro): a misura fissa da 150 m di quota i filamenti
+// sparivano nella media e restavano macchie dal bordo netto, come carta ritagliata
+float velo_schiuma(vec2 m, vec2 dx, vec2 dy, float lato, float q, float pixel, float lontano) {
+	float misura = clamp(log2(pixel * 230.0 / lato), 0.0, 2.0);
+	float a = lato * exp2(floor(misura));
+	vec4 t = mix(textureGrad(schiuma_trama, m / a, dx / a, dy / a),
+			textureGrad(schiuma_trama, m / (a * 2.0) + 0.37, dx / (a * 2.0), dy / (a * 2.0)), fract(misura));
+	float filo = clamp((t.r * 0.72 + t.g * 0.28 - 0.5) * 1.25 + 0.5, 0.0, 1.0);
+	// velo largo e trasparente, filamenti più bianchi sopra, piena solo dove l'onda si è appena rotta
+	float velata = smoothstep(0.90 - q, 1.50 - q, filo) * mix(0.60, 0.95, q);
+	float piena = smoothstep(0.70, 1.05, q) * (0.30 + 0.70 * filo);
+	// al quadrato: la schiuma al sole è molto più chiara dell'acqua, e anche mezza trasparente uscirebbe bianca piatta
+	float copre = max(velata, piena) * smoothstep(0.0, 0.2, q);
+	return mix(copre * copre, q * (0.20 + 0.55 * q), lontano);
 }
 
 void fragment() {
@@ -479,8 +486,7 @@ void fragment() {
 					* smoothstep(0.56, 0.80, rompe.z * 0.5 + medio.g * 0.5) * 0.62;
 			float q_r = clamp(zona * max(prima_fila * 1.45, seconda), 0.0, 0.96);
 			if (q_r > 0.001) {
-				vec2 ub = (p + fuori * onde.x * 6.0) / 29.0;
-				bianca = max(bianca, velo_schiuma(ub, dpx / 29.0, dpy / 29.0, q_r, lontano));
+				bianca = max(bianca, velo_schiuma(p + fuori * onde.x * 6.0, dpx, dpy, 29.0, q_r, impronta, lontano));
 			}
 		}
 	}
@@ -498,8 +504,7 @@ void fragment() {
 		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
-			vec2 uc = p / 21.0 + vec2(0.0, fase * 0.12);
-			bianca = max(bianca, velo_schiuma(uc, dpx / 21.0, dpy / 21.0, q_c, lontano));
+			bianca = max(bianca, velo_schiuma(p + vec2(0.0, fase * 2.5), dpx, dpy, 21.0, q_c, impronta, lontano));
 		}
 		// l'orlo dell'acqua resta una riga continua, sfrangiata
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));

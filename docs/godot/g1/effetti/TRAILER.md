@@ -16,8 +16,9 @@ Per provare in fretta, `effetti/trailer/trailer.tscn` con: `--racconta` (niente 
 `--istanti=0.5,4.2 --foto=CARTELLA` (foto a quei secondi), `--riprese=1,4`, `--in-piedi` (con `--racconta`), `--dati=ALTRO.json`.
 
 ## Cambiare aereo
-In cima a `godot/effetti/trailer/trailer.json`: `"protagonista": "f6f"`. Quando c'è l'F4U in `mezzi/aerei` si scrive `"f4u"` e basta: bocche,
-pilota, scie e misure vengono dalla sua scheda. Poi `--racconta` e le foto della ripresa 2 (il pilota si guarda dal vetro, che cambia da aereo ad aereo).
+In cima a `godot/effetti/trailer/trailer.json`: `"protagonista": "f4u"`. Si cambia lì e basta: bocche, pilota, scie e misure vengono dalla sua
+scheda. Poi `--racconta` e le foto della ripresa 2. Se il modello ha il tettuccio opaco (niente punto `occhi` nella scheda) una ripresa prende i campi
+scritti in `se_opaco`: il primo piano del pilota diventa il muso visto da fuori, e torna da solo quando arriva il vetro.
 
 ## Come si scrive una ripresa
 - **Aerei**: `prua`, `vel`, `piega` (bancata) e `carico` (g) nel tempo, come farebbe un pilota; da lì vengono virata, muso e rollio

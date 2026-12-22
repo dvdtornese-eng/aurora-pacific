@@ -19,7 +19,7 @@ class Strato:
 
 
 ## quante volte il proprio lato deve distare una piastrella per non essere spezzata
-const VICINANZA: Dictionary[StringName, float] = {&"ultra": 2.2, &"high": 1.5, &"medium": 1.3, &"low": 1.0, &"mobile": 1.05}
+const VICINANZA: Dictionary[StringName, float] = {&"ultra": 2.2, &"high": 1.5, &"medium": 1.3, &"low": 1.0, &"mobile": 1.05, &"web": 0.9}
 ## sotto questa quota la piastrella è tutta coperta dal mare
 const SCARTA := -1.2
 ## i riquadri dell'elenco «affiora» sono a questo livello (64 x 64)
@@ -51,7 +51,7 @@ func aggiungi_corona(g: GrigliaQuote, m: ShaderMaterial, affiora: Array) -> void
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_k = VICINANZA.get(p.come(), 1.8)
+	_k = VICINANZA.get(p.nome, VICINANZA[p.come()])
 	var telefono: bool = p.leggero()
 	for s: Strato in _strati:
 		var corona: bool = not s.occupati.is_empty()
