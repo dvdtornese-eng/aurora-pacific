@@ -2598,7 +2598,7 @@
        "allora": "riconosce un amico; altrimenti il compagno lo abbatte e la seconda stella è persa"
       },
       {
-       "se": "l'idrovolante resta in volo due minuti",
+       "se": "l'idrovolante resta in volo un minuto e mezzo",
        "allora": "trasmette la posizione delle navi, e la terza stella è persa; dopo un altro minuto è fuori portata"
       }
      ],
