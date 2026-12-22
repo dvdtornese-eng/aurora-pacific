@@ -489,8 +489,8 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		carrello = aereo.comandi.carrello
 		flap = aereo.comandi.flap
 	_automatico = col_dito
-	c.set(&"automatico", col_dito)
-	c.set(&"fuoco_automatico", col_dito and Impostazioni.leggi("comandi/fuoco_automatico"))
+	c.automatico = col_dito
+	c.fuoco_automatico = col_dito and Impostazioni.leggi("comandi/fuoco_automatico")
 
 	c.rollio = sx
 	c.beccheggio = sy

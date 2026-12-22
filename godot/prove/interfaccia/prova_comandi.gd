@@ -98,6 +98,7 @@ func prova_parita_col_gioco_web() -> void:
 ## su iPhone e iPad carrello, flap e freno li decide l'aereo, e spara da sé se non lo si è spento; col controller, il mouse e la tastiera no
 func prova_col_dito_l_aereo_fa_da_se() -> void:
 	var c: ComandiGiocatore = _nuovo()
+	c.tocco_presente = false
 	var v: ComandiVolo = _leggi(c)
 	verifica(not v.automatico and not v.fuoco_automatico, "senza schermo a tocco decide chi gioca")
 	c.tocco_presente = true

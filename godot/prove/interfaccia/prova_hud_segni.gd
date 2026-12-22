@@ -151,6 +151,18 @@ func prova_col_tocco_pochi_segni() -> void:
 		b.smonta()
 
 
+## col tocco la freccia dell'obiettivo c'è solo quando non se ne vede nessuno: se uno è davanti, gli altri non hanno la freccia
+func prova_la_freccia_solo_se_non_si_vede_niente() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
+		var b: Banco = _schieramento(formato)
+		var dietro: Aereo = (b.partita as Schieramento).aggiungi(&"g4m", Mezzo.GIAPPONE, b.partita.giocatore.pos + Vector3(200, 0, 1500), 90.0)
+		_rifai_segni(b, [dietro.id])
+		verifica(_del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI) != null, "%s: tutti fuori vista, c'è la freccia" % formato)
+		_rifai_segni(b, [NAVE, dietro.id])
+		uguale(_del(b, dietro.id, Segni.Specie.OBIETTIVO_FUORI) != null, formato == "mac", "%s: la nave si vede già" % formato)
+		b.smonta()
+
+
 ## l'aereo che si insegue si deve vedere: sotto i 400 m niente riquadro, frecce o distanza, resta dove mirare
 func prova_da_vicino_il_bersaglio_e_scoperto() -> void:
 	for formato: String in ["iphone-di-lato", "mac"]:
