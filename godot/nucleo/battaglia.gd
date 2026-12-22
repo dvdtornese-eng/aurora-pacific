@@ -30,6 +30,7 @@ var storia: MotoreMissione = MotoreMissione.new()
 var conto: Resoconto = Resoconto.new()
 var caso: Caso = Caso.new()
 var sit: Situazione = Situazione.new()
+var coordinatore: Coordinatore = Coordinatore.new()   ## gli attacchi in squadra (Insieme)
 var armi: Armi = null
 var sagome: Sagome = null
 var difficolta: String = "medio"
@@ -79,7 +80,9 @@ func sta_per_lanciarsi(id: int) -> bool:
 
 func istantanea() -> Partita:
 	eventi.clear()
-	return Copia.di(self) as Partita
+	var c: Battaglia = Copia.di(self) as Battaglia
+	c.sit.aerei = c.aerei              # la copia duplica gli elenchi: i piloti devono guardare quello della loro partita
+	return c
 
 
 # ---- preparare ----
@@ -157,11 +160,12 @@ static func _sole(a: Dictionary) -> Vector3:
 	return SoleVero.direzione(p.x, p.y).snappedf(0.01).normalized() if p.x > 0.0 else Vector3.ZERO
 
 
-func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso: Vector3, velocita: float, di: StringName) -> Aereo:
+func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso: Vector3, velocita: float, di: StringName, versione: StringName) -> Aereo:
 	var a: Aereo = Aereo.new()
 	a.id = _prossimo_id
 	_prossimo_id += 1
 	a.tipo = tipo_aereo
+	a.versione = versione              # prima di Danni.prepara, che sceglie le armi
 	a.squadra = squadra_aereo
 	a.metti(p, verso, velocita)
 	a.secondi_carrello = SchedeVolo.scheda(tipo_aereo).carrello_s
@@ -178,7 +182,7 @@ static func _parte(nome: String) -> int:
 func _metti_giocatore(d: Dictionary) -> void:
 	verso_iniziale = Campagna.verso(Campagna.rotta(_dati, &"giocatore"))
 	inizio_giocatore = Campagna.partenza(_dati, &"giocatore")
-	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore")
+	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(d.get("versione", "")))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
 	giocatore.ruolo = StringName(d["ruolo"])
@@ -196,8 +200,6 @@ func _metti_giocatore(d: Dictionary) -> void:
 		_metti_muri(m)
 		giocatore.modello = m
 	carica(giocatore, StringName(d.get("carico", "")))
-	for torretta: String in d.get("armi_finte", []):
-		dn.armamento.ammutolisci(torretta)
 	aerei.append(giocatore)
 	var g: GruppoMissione = GruppoMissione.new()
 	g.nome = &"giocatore"
@@ -222,8 +224,9 @@ func _metti_gruppo(d: Dictionary) -> void:
 	elif g.squadra != giocatore.squadra and difficolta == "difficile":
 		esperto = mini(esperto + 1, ProfiliIA.Esperienza.ASSO)
 	g.sq = Squadriglia.new((seme * 31 + elenco.size() * 977 + 7) & Numeri.M32, float(esperto) / 3.0)
+	g.sq.mondo = mondo                 # le formazioni stanno sopra i monti, non solo sopra il mare
 	for i: int in int(d["quanti"]):
-		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome)
+		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome, StringName(d.get("versione", "")))
 		a.ruolo = g.ruolo
 		a.livrea = StringName(d.get("livrea", ""))
 		a.visto_come = StringName(d.get("visto_come", ""))
@@ -903,6 +906,11 @@ func anticipo(nome: StringName, secondi_dopo: float) -> Vector3:
 
 
 ## dov'è un gruppo, un punto o un bersaglio. (INF, 0, 0) se non c'è più
+## vero se è un punto scritto nella missione, non un aereo, una nave o un'installazione
+func punto_di_missione(nome: StringName) -> bool:
+	return _punti.has(String(nome)) and not (gruppi.has(nome) or per_nave.has(nome) or installazioni.has(nome))
+
+
 func luogo(nome: StringName) -> Vector3:
 	if gruppi.has(nome):
 		var a: Aereo = primo_di(nome)

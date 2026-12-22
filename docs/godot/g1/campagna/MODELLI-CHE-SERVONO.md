@@ -55,6 +55,7 @@
 | `op1-m4` | nessuno | mare |
 | `op1-s1` | nessuno | oahu |
 | `op1-s2` | nessuno | mare |
+| `op10-g1` | nessuno | tokyo |
 | `op10-m4` | nessuno | mare |
 | `op2-g1` | nessuno | mare |
 | `op2-g2` | nessuno | mare |
