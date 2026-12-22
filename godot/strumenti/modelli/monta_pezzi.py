@@ -46,6 +46,7 @@ from scipy.sparse.csgraph import connected_components
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import base as B  # noqa: E402
+import cruscotto  # noqa: E402
 import forma  # noqa: E402
 import livrea as L  # noqa: E402
 import prepara_aereo as P  # noqa: E402
@@ -675,6 +676,7 @@ def main():
     P.esporta(fuori / f'{nome}_lontano.glb', [lont])
     consegna(fuori, r)
     s = scrivi_scheda(fuori, r, finali, lont, lato)
+    cruscotto.applica(fuori, r)
     B.di('fatto', s['triangoli'], s['misure'], s['scatola'])
 
 

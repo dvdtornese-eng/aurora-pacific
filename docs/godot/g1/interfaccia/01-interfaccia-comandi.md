@@ -4,6 +4,23 @@ Analisi e progetto, nessun codice. Controllo del 22/12/2026. PAC = `app-sorgenti
 «Verificato» = letto nel codice o nella documentazione 4.8 (raw.githubusercontent.com/godotengine/godot-docs, ramo 4.8). Nulla è stato eseguito in Godot né su un dispositivo.
 Classi: **A** riutilizzabile, **B** dopo miglioramenti, **C** da ricostruire, **D** da eliminare.
 
+## HUD su iPhone e iPad: poche cose (22/12, prova di Davide)
+
+Davide, dopo la prima partita: «troppo caos dentro lo schermo, troppi pulsanti […] quei 3 quadranti, mettili magari attaccati tipo in
+semicerchio sulla mappa […] se io clicco sulla mappa si ingrandisce e si ingrandiscono anche i 3 pannellini». Questa parte vale più delle
+tabelle qui sotto, che descrivono il gioco web di partenza.
+
+- **Tasti col dito:** FUOCO, TURBO, pausa, e la bomba solo quando è appesa. Carrello, flap, freno e rallentamento li fa l'aereo
+  (`ComandiVolo.automatico`), lo sparo pure (`fuoco_automatico`, si spegne in Impostazioni → Comandi). Niente tasto per le visuali e per gli
+  ordini: restano su controller e tastiera. Doppio tocco = schivata, trascinare un dito libero = guardarsi attorno.
+- **Mappa e quadranti:** un pezzo solo, nell'angolo in alto dalla parte opposta al pollice che pilota (su Mac in basso a sinistra). Tocco sulla
+  mappa, M o N, CREATE/VIEW sul controller: tutto cresce di 1,6 volte (Mac 1,5) in 0,16 s. Sul telefono, da piccoli, i quadranti hanno solo lancetta e numero.
+- **Segni:** col tocco un riquadro al bersaglio e uno a chi attacca, al massimo quattro segnetti nemici e due amici, una freccia per i nemici e una
+  per l'obiettivo. Sotto i 400 m niente sopra chi si insegue, su nessun dispositivo: resta il punto d'anticipo.
+- **Colpo a segno:** quattro trattini attorno al mirino e un suono secco (`a_segno`); per l'abbattimento trattini rossi e un suono pieno (`abbattuto`).
+- Prove: `prova_hud_segni` (pochi segni, bersaglio scoperto, frecce fuori dalla radio), `prova_hud_missioni` (pochi pulsanti), `prova_comandi`
+  (mappa, automatico), `prova_audio_volo` (suoni), giro `volo` di `prova-web.mjs` (tocco vero sulla mappa). Foto: `misura_hud.tscn -- --foto=CARTELLA`.
+
 ## In breve
 - Si recuperano **logica, numeri, testi, disposizioni**; il disegno (HTML/CSS/canvas 2D) si rifà tutto con `Control`.
 - Contratto da non toccare: `{sx, sy: interi −100..100, b: bit}` (`src/sim/volo.js:34`, `src/comandi.js:275`).
