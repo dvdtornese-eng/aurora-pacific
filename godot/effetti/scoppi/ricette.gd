@@ -58,7 +58,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 		"strati": [
 			{"disegno": "b", "n": 3, "ritardo": [0.5, 1.0], "vita": [7.0, 10.5], "r0": [2.8, 3.8], "r1": [6.0, 8.5], "posto": 1.8, "vel": [0.5, 2.0], "attrito": 1.0, "spinta": 0.1, "vento": 1.0,
 				"compare": 0.14, "sparisce": 0.25, "tinta": Color("#4f4a46"), "tinta2": Color("#6b6561"), "opacita": 0.75, "angolo": [-3.1, 3.1], "giro": [-0.1, 0.1]},
-			{"disegno": "a", "n": 1, "vita": [3.2, 3.8], "r0": [6.1, 6.6], "r1": [6.8, 7.4], "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.6, "tinta": Color("#837b74"), "emissione": 1.05, "angolo": [-3.1, 3.1]},
+			{"disegno": "a", "n": 1, "vita": [3.2, 3.8], "r0": [6.1, 6.6], "r1": [6.8, 7.4], "attrito": 1.0, "vento": 1.0, "compare": 0.0, "sparisce": 0.6, "tinta": Color("#56524f"), "emissione": 1.05, "angolo": [-3.1, 3.1]},
 			{"disegno": LAMPO, "n": 1, "vita": [0.05, 0.06], "r0": [3.2, 4.0], "r1": [4.6, 5.4], "emissione": 1.8, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
 			{"disegno": SCINTILLA, "forma": "scintilla", "n": 7, "vita": [0.25, 0.55], "r0": [0.05, 0.08], "r1": [0.02, 0.03], "vel": [50.0, 110.0], "attrito": 4.0, "spinta": -9.8, "posa": 0.016,
 				"emissione": 1.5, "spegne": 1.5, "giorno": 0.0, "sparisce": 0.4, "tinta": Color(1.0, 0.6, 0.25), "fino_a": 450.0},
