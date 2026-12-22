@@ -7948,7 +7948,7 @@
     "Squadriglie di caccia imbarcate a Tarawa (numeri VF non verificati); il 29 gennaio su Roi è verificata solo la VF-31 della Cabot.",
     "Carico di bombe degli Hellcat su Roi e a Truk; forma della pista di Roi.",
     "Ora del bombardamento notturno della VT-10 e fase lunare delle notti citate.",
-    "Reparti giapponesi di G4M del 25-26 novembre e gruppi di Zero a Truk (stato di allerta del mattino del 17 non verificato).",
+    "Reparti giapponesi di G4M del 25-26 novembre e gruppi di Zero a Truk; quali reparti decollarono da Eten il 17 febbraio.",
     "Recupero di aviatori da parte di sommergibili a Truk: H-026-3 cita Searaven con i tre di un Avenger della Yorktown; DANFS parla di tre aviatori nella pattuglia senza legarli a Truk.",
     "Danni precisi all'Intrepid oltre al timone bloccato (tempi di rientro).",
     "20 novembre 1943: che gli orologi delle navi segnassero +12 è dedotto dal tramonto (alle 18:07 il sole era a poco più di un grado); il reparto giapponese dei G4M è incerto.",
@@ -8717,52 +8717,65 @@
      "titolo_it": "Sveglia a Truk",
      "titolo_en": "TRUK SCRAMBLE",
      "data": "1944-02-17",
-     "ora": "circa 08:00 locali",
-     "luogo": "Campi di Moen, Eten e Param, atollo di Truk",
+     "ora": "poco dopo le 08:00 delle navi americane",
+     "luogo": "Campo di Eten, atollo di Truk",
      "tipo": "difesa_base",
      "tipo2": "combattimento",
      "aereo": "a6m",
-     "reparto": "INVENTATO: pilota di Zero della guarnigione aerea di Truk",
+     "reparto": "INVENTATO: sei piloti di Zero della guarnigione aerea di Truk",
      "carico": "nessuno",
-     "gesto_unico": "Coprire uno per uno i compagni che rullano e decollano fra gli aerei in fiamme.",
+     "gesto_unico": "Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi.",
      "storicita": "ispirata",
-     "briefing_it": "Sono arrivati. Gli aerei americani sono già sopra l'atollo e sulla pista c'è chi brucia. Decolla subito, resta basso finché non hai velocità, poi cerca quota. Non inseguirli in mare aperto: il tuo posto è sopra il campo e sopra chi sta ancora partendo.",
-     "obiettivo": "Proteggere il campo finché i compagni sono in volo",
+     "briefing_it": "Due settimane di allarme, e ieri sera ci hanno lasciato dormire. Tu sei il primo in volo: resta basso finché non hai velocità, poi torna qui. Noi partiamo uno per volta, lenti, senza poter virare. Quando ci piombano addosso, mettiti in mezzo e spara: non devi abbatterli, devono mollare.",
+     "obiettivo": "Fai decollare almeno tre compagni",
      "stelle": [
-      "Far decollare almeno 3 compagni",
-      "Abbattere 2 Hellcat"
+      "Tutti e cinque in volo",
+      "Abbatti tu un Hellcat"
      ],
      "svolgimento": [
-      "0:00 già staccato da terra, basso e lento fra gli aerei in fiamme (il decollo è nel filmato)",
-      "1:00 risalita sotto attacco",
-      "2:00 primi compagni in rullaggio: coprirli uno per uno, la radio dice chi parte",
-      "4:00 checkpoint: arrivano gli Avenger con le incendiarie",
-      "5:00 ultimi decolli",
-      "6:15 il campo non è più utilizzabile: la radio chiude la missione in volo"
+      "0:00 già staccato da terra, basso e lento, con gli aerei in fiamme dietro (il decollo è nel filmato)",
+      "0:22 con un po' di velocità si torna sopra la pista",
+      "0:31 due Hellcat da ovest; parte il Due, in pigiama",
+      "1:07 due da nord, sopra la collina di Dublon; parte il Tre nel fumo",
+      "1:44 due da sud, bassi; parte il Quattro con l'aereo di un altro",
+      "2:26 punto di ripresa: quattro Avenger in arrivo da est, fra un minuto la pista non c'è più",
+      "2:37 partono in due, il Cinque e il capo, con una coppia di Hellcat ciascuno: con almeno due compagni già salvi, al Cinque ci pensano loro",
+      "3:35 le bombe chiudono la pista",
+      "3:45 in volo, a contarsi: anche gli altri campi bruciano"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:26",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore sale subito troppo",
-       "allora": "viene attaccato in salita"
+       "se": "una coppia di Hellcat scende su chi decolla",
+       "allora": "arrivarle addosso e sparare finché molla; dopo otto secondi in coda il compagno cade"
       },
       {
-       "se": "restano compagni a terra",
-       "allora": "coprire il loro decollo"
+       "se": "almeno due dei primi tre compagni sono salvi",
+       "allora": "coprono loro il Cinque e il giocatore può pensare al capo"
+      },
+      {
+       "se": "gli Hellcat mollano la presa",
+       "allora": "per un quarto di minuto se la prendono con il giocatore"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattino, nuvole sparse, fumo sui campi",
+     "durata_min": 4.25,
+     "meteo": "mattino, nuvole sparse, fumo sui campi [non verificato]",
      "nemici": [
-      "f6f",
-      "tbf"
+      "12 F6F, a coppie",
+      "4 TBF con le bombe"
      ],
      "alleati": [
-      "a6m",
-      "jfight",
-      "contraerea"
+      "5 A6M che decollano",
+      "2 A6M in alto",
+      "la contraerea del campo"
      ],
      "documentato": [
+      {
+       "fatto": "I giapponesi avevano appena sospeso l'allarme, dopo due settimane di massima allerta.",
+       "fonti": [
+        "F7"
+       ]
+      },
       {
        "fatto": "Quando arrivò lo sweep circa 45 caccia giapponesi erano in volo e circa altri 45 decollarono durante l'attacco.",
        "fonti": [
@@ -8770,9 +8783,35 @@
        ]
       },
       {
-       "fatto": "A Truk c'erano circa 365 aerei e ne restarono circa 100.",
+       "fatto": "Molti aerei caddero al decollo, mitragliati quando erano ancora a terra.",
        "fonti": [
-        "F7"
+        "F10"
+       ]
+      },
+      {
+       "fatto": "Alcuni piloti americani giurarono di aver visto giapponesi lanciarsi in pigiama.",
+       "fonti": [
+        "F10"
+       ]
+      },
+      {
+       "fatto": "Oltre 30 caccia abbattuti e circa 40 aerei distrutti a terra su Moen, Eten e Param, per quattro Hellcat persi.",
+       "fonti": [
+        "F7",
+        "F10"
+       ]
+      },
+      {
+       "fatto": "Subito dietro ai caccia, 18 Avenger lanciarono bombe incendiarie e a grappolo sui campi.",
+       "fonti": [
+        "F7",
+        "F9"
+       ]
+      },
+      {
+       "fatto": "A Truk c'erano circa 365 aerei.",
+       "fonti": [
+        "F10"
        ]
       },
       {
@@ -8783,18 +8822,20 @@
       }
      ],
      "inventato": [
-      "Il pilota, il suo campo, il decollo giocato sotto attacco e il numero di ondate."
+      "I sei piloti, le loro parole e il pigiama del Due: nasce dal racconto dei piloti americani, visto dall'altra parte.",
+      "Che il capo diriga le partenze da terra e parta per ultimo.",
+      "Quanti decollano, da dove arrivano le coppie e gli otto secondi prima che un compagno cada.",
+      "Che basti farsi sentire perché un Hellcat molli: è una regola di gioco.",
+      "Che i campi siano tutti chiusi già a quell'ora: quel giorno se ne usarono ancora."
      ],
-     "debriefing_it": "La sorpresa fu grande e molti aerei non riuscirono a combattere. In poche ore il cielo di Truk passò agli americani, che nello sweep persero quattro Hellcat. Alla fine dell'attacco, dei circa 365 aerei presenti sull'atollo ne restavano un centinaio. La flotta principale giapponese aveva già lasciato l'ancoraggio.",
+     "debriefing_it": "Il 17 febbraio 1944 settantadue Hellcat sorpresero Truk, dove un lungo allarme era appena finito. Circa quarantacinque caccia giapponesi erano già in volo; altrettanti decollarono sotto il fuoco, e molti caddero appena staccati da terra. Più di trenta furono abbattuti, quaranta bruciarono sui campi, per quattro Hellcat. Subito dietro arrivarono diciotto Avenger con le bombe incendiarie.",
      "riusa": [
-      "difesa base",
-      "decollo",
-      "ondate di caccia",
+      "mappa di Truk",
+      "aerei che si alzano da una pista",
       "bombardieri in formazione"
      ],
      "nuovo": [
-      "campo sotto attacco con aerei in fiamme",
-      "contatore dei compagni decollati"
+      "compagni che decollano uno per volta e, se salvi, restano a combattere col giocatore"
      ],
      "teatro_kit": "truk",
      "si_apre_dopo": "op7-m4"

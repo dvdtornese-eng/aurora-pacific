@@ -24,3 +24,14 @@ func prova_alba_su_roi() -> void:
 	verifica(b.storia.scattati.has(&"rullano"), "due Zero decollano comunque")
 	verifica(b.storia.scattati.has(&"motore"), "il capo resta senza motore")
 	verifica(b.vivi(&"capo") == 1, "e il capo arriva in fondo")
+
+
+## chi arriva addosso agli Hellcat in tempo fa decollare i compagni, e i compagni salvi coprono i prossimi; chi vola dritto li perde tutti
+func prova_sveglia_a_truk() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-g2")
+	verifica(b.storia.scattati.has(&"rotti_1"), "la prima coppia molla")
+	verifica(b.storia.scattati.has(&"ci_pensano"), "i compagni salvi si occupano del Cinque")
+	var in_volo: int = 0
+	for i: int in range(1, 6):
+		in_volo += b.vivi(StringName("parte_%d" % i))
+	verifica(in_volo >= 3, "almeno tre compagni in volo: %d" % in_volo)
