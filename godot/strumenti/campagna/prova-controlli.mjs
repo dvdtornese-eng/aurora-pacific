@@ -283,6 +283,7 @@ const GUASTI = { 'op1-m1': {
 }, 'op2-m3': {
   'un obiettivo che compare già riuscito': m => { m.obiettivi.find(o => o.id === 'piccole').riesce.innesco = 'piccola_buona'; },
 }, 'op8-m3': {
+  'il segno porta a casa e lascia solo chi va coperto': m => { for (const o of m.obiettivi) o.segna = o.segna?.filter(x => x.cosa !== 'capo'); },
   'la flotta segnata sulla carta prima di trovarla': m => { delete m.navi.find(n => n.id === 'zuikaku').visto_come; },
   'una nave che nessuno trova mai': m => { m.navi.find(n => n.id === 'cisterna').visto_come = 'niente'; },
   'una nave nascosta con il formato di ieri': m => { m.formato = 12; },

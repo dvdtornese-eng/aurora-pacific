@@ -64,6 +64,9 @@ const allontanarsi = c => !c ? [] : [
   ...(c.tipo === 'distanza' && c.a === 'giocatore' && c.sopra_m !== undefined ? [c] : []),
   ...(Array.isArray(c.di) ? c.di.flatMap(allontanarsi) : [])];
 
+/** la condizione di sconfitta contiene «di quel gruppo non resta nessuno» */
+const siPerdeCon = (c, gruppo) => c?.tipo === 'vivi' ? c.al_massimo === 0 && [c.gruppo].flat().includes(gruppo) : (c?.di instanceof Array ? c.di : []).some(d => siPerdeCon(d, gruppo));
+
 /** Tutti gli errori di una missione: campi sconosciuti o mancanti, riferimenti a cose che non esistono, luoghi impossibili, testi. */
 // 22/12, op6-g2: l'ultima ondata doveva arrivare vicino alla città, ma chi giocava bene l'aveva già abbattuta, e la missione non finiva più.
 // Si segue la strada della vittoria all'indietro: una distanza da un nemico che può essere già morto vuole un'altra via. Sotto i 1200 m da chi
@@ -282,6 +285,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (!o.poi) no(`obiettivo ${o.id}`, `si riesce lontano da «${c.b}»: serve «poi» con la strada per andarsene`);
       if ((o.segna ?? []).some(x => (x.cosa ?? x) === c.b && !x.fino && !x.col_carico)) no(`obiettivo ${o.id}`, `«${c.b}» resta segnato anche quando bisogna allontanarsene`);
     }
+    // il segno di casa non deve portare via chi gioca da chi deve coprire (22/12, op8-m3: finita la conta delle navi portava a 14 km dall'Avenger)
+    const segnate = new Set(m.obiettivi.flatMap(q => q.segna ?? []).map(x => x.cosa ?? x));
+    if (o.genere === 'principale') for (const x of o.poi ?? []) if (x.casa && !segnate.has(x.cosa)) for (const g of m.gruppi)
+      if (g.parte === m.giocatore.parte && siPerdeCon(o.fallisce, g.id) && !segnate.has(g.id)) no(`obiettivo ${o.id}`, `si perde se cade «${g.id}», ma il segno porta a «${x.cosa}» e su «${g.id}» non va mai: serve in «segna»`);
   }
   for (const x of troppoPresto(m)) no('esito', `chi abbatte «${x.gruppo}» prima che si avvicini non finisce mai la missione (${x.strada}): serve anche il caso «vivi al_massimo 0»`);
   for (const k of ['vittoria', 'sconfitta']) { voce('condizioni', m.esito[k].se, k); if (!(m.esito[k].attesa_s >= 0)) no(k, 'manca l\'attesa'); }
