@@ -302,3 +302,26 @@ func prova_aspettando_non_si_disegna_quel_che_non_si_vede() -> void:
 	await p.esegui()
 	verifica(ultimi[0] > 10 and peggio[0] <= 3, "negli scoppi restano camera, cielo ed effetti: %d cose accese al massimo, in %d passi" % [peggio[0], ultimi[0]])
 	p.queue_free()
+
+
+## dalla seconda missione si prepara solo ciò che non si è ancora visto: mare, nuvole ed effetti hanno già i loro shader in memoria
+func prova_la_seconda_missione_aspetta_meno() -> void:
+	Preparazione._armi_pronte = false
+	Preparazione.gia_visti.clear()
+	var prima: Preparazione = Preparazione.new()
+	radice.add_child(prima)
+	prima.elenca(&"op3-m1", false)
+	await prima.esegui()
+	prima.queue_free()
+	var nomi: Callable = func(p: Preparazione) -> Array: return p.passi.map(func(x: Dictionary) -> String: return x["chiave"]).filter(func(k: String) -> bool: return not k.begins_with("carica:"))
+	var dopo: Preparazione = Preparazione.new()
+	radice.add_child(dopo)
+	dopo.elenca(&"op3-m1", false)
+	uguale(nomi.call(dopo), ["volo:partita", "volo:cielo", "volo:isole", "volo:insieme"], "la stessa missione: la luce, la mappa e basta")
+	dopo.elenca(&"op1-m4", false)
+	var altra: Array = nomi.call(dopo)
+	verifica(altra.any(func(k: String) -> bool: return k.begins_with("mezzo:")), "un'altra: anche i mezzi che non si sono mai visti")
+	verifica(not altra.has("volo:oceano") and not altra.has("mezzo:a6m|"), "ma non il mare né lo Zero, che c'erano già: %s" % [altra])
+	await dopo.esegui()
+	verifica(dopo.frazione == 1.0 and dopo.tempi.has("volo:insieme"), "e arriva in fondo")
+	dopo.queue_free()

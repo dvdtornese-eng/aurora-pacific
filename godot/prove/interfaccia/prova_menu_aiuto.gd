@@ -7,7 +7,7 @@ const ComuneConto = preload("res://prove/interfaccia/comune_conto.gd")
 const BASE: String = "user://prova_menu"
 ## formato -> margini dell'area sicura in punti (sinistra, sopra, destra, sotto)
 const FORMATI: Dictionary = {"375x667": Vector4(0, 20, 0, 0), "667x375": Vector4(0, 0, 0, 0), "390x844": Vector4(0, 47, 0, 34), "844x390": Vector4(47, 0, 47, 21), "820x1180": Vector4(0, 24, 0, 20),
-	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0)}
+	"1180x820": Vector4(0, 24, 0, 20), "1440x900": Vector4(0, 0, 0, 0), "899x925": Vector4(0, 0, 0, 0), "960x925": Vector4(0, 0, 0, 0)}
 
 
 ## il genitore del menu, come `avvio/principale.gd`: si segna le azioni chieste

@@ -70,6 +70,9 @@ func _esegui(o: Dictionary) -> void:
 			volo.regia.salta()
 		"vai":
 			(get_tree().current_scene as Principale).vai(StringName(o["scena"]))
+		"gioca":
+			_tempi = []
+			(get_tree().current_scene as Principale)._chiede(&"gioca", {"missione": String(o["missione"])})
 		"suona":
 			_suona(o["caso"], o["modo"])
 		"zitto":

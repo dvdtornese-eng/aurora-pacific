@@ -30,6 +30,10 @@ static var _sorvegliata: bool = false
 static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
 
+## mare, nuvole, effetti, mezzi e piloti già disegnati da quando il gioco è aperto: gli shader sono in `tenute`, e la missione dopo
+## prepara solo ciò che ha di suo. Il cielo (da cui viene la luce) e le isole (ogni mappa ha le sue) si rifanno sempre
+static var gia_visti: Dictionary[String, bool] = {}
+
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
 var tempi: Dictionary = {}               ## chiave -> ms misurati (l'ultima volta, o in questa)
 var frazione: float = 0.0
@@ -259,6 +263,8 @@ func esegui(limite: float = 0.0) -> void:
 		if p["gruppo"] == &"hangar" or p["chiave"].begins_with("volto:"):   # aerei dell'hangar e volti si danno il cambio: alla fine ne resterebbe uno solo
 			_raccogli_tutto()
 		_togli_di_mezzo()
+		if p["gruppo"] == &"volo":
+			gia_visti[p["chiave"]] = true
 		tempi[p["chiave"]] = (Time.get_ticks_usec() - da) / 1000.0
 		fatto += peso
 		frazione = fatto / totale
@@ -401,13 +407,18 @@ func _passi_volo(armi: bool) -> void:
 		_vista(&"volo").add_child(camera)
 		camera.current = true)
 	for nome: StringName in ScenaVolo.PEZZI_MONDO + [&"effetti"]:
-		if ResourceLoader.exists("res://%s/%s.tscn" % [nome, nome]):
+		var serve: bool = armi or nome in [&"cielo", &"isole"] or not gia_visti.has("volo:" + nome)
+		if serve and ResourceLoader.exists("res://%s/%s.tscn" % [nome, nome]):
 			_passo("volo:" + nome, &"volo", _monta.bind(nome))
 	for m: Mezzo in mezzi_da_preparare(_partita):
-		_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
+		if armi or not gia_visti.has("mezzo:%s|%s" % [m.tipo, m.livrea]):
+			_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
 	for squadra: int in squadre_con_pilota(_missione, _partita):
-		_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
+		if armi or not gia_visti.has("pilota:%d" % squadra):
+			_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
 	for tipo: StringName in ordigni_da_preparare(_partita):
+		if not armi and gia_visti.has("ordigno:" + tipo):
+			continue
 		_passo("ordigno:" + tipo, &"volo", func() -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
 			n.position = _davanti(0.0, 20.0)
