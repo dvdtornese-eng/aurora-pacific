@@ -10,6 +10,7 @@ extends ModelloVolo
 const G: float = Numeri.G
 const MIRA_K: float = 3.0
 const BANCA_LIVELLATA: float = 0.12
+const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloArcade.SALITA_EMERGENZA)
 
 ## colonne: virata sostenibile rad/s, massimo multiplo istantaneo, rollio rad/s, vel. di crociera, vel. massima in piano,
 ## vel. minima, vel. limite in picchiata, accelerazione massima m/s², costo dei g, vel. da cui i comandi si induriscono,
@@ -56,6 +57,7 @@ var _s: Array = []
 
 
 static var _freni: Dictionary[StringName, float] = {}
+static var _salite: Dictionary[StringName, Vector2] = {}
 
 
 static func scheda(tipo: StringName) -> Array:
@@ -79,6 +81,15 @@ static func picchiata_freni(tipo: StringName) -> float:
 	if not _freni.has(tipo):
 		_freni[tipo] = float(DatiAerei.parte(tipo, "volo").get("picchiata_freni_ms", 0.0))
 	return _freni[tipo]
+
+
+## la salita che il motore regge a quella quota, m/s (gli stessi dati del volo del giocatore)
+static func salita(tipo: StringName, quota: float) -> float:
+	if not _salite.has(tipo):
+		var cima: Dictionary = DatiAerei.parte(tipo, "storico").get("tangenza_m", {})
+		_salite[tipo] = Vector2(DatiAerei.parte(tipo, "volo").get("salita_iniziale_ms", 12.0), cima["v"] if cima.get("v") != null else 10000.0)
+	var s: Vector2 = _salite[tipo]
+	return s.x * maxf(0.0, 1.0 - quota / s.y)
 
 
 ## raggio di virata sostenibile a una velocità, m (serve alle prove e a chi decide)
@@ -243,6 +254,9 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if it.freni_picchiata and fy < -0.6 and picchiata_freni(a.tipo) > 0.0:
 		limite = maxf(picchiata_freni(a.tipo), v - 25.0 * dt)    # chi arriva più veloce rallenta, non salta
 	var acc: float = float(_s[7]) * m.spinta
+	if fy > 0.0:
+		# in salita la spinta che avanza è solo quella: lo slancio si spende, poi si sale quanto regge il motore
+		acc = lerpf(acc, minf(acc, G * SALITA_IA * salita(a.tipo, y) / v), minf(fy * 8.0, 1.0))
 	var dec: float = 4.0 if v_voluta < v - 15.0 else 1.2
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
