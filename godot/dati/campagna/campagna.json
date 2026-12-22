@@ -4307,18 +4307,31 @@
      "ente": "CombinedFleet",
      "url": "http://www.combinedfleet.com/kinugasa_t.htm",
      "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "IJA Transport Sasako Maru, Tabular Record of Movement (con la pagina gemella del Kyushu Maru)",
+     "ente": "CombinedFleet",
+     "url": "http://www.combinedfleet.com/Sasako_t.htm",
+     "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "US Army in WWII, Guadalcanal: The First Offensive, cap. 6",
+     "ente": "US Army Center of Military History, copia HyperWar",
+     "url": "https://www.ibiblio.org/hyperwar/USA/USA-P-Guadalcanal/USA-P-Guadalcanal-6.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Fuso orario degli orari NHHC del 24 agosto e del 14 novembre.",
     "26 agosto: numero e ora dei bombardieri (un libro letto solo in estratto di ricerca dice 17 G4M e 9 Zero poco dopo mezzogiorno, non usato come fonte).",
     "Quale squadriglia SBD (VS-8 o VB-8) volò con il comandante Vose il 26 ottobre.",
-    "Reparti SBD e orario dell'attacco del 15 ottobre.",
     "Chi fosse esattamente sopra il convoglio alle 12:50 del 14 novembre (Hiyo da Buin, eventualmente anche Junyo).",
     "Numero dei piloti caduti e bombardieri persi il 7 agosto: Pacific Wrecks segna quattro G4M abbattuti e uno atterrato a Buka, serve seconda fonte.",
     "Materiale sbarcato dai quattro trasporti arenati e circa duemila uomini: la cifra degli uomini viene da NHHC, i rifornimenti vanno controllati.",
-    "Frase sull'assalto di fine ottobre nel debriefing s1: controllare su fonte dedicata.",
-    "'Il campo restò in funzione' dopo il 26 agosto: coerente con le fonti lette, non detto per quella data."
+    "'Il campo restò in funzione' dopo il 26 agosto: coerente con le fonti lette, non detto per quella data.",
+    "Reparti SBD presenti all'attacco del 15 ottobre (l'orario, 10:30, viene da F33; F13 dice che alle 10 gli aerei erano pronti)."
    ],
    "discordanze": [
     "Convoglio del 14 novembre: AAF dice sette trasporti affondati o incendiati; NHHC sei affondati e uno tornato indietro; CombinedFleet sei affondati o abbandonati e uno rientrato; la tabella CINCPAC ne conta 8, una nota della stessa fonte almeno 6 più 4 distrutti il giorno dopo. Nel gioco: 11 partiti, 6 persi, 1 rientrato, 4 arenati.",
@@ -4792,79 +4805,110 @@
      "titolo_it": "La spiaggia di Tassafaronga",
      "titolo_en": "BEACHHEAD STRIKE",
      "data": "1942-10-15",
-     "ora": "06:30 locali (scelta nostra)",
-     "luogo": "Costa nord-ovest di Guadalcanal, tra Kokumbona e Doma",
+     "ora": "10:30 (l'attacco più grosso della giornata)",
+     "luogo": "Costa nord-ovest di Guadalcanal, fra Kokumbona e Doma",
      "tipo": "attacco_terra",
      "tipo2": "attacco_navi",
      "aereo": "sbd",
      "reparto": "SBD di Henderson Field (Cactus Air Force); squadriglia del giocatore INVENTATA",
-     "carico": "bombe",
-     "gesto_unico": "Cercare casse e fusti nascosti fra le palme della spiaggia, accanto alle navi arenate.",
+     "carico": "una bomba da 500 libbre e due da 100",
+     "gesto_unico": "Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti.",
      "storicita": "documentata",
-     "briefing_it": "I trasporti giapponesi sono rimasti davanti alla costa dopo la notte e stanno ancora scaricando. Abbiamo pochi aerei e poco tempo. Colpisci le navi arenate e i rifornimenti sulla spiaggia. Attento agli Zero in copertura e alla contraerea dei cacciatorpediniere. Poi rientra al campo. Non restare sul bersaglio per un secondo passaggio inutile.",
-     "obiettivo": "Distruggi i rifornimenti sbarcati e almeno un trasporto",
+     "briefing_it": "Stanotte ci hanno sparato addosso due incrociatori. Adesso cinque trasporti scaricano, di giorno, davanti a noi. All'alba avevamo tre bombardieri buoni. Adesso ne abbiamo dodici. Non chiedete come. Colpite le navi. Poi scendete, e guardate la spiaggia: la roba che hanno scaricato deve essere da qualche parte. Se si tengono quei rifornimenti, fra dieci giorni in questa tenda ci sono loro.",
+     "obiettivo": "Brucia i rifornimenti che hanno sbarcato",
      "stelle": [
-      "2 trasporti messi fuori uso",
-      "tutti i depositi distrutti senza perdere il gregario"
+      "Un trasporto l'hai colpito tu",
+      "Sotto le palme non resta niente, e il tuo compagno torna a casa"
      ],
      "svolgimento": [
-      "0:00 decollo dal campo butterato",
-      "1:00 volo basso lungo la costa",
-      "2:00 picchiata sul primo trasporto",
-      "3:30 punto di controllo",
-      "4:00 depositi sulla spiaggia tra le palme",
-      "6:00 Zero in arrivo, rientro"
+      "0:00 in volo lungo la costa, dodici Dauntless rimessi insieme in una mattina",
+      "0:35 cinque trasporti all'ancora, in pieno giorno",
+      "1:10 picchiata: ognuno sceglie la sua nave",
+      "2:20 la spiaggia è vuota, secondo punto di ripresa quando si scende a cercare",
+      "2:50 basso lungo gli alberi, sparano dalle palme",
+      "3:20 i mucchi di casse e fusti: bombe piccole e mitragliatrici",
+      "4:00 due Zero scendono",
+      "4:50 rientro con gli ultimi litri di benzina"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:40",
      "obiettivi_dinamici": [
       {
-       "se": "un trasporto comincia a ritirarsi",
-       "allora": "bersaglio a tempo prima che esca dalla zona"
+       "se": "la bomba grossa è andata",
+       "allora": "si cercano i rifornimenti sotto le palme: chi resta in alto vede solo foglie"
       },
       {
-       "se": "la contraerea spara dal boschetto",
-       "allora": "la radio la indica come bersaglio prima dei depositi"
+       "se": "dagli alberi parte una mitragliera",
+       "allora": "lì accanto c'è un mucchio di casse: la radio dice dove"
       }
      ],
-     "durata_min": 7,
-     "meteo": "alba chiara, mare piatto, ombre lunghe",
+     "durata_min": 5,
+     "meteo": "metà mattina, qualche nuvola bassa, mare calmo",
      "nemici": [
-      "trasporto",
-      "cacciatorpediniere Fubuki",
-      "Zero"
+      "cinque trasporti",
+      "tre cacciatorpediniere",
+      "Zero",
+      "mitragliere sotto le palme"
      ],
      "alleati": [
       "SBD",
-      "caccia P-39/P-400 (MANCA:P-400)"
+      "caccia F4F"
      ],
      "documentato": [
       {
-       "fatto": "Il 15 ottobre gli aerei di Henderson attaccarono navi giapponesi che sbarcavano truppe a ovest del perimetro; alcuni trasporti finirono arenati e in fiamme.",
+       "fatto": "All'alba del 15 ottobre cinque trasporti e la loro scorta scaricavano in piena vista davanti a Tassafaronga, a dieci miglia dal campo.",
        "fonti": [
-        "F12",
+        "F13",
+        "F15"
+       ]
+      },
+      {
+       "fatto": "Gli SBD in grado di volare erano tre: due finirono nei crateri della pista. I meccanici ne rimisero insieme altri, e alle dieci erano dodici.",
+       "fonti": [
         "F13"
        ]
       },
       {
-       "fatto": "I cacciatorpediniere del Tokyo Express partivano dalle Shortland nel pomeriggio e scaricavano di notte, ritirandosi prima dell'alba.",
+       "fatto": "La benzina fu presa dagli aerei distrutti e dai fusti cercati nella giungla.",
+       "fonti": [
+        "F13",
+        "F34"
+       ]
+      },
+      {
+       "fatto": "L'idrovolante PBY del generale Geiger attaccò con due siluri sotto le ali e tornò inseguito dagli Zero.",
+       "fonti": [
+        "F10",
+        "F13"
+       ]
+      },
+      {
+       "fatto": "Tre trasporti finirono sulla spiaggia in fiamme, gli altri se ne andarono; a terra scesero fra tremila e quattromila uomini con l'80 per cento del carico.",
+       "fonti": [
+        "F13",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Quelle truppe attaccarono il campo nella notte fra il 24 e il 25 ottobre e furono respinte.",
        "fonti": [
         "F13"
        ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario.",
-      "I depositi di casse sulla spiaggia come bersaglio a sé sono una nostra composizione.",
-      "Orario e ordine degli attacchi."
+      "Il pilota e il suo mitragliere sono immaginari.",
+      "I mucchi di casse come bersaglio a sé, e le mitragliere che li tradiscono, sono una nostra composizione.",
+      "I trasporti restano all'ancora mentre bruciano: quelli veri furono portati ad arenarsi.",
+      "P-39 e P-400 non si vedono; dell'idrovolante si sente parlare alla radio."
      ],
-     "debriefing_it": "Gli aerei di Henderson affondarono o incendiarono parte dei trasporti e lasciarono scafi arenati sulla costa. Una parte di uomini e mezzi era però già a terra: in quei giorni i giapponesi preparavano l'assalto di fine ottobre al campo. Il duello per i rifornimenti continuò ogni notte.",
+     "debriefing_it": "Il 15 ottobre gli aerei di Henderson attaccarono per tutto il giorno, con la benzina presa dai relitti. Tre trasporti finirono sulla spiaggia, in fiamme; gli altri se ne andarono. Migliaia di soldati e quasi tutto il carico erano già a terra. Nove giorni dopo quei soldati attaccarono il campo, di notte, dalla giungla. Non lo presero.",
      "riusa": [
-      "attacco a navi e convogli con bombe",
-      "contraerea",
-      "decollo"
+      "bombe in picchiata sulle navi",
+      "mitragliare bersagli a terra",
+      "contraerea"
      ],
      "nuovo": [
-      "pista butterata da crateri",
+      "mitragliere nascoste che rivelano il bersaglio",
       "depositi sulla spiaggia"
      ],
      "teatro_kit": "salomone",

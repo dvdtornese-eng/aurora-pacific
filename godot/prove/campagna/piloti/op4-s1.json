@@ -1,0 +1,15 @@
+{
+ "passi": [
+  {"finche": "attacco", "fai": "vai", "dove": "azumasan", "quota": 2900},
+  {"finche": "sganciata", "alt": "spiaggia_vuota", "fai": "bombe", "su": "azumasan"},
+  {"finche": "sotto_le_palme", "fai": "vai", "dove": "largo", "quota": 900},
+  {"finche": "nessuno_difende", "fai": "vai", "dove": "spiaggia", "quota": 250},
+  {"finche": "cade_1", "fai": "bombe", "su": "casse_1"},
+  {"finche": "cade_1", "fai": "mitraglia", "su": "casse_1"},
+  {"finche": "spara_2", "fai": "vai", "dove": "casse_2", "quota": 250},
+  {"finche": "cade_2", "fai": "bombe", "su": "casse_2"},
+  {"finche": "cade_2", "fai": "mitraglia", "su": "casse_2"},
+  {"finche": "rientro", "fai": "mitraglia", "su": "casse_3"},
+  {"fai": "vai", "dove": "campo", "quota": 500}
+ ]
+}
