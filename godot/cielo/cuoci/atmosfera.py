@@ -244,8 +244,13 @@ def main():
     verso = (0.5 + 0.5 * np.cos(az)) ** 1.5
     for s, seno in enumerate(seni):
         basso = min(max((20.0 - math.degrees(math.asin(seno))) / 13.0, 0.0), 1.0)
-        peso = basso * np.exp(-el / 22.0)[:, None] * (0.20 + 0.80 * verso)[None, :]
+        peso = basso * np.exp(-el / 22.0)[:, None] * (0.06 + 0.94 * verso)[None, :]
         cielo[s] *= 1.0 + peso[..., None] * (np.array([1.08, 0.68, 0.38]) - 1.0)
+        # e dall'altra parte l'orizzonte resta azzurro (la sola atmosfera lo darebbe verdino): foschia dorata verso il
+        # sole, azzurra alle spalle. Vale dalle 6 del mattino fino a sole alto una trentina di gradi.
+        freddo = min(max((32.0 - math.degrees(math.asin(seno))) / 14.0, 0.0), 1.0)
+        peso = freddo * np.exp(-el / 25.0)[:, None] * (0.5 - 0.5 * np.cos(az))[None, :]
+        cielo[s] *= 1.0 + peso[..., None] * (np.array([0.80, 0.95, 1.18]) - 1.0)
 
     # spalla morbida sui chiarori più forti (l'alone attorno al sole basso non deve diventare un muro bianco)
     massimo = cielo.max(axis=-1, keepdims=True)

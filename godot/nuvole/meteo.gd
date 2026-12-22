@@ -1,186 +1,244 @@
 extends RefCounted
 ## La disposizione delle nuvole, una sola per tutte le versioni (volumetriche, sagome, ombre, densità per il gioco).
-## Un quadrato di 32 km che si ripete e si sposta col vento: elenco delle nuvole (dal seme e dal livello del tempo) e,
-## da quello, la mappa 2D: R copertura, G quota della cima, B incudine, A distanza dalla nuvola più vicina.
-## Coordinate «meteo» = mondo - vento * tempo.
+## Un quadrato di 32 km che si ripete e si sposta col vento. Ogni nuvola è una delle 16 forme intere cotte da cuoci.py
+## (risorse/forme.bin), messa in un punto con il suo raggio e la sua altezza: cumuli di bel tempo in file lungo il vento,
+## con i piccoli attorno ai grandi. Coordinate «meteo» = mondo - vento * tempo.
+## densita_meteo() è la stessa funzione di densita_nuvola() in cuoci.py e di volume/marcia.comp: se cambi l'una, cambiano tutte.
 
+const RISORSE := "res://nuvole/risorse/"
 const SEME := 1942
 const PERIODO := 32000.0
-const LATO := 512
-const BASE := 700.0            # base piatta dei cumuli, metri
+const LATO := 256
+const TEXEL := PERIODO / LATO
+const BASE := 650.0            # base piatta dei cumuli, metri
 const FONDO := 600.0           # fondo e cielo dello strato in cui si marcia
 const CIELO := 6000.0
-const DISTANZA_MAX := 4000.0   # quanto vale A = 1
-const CELLA := 4000.0          # una possibile nuvola di bel tempo ogni 4 km
+const DISTANZA_MAX := 4000.0   # quanto vale 1 nella mappa delle distanze
 
-## nuvole messe a mano nel mondo di prova (posizioni del mondo al secondo 30): x, z, raggio, cima, da che livello
+# forme (le stesse costanti in cuoci.py e marcia.comp)
+const NX := 80
+const NY := 56
+const NZ := 80
+const COLONNE := 4
+const RIGHE := 4
+const SDF_PIENO := 0.4
+const SCALA_GOBBE := 920.0
+const GOBBE_MAX := 170.0
+const GOBBE_R := 0.23
+const MORBIDO_BASSO := 70.0
+const MORBIDO_ALTO := 28.0
+
+# disposizione
+const CANDIDATI := 2400
+const COPERTURA_SERENO := 0.27     # parte del cielo coperta a livello 0, vista dall'alto
+const HUMILIS := Vector2i(0, 4)    # prima forma e quante
+const MEDIOCRIS := Vector2i(4, 6)
+const CONGESTO := Vector2i(10, 4)
+const CUMULONEMBO := Vector2i(14, 2)
+const QUOTA_HUMILIS := 0.50
+const QUOTA_CONGESTO := 0.07
+
+## nuvole messe a mano nella vecchia isola di prova (posizioni del mondo al secondo 30): x, z, raggio, cima, da che livello.
+## Solo con `scenografia`.
 const FISSE: Array = [
-	[-2240.0, 560.0, 520.0, 2450.0, 0.0],      # accanto alla rotta, tra i cumuli
-	[-600.0, -1500.0, 600.0, 2150.0, 0.0],
-	[-1320.0, 1230.0, 500.0, 2350.0, 0.0],     # sulla destra della rotta
-	[3500.0, -2100.0, 620.0, 1650.0, 0.0],     # addossate al vulcano
-	[3100.0, -4100.0, 480.0, 1350.0, 0.0],
+	[-2240.0, 560.0, 800.0, 2450.0, 0.0],
+	[-600.0, -1500.0, 900.0, 2150.0, 0.0],
+	[-1320.0, 1230.0, 750.0, 2350.0, 0.0],
+	[3500.0, -2100.0, 930.0, 1650.0, 0.0],
+	[3100.0, -4100.0, 720.0, 1350.0, 0.0],
 ]
-## in quota il vento è diverso da quello al suolo: è lui che tira l'incudine
-const VENTO_IN_QUOTA := Vector2(0.82, 0.57)
-const CUMULONEMBO := Vector2(2400.0, -5200.0)  # con il nuvoloso e oltre
+## cumulonembi (posizioni del mondo al secondo 30): il primo da «nuvoloso», gli altri col temporale
+const TORRI: Array[Vector2] = [Vector2(6500, -9500), Vector2(-9500, -9000), Vector2(8000, 6000), Vector2(-11000, 8000), Vector2(13500, -500)]
 
-## una nuvola: {centro: Vector2, raggio, cima, tipo (0 cumulo, 1 cumulonembo), lobi: Array[Vector4(x, z, raggio, cima)]}
+var scenografia: bool = false
+## una nuvola: {centro: Vector2, raggio, alta, cima, forma, specchio, seme, tipo (0 cumulo, 1 cumulonembo)}
 var nuvole: Array[Dictionary] = []
-var dati := PackedByteArray()      # RGBA8, LATO x LATO
-var texture: ImageTexture
-var strato: float = 0.0            # 0..1, coperto basso col maltempo
+var forme: Array = []
+var volume := PackedByteArray()       # RG8: (NX*COLONNE) x NY x (NZ*RIGHE)
+var indici := PackedInt32Array()      # per ogni punto della mappa, fino a due nuvole (numero + 1, 0 = nessuna)
+var texture: ImageTexture             # RGBA8, LATO x LATO: indici (due byte l'uno)
+var distanze: ImageTexture            # L8: distanza dalla nuvola più vicina
+var dati := PackedFloat32Array()      # per la scheda video: 8 numeri a nuvola
+var strato: float = 0.0               # 0..1, coperto basso col maltempo
+var copertura: float = 0.0            # parte del cielo davvero coperta dai cumuli (0..1)
+var cima_massima: float = BASE
+var _base := PackedByteArray()        # rumore base 128^3
+var _coperti := PackedByteArray()
+var _quanti_coperti: int = 0
 var _chiave: int = -1
 
 
+func _init() -> void:
+	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin")
+	var testo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RISORSE + "forme.json"))
+	forme = testo["forme"]
+	volume = FileAccess.get_file_as_bytes(RISORSE + "forme.bin").decompress(NX * COLONNE * NY * NZ * RIGHE * 2, FileAccess.COMPRESSION_GZIP)
+
+
 func genera(livello: float, vento: Vector2) -> bool:
-	var chiave: int = int(roundf(livello * 20.0))
+	var chiave: int = int(roundf(livello * 20.0)) * 2 + int(scenografia)
 	if chiave == _chiave:
 		return false
 	_chiave = chiave
-	var l: float = float(chiave) / 20.0
+	var l: float = float(int(roundf(livello * 20.0))) / 20.0
 	strato = clampf((l - 1.7) / 1.1, 0.0, 1.0)
 	_elenco(l, vento)
-	_disegna()
+	_prepara_scheda()
 	return true
 
 
 func _elenco(l: float, vento: Vector2) -> void:
 	nuvole.clear()
-	var r := RandomNumberGenerator.new()
-	r.seed = SEME
-	var presenza: float = clampf(0.30 + 0.20 * l, 0.0, 0.85)
-	var n: int = int(PERIODO / CELLA)
-	for j: int in n:
-		for i: int in n:
-			# i numeri si tirano sempre tutti: cambiando il tempo le nuvole restano dove sono
-			var dado: float = r.randf()
-			var p := Vector2((i + r.randf_range(0.15, 0.85)) * CELLA, (j + r.randf_range(0.15, 0.85)) * CELLA)
-			var taglia: float = r.randf()
-			var alto: float = r.randf()
-			var seme: int = r.randi()
-			if dado > presenza:
-				continue
-			var raggio: float = lerpf(330.0, 850.0, taglia * taglia)
-			var cima: float = BASE + lerpf(380.0, 950.0, alto) * (0.6 + 0.8 * taglia)
-			if r.seed != 0 and alto > 0.90 - 0.08 * l:      # ogni tanto un cumulo congesto
-				raggio *= 1.35
-				cima = BASE + lerpf(1900.0, 2800.0, taglia)
-			# vicino alle nuvole fisse niente nuvole a caso
-			if not _libero(p, raggio, vento):
-				continue
-			_aggiungi(p, raggio, cima, 0, seme)
-	var k: int = 0
-	for f: Array in FISSE:
-		if l >= f[4]:
-			_aggiungi(Vector2(f[0], f[1]) - vento * 30.0, f[2], f[3], 0, SEME + 71 * k)
-		k += 1
+	indici.resize(LATO * LATO * 2)
+	indici.fill(0)
+	_coperti.resize(LATO * LATO)
+	_coperti.fill(0)
+	_quanti_coperti = 0
+	var spinta: Vector2 = vento * 30.0
+	# prima le nuvole grandi, messe in posti decisi
 	if l >= 0.9:
 		var cresciuto: float = smoothstep(0.9, 1.6, l)
-		_aggiungi(CUMULONEMBO - vento * 30.0, 2100.0, lerpf(3800.0, 5900.0, cresciuto), 1, SEME + 5)
-		if l >= 2.2:
-			for c: Vector2 in [Vector2(-7000, -7000), Vector2(6500, 4000), Vector2(-9000, 6000), Vector2(12000, -11000)]:
-				_aggiungi(c, 1900.0, 5700.0, 1, SEME + int(c.x))
+		for k: int in (TORRI.size() if l >= 2.2 else 1):
+			_prova(TORRI[k] - spinta, lerpf(3000.0, 3800.0, cresciuto), lerpf(3400.0, 5200.0, cresciuto),
+				CUMULONEMBO.x + k % CUMULONEMBO.y, 1.0, 0, 1)
+	if scenografia:
+		var k: int = 0
+		for f: Array in FISSE:
+			if l >= f[4]:
+				var alta: float = float(f[3]) - BASE
+				var forma: int = CONGESTO.x + k % CONGESTO.y if alta > 1200.0 else MEDIOCRIS.x + k % MEDIOCRIS.y
+				_prova(Vector2(f[0], f[1]) - spinta, f[2], alta / float(forme[forma]["cima"]), forma, 1.0, k + 1, 0)
+			k += 1
+	# poi i cumuli, sempre nello stesso ordine: col tempo che peggiora se ne aggiungono, quelli che c'erano restano
+	var obiettivo: float = clampf(COPERTURA_SERENO + 0.15 * minf(l, 1.0) + 0.07 * maxf(l - 1.0, 0.0), 0.0, 0.55)
+	var r := RandomNumberGenerator.new()
+	r.seed = SEME
+	for i: int in CANDIDATI:
+		if _quanti_coperti >= obiettivo * LATO * LATO:
+			break
+		var p := Vector2(r.randf() * PERIODO, r.randf() * PERIODO)
+		var fila: float = r.randf()
+		var classe: float = r.randf()
+		var taglia: float = r.randf()
+		var seme: int = r.randi()
+		if fila > _peso_fila(p):
+			continue
+		var caso := RandomNumberGenerator.new()
+		caso.seed = seme
+		if classe < QUOTA_HUMILIS:
+			_cumulo(p, lerpf(330.0, 560.0, taglia), HUMILIS, caso)
+			continue
+		var grande: bool = classe > 1.0 - QUOTA_CONGESTO
+		var raggio: float = lerpf(850.0, 1200.0, taglia) if grande else lerpf(520.0, 950.0, taglia * taglia)
+		if not _cumulo(p, raggio, CONGESTO if grande else MEDIOCRIS, caso):
+			continue
+		# attorno ai grandi qualche piccolo, in fila col vento
+		for k: int in caso.randi() % 3:
+			var lungo: Vector2 = vento.normalized() * (raggio * caso.randf_range(0.9, 1.5) * (1.0 if caso.randf() < 0.5 else -1.0))
+			var fianco: Vector2 = vento.orthogonal().normalized() * raggio * caso.randf_range(-0.6, 0.6)
+			_cumulo(p + lungo + fianco, lerpf(230.0, 380.0, caso.randf()), HUMILIS, caso)
+	copertura = float(_quanti_coperti) / (LATO * LATO)
 
 
-func _libero(p: Vector2, raggio: float, vento: Vector2) -> bool:
-	for f: Array in FISSE:
-		if _giro(p - (Vector2(f[0], f[1]) - vento * 30.0)).length() < raggio + float(f[2]) + 900.0:
-			return false
+## i cumuli di mare si allineano lungo il vento (file distanti 3,2 km): più probabili sulla fila, rari in mezzo.
+## La direzione 3:4 è quella del vento e chiude giusta sul quadrato che si ripete.
+func _peso_fila(p: Vector2) -> float:
+	var fase: float = (4.0 * p.x + 3.0 * p.y) / PERIODO * 2.0
+	return lerpf(0.16, 1.0, pow(0.5 + 0.5 * cos(TAU * fase), 2.0))
+
+
+func _cumulo(p: Vector2, raggio: float, quali: Vector2i, caso: RandomNumberGenerator) -> bool:
+	var forma: int = quali.x + caso.randi() % quali.y
+	var alta: float = raggio * float(forme[forma]["aspetto"]) * caso.randf_range(0.82, 1.2)
+	return _prova(p, raggio, alta, forma, 1.0 if caso.randf() < 0.5 else -1.0, 1 + caso.randi() % 60, 0)
+
+
+## aggiunge la nuvola se in nessun punto ce ne sarebbero più di due
+func _prova(p: Vector2, raggio: float, alta: float, forma: int, specchio: float, seme: int, tipo: int) -> bool:
+	p = Vector2(fposmod(p.x, PERIODO), fposmod(p.y, PERIODO))
+	var larga: Array = forme[forma]["larga"]
+	var vera: Array = forme[forma]["impronta"]
+	var posti := PackedInt32Array()
+	var sopra := PackedInt32Array()
+	for y: int in range(floori((p.y - raggio) / TEXEL), floori((p.y + raggio) / TEXEL) + 1):
+		var cz: float = (y + 0.5) * TEXEL - p.y
+		# righe della forma (20 x 20) toccate da questo punto della mappa, con un po' di margine
+		var j0: int = clampi(floori(((cz - TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
+		var j1: int = clampi(floori(((cz + TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
+		var jc: int = floori((cz / raggio * 0.5 + 0.5) * 20.0)
+		var riga: int = 0
+		for j: int in range(j0, j1 + 1):
+			riga |= int(larga[j])
+		if riga == 0:
+			continue
+		for x: int in range(floori((p.x - raggio) / TEXEL), floori((p.x + raggio) / TEXEL) + 1):
+			var cx: float = ((x + 0.5) * TEXEL - p.x) * specchio
+			var i0: int = clampi(floori(((cx - TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
+			var i1: int = clampi(floori(((cx + TEXEL * 0.7) / raggio * 0.5 + 0.5) * 20.0), 0, 19)
+			if riga & (((1 << (i1 - i0 + 1)) - 1) << i0) == 0:
+				continue
+			var k: int = posmod(y, LATO) * LATO + posmod(x, LATO)
+			if indici[k * 2 + 1] != 0:
+				return false
+			posti.append(k)
+			var ic: int = floori((cx / raggio * 0.5 + 0.5) * 20.0)
+			if ic >= 0 and ic < 20 and jc >= 0 and jc < 20 and int(vera[jc]) & (1 << ic) != 0:
+				sopra.append(k)
+	nuvole.append({"centro": p, "raggio": raggio, "alta": alta, "cima": BASE + alta * float(forme[forma]["cima"]),
+		"forma": forma, "specchio": specchio, "seme": seme, "tipo": tipo})
+	var numero: int = nuvole.size()
+	for k: int in posti:
+		indici[k * 2 + (0 if indici[k * 2] == 0 else 1)] = numero
+	for k: int in sopra:
+		if _coperti[k] == 0:
+			_coperti[k] = 1
+			_quanti_coperti += 1
 	return true
 
 
-## differenza tra due punti sul quadrato che si ripete
-static func _giro(d: Vector2) -> Vector2:
-	return Vector2(wrapf(d.x, -PERIODO / 2.0, PERIODO / 2.0), wrapf(d.y, -PERIODO / 2.0, PERIODO / 2.0))
-
-
-func _aggiungi(p: Vector2, raggio: float, cima: float, tipo: int, seme: int) -> void:
-	var r := RandomNumberGenerator.new()
-	r.seed = seme
-	var lobi: Array[Vector4] = []
-	var alta: float = cima - BASE
-	lobi.append(Vector4(p.x, p.y, raggio * (0.8 if tipo == 1 else 0.66), BASE + alta * (1.0 if tipo == 1 else 0.82)))
-	var quanti: int = 7 if tipo == 1 else 4 + int(raggio / 220.0)
-	for i: int in quanti:
-		var a: float = TAU * (i + r.randf_range(-0.3, 0.3)) / quanti
-		var d: float = raggio * r.randf_range(0.35, 0.85)
-		var rr: float = raggio * r.randf_range(0.28, 0.52)
-		lobi.append(Vector4(p.x + cos(a) * d, p.y + sin(a) * d, rr, BASE + alta * r.randf_range(0.35, 0.75)))
-	# il cumulonembo sale a gradoni: spalle larghe e basse, poi torrioni sempre più stretti verso il centro
-	if tipo == 1:
-		for i: int in 14:
-			var a: float = TAU * i / 14.0 + r.randf_range(-0.25, 0.25)
-			var t: float = r.randf()
-			var d: float = raggio * lerpf(1.25, 0.25, t)
-			lobi.append(Vector4(p.x + cos(a) * d, p.y + sin(a) * d, raggio * lerpf(0.34, 0.52, t),
-				BASE + alta * clampf(lerpf(0.25, 0.92, t) + r.randf_range(-0.08, 0.08), 0.2, 1.0)))
-	# una o due torri che svettano
-	for i: int in (3 if tipo == 1 else 2):
-		var q := p + Vector2(r.randf_range(-0.35, 0.35), r.randf_range(-0.35, 0.35)) * raggio
-		lobi.append(Vector4(q.x, q.y, raggio * r.randf_range(0.3, 0.45), BASE + alta * r.randf_range(0.92, 1.08)))
-	nuvole.append({"centro": p, "raggio": raggio, "cima": cima, "tipo": tipo, "lobi": lobi})
-
-
-func _disegna() -> void:
-	var texel: float = PERIODO / LATO
-	var cop := PackedFloat32Array()
-	var cim := PackedFloat32Array()
-	var inc := PackedFloat32Array()
-	cop.resize(LATO * LATO)
-	cim.resize(LATO * LATO)
-	cim.fill(BASE)
-	inc.resize(LATO * LATO)
-	for n: Dictionary in nuvole:
-		for b: Vector4 in n["lobi"]:
-			var r: float = b.z
-			for y: int in range(floori((b.y - r) / texel), ceili((b.y + r) / texel) + 1):
-				var dz: float = (y + 0.5) * texel - b.y
-				for x: int in range(floori((b.x - r) / texel), ceili((b.x + r) / texel) + 1):
-					var dx: float = (x + 0.5) * texel - b.x
-					var q: float = sqrt(dx * dx + dz * dz) / r
-					if q >= 1.0:
-						continue
-					var i: int = posmod(y, LATO) * LATO + posmod(x, LATO)
-					cop[i] = maxf(cop[i], smoothstep(0.0, 0.45, 1.0 - q))
-					# le torri del cumulonembo hanno la testa più piena
-					var pancia: float = 0.62 if n["tipo"] == 1 else 0.35
-					cim[i] = maxf(cim[i], BASE + (b.w - BASE) * lerpf(sqrt(1.0 - q * q), 1.0, pancia))
-		if n["tipo"] == 1 and n["cima"] > 4600.0:
-			# l'incudine: un disco schiacciato in cima, allungato sottovento
-			var vv: Vector2 = VENTO_IN_QUOTA.normalized()
-			var c: Vector2 = n["centro"] + vv * n["raggio"] * 1.05
-			var R: float = n["raggio"] * 2.2
-			for y: int in range(floori((c.y - R) / texel), ceili((c.y + R) / texel) + 1):
-				for x: int in range(floori((c.x - R) / texel), ceili((c.x + R) / texel) + 1):
-					var d := Vector2((x + 0.5) * texel, (y + 0.5) * texel) - c
-					var lungo: float = d.dot(vv) * 0.62
-					var traverso: float = d.dot(Vector2(-vv.y, vv.x)) * 1.2
-					var q: float = Vector2(lungo, traverso).length() / R
-					if q < 1.0:
-						var i: int = posmod(y, LATO) * LATO + posmod(x, LATO)
-						inc[i] = maxf(inc[i], smoothstep(0.0, 0.9, 1.0 - q))
-	var dist: PackedFloat32Array = _distanze(cop, inc, texel)
-	dati.resize(LATO * LATO * 4)
+## le texture e i numeri che servono alla marcia (solo Forward+, ma costano poco)
+func _prepara_scheda() -> void:
+	dati.resize(maxi(nuvole.size(), 1) * 8)
+	cima_massima = BASE + 100.0
+	for i: int in nuvole.size():
+		var n: Dictionary = nuvole[i]
+		var c: Vector2 = n["centro"]
+		var k: int = i * 8
+		dati[k] = c.x
+		dati[k + 1] = c.y
+		dati[k + 2] = n["raggio"]
+		dati[k + 3] = n["alta"]
+		dati[k + 4] = n["forma"]
+		dati[k + 5] = n["specchio"]
+		dati[k + 6] = n["seme"]
+		cima_massima = maxf(cima_massima, BASE + float(n["alta"]))
+	var byte := PackedByteArray()
+	byte.resize(LATO * LATO * 4)
 	for i: int in LATO * LATO:
-		dati[i * 4] = int(cop[i] * 255.0 + 0.5)
-		dati[i * 4 + 1] = int(clampf((cim[i] - FONDO) / (CIELO - FONDO), 0.0, 1.0) * 255.0 + 0.5)
-		dati[i * 4 + 2] = int(inc[i] * 255.0 + 0.5)
-		dati[i * 4 + 3] = int(clampf(dist[i] / DISTANZA_MAX, 0.0, 1.0) * 255.0)
-	var img := Image.create_from_data(LATO, LATO, false, Image.FORMAT_RGBA8, dati)
+		byte[i * 4] = indici[i * 2] & 255
+		byte[i * 4 + 1] = indici[i * 2] >> 8
+		byte[i * 4 + 2] = indici[i * 2 + 1] & 255
+		byte[i * 4 + 3] = indici[i * 2 + 1] >> 8
+	var img := Image.create_from_data(LATO, LATO, false, Image.FORMAT_RGBA8, byte)
 	if texture == null:
 		texture = ImageTexture.create_from_image(img)
 	else:
 		texture.update(img)
+	var lontano := _distanze()
+	var d := Image.create_from_data(LATO, LATO, false, Image.FORMAT_L8, lontano)
+	if distanze == null:
+		distanze = ImageTexture.create_from_image(d)
+	else:
+		distanze.update(d)
 
 
-## distanza (metri) da ogni texel alla nuvola più vicina: due passate su due giri, così vale anche a cavallo del bordo
-func _distanze(cop: PackedFloat32Array, inc: PackedFloat32Array, texel: float) -> PackedFloat32Array:
+## distanza da ogni punto alla nuvola più vicina: due passate su due giri, così vale anche a cavallo del bordo
+func _distanze() -> PackedByteArray:
 	var d := PackedFloat32Array()
 	d.resize(LATO * LATO)
 	for i: int in d.size():
-		d[i] = 0.0 if cop[i] > 0.0 or inc[i] > 0.0 else 1e9
-	var diag: float = texel * 1.414
+		d[i] = 0.0 if indici[i * 2] != 0 else 1e9
+	var diag: float = TEXEL * 1.414
 	var M: int = LATO - 1
 	for giro: int in 2:
 		for y: int in LATO:
@@ -189,33 +247,91 @@ func _distanze(cop: PackedFloat32Array, inc: PackedFloat32Array, texel: float) -
 			for x: int in LATO:
 				var i: int = riga + x
 				if d[i] > 0.0:
-					d[i] = minf(d[i], minf(minf(d[riga + ((x - 1) & M)] + texel, d[su + x] + texel), minf(d[su + ((x - 1) & M)] + diag, d[su + ((x + 1) & M)] + diag)))
+					d[i] = minf(d[i], minf(minf(d[riga + ((x - 1) & M)] + TEXEL, d[su + x] + TEXEL), minf(d[su + ((x - 1) & M)] + diag, d[su + ((x + 1) & M)] + diag)))
 		for y: int in range(M, -1, -1):
 			var giu: int = ((y + 1) & M) * LATO
 			var riga: int = y * LATO
 			for x: int in range(M, -1, -1):
 				var i: int = riga + x
 				if d[i] > 0.0:
-					d[i] = minf(d[i], minf(minf(d[riga + ((x + 1) & M)] + texel, d[giu + x] + texel), minf(d[giu + ((x + 1) & M)] + diag, d[giu + ((x - 1) & M)] + diag)))
-	# meno un texel di margine per il filtro lineare
+					d[i] = minf(d[i], minf(minf(d[riga + ((x + 1) & M)] + TEXEL, d[giu + x] + TEXEL), minf(d[giu + ((x + 1) & M)] + diag, d[giu + ((x - 1) & M)] + diag)))
+	var out := PackedByteArray()
+	out.resize(LATO * LATO)
 	for i: int in d.size():
-		d[i] = maxf(d[i] - texel * 1.5, 0.0)
+		# meno un punto e mezzo di margine per il filtro lineare
+		out[i] = int(clampf((d[i] - TEXEL * 1.5) / DISTANZA_MAX, 0.0, 1.0) * 255.0)
+	return out
+
+
+## differenza tra due punti sul quadrato che si ripete
+static func giro(d: Vector2) -> Vector2:
+	return Vector2(wrapf(d.x, -PERIODO / 2.0, PERIODO / 2.0), wrapf(d.y, -PERIODO / 2.0, PERIODO / 2.0))
+
+
+## densità in un punto in coordinate meteo (0 fuori, 1 nel cuore): la più fitta fra le nuvole che passano di lì
+func densita_meteo(x: float, y: float, z: float) -> float:
+	if y < BASE - 30.0 or y > cima_massima:
+		return 0.0
+	var k: int = (floori(fposmod(z, PERIODO) / TEXEL) % LATO * LATO + floori(fposmod(x, PERIODO) / TEXEL) % LATO) * 2
+	var d: float = 0.0
+	for o: int in 2:
+		var i: int = indici[k + o]
+		if i != 0:
+			d = maxf(d, densita_nuvola(i - 1, x, y, z))
 	return d
 
 
-## lettura bilineare della mappa in coordinate meteo: Vector3(copertura, cima in metri, incudine)
-func leggi(x: float, z: float) -> Vector3:
-	var u: float = x / PERIODO * LATO - 0.5
-	var v: float = z / PERIODO * LATO - 0.5
-	var x0: int = floori(u)
-	var y0: int = floori(v)
-	var fx: float = u - x0
-	var fy: float = v - y0
-	var tot := Vector3.ZERO
-	for j: int in 2:
-		for i: int in 2:
-			var k: int = (posmod(y0 + j, LATO) * LATO + posmod(x0 + i, LATO)) * 4
-			var peso: float = (fx if i == 1 else 1.0 - fx) * (fy if j == 1 else 1.0 - fy)
-			tot += Vector3(dati[k], dati[k + 1], dati[k + 2]) * (peso / 255.0)
-	tot.y = FONDO + tot.y * (CIELO - FONDO)
-	return tot
+## la densità di una sola nuvola, senza le increspature fini
+func densita_nuvola(i: int, x: float, y: float, z: float) -> float:
+	var n: Dictionary = nuvole[i]
+	var c: Vector2 = n["centro"]
+	var raggio: float = n["raggio"]
+	var rel: Vector2 = giro(Vector2(x - c.x, z - c.y))
+	var lx: float = rel.x / raggio * float(n["specchio"])
+	var ly: float = (y - BASE) / float(n["alta"])
+	var lz: float = rel.y / raggio
+	if absf(lx) >= 1.0 or absf(lz) >= 1.0 or ly < 0.0 or ly >= 1.0:
+		return 0.0
+	var s: float = _forma(int(n["forma"]), lx, ly, lz)
+	if s <= 0.0:
+		return 0.0
+	var sdf: float = (0.5 - s) * SDF_PIENO * raggio
+	var q: Vector3 = Vector3(rel.x, y, rel.y) + Vector3(37.0, 11.0, 53.0) * float(n["seme"])
+	var n1: float = rumore(q / SCALA_GOBBE)
+	sdf += (0.52 - n1) * minf(GOBBE_MAX, GOBBE_R * raggio)
+	var morbido: float = lerpf(MORBIDO_BASSO, MORBIDO_ALTO, clampf(ly * 2.5, 0.0, 1.0))
+	return clampf(-sdf / morbido, 0.0, 1.0) * smoothstep(0.0, 1.0, clampf((y - BASE - n1 * 110.0 + 75.0) / 80.0, 0.0, 1.0))
+
+
+## la forma cotta, letta come la legge la scheda video (trilineare dentro la sua casella)
+func _forma(forma: int, lx: float, ly: float, lz: float) -> float:
+	var u: float = clampf((lx * 0.5 + 0.5) * NX - 0.5, 0.0, NX - 1.0)
+	var v: float = clampf(ly * NY - 0.5, 0.0, NY - 1.0)
+	var w: float = clampf((lz * 0.5 + 0.5) * NZ - 0.5, 0.0, NZ - 1.0)
+	var i: int = mini(int(u), NX - 2)
+	var j: int = mini(int(v), NY - 2)
+	var k: int = mini(int(w), NZ - 2)
+	var fx: float = u - i
+	var fy: float = v - j
+	var fz: float = w - k
+	var largo: int = NX * COLONNE
+	var o: int = (((forma / COLONNE) * NZ + k) * NY + j) * largo + (forma % COLONNE) * NX + i
+	var zeta: int = NY * largo
+	var a: float = lerpf(lerpf(volume[o * 2], volume[(o + 1) * 2], fx), lerpf(volume[(o + largo) * 2], volume[(o + largo + 1) * 2], fx), fy)
+	o += zeta
+	var b: float = lerpf(lerpf(volume[o * 2], volume[(o + 1) * 2], fx), lerpf(volume[(o + largo) * 2], volume[(o + largo + 1) * 2], fx), fy)
+	return lerpf(a, b, fz) / 255.0
+
+
+## il rumore base letto dal processore come lo legge la scheda video (trilineare, ripetuto)
+func rumore(p: Vector3) -> float:
+	var q: Vector3 = p * 128.0 - Vector3(0.5, 0.5, 0.5)
+	var i := Vector3i(q.floor())
+	var f: Vector3 = q - q.floor()
+	var tot: float = 0.0
+	for k: int in 8:
+		var o := Vector3i(k & 1, (k >> 1) & 1, k >> 2)
+		var c := Vector3i((i.x + o.x) & 127, (i.y + o.y) & 127, (i.z + o.z) & 127)
+		var peso: float = (f.x if o.x == 1 else 1.0 - f.x) * (f.y if o.y == 1 else 1.0 - f.y) * (f.z if o.z == 1 else 1.0 - f.z)
+		tot += _base[c.z * 16384 + c.y * 128 + c.x] * peso
+	return tot / 255.0

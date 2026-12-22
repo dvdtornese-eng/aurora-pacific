@@ -101,7 +101,7 @@ vento, niente filtro radio. Il debriefing (`op3-m2_debriefing_vittoria`, `_sconf
 sul palco resta il fondale e si sente la voce, con gli stessi segnali `frase` e `finito`.
 
 **Radio di «Dieci e ventidue».** Briefing, 48 battute e i due debriefing del capo (`op3-m3_…`): capo am_michael, Otto am_eric, mitragliere am_adam, la più
-piatta e asciutta. In picchiata conta le quote sempre più forte (da 3 decibel sotto a 2 sopra) fino a «Drop! Now!»; nell'appello finale tutti parlano
+piatta e asciutta. In picchiata conta le quote sempre più forte (da 3 decibel sotto a 2 sopra) fino a «Drop it! Now!»; nell'appello finale tutti parlano
 piano, e «Three? ... Three, answer me.» tiene la pausa vuota. Il respiro dopo la richiamata Kokoro non lo sa fare: serve un suono registrato.
 
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva

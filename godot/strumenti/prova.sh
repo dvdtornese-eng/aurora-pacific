@@ -5,6 +5,7 @@ set -euo pipefail
 QUI="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT_BIN:-$(command -v godot || true)}"
 [ -n "$GODOT" ] || { echo "Godot 4.8 non trovato: metti il percorso in GODOT_BIN" >&2; exit 3; }
+case "$("$GODOT" --version 2>/dev/null)" in 4.8.*) ;; *) echo "Serve Godot 4.8, questo è: $("$GODOT" --version 2>/dev/null) ($GODOT)" >&2; exit 3;; esac   # con un altro numero riscrive i file .import
 node "$QUI/strumenti/controlla-struttura.mjs"
 node "$QUI/strumenti/prova-controlli.mjs"   # e i controlli stessi si accorgono degli errori?
 # cartella personale finta: le prove non leggono e non toccano le impostazioni di chi le lancia

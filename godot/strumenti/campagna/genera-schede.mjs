@@ -99,8 +99,8 @@ function pagina(id) {
   if (m.navi) r.push(tabella(['Nave', 'Classe', 'Partenza (x, z)', 'Rotta', 'Nodi'], m.navi.map(n => [n.id, n.classe, `${n.pos[0]}, ${n.pos[2]}`, n.rotta, n.nodi])), '');
   if (m.ripiego_modelli) r.push(`Finché manca il modello giusto: ${Object.entries(m.ripiego_modelli).map(([a, b]) => `\`${a}\` usa \`${b}\``).join(', ')}.`, '');
   r.push('## Come va, secondo per secondo', '', 'Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il gioco.', '', tabella(['Tempo', 'Succede', 'Radio'], righe.map(([s, a, b]) => [minuto(s), a, b])), '',
-    '## Come finisce, a seconda di chi gioca', '', tabella(['Giocatore finto', 'Esito', 'Durata', 'Abbattuti', ...(m.bersagli?.some(b => !b.gia_in_fiamme) ? ['Bersagli in piedi'] : []), 'Corazza alla fine', 'Stelle'],
-      partite.map(p => [p.chi, p.esito, minuto(p.durata), p.abbattuti, ...(m.bersagli?.some(b => !b.gia_in_fiamme) ? [`${p.in_piedi} su ${m.bersagli.length}`] : []), `${Math.round(Math.max(0, p.salute) * 100)}%`, p.stelle.filter(Boolean).length])), '',
+    '## Come finisce, a seconda di chi gioca', '', tabella(['Giocatore finto', 'Esito', 'Durata', 'Abbattuti', ...(partite[0].difese ? ['Bersagli in piedi'] : []), 'Corazza alla fine', 'Stelle'],
+      partite.map(p => [p.chi, p.esito, minuto(p.durata), p.abbattuti, ...(p.difese ? [`${p.in_piedi} su ${p.difese}`] : []), `${Math.round(Math.max(0, p.salute) * 100)}%`, p.stelle.filter(Boolean).length])), '',
     '## Che cosa è storico', '', ...m.storici.map(x => `- \`${x.campo}\`: ${x.fatto}. ${x.fonti.map(f => `[${f}](${fonte.get(f).url})`).join(' ')}`), '', '**Inventato per il gioco:**', '', ...scheda.inventato.map(x => `- ${x}`), '');
   return r.join('\n');
 }

@@ -12,6 +12,7 @@ const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"
 const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia"]
 
 var profilo: ProfiloGrafico
+var missione: Dictionary = {}        ## i dati della missione, da mettere prima di aggiungere la scena all'albero
 var viste: Dictionary[int, VistaMezzo] = {}
 var pezzi: Dictionary[StringName, Node] = {}
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	profilo = Impostazioni.profilo_grafico()
 	regia.viste = viste
 	applica_profilo(get_viewport(), profilo)
+	AmbienteMissione.applica(missione)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
 		_monta(nome)
 	Mondo.origine_spostata.connect(func(_salto: Vector3) -> void: palcoscenico.position = -Mondo.origine)
@@ -49,7 +51,13 @@ func _monta(nome: StringName) -> void:
 	var via: String = "res://%s/%s.tscn" % [nome, nome]
 	if not ResourceLoader.exists(via):
 		return
+	var mappa: String = AmbienteMissione.mappa(missione)
+	if nome == &"isole" and mappa == "":
+		Mondo.mare_aperto()
+		return
 	var n: Node = (load(via) as PackedScene).instantiate()
+	if nome == &"isole":
+		n.call(&"imposta_mappa", mappa)
 	add_child(n)
 	pezzi[nome] = n
 	_chiama(n, &"imposta_profilo", profilo)

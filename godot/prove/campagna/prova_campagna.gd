@@ -94,6 +94,7 @@ func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op3-m1", [&"f4f", &"f4f", &"b5n", &"a6m", &"f4f"], 27)
 	_soggetti(&"op3-m2", [&"tbf", &"tbf", &"hiryu", &"a6m", &"tbf"], 23)
 	_soggetti(&"op1-m1", [&"d3a", &"p40", &"p40", &"d3a", &"p40"], 14)
+	_soggetti(&"op1-m2", [&"f4f", &"hayate", &"f4f", &"f4f", &"f4f"], 5)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
 	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
@@ -140,6 +141,21 @@ func prova_partenze_del_decollo() -> void:
 	verifica(avanti.dot(Campagna.verso(Campagna.rotta(m, &"capo"))) < -0.99, "il capo decolla nel verso opposto")
 	verifica((primo - io).slide(Vector3.UP).normalized().dot(avanti) > 0.97, "gli attaccanti arrivano di fronte")
 	verifica(avanti.dot(Campagna.verso(Campagna.rotta(m, &"giro"))) < -0.99, "e volano contro di lui")
+
+
+## op1-m2: si comincia sopra la punta dell'atollo, con le navi in fuga davanti al muso e la strada di casa alle spalle
+func prova_partenze_di_wake() -> void:
+	var m: Dictionary = Campagna.missione(&"op1-m2")
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var trasporto: Vector3 = Campagna.partenza(m, &"trasporto")
+	var pista: Vector3 = Campagna.punto((m["punti"] as Dictionary)["pista"])
+	vicino(io.y, 3660.0, 1.0, "la quota del raduno, dodicimila piedi")
+	verifica((trasporto - io).slide(Vector3.UP).normalized().dot(avanti) > 0.95, "il trasporto è davanti al muso")
+	verifica((pista - io).dot(avanti) < 0.0, "l'isola resta alle spalle")
+	verifica((pista - trasporto).normalized().dot(Campagna.verso(Campagna.rotta(m, &"trasporto"))) < -0.9, "il trasporto scappa lontano dall'isola")
+	for g: Dictionary in m["gruppi"]:
+		uguale(g["parte"], "usa", "nessun aereo nemico")
 
 
 ## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti
