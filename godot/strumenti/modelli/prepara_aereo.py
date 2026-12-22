@@ -1,0 +1,624 @@
+"""Da un originale Meshy a un aereo del gioco: parti mobili, vani, vetri, riduzione, texture trasferite. Tutto ripetibile.
+
+  python prepara_aereo.py ricette/f6f.json --originale /percorso/f6f-hellcat.glb --uscita ../../mezzi/aerei/f6f [--veloce] [--fino tagli]
+
+Serve il modulo bpy di Blender 5.3 (pip install bpy). Qui NON si costruisce nessun modello: la forma è quella dell'originale. Lo
+script taglia lungo le linee disegnate da Meshy, chiude i tagli, svuota i vani del carrello, riduce e trasferisce il dettaglio.
+
+Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), con lo zero già nel baricentro.
+  origine      muso (asse del file dopo l'importazione: -x, +y…), apertura vera, beccheggio (gradi: muso alto del file), centro (dove
+               cade il baricentro nel modello raddrizzato e in scala, prima dello spostamento)
+  togli        elenco di solidi {nome, punti} da cancellare (fili d'antenna, pezzi rotti)
+  elica        z del taglio dietro al mozzo, raggio, centro
+  superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita. asse "x" (ali, piani di coda) o "y"
+               (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx
+  carrello     nome → scatola attorno alla gamba, perno, chiuso (gradi attorno a x e torsione), vano, portello
+  vetro        scatola e linea del davanzale: il vetro è la superficie tesa sul telaio del tettuccio
+  triangoli    quanti per pezzo, e quanti per il modello lontano
+  scheda       ciò che va in scheda.json e non si misura: date, licenza, punti, uso, lontano_da
+"""
+import argparse, json, math, sys, time
+from pathlib import Path
+
+import bpy, bmesh
+import numpy as np
+from mathutils import Matrix, Vector, Quaternion
+from mathutils.bvhtree import BVHTree
+
+T0 = time.time()
+GIOCO = 0.004          # luce fra una superficie mobile e la sua sede, m
+TAGLIO, VANO, SOTTO = 1, 2, 3    # materiali aggiunti: faccia tagliata, interno dei vani, portelli
+
+
+def dico(*a):
+    print(f'[{time.time() - T0:6.1f}s]', *a, flush=True)
+
+
+def B(p):
+    """dal sistema del gioco a quello di Blender"""
+    return Vector((p[0], -p[2], p[1]))
+
+
+def G(v):
+    return [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
+
+
+# ------------------------------------------------------------------------------------------------ oggetti
+def oggetto(nome, mesh):
+    o = bpy.data.objects.new(nome, mesh)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def butta(o):
+    m = o.data
+    bpy.data.objects.remove(o)
+    if m and m.users == 0:
+        bpy.data.meshes.remove(m)
+
+
+def solido(gruppi, materiale=TAGLIO):
+    """uno o più involucri convessi, uniti. gruppi: elenchi di punti Blender"""
+    tutto = None
+    for punti in gruppi:
+        bm = bmesh.new()
+        for p in punti:
+            bm.verts.new(p)
+        r = bmesh.ops.convex_hull(bm, input=bm.verts)
+        bmesh.ops.delete(bm, geom=list({*[v for v in r['geom_interior'] if isinstance(v, bmesh.types.BMVert)], *[v for v in r['geom_unused'] if isinstance(v, bmesh.types.BMVert)]}), context='VERTS')
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if bm.calc_volume(signed=True) < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        for f in bm.faces:
+            f.material_index = materiale
+        me = bpy.data.meshes.new('solido')
+        bm.to_mesh(me); bm.free()
+        for m in MATERIALI:
+            me.materials.append(m)
+        o = oggetto('solido', me)
+        if tutto is None:
+            tutto = o
+        else:
+            opera(tutto, o, 'UNION'); butta(o)
+    return tutto
+
+
+def opera(a, b, che):
+    """boolean esatto fra solidi chiusi: a diventa a∪b, a∩b, a−b"""
+    m = a.modifiers.new('b', 'BOOLEAN')
+    m.solver = 'MANIFOLD'; m.operation = che; m.object = b
+    dg = bpy.context.evaluated_depsgraph_get()
+    nuova = bpy.data.meshes.new_from_object(a.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    a.modifiers.clear()
+    vecchia = a.data; a.data = nuova
+    if vecchia.users == 0:
+        bpy.data.meshes.remove(vecchia)
+    if len(nuova.polygons) == 0 and che != 'INTERSECT':
+        raise SystemExit('taglio fallito: il pezzo è vuoto')
+
+
+def copia(o, nome):
+    n = oggetto(nome, o.data.copy())
+    return n
+
+
+def stacca(corpo, nome, solido_pezzo, solido_sede=None):
+    """toglie dal corpo ciò che sta nel solido e ne fa un pezzo nuovo. La sede può essere un filo più grande"""
+    pezzo = copia(corpo, nome)
+    opera(pezzo, solido_pezzo, 'INTERSECT')
+    if len(pezzo.data.polygons) < 20:
+        raise SystemExit(f'{nome}: nel taglio non c\'è niente')
+    opera(corpo, solido_sede or solido_pezzo, 'DIFFERENCE')
+    butta(solido_pezzo)
+    if solido_sede:
+        butta(solido_sede)
+    dico(f'{nome}: {len(pezzo.data.polygons)} facce')
+    return pezzo
+
+
+def albero(o):
+    return BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get())
+
+
+# ------------------------------------------------------------------------------------------------ cerniere
+def spessore(bvh, p, asse):
+    """dove sono le due facce della superficie nel punto p: (alto, basso) lungo l'asse dello spessore (Blender)"""
+    lontano = 4.0
+    a = bvh.ray_cast(p + asse * lontano, -asse)[0]
+    b = bvh.ray_cast(p - asse * lontano, asse)[0]
+    if a is None or b is None:
+        raise SystemExit(f'la cerniera passa fuori dal modello in {G(p)}')
+    return a.dot(asse), b.dot(asse)
+
+
+def cerniera(bvh, tratto, asse, lato):
+    """un tratto di superficie mobile: i punti veri dell'asse (a metà spessore) e i solidi che la tagliano"""
+    s = Vector((lato, 1, 1))
+    pt = {k: B(tratto[k]) * s for k in ('a', 'b', 'a_dietro', 'b_dietro')}
+    n = Vector((0, 0, 1)) if asse == 'x' else Vector((1, 0, 0))
+    lungo = pt['b'] - pt['a']
+    raggi = []
+    for k in ('a', 'b'):
+        # si misura un poco dentro, per non cadere fuori dal bordo
+        m = pt[k] + lungo * (0.03 if k == 'a' else -0.03)
+        alto, basso = spessore(bvh, m, n) if 'raggio' not in tratto else (0, 0)
+        if 'raggio' in tratto:
+            raggi.append(tratto['raggio'][0 if k == 'a' else 1])
+        else:
+            pt[k] += n * ((alto + basso) / 2 - pt[k].dot(n))
+            raggi.append((alto - basso) / 2 * 0.93)
+        pt[k + '_dietro'] += n * (pt[k].dot(n) - pt[k + '_dietro'].dot(n))
+
+    def forma(piu):
+        """dietro la cerniera una scatola, davanti un naso tondo attorno all'asse. piu = quanto più grande"""
+        l = lungo.normalized() * piu
+        a, b = pt['a'] - l, pt['b'] + l
+        ad, bd = pt['a_dietro'] - l, pt['b_dietro'] + l
+        va, vb = (pt['a_dietro'] - pt['a']).normalized() * piu, (pt['b_dietro'] - pt['b']).normalized() * piu
+        h = n * tratto.get('mezza_altezza', 0.4)
+        scatola = [a - va + h, a - va - h, b - vb + h, b - vb - h, ad + h, ad - h, bd + h, bd - h]
+        ass = (b - a).normalized()
+        u = ass.cross(n).normalized()
+        naso = [c + (n * math.sin(t) + u * math.cos(t)) * (r + piu) for c, r in ((a, raggi[0]), (b, raggi[1])) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
+        return solido([scatola, naso])
+
+    return pt['a'], pt['b'], forma
+
+
+def fai_superfici(corpo, ricetta):
+    pezzi = {}
+    for nome, s in ricetta.items():
+        asse = s.get('asse', 'x')
+        lati = [(nome, (1, -1))] if s.get('specchio') else ([(nome.replace('_dx', '_sx'), (-1,)), (nome, (1,))] if nome.endswith('_dx') else [(nome, (1,))])
+        for nome_pezzo, versi in lati:
+            interi, perni = [], []
+            for lato in versi:
+                for tratto in s['tratti']:
+                    a, b, forma = cerniera(albero(corpo), tratto, asse, lato)
+                    interi.append(stacca(corpo, nome_pezzo, forma(0.0), forma(GIOCO)))
+                    perni += [a, b]
+            pezzo = interi[0]
+            for altro in interi[1:]:
+                opera(pezzo, altro, 'UNION') if s.get('unisci') else fondi(pezzo, altro)
+                butta(altro)
+            # il perno sta a metà della cerniera, con x lungo l'asse verso destra (timone: y lungo l'asse verso l'alto)
+            if s.get('specchio'):
+                centro = sum(perni, Vector()) / len(perni); dir_asse = Vector((1, 0, 0))
+            else:
+                centro = (perni[0] + perni[-1]) / 2; dir_asse = (perni[-1] - perni[0]).normalized()
+            if asse == 'x':
+                x = dir_asse if dir_asse.x > 0 else -dir_asse
+                z = (Vector((0, 0, 1)) - x * x.z).normalized(); y = z.cross(x)
+            else:
+                z = dir_asse if dir_asse.z > 0 else -dir_asse
+                y = (Vector((0, 1, 0)) - z * z.y).normalized(); x = y.cross(z)
+            pezzi[nome_pezzo] = (pezzo, Matrix.Translation(centro) @ Matrix((x, y, z)).transposed().to_4x4())
+    return pezzi
+
+
+def fondi(a, b):
+    """mette b dentro a senza toccare la forma"""
+    bm = bmesh.new(); bm.from_mesh(a.data); bm.from_mesh(b.data); bm.to_mesh(a.data); bm.free()
+
+
+# ------------------------------------------------------------------------------------------------ carrello
+def pelle_sotto(bvh, sc, passo=0.05):
+    """la pancia dell'ala sopra la gamba, letta ai due lati della scatola dove la gamba non c'è, e tesa in mezzo"""
+    (x0, x1), (y0, y1) = sc
+    ys = np.arange(y0, y1 + passo / 2, passo)
+    def riga(x):
+        h = []
+        for y in ys:
+            c = bvh.ray_cast(Vector((x, y, -6)), Vector((0, 0, 1)))[0]
+            h.append(c.z if c else np.nan)
+        return np.array(h)
+    return ys, riga
+
+
+def campo(ys, quote, x0, x1, giu, materiale):
+    """un solido chiuso: sopra segue le quote (una coppia per ogni y), sotto è piatto"""
+    bm = bmesh.new()
+    su = [[bm.verts.new((x, y, q[i])) for i, x in enumerate((x0, x1))] for y, q in zip(ys, quote)]
+    gi = [[bm.verts.new((x, y, giu if not callable(giu) else giu(q[i]))) for i, x in enumerate((x0, x1))] for y, q in zip(ys, quote)]
+    for k in range(len(ys) - 1):
+        bm.faces.new((su[k][0], su[k][1], su[k + 1][1], su[k + 1][0])); bm.faces.new((gi[k][0], gi[k + 1][0], gi[k + 1][1], gi[k][1]))
+        bm.faces.new((su[k][0], su[k + 1][0], gi[k + 1][0], gi[k][0])); bm.faces.new((su[k][1], gi[k][1], gi[k + 1][1], su[k + 1][1]))
+    bm.faces.new((su[0][0], gi[0][0], gi[0][1], su[0][1])); bm.faces.new((su[-1][0], su[-1][1], gi[-1][1], gi[-1][0]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.material_index = materiale
+    me = bpy.data.meshes.new('campo'); bm.to_mesh(me); bm.free()
+    for m in MATERIALI:
+        me.materials.append(m)
+    return oggetto('campo', me)
+
+
+def fai_carrello(corpo, ricetta):
+    pezzi = {}
+    for nome, c in ricetta.items():
+        lati = [(nome.replace('_dx', '_sx'), -1), (nome, 1)] if nome.endswith('_dx') else [(nome, 1)]
+        for nome_pezzo, lato in lati:
+            bvh = albero(corpo)
+            x = sorted(v * lato for v in c['x']); y = sorted(-v for v in c['z'])
+            ys, riga = pelle_sotto(bvh, (x, y))
+            # si legge la pelle appena fuori dalla scatola, da una parte e dall'altra
+            q = np.stack([riga(x[0] - 0.04), riga(x[1] + 0.04)], 1)
+            for i in (0, 1):
+                bene = ~np.isnan(q[:, i])
+                q[:, i] = np.interp(ys, ys[bene], q[bene, i])
+            if 'sopra_max' in c:
+                q = np.minimum(q, c['sopra_max'])
+            gamba = stacca(corpo, nome_pezzo, campo(ys, q - 0.006, *x, -6.0, TAGLIO))
+            perno = B(c['perno']) * Vector((lato, 1, 1))
+            pezzi[nome_pezzo] = (gamba, Matrix.Translation(perno))
+            if 'vano' in c:
+                v = c['vano']; vx = sorted(a * lato for a in v['x']); vy = sorted(-a for a in v['z'])
+                ys2, riga2 = pelle_sotto(bvh, (vx, vy))
+                q2 = np.stack([riga2(vx[0] - 0.03), riga2(vx[1] + 0.03)], 1)
+                for i in (0, 1):
+                    bene = ~np.isnan(q2[:, i]); q2[:, i] = np.interp(ys2, ys2[bene], q2[bene, i])
+                tetto = campo(ys2, np.full_like(q2, v['tetto']), *vx, -6.0, VANO)
+                # la scatola del vano toglie solo ciò che sta fra la pelle e il tetto; sotto la pelle non c'è più niente
+                opera(corpo, tetto, 'DIFFERENCE'); butta(tetto)
+                port = portello(ys2, q2, vx, vy, 0.006)
+                lato_fermo = vx[0] if (v.get('cerniera', 'dentro') == 'dentro') == (lato > 0) else vx[1]
+                h0, h1 = [np.interp([vy[0], vy[1]], ys2, q2[:, 0 if lato_fermo == vx[0] else 1])][0]
+                a, b = Vector((lato_fermo, vy[0], h0)), Vector((lato_fermo, vy[1], h1))
+                yb = (b - a).normalized(); xb = yb.cross(Vector((0, 0, 1))).normalized(); zb = xb.cross(yb)
+                pezzi[nome_pezzo.replace('Carrello', 'Portello')] = (port, Matrix.Translation((a + b) / 2) @ Matrix((xb, yb, zb)).transposed().to_4x4())
+    return pezzi
+
+
+def portello(ys, q, vx, vy, m, spesso=0.012):
+    """il pannello che chiude il vano: segue la pancia dell'ala, spesso un centimetro"""
+    ny = np.linspace(vy[0] + m, vy[1] - m, 12)
+    qq = np.stack([np.interp(ny, ys, q[:, i]) for i in (0, 1)], 1)
+    return campo(ny, qq + spesso, vx[0] + m, vx[1] - m, lambda h: h - spesso, SOTTO)
+
+
+# ------------------------------------------------------------------------------------------------ vetro
+def fai_vetro(corpo, r):
+    """la superficie tesa sul telaio del tettuccio, un centimetro più dentro: dove il telaio è aperto si vede il vetro"""
+    n = len(corpo.data.vertices); co = np.empty(n * 3, np.float64); corpo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    dav = np.array(sorted([(-z, y) for z, y in r['davanzale']]))
+    bordo = np.interp(co[:, 1], dav[:, 0], dav[:, 1])
+    dentro = (co[:, 1] > dav[0, 0]) & (co[:, 1] < dav[-1, 0]) & (np.abs(co[:, 0]) < r['mezza_larghezza']) & (co[:, 2] > bordo) & (co[:, 2] < r['alto_max'])
+    p = co[dentro]
+    bm = bmesh.new()
+    for v in p[:: max(1, len(p) // 20000)]:
+        bm.verts.new(v)
+    h = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=list({v for v in h['geom_interior'] + h['geom_unused'] if isinstance(v, bmesh.types.BMVert)}), context='VERTS')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(4), verts=bm.verts, edges=bm.edges)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.normal_update()
+    for v in bm.verts:
+        v.co -= v.normal * r.get('dentro', 0.010)
+    bm.normal_update()
+    via = [f for f in bm.faces if f.normal.z < -0.25 or f.normal.y < -0.93 and r.get('dietro_chiuso', True)]
+    bmesh.ops.delete(bm, geom=via, context='FACES')
+    me = bpy.data.meshes.new('Vetro'); bm.to_mesh(me); bm.free()
+    o = oggetto('Vetro', me)
+    dico(f'Vetro: {len(me.polygons)} facce')
+    return o
+
+
+# ------------------------------------------------------------------------------------------------ materiali dell'originale
+MATERIALI = []
+
+
+def materiali_origine(o, colori):
+    base = o.data.materials[0]
+    MATERIALI.append(base)
+    for nome, dati in (('taglio', colori['taglio']), ('vano', colori['vano']), ('sotto', colori['sotto'])):
+        m = bpy.data.materials.new(nome); m['colore'] = dati['colore']; m['orm'] = [1.0, dati['ruvido'], dati.get('metallo', 0.0)]
+        MATERIALI.append(m)
+    for m in MATERIALI[1:]:
+        o.data.materials.append(m)
+
+
+def per_trasferire(quale):
+    """prepara i materiali dell'originale perché emettano il canale richiesto (colore, orm) o mostrino le normali"""
+    for m in MATERIALI:
+        if not m.node_tree:
+            m.use_nodes = True
+        nt = m.node_tree
+        esce = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        emette = nt.nodes.get('Trasferisci') or nt.nodes.new('ShaderNodeEmission'); emette.name = 'Trasferisci'
+        if quale == 'normali':
+            nt.links.new(bsdf.outputs[0], esce.inputs[0]); continue
+        for l in list(emette.inputs[0].links):
+            nt.links.remove(l)
+        if 'colore' in m:
+            c = m['colore'] if quale == 'colore' else m['orm']
+            emette.inputs[0].default_value = (*c, 1.0)
+        else:
+            tex = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and any(uso(l) == quale for u in n.outputs for l in u.links) or n.name == quale)
+            tex.name = quale
+            nt.links.new(tex.outputs[0], emette.inputs[0])
+        nt.links.new(emette.outputs[0], esce.inputs[0])
+
+
+def uso(l):
+    """a che serve un collegamento della texture: la base va nel colore, il resto passa da un separatore o da una normal map"""
+    if l.to_node.type == 'BSDF_PRINCIPLED' and l.to_socket.name == 'Base Color':
+        return 'colore'
+    if l.to_node.type in ('SEPARATE_COLOR', 'SEPRGB'):
+        return 'orm'
+    return ''
+
+
+# ------------------------------------------------------------------------------------------------ riduzione e texture
+def pulisci(o):
+    """saldature e avanzi dei tagli: triangoli quasi nulli e vertici doppi"""
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+    bm.to_mesh(o.data); bm.free()
+
+
+def togli_briciole(o, quanto=0.3):
+    """i tagli lasciano qualche scheggia sciolta: via tutto ciò che è staccato e più piccolo di `quanto` metri (il pezzo più grande resta)"""
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+    visti = np.zeros(len(bm.verts), bool); isole = []
+    for v in bm.verts:
+        if visti[v.index]:
+            continue
+        pila, isola = [v], []; visti[v.index] = True
+        while pila:
+            a = pila.pop(); isola.append(a)
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if not visti[b.index]:
+                    visti[b.index] = True; pila.append(b)
+        isole.append(isola)
+    isole.sort(key=len, reverse=True); via = []
+    for i in isole[1:]:
+        lati = [max(v.co[k] for v in i) - min(v.co[k] for v in i) for k in range(3)]
+        if max(lati) < quanto or len(i) < 40:
+            via += i
+    if via:
+        dico(f'{o.name}: tolte schegge per {len(via)} vertici, isole {len(isole)}')
+        bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(o.data)
+    bm.free()
+
+
+def riduci(o, nome, triangoli):
+    b = copia(o, nome)
+    pulisci(b)
+    ora = sum(len(p.vertices) - 2 for p in b.data.polygons)
+    if ora > triangoli:
+        m = b.modifiers.new('r', 'DECIMATE'); m.ratio = triangoli / ora; m.use_collapse_triangulate = True
+        dg = bpy.context.evaluated_depsgraph_get()
+        nuova = bpy.data.meshes.new_from_object(b.evaluated_get(dg)); b.modifiers.clear()
+        vecchia = b.data; b.data = nuova; bpy.data.meshes.remove(vecchia)
+    while b.data.uv_layers:
+        b.data.uv_layers.remove(b.data.uv_layers[0])
+    b.data.materials.clear()
+    return b
+
+
+def scegli(oggetti, attivo=None):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in oggetti:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = attivo or oggetti[0]
+
+
+def stendi(oggetti, margine):
+    scegli(oggetti)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=0.0, area_weight=0.6, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(margin_method='FRACTION', margin=margine, rotate=True, shape_method='CONCAVE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+
+
+def importa_compressa(via):
+    """Godot la importa per la scheda grafica, non come immagine da menu: i valori che mancano li mette lui"""
+    normale = '_normali' in via.name
+    Path(f'{via}.import').write_text('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\n'
+        + f'compress/normal_map={1 if normale else 0}\nmipmaps/generate=true\ndetect_3d/compress_to=0\n')
+
+
+def salva(px, via, anche_telefono):
+    from PIL import Image
+    img = Image.fromarray((np.clip(px[::-1, :, :3], 0, 1) * 255 + 0.5).astype(np.uint8))
+    q = 95 if via.name.endswith('normali') else 92
+    img.save(f'{via}.webp', quality=q, method=4)
+    importa_compressa(Path(f'{via}.webp'))
+    if anche_telefono:
+        img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(f'{via}_telefono.webp', quality=q, method=4)
+        importa_compressa(Path(f'{via}_telefono.webp'))
+
+
+def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False):
+    """dalle parti intere alle parti ridotte: colore, orm (occlusione, ruvidità, metallo), normali"""
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
+    sc.render.bake.margin = max(4, lato // 256); sc.render.bake.margin_type = 'EXTEND'
+    mat = bpy.data.materials.new('lontano' if solo_colore else 'vernice'); mat.use_nodes = True
+    nodo = mat.node_tree.nodes.new('ShaderNodeTexImage'); mat.node_tree.nodes.active = nodo
+    for _, b in coppie:
+        b.data.materials.clear(); b.data.materials.append(mat)
+    fatte = {}
+    for quale, l in (('colore', lato), ('orm', lato // 2), ('normali', lato), ('occlusione', lato // 4))[:1 if solo_colore else 4]:
+        im = bpy.data.images.new(quale, l, l, float_buffer=False, is_data=quale != 'colore'); nodo.image = im
+        im.generated_color = (0.5, 0.5, 1.0, 1.0) if quale == 'normali' else (0.5, 0.5, 0.5, 1.0)
+        if quale == 'occlusione':
+            sc.cycles.samples = 24; sc.world = sc.world or bpy.data.worlds.new('w'); sc.world.light_settings.distance = 1.2
+        else:
+            sc.cycles.samples = 1 if quale != 'colore' else 4
+            per_trasferire(quale)
+        if quale == 'occlusione':    # si guardano solo i pezzi finiti: gli originali, sovrapposti, li metterebbero al buio
+            bassi = {b for _, b in coppie}; visti = [o for o in bpy.data.objects if o not in bassi and not o.hide_render]
+            for o in visti:
+                o.hide_render = True
+        for alto, basso in coppie:
+            if quale == 'occlusione':
+                scegli([basso], basso)
+                bpy.ops.object.bake(type='AO', use_clear=False, use_selected_to_active=False)
+                continue
+            scegli([alto, basso], basso)
+            bpy.ops.object.bake(type='NORMAL' if quale == 'normali' else 'EMIT', use_clear=False, use_selected_to_active=True, cage_extrusion=distanza, max_ray_distance=distanza * 3)
+        if quale == 'occlusione':
+            for o in visti:
+                o.hide_render = False
+        fatte[quale] = im
+        dico(f'texture {quale} {l}')
+    px = {k: np.empty(im.size[0] * im.size[1] * 4, np.float32) for k, im in fatte.items()}
+    for k, im in fatte.items():
+        im.pixels.foreach_get(px[k]); px[k] = px[k].reshape(im.size[1], im.size[0], 4)
+    if solo_colore:
+        salva(px['colore'], cartella / f'{nome}_colore', False)
+        return mat
+    ao = px['occlusione'][:, :, 0]; ripeti = px['orm'].shape[0] // ao.shape[0]
+    ao = np.kron(ao, np.ones((ripeti, ripeti), np.float32))
+    for _ in range(2):    # l'occlusione è a un quarto: si ammorbidisce
+        ao = (ao + np.roll(ao, 1, 0) + np.roll(ao, -1, 0) + np.roll(ao, 1, 1) + np.roll(ao, -1, 1)) / 5
+    px['orm'][:, :, 0] = ao
+    for k in ('colore', 'orm', 'normali'):
+        salva(px[k], cartella / f'{nome}_{k}', lato >= 2048)
+    return mat
+
+
+# ------------------------------------------------------------------------------------------------ uscita
+def esporta(via, oggetti, animazioni=False):
+    scegli(oggetti)
+    bpy.ops.export_scene.gltf(filepath=str(via), export_format='GLB', use_selection=True, export_image_format='NONE', export_materials='EXPORT',
+        export_animations=animazioni, export_animation_mode='ACTIONS', export_yup=True, export_apply=False, export_tangents=False, export_force_sampling=True, export_optimize_animation_size=False)
+
+
+def anima_carrello(pezzi, ricetta, secondi=2.0, fps=30):
+    """«carrello»: da tutto su (0) a tutto giù (fine). Prima si apre il portello, poi scende la gamba"""
+    sc = bpy.context.scene; sc.render.fps = fps; ultimo = int(secondi * fps); sc.frame_start = 0; sc.frame_end = ultimo
+    az = bpy.data.actions.new('carrello')
+    for nome, c in ricetta.items():
+        for n, lato in ((nome.replace('_dx', '_sx'), -1), (nome, 1)) if nome.endswith('_dx') else ((nome, 1),):
+            for quale, giri, tempi in ((n, c['chiuso'], (0.18, 1.0)), (n.replace('Carrello', 'Portello'), {'y': c.get('vano', {}).get('apre', 0)}, (0.0, 0.3))):
+                if quale not in pezzi:
+                    continue
+                o = pezzi[quale]; o.rotation_mode = 'QUATERNION'; giu = o.matrix_basis.to_quaternion()
+                if quale.startswith('Portello'):
+                    aperto = giu @ Quaternion((0, 1, 0), math.radians(giri['y'] * lato)); su, giu = giu, aperto
+                    passo = lambda k: su.slerp(giu, k)
+                else:
+                    # prima la piega attorno a x (la gamba va indietro), insieme la torsione attorno alla gamba
+                    passo = lambda k, g=giu: Quaternion((1, 0, 0), math.radians(giri['piega']) * (1 - k)) @ Quaternion((0, 0, 1), math.radians(giri.get('torsione', 0) * lato) * (1 - k)) @ g
+                o.animation_data_create(); o.animation_data.action = az
+                if o.animation_data.action_slot is None:
+                    o.animation_data.action_slot = az.slots.new('OBJECT', quale)
+                scala = o.matrix_basis.to_scale()
+                for f in range(ultimo + 1):
+                    t = f / ultimo; k = min(1, max(0, (t - tempi[0]) / (tempi[1] - tempi[0]))); k = k * k * (3 - 2 * k)
+                    o.rotation_quaternion = passo(k); o.keyframe_insert('rotation_quaternion', frame=f)
+                    if c.get('sparisce') and not quale.startswith('Portello'):
+                        o.scale = scala * (0.001 if k < 0.02 else 1.0); o.keyframe_insert('scale', frame=f)
+    sc.frame_set(ultimo)
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('ricetta'); ap.add_argument('--originale', required=True); ap.add_argument('--uscita', required=True)
+    ap.add_argument('--veloce', action='store_true', help='texture piccole, per provare i tagli'); ap.add_argument('--fino', default='', help='tagli = si ferma dopo i tagli e salva un .blend')
+    a = ap.parse_args()
+    r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
+    corpo = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
+    # posa: muso a +y (Blender), scala vera, fusoliera in piano, zero nel baricentro
+    og = r['origine']; verso = {'-x': (-1, 0, 0), '+x': (1, 0, 0), '-y': (0, -1, 0), '+y': (0, 1, 0)}[og['muso']]
+    giro = Vector(verso).rotation_difference(Vector((0, 1, 0))).to_matrix().to_4x4() if og['muso'] != '-y' else Matrix.Rotation(math.pi, 4, 'Z')
+    corpo.data.transform(giro @ corpo.matrix_world); corpo.matrix_world = Matrix.Identity(4)
+    corpo.parent = None
+    xs = [v.co.x for v in corpo.data.vertices]; scala = og['apertura'] / (max(xs) - min(xs)); mezzo = (max(xs) + min(xs)) / 2 * scala
+    corpo.data.transform(Matrix.Translation(-B(og['centro'])) @ Matrix.Rotation(-math.radians(og.get('beccheggio', 0)), 4, 'X') @ Matrix.Translation((-mezzo, 0, 0)) @ Matrix.Scale(scala, 4))
+    corpo.name = 'Corpo'; materiali_origine(corpo, r['colori'])
+    bm = bmesh.new(); bm.from_mesh(corpo.data); aperti = sum(1 for e in bm.edges if not e.is_manifold); bm.free()
+    dico(f'originale: {len(corpo.data.polygons)} facce, scala {scala:.4f}, spigoli aperti {aperti}')
+    if aperti:
+        raise SystemExit('l\'originale non è un solido chiuso: i tagli esatti non si possono fare')
+
+    for t in r.get('togli', []):
+        s = solido([[B(p) for p in g] for g in t['gruppi']], TAGLIO); opera(corpo, s, 'DIFFERENCE'); butta(s); dico('tolto:', t['nome'])
+    parti = {}
+    e = r['elica']; c = B(e['centro']); y = -e['z']
+    disco = lambda y0: solido([[Vector((c.x + math.cos(t) * e['raggio'] * 1.1, yy, c.z + math.sin(t) * e['raggio'] * 1.1)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
+    parti['Elica'] = (stacca(corpo, 'Elica', disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
+    parti.update(fai_carrello(corpo, r.get('carrello', {})))
+    parti.update(fai_superfici(corpo, r['superfici']))
+    vetro = fai_vetro(corpo, r['vetro']) if 'vetro' in r else None
+    for o in [corpo] + [o for o, _ in parti.values()]:
+        togli_briciole(o)
+    if a.fino == 'tagli':
+        for n, (o, m) in parti.items():
+            o['perno'] = [v for riga in m for v in riga]
+        bpy.ops.wm.save_as_mainfile(filepath=str(fuori / f'{nome}-tagli.blend')); return
+
+    # il pezzo nasce col suo perno: la mesh si sposta nel riferimento del perno, il nodo la rimette al suo posto
+    parti = {'Corpo': (corpo, Matrix.Identity(4)), **parti}
+    for n, (o, m) in parti.items():
+        o.data.transform(m.inverted()); o.matrix_world = m
+    tri = r['triangoli']
+    bassi = {n: riduci(o, n + '_b', tri.get(n, tri.get(n.replace('_sx', '_dx'), 1500))) for n, (o, m) in parti.items()}
+    for n, b in bassi.items():
+        b.matrix_world = parti[n][1]
+    stendi(list(bassi.values()), 0.0012)
+    lato = 1024 if a.veloce else r.get('texture', 4096)
+    dico('ridotto e steso:', {n: len(b.data.polygons) for n, b in bassi.items()})
+    trasferisci([(parti[n][0], b) for n, b in bassi.items()], lato, fuori, nome, r.get('distanza_trasferimento', 0.02))
+
+    # modello lontano: tutto in una mesh sola, senza elica e senza carrello
+    fermo = [copia(parti[n][0], 'l') for n in parti if not n.startswith(('Elica', 'Carrello'))]
+    for o, n in zip(fermo, [n for n in parti if not n.startswith(('Elica', 'Carrello'))]):
+        o.data.transform(parti[n][1])
+    for o in fermo[1:]:
+        fondi(fermo[0], o); butta(o)
+    lontano = riduci(fermo[0], 'Lontano', tri['lontano']); stendi([lontano], 0.004)
+    trasferisci([(fermo[0], lontano)], 512 if a.veloce else 1024, fuori, nome + '_lontano', 0.06, solo_colore=True)
+
+    for n, (o, _) in parti.items():
+        butta(o)
+    butta(fermo[0])
+    for n, b in bassi.items():
+        b.name = n; b.data.name = n
+    vm = bpy.data.materials.new('vetro')
+    finali = list(bassi.values())
+    if vetro:
+        vetro.data.materials.append(vm); finali.append(vetro)
+    anima_carrello(bassi, r.get('carrello', {}))
+    esporta(fuori / f'{nome}.glb', finali, animazioni=bool(r.get('carrello')))
+    esporta(fuori / f'{nome}_lontano.glb', [lontano])
+    pt = [b.matrix_world @ Vector(v) for b in finali if not b.name.startswith(('Elica', 'Carrello')) for v in b.bound_box]
+    minimo = [min(p[i] for p in pt) for i in range(3)]; massimo = [max(p[i] for p in pt) for i in range(3)]
+    scatola = [[round(v, 3) for v in G(Vector((minimo[0], massimo[1], minimo[2])))], [round(v, 3) for v in G(Vector((massimo[0], minimo[1], massimo[2])))]]
+    scheda = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1),
+        'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola, 'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'},
+        'materiali': ['vernice', 'vetro'], 'triangoli': {'vicino': sum(len(b.data.polygons) for b in finali), 'lontano': len(lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
+    scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']]}
+    (fuori / 'scheda.json').write_text(json.dumps(scheda, ensure_ascii=False, indent=1) + '\n')
+    (fuori / f'{nome}.tscn').write_text(f"""[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://mezzi/aerei/{nome}/{nome}.glb" id="1"]
+[ext_resource type="PackedScene" path="res://mezzi/aerei/{nome}/{nome}_lontano.glb" id="2"]
+
+[node name="{nome}" type="Node3D"]
+
+[node name="Vicino" parent="." instance=ExtResource("1")]
+
+[node name="Lontano" parent="." instance=ExtResource("2")]
+""")
+    dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
+
+
+main()

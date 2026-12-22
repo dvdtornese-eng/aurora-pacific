@@ -1,0 +1,68 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op3-m1",
+ "voci": {
+  "controllo": { "chi": "Controllo di Midway", "tono": "uomo sui quarant'anni, asciutto, non alza mai la voce", "canale": "radio di terra, banda stretta, poco fruscio" },
+  "capo": { "chi": "Capo della sezione Rossa", "tono": "uomo sui trent'anni, calmo, frasi corte", "canale": "radio d'aereo, motore sotto la voce" },
+  "tre": { "chi": "Rosso Tre", "tono": "ragazzo, respiro corto sotto sforzo", "canale": "radio d'aereo, disturbi quando è colpito" },
+  "quattro": { "chi": "Rosso Quattro", "tono": "ragazzo, svelto, si accende facilmente", "canale": "radio d'aereo, motore sotto la voce" }
+ },
+ "testi": {
+  "op3-m1.titolo": { "en": "OVER THE ATOLL", "it": "Sopra l'atollo" },
+  "op3-m1.luogo": { "en": "Midway, June 4, 1942. 0616 hours", "it": "Midway, 4 giugno 1942. Ore 06:16" },
+  "op3-m1.briefing": { "voce": "capo", "frasi": [
+   { "en": "Radar has picked up a large formation to the northwest.", "it": "Il radar ha preso molti aerei a nord-ovest." },
+   { "en": "Take off right away, and climb.", "it": "Decollate subito e salite." },
+   { "en": "Find the bombers before they reach the atoll. They are your target.", "it": "Cercate i bombardieri prima che arrivino sull'atollo: sono loro il bersaglio." },
+   { "en": "Their escort is strong, and more agile than you are.", "it": "La scorta è numerosa e più agile di voi." },
+   { "en": "Don't get drawn into a turning fight. One fast pass, then get out.", "it": "Non fatevi trascinare nel duello stretto: un passaggio veloce, poi via." },
+   { "en": "Stay with your section leader.", "it": "Restate con il vostro capo sezione." } ] },
+
+  "op3-m1.obiettivo.difendi": { "en": "Stop the bombers: at least three of the six targets must still stand", "it": "Ferma i bombardieri: almeno tre bersagli su sei devono restare in piedi" },
+  "op3-m1.obiettivo.salva_tre": { "en": "Get the Zeros off Red Three", "it": "Libera Rosso Tre dagli Zero" },
+  "op3-m1.stella.1": { "en": "Midway is still standing", "it": "Midway resta in piedi" },
+  "op3-m1.stella.2": { "en": "Shoot down at least 4 bombers", "it": "Abbatti almeno 4 bombardieri" },
+  "op3-m1.stella.3": { "en": "Finish with at least half your armor", "it": "Chiudi la missione con almeno metà della corazza" },
+
+  "op3-m1.radio.radar": { "voce": "controllo", "en": "Many planes. Eighty-nine miles, bearing three-two-zero.", "it": "Molti aerei. Ottantanove miglia, rilevamento tre-due-zero." },
+  "op3-m1.radio.avvistati": { "voce": "capo", "en": "Tally-ho! Bombers, angels twelve!", "it": "Li vedo! Bombardieri, dodicimila piedi!" },
+
+  "op3-m1.radio.ordine": { "voce": "capo", "en": "Red flight, bombers dead ahead and low. One fast pass, then climb away.", "it": "Rossi, bombardieri davanti, più bassi. Un passaggio veloce, poi su." },
+  "op3-m1.radio.bombardieri": { "voce": "controllo", "en": "All fighters, this is Midway. Go for the bombers. Leave the escort alone.", "it": "A tutti i caccia, qui Midway. Puntate i bombardieri. Lasciate stare la scorta." },
+  "op3-m1.radio.mira": { "voce": "capo", "en": "Hold your fire until he fills the sight.", "it": "Non sparate finché non riempie il mirino." },
+  "op3-m1.radio.giu": { "voce": "capo", "en": "Here we go. Diving now!", "it": "Ci siamo. Giù, adesso!" },
+  "op3-m1.radio.primo": { "voce": "quattro", "en": "He's burning! You got him, Two!", "it": "Brucia! L'hai preso, Due!" },
+  "op3-m1.radio.zero": { "voce": "quattro", "en": "Zeros! Coming up from below, and fast!", "it": "Zero! Salgono da sotto, e in fretta!" },
+  "op3-m1.radio.non_girare": { "voce": "capo", "en": "Don't turn with them! Dive, get your speed, come back.", "it": "Non girate con loro! Giù, prendete velocità e tornate." },
+  "op3-m1.radio.aiuto": { "voce": "tre", "en": "This is Red Three! Two on my tail, I can't shake them!", "it": "Qui Rosso Tre! Ne ho due in coda, non me li tolgo!" },
+  "op3-m1.radio.aiuto_2": { "voce": "tre", "en": "I'm hit! Somebody get them off me!", "it": "Mi hanno colpito! Levatemeli di dosso!" },
+  "op3-m1.radio.salvo": { "voce": "tre", "en": "They're off me. I owe you one, Two.", "it": "Mi hanno mollato. Ti devo un favore, Due." },
+  "op3-m1.radio.paracadute": { "voce": "quattro", "en": "Three is going down... I see a chute. He's out.", "it": "Il Tre va giù... Vedo un paracadute. È fuori." },
+  "op3-m1.radio.incalza": { "voce": "controllo", "en": "They're still coming, straight for us. Get back on those bombers!", "it": "Vengono ancora, dritti su di noi. Tornate sui bombardieri!" },
+  "op3-m1.radio.meta": { "voce": "capo", "en": "More than half of them are down. Keep at it.", "it": "Più della metà è andata. Continuate così." },
+  "op3-m1.radio.ultimi": { "voce": "capo", "en": "A few still have their bombs. Stay on them.", "it": "Qualcuno ha ancora le bombe. Restiamogli addosso." },
+  "op3-m1.radio.quarto": { "voce": "quattro", "en": "That's four, Two! Four of them!", "it": "Con questo sono quattro, Due! Quattro!" },
+  "op3-m1.radio.fuoco": { "voce": "controllo", "en": "All batteries, open fire when targets are in range. Fighters, stay clear of the flak.", "it": "A tutte le batterie, fuoco appena sono a tiro. Caccia, alla larga dalla contraerea." },
+  "op3-m1.radio.seconda": { "voce": "controllo", "en": "Second wave from the north. Dive bombers, angels thirteen, going for Eastern Island.", "it": "Seconda ondata da nord. Picchiatori a tredicimila piedi, vanno su Eastern Island." },
+  "op3-m1.radio.lascia": { "voce": "controllo", "en": "The first wave is done. Climb and get the dive bombers!", "it": "La prima ondata è finita. Salite e prendete i picchiatori!" },
+  "op3-m1.radio.radar_seconda": { "voce": "controllo", "en": "Radar has the next group. Same bearing, a little higher. Climb now.", "it": "Il radar vede il prossimo gruppo. Stessa direzione, un po' più alto. Salite adesso." },
+  "op3-m1.radio.meta_val": { "voce": "capo", "en": "Half the dive bombers are gone. Finish it!", "it": "Metà dei picchiatori non c'è più. Chiudiamola!" },
+  "op3-m1.radio.in_vista": { "voce": "capo", "en": "There they are. Get them before they roll over.", "it": "Eccoli. Prendiamoli prima che si buttino giù." },
+  "op3-m1.radio.si_buttano": { "voce": "quattro", "en": "They're rolling in! They're going down!", "it": "Si buttano! Vanno giù!" },
+  "op3-m1.radio.picchiata": { "voce": "controllo", "en": "Dive bombers over Eastern Island! Stop them!", "it": "Picchiatori sopra Eastern Island! Fermateli!" },
+  "op3-m1.radio.perso_1": { "voce": "controllo", "en": "We're hit. Fire on the island.", "it": "Ci hanno colpito. Incendio sull'isola." },
+  "op3-m1.radio.perso_3": { "voce": "controllo", "en": "Three fires burning. We can't take another one!", "it": "Tre incendi. Non possiamo reggerne un altro!" },
+  "op3-m1.radio.cessato": { "voce": "controllo", "en": "They're turning away. All clear over Midway.", "it": "Se ne vanno. Cessato allarme su Midway." },
+  "op3-m1.radio.bravo": { "voce": "capo", "en": "Good flying, Two. Our field is still there.", "it": "Bel lavoro, Due. Il campo c'è ancora." },
+  "op3-m1.radio.base_persa": { "voce": "controllo", "en": "We've lost too much down here. All fighters, break off.", "it": "Qui abbiamo perso troppo. A tutti i caccia, sganciatevi." },
+  "op3-m1.radio.due_giu": { "voce": "quattro", "en": "Red Two is hit! Red Two is going down!", "it": "Hanno preso il Due! Il Due va giù!" },
+  "op3-m1.radio.torna": { "voce": "capo", "en": "Red Two, you're too far out. Come back to the atoll.", "it": "Due, sei troppo lontano. Torna verso l'atollo." },
+
+  "op3-m1.fine.vittoria": { "en": "Midway held", "it": "Midway ha resistito" },
+  "op3-m1.fine.sconfitta": { "en": "The base is out of action", "it": "La base è fuori combattimento" },
+  "op3-m1.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },
+  "op3-m1.storia": {
+   "en": "VMF-221 took on a far larger force. Only ten fighters came back, and just two of them were fit to fly again. The base was hit hard but kept working as an airfield. Most of the fighters that morning were F2As, outclassed by the Zero.",
+   "it": "Il VMF-221 affrontò una forza molto superiore. Rientrarono solo dieci caccia, e appena due erano ancora in grado di volare. La base fu colpita duramente ma continuò a funzionare come base aerea. Quella mattina i caccia erano in gran parte F2A, superati dagli Zero." }
+ }
+}

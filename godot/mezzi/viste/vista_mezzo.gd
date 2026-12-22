@@ -19,7 +19,9 @@ func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
 	name = "%s_%d" % [m.tipo, m.id]
 	scheda = SchedaMezzo.di(m.tipo, categoria())
 	if scheda != null and ResourceLoader.exists(scheda.scena):
-		add_child((load(scheda.scena) as PackedScene).instantiate())
+		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
+		Vestito.metti(modello, scheda, p.nome)
+		add_child(modello)
 	else:
 		push_warning("manca il modello di «%s»" % m.tipo)
 	_pos_a = m.pos
@@ -48,6 +50,34 @@ func passo_fatto() -> void:
 	_ass_a = _ass_b
 	_pos_b = mezzo.pos
 	_ass_b = mezzo.assetto
+
+
+## l'assetto senza la bancata, se il mezzo lo sa (vedi Aereo.assetto_volo); tutto zero se non lo sa
+func assetto_volo() -> Quaternion:
+	return Quaternion(0.0, 0.0, 0.0, 0.0)
+
+
+func misure() -> Vector3:
+	return scheda.misure if scheda != null else Vector3(12.0, 4.0, 10.0)
+
+
+## il centro della scatola rispetto allo zero del modello
+func centro() -> Vector3:
+	return scheda.centro if scheda != null else Vector3.ZERO
+
+
+## un punto del mezzo, in metri. Se la scheda non lo dice si usa un punto ragionevole ricavato dalle misure
+func punto(nome_punto: StringName) -> Vector3:
+	if scheda != null and scheda.punti.has(nome_punto):
+		return scheda.punto(nome_punto)
+	var m: Vector3 = misure()
+	match nome_punto:
+		&"occhi": return Vector3(0.0, m.y * 0.28, m.z * 0.02)
+		&"dorso": return Vector3(0.0, m.y * 0.42, m.z * 0.22)
+		&"ala": return Vector3(m.x * 0.30, m.y * 0.10, m.z * 0.05)
+		&"muso": return Vector3(0.0, m.y * 0.10, -m.z * 0.62)
+		&"coda": return Vector3(0.0, m.y * 0.62, m.z * 0.62)
+	return Vector3.ZERO
 
 
 ## una volta per fotogramma, prima della camera. f = quanto manca al passo dopo, 0..1

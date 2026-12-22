@@ -1,0 +1,176 @@
+# Il formato delle missioni giocabili
+
+Un formato solo per tutte le 80 missioni. Lo scrive l'area campagna, lo esegue il motore delle missioni (`Battaglia`, area volo-ia), lo leggono regia, radio e interfaccia.
+Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede.mjs`: non correggerle a mano. Ogni missione giocabile ha la sua pagina, con l'apertura, chi c'è e il racconto secondo per secondo:
+
+<!-- tabella:giocabili -->
+
+| Missione | Aereo | Durata | Pagina |
+|---|---|---|---|
+| op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
+| op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
+
+<!-- fine:giocabili -->
+
+## 1. Dove sta che cosa
+
+| File in `godot/dati/campagna/` | Che cosa contiene |
+|---|---|
+| `campagna.json` | Le 80 schede: storia, fonti, briefing, obiettivi in parole |
+| `missioni/<id>.json` | Una missione giocabile. Passa intera a `Battaglia.prepara(dati, seme)` |
+| `testi/<id>.json` | Tutti i suoi testi: chiave, inglese, italiano, chi parla |
+| `filmati/<id>.json` | La sua sequenza d'apertura |
+| `filmati.json` | Il trailer |
+| `formato.json` | Il vocabolario: condizioni, azioni e compiti ammessi, con i loro campi |
+| `campagna.gd` | `Campagna.missione(id)`, `Campagna.testo(chiave, lingua)`, `Campagna.apertura(id)`, `Campagna.partenza(dati, gruppo)` |
+
+Controlli: `node godot/strumenti/campagna/controlla-campagna.mjs` (formato, riferimenti, testi, storia, apertura, prova a secco), `prova-controlli.mjs` (il controllo del controllo) e `godot/strumenti/prova.sh campagna`.
+
+## 2. Misure
+
+Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rotte sono in **gradi bussola** (0 nord, 90 est): `Campagna.verso(gradi)` le trasforma. Gli scarti sono `[avanti, destra, su]` rispetto al muso di chi si segue.
+
+**Che cosa è storico e che cosa no.** Ogni numero di una missione è una scelta di gioco da tarare, tranne quelli elencati nel suo campo `storici`, ognuno con la fonte. Il controllo rifiuta una fonte che non esiste.
+
+## 3. Che cosa contiene una missione
+
+| Campo | Significato |
+|---|---|
+| `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
+| `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
+| `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s |
+| `area` | centro, raggio e tetto del volo; `richiamo` è la battuta radio quando il giocatore ne esce. Sostituisce muri e tetto fissi del gioco web (2600 m sarebbero troppo pochi) |
+| `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |
+| `regole.siluri_difettosi` | vero: il siluro del giocatore che arriva a segno non scoppia (evento `SILURO_A_SEGNO`, danno zero) |
+| `ripiego_modelli` | modello da usare finché quello giusto non c'è (`f4f` diventa `f6f`); vale per aerei e navi |
+| `punti` | luoghi con un nome |
+| `giocatore`, `gruppi` | chi vola: `tipo`, `parte`, `ruolo`, `quanti`, `formazione` (i nomi di `Formazione.crea`), `esperienza` (i nomi di `ProfiliIA`), partenza (`pos` e `rotta`, oppure `accanto` a un altro), `velocita`, `carico`, `compito`. Con `in_attesa`: vero entra solo con l'azione `entra` |
+| `navi` | chi naviga: `id`, `tipo`, `classe`, `parte`, `pos` (y zero), `rotta`, `nodi`, `compito` `naviga`. Il loro `id` vale ovunque i campi dicono «gruppo», «luogo» o «bersaglio» |
+| `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
+| `contraerea` | batterie: ferme finché un innesco non le accende. Hanno `pos` se stanno a terra, `nave` se stanno a bordo: allora si muovono con lei e tacciono se affonda |
+| `obiettivi` | `quando` compare (se manca, subito), `riesce`, `fallisce`: tre condizioni. Uno solo è `principale` |
+| `esito` | condizione di vittoria e di sconfitta, e quanti secondi passano prima dell'evento FINE |
+| `stelle` | tre condizioni, guardate alla fine e solo in caso di vittoria |
+| `inneschi` | l'elenco «se succede questo, allora fai questo» |
+
+## 4. Come si esegue
+
+1. Ogni **6 passi** di simulazione (0,1 s) si guardano, in quest'ordine: gli `inneschi` nell'ordine del file, poi gli `obiettivi`, poi l'`esito` (prima la sconfitta, poi la vittoria). Così lo stesso seme dà sempre la stessa partita.
+2. Un innesco scatta **una volta sola**, a meno che non abbia `ripete_ogni_s`: allora può scattare di nuovo, passati quei secondi, finché la condizione è vera, al massimo `volte` volte se c'è. Le sue azioni partono tutte nello stesso passo, nell'ordine scritto.
+   **L'ordine conta**: `sgancio_buono` guarda «il giocatore ha lanciato, da vicino e da basso, e `sganciato` non è ancora scattato», quindi sta prima di `sganciato`. Così si giudica il momento del lancio senza una condizione apposta.
+3. Un obiettivo deciso non cambia più. Anche l'esito, una volta deciso, non cambia più: nell'attesa prima di FINE il giocatore vola ancora, ma non può più perdere né vincere.
+4. Il motore parla solo con gli `Evento` che ci sono già. RADIO: `nome` è la chiave della battuta, `chi` è l'id di chi parla (-1 per il controllo a terra). OBIETTIVO: `nome` è la chiave del testo, `forza` 0, 1 o -1. FASE: `nome` è l'id della fase. FINE: `nome` è vittoria o sconfitta.
+5. **Radio**: `battuta` può essere un elenco: se l'innesco si ripete, dice la prima, poi la seconda, e ricomincia. Una voce alla volta. Le urgenti passano davanti; chi aspetta da più di 8 secondi si butta, perché direbbe una cosa vecchia. La coda la tiene chi suona la radio, non il motore. In volo nessuna scritta: i sottotitoli solo se il giocatore li accende.
+6. **Punto di ripresa**: si salva l'intero stato della partita in quel passo. Chi perde dopo quel punto riparte da lì, con il cielo com'era.
+7. Le voci recitate si chiamano come la chiave, con `_` al posto dei punti: `op3-m1.radio.aiuto` diventa `op3-m1_radio_aiuto`. Un testo diviso in `frasi` ha una frase per ogni sottotitolo.
+
+## 5. Condizioni
+
+<!-- tabella:condizioni -->
+
+| Tipo | Campi | È vera se | Serve da |
+|---|---|---|---|
+| `tempo` | `secondi` numero | sono passati almeno tanti secondi dall'inizio della missione | G2 |
+| `dopo` | `innesco` innesco, `secondi` numero | l'innesco è scattato da almeno tanti secondi | G2 |
+| `vivi` | `gruppo` gruppi, `almeno?` numero, `al_massimo?` numero | il numero di mezzi ancora vivi rispetta la soglia. Un gruppo non ancora entrato conta come intero | G2 |
+| `attivi` | `gruppo` gruppi, `almeno?` numero, `al_massimo?` numero | come «vivi», ma conta solo chi ha ancora il compito da finire: chi ha sganciato, è uscito o rientra non è più attivo | G2 |
+| `abbattuti` | `gruppo` gruppi, `almeno` numero, `da?` gruppo | ne sono caduti almeno tanti; con «da» contano solo quelli abbattuti da quel gruppo | G2 |
+| `distanza` | `a` luogo, `b` luogo, `sotto_m?` numero, `sopra_m?` numero | la distanza sul piano fra i due mezzi vivi più vicini (o il punto, o il bersaglio) rispetta la soglia. Se uno dei due non ha più nessuno è falsa | G2 |
+| `bersagli` | `elenco` bersagli, `in_piedi` soglia | il numero di bersagli a terra ancora in piedi rispetta la soglia | G2 |
+| `ordigni` | `gruppo` gruppi, `almeno?` numero, `al_massimo?` numero | il numero di bombe e siluri di quei gruppi ancora in viaggio rispetta la soglia. Serve a non dichiarare vinta una missione con le bombe in aria | G2 |
+| `salute` | `chi` soggetto, `almeno?` numero, `al_massimo?` numero | l'integrità, da 0 a 1, rispetta la soglia. Per un gruppo vale la media dei vivi; chi è caduto vale 0 | G2 |
+| `obiettivo` | `id` obiettivo, `stato` aperto o riuscito o fallito | l'obiettivo è in quello stato. «aperto» = già comparso e non ancora deciso | G2 |
+| `esito` | `stato` vittoria o sconfitta | l'esito della missione è già deciso così | G2 |
+| `tutte` | `di` condizioni | sono vere tutte | G2 |
+| `una` | `di` condizioni | è vera almeno una | G2 |
+| `non` | `di` condizione | quella dentro è falsa | op3-m2 |
+| `fase` | `id` testo | la missione è in quella fase | atto 1 |
+| `quota` | `chi` gruppo, `sotto_m?` numero, `sopra_m?` numero | la quota del più basso (sotto) o del più alto (sopra) rispetta la soglia | op3-m2 |
+| `inseguito` | `chi` gruppo, `da` gruppi, `entro_m` numero, `secondi` numero | uno di loro gli sta in coda, entro 30 gradi, da tanti secondi di fila | atto 1 |
+| `osservato` | `cosa` luogo, `entro_m` numero, `secondi` numero | il giocatore lo ha tenuto in vista e a quella distanza per tanti secondi in tutto: è la ricognizione | atto 1 |
+| `punta` | `chi` gruppo, `verso` luogo, `entro_gradi?` numero, `oltre_gradi?` numero, `lato?` sinistra o destra | l'angolo sul piano fra dove sta andando e quel posto rispetta la soglia; con «lato» conta solo se il posto è da quella parte. È la voce che dice «vieni a destra» | op3-m2 |
+| `nascosto` | `chi` gruppo, `secondi` numero | è dentro una nuvola da tanti secondi di fila | op3-m2 |
+| `evento` | `evento` evento, `chi?` gruppo, `da?` gruppo, `nome?` testo, `almeno` numero | quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici | op3-m2 |
+| `a_terra` | `chi` gruppo, `dove` testo | è fermo su quella pista o su quel ponte. Mai nelle missioni d'aria | atto 1 |
+
+<!-- fine:condizioni -->
+
+`gruppo` accetta anche `giocatore`; dove i campi dicono «gruppi» si può scrivere un nome o un elenco, e i numeri si sommano. Una soglia si scrive con `almeno`, `al_massimo` o tutti e due.
+
+## 6. Azioni
+
+<!-- tabella:azioni -->
+
+| Tipo | Campi | Che cosa fa | Serve da |
+|---|---|---|---|
+| `radio` | `battuta` battuta, `da?` gruppo, `urgente?` si_no | Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta | G2 |
+| `compito` | `gruppo` gruppo, `compito` compito | cambia il compito del gruppo; quello di prima finisce lì | G2 |
+| `entra` | `gruppo` gruppo | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista | atto 1 |
+| `fase` | `id` testo | Evento FASE: lo ascoltano musica e regia | G2 |
+| `ripresa` | nessuno | salva il punto di ripresa: l'intero stato della partita in quel passo | G2 |
+| `contraerea` | `stato` fuoco o ferma, `elenco?` contraeree | accende o spegne le batterie, tutte o solo quelle in elenco | G2 |
+| `proteggi` | `gruppo` gruppo, `secondi` numero, `salute_minima` numero | per quel tempo i colpi non lo portano sotto quella salute: tiene viva una scena, non rende invincibile il giocatore | G2 |
+| `abbatti` | `gruppo` gruppo, `paracadute` si_no, `quanti?` numero | l'aereo prende fuoco e cade, come se l'avesse colpito chi gli sta in coda; con il paracadute se richiesto. Senza «quanti» cade tutto il gruppo; con «quanti» cadono gli ultimi della formazione. Non si usa sul giocatore | G2 |
+| `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
+| `strumenti` | `spegni?` strumenti, `accendi?` strumenti | spegne o riaccende gli strumenti del giocatore, in cabina e sull'HUD. Non cambia come vola | op3-m2 |
+
+<!-- fine:azioni -->
+
+## 7. Compiti dei gruppi
+
+<!-- tabella:compiti -->
+
+| Tipo | Campi | Quando finisce | Serve da |
+|---|---|---|---|
+| `rotta` | `punti` rotta, `poi` gira o esci o avanti | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto | G2 |
+| `segui` | `capo` gruppo, `scarto?` scarto | mai. Se il capo cade segue il giocatore, se è della stessa parte | G2 |
+| `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto | G2 |
+| `attacca` | `gruppi` gruppi, `stile` passata o duello o coda | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo | G2 |
+| `fuggi` | `da` gruppo, `verso` luogo | mai: scappa a zig zag, senza mai uscire dall'area | G2 |
+| `bombarda` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita. In quota e in formazione; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via | G2 |
+| `picchiata` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `sgancio_quota_m` numero, `intervallo_s` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Le sezioni attaccano insieme, dentro la sezione uno ogni «intervallo_s» | G2 |
+| `rientra` | `verso` luogo | quando è fuori vista e viene tolto; non attacca più | G2 |
+| `silura` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Scende a pelo d'acqua prima di separarsi | op3-m2 |
+| `guida` | `chi` gruppo, `punti` rotta, `davanti_m` numero | mai: fa strada lungo i punti, sempre davanti a chi lo segue; se quello resta indietro rallenta e gira, senza mai lasciarlo | op3-m2 |
+| `naviga` | `schiva_m` numero | mai. Solo per le navi: tiene rotta e nodi; se un silurante, un picchiatore o un siluro nemico arriva sotto quella distanza vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta. 0 = non schiva | op3-m2 |
+| `pattuglia` | `centro` luogo, `raggio_m` numero, `ingaggia_m` numero | mai: gira in tondo e attacca chi entra in quella distanza | op3-m2 |
+
+<!-- fine:compiti -->
+
+## 8. Sequenza d'apertura
+
+Sta in `filmati/<id>.json`, nel formato di `regia/filmato.gd`: inquadrature sulla partita vera, con gli aerei che volano davvero. **È il primo quarto di minuto della missione**, non un filmato a parte. Perciò:
+
+- dura al massimo 15 secondi, scritti anche in `apertura_s`; in quel tempo l'aereo del giocatore lo guida l'autopilota. Un tocco la salta e dà subito i comandi. L'autopilota passa da `SorgenteComandi` come il giocatore, così il replay resta uguale;
+- la radio la dicono gli `inneschi`, non il filmato: chi salta le immagini sente comunque l'avviso;
+- niente rallentatore: sposterebbe le voci dalle immagini;
+- ogni inquadratura ha la sua versione per il telefono in piedi;
+- l'ultima ha `"arrivo": "gioco"`: scivola da sola nella vera camera di gioco, su ogni schermo, e il giocatore prende i comandi senza stacco. Non serve scrivere `a`;
+- `comandi_fermi` vero: finché dura, i comandi del giocatore non contano.
+
+I soggetti sono quelli di `Partita.cerca`, contati nell'ordine in cui la missione li mette in volo: `gregario_1` è il primo aereo amico, `nemico_1` il primo nemico, `nave_1` la prima di `navi`. Il controllo calcola se il soggetto sta nel quadro, su tre forme di schermo, tenendo conto di dove saranno arrivati in quel secondo aerei e navi. **Nessuno l'ha ancora vista girare**: si rifinisce guardandola, quando ci sono modelli e `Battaglia`.
+
+Il decollo dalla pista non c'è: gli aerei cominciano già in quota. Se lo si vuole, sta nel filmato d'apertura dell'operazione, che è un'altra cosa.
+
+## 9. Strumenti rotti
+
+L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio, in cabina e sull'HUD. È solo ciò che si vede: l'aereo vola uguale. `radio` spenta vuol dire fruscio, e gli inneschi `radio` non si sentono. Spenta la bussola, il giocatore si orienta con quello che c'è fuori (il sole, il fumo, un compagno), quindi la missione deve dirglielo a voce: la condizione `punta` dice se il muso è verso un luogo e di quanto sbaglia, a destra o a sinistra.
+
+## 10. La prova a secco
+
+`prova-a-secco.mjs` muove gruppi e navi lungo le rotte, fa correre siluri e bombe, finge i duelli e fa giocare alcuni giocatori finti. Come gioca ognuno sta in `godot/strumenti/campagna/copioni/<id>.mjs`, uno per missione: chi sgancia da troppo lontano, chi viene abbattuto, chi perde il compagno. Dice che la storia sta in piedi, che ogni battuta prima o poi si sente, che la radio non si accavalla e non tace troppo, che si vince e si perde quando si deve. **Non** dice se è divertente né se un duello dura così. Va rifatta in volo, su iPhone, appena c'è la `Battaglia`.
+
+## 11. Aggiungere una missione
+
+1. Parti dalla missione giocabile più simile: `op3-m1` per il combattimento aereo, `op3-m2` per navi, siluri e strumenti rotti. Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
+2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
+3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
+4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
+
+## 12. Aperto
+
+- **Bersagli a terra**: posizioni verosimili ma non storiche. Vanno controllati sulla mappa di Midway quando c'è, perché cadano sulla terra. [DA VERIFICARE]
+- **Vento del 4 giugno** a Midway: non trovato nelle fonti, qui vale zero. [DA VERIFICARE]
+- **Modelli che mancano**: Wildcat (ripiego Hellcat), B-26 (ripiego B-25), Hiryu e Akagi (una sola portaerei giapponese per tutte e due), incrociatore Nagara (ripiego Trento), siluro Mk 13, edifici dei bersagli di Midway.
+- **Evento per gli strumenti**: l'azione `strumenti` ha bisogno di un `Evento` del nucleo che HUD e cabina ascoltino. Va deciso dall'integratore.
+- **Tarature da fare in volo**: distanze di partenza, velocità, abilità degli Zero, efficacia della contraerea, soglie delle stelle.

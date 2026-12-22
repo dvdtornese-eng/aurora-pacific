@@ -1,0 +1,53 @@
+// Il controllo delle missioni si controlla così: si rompe una copia della missione in un modo solo e si guarda se se ne accorge.
+// Uso: node godot/strumenti/campagna/prova-controlli.mjs   (esce con 1 se un guasto passa inosservato)
+import { controllaApertura, controllaMissione, leggi } from './missione.mjs';
+import { verifica } from './prova-a-secco.mjs';
+
+const operazione = leggi('campagna.json').operazioni[2];
+const innesco = (m, id) => m.inneschi.find(x => x.id === id), gruppo = (m, id) => m.gruppi.find(x => x.id === id), nave = (m, id) => m.navi.find(x => x.id === id);
+const GUASTI = { 'op3-m1': {
+  'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
+  'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
+  'battuta senza testo': m => { innesco(m, 'mira').allora[0].battuta = 'op3-m1.radio.boh'; },
+  'testo che nessuno usa': (m, t) => { t.testi['op3-m1.radio.x'] = { voce: 'capo', en: 'a', it: 'b' }; },
+  'italiano mancante': (m, t) => { t.testi['op3-m1.radio.giu'].it = ''; },
+  'briefing diverso dalla scheda': (m, t) => { t.testi['op3-m1.briefing'].frasi[1].it = 'Salite.'; },
+  'quota sopra il tetto': m => { gruppo(m, 'kate').pos[1] = 9000; },
+  'bombe in una missione d\'aria': m => { m.giocatore.carico = 'bomba_250'; },
+  'fonte inventata': m => { m.storici[0].fonti = ['F99']; },
+  'aerei che non si dividono sui bersagli': m => { gruppo(m, 'kate').quanti = 8; },
+  'vittoria con le bombe ancora in aria': m => { const r = m.obiettivi[0].riesce; r.di = r.di.filter(x => x.tipo !== 'ordigni'); },
+  'innesco che non scatta mai': m => { innesco(m, 'mira').se.secondi = 2000; },
+  'bombardieri partiti troppo lontano': m => { gruppo(m, 'kate').pos = [-14500, 3660, -16500]; },
+  'apertura di sedici secondi': (m, t, f) => { f.inquadrature[0].dura += 1; m.apertura_s = 16; },
+  'soggetto fuori dal quadro': (m, t, f) => { f.inquadrature[2].guarda = [90, 40, 36]; },
+  'manca la versione in piedi': (m, t, f) => { delete f.inquadrature[1].in_piedi; },
+  'inquadratura su un aereo che non c\'è': (m, t, f) => { f.inquadrature[3].chi = 'nemico_40'; },
+}, 'op3-m2': {
+  'nave che non esiste': m => { innesco(m, 'portaerei').se.b = 'soryu'; },
+  'nave troppo veloce': m => { nave(m, 'hiryu').nodi = 60; },
+  'contraerea su una nave che non c\'è': m => { m.contraerea[0].nave = 'yamato'; },
+  'siluranti senza siluro': m => { delete m.giocatore.carico; },
+  'gruppo in attesa che nessuno fa entrare': m => { gruppo(m, 'zero_coda').in_attesa = true; },
+  'strumento inventato': m => { innesco(m, 'fuori').allora.find(a => a.tipo === 'strumenti').spegni = ['radar']; },
+  'evento inventato': m => { innesco(m, 'a_segno').se.evento = 'SILURO'; },
+  'innesco che si ripete a raffica': m => { innesco(m, 'tieni_cosi').ripete_ogni_s = 1; },
+  'una battuta dell\'elenco senza testo': m => { innesco(m, 'tieni_cosi').allora[0].battuta.push('op3-m2.radio.cosi_9'); },
+  'battuta che non si sente mai': m => { innesco(m, 'sei_salvo').se.di[1].almeno = 3; },
+  'ripresa che salva una partita persa': m => { innesco(m, 'fuori').se.di = innesco(m, 'fuori').se.di.filter(c => c.tipo !== 'non'); },
+  'lancio giudicato dopo il lancio': m => { const i = m.inneschi.findIndex(x => x.id === 'sgancio_buono'); m.inneschi.push(...m.inneschi.splice(i, 1)); },
+  'camera dentro la portaerei': (m, t, f) => { f.inquadrature[2].da = [-8, 12, -30]; },
+  'l\'apertura non finisce nel gioco': (m, t, f) => { delete f.inquadrature.at(-1).arrivo; f.inquadrature.at(-1).a = [0, 3, 14]; },
+  'lo Zero guarda dalla parte sbagliata': m => { gruppo(m, 'zero_a').rotta = 323; },
+} };
+
+function guai(id, rompi) {
+  const m = leggi(`missioni/${id}.json`), t = leggi(`testi/${id}.json`), f = leggi(`filmati/${id}.json`), scheda = operazione.missioni.find(x => x.id === id);
+  rompi(m, t, f);
+  const fermi = [...controllaMissione(m, t, scheda, operazione), ...controllaApertura(m, f)];
+  return fermi.length ? fermi : verifica(m, t, scheda).guai;
+}
+const prove = Object.entries(GUASTI).flatMap(([id, guasti]) => Object.entries(guasti).map(([nome, rompi]) => [id, nome, rompi]));
+const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
+if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
+console.log(`MISSIONI, controlli: PASS · ${prove.length} guasti messi apposta, tutti trovati`);

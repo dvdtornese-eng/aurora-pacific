@@ -6,3 +6,10 @@ dist/
 
 # Python (cabine: cabina.py importa quadranti.py)
 __pycache__/
+
+# Strumenti IA: copie scaricate sul posto (server MCP di Blender) e addon di Godot MCP (si installa con strumenti-ia/installa-addon-godot.sh)
+.strumenti-locali/
+**/addons/godot_mcp/
+# Uscite di lavoro delle skill Archify e Taste (contengono percorsi del computer)
+.archify/
+.taste-skill/

@@ -82,15 +82,21 @@ controlla('i JSON si leggono', rotti);
 const BUONE = /^(propria|meshy|cc0|cc-by-4\.0|cc-by-3\.0|ofl-1\.1|mit|bsd|apache-2\.0|pubblico dominio)$/i;
 const dichiarate = [];
 const maldette = [];
+const senzaCompressione = [];   // file che hanno una ragione scritta (campo senza_compressione) per non essere compressi
 for (const [f, d] of json.filter(([f]) => path.basename(f) === 'RISORSE.json')) for (const r of d.risorse || []) {
   const base = path.dirname(f) === '.' ? '' : path.dirname(f) + '/';
   if (!r.file || !r.origine || !r.licenza) maldette.push(`${f}: a «${r.file || '?'}» manca file, origine o licenza`);
   else if (!BUONE.test(r.licenza)) maldette.push(`${f}: «${r.licenza}» per ${r.file} non permette di pubblicare il file in un repository pubblico, o non è nell'elenco`);
   else if (/^cc-by/i.test(r.licenza) && !r.autore) maldette.push(`${f}: ${r.file} è ${r.licenza} e deve dire l'autore`);
-  else dichiarate.push(glob(base + r.file));
+  else { dichiarate.push(glob(base + r.file)); if (r.senza_compressione) senzaCompressione.push(glob(base + r.file)); }
 }
 controlla('RISORSE.json: origine, autore e licenza pubblicabile', maldette);
 controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json', file.filter(f => /\.(glb|gltf|blend|png|jpe?g|webp|exr|hdr|ktx2?|dds|wav|ogg|mp3|ttf|otf|woff2?|efkefc)$/i.test(f) && !terzi(f) && !dichiarate.some(re => re.test(f))));
+
+// (22/12, trovato dal thread dei personaggi) le texture tirate fuori da un .glb nascono senza compressione per la scheda grafica:
+// circa cinque volte la memoria video. Modelli e mondo: compress/mode 2 (VRAM); le normali anche normal_map=1.
+const importa = file.filter(f => /\.(png|jpe?g|webp|tga)\.import$/i.test(f) && /^(mezzi|personaggi|isole|oceano|cielo|nuvole|effetti)\//.test(f) && /importer="texture"/.test(leggi(f)));
+controlla('texture del mondo e dei modelli compresse per la scheda grafica (compress/mode=2)', importa.filter(f => !/^compress\/mode=2$/m.test(leggi(f)) && !senzaCompressione.some(re => re.test(f.replace(/\.import$/, '')))));
 
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));

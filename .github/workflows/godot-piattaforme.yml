@@ -1,0 +1,330 @@
+# Build del progetto Godot per ogni piattaforma, AVVIATE davvero: Mac, Windows, simulatori di iPhone e iPad, emulatori Android.
+# Non pubblica niente, non usa chiavi né account. Gira a ogni modifica di godot/ su main; sugli altri rami solo se cambia
+# qualcosa che tocca le build (esportazione, avvio, project.godot, questi strumenti).
+name: Build Godot per piattaforma
+
+on:
+  push:
+    paths: ['godot/**', 'godot-prove/banco/**', '.github/workflows/godot-piattaforme.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: godot-piattaforme-${{ github.ref }}
+  cancel-in-progress: false   # un giro dura fino a un'ora: si finisce, poi parte l'ultimo in attesa
+
+permissions:
+  contents: read
+
+env:
+  STRUMENTI: godot/strumenti/collaudi
+
+jobs:
+  serve:
+    name: Serve una build?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      si: ${{ steps.guarda.outputs.si }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: guarda
+        env:
+          PRIMA: ${{ github.event.before }}
+        run: |
+          si=no
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_REF" = refs/heads/main ]; then si=si
+          else
+            git cat-file -e "$PRIMA^{commit}" 2>/dev/null || PRIMA="$(git merge-base origin/main HEAD)"
+            git diff --name-only "$PRIMA" HEAD | grep -E '^(\.github/workflows/godot-piattaforme\.yml|godot/(export_presets\.cfg|project\.godot|avvio/|addons/|strumenti/collaudi/(piattaforme/|motore/|comune\.mjs|collauda\.mjs))|godot-prove/banco/)' && si=si
+          fi
+          echo "si=$si" | tee -a "$GITHUB_OUTPUT"
+
+  esporta:
+    name: Esporta ${{ matrix.progetto }} da Linux
+    needs: serve
+    if: needs.serve.outputs.si == 'si'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        progetto: [banco, gioco]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-linux-modelli-1
+      - run: $STRUMENTI/piattaforme/installa-godot.sh ~/godot ios.zip macos.zip windows_debug_x86_64.exe windows_debug_x86_64_console.exe android_debug.apk
+      - name: Android, strumenti e chiave di prova (nuova a ogni giro, non vale per i negozi)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platform-tools' 'build-tools;36.1.0' 'platforms;android-36' > /dev/null
+          keytool -genkeypair -keystore "$RUNNER_TEMP/prova.keystore" -alias prova -storepass android -keypass android -dname CN=prova -keyalg RSA -validity 30
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/prova.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=prova" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Build di prova (con il motore di collaudo dentro)
+        run: node $STRUMENTI/piattaforme/esporta.mjs --progetto ${{ matrix.progetto }} --per mac,windows,ios,android
+      - name: App per i giocatori (senza motore di collaudo)
+        if: ${{ !cancelled() && matrix.progetto == 'gioco' }}
+        run: node $STRUMENTI/piattaforme/esporta.mjs --progetto gioco --per mac,windows,ios,android --puro true
+      - run: ls -la godot-prove/pacchi/*.tar.gz && rm -rf godot-prove/pacchi/*/
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: pacchi-${{ matrix.progetto }}
+          path: godot-prove/pacchi/*.tar.gz
+          compression-level: 0
+          retention-days: 7
+
+  mac:
+    name: Avvio su Mac
+    needs: esporta
+    if: ${{ !cancelled() && needs.serve.result == 'success' && needs.esporta.result != 'skipped' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      GODOT_MTL_DISABLE_IMAGE_ATOMICS: '1'   # la nebbia volumetrica si chiude di colpo sui Mac virtuali (issue 126694)
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: pacchi-*
+          merge-multiple: true
+          path: godot-prove/pacchi
+      - name: Avvia, fotografa, misura
+        run: |
+          esito=0
+          for p in banco gioco; do
+            tar -xzf godot-prove/pacchi/$p-mac.tar.gz -C godot-prove/pacchi
+            app="$(ls -d godot-prove/pacchi/$p-mac/*.app)"
+            codesign --verify --deep --strict "$app" && lipo -archs "$app/Contents/MacOS/"*
+            node $STRUMENTI/collauda.mjs foto --progetto $p --formati mac,iphone-lato,ipad-lato --binario "$(ls "$app/Contents/MacOS/"*)" || esito=1
+          done
+          exit $esito
+      - name: Giudizio
+        if: ${{ !cancelled() }}
+        run: node $STRUMENTI/collauda.mjs giudica
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: prova-mac
+          path: |
+            godot-prove/uscite/
+            godot-prove/resoconto/
+          retention-days: 7
+
+  windows:
+    name: Avvio su Windows
+    needs: esporta
+    if: ${{ !cancelled() && needs.serve.result == 'success' && needs.esporta.result != 'skipped' }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: pacchi-*
+          merge-multiple: true
+          path: godot-prove/pacchi
+      - name: Avvia, fotografa, misura
+        run: |
+          esito=0
+          for p in banco gioco; do
+            tar -xzf godot-prove/pacchi/$p-windows.tar.gz -C godot-prove/pacchi
+            node $STRUMENTI/collauda.mjs foto --progetto $p --formati mac --binario godot-prove/pacchi/$p-windows/AuroraPacific3D.console.exe '--grafica=--rendering-method forward_plus --rendering-driver d3d12' || esito=1
+          done
+          exit $esito
+      - name: Giudizio
+        if: ${{ !cancelled() }}
+        run: node $STRUMENTI/collauda.mjs giudica
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: prova-windows
+          path: |
+            godot-prove/uscite/
+            godot-prove/resoconto/
+          retention-days: 7
+
+  motore-ios:
+    name: Motore Godot per i simulatori
+    needs: serve
+    if: needs.serve.outputs.si == 'si'
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - id: cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/motore-simulatore
+          key: godot-4.8-stable-simulatore-arm64-${{ hashFiles('godot/strumenti/collaudi/piattaforme/motore-simulatore.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: $STRUMENTI/piattaforme/motore-simulatore.sh ~/motore-simulatore/libgodot.a
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ~/motore-simulatore
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  simulatore:
+    name: Avvio su ${{ matrix.tipo }} (simulatore)
+    needs: [serve, esporta, motore-ios]
+    if: ${{ !cancelled() && needs.motore-ios.result == 'success' && needs.esporta.result != 'skipped' }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tipo: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/motore-simulatore
+          key: godot-4.8-stable-simulatore-arm64-${{ hashFiles('godot/strumenti/collaudi/piattaforme/motore-simulatore.sh') }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: pacchi-*
+          merge-multiple: true
+          path: godot-prove/pacchi
+      - name: Compila con Xcode, installa, avvia, fotografa
+        run: |
+          esito=0
+          for p in banco gioco; do
+            tar -xzf godot-prove/pacchi/$p-ios.tar.gz -C godot-prove/pacchi
+            $STRUMENTI/piattaforme/simulatore.sh godot-prove/pacchi/$p-ios ~/motore-simulatore/libgodot.a ${{ matrix.tipo }} "$PWD/godot-prove/uscite" || esito=1
+            rm -rf godot-prove/pacchi/$p-ios
+          done
+          exit $esito
+      - name: Giudizio
+        if: ${{ !cancelled() }}
+        run: node $STRUMENTI/collauda.mjs giudica
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: prova-${{ matrix.tipo }}
+          path: |
+            godot-prove/uscite/
+            godot-prove/resoconto/
+          retention-days: 7
+
+  iphone-vero:
+    name: App per iPhone e iPad veri (compilata, non firmata)
+    needs: esporta
+    if: ${{ !cancelled() && needs.serve.result == 'success' && needs.esporta.result != 'skipped' }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: pacchi-gioco
+          path: godot-prove/pacchi
+      - name: Compila per telefoni e tablet veri
+        run: |
+          cd godot-prove/pacchi && tar -xzf gioco-ios-app.tar.gz && cd gioco-ios-app
+          xcodebuild -project AuroraPacific3D.xcodeproj -scheme AuroraPacific3D -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO -derivedDataPath dd build > xcodebuild.log 2>&1 || { grep -E 'error:|Undefined|ld:' xcodebuild.log | sort -u | head -30; tail -15 xcodebuild.log; exit 1; }
+          app="$(ls -d dd/Build/Products/Release-iphoneos/*.app)"; du -sh "$app"; lipo -archs "$app/AuroraPacific3D"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' -c 'Print :UIDeviceFamily' "$app/Info.plist"
+
+  android:
+    name: Avvio su Android (${{ matrix.tipo }}, emulatore)
+    needs: esporta
+    if: ${{ !cancelled() && needs.serve.result == 'success' && needs.esporta.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        tipo: [pixel_7, pixel_tablet]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: pacchi-*
+          merge-multiple: true
+          path: godot-prove/pacchi
+      - name: Accende l'emulatore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | sdkmanager --install emulator platform-tools 'system-images;android-35;google_apis;x86_64' > /dev/null
+          echo no | avdmanager create avd -n collaudo -k 'system-images;android-35;google_apis;x86_64' -d ${{ matrix.tipo }}
+          sed -i '/^disk.dataPartition.size/d' ~/.android/avd/collaudo.avd/config.ini && echo 'disk.dataPartition.size=3G' >> ~/.android/avd/collaudo.avd/config.ini
+          df -h / | tail -1
+          $STRUMENTI/piattaforme/accendi-emulatore.sh collaudo emulatore.log
+      - name: Installa, avvia, fotografa
+        run: |
+          esito=0
+          for p in banco gioco; do
+            tar -xzf godot-prove/pacchi/$p-android.tar.gz -C godot-prove/pacchi
+            $STRUMENTI/piattaforme/emulatore.sh godot-prove/pacchi/$p-android ${{ matrix.tipo }} godot-prove/uscite || esito=1
+          done
+          exit $esito
+      - name: Giudizio
+        if: ${{ !cancelled() }}
+        run: node $STRUMENTI/collauda.mjs giudica
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: prova-${{ matrix.tipo }}
+          path: |
+            godot-prove/uscite/
+            godot-prove/resoconto/
+            emulatore.log
+          retention-days: 7
+
+  resoconto:
+    name: Resoconto di tutte le piattaforme
+    needs: [serve, mac, windows, simulatore, android, iphone-vero]
+    if: ${{ !cancelled() && needs.serve.outputs.si == 'si' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: prova-*
+          merge-multiple: true
+          path: godot-prove
+      - name: Tutte le foto e le misure in una pagina sola
+        run: rm -rf godot-prove/resoconto && node $STRUMENTI/collauda.mjs giudica
+      - name: Foglio delle foto (piccolo, anche nel diario)
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          cd godot-prove/uscite
+          find . -name '*.png' ! -name 'diario*' | sort > /tmp/foto.txt; cat /tmp/foto.txt
+          montage -label '%d/%t' @/tmp/foto.txt -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg
+          echo INIZIO-FOGLIO; base64 -w 160 ../resoconto/foglio.jpg; echo FINE-FOGLIO
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: resoconto
+          path: |
+            godot-prove/uscite/
+            godot-prove/resoconto/
+          retention-days: 14
+      - name: Tutte le piattaforme sono partite?
+        if: ${{ !cancelled() && contains(needs.*.result, 'failure') }}
+        run: |
+          echo "Almeno una piattaforma è rossa: vedi i lavori sopra"
+          exit 1

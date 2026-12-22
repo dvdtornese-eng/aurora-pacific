@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-m1",
+ "comandi_fermi": true,
+ "vero": "L'avviso del radar (molti aerei, 89 miglia, 320 gradi), i bombardieri in V di V da nove a 12.000 piedi, gli Zero più in basso e dietro.",
+ "inventato": "Il tempo: fra l'avviso e l'avvistamento passarono circa venti minuti, qui dodici secondi. Le parole dell'avvistamento.",
+ "inquadrature": [
+  { "dura": 3.6, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-34, 20, -70], "a": [-16, 11, -46], "guarda": [8, -6, 10], "fov": [48, 46], "mano": 0.2,
+   "in_piedi": { "da": [-22, 22, -78], "a": [-10, 13, -56], "guarda": [0, -7, 10], "fov": [64, 60] },
+   "nota": "I quattro Wildcat salgono verso il nemico; dietro e sotto di loro l'atollo all'alba, laguna turchese e barriera bianca. Suono: quattro motori, vento, tasto della radio." },
+  { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [7.5, 2.2, -7.0], "a": [6.6, 1.9, -3.4], "guarda": [0, 0.6, 0.2], "fov": [40, 34], "vicino": 0.1, "mano": 0.35,
+   "in_piedi": { "da": [8.5, 2.6, -9.0], "a": [7.4, 2.2, -5.0], "fov": [54, 48] },
+   "nota": "Il giocatore da vicino, dal lato del sole: pilota, elica, luce radente sul muso. Suono: un motore solo, vicino." },
+  { "dura": 3.2, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [42, 16, -96], "a": [30, 10, -58], "guarda": [-6, -6, 36], "fov": [46, 42], "mano": 0.15,
+   "in_piedi": { "da": [30, 24, -120], "a": [20, 16, -84], "guarda": [0, -6, 36], "fov": [66, 62] },
+   "nota": "Nove Kate in V di V vengono avanti e riempiono l'inquadratura. Suono: ronzio basso e pieno, un colpo di tamburo." },
+  { "dura": 2.6, "camera": "legata", "chi": "nemico_16", "assetto": "rotta", "da": [6.5, -10.5, 13], "a": [4.5, -8, 9.5], "guarda_chi": "nemico_1", "fov": [44, 40], "mano": 0.4,
+   "in_piedi": { "da": [4.5, -13, 16], "a": [3, -10.5, 12.5], "fov": [60, 56] },
+   "nota": "Da sotto uno Zero: la pancia chiara vicina, e in alto contro il cielo la formazione che protegge. Suono: il motore dello Zero, più acuto." },
+  { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.4, 9.5], "a": [0, 2.7, 16.69], "guarda": [0, -2.11, -30], "fov": [50, 60], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4.5, 3.4, 15], "a": [0, 4.88, 30.19], "guarda": [0, -1.33, -30], "fov": [56, 60] },
+   "nota": "Dalla spalla del giocatore la camera scivola dietro e si ferma dove comincia il gioco. Davanti, più in basso, i puntini dei bombardieri. Suono: la musica si apre." }
+ ]
+}

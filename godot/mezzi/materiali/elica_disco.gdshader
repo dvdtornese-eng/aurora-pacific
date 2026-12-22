@@ -1,0 +1,39 @@
+shader_type spatial;
+// Le pale mosse, come le fissa una macchina da presa: in ogni punto copre quanto la pala è larga rispetto al giro intero (di più
+// vicino al mozzo), con le strisce delle pale appena visibili e il cerchio giallo delle punte. Un quadrato solo, niente texture.
+render_mode cull_disabled, depth_draw_never, shadows_disabled, diffuse_lambert, specular_disabled;
+
+#include "res://comune/aria.gdshaderinc"
+
+uniform float raggio = 2.0;             // m
+uniform float mozzo = 0.32;             // m
+uniform float pale = 3.0;
+uniform float corda = 0.36;             // m, larghezza media di una pala
+uniform vec3 tinta : source_color = vec3(0.045, 0.045, 0.047);
+uniform vec3 punte : source_color = vec3(0.62, 0.46, 0.08);
+instance uniform float forza : hint_range(0.0, 1.0) = 0.0;
+instance uniform float fase = 0.0;      // rad: le strisce girano piano, come le vede l'occhio a 60 immagini al secondo
+
+varying vec4 v_aria;
+varying vec2 v_posto;
+
+void vertex() {
+	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
+	v_posto = VERTEX.xy;
+}
+
+void fragment() {
+	float r = length(v_posto);
+	float bordo = fwidth(r) + 0.01;
+	float dentro = smoothstep(raggio, raggio - bordo * 2.0, r) * smoothstep(mozzo * 0.8, mozzo * 1.5, r);
+	float copre = clamp(pale * corda * mix(0.75, 1.0, smoothstep(mozzo, raggio * 0.55, r)) / (TAU * max(r, 0.1)), 0.0, 0.7);
+	float a = atan(v_posto.y, v_posto.x) - fase + r * 0.10;
+	float strisce = 0.72 + 0.56 * pow(0.5 + 0.5 * cos(a * pale), 3.0);
+	float punta = smoothstep(raggio - 0.115, raggio - 0.095, r);
+	// di taglio il disco è più denso: lo sguardo lo attraversa per un tratto più lungo
+	float taglio = clamp(0.35 / max(abs(dot(NORMAL, VIEW)), 0.18), 1.0, 1.8);
+	ALBEDO = mix(tinta, punte, punta * 0.8);
+	ROUGHNESS = 0.7;
+	ALPHA = clamp(copre * strisce * taglio * dentro * forza, 0.0, 0.9);
+	FOG = v_aria;
+}
