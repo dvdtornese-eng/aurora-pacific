@@ -320,7 +320,7 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	_avanti(1.5)
 	verifica(not d.parlato.trasmette and not BusAudio.acceso(&"Voci", "radio_alti"), "chiuso il canale, filtro spento")
 	await radice.get_tree().create_timer(0.3).timeout
-	_avanti(1.0)
+	_avanti(1.4)      # 0,6 s di attesa e mezzo secondo di risalita, con un margine per la macchina lenta
 	vicino(d.abbassamento, 0.0, 0.01, "il mondo risale")
 	# una voce data da fuori passa dalla stessa coda (le battute vere: prova_radio.gd)
 	d.azzera()

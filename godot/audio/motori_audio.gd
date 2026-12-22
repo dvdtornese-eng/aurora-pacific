@@ -5,10 +5,12 @@ extends RefCounted
 
 const SENTITI: float = 3500.0    ## m: oltre, un motore non si sente
 const VICINI: int = 3            ## i più vicini non li zittisce nessuno scoppio
+const STRATI: Array = ["basso", "crociera", "alto"]     ## una famiglia che ne ha meno lo dice in «strati»
 
 var velocita_suono: float = 343.0
 var famiglie: Dictionary = {}
 var per_squadra: Array = []
+var passaggio: Dictionary = {}     ## quando un aereo che passa raso fa sentire il suo passaggio
 var tab: TabellaSuoni
 var pool: PoolVoci
 
@@ -19,6 +21,7 @@ var _famiglia: StringName = &""
 var _proprio: Dictionary[String, StratoAudio] = {}
 var _altri: Dictionary[int, StratoAudio] = {}
 var _presenza: float = 0.0       ## sfuma il motore proprio quando l'aereo è perso
+var _passaggi: Dictionary[int, VoceAudio] = {}     ## chi è già passato: la voce, finché non si allontana
 
 
 func _init(t: TabellaSuoni, p: PoolVoci) -> void:
@@ -27,6 +30,7 @@ func _init(t: TabellaSuoni, p: PoolVoci) -> void:
 	var d: Dictionary = t.grezza.get("motori", {})
 	famiglie = d.get("famiglie", {})
 	per_squadra = d.get("per_squadra", [])
+	passaggio = d.get("passaggio", {})
 
 
 func famiglia(a: Aereo) -> StringName:
@@ -34,6 +38,10 @@ func famiglia(a: Aereo) -> StringName:
 		if (famiglie[nome]["aerei"] as Array).has(String(a.tipo)):
 			return StringName(nome)
 	return StringName(per_squadra[clampi(a.squadra, 0, per_squadra.size() - 1)])
+
+
+func strati(fam: StringName) -> Array:
+	return famiglie[String(fam)].get("strati", STRATI)
 
 
 ## la scheda di uno strato nasce dalla famiglia: file <famiglia>_<strato>.ogg
@@ -53,8 +61,9 @@ func proprio(a: Aereo, in_cabina: bool, delta: float) -> void:
 		for s: StratoAudio in _proprio.values():
 			s.ferma(pool)
 		_proprio.clear()
-		for strato: String in ["basso", "alto", "basso_dentro", "alto_dentro"]:
-			_proprio[strato] = StratoAudio.new(_scheda(fam, strato, false))
+		for strato: String in strati(fam):
+			for nome: String in [strato, strato + "_dentro"]:
+				_proprio[nome] = StratoAudio.new(_scheda(fam, nome, false))
 		_famiglia = fam
 		giri_uditi = a.giri
 		dentro = 1.0 if in_cabina else 0.0
@@ -73,16 +82,16 @@ func proprio(a: Aereo, in_cabina: bool, delta: float) -> void:
 	var db: float = lerpf(-7.0, 0.0, x) + 2.5 * sforzo + (1.5 if spinta else 0.0) - (12.0 if rotto else 0.0)
 	# in velocità l'elica si scarica e sale di tono; sotto carico fatica
 	var corsa: float = 1.0 + clampf((a.tas - 90.0) / 400.0, -0.03, 0.14) - 0.04 * sforzo + (0.03 if spinta else 0.0)
-	var tb: Array = f["tono_basso"]
-	var ta: Array = f["tono_alto"]
-	var basso: float = cos(x * PI / 2.0) * _presenza
-	var alto: float = sin(x * PI / 2.0) * _presenza
-	var tono_b: float = lerpf(tb[0], tb[1], giri_uditi) * corsa
-	var tono_a: float = lerpf(ta[0], ta[1], giri_uditi) * corsa
-	_proprio["basso"].regola(pool, basso * (1.0 - dentro), tono_b, Vector3.ZERO, db)
-	_proprio["alto"].regola(pool, alto * (1.0 - dentro), tono_a, Vector3.ZERO, db)
-	_proprio["basso_dentro"].regola(pool, basso * dentro, tono_b, Vector3.ZERO, db)
-	_proprio["alto_dentro"].regola(pool, alto * dentro, tono_a, Vector3.ZERO, db)
+	# fra due strati vicini si passa a potenza costante
+	var suoi: Array = strati(fam)
+	var passo: float = x * (suoi.size() - 1)
+	for k: int in suoi.size():
+		var strato: String = suoi[k]
+		var peso: float = cos(minf(absf(passo - k), 1.0) * PI / 2.0) * _presenza
+		var t: Array = f["tono_" + strato]
+		var tono: float = lerpf(t[0], t[1], giri_uditi) * corsa
+		_proprio[strato].regola(pool, peso * (1.0 - dentro), tono, Vector3.ZERO, db)
+		_proprio[strato + "_dentro"].regola(pool, peso * dentro, tono, Vector3.ZERO, db)
 
 
 ## gli altri aerei: i `massimo` più vicini hanno una voce ciascuno
@@ -98,7 +107,9 @@ func altri(aerei: Array[Aereo], io: Aereo, ascolto: Vector3, vel_ascolto: Vector
 		var a: Aereo = presenti[i]
 		tenuti[a.id] = true
 		if not _altri.has(a.id):
-			_altri[a.id] = StratoAudio.new(_scheda(famiglia(a), "alto", true), true)
+			var fam: StringName = famiglia(a)
+			var suoi: Array = strati(fam)
+			_altri[a.id] = StratoAudio.new(_scheda(fam, "crociera" if suoi.has("crociera") else suoi[-1], true), true)
 		# si sente l'aereo dov'era quando il suono è partito
 		var dove: Vector3 = a.pos - a.vel * (a.pos.distance_to(ascolto) / velocita_suono)
 		_altri[a.id].priorita = 70 if i < VICINI else 40
@@ -107,6 +118,40 @@ func altri(aerei: Array[Aereo], io: Aereo, ascolto: Vector3, vel_ascolto: Vector
 		if not tenuti.has(id):
 			_altri[id].ferma(pool)
 			_altri.erase(id)
+	_passa(aerei, io, ascolto, vel_ascolto)
+
+
+## chi sta per sfrecciare accanto: il suono del passaggio parte in anticipo, così il suo colmo cade sul punto più
+## vicino, e la voce segue l'aereo a destra e a sinistra
+func _passa(aerei: Array[Aereo], io: Aereo, ascolto: Vector3, vel_ascolto: Vector3) -> void:
+	if passaggio.is_empty():
+		return
+	for a: Aereo in aerei:
+		if a == io or not a.vivo:
+			continue
+		var p: Vector3 = a.pos - ascolto
+		var v: Vector3 = a.vel - vel_ascolto
+		if _passaggi.has(a.id):
+			var voce: VoceAudio = _passaggi[a.id]
+			if voce.viva:
+				voce.pos = ascolto + p.limit_length(float(passaggio["entro_m"]))
+			elif p.length() > float(passaggio["di_nuovo_oltre_m"]):
+				_passaggi.erase(a.id)
+			continue
+		var veloce: float = v.length()
+		if veloce < float(passaggio["almeno_ms"]):
+			continue
+		var fra: float = -p.dot(v) / (veloce * veloce)
+		if fra < 0.0 or fra > float(passaggio["anticipo_s"]) or (p + v * fra).length() > float(passaggio["entro_m"]):
+			continue
+		var s: SchedaSuono = tab.scheda(StringName(famiglie[String(famiglia(a))]["passaggio"]))
+		var nuova: VoceAudio = pool.avvia(s, s.db, 1.0, true, ascolto + p.limit_length(float(passaggio["entro_m"])))
+		if nuova != null:
+			_passaggi[a.id] = nuova
+
+
+func voce_del_passaggio(id: int) -> VoceAudio:
+	return _passaggi.get(id)
 
 
 func doppler(sorgente: Vector3, vel_sorgente: Vector3, ascolto: Vector3, vel_ascolto: Vector3) -> float:
@@ -128,5 +173,6 @@ func ferma() -> void:
 		s.ferma(pool)
 	_proprio.clear()
 	_altri.clear()
+	_passaggi.clear()
 	fermi.clear()
 	_famiglia = &""

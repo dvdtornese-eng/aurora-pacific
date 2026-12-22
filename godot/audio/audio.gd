@@ -24,6 +24,7 @@ var motori: MotoriAudio
 var ambiente: AmbienteAudio
 var raffiche: RafficheAudio
 var musica: MusicaAudio
+var radio_am: RadioAM
 var parlato: RadioAudio
 var coda_radio: CodaRadio
 var sistema: RadioSistema
@@ -35,6 +36,7 @@ var coda: Array[Dictionary] = []        ## suoni in viaggio: {chiavi, pos, quand
 
 var _ora: float = 0.0                   ## secondi di simulazione sentiti
 var _combattimento: float = -100.0
+var _tensione: float = -100.0
 var _ascolto_prima: Vector3 = Vector3.INF
 var _vel_ascolto: Vector3 = Vector3.ZERO
 var _mondo_db: float = 0.0
@@ -53,6 +55,7 @@ func _ready() -> void:
 	ambiente = AmbienteAudio.new(tab, voci)
 	raffiche = RafficheAudio.new(tab, voci)
 	musica = MusicaAudio.new(tab, self)
+	radio_am = RadioAM.new(tab, self)
 	parlato = RadioAudio.new(tab, voci, self)
 	coda_radio = CodaRadio.new(tab, parlato)
 	sistema = RadioSistema.new(tab, coda_radio)
@@ -106,9 +109,16 @@ func evento(e: Evento) -> void:
 		return
 	match riga.get("speciale", ""):
 		"raffica":
-			var m: Mezzo = p.mezzo(e.chi)
-			raffiche.sparo(e, mio, m.squadra if m != null else Mezzo.USA, _ora)
+			var cannone: String = (tab.grezza.get("armi", {}).get("colpi_singoli", {}) as Dictionary).get(String(e.nome), "")
+			if cannone != "":
+				_metti_in_coda([cannone], e, mio)
+			else:
+				var m: Mezzo = p.mezzo(e.chi)
+				raffiche.sparo(e, mio, m.squadra if m != null else Mezzo.USA, _ora)
+		"fase":
+			radio_am.fase(p.missione, e.nome)
 		"fine":
+			radio_am.ferma()
 			musica.chiudi_con(e.nome == &"vittoria")
 			coda_radio.chiudi_missione()
 		"radio":
@@ -141,6 +151,12 @@ func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 		chiavi = riga["su_di_me"]
 	var db: float = 0.0
 	var scala: float = 1.0
+	# un siluro che non trova niente affonda in silenzio; uno difettoso batte sullo scafo e basta
+	if e.tipo == Evento.Tipo.SCOPPIO_BOMBA and e.nome == &"mare" and e.forza <= 0.0:
+		return
+	if e.tipo == Evento.Tipo.SILURO_A_SEGNO and e.forza <= 0.0:
+		chiavi = riga["a_vuoto"]
+		riga = {}
 	match e.tipo:
 		Evento.Tipo.ESPLOSIONE:
 			scala = clampf(e.forza, 0.4, 4.0)
@@ -228,11 +244,24 @@ func _consegna(qui: Vector3) -> void:
 
 
 func _musica(p: Partita, io: Aereo, delta: float) -> void:
+	var t: Dictionary = tab.grezza["musica"]["tensione"]
 	if io != null and io.vivo:
+		var vicino: float = INF
 		for a: Aereo in p.aerei:
-			if a.vivo and a.squadra != io.squadra and a.pos.distance_squared_to(io.pos) < 700.0 * 700.0:
-				_combattimento = _ora
-	musica.chiedi(&"ingaggio" if _ora - _combattimento < COMBATTIMENTO else &"calma")
+			if a.vivo and a.squadra != io.squadra:
+				vicino = minf(vicino, a.pos.distance_to(io.pos))
+		if vicino < 700.0:
+			_combattimento = _ora
+		if vicino < float(t["entro_m"]):
+			_tensione = _ora
+	var stato: StringName = &"calma"
+	if _ora - _combattimento < COMBATTIMENTO:
+		stato = &"ingaggio"
+	elif _ora - _tensione < float(t["resta_s"]):
+		stato = &"tensione"
+	radio_am.aggiorna(delta)
+	musica.coperta = radio_am.copre_la_musica()
+	musica.chiedi(stato)
 	musica.aggiorna(delta)
 
 
@@ -331,9 +360,11 @@ func azzera() -> void:
 	coda_radio.ferma()
 	sistema.azzera()
 	_tiene_giu = 0.0
+	radio_am.azzera()
 	musica.ferma()
 	voci.ferma_tutto()
 	_combattimento = -100.0
+	_tensione = -100.0
 	_ora = 0.0
 	_ascolto_prima = Vector3.INF
 	_vel_ascolto = Vector3.ZERO

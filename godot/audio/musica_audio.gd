@@ -1,15 +1,16 @@
 class_name MusicaAudio
 extends RefCounted
-## La musica: calma, ingaggio e i due finali in un AudioStreamInteractive, che cambia brano alla battuta dopo.
-## Il silenzio (kill cam) non aspetta: sfuma subito.
+## La musica: calma, tensione, ingaggio e i due finali in un AudioStreamInteractive, che cambia brano alla battuta
+## dopo. Il silenzio (kill cam) non aspetta: sfuma subito. «coperta» = la radio di bordo suona e l'orchestra tace.
 
-const STATI: Array[StringName] = [&"calma", &"ingaggio", &"vittoria", &"sconfitta"]
+const STATI: Array[StringName] = [&"calma", &"tensione", &"ingaggio", &"vittoria", &"sconfitta"]
 
 var flusso: AudioStreamInteractive = AudioStreamInteractive.new()
 var lettore: AudioStreamPlayer = AudioStreamPlayer.new()
 var stato: StringName = &""      ## l'ultimo chiesto
 var finale: bool = false
 var silenzio: bool = false
+var coperta: bool = false
 var _db: float = -10.0
 var _volume: float = 1.0
 
@@ -42,7 +43,8 @@ func chiedi(nuovo: StringName) -> void:
 	stato = nuovo
 	if not lettore.playing:
 		flusso.initial_clip = STATI.find(nuovo)
-		lettore.volume_db = _db
+		_volume = 0.0 if coperta else _volume
+		lettore.volume_db = _db + linear_to_db(maxf(_volume, 0.0001))
 		lettore.play()
 	else:
 		(lettore.get_stream_playback() as AudioStreamPlaybackInteractive).switch_to_clip(STATI.find(nuovo))
@@ -54,7 +56,8 @@ func chiudi_con(vinta: bool) -> void:
 
 
 func aggiorna(delta: float) -> void:
-	_volume = move_toward(_volume, 0.0 if silenzio else 1.0, delta / (0.35 if silenzio else 1.2))
+	var zitta: bool = silenzio or coperta
+	_volume = move_toward(_volume, 0.0 if zitta else 1.0, delta / (0.35 if zitta else 1.2))
 	lettore.volume_db = _db + linear_to_db(maxf(_volume, 0.0001))
 
 
@@ -69,4 +72,5 @@ func ferma() -> void:
 	stato = &""
 	finale = false
 	silenzio = false
+	coperta = false
 	_volume = 1.0
