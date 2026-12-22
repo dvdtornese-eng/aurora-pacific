@@ -1,0 +1,94 @@
+name: Voci naturali
+# Registra le battute col motore Qwen3-TTS (scelta di Davide, 22/12) e le porta sul ramo delle voci. Parte quando cambia giro_voci.json
+on:
+  push:
+    branches: ['claude/project-thread-nh4zch']
+    paths: ['godot/strumenti/personaggi/giro_voci.json']
+permissions:
+  contents: write
+concurrency:
+  group: voci-qwen
+env:
+  RIF: docs/godot/g1/personaggi/voci-riferimento
+  ENV_PIP: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    outputs:
+      totale: ${{ steps.p.outputs.totale }}
+      indici: ${{ steps.p.outputs.indici }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: godot/strumenti/personaggi }
+      - id: p
+        run: |
+          f=godot/strumenti/personaggi/giro_voci.json
+          echo "totale=$(jq -c .totale $f)" >> "$GITHUB_OUTPUT"
+          echo "indici=$(jq -c .indici $f)" >> "$GITHUB_OUTPUT"
+  rif:
+    needs: piano
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "godot/strumenti/personaggi\ngodot/personaggi\ndocs/godot/g1/personaggi" }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -qq && sudo apt-get install -y -qq sox ffmpeg >/dev/null
+          $ENV_PIP
+          pip install -q qwen-tts soundfile
+          python -I godot/strumenti/personaggi/voci_qwen.py rif $RIF '${{ needs.piano.outputs.indici }}' ${{ needs.piano.outputs.totale }}
+      - uses: actions/upload-artifact@v4
+        with: { name: rif, path: "${{ env.RIF }}" }
+  parte:
+    needs: [piano, rif]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        i: ${{ fromJSON(needs.piano.outputs.indici) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "godot/strumenti/personaggi\ngodot/personaggi\ndocs/godot/g1/personaggi" }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: rif, path: "${{ env.RIF }}" }
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -qq && sudo apt-get install -y -qq sox ffmpeg >/dev/null
+          $ENV_PIP
+          pip install -q qwen-tts soundfile faster-whisper pykakasi
+          curl -sSfL -o /tmp/rh.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
+          unzip -q /tmp/rh.zip -d /tmp/rh
+          python -I godot/strumenti/personaggi/voci_qwen.py parte $RIF ${{ matrix.i }} ${{ needs.piano.outputs.totale }} /tmp/rh/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb
+      - if: ${{ !cancelled() }}
+        run: |
+          mkdir -p /tmp/esito
+          git status --porcelain --untracked-files=all godot/personaggi/voci godot/strumenti/personaggi/movimenti | cut -c4- | xargs -r -d '\n' cp --parents -t /tmp/esito
+          cp docs/godot/g1/personaggi/rapporto-${{ matrix.i }}.json /tmp/esito/ || true
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: { name: "parte-${{ matrix.i }}", path: /tmp/esito, if-no-files-found: ignore }
+  raccogli:
+    needs: [rif, parte]
+    if: ${{ !cancelled() && needs.rif.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: rif, path: "${{ env.RIF }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: parte-*, path: /tmp/parti, merge-multiple: true }
+      - run: |
+          if [ -d /tmp/parti/godot ]; then cp -r /tmp/parti/godot/. godot/; fi
+          mkdir -p docs/godot/g1/personaggi/rapporti && cp /tmp/parti/rapporto-*.json docs/godot/g1/personaggi/rapporti/ || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add godot/personaggi/voci godot/strumenti/personaggi/movimenti docs/godot/g1/personaggi
+          git commit -qm 'Voci naturali (Qwen3-TTS): registrate su GitHub'
+          git pull -q --rebase && git push -q
