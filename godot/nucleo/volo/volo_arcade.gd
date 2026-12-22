@@ -62,6 +62,7 @@ const CARB_TURBO: float = 1.8
 const CARB_FRENO: float = 0.7
 const CARB_RISERVA: float = 0.25
 const CARB_SECCO_VEL: float = 0.62
+const SENZA_MOTORE: float = 4.0    ## m/s di quota persi planando col motore fermo [scelta di gioco: oggi il motore non si guasta]
 
 ## per aereo: fattori vel, beccheggio, virata (sim/aerei-dati.js, numeri di gioco); chi non c'è vola come il P-51D
 const AEREI: Dictionary = {
@@ -120,6 +121,11 @@ var secco: bool = false
 
 # ---- condizioni del volo ----
 var arena: bool = false          ## true = dentro l'arena del Dogfight
+var muri: bool = true            ## i confini della mappa del gioco web (muro, rilievi, tetto). La Battaglia li toglie e mette i suoi
+var raggio_area: float = 0.0     ## m, senza muri: oltre, l'aereo resta sul bordo (0 = nessun limite)
+var centro_x: float = 0.0
+var centro_z: float = 0.0
+var tetto: float = TETTO         ## m, senza muri
 var vento_x: float = 0.0         ## dove soffia, m/s (passo() lo prende dal mondo)
 var vento_z: float = 0.0
 var manovra_chiesta: bool = false  ## il pulsante delle manovre (ComandiVolo non lo ha): vale la pressione
@@ -139,6 +145,7 @@ var _virata: float = VIRATA
 var _ala_sx: float = 0.0         ## 0 = intatta, 1 = fuori uso (s.ala[0])
 var _ala_dx: float = 0.0
 var _pronto: bool = false
+var _spinta: float = 1.0         ## 1 = motore sano: allora ogni numero è quello del gioco web
 var _voluta: float = VEL_CROCIERA
 # risultato di _ruota e assi del volo, per non creare oggetti
 var _ox: float = 0.0
@@ -253,7 +260,10 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var ax: float = dx * vel
 	var ay: float = dy * vel
 	var az: float = dz * vel
+	_spinta = clampf(m.spinta, 0.0, 1.0)
 	passo_grezzo(sx, sy, tasti, dt)
+	if _spinta <= 0.02:
+		py -= SENZA_MOTORE * dt    # col motore fermo si plana: la quota se ne va da sola
 	urto = py <= maxf(mondo.quota_suolo(px, pz), 0.0) + ALT_RUOTE
 	_copia(a, (dx * vel - ax) / dt, (dy * vel - ay) / dt, (dz * vel - az) / dt)
 
@@ -262,6 +272,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 func _copia(a: Aereo, ax: float, ay: float, az: float) -> void:
 	a.pos = Vector3(px, py, pz)
 	a.assetto = Quaternion(qx, qy, qz, qw)
+	a.assetto_volo = Quaternion(vx, vy, vz, vw)
 	a.vel = Vector3(dx * vel + vento_x, dy * vel, dz * vel + vento_z)
 	# qui il rollio positivo è «ala destra giù», in Aereo omega.z positivo è «ala destra su»
 	a.omega = Vector3(wp, wy, -wr)
@@ -364,6 +375,8 @@ func passo_grezzo(cmd_sx: int, cmd_sy: int, tasti: int, dt: float = PASSO) -> vo
 	# velocità
 	var voluta: float = _turbo if ((tasti & TURBO) != 0 or manovra == 2) else (_freno if (tasti & FRENO) != 0 else _croc)
 	voluta = _consuma(tasti, voluta)
+	if _spinta < 1.0:
+		voluta *= CARB_SECCO_VEL + (1.0 - CARB_SECCO_VEL) * _spinta
 	_voluta = voluta
 	_ruota(qw, qx, qy, qz, 0.0, 0.0, -1.0)
 	var tx: float = _ox
@@ -476,6 +489,11 @@ func _consuma(tasti: int, voluta: float) -> float:
 
 
 func _avvisi_confini() -> void:
+	if not muri:
+		var lx: float = px - centro_x
+		var lz: float = pz - centro_z
+		avviso_confine = raggio_area > 0.0 and lx * lx + lz * lz > (raggio_area - 400.0) * (raggio_area - 400.0)
+		return
 	var ax: float = px - AREA_CX
 	var az: float = pz - AREA_CZ
 	avviso_confine = ax * ax + az * az > (AREA_MURO - 400.0) * (AREA_MURO - 400.0)
@@ -496,6 +514,16 @@ func _avvisi_confini() -> void:
 
 ## i muri: dell'area, delle isole di sfondo, dell'arena; e il tetto
 func _limiti() -> void:
+	if not muri:
+		var lx: float = px - centro_x
+		var lz: float = pz - centro_z
+		var dist: float = sqrt(lx * lx + lz * lz)
+		if raggio_area > 0.0 and dist > raggio_area:
+			px = centro_x + lx * raggio_area / dist
+			pz = centro_z + lz * raggio_area / dist
+		if py > tetto:
+			py = tetto
+		return
 	var bx: float = px - AREA_CX
 	var bz: float = pz - AREA_CZ
 	var d2: float = sqrt(bx * bx + bz * bz)
@@ -520,9 +548,9 @@ func _limiti() -> void:
 		if de > m:
 			px = ARENA_CX + ex * m / de
 			pz = ARENA_CZ + ez * m / de
-	var tetto: float = ARENA_TETTO if arena else TETTO
-	if py > tetto:
-		py = tetto
+	var cima: float = ARENA_TETTO if arena else TETTO
+	if py > cima:
+		py = cima
 
 
 ## ruota il vettore con il quaternione; il risultato resta in _ox, _oy, _oz
