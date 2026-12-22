@@ -1,6 +1,6 @@
 // Il controllo delle missioni si controlla così: si rompe una copia della missione in un modo solo e si guarda se se ne accorge.
 // Uso: node godot/strumenti/campagna/prova-controlli.mjs   (esce con 1 se un guasto passa inosservato)
-import { controllaApertura, controllaMissione, leggi } from './missione.mjs';
+import { controllaApertura, controllaComuni, controllaMissione, leggi } from './missione.mjs';
 import { verifica } from './prova-a-secco.mjs';
 
 const operazioni = leggi('campagna.json').operazioni;
@@ -15,6 +15,9 @@ const GUASTI = { 'op1-m1': {
   'chi non fa niente vince a tempo': m => { innesco(m, 'rompono').se.di[0] = { tipo: 'dopo', innesco: 'veloce', secondi: 60 }; },
   'nessuno risponde alla torre': m => { innesco(m, 'siamo_tre').se.di[1].stato = 'fallito'; },
   'file troppo fragili': m => { for (const b of m.bersagli) b.raffiche_per_cadere &&= 2; },
+  'chi fa strada ascolta gli ordini': m => { delete gruppo(m, 'capo').obbedisce; },
+  'un nemico che non obbedisce': m => { m.gruppi.find(g => g.parte === 'giappone').obbedisce = false; },
+  'un punto con il nome della partenza': m => { m.punti.partenza = [0, 0]; },
 }, 'op1-m2': {
   'cosa del formato 3 in una missione del formato 2': m => { m.contraerea[0].spara_a_tutti = true; },
   'velocità chiesta in una missione del formato 2': m => { innesco(m, 'dove_sei').se.di[1] = { tipo: 'velocita', chi: 'giocatore', almeno: 90 }; },
@@ -40,6 +43,8 @@ const GUASTI = { 'op1-m1': {
   'nessuno dice chi ha trovato l\'isola': m => { innesco(m, 'guardavo_indietro').se.di[1].innesco = 'trovata_tre'; },
   'bomba su un bersaglio che non c\'è': m => { gruppo(m, 'due').compito = { ...innesco(m, 'attacco').allora[3].compito, bersagli: ['torre'] }; },
   'camera dentro il mitragliere': (m, t, f) => { f.inquadrature[1].da = [1, 1, -2]; },
+  'riserva che non è un modello': m => { m.ripiego_modelli.a5m = 'jfight'; },
+  'una nave al posto di un aereo': m => { m.ripiego_modelli.a5m = 'yorktown'; },
 }, 'op1-m4': {
   'chi non torna salva la nave lo stesso': m => { m.obiettivi[0].fallisce.almeno = 9; },
   'la seconda formazione è già sopra la nave': m => { gruppo(m, 'bettyb').pos = [1500, 3450, -1900]; },
@@ -72,6 +77,23 @@ const GUASTI = { 'op1-m1': {
   'si può arrivare quando si vuole': m => { innesco(m, 'seconda_ondata').se.di[0].secondi = 900; },
   'un silenzio lungo per chi vola piano': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'trattore'); },
   'camera dentro la petroliera': (m, t, f) => { f.inquadrature[2].a = [-20, 12, -15]; },
+}, 'op1-s2': {
+  'due passate sulla scia, ma da qualsiasi quota': m => { for (const id of ['passa_1', 'passa_2']) innesco(m, id).se.di.find(c => c.tipo === 'quota').sotto_m = 3000; },
+  'la scia si segna anche da lontano': m => { for (const id of ['passa_1', 'passa_2']) innesco(m, id).se.di.find(c => c.tipo === 'distanza').sotto_m = 9000; },
+  'la seconda passata conta come la prima': m => { innesco(m, 'passa_2').se.di[0].innesco = 'passa_1'; },
+  'i siluri partono anche se la scia è segnata': m => { innesco(m, 'siluri').se.di.pop(); },
+  'il secondo periscopio aspetta per sempre': m => { innesco(m, 'siluri_b').se.di[0].secondi = 900; },
+  'il secondo periscopio non lascia il tempo di arrivare': m => { innesco(m, 'siluri_b').se.di[0].secondi = 12; },
+  'i siluri fanno solo un graffio': m => { innesco(m, 'impatto').allora[0].colpi = 1; },
+  'si vince con il periscopio ancora lì': m => { m.obiettivi[0].riesce.di.shift(); },
+  'cariche su una nave che non c\'è': m => { innesco(m, 'cariche').allora[0].bersaglio = 'sommergibile'; },
+  'il falso allarme non finisce mai': m => { innesco(m, 'onda').se.di.shift(); innesco(m, 'onda').se.di[0].di[1].sotto_m = 10; },
+  'il capofila cade prima di tornare': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'tieni_vivo'); innesco(m, 'preso').se.di.pop(); innesco(m, 'preso').se.di[0].al_massimo = 1; },
+  'il capofila non arriva mai al ponte': m => { innesco(m, 'punta_il_ponte').allora[0].compito.scarto = [-9000, 0, 600]; },
+  'un silenzio lungo per chi guarda soltanto': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'e_ancora_li' && i.id !== 'passaci_sopra'); },
+  'la ripresa arriva a nave già persa': m => { innesco(m, 'impatto').allora.push({ tipo: 'ripresa' }); },
+  'bombe in una missione di pattuglia': m => { m.giocatore.carico = 'bomba_250'; },
+  'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[3].da = [0, 4, -20]; },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },
@@ -124,6 +146,14 @@ function guai(id, rompi) {
   return fermi.length ? fermi : verifica(m, t, scheda).guai;
 }
 const prove = Object.entries(GUASTI).flatMap(([id, guasti]) => Object.entries(guasti).map(([nome, rompi]) => [id, nome, rompi]));
+const COMUNI = {
+  'un ordine senza seconda variante': c => { delete c.testi['comune.radio.ordine_4_b']; },
+  'una risposta senza portoghese': c => { delete c.testi['comune.radio.ordine_2'].pt; },
+  'una risposta lunga come un discorso': c => { c.testi['comune.radio.ordine_6'].it = 'Va bene, allora io adesso rientro alla base e tu resta pure qui finché vuoi.'; },
+  'una risposta a un ordine che non c\'è': c => { c.testi['comune.radio.ordine_7'] = c.testi['comune.radio.ordine_1']; },
+};
+const comuni = rompi => { const c = leggi('testi/comune.json'); rompi(c); return controllaComuni(c); };
 const sani = Object.keys(GUASTI).flatMap(id => guai(id, () => {})), sfuggiti = prove.filter(([id, , rompi]) => !guai(id, rompi).length).map(([id, nome]) => `${id}: ${nome}`);
+sani.push(...comuni(() => {})); sfuggiti.push(...Object.entries(COMUNI).filter(([, rompi]) => !comuni(rompi).length).map(([nome]) => `testi comuni: ${nome}`));
 if (sani.length || sfuggiti.length) { console.error('MISSIONI, controlli: FAIL', sani, sfuggiti); process.exit(1); }
-console.log(`MISSIONI, controlli: PASS · ${prove.length} guasti messi apposta, tutti trovati`);
+console.log(`MISSIONI, controlli: PASS · ${prove.length + Object.keys(COMUNI).length} guasti messi apposta, tutti trovati`);

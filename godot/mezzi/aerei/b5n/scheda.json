@@ -1,0 +1,125 @@
+{
+ "id": "b5n",
+ "categoria": "aereo",
+ "nome": "Nakajima B5N2 modello 12 «Kate»",
+ "versione": 1,
+ "misure": [
+  15.52,
+  2.25,
+  10.32
+ ],
+ "scatola": [
+  [
+   -7.759,
+   -0.665,
+   -3.156
+  ],
+  [
+   7.759,
+   1.582,
+   7.167
+  ]
+ ],
+ "scena": "res://mezzi/aerei/b5n/b5n.tscn",
+ "dal": "1941-12-07",
+ "al": "1944-12-31",
+ "licenza": "cc-by-4.0",
+ "tettuccio": "opaco",
+ "uso": "Aerosilurante e bombardiere in quota delle portaerei giapponesi: Pearl Harbor, Mar dei Coralli, Midway (con bombe sull'atollo).",
+ "lontano_da": 350,
+ "elica_raggio": 1.6,
+ "elica_pale": 3,
+ "carrello": "non modellato: vola sempre con le ruote dentro",
+ "punti": {
+  "bocche": [
+   [
+    0,
+    1.0,
+    2.7
+   ]
+  ],
+  "scarichi": [
+   [
+    0.62,
+    -0.2,
+    -1.4
+   ],
+   [
+    -0.62,
+    -0.2,
+    -1.4
+   ]
+  ],
+  "luci": [
+   [
+    7.6,
+    0.45,
+    0.2
+   ],
+   [
+    -7.6,
+    0.45,
+    0.2
+   ],
+   [
+    0,
+    0.1,
+    7.05
+   ]
+  ],
+  "serbatoi": [
+   [
+    1.5,
+    -0.2,
+    0.2
+   ],
+   [
+    -1.5,
+    -0.2,
+    0.2
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -0.62,
+    0.0
+   ]
+  ],
+  "eliche": [
+   [
+    -0.0,
+    0.22,
+    -2.85
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il tettuccio è opaco e il motore non si vede: il modello di partenza ha solo la forma esterna.",
+  "Il carrello non c'è: per un decollo o un ammaraggio serve un modello migliore.",
+  "L'originale ha 5 mila triangoli: qui è arrotondato e ha texture nuove, ma da vicino resta sotto lo Zero."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Nakajima_B5N (B5N2: 15,518 x 10,30 m)",
+  "livrea": "Verde scuro sopra e grigio sotto; due fasce blu e codice BII = Hiryu. BII-320 a Midway [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice"
+ ],
+ "triangoli": {
+  "vicino": 36000,
+  "lontano": 1500
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "BII-320",
+   "centro": [
+    6.3,
+    0.76
+   ],
+   "misura": 0.82
+  }
+ ]
+}

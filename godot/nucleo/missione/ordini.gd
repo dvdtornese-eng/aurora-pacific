@@ -1,0 +1,96 @@
+class_name Ordini
+extends RefCounted
+## Gli ordini del giocatore ai gregari (ComandiVolo.ordine, 1..6): ogni ordine è un compito nuovo per i gruppi che lo ascoltano.
+## La missione può dare un altro compito dopo: vale sempre l'ultimo.
+##   COVER resta con me e ammazza chi mi viene in coda · ATTACK attacca il gruppo nemico più vicino · FORM UP in formazione, non si lascia
+##   il posto · MY TARGET attacca il gruppo che ho davanti al muso · BREAK ognuno per sé, vicino a me · GO HOME torna alla partenza
+
+enum Ordine { NESSUNO, COPRIMI, ATTACCA, IN_FORMAZIONE, IL_MIO_BERSAGLIO, SCIOGLIETE, A_CASA }
+
+const NOMI: Array[StringName] = [&"", &"COVER", &"ATTACK", &"FORM UP", &"MY TARGET", &"BREAK", &"GO HOME"]   ## per l'Evento ORDINE
+
+const SENTE: float = 6000.0        ## m: più lontano di così il gregario non risponde
+const DAVANTI: float = 0.9         ## coseno di circa 25 gradi: il bersaglio indicato col muso
+const MIRA: float = 7000.0         ## m: fin dove si può indicare
+
+
+## i gruppi che ascoltano il giocatore: caccia della sua parte, in volo e a portata di radio, se la missione non dice di no
+static func gregari(b: Battaglia) -> Array[GruppoMissione]:
+	var t: Array[GruppoMissione] = []
+	for g: GruppoMissione in b.elenco:
+		if g.squadra != b.giocatore.squadra or g.ruolo != &"caccia" or not g.obbedisce or not g.in_volo or g.via or g.sq == null \
+				or g.compito.get("tipo", "") == "guida":
+			continue
+		var primo: Aereo = b.primo_di(g.nome)
+		if primo != null and (primo.pos - b.giocatore.pos).length_squared() < SENTE * SENTE:
+			t.append(g)
+	return t
+
+
+## l'aereo più vicino al giocatore fra quelli che ascoltano: è lui che risponde
+static func vicino(b: Battaglia, chi: Array[GruppoMissione]) -> Aereo:
+	var scelto: Aereo = null
+	var meglio: float = INF
+	for g: GruppoMissione in chi:
+		var a: Aereo = b.primo_di(g.nome)
+		var d: float = (a.pos - b.giocatore.pos).length_squared()
+		if d < meglio:
+			meglio = d
+			scelto = a
+	return scelto
+
+
+## vero se qualcuno ha sentito e può obbedire
+static func dai(b: Battaglia, ordine: Ordine) -> bool:
+	var chi: Array[GruppoMissione] = gregari(b)
+	if chi.is_empty() or not b.giocatore.vivo:
+		return false
+	var compito: Dictionary = {}
+	match ordine:
+		Ordine.COPRIMI:
+			compito = {"tipo": "segui", "capo": "giocatore"}
+		Ordine.ATTACCA:
+			compito = _attacca(b, _vicino(b))
+		Ordine.IL_MIO_BERSAGLIO:
+			compito = _attacca(b, _davanti(b))
+		Ordine.SCIOGLIETE:
+			compito = {"tipo": "libero"}
+		Ordine.A_CASA:
+			compito = {"tipo": "rientra", "verso": "partenza"}
+	if compito.is_empty() and ordine != Ordine.IN_FORMAZIONE:
+		return false
+	for g: GruppoMissione in chi:
+		if ordine == Ordine.IN_FORMAZIONE:
+			var s: Vector3 = Compiti._posto(b, g, &"giocatore")
+			g.assegna({"tipo": "scorta", "gruppo": "giocatore", "scarto": [s.x, s.y, s.z], "ingaggia_m": 0}, b.passo_n)
+		else:
+			g.assegna(compito, b.passo_n)
+	return true
+
+
+static func _attacca(b: Battaglia, chi: Aereo) -> Dictionary:
+	return {"tipo": "attacca", "gruppi": [String(b.gruppo_di(chi.id))]} if chi != null else {}
+
+
+static func _vicino(b: Battaglia) -> Aereo:
+	var scelto: Aereo = null
+	var meglio: float = INF
+	for o: Aereo in b.nemici_di(b.giocatore.squadra):
+		var d: float = (o.pos - b.giocatore.pos).length_squared()
+		if d < meglio:
+			meglio = d
+			scelto = o
+	return scelto
+
+
+static func _davanti(b: Battaglia) -> Aereo:
+	var io: Aereo = b.giocatore
+	var scelto: Aereo = null
+	var meglio: float = DAVANTI
+	for o: Aereo in b.nemici_di(io.squadra):
+		var d: Vector3 = o.pos - io.pos
+		var quanto: float = io.avanti().dot(d.normalized())
+		if quanto > meglio and d.length() < MIRA:
+			meglio = quanto
+			scelto = o
+	return scelto

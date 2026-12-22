@@ -30,7 +30,7 @@
 | zero_b | 2 a6m | -1100, -350, -500 da kate |  | 148 | 80 | scorta kate |
 | zero_c | 2 a6m | -300, +150, +350 da val |  | 144 | 82 | scorta val |
 
-Finché manca il modello giusto: `f4f` usa `f6f`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `d3a` usa `b5n`.
 
 ## Come va, secondo per secondo
 
@@ -68,8 +68,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:44 | comincia la fase atollo |  |
 | 2:44 | punto di ripresa |  |
 | 3:02 | cade kate (giocatore) |  |
+| 3:04 |  | capo: «Qualcuno ha ancora le bombe. Restiamogli addosso.» |
 | 3:09 |  | controllo: «Seconda ondata da nord. Picchiatori a tredicimila piedi, vanno su Eastern Island.» |
-| 3:15 |  | capo: «Qualcuno ha ancora le bombe. Restiamogli addosso.» |
 | 3:34 | cade kate (giocatore) |  |
 | 3:36 |  | controllo: «La prima ondata è finita. Salite e prendete i picchiatori!» |
 | 3:36 | comincia la fase seconda_ondata |  |

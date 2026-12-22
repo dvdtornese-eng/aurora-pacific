@@ -1,0 +1,315 @@
+{
+ "id": "soryu",
+ "categoria": "nave",
+ "nome": "Portaerei Soryu",
+ "versione": 1,
+ "dal": "1937-12-29",
+ "al": "1942-06-04",
+ "licenza": "meshy",
+ "uso": "Portaerei giapponese di Midway (giugno 1942): isola a dritta. Si atterra sul ponte.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.96,
+  "x": 1.15,
+  "quote": {
+   "chiglia": -0.1867,
+   "galleggiamento": -0.127,
+   "ponte": 0.0405,
+   "sopra": 0.85
+  }
+ },
+ "misure": {
+  "lunghezza": 227.5,
+  "pescaggio": 7.6,
+  "quota_ponte": 12.8
+ },
+ "isola": {
+  "x": [
+   -24.0,
+   -8.0
+  ],
+  "y": [
+   -24.0,
+   4.0
+  ],
+  "sposta": [
+   -0.6,
+   32.0
+  ],
+  "specchia": true,
+  "base_dritta": 0.45
+ },
+ "togli": [
+  {
+   "x": [
+    7.0,
+    30.0
+   ],
+   "y": [
+    -5.0,
+    17.0
+   ],
+   "z": [
+    12.450000000000001,
+    60.0
+   ]
+  },
+  {
+   "x": [
+    12.0,
+    30.0
+   ],
+   "y": [
+    8.0,
+    37.0
+   ],
+   "z": [
+    12.4,
+    60.0
+   ]
+  }
+ ],
+ "ponte_mezza_max": 12.9,
+ "lamiere_sotto": 9.3,
+ "ascensori": [
+  {
+   "x": 0.0,
+   "y": 30.0,
+   "largo": 16.0,
+   "lungo": 11.5
+  },
+  {
+   "x": 1.5,
+   "y": -15.0,
+   "largo": 11.5,
+   "lungo": 12.0
+  },
+  {
+   "x": 1.5,
+   "y": -66.0,
+   "largo": 11.8,
+   "lungo": 12.0
+  }
+ ],
+ "spessori": {
+  "pozzo": 6.0,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "quota_circa": 12.8,
+  "tavole": "lungo",
+  "ferri": 0.45,
+  "corsia_x": 0.0,
+  "cavi_mezza": 9.0,
+  "cavi": [
+   55,
+   47,
+   39,
+   -33,
+   -41,
+   -49,
+   -57,
+   -72,
+   -80
+  ],
+  "strisce": [
+   {
+    "x": -4.0,
+    "mezza": 0.3,
+    "da": 106,
+    "a": 84,
+    "colore": "#D9D6CB"
+   },
+   {
+    "x": 4.0,
+    "mezza": 0.3,
+    "da": 106,
+    "a": 84,
+    "colore": "#D9D6CB"
+   },
+   {
+    "x": 0.0,
+    "mezza": 0.22,
+    "da": 64,
+    "a": -95,
+    "colore": "#D9D6CB",
+    "sopra": false
+   }
+  ],
+  "hinomaru": {
+   "y": 74,
+   "raggio": 7.7,
+   "quadrato": [
+    18.0,
+    20.0
+   ]
+  },
+  "acciaio": -99.0,
+  "zebra": {
+   "a": -101.0,
+   "passo": 2.4,
+   "colori": [
+    "#D9D6CB",
+    "#9C1C22"
+   ]
+  }
+ },
+ "livrea": {
+  "nome": "Grigio di Kure, giugno 1942",
+  "sotto_acqua": "#5C2D25",
+  "fasce": [
+   {
+    "da": -0.6,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.6,
+    "colore": "#565C61"
+   }
+  ],
+  "ponte": "#94754B",
+  "legno": "#B39768",
+  "acciaio": "#55595B",
+  "ascensori": "#7E6C4D",
+  "rosso": "#9C1C22",
+  "bianco": "#D9D6CB"
+ },
+ "punti": {
+  "occhi": [
+   [
+    13.0,
+    26.0,
+    7.5
+   ]
+  ],
+  "fumaiolo": [
+   [
+    15.5,
+    6.0,
+    -2.0
+   ]
+  ],
+  "albero": [
+   [
+    15.0,
+    20.0,
+    15.0
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    10.0,
+    0.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    -60.0,
+    0.0
+   ]
+  ],
+  "bocche": [
+   [
+    -16.5,
+    52,
+    -2.0
+   ],
+   [
+    -16.5,
+    38,
+    -2.0
+   ],
+   [
+    -16.5,
+    -38,
+    -2.0
+   ],
+   [
+    -16.5,
+    -52,
+    -2.0
+   ],
+   [
+    16.5,
+    52,
+    -2.0
+   ],
+   [
+    16.5,
+    38,
+    -2.0
+   ],
+   [
+    16.5,
+    -38,
+    -2.0
+   ],
+   [
+    16.5,
+    -52,
+    -2.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 76000,
+  "isola": 14000,
+  "lontano": 5800
+ },
+ "lontano_unisci": 1.3,
+ "lontano_togli_sotto": 9.0,
+ "lontano_da": 1400,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei giapponese del 1942 fatta con Meshy sull'account e sul Mac di Davide il 13/12/2026 (modello 3D 01a26ec3-1023-7506-b423-ae8a3e6c85c0); originale «nave-multi.glb» nella cartella MODELLI TRAILER W5, 1,84 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure vere, isola specchiata e spostata a dritta e in avanti, tolta la ciminiera che saliva sopra il ponte, ponte rifatto piatto, tre ascensori mobili, riduzione. Il piano del ponte e le pareti dei tre pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: lo scafo è lo stesso della Hiryu con le misure della Soryu; la prua più bassa di un ponte e le piazzole sono diverse.",
+  "La vera Soryu aveva due fumaioli curvi a dritta: il modello ne ha uno.",
+  "L'isola è quella della portaerei di Meshy specchiata: la vera era più piccola. A sinistra resta il rigonfiamento dello scafo che stava sotto l'isola.",
+  "Cannoni, mitragliere e antenne generici.",
+  "Disco rosso su riquadro bianco, strisce e zebratura ricostruiti da descrizioni; il carattere サ non è documentato e non c'è."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB (227,5 m, larga 21,3, pescaggio 7,6, ponte 216,9 x 26 a 12,8 m, isola a dritta, nove cavi)",
+  "ascensori": "https://www.combinedfleet.com/kojinshavolume6.pdf (16x11,5, 12x11,5, 12x11,8; due fumaioli curvi a dritta a poppavia dell'isola); posizioni lungo il ponte [DA VERIFICARE]",
+  "segni": "https://teletype.in/@henryred/kaga-no-hinomaru e Parshall-Tully citati in https://www.tapatalk.com/groups/warships1discussionboards/ijn-carrer-deck-markings-pearl-harbor-through-midw-t27973-s10.html (disco rosso su bianco); misure dei segni [DA VERIFICARE]",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, incerto); tinte esatte [DA VERIFICARE]",
+  "cavi": "posizione [DA VERIFICARE]"
+ },
+ "tinte": [
+  {
+   "centro": [
+    18.2,
+    -5.8,
+    5.0
+   ],
+   "raggi": [
+    3.6,
+    3.0,
+    1.9
+   ],
+   "colore": "#141414"
+  }
+ ]
+}

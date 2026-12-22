@@ -1,10 +1,11 @@
 class_name Battaglia
 extends Partita
 ## La partita vera: mette insieme volo, piloti del computer, armi, danni, bersagli a terra e la storia della missione.
-## Ordine di un passo: comandi del giocatore → compiti e piloti (intenti) → aerei → bombe → proiettili → chi spara → contraerea →
-## danni e urti → eventi → storia della missione. Le missioni sono dati (dati/campagna/missioni/); senza missione è volo libero.
+## Ordine di un passo: comandi del giocatore → compiti e piloti (intenti) → navi → aerei → bombe e siluri → proiettili → chi spara →
+## contraerea → danni e urti → eventi → storia della missione. Le missioni sono dati (dati/campagna/missioni/); senza missione è volo libero.
 
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
+const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
@@ -17,7 +18,9 @@ const ESPERIENZA: Dictionary[String, int] = {
 var gruppi: Dictionary[StringName, GruppoMissione] = {}
 var elenco: Array[GruppoMissione] = []        ## gli stessi, nell'ordine del file
 var installazioni: Dictionary[StringName, Installazione] = {}
+var per_nave: Dictionary[StringName, Nave] = {}   ## le navi con il loro nome nella missione; in `navi` stanno nell'ordine del file
 var batterie: Array[Batteria] = []
+var mare_mosso: float = 1.0                   ## 1 = calmo: quanto ballano le navi
 var ordigni: Array[Ordigno] = []
 var storia: MotoreMissione = MotoreMissione.new()
 var caso: Caso = Caso.new()
@@ -42,6 +45,7 @@ var _richiamato: float = -100.0
 var _max_assalitori: int = 2
 var _carichi: Dictionary[int, Array] = {}     ## id → bombe ancora appese
 var _sgancio_prima: bool = false
+var _ordini_dati: int = 0             ## quante risposte alla radio: servono ad alternare le due frasi
 var _lancio: Dictionary[int, int] = {}        ## id → passo in cui si aprirà il paracadute
 var _fumo_detto: Dictionary[int, int] = {}
 
@@ -77,12 +81,16 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	match volo.get("profilo", "arcade"):
 		"realistica": volo_fisico = AiutiVolo.realistica()
 		"personalizzata": volo_fisico = AiutiVolo.personalizzata(volo.get("aiuti", {}))
-	storia.dati = _dati
 	_punti = _dati.get("punti", {})
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	var v: Array = (_dati["ambiente"] as Dictionary).get("vento", [0, 0, 0])
 	mondo.vento = Campagna.punto(v)
 	mondo.sole = _sole(_dati["ambiente"])
+	mondo.livello = (_dati["ambiente"] as Dictionary).get("livello", 0.0)
+	if v[0] != 0 or v[2] != 0:
+		mondo.vento_nuvole = Vector2(v[0], v[2])
+	mare_mosso = 1.0 + 1.2 * mondo.livello
+	storia.prepara(_dati, mondo)
 	sit.mondo = mondo
 	sit.aerei = aerei
 	_max_assalitori = int((_dati.get("regole", {}) as Dictionary).get("attaccanti_sul_giocatore_max", 2))
@@ -93,6 +101,8 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	_metti_giocatore(_dati["giocatore"])
 	for g: Dictionary in _dati["gruppi"]:
 		_metti_gruppo(g)
+	for x: Dictionary in _dati.get("navi", []):
+		_metti_nave(x)
 	for x: Dictionary in _dati.get("bersagli", []):
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
@@ -116,6 +126,7 @@ func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso:
 	a.tipo = tipo_aereo
 	a.squadra = squadra_aereo
 	a.metti(p, verso, velocita)
+	a.secondi_carrello = SchedeVolo.scheda(tipo_aereo).carrello_s
 	Danni.prepara(a, sagome, armi)
 	_per_id[a.id] = a
 	_gruppo_di[a.id] = di
@@ -164,6 +175,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	g.nome = StringName(d["id"])
 	g.squadra = _parte(d["parte"])
 	g.ruolo = StringName(d["ruolo"])
+	g.obbedisce = d.get("obbedisce", true)
 	g.inizio = Campagna.partenza(_dati, g.nome)
 	var rotta: Vector3 = Campagna.verso(Campagna.rotta(_dati, g.nome))
 	g.velocita = d.get("velocita", (_dati["giocatore"] as Dictionary)["velocita"])
@@ -187,6 +199,8 @@ func _metti_gruppo(d: Dictionary) -> void:
 		g.membri.append(a)
 		g.sq.aggiungi(a)
 	g.sq.vel_min = VoloLontano.scheda(StringName(d["tipo"]))[5]
+	if g.velocita < g.sq.vel_min * 1.15:            # si è appena staccato da terra: poi prende la sua velocità
+		g.velocita = VoloLontano.vel_crociera(StringName(d["tipo"]))
 	g.sq.vel_max = VoloLontano.vel_massima(StringName(d["tipo"]))
 	g.sq.vel_crociera = g.velocita
 	g.sq.disponi(StringName(d["formazione"]), true)
@@ -233,6 +247,28 @@ func _metti_installazione(d: Dictionary) -> void:
 		x.colpi = x.bombe_per_cadere
 
 
+func _metti_nave(d: Dictionary) -> void:
+	var n: Nave = Nave.new()
+	n.id = _prossimo_id
+	_prossimo_id += 1
+	n.nome = StringName(d["id"])
+	n.tipo = StringName(d["tipo"])
+	n.classe = StringName(d["classe"])
+	n.squadra = _parte(d["parte"])
+	n.pos = Campagna.punto(d["pos"])
+	n.rotta = Navigazione._giro(float(d["rotta"]) * Numeri.GRADI)
+	n.rotta_ordinata = n.rotta
+	n.rotta_voluta = n.rotta
+	n.nodi = d["nodi"]
+	n.nodi_ordinati = n.nodi
+	n.resiste = int(d.get("resiste", 0))
+	n.compito = d["compito"]
+	Navigazione.posa(n, 0.0, mare_mosso)
+	_gruppo_di[n.id] = n.nome
+	navi.append(n)
+	per_nave[n.nome] = n
+
+
 func _metti_batteria(d: Dictionary) -> void:
 	var x: Batteria = Batteria.new()
 	x.nome = StringName(d["id"])
@@ -241,8 +277,18 @@ func _metti_batteria(d: Dictionary) -> void:
 	x.portata = d["portata_m"]
 	x.efficacia = d["efficacia"]
 	x.a_tutti = d.get("spara_a_tutti", false)
-	_a_terra(x, d)
 	batterie.append(x)
+	if not d.has("nave"):
+		_a_terra(x, d)
+		return
+	# a bordo: si muove con la nave e non ha un modello suo, i cannoni sono già in quello della nave
+	x.id = _prossimo_id
+	_prossimo_id += 1
+	x.squadra = _parte(d["parte"])
+	x.a_bordo = per_nave[StringName(d["nave"])]
+	x.scarto = Vector3(x.a_bordo.larga() * (0.42 if x.id % 2 == 0 else -0.42), x.a_bordo.ponte() + 1.5, x.a_bordo.lunga() * -0.12)
+	x.pos = x.a_bordo.pos + x.a_bordo.assetto * x.scarto
+	_gruppo_di[x.id] = x.a_bordo.nome
 
 
 # ---- un passo ----
@@ -257,11 +303,14 @@ func passo(c: ComandiVolo) -> void:
 		_turni()
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
+	for n: Nave in navi:
+		Navigazione.passo(self, n, DT)
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
+			a.muovi_carrello(DT)
 	_bombe()
-	colpi.passo(DT, aerei, mondo, _ev, caso)
+	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
 	for a: Aereo in aerei:
 		if a.vivo:
 			armi.spara(a, colpi, _ev, DT, caso)
@@ -270,7 +319,10 @@ func passo(c: ComandiVolo) -> void:
 		x.passo(DT, self)
 	_danni()
 	_traduci()
+	var gia: int = eventi.size()
 	storia.passo(self)
+	for i: int in range(gia, eventi.size()):          # anche ciò che la storia fa succedere (bombe di «colpisci») conta per le sue condizioni
+		storia.ascolta(eventi[i], self)
 	_togli_relitti()
 
 
@@ -288,11 +340,14 @@ func _comandi(c: ComandiVolo) -> void:
 	m.freno = c.freno
 	m.freni_picchiata = c.freni_picchiata
 	m.flap = c.flap
+	m.carrello = c.carrello
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0:
-		_molla(giocatore, &"giocatore", null, giocatore.vel)
+		_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
+	if c.ordine > 0:
+		_ordina(c.ordine as Ordini.Ordine)
 	for g: Armi.Gruppo in (giocatore.danni as Danni).armamento.gruppi:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0
@@ -303,6 +358,46 @@ func _comandi(c: ComandiVolo) -> void:
 		var e: Evento = evento(Evento.Tipo.RADIO, giocatore.pos)
 		e.nome = _richiamo
 		e.forza = 2.0
+
+
+## l'ordine ai gregari e la risposta alla radio: risponde il più vicino, con due frasi a turno. Se non sente nessuno se ne accorge il pilota
+func _ordina(o: Ordini.Ordine) -> void:
+	var chi: Array[GruppoMissione] = Ordini.gregari(self)
+	var e: Evento = evento(Evento.Tipo.ORDINE, giocatore.pos, giocatore.id)
+	e.nome = Ordini.NOMI[o]
+	var frase: String = "nessuno_risponde"
+	var parla: Aereo = giocatore
+	if not chi.is_empty():
+		if not Ordini.dai(self, o):
+			return                       # hanno sentito, ma non c'è niente da attaccare
+		frase = "ordine_%d" % o
+		parla = Ordini.vicino(self, chi)
+	_ordini_dati += 1
+	e = evento(Evento.Tipo.RADIO, parla.pos, parla.id)
+	e.nome = StringName("comune.radio." + frase + ("" if _ordini_dati % 2 == 1 else "_b"))
+
+
+## la bomba del giocatore: se cadrebbe vicino a una nave o a un bersaglio nemico la si porta un poco verso di lui, come per i compagni.
+## Un siluro no: quello va dove punta l'aereo
+func _aiuta_la_bomba() -> Vector3:
+	var v: Vector3 = giocatore.vel
+	if Ordigno.SILURI.has(StringName(_carichi[giocatore.id][0])):
+		return v
+	var meglio: float = 80.0
+	var dove: Vector3 = Vector3(INF, 0.0, 0.0)
+	var possibili: Array[Mezzo] = []
+	possibili.append_array(navi)
+	possibili.append_array(installazioni.values())
+	for m: Mezzo in possibili:
+		if m.squadra == giocatore.squadra or not m.vivo:
+			continue
+		var t: float = Ordigno.tempo_di_caduta(giocatore.pos.y - m.pos.y, v.y)
+		var li: Vector3 = m.pos + m.vel * t
+		var manca: float = Compiti.piano(giocatore.pos + v * t, li)
+		if manca < meglio:
+			meglio = manca
+			dove = li
+	return Ordigno.mira(giocatore.pos, v, dove, AIUTO_BOMBA[difficolta]) if is_finite(dove.x) else v
 
 
 ## chi può attaccare il giocatore in questo momento: solo i più vicini, tanti quanti dice la missione. Gli altri cercano altro
@@ -337,6 +432,7 @@ func _danni() -> void:
 		if not a.vivo and d.presente() and not (a.modello is VoloCaduta):
 			a.modello = VoloCaduta.new()
 	Danni.collisioni(aerei, DT, _ev)
+	_contro_le_navi()
 	for id: int in _lancio.keys():
 		if passo_n >= _lancio[id]:
 			_lancio.erase(id)
@@ -363,8 +459,19 @@ func sgancia(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, punto: Vecto
 		return
 	var r: float = errore * sqrt(caso.numero())
 	var ang: float = caso.tra(-Numeri.PIG, Numeri.PIG)
-	var dove: Vector3 = punto + Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * r
-	_molla(a, gruppo, bersaglio_scelto, Ordigno.mira(a.pos, a.vel, dove, corregge))
+	# l'errore si aggiunge dopo la correzione: dentro, chi doveva sbagliare di 900 metri finiva comunque sulla nave
+	var sbaglia: Vector3 = Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * r / maxf(Ordigno.tempo_di_caduta(a.pos.y - punto.y, a.vel.y), 0.1)
+	_molla(a, gruppo, bersaglio_scelto, Ordigno.mira(a.pos, a.vel, punto, corregge) + sbaglia)
+
+
+## un siluro parte dove punta l'aereo, con l'errore di chi mira (rad, al massimo)
+func lancia_siluro(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, errore: float) -> void:
+	if a.carico_rimasto <= 0:
+		return
+	var e: float = caso.tra(-errore, errore)
+	var c: float = Numeri.coseno(e)
+	var s: float = Numeri.sen(e)
+	_molla(a, gruppo, bersaglio_scelto, Vector3(a.vel.x * c - a.vel.z * s, a.vel.y, a.vel.x * s + a.vel.z * c))
 
 
 func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -> void:
@@ -377,13 +484,15 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	o.padrone = a.id
 	o.gruppo = gruppo
 	o.mirato = bersaglio_scelto
+	# nel 1942 i siluri americani scoppiavano di rado: la missione dice quando nemmeno uno buono lo fa
+	o.guasto = o.siluro() and o.squadra == Mezzo.USA and (_dati.get("regole", {}) as Dictionary).get("siluri_difettosi", false)
 	o.pos = a.pos - a.sopra() * 1.6
 	o.assetto = a.assetto
 	o.vel = v
 	ordigni.append(o)
 	altri.append(o)
 	var e: Evento = evento(Evento.Tipo.SGANCIO, o.pos, a.id)
-	e.nome = &"bomba"
+	e.nome = &"siluro" if o.siluro() else &"bomba"
 	e.vel = v
 	e.forza = o.scala()
 
@@ -392,24 +501,101 @@ func _bombe() -> void:
 	var i: int = 0
 	while i < ordigni.size():
 		var o: Ordigno = ordigni[i]
-		o.cade(DT)
-		var suolo: float = mondo.quota_suolo(o.pos.x, o.pos.z)
-		if o.pos.y > suolo:
+		if (_in_acqua(o) if o.in_acqua else _in_aria(o)):
 			i += 1
 			continue
-		o.pos.y = suolo
 		o.vivo = false
 		ordigni.remove_at(i)
 		altri.erase(o)
-		var e: Evento = evento(Evento.Tipo.SCOPPIO_BOMBA, o.pos, -1, o.padrone)
-		e.nome = &"mare" if suolo <= 0.3 else &"terra"
-		e.forza = o.scala()
-		e.verso = Vector3.UP
-		for x: Installazione in installazioni.values():
-			if Compiti.piano(x.pos, o.pos) <= x.raggio:
-				e.chi = x.id
-				if x.colpita():
-					_cade(x, o.padrone)
+
+
+## un passo di caduta. Falso quando la bomba è finita
+func _in_aria(o: Ordigno) -> bool:
+	var prima: Vector3 = o.pos
+	o.cade(DT)
+	for n: Nave in navi:
+		if n.allagamento > 0.8 or prima.y > n.pos.y + n.alta() + 60.0:
+			continue
+		# dall'alto conta la pianta della nave alla quota del ponte; di lato, a volo basso, la fiancata
+		var t: float = n.taglia(prima, o.pos)
+		if t < 0.0 or not n.sulla_pianta(n.dentro(prima.lerp(o.pos, t)), 1.0):
+			continue
+		o.pos = prima.lerp(o.pos, t)
+		if o.siluro():
+			_scoppio(o, &"nave", 0.0).chi = n.id        # un siluro caduto sul ponte non scoppia
+		else:
+			_scoppio(o, &"nave", o.scala()).chi = n.id
+			_nave_presa(n, 1, o.pos, o.padrone)
+		return false
+	var suolo: float = mondo.quota_suolo(o.pos.x, o.pos.z)
+	if o.pos.y > suolo:
+		return true
+	o.pos.y = suolo
+	if o.siluro():
+		if suolo <= 0.3 and o.entra_in_acqua():
+			evento(Evento.Tipo.SILURO_IN_ACQUA, Vector3(o.pos.x, 0.0, o.pos.z), o.id, o.padrone).vel = o.vel
+			return true
+		_scoppio(o, &"mare" if suolo <= 0.3 else &"terra", 0.0)
+		return false
+	var e: Evento = _scoppio(o, &"mare" if suolo <= 0.3 else &"terra", o.scala())
+	for x: Installazione in installazioni.values():
+		if Compiti.piano(x.pos, o.pos) <= x.raggio:
+			e.chi = x.id
+			if x.colpita():
+				_cade(x, o.padrone)
+	return false
+
+
+## un passo di corsa in acqua. Un siluro che non prende niente affonda in silenzio: SCOPPIO_BOMBA con forza 0
+func _in_acqua(o: Ordigno) -> bool:
+	var corre: bool = o.corre(DT)
+	for n: Nave in navi:
+		if n.allagamento > 0.4 or not n.sulla_pianta(n.dentro(o.pos)):
+			continue
+		var scoppia: bool = not o.guasto and o.corsa > Ordigno.ARMA
+		var e: Evento = evento(Evento.Tipo.SILURO_A_SEGNO, Vector3(o.pos.x, 0.0, o.pos.z), n.id, o.padrone)
+		e.verso = -o.vel.normalized()
+		e.forza = 1.0 if scoppia else 0.0
+		if scoppia:
+			_nave_presa(n, 3, o.pos, o.padrone)             # vale quanto tre bombe [scelta di gioco]
+		return false
+	if corre and mondo.quota_suolo(o.pos.x, o.pos.z) <= 0.3:
+		return true
+	o.pos.y = 0.0
+	_scoppio(o, &"mare", 0.0)
+	return false
+
+
+func _scoppio(o: Ordigno, dove: StringName, forza: float) -> Evento:
+	var e: Evento = evento(Evento.Tipo.SCOPPIO_BOMBA, o.pos, -1, o.padrone)
+	e.nome = dove
+	e.forza = forza
+	e.verso = Vector3.UP
+	return e
+
+
+## una nave ha preso `quante` bombe in un punto: colpita, in fiamme, forse affonda
+func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
+	var giu: bool = n.colpita(quante, passo_n)
+	evento(Evento.Tipo.NAVE_COLPITA, dove, n.id, chi).forza = n.integrita
+	var e: Evento = evento(Evento.Tipo.INCENDIO, dove, n.id, chi)
+	e.nome = &"ponte"
+	e.forza = clampf(0.35 + 0.65 * (1.0 - n.integrita), 0.0, 1.0)
+	if giu:
+		evento(Evento.Tipo.NAVE_AFFONDA, n.pos, n.id, chi).nome = n.affonda_come
+
+
+## chi finisce contro una nave esplode lì
+func _contro_le_navi() -> void:
+	if navi.is_empty():
+		return
+	for a: Aereo in aerei:
+		if a.pos.y > 60.0 or not (a.danni as Danni).presente():
+			continue
+		for n: Nave in navi:
+			if n.taglia(a.pos - a.vel * DT, a.pos) >= 0.0:
+				(a.danni as Danni).esplodi(a, _ev)
+				break
 
 
 func _cade(x: Installazione, chi: int) -> void:
@@ -417,6 +603,13 @@ func _cade(x: Installazione, chi: int) -> void:
 	e.nome = x.tipo
 	e.forza = 3.0
 	_brucia(x)
+
+
+## una pallottola nel terreno: se lì c'è qualcosa che si può mitragliare, conta
+func _mitragliata(dove: Vector3, da: int) -> void:
+	for x: Installazione in installazioni.values():
+		if x.raffiche_per_cadere > 0 and x.vivo and Compiti.piano(x.pos, dove) <= x.raggio and x.mitragliata(da, passo_n):
+			_cade(x, da)
 
 
 func _brucia(x: Installazione) -> void:
@@ -499,6 +692,8 @@ func _traduci() -> void:
 				else:
 					e = evento(Evento.Tipo.COLPO_MARE if mare else Evento.Tipo.COLPO_TERRA, _ev.posizione[k], -1, da)
 					e.forza = 12.7
+					if not mare and da >= 0:
+						_mitragliata(_ev.posizione[k], da)
 			Eventi.Tipo.GRIPPAGGIO:
 				e = evento(Evento.Tipo.MOTORE_FERMO, _ev.posizione[k], chi)
 			Eventi.Tipo.COLLISIONE:
@@ -511,6 +706,10 @@ func _traduci() -> void:
 		e.verso = _ev.direzione[k]
 		e.vel = _ev.velocita[k]
 	_ev.svuota()
+	for i: int in colpi.nave_quale.size():
+		var e: Evento = evento(Evento.Tipo.COLPO_NAVE, colpi.nave_dove[i], navi[colpi.nave_quale[i]].id, colpi.nave_da[i])
+		e.verso = colpi.nave_verso[i]
+		e.forza = 12.7
 	for e: Evento in eventi:
 		storia.ascolta(e, self)
 
@@ -538,6 +737,10 @@ func _e_caduto(id: int, da: int) -> void:
 
 func aereo_di(id: int) -> Aereo:
 	return _per_id.get(id)
+
+
+func gregari_in_ascolto() -> int:
+	return Ordini.gregari(self).size()
 
 
 ## il gruppo (o il bersaglio) a cui appartiene un id; «» se nessuno
@@ -572,11 +775,20 @@ func nemici_di(squadra: int) -> Array[Aereo]:
 func mezzi_di(nome: StringName) -> Array[Mezzo]:
 	var t: Array[Mezzo] = []
 	t.append_array(in_scena(nome))
+	if per_nave.has(nome) and in_piedi(nome):
+		t.append(per_nave[nome])
 	return t
 
 
+## una nave o una cosa a terra
 func bersaglio(nome: StringName) -> Mezzo:
-	return installazioni.get(nome)
+	return per_nave[nome] if per_nave.has(nome) else installazioni.get(nome)
+
+
+## dove sarà un bersaglio fra tanti secondi: una nave si muove
+func anticipo(nome: StringName, secondi_dopo: float) -> Vector3:
+	var p: Vector3 = luogo(nome)
+	return p + per_nave[nome].vel * secondi_dopo if per_nave.has(nome) else p
 
 
 ## dov'è un gruppo, un punto o un bersaglio. (INF, 0, 0) se non c'è più
@@ -586,8 +798,13 @@ func luogo(nome: StringName) -> Vector3:
 		return a.pos if a != null else Vector3(INF, 0.0, 0.0)
 	if installazioni.has(nome):
 		return installazioni[nome].pos
+	if per_nave.has(nome):
+		var n: Nave = per_nave[nome]
+		return Vector3(n.pos.x, n.ponte() * 0.5, n.pos.z) if n.vivo else Vector3(INF, 0.0, 0.0)
 	if _punti.has(String(nome)):
 		return Campagna.punto(_punti[String(nome)])
+	if nome == &"partenza":
+		return inizio_giocatore
 	push_error("luogo sconosciuto: " + nome)
 	return Vector3(INF, 0.0, 0.0)
 
@@ -614,10 +831,14 @@ func _posti(nome: StringName) -> Array[Vector3]:
 
 
 func vivi(gruppo: StringName) -> int:
+	if per_nave.has(gruppo):
+		return int(in_piedi(gruppo))
 	return (gruppi[gruppo] as GruppoMissione).vivi()
 
 
 func attivi(gruppo: StringName) -> int:
+	if per_nave.has(gruppo):
+		return int(in_piedi(gruppo))
 	return (gruppi[gruppo] as GruppoMissione).attivi()
 
 
@@ -626,6 +847,8 @@ func abbattuti(gruppo: StringName, da: StringName) -> int:
 
 
 func salute(chi: StringName) -> float:
+	if per_nave.has(chi):
+		return per_nave[chi].integrita
 	return (gruppi[chi] as GruppoMissione).salute()
 
 
@@ -638,10 +861,13 @@ func ordigni_di(gruppo: StringName) -> int:
 
 
 func in_piedi(nome: StringName) -> bool:
-	return installazioni[nome].vivo
+	return not per_nave[nome].affonda if per_nave.has(nome) else installazioni[nome].vivo
 
 
 func ordina(gruppo: StringName, compito: Dictionary) -> void:
+	if per_nave.has(gruppo):
+		per_nave[gruppo].compito = compito
+		return
 	(gruppi[gruppo] as GruppoMissione).assegna(compito, passo_n)
 
 
@@ -689,6 +915,13 @@ func abbatti(gruppo: StringName, quanti: int, paracadute: bool) -> void:
 
 ## una bomba a segno messa dalla storia
 func colpisci(nome: StringName, da: int) -> void:
+	if per_nave.has(nome):
+		var n: Nave = per_nave[nome]
+		var dove: Vector3 = n.pos + n.assetto * Vector3(n.larga() * caso.tra(-0.3, 0.3), n.ponte(), n.lunga() * caso.tra(-0.35, 0.35))
+		var b: Evento = evento(Evento.Tipo.SCOPPIO_BOMBA, dove, n.id, da)
+		b.nome = &"nave"
+		_nave_presa(n, 1, dove, da)
+		return
 	var x: Installazione = installazioni.get(nome)
 	if x == null:
 		return

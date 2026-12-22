@@ -10,7 +10,7 @@ ricetta["risana"]  (metri, sistema del gioco dopo «posa», cioè muso a -z, ape
   posa       {"muso": "+x", "apertura": 15.52}
   saldatura  distanza sotto cui due vertici sono lo stesso
   pezzi      nome → scatola [[x0,x1],[y0,y1],[z0,z1]]: ogni pezzo staccato prende il nome della prima scatola che lo contiene;
-             "via": true lo toglie. Chi non sta in nessuna scatola si chiama «cellula»
+             "via": true lo toglie; "specchia": true butta i pezzi di sinistra e rifà la sinistra uguale alla destra. Chi non sta in nessuna scatola si chiama «cellula»
   morbido    {"giri": 2, "spigolo": 40}: suddivisioni, e angolo oltre il quale uno spigolo resta vivo
   vernici    nome del pezzo → {"tinta", "ruvido", "metallo"}
   linee      elenco di {"asse": "x|y|z|corda", "linee": […], "dove", "pezzo"}: giunti fra le lamiere
@@ -74,14 +74,14 @@ def separa(o, r):
     pezzi = []
     for g in isole(bm):
         p = np.array([(v.co.x, v.co.z, -v.co.y) for v in g])
-        nome, via = 'cellula', False
+        nome, via, doppio = 'cellula', False, False
         for k, d in r['pezzi'].items():
             s = np.array(d['scatola'], float)
             if np.all(p.min(0) >= s[:, 0]) and np.all(p.max(0) <= s[:, 1]):
-                nome, via = k, d.get('via', False)
+                nome, via, doppio = k, d.get('via', False), d.get('specchia', False)
                 break
         facce = {f for v in g for f in v.link_faces}
-        if via or len(facce) < 4:
+        if via or len(facce) < 4 or doppio and p[:, 0].mean() < 0:
             continue
         nuovo = bmesh.new()
         mappa = {v: nuovo.verts.new(v.co) for v in g}
@@ -98,6 +98,12 @@ def separa(o, r):
         n = bpy.data.objects.new(nome, me)
         bpy.context.scene.collection.objects.link(n)
         pezzi.append((nome, n))
+        if doppio:
+            m = bpy.data.objects.new(nome, me.copy())
+            m.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+            m.data.flip_normals()
+            bpy.context.scene.collection.objects.link(m)
+            pezzi.append((nome, m))
     bm.free()
     return pezzi
 
@@ -170,10 +176,17 @@ def unisci(pezzi):
     bm = bmesh.new()
     bm.from_mesh(tutto.data)
     bmesh.ops.triangulate(bm, faces=bm.faces)
-    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    aperti = sum(not e.is_manifold for e in bm.edges)
-    bm.to_mesh(tutto.data)
+    # dove due pezzi si incrociano restano schegge lunghe e sottili: via le più grosse che si possono togliere tenendo chiuso il solido
+    for d in (1e-3, 5e-4, 2e-4, 1e-4, 1e-5):
+        q = bm.copy()
+        bmesh.ops.dissolve_degenerate(q, edges=q.edges, dist=d)
+        bmesh.ops.triangulate(q, faces=q.faces)
+        aperti = sum(not e.is_manifold for e in q.edges)
+        if not aperti:
+            q.to_mesh(tutto.data)
+            B.di('schegge tolte fino a', d)
+            break
+        q.free()
     bm.free()
     tutto.name = 'Risanato'
     B.di('unito:', len(tutto.data.polygons), 'triangoli, spigoli aperti', aperti)
@@ -181,11 +194,6 @@ def unisci(pezzi):
 
 
 # ------------------------------------------------------------------ texture
-
-def linea(d, mezza, px):
-    """copertura 0..1 di una riga larga 2·mezza alla distanza d, anche se è più sottile di un punto"""
-    return np.clip((mezza - np.abs(d)) / px + .5, 0, 1) * min(1, 2 * mezza / px + .35)
-
 
 def dipingi(o, nomi, r, lato):
     ids = o.data.attributes.new('pezzo', 'FLOAT_COLOR', 'CORNER')
@@ -206,31 +214,9 @@ def dipingi(o, nomi, r, lato):
     B.di(f'texture: {px * 1000:.1f} mm per punto')
     col = np.broadcast_to(B.srgb(BASE), (lato, lato, 3)).copy()
     ruv, met = np.full((lato, lato), .55, np.float32), np.zeros((lato, lato), np.float32)
-    alto, riga, chiodi = (np.zeros((lato, lato), np.float32) for _ in range(3))
-    tono = np.ones((lato, lato), np.float32)
+    alto = np.zeros((lato, lato), np.float32)
     ax = np.abs(p[..., 0])
-    C = r.get('corda')
-    corda = None
-    if C:
-        da, a = np.interp(ax, C['x'], C['davanti']), np.interp(ax, C['x'], C['dietro'])
-        corda = (p[..., 2] - da) / (a - da)
-    for i, g in enumerate(r.get('linee', [])):
-        w = L._dove({**g.get('dove', {}), 'sfuma': .004}, p, n)
-        if 'pezzo' in g:
-            w = w * np.isin(quale, [nomi.index(x) for x in g['pezzo']])
-        asse = g['asse']
-        v = corda * (a - da) if asse == 'corda' else ax if asse == 'x' else p[..., 'xyz'.index(asse)]
-        lungo = p[..., 2] if asse == 'x' else ax if asse == 'corda' else (p[..., 1] + ax if asse == 'z' else p[..., 2])
-        cella = np.zeros((lato, lato), np.float32)
-        for u in g['linee']:
-            t = u * (a - da) if asse == 'corda' else u
-            d = v - t
-            cella += d > 0
-            l = linea(d, .0025, px) * w
-            riga = np.maximum(riga, l)
-            for s in (-.016, .016):                               # chiodi ai due lati del giunto, uno ogni 4 centimetri
-                chiodi = np.maximum(chiodi, linea(d - s, .003, px) * (np.abs((lungo / .04) % 1 - .5) < .22) * w)
-        tono *= 1 + (((np.sin(cella * 12.9898 + i * 78.233) * 43758.5453) % 1) - .5) * .07 * w
+    riga, chiodi, _, tono = L.giunti(p, n, px, r.get('linee', []), r.get('corda'), quale, nomi)
     alto -= riga * .0012 - chiodi * .0005
     # sporco che corre all'indietro, macchie larghe, giunti più scuri
     corre = B.rumore(p, [.05, .05, .9], 3) * .6 + B.rumore(p, [.018, .018, .4], 4) * .4
@@ -267,9 +253,9 @@ def dipingi(o, nomi, r, lato):
         for asse, val in V['montanti'].items():
             for u in val:
                 d = (ax if asse == 'x' else p[..., 'xyz'.index(asse)]) - u
-                telaio = np.maximum(telaio, linea(d, V['mezza'], px))
+                telaio = np.maximum(telaio, L.linea(d, V['mezza'], px))
         dav = p[..., 1] - np.interp(p[..., 2], V['davanzale']['z'], V['davanzale']['y'])
-        telaio = np.maximum(telaio, linea(dav, V['mezza'], px))
+        telaio = np.maximum(telaio, L.linea(dav, V['mezza'], px))
         w = L.ndimage.gaussian_filter(k.astype(np.float32), .6) * (1 - telaio)
         fondo = B.srgb(V.get('tinta', '#4c5160')) * (.75 + .5 * B.rumore(p, [.3, .25, .5], 11))[..., None]
         col += (fondo - col) * w[..., None]

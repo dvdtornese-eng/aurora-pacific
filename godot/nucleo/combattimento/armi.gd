@@ -5,6 +5,10 @@ extends RefCounted
 
 const CARTELLA: String = "res://dati/armi/"
 const PATH_TIRO: String = "res://dati/volo/tiro.json"
+## i mitraglieri: errore fermo (rad) e secondi di ritardo con cui la canna rincorre chi passa. Numeri di gioco [DA VERIFICARE]
+const MIRA_MITRAGLIERE: float = 0.024
+const RITARDO_MITRAGLIERE: float = 0.32
+const ERRORE_MANO: Array[float] = [1.5, 1.1, 0.85, 0.7]   ## per esperienza dell'equipaggio
 
 
 class Arma:
@@ -53,6 +57,10 @@ class Torretta:
 	var attesa: float = 0.0           ## s prima del prossimo colpo
 	var contatore: int = 0
 	var bersaglio: int = -1
+	var raffica: float = 0.0          ## s di fuoco della raffica in corso
+	var lunga: float = 1.2            ## s: quanto dura questa raffica
+	var errore_x: float = 0.0         ## da che parte sbaglia questa raffica, -1..1
+	var errore_y: float = 0.0
 
 
 class Armamento:
@@ -251,15 +259,49 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 			t.bersaglio = -1
 			t.attesa = 0.1
 			continue
-		t.bersaglio = scelto.id
+		if t.bersaglio != scelto.id:
+			# brandeggia, inquadra, stima l'anticipo
+			t.bersaglio = scelto.id
+			t.raffica = 0.0
+			t.attesa = caso.tra(0.5, 1.1)
+			_nuova_raffica(t, caso)
+			continue
 		var w: Arma = t.arma
+		if t.raffica > t.lunga:
+			t.raffica = 0.0
+			t.attesa = caso.tra(0.7, 1.5)
+			_nuova_raffica(t, caso)
+			continue
+		t.raffica += float(w.veri_per_colpo) * 60.0 / (w.cadenza_vera * float(t.canne))
 		t.attesa += float(w.veri_per_colpo) * 60.0 / (w.cadenza_vera * float(t.canne))
 		t.attesa = maxf(t.attesa, 0.0)
 		t.colpi = maxi(0, t.colpi - w.veri_per_colpo)
 		t.contatore += 1
 		var tiro: Vector3 = versore_di_tiro(origine, scelto.pos, scelto.vel, a.vel, w)
 		var canna: float = 0.0 if t.canne < 2 else (0.22 if (t.contatore & 1) == 1 else -0.22)
+		# chi resta fermo nel mirino viene preso; chi attraversa in velocità costringe a rincorrerlo con la canna
+		var linea: Vector3 = scelto.pos - origine
+		var quanto: float = maxf(linea.length(), 20.0)
+		linea /= quanto
+		var passa: Vector3 = scelto.vel - a.vel
+		var giro: float = (passa - linea * passa.dot(linea)).length() / quanto
+		var errore: float = (MIRA_MITRAGLIERE + giro * RITARDO_MITRAGLIERE) * _mano(a) * (1.0 - 0.5 * t.raffica / t.lunga)
+		var di_lato: Vector3 = tiro.cross(Vector3.UP if absf(tiro.y) < 0.9 else Vector3.RIGHT).normalized()
+		tiro = (tiro + (di_lato * t.errore_x + di_lato.cross(tiro) * t.errore_y) * errore).normalized()
 		_lancia(a, bal, eventi, w, origine + a.destra() * canna, disperdi(tiro, w.dispersione, caso), t.contatore)
+
+
+## una raffica nuova parte con un errore nuovo, che i traccianti poi aiutano a correggere
+static func _nuova_raffica(t: Torretta, caso: Caso) -> void:
+	t.lunga = caso.tra(0.8, 1.8)
+	t.errore_x = caso.tra(-1.0, 1.0)
+	t.errore_y = caso.tra(-1.0, 1.0)
+
+
+## la mano dei mitraglieri di quell'aereo: l'esperienza è quella dell'equipaggio
+static func _mano(a: Aereo) -> float:
+	var p: PilotaIA = a.pilota as PilotaIA
+	return ERRORE_MANO[p.profilo.esperienza] if p != null else 0.85
 
 
 ## il versore che porta un colpo dall'arma (su un aereo che va a va) sul bersaglio t che va a vt

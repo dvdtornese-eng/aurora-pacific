@@ -9,12 +9,14 @@ extends Node3D
 ##   fotogramma(delta: float)             dopo mezzi e regia
 
 const PEZZI_MONDO: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
-const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia"]
+const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia", &"personaggi"]
 
 var profilo: ProfiloGrafico
 var missione: Dictionary = {}        ## i dati della missione, da mettere prima di aggiungere la scena all'albero
 var viste: Dictionary[int, VistaMezzo] = {}
 var pezzi: Dictionary[StringName, Node] = {}
+
+var _scorreva: bool = true           ## se il mondo andava da solo prima della partita
 
 @onready var palcoscenico: Node3D = $Palcoscenico   ## tutto ciò che ha coordinate della simulazione
 @onready var regia: Regia = $Regia
@@ -24,6 +26,7 @@ func _ready() -> void:
 	profilo = Impostazioni.profilo_grafico()
 	regia.viste = viste
 	applica_profilo(get_viewport(), profilo)
+	add_child(Risoluzione.new(profilo))
 	AmbienteMissione.applica(missione)
 	for nome: StringName in PEZZI_MONDO + PEZZI_ALTRI:
 		_monta(nome)
@@ -44,6 +47,7 @@ func _exit_tree() -> void:
 	Sessione.passo_fatto.disconnect(_passo_fatto)
 	Sessione.evento.disconnect(_evento)
 	Sessione.partita_chiusa.disconnect(_svuota)
+	Mondo.scorre = Mondo.scorre or _scorreva
 
 
 func _origine_spostata(_salto: Vector3) -> void:
@@ -51,14 +55,10 @@ func _origine_spostata(_salto: Vector3) -> void:
 
 
 static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
-	vp.scaling_3d_scale = p.scala_3d
 	vp.mesh_lod_threshold = p.mezzi_errore_px
 	vp.msaa_3d = Viewport.MSAA_2X if p.antialias == 2 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
-	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
-	vp.use_taa = p.antialias == 3 and avanti
-	if p.antialias == 4 and avanti:
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+	Risoluzione.metti(vp, p, Risoluzione.tetto(p, vp.get_visible_rect().size if vp is not Window else (vp as Window).size))
 
 
 func _monta(nome: StringName) -> void:
@@ -86,6 +86,9 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
+	_scorreva = Mondo.scorre
+	Mondo.scorre = false
+	_orologio(p, 0.0)
 	if p.giocatore != null:
 		Mondo.metti_origine(p.giocatore.pos)
 	_allinea()
@@ -93,7 +96,13 @@ func _partita_iniziata(p: Partita) -> void:
 		regia.inquadra(viste[p.giocatore.id])
 
 
+## l'ora del mondo è quella della partita: i mezzi si disegnano fra il penultimo e l'ultimo passo, e così anche il resto
+func _orologio(p: Partita, fra_i_passi: float) -> void:
+	Mondo.segna(maxf(p.passo_n - 1.0 + fra_i_passi, 0.0) * Partita.DT)
+
+
 func _svuota() -> void:
+	Mondo.scorre = Mondo.scorre or _scorreva
 	regia.soggetto = null
 	for v: VistaMezzo in viste.values():
 		v.queue_free()
@@ -145,6 +154,7 @@ func _process(delta: float) -> void:
 		if p.giocatore != null:
 			Mondo.segui(p.giocatore.pos)
 		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+		_orologio(p, f)
 		for v: VistaMezzo in viste.values():
 			v.disegna(f, delta)
 		regia.aggiorna(delta)

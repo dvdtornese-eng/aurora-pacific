@@ -1,7 +1,7 @@
 class_name Vestito
 extends RefCounted
 ## Mette i materiali a un modello appena montato. I .glb non contengono immagini: qui si caricano le texture giuste per il dispositivo
-## (piene o a metà misura), così un telefono non apre mai quelle da 4096.
+## (piene o a metà misura), così un telefono non apre mai quelle da 4096. Nel profilo High il colore è pieno, rilievo e materiali a metà.
 ##   <cartella>/<id>[_<materiale>][_<livrea>]_colore.webp · <id>[_<materiale>]_orm.webp · <id>[_<materiale>]_normali.webp
 ## e gli stessi con _telefono alla fine. Il nome del materiale nel .glb dice il file: «vernice» resta senza nome, «lontano» ha solo il
 ## colore, «vetro» non ha immagini. I materiali si tengono in memoria una volta sola: venti Zero uguali usano lo stesso.
@@ -13,23 +13,26 @@ const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
-const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
 const TELEFONO: Array[StringName] = [&"low", &"mobile"]
 
 static var _fatti: Dictionary[String, Material] = {}
 
 
-## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano» (e «Rovina» per gli edifici). livrea vuota = quella di serie
-static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "") -> void:
+## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano» (e «Rovina» per gli edifici). livrea vuota = quella di serie.
+## in_mostra: un mezzo solo guardato da vicino (hangar): sui computer prende tutto a misura piena
+static func metti(radice: Node, scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: String = "", in_mostra: bool = false) -> void:
 	var stacco: float = stacco_di(scheda, profilo)
+	var telefono: bool = profilo.nome in TELEFONO
+	var rilievo_mezzo: bool = telefono or (profilo.mezzi_rilievo_mezzo and not in_mostra)
 	for quale: String in ["Vicino", "Lontano"]:
 		var n: Node = radice.get_node_or_null(quale)
 		if n == null:
 			continue
-		_vesti(n, scheda, livrea, profilo.nome in TELEFONO)
+		_vesti(n, scheda, livrea, telefono, rilievo_mezzo)
 		_distanze(n, 0.0 if quale == "Vicino" else stacco, stacco if quale == "Vicino" else 0.0)
 	if radice.has_node(^"Rovina"):
-		_vesti(radice.get_node(^"Rovina"), scheda, livrea, profilo.nome in TELEFONO)
+		_vesti(radice.get_node(^"Rovina"), scheda, livrea, telefono, rilievo_mezzo)
 	if not profilo.mezzi_ombre_fini:
 		for n: MeshInstance3D in _maglie(radice):
 			if String(n.name).get_slice("_", 0) in PEZZI_FINI:
@@ -45,7 +48,7 @@ static func stacco_di(scheda: SchedaMezzo, profilo: ProfiloGrafico) -> float:
 	return scheda.grezza.get("lontano_da", 0.0) * parte
 
 
-static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool) -> void:
+static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool, rilievo_mezzo: bool) -> void:
 	var base: String = "%s/%s" % [scheda.scena.get_base_dir(), scheda.id]
 	for n: MeshInstance3D in _maglie(radice):
 		for i: int in n.mesh.get_surface_count():
@@ -56,7 +59,7 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
 				var gira: float = scheda.grezza.get("elica_raggio", 0.0) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, gira * MOZZO))
+				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira * MOZZO))
 
 
 ## il disco delle pale in movimento, da mettere sul perno di un'elica. null se la scheda non dice quanto è grande
@@ -92,12 +95,14 @@ static func _maglie(radice: Node) -> Array[MeshInstance3D]:
 	return tutte
 
 
+## Senza margini: con il margine Godot tiene nascosto chi nasce (o ricompare) nella fascia dello scambio, e lì l'aereo non si vedeva affatto,
+## né vicino né lontano, finché non ne usciva
 static func _distanze(radice: Node, da: float, a: float) -> void:
 	for n: MeshInstance3D in _maglie(radice):
 		n.visibility_range_begin = da
 		n.visibility_range_end = a
-		n.visibility_range_begin_margin = da * 0.06
-		n.visibility_range_end_margin = a * 0.06
+		n.visibility_range_begin_margin = 0.0
+		n.visibility_range_end_margin = 0.0
 
 
 static func _vetro() -> Material:
@@ -109,29 +114,31 @@ static func _vetro() -> Material:
 
 
 ## mozzo maggiore di zero = è un'elica: le pale oltre quel raggio possono sparire
-static func _vernice(base: String, livrea: String, telefono: bool, mozzo: float) -> Material:
-	var chiave: String = "%s|%s|%s|%s" % [base, livrea, telefono, mozzo]
+static func _vernice(base: String, livrea: String, telefono: bool, rilievo_mezzo: bool, mozzo: float) -> Material:
+	var chiave: String = "%s|%s|%s|%s|%s" % [base, livrea, telefono, rilievo_mezzo, mozzo]
 	if _fatti.has(chiave):
 		return _fatti[chiave]
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = ELICA if mozzo > 0.0 else VERNICE
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
-	var tinta: String = base + "_" + livrea + "_colore"
-	if livrea == "" or not ResourceLoader.exists(tinta + ".webp"):     # una livrea che questo modello non ha: si vede quella di serie
-		tinta = base + "_colore"
-	if not ResourceLoader.exists(tinta + ".webp"):
-		push_error("manca la texture " + tinta + ".webp")
-	m.set_shader_parameter(&"colore", _immagine(tinta, telefono))
-	m.set_shader_parameter(&"orm", _immagine(base + "_orm", telefono))
-	m.set_shader_parameter(&"normali", _immagine(base + "_normali", telefono))
+	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if livrea != "" else null
+	if tinta == null:                                                  # una livrea che questo modello non ha: si vede quella di serie
+		tinta = _immagine(base + "_colore", telefono)
+	if tinta == null:
+		push_error("manca la texture " + base + "_colore.webp")
+	m.set_shader_parameter(&"colore", tinta)
+	m.set_shader_parameter(&"orm", _immagine(base + "_orm", rilievo_mezzo))
+	m.set_shader_parameter(&"normali", _immagine(base + "_normali", rilievo_mezzo))
 	_fatti[chiave] = m
 	return m
 
 
-## null se non c'è: lo shader ha un suo valore neutro
-static func _immagine(via: String, telefono: bool) -> Texture2D:
-	for f: String in ([via + "_telefono.webp"] if telefono else []) + [via + ".webp"]:
+## prima quella giusta per il dispositivo, poi l'altra: l'app per iPhone porta con sé solo quelle da telefono (147 MB in meno), e le
+## immagini piccole esistono in una misura sola. null se non c'è: lo shader ha un suo valore neutro
+static func _immagine(via: String, a_meta: bool) -> Texture2D:
+	for piccola: bool in [a_meta, not a_meta]:
+		var f: String = via + ("_telefono.webp" if piccola else ".webp")
 		if ResourceLoader.exists(f):
 			return load(f) as Texture2D
 	return null

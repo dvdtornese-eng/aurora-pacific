@@ -1,0 +1,11 @@
+{
+  "risorse": [
+    {"file": "fogli/*_moto.webp", "origine": "Spostamenti fra un fotogramma e l'altro, dallo stesso programma dei fogli (godot-prove/effetti-combattimento/forno)", "licenza": "propria", "senza_compressione": "sono numeri, non colori: i blocchi della compressione farebbero saltare il fumo; pesano 64 KB l'una sul telefono"},
+    {"file": "fogli/*_moto_telefono.webp", "origine": "Copia piccola (strumenti/effetti/fogli_telefono.py)", "licenza": "propria", "senza_compressione": "vedi sopra"},
+    {"file": "fogli/*.webp", "origine": "Fuoco, fumo, acqua e terra simulati e disegnati da programmi nostri con seme fisso (godot-prove/effetti-combattimento/forno); nessuna foto di altri", "licenza": "propria"},
+    {"file": "danni/rumore.png", "origine": "Rumore calcolato da un programma nostro con seme fisso (strumenti/effetti/rumore_3d.gd)", "licenza": "propria", "senza_compressione": "è una tessitura 3D di numeri, 32 punti per lato: 170 KB in memoria; i blocchi farebbero vedere i quadretti sul bordo degli strappi"},
+    {"file": "rottami/maglie/a6m*.res", "origine": "Ritagliata dal nostro Zero di Meshy, mezzi/aerei/a6m (strumenti/effetti/frantuma.gd): stessi triangoli e stesse UV, nessuna forma nuova", "autore": "Davide Tornese, con Meshy", "licenza": "meshy"},
+    {"file": "rottami/maglie/f6f*.res", "origine": "Ritagliata dal nostro Hellcat di Meshy, mezzi/aerei/f6f, allo stesso modo", "autore": "Davide Tornese, con Meshy", "licenza": "meshy"},
+    {"file": "rottami/maglie/b5n*.res", "origine": "https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59 «Nakajima B5N 'Kate' Bomber»", "autore": "abhinab.das000", "licenza": "cc-by-4.0", "modifiche": "Il modello rifinito di mezzi/aerei/b5n tagliato in pezzi (strumenti/effetti/frantuma.gd)."}
+  ]
+}

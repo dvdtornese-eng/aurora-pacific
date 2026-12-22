@@ -4,7 +4,7 @@
 # Il simulatore ci mette circa 4 minuti ad accendersi: lo si accende una volta sola, mentre Xcode compila.
 set -uo pipefail
 LIB="$1"; TIPO="$2"; USCITE="$3"; shift 3
-NOME=AuroraPacific3D; BUNDLE=it.tornil.aurorapacific3d; SCADE="${SCADE:-480}"
+NOME=AuroraPacific3D; BUNDLE=it.tornil.aurorapacific3d; SCADE="${SCADE:-1500}"   # 22/12: tre tappe in piedi e tre di lato vogliono circa 1120 s
 xcodebuild -version
 # il primo modello disponibile del tipo chiesto, sulla versione di iOS più recente
 read -r RUNTIME MODELLO < <(xcrun simctl list -j runtimes | python3 -c '
@@ -51,12 +51,14 @@ prova() {   # PROGETTO
   [ -d "$dati" ] && cp -R "$dati/" "$dove/"
   if [ -f "$dati/finito.txt" ]; then echo "ok     $1 $TIPO: finito in $i s"; rm -f "$dove/finito.txt"; esito=0
   else echo "ERRORE $1 $TIPO: l'app non ha finito il collaudo in $i s"; diagnosi "$console" "$dati" "$dove"; esito=1; fi
+  xcrun simctl spawn "$UDID" log show --info --last "$((i / 60 + 1))m" --style compact --predicate "process == \"$NOME\" AND eventMessage CONTAINS \"COLLAUDO\"" 2>/dev/null | sed -n 's/^.* \([0-9:]*\)\.[0-9]* .*\(COLLAUDO.*\)/       \1 \2/p' | sort -u | head -40   # dove va il tempo
   xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null; xcrun simctl uninstall "$UDID" "$BUNDLE"
   return $esito
 }
 
 TUTTO=0; ACCESO=""
 for pacco in "$@"; do
+  [ "$pacco" = "$1" ] || [ $TUTTO = 1 ] || break      # i pacchi dopo il primo dicono di chi è la colpa: si provano solo se il primo è rosso
   aperto=""; case "$pacco" in *.tar.gz) tar -xzf "$pacco" -C "$(dirname "$pacco")"; pacco="${pacco%.tar.gz}"; aperto=si;; esac
   pacco="$(cd "$pacco" && pwd)"; progetto="$(basename "$pacco" -ios)"
   compila "$pacco" || { TUTTO=1; continue; }

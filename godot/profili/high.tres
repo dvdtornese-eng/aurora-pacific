@@ -6,6 +6,8 @@
 script = ExtResource("1")
 nome = &"high"
 scala_3d = 1.0
+scala_minima = 0.5
+pixel_3d_max = 3200000
 fps_obiettivo = 60
 antialias = 3
 renderer = &"forward_plus"
@@ -26,3 +28,4 @@ particelle_max = 6000
 luci_lampo_max = 6
 mezzi_dettaglio = 0.7
 mezzi_ombre_fini = true
+mezzi_rilievo_mezzo = true

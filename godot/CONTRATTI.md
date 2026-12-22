@@ -30,6 +30,9 @@ a ogni fotogramma     Mondo.segui → VistaMezzo.disegna (morbido fra due passi)
 
 - **La simulazione comanda, la scena guarda.** `nucleo/` non conosce nodi, camera, suoni. La scena legge `Sessione.partita` e riceve `Evento`; non scrive mai nello stato.
 - **Stesso seme e stessi comandi = stessa partita**, su ogni dispositivo. Per questo nel nucleo si usano solo `Numeri` e `Caso`. Chi cambia l'esito di una partita alza `Partita.VERSIONE_REGOLE`.
+- **L'orologio del mondo è quello della partita.** In volo `ScenaVolo` mette `Mondo.tempo` a ogni fotogramma: onde, nuvole e fumi si fermano, rallentano e riprendono con la simulazione. Fuori dal volo il mondo va da solo.
+- **Riprendere da metà.** `Partita.istantanea()` copia tutto lo stato (`nucleo/copia.gd`): un campo tipizzato è stato e si copia, un `Dictionary` o `Array` senza tipo sono dati di file e si condividono. Ogni classe del nucleo si deve poter creare senza argomenti.
+- Trappola: una `const` di tipo `Dictionary[StringName, PackedFloat32Array]` non viene convertita e la funzione che la legge si ferma senza dire niente. Per le costanti si usa `Dictionary[StringName, Array]`.
 - Rallentatore: `Engine.time_scale`. Pausa: `get_tree().paused`; l'interfaccia ha `process_mode = ALWAYS`.
 
 ## 4. L'origine mobile
@@ -100,6 +103,17 @@ Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
 
 L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia.
 
+Bombe, siluri e navi:
+
+| Evento | Quando | Che cosa sapere |
+|---|---|---|
+| `SGANCIO` | si stacca il carico | `nome` = `bomba` o `siluro`, `forza` = scala dello scoppio (1 = 227 kg) |
+| `SILURO_IN_ACQUA` | corre a 3 m di profondità | `chi` = id del siluro, che sta in `Partita.altri` |
+| `SCOPPIO_BOMBA` | tocca mare, terra o nave (`nome`) | `forza` 0 = siluro rotto entrando in acqua: uno spruzzo, nessuno scoppio |
+| `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
+| `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
+| `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |
+
 ## 9. Dati
 
 - Tutto JSON in `dati/`, letto all'avvio da classi tipizzate. Accanto a ogni numero storico c'è la fonte, oppure `[DA VERIFICARE]`.
@@ -115,6 +129,7 @@ L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e 
 
 ## 11. Camera e filmati
 
+- Durante un filmato gli strumenti a schermo non ci sono. Se il filmato tiene fermi i comandi, un tocco lo salta (non prima di 0,6 s, così il tocco del menu non vale); nella ripresa di un abbattimento il tocco la salta e vale anche come comando.
 - Su Forward+ le nuvole usano `Camera3D.compositor`: chi vuole un altro effetto di compositing lo **aggiunge** all'elenco che c'è già, non lo sostituisce.
 - La camera è una, `Regia`. Dai comandi: `cambia_vista()`, `guarda_dietro(sì)`, `sguardo`, `salta()`. Dagli effetti: `scuoti(forza, pos)`, con forza 0..1 a bruciapelo e `pos` in coordinate vere; la distanza la pesa la regia. Nessun altro sposta la camera.
 - **In virata l'orizzonte resta dritto.** Il modello di volo che inclina l'aereo solo per l'occhio (arcade) scrive `Aereo.assetto_volo`, cioè l'assetto senza quella inclinazione; gli altri lo lasciano a zero e la regia se lo ricava.
@@ -123,4 +138,7 @@ L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e 
 
 ## 12. Prove
 
-`strumenti/prova.sh` esegue tutto (struttura, importazione, compilazione di script e shader, prove); `strumenti/prova.sh nucleo` solo una parte. Il verdetto è l'ultima riga, `PROVE: PASS`. Un errore di Godot durante una prova la fa fallire.
+`strumenti/prova.sh` esegue tutto (struttura, importazione, compilazione di script e shader, prove); `strumenti/prova.sh nucleo` solo una parte. Il verdetto è l'ultima riga, `PROVE: PASS`. Un errore di Godot durante una prova la fa fallire. Fino a quattro processi insieme; `--parte=1/4` ne esegue un quarto.
+
+- **Una missione senza grafica**: `res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=0.6 --seme=1 --ogni=20` la gioca con il pilota finto e la racconta. `--nave=hiryu --poi=sand` gli fa portare il carico su una nave, `--cambia=b26:b25` mette un aereo al posto di uno che manca.
+- **Foto della partita vera**: `res://prove/modelli/foto.tscn -- --gioco --missione=op3-m1 --secondi=20,60 --tocco=1.5` (la `tocco` è quanti punti immagine fanno un punto dello schermo). Ogni foto stampa chiamate di disegno, triangoli e costo di un passo.

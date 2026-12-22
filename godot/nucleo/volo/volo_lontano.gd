@@ -10,23 +10,28 @@ extends ModelloVolo
 const G: float = Numeri.G
 const MIRA_K: float = 3.0
 const BANCA_LIVELLATA: float = 0.12
+const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloArcade.SALITA_EMERGENZA)
 
 ## colonne: virata sostenibile rad/s, massimo multiplo istantaneo, rollio rad/s, vel. di crociera, vel. massima in piano,
 ## vel. minima, vel. limite in picchiata, accelerazione massima m/s², costo dei g, vel. da cui i comandi si induriscono,
 ## bancata massima rad, pedaliera rad/s. [DA VERIFICARE]
 const SCHEDE: Dictionary = {
 	&"a6m": [0.62, 1.45, 1.6, 90.0, 112.0, 45.0, 140.0, 3.0, 0.70, 105.0, 3.141592653589793, 0.3],
+	&"a5m": [0.68, 1.45, 1.8, 82.0, 100.0, 38.0, 125.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
 	&"f4u": [0.47, 1.40, 2.1, 105.0, 138.0, 50.0, 175.0, 3.2, 0.85, 160.0, 3.141592653589793, 0.3],
 	&"f6f": [0.52, 1.40, 1.8, 100.0, 128.0, 48.0, 168.0, 3.1, 0.85, 155.0, 3.141592653589793, 0.3],
 	&"f4f": [0.50, 1.40, 1.5, 86.0, 108.0, 46.0, 162.0, 2.6, 0.85, 145.0, 3.141592653589793, 0.3],
+	&"p40": [0.45, 1.40, 1.8, 95.0, 122.0, 48.0, 172.0, 2.6, 0.85, 155.0, 3.141592653589793, 0.3],
 	&"p47": [0.40, 1.40, 1.9, 105.0, 140.0, 55.0, 180.0, 2.8, 0.95, 165.0, 3.141592653589793, 0.3],
 	&"p38": [0.45, 1.40, 1.5, 105.0, 138.0, 52.0, 165.0, 3.4, 0.90, 150.0, 3.141592653589793, 0.3],
 	&"p51": [0.47, 1.40, 1.9, 108.0, 145.0, 52.0, 180.0, 3.0, 0.85, 165.0, 3.141592653589793, 0.3],
 	&"sbd": [0.38, 1.40, 1.3, 75.0, 100.0, 40.0, 130.0, 2.0, 0.90, 125.0, 3.141592653589793, 0.2],
 	&"d3a": [0.48, 1.40, 1.4, 75.0, 100.0, 40.0, 128.0, 2.0, 0.80, 115.0, 3.141592653589793, 0.2],
 	&"tbf": [0.32, 1.30, 1.0, 75.0, 105.0, 45.0, 130.0, 1.8, 1.00, 120.0, 1.2, 0.12],
+	&"tbd": [0.32, 1.30, 1.0, 60.0, 82.0, 38.0, 115.0, 1.3, 1.00, 105.0, 1.2, 0.12],
 	&"b5n": [0.40, 1.30, 1.1, 75.0, 100.0, 40.0, 125.0, 1.8, 0.90, 115.0, 1.2, 0.12],
 	&"b25": [0.15, 1.20, 0.45, 80.0, 110.0, 50.0, 140.0, 1.5, 1.10, 130.0, 0.55, 0.04],
+	&"b26": [0.15, 1.20, 0.45, 95.0, 122.0, 56.0, 150.0, 1.6, 1.10, 135.0, 0.55, 0.04],
 	&"b17": [0.13, 1.20, 0.38, 80.0, 115.0, 52.0, 138.0, 1.4, 1.10, 125.0, 0.55, 0.04],
 	&"c47": [0.17, 1.20, 0.50, 70.0, 95.0, 42.0, 120.0, 1.4, 1.10, 110.0, 0.60, 0.05],
 	&"g3m": [0.14, 1.20, 0.45, 72.0, 98.0, 45.0, 130.0, 1.4, 1.10, 115.0, 0.55, 0.04],
@@ -51,6 +56,10 @@ var _tipo: StringName = &""
 var _s: Array = []
 
 
+static var _freni: Dictionary[StringName, float] = {}
+static var _salite: Dictionary[StringName, Vector2] = {}
+
+
 static func scheda(tipo: StringName) -> Array:
 	return SCHEDE.get(tipo, SCHEDE[&"f6f"])
 
@@ -65,6 +74,22 @@ static func vel_massima(tipo: StringName) -> float:
 
 static func vel_limite(tipo: StringName) -> float:
 	return scheda(tipo)[6]
+
+
+## m/s a cui si ferma una picchiata ripida coi freni aperti; 0 = quel tipo non li ha
+static func picchiata_freni(tipo: StringName) -> float:
+	if not _freni.has(tipo):
+		_freni[tipo] = float(DatiAerei.parte(tipo, "volo").get("picchiata_freni_ms", 0.0))
+	return _freni[tipo]
+
+
+## la salita che il motore regge a quella quota, m/s (gli stessi dati del volo del giocatore)
+static func salita(tipo: StringName, quota: float) -> float:
+	if not _salite.has(tipo):
+		var cima: Dictionary = DatiAerei.parte(tipo, "storico").get("tangenza_m", {})
+		_salite[tipo] = Vector2(DatiAerei.parte(tipo, "volo").get("salita_iniziale_ms", 12.0), cima["v"] if cima.get("v") != null else 10000.0)
+	var s: Vector2 = _salite[tipo]
+	return s.x * maxf(0.0, 1.0 - quota / s.y)
 
 
 ## raggio di virata sostenibile a una velocità, m (serve alle prove e a chi decide)
@@ -225,15 +250,20 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var vmax: float = float(_s[4]) * (0.55 + 0.45 * m.spinta)
 	if fy < -0.1:
 		vmax = float(_s[6])
+	var limite: float = _s[6]
+	if it.freni_picchiata and fy < -0.6 and picchiata_freni(a.tipo) > 0.0:
+		limite = maxf(picchiata_freni(a.tipo), v - 25.0 * dt)    # chi arriva più veloce rallenta, non salta
 	var acc: float = float(_s[7]) * m.spinta
+	if fy > 0.0:
+		# in salita la spinta che avanza è solo quella: lo slancio si spende, poi si sale quanto regge il motore
+		acc = lerpf(acc, minf(acc, G * SALITA_IA * salita(a.tipo, y) / v), minf(fy * 8.0, 1.0))
 	var dec: float = 4.0 if v_voluta < v - 15.0 else 1.2
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
-	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), float(_s[6]), attrito)
+	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
 	var suolo: float = mondo.quota_suolo(x, z)
 	if y <= suolo + 1.0:
-		y = suolo + 1.0
-		a.a_terra = true
+		y = suolo + 1.0          # chi tocca in volo si schianta, e lo decide Danni: segnarlo «a terra» qui lo lasciava vivo e fermo sul mare
 	_scrivi(a, f_prima, phi_prima, dt, clampf(0.6 + (v_voluta - v) * 0.05, 0.2, 1.0))
 
 

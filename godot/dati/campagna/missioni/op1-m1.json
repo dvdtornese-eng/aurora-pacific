@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "oahu", "data": "1941-12-07", "fuso": -10.5, "lat": 21.4836, "lon": -158.0397, "suolo_m": 255, "ora": 9.0, "livello": 0.45, "foschia": 0.25, "vento": [0, 0, 0] },
  "area": { "centro": [-500, 8500], "raggio_m": 17000, "tetto_m": 4000, "richiamo": "op1-m1.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "p40": "p51" },
+ "ripiego_modelli": { "p40": "f6f", "d3a": "b5n" },
 
  "punti": {
   "wheeler": [0, 255, 0],
@@ -25,7 +25,7 @@
  },
 
  "gruppi": [
-  { "id": "capo", "tipo": "p40", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "capo", "tipo": "p40", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "pos": [-400, 262, 302], "rotta": 60, "velocita": 48,
    "compito": { "tipo": "rotta", "punti": [[900, 300, -420], [1900, 420, -1900], [900, 480, -2600]], "poi": "gira" } },
   { "id": "due", "tipo": "p40", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",

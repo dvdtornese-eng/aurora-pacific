@@ -4,6 +4,7 @@ extends Node3D
 ##   SCENA=res://prove/modelli/foto.tscn strumenti/mondo/scatta.sh --res 1440x900 --profilo=high --tipo=f6f --pose=a,b --foto=CARTELLA
 ## Con --gioco si fotografa la partita vera (ScenaVolo, Battaglia, camera della Regia) ai secondi scelti, giocata da PilotaFinto:
 ##   … --gioco --missione=op3-m1 --secondi=20,60,120 --bravura=0.6 [--seme=1] [--tocco=2] [--lingua=it] [--vista=N] [--nome=…]
+##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
 ## Altre opzioni: --livrea=… --solo=cielo (senza mare) --attesa=N fotogrammi.
 
 const PEZZI: Array[StringName] = [&"cielo", &"oceano", &"nuvole"]
@@ -20,6 +21,7 @@ func _ready() -> void:
 		_opzioni[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var profilo: ProfiloGrafico = load("res://profili/%s.tres" % _opzioni.get("profilo", "high")) as ProfiloGrafico
 	Mondo.scorre = false
+	Risoluzione.viva = false                                                 # qui i fotogrammi sono lenti perché manca la scheda grafica
 	ScenaVolo.applica_profilo(get_viewport(), profilo)
 	if _opzioni.has("gioco"):
 		await _in_gioco(profilo)
@@ -66,6 +68,9 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 	Sessione.inizia(battaglia, dati, int(_opzioni.get("seme", "1")), chi)
 	if _opzioni.has("vista"):
 		scena.regia.metti_vista(int(_opzioni["vista"]) as Regia.Vista)
+	if _opzioni.has("scala"):
+		await get_tree().process_frame
+		Risoluzione.metti(get_viewport(), profilo, float(_opzioni["scala"]))
 	for quando: String in _opzioni.get("secondi", "20").split(","):
 		Sessione.set_block_signals(true)
 		var costo: int = Time.get_ticks_usec()
@@ -92,8 +97,9 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 		print("FOTO %s · chiamate/triangoli%s · aerei %d · colpi %d · %.2f ms a passo" % [via, conti, battaglia.aerei.size(), battaglia.colpi.quanti, costo * 0.001])
 
 
+## è una sorgente da giocatore, così gli strumenti mostrano leva e pulsanti come a chi gioca davvero
 class MandaPilota:
-	extends SorgenteComandi
+	extends ComandiGiocatore
 	var battaglia: Battaglia
 	var pilota: PilotaFinto = PilotaFinto.new()
 
@@ -105,6 +111,8 @@ class MandaPilota:
 		c.freno = d.freno
 		c.fuoco = d.fuoco
 		c.fuoco_cannone = d.fuoco
+		c.sgancio = d.sgancio
+		c.freni_picchiata = d.freni_picchiata
 
 
 func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:
@@ -117,12 +125,13 @@ func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:
 	a.metti(Vector3(4000.0, p.get("quota", 420.0), -3000.0), Vector3(0.35, 0.0, -1.0), p.get("vel", 110.0))
 	a.assetto = a.assetto * Quaternion.from_euler(_v(p.get("assetto", [0, 0, 0])) * (PI / 180.0))
 	a.giri = p.get("giri", 0.8)
-	var c: Array = p.get("comandi", [0, 0, 0, 0, 0])      # rollio, beccheggio, imbardata, flap, carrello
+	var c: Array = p.get("comandi", [0, 0, 0, 0, 0])      # rollio, beccheggio, imbardata, flap, carrello, freni in picchiata
 	a.comandi.rollio = c[0]
 	a.comandi.beccheggio = c[1]
 	a.comandi.imbardata = c[2]
 	a.comandi.flap = c[3]
 	a.comandi.carrello = c[4] > 0.5
+	a.comandi.freni_picchiata = c.size() > 5 and c[5] > 0.5
 	Mondo.metti_origine(a.pos)
 	Mondo.tempo = p.get("tempo", 30.0)
 	Mondo.imposta(p.get("ora", 9.5), p.get("livello", 0.0), p.get("foschia", 0.0))

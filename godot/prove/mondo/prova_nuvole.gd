@@ -569,3 +569,10 @@ func prova_la_composizione_guarda_la_profondita() -> void:
 	verifica(FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp").contains("vec4(scena, lontano, prima, 0.0)"),
 		"la marcia dice dove comincia la nuvola")
 	verifica(FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").contains("DUE_FOGLI"), "sui telefoni i cartelli vicini hanno due fogli")
+
+
+## nel browser le classi della scheda video usate dalla marcia non esistono: con un preload nuvole.gd intero non si caricava
+func prova_la_marcia_si_carica_solo_se_serve() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://nuvole/nuvole.gd")
+	verifica(not testo.contains("preload(\"res://nuvole/volume"), "niente preload della marcia volumetrica in nuvole.gd")
+	verifica(load("res://nuvole/volume/effetto.gd") is GDScript, "la marcia volumetrica si carica su richiesta")

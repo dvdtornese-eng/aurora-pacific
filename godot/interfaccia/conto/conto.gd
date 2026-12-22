@@ -12,6 +12,8 @@ const LARGHEZZA: float = 420.0
 static var punto_simulato: float = 0.0
 static var margini_simulati: Vector4 = Vector4(-1, -1, -1, -1)
 static var tastiera_simulata: float = -1.0
+## nel browser (le prove lo forzano): Godot non sa dire l'altezza della tastiera e il campo «email» gli va in errore
+static var web: bool = OS.has_feature("web")
 
 ## chi lo apre può passare il suo (le prove); altrimenti quello del gioco
 var servizio: ServizioConto
@@ -141,7 +143,7 @@ func _monta() -> void:
 
 	_modulo = VBoxContainer.new()
 	_colonna.add_child(_modulo)
-	_utente = _campo(_modulo, LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS, 40)
+	_utente = _campo(_modulo, LineEdit.KEYBOARD_TYPE_DEFAULT if web else LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS, 40)
 	var riga: HBoxContainer = HBoxContainer.new()
 	_modulo.add_child(riga)
 	_password = _campo(riga, LineEdit.KEYBOARD_TYPE_PASSWORD, 256)
@@ -223,7 +225,8 @@ func _margini_sicuri() -> Vector4:
 func _altezza_tastiera() -> float:
 	if tastiera_simulata >= 0.0:
 		return tastiera_simulata * _punto()
-	if not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+	# nel browser la funzione c'è ma l'altezza no: chiederla a ogni fotogramma riempie la console di errori
+	if web or not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		return 0.0
 	return DisplayServer.virtual_keyboard_get_height() * _per_pixel()
 

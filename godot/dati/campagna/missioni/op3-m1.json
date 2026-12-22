@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] },
  "area": { "centro": [-3500, -5000], "raggio_m": 17000, "tetto_m": 6500, "richiamo": "op3-m1.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f", "b5n": "a6m", "d3a": "b5n" },
+ "ripiego_modelli": { "f4f": "f6f", "d3a": "b5n" },
 
  "punti": {
   "sand": [-3074, 0, 667],
@@ -16,18 +16,18 @@
  },
 
  "giocatore": {
-  "tipo": "f4f", "parte": "usa", "ruolo": "caccia",
+  "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia",
   "pos": [-5354, 4300, -7158], "rotta": 320, "velocita": 105, "manetta": 0.8
  },
 
  "gruppi": [
-  { "id": "rosso1", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "rosso1", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [35, -30, 4] },
    "compito": { "tipo": "rotta", "punti": [[-11249, 4100, -13406]], "poi": "gira" } },
-  { "id": "rosso3", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
+  { "id": "rosso3", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [-25, -95, 6] },
    "compito": { "tipo": "segui", "capo": "rosso1" } },
-  { "id": "rosso4", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
+  { "id": "rosso4", "tipo": "f4f", "livrea": "usmc-midway-1942", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
    "accanto": { "a": "giocatore", "scarto": [-60, -130, 9] },
    "compito": { "tipo": "segui", "capo": "rosso3" } },
 
@@ -95,7 +95,8 @@
  "inneschi": [
   { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
    { "tipo": "fase", "id": "avvicinamento" },
-   { "tipo": "proteggi", "gruppo": "rosso1", "secondi": 105, "salute_minima": 0.4 },
+   { "tipo": "proteggi", "gruppo": "rosso1", "secondi": 480, "salute_minima": 0.35 },
+   { "tipo": "proteggi", "gruppo": "rosso4", "secondi": 275, "salute_minima": 0.3 },
    { "tipo": "proteggi", "gruppo": "rosso3", "secondi": 165, "salute_minima": 0.4 } ] },
   { "id": "radar", "se": { "tipo": "tempo", "secondi": 0.5 }, "allora": [
    { "tipo": "radio", "battuta": "op3-m1.radio.radar" } ] },
@@ -159,7 +160,7 @@
     { "tipo": "vivi", "gruppo": "kate", "almeno": 5 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m1.radio.incalza" } ] },
   { "id": "ultimi_kate", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "meta", "secondi": 45 },
+    { "tipo": "dopo", "innesco": "meta", "secondi": 34 },
     { "tipo": "attivi", "gruppo": "kate", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-m1.radio.ultimi", "da": "rosso1" } ] },
   { "id": "meta", "se": { "tipo": "vivi", "gruppo": "kate", "al_massimo": 4 }, "allora": [

@@ -379,21 +379,77 @@
      "ente": "The Saturday Evening Post",
      "url": "https://www.saturdayeveningpost.com/2016/11/pearl-harbor-remembered-fly-vengeance",
      "aperta": true
+    },
+    {
+     "id": "F41",
+     "titolo": "USS Enterprise CV-6, war history and war damage",
+     "ente": "US Navy, su ibiblio HyperWar",
+     "url": "http://ibiblio.org/hyperwar/NHC/WarDamageReports/WarHistoryEnterpriseCV6/WarHistoryEnterpriseCV6.html",
+     "aperta": true
+    },
+    {
+     "id": "F42",
+     "titolo": "Marshall Islands Raid",
+     "ente": "sito dedicato alla USS Enterprise CV-6",
+     "url": "http://cns74238.hostwindsdns.com/1942/marshalls/marshalls_2.htm",
+     "aperta": true
+    },
+    {
+     "id": "F43",
+     "titolo": "H-068-2: Aviation Machinist's Mate First Class Bruno Gaido",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/content/history/nhhc/about-us/leadership/director/directors-corner/h-grams/h-gram-068/h-068-2.html",
+     "aperta": true
+    },
+    {
+     "id": "F44",
+     "titolo": "Admiral Halsey's Story, cap. 6",
+     "ente": "W. F. Halsey, copia di Bill Thayer, University of Chicago",
+     "url": "https://penelope.uchicago.edu/Thayer/E/Gazetteer/People/William_Halsey/HALAHS/6*.html",
+     "aperta": true
+    },
+    {
+     "id": "F45",
+     "titolo": "War Information Bulletin n. 48, 2 febbraio 1942",
+     "ente": "bollettino di bordo, sito dedicato alla USS Enterprise CV-6",
+     "url": "http://cns74238.hostwindsdns.com/news/42-01.htm",
+     "aperta": true
+    },
+    {
+     "id": "F46",
+     "titolo": "Lookout Manual, 1943",
+     "ente": "US Navy, su NHHC",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/l/lookout-manual-1943.html",
+     "aperta": true
+    },
+    {
+     "id": "F47",
+     "titolo": "Modern Submarine Versus Major Warship",
+     "ente": "USNI Proceedings, aprile 1941",
+     "url": "https://www.usni.org/magazines/proceedings/1941/april/modern-submarine-versus-major-warship",
+     "aperta": true
+    },
+    {
+     "id": "F48",
+     "titolo": "Motor Torpedo Boats, tactical orders and doctrine",
+     "ente": "US Navy, copia su Internet Archive",
+     "url": "https://ia903200.us.archive.org/11/items/TheCambridgeHistoryOfTheColdWarVolume1_201811/US.Navy.PT-Boat.Tactical.Doctrine.WW.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Numero totale di caccia USAAF decollati il 7 dicembre: si legge spesso di una dozzina e più piloti, ma nessuna pagina aperta lo conferma.",
     "Orario esatto del decollo di Welch e Taylor da Haleiwa.",
     "Orario dell'affondamento del Kisaragi (Pacific Wrecks: bomba alle 5:37, esplosione alle 5:42) e causa precisa: bomba, cariche di profondità o entrambe.",
-    "Tipo di bombardieri del 1 febbraio contro la Enterprise (la fonte dice solo bimotori) e squadriglia della pattuglia.",
-    "Fuso orario degli orari del 1 e del 20 febbraio; ora dell'arrivo su Roi.",
+    "op1-s2: ora e posto del periscopio schivato il 1 febbraio (Halsey non li dice); rotta della nave alle 13:40 e rilevamento vero dei cinque bimotori (qui rotta est e sud-sud-est: torna con Taroa a sud-est e con i 45-60 gradi a dritta di prua del rapporto); posto delle navi di scorta; forza del vento.",
+    "Ora dell'arrivo su Roi, il 1 febbraio; fuso orario del 20 febbraio.",
     "Ora di decollo degli Zero da Formosa l'8 dicembre (09:30 solo su Wikipedia).",
     "Meteo di Wake (8 e 11 dicembre) e di Clark: scelte di gioco finché non c'è una fonte.",
     "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M).",
     "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero).",
     "op1-m2: forma dell'atollo e posto della spiaggia dove scese Elrod; vento e nubi dell'11 dicembre (le fonti dicono solo mare grosso e vento forte la sera prima); dove stavano i fusti sul Kongo Maru e i siluri sul Tenryu.",
     "op1-m2: fuso orario di Wake nel dicembre 1941 (qui +11: il sole sorge verso le 6:20, i Wildcat decollano al buio e alle 7 la luce è bassa).",
-    "op1-m3: posto di hangar, radio, deposito e contraerea su Roi nel febbraio 1942 (qui: hangar a est delle piste, radio su Namur, il resto scelto per il gioco); quanto era fitta la foschia; fuso orario (qui +12: il sole sorge verso le 7:12 al livello del mare, e i rapporti vedono la punta del sole poco prima, da 15.000 piedi).",
+    "op1-m3: posto di hangar, radio, deposito e contraerea su Roi nel febbraio 1942 (qui: hangar a est delle piste, radio su Namur, il resto scelto per il gioco); quanto era fitta la foschia.",
     "op1-m4: posizione esatta della Lexington alle 16:40 (qui 2,8 S 157,5 E, ricavata da distanza e direzione di Rabaul), fuso orario (qui +11), vento, posto delle navi di scorta; se l'altro pilota di riserva rimase in formazione dopo l'inceppamento.",
     "op1-s1: posto e portata delle batterie americane; se nella zona di Barbers Point gli Zero erano due o sei; ora in cui le stazioni di Honolulu smisero la musica; aspetto della petroliera Pat Doheny (nessuna foto trovata)."
    ],
@@ -1133,90 +1189,153 @@
      "titolo_it": "La scia del periscopio",
      "titolo_en": "THE PERISCOPE WAKE",
      "data": "1942-02-01",
-     "ora": "primo pomeriggio",
-     "luogo": "Acque delle Marshall, ritirata della Enterprise",
+     "ora": "13:35 circa (gli ultimi aerei rientrano alle 13:22, i bimotori arrivano verso le 13:40)",
+     "luogo": "Mare a nord di Wotje, la Enterprise contro vento per lanciare i caccia, all'inizio della ritirata",
      "tipo": "pattugliamento",
      "tipo2": "difesa_flotta",
      "aereo": "f4f",
      "reparto": "Fighting Squadron 6 della USS Enterprise (pilota immaginario aggregato)",
      "carico": "nessuno",
-     "gesto_unico": "Sorvolare la scia di un periscopio per indicarla ai cacciatorpediniere, senza sparare.",
+     "gesto_unico": "Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te.",
      "storicita": "ispirata",
-     "briefing_it": "Gli attacchi sono finiti, ora dobbiamo andarcene. Resta sopra la nave e gira largo. Se vedi una scia sottile sull'acqua segnalala subito: ci pensano i cacciatorpediniere. Se arrivano bombardieri, prendili prima che vedano il ponte. Gli uomini sul ponte contano su di te. Non allontanarti.",
-     "obiettivo": "Proteggere la Enterprise fino al termine della pattuglia.",
+     "briefing_it": "Gli attacchi sono finiti. Adesso bisogna tornare a casa. Gli altri aspettano i bombardieri in alto. Noi due restiamo bassi, intorno alla nave. Un sommergibile non si vede. Si vede la scia: una riga sottile sull'acqua. Se la trovi non sparare. Passaci sopra basso: i cacciatorpediniere guardano te.",
+     "obiettivo": "Nessun siluro e nessuna bomba devono fermare la Enterprise",
      "stelle": [
-      "Segnalare la scia entro 60 secondi",
-      "Abbattere 3 bombardieri prima dello sgancio"
+      "Indica la scia entro un minuto",
+      "Tre bombardieri in mare prima che sgancino"
      ],
      "svolgimento": [
-      "0:00 orbita di pattuglia sopra la formazione",
-      "1:30 sospetta scia di periscopio da sorvolare e segnalare",
-      "3:00 cinque bombardieri in avvicinamento",
-      "4:30 checkpoint: bombe in mare vicino alla nave",
-      "5:30 ultimo bombardiere danneggiato, da abbattere senza manovre spettacolari",
-      "7:00 fine turno"
+      "0:00 in due, bassi intorno alla nave; il capo è al quinto volo della giornata e ha sonno",
+      "0:16 la vedetta grida periscopio: si va a vedere, sotto i duecento metri. È un'onda",
+      "1:05 il McCall ne vede un'altra, un miglio avanti, e questa va dritta contro vento",
+      "1:20 due passaggi bassi sopra la scia, poi le cariche di profondità; chi tarda sente partire i siluri",
+      "2:35 punto di ripresa: il radar conta cinque apparecchi nelle nubi. Si sale a mille metri e si aspetta",
+      "2:55 i quattro Wildcat mandati incontro hanno le armi inceppate",
+      "3:20 i cinque bimotori escono dalle nubi; la contraerea amica scoppia dietro di loro, dove sta chi li insegue",
+      "4:20 le bombe: la più vicina cade a trenta metri",
+      "4:45 punto di ripresa: il capofila torna indietro contro il ponte, e davanti al Blue ricompare la scia. Il capo va su uno, il giocatore sull'altra",
+      "5:45 nessuno ha mai visto il sommergibile"
      ],
-     "punto_di_ripresa": "4:30",
+     "punto_di_ripresa": "4:43",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore si allontana troppo",
-       "allora": "la radio lo richiama sulla nave"
+       "se": "il McCall segnala una scia vera",
+       "allora": "va mostrata con due passaggi bassi entro ottantacinque secondi; chi passa alto non indica niente, chi non viene sente i siluri sfilare davanti alla prua"
       },
       {
-       "se": "un bombardiere supera la scorta",
-       "allora": "le navi aprono la contraerea e la radio chiede di stare alti"
+       "se": "il capofila torna indietro e la scia ricompare insieme",
+       "allora": "bisogna scegliere la scia: il bombardiere farà solo un danno leggero, i siluri fermano la nave. Chi insegue l'aereo può ancora farcela, se è veloce"
+      },
+      {
+       "se": "la Enterprise viene colpita dalle bombe",
+       "allora": "si va avanti lo stesso: solo tre colpi la fermano"
       }
      ],
-     "durata_min": 8,
-     "meteo": "primo pomeriggio, nubi basse sparse, mare lungo",
+     "durata_min": 6,
+     "meteo": "primo pomeriggio, sole alto, nubi basse a cumuli, vento da est, mare lungo con le creste bianche",
      "nemici": [
-      "5 bimotori (g3m come controfigura)"
+      "1 sommergibile, di cui si vede solo la scia del periscopio, due volte",
+      "5 bimotori G3M2 (quattro più il capofila)"
      ],
      "alleati": [
-      "portaerei USA 1942",
-      "incrociatori",
-      "cacciatorpediniere (Fletcher)",
-      "F4F"
+      "portaerei Enterprise",
+      "incrociatori Northampton e Salt Lake City",
+      "cacciatorpediniere McCall e Blue",
+      "1 F4F, il capo della coppia"
      ],
      "documentato": [
       {
-       "fatto": "La Enterprise tiene pattuglie di caccia per tutto il giorno a copertura del ritiro.",
+       "fatto": "La mattina la Enterprise attacca Kwajalein, Roi, Wotje e Maloelap. Gli ultimi aerei rientrano alle 13:22; alcuni piloti da caccia fanno cinque voli prima di sera.",
        "fonti": [
-        "F10"
+        "F33",
+        "F42"
        ]
       },
       {
-       "fatto": "Nel primo pomeriggio la pattuglia intercetta cinque bombardieri bimotori.",
+       "fatto": "L'ammiraglio Halsey scrive che quel giorno, davanti a Wotje, avevano già schivato un periscopio, e che le vedette ne vedevano uno in ogni cresta d'onda.",
        "fonti": [
-        "F10"
+        "F44"
        ]
       },
       {
-       "fatto": "Un bombardiere lascia la formazione e tenta di mitragliare o urtare gli aerei sul ponte; cade in mare dopo aver toccato un velivolo con l'ala.",
+       "fatto": "Il giorno dopo, alle 17:15, un cacciatorpediniere segnala un sommergibile, le vedette dicono di vedere il periscopio e la nave spara con armi di ogni calibro.",
        "fonti": [
-        "F10"
+        "F45"
        ]
       },
       {
-       "fatto": "La Enterprise ha danni leggeri da un colpo mancato di poco.",
+       "fatto": "Il manuale delle vedette e una rivista della Marina del 1941 spiegano quanto è facile scambiare un'onda per la scia di un periscopio, e viceversa.",
        "fonti": [
-        "F10"
+        "F46",
+        "F47"
+       ]
+      },
+      {
+       "fatto": "Un aereo indica un sommergibile alle navi picchiandoci sopra più volte, e lasciando un fumogeno.",
+       "fonti": [
+        "F48"
+       ]
+      },
+      {
+       "fatto": "Verso le 13:40 il radar trova cinque bimotori partiti da Taroa. Quattro Wildcat li incontrano a quindici miglia, ma le armi si inceppano e le nubi li nascondono.",
+       "fonti": [
+        "F41",
+        "F42",
+        "F43"
+       ]
+      },
+      {
+       "fatto": "Escono dalle nubi a 6.000 piedi, da dritta di prua, e sganciano fra i 3.000 e i 4.000. La contraerea della nave scoppia dietro di loro, vicino ai Wildcat.",
+       "fonti": [
+        "F33",
+        "F41",
+        "F42"
+       ]
+      },
+      {
+       "fatto": "La bomba più vicina cade a trenta iarde sul lato sinistro: un incendio a una mitragliera, un morto e due feriti.",
+       "fonti": [
+        "F33",
+        "F43"
+       ]
+      },
+      {
+       "fatto": "Il capofila torna indietro e punta il ponte. La nave vira, la sua ala taglia la coda di un Dauntless parcheggiato e l'aereo finisce in mare. Dal Dauntless gli sparava Bruno Gaido, un meccanico dell'equipaggio, promosso sul posto dall'ammiraglio.",
+       "fonti": [
+        "F33",
+        "F42",
+        "F43"
+       ]
+      },
+      {
+       "fatto": "Alle 16 altri due bombardieri attaccano la nave da più in alto, senza colpirla. La missione finisce prima.",
+       "fonti": [
+        "F33",
+        "F41"
        ]
       }
      ],
      "inventato": [
-      "La fase di pattuglia con una scia di periscopio da segnalare (solo avvistamento, nessuna bomba).",
-      "Il reparto VF-6 per il giocatore: la pagina aperta non nomina la squadriglia della pattuglia."
+      "La caccia al sommergibile: ora, posto, i due avvistamenti, le cariche di profondità, i siluri. Di vero c'è solo che un periscopio fu schivato.",
+      "Il giocatore, il capo e tutte le parole. Le voci sono anonime.",
+      "Che il periscopio torni proprio mentre il capofila punta il ponte.",
+      "Che bastino due passaggi bassi: un aereo di pattuglia avrebbe lasciato un fumogeno.",
+      "La rotta verso est per tutta la missione: è quella contro vento, ma quel giorno la nave poi corse verso nord.",
+      "Il posto delle navi intorno alla Enterprise; il terzo cacciatorpediniere, il Ralph Talbot, non c'è.",
+      "I bimotori sganciano a 1.200 metri in volo piano: quelli veri scendevano in leggera picchiata.",
+      "Che un pilota possa abbatterne tre: quel giorno la formazione arrivò intera sulla nave."
      ],
-     "debriefing_it": "La pattuglia intercettò cinque bimotori. La Enterprise ebbe solo danni leggeri; un bombardiere, forse senza più controllo sul pilotaggio, finì contro il ponte di volo e poi in mare. La squadra si ritirò dopo la prima offensiva americana nel Pacifico.",
+     "debriefing_it": "Un periscopio quel giorno ci fu: l'ammiraglio Halsey scrisse di averlo schivato. Nessuno vide altro, e la caccia di questa missione è inventata. I cinque bombardieri sono veri: la bomba più vicina cadde a trenta metri e uccise un uomo. Il capofila tornò indietro e tagliò la coda a un aereo parcheggiato, da cui Bruno Gaido gli sparava.",
      "riusa": [
-      "difesa flotta",
-      "bombardieri in formazione",
-      "ricognitore/avvistamento"
+      "difesa della nave di op1-m4",
+      "bimotori in formazione di op1-m4",
+      "compito «pattuglia» di op1-m3",
+      "punti di ripresa a scelta doppia"
      ],
      "nuovo": [
-      "scia di periscopio",
-      "modello F4F"
+      "scia di periscopio (nave di classe «sommergibile»)",
+      "cariche di profondità dal cacciatorpediniere",
+      "falso allarme"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op1-m3"

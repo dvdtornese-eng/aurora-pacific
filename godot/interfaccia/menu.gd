@@ -5,6 +5,9 @@ extends Node
 
 signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (avvio/principale.gd)
 
+## `interfaccia/hangar.tscn` è questa stessa scena aperta già sull'aereo e le vernici
+@export var apre_hangar: bool = false
+
 const SCENA_HANGAR: String = "res://interfaccia/hangar/hangar.tscn"
 const SCENA_IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
 
@@ -80,6 +83,9 @@ func _ready() -> void:
 	hangar.mostra(SceltaVolo.aereo)
 	_aereo_cambiato()
 	KitMenu.fuoco(casa.tasto_vola)
+	if apre_hangar:
+		apri_hangar()
+		hangar.vai_vicino(true, true)
 
 
 func _exit_tree() -> void:
@@ -169,7 +175,11 @@ func apri_voce(quale: StringName) -> void:
 		&"hangar":
 			apri_hangar()
 		&"volo":
-			_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
+			# con la sola campagna non c'è un modo da scegliere: si va alle missioni
+			if SceltaVolo.modi().size() < 2:
+				apri_voce(&"campagna")
+			else:
+				_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
 		&"campagna":
 			_apri(PannelloMenu.new("CAMPAIGN", _righe_campagna))
 		&"pilota":
@@ -337,34 +347,52 @@ func vola() -> void:
 func _righe_volo(c: VBoxContainer, p: float) -> void:
 	var missione: Dictionary = SceltaVolo.dati_missione(SceltaVolo.missione_campagna)
 	var spiega: Dictionary[StringName, String] = {
-		&"campagna": Traduzioni.intera(missione["nome"]) + " · " + Traduzioni.intera(missione["luogo"]),
+		&"campagna": str(missione["nome"]) + " · " + str(missione["luogo"]),
 		&"dogfight": Traduzioni.t("Free fight over the lagoon."),
 		&"libera": Traduzioni.t("Open battle: bombs and rockets allowed."),
 	}
-	for m: StringName in SceltaVolo.MODALITA:
+	for m: StringName in SceltaVolo.modi():
 		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega[m], SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
 
 
+## una riga per missione: titolo, luogo e le stelle prese
 func _righe_campagna(c: VBoxContainer, p: float) -> void:
 	for m: Dictionary in SceltaVolo.missioni():
 		var scelta: bool = SceltaVolo.modalita == &"campagna" and SceltaVolo.missione_campagna == m["id"]
-		c.add_child(RigheMenu.voce(Traduzioni.intera(m["nome"]), Traduzioni.intera(m["luogo"]), scelta, func() -> void: _scegli_volo(&"campagna", m["id"]), p))
+		var riga: Button = RigheMenu.voce(m["nome"], m["luogo"], scelta, func() -> void: _scegli_volo(&"campagna", m["id"]), p)
+		riga.name = String(m["id"])
+		riga.get_child(0).get_child(0).add_child(StellaUI.fila(Archivio.missione(m["id"])["stelle"], 16.0, p))
+		c.add_child(riga)
 
 
 func _scegli_volo(modalita: StringName, missione: StringName = &"") -> void:
 	SceltaVolo.scegli(modalita, missione)
+	casa.aggiorna(hangar.aereo.scheda.nome if hangar.aereo != null else "")
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()
 
 
+## il libretto del pilota, poi le due scelte che riguardano chi vola
 func _righe_pilota(c: VBoxContainer, p: float) -> void:
+	var pilota: Dictionary = Archivio.pilota()
+	var medaglie: PackedStringArray = []
+	for id: String in pilota["medaglie"]:
+		medaglie.append(Traduzioni.t(RegoleCarriera.NOMI_MEDAGLIA.get(id, id)))
+	var completate: int = SceltaVolo.campagna().filter(func(id: StringName) -> bool: return Archivio.missione(id)["riuscite"] > 0).size()
+	c.add_child(RigheMenu.titoletto(Traduzioni.t("PILOT RECORD"), p))
+	if not str(pilota["nominativo"]).is_empty():
+		c.add_child(RigheMenu.testo(pilota["nominativo"], p, 16.0, TemaUI.AMBRA))
+	c.add_child(RigheMenu.dato(Traduzioni.t("Rank"), Traduzioni.t(pilota["grado_nome"]), p))
+	c.add_child(RigheMenu.dato(Traduzioni.t("Flights"), str(int(pilota["voli"])), p))
+	c.add_child(RigheMenu.dato(Traduzioni.t("Missions completed"), str(completate), p))
+	c.add_child(RigheMenu.dato(Traduzioni.t("Enemies down"), str(int(pilota["vittorie"])), p))
+	c.add_child(RigheMenu.dato(Traduzioni.t("MEDALS"), "\n".join(medaglie) if not medaglie.is_empty() else "—", p))
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("DIFFICULTY"),
 		[[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]],
 		Impostazioni.leggi("gioco/difficolta"), func(v: String) -> void: Impostazioni.scrivi("gioco/difficolta", v), p))
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("FLIGHT MODEL"),
 		[[Traduzioni.t("Arcade"), "arcade"], [Traduzioni.t("Realistic"), "realistica"]],
 		Impostazioni.leggi("volo/profilo"), func(v: String) -> void: Impostazioni.scrivi("volo/profilo", v), p))
-	c.add_child(RigheMenu.testo(Traduzioni.t("Your flight record is not available yet."), p))
 
 
 func _righe_dati(c: VBoxContainer, p: float) -> void:

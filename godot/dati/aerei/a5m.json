@@ -1,0 +1,154 @@
+{
+ "id": "a5m",
+ "nome": "Mitsubishi A5M4 «Claude»",
+ "nazione": "Giappone",
+ "volo": {
+  "carrello_fisso": true,
+  "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con a6m [DA VERIFICARE]",
+  "motori": 1,
+  "massa_combattimento_kg": 1671,
+  "superficie_alare_m2": 17.8,
+  "apertura_m": 11.0,
+  "potenza_emergenza_kw": 585,
+  "potenza_militare_kw": 529,
+  "vmax_livello_mare_ms": 105.6,
+  "vmax_quota_ms": 120.8,
+  "quota_vmax_m": 3000,
+  "salita_iniziale_ms": 14.0,
+  "stallo_pulito_ms": 31.6,
+  "cd0": 0.03,
+  "mach_critico": 0.64,
+  "v_duro_ms": 120,
+  "giratore_rollio": 0.12,
+  "wn_beccheggio": 3.8,
+  "wn_imbardata": 2.4,
+  "coppia": 0.08,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 75], [300, 90], [400, 60], [500, 35]]
+ },
+ "armamento": {
+  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.2, 0.5, -1.5], [0.2, 0.5, -1.5]]}]
+ },
+ "sagoma": {
+  "geometria": {
+   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 28% della lunghezza [DA VERIFICARE]",
+   "misure": {"apertura": 11.0, "lunghezza": 7.57, "altezza": 3.27},
+   "motori": [{"x": 0, "y": 0.0, "z": [-1.75, -0.95], "r": 0.6}],
+   "abitacolo": {"y": 0.6, "z": [0.65, 1.35]},
+   "fusoliera": [{"y": [0.0, 0.0], "z": [-0.95, 1.6], "r": 0.55}, {"y": [0.0, 0.2], "z": [1.6, 4.8], "r": 0.3}],
+   "ala": {"y": -0.45, "da_x": 0.5, "bordo_radice_z": -0.65, "corda_radice": 2.2, "bordo_punta_z": -0.15, "corda_punta": 0.95, "diedro": 4.5},
+   "serbatoi": [{"x": 0, "y": 0.0, "z": -0.2, "meta": [0.4, 0.35, 0.3]}],
+   "quota_coda": {"y": 0.25, "z": 3.95, "semi": 1.75, "corda": 1.1},
+   "deriva": {"y": 0.85, "z": 4.05, "corda": 1.2, "mezza_altezza": 0.6},
+   "munizioni": [{"x": 0, "y": 0.4, "z": 0.2, "meta": [0.3, 0.12, 0.15]}]
+  },
+  "struttura": {
+   "robustezza": 0.55,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 10.5,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.75], "p1": [0.0, 0.0, -0.95], "r": 0.6},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.6, 0.65], "p1": [0.0, 0.6, 1.35], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -0.95], "p1": [0.0, 0.0, 1.6], "r": 0.55},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 1.6], "p1": [0.0, 0.2, 4.8], "r": 0.3},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.7, -0.356, 0.42],
+    "meta": [1.2, 0.17, 0.95],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.2, -0.159, 0.217],
+    "meta": [1.3, 0.11, 0.497],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.2, -0.159, 0.855],
+    "meta": [1.014, 0.07, 0.14],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.7, -0.356, 0.42],
+    "meta": [1.2, 0.17, 0.95],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.2, -0.159, 0.217],
+    "meta": [1.3, 0.11, 0.497],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.2, -0.159, 0.855],
+    "meta": [1.014, 0.07, 0.14],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, 0.0, -0.2], "meta": [0.4, 0.35, 0.3]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-0.975, 0.25, 4.28], "meta": [0.875, 0.08, 0.33]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-0.975, 0.25, 4.83], "meta": [0.875, 0.06, 0.22]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [0.975, 0.25, 4.28], "meta": [0.875, 0.08, 0.33]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [0.975, 0.25, 4.83], "meta": [0.875, 0.06, 0.22]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.85, 4.41], "meta": [0.07, 0.6, 0.36]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.85, 5.01], "meta": [0.06, 0.6, 0.24]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.4, 0.2], "meta": [0.3, 0.12, 0.15]}
+  ],
+  "misure": {"apertura": 11.0, "lunghezza": 7.57, "altezza": 3.27}
+ },
+ "storico": {
+  "variante": "A5M4, motore Kotobuki 41, isole Marshall, febbraio 1942",
+  "massa_combattimento_kg": {"v": 1671, "fonte": "IJNA_A5M"},
+  "massa_vuoto_kg": {"v": 1216, "fonte": "IJNA_A5M"},
+  "superficie_alare_m2": {"v": 17.8, "fonte": "IJNA_A5M"},
+  "apertura_m": {"v": 11.0, "fonte": "IJNA_A5M"},
+  "lunghezza_m": {"v": 7.57, "fonte": "IJNA_A5M"},
+  "potenza_decollo_kw": {"v": 529, "fonte": "IJNA_A5M", "note": "710 hp"},
+  "potenza_emergenza_kw": {"v": 585, "fonte": "IJNA_A5M", "note": "785 hp a 3000 m"},
+  "vmax_quota_ms": {"v": 120.8, "fonte": "IJNA_A5M", "quota_m": 3000, "note": "235 nodi a 3000 m"},
+  "vmax_livello_mare_ms": {"v": 105.6, "fonte": "PWE_A5M", "note": "380 km/h; altre fonti 362 [DA VERIFICARE]"},
+  "salita_iniziale_ms": {"v": 14.0, "fonte": "PWE_A5M", "note": "torna con 3000 m in 3 min 35 s (IJNA_A5M)"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "in «volo» ricavato con CL massimo 1,5 [DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 9800, "fonte": "IJNA_A5M"},
+  "armi": [
+   {
+    "arma": "Tipo 89 7,7 mm",
+    "quante": {"v": 2, "fonte": "HOW_A5M"},
+    "colpi_totali": {"v": null, "fonte": null, "note": "in gioco 1000 [DA VERIFICARE]"},
+    "note": "in gioco usa la scheda della Tipo 97, dello stesso calibro"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "in gioco no [DA VERIFICARE]"},
+  "corazza": {"v": null, "fonte": null, "note": "in gioco nessuna [DA VERIFICARE]"}
+ }
+}

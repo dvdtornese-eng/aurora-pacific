@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Tutto è acqua: ogni inquadratura guarda in basso, perché è lì che il giocatore dovrà guardare. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-s2",
+ "comandi_fermi": true,
+ "vero": "La Enterprise e la sua scorta nel primo pomeriggio della ritirata, contro vento per lanciare i caccia, con le nubi basse; i Wildcat di pattuglia; alcuni piloti al quinto volo della giornata.",
+ "inventato": "La coppia che vola bassa a cercare i sommergibili e le parole.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [105, 16, 235], "a": [92, 13, 205], "guarda": [0, 22, 0], "fov": [44, 40], "mano": 0.3,
+   "in_piedi": { "da": [130, 26, 310], "a": [115, 22, 275], "guarda": [0, 30, 0], "fov": [56, 52] },
+   "nota": "Da poppa, dentro la scia: la strada bianca e larga che la nave si lascia dietro, impossibile da nascondere. In fondo la nave, il ponte pieno di aerei appena rientrati. Suono: l'acqua che ribolle, un altoparlante lontano." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-9, 9, 10], "a": [-7.5, 7.5, 8], "guarda": [2, -3, -8], "fov": [52, 48], "vicino": 0.3, "mano": 0.2,
+   "in_piedi": { "da": [-6, 11, 13], "a": [-5, 9.5, 11], "guarda": [0.5, -2.5, -5], "fov": [62, 58] },
+   "nota": "Dall'alto sul Wildcat del giocatore: sotto le ali solo mare, righe di schiuma dappertutto, tutte uguali. L'ombra dell'aereo corre sull'acqua. Suono: il motore al minimo della crociera, basso e regolare." },
+  { "dura": 2.8, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [5.2, 1.5, -5.6], "a": [4.6, 1.3, -4.9], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [4.0, 2.0, -8.4], "a": [3.5, 1.8, -7.2], "fov": [58, 54] },
+   "nota": "Il capo di profilo: la testa appoggiata al vetro, gli occhi sull'acqua. Per un attimo si chiudono. Suono: lo sbadiglio nella maschera, poi il tasto della radio." },
+  { "dura": 2.4, "camera": "legata", "chi": "nave_4", "assetto": "rotta", "da": [-62, 7, -88], "a": [-52, 6, -76], "guarda": [0, 8, 0], "fov": [42, 40], "mano": 0.35,
+   "in_piedi": { "da": [-78, 10, -112], "a": [-66, 9, -98], "guarda": [0, 10, 0], "fov": [52, 48] },
+   "nota": "Il cacciatorpediniere da prua, a pelo d'acqua: il tagliamare che apre l'onda lunga, gli uomini alle cariche di poppa. Suono: il colpo secco dell'acqua sullo scafo, un campanello." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.6, 13], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4, 3.6, 17], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: davanti la flotta piccola nel mare enorme, sopra un soffitto di nubi rotte. La camera si ferma dove comincia il gioco. Suono: il vento, e nient'altro." }
+ ]
+}

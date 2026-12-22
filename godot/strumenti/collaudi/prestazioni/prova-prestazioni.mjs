@@ -60,6 +60,9 @@ for (const [nome, disp, frase] of [['software', { software: true }, 'disegnato d
 	atteso(`${nome}: conteggi giudicati lo stesso`, y.codice === 1);
 }
 atteso('software: memoria del processo non giudicata', valuta(r => { r.dispositivo.software = true; r.tappe[0].processo_mb = sopra('processo_mb'); }).codice === 0);
+for (const [aperte, codice] of [[false, 0], [true, 1], [undefined, 1]]) {
+	atteso(`memoria video con texture_compresse ${aperte}`, valuta(r => { r.dispositivo.texture_compresse = aperte; r.tappe[0].memoria_video_mb = sopra('memoria_video_mb'); }).codice === codice);
+}
 const nullo = valuta(r => { r.tappe[0].memoria_video_mb = null; r.tappe[0].gpu_ms = null; });
 atteso('null → non verificato', nullo.codice === 0 && nullo.e.esito === 'non verificato' && nullo.e.righe.some(r => r.esito === 'non verificato' && r.dettaglio.includes('memoria_video_mb')));
 atteso('profilo sconosciuto', valuta(r => { r.profilo = 'boh'; }).e.esito === 'non verificato');

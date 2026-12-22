@@ -1,0 +1,280 @@
+class_name Rottami
+extends Node3D
+## I pezzi degli aerei che volano via: pezzi VERI del modello, tagliati prima da strumenti/effetti/frantuma.gd e tutti nella stessa
+## maglia. Dove va ogni pezzo lo calcola lo shader dal tempo del mondo; il processore scrive una riga alla nascita e basta. Tutti i pezzi
+## dello stesso modello, di qualunque scoppio, sono UNA chiamata di disegno.
+##   tipo_di(vista) -> Tipo                                  il modello tagliato di quell'aereo; null se non è stato tagliato
+##   esplodi(tipo, posa, vel, seme, pezzi, spinta) -> id     ogni pezzo per conto suo
+##   stacca(tipo, posa, vel, seme, pezzi) -> id              i pezzi scelti volano via insieme (un'ala intera)
+##   dove(id, pezzo, tempo)                                  la posizione vera di un pezzo
+##   svuota(), imposta_profilo(p)
+## Pose e posizioni in coordinate VERE.
+
+const MAGLIE: String = "res://effetti/rottami/maglie/%s%s.res"
+const VITA: float = 14.0                  ## s, come nel materiale
+const POSTI_PC: int = 8                   ## scoppi e pezzi persi dello stesso modello insieme: il più vecchio lascia il posto
+const POSTI_TELEFONO: int = 4
+const SPINTA_STRAPPO: float = 0.35        ## un'ala che cede non è uno scoppio: se ne va piano
+const QUANTI_TOCCANO: int = 8             ## di quanti pezzi, i più grossi, si vede l'arrivo in acqua o a terra
+const PRIMI: int = 11                     ## bit che stanno in un numero (vedi rottami.gdshader)
+
+class Tipo:
+	extends RefCounted
+	var id: StringName
+	var maglia: ArrayMesh
+	var nomi: PackedStringArray
+	var perni: PackedVector3Array
+	var raggi: PackedFloat32Array
+	var centro: Vector3
+	var apertura: float
+	var vernice: ShaderMaterial              ## il materiale del modello vero, da cui si prendono le texture
+	var riposi: Dictionary[StringName, Transform3D] = {}      ## parti del modello: dove stanno da ferme
+	var nodo: MultiMeshInstance3D
+	var mm: MultiMesh
+	var chi: PackedInt32Array = []           ## per posto: il numero dello scoppio
+
+	func tutti() -> int:
+		return (1 << nomi.size()) - 1
+
+	func maschera(quali: PackedStringArray) -> int:
+		var m: int = 0
+		for q: String in quali:
+			var i: int = nomi.find(q)
+			m |= 1 << i if i >= 0 else 0
+		return m
+
+class Volo:
+	extends RefCounted
+	var tipo: Tipo
+	var nato: float
+	var posa: Transform3D
+	var vel: Vector3
+	var seme: int
+	var spinta: float
+	var pezzi: int
+	var insieme: bool
+
+var posti: int = POSTI_PC
+var telefono: bool = false
+var _tipi: Dictionary[String, Tipo] = {}
+var _voli: Dictionary[int, Volo] = {}
+var _prossimo: int = 1
+
+
+func imposta_profilo(p: ProfiloGrafico) -> void:
+	telefono = p.renderer == &"mobile"
+	posti = POSTI_TELEFONO if telefono else POSTI_PC
+	for t: Tipo in _tipi.values():
+		t.nodo.queue_free()
+	_tipi.clear()
+	_voli.clear()
+
+
+func svuota() -> void:
+	_voli.clear()
+	for t: Tipo in _tipi.values():
+		t.chi.fill(0)
+		t.mm.visible_instance_count = 0
+		t.nodo.visible = false
+
+
+func vivi() -> int:
+	var n: int = 0
+	for t: Tipo in _tipi.values():
+		n += int(t.nodo.visible)
+	return n
+
+
+## il modello tagliato di un aereo in scena. La prima volta carica la maglia: si chiama quando l'aereo compare, non quando esplode
+func tipo_di(v: VistaMezzo) -> Tipo:
+	if not v is VistaAereo or v.scheda == null:
+		return null
+	var chiave: String = "%s|%s" % [v.scheda.id, v.mezzo.livrea]
+	if not _tipi.has(chiave):
+		_tipi[chiave] = _carica(v)
+	return _tipi[chiave]
+
+
+func _carica(v: VistaMezzo) -> Tipo:
+	var via: String = MAGLIE % [v.scheda.id, "_telefono" if telefono else ""]
+	var corpo: MeshInstance3D = v.find_child("Corpo", true, false) as MeshInstance3D
+	if not ResourceLoader.exists(via) or corpo == null:
+		push_warning("Rottami: «%s» non è stato tagliato (strumenti/effetti/frantuma.gd)" % v.scheda.id)
+		return null
+	var t: Tipo = Tipo.new()
+	t.id = v.scheda.id
+	t.maglia = load(via) as ArrayMesh
+	t.nomi = t.maglia.get_meta(&"nomi")
+	t.perni = t.maglia.get_meta(&"perni")
+	t.raggi = t.maglia.get_meta(&"raggi")
+	t.centro = Vector3(0.0, v.scheda.centro.y - 0.3, v.scheda.centro.z - v.scheda.misure.z * 0.18)
+	t.apertura = v.scheda.misure.x
+	t.vernice = corpo.get_active_material(0) as ShaderMaterial
+	var modello: Node = (load(v.scheda.scena) as PackedScene).instantiate()
+	for n: Node in modello.find_children("*", "MeshInstance3D", true, false):
+		var posa: Transform3D = Transform3D.IDENTITY
+		var p: Node = n
+		while p is Node3D:
+			posa = (p as Node3D).transform * posa
+			p = p.get_parent()
+		t.riposi[n.name] = posa
+	modello.free()
+	t.mm = MultiMesh.new()
+	t.mm.transform_format = MultiMesh.TRANSFORM_3D
+	t.mm.use_colors = true
+	t.mm.use_custom_data = true
+	t.mm.mesh = t.maglia
+	t.mm.instance_count = posti
+	t.mm.visible_instance_count = 0
+	t.mm.custom_aabb = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)      # senza, Godot la ricalcolerebbe a ogni riga scritta
+	t.chi.resize(posti)
+	t.nodo = MultiMeshInstance3D.new()
+	t.nodo.multimesh = t.mm
+	t.nodo.material_override = _materiale(t)
+	t.nodo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	t.nodo.visible = false
+	add_child(t.nodo)
+	return t
+
+
+func _materiale(t: Tipo) -> ShaderMaterial:
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = load("res://effetti/rottami/rottami.gdshader")
+	copia_vernice(t.vernice, m)
+	var perni: PackedVector4Array = []
+	for i: int in t.perni.size():
+		perni.append(Vector4(t.perni[i].x, t.perni[i].y, t.perni[i].z, t.raggi[i]))
+	m.set_shader_parameter(&"perni", perni)
+	m.set_shader_parameter(&"centro", t.centro)
+	m.set_shader_parameter(&"vita", VITA)
+	return m
+
+
+## le texture e i numeri della vernice vera, più il rumore degli strappi
+static func copia_vernice(da: ShaderMaterial, a: ShaderMaterial) -> void:
+	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima"]:
+		var valore: Variant = da.get_shader_parameter(nome) if da != null else null
+		if valore != null:
+			a.set_shader_parameter(nome, valore)
+	a.set_shader_parameter(&"rumore", load("res://effetti/danni/rumore.png"))
+
+
+func esplodi(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int = -1, spinta: float = 1.0) -> int:
+	return _vola(t, posa, vel, seme, pezzi & t.tutti(), spinta, false)
+
+
+func stacca(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int) -> int:
+	return _vola(t, posa, vel, seme, pezzi & t.tutti(), SPINTA_STRAPPO, true)
+
+
+func _vola(t: Tipo, posa: Transform3D, vel: Vector3, seme: int, pezzi: int, spinta: float, insieme: bool) -> int:
+	if pezzi == 0 or not posa.is_finite() or not vel.is_finite():
+		return -1
+	var posto: int = 0
+	var piu_vecchio: float = INF
+	for i: int in t.chi.size():
+		var nato: float = _voli[t.chi[i]].nato if _voli.has(t.chi[i]) else -INF
+		if nato < piu_vecchio:
+			piu_vecchio = nato
+			posto = i
+	_voli.erase(t.chi[posto])
+	var w: Volo = Volo.new()
+	w.tipo = t
+	w.nato = Mondo.tempo
+	w.posa = Transform3D(posa.basis.orthonormalized(), posa.origin)
+	w.vel = vel
+	w.seme = absi(seme) % 2000
+	w.spinta = spinta
+	w.pezzi = pezzi
+	w.insieme = insieme
+	var id: int = _prossimo
+	_prossimo += 1
+	_voli[id] = w
+	t.chi[posto] = id
+	t.mm.set_instance_transform(posto, w.posa)
+	t.mm.set_instance_custom_data(posto, Color(vel.x, vel.y, vel.z, w.nato))
+	var primi: int = (1 << PRIMI) - 1
+	t.mm.set_instance_color(posto, Color(w.seme, -spinta if insieme else spinta, pezzi & primi, pezzi >> PRIMI))
+	t.mm.visible_instance_count = maxi(t.mm.visible_instance_count, posto + 1)
+	t.nodo.visible = true
+	_scatola(t)
+	return id
+
+
+## una volta per fotogramma: spegne i modelli senza pezzi in aria
+func fotogramma() -> void:
+	for t: Tipo in _tipi.values():
+		if t == null or not t.nodo.visible:
+			continue
+		var vivo: bool = false
+		for id: int in t.chi:
+			if _voli.has(id):
+				var eta: float = Mondo.tempo - _voli[id].nato
+				vivo = vivo or (eta >= 0.0 and eta <= VITA)
+		t.nodo.visible = vivo
+		if vivo:
+			_scatola(t)
+
+
+# fin dove può arrivare un pezzo: la velocità dell'aereo frenata, la spinta, la caduta. In coordinate della scena
+func _scatola(t: Tipo) -> void:
+	var tutto: AABB = AABB()
+	for id: int in t.chi:
+		if not _voli.has(id):
+			continue
+		var w: Volo = _voli[id]
+		var arrivo: Vector3 = Mondo.in_scena(w.posa.origin) + Vector3.UP * 60.0
+		var a: AABB = AABB(arrivo, Vector3.ZERO).expand(arrivo + w.vel * 3.6 + Vector3.DOWN * 520.0).grow(90.0)
+		tutto = a if tutto.size == Vector3.ZERO else tutto.merge(a)
+	t.nodo.custom_aabb = tutto
+
+
+## perno, raggio e seme con cui vola un pezzo: quelli suoi, o quelli del gruppo se vola attaccato ad altri (come nello shader)
+func _dati(w: Volo, pezzo: int) -> Array:
+	if not w.insieme:
+		return [w.tipo.perni[pezzo], w.tipo.raggi[pezzo], MotoPezzi.seme(w.seme, pezzo)]
+	var perno: Vector3 = Vector3.ZERO
+	var quanti: float = 0.0
+	for i: int in w.tipo.perni.size():
+		if w.pezzi >> i & 1:
+			perno += w.tipo.perni[i] * w.tipo.raggi[i]
+			quanti += w.tipo.raggi[i]
+	perno /= quanti
+	var raggio: float = 0.0
+	for i: int in w.tipo.perni.size():
+		if w.pezzi >> i & 1:
+			raggio = maxf(raggio, w.tipo.perni[i].distance_to(perno) + w.tipo.raggi[i] * 0.5)
+	return [perno, raggio, MotoPezzi.seme(w.seme, 77)]
+
+
+## la posizione vera del centro di un pezzo (o del gruppo con cui vola) al tempo del mondo dato; INF se non c'è più
+func dove(id: int, pezzo: int, tempo: float) -> Vector3:
+	if not _voli.has(id):
+		return Vector3.INF
+	var w: Volo = _voli[id]
+	var d: Array = _dati(w, pezzo)
+	var fuori: Vector3 = w.posa.basis * ((d[0] as Vector3) - w.tipo.centro)
+	return w.posa * (d[0] as Vector3) + MotoPezzi.pezzo(d[2], fuori, d[1], w.vel, w.spinta, maxf(tempo - w.nato, 0.0))
+
+
+## quando e dove i pezzi più grossi arrivano alla quota data: [ora del mondo, posizione, raggio] per ognuno
+func arrivi(id: int, quota: float) -> Array[Array]:
+	var trovati: Array[Array] = []
+	if not _voli.has(id):
+		return trovati
+	var w: Volo = _voli[id]
+	if w.posa.origin.y - quota > 420.0:
+		return trovati          # in quattordici secondi non arriva giù
+	var quali: Array[int] = []
+	for i: int in w.tipo.perni.size():
+		if w.pezzi >> i & 1:
+			quali.append(i)
+	quali.sort_custom(func(a: int, b: int) -> bool: return w.tipo.raggi[a] > w.tipo.raggi[b])
+	for i: int in quali.slice(0, 1 if w.insieme else QUANTI_TOCCANO):
+		var d: Array = _dati(w, i)
+		var da: Vector3 = w.posa * (d[0] as Vector3)
+		var t: float = MotoPezzi.quando_scende(d[2], w.posa.basis * ((d[0] as Vector3) - w.tipo.centro), d[1], w.vel, w.spinta, da.y - quota, VITA)
+		if t > 0.0:
+			var p: Vector3 = dove(id, i, w.nato + t)
+			trovati.append([w.nato + t, Vector3(p.x, quota, p.z), d[1]])
+	return trovati

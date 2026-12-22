@@ -38,7 +38,7 @@
 | clark | cacciatorpediniere | -2280, 1286 | 234 | 25 |
 | bagley | cacciatorpediniere | 1081, -1404 | 234 | 25 |
 
-Finché manca il modello giusto: `f4f` usa `f6f`, `g4m` usa `g3m`, `lexington` usa `yorktown`, `minneapolis` usa `trento`, `indianapolis` usa `trento`, `clark` usa `fletcher`, `bagley` usa `fletcher`.
+Finché manca il modello giusto: `f4f` usa `f6f`, `lexington` usa `yorktown`, `minneapolis` usa `fletcher`, `indianapolis` usa `fletcher`, `clark` usa `fletcher`, `bagley` usa `fletcher`.
 
 ## Come va, secondo per secondo
 
@@ -84,6 +84,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:02 |  | controllo: «Un Wildcat torna indietro. Chiunque tu sia: tremilatrecento metri, dritto sopra di noi.» |
 | 3:08 |  | riserva: «Li vediamo. Otto, serrati come mattoni. Contro noi due.» |
 | 3:13 |  | controllo: «Non sparate! È un Wildcat! È dei nostri!» |
+| 3:39 |  | riserva: «Wildcat da ovest, fa' presto. Questi non rallentano per noi.» |
 | 3:49 |  | riserva: «Mi si sono inceppate le armi. Resto lo stesso. Loro non lo sanno.» |
 | 3:49 | obiettivo riuscito: torna |  |
 | 3:55 |  | riserva: «Il mio capo lavora a destra. Tu prendi il lato sinistro!» |

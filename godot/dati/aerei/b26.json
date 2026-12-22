@@ -1,0 +1,202 @@
+{
+ "id": "b26",
+ "nome": "Martin B-26B Marauder",
+ "nazione": "USA",
+ "volo": {
+  "carrello_s": 15,
+  "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con b25 [DA VERIFICARE]",
+  "motori": 2,
+  "massa_combattimento_kg": 14000,
+  "superficie_alare_m2": 55.93,
+  "apertura_m": 19.81,
+  "potenza_emergenza_kw": 2759,
+  "potenza_militare_kw": 2400,
+  "vmax_livello_mare_ms": 129.0,
+  "vmax_quota_ms": 140.8,
+  "quota_vmax_m": 4572,
+  "salita_iniziale_ms": 7.62,
+  "stallo_pulito_ms": 51.7,
+  "cd0": 0.022,
+  "mach_critico": 0.65,
+  "v_duro_ms": 145,
+  "giratore_rollio": 0.17,
+  "wn_beccheggio": 1.8,
+  "wn_imbardata": 1.5,
+  "coppia": 0.03,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 20], [300, 34], [450, 28]]
+ },
+ "armamento": {
+  "gruppi": [],
+  "torrette": [
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.45, 4.6], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480},
+   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 0.75, 10.6], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 3000, "portata": 480}
+  ]
+ },
+ "sagoma": {
+  "geometria": {
+   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 36% della lunghezza [DA VERIFICARE]",
+   "misure": {"apertura": 19.81, "lunghezza": 17.75, "altezza": 6.05},
+   "motori": [{"x": -2.95, "y": -0.05, "z": [-2.9, -1.5], "r": 0.7}, {"x": 2.95, "y": -0.05, "z": [-2.9, -1.5], "r": 0.7}],
+   "abitacolo": {"y": 0.65, "z": [-3.6, -2.7]},
+   "fusoliera": [{"y": [-0.1, 0.0], "z": [-5.5, -2.5], "r": 0.9}, {"y": [0.0, 0.0], "z": [-2.5, 5.0], "r": 1.05}, {"y": [0.05, 0.5], "z": [5.0, 10.4], "r": 0.7}],
+   "ala": {"y": 0.5, "da_x": 1.0, "bordo_radice_z": -1.35, "corda_radice": 4.0, "bordo_punta_z": -0.6, "corda_punta": 1.6, "diedro": 1.0},
+   "serbatoi": [{"x": 1.75, "z": 0.45, "meta": [0.6, 0.16, 0.9]}, {"x": 4.6, "z": 0.4, "meta": [0.9, 0.16, 0.7]}],
+   "quota_coda": {"y": 0.75, "z": 8.1, "semi": 4.1, "corda": 2.1},
+   "deriva": {"y": 2.3, "z": 8.0, "corda": 2.5, "mezza_altezza": 1.5},
+   "munizioni": [{"x": 0, "y": 0.4, "z": 5.2, "meta": [0.4, 0.3, 0.3]}]
+  },
+  "struttura": {
+   "robustezza": 2.4,
+   "autosigillanti": true,
+   "corazza_pilota": 9.0,
+   "parabrezza": 10.0,
+   "corazza_motore": 4.0,
+   "liquido": false,
+   "g_rottura": 7.5,
+   "piloti": 2,
+   "estintore": true
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-2.95, -0.05, -2.9], "p1": [-2.95, -0.05, -1.5], "r": 0.7},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [2.95, -0.05, -2.9], "p1": [2.95, -0.05, -1.5], "r": 0.7},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.65, -3.6], "p1": [0.0, 0.65, -2.7], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.1, -5.5], "p1": [0.0, 0.0, -2.5], "r": 0.9},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -2.5], "p1": [0.0, 0.0, 5.0], "r": 1.05},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.05, 5.0], "p1": [0.0, 0.5, 10.4], "r": 0.7},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.137, 0.537, 0.542],
+    "meta": [2.137, 0.17, 1.712],
+    "x": [1.0, -0.017, 0.0],
+    "y": [0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-7.59, 0.615, 0.072],
+    "meta": [2.315, 0.11, 0.867],
+    "x": [1.0, -0.017, 0.0],
+    "y": [0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-7.59, 0.615, 1.184],
+    "meta": [1.806, 0.07, 0.245],
+    "x": [1.0, -0.017, 0.0],
+    "y": [0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.137, 0.537, 0.542],
+    "meta": [2.137, 0.17, 1.712],
+    "x": [1.0, 0.017, 0.0],
+    "y": [-0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [7.59, 0.615, 0.072],
+    "meta": [2.315, 0.11, 0.867],
+    "x": [1.0, 0.017, 0.0],
+    "y": [-0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [7.59, 0.615, 1.184],
+    "meta": [1.806, 0.07, 0.245],
+    "x": [1.0, 0.017, 0.0],
+    "y": [-0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.75, 0.513, 0.45],
+    "meta": [0.6, 0.16, 0.9],
+    "x": [1.0, -0.017, 0.0],
+    "y": [0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.75, 0.513, 0.45],
+    "meta": [0.6, 0.16, 0.9],
+    "x": [1.0, 0.017, 0.0],
+    "y": [-0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.6, 0.563, 0.4],
+    "meta": [0.9, 0.16, 0.7],
+    "x": [1.0, -0.017, 0.0],
+    "y": [0.017, 1.0, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.6, 0.563, 0.4],
+    "meta": [0.9, 0.16, 0.7],
+    "x": [1.0, 0.017, 0.0],
+    "y": [-0.017, 1.0, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-2.15, 0.75, 8.73], "meta": [2.05, 0.08, 0.63]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-2.15, 0.75, 9.78], "meta": [2.05, 0.06, 0.42]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [2.15, 0.75, 8.73], "meta": [2.05, 0.08, 0.63]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [2.15, 0.75, 9.78], "meta": [2.05, 0.06, 0.42]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 2.3, 8.75], "meta": [0.07, 1.5, 0.75]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 2.3, 10.0], "meta": [0.06, 1.5, 0.5]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.4, 5.2], "meta": [0.4, 0.3, 0.3]}
+  ],
+  "misure": {"apertura": 19.81, "lunghezza": 17.75, "altezza": 6.05}
+ },
+ "storico": {
+  "variante": "B-26B (primi esemplari, ala corta) con siluro, Midway, 4 giugno 1942; due dei quattro erano B-26 con una sola canna in coda",
+  "massa_combattimento_kg": {
+   "v": null,
+   "fonte": null,
+   "note": "in «volo» 14000: fra il peso di progetto 27200 lb e il massimo 32000 lb (MARTIN_B26, BAUGHER_B26) [DA VERIFICARE]"
+  },
+  "massa_vuoto_kg": {"v": 9696, "fonte": "MARTIN_B26", "note": "21375 lb"},
+  "superficie_alare_m2": {"v": 55.93, "fonte": "MARTIN_B26", "note": "602 ft2"},
+  "apertura_m": {"v": 19.81, "fonte": "MARTIN_B26", "note": "65 ft"},
+  "lunghezza_m": {"v": 17.75, "fonte": "BG320_B26", "note": "58 ft 3 in il B-26B; 56 ft il B-26"},
+  "potenza_decollo_kw": {"v": 2759, "fonte": "MARTIN_B26", "note": "2 × 1850 hp, R-2800-5"},
+  "vmax_quota_ms": {"v": 140.8, "fonte": "MARTIN_B26", "quota_m": 4572, "note": "315 mph a 15000 ft; 311 mph il B-26B (PROFILE_112)"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "in «volo» ricavata con potenza e densità, circa 289 mph [DA VERIFICARE]"},
+  "salita_iniziale_ms": {"v": 7.62, "fonte": "MARTIN_B26", "note": "1500 ft/min"},
+  "stallo_pulito_ms": {"v": null, "fonte": null, "note": "in «volo» ricavato con CL massimo 1,5; atterraggio 103 mph (PROFILE_112) o 130 (MARTIN_B26) [DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 7620, "fonte": "MARTIN_B26", "note": "25000 ft"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm, torretta dorsale",
+    "quante": {"v": 2, "fonte": "PROFILE_112"},
+    "colpi_totali": {"v": 800, "fonte": "PROFILE_112", "note": "400 per arma"}
+   },
+   {
+    "arma": "Browning M2 12,7 mm, coda",
+    "quante": {"v": 2, "fonte": "PROFILE_112"},
+    "colpi_totali": {"v": 3000, "fonte": "PROFILE_112", "note": "1500 per arma"}
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": null, "fonte": null, "note": "in gioco sì [DA VERIFICARE]"},
+  "corazza": {"v": null, "fonte": null, "note": "in gioco sì [DA VERIFICARE]"}
+ }
+}

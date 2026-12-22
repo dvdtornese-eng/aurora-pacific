@@ -33,6 +33,7 @@ var guadagno_bancata: float = 3.2     ## quanto in fretta la virata assistita va
 var rollio_spurio: float = 0.0        ## rad/s verso destra che l'aereo farebbe da solo (ala colpita)
 var spinta: float = 0.0               ## N
 var spinta_piena: float = 0.0         ## N, a tutta potenza d'emergenza
+var altezza: float = 1000.0           ## m sopra il suolo
 var n_centro: float = 1.0
 var n_su: float = 6.0
 var n_giu: float = -2.0
@@ -45,6 +46,7 @@ var sup_coordina: float = 0.0
 var _cl_max: float = 1.5
 var _cl_0: float = 0.0               ## portanza aggiunta dai flap
 var _peso: float = 1.0
+var _partito: bool = false
 
 
 func _init(s: SchedeVolo.Scheda = null, a: AiutiVolo = null) -> void:
@@ -54,10 +56,29 @@ func _init(s: SchedeVolo.Scheda = null, a: AiutiVolo = null) -> void:
 
 func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var h: float = dt / float(SOTTOPASSI)
+	if not _partito:
+		_partito = true
+		_assesta(a, mondo)
 	for i: int in SOTTOPASSI:
 		_sottopasso(a, h, mondo)
 	var man: float = 0.0 if a.comandi.freno else clampf(a.comandi.manetta, 0.0, 1.0)
 	a.giri = 0.25 + 0.65 * man * minf(1.0, a.menomazioni.spinta) + (0.1 if a.comandi.emergenza else 0.0)
+
+
+## chi mette in volo l'aereo dà muso e velocità nella stessa direzione: qui il muso sale di quanto serve all'ala per reggere il
+## peso. Senza, il primo mezzo secondo è una piccola caduta, che a pelo d'acqua finisce male.
+func _assesta(a: Aereo, mondo: MondoSim) -> void:
+	altezza = a.pos.y - mondo.quota_suolo(a.pos.x, a.pos.z)
+	var aria: Vector3 = a.vel - mondo.vento
+	var v: float = aria.length()
+	var sopra: Vector3 = a.assetto * Vector3.UP
+	if v < 25.0 or sopra.y < 0.2 or absf(aria.dot(sopra)) > 0.01 * v:
+		return
+	pressione = 0.5 * RHO0 * MondoSim.densita_relativa(a.pos.y) * v * v
+	_peso = scheda.massa * Numeri.G
+	var critica: float = scheda.cl_max / scheda.cla + scheda.alfa0
+	var alfa: float = clampf(alfa_per_carico(sopra.y), 0.0, critica - 0.02)
+	a.assetto = (a.assetto * Quaternion(alfa * 0.5, 0.0, 0.0, 1.0)).normalized()
 
 
 ## incidenza che serve per tirare n g alla velocità di adesso
@@ -165,9 +186,10 @@ func _sottopasso(a: Aereo, h: float, mondo: MondoSim) -> void:
 	# ---- resistenza ----
 	var cl: float = 0.5 * (cl_sx + cl_dx)
 	var cd: float = s.cd0 * men.resistenza + s.k_indotta * aiuti.molt_indotta * cl * cl + s.cd_flap * flap
-	if c.carrello:
-		cd += s.cd_carrello
-	if c.freno:
+	cd += s.cd_carrello * a.carrello
+	if c.freni_picchiata and s.cd_freni_picchiata > 0.0:
+		cd += s.cd_freni_picchiata
+	elif c.freno:
 		cd += s.cd_freno
 	var oltre_mach: float = maxf(0.0, mach - s.mach_critico)
 	cd += 6.0 * oltre_mach * oltre_mach + 0.08 * oltre_mach
@@ -249,7 +271,8 @@ func _sottopasso(a: Aereo, h: float, mondo: MondoSim) -> void:
 	a.assetto = (a.assetto + giro * (0.5 * h)).normalized()
 	a.pos += a.vel * h
 	var suolo: float = mondo.quota_suolo(a.pos.x, a.pos.z)
-	a.a_terra = a.pos.y <= suolo
+	altezza = a.pos.y - suolo
+	a.a_terra = altezza <= 0.0
 	if a.a_terra:
 		# niente carrello né urti qui: l'aereo non passa sotto il suolo, al resto pensa chi fa gli atterraggi
 		a.pos.y = suolo

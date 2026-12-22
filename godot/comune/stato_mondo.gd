@@ -85,7 +85,15 @@ func _tinta(c: Color) -> ImageTexture:
 
 func _process(delta: float) -> void:
 	if scorre:
-		tempo += minf(delta, 0.05)
+		segna(tempo + minf(delta, 0.05))
+	else:
+		segna(tempo)
+
+
+## mette l'orologio del mondo. In volo lo comanda la partita (ScenaVolo): così le nuvole che si vedono sono quelle in cui
+## la simulazione dice che ci si nasconde, e onde e fumi si fermano, rallentano e riprendono con lei
+func segna(secondi: float) -> void:
+	tempo = secondi
 	RenderingServer.global_shader_parameter_set(&"tempo_mondo", tempo)
 
 

@@ -1,0 +1,78 @@
+# Effetti di combattimento (22/12)
+
+Codice in `godot/effetti/`, prove in `godot/prove/effetti/`, foto con `godot/strumenti/effetti/scatta.sh`.
+Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/documenti/LIMITI-IPHONE.md`.
+
+## Come funziona
+- La simulazione manda eventi (`Evento`), gli effetti li disegnano e basta: stessa missione, stesse immagini.
+- Ogni sbuffo è una riga scritta una volta, alla nascita. Dove si trova, quanto è largo e di che colore lo calcola la scheda grafica dal
+  tempo: niente lavoro per fotogramma sul processore, e rallentatore e pausa funzionano da soli.
+- Uno scoppio intero (lampo, fuoco, fumo, schegge) è **una chiamata di disegno**. Una sola chiamata anche per tutti i traccianti e le
+  vampe, una per tutti i colpi piccoli, una per tutte le scie.
+- I rottami sono i pezzi dei **modelli veri**: `strumenti/effetti/frantuma.gd` taglia i `.glb` in 22 pezzi. L'aereo che perde un'ala usa
+  gli stessi pezzi senza quell'ala, quindi lo strappo combacia. **Da rilanciare quando un modello cambia o arriva un aereo nuovo**
+  (`godot --headless --path godot -s res://strumenti/effetti/frantuma.gd`, 4 secondi): se si dimentica, `prova_rottami.gd` si ferma.
+- Fori, strappi e bruciature si calcolano sulla vernice dell'aereo, nel punto colpito: nessuna immagine in più, nessuna chiamata in più.
+- La scia di un aereo colpito è un nastro continuo. Gli sbuffi compaiono solo quando sono così larghi da toccarsi: mai palline in fila.
+- I disegni sono cotti da noi (`fogli/`, licenze in `effetti/RISORSE.json`), con sei direzioni di luce: il fumo prende il sole giusto.
+
+## Che cosa c'è
+| Effetto | Evento | Stato |
+|---|---|---|
+| Traccianti e vampe per arma | SPARO | foto, prova |
+| Colpi su lamiera, mare, terra | COLPO_AEREO, COLPO_MARE, COLPO_TERRA, COLPO_NAVE | foto, prova |
+| Fumo, fuoco, caduta | FUMO, INCENDIO, ABBATTUTO | foto anche in missione, prova |
+| Esplosione in volo | ESPLOSIONE | foto anche in missione, prova |
+| Caduta in acqua e a terra | SCHIANTO_MARE, SCHIANTO_TERRA | foto isolata, prova |
+| Bombe su mare, terra, nave (forza 0 = solo lo spruzzo) | SCOPPIO_BOMBA | foto anche in missione, prova |
+| Contraerea | SCOPPIO_FLAK | foto isolata, prova |
+| Incendio con colonna | INCENDIO di un edificio | foto isolata, prova |
+| Schiuma e nafta che restano, terra bruciata | dopo scoppi, tuffi, incendi | foto, prova |
+| Pezzi che si staccano, aereo monco, aereo in pezzi | PEZZO_PERSO, ESPLOSIONE | foto, prova, `--moto` |
+| Fori, strappi, bruciature sull'aereo | COLPO_AEREO, INCENDIO | foto, prova |
+| Navi che bruciano (il fuoco segue la nave) | INCENDIO di una nave | foto in missione (op3-m3), prova |
+| Navi che affondano: di lato, di prua, esplosa; «sotto» = solo acqua che ribolle | NAVE_AFFONDA | foto in missione (op3-m3), prova |
+| Siluro: tuffo, scia di bolle, colonna (forza 0 = un tonfo) | SILURO_IN_ACQUA, SILURO_A_SEGNO | scia vista in missione (op3-m2); colonna: foto isolata; prova |
+| Taglio bianco del periscopio, 20 m | nave di classe «sommergibile» | foto in missione (op1-s2), prova |
+
+## Limiti sul telefono
+| Voce | Limite nel codice | Misurato |
+|---|---|---|
+| Scoppi vivi insieme | 14 (28 su PC) | +1 chiamata ciascuno |
+| Aerei che fumano insieme | 8 (16 su PC) | +1 chiamata ciascuno, più il nastro comune |
+| Navi che bruciano insieme | 5, con 2 focolai (10 e 3 su PC) | +1 chiamata ciascuna |
+| Scie di siluri e periscopi | 14 (32 su PC) | 1 chiamata per tutte |
+| Pezzi di un aereo | 20.000 triangoli per tipo | da 12.000 (F6F) a 19.400 (B5N), 1 chiamata per tipo |
+| Lampi che illuminano chi guarda | 3 al secondo (fotosensibilità) | controllato dalla prova |
+| Texture degli effetti | 12 MB, la prova si ferma sopra | 11,5 MB |
+| Forza massima del colore | 2,0 (oltre, il renderer Mobile taglia) | nella ricetta |
+| Lettura di profondità o schermo | mai | nessuna |
+| Chiamate in tutto, missione op3-m1 senza strumenti | | da 14 a 86, aerei compresi |
+| Chiamate in tutto, op3-m3 con una portaerei che affonda, senza strumenti | | da 30 a 32, circa 250.000 triangoli |
+| Chiamate in tutto, con gli strumenti a schermo | 400 (`G1-ARCHITETTURA.md`) | **da 395 a 443**: circa 350 sono dell'interfaccia |
+
+Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata: valgono come numeri di chiamate, **non come velocità**.
+
+## Non verificato
+- Fotogrammi al secondo, calore e memoria su iPhone vero; sovradisegno col fumo addosso alla camera.
+- Quanto dopo il siluro affiorano le bolle (3 secondi nel codice) [DA VERIFICARE con fotografie dell'epoca].
+- Mancano i modelli del siluro in corsa e del tubo del periscopio: si vede solo l'acqua.
+
+## Scoperto provando in missione
+La sagoma che riceve i colpi sta 2,6-2,8 m davanti al modello visibile (a6m, f6f). `effetti/sul_modello.gd` riporta il disegno sul
+modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: quando li corregge, lo spostamento diventa zero da solo.
+
+## Altre foto e controlli
+- Un'altra ora o un altro aereo: `scatta.sh --inquadrature=ala --tipo=f6f --ora=21`. Verificate di notte e a 390×844: sparo, contraerea,
+  bomba su nave.
+- `scatta.sh --solo=effetti --moto`: i pezzi stanno dove dicono i conti? Serve una scheda grafica anche finta, quindi non è in `prova.sh`.
+- Dentro una missione: `prove/effetti/battaglia.tscn` (`--guarda=tipo` segue un mezzo, `--fragili=2` fa affondare le navi con due bombe).
+
+## Foto (profilo telefono)
+![Portaerei che affonda, missione op3-m3](foto/missione-portaerei-affonda.jpg)
+![Due siluri in corsa, missione op3-m2](foto/missione-siluri.jpg)
+![Lo Zero ferito e bruciato](foto/zero-ferito.jpg)
+![Lo Zero perde un'ala](foto/zero-perde-ala.jpg)
+![Abbattimento visto dal giocatore](foto/missione-abbattimento.jpg)
+![Formazione sotto attacco](foto/missione-formazione.jpg)
+![Scia di un aereo in fiamme](foto/missione-scia-in-fiamme.jpg)

@@ -232,7 +232,8 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 		Sagome.Parte.MOTORE:
 			if caso.numero() < 0.07 * n * sconto:
 				var k: int = motori.find(i)
-				perdita_olio[k] = minf(0.08, perdita_olio[k] + caso.tra(0.003, 0.01))
+				# un foro di fucile gocciola, uno da 20 mm svuota: senza, un colpo solo da 7,7 fermava il motore due minuti dopo
+				perdita_olio[k] = minf(0.08, perdita_olio[k] + caso.tra(0.003, 0.01) * sconto * clampf(w.danno / 3.2, 0.35, 1.5))
 			if caso.numero() < 0.5 * w.p_incendio * n * letalita * sconto * (1.0 - frazione(i)):
 				_accendi(a, i, 0.2, eventi)
 		Sagome.Parte.RADIATORE:
@@ -332,7 +333,8 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 	if colpi_presi == 0 and parti_mancanti == 0 and fuoco <= 0.0:
 		return
 
-	# olio, liquido di raffreddamento e calore, motore per motore
+	# olio, liquido di raffreddamento e calore, motore per motore. Chi è protetto dalla storia si scalda ma non grippa
+	var tetto: float = 0.6 if minimo > 0.0 else 1.0
 	for k: int in motori.size():
 		if perdita_olio[k] > 0.0 and olio[k] > 0.0:
 			olio[k] = maxf(0.0, olio[k] - perdita_olio[k] * dt)
@@ -342,9 +344,9 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 			liquido[k] = maxf(0.0, liquido[k] - perdita_liquido[k] * dt)
 		var prima_calore: float = calore[k]
 		if olio[k] <= 0.0:
-			calore[k] = minf(1.0, calore[k] + 0.03 * dt)
+			calore[k] = minf(tetto, calore[k] + 0.03 * dt)
 		elif sagoma.liquido and liquido[k] < 0.4:
-			calore[k] = minf(1.0, calore[k] + 0.05 * (1.0 - liquido[k] / 0.4) * dt)
+			calore[k] = minf(tetto, calore[k] + 0.05 * (1.0 - liquido[k] / 0.4) * dt)
 		if prima_calore < 1.0 and calore[k] >= 1.0:
 			var i: int = motori[k]
 			integ[i] = 0.0
@@ -369,7 +371,7 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 
 	# cedimento di un'ala sotto carico
 	var g: float = absf(a.carico)
-	if g > 2.5:
+	if g > 2.5 and minimo <= 0.0:
 		for i: int in sagoma.quante:
 			var p: int = sagoma.parte[i]
 			if (p != Sagome.Parte.ALA_RADICE and p != Sagome.Parte.ALA_ESTERNA) or integ[i] <= 0.0:

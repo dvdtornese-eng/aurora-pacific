@@ -3,6 +3,7 @@
  "nome": "North American B-25J Mitchell",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 15,
   "motori": 2,
   "massa_combattimento_kg": 13000,
   "superficie_alare_m2": 56.67,
@@ -27,12 +28,12 @@
  "armamento": {
   "gruppi": [],
   "torrette": [
-   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.9, -0.5], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480},
-   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 1.0, 8.2], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 600, "portata": 480},
+   {"nome": "DORSAL TURRET", "arma": "m2_50_dif", "pos": [0, 1.9, 0.75], "asse": [0, 1, 0.35], "cos": 0.15, "canne": 2, "colpi": 800, "portata": 480},
+   {"nome": "TAIL GUN", "arma": "m2_50_dif", "pos": [0, 1.0, 9.31], "asse": [0, 0.05, 1], "cos": 0.74, "canne": 2, "colpi": 600, "portata": 480},
    {
     "nome": "LEFT WAIST GUN",
     "arma": "m2_50_dif",
-    "pos": [-1.0, 0.55, 3.2],
+    "pos": [-1.0, 0.55, 4.45],
     "asse": [-1, -0.1, 0.55],
     "cos": 0.5,
     "canne": 1,
@@ -42,7 +43,7 @@
    {
     "nome": "RIGHT WAIST GUN",
     "arma": "m2_50_dif",
-    "pos": [1.0, 0.55, 3.2],
+    "pos": [1.0, 0.55, 4.45],
     "asse": [1, -0.1, 0.55],
     "cos": 0.5,
     "canne": 1,
@@ -65,17 +66,17 @@
    "estintore": true
   },
   "parti": [
-   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-2.87, -0.1, -4.0], "p1": [-2.87, -0.1, -2.5], "r": 0.75},
-   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [2.87, -0.1, -4.0], "p1": [2.87, -0.1, -2.5], "r": 0.75},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.9, -5.2], "p1": [0, 0.9, -4.3], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -7.265], "p1": [0, 0.0, -3.5], "r": 0.85},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.5], "p1": [0, 0.18, 6.665], "r": 0.527},
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-2.87, -0.1, -1.998], "p1": [-2.87, -0.1, -0.498], "r": 0.75},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [2.87, -0.1, -1.998], "p1": [2.87, -0.1, -0.498], "r": 0.75},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.9, -3.34], "p1": [0.0, 0.9, -2.44], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -5.968], "p1": [0.0, 0.0, -1.307], "r": 0.85},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.519], "p1": [0.0, 0.18, 8.46], "r": 0.527},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-3.118, 0.419, -1.789],
-    "meta": [2.268, 0.17, 1.383],
+    "c": [-3.118, 0.419, 0.516],
+    "meta": [2.268, 0.17, 1.562],
     "x": [0.999, -0.052, 0.0],
     "y": [0.052, 0.999, 0.0]
    },
@@ -83,8 +84,8 @@
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-7.843, 0.666, -1.863],
-    "meta": [2.457, 0.11, 0.834],
+    "c": [-7.843, 0.666, 0.131],
+    "meta": [2.457, 0.11, 0.841],
     "x": [0.999, -0.052, 0.0],
     "y": [0.052, 0.999, 0.0]
    },
@@ -92,8 +93,8 @@
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-7.892, 0.669, -0.766],
-    "meta": [1.916, 0.07, 0.263],
+    "c": [-7.892, 0.669, 1.204],
+    "meta": [1.916, 0.07, 0.236],
     "x": [0.999, -0.052, 0.0],
     "y": [0.052, 0.999, 0.0]
    },
@@ -101,8 +102,8 @@
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [3.118, 0.419, -1.789],
-    "meta": [2.268, 0.17, 1.383],
+    "c": [3.118, 0.419, 0.516],
+    "meta": [2.268, 0.17, 1.562],
     "x": [0.999, 0.052, 0.0],
     "y": [-0.052, 0.999, 0.0]
    },
@@ -110,8 +111,8 @@
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [7.843, 0.666, -1.863],
-    "meta": [2.457, 0.11, 0.834],
+    "c": [7.843, 0.666, 0.131],
+    "meta": [2.457, 0.11, 0.841],
     "x": [0.999, 0.052, 0.0],
     "y": [-0.052, 0.999, 0.0]
    },
@@ -119,8 +120,8 @@
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [7.892, 0.669, -0.766],
-    "meta": [1.916, 0.07, 0.263],
+    "c": [7.892, 0.669, 1.204],
+    "meta": [1.916, 0.07, 0.236],
     "x": [0.999, 0.052, 0.0],
     "y": [-0.052, 0.999, 0.0]
    },
@@ -128,8 +129,8 @@
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.9, 0.355, -1.96],
-    "meta": [0.8, 0.15, 0.8],
+    "c": [-1.9, 0.355, 0.413],
+    "meta": [0.8, 0.15, 0.92],
     "x": [0.999, -0.052, 0.0],
     "y": [0.052, 0.999, 0.0]
    },
@@ -137,8 +138,8 @@
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.9, 0.355, -1.96],
-    "meta": [0.8, 0.15, 0.8],
+    "c": [1.9, 0.355, 0.413],
+    "meta": [0.8, 0.15, 0.92],
     "x": [0.999, 0.052, 0.0],
     "y": [-0.052, 0.999, 0.0]
    },
@@ -146,8 +147,8 @@
     "parte": "serbatoio",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.6, 0.497, -1.96],
-    "meta": [0.9, 0.15, 0.7],
+    "c": [-4.6, 0.497, 0.219],
+    "meta": [0.9, 0.15, 0.763],
     "x": [0.999, -0.052, 0.0],
     "y": [0.052, 0.999, 0.0]
    },
@@ -155,20 +156,21 @@
     "parte": "serbatoio",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.6, 0.497, -1.96],
-    "meta": [0.9, 0.15, 0.7],
+    "c": [4.6, 0.497, 0.219],
+    "meta": [0.9, 0.15, 0.763],
     "x": [0.999, 0.052, 0.0],
     "y": [-0.052, 0.999, 0.0]
    },
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.75, 0.3, 6.22], "meta": [1.65, 0.08, 0.57]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.75, 0.3, 7.17], "meta": [1.65, 0.06, 0.38]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.75, 0.3, 6.22], "meta": [1.65, 0.08, 0.57]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.75, 0.3, 7.17], "meta": [1.65, 0.06, 0.38]},
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-3.3, 1.3, 6.24], "meta": [0.07, 1.0, 0.54]},
-   {"parte": "timone", "lato": -1, "forma": "scatola", "c": [-3.3, 1.3, 7.14], "meta": [0.06, 1.0, 0.36]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [3.3, 1.3, 6.24], "meta": [0.07, 1.0, 0.54]},
-   {"parte": "timone", "lato": 1, "forma": "scatola", "c": [3.3, 1.3, 7.14], "meta": [0.06, 1.0, 0.36]}
-  ]
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.75, 0.3, 7.484], "meta": [1.65, 0.08, 0.402]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.75, 0.3, 8.154], "meta": [1.65, 0.06, 0.268]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.75, 0.3, 7.484], "meta": [1.65, 0.08, 0.402]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.75, 0.3, 8.154], "meta": [1.65, 0.06, 0.268]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-3.3, 1.3, 7.537], "meta": [0.07, 1.0, 0.405]},
+   {"parte": "timone", "lato": -1, "forma": "scatola", "c": [-3.3, 1.3, 8.212], "meta": [0.06, 1.0, 0.27]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [3.3, 1.3, 7.537], "meta": [0.07, 1.0, 0.405]},
+   {"parte": "timone", "lato": 1, "forma": "scatola", "c": [3.3, 1.3, 8.212], "meta": [0.06, 1.0, 0.27]}
+  ],
+  "origine": {"muso_z": -6.82, "da": "pianta del modello web, baricentro a un terzo della corda [DA VERIFICARE]"}
  },
  "storico": {
   "variante": "B-25J, motori R-2600-29, 12 mitragliatrici",

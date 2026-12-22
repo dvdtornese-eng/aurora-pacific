@@ -28,6 +28,18 @@ Se la voce è registrata da una persona: si mette il file `.ogg` al suo posto e 
 `<python con bpy 5.3> -I cabina.py <pilota-usa.glb del gioco web> godot/personaggi/pilota-cabina/usa.glb usa` (e lo stesso con `giap`). Parte dai
 piloti seduti in `app-sorgenti/aurora-squadron/pacifico/src/modelli/`, già fatti da Meshy: ossa dritte, mani chiuse, gambe tagliate pulite.
 
+Poi quelli da lontano, che partono dal file appena scritto (serve anche scipy, un minuto ciascuno):
+`<python con bpy 5.3> -I cabina_lontano.py godot/personaggi/pilota-cabina/usa.glb godot/personaggi/pilota-cabina/usa_lontano.glb` (e lo stesso con `giap`).
+
+## Rifare chi si lancia col paracadute
+
+`<python con bpy 5.3 e scipy> -I paracadutista.py <pilota-usa-rig.glb> godot/personaggi/paracadute/usa.glb usa` (e lo stesso con `giap`): scrive anche
+`usa_lontano.glb`. L'originale è il pilota intero con le ossa di Meshy, sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`. La posa (mani, gomiti, gambe)
+sta nello script, in gradi e metri. `ridotto.py` tiene i pezzi in comune fra questi script e non si esegue da solo.
+
+**Manca la calotta.** Quando c'è un modello con licenza buona va in `godot/personaggi/paracadute/calotta.glb`: in metri, bocca in basso, lo zero al centro
+della bocca, larga circa 7,3 m, con le funi che scendono fino a 7 m sotto (dove stanno le mani). Da quel momento il lancio si vede da solo nella partita.
+
 ## Rifare un volto
 
 `PYTHON=<python con bpy 5.3, numpy, scipy, pillow> rifai-volto.sh usa <originale di Meshy>` fa, nell'ordine: `estrai.py` (busto, in metri), `volto.py`

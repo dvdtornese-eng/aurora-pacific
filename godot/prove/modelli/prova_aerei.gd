@@ -100,6 +100,35 @@ func prova_parti_mobili() -> void:
 		v.queue_free()
 
 
+## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto
+func prova_freni_in_picchiata() -> void:
+	for id: String in _tutti():
+		if not StringName(id) in ComandiGiocatore.CON_FRENI_PICCHIATA:
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var a: Aereo = v.mezzo as Aereo
+		v.disegna(1.0, 0.03)
+		var chiusi: Dictionary[String, Transform3D] = _pose(v)
+		verifica(chiusi.has("Freno_sx") and chiusi.has("Freno_dx"), "%s: i freni in picchiata non si aprono, mancano «Freno_sx» e «Freno_dx»" % id)
+		if not (chiusi.has("Freno_sx") and chiusi.has("Freno_dx")):
+			v.queue_free()
+			continue
+		a.comandi.flap = 1.0
+		for i: int in 120:
+			v.disegna(1.0, 1.0 / 30.0)
+		var atterra: Dictionary[String, Transform3D] = _pose(v)
+		a.comandi.flap = 0.0
+		a.comandi.freni_picchiata = true
+		for i: int in 120:
+			v.disegna(1.0, 1.0 / 30.0)
+		var picchia: Dictionary[String, Transform3D] = _pose(v)
+		for lato: String in ["sx", "dx"]:
+			verifica(absf(_sale(chiusi, atterra, "Freno_" + lato)) < 0.01, "%s: col flap si apre anche il freno di sopra (%s)" % [id, lato])
+			verifica(_sale(chiusi, picchia, "Freno_" + lato) > 0.25, "%s: il freno di sopra non si alza (%s)" % [id, lato])
+			verifica(_sale(chiusi, picchia, "Flap_" + lato) < -0.25, "%s: il freno di sotto non scende (%s)" % [id, lato])
+		v.queue_free()
+
+
 func prova_carrello() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
@@ -113,11 +142,30 @@ func prova_carrello() -> void:
 		var pancia: float = _piu_basso(v, v.find_children("Corpo", "MeshInstance3D", true, false))
 		verifica(su > pancia - 0.05, "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
 		(v.mezzo as Aereo).comandi.carrello = true
-		for i: int in 240:
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var giu: float = _piu_basso(v, gambe)
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
 		nota("%s: pancia a %.2f m, ruote a %.2f m" % [id, pancia, giu])
+		v.queue_free()
+
+
+## 22/12, F6F: col carrello giù i portelli pendevano staccati fra le gambe, come due lastre. A carrello fuori un portello o è tornato
+## al suo posto o tocca la sua gamba
+func prova_portelli_non_pendono() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		v.disegna(1.0, 0.03)
+		var chiusi: Dictionary[String, Transform3D] = _pose(v)
+		(v.mezzo as Aereo).comandi.carrello = true
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
+			v.disegna(1.0, 1.0 / 30.0)
+		var aperti: Dictionary[String, Transform3D] = _pose(v)
+		for nome: String in aperti:
+			if nome.begins_with("Portello_"):
+				var tornato: bool = chiusi[nome].basis.is_equal_approx(aperti[nome].basis)
+				var gamba: String = nome.replace("Portello", "Carrello")
+				verifica(tornato or _scatola(v, nome).grow(0.06).intersects(_scatola(v, gamba)), "%s: a carrello giù «%s» pende lontano dalla gamba" % [id, nome])
 		v.queue_free()
 
 
@@ -134,6 +182,108 @@ func prova_texture_secondo_il_dispositivo() -> void:
 			v.queue_free()
 		verifica(lati[1] <= 2048, "%s: sul telefono la texture è di %d punti" % [id, lati[1]])
 		verifica(lati[0] >= lati[1], "%s: sul computer la texture è più piccola che sul telefono" % id)
+
+
+## 22/12: l'app per iPhone esce senza le texture a misura piena. Un aereo che ha solo quelle da telefono si veste lo stesso, con la sua
+## livrea, e non resta bianco nemmeno se qualcuno alza la grafica. L'aereo finto vive solo in memoria
+func prova_solo_texture_da_telefono() -> void:
+	var cartella: String = "res://prove/modelli/finto/"
+	var in_memoria: Array[Texture2D] = []
+	for n: String in ["finto_colore", "finto_orm", "finto_normali", "finto_marina_colore"]:
+		var t: PlaceholderTexture2D = PlaceholderTexture2D.new()
+		t.take_over_path(cartella + n + "_telefono.webp")
+		in_memoria.append(t)
+	var s: SchedaMezzo = SchedaMezzo.da_dizionario({"id": "finto", "categoria": "aereo", "nome": "finto", "misure": [1, 1, 1], "scena": cartella + "finto.tscn"})
+	for profilo: String in ["mobile", "high"]:
+		for livrea: String in ["", "marina", "mai_vista"]:
+			var radice: Node3D = Node3D.new()
+			var vicino: MeshInstance3D = MeshInstance3D.new()
+			vicino.name = "Vicino"
+			vicino.mesh = BoxMesh.new()
+			radice.add_child(vicino)
+			Vestito.metti(radice, s, load("res://profili/%s.tres" % profilo) as ProfiloGrafico, livrea)
+			var m: ShaderMaterial = vicino.get_surface_override_material(0) as ShaderMaterial
+			uguale(m.get_shader_parameter(&"colore"), in_memoria[3 if livrea == "marina" else 0], "%s, livrea «%s»: il colore da telefono" % [profilo, livrea])
+			uguale(m.get_shader_parameter(&"orm"), in_memoria[1], "%s: l'orm da telefono" % profilo)
+			uguale(m.get_shader_parameter(&"normali"), in_memoria[2], "%s: le normali da telefono" % profilo)
+			radice.free()
+
+
+## High: colore pieno, rilievo e materiali a metà misura (sul Mac di Davide le texture prendevano 781 MB); nell'hangar tutto pieno
+func prova_rilievo_a_meta_in_high() -> void:
+	var cartella: String = "res://prove/modelli/misure/"
+	var in_memoria: Dictionary[String, Texture2D] = {}
+	for n: String in ["colore", "orm", "normali"]:
+		for coda: String in ["", "_telefono"]:
+			var t: PlaceholderTexture2D = PlaceholderTexture2D.new()
+			t.take_over_path(cartella + "misure_" + n + coda + ".webp")
+			in_memoria[n + coda] = t
+	var s: SchedaMezzo = SchedaMezzo.da_dizionario({"id": "misure", "categoria": "aereo", "nome": "misure", "misure": [1, 1, 1], "scena": cartella + "misure.tscn"})
+	for caso: Array in [["mobile", false, "_telefono", "_telefono"], ["high", false, "", "_telefono"], ["high", true, "", ""], ["ultra", false, "", ""]]:
+		var radice: Node3D = Node3D.new()
+		var vicino: MeshInstance3D = MeshInstance3D.new()
+		vicino.name = "Vicino"
+		vicino.mesh = BoxMesh.new()
+		radice.add_child(vicino)
+		Vestito.metti(radice, s, load("res://profili/%s.tres" % caso[0]) as ProfiloGrafico, "", caso[1])
+		var m: ShaderMaterial = vicino.get_surface_override_material(0) as ShaderMaterial
+		uguale(m.get_shader_parameter(&"colore"), in_memoria["colore" + caso[2]], "%s: colore" % [caso])
+		uguale(m.get_shader_parameter(&"orm"), in_memoria["orm" + caso[3]], "%s: materiali" % [caso])
+		uguale(m.get_shader_parameter(&"normali"), in_memoria["normali" + caso[3]], "%s: rilievo" % [caso])
+		radice.free()
+
+
+## 22/12, F6F: il numero sul muso a destra si leggeva allo specchio, perché Meshy riflette un fianco sull'altro. Si guarda il colore
+## vero sui due fianchi: una scritta dritta corre verso il muso a destra e verso la coda a sinistra
+func prova_scritte_dritte() -> void:
+	for id: String in _tutti():
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		if not s.grezza.has("scritte"):
+			continue
+		var img: Image = (load("%s%s/%s_colore.webp" % [CARTELLA, id, id]) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var m: Node = (load(s.scena) as PackedScene).instantiate()
+		var parti: Array[Node] = m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false)
+		for q: Dictionary in s.grezza["scritte"]:
+			var destra: PackedFloat32Array = _striscia(m, parti, img, q, 1.0)
+			var sinistra: PackedFloat32Array = _striscia(m, parti, img, q, -1.0)
+			var allo_specchio: float = _somiglia(destra, sinistra, false)
+			var dritta: float = _somiglia(destra, sinistra, true)
+			verifica(dritta > 0.35 and dritta > allo_specchio + 0.1, "%s: «%s» si legge allo specchio da una parte (%.2f contro %.2f)" % [id, q["testo"], dritta, allo_specchio])
+		m.free()
+
+
+## 22/12: fra ala e alettoni restava una fessura; sul telefono, da dietro, si vedeva una riga di puntini neri. Ora la pelle dell'ala
+## entra di qualche millimetro sotto quella della superficie mobile: due millimetri dietro alla cerniera l'ala c'è ancora
+func prova_cerniere_senza_fessura() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		var vicino: Node3D = m.get_node("Vicino") as Node3D
+		var corpo: MeshInstance3D = vicino.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var pelle: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+		for n: Node in vicino.find_children("*", "MeshInstance3D", true, false):
+			if String(n.name).get_slice("_", 0) not in ["Alettone", "Flap"]:
+				continue
+			var s: MeshInstance3D = n as MeshInstance3D
+			var a: Transform3D = _posa(m, corpo).affine_inverse() * _posa(m, s)
+			var largo: AABB = s.mesh.get_aabb()
+			var piene: int = 0
+			for k: int in 20:
+				var x: float = largo.position.x + largo.size.x * (0.05 + 0.9 * k / 19.0)
+				if not pelle.intersect_segment(a * Vector3(x, 0.5, 0.002), a * Vector3(x, -0.5, 0.002)).is_empty():
+					piene += 1
+			verifica(piene >= 17, "%s: fra ala e %s c'è una fessura (pelle continua in %d punti su 20)" % [id, s.name, piene])
+		m.free()
+
+
+## una livrea in più è completa: da vicino, per il telefono e da lontano
+func prova_livree_in_piu() -> void:
+	for id: String in _tutti():
+		for livrea: Dictionary in SchedaMezzo.di(StringName(id)).grezza.get("livree", []) as Array:
+			var l: String = livrea["id"]
+			for n: String in ["%s_%s_colore", "%s_%s_colore_telefono", "%s_lontano_%s_colore"]:
+				verifica(ResourceLoader.exists("%s%s/%s.webp" % [CARTELLA, id, n % [id, l]]), "%s: alla livrea %s manca %s" % [id, l, n % [id, l]])
 
 
 ## l'occlusione cotta male mette al buio tutto l'aereo (22/12: gli originali sovrapposti ai pezzi finiti la portavano a un quarto)
@@ -155,6 +305,25 @@ func prova_leggeri_sul_telefono() -> void:
 		v.free()
 	var nave: SchedaMezzo = SchedaMezzo.di(&"yorktown", &"nave")
 	verifica(Vestito.stacco_di(nave, load("res://profili/mobile.tres") as ProfiloGrafico) > 3.0 * nave.misure.z, "una portaerei resta quella vera finché è grande sullo schermo")
+
+
+## a qualunque distanza nasca, un aereo si deve vedere: chi è appena nato resta nascosto nel margine dello scambio, e se i due margini si
+## toccano lì non c'è né il modello vicino né quello lontano (succedeva fra 250 e 282 metri)
+func prova_si_vede_a_ogni_distanza() -> void:
+	for id: String in _tutti():
+		for profilo: String in ["mobile", "high"]:
+			var v: VistaAereo = _monta(id, profilo)
+			var fino: float = INF
+			var da: float = 0.0
+			for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
+				var m: MeshInstance3D = n as MeshInstance3D
+				if m.visibility_range_end > 0.0:
+					fino = minf(fino, m.visibility_range_end - m.visibility_range_end_margin)
+			for n: Node in v.find_child("Lontano", true, false).find_children("*", "MeshInstance3D", true, false):
+				var m: MeshInstance3D = n as MeshInstance3D
+				da = maxf(da, m.visibility_range_begin + m.visibility_range_begin_margin)
+			verifica(da > 0.0 and da <= fino + 0.01, "%s su %s: fra %d e %d metri non si vede niente" % [id, profilo, fino, da])
+			v.queue_free()
 
 
 func prova_occlusione_chiara() -> void:
@@ -201,6 +370,95 @@ func _estremo_di(v: VistaAereo, quali: Array[Node], asse: int, verso: float) -> 
 		for i: int in 8:
 			e = maxf(e, (t * m.get_aabb().get_endpoint(i))[asse] * verso)
 	return e * verso
+
+
+const COLONNE: int = 40
+const RIGHE: int = 9
+
+
+## la luce del colore sul fianco (verso +1 = destra) in una griglia attorno alla scritta; −1 dove non c'è l'aereo.
+## Guarda tutti i pezzi verniciati: il codice di coda sta metà sulla deriva e metà sul timone
+func _striscia(radice: Node, parti: Array[Node], img: Image, q: Dictionary, verso: float) -> PackedFloat32Array:
+	var centro: Vector2 = Vector2(q["centro"][0], q["centro"][1])
+	var mezza: Vector2 = Vector2(float(q["misura"]) * 0.5, float(q["misura"]) * 0.12)
+	var scatola: Rect2 = Rect2(centro - mezza, mezza * 2.0)
+	var luce: PackedFloat32Array = PackedFloat32Array()
+	luce.resize(COLONNE * RIGHE)
+	luce.fill(-1.0)
+	var fuori: PackedFloat32Array = PackedFloat32Array()
+	fuori.resize(COLONNE * RIGHE)
+	fuori.fill(-INF)
+	for n: Node in parti:
+		var m: MeshInstance3D = n as MeshInstance3D
+		var dove: Transform3D = _posa(radice, m)
+		for s: int in m.mesh.get_surface_count():
+			if String(m.mesh.surface_get_material(s).resource_name) == "vernice":
+				_campiona(dove, m.mesh.surface_get_arrays(s), img, scatola, verso, luce, fuori)
+	return luce
+
+
+## dove sta un pezzo rispetto alla radice, anche fuori dalla scena
+func _posa(radice: Node, n: Node) -> Transform3D:
+	var dove: Transform3D = Transform3D.IDENTITY
+	while n != radice:
+		dove = (n as Node3D).transform * dove
+		n = n.get_parent()
+	return dove
+
+
+func _campiona(dove: Transform3D, a: Array, img: Image, scatola: Rect2, verso: float, luce: PackedFloat32Array, fuori: PackedFloat32Array) -> void:
+	var p: PackedVector3Array = dove * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t: int in range(0, indici.size(), 3):
+		var i: int = indici[t]
+		var j: int = indici[t + 1]
+		var k: int = indici[t + 2]
+		var A: Vector2 = Vector2(p[i].z, p[i].y)
+		var B: Vector2 = Vector2(p[j].z, p[j].y)
+		var C: Vector2 = Vector2(p[k].z, p[k].y)
+		var r: Rect2 = Rect2(A, Vector2.ZERO).expand(B).expand(C)
+		var area: float = (B - A).cross(C - A)
+		if (p[i].x + p[j].x + p[k].x) * verso < 0.0 or absf(area) < 1e-9 or not scatola.intersects(r, true):
+			continue
+		for y: int in RIGHE:
+			for x: int in COLONNE:
+				var g: Vector2 = scatola.position + scatola.size * Vector2((x + 0.5) / COLONNE, (y + 0.5) / RIGHE)
+				var u: float = (g - A).cross(C - A) / area
+				var w: float = (B - A).cross(g - A) / area
+				if u < 0.0 or w < 0.0 or u + w > 1.0:
+					continue
+				var x3: float = (p[i].x * (1.0 - u - w) + p[j].x * u + p[k].x * w) * verso
+				if x3 > fuori[y * COLONNE + x]:
+					fuori[y * COLONNE + x] = x3
+					var d: Vector2 = uv[i] * (1.0 - u - w) + uv[j] * u + uv[k] * w
+					var c: Color = img.get_pixel(clampi(int(d.x * img.get_width()), 0, img.get_width() - 1), clampi(int(d.y * img.get_height()), 0, img.get_height() - 1))
+					luce[y * COLONNE + x] = c.r - c.g * 0.5 + c.b * 0.5
+
+
+## quanto due griglie si somigliano (1 = uguali), con la seconda girata da davanti a dietro oppure no
+func _somiglia(a: PackedFloat32Array, b: PackedFloat32Array, girata: bool) -> float:
+	var coppie: PackedVector2Array = PackedVector2Array()
+	var media: Vector2 = Vector2.ZERO
+	for y: int in RIGHE:
+		for x: int in COLONNE:
+			var q: Vector2 = Vector2(a[y * COLONNE + x], b[y * COLONNE + (COLONNE - 1 - x if girata else x)])
+			if q.x > -1.0 and q.y > -1.0:
+				coppie.append(q)
+				media += q
+	if coppie.size() < 60:
+		return -1.0
+	media /= coppie.size()
+	var s: Vector3 = Vector3.ZERO
+	for q: Vector2 in coppie:
+		var d: Vector2 = q - media
+		s += Vector3(d.x * d.y, d.x * d.x, d.y * d.y)
+	return s.x / maxf(sqrt(s.y * s.z), 1e-9)
+
+
+func _scatola(v: VistaAereo, nome: String) -> AABB:
+	var m: MeshInstance3D = v.find_children(nome, "MeshInstance3D", true, false)[0] as MeshInstance3D
+	return v.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
 
 
 func _triangoli(n: Node) -> int:

@@ -73,7 +73,7 @@ func prova_il_sole_di_mondo_sta_dove_stava_davvero() -> void:
 
 func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	# con SOFT_LOW o più il renderer Mobile metteva tutto in ombra (modelli quasi neri)
-	verifica(Cielo.filtro_ombre(false) <= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "nel Mobile il filtro delle ombre fa una lettura sola")
+	uguale(Cielo.filtro_ombre(false), RenderingServer.SHADOW_QUALITY_HARD, "nel Mobile una lettura sola e niente retino")
 	verifica(Cielo.soglia_bagliore(false) < 2.0, "nel Mobile la soglia del bagliore sta sotto il massimo dell'immagine (2,0)")
 
 
