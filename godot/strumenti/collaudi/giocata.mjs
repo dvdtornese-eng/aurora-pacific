@@ -18,11 +18,22 @@ try {
   importa(g, via);
   const partite = op.missioni.split(',').flatMap((missione) => op.fps.split(',').map((fps) => ({ missione, fps })));
   const esiti = await inParallelo(partite, os.availableParallelism(), async ({ missione, fps }) => {
-    const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'giocata-'));   // salvataggi propri: le partite non si leggono la carriera a vicenda
-    const r = await lancia([g, '--headless', '--path', via, '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy', '--fixed-fps', fps,
-      'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, '--seme=1', '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${op.pretendi}`],
-    { env: { ...process.env, XDG_DATA_HOME: casa }, limite: 400000 });
-    fs.rmSync(casa, { recursive: true, force: true });
+    const gioca = async () => {
+      const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'giocata-'));   // salvataggi propri: le partite non si leggono la carriera a vicenda
+      const r = await lancia([g, '--headless', '--path', via, '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy', '--fixed-fps', fps,
+        'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, '--seme=1', '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${op.pretendi}`],
+      { env: { ...process.env, XDG_DATA_HOME: casa }, limite: 400000 });
+      fs.rmSync(casa, { recursive: true, force: true });
+      return r;
+    };
+    let r = await gioca();
+    // Godot caduto da solo in un filo secondario (22/12, una volta su GitHub e mai in 116 partite qui): nel browser quei fili non ci sono.
+    // Si rigioca una volta sola e si scrive dov'era; se cade di nuovo la partita resta non verificata, quindi rossa.
+    const caduta = r.testo.search(/^=+\r?\n.*handle_crash|^.*Dumping the backtrace/m);
+    if (caduta >= 0) {
+      console.log(`CADUTO ${missione} a ${fps} fps (${r.segnale ?? r.stato}), la rigioco. Prima di cadere diceva:\n${r.testo.slice(0, caduta).trimEnd().split('\n').slice(-12).map((x) => `       ${x}`).join('\n')}`);
+      r = await gioca();
+    }
     const righe = r.testo.split('\n'), dice = (che) => righe.filter((x) => new RegExp(`^\\s*[\\d.]+\\s+${che}\\s`).test(x)).map((x) => x.trim().replace(/^[\d.]+\s+/, ''));
     // senza schermo Godot usa un disegnatore finto, che si lamenta di materiali già tolti: con OpenGL vero la stessa missione non lo fa (22/12, op1-m4)
     const veri = r.testo.replace(/^ERROR: .*\r?\n\s+at: .*servers\/rendering\/dummy\/.*$/gm, '');
