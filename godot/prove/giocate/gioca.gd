@@ -5,7 +5,7 @@ extends Node
 ##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
-##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--sottotitoli] [--lingua=it]
+##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -60,10 +60,11 @@ func _ready() -> void:
 		var m: PackedStringArray = _opzioni.get("misura", "1266x585").split("x")
 		get_window().size = Vector2i(m[0].to_int(), m[1].to_int())
 	var punti: Vector2 = Vector2(get_window().size) / _opzioni.get("tocco", "1.5").to_float()
-	HudVolo.tocco_prova = 1
+	var computer: bool = _opzioni.has("computer")
+	HudVolo.tocco_prova = 0 if computer else 1
 	HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
 	# la tacca di un iPhone: di lato 59 punti per parte e 21 sotto, in piedi 59 sopra e 34 sotto
-	HudVolo.sicura_prova.assign([0.0, 59.0, 21.0, 59.0] if punti.x > punti.y else [59.0, 0.0, 34.0, 0.0])
+	HudVolo.sicura_prova.assign([0.0, 0.0, 0.0, 0.0] if computer else ([0.0, 59.0, 21.0, 59.0] if punti.x > punti.y else [59.0, 0.0, 34.0, 0.0]))
 	_tetto = _opzioni.get("fino", "420").to_float()
 	for s: String in _opzioni.get("secondi", "").split(",", false):
 		_da_scattare.append(s.to_float())
@@ -107,7 +108,7 @@ func _process(delta: float) -> void:
 	_mano.hud = ui.hud
 	if _opzioni.has("salta") and ui.in_filmato() and _t() > 1.5 and Sessione.comandi_fermi:
 		volo.regia.salta()
-	if not _opzioni.has("fermo") and not b.finita:
+	if not _opzioni.has("fermo") and not _opzioni.has("computer") and not b.finita:
 		_mano.muovi(delta)
 	if not ui.hud.filmato and not b.finita:
 		_misure.schermo(ui.hud)
@@ -290,7 +291,8 @@ func _chiudi(b: Battaglia) -> void:
 	_dice("PRIMI", str(_primo))
 	if _vuoto_da >= 0.0 and _t() - _vuoto_da >= 15.0:      # quello in cui si era ancora
 		_vuoti.append(Vector2(_vuoto_da, _t() - _vuoto_da))
-	_dice("VUOTI", "%s · il più lungo %.0f s" % [str(_vuoti), _vuoti.reduce(func(m: float, v: Vector2) -> float: return maxf(m, v.y), 0.0)])
+	_misure.vuoto = _vuoti.reduce(func(m: float, v: Vector2) -> float: return maxf(m, v.y), 0.0)
+	_dice("VUOTI", "%s · il più lungo %.0f s" % [str(_vuoti), _misure.vuoto])
 	_dice("LAMPI", " ".join(_lampi))
 	if not _scarti.is_empty():
 		_scarti.sort()
