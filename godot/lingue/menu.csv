@@ -1,0 +1,36 @@
+keys,en,it,es,fr,de,ja,pt
+ACCOUNT,ACCOUNT,ACCOUNT,CUENTA,COMPTE,KONTO,アカウント,CONTA
+CHOOSE YOUR FLIGHT,CHOOSE YOUR FLIGHT,SCEGLI IL VOLO,ELIGE TU VUELO,CHOISIS TON VOL,WÄHLE DEINEN FLUG,飛行を選ぶ,ESCOLHA SEU VOO
+A mission of the campaign.,A mission of the campaign.,Una missione della campagna.,Una misión de la campaña.,Une mission de la campagne.,Eine Mission der Kampagne.,戦役の任務。,Uma missão da campanha.
+Open battle: bombs and rockets allowed.,Open battle: bombs and rockets allowed.,Battaglia libera: bombe e razzi ammessi.,Batalla libre: con bombas y cohetes.,Bataille libre : bombes et roquettes permises.,Freie Schlacht: Bomben und Raketen erlaubt.,自由戦闘：爆弾とロケット使用可。,Batalha livre: com bombas e foguetes.
+The hangar is empty: no aircraft yet.,The hangar is empty: no aircraft yet.,L'hangar è vuoto: ancora nessun aereo.,El hangar está vacío: aún no hay aviones.,Le hangar est vide : pas encore d’avion.,Der Hangar ist leer: noch kein Flugzeug.,格納庫は空です。機体はまだありません。,O hangar está vazio: ainda sem aviões.
+Top speed,Top speed,Velocità massima,Velocidad máxima,Vitesse maximale,Höchstgeschwindigkeit,最高速度,Velocidade máxima
+Guns,Guns,Armi,Armas,Armes,Bewaffnung,武装,Armas
+In service,In service,In servizio,En servicio,En service,Im Dienst,運用期間,Em serviço
+Wingspan,Wingspan,Apertura alare,Envergadura,Envergure,Spannweite,翼長,Envergadura
+Length,Length,Lunghezza,Longitud,Longueur,Länge,全長,Comprimento
+{} m,{0} m,{0} m,{0} m,{0} m,{0} m,{0} m,{0} m
+Your flight record is not available yet.,Your flight record is not available yet.,Il tuo libretto di volo non è ancora disponibile.,Tu registro de vuelo aún no está disponible.,Ton carnet de vol n’est pas encore disponible.,Dein Flugbuch ist noch nicht verfügbar.,飛行記録はまだ利用できません。,Seu registro de voo ainda não está disponível.
+DIFFICULTY,DIFFICULTY,DIFFICOLTÀ,DIFICULTAD,DIFFICULTÉ,SCHWIERIGKEIT,難しさ,DIFICULDADE
+FLIGHT MODEL,FLIGHT MODEL,MODELLO DI VOLO,MODELO DE VUELO,MODÈLE DE VOL,FLUGMODELL,飛行モデル,MODELO DE VOO
+Arcade,Arcade,Arcade,Arcade,Arcade,Arcade,アーケード,Arcade
+Realistic,Realistic,Realistico,Realista,Réaliste,Realistisch,リアル,Realista
+Custom,Custom,Personalizzato,Personalizado,Personnalisé,Eigene,カスタム,Personalizado
+GRAPHICS,GRAPHICS,GRAFICA,GRÁFICOS,GRAPHISMES,GRAFIK,映像,GRÁFICOS
+ACCESSIBILITY,ACCESSIBILITY,ACCESSIBILITÀ,ACCESIBILIDAD,ACCESSIBILITÉ,BEDIENHILFEN,アクセシビリティ,ACESSIBILIDADE
+Sensitivity,Sensitivity,Sensibilità,Sensibilidad,Sensibilité,Empfindlichkeit,感度,Sensibilidade
+Touch controls,Touch controls,Comandi a tocco,Controles táctiles,Commandes tactiles,Touch-Steuerung,タッチ操作,Controles de toque
+Right-handed,Right-handed,Per destrorsi,Para diestros,Droitier,Rechtshänder,右利き,Destro
+Yes,Yes,Sì,Sí,Oui,Ja,はい,Sim
+No,No,No,No,Non,Nein,いいえ,Não
+Graphics quality,Graphics quality,Qualità grafica,Calidad gráfica,Qualité graphique,Grafikqualität,画質,Qualidade gráfica
+Auto,Auto,Auto,Auto,Auto,Auto,自動,Auto
+Ultra,Ultra,Ultra,Ultra,Ultra,Ultra,最高,Ultra
+Mobile,Mobile,Mobile,Móvil,Mobile,Mobil,モバイル,Móvel
+Subtitles,Subtitles,Sottotitoli,Subtítulos,Sous-titres,Untertitel,字幕,Legendas
+Colors,Colors,Colori,Colores,Couleurs,Farben,色,Cores
+For color blindness,Color blind,Per daltonici,Para daltónicos,Daltonisme,Farbenblind,色覚対応,Daltônicos
+Some graphics changes apply after you restart the game.,Some graphics changes apply after you restart the game.,Alcune modifiche alla grafica valgono dal prossimo avvio.,Algunos cambios gráficos se aplican al reiniciar el juego.,Certains changements graphiques s’appliquent au redémarrage.,Manche Grafikänderungen gelten erst nach einem Neustart.,一部の映像設定は再起動後に反映されます。,Algumas mudanças gráficas valem após reiniciar o jogo.
+"Models, fonts and sounds","Models, fonts and sounds","Modelli, caratteri e suoni","Modelos, fuentes y sonidos","Modèles, polices et sons","Modelle, Schriften und Töne",モデル・書体・音声,"Modelos, fontes e sons"
+Game engine,Game engine,Motore di gioco,Motor del juego,Moteur du jeu,Spiel-Engine,ゲームエンジン,Motor do jogo
+by {},by {0},di {0},de {0},par {0},von {0},作者：{0},de {0}
