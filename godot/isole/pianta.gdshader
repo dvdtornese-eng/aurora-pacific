@@ -22,6 +22,9 @@ uniform bool piena = false;          // senza ritaglio (blocchi di corallo)
 uniform bool cartoncino = false;     // la casuarina lontana: la fotografia dell'albero vero, di lato o dall'alto, girata verso la camera
 uniform bool canna = false;          // canna da zucchero: cartoncini chiari come il campo
 uniform bool casuarina = false;      // chioma a pennacchi, rada, verde grigio su tronco chiaro
+uniform float cella = 128.0;         // solo `cartoncino`: lato delle celle, e fra quali distanze (celle, albero) c'è la fotografia
+uniform float celle_da = 0.0;
+uniform float celle_a = 1e6;
 uniform float sfuma = 0.0;           // distanza alla quale sparisce (0 = mai)
 
 varying vec3 mondo;
@@ -73,7 +76,11 @@ void vertex() {
 		bool sopra = verso.y > 0.64;
 		vec3 destra = normalize(cross(vec3(0.0, 1.0, 0.0), verso) + vec3(1e-5, 0.0, 0.0));
 		vec3 su = sopra ? cross(verso, destra) : vec3(0.0, 1.0, 0.0);
+		// la cella di questo albero è vicina: lì c'è il modello vero, la fotografia si chiude in un punto
+		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
+		bool vero = celle_da > 0.0 && distance(vec3(mia.x, -origine.y, mia.y), CAMERA_POSITION_WORLD) < celle_da;
 		vec2 grande = sopra ? vec2(largo) * FOTO_LATO.x : vec2(largo * FOTO_LATO.x, lungo * FOTO_LATO.y);
+		grande *= vero ? 0.0 : 1.0 - smoothstep(celle_a * 0.85, celle_a, distance(base, CAMERA_POSITION_WORLD));
 		mondo = mezzo + (destra * q.x * grande.x + su * q.y * grande.y) * 0.5;
 		// la chioma prende luce come un volume: normale che gira dai bordi verso la camera
 		n_mondo = normalize(destra * q.x * 0.9 + su * q.y * 0.7 + verso * 0.6 + vec3(0.0, 0.35, 0.0));

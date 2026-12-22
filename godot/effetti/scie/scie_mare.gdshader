@@ -5,8 +5,10 @@ render_mode unshaded, world_vertex_coords, cull_disabled, depth_draw_never, shad
 // Galleggia sulle stesse onde del mare e legge la stessa trama di schiuma.
 //   colonna 0 = da dove a dove corre: verso (x, z) e velocità in m/s    colonna 1 = (ritardo delle bolle, larga alla nascita, larga alla fine)
 //   colonna 2 = (secondi che resta, quanto è bianca, seme)              colonna 3 = dove comincia, in coordinate VERE
-//   CUSTOM = (partita a, finita a, 0, 0)
+//   CUSTOM = (partita a, finita a), due numeri per ora: vedi sedici_bit.gdshaderinc
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
+#include "res://effetti/sedici_bit.gdshaderinc"
 #include "res://oceano/onde.gdshaderinc"
 
 uniform sampler2D schiuma_trama : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -25,9 +27,10 @@ varying vec4 v_aria;
 void vertex() {
 	vec2 verso = MODEL_MATRIX[0].xy;
 	float v = MODEL_MATRIX[0].z, ritardo = MODEL_MATRIX[1].x, resta = MODEL_MATRIX[2].x;
-	float passati = min(tempo_mondo - ritardo, INSTANCE_CUSTOM.y) - INSTANCE_CUSTOM.x;
+	float partita = ora_di(INSTANCE_CUSTOM.xy);
+	float passati = min(tempo_mondo - ritardo, ora_di(INSTANCE_CUSTOM.zw)) - partita;
 	float testa = v * passati;
-	float coda = max(v * (tempo_mondo - ritardo - resta - INSTANCE_CUSTOM.x), 0.0);
+	float coda = max(v * (tempo_mondo - ritardo - resta - partita), 0.0);
 	if (v <= 0.0 || testa <= coda) {
 		VERTEX = vec3(0.0, -1.0e6, 0.0);
 	} else {
@@ -35,7 +38,7 @@ void vertex() {
 		float passo = v * resta / (tratti - 1.0);
 		float i = floor(UV.y * tratti + 0.5);
 		float s = i < 0.5 ? testa : clamp((ceil(testa / passo) - i) * passo, coda, testa);
-		float eta = clamp((tempo_mondo - ritardo - INSTANCE_CUSTOM.x - s / v) / resta, 0.0, 1.0);
+		float eta = clamp((tempo_mondo - ritardo - partita - s / v) / resta, 0.0, 1.0);
 		float lato = UV.x * 2.0 - 1.0;
 		vec2 fianco = vec2(-verso.y, verso.x);
 		float seme = MODEL_MATRIX[2].z;
@@ -94,4 +97,9 @@ void fragment() {
 	ALBEDO = mix(sotto, schiuma, bianca / max(a, 1e-4));
 	ALPHA = a * v_dati.z;
 	FOG = v_aria;
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(ALBEDO * ALPHA, ALPHA, v_cielo * 0.12);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#endif
 }

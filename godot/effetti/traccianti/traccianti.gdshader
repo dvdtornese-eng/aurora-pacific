@@ -1,5 +1,9 @@
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;      // vedi effetti/uscita.gdshaderinc
+#else
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_vertex_transform, fog_disabled, shadows_disabled;
+#endif
 // Aurora Pacific 3D: traccianti, vampe di bocca e sbuffi di sparo in un disegno solo (vedi traccianti.gd).
 // Ogni istanza è un quadro steso nel piano di vista: un colpo (testa e coda sulla sua traiettoria), una vampa o uno sbuffo.
 //
@@ -8,6 +12,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 //   colonna 3 = (nato, classe 0 colpo / 1 vampa / 2 sbuffo, grandezza della vampa o resistenza dell'aria del colpo in 1/m)
 // Le coordinate vere meno `origine` danno quelle di scena: allo scatto dell'origine mobile non c'è niente da riscrivere.
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
 
 uniform vec4 cuore[8];    // rgb del nucleo, a: metà larghezza dell'alone (m)
 uniform vec4 alone[8];    // rgb dell'alone, a: esposizione della foto (s)
@@ -19,6 +24,7 @@ varying vec4 q;            // colpi: x = metri lungo la scia dalla coda, y = tra
 varying flat vec4 cosa;    // x: classe, y: tipo, z: seme, w: età (s)
 varying flat vec4 misure;  // raggio coda, raggio testa, -, -
 varying vec4 aria;
+varying flat float sfondo;   // quanto è chiaro il fondo (serve solo nel browser)
 varying vec3 tinta;        // sbuffo: la sua luce; vampa: il livello di dettaglio del foglio
 
 // punto della traiettoria dopo t secondi: resistenza quadratica (la stessa di nucleo/combattimento/balistica.gd) e caduta.
@@ -42,6 +48,7 @@ void vertex() {
 	cosa = vec4(classe, float(tipo), seme, eta);
 	tinta = vec3(1.0);
 	aria = vec4(0.0);
+	sfondo = 1.0;
 
 	if (vivo && classe < 0.5) {
 		float fine = min(dati.x, dati.y);
@@ -83,6 +90,7 @@ void vertex() {
 				q = vec4(capo > 0.5 ? l + r : -r, lato_v, l, forza);
 				misure = vec4(rt, rh, 0.0, 0.0);
 				aria = aria_verso(mh, CAMERA_POSITION_WORLD);
+				sfondo = uscita_dietro((mh.y - CAMERA_POSITION_WORLD.y) / max(distance(mh, CAMERA_POSITION_WORLD), 0.01));
 			}
 		}
 	} else if (vivo && classe < 1.5) {
@@ -112,6 +120,7 @@ void vertex() {
 			q = vec4(s, lato_v * raggio, l / max(lunga, 1e-3), 1.0);
 			misure = vec4(lunga * max(l / max(lunga, 1e-3), 0.25), larga, fronte, forma);
 			aria = aria_verso(da, CAMERA_POSITION_WORLD);
+			sfondo = uscita_dietro((da.y - CAMERA_POSITION_WORLD.y) / max(distance(da, CAMERA_POSITION_WORLD), 0.01));
 			// il livello del foglio secondo quanti pixel è grande la vampa (se no da lontano sfarfalla)
 			tinta = vec3(clamp(log2(128.0 * px1 * length(p) / fronte), 0.0, 5.0));
 		}
@@ -133,6 +142,7 @@ void vertex() {
 			q = vec4(capo * 2.0 - 1.0, lato_v, f, a);
 			tinta = vec3(0.48) * (sole_colore * 0.4 + luce_cielo(vec3(0.0, 1.0, 0.0)) * 0.8);
 			aria = aria_verso(centro, CAMERA_POSITION_WORLD);
+			sfondo = uscita_dietro((centro.y - CAMERA_POSITION_WORLD.y) / max(distance(centro, CAMERA_POSITION_WORLD), 0.01));
 		}
 	}
 	// istanze morte: tutti i vertici nello stesso punto, triangoli di area zero
@@ -143,7 +153,8 @@ void vertex() {
 vec4 cella(int n, vec2 uv, float livello) {
 	float dentro = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 	vec2 c = vec2(float(n % 4), float(n / 4));
-	return textureLod(minuti, (c + clamp(uv, 0.02, 0.98)) * 0.25, livello) * dentro;
+	vec4 p = textureLod(minuti, (c + clamp(uv, 0.02, 0.98)) * 0.25, livello) * dentro;
+	return vec4(da_foto(p.rgb), p.a);
 }
 
 float grana(vec2 p) {
@@ -218,6 +229,12 @@ void fragment() {
 		copre = corpo * q.w * (0.5 + n);
 		luce = mix(tinta, aria.rgb, aria.a) * copre;
 	}
+#ifdef NEL_BROWSER
+	vec4 esce = uscita_mista(luce, copre, aria.rgb * sfondo);
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a;
+#else
 	ALBEDO = luce;
 	ALPHA = copre;
+#endif
 }
