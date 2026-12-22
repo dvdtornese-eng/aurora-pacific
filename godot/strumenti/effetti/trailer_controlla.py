@@ -24,9 +24,8 @@ def main() -> None:
     d = Path(sys.argv[1])
     s = json.loads((d / "suoni.json").read_text())
     guai, salti, misura, prima, mancano = [], [], None, None, 0
-    fps = int(s.get("fps", 60))
-    quanti = round(s["durata"] * 30) * (fps // 30)
-    stacchi = {round(r["da"] * 30) * (fps // 30): r["nome"] for r in s["riprese"]}      # la griglia di trailer.gd, `_stacco`
+    quanti = s["riprese"][-1]["fine"]
+    stacchi = {r["primo"]: r["nome"] for r in s["riprese"]}
     diverso: dict[int, float] = {}
     for i in range(quanti):
         via = d / f"fotogrammi/f{i:05d}.jpg"

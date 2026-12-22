@@ -48,7 +48,7 @@ fps = s["fps"]
 if fogli:
     from PIL import Image, ImageDraw
     for r in s["riprese"]:
-        quali = [i for i in range(round(r["da"] * 30) * fps // 30, round((r["da"] + r["durata"]) * 30) * fps // 30, fps // 10) if (d / f"fotogrammi/f{i:05d}.jpg").exists()]
+        quali = [i for i in range(r["primo"], r["fine"], fps // 10) if (d / f"fotogrammi/f{i:05d}.jpg").exists()]
         if not quali:
             continue
         im = [Image.open(d / f"fotogrammi/f{i:05d}.jpg") for i in quali]
@@ -68,6 +68,6 @@ N=$((FPS / 30))
 # ogni fotogramma finito è la media degli N disegnati nel suo trentesimo: gli stacchi cadono sempre fra un gruppo e l'altro
 FONDI=""; [ "$N" -gt 1 ] && FONDI="tmix=frames=$N,select='eq(mod(n\\,$N)\\,$((N - 1)))',setpts=N/30/TB,"
 "$FFMPEG" -v error -y -framerate "$FPS" -i "$CARTELLA/fotogrammi/f%05d.jpg" -i "$CARTELLA/colonna.wav" \
-  -vf "${FONDI}scale=in_range=full:out_range=tv:out_color_matrix=bt709" -r 30 -frames:v "$(python3 -c "import json;print(round(json.load(open('$CARTELLA/suoni.json'))['durata']*30))")" \
+  -vf "${FONDI}scale=in_range=full:out_range=tv:out_color_matrix=bt709" -r 30 -frames:v "$(python3 -c "import json;s=json.load(open('$CARTELLA/suoni.json'));print(s['riprese'][-1]['fine']*30//s['fps'])")" \
   -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 256k -movflags +faststart "$NOME"
 echo "VIDEO: $NOME ($(wc -c < "$NOME") byte)"

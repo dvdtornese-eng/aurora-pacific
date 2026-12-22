@@ -92,7 +92,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if _opzioni.has("suoni"):
-		var tutto: Dictionary = {"fps": fps, "musica": film["musica"], "durata": film["riprese"][-1]["a"], "riprese": _scelte().map(func(n: int) -> Dictionary: return RipresaFilm.new(film, n, _opzioni.has("in-piedi")).suoni())}
+		var tutto: Dictionary = {"fps": fps, "musica": film["musica"], "durata": film["riprese"][-1]["a"], "riprese": _scelte().map(_suoni_di)}
 		FileAccess.open(_opzioni["suoni"], FileAccess.WRITE).store_string(JSON.stringify(tutto))
 		get_tree().quit()
 		return
@@ -174,6 +174,13 @@ func _gira(scelte: Array[int]) -> void:
 			if _opzioni.has("fotogrammi"):
 				await RenderingServer.frame_post_draw
 				_salva(via, 0.96)
+
+
+func _suoni_di(n: int) -> Dictionary:
+	var r: Dictionary = RipresaFilm.new(film, n, _opzioni.has("in-piedi")).suoni()
+	r["primo"] = _stacco(film["riprese"][n - 1]["da"])      # chi monta e chi controlla taglia dove si è girato, senza rifare il conto
+	r["fine"] = _stacco(film["riprese"][n - 1]["a"])
+	return r
 
 
 ## il fotogramma in cui si stacca, sulla griglia dei 30 al secondo del video finito: chi li fonde a gruppi non mescola mai due riprese
