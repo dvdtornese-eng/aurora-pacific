@@ -73,6 +73,15 @@
    "de": "Roi-Namur",
    "ja": "ロイ・ナムル",
    "pt": "Roi-Namur"
+  },
+  "laguna": {
+   "en": "The lagoon",
+   "it": "La laguna",
+   "es": "La laguna",
+   "fr": "Le lagon",
+   "de": "Die Lagune",
+   "ja": "環礁",
+   "pt": "A laguna"
   }
  },
  "giorno": {
@@ -998,6 +1007,432 @@
    "de": "Tief über die Bahn",
    "ja": "滑走路を低空で通過",
    "pt": "Passe baixo sobre a pista"
+  }
+ },
+ "atollo": {
+  "titolo": {
+   "en": "ENDLESS BATTLE",
+   "it": "Battaglia infinita",
+   "es": "Batalla infinita",
+   "fr": "Bataille sans fin",
+   "de": "Endlose Schlacht",
+   "ja": "終わりなき戦い",
+   "pt": "Batalha infinita"
+  },
+  "obiettivo.resisti": {
+   "en": "Fight for the lagoon as long as you like",
+   "it": "Combatti per la laguna finché vuoi",
+   "es": "Lucha por la laguna todo lo que quieras",
+   "fr": "Bats-toi pour le lagon aussi longtemps que tu veux",
+   "de": "Kämpf um die Lagune, solange du willst",
+   "ja": "好きなだけ環礁で戦え",
+   "pt": "Lute pela laguna o quanto quiser"
+  },
+  "obiettivo.siluranti": {
+   "en": "Stop the torpedo planes",
+   "it": "Ferma gli aerosiluranti",
+   "es": "Detén a los torpederos",
+   "fr": "Arrête les avions torpilleurs",
+   "de": "Halt die Torpedoflieger auf",
+   "ja": "雷撃機を止める",
+   "pt": "Detenha os torpedeiros"
+  },
+  "obiettivo.bombardieri": {
+   "en": "Defend our airfield",
+   "it": "Difendi la nostra pista",
+   "es": "Defiende nuestra pista",
+   "fr": "Défends notre piste",
+   "de": "Verteidige unseren Flugplatz",
+   "ja": "味方の飛行場を守る",
+   "pt": "Defenda nossa pista"
+  },
+  "obiettivo.tuffatori": {
+   "en": "Protect our cruiser",
+   "it": "Proteggi il nostro incrociatore",
+   "es": "Protege nuestro crucero",
+   "fr": "Protège notre croiseur",
+   "de": "Schütz unseren Kreuzer",
+   "ja": "味方の巡洋艦を守る",
+   "pt": "Proteja nosso cruzador"
+  },
+  "obiettivo.assi": {
+   "en": "Shoot down the aces",
+   "it": "Abbatti gli assi",
+   "es": "Derriba a los ases",
+   "fr": "Abats les as",
+   "de": "Schieß die Asse ab",
+   "ja": "敵のエースを落とす",
+   "pt": "Derrube os ases"
+  },
+  "obiettivo.squadra": {
+   "en": "Help our bombers sink their flagship",
+   "it": "Aiuta i nostri ad affondare la loro ammiraglia",
+   "es": "Ayuda a los nuestros a hundir su buque insignia",
+   "fr": "Aide les nôtres à couler leur navire amiral",
+   "de": "Hilf unseren Bombern, ihr Flaggschiff zu versenken",
+   "ja": "味方と敵の旗艦を沈める",
+   "pt": "Ajude os nossos a afundar a nau capitânia"
+  },
+  "obiettivo.convoglio": {
+   "en": "Sink the two cargo ships",
+   "it": "Affonda le due navi da carico",
+   "es": "Hunde los dos cargueros",
+   "fr": "Coule les deux cargos",
+   "de": "Versenk die zwei Frachter",
+   "ja": "輸送船を二隻沈める",
+   "pt": "Afunde os dois cargueiros"
+  },
+  "obiettivo.pista": {
+   "en": "Destroy the planes on their airfield",
+   "it": "Distruggi gli aerei sulla loro pista",
+   "es": "Destruye los aviones de su pista",
+   "fr": "Détruis les avions sur leur piste",
+   "de": "Zerstör die Flugzeuge auf ihrem Platz",
+   "ja": "敵飛行場の機体を壊す",
+   "pt": "Destrua os aviões na pista deles"
+  },
+  "obiettivo.hangar": {
+   "en": "Destroy hangars, tower and ammo dump",
+   "it": "Distruggi hangar, torre e munizioni",
+   "es": "Destruye hangares, torre y municiones",
+   "fr": "Détruis hangars, tour et munitions",
+   "de": "Zerstör Hangars, Turm und Munition",
+   "ja": "格納庫と塔と弾薬庫を壊す",
+   "pt": "Destrua hangares, torre e munições"
+  },
+  "obiettivo.porto": {
+   "en": "Hit fuel, depot and radio station",
+   "it": "Colpisci carburante, magazzini e radio",
+   "es": "Ataca combustible, almacenes y radio",
+   "fr": "Frappe carburant, dépôt et radio",
+   "de": "Triff Treibstoff, Lager und Funkstation",
+   "ja": "燃料と倉庫と無線所を叩く",
+   "pt": "Ataque combustível, armazéns e rádio"
+  },
+  "stella.1": {
+   "en": "3 objectives done",
+   "it": "3 obiettivi riusciti",
+   "es": "3 objetivos cumplidos",
+   "fr": "3 objectifs réussis",
+   "de": "3 Ziele geschafft",
+   "ja": "目標を3つ達成",
+   "pt": "3 objetivos cumpridos"
+  },
+  "stella.2": {
+   "en": "8 objectives done",
+   "it": "8 obiettivi riusciti",
+   "es": "8 objetivos cumplidos",
+   "fr": "8 objectifs réussis",
+   "de": "8 Ziele geschafft",
+   "ja": "目標を8つ達成",
+   "pt": "8 objetivos cumpridos"
+  },
+  "stella.3": {
+   "en": "15 objectives done",
+   "it": "15 obiettivi riusciti",
+   "es": "15 objetivos cumplidos",
+   "fr": "15 objectifs réussis",
+   "de": "15 Ziele geschafft",
+   "ja": "目標を15達成",
+   "pt": "15 objetivos cumpridos"
+  },
+  "radio.via": {
+   "voce": "gregario",
+   "en": "Our ships are behind you, theirs are ahead. Pick your fight.",
+   "it": "Le nostre navi sono dietro, le loro davanti. Scegli tu dove combattere.",
+   "es": "Nuestros barcos están detrás, los suyos delante. Elige tu pelea.",
+   "fr": "Nos navires sont derrière, les leurs devant. Choisis ton combat.",
+   "de": "Unsere Schiffe sind hinter dir, ihre vor dir. Such dir deinen Kampf aus.",
+   "ja": "味方の艦は後ろ、敵は前だ。好きな相手を選べ。",
+   "pt": "Nossos navios estão atrás, os deles à frente. Escolha sua luta."
+  },
+  "radio.cacciatori_1": {
+   "voce": "gregario",
+   "en": "Fighters coming in!",
+   "it": "Caccia in arrivo!",
+   "es": "¡Llegan cazas!",
+   "fr": "Des chasseurs arrivent !",
+   "de": "Jäger im Anflug!",
+   "ja": "敵戦闘機が来る！",
+   "pt": "Caças chegando!"
+  },
+  "radio.cacciatori_2": {
+   "voce": "gregario",
+   "en": "They've found us. Turn and fight!",
+   "it": "Ci hanno trovati. Gira e combatti!",
+   "es": "Nos han encontrado. ¡Gira y pelea!",
+   "fr": "Ils nous ont trouvés. Vire et combats !",
+   "de": "Sie haben uns gefunden. Dreh um und kämpf!",
+   "ja": "見つかった。旋回して戦え！",
+   "pt": "Eles nos acharam. Vire e lute!"
+  },
+  "radio.nave_persa": {
+   "voce": "gregario",
+   "en": "We've lost a ship. Another one is on its way.",
+   "it": "Abbiamo perso una nave. Ne sta arrivando un'altra.",
+   "es": "Hemos perdido un barco. Ya viene otro.",
+   "fr": "On a perdu un navire. Un autre arrive.",
+   "de": "Wir haben ein Schiff verloren. Ein anderes ist unterwegs.",
+   "ja": "艦を一隻失った。代わりが向かっている。",
+   "pt": "Perdemos um navio. Outro está a caminho."
+  },
+  "radio.riarmato": {
+   "voce": "gregario",
+   "en": "You're loaded again. Go hit something.",
+   "it": "Sei di nuovo carico. Vai a colpire.",
+   "es": "Vuelves a ir cargado. A por ellos.",
+   "fr": "Tu es réarmé. Va frapper.",
+   "de": "Du bist wieder beladen. Los, triff was.",
+   "ja": "再び爆装した。さあ叩け。",
+   "pt": "Você está carregado de novo. Vá acertar algo."
+  },
+  "radio.bene_1": {
+   "voce": "gregario",
+   "en": "That's done! Nice work.",
+   "it": "Fatto! Ottimo lavoro.",
+   "es": "¡Hecho! Buen trabajo.",
+   "fr": "C'est fait ! Beau travail.",
+   "de": "Geschafft! Gute Arbeit.",
+   "ja": "やったぞ！見事だ。",
+   "pt": "Feito! Bom trabalho."
+  },
+  "radio.bene_2": {
+   "voce": "gregario",
+   "en": "They won't forget this one.",
+   "it": "Questa se la ricordano.",
+   "es": "De esta se acordarán.",
+   "fr": "Ils s'en souviendront.",
+   "de": "Das vergessen die nicht.",
+   "ja": "奴らは忘れないぞ。",
+   "pt": "Dessa eles vão lembrar."
+  },
+  "radio.bene_3": {
+   "voce": "gregario",
+   "en": "The lagoon is ours, for now.",
+   "it": "La laguna è nostra, per ora.",
+   "es": "La laguna es nuestra, por ahora.",
+   "fr": "Le lagon est à nous, pour l'instant.",
+   "de": "Die Lagune gehört uns, vorerst.",
+   "ja": "今のところ環礁は我々のものだ。",
+   "pt": "A laguna é nossa, por enquanto."
+  },
+  "radio.male_1": {
+   "voce": "gregario",
+   "en": "That one got away. Next time.",
+   "it": "Questa è andata male. Alla prossima.",
+   "es": "Esta salió mal. A la próxima.",
+   "fr": "Raté cette fois. À la prochaine.",
+   "de": "Das ging daneben. Nächstes Mal.",
+   "ja": "今回は駄目だった。次だ。",
+   "pt": "Essa não deu. Na próxima."
+  },
+  "radio.male_2": {
+   "voce": "gregario",
+   "en": "Forget it, there's plenty more to do.",
+   "it": "Lascia stare, c'è altro da fare.",
+   "es": "Déjalo, hay más que hacer.",
+   "fr": "Laisse tomber, il y a d'autres cibles.",
+   "de": "Vergiss es, es gibt genug zu tun.",
+   "ja": "気にするな、仕事はまだある。",
+   "pt": "Esqueça, há mais o que fazer."
+  },
+  "radio.siluranti_1": {
+   "voce": "gregario",
+   "en": "Torpedo planes, low, going for our carrier!",
+   "it": "Aerosiluranti, bassi, puntano la nostra portaerei!",
+   "es": "¡Torpederos, bajos, van a por nuestro portaaviones!",
+   "fr": "Des torpilleurs, bas, sur notre porte-avions !",
+   "de": "Torpedoflieger, tief, auf unseren Träger zu!",
+   "ja": "雷撃機、低空、味方空母に向かう！",
+   "pt": "Torpedeiros, baixos, indo para o nosso porta-aviões!"
+  },
+  "radio.siluranti_2": {
+   "voce": "gregario",
+   "en": "More torpedo planes. Get between them and the carrier!",
+   "it": "Altri aerosiluranti. Mettiti fra loro e la portaerei!",
+   "es": "Más torpederos. ¡Ponte entre ellos y el portaaviones!",
+   "fr": "Encore des torpilleurs. Place-toi entre eux et le porte-avions !",
+   "de": "Noch mehr Torpedoflieger. Stell dich zwischen sie und den Träger!",
+   "ja": "また雷撃機だ。空母との間に入れ！",
+   "pt": "Mais torpedeiros. Fique entre eles e o porta-aviões!"
+  },
+  "radio.bombardieri_1": {
+   "voce": "gregario",
+   "en": "Bombers heading for our airfield!",
+   "it": "Bombardieri verso la nostra pista!",
+   "es": "¡Bombarderos hacia nuestra pista!",
+   "fr": "Des bombardiers vers notre piste !",
+   "de": "Bomber auf dem Weg zu unserem Platz!",
+   "ja": "爆撃機が味方の飛行場へ向かう！",
+   "pt": "Bombardeiros indo para a nossa pista!"
+  },
+  "radio.bombardieri_2": {
+   "voce": "gregario",
+   "en": "They're back for the airfield. Stop those bombers!",
+   "it": "Tornano sulla pista. Ferma quei bombardieri!",
+   "es": "Vuelven a por la pista. ¡Detén esos bombarderos!",
+   "fr": "Ils reviennent sur la piste. Arrête ces bombardiers !",
+   "de": "Sie wollen wieder den Platz. Halt die Bomber auf!",
+   "ja": "また飛行場を狙っている。爆撃機を止めろ！",
+   "pt": "Voltaram para a pista. Detenha esses bombardeiros!"
+  },
+  "radio.tuffatori_1": {
+   "voce": "gregario",
+   "en": "Dive bombers, high, over our cruiser!",
+   "it": "Tuffatori, alti, sopra il nostro incrociatore!",
+   "es": "¡Bombarderos en picado, altos, sobre nuestro crucero!",
+   "fr": "Des bombardiers en piqué, haut, sur notre croiseur !",
+   "de": "Sturzbomber, hoch, über unserem Kreuzer!",
+   "ja": "急降下爆撃機、高空、味方巡洋艦の上だ！",
+   "pt": "Bombardeiros de mergulho, altos, sobre o nosso cruzador!"
+  },
+  "radio.tuffatori_2": {
+   "voce": "gregario",
+   "en": "They're diving on the cruiser. Break them up!",
+   "it": "Si tuffano sull'incrociatore. Rompi la formazione!",
+   "es": "Se lanzan sobre el crucero. ¡Deshazlos!",
+   "fr": "Ils piquent sur le croiseur. Disperse-les !",
+   "de": "Sie stürzen auf den Kreuzer. Spreng sie auseinander!",
+   "ja": "巡洋艦に突っ込んでくる。蹴散らせ！",
+   "pt": "Estão mergulhando no cruzador. Disperse-os!"
+  },
+  "radio.assi_1": {
+   "voce": "gregario",
+   "en": "Watch out, these ones can really fly.",
+   "it": "Attento, questi sanno volare davvero.",
+   "es": "Cuidado, estos saben volar de verdad.",
+   "fr": "Attention, ceux-là savent vraiment voler.",
+   "de": "Vorsicht, die können wirklich fliegen.",
+   "ja": "気をつけろ、こいつらは腕利きだ。",
+   "pt": "Cuidado, esses sabem voar de verdade."
+  },
+  "radio.assi_2": {
+   "voce": "gregario",
+   "en": "Aces, coming straight for you!",
+   "it": "Assi, vengono dritti da te!",
+   "es": "¡Ases, van directos a por ti!",
+   "fr": "Des as, droit sur toi !",
+   "de": "Asse, direkt auf dich zu!",
+   "ja": "エースだ、まっすぐ来るぞ！",
+   "pt": "Ases, vindo direto em você!"
+  },
+  "radio.squadra_1": {
+   "voce": "gregario",
+   "en": "Our bombers are going for their flagship. Keep the fighters off them.",
+   "it": "I nostri vanno sulla loro ammiraglia. Tieni lontani i caccia.",
+   "es": "Los nuestros van a por su buque insignia. Aleja a los cazas.",
+   "fr": "Les nôtres visent leur navire amiral. Éloigne les chasseurs.",
+   "de": "Unsere Bomber greifen ihr Flaggschiff an. Halt die Jäger fern.",
+   "ja": "味方が敵の旗艦へ向かう。戦闘機を近づけるな。",
+   "pt": "Os nossos vão na nau capitânia. Afaste os caças."
+  },
+  "radio.squadra_2": {
+   "voce": "gregario",
+   "en": "Another strike on the flagship. Go with them.",
+   "it": "Altro attacco all'ammiraglia. Vai con loro.",
+   "es": "Otro ataque al buque insignia. Ve con ellos.",
+   "fr": "Nouvelle attaque sur le navire amiral. Va avec eux.",
+   "de": "Noch ein Angriff auf das Flaggschiff. Flieg mit.",
+   "ja": "旗艦へもう一度攻撃だ。一緒に行け。",
+   "pt": "Outro ataque à nau capitânia. Vá com eles."
+  },
+  "radio.convoglio_1": {
+   "voce": "gregario",
+   "en": "Their convoy is in the strait. Our torpedo planes are on the way.",
+   "it": "Il loro convoglio è nello stretto. I nostri siluranti arrivano.",
+   "es": "Su convoy está en el estrecho. Llegan nuestros torpederos.",
+   "fr": "Leur convoi est dans le détroit. Nos torpilleurs arrivent.",
+   "de": "Ihr Geleitzug ist in der Meerenge. Unsere Torpedoflieger kommen.",
+   "ja": "敵船団が海峡にいる。味方雷撃隊が向かう。",
+   "pt": "O comboio deles está no estreito. Nossos torpedeiros estão vindo."
+  },
+  "radio.convoglio_2": {
+   "voce": "gregario",
+   "en": "Cargo ships again. Don't let them through.",
+   "it": "Ancora navi da carico. Non farle passare.",
+   "es": "Otra vez cargueros. Que no pasen.",
+   "fr": "Encore des cargos. Ne les laisse pas passer.",
+   "de": "Wieder Frachter. Lass sie nicht durch.",
+   "ja": "また輸送船だ。通すな。",
+   "pt": "Cargueiros de novo. Não os deixe passar."
+  },
+  "radio.pista_1": {
+   "voce": "gregario",
+   "en": "Their planes are lined up on the runway. Strafe them!",
+   "it": "I loro aerei sono in fila sulla pista. Mitragliali!",
+   "es": "Sus aviones están en fila en la pista. ¡Ametrállalos!",
+   "fr": "Leurs avions sont alignés sur la piste. Mitraille-les !",
+   "de": "Ihre Flugzeuge stehen in Reihe am Platz. Beschieß sie!",
+   "ja": "敵機が滑走路に並んでいる。掃射しろ！",
+   "pt": "Os aviões deles estão em fila na pista. Metralhe-os!"
+  },
+  "radio.pista_2": {
+   "voce": "gregario",
+   "en": "New planes on their field. Hit them before they take off.",
+   "it": "Aerei nuovi sulla loro pista. Colpiscili prima che decollino.",
+   "es": "Aviones nuevos en su pista. Dales antes de que despeguen.",
+   "fr": "De nouveaux avions sur leur piste. Frappe avant qu'ils décollent.",
+   "de": "Neue Flugzeuge auf ihrem Platz. Triff sie vor dem Start.",
+   "ja": "敵飛行場に新しい機体だ。飛び立つ前に叩け。",
+   "pt": "Aviões novos na pista deles. Acerte antes que decolem."
+  },
+  "radio.hangar_1": {
+   "voce": "gregario",
+   "en": "Their hangars are open. Go in low.",
+   "it": "I loro hangar sono scoperti. Vai basso.",
+   "es": "Sus hangares están al descubierto. Entra bajo.",
+   "fr": "Leurs hangars sont à découvert. Va-y bas.",
+   "de": "Ihre Hangars liegen offen. Geh tief rein.",
+   "ja": "敵の格納庫が丸見えだ。低く行け。",
+   "pt": "Os hangares deles estão abertos. Entre baixo."
+  },
+  "radio.hangar_2": {
+   "voce": "gregario",
+   "en": "They've rebuilt the airfield. Do it again.",
+   "it": "Hanno ricostruito la base. Da capo.",
+   "es": "Han reconstruido la base. Otra vez.",
+   "fr": "Ils ont reconstruit la base. On recommence.",
+   "de": "Sie haben die Basis wieder aufgebaut. Noch mal.",
+   "ja": "基地を立て直したぞ。もう一度だ。",
+   "pt": "Reconstruíram a base. De novo."
+  },
+  "radio.porto_1": {
+   "voce": "gregario",
+   "en": "Fuel tanks by the harbour. Light them up.",
+   "it": "Serbatoi vicino al porto. Falli bruciare.",
+   "es": "Depósitos de combustible junto al puerto. Préndeles fuego.",
+   "fr": "Des réservoirs près du port. Fais-les brûler.",
+   "de": "Treibstofftanks am Hafen. Steck sie in Brand.",
+   "ja": "港のそばに燃料タンクだ。燃やせ。",
+   "pt": "Tanques de combustível no porto. Ponha fogo neles."
+  },
+  "radio.porto_2": {
+   "voce": "gregario",
+   "en": "The harbour is working again. Shut it down.",
+   "it": "Il porto ha ripreso a lavorare. Fermalo.",
+   "es": "El puerto vuelve a funcionar. Páralo.",
+   "fr": "Le port tourne à nouveau. Arrête-le.",
+   "de": "Der Hafen arbeitet wieder. Leg ihn lahm.",
+   "ja": "港がまた動き出した。止めろ。",
+   "pt": "O porto voltou a funcionar. Pare-o."
+  },
+  "fine.vittoria": {
+   "en": "You left the lagoon. The battle goes on without you.",
+   "it": "Hai lasciato la laguna. La battaglia continua anche senza di te.",
+   "es": "Has dejado la laguna. La batalla sigue sin ti.",
+   "fr": "Tu as quitté le lagon. La bataille continue sans toi.",
+   "de": "Du hast die Lagune verlassen. Die Schlacht geht ohne dich weiter.",
+   "ja": "環礁を離れた。戦いは君なしでも続く。",
+   "pt": "Você deixou a lagoa. A batalha continua sem você."
+  },
+  "fine.abbattuto": {
+   "en": "You went down in the lagoon. Get back in the air.",
+   "it": "Sei caduto nella laguna. Torna in volo.",
+   "es": "Has caído en la laguna. Vuelve al aire.",
+   "fr": "Tu es tombé dans le lagon. Remonte en vol.",
+   "de": "Du bist in der Lagune abgestürzt. Zurück in die Luft.",
+   "ja": "環礁に落ちた。もう一度飛べ。",
+   "pt": "Você caiu na lagoa. Volte ao ar."
   }
  }
 }

@@ -503,7 +503,12 @@ func _contatori(p: Partita, io: Aereo, rimasto: int) -> void:
 	var salute: float = opzionale(io, &"salute") if io != null else -1.0
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
 	contatori.metti(obiettivi.quadro(p, _dati, rimasto == 0), int(p.secondi()), salute, munizioni)
-	contatori.metti_obiettivi(PackedInt32Array(obiettivi.stati.values()))
+	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
+	if senza_fine != null:                 # gli obiettivi si riaprono sempre: al posto dei rombi ci sono i punti
+		contatori.metti_punti(senza_fine.punti, senza_fine.molt, senza_fine.appena_fatti(p.secondi(), Contatori.NUOVI_S))
+	else:
+		contatori.metti_punti(-1, 1, 0)
+		contatori.metti_obiettivi(PackedInt32Array(obiettivi.stati.values()))
 	if contatori.altezza() != alto:
 		disponi()
 	var parti: PackedFloat32Array = [1.0, 1.0, 1.0, 1.0, 1.0]

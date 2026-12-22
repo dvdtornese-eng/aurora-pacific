@@ -201,11 +201,13 @@ func apri_pausa() -> void:
 	pausa.area = hud.area
 	pausa.scena = hud.scena
 	pausa.con_inclinazione = hud.schermo_a_tocco() and ComandiGiocatore.inclinazione_possibile()
+	pausa.senza_fine = Sessione.partita is Battaglia and (Sessione.partita as Battaglia).infinita != null
 	add_child(pausa)
 	pausa.riprendi.connect(chiudi_pausa)
 	pausa.fotografa.connect(func(si: bool) -> void: hud.visible = not si)
 	pausa.ricomincia.connect(_lascia.bind(&"volo"))
 	pausa.menu_principale.connect(_lascia.bind(&"menu"))
+	pausa.basta.connect(_basta)
 
 
 func chiudi_pausa() -> void:
@@ -214,6 +216,12 @@ func chiudi_pausa() -> void:
 	pausa.queue_free()
 	pausa = null
 	get_tree().paused = false
+
+
+## la battaglia infinita la finisce chi gioca: i punti si contano e si vede com'è andata
+func _basta() -> void:
+	chiudi_pausa()
+	(Sessione.partita as Battaglia).infinita.smetti(Sessione.partita as Battaglia)
 
 
 ## esce da questo volo: `volo` lo rifà da capo, `menu` torna alla prima schermata

@@ -169,9 +169,14 @@ static func _tutti(p: Partita) -> Array[Mezzo]:
 	return t
 
 
+## in uno stesso passo uno può uscire e un altro entrare (Riserve): il conto torna, ma chi arriva sta sempre in fondo e non ha una vista
+func _ultimo_ha_vista(m: Array) -> bool:
+	return m.is_empty() or viste.has((m[-1] as Mezzo).id)
+
+
 func _passo_fatto() -> void:
 	var p: Partita = Sessione.partita
-	if viste.size() != p.aerei.size() + p.navi.size() + p.altri.size():
+	if viste.size() != p.aerei.size() + p.navi.size() + p.altri.size() or not (_ultimo_ha_vista(p.aerei) and _ultimo_ha_vista(p.navi) and _ultimo_ha_vista(p.altri)):
 		_allinea()
 	for v: VistaMezzo in viste.values():
 		v.passo_fatto()

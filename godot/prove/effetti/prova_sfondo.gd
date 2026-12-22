@@ -33,7 +33,7 @@ func _tutte() -> Dictionary:
 	var r: Dictionary = {}
 	for id: StringName in Campagna.giocabili():
 		r[String(id)] = Campagna.missione(id)
-	for id: String in ["libera", "dogfight", "sopravvivenza", "scuola"]:
+	for id: String in ["libera", "dogfight", "sopravvivenza", "scuola", "atollo"]:
 		r[id] = Modi.missione(StringName(id), {"seme": 7, "aereo": "f6f"})
 	return r
 

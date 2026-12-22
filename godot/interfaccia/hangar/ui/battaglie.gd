@@ -81,17 +81,19 @@ func impagina() -> void:
 		carte[i].riempi(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), str(missione["nome"]) if m == &"campagna" else Traduzioni.t(SceltaVolo.spiega(m)), p)
 
 
-## di lato una fila di manifesti (o due, se verrebbero strette); in piedi a coppie, e se sono dispari la campagna sta larga in cima
+## di lato una fila di manifesti (o due, se verrebbero strette); in piedi a coppie. Dove non sono pari, la campagna sta larga in cima
 static func _posti(quante: int, r: Rect2, spazio: float, p: float) -> Array[Rect2]:
 	var esito: Array[Rect2] = []
 	if r.size.x >= r.size.y:
 		var w: float = minf((r.size.x - spazio * (quante - 1)) / quante, 270.0 * p)
-		if w < STRETTA * p and quante % 2 == 0:      # troppo strette per il nome: due file, e il pollice trova carte più larghe
-			var colonne: int = quante / 2
+		if w < STRETTA * p:                          # troppo strette per il nome: due file, e il pollice trova carte più larghe
+			var colonne: int = (quante + 1) / 2
+			var doppia: int = quante % 2             # se avanza un posto se lo prende la prima
 			w = (r.size.x - spazio * (colonne - 1)) / colonne
 			var alta: float = minf((r.size.y - spazio) * 0.5, w)
 			for i: int in quante:
-				esito.append(Rect2(r.position.x + (i % colonne) * (w + spazio), r.position.y + (i / colonne) * (alta + spazio), w, alta))
+				var k: int = i + doppia if i > 0 else 0
+				esito.append(Rect2(r.position.x + (k % colonne) * (w + spazio), r.position.y + (k / colonne) * (alta + spazio), w * 2.0 + spazio if i == 0 and doppia == 1 else w, alta))
 			return esito
 		var h: float = minf(r.size.y, w * 1.72)
 		var x: float = r.get_center().x - (w * quante + spazio * (quante - 1)) * 0.5
