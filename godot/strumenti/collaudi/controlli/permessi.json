@@ -1,0 +1,5 @@
+{
+  "_come_si_usa": "Eccezioni alla regola «mai modelli 3D costruiti in codice». Ammessi solo mare, terreno, cielo, effetti, nastri, interfaccia e strumenti di prova. Ogni voce: percorso (res://file, oppure res://cartella/ per tutta la cartella), perche (obbligatorio), progetto (facoltativo: cartella del progetto dalla radice del repository). In «plugin» vanno gli addon usati dai progetti: nome della cartella in addons/ e perche.",
+  "codice3d": [],
+  "plugin": []
+}

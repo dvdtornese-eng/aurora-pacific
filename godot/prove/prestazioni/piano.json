@@ -1,0 +1,6 @@
+{
+  "nota": "Tappe fotografate e misurate dal collaudo su ogni piattaforma. Formato: strumenti/collaudi/motore/collaudo.gd. Finché il volo è vuoto si misura senza foto.",
+  "tappe": [
+    { "nome": "volo", "scena": "res://avvio/scena_volo.tscn", "attesa": 20, "foto": false }
+  ]
+}

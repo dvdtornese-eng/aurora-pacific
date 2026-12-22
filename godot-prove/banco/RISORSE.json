@@ -1,0 +1,27 @@
+{
+  "risorse": [
+    {
+      "file": "modelli/f4u.glb",
+      "origine": "Meshy: giocatore-f4u.glb del gioco web, geometria riportata a numeri normali (Godot 4.8 non legge KHR_mesh_quantization)",
+      "licenza": "meshy",
+      "autore": "Davide Tornese, con Meshy"
+    },
+    {
+      "file": "suoni/mare.mp3",
+      "origine": "https://freesound.org/s/438819/",
+      "licenza": "cc0",
+      "autore": "craigsmith"
+    },
+    {
+      "file": "suoni/mitraglia.mp3",
+      "origine": "https://freesound.org/s/183656/",
+      "licenza": "cc0",
+      "autore": "qubodup"
+    },
+    {
+      "file": "icona.png",
+      "origine": "icona del gioco web",
+      "licenza": "propria"
+    }
+  ]
+}
