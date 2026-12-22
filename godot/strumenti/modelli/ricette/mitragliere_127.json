@@ -1,0 +1,143 @@
+{
+ "id": "mitragliere_127",
+ "categoria": "terra",
+ "nome": "Mitragliera Browning M2 da 12,7 mm in piazzola",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Difesa vicina delle basi americane: Midway e le altre isole.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "ridimensiona": [
+   {
+    "scatola": {
+     "x": [
+      -0.2,
+      0.12
+     ],
+     "y": [
+      -0.56,
+      1.2
+     ],
+     "z": [
+      0.235,
+      1
+     ]
+    },
+    "scala": 0.62,
+    "attorno": [
+     -0.03,
+     0.05,
+     0.235
+    ]
+   }
+  ]
+ },
+ "scala": 1.9,
+ "triangoli": {
+  "vicino": 8000,
+  "lontano": 560,
+  "rovina_base": 4500,
+  "rovina": 7000
+ },
+ "texture": {
+  "vicino": 1024,
+  "lontano": 256
+ },
+ "lontano_da": 350,
+ "sporge": 0.02,
+ "raggio": 0.1,
+ "ombra_m": 0.8,
+ "lontano_cuoci": [
+  0.15,
+  0.6
+ ],
+ "livrea": {
+  "chiaro": 1.0,
+  "dettaglio": 0.95,
+  "zone": [
+   {
+    "colore": "#897E66",
+    "luce": [
+     0.012,
+     2
+    ],
+    "forza": 0.88,
+    "ruvido": 0.95
+   },
+   {
+    "colore": "#2A2C2C",
+    "z": [
+     1.28,
+     9
+    ],
+    "x": [
+     -0.22,
+     0.16
+    ],
+    "forza": 0.92,
+    "ruvido": 0.45,
+    "metallo": 0.5
+   }
+  ],
+  "colature": "#6B5B45",
+  "sabbia": "#C9BD9F"
+ },
+ "rovina": {
+  "seme": 7,
+  "colpi": [
+   [
+    0.2,
+    0.3,
+    1.3
+   ]
+  ],
+  "tetto_da": 1.0,
+  "spessore": 0.12,
+  "celle": [
+   0.42,
+   0.42,
+   0.36
+  ],
+  "soglia": 0.1,
+  "muri": 0.6,
+  "travi": {
+   "asse": 1,
+   "passo": 50,
+   "mezza": 0.01,
+   "passo_corto": 50,
+   "mezza_corta": 0.01
+  },
+  "cede": 0.3,
+  "storce": 0.1,
+  "macerie": 0.8,
+  "macerie_sparse": 0.4,
+  "suolo": 0.03,
+  "cadono": true
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Mossy Battery», fatto con Meshy sull'account di Davide l'1/4/2026; originale di 57 mila triangoli, 16 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): arma riportata alla misura giusta rispetto alla piazzola, muschio coperto da sabbia corallina, riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Arma fissa: non gira. A Midway le M2 contraeree erano spesso raffreddate ad acqua, con il manicotto grosso [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "M2 a canna pesante lunga 1,65 m; piazzola di circa 3 m [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ }
+}

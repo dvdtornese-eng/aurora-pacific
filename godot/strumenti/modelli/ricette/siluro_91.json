@@ -1,0 +1,99 @@
+{
+ "id": "siluro_91",
+ "categoria": "ordigno",
+ "nome": "Siluro d'aereo Tipo 91",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "uso": "Appeso sotto il B5N, in caduta e in corsa. Per il Mk 13 americano è solo un ripiego: è più corto e più grosso.",
+ "origine": {
+  "avanti": "x",
+  "destra": "-y",
+  "alto": "z",
+  "ritaglio": {
+   "x": [
+    0.03,
+    0.085
+   ],
+   "y": [
+    0.06,
+    0.46
+   ],
+   "z": [
+    0.06,
+    0.13
+   ]
+  }
+ },
+ "quota": -0.25,
+ "triangoli": {
+  "vicino": 1200,
+  "lontano": 160
+ },
+ "texture": {
+  "vicino": 512,
+  "lontano": 64
+ },
+ "lontano_da": 150,
+ "sporge": 0.02,
+ "raggio": 0.08,
+ "ombra_m": 0.5,
+ "lontano_cuoci": [
+  0.1,
+  0.4
+ ],
+ "livrea": {
+  "chiaro": 1,
+  "dettaglio": 0,
+  "zone": [
+   {
+    "colore": "#5E625F",
+    "ruvido": 0.45,
+    "metallo": 0.55
+   },
+   {
+    "colore": "#33363A",
+    "y": [
+     1.55,
+     9
+    ],
+    "ruvido": 0.55,
+    "metallo": 0.2
+   },
+   {
+    "colore": "#7A5B3A",
+    "y": [
+     -9,
+     -2.2
+    ],
+    "forza": 0.5,
+    "ruvido": 0.4,
+    "metallo": 0.6
+   }
+  ],
+  "colature": "#3A3A36",
+  "sabbia": "#5E625F"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59 «Nakajima B5N 'Kate' Bomber»: il siluro appeso sotto",
+   "autore": "abhinab.das000",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): staccato dall'aereo, misura vera, texture nuove."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "abhinab.das000",
+   "licenza": "cc-by-4.0"
+  }
+ ],
+ "da_rifare": [],
+ "fonti": {
+  "misure": "Tipo 91 modifica 2: 5,27 m x 45 cm [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ },
+ "scala": 13.8
+}
