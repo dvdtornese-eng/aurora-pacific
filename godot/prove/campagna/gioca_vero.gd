@@ -4,6 +4,7 @@ extends Node
 ##   godot --headless --path godot res://prove/campagna/gioca_vero.tscn -- --missione=op3-m1 --bravura=0.6 --seme=1 [--difficolta=medio] [--ascolta=salva_tre:zero_b,difendi:kate,...] [--radio]
 ## Con --piani=/tmp/piani.json (strumenti/campagna/piani.mjs) e --copione=medio gioca il piano di quel giocatore finto della prova a secco e
 ## dice dove il racconto vero se ne allontana. --cambia=p40:f4f,a5m:a6m mette un aereo al posto di quelli che il nucleo non conosce ancora.
+## --metti="navi/yorktown/compito/schiva_m~900;gruppi/val/quanti~6" prova un numero diverso senza toccare la missione (per tarare).
 ## Dice in poche righe: esito, obiettivi, chi cade e quando, silenzi lunghi, battute mute perché chi doveva dirle è già caduto.
 
 const SILENZIO: float = 35.0          ## secondi: oltre, la radio sembra rotta (la prova a secco si ferma a 45)
@@ -18,6 +19,8 @@ func _ready() -> void:
 		for g: Dictionary in [dati["giocatore"]] + (dati["gruppi"] as Array):
 			if g["tipo"] == x.get_slice(":", 0):
 				g["tipo"] = x.get_slice(":", 1)
+	for x: String in o.get("metti", "").split(";", false):
+		_metti(dati, x.get_slice("~", 0).split("/"), JSON.parse_string(x.get_slice("~", 1)))
 	dati["difficolta"] = o.get("difficolta", "medio")
 	var aiuti: PackedStringArray = o.get("ascolta", "").split(",", false)      # obiettivo:gruppo, in ordine di importanza
 	var b: Battaglia = Battaglia.new()
@@ -36,6 +39,7 @@ func _ready() -> void:
 	var presi: PackedStringArray = []
 	var mute: PackedStringArray = []
 	var bombe: PackedStringArray = []
+	var altrui: PackedStringArray = []     # le bombe e i siluri degli altri: chi li sgancia e quanto lontano, che nave prendono
 	var giri: Dictionary[String, int] = {}
 	while b.secondi() < 700.0 and not b.finita:
 		b.eventi.clear()
@@ -47,6 +51,7 @@ func _ready() -> void:
 		b.passo_n += 1
 		var sentite: Array[StringName] = []
 		for e: Evento in b.eventi:
+			_navi(b, e, altrui)
 			if e.tipo == Evento.Tipo.RADIO:
 				sentite.append(e.nome)
 				dette.append([b.secondi(), String(e.nome).get_slice(".", 2)])
@@ -78,6 +83,7 @@ func _ready() -> void:
 	print("   nemici presi: %s" % ", ".join(presi))
 	if not bombe.is_empty():
 		print("   bombe del giocatore: %s" % ", ".join(bombe))
+	print("   sulle navi: %s" % ", ".join(altrui))
 	print("   battute mute: %s" % ", ".join(mute))
 	print("   silenzi: %s" % ", ".join(silenzi))
 	if not piano.is_empty():
@@ -88,6 +94,31 @@ func _ready() -> void:
 	if o.has("radio"):
 		print("   radio: %s" % " ".join(dette.map(func(x: Array) -> String: return "%s@%.0f" % [x[1], x[0]])))
 	get_tree().quit()
+
+
+## gli sganci degli altri e che cosa prendono: chi, quando, a quanti metri dalla nave, quanti nodi faceva lei
+func _navi(b: Battaglia, e: Evento, r: PackedStringArray) -> void:
+	if e.tipo == Evento.Tipo.SGANCIO:
+		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(e.chi))
+		if g == null or g.nome == &"giocatore" or not g.compito.has("bersagli") or not b.per_nave.has(StringName(g.compito["bersagli"][0])):
+			return
+		var n: Nave = b.per_nave[StringName(g.compito["bersagli"][0])]
+		r.append("%s@%.0f a %.0f m (%.0f nodi)" % [g.nome, b.secondi(), Compiti.piano(e.pos, n.pos), n.nodi])
+	elif e.tipo == Evento.Tipo.SILURO_A_SEGNO or e.tipo == Evento.Tipo.NAVE_COLPITA:
+		r.append("%s@%.0f prende %s%s" % [b.gruppo_di(e.da), b.secondi(), b.gruppo_di(e.chi), " (siluro)" if e.tipo == Evento.Tipo.SILURO_A_SEGNO else ""])
+
+
+## cambia un valore della missione: negli elenchi si cerca per id
+func _metti(dove: Variant, passi: PackedStringArray, valore: Variant) -> void:
+	for k: int in passi.size():
+		if dove is Array:
+			var trovati: Array = (dove as Array).filter(func(x: Variant) -> bool: return x is Dictionary and x.get("id", "") == passi[k])
+			assert(trovati.size() == 1, "non c'è: " + passi[k])
+			dove = trovati[0]
+		elif k == passi.size() - 1:
+			dove[passi[k]] = valore
+		else:
+			dove = dove[passi[k]]
 
 
 ## dove sta ciascuno: gruppo×quanti [x y z], distanza dal giocatore, che cosa sta facendo; poi le cose a terra ancora in piedi
