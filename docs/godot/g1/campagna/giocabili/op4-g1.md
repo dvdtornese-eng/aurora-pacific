@@ -30,6 +30,7 @@
 | veri | 3 f4f | -5321, 2372 | 4700 | 275 | 120 | attacca betty |
 | cacciatori_1 | 2 f4f | -2700, 7000 | 2950 | 328 | 120 | attacca zoppo |
 | cacciatori_2 | 2 f4f | -8750, -4700 | 3300 | 155 | 110 | attacca zoppo |
+| di_passata | 2 f4f | -3500, 7000 | 4200 | 305 | 115 | attacca giocatore |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -78,6 +79,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:52 | cade veri (giocatore) |  |
 | 1:53 |  | io: «Nuvolette nere. Adesso sparano le navi, e i nostri devono andare dritti.» |
 | 1:53 | comincia la fase navi |  |
+| 1:56 | entra di_passata |  |
 | 2:14 |  | io: «L'ultimo a destra. Uno scoppio sotto l'ala, e un'elica si ferma.» |
 | 2:14 | un motore fermo zoppo |  |
 | 2:24 |  | io: «Sganciano tutti insieme. Adesso mezzo minuto in cui nessuno respira.» |
@@ -106,34 +108,34 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:56 | comincia la fase silenzio |  |
 | 4:56 | obiettivo riuscito: zoppo |  |
 | 5:04 |  | io: «Adesso piano. Se volo come so volare io, lo lascio indietro.» |
-| 5:38 | comincia la fase sonno |  |
-| 5:38 |  | io: «Il Tre scende. Piano, senza virare. Nessuno l'ha colpito.» |
+| 5:20 | comincia la fase sonno |  |
+| 5:20 |  | io: «Il Tre scende. Piano, senza virare. Nessuno l'ha colpito.» |
+| 5:29 | nuovo obiettivo: tre |  |
+| 5:29 |  | io: «Ha la testa sul petto. Dorme.» |
+| 5:34 |  | io: «Niente radio. Devo andargli proprio accanto e battere queste ali.» |
 | 5:39 | fa un segno (ali): zoppo |  |
-| 5:43 |  | io: «Il mitragliere mi guarda e alza una mano. La alzo anch'io.» |
-| 5:47 | nuovo obiettivo: tre |  |
-| 5:48 |  | io: «Ha la testa sul petto. Dorme.» |
-| 5:52 | batte le ali giocatore |  |
-| 5:52 | fa un segno (ali): tre |  |
-| 5:52 | obiettivo riuscito: tre |  |
-| 5:52 |  | io: «Fa un salto. Guarda me, guarda il mare, e tira su.» |
-| 5:58 |  | io: «Niente radio. Devo andargli proprio accanto e battere queste ali.» |
-| 6:01 | fa un segno (rovescio): tre |  |
-| 6:04 |  | io: «Si è messo a testa in giù. Stavolta non per mangiare: per stare sveglio.» |
-| 6:10 |  | io: «Due isole, e in mezzo un varco. La strada di casa passa di lì.» |
-| 6:11 | obiettivo riuscito: scorta |  |
-| 6:11 | esito: vittoria |  |
-| 6:17 |  | io: «Un motore solo, e noi attorno. Nessuno va più forte di lui.» |
+| 5:40 |  | io: «Il mitragliere mi guarda e alza una mano. La alzo anch'io.» |
+| 5:44 | batte le ali giocatore |  |
+| 5:44 | fa un segno (ali): tre |  |
+| 5:44 | obiettivo riuscito: tre |  |
+| 5:46 |  | io: «Fa un salto. Guarda me, guarda il mare, e tira su.» |
+| 5:53 | fa un segno (rovescio): tre |  |
+| 5:53 |  | io: «Si è messo a testa in giù. Stavolta non per mangiare: per stare sveglio.» |
+| 6:02 |  | io: «Due isole, e in mezzo un varco. La strada di casa passa di lì.» |
+| 6:03 | obiettivo riuscito: scorta |  |
+| 6:03 | esito: vittoria |  |
+| 6:08 |  | io: «Un motore solo, e noi attorno. Nessuno va più forte di lui.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 1:48 | 0 | 100% | 0 |
-| scarso | vittoria | 7:06 | 2 | 48% | 1 |
-| medio | vittoria | 6:25 | 7 | 67% | 3 |
-| bravo | vittoria | 5:55 | 7 | 83% | 3 |
+| scarso | vittoria | 6:44 | 2 | 48% | 1 |
+| medio | vittoria | 6:17 | 7 | 67% | 3 |
+| bravo | vittoria | 5:48 | 7 | 83% | 3 |
 | ingenuo | sconfitta | 1:48 | 0 | 90% | 0 |
-| prudente | vittoria | 5:55 | 3 | 78% | 2 |
+| prudente | vittoria | 5:34 | 3 | 78% | 2 |
 | abbattuto | sconfitta | 3:40 | 1 | 0% | 0 |
 
 ## Che cosa è storico
