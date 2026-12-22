@@ -4809,6 +4809,20 @@
      "ente": "USNI",
      "url": "https://www.usni.org/magazines/naval-history/1992/september/oral-history-first-marine-ace",
      "aperta": true
+    },
+    {
+     "id": "F45",
+     "titolo": "Combat Narratives, Solomon Islands Campaign: The Landing in the Solomons, 7-8 August 1942, capitolo 15",
+     "ente": "US Navy, Office of Naval Intelligence (HyperWar)",
+     "url": "https://www.ibiblio.org/hyperwar/USN/USN-CN-Solomons/USN-CN-Solomons-15.html",
+     "aperta": true
+    },
+    {
+     "id": "F46",
+     "titolo": "Saburo Sakai: Zero Ace Over Guadalcanal",
+     "ente": "Warfare History Network",
+     "url": "https://warfarehistorynetwork.com/article/saburo-sakai-zero-ace-over-guadalcanal/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4837,7 +4851,8 @@
     "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC.",
     "26 ottobre, orari: F37 usa un'ora in più (partenza 08:30, attacco verso le 10:30), F2 dice 07:32 e 09:27. Nel gioco vale F2.",
     "26 ottobre, bombe sulla Shokaku: almeno quattro per F2 e F37, almeno tre per F38. Nel racconto finale si dice «almeno tre».",
-    "26 agosto, bombardieri: F42 ne conta 17, ma cita registri con 16 o 18; i Wildcat in volo sono fra 12 e 14 perché manca un conto sicuro. Un'altra ricostruzione mette l'incursione poco dopo mezzogiorno: nel gioco vale l'11:24 di F42."
+    "26 agosto, bombardieri: F42 ne conta 17, ma cita registri con 16 o 18; i Wildcat in volo sono fra 12 e 14 perché manca un conto sicuro. Un'altra ricostruzione mette l'incursione poco dopo mezzogiorno: nel gioco vale l'11:24 di F42.",
+    "7 agosto, ora dello sgancio: 12:20 locali per F8, 13:20 per F45, che usa l'ora delle navi americane. Bombardieri: 27 per F8 e F42, fra 20 e 25 per F45. Wildcat perduti: 9 in combattimento per F42, 11 per F45."
    ],
    "missioni": [
     {
@@ -5575,79 +5590,92 @@
      "titolo_it": "La rotta lunga",
      "titolo_en": "THE LONG WAY",
      "data": "1942-08-07",
-     "ora": "12:20 locali",
+     "ora": "12:20 circa (partenza da Rabaul alle 08:06)",
      "luogo": "Da Rabaul al canale davanti a Guadalcanal",
      "tipo": "scorta",
      "tipo2": null,
      "aereo": "a6m",
      "reparto": "Kokutai Tainan (reparto vero), con un pilota immaginario",
      "carico": "nessuno",
-     "gesto_unico": "Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore.",
+     "gesto_unico": "Restare: volare piano accanto a un bombardiere con un motore solo, e svegliare con le ali il gregario che si è addormentato.",
      "storicita": "ispirata",
-     "briefing_it": "Si va a Guadalcanal. Sono più di cinquecento miglia nautiche da Rabaul, tante per un caccia. Scorterai i bombardieri fino alle navi nel canale. Resta vicino alla formazione, non inseguire lontano. Dopo il bombardamento ci aspettano ancora molte ore sopra il mare. Risparmia le forze e tieni d'occhio il gregario.",
-     "obiettivo": "Porta i bombardieri allo sgancio con almeno 6 superstiti su 9",
+     "briefing_it": "Guadalcanal. Cinquecentosessanta miglia. Andare è facile, è tornare che è lungo. Portiamo i bombardieri sopra le navi, e li riportiamo fuori. Chi spara e scappa non conta. Guardate chi deve ancora arrivare. Niente radio. Guardate le mie ali. E guardatevi fra voi.",
+     "obiettivo": "Riporta fuori almeno sei bombardieri su nove",
      "stelle": [
-      "7 bombardieri arrivano al rientro",
-      "gregario riportato fino al punto di rientro"
+      "Torna anche quello con un motore solo",
+      "Svegli il Tre in tempo"
      ],
      "svolgimento": [
-      "0:00 in formazione dopo ore di volo, radio stanca",
-      "0:40 primi Wildcat dall'alto",
-      "2:30 sgancio sulle navi, forte contraerea",
-      "3:30 punto di controllo: comincia il rientro",
-      "4:00 seconda ondata sui bombardieri danneggiati",
-      "6:00 gregario in difficoltà da accompagnare fino alle isole del nord"
+      "0:00 in formazione dopo quattro ore di volo, senza radio",
+      "0:30 due Wildcat passano e scappano in basso: è un'esca",
+      "1:05 tre Wildcat dall'altra parte, quelli veri",
+      "1:55 contraerea delle navi, un bombardiere perde un motore",
+      "2:35 sgancio: le bombe cadono corte",
+      "3:20 altri Wildcat sul bombardiere rimasto indietro",
+      "4:40 silenzio: si vola piano accanto a lui; il Tre si addormenta",
+      "5:40 fra le isole, sulla strada di casa"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "3:15",
      "obiettivi_dinamici": [
       {
-       "se": "un bombardiere perde un motore e resta indietro",
-       "allora": "la radio chiede di coprirlo fino a che rientra in formazione"
+       "se": "i primi due Wildcat scappano in basso",
+       "allora": "chi li insegue lascia scoperti i bombardieri per quelli che arrivano dopo"
       },
       {
-       "se": "il giocatore si allontana troppo",
-       "allora": "il capo formazione lo richiama e i bombardieri restano scoperti"
+       "se": "un bombardiere perde un motore e resta indietro",
+       "allora": "lo si copre finché gli ultimi Wildcat tornano alle navi"
+      },
+      {
+       "se": "il Tre si addormenta e scende verso il mare",
+       "allora": "ci si mette accanto e si battono le ali; se no si sveglia da solo, molto più in basso"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 6,
      "meteo": "mezzogiorno, nubi sparse, mare calmo, foschia sulle isole",
      "nemici": [
       "F4F Wildcat (MANCA:F4F)",
-      "SBD in volo sopra le navi",
       "contraerea navale"
      ],
      "alleati": [
-      "G4M (g3m nel gioco)",
+      "G4M",
       "altri Zero"
      ],
      "documentato": [
       {
        "fatto": "La mattina del 7 agosto 27 bombardieri G4M partirono da Rabaul (Vunakanau, alle 08:06) scortati da 17 Zero del Tainan (18 in formazione, uno rinunciò); sganciarono verso le 12:20.",
        "fonti": [
-        "F8"
+        "F8",
+        "F42"
        ]
       },
       {
-       "fatto": "Guadalcanal è a circa 565 miglia nautiche (650 miglia terrestri) da Rabaul.",
+       "fatto": "Guadalcanal è a circa 565 miglia nautiche (650 miglia terrestri) da Rabaul; un pilota del Tainan quel giorno restò in volo quasi nove ore.",
        "fonti": [
         "F15",
-        "F16"
+        "F16",
+        "F46"
        ]
       },
       {
-       "fatto": "Nel primo giorno il Tainan ebbe due caduti e altri aerei colpiti; diversi bombardieri non rientrarono.",
+       "fatto": "I bombardieri furono visti sopra Savo fra 10.000 e 14.000 piedi, in formazione stretta, interessati solo ai trasporti davanti a Guadalcanal; le bombe caddero corte e nessuna nave fu colpita.",
        "fonti": [
-        "F8"
+        "F45"
+       ]
+      },
+      {
+       "fatto": "Quattro G4M abbattuti, uno sceso in mare a Buka e uno distrutto a Rabaul; il Tainan perse due Zero.",
+       "fonti": [
+        "F42"
        ]
       }
      ],
      "inventato": [
-      "Il pilota del giocatore e il suo gregario sono immaginari.",
-      "Il volo di andata è compresso in pochi secondi di filmato e radio.",
-      "Il rientro è ridotto a un tratto breve con punti di riferimento sulle isole.",
-      "Numero di caccia avversari per ondata scelto per il gioco."
+      "Il pilota del giocatore, il capo e il Tre sono immaginari: sono gli stessi di «La scorta sopra Luzon».",
+      "Che quel giorno volassero senza radio è una scelta del gioco [DA VERIFICARE].",
+      "L'esca dei primi due Wildcat, il motore fermo e il sonno del Tre sono inventati.",
+      "Il volo di andata è già finito quando si comincia, e il rientro è ridotto al primo tratto, fino alle isole."
      ],
-     "debriefing_it": "Fu la prima missione giapponese su Guadalcanal: un volo di molte ore, con perdite pesanti fra i bombardieri e due piloti del Tainan caduti. Lo sbarco non fu fermato. La distanza da Rabaul pesò su tutta la campagna. Per quei piloti ogni ritorno era una prova in sé.",
+     "debriefing_it": "Il 7 agosto ventisette bombardieri e diciassette Zero volarono da Rabaul a Guadalcanal: circa 560 miglia nautiche all'andata e altrettante al ritorno. Le bombe caddero corte e non colpirono nessuna nave. Quattro bombardieri furono abbattuti, altri due andarono distrutti sulla via di casa; mancarono due Zero. Gli americani persero una decina di Wildcat.",
      "riusa": [
       "scorta a bombardieri",
       "ondate di caccia",
@@ -5656,8 +5684,8 @@
      ],
      "nuovo": [
       "MANCA:F4F",
-      "luce e radio della stanchezza (voci lente, pause)",
-      "bombardiere ritardatario con motore fumante"
+      "bombardiere con un motore fermo",
+      "il gregario che si addormenta"
      ],
      "teatro_kit": "salomone",
      "si_apre_dopo": "op4-m4"

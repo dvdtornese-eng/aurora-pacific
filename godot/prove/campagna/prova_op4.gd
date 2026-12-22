@@ -59,3 +59,12 @@ func prova_cactus_ora_di_pranzo() -> void:
 	verifica(b.storia.scattati.has(&"la_benzina"), "la benzina brucia, come quel giorno")
 	verifica(b.abbattuti(&"betty_a", &"giocatore") + b.abbattuti(&"betty_b", &"giocatore") >= 2, "i bersagli li salva lui, un bombardiere alla volta")
 	verifica(b.storia.scattati.has(&"uno_dietro") and b.storia.scattati.has(&"pranzo"), "il Tre atterra con uno Zero dietro, e arriva a tavola")
+
+
+## niente radio: due Wildcat fanno da esca, le bombe cadono corte, un bombardiere resta con un motore e il Tre si addormenta. Si vince restando
+func prova_la_rotta_lunga() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op4-g1", 0.5, 1)
+	verifica(b.storia.scattati.has(&"in_mezzo") and not b.storia.scattati.has(&"passati"), "non è corso dietro all'esca")
+	verifica(b.navi.all(func(n: Nave) -> bool: return n.bombe == 0), "nessuna nave è colpita, come quel giorno")
+	verifica(b.vivi(&"zoppo") == 1 and b.storia.scattati.has(&"al_passo"), "quello con un motore solo torna, e lui gli vola piano accanto")
+	verifica(b.storia.scattati.has(&"sveglio"), "il Tre lo sveglia lui, battendo le ali")

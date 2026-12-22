@@ -89,11 +89,19 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       visti.set(k, v); return v.secondi;
     },
     // chi si mette in coda a chi lo dice il copione («dietro»): qui gli aerei finti non hanno un muso da puntare
-    inseguito: (g, da, secondi) => { if (g === 'giocatore') return false; if (!lista(da).includes('giocatore')) throw new Error('inseguito: a secco si sa solo del giocatore'); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
+    inseguito: (g, da, secondi) => { if (g === 'giocatore') return false; if (!lista(da).includes('giocatore')) return inCoda(g, lista(da), secondi); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
     // a secco i gregari non obbediscono da soli: chi cade e quando lo dice il copione
     ordine: c => io.vivo && !!io.ordine && (!c.quale || c.quale === io.ordine.quale) && (!c.chi || lista(c.chi).some(g => s.vivi(g) > 0)) && (!c.contro || (lista(c.contro).includes(io.ordine.contro) && s.vivi(io.ordine.contro) > 0)),
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
   };
+  // un gruppo che «attacca» in «coda» e gli è arrivato addosso: da quanti secondi di fila
+  const code = new Map();
+  function inCoda(g, da, secondi) {
+    const k = `${g} ${da}`, x = gruppi.get(g);
+    if (!vivo(g) || !da.some(d => { const y = gruppi.get(d); return vivo(d) && y.adesso.stile === 'coda' && y.adesso.gruppi.includes(g) && piano(y.p, x.p) < 400; })) { code.delete(k); return false; }
+    if (!code.has(k)) code.set(k, t);
+    return t - code.get(k) >= secondi;
+  }
   for (const n of C.nuvola ?? []) delete n.da;
 
   function cade(id, da) {                    // cade un aereo della sezione più piena che non ha ancora sganciato
@@ -116,6 +124,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     else if (a.tipo === 'entra') { gruppi.get(a.gruppo).in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
     else if (a.tipo === 'abbatti') for (let i = a.quanti ?? gruppi.get(a.gruppo).vivi; i > 0; i--) cade(a.gruppo, 'copione');
     else if (a.tipo === 'colpisci') for (let i = 0; i < a.colpi; i++) colpito(a.bersaglio, 'copione');
+    else if (a.tipo === 'pianta') { if (vivo(a.gruppo)) nota({ che: 'un motore fermo', chi: a.gruppo }); }
     else if (a.tipo === 'perde') { if (vivo(a.gruppo)) nota({ che: 'perde carburante', chi: a.gruppo }); }
     else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
     else if (a.tipo === 'nodi') navi.get(a.nave).vuole_nodi = a.nodi;

@@ -135,7 +135,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due uscite nella stessa missione: siluro, atterraggio vero a Henderson, mezzo carico di bombe a motore acceso, e di nuovo in volo. |
 | s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
-| g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore. |
+| g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Restare: volare piano accanto a un bombardiere con un motore solo, e svegliare con le ali il gregario che si è addormentato. |
 | g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + intercettazione | A6M Zero | Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua. |
 
 **5. Nuova Guinea e il Mare di Bismarck** (dicembre 1942 - agosto 1943)

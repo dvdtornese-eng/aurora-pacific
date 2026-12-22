@@ -240,6 +240,11 @@ const GUASTI = { 'op1-m1': {
   'otto bombardieri su tre bersagli': m => { gruppo(m, 'betty_b').compito.bersagli.pop(); },
   'il campo si perde quando ha già vinto': m => { m.obiettivi[0].fallisce.in_piedi.al_massimo = 0; },
   'la seconda ondata non arriva': m => { innesco(m, 'altri_otto').se.di[0].secondi = 900; },
+}, 'op4-g1': {
+  'un motore fermo su chi ne ha uno solo': m => { innesco(m, 'colpito').allora[0].gruppo = 'tre'; },
+  'bombe corte di cinquanta metri': m => { gruppo(m, 'betty').compito.corte_m = 50; },
+  'chi ha un motore solo se ne va per conto suo': m => { m.stelle[1].se.almeno = 2; },
+  'il Tre non si addormenta mai': m => { innesco(m, 'tre_scende').se = { tipo: 'tempo', secondi: 900 }; },
 } };
 
 function guai(id, rompi) {
