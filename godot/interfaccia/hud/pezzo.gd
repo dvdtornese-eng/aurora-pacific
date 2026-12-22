@@ -11,6 +11,7 @@ const OTTONE := TemaUI.OTTONE
 const SFARFALLIO: float = 0.6   ## secondi: quanto trema uno strumento nel momento in cui si rompe
 
 var k: float = 1.0
+var tela: TelaHud = null    ## l'immagine comune; il suo pittore non ne ha
 var tondo: bool = false     ## l'ingombro è il cerchio inscritto, non il rettangolo
 var tocco: bool = false     ## è un bersaglio da toccare (almeno 44 x 44 punti)
 var guasto: float = -1.0    ## secondi da quando si è rotto; < 0 = sano
@@ -23,6 +24,11 @@ func _init() -> void:
 func _notification(cosa: int) -> void:
 	if cosa == NOTIFICATION_TRANSLATION_CHANGED:
 		queue_redraw()
+
+
+## registra nell'immagine comune ciò che il pezzo può mostrare, così in volo non si ridisegna più
+func cataloga() -> void:
+	pass
 
 
 ## si rompe (e resta rotto) o torna sano
@@ -58,6 +64,102 @@ func incrinature(c: Vector2, r: float) -> void:
 	for coppia: Vector2i in [Vector2i(0, 1), Vector2i(3, 4)]:
 		linea(gomiti[coppia.x], gomiti[coppia.y], Color(1, 1, 1, 0.5), 0.8)
 	disco(urto, r * 0.06, Color(1, 1, 1, 0.85))
+
+
+# ---------------------------------------------------------------- riquadri presi dall'immagine comune (in punti)
+
+## una figura disegnata coi metodi di sotto attorno a (0, 0); `r` è il suo ingombro
+func figura(chiave: String, r: Rect2, disegna: Callable) -> TelaHud.Figura:
+	return tela.figura(chiave, r, disegna)
+
+
+func tondo_figura(r: float) -> TelaHud.Figura:
+	return tela.tondo(r, 0.0)
+
+
+func anello_figura(r: float, spessore: float) -> TelaHud.Figura:
+	return tela.tondo(r, spessore)
+
+
+func crepe_figura(r: float) -> TelaHud.Figura:
+	return figura("crepe|%.2f" % r, Rect2(-r - 2.0, -r - 2.0, r * 2.0 + 4.0, r * 2.0 + 4.0), func(p: Control) -> void:
+		p.call(&"incrinature", Vector2.ZERO, r))
+
+
+func timbro(f: TelaHud.Figura, c: Vector2, colore: Color = Color.WHITE) -> void:
+	tela.timbra(self, f, c * k, colore)
+
+
+func girato(f: TelaHud.Figura, c: Vector2, angolo: float, colore: Color = Color.WHITE, scala: float = 1.0) -> void:
+	tela.timbra_girata(self, f, c * k, angolo, colore, scala)
+
+
+func tondo_pieno(c: Vector2, r: float, colore: Color) -> void:
+	timbro(tondo_figura(r), c, colore)
+
+
+func cerchio_vuoto(c: Vector2, r: float, colore: Color, spessore: float) -> void:
+	timbro(anello_figura(r, spessore), c, colore)
+
+
+func barra(r: Rect2, colore: Color) -> void:
+	tela.barra(self, Rect2(r.position * k, r.size * k), colore)
+
+
+func cornice(r: Rect2, colore: Color, spessore: float) -> void:
+	var m: float = spessore / 2.0
+	barra(Rect2(r.position.x - m, r.position.y - m, r.size.x + spessore, spessore), colore)
+	barra(Rect2(r.position.x - m, r.end.y - m, r.size.x + spessore, spessore), colore)
+	barra(Rect2(r.position.x - m, r.position.y + m, spessore, r.size.y - spessore), colore)
+	barra(Rect2(r.end.x - m, r.position.y + m, spessore, r.size.y - spessore), colore)
+
+
+func tratto(a: Vector2, b: Vector2, colore: Color, spessore: float = 1.0) -> void:
+	tela.tratto(self, a * k, b * k, colore, spessore)
+
+
+## la targa di `targa()`, presa a nove pezzi: serve a ogni misura con una figura sola
+func targa_figura(raggio: float, alfa: float) -> TelaHud.Figura:
+	var lato: float = raggio * 2.0 + 4.0
+	return figura("targa|%.2f|%.2f" % [raggio, alfa], Rect2(-6, -6, lato + 12.0, lato + 12.0), func(p: Control) -> void:
+		p.call(&"targa", Rect2(0, 0, lato, lato), raggio, alfa))
+
+
+func lastra(r: Rect2, raggio: float = 6.0, alfa: float = 0.55) -> void:
+	raggio = minf(raggio, minf(r.size.x, r.size.y) / 2.0)
+	var f: TelaHud.Figura = targa_figura(raggio, alfa)
+	# pixel: quanto prende ogni angolo (ombra compresa) nell'immagine e sullo schermo
+	var angolo: float = f.ancora.x + roundf(raggio * tela.densita)
+	var u: float = tela.unita
+	var a: Vector2 = (r.position * k * u).round() - f.ancora
+	var b: Vector2 = (r.end * k * u).round() + f.ancora
+	var x: PackedFloat32Array = [0.0, angolo, f.regione.size.x - angolo, f.regione.size.x]
+	var y: PackedFloat32Array = [0.0, angolo, f.regione.size.y - angolo, f.regione.size.y]
+	var qx: PackedFloat32Array = [a.x, a.x + angolo, b.x - angolo, b.x]
+	var qy: PackedFloat32Array = [a.y, a.y + angolo, b.y - angolo, b.y]
+	for i: int in 3:
+		for j: int in 3:
+			var d: Rect2 = Rect2(qx[i], qy[j], qx[i + 1] - qx[i], qy[j + 1] - qy[j])
+			if d.size.x > 0.0 and d.size.y > 0.0:
+				tela.stira(self, Rect2(d.position / u, d.size / u), Rect2(f.regione.position + Vector2(x[i], y[j]), Vector2(x[i + 1] - x[i], y[j + 1] - y[j])), Color.WHITE)
+
+
+## come `scritta`, per le parole: la parola intera sta nell'immagine
+func parola(testo: String, centro: Vector2, corpo: int, colore: Color, massimo: float = 10000.0, font: Font = null,
+		ombra: bool = true) -> void:
+	var f: Font = TemaUI.titoli() if font == null else font
+	var c: int = corpo_per(testo, f, corpo, massimo)
+	timbro(tela.parola(testo, c if c > 0 else int(TemaUI.CORPO_MINIMO), f, ombra), centro, colore)
+
+
+## le lettere dei numeri a un corpo; `pronte` le mette subito nell'immagine
+func cifre(corpo: int, pronte: String = "") -> TelaHud.Cifre:
+	return tela.cifre(corpo, TemaUI.titoli(), pronte)
+
+
+## come `scritta`, per i numeri che cambiano
+func numero(testo: String, centro: Vector2, corpo: int, colore: Color, ombra: bool = true) -> void:
+	tela.scrivi(self, testo, cifre(corpo), centro * k, colore, ombra)
 
 
 ## la misura del pezzo in punti

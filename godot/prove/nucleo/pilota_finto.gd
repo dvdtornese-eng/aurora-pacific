@@ -82,6 +82,18 @@ func _in_piano(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, quota: fl
 
 
 ## di quanto il muso è fuori da un punto: di lato e in su, rad
+## preme l'ordine una volta al secondo; vero quando i gregari lo stanno eseguendo
+static func ordina(b: Battaglia, c: ComandiVolo, x: Dictionary) -> bool:
+	var vuole: Dictionary = {"tipo": "ordine", "quale": x["quale"]}
+	if x.has("contro"):
+		vuole["contro"] = x["contro"]
+	if b.storia.vera(vuole, b):
+		return true
+	if b.passo_n % 60 == 0:
+		c.ordine = Ordini.NOMI.find(StringName(x["quale"]))
+	return false
+
+
 func _scarto(io: Aereo, meta: Vector3) -> Vector2:
 	var l: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto).inverse() * (meta - io.pos).normalized()
 	return Vector2(Numeri.arcotan2(l.x, -l.z) + _tremo.x, l.y + _tremo.y)
