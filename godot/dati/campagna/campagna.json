@@ -11143,7 +11143,7 @@
       }
      ],
      "durata_min": 4,
-     "meteo": "mattina, piovaschi e cortine di fumo, mare mosso",
+     "meteo": "mattina, piovaschi, mare mosso",
      "nemici": [
       "MANCA:incrociatore pesante classe Tone (provvisorio: Mogami)",
       "corazzata Kongo (la Haruna, sua gemella)",
@@ -11198,8 +11198,7 @@
      ],
      "nuovo": [
       "finta corsa che fa virare la nave e le fa tacere i cannoni",
-      "cannoni delle navi con colonne d'acqua colorate",
-      "cortine di fumo"
+      "cannoni delle navi con colonne d'acqua colorate"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op9-m3"

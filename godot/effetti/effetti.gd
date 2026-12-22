@@ -15,7 +15,7 @@ const RIMBALZI: float = 0.1              ## quanti colpi a segno schizzano via d
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
-const GRANATE: Array[Color] = [Color(1.0, 0.36, 0.55), Color(0.38, 0.85, 0.42), Color(1.0, 0.86, 0.25), Color(0.95, 0.27, 0.2), Color(0.66, 0.4, 0.95)]   ## il colorante delle granate giapponesi, uno per nave [tinte da tarare a occhio]
+const GRANATE: Array[Color] = [Color(1.0, 0.36, 0.54), Color(0.34, 0.68, 0.40), Color(1.0, 0.74, 0.22), Color(0.88, 0.24, 0.18), Color(0.58, 0.36, 0.90)]   ## il colorante delle granate giapponesi, uno per nave [tinte da tarare a occhio]
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto

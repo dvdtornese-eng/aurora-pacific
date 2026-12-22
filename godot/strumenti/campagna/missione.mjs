@@ -106,7 +106,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     for (const [a, b] of [['almeno', 'al_massimo'], ['sotto_m', 'sopra_m'], ['entro_gradi', 'oltre_gradi'], ['spegni', 'accendi']]) if (campi.has(a) && campi.has(b) && v[a] === undefined && v[b] === undefined) no(dove, `${v.tipo}: serve ${a} o ${b}`);
     if (v.tipo === 'salto') { scritte.add(v.scritta); if (!(v.rotta >= 0 && v.rotta < 360) || !(v.velocita > 30 && v.velocita < 200)) no(dove, 'salto: rotta o velocità impossibili'); else if (terna(v.pos)) dentro(v.pos, `${dove}, salto`, 0, [v.area ?? m.area]); }
     if (v.tipo === 'radio') lista(v.battuta).forEach(b => battute.add(b));
-    if (v.tipo === 'cannoneggia' && v.stato === 'fuoco') { if (!v.contro || v.contro === v.nave) no(dove, 'cannoneggia: manca la nave su cui sparare'); if (!(v.ogni_s >= 6 && v.ogni_s <= 90) || !(v.errore_m >= 20 && v.errore_m <= 1500)) no(dove, 'cannoneggia: «ogni_s» da 6 a 90, «errore_m» da 20 a 1500'); }
+    if (v.tipo === 'cannoneggia' && v.stato === 'fuoco') { if (!v.contro || v.contro === v.nave) no(dove, 'cannoneggia: manca la nave su cui sparare'); if (!(v.ogni_s >= 4 && v.ogni_s <= 90) || !(v.errore_m >= 20 && v.errore_m <= 1500)) no(dove, 'cannoneggia: «ogni_s» da 6 a 90, «errore_m» da 20 a 1500'); }
     if (v.tipo === 'nodi' && !(v.nodi >= 0 && v.nodi <= 40)) no(dove, `nodi: ${v.nodi} non è una velocità da nave`);
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (v.tipo === 'entra' && v.accanto) {

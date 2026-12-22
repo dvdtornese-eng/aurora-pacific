@@ -271,10 +271,21 @@ func prova_op9_m4_la_finta() -> void:
 			verifica(absf(wrapf(lei.rotta - prima, -PI, PI)) > 0.25, "op9-m4: in venti secondi la nave ha girato davvero (%.0f gradi)" % rad_to_deg(wrapf(lei.rotta - prima, -PI, PI)))
 
 
-## i cannoni delle navi: prima la vampa, poi le colonne d'acqua attorno al bersaglio, dopo il tempo di volo. Da soli non fanno danno
+## i cannoni delle navi: la vampa, poi le colonne d'acqua attorno al bersaglio dopo il tempo di volo. Da soli non fanno danno
 func prova_op9_m4_le_cannonate() -> void:
+	_cannonate(false)
+	_cannonate(true)
+
+
+## `in_aria`: la missione vera, dove all'inizio le salve già partite cadono subito; senza, la prima acqua aspetta il volo della prima salva
+func _cannonate(in_aria: bool) -> void:
 	var b: Battaglia = Battaglia.new()
-	b.prepara(Campagna.missione(&"op9-m4").duplicate(true), 2)
+	var m: Dictionary = Campagna.missione(&"op9-m4").duplicate(true)
+	if not in_aria:
+		for i: Dictionary in m["inneschi"]:
+			for a: Dictionary in i["allora"]:
+				a.erase("in_aria")
+	b.prepara(m, 2)
 	var nostra: Nave = b.per_nave[&"nostra"]
 	var kongo: Nave = b.per_nave[&"kongo"]
 	var prima_vampa: float = -1.0
@@ -296,8 +307,11 @@ func prova_op9_m4_le_cannonate() -> void:
 				var lontano: float = Compiti.piano(e.pos, nostra.pos)
 				verifica(lontano < 700.0, "la colonna cade attorno alla portaerei (%.0f m)" % lontano)
 				verifica(absf(nostra.dentro(e.pos).x) > nostra.larga() * 0.5 or absf(nostra.dentro(e.pos).z) > nostra.lunga() * 0.5, "mai sul ponte")
-	nota("in 50 s: %d salve della Kongo, %d colonne d'acqua, la prima dopo %.1f s" % [vampe, colonne, prima_acqua - prima_vampa])
-	verifica(vampe >= 3 and vampe <= 6, "una salva ogni dodici secondi circa (%d)" % vampe)
-	verifica(colonne >= 4 * (vampe - 1), "quattro colonne a salva (%d)" % colonne)
-	verifica(prima_acqua - prima_vampa > 9.0, "le granate ci mettono il loro tempo")
+	nota("in_aria %s, in 50 s: %d salve della Kongo, %d colonne d'acqua, la prima vampa a %.1f s, la prima acqua a %.1f s" % [in_aria, vampe, colonne, prima_vampa, prima_acqua])
+	verifica(vampe >= 5 and vampe <= 9, "una salva ogni sette secondi circa (%d)" % vampe)
+	verifica(colonne >= 4 * (vampe - 3), "quattro colonne a salva (%d)" % colonne)
+	if in_aria:
+		verifica(prima_acqua < 3.0, "la prima colonna si vede già nell'apertura")
+	else:
+		verifica(prima_acqua - prima_vampa > 9.0, "le granate ci mettono il loro tempo")
 	uguale(nostra.bombe, 0, "le cannonate da sole non fanno danno")

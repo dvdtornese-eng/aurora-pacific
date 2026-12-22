@@ -6,7 +6,7 @@ extends RefCounted
 
 const VEL_GRANATA: float = 480.0       ## m/s, media di un tiro teso a queste distanze [DA VERIFICARE]
 const LARGA: float = 60.0              ## m fra una colonna e l'altra della stessa salva [scelta di gioco]
-const VICINO: float = 45.0             ## m dalla fiancata: più vicino di così sembrerebbe un colpo a segno
+const VICINO: float = 60.0             ## m dalla fiancata: più vicino di così sembrerebbe un colpo a segno
 ## per classe: calibro in mm, granate per salva, forza della vampa e della colonna d'acqua
 const PEZZI: Dictionary[StringName, Array] = {
 	&"corazzata": [&"356", 4, 2.0, 1.9],
@@ -16,11 +16,12 @@ const PEZZI: Dictionary[StringName, Array] = {
 const ALTRI: Array = [&"127", 1, 0.6, 0.6]
 
 
-static func ordina(n: Nave, contro: Nave, ogni_s: float, errore_m: float, t: float, caso: Caso) -> void:
+static func ordina(n: Nave, contro: Nave, ogni_s: float, errore_m: float, t: float, caso: Caso, in_aria: bool = false) -> void:
 	n.tira_a = contro.id if contro != null else -1
 	n.tira_ogni = ogni_s
 	n.tira_errore = errore_m
 	n.tira_quando = t + caso.tra(0.1, 0.6) * ogni_s
+	n.tira_da_prima = in_aria
 
 
 static func passo(b: Battaglia, n: Nave) -> void:
@@ -31,15 +32,27 @@ static func passo(b: Battaglia, n: Nave) -> void:
 		e.forza = _pezzi(n)[3]
 		n.granate_quando.remove_at(0)
 		n.granate_dove.remove_at(0)
-	if n.tira_a < 0 or t < n.tira_quando or not n.vivo or n.affonda:
+	if n.tira_a < 0 or not (t >= n.tira_quando or n.tira_da_prima) or not n.vivo or n.affonda:
 		return
-	n.tira_quando = t + n.tira_ogni * b.caso.tra(0.8, 1.2)
 	var a: Nave = null
 	for x: Nave in b.navi:
 		if x.id == n.tira_a and x.vivo and not x.affonda:
 			a = x
-	if a != null:
+	if a != null and n.tira_da_prima:
+		_da_prima(b, n, a, t)
+	elif a != null:
+		n.tira_quando = t + n.tira_ogni * b.caso.tra(0.8, 1.2)
 		_salva(b, n, a, t)
+
+
+## chi sparava già prima che si guardasse («in_aria»): le salve partite prima cadono adesso, una ogni «ogni_s», finché non arriva la prima vera
+static func _da_prima(b: Battaglia, n: Nave, a: Nave, t: float) -> void:
+	n.tira_da_prima = false
+	var volo: float = _piano(a.pos - n.pos).length() / VEL_GRANATA
+	var quando: float = b.caso.tra(0.2, 0.3 * n.tira_ogni)
+	while quando < volo:
+		_cade(b, n, a, t, quando)
+		quando += n.tira_ogni * b.caso.tra(0.8, 1.2)
 
 
 static func _piano(v: Vector3) -> Vector3:
@@ -64,6 +77,13 @@ static func _salva(b: Battaglia, n: Nave, a: Nave, t: float) -> void:
 	e.verso = (via + Vector3.UP * 0.18).normalized()
 	e.vel = n.vel
 	e.forza = p[2]
+	_cade(b, n, a, t, volo)
+
+
+## fra `volo` secondi, una fila di colonne d'acqua attorno ad `a`
+static func _cade(b: Battaglia, n: Nave, a: Nave, t: float, volo: float) -> void:
+	var p: Array = _pezzi(n)
+	var via: Vector3 = _piano(a.pos - n.pos).normalized()
 	# la rosa cade attorno a dove sarà il bersaglio: corta, lunga o di lato, mai sullo scafo
 	var fuori: float = a.lunga() * 0.5 + VICINO
 	var giro: float = b.caso.tra(0.0, Numeri.DUE_PI)

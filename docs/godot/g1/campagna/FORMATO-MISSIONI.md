@@ -58,6 +58,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
+| op9-m4 «Samar: tenerli occupati» | TBF Avenger | 4 minuti | [op9-m4.md](giocabili/op9-m4.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
 
@@ -194,6 +195,8 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
 | `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
+| `cannoneggia` | `nave` nave, `stato` fuoco o ferma, `contro?` nave, `ogni_s?` numero, `errore_m?` numero | i cannoni di bordo di una nave sparano su un'altra: la vampa sulla torre e, dopo il volo delle granate, una fila di colonne d'acqua attorno al bersaglio; quelle delle navi giapponesi sono colorate, ogni nave la sua tinta. «ogni_s» è il tempo fra due salve, «errore_m» quanto lontano dallo scafo può cadere la rosa. Da sola non fa danno: un colpo a segno lo dà «colpisci». «ferma» = tacciono | op9-m4 |
+| `illumina` | `elenco` navi, `stato` accese o spente | di notte quelle navi accendono le luci del ponte e un proiettore verso il cielo, così chi torna le ritrova. È solo ciò che si vede | op9-m4 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
 | `riconosci` | `gruppo` aerei | da qui in poi l'HUD segna quel gruppo per quello che è. Prima, con «visto_come» nel gruppo, un nemico aveva il segno degli amici oppure nessun segno, e chiunque poteva averne uno ambra che non dice di chi è; non era contato fra i nemici, ma i colpi lo prendevano lo stesso | op7-m3 |
 | `ponte` | `nave` portaerei, `stato` aperto o chiuso | chiude o riapre un ponte di volo agli appontaggi. Chiuso = nessun cavo ferma nessuno: chi tocca deve ridare motore e andare altrove. Chi è già sul ponte può partire | op4-m3 |
