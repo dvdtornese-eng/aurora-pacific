@@ -140,7 +140,8 @@ func inquadra() -> void:
 	var in_piedi: bool = largo < 1.0
 	_velo.visible = in_piedi   # sfuma il taglio del busto e fa da fondo al testo
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH if in_piedi else Camera3D.KEEP_HEIGHT
-	_camera.fov = 25.0 if in_piedi else 24.0
+	# in piedi il volto è largo quanto lo schermo: in una finestra quasi quadrata il casco finirebbe sotto il titolo, quindi la camera si allarga
+	_camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(12.5)) * maxf(1.0, largo / 0.70))) if in_piedi else 24.0
 	_camera.v_offset = -0.03 if in_piedi else 0.0
 	# il volto sta a destra; più lo schermo è stretto, meno
 	_camera.h_offset = 0.195 if in_piedi else lerpf(0.07, 0.0, clampf(inverse_lerp(1.33, 1.78, largo), 0.0, 1.0))

@@ -301,12 +301,14 @@ func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
 	verifica(not a.preparazione.passi.any(func(x: Dictionary) -> bool: return String(x["chiave"]).begins_with("mezzo:")), "nessun mezzo che non c'è ancora")
 	a.queue_free()
 	DirAccess.remove_absolute("user://prova_pacchetti_attesa.cfg")
+	Preparazione.gia_visti.clear()
 	for volta: int in 2:
 		var p: Preparazione = Preparazione.new()
 		radice.add_child(p)
 		p.elenca(&"op3-m1", false)
 		var chiavi: Array = p.passi.map(func(x: Dictionary) -> String: return x["chiave"])
-		verifica(chiavi.has("volo:isole") and chiavi.any(func(x: String) -> bool: return x.begins_with("mezzo:")), "poi terreno e mezzi della missione")
+		verifica(chiavi.has("volo:isole"), "poi il terreno della missione")
+		uguale(chiavi.any(func(x: String) -> bool: return x.begins_with("mezzo:")), volta == 0, "e i suoi mezzi, che bastano una volta")
 		uguale(await _fasi(p, p.esegui), [&"carica", &"volo", &"armi", &"fine"] if volta == 0 else [&"carica", &"volo", &"fine"],
 				"e le armi, che bastano una volta" if volta == 0 else "alla seconda missione le armi sono già pronte")
 		p.queue_free()
