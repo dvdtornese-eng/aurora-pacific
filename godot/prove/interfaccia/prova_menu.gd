@@ -158,6 +158,58 @@ func prova_il_libretto_del_pilota() -> void:
 	dopo(v)
 
 
+## dal libretto alla classifica: chi non è entrato, l'attesa, la linea che cade, la riga che è la mia; dentro lo schermo in ogni formato
+func prova_la_classifica() -> void:
+	var v: Dictionary = prima()
+	var conto: ServizioConto = preload("res://prove/interfaccia/conto_finto.gd").new()
+	Archivio.apri(conto)
+	var m: MenuPrincipale = await menu_in(schermo("844x390"))
+	m.apri_voce(&"pilota")
+	await fotogrammi(3)
+	verifica(not _scritte(m.sopra).contains("LEADERBOARD"), "spenta non si vede")
+	m.indietro()
+	Archivio.con_classifica = true
+	m.apri_voce(&"pilota")
+	await fotogrammi(3)
+	verifica(_scritte(m.sopra).contains("LEADERBOARD"), "accesa sta nel libretto del pilota")
+	for b: Node in m.sopra.find_children("*", "Button", true, false):
+		if _scritte(b).contains("LEADERBOARD"):
+			(b as Button).pressed.emit()
+			break
+	await fotogrammi(3)
+	verifica(m.sopra is SchermoClassifica and _scritte(m.sopra).contains("SIGN IN"), "chi non è entrato legge come si fa")
+	(m.sopra as SchermoClassifica).accedi.emit()
+	await fotogrammi(3)
+	verifica(m.sopra is SchermataConto, "e arriva all'account")
+	m.chiudi_sopra()
+	conto.lento = true
+	m.apri_voce(&"classifica")
+	await fotogrammi(3)
+	verifica(_scritte(m.sopra).contains("LOADING"), "mentre arriva lo dice")
+	conto.in_classifica = {"codice": 0}
+	conto.rispondi.emit()
+	await fotogrammi(3)
+	verifica(_scritte(m.sopra).contains("No connection") and m.get_viewport().gui_get_focus_owner() != null, "senza linea: riprova, anche dal controller")
+	conto.lento = false
+	var righe: Array[Dictionary] = []
+	for i: int in 10:
+		righe.append({"nome": "Comandante Lunghissimo %d" % i if i == 1 else "Pilota %d" % i, "punti": 123456 - i * 1000})
+	conto.in_classifica = {"codice": 200, "righe": righe, "mio": 122456}
+	(m.sopra as SchermoClassifica).chiedi()
+	await fotogrammi(3)
+	var testo: String = _scritte(m.sopra)
+	verifica(testo.contains("1. Pilota 0\n123456") and testo.contains("10. Pilota 9") and testo.contains("YOUR POINTS: 122456"), "dieci righe e i miei punti: %s" % testo)
+	verifica(_scritte(m.sopra.find_child("Io", true, false)).contains("2. Comandante"), "la mia riga è accesa")
+	conto.in_classifica = {"codice": 200, "righe": [{"nome": "Uno", "punti": 5}, {"nome": "Due", "punti": 5}], "mio": 5}
+	(m.sopra as SchermoClassifica).chiedi()
+	await fotogrammi(3)
+	verifica(m.sopra.find_child("Io", true, false) == null, "a pari punti non si sa qual è la mia: nessuna accesa")
+	m.apri_voce(&"campagna")
+	m.chiudi_sopra()
+	Archivio.con_classifica = false
+	dopo(v)
+
+
 func prova_la_voce_account_solo_se_esiste() -> void:
 	var v: Dictionary = prima()
 	MenuPrincipale.scena_conto = BASE + "/conto_che_non_ce.tscn"
