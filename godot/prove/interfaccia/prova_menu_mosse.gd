@@ -133,3 +133,16 @@ func prova_le_carte_dei_voli_si_leggono() -> void:
 				for j: int in i:
 					verifica(not posti[i].intersects(posti[j]), "%d carte: %d e %d non si toccano" % [quante, i, j])
 	dopo(v)
+
+
+## in ogni schermata un solo tasto è pieno d'ambra, quello per partire (e la prova nel browser lo cerca dal colore)
+func prova_l_ambra_e_solo_di_vola() -> void:
+	for genere: String in ["targa", "voce", "piena", "tessera", "tondo", "riga", "via"]:
+		var b: Button = KitMenu.pulsante(genere)
+		KitMenu.vesti(b, 1.0)
+		var pieni: Array[Color] = []
+		for stato: String in ["normal", "hover"] + (["pressed"] if genere == "piena" else []):      # «piena» resta premuta: è la scelta fatta
+			pieni.append((b.get_theme_stylebox(stato) as StyleBoxFlat).bg_color)
+		var ambra: bool = pieni.any(func(c: Color) -> bool: return c.a > 0.5 and absf(c.h - TemaUI.AMBRA.h) < 0.05 and c.s > 0.5)
+		uguale(ambra, genere == "via", "%s: ambra piena" % genere)
+		b.free()

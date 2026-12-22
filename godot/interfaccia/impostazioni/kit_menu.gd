@@ -124,7 +124,7 @@ static func vesti(b: Button, p: float) -> void:
 		"piena":
 			normale = stile(Color(TemaUI.CARTA, 0.07), Color(0, 0, 0, 0), 0.0)
 			sopra = stile(Color(TemaUI.CARTA, 0.15), Color(0, 0, 0, 0), 0.0)
-			giu = stile(Color(TemaUI.AMBRA, 0.94), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.CARTA, 0.92), Color(0, 0, 0, 0), 0.0)     # l'ambra piena è solo di VOLA: due tasti d'ambra si contendono il pollice
 			scritta_giu = TemaUI.INCHIOSTRO
 		"nudo":
 			normale = stile(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0.0)
