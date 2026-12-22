@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cffqqejfet3sb"
-path.s3tc="res://.godot/imported/pilota-giap_leggero_colore.webp-429cf64457697fe5325154f446e60236.s3tc.ctex"
-path.etc2="res://.godot/imported/pilota-giap_leggero_colore.webp-429cf64457697fe5325154f446e60236.etc2.ctex"
+uid="uid://chsts1m8v42bj"
+path.s3tc="res://.godot/imported/pilota-giap_busto_orm.webp-b5e9705203179fbb692f5f9535bc4e3b.s3tc.ctex"
+path.etc2="res://.godot/imported/pilota-giap_busto_orm.webp-b5e9705203179fbb692f5f9535bc4e3b.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "0bbc83501055ef962e6bd04752036d43"
+"md5": "690c88e59b728bd78a1235ec7d45b281"
 }
 
 [deps]
 
-source_file="res://personaggi/pilota-giap/pilota-giap_leggero_colore.webp"
-dest_files=["res://.godot/imported/pilota-giap_leggero_colore.webp-429cf64457697fe5325154f446e60236.s3tc.ctex", "res://.godot/imported/pilota-giap_leggero_colore.webp-429cf64457697fe5325154f446e60236.etc2.ctex"]
+source_file="res://personaggi/pilota-giap/pilota-giap_busto_orm.webp"
+dest_files=["res://.godot/imported/pilota-giap_busto_orm.webp-b5e9705203179fbb692f5f9535bc4e3b.s3tc.ctex", "res://.godot/imported/pilota-giap_busto_orm.webp-b5e9705203179fbb692f5f9535bc4e3b.etc2.ctex"]
 
 [params]
 

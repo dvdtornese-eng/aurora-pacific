@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgd0ng81sraf8"
-path.s3tc="res://.godot/imported/pilota-usa_leggero_colore.webp-968bb8a6b0dca04d20525bf6fcc29cce.s3tc.ctex"
-path.etc2="res://.godot/imported/pilota-usa_leggero_colore.webp-968bb8a6b0dca04d20525bf6fcc29cce.etc2.ctex"
+uid="uid://lvem6d8osnph"
+path.s3tc="res://.godot/imported/pilota-usa_busto_normali.webp-4c7fc45770aabb78545de3f121b65d3c.s3tc.ctex"
+path.etc2="res://.godot/imported/pilota-usa_busto_normali.webp-4c7fc45770aabb78545de3f121b65d3c.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "d5ac188c489150d58606c1c3616df3c9"
+"md5": "9bc3ac1211f520505b83e90be81f3352"
 }
 
 [deps]
 
-source_file="res://personaggi/pilota-usa/pilota-usa_leggero_colore.webp"
-dest_files=["res://.godot/imported/pilota-usa_leggero_colore.webp-968bb8a6b0dca04d20525bf6fcc29cce.s3tc.ctex", "res://.godot/imported/pilota-usa_leggero_colore.webp-968bb8a6b0dca04d20525bf6fcc29cce.etc2.ctex"]
+source_file="res://personaggi/pilota-usa/pilota-usa_busto_normali.webp"
+dest_files=["res://.godot/imported/pilota-usa_busto_normali.webp-4c7fc45770aabb78545de3f121b65d3c.s3tc.ctex", "res://.godot/imported/pilota-usa_busto_normali.webp-4c7fc45770aabb78545de3f121b65d3c.etc2.ctex"]
 
 [params]
 
@@ -27,7 +27,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

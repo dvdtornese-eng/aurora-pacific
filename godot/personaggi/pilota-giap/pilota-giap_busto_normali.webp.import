@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://v64lq7sropov"
-path.s3tc="res://.godot/imported/pilota-giap_leggero_bocca.webp-76c240b3dec1a289624f17fc5154fa6a.s3tc.ctex"
-path.etc2="res://.godot/imported/pilota-giap_leggero_bocca.webp-76c240b3dec1a289624f17fc5154fa6a.etc2.ctex"
+uid="uid://dd5f10vkc406g"
+path.s3tc="res://.godot/imported/pilota-giap_busto_normali.webp-015c91277dd72905f23fe1b00791d31e.s3tc.ctex"
+path.etc2="res://.godot/imported/pilota-giap_busto_normali.webp-015c91277dd72905f23fe1b00791d31e.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "c90c568fa83fa8e191a9d01c0f434a05"
+"md5": "4abb7a082af46b5223324e3e10e64a44"
 }
 
 [deps]
 
-source_file="res://personaggi/pilota-giap/pilota-giap_leggero_bocca.webp"
-dest_files=["res://.godot/imported/pilota-giap_leggero_bocca.webp-76c240b3dec1a289624f17fc5154fa6a.s3tc.ctex", "res://.godot/imported/pilota-giap_leggero_bocca.webp-76c240b3dec1a289624f17fc5154fa6a.etc2.ctex"]
+source_file="res://personaggi/pilota-giap/pilota-giap_busto_normali.webp"
+dest_files=["res://.godot/imported/pilota-giap_busto_normali.webp-015c91277dd72905f23fe1b00791d31e.s3tc.ctex", "res://.godot/imported/pilota-giap_busto_normali.webp-015c91277dd72905f23fe1b00791d31e.etc2.ctex"]
 
 [params]
 
@@ -27,7 +27,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

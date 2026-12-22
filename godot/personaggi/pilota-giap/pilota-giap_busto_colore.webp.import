@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7d0xpson1efc"
-path.s3tc="res://.godot/imported/pilota-usa_leggero_denti.webp-c7e3cd777036629c692a321437549706.s3tc.ctex"
-path.etc2="res://.godot/imported/pilota-usa_leggero_denti.webp-c7e3cd777036629c692a321437549706.etc2.ctex"
+uid="uid://cv0cgkaxf0e84"
+path.s3tc="res://.godot/imported/pilota-giap_busto_colore.webp-01a23cd9c418db7a911b7942cf8b3de2.s3tc.ctex"
+path.etc2="res://.godot/imported/pilota-giap_busto_colore.webp-01a23cd9c418db7a911b7942cf8b3de2.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "e0b96cd53c8feea308159b0e129d89de"
+"md5": "0adf22b66617b947782a49ae4162a823"
 }
 
 [deps]
 
-source_file="res://personaggi/pilota-usa/pilota-usa_leggero_denti.webp"
-dest_files=["res://.godot/imported/pilota-usa_leggero_denti.webp-c7e3cd777036629c692a321437549706.s3tc.ctex", "res://.godot/imported/pilota-usa_leggero_denti.webp-c7e3cd777036629c692a321437549706.etc2.ctex"]
+source_file="res://personaggi/pilota-giap/pilota-giap_busto_colore.webp"
+dest_files=["res://.godot/imported/pilota-giap_busto_colore.webp-01a23cd9c418db7a911b7942cf8b3de2.s3tc.ctex", "res://.godot/imported/pilota-giap_busto_colore.webp-01a23cd9c418db7a911b7942cf8b3de2.etc2.ctex"]
 
 [params]
 

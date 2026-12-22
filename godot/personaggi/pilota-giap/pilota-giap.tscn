@@ -6,12 +6,12 @@
 
 [node name="Personaggio" type="Node3D"]
 script = ExtResource("1")
-modello_pieno = "res://personaggi/pilota-giap/pilota-giap.glb"
-modello_leggero = "res://personaggi/pilota-giap/pilota-giap_leggero.glb"
+modello = "res://personaggi/pilota-giap/pilota-giap.glb"
 mappa_occhi = ExtResource("2")
 iride = ExtResource("3")
 centri = Vector4(18.0, 17.2, 85.6, 17.2)
 raggio_iride = 5.8
+palpebra = 0.04
 fra_gli_occhi = Vector3(0, -0.142, 0.07)
 
 [node name="Voce" type="AudioStreamPlayer" parent="."]

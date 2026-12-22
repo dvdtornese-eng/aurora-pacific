@@ -14,12 +14,11 @@ const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg"
 ## i suoni del menu
 const SUONI_DEL_MENU: Array[String] = ["musica_menu", "ui_"]
 ## ciò che nel browser non serve mai: gli strumenti che filmano il trailer e quelli che cuociono i dati, e le versioni piene di ciò
-## che lì si usa sempre in quella leggera (volti, rottami)
+## che lì si usa sempre in quella leggera (rottami)
 const MAI: StringName = &"mai"
 
 ## gli aerei che stanno già nel pacchetto di partenza: il menu si apre nell'hangar e almeno uno lì dentro ci deve essere
 const IN_CASA: Array[StringName] = [&"f6f"]
-const VOLTI: Array[String] = ["pilota-usa", "pilota-giap"]
 ## e nel browser l'attesa la copre la pagina, col video di presentazione: il suo fondo non lo vedrebbe nessuno
 const FUORI: Array[String] = ["effetti/trailer/", "strumenti/", "prove/", "isole/cuoci/", "oceano/cuoci/", "interfaccia/attesa/fondo_"]
 
@@ -63,8 +62,6 @@ static func _di(v: String) -> StringName:
 		"personaggi":
 			if p[1] == "voci" and p.size() > 3 and p[3].begins_with("op"):
 				return StringName("voci-" + p[3].get_slice("_", 0))
-			if p.size() == 3 and p[1] in VOLTI and p[2].trim_prefix(p[1]) in [".glb", "_colore.webp", "_normali.webp", "_orm.webp"]:
-				return MAI
 	return PARTENZA
 
 
