@@ -1,0 +1,30 @@
+extends "res://prove/nucleo/base_giocate.gd"
+## Operazione 10, Okinawa e la fine: ogni missione si vince giocando e non si vince a mani ferme.
+
+
+## op10-m4: due Corsair sopra due navi. Ruby Uno, senza colpi, fa sbagliare il suo; da solo e con la contraerea non basta
+func prova_op10_m4_il_picchetto() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m4", 0.5, 1)
+	for id: StringName in [&"a_secco", &"h4_giu", &"ha_sbandato", &"a_vuoto", &"cessato"]:
+		verifica(b.storia.scattati.has(id), "op10-m4: si passa da «%s»" % id)
+	verifica(b.vivi(&"hadley") == 1 and b.vivi(&"evans") == 1, "op10-m4: le due navi sono a galla")
+	uguale(_gioca(&"op10-m4", 0.0, 1, "medio", true).esito, &"sconfitta", "op10-m4: Ruby Uno e la contraerea non bastano da soli")
+
+
+## come quel giorno: chi ha finito i colpi e sta addosso agli attaccanti ne fa cadere qualcuno in mare accanto alla nave
+func prova_op10_m4_senza_sparare() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op10-m4").duplicate(true), 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op10-m4", 1)
+	chi.bravura = 0.5
+	while not b.finita and b.secondi() < 600.0:
+		b.eventi.clear()
+		var c: ComandiVolo = chi.decidi(b)
+		c.fuoco = false
+		b.passo(c)
+		b.passo_n += 1
+	var fuori: int = 0
+	for id: String in b.storia.scattati:
+		fuori += int(id.ends_with("_giu") and id not in ["h4_giu", "due_giu"])
+	nota("senza sparare: %s in %.0f s, %d attaccanti fuori strada, Hadley %d colpi, Evans %d" % [b.esito, b.secondi(), fuori, b.per_nave[&"hadley"].bombe, b.per_nave[&"evans"].bombe])
+	verifica(fuori >= 2, "op10-m4: chi sta addosso senza sparare ne manda fuori strada almeno due (%d)" % fuori)

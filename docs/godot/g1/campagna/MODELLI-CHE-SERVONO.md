@@ -15,7 +15,7 @@
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
 | SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-m3`, `op2-m4`, `op3-g2`, `op3-m3`, `op3-s1`, `op4-m1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
 | F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op3-g2`, `op3-m1`, `op3-m4`, `op4-m1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
-| D3A Val |  | `op1-m1`, `op1-s1`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
+| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Cacciatorpediniere USA d'anteguerra |  | `op1-m4`, `op1-s2`, `op2-m4`, `op3-m4`, `op4-m1` |  | il Fletcher va bene | entrò in servizio a metà 1942: differenza che si nota solo da vicino |
@@ -38,6 +38,8 @@
 | Portaerei leggera classe Independence |  | `op7-m1` |  | manca | ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave |
 | Yokosuka D4Y1 «Judy» |  | `op8-m2` |  | manca | picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più |
 | Corazzata North Carolina |  | `op4-m1` |  | da controllare: la corazzata Meshy americana che abbiamo può andare bene | in op4-m1 sta a due chilometri dalla Enterprise e la radio ne parla: oggi al suo posto c'è la Haruna, che è giapponese |
+| Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
+| Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
 | Incrociatore antiaereo Atlanta |  | `op4-m1` |  | manca; va bene anche l'incrociatore pesante USA | otto torri piccole: si nota solo da vicino |
 | Incrociatore pesante classe Mogami |  |  |  | manca; la Haruna può farne le veci solo da lontano | è il bersaglio di op3-s2, guardato da vicino in picchiata e poi fotografato a bassa quota: 201 metri, cinque torri doppie, un solo grande fumaiolo inclinato |
 
@@ -52,6 +54,7 @@
 | `op1-m4` | g4m | mare |
 | `op1-s1` | nessuno | oahu |
 | `op1-s2` | g3m | mare |
+| `op10-m4` | nessuno | mare |
 | `op2-m3` | nessuno | mare |
 | `op2-m4` | nessuno | mare |
 | `op3-g2` | nessuno | mare |
