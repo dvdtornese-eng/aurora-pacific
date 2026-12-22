@@ -80,6 +80,13 @@
    "modifiche": "Come l'americano appeso al paracadute."
   },
   {
+   "file": "paracadute/calotta*",
+   "origine": "«paraquedas estilo militar», community di Meshy: https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c",
+   "autore": "lucasmedeirosanjo",
+   "licenza": "cc0",
+   "modifiche": "Da 2.261.413 a 5.720 triangoli con strumenti/personaggi/calotta.py; seta bianca al posto del verde; funi spezzate rifatte intere sulla traccia delle originali."
+  },
+  {
    "file": "paracadute/*.webp",
    "origine": "Le texture dei file .glb accanto, estratte da Godot all'importazione",
    "autore": "Davide Tornese, con Meshy",

@@ -44,8 +44,9 @@ Poi quelli da lontano, che partono dal file appena scritto (serve anche scipy, u
 `usa_lontano.glb`. L'originale è il pilota intero con le ossa di Meshy, sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`. La posa (mani, gomiti, gambe)
 sta nello script, in gradi e metri. `ridotto.py` tiene i pezzi in comune fra questi script e non si esegue da solo.
 
-**Manca la calotta.** Quando c'è un modello con licenza buona va in `godot/personaggi/paracadute/calotta.glb`: in metri, bocca in basso, lo zero al centro
-della bocca, larga circa 7,3 m, con le funi che scendono fino a 7 m sotto (dove stanno le mani). Da quel momento il lancio si vede da solo nella partita.
+**La calotta** viene dalla community di Meshy (CC0, di lucasmedeirosanjo; l'originale da 95 MB è sul Mac di Davide in `MODELLI TRAILER W5/paracadute/`):
+`python godot/strumenti/personaggi/calotta.py <originale.glb>` la ricampiona a 5.600 triangoli, cuoce le pieghe, toglie il verde e rifà intere le 20 funi. Un minuto
+e mezzo. Seta, funi e ombre spente stanno in `personaggi/paracadute/calotta.tscn`: con le ombre accese la stoffa di fuori rende nero l'interno.
 
 ## Rifare un volto
 
