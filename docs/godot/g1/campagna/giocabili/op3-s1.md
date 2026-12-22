@@ -37,7 +37,7 @@
 | scorta_sud | cacciatorpediniere | 500, 3100 | 0 | 20 |
 | scorta_nord | cacciatorpediniere | -1500, -1000 | 0 | 20 |
 
-Finché manca il modello giusto: `kirishima` usa `haruna`, `tone` usa `mogami`, `chikuma` usa `mogami`.
+Finché manca il modello giusto: `kirishima` usa `haruna`, `chikuma` usa `tone`.
 
 ## Come va, secondo per secondo
 

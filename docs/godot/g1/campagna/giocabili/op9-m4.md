@@ -37,7 +37,7 @@
 | kongo | corazzata | 745, -6433 | 200 | 27 |
 | yamato | corazzata | 3634, -9106 | 200 | 24 |
 
-Finché manca il modello giusto: `chikuma` usa `mogami`, `haguro` usa `mogami`, `kongo` usa `haruna`.
+Finché manca il modello giusto: `chikuma` usa `tone`, `haguro` usa `mogami`, `kongo` usa `haruna`.
 
 ## Come va, secondo per secondo
 

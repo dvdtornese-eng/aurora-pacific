@@ -86,6 +86,33 @@ func prova_la_sfida_ha_il_primato_di_oggi() -> void:
 	dopo(v)
 
 
+## la battaglia infinita non si vince e non si perde: si vede quanti punti, le stelle sono gli obiettivi riusciti, e il primato resta
+func prova_la_battaglia_infinita_ha_il_suo_primato() -> void:
+	var v: Dictionary = prima()
+	for giro: Array in [[&"vittoria", 12400, 9, "844x390", true], [&"sconfitta", 300, 1, "390x844", false]]:
+		var b: Battaglia = _finita(&"atollo", giro[0], 0)
+		b.infinita.punti = giro[1]
+		b.infinita.fatti = giro[2]
+		var d: SchermataDebriefing = _apri(&"atollo", b, schermo(giro[3]))
+		await fotogrammi(3)
+		var t: String = _testi(d)
+		for atteso: String in ["BATTLE OVER", "POINTS", "OBJECTIVES", TemaUI.migliaia(giro[1])]:
+			verifica(t.contains(atteso), "%s: manca «%s» in %s" % [giro[0], atteso, t])
+		verifica(not t.contains("MISSION"), "%s: non è una missione: %s" % [giro[0], t])
+		uguale(t.contains("NEW RECORD"), giro[4], "%s: primato" % giro[0])
+		uguale(d.righe_stelle.map(func(r: Control) -> bool: return (r.get_child(0) as StellaUI).piena), ModoAtollo.stelle(giro[2]), "%s: le stelle" % giro[0])
+	uguale(Archivio.infinita(), {"partite": 2, "record": 12400, "episodi": 9}, "i primati")
+	uguale(Archivio.sopravvivenza()["partite"], 0, "e la sopravvivenza non c'entra")
+	# due dispositivi: resta il meglio di tutti e due, in qualunque ordine si uniscano
+	var a: Dictionary = DocumentoCarriera.vuoto()
+	var z: Dictionary = DocumentoCarriera.vuoto()
+	RegoleCarriera.infinita(a, {"punti": 900, "episodi": 12})
+	RegoleCarriera.infinita(z, {"punti": 12000, "episodi": 3})
+	for due: Array in [[a, z], [z, a]]:
+		uguale(DocumentoCarriera.unisci(due[0], due[1])[DocumentoCarriera.CHIAVE]["infinita"], {"partite": 1, "record": 12000, "episodi": 12}, "uniti")
+	dopo(v)
+
+
 ## un volo libero non è una missione: niente «prossima», niente stelle nella campagna, nessun compagno di squadriglia perso
 func prova_non_tocca_la_campagna() -> void:
 	var v: Dictionary = prima()

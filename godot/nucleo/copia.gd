@@ -8,7 +8,6 @@ extends RefCounted
 ## i tipi che non si copiano da soli: oggetti, elenchi, tabelle e file di numeri
 const COMPOSTI: int = 1 << TYPE_OBJECT | 1 << TYPE_ARRAY | 1 << TYPE_DICTIONARY | 1 << TYPE_PACKED_BYTE_ARRAY | 1 << TYPE_PACKED_INT32_ARRAY | 1 << TYPE_PACKED_INT64_ARRAY \
 		| 1 << TYPE_PACKED_FLOAT32_ARRAY | 1 << TYPE_PACKED_FLOAT64_ARRAY | 1 << TYPE_PACKED_STRING_ARRAY | 1 << TYPE_PACKED_VECTOR2_ARRAY | 1 << TYPE_PACKED_VECTOR3_ARRAY
-const LEGATI: int = 1 << TYPE_OBJECT | 1 << TYPE_ARRAY | 1 << TYPE_DICTIONARY      ## quelli che dentro possono averne altri
 
 static var _campi: Dictionary[Script, Array] = {}
 static var _condivisi: Array[Script] = [MondoSim, GrigliaQuote, Armi, Armi.Arma, Sagome, Sagome.Sagoma, SchedeVolo.Scheda]
@@ -54,10 +53,10 @@ static func _valore(v: Variant, fatti: Dictionary[int, RefCounted]) -> Variant:
 			return _oggetto(v as RefCounted, fatti)
 		TYPE_ARRAY:
 			var a: Array = (v as Array).duplicate()
-			if a.is_typed() and not (LEGATI >> a.get_typed_builtin()) & 1:
+			if a.is_typed() and not (COMPOSTI >> a.get_typed_builtin()) & 1:
 				return a
 			for i: int in a.size():
-				if (LEGATI >> typeof(a[i])) & 1:
+				if (COMPOSTI >> typeof(a[i])) & 1:
 					a[i] = _valore(a[i], fatti)
 			return a
 		TYPE_DICTIONARY:
@@ -66,7 +65,7 @@ static func _valore(v: Variant, fatti: Dictionary[int, RefCounted]) -> Variant:
 				return d
 			d = d.duplicate()
 			for k: Variant in d:
-				if (LEGATI >> typeof(d[k])) & 1:
+				if (COMPOSTI >> typeof(d[k])) & 1:      # anche gli elenchi di numeri: dentro un dizionario sono condivisi, non copiati
 					d[k] = _valore(d[k], fatti)
 			return d
 		TYPE_PACKED_BYTE_ARRAY, TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY, TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, \

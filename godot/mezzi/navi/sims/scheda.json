@@ -1,0 +1,129 @@
+{
+ "id": "sims",
+ "categoria": "nave",
+ "nome": "Cacciatorpediniere USA classe Sims",
+ "versione": 1,
+ "veste": "fletcher",
+ "misure": [
+  11.0,
+  32.61,
+  106.2
+ ],
+ "scatola": [
+  [
+   -5.501,
+   -4.113,
+   -53.108
+  ],
+  [
+   5.499,
+   28.497,
+   53.092
+  ]
+ ],
+ "scena": "res://mezzi/navi/sims/sims.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 41954,
+  "lontano": 5800
+ },
+ "texture_px": 2048,
+ "uso": "I cacciatorpediniere americani a un fumaiolo del 1941-42: Sims, Benham, Bagley, Gridley.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 900,
+ "pescaggio": 4.1,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    4.579,
+    -35.88
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    8.151,
+    -26.818
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    2.656,
+    29.407
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    2.656,
+    37.175
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    12.822,
+    -19.42
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    12.822,
+    -10.172
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    23.813,
+    -15.721
+   ]
+  ],
+  "bocche": [
+   [
+    -3.628,
+    4.579,
+    -7.398
+   ],
+   [
+    3.628,
+    4.579,
+    -7.398
+   ],
+   [
+    -3.628,
+    4.579,
+    7.398
+   ],
+   [
+    3.628,
+    4.579,
+    7.398
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Alberatura e sovrastrutture sono quelle del Fletcher."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Sims-class_destroyer [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «fletcher» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

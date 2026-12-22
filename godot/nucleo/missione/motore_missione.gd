@@ -200,11 +200,41 @@ func preziosi() -> Array[StringName]:
 	return r
 
 
+## ciò che la vittoria o un obiettivo nominano, gruppo, nave o bersaglio a terra: resta a chi gioca e alla missione (vedi `Mezzo.riservato`)
+func bersagli() -> Array[StringName]:
+	var r: Array[StringName] = []
+	var da_vedere: Array = [((dati["esito"] as Dictionary)["vittoria"] as Dictionary)["se"]]
+	for o: Dictionary in dati.get("obiettivi", []):
+		for k: String in ["riesce", "fallisce"]:
+			if o.has(k):
+				da_vedere.append(o[k])
+	var visti: Array[String] = []
+	while not da_vedere.is_empty():
+		var c: Dictionary = da_vedere.pop_back()
+		match c.get("tipo", ""):
+			"una", "tutte":
+				da_vedere.append_array(c["di"])
+			"dopo":
+				if str(c.get("innesco", "")) in visti:
+					continue
+				visti.append(str(c.get("innesco", "")))
+				for i: Dictionary in dati.get("inneschi", []):
+					if i["id"] == c.get("innesco"):
+						da_vedere.append(i["se"])
+		for k: String in ["gruppo", "gruppi", "chi", "bersaglio", "bersagli", "nave"]:
+			if c.has(k):
+				for g: Variant in _nomi(c[k]):
+					if g is String:
+						r.append(StringName(g as String))
+	return r
+
+
 ## tiene nota di ciò che le condizioni «evento» possono contare
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
 			Evento.Tipo.RIMBALZO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
-		successi.append(_successo(e, b))
+		if b.infinita == null or e.chi == b.giocatore.id and e.tipo in [Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
+			successi.append(_successo(e, b))      # in una battaglia che non finisce l'elenco crescerebbe per sempre: nessuna sua condizione li conta
 	elif e.tipo == Evento.Tipo.COLPO_AEREO and not _pallottole.is_empty():
 		# in una mischia sono centinaia: si tiene solo quello che una condizione della missione sta ancora aspettando
 		var s: Dictionary = _successo(e, b)
@@ -427,6 +457,8 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 			_radio(a, giro, b)
 		"compito":
 			b.ordina(StringName(a["gruppo"]), a["compito"])
+		"agenti":
+			b.schiera.ordina(StringName(a["chi"]), a)
 		"entra":
 			b.entra(StringName(a["gruppo"]), a.get("accanto", {}), a.get("arriva", {}))
 		"ripara":

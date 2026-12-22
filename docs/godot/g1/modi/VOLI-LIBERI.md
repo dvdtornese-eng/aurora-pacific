@@ -30,7 +30,9 @@ Finita bene una missione si rivede il colpo più bello di chi ha giocato, al ral
 ## Scuola di volo (`modi/scuola.gd`, `modi/segni_scuola.gd`)
 Dieci passi in tre minuti su Guadalcanal, dalla prima virata all'atterraggio a Henderson. È una missione generata come gli altri voli liberi (id `scuola`, formato 14).
 - **Un passo è fatto quando chi gioca fa quella cosa**: condizione `comando` (turbo, schivata, su, giu). Su e giù si misurano dal muso, non dalla quota: con lo stick tenuto si fa un giro della morte e la quota torna uguale.
-- **Le frecce** stanno 60 m oltre l'aereo, rosse e poi verdi mentre lo si fa. La targa dice come si fa con ciò che si ha in mano: dito, tasti o controller.
+- **Le frecce** stanno 60 m oltre l'aereo, rosse e poi verdi mentre lo si fa; grandi, in fila che cresce nel verso del gesto. La targa dice come si fa con ciò che si ha in mano (dito, tasti o controller), ha la fila dei dieci passi e una barra che sale mentre lo si fa.
+- **Il gesto si fa vedere** (`modi/aiuto_scuola.gd`): il pollice fantasma che trascina, due tocchetti per la schivata, l'anello sul TURBO, il tasto della tastiera o la leva. Quando riesce: «BRAVO!», coriandoli e suono.
+- **Si apre con un tocco**: tasto SCUOLA nella prima schermata.
 - **Il bersaglio facile** ha `docile` nel compito `rotta`: ferito non scappa.
 - **Quota 1750 m**: fra 700 e 1500 ci sono le nuvole e non si vede niente.
 

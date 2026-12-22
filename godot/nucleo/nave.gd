@@ -50,6 +50,7 @@ var compito: Dictionary = {}       ## «naviga», con i metri a cui comincia a s
 var rotta_ordinata: float = 0.0    ## quella della missione: ci torna dopo aver schivato
 var rotta_voluta: float = 0.0
 var nodi_ordinati: float = 0.0
+var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
 var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
