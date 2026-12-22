@@ -459,6 +459,10 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"nodi":
 			if not b.per_nave[StringName(a["nave"])].affonda:
 				b.per_nave[StringName(a["nave"])].nodi_ordinati = a["nodi"]
+		"sbanda":
+			var ferita: Nave = b.per_nave[StringName(a["nave"])]
+			ferita.sbanda_voluta = deg_to_rad(a.get("gradi", rad_to_deg(ferita.sbanda_voluta)))
+			ferita.appruata_voluta = deg_to_rad(a.get("prua_gradi", rad_to_deg(ferita.appruata_voluta)))
 		"gesto":
 			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
 			b.gruppi[StringName(a["gruppo"])].gesto_da = _t

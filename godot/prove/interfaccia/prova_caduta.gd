@@ -211,3 +211,29 @@ func prova_il_siluro_sullo_schermo() -> void:
 			verifica(c._fine.x > c._porta[0].x and c._fine.x < c._porta[1].x, formato + ": acceso = la linea sta dentro la porta")
 			verifica(c._fine.y < c._p.y and Rect2(Vector2.ZERO, c.dim()).has_point(c._fine), "%s: la linea va in avanti (%s → %s)" % [formato, c._p, c._fine])
 		b.smonta()
+
+
+## con più navi davanti il siluro mira a quella segnata dalla missione; e contro chi sa schivare si accende solo da vicino:
+## da lontano la nave gira, e il segno pieno sarebbe una bugia (trovato in op9-m2 col pollice finto: sganciava a due chilometri e mezzo)
+func prova_il_siluro_sceglie_e_aspetta() -> void:
+	for schiva: float in [0.0, 700.0]:
+		for lontano: float in [700.0, 1800.0]:
+			var m: Dictionary = _missione([], {"navi": [_nave("corazzata", 0.0, 0.0), _nave("cacciatorpediniere", 0.0, 0.0)]})
+			m["navi"][1]["id"] = "y"
+			m["navi"][1]["pos"] = [180, 0, -300]
+			for n: Dictionary in m["navi"]:
+				n["rotta"] = 90
+				n["nodi"] = 0
+				n["compito"] = {"tipo": "naviga", "schiva_m": schiva}
+			var b: Battaglia = _apri(m)
+			b.carica(b.giocatore, &"siluro_mk13")
+			var x: Nave = b.per_nave[&"x"]
+			var y: Nave = b.per_nave[&"y"]
+			_metti(b, x.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
+			var r: Caduta.Previsione = Caduta.prevedi(b, PackedInt32Array([x.id]))
+			var come: String = "schiva %.0f, da %.0f m" % [schiva, lontano]
+			verifica(r != null and r.incontro.distance_to(x.pos) < 30.0, "mira a quella segnata, " + come)
+			uguale(r.preso == x, schiva == 0.0 or lontano < 1000.0, "acceso, " + come)
+			_metti(b, y.pos + Vector3(0.0, 30.0, -lontano), Vector3(0.0, 0.0, 80.0))
+			r = Caduta.prevedi(b)
+			verifica(r != null and r.incontro.distance_to(y.pos) < 30.0, "senza una nave segnata, quella sulla linea, " + come)

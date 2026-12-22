@@ -43,7 +43,7 @@ Finita l'ultima missione principale di un'operazione, prima di andare avanti par
 
 **All'apertura non si legge la battaglia**: `avvio/principale.gd` chiama `RipresaFinale` e `SegniScuola` per percorso, mai per nome (`prova_all_apertura_non_si_legge_la_battaglia`).
 
-## Razzi (`nucleo/missione/ordigno.gd`, regole 21)
+## Razzi (`nucleo/missione/ordigno.gd`, regole 22)
 Nella Battaglia libera F4U, F6F e P-47 col carico portano otto razzi invece delle bombe (`razzi_x8`): un tocco dello sgancio, due razzi, uno per ala.
 - **Vanno dove guarda il muso**: nessun mirino di caduta. Se una nave o un bersaglio a terra sta entro pochi gradi dal mirino (`AIUTO_RAZZO`) vanno su quello.
 - **Tre a segno su una nave valgono una bomba** (`RAZZI_PER_BOMBA`); a terra ognuno vale un colpo.

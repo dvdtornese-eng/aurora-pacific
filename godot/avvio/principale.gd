@@ -18,6 +18,7 @@ const SCENE: Dictionary[StringName, String] = {
 }
 const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
 const COMANDI: String = "res://comandi/comandi_giocatore.gd"
+const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso, come FINALE: nominano la battaglia, e all’apertura si leggerebbe tutta
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso anche questo: nomina la battaglia, e il menu se la porterebbe dietro
@@ -108,7 +109,7 @@ func _fai_arrivare() -> bool:
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
 	var id: StringName = StringName(missione["id"])
-	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
+	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]), id)
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)

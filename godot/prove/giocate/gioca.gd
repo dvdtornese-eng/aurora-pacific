@@ -148,7 +148,7 @@ func _annota(b: Battaglia, delta: float) -> void:
 			_dice("guarda", "%s (era %s da %.1f s) · id %d a %d m" % [g, _guida, _t() - _guida_da, _mano.segue, roundi(_mano.distanza)])
 		_guida = g
 		_guida_da = _t()
-	if not b.finita:
+	if b.storia.esito == &"":              # a battaglia decisa si può anche solo guardare il mare
 		_misure.guida(g, _t())
 	_guarda_vuoto(b, g == &"filmato")
 	_guarda_morte(b)

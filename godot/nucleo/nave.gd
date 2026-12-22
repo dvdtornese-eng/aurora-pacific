@@ -21,11 +21,12 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
+	&"pbm": 19.2, &"lvt": 11.0,                       # sull'acqua: finché si vedono il Catalina e l'Higgins valgono le loro misure
 }
 ## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
 ## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella
 const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18,
-		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874, &"independence": 13.593}
+		&"shokaku": 14.057, &"zuikaku": 14.057, &"shoho": 11.36, &"zuiho": 11.36, &"lexington": 16.075, &"essex": 16.874, &"independence": 13.593, &"casablanca": 12.243}
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
@@ -36,6 +37,10 @@ var timone: float = 0.0            ## -1..1, per la scia; + = a dritta
 var integrita: float = 1.0         ## 0..1
 var allagamento: float = 0.0       ## 0..1: quanto è già sott'acqua
 var affonda: bool = false
+var sbanda: float = 0.0            ## rad, + = a dritta: quanto sta inclinata una nave ferita che resta a galla (azione «sbanda»)
+var appruata: float = 0.0          ## rad, + = la prua è bassa
+var sbanda_voluta: float = 0.0     ## dove arriverà: l'acqua entra piano
+var appruata_voluta: float = 0.0
 var ponte_chiuso: bool = false     ## una portaerei che non può ricevere nessuno: i cavi non fermano (azione «ponte»)
 var torri: PackedFloat32Array = PackedFloat32Array()   ## brandeggio di ogni torre, rad rispetto alla prua
 
@@ -143,5 +148,5 @@ func colpita(quante: int, passo: int) -> bool:
 		return false
 	affonda = true
 	affonda_da = passo
-	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
+	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 or absf(sbanda) > 0.1 else &"di_prua")
 	return true

@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 15,
+ "versione": 16,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -47,6 +47,7 @@
   "colpisci": { "dal": "op3-m3", "campi": { "bersaglio": "bersaglio", "colpi": "numero" }, "fa": "tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri" },
   "carica": { "dal": "op4-m4", "campi": { "gruppo": "aerei", "carico": "carico" }, "fa": "appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo" },
   "nodi": { "dal": "op4-m4", "campi": { "nave": "nave", "nodi": "numero" }, "fa": "la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più" },
+  "sbanda": { "dal": "op9-m2", "campi": { "nave": "nave", "gradi?": "numero", "prua_gradi?": "numero" }, "fa": "una nave ferita che resta a galla si inclina piano fino a lì, un quarto di grado al secondo, e ci resta: «gradi» di lato (+ a dritta, − a sinistra, fino a 25), «prua_gradi» la prua che scende (fino a 6). Si vede e basta: non affonda e non rallenta (per quello c'è «nodi»). Chi manca resta com'è" },
   "gesto": { "dal": "op1-g1", "campi": { "gruppo": "gruppo", "gesto": ["ali", "rovescio"] }, "fa": "il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa" },
   "riconosci": { "dal": "op7-m3", "campi": { "gruppo": "gruppo" }, "fa": "da qui in poi l'HUD segna quel gruppo (o, dal formato 15, quella nave) per quello che è. Prima, con «visto_come» nel gruppo, un nemico aveva il segno degli amici oppure nessun segno, e chiunque poteva averne uno ambra che non dice di chi è; non era contato fra i nemici, ma i colpi lo prendevano lo stesso" },
   "ponte": { "dal": "op4-m3", "campi": { "nave": "portaerei", "stato": ["aperto", "chiuso"] }, "fa": "chiude o riapre un ponte di volo agli appontaggi. Chiuso = nessun cavo ferma nessuno: chi tocca deve ridare motore e andare altrove. Chi è già sul ponte può partire" },

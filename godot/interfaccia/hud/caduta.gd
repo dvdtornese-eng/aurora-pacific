@@ -3,7 +3,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## - Bomba: un cerchietto sul punto in cui cadrebbe. Se il punto è fuori vista sta sul bordo, dalla sua parte.
 ## - Bomba ritardata, bassi sull'acqua: un puntino a ogni rimbalzo, e il cerchietto sulla nave che prende o dove va a fondo.
 ## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
-##   linea va messa dentro la porta.
+##   linea va messa dentro la porta. Se la nave sa schivare si accende solo da vicino (CERTO).
 ## Crema = cade qui e non prende niente; pieno e del colore dei nemici = mollando adesso va a segno; una croce = il siluro si
 ## romperebbe toccando l'acqua (troppo alto o troppo veloce) o arriverebbe prima di essere innescato.
 ## Si vede solo con qualcosa appeso e un nemico sul mare o a terra entro PORTATA.
@@ -17,6 +17,7 @@ const RAGGIO: float = 9.0
 const PORTA_MINIMA: float = 16.0       ## punti fra i due pali
 const PALO: float = 18.0
 const CONO_SILURO: float = 1.0         ## rad: una nave veloce di traverso chiede fino a 45 gradi di anticipo
+const CERTO: float = 850.0             ## m di corsa: da più lontano una nave che schiva fa in tempo a girare, e il segno pieno sarebbe una bugia
 const SCURO: Color = Color(0.02, 0.04, 0.05)
 
 
@@ -45,7 +46,8 @@ var _angolo: float = 0.0
 
 # ---------------------------------------------------------------- i conti
 
-static func prevedi(p: Partita) -> Previsione:
+## `scelte`: gli id delle navi segnate dalla missione. Il siluro mira a quelle, se ce n'è una davanti; se no alla più vicina alla linea
+static func prevedi(p: Partita, scelte: PackedInt32Array = []) -> Previsione:
 	var io: Aereo = p.giocatore
 	if io == null or not io.vivo or io.a_terra or io.carico_rimasto <= 0 or io.appeso == &"" or p.finita:
 		return null
@@ -54,7 +56,7 @@ static func prevedi(p: Partita) -> Previsione:
 	var da: Vector3 = io.pos - io.sopra() * 1.6     # come si stacca in Battaglia
 	if Ordigno.RAZZI.has(io.appeso):
 		return null                       # vanno dove guarda il muso: basta il mirino
-	return _siluro(p, io, da) if Ordigno.SILURI.has(io.appeso) else _bomba(p, io, da)
+	return _siluro(p, io, da, scelte) if Ordigno.SILURI.has(io.appeso) else _bomba(p, io, da)
 
 
 static func _ce_un_bersaglio(p: Partita, io: Aereo) -> bool:
@@ -126,7 +128,7 @@ static func _prende(n: Nave, da: Vector3, v: Vector3, dopo: float = 0.0, pezzi: 
 	return false
 
 
-static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
+static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array) -> Previsione:
 	var r: Previsione = Previsione.new()
 	r.siluro = true
 	var dati: Array = Ordigno.SILURI[io.appeso]
@@ -139,9 +141,10 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	var h: Vector3 = piano.normalized()
 	var corre: float = dati[0]
 	var portata: float = dati[1]
-	# la nave più vicina alla linea è quella a cui si sta mirando
+	# la nave più vicina alla linea è quella a cui si sta mirando; ma quella che la missione ha segnato viene prima di tutte
 	var meglio: float = CONO_SILURO
 	var mira: Nave = null
+	var scelta: bool = false
 	for n: Nave in p.navi:
 		if not n.vivo or not n.pare_nemico(io) or n.allagamento > 0.4:
 			continue
@@ -152,9 +155,11 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 			continue
 		var la: Vector3 = li + n.vel * tempo
 		var fuori: float = h.angle_to(la - r.punto)
-		if fuori < meglio:
+		var sua: bool = scelte.has(n.id)
+		if fuori < CONO_SILURO and (fuori < meglio or (sua and not scelta)) and (sua or not scelta):
 			meglio = fuori
 			mira = n
+			scelta = sua
 			r.incontro = Vector3(la.x, 0.0, la.z)
 	if mira == null:
 		r.fine = r.punto + h * minf(portata, 1500.0)
@@ -164,7 +169,8 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	r.mezza_nave = mira.avanti() * mira.lunga() * 0.5
 	r.mezza_nave.y = 0.0
 	r.buono = r.buono and lungo - mira.larga() * 0.5 > Ordigno.ARMA
-	if r.buono and _arriva(mira, r.punto, h * corre, t, portata / corre):
+	var gira: bool = float(mira.compito.get("schiva_m", 0.0)) > 0.0
+	if r.buono and (lungo <= CERTO or not gira) and _arriva(mira, r.punto, h * corre, t, portata / corre):
 		r.preso = mira
 	return r
 
@@ -209,7 +215,7 @@ func azzera() -> void:
 
 func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 	var prima: bool = ora != null
-	ora = prevedi(p) if p != null and camera != null else null
+	ora = prevedi(p, segni.obiettivi if segni != null else PackedInt32Array()) if p != null and camera != null else null
 	a_segno = ora != null and ora.preso != null
 	if ora == null:
 		if prima:

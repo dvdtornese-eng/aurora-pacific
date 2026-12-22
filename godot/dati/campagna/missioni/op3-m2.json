@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 7.08, "livello": 0.35, "foschia": 0.4, "vento": [0, 0, 0] },
  "area": { "centro": [-9500, -10500], "raggio_m": 18500, "tetto_m": 3500, "richiamo": "op3-m2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2, "siluri_difettosi": true },
- "ripiego_modelli": { "b26": "b25" },
+ "ripiego_modelli": {},
 
  "punti": {
   "sand": [-3074, 0, 667],

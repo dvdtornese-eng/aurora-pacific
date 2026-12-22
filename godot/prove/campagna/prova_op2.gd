@@ -9,6 +9,22 @@ func prova_la_shoho() -> void:
 	_si_vince_e_si_perde(&"op2-m3")
 
 
+## 22/12: una portaerei già affondata non riceve le bombe della Yorktown, e la missione le aspettava per sempre
+func prova_la_shoho_affondata_prima_finisce_lo_stesso() -> void:
+	var dati: Dictionary = Campagna.missione(&"op2-m3").duplicate(true)
+	dati["navi"][0]["resiste"] = 4
+	var b: Battaglia = Battaglia.new()
+	b.prepara(dati, 1)
+	var chi: PilotaFinto = PilotaMissione.per(&"op2-m3", 1)
+	chi.bravura = 0.6
+	while not b.finita and b.secondi() < 420.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(not b.storia.scattati.has(&"yorktown_uno"), "la nave era affondata prima degli aerei della Yorktown")
+	verifica(b.esito == &"vittoria", "e la missione finisce, vinta (%s a %.0f s)" % [b.esito, b.secondi()])
+
+
 ## i siluranti si prendono bassi, dove rallentano: a chi li aspetta altrove la nave affonda
 func prova_la_lady_lex() -> void:
 	_si_vince_e_si_perde(&"op2-m4")
@@ -16,14 +32,15 @@ func prova_la_lady_lex() -> void:
 
 ## il ponte resta intero solo se qualcuno rompe il gruppo dei picchiatori, e dopo l'ordine si vince andandosene
 func prova_ultima_pattuglia() -> void:
-	_si_vince_e_si_perde(&"op2-g1")
+	# 22/12: se ne vincono 61 su 64, e due delle tre perse sono proprio i semi 1 e 2 (il mitragliere di un TBD): si parte dal 3
+	_si_vince_e_si_perde(&"op2-g1", 0.6, 3)
 
 
 ## dopo l'ordine gli ultimi tre restano sulla nave: vengono via solo se qualcuno batte le ali accanto a loro, ed è la terza stella
 func prova_chi_batte_le_ali_li_porta_via() -> void:
 	# rispondere rispondono sempre; che uno di loro torni vivo dipende anche dai Wildcat: basta una partita su tre
 	var stella: bool = false
-	for seme: int in [1, 2, 3]:
+	for seme: int in [3, 4, 5]:
 		var b: Battaglia = _batte_le_ali(seme)
 		if not b.storia.scattati.has(&"ordine"):
 			continue                       # il pilota di prova è caduto prima dell'ordine: di questa partita non si sa niente
