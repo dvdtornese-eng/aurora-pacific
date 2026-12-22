@@ -5272,12 +5272,12 @@
       "0:00 tre siluranti in volo, convoglio davanti",
       "1:05 siluro",
       "1:25 fuori: si torna al campo",
-      "3:35 a terra, col motore acceso",
-      "4:00 mezzo carico di bombe, si riparte",
-      "5:50 seconda uscita sul convoglio",
-      "6:30 quattro navi vanno avanti; se sono di più, si riarma ancora una volta"
+      "1:40 un taglio: Henderson è già davanti",
+      "2:20 a terra, col motore acceso",
+      "3:00 mezzo carico di bombe, si riparte, e un taglio riporta sul convoglio",
+      "4:20 quattro navi vanno avanti; se sono di più, si riarma ancora una volta"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
        "se": "il siluro è andato",
@@ -5292,7 +5292,7 @@
        "allora": "si riarma un'altra volta, l'ultima"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 5,
      "meteo": "pomeriggio limpido sulla Slot fino al tramonto",
      "nemici": [
       "trasporti",
