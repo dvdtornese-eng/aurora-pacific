@@ -1,0 +1,2710 @@
+{
+ "id": "f4f",
+ "nome": "Grumman F4F-4 Wildcat",
+ "rifinisci": {
+  "morbido": {
+   "giri": 0,
+   "spigolo": 35
+  },
+  "componi": {
+   "fotogramma": 130,
+   "fermi": {
+    "da": [
+     "Aleron",
+     "Timon",
+     "Helice",
+     "Rueda_trasera"
+    ],
+    "fotogramma": 0,
+    "rispetto": "Cubierta"
+   },
+   "posa": {
+    "muso": "-y",
+    "apertura": 11.58,
+    "beccheggio": 0,
+    "guida": [
+     "Cubierta"
+    ],
+    "scala": [
+     1,
+     1,
+     1.0232
+    ]
+   },
+   "regole": [
+    {
+     "da": [
+      "Icosphere",
+      "Tensor_",
+      "pCylinder18_Tensor",
+      "pCylinder21_Tensor",
+      "Pasador",
+      "polySurface3",
+      "Pernos"
+     ],
+     "fai": "via"
+    },
+    {
+     "da": [
+      "Cubierta",
+      "Puerta"
+     ],
+     "aperti": 40,
+     "fai": "vetro"
+    },
+    {
+     "da": [
+      "Aleron"
+     ],
+     "cresci": [
+      0.02,
+      0,
+      0.022
+     ]
+    },
+    {
+     "da": [
+      "Timon_Der",
+      "Timon_Izq"
+     ],
+     "cresci": [
+      0.012,
+      0,
+      0.012
+     ]
+    },
+    {
+     "da": [
+      "Timon_Prof"
+     ],
+     "cresci": [
+      0,
+      0.012,
+      0.035
+     ]
+    }
+   ]
+  },
+  "arredo": {
+   "file": "mac-tbd/douglas_tbd_devastator.glb",
+   "facce": 14000,
+   "tinta": "#4A523C",
+   "componi": {
+    "posa": {
+     "muso": "-x"
+    },
+    "regole": [
+     {
+      "da": [
+       "Object_21"
+      ],
+      "spesso": 0.006,
+      "scala": [
+       0.66,
+       0.72,
+       1
+      ],
+      "sposta": [
+       0,
+       1.3,
+       0.82
+      ]
+     },
+     {
+      "da": [
+       "Object_10",
+       "Object_11",
+       "Object_12",
+       "Object_14",
+       "Object_15",
+       "Object_16",
+       "Object_17",
+       "Object_19",
+       "Object_20",
+       "Object_23",
+       "Object_26",
+       "Object_27"
+      ],
+      "spesso": 0.003,
+      "scala": [
+       0.66,
+       0.72,
+       1
+      ],
+      "sposta": [
+       0,
+       1.3,
+       0.82
+      ]
+     },
+     {
+      "da": [
+       "Object_24"
+      ],
+      "scatola": [
+       [
+        -1,
+        1
+       ],
+       [
+        -1,
+        1
+       ],
+       [
+        -2.5,
+        -1.3
+       ]
+      ],
+      "spesso": 0.006,
+      "scala": [
+       0.95,
+       0.75,
+       0.85
+      ],
+      "sposta": [
+       0,
+       1.575,
+       0.715
+      ]
+     },
+     {
+      "da": [
+       "Object_25"
+      ],
+      "spesso": 0.003,
+      "scala": [
+       0.8,
+       0.8,
+       0.8
+      ],
+      "sposta": [
+       0.085,
+       1.5,
+       0.5
+      ]
+     },
+     {
+      "da": [
+       "Object_28"
+      ],
+      "spesso": 0.002,
+      "scala": [
+       0.6,
+       0.6,
+       0.6
+      ],
+      "sposta": [
+       0,
+       1.45,
+       0
+      ]
+     },
+     {
+      "fai": "via"
+     }
+    ]
+   }
+  }
+ },
+ "origine": {
+  "file": "grumman_f4f_wildcat_airplane.glb",
+  "muso": "+y",
+  "apertura": 11.58,
+  "centro": [
+   0,
+   1.0,
+   -1.85
+  ]
+ },
+ "misure_vere": {
+  "apertura": 11.58,
+  "lunghezza": 8.76
+ },
+ "livrea": {
+  "nome": "VF-3, USS Yorktown, Midway 4 giugno 1942",
+  "classi": {
+   "blu": "#3b4256",
+   "grigio": "#8a909c",
+   "rosso": "#c22c2c",
+   "bianco": "#e8e9ee",
+   "giallo": "#c9962e",
+   "nero": "#17181b",
+   "acciaio": "#6b625c"
+  },
+  "cancella": {
+   "classi": [
+    "blu",
+    "grigio",
+    "rosso",
+    "bianco"
+   ],
+   "zone": [
+    {
+     "x": [
+      0,
+      7
+     ],
+     "y": [
+      -1.2,
+      2.2
+     ],
+     "z": [
+      -0.849,
+      6.694
+     ],
+     "liscia": true,
+     "sfuma": 0.02
+    },
+    {
+     "x": [
+      0,
+      1
+     ],
+     "z": [
+      -1.892,
+      -0.812
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      0.5
+     ],
+     "liscia": true,
+     "sfuma": 0.03
+    }
+   ]
+  },
+  "corda": [
+   {
+    "x": [
+     0.6,
+     5.67,
+     5.75,
+     5.79
+    ],
+    "davanti": [
+     -0.624,
+     -0.416,
+     -0.22,
+     -0.002
+    ],
+    "dietro": [
+     1.774,
+     1.126,
+     1.003,
+     0.815
+    ]
+   },
+   {
+    "x": [
+     0.1,
+     0.5,
+     2.09
+    ],
+    "davanti": [
+     4.436,
+     4.474,
+     4.954
+    ],
+    "dietro": [
+     5.942,
+     5.876,
+     5.734
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.1,
+     0.32,
+     0.6
+    ],
+    "dove": {
+     "x": [
+      0.8,
+      7
+     ],
+     "y": [
+      -0.6,
+      0.9
+     ],
+     "z": [
+      -0.831,
+      1.992
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.95,
+     1.55,
+     2.15,
+     2.75,
+     3.35,
+     3.95,
+     4.55,
+     5.15,
+     5.6
+    ],
+    "dove": {
+     "x": [
+      0.8,
+      7
+     ],
+     "y": [
+      -0.6,
+      0.9
+     ],
+     "z": [
+      -0.831,
+      1.286
+     ]
+    }
+   },
+   {
+    "asse": "corda",
+    "linee": [
+     0.3
+    ],
+    "dove": {
+     "x": [
+      0.12,
+      3
+     ],
+     "y": [
+      0.45,
+      0.75
+     ],
+     "z": [
+      4.343,
+      5.236
+     ]
+    },
+    "bordi": 1
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.5,
+     1.0,
+     1.5,
+     1.95
+    ],
+    "dove": {
+     "x": [
+      0.12,
+      3
+     ],
+     "y": [
+      0.45,
+      0.75
+     ],
+     "z": [
+      4.343,
+      5.236
+     ]
+    },
+    "bordi": 1
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -0.22,
+     0.298,
+     0.862,
+     1.474,
+     2.038,
+     2.602,
+     3.167,
+     3.731,
+     4.248,
+     4.766
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.75
+     ],
+     "y": [
+      -1.2,
+      0.74
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.3,
+     0.2
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.75
+     ],
+     "y": [
+      -1.2,
+      0.74
+     ],
+     "z": [
+      -0.736,
+      4.719
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.95,
+     1.35
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.2
+     ],
+     "y": [
+      0.8,
+      2
+     ],
+     "z": [
+      4.06,
+      5.282
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.16
+    ],
+    "dove": {
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      -1,
+      1
+     ]
+    }
+   }
+  ],
+  "tieni": [
+   {
+    "z": [
+     -5.533,
+     -1.892
+    ],
+    "sfuma": 0.01
+   },
+   {
+    "z": [
+     -1.958,
+     -0.924
+    ],
+    "raggio": [
+     0.07,
+     0.5
+    ],
+    "sfuma": 0.02
+   },
+   {
+    "classi": [
+     "nero"
+    ],
+    "x": [
+     0.3,
+     0.9
+    ],
+    "y": [
+     -0.62,
+     0.05
+    ],
+    "z": [
+     -0.736,
+     -0.097
+    ]
+   },
+   {
+    "classi": [
+     "nero",
+     "acciaio"
+    ],
+    "x": [
+     0,
+     0.12
+    ],
+    "y": [
+     -0.7,
+     -0.28
+    ],
+    "z": [
+     4.248,
+     4.813
+    ]
+   }
+  ],
+  "sopra": [
+   {
+    "z": [
+     -5.533,
+     -1.892
+    ],
+    "raggio": [
+     0.07,
+     2,
+     0,
+     0.3
+    ],
+    "colore": "#17181a",
+    "forza": 0.4,
+    "sfuma": 0.01
+   },
+   {
+    "z": [
+     -5.533,
+     -1.892
+    ],
+    "raggio": [
+     0.07,
+     2,
+     0,
+     1.105
+    ],
+    "colore": "#d8a422",
+    "forza": 0.4,
+    "sfuma": 0.006
+   }
+  ],
+  "forza": 0.9,
+  "macchie": 0.14,
+  "metallo": 0,
+  "tagli": {
+   "taglio": "#5B7280",
+   "sotto": "#A9AFAF",
+   "vano": "#8f9491"
+  },
+  "zone": [
+   {
+    "colore": "#5B7280"
+   },
+   {
+    "colore": "#A9AFAF",
+    "su": [
+     -1.1,
+     -0.3
+    ],
+    "sfuma_su": 0.14,
+    "onda": 0.02
+   },
+   {
+    "colore": "#A9AFAF",
+    "x": [
+     0,
+     0.8
+    ],
+    "y": [
+     -1.2,
+     -0.36
+    ],
+    "z": [
+     -1.958,
+     4.436
+    ],
+    "onda": 0.03,
+    "sfuma": 0.05,
+    "su": [
+     -1.1,
+     0.35
+    ]
+   },
+   {
+    "colore": "#4c6170",
+    "x": [
+     0,
+     0.15
+    ],
+    "y": [
+     -0.2,
+     2.3
+    ],
+    "z": [
+     5.459,
+     6.528
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "colore": "#414A37",
+    "x": [
+     0,
+     0.36
+    ],
+    "y": [
+     0.3,
+     0.742
+    ],
+    "z": [
+     0.063,
+     1.445
+    ],
+    "sfuma": 0.006
+   },
+   {
+    "colore": "#8f9491",
+    "x": [
+     0,
+     1
+    ],
+    "z": [
+     -1.846,
+     -0.831
+    ],
+    "raggio": [
+     0.07,
+     0.6
+    ],
+    "sfuma": 0.02
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella",
+    "lato": "sopra",
+    "centro": [
+     4.45,
+     0.146
+    ],
+    "misura": 1.27,
+    "specchio": true
+   },
+   {
+    "forma": "stella",
+    "lato": "sotto",
+    "centro": [
+     4.45,
+     0.146
+    ],
+    "misura": 1.27,
+    "specchio": true
+   },
+   {
+    "forma": "stella",
+    "lato": "fianchi",
+    "centro": [
+     2.983,
+     0.12
+    ],
+    "misura": 0.95
+   },
+   {
+    "forma": "testo",
+    "testo": "F-23",
+    "colore": "#D9D8D0",
+    "lato": "fianchi",
+    "centro": [
+     1.948,
+     0.17
+    ],
+    "misura": 0.78,
+    "grassetto": 0.05
+   }
+  ]
+ },
+ "livree": {
+  "usmc-midway-1942": {
+   "nome": "Marines VMF-221, Midway 1942",
+   "classi": {
+    "blu": "#3b4256",
+    "grigio": "#8a909c",
+    "rosso": "#c22c2c",
+    "bianco": "#e8e9ee",
+    "giallo": "#c9962e",
+    "nero": "#17181b",
+    "acciaio": "#6b625c"
+   },
+   "cancella": {
+    "classi": [
+     "blu",
+     "grigio",
+     "rosso",
+     "bianco"
+    ],
+    "zone": [
+     {
+      "x": [
+       0,
+       7
+      ],
+      "y": [
+       -1.2,
+       2.2
+      ],
+      "z": [
+       -0.849,
+       6.694
+      ],
+      "liscia": true,
+      "sfuma": 0.02
+     },
+     {
+      "x": [
+       0,
+       1
+      ],
+      "z": [
+       -1.892,
+       -0.812
+      ],
+      "raggio": [
+       0.07,
+       2,
+       0,
+       0.5
+      ],
+      "liscia": true,
+      "sfuma": 0.03
+     }
+    ]
+   },
+   "corda": [
+    {
+     "x": [
+      0.6,
+      5.67,
+      5.75,
+      5.79
+     ],
+     "davanti": [
+      -0.624,
+      -0.416,
+      -0.22,
+      -0.002
+     ],
+     "dietro": [
+      1.774,
+      1.126,
+      1.003,
+      0.815
+     ]
+    },
+    {
+     "x": [
+      0.1,
+      0.5,
+      2.09
+     ],
+     "davanti": [
+      4.436,
+      4.474,
+      4.954
+     ],
+     "dietro": [
+      5.942,
+      5.876,
+      5.734
+     ]
+    }
+   ],
+   "linee": [
+    {
+     "asse": "corda",
+     "linee": [
+      0.1,
+      0.32,
+      0.6
+     ],
+     "dove": {
+      "x": [
+       0.8,
+       7
+      ],
+      "y": [
+       -0.6,
+       0.9
+      ],
+      "z": [
+       -0.831,
+       1.992
+      ]
+     }
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.95,
+      1.55,
+      2.15,
+      2.75,
+      3.35,
+      3.95,
+      4.55,
+      5.15,
+      5.6
+     ],
+     "dove": {
+      "x": [
+       0.8,
+       7
+      ],
+      "y": [
+       -0.6,
+       0.9
+      ],
+      "z": [
+       -0.831,
+       1.286
+      ]
+     }
+    },
+    {
+     "asse": "corda",
+     "linee": [
+      0.3
+     ],
+     "dove": {
+      "x": [
+       0.12,
+       3
+      ],
+      "y": [
+       0.45,
+       0.75
+      ],
+      "z": [
+       4.343,
+       5.236
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.5,
+      1.0,
+      1.5,
+      1.95
+     ],
+     "dove": {
+      "x": [
+       0.12,
+       3
+      ],
+      "y": [
+       0.45,
+       0.75
+      ],
+      "z": [
+       4.343,
+       5.236
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -0.22,
+      0.298,
+      0.862,
+      1.474,
+      2.038,
+      2.602,
+      3.167,
+      3.731,
+      4.248,
+      4.766
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.75
+      ],
+      "y": [
+       -1.2,
+       0.74
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      -0.3,
+      0.2
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.75
+      ],
+      "y": [
+       -1.2,
+       0.74
+      ],
+      "z": [
+       -0.736,
+       4.719
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      0.95,
+      1.35
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.2
+      ],
+      "y": [
+       0.8,
+       2
+      ],
+      "z": [
+       4.06,
+       5.282
+      ]
+     }
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -1.16
+     ],
+     "dove": {
+      "x": [
+       0,
+       1
+      ],
+      "y": [
+       -1,
+       1
+      ]
+     }
+    }
+   ],
+   "tieni": [
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "sfuma": 0.01
+    },
+    {
+     "z": [
+      -1.958,
+      -0.924
+     ],
+     "raggio": [
+      0.07,
+      0.5
+     ],
+     "sfuma": 0.02
+    },
+    {
+     "classi": [
+      "nero"
+     ],
+     "x": [
+      0.3,
+      0.9
+     ],
+     "y": [
+      -0.62,
+      0.05
+     ],
+     "z": [
+      -0.736,
+      -0.097
+     ]
+    },
+    {
+     "classi": [
+      "nero",
+      "acciaio"
+     ],
+     "x": [
+      0,
+      0.12
+     ],
+     "y": [
+      -0.7,
+      -0.28
+     ],
+     "z": [
+      4.248,
+      4.813
+     ]
+    }
+   ],
+   "sopra": [
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      0.3
+     ],
+     "colore": "#17181a",
+     "forza": 0.4,
+     "sfuma": 0.01
+    },
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      1.105
+     ],
+     "colore": "#d8a422",
+     "forza": 0.4,
+     "sfuma": 0.006
+    }
+   ],
+   "forza": 0.9,
+   "macchie": 0.14,
+   "metallo": 0,
+   "tagli": {
+    "taglio": "#5B7280",
+    "sotto": "#A9AFAF",
+    "vano": "#8f9491"
+   },
+   "zone": [
+    {
+     "colore": "#5B7280"
+    },
+    {
+     "colore": "#A9AFAF",
+     "su": [
+      -1.1,
+      -0.3
+     ],
+     "sfuma_su": 0.14,
+     "onda": 0.02
+    },
+    {
+     "colore": "#A9AFAF",
+     "x": [
+      0,
+      0.8
+     ],
+     "y": [
+      -1.2,
+      -0.36
+     ],
+     "z": [
+      -1.958,
+      4.436
+     ],
+     "onda": 0.03,
+     "sfuma": 0.05,
+     "su": [
+      -1.1,
+      0.35
+     ]
+    },
+    {
+     "colore": "#4c6170",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      -0.2,
+      2.3
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.006
+    },
+    {
+     "colore": "#414A37",
+     "x": [
+      0,
+      0.36
+     ],
+     "y": [
+      0.3,
+      0.742
+     ],
+     "z": [
+      0.063,
+      1.445
+     ],
+     "sfuma": 0.006
+    },
+    {
+     "colore": "#8f9491",
+     "x": [
+      0,
+      1
+     ],
+     "z": [
+      -1.846,
+      -0.831
+     ],
+     "raggio": [
+      0.07,
+      0.6
+     ],
+     "sfuma": 0.02
+    }
+   ],
+   "insegne": [
+    {
+     "forma": "stella",
+     "lato": "sopra",
+     "centro": [
+      4.45,
+      0.146
+     ],
+     "misura": 1.27,
+     "specchio": true
+    },
+    {
+     "forma": "stella",
+     "lato": "sotto",
+     "centro": [
+      4.45,
+      0.146
+     ],
+     "misura": 1.27,
+     "specchio": true
+    },
+    {
+     "forma": "stella",
+     "lato": "fianchi",
+     "centro": [
+      2.983,
+      0.12
+     ],
+     "misura": 0.95
+    },
+    {
+     "forma": "testo",
+     "testo": "22",
+     "colore": "#D9D8D0",
+     "lato": "fianchi",
+     "centro": [
+      2.047,
+      0.17
+     ],
+     "misura": 0.42,
+     "grassetto": 0.05
+    }
+   ]
+  },
+  "inizio-1942": {
+   "nome": "VF-3, USS Lexington, febbraio 1942",
+   "classi": {
+    "blu": "#3b4256",
+    "grigio": "#8a909c",
+    "rosso": "#c22c2c",
+    "bianco": "#e8e9ee",
+    "giallo": "#c9962e",
+    "nero": "#17181b",
+    "acciaio": "#6b625c"
+   },
+   "cancella": {
+    "classi": [
+     "blu",
+     "grigio",
+     "rosso",
+     "bianco"
+    ],
+    "zone": [
+     {
+      "x": [
+       0,
+       7
+      ],
+      "y": [
+       -1.2,
+       2.2
+      ],
+      "z": [
+       -0.849,
+       6.694
+      ],
+      "liscia": true,
+      "sfuma": 0.02
+     },
+     {
+      "x": [
+       0,
+       1
+      ],
+      "z": [
+       -1.892,
+       -0.812
+      ],
+      "raggio": [
+       0.07,
+       2,
+       0,
+       0.5
+      ],
+      "liscia": true,
+      "sfuma": 0.03
+     }
+    ]
+   },
+   "corda": [
+    {
+     "x": [
+      0.6,
+      5.67,
+      5.75,
+      5.79
+     ],
+     "davanti": [
+      -0.624,
+      -0.416,
+      -0.22,
+      -0.002
+     ],
+     "dietro": [
+      1.774,
+      1.126,
+      1.003,
+      0.815
+     ]
+    },
+    {
+     "x": [
+      0.1,
+      0.5,
+      2.09
+     ],
+     "davanti": [
+      4.436,
+      4.474,
+      4.954
+     ],
+     "dietro": [
+      5.942,
+      5.876,
+      5.734
+     ]
+    }
+   ],
+   "linee": [
+    {
+     "asse": "corda",
+     "linee": [
+      0.1,
+      0.32,
+      0.6
+     ],
+     "dove": {
+      "x": [
+       0.8,
+       7
+      ],
+      "y": [
+       -0.6,
+       0.9
+      ],
+      "z": [
+       -0.831,
+       1.992
+      ]
+     }
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.95,
+      1.55,
+      2.15,
+      2.75,
+      3.35,
+      3.95,
+      4.55,
+      5.15,
+      5.6
+     ],
+     "dove": {
+      "x": [
+       0.8,
+       7
+      ],
+      "y": [
+       -0.6,
+       0.9
+      ],
+      "z": [
+       -0.831,
+       1.286
+      ]
+     }
+    },
+    {
+     "asse": "corda",
+     "linee": [
+      0.3
+     ],
+     "dove": {
+      "x": [
+       0.12,
+       3
+      ],
+      "y": [
+       0.45,
+       0.75
+      ],
+      "z": [
+       4.343,
+       5.236
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.5,
+      1.0,
+      1.5,
+      1.95
+     ],
+     "dove": {
+      "x": [
+       0.12,
+       3
+      ],
+      "y": [
+       0.45,
+       0.75
+      ],
+      "z": [
+       4.343,
+       5.236
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -0.22,
+      0.298,
+      0.862,
+      1.474,
+      2.038,
+      2.602,
+      3.167,
+      3.731,
+      4.248,
+      4.766
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.75
+      ],
+      "y": [
+       -1.2,
+       0.74
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      -0.3,
+      0.2
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.75
+      ],
+      "y": [
+       -1.2,
+       0.74
+      ],
+      "z": [
+       -0.736,
+       4.719
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      0.95,
+      1.35
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.2
+      ],
+      "y": [
+       0.8,
+       2
+      ],
+      "z": [
+       4.06,
+       5.282
+      ]
+     }
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -1.16
+     ],
+     "dove": {
+      "x": [
+       0,
+       1
+      ],
+      "y": [
+       -1,
+       1
+      ]
+     }
+    }
+   ],
+   "tieni": [
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "sfuma": 0.01
+    },
+    {
+     "z": [
+      -1.958,
+      -0.924
+     ],
+     "raggio": [
+      0.07,
+      0.5
+     ],
+     "sfuma": 0.02
+    },
+    {
+     "classi": [
+      "nero"
+     ],
+     "x": [
+      0.3,
+      0.9
+     ],
+     "y": [
+      -0.62,
+      0.05
+     ],
+     "z": [
+      -0.736,
+      -0.097
+     ]
+    },
+    {
+     "classi": [
+      "nero",
+      "acciaio"
+     ],
+     "x": [
+      0,
+      0.12
+     ],
+     "y": [
+      -0.7,
+      -0.28
+     ],
+     "z": [
+      4.248,
+      4.813
+     ]
+    }
+   ],
+   "sopra": [
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      0.3
+     ],
+     "colore": "#17181a",
+     "forza": 0.4,
+     "sfuma": 0.01
+    },
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      1.105
+     ],
+     "colore": "#d8a422",
+     "forza": 0.4,
+     "sfuma": 0.006
+    }
+   ],
+   "forza": 0.9,
+   "macchie": 0.14,
+   "metallo": 0,
+   "tagli": {
+    "taglio": "#5B7280",
+    "sotto": "#A9AFAF",
+    "vano": "#8f9491"
+   },
+   "zone": [
+    {
+     "colore": "#5B7280"
+    },
+    {
+     "colore": "#A9AFAF",
+     "su": [
+      -1.1,
+      -0.3
+     ],
+     "sfuma_su": 0.14,
+     "onda": 0.02
+    },
+    {
+     "colore": "#A9AFAF",
+     "x": [
+      0,
+      0.8
+     ],
+     "y": [
+      -1.2,
+      -0.36
+     ],
+     "z": [
+      -1.958,
+      4.436
+     ],
+     "onda": 0.03,
+     "sfuma": 0.05,
+     "su": [
+      -1.1,
+      0.35
+     ]
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      -0.2,
+      0.335
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#D9D8D0",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      0.335,
+      0.469
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      0.469,
+      0.604
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#D9D8D0",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      0.604,
+      0.738
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      0.738,
+      0.873
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#D9D8D0",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      0.873,
+      1.008
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.008,
+      1.142
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#D9D8D0",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.142,
+      1.277
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.277,
+      1.411
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#D9D8D0",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.411,
+      1.546
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.546,
+      1.681
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#D9D8D0",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.681,
+      1.815
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#A8231F",
+     "x": [
+      0,
+      0.15
+     ],
+     "y": [
+      1.815,
+      2.3
+     ],
+     "z": [
+      5.459,
+      6.528
+     ],
+     "sfuma": 0.004
+    },
+    {
+     "colore": "#414A37",
+     "x": [
+      0,
+      0.36
+     ],
+     "y": [
+      0.3,
+      0.742
+     ],
+     "z": [
+      0.063,
+      1.445
+     ],
+     "sfuma": 0.006
+    },
+    {
+     "colore": "#8f9491",
+     "x": [
+      0,
+      1
+     ],
+     "z": [
+      -1.846,
+      -0.831
+     ],
+     "raggio": [
+      0.07,
+      0.6
+     ],
+     "sfuma": 0.02
+    }
+   ],
+   "insegne": [
+    {
+     "forma": "stella",
+     "lato": "sopra",
+     "centro": [
+      4.45,
+      0.146
+     ],
+     "misura": 1.27,
+     "specchio": true,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "stella",
+     "lato": "sotto",
+     "centro": [
+      4.45,
+      0.146
+     ],
+     "misura": 1.27,
+     "specchio": true,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "stella",
+     "lato": "fianchi",
+     "centro": [
+      2.983,
+      0.12
+     ],
+     "misura": 0.75,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "testo",
+     "testo": "F-15",
+     "colore": "#D9D8D0",
+     "lato": "fianchi",
+     "centro": [
+      1.948,
+      0.17
+     ],
+     "misura": 0.78,
+     "grassetto": 0.05
+    }
+   ]
+  },
+  "wake-1941": {
+   "nome": "Marines VMF-211, Wake dicembre 1941",
+   "classi": {
+    "blu": "#3b4256",
+    "grigio": "#8a909c",
+    "rosso": "#c22c2c",
+    "bianco": "#e8e9ee",
+    "giallo": "#c9962e",
+    "nero": "#17181b",
+    "acciaio": "#6b625c"
+   },
+   "cancella": {
+    "classi": [
+     "blu",
+     "grigio",
+     "rosso",
+     "bianco"
+    ],
+    "zone": [
+     {
+      "x": [
+       0,
+       7
+      ],
+      "y": [
+       -1.2,
+       2.2
+      ],
+      "z": [
+       -0.849,
+       6.694
+      ],
+      "liscia": true,
+      "sfuma": 0.02
+     },
+     {
+      "x": [
+       0,
+       1
+      ],
+      "z": [
+       -1.892,
+       -0.812
+      ],
+      "raggio": [
+       0.07,
+       2,
+       0,
+       0.5
+      ],
+      "liscia": true,
+      "sfuma": 0.03
+     }
+    ]
+   },
+   "corda": [
+    {
+     "x": [
+      0.6,
+      5.67,
+      5.75,
+      5.79
+     ],
+     "davanti": [
+      -0.624,
+      -0.416,
+      -0.22,
+      -0.002
+     ],
+     "dietro": [
+      1.774,
+      1.126,
+      1.003,
+      0.815
+     ]
+    },
+    {
+     "x": [
+      0.1,
+      0.5,
+      2.09
+     ],
+     "davanti": [
+      4.436,
+      4.474,
+      4.954
+     ],
+     "dietro": [
+      5.942,
+      5.876,
+      5.734
+     ]
+    }
+   ],
+   "linee": [
+    {
+     "asse": "corda",
+     "linee": [
+      0.1,
+      0.32,
+      0.6
+     ],
+     "dove": {
+      "x": [
+       0.8,
+       7
+      ],
+      "y": [
+       -0.6,
+       0.9
+      ],
+      "z": [
+       -0.831,
+       1.992
+      ]
+     }
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.95,
+      1.55,
+      2.15,
+      2.75,
+      3.35,
+      3.95,
+      4.55,
+      5.15,
+      5.6
+     ],
+     "dove": {
+      "x": [
+       0.8,
+       7
+      ],
+      "y": [
+       -0.6,
+       0.9
+      ],
+      "z": [
+       -0.831,
+       1.286
+      ]
+     }
+    },
+    {
+     "asse": "corda",
+     "linee": [
+      0.3
+     ],
+     "dove": {
+      "x": [
+       0.12,
+       3
+      ],
+      "y": [
+       0.45,
+       0.75
+      ],
+      "z": [
+       4.343,
+       5.236
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.5,
+      1.0,
+      1.5,
+      1.95
+     ],
+     "dove": {
+      "x": [
+       0.12,
+       3
+      ],
+      "y": [
+       0.45,
+       0.75
+      ],
+      "z": [
+       4.343,
+       5.236
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -0.22,
+      0.298,
+      0.862,
+      1.474,
+      2.038,
+      2.602,
+      3.167,
+      3.731,
+      4.248,
+      4.766
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.75
+      ],
+      "y": [
+       -1.2,
+       0.74
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      -0.3,
+      0.2
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.75
+      ],
+      "y": [
+       -1.2,
+       0.74
+      ],
+      "z": [
+       -0.736,
+       4.719
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      0.95,
+      1.35
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.2
+      ],
+      "y": [
+       0.8,
+       2
+      ],
+      "z": [
+       4.06,
+       5.282
+      ]
+     }
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -1.16
+     ],
+     "dove": {
+      "x": [
+       0,
+       1
+      ],
+      "y": [
+       -1,
+       1
+      ]
+     }
+    }
+   ],
+   "tieni": [
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "sfuma": 0.01
+    },
+    {
+     "z": [
+      -1.958,
+      -0.924
+     ],
+     "raggio": [
+      0.07,
+      0.5
+     ],
+     "sfuma": 0.02
+    },
+    {
+     "classi": [
+      "nero"
+     ],
+     "x": [
+      0.3,
+      0.9
+     ],
+     "y": [
+      -0.62,
+      0.05
+     ],
+     "z": [
+      -0.736,
+      -0.097
+     ]
+    },
+    {
+     "classi": [
+      "nero",
+      "acciaio"
+     ],
+     "x": [
+      0,
+      0.12
+     ],
+     "y": [
+      -0.7,
+      -0.28
+     ],
+     "z": [
+      4.248,
+      4.813
+     ]
+    }
+   ],
+   "sopra": [
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      0.3
+     ],
+     "colore": "#17181a",
+     "forza": 0.4,
+     "sfuma": 0.01
+    },
+    {
+     "z": [
+      -5.533,
+      -1.892
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      1.105
+     ],
+     "colore": "#d8a422",
+     "forza": 0.4,
+     "sfuma": 0.006
+    }
+   ],
+   "forza": 0.9,
+   "macchie": 0.14,
+   "metallo": 0,
+   "tagli": {
+    "taglio": "#5B7280",
+    "sotto": "#A9AFAF",
+    "vano": "#8f9491"
+   },
+   "zone": [
+    {
+     "colore": "#5B7280"
+    },
+    {
+     "colore": "#A9AFAF",
+     "su": [
+      -1.1,
+      -0.3
+     ],
+     "sfuma_su": 0.14,
+     "onda": 0.02
+    },
+    {
+     "colore": "#A9AFAF",
+     "x": [
+      0,
+      0.8
+     ],
+     "y": [
+      -1.2,
+      -0.36
+     ],
+     "z": [
+      -1.958,
+      4.436
+     ],
+     "onda": 0.03,
+     "sfuma": 0.05,
+     "su": [
+      -1.1,
+      0.35
+     ]
+    },
+    {
+     "colore": "#414A37",
+     "x": [
+      0,
+      0.36
+     ],
+     "y": [
+      0.3,
+      0.742
+     ],
+     "z": [
+      0.063,
+      1.445
+     ],
+     "sfuma": 0.006
+    },
+    {
+     "colore": "#8f9491",
+     "x": [
+      0,
+      1
+     ],
+     "z": [
+      -1.846,
+      -0.831
+     ],
+     "raggio": [
+      0.07,
+      0.6
+     ],
+     "sfuma": 0.02
+    },
+    {
+     "colore": "#A9AFAF",
+     "z": [
+      -2.138,
+      -1.695
+     ],
+     "raggio": [
+      0.07,
+      2,
+      0,
+      0.5
+     ],
+     "onda": 0.03,
+     "sfuma": 0.05
+    }
+   ],
+   "insegne": [
+    {
+     "forma": "stella",
+     "lato": "sopra",
+     "centro": [
+      -4.45,
+      0.146
+     ],
+     "misura": 1.27,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "stella",
+     "lato": "sotto",
+     "centro": [
+      4.45,
+      0.146
+     ],
+     "misura": 1.27,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "stella",
+     "lato": "fianchi",
+     "centro": [
+      3.524,
+      0.02
+     ],
+     "misura": 0.5,
+     "centro_rosso": 0.33
+    },
+    {
+     "forma": "testo",
+     "testo": "211-F-11",
+     "colore": "#15181b",
+     "lato": "fianchi",
+     "centro": [
+      2.293,
+      0.17
+     ],
+     "misura": 1.35,
+     "grassetto": 0.05
+    }
+   ]
+  }
+ },
+ "texture": 4096,
+ "ruvido": 0.5,
+ "normali_esatte": true,
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.105,
+    0.165,
+    0.2
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.27,
+    0.29,
+    0.28
+   ],
+   "ruvido": 0.6
+  },
+  "sotto": {
+   "colore": [
+    0.105,
+    0.165,
+    0.2
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "elica": {
+  "centro": [
+   0,
+   0.07,
+   -2.237
+  ],
+  "raggio": 1.3,
+  "z": -2.084,
+  "mozzo": 0.25,
+  "raggio_vero": 1.486,
+  "pale": 3,
+  "verso": 1
+ },
+ "superfici": {
+  "Alettone_dx": {
+   "tratti": [
+    {
+     "a": [
+      3.595,
+      0,
+      1.003
+     ],
+     "b": [
+      5.55,
+      0,
+      0.777
+     ],
+     "a_dietro": [
+      3.595,
+      0,
+      1.702
+     ],
+     "b_dietro": [
+      5.55,
+      0,
+      1.407
+     ]
+    }
+   ]
+  },
+  "Flap_dx": {
+   "tratti": [
+    {
+     "a": [
+      0.845,
+      0,
+      1.289
+     ],
+     "b": [
+      3.605,
+      0,
+      1.008
+     ],
+     "a_dietro": [
+      0.845,
+      0,
+      2.096
+     ],
+     "b_dietro": [
+      3.605,
+      0,
+      1.702
+     ]
+    }
+   ]
+  },
+  "Equilibratore": {
+   "specchio": true,
+   "tratti": [
+    {
+     "a": [
+      0.12,
+      0.6,
+      5.435
+     ],
+     "b": [
+      2.12,
+      0.6,
+      5.435
+     ],
+     "a_dietro": [
+      0.12,
+      0,
+      6.429
+     ],
+     "b_dietro": [
+      2.12,
+      0,
+      6.232
+     ],
+     "mezza_altezza": 0.1
+    }
+   ]
+  },
+  "Timone": {
+   "asse": "y",
+   "tratti": [
+    {
+     "a": [
+      0,
+      0.21,
+      5.484
+     ],
+     "b": [
+      0,
+      1.93,
+      5.484
+     ],
+     "a_dietro": [
+      0,
+      0.21,
+      6.626
+     ],
+     "b_dietro": [
+      0,
+      1.93,
+      6.626
+     ],
+     "mezza_altezza": 0.1
+    }
+   ]
+  }
+ },
+ "triangoli": {
+  "Corpo": 42000,
+  "Elica": 4000,
+  "Alettone_dx": 900,
+  "Flap_dx": 900,
+  "Equilibratore": 1600,
+  "Timone": 1300,
+  "lontano": 2600
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/grumman-f4f-wildcat-airplane-ac26b8bf6be44ba7b903ca7fbdedf7e4 «Grumman F4F Wildcat Airplane». Sedile, cruscotto e manetta da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator»",
+   "autore": "Kohl 3D (Sketchfab: rojatsu); sedile, cruscotto e manetta: helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/componi.py, rifinisci.py e prepara_aereo.py e la ricetta f4f.json: carrello portato dentro, tettuccio chiuso, pezzi uniti in un solido, fusoliera allungata alla misura vera, alettoni tagliati, elica al diametro vero, livree dipinte, alleggerito, versione da lontano.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Livree, pannelli, stelle e numeri disegnati dallo script (strumenti/modelli/livrea.py); motore, elica e ruote dalle texture dell'originale di Sketchfab; occlusione calcolata in Blender",
+   "autore": "Kohl 3D (Sketchfab: rojatsu)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato: tinte, insegne e pannelli ridipinti",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1941-12-01",
+  "al": "1943-12-31",
+  "licenza": "cc-by-4.0",
+  "uso": "giocatore e gregari: caccia della Marina e dei Marines, da Wake a Guadalcanal",
+  "lontano_da": 380,
+  "elica_raggio": 1.486,
+  "elica_pale": 3,
+  "punti": {
+   "occhi": [
+    [
+     0,
+     1.03,
+     0.9
+    ]
+   ],
+   "bocche": [
+    [
+     -2.6,
+     0.02,
+     -0.681
+    ],
+    [
+     2.6,
+     0.02,
+     -0.681
+    ],
+    [
+     -2.95,
+     0.03,
+     -0.661
+    ],
+    [
+     2.95,
+     0.03,
+     -0.661
+    ],
+    [
+     -3.3,
+     0.04,
+     -0.651
+    ],
+    [
+     3.3,
+     0.04,
+     -0.651
+    ]
+   ],
+   "scarichi": [
+    [
+     0.45,
+     -0.62,
+     -0.71
+    ],
+    [
+     -0.45,
+     -0.62,
+     -0.71
+    ]
+   ],
+   "luci": [
+    [
+     5.74,
+     0.2,
+     0.225
+    ],
+    [
+     -5.74,
+     0.2,
+     0.225
+    ],
+    [
+     0,
+     0.4,
+     6.232
+    ]
+   ],
+   "carichi": [
+    [
+     1.5,
+     -0.25,
+     0.225
+    ],
+    [
+     -1.5,
+     -0.25,
+     0.225
+    ]
+   ],
+   "dorso": [
+    [
+     0.45,
+     1.7,
+     2.884
+    ]
+   ],
+   "ala": [
+    [
+     3.4,
+     0.9,
+     1.604
+    ]
+   ],
+   "muso": [
+    [
+     0,
+     1.3,
+     -0.858
+    ]
+   ],
+   "coda": [
+    [
+     0,
+     2.3,
+     7.513
+    ]
+   ]
+  },
+  "da_rifare": [
+   "Il carrello si vede solo dentro la fusoliera: per un decollo o un appontaggio va animato (nel file originale c'è).",
+   "Colore bianco dei codici di fusoliera e misura delle stelle [DA VERIFICARE] con una foto di Midway; numero 22 del VMF-221 [DA VERIFICARE].",
+   "A Wake e a Rabaul volava l'F4F-3, con l'ala fissa e quattro mitragliatrici: qui la forma è quella dell'F4F-4."
+  ],
+  "carrello": "modellato chiuso: vola sempre con le ruote dentro"
+ },
+ "cruscotto": {"disegno": "usa", "scatola": [[-0.34, 0.34], [0.45, 0.95], [0.2, 0.4]], "alto": 0.81, "largo": 0.68}
+}

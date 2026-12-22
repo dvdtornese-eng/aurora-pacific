@@ -6,16 +6,12 @@ extends CanvasLayer
 signal lasciato(per: StringName)    ## dalla pausa: `volo` = ricomincia, `menu` = confermato di uscire
 
 const PAUSA: PackedScene = preload("res://interfaccia/pausa/pausa.tscn")
-const VISTA_TENUTA: float = 0.35     ## secondi: un tocco più breve cambia vista, tenuto guarda dietro
 const SGUARDO_TORNA: float = 9.0     ## quanto svelto torna avanti lo sguardo lasciato
 const SALTA_DOPO: float = 0.6        ## s: chi sta ancora toccando il menu non salta l'apertura senza volerlo
 const COMPARE: float = 0.4           ## s: gli strumenti tornano con una dissolvenza quando il filmato lascia i comandi
-const MOUSE: int = 100
 
 var pausa: PausaVolo = null
 var regia: Regia = null              ## la camera: le si chiede e basta
-var _vista_dito: int = -1            ## chi tiene il tasto della vista: il dito, o MOUSE
-var _vista_da: float = 0.0
 var _dietro: bool = false            ## l'ultima cosa detta a `guarda_dietro`
 var _sguardo: bool = false           ## lo sguardo della regia l'ha spostato il dito
 var _nel_filmato: float = -1.0       ## da quanti secondi c'è un filmato; -1 = nessuno
@@ -75,9 +71,7 @@ func _camera(delta: float) -> void:
 	if regia == null:
 		return
 	var c: ComandiGiocatore = _comandi()
-	if _vista_dito >= 0:
-		_vista_da += delta
-	_guarda_dietro(not in_filmato() and ((_vista_dito >= 0 and _vista_da >= VISTA_TENUTA) or (c != null and c.guarda_dietro())))
+	_guarda_dietro(not in_filmato() and c != null and c.guarda_dietro())
 	if c == null:
 		return
 	if not c.sguardo_tenuto:
@@ -111,9 +105,6 @@ func _unhandled_input(e: InputEvent) -> void:
 	if in_filmato():
 		_durante_il_filmato(e, finto)
 		return
-	if _sul_tasto_vista(e, finto):
-		get_viewport().set_input_as_handled()
-		return
 	var premuto: StringName = &""
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
 		premuto = hud.pulsante_interfaccia((e as InputEventScreenTouch).position)
@@ -121,9 +112,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		premuto = hud.pulsante_interfaccia((e as InputEventMouseButton).position)
 	if premuto == &"pausa" or e.is_action_pressed(&"vola_pausa"):
 		apri_pausa()
-	elif premuto == &"visuale":
-		_vista_dito = (e as InputEventScreenTouch).index if e is InputEventScreenTouch else MOUSE
-		_vista_da = 0.0
+	elif premuto == &"carta" or e.is_action_pressed(&"vola_mappa"):
+		hud.ingrandisci()
 	elif e.is_action_pressed(&"vola_visuale"):
 		cambia_visuale()
 	else:
@@ -136,27 +126,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	get_viewport().set_input_as_handled()
-
-
-## il dito che ha premuto il tasto della vista: lasciato presto cambia vista, lasciato tardi smette di guardare dietro
-func _sul_tasto_vista(e: InputEvent, finto: bool) -> bool:
-	if _vista_dito < 0:
-		return false
-	var lasciato_ora: bool = false
-	if e is InputEventScreenTouch and (e as InputEventScreenTouch).index == _vista_dito:
-		lasciato_ora = not (e as InputEventScreenTouch).pressed
-	elif e is InputEventScreenDrag and (e as InputEventScreenDrag).index == _vista_dito:
-		return true
-	elif _vista_dito == MOUSE and e is InputEventMouseButton and not finto and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		lasciato_ora = not (e as InputEventMouseButton).pressed
-	else:
-		return false
-	if lasciato_ora:
-		var breve: bool = _vista_da < VISTA_TENUTA and not (e is InputEventScreenTouch and (e as InputEventScreenTouch).canceled)
-		_vista_dito = -1
-		if breve:
-			cambia_visuale()
-	return true
 
 
 ## durante un filmato un tocco qualsiasi lo salta. Il lasciare arriva sempre ai comandi; il premere solo se l'aereo è ancora
@@ -210,7 +179,6 @@ func _pagina_cambiata(in_vista: bool) -> void:
 
 ## lascia tutti i comandi e il puntatore
 func _rilascia() -> void:
-	_vista_dito = -1
 	_puntatore_preso = false
 	_guarda_dietro(false)
 	if _sguardo:

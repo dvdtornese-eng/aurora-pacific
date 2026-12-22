@@ -66,14 +66,18 @@ func _origine_spostata(salto: Vector3) -> void:
 
 
 func inquadra(v: VistaMezzo) -> void:
+	_soggettiva(false)
 	soggetto = v
+	if vista == Vista.CABINA and not ha_cabina(v):
+		vista = Vista.INSEGUI
+		vista_cambiata.emit(vista)
 	_su = v.mezzo.sopra()
 	_pronta = false
 	_passaggio = Vector3.INF
 
 
 func metti_vista(v: Vista) -> void:
-	if v == vista:
+	if v == vista or (v == Vista.CABINA and soggetto != null and not ha_cabina(soggetto)):
 		return
 	vista = v
 	_pronta = false
@@ -83,7 +87,24 @@ func metti_vista(v: Vista) -> void:
 
 
 func cambia_vista() -> void:
-	metti_vista(GIRO[(GIRO.find(vista) + 1) % GIRO.size()])
+	var i: int = (GIRO.find(vista) + 1) % GIRO.size()
+	if GIRO[i] == Vista.CABINA and soggetto != null and not ha_cabina(soggetto):
+		i = (i + 1) % GIRO.size()
+	metti_vista(GIRO[i])
+
+
+## la visuale dal posto di guida esiste solo se il modello ha un abitacolo vero (nella scheda c'è «occhi»): con il tettuccio dipinto su
+## un modello pieno, da dentro si vedrebbe attraverso l'aereo
+static func ha_cabina(v: VistaMezzo) -> bool:
+	return v.scheda == null or v.scheda.categoria != &"aereo" or v.scheda.punti.has(&"occhi")
+
+
+## dagli occhi del pilota la sua testa non si vede: se no nuca e colletto passano davanti alla camera
+func _soggettiva(si: bool) -> void:
+	if is_instance_valid(soggetto) and soggetto is VistaAereo:
+		var p: PilotaInCabina = (soggetto as VistaAereo).pilota()
+		if p != null:
+			p.in_soggettiva = si
 
 
 ## finché si tiene premuto si guarda la propria coda
@@ -138,6 +159,7 @@ func _chiudi_filmato(arrivato: bool = false) -> void:
 func aggiorna(delta: float) -> void:
 	_tempo += delta
 	if filmato != null:
+		_soggettiva(false)
 		if filmato.aggiorna(delta, camera):
 			_trema(delta, Vector3.INF)
 			return
@@ -152,6 +174,7 @@ func camera_di_gioco(delta: float) -> Vector3:
 	var t: Transform3D = soggetto.global_transform.orthonormalized()
 	_su = _sopra_del_volo(t, delta)
 	var v: Vista = Vista.INDIETRO if _indietro else vista
+	_soggettiva(v == Vista.CABINA)
 	camera.fov = FOV[v]
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
 	var centro: Vector3 = Vector3.INF

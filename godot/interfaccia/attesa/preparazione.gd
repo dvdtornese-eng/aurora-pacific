@@ -180,6 +180,7 @@ static func partita_di(missione: Dictionary) -> Partita:
 	dati["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not dati.has("difficolta"):
 		dati["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	FaseProva.metti(dati)
 	p.seme = 1
 	p.prepara(dati, 1)
 	return p

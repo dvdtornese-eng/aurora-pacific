@@ -26,6 +26,8 @@ func prova_dalla_pausa_alla_foto_e_ritorno() -> void:
 	uguale(s.regia.vista, Regia.Vista.LIBERA, "la camera è libera")
 	uguale((s.pezzi[&"cielo"] as Node).process_mode, Node.PROCESS_MODE_ALWAYS, "il cielo segue la camera anche in pausa")
 	var qui: Vector3 = s.regia.camera.global_position
+	var muso: Vector3 = -s.regia.soggetto.global_basis.z
+	verifica((qui - s.regia.soggetto.global_position).normalized().dot(muso) > 0.4, "si comincia davanti all'aereo, di tre quarti")
 	_trascina(f, 0, Vector2(400, 200), Vector2(520, 200))
 	await fotogrammi(8)
 	verifica(s.regia.camera.global_position.distance_to(qui) > 2.0, "un dito gira attorno all'aereo")
@@ -49,6 +51,19 @@ func prova_dalla_pausa_alla_foto_e_ritorno() -> void:
 	s.queue_free()
 	await fotogrammi(2)
 	dopo(v)
+
+
+## dovunque vada l'aereo e dovunque sia il sole si parte davanti al muso, dalla parte illuminata
+func prova_si_comincia_di_tre_quarti() -> void:
+	for n: int in 12:
+		var avanti: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, n * 0.52)
+		var sole: Vector3 = Vector3(0.7, 0.5, 0.2).normalized()
+		var s: Vector2 = ModoFoto.tre_quarti(avanti, sole)
+		var dove: Vector3 = Basis(Vector3.UP, -s.x) * Vector3(0.0, 0.0, 1.0)       # come la mette Regia._libera
+		verifica(dove.dot(avanti) > 0.7, "rotta %d: davanti" % n)
+		var altra: Vector3 = avanti * 2.0 * dove.dot(avanti) - dove
+		verifica(dove.dot(sole) >= altra.dot(sole) - 0.001, "rotta %d: dalla parte del sole" % n)
+	verifica(ModoFoto.tre_quarti(Vector3.UP, Vector3.UP).is_finite(), "anche in verticale")
 
 
 ## i tasti stanno nello schermo, sono grandi quanto un dito e non si coprono, in ogni formato e in ogni lingua

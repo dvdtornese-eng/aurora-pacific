@@ -33,7 +33,7 @@ static func da_dizionario(d: Dictionary) -> TabellaSuoni:
 	for nome: String in righe:
 		var riga: Dictionary = righe[nome]
 		t.eventi[StringName(nome)] = riga
-		var chiavi: Array = riga.get("suoni", []) + riga.get("lontano", []) + riga.get("su_di_me", []) + riga.get("a_vuoto", [])
+		var chiavi: Array = riga.get("suoni", []) + riga.get("lontano", []) + riga.get("su_di_me", []) + riga.get("a_vuoto", []) + riga.get("da_me", [])
 		for altre: Array in (riga.get("per_nome", {}) as Dictionary).values():
 			chiavi += altre
 		for k: String in chiavi:

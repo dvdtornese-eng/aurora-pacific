@@ -89,7 +89,7 @@ static func filmato(preda: int, secondi_prima: float) -> Filmato:
 		{"dura": maxf(Filmato.MINIMA, secondi_prima - 0.4), "camera": "legata", "chi": chi, "assetto": "rotta", "mano": 0.5, "fov": [40.0, 34.0], "guarda": [0.0, 1.0, 14.0],
 			"da": [9.0, 2.5, -19.0], "a": [-5.0, 3.5, -16.0], "in_piedi": {"da": [6.0, 5.0, -26.0], "a": [-3.0, 6.0, -22.0], "fov": [48.0, 42.0]}},
 		{"dura": 4.2, "camera": "legata", "chi": chi, "assetto": "rotta", "tempo": 0.35, "mano": 0.4, "fov": [40.0, 46.0],
-			"da": [-14.0, 3.0, -13.0], "a": [-21.0, 7.0, 6.0], "in_piedi": {"da": [-10.0, 5.0, -19.0], "a": [-15.0, 9.0, 10.0]}}]})
+			"da": [-14.0, 3.0, -13.0], "a": [-21.0, 7.0, 6.0], "in_piedi": {"da": [-12.0, 6.0, -24.0], "a": [-20.0, 11.0, 12.0]}}]})
 
 
 ## la fa vedere e torna quando è finita o l'hanno saltata. Restituisce falso se la partita rifatta non è venuta uguale

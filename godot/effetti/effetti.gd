@@ -9,6 +9,9 @@ extends Node3D
 ## Posizioni in coordinate vere, sempre. Documento: docs/godot/g1/effetti/LEGGIMI.md
 
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
+const SI_VEDE_FINO_A: float = 60.0        ## metri: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
+const PIU_GRANDE: Vector2 = Vector2(5.5, 2.4)      ## quanto al massimo: i centri del giocatore, quelli degli altri
+const RIMBALZI: float = 0.35              ## quanti colpi a segno schizzano via dalla lamiera, ancora accesi
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
 const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
@@ -42,6 +45,7 @@ var _tipi: Dictionary[int, Rottami.Tipo] = {}      ## il modello tagliato di ogn
 var _interi: Dictionary[int, int] = {}             ## per chi ha perso qualcosa: i pezzi che ha ancora
 var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mondo, dove, raggio, è terra]
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
+var _in_canna: Array[Array] = []                   ## i traccianti del giocatore che partono fra poco: [ora, il colpo di cui sono parte, chi, bocca, verso sull'aereo, arma, resistenza]
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
@@ -120,6 +124,7 @@ func stacco(p: Partita) -> void:
 	for x: Node3D in [scoppi, traccianti, nastri, luci, chiazze, scie]:
 		x.call(&"svuota")
 	_arrivi.clear()
+	_in_canna.clear()
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
 	rovesci.prepara(p.ambiente)
@@ -144,6 +149,7 @@ func svuota() -> void:
 	_tipi.clear()
 	_interi.clear()
 	_arrivi.clear()
+	_in_canna.clear()
 	_da_spegnere.clear()
 
 
@@ -178,6 +184,7 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 
 func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
+	_spara_il_terzo()
 	aerei.fotogramma()
 	navi.fotogramma()
 	terra.fotogramma()
@@ -256,14 +263,14 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SPARO: _sparo(e)
 		Evento.Tipo.COLPO_AEREO:
 			traccianti.a_segno(e.da, e.pos)
-			scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", _sul_mezzo(e), 1.0, -e.verso, e.vel)
+			_centro(e, _sul_mezzo(e), 1.0)
 			if _aereo(e.chi):
 				danni.colpo(_vista(e.chi), _tipo(e.chi), _locale(e), (_vista(e.chi).mezzo.assetto.inverse() * e.verso).normalized(), e.forza >= COLPO_GROSSO)
 			if e.chi == aerei.giocatore and _scena != null:
 				_scena.regia.scuoti(clampf(0.12 + 0.45 * e.forza, 0.12, 0.6))
 		Evento.Tipo.COLPO_NAVE:
 			traccianti.a_segno(e.da, e.pos)
-			scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", e.pos, 1.3, -e.verso, e.vel)
+			_centro(e, e.pos, 1.3)
 		Evento.Tipo.COLPO_MARE:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"mare", Vector3(e.pos.x, 0.0, e.pos.z), clampf(pow(e.forza / 12.7, 0.7), 0.7, 3.0), Vector3.UP, Vector3.ZERO, 0.0)
@@ -347,6 +354,31 @@ func _in_acqua() -> void:
 	scie.fotogramma()
 
 
+# un colpo a segno. Chi spara deve capire che ha preso: il centro si vede anche a trecento metri, e qualche tracciante schizza via
+func _centro(e: Evento, dove: Vector3, scala: float) -> void:
+	var suo: bool = e.da == aerei.giocatore
+	if e.chi == aerei.giocatore:
+		scala *= 0.6                     # addosso alla camera: lo schermo resta libero, ci pensa la scossa
+	else:
+		scala *= clampf(scoppi.distanza(dove) / SI_VEDE_FINO_A, 1.0, PIU_GRANDE.x if suo else PIU_GRANDE.y)
+	scoppi.colpetto(&"granata" if e.forza >= COLPO_GROSSO else &"lamiera", dove, scala, -e.verso, e.vel)
+	var caso: int = hash([e.passo, e.da, roundi(e.pos.x * 8.0), roundi(e.pos.y * 8.0)])
+	if e.da >= 0 and (caso & 1023) < RIMBALZI * 1024.0:
+		var v: VistaMezzo = _vista(e.da)
+		var a: ArmiViste.Vista = armi.di(&"", v.mezzo.squadra if v != null else Mezzo.USA)
+		var via: Vector3 = Vector3(float(caso >> 10 & 255) / 127.5 - 1.0, float(caso >> 18 & 255) / 200.0 - 0.35, float(caso >> 26 & 255) / 127.5 - 1.0)
+		traccianti.spara(dove, e.vel + (e.verso.normalized() * 0.6 + via).normalized() * 190.0, 0.55, a.tipo, -2, 0.004)
+
+
+func _spara_il_terzo() -> void:
+	while not _in_canna.is_empty() and Mondo.tempo >= float(_in_canna[0][0]):
+		var c: Array = _in_canna.pop_front()
+		var v: VistaMezzo = _vista(c[2])
+		if v != null:
+			var a: ArmiViste.Vista = c[5]
+			traccianti.gemello(c[1], Mondo.in_simulazione(v.global_transform * (c[3] as Vector3)), v.mezzo.vel + v.global_basis * (c[4] as Vector3) * a.velocita, a.vita, a.tipo, c[6])
+
+
 func _sparo(e: Evento) -> void:
 	var v: VistaMezzo = _vista(e.chi)
 	var a: ArmiViste.Vista = armi.di(e.nome, v.mezzo.squadra if v != null else Mezzo.USA)
@@ -364,7 +396,11 @@ func _sparo(e: Evento) -> void:
 		_primo_passo = e.passo
 	# due passi di simulazione nello stesso fotogramma: il secondo colpo parte un sessantesimo dopo, non insieme al primo
 	var nato: float = Mondo.tempo + float(e.passo - _primo_passo) * Partita.DT
-	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, a.resistenza * MondoSim.densita_relativa(e.pos.y), nato)
+	var k: float = a.resistenza * MondoSim.densita_relativa(e.pos.y)
+	var id: int = traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, k, nato)
+	# chi spara li vede da dietro, dove uno solo sparisce in un decimo di secondo: dei quattro colpi veri il terzo è tracciante anche lui
+	if v != null and e.chi == aerei.giocatore and a.veri >= 4:
+		_in_canna.append([nato + a.intervallo * 0.5, id, e.chi, locale, v.global_basis.inverse() * e.verso.normalized(), a, k])
 
 
 # un'ala, un piano di coda, il timone: il pezzo vero vola via e l'aereo resta senza

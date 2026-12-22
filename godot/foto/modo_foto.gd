@@ -95,7 +95,7 @@ func apri(s: ScenaVolo, punto: float, sicura: Rect2) -> void:
 	var m: Vector3 = regia.soggetto.misure()
 	_lungo = maxf(m.x, m.z)
 	var schermo: Vector2 = get_viewport().get_visible_rect().size
-	_voluto = Vector2(0.7, -0.22)                        # di tre quarti, un poco dall'alto: come si fotografa un aereo
+	_voluto = tre_quarti(-regia.soggetto.global_basis.z, Mondo.direzione_sole())
 	_distanza = _lungo * (1.35 if schermo.x > schermo.y else 2.3)
 	regia.sguardo = _voluto
 	regia.libera_distanza = _distanza
@@ -106,6 +106,16 @@ func apri(s: ScenaVolo, punto: float, sicura: Rect2) -> void:
 			n.process_mode = Node.PROCESS_MODE_ALWAYS
 	ridisponi(punto, sicura)
 	KitMenu.fuoco(bottoni[&"scatta"])
+
+
+## come si fotografa un aereo: di tre quarti davanti, dalla parte del sole, un poco dall'alto. `avanti` = verso il muso
+static func tre_quarti(avanti: Vector3, sole: Vector3) -> Vector2:
+	var muso: Vector3 = Vector3(avanti.x, 0.0, avanti.z)
+	muso = muso.normalized() if muso.length() > 0.05 else Vector3.FORWARD
+	var di_qui: Vector3 = muso.rotated(Vector3.UP, 0.7)
+	var di_la: Vector3 = muso.rotated(Vector3.UP, -0.7)
+	var dove: Vector3 = di_qui if di_qui.dot(sole) >= di_la.dot(sole) else di_la
+	return Vector2(atan2(-dove.x, dove.z), -0.22)
 
 
 func chiudi() -> void:

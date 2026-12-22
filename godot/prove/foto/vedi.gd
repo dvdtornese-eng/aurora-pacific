@@ -38,6 +38,7 @@ func _ready() -> void:
 	var dati: Dictionary = Modi.missione(id, scelte) if Modi.ha(id) else Campagna.missione(id)
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	s.missione = dati
+	s.process_mode = Node.PROCESS_MODE_PAUSABLE       # questa scena gira anche in pausa, il volo no: come nel gioco
 	var b: Battaglia = Battaglia.new()
 	var chi: Manda = Manda.new()
 	chi.b = b
