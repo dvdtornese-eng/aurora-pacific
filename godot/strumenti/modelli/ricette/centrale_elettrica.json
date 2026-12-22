@@ -46,13 +46,13 @@
   ],
   "macchie": [
    {
-    "colore": "#62644C",
+    "colore": "#6B6D5A",
     "passo": [7, 7, 4],
     "soglia": 0.53,
     "forza": 0.9
    },
    {
-    "colore": "#8C744F",
+    "colore": "#8B7F68",
     "passo": [5, 5, 3.5],
     "soglia": 0.57,
     "forza": 0.8
