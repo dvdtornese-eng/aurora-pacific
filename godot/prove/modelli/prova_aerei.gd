@@ -174,11 +174,10 @@ func prova_niente_pezzi_in_aria() -> void:
 	uguale(_pezzi_in_aria(finto, 0.3).size(), 1, "il controllo trova il pezzo in aria messo apposta")
 
 
-## le isole di una mesh che stanno a più di `lontano` dal resto dell'aereo; `altri` = punti della pelle dei pezzi che si muovono
-func _pezzi_in_aria(mesh: Mesh, lontano: float, altri: PackedVector3Array = []) -> Array[Array]:
+## le facce (tre punti di fila) divise in pezzi che non si toccano: per ogni pezzo, dove comincia ognuna delle sue facce
+func _divise(facce: PackedVector3Array) -> Dictionary[int, Array]:
 	var chi: Dictionary[Vector3i, int] = {}
 	var padre: PackedInt32Array = []
-	var facce: PackedVector3Array = mesh.get_faces()
 	var di: PackedInt32Array = []
 	for p: Vector3 in facce:
 		var k: Vector3i = Vector3i((p * 1000.0).round())
@@ -195,7 +194,19 @@ func _pezzi_in_aria(mesh: Mesh, lontano: float, altri: PackedVector3Array = []) 
 		var r: int = _capo(padre, di[i])
 		if not isole.has(r):
 			isole[r] = []
-		isole[r].append_array(_sul_triangolo(facce[i], facce[i + 1], facce[i + 2], lontano))
+		isole[r].append(i)
+	return isole
+
+
+## le isole di una mesh che stanno a più di `lontano` dal resto dell'aereo; `altri` = punti della pelle dei pezzi che si muovono
+func _pezzi_in_aria(mesh: Mesh, lontano: float, altri: PackedVector3Array = []) -> Array[Array]:
+	var facce: PackedVector3Array = mesh.get_faces()
+	var isole: Dictionary[int, Array] = {}
+	var divise: Dictionary[int, Array] = _divise(facce)
+	for r: int in divise:
+		isole[r] = []
+		for i: int in divise[r]:
+			isole[r].append_array(_sul_triangolo(facce[i], facce[i + 1], facce[i + 2], lontano))
 	var grande: int = -1
 	for r: int in isole:
 		if grande < 0 or isole[r].size() > isole[grande].size():
@@ -216,6 +227,61 @@ func _pezzi_in_aria(mesh: Mesh, lontano: float, altri: PackedVector3Array = []) 
 	var fuori: Array[Array] = []
 	fuori.assign(isole.values())
 	return fuori
+
+
+## i punti di una mesh divisi in pezzi che non si toccano, il più grande per primo
+func _isole(mesh: Mesh) -> Array[Array]:
+	var facce: PackedVector3Array = mesh.get_faces()
+	var elenco: Array[Array] = []
+	for quali: Array in _divise(facce).values():
+		var punti: Array = []
+		for i: int in quali:
+			punti.append_array([facce[i], facce[i + 1], facce[i + 2]])
+		elenco.append(punti)
+	elenco.sort_custom(func(a: Array, b: Array) -> bool: return a.size() > b.size())
+	return elenco
+
+
+## 22/12: sull'F4F l'equilibratore si portava via un pezzo del cono di coda e il timone una lama del piano; e la cerniera, misurata a metà
+## fra piano e cono, passava 15 centimetri sotto la pelle. Sull'F6F il timone girava su un asse storto di 10 gradi.
+func prova_cerniere_dentro_la_pelle() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		for n: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			var tipo: String = String(n.name).get_slice("_", 0)
+			if tipo not in ["Alettone", "Flap", "Equilibratore", "Timone"]:
+				continue
+			var s: MeshInstance3D = n as MeshInstance3D
+			var lungo: int = Vector3.AXIS_Y if tipo == "Timone" else Vector3.AXIS_X
+			var spesso: int = Vector3.AXIS_X if tipo == "Timone" else Vector3.AXIS_Y
+			var isole: Array[Array] = _isole(s.mesh)
+			var tutta: Array = isole.reduce(func(a: Array, b: Array) -> Array: return a + b, [])
+			for i: int in range(1, isole.size()):                    # la punta di bilanciamento dell'equilibratore del G3M è corta ma prende tutta la corda: è sua
+				var corto: bool = _lungo(isole[i], lungo) < _lungo(tutta, lungo) * 0.15
+				verifica(not corto or _lungo(isole[i], Vector3.AXIS_Z) > _lungo(tutta, Vector3.AXIS_Z) * 0.5, "%s: con %s si muove un pezzetto che non è suo, a %s" % [id, s.name, isole[i][0]])
+			if tipo == "Timone":
+				var asse: Vector3 = _posa(m, s).basis.y.normalized()
+				verifica(absf(asse.x) < 0.02, "%s: l'asse di %s pende di lato di %.0f gradi" % [id, s.name, rad_to_deg(asin(absf(asse.x)))])
+			if tipo == "Flap":
+				continue                                          # l'ala a gabbiano dell'F4U: una cerniera dritta sola non può stare tutta nella pelle
+			var vicini: Array = []
+			for isola: Array in isole:
+				vicini += isola.filter(func(p: Vector3) -> bool: return absf(p.z) < 0.05)
+			var largo: Vector2 = _da_a(vicini, spesso)
+			verifica(absf(largo.x + largo.y) * 0.5 < 0.06, "%s: la cerniera di %s passa a %.0f cm dal mezzo della pelle" % [id, s.name, absf(largo.x + largo.y) * 50.0])
+		m.free()
+
+
+func _lungo(punti: Array, asse: int) -> float:
+	var r: Vector2 = _da_a(punti, asse)
+	return r.y - r.x
+
+
+func _da_a(punti: Array, asse: int) -> Vector2:
+	var r: Vector2 = Vector2(INF, -INF)
+	for p: Vector3 in punti:
+		r = Vector2(minf(r.x, p[asse]), maxf(r.y, p[asse]))
+	return r
 
 
 ## punti sparsi su un triangolo, mai più lontani di mezzo `passo`: un'ala intera può essere fatta di pochi triangoli lunghi

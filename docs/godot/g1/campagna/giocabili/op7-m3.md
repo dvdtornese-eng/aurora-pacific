@@ -27,7 +27,7 @@
 | rullano | 2 a6m | 120, -240 | 25 | 31 | 50 | attacca giocatore |
 | decolla_1 | 2 a6m | -60, -390 | 25 | 98 | 50 | attacca giocatore |
 | decolla_2 | 2 a6m | -400, 60 | 25 | 346 | 50 | attacca giocatore |
-| avenger | 4 tbf | 9000, -1450 | 600 | 261 | 78 | rotta |
+| avenger | 4 tbf | 9150, -1475 | 600 | 261 | 78 | rotta |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 4:22 | 0 | 100% | 0 |
+| fermo | sconfitta | 4:23 | 0 | 100% | 0 |
 | scarso | vittoria | 4:24 | 1 | 50% | 1 |
 | medio | vittoria | 3:17 | 2 | 83% | 3 |
 | bravo | vittoria | 3:01 | 2 | 91% | 3 |

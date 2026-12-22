@@ -649,6 +649,8 @@ async function volo(g) {
   await tocca(g, 'vola');
   const da = Date.now();
   let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing', 280000);   // prima si prepara la missione
+  await ordine(g, { fa: 'tempi' });
+  esito.numeri.attesa = (await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi;
   esito.numeri.apertura = { menu_s: +(g.al_menu / 1000).toFixed(1), prima_missione_s: +((Date.now() - da) / 1000).toFixed(1) };
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
   s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);

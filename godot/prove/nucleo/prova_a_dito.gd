@@ -199,6 +199,20 @@ func prova_senza_danni_non_finisce_in_mare() -> void:
 		verifica(b.giocatore.vivo and b.giocatore.pos.y > 0.0, "%s: barra tutta avanti per venti secondi, e si vola ancora (%.0f m)" % [volo, b.giocatore.pos.y])
 
 
+## nella fase di prova ogni quadro si deve poter finire: chi, perduto lui, fa perdere la missione regge tre volte tanto
+func prova_chi_si_scorta_regge() -> void:
+	for x: Array in [[&"op3-g1", &"kate"], [&"op2-g2", &"kate1"], [&"op6-m2", &"attacco"], [&"op7-g2", &"parte_1"]]:
+		for prova: bool in [true, false]:
+			var dati: Dictionary = Campagna.missione(x[0]).duplicate(true)
+			dati["senza_danni"] = prova
+			var b: Battaglia = _apri(dati)
+			for a: Aereo in (b.gruppi[x[1]] as GruppoMissione).membri:
+				uguale((a.danni as Danni).sconto, Battaglia.REGGONO if prova else 1.0, "%s, %s" % x)
+			for g: GruppoMissione in b.gruppi.values():
+				if g.squadra != b.giocatore.squadra:
+					verifica((g.membri[0].danni as Danni).sconto == 1.0, "%s: i nemici restano come sono" % x[0])
+
+
 ## un posto solo per spegnerla, e chi la legge la legge davvero
 func prova_l_interruttore() -> void:
 	var m: Dictionary = {}
@@ -297,6 +311,55 @@ func prova_l_atterraggio_della_missione_non_si_toglie() -> void:
 	turbo.emergenza = true
 	_passa(b2, 1.0, turbo)
 	uguale(b2.secondo.fase, Secondo.Fase.VOLO, "col TURBO rinuncia")
+
+
+## op4-m4, 22/12: col pollice a quota di siluro non ci si sta. Ci pensa il secondo pilota; a chi gioca restano destra, sinistra e lo sgancio
+func prova_il_siluro_lo_porta_giu_lui() -> void:
+	var nemica: Dictionary = {"id": "loro", "tipo": "akagi", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 0], "rotta": 90, "nodi": 20,
+		"compito": {"tipo": "naviga", "schiva_m": 0}}
+	for x: Array in [[-300, 480, 6000, 0], [500, 1220, 7500, 0], [-200, 120, 3500, 10]]:
+		var m: Dictionary = _missione([], {"navi": [nemica], "contraerea": []})
+		m["giocatore"].merge({"tipo": "tbf", "ruolo": "silurante", "carico": "siluro_mk13", "pos": x.slice(0, 3), "rotta": x[3], "velocita": 90}, true)
+		var b: Battaglia = _apri(m)
+		var io: Aereo = b.giocatore
+		var nave: Nave = b.per_nave[&"loro"]
+		var c: ComandiVolo = _dito()
+		var tutti: Array[Evento] = []
+		var pronto_a: float = -1.0                              # da quanto lontano si può già mollare
+		while b.secondi() < 110.0 and io.carico_rimasto > 0 and io.vivo:
+			var d: float = Compiti.piano(io.pos, nave.pos)
+			var la: Vector3 = io.assetto.inverse() * (nave.pos + nave.vel * (d / 17.0) - io.pos)
+			c.rollio = clampf(la.x / maxf(absf(la.z), 1.0) * 4.0, -1.0, 1.0)
+			c.beccheggio = clampf(la.y / maxf(absf(la.z), 1.0) * 6.0, -1.0, 0.5)      # il pollice segue il segno sulla nave, che è in basso
+			var buono: bool = io.pos.y < 45.0 and io.tas < 90.0
+			if buono and pronto_a < 0.0:
+				pronto_a = d
+			c.sgancio = buono and d < 900.0
+			tutti.append_array(_passa(b, 0.1, c))
+		verifica(pronto_a > 1200.0, "da %s: pronto a lanciare a %.0f m" % [x, pronto_a])
+		c = _dito(0.0, -0.5)                                    # e tiene ancora giù
+		var alto: float = 0.0
+		for i: int in 16:
+			tutti.append_array(_passa(b, 0.5, c))
+			alto = maxf(alto, io.pos.y)
+		uguale(_quanti(tutti, Evento.Tipo.SILURO_IN_ACQUA), 1, "il siluro entra in acqua intero")
+		verifica(io.vivo and alto > 60.0, "poi si sale sopra la nave (%.0f m)" % alto)
+	# senza siluro, o con la nave amica, nessuno lo porta giù; tirando a fondo si rinuncia
+	for x: Array in [["", "giappone"], ["siluro_mk13", "usa"]]:
+		var n: Dictionary = nemica.duplicate()
+		n["parte"] = x[1]
+		var m: Dictionary = _missione([], {"navi": [n], "contraerea": []})
+		m["giocatore"].merge({"tipo": "tbf", "ruolo": "silurante", "carico": x[0], "pos": [0, 400, 3400], "rotta": 0}, true)
+		var b: Battaglia = _apri(m)
+		_passa(b, 2.0, _dito())
+		uguale(b.secondo.fase, Secondo.Fase.VOLO, "carico «%s», nave %s: resta com'è" % x)
+	var via: Dictionary = _missione([], {"navi": [nemica], "contraerea": []})
+	via["giocatore"].merge({"tipo": "tbf", "ruolo": "silurante", "carico": "siluro_mk13", "pos": [0, 400, 3400], "rotta": 0}, true)
+	var b2: Battaglia = _apri(via)
+	_passa(b2, 1.0, _dito())
+	verifica(b2.secondo.fase == Secondo.Fase.LANCIO and b2.basso_apposta(), "sta scendendo, e nessuno grida di tirare su")
+	_passa(b2, 1.0, _dito(0.0, 1.0))
+	uguale(b2.secondo.fase, Secondo.Fase.VOLO, "tirando a fondo si rinuncia")
 
 
 func prova_non_atterra_dove_non_deve() -> void:

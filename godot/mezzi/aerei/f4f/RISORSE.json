@@ -1,0 +1,20 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/grumman-f4f-wildcat-airplane-ac26b8bf6be44ba7b903ca7fbdedf7e4 «Grumman F4F Wildcat Airplane». Sedile, cruscotto e manetta da https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator»",
+   "autore": "Kohl 3D (Sketchfab: rojatsu); sedile, cruscotto e manetta: helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/componi.py, rifinisci.py e prepara_aereo.py e la ricetta f4f.json: carrello portato dentro, tettuccio chiuso, pezzi uniti in un solido, fusoliera allungata alla misura vera, alettoni tagliati, elica al diametro vero, livree dipinte, alleggerito, versione da lontano.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Livree, pannelli, stelle e numeri disegnati dallo script (strumenti/modelli/livrea.py); motore, elica e ruote dalle texture dell'originale di Sketchfab; occlusione calcolata in Blender",
+   "autore": "Kohl 3D (Sketchfab: rojatsu)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato: tinte, insegne e pannelli ridipinti",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  }
+ ]
+}

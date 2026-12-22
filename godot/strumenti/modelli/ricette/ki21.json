@@ -1129,34 +1129,10 @@
      0.51
     ]
    ],
-   "dorso": [
-    [
-     0.5,
-     0.3,
-     2.01
-    ]
-   ],
-   "ala": [
-    [
-     6.0,
-     0.1,
-     0.51
-    ]
-   ],
-   "muso": [
-    [
-     0.4,
-     0.1,
-     -4.09
-    ]
-   ],
-   "coda": [
-    [
-     0.1,
-     1.6,
-     8.91
-    ]
-   ]
+   "dorso": [[0.56, 2.45, 4.28]],
+   "ala": [[6.19, 0.59, 1.03]],
+   "muso": [[0.56, 0.61, -2.87]],
+   "coda": [[0.0, 3.67, 10.45]]
   },
   "da_rifare": [
    "È la versione IIb, con la torretta conica sul dorso, uscita nel 1942: nel dicembre 1941 volavano le I e le IIa con la lunga vetrata al suo posto.",
@@ -1168,5 +1144,6 @@
    "livrea": "Verde scuro sopra, grigio-verde sotto, fascia bianca e stemma del 14° Sentai: aereo 4318 (airmuseums.co.uk, citato dall'autore del modello). Niente coccarda sulla fusoliera fra dicembre 1941 e marzo 1942: J. Lansdale, j-aircraft.com. Lo stemma rosso già nel dicembre 1941 [DA VERIFICARE]"
   },
   "mozzo": 0.34
- }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.6, 0.6], [-0.3, 0.4], [-2.48, -2.24]], "alto": 0.235, "largo": 1.02}
 }
