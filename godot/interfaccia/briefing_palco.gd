@@ -10,7 +10,7 @@ signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (
 
 const PALCO: String = "res://personaggi/palco/palco.tscn"
 const PILOTI: Dictionary[String, StringName] = {"usa": &"pilota-usa", "giappone": &"pilota-giap"}
-const MENTO: float = 0.565   ## in piedi: da questa altezza in giù si può scrivere senza coprire il volto
+const MENTO: float = 0.59    ## in piedi: da questa altezza in giù si può scrivere senza coprire il volto né toccare il mento
 
 
 ## i trattini che dicono a che frase si è
@@ -43,6 +43,7 @@ var _dentro: VBoxContainer = VBoxContainer.new()   # testa del cartoncino + ciò
 var _testa: HBoxContainer = HBoxContainer.new()
 var _tacche: Tacche = Tacche.new()
 var _scorri: ScrollContainer = null
+var _sfumo: TextureRect = TextureRect.new()   # sotto c'è dell'altro: la riga in fondo sfuma invece di finire tagliata
 var _p: float = 1.0
 
 
@@ -74,6 +75,20 @@ func _ready() -> void:
 	_posto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_posto.add_child(_carta)
 	_posto.resized.connect(_misura_carta)
+	var sfumatura: Gradient = Gradient.new()
+	sfumatura.set_color(0, Color(TemaUI.NOTTE, 0.0))
+	sfumatura.set_color(1, Color(TemaUI.NOTTE, 0.96))
+	var tela: GradientTexture2D = GradientTexture2D.new()
+	tela.gradient = sfumatura
+	tela.width = 4
+	tela.height = 64
+	tela.fill_to = Vector2(0.0, 1.0)
+	_sfumo.name = "Sfumo"
+	_sfumo.texture = tela
+	_sfumo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sfumo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sfumo.visible = false
+	_posto.add_child(_sfumo)
 	_carta.add_child(_dentro)
 	_dentro.add_child(_testa)
 	tasto_salta.name = "Salta"
@@ -214,6 +229,10 @@ func _colonna_nuova() -> VBoxContainer:
 	for stato: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		barra.add_theme_stylebox_override(stato, presa)
 	(_scorri.get_child(0) as Control).minimum_size_changed.connect(_misura_carta)
+	barra.value_changed.connect(func(_v: float) -> void: _sfuma())
+	barra.changed.connect(_sfuma)
+	_carta.item_rect_changed.connect(_sfuma.call_deferred, CONNECT_REFERENCE_COUNTED)
+	_sfuma.call_deferred()
 	_misura_carta.call_deferred()
 	return colonna
 
@@ -227,6 +246,17 @@ func _misura_carta() -> void:
 	if _testa.visible:
 		vuole += _testa.get_combined_minimum_size().y + _dentro.get_theme_constant("separation")
 	_posa(_carta, Rect2(0.0, 0.0, _posto.size.x, minf(_posto.size.y, maxf(_alto, vuole))))
+
+
+func _sfuma() -> void:
+	if _scorri == null or not _scorri.is_inside_tree():
+		_sfumo.visible = false
+		return
+	var barra: VScrollBar = _scorri.get_v_scroll_bar()
+	_sfumo.visible = barra.max_value - barra.page - barra.value > 2.0 * _p
+	var alto: float = 30.0 * _p
+	_sfumo.size = Vector2(_scorri.size.x - barra.size.x, alto)
+	_sfumo.global_position = _scorri.global_position + Vector2(0.0, _scorri.size.y - alto)
 
 
 ## la frase che si sta dicendo, grande; compare sfumando
