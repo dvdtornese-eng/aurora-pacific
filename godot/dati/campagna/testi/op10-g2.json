@@ -3,7 +3,7 @@
  "missione": "op10-g2",
  "voci": {
   "base": {"nome": {"en": "KASANOHARA", "it": "KASANOHARA", "es": "KASANOHARA", "fr": "KASANOHARA", "de": "KASANOHARA", "ja": "基地", "pt": "KASANOHARA"}, "chi": "Il controllo della base di Kasanohara, nel Kyushu", "tono": "uomo sui cinquant'anni, legge gli ordini senza commentarli; quando deve ripetere, ripete la stessa parola", "canale": "radio lontana, a tratti si perde"},
-  "nave": {"nome": {"en": "YAMATO", "it": "YAMATO", "es": "YAMATO", "fr": "YAMATO", "de": "YAMATO", "ja": "大和", "pt": "YAMATO"}, "chi": "L'ufficiale di volo della Yamato", "tono": "uomo sui quarant'anni, cortese, quasi allegro; sa benissimo dove sta andando la nave e non ne parla", "canale": "radio di bordo, pulita"},
+  "nave": {"nome": {"en": "YAMATO", "it": "YAMATO", "es": "YAMATO", "fr": "YAMATO", "de": "YAMATO", "ja": "戦艦", "pt": "YAMATO"}, "chi": "L'ufficiale di volo della Yamato", "tono": "uomo sui quarant'anni, cortese, quasi allegro; sa benissimo dove sta andando la nave e non ne parla", "canale": "radio di bordo, pulita"},
   "due": {"nome": {"en": "TWO", "it": "DUE", "es": "DOS", "fr": "DEUX", "de": "ZWEI", "ja": "2番機", "pt": "DOIS"}, "chi": "Il Due, sull'ala del giocatore", "tono": "uomo sui venticinque anni, pratico, frasi corte; si arrabbia solo una volta, quando chiede delle navi", "canale": "radio d'aereo, molti disturbi"},
   "io": {"chi": "Chi vola: guida la coppia", "tono": "uomo sui ventisei anni, pensa a voce bassa; mai eroico", "canale": "nessuna radio e nessun filtro: voce vicinissima, con il motore attutito dietro"}
  },
