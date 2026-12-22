@@ -100,6 +100,21 @@ func prova_ogni_aereo_col_modello_sa_andare_in_pezzi() -> void:
 			"%s: manca la ricetta in strumenti/effetti/frantuma.gd" % id)
 
 
+## un aereo che nessuno ha tagliato (un modello nuovo, o uno rotto) non va in pezzi: la partita però si chiude e ricomincia lo stesso.
+## Prima il suo «niente» restava fra i tipi, e chiudere la missione dava un errore (op5-m2 col C-47, 22/12)
+func prova_chi_non_e_tagliato_non_ferma_la_partita_nuova() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaAereo = _aereo(1) as VistaAereo
+	var intero: SchedaMezzo = SchedaMezzo.new()
+	intero.id = &"mai_tagliato"
+	v.scheda = intero
+	verifica(e.rottami.tipo_di(v) == null, "nessuna maglia tagliata: nessun tipo")
+	verifica(e.rottami._tipi.values().all(func(t: Rottami.Tipo) -> bool: return t != null), "fra i tipi non resta un posto vuoto")
+	e.svuota()
+	e.rottami.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+	uguale(e.rottami.vivi(), 0, "partita nuova, senza errori")
+
+
 func prova_quali_pezzi_se_ne_vanno() -> void:
 	uguale(Effetti.pezzi_di(&"ala_sx", Vector3(-4.5, 0.0, 0.0), 12.0), PackedStringArray(["ala_sx", "punta_sx", "alettone_sx"]), "mezza ala")
 	uguale(Effetti.pezzi_di(&"ala_dx", Vector3(2.0, 0.0, 0.0), 12.0), PackedStringArray(["ala_dx", "punta_dx", "alettone_dx", "radice_dx", "motore_dx"]), "tutta l'ala, dalla radice; nei bimotori col motore")
