@@ -24,7 +24,7 @@ tocca ancora «Vola», vola. Diventa rossa se c'è un errore nella console, una 
 | Da scaricare | 65 MB per il menu, 90-94 con la prima missione (prima 153) | uguale |
 | Apertura fino al menu | 13-17 s (prima 43-51) | 37-39 s (80 la mattina) |
 | Memoria | WebAssembly 227-328 MB, texture 66-145 MB | WebAssembly 190-228 MB, texture 108-112 MB |
-| Shader nati in volo | 0; due volte 6 su iPhone in piedi, causa **da trovare** | non ancora misurato |
+| Shader nati in volo | 0; due volte 5-6 su iPhone in piedi, le scie di fumo (le segue l’interfaccia) | non ancora misurato |
 | Triangoli | Midway 21-74 mila, Pearl Harbor 88-230 mila (la mattina fino a un milione: ombre e doppio passaggio) | Midway 74 mila |
 
 I tempi per fotogramma di queste macchine non valgono: iPhone e iPad veri sono ancora **da provare**.
