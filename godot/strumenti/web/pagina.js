@@ -189,7 +189,7 @@
 				}
 				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
 				// se lo spazio sul dispositivo è finito si gioca lo stesso: la prossima volta si riscarica
-				if (d) d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => {});
+				if (d) d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
 				return dati.buffer;
 			} catch (e) {
 				if (e instanceof SenzaAccesso || giro >= TENTATIVI) throw e;

@@ -68,8 +68,9 @@ const servitore = http.createServer((rq, rs) => {
 await new Promise((r) => servitore.listen(0, '127.0.0.1', r));
 const URL_GIOCO = `http://127.0.0.1:${servitore.address().port}/gioco/`;
 
-const naviga = await playwright[MOTORE].launch();
-const nuovo = (altro = {}) => naviga.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 3, locale: 'it-IT', ...altro });
+// un profilo vero su disco, non una finestra anonima: Safari in anonimo non tiene niente tra una pagina e l'altra
+let quanti = 0;
+const nuovo = (altro = {}) => playwright[MOTORE].launchPersistentContext(path.join(LAVORO, `profilo-${quanti++}`), { viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 3, locale: 'it-IT', ...altro });
 const sha = (b) => b.length + ':' + crypto.createHash('sha256').update(b).digest('hex');
 const interi = (p) => p.evaluate(() => window.__arrivati);
 
@@ -77,7 +78,7 @@ try {
   const contesto = await nuovo();
   const p = await contesto.newPage();
   const diario = [];
-  p.on('console', (m) => { if (m.type() === 'error') diario.push(m.text()); });
+  p.on('console', (m) => { if (m.type() === 'error') diario.push(m.text()); if (/non tenuto/.test(m.text())) console.log('      ' + m.text()); });
   p.on('pageerror', (e) => diario.push(e.message));
   guastaLinea = true;
   await p.goto(URL_GIOCO);
@@ -102,12 +103,14 @@ try {
   prova('un pacchetto che non esiste dà -1', await p.evaluate(() => { window.auroraPagina.chiediPacchetto('niente'); return window.auroraPagina.statoPacchetto('niente'); }) === -1);
 
   guastaLinea = false;
-  await p.waitForTimeout(500);
+  const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
+  for (let i = 0; i < 40 && await tenuti() < rotti.size; i++) await p.waitForTimeout(250);   // scrive sul disco mentre si gioca
+  const scritti = await tenuti();
   chiesti = [];
   await p.reload();
   await p.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   a = await interi(p);
-  prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${chiesti.length} pezzi richiesti`);
+  prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${scritti} pezzi tenuti, ${chiesti.length} richiesti di nuovo`);
 
   // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire
   await p.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
@@ -126,7 +129,6 @@ try {
 } catch (e) {
   prova('la prova è arrivata in fondo', false, e.message.split('\n')[0]);
 }
-await naviga.close();
 servitore.close();
 fs.rmSync(LAVORO, { recursive: true, force: true });
 console.log(guai ? `PAGINA: FAIL (${guai})` : 'PAGINA: PASS');
