@@ -63,7 +63,10 @@ const config = {
   file, pacchetti,
 };
 for (const f of fs.readdirSync(DA)) if (/\.worklet\.js$/.test(f)) fs.copyFileSync(path.join(DA, f), path.join(IN, f));
-fs.copyFileSync(path.join(DA, 'index.js'), path.join(IN, 'motore.js'));
+// il motore tiene i file aperti in memoria: gli si cede il blocco scaricato invece di fargliene fare una copia (200 MB in meno all'avvio)
+const js = fs.readFileSync(path.join(DA, 'index.js'), 'utf8'), copia = 'FS.writeFile(path,new Uint8Array(buffer))';
+if (!js.includes(copia)) { console.error('index.js di Godot è cambiato: non trovo copy_to_fs'); process.exit(1); }
+fs.writeFileSync(path.join(IN, 'motore.js'), js.replace(copia, 'FS.writeFile(path,new Uint8Array(buffer),{canOwn:true})'));
 for (const f of ['pagina.js', 'pagina.css', 'app.webmanifest', 'icona.png']) fs.copyFileSync(path.join(QUI, f), path.join(IN, f));
 let html = fs.readFileSync(path.join(QUI, 'pagina.html'), 'utf8');
 const metti = (vecchio, nuovo) => { if (!html.includes(vecchio)) throw new Error('pagina.html: manca ' + vecchio); html = html.replace(vecchio, () => nuovo); };

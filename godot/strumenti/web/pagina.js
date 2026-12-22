@@ -226,13 +226,27 @@
 
 	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': tipo } });
 
+	/** un file aperto in un blocco solo della misura giusta: su iPhone il momento più pesante è l'apertura, e ogni copia in più conta doppio */
+	async function intero(f) {
+		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream('gzip')).getReader();
+		let n = 0;
+		for (;;) {
+			const { done, value } = await lettore.read();
+			if (done) break;
+			if (n + value.length > f.byte) throw new Error('più lungo del previsto');
+			dati.set(value, n);
+			n += value.length;
+		}
+		if (n !== f.byte) throw new Error('pesa ' + n + ', attesi ' + f.byte);
+		return dati.buffer;
+	}
+
 	/** un pacchetto in più mentre il gioco va: si scarica, si apre e si mette dove Godot lo può montare */
 	function chiediPacchetto(nome) {
 		const f = config.pacchetti && config.pacchetti[nome];
 		if (!f || statoPacchetti[nome] === 0 || statoPacchetti[nome] === 2) return;
 		statoPacchetti[nome] = 0;
-		aperto(f, 'application/octet-stream').arrayBuffer().then((dati) => {
-			if (dati.byteLength !== f.byte) throw new Error('pesa ' + dati.byteLength + ', attesi ' + f.byte);
+		intero(f).then((dati) => {
 			motore.copyToFS(window.auroraPagina.viaPacchetto(nome), dati);
 			statoPacchetti[nome] = 2;
 		}).catch((e) => {
@@ -241,7 +255,7 @@
 		});
 	}
 
-	// Godot chiede motore e pacchetto con fetch(): gli si dà il flusso già ricomposto e aperto
+	// Godot chiede il motore con fetch(): gli si dà il flusso già ricomposto e aperto, e lo compila mentre arriva
 	window.fetch = (che, opzioni) => {
 		const nome = typeof che === 'string' ? che.split('?')[0].split('/').pop() : '';
 		const f = Object.prototype.hasOwnProperty.call(config.file, nome) ? config.file[nome] : null;
@@ -295,11 +309,15 @@
 	motore = new Engine({
 		...config.godot,
 		canvas: tela,
-		args: argomenti.length ? ['--', ...argomenti] : [],
 		onExit: () => window.auroraPagina.esci(),
 	});
 	avanza();
-	motore.startGame({}).then(() => {
+	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
+	const gioco = config.godot.mainPack;
+	Promise.all([
+		motore.init(config.godot.executable),
+		intero(config.file[gioco]).then((dati) => motore.preloadFile(dati, gioco)),
+	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;
 		attesa.remove();
 		tela.focus();

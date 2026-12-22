@@ -32,13 +32,15 @@ class Engine {
 	static getMissingFeatures() { return []; }
 	constructor(c) { this.c = c; window.__config = c; window.__fs = {}; }
 	copyToFS(via, dati) { window.__fs[via] = dati; }
-	async startGame() {
-		const lungo = async (f) => { const b = await (await fetch(f)).arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b);
-			return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); };
-		const [m, g] = await Promise.all([lungo(this.c.executable + '.wasm'), lungo(this.c.mainPack)]);
-		window.__arrivati = { 'index.wasm': m, 'index.pck': g };
+	async conta(b) { const h = await crypto.subtle.digest('SHA-256', b); return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+	async init(exe) { this.m = await this.conta(await (await fetch(exe + '.wasm')).arrayBuffer()); }
+	async preloadFile(dati, via) { this.via = via; this.g = await this.conta(dati); }
+	async start(c) {
+		window.__argomenti = c.args;
+		window.__arrivati = { 'index.wasm': this.m, [this.via]: this.g };
 		new AudioContext();
 	}
+	copiaVera(path, buffer) { FS.writeFile(path,new Uint8Array(buffer)); }
 }`);
 execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO, '--versione', 'prova'], { stdio: 'inherit' });
 
@@ -85,6 +87,7 @@ try {
   await p.waitForFunction(() => window.__arrivati, null, { timeout: 40000 });
   let a = await interi(p);
   prova('motore e gioco arrivano interi anche se la linea cade', a['index.wasm'] === sha(dati['index.wasm']) && a['index.pck'] === sha(dati['index.pck']));
+  prova('il gioco parte dal suo file', (await p.evaluate(() => window.__argomenti)).join(' ') === '--main-pack index.pck');
   prova('la schermata di attesa se ne va', await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false));
   const sopra = await p.evaluate(() => document.elementFromPoint(100, 60).id);
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
