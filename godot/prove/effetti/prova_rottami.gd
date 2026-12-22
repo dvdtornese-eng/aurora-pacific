@@ -146,6 +146,7 @@ func prova_ogni_pezzo_perso_parte_da_un_posto_vero() -> void:
 			verifica(e.rottami.dove(prima, 0, Mondo.tempo + 1.0).distance_to(v.mezzo.pos) < 200.0, "%s, %s: dopo un secondo è lì vicino" % [tipo, perso[0]])
 			_viste.erase(id)
 			v.queue_free()
+		e.danni.svuota()          # i posti dei feriti sono 64: in battaglia li libera chi cade, qui nessuno
 
 
 func prova_chi_perde_l_ala_resta_senza() -> void:

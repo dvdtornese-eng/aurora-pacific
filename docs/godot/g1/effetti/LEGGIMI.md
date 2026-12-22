@@ -132,7 +132,7 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 
 Visti nei fotogrammi del video (22/12, sera):
 - **La palla di fuoco spenta** restava una zolla nera coi bordi netti per un secondo, soprattutto controsole sul mare. Ora sfuma già mentre si spegne
-  (`sparisce` 0,35) e il posto lo prende il fumo morbido, acceso da sotto (`sotto`, `cala`). Foto: `scoppio-in-mare`, che si giudica col colore «poco nero».
+  (`sparisce` 0,36) e il posto lo prende il fumo morbido, acceso da sotto (`sotto`, `cala`). Foto: `scoppio-in-mare`, che si giudica col colore «poco nero».
 - **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
   lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
 
