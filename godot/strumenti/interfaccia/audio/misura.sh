@@ -26,6 +26,8 @@ if [ "${2:-}" = "--rompi" ]; then
 	male=0
 	# guasto | scenario | misura
 	while read -r guasto s m; do
+		if [ "$m" = voce ]; then registra ascolto_muta ascolto muta_voce </dev/null; fi
+		if [ "$m" = picchiata ]; then registra picchiata_lineare picchiata lineare </dev/null; fi
 		registra "$s" "$s" "$guasto" </dev/null
 		echo "guasto «$guasto»:"
 		if python3 -I "$QUI/analizza.py" "$E" --solo "$m" </dev/null; then echo "  >>> la misura NON se n'è accorta"; male=1; fi
@@ -35,10 +37,14 @@ abbassa radio radio
 suono doppler doppler
 suono ritardo ritardo
 cadenza cadenza cadenza
+voce_bassa ascolto voce
+comprimi picchiata picchiata
 GUASTI
 	[ $male = 0 ] && echo "OK: ogni guasto è stato visto" || echo "PROBLEMA: vedi sopra"
 	exit $male
 fi
 
-for s in demo caos doppler radio ritardo cadenza; do registra "$s" "$s"; done
+for s in demo caos doppler radio ritardo cadenza ascolto picchiata; do registra "$s" "$s"; done
+registra ascolto_muta ascolto muta_voce     # la scena di confronto senza la voce: ciò che resta è il mondo
+registra picchiata_lineare picchiata lineare   # la picchiata senza saturazione né limitatore
 python3 -I "$QUI/analizza.py" "$E" ${2:+"$2"}

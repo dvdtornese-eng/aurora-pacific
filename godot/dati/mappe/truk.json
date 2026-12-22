@@ -1,0 +1,343 @@
+{
+ "id": "truk",
+ "nome": "Laguna di Truk, febbraio 1944",
+ "tipo": "alta",
+ "rettangolo": [
+  -46080.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 500.0,
+ "file": "truk.bin",
+ "origine": {
+  "lat": 7.42,
+  "lon": 151.78
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS e, al largo, ETOPO1 della NOAA, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "eten",
+   "tipo": "cemento",
+   "centro": [
+    11640.0,
+    7020.0
+   ],
+   "direzione": [
+    0.77162,
+    -0.63608
+   ],
+   "lunghezza": 1050.0,
+   "larghezza": 82.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "moen_1",
+   "tipo": "cemento",
+   "centro": [
+    7025.0,
+    -4565.0
+   ],
+   "direzione": [
+    0.71934,
+    -0.69466
+   ],
+   "lunghezza": 1200.0,
+   "larghezza": 80.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "moen_2",
+   "tipo": "corallo",
+   "centro": [
+    7120.0,
+    395.0
+   ],
+   "direzione": [
+    0.37461,
+    0.92718
+   ],
+   "lunghezza": 1000.0,
+   "larghezza": 75.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "param",
+   "tipo": "corallo",
+   "centro": [
+    1130.0,
+    6930.0
+   ],
+   "direzione": [
+    0.88295,
+    -0.46947
+   ],
+   "lunghezza": 1190.0,
+   "larghezza": 100.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "idroscalo_dublon",
+   "tipo": "cemento",
+   "centro": [
+    10950.0,
+    6120.0
+   ],
+   "direzione": [
+    0.99939,
+    -0.0349
+   ],
+   "lunghezza": 420.0,
+   "larghezza": 90.0,
+   "quota": 2.5
+  },
+  {
+   "nome": "idroscalo_moen",
+   "tipo": "cemento",
+   "centro": [
+    6830.0,
+    -480.0
+   ],
+   "direzione": [
+    0.08716,
+    0.99619
+   ],
+   "lunghezza": 260.0,
+   "larghezza": 80.0,
+   "quota": 2.5
+  }
+ ],
+ "punti": {
+  "eten": [
+   11640.0,
+   3.0,
+   7020.0
+  ],
+  "moen_1": [
+   7025.0,
+   3.0,
+   -4565.0
+  ],
+  "moen_2": [
+   7120.0,
+   3.0,
+   395.0
+  ],
+  "param": [
+   1130.0,
+   3.0,
+   6930.0
+  ],
+  "moen": [
+   8900.0,
+   227.9,
+   -2300.0
+  ],
+  "dublon": [
+   10500.0,
+   91.8,
+   5700.0
+  ],
+  "fefan": [
+   6900.0,
+   205.0,
+   7600.0
+  ],
+  "uman": [
+   11000.0,
+   188.9,
+   13400.0
+  ],
+  "udot": [
+   -7700.0,
+   7.0,
+   4600.0
+  ],
+  "tol": [
+   -18000.0,
+   148.4,
+   9400.0
+  ],
+  "rada_eten": [
+   13400.0,
+   0.0,
+   7700.0
+  ],
+  "rada_combinata": [
+   3300.0,
+   0.0,
+   1700.0
+  ],
+  "rada_moen": [
+   4300.0,
+   0.0,
+   -2300.0
+  ],
+  "passo_nord": [
+   -4600.0,
+   0.0,
+   -29900.0
+  ],
+  "passo_nordest": [
+   22200.0,
+   0.0,
+   -8800.0
+  ],
+  "passo_salat": [
+   27100.0,
+   0.0,
+   13600.0
+  ],
+  "passo_otta": [
+   14600.0,
+   0.0,
+   31300.0
+  ],
+  "passo_sud": [
+   1100.0,
+   0.0,
+   21100.0
+  ],
+  "passo_piaanu": [
+   -37600.0,
+   0.0,
+   700.0
+  ]
+ },
+ "strade": {
+  "dublon": [
+   [
+    9500,
+    5000
+   ],
+   [
+    9600,
+    5750
+   ],
+   [
+    10300,
+    6060
+   ],
+   [
+    11000,
+    6000
+   ],
+   [
+    11500,
+    5400
+   ],
+   [
+    12500,
+    5250
+   ],
+   [
+    13200,
+    4700
+   ]
+  ],
+  "dublon_nord": [
+   [
+    9500,
+    5000
+   ],
+   [
+    9450,
+    4100
+   ],
+   [
+    10000,
+    3600
+   ],
+   [
+    10900,
+    3500
+   ],
+   [
+    12200,
+    3560
+   ]
+  ],
+  "moen": [
+   [
+    7550,
+    -4900
+   ],
+   [
+    6950,
+    -3600
+   ],
+   [
+    6900,
+    -2200
+   ],
+   [
+    6950,
+    -900
+   ],
+   [
+    7150,
+    300
+   ],
+   [
+    8100,
+    250
+   ],
+   [
+    9000,
+    -500
+   ],
+   [
+    9700,
+    -1350
+   ],
+   [
+    11200,
+    -2700
+   ]
+  ],
+  "eten": [
+   [
+    11330,
+    7430
+   ],
+   [
+    11620,
+    7270
+   ],
+   [
+    11980,
+    6930
+   ],
+   [
+    12080,
+    6760
+   ]
+  ],
+  "param": [
+   [
+    620,
+    7050
+   ],
+   [
+    1050,
+    6780
+   ],
+   [
+    1600,
+    6500
+   ]
+  ]
+ },
+ "da_verificare": [
+  "linea della barriera fra un isolotto e l'altro e larghezza dei passaggi",
+  "verso e posto esatto di Moen 2 e Param",
+  "strade, abitato di Dublon e idroscali",
+  "l'atollo di Kuop, a sud, non c'è"
+ ]
+}

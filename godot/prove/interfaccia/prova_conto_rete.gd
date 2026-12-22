@@ -44,7 +44,7 @@ func _dispositivo(d: String = "") -> ServizioTornil:
 	s.attesa_s = 0.05
 	s.riprova_s = 0.25
 	s.riguarda_s = 0.0
-	s.chiamate.scadenza_s = 0.6
+	s.chiamate.scadenza_s = 5.0          # il sito finto gira in questo stesso processo: con la macchina carica risponde anche dopo un secondo
 	servizi.append(s)
 	return s
 
@@ -204,6 +204,7 @@ func prova_il_sito_non_risponde_e_il_gioco_va_avanti() -> void:
 	var a: ServizioTornil = _dispositivo()
 	await a.accedi("anna", segreta)
 	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	a.chiamate.scadenza_s = 0.6
 	sito.muto = true
 	var t0: int = Time.get_ticks_msec()
 	Comune.vola(a, "op3-m1")
@@ -264,6 +265,7 @@ func prova_uscire_mentre_si_aspetta() -> void:
 	var a: ServizioTornil = _dispositivo()
 	await a.accedi("anna", segreta)
 	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	a.chiamate.scadenza_s = 0.6
 	sito.muto = true
 	a.sincronizza()
 	a.esci()

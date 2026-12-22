@@ -22,6 +22,7 @@ var aiuti: int = 0
 var a_tocco: bool = false
 var secondi: float = 0.0
 var _voce: AudioStreamPlayer
+var _tela: SubViewport
 
 
 func _ready() -> void:
@@ -40,6 +41,19 @@ func _ready() -> void:
 	_voce.play()
 	_tasto("Fuoco", Rect2(300, 200, 90, 90))
 	_scritta("Quota", "1200 m", Rect2(300, 80, 200, 40))
+	# una tela con 60 disegni che non si uniscono: il progetto sano la fa una volta sola, il guasto la rifà a ogni fotogramma
+	_tela = SubViewport.new()
+	_tela.size = Vector2i(120, 8)
+	_tela.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(_tela)
+	for i: int in 60:
+		var q: ColorRect = ColorRect.new()
+		var m: CanvasItemMaterial = CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD if i % 2 == 0 else CanvasItemMaterial.BLEND_MODE_MIX
+		q.material = m
+		q.position = Vector2(i * 2, 0)
+		q.size = Vector2(2, 8)
+		_tela.add_child(q)
 ${guasto ? `	_tasto("Piccolo", Rect2(420, 200, 20, 20))
 	_tasto("Sopra", Rect2(340, 240, 90, 90))
 	_tasto("Tacca", Rect2(5, 100, 60, 60))
@@ -53,7 +67,7 @@ func _process(delta: float) -> void:
 	secondi += delta
 	# il disegno pesa sempre, gli script solo nel progetto guasto: la misura deve distinguerli
 	OS.delay_usec(${guasto ? 25000 : 100})
-
+${guasto ? '	_tela.render_target_update_mode = SubViewport.UPDATE_ONCE\n' : ''}
 
 func _tasto(nome: String, r: Rect2) -> void:
 	var b: Button = Button.new()
@@ -110,6 +124,9 @@ controllo(sano.r.stato === 0 && sano.rapporto?.finito, 'progetto sano: verde', s
 controllo(svelto.r.stato === 0, 'schermo veloce: l\'attesa dura lo stesso tempo', svelto.r.testo.slice(-600));
 controllo(sano.foto('apertura') && sano.foto('tocco'), 'progetto sano: le foto ci sono');
 controllo(sano.rapporto?.tappe[0].audio_db > -20, 'progetto sano: il suono si sente', sano.rapporto?.tappe[0].audio_db);
+const schermo = (g) => Math.max(...(g.rapporto?.tappe || []).map((t) => t.chiamate_schermo));
+controllo(schermo(sano) > 0 && schermo(sano) < 60, 'tela disegnata una volta sola: non conta a ogni fotogramma', schermo(sano));
+controllo(schermo(guasto) >= 60, 'tela ridisegnata a ogni fotogramma → contata', schermo(guasto));
 controllo(fitto.rapporto?.finito && !fitto.rapporto.errori.length && String(fitto.rapporto.dispositivo.finestra) === '1688,780' && String(fitto.rapporto.dispositivo.area_sicura) === '118,0,1452,738',
   'schermo Retina: finestra e tacca raddoppiano, e i controlli restano verdi', `${JSON.stringify(fitto.rapporto?.dispositivo)} ${JSON.stringify(fitto.rapporto?.errori)}`);
 const vie = path.join(path.dirname(USCITE), `serie-${nomi[3]}-iphone-lato.json`);

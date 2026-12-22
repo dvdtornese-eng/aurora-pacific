@@ -1061,7 +1061,7 @@ def main():
     scatola = [[round(v, 3) for v in G(Vector((minimo[0], massimo[1], minimo[2])))], [round(v, 3) for v in G(Vector((massimo[0], minimo[1], massimo[2])))]]
     scheda = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1),
         'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola, 'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'},
-        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(p.vertices) - 2 for b in finali for p in b.data.polygons), 'lontano': sum(len(p.vertices) - 2 for p in lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
+        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(p.vertices) - 2 for b in finali for p in b.data.polygons), 'lontano': sum(len(p.vertices) - 2 for p in lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1), **({'eliche_opposte': True} if e.get('opposte') else {})}
     scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
     testi = [t for t in r.get('livrea', {}).get('insegne', []) if t['forma'] == 'testo']
     if testi:                                                                 # la prova controlla che si leggano dritte da tutte e due le parti

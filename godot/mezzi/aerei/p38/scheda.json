@@ -156,6 +156,7 @@
  },
  "texture_px": 4096,
  "elica_verso": 1,
+ "eliche_opposte": true,
  "scritte": [
   {
    "testo": "K",

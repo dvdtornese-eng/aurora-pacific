@@ -151,9 +151,10 @@ func _elenco(l: float, vento: Vector2) -> void:
 		var p: Vector2 = cuore + (lungo * avanti + lungo.orthogonal() * fianco) * largo
 		var caso := RandomNumberGenerator.new()
 		caso.seed = seme
-		var raggio: float = lerpf(550.0, 1100.0, taglia * taglia * taglia)
+		# le medie non sono tutte uguali: quasi tutte piccine, qualcuna quasi quanto una grande
+		var raggio: float = lerpf(520.0, 1200.0, taglia * taglia * taglia)
 		if _cumulo(p, raggio, MEDIOCRIS, caso):
-			_attorno(p, raggio, 1 + caso.randi() % 3, vento, caso)
+			_attorno(p, raggio, 2 + caso.randi() % 5, vento, caso)
 	copertura = float(_quanti_coperti) / (LATO * LATO)
 
 
@@ -179,10 +180,10 @@ func _le_grandi(r: RandomNumberGenerator, fasi: PackedFloat32Array, soglia: floa
 			continue
 		var caso := RandomNumberGenerator.new()
 		caso.seed = seme
-		var raggio: float = lerpf(1050.0, 1450.0, taglia)
+		var raggio: float = lerpf(1100.0, 1550.0, taglia)
 		if _cumulo(p, raggio, CONGESTO if caso.randf() < TORREGGIANTI else MEDIOCRIS, caso):
 			messe.append(p)
-			_attorno(p, raggio, 6 + caso.randi() % 6, vento, caso)
+			_attorno(p, raggio, 6 + caso.randi() % 7, vento, caso)
 	return messe
 
 
@@ -190,9 +191,9 @@ func _le_grandi(r: RandomNumberGenerator, fasi: PackedFloat32Array, soglia: floa
 func _attorno(p: Vector2, raggio: float, quante: int, vento: Vector2, caso: RandomNumberGenerator) -> void:
 	var lungo: Vector2 = vento.normalized()
 	for k: int in quante:
-		var avanti: float = raggio * caso.randf_range(0.6, 1.6) * (1.0 if caso.randf() < 0.5 else -1.0)
-		var fianco: float = raggio * caso.randf_range(-0.8, 0.8)
-		_cumulo(p + lungo * avanti + lungo.orthogonal() * fianco, lerpf(260.0, 440.0, caso.randf() * caso.randf()), HUMILIS, caso)
+		var avanti: float = raggio * caso.randf_range(0.7, 2.4) * (1.0 if caso.randf() < 0.5 else -1.0)
+		var fianco: float = raggio * caso.randf_range(-1.0, 1.0)
+		_cumulo(p + lungo * avanti + lungo.orthogonal() * fianco, lerpf(230.0, 500.0, caso.randf() * caso.randf()), HUMILIS, caso)
 
 
 func _cumulo(p: Vector2, raggio: float, quali: Vector2i, caso: RandomNumberGenerator) -> bool:

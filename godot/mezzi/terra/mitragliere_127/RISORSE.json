@@ -2,15 +2,15 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Mossy Battery», fatto con Meshy sull'account di Davide l'1/4/2026; originale di 57 mila triangoli, 16 MB, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
+   "origine": "«Mossy Battery», creato con Meshy, file del Mac di Davide dell'1/4/2026; originale di 57 mila triangoli, 16 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): arma riportata alla misura giusta rispetto alla piazzola, muschio coperto da sabbia corallina, riduzione, copia da lontano, rovina."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
+   "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy"
   }
  ]

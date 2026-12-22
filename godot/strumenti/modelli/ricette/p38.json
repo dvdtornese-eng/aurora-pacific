@@ -236,6 +236,7 @@
   }
  },
  "elica": {
+  "opposte": true,
   "centro": [
    2.383,
    0,

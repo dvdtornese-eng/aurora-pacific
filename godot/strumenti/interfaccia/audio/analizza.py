@@ -1,12 +1,15 @@
 # Misure sui WAV registrati da misura.sh.  uso: python3 -I analizza.py cartella_esiti [ascolto.mp3]
-#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza
+#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza|voce|picchiata|telefono
+import glob
 import json
+import os
 import re
 import subprocess
 import sys
 
 import numpy as np
 
+GIOCO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
 DIR = sys.argv[1]
 SR = 48000
 C = 343.0
@@ -17,6 +20,23 @@ def carica(nome):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{DIR}/{nome}.wav', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                        capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).astype(np.float64)
+
+
+def leggi(via, filtri=''):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', via, *(['-af', filtri] if filtri else []), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
+                       capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).astype(np.float64)
+
+
+def esito(nome):
+    return json.loads(re.search(r'ESITO (\{.*\})', open(f'{DIR}/{nome}.log', encoding='utf-8').read()).group(1))
+
+
+def potenza(y, da=300, a=3400):
+    """potenza media nella banda (Hz)"""
+    s = np.abs(np.fft.rfft(y)) ** 2
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return 2 * s[(f >= da) & (f < a)].sum() / len(y) ** 2
 
 
 def tratto(x, da, a):
@@ -127,25 +147,85 @@ def cadenza():
             f'raffica .50: {len(ist)} colpi in 2 s (25 attesi), intervallo mediano {np.median(d):.1f} ms (80), min {d.min():.0f}, max {d.max():.0f}')
 
 
+def voce():
+    """la voce alla radio contro il mondo (già abbassato): la stessa scena registrata con la voce zittita"""
+    x, m = carica('ascolto'), carica('ascolto_muta')
+    rapporti = []
+    for da, a in esito('ascolto')['voce']:
+        tutto, mondo = potenza(tratto(x, da + 0.1, a)), potenza(tratto(m, da + 0.1, a))
+        rapporti.append(10 * np.log10(max(tutto - mondo, 1e-12) / (mondo + 1e-12)))
+    giudica(len(rapporti) >= 3 and min(rapporti) >= 6,
+            'voce sopra il mondo fra 300 e 3400 Hz, battuta per battuta: ' + ', '.join(f'{r:.1f}' for r in rapporti) + ' dB (almeno 6)')
+
+
+def picchiata():
+    """le battute della picchiata di op3-m3 crescono nei file. La stessa scena registrata senza saturazione né
+    limitatore dice quanto il canale schiaccia: il guadagno sui pezzi forti contro quello sui pezzi medi"""
+    x, libero = carica('picchiata'), carica('picchiata_lineare')
+    finestre = esito('picchiata')['voce']
+    if len(finestre) != 14:
+        giudica(False, f'picchiata: {len(finestre)} battute sentite invece di 14')
+        return
+    # le due registrazioni possono essere sfasate di qualche campione: si allineano sulla prima battuta
+    a, b = tratto(x, *finestre[0]), tratto(libero, finestre[0][0] - 0.1, finestre[0][1] + 0.1)
+    n = 1 << 18
+    sfaso = int(np.argmax(np.fft.irfft(np.fft.rfft(b, n) * np.conj(np.fft.rfft(a, n)), n)[:int(0.2 * SR)])) - int(0.1 * SR)
+    libero = np.roll(libero, -sfaso)
+    nomi = ['diecimila', 'ottomila', 'seimila', 'quattromila', 'sgancia_ora', 'tira_su', 'fuori']
+    h = SR // 20
+    for canale, sue in (('interfono', finestre[:7]), ('radio', finestre[7:])):
+        senza, con, righe = [], [], []
+        for da, a in sue:
+            y, z = tratto(x, da, a), tratto(libero, da, a)
+            righe.append((10 * np.log10(potenza(z)), 10 * np.log10(potenza(y))))
+            for i in range(0, min(len(y), len(z)) - h, h):
+                senza.append(potenza(z[i:i + h]))
+                con.append(potenza(y[i:i + h]))
+        livello = 10 * np.log10(np.array(senza) + 1e-12)
+        guadagno = 10 * np.log10(np.array(con) + 1e-12) - livello
+        voce_ = livello > livello.max() - 30
+        alti = livello >= np.quantile(livello[voce_], 0.9)
+        medi = voce_ & (livello >= np.quantile(livello[voce_], 0.3)) & (livello <= np.quantile(livello[voce_], 0.6))
+        schiaccia = np.median(guadagno[medi]) - np.median(guadagno[alti])
+        print(f'         {canale}: battuta / senza il canale / col canale (dB, 300-3400 Hz): '
+              + ', '.join(f'{n} {i:.1f}/{o:.1f}' for n, (i, o) in zip(nomi, righe)))
+        sale, sale_libera = righe[5][1] - righe[0][1], righe[5][0] - righe[0][0]
+        giudica(schiaccia <= 2.0 and sale >= sale_libera - 2.0,
+                f'picchiata, {canale}: i pezzi forti compressi di {schiaccia:.1f} dB (max 2); da «diecimila» a «tira su» '
+                f'il crescendo è di {sale:+.1f} dB ({sale_libera:+.1f} senza canale)')
+
+
+def telefono():
+    """l'altoparlante di un iPhone rende poco sotto i 200 Hz: motori e armi devono avere corpo anche sopra"""
+    peggio = []
+    for via in sorted(glob.glob(f'{GIOCO}/audio/suoni/motore_*.ogg') + glob.glob(f'{GIOCO}/audio/suoni/mg*.ogg')
+                      + glob.glob(f'{GIOCO}/audio/suoni/cannone*.ogg')):
+        tutto, alto = leggi(via), leggi(via, 'highpass=f=200,highpass=f=200')
+        peggio.append((10 * np.log10(np.mean(alto ** 2) / np.mean(tutto ** 2)), os.path.basename(via)[:-4]))
+    peggio.sort()
+    giudica(len(peggio) > 30 and peggio[0][0] > -9, f'telefono: tolto tutto sotto i 200 Hz, il più penalizzato dei {len(peggio)} suoni '
+            f'di motori e armi perde {-peggio[0][0]:.1f} dB ({peggio[0][1]}; max 9); poi ' +
+            ', '.join(f'{n} {-v:.1f}' for v, n in peggio[1:4]))
+
+
 if len(sys.argv) > 3 and sys.argv[2] == '--solo':
     volume(True) if sys.argv[3] == 'volume' else globals()[sys.argv[3]]()
     sys.exit(1 if rossi else 0)
 
-for prova in (volume, doppler, radio, ritardo, cadenza):
+for prova in (volume, doppler, radio, ritardo, cadenza, voce, picchiata, telefono):
     prova()
 
 if len(sys.argv) > 2:
     mp3 = sys.argv[2]
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{DIR}/demo.wav', '-c:a', 'libmp3lame', '-b:a', '160k', mp3], check=True)
-    esito = json.loads(re.search(r'ESITO (\{.*\})', open(f'{DIR}/demo.log', encoding='utf-8').read()).group(1))
     with open(re.sub(r'\.mp3$', '', mp3) + '.txt', 'w', encoding='utf-8') as f:
         f.write('Aurora Pacific 3D: ascolto del modulo audio (registrato dal motore di gioco, partita a copione).\n'
                 'Nessuno lo ha ascoltato: è controllato solo con le misure.\n\n')
-        for quando, che in esito['minutaggi']:
+        for quando, che in esito('demo')['minutaggi']:
             f.write(f'{int(quando // 60)}:{int(quando % 60):02d}  {che}\n')
         f.write('\nLe voci sono le battute in inglese del filmato d\'apertura del gioco web (Kokoro-82M, Apache 2.0).\n'
-                'Musica: Kevin MacLeod (incompetech.com), "Americana", "At Launch", "Thaxted" (CC BY 4.0, tagliati e '
-                'regolati in volume). Suoni: Freesound (CC0).\n')
+                'Musica: Kevin MacLeod (incompetech.com), CC BY 4.0, tagliata e regolata in volume. '
+                'Suoni: archivio USC su Internet Archive e Freesound (CC0).\n')
     print('ascolto:', mp3)
 
 print('MISURE VERDI' if not rossi else f'MISURE ROSSE: {len(rossi)}')
