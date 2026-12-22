@@ -51,11 +51,25 @@ Se la community ha già uno di questi con la licenza giusta, il suo costo passa 
 | id | Mezzo | Misure vere (m) | Intanto |
 |---|---|---|---|
 | `d3a` | Aichi D3A1 «Val» | apertura 14,37; lungo 10,2; alto 3,85 | c'è un candidato CC BY 4.0 [su Sketchfab](https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501): va scaricato con un accesso |
-| `petroliera` | Classe Cimarron (la Neosho era a Pearl Harbor) | lunga 168,55; larga 22,86; pesca 9,86 | passa e basta |
-| `lexington` | USS Lexington (CV-2) | lunga 270,7; larga 32,8; ponte 264 × 32,3; pesca 9,9 | la Yorktown, ma il fumaiolo enorme si riconosce |
 | `a5m` | Mitsubishi A5M4 «Claude» | apertura 11,0; lungo 7,56; alto 3,27 | lo Zero, ma la radio dice «carrello fisso» |
 | `tbd` | Douglas TBD-1 Devastator | apertura 15,24; lungo 10,67; alto 4,6 | il TBF; candidato CC BY 4.0 [su Sketchfab](https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96) |
-| `serbatoi_carburante`, `deposito_carburante` | Serbatoi di Sand Island, fusti e autobotte | non trovate [DA VERIFICARE] | fuoco e fumo; prima si guarda fra i modelli già pagati |
+
+## Fatti il 22/12 senza crediti, ricavati da originali che avevamo già
+
+| id | Da che cosa | Dove serve | Che cosa resta approssimato |
+|---|---|---|---|
+| `shokaku` | la portaerei giapponese della Hiryu, allungata a 257,5 m, isola specchiata a dritta, due fumaioli | bersaglio di `op4-m3` | prua, piazzole e antenne generiche |
+| `lexington` | la portaerei americana della Yorktown, allungata a 270,7 m, isola rimontata col fumaiolo lungo e piatto | `op1-m4`, `op2-g2`, `op2-m4`, `op2-s2` | cannoni generici, posizione degli ascensori |
+| `shoho` | la Hiryu accorciata a 205,5 m, senza isola, due ascensori, ponte che finisce prima della prua | bersaglio di `op2-m3` e `op2-g1`; fa anche la gemella Zuiho in `op4-m3` | altezza del ponte e segni [DA VERIFICARE] |
+| `essex` | la Yorktown allungata a 265,8 m e allargata, isola raccolta a dritta, tutta blu | `op7-m1` | manca l'ascensore sul bordo a sinistra |
+| `mogami` | la Haruna rimpicciolita a 200,6 m, plancia e alberi abbassati, cinque torri doppie da 203 al posto delle quattro da 356 | bersaglio di `op3-s2`; fa anche Mikuma e, da lontano, gli altri incrociatori pesanti giapponesi (`op2`, `op3-s1`, `op4-s2`, `op6-g2`) | fumaiolo diritto e non inclinato, mancano catapulte e idrovolanti; posto delle torri [DA VERIFICARE] |
+| `petroliera` | la nave da carico, con ponti e pompe da petroliera | `op1-s1` (Pat Doheny) | generica, non la classe Cimarron |
+| `serbatoi_carburante` | un serbatoio della fabbrica di mattoni (CC0), tre in fila, con la rovina bruciata | `op1-g2`, `op3-g1`, `op3-m1`, `op3-m2` | misure vere [DA VERIFICARE] |
+| `deposito_carburante` | i fusti del «Frontier Supply Depot» (CC0) e i sacchi di sabbia, con la rovina | `op1-g2`, `op3-g1`, `op3-m1` | disposizione inventata |
+| città `tokyo_centro` | l'ala della fabbrica di mattoni: quattro palazzi da 3 a 8 piani | `op2-m1` | architettura generica d'anteguerra |
+| città `pacifico` | casa, capanna, magazzino, ciminiera per i villaggi delle isole | tutte le mappe abitate | generici |
+
+Le misure e le fonti stanno nelle ricette (`godot/strumenti/modelli/ricette/<id>.json`).
 
 Bombe americane: AN-M30 da 100 libbre lunga 0,977, diametro 0,208; AN-M65 da 1000 libbre lunga 1,765, diametro 0,478, alette 0,645
 ([TM 9-1980, 1944](https://generalstaff.org/MAN/USA/TM009-1980_1944-11.pdf), [TM 9-1325-200](https://www.bulletpicker.com/pdf/TM-9-1325-200.pdf)).

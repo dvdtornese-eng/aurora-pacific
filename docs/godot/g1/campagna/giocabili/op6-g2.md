@@ -36,7 +36,7 @@
 | shigure | cacciatorpediniere | -1950, -250 | 118 | 11 |
 | haguro | incrociatore | -1950, 950 | 122 | 5 |
 
-Finché manca il modello giusto: `shigure` usa `fubuki`, `haguro` usa `haruna`.
+Finché manca il modello giusto: `shigure` usa `fubuki`, `haguro` usa `mogami`.
 
 ## Come va, secondo per secondo
 

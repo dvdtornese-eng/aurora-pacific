@@ -54,11 +54,27 @@ e mezzo. Seta, funi e ombre spente stanno in `personaggi/paracadute/calotta.tscn
 
 ## Rifare un volto
 
-`PYTHON=<python con bpy 5.3, numpy, scipy, pillow> rifai-volto.sh usa <originale di Meshy>` fa, nell'ordine: `estrai.py` (busto, in metri), `volto.py`
-(alleggerisce, taglia la linea delle labbra, aggiunge le 12 forme), `esporta.py` (texture, mappa degli occhi e osso della testa). `foto.py` fotografa le forme.
+`PYTHON=<python con bpy 5.3, numpy, scipy, pillow> rifai-volto.sh usa <originale di Meshy>` fa tutto, circa mezz'ora (per provare: `rifai-volto.sh usa <originale> 512 8`, due minuti con la grana):
+
+| Passo | Che cosa fa |
+|---|---|
+| `estrai.py` | busto, in metri |
+| `volto.py` | alleggerisce, taglia la linea delle labbra, aggiunge le 12 forme |
+| `dividi.py` con `pelle.py` | toglie le macchie di luce dipinte da Meshy, dà alla pelle i toni di una faccia, pori e barba; poi due pezzi: `Volto` (si muove) e `Panni` (casco e giubbotto, senza forme) |
+| `cuoci_luce.py` | calcola la luce del palco sull'originale: ombre morbide, luce che passa sotto la pelle |
+| `esporta.py` | texture, mappa degli occhi, ossa della testa e del busto, `.glb` e immagini accanto |
+
+**La luce sta nei colori.** Sul palco non ci sono luci: `volto.gdshader` prende il colore già illuminato e ci aggiunge ciò che cambia muovendosi (riflessi, contorno, occhi, un ritocco quando la testa
+gira). Così la pelle è la stessa nel browser, sul telefono e sul Mac, e al telefono costa poco. Le direzioni delle luci sono scritte in due posti che devono restare uguali: `pelle.luci()` e
+`personaggi/palco/luce.gdshaderinc`. Chi cambia una luce ricuoce i volti e rifà i ponti: `ponte.py usa godot/personaggi/palco/ponte-usa.webp` (e `giap`), lo sfondo sfocato fatto con le navi e gli aerei del gioco.
+
+Trappole: Blender 5.3 crea le forme già accese, e la luce si cuoceva su una smorfia; Meshy ha i punti doppi lungo i tagli della mappa, e la pelle veniva a toppe; senza riflessi Blender scrive
+ruvidezza 1 dappertutto; Godot non riprende le immagini da un `.glb` rifatto se accanto ci sono quelle di prima (le scrive `esporta.py`).
+
+`foto.py` fotografa le forme in Blender; `prove/personaggi/foto_volto.tscn` fotografa chi parla nel gioco a istanti precisi.
 `occhi.py usa` disegna le due texture degli occhi (contorno delle palpebre e iride): non serve l'originale, i punti del contorno sono scritti dentro.
-Un volto nuovo chiede una riga in `MODELLI` (`volto.py`) una riga in `ZOCC` (`esporta.py`), i contorni in `OCCHI` (`occhi.py`) e, nella
-scena `<id>.tscn`, `centri`, `raggio_iride` e `fra_gli_occhi`: linea delle labbra, centro e larghezza degli occhi, ciglia.
+Un volto nuovo chiede una riga in `MODELLI` (`volto.py`), una in `VOLTI` (`pelle.py`), i contorni in `OCCHI` (`occhi.py`) e, nella
+scena `<id>.tscn`, `centri`, `raggio_iride`, `palpebra` e `fra_gli_occhi`: linea delle labbra, centro e larghezza degli occhi, ciglia.
 Gli originali sono sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`; non stanno nel repository.
 
 Alla prima importazione Godot lascia le texture **senza compressione**: nei file `.webp.import` serve `compress/mode=2` e, per `_normali`, `compress/normal_map=1`.

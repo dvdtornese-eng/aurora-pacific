@@ -17,7 +17,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 5.5 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
-| op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5.5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
+| op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
 | op2-g2 «La scorta del mattino» | A6M Zero | 4 minuti | [op2-g2.md](giocabili/op2-g2.md) |
 | op2-m1 «Partenza prima del previsto» | B-25 Mitchell | 4 minuti | [op2-m1.md](giocabili/op2-m1.md) |
@@ -55,6 +55,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op8-g1 «La prima ondata» | A6M Zero | 5 minuti | [op8-g1.md](giocabili/op8-g1.md) |
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
+| op9-g1 «Venti Zero per l'esca» | A6M Zero | 6.5 minuti | [op9-g1.md](giocabili/op9-g1.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
 | op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
@@ -243,7 +244,7 @@ L'azione `strumenti` spegne o riaccende bussola, mappa, velocità, quota o radio
 
 ## 10. La prova a secco
 
-`prova-a-secco.mjs` muove gruppi e navi lungo le rotte, fa correre siluri e bombe, finge i duelli e fa giocare alcuni giocatori finti. Come gioca ognuno sta in `godot/strumenti/campagna/copioni/<id>.mjs`, uno per missione: chi sgancia da troppo lontano, chi viene abbattuto, chi perde il compagno. Ogni obiettivo deve riuscire almeno a uno di loro, e se il copione elenca `risposte`, a ogni domanda fatta alla radio deve rispondere una voce sola. Con `attesi` il copione dice quale obiettivo deve riuscire e quale fallire a un certo giocatore finto: è il modo di provare che il gesto della missione conta davvero. Con `tacciono` dice quali inneschi non devono scattare a un certo giocatore: così la radio non chiede di tornare a chi è già tornato. `dietro` dice a quali gruppi un giocatore finto si mette in coda, `a_segno` quante bombe colpiscono se arrivano in tanti aerei, `feriti` chi è già danneggiato. Il passo `ali` batte le ali quante volte dice `volte`; `accanto` in un passo `vai` vuol dire volare con quel gruppo, tanti metri avanti e a destra (vale solo nel motore vero: a secco ci si va dritti). A chi non fa niente non riesce nessun obiettivo. Dice che la storia sta in piedi, che ogni battuta prima o poi si sente, che la radio non si accavalla e non tace troppo, che si vince e si perde quando si deve. **Non** dice se è divertente né se un duello dura così. Va rifatta in volo, su iPhone, appena c'è la `Battaglia`.
+`prova-a-secco.mjs` muove gruppi e navi lungo le rotte, fa correre siluri e bombe, finge i duelli e fa giocare alcuni giocatori finti. Come gioca ognuno sta in `godot/strumenti/campagna/copioni/<id>.mjs`, uno per missione: chi sgancia da troppo lontano, chi viene abbattuto, chi perde il compagno. Ogni obiettivo deve riuscire almeno a uno di loro, e se il copione elenca `risposte`, a ogni domanda fatta alla radio deve rispondere una voce sola. Con `attesi` il copione dice quale obiettivo deve riuscire e quale fallire a un certo giocatore finto: è il modo di provare che il gesto della missione conta davvero. Un obiettivo non può riuscire meno di 3 secondi dopo essere comparso: se chiede una cosa che si può aver già fatta, si contano solo le volte dopo che è stato chiesto (op2-m3, innesco `di_nuovo`). Con `tacciono` dice quali inneschi non devono scattare a un certo giocatore: così la radio non chiede di tornare a chi è già tornato. `dietro` dice a quali gruppi un giocatore finto si mette in coda, `a_segno` quante bombe colpiscono se arrivano in tanti aerei, `feriti` chi è già danneggiato. Il passo `ali` batte le ali quante volte dice `volte`; `accanto` in un passo `vai` vuol dire volare con quel gruppo, tanti metri avanti e a destra (vale solo nel motore vero: a secco ci si va dritti). A chi non fa niente non riesce nessun obiettivo. Dice che la storia sta in piedi, che ogni battuta prima o poi si sente, che la radio non si accavalla e non tace troppo, che si vince e si perde quando si deve. **Non** dice se è divertente né se un duello dura così. Va rifatta in volo, su iPhone, appena c'è la `Battaglia`.
 
 `gioca_vero.tscn` gioca la stessa missione nel motore vero, senza grafica, in due modi.
 

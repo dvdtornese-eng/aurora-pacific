@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Rifà da capo godot/audio/suoni/ (OGG e RISORSE.json):
-    python3 -I godot/strumenti/interfaccia/audio/prepara_suoni.py --originali CARTELLA
+    python3 -I godot/strumenti/interfaccia/audio/prepara_suoni.py --originali CARTELLA [--solo a_segno,urti]
 
+Con --solo rifà soltanto quei passi e lascia stare gli altri file.
 Parte solo da registrazioni che si possono ripubblicare: i file CC0 di Freesound in src/apertura/suoni del gioco web, due
 brani di Kevin MacLeod già lì, e gli originali scaricati a parte (archivio USC su Internet Archive, CC0, e brani di
 MacLeod, CC BY 4.0), che restano fuori dal repo: la CARTELLA li contiene come li elenca licenze-audio.csv
@@ -121,6 +122,20 @@ def filtro(x, alti=0.0, bassi=0.0, ordine=3, picchi=(), sr=SR):
     for fc, db, ottave in picchi:
         g *= 10 ** (db / 20 * np.exp(-0.5 * (np.log2(np.maximum(f, 1e-6) / fc) / (ottave / 2)) ** 2))
     return np.fft.irfft(X * g, len(x))
+
+
+def senza_note(x, db=3.0, ottave=0.7):
+    """toglie le note a un colpo: nessuna riga dello spettro resta più di `db` sopra la media di ciò che ha intorno.
+    È ciò che separa una lamiera sfondata (rumore) da un campanello (poche righe che suonano)"""
+    n = len(x)
+    m = 1 << int(np.ceil(np.log2(n * 2)))
+    X = np.fft.rfft(x, m)
+    f = np.fft.rfftfreq(m, 1 / SR)
+    c = np.concatenate([[0.0], np.cumsum(np.abs(X) ** 2)])
+    a = np.searchsorted(f, f * 2 ** (-ottave / 2))
+    b = np.maximum(np.searchsorted(f, f * 2 ** (ottave / 2)), a + 1)
+    tetto = np.sqrt((c[b] - c[a]) / (b - a)) * 10 ** (db / 20)
+    return np.fft.irfft(X * np.minimum(1, tetto / (np.abs(X) + 1e-12)), m)[:n]
 
 
 def battito(x, hz, fondo, sr=SR):
@@ -414,11 +429,11 @@ def urti():
     lamiera = 'impatti/colpi_lamiera__blltimpt-50-cal'
     bersagli = 'impatti/colpi_lamiera__blltimpt-shooting-gallery'
     for i, (da, suona) in enumerate(((3.22, 1.62), (3.84, 2.84), (4.54, 5.34))):
-        colpo(f'lamiera{i + 1}', orig(lamiera, da, da + 0.45), -3, 0.001, 0.12)
+        colpo(f'lamiera{i + 1}', senza_note(orig(lamiera, da, da + 0.45)), -3, 0.001, 0.12)
         # sulla propria cellula: il colpo, più la lamiera che risponde bassa, sentita da dentro
         dentro = filtro(alza(orig(bersagli, suona - 0.06, suona + 0.55), 0.72), bassi=2600, ordine=2)
         botta = sfuma(orig(lamiera, da + 1.99, da + 2.45), 0.001, 0.2)
-        colpo(f'lamiera_mia{i + 1}', strati_insieme((botta, -3), (dentro, -7)), -3, 0.001, 0.15)
+        colpo(f'lamiera_mia{i + 1}', senza_note(strati_insieme((botta, -3), (dentro, -7))), -3, 0.001, 0.15)
     for i, da in enumerate((0.95, 2.77, 4.21)):
         colpo(f'acqua{i + 1}', orig('impatti/colpi_acqua__', da, da + 0.5), -4, 0.004, 0.16)
     for i, (da, a) in enumerate(((0.665, 0.95), (1.445, 1.75))):
@@ -522,22 +537,42 @@ def sintetici():
 
 
 def a_segno():
-    """i segni per chi spara: un colpo arrivato (secco e corto, sta sopra le mitragliatrici) e un aereo abbattuto (pieno, scende)"""
-    g = np.random.default_rng(1225)
+    """i segni per chi spara: un proiettile che entra nella carlinga e un aereo abbattuto. Solo registrazioni: colpi di
+    .50 sul metallo e carrozzerie che si sfasciano, senza nessuna riga che suoni come una nota. (La prima versione era
+    fatta di tre seni a 1,2, 2,7 e 4,4 kHz: Davide, 22/12: «tin tin, come se stessi sgranocchiando dei Lego»)"""
+    colpi, sfascio = 'impatti/colpi_lamiera__blltimpt-50-cal', 'impatti/schianto_terra__'
 
-    def metallo(durata, voci, smorza, sbuffo, botta):
-        u = np.arange(int(durata * SR)) / SR
-        y = sum(f * np.sin(2 * np.pi * hz * u + i) * np.exp(-u * smorza * (1 + i * 0.5)) for i, (hz, f) in enumerate(voci))
-        y += sbuffo * filtro(g.normal(0, 1, len(u)), alti=1800, bassi=9000) * np.exp(-u * 260)
-        da, a, quanto, cala = botta
-        giro = np.cumsum(a + (da - a) * np.exp(-u * 30)) / SR
-        return y + quanto * np.sin(2 * np.pi * giro) * np.exp(-u * cala)
+    def cala(x, ms):
+        return x * np.exp(-np.arange(len(x)) / SR / (ms / 1000))
 
-    for i, giu in enumerate((1.0, 0.94)):
-        voci = ((1180 * giu, 0.5), (2730 * giu, 0.42), (4390 * giu, 0.2))
-        colpo(f'a_segno{i + 1}', metallo(0.13, voci, 48, 0.5, (320, 150, 0.7, 45)), -3, 0.0003, 0.03)
-    voci = ((410, 0.45), (933, 0.4), (1570, 0.22), (2480, 0.1))
-    colpo('abbattuto', metallo(0.75, voci, 7.5, 0.6, (190, 62, 1.0, 8)), -2, 0.0005, 0.2)
+    def dall_attacco(voce, circa, durata):
+        """il colpo tagliato sul suo attacco, che sta subito dopo il secondo `circa`"""
+        x = orig(voce, circa - 0.02, circa + durata + 0.05)
+        h = SR // 500
+        e = np.array([np.abs(x[i:i + h]).max() for i in range(0, int(0.06 * SR), h // 2)])
+        k = int(np.argmax(np.diff(e))) * (h // 2)
+        return x[max(0, k - 20):k + int(durata * SR)]
+
+    def pieno(x, spinta):
+        """un filo di saturazione: più corpo a parità di picco"""
+        return np.tanh(spinta * x / np.abs(x).max()) / np.tanh(spinta)
+
+    def buco(colpo_, strappo):
+        x = dall_attacco(colpi, colpo_, 0.22)
+        schiocco = cala(filtro(x, alti=900, bassi=5200, ordine=2), 14)                             # il proiettile che arriva
+        corpo = cala(filtro(x, alti=130, bassi=900, ordine=2, picchi=[(330, 5, 1.4)]), 48)         # la carlinga che incassa
+        lamiera = cala(filtro(senza_note(orig(sfascio, strappo, strappo + 0.2), 2), alti=450, bassi=3200, ordine=2), 42)
+        y = strati_insieme((schiocco, -5), (corpo, -1.5), (sfuma(lamiera, 0.004, 0.03), -7))       # l'alluminio che si apre
+        return pieno(sfuma(senza_note(y), 0.0005, 0.05), 2.0)
+
+    buchi = [(2.119, 7.776), (3.202, 8.036), (3.850, 16.671), (5.197, 20.807), (6.789, 8.30)]
+    for i, (a, b) in enumerate(buchi):
+        colpo(f'a_segno{i + 1}', buco(a, b), -2.5, 0.0003, 0.03)
+    for i, da in enumerate((12.665, 8.0)):
+        crollo = sfuma(filtro(senza_note(orig(sfascio, da, da + 0.85)), alti=300, bassi=3600, ordine=2), 0.004, 0.4)
+        botto = cala(filtro(orig('impatti/esplosione_vicina__explreal', 0.0, 1.0), alti=60, bassi=700, ordine=2, picchi=[(260, 4, 1.4)]), 170)
+        colpo(f'abbattuto{i + 1}', pieno(sfuma(senza_note(strati_insieme((crollo, -3), (botto, -3), (buco(*buchi[1]), -4))), 0.0005, 0.3), 1.8),
+              -2, 0.0005, 0.2)
 
 
 # ---------------------------------------------------------------- la radio di Honolulu: chitarra hawaiana sintetizzata
@@ -661,11 +696,18 @@ def musica():
     scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
+PASSI = (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
+
+
 def main():
     global ORIGINALI
     arg = argparse.ArgumentParser(description='Rifà godot/audio/suoni/')
     arg.add_argument('--originali', default=ORIGINALI, help='cartella con gli originali scaricati (o AURORA_SUONI)')
+    arg.add_argument('--solo', default='', help='solo questi passi, separati da virgole: ' + ', '.join(p.__name__ for p in PASSI))
     ORIGINALI = arg.parse_args().originali
+    solo = [n for n in arg.parse_args().solo.split(',') if n]
+    if set(solo) - {p.__name__ for p in PASSI}:
+        sys.exit('passi sconosciuti: ' + ', '.join(sorted(set(solo) - {p.__name__ for p in PASSI})))
     if not os.path.isdir(ORIGINALI):
         sys.exit('manca la cartella degli originali: --originali CARTELLA oppure AURORA_SUONI')
     os.makedirs(USCITA, exist_ok=True)
@@ -674,22 +716,25 @@ def main():
     if os.path.exists(elenco):
         with open(elenco, encoding='utf-8') as f:
             prima = json.load(f)['risorse']
-    for passo in (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica):
+    for passo in PASSI:
+        if solo and passo.__name__ not in solo:
+            continue
         usate.clear()
         passo()
     fatti = {r['file'] for r in risorse}
     for r in risorse:
         r['da'] = 'prepara_suoni.py'
     # spariscono solo i file che aveva fatto lo script e che non fa più; quelli aggiunti a mano restano
-    for r in prima:
+    for r in prima if not solo else []:
         if r.get('da') == 'prepara_suoni.py' and r['file'] not in fatti:
             for via in (r['file'], r['file'] + '.import'):
                 if os.path.exists(os.path.join(USCITA, via)):
                     os.remove(os.path.join(USCITA, via))
-    a_mano = [r for r in prima if r.get('da') != 'prepara_suoni.py' and r['file'] not in fatti]
+    restano = [r for r in prima if (solo or r.get('da') != 'prepara_suoni.py') and r['file'] not in fatti
+               and os.path.exists(os.path.join(USCITA, r['file']))]
     with open(elenco, 'w', encoding='utf-8') as f:
         f.write('{\n "risorse": [\n')
-        f.write(',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in sorted(risorse + a_mano, key=lambda r: r['file'])))
+        f.write(',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in sorted(risorse + restano, key=lambda r: r['file'])))
         f.write('\n ]\n}\n')
     peso = sum(os.path.getsize(os.path.join(USCITA, f)) for f in fatti)
     totale = sum(os.path.getsize(os.path.join(USCITA, f)) for f in os.listdir(USCITA))

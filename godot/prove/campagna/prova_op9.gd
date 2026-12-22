@@ -192,3 +192,46 @@ func _nel_cerchio(passi: Array) -> Battaglia:
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b
+
+
+## op9-g1: l'esca. Chi insegue «male» il ricognitore senza colpirlo lo vede tornare a casa a raccontarlo; senza nessuno la Zuikaku si ferma
+func prova_op9_g1_lo_racconta() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op9-g1", 0.5, 1)
+	for id: StringName in [&"addosso", &"ci_crede", &"racconta", &"se_ne_va", &"tutti", &"silenzio", &"visti", &"nessun_ponte", &"scelto"]:
+		verifica(b.storia.scattati.has(id), "op9-g1: si passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"chi_glielo_dice"), "op9-g1: il ricognitore torna a casa")
+	verifica(not (b.storia.scattati.has(&"a_luzon") and b.storia.scattati.has(&"resto")), "op9-g1: o Luzon o le navi, non tutti e due")
+
+
+func prova_op9_g1_senza_nessuno() -> void:
+	uguale(_gioca(&"op9-g1", 0.0, 1, "medio", true).esito, &"sconfitta", "op9-g1: senza di lui la Zuikaku si ferma")
+
+
+## chi abbatte il ricognitore: la nave si rivela da sola e l'attacco arriva lo stesso. Dopo «silenzio» la nave non dice più una parola,
+## e il gruppo che arriva basso non ha segno finché qualcuno non lo vede
+func prova_op9_g1_chi_lo_abbatte() -> void:
+	var testi: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/testi/op9-g1.json"))["testi"]
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op9-g1").duplicate(true), 2)
+	var chi: PilotaMissione = PilotaMissione.per(&"op9-g1", 2) as PilotaMissione
+	chi._copione = [{"fai": "vai", "dove": "zuikaku", "quota": 1500}]
+	var dopo_il_silenzio: int = 0
+	var senza_segno: int = 0
+	verifica(not b.primo_di(&"ricognitore").pare_nemico(b.giocatore), "op9-g1: la mira e lo sparo automatico non prendono da soli il ricognitore")
+	while not b.finita and b.secondi() < 330.0:
+		b.eventi.clear()
+		if b.storia.scattati.has(&"male") and not b.storia.scattati.has(&"chi_glielo_dice"):
+			b.abbatti(&"ricognitore", 1, true)
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+		if b.storia.scattati.has(&"silenzio"):
+			for e: Evento in b.eventi:
+				if e.tipo == Evento.Tipo.RADIO:
+					dopo_il_silenzio += int(testi[String(e.nome)]["voce"] == "nave")
+			if b.primo_di(&"sole") != null and not b.storia.scattati.has(&"visti"):
+				senza_segno += int(not b.primo_di(&"sole").pare_nemico(b.giocatore))
+	for id: StringName in [&"chi_glielo_dice", &"lo_diciamo_noi", &"tutti", &"silenzio", &"visti"]:
+		verifica(b.storia.scattati.has(id), "op9-g1: chi lo abbatte passa da «%s»" % id)
+	verifica(not b.storia.scattati.has(&"racconta"), "op9-g1: chi è caduto non racconta")
+	uguale(dopo_il_silenzio, 0, "op9-g1: dopo il silenzio la nave non parla più")
+	verifica(senza_segno > 0, "op9-g1: chi arriva basso non ha segno finché non lo si vede")

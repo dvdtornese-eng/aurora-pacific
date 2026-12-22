@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlf1vn7i5jbj"
+uid="uid://b5o1a4lqg0aij"
 path.s3tc="res://.godot/imported/pilota-giap_denti.webp-b89fb09af862930c10d3738821855c1e.s3tc.ctex"
 path.etc2="res://.godot/imported/pilota-giap_denti.webp-b89fb09af862930c10d3738821855c1e.etc2.ctex"
 metadata={
@@ -10,7 +10,7 @@ metadata={
 "vram_texture": true
 }
 generator_parameters={
-"md5": "e0b96cd53c8feea308159b0e129d89de"
+"md5": "4a7af36f5b2465c7b3c0db504a84a711"
 }
 
 [deps]

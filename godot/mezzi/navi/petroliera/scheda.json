@@ -1,0 +1,89 @@
+{
+ "id": "petroliera",
+ "categoria": "nave",
+ "nome": "Petroliera",
+ "versione": 1,
+ "misure": [
+  22.36,
+  39.96,
+  168.59
+ ],
+ "scatola": [
+  [
+   -11.191,
+   -9.009,
+   -84.303
+  ],
+  [
+   11.172,
+   30.948,
+   84.287
+  ]
+ ],
+ "scena": "res://mezzi/navi/petroliera/petroliera.tscn",
+ "dal": "1939-03-20",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 41999,
+  "lontano": 5000
+ },
+ "texture_px": 4096,
+ "uso": "Petroliera americana: plancia a metà nave, macchine e fumaiolo a poppa, ponte basso con tubi e bocche delle cisterne. Fa la Pat Doheny di op1-s1 e le petroliere di squadra classe Cimarron.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1200,
+ "pescaggio": 9.0,
+ "torri": [],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    14.53,
+    -26.55
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    23.12,
+    40.41
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    28.49,
+    -40.87
+   ],
+   [
+    0.0,
+    28.49,
+    6.93
+   ]
+  ],
+  "bocche": [
+   [
+    0.0,
+    8.94,
+    -75.04
+   ],
+   [
+    0.0,
+    8.94,
+    75.04
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è la nave da carico del gioco ricomposta con la disposizione di una petroliera; scafo, alberi e cannoni sono quelli della nave da carico.",
+  "La Pat Doheny vera era del 1921 e più piccola: misure [DA VERIFICARE].",
+  "I cannoni di prua e di poppa sono fusi con lo scafo.",
+  "Bandiera e nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/MODELLI-DA-GENERARE.md: classe Cimarron (Neosho), 168,55 x 22,86 m; pescaggio a mezzo carico e altezza del ponte [DA VERIFICARE]",
+  "livrea": "grigio dei mercantili armati, coperta rosso scuro; tinte [DA VERIFICARE]"
+ }
+}

@@ -37,7 +37,7 @@
 | sud | cacciatorpediniere | 10100, 3000 | 80 | 22 |
 | ovest | cacciatorpediniere | 7500, 2000 | 80 | 22 |
 
-Finché manca il modello giusto: `d3a` usa `b5n`, `essex` usa `yorktown`.
+Finché manca il modello giusto: `d3a` usa `b5n`.
 
 ## Come va, secondo per secondo
 
