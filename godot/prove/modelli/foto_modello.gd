@@ -31,7 +31,7 @@ func _ready() -> void:
 	Mondo.imposta(float(o.get("ora", "10.5")), 0.0, 0.0)
 	var scheda: SchedaMezzo = SchedaMezzo.di(StringName(pezzi[1]), StringName(pezzi[0]))
 	var modello: Node3D = (load(scheda.scena) as PackedScene).instantiate() as Node3D
-	Vestito.metti(modello, scheda, profilo.nome, o.get("livrea", ""))
+	Vestito.metti(modello, scheda, profilo, o.get("livrea", ""))
 	add_child(modello)
 	var zero: Vector3 = Mondo.in_scena(Vector3.ZERO) if nave else Vector3.ZERO
 	modello.position = zero

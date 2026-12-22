@@ -31,3 +31,5 @@ nebbia_volumetrica = true
 profondita_campo = true
 particelle_max = 12000
 luci_lampo_max = 8
+mezzi_dettaglio = 1.0
+mezzi_ombre_fini = true

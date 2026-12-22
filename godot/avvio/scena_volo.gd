@@ -39,6 +39,7 @@ func _ready() -> void:
 
 static func applica_profilo(vp: Viewport, p: ProfiloGrafico) -> void:
 	vp.scaling_3d_scale = p.scala_3d
+	vp.mesh_lod_threshold = p.mezzi_errore_px
 	vp.msaa_3d = Viewport.MSAA_2X if p.antialias == 2 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.antialias == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	var avanti: bool = RenderingServer.get_current_rendering_method() == "forward_plus"

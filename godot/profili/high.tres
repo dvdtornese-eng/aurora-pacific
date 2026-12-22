@@ -24,3 +24,5 @@ ombre_distanza = 1500.0
 ssao = true
 particelle_max = 6000
 luci_lampo_max = 6
+mezzi_dettaglio = 0.7
+mezzi_ombre_fini = true
