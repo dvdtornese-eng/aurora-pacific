@@ -191,6 +191,10 @@ func tesse() -> bool:
 	return _thach >= 0.0
 
 
+func smetti_di_tessere() -> void:
+	_thach = -1.0
+
+
 func errore_medio() -> float:
 	var s: float = 0.0
 	var n: int = 0
@@ -566,10 +570,13 @@ func _passo_thach(dt: float, tutti: Array[Aereo]) -> void:
 				continue
 			var d: Vector3 = o.pos - a.pos
 			var l: float = d.length()
-			if l < 550.0 and l > 1.0 and a.avanti().dot(d) > 0.985 * l:
-				a.intento.bersaglio = o.id
-				a.intento.fuoco = true
-				break
+			if l > 550.0 or l < 1.0 or a.avanti().dot(d) < 0.94 * l:
+				continue
+			a.intento.bersaglio = o.id
+			var mira: Vector3 = (a.pilota as PilotaIA).mira(a, o, true) if a.pilota is PilotaIA else d / l
+			a.intento.dir = mira
+			a.intento.fuoco = a.avanti().dot(mira) > 0.9985
+			break
 
 
 # ---- bersagli ----

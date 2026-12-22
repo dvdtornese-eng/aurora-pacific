@@ -9,6 +9,7 @@ var lento: bool = false
 var accessi: Array[Array] = []
 var uscite: int = 0
 var tentativi: int = 0
+var in_classifica: Dictionary = {"codice": 401}
 
 signal rispondi
 
@@ -57,3 +58,9 @@ func sincronizza() -> void:
 
 func passa(nuovo: Stato) -> void:
 	_metti(nuovo)
+
+
+func classifica() -> Dictionary:
+	if lento:
+		await rispondi
+	return in_classifica

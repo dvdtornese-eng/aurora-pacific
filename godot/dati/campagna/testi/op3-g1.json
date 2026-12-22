@@ -269,6 +269,14 @@
    "en": "Two! Where are you? The bombers are over here!",
    "it": "Due! Dove sei? I bombardieri sono qui!"
   },
+  "op3-g1.debriefing.vittoria": { "voce": "capo", "frasi": [
+   {"en": "He's back, with one tank dry.", "it": "È tornato, con un serbatoio vuoto."},
+   {"en": "The runways are still there. He has asked for a second strike.", "it": "Le piste ci sono ancora. Ha chiesto un secondo attacco."},
+   {"en": "Eat something. Today isn't over for anybody.", "it": "Mangia qualcosa. Oggi non è finita per nessuno."} ] },
+  "op3-g1.debriefing.sconfitta": { "voce": "capo", "frasi": [
+   {"en": "I asked you to bring one man back.", "it": "Vi avevo chiesto di riportare un uomo."},
+   {"en": "You don't have to shoot them down. You have to be there when they dive.", "it": "Non serve abbatterli. Serve esserci quando scendono."},
+   {"en": "Put yourself in their way, and leave the ones who run.", "it": "Mettiti sulla loro strada, e chi scappa lascialo andare."} ] },
   "op3-g1.fine.vittoria": {
    "en": "The leader is on his way home",
    "it": "La guida torna a casa"

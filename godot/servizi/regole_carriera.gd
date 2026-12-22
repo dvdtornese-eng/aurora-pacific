@@ -99,14 +99,15 @@ static func _merita(id: String, c: Dictionary, volo: Dictionary) -> bool:
 ## un volo finito (o lasciato dopo VOLO_MINIMO_S): aggiorna `c` e torna il rapporto per il debriefing.
 ## `esito` (tutto facoltativo): missione "op3-m1" ("" = volo libero), vinta, finito (predefinito vero), stelle [_, b, c],
 ## secondi, abbattuti, bombardieri, terra, navi, portaerei, appontaggi, atterraggi, volte_abbattuto, schianti,
-## obiettivi_dinamici, gregari_persi, difficile, aereo.
+## obiettivi_dinamici, gregari_persi, difficile, aereo, compagni (resoconto()["compagni"]) e dati_missione (il file della missione).
 static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	var volo: Dictionary = {"missione": str(esito.get("missione", "")), "finito": bool(esito.get("finito", true)), "vinta": bool(esito.get("vinta", false))}
 	for k: String in ["abbattuti", "bombardieri", "terra", "navi", "portaerei", "appontaggi", "atterraggi", "volte_abbattuto", "schianti", "obiettivi_dinamici", "gregari_persi"]:
 		volo[k] = Carriera.intero(esito.get(k, 0), 999)
 	var secondi: float = maxf(0.0, float(esito.get("secondi", 0.0)))
 	var rapporto: Dictionary = {"contato": false, "punti": 0, "righe": [], "stelle": [0, 0, 0], "stelle_nuove": [0, 0, 0],
-		"record": false, "medaglie": [] as Array[String], "promozione": -1, "grado": grado(c), "aerei": [] as Array[String]}
+		"record": false, "medaglie": [] as Array[String], "promozione": -1, "grado": grado(c), "aerei": [] as Array[String],
+		"compagni": [] as Array[Dictionary]}
 	if not volo["finito"] and secondi < VOLO_MINIMO_S:
 		return rapporto
 	rapporto["contato"] = true
@@ -163,6 +164,8 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 		if not aerei.has(aereo):
 			aerei[aereo] = Carriera.oggi()
 			rapporto["aerei"].append(aereo)
+	if volo["vinta"] and chiave != "":
+		rapporto["compagni"] = Compagni.chiudi_volo(c, esito.get("dati_missione", {}), esito.get("compagni", []))
 	rapporto["medaglie"] = assegna(c, volo)
 	var dopo: int = grado(c)
 	if dopo > rapporto["grado"]:

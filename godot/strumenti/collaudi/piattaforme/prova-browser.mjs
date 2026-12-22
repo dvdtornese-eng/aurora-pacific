@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Apre il gioco esportato per il browser e lo prova come farebbe un giocatore: menu, tocco su «Vola», briefing, volo.
-//   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --cartella godot-prove/pacchi/gioco-web-app-op3-m1 --missione op3-m1
+// Prima si prepara la pagina vera, con i pacchetti tagliati:
+//   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
+//   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
+//   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
@@ -10,7 +13,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { RADICE } from '../comune.mjs';
 
@@ -29,7 +32,7 @@ const TETTI = JSON.parse(fs.readFileSync(path.join(RADICE, 'godot/strumenti/coll
 // dentro la pagina, prima del gioco: conta ciò che passa da WebGL e tiene d'occhio la memoria di WebAssembly
 function spia() {
   const s = window.__spia = { chiamate: 0, triangoli: 0, quadri: 0, immagini: 0, programmi: 0, memoria: null, giri: [], conti: [], righe: [], guasti: [] };
-  for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
+  for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (!s.motore && String(a[0]).includes('Godot Engine')) s.motore = performance.now(); if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
   addEventListener('error', (e) => s.guasti.push(String(e.message))); addEventListener('unhandledrejection', (e) => s.guasti.push(String(e.reason)));
   const P = WebGL2RenderingContext.prototype, legata = new Map(), pesi = new WeakMap();
   let unita = 0;
@@ -64,9 +67,19 @@ function spia() {
     const vero = WebAssembly[nome];
     WebAssembly[nome] = async (...a) => { const r = await vero.apply(WebAssembly, a); for (const e of Object.values((r.instance || r).exports)) if (e instanceof WebAssembly.Memory) s.memoria = e; return r; };
   }
+  // «Vola» è l'unico pulsante color ambra pieno: dove sta lo dice l'immagine, così la prova regge se il menu cambia disposizione
+  const pulsante = (tela) => {
+    const w = 240, h = Math.round(240 * tela.height / tela.width), c = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d');
+    c.drawImage(tela, 0, 0, w, h);
+    const p = c.getImageData(0, 0, w, h).data;
+    let n = 0, x = 0, y = 0;
+    for (let i = 0; i < w * h; i++) if (p[i * 4] > 225 && Math.abs(p[i * 4 + 1] - 177) < 25 && p[i * 4 + 2] < 110) { n++; x += i % w; y += Math.floor(i / w); }
+    const q = tela.getBoundingClientRect();
+    return n > 60 ? [q.left + (x / n + 0.5) / w * q.width, q.top + (y / n + 0.5) / h * q.height] : null;
+  };
   // quanto lavora il processore a ogni fotogramma (script, fisica, preparare i disegni): qui è vero, la scheda grafica finta sta in un altro processo
   const chiede = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; f(x); if (s.chiamate > prima) { s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
+  window.requestAnimationFrame = (f) => chiede((x) => { const da = performance.now(), prima = s.chiamate; f(x); if (s.chiamate > prima) { if (s.scatta) { s.scatta = false; s.scatto = document.querySelector('canvas').toDataURL('image/png'); } if (s.cercaVola) { s.cercaVola = false; s.vola = pulsante(document.querySelector('canvas')); } s.conti.push(performance.now() - da); if (s.conti.length > 40) s.conti.shift(); } });
   let c = 0, t = 0;
   const giro = () => {
     if (s.chiamate > c) { s.quadri++; s.giri.push([s.chiamate - c, s.triangoli - t]); if (s.giri.length > 40) s.giri.shift(); }
@@ -80,14 +93,24 @@ const leggiSpia = () => {
   return { conti: s.conti.sort((a, b) => a - b)[s.conti.length >> 1] || 0, immagini: s.immagini, programmi: s.programmi, quadri: s.quadri, righe: s.righe, guasti: s.guasti, chiamate: mezzo(0), triangoli: mezzo(1), memoria: s.memoria ? s.memoria.buffer.byteLength : 0 };
 };
 
+// quanto è durato ogni passo dell'attesa: il gioco lo scrive in attesa.cfg per la barra della volta dopo, e nel browser i suoi file stanno in IndexedDB
+const leggiAttesa = async () => {
+  const chiedi = (q) => new Promise((si, no) => { q.onsuccess = () => si(q.result); q.onerror = () => no(q.error); });
+  const base = await chiedi(indexedDB.open('/userfs')), voci = base.transaction('FILE_DATA').objectStore('FILE_DATA');
+  const via = (await chiedi(voci.getAllKeys())).find((k) => k.endsWith('/attesa.cfg'));
+  const testo = via ? new TextDecoder().decode((await chiedi(base.transaction('FILE_DATA').objectStore('FILE_DATA').get(via))).contents) : '';
+  base.close();
+  return { motore: Math.round(window.__spia.motore), passi: [...testo.matchAll(/^"(.+)": ([\d.]+),?$/gm)].map((m) => [m[1], Math.round(m[2])]) };
+};
+
 function servi(cartella) {
   const s = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x'), f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
+    s.dati = (s.dati || 0) + fs.statSync(f).size;
     r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream' });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
-    const args = u.searchParams.getAll('a');
-    return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()</script>`).replace('"args":[]', `"args":${JSON.stringify(args.length ? ['--', ...args] : [])}`));
+    return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()</script>`));
   });
   return new Promise((fatto) => { s.listen(0, '127.0.0.1', () => fatto(s)); });
 }
@@ -109,6 +132,17 @@ async function apri(motore, nome) {
   });
 }
 
+/** accende un iPhone o un iPad simulato e aspetta che sia pronto: safaridriver da solo non aspetta abbastanza */
+function accendi(tipo) {
+  const xcrun = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  const tutti = Object.entries(JSON.parse(xcrun('list', 'devices', 'available', '-j')).devices).filter(([s]) => s.includes('iOS')).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true }));
+  const d = tutti.flatMap(([, l]) => l).find((x) => x.name.startsWith(tipo));
+  if (!d) throw new Error(`nessun ${tipo} simulato su questo Mac`);
+  if (d.state !== 'Booted') xcrun('boot', d.udid);
+  xcrun('bootstatus', d.udid, '-b');
+  return d.udid;
+}
+
 async function apriSafari(nome) {
   const porta = 4800 + Math.floor(Math.random() * 1000), autista = spawn('safaridriver', ['-p', String(porta)], { stdio: 'inherit' });
   const chiedi = async (metodo, via, corpo) => {
@@ -119,24 +153,33 @@ async function apriSafari(nome) {
   };
   for (let i = 0; i < 40; i++) { try { await chiedi('GET', '/status'); break; } catch { await pausa(500); } }
   const vuole = nome === 'mac' ? { browserName: 'Safari' } : { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceType': nome.startsWith('ipad') ? 'iPad' : 'iPhone' };
+  if (nome !== 'mac') vuole['safari:deviceUDID'] = accendi(nome.startsWith('ipad') ? 'iPad' : 'iPhone');
   let aperta;
-  try { aperta = await chiedi('POST', '/session', { capabilities: { alwaysMatch: vuole } }); } catch (e) { autista.kill(); throw e; }
+  for (let giro = 1; !aperta; giro++) {   // su un Mac di GitHub il simulatore appena acceso può non rispondere al primo colpo
+    try { aperta = await chiedi('POST', '/session', { capabilities: { alwaysMatch: vuole } }); } catch (e) { if (giro === 4) { autista.kill(); throw e; } console.log(`Safari non risponde (${e.message.slice(0, 120)}), riprovo`); await pausa(15000); }
+  }
   console.log(`Safari ${aperta.capabilities.browserVersion}, ${aperta.capabilities['safari:deviceName'] || 'Mac'} ${aperta.capabilities['safari:platformVersion'] || ''}`);
   const s = `/session/${aperta.sessionId}`;
   if (nome === 'mac') await chiedi('POST', `${s}/window/rect`, { width: SCHERMI.mac[0], height: SCHERMI.mac[1] });
   const valuta = (f) => chiedi('POST', `${s}/execute/sync`, { script: `return (${f})()`, args: [] });
   return {
     chiusa: false, valuta, lati: () => valuta(() => [innerWidth, innerHeight]), vai: (u) => chiedi('POST', `${s}/url`, { url: u }),
-    foto: async () => Buffer.from(await chiedi('GET', `${s}/screenshot`), 'base64'),
+    // nella foto di safaridriver il disegno di WebGL manca (Mac di GitHub, 22/12): si prende il fotogramma appena disegnato dal gioco
+    foto: async () => {
+      await valuta(() => { window.__spia.scatto = ''; window.__spia.scatta = true; });
+      for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return Buffer.from(d.split(',')[1], 'base64'); await pausa(500); }
+      throw new Error('il gioco non disegna più: nessun fotogramma in un minuto');
+    },
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome === 'mac' ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
     chiudi: async () => { await chiedi('DELETE', s).catch(() => {}); autista.kill(); },
   };
 }
 
-async function tappa(motore, porta, quale, nome, dove) {
+async function tappa(motore, server, quale, nome, dove) {
   const difetti = [], pagina = await apri(motore, nome), t0 = Date.now(), secondi = () => Math.round((Date.now() - t0) / 100) / 10;
   let righe = [];
+  server.dati = 0;
   const attesa = Number(op.attesa || 240) * 1000;
   const scena = async (s) => {
     const fine = Date.now() + attesa;
@@ -154,19 +197,38 @@ async function tappa(motore, porta, quale, nome, dove) {
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
+  /** tocca «Vola» dove si vede, come il pollice, e aspetta la scena dopo */
+  const vola = async (da, verso) => {
+    await pagina.valuta(() => { window.__spia.vola = null; window.__spia.cercaVola = true; });
+    await pausa(3000);
+    const dove = await pagina.valuta(() => window.__spia.vola);
+    if (!dove) throw new Error(`nella scena «${da}» non trovo il pulsante «Vola»`);
+    await pagina.tocca(...dove);
+    return scena(verso).catch(() => { throw new Error(`ho toccato «Vola» e la scena «${verso}» non si è aperta`); });
+  };
   const esito = { tappa: quale, schermo: nome };
   try {
-    const args = quale === 'volo' ? ['--scena=volo', `--missione=${op.missione || 'op3-m1'}`, '--seme=7'] : [];
-    await pagina.vai(`http://127.0.0.1:${porta}/?${args.map((a) => `a=${encodeURIComponent(a)}`).join('&')}`);
+    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : ''}`);
     esito.pronta_s = await scena(quale);
     await pausa(Number(op.secondi || 40) * 1000);
     await foto(quale);
-    if (quale === 'menu') {   // «Vola» sta in basso a destra in ogni formato: un tocco vero, come il pollice
-      const [w, h] = await pagina.lati();
-      await pagina.tocca(w - Math.min(120, w / 4), h - 45);
-      esito.briefing_s = await scena('briefing').catch(() => { throw new Error('ho toccato «Vola» e il briefing non si è aperto'); });
+    if (quale === 'menu') {
+      const a = await pagina.valuta(leggiAttesa).catch((e) => ({ passi: [], guasto: e.message }));
+      a.passi.sort((x, y) => y[1] - x[1]);
+      console.log(`       apertura ${nome}: motore acceso a ${a.motore / 1000} s, poi ${a.passi.length} passi in ${Math.round(a.passi.reduce((t, x) => t + x[1], 0) / 1000)} s${a.guasto ? ` (${a.guasto})` : ''}\n         ${a.passi.slice(0, 14).map(([k, ms]) => `${k} ${ms} ms`).join('\n         ')}`);
+      esito.attesa = a;
+      // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
+      esito.briefing_s = await vola('menu', 'briefing');
       await pausa(8000);
       await foto('briefing');
+      esito.decollo_s = await vola('briefing', 'volo');
+      // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
+      await pausa(5000);
+      const prima = await pagina.valuta(() => window.__spia.programmi);
+      await pausa(20000);
+      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.programmi) - prima;
+      await foto('decollo');
+      console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
   } catch (e) { difetti.push(e.message.split('\n')[0]); }
   if (!pagina.chiusa) {
@@ -174,6 +236,7 @@ async function tappa(motore, porta, quale, nome, dove) {
     if (s) ({ righe } = s, difetti.push(...s.guasti.map((g) => `errore della pagina: ${g.slice(0, 300)}`)));
     if (s) Object.assign(esito, { wasm_mb: Math.round(s.memoria / MB), immagini_mb: Math.round(s.immagini / MB), chiamate: s.chiamate, triangoli: Math.round(s.triangoli), programmi: s.programmi, quadri: s.quadri, processore_ms: Math.round(s.conti * 10) / 10 });
   }
+  esito.scaricati_mb = Math.round(server.dati / MB);
   for (const r of new Set(righe)) if (/ERROR:|CONTEXT_LOST|out of memory/i.test(r)) difetti.push(r.split('\n')[0].slice(0, 300));
   for (const [cosa, tetto] of Object.entries(TETTI)) if (esito[cosa] > tetto) difetti.push(`${cosa} ${esito[cosa]} sopra il tetto di ${tetto}`);
   esito.avvisi = [...new Set(righe.filter((r) => /WARNING:/.test(r)).map((r) => r.split('\n')[0]))];
@@ -183,24 +246,23 @@ async function tappa(motore, porta, quale, nome, dove) {
 }
 
 try {
-  const cartella = path.resolve(op.cartella || path.join(RADICE, 'godot-prove/pacchi/gioco-web-app-op3-m1'));
-  if (!fs.existsSync(path.join(cartella, 'index.html'))) throw new Error(`manca ${cartella}/index.html: prima esporta.mjs --per web`);
+  const cartella = path.resolve(op.cartella || path.join(RADICE, 'godot-prove/pacchi/pagina-web'));
+  if (!fs.existsSync(path.join(cartella, 'index.html'))) throw new Error(`manca ${cartella}/index.html: va preparata, i comandi sono in cima a questo file`);
   const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `browser-${motore}`);
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(dove, { recursive: true });
-  const server = await servi(cartella), porta = server.address().port, resoconto = [];
-  const peso = fs.readdirSync(cartella).reduce((s, f) => s + fs.statSync(path.join(cartella, f)).size, 0) / MB;
+  const server = await servi(cartella), resoconto = [];
   for (const nome of String(op.formati || 'iphone-lato,ipad').split(',')) {
     if (!SCHERMI[nome]) throw new Error(`schermo sconosciuto: ${nome} (ci sono ${Object.keys(SCHERMI).join(', ')})`);
     for (const quale of String(op.tappe || 'menu,volo').split(',')) {
-      const e = await tappa(motore, porta, quale, nome, dove);
+      const e = await tappa(motore, server, quale, nome, dove);
       resoconto.push(e);
-      console.log(`${e.difetti.length ? 'ERRORE' : 'ok    '} ${motore} ${nome} ${quale}: pronta in ${e.pronta_s ?? '—'} s, WebAssembly ${e.wasm_mb ?? '?'} MB, immagini ${e.immagini_mb ?? '?'} MB, ${e.chiamate ?? '?'} chiamate, ${e.triangoli ?? '?'} triangoli, processore ${e.processore_ms ?? '?'} ms a fotogramma`);
+      console.log(`${e.difetti.length ? 'ERRORE' : 'ok    '} ${motore} ${nome} ${quale}: pronta in ${e.pronta_s ?? '—'} s, scaricati ${e.scaricati_mb} MB, WebAssembly ${e.wasm_mb ?? '?'} MB, immagini ${e.immagini_mb ?? '?'} MB, ${e.chiamate ?? '?'} chiamate, ${e.triangoli ?? '?'} triangoli, processore ${e.processore_ms ?? '?'} ms a fotogramma`);
       for (const d of e.difetti.slice(0, 12)) console.log(`       ${d}`);
     }
   }
   server.close();
-  fs.writeFileSync(path.join(dove, 'resoconto.json'), JSON.stringify({ motore, peso_mb: Math.round(peso), tappe: resoconto }, null, 2));
-  console.log(`pacchetto ${peso.toFixed(0)} MB, foto in ${path.relative(RADICE, dove)}`);
+  fs.writeFileSync(path.join(dove, 'resoconto.json'), JSON.stringify({ motore, tappe: resoconto }, null, 2));
+  console.log(`foto in ${path.relative(RADICE, dove)}`);
   process.exit(resoconto.some((e) => e.difetti.length) ? 1 : 0);
 } catch (e) {
   console.error(`NON VERIFICATO: ${e.message}`);
