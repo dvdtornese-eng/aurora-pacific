@@ -84,6 +84,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:02 |  | controllo: «Un Wildcat torna indietro. Chiunque tu sia: tremilatrecento metri, dritto sopra di noi.» |
 | 3:08 |  | riserva: «Li vediamo. Otto, serrati come mattoni. Contro noi due.» |
 | 3:13 |  | controllo: «Non sparate! È un Wildcat! È dei nostri!» |
+| 3:39 |  | riserva: «Wildcat da ovest, fa' presto. Questi non rallentano per noi.» |
 | 3:49 |  | riserva: «Mi si sono inceppate le armi. Resto lo stesso. Loro non lo sanno.» |
 | 3:49 | obiettivo riuscito: torna |  |
 | 3:55 |  | riserva: «Il mio capo lavora a destra. Tu prendi il lato sinistro!» |

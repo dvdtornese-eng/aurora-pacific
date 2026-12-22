@@ -30,6 +30,8 @@ func _ready() -> void:
 		chi.preferiti.append(StringName(g))
 	chi.nave = StringName(o.get("nave", ""))
 	chi.poi = StringName(o.get("poi", ""))
+	# chi guarda il filmato d'apertura vola dritto finché non finisce; --fermo=0 è chi lo salta subito
+	var fermo: float = (o.get("fermo", str(dati.get("apertura_s", 0))) as String).to_float()
 	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)
 	var zitto: bool = o.has("riassunto")
 	var addosso: Dictionary[String, int] = {}
@@ -39,7 +41,7 @@ func _ready() -> void:
 	var peggio: int = 0
 	while b.passo_n < massimo and not b.finita:
 		b.eventi.clear()
-		var c: ComandiVolo = chi.decidi(b)
+		var c: ComandiVolo = chi.decidi(b) if b.secondi() >= fermo else ComandiVolo.new()
 		var t0: int = Time.get_ticks_usec()
 		b.passo(c)
 		var t: int = Time.get_ticks_usec() - t0

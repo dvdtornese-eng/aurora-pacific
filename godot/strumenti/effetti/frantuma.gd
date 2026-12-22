@@ -18,7 +18,7 @@ const LATO_LEGGERO: float = 1.3
 ## i nodi del modello che fanno un pezzo da soli: «+x» e «-x» = la metà destra e la sinistra
 const DA_SOLI: Dictionary[String, String] = {"Alettone_sx": "alettone_sx", "Alettone_dx": "alettone_dx", "Timone": "timone",
 	"Equilibratore": "equilibratore", "Elica": "elica"}
-const DENTRO: Array[String] = ["Corpo", "Flap_sx", "Flap_dx"]      ## questi si dividono con la ricetta; il resto (vetro, carrello) resta fuori
+const DENTRO: Array[String] = ["Corpo", "Flap_sx", "Flap_dx", "Freno_sx", "Freno_dx"]      ## questi si dividono con la ricetta; il resto (vetro, carrello) resta fuori
 
 ## per modello, in metri: dove finisce il motore, dove comincia l'ala, dove comincia la coda, quanto sono larghi i suoi piani, quanto
 ## è alta la deriva; poi i semi delle celle [nome, parte, dove]. Il taglio a metà ala cade dove la sagoma dei colpi la divide
@@ -47,6 +47,14 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.3, -0.2, 6.1)], ["piano_dx", "piano_dx", Vector3(1.3, -0.2, 6.1)],
 		["radice_sx", "ala_sx", Vector3(-2.5, -0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-5.6, 0.1, 0.4)], ["punta_sx", "ala_sx", Vector3(-7.1, 0.2, 0.3)],
 		["radice_dx", "ala_dx", Vector3(2.5, -0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(5.6, 0.1, 0.4)], ["punta_dx", "ala_dx", Vector3(7.1, 0.2, 0.3)]]},
+	"sbd": {"motore_z": -1.1, "ala_x": 0.8, "ala_z": 2.6, "coda_z": 4.7, "stab_x": 0.3, "deriva_y": 0.45, "semi": [
+		["motore_sx", "motore", Vector3(-0.4, 0.0, -2.0)], ["motore_dx", "motore", Vector3(0.4, 0.0, -2.0)],
+		["muso", "fusoliera", Vector3(0.0, 0.2, -0.6)], ["abitacolo", "fusoliera", Vector3(0.0, 1.0, 1.2)],
+		["ventre", "fusoliera", Vector3(0.0, -0.5, 0.8)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.1, 3.5)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.0, 5.7)], ["deriva", "deriva", Vector3(0.0, 1.1, 6.0)],
+		["piano_sx", "piano_sx", Vector3(-1.3, 0.3, 5.8)], ["piano_dx", "piano_dx", Vector3(1.3, 0.3, 5.8)],
+		["radice_sx", "ala_sx", Vector3(-1.9, -0.5, 0.5)], ["ala_sx", "ala_sx", Vector3(-4.7, -0.2, 0.3)], ["punta_sx", "ala_sx", Vector3(-5.9, 0.0, 0.3)],
+		["radice_dx", "ala_dx", Vector3(1.9, -0.5, 0.5)], ["ala_dx", "ala_dx", Vector3(4.7, -0.2, 0.3)], ["punta_dx", "ala_dx", Vector3(5.9, 0.0, 0.3)]]},
 }
 
 

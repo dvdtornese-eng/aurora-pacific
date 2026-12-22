@@ -44,6 +44,7 @@
   "op3-m3.radio.altra": { "voce": "mitragliere", "en": "That was the other carrier! Well, she's burning all the same.", "it": "Quella era l'altra portaerei! Be', brucia lo stesso." },
   "op3-m3.radio.mancata": { "voce": "mitragliere", "en": "In the water, close to the hull. We've still got the two small ones.", "it": "In acqua, vicino allo scafo. Ci restano le due piccole." },
   "op3-m3.radio.risali": { "voce": "capo", "en": "Nine, climb back up and go again. We'll wait for you outside.", "it": "Nove, risali e riprova. Ti aspettiamo fuori." },
+  "op3-m3.radio.quaranta": { "voce": "capo", "en": "Nine, she's still turning below you. Forty seconds, then the fighters are up.", "it": "Nove, sta ancora virando, sotto di te. Quaranta secondi, poi arrivano i caccia." },
   "op3-m3.radio.finite": { "voce": "mitragliere", "en": "That was the last one. We've got nothing left to drop.", "it": "Era l'ultima. Non abbiamo più niente da sganciare." },
   "op3-m3.radio.tardi": { "voce": "capo", "en": "Too late, Nine. The fighters are climbing. Break off.", "it": "Troppo tardi, Nove. I caccia stanno salendo. Lascia perdere." },
   "op3-m3.radio.brucia": { "voce": "mitragliere", "en": "Two hits, one after the other! She's on fire from end to end!", "it": "Due colpi a segno, uno dietro l'altro! Brucia da prua a poppa!" },

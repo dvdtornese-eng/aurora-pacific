@@ -180,7 +180,7 @@
    { "tipo": "radio", "battuta": "op1-m2.radio.non_affonda", "da": "due" } ] },
   { "id": "scoppia", "se": { "tipo": "una", "di": [
     { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 15 }, { "tipo": "distanza", "a": "giocatore", "b": "kisaragi", "sotto_m": 1500 } ] },
-    { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 72 } ] }, "allora": [
+    { "tipo": "dopo", "innesco": "quasi_fermo", "secondi": 50 } ] }, "allora": [
    { "tipo": "fase", "id": "silenzio" },
    { "tipo": "colpisci", "bersaglio": "kisaragi", "colpi": 5 } ] },
   { "id": "saltata", "se": { "tipo": "tutte", "di": [
