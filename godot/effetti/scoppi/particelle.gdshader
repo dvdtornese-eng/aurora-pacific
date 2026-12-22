@@ -21,10 +21,11 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 
 const int STRATI = 12;
 const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
+const float DIRADA_DA = 0.10, DIRADA_A = 0.32;   // raggio / distanza: con 60 gradi di campo, da un sesto a mezza altezza dello schermo
 const float CELLA = 341.0 / 2048.0;      // lato di un fotogramma nel foglio (6×6)
 uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 1/s, spinta m/s² (+ sale), quanto segue il vento
 uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
-uniform vec4 foglio[STRATI];   // quale (0 = a, 1 = b, 2 = minuti), esponente del tempo, esposizione (s) delle scintille, ripete (0/1)
+uniform vec4 foglio[STRATI];   // quale (0 = a, 1 = b, 2 = minuti), esponente del tempo, scintille: esposizione (s), gli altri: quanto si dirada da vicino (0..1), ripete (0/1)
 uniform vec4 lume[STRATI];     // forza del fuoco, quanto in fretta si spegne, quanto prende la luce del giorno, bagliore dal basso
 uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1), quanto in fretta si spegne il bagliore dal basso, di quanto (m) chi rinasce cambia posto, mai più vicino di (m; se negativo: quanta foschia si toglie)
 uniform sampler2DArray foglio_a : repeat_disable, filter_linear_mipmap;
@@ -135,6 +136,8 @@ void vertex() {
 		posto = centro + (destra * mm.x + alto * mm.y) * r;
 		// attraversando uno scoppio lo schermo non si copre tutto: chi è addosso alla camera sfuma
 		a *= smoothstep(0.12, 0.75, d / max(r, 1e-3));
+		// il fumo di chi cade davanti si attraversa di continuo: quanto più uno sbuffo è grande sullo schermo, tanto meno copre
+		a *= 1.0 - foglio[s].z * smoothstep(DIRADA_DA, DIRADA_A, r / d);
 		// e da molto lontano non sfarfalla: più tenue invece che più piccolo di un pixel
 		a *= clamp(r / px, 0.0, 1.0);
 	}
