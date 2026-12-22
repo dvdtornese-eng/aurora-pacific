@@ -157,6 +157,15 @@ func prova_strumenti_che_si_rompono() -> void:
 	b.smonta()
 
 
+## chi scende a riarmare con un siluro e riparte con le bombe deve vedere le bombe sul tasto (op4-m4)
+func prova_carico_nuovo_dopo_il_riarmo() -> void:
+	var dati: Dictionary = Campagna.missione(&"op4-m4")
+	uguale(HudVolo.carico_adesso(dati, {}), "siluro_mk13", "si parte con il siluro")
+	uguale(HudVolo.carico_adesso(dati, {"via": 0.0, "carica": 240.0}), "bombe_500_100_100", "dopo il primo riarmo le bombe")
+	uguale(HudVolo.carico_adesso(dati, {"carica_ancora": 560.0, "carica": 240.0}), "siluro_mk13", "dopo il secondo di nuovo un siluro")
+	uguale(HudVolo.carico_adesso({}, {}), "", "volo libero: niente di scritto")
+
+
 func prova_carico_senza_parole() -> void:
 	uguale(HudVolo.sagome_del_carico("siluro_mk13"), PackedByteArray([Pulsante.SILURO]), "un siluro")
 	uguale(HudVolo.sagome_del_carico("bombe_500_100_100"), PackedByteArray([Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]), "una grande e due piccole")

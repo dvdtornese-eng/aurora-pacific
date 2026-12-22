@@ -122,3 +122,26 @@ func prova_chi_tocca_il_mare_cade() -> void:
 	var e: Array[Evento] = _vola(b, 1.0)
 	uguale(b.vivi(&"basso"), 0, "non è più vivo")
 	uguale(_quanti(e, Evento.Tipo.SCHIANTO_MARE), 1, "e lo schianto si vede")
+
+
+## op1-g2: una formazione in planata scendeva di 12 metri ogni 100 qualunque cosa dicesse la missione, e per bombardare risaliva alla quota di partenza
+func prova_scende_in_planata_e_bombarda_da_basso() -> void:
+	var quote: Array[float] = []
+	for in_piu: Dictionary in [{}, {"discesa": 0.3}]:
+		var va: Dictionary = {"tipo": "rotta", "punti": [[0, 1000, 4000]], "poi": "avanti"}
+		va.merge(in_piu)
+		var b: Battaglia = _apri(_missione([_gruppo("betty", "g4m", "giappone", 3, [3000, 3000, 9000], 0, va, {"ruolo": "bombardiere"})]))
+		_vola(b, 50.0)
+		quote.append(b.primo_di(&"betty").pos.y)
+	verifica(quote[0] > 2350.0, "senza «discesa» scende piano come prima (%.0f m)" % quote[0])
+	verifica(quote[1] < 2100.0, "con «discesa» scende in planata (%.0f m)" % quote[1])
+	for quota: float in [0.0, 500.0]:
+		var bomba: Dictionary = {"tipo": "bombarda", "bersagli": ["cv"], "aerei_per_bersaglio": 3, "separa_a_m": 2500, "errore_m": 20, "uscita": "via"}
+		if quota > 0.0:
+			bomba["quota_m"] = quota
+		var g: Dictionary = _gruppo("betty", "g4m", "giappone", 3, [0, 800, 7000], 0, bomba, {"ruolo": "bombardiere", "carico": "bomba_250"})
+		var b: Battaglia = _apri(_missione([g], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 0], 90, 0)], "punti": {"via": [0, 500, -9000]}}))
+		var lasciate: Array[Evento] = _vola(b, 100.0).filter(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.SGANCIO)
+		verifica(lasciate.size() == 3, "sganciano tutti e tre (%d)" % lasciate.size())
+		for e: Evento in lasciate:
+			vicino(e.pos.y, quota if quota > 0.0 else 800.0, 90.0, "a che quota sganciano")

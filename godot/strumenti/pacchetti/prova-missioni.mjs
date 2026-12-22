@@ -21,12 +21,15 @@ const apri = (id) => new Promise((fatto) => {
     '--', `--pacchetti=${path.join(DA, 'pacchetti')}`, '--profilo=web', '--scena=volo', `--missione=${id}`], { env: { ...process.env, HOME: casa, XDG_DATA_HOME: casa }, timeout: SCADE });
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { detto += d; });
   p.on('close', (codice) => {
-    const errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r)))];
+    const errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r) && !ALL_USCITA.test(r)))];
     if (codice !== 0) errori.push(`uscito con ${codice}`);
     if (!detto.includes('SCENA volo')) errori.push('il volo non è cominciato');
     fatto({ id, errori });
   });
 });
+
+// si chiude a metà volo: se in quel momento parla la radio, il motore lo dice all'uscita. Non è un file che manca
+const ALL_USCITA = /resources still in use at exit/;
 
 const coda = chieste.length ? [...chieste] : [...tutte], rosse = [];
 let provate = 0;

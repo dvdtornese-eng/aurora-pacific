@@ -127,19 +127,23 @@ func _scarto(io: Aereo, meta: Vector3) -> Vector2:
 
 func _attacca_nave(b: Battaglia, io: Aereo, c: ComandiVolo) -> ComandiVolo:
 	var n: Nave = b.per_nave[nave]
+	if io.ruolo == &"silurante":
+		return _silura(b, io, c, n)
+	return _in_picchiata(b, io, c, n.pos + Vector3(0.0, n.ponte(), 0.0), n.vel)
+
+
+## la corsa col siluro: si punta dove la nave sarà quando il siluro arriva; negli ultimi 2,5 km basso sull'acqua e piano
+func _silura(b: Battaglia, io: Aereo, c: ComandiVolo, n: Nave, sbaglio: Vector3 = Vector3.ZERO) -> ComandiVolo:
 	var piano: float = Compiti.piano(io.pos, n.pos)
 	var tocco: bool = b.passo_n % 20 < 3                 # il tasto si preme e si lascia
-	if io.ruolo == &"silurante":
-		# il punto dove la nave sarà quando il siluro arriva; negli ultimi 2,5 km basso sull'acqua e piano
-		var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
-		var la: Vector3 = n.pos + n.vel * (piano / corre) if piano < 1500.0 else n.pos
-		var quota: float = 28.0 if piano < 3000.0 else maxf(90.0, (piano - 3000.0) * 0.12)
-		_in_piano(b, io, c, la, quota)
-		c.emergenza = piano > 3500.0
-		c.freno = piano < 2500.0 and io.tas > 84.0
-		c.sgancio = tocco and piano < 900.0 and absf(_scarto(io, la).x) < 0.06 and io.pos.y < 45.0
-		return c
-	return _in_picchiata(b, io, c, n.pos + Vector3(0.0, n.ponte(), 0.0), n.vel)
+	var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
+	var la: Vector3 = (n.pos + n.vel * (piano / corre) if piano < 1500.0 else n.pos) + sbaglio
+	var quota: float = 28.0 if piano < 3000.0 else maxf(90.0, (piano - 3000.0) * 0.12)
+	_in_piano(b, io, c, la, quota)
+	c.emergenza = piano > 3500.0
+	c.freno = piano < 2500.0 and io.tas > 84.0
+	c.sgancio = tocco and piano < 900.0 and absf(_scarto(io, la).x) < 0.06 and io.pos.y < 45.0
+	return c
 
 
 ## in picchiata: si arriva quasi sopra, poi il muso sul punto dove la bomba deve cadere; molla quando cadrebbe entro `largo` metri
