@@ -38,9 +38,28 @@
           "argomenti": [
             "volo"
           ]
+        },
+        {
+          "chiama": "ScenaVolo/Regia",
+          "metodo": "salta"
         }
       ],
-      "attesa": 30
+      "attesa": 30,
+      "disegna": 8
+    },
+    {
+      "nome": "folla",
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/folla.gd",
+          "metodo": "avanti",
+          "argomenti": [
+            50
+          ]
+        }
+      ],
+      "attesa": 30,
+      "disegna": 8
     }
   ]
 }

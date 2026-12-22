@@ -33,6 +33,8 @@ function esporta(p, per, g) {
   if (!x) throw new Error(`piattaforma sconosciuta: ${per} (ci sono ${Object.keys(PER).join(', ')})`);
   const dove = prepara(p, PURO ? {} : { conMotore: true, avvio: piano(p, { impostazioni: x.impostazioni || [], emulatore: Boolean(x.emulatore) }) });
   importa(g, dove);
+  // l'app di prova porta con sé prove/: le tappe del piano possono usare i suoi piloti finti. Quella dei giocatori no
+  if (!PURO) { const f = path.join(dove, 'export_presets.cfg'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('exclude_filter="prove/*, ', 'exclude_filter="')); }
   const shader = op.shader === 'true';
   if (shader) { const f = path.join(dove, 'export_presets.cfg'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('shader_baker/enabled=false', 'shader_baker/enabled=true')); }
   const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}`);
