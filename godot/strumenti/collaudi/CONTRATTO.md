@@ -55,6 +55,9 @@ File `prova_*.gd` nel progetto, che estendono una classe con `errori: Array[Stri
 Ognuno scrive **solo** nella propria cartella. Motore, `collauda.mjs`, `piattaforme/`, `godot-prove/banco/` e workflow: coordinatore del thread. Niente commit dagli agenti: li fa il coordinatore.
 Nel cloud ci sono 4 processori divisi con altri: un solo Godot per agente alla volta, comandi sotto il minuto dove si può.
 
+## Giri e grafica
+Telefoni ed emulatori fanno il piano due volte, dritto e di lato: un'azione con `"dal_secondo_giro": true` riporta il gioco al punto di partenza. Il collaudo passa `--profilo=` del formato e il gioco deve usarlo davvero, altrimenti è rosso.
+
 ## Tappe senza foto
 
 `"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.

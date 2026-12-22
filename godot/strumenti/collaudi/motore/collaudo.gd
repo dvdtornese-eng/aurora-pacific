@@ -21,6 +21,7 @@ var _telefono: bool = false
 var _lento: bool = false               ## simulatore Apple: OpenGL disegnato dal processore a schermo pieno, decine di secondi a fotogramma
 var _orecchio: AudioEffectCapture
 var _inizio_script: int = 0
+var _giri: int = 0
 var _tempi_script: PackedFloat64Array = []
 
 
@@ -132,6 +133,7 @@ func _controlla_profilo(formato: String) -> void:
 
 
 func _giro(formato: String) -> void:
+	_giri += 1
 	_rapporto = {
 		"versione": 1, "progetto": _piano["progetto"], "piattaforma": OS.get_name().to_lower().replace("os x", "macos"), "formato": formato,
 		"profilo": _piano.get("profili", {}).get(formato, _piano.get("profilo", "mobile")), "finito": false,
@@ -164,6 +166,8 @@ func _tappa(t: Dictionary, formato: String) -> void:
 				break
 	_orecchio.clear_buffer()
 	for a: Dictionary in t.get("azioni", []):
+		if a.get("dal_secondo_giro", false) and _giri < 2:
+			continue
 		await _azione(a)
 	for i: int in int(t.get("attesa", 30)):
 		await get_tree().process_frame

@@ -2,6 +2,16 @@
   "tappe": [
     {
       "nome": "menu",
+      "azioni": [
+        {
+          "chiama": ".",
+          "metodo": "vai",
+          "argomenti": [
+            "menu"
+          ],
+          "dal_secondo_giro": true
+        }
+      ],
       "attesa": 40
     },
     {
