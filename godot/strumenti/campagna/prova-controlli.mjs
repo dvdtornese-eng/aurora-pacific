@@ -28,6 +28,18 @@ const GUASTI = { 'op1-m1': {
   'il Due non arriva mai alla spiaggia': m => { innesco(m, 'sui_sassi').se.di[1].sotto_m = 5; },
   'il Due perso non si butta mai': m => { innesco(m, 'due_salta').se.di[2].di = [{ tipo: 'distanza', a: 'giocatore', b: 'due', sopra_m: 40000 }]; },
   'camera dentro il cacciatorpediniere': (m, t, f) => { f.inquadrature[1].da = [20, 12, -10]; },
+}, 'op1-m3': {
+  'chi va dritto senza fare niente trova l\'isola': m => { m.giocatore.pos = [5822, 4270, -1452]; },
+  'il Tre non trova mai l\'isola': m => { innesco(m, 'trovata_tre').se.di[0].secondi = 900; },
+  'il deposito non porta via i magazzini': m => { innesco(m, 'deposito_salta').allora.shift(); },
+  'il deposito regge a tutto': m => { m.bersagli.find(b => b.id === 'munizioni').bombe_per_cadere = 5; },
+  'il capo non cade mai': m => { innesco(m, 'capo_giu').se.di[0].secondi = 900; },
+  'nessuno dice che le bombe sono finite': m => { innesco(m, 'scarico').se.di[1].almeno = 4; },
+  'caccia che non raggiungono nessuno': m => { gruppo(m, 'caccia').velocita = 70; },
+  'il mitragliere spara anche se si scarta': m => { innesco(m, 'colpo_1').se.di[0] = { tipo: 'dopo', innesco: 'non_ascoltarlo', secondi: 0 }; innesco(m, 'colpo_1').se.di.splice(1, 1); },
+  'nessuno dice chi ha trovato l\'isola': m => { innesco(m, 'guardavo_indietro').se.di[1].innesco = 'trovata_tre'; },
+  'bomba su un bersaglio che non c\'è': m => { gruppo(m, 'due').compito = { ...innesco(m, 'attacco').allora[3].compito, bersagli: ['torre'] }; },
+  'camera dentro il mitragliere': (m, t, f) => { f.inquadrature[1].da = [1, 1, -2]; },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },

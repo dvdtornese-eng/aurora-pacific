@@ -95,6 +95,7 @@ func prova_soggetti_dell_apertura() -> void:
 	_soggetti(&"op3-m2", [&"tbf", &"tbf", &"hiryu", &"a6m", &"tbf"], 23)
 	_soggetti(&"op1-m1", [&"d3a", &"p40", &"p40", &"d3a", &"p40"], 14)
 	_soggetti(&"op1-m2", [&"f4f", &"hayate", &"f4f", &"f4f", &"f4f"], 5)
+	_soggetti(&"op1-m3", [&"sbd", &"sbd", &"sbd", &"sbd"], 7)
 	_soggetti(&"op3-m3", [&"sbd", &"kaga", &"sbd", &"a6m", &"sbd"], 25)
 	var chi: PartitaFinta = _in_scena(Campagna.missione(&"op3-m3"))
 	uguale(chi.cerca(&"gregario_16").tipo, &"tbd", "op3-m3: gli Zero dell'apertura inseguono i siluranti")
@@ -156,6 +157,31 @@ func prova_partenze_di_wake() -> void:
 	verifica((pista - trasporto).normalized().dot(Campagna.verso(Campagna.rotta(m, &"trasporto"))) < -0.9, "il trasporto scappa lontano dall'isola")
 	for g: Dictionary in m["gruppi"]:
 		uguale(g["parte"], "usa", "nessun aereo nemico")
+
+
+## op1-m3: andando dritti si passa accanto all'isola senza trovarla; il sole vero di quel mattino sta dove la missione dice di uscire
+func prova_partenze_di_roi() -> void:
+	var m: Dictionary = Campagna.missione(&"op1-m3")
+	var punti: Dictionary = m["punti"]
+	var pista: Vector3 = Campagna.punto(punti["pista"])
+	var io: Vector3 = Campagna.partenza(m, &"giocatore")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"giocatore"))
+	var destra: Vector3 = avanti.cross(Vector3.UP)
+	var isola: Vector3 = (pista - io).slide(Vector3.UP)
+	vicino(io.y, 4270.0, 1.0, "la quota di partenza, quattordicimila piedi")
+	verifica(isola.dot(avanti) > 5000.0, "l'isola è ancora lontana, nella foschia")
+	verifica(isola.dot(destra) > 2300.0 and isola.dot(destra) < 3000.0, "e resta a destra: chi va dritto la passa")
+	var isolotto: Vector3 = (Campagna.punto(punti["isolotto"]) - io).slide(Vector3.UP)
+	verifica(isolotto.normalized().dot(avanti) > 0.98, "davanti al muso c'è l'isolotto sbagliato")
+	var a: Dictionary = m["ambiente"]
+	var g: PackedStringArray = (a["data"] as String).split("-")
+	var sole: Vector2 = SoleVero.posizione(g[0].to_int(), g[1].to_int(), g[2].to_int(), a["ora"], a["fuso"], a["lat"], a["lon"])
+	verifica(sole.x > 0.5 and sole.x < 6.0, "il sole è appena sorto (%.1f gradi)" % sole.x)
+	var uscita: Vector3 = (Campagna.punto(punti["sole"]) - pista).slide(Vector3.UP).normalized()
+	verifica(uscita.dot(Campagna.verso(sole.y)) > 0.999, "«verso il sole» è davvero verso il sole (%.1f gradi)" % sole.y)
+	verifica(avanti.dot(Campagna.verso(sole.y)) < -0.8, "all'inizio il sole sta alle spalle")
+	for b: Dictionary in m["bersagli"]:
+		verifica(Vector2(b["pos"][0], b["pos"][1]).length() < 1700.0, "%s sta su Roi o su Namur" % b["id"])
 
 
 ## op3-m3: si comincia a quota di picchiata, con il sole alle spalle, e il bersaglio davanti

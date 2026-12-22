@@ -101,7 +101,11 @@ function rossi(g, attesi) {
   }
 }
 
-const buono = giro('sano', {});
+// una sagoma finta nelle prove va bene, se l'esportazione le lascia fuori
+const buono = giro('sano', {
+  'prove/sagoma.gd': 'extends Node\n\nfunc f() -> BoxMesh:\n\treturn BoxMesh.new()\n',
+  'export_presets.cfg': '[preset.0]\n\nname="Linux"\nplatform="Linux"\nexport_filter="all_resources"\ninclude_filter="*.json"\nexclude_filter="prove/*, uscite/*"\nexport_path=""\n\n[preset.0.options]\n\nbinary_format/architecture="x86_64"\n',
+});
 controllo(buono.codice === 0 && buono.rapporto.esito === 'verde', 'progetto sano: verde', buono.testo);
 controllo(buono.rapporto.righe.every((r) => r.esito === 'verde'), 'progetto sano: tutte le righe verificate e verdi', buono.testo);
 
@@ -118,6 +122,7 @@ rossi(giro('guasto-codice', {
   'nave.gd': 'extends Node\n\nfunc f() -> void:\n\tvar s: SurfaceTool = SurfaceTool.new()\n\tprint(s)\n',
   'scafo.gd': 'extends Node\n\nfunc f(m: ArrayMesh, a: Array) -> void:\n\tm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)\n',
   'export_presets.cfg': '[preset.0]\n\nname="Mac"\nplatform="macOS"\ninclude_filter="*.json"\n',
+  'prove/sagoma.gd': 'extends Node\n\nfunc f() -> BoxMesh:\n\treturn BoxMesh.new()\n',
   'dati/onde.comp': '#version 450\n',
   'legge_onde.gd': 'extends Node\n\nconst VIA: String = "res://dati/onde.comp"\n',
   'zitto.gd': 'extends Node\n\n@warning_ignore("untyped_declaration")\nvar z = 1\n',
@@ -154,6 +159,7 @@ rossi(giro('guasto-codice', {
   ['3D costruito in codice', /aereo\.tscn usa BoxMesh/, 'aereo fatto di BoxMesh'],
   ['3D costruito in codice', /nave\.gd usa SurfaceTool/, 'nave costruita con SurfaceTool'],
   ['riferimenti', /dati\/onde\.comp: gli script lo leggono ma/, 'file letto dal gioco che non entra nell\'app esportata'],
+  ['3D costruito in codice', /prove\/sagoma\.gd usa BoxMesh/, 'sagoma di prova che finirebbe nell\'app (prove/ non esclusa)'],
   ['3D costruito in codice', /scafo\.gd usa add_surface_from_arrays/, 'scafo costruito a triangoli'],
 ]);
 

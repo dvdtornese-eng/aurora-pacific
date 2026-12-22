@@ -92,7 +92,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · Decollo sotto le bombe | 7/12/1941 | Difesa di una base + combattimento aereo | P-40 | Staccarsi da terra in mezzo all'attacco, restare rasoterra finché non c'è velocità, poi mettersi in fila dietro a chi mitraglia il campo. |
 | m2 · Wake non si arrende | 11/12/1941 | Attacco a navi | F4F Wildcat | Attaccare navi con bombe troppo piccole per affondarle: mirare a quello che brucia, poi finire il lavoro con le mitragliatrici. |
-| m3 · Il primo colpo di ritorno | 1/2/1942 | Da portaerei + bombardamento | SBD Dauntless | Lanciarsi dal ponte al buio e sganciare solo dopo aver riconosciuto l'isola nella foschia. |
+| m3 · Il primo colpo di ritorno | 1/2/1942 | Bombardamento + combattimento aereo | SBD Dauntless | Riconoscere l'isola giusta nella foschia grazie a chi guarda all'indietro, poi volare dritto nel sole con i caccia in coda perché il mitragliere possa mirare. |
 | m4 · I bimotori su Lexington (finale) | 20/2/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Lasciare la prima formazione a metà e correre dal lato opposto, dove arriva la seconda. |
 | s1 · Alba verso Oahu | 7/12/1941 | Ricognizione + combattimento aereo | SBD Dauntless | Farsi riconoscere dalla contraerea amica: carrello giù e rotta dritta sotto il suo fuoco. |
 | s2 · La scia del periscopio | 1/2/1942 | Pattugliamento + difesa della flotta | F4F Wildcat | Sorvolare la scia di un periscopio per indicarla ai cacciatorpediniere, senza sparare. |
@@ -224,7 +224,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Tipo di missione | Oggi | Nuova campagna | Anche come secondo tipo |
 |---|---|---|---|
-| Combattimento aereo | 9, più 34 miste | 3 | 15 |
+| Combattimento aereo | 9, più 34 miste | 3 | 16 |
 | Intercettazione | 8 | 4 | 12 |
 | Scorta | 11 | 10 | 1 |
 | Difesa della flotta | 8 | 14 | 5 |
@@ -232,10 +232,10 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Attacco a terra | 15 | 7 | 2 |
 | Ricognizione | 0 | 8 | 0 |
 | Pattugliamento | 0 | 6 | 3 |
-| Bombardamento | 0 | 2 | 4 |
+| Bombardamento | 0 | 3 | 3 |
 | Siluri | 0 | 4 | 2 |
 | Difesa di una base | 0 | 7 | 2 |
-| Da portaerei | 1 | 4 | 4 |
+| Da portaerei | 1 | 3 | 4 |
 
 <!-- fine:tipi -->
 

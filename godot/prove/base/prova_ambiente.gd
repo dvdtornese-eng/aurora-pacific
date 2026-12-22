@@ -22,6 +22,16 @@ func prova_mappe() -> void:
 		verifica((Campagna.missione(id)["ambiente"] as Dictionary).has("mappa"), "%s dichiara la mappa" % id)
 
 
+func prova_solo_missioni_pronte() -> void:
+	var pronte: Array[StringName] = AmbienteMissione.giocabili()
+	verifica(pronte.has(&"op3-m1") and pronte.has(&"op3-m3"), "ci sono Midway e il mare aperto")
+	for id: StringName in Campagna.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		var terra: String = (m["ambiente"] as Dictionary)["mappa"]
+		var c_e: bool = terra == "mare" or FileAccess.file_exists(MondoSim.MAPPE % [terra, "json"])
+		uguale(pronte.has(id), c_e and int(m["formato"]) in Partita.FORMATI, "%s nel menu solo se pronta" % id)
+
+
 func prova_la_stessa_terra() -> void:
 	var m: MondoSim = MondoSim.new()
 	uguale(m.quota_suolo(1872.0, 75.0), 0.0, "senza mappa: mare")
