@@ -19,7 +19,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 sbd | 6449, 1070 | 4270 | 256 | 88 | il giocatore |
+| giocatore | 1 sbd | 4400, 1580 | 4270 | 256 | 88 | il giocatore |
 | capo | 1 sbd | +80, -45, +6 da giocatore |  |  |  | rotta |
 | due | 1 sbd | +35, -95, +2 da giocatore |  |  |  | segui capo |
 | tre | 1 sbd | +30, +45, +8 da giocatore |  |  |  | segui capo |
@@ -40,76 +40,76 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:00 | comincia la fase foschia |  |
 | 0:00 | nuovo obiettivo: roi |  |
 | 0:00 |  | capo: «Roi è una di queste isole. Nella foschia sembrano tutte uguali.» |
-| 0:06 |  | mitragliere: «Io vedo solo da dove veniamo. Dove andiamo, dimmelo tu.» |
-| 0:16 |  | capo: «La mappa è una foto grande come una cartolina. Chi vede una pista, lo dica.» |
-| 0:28 |  | capo: «I bombardieri vanno a Kwajalein. Roi resta a noi.» |
-| 0:41 |  | due: «Quella, dritta davanti. Sembra più grande delle altre.» |
-| 0:48 |  | capo: «La vedo. Dev'essere Roi. Preparatevi a scendere.» |
-| 1:04 |  | tre: «Capo, lì non c'è nessuna pista. C'è sabbia, e tre palme.» |
-| 1:18 |  | mitragliere: «A destra, quasi dietro. Una riga chiara, dritta. Le isole non hanno righe dritte.» |
-| 1:18 | nuovo obiettivo: trova |  |
-| 1:29 |  | mitragliere: «È una pista, ti dico. Vira a destra!» |
-| 1:58 |  | tre: «Ho virato troppo largo e... capo, è qui! La pista è qui!» |
-| 1:58 | comincia la fase attacco |  |
-| 1:58 | punto di ripresa |  |
-| 1:58 | obiettivo fallito: trova |  |
-| 2:04 |  | capo: «Buoni occhi. Io prendo gli hangar. Voi scegliete un bersaglio e scendete.» |
-| 2:11 |  | due: «Ci hanno sentiti passare! Sono già ai pezzi!» |
-| 2:18 |  | tre: «A sud, sotto i teloni: casse. Tante casse. Sono munizioni.» |
-| 2:46 |  | due: «Quattro, non girare lassù. Scegli qualcosa e scendi.» |
-| 3:02 | bersaglio perso: bimotore |  |
-| 3:04 | il giocatore sgancia su hangar_sud |  |
-| 3:05 |  | tre: «Hanno preso il capo! Brucia! Tira su, capo! Tira su!» |
-| 3:05 | cade capo (copione) |  |
-| 3:08 | bersaglio perso: hangar_sud |  |
-| 3:10 |  | mitragliere: «Preso. Tu non puoi vederlo, ma brucia.» |
-| 3:14 |  | due: «Qui Due. Non è risalito. Comando io. Continuate.» |
-| 3:20 |  | due: «Quattro, hai ancora bombe. Hangar, radio, aerei: va bene tutto.» |
-| 3:22 | il giocatore sgancia su fila |  |
-| 3:34 |  | mitragliere: «Ancora sabbia. Te ne resta una.» |
-| 3:43 | il giocatore sgancia su radio |  |
-| 3:55 | bersaglio perso: radio |  |
-| 3:55 | comincia la fase colpito |  |
-| 4:03 |  | due: «Può bastare. Fuori tutti, verso il sole!» |
-| 4:03 | comincia la fase uscita |  |
-| 4:03 | punto di ripresa |  |
-| 4:09 |  | tre: «Caccia! Due, escono dalla foschia, a nord!» |
-| 4:09 | entra caccia |  |
-| 4:18 |  | due: «Hanno il carrello fisso. Non sono Zero, ma corrono più di noi.» |
-| 4:26 |  | mitragliere: «Vola dritto nel sole. Chi ci segue non vede niente. Io sì.» |
-| 4:31 | comincia la fase nel_sole |  |
-| 4:31 | nuovo obiettivo: dritto |  |
-| 4:32 |  | due: «Quattro, due in coda! Vira! Vira!» |
-| 4:35 |  | mitragliere: «Non ascoltarlo. Dritto.» |
-| 4:42 |  | mitragliere: «Così non prendo niente! Dritto!» |
-| 4:47 |  | mitragliere: «Così... Fermo così...» |
-| 4:53 |  | mitragliere: «Uno. Non muoverti ancora.» |
-| 4:54 | cade caccia (copione) |  |
-| 4:54 | obiettivo riuscito: dritto |  |
-| 5:03 |  | mitragliere: «L'altro ha capito. Viene da sotto... Aspetta...» |
-| 5:11 | cade caccia (copione) |  |
-| 5:11 | comincia la fase casa |  |
-| 5:11 |  | mitragliere: «Due. Adesso puoi virare quanto vuoi.» |
-| 5:17 | obiettivo riuscito: roi |  |
-| 5:17 | esito: vittoria |  |
-| 5:17 |  | tre: «Eravamo in quattro. Ne conto tre.» |
-| 5:22 |  | due: «L'isola. Chi l'ha trovata?» |
-| 5:26 |  | tre: «Io, per sbaglio. Avrei preferito la trovasse lui.» |
+| 0:05 |  | mitragliere: «Io vedo solo da dove veniamo. Dove andiamo, dimmelo tu.» |
+| 0:12 |  | capo: «La mappa è una foto grande come una cartolina. Chi vede una pista, lo dica.» |
+| 0:18 |  | capo: «I bombardieri vanno a Kwajalein. Roi resta a noi.» |
+| 0:23 |  | due: «Quella, dritta davanti. Sembra più grande delle altre.» |
+| 0:27 |  | capo: «La vedo. Dev'essere Roi. Preparatevi a scendere.» |
+| 0:34 |  | tre: «Capo, lì non c'è nessuna pista. C'è sabbia, e tre palme.» |
+| 0:42 | nuovo obiettivo: trova |  |
+| 0:42 |  | mitragliere: «A destra, quasi dietro. Una riga chiara, dritta. Le isole non hanno righe dritte.» |
+| 0:50 |  | mitragliere: «È una pista, ti dico. Vira a destra!» |
+| 1:10 | comincia la fase attacco |  |
+| 1:10 | punto di ripresa |  |
+| 1:10 | obiettivo fallito: trova |  |
+| 1:10 |  | tre: «Ho virato troppo largo e... capo, è qui! La pista è qui!» |
+| 1:16 |  | capo: «Buoni occhi. Io prendo gli hangar. Voi scegliete un bersaglio e scendete.» |
+| 1:22 |  | due: «Ci hanno sentiti passare! Sono già ai pezzi!» |
+| 1:30 |  | tre: «A sud, sotto i teloni: casse. Tante casse. Sono munizioni.» |
+| 1:58 |  | due: «Quattro, non girare lassù. Scegli qualcosa e scendi.» |
+| 2:07 | bersaglio perso: bimotore |  |
+| 2:09 | il giocatore sgancia su hangar_sud |  |
+| 2:10 |  | tre: «Hanno preso il capo! Brucia! Tira su, capo! Tira su!» |
+| 2:11 | cade capo (copione) |  |
+| 2:13 | bersaglio perso: hangar_sud |  |
+| 2:15 |  | mitragliere: «Preso. Tu non puoi vederlo, ma brucia.» |
+| 2:20 |  | due: «Qui Due. Non è risalito. Comando io. Continuate.» |
+| 2:28 | il giocatore sgancia su fila |  |
+| 2:40 |  | mitragliere: «Ancora sabbia. Te ne resta una.» |
+| 2:43 |  | due: «Quattro, hai ancora bombe. Hangar, radio, aerei: va bene tutto.» |
+| 2:50 | il giocatore sgancia su radio |  |
+| 3:02 | bersaglio perso: radio |  |
+| 3:02 | comincia la fase colpito |  |
+| 3:10 |  | due: «Può bastare. Fuori tutti, verso il sole!» |
+| 3:10 | comincia la fase uscita |  |
+| 3:10 | punto di ripresa |  |
+| 3:16 |  | tre: «Caccia! Due, escono dalla foschia, a nord!» |
+| 3:16 | entra caccia |  |
+| 3:25 |  | due: «Hanno il carrello fisso. Non sono Zero, ma corrono più di noi.» |
+| 3:33 |  | mitragliere: «Vola dritto nel sole. Chi ci segue non vede niente. Io sì.» |
+| 3:38 | comincia la fase nel_sole |  |
+| 3:38 | nuovo obiettivo: dritto |  |
+| 3:38 |  | due: «Quattro, due in coda! Vira! Vira!» |
+| 3:42 |  | mitragliere: «Non ascoltarlo. Dritto.» |
+| 3:49 |  | mitragliere: «Così non prendo niente! Dritto!» |
+| 3:54 |  | mitragliere: «Così... Fermo così...» |
+| 4:00 |  | mitragliere: «Uno. Non muoverti ancora.» |
+| 4:00 | cade caccia (copione) |  |
+| 4:00 | obiettivo riuscito: dritto |  |
+| 4:09 |  | mitragliere: «L'altro ha capito. Viene da sotto... Aspetta...» |
+| 4:17 |  | mitragliere: «Due. Adesso puoi virare quanto vuoi.» |
+| 4:18 | cade caccia (copione) |  |
+| 4:18 | comincia la fase casa |  |
+| 4:23 | obiettivo riuscito: roi |  |
+| 4:23 | esito: vittoria |  |
+| 4:23 |  | tre: «Eravamo in quattro. Ne conto tre.» |
+| 4:28 |  | due: «L'isola. Chi l'ha trovata?» |
+| 4:32 |  | tre: «Io, per sbaglio. Avrei preferito la trovasse lui.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:10 | 0 | 100% | 0 |
-| scarso | vittoria | 5:58 | 0 | 9% | 1 |
-| medio | vittoria | 5:32 | 0 | 45% | 2 |
-| bravo | vittoria | 4:14 | 0 | 73% | 3 |
-| asso | vittoria | 3:24 | 0 | 88% | 3 |
-| ordinato | vittoria | 4:20 | 0 | 72% | 3 |
-| segnalatore | vittoria | 5:29 | 0 | 56% | 3 |
-| sprecone | sconfitta | 5:30 | 0 | 51% | 0 |
-| indugia | vittoria | 5:22 | 0 | 50% | 2 |
-| abbattuto | sconfitta | 3:24 | 0 | 0% | 0 |
+| fermo | sconfitta | 4:22 | 0 | 100% | 0 |
+| scarso | vittoria | 5:03 | 0 | 8% | 1 |
+| medio | vittoria | 4:38 | 0 | 44% | 2 |
+| bravo | vittoria | 3:26 | 0 | 74% | 3 |
+| asso | vittoria | 3:04 | 0 | 87% | 3 |
+| ordinato | vittoria | 3:40 | 0 | 72% | 3 |
+| segnalatore | vittoria | 4:52 | 0 | 55% | 3 |
+| sprecone | sconfitta | 4:33 | 0 | 51% | 0 |
+| indugia | vittoria | 4:34 | 0 | 51% | 2 |
+| abbattuto | sconfitta | 2:30 | 0 | 0% | 0 |
 
 ## Che cosa è storico
 

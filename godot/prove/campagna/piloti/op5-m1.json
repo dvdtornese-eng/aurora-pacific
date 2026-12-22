@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"dopo": "salvo", "fai": "vai", "dove": "casa", "quota": 1600},
+  {"dopo": "addosso", "fai": "vai", "dove": "casa", "quota": 450},
+  {"dopo": "gira", "finche": "liberato", "alt": "preso", "fai": "caccia", "chi": ["ombra"]},
+  {"dopo": "su", "finche": "in_alto", "fai": "vai", "dove": "in_quota", "quota": 3900},
+  {"dopo": "dietro", "finche": "su", "fai": "vai", "dove": "cannoni", "quota": 1800},
+  {"fai": "caccia", "chi": ["vala", "valb"]},
+  {"fai": "vai", "dove": "cannoni", "quota": 1500}
+ ]
+}

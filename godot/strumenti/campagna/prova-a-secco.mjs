@@ -15,6 +15,7 @@ const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell
 const COLPO_D_ALA = 0.75;               // secondi fra un colpo d'ala e l'altro
 const VIRA = 2.2;                        // gradi al secondo: quanto vira una nave a cui la missione dà una rotta nuova, come il Fubuki nel motore vero
 const FRENA = 0.2 / 0.5144, PRENDE = 0.12 / 0.5144;   // nodi al secondo: come nucleo/missione/navigazione.gd
+const RESTA_INDIETRO = 0.55;             // chi insegue un giocatore che corre dritto in picchiata («semina» in un passo): scelta di gioco
 const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
 const SPARISCE = 110;                  // secondi: una nave che affonda è ancora lì, ferma, finché l'acqua non la copre (nucleo/missione/navigazione.gd)
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
@@ -40,7 +41,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
   const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0, raffiche: 0 }]));
   const visti = new Map();                   // quanto il giocatore ha guardato ogni cosa, in secondi
   let t = 0, esito, fine, fase = '', ripresa;
-  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false, ali: [], a_terra: undefined, a_bordo: undefined, sentiero: undefined };
+  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false, ali: [], a_terra: undefined, a_bordo: undefined, sentiero: undefined, semina: [], alle_spalle: undefined };
   const nota = x => storia.push({ t: +t.toFixed(1), ...x });
   const evento = (tipo, chi_, da, nome) => eventi.push({ tipo, chi: chi_, da, nome });
 
@@ -88,12 +89,21 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       if (v.t !== t && io.vivo && s.distanza('giocatore', cosa) < entro) { v.secondi += DT; v.t = t; }
       visti.set(k, v); return v.secondi;
     },
-    // chi si mette in coda a chi lo dice il copione («dietro»): qui gli aerei finti non hanno un muso da puntare
-    inseguito: (g, da, secondi) => { if (g === 'giocatore') return false; if (!lista(da).includes('giocatore')) throw new Error('inseguito: a secco si sa solo del giocatore'); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
+    // chi si mette in coda a chi lo dice il copione («dietro» per il giocatore, «alle_spalle» in un passo per i nemici dietro a lui): qui gli aerei finti non hanno un muso da puntare
+    inseguito: (g, da, secondi) => { if (g === 'giocatore') return io.vivo && lista(da).some(k => k === io.alle_spalle?.gruppo && s.vivi(k) > 0) && t - io.alle_spalle.da >= secondi;
+      if (!lista(da).includes('giocatore')) return inCoda(g, lista(da), secondi); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
     // a secco i gregari non obbediscono da soli: chi cade e quando lo dice il copione
     ordine: c => io.vivo && !!io.ordine && (!c.quale || c.quale === io.ordine.quale) && (!c.chi || lista(c.chi).some(g => s.vivi(g) > 0)) && (!c.contro || (lista(c.contro).includes(io.ordine.contro) && s.vivi(io.ordine.contro) > 0)),
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
   };
+  // un gruppo che «attacca» in «coda» e gli è arrivato addosso: da quanti secondi di fila
+  const code = new Map();
+  function inCoda(g, da, secondi) {
+    const k = `${g} ${da}`, x = gruppi.get(g);
+    if (!vivo(g) || !da.some(d => { const y = gruppi.get(d); return vivo(d) && y.adesso.stile === 'coda' && y.adesso.gruppi.includes(g) && piano(y.p, x.p) < 400; })) { code.delete(k); return false; }
+    if (!code.has(k)) code.set(k, t);
+    return t - code.get(k) >= secondi;
+  }
   for (const n of C.nuvola ?? []) delete n.da;
 
   function cade(id, da) {                    // cade un aereo della sezione più piena che non ha ancora sganciato
@@ -113,9 +123,10 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     else if (a.tipo === 'fase') { fase = a.id; nota({ che: 'fase', chi: a.id }); }
     else if (a.tipo === 'ripresa') { ripresa = t; nota({ che: 'ripresa', chi: '' }); }
     else if (a.tipo === 'compito') (navi.get(a.gruppo) ? Object.assign(navi.get(a.gruppo), { compito: a.compito, vuole: a.compito.rotta }) : ordina(gruppi.get(a.gruppo), a.compito));
-    else if (a.tipo === 'entra') { gruppi.get(a.gruppo).in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
+    else if (a.tipo === 'entra') { const g = gruppi.get(a.gruppo), x = a.accanto && vivo(a.accanto.a) && chiE(a.accanto.a); if (x) Object.assign(g, { p: scarto(x.p, x.rotta, a.accanto.scarto), rotta: x.rotta }); g.in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
     else if (a.tipo === 'abbatti') for (let i = a.quanti ?? gruppi.get(a.gruppo).vivi; i > 0; i--) cade(a.gruppo, 'copione');
     else if (a.tipo === 'colpisci') for (let i = 0; i < a.colpi; i++) colpito(a.bersaglio, 'copione');
+    else if (a.tipo === 'pianta') { if (vivo(a.gruppo)) nota({ che: 'un motore fermo', chi: a.gruppo }); }
     else if (a.tipo === 'perde') { if (vivo(a.gruppo)) nota({ che: 'perde carburante', chi: a.gruppo }); }
     else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
     else if (a.tipo === 'nodi') navi.get(a.nave).vuole_nodi = a.nodi;
@@ -135,7 +146,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
   const vicino = (p, ids) => lista(ids).filter(vivo).map(chiE).sort((a, b) => piano(p, a.p) - piano(p, b.p))[0];
 
   function vola(g) {
-    const c = g.adesso, v = g.velocita;
+    const c = g.adesso, v = g.velocita * (io.semina.includes(g.id) ? RESTA_INDIETRO : 1);
     if (c.tipo === 'mitraglia') mitraglia(g, c, v);
     else if (c.bersagli) {
       const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda';
@@ -189,6 +200,8 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     const chiesta = x.velocita ?? (x.fai === 'caccia' ? 120 : m.giocatore.velocita), v = io.v = C.accelera ? Math.min(chiesta, io.v + C.accelera * DT) : chiesta;
     if (x.carrello !== undefined) io.carrello = x.carrello;
     if (x.fai !== 'caccia') io.dietro = undefined;
+    io.semina = x.semina ?? [];
+    if (x.alle_spalle !== io.alle_spalle?.gruppo) io.alle_spalle = x.alle_spalle && { gruppo: x.alle_spalle, da: t };
     if (x.fai !== 'apponta') io.sentiero = undefined;
     if (x.finche && vera(x.finche, s)) return avanti();
     if (x.fai === 'dritto') { muovi(io, scarto([io.p[0], x.quota ?? io.p[1], io.p[2]], io.rotta, [1000, 0, 0]), v); if (x.secondi !== undefined && t - io.da_passo >= x.secondi) avanti(); }

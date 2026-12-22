@@ -124,16 +124,16 @@ export const errori = (testo) => testo.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?
   .filter((r) => /^\s*(SCRIPT ERROR|SHADER ERROR|USER ERROR|USER SCRIPT ERROR|ERROR):/.test(r));
 
 /**
- * Importa le risorse. Quando cambiano le lingue (.csv) Godot 4.8, che importa in parallelo, a volte cade (SIGABRT, «double free») o perde di vista
+ * Importa le risorse. Quando cambiano le lingue (.csv) Godot 4.8, che importa in parallelo, a volte cade (SIGABRT «double free», SIGILL) o perde di vista
  * il file che sta importando (22/12, due lavori su nove): solo in quei due casi un secondo giro riprende da dov'era. Ogni altro errore resta un errore.
  */
 export function importa(g, dove) {
   const giro = () => {
-    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 1200000, maxBuffer: 1 << 28 });
     return { r, e: errori(`${r.stdout}\n${r.stderr}`) };
   };
   let { r, e } = giro();
-  const caduto = r.signal === 'SIGABRT' || r.signal === 'SIGSEGV' || r.status > 128, perso = e.length > 0 && e.every((x) => /Can't find file '.*' during file reimport/.test(x));
+  const caduto = ['SIGABRT', 'SIGSEGV', 'SIGILL'].includes(r.signal) || r.status > 128, perso = e.length > 0 && e.every((x) => /Can't find file '.*' during file reimport/.test(x));
   if (caduto || perso) {
     console.log(`Godot è caduto o si è perso mentre importava (${r.signal ?? r.status}${perso ? `, ${e[0]}` : ''}): secondo giro`);
     // l'elenco dei file rimasto a metà fa sbagliare anche il secondo giro (visto su GitHub il 22/12): si rifà da capo, le importazioni finite restano

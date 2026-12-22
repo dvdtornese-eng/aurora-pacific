@@ -15,6 +15,10 @@ on:
         description: Che cosa provare
         type: choice
         options: [tutto, browser]
+      simulatori:
+        description: Anche iPhone e iPad simulati (sui Mac virtuali cade la loro scheda grafica)
+        type: boolean
+        default: false
 
 concurrency:
   group: godot-prove-${{ github.ref }}
@@ -40,7 +44,22 @@ jobs:
           key: godot-4.8-stable-linux
       - name: Godot 4.8 ufficiale, con impronta controllata
         run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
+      # Godot 4.8 a volte cade da solo mentre importa (segnale 4 o 6, 22/12): allora, e solo allora, si riprova. Gli errori veri li giudica prova.sh
+      - name: Importa il gioco
+        id: importa
+        run: |
+          for giro in 1 2 3; do
+            esito=0; "$GODOT" --headless --path godot --import > importa.log 2>&1 || esito=$?
+            [ $esito -ge 128 ] || exit 0
+            echo "Godot è caduto importando (uscita $esito), giro $giro"
+          done
+          tail -30 importa.log; exit 1
+      # Due pollici che toccano lo schermo vero e guardano solo ciò che c'è disegnato: i difetti trovati da Davide giocando (22/12) non devono tornare.
+      # A 15 fotogrammi al secondo come a 30: su un telefono che fatica si deve colpire lo stesso. Sta qui perché importare il gioco costa 9 minuti
+      - name: Partita coi pollici, difetti di Davide
+        run: node godot/strumenti/collaudi/giocata.mjs
       - name: Prove del gioco (strumenti/prova.sh)
+        if: ${{ !cancelled() && steps.importa.outcome == 'success' }}
         run: godot/strumenti/prova.sh
 
   controlli:   # accanto alle prove, non dopo: ognuno importa il gioco da zero e in fila duravano il doppio
@@ -147,13 +166,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { motore: webkit, schermo: iphone-lato }     # il motore di Safari
-          - { motore: webkit, schermo: ipad-lato }
-          - { motore: chromium, schermo: 'iphone,mac' }
-          - { motore: safari, schermo: iphone }          # il Safari vero, in un iPhone e in un iPad simulati e su un Mac
-          - { motore: safari, schermo: ipad }
-          - { motore: safari, schermo: mac }
+        # webkit è il motore di Safari su Linux, safari quello vero su un Mac. L'iPhone e l'iPad simulati si chiedono a mano: sui Mac virtuali di GitHub
+        # la scheda grafica finta si ferma al primo disegno (22/12, sei volte su sei), e tenevano due Mac per mezz'ora senza dire niente del gioco.
+        # Si provano su un Mac fisico: prova-browser.mjs --motore aperto --formati iphone
+        motore: [webkit]
+        schermo: [iphone-lato, ipad-lato]
+        include: ${{ fromJSON(inputs.simulatori && '[{"motore":"chromium","schermo":"iphone,mac,mac-quadro"},{"motore":"safari","schermo":"mac"},{"motore":"safari","schermo":"iphone"},{"motore":"safari","schermo":"ipad"}]' || '[{"motore":"chromium","schermo":"iphone,mac,mac-quadro"},{"motore":"safari","schermo":"mac"}]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -166,7 +184,7 @@ jobs:
       - name: Browser
         run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
       - name: Menu, tocco su «Vola», briefing, volo
-        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--anticipo 1' || '' }}
       - uses: actions/download-artifact@v6
         if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
         with:

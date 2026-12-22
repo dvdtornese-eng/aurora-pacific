@@ -7,7 +7,12 @@ extends "res://interfaccia/hud/pezzo.gd"
 ##   vicini la scrive solo il più importante: la nave da colpire, il bersaglio, poi chi è più vicino;
 ## - agli altri un segnetto che sfuma con la distanza;
 ## - oltre tre chilometri niente, salvo bersaglio e obiettivo; bombe e batterie mai, le installazioni solo se vanno difese o colpite;
-## - un riquadro che finisce sotto gli strumenti si attenua, un segno piccolo sparisce.
+## - un riquadro che finisce sotto gli strumenti si attenua, un segno piccolo sparisce;
+## - sotto i 400 metri sul bersaglio inseguito non c'è niente: né riquadro, né frecce, né distanza. Si deve vedere l'aereo, e i colpi che
+##   gli arrivano (Davide, 22/12: «sembra che i colpi li trapassano»); per mirare bastano il collimatore e il punto d'anticipo;
+## - sul telefono e sul tablet (`pochi`) la metà di tutto: il riquadro al bersaglio, a un solo assalitore e alla nave da colpire, quattro
+##   segnetti sopra e non addosso agli aerei, una freccia per i nemici e una per l'obiettivo, solo la distanza;
+## - quattro trattini scattano attorno al collimatore quando un colpo entra, rossi e più grandi quando l'aereo va giù.
 
 const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anticipo
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
@@ -18,7 +23,11 @@ const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
 const INTERI: int = 4                  ## riquadri interi insieme
 const ASSALITORI: int = 2
 const DIST_ATTACCO: float = 1200.0
+const DA_VICINO: float = 400.0         ## m: più vicino di così sul bersaglio non si disegna niente
+const POCHI_SEGNETTI: int = 4          ## sullo schermo a tocco: nemici col segnetto, e metà amici
 const FRECCE_OBIETTIVO: int = 2
+const DURA_COLPO: float = 0.16         ## s: i trattini del colpo a segno
+const DURA_ABBATTUTO: float = 0.55
 const VICINE: float = 80.0             ## punti: più vicini di così, scrive uno solo
 const LARGA_SCRITTA: float = 64.0
 const SPAZIO_FRECCIA: float = 30.0     ## punti fra il centro di una freccia e ciò che non deve toccare
@@ -55,13 +64,18 @@ var segni: Array[Segno] = []           ## riusati di fotogramma in fotogramma
 var quanti: int = 0
 var occupati: Array[Rect2] = []        ## gli elementi dell'HUD, in punti: niente scritte sopra
 var occupati_tondi: Array[bool] = []   ## quali di quelli sono cerchi
+var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
+var preso: int = -1                    ## id di chi sta nella presa del mirino (`Presa`), -1 = nessuno
 var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
 var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
+var pochi: bool = false                ## schermo a tocco: lo spazio è poco e si guarda il cielo
 var senza_frecce: bool = false         ## bussola e carta guaste: niente frecce verso ciò che non si vede
+var _colpo: float = 0.0                ## secondi che restano ai trattini del colpo a segno
+var _abbattuto: bool = false           ## quelli rossi: è andato giù
 var _dist_mira: float = 300.0
 var _colore_mira: Color = CREMA
 var _scritte: Dictionary[int, Array] = {}   ## id -> [distanza, quota, testo distanza, testo quota]
@@ -118,8 +132,17 @@ func _segno(specie: int, id: int, p: Vector2) -> Segno:
 	return s
 
 
+## un colpo del giocatore è entrato (o ha buttato giù il bersaglio): si vede subito, attorno al collimatore
+func a_segno(abbattuto: bool) -> void:
+	if _colpo > 0.0 and _abbattuto and not abbattuto:
+		return
+	_abbattuto = abbattuto
+	_colpo = DURA_ABBATTUTO if abbattuto else DURA_COLPO
+
+
 func azzera() -> void:
 	quanti = 0
+	_colpo = 0.0
 	bersaglio = -1
 	obiettivi.clear()
 	luoghi.clear()
@@ -149,6 +172,7 @@ func _lato(camera: Camera3D, p: Vector3, s2: Vector2, m: Mezzo) -> float:
 func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect2, delta: float) -> void:
 	quanti = 0
 	bersaglio = -1
+	_colpo = maxf(0.0, _colpo - delta)
 	var io: Aereo = partita.giocatore if partita != null else null
 	if io == null or camera == null or partita.finita:
 		if not _vuoto:
@@ -170,6 +194,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var colore_nemico: Color = TemaUI.nemico()     # una lettura delle impostazioni, non una a mezzo
 	var colore_amico: Color = TemaUI.amico()
 	var tutti: Array = []          # [distanza, mezzo, posizione in scena]
+	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui e il cerchio si accende
+	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
 	var assalitori: Array = []
 	var di_missione: Array = []
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
@@ -191,8 +217,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				continue
 			if d < PORTATA_MIRA and d > 1.0:
 				var a: float = muso.angle_to(v / d)
-				if a < CONO and a + d / 4000.0 < migliore and io.vivo:
-					migliore = a + d / 4000.0
+				var voto: float = -1.0 if m.id == preso else a + d / 4000.0
+				if a < CONO and voto < migliore and io.vivo:
+					migliore = voto
 					principale = m
 			if mi_attacca(m as Aereo, io):
 				assalitori.append(voce)
@@ -201,14 +228,14 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	if principale != null:
 		interi.append(principale.id)
 	assalitori.sort_custom(_piu_vicino)
-	for i: int in mini(assalitori.size(), ASSALITORI):
+	for i: int in mini(assalitori.size(), 1 if pochi else ASSALITORI):
 		if not interi.has((assalitori[i][1] as Mezzo).id):
 			interi.append((assalitori[i][1] as Mezzo).id)
 	di_missione.sort_custom(_piu_vicino)
 	var fermo: int = -1            # la nave o il bersaglio a terra più vicino fra quelli da colpire: uno solo
 	for voce: Array in di_missione:
 		var m: Mezzo = voce[1]
-		if interi.size() >= INTERI or not m.pare_nemico(io) or interi.has(m.id):
+		if interi.size() >= INTERI or not m.pare_nemico(io) or interi.has(m.id) or (pochi and m is Aereo):
 			continue
 		if not m is Aereo:
 			if fermo >= 0:
@@ -218,6 +245,11 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 
 	var riquadri: Array[Segno] = []
 	var fuori: Array = []
+	var ignoti: PackedVector3Array = []    # chi ha già il suo rombo sopra: il posto della missione non lo copre con l'anello
+	var segnetti: int = 0
+	var amici: int = 0
+	if pochi:
+		tutti.sort_custom(_piu_vicino)     # il posto va ai più vicini
 	for voce: Array in tutti:
 		var d: float = voce[0]
 		var m: Mezzo = voce[1]
@@ -231,7 +263,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		var s2: Vector2 = _schermo(camera, p) if davanti else Vector2.ZERO
 		if davanti and schermo.has_point(s2):
 			var s: Segno
-			if nemico and intero:
+			var mezza: float = clampf(_schermo(camera, p + camera.global_basis.x * 7.0).distance_to(s2), 0.0, 24.0) if m is Aereo else 0.0
+			if m == principale and d < DA_VICINO:
+				continue
+			elif nemico and intero:
 				s = _segno(Specie.RIQUADRO, m.id, s2)
 				s.lato = _lato(camera, p, s2, m)
 				s.colore = colore_nemico
@@ -239,22 +274,28 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.scarto = m.pos.y - io.pos.y
 				riquadri.append(s)
 			elif nemico:
-				s = _segno(Specie.PUNTO, m.id, s2)
+				segnetti += int(m is Aereo)
+				if pochi and m is Aereo and segnetti > POCHI_SEGNETTI:
+					continue
+				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + 9.0) if pochi else s2)
 				s.lato = 10.0
 				s.colore = AMBRA if mio_obiettivo else colore_nemico
 				s.alfa = 1.0 if mio_obiettivo else sfuma(d)
 			elif m.visto_come == &"ignoto":                  # sopra e non addosso: è proprio lui che si deve guardare per capire chi è
-				var mezzo: float = _schermo(camera, p + camera.global_basis.x * 7.0).distance_to(s2) if m is Aereo else 0.0
-				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (clampf(mezzo, 0.0, 24.0) + SOPRA_CHI_NON_SI_SA))
+				ignoti.append(m.pos)
+				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + SOPRA_CHI_NON_SI_SA))
 				s.lato = 10.0
 				s.colore = AMBRA
 			else:
+				amici += int(m is Aereo)
+				if pochi and m is Aereo and amici > POCHI_SEGNETTI / 2:
+					continue
 				s = _segno(Specie.AMICO, m.id, s2)
-				s.lato = clampf(_schermo(camera, p + camera.global_basis.x * 7.0).distance_to(s2), 6.0, 24.0)
+				s.lato = maxf(6.0, mezza)
 				s.colore = colore_amico
 				s.alfa = sfuma(d)
 			s.nave = m is Nave
-			s.alta = 27.0 if m is Aereo else 14.0
+			s.alta = 27.0 if m is Aereo and not pochi else 14.0
 			s.dist = d
 		elif nemico and not senza_frecce and not mio_obiettivo:
 			fuori.append([d, m.id, _verso(occhio, p)])
@@ -263,7 +304,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	fuori.sort_custom(_piu_vicino)
 	var angoli: PackedFloat32Array = PackedFloat32Array()
 	for f: Array in fuori:
-		if angoli.size() >= QUANTE_FRECCE:
+		if angoli.size() >= (1 if pochi else QUANTE_FRECCE):
 			break
 		var a: float = f[2]
 		if _gia_li(angoli, a):
@@ -274,7 +315,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		s.dist = f[0]
 		s.colore = colore_nemico
 		s.lato = 1.25 if angoli.size() == 1 else 1.0
-	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri)
+	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale, ignoti)
 	_attenua()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
@@ -306,9 +347,16 @@ static func _gia_li(angoli: PackedFloat32Array, a: float) -> bool:
 
 ## il segno ambra sugli obiettivi: sopra quelli col riquadro (e sugli amici da coprire), e per i due più vicini fuori
 ## vista una freccia al bordo (se ancora si può). Lo stesso per i posti: un anello con la distanza
-func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, di_missione: Array, interi: PackedInt32Array, riquadri: Array[Segno]) -> void:
+func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, di_missione: Array, interi: PackedInt32Array, riquadri: Array[Segno],
+		principale: Mezzo, ignoti: PackedVector3Array) -> void:
 	var angoli: PackedFloat32Array = PackedFloat32Array()
 	var amici: int = 0
+	# col tocco, se uno da colpire (o da proteggere) si vede già, la freccia per gli altri della stessa specie è di troppo
+	var si_vede: Dictionary[bool, bool] = {}
+	if pochi:
+		for voce: Array in di_missione:
+			if not camera.is_position_behind(voce[2]) and dentro.has_point(_schermo(camera, voce[2])):
+				si_vede[(voce[1] as Mezzo).pare_nemico(io)] = true
 	for voce: Array in di_missione:
 		var m: Mezzo = voce[1]
 		var p: Vector3 = voce[2]
@@ -319,18 +367,20 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 				amici += 1
 				if amici > 2:
 					continue
-			elif not interi.has(m.id):
+			elif not interi.has(m.id) or (m == principale and voce[0] < DA_VICINO):
 				continue
 			var s: Segno = _segno(Specie.OBIETTIVO, m.id, s2)
 			s.lato = _lato(camera, p, s2, m)
 			s.dist = voce[0]
-		else:
+		elif not si_vede.has(m.pare_nemico(io)):
 			_fuori_vista(m.id, voce[0], _verso(occhio, p), dentro, angoli)
 	for i: int in luoghi.size():
 		var p: Vector3 = Mondo.in_scena(luoghi[i])
 		var d: float = io.pos.distance_to(luoghi[i])
 		var s2: Vector2 = _schermo(camera, p) if not camera.is_position_behind(p) else Vector2.INF
 		if s2.is_finite() and dentro.has_point(s2):
+			if _segnato(ignoti, luoghi[i]):
+				continue
 			var s: Segno = _segno(Specie.LUOGO, PRIMO_LUOGO - i, s2)
 			s.lato = LATO_LUOGO
 			s.dist = d
@@ -341,8 +391,16 @@ func _obiettivi(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D,
 			_fuori_vista(PRIMO_LUOGO - i, d, _verso(occhio, p), dentro, angoli)
 
 
+## in quel posto c'è uno sconosciuto che ha già il suo segno (il posto si rilegge qualche volta al secondo: basta che sia vicino)
+static func _segnato(ignoti: PackedVector3Array, posto: Vector3) -> bool:
+	for p: Vector3 in ignoti:
+		if p.distance_squared_to(posto) < 150.0 * 150.0:
+			return true
+	return false
+
+
 func _fuori_vista(id: int, d: float, angolo: float, dentro: Rect2, angoli: PackedFloat32Array) -> void:
-	if senza_frecce or angoli.size() >= FRECCE_OBIETTIVO or _gia_li(angoli, angolo):
+	if senza_frecce or angoli.size() >= (1 if pochi else FRECCE_OBIETTIVO) or _gia_li(angoli, angolo):
 		return
 	angoli.append(angolo)
 	var s: Segno = _segno(Specie.OBIETTIVO_FUORI, id, _sul_bordo(angolo, dentro))
@@ -474,7 +532,8 @@ func _sul_bordo(angolo: float, dentro: Rect2) -> Vector2:
 	var p: Vector2 = c
 	while t > 0.3:
 		p = c + Vector2(cos(angolo), sin(angolo)) * raggi * t
-		if not coperto(Rect2(p, Vector2.ZERO).grow(SPAZIO_FRECCIA)):
+		var q: Rect2 = Rect2(p, Vector2.ZERO).grow(SPAZIO_FRECCIA)
+		if not coperto(q) and not striscia.intersects(q):
 			break
 		t -= 0.05
 	return p
@@ -528,7 +587,7 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 		voluta = qui.distance_to(p)
 		anticipo = punto_di_tiro(io, qui, p, principale.vel)
 		var lungo: float = (anticipo - qui).dot(muso)
-		dentro = lungo > 0.0 and ((anticipo - qui) - muso * lungo).length() < RAGGIO_MIRA
+		dentro = principale.id == preso or lungo > 0.0 and ((anticipo - qui) - muso * lungo).length() < RAGGIO_MIRA
 	_dist_mira += (clampf(voluta, 100.0, PORTATA_MIRA) - _dist_mira) * (1.0 - exp(-delta * 6.0))
 	var centro: Vector3 = qui + muso * _dist_mira
 	if camera.is_position_behind(centro):
@@ -615,8 +674,6 @@ func _disegna_figura(p: Control, che: StringName) -> void:
 			p.call(&"poli", PackedVector2Array([Vector2(9, 0), Vector2(-5, -7), Vector2(-1, 0), Vector2(-5, 7)]), AMBRA, Color(SCURO, 0.85), 1.2)
 		&"freccia":
 			p.call(&"poli", PackedVector2Array([Vector2(16, 0), Vector2(-7, -11), Vector2(-2, 0), Vector2(-7, 11)]), Color.WHITE, Color(SCURO, 0.85), 1.6)
-		&"anticipo":
-			p.call(&"poli", _rombo(8.0), Color.WHITE, Color(SCURO, 0.85), 1.4)
 		&"anticipo_filo", &"anticipo_ombra":
 			var chiuso: PackedVector2Array = _rombo(8.0)
 			chiuso.append(chiuso[0])
@@ -631,14 +688,14 @@ func _disegna_figura(p: Control, che: StringName) -> void:
 func cataloga() -> void:
 	_figure.clear()
 	for che: StringName in [&"segnetto", &"scafo", &"amico", &"obiettivo", &"obiettivo_cerchio", &"obiettivo_punta", &"luogo", &"freccia",
-			&"anticipo", &"anticipo_filo", &"anticipo_ombra", &"arco", &"su", &"giu"]:
+			&"anticipo_filo", &"anticipo_ombra", &"arco", &"su", &"giu"]:
 		_figura(che)
 	for w: float in [1.4, 1.6, 2.4]:
 		for spesso: float in [w, w + 1.8]:
 			tela.linea(spesso, false)
 			tela.linea(spesso, true)
-	tela.linea(2.2, false)
-	tela.linea(4.0, false)
+	for w: float in [2.2, 4.0, 3.2, 5.0]:
+		tela.linea(w, false)
 	anello_figura(24.0, 1.4)
 	anello_figura(24.0, 3.0)
 	tondo_figura(2.9)
@@ -681,6 +738,17 @@ func _etichetta(s: Segno, centro: Vector2, alfa: float) -> void:
 func _doppio(a: Vector2, b: Vector2, col: Color, spesso: float) -> void:
 	tratto(a, b, Color(SCURO, 0.7 * col.a), spesso + 1.8)
 	tratto(a, b, col, spesso)
+
+
+## i trattini del colpo a segno: partono larghi e si stringono spegnendosi
+func _trattini(p: Vector2) -> void:
+	var t: float = _colpo / (DURA_ABBATTUTO if _abbattuto else DURA_COLPO)
+	var da: float = (13.0 if _abbattuto else 9.0) + 5.0 * t
+	var lunghi: float = 13.0 if _abbattuto else 8.0
+	var col: Color = Color(TemaUI.ROSSO if _abbattuto else Color.WHITE, minf(1.0, t * 2.0))
+	for i: int in 4:
+		var v: Vector2 = Vector2.from_angle(PI * 0.25 + i * PI * 0.5)
+		_doppio(p + v * da, p + v * (da + lunghi), col, 3.2 if _abbattuto else 2.2)
 
 
 func _draw() -> void:
@@ -727,16 +795,19 @@ func _draw() -> void:
 					_doppio(p + v * 20.0, p + v * 30.0, col, 1.4)
 				tondo_pieno(p, 2.9, Color(SCURO, 0.7))
 				tondo_pieno(p, 1.7, col)
+				if _colpo > 0.0:
+					_trattini(p)
 				# quanto si tira la cloche: una tacca fuori dall'anello, lunga quanto è piegata
 				var f: float = minf(1.0, cloche.length())
-				if f >= 0.05:
+				if f >= 0.05 and not pochi:     # col dito la leva si vede già sotto il pollice
 					var a: float = atan2(-cloche.y, cloche.x)
 					var alone: Color = Color(col, 0.35 + 0.6 * f)
 					girato(_figura(&"arco"), p, a, alone)
 					_doppio(p + Vector2.from_angle(a) * 40.0, p + Vector2.from_angle(a) * (44.0 + 8.0 * f), alone, 2.2)
 			Specie.ANTICIPO:
-				if s.acceso:
-					timbro(_figura(&"anticipo"), p, s.colore)
+				if s.acceso:          # mira giusta: un punto e basta, sotto c'è l'aereo
+					tondo_pieno(p, 2.9, Color(SCURO, 0.7))
+					tondo_pieno(p, 1.8, s.colore)
 				else:
 					timbro(_figura(&"anticipo_ombra"), p, Color(SCURO, 0.7))
 					timbro(_figura(&"anticipo_filo"), p, s.colore)

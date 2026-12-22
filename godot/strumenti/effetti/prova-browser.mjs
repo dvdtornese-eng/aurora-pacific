@@ -19,7 +19,7 @@ for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--
 const SCHERMI = { piccolo: [420, 194], iphone: [390, 844], 'iphone-lato': [844, 390], ipad: [820, 1180], 'ipad-lato': [1180, 820], mac: [1440, 900] };
 const GIOCO = path.join(RADICE, 'godot'), COPIA = path.join(RADICE, 'godot-prove/.lavoro/effetti-web');
 const PACCO = path.resolve(op.pagina || op.esporta || path.join(RADICE, 'godot-prove/pacchi/effetti-web'));
-const AEREI = ['a6m', 'f6f'];         // quelli delle inquadrature che si guardano nel browser
+const AEREI = ['a6m', 'f6f', 'g4m'];         // quelli delle inquadrature che si guardano nel browser
 const BATTAGLIA = 'scoppia,cade,fuma,colpi,ala,flak,tuffo,bomba-mare,bomba-terra,bomba-nave,incendio,resta-terra,siluro-corre,sotto,notte-porto,rovescio-3km';
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 
@@ -42,10 +42,10 @@ function spia() {
 function preset() {
   const pezzi = fs.readFileSync(path.join(GIOCO, 'export_presets.cfg'), 'utf8').split(/(?=^\[preset\.)/m), n = pezzi.find((p) => /^platform="Web"/m.test(p)).match(/^\[preset\.(\d+)\]/)[1];
   const via = ['isole/dati/*', 'dati/mappe/*', 'nuvole/volume/*', 'android/*', 'uscite/*', '*.md', 'PROPRIETA.json', 'audio/*.ogg', 'personaggi/*.ogg'];
-  const gente = fs.readdirSync(path.join(GIOCO, 'personaggi'), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'pilota-cabina').map((d) => `personaggi/${d.name}`);
-  via.push(...[...gente, 'interfaccia'].flatMap((c) => ['webp', 'png', 'glb'].map((x) => `${c}/*.${x}`)), ...['terra', 'ordigni', 'navi', 'edifici'].map((c) => `mezzi/${c}/*`));
+  // i personaggi restano: la preparazione del gioco li disegna tutti, e senza le loro immagini la pagina cade
+  via.push(...['webp', 'png', 'glb'].map((x) => `interfaccia/*.${x}`), 'personaggi/voci/*', ...['terra', 'ordigni', 'navi', 'edifici'].map((c) => `mezzi/${c}/*`));
   via.push(...fs.readdirSync(path.join(GIOCO, 'mezzi/aerei'), { withFileTypes: true }).filter((d) => d.isDirectory() && !AEREI.includes(d.name)).map((d) => `mezzi/aerei/${d.name}/*`));
-  for (const c of ['effetti', ...AEREI.map((a) => `mezzi/aerei/${a}`)]) {      // il browser usa le immagini da telefono: le altre restano a casa
+  for (const c of ['effetti', 'personaggi', ...AEREI.map((a) => `mezzi/aerei/${a}`)]) {      // il browser usa le immagini da telefono: le altre restano a casa
     const f = fs.readdirSync(path.join(GIOCO, c), { recursive: true });
     via.push(...f.filter((x) => x.endsWith('_telefono.webp')).map((x) => x.replace('_telefono.webp', '.webp')).filter((x) => f.includes(x)).map((x) => `${c}/${x}`));
   }
@@ -53,7 +53,8 @@ function preset() {
 }
 
 function esporta() {
-  const copia = (da, a) => { const r = spawnSync('cp', ['-ru', `${da}/.`, a]); if (r.status) throw new Error(`cp: ${r.stderr}`); };
+  const copia = (da, a) => { const r = spawnSync('cp', ['-r', `${da}/.`, a]); if (r.status) throw new Error(`cp: ${r.stderr}`); };
+  fs.rmSync(COPIA, { recursive: true, force: true });      // si riparte sempre da zero: un file rimasto da un altro ramo, più nuovo di data, vinceva
   fs.mkdirSync(COPIA, { recursive: true });
   if (op.da) copia(path.resolve(op.da), COPIA);
   for (const c of op.da ? ['prove', 'effetti'] : ['.']) { fs.mkdirSync(path.join(COPIA, c), { recursive: true }); copia(path.join(GIOCO, c), path.join(COPIA, c)); }
@@ -94,6 +95,8 @@ async function guarda(motore, nome, porta, dove, scelte) {
   await pagina.vai(`http://127.0.0.1:${porta}/?${args.map((a) => `a=${encodeURIComponent(a)}`).join('&')}`);
   while (!pagina.chiusa && prese.size < scelte.length && Date.now() - t0 < Number(op.attesa || 420) * 1000) {
     await new Promise((f) => { setTimeout(f, 1000); });
+    // uno script che non si carica: la scena resta vuota, e aspettare sette minuti non serve
+    if (await pagina.valuta(() => window.__effetti.righe.some((r) => r.includes('Failed to load script'))).catch(() => false)) break;
     for (const [n, dati] of Object.entries(await pagina.valuta(() => window.foto || {}).catch(() => ({})))) {
       if (!prese.has(n)) { prese.add(n); fs.writeFileSync(path.join(dove, `${nome}-${n}`), Buffer.from(dati, 'base64')); }
     }
@@ -123,7 +126,7 @@ try {
   if (!op.pagina) esporta();
   if (op.esporta) { console.log(`pagina in ${PACCO}`); process.exit(0); }
   if (!fs.existsSync(path.join(PACCO, 'index.html'))) throw new Error(`manca ${PACCO}/index.html`);
-  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma')).split(',');
+  const motore = op.motore || 'chromium', dove = path.join(RADICE, 'godot-prove/uscite', `effetti-${motore}`), scelte = (op.inquadrature || (op.prepara ? BATTAGLIA : 'scoppia,cade,bomba-nave,fuma,spari-finiti')).split(',');
   fs.rmSync(dove, { recursive: true, force: true }); fs.mkdirSync(dove, { recursive: true });
   const server = await servi(), esiti = [];
   for (const nome of (op.formati || (op.prepara ? 'piccolo' : 'iphone-lato,iphone')).split(',')) {
