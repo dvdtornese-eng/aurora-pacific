@@ -16,6 +16,9 @@ var _riposo: Dictionary[StringName, Basis] = {}
 var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap smorzati
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
+var _volo_a: Quaternion
+var _volo_b: Quaternion
+var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
 
 
 func categoria() -> StringName:
@@ -34,7 +37,25 @@ func _montato() -> void:
 	if not trovati.is_empty():
 		_anim = trovati[0] as AnimationPlayer
 	_carrello = 1.0 if (mezzo as Aereo).comandi.carrello else 0.0
+	_volo_a = (mezzo as Aereo).assetto_volo
+	_volo_b = _volo_a
 	_mostra_carrello()
+
+
+func passo_fatto() -> void:
+	super()
+	_volo_a = _volo_b
+	_volo_b = (mezzo as Aereo).assetto_volo
+
+
+func disegna(f: float, delta: float) -> void:
+	super(f, delta)
+	if _volo_a.length_squared() > 0.5 and _volo_b.length_squared() > 0.5:
+		_volo = _volo_a.slerp(_volo_b, f)
+
+
+func assetto_volo() -> Quaternion:
+	return _volo
 
 
 func _anima(delta: float) -> void:

@@ -1,0 +1,450 @@
+{
+ "curva": [
+  {
+   "operazione": 1,
+   "si_impara": "Volare basso, mirare, riconoscere i bombardieri; poi una cosa per missione: bombe, lancio e appontaggio, scorta. Appontaggio con aiuto forte.",
+   "difficolta": 2
+  },
+  {
+   "operazione": 2,
+   "si_impara": "Bersagli che si muovono e schivano, guardare prima di sparare, restare in basso contro i siluranti.",
+   "difficolta": 3
+  },
+  {
+   "operazione": 3,
+   "si_impara": "Quota come scelta, picchiata lunga, siluro, difendere una nave che porta i danni da un attacco al successivo.",
+   "difficolta": 4
+  },
+  {
+   "operazione": 4,
+   "si_impara": "Resistenza: salire prima del nemico, cambiare ponte, nubi come riparo, due sortite nella stessa missione.",
+   "difficolta": 5
+  },
+  {
+   "operazione": 5,
+   "si_impara": "Tuffo e risalita col P-38, bomba a rimbalzo, volo a filo di palme, foto senza armi.",
+   "difficolta": 5
+  },
+  {
+   "operazione": 6,
+   "si_impara": "Tenere il gruppo unito, usare mitraglieri e gregari, linee amiche da non superare, porto difeso.",
+   "difficolta": 6
+  },
+  {
+   "operazione": 7,
+   "si_impara": "La notte: scarichi, isolotti, siluro al buio. Poi il cielo di Truk con molti caccia.",
+   "difficolta": 7
+  },
+  {
+   "operazione": 8,
+   "si_impara": "Comandare: dividere i gregari su due quote, scegliere dove cercare, appontare di notte.",
+   "difficolta": 8
+  },
+  {
+   "operazione": 9,
+   "si_impara": "Contro forze enormi: rompere formazioni, tenaglia col siluro, finte senza armi.",
+   "difficolta": 9
+  },
+  {
+   "operazione": 10,
+   "si_impara": "Mettere insieme tutto con margini stretti: tiro che si sposta, difesa ravvicinata, fianco giusto della corazzata. Epilogo senza sparare.",
+   "difficolta": 9
+  }
+ ],
+ "meccaniche": [
+  {
+   "nome": "Nuvole che nascondono: dentro la nube caccia, contraerea e navi perdono il bersaglio",
+   "missioni": [
+    "op2-s2",
+    "op3-s1",
+    "op4-s2",
+    "op7-s1",
+    "op8-m3",
+    "op10-g2",
+    "op10-g1"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Sfere invisibili messe sopra le nuvole già disegnate: se sei dentro, chi ti insegue ti perde dopo 2 secondi. Serve già nell'Atto 1."
+  },
+  {
+   "nome": "Osservare un bersaglio: riconoscere, contare, fotografare",
+   "missioni": [
+    "op1-s1",
+    "op2-s1",
+    "op3-s1",
+    "op4-s2",
+    "op5-s2",
+    "op7-s1",
+    "op8-m3"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Un solo comando per tutte: bersaglio inquadrato per 2 secondi e il gregario conferma a voce. La foto è lo stesso comando con in più le ali livellate."
+  },
+  {
+   "nome": "Rapporto radio a scelta fra due risposte",
+   "missioni": [
+    "op2-s1",
+    "op3-s1",
+    "op4-s2",
+    "op8-m3"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Riusare il menu degli ordini ai gregari con due frasi lette dalla radio."
+  },
+  {
+   "nome": "Amico o nemico: colpire un amico costa la stella",
+   "missioni": [
+    "op2-s2",
+    "op7-m2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Basta contare i colpi a segno sugli aerei della propria squadra."
+  },
+  {
+   "nome": "Guida a voce del controllo caccia: rotta, quota, distanza",
+   "missioni": [
+    "op1-m4",
+    "op3-m4",
+    "op4-m1",
+    "op7-m2",
+    "op8-m2",
+    "op9-m1",
+    "op9-s1",
+    "op10-m4"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Frasi registrate a pezzi: ore dell'orologio, alto o basso, vicino o lontano. Nessuna freccia a schermo."
+  },
+  {
+   "nome": "Nave amica con stato di danno: integra, lenta, ferma",
+   "missioni": [
+    "op2-g1",
+    "op2-m4",
+    "op3-m4",
+    "op4-m1",
+    "op4-g2",
+    "op5-g1",
+    "op7-m1",
+    "op8-g2",
+    "op9-g1",
+    "op10-m4"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Tre stati soli, con fumo e velocità diversa. Il timone bloccato di op4-m1 è lo stesso stato lento con rotta in cerchio."
+  },
+  {
+   "nome": "Nave nemica che rallenta, sbanda e si ferma",
+   "missioni": [
+    "op2-m3",
+    "op3-s2",
+    "op4-m4",
+    "op9-m2",
+    "op10-m3"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Stessi tre stati della nave amica più un'inclinazione fissa dello scafo; il capovolgimento si racconta per radio."
+  },
+  {
+   "nome": "Nave che vira per schivare o mostra il fianco",
+   "missioni": [
+    "op2-m3",
+    "op3-g2",
+    "op6-m3",
+    "op7-g1",
+    "op9-m4",
+    "op10-m3"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "La virata stretta delle navi c'è già nella simulazione: va solo legata alla corsa di lancio del giocatore."
+  },
+  {
+   "nome": "Finta corsa: la nave vira anche se non hai il siluro",
+   "missioni": [
+    "op9-m4"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "È il controllo di quota e distanza del siluro senza lo sgancio. Usata una volta, ma non chiede modelli né grafica."
+  },
+  {
+   "nome": "Bombardamento a rimbalzo",
+   "missioni": [
+    "op5-m3",
+    "op5-g1"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Trattare la bomba come un siluro veloce con due salti disegnati e la stessa finestra di quota e distanza."
+  },
+  {
+   "nome": "Grappoli di bombe col paracadute",
+   "missioni": [
+    "op5-m4"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "L'arma a grappolo esiste: cambiano velocità di caduta e modello."
+  },
+  {
+   "nome": "Zona amica da non colpire, segnata dal fumo o dalla riva",
+   "missioni": [
+    "op6-s1",
+    "op8-s1",
+    "op10-m1"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Una linea sulla mappa: chi sgancia oltre perde la stella, la radio lo dice. Il fumo colorato è un effetto solo."
+  },
+  {
+   "nome": "Cortine di fumo e piovaschi sul mare",
+   "missioni": [
+    "op2-m2",
+    "op4-m4",
+    "op9-m4"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Le stesse sfere delle nuvole, abbassate sull'acqua e tinte di grigio."
+  },
+  {
+   "nome": "Aerei parcheggiati e depositi distruggibili, da colpire o da salvare",
+   "missioni": [
+    "op1-m1",
+    "op1-m3",
+    "op1-g2",
+    "op4-s1",
+    "op5-s1",
+    "op5-m4",
+    "op7-m3",
+    "op8-s2",
+    "op9-g2",
+    "op9-s1",
+    "op10-s2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "I bersagli a terra esistono: serve solo poterli assegnare anche al lato amico."
+  },
+  {
+   "nome": "Aerei che rullano e si alzano, da pista o dall'acqua",
+   "missioni": [
+    "op2-m2",
+    "op5-m4",
+    "op6-m4",
+    "op7-g2",
+    "op7-m3",
+    "op10-s2"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Un percorso fisso di 15 secondi: prima di staccarsi è un bersaglio a terra, poi diventa un caccia normale."
+  },
+  {
+   "nome": "Trasporto che atterra in valle",
+   "missioni": [
+    "op5-m2"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Percorso fisso guidato dal computer, lo stesso codice dei decolli percorso al contrario."
+  },
+  {
+   "nome": "Crateri che spezzano la pista",
+   "missioni": [
+    "op4-s1",
+    "op8-s2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Tre zone della pista, colpite sì o no, con una macchia scura sopra."
+  },
+  {
+   "nome": "Decollo pesante dal ponte che beccheggia",
+   "missioni": [
+    "op2-m1"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Riusare la corsa di lancio con un solo gesto: dare gas quando la prua sale. I palloni di sbarramento si possono togliere."
+  },
+  {
+   "nome": "Appontaggio notturno, ponte occupato, seconda portaerei",
+   "missioni": [
+    "op4-m3",
+    "op8-m4"
+   ],
+   "costo": "grande",
+   "alternativa_economica": "L'appontaggio esistente con luci accese e un secondo ponte; la riattaccata la ordina la voce, senza figura dell'ufficiale. Vale la spesa: è il momento più forte della campagna."
+  },
+  {
+   "nome": "Stacco con riarmo fra due sortite",
+   "missioni": [
+    "op4-m4",
+    "op8-s1",
+    "op9-m2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Dissolvenza di 5 secondi sul checkpoint con una frase alla radio e il carico nuovo."
+  },
+  {
+   "nome": "Strumenti guasti",
+   "missioni": [
+    "op3-m2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Spegnere bussola e mappa e lasciare solo voce e fumo. Va fatto scattare sempre, anche a chi non prende colpi, altrimenti i bravi non vedono la parte più bella."
+  },
+  {
+   "nome": "Radar di bordo contro gli isolotti",
+   "missioni": [
+    "op7-s2"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Niente schermo in cabina: l'operatore dice a voce direzione e se l'eco si muove."
+  },
+  {
+   "nome": "Fiammelle degli scarichi e bengala",
+   "missioni": [
+    "op7-m2",
+    "op7-g1"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Due puntini luminosi per motore e una luce che scende piano: effetti già possibili."
+  },
+  {
+   "nome": "Idrovolante che ammara, raccoglie e riparte",
+   "missioni": [
+    "op7-m4",
+    "op10-s1"
+   ],
+   "costo": "grande",
+   "alternativa_economica": "Un solo modello e un solo percorso fisso per tutte e due le missioni, naufraghi mostrati come canotto e tintura."
+  },
+  {
+   "nome": "Formazione che si rompe: chi esce dai ranghi rinuncia",
+   "missioni": [
+    "op9-m1"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Stato di fuga già presente nei caccia nemici, esteso agli aerei d'attacco. Può servire anche in op3-m1, op4-m2 e op5-s1."
+  },
+  {
+   "nome": "Mitraglieri amici che aiutano chi passa vicino",
+   "missioni": [
+    "op1-g2",
+    "op6-m1",
+    "op10-m2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "I mitraglieri del computer esistono: basta che sparino a chi insegue il giocatore."
+  },
+  {
+   "nome": "Seguire il capo e tenere il posto",
+   "missioni": [
+    "op1-g2",
+    "op8-g1",
+    "op6-m2"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Il codice dei gregari rovesciato: un punto accanto al capo entro cui restare, corretto dalla voce."
+  },
+  {
+   "nome": "Quota limite: volo radente o pavimento da non superare",
+   "missioni": [
+    "op5-m4",
+    "op6-m2",
+    "op7-g1",
+    "op8-m1"
+   ],
+   "costo": "piccolo",
+   "alternativa_economica": "Un controllo di quota sul mare o sul terreno con avviso a voce."
+  },
+  {
+   "nome": "Caccia F4F Wildcat",
+   "missioni": [
+    "op1-m2",
+    "op1-m4",
+    "op1-s2",
+    "op1-g2",
+    "op2-g2",
+    "op2-g1",
+    "op2-m4",
+    "op2-s2",
+    "op3-g1",
+    "op3-m1",
+    "op3-m4",
+    "op4-g1",
+    "op4-m1",
+    "op4-m2",
+    "op4-m3",
+    "op4-g2",
+    "op4-m4",
+    "op6-g1"
+   ],
+   "costo": "medio",
+   "alternativa_economica": "Nessuna: senza Wildcat le operazioni 1-4 non stanno in piedi. È il primo modello da fare e può essere l'aereo di partenza."
+  },
+  {
+   "nome": "Ki-43, D4Y, B6N, TBD, SB2C, Essex, portaerei leggera, classe Yamato: modelli riusati in più missioni",
+   "missioni": [
+    "op2-g1",
+    "op2-m2",
+    "op2-m3",
+    "op3-g2",
+    "op5-m1",
+    "op5-m2",
+    "op5-m3",
+    "op5-g1",
+    "op5-s2",
+    "op5-m4",
+    "op6-m4",
+    "op7-m1",
+    "op7-m4",
+    "op8-g1",
+    "op8-g2",
+    "op8-m2",
+    "op8-m4",
+    "op9-g1",
+    "op9-m1",
+    "op9-m2",
+    "op9-m3",
+    "op9-m4",
+    "op9-s1",
+    "op10-m3"
+   ],
+   "costo": "grande",
+   "alternativa_economica": "Farli in quest'ordine: Ki-43, classe Yamato, Essex, SB2C, TBD, D4Y, B6N. Nell'attesa la controfigura va dichiarata nella scheda."
+  },
+  {
+   "nome": "Modelli usati in una o due missioni sole: PBY, F-5, PB4Y, G3M, PBM, OS2U, B-29, H6K, Rufe, F2A, B-26, SB2U, Beaufighter, Ki-48, Ki-61, P1Y",
+   "missioni": [
+    "op1-g2",
+    "op2-s2",
+    "op3-g1",
+    "op3-g2",
+    "op3-m1",
+    "op3-m2",
+    "op3-s1",
+    "op5-m2",
+    "op5-m3",
+    "op5-g1",
+    "op5-s2",
+    "op5-m4",
+    "op6-m1",
+    "op7-s1",
+    "op7-m4",
+    "op9-s2",
+    "op10-m2",
+    "op10-s1"
+   ],
+   "costo": "grande",
+   "alternativa_economica": "Fare solo B-29 e un idrovolante unico. F-5 dal P-38 con muso senza armi; PBY sostituito dal TBF dichiarato inventato; F2A, B-26, SB2U, Ki-48, Ki-61 e P1Y tolti dallo schermo e nominati alla radio."
+  }
+ ],
+ "rischi": [
+  "Difesa della flotta: 14 missioni più 4 pattuglie che finiscono uguali. Reggono solo se il gesto unico si sente nei primi 90 secondi; se il tempo stringe, le prime da tagliare sono op6-s2, op9-s2 e op9-g1.",
+  "Scorte: quasi tutte usano la stessa coppia, il bombardiere che resta indietro e la radio che ti richiama. Tenere il bombardiere in ritardo solo in op4-g1; altrove usare gli obiettivi legati al gesto unico. In op10-m2 sostituirlo con caccia che si allineano davanti ai B-29.",
+  "Durate da pareggiare con uno script: in op1-s2 e op10-g2 l'ultima fase è a 7:00 su 6 minuti; in op1-g2 e op7-s2 a 6:30 su 6; in altre tredici l'ultima fase cade proprio allo scadere. Regola: durata uguale all'ultima fase più circa un minuto, mai oltre 10.",
+  "Sul telefono pesano op4-m4, op7-m4 e op8-m4 (10 minuti; op7-m4 con il nuovo svolgimento può scendere a 9) e op1-m3, op2-m4, op3-m4, op4-m3, op6-m4, op8-m2, op9-m4 (9). Servono checkpoint che restano salvati anche chiudendo il gioco e un punto di ripresa vero prima dell'appontaggio.",
+  "Decolli scritti a 0:00 e appontaggi scritti alla fine nelle missioni d'aria vanno sempre letti come filmato. Restano da controllare op6-m4 (appontaggio facoltativo: meglio toglierlo) e op2-m4, già corretta dai verificatori in verifica-1-2.json: per questo qui non è ripetuta.",
+  "Stelle uguali all'obiettivo in op5-m1 (tutti i D3A), op6-s2 (nessun trasporto colpito) e op9-s2: l'obiettivo deve avere una soglia più bassa, per esempio due D3A fermati o al massimo due trasporti colpiti.",
+  "Finali storici persi: op2-g1, op3-g2, op5-g1, op8-g2, op9-g1, op10-g2. La vittoria va decisa e annunciata prima dell'evento storico, altrimenti chi ha giocato bene crede di aver fallito.",
+  "Sensibilità: in op8-g2 gli attaccanti non devono mirare ai naufraghi né alle navi ferme per i soccorsi, solo passare vicino mentre attaccano la flotta. In op9-s2 e op10-m4 nessuna inquadratura ravvicinata dell'impatto. In op10-m3 nessuna festa a nave affondata.",
+  "La prima operazione insegna troppe cose insieme: difesa, bombe, portaerei al buio, ricognizione, scorta, volo orizzontale in formazione. Consiglio: aprire subito solo op1-m1, op1-m4 e op1-g1; op1-m3 con appontaggio aiutato; op1-s1 e op1-g2 dopo il finale.",
+  "La seconda metà di op3-m2 dipende da strumenti guasti, ma la terza stella chiede di rientrare con un terzo di corazza: il guasto deve essere un evento della missione, non il risultato dei danni.",
+  "Troppo solo Zero: 18 missioni su 80 si volano con lo stesso aereo, quasi sempre in difesa o scorta. Quelle dal lato giapponese vanno alternate alle altre, mai due di fila.",
+  "Obiettivi, conti e avvisi solo a voce: ogni frase importante va ripetuta su richiesta con un comando della radio, altrimenti chi gioca senza audio sul telefono non capisce che cosa fare. Le trascrizioni si possono mostrare nella pausa, non in volo. Vanno via anche il contatore dei compagni in op7-g2, lo schermo radar in op7-s2 e il cartello proposto nella nota d'ordine di op10.",
+  "Queste correzioni toccano campi che anche i verificatori storici hanno cambiato (op7-m4, op9-m1). L'inventato di op9-m1 è loro, quello di op7-m4 è qui. Le ore giuste sono le loro. In op7-m4 la storicità andrebbe portata a ispirata."
+ ]
+}

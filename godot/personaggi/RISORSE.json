@@ -1,0 +1,37 @@
+{
+ "risorse": [
+  {
+   "file": "pilota-usa/*.glb",
+   "origine": "Pilota americano fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b); originale «pilota-usa-a.glb» sul Mac, 1,4 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Ritagliato al busto, alleggerito, tagliata la linea delle labbra, 12 forme del volto e osso della testa in Blender 5.3 (strumenti/personaggi). L'interno della bocca e i denti non sono di Meshy: sono superfici aggiunte dallo script, provvisorie."
+  },
+  {
+   "file": "pilota-usa/*.webp",
+   "origine": "Le texture del file .glb accanto, estratte da Godot all'importazione",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  },
+  {
+   "file": "pilota-giap/*.glb",
+   "origine": "Pilota giapponese fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f); originale «pilota-giap-a.glb» sul Mac, 1,2 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Come il pilota americano."
+  },
+  {
+   "file": "pilota-giap/*.webp",
+   "origine": "Le texture del file .glb accanto, estratte da Godot all'importazione",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  },
+  {
+   "file": "voci/**.ogg",
+   "origine": "Voci sintetiche fatte con Kokoro-82M v1.0 (https://github.com/hexgrad/kokoro), voci am_michael (inglese) e im_nicola (italiano), dai testi di voci/battute.json",
+   "autore": "hexgrad (motore e voci)",
+   "licenza": "apache-2.0",
+   "strumenti": "kokoro-onnx (MIT) ed espeak-ng (GPL-3) usati solo per produrre il suono, non distribuiti; Rhubarb Lip Sync 1.14.0 (MIT) per i tempi della bocca. Volume uguale per tutte a -18 LUFS con ffmpeg."
+  }
+ ]
+}

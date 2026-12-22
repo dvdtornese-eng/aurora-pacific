@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://prove/personaggi/scena_briefing.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personaggi/palco/palco.tscn" id="2"]
+
+[sub_resource type="LabelSettings" id="l"]
+font_size = 34
+line_spacing = 6.0
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.7)
+
+[node name="ScenaBriefing" type="Node"]
+script = ExtResource("1")
+
+[node name="Palco" parent="." instance=ExtResource("2")]
+
+[node name="Testi" type="CanvasLayer" parent="."]
+
+[node name="Sottotitolo" type="Label" parent="Testi"]
+label_settings = SubResource("l")
+autowrap_mode = 2
