@@ -165,7 +165,7 @@ func _contorni() -> void:
 
 ## quattro rumori in una lettura sola, dalla stessa fetta delle altre versioni: grana, grana fine, strappi, bolle
 func _rumore_cartelli() -> ImageTexture:
-	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(0, 128 * 128)
+	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_piccolo.bin").slice(0, 128 * 128)
 	var tutti := PackedByteArray()
 	tutti.resize(128 * 128 * 4)
 	for y: int in 128:
@@ -182,7 +182,7 @@ func _rumore_cartelli() -> ImageTexture:
 
 ## una fetta del rumore volumetrico: lo stesso disegno delle altre versioni
 func _fetta_rumore() -> ImageTexture:
-	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin").slice(0, 128 * 128)
+	var fetta := FileAccess.get_file_as_bytes(RISORSE + "rumore_piccolo.bin").slice(0, 128 * 128)
 	var i := Image.create_from_data(128, 128, false, Image.FORMAT_L8, fetta)
 	i.generate_mipmaps()
 	return ImageTexture.create_from_image(i)

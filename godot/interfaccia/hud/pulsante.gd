@@ -5,7 +5,7 @@ var testo: String = ""          ## chiave inglese, tradotta al disegno
 var colore: Color = CREMA
 var corpo: int = 13
 var icona: StringName = &""     ## "", mirino, pausa, freni
-## il carico appeso, una sagoma per ordigno nell'ordine in cui parte: GRANDE, PICCOLA o SILURO
+## il carico appeso, una sagoma per ordigno nell'ordine in cui parte: GRANDE, PICCOLA, SILURO o RAZZO (una coppia)
 var sagome: PackedByteArray = []
 var restano: int = 0
 var spento: bool = false        ## carico finito: il tasto resta, non fa niente
@@ -20,6 +20,7 @@ var premuto: bool = false:
 const GRANDE: int = 0
 const PICCOLA: int = 1
 const SILURO: int = 2
+const RAZZO: int = 3
 
 
 func _init() -> void:
@@ -187,7 +188,7 @@ func _carico(c: Vector2, r: float, chiaro: Color) -> void:
 func _ordigni(r: float) -> Array[TelaHud.Figura]:
 	var s: float = r / 31.0
 	var v: Array[TelaHud.Figura] = []
-	for tipo: int in 3:
+	for tipo: int in 4:
 		for vuota: int in 2:
 			if not sagome.has(tipo):
 				v.append(null)
@@ -196,6 +197,8 @@ func _ordigni(r: float) -> Array[TelaHud.Figura]:
 				var col: Color = Color(TemaUI.SPENTO, 0.45) if vuota == 1 else Color.WHITE
 				if tipo == SILURO:
 					_siluro(p, s, col, vuota == 0)
+				elif tipo == RAZZO:
+					_razzo(p, s, col, vuota == 0)
 				else:
 					_bomba(p, s * (1.0 if tipo == GRANDE else 0.66), col, vuota == 0)))
 	return v
@@ -217,6 +220,14 @@ static func _bomba(p: Control, s: float, col: Color, piena: bool) -> void:
 	for lato: float in [-1.0, 1.0]:
 		_forma(p, t * PackedVector2Array([Vector2(3 * lato, -10), Vector2(8 * lato, -18), Vector2(8 * lato, -10), Vector2(4 * lato, -5)]), col, piena)
 	_forma(p, t * PackedVector2Array([Vector2(-1.2, -18), Vector2(1.2, -18), Vector2(1.2, -9), Vector2(-1.2, -9)]), col, piena)
+
+
+## un razzo col muso in su: tubo sottile, ogiva e quattro alette in coda
+static func _razzo(p: Control, s: float, col: Color, piena: bool) -> void:
+	var t: Transform2D = Transform2D(0.0, Vector2(s, s), 0.0, Vector2.ZERO)
+	_forma(p, t * PackedVector2Array([Vector2(0, -19), Vector2(2.8, -13), Vector2(2.8, 14), Vector2(-2.8, 14), Vector2(-2.8, -13)]), col, piena)
+	for lato: float in [-1.0, 1.0]:
+		_forma(p, t * PackedVector2Array([Vector2(3.2 * lato, 6), Vector2(6.0 * lato, 10), Vector2(6.0 * lato, 17), Vector2(3.2 * lato, 15)]), col, piena)
 
 
 ## un siluro di traverso: testa tonda, coda con le alette e l'elica

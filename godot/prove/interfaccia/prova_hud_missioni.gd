@@ -6,7 +6,7 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 ## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
-const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1"]
+const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1", &"op7-m2"]
 
 
 ## un nucleo che dice anche di che gruppo è un aereo
@@ -173,7 +173,13 @@ func prova_carico_senza_parole() -> void:
 	uguale(HudVolo.sagome_del_carico("siluro_mk13"), PackedByteArray([Pulsante.SILURO]), "un siluro")
 	uguale(HudVolo.sagome_del_carico("bombe_500_100_100"), PackedByteArray([Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]), "una grande e due piccole")
 	uguale(HudVolo.sagome_del_carico("bomba_1000"), PackedByteArray([Pulsante.GRANDE]), "una bomba")
+	uguale(HudVolo.sagome_del_carico("parafrag_x35"), PackedByteArray([Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA, Pulsante.PICCOLA]), "bombe a file: una sagoma per tocco")
 	uguale(HudVolo.sagome_del_carico(""), PackedByteArray(), "senza carico")
+	for quattro: String in ["bombe_500_x4", "bombe_500_rit_x4"]:       # ne mostrava due o tre: leggeva il nome del carico, non che cosa c'è dentro
+		uguale(HudVolo.sagome_del_carico(quattro), PackedByteArray([0, 0, 0, 0]), "%s: quattro bombe grandi" % quattro)
+	uguale(HudVolo.sagome_del_carico("razzi_x8"), PackedByteArray([3, 3, 3, 3]), "otto razzi, quattro coppie")
+	for carico: StringName in Ordigno.CARICHI:
+		verifica(not HudVolo.sagome_del_carico(carico).is_empty(), "%s ha la sua sagoma" % carico)
 	# le tre missioni leggono il carico dai loro dati
 	for caso: Array in [["op3-m2", 1, [Pulsante.SILURO]], ["op3-m3", 3, [Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]]]:
 		var p: Missione = Missione.new()
@@ -481,6 +487,32 @@ func prova_chi_se_ne_va_si_lascia_andare() -> void:
 	banco.smonta()
 
 
+## chi ha sganciato e scappa non è più l'obiettivo, anche se il suo gruppo attacca ancora: in op3-g2 un bimotore più veloce portava chi
+## lo seguiva fuori dalla zona, e la missione era persa (22/12). A tiro si può ancora finire
+func prova_chi_ha_sganciato_non_e_piu_l_obiettivo() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g2"
+	b.prepara(Campagna.missione(&"op3-g2"), 1)
+	b.passo(ComandiVolo.new())
+	var g: GruppoMissione = b.gruppi[&"bimotori"]
+	var o: Obiettivi = Obiettivi.new()
+	var d: Dictionary = { "segna": ["bimotori"] }
+	var uno: Aereo = g.membri[0]
+	var due: Aereo = g.membri[1]
+	for a: Aereo in g.membri:
+		a.pos = b.giocatore.pos + Vector3(0, 0, 900)
+	uguale(Array(o.segnati(b, d, false)), [uno.id, due.id], "attaccano: segnati tutti e due")
+	g.finito[uno.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [due.id], "uno ha sganciato: resta segnato l'altro")
+	g.finito[due.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [], "hanno sganciato tutti e due e sono lontani: si lasciano andare")
+	uno.pos = b.giocatore.pos + Vector3(0, 0, 300)
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [uno.id], "è a tiro: lo si può finire")
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
@@ -578,6 +610,14 @@ func prova_col_tocco_pochi_pulsanti() -> void:
 			visti.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
 			uguale(visti, caso[1], "%s, %s" % [formato, caso[0]])
 			b.smonta()
+
+
+## op5-s2: l'F-5 ha le macchine fotografiche al posto delle armi, e un pulsante che non spara non si mostra
+func prova_senza_armi_niente_fuoco() -> void:
+	for x: Array in [[&"op5-s2", false], [&"op5-m1", true]]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(x[0]), 1)
+		uguale(HudVolo.armato(b.giocatore), x[1], "%s: il pulsante del fuoco %s" % [x[0], "c'è" if x[1] else "non c'è"])
 
 
 ## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta, col realistico sì

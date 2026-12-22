@@ -41,11 +41,11 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["radice_sx", "ala_sx", Vector3(-2.2, -0.4, 0.2)], ["ala_sx", "ala_sx", Vector3(-4.8, -0.2, 0.2)], ["punta_sx", "ala_sx", Vector3(-6.0, -0.1, 0.2)],
 		["radice_dx", "ala_dx", Vector3(2.2, -0.4, 0.2)], ["ala_dx", "ala_dx", Vector3(4.8, -0.2, 0.2)], ["punta_dx", "ala_dx", Vector3(6.0, -0.1, 0.2)]]},
 	"b5n": {"motore_z": -1.4, "ala_x": 0.8, "ala_z": 2.4, "coda_z": 5.1, "stab_x": 0.3, "deriva_y": 0.32, "semi": [
-		["motore_sx", "motore", Vector3(-0.4, 0.2, -2.0)], ["motore_dx", "motore", Vector3(0.4, 0.2, -2.0)],
-		["muso", "fusoliera", Vector3(0.0, 0.2, -0.8)], ["abitacolo", "fusoliera", Vector3(0.0, 0.8, 0.9)],
-		["ventre", "fusoliera", Vector3(0.0, -0.4, 0.9)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.7)],
-		["tronco_di_coda", "coda", Vector3(0.0, -0.2, 6.2)], ["deriva", "deriva", Vector3(0.0, 0.9, 6.3)],
-		["piano_sx", "piano_sx", Vector3(-1.3, -0.2, 6.1)], ["piano_dx", "piano_dx", Vector3(1.3, -0.2, 6.1)],
+		["motore_sx", "motore", Vector3(-0.4, -0.17, -2.0)], ["motore_dx", "motore", Vector3(0.4, -0.17, -2.0)],
+		["muso", "fusoliera", Vector3(0.0, 0.0, -0.8)], ["abitacolo", "fusoliera", Vector3(0.0, 0.6, 0.9)],
+		["ventre", "fusoliera", Vector3(0.0, -0.75, 0.9)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.7)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.1, 6.2)], ["deriva", "deriva", Vector3(0.0, 0.9, 6.3)],
+		["piano_sx", "piano_sx", Vector3(-1.3, 0.1, 6.1)], ["piano_dx", "piano_dx", Vector3(1.3, 0.1, 6.1)],
 		["radice_sx", "ala_sx", Vector3(-2.5, -0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-5.6, 0.1, 0.4)], ["punta_sx", "ala_sx", Vector3(-7.1, 0.2, 0.3)],
 		["radice_dx", "ala_dx", Vector3(2.5, -0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(5.6, 0.1, 0.4)], ["punta_dx", "ala_dx", Vector3(7.1, 0.2, 0.3)]]},
 	"sbd": {"motore_z": -1.1, "ala_x": 0.8, "ala_z": 2.6, "coda_z": 4.7, "stab_x": 0.3, "deriva_y": 0.45, "semi": [
@@ -60,8 +60,8 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["motore_sx", "motore", Vector3(-0.5, 0.0, -2.9)], ["motore_dx", "motore", Vector3(0.5, 0.0, -2.9)],
 		["muso", "fusoliera", Vector3(0.0, 0.3, -1.2)], ["abitacolo", "fusoliera", Vector3(0.0, 1.1, 0.8)],
 		["ventre", "fusoliera", Vector3(0.0, -0.8, 0.8)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.1, 4.2)],
-		["tronco_di_coda", "coda", Vector3(0.0, 0.0, 7.0)], ["deriva", "deriva", Vector3(0.0, 1.5, 7.1)],
-		["piano_sx", "piano_sx", Vector3(-1.6, 0.3, 7.1)], ["piano_dx", "piano_dx", Vector3(1.6, 0.3, 7.1)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.4, 7.0)], ["deriva", "deriva", Vector3(0.0, 1.5, 7.1)],
+		["piano_sx", "piano_sx", Vector3(-1.6, 0.9, 7.1)], ["piano_dx", "piano_dx", Vector3(1.6, 0.9, 7.1)],
 		["radice_sx", "ala_sx", Vector3(-2.6, -0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-6.2, 0.1, 0.2)], ["punta_sx", "ala_sx", Vector3(-7.7, 0.2, 0.1)],
 		["radice_dx", "ala_dx", Vector3(2.6, -0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(6.2, 0.1, 0.2)], ["punta_dx", "ala_dx", Vector3(7.7, 0.2, 0.1)]]},
 	"f4f": {"motore_z": -1.3, "ala_x": 0.8, "ala_z": 1.9, "coda_z": 4.6, "stab_x": 0.35, "deriva_y": 0.75, "semi": [
@@ -133,13 +133,13 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["radice_sx", "ala_sx", Vector3(-7.0, 0.4, 0.4)], ["ala_sx", "ala_sx", Vector3(-15.0, 1.0, 0.9)], ["punta_sx", "ala_sx", Vector3(-19.6, 1.35, 1.2)],
 		["radice_dx", "ala_dx", Vector3(7.0, 0.4, 0.4)], ["ala_dx", "ala_dx", Vector3(15.0, 1.0, 0.9)], ["punta_dx", "ala_dx", Vector3(19.6, 1.35, 1.2)]]},
 	# due travi al posto della coda: fino al bordo d'uscita ognuna va con la radice della sua ala, dietro col suo piano; «deriva» e «tronco» sono il piano in mezzo
-	"p38": {"motore_z": -99.0, "gondola": [2.39, 0.85, -1.0], "ala_x": 0.6, "ala_z": 2.4, "coda_z": 2.4, "stab_x": 0.9, "deriva_y": 9.0,
+	"p38": {"motore_z": -99.0, "gondola": [2.43, 0.85, -0.5], "ala_x": 0.6, "ala_z": 2.1, "coda_z": 2.4, "stab_x": 0.9, "deriva_y": 9.0,
 		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx"}, "semi": [
-		["motore_sx", "motore", Vector3(-2.39, 0.0, -1.9)], ["motore_dx", "motore", Vector3(2.39, 0.0, -1.9)],
-		["muso", "fusoliera", Vector3(0.0, -0.1, -3.0)], ["abitacolo", "fusoliera", Vector3(0.0, 0.6, -0.7)],
-		["ventre", "fusoliera", Vector3(0.0, -0.6, -0.3)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.1, 1.6)],
-		["tronco_di_coda", "coda", Vector3(-0.5, 0.0, 6.7)], ["deriva", "coda", Vector3(0.5, 0.0, 6.7)],
-		["piano_sx", "piano_sx", Vector3(-2.4, 0.1, 5.5)], ["piano_dx", "piano_dx", Vector3(2.4, 0.1, 5.5)],
+		["motore_sx", "motore", Vector3(-2.43, -0.2, -1.4)], ["motore_dx", "motore", Vector3(2.43, -0.2, -1.4)],
+		["muso", "fusoliera", Vector3(0.0, -0.1, -2.5)], ["abitacolo", "fusoliera", Vector3(0.0, 0.6, -0.2)],
+		["ventre", "fusoliera", Vector3(0.0, -0.8, 0.0)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, -0.1, 1.5)],
+		["tronco_di_coda", "coda", Vector3(-0.5, -0.35, 6.5)], ["deriva", "coda", Vector3(0.5, -0.35, 6.5)],
+		["piano_sx", "piano_sx", Vector3(-2.43, -0.2, 5.2)], ["piano_dx", "piano_dx", Vector3(2.43, -0.2, 5.2)],
 		["radice_sx", "ala_sx", Vector3(-2.6, 0.1, 0.5)], ["ala_sx", "ala_sx", Vector3(-5.5, 0.3, 0.3)], ["punta_sx", "ala_sx", Vector3(-7.3, 0.4, 0.3)],
 		["radice_dx", "ala_dx", Vector3(2.6, 0.1, 0.5)], ["ala_dx", "ala_dx", Vector3(5.5, 0.3, 0.3)], ["punta_dx", "ala_dx", Vector3(7.3, 0.4, 0.3)]]},
 	"g4m": {"leggeri": 11000, "motore_z": -99.0, "gondola": [3.25, 1.0, -2.4], "ala_x": 1.05, "ala_z": 2.75, "coda_z": 8.2, "stab_x": 0.95, "deriva_y": 0.4, "semi": [

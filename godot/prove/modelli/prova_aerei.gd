@@ -6,8 +6,9 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "pb4y", "b29", "tbf", "b5n", "p38"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const APPESI_ALLA_PANCIA: Array[String] = ["p47"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
+const TEXTURE_PIENA: float = 0.3        ## parte della texture coperta dalla pelle
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
@@ -41,7 +42,8 @@ func prova_schede() -> void:
 			var v: VistaAereo = _monta(id, "mobile")
 			var davanti: float = minf(_estremo(v, "Elica*", 2, -1.0), _estremo(v, "Corpo", 2, -1.0))      # nei bimotori il muso sta davanti alle eliche
 			verifica(absf(davanti - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta del muso o dell'elica" % id)
-			verifica(absf(_estremo(v, "Corpo", 1, -1.0) - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
+			var sotto: float = minf(_estremo(v, "Corpo", 1, -1.0), _estremo(v, "Timone*", 1, -1.0))       # nel P-38 i due timoni scendono sotto le travi
+			verifica(absf(sotto - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
 			v.queue_free()
 		var scatola: AABB = AABB(s.centro - s.misure * 0.5, s.misure).grow(0.35)
 		for nome: StringName in NEL_CORPO:
@@ -378,6 +380,29 @@ func prova_carrello() -> void:
 		v.queue_free()
 
 
+## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
+func prova_carrello_chiuso_dentro_la_pianta() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		v.disegna(1.0, 0.03)
+		if not v.scheda.grezza.has("carrello"):
+			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
+			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
+				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+				for i: int in range(0, facce.size(), 3):
+					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
+					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
+							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
+					if not dentro:
+						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
+			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
+		v.queue_free()
+
+
 ## 22/12: ogni modello nuovo ha gambe sue, e Rullaggio.TERRA (quanto stanno sotto le ruote, assetto da fermo) restava quella di prima: sul
 ## ponte lo Zero galleggiava e lo SBD affondava. Qui si misura il modello col carrello giù: la retta su cui poggia, sotto il baricentro
 func prova_ruote_a_terra() -> void:
@@ -411,28 +436,6 @@ func prova_ruote_a_terra() -> void:
 			nota("%s: ruote a %.2f m, muso su %.3f rad" % [id, alto, assetto])
 			verifica(absf(float(suoi[0]) - alto - AFFONDA) < 0.08, "%s: a terra le ruote stanno %.2f m sotto, Rullaggio.TERRA dice %.2f" % [id, alto + AFFONDA, suoi[0]])
 			verifica(absf(float(suoi[1]) - assetto) < 0.03, "%s: da fermo il muso sta su di %.3f rad, Rullaggio.TERRA dice %.3f" % [id, assetto, suoi[1]])
-
-
-## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
-func prova_carrello_chiuso_dentro_la_pianta() -> void:
-	for id: String in _tutti():
-		var v: VistaAereo = _monta(id, "mobile")
-		v.disegna(1.0, 0.03)
-		if not v.scheda.grezza.has("carrello"):
-			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
-			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
-			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
-			for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false) + v.find_children("Portello_*", "MeshInstance3D", true, false):
-				var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
-				var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
-				for i: int in range(0, facce.size(), 3):
-					var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0
-					var dentro: bool = [Vector3.ZERO, Vector3(0.0, 0.0, 0.025), Vector3(0.0, 0.0, -0.025), Vector3(0.025, 0.0, 0.0), Vector3(-0.025, 0.0, 0.0)].any(       # due dita di guancia non sono un difetto (SBD)
-							func(d: Vector3) -> bool: return not pianta.intersect_segment(Vector3(m.x + d.x, -10.0, m.z + d.z), Vector3(m.x + d.x, 10.0, m.z + d.z)).is_empty())
-					if not dentro:
-						fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
-			var tetto: float = 0.3 if id == "p40" else 0.03       # le gobbe delle gambe del P-40 sporgono davanti all'ala anche nel vero
-			verifica(fuori < tetto, "%s: a carrello su %.2f m² di gambe e portelli escono dalla sagoma vista da sopra" % [id, fuori])
 		v.queue_free()
 
 
@@ -663,6 +666,98 @@ func prova_normali_dalla_parte_giusta() -> void:
 		m.free()
 		var tetto: float = 0.002 if DA_PEZZI.has(id) else 0.015
 		verifica(storta <= tutta * tetto, "%s: %.2f%% della pelle ha la luce dalla parte sbagliata, il massimo è %.1f%%" % [id, 100.0 * storta / tutta, 100.0 * tetto])
+
+
+## Le zone ritoccate (voce «ritocchi_pelle» delle ricette) restano a posto anche dopo una cottura nuova: né ammaccature né macchie.
+## Se è rossa: python strumenti/modelli/ritocca.py mezzi/aerei/<id> strumenti/modelli/ricette/<id>.json
+func prova_ritocchi_applicati() -> void:
+	for id: String in _tutti():
+		var via: String = "res://strumenti/modelli/ricette/%s.json" % id
+		if not FileAccess.file_exists(via):
+			continue
+		var ricetta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(via))
+		for voce: Dictionary in ricetta.get("ritocchi_pelle", []):
+			var spiana: bool = voce["fai"] == "spiana"
+			var file: String = "%s%s/%s_%s.webp" % [CARTELLA, id, id, "normali" if spiana else "colore"]
+			var img: Image = Image.load_from_file(ProjectSettings.globalize_path(file))
+			img.resize(img.get_width() / 8, img.get_height() / 8, Image.INTERPOLATE_TRILINEAR)
+			var da: Array = voce.get("da", [0.0, 0.0, 0.0])
+			var qui: Array[Color] = _colori_in(id, img, voce, Vector3.ZERO)
+			verifica(qui.size() > 0, "%s: nessun punto nella zona del ritocco %s" % [id, voce["scatola"]])
+			if spiana:
+				var storti: int = 0
+				for c: Color in qui:
+					storti += 1 if Vector2(c.r - 0.5, c.g - 0.5).length() > 0.1 else 0
+				verifica(storti <= qui.size() / 50, "%s: ammaccatura sulla pelle in %s, %d punti su %d" % [id, voce["scatola"], storti, qui.size()])
+			else:
+				var fonte: Array[Color] = _colori_in(id, img, voce, Vector3(da[0], da[1], da[2]))
+				var a: Color = _medio(qui)
+				var b: Color = _medio(fonte)
+				var scarto: float = maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
+				verifica(scarto < 0.03, "%s: macchia di un altro colore in %s, scarto %.3f" % [id, voce["scatola"], scarto])
+
+
+func _medio(colori: Array[Color]) -> Color:
+	var somma: Color = Color(0, 0, 0, 0)
+	for c: Color in colori:
+		somma += c
+	return somma / maxf(1.0, colori.size())
+
+
+## i colori dell'immagine nei punti della pelle che cadono nella scatola della voce (spostata di «da»), a un paio di centimetri l'uno dall'altro
+func _colori_in(id: String, img: Image, voce: Dictionary, da: Vector3) -> Array[Color]:
+	var s: Array = voce["scatola"]
+	var basso: Vector3 = Vector3(s[0][0], s[1][0], s[2][0]) + da
+	var alto: Vector3 = Vector3(s[0][1], s[1][1], s[2][1]) + da
+	var v: Array = voce.get("verso", [0.0, 0.0, 0.0])
+	var verso: Vector3 = Vector3(v[0], v[1], v[2]).normalized()
+	var colori: Array[Color] = []
+	var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+	var corpo: MeshInstance3D = m.get_node("Vicino").find_child("Corpo", true, false)
+	var a: Array = corpo.mesh.surface_get_arrays(0)
+	var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for i: int in range(0, ind.size(), 3):
+		var t: Array[Vector3] = [p[ind[i]], p[ind[i + 1]], p[ind[i + 2]]]
+		var minimo: Vector3 = t[0].min(t[1]).min(t[2])
+		var massimo: Vector3 = t[0].max(t[1]).max(t[2])
+		if massimo.x < basso.x or minimo.x > alto.x or massimo.y < basso.y or minimo.y > alto.y or massimo.z < basso.z or minimo.z > alto.z:
+			continue
+		var fuori: Vector3 = (t[2] - t[0]).cross(t[1] - t[0])
+		if verso != Vector3.ZERO and fuori.normalized().dot(verso) < 0.5:
+			continue
+		var passi: int = clampi(ceili(sqrt(fuori.length()) / 0.02), 1, 60)
+		for h: int in passi:
+			for k: int in passi - h:
+				var x: float = (h + 0.33) / passi
+				var y: float = (k + 0.33) / passi
+				var q: Vector3 = t[0] * (1.0 - x - y) + t[1] * x + t[2] * y
+				if q.clamp(basso, alto) == q:
+					var w: Vector2 = uv[ind[i]] * (1.0 - x - y) + uv[ind[i + 1]] * x + uv[ind[i + 2]] * y
+					colori.append(img.get_pixel(clampi(int(w.x * img.get_width()), 0, img.get_width() - 1), clampi(int(w.y * img.get_height()), 0, img.get_height() - 1)))
+	m.free()
+	return colori
+
+
+## Un'isola storta lunga quanto la texture rimpicciolisce tutte le altre: i file sono da 4096 ma i pannelli si vedono sfocati (TBF, 22/12)
+func prova_texture_piena() -> void:
+	for id: String in _tutti():
+		var m: Node = (load(SchedaMezzo.di(StringName(id)).scena) as PackedScene).instantiate()
+		var piena: float = 0.0
+		for pezzo: Node in m.get_node("Vicino").find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (pezzo as MeshInstance3D).mesh
+			for s: int in mesh.get_surface_count():
+				if mesh.surface_get_material(s) == null or not mesh.surface_get_material(s).resource_name.begins_with("vernice"):
+					continue
+				var a: Array = mesh.surface_get_arrays(s)
+				var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+				var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+				for i: int in range(0, ind.size(), 3):
+					piena += absf((uv[ind[i + 1]] - uv[ind[i]]).cross(uv[ind[i + 2]] - uv[ind[i]])) * 0.5
+		m.free()
+		nota("%s: texture piena al %d%%" % [id, roundi(piena * 100.0)])
+		verifica(piena > TEXTURE_PIENA, "%s: la texture è piena solo al %d%%, il minimo è %d%%" % [id, roundi(piena * 100.0), roundi(TEXTURE_PIENA * 100.0)])
 
 
 func prova_occlusione_chiara() -> void:
