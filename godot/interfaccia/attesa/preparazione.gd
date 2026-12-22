@@ -18,6 +18,7 @@ const ESCLUSE: Dictionary = {
 	"res://effetti/trailer/trailer.tscn": "il trailer si filma con strumenti/effetti/trailer.sh, nel gioco non compare",
 	"res://interfaccia/conto/conto.tscn": "l'account si apre a richiesta: solo pulsanti e testi",
 	"res://mezzi/edifici/torre_controllo/torre_controllo.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
+	"res://mezzi/navi/petroliera/petroliera.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
 }
 ## peso di un passo mai misurato, in millisecondi
 const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"armi": 250.0}
