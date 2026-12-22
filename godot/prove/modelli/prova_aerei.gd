@@ -360,7 +360,8 @@ func prova_carrello() -> void:
 		v.disegna(1.0, 0.03)
 		var su: float = _piu_basso(v, gambe)
 		var pancia: float = _piu_basso(v, v.find_children("Corpo", "MeshInstance3D", true, false))
-		verifica(su > pancia - 0.05, "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
+		# «ruote_fuori»: metri di ruota che anche l'aereo vero lascia fuori a carrello chiuso (C-47, B-17)
+		verifica(su > pancia - float(v.scheda.grezza.get("ruote_fuori", 0.05)), "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
 		(v.mezzo as Aereo).comandi.carrello = true
 		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
