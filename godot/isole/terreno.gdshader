@@ -13,8 +13,8 @@ render_mode cull_disabled, ambient_light_disabled;
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
 #include "res://isole/centro.gdshaderinc"
-#include "res://oceano/piega.gdshaderinc"
 #include "res://isole/quote.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 uniform sampler2D quote : repeat_disable, filter_linear;                 // quota (16 bit): si legge con quota_di()
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap_anisotropic;       // R costa, G macchia, B strade, A erba/terra

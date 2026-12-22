@@ -25,10 +25,10 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
             I punti si muovono al massimo di «fino» (0.02 m); spigoli, bordi d'attacco e dettagli stretti restano fermi
   cabina    {"z": [a, b], "davanzale": [[z, y], …], "fondo": [[z, y], …], "vasca": mezza larghezza, "spesso": 0.015,
              "vetri": [{"lato": "lati|dx|sx|sopra|davanti", "punti": […], "y"|"z": [a, b] fin dove arriva il taglio}],
-             "da": {"file", "origine", "tieni": [scatole con sedile, cruscotto, fianchi], "sposta", "tinta": [punti dell'interno], "facce"}}
-            tettuccio pieno che si apre: vetri tagliati nel telaio, cabina presa da un altro nostro originale. Escono «Vetro» e «Cabina» a parte
+             "interno": tinta della vasca}
+            tettuccio pieno che si apre: vetri tagliati nel telaio, vasca scavata e foderata; vuole anche «arredo». Escono «Vetro» e «Cabina» a parte
   componi   originale fatto di tanti pezzi aperti: vedi componi.py. Allora «posa» sta lì dentro
-  arredo    {"da": come in «cabina», "vasca": [[z, mezza larghezza, y giù, y su], …]}: la vasca dell'abitacolo c'è già ma è vuota
+  arredo    {"file", "componi": {…}, "facce", "tinta" della vernice}: sedile, cruscotto e strumenti da un altro originale a pezzi, nella vasca
   stazioni, pianta   vedi forma.py
   innesti   [{"file", "origine": come in prepara_aereo, "pezzi": [{"cilindro": [x, y, raggio], "z": [a, b]}], "facce", "scala", "sposta": [x, y, z]}]
 """
@@ -37,6 +37,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 
 import bpy
 import bmesh
@@ -651,14 +652,7 @@ def innesta(corpo, g, cartella):
     if g.get('specchio'):                                         # elica che gira al contrario dell'altra
         k.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
         k.data.flip_normals()
-    # tutti e due con lo stesso elenco di materiali: dopo l'unione ogni faccia sa ancora di chi è
-    mio = k.data.materials[0]
-    corpo.data.materials.append(mio)
-    i = len(corpo.data.materials) - 1
-    k.data.materials.clear()
-    for m in corpo.data.materials:
-        k.data.materials.append(m)
-    k.data.polygons.foreach_set('material_index', np.full(len(k.data.polygons), i, np.int32))
+    stesso_elenco(corpo, k)
     B.di(f'innesto da {g["file"]}: {len(k.data.polygons)} facce')
     return k
 
@@ -701,47 +695,46 @@ def tinteggia(s, uv, di):
     return s
 
 
-def dell_altro(cartella, d):
-    """l'altro aereo e le scatole di ciò che si tiene (sedile, cruscotto, fianchi: non il telaio del suo tettuccio), portati al loro posto nel nostro"""
-    altro, tenuti = apri(cartella, d), None
-    for q in d['tieni']:
-        s = scatola(q)
-        if tenuti:
-            opera(tenuti, s, 'UNION')
-            bpy.data.objects.remove(s)
-        else:
-            tenuti = s
-    for x in (altro, tenuti):
-        x.data.transform(Matrix.Translation(nel_gioco(*d['sposta'])))
-    return altro, tenuti, pelle_buona(altro, P.albero(altro), [nel_gioco(*q) for q in d['tinta']])
-
-
-def arredo(d, cartella):
-    """la vasca dell'abitacolo c'è già, ma è vuota: sedile, cruscotto e il resto vengono da un altro aereo nostro. Torna «Cabina»"""
-    altro, tenuti, tinta = dell_altro(cartella, d['da'])
-    bm = bmesh.new()
-    file = [[bm.verts.new(nel_gioco(x, y, z)) for x, y in ((m, giu), (m, su), (-m, su), (-m, giu))] for z, m, giu, su in d['vasca']]
-    for a, b in zip(file, file[1:]):
-        for j in range(4):
-            bm.faces.new((a[j], a[(j + 1) % 4], b[(j + 1) % 4], b[j]))
-    bm.faces.new(file[0])
-    bm.faces.new(file[-1])
-    for t in (tenuti, in_scena(bm)):
-        opera(altro, tinteggia(t, tinta, altro), 'INTERSECT')
-        bpy.data.objects.remove(t)
-    B.riduci(altro, d['da'].get('facce', 40000), 1e-6)
-    if P.chiudi_buchi(altro, 9):
+def arredo(d, cartella, lato, vasca=None):
+    """sedile, cruscotto e strumenti da un altro originale a pezzi, dentro una vasca che c'è già o dentro quella che ha appena scavato
+    cabina(): allora «vasca» = (fodera, vuoto). Torna «Cabina», con texture sue"""
+    prima = set(bpy.context.scene.objects)
+    file = os.path.join(cartella, d['file'])
+    bpy.ops.import_scene.gltf(filepath=file, merge_vertices=True)
+    k, _ = componi.componi(d['componi'], {'spigolo': 30}, file, [o for o in bpy.context.scene.objects if o not in prima])
+    if 'facce' in d:
+        B.riduci(k, d['facce'], 1e-6)
+    if P.chiudi_buchi(k, 9):
         raise SystemExit('arredo: i pezzi presi non sono chiusi')
-    altro.name = altro.data.name = 'Cabina'
-    B.di(f'arredo: {len(altro.data.polygons)} facce da {d["da"]["file"]}')
-    return altro
+    if vasca:
+        fodera, vuoto = vasca
+        opera(k, tinteggia(vuoto, (0, 0), k), 'INTERSECT')
+        stesso_elenco(k, fodera)
+        opera(k, fodera, 'UNION')
+        for x in vasca:
+            bpy.data.objects.remove(x)
+    if lato:
+        una_texture(k, lato, None, 'Arredo', d.get('tinta'))
+    k.name = k.data.name = 'Cabina'
+    B.di(f'arredo: {len(k.data.polygons)} facce da {d["file"]}')
+    return k
 
 
-def cabina(o, d, cartella):
-    """apre un tettuccio pieno: dentro si svuota, i vetri si tagliano nel telaio e la cabina è quella di un altro aereo nostro.
-    Torna (Vetro, Cabina): due oggetti a parte, che prepara_aereo.py monta dopo la livrea"""
+def stesso_elenco(corpo, k):
+    """tutti e due con lo stesso elenco di materiali: dopo l'unione ogni faccia sa ancora di chi è"""
+    mio = k.data.materials[0]
+    corpo.data.materials.append(mio)
+    i = len(corpo.data.materials) - 1
+    k.data.materials.clear()
+    for m in corpo.data.materials:
+        k.data.materials.append(m)
+    k.data.polygons.foreach_set('material_index', np.full(len(k.data.polygons), i, np.int32))
+
+
+def cabina(o, d):
+    """apre un tettuccio pieno: dentro si svuota, i vetri si tagliano nel telaio e la vasca si fodera col verde degli interni.
+    Torna (Vetro, (fodera, vuoto)): ci pensa arredo() a metterci sedile e cruscotto"""
     intero, bvh = P.copia(o, 'intero'), P.albero(o)
-    altro, tenuti, tinta = dell_altro(cartella, d['da'])
     zs = np.linspace(*d['z'], 90)
     soglia = np.interp(zs, *np.array(d['davanzale'], float).T)
     fondo = np.interp(zs, *np.array(d['fondo'], float).T)
@@ -764,7 +757,7 @@ def cabina(o, d, cartella):
         for i, z in enumerate(zs):
             r = np.maximum(raggi[i] - d.get('spesso', .015) + piu, .01)
             q = [(x * k, soglia[i] + max(y * k, 0)) for x, y, k in zip(np.cos(ang), np.sin(ang), r)]
-            m, giu = min(d['vasca'], r[0], r[-1]) + 0, min(fondo[i], soglia[i] - .02) - piu
+            m, giu = min(d['vasca'] + piu, r[0], r[-1]), min(fondo[i], soglia[i] - .02) - piu
             q = [(m, giu), (m, soglia[i] - .015)] + q + [(-m, soglia[i] - .015), (-m, giu)]
             zz = z + (-piu if i == 0 else piu if i == len(zs) - 1 else 0)
             file.append([bm.verts.new(nel_gioco(x, y, zz)) for x, y in q])
@@ -830,23 +823,26 @@ def cabina(o, d, cartella):
     lastre[0].name = lastre[0].data.name = 'Vetro'
     lastre[0].data.materials.clear()
     B.riduci(lastre[0], d.get('facce_vetro', 900), 1e-6)
-    # la cabina: ciò che l'altro aereo ha in quel vuoto, più una fodera di 4 mm sulla vasca, dove il suo abitacolo è più largo del nostro
-    fodera, posto = tinteggia(dentro(.004), tinta, altro), dentro(0)
-    k = P.copia(fodera, 'Cabina')
-    alto = [[-1, 1], [0, 0], [d['z'][0] - .5, d['z'][1] + .5]]
-    alto[1] = [float(soglia.min()) - .01, 5]
-    alto = tinteggia(scatola(alto), tinta, altro)
-    opera(k, tinteggia(posto, tinta, altro), 'DIFFERENCE')
-    opera(k, alto, 'DIFFERENCE')
-    opera(altro, tinteggia(tenuti, tinta, altro), 'INTERSECT')
-    opera(altro, fodera, 'INTERSECT')
-    B.riduci(altro, d['da'].get('facce', 60000), 1e-6)
-    opera(k, altro, 'UNION')
-    for x in (altro, tenuti, fodera, posto, alto, vuoto, intero):
+    # la fodera, 5 mm: sotto il davanzale copre la pelle appena tagliata
+    verde = bpy.data.materials.new('fodera')
+    verde.use_nodes = True
+    p = next(n for n in verde.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    p.inputs['Base Color'].default_value = (*B.srgb(d.get('interno', '#4A523C')), 1)
+    p.inputs['Roughness'].default_value = .7
+    pieno = dentro(.004)
+    k = P.copia(pieno, 'Fodera')
+    k.data.materials.append(verde)
+    k.data.uv_layers.new(name='UVMap')
+    alto = scatola([[-1, 1], [float(soglia.min()) - .01, 5], [d['z'][0] - .5, d['z'][1] + .5]])
+    posto = dentro(-.001)                                                    # un millimetro più stretto: due facce nello stesso posto si contendono i punti
+    for t in (posto, alto):
+        t.data.materials.append(verde)
+        t.data.uv_layers.new(name='UVMap')
+        opera(k, t, 'DIFFERENCE')
+    for x in (posto, alto, vuoto, intero):
         bpy.data.objects.remove(x)
-    k.name = k.data.name = 'Cabina'
-    B.di(f'cabina aperta: {len(k.data.polygons)} facce dentro, {len(lastre[0].data.polygons)} di vetro')
-    return lastre[0], k
+    B.di(f'cabina aperta: {len(lastre[0].data.polygons)} facce di vetro')
+    return lastre[0], (k, pieno)
 
 
 def ricopia(o, lato):
@@ -890,6 +886,10 @@ def ricopia(o, lato):
                 c.inputs[k].default_value = p.inputs[nome].default_value
         u = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
         nt.links.new(e.outputs[0], u.inputs[0])
+        if not p.inputs['Base Color'].links:                      # un materiale di tinta unita
+            t = nt.nodes.new('ShaderNodeRGB')
+            t.outputs[0].default_value = p.inputs['Base Color'].default_value
+            nt.links.new(t.outputs[0], p.inputs['Base Color'])
         legami.append((nt, e, p.inputs['Base Color'].links[0].from_socket, c.outputs[0]))
     fatte = []
     for i in (2, 3):
@@ -898,6 +898,20 @@ def ricopia(o, lato):
         fatte.append(B.cuoci(o, 'EMIT', lato)[..., :3])
     o.data.uv_layers.remove(o.data.uv_layers[vecchia])
     return fatte[0], fatte[1], normali
+
+
+def una_texture(o, lato, base, nome, tinta=None):
+    """tutte le texture dei suoi materiali in tre sole. Con «tinta» la vernice calda degli interni cambia colore, strumenti e gomme no"""
+    col, orm, nor = ricopia(o, lato)
+    if tinta:
+        lum = col @ np.array([.2126, .7152, .0722], np.float32)
+        w = np.clip((col[..., 0] - col[..., 2] - .06) / .06, 0, 1)
+        col = col + (B.srgb(tinta) * (lum / np.median(lum[w > .5]))[..., None] - col) * w[..., None]
+    base = base or os.path.join(tempfile.mkdtemp(), nome)
+    f = [B.salva(col, base + '_colore.png'), B.salva(orm, base + '_orm.png', True), B.salva(nor, base + '_normali.png', True)]
+    o.data.materials.clear()
+    o.data.materials.append(B.materiale_gioco(nome, *f))
+    o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
 
 
 def main():
@@ -914,7 +928,7 @@ def main():
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
     veri = None
     if 'componi' in r:
-        o, veri = componi.componi(r['componi'], r['morbido'])
+        o, veri = componi.componi(r['componi'], r['morbido'], a.originale)
     else:
         o = next(x for x in bpy.context.scene.objects if x.type == 'MESH' and not x.name.startswith('lod'))
         risana.posa(o, r['posa'])
@@ -953,9 +967,12 @@ def main():
         opera(o, k, 'UNION')
         bpy.data.objects.remove(k)
     cartella = a.innesti or os.path.dirname(a.originale)
-    pezzi = cabina(o, r['cabina'], cartella) if 'cabina' in r else ()
+    pezzi, vasca = (), None
+    if 'cabina' in r:
+        vetro, vasca = cabina(o, r['cabina'])
+        pezzi = (vetro,)
     if 'arredo' in r:
-        pezzi = (*pezzi, arredo(r['arredo'], cartella))
+        pezzi = (*pezzi, arredo(r['arredo'], cartella, 0 if a.fino else 2048, vasca))
     if veri:
         pezzi = (*pezzi, veri)
     for x in (*pezzi, o):
@@ -968,12 +985,7 @@ def main():
     if r.get('texture_sue'):
         B.esporta([o, *pezzi], a.uscita)
         return
-    col, orm, nor = ricopia(o, a.lato)
-    base = a.uscita[:-4]
-    f = [B.salva(col, base + '_colore.png'), B.salva(orm, base + '_orm.png', True), B.salva(nor, base + '_normali.png', True)]
-    o.data.materials.clear()
-    o.data.materials.append(B.materiale_gioco('Rifinito', *f))
-    o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32))
+    una_texture(o, a.lato, a.uscita[:-4], 'Rifinito')
     B.esporta([o, *pezzi], a.uscita)
 
 

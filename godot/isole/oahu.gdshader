@@ -12,8 +12,8 @@ render_mode cull_disabled, ambient_light_disabled;
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
 #include "res://isole/centro.gdshaderinc"
-#include "res://oceano/piega.gdshaderinc"
 #include "res://isole/quote.gdshaderinc"
+#include "res://oceano/piega.gdshaderinc"
 
 #define PISTE 10
 const float ERBA = 0.0;

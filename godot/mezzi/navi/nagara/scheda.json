@@ -1,0 +1,129 @@
+{
+ "id": "nagara",
+ "categoria": "nave",
+ "nome": "Incrociatore classe Nagara",
+ "versione": 1,
+ "misure": [
+  16.77,
+  40.05,
+  162.12
+ ],
+ "scatola": [
+  [
+   -8.369,
+   -4.766,
+   -81.069
+  ],
+  [
+   8.396,
+   35.283,
+   81.046
+  ]
+ ],
+ "scena": "res://mezzi/navi/nagara/nagara.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-07",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 46499,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Incrociatore leggero giapponese a tre fumaioli (op1-m2, op3-m2): uno per tutti i Nagara, e il più vicino a Yubari e Tenryu finché non hanno il loro.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1100,
+ "pescaggio": 4.8,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    9.35,
+    -50.0
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    5.6,
+    62.9
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    22.0,
+    -31.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    17.0,
+    -1.5
+   ],
+   [
+    0.0,
+    16.5,
+    11.0
+   ],
+   [
+    0.0,
+    17.0,
+    23.5
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    33.0,
+    -21.0
+   ],
+   [
+    0.0,
+    31.0,
+    56.0
+   ]
+  ],
+  "bocche": [
+   [
+    -5.0,
+    8.0,
+    27.0
+   ],
+   [
+    5.0,
+    8.0,
+    27.0
+   ],
+   [
+    -5.0,
+    13.5,
+    -34.0
+   ],
+   [
+    5.0,
+    13.5,
+    -34.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "I cannoni da 140 della classe Nagara erano sette, singoli: il modello ne ha due binati in caccia e in ritirata e due binati ai lati, fusi con lo scafo.",
+  "L'opera viva è solo accennata: l'originale finisce alla linea d'acqua.",
+  "Catapulta e idrovolante non ci sono.",
+  "Le insegne e il nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/MODELLI-DA-GENERARE.md: 162,1 x 14,2 m, pescaggio 4,8; altezza del ponte [DA VERIFICARE]",
+  "livrea": "grigio d'arsenale e coperta di linoleum bruno; tinte [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
+ }
+}
