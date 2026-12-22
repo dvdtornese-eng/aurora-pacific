@@ -21,6 +21,7 @@
 | TBD Devastator |  | `op2-m3`, `op3-m3` |  | manca; il TBF può farne le veci | si vedono da lontano, bassi sull'acqua |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op3-m2` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | A5M Claude |  | `op1-m3`, `op2-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
+| Nakajima B6N2 «Jill» |  | `op8-g1`, `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
 | Portaerei Enterprise |  | `op1-s2`, `op8-m2` |  | non serve: è la gemella della Yorktown | basta il numero 6 sul ponte |
 | TBF Avenger |  | `op3-m2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
 | B-26 Marauder |  | `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
@@ -31,7 +32,6 @@
 | Petroliera |  | `op1-s1` |  | manca | passa e basta |
 | Portaerei classe Lexington |  | `op1-m4` |  | manca | il suo fumaiolo enorme si riconosce da lontano |
 | Corazzata classe Kongo |  | `op3-m3` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
-| Nakajima B6N2 «Jill» |  | `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
 | Yokosuka D4Y1 «Judy» |  | `op8-m2` |  | manca | picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più |
 
 ## Che cosa ferma ogni missione
@@ -50,5 +50,6 @@
 | `op3-m2` | nessuno | midway |
 | `op3-m3` | nessuno | mare |
 | `op3-m4` | nessuno | mare |
+| `op8-g1` | nessuno | mare |
 | `op8-m1` | nessuno | **saipan: manca** |
 | `op8-m2` | nessuno | mare |
