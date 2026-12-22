@@ -142,8 +142,11 @@ def ricampiona(v, triangoli, e):
     inizio = np.r_[0, fine[:-1] + 1]
     ii, jj = k[fine] // (file + 1), k[fine] % (file + 1)
     y = q[ordine, 1]
-    g[ii, file - jj] = y[(inizio + (fine - inizio) * .1).astype(int)]      # sotto e sopra: non il punto più in fuori, che può essere uno strappo
-    g[ii, file + jj] = y[(inizio + (fine - inizio) * .9).astype(int)]
+    # sotto e sopra si separano a metà altezza (una pelle può avere molti più punti dell'altra) e di ognuna si prende il punto all'80%:
+    # non il più in fuori, che può essere uno strappo
+    confine = np.array([d + np.searchsorted(y[d:f + 1], (y[d] + y[f]) / 2) for d, f in zip(inizio, fine)])
+    g[ii, file - jj] = y[(inizio + (np.maximum(confine - 1, inizio) - inizio) * .2).astype(int)]
+    g[ii, file + jj] = y[(np.minimum(confine, fine) + (fine - np.minimum(confine, fine)) * .8).astype(int)]
     g = g[tuple(ndimage.distance_transform_edt(np.isnan(g), return_distances=False, return_indices=True))]
     g = ndimage.gaussian_filter(ndimage.median_filter(g, (9, 5), mode='nearest'), (2, 1), mode='nearest')
     # in quale x del modello cade ogni x vera
