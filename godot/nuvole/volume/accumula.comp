@@ -22,19 +22,24 @@ void main() {
 	if (any(greaterThanEqual(px, misura))) return;
 	vec4 ora = texelFetch(grezzo, px, 0);
 	vec4 media = vec4(0.0), quadri = vec4(0.0);
-	float vicina = 65000.0;
+	float vicina = 65000.0, quanti = 0.0;
+	float fin_qui = texelFetch(grezzo_dist, px, 0).r;      // fin dove si è marciato in questo punto
 	for (int j = -1; j <= 1; j++) {
 		for (int i = -1; i <= 1; i++) {
 			ivec2 p = clamp(px + ivec2(i, j), ivec2(0), misura - 1);
+			vec2 d = texelFetch(grezzo_dist, p, 0).rg;
+			// valgono solo i vicini che si sono fermati più o meno alla stessa distanza: chi ha toccato un aereo o un albero
+			// non sa cosa c'è dietro, e chi ha visto oltre mette nella storia nuvole che qui stanno dietro l'oggetto
+			if (abs(d.x - fin_qui) > fin_qui * 0.15) continue;
 			vec4 c = texelFetch(grezzo, p, 0);
 			media += c;
 			quadri += c * c;
-			vec2 d = texelFetch(grezzo_dist, p, 0).rg;
+			quanti += 1.0;
 			if (c.a > 0.02) vicina = min(vicina, d.y);
 		}
 	}
-	media /= 9.0;
-	vec4 scarto = sqrt(max(quadri / 9.0 - media * media, vec4(0.0))) * 1.25 + 0.004;
+	media /= quanti;
+	vec4 scarto = sqrt(max(quadri / quanti - media * media, vec4(0.0))) * 1.25 + 0.004;
 
 	float peso = u.misure.z;
 	vec4 esce = ora;

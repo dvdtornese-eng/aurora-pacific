@@ -272,7 +272,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
 	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
-	y = maxf(y, mondo.quota_suolo(x, z) + 1.0)            # non passa sotto; allo schianto pensa Danni nello stesso passo
+	y = maxf(y, mondo.quota_suolo(x, z) + 1.0)            # chi tocca in volo si schianta, e lo decide Danni nello stesso passo
 	_scrivi(a, f_prima, phi_prima, dt, clampf(0.6 + (v_voluta - v) * 0.05, 0.2, 1.0))
 
 
