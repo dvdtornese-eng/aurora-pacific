@@ -1,0 +1,337 @@
+{
+ "_come_si_legge": "Testi e voci di op5-m2. Chiave delle battute op5-m2.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende). Chi è a terra e chi è in cabina si parlano senza vedersi: Wau dice che cosa succede sulla pista, il capo dice quando tirare su.",
+ "missione": "op5-m2",
+ "voci": {
+  "capo": {
+   "chi": "Il capitano che guida la Sezione Rossa, lo stesso di «Fulmini sopra Buna»",
+   "tono": "uomo di ventisei anni, calmo; quando il pericolo è vero parla più piano, ma sulla montagna grida",
+   "canale": "radio d'aereo, due motori regolari sotto la voce"
+  },
+  "tre": {
+   "nome": {
+    "en": "THREE",
+    "it": "TRE",
+    "es": "TRES",
+    "fr": "TROIS",
+    "de": "DREI",
+    "ja": "3番機",
+    "pt": "TRÊS"
+   },
+   "chi": "Il Tre, che combatte in alto con il capo",
+   "tono": "uomo di ventotto anni, asciutto",
+   "canale": "radio d'aereo, disturbi"
+  },
+  "trasporti": {
+   "nome": {
+    "en": "TRANSPORT LEAD",
+    "it": "CAPO DEI TRASPORTI",
+    "es": "LÍDER DE TRANSPORTES",
+    "fr": "LEADER DES TRANSPORTS",
+    "de": "TRANSPORTFÜHRER",
+    "ja": "輸送隊長",
+    "pt": "LÍDER DOS TRANSPORTES"
+   },
+   "chi": "Chi guida i C-47 e scende per primo: un pilota civile fino a due anni prima",
+   "tono": "uomo di trentacinque anni, posato, da autista che conosce la strada; con i caccia dietro parla veloce ma non grida",
+   "canale": "radio d'aereo, due motori grossi e lenti, la cabina che vibra"
+  },
+  "ferito": {
+   "nome": {
+    "en": "LAST TRANSPORT",
+    "it": "ULTIMO TRASPORTO",
+    "es": "ÚLTIMO TRANSPORTE",
+    "fr": "DERNIER TRANSPORT",
+    "de": "LETZTER TRANSPORTER",
+    "ja": "最後の輸送機",
+    "pt": "ÚLTIMO TRANSPORTE"
+   },
+   "chi": "Il pilota del terzo C-47, che resta con un motore solo",
+   "tono": "uomo di ventidue anni, la voce che trema e si fa forza",
+   "canale": "radio d'aereo, un motore solo, vento da un finestrino rotto"
+  },
+  "wau": {
+   "nome": {
+    "en": "WAU GROUND",
+    "it": "WAU, A TERRA",
+    "es": "WAU, EN TIERRA",
+    "fr": "WAU AU SOL",
+    "de": "WAU BODEN",
+    "ja": "ワウ地上",
+    "pt": "WAU, EM TERRA"
+   },
+   "chi": "L'australiano che dà il via agli atterraggi dal bordo della pista",
+   "tono": "uomo di trent'anni, accento australiano, voce larga; grida sopra i motori e le bombe",
+   "canale": "radio da campo, voce stretta, cannoncini e motori vicini"
+  }
+ },
+ "testi": {
+  "op5-m2.titolo": {
+   "en": "BRIDGE TO WAU",
+   "it": "Il ponte di Wau"
+  },
+  "op5-m2.luogo": {
+   "en": "Wau, New Guinea, February 6, 1943. 10:30 a.m.",
+   "it": "Wau, Nuova Guinea, 6 febbraio 1943. Ore 10:30"
+  },
+  "op5-m2.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Nothing gets to Wau by road. Everything they have comes down from the sky.",
+     "it": "A Wau non arriva nessuna strada. Tutto quello che hanno scende dal cielo."
+    },
+    {
+     "en": "Three transports are going in, one at a time, on a short strip that runs uphill.",
+     "it": "Tre trasporti scendono uno per volta, su una pista corta e in salita."
+    },
+    {
+     "en": "They can't shoot and they can't turn. The Zeros know it.",
+     "it": "Non possono sparare e non possono virare. Gli Zero lo sanno."
+    },
+    {
+     "en": "Go down with each one, get the fighters off his back, then pull up. The valley ends in a mountain.",
+     "it": "Scendi con ognuno, togligli i caccia di dosso, poi tira su. La valle finisce contro una montagna."
+    }
+   ]
+  },
+  "op5-m2.debriefing.vittoria": {
+   "voce": "trasporti",
+   "frasi": [
+    {
+     "en": "Before the war I flew mail. Nobody ever shot at the mail.",
+     "it": "Prima della guerra portavo la posta. Alla posta non sparava nessuno."
+    },
+    {
+     "en": "That strip is so steep you need full power just to park.",
+     "it": "Quella pista è così ripida che per parcheggiare ci vuole tutto motore."
+    },
+    {
+     "en": "The men got out running. One of them waved at the sky. That was for you.",
+     "it": "Gli uomini sono scesi di corsa. Uno ha salutato verso il cielo. Era per te."
+    }
+   ]
+  },
+  "op5-m2.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Don't chase them all over the valley. Find the transport, and look behind it.",
+     "it": "Non inseguirli per tutta la valle. Trova il trasporto, e guarda che cosa ha dietro."
+    },
+    {
+     "en": "You don't have to shoot them all down. Get close, make them turn away from him.",
+     "it": "Non devi abbatterli tutti. Vai vicino, falli girare via da lui."
+    },
+    {
+     "en": "And climb back up as soon as you can. The next one won't wait.",
+     "it": "E risali subito. Il prossimo non aspetta."
+    }
+   ]
+  },
+  "op5-m2.obiettivo.trasporti": {
+   "en": "Get at least two of the three transports on the ground",
+   "it": "Porta a terra almeno due trasporti su tre"
+  },
+  "op5-m2.obiettivo.bombe": {
+   "en": "Break up the bombers before they reach the strip",
+   "it": "Rompi la formazione dei bombardieri prima della pista"
+  },
+  "op5-m2.obiettivo.terzo": {
+   "en": "Cover the transport with one engine",
+   "it": "Copri il trasporto con un motore solo"
+  },
+  "op5-m2.stella.1": {
+   "en": "Two transports on the ground",
+   "it": "Due trasporti a terra"
+  },
+  "op5-m2.stella.2": {
+   "en": "All three transports on the ground",
+   "it": "Tutti e tre i trasporti a terra"
+  },
+  "op5-m2.stella.3": {
+   "en": "The bombers never reach the strip",
+   "it": "I bombardieri non arrivano sulla pista"
+  },
+  "op5-m2.radio.vista": {
+   "voce": "capo",
+   "en": "There's Wau. One strip, uphill, and a mountain at the end of it.",
+   "it": "Ecco Wau. Una pista sola, in salita, e in fondo una montagna."
+  },
+  "op5-m2.radio.uno_alla_volta": {
+   "voce": "trasporti",
+   "en": "Fighters, transports here. We go down one at a time. There's no second try.",
+   "it": "Caccia, qui i trasporti. Scendiamo uno per volta. Un secondo tentativo non c'è."
+  },
+  "op5-m2.radio.alti": {
+   "voce": "tre",
+   "en": "Zeros, up high. The P-39s have twenty more of them already.",
+   "it": "Zero, in alto. I P-39 ne hanno già addosso altri venti."
+  },
+  "op5-m2.radio.regola": {
+   "voce": "capo",
+   "en": "Three and I take the high ones. Two, follow the transports down.",
+   "it": "Quelli in alto li prendiamo io e il Tre. Due, tu segui giù i trasporti."
+  },
+  "op5-m2.radio.dietro_uno": {
+   "voce": "trasporti",
+   "en": "Two Zeros behind me! No room to turn in here!",
+   "it": "Ne ho due dietro! Qui dentro non c'è posto per virare!"
+  },
+  "op5-m2.radio.libero_uno": {
+   "voce": "trasporti",
+   "en": "They let go. Wheels coming down. Thank you, whoever you are.",
+   "it": "Hanno mollato. Fuori il carrello. Grazie, chiunque tu sia."
+  },
+  "op5-m2.radio.terra_uno": {
+   "voce": "wau",
+   "en": "First one's down! We've got the doors open already!",
+   "it": "Il primo è a terra! Gli abbiamo già aperto i portelli!"
+  },
+  "op5-m2.radio.perso_uno": {
+   "voce": "wau",
+   "en": "The first one's gone into the trees. God help them.",
+   "it": "Il primo è finito fra gli alberi. Dio li aiuti."
+  },
+  "op5-m2.radio.montagna": {
+   "voce": "capo",
+   "en": "Two, pull up! The valley ends there!",
+   "it": "Due, tira su! La valle finisce lì!"
+  },
+  "op5-m2.radio.montagna_2": {
+   "voce": "capo",
+   "en": "The mountain, Two! Up, now!",
+   "it": "La montagna, Due! Su, adesso!"
+  },
+  "op5-m2.radio.bombardieri": {
+   "voce": "wau",
+   "en": "Bombers! Down the valley from the north, straight for the strip!",
+   "it": "Bombardieri! Vengono da nord, lungo la valle, dritti sulla pista!"
+  },
+  "op5-m2.radio.di_fronte": {
+   "voce": "capo",
+   "en": "Climb, Two. Meet them head on, before they drop.",
+   "it": "Risali, Due. Prendili di fronte, prima che sgancino."
+  },
+  "op5-m2.radio.rotti": {
+   "voce": "tre",
+   "en": "They're breaking off! Bombs all over the jungle!",
+   "it": "Rompono la formazione! Le bombe vanno tutte nella giungla!"
+  },
+  "op5-m2.radio.colpiti": {
+   "voce": "wau",
+   "en": "They've hit the strip! The Wirraway's burning, and the signals hut... it's gone.",
+   "it": "Hanno preso la pista! Brucia il Wirraway, e la baracca della radio... non c'è più."
+  },
+  "op5-m2.radio.mancati": {
+   "voce": "wau",
+   "en": "Missed! The strip's still open!",
+   "it": "Mancati! La pista è ancora buona!"
+  },
+  "op5-m2.radio.li_teniamo": {
+   "voce": "capo",
+   "en": "We're holding them up here. The second transport's leaving the circle.",
+   "it": "Quassù li teniamo noi. Il secondo trasporto lascia il giro e scende."
+  },
+  "op5-m2.radio.tocca_al_secondo": {
+   "voce": "wau",
+   "en": "Second one, come on in. Stay left of the smoke.",
+   "it": "Il secondo, venite giù. State a sinistra del fumo."
+  },
+  "op5-m2.radio.dietro_due": {
+   "voce": "wau",
+   "en": "Two more, right behind the second one! Lightning, get down there!",
+   "it": "Altri due, proprio dietro al secondo! Fulmine, vai giù!"
+  },
+  "op5-m2.radio.libero_due": {
+   "voce": "tre",
+   "en": "That's them off his back. Now mind the mountain.",
+   "it": "Glieli hai tolti di dosso. Adesso occhio alla montagna."
+  },
+  "op5-m2.radio.terra_due": {
+   "voce": "wau",
+   "en": "Another one down! They're running for the trenches, all of them!",
+   "it": "Un altro a terra! Corrono alle trincee, ci sono tutti!"
+  },
+  "op5-m2.radio.perso_due": {
+   "voce": "wau",
+   "en": "We've lost the second one. He's down in the river.",
+   "it": "Il secondo l'abbiamo perso. È giù nel fiume."
+  },
+  "op5-m2.radio.ferito": {
+   "voce": "ferito",
+   "en": "They hit my left engine. I can't circle any more, I have to go in now.",
+   "it": "Mi hanno preso il motore sinistro. Non posso più girare, devo scendere adesso."
+  },
+  "op5-m2.radio.dietro_tre": {
+   "voce": "ferito",
+   "en": "They're coming back! Two of them, and I've only got one engine!",
+   "it": "Tornano! Sono in due, e io ho un motore solo!"
+  },
+  "op5-m2.radio.fino_a_terra": {
+   "voce": "capo",
+   "en": "Two, stay with him all the way down.",
+   "it": "Due, resta con lui fino a terra."
+  },
+  "op5-m2.radio.libero_tre": {
+   "voce": "ferito",
+   "en": "I can see the strip. Come on, old girl. A little more.",
+   "it": "Vedo la pista. Forza, vecchia mia. Ancora un po'."
+  },
+  "op5-m2.radio.dalla_montagna": {
+   "voce": "wau",
+   "en": "One more, over the mountain! He's coming straight at the last transport!",
+   "it": "Un altro, da sopra la montagna! Va dritto contro l'ultimo trasporto!"
+  },
+  "op5-m2.radio.via_ultimo": {
+   "voce": "tre",
+   "en": "He's broken off. Let the old lady land.",
+   "it": "Se n'è andato. Fate atterrare la vecchia signora."
+  },
+  "op5-m2.radio.coda": {
+   "voce": "tre",
+   "en": "Two more, coming down on you! It's you they want now!",
+   "it": "Ne arrivano altri due! Adesso ce l'hanno con te, Due!"
+  },
+  "op5-m2.radio.terra_tre": {
+   "voce": "wau",
+   "en": "He's down! On one engine! You little beauty!",
+   "it": "È giù! Con un motore solo! Che meraviglia!"
+  },
+  "op5-m2.radio.perso_tre": {
+   "voce": "wau",
+   "en": "No. He was nearly here. He was nearly here.",
+   "it": "No. Era quasi arrivato. Era quasi arrivato."
+  },
+  "op5-m2.radio.due_persi": {
+   "voce": "capo",
+   "en": "That's two transports gone. Break off. We're going home.",
+   "it": "Due trasporti persi. Basta così. Si torna a casa."
+  },
+  "op5-m2.radio.vinta": {
+   "voce": "capo",
+   "en": "They're on the ground. Red flight, home. Over the ridge this time.",
+   "it": "Sono a terra. Rossi, a casa. Stavolta passiamo sopra la cresta."
+  },
+  "op5-m2.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the valley's behind you. The transports need you here.",
+   "it": "Due, la valle è dietro di te. I trasporti hanno bisogno di te qui."
+  },
+  "op5-m2.fine.vittoria": {
+   "en": "The transports are on the ground at Wau",
+   "it": "I trasporti sono a terra, a Wau"
+  },
+  "op5-m2.fine.sconfitta": {
+   "en": "Too many transports never reached the strip",
+   "it": "Troppi trasporti non sono arrivati alla pista"
+  },
+  "op5-m2.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-m2.storia": {
+   "en": "Nine bombers and twenty-nine fighters arrived while the C-47s were landing. Their bombs destroyed a Wirraway and killed three men in the signals hut. One C-47, \"Early Delivery\", never came back: its wreck was found in 1988. The others took off again at once, low, with 87 Australians on board. The Japanese lost seven planes, far fewer than the pilots claimed.",
+   "it": "Nove bombardieri e ventinove caccia arrivarono mentre i C-47 atterravano. Le bombe distrussero un Wirraway e uccisero tre uomini nella baracca della radio. Un C-47, l'«Early Delivery», non tornò: il relitto fu trovato nel 1988. Gli altri ripartirono subito, bassi, con 87 australiani a bordo. I giapponesi persero sette aerei, molti meno di quanti ne dichiararono i piloti."
+  }
+ }
+}

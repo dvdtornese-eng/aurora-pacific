@@ -16,6 +16,7 @@ const OGNI_S: float = 0.25
 const RISERVA_M: float = 6000.0        ## m: senza un obiettivo aperto, un nemico più lontano di così si lascia dire alla radio
 const RESTA_LUI: float = 0.6           ## la riserva passa a un altro solo se è molto più vicino, se no la freccia salta
 const SOPRA_CASA: float = 1500.0       ## m: più vicino di così alla pista non serve una freccia che la indichi
+const DA_CARICO: Array[StringName] = [&"c47"]    ## chi porta uomini e casse: nella missione ha il ruolo «bombardiere», a schermo è un trasporto
 
 var stati: Dictionary[String, int] = {}   ## in ordine di comparsa: 0 aperto, 1 riuscito, -1 fallito
 var _detti: Dictionary[String, int] = {}  ## il mezzo indicato dall'evento (`chi`), se il nucleo lo dice
@@ -245,7 +246,8 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 	for o: Dictionary in tutti:
 		if stati.get(o["id"], 1) != 0 or (o["genere"] != "principale" and not da_venire):
 			continue
-		var elenco: Array = _voci(p, dati, o, senza_carico)
+		# `conta`: chi si scorta, quando i segni ambra stanno su chi lo attacca (op5-m2)
+		var elenco: Array = _valide(p, o["conta"], senza_carico) if o.has("conta") else _voci(p, dati, o, senza_carico)
 		var aerei: Array[Aereo] = []
 		var vicino: Mezzo = null
 		for m: Mezzo in _mezzi(p, elenco):
@@ -257,7 +259,7 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 		if not aerei.is_empty():
 			var nostri: bool = aerei[0].squadra == io.squadra
 			var chi: String = _nome_degli_aerei(aerei)
-			return ["FRIEND" if nostri and chi != "BOMBERS" else chi, str(aerei.size()), nostri]
+			return ["FRIEND" if nostri and chi not in ["BOMBERS", "TRANSPORTS"] else chi, str(aerei.size()), nostri]
 		if vicino != null:
 			# le navi che hanno un nome si chiamano per nome
 			var nome: String = (vicino as Nave).insegna if vicino is Nave and (vicino as Nave).insegna != "" else String(vicino.tipo).to_upper() if vicino is Nave and Nave.LUNGHE.has(vicino.tipo) else ("BASE" if vicino.squadra == io.squadra else "TARGET")
@@ -276,6 +278,8 @@ func quadro(p: Partita, dati: Dictionary, senza_carico: bool) -> Array:
 
 
 static func _nome_degli_aerei(di: Array[Aereo]) -> String:
+	if di.all(func(a: Aereo) -> bool: return a.tipo in DA_CARICO):
+		return "TRANSPORTS"
 	var zero: bool = true
 	var caccia: bool = false
 	for a: Aereo in di:

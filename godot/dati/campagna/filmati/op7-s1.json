@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattina chiara. Numeri di ripresa da rifinire guardandola.",
+ "id": "op7-s1",
+ "comandi_fermi": true,
+ "vero": "Gli aerei della Enterprise sopra Kwajalein, la laguna piena di navi, Ebeye in fiamme con i suoi idrovolanti.",
+ "inventato": "L'Avenger del giocatore, la sua scorta e le parole.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-26, 9, 46], "a": [-18, 6.5, 35], "guarda": [10, -4, -90], "fov": [52, 56], "mano": 0.25, "in_piedi": {"da": [3, 13, 64], "a": [6, 10, 52], "guarda": [10, -6, -90], "fov": [62, 66]}, "nota": "Dietro all'Avenger e ai due Hellcat: sotto, l'isola di Ebeye che brucia; in fondo la mezzaluna verde di Kwajalein nella laguna chiara. Suono: tre motori, vicini."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-11, 0.6, 4], "a": [-8.6, 0.4, 3], "guarda": [0, 0, 0.6], "fov": [44, 40], "vicino": 0.2, "mano": 0.3, "in_piedi": {"da": [-13, 1.4, 7], "a": [-10.5, 1.2, 5.6], "guarda": [0, 0, 0.6], "fov": [56, 52]}, "nota": "Il fianco sinistro dell'Avenger: da lì guarda la macchina fotografica. Suono: il vento che entra, un otturatore provato a vuoto."},
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [9, 1.4, -14], "a": [7.4, 1.1, -11.5], "guarda": [0, 0.2, 0], "fov": [46, 42], "mano": 0.25, "in_piedi": {"da": [7.5, 2.2, -19], "a": [6.4, 1.9, -16], "guarda": [0, 0.2, 0], "fov": [58, 54]}, "nota": "L'Hellcat di scorta, da davanti. Suono: il suo motore, più secco."},
+  {"dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6, 4.4, 25], "guarda": [0, -0.6, -40], "fov": [54, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4, 5.6, 32], "guarda": [0, -1, -40], "fov": [62, 64]}, "nota": "Dietro al giocatore, l'isola davanti. La camera si ferma dove comincia il gioco."}
+ ]
+}

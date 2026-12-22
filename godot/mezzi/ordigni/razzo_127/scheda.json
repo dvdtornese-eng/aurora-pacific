@@ -1,0 +1,45 @@
+{
+ "id": "razzo_127",
+ "categoria": "ordigno",
+ "nome": "Razzo HVAR da 5 pollici",
+ "versione": 1,
+ "misure": [
+  0.3,
+  0.3,
+  1.72
+ ],
+ "scatola": [
+  [
+   -0.151,
+   -0.151,
+   -0.859
+  ],
+  [
+   0.151,
+   0.151,
+   0.857
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/razzo_127/razzo_127.tscn",
+ "dal": "1944-07-01",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "triangoli": {
+  "vicino": 892,
+  "lontano": 36
+ },
+ "texture_px": 512,
+ "uso": "Razzo americano da 5 pollici sotto le ali: F4U, F6F, P-47.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 120,
+ "punti": {},
+ "da_rifare": [
+  "La testata del Tiny Tim è più lunga di quella dell'HVAR: la distingue la tinta, non la forma."
+ ],
+ "fonti": {
+  "misure": "171,45 cm di lunghezza, 12,7 di diametro, 39,62 fra le punte delle alette (Smithsonian, A19660028000)",
+  "colore": "grigio con la testata verde scuro (Smithsonian, A19660028000)"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "wildcat", "fai": "posto", "chi": "sette", "scarto": [-170, -20, 50]},
+  {"dopo": "wildcat", "finche": "due_sopra", "fai": "caccia", "chi": ["primi"]},
+  {"dopo": "due_sopra", "finche": "si_tuffano", "fai": "caccia", "chi": ["tuffo"]},
+  {"dopo": "si_tuffano", "finche": "accanto_giu", "fai": "posto", "chi": "sette", "scarto": [-160, 60, 40]},
+  {"dopo": "accanto_giu", "finche": "bassi", "fai": "caccia", "chi": ["tuffo"]},
+  {"dopo": "uno_solo", "finche": "asso_via", "fai": "caccia", "chi": ["asso"]},
+  {"dopo": "altri_tre", "finche": "soli", "fai": "caccia", "chi": ["ultimi"]},
+  {"fai": "posto", "chi": "sette", "scarto": [-170, 0, 40]}
+ ]
+}

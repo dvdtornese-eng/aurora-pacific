@@ -50,6 +50,7 @@ const TERRA: Dictionary[StringName, Array] = {
 	&"p38": [2.04, 0.0, 0.0, 0.1],                      ## triciclo: fermo e in corsa sta dritto
 	&"g4m": [2.59, 0.1, 0.0, 0.08],                     ## misurato sul modello del 22/12
 	&"j2m": [1.92, 0.2, 0.0, 0.1],
+	&"c47": [3.2, 0.176, 0.0, 0.1],
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
 const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"pb4y", &"b29", &"j2m", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
@@ -165,6 +166,8 @@ func _corre(a: Aereo, gas: float, destra: float, su_giu: float, frena: bool, dt:
 		acc -= FRENO * peso
 	elif gas <= 0.0 and v > 2.0 and v < 0.86 * _porta_a:
 		acc -= FRENO_AUTO * peso
+	if ponte.pendenza != 0.0 and v > 0.0:
+		acc -= Numeri.G * ponte.pendenza * Numeri.coseno(muso)      # in salita ci si ferma prima, in discesa dopo
 	if cavo > 0:
 		acc = -_frena                       # il cavo decide tutto, anche col motore al massimo
 	v = clampf(v + acc * dt, 0.0, VEL_MAX)
@@ -312,6 +315,8 @@ func _scrivi(a: Aereo, aria: float) -> void:
 	else:
 		var rotta: float = ponte.rotta + muso
 		a.vel = ponte.velocita(x, z) + Vector3(Numeri.sen(rotta) * v, sale, -Numeri.coseno(rotta) * v)
+		if ponte.pendenza != 0.0:
+			a.vel.y += ponte.pendenza * Numeri.coseno(muso) * v
 		a.pos = ponte.punto(x, z, sopra + _ruote)
 		a.assetto = (ponte.assetto() * Ponte.verso(muso) * _alza()).normalized()
 	a.assetto_volo = a.assetto
