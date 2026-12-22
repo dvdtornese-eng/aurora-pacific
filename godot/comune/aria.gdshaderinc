@@ -4,8 +4,10 @@
 //   #include "res://comune/aria.gdshaderinc"
 //   FOG = aria_verso(posizione_mondo, CAMERA_POSITION_WORLD);     // nei materiali: sostituisce la nebbia di Godot
 //
-// VERSIONE PROVVISORIA (base della prova): colori a gradiente. La sostituisce il componente `cielo/` con la tabella
-// dell'atmosfera; i nomi e i parametri delle funzioni NON cambiano.
+// Il colore del cielo sereno viene da una tabella cotta in anticipo (cielo/cuoci/atmosfera.py, metodo di Hillaire 2020:
+// Rayleigh, Mie, ozono e dispersione multipla) che il componente `cielo/` mette in `cielo_lut`: una lettura per direzione.
+// Senza il componente `cielo` (tabella vuota) resta un cielo a gradiente di ripiego. Il lampo dei fulmini sta qui,
+// calcolato dal solo `tempo_mondo`, così cielo, mare e foschia si accendono insieme.
 #ifndef ARIA_INCLUSA
 #define ARIA_INCLUSA
 
@@ -19,26 +21,128 @@ global uniform float copertura;         // quanto cielo è coperto, 0..1
 global uniform vec2 vento;              // metri al secondo, (x, z)
 global uniform float tempo_mondo;       // secondi
 global uniform float nebbia_densita;    // 1 = aria limpida dei tropici
+global uniform sampler3D cielo_lut : repeat_disable, filter_linear;      // vedi cielo/cuoci/atmosfera.py
 global uniform sampler2D nuvole_ombra : repeat_disable, filter_linear;   // R: quanto sole passa (1 = tutto)
 global uniform vec4 nuvole_ombra_rettangolo;                             // x0, z0, largo, lungo
 
-// colore del cielo sereno (lineare, senza disco del sole) in una direzione unitaria
-vec3 cielo_colore(vec3 dir) {
+// forma della tabella: le stesse costanti stanno in cielo/cuoci/atmosfera.py
+#define ARIA_LUT_DIM vec3(64.0, 64.0, 32.0)
+const float ARIA_SOLE_A0 = -0.890601;   // atan(4 · sin(-18°))
+const float ARIA_SOLE_A1 = 1.325818;    // atan(4)
+// la luna sta sempre lì (come Mondo.LUNA)
+const vec3 ARIA_LUNA = vec3(0.6203, 0.6203, 0.4802);
+const vec3 ARIA_LUNA_TINTA = vec3(0.034, 0.044, 0.068);    // il cielo di luna è lo stesso cielo, fioco e freddo
+const vec3 ARIA_NOTTE_FONDO = vec3(0.0022, 0.0042, 0.0100);
+
+// ------------------------------------------------------------------ il sole vero
+// Di notte `sole_dir` passa alla luna: il cielo invece deve seguire il sole che tramonta sotto l'orizzonte.
+vec3 aria_sole_vero() {
+	if (ora_giorno >= 6.0 && ora_giorno <= 18.0) {
+		return sole_dir;
+	}
+	bool sera = ora_giorno > 12.0;
+	float gradi = max(8.5 - (sera ? ora_giorno - 18.0 : 6.0 - ora_giorno) * 11.3, -18.0);
+	float a = radians(gradi);
+	vec2 verso = sera ? vec2(-0.944, -0.330) : vec2(0.944, -0.330);
+	return vec3(verso.x * cos(a), sin(a), verso.y * cos(a));
+}
+
+// una lettura della tabella: altezza del sole (seno), coseno dell'angolo orizzontale dal sole, altezza dello sguardo
+vec3 aria_tabella(float seno_sole, float cos_az, float h) {
+	vec3 u = vec3(
+		sqrt(acos(clamp(cos_az, -1.0, 1.0)) / PI),
+		sqrt(asin(clamp(h, 0.0, 1.0)) * (2.0 / PI)),
+		clamp((atan(4.0 * seno_sole) - ARIA_SOLE_A0) / (ARIA_SOLE_A1 - ARIA_SOLE_A0), 0.0, 1.0));
+	return textureLod(cielo_lut, (u * (ARIA_LUT_DIM - 1.0) + 0.5) / ARIA_LUT_DIM, 0.0).rgb;
+}
+
+// ------------------------------------------------------------------ i fulmini (gemelli di cielo/fulmini.gd)
+uint aria_hash(uint x) {
+	x = x * 747796405u + 2891336453u;
+	uint w = ((x >> ((x >> 28u) + 4u)) ^ x) * 277803737u;
+	return (w >> 22u) ^ w;
+}
+
+float aria_caso(int n, int k) {
+	return float(aria_hash(uint(n) * 97u + uint(k)) >> 8u) / 16777216.0;
+}
+
+// x = luce del lampo (0..1), yz = verso il fulmine sul piano (x, z), w = quanto dista in metri
+vec4 aria_fulmine() {
+	if (tempesta < 0.55) {
+		return vec4(0.0);
+	}
+	int n = int(floor(tempo_mondo / 4.0));
+	if (aria_caso(n, 0) > 0.8 * smoothstep(0.55, 1.0, tempesta)) {
+		return vec4(0.0);
+	}
+	float t0 = float(n) * 4.0 + 0.2 + aria_caso(n, 1) * 2.8;
+	float luce = 0.0;
+	for (int k = 0; k < 3; k++) {
+		if (k > 0 && aria_caso(n, 2 + k) > 0.6) {
+			continue;
+		}
+		float dt = tempo_mondo - t0 - float(k) * (0.09 + aria_caso(n, 5 + k) * 0.12);
+		if (dt >= 0.0) {
+			luce = max(luce, (k == 0 ? 1.0 : 0.7) * exp(-dt * 11.0));
+		}
+	}
+	float a = aria_caso(n, 8) * TAU;
+	return vec4(luce, cos(a), sin(a), 1500.0 + aria_caso(n, 9) * 5000.0);
+}
+
+// ripiego senza tabella (componente `cielo` non montato)
+vec3 aria_ripiego(vec3 dir) {
 	float h = clamp(dir.y, 0.0, 1.0);
 	vec3 zenit = mix(vec3(0.07, 0.20, 0.48), vec3(0.002, 0.004, 0.012), buio);
 	vec3 orizzonte = mix(vec3(0.50, 0.66, 0.78), vec3(0.010, 0.014, 0.028), buio);
-	float basso = 1.0 - smoothstep(0.05, 0.45, sole_dir.y);
-	orizzonte = mix(orizzonte, vec3(0.95, 0.55, 0.30) * (1.0 - buio), basso * 0.7 * (0.4 + 0.6 * max(dot(normalize(vec3(dir.x, 0.0, dir.z) + 1e-5), normalize(vec3(sole_dir.x, 0.0, sole_dir.z) + 1e-5)), 0.0)));
-	vec3 c = mix(orizzonte, zenit, 1.0 - pow(1.0 - h, 4.0));
-	float g = max(dot(dir, sole_dir), 0.0);
-	c += sole_colore * (0.10 * pow(g, 12.0) + 0.25 * pow(g, 180.0)) * (1.0 - tempesta);
-	vec3 grigio = mix(vec3(0.42, 0.47, 0.51), vec3(0.16, 0.19, 0.21), tempesta) * (1.0 - 0.97 * buio);
-	return mix(c, grigio, smoothstep(0.45, 0.9, copertura));
+	return mix(orizzonte, zenit, 1.0 - pow(1.0 - h, 4.0));
+}
+
+// colore del cielo (lineare, senza disco del sole) in una direzione unitaria
+vec3 cielo_colore(vec3 dir) {
+	float h = clamp(dir.y, 0.0, 1.0);
+	vec2 piano = normalize(dir.xz + vec2(1e-5, 0.0));
+	vec3 sole = aria_sole_vero();
+	vec3 c;
+	if (textureSize(cielo_lut, 0).x < 32) {
+		c = aria_ripiego(dir);
+	} else {
+		c = vec3(0.0);
+		if (sole.y > -0.19) {
+			c = aria_tabella(sole.y, dot(piano, normalize(sole.xz + vec2(1e-5, 0.0))), h);
+		}
+		if (buio > 0.0) {
+			vec3 luna = aria_tabella(ARIA_LUNA.y, dot(piano, normalize(ARIA_LUNA.xz)), h);
+			c += (luna * ARIA_LUNA_TINTA + ARIA_NOTTE_FONDO) * buio;
+		}
+	}
+	// cielo coperto: il grigio prende il posto del sereno (colori del gioco attuale)
+	float velo = smoothstep(0.45, 0.9, copertura);
+	if (velo > 0.0) {
+		float basso = (1.0 - h) * (1.0 - h) * (1.0 - h);
+		vec3 grigio = mix(mix(vec3(0.085, 0.115, 0.145), vec3(0.024, 0.035, 0.048), tempesta),
+				mix(vec3(0.300, 0.340, 0.368), vec3(0.120, 0.150, 0.172), tempesta), basso);
+		float giorno = smoothstep(-0.14, 0.35, sole.y);
+		// sotto il coperto resta un po' del colore del momento (caldo verso il sole basso)
+		grigio = mix(grigio * vec3(0.012, 0.016, 0.028) / 0.02, grigio, giorno) + c * 0.06;
+		c = mix(c, grigio, velo);
+	}
+	vec4 f = aria_fulmine();
+	if (f.x > 0.0) {
+		float verso = max(dot(piano, f.yz), 0.0);
+		c += vec3(0.30, 0.37, 0.56) * f.x * (0.30 + 0.60 * verso * verso * verso * verso * (1.0 - h));
+	}
+	return c;
 }
 
 // luce che arriva dal cielo su una superficie con questa normale (per materiali senza luce di Godot, es. nuvole e fumo)
 vec3 luce_cielo(vec3 normale) {
-	return mix(cielo_colore(vec3(0.0, 0.05, 1.0)) * 0.35, cielo_colore(vec3(0.0, 1.0, 0.0)) * 0.6 + cielo_colore(normalize(vec3(1.0, 0.3, 0.0))) * 0.4, normale.y * 0.5 + 0.5);
+	vec3 sole = aria_sole_vero();
+	vec2 lato = normalize(vec2(-sole.z, sole.x) + vec2(1e-5, 0.0));     // di fianco al sole: la media dell'orizzonte
+	vec3 alto = cielo_colore(vec3(0.0, 1.0, 0.0));
+	vec3 basso = cielo_colore(vec3(lato.x * 0.94, 0.34, lato.y * 0.94));
+	return mix(basso * 0.30, alto * 0.45 + basso * 0.38, normale.y * 0.5 + 0.5) + vec3(0.002, 0.003, 0.006) * buio;
 }
 
 // l'aria tra camera e punto: rgb = colore, a = quanto copre (da scrivere in FOG)
@@ -49,8 +153,10 @@ vec4 aria_verso(vec3 punto, vec3 camera) {
 	// densità che cala con la quota (scala 1800 m), integrata lungo il raggio
 	float k = 1.0 / 1800.0, dy = dir.y * d * k;
 	float medio = exp(-max(camera.y, 0.0) * k) * (abs(dy) > 1e-3 ? (1.0 - exp(-dy)) / dy : 1.0);
-	float a = 1.0 - exp(-d * medio * 4.2e-5 * nebbia_densita);
-	return vec4(cielo_colore(normalize(vec3(dir.x, max(dir.y, 0.02), dir.z))), clamp(a, 0.0, 1.0));
+	float a = clamp(1.0 - exp(-d * medio * 4.5e-5 * nebbia_densita), 0.0, 1.0);
+	vec3 c = cielo_colore(normalize(vec3(dir.x, max(dir.y, 0.015), dir.z)));
+	// a media distanza l'aria è più azzurra (Rayleigh), lontano diventa il bianco lattiginoso dell'orizzonte
+	return vec4(c * mix(vec3(0.80, 0.90, 1.04), vec3(1.0), a), a);
 }
 
 // quanto sole arriva a terra in quel punto dopo le nuvole (1 = tutto)
