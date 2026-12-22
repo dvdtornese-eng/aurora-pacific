@@ -1,0 +1,45 @@
+{
+ "id": "bomba_100",
+ "categoria": "ordigno",
+ "nome": "Bomba AN-M30 da 100 libbre",
+ "versione": 1,
+ "misure": [
+  0.22,
+  0.22,
+  0.98
+ ],
+ "scatola": [
+  [
+   -0.109,
+   -0.11,
+   -0.488
+  ],
+  [
+   0.109,
+   0.11,
+   0.488
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/bomba_100/bomba_100.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 1300,
+  "lontano": 97
+ },
+ "texture_px": 512,
+ "uso": "Bomba americana da 100 libbre: sotto le ali dell'SBD.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 120,
+ "punti": {},
+ "da_rifare": [
+  "Le alette dell'originale sono poco più larghe del corpo: quelle vere sporgono di più."
+ ],
+ "fonti": {
+  "misure": "AN-M30: 0,977 m x 20,8 cm (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "verde oliva con due fasce gialle, in uso dal 1942 [DA VERIFICARE]"
+ }
+}

@@ -106,7 +106,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
     else if (g.sul_ponte) {
-      const { nave, posto } = g.sul_ponte, quanti = g.quanti ?? 1;
+      const { nave, posto, lato = 0 } = g.sul_ponte, quanti = g.quanti ?? 1;
+      if (!(Math.abs(lato) <= 6)) no(dove, 'sul ponte ci si sposta di lato al massimo di 6 metri');
       if (m.formato < 6) no(dove, '«sul_ponte» c\'è dal formato 6');
       if (!TIPI.portaerei(nave)) no(dove, `«${nave}» non è una portaerei di questa missione`);
       else if (navi.get(nave).parte !== g.parte) no(dove, 'parte da una portaerei dell\'altra parte');

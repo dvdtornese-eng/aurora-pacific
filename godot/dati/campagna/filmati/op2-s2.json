@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi, così si sente anche se il filmato si salta. Navi quasi vuote di aerei, e pioggia intorno. Numeri di ripresa da rifinire guardandola.",
+ "id": "op2-s2",
+ "comandi_fermi": true,
+ "vero": "La Yorktown con il gruppo d'attacco già partito; due F4F di pattuglia; rovesci e nuvole basse sulla flotta.",
+ "inventato": "Le parole, e il ricognitore con l'antenna spezzata.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [190, 60, -240], "a": [160, 48, -200], "guarda": [0, 14, 0], "fov": [38, 34], "mano": 0.12, "in_piedi": {"da": [230, 120, -360], "a": [190, 100, -310], "guarda": [0, 14, 0], "fov": [48, 44]}, "nota": "La portaerei da sola, quasi vuota, con la pioggia dietro. Suono: vento sul ponte, un altoparlante lontano."},
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-9, 2.4, -10], "a": [-7.5, 2.0, -8.5], "guarda": [0, 0.4, 0], "fov": [44, 40], "mano": 0.25, "in_piedi": {"da": [-7, 3.0, -14], "a": [-6, 2.6, -12], "guarda": [0, 0.4, 0], "fov": [56, 52]}, "nota": "Il Due, giovane, che non sta fermo sul posto. Suono: motore, una voce che canticchia."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.6, 1.6, -5.4], "a": [4.0, 1.5, -4.7], "guarda": [0, 0.6, 0.2], "fov": [42, 38], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [3.6, 2.0, -8.4], "a": [3.1, 1.8, -7.2], "guarda": [0, 0.6, 0.2], "fov": [56, 52]}, "nota": "Il pilota guarda in basso, verso le nuvole. Suono: il motore da vicino."},
+  {"dura": 3.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3.2, 12], "guarda": [0, -2, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.6, 4.4, 17], "guarda": [0, -2.5, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: una tenda di pioggia davanti, e dentro qualcosa che si muove. Suono: una nota tenuta, bassa."}
+ ]
+}

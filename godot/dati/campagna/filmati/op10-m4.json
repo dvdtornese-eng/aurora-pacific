@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la Hadley parla a 1,5 secondi, il giocatore le risponde col pensiero a 10 (inneschi della missione), così si sentono anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op10-m4",
+ "comandi_fermi": true,
+ "vero": "Due Corsair del VMF-323 soli sopra la Hadley e l'Evans, la mattina dell'11 maggio 1945, a nord-ovest di Okinawa.",
+ "inventato": "Questa coppia e le loro parole; le navi piccole di appoggio non si vedono.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-16, 13, 38], "a": [-13, 10, 32], "guarda": [10, -22, -60], "fov": [50, 46], "mano": 0.25, "in_piedi": {"da": [-9, 15, 46], "a": [-7, 12, 39], "guarda": [5, -20, -50], "fov": [62, 58]}, "nota": "Da dietro e dall'alto: due Corsair, il mare grigio, e giù due scie bianche una accanto all'altra. Nient'altro. Suono: i due motori, e una voce da una stanza chiusa."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [6.4, 1.5, -9.5], "a": [5.6, 1.3, -8.3], "guarda": [0, 0.4, 0], "fov": [42, 38], "vicino": 0.2, "mano": 0.3, "in_piedi": {"da": [4.6, 1.9, -12.5], "a": [4.0, 1.7, -11], "guarda": [0, 0.4, 0], "fov": [56, 52]}, "nota": "Il capo della coppia di faccia: guarda in basso, conta, torna a guardare avanti. Suono: un motore solo, regolare."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-4.6, 1.6, -4.6], "a": [-4.0, 1.4, -4.0], "guarda": [0, 0.7, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-3.7, 1.9, -7.2], "a": [-3.2, 1.7, -6.2], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Chi vola: cerca gli altri dodici e non li trova. Suono: il respiro."},
+  {"dura": 2.6, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [24, 30, 20], "a": [20, 26, 16], "guarda": [-4, -60, -70], "fov": [52, 48], "mano": 0.2, "in_piedi": {"da": [13, 34, 26], "a": [11, 30, 21], "guarda": [-3, -60, -60], "fov": [62, 58]}, "nota": "Quasi a piombo: le due navi piccolissime sotto le ali. Suono: solo vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 14], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4, 3.8, 18], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore, verso nord, dove il radar guarda. La camera si ferma dove comincia il gioco. Suono: solo il motore."}
+ ]
+}

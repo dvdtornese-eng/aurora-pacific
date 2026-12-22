@@ -1,0 +1,48 @@
+{
+ "nota": "Scritto da isole/cuoci/cuoci_munda.py: non modificare a mano.",
+ "aree": {
+  "dintorni": {
+   "x0": -8960.0,
+   "z0": -6400.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
+  },
+  "munda": {
+   "x0": -6400.0,
+   "z0": -3840.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 4.0
+  }
+ },
+ "fondale": {
+  "lati": [
+   1024,
+   1024
+  ]
+ },
+ "albero": {
+  "livelli": 8,
+  "celle": 16,
+  "unita": 0.1
+ },
+ "orizzonte": {
+  "azimut": 312.0,
+  "massimo": 0.6
+ },
+ "terra": [
+  0.42,
+  0.36,
+  0.26
+ ],
+ "foresta": [
+  1.35,
+  1.7,
+  1.05
+ ]
+}

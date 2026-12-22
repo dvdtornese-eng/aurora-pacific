@@ -95,6 +95,13 @@ func imposta_scena(s: ScenaVolo) -> void:
 	scena = s
 
 
+## la radio sa in che missione si è e in che lingua rispondono i gregari
+func _chi_vola(p: Partita) -> void:
+	coda_radio.missione = p.missione
+	if p.giocatore != null:
+		coda_radio.squadra = p.giocatore.squadra
+
+
 func evento(e: Evento) -> void:
 	var p: Partita = Sessione.partita
 	if p == null:
@@ -102,7 +109,7 @@ func evento(e: Evento) -> void:
 	var io: Aereo = p.giocatore
 	var mio: bool = io != null and e.chi == io.id
 	_senti_combattimento(e, io, mio)
-	coda_radio.missione = p.missione
+	_chi_vola(p)
 	sistema.evento(e, p)
 	var riga: Dictionary = tab.eventi.get(StringName(Evento.Tipo.keys()[e.tipo]), {})
 	if riga.is_empty():
@@ -222,7 +229,7 @@ func fotogramma(delta: float) -> void:
 	raffiche.aggiorna(_ora, qui, p)
 	_consegna(qui)
 	_segui_il_filmato()
-	coda_radio.missione = p.missione
+	_chi_vola(p)
 	sistema.aggiorna(p)
 	coda_radio.aggiorna(vero)
 	parlato.aggiorna(vero)

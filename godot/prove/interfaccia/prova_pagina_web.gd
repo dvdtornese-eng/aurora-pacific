@@ -95,6 +95,7 @@ func _nel_browser() -> void:
 	PaginaWeb.pagina = _pag
 	PaginaWeb.navigatore = _nav
 	PaginaWeb.documento = _doc
+	PaginaWeb.finestra_js = null
 	PaginaWeb._f_vista = null
 	PaginaWeb._margini_ms = -1000
 
@@ -125,6 +126,36 @@ func prova_la_tacca_la_dice_la_pagina() -> void:
 	PaginaWeb.pagina = RefCounted.new()
 	uguale(PaginaWeb.margini(Vector2i(1, 1)), Vector4.ZERO, "una pagina che non li dice: zero, non un errore")
 	verifica(not PaginaWeb.si_esce(), "e niente tasto per uscire")
+	_fuori_dal_browser()
+
+
+## modulo dell'account nel browser: fuori dalla tacca e sopra la tastiera del telefono, che copre la pagina senza rimpicciolirla
+func prova_account_con_tacca_e_tastiera() -> void:
+	uguale(PaginaWeb.tastiera(), 0.0, "fuori dal browser non c'è")
+	_nel_browser()
+	uguale(PaginaWeb.tastiera(), 0.0, "un browser che non lo sa dire")
+	var vista: Dictionary = {"offsetTop": 0.0, "height": 181.0, "scale": 1.0}
+	PaginaWeb.finestra_js = {"innerHeight": 390.0, "visualViewport": vista}
+	uguale(PaginaWeb.tastiera(), 209.0, "tastiera aperta di lato")
+	vista["offsetTop"] = 60.0
+	uguale(PaginaWeb.tastiera(), 149.0, "con la pagina che Safari ha già spostato in su")
+	vista.merge({"offsetTop": 0.0, "height": 340.0}, true)
+	uguale(PaginaWeb.tastiera(), 0.0, "le barre di Safari non sono una tastiera")
+	vista["height"] = 181.0
+	var prima: bool = SchermataConto.web
+	SchermataConto.web = true
+	SchermataConto.punto_simulato = 1.0
+	var c: SchermataConto = (load("res://interfaccia/conto/conto.tscn") as PackedScene).instantiate() as SchermataConto
+	c.servizio = (load("res://prove/interfaccia/conto_finto.gd") as GDScript).new() as ServizioConto
+	radice.add_child(c)
+	await fotogrammi(3)
+	uguale(c._altezza_tastiera(), 209.0, "il modulo la conosce")
+	var m: Vector4 = c._margini_sicuri()
+	verifica(m.x > 0.0 and m.z > 0.0 and m.w > 0.0 and m.y == 0.0, "e sta fuori dalla tacca: %s" % m)
+	verifica(c._margini.get_theme_constant("margin_bottom") >= 209, "il modulo finisce sopra la tastiera")
+	c.queue_free()
+	SchermataConto.punto_simulato = 0.0
+	SchermataConto.web = prima
 	_fuori_dal_browser()
 
 

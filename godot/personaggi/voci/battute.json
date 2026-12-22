@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in che lingua è recitata e con quale voce di Kokoro: una sola, quella di chi parla (inglese gli americani, giapponese i giapponesi); gli altri leggono i sottotitoli. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi): qui li ricopia missioni.py, che dice anche quali battute mancano o sono cambiate. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. `provvisorie`: missioni che Davide non ha ancora ascoltato. Come si aggiungono: strumenti/personaggi/LEGGIMI.md, «Dare la voce a una missione».",
+ "_come_si_legge": "Le battute recitate. La chiave è il nome che si passa a parla(); per la radio è la chiave dell'evento RADIO con _ al posto dei punti. Ogni frase è un sottotitolo e la sua chiave nelle traduzioni è <chiave>_<numero>, da 1. `voci` dice in che lingua è recitata e con quale voce di Kokoro: una sola, quella di chi parla (inglese gli americani, giapponese i giapponesi); gli altri leggono i sottotitoli. Solo le battute di tutte le missioni (radio_*, comune_*) le hanno tutte e due, e si sente quella di chi vola; `in_giapponese` è ciò che là cambia nella recitazione. `testo`: inglese e italiano appartengono alla campagna (dati/campagna/testi): qui li ricopia missioni.py, che dice anche quali battute mancano o sono cambiate. `priorita` solo per le battute radio di tutte le missioni: 0 subito, 1 obiettivi e pericoli, 2 notizie. Traduzioni non ancora riviste da chi parla la lingua. `provvisorie`: missioni che Davide non ha ancora ascoltato. Come si aggiungono: strumenti/personaggi/LEGGIMI.md, «Dare la voce a una missione».",
  "provvisorie": ["comune", "op1-g1", "op1-m4", "op1-s1", "op1-s2", "op2-m3", "op2-m4", "op3-g2", "op3-m4", "op4-m1", "op8-m1", "op8-m2"],
  "battute": {
   "op3-m1_briefing": {
@@ -141,7 +141,8 @@
    "chi": "gregario",
    "priorita": 2,
    "dove": "il giocatore abbatte un caccia",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "You got him! He's going down in flames!",
      "it": "L'hai preso! Va giù in fiamme!",
@@ -157,7 +158,8 @@
    "chi": "gregario",
    "priorita": 2,
    "dove": "cade un bombardiere",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "That's one bomber less! Keep at it!",
      "it": "Un bombardiere di meno! Continua così!",
@@ -173,7 +175,8 @@
    "chi": "gregario",
    "priorita": 0,
    "dove": "un nemico è in coda al giocatore",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Behind you! Break! Break!",
      "it": "Dietro di te! Rompi! Rompi!",
@@ -189,7 +192,8 @@
    "chi": "gregario",
    "priorita": 1,
    "dove": "l'aereo del giocatore fuma",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "You're trailing smoke! Watch your engine!",
      "it": "Lasci una scia di fumo! Occhio al motore!",
@@ -206,7 +210,8 @@
    "priorita": 0,
    "velocita": 0.8,
    "dove": "sta per toccare il mare",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Pull up! Pull up now!",
      "it": "Tira su! Tira su, adesso!",
@@ -222,7 +227,8 @@
    "chi": "gregario",
    "priorita": 1,
    "dove": "pochi colpi",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "You're low on ammo. Make every burst count.",
      "it": "Hai pochi colpi. Non sprecare raffiche.",
@@ -233,28 +239,13 @@
      "pt": "Você tem pouca munição. Não desperdice rajadas."}
    ]
   },
-  "radio_confine": {
-   "tipo": "radio",
-   "chi": "controllo",
-   "priorita": 0,
-   "dove": "esce dalla zona della missione",
-   "voci": {"en": "am_onyx"},
-   "frasi": [
-    {"en": "Fighter, you're leaving the area. Turn back.",
-     "it": "Caccia, stai uscendo dalla zona. Torna indietro.",
-     "es": "Caza, estás saliendo de la zona. Da la vuelta.",
-     "fr": "Chasseur, tu quittes la zone. Fais demi-tour.",
-     "de": "Jäger, du verlässt das Gebiet. Kehr um.",
-     "ja": "戦闘機、空域を離れているぞ。引き返せ。",
-     "pt": "Caça, você está saindo da área. Volte."}
-   ]
-  },
   "radio_disperso": {
    "tipo": "radio",
-   "chi": "controllo",
+   "chi": "terra",
    "priorita": 1,
    "dove": "il giocatore è abbattuto",
-   "voci": {"en": "am_onyx"},
+   "voci": {"en": "am_onyx", "ja": "jm_kumo"},
+   "in_giapponese": {"velocita": 1.05, "tono": 0.96},
    "frasi": [
     {"en": "We've lost him. Did anyone see a parachute?",
      "it": "L'abbiamo perso. Qualcuno ha visto un paracadute?",
@@ -4943,9 +4934,10 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_1",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.1,
    "velocita": 0.95,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "I've got your back.",
      "it": "Ti guardo le spalle.",
@@ -4960,8 +4952,9 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_1_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.1,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Staying close. Nobody gets behind you.",
      "it": "Resto vicino. Da dietro non passa nessuno.",
@@ -4976,10 +4969,11 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_2",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.6,
    "velocita": 0.8,
    "volume": 1,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Going in!",
      "it": "Attacco!",
@@ -4994,9 +4988,10 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_2_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.35,
    "velocita": 0.88,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "I'll take one. Here I go.",
      "it": "Ne scelgo uno e vado.",
@@ -5011,8 +5006,9 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_3",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "velocita": 0.78,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Back on your wing.",
      "it": "Torno alla tua ala.",
@@ -5027,8 +5023,9 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_3_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.1,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Closing up. Give me a second.",
      "it": "Mi avvicino. Dammi un momento.",
@@ -5043,8 +5040,9 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_4",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.3,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "I see your target. I'm on it.",
      "it": "Vedo il tuo bersaglio. Ci vado.",
@@ -5059,9 +5057,10 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_4_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.15,
    "velocita": 0.88,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Same one as you. Together, then.",
      "it": "Lo stesso tuo. Allora in due.",
@@ -5076,10 +5075,11 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_5",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.6,
    "velocita": 0.9,
    "volume": 1,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Breaking! Spread out!",
      "it": "Rompo! Allarghiamoci!",
@@ -5094,9 +5094,10 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_5_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.25,
    "velocita": 0.95,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Splitting up. Good hunting.",
      "it": "Mi stacco. Buona caccia.",
@@ -5111,8 +5112,9 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_6",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "velocita": 0.95,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Heading home. Don't stay too long.",
      "it": "Rientro. Tu non restare troppo.",
@@ -5127,8 +5129,9 @@
    "tipo": "radio",
    "testo": "comune.radio.ordine_6_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "velocita": 0.95,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "I'm going home. It's all yours.",
      "it": "Torno alla base. Adesso tocca a te.",
@@ -5143,9 +5146,10 @@
    "tipo": "radio",
    "testo": "comune.radio.nessuno_risponde",
    "chi": "io",
-   "voci": {"en": "am_liam"},
+   "voci": {"en": "am_liam", "ja": "jm_kumo"},
    "sforzo": -0.45,
    "velocita": 0.88,
+   "in_giapponese": {"velocita": 1.05},
    "frasi": [
     {"en": "No answer.",
      "it": "Non risponde nessuno.",
@@ -5160,9 +5164,10 @@
    "tipo": "radio",
    "testo": "comune.radio.nessuno_risponde_b",
    "chi": "io",
-   "voci": {"en": "am_liam"},
+   "voci": {"en": "am_liam", "ja": "jm_kumo"},
    "sforzo": -0.4,
    "velocita": 0.92,
+   "in_giapponese": {"velocita": 1.05},
    "frasi": [
     {"en": "Nobody's listening. I'm on my own.",
      "it": "Non mi sente nessuno. Faccio da me.",
@@ -5177,8 +5182,9 @@
    "tipo": "radio",
    "testo": "comune.radio.niente_bersaglio",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "velocita": 0.95,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "I don't see anybody.",
      "it": "Non vedo nessuno.",
@@ -5193,9 +5199,10 @@
    "tipo": "radio",
    "testo": "comune.radio.niente_bersaglio_b",
    "chi": "gregario",
-   "voci": {"en": "am_puck"},
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "sforzo": 0.1,
    "velocita": 0.92,
+   "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Attack what? The sky's empty.",
      "it": "Attacco chi? Il cielo è vuoto.",

@@ -11,6 +11,7 @@ static var web: bool = OS.has_feature("web")
 static var pagina: Variant = _oggetto("auroraPagina")
 static var navigatore: Variant = _oggetto("navigator")
 static var documento: Variant = _oggetto("document")
+static var finestra_js: Variant = _oggetto("window")
 
 static var _margini: Vector4 = Vector4.ZERO
 static var _margini_di: Vector2i = Vector2i.ZERO
@@ -44,6 +45,16 @@ static func margini(finestra: Vector2i = Vector2i.ZERO) -> Vector4:
 		var m: Variant = (pagina as Object).call(&"margini")
 		_margini = Vector4(float(m.sinistra), float(m.alto), float(m.destra), float(m.basso)).maxf(0.0)
 	return _margini
+
+
+## quanto copre la tastiera del telefono, in punti dal fondo della pagina. Safari non rimpicciolisce la pagina: rimpicciolisce solo
+## la parte che si vede (visualViewport). Sotto i 100 punti sono le barre di Safari, non una tastiera
+static func tastiera() -> float:
+	if not web or finestra_js == null or finestra_js.visualViewport == null:
+		return 0.0
+	var vista: Variant = finestra_js.visualViewport
+	var coperto: float = float(finestra_js.innerHeight) - float(vista.offsetTop) - float(vista.height) * float(vista.scale)
+	return coperto if coperto >= 100.0 else 0.0
 
 
 ## Safari su iPad si presenta come un Mac: lo distingue lo schermo a tocco (un Mac dice 0 dita)
