@@ -936,6 +936,12 @@
    ]
   },
   {
+   "gruppo": "sfogo",
+   "nota": "lo sportellino dietro il turbocompressore stava sospeso sopra la trave",
+   "sposta": [0, -0.055, -0.03],
+   "scatola": [[-2.65, 2.65], [0.2, 0.34], [1.58, 1.7]]
+  },
+  {
    "gruppo": "turbo",
    "scatola": [
     [
@@ -1251,6 +1257,7 @@
   "largo": 0.7
  },
  "triangoli": {
+  "sfogo": 40,
   "gondola": 7200,
   "travi": 9600,
   "carene": 1500,

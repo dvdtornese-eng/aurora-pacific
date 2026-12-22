@@ -1,14 +1,6 @@
 {
   "_come_si_usa": "Eccezioni alla regola «mai modelli 3D costruiti in codice». Ammessi solo mare, terreno, cielo, effetti, nastri, interfaccia e strumenti di prova. Ogni voce: percorso (res://file, oppure res://cartella/ per tutta la cartella), perche (obbligatorio), progetto (facoltativo: cartella del progetto dalla radice del repository). In «plugin» vanno gli addon usati dai progetti: nome della cartella in addons/ e perche.",
   "codice3d": [
-  {
-   "percorso": "res://effetti/sfondo/sfondo.gd",
-   "perche": "quadri piatti per le scie delle navi e la polvere della battaglia di sfondo (effetti)"
-  },
-  {
-   "percorso": "res://effetti/sfondo/modelli/",
-   "perche": "copie con meno triangoli di modelli veri, ridotte da strumenti/effetti/cuoci_sfondo.gd: non sono forme costruite in codice"
-  },
     {
       "percorso": "res://oceano/maglia.gd",
       "perche": "griglia piana del mare: le onde le muove lo shader"
@@ -48,6 +40,14 @@
     {
       "percorso": "res://isole/piante.gd",
       "perche": "cartoncini piatti: ciuffi d'erba e fotografia della casuarina vera vista da lontano; gli alberi vicini sono il modello piante.glb"
+    },
+    {
+      "percorso": "res://effetti/sfondo/sfondo.gd",
+      "perche": "quadrati piatti per la scia delle navi e la polvere dei carri di sfondo; aerei, navi e carri sono copie dei modelli veri"
+    },
+    {
+      "percorso": "res://effetti/sfondo/modelli/",
+      "perche": "copie alleggerite dei modelli veri (strumenti/effetti/cuoci_sfondo.gd): stessi modelli con meno triangoli, nessuna forma nuova"
     },
     {
       "percorso": "res://effetti/rottami/maglie/",

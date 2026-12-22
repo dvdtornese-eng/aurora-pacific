@@ -167,9 +167,11 @@
    ]
   },
   {
-   "nodo": "via",
-   "nota": "finestrini neri appoggiati: diventano vetro vero",
+   "gruppo": "finestre_nere",
+   "nota": "finestrini neri dell'originale: vetro scuro. Tagliati e fatti trasparenti lasciavano vedere da parte a parte, a lembi",
    "materiale": "Palette.*001",
+   "colore": "#10181F",
+   "ruvido": 0.18,
    "facce": [
     96,
     96
@@ -187,8 +189,31 @@
      -5.73,
      -4.08
     ]
+   ]
+  },
+  {
+   "gruppo": "finestre_nere",
+   "materiale": "Palette.*001",
+   "colore": "#10181F",
+   "ruvido": 0.18,
+   "facce": [
+    96,
+    96
    ],
-   "lati": "dx"
+   "scatola": [
+    [
+     -0.9,
+     -0.5
+    ],
+    [
+     -0.3,
+     0.55
+    ],
+    [
+     -5.73,
+     -4.08
+    ]
+   ]
   },
   {
    "gruppo": "vetro",
@@ -925,318 +950,6 @@
  },
  "nascoste": [
   {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     0.2,
-     0.56
-    ],
-    [
-     -5.73,
-     -5.39
-    ]
-   ],
-   "pianta": [
-    [
-     0.25,
-     -5.68
-    ],
-    [
-     0.51,
-     -5.68
-    ],
-    [
-     0.51,
-     -5.44
-    ],
-    [
-     0.25,
-     -5.44
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     0.2,
-     0.56
-    ],
-    [
-     -5.41,
-     -5.07
-    ]
-   ],
-   "pianta": [
-    [
-     0.25,
-     -5.36
-    ],
-    [
-     0.51,
-     -5.36
-    ],
-    [
-     0.51,
-     -5.12
-    ],
-    [
-     0.25,
-     -5.12
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     0.2,
-     0.56
-    ],
-    [
-     -5.09,
-     -4.75
-    ]
-   ],
-   "pianta": [
-    [
-     0.25,
-     -5.04
-    ],
-    [
-     0.51,
-     -5.04
-    ],
-    [
-     0.51,
-     -4.8
-    ],
-    [
-     0.25,
-     -4.8
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     0.2,
-     0.56
-    ],
-    [
-     -4.77,
-     -4.43
-    ]
-   ],
-   "pianta": [
-    [
-     0.25,
-     -4.72
-    ],
-    [
-     0.51,
-     -4.72
-    ],
-    [
-     0.51,
-     -4.48
-    ],
-    [
-     0.25,
-     -4.48
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     0.2,
-     0.56
-    ],
-    [
-     -4.45,
-     -4.11
-    ]
-   ],
-   "pianta": [
-    [
-     0.25,
-     -4.4
-    ],
-    [
-     0.51,
-     -4.4
-    ],
-    [
-     0.51,
-     -4.16
-    ],
-    [
-     0.25,
-     -4.16
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     -0.3,
-     0.08
-    ],
-    [
-     -5.73,
-     -5.39
-    ]
-   ],
-   "pianta": [
-    [
-     -0.25,
-     -5.68
-    ],
-    [
-     0.03,
-     -5.68
-    ],
-    [
-     0.03,
-     -5.44
-    ],
-    [
-     -0.25,
-     -5.44
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     -0.3,
-     0.08
-    ],
-    [
-     -5.41,
-     -5.07
-    ]
-   ],
-   "pianta": [
-    [
-     -0.25,
-     -5.36
-    ],
-    [
-     0.03,
-     -5.36
-    ],
-    [
-     0.03,
-     -5.12
-    ],
-    [
-     -0.25,
-     -5.12
-    ]
-   ]
-  },
-  {
-   "gruppo": "fusoliera",
-   "tutte": true,
-   "vetro": true,
-   "nota": "finestrini del puntatore, solo dipinti nell'originale",
-   "asse": "x",
-   "scatola": [
-    [
-     0.4,
-     1.0
-    ],
-    [
-     -0.3,
-     0.08
-    ],
-    [
-     -5.09,
-     -4.75
-    ]
-   ],
-   "pianta": [
-    [
-     -0.25,
-     -5.04
-    ],
-    [
-     0.03,
-     -5.04
-    ],
-    [
-     0.03,
-     -4.8
-    ],
-    [
-     -0.25,
-     -4.8
-    ]
-   ]
-  },
-  {
    "gruppo": "paratia",
    "tutte": true,
    "nota": "gli angoli uscivano dal dorso",
@@ -1432,7 +1145,7 @@
    ],
    "colore": "#5C6B4E",
    "dentro": 0.008,
-   "triangoli": 2300
+   "triangoli": 2900
   }
  ],
  "cruscotto": {
@@ -1485,7 +1198,8 @@
   "portelli": 80,
   "carrello": 1100,
   "vetro": 1800,
-  "lontano": 2800
+  "lontano": 2800,
+  "finestre_nere": 200
  },
  "lontano": [
   "fusoliera",
