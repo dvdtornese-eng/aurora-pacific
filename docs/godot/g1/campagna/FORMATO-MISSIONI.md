@@ -52,6 +52,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m3 «Il Mare di Bismarck» | B-25 Mitchell | 3.5 minuti | [op5-m3.md](giocabili/op5-m3.md) |
 | op5-m4 «Pioggia di paracadute su Wewak» | B-25 Mitchell | 3 minuti | [op5-m4.md](giocabili/op5-m4.md) |
 | op5-s2 «Gli occhi su Wewak» | P-38 Lightning | 3.5 minuti | [op5-s2.md](giocabili/op5-s2.md) |
+| op6-g1 «Operazione I» | A6M Zero | 5 minuti | [op6-g1.md](giocabili/op6-g1.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m1 «Il giorno di San Valentino» | F4U Corsair | 3.4 minuti | [op6-m1.md](giocabili/op6-m1.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 3.6 minuti | [op6-m2.md](giocabili/op6-m2.md) |
