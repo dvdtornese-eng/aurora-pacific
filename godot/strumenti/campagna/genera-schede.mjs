@@ -78,7 +78,7 @@ const DEL_FORMATO = {
 // una pagina per ogni missione giocabile: apertura, chi c'è, racconto della prova a secco, partite
 const minuto = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const FATTI = { fase: 'comincia la fase', cade: 'cade', 'obiettivo nuovo': 'nuovo obiettivo:', 'obiettivo riuscito': 'obiettivo riuscito:', 'obiettivo fallito': 'obiettivo fallito:', 'bersaglio perso': 'bersaglio perso:', esito: 'esito:', ripresa: 'punto di ripresa' };
-const partenza = g => g.pos ? `${g.pos[0]}, ${g.pos[2]}` : `${g.accanto.scarto.map(n => (n > 0 ? '+' : '') + n).join(', ')} da ${g.accanto.a}`;
+const partenza = g => g.pos ? `${g.pos[0]}, ${g.pos[2]}` : g.sul_ponte ? `sul ponte di ${g.sul_ponte.nave}, posto ${g.sul_ponte.posto}` : `${g.accanto.scarto.map(n => (n > 0 ? '+' : '') + n).join(', ')} da ${g.accanto.a}`;
 const mira = c => [c.bersagli ?? c.gruppi ?? c.gruppo ?? c.capo ?? c.centro ?? c.chi ?? ''].flat().join(', ');
 const fonti = operazione => new Map(operazione.fonti.map(f => [f.id, f]));
 

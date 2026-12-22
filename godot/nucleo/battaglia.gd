@@ -72,6 +72,11 @@ func resoconto() -> Dictionary:
 	return conto.dati(self)
 
 
+## colpito a morte da poco: il paracadute si aprirà fra un attimo
+func sta_per_lanciarsi(id: int) -> bool:
+	return _lancio.has(id)
+
+
 func istantanea() -> Partita:
 	eventi.clear()
 	return Copia.di(self) as Partita
@@ -191,6 +196,8 @@ func _metti_giocatore(d: Dictionary) -> void:
 		_metti_muri(m)
 		giocatore.modello = m
 	carica(giocatore, StringName(d.get("carico", "")))
+	for torretta: String in d.get("armi_finte", []):
+		dn.armamento.ammutolisci(torretta)
 	aerei.append(giocatore)
 	var g: GruppoMissione = GruppoMissione.new()
 	g.nome = &"giocatore"
