@@ -110,6 +110,17 @@ def guscio(m, spesso):
     return unisci([m, B.Maglia(v, m.t[:, ::-1], m.uv[:, ::-1])])
 
 
+def a_terra(m, alto=.3):
+    """niente pezzi per aria: ciò che non tocca più il suolo (una trave senza pali) scende fino a posarsi"""
+    p = m.pezzi()
+    base = np.full(p.max() + 1, np.inf)
+    np.minimum.at(base, p, m.v[m.t][:, :, 2].min(1))
+    giu = np.zeros(len(m.v))
+    giu[m.t.reshape(-1)] = np.repeat(np.where(base[p] > alto, base[p], 0), 3)
+    m.v[:, 2] -= giu
+    return m
+
+
 def fai(m, d):
     """m: l'edificio leggero con le sue coordinate di texture. d: la voce «rovina» della ricetta. Torna la maglia della rovina"""
     if 'guscio' in d:
@@ -183,6 +194,8 @@ def fai(m, d):
     alto = np.clip(in_piedi.v[:, 2] / d['tetto_da'], 0, 1.3) ** 2
     in_piedi.v[:, 2] -= f * alto * d['cede'] * (.5 + B.rumore(in_piedi.v, [9, 9, 60], 33))
     in_piedi.v[:, :2] += (np.stack([B.rumore(in_piedi.v, [11, 11, 11], k) for k in (34, 35)], 1) - .5) * (f * alto)[:, None] * d.get('storce', 1.2)
+    if d.get('cadono'):
+        in_piedi = a_terra(in_piedi)
     # i pezzi caduti: ognuno è una cella intera, rigida, posata a terra vicino a dove stava
     giu = [in_piedi]
     lo, hi = m.v.min(0), m.v.max(0)
@@ -197,7 +210,8 @@ def fai(m, d):
         if dim.max() < .8:
             continue
         o = (g.v.max(0) + g.v.min(0)) / 2
-        e = Euler(((caso.random() - .5) * .8, (caso.random() - .5) * .8, (caso.random() - .5) * 1.6))
+        st = d.get('storte', 1.0)                               # < 1: i pezzi si posano più piatti
+        e = Euler(((caso.random() - .5) * .8 * st, (caso.random() - .5) * .8 * st, (caso.random() - .5) * 1.6 * st))
         if dim[2] > max(dim[0], dim[1]) * .9:                    # un pezzo di muro cade sdraiato
             e.rotate_axis('X' if dim[0] > dim[1] else 'Y', 1.3 * (1 if caso.random() > .5 else -1))
         g.v = (g.v - o) @ np.array(e.to_matrix()).T * d.get('macerie_misura', .85)
