@@ -1,10 +1,11 @@
-// Controlla i dati della campagna storica: numeri, date, aerei del periodo, fonti, regole di Davide, trailer.
-// Uso: node docs/godot/g1/campagna/strumenti/controlla-campagna.mjs   (esce con 1 se qualcosa non va)
-import { readFileSync } from 'node:fs';
+// Controlla i dati della campagna storica: numeri, date, aerei del periodo, fonti, regole di Davide, trailer, e ogni missione giocabile
+// (formato, riferimenti, testi in due lingue, sequenza d'apertura, prova a secco).
+// Uso: node godot/strumenti/campagna/controlla-campagna.mjs   (esce con 1 se qualcosa non va)
+import { controllaApertura, controllaMissione, DOCUMENTI, elencoMissioni, leggi } from './missione.mjs';
+import { verifica } from './prova-a-secco.mjs';
 
-const leggi = f => JSON.parse(readFileSync(new URL(`../dati/${f}`, import.meta.url), 'utf8'));
 const campagna = leggi('campagna.json');
-const vecchie = leggi('vecchie-missioni.json');
+const vecchie = leggi('dati/vecchie-missioni.json', DOCUMENTI);
 const { trailer } = leggi('filmati.json');
 
 const TIPI = ['combattimento', 'intercettazione', 'scorta', 'difesa_flotta', 'attacco_navi', 'attacco_terra', 'ricognizione',
@@ -94,7 +95,20 @@ q.forEach((x, i) => controlla(x.a - x.da >= 1 && (!i || x.da === q[i - 1].a), `t
 for (const c of trailer.musica.colpi_s) controlla(q.some(x => x.da === c), `trailer: il colpo di musica a ${c} s non cade su un taglio`);
 controlla(Math.abs(trailer.musica.taglio_a_s - trailer.musica.taglio_da_s - trailer.durata_s) < 0.001, 'trailer: la musica non dura quanto le immagini');
 
+// missioni giocabili: ognuna ha dati, testi, scheda storica e sequenza d'apertura, e regge alla prova a secco
+const giocabili = elencoMissioni();
+for (const id of giocabili) {
+  const scheda = perId.get(id);
+  if (!scheda) { guai.push(`${id}: missione giocabile senza scheda in campagna.json`); continue; }
+  const m = leggi(`missioni/${id}.json`), testi = leggi(`testi/${id}.json`);
+  if (m.id !== id || testi.missione !== id) guai.push(`${id}: nome del file e id diversi`);
+  const formato = controllaMissione(m, testi, scheda, campagna.operazioni.find(o => o.missioni.includes(scheda)));
+  guai.push(...formato);
+  guai.push(...controllaApertura(m, leggi(`filmati/${id}.json`)));
+  if (!formato.length) guai.push(...verifica(m, testi, scheda).guai);
+}
+
 if (guai.length) { console.error(`CAMPAGNA: ${guai.length} problemi\n- ${guai.join('\n- ')}`); process.exit(1); }
 const conta = f => missioni.filter(f).length;
 console.log(`Campagna a posto: 80 missioni, ${conta(m => m.storicita === 'documentata')} documentate e ${conta(m => m.storicita === 'ispirata')} ispirate, `
-  + `${missioni.reduce((a, m) => a + m.documentato.length, 0)} fatti con fonte, ${basi.length} missioni di oggi rifatte e ${100 - basi.length} nei turni di pattuglia, trailer di ${trailer.durata_s} secondi.`);
+  + `${missioni.reduce((a, m) => a + m.documentato.length, 0)} fatti con fonte, ${basi.length} missioni di oggi rifatte e ${100 - basi.length} nei turni di pattuglia, trailer di ${trailer.durata_s} secondi, ${giocabili.length} missioni giocabili (${giocabili.join(', ')}).`);

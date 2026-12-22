@@ -25,6 +25,8 @@ const SOPRA_SUOLO: float = 2.0
 const SCOSSA_SCHERMO: float = 0.006
 const SCOSSA_CALA: float = 1.2
 const SCOSSA_ATTACCO: float = 8.0
+const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
+const LONTANO_RIPRESE: float = 1500.0
 
 var vista: Vista = Vista.INSEGUI
 var soggetto: VistaMezzo
@@ -45,6 +47,7 @@ var _passaggio: Vector3 = Vector3.INF
 var _scossa: float = 0.0
 var _scossa_mira: float = 0.0
 var _tempo: float = 0.0
+var _ultima_ripresa: float = -INF
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()   ## solo per l'occhio: non tocca la simulazione
 
 @onready var camera: Camera3D = $Camera
@@ -95,7 +98,24 @@ func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> 
 	_scossa_mira = minf(1.0, _scossa_mira + forza * vicino * vicino)
 
 
+## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
+func evento(e: Evento) -> void:
+	if e.tipo != Evento.Tipo.ABBATTUTO or soggetto == null or e.da != soggetto.mezzo.id or not viste.has(e.chi):
+		return
+	if filmato != null or _tempo - _ultima_ripresa < RIPOSO_RIPRESE or not Impostazioni.leggi("gioco/riprese"):
+		return
+	var preda: Vector3 = viste[e.chi].global_position
+	if preda.distance_to(soggetto.global_position) > LONTANO_RIPRESE:
+		return
+	_ultima_ripresa = _tempo
+	# dal lato opposto a chi spara: si vede il colpito davanti e il giocatore che arriva
+	var lato: float = -signf((soggetto.global_position - preda).dot(viste[e.chi].global_basis.x))
+	proietta(Filmato.abbattimento(e.chi, lato if lato != 0.0 else 1.0))
+
+
 func proietta(f: Filmato) -> void:
+	if filmato != null:
+		filmato.finisci()
 	filmato = f
 	f.inizia(self)
 
@@ -106,10 +126,10 @@ func salta() -> void:
 		_chiudi_filmato()
 
 
-func _chiudi_filmato() -> void:
+func _chiudi_filmato(arrivato: bool = false) -> void:
 	filmato.finisci()
 	filmato = null
-	_pronta = false
+	_pronta = _pronta and arrivato
 	filmato_finito.emit()
 
 
@@ -120,9 +140,14 @@ func aggiorna(delta: float) -> void:
 		if filmato.aggiorna(delta, camera):
 			_trema(delta, Vector3.INF)
 			return
-		_chiudi_filmato()
+		_chiudi_filmato(filmato.arriva_al_gioco())
 	if soggetto == null or not is_instance_valid(soggetto):
 		return
+	_trema(delta, camera_di_gioco(delta))
+
+
+## mette la camera dove la vuole la vista scelta. Restituisce il punto attorno a cui può tremare (INF = trema tutta)
+func camera_di_gioco(delta: float) -> Vector3:
 	var t: Transform3D = soggetto.global_transform.orthonormalized()
 	_su = _sopra_del_volo(t, delta)
 	var v: Vista = Vista.INDIETRO if _indietro else vista
@@ -142,7 +167,7 @@ func aggiorna(delta: float) -> void:
 			_libera(t)
 		_:
 			_attaccata(t, v)
-	_trema(delta, centro)
+	return centro
 
 
 func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:

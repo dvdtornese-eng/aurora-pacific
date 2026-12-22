@@ -109,7 +109,7 @@ L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e 
 
 - La camera è una, `Regia`. Dai comandi: `cambia_vista()`, `guarda_dietro(sì)`, `sguardo`, `salta()`. Dagli effetti: `scuoti(forza, pos)`, con forza 0..1 a bruciapelo e `pos` in coordinate vere; la distanza la pesa la regia. Nessun altro sposta la camera.
 - **In virata l'orizzonte resta dritto.** Il modello di volo che inclina l'aereo solo per l'occhio (arcade) scrive `Aereo.assetto_volo`, cioè l'assetto senza quella inclinazione; gli altri lo lasciano a zero e la regia se lo ricava.
-- Un **filmato** è un elenco di inquadrature sopra la partita vera: `dati/campagna/filmati/<id>.json`, formato in testa a `regia/filmato.gd`. Gli aerei li muovono simulazione e autopilota, il filmato muove solo la camera e chiama le battute. Ogni inquadratura ha la sua versione per il telefono in piedi (`in_piedi`).
+- Un **filmato** è un elenco di inquadrature sopra la partita vera: `dati/campagna/filmati/<id>.json`, formato in testa a `regia/filmato.gd`. Gli aerei li muovono simulazione e autopilota, il filmato muove solo la camera e chiama le battute. Ogni inquadratura ha la sua versione per il telefono in piedi (`in_piedi`). `"arrivo": "gioco"` nell'ultima la fa scivolare nella camera di gioco senza stacco, su ogni schermo; `"comandi_fermi": true` fa volare l'aereo del giocatore dritto da solo finché il filmato dura.
 - I mezzi si chiamano per nome con `Partita.cerca`: `giocatore`, `gregario_1`, `nemico_1`, `nave_1`, `id:12`.
 
 ## 12. Prove
