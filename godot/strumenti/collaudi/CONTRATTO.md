@@ -25,6 +25,8 @@ Banco di prova che funziona con **qualunque** progetto Godot del repository (car
 ## Uscite di un giro
 `godot-prove/uscite/<progetto>/<piattaforma>/<formato>/` contiene `<tappa>.png` e `rapporto.json`. `piattaforma` è `linux`, `macos`, `ios`, `android` o `windows`; `formato` è una voce di `collaudi.json`. `uscite/` non va in git.
 
+`attesa_di` in `collaudi.json` è il nodo che copre il gioco mentre si apre: le tappe cominciano quando se ne va (`attesa_ms`, al massimo 600 s). Se cambia nome, foto e misure tornano a essere quelle della schermata di caricamento.
+
 ```json
 {
   "versione": 1, "progetto": "banco", "piattaforma": "linux", "formato": "iphone-lato", "profilo": "mobile", "finito": true,
@@ -33,7 +35,7 @@ Banco di prova che funziona con **qualunque** progetto Godot del repository (car
     "godot": "4.8-stable", "finestra": [844, 390], "schermo": [844, 390], "scala": 1.0, "area_sicura": [59, 0, 726, 369],
     "processori": 4, "memoria_mb": 16000, "software": true, "debug": true
   },
-  "avvio_ms": 1200,
+  "avvio_ms": 1200, "attesa_ms": 20000,
   "tappe": [{
     "nome": "volo", "foto": "volo.png", "fotogrammi": 120,
     "ms": { "mediano": 16.6, "p95": 17.0, "p99": 20.1, "peggiore": 31.0 },

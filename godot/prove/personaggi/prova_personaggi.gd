@@ -169,12 +169,11 @@ func prova_ognuno_parla_la_sua_lingua() -> void:
 			verifica((suo.get("voci", {}) as Dictionary).has(cartella.trim_suffix("/")), "%s%s: voce che nessuno dice" % [cartella, nome])
 
 
-## le voci dicono il testo di adesso, il testo c'è in tutte le lingue, e quello delle missioni è quello della campagna
+## ogni voce dice i suoi sottotitoli, in tutte le lingue. Una missione nuova o riscritta non ferma nessuno: le sue battute senza voce si
+## leggono e basta, e quelle cambiate dicono il testo di prima, sottotitoli compresi. Qui si elencano; le registra strumenti/personaggi/missioni.py.
 func prova_testi_e_voci_uguali() -> void:
-	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary
-	var elenco: Dictionary = file["battute"]
-	var aspettano: Array = file.get("da_registrare", [])
-	var campagna: Dictionary[String, Dictionary] = {}
+	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	var con_la_voce: Dictionary[String, String] = {}   # chiave della campagna → battuta
 	for chiave: String in elenco:
 		var scheda: Dictionary = elenco[chiave]
 		var frasi: Array = scheda["frasi"]
@@ -183,38 +182,36 @@ func prova_testi_e_voci_uguali() -> void:
 				verifica((f.get(l, "") as String).strip_edges() != "", "%s: manca il testo in «%s»" % [chiave, l])
 		for l: String in (scheda["voci"] as Dictionary):
 			var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/personaggi/movimenti/%s/%s.json" % [l, chiave])) as Dictionary
-			uguale(dati["testo"], frasi.map(func(f: Dictionary) -> String: return f[l]), "%s %s: la voce dice un testo vecchio, va rifatta con voci.py" % [chiave, l])
-		if not scheda.has("testo"):
+			uguale(dati["testo"], frasi.map(func(f: Dictionary) -> String: return f[l]), "%s %s: la voce dice un testo vecchio, va rifatta con missioni.py --fai" % [chiave, l])
+		if scheda.has("testo"):
+			con_la_voce[scheda["testo"]] = chiave
+			uguale((scheda["testo"] as String).replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
+	var nel_menu: Array[StringName] = AmbienteMissione.giocabili()
+	var mute: PackedStringArray = []
+	for file: String in ResourceLoader.list_directory("res://dati/campagna/testi"):
+		var missione: String = file.get_basename()
+		var testi: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/testi/" + file)) as Dictionary)["testi"]
+		var senza: int = 0
+		var cambiate: int = 0
+		for chiave: String in testi:
+			if not (".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing")):
+				continue
+			if not con_la_voce.has(chiave):
+				senza += 1
+				continue
+			var scheda: Dictionary = elenco[con_la_voce[chiave]]
+			var suo: Dictionary = testi[chiave]
+			if scheda.has("tipo"):
+				uguale(scheda["chi"], suo.get("voce", ""), chiave + ": chi parla")
+			var scritte: Array = (suo.get("frasi", [suo]) as Array).map(func(f: Dictionary) -> Array: return [f["en"], f["it"]])
+			cambiate += int(scritte != (scheda["frasi"] as Array).map(func(f: Dictionary) -> Array: return [f["en"], f["it"]]))
+		if senza + cambiate == 0:
 			continue
-		var suo: String = scheda["testo"]
-		var missione: String = suo.get_slice(".", 0)
-		if not campagna.has(missione):
-			var via: String = "res://dati/campagna/testi/%s.json" % missione
-			campagna[missione] = (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary)["testi"] if FileAccess.file_exists(via) else {}
-			if campagna[missione].is_empty():
-				nota("testi di %s non ancora nel progetto: non li confronto" % missione)
-		if campagna[missione].is_empty():
-			continue
-		uguale(suo.replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
-		var voce: Dictionary = campagna[missione].get(suo, {})
-		if scheda.has("tipo"):
-			uguale(scheda["chi"], voce.get("voce", ""), suo + ": chi parla")
-		var giuste: Array = voce.get("frasi", [voce])
-		uguale(giuste.size(), frasi.size(), suo + ": numero di frasi")
-		for i: int in mini(giuste.size(), frasi.size()):
-			for l: String in ["en", "it"]:
-				uguale((frasi[i] as Dictionary)[l], (giuste[i] as Dictionary).get(l, ""), "%s %s: la campagna ha cambiato il testo, rilanciare voci.py" % [suo, l])
-	for missione: String in campagna:
-		for chiave: String in campagna[missione]:
-			if ".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing"):
-				verifica(elenco.has(chiave.replace(".", "_")) or chiave in aspettano, chiave + ": battuta senza voce")
-	for chiave: String in aspettano:
-		verifica(not elenco.has(chiave.replace(".", "_")), chiave + ": la voce c'è, va tolta da «da_registrare»")
-	for f: String in ResourceLoader.list_directory("res://dati/campagna/testi"):
-		if not campagna.has(f.get_basename()):
-			nota("%s: nessuna voce ancora registrata" % f.get_basename())
-	if not aspettano.is_empty():
-		nota("%d battute aspettano la voce (in volo si leggono solo coi sottotitoli)" % aspettano.size())
+		nota("%s: %d battute senza voce, %d con il testo cambiato%s" % [missione, senza, cambiate, "" if StringName(missione) in nel_menu else " (non ancora nel menu)"])
+		if StringName(missione) in nel_menu:
+			mute.append(missione)
+	if not mute.is_empty():
+		nota("NEL MENU SENZA TUTTE LE VOCI: %s" % ", ".join(mute))
 
 
 ## M, B e P chiudono le labbra; nelle pause e alla fine la bocca è chiusa; nessuna forma esce dai limiti

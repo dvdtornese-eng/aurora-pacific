@@ -6,8 +6,9 @@
 // --shader true prepara gli shader dentro l'app (prima apertura più veloce). Serve una finestra: con --headless Godot lo salta
 // senza dirlo. Per Metal (Mac, iPhone) in Godot 4.8.0 NON conviene: provato su un Mac vero il 22/12, prima apertura da 32 a 26 s e 28 errori
 // all'avvio. Sono difetti di Godot: #126543 (corretto per la 4.9) e #123266. Da riprovare quando si cambia versione.
-// Con --leggero true l'app per Mac parte senza le immagini da telefono (*_telefono.webp: vestito.gd e scoppi.gd ripiegano sulle grandi):
-// i file del progetto non accettano più di 500 MB. Solo Apple Silicon non conviene: Godot aggiunge ETC2 e ASTC, +500 MB.
+// Con --leggero true l'app per Mac porta una misura sola di ogni immagine (vestito.gd e scoppi.gd usano quella che trovano): la grande per
+// aerei, navi ed effetti, quella da telefono per gli edifici, che si vedono dall'alto. Serve perché i file del progetto non accettano più
+// di 500 MB. Solo Apple Silicon non conviene: Godot aggiunge ETC2 e ASTC, +500 MB.
 // Con --puro true esporta invece l'app per i giocatori: niente motore di collaudo, renderer del progetto, Android per telefoni veri.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,8 +45,14 @@ function esporta(p, per, g) {
     const f = path.join(dove, 'export_presets.cfg');
     const prima = fs.readFileSync(f, 'utf8');
     const [capo, ...altri] = prima.split(/(?=^\[preset\.1\])/m);   // solo il primo: «Mac»
-    const dopo = capo.replace(/^exclude_filter="/m, 'exclude_filter="*_telefono.webp, ');
-    if (!capo.includes('name="Mac"') || !dopo.includes('*_telefono.webp')) throw new Error('--leggero: il modello «Mac» di export_presets.cfg è cambiato');
+    const cerca = (c) => fs.readdirSync(path.join(dove, c), { recursive: true }).map((f) => path.join(c, f)).filter((f) => f.endsWith('_telefono.webp'));
+    const doppie = ['mezzi', 'effetti', 'personaggi'].flatMap(cerca), via = doppie.map((f) => {
+      const grande = f.replace('_telefono.webp', '.webp');
+      if (!fs.existsSync(path.join(dove, grande))) return '';   // esiste in una misura sola: resta
+      return f.startsWith('mezzi/edifici/') ? grande : f;
+    }).filter(Boolean);
+    const dopo = capo.replace(/^exclude_filter="/m, `exclude_filter="${via.join(', ')}, `);
+    if (!capo.includes('name="Mac"') || dopo === capo || !via.length) throw new Error('--leggero: il modello «Mac» di export_presets.cfg è cambiato');
     fs.writeFileSync(f, [dopo, ...altri].join(''));
   }
   const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}${op.leggero === 'true' ? '-leggera' : ''}`);

@@ -17,6 +17,8 @@ const controllo = (ok, nome, extra = '') => { if (!ok) falliti++; console.log(`$
 
 const scena = (guasto) => `extends Control
 
+static var aperta: bool = false
+var nata: int = 0
 var punti: int = 0
 var aiuti: int = 0
 var a_tocco: bool = false
@@ -26,6 +28,13 @@ var _tela: SubViewport
 
 
 func _ready() -> void:
+	# la schermata d'attesa del gioco: copre tutto per un paio di secondi, solo all'apertura. Il collaudo deve aspettare che se ne vada
+	if not aperta:
+		aperta = true
+		nata = Time.get_ticks_msec()
+		var attesa: Node = Node.new()
+		attesa.name = "Attesa"
+		add_child(attesa)
 	a_tocco = DisplayServer.is_touchscreen_available()
 	var onda: AudioStreamWAV = AudioStreamWAV.new()
 	var dati: PackedByteArray = []
@@ -65,6 +74,8 @@ ${guasto ? `	_tasto("Piccolo", Rect2(420, 200, 20, 20))
 
 func _process(delta: float) -> void:
 	secondi += delta
+	if has_node(^"Attesa") and Time.get_ticks_msec() - nata > 3000:   # tempo vero, non fotogrammi
+		$Attesa.queue_free()
 	# il disegno pesa sempre, gli script solo nel progetto guasto: la misura deve distinguerli
 	OS.delay_usec(${guasto ? 25000 : 100})
 ${guasto ? '	_tela.render_target_update_mode = SubViewport.UPDATE_ONCE\n' : ''}
@@ -104,7 +115,7 @@ async function giro(nome, guasto, ...altro) {
   fs.writeFileSync(path.join(c, 'impostazioni.gd'), `extends Node\n\n\nfunc profilo_grafico() -> Resource:\n\tvar p: Profilo = Profilo.new()\n\tp.nome = &"${guasto ? 'high' : 'mobile'}"\n\treturn p\n\n\nclass Profilo:\n\textends Resource\n\tvar nome: StringName\n`);
   fs.writeFileSync(path.join(c, 'aiuto.gd'), 'extends RefCounted\n\n\nfunc metti(quanti: int) -> void:\n\tawait (Engine.get_main_loop() as SceneTree).process_frame\n\t(Engine.get_main_loop() as SceneTree).current_scene.set("aiuti", quanti)\n');
   fs.writeFileSync(path.join(c, 'scena.tscn'), '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scena.gd" id="1"]\n\n[node name="Scena" type="Control"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\nscript = ExtResource("1")\n');
-  fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto), lunga: 'res://lunga.gd' }));
+  fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto), lunga: 'res://lunga.gd', attesa_di: guasto ? '' : 'Attesa' }));
   // i pesi: l'aiutante spegne una parte e chiede la misura
   fs.writeFileSync(path.join(c, 'pesi.gd'), 'extends RefCounted\n\n\nfunc pesa(misura: Callable, assesta: int) -> Array[Dictionary]:\n\tvar m: Dictionary = await misura.call()\n\tm.merge({"parte": "prova", "risparmio_ms": float(assesta)})\n\treturn [m]\n');
   // la prova lunga: metà dei fotogrammi sono di caricamento (un decimo di secondo l'uno) e non devono contare
@@ -122,6 +133,7 @@ const [sano, guasto, svelto, fitto] = await Promise.all([giro(nomi[0], false), g
   giro(nomi[3], false, '--scala', '2', '--lunga', '2', '--minuto', '1')]);
 controllo(sano.r.stato === 0 && sano.rapporto?.finito, 'progetto sano: verde', sano.r.testo.slice(-1500));
 controllo(svelto.r.stato === 0, 'schermo veloce: l\'attesa dura lo stesso tempo', svelto.r.testo.slice(-600));
+controllo(sano.rapporto?.attesa_ms > 200 && guasto.rapporto?.attesa_ms === undefined, 'schermata d\'attesa: le tappe cominciano quando se ne va', `${sano.rapporto?.attesa_ms} ${guasto.rapporto?.attesa_ms}`);
 controllo(sano.foto('apertura') && sano.foto('tocco'), 'progetto sano: le foto ci sono');
 controllo(sano.rapporto?.tappe[0].audio_db > -20, 'progetto sano: il suono si sente', sano.rapporto?.tappe[0].audio_db);
 const schermo = (g) => Math.max(...(g.rapporto?.tappe || []).map((t) => t.chiamate_schermo));

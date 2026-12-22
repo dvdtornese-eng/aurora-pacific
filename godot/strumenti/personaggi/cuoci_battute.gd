@@ -1,6 +1,6 @@
 extends SceneTree
 ## Dai tempi della bocca (strumenti/personaggi/movimenti) alle risorse Battuta che il gioco carica.
-##   godot --headless --path godot -s res://strumenti/personaggi/cuoci_battute.gd
+##   godot --headless --path godot -s res://strumenti/personaggi/cuoci_battute.gd [-- chiave ...]      senza chiavi, tutte
 ## Nel gioco non resta nessun calcolo sull'audio e nessun componente esterno: solo un'animazione.
 
 const VOLTO: String = "Modello/Scheletro/Skeleton3D/Volto"
@@ -25,12 +25,15 @@ const BOCCA: Array[String] = ["jawOpen", "mouthClose", "mouthFunnel", "mouthPuck
 
 func _initialize() -> void:
 	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	var solo: PackedStringArray = OS.get_cmdline_user_args()
 	for chiave: String in elenco:
+		if not solo.is_empty() and not chiave in solo:
+			continue
 		var scheda: Dictionary = elenco[chiave]
 		for lingua: String in (scheda["voci"] as Dictionary):
 			var errore: Error = _cuoci(chiave, lingua, scheda)
-			print("%s %s: %s" % [chiave, lingua, error_string(errore)])
 			if errore != OK:
+				printerr("%s %s: %s" % [chiave, lingua, error_string(errore)])
 				quit(1)
 				return
 	quit(0)
