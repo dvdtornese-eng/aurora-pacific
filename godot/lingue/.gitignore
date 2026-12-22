@@ -1,0 +1,2 @@
+# le traduzioni si rigenerano da testi.csv quando Godot importa il progetto
+*.translation
