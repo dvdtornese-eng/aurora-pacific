@@ -2,18 +2,18 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://www.meshy.ai «Grumman TBF Avenger Technical», Model created with Meshy, CC BY 4.0; copia ridotta «giocatore-tbf.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
-   "autore": "autore ignoto su Meshy (Model created with Meshy); elica e motore: Davide Tornese, con Meshy",
-   "licenza": "cc-by-4.0",
+   "origine": "https://www.meshy.ai/posts/01a23ae7-d7bb-777a-9659-e9aa15508148 «Grumman TBF Avenger Technical», Community di Meshy; copia ridotta «giocatore-tbf.glb» del gioco web. Elica e facciata del motore dall'F6F Hellcat di Davide («f6f-hellcat.glb», ramo claude/meshy-grezzi-1812)",
+   "autore": "A1einater (Community di Meshy); elica e motore: Davide Tornese, con Meshy",
+   "licenza": "cc0",
    "modifiche": "In Blender 5.3 con strumenti/modelli/rifinisci.py e prepara_aereo.py e la ricetta tbf.json: ali e fusoliera nelle proporzioni vere, cappottatura riaperta, vani del carrello chiusi, elica e superfici mobili sui perni, versione da lontano.",
-   "prova_licenza": "Autore non trovato: se il modello viene dalla Community di Meshy è CC0, se è nato con un piano gratuito è CC BY 4.0 (Condizioni d'uso di Meshy, 4/12/2026, punti 3.2 e 3.3); si dà il credito della seconda"
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
   },
   {
    "file": "*.webp",
    "origine": "Pannelli e dettagli dall'originale di Meshy; tinte, stelle e codice della Marina disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "autore ignoto su Meshy (Model created with Meshy)",
-   "licenza": "cc-by-4.0",
-   "prova_licenza": "Autore non trovato: se il modello viene dalla Community di Meshy è CC0, se è nato con un piano gratuito è CC BY 4.0 (Condizioni d'uso di Meshy, 4/12/2026, punti 3.2 e 3.3); si dà il credito della seconda"
+   "autore": "A1einater (Community di Meshy)",
+   "licenza": "cc0",
+   "prova_licenza": "Modelli pubblicati nella Community di Meshy: CC0 1.0 (pagina del modello e Condizioni d'uso di Meshy, 4/12/2026, punto 3.3); autore confermato da titolo e numero di triangoli uguali al file sul Mac"
   }
  ]
 }

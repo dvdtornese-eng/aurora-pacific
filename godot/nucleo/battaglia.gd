@@ -169,7 +169,7 @@ func _metti_giocatore(d: Dictionary) -> void:
 		m.raggio_area = _raggio + RAGGIO_GUARDIA
 		m.tetto = _centro.y
 		giocatore.modello = m
-	_carica(giocatore, StringName(d.get("carico", "")))
+	carica(giocatore, StringName(d.get("carico", "")))
 	aerei.append(giocatore)
 	var g: GruppoMissione = GruppoMissione.new()
 	g.nome = &"giocatore"
@@ -202,7 +202,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 		var p: PilotaIA = PilotaIA.new(a, esperto, seme)
 		p.casa = g.inizio
 		a.pilota = p
-		_carica(a, StringName(d.get("carico", "")))
+		carica(a, StringName(d.get("carico", "")))
 		if g.squadra == giocatore.squadra:
 			colpi.fattori[a.id] = COMPAGNI
 		g.membri.append(a)
@@ -222,7 +222,8 @@ func _metti_gruppo(d: Dictionary) -> void:
 		aerei.append_array(g.membri)
 
 
-func _carica(a: Aereo, carico: StringName) -> void:
+## alla partenza e, con l'azione «carica», ogni volta che a terra o sul ponte gliene appendono un altro
+func carica(a: Aereo, carico: StringName) -> void:
 	if carico == &"":
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
