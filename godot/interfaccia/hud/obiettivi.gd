@@ -22,9 +22,10 @@ const BERSAGLI: Dictionary[String, Array] = {
 	"op7-m3.pronti": ["pronti_nord", "pronti_ovest"], "op7-m4.pilota": ["kingfisher"], "op7-m4.nave": ["fumizuki"],
 	"op8-m1.quattro": ["quattro"], "op8-g1.virata": ["jill"], "op8-g1.capo": ["capo"],
 	"op9-g2.campo": ["nord", "sud"], "op9-g2.bassi": ["bassi", "altri_bassi"],
+	"op10-m4.navi": ["n1", "n2", "n3", "z1", "h1", "h2", "e4", "h3", "h4", "h5", "h6", "e5"], "op10-m4.fermo": ["evans"],
 }
 ## dove si va quando non c'è più niente da colpire
-const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand", "op4-m4.convoglio": &"henderson", "op9-g2.campo": &"hangar_1"}
+const METE: Dictionary[String, StringName] = {"op1-s1.arriva": &"ford", "op3-m2.siluro": &"sand", "op4-m4.convoglio": &"henderson", "op9-g2.campo": &"hangar_1", "op10-m4.navi": &"hadley"}
 ## qui la nave si prende solo con ciò che si porta: sganciato quello, non si segna più (altrove restano le mitragliatrici)
 const SOLO_COL_CARICO: Array[String] = ["op3-m2.siluro", "op3-m2.incrociatore", "op4-m4.convoglio"]
 

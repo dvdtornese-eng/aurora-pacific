@@ -48,6 +48,26 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 	verifica(fuori < 0.0005, "%s: aprendo la bocca si muove anche la fronte (%.1f mm)" % [di_chi, fuori * 1000.0])
 
 
+## telefoni e browser usano il modello leggero; se il pacchetto porta un modello solo, si usa quello
+func prova_modello_giusto() -> void:
+	for chi: StringName in CHI:
+		var p: Personaggio = _personaggio(chi, "high")
+		for profilo: StringName in [&"low", &"mobile", &"web"]:
+			uguale(p.modello_per(profilo), p.modello_leggero, "%s in %s" % [chi, profilo])
+		uguale(p.modello_per(&"high"), p.modello_pieno, "%s in high" % chi)
+		var pieno: String = p.modello_pieno
+		p.modello_pieno = "res://personaggi/non_nel_pacchetto.glb"
+		uguale(p.modello_per(&"high"), p.modello_leggero, "%s: senza il modello pieno si usa il leggero" % chi)
+		p.modello_leggero = p.modello_pieno
+		p.modello_pieno = pieno
+		uguale(p.modello_per(&"web"), pieno, "%s: senza il leggero si usa il pieno" % chi)
+		# chi toglie dal pacchetto il modello pieno toglie anche le sue immagini: il leggero non deve usarne nessuna
+		for da: String in ResourceLoader.get_dependencies(p.scene_file_path.replace(".tscn", "_leggero.glb")):
+			var via: String = da.get_slice("::", 2) if "::" in da else da
+			verifica("_leggero" in via or not via.ends_with(".webp"), "%s: il modello leggero usa %s" % [chi, via])
+		p.queue_free()
+
+
 ## l'iride sta in mezzo alle palpebre (una volta la pupilla era finita dipinta sopra la palpebra) e gli occhi seguono chi hanno davanti
 func prova_occhi() -> void:
 	for chi: StringName in CHI:
@@ -114,7 +134,7 @@ func prova_battute_complete() -> void:
 		for lingua: String in (scheda["voci"] as Dictionary):
 			var dove: String = "%s %s" % [chiave, lingua]
 			verifica(ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, lingua, chiave]), dove + ": non è cotta")
-			var b: Battuta = Battuta.carica(StringName(chiave))
+			var b: Battuta = Battuta.carica(StringName(chiave), lingua)
 			uguale(b.lingua, lingua, dove + ": lingua")
 			uguale(b.frasi.size(), quante, dove + ": numero di frasi")
 			for f: Dictionary in (scheda["frasi"] as Array):
@@ -146,8 +166,12 @@ func prova_ognuno_parla_la_sua_lingua() -> void:
 	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
 	for chiave: String in elenco:
 		var voci: Dictionary = (elenco[chiave] as Dictionary)["voci"]
-		uguale(voci.size(), 1, chiave + ": una battuta si recita in una lingua sola")
-		uguale(Battuta.lingua_di(StringName(chiave)), voci.keys()[0], chiave + ": lingua della voce")
+		# gregari e avvisi sono gli stessi in ogni missione: a chi vola con i giapponesi rispondono in giapponese
+		var di_tutte: bool = chiave.begins_with("radio_") or chiave.begins_with("comune_")
+		uguale(voci.size(), 2 if di_tutte else 1, chiave + ": in quante lingue è recitata")
+		for parte: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+			var sua: String = Battuta.lingua_della_parte(parte)
+			uguale(Battuta.lingua_di(StringName(chiave), sua), sua if di_tutte else voci.keys()[0], "%s: lingua della voce per chi vola con la parte %d" % [chiave, parte])
 		if (elenco[chiave] as Dictionary)["chi"] == "pilota-giap":
 			uguale(voci.keys()[0], "ja", chiave + ": il pilota giapponese parla giapponese")
 	var prima: String = Traduzioni.lingua
