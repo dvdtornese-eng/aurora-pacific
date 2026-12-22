@@ -1,0 +1,6 @@
+.godot/
+__pycache__/
+uscita/
+*.o
+forno/bin/
+*.uid.tmp

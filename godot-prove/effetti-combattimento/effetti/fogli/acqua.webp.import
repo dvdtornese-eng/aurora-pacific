@@ -1,0 +1,12 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+
+[params]
+
+compress/mode=2
+compress/high_quality=true
+mipmaps/generate=true
+slices/horizontal=2
+slices/vertical=1
