@@ -23,6 +23,8 @@ func prova_tassafaronga() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op4-s1", 0.5, 3)
 	verifica(b.storia.scattati.has(&"nessuno_difende"), "le mitragliere sotto le palme si fanno sentire")
 	verifica(b.storia.scattati.has(&"due_bruciano"), "due mucchi di casse bruciano")
+	for x: Dictionary in b.storia.dati["bersagli"]:
+		verifica(int(x.get("raffiche_per_cadere", 1)) == 1, "a «%s» basta una raffica: col pollice sull'iPhone la seconda non arriva" % x["id"])
 	verifica(b.per_nave[&"sasako"].bombe > 0, "il primo trasporto è colpito dagli altri")
 
 

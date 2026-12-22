@@ -2,7 +2,7 @@
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud, sulla mappa «guadalcanal». La costa corre verso 320 gradi: i trasporti sono all'ancora a seicento metri dalla riva, i tre mucchi di casse stanno sotto le palme, centocinquanta metri dentro. Accanto a ogni mucchio c'è una mitragliera che tace finché il giocatore non passa basso: è lei che lo fa trovare. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
  "id": "op4-s1",
  "formato": 5,
- "durata_prevista_s": [290, 420],
+ "durata_prevista_s": [250, 420],
  "apertura_s": 15,
  "ambiente": {"mappa": "guadalcanal", "data": "1942-10-15", "fuso": 11, "lat": -9.37, "lon": 159.87, "ora": 10.5, "livello": 0.35, "foschia": 0.2, "vento": [-4, 0, -2]},
  "area": {"centro": [-20500, 12500], "raggio_m": 16000, "tetto_m": 5000, "richiamo": "op4-s1.radio.torna"},
@@ -29,9 +29,9 @@
   {"id": "murasame", "tipo": "murasame", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-25000, 0, 8300], "rotta": 320, "nodi": 15, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [
-  {"id": "casse_1", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-23560, 14890], "rotta": 320, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "grande"},
-  {"id": "casse_2", "tipo": "magazzini", "parte": "giappone", "pos": [-25180, 12930], "rotta": 320, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "nero"},
-  {"id": "casse_3", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-27020, 11090], "rotta": 310, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "grande"}
+  {"id": "casse_1", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-23560, 14890], "rotta": 320, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 1, "brucia": "grande"},
+  {"id": "casse_2", "tipo": "magazzini", "parte": "giappone", "pos": [-25180, 12930], "rotta": 320, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 1, "brucia": "nero"},
+  {"id": "casse_3", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-27020, 11090], "rotta": 310, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 1, "brucia": "grande"}
  ],
  "contraerea": [
   {"id": "fuoco_samidare", "parte": "giappone", "nave": "samidare", "arma": "cannone_navale_127", "portata_m": 4600, "efficacia": 0.3},

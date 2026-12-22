@@ -20,7 +20,8 @@ const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const FUMI = ['nero', 'grande', 'medio', 'piccolo'];
 const PARTI = ['usa', 'giappone'];
 /** le piste disegnate sulla mappa della missione: il motore le conosce per nome */
-const pisteDi = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).piste ?? []).map(p => p.nome) : []; };
+const pisteVere = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).piste ?? [] : []; };
+const pisteDi = mappa => pisteVere(mappa).map(p => p.nome);
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
@@ -215,6 +216,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const g of m.gruppi) if (Boolean(g.in_attesa) !== entrati.has(g.id)) no(`gruppo ${g.id}`, '«in_attesa» e l\'azione «entra» vanno insieme');
   for (const o of m.obiettivi) for (const k of ['quando', 'riesce', 'fallisce']) if (o[k]) voce('condizioni', o[k], `obiettivo ${o.id}`); else if (k !== 'quando') no(`obiettivo ${o.id}`, `manca «${k}»`);
   // in volo gli ordini arrivano solo dalla radio: ogni obiettivo dice che cosa segnare, o perché non c'è niente da segnare
+  const scende = (JSON.stringify(m).match(/"tipo":"a_terra","chi":"giocatore","dove":"[^"]*"/g) ?? []).join();   // le piste su cui il giocatore deve scendere
   const segni = (elenco, dove) => {
     for (const x of elenco ?? []) {
       const v = typeof x === 'string' ? { cosa: x } : x;
@@ -222,6 +224,9 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (!['*nave', '*terra'].includes(v.cosa) && (v.cosa === 'giocatore' || !TIPI.luogo(v.cosa))) no(dove, `«${v.cosa}» non c'è nella missione`);
       for (const k of ['dopo', 'fino']) if (v[k] !== undefined && !TIPI.innesco(v[k])) no(dove, `l'innesco «${v[k]}» non esiste`);
       if (v.attesa_s !== undefined && !(v.attesa_s > 0 && v.dopo)) no(dove, 'attesa_s vuole un numero e «dopo»');
+      // chi segue BASE a dito tiene il BOOST fin quasi sul segno, e col BOOST l'aereo non scende da solo: a metà pista lo lascia tardi (22/12, op4-m4)
+      const p = v.casa && m.punti?.[v.cosa];
+      if (p) for (const q of pisteVere(m.ambiente?.mappa)) if (scende.includes(`"${q.nome}"`) && Math.hypot(p[0] - q.centro[0], p[2] - q.centro[1]) < q.lunghezza / 2 + 100) no(dove, `il segno di casa «${v.cosa}» sta sulla pista: va sul sentiero di discesa, qualche centinaio di metri prima`);
       if (v.nascosto && !m.gruppi.some(g => g.id === v.cosa && g.visto_come)) no(dove, `«${v.cosa}» non è nascosto: basta il nome`);
     }
   };
