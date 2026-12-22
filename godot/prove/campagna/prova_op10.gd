@@ -248,6 +248,9 @@ func _spara_sulla_sabbia(b: Battaglia, dove: StringName) -> void:
 		b._mitragliata(b.installazioni[dove].pos, b.giocatore.id)
 
 
+
+
+
 func prova_op10_m2_la_prima_rotta_lunga() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op10-m2", 0.5, 2)
 	for id: StringName in [&"davanti", &"rotta_1", &"non_spara", &"bombe", &"taglio", &"ripresa", &"resta", &"arrivano_ultimi", &"costa", &"tre_ore"]:

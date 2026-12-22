@@ -10,7 +10,7 @@
  "ambiente": {"mappa": "tokyo", "data": "1945-04-07", "fuso": 9, "lat": 35.7, "lon": 139.5, "ora": 10.8, "livello": 0.2, "foschia": 0.25, "vento": [4, 0, 1]},
  "area": {"centro": [-50000, -16500], "raggio_m": 16000, "tetto_m": 7500, "richiamo": "op10-m2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"b29": "b25"},
+ "ripiego_modelli": {},
  "punti": {"est": [-34559, 4570, -18496], "atsugi": [-55000, 2500, -4500], "ovest": [-31000, 2500, 3500], "sud": [-14679, 4570, 13783]},
  "giocatore": {"tipo": "p51", "parte": "usa", "ruolo": "caccia", "pos": [-56257, 5000, -15011], "rotta": 75, "velocita": 110, "manetta": 0.8},
  "gruppi": [

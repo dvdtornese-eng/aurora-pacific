@@ -1,0 +1,20 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501 «Aichi D3A 'Val'»",
+   "autore": "helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/componi.py, rifinisci.py e prepara_aereo.py e la ricetta d3a.json: pezzi uniti in un solido, fessure ricucite, motore alleggerito, parti mobili tagliate, livree dipinte, versione da lontano.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Livree, pannelli, dischi rossi e codici disegnati dallo script (strumenti/modelli/livrea.py); motore, strumenti, elica e gomme dalle texture dell'originale di Sketchfab; occlusione calcolata in Blender",
+   "autore": "helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato: tinte, insegne e pannelli ridipinti",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  }
+ ]
+}

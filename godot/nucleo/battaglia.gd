@@ -6,7 +6,13 @@ extends Partita
 
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
 const FUORI_MAX: float = 60.0                 ## s fuori dall'area, con la radio che richiama ogni 20: poi ha abbandonato la battaglia
+const AIUTO_RAZZO: Dictionary[String, float] = {"facile": 0.10, "medio": 0.07, "difficile": 0.035}  ## rad: un bersaglio così vicino al mirino il razzo lo trova
+const RAZZO_VEDE: float = 3500.0       ## m: più lontano non lo si aiuta
+const RAZZI_PER_BOMBA: int = 3         ## quanti a segno su una nave valgono una bomba [scelta di gioco]
 const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
+const CORREGGE_FRENATE: float = 4.0              ## e quella di un compagno alle bombe col paracadutino
+const FILA_DI_LATO: float = 60.0                ## m dalla strada entro cui una bomba col paracadutino si lascia portare verso un bersaglio
+const FILA_AVANTI: float = 26.0                 ## m lungo la strada: il bersaglio di ogni bomba è quello che ha di fianco
 const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 0.95, "medio": 0.65, "difficile": 0.65}   ## quanto fanno male i suoi colpi, ora che la presa li porta a segno
 const AIUTO_SENZA_PRESA: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}  ## «Realistico» senza dito: si mira da soli, ne arrivano meno
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
@@ -67,6 +73,7 @@ var _richiamato: float = -100.0
 var _dentro: float = 0.0                          ## s, l'ultima volta che il giocatore era nell'area
 var _max_assalitori: int = 2
 var _carichi: Dictionary[int, Array] = {}     ## id → bombe ancora appese
+var _in_fila: Dictionary[int, Array] = {}     ## chi sta lasciando una fila di bombe frenate → [quante ancora, passo della prossima, gruppo, bersaglio, errore]
 var _sgancio_prima: bool = false
 var _ordini_dati: int = 0             ## quante risposte alla radio: servono ad alternare le due frasi
 var _lancio: Dictionary[int, int] = {}        ## id → passo in cui si aprirà il paracadute
@@ -346,9 +353,14 @@ func carica(a: Aereo, carico: StringName) -> void:
 	if carico == &"":
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
+	if Ordigno.TANTE.has(carico):
+		var una: StringName = _carichi[a.id][0]
+		_carichi[a.id].resize(Ordigno.TANTE[carico])
+		_carichi[a.id].fill(una)
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0])
 	a.ritardate = Ordigno.RITARDATI.has(carico)
+	a.frenate = Ordigno.FRENATE.has(carico)
 
 
 func _a_terra(m: Mezzo, d: Dictionary) -> void:
@@ -501,6 +513,7 @@ func passo(c: ComandiVolo) -> void:
 		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
+		Cannoni.passo(self, n)
 	for p: Ponte in ponti:
 		p.aggiorna()
 	if giocatore.modello is VoloArcade:
@@ -512,6 +525,7 @@ func passo(c: ComandiVolo) -> void:
 			a.muovi_carrello(DT)
 	strada.passo(self, giocatore)
 	Portaerei.passo(self)
+	_file()
 	_bombe()
 	colpi.passo(DT, aerei, mondo, _ev, caso, navi)
 	_mirino(c)
@@ -554,7 +568,12 @@ func _comandi(c: ComandiVolo) -> void:
 	if c.automatico or (giocatore.danni as Danni).intoccabile:
 		secondo.tieni_su(self, giocatore, m)
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
-		_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
+		if giocatore.frenate:
+			semina(giocatore, &"giocatore", Ordigno.A_FILA)
+		else:
+			_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
+			if giocatore.carico_rimasto > 0 and ordigni[-1].razzo():       # i razzi partono a coppie, uno per ala
+				_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
 	if c.ordine > 0:
 		_ordina(c.ordine as Ordini.Ordine)
@@ -611,8 +630,11 @@ func _ordina(o: Ordini.Ordine) -> void:
 ## Un siluro no: quello va dove punta l'aereo
 func _aiuta_la_bomba() -> Vector3:
 	var v: Vector3 = giocatore.vel
-	if Ordigno.SILURI.has(StringName(_carichi[giocatore.id][0])):
+	var tipo: StringName = StringName(_carichi[giocatore.id][0])
+	if giocatore.frenate or Ordigno.SILURI.has(tipo):
 		return v
+	if Ordigno.RAZZI.has(tipo):
+		return _aiuta_il_razzo(tipo)
 	if giocatore.ritardate and Ordigno.archi(giocatore.pos, v).size() > 2:
 		return _aiuta_il_rimbalzo(v)
 	var meglio: float = 80.0
@@ -630,6 +652,30 @@ func _aiuta_la_bomba() -> Vector3:
 			meglio = manca
 			dove = li
 	return Ordigno.mira(giocatore.pos, v, dove, AIUTO_BOMBA[difficolta]) if is_finite(dove.x) else v
+
+
+## un razzo va dove guarda il muso; se lì vicino c'è una nave o un bersaglio a terra, va su quello, tenendo conto di quanto si sposta e di
+## quanto il razzo cade per strada
+func _aiuta_il_razzo(tipo: StringName) -> Vector3:
+	var v: float = giocatore.vel.length()
+	var via: Vector3 = giocatore.avanti()
+	var meglio: float = Numeri.coseno(AIUTO_RAZZO[difficolta])
+	var possibili: Array[Mezzo] = []
+	possibili.append_array(navi)
+	possibili.append_array(installazioni.values())
+	for m: Mezzo in possibili:
+		if m.squadra == giocatore.squadra or not m.vivo:
+			continue
+		var d: Vector3 = m.pos + Vector3.UP * (3.0 if m is Nave else 0.5) - giocatore.pos
+		if d.length() > RAZZO_VEDE:
+			continue
+		var t: float = Ordigno.tempo_di_razzo(tipo, v, d.length())
+		d += m.vel * t + Vector3.UP * Ordigno.calo_del_razzo(tipo, t)
+		var quanto: float = d.normalized().dot(giocatore.avanti())
+		if quanto > meglio:
+			meglio = quanto
+			via = d.normalized()
+	return via * v
 
 
 ## una bomba che rimbalza si corregge solo di lato, verso la nave più vicina alla sua strada
@@ -716,6 +762,56 @@ func sgancia(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, punto: Vecto
 	_molla(a, gruppo, bersaglio_scelto, Ordigno.mira(a.pos, a.vel, punto, corregge) + sbaglia)
 
 
+## comincia una fila di bombe frenate, una ogni pochi passi finché l'aereo tira dritto. Un altro tocco la allunga
+func semina(a: Aereo, gruppo: StringName, quante: int, bersaglio_scelto: Mezzo = null, errore: float = 0.0) -> void:
+	if _in_fila.has(a.id):
+		_in_fila[a.id][0] += quante
+	else:
+		_in_fila[a.id] = [quante, passo_n, gruppo, bersaglio_scelto, errore]
+
+
+func _file() -> void:
+	for id: int in _in_fila.keys():
+		var f: Array = _in_fila[id]
+		var a: Aereo = _per_id[id]
+		if not a.vivo or a.a_terra or a.carico_rimasto <= 0 or f[0] <= 0:
+			_in_fila.erase(id)
+		elif passo_n >= f[1]:
+			_molla(a, f[2], f[3], a.vel)
+			var o: Ordigno = ordigni[-1]
+			o.deriva = _deriva(a, o.pos, o.vel, AIUTO_BOMBA[difficolta] if a == giocatore else CORREGGE_FRENATE)
+			if f[4] > 0.0:
+				var ang: float = caso.tra(-Numeri.PIG, Numeri.PIG)
+				o.deriva += Vector3(Numeri.sen(ang), 0.0, Numeri.coseno(ang)) * (float(f[4]) * sqrt(caso.numero()) * Ordigno.SCENDE / maxf(o.pos.y, 20.0))
+			f[0] -= 1
+			f[1] = passo_n + Ordigno.OGNI
+
+
+## l'aria porta di lato una bomba sotto la calotta: il vento, e quel poco che serve per il bersaglio nemico più vicino alla strada.
+## Solo di lato: la fila resta una fila, e di traverso a una linea di aerei ne prende uno
+func _deriva(a: Aereo, da: Vector3, v: Vector3, quanto: float) -> Vector3:
+	var aria: Vector3 = Vector3(mondo.vento.x, 0.0, mondo.vento.z)
+	var h: Vector3 = Vector3(v.x, 0.0, v.z).normalized()
+	var li: Vector3 = Ordigno.dove_frenata(da, v, aria, mondo.quota_suolo(da.x, da.z))
+	var meglio: float = FILA_DI_LATO
+	var lato: Vector3 = Vector3.ZERO
+	for x: Installazione in installazioni.values():
+		var d: Vector3 = Vector3(x.pos.x - li.x, 0.0, x.pos.z - li.z)
+		if absf(d.x) + absf(d.z) > FILA_DI_LATO + FILA_AVANTI or x.squadra == a.squadra or not x.vivo:
+			continue
+		var avanti: float = d.dot(h)
+		var via: Vector3 = d - h * avanti
+		if absf(avanti) < FILA_AVANTI and via.length() < meglio:
+			meglio = via.length()
+			lato = via
+	var scende: float = maxf((da.y - li.y) / Ordigno.SCENDE, 0.5)
+	return aria + (lato / scende).limit_length(quanto)
+
+
+func deriva_di_sgancio(da: Vector3, v: Vector3) -> Vector3:
+	return _deriva(giocatore, da, v, AIUTO_BOMBA[difficolta])
+
+
 ## un siluro parte dove punta l'aereo, con l'errore di chi mira (rad, al massimo)
 func lancia_siluro(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, errore: float) -> void:
 	if a.carico_rimasto <= 0:
@@ -739,14 +835,19 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	o.mirato = bersaglio_scelto
 	# nel 1942 i siluri americani scoppiavano di rado: la missione dice quando nemmeno uno buono lo fa
 	o.ritardata = a.ritardate
+	o.frenata = a.frenate
 	o.guasto = o.siluro() and o.squadra == Mezzo.USA and (_dati.get("regole", {}) as Dictionary).get("siluri_difettosi", false)
 	o.pos = a.pos - a.sopra() * 1.6
 	o.assetto = a.assetto
+	if o.razzo():
+		o.pos = a.pos - a.sopra() * 0.7 + a.destra() * (Ordigno.SOTTO_L_ALA * (1.0 if a.carico_rimasto % 2 == 0 else -1.0))
+		o.spinta = Ordigno.RAZZI[o.tipo][1]
+		o.punta(v)
 	o.vel = v
 	ordigni.append(o)
 	altri.append(o)
 	var e: Evento = evento(Evento.Tipo.SGANCIO, o.pos, a.id)
-	e.nome = &"siluro" if o.siluro() else &"bomba"
+	e.nome = &"siluro" if o.siluro() else &"razzo" if o.razzo() else &"bomba"
 	e.vel = v
 	e.forza = o.scala()
 
@@ -828,7 +929,10 @@ func _in_aria(o: Ordigno) -> bool:
 			return true
 		else:
 			_scoppio(o, &"nave", o.scala()).chi = n.id
-			_nave_presa(n, 1, o.pos, o.padrone)
+			if o.razzo():
+				n.razzi += 1
+			if not o.razzo() or n.razzi % RAZZI_PER_BOMBA == 0:
+				_nave_presa(n, 1, o.pos, o.padrone)
 		return false
 	var suolo: float = mondo.quota_suolo(o.pos.x, o.pos.z)
 	if o.pos.y > suolo:
@@ -845,7 +949,7 @@ func _in_aria(o: Ordigno) -> bool:
 		return true
 	var e: Evento = _scoppio(o, &"mare" if suolo <= 0.3 else &"terra", o.scala())
 	for x: Installazione in installazioni.values():
-		if Compiti.piano(x.pos, o.pos) <= x.raggio:
+		if Compiti.piano(x.pos, o.pos) <= o.arriva_a(x.raggio):
 			e.chi = x.id
 			if x.colpita():
 				_cade(x, o.padrone)

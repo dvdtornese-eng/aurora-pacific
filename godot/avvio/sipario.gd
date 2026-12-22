@@ -4,6 +4,10 @@ extends CanvasLayer
 
 const SECONDI: float = 0.35
 
+## i tocchi passano a chi sta sotto. Nel taglio dentro una missione serve: chi appoggia il pollice mentre è nero deve ritrovarsi lo stick
+## in mano quando si riapre. Se il nero si tiene il «giù», ogni trascinamento dopo non vale niente finché il dito non si stacca
+var lascia_passare: bool = false
+
 var _moto: Tween
 
 @onready var _nero: ColorRect = _trova_il_nero()
@@ -30,7 +34,7 @@ func copri() -> void:
 		_moto.kill()
 	_nero.visible = true
 	_nero.modulate.a = 1.0
-	_nero.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ferma_i_tocchi(true)
 
 
 ## `scritta`: ciò che si legge sul nero mentre si prepara qualcosa di lungo (il volo): meglio di uno schermo muto
@@ -66,8 +70,12 @@ func _porta(alfa: float) -> void:
 	if _moto != null and _moto.is_valid():
 		_moto.kill()
 	_nero.visible = true
-	_nero.mouse_filter = Control.MOUSE_FILTER_STOP if alfa > 0.5 else Control.MOUSE_FILTER_IGNORE
+	_ferma_i_tocchi(alfa > 0.5)
 	_moto = create_tween().set_ignore_time_scale(true)
 	_moto.tween_property(_nero, "modulate:a", alfa, SECONDI)
 	await get_tree().create_timer(SECONDI, true, false, true).timeout
 	_nero.visible = alfa > 0.5
+
+
+func _ferma_i_tocchi(si: bool) -> void:
+	_nero.mouse_filter = Control.MOUSE_FILTER_STOP if si and not lascia_passare else Control.MOUSE_FILTER_IGNORE
