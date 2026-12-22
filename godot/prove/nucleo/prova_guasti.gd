@@ -300,6 +300,31 @@ func prova_la_mira_conosce_la_propria_arma() -> void:
 			verifica(manca < 0.6 + 0.012 * d, "%s a %.0f m: l'arma che fa più male passa a %.1f m" % [tipo, d, manca])
 
 
+
+## indovinare dove sarà il bersaglio è più difficile con un colpo lento: l'errore di mira cresce col tempo che ci mette ad arrivare.
+## Senza, coi cannoni che adesso anticipano giusto, gli Zero facevano dal 22 al 25% di danno in più e tre missioni non tornavano
+func prova_col_colpo_lento_si_sbaglia_di_piu() -> void:
+	var largo: Dictionary[String, float] = {}
+	for tipo: String in ["a6m", "f4f"]:
+		var b: Battaglia = _in_volo(tipo, 1)
+		var x: Aereo = _primo(b, &"g")
+		x.metti(Vector3(0.0, 2500.0, -9000.0), Vector3.FORWARD, 100.0)
+		var o: Aereo = Aereo.new()
+		o.pos = x.pos + Vector3(0.0, 0.0, -300.0)
+		o.carico = 4.0
+		var pi: PilotaIA = PilotaIA.new(x, ProfiliIA.Esperienza.VETERANO, 7)
+		pi.bers = o
+		var somma: float = 0.0
+		for k: int in 400:
+			pi.tempo += 2.0
+			pi._fuoco(x, 1.0 / 60.0)
+			somma += absf(pi._err_x1) + absf(pi._err_y1)
+		largo[tipo] = somma / 800.0
+	var volte: float = largo["a6m"] / largo["f4f"]
+	verifica(volte > 1.15 and volte < 1.8, "a 300 m lo Zero sbaglia %.2f volte quanto un Wildcat (%s)" % [volte, largo])
+	nota("a 300 m lo Zero sbaglia %.2f volte quanto un Wildcat" % volte)
+
+
 ## lo scoppio ferisce i nemici vicini, mai i propri; chi spara a tutti ferisce tutti
 func prova_la_contraerea_sceglie() -> void:
 	for a_tutti: bool in [false, true]:

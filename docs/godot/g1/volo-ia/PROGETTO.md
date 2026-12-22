@@ -1,6 +1,6 @@
 # Volo, IA, formazioni, combattimento e danni: progetto tecnico
 
-22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 12), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
+22 dicembre 2026, sezioni 7, 8 e 9 della direttiva. Descrive il nucleo com'è in `godot/nucleo/` (regole 13), non un'intenzione: ciò che manca è nel capitolo 9. Le interfacce verso le altre aree sono in `godot/CONTRATTI.md`, il vocabolario delle missioni in `../campagna/FORMATO-MISSIONI.md`; qui non si ripetono.
 
 ## 1. In breve
 
@@ -87,29 +87,41 @@ Le prove stanno in `godot/prove/nucleo/` (28 file) e `godot/prove/campagna/`; gi
 
 1. **Uguale al web**: l'arcade e il volo leggero contro i numeri registrati dal gioco web, bit per bit.
 2. **Rifà la stessa partita**: stesso seme, stessi comandi, stesso esito, anche ripartendo da un ritratto a metà.
-3. **Un guasto, una prova**: `prova_guasti.gd` e `prova_guasti_ia.gd` tengono fermi i 19 difetti trovati da due revisori indipendenti. Controprova: 14 guasti rimessi a mano nel codice, trovati tutti e 14.
+3. **Un guasto, una prova**: `prova_guasti.gd` e `prova_guasti_ia.gd` tengono fermi i 19 difetti trovati da due revisori indipendenti, più quelli trovati giocando. Controprova: 14 guasti rimessi a mano nel codice, trovati tutti e 14.
+4. **Uguale nel browser**: `godot-prove/volo-ia/browser/prova-nucleo-browser.mjs` gioca le stesse battaglie sul computer e nel browser e confronta l'impronta di tutti gli aerei a ogni passo (workflow «Nucleo Godot nel browser»).
 
-**Attacchi coordinati** (4 contro 4, chi attacca parte 500 m più in alto; persi : abbattuti; 48 battaglie, «successione» 24):
+**Mira** (regole 13). Il computer anticipava ogni bersaglio come se tutte le armi tirassero a 800 m/s: i cannoni dello Zero, che partono a 600, passavano a 16 m da un aereo a 300 m che tagliava la strada. Ora usa il tempo di volo vero delle armi che ha. Per non rendere gli Zero più forti di quanto le missioni siano state tarate, l'errore del pilota cresce con quel tempo: danno al secondo di fuoco contro Wildcat che duellano, 12 battaglie:
+
+| Zero | Prima | Solo anticipo giusto | Anticipo ed errore |
+|---|---|---|---|
+| veterani | 22,0 | 27,0 | 22,8 |
+| normali | 12,6 | 15,8 | 12,5 |
+
+Contro chi vola dritto (SBD in formazione) resta più alto: 15,0 prima, 26,7 ora. Volare dritti davanti a uno Zero adesso costa caro.
+
+**Attacchi coordinati** (misurati con le regole 12; 4 contro 4, chi attacca parte 500 m più in alto; persi : abbattuti; 48 battaglie, «successione» 24):
 
 | | Ognuno per sé | Tenaglia | Successione |
 |---|---|---|---|
 | Wildcat contro Zero | 89 : 26 | 61 : 81 | 3 : 92 |
 | Zero contro Wildcat | 13 : 160 | 65 : 132 | 37 : 45 |
 
-Stare insieme serve a chi combatte di energia e danneggia chi vira. «Successione» è fortissima per un motivo sbagliato: gli Zero del computer salgono incontro a chi sta sopra fino a restare quasi fermi.
+Stare insieme serve a chi combatte di energia e danneggia chi vira. «Successione» è troppo forte: gli Zero del computer salgono incontro a chi sta sopra fino a restare quasi fermi. Un limite alla salita di chi è già lento è stato provato (criterio scritto prima, 24 battaglie) e non è entrato: gli Zero persi restano 48 su 48, quindi la causa è un'altra.
 
 **Tessitura di Thach** (4 Wildcat veterani sorpresi da 4 Zero, 12 battaglie): senza 20 : 18, con 20 : 33. Chi può andarsene in picchiata perde meno aerei (2 : 3).
 
-**Costo**, macchina del cloud occupata anche da altro, ms per passo (il tetto che ci siamo dati è 4 sul telefono):
+**Costo**, ms per passo in media, macchine di GitHub; il tetto che ci siamo dati è 4 sul telefono:
 
-| Aerei | Media | Massimo |
-|---|---|---|
-| 27 | 2,1 | 3,9 |
-| 40 | 2,1 | 4,1 |
-| 40, di cui 8 a forze | 3,9 | 5,5 |
-| 80 | 4,7 | 9,5 |
+| Aerei | Mac M1: programma | Mac M1: motore di Safari | Mac M1: Chromium | Intel: programma | Intel: motore di Safari |
+|---|---|---|---|---|---|
+| 27 | 1,5 | 1,8 | 1,5 | 1,4 | 1,9 |
+| 40 | 2,8 | 2,3 | 2,2 | 2,1 | 2,8 |
+| 80 | 5,4 | 5,2 | 5,8 | 4,5 | 5,9 |
+| Midway (`op3-m1`), 4 minuti | 1,7 | 1,9 | 2,1 | 1,4 | 1,8 |
 
-Le righe da 27 e 40 aerei sono quasi uguali perché la macchina non era ferma: valgono come ordine di grandezza.
+Il browser costa al massimo 1,3 volte il programma. L'M1 è della stessa famiglia dei processori degli iPhone: è un buon segno, non una misura su un telefono, dove contano anche grafica e calore. Il Mac di GitHub è virtuale e ogni tanto si ferma (punte di 40 ms): le medie valgono, i massimi no.
+
+**Stessa battaglia ovunque**: tre missioni da 4 minuti (`op3-m1`, `op1-m1`, `op4-m1`), 27 impronte. Programma, WebKit e Chromium, su Intel e su Apple M1: identici fino all'ultimo bit.
 
 **Difficoltà**: 31 missioni rigiocate con 8 semi da un pilota automatico di bravura 0,5, dopo le correzioni. 30 si vincono almeno 6 volte su 8. `op8-m1` è scesa da 8 a 5, tutte perse per tempo: con un minuto in più torna a 6.
 
@@ -134,9 +146,9 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 3. **Gli Zero del computer salgono fin quasi allo stallo** dietro a chi sta più in alto. Un giocatore attento se ne accorge.
 4. **Un motore fermo su due non fa deviare l'aereo**, e perdere bombe o benzina non lo alleggerisce: `Menomazioni` non ha né asimmetria né peso.
 5. **I compagni decollano dalla portaerei ma non ci tornano.**
-6. **Stesso risultato su dispositivi diversi: non provato.** Il nucleo usa solo `Numeri` e `Caso`, ma `nuvole/meteo.gd` usa il coseno di sistema: se una nuvola decide chi vede chi, due dispositivi possono dividersi. Conta per replay condivisi e classifiche.
+6. **Stesso risultato su dispositivi diversi: provato su tre missioni, Intel e Apple M1** (capitolo 7). Resta un punto fragile: `nuvole/meteo.gd` usa il coseno di sistema, che un altro processore può arrotondare diversamente.
 7. **Molti numeri sono `[DA VERIFICARE]`** (schede di volo leggere, punti delle parti, corazze, settori dei mitraglieri). La scheda del F4F-4 è stata letta con un riconoscimento del testo da una scansione: va ricontrollata a occhio.
-8. **Oltre 40 aerei il tetto di 4 ms è già superato sul computer del cloud** (80 aerei: 4,7). Il telefono è più lento.
+8. **80 aerei superano il tetto di 4 ms già su un server.** Le missioni di oggi ne hanno al massimo 31, contando anche chi arriva dopo.
 
 ## 10. Rischi e che cosa fare
 
@@ -149,8 +161,8 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 
 ## 11. Che cosa viene dopo
 
-1. Misurare il costo su un iPhone vero, con la partita di 27 e di 40 aerei.
-2. Correggere la salita degli Zero, poi rimisurare «successione» e tutte le missioni con caccia nemici.
+1. Misurare il costo su un iPhone vero, nel browser, con la missione da 31 aerei (`op3-g2`).
+2. Trovare perché gli Zero si lasciano prendere dai passaggi in successione, poi rimisurare tutte le missioni con caccia nemici.
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico prima di metterlo nelle impostazioni.

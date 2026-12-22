@@ -22,7 +22,7 @@ const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in
 const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
 const PORTATA_FIANCO: float = 520.0
 const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
-const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo di chi non ha armi in caccia
+const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo di chi non ha armi in caccia; e il metro con cui si misura l'errore di mira
 
 var profilo: ProfiliIA
 var caso: Caso
@@ -293,6 +293,9 @@ func _fuoco(a: Aereo, dt: float) -> void:
 		var amp: float = profilo.errore_mira * (1.0 + 0.18 * maxf(0.0, absf(a.carico) - 1.5)) * (1.0 + 1.2 * paura)
 		if bers != null:
 			amp *= lerpf(MIRA_SU_CHI_VA_DRITTO, 1.0, clampf(absf(bers.carico - 1.0) * 0.8, 0.0, 1.0))
+			# più il colpo ci mette ad arrivare, più è difficile indovinare dove sarà il bersaglio: i cannoni lenti dello Zero sbagliano di più
+			var lontano: float = maxf((bers.pos - a.pos).length(), 60.0)
+			amp *= maxf(1.0, _volo_del_colpo(a, lontano) * VEL_COLPO / lontano)
 		_err_x1 = caso.tra(-amp, amp)
 		_err_y1 = caso.tra(-amp, amp)
 	var k: float = minf(1.0, 3.0 * dt)
