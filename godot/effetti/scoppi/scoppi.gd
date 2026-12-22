@@ -52,7 +52,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_telefono = p.renderer == &"mobile"
+	_telefono = p.leggero()
 	_densita = p.particelle_densita
 	_quanti = POSTI_TELEFONO if _telefono else POSTI_PC
 	_materiali.clear()

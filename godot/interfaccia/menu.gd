@@ -1,7 +1,7 @@
 class_name MenuPrincipale
 extends Node
 ## La prima schermata è l'hangar. Questo nodo tiene la scena 3D, le due pagine (casa e hangar), i cartoncini sopra
-## (campagna, scelta del volo, pilota, dati, impostazioni, account) e fa partire il volo: riempie SceltaVolo e chiede «gioca».
+## (scelta del volo, pilota, dati, impostazioni, account) e fa partire il volo: riempie SceltaVolo e chiede «gioca».
 
 signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (avvio/principale.gd)
 
@@ -181,12 +181,19 @@ func apri_voce(quale: StringName) -> void:
 			else:
 				_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
 		&"campagna":
-			_apri(PannelloMenu.new("CAMPAIGN", _righe_campagna))
+			var campagna: SchermoCampagna = SchermoCampagna.new()
+			campagna.vola.connect(vola)
+			campagna.missione_scelta.connect(_scrivi_casa)
+			_apri(campagna)
 		&"pilota":
 			_apri(PannelloMenu.new("PILOT", _righe_pilota))
 		&"impostazioni":
 			var s: Control = (load(SCENA_IMPOSTAZIONI) as PackedScene).instantiate() as Control
 			_apri(s)
+		&"esci":
+			PaginaWeb.esci()
+		&"intero":
+			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control)
 
@@ -199,6 +206,7 @@ func _apri(c: Control) -> void:
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	_velo.visible = c is PannelloMenu   # le impostazioni hanno il loro
+	hangar.visible = not c is SchermoCampagna   # la carta copre tutto: l'hangar sotto non si disegna
 	casa.visible = false
 	_ui.add_child(c)
 	if c is PannelloMenu:
@@ -219,6 +227,7 @@ func chiudi_sopra() -> void:
 	sopra.queue_free()
 	sopra = null
 	_velo.visible = false
+	hangar.visible = true
 	casa.visible = pagina == &"casa"
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
@@ -355,21 +364,15 @@ func _righe_volo(c: VBoxContainer, p: float) -> void:
 		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega[m], SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
 
 
-## una riga per missione: titolo, luogo e le stelle prese
-func _righe_campagna(c: VBoxContainer, p: float) -> void:
-	for m: Dictionary in SceltaVolo.missioni():
-		var scelta: bool = SceltaVolo.modalita == &"campagna" and SceltaVolo.missione_campagna == m["id"]
-		var riga: Button = RigheMenu.voce(m["nome"], m["luogo"], scelta, func() -> void: _scegli_volo(&"campagna", m["id"]), p)
-		riga.name = String(m["id"])
-		riga.get_child(0).get_child(0).add_child(StellaUI.fila(Archivio.missione(m["id"])["stelle"], 16.0, p))
-		c.add_child(riga)
-
-
 func _scegli_volo(modalita: StringName, missione: StringName = &"") -> void:
 	SceltaVolo.scegli(modalita, missione)
-	casa.aggiorna(hangar.aereo.scheda.nome if hangar.aereo != null else "")
+	_scrivi_casa()
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()
+
+
+func _scrivi_casa() -> void:
+	casa.aggiorna(hangar.aereo.scheda.nome if hangar.aereo != null else "")
 
 
 ## il libretto del pilota, poi le due scelte che riguardano chi vola

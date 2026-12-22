@@ -1,8 +1,8 @@
 class_name ProfiloGrafico
 extends Resource
 ## Un profilo grafico: solo numeri, nessuna logica. I componenti lo ricevono con `imposta_profilo(p)`.
-## I cinque profili stanno in res://profili/. Il renderer NON si cambia a gioco acceso (Godot lo sceglie all'avvio):
-## Mobile e Low girano col renderer Mobile, Medium, High e Ultra con Forward+.
+## I profili stanno in res://profili/. Il renderer NON si cambia a gioco acceso (Godot lo sceglie all'avvio):
+## Mobile e Low girano col renderer Mobile, Medium, High e Ultra con Forward+, Web con Compatibility (nel browser c'è solo quello).
 
 @export var nome: StringName = &"high"
 @export var renderer: StringName = &"forward_plus"
@@ -70,3 +70,13 @@ extends Resource
 @export_range(0.0, 1.0) var particelle_densita: float = 1.0
 @export var luci_lampo_max: int = 4
 @export var distorsione_calore: bool = true
+
+
+## vero per telefono, tablet e browser: immagini a metà misura, meno posti per effetti e rottami, shader leggeri
+func leggero() -> bool:
+	return renderer != &"forward_plus"
+
+
+## il profilo di cui valgono le tabelle scritte per nome (passi, distanze): il browser usa quelle del telefono
+func come() -> StringName:
+	return &"mobile" if nome == &"web" else nome

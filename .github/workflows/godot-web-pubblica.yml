@@ -1,0 +1,76 @@
+# Il gioco nuovo (Godot) nel browser: esporta, prepara la pagina e la carica su tornil.it in /apps/aurora-pacific-3d/gioco/.
+# Tocca SOLO quella cartella: il gioco web di oggi (pubblica.yml, /apps/aurora-squadron/pacifico/) resta com'è.
+# Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD e variabile FTP_CARTELLA: gli stessi di pubblica.yml.
+name: Pubblica il gioco Godot nel browser
+
+on:
+  push:
+    branches: [main]   # solo da qui: due rami che pubblicano nella stessa cartella si coprono a vicenda
+    paths:
+      - 'godot/**'
+      - '.github/workflows/godot-web-pubblica.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pubblica-godot-web
+  cancel-in-progress: false   # un caricamento FTP non si interrompe a metà
+
+permissions:
+  contents: read
+
+env:
+  CARTELLA_SITO: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/gioco/
+
+jobs:
+  pubblica:
+    name: Prova la pagina, esporta e carica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # un lavoro solo, non due in fila: quando GitHub ha la coda piena ogni lavoro aspetta da capo
+      - name: Browser per provare la pagina
+        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium webkit
+      - name: La pagina su Chromium e su WebKit (il motore di Safari), con la linea che cade
+        run: node godot/strumenti/web/prova-pagina.mjs && node godot/strumenti/web/prova-pagina.mjs --motore webkit
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-linux-web
+      - name: Godot 4.8 ufficiale e modello per il browser, con impronta controllata
+        run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip web_nothreads_debug.zip
+      - uses: actions/cache@v5   # la stessa del lavoro «Browser» di godot-prove.yml: senza, l'importazione dura diversi minuti
+        with:
+          path: godot-prove/.lavoro/gioco-web/.godot
+          key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-web-
+      - name: Esporta e taglia in pacchetti (la partenza, poi ciò che serve a ogni missione)
+        run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
+      - name: Prepara la pagina (pezzi compressi, impronte, niente script nell'HTML)
+        run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in uscita-web --versione "${GITHUB_SHA::8}"
+      - name: Carica su Aruba via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          security: loose
+          timeout: 120000
+          local-dir: ./uscita-web/
+          server-dir: ${{ env.CARTELLA_SITO }}
+      - name: Sul server c'è tutto, e della misura giusta
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          UTENTE: ${{ secrets.FTP_USERNAME }}
+          CHIAVE: ${{ secrets.FTP_PASSWORD }}
+        run: node godot/strumenti/web/controlla-server.mjs uscita-web
+      - name: Il cancello di tornil.it risponde (senza accesso rimanda all'ingresso)
+        run: |
+          curl -sS -o /dev/null -w 'gioco nuovo: %{http_code} %{redirect_url}\n' --max-time 30 https://www.tornil.it/apps/aurora-pacific-3d/gioco/
+          curl -sS -o /dev/null -w 'gioco di oggi: %{http_code} %{redirect_url}\n' --max-time 30 https://www.tornil.it/apps/aurora-squadron/pacifico/

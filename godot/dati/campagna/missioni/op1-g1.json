@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "luzon", "data": "1941-12-08", "fuso": 8, "lat": 15.186, "lon": 120.56, "suolo_m": 148, "ora": 12.33, "livello": 0.15, "foschia": 0.2, "vento": [0, 0, 0] },
  "area": { "centro": [-2500, -9500], "raggio_m": 17000, "tetto_m": 7500, "richiamo": "op1-g1.radio.dove_vado" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "p40": "f6f" },
+ "ripiego_modelli": { "p40": "f6f", "g3m": "g4m", "ki21": "g4m" },
 
  "punti": {
   "clark": [0, 148, 0],
