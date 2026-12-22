@@ -4,7 +4,8 @@ extends RefCounted
 ## camera. Così un filmato finisce nel gioco senza stacchi, cambia insieme alla partita e non chiede animazioni a parte.
 ##
 ## Un filmato è un JSON (dati/campagna/filmati/<id>.json):
-##   { "id": "op3-m1", "inquadrature": [ { … }, … ], "battute": [ { "a": 0.8, "frase": "chiave.radio" } ] }
+##   { "id": "op3-m1", "comandi_fermi": true, "inquadrature": [ { … }, … ], "battute": [ { "a": 0.8, "frase": "chiave.radio" } ] }
+##   comandi_fermi: mentre va, l'aereo del giocatore vola dritto da solo
 ## Un'inquadratura:
 ##   dura      secondi veri (almeno 1)
 ##   camera    "legata" al soggetto, oppure "ferma" nel mondo
@@ -26,6 +27,7 @@ const MINIMA: float = 1.0
 var id: StringName = &""
 var inquadrature: Array = []
 var battute: Array = []
+var comandi_fermi: bool = false
 var _regia: Regia
 var _n: int = -1
 var _t: float = 0.0                 ## secondi veri dentro l'inquadratura
@@ -52,6 +54,7 @@ static func da_dizionario(d: Dictionary) -> Filmato:
 	f.id = StringName(d["id"])
 	f.inquadrature = d["inquadrature"]
 	f.battute = d.get("battute", [])
+	f.comandi_fermi = d.get("comandi_fermi", false)
 	return f
 
 
@@ -96,10 +99,12 @@ func inizia(r: Regia) -> void:
 	_totale = 0.0
 	_detta = 0
 	_ora = {}
+	Sessione.comandi_fermi = comandi_fermi
 
 
 func finisci() -> void:
 	Engine.time_scale = 1.0
+	Sessione.comandi_fermi = false
 
 
 ## falso quando è finito. Muove la camera, in coordinate di scena

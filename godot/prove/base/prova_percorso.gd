@@ -1,0 +1,64 @@
+extends Prova
+## Il percorso del giocatore: volo, fine, ritorno; il sipario; i comandi fermi durante i filmati.
+
+
+func _principale() -> Principale:
+	var p: Principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	p.nuova_partita = func() -> Partita: return PartitaFinta.new()
+	p.nuovi_comandi = func() -> SorgenteComandi: return ComandiFinti.new()
+	return p
+
+
+func prova_volo_fine_e_ritorno() -> void:
+	var g: Principale = _principale()
+	radice.add_child(g)
+	if g.scena != &"volo":
+		g.vai(&"volo")
+		await g.scena_cambiata
+	uguale(g.scena, &"volo", "si vola")
+	var p: Partita = Sessione.partita
+	verifica(p is PartitaFinta and p.seme > 0, "la partita è partita, con un seme")
+	verifica((g.attuale as ScenaVolo).regia.soggetto != null, "la camera ha il suo aereo")
+	var dette: Array[StringName] = []
+	var ascolta: Callable = func(e: StringName) -> void: dette.append(e)
+	Sessione.partita_finita.connect(ascolta)
+	p.esito = &"vittoria"
+	p.finita = true
+	var prima: int = p.passo_n
+	for i: int in 30:
+		Sessione.un_passo()
+	Sessione.partita_finita.disconnect(ascolta)
+	uguale(dette, [&"vittoria"] as Array[StringName], "l'esito si dice una volta sola")
+	verifica(p.passo_n >= prima + 30, "dopo l'esito l'aereo vola ancora")
+	g.vai(&"volo")   # riprova
+	await g.scena_cambiata
+	verifica(Sessione.partita != p and Sessione.partita != null, "riprovando comincia una partita nuova")
+	Sessione.chiudi()
+
+
+func prova_comandi_fermi_nei_filmati() -> void:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, ComandiFinti.new())
+	s.regia.proietta(Filmato.da_dizionario({ "id": "x", "comandi_fermi": true, "inquadrature": [{ "dura": 5.0, "camera": "legata", "chi": "giocatore", "da": [14, 2, -6] }] }))
+	Sessione.un_passo()
+	uguale(Sessione.comandi.rollio, 0.0, "durante l'apertura chi gioca non tocca l'aereo")
+	s.regia.salta()
+	Sessione.un_passo()
+	verifica(Sessione.comandi.rollio != 0.0, "saltando, i comandi tornano subito")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+func prova_schermate() -> void:
+	var g: Principale = _principale()
+	radice.add_child(g)
+	var finta: SchermataFinta = SchermataFinta.new()
+	g.add_child(finta)
+	finta.chiede.connect(g._chiede)
+	finta.premi(&"gioca", { "missione": "non-esiste", "difficolta": "facile" })
+	await g.scena_cambiata
+	uguale(g.missione.get("id"), "non-esiste", "la missione scelta arriva")
+	uguale(g.missione.get("difficolta"), "facile", "con le sue opzioni")
+	verifica(g.scena in [&"briefing", &"volo"], "dal menu si va al briefing, o in volo se non c'è ancora")
+	Sessione.chiudi()

@@ -57,6 +57,8 @@ I numeri della scena hanno precisione singola: lontano dallo zero la cabina trem
 `ScenaVolo` monta da sola i pezzi che trova (`cielo isole oceano nuvole effetti audio interfaccia`) e chiama, solo se esistono:
 `imposta_profilo(p: ProfiloGrafico)` · `imposta_camera(c: Camera3D)` · `imposta_scena(s: ScenaVolo)` · `evento(e: Evento)` · `fotogramma(delta: float)`.
 
+Il percorso del giocatore (menu, briefing, volo, debriefing) lo tiene `avvio/principale.gd`. Una schermata dell'interfaccia (`interfaccia/menu.tscn`, `briefing.tscn`, `debriefing.tscn`, `hangar.tscn`) chiede con il segnale `chiede(azione, dati)`: `gioca {missione, difficolta}`, `vola`, `riprova`, `menu`, `vai {scena}`, `esci`; riceve, se ce l'ha, `imposta_missione(dati)` e `imposta_esito(partita)`. Il passaggio al nero e il caricamento li fa il principale. Una missione sono due file: `dati/campagna/missioni/<id>.json` e, se c'è, il filmato d'apertura `dati/campagna/filmati/<id>.json`.
+
 **Un pezzo che manca non rompe niente**: così ognuno consegna quando è pronto.
 
 ## 6. Mondo e nucleo vedono la stessa terra
