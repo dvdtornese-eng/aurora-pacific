@@ -107,7 +107,8 @@ def forma(r, a, lav):
     m = raddrizza(grezzo, r)
     B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
     spiana(m, r.get('spiana', []))
-    img = B.immagine_colore(mat)
+    colorato = mat and any(n.type == 'TEX_IMAGE' for n in mat.node_tree.nodes)
+    img = B.immagine_colore(mat) if colorato else None           # un originale senza texture dà solo la forma: bianco, le tinte le mette la livrea
     em = B.materiale_emette('originale', img=img)
     scafo = saldato(m.crea('Scafo_alto', em))
     if r.get('chiudi'):                                          # pochi spigoli aperti nell'originale: senza, MANIFOLD non taglia

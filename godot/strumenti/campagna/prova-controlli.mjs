@@ -204,6 +204,7 @@ const PONTE = {
   'sul ponte con il formato di ieri': m => { m.formato = 5; },
   'in fila su un incrociatore': m => { m.giocatore.sul_ponte.nave = 'minneapolis'; },
   'un posto oltre la poppa': m => { gruppo(m, 'altri').sul_ponte.posto = 6; },
+  'fuori dal ponte, di lato': m => { m.giocatore.sul_ponte.lato = -9; },
   'due aerei nello stesso posto': m => { gruppo(m, 'tre').sul_ponte.posto = 1; },
   'un giapponese sul ponte della Lexington': m => { gruppo(m, 'bettya').sul_ponte = { nave: 'lexington', posto: 5 }; delete gruppo(m, 'bettya').pos; },
   'in volo accanto a chi è sul ponte': m => { delete gruppo(m, 'tre').sul_ponte; gruppo(m, 'tre').accanto = { a: 'giocatore', scarto: [-30, 60, 6] }; },

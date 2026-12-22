@@ -1,6 +1,6 @@
 # Dalle frasi di personaggi/voci/battute.json alla voce (.ogg) e ai tempi della bocca (.json). Gira solo qui, mai nel gioco.
 # Di solito lo chiama missioni.py, che sa quali battute mancano.
-#   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ...]
+#   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ... | en/chiave ...]
 #   python -I voci.py --csv lingue/voci.csv      scrive i sottotitoli nel formato delle traduzioni, senza toccare le voci
 # Serve: pip install kokoro-onnx soundfile numpy (per il giapponese anche misaki fugashi jaconv mojimoji unidic-lite), e ffmpeg. Licenze e indirizzi in LEGGIMI.md.
 import argparse, csv, json, pathlib, re, subprocess, sys, tempfile
@@ -93,10 +93,11 @@ def recita(frase, voce, lingua, d):
     return np.concatenate(parti), sr
 
 
-for chiave, d in battute.items():
-    if a.chiavi and chiave not in a.chiavi:
-        continue
-    for lingua, voce in d['voci'].items():
+for chiave, battuta in battute.items():
+    for lingua, voce in battuta['voci'].items():
+        if a.chiavi and chiave not in a.chiavi and f'{lingua}/{chiave}' not in a.chiavi:
+            continue
+        d = battuta | (battuta.get('in_giapponese', {}) if lingua == 'ja' else {})
         pezzi, inizi, n = [], [], 0
         for i, f in enumerate(d['frasi']):
             s, sr = recita(f, voce, lingua, d)
@@ -129,7 +130,7 @@ for chiave, d in battute.items():
         vol = np.sqrt((w[:len(w) // p * p].reshape(-1, p) ** 2).mean(1)); vol /= vol.max()
         uscita = {'chiave': chiave, 'lingua': lingua, 'durata': round(len(w) / sr, 3), 'frasi': inizi, 'testo': [f[lingua] for f in d['frasi']],
                   'bocca': bocca, **({'suoni': [suoni(f[lingua], lingua) for f in d['frasi']]} if lingua == 'ja' else {}),
-                  'recita': {k: d[k] for k in ('voci', 'sforzo', 'velocita', 'volume', 'tono') if k in d},   # se cambia, missioni.py la fa rifare
+                  'recita': {'voci': {lingua: voce}} | {k: d[k] for k in ('sforzo', 'velocita', 'volume', 'tono') if k in d},   # se cambia, missioni.py la fa rifare
                   'passo_volume': PASSO, 'volume': [round(float(v), 2) for v in vol]}
         (MOVIMENTI / lingua / f'{chiave}.json').write_text(json.dumps(uscita, separators=(',', ':')) + '\n')
         print(chiave, lingua, uscita['durata'], 's', len(uscita['bocca']), 'forme', inizi, flush=True)
