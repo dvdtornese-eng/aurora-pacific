@@ -125,6 +125,8 @@ func _process(delta: float) -> void:
 		var io: Aereo = b.giocatore
 		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
+		for a: Aereo in (b.gruppi[StringName(_opzioni["traccia"])] as GruppoMissione).membri if b.gruppi.has(StringName(_opzioni.get("traccia", ""))) else []:      # --traccia=gruppo: dov'è e che cosa fa
+			_dice("traccia", "%d · quota %d m · %d km/h · a %d m da me · di mira %d · %s%s" % [a.id, roundi(a.pos.y), roundi(a.tas * 3.6), roundi(a.pos.distance_to(io.pos)), a.intento.bersaglio, a.intento.nota, "" if a.vivo else " · caduto"])
 		var chi: Mezzo = b.mezzo(_mano.segue)
 		if chi is Aereo and chi != io:             # chi sta seguendo la mano, e che cosa sta facendo lui: un inseguimento senza fine si capisce da qui
 			var suo: GruppoMissione = b.gruppi.get(b.gruppo_di(chi.id))
