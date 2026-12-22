@@ -10,11 +10,12 @@
 // aerei, navi ed effetti, quella da telefono per gli edifici, che si vedono dall'alto. Serve perché i file del progetto non accettano più
 // di 500 MB. Solo Apple Silicon non conviene: Godot aggiunge ETC2 e ASTC, +500 MB.
 // Con --missione op3-m1 il pacchetto porta solo quella missione: la sua mappa, i suoi mezzi, le sue voci (serve al browser, dove si scarica tutto).
+// Con --zip true scrive solo le risorse, già convertite, in risorse.zip: le legge godot/strumenti/pacchetti/ per dividerle in pezzi da scaricare.
 // Con --puro true esporta invece l'app per i giocatori: niente motore di collaudo, renderer del progetto, Android per telefoni veri.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { RADICE, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, schermo } from '../comune.mjs';
+import { RADICE, LAVORO, IMPOSTAZIONI, godot, progetto, prepara, piano, importa, errori, schermo } from '../comune.mjs';
 
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
@@ -33,6 +34,22 @@ const PURO = op.puro === 'true';
 if (PURO || op['renderer-vero'] === 'true') PER.ios.impostazioni = [];   // su un iPhone vero si disegna con Metal
 if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
 
+// Nel browser si scarica tutto e un iPhone chiude la pagina che occupa troppa memoria: immagini al massimo di questi lati, la prima regola che vale.
+// La vernice degli aerei resta com'è, è ciò che si guarda sempre da vicino.
+const LATI_WEB = [
+  [/_lontano_/, 512], [/^mezzi\/(edifici|terra|ordigni)\//, 512], [/^mezzi\/.*_(normali|orm)/, 1024],
+  [/^mezzi\/navi\//, 1024], [/^personaggi\/.*_leggero_/, 512], [/^personaggi\//, 1024], [/^icona\.png/, 256],
+];
+const rimpicciolisci = (f, testo) => {
+  const lato = LATI_WEB.find(([re]) => re.test(f))?.[1];
+  return lato ? testo.replace('process/size_limit=0', `process/size_limit=${lato}`) : testo;
+};
+// ciò che nel browser non si usa mai: le nuvole a volume (vogliono RenderingDevice) e le maglie grandi dei rottami che hanno la gemella piccola
+function maiNelBrowser(dove) {
+  const maglie = 'effetti/rottami/maglie', ci = fs.existsSync(path.join(dove, maglie)) ? fs.readdirSync(path.join(dove, maglie)) : [];
+  return ['nuvole/volume/*', 'nuvole/risorse/forme.bin', ...ci.filter((f) => ci.includes(f.replace('.res', '_telefono.res'))).map((f) => `${maglie}/${f}`)];
+}
+
 // tutto ciò che una missione non usa: mezzi che non nomina, altre mappe, altre missioni con i loro testi, filmati e voci
 function nonServe(dove, id) {
   const missione = path.join(dove, 'dati/campagna/missioni', `${id}.json`);
@@ -42,6 +59,7 @@ function nonServe(dove, id) {
   const usati = testo + fs.readFileSync(path.join(dove, 'dati/mappe', `${mappa}.json`), 'utf8');
   const cartelle = (c) => fs.readdirSync(path.join(dove, c), { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name);
   const via = ['aerei', 'navi', 'terra', 'edifici', 'ordigni'].flatMap((c) => cartelle(`mezzi/${c}`).filter((m) => !usati.includes(`"${m}"`)).map((m) => `mezzi/${c}/${m}/*`));
+  via.push(...cartelle('mezzi/aerei').filter((m) => !usati.includes(`"${m}"`)).map((m) => `effetti/rottami/maglie/${m}*`));
   via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `isole/dati/${m}/*`));
   via.push(...cartelle('isole/dati').filter((m) => m !== mappa).map((m) => `dati/mappe/${m}.*`));
   for (const f of fs.readdirSync(path.join(dove, 'dati/campagna/missioni')).filter((f) => f.endsWith('.json') && f !== `${id}.json`)) {
@@ -52,9 +70,15 @@ function nonServe(dove, id) {
 }
 
 function esporta(p, per, g) {
-  const x = PER[per];
-  if (!x) throw new Error(`piattaforma sconosciuta: ${per} (ci sono ${Object.keys(PER).join(', ')})`);
-  const dove = prepara(p, PURO ? {} : { conMotore: true, avvio: piano(p, { impostazioni: x.impostazioni || [], emulatore: Boolean(x.emulatore) }) });
+  const x = op.zip === 'true' ? { ...PER[per], file: 'risorse.zip' } : PER[per];
+  if (!PER[per]) throw new Error(`piattaforma sconosciuta: ${per} (ci sono ${Object.keys(PER).join(', ')})`);
+  if (per === 'web') {   // una copia sua: le immagini rimpicciolite non devono finire nelle altre app
+    const copia = path.join(LAVORO, `${p.nome}-web`), madre = path.join(LAVORO, p.nome);
+    if (!fs.existsSync(copia) && fs.existsSync(madre)) fs.cpSync(madre, copia, { recursive: true, preserveTimestamps: true });
+    p = { ...p, nome: `${p.nome}-web` };
+  }
+  const ritocca = per === 'web' ? rimpicciolisci : null;
+  const dove = prepara(p, PURO ? { ritocca } : { ritocca, conMotore: true, avvio: piano(p, { impostazioni: x.impostazioni || [], emulatore: Boolean(x.emulatore) }) });
   importa(g, dove);
   // l'app di prova porta con sé prove/: le tappe del piano possono usare i suoi piloti finti. Quella dei giocatori no
   if (!PURO) { const f = path.join(dove, 'export_presets.cfg'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('exclude_filter="prove/*, ', 'exclude_filter="')); }
@@ -75,15 +99,16 @@ function esporta(p, per, g) {
     if (!capo.includes('name="Mac"') || dopo === capo || !via.length) throw new Error('--leggero: il modello «Mac» di export_presets.cfg è cambiato');
     fs.writeFileSync(f, [dopo, ...altri].join(''));
   }
-  if (op.missione) {
-    const f = path.join(dove, 'export_presets.cfg'), via = nonServe(dove, op.missione).join(', ');
+  const inutili = [...(per === 'web' ? maiNelBrowser(dove) : []), ...(op.missione ? nonServe(dove, op.missione) : [])];
+  if (inutili.length) {
+    const f = path.join(dove, 'export_presets.cfg'), via = inutili.join(', ');
     fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('exclude_filter="', `exclude_filter="${via}, `));
   }
-  const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}${op.leggero === 'true' ? '-leggera' : ''}${op.missione ? `-${op.missione}` : ''}`);
+  const uscita = path.join(PACCHI, `${p.nome.replace(/-web$/, '')}-${per}${PURO ? '-app' : ''}${op.leggero === 'true' ? '-leggera' : ''}${op.missione ? `-${op.missione}` : ''}${op.zip === 'true' ? '-zip' : ''}`);
   fs.rmSync(uscita, { recursive: true, force: true });
   fs.mkdirSync(uscita, { recursive: true });
   const { comandi, env } = shader ? schermo([g, '--audio-driver', 'Dummy']) : { comandi: [g, '--headless'], env: process.env };
-  const r = spawnSync(comandi[0], [...comandi.slice(1), '--path', dove, op.rilascio === 'true' ? '--export-release' : '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', env, timeout: 900000, maxBuffer: 1 << 28 });
+  const r = spawnSync(comandi[0], [...comandi.slice(1), '--path', dove, op.zip === 'true' ? '--export-pack' : op.rilascio === 'true' ? '--export-release' : '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', env, timeout: 900000, maxBuffer: 1 << 28 });
   const testo = `${r.stdout}\n${r.stderr}`;
   // con la finestra aperta l'editor legge anche i passi delle particelle che non esistono, e prova ad aprire i .csv delle lingue
   // come traduzioni (quelle vere, .translation, nel pacchetto ci sono): è un suo rumore, non un difetto dell'app
@@ -95,7 +120,7 @@ function esporta(p, per, g) {
     console.log(guai.slice(0, 10).join('\n') || testo.split('\n').slice(-25).join('\n'));
     return 1;
   }
-  if (per === 'mac') spawnSync('unzip', ['-oq', path.join(uscita, x.file), '-d', uscita]).status === 0 && fs.rmSync(path.join(uscita, x.file));
+  if (per === 'mac' && op.zip !== 'true') spawnSync('unzip', ['-oq', path.join(uscita, x.file), '-d', uscita]).status === 0 && fs.rmSync(path.join(uscita, x.file));
   if (op.impacchetta === 'false') { console.log(`ok     ${p.nome} ${per}: ${uscita}`); return 0; }
   const tar = `${uscita}.tar.gz`;
   const t = spawnSync('tar', ['-czf', tar, '-C', PACCHI, path.basename(uscita)], { encoding: 'utf8' });
