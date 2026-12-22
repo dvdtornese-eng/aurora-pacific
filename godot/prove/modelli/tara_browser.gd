@@ -1,7 +1,8 @@
 extends Node3D
 ## Taratura della vernice nel browser (mezzi/materiali/browser.gdshaderinc): tre sfere, opaca grigia, nera lucida e metallo, viste alla
 ## stessa ora dai due renderer. Il primo giro (Mobile) scrive i colori in un file, il secondo (OpenGL, come nel browser) li confronta.
-## Si lancia con strumenti/modelli/tara_browser.sh. Opzioni: --dove=<cartella>
+## Si lancia con strumenti/modelli/tara_browser.sh. Opzioni: --dove=<cartella> --senza_ombre (il sole nel browser non fa ombra: i colori
+## devono restare gli stessi)
 
 const SFERE: Array[Array] = [["opaca", Color(0.5, 0.5, 0.5), Color(1.0, 0.95, 0.0)], ["nera", Color.BLACK, Color(1.0, 0.5, 0.0)], ["metallo", Color(0.7, 0.7, 0.7), Color(1.0, 0.6, 1.0)]]
 ## ora, livello del tempo (0 sereno, 3 temporale)
@@ -39,6 +40,8 @@ func _ready() -> void:
 	add_child(cielo)
 	cielo.call(&"imposta_profilo", profilo)
 	cielo.call(&"imposta_camera", camera)
+	if web and "--senza_ombre" in OS.get_cmdline_user_args():
+		(cielo.get(&"_sole") as DirectionalLight3D).shadow_enabled = false
 	for k: int in SFERE.size():
 		var s: MeshInstance3D = MeshInstance3D.new()
 		s.mesh = SphereMesh.new()

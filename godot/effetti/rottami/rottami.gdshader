@@ -4,8 +4,13 @@ shader_type spatial;
 //   INSTANCE_CUSTOM = velocità dell'aereo (xyz) e seme·32 + spinta·20 (negativo = i pezzi scelti volano insieme, attaccati)
 //   COLOR = istante (due numeri), pezzi scelti: primi 11 bit, altri 11 bit. Tutti numeri che a 16 bit restano esatti (sedici_bit.gd)
 // Le posizioni arrivano in coordinate vere; qui si toglie `origine`.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode world_vertex_coords, cull_disabled, ambient_light_disabled, fog_disabled, shadows_disabled;       // la luce la fa browser.gdshaderinc, come per la vernice
+#else
 render_mode world_vertex_coords, cull_disabled, diffuse_burley, specular_schlick_ggx, shadows_disabled;
+#endif
 #include "res://comune/aria.gdshaderinc"
+#include "res://mezzi/materiali/browser.gdshaderinc"
 #include "res://effetti/rottami/moto.gdshaderinc"
 #include "res://effetti/danni/pelle.gdshaderinc"
 #include "res://effetti/sedici_bit.gdshaderinc"
@@ -68,6 +73,9 @@ void vertex() {
 		BINORMAL = moto_ruota(BINORMAL, asse, ang);
 	}
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
+#ifdef NEL_BROWSER
+	BROWSER_VERTICE(NORMAL)
+#endif
 	COLOR = vec4(1.0);
 }
 
@@ -80,8 +88,19 @@ void fragment() {
 	SPECULAR = s.spec;
 	AO = s.ao;
 	AO_LIGHT_AFFECT = 0.15;
-	EMISSION = al_motore(s.emi);
 	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = s.fn;
+#ifdef NEL_BROWSER
+	BROWSER_RIEMPI(s.fn)
+	v_riempie.rgb += s.emi;
+#else
+	EMISSION = s.emi;
 	FOG = v_aria;
+#endif
 }
+
+#ifdef NEL_BROWSER
+void light() {
+	BROWSER_SOLE
+}
+#endif

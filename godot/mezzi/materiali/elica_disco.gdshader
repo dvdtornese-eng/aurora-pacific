@@ -2,12 +2,13 @@ shader_type spatial;
 // Le pale mosse, come le fissa una macchina da presa: in ogni punto copre quanto la pala è larga rispetto al giro intero (di più
 // vicino al mozzo), con le strisce delle pale appena visibili e il cerchio giallo delle punte. Un quadrato solo, niente texture.
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-render_mode cull_disabled, depth_draw_never, shadows_disabled, unshaded;     // nel browser sole e cielo si sommano male (vedi browser.gdshaderinc)
+render_mode cull_disabled, depth_draw_never, shadows_disabled, unshaded, fog_disabled;     // nel browser luce e trasparenza si sommano dopo la curva dello schermo (vedi effetti/uscita.gdshaderinc)
 #else
 render_mode cull_disabled, depth_draw_never, shadows_disabled, diffuse_lambert, specular_disabled;
 #endif
 
 #include "res://comune/aria.gdshaderinc"
+#include "res://effetti/uscita.gdshaderinc"
 
 uniform float raggio = 2.0;             // m
 uniform float mozzo = 0.32;             // m
@@ -43,12 +44,16 @@ void fragment() {
 	float punta = smoothstep(raggio - 0.115, raggio - 0.095, r);
 	// di taglio il disco è più denso: lo sguardo lo attraversa per un tratto più lungo
 	float taglio = clamp(0.35 / max(abs(dot(NORMAL, VIEW)), 0.18), 1.0, 1.8);
+	float copertura_qui = clamp(copre * strisce * taglio * dentro * forza, 0.0, 0.9);
 #ifdef NEL_BROWSER
-	ALBEDO = al_motore(da_foto(mix(tinta, punte, punta * 0.8)) * v_luce);
+	vec3 colore = mix(da_foto(mix(tinta, punte, punta * 0.8)) * v_luce, v_aria.rgb, v_aria.a);
+	vec4 esce = uscita_mista(colore * copertura_qui, copertura_qui, v_aria.rgb * uscita_dietro(-(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y));
+	ALBEDO = esce.rgb;
+	ALPHA = esce.a * step(0.004, copertura_qui);
 #else
 	ALBEDO = mix(tinta, punte, punta * 0.8);
-#endif
 	ROUGHNESS = 0.7;
-	ALPHA = clamp(copre * strisce * taglio * dentro * forza, 0.0, 0.9);
+	ALPHA = copertura_qui;
 	FOG = v_aria;
+#endif
 }

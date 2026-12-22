@@ -1,14 +1,22 @@
 shader_type spatial;
 // L'aereo colpito: la vernice di sempre più i danni della sua riga. Lo prende solo chi è stato colpito (danni_visibili.gd): chi è
 // intatto resta col materiale leggero dei mezzi.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_back, ambient_light_disabled, fog_disabled;       // la luce la fa browser.gdshaderinc, come per la vernice
+#else
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+#endif
 #include "res://comune/aria.gdshaderinc"
+#include "res://mezzi/materiali/browser.gdshaderinc"
 #include "res://effetti/danni/pelle.gdshaderinc"
 #include "res://effetti/danni/danni.gdshaderinc"
 #include "res://effetti/danni/ferita.gdshaderinc"
 
 void vertex() {
 	FERITA_VERTICE
+#ifdef NEL_BROWSER
+	BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)
+#endif
 }
 
 void fragment() {
@@ -20,9 +28,20 @@ void fragment() {
 	SPECULAR = s.spec;
 	AO = s.ao;
 	AO_LIGHT_AFFECT = 0.15;
-	EMISSION = al_motore(s.emi);
 	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = s.fn;
 	if (dot(s.piega, s.piega) > 1e-6) { NORMAL = ferita_normale(NORMAL, s.piega, VIEW_MATRIX, MODEL_MATRIX); }
+#ifdef NEL_BROWSER
+	BROWSER_RIEMPI(s.fn)
+	v_riempie.rgb += s.emi;
+#else
+	EMISSION = s.emi;
 	FOG = v_aria;
+#endif
 }
+
+#ifdef NEL_BROWSER
+void light() {
+	BROWSER_SOLE
+}
+#endif
