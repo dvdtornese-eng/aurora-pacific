@@ -18,6 +18,7 @@ Serve il gioco sotto `/apps/aurora-pacific-3d/gioco/` con una CSP come quella di
 | Volo con due dita; pausa; telefono girato in pausa e in volo | sì |
 | Solo controller (DualSense finto, mappa «standard»): menu, opzioni, hangar, campagna, briefing, volo, pausa, vibrazione | sì |
 | Pausa se il controller si spegne, se si cambia app, se Esc libera il puntatore; schermo intero sul computer | sì |
+| In volo la scheda grafica non prepara altro (`NATI_IN_VOLO`): ogni programma compilato volando è uno scatto. Restano 5, le scie di fumo | quasi |
 
 Cose del motore da ricordare: `RenderingDevice` e le classi `RD…` nel browser non esistono (uno script che le nomina non si compila: lo controlla
 `prova_pagina_web`); i controller si chiamano tutti «Standard Gamepad Mapping», il nome vero è in `navigator.getGamepads()`; Godot non li fa
