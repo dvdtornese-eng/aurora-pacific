@@ -8,9 +8,32 @@ var _moto: Tween
 
 @onready var _nero: ColorRect = $Nero
 
+var _scritta: Label = null
 
-func chiudi() -> void:
+
+## `scritta`: ciò che si legge sul nero mentre si prepara qualcosa di lungo (il volo): meglio di uno schermo muto
+func chiudi(scritta: String = "") -> void:
+	_scrivi(scritta)
 	await _porta(1.0)
+
+
+func _scrivi(testo: String) -> void:
+	if testo.is_empty():
+		if _scritta != null:
+			_scritta.text = ""
+		return
+	if _scritta == null:
+		_scritta = Label.new()
+		_scritta.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		_scritta.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_scritta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_scritta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_scritta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_scritta.add_theme_color_override("font_color", TemaUI.OTTONE.lightened(0.35))
+		_scritta.add_theme_font_override("font", TemaUI.titoli())
+		_nero.add_child(_scritta)
+	_scritta.add_theme_font_size_override("font_size", int(20.0 * TemaUI.punto(get_viewport())))
+	_scritta.text = testo
 
 
 func apri() -> void:

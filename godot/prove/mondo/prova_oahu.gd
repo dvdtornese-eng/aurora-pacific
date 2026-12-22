@@ -243,3 +243,67 @@ func prova_i_dati_pesano_poco() -> void:
 	var shader: String = FileAccess.get_file_as_string("res://isole/oahu.gdshader")
 	var letture: int = shader.substr(shader.find("void fragment")).count("texture(")
 	verifica(letture <= 7, "il terreno di Oahu fa al massimo 7 letture di texture per pixel (%d)" % letture)
+
+
+## il difetto: un orlo bianco di risacca tutto attorno a Pearl Harbor. La mappa del fondale dice quanto ogni acqua è
+## aperta all'onda (A): nei porti niente, davanti alla costa di fuori molto
+func prova_la_risacca_solo_dove_arriva_l_onda() -> void:
+	var lati: Array = _json(DATI + "isole.json")["fondale"]["lati"]
+	var r: Array = _json("res://dati/mappe/oahu.json")["rettangolo"]
+	var byte: PackedByteArray = GrigliaQuote.apri_gz(DATI + "fondale.bin")
+	uguale(byte.size(), int(lati[0]) * int(lati[1]) * 4, "fondale: quattro byte per punto")
+	var leggi := func(x: float, z: float, canale: int) -> float:
+		var i: int = int((x - float(r[0])) / float(r[2]) * int(lati[0]))
+		var j: int = int((z - float(r[1])) / float(r[3]) * int(lati[1]))
+		return byte[(j * int(lati[0]) + i) * 4 + canale] / 255.0
+	# la corazzata in fiamme di op1-s1 sta in mezzo al porto
+	verifica(leggi.call(9290.0, 13190.0, 3) < 0.05, "a Pearl Harbor l'onda non arriva (%.2f)" % leggi.call(9290.0, 13190.0, 3))
+	for p: Vector2 in [Vector2(-3000, 23500), Vector2(-12000, -17000), Vector2(27000, 27000)]:
+		verifica(leggi.call(p.x, p.y, 3) > 0.45, "al largo in %s il mare è aperto (%.2f)" % [p, leggi.call(p.x, p.y, 3)])
+		verifica(leggi.call(p.x, p.y, 1) > 0.5, "in %s la mappa dice mare" % p)
+	verifica(leggi.call(0.0, 0.0, 1) < 0.5, "Wheeler è terra")
+
+
+## il difetto: la riva lontana a scalini. Le piastrelle di costa con celle più larghe delle quote hanno la maglia doppia
+func prova_la_riva_lontana_ha_la_maglia_fitta() -> void:
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	var isole: Isole = _monta("mobile")
+	isole.imposta_camera(camera)
+	var terreno: TerrenoAlto = _terreno(isole)
+	var vero := Vector3(6200, 1500, 6200)
+	Mondo.metti_origine(vero)
+	camera.position = Mondo.in_scena(vero)
+	terreno.aggiorna(vero)
+	var fitte: int = 0
+	var rade: int = 0
+	for chiave: Vector3i in terreno._usate:
+		var m: MeshInstance3D = terreno._usate[chiave]
+		var n: Vector3 = terreno._nodo(chiave.x, chiave.y, chiave.z)
+		if n.x < 0.0 and n.y > 0.0 and m.scale.x / terreno._celle > TerrenoAlto.CELLA_COSTA:
+			fitte += int(m.mesh == terreno._maglia_costa)
+			rade += int(m.mesh != terreno._maglia_costa)
+	verifica(fitte > 10 and rade == 0, "le piastrelle di costa larghe hanno la maglia fitta (%d sì, %d no)" % [fitte, rade])
+	isole.queue_free()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## il difetto: dall'alto le pianure erano tutte marroni. La canna da zucchero è verde chiara
+func prova_la_canna_e_verde() -> void:
+	for area: String in ["ewa", "wheeler"]:
+		var colori := Image.new()
+		colori.load_webp_from_buffer(FileAccess.get_file_as_bytes(DATI + "albedo_%s.webp" % area))
+		var maschere := Image.new()
+		maschere.load_webp_from_buffer(FileAccess.get_file_as_bytes(DATI + "maschera_%s.webp" % area))
+		var somma := Vector3.ZERO
+		var quanti: int = 0
+		for y: int in range(0, maschere.get_height(), 7):
+			for x: int in range(0, maschere.get_width(), 7):
+				if maschere.get_pixel(x, y).b > 0.85:        # canna (l'ananas sta a metà)
+					var c: Color = colori.get_pixel(x * colori.get_width() / maschere.get_width(), y * colori.get_height() / maschere.get_height())
+					somma += Vector3(c.r, c.g, c.b)
+					quanti += 1
+		verifica(quanti > 200, "%s: ci sono campi di canna (%d campioni)" % [area, quanti])
+		if quanti > 0:
+			var m: Vector3 = somma / quanti
+			verifica(m.y > m.x * 1.08 and m.y > 0.45, "%s: la canna è verde chiara (rosso %.2f, verde %.2f)" % [area, m.x, m.y])

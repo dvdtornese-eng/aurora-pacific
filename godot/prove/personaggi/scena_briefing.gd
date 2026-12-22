@@ -1,13 +1,13 @@
 extends Node
 ## Il briefing come lo vedrà chi gioca, per foto e filmati. Il testo qui è letto da battute.json; nel gioco lo mette l'interfaccia.
-##   godot --path godot res://prove/personaggi/scena_briefing.tscn -- --battuta=op3-m1_briefing --voce=en --testo=it [--foto=3.2,uscita.png]
+##   godot --path godot res://prove/personaggi/scena_briefing.tscn -- --battuta=op3-m1_briefing --testo=it [--foto=3.2,uscita.png]
 
 @onready var _palco: PalcoBriefing = $Palco
 @onready var _testo: Label = $Testi/Sottotitolo
 
 
 func _ready() -> void:
-	var opzioni: Dictionary[String, String] = {"battuta": "op3-m1_briefing", "voce": "en", "testo": "it"}
+	var opzioni: Dictionary[String, String] = {"battuta": "op3-m1_briefing", "testo": "it"}
 	for a: String in OS.get_cmdline_user_args():
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	if opzioni.has("profilo"):
@@ -19,7 +19,7 @@ func _ready() -> void:
 	_palco.frase.connect(func(chiave: StringName) -> void:
 		_testo.text = (frasi[String(chiave).get_slice("_", String(chiave).get_slice_count("_") - 1).to_int() - 1] as Dictionary)[opzioni["testo"]])
 	_palco.finito.connect(func() -> void: get_tree().quit())
-	_palco.presenta(StringName(opzioni["battuta"]), opzioni["voce"])
+	_palco.presenta(StringName(opzioni["battuta"]))
 	if opzioni.has("foto"):
 		await get_tree().create_timer(opzioni["foto"].get_slice(",", 0).to_float()).timeout
 		await RenderingServer.frame_post_draw

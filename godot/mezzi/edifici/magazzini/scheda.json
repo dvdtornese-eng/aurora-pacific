@@ -1,0 +1,48 @@
+{
+ "id": "magazzini",
+ "categoria": "edificio",
+ "nome": "Magazzini di Roi",
+ "versione": 1,
+ "misure": [
+  73.55,
+  6.83,
+  20.03
+ ],
+ "scatola": [
+  [
+   -36.775,
+   0.003,
+   -10.013
+  ],
+  [
+   36.775,
+   6.831,
+   10.013
+  ]
+ ],
+ "scena": "res://mezzi/edifici/magazzini/magazzini.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 11847,
+  "lontano": 519,
+  "rovina": 11850
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op1-m3 (Roi): tre magazzini di legno e lamiera in fila, con la merce davanti. Rovina: bruciati e crollati.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 900,
+ "punti": {},
+ "da_rifare": [
+  "Forma, misure e colore dei veri magazzini di Roi non li ho trovati: sono capannoni verosimili."
+ ],
+ "fonti": {
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "«all store and warehouses demolished», 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
+ }
+}

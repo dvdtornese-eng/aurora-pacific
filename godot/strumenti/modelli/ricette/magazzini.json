@@ -1,0 +1,261 @@
+{
+ "id": "magazzini",
+ "categoria": "edificio",
+ "nome": "Magazzini di Roi",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "uso": "Bersaglio di op1-m3 (Roi): tre magazzini di legno e lamiera in fila, con la merce davanti. Rovina: bruciati e crollati.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z",
+  "pezzi": 1,
+  "togli": [
+   {
+    "x": [
+     -0.31,
+     -0.14
+    ],
+    "y": [
+     -0.41,
+     -0.1
+    ],
+    "z": [
+     -0.1,
+     9
+    ]
+   }
+  ]
+ },
+ "scala": 17,
+ "triangoli": {
+  "vicino": 3950,
+  "lontano": 255,
+  "rovina_base": 2300,
+  "rovina": 3950
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 900,
+ "sporge": 0.25,
+ "raggio": 0.7,
+ "ombra_m": 4,
+ "livrea": {
+  "chiaro": 0.82,
+  "dettaglio": 0.95,
+  "zone": [
+   {
+    "colore": "#6E6457",
+    "su": [
+     0.25,
+     1.1
+    ],
+    "z": [
+     4.2,
+     12
+    ],
+    "forza": 0.85,
+    "ruvido": 0.88
+   },
+   {
+    "colore": "#8E7A63",
+    "x": [
+     0.7,
+     3.2
+    ],
+    "y": [
+     2.6,
+     4.4
+    ],
+    "z": [
+     3.24,
+     4.75
+    ],
+    "liscio": true,
+    "ruvido": 0.86
+   }
+  ],
+  "fogli": {
+   "largo": 0.5,
+   "alto": 6,
+   "scarto": 0.14
+  },
+  "colature": "#4A3B2C",
+  "sabbia": "#CFC4A8"
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Frontier Supply Depot», dalla Community di Meshy (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), file del Mac di Davide del 20/10/2026 (data nel nome del file); originale di circa 230.000 triangoli, fuori dal repository",
+   "autore": "rg6166328 (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via carro, bandiera e scritta; riduzione, tinte, tre copie in fila, copia da lontano. La rovina è lo stesso modello tagliato e abbattuto."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, tavole, sporco e bruciature dati dallo script",
+   "autore": "rg6166328 (Community di Meshy)",
+   "licenza": "cc0"
+  }
+ ],
+ "da_rifare": [
+  "Forma, misure e colore dei veri magazzini di Roi non li ho trovati: sono capannoni verosimili."
+ ],
+ "fonti": {
+  "misure": "[DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]",
+  "danni": "«all store and warehouses demolished», 1º febbraio 1942 (Early Raids in the Pacific Ocean, https://www.ibiblio.org/hyperwar//USN/USN-CN-Raids/USN-CN-Raids-1.html)"
+ },
+ "rovina": {
+  "seme": 31,
+  "colpi": [
+   [
+    2,
+    -2,
+    12
+   ],
+   [
+    -5,
+    -4,
+    9
+   ],
+   [
+    5,
+    5,
+    7
+   ]
+  ],
+  "tetto_da": 3.4,
+  "spessore": 0.16,
+  "celle": [
+   2.8,
+   2.8,
+   2.1
+  ],
+  "soglia": 0.16,
+  "muri": 0.72,
+  "muro_minimo": 0.3,
+  "travi": {
+   "asse": 0,
+   "passo": 2.2,
+   "mezza": 0.11,
+   "passo_corto": 2.3,
+   "mezza_corta": 0.08,
+   "alta": 0.18,
+   "tratto": 5
+  },
+  "rompe_trave": 0.9,
+  "rompe_arcareccio": 0.8,
+  "cede": 1.8,
+  "storce": 0.7,
+  "macerie": 0.6,
+  "macerie_sparse": 1.0,
+  "nero": 0.86,
+  "scoperto": "#6B5849",
+  "storte": 0.35,
+  "macerie_misura": 0.7,
+  "suolo": 0.08,
+  "cadono": true
+ },
+ "fila": {
+  "quanti": 3,
+  "passo": 25.5,
+  "storto": 1.2,
+  "sfasa": 1.0,
+  "seme": 4
+ },
+ "spigoli": 35,
+ "involucri_lontano": [
+  {
+   "x": [
+    -5.6,
+    9
+   ],
+   "y": [
+    -9.4,
+    3.6
+   ],
+   "triangoli": 60
+  },
+  {
+   "x": [
+    -11.5,
+    -5.4
+   ],
+   "y": [
+    -9.4,
+    -1.7
+   ],
+   "triangoli": 44
+  },
+  {
+   "x": [
+    -11.5,
+    -5.6
+   ],
+   "y": [
+    -1.7,
+    3.6
+   ],
+   "z": [
+    0,
+    3
+   ],
+   "triangoli": 30
+  },
+  {
+   "x": [
+    -11.5,
+    -1.2
+   ],
+   "y": [
+    3.7,
+    12
+   ],
+   "z": [
+    0,
+    3
+   ],
+   "triangoli": 36
+  },
+  {
+   "x": [
+    3.4,
+    12
+   ],
+   "y": [
+    3.7,
+    12
+   ],
+   "z": [
+    0,
+    3
+   ],
+   "triangoli": 36
+  },
+  {
+   "x": [
+    9.05,
+    12
+   ],
+   "y": [
+    -9.4,
+    3.6
+   ],
+   "z": [
+    0,
+    3
+   ],
+   "triangoli": 30
+  }
+ ],
+ "lontano_cuoci": [
+  1.0,
+  16
+ ]
+}

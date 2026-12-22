@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Sandbag Fortress Set» (16/11/2026) e «World War II Ammo Crate» (1/12/2026), creato con Meshy, file del Mac di Davide; originali fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): sei piazzole e trenta pile di casse messe insieme, riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

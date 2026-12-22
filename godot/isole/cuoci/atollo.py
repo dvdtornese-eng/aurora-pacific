@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-from rumore import Campo, liscio
+from rumore import Campo, fondale_byte, liscio
 
 QUI = pathlib.Path(__file__).resolve().parent
 GIOCO = QUI.parent.parent
@@ -326,11 +326,7 @@ class Atollo:
         terra = h > 0.12
         mare = (ndimage.distance_transform_edt(~terra) - ndimage.distance_transform_edt(terra)).astype(np.float32) * passo
         dist = np.where(terra, mare, np.minimum(np.maximum(-d, 0.0), np.maximum(mare, 0.0)))
-        a_passi = lambda v, k: np.round(v * k) / k
-        fine = np.where(h > -6.0, a_passi(h, 25), a_passi(h, 4))          # al largo bastano passi di 25 cm
-        rgba = np.stack([(fine - QUOTA_MIN) / (QUOTA_MAX - QUOTA_MIN), a_passi(np.clip(0.5 + dist / 1024.0, 0, 1), 1024),
-                         a_passi(cor, 48), np.zeros_like(cor)], -1)
-        scrivi(self.dati / "fondale.bin", rgba.astype("<f2"))
+        scrivi(self.dati / "fondale.bin", fondale_byte(h, dist, cor, passo))
 
     def _piante(self, suoli):
         """A gruppi per specie e cella: [specie, cella x, cella z, quante] (int32), poi x, y, z, scala, caso (float32)."""

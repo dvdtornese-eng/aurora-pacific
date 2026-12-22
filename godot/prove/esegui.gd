@@ -115,7 +115,11 @@ func _esegui(via: String) -> void:
 		Sessione.chiudi()
 		p.radice.queue_free()
 		Mondo.metti_origine(Vector3.ZERO)      # chi vola la sposta: la prova dopo troverebbe il mare a chilometri dalla camera
-		await get_tree().process_frame
+		# una prova di cinquanta secondi lascia un fotogramma di cinquanta secondi: i timer della prova dopo scadrebbero tutti insieme
+		for i: int in 10:
+			await get_tree().process_frame
+			if i > 0 and get_process_delta_time() < 0.25:
+				break
 		for e: String in _ascolto.trovati:
 			p.errori.append("errore di Godot: " + e)
 		if p.controlli == 0:

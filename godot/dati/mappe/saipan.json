@@ -1,0 +1,498 @@
+{
+ "id": "saipan",
+ "nome": "Saipan e Tinian, giugno 1944",
+ "tipo": "alta",
+ "rettangolo": [
+  -27648.0,
+  -23040.0,
+  49152.0,
+  49152.0
+ ],
+ "passo": 24.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 500.0,
+ "file": "saipan.bin",
+ "origine": {
+  "lat": 15.119,
+  "lon": 145.729
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS e, al largo, ETOPO1 della NOAA, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "aslito",
+   "tipo": "corallo",
+   "centro": [
+    0.0,
+    0.0
+   ],
+   "direzione": [
+    0.92718,
+    -0.37461
+   ],
+   "lunghezza": 1100.0,
+   "larghezza": 90.0,
+   "quota": 65.0
+  },
+  {
+   "nome": "aslito_2",
+   "tipo": "corallo",
+   "centro": [
+    -640.0,
+    480.0
+   ],
+   "direzione": [
+    0.70711,
+    -0.70711
+   ],
+   "lunghezza": 640.0,
+   "larghezza": 60.0,
+   "quota": 65.0
+  },
+  {
+   "nome": "charan_kanoa",
+   "tipo": "terra",
+   "centro": [
+    -2330.0,
+    -4800.0
+   ],
+   "direzione": [
+    0.45399,
+    -0.89101
+   ],
+   "lunghezza": 1180.0,
+   "larghezza": 43.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "marpi",
+   "tipo": "terra",
+   "centro": [
+    9300.0,
+    -17850.0
+   ],
+   "direzione": [
+    0.78801,
+    0.61566
+   ],
+   "lunghezza": 1174.0,
+   "larghezza": 55.0,
+   "quota": 50.0
+  },
+  {
+   "nome": "ushi_1",
+   "tipo": "corallo",
+   "centro": [
+    -9900.0,
+    4420.0
+   ],
+   "direzione": [
+    0.98481,
+    -0.17365
+   ],
+   "lunghezza": 1448.0,
+   "larghezza": 100.0,
+   "quota": 32.0
+  },
+  {
+   "nome": "ushi_3",
+   "tipo": "corallo",
+   "centro": [
+    -9850.0,
+    5250.0
+   ],
+   "direzione": [
+    0.98481,
+    -0.17365
+   ],
+   "lunghezza": 1430.0,
+   "larghezza": 75.0,
+   "quota": 34.0
+  },
+  {
+   "nome": "gurguan",
+   "tipo": "corallo",
+   "centro": [
+    -12900.0,
+    13460.0
+   ],
+   "direzione": [
+    0.98163,
+    -0.19081
+   ],
+   "lunghezza": 1540.0,
+   "larghezza": 90.0,
+   "quota": 75.0
+  },
+  {
+   "nome": "idroscalo",
+   "tipo": "cemento",
+   "centro": [
+    -330.0,
+    -11130.0
+   ],
+   "direzione": [
+    0.99619,
+    0.08716
+   ],
+   "lunghezza": 300.0,
+   "larghezza": 70.0,
+   "quota": 2.5
+  }
+ ],
+ "punti": {
+  "aslito": [
+   0.0,
+   65.0,
+   0.0
+  ],
+  "charan_kanoa": [
+   -2330.0,
+   3.0,
+   -4800.0
+  ],
+  "marpi": [
+   9300.0,
+   50.0,
+   -17850.0
+  ],
+  "ushi": [
+   -9900.0,
+   32.0,
+   4420.0
+  ],
+  "ushi_3": [
+   -9850.0,
+   34.0,
+   5250.0
+  ],
+  "gurguan": [
+   -12900.0,
+   75.0,
+   13460.0
+  ],
+  "tapotchau": [
+   1400.0,
+   402.6,
+   -7600.0
+  ],
+  "garapan": [
+   -950.0,
+   13.9,
+   -9250.0
+  ],
+  "paese_charan_kanoa": [
+   -2950.0,
+   2.6,
+   -3050.0
+  ],
+  "zuccherificio": [
+   -2650.0,
+   6.6,
+   -2850.0
+  ],
+  "tanapag": [
+   2450.0,
+   7.0,
+   -12900.0
+  ],
+  "nafutan": [
+   2150.0,
+   84.5,
+   1900.0
+  ],
+  "magicienne": [
+   3300.0,
+   0.0,
+   -3000.0
+  ],
+  "kagman": [
+   5400.0,
+   79.5,
+   -4600.0
+  ],
+  "agingan": [
+   -3850.0,
+   13.8,
+   -150.0
+  ],
+  "tinian_paese": [
+   -11900.0,
+   8.0,
+   16350.0
+  ],
+  "monte_lasso": [
+   -10800.0,
+   64.7,
+   7300.0
+  ],
+  "rada_garapan": [
+   -4600.0,
+   0.0,
+   -9300.0
+  ],
+  "rada_tanapag": [
+   -900.0,
+   0.0,
+   -12600.0
+  ],
+  "rada_tinian": [
+   -12900.0,
+   0.0,
+   17600.0
+  ],
+  "spiagge_sbarco": [
+   -6200.0,
+   0.0,
+   -3600.0
+  ],
+  "mare_est": [
+   12000.0,
+   0.0,
+   0.0
+  ]
+ },
+ "strade": {
+  "costa_ovest": [
+   [
+    -3600,
+    -350
+   ],
+   [
+    -3450,
+    -1800
+   ],
+   [
+    -2950,
+    -3000
+   ],
+   [
+    -2700,
+    -4100
+   ],
+   [
+    -1900,
+    -5500
+   ],
+   [
+    -1550,
+    -6700
+   ],
+   [
+    -1300,
+    -8600
+   ],
+   [
+    -1000,
+    -10500
+   ],
+   [
+    500,
+    -11600
+   ],
+   [
+    2100,
+    -12800
+   ],
+   [
+    3700,
+    -13900
+   ],
+   [
+    5000,
+    -14600
+   ],
+   [
+    6200,
+    -15900
+   ],
+   [
+    7600,
+    -17300
+   ],
+   [
+    9000,
+    -18200
+   ]
+  ],
+  "aslito": [
+   [
+    -3450,
+    -1200
+   ],
+   [
+    -2300,
+    -650
+   ],
+   [
+    -1100,
+    200
+   ],
+   [
+    -500,
+    330
+   ],
+   [
+    700,
+    -180
+   ],
+   [
+    1500,
+    -900
+   ],
+   [
+    1500,
+    -2700
+   ],
+   [
+    2100,
+    -5000
+   ],
+   [
+    3300,
+    -6400
+   ],
+   [
+    4500,
+    -9000
+   ],
+   [
+    5200,
+    -10500
+   ],
+   [
+    5900,
+    -11600
+   ]
+  ],
+  "nafutan": [
+   [
+    700,
+    -180
+   ],
+   [
+    1800,
+    300
+   ],
+   [
+    2200,
+    1500
+   ]
+  ],
+  "garapan_monti": [
+   [
+    -1200,
+    -9300
+   ],
+   [
+    -200,
+    -8600
+   ],
+   [
+    300,
+    -7000
+   ],
+   [
+    1200,
+    -5400
+   ],
+   [
+    2100,
+    -5000
+   ]
+  ],
+  "broadway": [
+   [
+    -11900,
+    16300
+   ],
+   [
+    -10900,
+    15200
+   ],
+   [
+    -10400,
+    13000
+   ],
+   [
+    -10100,
+    10000
+   ],
+   [
+    -9900,
+    7600
+   ],
+   [
+    -9700,
+    5900
+   ],
+   [
+    -9600,
+    4900
+   ]
+  ],
+  "tinian_ovest": [
+   [
+    -12100,
+    16200
+   ],
+   [
+    -13000,
+    13900
+   ],
+   [
+    -13600,
+    11500
+   ],
+   [
+    -13300,
+    9000
+   ],
+   [
+    -12700,
+    7000
+   ],
+   [
+    -11300,
+    5600
+   ]
+  ],
+  "tinian_traverse": [
+   [
+    -13900,
+    11200
+   ],
+   [
+    -10200,
+    11300
+   ],
+   [
+    -8300,
+    11600
+   ]
+  ],
+  "tinian_nord": [
+   [
+    -12700,
+    7000
+   ],
+   [
+    -9900,
+    7600
+   ],
+   [
+    -8300,
+    6900
+   ]
+  ]
+ },
+ "da_verificare": [
+  "posto e verso esatti delle piste giapponesi (Aslito e Gurguan sull'asse degli aeroporti di oggi)",
+  "la quarta pista di Tinian, incompiuta, non c'è",
+  "linea della scogliera, profondità della laguna, canale del porto",
+  "strade, zuccherificio e confini dei campi"
+ ]
+}

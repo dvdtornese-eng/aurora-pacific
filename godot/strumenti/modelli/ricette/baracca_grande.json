@@ -5,7 +5,7 @@
  "versione": 1,
  "dal": "1941-08-01",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Mensa e cucina dei Marines a Eastern Island; va bene come baracca lunga di legno in ogni base della Marina del 1941. Rovina: bruciata e crollata il 4 giugno 1942.",
  "origine": {
   "avanti": "-y",
@@ -139,16 +139,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Frontier Supply Depot», fatto con Meshy sull'account di Davide, il 20/10/2026 (data nel nome del file); originale di circa 230.000 triangoli, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
+   "origine": "«Frontier Supply Depot», dalla Community di Meshy (https://www.meshy.ai/posts/01a22200-8a82-7207-bbc2-9a34cd90bc16, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), file del Mac di Davide del 20/10/2026 (data nel nome del file); originale di circa 230.000 triangoli, fuori dal repository",
+   "autore": "rg6166328 (Community di Meshy)",
+   "licenza": "cc0",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): tenuto il solo edificio con la tettoia (via carro, barili, casse, bandiera, scritta); tratti di muro e tetto ripetuti per allungarlo senza stirarlo; muri sporchi sostituiti con copie del muro posteriore; riduzione, tinte, copia da lontano. La rovina è lo stesso modello tagliato e abbattuto."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale di Meshy; tinte, tavole, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "autore": "rg6166328 (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [

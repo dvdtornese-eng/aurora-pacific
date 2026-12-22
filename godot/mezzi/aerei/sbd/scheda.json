@@ -23,7 +23,7 @@
  "scena": "res://mezzi/aerei/sbd/sbd.tscn",
  "dal": "1941-03-01",
  "al": "1944-12-31",
- "licenza": "meshy",
+ "licenza": "cc0",
  "tettuccio": "opaco",
  "uso": "giocatore e gregari: bombardiere in picchiata della Marina, Marshall, Mar dei Coralli e Midway",
  "lontano_da": 380,

@@ -19,7 +19,7 @@ static func punto(vista: Viewport) -> float:
 static func margini() -> Vector4:
 	if sicura_finta.x >= 0.0:
 		return sicura_finta
-	return Schermo.margini((Engine.get_main_loop() as SceneTree).root) / maxf(1.0, DisplayServer.screen_get_scale())
+	return Schermo.margini((Engine.get_main_loop() as SceneTree).root) / TemaUI.pixel_per_punto()
 
 
 ## il rettangolo in cui si possono mettere scritte e pulsanti, in unità dell'interfaccia

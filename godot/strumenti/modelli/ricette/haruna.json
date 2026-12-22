@@ -5,7 +5,7 @@
  "versione": 1,
  "dal": "1941-12-07",
  "al": "1945-07-28",
- "licenza": "meshy",
+ "licenza": "cc0",
  "uso": "Scorta delle portaerei giapponesi a Midway (op3-m3); va bene per tutte le quattro della classe Kongo.",
  "origine": {
   "avanti": "-x",
@@ -181,16 +181,16 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Grey Dreadnought at Sea», fatto con Meshy sull'account di Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
+   "origine": "«Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure vere della Haruna, quattro torri staccate con un taglio e rese mobili, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
   },
   {
    "file": "*.webp",
    "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0"
   }
  ],
  "da_rifare": [

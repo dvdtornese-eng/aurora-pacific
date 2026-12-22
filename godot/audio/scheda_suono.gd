@@ -7,6 +7,7 @@ var flussi: Array[AudioStream] = []
 var bus: StringName = &"Effetti"
 var db: float = 0.0
 var db_var: float = 0.0
+var tono: float = 1.0       ## altezza di partenza
 var tono_var: float = 0.0
 var unit: float = 60.0      ## m: distanza di riferimento
 var max_m: float = 5000.0   ## m: oltre non si sente
@@ -22,6 +23,7 @@ static func da(nome: StringName, d: Dictionary, cartella: String, errori: Packed
 	s.bus = StringName(d.get("bus", "Effetti"))
 	s.db = d.get("db", 0.0)
 	s.db_var = d.get("db_var", 0.0)
+	s.tono = d.get("tono", 1.0)
 	s.tono_var = d.get("tono_var", 0.0)
 	s.unit = d.get("unit", 60.0)
 	s.max_m = d.get("max", 5000.0)
