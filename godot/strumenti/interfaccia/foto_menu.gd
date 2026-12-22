@@ -76,7 +76,17 @@ func _prepara(caso: String) -> void:
 			var s: SchedaImpostazioni = _menu.sopra as SchedaImpostazioni
 			if caso.contains("_"):
 				s.apri_scheda(StringName(caso.get_slice("_", 1)))
-		"campagna", "volo", "pilota":
+		"campagna":   # campagna_8 = aperta sull'operazione 8, campagna_8-g1 = su quella missione
+			_menu.apri_voce(&"campagna")
+			await _attendi(2)
+			var c: SchermoCampagna = _menu.sopra as SchermoCampagna
+			if caso.contains("_"):
+				var quale: String = caso.get_slice("_", 1)
+				c.apri_operazione(int(quale))
+				if quale.contains("-"):
+					c.mostra(StringName("op" + quale))
+				c.impagina(true)
+		"volo", "pilota":
 			_menu.apri_voce(StringName(caso))
 
 

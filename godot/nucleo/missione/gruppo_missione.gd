@@ -109,6 +109,7 @@ func assegna(nuovo: Dictionary, passo: int) -> void:
 	if sq != null:
 		sq.stato = Squadriglia.Stato.CROCIERA
 		sq.ha_meta = false
+		sq.quota_minima = 30.0
 		for i: int in sq.membri.size():
 			libera(i, 0)
 

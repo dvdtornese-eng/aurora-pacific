@@ -1,6 +1,6 @@
 # Dalle frasi di personaggi/voci/battute.json alla voce (.ogg) e ai tempi della bocca (.json). Gira solo qui, mai nel gioco.
 # Di solito lo chiama missioni.py, che sa quali battute mancano.
-#   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ...]
+#   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ... | en/chiave ...]
 #   python -I voci.py --csv lingue/voci.csv      scrive i sottotitoli nel formato delle traduzioni, senza toccare le voci
 # Serve: pip install kokoro-onnx soundfile numpy (per il giapponese anche misaki fugashi jaconv mojimoji unidic-lite), e ffmpeg. Licenze e indirizzi in LEGGIMI.md.
 import argparse, csv, json, pathlib, re, subprocess, sys, tempfile
@@ -13,6 +13,9 @@ ATTESA = 1.3      # s di silenzio dove il testo ha « ... » fra due frasi
 BORDO = 0.05      # s di silenzio lasciati attorno alla frase
 PASSO = 0.02      # s fra due misure del volume
 AL_SECONDO = 2.7  # parole al secondo in radio: è il passo con cui la prova a secco della campagna conta i tempi
+# quanto pesano: il gioco si scarica nel browser. La radio taglia comunque gli acuti sopra i 3 kHz: a 16 kHz pesa un terzo in meno e ascolta.py
+# capisce le stesse parole (82%); a 24 kHz con -q:a 1 pesava lo stesso e ne capiva il 70%
+RADIO, VOLTO = ['-ar', '16000', '-q:a', '2'], ['-q:a', '4']
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
 DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima'},
@@ -90,10 +93,11 @@ def recita(frase, voce, lingua, d):
     return np.concatenate(parti), sr
 
 
-for chiave, d in battute.items():
-    if a.chiavi and chiave not in a.chiavi:
-        continue
-    for lingua, voce in d['voci'].items():
+for chiave, battuta in battute.items():
+    for lingua, voce in battuta['voci'].items():
+        if a.chiavi and chiave not in a.chiavi and f'{lingua}/{chiave}' not in a.chiavi:
+            continue
+        d = battuta | (battuta.get('in_giapponese', {}) if lingua == 'ja' else {})
         pezzi, inizi, n = [], [], 0
         for i, f in enumerate(d['frasi']):
             s, sr = recita(f, voce, lingua, d)
@@ -119,14 +123,14 @@ for chiave, d in battute.items():
             if 'tipo' not in d:   # radio e voce fuori campo: non si vede nessuna bocca
                 r = subprocess.run([a.rhubarb, '-q', '-f', 'json', *come, t / 'voce.wav'], check=True, capture_output=True, text=True)
                 bocca = [[c['start'], c['end'], c['value']] for c in json.loads(r.stdout)['mouthCues']]
-            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', '-c:a', 'libvorbis', '-q:a', '4', '-map_metadata', '-1', '-fflags', '+bitexact',
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', *(RADIO if d.get('tipo') == 'radio' else VOLTO), '-c:a', 'libvorbis', '-map_metadata', '-1', '-fflags', '+bitexact',
                             VOCI / lingua / f'{chiave}.ogg'], check=True)
             w, sr = sf.read(t / 'voce.wav', dtype='float32')
         p = int(sr * PASSO)
         vol = np.sqrt((w[:len(w) // p * p].reshape(-1, p) ** 2).mean(1)); vol /= vol.max()
         uscita = {'chiave': chiave, 'lingua': lingua, 'durata': round(len(w) / sr, 3), 'frasi': inizi, 'testo': [f[lingua] for f in d['frasi']],
                   'bocca': bocca, **({'suoni': [suoni(f[lingua], lingua) for f in d['frasi']]} if lingua == 'ja' else {}),
-                  'recita': {k: d[k] for k in ('voci', 'sforzo', 'velocita', 'volume', 'tono') if k in d},   # se cambia, missioni.py la fa rifare
+                  'recita': {'voci': {lingua: voce}} | {k: d[k] for k in ('sforzo', 'velocita', 'volume', 'tono') if k in d},   # se cambia, missioni.py la fa rifare
                   'passo_volume': PASSO, 'volume': [round(float(v), 2) for v in vol]}
         (MOVIMENTI / lingua / f'{chiave}.json').write_text(json.dumps(uscita, separators=(',', ':')) + '\n')
         print(chiave, lingua, uscita['durata'], 's', len(uscita['bocca']), 'forme', inizi, flush=True)

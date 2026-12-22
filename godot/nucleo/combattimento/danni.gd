@@ -361,7 +361,8 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 			# i serbatoi autosigillanti si richiudono piano
 			if sagoma.autosigillanti:
 				perdite[i] = maxf(0.0, perdite[i] - 0.0004 * dt)
-	carburante = maxf(minf(carburante, 0.2) if minimo > 0.0 else 0.0, carburante - scia * dt)     # chi è protetto dalla storia non resta a secco
+	# chi è protetto dalla storia perde carburante ma non resta a secco: se no cade lo stesso, un minuto dopo
+	carburante = maxf(minf(carburante, 0.15) if minimo > 0.0 else 0.0, carburante - scia * dt)
 	perdita = clampf(scia / 0.012, 0.0, 1.0) if carburante > 0.0 else 0.0
 
 	if fuoco > 0.0:

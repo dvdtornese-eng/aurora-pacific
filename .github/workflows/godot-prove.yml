@@ -1,10 +1,14 @@
-# Prove del progetto Godot a ogni modifica, su qualunque ramo. NON pubblica niente e non ha chiavi: il gioco online lo pubblica
+# Prove del progetto Godot a ogni modifica di main (dai rami si lancia a mano: ogni thread esegue già prova.sh prima di consegnare, e
+# con venti rami la coda di GitHub fermava per mezz'ora il caricamento sul sito). NON pubblica niente e non ha chiavi: il gioco online lo pubblica
 # solo pubblica.yml. Le build per ogni piattaforma stanno in godot-piattaforme.yml.
 name: Prove Godot
 
 on:
   push:
+    branches: [main]
     paths: ['godot/**', 'godot-prove/banco/**', '.github/workflows/godot-prove.yml']
+  schedule:
+    - cron: '17 2 * * *'   # le foto con la scheda da computer e da telefono: una volta per notte, su main
   workflow_dispatch:
 
 concurrency:
@@ -89,7 +93,75 @@ jobs:
           path: godot-prove/uscite/
           retention-days: 7
 
-  foto:
+  # La webapp viene prima di tutto (Davide, 22/12): il gioco esportato per il browser, poi aperto e toccato come da un giocatore
+  pacco:
+    name: Esporta per il browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-linux-modelli-web-1
+      - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot web_nothreads_release.zip
+      - uses: actions/cache@v5
+        with:
+          path: godot-prove/.lavoro/gioco-web/.godot
+          key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: importati-gioco-web-
+      - run: node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto gioco --per web --puro true --rilascio true --missione op3-m1 --impacchetta false
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/gioco-web-app-op3-m1/
+          retention-days: 3
+
+  web:
+    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }}
+    needs: pacco
+    runs-on: ${{ matrix.motore == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { motore: webkit, schermo: iphone-lato }     # il motore di Safari
+          - { motore: webkit, schermo: ipad-lato }
+          - { motore: chromium, schermo: 'iphone,mac' }
+          - { motore: safari, schermo: iphone }          # il Safari vero, in un iPhone e in un iPad simulati e su un Mac
+          - { motore: safari, schermo: ipad }
+          - { motore: safari, schermo: mac }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v6
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/gioco-web-app-op3-m1
+      - name: Browser
+        run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
+      - name: Menu, tocco su «Vola», briefing, volo
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1
+      - name: Foto nel diario
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: browser-${{ matrix.motore }}-${{ strategy.job-index }}
+          path: godot-prove/uscite/
+          retention-days: 7
+
+  foto:   # in pausa a ogni push dal 22/12 (prima la webapp, e la coda era piena): di notte su main, o a mano
+    if: github.event_name != 'push'
     name: Foto ${{ matrix.progetto }} ${{ matrix.schermo }}
     runs-on: ubuntu-26.04   # Mesa 26: con la 25 della 24.04 l'aereo usciva senza le sue texture
     timeout-minutes: 30

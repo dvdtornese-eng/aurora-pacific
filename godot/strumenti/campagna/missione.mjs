@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -109,7 +109,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
     else if (g.sul_ponte) {
-      const { nave, posto } = g.sul_ponte, quanti = g.quanti ?? 1;
+      const { nave, posto, lato = 0 } = g.sul_ponte, quanti = g.quanti ?? 1;
+      if (!(Math.abs(lato) <= 6)) no(dove, 'sul ponte ci si sposta di lato al massimo di 6 metri');
       if (m.formato < 6) no(dove, '«sul_ponte» c\'è dal formato 6');
       if (!TIPI.portaerei(nave)) no(dove, `«${nave}» non è una portaerei di questa missione`);
       else if (navi.get(nave).parte !== g.parte) no(dove, 'parte da una portaerei dell\'altra parte');
@@ -125,6 +126,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
     // gli ordini del giocatore: li ascoltano i caccia dalla sua parte. Chi fa strada o recita una scena non può lasciarla
     const ascolta = g.ruolo === 'caccia' && g.parte === m.giocatore.parte, azioni = m.inneschi.flatMap(i => i.allora).filter(a => a.gruppo === id);
     if (g.obbedisce !== undefined && (g.obbedisce !== false || !ascolta)) no(dove, '«obbedisce» è falso oppure non c\'è, e si scrive solo sui caccia amici');
+    // un nemico che nessuno ha ancora riconosciuto: prima o poi qualcuno lo deve fare
+    if (g.visto_come !== undefined && (!['amico', 'niente'].includes(g.visto_come) || g.parte === m.giocatore.parte)) no(dove, '«visto_come» è amico o niente, e si scrive solo sui nemici');
+    if (g.visto_come && m.formato < VERSIONE['op7-m3']) no(dove, `«visto_come» c'è dal formato ${VERSIONE['op7-m3']}, la missione dichiara il ${m.formato}`);
+    if (!!g.visto_come !== azioni.some(a => a.tipo === 'riconosci')) no(dove, '«visto_come» e l\'azione «riconosci» vanno insieme');
     if (ascolta && g.obbedisce !== false && (['rotta', 'guida', 'pattuglia'].includes(g.compito?.tipo) || azioni.some(a => a.tipo === 'abbatti' || ['fuggi', 'rientra', 'guida'].includes(a.compito?.tipo)))) no(dove, 'fa strada o recita una scena: serve «obbedisce»: falso');
   }
   for (const n of navi.values()) {

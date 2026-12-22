@@ -52,7 +52,7 @@ func _init() -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.leggero()
 	_prepara(POSTI_TELEFONO if telefono else POSTI_PC, TRATTI_TELEFONO if telefono else TRATTI_PC)
 
 

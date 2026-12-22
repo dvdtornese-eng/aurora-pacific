@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: i pensieri li dicono gli inneschi, così si sentono anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op2-g2",
+ "comandi_fermi": true,
+ "vero": "Il ricognitore che torna indietro e fa strada; gli aerosiluranti in formazione stretta con il siluro sotto; gli Zero accanto.",
+ "inventato": "Il pilota, il numero di aerei e quanto lontano dalla flotta il ricognitore li accompagna.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-10, 2.5, -15], "a": [-8, 2, -11.5], "guarda": [1, 0, 3], "fov": [42, 38], "vicino": 0.2, "mano": 0.25, "in_piedi": {"da": [-8, 3.5, -20], "a": [-6.5, 3, -16], "guarda": [0.5, 0, 3], "fov": [56, 52]}, "nota": "Il ricognitore, da solo davanti a tutti; dietro, sfocati, gli altri. Suono: un motore solo, vento."},
+  {"dura": 3.2, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [9, -3.5, -13], "a": [7.5, -3, -9.5], "guarda": [0, -0.4, 1], "fov": [44, 40], "vicino": 0.2, "mano": 0.25, "in_piedi": {"da": [7, -4, -18], "a": [6, -3.4, -14], "guarda": [0, -0.4, 1], "fov": [56, 52]}, "nota": "Da sotto un aerosilurante: il siluro lungo appeso alla pancia. Suono: motori pesanti, all'unisono."},
+  {"dura": 2.8, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [-60, 22, 95], "a": [-46, 18, 80], "guarda": [10, 0, -60], "fov": [48, 46], "mano": 0.2, "in_piedi": {"da": [-40, 30, 120], "a": [-32, 26, 102], "guarda": [6, 0, -60], "fov": [60, 58]}, "nota": "Tutta la formazione da dietro e dall'alto: sei aerosiluranti, i caccia ai lati, il ricognitore in testa. Suono: molti motori lontani."},
+  {"dura": 2.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-3.6, 2.0, -5.2], "a": [-3.2, 1.8, -4.5], "guarda": [0, 0.7, 0.4], "fov": [36, 32], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-2.4, 2.0, -5.6], "a": [-2.0, 1.8, -4.8], "guarda": [0, 0.7, 0.4], "fov": [48, 44]}, "nota": "Chi vola, da vicino, dietro il tettuccio: guarda verso gli aerosiluranti. Suono: il motore attutito e il respiro."},
+  {"dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.4, 3.0, 11.5], "guarda": [0, -1.5, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.2, 4.2, 16], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dalla coda del giocatore la camera si ferma dove comincia il gioco: i siluranti davanti a sinistra. Suono: una nota tenuta, bassa."}
+ ]
+}

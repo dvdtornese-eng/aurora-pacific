@@ -1,0 +1,208 @@
+extends Prova
+## I pacchetti del browser: a nessuna missione del menu deve mancare un file, e la rete che cade non deve perdere la partita scelta.
+
+
+## la pagina del browser, finta: i pacchetti arrivano un po' alla volta, uno la prima volta non arriva
+class PaginaFinta:
+	extends RefCounted
+	var chiesti: Array[String] = []
+	var difettoso: String = ""
+	var _a_che_punto: Dictionary[String, float] = {}
+	var _via: String = ""
+
+	func _init(nomi: Array[StringName], via: String) -> void:
+		_via = via
+		for n: StringName in nomi:
+			_a_che_punto[String(n)] = 0.0
+
+	func pacchetti() -> String:
+		var t: Dictionary = {}
+		for n: String in _a_che_punto:
+			t[n] = {"scaricare": 1000, "disco": 2000}
+		return JSON.stringify(t)
+
+	func chiediPacchetto(nome: String) -> void:
+		chiesti.append(nome)
+
+	func statoPacchetto(nome: String) -> float:
+		if nome == difettoso:
+			difettoso = ""
+			return -1.0
+		_a_che_punto[nome] += 0.4
+		return 2.0 if _a_che_punto[nome] > 1.0 else _a_che_punto[nome]
+
+	func viaPacchetto(_nome: String) -> String:
+		return _via
+
+
+func prova_la_regola() -> void:
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f.glb"), &"aerei-f4f", "un aereo")
+	uguale(Taglio.di("mezzi/navi/akagi/akagi_colore.webp"), &"navi-akagi", "una nave, senza res://")
+	uguale(Taglio.di("res://mezzi/navi/akagi/scheda.json"), Taglio.PARTENZA, "le schede servono sempre")
+	uguale(Taglio.di("res://mezzi/materiali/vernice.gdshader"), Taglio.PARTENZA, "i materiali sono di tutti")
+	uguale(Taglio.di("res://effetti/rottami/maglie/a6m_telefono.res"), &"aerei-a6m", "i rottami viaggiano col loro aereo")
+	uguale(Taglio.di("res://dati/mappe/midway.bin"), &"mappa-midway", "le quote")
+	uguale(Taglio.di("res://dati/mappe/midway.json"), Taglio.PARTENZA, "che la mappa c'è lo si sa subito")
+	uguale(Taglio.di("res://isole/dati/midway/normali_largo.webp"), &"mappa-midway", "le immagini dell'isola con le sue quote")
+	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
+	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
+	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), Taglio.MAI, "il volto pieno anche")
+	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_leggero_normali.webp"), Taglio.PARTENZA, "quello leggero serve")
+	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.PARTENZA, "le voci di tutte le missioni")
+	for id: StringName in Taglio.IN_CASA:
+		verifica(id in CatalogoHangar.aerei(), "%s sta nella partenza e l'hangar lo sa mostrare" % id)
+		uguale(Taglio.di("res://mezzi/aerei/%s/%s.glb" % [id, id]), Taglio.PARTENZA, "%s sta nella partenza" % id)
+
+
+## ciò che la partenza e i pacchetti di ogni missione caricano, dipendenze comprese, deve stare lì dentro
+func prova_a_nessuna_missione_manca_un_file() -> void:
+	var profilo: ProfiloGrafico = load("res://profili/mobile.tres")
+	var partenza: PackedStringArray = []
+	for est: String in [".tscn", ".gdshader", ".tres"]:
+		partenza.append_array(Preparazione.file_del_gioco(est))
+	_dentro(partenza.duplicate(), [Taglio.PARTENZA], "partenza", true)
+	for id: StringName in AmbienteMissione.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		var suoi: Array[StringName] = Pacchetti.della_missione(m)
+		suoi.append(Taglio.PARTENZA)
+		_dentro(Scorta.elenco(m, profilo), suoi, String(id), false)
+		verifica(StringName("voci-%s" % id) in suoi, "%s: chiede le sue voci" % id)
+		# e nella partita vera: chi compare in volo ha il suo modello lì dentro
+		var prima: Dictionary = SchedaMezzo.ripieghi
+		var p: Partita = Preparazione.partita_di(m)
+		SchedaMezzo.ripieghi = m.get("ripiego_modelli", {})
+		for x: Mezzo in Preparazione.mezzi_da_preparare(p):
+			var s: SchedaMezzo = Preparazione._scheda_di(x)
+			verifica(s == null or Taglio.di(s.scena) in suoi, "%s: in volo c'è «%s», ma il suo pacchetto non lo chiede nessuno" % [id, x.tipo])
+		SchedaMezzo.ripieghi = prima
+		var mappa: String = AmbienteMissione.mappa(m)
+		verifica(mappa == "" or StringName("mappa-" + mappa) in suoi, "%s: chiede la mappa %s" % [id, mappa])
+
+
+## `solo_suoi`: si parte solo dai file di quei pacchetti (nell'elenco ci sono anche quelli degli altri)
+func _dentro(vie: PackedStringArray, pacchetti: Array[StringName], chi: String, solo_suoi: bool) -> void:
+	var visti: Dictionary[String, bool] = {}
+	var coda: Array[String] = []
+	for v: String in vie:
+		if not solo_suoi or Taglio.di(v) in pacchetti:
+			coda.append(v)
+	var fuori: PackedStringArray = []
+	while not coda.is_empty():
+		var v: String = coda.pop_back()
+		if visti.has(v):
+			continue
+		visti[v] = true
+		if not Taglio.di(v) in pacchetti:
+			fuori.append(v)
+			continue
+		for d: String in ResourceLoader.get_dependencies(v):
+			var dove: String = d.get_slice("::", 2) if d.contains("::") else d
+			if dove.begins_with("res://") and not dove.begins_with("res://.godot/"):
+				coda.append(dove)
+	verifica(fuori.is_empty(), "%s: file che starebbero in un pacchetto non chiesto: %s" % [chi, ", ".join(fuori.slice(0, 5))])
+
+
+func prova_dove_il_gioco_e_intero_non_si_aspetta() -> void:
+	Pacchetti.usa(null)
+	var servono: Array[StringName] = Pacchetti.della_missione(Campagna.missione(&"op3-m1"))
+	verifica(servono.size() > 3, "la missione usa diversi pacchetti: %s" % ", ".join(servono))
+	verifica(Pacchetti.mancano(servono).is_empty(), "ma qui non ne manca nessuno")
+	verifica(await Pacchetti.prendi(servono), "e non c'è niente da prendere")
+
+
+func prova_la_rete_cade_e_si_riprova() -> void:
+	var via: String = "user://prova_pacchetto.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto.txt", "eccomi".to_utf8_buffer())
+	p.flush()
+	var nomi: Array[StringName] = [&"aerei-finto", &"mappa-finta"]
+	var pagina: PaginaFinta = PaginaFinta.new(nomi, via)
+	pagina.difettoso = "mappa-finta"
+	Pacchetti.usa(pagina)
+	uguale(Pacchetti.mancano(nomi + ([&"navi-mai-vista"] as Array[StringName])), nomi, "mancano quelli che la pagina ha")
+	uguale(Pacchetti.peso(nomi), 2000, "quanto c'è da scaricare")
+	var parti: Array[float] = []
+	verifica(not await Pacchetti.prendi(nomi, func(x: float) -> void: parti.append(x)), "uno non arriva: lo dice")
+	verifica(await Pacchetti.prendi(nomi, func(x: float) -> void: parti.append(x)), "la seconda volta arrivano")
+	vicino(parti[-1], 1.0, 0.001, "la barra finisce piena")
+	verifica(Pacchetti.mancano(nomi).is_empty(), "e non mancano più")
+	uguale(FileAccess.get_file_as_string("res://prova_pacchetto_finto.txt"), "eccomi", "ciò che c'era dentro si legge")
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
+
+
+## la schermata di scaricamento: cade la rete, si riprova, arriva; oppure si rinuncia
+func prova_la_schermata_di_scaricamento() -> void:
+	var via: String = "user://prova_pacchetto2.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto2.txt", "due".to_utf8_buffer())
+	p.flush()
+	var nomi: Array[StringName] = [&"mappa-finta"]
+	var punto_di_prima: float = KitMenu.punto_finto
+	KitMenu.punto_finto = 1.0
+	for misura: Vector2i in [Vector2i(390, 844), Vector2i(844, 390), Vector2i(820, 1180), Vector2i(1180, 820), Vector2i(1440, 900)]:
+		for riprova: bool in [true, false]:
+			var pagina: PaginaFinta = PaginaFinta.new(nomi, via)
+			pagina.difettoso = "mappa-finta"
+			Pacchetti.usa(pagina)
+			var vista: SubViewport = SubViewport.new()
+			vista.size = misura
+			radice.add_child(vista)
+			var s: Scarico = Scarico.new("L'ultima portaerei del Mar dei Coralli")
+			vista.add_child(s)
+			var esito: Array[bool] = []
+			var gira: Callable = func() -> void: esito.append(await s.porta(nomi))
+			gira.call()
+			await fotogrammi(2)
+			verifica(s.riprova.visible and s.indietro.visible and not s.barra.visible, "la rete è caduta: si può riprovare o tornare")
+			verifica(not s.riprova.get_rect().intersects(s.indietro.get_rect()), "%s: i due pulsanti non si toccano" % misura)
+			verifica(Rect2(Vector2.ZERO, misura).encloses(s.riprova.get_rect().merge(s.indietro.get_rect())), "%s: stanno nello schermo" % misura)
+			verifica(minf(s.riprova.size.y, s.indietro.size.y) >= 44.0, "%s: si toccano col dito" % misura)
+			(s.riprova if riprova else s.indietro).pressed.emit()
+			var fine: int = Time.get_ticks_msec() + 4000
+			while esito.is_empty() and Time.get_ticks_msec() < fine:
+				await fotogrammi(1)
+			uguale(esito, [riprova] as Array[bool], "%s: come è finita" % ("riprova" if riprova else "torna al menu"))
+			vista.queue_free()
+	KitMenu.punto_finto = punto_di_prima
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
+
+
+## l'hangar mostra anche gli aerei ancora da scaricare: li fa arrivare quando li si sceglie, e se la linea cade torna quello di prima
+func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
+	var via: String = "user://prova_pacchetto3.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto3.txt", "tre".to_utf8_buffer())
+	p.flush()
+	var pagina: PaginaFinta = PaginaFinta.new([&"aerei-a6m", &"aerei-tbf"] as Array[StringName], via)
+	Pacchetti.usa(pagina)
+	var vista: SubViewport = SubViewport.new()
+	vista.size = Vector2i(844, 390)
+	vista.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	radice.add_child(vista)
+	var h: HangarScena = (load("res://interfaccia/hangar/hangar.tscn") as PackedScene).instantiate() as HangarScena
+	vista.add_child(h)
+	h.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+	h.elenco = [&"f6f", &"a6m", &"tbf"]
+	var parti: Array[float] = []
+	h.in_arrivo.connect(func(_id: StringName, x: float) -> void: parti.append(x))
+	h.mostra(&"a6m")
+	uguale(h.id_aereo(), &"f6f", "si apre sull'aereo che c'è già")
+	for difettoso: String in ["aerei-a6m", ""]:
+		pagina.difettoso = difettoso
+		parti.clear()
+		h.cambia(1)
+		var fine: int = Time.get_ticks_msec() + 6000
+		while (h.fase != 0 or parti.is_empty()) and Time.get_ticks_msec() < fine:
+			h.avanza(0.1)
+			await fotogrammi(1)
+		uguale(h.id_aereo(), &"f6f" if difettoso != "" else &"a6m", "linea caduta: rientra quello di prima" if difettoso != "" else "arrivato: è lui")
+		verifica(not parti.is_empty() and is_equal_approx(parti[-1], -1.0 if difettoso != "" else 1.0), "e l'hangar lo dice (%s)" % [parti])
+	verifica(not "aerei-tbf" in pagina.chiesti, "gli altri non si scaricano da soli")
+	vista.queue_free()
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)

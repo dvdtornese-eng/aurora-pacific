@@ -5,6 +5,7 @@
 // permette la pubblicazione (il repository è pubblico, scelta di Davide del 22/12); un file pesa troppo o contiene una chiave.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fuoriTetto } from './pacchetti/rilievi.mjs';
 
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const RAD = path.resolve(arg('--radice') || path.join(import.meta.dirname, '..'));
@@ -53,6 +54,11 @@ const autoload = [...(leggi('project.godot').match(/\[autoload\]([\s\S]*?)(\n\[|
 for (const [, n] of autoload) if (classi.has(n)) doppie.push(`${n}: è sia un autoload sia la classe di ${classi.get(n)}`);
 controlla('ogni class_name è unica e non copre un autoload', doppie);
 
+// su una copia appena scaricata (GitHub) l'elenco delle classi non c'è: uno strumento lanciato con «godot -s» che le chiama per nome lì
+// non si compila. Deve prenderle per percorso, con preload
+const nomiClassi = new RegExp(`\\b(${[...classi.keys()].join('|')})\\b(?=\\.|\\s*=|\\])`);
+controlla('gli strumenti dei pacchetti, lanciati da soli, prendono le classi per percorso', cerca(gd.filter(f => f.startsWith('strumenti/pacchetti/') && /^extends SceneTree/m.test(leggi(f))), nomiClassi));
+
 const nucleo = gd.filter(f => f.startsWith('nucleo/'));
 controlla('nucleo: solo numeri deterministici (Numeri, Caso), mai la matematica del sistema', cerca(nucleo,
   /(?<![\w.])(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|log|pow|randf|randi|randf_range|randi_range|randfn|randomize|smoothstep|ease)\s*\(|\*\*|\b(Time|OS|Engine|Input)\.|\.(rotated|slerp|slerpni|angle_to|signed_angle_to|looking_at|get_euler|shuffle|pick_random)\(|\bQuaternion\.from_euler|\bBasis\.from_euler/));
@@ -97,6 +103,9 @@ controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json
 // circa cinque volte la memoria video. Modelli e mondo: compress/mode 2 (VRAM); le normali anche normal_map=1.
 const importa = file.filter(f => /\.(png|jpe?g|webp|tga)\.import$/i.test(f) && /^(mezzi|personaggi|isole|oceano|cielo|nuvole|effetti)\//.test(f) && /importer="texture"/.test(leggi(f)));
 controlla('texture del mondo e dei modelli compresse per la scheda grafica (compress/mode=2)', importa.filter(f => !/^compress\/mode=2$/m.test(leggi(f)) && !senzaCompressione.some(re => re.test(f.replace(/\.import$/, '')))));
+
+// (22/12) nel browser e sul telefono il rilievo di un aereo pesava il doppio del suo colore: ogni .import ha il suo tetto
+controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strumenti/pacchetti/rilievi.mjs --scrivi)', fuoriTetto(RAD).map(([f, t]) => `${path.relative(RAD, f)}: tetto ${t}`));
 
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));

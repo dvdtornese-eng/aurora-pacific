@@ -1,0 +1,7 @@
+{ "passi": [
+  { "finche": "prima_bomba", "alt": "che_vedi", "fai": "bombe", "su": "okinoshima" },
+  { "dopo": "prima_bomba", "finche": "che_vedi", "fai": "vai", "dove": "a_sud", "quota": 350 },
+  { "dopo": "che_vedi", "finche": "visto", "alt": "non_risponde", "fai": "vai", "dove": [7600, -17900], "quota": 350 },
+  { "finche": "muti", "alt": "colpita", "fai": "mitraglia", "su": "kikuzuki" },
+  { "fai": "vai", "dove": "largo", "quota": 500 }
+] }

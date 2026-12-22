@@ -10,7 +10,8 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
                cade il baricentro nel modello raddrizzato e in scala, prima dello spostamento)
   togli        elenco di solidi {nome, punti} da cancellare (fili d'antenna, pezzi rotti)
   elica        z del taglio dietro al mozzo, raggio, centro («taglio» = raggio del cilindro che la stacca, se no il 10% in più; «da_x» = non più vicino di così alla mezzeria). "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
-  superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita. asse "x" (ali, piani di coda) o "y"
+  superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita («schegge» 1.2: si controlla solo fin lì che non resti
+               niente, quando dietro l'ala c'è davvero qualcosa, come le mitragliatrici laterali del G4M). asse "x" (ali, piani di coda) o "y"
                (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx.
                "gemello": true = il pezzo di sinistra è a parte, col suo perno: «Timone» a destra, «Timone_2» a sinistra (due derive)
                "freno": {"colore", "quota" (y dell'ala)} divide il flap a metà spessore: «Flap_*» sotto, «Freno_*» sopra (freni in picchiata)
@@ -182,25 +183,25 @@ def cerniera(bvh, tratto, asse, lato):
         return solido([scatola, naso])
 
     CERNIERE.append((pt['a'].copy(), pt['b'].copy(), n, max(raggi)))
-    DIETRO.append((pt['a'].copy(), pt['b'].copy(), pt['a_dietro'].copy(), pt['b_dietro'].copy(), n, tratto.get('mezza_altezza', 0.4)))
+    DIETRO.append((pt['a'].copy(), pt['b'].copy(), pt['a_dietro'].copy(), pt['b_dietro'].copy(), n, tratto.get('mezza_altezza', 0.4), tratto.get('schegge', 2)))
     return pt['a'], pt['b'], forma
 
 
 CERNIERE = []           # (a, b, verso della pelle, raggio) di ogni tratto, nello spazio dell'aereo
-DIETRO = []             # (a, b, a_dietro, b_dietro, verso della pelle, mezza altezza)
+DIETRO = []             # (a, b, a_dietro, b_dietro, verso della pelle, mezza altezza, fin dove si cercano schegge in parti della corda del pezzo)
 
 
 def niente_dietro(corpo):
     """dietro una superficie mobile non deve restare niente del corpo: se «a_dietro» o «b_dietro» cadono prima del bordo dell'ala, lì resta
     una scheggia sospesa in aria (è successo all'alettone dell'SBD)"""
     n = len(corpo.data.vertices); co = np.empty(n * 3, np.float32); corpo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-    for a, b, ad, bd, su, alto in DIETRO:
+    for a, b, ad, bd, su, alto, fin in DIETRO:
         a, b, ad, bd, su = (np.array(x) for x in (a, b, ad, bd, su))
         l = b - a; m = 0.05 / np.linalg.norm(l)
         u = ((co - a) @ np.linalg.pinv(np.stack([l, (ad - a + bd - b) / 2])))[:, 0]    # quanto avanti lungo la cerniera: i fianchi del taglio vanno da a ad a_dietro
         h = a + u[:, None] * l; d = ad + u[:, None] * (bd - ad) - h
         w = ((co - h) * d).sum(1) / np.maximum((d * d).sum(1), 1e-9)
-        k = (u > m) & (u < 1 - m) & (w > .4) & (w < 2) & (np.abs((co - h) @ su) < alto)
+        k = (u > m) & (u < 1 - m) & (w > .4) & (w < fin) & (np.abs((co - h) @ su) < alto)
         if k.any():
             q = co[k][:, [0, 2, 1]] * (1, 1, -1)
             raise SystemExit(f'restano {k.sum()} punti del corpo dietro la cerniera, da {q.min(0).round(2)} a {q.max(0).round(2)}: allungare a_dietro e b_dietro')
@@ -356,6 +357,27 @@ def fondi(a, b):
     bm = bmesh.new(); bm.from_mesh(a.data); bm.from_mesh(b.data); bm.to_mesh(a.data); bm.free()
 
 
+def niente_resti(corpo, c, largo, y, lato):
+    """la punta di una pala svergolata può stare dietro al piano del taglio: resterebbe ferma in aria davanti all'ala (visto sul G4M)"""
+    bm = bmesh.new(); bm.from_mesh(corpo.data); bm.verts.index_update()
+    visti = np.zeros(len(bm.verts), bool); isole = []
+    for v in bm.verts:
+        if visti[v.index]:
+            continue
+        isola = [v]; visti[v.index] = True
+        for w in isola:
+            for e in w.link_edges:
+                u = e.other_vert(w)
+                if not visti[u.index]:
+                    visti[u.index] = True; isola.append(u)
+        isole.append(isola)
+    isole.sort(key=len, reverse=True)
+    via = [v for i in isole[1:] if all(math.hypot(v.co.x - c.x, v.co.z - c.z) < largo * 1.15 and y - .8 < v.co.y < y + .3 for v in i) for v in i]
+    if via:
+        bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(corpo.data); dico(f'resti di pala tolti, lato {lato:+d}: {len(via)} vertici')
+    bm.free()
+
+
 def allunga_pale(o, c, mozzo, vero):
     """porta la punta delle pale al raggio vero; l'ogiva, dentro `mozzo`, non si tocca"""
     n = len(o.data.vertices); co = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
@@ -509,6 +531,20 @@ def portello(ys, q, vx, vy, m, spesso=0.012):
 
 
 # ------------------------------------------------------------------------------------------------ vetro
+def monta(corpo, cabina):
+    """la cabina presa da un altro aereo entra nel vuoto del tettuccio, col suo materiale: la livrea non la tocca"""
+    if chiudi_buchi(cabina, 0.3):                                             # dove due pezzi si toccano su uno spigolo ne resta un triangolo lungo e stretto
+        raise SystemExit('la cabina non è un solido chiuso')
+    suo = cabina.data.materials[0]; MATERIALI.append(suo); corpo.data.materials.append(suo)
+    i = len(corpo.data.materials) - 1
+    cabina.data.materials.clear()
+    for m in corpo.data.materials:
+        cabina.data.materials.append(m)
+    cabina.data.polygons.foreach_set('material_index', np.full(len(cabina.data.polygons), i, np.int32))
+    cabina.data.uv_layers[0].name = corpo.data.uv_layers.active.name
+    opera(corpo, cabina, 'UNION'); dico(f'cabina montata: {len(cabina.data.polygons)} facce'); butta(cabina)
+
+
 def fai_vetro(corpo, r):
     """la superficie tesa sul telaio del tettuccio, un centimetro più dentro: dove il telaio è aperto si vede il vetro"""
     n = len(corpo.data.vertices); co = np.empty(n * 3, np.float64); corpo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
@@ -910,14 +946,17 @@ def main():
     r = json.loads(Path(a.ricetta).read_text()); niente_listelli(r['superfici']); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
-    corpo = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
+    maglie = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    pezzi = {o.name: o for o in maglie if o.name in ('Vetro', 'Cabina')}      # rifinisci.py li tiene a parte quando apre un tettuccio
+    corpo = next(o for o in maglie if o.name not in pezzi)
     # posa: muso a +y (Blender), scala vera, fusoliera in piano, zero nel baricentro
     og = r['origine']; verso = {'-x': (-1, 0, 0), '+x': (1, 0, 0), '-y': (0, -1, 0), '+y': (0, 1, 0)}[og['muso']]
     giro = Vector(verso).rotation_difference(Vector((0, 1, 0))).to_matrix().to_4x4() if og['muso'] != '-y' else Matrix.Rotation(math.pi, 4, 'Z')
-    corpo.data.transform(giro @ corpo.matrix_world); corpo.matrix_world = Matrix.Identity(4)
-    corpo.parent = None
+    for o in (corpo, *pezzi.values()):
+        o.data.transform(giro @ o.matrix_world); o.parent = None; o.matrix_world = Matrix.Identity(4)
     xs = [v.co.x for v in corpo.data.vertices]; scala = og['apertura'] / (max(xs) - min(xs)); mezzo = (max(xs) + min(xs)) / 2 * scala
-    corpo.data.transform(Matrix.Translation(-B(og['centro'])) @ Matrix.Rotation(-math.radians(og.get('beccheggio', 0)), 4, 'X') @ Matrix.Translation((-mezzo, 0, 0)) @ Matrix.Scale(scala, 4))
+    for o in (corpo, *pezzi.values()):
+        o.data.transform(Matrix.Translation(-B(og['centro'])) @ Matrix.Rotation(-math.radians(og.get('beccheggio', 0)), 4, 'X') @ Matrix.Translation((-mezzo, 0, 0)) @ Matrix.Scale(scala, 4))
     corpo.name = 'Corpo'; materiali_origine(corpo, r['colori'])
     if 'stazioni' in r:
         forma.stazioni(corpo, r['stazioni'])
@@ -935,6 +974,8 @@ def main():
         guarda_livrea(corpo, livree, a, fuori / f'{nome}-livrea.blend'); return
     if a.fino == 'posa':
         bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=str(fuori / f'{nome}-posa.blend')); return
+    if 'Cabina' in pezzi:
+        monta(corpo, pezzi['Cabina'])
     for t in r.get('togli', []):
         if 'isole' in t:
             togli_isole(corpo, t['isole'])
@@ -954,6 +995,7 @@ def main():
         fuori_giri = max(math.hypot(v.co.x - c.x, v.co.z - c.z) for v in parti[nome_elica][0].data.vertices)
         if fuori_giri > largo * .99 or min(v.co.x * lato for v in parti[nome_elica][0].data.vertices) < da_x + .002:      # nel P-38 il cilindro mordeva i fianchi del muso, che sta in mezzo alle due eliche
             raise SystemExit(f'{nome_elica}: il taglio (raggio {largo:.2f} m) porta via anche un pezzo di fusoliera, stringerlo con «taglio» o «da_x»')
+        niente_resti(corpo, c, largo, y, lato)
         if 'raggio_vero' in e:
             allunga_pale(parti[nome_elica][0], c, e['mozzo'], e['raggio_vero'])
     parti.update(fai_carrello(corpo, r.get('carrello', {})))
@@ -963,7 +1005,7 @@ def main():
             interno_freni(r['livrea'], s['freno'], s['tratti'])
     parti.update(fai_superfici(corpo, r['superfici']))
     niente_dietro(corpo)
-    vetro = fai_vetro(corpo, r['vetro']) if 'vetro' in r else None
+    vetro = pezzi.get('Vetro') or (fai_vetro(corpo, r['vetro']) if 'vetro' in r else None)
     for o in [corpo] + [o for o, _ in parti.values()]:
         togli_briciole(o, 0.04 if o.name.startswith('Elica') else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
     if a.fino == 'tagli':
@@ -1006,7 +1048,7 @@ def main():
     vm = bpy.data.materials.new('vetro')
     finali = list(bassi.values())
     if vetro:
-        vetro.data.materials.append(vm); finali.append(vetro)
+        vetro.data.materials.clear(); vetro.data.materials.append(vm); finali.append(vetro)
     anima_carrello(bassi, r.get('carrello', {}))
     esporta(fuori / f'{nome}.glb', finali, animazioni=bool(r.get('carrello')))
     esporta(fuori / f'{nome}_lontano.glb', [lontano])

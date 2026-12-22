@@ -51,8 +51,8 @@ func aggiungi_corona(g: GrigliaQuote, m: ShaderMaterial, affiora: Array) -> void
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_k = VICINANZA.get(p.nome, 1.8)
-	var telefono: bool = p.renderer == &"mobile"
+	_k = VICINANZA.get(p.come(), 1.8)
+	var telefono: bool = p.leggero()
 	for s: Strato in _strati:
 		var corona: bool = not s.occupati.is_empty()
 		s.celle = 16 if corona else (24 if telefono else 32)
@@ -80,6 +80,12 @@ func aggiorna(occhio: Vector3) -> void:
 	for chiave: Vector4i in volute:
 		if not _usate.has(chiave):
 			_usate[chiave] = _piastrella(chiave)
+	# da alta quota lo shader alza la terra lontana insieme al mare: il riquadro che decide se disegnarla la segue
+	for chiave: Vector4i in _usate:
+		var m: MeshInstance3D = _usate[chiave]
+		var r: AABB = MagliaMare.riquadro_alzato(-40.0, 20.0, Vector2(m.position.x, m.position.z), m.scale.x, occhio)
+		if not r.is_equal_approx(m.custom_aabb):
+			m.custom_aabb = r
 
 
 ## quante piastrelle e quanti triangoli ci sono adesso (serve alla prova)

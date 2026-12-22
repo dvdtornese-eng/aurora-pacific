@@ -4,8 +4,8 @@ extends Resource
 ## Si prepara con strumenti/personaggi (voci.py, poi cuoci_battute.gd); il testo dei sottotitoli sta nelle traduzioni.
 
 const CARTELLA: String = "res://personaggi/voci"
-## Ognuno parla la sua lingua, come nel 1942: ogni battuta è recitata una volta sola, in una di queste. Chi gioca legge i sottotitoli
-## nella sua (scelta di Davide, 22/12/2026).
+## Ognuno parla la sua lingua, come nel 1942, e chi gioca legge i sottotitoli nella sua (scelta di Davide, 22/12/2026). Le battute di
+## una missione sono recitate una volta sola; quelle che valgono in ogni missione (gregari, avvisi) in tutte e due, e decide per chi si vola.
 const LINGUE: Array[String] = ["en", "ja"]
 
 @export var chiave: StringName = &""
@@ -29,18 +29,25 @@ const LINGUE: Array[String] = ["en", "ja"]
 static var finta_muta: String = ""
 
 
-## in che lingua è recitata; "" se non è ancora registrata
-static func lingua_di(quale: StringName) -> String:
+## la lingua di chi vola per quella squadra
+static func lingua_della_parte(squadra: int) -> String:
+	return "ja" if squadra == Mezzo.GIAPPONE else "en"
+
+
+## in che lingua si sente: quella chiesta se c'è, se no l'unica in cui è recitata; "" se non è ancora registrata
+static func lingua_di(quale: StringName, meglio: String = "") -> String:
 	if finta_muta != "" and String(quale).begins_with(finta_muta):
 		return ""
+	if meglio != "" and ResourceLoader.exists("%s/%s/%s.res" % [CARTELLA, meglio, quale]):
+		return meglio
 	for l: String in LINGUE:
 		if ResourceLoader.exists("%s/%s/%s.res" % [CARTELLA, l, quale]):
 			return l
 	return ""
 
 
-static func carica(quale: StringName) -> Battuta:
-	var l: String = lingua_di(quale)
+static func carica(quale: StringName, meglio: String = "") -> Battuta:
+	var l: String = lingua_di(quale, meglio)
 	if l == "":
 		push_error("battuta sconosciuta: %s" % quale)
 		return null

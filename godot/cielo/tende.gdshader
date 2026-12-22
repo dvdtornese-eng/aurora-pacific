@@ -48,6 +48,6 @@ void fragment() {
 	float a = massa * (0.80 + 0.50 * fili * (0.5 + scende)) * bordo * va;
 	vec4 aria = aria_verso(vmondo, CAMERA_POSITION_WORLD);
 	vec3 c = cielo_colore(normalize(vec3(vmondo.x - CAMERA_POSITION_WORLD.x, 120.0, vmondo.z - CAMERA_POSITION_WORLD.z))) * 0.30;
-	ALBEDO = mix(c, aria.rgb, aria.a * 0.45) * (0.92 + 0.16 * fili * scende);
+	ALBEDO = al_motore(mix(c, aria.rgb, aria.a * 0.45) * (0.92 + 0.16 * fili * scende));
 	ALPHA = clamp(a * 0.88, 0.0, 0.85);
 }
