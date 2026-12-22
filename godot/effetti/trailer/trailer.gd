@@ -1,13 +1,16 @@
 class_name Trailer
 extends Node3D
-## Il trailer da 15 secondi: una scena sola che monta una ripresa dopo l'altra come dice trailer.json, tutta col motore e coi modelli del
+## Il video di presentazione: una scena sola che monta una ripresa dopo l'altra come dice trailer.json, tutta col motore e coi modelli del
 ## gioco. A passi fissi, sempre con le stesse immagini: si filma con Movie Maker (strumenti/effetti/trailer.sh) o si guarda dal vivo.
 ## Opzioni (dopo `--`):
 ##   --profilo=high            --riprese=1,4        solo quelle
-##   --fotogrammi=CARTELLA     salva ogni fotogramma (f0000.jpg, contati sul trailer intero); quelli che ci sono già non si rifanno
+##   --fotogrammi=CARTELLA     salva ogni fotogramma (f00000.jpg, contati sul trailer intero); quelli che ci sono già non si rifanno
 ##   --ritaglio=1280x720       si disegna un quadro più grande e se ne tiene il centro: ai bordi le nuvole appena entrate hanno la grana
 ##   --istanti=0.5,4.2         niente filmato: una foto a quei secondi del trailer, in --foto=CARTELLA
 ##   --ogni=0.1                una foto ogni tot secondi di ogni ripresa scelta
+##   --mappa=rabaul            solo le riprese girate lì. Un giro ha una mappa sola: senza, vale quella della prima ripresa scelta
+##   --mappe                   niente immagini: scrive le mappe che servono, una per riga (per trailer.sh)
+##   --fps=120                 fotogrammi al secondo che si salvano (60 se non si dice): fusi a gruppi danno il mosso vero di una cinepresa
 ##   --dati=FILE.json          un altro copione
 ##   --racconta                niente immagini: scrive dove sta ogni aereo nel quadro, quanto è inclinato e quanto tira (--in-piedi)
 ##   --suoni=FILE.json         niente immagini: scrive dove e quando suona ogni motore, raffica e scoppio (per trailer_audio.py)
@@ -18,6 +21,7 @@ signal finito
 
 const PEZZI: Array[StringName] = [&"cielo", &"isole", &"oceano", &"nuvole"]
 const FPS: int = 60
+const FINITO: int = 30                     ## al secondo nel video che si consegna: `--fps` è un suo multiplo
 const DT: float = 1.0 / FPS
 const RISCALDO: int = 14                  ## disegni non registrati a ogni stacco: nuvole e antialias hanno già la loro storia
 
@@ -49,9 +53,11 @@ class Riscaldo:
 
 
 var film: Dictionary = {}
+var fps: int = FPS
 var ripresa: RipresaFilm
 var _opzioni: Dictionary[String, String] = {}
 var _profilo: ProfiloGrafico
+var _mappa: String = ""
 var _pezzi: Dictionary[StringName, Node] = {}
 var _effetti: Effetti
 var _viste: Dictionary[int, VistaMezzo] = {}
@@ -71,16 +77,26 @@ func _ready() -> void:
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		_opzioni[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	film = RipresaFilm.leggi(_opzioni.get("dati", RipresaFilm.DATI))
+	fps = _opzioni.get("fps", str(FPS)).to_int()
+	if _opzioni.has("mappe"):
+		var viste: Dictionary[String, bool] = {}
+		for n: int in _scelte():
+			viste[RipresaFilm.mappa_di(film, n)] = true
+		for m: String in viste:
+			print("MAPPA ", m)
+		get_tree().quit()
+		return
 	if _opzioni.has("racconta"):
 		for n: int in _scelte():
 			print(RipresaFilm.new(film, n, _opzioni.has("in-piedi")).racconta(9.0 / 16.0 if _opzioni.has("in-piedi") else 16.0 / 9.0))
 		get_tree().quit()
 		return
 	if _opzioni.has("suoni"):
-		var tutto: Dictionary = {"musica": film["musica"], "durata": film["riprese"][-1]["a"], "riprese": _scelte().map(func(n: int) -> Dictionary: return RipresaFilm.new(film, n, _opzioni.has("in-piedi")).suoni())}
+		var tutto: Dictionary = {"fps": fps, "musica": film["musica"], "durata": film["riprese"][-1]["a"], "riprese": _scelte().map(func(n: int) -> Dictionary: return RipresaFilm.new(film, n, _opzioni.has("in-piedi")).suoni())}
 		FileAccess.open(_opzioni["suoni"], FileAccess.WRITE).store_string(JSON.stringify(tutto))
 		get_tree().quit()
 		return
+	_mappa = _opzioni.get("mappa", RipresaFilm.mappa_di(film, _scelte()[0]))
 	_profilo = load("res://profili/%s.tres" % _opzioni["profilo"]) as ProfiloGrafico if _opzioni.has("profilo") else Impostazioni.profilo_grafico()
 	if _opzioni.has("ritaglio"):
 		_quadro = Vector2i(_opzioni["ritaglio"].get_slice("x", 0).to_int(), _opzioni["ritaglio"].get_slice("x", 1).to_int())
@@ -114,14 +130,15 @@ func _scelte() -> Array[int]:
 	var scelte: Array[int] = []
 	for n: int in range(1, (film["riprese"] as Array).size() + 1):
 		if not _opzioni.has("riprese") or str(n) in _opzioni["riprese"].split(","):
-			scelte.append(n)
+			if _mappa.is_empty() or RipresaFilm.mappa_di(film, n) == _mappa:
+				scelte.append(n)
 	return scelte
 
 
 func _monta(nome: StringName) -> Node:
 	var n: Node = (load("res://%s/%s.tscn" % [nome, nome]) as PackedScene).instantiate()
 	if nome == &"isole":
-		n.call(&"imposta_mappa", film["mappa"])
+		n.call(&"imposta_mappa", _mappa)
 	add_child(n)
 	_pezzi[nome] = n
 	if n.has_method(&"imposta_profilo"):
@@ -135,10 +152,10 @@ func _gira(scelte: Array[int]) -> void:
 	for n: int in scelte:
 		var q: Dictionary = film["riprese"][n - 1]
 		# i fotogrammi si contano sul trailer intero: riprese filmate una per una si riattaccano senza buchi né doppioni
-		var primo: int = roundi(float(q["da"]) * FPS)
+		var primo: int = _stacco(q["da"])
 		var pronta: bool = false
-		for i: int in range(primo, roundi(float(q["a"]) * FPS)):
-			var via: String = "%s/f%04d.jpg" % [_opzioni.get("fotogrammi", ""), i]
+		for i: int in range(primo, _stacco(q["a"])):
+			var via: String = "%s/f%05d.jpg" % [_opzioni.get("fotogrammi", ""), i]
 			if _opzioni.has("fotogrammi") and FileAccess.file_exists(via):
 				pronta = false                       # si disegna solo ciò che manca: dopo un salto si rimonta la ripresa e la si scalda da capo
 				continue
@@ -147,16 +164,21 @@ func _gira(scelte: Array[int]) -> void:
 				# il primo disegno dopo uno stacco si butta: le nuvole non hanno ancora la loro storia ed escono piene di grana
 				for volta: int in 2:
 					_prepara(n)
-					_avanza(float(i) * DT - float(q["da"]))
+					_avanza(float(i) / fps - float(q["da"]))
 					if volta == 0:
 						await RenderingServer.frame_post_draw
 						await get_tree().process_frame
 				pronta = true
 				print("RIPRESA %d «%s» dal fotogramma %d" % [n, ripresa.nome, i])
-			_avanza(float(i) * DT - float(q["da"]))
+			_avanza(float(i) / fps - float(q["da"]))
 			if _opzioni.has("fotogrammi"):
 				await RenderingServer.frame_post_draw
 				_salva(via, 0.96)
+
+
+## il fotogramma in cui si stacca, sulla griglia dei 30 al secondo del video finito: chi li fonde a gruppi non mescola mai due riprese
+func _stacco(s: float) -> int:
+	return roundi(s * FINITO) * (fps / FINITO)
 
 
 func _fotografa(scelte: Array[int]) -> void:
@@ -228,6 +250,13 @@ func _prepara(n: int) -> void:
 		_vesti(VistaNave.new(), m, s.posa(-VoloFilm.PRIMA))
 		if _pezzi.has(&"oceano"):
 			_pezzi[&"oceano"].call(&"aggiungi_scafo", _viste[s.id], m.lunga(), m.larga(), s.nodi, false, rad_to_deg(s.virata))
+	for o: RipresaFilm.Caduta in ripresa.cadute.values():
+		var m := Ordigno.new()
+		m.id = o.id
+		m.tipo = o.tipo
+		m.squadra = o.squadra
+		_vesti(VistaOrdigno.new(), m, o.posa(o.da))
+		_viste[o.id].visible = false
 	_da_fare = ripresa.eventi.duplicate()
 	_passo = 0
 	_t = -VoloFilm.PRIMA
@@ -291,6 +320,14 @@ func _muovi(dt: float) -> void:
 			p.bersaglio = m.pos + Mondo.direzione_sole() * 2000.0 if x.guarda is String else ripresa.attori[int(x.guarda)].pos(_t)
 		v.passo_fatto()
 		v.disegna(1.0, dt)
+	for o: RipresaFilm.Caduta in ripresa.cadute.values():
+		var v: VistaMezzo = _viste[o.id]
+		v.visible = _t >= o.da and _t < o.fino + 0.05
+		v.mezzo.pos = o.pos(minf(_t, o.fino))
+		v.mezzo.assetto = o.posa(minf(_t, o.fino)).basis.get_rotation_quaternion()
+		v.mezzo.vel = o.vel(minf(_t, o.fino))
+		v.passo_fatto()
+		v.disegna(1.0, dt)
 	for s: RipresaFilm.Scafo in ripresa.scafi.values():
 		var n: Nave = _viste[s.id].mezzo as Nave
 		var qui: Vector3 = s.pos(_t)
@@ -316,7 +353,9 @@ func _fai(e: Dictionary) -> void:
 	ev.nome = StringName(e.get("nome", ""))
 	ev.forza = e.get("forza", 1.0)
 	ev.verso = VoloFilm.punto(_lista(e.get("verso", [0.0, 1.0, 0.0])))
-	if v != null:
+	if e.has("vel"):
+		ev.vel = VoloFilm.punto(_lista(e["vel"]))
+	if v != null and not e.has("pos"):
 		# «locale» è un punto del modello che si vede; gli eventi parlano in metri dalla sagoma dei conti
 		ev.pos = pos - v.mezzo.assetto * SulModello.scarto(v)
 		ev.vel = v.mezzo.vel

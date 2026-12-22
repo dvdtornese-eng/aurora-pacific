@@ -24,10 +24,12 @@ def main() -> None:
     d = Path(sys.argv[1])
     s = json.loads((d / "suoni.json").read_text())
     guai, salti, misura, prima, mancano = [], [], None, None, 0
-    stacchi = {round(r["da"] * 60): r["nome"] for r in s["riprese"]}
+    fps = int(s.get("fps", 60))
+    quanti = round(s["durata"] * 30) * (fps // 30)
+    stacchi = {round(r["da"] * 30) * (fps // 30): r["nome"] for r in s["riprese"]}      # la griglia di trailer.gd, `_stacco`
     diverso: dict[int, float] = {}
-    for i in range(round(s["durata"] * 60)):
-        via = d / f"fotogrammi/f{i:04d}.jpg"
+    for i in range(quanti):
+        via = d / f"fotogrammi/f{i:05d}.jpg"
         if not via.exists():
             mancano += 1
             prima = None
@@ -36,8 +38,8 @@ def main() -> None:
         misura = misura or im.size
         if im.size != misura:
             guai.append(f"{i} è {im.size}, gli altri {misura}")
-        if i in stacchi and via.with_name(f"f{i + 1:04d}.jpg").exists():
-            uno, due = grana(im), grana(Image.open(via.with_name(f"f{i + 1:04d}.jpg")))
+        if i in stacchi and via.with_name(f"f{i + 1:05d}.jpg").exists():
+            uno, due = grana(im), grana(Image.open(via.with_name(f"f{i + 1:05d}.jpg")))
             print(f"stacco {i} «{stacchi[i]}»: grana {uno:.2f}, poi {due:.2f}")
             if uno > due * GRANA:
                 guai.append(f"{i} ha la grana: il primo dopo lo stacco")
@@ -53,7 +55,7 @@ def main() -> None:
         vicini = [diverso[j] for j in range(i - 8, i + 9) if j in diverso and j != i]
         if vicini and v > statistics.median(vicini) * 1.8 + 0.4:
             salti.append(i)
-    print(f"FOTOGRAMMI: {round(s['durata'] * 60)} guardati, salti da vedere a occhio: {salti or 'nessuno'}")
+    print(f"FOTOGRAMMI: {quanti} guardati, salti da vedere a occhio: {salti or 'nessuno'}")
     if mancano:
         guai.append(f"ne mancano {mancano}")
     if guai:
