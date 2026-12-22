@@ -2,7 +2,7 @@ class_name SchermataDebriefing
 extends SchermataPalco
 ## Il debriefing, in quest'ordine: esito, stelle che entrano una a una, tre numeri, la frase del capo (e ciò che la carriera
 ## ha dato). Il resto — tutto il commento, i punti voce per voce — sta nel foglio che apre DETTAGLI.
-## RIPROVA, PROSSIMA (solo se si è vinto) e MENU.
+## RIPROVA, PROSSIMA (solo se si è vinto) e MENU. Un volo libero (Modi) non ha una prossima: RIVOLA ne prepara un altro.
 ## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e
 ##   resoconto() -> Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
 ##                            "colpi_a_segno", "sganciate", "a_bersaglio", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi",
@@ -10,6 +10,7 @@ extends SchermataPalco
 ## Le condizioni delle stelle le giudica il motore, che conosce la missione: qui si mostrano e basta.
 
 const RITARDO_STELLE: float = 0.45
+const ATTESA_VIDEO: float = 1.5
 const FRONTE: float = 0.225  ## in piedi: da questa altezza in giù comincia il casco (di quanto è alto lo schermo)
 
 var rapporto: Dictionary = {}      ## ciò che ha detto Archivio.fine_missione
@@ -19,6 +20,7 @@ var tasto_avanti: Button = KitMenu.pulsante("via")
 var tasto_menu: Button = KitMenu.pulsante("targa")
 var tasto_dettagli: Button = KitMenu.pulsante("targa")
 var tasto_chiudi: Button = KitMenu.pulsante("targa")
+var tasto_video: Button = KitMenu.pulsante("targa")   ## la giocata migliore da condividere: c'è solo nel browser, se la pagina l'ha registrata
 var foglio: PanelContainer = PanelContainer.new()   ## i dettagli, sopra tutto
 var righe_stelle: Array[Control] = []
 
@@ -28,6 +30,8 @@ var _abbattuto: bool = false
 var _secondi: float = 0.0
 var _resoconto: Dictionary = {}
 var _prossima: StringName = &""
+var _libero: bool = false                 ## un volo libero (Modi): niente missione dopo, si rifà
+var _ondate: int = -1                     ## sopravvivenza: quante ne ha vinte; -1 = non è quel volo
 var _cima: VBoxContainer = VBoxContainer.new()     # esito e stelle
 var _colonna: VBoxContainer = VBoxContainer.new()  # di lato: cima e cartoncino
 var _titolo: Label = KitMenu.etichetta()
@@ -51,7 +55,11 @@ func _costruisci() -> void:
 	_sotto.name = "Sotto"
 	tasto_dettagli.name = "Dettagli"
 	tasto_dettagli.pressed.connect(mostra_dettagli)
+	tasto_video.name = "Video"
+	tasto_video.visible = false
+	tasto_video.pressed.connect(func() -> void: PaginaWeb.condividi_video("aurora-pacific-" + id_missione()))
 	_testa.add_child(tasto_dettagli)
+	_testa.add_child(tasto_video)
 	_testa.add_child(_tacche)
 	_testa.add_child(tasto_salta)
 	_angolo.name = "Angolo"
@@ -88,7 +96,8 @@ func imposta_esito(p: Partita) -> void:
 	_abbattuto = p.giocatore != null and not p.giocatore.vivo
 	_secondi = p.secondi()
 	var id: String = id_missione()
-	var dati: Dictionary = {"missione": id, "vinta": vinta, "finito": not _abbandono, "secondi": _secondi, "partita": p,
+	_libero = Modi.ha(StringName(id))
+	var dati: Dictionary = {"missione": "" if _libero else id, "vinta": vinta, "finito": not _abbandono, "secondi": _secondi, "partita": p,
 		"difficile": str(missione.get("difficolta", Impostazioni.leggi("gioco/difficolta"))) == "difficile",
 		"volte_abbattuto": 1 if _abbattuto else 0}
 	if p.giocatore != null:
@@ -98,11 +107,13 @@ func imposta_esito(p: Partita) -> void:
 	dati.merge(_resoconto, true)
 	dati["dati_missione"] = missione
 	rapporto = Archivio.fine_missione(dati)
+	if id == "sopravvivenza":
+		_conta_le_ondate(p)
 	# con la campagna tutta aperta si va avanti anche senza aver vinto (Davide, 22/12: «in modo che posso scegliere tutti i quadri»)
 	_prossima = StatoCampagna.dopo(StringName(id)) if vinta or not StatoCampagna.graduale else &""
-	if _prossima == StringName(id):
+	if _prossima == StringName(id) or _libero:
 		_prossima = &""
-	if _abbandono:
+	if _abbandono or _libero:                # nessuno racconta un volo che non è mai successo prima: il pilota c'è, e tace
 		palco.accogli(missione)
 	else:
 		var parte: String = "vittoria" if vinta else "sconfitta"
@@ -111,11 +122,33 @@ func imposta_esito(p: Partita) -> void:
 		recita([Campagna.battuta(StringName(chiave)), StringName("%s_%s" % [id, parte])], chiave)
 	_tacche.quante = frasi.size()
 	_tacche.fatte = 1 if parlando else 0
+	tasto_video.visible = PaginaWeb.ha_video()
 	impagina()
 	KitMenu.fuoco(_principale())
+	if not tasto_video.visible and PaginaWeb.web:          # la pagina lo sta ancora chiudendo
+		await get_tree().create_timer(ATTESA_VIDEO).timeout
+		if is_inside_tree() and PaginaWeb.ha_video():
+			tasto_video.visible = true
+			impagina()
+
+
+## la sopravvivenza ha i suoi punti e la sua classifica, con le regole del gioco di prima
+func _conta_le_ondate(p: Partita) -> void:
+	_ondate = ModoSopravvivenza.vinte((p as Battaglia).storia.scattati) if p is Battaglia else 0
+	if rapporto.get("contato", false):
+		var scelte: Dictionary = missione.get("scelte", {})
+		var sfida: String = scelte.get("sfida", "")
+		var punti: int = ModoSopravvivenza.punti(_resoconto, _ondate, sfida)
+		var primati: Dictionary = Archivio.fine_sopravvivenza({"punti": punti, "onda": _ondate, "aereo": String(p.giocatore.tipo) if p.giocatore != null else "",
+			"giorno": scelte.get("giorno", ""), "sfida": sfida})
+		rapporto["primato"] = primati["record"]
+		rapporto["primato_di_oggi"] = primati["oggi"]
+		rapporto["punti_ondate"] = punti
 
 
 func _principale() -> Button:
+	if _libero:
+		return tasto_riprova
 	if vinta:
 		return tasto_avanti if _prossima != &"" else tasto_menu
 	return tasto_riprova
@@ -226,6 +259,9 @@ func _riempi_foglio() -> void:
 ## prima quanti sono andati a segno; gli zeri del duello aereo non gli dicono niente e non ci sono
 func _voci() -> Array[Array]:
 	var voci: Array[Array] = []
+	if _ondate >= 0:
+		voci.append(["WAVES", str(_ondate)])
+		voci.append(["POINTS", str(int(rapporto.get("punti_ondate", 0)))])
 	var sganciate: int = int(_resoconto.get("sganciate", 0))
 	if sganciate > 0:
 		voci.append(["ON TARGET", "%d / %d" % [int(_resoconto.get("a_bersaglio", 0)), sganciate]])
@@ -246,7 +282,7 @@ func _conteggi() -> HBoxContainer:
 	h.name = "Conteggi"
 	h.add_theme_constant_override("separation", int(6.0 * _p))
 	var voci: Array[Array] = _voci()
-	for via: String in ["HITS", "ENEMIES DOWN"]:
+	for via: String in ["HITS", "TIME", "ENEMIES DOWN"] if _ondate >= 0 else ["HITS", "ENEMIES DOWN"]:
 		if voci.size() > 3:
 			voci = voci.filter(func(v: Array) -> bool: return v[0] != via)
 	for v: Array in voci:
@@ -265,6 +301,10 @@ func _conteggi() -> HBoxContainer:
 
 func _premi() -> PackedStringArray:
 	var r: PackedStringArray = []
+	if rapporto.get("primato", false):
+		r.append(Traduzioni.t("NEW RECORD"))
+	elif rapporto.get("primato_di_oggi", false):
+		r.append(Traduzioni.t("BEST TODAY"))
 	if rapporto.get("record", false) and Archivio.missione(id_missione())["riuscite"] > 1:
 		r.append(Traduzioni.t("NEW BEST TIME"))
 	if int(rapporto.get("promozione", -1)) >= 0:
@@ -304,7 +344,9 @@ func _riempi_cima(largo: float) -> void:
 		return
 	var id: String = id_missione()
 	var scritta: String = "MISSION COMPLETE" if vinta else ("MISSION ABORTED" if _abbandono else "MISSION FAILED")
-	var colore: Color = TemaUI.AMBRA if vinta else (TemaUI.SPENTO if _abbandono else TemaUI.ROSSO)
+	if _ondate >= 0 and not vinta:
+		scritta = "SURVIVAL OVER"              # prima o poi finisce sempre: non è una missione fallita
+	var colore: Color = TemaUI.AMBRA if vinta or _ondate >= 0 else (TemaUI.SPENTO if _abbandono else TemaUI.ROSSO)
 	# su un telefono corto in piedi le tre stelle su due righe arriverebbero al casco: il titolo si fa più piccolo
 	var corto: bool = _piedi and get_viewport().get_visible_rect().size.y < 700.0 * _p
 	_titolo_adatto(_titolo, Traduzioni.t(scritta), 24.0 if corto else 30.0 * _corpo, largo)
@@ -318,12 +360,16 @@ func _riempi_cima(largo: float) -> void:
 		l.add_theme_color_override("font_outline_color", Color(TemaUI.NOTTE, 0.85))
 		l.add_theme_constant_override("outline_size", int(4.0 * _p))
 	var prese: Array = rapporto.get("stelle", [0, 0, 0]) if vinta else [0, 0, 0]
+	if _ondate >= 0:                           # si prendono strada facendo: chi alla fine cade le tiene
+		prese = ModoSopravvivenza.stelle(_ondate)
+	elif _libero and vinta:                    # non restano nella carriera: valgono per questo volo
+		prese = _resoconto.get("stelle", prese)
 	var stelle: Array = missione.get("stelle", [])
 	for i: int in stelle.size():
 		var testo: String = TestiMissione.testo(str((stelle[i] as Dictionary).get("testo", "")))
 		if testo.is_empty():
 			continue
-		var riga: HBoxContainer = StellaUI.riga(testo, i < prese.size() and int(prese[i]) > 0, 13.0 * _corpo, _p)
+		var riga: HBoxContainer = StellaUI.riga(testo, i < prese.size() and bool(prese[i]), 13.0 * _corpo, _p)
 		riga.name = "Stella%d" % (i + 1)
 		(riga.get_child(1) as Label).add_theme_constant_override("outline_size", int(4.0 * _p))
 		(riga.get_child(1) as Label).add_theme_color_override("font_outline_color", Color(TemaUI.NOTTE, 0.85))
@@ -387,7 +433,7 @@ func impagina() -> void:
 	var peso: float = 1.5     # il principale è più largo degli altri
 	var unita: float = (fila - spazio * (tasti.size() - 1)) / (tasti.size() - 1 + peso)
 	var avanti: float = fila_x
-	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "RETRY", tasto_avanti: "NEXT MISSION" if principale == tasto_avanti else "NEXT"}
+	var nomi: Dictionary = {tasto_menu: "MAIN MENU" if unita > 92.0 * _p else "MENU", tasto_riprova: "FLY AGAIN" if _libero else "RETRY", tasto_avanti: "NEXT MISSION" if principale == tasto_avanti else "NEXT"}
 	for b: Button in tasti:
 		b.set_meta(&"genere", "via" if b == principale else "targa")
 		var w: float = unita * (peso if b == principale else 1.0)
@@ -434,9 +480,9 @@ func impagina() -> void:
 func _sistema_testa(area: Rect2) -> void:
 	var dove: BoxContainer = _angolo if _basso else _testa
 	var fuoco: Control = get_viewport().gui_get_focus_owner()
-	var ordine: Array[Control] = [tasto_dettagli, _tacche, tasto_salta]
+	var ordine: Array[Control] = [tasto_dettagli, tasto_video, _tacche, tasto_salta]
 	if _basso:
-		ordine = [tasto_dettagli, tasto_salta, _tacche]
+		ordine = [tasto_dettagli, tasto_video, tasto_salta, _tacche]
 	for i: int in ordine.size():
 		if ordine[i].get_parent() != dove:
 			ordine[i].get_parent().remove_child(ordine[i])
@@ -445,10 +491,12 @@ func _sistema_testa(area: Rect2) -> void:
 	# su un telefono piccolo di lato due parole finirebbero sul volto: bastano due segni
 	var segni: bool = _basso and area.size.x < 700.0 * _p
 	var largo: float = (46.0 if segni else 106.0) * _p
-	_vesti_tasto(tasto_dettagli, "…" if segni else Traduzioni.t("DETAILS"), 22.0 if segni else 15.0, Vector2(largo if _basso else 130.0 * _p, 44.0 * _p))
-	_vesti_tasto(tasto_salta, "»" if segni else Traduzioni.t("SKIP"), 22.0 if segni else 15.0, Vector2(largo if _basso else 100.0 * _p, 44.0 * _p))
+	var stretti: bool = tasto_video.visible and not _basso      # in tre su un telefono in piedi
+	_vesti_tasto(tasto_dettagli, "…" if segni else Traduzioni.t("DETAILS"), 22.0 if segni else 15.0, Vector2(largo if _basso else (108.0 if stretti else 130.0) * _p, 44.0 * _p))
+	_vesti_tasto(tasto_video, "▶" if segni else Traduzioni.t("VIDEO"), 18.0 if segni else 15.0, Vector2(largo if _basso else 84.0 * _p, 44.0 * _p))
+	_vesti_tasto(tasto_salta, "»" if segni else Traduzioni.t("SKIP"), 22.0 if segni else 15.0, Vector2(largo if _basso else (84.0 if stretti else 100.0) * _p, 44.0 * _p))
 	if _basso:   # stanno sopra la scena: fondo quasi pieno
-		for b: Button in [tasto_dettagli, tasto_salta]:
+		for b: Button in [tasto_dettagli, tasto_video, tasto_salta]:
 			var fondo: StyleBoxFlat = b.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
 			fondo.bg_color.a = 0.92
 			b.add_theme_stylebox_override("normal", fondo)
