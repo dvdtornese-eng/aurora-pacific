@@ -1,0 +1,46 @@
+{
+ "id": "bomba_par_23",
+ "categoria": "ordigno",
+ "nome": "Bomba a frammentazione da 23 libbre col paracadute",
+ "versione": 1,
+ "misure": [
+  0.126,
+  0.125,
+  0.56
+ ],
+ "scatola": [
+  [
+   -0.063,
+   -0.0613,
+   -0.2799
+  ],
+  [
+   0.0632,
+   0.0637,
+   0.2799
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/bomba_par_23/bomba_par_23.tscn",
+ "dal": "1942-09-12",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 1340,
+  "lontano": 149
+ },
+ "texture_px": 512,
+ "uso": "Bombetta frenata da una calotta: a grappoli dai B-25 e dagli A-20 della Quinta Forza Aerea, da trenta metri. Le misure sono della bomba senza la calotta.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 90,
+ "punti": {},
+ "da_rifare": [
+  "Il corpo è quello della bomba da 100 libbre rimpicciolito: quello vero ha il filo d'acciaio avvolto intorno."
+ ],
+ "fonti": {
+  "misure": "AN-M41: 22 pollici [DA VERIFICARE]; la calotta (1,8 m) è più grande del vero perché si veda",
+  "colore": "verde oliva, come la bomba da 100 libbre [DA VERIFICARE]",
+  "dal": "primo impiego il 12 settembre 1942 a Buna [DA VERIFICARE]"
+ }
+}

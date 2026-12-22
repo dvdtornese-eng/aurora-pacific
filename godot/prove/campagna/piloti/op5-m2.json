@@ -1,0 +1,14 @@
+{
+ "passi": [
+  {"finche": "libero_uno", "alt": "fatto_uno", "fai": "caccia", "chi": ["lupi_a"]},
+  {"dopo": "dalla_montagna", "finche": "via_ultimo", "alt": "fatto_tre", "fai": "caccia", "chi": ["ultimo"]},
+  {"dopo": "coda", "finche": "finita", "alt": "fatto_tre", "fai": "caccia", "chi": ["coda"]},
+  {"dopo": "tocca_al_secondo", "finche": "libero_due", "alt": "fatto_due", "fai": "caccia", "chi": ["lupi_b"]},
+  {"dopo": "lupi_c", "finche": "libero_tre", "alt": "fatto_tre", "fai": "caccia", "chi": ["lupi_c"]},
+  {"dopo": "bombardieri", "finche": "sganciano", "alt": "rotti", "fai": "caccia", "chi": ["sally"]},
+  {"dopo": "libero_tre", "finche": "fatto_tre", "fai": "caccia", "chi": ["lupi_c"]},
+  {"dopo": "libero_due", "finche": "lupi_c", "fai": "caccia", "chi": ["lupi_b"]},
+  {"dopo": "libero_uno", "finche": "bombardieri", "fai": "caccia", "chi": ["lupi_a"]},
+  {"fai": "vai", "dove": "valle", "quota": 1200}
+ ]
+}

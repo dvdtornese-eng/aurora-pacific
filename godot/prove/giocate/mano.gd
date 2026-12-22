@@ -222,7 +222,8 @@ func _attacca(visto: Dictionary, mira: Vector2) -> Vector2:
 		# bassi sull'acqua, e la linea dentro la porta
 		var vuole: float = clampf((45.0 - visto["quota"]) * 0.25, -28.0, 12.0)
 		var x: float = c["porta"].x - c["p"].x if c["porta"].is_finite() else o["p"].x - mira.x
-		return Vector2(clampf(x * 0.8, -PIENO, PIENO), clampf((_salita - vuole) * 3.0, -40.0, 40.0))
+		# smorzato e misurato in gradi come gli altri mirini: se no in piedi e su tablet la mano insegue la porta dondolando, e sgancia storto
+		return Vector2(_verso(Vector2(x, 0.0)).x, clampf((_salita - vuole) * 3.0, -40.0, 40.0))
 	if c["bordo"] or distanza > 2500.0:
 		return _verso(o["p"] - mira)
 	return _verso(o["p"] - c["p"])
