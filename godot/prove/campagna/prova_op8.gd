@@ -75,6 +75,16 @@ func prova_op8_m3_il_kate_parla_o_tace() -> void:
 	verifica(caduto.storia.scattati.has(&"prua") and caduto.storia.scattati.has(&"vista"), "op8-m3: senza il Kate resta la prua della petroliera, e la flotta si trova lo stesso")
 
 
+## la flotta si cerca: finché non la si vede, le sue navi non hanno segno né a schermo né sulla carta tonda (l'HUD salta chi è «niente»)
+func prova_op8_m3_la_carta_non_svela_la_flotta() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op8-m3").duplicate(true), 1)
+	var segnate: Array = b.navi.filter(func(n: Nave) -> bool: return n.visto_come == &"").map(func(n: Nave) -> String: return String(n.nome))
+	uguale(segnate, ["cisterna", "guardia"], "op8-m3: all'inizio si vedono solo la petroliera e la sua guardia")
+	b = _con_passi(&"op8-m3", [{"finche": "va_via", "fai": "vai", "dove": "cisterna", "quota": 640}, {"finche": "vista", "fai": "vai", "dove": "flotta", "quota": 700}], &"vista")
+	verifica(b.navi.all(func(n: Nave) -> bool: return n.visto_come == &""), "op8-m3: trovata la flotta, si segnano tutte")
+
+
 ## chi lascia solo l'Avenger perde: gli Zero in coda fermano il rapporto. Chi se ne va dopo il «ricevuto» vince lo stesso, senza la correzione
 func prova_op8_m3_il_rapporto() -> void:
 	var solo: Battaglia = _con_passi(&"op8-m3", [{"finche": "va_via", "fai": "vai", "dove": "cisterna", "quota": 640}, {"finche": "vista", "fai": "posto", "chi": "kate", "scarto": [-650, 0, 40]}, {"finche": "tre", "fai": "vai", "dove": "junyo", "quota": 900}, {"fai": "vai", "dove": "casa", "quota": 900}], &"", 420.0)
@@ -89,7 +99,6 @@ func _con_passi(id: StringName, passi: Array, fino: StringName, al_massimo: floa
 	chi._copione = passi
 	chi.bravura = 0.6
 	while not b.finita and b.secondi() < al_massimo and not (fino != &"" and b.storia.scattati.has(fino)):
-		b.eventi.clear()
 		b.passo(chi.decidi(b))
 		b.passo_n += 1
 	return b

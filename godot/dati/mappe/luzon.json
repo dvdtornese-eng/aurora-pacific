@@ -61,17 +61,17 @@
   ],
   "stotsenburg": [
    -1900.0,
-   167.1,
+   167.2,
    350.0
   ],
   "arayat": [
    19728.0,
-   997.9,
+   998.0,
    -2160.0
   ],
   "pinatubo": [
    -22600.0,
-   1722.7,
+   1722.8,
    4800.0
   ],
   "angeles": [
@@ -101,7 +101,7 @@
   ],
   "manila": [
    45659,
-   9.7,
+   9.9,
    65948
   ],
   "dagupan": [
@@ -373,5 +373,8 @@
   "cima del Pinatubo prima del 1991 rifatta a mano a 1.745 m",
   "risaie, canna e praterie disegnate a mano",
   "la costa a est di Cabanatuan è anticipata per finire nella mappa"
+ ],
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
  ]
 }

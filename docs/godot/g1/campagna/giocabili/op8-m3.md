@@ -66,6 +66,14 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:22 |  | capo: «Là! Una scia in tondo! È una portaerei che vira!» |
 | 1:22 | comincia la fase flotta |  |
 | 1:22 | punto di ripresa |  |
+| 1:22 | riconosciuto zuikaku |  |
+| 1:22 | riconosciuto haguro |  |
+| 1:22 | riconosciuto scorta_est |  |
+| 1:22 | riconosciuto scorta_nord |  |
+| 1:22 | riconosciuto junyo |  |
+| 1:22 | riconosciuto hiyo |  |
+| 1:22 | riconosciuto nagato |  |
+| 1:22 | riconosciuto scorta_sud |  |
 | 1:23 | obiettivo riuscito: ricognitore |  |
 | 1:26 |  | io: «Ci ha portati fino a casa. Non si è mai voltato.» |
 | 1:31 |  | marconista: «Una.» |

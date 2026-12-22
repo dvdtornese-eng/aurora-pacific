@@ -18,6 +18,7 @@ class Moresby(Alta):
     ID, NOME = "moresby", "Port Moresby e le sue piste, aprile 1943"
     LAT, LON = -9.44, 147.20
     X0, Z0 = -40960.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 3600.0
     SOGLIA = 2.0
     SEME = 4410

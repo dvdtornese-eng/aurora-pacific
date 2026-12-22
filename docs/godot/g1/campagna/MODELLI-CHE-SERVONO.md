@@ -41,14 +41,11 @@
 | Ki-21 Sally |  | `op1-g1` |  | fatto: `godot/mezzi/aerei/ki21` (22/12) | tre bimotori dell'Esercito, visti da lontano: contano i dischi rossi sulle ali, che dicono al giocatore di non sparare |
 | Incrociatore pesante classe Tone |  | `op3-s1` |  | manca; la Haruna può farne le veci solo da lontano | due in op3-s1, contate da tre chilometri: 201 metri, quattro torri tutte a prua e la poppa libera per gli idrovolanti, si riconosce subito |
 | Incrociatore pesante classe Mogami |  | `op3-s2` |  | manca; la Haruna può farne le veci solo da lontano | è il bersaglio di op3-s2, guardato da vicino in picchiata e poi fotografato a bassa quota: 201 metri, cinque torri doppie, un solo grande fumaiolo inclinato |
-| PBM Mariner |  | `op10-s1` |  | manca; il PBY Catalina c'è già in `mezzi/aerei/pby` | in op10-s1 sta sull'acqua e non vola: come il Kingfisher il modello va in `mezzi/navi/`. Riserva accettabile, dichiarata: il PBY |
-| Cingolato da sbarco LVT |  | `op10-m1` |  | manca; il mezzo da sbarco Higgins c'è in `mezzi/navi/mezzo_da_sbarco` | la prima ondata di op10-m1. Riserva accettabile, dichiarata: l'Higgins con la rampa stretta |
-| Incrociatore Tuscaloosa |  | `op10-m1` |  | non serve: è della stessa classe del Minneapolis | in op10-m1 sta al largo e spara sulla spiaggia |
 | Portaerei leggera classe Chitose |  | `op9-g1` |  | manca; la Soryu può farne le veci | due intorno alla Zuikaku in op9-g1, a più di due chilometri: ponte tutto piatto, senza isola, 192 metri [DA VERIFICARE le misure] |
+| Corazzata portaerei Ise |  | `op9-g1` |  | manca; la Haruna può farne le veci solo da lontano | in op9-g1, a due chilometri dalla Zuikaku: davanti è una corazzata, a poppa ha un ponte corto per gli aerei al posto delle ultime torri |
 | Corazzata Yamato |  | `op10-g2` |  | manca; la Haruna può farne le veci solo da lontano | in op10-g2 si vola accanto a lei a bassa quota, in op10-m3 è il bersaglio: 263 metri, tre torri triple enormi, un solo fumaiolo inclinato, la torre di comando alta e liscia [DA VERIFICARE le misure] |
 | Portaerei classe Hiyo |  | `op8-m3` |  | manca; la Hiryu può farne le veci | due in op8-m3, contate da quattro chilometri: 219 metri, nate come transatlantici, isola grande a dritta con il fumaiolo piegato in fuori [DA VERIFICARE le misure] |
 | Corazzata Nagato |  | `op8-m3` |  | manca; la Haruna può farne le veci | in op8-m3 si vede da quattro chilometri, vicino alla Junyo |
-| Corazzata portaerei Ise |  | `op9-g1` |  | manca; la Haruna può farne le veci solo da lontano | in op9-g1, a due chilometri dalla Zuikaku: davanti è una corazzata, a poppa ha un ponte corto per gli aerei al posto delle ultime torri |
 | Portaerei leggera classe Independence |  | `op7-m1` |  | manca | ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave |
 | Yokosuka D4Y1 «Judy» |  | `op8-m2` |  | manca | picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più |
 | Incrociatore antiaereo Atlanta |  | `op4-m1` |  | manca; va bene anche l'incrociatore pesante USA | otto torri piccole: si nota solo da vicino |
@@ -56,6 +53,9 @@
 | Cacciatorpediniere Hugh W. Hadley (classe Allen M. Sumner) |  | `op10-m4` |  | manca; il Fletcher può farne le veci | in op10-m4 la si difende e la si guarda da vicino: tre torri doppie da 127 invece delle cinque singole del Fletcher |
 | Cacciatorpediniere Evans (classe Fletcher) |  | `op10-m4` |  | non serve: è proprio un Fletcher | basta il numero 552 sulla prua |
 | B-17 Flying Fortress |  | `op5-m3` |  | manca; il B-25 può farne le veci solo da lontano | in op5-m3 sono tre puntini a 2.100 metri sopra il convoglio, visti dal pelo dell'acqua: non serve da vicino. Servirà per le missioni di scorta: 31,6 metri d'apertura, quattro motori, deriva grande |
+| PBM Mariner |  | `op10-s1` |  | manca; il PBY Catalina c'è già in `mezzi/aerei/pby` | in op10-s1 sta sull'acqua e non vola: come il Kingfisher il modello va in `mezzi/navi/`. Riserva accettabile, dichiarata: il PBY |
+| Cingolato da sbarco LVT |  | `op10-m1` |  | manca; il mezzo da sbarco Higgins c'è in `mezzi/navi/mezzo_da_sbarco` | la prima ondata di op10-m1. Riserva accettabile, dichiarata: l'Higgins con la rampa stretta |
+| Incrociatore Tuscaloosa |  | `op10-m1` |  | non serve: è della stessa classe del Minneapolis | in op10-m1 sta al largo e spara sulla spiaggia |
 | B-29 Superfortress |  | `op10-m2` |  | originali-mac/b29-mgg8 (CC0), da preparare: livrea del dopoguerra, lastra nera sotto il muso | in op10-m2 se ne scortano nove da vicino e uno solo per due minuti: il B-25 non può farne le veci, la missione resta fuori dal menu finché non c'è il modello. Senza carichi appesi, quattro motori |
 
 ## Che cosa ferma ogni missione

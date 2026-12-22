@@ -1,7 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la petroliera all'inizio. Chi gioca è il caccia di scorta dei due Avenger, che lo seguono finché non si trova la flotta. Il ricognitore «kate» gira sulla petroliera e a 29 secondi torna a casa: chi lo segue oltre 380 metri senza sparare arriva alla flotta da solo; chi gli va addosso lo mette in fuga («si_accorge») e ha 15 secondi prima che chiami («chiama»: i primi due Zero partono subito). Se cade, resta la prua della petroliera, che va dove va la flotta. Il rapporto è a pezzi (p1-p7): il pezzo dopo parte solo se nessuno sta in coda all'Avenger e chi gioca gli è entro 4200 metri: da solo si nasconde e tace. Dopo «decidi» restare vicino all'Avenger fa partire la correzione, allontanarsi chiude lì: si vince in tutti e due i modi. Le distanze sono scelte di gioco: vere sarebbero cinque volte tanto. Tutti i numeri sono da tarare, tranne quelli elencati in «storici».",
  "id": "op8-m3",
- "formato": 11,
+ "formato": 15,
  "durata_prevista_s": [
   200,
   380
@@ -26,14 +26,14 @@
  "navi": [
   {"id": "cisterna", "tipo": "genyomaru", "classe": "petroliera", "parte": "giappone", "pos": [300, 0, 0], "rotta": 315, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "guardia", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-250, 0, 750], "rotta": 315, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "zuikaku", "tipo": "zuikaku", "classe": "portaerei", "parte": "giappone", "pos": [-4900, 0, -5500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "haguro", "tipo": "haguro", "classe": "incrociatore", "parte": "giappone", "pos": [-5900, 0, -4600], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-3700, 0, -5000], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-5300, 0, -6800], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "junyo", "tipo": "junyo", "classe": "portaerei", "parte": "giappone", "pos": [-6500, 0, -3200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hiyo", "tipo": "hiyo", "classe": "portaerei", "parte": "giappone", "pos": [-7700, 0, -5200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "nagato", "tipo": "nagato", "classe": "corazzata", "parte": "giappone", "pos": [-7300, 0, -4100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6000, 0, -2100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "zuikaku", "tipo": "zuikaku", "classe": "portaerei", "parte": "giappone", "pos": [-4900, 0, -5500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "haguro", "tipo": "haguro", "classe": "incrociatore", "parte": "giappone", "pos": [-5900, 0, -4600], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-3700, 0, -5000], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-5300, 0, -6800], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "junyo", "tipo": "junyo", "classe": "portaerei", "parte": "giappone", "pos": [-6500, 0, -3200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "hiyo", "tipo": "hiyo", "classe": "portaerei", "parte": "giappone", "pos": [-7700, 0, -5200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "nagato", "tipo": "nagato", "classe": "corazzata", "parte": "giappone", "pos": [-7300, 0, -4100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
+  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6000, 0, -2100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"}
  ],
  "bersagli": [],
  "contraerea": [
@@ -73,7 +73,7 @@
   {"id": "aiuto", "se": {"tipo": "tutte", "di": [{"tipo": "una", "di": [{"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "prua", "secondi": 16}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "giusta", "secondi": 0}}]}, {"tipo": "tempo", "secondi": 86}]}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op8-m3.radio.aiuto", "da": "capo"}]},
   {"id": "adesso", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "aiuto", "secondi": 40}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "vista", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op8-m3.radio.adesso", "da": "capo"}]},
   {"id": "gira", "se": {"tipo": "una", "di": [{"tipo": "tempo", "secondi": 58}, {"tipo": "distanza", "a": "giocatore", "b": "zuikaku", "sotto_m": 6600}]}, "allora": [{"tipo": "compito", "gruppo": "zuikaku", "compito": {"tipo": "naviga", "schiva_m": 0, "rotta": 95}}]},
-  {"id": "vista", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 30}, {"tipo": "distanza", "a": "giocatore", "b": "zuikaku", "sotto_m": 5200}]}, "allora": [{"tipo": "fase", "id": "flotta"}, {"tipo": "ripresa"}, {"tipo": "contraerea", "stato": "fuoco"}, {"tipo": "radio", "battuta": "op8-m3.radio.vista", "da": "capo", "urgente": true}]},
+  {"id": "vista", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 30}, {"tipo": "distanza", "a": "giocatore", "b": "zuikaku", "sotto_m": 5200}]}, "allora": [{"tipo": "fase", "id": "flotta"}, {"tipo": "ripresa"}, {"tipo": "riconosci", "gruppo": "zuikaku"}, {"tipo": "riconosci", "gruppo": "haguro"}, {"tipo": "riconosci", "gruppo": "scorta_est"}, {"tipo": "riconosci", "gruppo": "scorta_nord"}, {"tipo": "riconosci", "gruppo": "junyo"}, {"tipo": "riconosci", "gruppo": "hiyo"}, {"tipo": "riconosci", "gruppo": "nagato"}, {"tipo": "riconosci", "gruppo": "scorta_sud"}, {"tipo": "contraerea", "stato": "fuoco"}, {"tipo": "radio", "battuta": "op8-m3.radio.vista", "da": "capo", "urgente": true}]},
   {"id": "porta", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "vista", "secondi": 1}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "si_accorge", "secondi": 0}}, {"tipo": "vivi", "gruppo": "kate", "almeno": 1}]}, "allora": [{"tipo": "compito", "gruppo": "kate", "compito": {"tipo": "rientra", "verso": "dietro_la_flotta"}}, {"tipo": "radio", "battuta": "op8-m3.radio.porta"}]},
   {"id": "contale", "se": {"tipo": "dopo", "innesco": "vista", "secondi": 9}, "allora": [{"tipo": "compito", "gruppo": "capo", "compito": {"tipo": "rotta", "punti": [[-3200, 850, -4100], [-3800, 850, -2600], [-2700, 880, -1700], [-1500, 900, -2500], [-1800, 900, -3900]], "poi": "gira"}}, {"tipo": "compito", "gruppo": "due", "compito": {"tipo": "segui", "capo": "capo", "scarto": [-70, 55, 6]}}, {"tipo": "radio", "battuta": "op8-m3.radio.contale", "da": "capo"}]},
   {"id": "prima", "se": {"tipo": "osservato", "cosa": "zuikaku", "entro_m": 4700, "secondi": 2.5}, "allora": [{"tipo": "radio", "battuta": "op8-m3.radio.prima", "da": "capo"}]},
