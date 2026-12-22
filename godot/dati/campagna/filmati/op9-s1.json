@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la torre parla a 1,5 secondi e il Due a 9,5 (inneschi della missione), così si sentono anche se il filmato si salta. Tramonto: il sole sta sui monti a ovest, davanti agli aerei; il mare a est è già scuro.",
+ "id": "op9-s1",
+ "comandi_fermi": true,
+ "vero": "I P-38 arrivati a Tacloban a mezzogiorno del 27 ottobre 1944, ammassati lungo la pista, e l'attacco al tramonto.",
+ "inventato": "Questa coppia già in volo, il Due e la torre con il suo sergente.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-18, 7, 40], "a": [-14, 6, 33], "guarda": [8, -6, -70], "fov": [50, 46], "mano": 0.25, "in_piedi": {"da": [-10, 10, 50], "a": [-8, 8, 43], "guarda": [4, -6, -60], "fov": [62, 58]}, "nota": "Da dietro: due P-38 verso il tramonto, la lingua di terra con la pista davanti a loro, i monti neri. Suono: quattro motori, vento."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.9, 1.6, -5.4], "a": [4.3, 1.4, -4.8], "guarda": [0, 0.6, 0], "fov": [46, 42], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [4.0, 2.0, -8.2], "a": [3.5, 1.8, -7.2], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Chi vola: la luce del sole basso sul viso, guarda in giù, dove non si vede niente. Suono: i motori vicini."},
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-7.6, 1.8, -10.5], "a": [-6.8, 1.6, -9.3], "guarda": [0, 0.4, 0], "fov": [44, 40], "vicino": 0.2, "mano": 0.3, "in_piedi": {"da": [-5.6, 2.2, -14.5], "a": [-5.0, 2.0, -13], "guarda": [0, 0.4, 0], "fov": [58, 54]}, "nota": "Il Due di faccia, mentre commenta il binocolo. Suono: la radio."},
+  {"dura": 4.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6.5, 3.0, 16], "guarda": [0, -0.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.8, 4.1, 20], "guarda": [0, -1.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore, verso la pista e il sole. La camera si ferma dove comincia il gioco."}
+ ]
+}
