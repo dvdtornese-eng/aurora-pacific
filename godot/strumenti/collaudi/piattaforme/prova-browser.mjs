@@ -388,6 +388,7 @@ async function tappa(motore, server, quale, nome, dove) {
     }
   };
   let al_primo_menu = 0;
+  const ritorni = [];   // memoria dopo ogni riapertura, in MB
   const foto = async (cosa) => {
     const dati = await pagina.foto(), [w, h] = await pagina.lati();
     const peso = pagina.pesi?.();
@@ -395,7 +396,7 @@ async function tappa(motore, server, quale, nome, dove) {
     // chi riapre il gioco non deve tenersi in memoria anche la pagina di prima: 505, 567, 556, 540 MB in https, 520, 1366, 1440 se resta (22/12, Safari 26)
     const mb = parseInt(peso, 10);
     if (cosa === 'menu') al_primo_menu = mb;
-    if (server.via().startsWith('https') && cosa.startsWith('ritorno-') && mb > al_primo_menu * 1.6) difetti.push(`${cosa}: ${mb} MB contro ${al_primo_menu} la prima volta, la pagina di prima è rimasta in memoria`);
+    if (cosa.startsWith('ritorno-')) ritorni.push(mb);
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
@@ -477,6 +478,11 @@ async function tappa(motore, server, quale, nome, dove) {
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       }
+      // Safari libera la pagina di prima quando gli pare: un picco alla prima riapertura che poi rientra (1121, 488, 513 MB il 22/12) non è il difetto.
+      // Lo è se la memoria resta alta: all'ultima riapertura, o in due riaperture di fila. Vale solo in https, dove «no-store» fa il suo lavoro.
+      const alta = ritorni.map((mb) => mb > al_primo_menu * 1.6);
+      if (server.via().startsWith('https') && alta.some((x, i) => x && (i === alta.length - 1 || alta[i + 1])))
+        difetti.push(`riaprendo, ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta: la pagina di prima è rimasta in memoria`);
       console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
   } catch (e) { difetti.push(e.message.split('\n')[0]); }

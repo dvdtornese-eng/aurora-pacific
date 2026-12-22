@@ -410,3 +410,14 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Consolidated PB4Y-1 Liberator (`godot/mezzi/aerei/pb4y`) | «Consolidated B-24L Liberator — KN751» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835; sedili, cruscotto, cloche e canne della torretta da «North American B-25J Mitchell» dello stesso autore, https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798; paratia dal suo «Boeing B-29 Superfortress», https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c | CC0 1.0 |
 | Grumman F6F Hellcat (`godot/mezzi/aerei/f6f`) | «Grumman F6F Hellcat» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d — modificato; il motore viene dal «Vought Corsair IV / FG-1A (KD431)» di mgg8 (CC0) | CC BY 4.0 |
 | `godot/personaggi` | lucasmedeirosanjo, https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c — modificato | CC0 |
+
+## Carri e jeep sulle isole nel gioco in Godot (22/12, `godot/effetti/sfondo/modelli/`)
+
+Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/strumenti/effetti/cuoci_sfondo.gd`: triangoli ridotti a poche centinaia, orientati, texture a 128 px.
+
+| Cosa | Autore e modello | Licenza |
+|---|---|---|
+| Carro giapponese Type 97 Chi-Ha (`chi_ha`) | «Type 97 Chi-Ha» di snrnsrk5 (https://sketchfab.com/snrnsrk5), https://sketchfab.com/3d-models/type-97-chi-ha-d3568f32ec4440848e243e4b893a8ba6 — modificato | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
+| Carro giapponese Type 95 Ha-Go (`ha_go`) | «Type 95 Ha-Go» di JesperLandin (https://sketchfab.com/JesperLandin), https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d — modificato | CC BY 4.0 |
+| Carro americano M4A3 Sherman (`sherman`) | «Low Poly M4A3(75)W Sherman Tank» di Dezryelle (https://sketchfab.com/Dezryelle), https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 — modificato (tinto verde oliva) | CC BY 4.0 |
+| Jeep Willys MB (`jeep`) | «Willys MB Jeep Low Poly» di BedoyaCamilo (https://sketchfab.com/BedoyaCamilo), https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 — modificato | CC BY 4.0 |
