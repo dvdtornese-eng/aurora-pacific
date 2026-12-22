@@ -148,7 +148,7 @@ def fai():
     if a.caratteri: subprocess.run([sys.executable, '-I', RADICE / 'strumenti/interfaccia/font_giapponese.py', a.caratteri], check=True)
     subprocess.run([*godot, '--import'], check=True, capture_output=True)
     if chiavi: subprocess.run([*godot, '-s', 'res://strumenti/personaggi/cuoci_battute.gd', '--', *chiavi], check=True)
-    print(f'{len(chiavi)} registrate. Restano: prova.sh personaggi e lingue, e ascoltarle.')
+    print(f'{len(chiavi)} registrate. Restano: prova.sh personaggi, prova.sh lingue, prova.sh sottotitoli, e ascoltarle.')
 
 
 if a.copione: [copione(m) for m in a.copione]

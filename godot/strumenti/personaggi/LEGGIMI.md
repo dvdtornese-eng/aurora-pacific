@@ -17,7 +17,8 @@ giapponesi. Il gioco trova la voce da solo (`Battuta.lingua_di`). Una missione s
 4. **`GODOT_BIN=… missioni.py --fai --kokoro <cartella> --rhubarb <eseguibile> --caratteri <cartella>`** registra solo ciò che manca o è cambiato (testo, voce o
    recitazione), lo fa riascoltare a un programma che non conosce il testo, scrive i sottotitoli e il font con i segni giapponesi nuovi (i caratteri interi:
    `strumenti/interfaccia/font_giapponese.py`), importa e cuoce. Una battuta radio vuole due secondi, una in faccia mezzo minuto.
-5. `godot/strumenti/prova.sh personaggi` e `prova.sh lingue`, poi **ascoltare**: nessun programma sente se una battuta è recitata male.
+5. `godot/strumenti/prova.sh personaggi`, `prova.sh lingue` e `prova.sh sottotitoli` (una frase giapponese lunga senza punti non entra nelle due righe del telefono:
+   spezzarla), poi **ascoltare**: nessun programma sente se una battuta è recitata male.
 
 **Come si recita** (seconda colonna; vuota va bene): `sf` da 1, grida, a -1, a mezza voce (Kokoro ha un tono solo: la voce si tende o si chiude dopo, con ffmpeg,
 che deve avere `rubberband`); `v` il passo; `db` i decibel in più o in meno; `t` sotto 1 fa la voce più grande. Per esempio `sf0.5 v0.95 db1`. Senza `v` una battuta radio
