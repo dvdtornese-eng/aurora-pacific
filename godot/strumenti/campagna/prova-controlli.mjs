@@ -135,6 +135,8 @@ const GUASTI = { 'op1-m1': {
 }, 'op3-m2': {
   'nave che non esiste': m => { innesco(m, 'portaerei').se.b = 'soryu'; },
   'nave troppo veloce': m => { nave(m, 'hiryu').nodi = 60; },
+  'ordine a una nave che non c\'è': m => { innesco(m, 'portaerei').allora.push({ tipo: 'nodi', nave: 'soryu', nodi: 0 }); },
+  'carico che il motore non conosce': m => { innesco(m, 'portaerei').allora.push({ tipo: 'carica', gruppo: 'giocatore', carico: 'siluro_mk99' }); },
   'contraerea su una nave che non c\'è': m => { m.contraerea[0].nave = 'yamato'; },
   'siluranti senza siluro': m => { delete m.giocatore.carico; },
   'gruppo in attesa che nessuno fa entrare': m => { gruppo(m, 'zero_coda').in_attesa = true; },

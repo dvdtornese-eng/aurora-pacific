@@ -201,7 +201,7 @@ func apri_pausa() -> void:
 	pausa = PAUSA.instantiate() as PausaVolo
 	pausa.k = hud.k
 	pausa.area = hud.area
-	pausa.con_inclinazione = hud.schermo_a_tocco()
+	pausa.con_inclinazione = hud.schermo_a_tocco() and ComandiGiocatore.inclinazione_possibile()
 	add_child(pausa)
 	pausa.riprendi.connect(chiudi_pausa)
 	pausa.ricomincia.connect(_lascia.bind(&"volo"))

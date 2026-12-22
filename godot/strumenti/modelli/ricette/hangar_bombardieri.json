@@ -167,15 +167,15 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Industrial Hangar at Dawn», fatto con Meshy sull'account di Davide il 15/11/2026; originale di 1,7 milioni di triangoli, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
+   "origine": "«Industrial Hangar at Dawn», creato con Meshy, file del Mac di Davide del 15/11/2026; originale di 1,7 milioni di triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): via la porta a ribalta, gli scaffali e la scala moderni; misure, riduzione, copia da lontano. La rovina è lo stesso modello tagliato e piegato."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
+   "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy"
   }
  ],

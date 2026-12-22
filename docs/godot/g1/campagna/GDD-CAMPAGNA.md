@@ -106,7 +106,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale. |
 | m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Mitragliare gli idrovolanti mentre corrono sull'acqua della rada, prima che si alzino. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
-| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Difendere le navi con un lento bombardiere in picchiata, restando sempre sotto i seicento metri. |
+| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
 | s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Scegliere a voce il rapporto giusto, portaerei o incrociatori, dopo averli guardati da vicino. |
 | s2 · L'occhio sopra la flotta | 7/5/1942 | Pattugliamento + intercettazione | F4F Wildcat | Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare. |
 | g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Guadagnare minuti a una nave già condannata, poi obbedire all'ordine di lasciarla. |
@@ -123,13 +123,13 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
 | s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dalla scia di nafta e smettere di colpire quando si ferma. |
 | g1 · Scorta su Midway | 4/6/1942 | Scorta + combattimento aereo | A6M Zero | Mettersi sulla traiettoria di caccia che scendono dall'alto, sparano una volta e spariscono. |
-| g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Inseguire i siluranti in basso sapendo che ogni discesa lascia scoperto il cielo sopra le portaerei. |
+| g2 · Il cielo lasciato scoperto | 4/6/1942 | Difesa della flotta + pattugliamento | A6M Zero | Difendere senza che nessuno ti guidi: sono le nuvole nere dei cannoni di scorta a dire da che parte arrivano. E ogni volta che scendi, il cielo sopra le portaerei resta vuoto. |
 
 **4. Guadalcanal** (7 agosto - 15 novembre 1942)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Coprire una portaerei col timone bloccato, che gira in cerchio e cambia sempre lato scoperto. |
+| m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto. |
 | m2 · Cactus, ora di pranzo | 26/8/1942 | Intercettazione + difesa di una base | F4F Wildcat | Guadagnare quota contro il tempo: chi arriva sopra i bombardieri colpisce per primo. |
 | m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che il proprio ponte è fuori uso: si apponta altrove, nella pioggia. |
 | m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due sortite nella stessa missione: prima il siluro, poi le bombe, finché c'è luce. |

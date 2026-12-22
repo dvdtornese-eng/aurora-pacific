@@ -27,6 +27,56 @@ func prova_luzon() -> void:
 	})
 
 
+func prova_truk() -> void:
+	await _mappa("truk", {
+		"cime": [[-17340, 8740, 500, 443, 30], [7940, -2100, 500, 370, 40], [9940, 5260, 500, 344, 40], [11640, 7020, 40, 3, 1]],
+		"mare": [[0, -15000], [15000, 12000], [31000, 0]], "porto": [],
+		"acqua": ["rada_eten", "rada_combinata", "rada_moen", "passo_nord", "passo_nordest", "passo_salat", "passo_otta", "passo_sud", "passo_piaanu"],
+		"piante": {"palma": Vector2(7040, -4224), "kunai": Vector2(9300, -2100), "albero": Vector2(8000, -3400)},
+		"occhi": [Vector3(14300, 420, 9300), Vector3(2500, 4600, 17500), Vector3(4600, 260, -6900), Vector3(29900, 900, 17200)],
+	})
+
+
+func prova_saipan() -> void:
+	await _mappa("saipan", {
+		"cime": [[1500, -7550, 700, 474, 20], [-10600, 8500, 500, 170, 15], [0, 0, 100, 65, 1], [-9900, 4420, 100, 32, 1], [2200, 1900, 500, 95, 25]],
+		"mare": [[-20000, 0], [10000, -5000], [-5500, 3000], [-6200, -3600]], "porto": [],
+		"acqua": ["magicienne", "rada_garapan", "rada_tanapag", "rada_tinian", "spiagge_sbarco", "mare_est"],
+		"piante": {"canna": Vector2(810, -726), "albero": Vector2(-450, -6018), "palma": Vector2(-3726, -222)},
+		"occhi": [Vector3(-2300, 420, 2300), Vector3(-3500, 4500, 9500), Vector3(-5600, 500, -6800), Vector3(-9300, 95, 9300)],
+	})
+
+
+func prova_rabaul() -> void:
+	await _mappa("rabaul", {
+		"cime": [[3540, -820, 500, 688, 40], [4820, 2060, 500, 490, 40], [-2260, 5020, 400, 230, 20], [3420, 1980, 300, 223, 20], [-5000, 11250, 100, 357, 1]],
+		"mare": [[9500, 6500], [0, -20000], [20000, 2500], [-25000, 5000]], "porto": [[-1500, 600], [1850, 1600]], "bosco": Rect2(-10000, 25000, 20000, 9000),
+		"acqua": ["simpson", "rada_sud", "matupi_harbor", "blanche", "bocca", "stretto"],
+		"piante": {"albero": Vector2(-3712, -3712), "kunai": Vector2(4224, -384), "palma": Vector2(640, 2176)},
+		"occhi": [Vector3(2200, 900, 6800), Vector3(9500, 4200, 5200), Vector3(-1800, 350, 900), Vector3(-3300, 800, 13300)],
+	})
+
+
+func prova_buin() -> void:
+	await _mappa("buin", {
+		"cime": [[-6100, -38260, 500, 2203, 60], [10260, -6860, 400, 205, 20], [25620, -8740, 500, 502, 40], [14670, -4778, 100, 6, 1], [26180, 17800, 40, 5, 1]],
+		"mare": [[14000, 8000], [-26000, 8000], [26500, -3000], [27500, 29300]], "porto": [], "bosco": Rect2(-20000, -28000, 30000, 10000),
+		"acqua": ["tonolei", "faisi", "rada_buin", "rada_faisi", "canale", "mare_ovest", "imbocco_tonolei"],
+		"piante": {"albero": Vector2(10880, -10112), "palma": Vector2(17792, -7040)},
+		"occhi": [Vector3(16200, 430, -2500), Vector3(21500, 2600, 3500), Vector3(-13500, 420, -1500), Vector3(25100, 230, 18900)],
+	})
+
+
+func prova_torokina() -> void:
+	await _mappa("torokina", {
+		"cime": [[17220, -12500, 500, 1867, 60], [18220, -8980, 500, 737, 40], [-2980, -34020, 500, 2510, 60], [-1250, -650, 150, 10, 6]],
+		"mare": [[-3300, 1800], [8000, 9000], [-18000, 8000], [-15000, -8000]], "porto": [], "bosco": Rect2(-6000, -30000, 16000, 15000),
+		"acqua": ["trasporti", "baia", "mare_aperto", "bocca_nord"],
+		"piante": {"albero": Vector2(-7552, -7552), "palma": Vector2(128, -1152), "kunai": Vector2(14782, -6818)},
+		"occhi": [Vector3(-3600, 420, 2300), Vector3(1500, 3200, 9500), Vector3(4200, 380, 900), Vector3(-6500, 1300, 2500)],
+	})
+
+
 func _json(via: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(via))
 
@@ -49,6 +99,8 @@ func _mappa(id: String, attese: Dictionary) -> void:
 	_piste(id, isole)
 	_missioni(id, isole)
 	_aree(id, dati, m, info)
+	if attese.has("bosco"):
+		_bosco(id, dati, m, attese["bosco"])
 	_fondale(id, dati, m, info, attese)
 	_piante(id, isole, attese["piante"])
 	_pesi(id, dati, m, info)
@@ -175,6 +227,22 @@ func _aree(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:
 				conta += 1
 		var scarto: float = absf(somma / conta) * 255.0
 		verifica(scarto < 5.0, "%s: ai bordi di «%s» la luce è quella della mappa larga (scarto %.1f su 255)" % [id, nome, scarto])
+
+
+## Dove nessuna zona dice altro la foresta è intera: i rumori che muovono gli orli delle radure non ne fanno nascere altre lontano.
+func _bosco(id: String, dati: String, m: Dictionary, dove: Rect2) -> void:
+	var maschera := Image.new()
+	maschera.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + "maschera_largo.webp"))
+	var passo: float = float(m["rettangolo"][2]) / maschera.get_width()
+	var pieni: int = 0
+	var conta: int = 0
+	for j: int in int(dove.size.y / passo):
+		for i: int in int(dove.size.x / passo):
+			var x: int = int((dove.position.x - float(m["rettangolo"][0])) / passo) + i
+			var y: int = int((dove.position.y - float(m["rettangolo"][1])) / passo) + j
+			pieni += int(maschera.get_pixel(x, y).g > 0.4)
+			conta += 1
+	verifica(pieni > 0.99 * conta, "%s: la foresta lontana dai campi è intera (%.3f)" % [id, float(pieni) / conta])
 
 
 func _fondale(id: String, dati: String, m: Dictionary, info: Dictionary, attese: Dictionary) -> void:

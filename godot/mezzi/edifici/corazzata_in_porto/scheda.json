@@ -1,0 +1,50 @@
+{
+ "id": "corazzata_in_porto",
+ "categoria": "edificio",
+ "nome": "Corazzata Arizona all'ormeggio",
+ "versione": 1,
+ "misure": [
+  40.1,
+  53.01,
+  185.08
+ ],
+ "scatola": [
+  [
+   -20.048,
+   -3.077,
+   -92.508
+  ],
+  [
+   20.049,
+   49.934,
+   92.568
+  ]
+ ],
+ "scena": "res://mezzi/edifici/corazzata_in_porto/corazzata_in_porto.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 45999,
+  "lontano": 3578,
+  "rovina": 35175
+ },
+ "texture_px": 4096,
+ "uso": "Pearl Harbor, 7 dicembre 1941 (op1-s1): dalla parte intera è all'ormeggio, la rovina è l'Arizona appoggiata sul fondo e in fiamme.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 1500,
+ "nave_ferma": true,
+ "punti": {},
+ "da_rifare": [
+  "L'originale è una corazzata americana generica: una torre sola a poppa (l'Arizona ne aveva due) e torri con due cannoni (erano tre).",
+  "Tinte di dicembre 1941 e legno della coperta: [DA VERIFICARE].",
+  "Come era piegata alle 8:30 è ricostruito dalle fotografie: prua sprofondata, albero di prua caduto in avanti, poppa ancora fuori dall'acqua."
+ ],
+ "fonti": {
+  "misure": "classe Pennsylvania: 185,3 m fuori tutto, larga 32,4 dopo il rifacimento [DA VERIFICARE]",
+  "rovina": "fotografie della Marina degli Stati Uniti del 7-10 dicembre 1941 (dominio pubblico), non copiate nel progetto"
+ }
+}

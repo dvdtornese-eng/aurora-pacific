@@ -7,6 +7,11 @@ Una libreria sola (`isole/cuoci/alta.py`) e un file corto per mappa (`isole/cuoc
 |---|---|---|---|---|
 | `guadalcanal` | in mezzo allo stretto, 9,2665 S 160,1024 E | 82 km, 40 m | Lunga e Henderson, Tulagi, Tassafaronga | op2-m2, op4-m2, op4-m4, op4-s1, op4-g2, op6-g1 |
 | `luzon` | Clark Field, 15,186 N 120,56 E, suolo a 148 m | 197 km, 96 m | Clark (8 m), la piana attorno (24 m, solo colori) | op1-g1, op9-g2 |
+| `truk` | centro della laguna, 7,42 N 151,78 E | 82 km, 40 m | Moen, Dublon con Eten e Fefan, Param | op7-m4, op7-s1, op7-s2, op7-g2 |
+| `saipan` | Aslito, 15,119 N 145,729 E, suolo a 65 m | 49 km, 24 m | Aslito e Charan Kanoa, Marpi, Ushi, Gurguan e Tinian | op8-m1, op8-s1, op8-s2 |
+| `rabaul` | Simpson Harbor, 4,22 S 152,18 E | 82 km, 40 m | Simpson e i vulcani, Vunakanau, Kokopo con Rapopo e Tobera, Keravat | op6-m3, op6-g2 |
+| `buin` | Buin, 6,83 S 155,65 E | 82 km, 40 m | Kahili, Ballale, Faisi, costa di sud-ovest | op6-m1, op6-m2 |
+| `torokina` | Baia dell'Imperatrice Augusta, 6,25 S 155,04 E | 82 km, 40 m | spiagge dello sbarco, resto della baia | op6-s2 |
 
 I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.json` → `punti`.
 
@@ -30,3 +35,12 @@ La terra che nella realtà continua oltre la mappa finisce in una costa inventat
   circa un miglio a est; piantagioni, praterie di kunai, strade del perimetro disegnate a mano. Fighter Two (fine 1942) non c'è.
 - **Luzon**: il campo in erba di Clark del 1941 (misure, verso, posto degli hangar); il Pinatubo è rifatto com'era prima del 1991 (1.745 m);
   risaie, canna e praterie sono verosimili, le città e le strade principali stanno al posto vero.
+- **Truk**: le quote pubbliche non hanno la scogliera, quindi l'anello (`BARRIERE`) è una linea a mano che passa per gli isolotti veri, con sette
+  passaggi; piste di Eten, Moen 1, Moen 2 e Param con le misure del 1944, verso e posto esatto da confermare.
+- **Saipan e Tinian**: le tessere fingono terra al largo dove il radar non ha misure; la riva vera si trova allagando dai due lati di una sagoma a
+  mano (`SAGOME`). Lagune (`LAGUNE`), scogliera e canale del porto, campi di canna con filari frangivento, posto e verso di Marpi, Charan Kanoa,
+  Ushi 3 e Gurguan sono ricostruiti; la quarta pista di Tinian, mai finita, non c'è.
+- **Rabaul**: vulcani dalle misure del 2000 (il cono di Tavurvur nel 1943 era un poco diverso); coste a nord rifinite con le sagome; posto esatto di Vunakanau,
+  verso di Vunakanau e Lakunai, piantagioni, strade e pianta della città ricostruiti. A sud, a ovest e verso la Nuova Irlanda la costa è inventata.
+- **Sud di Bougainville**: Kahili parallela alla costa, con il piazzale a sud, è una scelta nostra [DA VERIFICARE]; Kara non c'è perché nasce a settembre 1943; il punto `schianto` (18 aprile) è a meno di qualche centinaio di metri [DA VERIFICARE]; la costa a nord è inventata.
+- **Torokina**: nessuna pista, perché il primo novembre 1943 non c'era ancora; paludi, sentieri e palmeto del capo disegnati a mano [DA VERIFICARE]; il Bagana è quello delle misure del 2000; le coste a nord e a est sono inventate.

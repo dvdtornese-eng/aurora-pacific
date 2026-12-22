@@ -52,3 +52,17 @@ func prova_lontano_non_e_metallo() -> void:
 						verifica(c.b < 0.1 and c.g > 0.5, "%s (%s): da lontano è metallo %.2f, ruvido %.2f" % [s.id, profilo, c.b, c.g])
 			n.free()
 	verifica(viste > 0, "nessuna copia da lontano guardata")
+
+
+## le due eliche del P-38 girano in versi contrari, quelle del B-25 nello stesso
+func prova_verso_delle_eliche() -> void:
+	for prova: Array in [[&"p38", 1, -1], [&"b25", 1, 1], [&"f6f", 1, 1]]:
+		var v: VistaAereo = VistaAereo.new()
+		v.scheda = SchedaMezzo.di(prova[0], &"aereo")
+		var elica: Node3D = Node3D.new()
+		elica.position.x = 2.4
+		uguale(v.verso_di(elica), prova[1], "%s, elica di destra" % prova[0])
+		elica.position.x = -2.4
+		uguale(v.verso_di(elica), prova[2], "%s, elica di sinistra" % prova[0])
+		elica.free()
+		v.free()

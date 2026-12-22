@@ -821,8 +821,8 @@ func prova_memoria_sul_telefono() -> void:
 ## (La misura vera, punto per punto, è prove/mondo/nuvole/davanti.tscn con la scheda grafica.)
 func prova_la_composizione_guarda_la_profondita() -> void:
 	var componi: String = FileAccess.get_file_as_string("res://nuvole/volume/componi.gdshader")
-	verifica(componi.contains("texelFetch(nuvole, p, 0) * mix(1.0, davanti, oltre)"), "ogni vicino è tagliato alla profondità del punto")
-	verifica(FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp").contains("vec4(scena, lontano, prima, 0.0)"),
+	verifica(componi.contains("qui[k] * mix(1.0, davanti, oltre)"), "ogni vicino è tagliato alla profondità del punto")
+	verifica(FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp").contains("vec4(scena, lontano, prima, g_assaggi)"),
 		"la marcia dice dove comincia la nuvola")
 	verifica(FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").contains("DUE_FOGLI"), "sui telefoni i cartelli vicini hanno due fogli")
 

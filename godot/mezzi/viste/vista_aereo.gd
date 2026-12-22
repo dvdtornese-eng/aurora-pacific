@@ -129,19 +129,26 @@ func _anima(delta: float) -> void:
 
 
 func _gira_eliche(giri: float, delta: float) -> void:
-	var verso: float = scheda.elica_verso if scheda != null else 1
 	var mosso: float = smoothstep(PALE_FINO_A, DISCO_DA, giri)
 	for e: Node3D in _eliche:
-		e.rotate_object_local(Vector3.BACK, -giri * delta * verso)
+		e.rotate_object_local(Vector3.BACK, -giri * delta * verso_di(e))
 		if e is GeometryInstance3D and not _dischi.is_empty():
 			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", mosso)
 	# le strisce scorrono piano nel verso dell'elica, come le vede l'occhio
-	_fase = fposmod(_fase - 5.0 * delta * verso, TAU)
-	for d: MeshInstance3D in _dischi:
+	_fase = fposmod(_fase - 5.0 * delta, TAU)
+	for i: int in _dischi.size():
+		var d: MeshInstance3D = _dischi[i]
 		d.visible = mosso > 0.0
 		if d.visible:
 			d.set_instance_shader_parameter(&"forza", mosso)
-			d.set_instance_shader_parameter(&"fase", _fase)
+			d.set_instance_shader_parameter(&"fase", _fase * verso_di(_eliche[i]))
+
+
+## 1 = oraria vista dalla cabina. Sul P-38 l'elica di sinistra gira al contrario, così le due coppie si annullano
+func verso_di(elica: Node3D) -> int:
+	if scheda == null:
+		return 1
+	return -scheda.elica_verso if scheda.eliche_opposte and elica.position.x < 0.0 else scheda.elica_verso
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:
