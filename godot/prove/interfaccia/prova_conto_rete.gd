@@ -99,6 +99,19 @@ func prova_accesso_e_due_dispositivi() -> void:
 	_chiudi()
 
 
+func prova_il_secondo_dispositivo_non_riscrive_senza_motivo() -> void:
+	_apri()
+	var a: ServizioTornil = _dispositivo()
+	Comune.vola(a, "op3-m1")          # due abbattimenti: c'è già un traguardo da datare
+	await a.accedi("anna", segreta)
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "primo")
+	var b: ServizioTornil = _dispositivo()
+	await b.accedi("anna", segreta)
+	await _attendi(b, ServizioConto.Stato.CONNESSO, "secondo")
+	uguale([sito.carriere["anna"]["giro"], sito.quante("giochi.salva$")], [1, 1], "chi arriva dopo legge e basta")
+	_chiudi()
+
+
 func prova_scrittura_di_un_altro_fra_lettura_e_scrittura() -> void:
 	_apri()
 	var a: ServizioTornil = _dispositivo()

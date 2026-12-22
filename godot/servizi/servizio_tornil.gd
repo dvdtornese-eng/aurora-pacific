@@ -169,7 +169,8 @@ func _allinea(epoca: int) -> int:
 		var mia: Dictionary = locale.leggi_carriera()
 		_lette = _modifiche
 		var sua: Variant = DocumentoCarriera.pulisci(remota)
-		var unita: Dictionary = mia if sua == null else DocumentoCarriera.unisci(mia, sua)
+		# anche con l'account vuoto si passa dall'unione: dà la data ai traguardi già meritati, così nessuno riscrive dopo
+		var unita: Dictionary = DocumentoCarriera.unisci(mia, mia if sua == null else sua)
 		if not DocumentoCarriera.uguali(unita, mia):
 			locale.scrivi_carriera(unita)
 			carriera_cambiata.emit()
