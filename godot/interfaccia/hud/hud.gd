@@ -210,6 +210,7 @@ func disponi() -> void:
 	# col tocco la carta sta in alto, dalla parte dove il pollice che vola non arriva: sotto la leva virtuale sparirebbe
 	# (22/12: anche sui tablet, dove in basso a sinistra il pollice ci finiva proprio sopra)
 	var carta_alta: bool = schermo_a_tocco()
+	var in_piedi: bool = dim.y > dim.x
 	var posti: Dictionary[StringName, Vector2] = {
 		&"fuoco": Vector2(0, 0), &"turbo": Vector2(104, 4), &"freno": Vector2(108, 80), &"schivata": Vector2(14, 104),
 		&"ordine": Vector2(180, 8), &"carrello": Vector2(180, 80), &"flap": Vector2(180, 136) if stretto else Vector2(238, 80),
@@ -233,7 +234,7 @@ func disponi() -> void:
 	var rm: float = (52.0 if stretto else 48.0) if telefono else clampf(minf(dim.x, dim.y) * 0.11, 80.0, 105.0)
 	var dm: float = rm * 2.0 + 8.0
 	# la carta in alto di lato sta accanto ai tasti di pausa e vista; da mancini, nell'angolo opposto, prima dei contatori
-	var carta_a_sinistra: bool = carta_alta and mancino and not stretto
+	var carta_a_sinistra: bool = carta_alta and mancino and not in_piedi
 	var cont_x: float = da_c + (dm + 8.0 if carta_a_sinistra else 0.0)
 	_posto(contatori, Rect2(cont_x, alto_a, largo_c, contatori.altezza()))
 	var sotto: float = alto_a + contatori.altezza() + 8.0
@@ -242,6 +243,8 @@ func disponi() -> void:
 	var dove_carta: Rect2 = Rect2(sx, giu - (dq + 10.0 if stretto else 0.0) - dm, dm, dm)
 	if carta_alta and stretto:
 		dove_carta.position = Vector2(sx if mancino else dx - dm, sotto + 64.0)
+	elif carta_alta and in_piedi:      # sotto i tasti d'angolo: accanto finirebbe in mezzo al cielo, dove sta il nemico
+		dove_carta.position = Vector2(sx, sotto + 64.0) if mancino else Vector2(dx - dm, alto_a + 64.0)
 	elif carta_alta:
 		dove_carta.position = Vector2(da_c if mancino else dx - 104.0 - dm, alto_a)
 	_posto(carta, dove_carta, mancino and not carta_alta)
@@ -250,7 +253,7 @@ func disponi() -> void:
 		_posto(radio, Rect2(sx + 64.0, sotto, area.size.x - 64.0, 56.0))
 	else:
 		var da: float = cont_x + largo_c + 12.0
-		var a: float = dove_carta.position.x - 8.0 if carta_alta and not mancino else dx - 96.0 - 12.0
+		var a: float = dove_carta.position.x - 8.0 if carta_alta and not mancino and not in_piedi else dx - 96.0 - 12.0
 		var w: float = minf(480.0, a - da)
 		_posto(radio, Rect2(clampf(dim.x / 2.0 - w / 2.0, da, a - w), alto_a, w, 56.0))
 	_posto(radio_rotta, Rect2(radio.position.x / k + radio.size.x / k / 2.0 - 22.0, alto_a, 44, 44))
