@@ -29,18 +29,16 @@ static func prima() -> Dictionary:
 	aerei_finti()
 	CatalogoHangar.cartella_aerei = BASE + "/aerei/"
 	CatalogoHangar.cartella_dati = BASE + "/dati/"
-	# carriera usa e getta, e i dati del volo libero (finti) così i tre modi si vedono
+	# carriera usa e getta
 	ComuneConto.svuota(BASE + "/carriera")
 	Archivio.apri(ServizioLocale.new(BASE + "/carriera"))
-	for modo: String in ["dogfight", "libera"]:
-		scrivi_json(BASE + "/modi/%s.json" % modo, {"id": modo})
-	SceltaVolo.cartella_libera = BASE + "/modi/"
 	SceltaVolo.missione_campagna = &"op3-m1"
 	SceltaVolo.aereo = &""
 	SceltaVolo.livrea = &""
 	SceltaVolo.carico = &"pulito"
 	SceltaVolo.scegli(&"campagna")
 	KitMenu.punto_finto = 1.0
+	MosseUI.attive = false                # qui contano i posti: il percorso lo guarda prova_menu_mosse
 	KitMenu.sicura_finta = Vector4.ZERO
 	Impostazioni.scrivi("gioco/lingua", "en")
 	return valori
@@ -52,10 +50,10 @@ static func dopo(valori: Dictionary) -> void:
 		Impostazioni.scrivi(voce, valori[voce])
 	CatalogoHangar.cartella_aerei = "res://mezzi/aerei/"
 	CatalogoHangar.cartella_dati = "res://dati/aerei/"
-	SceltaVolo.cartella_libera = Campagna.CARTELLA + "missioni/"
 	Archivio.chiudi()
 	MenuPrincipale.scena_conto = "res://interfaccia/conto/conto.tscn"
 	KitMenu.punto_finto = 0.0
+	MosseUI.attive = true
 	KitMenu.sicura_finta = Vector4(-1.0, -1.0, -1.0, -1.0)
 
 
@@ -189,7 +187,9 @@ func _scritta_sta(c: Control) -> bool:
 		return true
 	if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
 		return true
-	var largo: float = c.get_theme_font("font").get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+	var largo: float = 0.0
+	for riga: String in testo.split("\n"):
+		largo = maxf(largo, c.get_theme_font("font").get_string_size(riga, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x)
 	var margini: float = 0.0
 	if c is Button:
 		var s: StyleBox = c.get_theme_stylebox("normal")

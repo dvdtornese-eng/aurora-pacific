@@ -126,6 +126,9 @@ func _inquadra(q: Dictionary, centro: Vector3) -> void:
 	_camera.rotate_object_local(Vector3.BACK, deg_to_rad(q.get("rollio", 0.0)))
 	for o: Dictionary in q.get("oggetti", []):
 		_posa_oggetto(o)
+	# da un'inquadratura all'altra la camera salta: piante e case si costruiscono tutte prima della foto, non un poco per fotogramma
+	if _pezzi.has(&"isole"):
+		(_pezzi[&"isole"] as Isole).tutto_subito()
 	for i: int in int(_opzioni.get("attesa", "6")):
 		var passo: Vector3 = -_camera.global_basis.z * float(q.get("corre", 0.0)) * get_process_delta_time()
 		_camera.global_position += passo

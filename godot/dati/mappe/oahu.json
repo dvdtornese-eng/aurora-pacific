@@ -424,5 +424,8 @@
     -2250
    ]
   ]
- }
+ },
+ "case": [
+  "res://mezzi/citta/pacifico/pacifico.glb"
+ ]
 }

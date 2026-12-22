@@ -45,7 +45,10 @@ var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
 var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
+var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
+var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi gioca, e qualcuno gli taglia la strada
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
@@ -104,6 +107,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	_dati = dati_missione if dati_missione.has("giocatore") else VoloLibero.dati(dati_missione)
 	seme = seme_partita
 	caso = Caso.new(seme_partita)
+	mischia = Mischia.new(seme_partita)
 	armi = Armi.new()
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
@@ -122,6 +126,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
+	si_scortano = storia.preziosi()
 	_preziosi = storia.preziosi() if _dati.get("senza_danni", false) else ([] as Array[StringName])
 	sit.mondo = mondo
 	sit.aerei = aerei
@@ -388,6 +393,7 @@ func _metti_nave(d: Dictionary) -> void:
 	n.nodi = d["nodi"]
 	n.nodi_ordinati = n.nodi
 	n.resiste = int(d.get("resiste", 0))
+	n.visto_come = StringName(d.get("visto_come", ""))
 	n.esplode = d.get("esplode", false)
 	n.compito = d["compito"]
 	Navigazione.posa(n, 0.0, mare_mosso)
@@ -489,6 +495,7 @@ func passo(c: ComandiVolo) -> void:
 	_comandi(c)
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()
+	mischia.passo(self)
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
 		Gesti.muovi(g, secondi())
@@ -498,6 +505,7 @@ func passo(c: ComandiVolo) -> void:
 		p.aggiorna()
 	if giocatore.modello is VoloArcade:
 		(giocatore.modello as VoloArcade).accanto = _passo_di_chi_e_davanti()
+		(giocatore.modello as VoloArcade).raddrizza = c.automatico
 	for a: Aereo in aerei:
 		if a.vivo or not a.a_terra:
 			(a.modello as ModelloVolo).passo(a, DT, mondo)
@@ -664,7 +672,7 @@ func _danni() -> void:
 	for a: Aereo in aerei:
 		var d: Danni = a.danni as Danni
 		var g: GruppoMissione = gruppi[_gruppo_di[a.id]]
-		d.minimo = g.salute_minima if t < g.protetto_fino else 0.0
+		d.minimo = g.salute_minima if t < g.protetto_fino and not _condannati.has(a.id) else 0.0
 		if d.intoccabile and a.vivo and not a.a_terra and a.pos.y - TOCCA_TERRA <= mondo.quota_suolo(a.pos.x, a.pos.z):
 			risparmia(a)
 		d.passo(a, DT, _ev, caso, mondo)
@@ -741,6 +749,48 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	e.nome = &"siluro" if o.siluro() else &"bomba"
 	e.vel = v
 	e.forza = o.scala()
+
+
+# ---- fra un'ondata e l'altra ----
+
+## chi entra può comparire dove serve adesso e non in un punto fisso: a `m` metri da `a`, a `gradi` dal suo muso (+ = a destra), `su`
+## metri più in alto, già rivolto verso di lui. Se di là si uscirebbe dall'area, viene dalla parte del centro
+func _arriva(g: GruppoMissione, d: Dictionary) -> void:
+	var chi: Array[Mezzo] = mezzi_di(StringName(d["a"]))
+	if chi.is_empty():
+		return
+	var da: Vector3 = chi[0].pos
+	var f: Vector3 = Compiti._verso(chi[0].avanti(), verso_iniziale)
+	var ang: float = float(d.get("gradi", 0.0)) * Numeri.GRADI
+	var dir: Vector3 = f * Numeri.coseno(ang) + f.cross(Vector3.UP) * Numeri.sen(ang)
+	var m: float = d["m"]
+	if Compiti.piano(da + dir * m, _centro) > _raggio * 0.9:
+		dir = Compiti._verso(_centro - da, dir)
+	var p: Vector3 = da + dir * m
+	p.y = clampf(da.y + float(d.get("su", 0.0)), mondo.quota_suolo(p.x, p.z) + 350.0, _centro.y - 250.0)
+	g.inizio = p
+	g.sq.capo.metti(p, -dir, g.velocita)
+	g.sq.schiera()
+	for a: Aereo in g.membri:
+		(a.pilota as PilotaIA).casa = p
+
+
+## l'aereo torna com'era alla partenza; una nave perde i segni delle bombe già prese. Chi sta cadendo o affonda non si ripara più
+func ripara(chi: StringName) -> void:
+	for m: Mezzo in mezzi_di(chi):
+		if m is Nave:
+			(m as Nave).riparata()
+			evento(Evento.Tipo.INCENDIO, m.pos, m.id).forza = 0.0
+		elif m is Aereo and m.vivo and not ((m as Aereo).danni as Danni).fuori_combattimento():
+			var a: Aereo = m as Aereo
+			var prima: Danni = a.danni as Danni
+			var dopo: Danni = Danni.prepara(a, sagome, armi)
+			dopo.sconto = prima.sconto
+			dopo.pilota_tenace = prima.pilota_tenace
+			dopo.cede_sotto = prima.cede_sotto
+			a.menomazioni = Menomazioni.new()
+			if prima.fuoco > 0.0:
+				evento(Evento.Tipo.INCENDIO, a.pos, a.id).forza = 0.0
 
 
 func _bombe() -> void:
@@ -1204,14 +1254,17 @@ func ordina(gruppo: StringName, compito: Dictionary) -> void:
 	(gruppi[gruppo] as GruppoMissione).assegna(compito, passo_n)
 
 
-## `accanto` = { a, scarto }: comincia dove è adesso quell'aereo (dal formato 11), e non dove dice la missione
-func entra(gruppo: StringName, accanto: Dictionary = {}) -> void:
+## `accanto` = { a, scarto }: comincia dove è adesso quell'aereo, sulla sua rotta; `arriva` = { a, m, gradi, su }: a quella distanza da lui,
+## rivolto verso di lui (tutt'e due dal formato 11). Senza, dove dice la missione
+func entra(gruppo: StringName, accanto: Dictionary = {}, arriva: Dictionary = {}) -> void:
 	var g: GruppoMissione = gruppi[gruppo]
 	if not g.in_volo:
 		if not accanto.is_empty():
 			_porta_accanto(g, accanto)
 		g.in_volo = true
 		g.da = passo_n
+		if not arriva.is_empty():
+			_arriva(g, arriva)
 		_sul_ponte(g)
 		aerei.append_array(g.membri)
 
@@ -1248,7 +1301,6 @@ func proteggi(gruppo: StringName, fino: float, salute_minima: float) -> void:
 ## la missione dice che cadono: gli ultimi della formazione, come li avesse colpiti chi hanno in coda
 func abbatti(gruppo: StringName, quanti: int, paracadute: bool) -> void:
 	var g: GruppoMissione = gruppi[gruppo]
-	g.protetto_fino = -1.0
 	for i: int in range(g.membri.size() - 1, -1, -1):
 		var a: Aereo = g.membri[i]
 		if quanti <= 0:
@@ -1256,6 +1308,7 @@ func abbatti(gruppo: StringName, quanti: int, paracadute: bool) -> void:
 		if not a.vivo or g.tolto.has(a.id):
 			continue
 		quanti -= 1
+		_condannati[a.id] = true                             # solo lui: ai compagni la protezione resta (op3-g1, op4-g1: una perdita scritta ne portava dietro altre due)
 		var chi: int = -1
 		var vicino: float = 1500.0
 		for o: Aereo in nemici_di(a.squadra):

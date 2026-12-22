@@ -1,0 +1,505 @@
+{
+ "id": "yamato",
+ "categoria": "nave",
+ "nome": "Corazzata Yamato",
+ "versione": 1,
+ "dal": "1941-12-16",
+ "al": "1945-04-07",
+ "licenza": "cc0",
+ "uso": "Corazzata giapponese: è anche la gemella Musashi. Bersaglio visto da vicino nel Sibuyan (op9-m2) e nell'ultima uscita (op10-m3), nemica a Samar (op9-m4).",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.974,
+  "quote": {
+   "chiglia": -0.2562,
+   "galleggiamento": -0.22,
+   "ponte": -0.161,
+   "sopra": 0.69
+  }
+ },
+ "misure": {
+  "lunghezza": 263.0,
+  "pescaggio": 10.4,
+  "quota_ponte": 8.5
+ },
+ "torri": [
+  {
+   "x": [
+    -8.6,
+    8.6
+   ],
+   "y": [
+    48.4,
+    86
+   ],
+   "z": [
+    9.24,
+    14.1
+   ],
+   "perno": [
+    0,
+    58.6
+   ],
+   "guarda": "prua",
+   "canne": [
+    {
+     "da": {
+      "x": [
+       1.2,
+       3.8
+      ],
+      "y": [
+       68.6,
+       87
+      ],
+      "z": [
+       9,
+       15
+      ]
+     },
+     "sposta": [
+      -2.44,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "x": [
+    -8.6,
+    8.6
+   ],
+   "y": [
+    27.5,
+    64.6
+   ],
+   "z": [
+    12.48,
+    18.2
+   ],
+   "perno": [
+    0,
+    38.2
+   ],
+   "guarda": "prua",
+   "canne": [
+    {
+     "da": {
+      "x": [
+       1.2,
+       3.8
+      ],
+      "y": [
+       47.5,
+       66
+      ],
+      "z": [
+       12,
+       19
+      ]
+     },
+     "sposta": [
+      -2.44,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "x": [
+    -8.6,
+    8.6
+   ],
+   "y": [
+    -106,
+    -67.9
+   ],
+   "z": [
+    7.39,
+    12.2
+   ],
+   "perno": [
+    0,
+    -77.6
+   ],
+   "guarda": "poppa",
+   "canne": [
+    {
+     "da": {
+      "x": [
+       1.2,
+       3.8
+      ],
+      "y": [
+       -107,
+       -87.6
+      ],
+      "z": [
+       7,
+       13
+      ]
+     },
+     "sposta": [
+      -2.44,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "x": [
+    -5.4,
+    5.4
+   ],
+   "y": [
+    14,
+    37
+   ],
+   "z": [
+    19.3,
+    23.7
+   ],
+   "perno": [
+    0,
+    20.6
+   ],
+   "guarda": "prua",
+   "copia": {
+    "da": {
+     "x": [
+      -8.6,
+      8.6
+     ],
+     "y": [
+      27.5,
+      64.6
+     ],
+     "z": [
+      12.48,
+      18.2
+     ]
+    },
+    "perno": [
+     0,
+     38.2,
+     12.48
+    ],
+    "scala": [
+     0.62,
+     0.6,
+     0.75
+    ]
+   },
+   "canne": [
+    {
+     "da": {
+      "x": [
+       0.7,
+       2.4
+      ],
+      "y": [
+       26.3,
+       38
+      ],
+      "z": [
+       19,
+       24
+      ]
+     },
+     "sposta": [
+      -1.51,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "x": [
+    -5.4,
+    5.4
+   ],
+   "y": [
+    -73.5,
+    -50
+   ],
+   "z": [
+    11.46,
+    15.6
+   ],
+   "perno": [
+    0,
+    -56.7
+   ],
+   "guarda": "poppa",
+   "copia": {
+    "da": {
+     "x": [
+      -8.6,
+      8.6
+     ],
+     "y": [
+      -84,
+      -47.2
+     ],
+     "z": [
+      11.46,
+      16.8
+     ]
+    },
+    "perno": [
+     0,
+     -56.7,
+     11.46
+    ],
+    "scala": [
+     0.62,
+     0.6,
+     0.75
+    ]
+   },
+   "canne": [
+    {
+     "da": {
+      "x": [
+       0.7,
+       2.4
+      ],
+      "y": [
+       -74,
+       -62.2
+      ],
+      "z": [
+       11,
+       16
+      ]
+     },
+     "sposta": [
+      -1.51,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "livrea": {
+  "nome": "Grigio di Kure, ponte di legno",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.4,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.5,
+    "colore": "#565C61"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 4.5,
+   "sotto": 11.4,
+   "colore": "#8B7B60"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    8,
+    41
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    -16,
+    31
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    -35,
+    46
+   ]
+  ],
+  "bocche": [
+   [
+    -15,
+    -6,
+    12
+   ],
+   [
+    15,
+    -6,
+    12
+   ],
+   [
+    -15,
+    -20,
+    12
+   ],
+   [
+    15,
+    -20,
+    12
+   ],
+   [
+    -15,
+    -34,
+    12
+   ],
+   [
+    15,
+    -34,
+    12
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 54000,
+  "torre": 2300,
+  "lontano": 5800
+ },
+ "lontano_da": 1700,
+ "lontano_togli_sotto": 8.5,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure della Yamato, tre torri principali con una canna aggiunta copiata dalle sue, due torri da 155 ricavate dalle altre e rimpicciolite, fumaiolo inclinato, torre di comando più snella, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Haruna. La torre di comando vera era un blocco liscio, non una pagoda.",
+  "Il ponte vero aveva un'onda fra prua e torri; qui è dritto.",
+  "La selva di mitragliere del 1944 non c'è.",
+  "Posizione delle torri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "classe Kongo dopo il secondo rifacimento: 222,65 m, larga 31, pescaggio 9,72 [DA VERIFICARE]",
+  "livrea": "grigio d'arsenale e coperta di teak; tinte [DA VERIFICARE]",
+  "torri": "posizione presa dal modello di Meshy"
+ },
+ "taglio": "EXACT",
+ "piega": [
+  {
+   "che": "il fumaiolo pende all'indietro",
+   "dove": {
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -19.5,
+     -4.6
+    ],
+    "z": [
+     19,
+     28.4
+    ]
+   },
+   "z": [
+    19.5,
+    24
+   ],
+   "inclina": -0.42,
+   "alza": 1.3
+  },
+  {
+   "che": "la torre di comando, più snella",
+   "dove": {
+    "x": [
+     -14,
+     14
+    ],
+    "y": [
+     -5.5,
+     16
+    ]
+   },
+   "z": [
+    19,
+    26
+   ],
+   "centro": [
+    0,
+    4
+   ],
+   "scala": [
+    0.68,
+    0.78
+   ]
+  }
+ ],
+ "sposta": [
+  {
+   "da": {
+    "x": [
+     -8.6,
+     8.6
+    ],
+    "y": [
+     -84,
+     -47.2
+    ],
+    "z": [
+     11.46,
+     16.8
+    ]
+   }
+  },
+  {
+   "da": {
+    "x": [
+     -6.6,
+     6.6
+    ],
+    "y": [
+     13.9,
+     27.4
+    ],
+    "z": [
+     19.3,
+     24.5
+    ]
+   }
+  }
+ ],
+ "togli": [
+  {
+   "che": "l'albero e i cavi fra fumaiolo e torre: la Yamato ne aveva uno solo, dietro",
+   "x": [
+    -14,
+    14
+   ],
+   "y": [
+    -33,
+    -5.3
+   ],
+   "z": [
+    30.3,
+    60
+   ]
+  }
+ ]
+}

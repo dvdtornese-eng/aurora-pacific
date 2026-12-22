@@ -6,6 +6,7 @@ extends Node
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
+##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -84,7 +85,8 @@ func _ready() -> void:
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
 	await get_tree().process_frame
 	if _principale.scena != &"volo":
-		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")))
+		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")), {"aereo": _opzioni.get("aereo", "f6f"), "carico": _opzioni.get("carico", "pulito"),
+			"seme": _principale.seme, "difficolta": Impostazioni.leggi("gioco/difficolta")})
 		await _principale.vai(&"volo")
 	_disegna(false)
 
@@ -121,7 +123,7 @@ func _process(delta: float) -> void:
 	if _t() >= _stato_a:
 		_stato_a += 5.0
 		var io: Aereo = b.giocatore
-		_dice("stato", "quota %d m · %d km/h · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), io.salute, _mano.guida,
+		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
 	if b.finita:
 		if _dopo == 0.0:
@@ -146,6 +148,8 @@ func _annota(b: Battaglia, delta: float) -> void:
 			_dice("guarda", "%s (era %s da %.1f s) · id %d a %d m" % [g, _guida, _t() - _guida_da, _mano.segue, roundi(_mano.distanza)])
 		_guida = g
 		_guida_da = _t()
+	if b.storia.esito == &"":              # a battaglia decisa si può anche solo guardare il mare
+		_misure.guida(g, _t())
 	_guarda_vuoto(b, g == &"filmato")
 	_guarda_morte(b)
 	if g in [&"anticipo", &"riquadro"]:

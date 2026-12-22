@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [0, 0, 0] },
  "area": { "centro": [-7000, -6500], "raggio_m": 16000, "tetto_m": 7000, "richiamo": "op3-g1.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f" },
+ "ripiego_modelli": {},
 
  "punti": {
   "sand": [-3074, 0, 667],
@@ -65,7 +65,7 @@
  ],
 
  "obiettivi": [
-  { "id": "scorta", "genere": "principale", "testo": "op3-g1.obiettivo.scorta", "segna": ["guida", "primi", "alti", "destri", "ultimi"],
+  { "id": "scorta", "genere": "principale", "testo": "op3-g1.obiettivo.scorta", "segna": ["guida", { "cosa": "primi", "fino": "fumo" }, { "cosa": "alti", "fino": "via_gli_alti" }, { "cosa": "destri", "fino": "fuori" }, "ultimi"],
    "riesce": { "tipo": "dopo", "innesco": "messaggio", "secondi": 1 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "vivi", "gruppo": "guida", "al_massimo": 0 },
@@ -113,7 +113,8 @@
   { "id": "primo_perso", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "sopra", "secondi": 8 },
     { "tipo": "vivi", "gruppo": "kate", "almeno": 6 } ] }, "allora": [
-   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 } ] },
+   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 50, "salute_minima": 0.3 } ] },
   { "id": "fumo", "se": { "tipo": "dopo", "innesco": "sopra", "secondi": 11 }, "allora": [
    { "tipo": "perde", "gruppo": "guida", "al_secondo": 0.0015 },
    { "tipo": "radio", "battuta": "op3-g1.radio.fumo" },
@@ -135,11 +136,14 @@
     { "tipo": "dopo", "innesco": "in_salita", "secondi": 7 },
     { "tipo": "distanza", "a": "alti", "b": "guida", "sotto_m": 5200 } ] }, "allora": [
    { "tipo": "fase", "id": "prima_picchiata" },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 60, "salute_minima": 0.3 },
    { "tipo": "radio", "battuta": "op3-g1.radio.in_arrivo", "da": "tre", "urgente": true } ] },
   { "id": "in_mezzo", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "in_arrivo", "secondi": 0 },
-    { "tipo": "distanza", "a": "giocatore", "b": "alti", "sotto_m": 1000 },
-    { "tipo": "distanza", "a": "alti", "b": "guida", "sopra_m": 1500 },
+    { "tipo": "distanza", "a": "giocatore", "b": "alti", "sotto_m": 1600 },
+    { "tipo": "distanza", "a": "giocatore", "b": "guida", "sopra_m": 450 },
+    { "tipo": "quota", "chi": "giocatore", "sopra_m": 3400 },
+    { "tipo": "distanza", "a": "alti", "b": "guida", "sopra_m": 1000 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passati", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-g1.radio.in_mezzo", "urgente": true },
    { "tipo": "compito", "gruppo": "alti", "compito": { "tipo": "attacca", "gruppi": ["giocatore", "capo", "tre"], "stile": "duello" } },
@@ -155,7 +159,8 @@
   { "id": "colpiti", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "passati", "secondi": 4 },
     { "tipo": "vivi", "gruppo": "kate", "almeno": 3 } ] }, "allora": [
-   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 } ] },
+   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 50, "salute_minima": 0.3 } ] },
   { "id": "via_gli_alti", "se": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "in_mezzo", "secondi": 22 },
     { "tipo": "tempo", "secondi": 134 } ] }, "allora": [
@@ -181,11 +186,14 @@
     { "tipo": "dopo", "innesco": "altri_in_quota", "secondi": 7 },
     { "tipo": "distanza", "a": "destri", "b": "guida", "sotto_m": 5200 } ] }, "allora": [
    { "tipo": "fase", "id": "seconda_picchiata" },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 45, "salute_minima": 0.3 },
    { "tipo": "radio", "battuta": "op3-g1.radio.a_destra", "da": "capo", "urgente": true } ] },
   { "id": "in_mezzo_2", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "a_destra", "secondi": 0 },
-    { "tipo": "distanza", "a": "giocatore", "b": "destri", "sotto_m": 1000 },
-    { "tipo": "distanza", "a": "destri", "b": "guida", "sopra_m": 1500 },
+    { "tipo": "distanza", "a": "giocatore", "b": "destri", "sotto_m": 1600 },
+    { "tipo": "distanza", "a": "giocatore", "b": "guida", "sopra_m": 450 },
+    { "tipo": "quota", "chi": "giocatore", "sopra_m": 3400 },
+    { "tipo": "distanza", "a": "destri", "b": "guida", "sopra_m": 1000 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passati_2", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op3-g1.radio.muso_contro_muso", "urgente": true },
    { "tipo": "compito", "gruppo": "destri", "compito": { "tipo": "attacca", "gruppi": ["giocatore", "capo", "tre"], "stile": "duello" } },
@@ -200,13 +208,20 @@
   { "id": "colpiti_2", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "passati_2", "secondi": 4 },
     { "tipo": "vivi", "gruppo": "kate", "almeno": 3 } ] }, "allora": [
-   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 } ] },
+   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 50, "salute_minima": 0.3 } ] },
   { "id": "colpiti_ancora", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "passati", "secondi": 0 },
     { "tipo": "dopo", "innesco": "passati_2", "secondi": 8 },
     { "tipo": "vivi", "gruppo": "kate", "almeno": 3 } ] }, "allora": [
-   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 } ] },
+   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 50, "salute_minima": 0.3 } ] },
 
+  { "id": "nessuno_li_ferma", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "a_destra", "secondi": 30 },
+    { "tipo": "vivi", "gruppo": "kate", "almeno": 3 },
+    { "tipo": "non", "di": { "tipo": "evento", "evento": "COLPO_AEREO", "da": "giocatore", "almeno": 1 } } ] }, "allora": [
+   { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 3 } ] },
   { "id": "atollo", "se": { "tipo": "distanza", "a": "guida", "b": "sand", "sotto_m": 5600 }, "allora": [
    { "tipo": "fase", "id": "atollo" },
    { "tipo": "contraerea", "stato": "fuoco" },

@@ -9,8 +9,9 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'op4-g1': 12 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6, 'op4-m3': 6, 'op7-m3': 7, 'op2-m1': 8, 'op3-g1': 8, 'op1-g2': 9, 'modi': 11, 'op4-g1': 12, 'op9-m2': 16 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const DUE_MOTORI = ['g4m', 'g3m', 'b25', 'b26', 'ki21', 'p38'];   // chi può perderne uno e restare in volo
+const NAVE_NASCOSTA = 15;   // da questo formato una nave nemica può restare senza segno, anche sulla carta, finché qualcuno non la trova
 const ACCANTO = 11;   // da questo formato chi entra può cominciare vicino a dove è adesso un altro aereo
 const RIMBALZO = 13;   // da questo formato ci sono le bombe che rimbalzano sull'acqua e le navi che esplodono («esplode»)
 const FERMI = 10;   // da questo formato un gruppo può restare parcheggiato sul ponte («fermi»), anche verso prua
@@ -20,8 +21,10 @@ const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore
 const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
 const FUMI = ['nero', 'grande', 'medio', 'piccolo', 'bianco'];
 const PARTI = ['usa', 'giappone'];
+const MUTE_DA_SISTEMARE = ['op10-g1', 'op6-s2', 'op7-g2', 'op9-g2'];   // batterie dichiarate e mai accese: quando un innesco le accende si toglie la missione da qui
 /** le piste disegnate sulla mappa della missione: il motore le conosce per nome */
-const pisteDi = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).piste ?? []).map(p => p.nome) : []; };
+const pisteVere = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).piste ?? [] : []; };
+const pisteDi = mappa => pisteVere(mappa).map(p => p.nome);
 const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'];
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
@@ -80,6 +83,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     // il salto dentro una missione: dove si riapre, con che tempo, che cosa si legge sul nero (un testo senza voce)
     area: v => v && terna([...(v.centro ?? []), v.raggio_m]) && numero(v.tetto_m) && Object.keys(v).length === 3, scritta: v => /\.scritta\./.test(v) && esiste(new Set(Object.keys(testi.testi)), v) && !testi.testi[v].voce,
     tempo: v => v && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => k === 'vento' ? terna(x) : k === 'rovesci' ? Number.isInteger(x) && x > 0 && x <= 6 : k === 'fumi' ? Array.isArray(x) && x.every(f => FUMI.includes(f.brucia) && f.pos?.length === 2 && f.pos.every(numero)) : ['ora', 'livello', 'foschia'].includes(k) && numero(x) && x >= 0),
+    arrivo: v => m.formato >= 11 && v && (esiste(gruppi, v.a) || esiste(navi, v.a)) && numero(v.m) && v.m >= 1000 && Object.keys(v).every(k => ['a', 'm', 'gradi', 'su'].includes(k)),
     vicino_a: v => v && esiste(gruppi, v.a) && terna(v.scarto) && Object.keys(v).length === 2,
     aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
@@ -107,6 +111,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (v.tipo === 'salto') { scritte.add(v.scritta); if (!(v.rotta >= 0 && v.rotta < 360) || !(v.velocita > 30 && v.velocita < 200)) no(dove, 'salto: rotta o velocità impossibili'); else if (terna(v.pos)) dentro(v.pos, `${dove}, salto`, 0, [v.area ?? m.area]); }
     if (v.tipo === 'radio') lista(v.battuta).forEach(b => battute.add(b));
     if (v.tipo === 'nodi' && !(v.nodi >= 0 && v.nodi <= 40)) no(dove, `nodi: ${v.nodi} non è una velocità da nave`);
+    if (v.tipo === 'sbanda' && ((v.gradi === undefined && v.prua_gradi === undefined) || !(Math.abs(v.gradi ?? 0) <= 25) || !((v.prua_gradi ?? 0) >= 0 && (v.prua_gradi ?? 0) <= 6))) no(dove, 'sbanda: servono «gradi» (da -25 a 25) o «prua_gradi» (da 0 a 6)');
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (v.tipo === 'entra' && v.accanto) {
       if (m.formato < ACCANTO) no(dove, `entrare accanto a qualcuno si può dal formato ${ACCANTO}, la missione dichiara il ${m.formato}`);
@@ -183,6 +188,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!terna(n.pos) || n.pos[1] !== 0) no(dove, 'posizione: serve [x, 0, z]'); else dentro(n.pos, dove);
     if (!numero(n.rotta) || n.rotta < 0 || n.rotta >= 360 || !(n.nodi >= 0 && n.nodi <= 36)) no(dove, 'rotta o nodi');
     if (n.resiste !== undefined && !(n.resiste >= 1)) no(dove, '«resiste» è il numero di colpi che regge');
+    const trovata = m.inneschi.some(i => i.allora.some(a => a.tipo === 'riconosci' && a.gruppo === n.id));
+    if (n.visto_come !== undefined && !(n.visto_come === 'niente' && n.parte !== m.giocatore.parte)) no(dove, '«visto_come» di una nave può essere solo niente, e solo per una nemica');
+    if (n.visto_come && m.formato < NAVE_NASCOSTA) no(dove, `una nave con «visto_come» si può dal formato ${NAVE_NASCOSTA}, la missione dichiara il ${m.formato}`);
+    if (!!n.visto_come !== trovata) no(dove, '«visto_come» e l\'azione «riconosci» vanno insieme');
     if (n.esplode !== undefined && (n.esplode !== true || !n.resiste)) no(dove, '«esplode» è vero oppure non c\'è, e vuole «resiste»');
     if (n.esplode && m.formato < RIMBALZO) no(dove, `«esplode» c'è dal formato ${RIMBALZO}, la missione dichiara il ${m.formato}`);
     voce('compiti', n.compito, dove, true);
@@ -196,6 +205,11 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const b of m.bersagli) { dentro(b.pos, b.id); if (!FUMI.includes(b.brucia)) no(b.id, `brucia «${b.brucia}»: può essere nero, grande, medio, piccolo o bianco`); }
   for (const c of m.contraerea) if (c.nave ? !navi.has(c.nave) || c.pos : !c.pos) no(c.id, 'una batteria sta su una nave che esiste o in un posto a terra'); else if (c.pos) dentro(c.pos, c.id);
   for (const c of m.contraerea) if (c.spara_a_tutti !== undefined && c.spara_a_tutti !== true) no(c.id, '«spara_a_tutti» è vero oppure non c\'è');
+  // una batteria nasce spenta: se nessun innesco le dice di fare fuoco resta muta per tutta la missione (op9-m2, 22/12)
+  if (!MUTE_DA_SISTEMARE.includes(m.id)) {
+    const fuoco = m.inneschi.flatMap(i => i.allora ?? []).filter(a => a.tipo === 'contraerea' && a.stato === 'fuoco');
+    for (const c of m.contraerea) if (!fuoco.some(a => !a.elenco || a.elenco.includes(c.id))) no(c.id, 'nessun innesco accende questa batteria: ci vuole un\'azione «contraerea» con stato «fuoco»');
+  }
   const q = m.ambiente, scarto_h = ((q.fuso - q.lon / 15 + 36) % 24) - 12;      // da qui il cielo calcola il sole vero di quel giorno
   if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
   if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
@@ -221,6 +235,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const g of m.gruppi) if (Boolean(g.in_attesa) !== entrati.has(g.id)) no(`gruppo ${g.id}`, '«in_attesa» e l\'azione «entra» vanno insieme');
   for (const o of m.obiettivi) for (const k of ['quando', 'riesce', 'fallisce']) if (o[k]) voce('condizioni', o[k], `obiettivo ${o.id}`); else if (k !== 'quando') no(`obiettivo ${o.id}`, `manca «${k}»`);
   // in volo gli ordini arrivano solo dalla radio: ogni obiettivo dice che cosa segnare, o perché non c'è niente da segnare
+  const scende = (JSON.stringify(m).match(/"tipo":"a_terra","chi":"giocatore","dove":"[^"]*"/g) ?? []).join();   // le piste su cui il giocatore deve scendere
   const segni = (elenco, dove) => {
     for (const x of elenco ?? []) {
       const v = typeof x === 'string' ? { cosa: x } : x;
@@ -228,6 +243,9 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (!['*nave', '*terra'].includes(v.cosa) && (v.cosa === 'giocatore' || !TIPI.luogo(v.cosa))) no(dove, `«${v.cosa}» non c'è nella missione`);
       for (const k of ['dopo', 'fino']) if (v[k] !== undefined && !TIPI.innesco(v[k])) no(dove, `l'innesco «${v[k]}» non esiste`);
       if (v.attesa_s !== undefined && !(v.attesa_s > 0 && v.dopo)) no(dove, 'attesa_s vuole un numero e «dopo»');
+      // chi segue BASE a dito tiene il BOOST fin quasi sul segno, e col BOOST l'aereo non scende da solo: a metà pista lo lascia tardi (22/12, op4-m4)
+      const p = v.casa && m.punti?.[v.cosa];
+      if (p) for (const q of pisteVere(m.ambiente?.mappa)) if (scende.includes(`"${q.nome}"`) && Math.hypot(p[0] - q.centro[0], p[2] - q.centro[1]) < q.lunghezza / 2 + 100) no(dove, `il segno di casa «${v.cosa}» sta sulla pista: va sul sentiero di discesa, qualche centinaio di metri prima`);
       if (v.nascosto && !m.gruppi.some(g => g.id === v.cosa && g.visto_come)) no(dove, `«${v.cosa}» non è nascosto: basta il nome`);
       // 22/12, op2-s2: chi non si sa ancora chi è non ha il segno del suo gruppo, e per due minuti a schermo non c'era niente
       if (!v.nascosto && m.gruppi.some(g => g.id === v.cosa && g.visto_come === 'ignoto')) no(dove, `«${v.cosa}» non si sa ancora chi è: senza «nascosto» a schermo non c'è niente finché non gli si arriva a 3 km`);

@@ -4,6 +4,13 @@
 	'use strict';
 
 	const config = JSON.parse(document.getElementById('configurazione').textContent);
+	// Safari e Firefox aprono anche brotli, che pesa meno: chi lo sa fare prende quella copia. Se una volta è andata male si torna a gzip
+	const SOLO_GZIP = 'aurora-pacific-3d-gzip';
+	const BROTLI = (() => { try { new DecompressionStream('brotli'); return !localStorage.getItem(SOLO_GZIP); } catch (e) { return false; } })();
+	for (const f of [...Object.values(config.file), ...Object.values(config.pacchetti || {})]) {
+		f.come = BROTLI && f.br ? 'brotli' : 'gzip';
+		if (f.come === 'brotli') f.pezzi = f.br;
+	}
 	const elemento = (id) => document.getElementById(id);
 	const attesa = elemento('attesa'), barra = elemento('barra'), nota = elemento('nota'), riprova = elemento('riprova');
 	const tela = elemento('canvas');
@@ -59,21 +66,35 @@
 	// Quando iOS chiude una pagina o le toglie la grafica non dice perché, e dal telefono di chi gioca non arriva niente. La pagina si segna
 	// a che punto è e quanta memoria ha il motore: se la volta dopo trova il segno ancora aperto si ferma a dirlo, e una foto dello schermo
 	// basta a capire. Fermarsi spezza anche il giro di Safari, che riapre da solo una pagina appena caduta. Resta tutto sul dispositivo.
-	const DIARIO = 'aurora-pacific-3d-diario', nascita = Date.now();
+	// Safari apre la pagina nuova in un altro processo, e quella può leggere il segno prima che la vecchia, che se ne va apposta, lo tolga
+	// (iPhone 27.3, 22/12: uscire dal volo sembrava una caduta). Perciò chi esce lascia detto quale pagina era, e chi trova un segno aspetta
+	// un momento quel biglietto prima di parlare di caduta.
+	const DIARIO = 'aurora-pacific-3d-diario', USCITA = DIARIO + '-uscita', nascita = Date.now();
 	let fase = 'scarico', memoria = null, uscita = false;
 	const sistema = (/Version\/([\d.]+)/.exec(navigator.userAgent) || (IPAD ? [] : /CPU (?:iPhone )?OS ([\d_]+)/.exec(navigator.userAgent)) || [])[1]; // la versione di iOS che Safari dichiara è ferma, la sua no
-	const punto = () => ({ fase, secondi: Math.round((Date.now() - nascita) / 1000), mega: memoria ? Math.round(memoria.buffer.byteLength / 1e6) : 0, dietro: document.hidden, versione: config.versione });
+	const punto = () => ({ id: nascita, fase, secondi: Math.round((Date.now() - nascita) / 1000), mega: memoria ? Math.round(memoria.buffer.byteLength / 1e6) : 0, dietro: document.hidden, versione: config.versione });
 	const riga = (d) => [d.fase, d.secondi + ' s', d.mega + ' MB', APPLE ? (IPAD ? 'iPad' : 'iPhone') + (sistema ? ' ' + sistema.replace(/_/g, '.') : '') : '', d.versione].filter(Boolean).join(' · ');
 	const segna = (nuova) => { fase = nuova || fase; if (uscita) return; try { localStorage.setItem(DIARIO, JSON.stringify(punto())); } catch (e) { /* senza memoria si gioca lo stesso */ } };
-	const chiudi = () => { uscita = true; try { localStorage.removeItem(DIARIO); } catch (e) { /* idem */ } };
-	let caduta = null;
-	try { caduta = JSON.parse(localStorage.getItem(DIARIO)); } catch (e) { /* idem */ }
+	const leggi = (che) => { try { return JSON.parse(localStorage.getItem(che)); } catch (e) { return null; } };
+	const chiudi = () => { uscita = true; try { localStorage.setItem(USCITA, String(nascita)); if ((leggi(DIARIO) || {}).id === nascita) localStorage.removeItem(DIARIO); } catch (e) { /* idem */ } };
+	const uscitaApposta = async (d) => { for (let i = 0; i < 10; i++) { if (d.id && leggi(USCITA) === d.id) return true; await new Promise((f) => setTimeout(f, 100)); } return false; };
+	let caduta = leggi(DIARIO);
 	if (caduta && caduta.dietro) caduta = null;                  // era dietro ad altre app: chiuderla è il mestiere del telefono
-	if (caduta) console.warn('chiuso da solo: ' + riga(caduta));
 	segna();
 	setInterval(segna, 4000, '');
-	window.addEventListener('pagehide', chiudi);                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
-	window.addEventListener('pageshow', () => { uscita = false; segna(); });
+	window.addEventListener('pagehide', (e) => {                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
+		chiudi();
+		// Safari può tenere da parte la pagina lasciata, per il tasto «indietro», con il motore e la grafica accesi: riaprendo il gioco ce
+		// n'erano due in memoria (22/12: da 814 a 1454 MB). La grafica si lascia subito, e chi torna indietro riparte da capo
+		if (!e.persisted || !motoreAcceso) return;
+		const gl = elemento('canvas').getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
+		if (spegni) spegni.loseContext();
+	});
+	window.addEventListener('pageshow', (e) => {
+		if (e.persisted) { location.reload(); return; }
+		uscita = false;
+		segna();
+	});
 	document.addEventListener('visibilitychange', () => segna());
 	// la memoria del motore la conosce solo chi lo accende
 	for (const come of ['instantiate', 'instantiateStreaming']) {
@@ -146,6 +167,7 @@
 	tela.addEventListener('webglcontextlost', (e) => {
 		e.preventDefault();
 		e.stopImmediatePropagation();
+		if (uscita) return;                                   // l'ha lasciata la pagina, andandosene
 		guasto(t('grafica') + '\n' + riga(punto()), t('riprova'), ricarica);
 	}, true);
 
@@ -171,6 +193,68 @@
 	});
 	window.addEventListener('pageshow', riaccendi);
 
+	// ---------------------------------------------------------------- il video della giocata migliore
+	// La tela del gioco si ricopia su una più piccola (LARGO sul lato lungo) e si registra quella: sul telefono pesa meno, e il file si manda
+	// anche con poca rete. La copia si fa appena il gioco ha disegnato: più tardi WebGL può averla già svuotata. Il suono si prende dagli
+	// stessi nodi che vanno all'altoparlante. H.264 a livello 4 (E028): il 3.1 si ferma a 1280x720, meno di un iPad o della finestra di un Mac
+	const LARGO = 1280, TIPI_VIDEO = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+	const tipoVideo = typeof MediaRecorder === 'function' && HTMLCanvasElement.prototype.captureStream ? TIPI_VIDEO.find((x) => MediaRecorder.isTypeSupported(x)) : undefined;
+	const alloSpeaker = new Set();
+	let ripresa = null, filmato = null;
+	if (Vero && tipoVideo) {
+		const collega = AudioNode.prototype.connect;
+		AudioNode.prototype.connect = function (a, ...r) {
+			if (a instanceof AudioDestinationNode) alloSpeaker.add(this);
+			return collega.call(this, a, ...r);
+		};
+		const fotogramma = window.requestAnimationFrame.bind(window);
+		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
+	}
+	const comincia = () => {
+		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
+		const piccola = document.createElement('canvas');
+		piccola.width = pari(tela.width);
+		piccola.height = pari(tela.height);
+		const penna = piccola.getContext('2d', { alpha: false }), flusso = piccola.captureStream(30), pezzi = [];
+		const accesi = [...alloSpeaker].filter((n) => n.context.state === 'running'), contesto = accesi.length ? accesi[0].context : null;
+		const nodi = accesi.filter((n) => n.context === contesto);
+		const presa = nodi.length ? contesto.createMediaStreamDestination() : null;
+		for (const n of nodi) n.connect(presa);
+		if (presa) flusso.addTrack(presa.stream.getAudioTracks()[0]);
+		const nastro = new MediaRecorder(flusso, { mimeType: tipoVideo, videoBitsPerSecond: 6e6, audioBitsPerSecond: 128e3 });
+		const io = {
+			ultima: 0,
+			copia(ora) {                                  // trenta al secondo bastano; se non riesce il gioco non deve accorgersene
+				if (ora - this.ultima < 28) return;
+				this.ultima = ora;
+				try { penna.drawImage(tela, 0, 0, piccola.width, piccola.height); } catch (e) { this.buttata = true; }
+			},
+			ferma() { if (nastro.state !== 'inactive') nastro.stop(); },
+			buttata: false,
+		};
+		nastro.ondataavailable = (e) => { if (e.data.size) pezzi.push(e.data); };
+		nastro.onerror = () => { io.buttata = true; };
+		nastro.onstop = () => {
+			for (const n of nodi) n.disconnect(presa);
+			for (const x of flusso.getTracks()) x.stop();
+			if (!io.buttata && pezzi.length) filmato = new Blob(pezzi, { type: tipoVideo.split(';')[0] });
+		};
+		nastro.start(1000);
+		return io;
+	};
+	/** un file al telefono: col tocco il foglio di condivisione, dove c'è «Salva»; se non c'è o non si apre, scaricato */
+	const consegna = (file) => {
+		const scarica = () => {
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(file);
+			a.download = file.name;
+			a.click();
+			setTimeout(() => URL.revokeObjectURL(a.href), 30000);      // subito interromperebbe lo scarico
+		};
+		if (TOCCO && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== 'AbortError') scarica(); });
+		else scarica();
+	};
+
 	// ---------------------------------------------------------------- ciò che il gioco può chiedere alla pagina (window.auroraPagina)
 	const righello = document.createElement('div');
 	righello.id = 'margini';
@@ -193,7 +277,23 @@
 			Promise.resolve(fai()).catch(() => {});
 		},
 		/** torna al Portale; dentro il riquadro di Tornil si porta via la pagina intera, se no il sito si aprirebbe dentro sé stesso */
-		esci() { (window.top || window).location.assign('/dashboard#/app'); },
+		esci() { chiudi(); (window.top || window).location.assign('/dashboard#/app'); },
+		/** una foto del modo foto, JPEG in base64 */
+		foto(dati, nome) { consegna(new File([Uint8Array.from(atob(dati), (c) => c.charCodeAt(0))], nome, { type: 'image/jpeg' })); },
+		/** comincia e finisce il video di ciò che si vede. Se il browser non sa farlo il gioco va avanti lo stesso, senza video */
+		gira(si) {
+			if (ripresa) ripresa.ferma();
+			ripresa = null;
+			if (!si || !tipoVideo) return;
+			filmato = null;
+			try { ripresa = comincia(); } catch (e) { console.warn('niente video: ' + e.message); }
+		},
+		haVideo: () => filmato !== null,
+		condividiVideo(nome) { if (filmato) consegna(new File([filmato], nome + (filmato.type === 'video/mp4' ? '.mp4' : '.webm'), { type: filmato.type })); },
+		buttaVideo() {
+			if (ripresa) { ripresa.buttata = true; ripresa.ferma(); }
+			ripresa = filmato = null;
+		},
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),
@@ -232,6 +332,7 @@
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
 	const scesi = {};                               // nome del pezzo → byte arrivati
 	const statoPacchetti = {};
+	let dallaRete = false;                          // si è fermato perché un pezzo non arrivava, non perché non si apriva
 	let motore = null, motoreAcceso = false;
 
 	/** la barra è una sola: lo scarico, poi la preparazione del menu, che racconta il gioco (preparo) */
@@ -264,6 +365,7 @@
 	function fermato(errore) {
 		if (motoreAcceso) return;
 		console.error(errore);
+		if (BROTLI && !dallaRete) try { localStorage.setItem(SOLO_GZIP, '1'); } catch (e) { /* si riprova così com'è */ }
 		if (attesa.classList.contains('guasto')) return;   // vale il primo: quelli che seguono sono la sua eco nel motore
 		if (errore instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 		else if (!(errore instanceof Superata) || !rinnova()) guasto(t('fallito'), t('riprova'), ricarica);
@@ -329,18 +431,18 @@
 			start: lancia,
 			async pull(via) {
 				if (!attesi.length) { via.close(); return; }
-				const dati = await attesi.shift().catch((e) => { fermato(e); throw e; });
+				const dati = await attesi.shift().catch((e) => { dallaRete = true; fermato(e); throw e; });
 				lancia();
 				via.enqueue(new Uint8Array(dati));
 			},
 		}, { highWaterMark: 0 });
 	}
 
-	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': tipo } });
+	const aperto = (f, tipo) => new Response(flusso(f).pipeThrough(new DecompressionStream(f.come)), { headers: { 'Content-Type': tipo } });
 
 	/** un file aperto in un blocco solo della misura giusta: su iPhone il momento più pesante è l'apertura, e ogni copia in più conta doppio */
 	async function intero(f) {
-		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream('gzip')).getReader();
+		const dati = new Uint8Array(f.byte), lettore = flusso(f).pipeThrough(new DecompressionStream(f.come)).getReader();
 		let n = 0;
 		for (;;) {
 			const { done, value } = await lettore.read();
@@ -476,17 +578,20 @@
 		if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 		if (domanda.get('misura')) misura();
 	}, fermato);
-	if (caduta && !argomenti.length) {
+	const caduto = () => {
+		console.warn('chiuso da solo: ' + riga(caduta));
+		if (argomenti.length) { comincia(); return; }
 		guasto(t('caduto') + '\n' + riga(caduta), t('riprova'), () => {
 			attesa.classList.remove('guasto');
 			riprova.hidden = true;
-			mettiVideo();
-			avanza();
-			parti();
+			comincia();
 		});
-	} else {
+	};
+	const comincia = () => {
 		if (!argomenti.length) mettiVideo();             // con ?scena= si va dritti a ciò che si vuole provare
 		avanza();
 		parti();
-	}
+	};
+	if (caduta) uscitaApposta(caduta).then((apposta) => (apposta ? comincia() : caduto()));
+	else comincia();
 }());

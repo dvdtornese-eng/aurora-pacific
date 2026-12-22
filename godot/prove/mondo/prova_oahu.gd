@@ -43,7 +43,7 @@ func prova_la_mappa_rispetta_il_contratto() -> void:
 	var m: Dictionary = _json("res://dati/mappe/oahu.json")
 	for campo: String in ["id", "rettangolo", "passo", "quota_min", "quota_max", "file", "piste", "punti", "lati"]:
 		verifica(m.has(campo), "in oahu.json manca «%s»" % campo)
-	uguale(FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
+	uguale(GrigliaQuote.leggi("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
 			"oahu.bin: due byte per campione")
 	vicino(float(m["lati"][0]) * float(m["passo"]), m["rettangolo"][2], 0.01, "passo e lati coprono il rettangolo")
 	uguale(m["rettangolo"][2], m["rettangolo"][3], "il rettangolo è quadrato (lo vuole la mappa dei frangenti)")
@@ -206,7 +206,7 @@ func prova_il_terreno_sta_nei_triangoli() -> void:
 		verifica(peggio < tetto, "terreno %s: %d triangoli tutto attorno, tetto %d" % [profilo, peggio, tetto])
 		verifica(piastrelle < 700, "terreno %s: %d piastrelle (chiamate di disegno)" % [profilo, piastrelle])
 		nota("Oahu, terreno %s: al massimo %d triangoli e %d piastrelle tutto attorno" % [profilo, peggio, piastrelle])
-		isole.queue_free()
+		isole.free()
 		await fotogrammi(2)
 	Mondo.metti_origine(Vector3.ZERO)
 
@@ -241,8 +241,12 @@ func prova_i_dati_pesano_poco() -> void:
 	verifica(grosso < 25 * 1048576, "nessun file sopra 25 MB")
 	nota("Oahu: %.1f MB di dati in git" % (peso / 1048576.0))
 	var shader: String = FileAccess.get_file_as_string("res://isole/oahu.gdshader")
-	var letture: int = shader.substr(shader.find("void fragment")).count("texture(")
-	verifica(letture <= 7, "il terreno di Oahu fa al massimo 7 letture di texture per pixel (%d)" % letture)
+	var corpo: String = shader.substr(shader.find("void fragment"))
+	var sempre: int = 0
+	for riga: String in corpo.split("\n"):
+		sempre += riga.count("texture(") if riga.begins_with("\t") and not riga.begins_with("\t\t") else 0
+	verifica(sempre <= 5, "ogni pixel del terreno di Oahu legge al massimo 5 texture (%d): le altre stanno dietro una distanza" % sempre)
+	verifica(corpo.count("texture(") <= 10, "da vicino e sulle pareti al massimo 10 (%d)" % corpo.count("texture("))
 
 
 ## il difetto: un orlo bianco di risacca tutto attorno a Pearl Harbor. La mappa del fondale dice quanto ogni acqua è
@@ -284,7 +288,7 @@ func prova_la_riva_lontana_ha_la_maglia_fitta() -> void:
 			fitte += int(m.mesh == terreno._maglia_costa)
 			rade += int(m.mesh != terreno._maglia_costa)
 	verifica(fitte > 10 and rade == 0, "le piastrelle di costa larghe hanno la maglia fitta (%d sì, %d no)" % [fitte, rade])
-	isole.queue_free()
+	isole.free()
 	Mondo.metti_origine(Vector3.ZERO)
 
 

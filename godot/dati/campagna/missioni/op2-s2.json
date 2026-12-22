@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1942-05-07", "fuso": 11, "lat": -11.6, "lon": 154.3, "ora": 10.73, "livello": 0.45, "foschia": 0.3, "vento": [-7.5, 0, -2.7], "rovesci": 4},
  "area": {"centro": [1500, -4000], "raggio_m": 14000, "tetto_m": 4500, "richiamo": "op2-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 1},
- "ripiego_modelli": {"f4f": "f6f", "portland": "minneapolis", "morris": "fletcher"},
+ "ripiego_modelli": {"portland": "minneapolis", "morris": "fletcher"},
  "punti": {
   "navi": [0, 0, 0]
  },

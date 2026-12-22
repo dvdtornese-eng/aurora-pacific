@@ -114,7 +114,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     const g = gruppi.get(id); if (g.vivi <= 0) return;
     if (g.mira && g.adesso === g.mira && g.sezioni.some((n, k) => n > 0 && g.t_sgancio[k] === undefined)) g.sezioni[g.sezioni.map((n, k) => [g.t_sgancio[k] === undefined && n > 0 ? n : Infinity, k]).sort((a, b) => a[0] - b[0])[0][1]]--;
     else if (g.mira && da === 'giocatore' && g.adesso === g.mira) return;
-    g.vivi--; caduti.set(id, [...(caduti.get(id) ?? []), da]); evento('ABBATTUTO', id, da); nota({ che: 'cade', chi: id, da });
+    g.vivi--; caduti.set(id, [...(caduti.get(id) ?? []), da]); if (da === 'giocatore') evento('COLPO_AEREO', id, da); evento('ABBATTUTO', id, da); nota({ che: 'cade', chi: id, da });
   }
   function colpito(b, da, quanti = 1) {      // una bomba o un siluro a segno, su una nave o a terra
     const prima = s.in_piedi(b);
@@ -134,6 +134,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     else if (a.tipo === 'perde') { if (vivo(a.gruppo)) nota({ che: 'perde carburante', chi: a.gruppo }); }
     else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
     else if (a.tipo === 'nodi') navi.get(a.nave).vuole_nodi = a.nodi;
+    else if (a.tipo === 'sbanda') nota({ che: 'si inclina', chi: a.nave });
     else if (a.tipo === 'salto') { if (io.vivo) { Object.assign(io, { p: a.pos, rotta: a.rotta, v: a.velocita, carrello: false }); nota({ che: 'salto:', chi: a.scritta }); } }
     else if (a.tipo === 'riconosci') nota({ che: 'riconosciuto', chi: a.gruppo });
     else if (a.tipo === 'gesto') { if (vivo(a.gruppo)) nota({ che: `fa un segno (${a.gesto}):`, chi: a.gruppo }); }

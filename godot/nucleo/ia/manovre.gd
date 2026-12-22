@@ -3,11 +3,11 @@ extends RefCounted
 ## La libreria delle manovre. Ognuna ha un inizio (avvia), uno svolgimento a fasi (passo), una fine e un motivo (chiudi),
 ## e un tempo massimo. Lo stato sta nel PilotaIA: qui non si crea niente.
 
-enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI, FIANCO, DANZA }
+enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI, FIANCO, DANZA, TAGLIO }
 
-const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo", &"passaggio di fianco dall'alto", &"serpeggio"]
-const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0, 90.0, 13.0]
-const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false]
+const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo", &"passaggio di fianco dall'alto", &"serpeggio", &"gli taglio la strada"]
+const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0, 90.0, 13.0, 11.0]
+const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false]
 
 
 static func avvia(p: PilotaIA, a: Aereo, tipo: int) -> void:
@@ -110,13 +110,21 @@ static func _scegli_attacco(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 		avvia(p, a, Tipo.ANTICIPO)
 
 
-## con chi gioca alle spalle: quante volte su cento serpeggia invece di sparire con una rottura secca, per esperienza
+## con chi gioca alle spalle: quante volte su cento danza invece di sparire con una rottura secca, per esperienza
 const DANZA_QUANTO: Array[float] = [1.0, 0.8, 0.55, 0.35]
 const DANZA_LATO: float = 2.6          ## s da una parte, poi dall'altra (chi è prudente un po' di più)
-const DANZA_SU: Array[float] = [0.2, -0.22, 0.05, -0.1]   ## sale, picchia, resta: un lato dopo l'altro
+const DANZA_SU: Array[float] = [0.2, -0.22, 0.05, -0.1]   ## serpeggiando sale, picchia, resta: un lato dopo l'altro
 const DANZA_VIRA: float = 0.72         ## della virata che regge: una mano la segue
 const DANZA_STRETTA: float = 1.25      ## ogni terzo lato è stretto: lì chi insegue può sbagliare
 const DANZA_VEL: float = 0.95          ## della crociera
+const TAGLIO_DAVANTI: float = 150.0    ## m davanti al muso di chi gioca: passa grande sullo schermo e non lo tocca
+const TAGLIO_SCARTO: float = 24.0      ## m più in alto o più in basso di lui
+const TAGLIO_LATO: float = 45.0        ## m di fianco, quando non arriva di traverso ma muso contro muso o da dietro
+const TAGLIO_ESCE: float = 2.6         ## s: poi torna a combattere
+const TAGLIO_RIPOSA: float = 7.0       ## s prima che tocchi di nuovo allo stesso
+const RESTA_ENTRO: float = 1000.0      ## m da chi gioca: più in là, chi manovra piega verso di lui
+const RESTA_PIEGA: float = 1100.0      ## m oltre i quali la piega è tutta
+const RESTA_FINO_A: float = 4000.0     ## m: chi combatte più lontano di così fa la sua battaglia
 
 static func _scegli_difesa(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 	if p.minac == null:
@@ -370,15 +378,11 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 			if mi == null and t > 3.0:
 				chiudi(p, &"non è più in coda")
 		Tipo.DANZA:
-			# davanti a chi gioca: serpeggia, sale e picchia, sempre a una velocità e con una virata che si possono seguire
-			var n: int = int(floorf(t / (DANZA_LATO + p.profilo.prudenza)))
-			var su: float = DANZA_SU[(n + a.id) % 4]
-			su = maxf(su, 0.12) if alto < 350.0 else (minf(su, 0.0) if alto > 3500.0 else su)
-			it.dir = (_piano(f, p.rotta) * 0.6 + destra * (p.lato if n % 2 == 0 else -p.lato) * 0.6 + Vector3(0.0, su, 0.0)).normalized()
-			it.virata_max = DANZA_STRETTA if n % 3 == 2 else DANZA_VIRA
-			it.vel = vcr * DANZA_VEL
+			_danza(p, a, t, alto, vcr)
 			if mi == null and t > 3.0:
 				chiudi(p, &"non è più in coda")
+		Tipo.TAGLIO:
+			_taglio(p, a, alto)
 		Tipo.RIFUGIO:
 			var r: Aereo = p.rifugio
 			if r == null or not r.vivo:
@@ -519,6 +523,117 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 				p.sgancio = true
 				p.ha_carico = false
 				chiudi(p, &"bombe sganciate")
+
+
+## davanti a chi gioca non si scappa e basta: si serpeggia, ci si butta giù e si risale, si gira attorno alla rotta, si rompe da
+## una parte e poi dall'altra. Una figura dopo l'altra, ognuna di due tempi, a velocità e virate che una mano può seguire
+static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> void:
+	var it: Intento = a.intento
+	var dura: float = DANZA_LATO + p.profilo.prudenza
+	var n: int = int(floorf(t / dura))
+	var tl: float = t - n * dura
+	var lato: float = p.lato if n % 2 == 0 else -p.lato
+	var f: Vector3 = _piano(a.avanti(), p.rotta)
+	var destra: Vector3 = _piano(a.destra(), Vector3.RIGHT)
+	var avanti: float = 0.6
+	var fianco: float = 0.6 * lato
+	var su: float = DANZA_SU[(n + a.id) % 4]
+	it.vel = vcr * DANZA_VEL
+	it.virata_max = DANZA_STRETTA if n % 3 == 2 else DANZA_VIRA
+	match (n / 2 + a.id) % 4:
+		1:           # giù, e con quella velocità di nuovo su dall'altra parte
+			avanti = 0.8
+			fianco = 0.3 * lato
+			su = -0.5 if n % 2 == 0 else 0.42
+			it.vel = vcr * (1.08 if n % 2 == 0 else DANZA_VEL)
+			it.virata_max = 1.2
+		2:           # un giro largo attorno alla rotta
+			var w: float = TAU / (dura * 1.15) * t
+			avanti = 0.9
+			fianco = Numeri.sen(w) * 0.42 * p.lato
+			su = Numeri.coseno(w) * 0.34
+			it.virata_max = 1.2
+		3:           # una rottura da una parte, poi di colpo dall'altra
+			avanti = 0.35 if tl < 1.5 else 0.8
+			fianco = 0.9 * lato if tl < 1.5 else 0.3 * lato
+			su = -0.14 if n % 2 == 0 else 0.16
+			it.virata_max = 1.45 if tl < 1.5 else DANZA_VIRA
+	if alto < 350.0:
+		su = maxf(su, 0.12)
+	elif alto < 650.0:
+		su = maxf(su, -0.15)
+	elif alto > 3500.0:
+		su = minf(su, 0.0)
+	it.dir = (f * avanti + destra * fianco + Vector3(0.0, su, 0.0)).normalized()
+
+
+## dove passa chi taglia la strada, se arriva fra t secondi
+static func punto_del_taglio(c: Aereo, t: float) -> Vector3:
+	return c.pos + c.vel * t + c.avanti() * TAGLIO_DAVANTI
+
+
+## fra quanti secondi: chi taglia va a tutta forza
+static func arrivo_al_taglio(a: Aereo, c: Aereo) -> float:
+	var v: float = maxf(a.tas, VoloLontano.vel_massima(a.tipo) * 0.95)
+	var t: float = (c.pos - a.pos).length() / v
+	for i: int in 3:
+		t = (punto_del_taglio(c, t) - a.pos).length() / v
+	return t
+
+
+## passa di traverso davanti a chi gioca, poi si butta giù o tira su e torna nella mischia
+static func _taglio(p: PilotaIA, a: Aereo, alto: float) -> void:
+	var it: Intento = a.intento
+	var c: Aereo = p.centro
+	var tf: float = p.tempo - p.fase_da
+	it.vel = VoloLontano.vel_massima(a.tipo)
+	it.virata_max = 1.5
+	if c == null or not c.vivo:
+		chiudi(p, &"non c'è più nessuno da incrociare")
+		it.dir = _piano(a.avanti(), p.rotta)
+		return
+	if p.fase == 0:
+		var verso: Vector3 = punto_del_taglio(c, arrivo_al_taglio(a, c)) + Vector3(0.0, TAGLIO_SCARTO * p.lato, 0.0) - a.pos
+		var fianco: Vector3 = _piano(c.avanti(), p.rotta).cross(Vector3.UP)
+		var lungo: float = absf(verso.normalized().dot(c.avanti()))
+		verso += fianco * (TAGLIO_LATO * lungo * (1.0 if (a.pos - c.pos).dot(fianco) > 0.0 else -1.0))
+		var dist: float = maxf(verso.length(), 1.0)
+		it.dir = verso / dist
+		if dist < 110.0 or (tf > 1.5 and dist < 400.0 and a.avanti().dot(verso) < 0.0):
+			_fase(p, 1)
+			p.rotta = _piano(a.avanti(), p.rotta)
+			p.taglio_dopo = p.tempo + TAGLIO_RIPOSA
+		return
+	var su: float = 0.5 if (p.lato > 0.0 or alto < 600.0) and alto < 3500.0 else -0.45
+	it.dir = (p.rotta + Vector3(0.0, su, 0.0) + p.rotta.cross(Vector3.UP) * (0.3 * p.lato)).normalized()
+	if tf > TAGLIO_ESCE:
+		chiudi(p, &"passato")
+
+
+## chi combatte attorno a chi gioca non se ne va per conto suo: mentre manovra senza sparare, da lontano piega verso di lui e verso
+## la sua quota. Chi si allontana perché è ferito fa lo stesso, quando dietro non ha più nessuno
+static func resta(p: PilotaIA, a: Aereo) -> void:
+	var c: Aereo = p.centro
+	if c == null:
+		return
+	var gira: bool = false
+	match p.obiettivo:
+		PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO, PilotaIA.Obiettivo.ENERGIA:
+			gira = p.bers != null and (p.manovra == Tipo.SALITA or p.manovra in [Tipo.FRONTALE, Tipo.BOOM_ZOOM] and p.fase == 1 or p.manovra == Tipo.PASSAGGI and p.tempo_e == 2)
+		PilotaIA.Obiettivo.DISIMPEGNO:
+			gira = p.manovra == Tipo.ESTENSIONE and (p.minac == null or p.minac.pos.distance_squared_to(a.pos) > RESTA_ENTRO * RESTA_ENTRO)
+	if not gira:
+		return
+	var r: Vector3 = c.pos - a.pos
+	var lontano: float = r.length()
+	if lontano > RESTA_FINO_A:
+		return
+	var k: float = clampf((lontano - RESTA_ENTRO) / RESTA_PIEGA, 0.0, 1.0)
+	if k > 0.0:
+		var verso: Vector3 = _piano(r, a.avanti())
+		verso.y = clampf(r.y / lontano, -0.35, 0.35)
+		a.intento.dir = (a.intento.dir + verso * k).normalized()
+
 
 
 const FI_LATO: Array[float] = [0.0, 430.0, 700.0]     ## m di fianco, secondo quanto è difeso dietro: fuori dal tiro utile di chi spara forte

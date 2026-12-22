@@ -22,7 +22,7 @@ func prova_luzon() -> void:
 	await _mappa("luzon", {
 		"cime": [[19728, -2160, 700, 1026, 50], [-22600, 4800, 800, 1745, 50], [0, 0, 100, 148, 1]],
 		"mare": [[-75000, 20000], [20000, 60000], [-33000, -105000]], "porto": [], "acqua": ["lingayen", "baia_manila"],
-		"piante": {"kunai": Vector2(1700, 1700), "albero": Vector2(-5000, -4300)},
+		"piante": {"kunai": Vector2(-1500, -2600), "albero": Vector2(-5000, -4300)},
 		"occhi": [Vector3(1500, 560, 2600), Vector3(1500, 5000, -14500), Vector3(9500, 650, 3000), Vector3(-2000, 3000, -9000)],
 	})
 
@@ -217,7 +217,7 @@ func _mappa(id: String, attese: Dictionary) -> void:
 	_triangoli_piante(id, isole, attese["piante"])
 	_pesi(id, dati, m, info)
 	await _triangoli(id, isole, attese["occhi"])
-	isole.queue_free()
+	isole.free()
 	Mondo.metti_origine(Vector3.ZERO)
 	await fotogrammi(2)
 
@@ -535,3 +535,26 @@ func _triangoli(id: String, isole: Isole, occhi: Array) -> void:
 		nota("%s, terreno %s: al massimo %d triangoli e %d piastrelle tutto attorno" % [id, profilo, peggio, piastrelle])
 		await fotogrammi(1)
 	camera.queue_free()
+
+
+## da una missione all'altra l'isola di prima se ne va tutta: sull'iPhone due mappe insieme non ci stanno
+func prova_cambiare_isola_libera_la_memoria() -> void:
+	var restano: PackedFloat32Array = []
+	for id: String in ["rabaul", "saipan", "oahu", "luzon", "rabaul"]:
+		var isole := (load("res://isole/isole.tscn") as PackedScene).instantiate() as Isole
+		var camera := Camera3D.new()
+		radice.add_child(isole)
+		radice.add_child(camera)
+		camera.position = Vector3(2000.0, 400.0, -3000.0)
+		isole.imposta_mappa(id)
+		isole.imposta_profilo(load("res://profili/web.tres") as ProfiloGrafico)
+		isole.imposta_camera(camera)
+		for i: int in 10:
+			await radice.get_tree().process_frame
+		isole.queue_free()
+		camera.queue_free()
+		for i: int in 3:
+			await radice.get_tree().process_frame
+		restano.append(OS.get_static_memory_usage() / 1048576.0)
+	verifica(restano[0] > 1.0, "la memoria si misura")
+	verifica(restano[4] - restano[0] < 4.0, "dopo cinque isole restano occupati %.0f MB, dopo la prima %.0f" % [restano[4], restano[0]])

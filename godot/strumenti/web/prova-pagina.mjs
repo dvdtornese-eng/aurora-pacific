@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -23,7 +24,7 @@ const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  N
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
-const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(18e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(13e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
 for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
 fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
 fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
@@ -63,6 +64,7 @@ const rotti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
+  if (via === '/gioco/apri-brotli') { const parti = []; rq.on('data', (b) => parti.push(b)).on('end', () => rs.end(zlib.brotliDecompressSync(Buffer.concat(parti)))); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
   if (spariti && via.includes('/pezzi/aerei-f4f')) { rs.writeHead(404); rs.end(); return; }
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
@@ -125,6 +127,51 @@ try {
   await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 20000 });
   prova('e richiesto torna dal disco, intero', await p.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('aerei-f4f')].byteLength) === 7e6, `${chiesti.length} pezzi riscaricati`);
 
+  // il video della giocata migliore: una tela WebGL che lampeggia di rosso e un suono, registrati e riaperti
+  const giocata = await p.evaluate(async () => {
+    const a = window.auroraPagina, aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    a.gira(true); a.gira(false);
+    if (!window.MediaRecorder) return { niente: true, ha: a.haVideo() };
+    a.buttaVideo();
+    const c = document.getElementById('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    const giro = () => { gl.clearColor(1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (!window.__basta) requestAnimationFrame(giro); };
+    requestAnimationFrame(giro);
+    const audio = new AudioContext(), nota = audio.createOscillator();
+    nota.connect(audio.destination); nota.start();
+    await Promise.race([audio.resume(), aspetta(500)]);
+    a.gira(true);
+    await aspetta(1800);
+    const prima = a.haVideo();
+    a.gira(false);
+    window.__basta = true;
+    for (let i = 0; i < 40 && !a.haVideo(); i++) await aspetta(50);
+    let dato = null;
+    navigator.canShare = () => true;
+    navigator.share = async (d) => { dato = d.files[0]; };
+    const cliccato = HTMLAnchorElement.prototype.click, crea = URL.createObjectURL;
+    HTMLAnchorElement.prototype.click = function () { this.scaricato = true; };
+    URL.createObjectURL = (f) => { dato = f; return crea.call(URL, f); };
+    a.condividiVideo('prova');
+    HTMLAnchorElement.prototype.click = cliccato; URL.createObjectURL = crea;
+    const r = { prima, ha: a.haVideo(), nome: dato && dato.name, tipo: dato && dato.type, byte: dato && dato.size, suono: audio.state };
+    if (dato) {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(dato);
+      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('non si apre')); });
+      await v.play(); await aspetta(700);
+      const t = document.createElement('canvas'); t.width = t.height = 8;
+      t.getContext('2d').drawImage(v, 0, 0, 8, 8);
+      r.colore = [...t.getContext('2d').getImageData(4, 4, 1, 1).data].slice(0, 3);
+      r.misura = [v.videoWidth, v.videoHeight];
+      r.traccia = v.captureStream ? v.captureStream().getAudioTracks().length : -1;
+    }
+    a.buttaVideo();
+    r.dopo = a.haVideo();
+    return r;
+  }).catch((e) => ({ errore: e.message }));
+  prova('la giocata migliore diventa un video che si apre, si vede e si condivide', giocata.niente ? giocata.ha === false : !giocata.errore && giocata.prima === false && giocata.ha && giocata.dopo === false && /^prova\.(mp4|webm)$/.test(giocata.nome)
+    && giocata.colore[0] > 180 && giocata.colore[1] < 60 && Math.max(...giocata.misura) <= 1280 && giocata.misura.every((n) => n % 2 === 0) && (giocata.suono !== 'running' || giocata.traccia !== 0), JSON.stringify(giocata));
+
   guastaLinea = false;
   const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
   for (let i = 0; i < 40 && await tenuti() < rotti.size; i++) await p.waitForTimeout(250);   // scrive sul disco mentre si gioca
@@ -183,6 +230,27 @@ try {
     prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
     await x.close();
   }
+  // Safari dell'iPhone: la pagina nuova legge il segno prima che quella vecchia, uscita apposta, faccia in tempo a dirlo
+  const svelta = await contesto.newPage();
+  await svelta.addInitScript(([k, v]) => { if (sessionStorage.messo) return; sessionStorage.messo = 1; localStorage.setItem(k, v); setTimeout(() => localStorage.setItem(k + '-uscita', '4242'), 350); }, [segnalibro, JSON.stringify({ ...attesa, id: 4242, dietro: false })]);
+  await svelta.goto(URL_GIOCO);
+  prova('uscire apposta dal volo non sembra una caduta, anche se il biglietto arriva tardi', await svelta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await svelta.goto(URL_GIOCO.replace('gioco/', ''));
+  await svelta.close();
+  // Safari tiene da parte la pagina lasciata: la grafica si libera, e chi torna indietro trova un gioco che riparte
+  const tenuta = await contesto.newPage();
+  await tenuta.goto(URL_GIOCO);
+  await tenuta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('pagina lasciata ma tenuta da parte: libera la grafica senza dire che è un guasto', await tenuta.evaluate(async () => {
+    const gl = document.getElementById('canvas').getContext('webgl2');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    await new Promise((f) => setTimeout(f, 300));
+    return gl.isContextLost() && !document.querySelector('.guasto');
+  }));
+  await tenuta.evaluate(() => { window.__vecchia = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+  prova('  e tornando indietro il gioco riparte', await tenuta.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await tenuta.goto(URL_GIOCO.replace('gioco/', ''));
+  await tenuta.close();
   // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
   const portale = await contesto.newPage();
   await portale.goto(URL_GIOCO.replace('gioco/', ''));
@@ -238,6 +306,40 @@ try {
   await c.goto(URL_GIOCO + '?scena=volo');
   prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
   await cinema.close();
+
+  // brotli: dove il browser lo apre (Safari, Firefox) si scarica la copia più leggera. Chromium non sa farlo: qui glielo apre il servitore
+  for (const rotto of [false, true]) {
+    const leggero = await nuovo(), l = await leggero.newPage();
+    await l.addInitScript((rotto) => {
+      const Vero = window.DecompressionStream;
+      let sa = !rotto;
+      try { new Vero('brotli'); } catch (e) { sa = false; }
+      window.__vero = sa;
+      window.DecompressionStream = function (come) {
+        if (come !== 'brotli' || sa) return new Vero(come);
+        const parti = [];
+        return new TransformStream({ transform(b) { parti.push(b.slice()); }, async flush(via) {
+          if (rotto) throw new TypeError('non si apre');
+          const r = await new Promise((ok) => { const x = new XMLHttpRequest(); x.open('POST', 'apri-brotli'); x.responseType = 'arraybuffer'; x.onload = () => ok(x.response); x.send(new Blob(parti)); });
+          via.enqueue(new Uint8Array(r));
+        } });
+      };
+    }, rotto);
+    chiesti = [];
+    await l.goto(URL_GIOCO);
+    if (rotto) {
+      const tasto = l.locator('#attesa.guasto #riprova');
+      await tasto.waitFor({ timeout: 20000 });
+      prova('se brotli non si apre lo dice', chiesti.some((n) => n.includes('-br-')), await l.textContent('#nota'));
+      chiesti = [];
+      await tasto.click();
+    }
+    await l.waitForFunction(() => window.__arrivati, null, { timeout: 30000 });
+    const b = await interi(l);
+    prova(rotto ? 'e riprovando prende la copia di sempre' : 'chi apre brotli scarica solo la copia leggera, e intera', b['index.wasm'] === sha(dati['index.wasm']) && b['index.pck'] === sha(dati['index.pck'])
+      && chiesti.length > 0 && chiesti.every((n) => n.includes('-br-') !== rotto), `${chiesti.length} pezzi${rotto ? '' : await l.evaluate(() => window.__vero) ? ', aperti dal browser' : ', aperti dalla prova'}`);
+    await leggero.close();
+  }
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
   const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,

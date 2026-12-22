@@ -7,6 +7,7 @@ extends RefCounted
 const GUARDA: int = 20                 ## ogni quanti passi si riguarda chi attaccare e chi coprire
 const FUORI_VISTA: float = 7000.0      ## m dal giocatore oltre i quali chi se ne va esce di scena
 const SPARISCE_DOPO: float = 90.0      ## s: chi se ne va e il giocatore non lo segue da vicino, esce comunque
+const ASPETTA_FINO: float = 9000.0     ## m: fin qui i gruppi da scortare rallentano per farsi riprendere
 const POSTI: Array[Vector3] = [Vector3(-60, 40, 0), Vector3(-60, -45, 4), Vector3(-115, 85, 8), Vector3(-115, -90, 12)]   ## avanti, destra, su
 const POSTI_SEZIONE: Array[Vector3] = [Vector3.ZERO, Vector3(-24, -21, 2), Vector3(-24, 21, 2), Vector3(-48, 0, 4), Vector3(-48, -42, 6), Vector3(-48, 42, 6)]
 const DISCESA: float = 0.12              ## quanto ripida è la discesa di una formazione in rotta, se il compito non dice altro (seno dell'angolo)
@@ -114,7 +115,7 @@ static func _rotta(b: Battaglia, g: GruppoMissione) -> void:
 	sq.ha_meta = true
 	sq.vel_crociera = _passo_col_giocatore(b, g, c)
 	sq.discesa = g.compito.get("discesa", DISCESA)
-	if _un_motore_solo(c):
+	if _un_motore_solo(c) or g.compito.get("docile", false):
 		sq.ordine = Squadriglia.Ordine.FORM_UP      # tira dritto: se no il pilota ferito picchia e se ne va per conto suo
 	if g.tappa >= punti.size() and g.compito["poi"] != "gira":
 		sq.meta = c.pos + _verso(c.vel, Vector3.FORWARD) * 6000.0
@@ -133,11 +134,16 @@ static func _passo_col_giocatore(b: Battaglia, g: GruppoMissione, c: Aereo) -> f
 	var io: Aereo = b.giocatore
 	if _un_motore_solo(c):
 		return g.velocita
-	if g.squadra != io.squadra or not io.vivo or (io.pos - c.pos).length_squared() > 3000.0 * 3000.0:
+	if g.squadra != io.squadra or not io.vivo:
 		return g.velocita
 	var f: Vector3 = _verso(c.vel, Vector3.FORWARD)
 	var voluto: float = (g.inizio - b.inizio_giocatore).dot(b.verso_iniziale)
 	var avanti: float = (c.pos - io.pos).dot(f)
+	var lontano: float = (io.pos - c.pos).length()
+	if lontano > 3000.0:
+		# chi si scorta aspetta anche da più lontano: finito il primo duello non li si riprendeva più, e cadevano senza nessuno
+		# accanto (op2-g2, op3-g1, 22/12)
+		return g.velocita * 0.7 if lontano < ASPETTA_FINO and avanti > 0.0 and g.nome in b.si_scortano else g.velocita
 	return clampf(io.vel.dot(f) + clampf((voluto - avanti) * 0.15, -18.0, 22.0), g.velocita * 0.7, g.sq.vel_max)
 
 
@@ -262,12 +268,14 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
 				minaccia = o.id
 				break
+		if minaccia < 0 and rif.giocatore:
+			minaccia = b.mischia.preda_del_compagno(b, g.sq.capo)
 		for i: int in sq.membri.size():
 			if minaccia >= 0:
 				g.libera(i, 1, minaccia)
 			elif sq.libero[i] == 1:
 				var preda: Mezzo = b.aereo_di(sq.bersaglio[i])
-				if preda == null or not preda.vivo or (preda.pos - rif.pos).length_squared() > 2000.0 * 2000.0:
+				if preda == null or not preda.vivo or (preda.pos - rif.pos).length_squared() > 2000.0 * 2000.0 or Mischia.troppo_lontano(rif, sq.membri[i]):
 					g.libera(i, 0)
 	if sq.libero[0] == 1:
 		return
@@ -439,6 +447,8 @@ static func _prede(b: Battaglia, g: GruppoMissione, prede: Array[Aereo]) -> void
 			if o.id == p.vietato:
 				continue
 			var c: float = (o.pos - a.pos).length() + 900.0 * float(presi.get(o.id, 0))
+			if p.centro != null:             # a parità, chi è più vicino a chi gioca: la mischia sta dove la si vede
+				c += Mischia.PREDA_LONTANA * (clampf((o.pos - p.centro.pos).length(), Mischia.VICINO, Mischia.LONTANO) - Mischia.VICINO)
 			if sq.bersaglio[i] == o.id:
 				c -= 20000.0 if p.stile == PilotaIA.Stile.CODA else 700.0      # in coda si resta finché non cade
 			if Squadriglia.in_coda(o, a, 700.0):

@@ -668,6 +668,32 @@ func prova_dentro_una_nuvola_il_telefono_vede_bianco() -> void:
 	_ripristina()
 
 
+## il difetto: dentro una nuvola spariva anche il proprio aereo e lo schermo sembrava rotto. Ogni aereo, con ogni forma di schermo,
+## deve stare tutto prima del secondo foglio di nebbia, e il primo foglio deve coprire poco
+func prova_dentro_una_nuvola_il_proprio_aereo_si_vede() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://nuvole/sagome/dentro.gdshader")
+	var copre: PackedFloat64Array = testo.get_slice("COPRE[5] = {", 1).get_slice("}", 0).split_floats(",")
+	verifica(copre.size() == 5 and copre[1] > 0.1 and copre[1] <= 0.35, "la nebbia sull'aereo copre poco (%s)" % [copre])
+	verifica(copre[4] >= 0.9, "e lontano copre tutto")
+	verifica(testo.contains("LONTANO[4] = {0.0, 1.0,"), "il secondo foglio sta a `vicino` metri")
+	verifica(not testo.contains("depth_test_disabled"), "i fogli rispettano ciò che sta davanti")
+	var visti: int = 0
+	for tipo: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		var via: String = "res://mezzi/aerei/%s/scheda.json" % tipo
+		if not FileAccess.file_exists(via):
+			continue
+		visti += 1
+		var scheda: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(via))
+		var misure := Vector3(scheda["misure"][0], scheda["misure"][1], scheda["misure"][2])
+		for schermo: Vector2 in [Vector2(844, 390), Vector2(390, 844), Vector2(820, 1180), Vector2(1180, 820), Vector2(1440, 900)]:
+			var quanto: PackedFloat32Array = Inquadratura.per_velocita(misure, 60.0, schermo)
+			var lontano: float = 0.0
+			for vel: float in [40.0, 82.0, 130.0, 180.0]:
+				lontano = maxf(lontano, Inquadratura.distanza(vel) * Inquadratura.quanto_a(quanto, vel) + maxf(misure.x, misure.z) * 0.5)
+			verifica(lontano < Sagome.fin_dove_si_vede(schermo.aspect()), "%s su %s sta entro %.0f m" % [tipo, schermo, lontano])
+	verifica(visti >= 12, "aerei guardati: %d" % visti)
+
+
 ## la stessa lettura di sole_tra_nuvole() in comune/aria.gdshaderinc: l'ombra cade dalla parte opposta al sole
 func prova_l_ombra_cade_sotto_le_nuvole() -> void:
 	var nuvole: Nuvole = _monta()
