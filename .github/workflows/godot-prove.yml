@@ -265,6 +265,11 @@ jobs:
           retention-days: 3
       - name: Menu, tocco su «Vola», briefing, volo
         run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true' || '' }}
+      - name: TEMPORANEO operazione 6 in WebKit, da togliere
+        if: ${{ !cancelled() && matrix.motore == 'webkit' && matrix.schermo == 'iphone-lato' }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: for m in m1 m2 m3 m4 g2 s1 s2; do node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore webkit --formati iphone-lato --missione op6-$m --tappe volo --secondi 60 || true; mkdir -p godot-prove/uscite/op6; cp godot-prove/uscite/browser-webkit/iphone-lato-volo.png godot-prove/uscite/op6/$m.png || true; done
       - uses: actions/download-artifact@v6
         if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
         with:
