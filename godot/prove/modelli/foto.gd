@@ -120,12 +120,13 @@ func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:
 	a.metti(Vector3(4000.0, p.get("quota", 420.0), -3000.0), Vector3(0.35, 0.0, -1.0), p.get("vel", 110.0))
 	a.assetto = a.assetto * Quaternion.from_euler(_v(p.get("assetto", [0, 0, 0])) * (PI / 180.0))
 	a.giri = p.get("giri", 0.8)
-	var c: Array = p.get("comandi", [0, 0, 0, 0, 0])      # rollio, beccheggio, imbardata, flap, carrello
+	var c: Array = p.get("comandi", [0, 0, 0, 0, 0])      # rollio, beccheggio, imbardata, flap, carrello, freni in picchiata
 	a.comandi.rollio = c[0]
 	a.comandi.beccheggio = c[1]
 	a.comandi.imbardata = c[2]
 	a.comandi.flap = c[3]
 	a.comandi.carrello = c[4] > 0.5
+	a.comandi.freni_picchiata = c.size() > 5 and c[5] > 0.5
 	Mondo.metti_origine(a.pos)
 	Mondo.tempo = p.get("tempo", 30.0)
 	Mondo.imposta(p.get("ora", 9.5), p.get("livello", 0.0), p.get("foschia", 0.0))

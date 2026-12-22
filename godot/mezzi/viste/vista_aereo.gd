@@ -7,6 +7,10 @@ const ALETTONE: float = deg_to_rad(18.0)
 const EQUILIBRATORE: float = deg_to_rad(22.0)
 const TIMONE: float = deg_to_rad(20.0)
 const FLAP: float = deg_to_rad(40.0)
+## freni in picchiata dell'SBD: i pannelli di sotto (gli stessi del flap) scendono di 42 gradi, quelli di sopra salgono di 37,5 (Profile Publications 196)
+const FRENO_GIU: float = deg_to_rad(42.0)
+const FRENO_SU: float = deg_to_rad(37.5)
+const FRENO_LENTO: float = 2.5            ## 1/s: i martinetti ci mettono un paio di secondi
 const GIRI_MAX: float = 150.0            ## rad/s dell'elica a tutta manetta (circa 1.430 giri al minuto)
 ## fra questi due regimi (rad/s) le pale lasciano il posto al disco
 const PALE_FINO_A: float = 22.0
@@ -18,6 +22,7 @@ var _fase: float = 0.0
 var _parti: Dictionary[StringName, Node3D] = {}
 var _riposo: Dictionary[StringName, Basis] = {}
 var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap smorzati
+var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 aperti
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
@@ -41,7 +46,7 @@ func _montato() -> void:
 				d.position = (n as Node3D).position
 				d.visibility_range_end = Vestito.stacco_di(scheda, profilo)
 				_dischi.append(d)
-		elif String(nome_parte).get_slice("_", 0) in ["Alettone", "Equilibratore", "Timone", "Flap"]:
+		elif String(nome_parte).get_slice("_", 0) in ["Alettone", "Equilibratore", "Timone", "Flap", "Freno"]:
 			_parti[nome_parte] = n as Node3D
 			_riposo[nome_parte] = (n as Node3D).basis
 	var trovati: Array[Node] = find_children("*", "AnimationPlayer", true, false)
@@ -88,8 +93,14 @@ func _anima(delta: float) -> void:
 	_gira(&"Alettone_sx", Vector3.RIGHT, _angoli.x * ALETTONE)
 	_gira(&"Equilibratore", Vector3.RIGHT, -_angoli.y * EQUILIBRATORE)
 	_gira(&"Timone", Vector3.UP, _angoli.z * TIMONE)
-	_gira(&"Flap_sx", Vector3.RIGHT, _angoli.w * FLAP)
-	_gira(&"Flap_dx", Vector3.RIGHT, _angoli.w * FLAP)
+	var flap: float = _angoli.w * FLAP
+	if _parti.has(&"Freno_dx"):
+		_freni = lerpf(_freni, 1.0 if a.comandi.freni_picchiata else 0.0, 1.0 - exp(-FRENO_LENTO * delta))
+		_gira(&"Freno_sx", Vector3.RIGHT, -_freni * FRENO_SU)
+		_gira(&"Freno_dx", Vector3.RIGHT, -_freni * FRENO_SU)
+		flap = maxf(flap, _freni * FRENO_GIU)
+	_gira(&"Flap_sx", Vector3.RIGHT, flap)
+	_gira(&"Flap_dx", Vector3.RIGHT, flap)
 	var giu: float = 1.0 if a.comandi.carrello else 0.0
 	if _carrello != giu:
 		_carrello = move_toward(_carrello, giu, delta / Aereo.SECONDI_CARRELLO)

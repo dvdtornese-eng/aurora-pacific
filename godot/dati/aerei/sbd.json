@@ -26,7 +26,7 @@
   "rollio_kmh_gradi": [[200, 40], [300, 55], [450, 40]]
  },
  "armamento": {
-  "gruppi": [{"arma": "m2_50", "comando": "fuoco", "colpi": 720, "bocche": [[-0.36, 1.02, -1.62], [0.36, 1.02, -1.62]]}],
+  "gruppi": [{"arma": "m2_50", "comando": "fuoco", "colpi": 720, "bocche": [[-0.2, 0.68, -2.5], [0.2, 0.68, -2.5]]}],
   "torrette": [{"nome": "REAR GUN", "arma": "an_30_dif", "pos": [0, 1.35, 2.52], "asse": [0, 0.35, 1], "cos": 0.25, "canne": 2, "colpi": 1000, "portata": 480}]
  },
  "sagoma": {

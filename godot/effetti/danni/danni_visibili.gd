@@ -16,7 +16,7 @@ const BRUCIA_IN: float = 7.0              ## s, come in danni.gdshaderinc
 enum Segno { FORO, SQUARCIO, GRAFFIO, OLIO }
 const ZONE: Array[StringName] = [&"motore", &"ala_sx", &"ala_dx", &"fusoliera", &"coda"]
 ## parti del modello che prendono il materiale dei danni; le altre (elica, vetro, carrello) restano com'erano
-const PELLE: Array[String] = ["Corpo", "Alettone_sx", "Alettone_dx", "Flap_sx", "Flap_dx", "Equilibratore", "Timone"]
+const PELLE: Array[String] = ["Corpo", "Alettone_sx", "Alettone_dx", "Flap_sx", "Flap_dx", "Freno_sx", "Freno_dx", "Equilibratore", "Timone"]
 
 class Ferito:
 	extends RefCounted

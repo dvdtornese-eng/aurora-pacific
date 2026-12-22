@@ -407,11 +407,13 @@ def _vetri(poligoni, p, n, fitto=1200):
         ImageDraw.Draw(im).polygon([tuple(k) for k in (q - a) * fitto], fill=255)
         m = ndimage.gaussian_filter(np.asarray(im, np.float32) / 255, 2)
         if g['lato'] == 'sopra':
-            u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > .6
+            u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > g.get('su', .6)
         else:
             s = 1 if g['lato'] == 'dx' else -1
             u, v, faccia = p[..., 2], p[..., 1], (n[..., 0] * s > .3) & (n[..., 1] < .75) & (p[..., 0] * s > 0)
         x, y = (u - a[0]) * fitto, (v - a[1]) * fitto
+        if 'y' in g:                                              # non anche l'antenna che sta sopra il vetro
+            faccia = faccia & (p[..., 1] > g['y'][0]) & (p[..., 1] < g['y'][1])
         k = faccia & (x > 0) & (y > 0) & (x < lx - 1) & (y < ly - 1)
         w[k] = np.maximum(w[k], ndimage.map_coordinates(m, [y[k], x[k]], order=1))
     return w

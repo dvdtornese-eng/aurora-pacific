@@ -10,6 +10,7 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
   via       [{"cilindro": [x, y, raggio], "z": [a, b], "verso": "dentro"} | {"scatola": [[x0, x1], [y0, y1], [z0, z1]]}]: facce rotte da cancellare; il buco
             si chiude piano. Con "tocca": true vanno via anche le facce che nella scatola hanno un vertice solo (spine). «dentro»: dal bordo del cilindro («orlo», m) solo le facce che guardano l'asse, cioè la fodera di una cappottatura
   svuota    [{"cilindro": [x, y, raggio], "z": [a, b]} | {"scatola": …}]: dopo aver chiuso, la presa d'aria si riapre pulita e i mozziconi spariscono
+  tappa     [{"dischi": [[x, z, raggio], …], "spesso": m}]: vani aperti sotto l'ala (carrello), richiusi con pelle nuova tirata fra i bordi
   spiana    [{"centro": [z, y], "raggio": m, "x|y|z": [a, b] facoltativi}]: insegne in rilievo sui fianchi, la pelle torna tesa.
             Con "sotto": true centro = [x, z] e vale per la pelle che guarda in giù (vani del carrello richiusi)
   morbido   {"giri": 1, "spigolo": 40}: suddivisioni, e angolo oltre il quale uno spigolo resta vivo. Con "fermo": true il disegno
@@ -33,6 +34,7 @@ from scipy.sparse.linalg import spsolve
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as B  # noqa: E402
 import forma  # noqa: E402
+import livrea  # noqa: E402
 import prepara_aereo as P  # noqa: E402
 import risana  # noqa: E402
 
@@ -227,6 +229,93 @@ def spiana(o, dischi):
     scrivi_punti(o.data, v)
 
 
+def pelle_buona(o, bvh, punti):
+    """il punto della texture con la tinta più comune fra quelli dati: la pelle nuova prende quella, non una riga o una macchia"""
+    from mathutils.interpolate import poly_3d_calc
+    uv = o.data.uv_layers.active.data
+    img = livrea._texture_colore(o.data.materials[0])
+    px = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(img.size[1], img.size[0], 4)
+    dove = []
+    for p in punti:
+        q, _, k, _ = bvh.find_nearest(p)
+        f = o.data.polygons[k]
+        w = poly_3d_calc([o.data.vertices[i].co for i in f.vertices], q)
+        dove.append(sum((np.array(uv[l].uv) * x for l, x in zip(f.loop_indices, w)), np.zeros(2)))
+    dove = np.array(dove)
+    c = px[(dove[:, 1] % 1 * (img.size[1] - 1)).astype(int), (dove[:, 0] % 1 * (img.size[0] - 1)).astype(int), :3]
+    return dove[np.abs(c - np.median(c, 0)).sum(1).argmin()]
+
+
+def tappa(o, d):
+    """vani aperti sotto l'ala: dentro la figura tesa attorno ai dischi (x, z, raggio) la pelle è quella nuova, tirata fra i bordi della vecchia.
+    Ciò che pende sotto si taglia, l'incavo si riempie per uno spessore «spesso»: la maglia è pulita, non quella rotta del vano"""
+    from scipy.interpolate import RBFInterpolator
+    from scipy.spatial import ConvexHull
+    giro = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    punti = np.concatenate([np.stack([x + r * np.cos(giro), z + r * np.sin(giro)], 1) for x, z, r in d['dischi']])
+    orlo = punti[ConvexHull(punti).vertices]
+    c = orlo.mean(0)
+    ang = np.arctan2(*(orlo - c).T[::-1])
+    orlo = orlo[np.argsort(ang)]
+    ang = np.sort(ang)
+    lati, anelli = 96, 20
+    a = np.linspace(-np.pi, np.pi, lati, endpoint=False)
+    raggio = np.interp(a, ang, np.linalg.norm(orlo - c, axis=1), period=2 * np.pi)
+    piu = np.stack([np.cos(a), np.sin(a)], 1)
+    for lato in (1, -1):
+        bvh = P.albero(o)
+        sotto = lambda q: bvh.ray_cast(Vector((lato * q[0], -q[1], -4)), Vector((0, 0, 1)))[0]
+        prove = []
+        for k in (1.0, 1.02, 1.05, 1.09, 1.14):
+            for q in c + piu * (raggio * 1)[:, None] + piu * (k - 1) * 1.0:
+                h = sotto(q)
+                if h is not None:
+                    prove.append((*q, h.z))
+        prove = np.array(prove)
+        for _ in range(2):                                        # via i punti caduti in un graffio o su un bordo
+            f = RBFInterpolator(prove[:, :2], prove[:, 2], smoothing=2e-3, neighbors=None)
+            e = np.abs(f(prove[:, :2]) - prove[:, 2])
+            prove = prove[e < max(.004, 3 * np.median(e))]
+        q = np.concatenate([[c]] + [c + piu * (raggio * t)[:, None] for t in np.linspace(0, 1, anelli + 1)[1:]])
+        h = f(q)
+        tinta = pelle_buona(o, bvh, [Vector((lato * x, -z, y)) for x, z, y in prove[::4]])
+
+        def tappo(alto, basso):
+            bm = bmesh.new()
+            fogli = [[bm.verts.new((lato * x, -z, y)) for (x, z), y in zip(q, hh)] for hh in (alto, basso)]
+            i = lambda r, k: 1 + (r - 1) * lati + k % lati if r else 0
+            for v in fogli:
+                for k in range(lati):
+                    bm.faces.new((v[0], v[i(1, k)], v[i(1, k + 1)]))
+                    for r in range(1, anelli):
+                        bm.faces.new((v[i(r, k)], v[i(r + 1, k)], v[i(r + 1, k + 1)], v[i(r, k + 1)]))
+            for k in range(lati):
+                bm.faces.new((fogli[0][i(anelli, k)], fogli[0][i(anelli, k + 1)], fogli[1][i(anelli, k + 1)], fogli[1][i(anelli, k)]))
+            bmesh.ops.triangulate(bm, faces=bm.faces)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            if bm.calc_volume(signed=True) < 0:
+                bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            strato = bm.loops.layers.uv.new(o.data.uv_layers.active.name)
+            for g in bm.faces:
+                g.smooth = True
+                for l in g.loops:
+                    l[strato].uv = tinta
+            me = bpy.data.meshes.new('tappo')
+            bm.to_mesh(me)
+            bm.free()
+            for m in o.data.materials:
+                me.materials.append(m)
+            t = bpy.data.objects.new('tappo', me)
+            bpy.context.scene.collection.objects.link(t)
+            return t
+        for che, t in (('DIFFERENCE', tappo(h, h * 0 - 3)), ('UNION', tappo(h + d.get('spesso', .06), h))):
+            opera(o, t, che)
+            bpy.data.objects.remove(t)
+        B.di(f'vano chiuso, lato {lato:+d}: {len(prove)} punti di pelle buona, scarto {np.abs(f(prove[:, :2]) - prove[:, 2]).max() * 1000:.0f} mm')
+
+
 def solido_da_griglia(g, uv):
     """griglia (apertura, giro, 3) del gioco → solido chiuso: la pelle, il filo dietro, le due teste"""
     n, m = g.shape[:2]
@@ -400,6 +489,8 @@ def main():
     ammorbidisci(o, r['morbido'])
     if r.get('spiana'):
         spiana(o, r['spiana'])
+    for d in r.get('tappa', []):
+        tappa(o, d)
     if r.get('stazioni'):
         forma.stazioni(o, r['stazioni'])
     v = leggi_punti(o.data)

@@ -100,6 +100,35 @@ func prova_parti_mobili() -> void:
 		v.queue_free()
 
 
+## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto
+func prova_freni_in_picchiata() -> void:
+	for id: String in _tutti():
+		if not StringName(id) in ComandiGiocatore.CON_FRENI_PICCHIATA:
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var a: Aereo = v.mezzo as Aereo
+		v.disegna(1.0, 0.03)
+		var chiusi: Dictionary[String, Transform3D] = _pose(v)
+		verifica(chiusi.has("Freno_sx") and chiusi.has("Freno_dx"), "%s: i freni in picchiata non si aprono, mancano «Freno_sx» e «Freno_dx»" % id)
+		if not (chiusi.has("Freno_sx") and chiusi.has("Freno_dx")):
+			v.queue_free()
+			continue
+		a.comandi.flap = 1.0
+		for i: int in 120:
+			v.disegna(1.0, 1.0 / 30.0)
+		var atterra: Dictionary[String, Transform3D] = _pose(v)
+		a.comandi.flap = 0.0
+		a.comandi.freni_picchiata = true
+		for i: int in 120:
+			v.disegna(1.0, 1.0 / 30.0)
+		var picchia: Dictionary[String, Transform3D] = _pose(v)
+		for lato: String in ["sx", "dx"]:
+			verifica(absf(_sale(chiusi, atterra, "Freno_" + lato)) < 0.01, "%s: col flap si apre anche il freno di sopra (%s)" % [id, lato])
+			verifica(_sale(chiusi, picchia, "Freno_" + lato) > 0.25, "%s: il freno di sopra non si alza (%s)" % [id, lato])
+			verifica(_sale(chiusi, picchia, "Flap_" + lato) < -0.25, "%s: il freno di sotto non scende (%s)" % [id, lato])
+		v.queue_free()
+
+
 func prova_carrello() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")

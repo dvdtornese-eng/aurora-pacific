@@ -13,7 +13,7 @@ const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
-const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
 const TELEFONO: Array[StringName] = [&"low", &"mobile"]
 
 static var _fatti: Dictionary[String, Material] = {}

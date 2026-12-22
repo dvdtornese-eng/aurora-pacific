@@ -478,7 +478,11 @@
       1.7
      ]
     }
-   ]
+   ],
+   "freno": {
+    "colore": "#a3201f",
+    "quota": -0.3
+   }
   },
   "Equilibratore": {
    "specchio": true,
@@ -541,10 +545,11 @@
   "Corpo": 34000,
   "Elica": 4500,
   "Alettone_dx": 1000,
-  "Flap_dx": 1200,
+  "Flap_dx": 1000,
   "Equilibratore": 1700,
   "Timone": 1300,
-  "lontano": 2600
+  "lontano": 2600,
+  "Freno_dx": 1000
  },
  "texture": 4096,
  "ruvido": 0.5,
@@ -1163,8 +1168,8 @@
   "da_rifare": [
    "Il tettuccio è opaco: pilota e mitragliere non si vedono.",
    "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
-   "I freni di picchiata sono disegnati sull'ala (fori e pannelli), non si aprono.",
-   "Codice di fusoliera B-1 (VB-6, Enterprise) da verificare con una foto."
+   "Codice di fusoliera B-1 (VB-6, Enterprise) da verificare con una foto.",
+   "I fori dei freni di picchiata sono dipinti: a freni aperti non ci si vede attraverso. Il flap centrale, sotto la fusoliera, non si muove."
   ],
   "carrello": "non modellato: vola sempre con le ruote dentro"
  }
