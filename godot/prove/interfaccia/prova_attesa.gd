@@ -145,6 +145,7 @@ func prova_la_posa_calcolata_in_un_altro_filo_e_la_stessa() -> void:
 
 func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	var v: Dictionary = prima()
+	TemaUI.tema().default_font_size = 320    # come lo lascia un briefing aperto in una finestra minuscola: le righe diventavano alte 465
 	for formato: String in FORMATI:
 		var vista: SubViewport = schermo(formato)
 		var telefono: bool = formato == "390x844" or formato == "844x390"

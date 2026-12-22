@@ -29,7 +29,8 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 | Android telefono e tablet (emulatori) | si aprono, volano, combattono; texture 484 MB contro 160 dei simulatori Apple con gli stessi file: è la scheda finta che tiene aperte le texture compresse (`texture_peso` 5, dovrebbe essere 1), quindi lì la memoria video non si giudica. **Rosso**: pulsanti più piccoli di un dito sul telefono (87 pixel su 115) |
 | Simulatori di iPhone e iPad (iOS 26.5) | giro completo nei due versi: menu, volo e battaglia (disegna il processore, 20-45 s a fotogramma: 25 minuti in tutto). **Rosso**: un errore dei segni dei danni, solo con OpenGL |
 | iPhone e iPad, app vera | compilata senza firma, 361 MB, 225 da scaricare; su un telefono vero **non ancora provata** |
-| iPhone sul banco, op3-m1 con 27 aerei (tappa «folla») | scena 33 chiamate su 150, ombre 2 su 40, memoria video 196 MB su 320; **rossi** i comandi a schermo (421 chiamate su 60) e i nodi (2071 su 2000) |
+| iPhone sul banco, op3-m1 con 27 aerei (tappa «folla», c9fb96f7) | 64 chiamate in tutto: scena 60 su 150, ombre 3 su 40, **strumenti a schermo 1** (erano circa 600); **rossi** i nodi, 2093 su 2000: 1383 sono gruppi di piante (`nodi.json`) |
+| Hangar, a ogni aereo mostrato e all'apertura | il gioco si ferma 0,6-0,75 s su un computer: `aereo_hangar.gd` prova 96 direzioni su ogni vertice. Passato all'interfaccia |
 
 **Memoria video a 2880x1800** (`memoria.json`, Linux, scala 3D 0,79): 893 MB, di cui texture, modelli ed effetti 214 e tele dello schermo 439. Si liberano: antialias nel
 tempo 74, ingrandimento FSR 1 64, bagliore 41, atlante delle ombre delle luci 32 (in volo nessuna luce ha ombre: si può togliere), SSAO 27; a metà scala 220.

@@ -59,8 +59,13 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.set_surface_override_material(i, _vetro())
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
-				var gira: float = scheda.grezza.get("elica_raggio", 0.0) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira * MOZZO))
+				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
+				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, rilievo_mezzo, gira))
+
+
+## fin dove l'elica resta piena quando le pale spariscono, in metri. Un'ogiva grande (P-38) lo dice nella scheda con «mozzo», se no si sgrana
+static func mozzo_di(scheda: SchedaMezzo) -> float:
+	return scheda.grezza.get("mozzo", float(scheda.grezza.get("elica_raggio", 0.0)) * MOZZO)
 
 
 ## il disco delle pale in movimento, da mettere sul perno di un'elica. null se la scheda non dice quanto è grande
@@ -73,7 +78,7 @@ static func disco(scheda: SchedaMezzo) -> MeshInstance3D:
 		var m: ShaderMaterial = ShaderMaterial.new()
 		m.shader = DISCO
 		m.set_shader_parameter(&"raggio", raggio)
-		m.set_shader_parameter(&"mozzo", raggio * MOZZO)
+		m.set_shader_parameter(&"mozzo", mozzo_di(scheda))
 		m.set_shader_parameter(&"pale", scheda.grezza.get("elica_pale", 3.0))
 		_fatti[chiave] = m
 	var q: QuadMesh = QuadMesh.new()

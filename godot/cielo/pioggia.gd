@@ -5,7 +5,7 @@ extends Node3D
 
 const LATO := 60.0
 const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
-const SCIA := 0.024             # secondi di «otturatore»
+const SCIA := 0.036             # secondi di «otturatore»: in volo la riga deve leggersi anche da dietro l'aereo
 const TENDE := 12
 const COLONNE := 4                 # le tende stanno su una griglia 4x3 con uno scarto: ce n'è in ogni direzione
 const GIRO := 8000.0            # le tende si ripetono ogni 8 km
@@ -17,6 +17,7 @@ var quante: int = 6000:
 		if is_node_ready():
 			_gocce.mesh = _maglia_gocce(v)
 var tende_max: int = TENDE
+var gocce: bool = true          # le righe vicine; false = solo le tende lontane
 
 var _gocce := MeshInstance2D.new()
 var _strato := CanvasLayer.new()
@@ -110,9 +111,11 @@ func _maglia_tende() -> ArrayMesh:
 
 func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta: Color) -> void:
 	var forza: float = smoothstep(1.35, 2.0, livello)
-	_strato.visible = forza > 0.01 and camera != null
-	_tende.visible = forza > 0.01
-	if not _strato.visible:
+	var piove: bool = forza > 0.01 and camera != null
+	_strato.visible = piove and gocce
+	# da dentro un rovescio le tende lontane, fatte per quando piove dovunque, disegnerebbero altra pioggia dietro la parete
+	_tende.visible = piove and Mondo.qui == 0.0
+	if not piove:
 		_prima = Vector3.INF
 		return
 	var c: Vector3 = Mondo.in_simulazione(camera.global_position)      # posizione vera: allo scatto dell'origine le gocce restano ferme

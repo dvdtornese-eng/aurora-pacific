@@ -18,6 +18,7 @@ var centro: Vector3 = Vector3.ZERO         ## il mezzo della scatola rispetto al
 var scena: String = ""                     ## res://…/<id>.tscn: LOD, materiali, punti con nome
 var punti: Dictionary[StringName, Array] = {}  ## occhi, bocche, eliche, luci, carichi: posizioni in metri nel mezzo
 var elica_verso: int = 1                   ## 1 = oraria vista dalla cabina
+var eliche_opposte: bool = false           ## bimotori con le eliche che girano in versi contrari (P-38): quella di sinistra è al contrario
 var grezza: Dictionary = {}                ## tutto il file, per hangar, crediti e controlli
 
 ## modelli che fanno le veci di quelli che mancano (f4f → f6f): li dichiara la missione, «ripiego_modelli». Quando arriva il modello
@@ -57,6 +58,7 @@ static func da_dizionario(d: Dictionary) -> SchedaMezzo:
 		s.centro = (_vettore(d["scatola"][0]) + _vettore(d["scatola"][1])) * 0.5
 	s.scena = d["scena"]
 	s.elica_verso = d.get("elica_verso", 1)
+	s.eliche_opposte = d.get("eliche_opposte", false)
 	var p: Dictionary = d.get("punti", {})
 	for nome_punto: String in p:
 		var lista: Array[Vector3] = []
