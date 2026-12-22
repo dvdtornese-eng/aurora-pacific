@@ -6,8 +6,8 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38"]        ## fatti con strumenti/modelli/monta_pezzi.py
-const APPESI_ALLA_PANCIA: Array[String] = ["p47"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b6n", "d4y", "a5m", "b26", "p47", "b25", "tbf", "b5n", "p38", "g4m", "j2m", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const APPESI_ALLA_PANCIA: Array[String] = ["p47", "j2m"]        ## anche nel vero il portello di dentro pende dalla pancia, lontano dalla gamba
 const TEXTURE_PIENA: float = 0.3        ## parte della texture coperta dalla pelle
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
@@ -107,12 +107,12 @@ func prova_parti_mobili() -> void:
 		v.queue_free()
 
 
-## bimotori e aerei con due derive: anche il secondo pezzo c'è e si muove
+## bimotori, quadrimotori e aerei con due derive: anche gli altri pezzi ci sono e si muovono
 func _gemelli(id: String) -> Array[String]:
 	var suoi: Array[String] = []
 	var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
-	if (s.punti.get(&"eliche", []) as Array).size() > 1:
-		suoi.append("Elica_2")
+	for i: int in range(2, (s.punti.get(&"eliche", []) as Array).size() + 1):       # due motori, o quattro
+		suoi.append("Elica_%d" % i)
 	if s.grezza.get("due_derive", false):
 		suoi.append("Timone_2")
 	return suoi
@@ -392,7 +392,9 @@ func prova_portelli_a_filo() -> void:
 			var zona: AABB = AABB(punti[0], Vector3.ZERO)
 			for p: Vector3 in punti:
 				zona = zona.expand(p)
-			zona = zona.grow(0.25)
+			# i portelli larghi (il ruotino del B-29) in mezzo hanno solo il cielo del vano: si guarda fino al bordo più vicino
+			var attorno: float = maxf(0.25, minf(zona.size.x, zona.size.z) + 0.1)
+			zona = zona.grow(attorno)
 			var a: Array = corpo.mesh.surface_get_arrays(0)
 			var dove: Transform3D = _posa(v, corpo)
 			var pelle: PackedVector3Array = PackedVector3Array()
@@ -403,11 +405,12 @@ func prova_portelli_a_filo() -> void:
 			for p: Vector3 in punti:
 				var bassa: float = INF
 				for q: Vector3 in pelle:                    # la più bassa lì attorno: il cielo del vano sta sopra e non conta
-					if Vector2(p.x - q.x, p.z - q.z).length_squared() < 0.0625:
+					if Vector2(p.x - q.x, p.z - q.z).length() < attorno:
 						bassa = minf(bassa, q.y)
 				peggio = maxf(peggio, bassa - p.y if bassa != INF else 0.0)
 			nota("%s: %s sporge al più di %.2f m" % [id, n.name, peggio])
 			verifica(peggio < 0.06, "%s: chiuso, %s pende %.2f m sotto la pelle" % [id, n.name, peggio])
+		v.queue_free()
 
 
 ## 22/12, D4Y: chiuso, il coperchio della gamba usciva di un palmo davanti all'ala. Visto da sopra, il carrello su sta dentro la pianta
@@ -498,6 +501,8 @@ func prova_portelli_non_pendono() -> void:
 						lontano = minf(lontano, Geometry3D.get_closest_point_to_segment(alto, facce[k], facce[k + 1]).distance_to(alto))
 					verifica(lontano < 0.06, "%s: a carrello giù «%s» è staccato dalla pancia di %.0f cm" % [id, nome, lontano * 100.0])
 					continue
+				if v.find_children(gamba, "MeshInstance3D", true, false).is_empty():
+					gamba = gamba.trim_suffix("_dx").trim_suffix("_sx")          # il ruotino del B-29: due portelli per una gamba sola
 				var vicini: AABB = _scatola(v, gamba)
 				var asta: String = gamba.insert(gamba.find("_"), "_gamba")        # chi ha ruota e gamba in due nodi (F6F): Carrello_gamba_dx
 				if v.find_child(asta, true, false) != null:
@@ -861,6 +866,36 @@ func prova_texture_piena() -> void:
 		m.free()
 		nota("%s: texture piena al %d%%" % [id, roundi(piena * 100.0)])
 		verifica(piena > TEXTURE_PIENA, "%s: la texture è piena solo al %d%%, il minimo è %d%%" % [id, roundi(piena * 100.0), roundi(TEXTURE_PIENA * 100.0)])
+
+
+## marconista, osservatore e mitragliere siedono dove dice la scheda: «equipaggio» guarda avanti, «mitragliere» indietro
+func prova_equipaggio_a_bordo() -> void:
+	for id: String in _tutti():
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+		var avanti: int = s.punti.get(&"equipaggio", []).size()
+		var dietro: int = s.punti.get(&"mitragliere", []).size()
+		if avanti + dietro == 0:
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var chi: Array[Node] = v.find_children("*", "PilotaInCabina", false, false)
+		uguale(chi.size(), avanti + dietro + 1, "%s: pilota ed equipaggio a bordo" % id)
+		var girati: int = 0
+		for p: Node in chi:
+			var n: Node3D = p as Node3D
+			girati += 1 if (n.basis * Vector3.FORWARD).z > 0.5 else 0
+			for q: Node in chi:
+				verifica(p == q or n.position.distance_to((q as Node3D).position) > 0.6, "%s: due persone nello stesso posto" % id)
+		uguale(girati, dietro, "%s: i mitraglieri guardano indietro" % id)
+		v.free()
+
+
+## chi ha un tettuccio di vetro vero non ha finestrini dipinti: sull'Avenger erano riquadri scuri sui montanti
+func prova_niente_vetri_dipinti() -> void:
+	for id: String in DA_PEZZI:
+		var r: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/modelli/ricette/%s.json" % id))
+		var livree: Array = (r.get("livree", {}) as Dictionary).values() + [r["livrea"]]
+		for l: Dictionary in livree:
+			verifica(not l.has("vetri"), "%s: la livrea ridipinge i vetri («vetri» nella ricetta) sopra quelli veri" % id)
 
 
 func prova_occlusione_chiara() -> void:

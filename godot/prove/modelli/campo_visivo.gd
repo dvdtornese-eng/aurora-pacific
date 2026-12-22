@@ -86,6 +86,32 @@ func bucato(p: Vector3, dir: Vector3, spessore: float = 0.12, fino: float = 4.0)
 	return rovescio < dritto - spessore
 
 
+## vero se da `p` verso `dir` si guarda attraverso la lamiera. Le facce hanno un lato solo e di spalle non si disegnano: se la prima è di
+## spalle, e la prima che si vede davvero non c'è o sta più di un metro oltre, sullo schermo c'è un buco col cielo o col mare
+func trapassa(p: Vector3, dir: Vector3, fino: float = 30.0) -> bool:
+	var prima: float = INF
+	var fatti: float = 0.0
+	for passo: int in 12:
+		var meglio: float = INF
+		var davanti: bool = false
+		for i: int in _reti.size():
+			var u: Dictionary = _reti[i].intersect_segment(_pose[i] * (p + dir * fatti), _pose[i] * (p + dir * fino))
+			if u.is_empty():
+				continue
+			var d: float = p.distance_to(_pose[i].affine_inverse() * (u["position"] as Vector3))
+			if d < meglio:
+				var t: int = int(u["face_index"]) * 3
+				meglio = d
+				davanti = Plane(_facce[i][t], _facce[i][t + 1], _facce[i][t + 2]).normal.dot(_pose[i].basis * dir) < 0.0
+		if meglio == INF:
+			return prima != INF
+		if davanti:
+			return prima != INF and meglio - prima > 1.0
+		prima = minf(prima, meglio)
+		fatti = meglio + 0.0002
+	return false
+
+
 ## la più vicina in assoluto, provando tutt'intorno
 func libero(p: Vector3) -> float:
 	var meglio: float = INF

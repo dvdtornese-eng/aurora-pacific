@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "scelta", "fai": "caccia", "chi": ["val_b"]},
+  {"finche": "finiti", "alt": "salva_b_si", "fai": "caccia", "chi": ["val_b"]},
+  {"dopo": "avviso", "fai": "caccia", "chi": ["kate_1"], "bassa": 25},
+  {"dopo": "avviso", "fai": "caccia", "chi": ["kate_2"], "bassa": 25},
+  {"dopo": "finiti", "fai": "vai", "dove": "a_ovest", "quota": 600},
+  {"fai": "caccia", "chi": ["val_a", "val_b", "val_c"]}
+ ]
+}

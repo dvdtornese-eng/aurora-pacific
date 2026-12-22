@@ -186,9 +186,10 @@ static func squadre_con_pilota(missione: Dictionary, p: Partita) -> Array[int]:
 static func ordigni_da_preparare(p: Partita) -> Array[StringName]:
 	var tipi: Array[StringName] = []
 	for a: Aereo in (p.aerei if p != null else [] as Array[Aereo]):
-		var s: SchedaMezzo = SchedaMezzo.di(a.appeso, &"ordigno") if a.appeso != &"" else null
-		if s != null and ResourceLoader.exists(s.scena) and not tipi.has(a.appeso):
-			tipi.append(a.appeso)
+		for t: StringName in a.portati:
+			var s: SchedaMezzo = SchedaMezzo.di(t, &"ordigno") if not tipi.has(t) else null
+			if s != null and ResourceLoader.exists(s.scena):
+				tipi.append(t)
 	return tipi
 
 
