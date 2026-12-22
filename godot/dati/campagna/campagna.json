@@ -6325,7 +6325,8 @@
       "1:00 primo punto di ripresa: sei bombardieri da nord, di fronte a chi risale",
       "2:10 altri due Ki-43 dietro al secondo trasporto",
       "2:30 il terzo resta con un motore solo e scende subito",
-      "3:00 due Ki-43 dietro al terzo, e un altro che scavalca la montagna e gli viene incontro"
+      "3:00 due Ki-43 dietro al terzo, e un altro che scavalca la montagna e gli viene incontro",
+      "3:30 altri due Ki-43, questa volta addosso a chi gioca, mentre l'ultimo trasporto tocca terra"
      ],
      "punto_di_ripresa": "2:50",
      "obiettivi_dinamici": [
@@ -6346,6 +6347,7 @@
      "meteo": "mattino, tempo buono, cumuli sparsi",
      "nemici": [
       "2, poi 2, poi 3 Ki-43 «Oscar» sui trasporti",
+      "2 Ki-43 sul giocatore, alla fine",
       "3 Ki-43 in alto",
       "6 bombardieri Ki-21 «Sally»"
      ],
