@@ -71,7 +71,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Campo | Significato |
 |---|---|
-| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
+| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
@@ -250,6 +250,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op1-g2` per un capo da imitare: una formazione che scende in planata, sparisce in una nuvola, esce da un piovasco e sgancia, e il giocatore fa ogni cosa insieme a lui
    - `op3-s1` per la ricognizione da un aereo disarmato: contare le navi tenendole nel mirino, le nuvole come riparo, la rotta di casa come segnale per trasmettere
    - `op3-s2` per una cosa da riconoscere da lontano (posto scelto dove non ci sono nuvole e `ambiente.fumi` dietro la nave: il fumo di una nave colpita, da 5 km, non si vede), per la contraerea che tace mentre i compagni la mitragliano, per una seconda strada a chi ha finito le bombe e per smettere di sparare quando la nave si ferma (gli inneschi «conta_…»)
+   - `op4-m3` per appontare: la voce che legge le palette (`sentiero`), la nave chiusa e quella aperta, gli aerei parcheggiati, il secondo tentativo, e per due parti della stessa missione unite da un taglio in nero
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
@@ -265,7 +266,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 
 **Serbatoi bucati.** `perde` (formato 8) buca un serbatoio d'ala a tutto il gruppo: dietro all'aereo esce una riga bianca sottile che si vede da lontano, e il carburante scende di `al_secondo` (frazione del pieno: 0,0015 vuol dire undici minuti). Chi è in `proteggi` perde ma non resta mai a secco; finita la protezione sì. Serve a dire al giocatore quale aereo conta senza scriverlo sullo schermo, come in `op3-g1`.
 
-**Volare con un capo.** Un gruppo amico con `rotta` e `accanto` al giocatore regola il passo sul suo e tiene la distanza di partenza. Con `discesa` (formato 9) scende più ripido dei 12 metri ogni 100 di sempre: 0,3 è una planata a motori al minimo. Chi bombarda dopo essere sceso dichiara `quota_m`, se no torna alla quota di partenza. In cabina non c'è un mirino di puntamento: il segnale per sganciare è lo sgancio del capo (evento `SGANCIO`), e la bomba del giocatore si corregge da sola di qualche decina di metri. Il copione del pilota di prova ha due passi fatti apposta: `posto` (sta al suo posto vicino a un gruppo) e `livella` (bombe in piano, una per bersaglio). Una nuvola sulla strada si mette con `ambiente.rovesci` (tende di pioggia sotto la nuvola grossa più vicina a quel punto): poi si controlla nel motore vero che la rotta ci passi dentro, perché a secco le nuvole non ci sono.
+**Volare con un capo.** Un gruppo amico con `rotta` e `accanto` al giocatore regola il passo sul suo e tiene la distanza di partenza. Con `discesa` (formato 9) scende più ripido dei 12 metri ogni 100 di sempre: 0,3 è una planata a motori al minimo. Chi bombarda dopo essere sceso dichiara `quota_m`, se no torna alla quota di partenza. In cabina non c'è un mirino di puntamento: il segnale per sganciare è lo sgancio del capo (evento `SGANCIO`), e la bomba del giocatore si corregge da sola di qualche decina di metri. Il copione del pilota di prova ha due passi utili: `posto` (sta al suo posto vicino a un gruppo) e, che c'era già, `fila` (bombe in piano, una per bersaglio, e se manca ripassa). Una nuvola sulla strada si mette con `ambiente.rovesci` (tende di pioggia sotto la nuvola grossa più vicina a quel punto): poi si controlla nel motore vero che la rotta ci passi dentro, perché a secco le nuvole non ci sono.
 
 ## 12. Portaerei
 
@@ -280,6 +281,7 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 
 - I posti sono sette, da 0 (il primo a partire) a 6 (a poppa), 14 metri l'uno dall'altro; un gruppo occupa quello scritto e i successivi. Il controllo rifiuta due aerei nello stesso posto.
 - Dal formato 8 `"lato": -5` in `sul_ponte` sposta la fila di tanti metri a dritta (o a sinistra, col meno): serve a chi ha le ali larghe. L'isola comincia a 6 metri dalla mezzeria e l'ala di un B-25 arriva a 10,3. Al massimo 6.
+- Dal **formato 10** `"fermi": true` lascia il gruppo parcheggiato: la nave se lo porta dietro, nessuno parte e nessun `compito` comincia. Solo per loro i posti continuano verso prua, da -1 a -9 (il -9 è a 42 metri dalla prua). Sono ostacoli veri: chi li prende correndo è perduto, chi manca i cavi ha circa ottanta metri per staccarsi e passarci sopra. Le ali dell'SBD non si piegano: due aerei affiancati allo stesso posto si toccano, quindi si sfalsano (`op4-m3`: posti da -9 a -7 con `lato` -4, -6 e -5 con `lato` 4).
 - Davanti al posto 0 ci sono 145 metri. A pieno carico, con la nave a 25 nodi, un F4F ne usa circa 100, SBD e TBF tra 134 e 139: **la nave deve correre**. Ferma, un TBF dal posto 0 finisce in mare.
 - I gruppi del computer partono uno alla volta, circa uno ogni 10 secondi, poi vanno dritti e piano sulla rotta della nave finché sono in formazione: cinque SBD dietro al giocatore sono riuniti dopo un minuto e tre quarti. Solo allora cominciano il loro `compito`; una seconda azione `compito` nel frattempo vale da quel momento. Il giocatore parte quando vuole, ma chi sta dietro aspetta lui.
 - `velocita` è quella di crociera dopo la riunione. Per il giocatore non serve.
@@ -299,7 +301,9 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 - La condizione `sentiero` è la voce dell'ufficiale di segnalazione, una per errore. Soglie: alto 12 m, basso 8 m, di lato 14 m, lento 10% sotto la velocità col freno, veloce 20% sopra (la velocità conta solo sotto i 900 m); `buono` è entro 5 m dalla linea senza altri errori. Fra buono e troppo non è vero niente. Esempio: `{ "tipo": "sentiero", "chi": "giocatore", "nave": "enterprise", "errore": "alto", "da_m": 1200, "a_m": 200, "secondi": 1.5 }`.
 - Oltre 6 m/s di discesa il tocco rovina le ali, oltre 10 è uno schianto; anche di traverso (oltre 37 gradi), con un'ala giù di 20 gradi, con le ruote su o contro la poppa.
 
-**Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. Niente catapulta: i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco non sa ancora che cos'è un appontaggio: per la prima missione che lo usa vanno aggiunti `sentiero` e `a_terra` al suo valutatore.
+**Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. Niente catapulta: i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE].
+
+**A secco.** Il giocatore finto ha il passo `apponta` (`nave`, `errori: [[da_m, a_m, 'alto'], …]` = che cosa gli dicono le palette e dove, `manca` = quante volte tocca senza cavo, `ruote_a_m` = quando si ricorda del carrello): fa scattare `sentiero`, `a_terra`, `TOCCO` e `AGGANCIO`. Nel motore vero il copione del pilota di prova ha il passo `apponta` con la `nave`.
 
 ## 13. Aperto
 

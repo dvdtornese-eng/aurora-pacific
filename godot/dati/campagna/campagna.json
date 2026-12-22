@@ -4690,17 +4690,45 @@
      "ente": "CombinedFleet",
      "url": "https://www.combinedfleet.com/Shinanogawa_t.htm",
      "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "Combat Narrative: The Battle of Santa Cruz Islands, 26 October 1942",
+     "ente": "HyperWar (Office of Naval Intelligence)",
+     "url": "http://www.ibiblio.org/hyperwar/USN/USN-CN-SantaCruz/USN-CN-SantaCruz-6.html",
+     "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "USS Enterprise CV-6, Battle of Santa Cruz",
+     "ente": "CV-6 Association",
+     "url": "https://www.cv6.us/history/1942/santacruz",
+     "aperta": true
+    },
+    {
+     "id": "F39",
+     "titolo": "USS Enterprise CV-6, Action Report: 26 October 1942",
+     "ente": "CV-6 Association",
+     "url": "http://www.cv6.org/ship/logs/action19421026.htm",
+     "aperta": true
+    },
+    {
+     "id": "F40",
+     "titolo": "Eyewitness to USS Hornet's Last Battle",
+     "ente": "The National WWII Museum",
+     "url": "https://www.nationalww2museum.org/war/articles/eyewitness-uss-hornets-last-battle",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Fuso orario degli orari NHHC del 24 agosto e del 14 novembre.",
     "26 agosto: numero e ora dei bombardieri (un libro letto solo in estratto di ricerca dice 17 G4M e 9 Zero poco dopo mezzogiorno, non usato come fonte).",
-    "Quale squadriglia SBD (VS-8 o VB-8) volò con il comandante Vose il 26 ottobre.",
     "Chi fosse esattamente sopra il convoglio alle 12:50 del 14 novembre (Hiyo da Buin, eventualmente anche Junyo).",
     "Numero dei piloti caduti e bombardieri persi il 7 agosto: Pacific Wrecks segna quattro G4M abbattuti e uno atterrato a Buka, serve seconda fonte.",
     "Materiale sbarcato dai quattro trasporti arenati e circa duemila uomini: la cifra degli uomini viene da NHHC, i rifornimenti vanno controllati.",
     "'Il campo restò in funzione' dopo il 26 agosto: coerente con le fonti lette, non detto per quella data.",
-    "Reparti SBD presenti all'attacco del 15 ottobre (l'orario, 10:30, viene da F33; F13 dice che alle 10 gli aerei erano pronti)."
+    "Reparti SBD presenti all'attacco del 15 ottobre (l'orario, 10:30, viene da F33; F13 dice che alle 10 gli aerei erano pronti).",
+    "op4-m3: di quale nave fossero i sei SBD su cui sparò la South Dakota; quanti aerei accolse la Enterprise a mezzogiorno (F38 parla di 95 a bordo, altre pagine di 57 recuperati); se il numero degli SBD in picchiata sulla Shokaku fosse proprio 11 (F2 e F37)."
    ],
    "discordanze": [
     "Convoglio del 14 novembre: AAF dice sette trasporti affondati o incendiati; NHHC sei affondati e uno tornato indietro; CombinedFleet sei affondati o abbandonati e uno rientrato; la tabella CINCPAC ne conta 8, una nota della stessa fonte almeno 6 più 4 distrutti il giorno dopo. Nel gioco: 11 partiti, 6 persi, 1 rientrato, 4 arenati.",
@@ -4716,7 +4744,9 @@
     "14 novembre, primo avvistamento degli incrociatori: F3 dice 8:15, F14 e F23 dicono 8:50. Nel gioco vale F14.",
     "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32.",
     "14 novembre, l'ultimo trasporto affondato: la pagina CombinedFleet del Nako Maru lo mette nel gruppo veloce e lo dà affondato dopo le 16:10; le pagine di Shinanogawa e Hirokawa nello stesso passo scrivono Naka Maru. Nel gioco vale Nako.",
-    "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC."
+    "14 novembre, navi perse: Tanaka scrive sei trasporti affondati e, poco dopo, sette; quattro proseguirono per tutti. I morti sono circa 400 per Tanaka, 450 per NHHC.",
+    "26 ottobre, orari: F37 usa un'ora in più (partenza 08:30, attacco verso le 10:30), F2 dice 07:32 e 09:27. Nel gioco vale F2.",
+    "26 ottobre, bombe sulla Shokaku: almeno quattro per F2 e F37, almeno tre per F38. Nel racconto finale si dice «almeno tre»."
    ],
    "missioni": [
     {
@@ -4962,101 +4992,126 @@
      "titolo_it": "Santa Cruz: colpire il ponte",
      "titolo_en": "SANTA CRUZ STRIKE",
      "data": "1942-10-26",
-     "ora": "07:30 decollo, attacco verso le 09:27",
+     "ora": "attacco alle 09:27, ritorno sulla Enterprise verso le 12:20",
      "luogo": "Mare a nord delle isole Santa Cruz",
      "tipo": "portaerei",
      "tipo2": "attacco_navi",
      "aereo": "sbd",
      "reparto": "Gruppo SBD della Hornet, con un pilota immaginario",
      "carico": "bombe",
-     "gesto_unico": "Tornare e scoprire che il proprio ponte è fuori uso: si apponta altrove, nella pioggia.",
+     "gesto_unico": "Tornare e scoprire che la propria nave è ferma e brucia: si apponta su quella accanto, con il mitragliere che legge le palette ad alta voce.",
      "storicita": "documentata",
-     "briefing_it": "Si parte dalla Hornet. Le portaerei giapponesi sono state trovate. Resta stretto in formazione: gli Zero vi aspetteranno prima del bersaglio. Picchia sul ponte di volo, sgancia una volta sola e allontanati basso. Al ritorno ascolta la radio: non è detto che il nostro ponte sia libero.",
-     "obiettivo": "Metti almeno una bomba sul ponte della portaerei giapponese e appontati",
+     "briefing_it": "Hanno trovato le portaerei giapponesi, duecento miglia a nord-ovest. Picchiate uno dietro l'altro. Una bomba a testa: portatela fino in fondo. Tenete benzina per il ritorno, e riportate a casa il mitragliere. Un'ultima cosa: se noi abbiamo trovato loro, loro hanno trovato noi.",
+     "obiettivo": "Colpisci la portaerei, poi riporta a casa il mitragliere",
      "stelle": [
-      "2 bombe a segno della formazione",
-      "appontaggio al primo tentativo"
+      "La tua bomba sul suo ponte",
+      "Il cavo al primo tocco"
      ],
      "svolgimento": [
-      "0:00 catapulta o corsa sul ponte",
-      "1:00 transito in formazione, Zero",
-      "2:30 picchiata sulla portaerei",
-      "3:30 punto di controllo: la radio dice che la Hornet è colpita",
-      "4:30 rientro tra fumo e attacchi",
-      "6:00 appontaggio sulla Enterprise"
+      "0:00 già sopra la Shokaku, con gli Zero addosso: il capo è colpito e lascia i suoi al Due",
+      "0:15 picchiata: gli Zero scendono insieme ai bombardieri",
+      "0:45 la bomba, poi via bassi sul mare con uno Zero in coda",
+      "1:13 taglio in nero: tre ore dopo, la strada di casa",
+      "1:16 punto di ripresa: fumo davanti, è la Hornet",
+      "1:35 la Hornet è ferma; un incrociatore lampeggia di andare sulla Enterprise",
+      "2:15 una nave amica spara per sbaglio, poi smette",
+      "2:40 ruote giù, il mitragliere legge le palette",
+      "4:05 il cavo, su un ponte già pieno di aerei"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:18",
      "obiettivi_dinamici": [
       {
-       "se": "la Hornet non può riceverti",
-       "allora": "nuovo ponte: la Enterprise"
+       "se": "la Hornet è ferma e non può ricevere nessuno",
+       "allora": "nuovo ponte: la Enterprise, più avanti sulla stessa rotta"
       },
       {
-       "se": "un temporale copre la Enterprise",
-       "allora": "segui il radiofaro a voce tra la pioggia"
+       "se": "chi pilota tocca il ponte senza prendere il cavo",
+       "allora": "si ridà motore e si rifà il giro: c'è benzina per un secondo tentativo, forse"
+      },
+      {
+       "se": "chi pilota resta a girare sulla Hornet",
+       "allora": "il mitragliere indica l'altra nave, e la lancetta della benzina scende"
       }
      ],
-     "durata_min": 9,
-     "meteo": "mattino, piovaschi, strati di nubi",
+     "durata_min": 4.5,
+     "meteo": "mattina chiara, nuvole basse e sparse, vento leggero da sud-est; più nuvole al ritorno",
      "nemici": [
-      "portaerei giapponese 1942",
-      "Zero",
-      "cacciatorpediniere"
+      "la portaerei Shokaku con la scorta",
+      "4 Zero sopra il bersaglio",
+      "1 Zero in coda durante la fuga"
      ],
      "alleati": [
-      "SBD",
-      "F4F (MANCA:F4F)",
-      "portaerei USA"
+      "il capo, il Due e altri tre SBD",
+      "la Hornet ferma, con un incrociatore e un cacciatorpediniere",
+      "la Enterprise con la sua scorta e cinque SBD parcheggiati a prua"
      ],
      "documentato": [
       {
-       "fatto": "Il primo attacco della Hornet partì dalle 07:32 con 15 SBD, 6 TBF e 8 Wildcat.",
+       "fatto": "Dalla Hornet partirono 15 SBD di due squadriglie insieme (VB-8 e VS-8), 6 TBF e 8 Wildcat.",
        "fonti": [
-        "F2"
+        "F2",
+        "F37"
        ]
       },
       {
-       "fatto": "Undici SBD della Hornet colpirono la Shokaku alle 09:27 almeno quattro volte; dovette ritirarsi.",
+       "fatto": "Una portaerei più piccola fumava già: andarono sulla Shokaku. Il capo della formazione fu abbattuto prima di arrivare; lui e il mitragliere furono salvati da un idrovolante tre giorni dopo.",
        "fonti": [
-        "F2"
+        "F37"
        ]
       },
       {
-       "fatto": "La Hornet fu colpita dalle 09:12 da bombe, siluri e due aerei; alle 10:17 toccò alla Enterprise.",
+       "fatto": "Gli Zero seguirono i bombardieri giù nella picchiata. Undici SBD attaccarono alle 09:27 e misero a segno almeno quattro bombe.",
        "fonti": [
-        "F2"
+        "F2",
+        "F37"
        ]
       },
       {
-       "fatto": "La Hornet fu abbandonata, resistette anche ai siluri e ai colpi americani e affondò alle 01:35 dopo i siluri giapponesi.",
+       "fatto": "Al ritorno la Hornet era ferma in mezzo al mare, sbandata, con la schiuma sul ponte. L'incrociatore Northampton mandava gli aerei verso la Enterprise.",
        "fonti": [
-        "F2"
+        "F37",
+        "F40"
        ]
       },
       {
-       "fatto": "Perdite di aerei: 81 americani; per i giapponesi NHHC dà 97 in una pagina e 99 in un'altra.",
+       "fatto": "La corazzata South Dakota sparò per errore su sei SBD amici.",
        "fonti": [
-        "F22",
+        "F38"
+       ]
+      },
+      {
+       "fatto": "La Enterprise, con un ascensore bloccato in alto e uno in basso, raccolse aerei delle due navi finché il ponte non ne tenne più; l'ufficiale di segnalazione continuò anche dopo l'ordine di smettere, e gli ultimi presero il primo o il secondo cavo. Chi restò fuori finì in mare.",
+       "fonti": [
+        "F38",
+        "F39"
+       ]
+      },
+      {
+       "fatto": "La Hornet fu abbandonata e affondò alle 01:35 dopo i siluri giapponesi.",
+       "fonti": [
         "F2"
        ]
       }
      ],
      "inventato": [
-      "Il pilota è immaginario.",
-      "Il rientro con appontaggio sulla Enterprise è una scelta nostra.",
-      "Numero di Zero ridotto."
+      "Il pilota, il mitragliere e tutto quello che si dicono; i nomi veri non si usano.",
+      "Tempi e distanze del ritorno: tre ore di volo stanno in un taglio in nero, e le due portaerei americane sono a otto chilometri invece di circa diciotto.",
+      "Che il mitragliere legga ad alta voce le palette: è il modo di far sentire i segnali a chi gioca, senza scritte in volo.",
+      "Che siano proprio i nostri a finire sotto il tiro della South Dakota: non si sa di quale nave fossero i sei SBD veri.",
+      "Meno Zero e meno bombardieri di quelli veri, e il capo che perde olio e torna indietro invece di cadere.",
+      "La posizione delle navi di scorta."
      ],
-     "debriefing_it": "La Shokaku ebbe il ponte distrutto e anche la Zuiho fu danneggiata, ma gli Stati Uniti persero la Hornet. Gli americani persero 81 aerei, i giapponesi quasi cento e moltissimi aviatori esperti: un successo giapponese pagato caro. La Enterprise fu danneggiata ma restò in linea.",
+     "debriefing_it": "La Shokaku prese almeno tre bombe e restò fuori dalla guerra nove mesi. La Hornet fu abbandonata e affondò nella notte. Sulla Enterprise, con due ascensori bloccati, l'ufficiale di segnalazione continuò a far scendere aerei anche dopo l'ordine di smettere, finché ci fu posto. Gli altri finirono in mare.",
      "riusa": [
-      "catapulta",
-      "appontaggio",
-      "attacco a navi",
-      "temporali",
-      "Val e Kate contro la portaerei amica"
+      "picchiata con una bomba",
+      "taglio in nero dentro la missione",
+      "ponte chiuso agli appontaggi",
+      "contraerea amica che sbaglia"
      ],
      "nuovo": [
-      "portaerei in fiamme sullo sfondo",
-      "ponte pieno che rifiuta l'appontaggio"
+      "appontare: il finale con le palette lette dal mitragliere",
+      "aerei parcheggiati sul ponte, che sono un ostacolo vero (campo «fermi»)",
+      "portaerei ferma che fuma"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op4-m2"
