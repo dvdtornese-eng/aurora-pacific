@@ -288,6 +288,15 @@ func prova_allarmi_e_radio() -> void:
 	b.passi()
 	uguale(b.hud.spia.allarme, "STALL", "stallo")
 	b.partita.giocatore.stallo = 0.0
+	var guasti: Danni = Danni.new()
+	guasti.fuoco = 0.3
+	b.partita.giocatore.danni = guasti
+	b.passi()
+	uguale(b.hud.spia.allarme, "FIRE", "l'aereo brucia: la fiamma con le frecce in giù")
+	verifica(b.hud.spia.visible, "e si vede")
+	guasti.fuoco = 0.0
+	b.passi()
+	uguale(b.hud.spia.allarme, "", "spenta la fiamma, spenta la spia")
 	b.partita.giocatore.pos.y = 100.0
 	b.partita.giocatore.vel.y = -30.0
 	b.passi()

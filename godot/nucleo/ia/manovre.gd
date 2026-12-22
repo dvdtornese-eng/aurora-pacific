@@ -3,11 +3,11 @@ extends RefCounted
 ## La libreria delle manovre. Ognuna ha un inizio (avvia), uno svolgimento a fasi (passo), una fine e un motivo (chiudi),
 ## e un tempo massimo. Lo stato sta nel PilotaIA: qui non si crea niente.
 
-enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI, FIANCO }
+enum Tipo { NESSUNA, ANTICIPO, PURO, RITARDO, YOYO_ALTO, YOYO_BASSO, BOOM_ZOOM, FRONTALE, ROTTURA, FORBICI, SPLIT_S, SPIRALE, PICCHIATA, SOLE, RIFUGIO, SALITA, ESTENSIONE, PATTUGLIA, RICONGIUNGI, RIENTRO, PICCHIATA_BOMBA, SILURO, BOMBARDAMENTO, PASSAGGI, FIANCO, DANZA }
 
-const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo", &"passaggio di fianco dall'alto"]
-const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0, 90.0]
-const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true]
+const NOMI: Array[StringName] = [&"", &"inseguo d'anticipo", &"inseguo puro", &"inseguo in ritardo", &"yo-yo alto", &"yo-yo basso", &"picchio e risalgo", &"passaggio frontale", &"virata di rottura", &"forbici", &"mezzo rovesciamento e giù", &"spirale in discesa", &"scappo in picchiata", &"verso il sole", &"vado dagli amici", &"prendo quota", &"mi allontano", &"pattuglio", &"raggiungo il capo", &"rientro", &"picchiata sul bersaglio", &"corsa di siluro", &"bombardamento in quota", &"colpisco e scappo", &"passaggio di fianco dall'alto", &"serpeggio"]
+const T_MAX: Array[float] = [0.0, 12.0, 8.0, 6.0, 5.0, 5.0, 25.0, 12.0, 5.0, 9.0, 8.0, 8.0, 12.0, 8.0, 10.0, 14.0, 15.0, 20.0, 30.0, 60.0, 90.0, 90.0, 120.0, 60.0, 90.0, 13.0]
+const SPARA: Array[bool] = [false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false]
 
 
 static func avvia(p: PilotaIA, a: Aereo, tipo: int) -> void:
@@ -48,7 +48,7 @@ static func scegli(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 		PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO:
 			_scegli_attacco(p, a, s)
 		PilotaIA.Obiettivo.DIFESA:
-			if p.manovra < Tipo.ROTTURA or p.manovra > Tipo.RIFUGIO:
+			if (p.manovra < Tipo.ROTTURA or p.manovra > Tipo.RIFUGIO) and p.manovra != Tipo.DANZA:
 				_scegli_difesa(p, a, s)
 		PilotaIA.Obiettivo.ENERGIA:
 			avvia(p, a, Tipo.SALITA)
@@ -110,10 +110,21 @@ static func _scegli_attacco(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 		avvia(p, a, Tipo.ANTICIPO)
 
 
+## con chi gioca alle spalle: quante volte su cento serpeggia invece di sparire con una rottura secca, per esperienza
+const DANZA_QUANTO: Array[float] = [1.0, 0.8, 0.55, 0.35]
+const DANZA_LATO: float = 2.6          ## s da una parte, poi dall'altra (chi è prudente un po' di più)
+const DANZA_SU: Array[float] = [0.2, -0.22, 0.05, -0.1]   ## sale, picchia, resta: un lato dopo l'altro
+const DANZA_VIRA: float = 0.72         ## della virata che regge: una mano la segue
+const DANZA_STRETTA: float = 1.25      ## ogni terzo lato è stretto: lì chi insegue può sbagliare
+const DANZA_VEL: float = 0.95          ## della crociera
+
 static func _scegli_difesa(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 	if p.minac == null:
 		return
 	var liv: int = p.profilo.esperienza
+	if p.inseguibile and p.minac.giocatore and p.caso.numero() < DANZA_QUANTO[liv]:
+		avvia(p, a, Tipo.DANZA)
+		return
 	var alto: float = s.quota_libera
 	var dist: float = (p.minac.pos - a.pos).length()
 	var energia: bool = p.profilo.dottrina == ProfiliIA.Dottrina.ENERGIA
@@ -356,6 +367,16 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 			it.dir = Vector3(h.x, clampf(s.y, 0.2, 0.6), h.z).normalized()
 			it.vel = vmax
 			it.virata_max = 1.6
+			if mi == null and t > 3.0:
+				chiudi(p, &"non è più in coda")
+		Tipo.DANZA:
+			# davanti a chi gioca: serpeggia, sale e picchia, sempre a una velocità e con una virata che si possono seguire
+			var n: int = int(floorf(t / (DANZA_LATO + p.profilo.prudenza)))
+			var su: float = DANZA_SU[(n + a.id) % 4]
+			su = maxf(su, 0.12) if alto < 350.0 else (minf(su, 0.0) if alto > 3500.0 else su)
+			it.dir = (_piano(f, p.rotta) * 0.6 + destra * (p.lato if n % 2 == 0 else -p.lato) * 0.6 + Vector3(0.0, su, 0.0)).normalized()
+			it.virata_max = DANZA_STRETTA if n % 3 == 2 else DANZA_VIRA
+			it.vel = vcr * DANZA_VEL
 			if mi == null and t > 3.0:
 				chiudi(p, &"non è più in coda")
 		Tipo.RIFUGIO:

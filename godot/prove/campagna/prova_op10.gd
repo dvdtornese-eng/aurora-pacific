@@ -4,7 +4,7 @@ extends "res://prove/nucleo/base_giocate.gd"
 
 ## op10-m4: due Corsair sopra due navi. Ruby Uno, senza colpi, fa sbagliare il suo; da solo e con la contraerea non basta
 func prova_op10_m4_il_picchetto() -> void:
-	var b: Battaglia = _si_vince_e_si_perde(&"op10-m4", 0.5, 1)
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-m4", 0.5, 2)
 	for id: StringName in [&"a_secco", &"h4_giu", &"ha_sbandato", &"a_vuoto", &"cessato"]:
 		verifica(b.storia.scattati.has(id), "op10-m4: si passa da «%s»" % id)
 	verifica(b.vivi(&"hadley") == 1 and b.vivi(&"evans") == 1, "op10-m4: le due navi sono a galla")
