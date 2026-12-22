@@ -147,6 +147,14 @@ func prova_filmato() -> void:
 	var b: Banco = Banco.new(radice)
 	var r: Regia = _regia(b)
 	b.passi()
+	# guasto voluto: con la regia scollegata dall'interfaccia il filmato non spegne l'HUD
+	b.ui.regia = null
+	_proietta(r)
+	b.passi()
+	verifica(b.hud.visible, "senza regia collegata l'HUD resta: è il collegamento che lo spegne")
+	b.ui.regia = r
+	r.salta()
+	b.passi()
 	var stick: Vector2 = Vector2(150, 250)
 	b.dito(0, stick, true)
 	b.trascina(0, stick + Vector2(70, 0))

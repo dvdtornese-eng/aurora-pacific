@@ -228,6 +228,11 @@ func prova_quota_in_picchiata() -> void:
 		b.passi(2)
 		verifica(b.hud.quota.pericolo and b.hud.spia.allarme == "PULL UP" and b.hud.spia.visible, "%s: bassi e veloci, il segno si accende" % formato)
 		await fotogrammi(2)
+		# guasto voluto: con l'altimetro spinto fuori dallo schermo il controllo di sopra se ne accorge
+		var fuori: Control = b.hud.quota
+		fuori.position.x = b.hud.size.x
+		var fuori_n: Rect2 = b.hud.quota.riquadro_numero()
+		verifica(not b.hud.area.encloses(Rect2(fuori.position / b.hud.k + fuori_n.position, fuori_n.size)), "%s: un numero fuori schermo si nota" % formato)
 		b.smonta()
 	verifica(HudVolo.pericolo(500.0, -110.0, false), "110 m/s giù a 500 m è pericolo")
 	verifica(not HudVolo.pericolo(600.0, -110.0, false), "a 600 m ancora no: lì si sgancia")
