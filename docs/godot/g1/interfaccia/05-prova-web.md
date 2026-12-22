@@ -29,6 +29,11 @@ per disegnare, un quinto con quelle vere: i primi quattro non servono mai (il pe
 nuova, è in testa al file). La pagina glieli dà vuoti: 104 su 186. Compilare passa da 12,5 a 5,6 secondi in Chromium senza scheda grafica, e
 la preparazione di menu e volo da 104 a 89. Su Safari `[DA VERIFICARE]`. Il giro `volo` è rosso se un programma vuoto disegna.
 
+**L'apertura prepara solo il menu** (`attesa/preparazione.gd`, `del_menu()`). Nel browser mare, cielo, isole e mezzi aspettano la prima
+missione (la prima volta la si prepara sempre, anche se non c'è niente da scaricare), e l'hangar costruito dall'attesa è quello che il menu
+mostra (`HangarScena.prendi()`): prima se ne costruivano due. In `attesa.cfg` restano anche i tempi `avvio`, `schermata` e `menu`.
+Su Safari `[DA VERIFICARE]`.
+
 **Scorta audio** (`audio/driver/output_latency.web`). Senza thread il suono si prepara fra un fotogramma e l'altro. Quanto tace un tono fisso
 se ogni fotogramma tiene occupato il gioco per tanti ms:
 

@@ -161,7 +161,11 @@ func prova_i_compagni_dal_briefing_al_rapporto() -> void:
 func prova_sconfitta_abbandono_e_ultima_missione() -> void:
 	var v: Dictionary = prima()
 	var d: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")
-	verifica(not d.tasto_avanti.visible and d.tasto_riprova.has_focus(), "persa: niente PROSSIMA, il fuoco su RIPROVA")
+	verifica(d.tasto_avanti.visible and d.tasto_riprova.has_focus(), "persa con la campagna tutta aperta: il fuoco su RIPROVA, ma si può andare avanti")
+	StatoCampagna.graduale = true
+	var chiusa: SchermataDebriefing = await _debriefing(schermo("390x844"), &"sconfitta")
+	StatoCampagna.graduale = false
+	verifica(not chiusa.tasto_avanti.visible and chiusa.tasto_riprova.has_focus(), "con l'apertura graduale: niente PROSSIMA, si riprova")
 	verifica(_testi(d).contains("MISSION FAILED") and _testi(d).contains("The bombers got through"), "esito e commento")
 	uguale(d.righe_stelle.filter(func(r: Control) -> bool: return (r.get_child(0) as StellaUI).piena).size(), 0, "nessuna stella")
 	uguale(Archivio.missione("op3-m1")["riuscite"], 0, "non riuscita")

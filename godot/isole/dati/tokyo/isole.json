@@ -53,5 +53,13 @@
   1.35,
   1.35,
   1.05
- ]
+ ],
+ "case": {
+  "cella": 128.0,
+  "file": "case.bin",
+  "modelli": "res://mezzi/citta/tokyo/tokyo.glb",
+  "citta": 949073,
+  "paesi": 34640,
+  "officine": 6334
+ }
 }

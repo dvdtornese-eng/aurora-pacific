@@ -198,7 +198,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · La Musashi nel Sibuyan | 24/10/1944 | Siluri + attacco a navi | TBF Avenger | Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata. |
 | m3 · Capo Engaño | 25/10/1944 | Attacco a navi + bombardamento | F6F Hellcat | Zittire prima un cacciatorpediniere di scorta, per aprire il varco alla picchiata sulla portaerei. |
 | m4 · Samar: tenerli occupati (finale) | 25/10/1944 | Attacco a navi + da portaerei | TBF Avenger | Fingere un attacco col siluro che non hai più, per far virare le navi nemiche. |
-| s1 · Il campo di Tacloban | 27/10/1944 | Difesa di una base + intercettazione | P-38 Lightning | Trovare incursori radenti nel crepuscolo e nel fumo, guidati solo dalle direzioni della radio. |
+| s1 · Il campo di Tacloban | 27/10/1944 | Difesa di una base + intercettazione | P-38 Lightning | Trovare nel crepuscolo chi arriva raso terra, guidati solo dalla voce della torre: acqua, fuochino, fuoco. |
 | s2 · Guardia sul golfo | 1/11/1944 | Pattugliamento + difesa della flotta | P-38 Lightning | Contare gli amici che rientrano: il nemico si accoda a loro, e chi è di troppo va guardato da vicino. |
 | g1 · Venti Zero per l'esca | 25/10/1944 | Difesa della flotta + intercettazione | A6M Zero | Difendere una flotta che fa da esca e scegliere quando ripiegare verso Luzon. |
 | g2 · Cielo sopra Luzon | 5/11/1944 | Difesa di una base + intercettazione | A6M Zero | Decidere quale metà del campo salvare, gli hangar o i parcheggi: entrambe è quasi impossibile. |
@@ -465,7 +465,7 @@ Undici ambienti coprono tutta la campagna. Per l'Atto 1 ne servono sei. Tre esis
 | Ambiente | Missioni | Dall'operazione | Quali |
 |---|---|---|---|
 | Mare aperto e flotte | 36 | 1 | le restanti |
-| Isole verdi (Salomone, Leyte, Sibuyan) | 13 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2, op9-s1 |
+| Isole verdi (Salomone, Leyte, Sibuyan) | 12 | 2 | op2-m2, op4-m2, op4-m4, op4-s1, op4-s2, op4-g1, op6-m1, op6-m2, op6-s1, op6-s2, op6-g1, op9-m2 |
 | Atolli (Midway, Wake, Roi, Tarawa) | 6 | 1 | op1-m2, op1-m3, op1-g2, op3-m1, op3-g1, op7-m3 |
 | Nuova Guinea: montagne e piste | 6 | 5 | op5-m1, op5-m2, op5-m4, op5-s1, op5-s2, op5-g2 |
 | Truk: laguna con isole alte | 4 | 7 | op7-m4, op7-s1, op7-s2, op7-g2 |
