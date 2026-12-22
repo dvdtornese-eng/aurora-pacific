@@ -230,7 +230,7 @@ func _stato() -> Dictionary:
 		var iv: InterfacciaVolo = (a as ScenaVolo).pezzi.get(&"interfaccia") as InterfacciaVolo
 		if iv != null:
 			posti["pausa"] = _posto(iv.hud.pulsanti[&"pausa"])
-			posti["leva"] = _posto(iv.hud.leva)
+			posti["turbo"] = _posto(iv.hud.pulsanti[&"turbo"])
 			posti["fuoco"] = _posto(iv.hud.pulsanti[&"fuoco"])
 			if iv.pausa != null:
 				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))

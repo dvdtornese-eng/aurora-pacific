@@ -1,0 +1,8 @@
+{ "passi": [
+  { "finche": "sale_0", "fai": "vai", "dove": [21860, 10000], "quota": 60, "piano": true },
+  { "finche": "salto_costa", "fai": "vai", "dove": [21860, 10000], "quota": 60 },
+  { "finche": "salto_baia", "fai": "vai", "dove": [20000, 13600], "quota": 45, "piano": true },
+  { "finche": "su", "fai": "vai", "dove": "fabbrica", "quota": 45, "piano": true },
+  { "finche": "via", "fai": "fila", "su": ["officina", "forno", "deposito", "capannone"], "quota": 400 },
+  { "fai": "vai", "dove": [-60000, 5000], "quota": 120 }
+] }

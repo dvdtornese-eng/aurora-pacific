@@ -196,6 +196,16 @@ func svuota() -> void:
 	_mm.visible_instance_count = 0
 
 
+## un tratto solo, com'era un decimo fa: due punti nello stesso istante non disegnano niente (Effetti.mostra)
+func mostra(dove: Vector3) -> void:
+	var stile: StringName = STILI[0]["nome"]
+	punto(-1, stile, dove)
+	var s: Scia = _scie[-16]
+	s.a_t -= 0.1
+	s.b_t -= 0.1
+	punto(-1, stile, dove + Vector3.RIGHT * 12.0)
+
+
 ## quante scie stanno ancora uscendo
 func vive() -> int:
 	return _scie.size()
