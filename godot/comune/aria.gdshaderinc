@@ -199,4 +199,16 @@ float sole_tra_nuvole(vec3 punto) {
 	return mix(1.0, texture(nuvole_ombra, uv).r, b.x * b.y);
 }
 
+#ifdef NEL_BROWSER
+// Quando il sole fa ombra, il renderer del browser porta sullo schermo il sole da una parte e tutto il resto (EMISSION, luce
+// d'ambiente, FOG) dall'altra, e somma i due colori già pronti: 0,5 + 0,5 lì fa bianco, e ogni cosa esce slavata. Chi scrive
+// light() mette quindi tutto nella luce del sole: `render_mode … fog_disabled`, EMISSION e FOG vuoti, il riempimento passato
+// con un varying, e in light()   SPECULAR_LIGHT += luce_tutta(colore già illuminato, LIGHT, VIEW_MATRIX, riempimento, aria);
+// Esempio: isole/pianta.gdshader. Le altre luci (lampi, fulmini, piste) si aggiungono e basta.
+vec3 luce_tutta(vec3 illuminato, vec3 luce, mat4 vista, vec3 riempie, vec4 aria) {
+	bool sole = dot(luce, mat3(vista) * sole_dir) > 0.9999;
+	return sole ? mix(illuminato + riempie, aria.rgb, aria.a) : illuminato * (1.0 - aria.a);
+}
+#endif
+
 #endif
