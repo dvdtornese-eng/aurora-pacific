@@ -1,6 +1,6 @@
 class_name PalcoBriefing
 extends Node3D
-## Il set di un briefing: luci, fondale e inquadratura attorno a un personaggio. L'interfaccia gli sta sopra e ci mette testi e tasti:
+## Il set di un briefing: fondale e inquadratura attorno a un personaggio (la luce è già nei colori: palco/luce.gdshaderinc). L'interfaccia gli sta sopra e ci mette testi e tasti:
 ##   var palco: PalcoBriefing = preload("res://personaggi/palco/palco.tscn").instantiate()
 ##   palco.frase.connect(mostra_sottotitolo) ; palco.finito.connect(avanti) ; palco.presenta(&"op3-m1_briefing")
 ## In piedi il volto è al centro e il testo va nel quarto basso; di lato il volto sta a destra e il testo a sinistra in basso.
@@ -11,12 +11,21 @@ signal finito
 ## altezza degli occhi dei modelli sotto la cima del casco: chi l'ha più bassa si alza, così l'inquadratura è una sola
 const ALZATA: Dictionary[StringName, float] = {&"pilota-usa": 0.0, &"pilota-giap": 0.022}
 
+## dietro a chi parla c'è il ponte della sua portaerei
+const PONTE: String = "res://personaggi/palco/ponte-%s.webp"
+const AVVICINA: float = 0.045     ## m: di quanto la camera si fa avanti durante la battuta
+const IN_QUANTO: float = 26.0     ## s
+
 var personaggio: Personaggio = null
+var _tempo: float = 0.0
+var _avanti: float = 0.0
 var _bordi_di_prima: Viewport.MSAA = Viewport.MSAA_DISABLED
 
 @onready var _voce: VoceFuoriCampo = VoceFuoriCampo.new()
 @onready var _camera: Camera3D = $Camera
 @onready var _velo: CanvasLayer = $Velo
+@onready var _fondale: MeshInstance3D = $Fondale
+@onready var _posto: Transform3D = _camera.transform
 
 
 func _ready() -> void:
@@ -37,9 +46,20 @@ func _exit_tree() -> void:
 	get_viewport().msaa_3d = _bordi_di_prima
 
 
-func imposta_profilo(p: ProfiloGrafico) -> void:
-	if personaggio != null:
-		personaggio.imposta_profilo(p)
+## Il volto è uno solo per tutti i dispositivi: qui non cambia niente, ma chi monta la scena lo dice a tutti i pezzi.
+func imposta_profilo(_p: ProfiloGrafico) -> void:
+	pass
+
+
+## La camera è tenuta a mano: respira appena e si avvicina piano a chi parla. Lo sfondo, più lontano, si sposta meno del volto.
+func _process(delta: float) -> void:
+	_tempo += delta
+	if personaggio != null and personaggio.sta_parlando():
+		_avanti = minf(_avanti + delta / IN_QUANTO, 1.0)
+	var mano: Vector3 = Vector3(sin(_tempo * 0.63) + 0.5 * sin(_tempo * 1.37 + 1.0), sin(_tempo * 0.81 + 2.0) + 0.4 * sin(_tempo * 1.73), 0.0) * 0.0016
+	mano.z = -AVVICINA * smoothstep(0.0, 1.0, _avanti)
+	var gira: Vector3 = Vector3(sin(_tempo * 0.71 + 0.5), sin(_tempo * 0.53), 0.6 * sin(_tempo * 0.47 + 1.0)) * deg_to_rad(0.09)
+	_camera.transform = _posto * Transform3D(Basis.from_euler(gira), mano)
 
 
 ## Entra chi deve dire la battuta e comincia a parlare.
@@ -49,6 +69,8 @@ func presenta(battuta: StringName) -> void:
 		finito.emit.call_deferred()
 		return
 	salta()
+	_avanti = 0.0
+	_ponte(&"giap" if b.lingua == "ja" else &"usa")
 	if b.movimenti == null:   # chi parla non ha un volto: resta il fondale con la voce fuori campo
 		_senza_volto()
 		_voce.parla(battuta)
@@ -65,10 +87,15 @@ func metti(chi: StringName) -> void:
 		_senza_volto()
 	personaggio = (load("res://personaggi/%s/%s.tscn" % [chi, chi]) as PackedScene).instantiate() as Personaggio
 	personaggio.name = String(chi)
+	_ponte(&"giap" if String(chi).ends_with("giap") else &"usa")
 	personaggio.position.y = ALZATA.get(chi, 0.0)
 	add_child(personaggio)
 	personaggio.frase.connect(frase.emit)
 	personaggio.finito.connect(finito.emit)
+
+
+func _ponte(di_chi: StringName) -> void:
+	((_fondale.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"foto", load(PONTE % di_chi) as Texture2D)
 
 
 func salta() -> void:
@@ -89,7 +116,8 @@ func inquadra() -> void:
 	var in_piedi: bool = largo < 1.0
 	_velo.visible = in_piedi   # sfuma il taglio del busto e fa da fondo al testo
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH if in_piedi else Camera3D.KEEP_HEIGHT
-	_camera.fov = 25.0 if in_piedi else 24.0
+	# in piedi il volto è largo quanto lo schermo: in una finestra quasi quadrata il casco finirebbe sotto il titolo, quindi la camera si allarga
+	_camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(12.5)) * maxf(1.0, largo / 0.70))) if in_piedi else 24.0
 	_camera.v_offset = -0.03 if in_piedi else 0.0
 	# il volto sta a destra; più lo schermo è stretto, meno
 	_camera.h_offset = 0.195 if in_piedi else lerpf(0.07, 0.0, clampf(inverse_lerp(1.33, 1.78, largo), 0.0, 1.0))

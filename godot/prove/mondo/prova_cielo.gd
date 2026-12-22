@@ -410,3 +410,13 @@ func prova_le_stelle_non_sono_fiocchi() -> void:
 		if 0.07 + 0.30 * m2 + 1.9 * m2 * m2 * m2 * m2 > 0.8:
 			forti += 1
 	verifica(forti < 200, "brillano meno di una stella su cinque (%d su mille)" % forti)
+
+
+## coperto e pioggia coprono mezzo schermo: cielo e aria si calcolano ai vertici, a ogni punto costavano tre volte tanto
+func prova_coperto_e_pioggia_non_calcolano_il_cielo_a_ogni_punto() -> void:
+	for via: String in ["nuvole/sagome/velo.gdshader", "nuvole/sagome/sagoma.gdshader", "cielo/tende.gdshader"]:
+		var testo: String = FileAccess.get_file_as_string("res://" + via)
+		verifica(testo.contains("void fragment()"), via + " si legge")
+		var punti: String = testo.get_slice("void fragment()", 1)
+		for cara: String in ["aria_verso(", "aria_coperta(", "cielo_colore(", "luce_cielo("]:
+			verifica(not punti.contains(cara), "%s non chiama %s in fragment()" % [via, cara])

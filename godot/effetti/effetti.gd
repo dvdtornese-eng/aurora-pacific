@@ -283,7 +283,7 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
 		Evento.Tipo.PERDITA:
 			if _aereo(e.chi):
-				aerei.perdita(e.chi, e.forza, SulModello.punto(_vista(e.chi), _vista(e.chi).global_transform.affine_inverse() * Mondo.in_scena(e.pos)))
+				aerei.perdita(e.chi, e.forza, _locale(e))
 		Evento.Tipo.FUMO:
 			aerei.fumo(e.chi, e.nome, e.forza, SulModello.motore(_vista(e.chi), _locale(e)) if _aereo(e.chi) else Vector3.ZERO)
 			if _aereo(e.chi) and e.nome == &"olio":
@@ -310,6 +310,11 @@ func evento(e: Evento) -> void:
 			lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.35)
 			chiazze.prendi_onde(scie.materiale)
 			scie.corre(e.chi, e.pos, e.vel)
+		Evento.Tipo.RIMBALZO:
+			if e.nome != &"mare":
+				scoppi.colpetto(&"lamiera", e.pos, 3.0, Vector3.UP, e.vel)
+			else:
+				lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.3)
 		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
 		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
 		Evento.Tipo.SALVA_NAVE: lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)

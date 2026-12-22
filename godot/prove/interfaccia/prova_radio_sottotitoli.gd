@@ -92,7 +92,7 @@ func prova_la_targa_sfuma_con_la_scritta() -> void:
 
 
 ## ogni battuta che può passare in volo, in ogni lingua e formato
-func prova_mai_piu_di_due_righe() -> void:
+func prova_mai_piu_di_tre_righe() -> void:
 	var battute: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://personaggi/voci/battute.json"))["battute"]
 	var chiavi: Array[StringName] = []
 	for nome: String in battute:
@@ -127,40 +127,44 @@ func prova_mai_piu_di_due_righe() -> void:
 				for pagina: String in insieme:
 					radio.messaggi = [[pagina, 1.0, piu_lungo[0]]]
 					var righe: Array[Array] = radio.righe()
-					if righe.size() != 1 or (righe[0][0] as TextParagraph).get_line_count() > 2 or not radio.testi_stretti().is_empty():
-						guai.append("%s %s: più di due righe" % [l, chiave])
+					if righe.size() != 1 or (righe[0][0] as TextParagraph).get_line_count() > 3 or not radio.testi_stretti().is_empty():
+						guai.append("%s %s: più di tre righe" % [l, chiave])
 		radio.zitta()
 		verifica(guai.is_empty(), "%s: %s" % [formato, guai.slice(0, 4)])
 		verifica(minimo >= int(TemaUI.CORPO_MINIMO), "%s: mai sotto gli 11 punti (%d)" % [formato, minimo])
-		nota("%s: striscia larga %d punti, al massimo %d pagine per frase, corpo minimo %d" % [formato, roundi(radio.dim().x), pagine_max, minimo])
+		nota("%s: larga %d punti, al massimo %d pagine per frase, corpo minimo %d" % [formato, roundi(radio.dim().x), pagine_max, minimo])
 		_smonta()
 	verifica(chiavi.size() > 60, "le frasi di radio provate: %d" % chiavi.size())
 	# il guasto apposta: una frase lunghissima, senza dividerla, sfonderebbe
 	_monta("iphone-in-piedi")
 	_radio().messaggi = [["word ".repeat(60), 1.0, "MIDWAY"]]
-	verifica((_radio().righe()[0][0] as TextParagraph).get_line_count() > 2, "la misura se ne accorge")
+	verifica((_radio().righe()[0][0] as TextParagraph).get_line_count() > 3, "la misura se ne accorge")
 	_smonta()
 
 
-func prova_mai_sopra_il_mirino() -> void:
-	for formato: String in Banco.FORMATI:
-		_monta(formato)
-		_dire(&"op3-m1.radio.radar")
-		_avanti(0.5)
-		var radio: Radio = _radio()
-		var segni: Segni = b.hud.segni
-		var mirino: Vector2 = Vector2.INF
-		for i: int in segni.quanti:
-			if segni.segni[i].specie == Segni.Specie.MIRA:
-				mirino = segni.segni[i].p
-		verifica(mirino != Vector2.INF, "%s: c'è un mirino" % formato)
-		var striscia: Rect2 = Rect2(radio.position / b.hud.k + radio.riquadro.position + Vector2(0.0, radio.sposta), radio.riquadro.size)
-		verifica(striscia.has_area() and not striscia.grow(20.0).has_point(mirino), "%s: la striscia %s non copre il mirino %s" % [formato, striscia, mirino])
-		# il mirino sale fin lì (cabrata): la striscia si sposta sotto
-		for i: int in segni.quanti:
-			if segni.segni[i].specie == Segni.Specie.MIRA:
-				segni.segni[i].p = striscia.get_center()
-				radio.scorri(0.0)
-				var nuova: Rect2 = Rect2(radio.position / b.hud.k + radio.riquadro.position + Vector2(0.0, radio.sposta), radio.riquadro.size)
-				verifica(radio.sposta > 0.0 and not nuova.grow(20.0).has_point(segni.segni[i].p), "%s: gli passa sotto (%.0f)" % [formato, radio.sposta])
-		_smonta()
+## Davide, 22/12: «quello che si dicono i piloti esce proprio al centro dello schermo, orribile. Non mettere niente in faccia al giocatore».
+## Il terzo di mezzo dello schermo resta libero da ogni pezzo dell'HUD, con la radio che parla, un allarme acceso e i danni; la radio è
+## piccola e di lato, dalla parte dell'obiettivo, anche per i mancini
+func prova_niente_scritte_in_faccia_al_giocatore() -> void:
+	for mano: String in ["destra", "sinistra"]:
+		Impostazioni.scrivi("comandi/disposizione_tocco", mano)
+		for formato: String in Banco.FORMATI:
+			_monta(formato)
+			b.partita.giocatore.menomazioni.spinta = 0.5
+			b.partita.giocatore.stallo = 0.8
+			_dire(&"op3-m1.radio.radar")
+			_avanti(0.5)
+			var dim: Vector2 = b.hud.size / b.hud.k
+			var centro: Rect2 = Rect2(dim.x / 3.0, dim.y * 0.28, dim.x / 3.0, dim.y * 0.57)
+			var radio: Radio = _radio()
+			verifica(radio.visible and b.hud.spia.visible and b.hud.danni.visible, "%s: radio, allarme e danni accesi" % formato)
+			for e: Control in b.hud.elementi():
+				var r: Rect2 = Rect2(e.position / b.hud.k, e.size / b.hud.k)
+				verifica(not r.intersects(centro), "%s %s: %s sta in mezzo allo schermo, %s" % [formato, mano, e.name, r])
+			var r: Rect2 = Rect2(radio.position / b.hud.k, radio.size / b.hud.k)
+			verifica(r.size.x <= 290.0 and r.size.y <= 60.0 and radio._corpo <= 13, "%s: piccola, %s" % [formato, r])
+			verifica(r.position.y < dim.y * 0.35, "%s: in alto, lontana dal pollice" % formato)
+			verifica((r.get_center().x < dim.x / 2.0) == (b.hud.contatori.position.x < b.hud.size.x / 2.0), "%s %s: dalla parte dell'obiettivo" % [formato, mano])
+			verifica(radio.riquadro.has_area() and Rect2(Vector2.ZERO, r.size).grow(0.5).encloses(radio.riquadro), "%s: la frase sta nel suo posto" % formato)
+			_smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")

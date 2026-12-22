@@ -1,0 +1,483 @@
+{
+ "id": "petroliera",
+ "categoria": "nave",
+ "nome": "Petroliera",
+ "versione": 1,
+ "dal": "1939-03-20",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "uso": "Petroliera americana: plancia a metà nave, macchine e fumaiolo a poppa, ponte basso con tubi e bocche delle cisterne. Fa la Pat Doheny di op1-s1 e le petroliere di squadra classe Cimarron.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.898,
+  "quote": {
+   "chiglia": -0.289,
+   "galleggiamento": -0.172,
+   "ponte": -0.08,
+   "sopra": 0.8
+  }
+ },
+ "misure": {
+  "lunghezza": 168.55,
+  "pescaggio": 9.0,
+  "quota_ponte": 4.0
+ },
+ "torri": [],
+ "livrea": {
+  "nome": "Grigio di guerra, 1941",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.4,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.5,
+    "colore": "#5D666C"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 3.36,
+   "sotto": 5.18,
+   "colore": "#5A4338"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    26.55,
+    14.53
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    -40.41,
+    23.12
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    40.87,
+    28.49
+   ],
+   [
+    0,
+    -6.93,
+    28.49
+   ]
+  ],
+  "bocche": [
+   [
+    0,
+    75.04,
+    8.94
+   ],
+   [
+    0,
+    -75.04,
+    8.94
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 42000,
+  "torre": 1500,
+  "lontano": 5000
+ },
+ "lontano_da": 1200,
+ "lontano_togli_sotto": 7.01,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9 «Second World War cargo ship»: 940.350 triangoli, come il file scaricato il 22/12/2026",
+   "autore": "dom111, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): dalla nave da carico alla petroliera: plancia spostata a prua, macchine e fumaiolo a poppa, un albero di carico al centro, boccaporti di poppa tolti, tubi e bocche delle cisterne ricavati dai boccaporti; misure di una Cimarron, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "dom111, con Meshy",
+   "licenza": "cc0"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è la nave da carico del gioco ricomposta con la disposizione di una petroliera; scafo, alberi e cannoni sono quelli della nave da carico.",
+  "La Pat Doheny vera era del 1921 e più piccola: misure [DA VERIFICARE].",
+  "I cannoni di prua e di poppa sono fusi con lo scafo.",
+  "Bandiera e nome non ci sono."
+ ],
+ "fonti": {
+  "misure": "docs/godot/MODELLI-DA-GENERARE.md: classe Cimarron (Neosho), 168,55 x 22,86 m; pescaggio a mezzo carico e altezza del ponte [DA VERIFICARE]",
+  "livrea": "grigio dei mercantili armati, coperta rosso scuro; tinte [DA VERIFICARE]"
+ },
+ "togli": [
+  {
+   "x": [
+    -4.81,
+    4.81
+   ],
+   "y": [
+    52.99,
+    55.64
+   ],
+   "z": [
+    6.58,
+    17.96
+   ]
+  },
+  {
+   "x": [
+    -4.81,
+    4.81
+   ],
+   "y": [
+    24.24,
+    28.4
+   ],
+   "z": [
+    10.23,
+    17.96
+   ]
+  },
+  {
+   "x": [
+    -4.81,
+    4.81
+   ],
+   "y": [
+    -28.63,
+    -26.32
+   ],
+   "z": [
+    6.58,
+    17.96
+   ]
+  },
+  {
+   "x": [
+    -4.81,
+    4.81
+   ],
+   "y": [
+    -55.88,
+    -53.34
+   ],
+   "z": [
+    6.58,
+    17.96
+   ]
+  },
+  {
+   "x": [
+    -4.81,
+    4.81
+   ],
+   "y": [
+    35.79,
+    39.6
+   ],
+   "z": [
+    21.94,
+    28.92
+   ]
+  }
+ ],
+ "chiudi": true,
+ "sposta": [
+  {
+   "che": "macchine e fumaiolo: verso poppa",
+   "da": {
+    "x": [
+     -11.91,
+     11.91
+    ],
+    "y": [
+     -16.86,
+     6.41
+    ],
+    "z": [
+     4.24,
+     41.38
+    ]
+   },
+   "perno": [
+    0,
+    -5.2,
+    4.24
+   ],
+   "scala": [
+    0.86,
+    1,
+    1
+   ],
+   "a": [
+    0,
+    -46.76,
+    4.59
+   ]
+  },
+  {
+   "che": "plancia: un po' più a prua",
+   "da": {
+    "x": [
+     -11.91,
+     11.91
+    ],
+    "y": [
+     6.41,
+     19.16
+    ],
+    "z": [
+     4.24,
+     41.38
+    ]
+   },
+   "perno": [
+    0,
+    12.7,
+    4.24
+   ],
+   "scala": [
+    0.97,
+    1,
+    1
+   ],
+   "a": [
+    0,
+    23.09,
+    4.24
+   ]
+  },
+  {
+   "che": "albero di poppa e i suoi bracci: fra plancia e macchine",
+   "da": {
+    "x": [
+     -6.74,
+     6.74
+    ],
+    "y": [
+     -56.57,
+     -25.4
+    ],
+    "z": [
+     7.49,
+     41.38
+    ]
+   },
+   "perno": [
+    0,
+    -40.75,
+    7.49
+   ],
+   "a": [
+    0,
+    -6.93,
+    7.11
+   ]
+  },
+  {
+   "che": "casotto dell'albero di poppa",
+   "da": {
+    "x": [
+     -6.74,
+     6.74
+    ],
+    "y": [
+     -45.37,
+     -36.48
+    ],
+    "z": [
+     4.59,
+     7.49
+    ]
+   },
+   "perno": [
+    0,
+    -40.75,
+    4.59
+   ],
+   "a": [
+    0,
+    -6.93,
+    4.24
+   ]
+  },
+  {
+   "che": "boccaporti di poppa: via",
+   "da": {
+    "x": [
+     -6.74,
+     6.74
+    ],
+    "y": [
+     -65.8,
+     -17.32
+    ],
+    "z": [
+     4.59,
+     11.3
+    ]
+   }
+  },
+  {
+   "che": "bocche delle cisterne a dritta",
+   "da": {
+    "x": [
+     -5.9,
+     5.9
+    ],
+    "y": [
+     19.28,
+     36.65
+    ],
+    "z": [
+     4.29,
+     8.08
+    ]
+   },
+   "tieni": true,
+   "perno": [
+    0,
+    27.94,
+    4.29
+   ],
+   "scala": [
+    0.27,
+    0.14,
+    0.75
+   ],
+   "a": [
+    5.53,
+    -30.02,
+    4.17
+   ],
+   "volte": 6,
+   "passo": [
+    0,
+    7.62,
+    0
+   ]
+  },
+  {
+   "che": "bocche delle cisterne a sinistra",
+   "da": {
+    "x": [
+     -5.9,
+     5.9
+    ],
+    "y": [
+     19.28,
+     36.65
+    ],
+    "z": [
+     4.29,
+     8.08
+    ]
+   },
+   "tieni": true,
+   "perno": [
+    0,
+    27.94,
+    4.29
+   ],
+   "scala": [
+    0.27,
+    0.14,
+    0.75
+   ],
+   "a": [
+    -5.53,
+    -30.02,
+    4.17
+   ],
+   "volte": 6,
+   "passo": [
+    0,
+    7.62,
+    0
+   ]
+  },
+  {
+   "che": "tubi e passerella al centro",
+   "da": {
+    "x": [
+     -5.9,
+     5.9
+    ],
+    "y": [
+     19.28,
+     36.65
+    ],
+    "z": [
+     4.29,
+     8.08
+    ]
+   },
+   "tieni": true,
+   "perno": [
+    0,
+    27.94,
+    4.29
+   ],
+   "scala": [
+    0.2,
+    1,
+    1.35
+   ],
+   "a": [
+    0,
+    -26.55,
+    4.11
+   ],
+   "volte": 3,
+   "passo": [
+    0,
+    16.86,
+    0
+   ]
+  },
+  {
+   "che": "boccaporto sotto la plancia: diventa la passerella di prua",
+   "da": {
+    "x": [
+     -5.9,
+     5.9
+    ],
+    "y": [
+     19.28,
+     36.65
+    ],
+    "z": [
+     4.29,
+     8.08
+    ]
+   },
+   "perno": [
+    0,
+    36.6,
+    4.29
+   ],
+   "scala": [
+    0.2,
+    0.5,
+    1.35
+   ],
+   "a": [
+    0,
+    36.6,
+    4.17
+   ]
+  }
+ ]
+}

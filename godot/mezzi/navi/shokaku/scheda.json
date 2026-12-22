@@ -1,0 +1,281 @@
+{
+ "id": "shokaku",
+ "categoria": "nave",
+ "nome": "Portaerei Shokaku",
+ "versione": 1,
+ "misure": [
+  43.04,
+  37.13,
+  257.54
+ ],
+ "scatola": [
+  [
+   -22.19,
+   -8.908,
+   -128.801
+  ],
+  [
+   20.853,
+   28.22,
+   128.736
+  ]
+ ],
+ "scena": "res://mezzi/navi/shokaku/shokaku.tscn",
+ "dal": "1941-08-08",
+ "al": "1944-06-19",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 90452,
+  "lontano": 5797
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei giapponese da Pearl Harbor al Mare delle Filippine (con la gemella Zuikaku): isola piccola a dritta, due fumaioli piegati verso l'acqua. Bersaglio della picchiata di Santa Cruz (op4-m3).",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1400,
+ "pescaggio": 8.9,
+ "ponte": {
+  "quota": 14.057,
+  "prua_z": -123.59,
+  "poppa_z": 125.72,
+  "corsia_x": 0.0,
+  "cavi_z": [
+   -88,
+   -74,
+   -50,
+   -24,
+   -8,
+   24,
+   35,
+   46,
+   57,
+   84
+  ],
+  "cavi_mezza": 10.5,
+  "mezza_larghezza": [
+   [
+    125.7,
+    10.09
+   ],
+   [
+    113.7,
+    11.67
+   ],
+   [
+    101.6,
+    12.87
+   ],
+   [
+    89.5,
+    13.86
+   ],
+   [
+    77.5,
+    14.41
+   ],
+   [
+    65.4,
+    14.5
+   ],
+   [
+    53.3,
+    14.5
+   ],
+   [
+    41.3,
+    14.5
+   ],
+   [
+    29.2,
+    14.5
+   ],
+   [
+    17.1,
+    14.5
+   ],
+   [
+    5.1,
+    14.5
+   ],
+   [
+    -7.0,
+    14.5
+   ],
+   [
+    -19.0,
+    14.5
+   ],
+   [
+    -31.1,
+    14.5
+   ],
+   [
+    -43.2,
+    14.5
+   ],
+   [
+    -55.2,
+    14.5
+   ],
+   [
+    -67.3,
+    14.5
+   ],
+   [
+    -79.3,
+    14.13
+   ],
+   [
+    -91.4,
+    13.16
+   ],
+   [
+    -103.5,
+    12.61
+   ],
+   [
+    -115.5,
+    10.5
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     0.0,
+     14.057,
+     -62.0
+    ],
+    "misure": [
+     16,
+     13
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     0.0,
+     14.057,
+     13.0
+    ],
+    "misure": [
+     13,
+     12
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_3",
+    "centro": [
+     0.0,
+     14.057,
+     72.0
+    ],
+    "misure": [
+     13,
+     12
+    ],
+    "corsa": 5.550000000000001
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    12.5,
+    21.057,
+    -47.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    17.5,
+    6.557,
+    -9.0
+   ],
+   [
+    17.5,
+    6.557,
+    12.0
+   ]
+  ],
+  "albero": [
+   [
+    14.2,
+    27.557,
+    -35.5
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    14.057,
+    -5.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    14.057,
+    68.0
+   ]
+  ],
+  "bocche": [
+   [
+    -18.5,
+    12.057,
+    -74.0
+   ],
+   [
+    -18.5,
+    12.057,
+    -60.0
+   ],
+   [
+    -18.5,
+    12.057,
+    52.0
+   ],
+   [
+    -18.5,
+    12.057,
+    66.0
+   ],
+   [
+    18.5,
+    12.057,
+    -74.0
+   ],
+   [
+    18.5,
+    12.057,
+    -60.0
+   ],
+   [
+    18.5,
+    12.057,
+    52.0
+   ],
+   [
+    18.5,
+    12.057,
+    66.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Hiryu, con le misure e la disposizione della Shokaku; la prua a bulbo e le piazzole vere sono diverse.",
+  "L'isola è quella dell'originale specchiata e rimpicciolita: forma generica. A sinistra resta il rigonfiamento dello scafo che stava sotto l'isola.",
+  "Cannoni, mitragliere e antenne generici; manca il radar Tipo 21 montato sull'isola verso settembre 1942.",
+  "Posizione lungo il ponte di ascensori, cavi e segni [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Sh%C5%8Dkaku-class_aircraft_carrier (257,5 m, larga 26 in carena e 29 al ponte, ponte 242,2 x 29 m, pescaggio 9,32 a pieno carico, puntale 23 m, isola a dritta a un terzo dalla prua, due fumaioli curvi a dritta); altezza del ponte sull'acqua ricavata: 23 - 8,9 = 14,1 m",
+  "ascensori": "https://www.combinedfleet.com/kojinshavolume6.pdf (13x16, 13x12, 13x12; dieci cavi fra l'ascensore di poppa e quello di prua; fumaioli subito a poppavia dell'isola); posizioni lungo il ponte [DA VERIFICARE]",
+  "segni": "http://vanguard.my.coocan.jp/study/study1.htm (シ bianco al centro del ponte a prua fino a Santa Cruz), http://vanguard.my.coocan.jp/makingpoints/makingzuikaku1942-6.htm (una linea bianca a prua, tre a poppa del frangivento, 25 strisce bianche e rosse a poppa), https://j-aircraft.com/faq/aircraft_carrier_pt2.htm (nessuna prova del disco rosso su queste due navi)",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, incerto); tinte esatte [DA VERIFICARE]"
+ }
+}

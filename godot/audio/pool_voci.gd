@@ -13,7 +13,8 @@ var voci: Array[VoceAudio] = []
 
 var _liberi: Array[AudioStreamPlayer] = []
 var _liberi_3d: Array[AudioStreamPlayer3D] = []
-var _ultima: Dictionary[StringName, float] = {}
+var _ultima: Dictionary[StringName, float] = {}     ## quando un suono è partito l'ultima volta, col suo ritardo a caso
+var _variante: Dictionary[StringName, int] = {}     ## quale dei suoi file: due volte di fila lo stesso si riconosce
 var _tempo: float = 0.0
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -50,16 +51,25 @@ func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, po
 	v.tono = tono * s.tono * (1.0 + _caso.randf_range(-s.tono_var, s.tono_var))
 	v.lettore = _lettore(posizionale)
 	v.lettore.set(&"bus", s.bus)
-	v.lettore.set(&"stream", s.flussi[_caso.randi_range(0, s.flussi.size() - 1)])
+	v.lettore.set(&"stream", s.flussi[_scegli(s)])
 	if posizionale:
 		var l: AudioStreamPlayer3D = v.lettore as AudioStreamPlayer3D
 		l.unit_size = s.unit
 		l.max_distance = s.max_m
 	voci.append(v)
-	_ultima[s.chiave] = _tempo
+	_ultima[s.chiave] = _tempo + _caso.randf() * s.pausa_var
 	applica(v)
 	v.lettore.call(&"play")
 	return v
+
+
+func _scegli(s: SchedaSuono) -> int:
+	var quanti: int = s.flussi.size()
+	var i: int = _caso.randi_range(0, quanti - 1)
+	if quanti > 1 and i == _variante.get(s.chiave, -1):
+		i = (i + _caso.randi_range(1, quanti - 1)) % quanti
+	_variante[s.chiave] = i
+	return i
 
 
 func _punti(v: VoceAudio) -> float:
