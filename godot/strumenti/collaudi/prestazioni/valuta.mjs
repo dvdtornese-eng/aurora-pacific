@@ -123,7 +123,9 @@ for (const r of rapporti) {
 
 	const perche = freno(r.dispositivo);
 	assoluto(`${n} · avvio`, [['avvio_ms', x => x.avvio_ms]], r, tetti, perche);
-	assoluto(`${n} · peso`, [['peso_mb', x => x.peso_mb]], r, tetti);
+	// i formati da telefono si provano anche con l'app per computer, che porta texture quattro volte più grandi: il suo peso si giudica nel formato «mac»
+	const altrui = ['macos', 'windows', 'linux'].includes(r.piattaforma) && r.formato !== 'mac';
+	assoluto(`${n} · peso`, [['peso_mb', x => x.peso_mb]], r, tetti, altrui ? 'è l\'app per computer aperta in un formato da telefono' : null);
 	for (const t of tappe) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);

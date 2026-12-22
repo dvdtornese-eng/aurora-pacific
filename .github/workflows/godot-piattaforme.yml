@@ -244,6 +244,7 @@ jobs:
           xcodebuild -project AuroraPacific3D.xcodeproj -scheme AuroraPacific3D -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO -derivedDataPath dd build > xcodebuild.log 2>&1 || { grep -E 'error:|Undefined|ld:' xcodebuild.log | sort -u | head -30; tail -15 xcodebuild.log; exit 1; }
           app="$(ls -d dd/Build/Products/Release-iphoneos/*.app)"; du -sh "$app"; lipo -archs "$app/AuroraPacific3D"
+          ditto -c -k --keepParent "$app" scarico.zip; echo "da scaricare (compressa): $(du -m scarico.zip | cut -f1) MB"
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' -c 'Print :UIDeviceFamily' "$app/Info.plist"
 
   android:
