@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-from rumore import Campo, liscio
+from rumore import Campo, fondale_byte, liscio
 
 QUI = pathlib.Path(__file__).resolve().parent
 GIOCO = QUI.parent.parent
@@ -326,6 +326,9 @@ class Terreno:
         self.n = {k: Campo(s, m) for k, s, m in (("dune", 21, 180), ("terra", 22, 620), ("fine", 23, 150), ("anello", 24, 2600),
                                                   ("lag", 25, 7000), ("lag2", 26, 2400), ("orlo", 27, 420), ("sasso", 28, 120),
                                                   ("macchia", 29, 1500), ("chiazza", 30, 700), ("vena", 31, 2100))}
+        # le secche fra le due isole: chiazze di 60-500 m che non si ripetono prima di 5 km (con un rumore corto letto
+        # fitto dall'alto si vedeva una griglia di macchie ai lati del canale)
+        self.n["secche"] = Campo(32, 5200, n=1024, beta=1.7, minimo=10.0, massimo=90.0)
         self.teste = self._teste_di_corallo()
 
     def _teste_di_corallo(self):
@@ -378,7 +381,7 @@ class Terreno:
         # fra Sand ed Eastern il fondo è basso (3-5 m): lì il canale è stato scavato
         c = spezzata(x, z, CANALE) + 3.0 * n["sasso"](x, z)
         porto = liscio(750.0, 300.0, c) * liscio(-2400.0, -900.0, z) * liscio(2000.0, 1400.0, z)
-        mare = mare * (1 - porto) + np.maximum(mare, -4.2 + 0.8 * n["orlo"](x * 2, z * 2)) * porto
+        mare = mare * (1 - porto) + np.maximum(mare, -4.3 + 0.75 * n["secche"](x * 1.4, z * 0.8)) * porto
         corallo = corallo * liscio(25.0, 260.0, fuori)
         # il canale dragato taglia tutto
         w = liscio(CANALE_MEZZO + 9.0, CANALE_MEZZO, c)
@@ -406,7 +409,7 @@ class Terreno:
         # laguna: 2-15 m, forme larghe; risale verso la corona
         lag = -np.clip(8.5 + 3.2 * n["lag"](x, z) + 1.7 * n["lag2"](x, z), 3.0, 14.5)
         w = liscio(-850.0, -330.0, u)
-        piatta = -1.35 + 0.28 * n["orlo"](x * 1.6, z * 1.6) - 5.0 * ovest
+        piatta = -1.35 + 0.28 * n["secche"](x, z) - 5.0 * ovest
         h = lag * (1 - w) + piatta * w
         secche = np.zeros_like(h)
         for tx, tz, raggio, cima in self.teste:
@@ -761,10 +764,7 @@ def main():
     mare = (ndimage.distance_transform_edt(~terra) - ndimage.distance_transform_edt(terra)).astype(np.float32) * passo
     dist = np.where(terra, mare, np.minimum(np.maximum(-fd, 0.0), np.maximum(mare, 0.0)))
     # valori a gradini fini (2 cm, mezzo metro, 1/64): il mare non li vede e il file si comprime meglio
-    a_passi = lambda v, k: np.round(v * k) / k
-    rgba = np.stack([(a_passi(fh, 50) - QUOTA_MIN) / (QUOTA_MAX - QUOTA_MIN), a_passi(np.clip(0.5 + dist / 1024.0, 0, 1), 2048),
-                     a_passi(cor, 64), np.zeros_like(cor)], -1)
-    scrivi(DATI / "fondale.bin", rgba.astype("<f2"))
+    scrivi(DATI / "fondale.bin", fondale_byte(fh, dist, cor, passo))
 
     suoli = {nome: Suolo(t, nome) for nome in RIQUADRI}
     isole = {nome: cuoci_isola(suoli[nome], nome) for nome in RIQUADRI}

@@ -1,0 +1,30 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://personaggi/paracadute/calotta.glb" id="1"]
+[ext_resource type="Texture2D" path="res://personaggi/paracadute/calotta_colore.webp" id="2"]
+[ext_resource type="Texture2D" path="res://personaggi/paracadute/calotta_normali.webp" id="3"]
+[ext_resource type="Shader" path="res://personaggi/paracadute/funi.gdshader" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Seta"]
+albedo_color = Color(0.9, 0.88, 0.83, 1)
+albedo_texture = ExtResource("2")
+roughness = 0.75
+metallic_specular = 0.3
+normal_enabled = true
+normal_texture = ExtResource("3")
+backlight_enabled = true
+backlight = Color(0.42, 0.4, 0.34, 1)
+
+[sub_resource type="ShaderMaterial" id="Fune"]
+shader = ExtResource("4")
+
+[node name="Calotta" instance=ExtResource("1")]
+
+[node name="Cupola" parent="." index="0"]
+material_override = SubResource("Seta")
+cast_shadow = 0
+
+[node name="Funi" parent="." index="1"]
+material_override = SubResource("Fune")
+cast_shadow = 0
+visibility_range_end = 250.0

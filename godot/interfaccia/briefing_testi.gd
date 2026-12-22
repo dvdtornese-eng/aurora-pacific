@@ -16,10 +16,9 @@ static func _leggi(via: String) -> Dictionary:
 	return _lette[via]
 
 
-## vero se c'è la voce, nella lingua di chi gioca o in quella di riserva
+## vero se c'è la voce, nella lingua di chi parla
 static func recitata(battuta: StringName) -> bool:
-	return [Traduzioni.lingua, Battuta.LINGUA_DI_RISERVA].any(func(l: String) -> bool:
-		return ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, l, battuta]))
+	return Battuta.lingua_di(battuta) != ""
 
 
 ## vero se la campagna ha questo testo («op3-m1.stella.1»): Campagna.testo dà errore su una chiave che non c'è
@@ -36,7 +35,7 @@ static func frasi(battuta: StringName, chiave: String) -> PackedStringArray:
 	var righe: PackedStringArray = []
 	var voce: Dictionary = (_leggi(BATTUTE).get("battute", {}) as Dictionary).get(String(battuta), {})
 	for r: Dictionary in voce.get("frasi", []):
-		righe.append(str(r.get(Traduzioni.lingua, r.get(Battuta.LINGUA_DI_RISERVA, ""))))
+		righe.append(str(r.get(Traduzioni.lingua, r.get("en", ""))))
 	if righe.is_empty() and ha(chiave):
 		return Campagna.frasi(StringName(chiave), StringName(Traduzioni.lingua))
 	return righe

@@ -1845,6 +1845,69 @@
      "ente": "Eglin AFB / Museo",
      "url": "https://www.eglin.af.mil/Portals/56/documents/history/AFD-141104-076.pdf",
      "aperta": true
+    },
+    {
+     "id": "F17",
+     "titolo": "The Sinking of the Shoho (Naval History, aprile 2006)",
+     "ente": "U.S. Naval Institute",
+     "url": "https://www.usni.org/magazines/naval-history-magazine/2006/april/sinking-shoho",
+     "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "USS Lexington Action Report, Battle of the Coral Sea",
+     "ente": "HyperWar / US Navy",
+     "url": "https://www.ibiblio.org/hyperwar/USN/ships/logs/CV/CV2-Coral.html",
+     "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Action off Misima",
+     "ente": "Pacific Eagles",
+     "url": "https://pacificeagles.net/action-off-misima/",
+     "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "How a Dauntless dive bomber became a WWII ace at Coral Sea",
+     "ente": "Air Force Times",
+     "url": "https://www.airforcetimes.com/news/your-air-force/2025/03/07/how-a-dauntless-dive-bomber-became-a-wwii-ace-at-coral-sea/",
+     "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "IJN Shoho: Tabular Record of Movement",
+     "ente": "combinedfleet.com",
+     "url": "http://www.combinedfleet.com/shoho.htm",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "H-Gram 005: Battle of the Coral Sea",
+     "ente": "Naval History and Heritage Command",
+     "url": "https://www.history.navy.mil/content/dam/nhhc/about-us/leadership/hgram_pdfs/H-Gram_005.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "USS Lexington Action Report, rapporto del comandante e lezioni (8 maggio 1942)",
+     "ente": "HyperWar / NHC",
+     "url": "http://www.ibiblio.org/hyperwar/NHC/CoralSeaAARs/CoralSeaAAR-Lexington-01.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Lest We Forget: Swede Vejtasa (Proceedings, novembre 2006)",
+     "ente": "U.S. Naval Institute",
+     "url": "https://www.usni.org/magazines/proceedings/2006/november/lest-we-forget-swede-vejtasa-vf-51-part-2",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "Stanley Vejtasa, intervista",
+     "ente": "National WWII Museum",
+     "url": "https://www.ww2online.org/view/stanley-vejtasa",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -2106,42 +2169,46 @@
      "carico": "bombe",
      "gesto_unico": "Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo.",
      "storicita": "documentata",
-     "briefing_it": "Gli esploratori hanno una portaerei giapponese a tiro, presso Misima. Lexington apre, Yorktown segue. Tu vai con la prima ondata. Punta il ponte di volo e non mollare la picchiata troppo presto. Ci saranno caccia: tieniti con la formazione.",
-     "obiettivo": "Colpire il ponte di volo della Shoho.",
+     "briefing_it": "C'è una portaerei giapponese a nord di Misima: la Shoho. Il comandante del gruppo si butta per primo. Poi tocca a noi. Avete una bomba grossa e due piccole. La nave girerà: mirate davanti alla prua. Poi non tornate a casa. Restate bassi. I nostri siluranti sono lenti, e i caccia cercheranno loro.",
+     "obiettivo": "Metti una bomba sul ponte di volo della Shoho",
      "stelle": [
       "Due bombe a segno sul ponte",
-      "Nessun aerosilurante della tua formazione abbattuto mentre sei in zona"
+      "Nessun aerosilurante perduto"
      ],
      "svolgimento": [
-      "0:00 salita tra le nuvole, contatto",
-      "1:00 caccia di pattuglia",
-      "2:30 la nave vira: prima picchiata",
-      "4:00 checkpoint, arrivano gli aerosiluranti",
-      "5:00 secondo passaggio e uscita a bassa quota"
+      "0:00 la portaerei sotto, fra quattro incrociatori; i tre aerei del comandante si buttano per primi e la mancano: vira a sinistra",
+      "0:16 due vecchi A5M attaccano la formazione; il capo apre i freni e li fa passare avanti",
+      "0:50 giù: il mitragliere dice che cosa fa la nave (primo punto di ripresa)",
+      "1:35 arrivano gli aerosiluranti: si resta bassi e si tolgono loro i caccia (secondo punto di ripresa)",
+      "3:00 bombe dall'alto e siluri da due parti, insieme",
+      "3:50 la nave si ferma: chi ha ancora le bombe piccole può scendere di nuovo (terzo punto di ripresa)",
+      "4:40 scendono gli aerei della Yorktown; la Shoho affonda",
+      "5:10 «Una portaerei di meno»"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:50",
      "obiettivi_dinamici": [
       {
-       "se": "la nave schiva la prima bomba",
-       "allora": "la radio chiede di riprendere quota per un secondo passaggio"
+       "se": "i caccia puntano gli aerosiluranti",
+       "allora": "si resta sull'acqua e li si allontana con le armi di prua: ne può cadere uno solo"
       },
       {
-       "se": "i caccia puntano gli aerosiluranti",
-       "allora": "obiettivo temporaneo: allontanarli con le armi di bordo"
+       "se": "restano le due bombe piccole e la nave rallenta",
+       "allora": "si risale e si scende di nuovo; per chi ha sbagliato la prima bomba è l'ultima occasione"
       }
      ],
-     "durata_min": 8,
-     "meteo": "tarda mattina, nuvole sparse, visibilità buona a nord, vento da est-sud-est",
+     "durata_min": 6,
+     "meteo": "tarda mattina, nuvole sparse, buona visibilità, vento da est-sud-est",
      "nemici": [
-      "MANCA:portaerei leggera Shoho (ridurre la portaerei giapponese 1942)",
-      "a6m",
-      "MANCA:A5M",
-      "incrociatori Trento",
+      "portaerei leggera Shoho (MANCA: al suo posto la Soryu)",
+      "quattro incrociatori pesanti (MANCA: al loro posto il Fubuki)",
+      "un cacciatorpediniere (Sazanami)",
+      "due A5M (MANCA: al loro posto lo Zero)",
+      "due Zero (a6m)",
       "contraerea"
      ],
      "alleati": [
-      "sbd",
-      "tbf al posto dei TBD (MANCA:TBD)"
+      "14 SBD della Lexington e 4 della Yorktown",
+      "6 TBD (MANCA: al loro posto il TBF)"
      ],
      "documentato": [
       {
@@ -2151,34 +2218,60 @@
        ]
       },
       {
-       "fatto": "Aprirono gli SBD della Lexington, poi quelli della Yorktown, con gli aerosiluranti TBD. La Shoho affondò pochi minuti dopo gli ultimi siluri.",
+       "fatto": "I primi tre SBD, quelli del comandante del gruppo della Lexington, mancarono tutti: la nave virava strettissima. Subito dopo si buttò il VS-2 da circa 12.500 piedi, con una bomba da 500 libbre e due da 100 per aereo, e secondo i giapponesi mancò anche lui.",
        "fonti": [
-        "F11",
-        "F14"
+        "F17",
+        "F18",
+        "F19"
        ]
       },
       {
-       "fatto": "La Shoho aveva caccia in volo di pattuglia (Zero e A5M) quando arrivarono gli americani.",
+       "fatto": "In volo sopra la nave c'erano due A5M e uno Zero; altri tre Zero decollarono durante l'attacco. Il capo del VS-2 aprì i freni di picchiata e i caccia lo superarono.",
+       "fonti": [
+        "F19",
+        "F20",
+        "F21"
+       ]
+      },
+      {
+       "fatto": "I bombardieri del VB-2 aspettarono i siluranti del VT-2 e attaccarono insieme a loro: due bombe da 1.000 libbre e cinque siluri a segno, dai due lati della prua. La nave restò ferma e senza timone.",
+       "fonti": [
+        "F17",
+        "F19"
+       ]
+      },
+      {
+       "fatto": "Gli SBD della Yorktown la finirono con undici bombe; la Shoho affondò alle 11:35.",
        "fonti": [
         "F14",
-        "F15"
+        "F17"
        ]
       },
       {
-       "fatto": "Fu la prima portaerei persa da una delle due parti nella guerra. Morirono oltre 600 uomini.",
+       "fatto": "Il capo del VS-2 trasmise: «Scratch one flattop».",
+       "fonti": [
+        "F14",
+        "F17"
+       ]
+      },
+      {
+       "fatto": "Fu la prima portaerei persa da una delle due parti nella guerra. Morirono oltre 600 uomini, circa 200 si salvarono.",
        "fonti": [
         "F8",
         "F9",
-        "F13"
+        "F13",
+        "F17"
        ]
       }
      ],
      "inventato": [
-      "Il giocatore è un aereo immaginario in più di VS-2.",
-      "Il numero di caccia e di scorte è ridotto.",
-      "La bomba del giocatore conta per l'esito, mentre nella realtà l'affondamento fu opera di molti."
+      "Il giocatore è un undicesimo SBD immaginario del VS-2",
+      "Una bomba del VS-2 a segno: nella realtà le contarono i piloti, non i giapponesi",
+      "I caccia che si gettano sui siluranti e il VS-2 che li difende: quel giorno i caccia attaccarono soprattutto i bombardieri",
+      "Il numero di aerei è ridotto, le navi sono più vicine e mezz'ora sta in cinque minuti",
+      "Le parole alla radio, tranne «Scratch one flattop»"
      ],
-     "debriefing_it": "La Shoho affondò sotto bombe e siluri di due gruppi aerei. Gli americani persero pochissimi aerei. Quello stesso giorno la forza d'invasione diretta a Port Moresby tornò indietro. Sulla Shoho morirono più di seicento marinai e avieri.",
+     "debriefing_it": "In meno di mezz'ora le bombe e i siluri di due gruppi aerei affondarono la Shoho. Con lei morirono più di seicento uomini. Tre bombardieri in picchiata non tornarono. Quello stesso giorno la forza diretta a Port Moresby tornò indietro. Restavano da trovare le due portaerei grandi: sarebbe successo la mattina dopo.",
      "riusa": [
       "attacco a portaerei con bombe",
       "contraerea",
@@ -2186,8 +2279,8 @@
       "gregari con ordini"
      ],
      "nuovo": [
-      "modello portaerei leggera",
-      "affondamento progressivo"
+      "modello portaerei leggera senza torre",
+      "due mestieri nella stessa missione: bombardare, poi scortare"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op2-m2"
@@ -2205,62 +2298,75 @@
      "aereo": "sbd",
      "reparto": "VS-2, pattuglia antisiluranti della USS Lexington",
      "carico": "nessuno",
-     "gesto_unico": "Difendere le navi con un lento bombardiere in picchiata, restando sempre sotto i seicento metri.",
+     "gesto_unico": "Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci.",
      "storicita": "documentata",
-     "briefing_it": "Arrivano in forze e i caccia sono pochi. Tu resti basso, tra loro e le navi. Il tuo lavoro sono gli aerosiluranti: prendili prima che sgancino. Non salire a cercare gloria e non passare sopra le nostre navi: stanno sparando a tutto.",
-     "obiettivo": "Abbattere gli aerosiluranti prima dello sgancio.",
+     "briefing_it": "Ci hanno trovati, e i caccia non bastano. Quindi la pattuglia bassa la facciamo noi, senza bombe. Il nostro bersaglio sono gli aerosiluranti. Sono veloci finché non scendono sull'acqua. Aspettateli lì, vicino alla nave. Non salite. E non passate sopra le nostre navi: sparano a tutto.",
+     "obiettivo": "Ferma gli aerosiluranti prima che affondino la Lexington",
      "stelle": [
-      "Abbatti 4 aerosiluranti prima dello sgancio",
+      "Abbatti 4 aerosiluranti",
       "Finisci la missione con almeno il 60% di salute"
      ],
      "svolgimento": [
-      "0:00 il radar chiama, posizione bassa",
-      "1:00 prima ondata di aerosiluranti",
-      "2:30 scorta di Zero addosso alla pattuglia",
-      "4:00 bombardieri in picchiata, checkpoint",
-      "5:00 seconda ondata di siluri sui due lati",
-      "7:00 attacco finito, la radio chiude la missione"
+      "0:00 il radar chiama; la pattuglia è troppo lontana e torna verso la nave",
+      "0:40 cinque aerosiluranti passano sopra la testa, scendono e rallentano davanti a noi",
+      "1:25 due Zero addosso ai Dauntless: si gira contro di loro",
+      "2:15 bombardieri in picchiata sulla Lexington: troppo alti, si lasciano andare; due bombe a segno",
+      "3:00 seconda ondata da due parti: la destra è solo del giocatore (punto di ripresa)",
+      "4:35 gli ultimi siluri in acqua, la nave li schiva o no",
+      "5:15 cessate il fuoco: la Lexington fa ancora venticinque nodi"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:00",
      "obiettivi_dinamici": [
       {
-       "se": "un siluro va a segno",
-       "allora": "la nave rallenta e la radio sposta la difesa sul lato scoperto"
+       "se": "gli Zero attaccano la pattuglia",
+       "allora": "non si scappa: si gira contro di loro con le armi di prua"
       },
       {
-       "se": "la Lexington è colpita due volte",
-       "allora": "l'obiettivo passa a proteggere la Yorktown"
-      },
-      {
-       "se": "il ponte della Lexington è in fiamme",
-       "allora": "la radio manda i caccia sulla Yorktown e chiede di coprirli"
+       "se": "la seconda ondata si divide sui due lati della prua",
+       "allora": "i compagni prendono la sinistra, il giocatore resta solo sulla destra"
       }
      ],
-     "durata_min": 9,
-     "meteo": "fine mattina, cielo quasi sereno, vento da sud-est 15-18 nodi",
+     "durata_min": 5.5,
+     "meteo": "fine mattina, quattro decimi di nubi, visibilità senza limiti, vento da sud-est 15 nodi",
      "nemici": [
-      "b5n",
-      "d3a",
-      "a6m"
+      "13 aerosiluranti b5n",
+      "6 bombardieri in picchiata D3A (MANCA: al loro posto il B5N)",
+      "2 Zero (a6m), e altri due per chi sale troppo"
      ],
      "alleati": [
-      "portaerei USA (Lexington e Yorktown)",
-      "incrociatori",
-      "cacciatorpediniere",
-      "sbd",
-      "MANCA:F4F"
+      "Lexington (MANCA: al suo posto la Yorktown) e Yorktown",
+      "Minneapolis e New Orleans (MANCA: al loro posto il Fletcher)",
+      "Phelps e Morris",
+      "tre SBD"
      ],
      "documentato": [
       {
-       "fatto": "Non bastando i caccia, gli SBD fecero pattuglia bassa contro gli aerosiluranti: otto della Lexington a 2.000 piedi (600 m), otto della Yorktown.",
+       "fatto": "Non bastando i caccia, gli SBD fecero pattuglia contro gli aerosiluranti a 2.000 piedi (600 m), a circa 6.000 iarde dalla nave: troppo lontano. I siluranti passarono sopra di loro veloci, da 6-7.000 piedi, e si divisero sui due lati della prua.",
        "fonti": [
-        "F12"
+        "F12",
+        "F18",
+        "F23"
        ]
       },
       {
-       "fatto": "Radar: grossa formazione a 68 miglia alle 10:55. La Lexington aprì il fuoco verso le 11:13 e prese i siluri alle 11:20 e 11:21, poi le bombe.",
+       "fatto": "Il rapporto della Lexington: la pattuglia deve restare vicina al punto dove i siluranti sganciano. I suoi SBD dichiararono nove aerosiluranti e due caccia, e ne perse uno.",
        "fonti": [
-        "F12"
+        "F18",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Radar: grossa formazione a 68 miglia alle 10:55. Nemico in vista alle 11:13, la nave passa da 25 a 30 nodi; siluri a segno a sinistra alle 11:20 e 11:21, poi le bombe.",
+       "fonti": [
+        "F12",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Gli otto SBD della Yorktown furono attaccati dagli Zero: quattro perduti al primo passaggio. Un pilota girò contro di loro e ne dichiarò tre.",
+       "fonti": [
+        "F24",
+        "F25"
        ]
       },
       {
@@ -2278,19 +2384,19 @@
      ],
      "inventato": [
       "Il giocatore è il nono SBD immaginario della pattuglia.",
-      "Gli abbattimenti del giocatore cambiano quanti siluri arrivano in gioco (minimo storico raccontato nel debriefing: due sulla Lexington).",
-      "Tempi compressi."
+      "Le due ondate separate: nella realtà arrivarono quasi insieme.",
+      "Quanti siluri arrivano dipende da quanti aerosiluranti restano: con quattro a segno la nave affonda in gioco.",
+      "La quota da cui arrivano, più bassa perché si vedano; tempi e distanze compressi.",
+      "Le parole."
      ],
-     "debriefing_it": "Dopo i siluri i vapori di carburante esplosero e la Lexington fu perduta. Fu abbandonata nel pomeriggio e finita da un nostro cacciatorpediniere. La Yorktown tornò a combattere a Midway. Port Moresby non fu presa. Anche la Shokaku uscì gravemente danneggiata.",
+     "debriefing_it": "Due siluri e due bombe colpirono la Lexington. Gli incendi sembravano domati, ma i vapori di benzina esplosero e nel pomeriggio fu abbandonata. Si salvarono più di nove uomini su dieci. La affondò la sera un cacciatorpediniere americano. La Yorktown, danneggiata, tornò a combattere a Midway. Port Moresby non fu presa.",
      "riusa": [
       "aerosiluranti contro la portaerei amica",
       "bombardieri in picchiata",
-      "appontaggio",
-      "contraerea amica"
+      "contraerea amica che spara a tutti"
      ],
      "nuovo": [
-      "danni progressivi e incendi sulla portaerei",
-      "passaggio di appontaggio tra due portaerei"
+      "caccia fatta con un bombardiere: aspettare il nemico dove deve rallentare"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op2-m3"
@@ -2888,18 +2994,76 @@
      "ente": "National Museum of World War II Aviation",
      "url": "https://worldwariiaviation.org/sbd-dauntless-dive-bomber-a-pilots-perspective",
      "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Combat Narrative Midway: attacco alla Yorktown",
+     "ente": "Ufficio informazioni della Marina USA, su HyperWar",
+     "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Midway/USN-CN-Midway-8.html",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Combat Narrative Midway: la quarta portaerei",
+     "ente": "Ufficio informazioni della Marina USA, su HyperWar",
+     "url": "https://ibiblio.org/hyperwar/USN/USN-CN-Midway/USN-CN-Midway-9.html",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Radar and the Air Battles of Midway",
+     "ente": "USNI Naval History, estate 1992",
+     "url": "https://www.usni.org/magazines/naval-history/1992/june/radar-and-air-battles-midway",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "Doctrine Matters: Why the Japanese Lost at Midway",
+     "ente": "Naval War College Review, estate 2001, copia combinedfleet.com",
+     "url": "https://www.combinedfleet.com/NWCReviewMidwayArticle.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "Timeless Battle, Evolving Interpretations",
+     "ente": "USNI Naval History, giugno 2022",
+     "url": "https://www.usni.org/magazines/naval-history-magazine/2022/june/timeless-battle-evolving-interpretations",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "The Battle of Midway: Strategical and Tactical Analysis (1948)",
+     "ente": "U.S. Naval War College, copia NHHC",
+     "url": "https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII/midway_strategic_and_tactical_analysis.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Adams III (DM-27): la nave che porta il nome del pilota che trovò la Hiryu",
+     "ente": "NHHC, DANFS",
+     "url": "https://www.history.navy.mil/research/histories/ship-histories/danfs/a/adams-dm-27-iii.html",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "The Battle of Midway: Strategic and Tactical Analysis",
+     "ente": "NHHC, PDF",
+     "url": "https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII/midway_strategic_and_tactical_analysis.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Nome, reparto e ora del PBY del guardiamarina Jack Reid: la pagina non si è aperta; le fonti aperte parlano di ricognitori senza nomi. Per questo nella missione non è citato.",
-    "Ora esatta dei colpi sulla Yorktown in ora di Midway: dal rapporto della nave (due ore avanti) bombe circa 12:20 e siluri circa 14:20; altre ricostruzioni mettono i siluri più tardi (circa 14:40). Da confermare.",
-    "Che tra gli aerei che colpirono la Hiryu ci fossero quelli della Yorktown (VB-3 rimasto sull'Enterprise): le fonti aperte dicono solo aerei lanciati dall'Enterprise, con un cenno di USNI alla Yorktown.",
     "Nomi dei reparti per ciascuna bomba sulla Hiryu",
     "Meteo e nuvole durante le missioni di m2, m3, m4, s2",
-    "Quanti caccia del VF-3 erano in pattuglia a ogni ondata (il rapporto dà 6, poi 12)",
     "Se Tomonaga chiese un secondo attacco (ben noto, ma non verificato nelle pagine aperte)",
     "Unità esatta del gruppo caccia di Akagi e Kaga e nomi dei piloti: non usati",
-    "Modello Trento come Mogami: nel 1942 la Mogami aveva cannoni e sagoma diversi"
+    "Modello Trento come Mogami: nel 1942 la Mogami aveva cannoni e sagoma diversi",
+    "Con che cosa fu coperto il buco nel ponte della Yorktown: le fonti aperte dicono solo «coperto»; la missione parla di assi.",
+    "Posizione della Yorktown a mezzogiorno del 4 giugno: la missione usa 31 N 176 O; il rapporto dà quella dell'affondamento con una longitudine che sembra un errore di stampa (167-24 O).",
+    "Quanti Zero scortavano gli aerosiluranti: i rapporti americani dicono «circa quanti i siluranti», NHHC che ne tornarono quattro.",
+    "Da che parte arrivarono i picchiatori: Enterprise da sud-ovest e Yorktown da nord-est secondo F30, da sud e sud-est secondo F28. La missione usa sud-ovest.",
+    "Numero di bombe sulla Kaga: quattro secondo l'analisi del Naval War College sui documenti giapponesi (F31); almeno otto secondo la narrativa americana (F10)."
    ],
    "discordanze": [
     "VMF-221 in volo: Marines at Midway dice 26 efficienti (forse 25 decollati); la narrativa della Marina conta 21 F2A e 7 F4F presenti; NHHC avverte che le fonti non concordano.",
@@ -2907,11 +3071,12 @@
     "B-17 del 4 giugno: NHHC H-006-3 dice 12, la storia dei Marine 15.",
     "Vindicator persi: NHHC 2 abbattuti e 2 ammarati, storia dei Marine 3 abbattuti.",
     "Reparto SBD di Midway: la narrativa della Marina scrive VMSB-240, le altre fonti VMSB-241 (usare 241).",
-    "Orari sulla Yorktown: il rapporto della nave e NHHC H-006-4 (radar verso le 13:55-14:00, siluri verso le 16:20) usano un fuso due ore avanti rispetto a Midway; la pagina NHHC dice che la Hiryu mise fuori uso la Yorktown verso mezzogiorno.",
     "Ora dell'attacco sulla Akagi: combinedfleet dice 10:26, la narrativa 10:22.",
     "Affondamento Hiryu: NHHC parla di siluri di un cacciatorpediniere e affondamento in mattinata del 5; combinedfleet siluro alle 05:10 e scomparsa alle 09:12.",
     "Mikuma e Mogami: la narrativa del 1943 descrive i bersagli in modo incerto (corazzata, incrociatore leggero); NHHC identifica Mikuma affondata e Mogami danneggiata.",
-    "Yorktown silurata da I-168: il rapporto riporta circa le 15:36 (fuso della nave), H-006-4 dice in mattinata del 6."
+    "Yorktown silurata da I-168: il rapporto riporta circa le 15:36 (fuso della nave), H-006-4 dice in mattinata del 6.",
+    "Orari sulla Yorktown: il rapporto della nave e NHHC H-006-4 usano un fuso due ore avanti (bombe verso le 14:15, siluri verso le 16:20); la narrativa della Marina usa l'ora locale (12:08-12:15 e 14:41-14:45), ed è quella delle missioni.",
+    "Bombardieri arrivati sulla Yorktown: sette per il rapporto della nave e per NHHC, otto per la narrativa della Marina. Aerosiluranti: dieci per NHHC, 12-16 stimati dalla narrativa. Bombe sulla Hiryu: quattro per combinedfleet, sei per la narrativa."
    ],
    "correzioni_gioco_attuale": [
     {
@@ -3334,46 +3499,47 @@
      "titolo_it": "Difendere la Yorktown",
      "titolo_en": "SAVE THE YORKTOWN",
      "data": "1942-06-04",
-     "ora": "circa 12:00 locali, seconda fase nel primo pomeriggio",
+     "ora": "circa 12:00 locali; la seconda ondata, alle 14:40, qui arriva subito dopo",
      "luogo": "Task Force 17, a nord-est di Midway",
      "tipo": "difesa_flotta",
      "tipo2": "intercettazione",
      "aereo": "f4f",
      "reparto": "VF-3, gruppo di volo della Yorktown",
      "carico": "nessuno",
-     "gesto_unico": "Difendere la stessa nave due volte: i danni del primo attacco decidono quanto è lenta nel secondo.",
+     "gesto_unico": "Difendere la stessa nave due volte: prima in quota, poi a pelo d'acqua, dove i siluranti ti passano sotto. I danni del primo attacco la rendono più lenta nel secondo.",
      "storicita": "documentata",
-     "briefing_it": "Il radar segnala un gruppo in arrivo da ovest. Una portaerei giapponese è ancora in grado di colpire e ha risposto. Fermate i bombardieri il più lontano possibile dalla nave, poi restate in quota. Se arrivano gli aerosiluranti, scendete subito: un siluro fa più danni di tutto il resto. Ogni bombardiere fermato conta.",
-     "obiettivo": "Proteggi la Yorktown dalle due ondate della Hiryu",
+     "briefing_it": "Tre delle loro portaerei bruciano. La quarta no. Tutto quello che le resta sta venendo sulla Yorktown. Prima i bombardieri in picchiata, alti. Fermateli prima che si buttino. Ogni bomba a segno la rallenta. E una nave lenta non schiva i siluri. Quindi non addormentatevi dopo il primo giro. Ce ne sarà un secondo.",
+     "obiettivo": "Fai restare in moto la Yorktown dopo tutti e due gli attacchi",
      "stelle": [
-      "Abbatti 4 Val prima che picchino",
-      "Fa' che la Yorktown prenda al massimo un siluro"
+      "Cinque bombardieri abbattuti prima che si buttino",
+      "Nemmeno un siluro sulla Yorktown"
      ],
      "svolgimento": [
-      "0:00 vettore radar verso i Val",
-      "1:00 intercettazione a distanza dalla flotta",
-      "3:00 gli ultimi Val picchiano sulla nave",
-      "4:00 checkpoint: fumo sulla Yorktown, che riparte",
-      "5:00 aerosiluranti bassi con scorta",
-      "8:00 la radio annuncia che la Hiryu è stata colpita"
+      "0:00 già in quota: il radar chiama, i bombardieri arrivano più in basso e senza scorta",
+      "0:20 passata nella formazione; poco dopo tornano gli Zero, in ritardo",
+      "1:50 chi è passato si butta sulla nave: contraerea accesa",
+      "2:45 punto di ripresa: la nave conta i danni, un'altra nave prende il radar, seconda ondata da nord",
+      "3:00 cielo vuoto a tremila metri: i siluranti sono sotto e si dividono, un gruppo verso la poppa e uno verso la prua",
+      "4:20 primi siluri da poppa: la nave gli offre la poppa e scopre il fianco a quelli di prua",
+      "5:00 le scie in acqua; la nave vira con i nodi che le restano"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
-       "se": "passano pochi Val",
-       "allora": "la nave riparte subito e la contraerea è più fitta nella seconda ondata"
+       "se": "passano pochi bombardieri",
+       "allora": "la nave resta a trenta nodi con tutte le mitragliere, e schiva meglio i siluri"
       },
       {
-       "se": "passano molti Val",
-       "allora": "fumo fitto e Yorktown lenta: gli aerosiluranti arrivano su un bersaglio più facile"
+       "se": "arriva più di una bomba",
+       "allora": "le caldaie si spengono una dopo l'altra: la nave scende verso i venti nodi e le mitragliere dietro la torre tacciono"
       },
       {
-       "se": "abbatti tutti i Kate di un lato",
-       "allora": "l'ufficiale di rotta vira da quella parte e la nave evita un siluro"
+       "se": "fermi il gruppo che va verso la prua",
+       "allora": "la nave vira da quella parte e la radio ringrazia, senza sapere chi"
       }
      ],
-     "durata_min": 9,
-     "meteo": "Primo pomeriggio, nubi basse a tratti [da verificare]",
+     "durata_min": 6,
+     "meteo": "Mezzogiorno limpido, piccole nuvole bianche fra 300 e 450 metri",
      "nemici": [
       "Val (d3a)",
       "Kate (b5n) siluranti",
@@ -3381,57 +3547,86 @@
      ],
      "alleati": [
       "F4F del VF-3",
-      "portaerei USA 1942",
-      "incrociatori",
-      "cacciatorpediniere"
+      "portaerei Yorktown",
+      "incrociatori Astoria, Portland e Pensacola",
+      "cacciatorpediniere Hammann"
      ],
      "documentato": [
       {
-       "fatto": "La Hiryu lanciò due attacchi contro la Yorktown: bombardieri in picchiata e poi aerosiluranti.",
+       "fatto": "La Hiryu lanciò due attacchi contro la Yorktown: alle 10:40-10:50 diciotto bombardieri in picchiata, poi dieci aerosiluranti.",
        "fonti": [
         "F2",
         "F15"
        ]
       },
       {
-       "fatto": "I caccia della pattuglia intercettarono i bombardieri prima della nave; sette passarono e la Yorktown prese tre bombe.",
+       "fatto": "I sei Zero della scorta avevano lasciato i bombardieri per attaccare degli SBD di ritorno: i Wildcat trovarono la formazione senza caccia.",
        "fonti": [
-        "F12",
-        "F16"
+        "F2"
        ]
       },
       {
-       "fatto": "Nel secondo attacco la Yorktown fu colpita da due siluri.",
+       "fatto": "I caccia intercettarono i bombardieri a 15-20 miglia dalla nave; ne passarono sette (otto secondo la narrativa della Marina) e la Yorktown prese tre bombe.",
        "fonti": [
         "F2",
-        "F12",
-        "F16"
+        "F16",
+        "F26"
        ]
       },
       {
-       "fatto": "Nel tardo pomeriggio bombardieri in picchiata lanciati dall'Enterprise colpirono la Hiryu con quattro bombe.",
+       "fatto": "Una bomba nei condotti del fumaiolo spense quasi tutte le caldaie; poco più di un'ora dopo la nave faceva di nuovo circa venti nodi, con il buco nel ponte coperto.",
+       "fonti": [
+        "F16",
+        "F26"
+       ]
+      },
+      {
+       "fatto": "I primi caccia mandati contro gli aerosiluranti gli passarono sopra senza vederli e dovettero tornare indietro.",
+       "fonti": [
+        "F26"
+       ]
+      },
+      {
+       "fatto": "Dall'alto la Yorktown sembrava intatta: gli aerosiluranti dovevano attaccare una portaerei non ancora colpita, e scelsero lei.",
+       "fonti": [
+        "F2"
+       ]
+      },
+      {
+       "fatto": "Due siluri furono schivati, due colpirono a sinistra: buio completo, 26 gradi di sbandamento, nave abbandonata.",
        "fonti": [
         "F2",
-        "F15"
+        "F16",
+        "F26"
+       ]
+      },
+      {
+       "fatto": "Un ricognitore della Yorktown trovò la Hiryu verso le 14:30; dei 24 bombardieri partiti dall'Enterprise contro di lei, 14 erano della Yorktown.",
+       "fonti": [
+        "F26",
+        "F27"
        ]
       }
      ],
      "inventato": [
-      "Il giocatore è un pilota immaginario del VF-3 e vola entrambe le ondate (rifornimento saltato)",
-      "Gli intervalli tra le ondate sono compressi",
-      "Il numero di colpi subiti dipende dal gioco; il debriefing riporta quello vero"
+      "Il giocatore è un pilota immaginario del VF-3 e vola entrambe le ondate senza rifornirsi",
+      "Le due ore e mezza fra i due attacchi diventano quindici secondi: anche le caldaie e il ponte si riparano subito",
+      "Il Pensacola è già in vista durante il primo attacco; arrivò un'ora dopo",
+      "Aerei e navi sono circa la metà di quelli veri",
+      "Il numero di colpi subiti dipende dal gioco; i fatti veri sono nel testo finale"
      ],
-     "debriefing_it": "La Yorktown fu abbandonata dopo i siluri. Restò a galla, ma il 6 giugno il sommergibile I-168 la colpì di nuovo e affondò il cacciatorpediniere Hammann. La portaerei affondò il 7. Anche la Hiryu andò perduta, il 5. Il Giappone aveva perso in tutto quattro portaerei.",
+     "debriefing_it": "Quel giorno andò peggio. Di 18 bombardieri ne passarono sette: tre bombe. Due ore dopo la Yorktown correva di nuovo, e gli aerosiluranti la presero per una nave intatta: due siluri, e fu abbandonata. Affondò il 7, colpita ancora da un sommergibile. La sera del 4 i bombardieri americani avevano già incendiato la Hiryu, la loro ultima portaerei.",
      "riusa": [
       "bombardieri in picchiata nemici",
       "aerosiluranti contro la portaerei amica",
       "ondate di caccia",
-      "temporali non usati, fumo sulla nave"
+      "fumo sulla nave"
      ],
      "nuovo": [
-      "vettoramento radar via radio",
-      "portaerei amica con stato di danno e velocità",
-      "modello F4F"
+      "seconda ondata che passa sotto il giocatore",
+      "nave ferita che rallenta e perde le mitragliere",
+      "modello F4F",
+      "modello D3A Val"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op3-m3"
@@ -3439,101 +3634,126 @@
     {
      "id": "op3-s1",
      "ruolo": "secondaria",
-     "titolo_it": "Navi a occidente",
-     "titolo_en": "FIRST SIGHTING",
-     "data": "1942-06-03",
-     "ora": "08:45 locali",
-     "luogo": "Oceano a ovest-sud-ovest di Midway",
+     "titolo_it": "La quarta portaerei",
+     "titolo_en": "THE FOURTH CARRIER",
+     "data": "1942-06-04",
+     "ora": "14:35 locali",
+     "luogo": "Oceano a nord-ovest di Midway",
      "tipo": "ricognizione",
      "tipo2": null,
-     "aereo": "pby",
-     "reparto": "INVENTATO: equipaggio immaginario aggregato ai ricognitori PBY di Midway",
+     "aereo": "sbd",
+     "reparto": "Ricognitori della Yorktown, a coppie",
      "carico": "nessuno",
-     "gesto_unico": "Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere.",
-     "storicita": "ispirata",
-     "briefing_it": "Settore di ricerca a ovest-sud-ovest. Cercate navi, contatele e riferite rotta e velocità. Non siete lì per combattere: usate le nuvole, tenetevi lontani dalla contraerea e mandate il messaggio completo. Quello che vedete oggi decide dove saremo domani. Se la contraerea apre il fuoco, allontanatevi e riprovate.",
-     "obiettivo": "Trova il convoglio e trasmetti un rapporto completo",
+     "gesto_unico": "Contare le navi nemiche dal bordo delle nuvole senza farsi vedere, poi tenere il muso verso casa mentre il mitragliere trasmette, anche con uno Zero che arriva di fronte.",
+     "storicita": "documentata",
+     "briefing_it": "Tre delle loro portaerei bruciano. La quarta non l'ha vista nessuno. E finché è là fuori, i suoi aerei continuano a venire da noi. Trovatela. Contate le navi che ha intorno, e restate sul bordo delle nuvole. Poi puntate il muso verso casa e tenetelo lì, finché il mitragliere non ha trasmesso tutto.",
+     "obiettivo": "Trova la quarta portaerei e fai arrivare il rapporto",
      "stelle": [
-      "Identifica tutte le 11 navi",
-      "Completa senza subire colpi"
+      "Conta tutte e dieci le navi prima del rapporto",
+      "Finisci la missione con almeno il 70% di salute"
      ],
      "svolgimento": [
-      "0:00 pattuglia su mare aperto",
-      "1:30 scie all'orizzonte",
-      "2:30 primo conteggio da lontano",
-      "4:00 checkpoint: avvicinamento tra le nuvole",
-      "5:30 rotta e velocità, contraerea",
-      "7:00 rapporto trasmesso e sganciamento"
+      "0:00 mare aperto, silenzio radio; a sud il fumo delle tre portaerei della mattina",
+      "0:45 righe bianche sull'acqua, davanti a sinistra",
+      "1:10 dentro la prima nuvola",
+      "1:50 dal bordo si contano i cacciatorpediniere e le corazzate; una luce lampeggia, poi la contraerea",
+      "2:25 punto di ripresa: la portaerei, intatta; si può trasmettere subito o contare anche gli incrociatori",
+      "2:45 muso verso casa: rapporto a voce, poi in Morse",
+      "3:15 uno Zero di fronte: se giri, il messaggio si interrompe",
+      "3:40 ricevuto: il mitragliere torna alle armi",
+      "4:10 lo Zero se ne va, ventiquattro bombardieri si preparano"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:25",
      "obiettivi_dinamici": [
       {
-       "se": "ti fai vedere troppo presto",
-       "allora": "il convoglio accosta e la contraerea apre il fuoco"
+       "se": "resti allo scoperto vicino alla flotta",
+       "allora": "prima una luce chiede chi sei, poi la contraerea apre il fuoco; smette quando rientri in una nuvola"
       },
       {
-       "se": "resti nascosto",
-       "allora": "conti anche le navi di scorta"
+       "se": "giri verso casa prima di averle contate tutte",
+       "allora": "il rapporto parte lo stesso, ma dice solo della portaerei"
+      },
+      {
+       "se": "lasci la rotta di casa mentre il mitragliere trasmette",
+       "allora": "il segnale si perde finché non torni dritto"
       }
      ],
-     "durata_min": 8,
-     "meteo": "Mattino, piovaschi e nubi",
+     "durata_min": 4.5,
+     "meteo": "Pomeriggio, nuvole sparse con la base a 650 metri",
      "nemici": [
-      "trasporti",
-      "cacciatorpediniere (Fubuki)",
-      "incrociatore",
-      "contraerea",
-      "un ricognitore nemico (inventato)"
+      "portaerei Hiryu",
+      "corazzate Haruna e Kirishima",
+      "incrociatori Tone, Chikuma e Nagara",
+      "quattro cacciatorpediniere",
+      "Zero (a6m)",
+      "contraerea"
      ],
      "alleati": [
-      "rete di ricerca PBY"
+      "il compagno di coppia (sbd)",
+      "la sala radio dell'Enterprise"
      ],
      "documentato": [
       {
-       "fatto": "Alle 09:04 un ricognitore segnalò due navi da carico a 470 miglia da Midway, rilevamento 247.",
+       "fatto": "Alle 11:30, poco prima di essere attaccata, la Yorktown lanciò dieci bombardieri in ricognizione, a coppie.",
        "fonti": [
-        "F8"
+        "F27",
+        "F12"
        ]
       },
       {
-       "fatto": "Alle 09:25 un altro segnalò il corpo principale a 700 miglia; alle 11:00 undici navi con rotta est a 19 nodi. Era probabilmente solo parte della forza di occupazione.",
+       "fatto": "Verso le 14:30, mentre la Yorktown era sotto l'attacco dei siluranti, una coppia segnalò una portaerei, due corazzate, tre incrociatori pesanti e quattro cacciatorpediniere, rotta nord, 20 nodi, a 31°15' N, 179°05' O.",
        "fonti": [
-        "F8"
+        "F27",
+        "F33"
        ]
       },
       {
-       "fatto": "Nel pomeriggio nove B-17 partiti da Midway attaccarono quella forza.",
+       "fatto": "Uno Zero attaccò la coppia.",
        "fonti": [
-        "F8",
-        "F5"
+        "F32",
+        "F33"
        ]
       },
       {
-       "fatto": "La notte successiva quattro PBY-5A con siluro attaccarono i trasporti; fu colpita una petroliera.",
+       "fatto": "Alle 15:30 l'Enterprise lanciò 24 bombardieri, 14 dei quali della Yorktown; poco dopo le 17 la Hiryu era in fiamme.",
        "fonti": [
-        "F8",
-        "F9"
+        "F27"
+       ]
+      },
+      {
+       "fatto": "A sud si vedevano le tre colonne di fumo delle portaerei colpite la mattina.",
+       "fonti": [
+        "F27"
+       ]
+      },
+      {
+       "fatto": "Il pilota che mandò il rapporto non tornò dalla ricognizione del giorno dopo.",
+       "fonti": [
+        "F32"
        ]
       }
      ],
      "inventato": [
-      "Equipaggio, rotta di pattuglia e nuvole usate come riparo",
-      "Lo Zero o idrovolante nemico che disturba il contatto",
-      "Le distanze sono compresse"
+      "Il giocatore è un pilota immaginario al posto di quello vero",
+      "I ricognitori veri portavano una bomba da mille libbre: qui l'aereo è scarico, perché la missione non è attaccare",
+      "Le nuvole usate come riparo, la luce che chiede il riconoscimento e la contraerea",
+      "Le parole di tutti, e che l'Enterprise risponda subito",
+      "Le distanze sono circa un terzo di quelle vere"
      ],
-     "debriefing_it": "I contatti del 3 giugno diedero a Midway il primo segnale dell'arrivo della flotta d'invasione. I B-17 attaccarono nel pomeriggio senza fare danni; di notte i PBY silurarono una petroliera. Fu la prima notizia utile per chi aspettava a nord-est dell'atollo.",
+     "debriefing_it": "Due ricognitori della Yorktown trovarono la Hiryu verso le due e mezza, dopo tre ore di volo. Il messaggio dava dieci navi, posizione, rotta e velocità. L'Enterprise lanciò ventiquattro bombardieri, e poco dopo le cinque la Hiryu bruciava. Era l'ultima delle quattro. Uno dei due piloti morì il giorno dopo, in un'altra ricognizione.",
      "riusa": [
-      "temporali e nuvole",
-      "contraerea",
-      "navi convoglio"
+      "nuvole che nascondono",
+      "contraerea navale",
+      "ricognizione con le navi tenute in vista"
      ],
      "nuovo": [
-      "modello PBY Catalina",
-      "conteggio navi tenendole in vista",
-      "alternativa a basso costo: stessa missione con tbf, dichiarata inventata"
+      "scegliere quando il rapporto è pronto girando verso casa",
+      "tenere la rotta mentre il mitragliere trasmette",
+      "modelli degli incrociatori Tone e Nagara (per ora fanno le veci Haruna e Fubuki)",
+      "idea messa da parte: il convoglio del 3 giugno visto da un PBY Catalina, quando ci sarà il modello"
      ],
      "teatro_kit": "mare",
-     "si_apre_dopo": "op3-m1"
+     "si_apre_dopo": "op3-m4"
     },
     {
      "id": "op3-s2",
@@ -3720,92 +3940,141 @@
      "titolo_it": "Il cielo lasciato scoperto",
      "titolo_en": "THE SKY ABOVE",
      "data": "1942-06-04",
-     "ora": "07:05 locali (04:05 di Tokyo, 5 giugno)",
-     "luogo": "Sopra la forza portaerei giapponese",
+     "ora": "circa 07:10 locali; le tre ore fino alle 10:22 qui diventano sei minuti",
+     "luogo": "Sopra la forza portaerei giapponese, a nord-ovest di Midway",
      "tipo": "difesa_flotta",
      "tipo2": "pattugliamento",
      "aereo": "a6m",
      "reparto": "Caccia di pattuglia della Kaga",
      "carico": "nessuno",
-     "gesto_unico": "Inseguire i siluranti in basso sapendo che ogni discesa lascia scoperto il cielo sopra le portaerei.",
+     "gesto_unico": "Difendere senza che nessuno ti guidi: sono le nuvole nere dei cannoni di scorta a dire da che parte arrivano. E ogni volta che scendi, il cielo sopra le portaerei resta vuoto.",
      "storicita": "documentata",
-     "briefing_it": "Restate sopra le portaerei. Gli attaccanti arrivano a ondate, bassi e alti. Fermate per primi quelli con il siluro. Controllate sempre il cielo sopra di voi e tornate in quota appena potete: la flotta non ha altra protezione. Parlate poco alla radio e restate in coppia.",
-     "obiettivo": "Nessun siluro deve colpire le portaerei fino all'allarme per i bombardieri in picchiata: lì la missione è compiuta",
+     "briefing_it": "Radar non ne abbiamo. La radio si capisce una volta su tre. Quindi guardate le navi di scorta: dove scoppiano le nuvole nere, lì arriva qualcuno. Prima i siluranti, bassi sul mare. Un buco nel ponte si copre, uno sotto l'acqua no. Poi si risale, subito. Chi resta giù lascia il tetto aperto. Il tetto siamo noi.",
+     "obiettivo": "Fai la guardia alle portaerei fino all'ultima ondata: nessuna deve prendere due siluri",
      "stelle": [
-      "Nessun siluro lanciato da meno della distanza limite",
-      "Abbatti 6 attaccanti"
+      "Nemmeno un siluro a segno sulle portaerei",
+      "Sei attaccanti abbattuti da te"
      ],
      "svolgimento": [
-      "0:00 pattuglia sopra la flotta",
-      "0:30 TBF e B-26 bassi",
-      "2:30 B-17 alti, poi bombardieri dei Marine",
-      "4:00 checkpoint: aerosiluranti TBD a pelo d'acqua",
-      "6:30 in basso, a inseguire, arriva la chiamata: picchiatori sopra",
-      "7:30 la Kaga brucia, fine sobria"
+      "0:00 di guardia sopra la Kaga: nuvole nere a est, qualcuno arriva basso",
+      "0:15 siluranti e bimotori rasenti al mare, senza caccia, verso l'Akagi",
+      "1:20 tutti giù, il tetto è aperto: si risale",
+      "1:35 altre nuvole a est, più alte: bombardieri che scendono piano sulla Hiryu",
+      "3:05 punto di ripresa: nuvole a sud, due gruppi di siluranti lenti sulla Kaga",
+      "4:00 il primo gruppo la insegue da poppa, il secondo le arriva sul fianco",
+      "4:40 ancora siluranti, a sud-est e stavolta con i caccia: ci vanno tutti",
+      "5:35 una voce alla radio: in alto. Sopra la Kaga non c'era più nessuno"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:05",
      "obiettivi_dinamici": [
       {
-       "se": "un aerosilurante arriva vicino",
-       "allora": "la portaerei vira e la radio chiede copertura da quel lato"
+       "se": "torni in quota appena finita la prima ondata",
+       "allora": "arrivi in tempo sui bombardieri diretti alla Hiryu"
       },
       {
-       "se": "sei sceso basso",
-       "allora": "non puoi raggiungere in tempo gli SBD: è quello che accadde"
+       "se": "resti basso",
+       "allora": "li guardi passare sopra e una bomba prende il ponte della Hiryu"
+      },
+      {
+       "se": "fermi il gruppo che punta al fianco della Kaga",
+       "allora": "la nave ha solo i siluri che la inseguono da poppa, e quelli non la prendono"
       }
      ],
-     "durata_min": 8,
-     "meteo": "Mattino, nubi basse a tratti",
+     "durata_min": 6,
+     "meteo": "Mattina, sole ancora basso a est, nuvole sparse",
      "nemici": [
-      "tbf",
-      "MANCA:B-26",
-      "b17",
-      "MANCA:SB2U",
-      "sbd",
-      "MANCA:TBD"
+      "TBF Avenger",
+      "B-26 con il siluro",
+      "SBD dei Marine",
+      "TBD Devastator",
+      "F4F Wildcat",
+      "SBD delle portaerei"
      ],
      "alleati": [
-      "a6m di pattuglia",
-      "portaerei giapponese 1942",
-      "scorta"
+      "tre Zero, più altri due della pattuglia",
+      "portaerei Kaga, Akagi e Hiryu",
+      "corazzata Haruna",
+      "due cacciatorpediniere di scorta"
      ],
      "documentato": [
       {
-       "fatto": "Dalle 07:00 la Kaga lanciò a più riprese caccia di pattuglia contro gli attacchi americani.",
+       "fatto": "Alle 07:00 la Kaga vide aerei nemici in forze da est e lanciò sei caccia; altri ne lanciò alle 08:15, alle 08:30 e alle 10:00.",
        "fonti": [
         "F14"
        ]
       },
       {
-       "fatto": "Tra le 07:10 e le 08:30 attaccarono TBF, B-26, B-17 e bombardieri dei Marine, senza mettere a segno colpi.",
+       "fatto": "Poco dopo le 07:00 sei TBF e quattro B-26 con il siluro attaccarono senza scorta contro una trentina di Zero. I primi a cadere furono due Zero.",
        "fonti": [
-        "F14",
         "F1",
         "F3"
        ]
       },
       {
-       "fatto": "Dalle 09:20 circa arrivarono gli aerosiluranti delle portaerei; alle 10:22 la Kaga fu colpita dai bombardieri in picchiata.",
+       "fatto": "I giapponesi non avevano radar e le radio dei caccia erano poco affidabili: le navi di scorta sparavano con i cannoni grossi verso chi arrivava, e spesso era l'unico segnale.",
+       "fonti": [
+        "F3",
+        "F28"
+       ]
+      },
+      {
+       "fatto": "Verso le 08:00 sedici SBD dei Marine, con piloti alle prime ore su quell'aereo, scesero in planata sulla Hiryu: nessuna bomba a segno. In volo c'erano solo nove Zero.",
+       "fonti": [
+        "F1",
+        "F14"
+       ]
+      },
+      {
+       "fatto": "Alle 09:38 i quattordici TBD dell'Enterprise puntarono alla Kaga dividendosi sui due lati. La nave si mise in fuga e li schivò tutti.",
+       "fonti": [
+        "F1",
+        "F14"
+       ]
+      },
+      {
+       "fatto": "Verso le 10:10 i dodici TBD della Yorktown arrivarono da sud-est con sei Wildcat, e quasi tutta la pattuglia andò da quella parte.",
+       "fonti": [
+        "F1",
+        "F10",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Alle 10:22 i picchiatori arrivarono da altre due direzioni senza trovare caccia. La Kaga prese quattro bombe; in pochi minuti bruciavano anche Akagi e Soryu.",
        "fonti": [
         "F14",
-        "F1"
+        "F30",
+        "F31"
+       ]
+      },
+      {
+       "fatto": "La Hiryu rimase intatta e fu incendiata dai bombardieri nel tardo pomeriggio.",
+       "fonti": [
+        "F15",
+        "F27",
+        "F30"
        ]
       }
      ],
      "inventato": [
-      "Il giocatore è un pilota immaginario",
-      "Due ore e mezza compresse in pochi minuti, senza atterraggi per le munizioni"
+      "Il giocatore, il capo e il Tre sono piloti immaginari e volano tutta la mattina senza atterrare: i veri Zero avevano sessanta colpi per cannone e tornavano spesso a bordo",
+      "Tre ore e un quarto diventano sei minuti; mancano le B-17, i vecchi bombardieri dei Marine e l'attacco dei siluranti della Hornet",
+      "Aerei e navi sono circa la metà o meno di quelli veri; la Soryu c'è ma non si vede",
+      "Il numero di siluri a segno dipende dal gioco; quella mattina nessun siluro d'aereo colpì",
+      "Il Due conta quattro bombe sulla Kaga: è il numero dato dalle fonti, ma nessuno lo sentì così"
      ],
-     "debriefing_it": "La pattuglia respinse gli attacchi da Midway e gran parte degli aerosiluranti. Poco dopo le 10:20 i bombardieri in picchiata colpirono Kaga, Akagi e Soryu. La Hiryu, rimasta intatta, contrattaccò. Entro il 5 giugno tutte e quattro le portaerei giapponesi furono perdute.",
+     "debriefing_it": "Quella mattina nessun siluro d'aereo colpì le portaerei giapponesi. Dei quindici siluranti della Hornet non ne tornò nessuno. Ma alle 10:22 i caccia di guardia erano bassi e lontani, tutti dalla stessa parte, e nessuno vide in tempo i picchiatori. In pochi minuti bruciavano Kaga, Akagi e Soryu. A chi era in volo restava un ponte solo, la Hiryu. Fino a sera.",
      "riusa": [
-      "difesa flotta",
       "aerosiluranti",
-      "bombardieri in quota",
-      "gregari"
+      "bombardieri in picchiata",
+      "gregari",
+      "contraerea delle navi"
      ],
      "nuovo": [
-      "modelli TBD, B-26, SB2U",
-      "finale non evitabile raccontato senza spettacolo"
+      "cannoni di scorta che segnalano il nemico senza fare danno",
+      "finale che non si può evitare, raccontato sottovoce",
+      "modello TBD",
+      "modello B-26"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op3-m4"
@@ -4056,6 +4325,27 @@
      "ente": "Naval History and Heritage Command",
      "url": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1942/guadalcanal/naval-battle-of-guadalcanal.html",
      "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "Combat Narrative: The Battle of the Eastern Solomons, 23-25 August 1942",
+     "ente": "HyperWar (Office of Naval Intelligence)",
+     "url": "https://www.ibiblio.org/hyperwar/USN/USN-CN-ESols/USN-CN-ESolomons-4.html",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "USS Enterprise CV-6, Action Report: 24 August 1942",
+     "ente": "CV-6 Association",
+     "url": "http://www.cv6.org/ship/logs/action19420824.htm",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "IJN Kinugasa, Tabular Record of Movement",
+     "ente": "CombinedFleet",
+     "url": "http://www.combinedfleet.com/kinugasa_t.htm",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -4076,7 +4366,12 @@
     "Distanza: 565 miglia nautiche (circa 650 terrestri); una fonte AAF scrive 675 miglia.",
     "First Offensive, nella copia digitale, data al 29 agosto l'incursione della Ryujo, che era già affondata il 24: probabile errore di lettura, e il danno 'due giorni dopo' corrisponde al 26 agosto.",
     "Arrivo VMF-223: 20 agosto per le altre fonti, 22 agosto nella cronologia in coda alla storia della squadriglia.",
-    "15 ottobre: la fonte AAF dice un trasporto affondato, due danneggiati e tre arenati in fiamme fra Kokumbona e Doma; la storia dei Marines dice tre bombardati e arenati a Tassafaronga."
+    "15 ottobre: la fonte AAF dice un trasporto affondato, due danneggiati e tre arenati in fiamme fra Kokumbona e Doma; la storia dei Marines dice tre bombardati e arenati a Tassafaronga.",
+    "24 agosto, orari: F1 mette il radar alle 16:02 e la prima bomba alle 16:44; F30 alle 16:32 e alle 17:12. Il sole a 285 gradi annotato dalle navi torna solo con le 17:12 sul fuso +12, usate nel gioco.",
+    "24 agosto, cielo: F1 dice che le nuvole nascosero i bombardieri; F30 dice tempo ottimo e visibilità senza limiti, e che non si vedevano perché scendevano dalla parte del sole. Nel gioco vale F30.",
+    "24 agosto, timone della Enterprise: il rapporto di F30 dice 18:50, altre pagine 18:21; durò 38 minuti per tutti.",
+    "14 novembre, primo avvistamento degli incrociatori: F3 dice 8:15, F14 e F23 dicono 8:50. Nel gioco vale F14.",
+    "14 novembre, bombe sul Kinugasa: F14 scrive che le due bombe dei ricognitori andarono a segno, F32 che caddero vicinissime; la bomba in plancia per F32 è dei Marines, dopo le 8:30, per F3 è del ricognitore. Nel gioco la nave brucia già all'inizio, come in F23 e F32."
    ],
    "missioni": [
     {
@@ -4085,50 +4380,59 @@
      "titolo_it": "Picchiata sulla Enterprise",
      "titolo_en": "DEFEND THE BIG E",
      "data": "1942-08-24",
-     "ora": "16:29 (ora della fonte, fuso da verificare)",
+     "ora": "17:09 (fuso +12, come i rapporti della Marina)",
      "luogo": "A nord-est di Guadalcanal, sopra la Enterprise",
      "tipo": "difesa_flotta",
      "tipo2": null,
      "aereo": "f4f",
      "reparto": "VF-6, imbarcata sulla Enterprise, con un pilota immaginario",
      "carico": "nessuno",
-     "gesto_unico": "Coprire una portaerei col timone bloccato, che gira in cerchio e cambia sempre lato scoperto.",
+     "gesto_unico": "Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto.",
      "storicita": "documentata",
-     "briefing_it": "Ricognitori e radar danno un attacco in arrivo. Sono bombardieri in picchiata con scorta di Zero. Sali in fretta: vanno presi prima che si buttino sulla nave. La radio sarà affollata, ascolta solo il tuo controllore. Se la Enterprise incassa, resta in quota e coprila. Difendi la nave, non la tua vittoria.",
-     "obiettivo": "Impedisci ai bombardieri di mettere fuori combattimento la Enterprise",
+     "briefing_it": "Il radar vede un attacco grosso. Dice quanto è lontano. Non dice quanto è alto. Saranno bombardieri in picchiata, e più in alto di quanto si creda. Se non li prendi prima che si buttino, buttati con loro. Su questa radio grideranno tutti. Tu ascolta la nave e nessun altro. La Enterprise è il ponte su cui dobbiamo atterrare. Tienilo a mente.",
+     "obiettivo": "Tieni la Enterprise in battaglia: con quattro bombe il ponte non serve più",
      "stelle": [
-      "al massimo 1 bomba a segno sulla Enterprise",
-      "abbatti 3 bombardieri prima che sgancino"
+      "Sei bombardieri abbattuti da te",
+      "Non più di una bomba sulla Enterprise"
      ],
      "svolgimento": [
-      "0:00 decollo già avvenuto, salita con vettori radio",
-      "1:00 contatto in quota, scorta di Zero",
-      "2:30 i Val si dividono e si buttano",
-      "3:45 punto di controllo: la nave è colpita o salva",
-      "4:30 ultimi picchiatori e Zero bassi",
-      "6:30 cessato allarme"
+      "0:00 in salita verso il sole: il radar sa quanto sono lontani, non quanto sono alti",
+      "0:25 passano sopra i Wildcat: si colpiscono da sotto; la radio è piena di chiacchiere e il controllo non si sente",
+      "1:35 sono sopra la nave e nessuno li vede: un solo pezzo apre il fuoco e tutti sparano dove spara lui",
+      "1:45 si buttano uno ogni sette secondi, sempre da sinistra verso poppa: giù con loro",
+      "2:20 punto di ripresa: tregua, secondo gruppo da nord, a spirale; aspettarli a metà strada",
+      "2:40 tre si staccano verso la corazzata: vanno lasciati",
+      "3:25 seconda serie di picchiate sulla nave che vira",
+      "4:20 cessato allarme"
      ],
-     "punto_di_ripresa": "3:45",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
+      {
+       "se": "arriva il secondo gruppo",
+       "allora": "nuovo compito: prenderne due dal lato da cui scendono, a sinistra verso poppa"
+      },
       {
        "se": "un gruppo di Val si stacca verso la corazzata",
        "allora": "la radio dice di lasciarlo e restare sulla portaerei"
       },
       {
-       "se": "la nave viene colpita e il timone si blocca",
-       "allora": "nuovo compito: coprire la nave che gira in cerchio"
+       "se": "la nave prende la seconda bomba",
+       "allora": "le sue mitragliere tacciono e resta più scoperta"
       }
      ],
-     "durata_min": 7,
-     "meteo": "pomeriggio, nuvole a torri che nascondono l'avvicinamento, mare mosso",
+     "durata_min": 4.5,
+     "meteo": "Tardo pomeriggio limpido, vento debole, sole basso alle spalle dei bombardieri",
      "nemici": [
-      "D3A Val (d3a)",
+      "Val (d3a)",
       "Zero (a6m)"
      ],
      "alleati": [
-      "F4F",
-      "contraerea della flotta",
-      "corazzata North Carolina"
+      "F4F della VF-6",
+      "portaerei Enterprise",
+      "corazzata North Carolina",
+      "incrociatori Portland e Atlanta",
+      "cacciatorpediniere Grayson e Balch",
+      "un SBD di pattuglia"
      ],
      "documentato": [
       {
@@ -4138,39 +4442,70 @@
        ]
       },
       {
-       "fatto": "Il radar della Enterprise rilevò l'attacco alle 16:02 a 88 miglia; alle 16:30 erano in volo 53 Wildcat. I Val arrivavano a circa 16.000 piedi e solo una decina di caccia li raggiunse prima della picchiata.",
+       "fatto": "Il radar della Enterprise rilevò l'attacco a 88 miglia, lo perse e lo ritrovò a 44; in volo c'erano 53 Wildcat. Solo una decina di caccia raggiunse i bombardieri prima della picchiata.",
+       "fonti": [
+        "F1",
+        "F30"
+       ]
+      },
+      {
+       "fatto": "La radio dei caccia si riempì di chiacchiere e il direttore non riuscì a guidare nessuno; ordinò a tutti di pensare ai bombardieri e non agli Zero.",
+       "fonti": [
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Gli aerei erano già sopra la nave e nessuno li vedeva; l'ufficiale di una mitragliera da 20 mm aprì il fuoco da solo e mostrò a tutti dove guardare.",
+       "fonti": [
+        "F30"
+       ]
+      },
+      {
+       "fatto": "Si buttarono uno ogni sette secondi circa per quattro minuti, con due pause di 20-30 secondi, quasi tutti dal giardinetto di sinistra, anche se la nave virava in fretta a dritta.",
+       "fonti": [
+        "F30",
+        "F31"
+       ]
+      },
+      {
+       "fatto": "Una sezione della VF-6 si buttò in picchiata insieme ai Val; un pilota ne abbatté due.",
        "fonti": [
         "F1"
        ]
       },
       {
-       "fatto": "La Enterprise prese tre bombe e perse per un periodo il governo del timone.",
+       "fatto": "La North Carolina fu attaccata e non fu colpita; sparava tanto che dal Grayson sembrava in fiamme.",
        "fonti": [
-        "F1"
+        "F30"
        ]
       },
       {
-       "fatto": "La VF-6 volava dalla Enterprise con gli F4F in quella giornata.",
+       "fatto": "La Enterprise prese tre bombe; un'ora dopo faceva 24 nodi e riprendeva gli aerei. Più tardi il timone si bloccò tutto a dritta e per 38 minuti la nave girò in cerchio, mentre un secondo gruppo giapponese passava a 50 miglia.",
        "fonti": [
-        "F1"
+        "F1",
+        "F30",
+        "F31"
        ]
       }
      ],
      "inventato": [
-      "Il pilota del giocatore è immaginario.",
-      "Il numero di Val e Zero è ridotto.",
-      "Il colpo alla nave dipende da quanti bombardieri passano."
+      "Il pilota del giocatore è immaginario, come le parole alla radio, tranne le due frasi di chiacchiere citate nel rapporto.",
+      "Bombardieri, Zero e navi sono circa la metà di quelli veri, e partono più vicini.",
+      "Le picchiate cominciano un po' più in basso; la seconda serie parte da quota ancora più bassa perché il giocatore la possa raggiungere.",
+      "Quante bombe colpiscono la nave dipende dal gioco: il limite di quattro è una scelta."
      ],
-     "debriefing_it": "Tre bombe colpirono la Enterprise, che rimase in mare e riprese il controllo del timone. Il Giappone perse 18 bombardieri in picchiata su 27 e la Ryujo. La seconda ondata giapponese non trovò le portaerei americane. Guadalcanal restò in mano ai Marines.",
+     "debriefing_it": "Quel giorno la Enterprise prese tre bombe, che uccisero circa settanta uomini. Un'ora dopo filava a 24 nodi e faceva atterrare gli aerei. Poi il timone si bloccò: girò in tondo per 38 minuti, mentre un secondo attacco giapponese passava a 50 miglia senza vederla. Il Giappone perse la portaerei leggera Ryujo e 18 dei 27 bombardieri del primo attacco.",
      "riusa": [
-      "aerosiluranti e bombardieri in picchiata contro la portaerei amica",
+      "bombardieri in picchiata contro la portaerei amica",
       "difesa flotta",
       "radio di controllo"
      ],
      "nuovo": [
       "MANCA:F4F",
-      "d3a oggi solo del computer",
-      "timone bloccato con nave che gira"
+      "MANCA:D3A Val",
+      "MANCA:North Carolina",
+      "seguire i bombardieri in picchiata",
+      "secondo gruppo che scende a spirale"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op3-m4"
@@ -4580,8 +4915,8 @@
      "titolo_it": "Occhi sulla Slot",
      "titolo_en": "EYES ON THE SLOT",
      "data": "1942-11-14",
-     "ora": "08:15 locali",
-     "luogo": "Acque delle Salomone centrali, a ovest di Guadalcanal",
+     "ora": "09:00 circa (avvistamento alle 08:50, primo rapporto alle 09:15)",
+     "luogo": "A sud di Rendova, isole Salomone centrali",
      "tipo": "ricognizione",
      "tipo2": null,
      "aereo": "sbd",
@@ -4589,32 +4924,34 @@
      "carico": "nessuno",
      "gesto_unico": "Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti.",
      "storicita": "ispirata",
-     "briefing_it": "Stanotte incrociatori nemici hanno bombardato il campo. Devono essere ancora sulla via del ritorno. Cercali, contali e resta in contatto abbastanza da guidare i nostri. Non sei lì per attaccare. Tieni le nubi come riparo e riferisci rotta e numero appena li vedi. Il rapporto vale più di una vittoria.",
-     "obiettivo": "Trova la squadra di incrociatori e mantieni il contatto fino all'arrivo degli attaccanti",
+     "briefing_it": "Stanotte i loro incrociatori hanno bombardato il campo di Guadalcanal. Devono essere ancora sulla via del ritorno. Trovateli. Contateli. Diteci che navi sono e dove vanno. Oggi niente bombe. Siete lì per guardare, non per colpire. State vicini alle nuvole. Vicini, non dentro: da lì non le vedete neanche voi. I nostri bombardieri andranno dove dite voi. Non mandateli nel posto sbagliato.",
+     "obiettivo": "Trova gli incrociatori e non perderli finché arrivano i nostri bombardieri",
      "stelle": [
-      "identifica tutte le navi",
-      "contatto mai perso per più di 30 secondi"
+      "Hai detto che nave era davvero l'ultima",
+      "Mai persi di vista per più di trenta secondi"
      ],
      "svolgimento": [
-      "0:00 ricerca su un settore, mare vuoto",
-      "1:30 scie all'orizzonte",
-      "2:30 identifica le navi",
-      "3:30 punto di controllo: rapporto trasmesso",
-      "4:00 gioco a nascondino fra le nubi con Zero e contraerea",
-      "6:00 arrivano gli attaccanti, rientro"
+      "0:00 mare vuoto, fumo all'orizzonte",
+      "0:55 le scie, i primi scoppi neri",
+      "1:30 nove navi: rapporto trasmesso, primo punto di ripresa",
+      "1:45 l'ultima della fila è una portaerei? Bisogna andare a vedere",
+      "2:35 tre Zero: di nuvola in nuvola, mai più di trenta secondi dentro",
+      "3:55 gli attaccanti sono sopra e non vedono niente: fuori dalle nuvole, gli scoppi fanno da faro",
+      "4:20 i bombardieri scendono",
+      "5:20 il Kinugasa si rovescia, si va a Guadalcanal"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "3:55",
      "obiettivi_dinamici": [
       {
-       "se": "esci troppo dalle nubi",
-       "allora": "la contraerea ti inquadra e arrivano Zero"
+       "se": "l'ultima nave sembra una portaerei",
+       "allora": "va guardata da vicino: chi non lo fa manda i bombardieri a cercare una nave che non esiste, e deve reggere più a lungo"
       },
       {
-       "se": "perdi il contatto",
-       "allora": "la radio chiede di ritrovare le scie entro 60 secondi"
+       "se": "resti in una nuvola più di trenta secondi",
+       "allora": "le navi si perdono e vanno ritrovate entro un minuto"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 6,
      "meteo": "mattino, nubi a banchi, piovaschi",
      "nemici": [
       "incrociatori (Trento usato come giapponese)",
@@ -4626,30 +4963,47 @@
      ],
      "documentato": [
       {
-       "fatto": "Alle 08:15 due SBD della Enterprise trovarono gli incrociatori giapponesi in ritirata e li seguirono per oltre 90 minuti, chiamando altri aerei.",
+       "fatto": "Alle 8:50 due SBD della Enterprise trovarono gli incrociatori giapponesi in ritirata, li seguirono per oltre 90 minuti da 17.000 piedi e trasmisero rapporti dalle 9:15.",
        "fonti": [
-        "F3"
+        "F3",
+        "F14"
        ]
       },
       {
-       "fatto": "Zero giapponesi attaccarono gli aerei da ricerca della Enterprise quella mattina.",
+       "fatto": "I rapporti parlavano di nove navi e di una possibile portaerei convertita, che non c'era; il gruppo d'attacco la cercò prima di buttarsi sugli incrociatori.",
        "fonti": [
         "F14"
        ]
       },
       {
-       "fatto": "Il Kinugasa fu bombardato dai ricognitori e poi affondato dal gruppo d'attacco della Enterprise; il convoglio fu avvistato al mattino.",
+       "fatto": "Il Kinugasa era già in fiamme per una bomba dei Marines; affondò alle 11:22 con 511 uomini. Chokai, Maya e Isuzu furono danneggiati.",
        "fonti": [
-        "F23"
+        "F3",
+        "F23",
+        "F32"
+       ]
+      },
+      {
+       "fatto": "I due ricognitori non avevano benzina per tornare alla nave e atterrarono a Henderson Field.",
+       "fonti": [
+        "F14"
+       ]
+      },
+      {
+       "fatto": "Zero giapponesi attaccarono quella mattina un'altra coppia di ricognitori della Enterprise, quella che trovò il convoglio.",
+       "fonti": [
+        "F14"
        ]
       }
      ],
      "inventato": [
       "La coppia del giocatore è immaginaria e non sostituisce i piloti veri.",
-      "Il settore di ricerca e i punti di passaggio sono nostri.",
-      "Solo armi di bordo, senza bombe."
+      "I ricognitori veri avevano una bomba da 500 libbre e la usarono: qui hanno solo le armi di bordo.",
+      "Volavano a 5.000 metri; nel gioco si vola fra le nuvole, a mille.",
+      "Gli Zero sopra gli incrociatori, e gli scoppi della contraerea che fanno da segnale agli attaccanti.",
+      "Le nuvole sono più fitte di quelle di quel giorno."
      ],
-     "debriefing_it": "Le segnalazioni dei ricognitori della Enterprise permisero di colpire gli incrociatori: il Kinugasa fu affondato e altre navi danneggiate. Nelle stesse ore fu avvistato anche il convoglio di trasporti in discesa lungo la Slot. La ricognizione contò quanto i colpi a segno.",
+     "debriefing_it": "Due Dauntless della Enterprise seguirono gli incrociatori per più di novanta minuti. Avevano segnalato una portaerei che non esisteva, e i bombardieri persero tempo a cercarla. Poi il Kinugasa si rovesciò e affondò con 511 uomini; altri tre furono danneggiati. I due ricognitori, senza benzina per tornare alla nave, atterrarono a Guadalcanal. Nel pomeriggio uno dei due volava di nuovo.",
      "riusa": [
       "ricognizione",
       "contraerea",
@@ -7179,16 +7533,45 @@
      "ente": "ibiblio HyperWar",
      "url": "https://www.ibiblio.org/hyperwar/USN/ships/dafs/CV/cv6.html",
      "aperta": true
+    },
+    {
+     "id": "F16",
+     "titolo": "USS Independence (CVL 22) and 'Operation Galvanic' (J. G. Lambert)",
+     "ente": "Naval Historical Foundation",
+     "url": "https://navyhistory.org/2016/08/uss-independence-cvl-22",
+     "aperta": true
+    },
+    {
+     "id": "F17",
+     "titolo": "DANFS Baltimore V (CA-68)",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/b/baltimore-v.html",
+     "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "George M. Blair, pilota della VF-9 (e la scheda di Denver Baxter)",
+     "ente": "Navy Log, United States Navy Memorial",
+     "url": "https://navylog.navymemorial.org/blair-george-6",
+     "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Eyes of the Battle Fleet (Proceedings, supplemento di aprile 1986)",
+     "ente": "U.S. Naval Institute",
+     "url": "https://www.usni.org/magazines/proceedings/1986/april-supplement/eyes-battle-fleet",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Ora esatta dell'attacco del 20 novembre e tipo degli aerosiluranti (G4M probabile, non detto da NHHC).",
     "Squadriglie di caccia imbarcate a Tarawa e il 29 gennaio su Roi (numeri VF non verificati).",
     "Carico di bombe degli Hellcat su Roi e a Truk; forma della pista di Roi.",
     "Ora del bombardamento notturno della VT-10 e fase lunare delle notti citate.",
     "Reparti giapponesi di G4M del 25-26 novembre e gruppi di Zero a Truk (stato di allerta del mattino del 17 non verificato).",
     "Recupero di aviatori da parte di sommergibili a Truk: H-026-3 cita Searaven con i tre di un Avenger della Yorktown; DANFS parla di tre aviatori nella pattuglia senza legarli a Truk.",
-    "Danni precisi all'Intrepid oltre al timone bloccato (tempi di rientro)."
+    "Danni precisi all'Intrepid oltre al timone bloccato (tempi di rientro).",
+    "20 novembre 1943: che gli orologi delle navi segnassero +12 è dedotto dal tramonto (alle 18:07 il sole era a poco più di un grado); il reparto giapponese dei G4M è incerto.",
+    "17 febbraio 1944: ora e rotta vere del Fumizuki e punto esatto dell'ammaraggio del Kingfisher; nella missione sono scelte di gioco."
    ],
    "discordanze": [
     "Sweep di Truk: 72 Hellcat (NHHC H-026-3, Naval History 2014), 70 (Tillman, Proceedings 1977).",
@@ -7199,7 +7582,10 @@
     "Navi fotografate: 1 corazzata, 2 portaerei, 5-6 incrociatori pesanti (H-026-3); Musashi, 1 portaerei e altre navi (Pacific Wrecks).",
     "Bombardamento notturno: DANFS Enterprise riporta la data 7 febbraio, le altre fonti la notte del 17 febbraio (probabile refuso).",
     "Morte di O'Hare: NHHC preferisce il colpo di un Betty; Pacific Wrecks parla di fuoco incrociato tra Betty e Avenger; il testimone Kernan non decide.",
-    "Morti della Liscome Bay: 644 o 702 (H-025-1), 646 (pagina NHHC su Tarawa)."
+    "Morti della Liscome Bay: 644 o 702 (H-025-1), 646 (pagina NHHC su Tarawa).",
+    "Feriti dell'Independence il 20 novembre: 43 (H-025-1), 23 trasferiti su altre navi (Lambert, F16).",
+    "Aerosiluranti del 20 novembre: 16 (H-025-1 e interrogatori giapponesi), 15 visti dal gruppo (Lambert, F16).",
+    "Salvataggio di Blair: 17 febbraio (DANFS Baltimore, Navy Log, Proceedings 1986), 18 febbraio (H-026-3)."
    ],
    "missioni": [
     {
@@ -7208,52 +7594,56 @@
      "titolo_it": "Ombre nel tramonto",
      "titolo_en": "SHADOWS AT SUNSET",
      "data": "1943-11-20",
-     "ora": "al tramonto, verso le 18:00 (il siluro sull'Independence alle 18:07)",
-     "luogo": "Cielo tra Betio e il gruppo portaerei sud, circa 30 miglia a ovest di Tarawa",
-     "tipo": "pattugliamento",
-     "tipo2": "difesa_flotta",
+     "ora": "17:58, al tramonto (il siluro sull'Independence alle 18:07)",
+     "luogo": "Sopra il gruppo portaerei sud, circa 30 miglia a ovest di Tarawa",
+     "tipo": "difesa_flotta",
+     "tipo2": "pattugliamento",
      "aereo": "f6f",
      "reparto": "INVENTATO: sezione di Hellcat aggregata ai caccia del gruppo portaerei sud (TG 50.3: Essex, Bunker Hill, Independence)",
      "carico": "nessuno",
-     "gesto_unico": "Cercare gli aerosiluranti come ombre nere contro il riflesso del tramonto sull'acqua.",
+     "gesto_unico": "Scendere a pelo d'acqua e cercare gli aerosiluranti come ombre nere contro la luce del tramonto; quando arrivano dal lato buio, passare oltre e rimetterli davanti al sole.",
      "storicita": "ispirata",
-     "briefing_it": "I Marines sono a terra su Betio da stamattina e hanno bisogno di un cielo pulito. Terrai la quota tra l'isola e le portaerei. Gli attacchi possono arrivare dalle Marshall con la luce bassa. Guarda il pelo dell'acqua: gli aerosiluranti volano lì. Non allontanarti dalle navi.",
-     "obiettivo": "Abbattere gli aerosiluranti prima che sgancino",
+     "briefing_it": "I Marines sono su Betio da stamattina. Noi copriamo le portaerei, trenta miglia più a ovest. È l'ora peggiore: il sole è basso e a pelo d'acqua il radar non vede niente. Se arrivano, arrivano lì. Con i siluri. Non cercate puntini in cielo. Scendete, guardate dentro la luce e cercate delle ombre.",
+     "obiettivo": "Ferma gli aerosiluranti prima che affondino la Independence",
      "stelle": [
       "Abbattere almeno 4 aerosiluranti",
-      "Nessun siluro a segno sulla Bunker Hill"
+      "Nessun siluro a segno sulla Independence"
      ],
      "svolgimento": [
-      "0:00 passaggio sopra Betio fumante, controllo radio",
-      "1:15 primo contatto: caccia o esploratore",
-      "2:30 aerosiluranti bassi da ovest, neri contro il tramonto",
-      "4:00 checkpoint: attacco alla Bunker Hill",
-      "5:15 la radio: siluro a segno sull'Independence, colpita da un gruppo passato in un altro settore",
-      "5:45 copertura della nave che rallenta, ultimi aerosiluranti",
-      "6:30 buio, fine turno"
+      "0:00 ultimo giro sopra le portaerei: il radar è pulito",
+      "0:12 un Avenger in cerca di sommergibili grida alla radio: bimotori, una fila intera, a pelo d'acqua",
+      "0:28 dall'alto l'acqua è nera: si scende e si guarda dentro la luce",
+      "1:00 prima ondata: sei aerosiluranti, tre sulla Bunker Hill e tre sulla Independence; altri quattro girano a sud",
+      "2:25 punto di ripresa: il secondo gruppo arriva a dritta, dal buco lasciato nella scorta",
+      "3:35 altri tre arrivano da est, dove dietro non c'è luce",
+      "5:15 cessate il fuoco: l'Avenger chiede se ha ancora un ponte"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:25",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore abbatte presto il primo gruppo",
-       "allora": "il secondo si divide su due lati"
+       "se": "l'Avenger dà l'allarme ma il radar non vede niente",
+       "allora": "bisogna scendere e trovarli contro la luce: avvertita in tempo, la nave comincia a virare prima, schiva più siluri e ha tutte le mitragliere pronte"
+      },
+      {
+       "se": "gli ultimi tre arrivano da est, dal lato buio",
+       "allora": "si passa oltre, ci si gira e li si mette davanti al tramonto; vanno fermati prima che sgancino"
       },
       {
        "se": "l'Independence è colpita",
-       "allora": "la radio chiede di coprirla mentre rallenta"
+       "allora": "rallenta e schiva peggio il siluro che viene dopo; alla fine l'Avenger deve scendere su un'altra nave"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 6,
      "meteo": "tramonto tropicale, nuvole sparse, mare calmo",
      "nemici": [
-      "g3m (G4M) aerosiluranti",
-      "a6m"
+      "13 aerosiluranti G4M in tre gruppi, 6, 4 e 3 (modello g4m)"
      ],
      "alleati": [
-      "f6f",
-      "MANCA:portaerei_essex",
-      "MANCA:portaerei_leggera_independence",
-      "contraerea delle navi"
+      "4 F6F, giocatore compreso",
+      "un TBF Avenger in pattuglia antisommergibile",
+      "portaerei Independence, Bunker Hill ed Essex (per ora il modello Yorktown)",
+      "incrociatore Pensacola (per ora il modello Fletcher)",
+      "cacciatorpediniere Hale"
      ],
      "documentato": [
       {
@@ -7263,9 +7653,22 @@
        ]
       },
       {
-       "fatto": "La sera del 20 novembre 16 aerosiluranti partiti dalle Marshall attaccarono il TG 50.3; 9 passarono i caccia. Un siluro colpì l'Independence: 17 morti, 43 feriti, fuori servizio fino a luglio 1944.",
+       "fatto": "Alle 17:58 un Avenger dell'Independence, in pattuglia antisommergibile, avvertì per radio che un grosso gruppo di bimotori arrivava bassissimo da ovest, sotto il radar.",
        "fonti": [
-        "F4"
+        "F16"
+       ]
+      },
+      {
+       "fatto": "Dal gruppo ne videro quindici, a circa 250 gradi, a sette miglia e a 200 piedi sull'acqua: la direzione del tramonto.",
+       "fonti": [
+        "F16"
+       ]
+      },
+      {
+       "fatto": "I caccia della Bunker Hill li attaccarono a nove miglia; nove aerosiluranti passarono lo stesso.",
+       "fonti": [
+        "F4",
+        "F16"
        ]
       },
       {
@@ -7273,23 +7676,56 @@
        "fonti": [
         "F4"
        ]
+      },
+      {
+       "fatto": "Gli altri fecero un largo giro e strinsero l'Independence da due lati; tre si erano staccati per passarle davanti.",
+       "fonti": [
+        "F4",
+        "F16"
+       ]
+      },
+      {
+       "fatto": "Nel pomeriggio era stato segnalato un periscopio nella scia: il Kidd era andato a cercarlo e aveva lasciato il suo posto nella scorta.",
+       "fonti": [
+        "F16"
+       ]
+      },
+      {
+       "fatto": "Alle 18:07 un siluro colpì l'Independence a dritta, verso poppa: 17 morti, 43 feriti, sala macchine allagata, fuori servizio fino a luglio 1944.",
+       "fonti": [
+        "F4",
+        "F16"
+       ]
+      },
+      {
+       "fatto": "Interrogati dopo la guerra, i giapponesi parlarono di 16 aerei partiti dalle Marshall e di 8 perduti.",
+       "fonti": [
+        "F16"
+       ]
       }
      ],
      "inventato": [
-      "La pattuglia del giocatore, il passaggio su Betio e l'ordine delle ondate."
+      "Il giocatore, il suo capo, i compagni, il pilota dell'Avenger e tutte le parole alla radio. L'allarme di un Avenger è vero, l'uomo e le frasi no.",
+      "Che l'Avenger resti sopra la fila per indicarla ai caccia, e che alla fine chieda su quale nave scendere.",
+      "Le tre ondate separate, con sei, quattro e tre aerei, tredici in tutto: quel giorno ne furono visti quindici, e arrivarono quasi insieme, in pochi minuti.",
+      "Che gli ultimi tre arrivino da est: le fonti dicono solo che tre si staccarono per passare davanti alla nave.",
+      "Che il buco lasciato dal Kidd sia il punto da cui entrano.",
+      "Distanze e tempi accorciati, posto delle navi, vento zero. Nel gioco la nave può non essere colpita, o affondare: quel giorno prese un siluro e restò a galla."
      ],
-     "debriefing_it": "Quella sera nove aerosiluranti passarono i caccia. Un siluro colpì l'Independence, con 17 morti e 43 feriti; la nave restò fuori servizio fino all'estate del 1944. Quasi tutti gli attaccanti arrivati sulle navi furono abbattuti. Betio cadde il 23 novembre, a un prezzo durissimo per i Marines.",
+     "debriefing_it": "Il radar non li vide: l'allarme lo diede un Avenger in cerca di sommergibili. Un siluro colpì la Independence a dritta: 17 morti, e la nave fuori dalla guerra fino all'estate del 1944. I tre che puntarono la Bunker Hill furono tutti abbattuti. I giapponesi parlarono poi di sedici aerei partiti, otto perduti. Betio cadde il 23 novembre, a un prezzo terribile.",
      "riusa": [
       "aerosiluranti contro la portaerei amica",
-      "sbarco",
+      "contraerea delle navi",
       "tramonto",
       "gregari"
      ],
      "nuovo": [
-      "portaerei classe Essex e leggera",
-      "siluro a segno come evento di trama"
+      "cercare il nemico contro la luce, a pelo d'acqua",
+      "siluri nemici veri su una nave amica che vira",
+      "modello G4M",
+      "portaerei classe Essex e leggera"
      ],
-     "teatro_kit": "atollo",
+     "teatro_kit": "mare",
      "si_apre_dopo": "op6-m4"
     },
     {
@@ -7489,61 +7925,53 @@
      "titolo_it": "Grandine su Truk",
      "titolo_en": "OPERATION HAILSTONE",
      "data": "1944-02-17",
-     "ora": "decollo prima dell'alba, sopra Truk verso le 08:00 (vedi discordanze)",
-     "luogo": "Cielo e laguna di Truk: Moen, Eten, Param, Dublon",
+     "ora": "08:36 sugli orologi delle navi, con il sole appena alto (vedi discordanze)",
+     "luogo": "Laguna di Truk: Eten, Uman e il mare aperto a sud di Uman",
      "tipo": "combattimento",
      "tipo2": null,
      "aereo": "f6f",
-     "reparto": "INVENTATO: divisione aggregata allo sweep guidato dai caccia di Enterprise e Intrepid (VF-10, VF-6)",
+     "reparto": "INVENTATO: una divisione aggregata allo sweep del mattino",
      "carico": "nessuno",
-     "gesto_unico": "Tenere il cielo sopra la laguna nemica mentre un idrovolante raccoglie un pilota caduto.",
+     "gesto_unico": "Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua.",
      "storicita": "ispirata",
-     "briefing_it": "Truk è la base che tutti chiamano fortezza. Settantadue Hellcat arrivano per primi, e il nostro compito è prendere il cielo. Sali, resta con la divisione, abbatti chi si alza e passa sui campi. Quando il cielo è nostro toccherà alle navi nella laguna.",
-     "obiettivo": "Tieni libero il cielo sopra la laguna finché l'idrovolante ha raccolto il pilota caduto",
+     "briefing_it": "Truk la chiamano tutti fortezza. Entriamo noi per primi, settantadue Hellcat, e ci prendiamo il cielo. State alti, state veloci. Mai virare con uno Zero. Se vi colpiscono, andate giù in laguna, lontano dalle isole. Dietro di noi arriva un Kingfisher. Si posa sull'acqua, e raccoglie la gente. E lui non lo tocca nessuno. È un ordine.",
+     "obiettivo": "Tieni lontano il nemico finché l'idrovolante ha raccolto il pilota",
      "stelle": [
-      "Abbattere almeno 6 caccia",
-      "Nessun Avenger abbattuto dai caccia nemici"
+      "Abbattere almeno 5 caccia",
+      "Far virare il cacciatorpediniere prima che spari sul pilota"
      ],
      "svolgimento": [
-      "0:00 arrivo alto sull'atollo, caccia in salita",
-      "1:30 duelli sopra Moen ed Eten",
-      "3:30 passaggio basso sui campi con le armi di bordo",
-      "4:30 checkpoint: gli Avenger entrano sulle navi, un Hellcat amico cade in laguna",
-      "5:30 l'idrovolante ammara: tenere lontani i caccia finché riparte",
-      "7:30 la radio annuncia l'esplosione di una nave munizioni, vista da lontano",
-      "8:30 rientro in volo, fine"
+      "0:00 in alto sull'atollo, con il sole alle spalle: quattro Zero salgono da Eten",
+      "0:16 giù dritti, in mezzo a loro, senza mai virare",
+      "1:24 il Nove, colpito dalla contraerea nel radiatore dell'olio, non vede più fuori: va in laguna e si lancia",
+      "1:44 è in acqua a sud di Uman, e un cacciatorpediniere va a prenderlo: si scende a mitragliarlo finché vira",
+      "3:05 punto di ripresa: quattro Zero arrivano da ovest a pelo d'acqua e vogliono il Kingfisher, che naviga piano verso il pilota",
+      "4:20 il Kingfisher rallenta: basta tenerli lontani ancora un poco",
+      "5:00 il pilota è a bordo, in braccio al marconista; a nord esplode una nave intera"
      ],
-     "punto_di_ripresa": "4:30",
+     "punto_di_ripresa": "3:05",
      "obiettivi_dinamici": [
       {
-       "se": "un gregario viene abbattuto in laguna",
-       "allora": "coprire l'idrovolante che lo recupera"
+       "se": "il Nove è in acqua e il cacciatorpediniere va verso di lui",
+       "allora": "mitragliarlo finché vira; se ci mette troppo gli spara addosso, e se arriva lui lo perdiamo"
       },
       {
-       "se": "il cielo è libero presto",
-       "allora": "si passa subito agli aerei a terra"
-      },
-      {
-       "se": "gli Avenger sono sotto contraerea",
-       "allora": "mitragliare le postazioni della nave"
+       "se": "gli Zero arrivano bassi da ovest",
+       "allora": "mettersi in mezzo: l'idrovolante non può schivare e regge pochi colpi"
       }
      ],
-     "durata_min": 9,
-     "meteo": "alba e mattino, nuvole sparse, laguna liscia tra isole verdi e alte",
+     "durata_min": 5.5,
+     "meteo": "primo mattino, poche nuvole, laguna liscia fra isole verdi e alte",
      "nemici": [
-      "a6m",
-      "a6m46",
-      "jfight",
-      "contraerea",
-      "trasporto",
-      "cacciatorpediniere Fubuki"
+      "8 caccia Zero in due gruppi",
+      "cacciatorpediniere Fumizuki (per ora il modello Fubuki)",
+      "contraerea di Eten e del cacciatorpediniere",
+      "trasporti Aikoku Maru e un mercantile, fermi a est di Eten"
      ],
      "alleati": [
-      "f6f",
-      "tbf",
-      "sbd",
-      "MANCA:os2u",
-      "MANCA:portaerei_essex"
+      "4 F6F, giocatore compreso",
+      "un F6F di un'altra portaerei, il Nove",
+      "idrovolante OS2U Kingfisher"
      ],
      "documentato": [
       {
@@ -7551,12 +7979,6 @@
        "fonti": [
         "F7",
         "F9",
-        "F10"
-       ]
-      },
-      {
-       "fatto": "Kane guidava 24 caccia di Enterprise e Intrepid; c'erano anche la VF-18 della Bunker Hill (22), la VF-5 della Yorktown (12) e la VF-9 dell'Essex (11).",
-       "fonti": [
         "F10"
        ]
       },
@@ -7569,42 +7991,59 @@
        ]
       },
       {
-       "fatto": "Seguirono 18 Avenger con bombe incendiarie e a grappolo sui campi; il giorno vide 30 ondate sulle navi, con poca opposizione aerea e soprattutto contraerea.",
+       "fatto": "I primi arrivarono sopra l'atollo a 13.000 piedi, con il sole non ancora sorto; alcuni giurarono di aver visto giapponesi lanciarsi in pigiama.",
+       "fonti": [
+        "F10"
+       ]
+      },
+      {
+       "fatto": "Un Hellcat della VF-9 (Essex) fu colpito dalla contraerea nel radiatore dell'olio; il pilota, George Blair, finì in laguna a meno di 6.000 iarde da Dublon, con il solo giubbotto, e ci restò circa due ore.",
+       "fonti": [
+        "F17",
+        "F18"
+       ]
+      },
+      {
+       "fatto": "Il cacciatorpediniere Fumizuki andò verso di lui e gli sparò sedici colpi da cinque pollici; gli Hellcat lo mitragliarono e lo allontanarono.",
+       "fonti": [
+        "F18"
+       ]
+      },
+      {
+       "fatto": "Lo raccolse un OS2U Kingfisher dell'incrociatore Baltimore, pilotato da Denver Baxter con il marconista Hickman e coperto da due Hellcat. Tornarono in tre: Blair stava in braccio a Hickman e nel serbatoio restava circa mezzo litro.",
        "fonti": [
         "F7",
-        "F9"
+        "F17",
+        "F18",
+        "F19"
        ]
       },
       {
-       "fatto": "Tra le navi perse: la Aikoku Maru in laguna (esplosa, morì anche l'equipaggio dell'Avenger che la colpì), la Hoyo Maru e, al largo a ovest di Truk, l'incrociatore Naka.",
-       "fonti": [
-        "F7"
-       ]
-      },
-      {
-       "fatto": "Il 18 febbraio un idrovolante Kingfisher dell'incrociatore Baltimore recuperò un pilota di Hellcat dell'Essex abbattuto nello sweep del mattino.",
+       "fatto": "La Aikoku Maru esplose in laguna; morì anche l'equipaggio dell'Avenger che la colpì.",
        "fonti": [
         "F7"
        ]
       }
      ],
      "inventato": [
-      "La divisione del giocatore e la successione degli scontri.",
-      "Il recupero del pilota con l'idrovolante avvenne il 18 febbraio: qui è anticipato al 17 e la copertura è affidata al giocatore.",
-      "Il giocatore non porta bombe: le navi le attaccano gli aerei del computer."
+      "Il giocatore, il suo capo, i compagni, il Nove, il pilota dell'idrovolante così come parla e tutte le parole alla radio. Il salvataggio è vero, gli uomini della missione no.",
+      "Che sia la divisione del giocatore a far virare il cacciatorpediniere: quel giorno furono altri Hellcat.",
+      "Gli Zero bassi che attaccano il Kingfisher: le fonti dicono solo che due Hellcat lo coprivano.",
+      "Tutto in cinque minuti: quel giorno passarono circa due ore, il cacciatorpediniere tornò indietro più volte e il Kingfisher arrivò in volo, qui naviga già sull'acqua.",
+      "Il punto esatto dove cade, a sud di Uman: le fonti dicono a meno di 6.000 iarde da Dublon, qui sono di più.",
+      "Che la Aikoku Maru esploda proprio in quel momento, vista da lontano."
      ],
-     "debriefing_it": "In due giorni i giapponesi persero tra 250 e 275 aerei, oltre a incrociatori leggeri, cacciatorpediniere e decine di navi ausiliarie e da carico. Gli americani persero 25 aerei e 40 uomini. La sera del 17 un siluro colpì l'Intrepid: 11 morti. Truk smise di essere una base sicura.",
+     "debriefing_it": "Quella mattina si alzarono circa ottanta caccia giapponesi: più di trenta furono abbattuti, per quattro Hellcat persi. George Blair, della Essex, colpito dalla contraerea, restò in acqua circa due ore. Gli Hellcat mitragliarono il cacciatorpediniere Fumizuki finché virò, e il Kingfisher di Denver Baxter lo raccolse. Tornò con mezzo litro di benzina. Truk non fu più una base sicura.",
      "riusa": [
-      "combattimento con assi",
-      "attacco a navi e contraerea",
-      "checkpoint",
-      "gregari con ordini",
-      "alba"
+      "combattimento con gli Zero",
+      "mitragliare una nave",
+      "gregari",
+      "mattino"
      ],
      "nuovo": [
+      "una nave che cambia rotta quando la mitragli",
+      "idrovolante di salvataggio che naviga sull'acqua",
       "laguna di Truk con isole montuose",
-      "idrovolante di salvataggio",
-      "esplosione della nave munizioni",
       "mercantili giapponesi"
      ],
      "teatro_kit": "truk",
@@ -8144,10 +8583,45 @@
      "ente": "HistoryNet",
      "url": "https://www.historynet.com/let-there-be-light-admiral-mitchers-decision/",
      "aperta": true
+    },
+    {
+     "id": "F16",
+     "titolo": "The Great Marianas Turkey Shoot, con il racconto di Don Gordon (VF-10, Enterprise)",
+     "ente": "CV6.us, sito dedicato alla USS Enterprise",
+     "url": "https://www.cv6.us/history/1944/marianas",
+     "aperta": true
+    },
+    {
+     "id": "F17",
+     "titolo": "Hellcat's Apogee",
+     "ente": "warhistory.org",
+     "url": "https://warhistory.org/article/hellcats-apogee-i",
+     "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "Campaign in the Marianas, cap. 5",
+     "ente": "US Army su ibiblio",
+     "url": "https://www.ibiblio.org/hyperwar/USA/USA-P-Marianas/USA-P-Marianas-5.html",
+     "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Saipan: The Beginning of the End, cap. 1",
+     "ente": "USMC su ibiblio",
+     "url": "https://www.ibiblio.org/hyperwar/USMC/USMC-M-Saipan/USMC-M-Saipan-1.html",
+     "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "The Battle of Saipan",
+     "ente": "Pacific Maritime Heritage Trail",
+     "url": "https://pacificmaritimeheritagetrail.com/history-of-the-battle",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Ora dello sweep dell'11 giugno (la tradizione lo mette nel pomeriggio: non confermato dalle pagine aperte)",
+    "Ora d'arrivo dello sweep dell'11 giugno su Saipan: il lancio alle 13:00 è confermato (F18), l'arrivo è dedotto dai 98 minuti di volo della Enterprise (F20)",
     "Meteo e scie di condensazione del 19 giugno; meteo dell'11, 22 giugno",
     "Ore di volo dei piloti giapponesi nel 1944: nessuna fonte aperta dà un numero, non scriverne nel gioco",
     "Ora dei lanci con catapulta del 22-24 giugno e reparti (19th, 73rd, 333rd) assegnati a ciascuna nave; Pacific Wrecks mette il 73rd su Manila Bay il 23",
@@ -8175,7 +8649,7 @@
      "titolo_it": "Spazzare il cielo",
      "titolo_en": "FIRST SWEEP",
      "data": "1944-06-11",
-     "ora": "pomeriggio (ora esatta da verificare)",
+     "ora": "14:40 locali circa (lancio alle 13:00)",
      "luogo": "Cielo di Saipan, campo di Aslito",
      "tipo": "combattimento",
      "tipo2": "pattugliamento",
@@ -8188,17 +8662,17 @@
      "obiettivo": "Abbattere i caccia in difesa sopra Aslito",
      "stelle": [
       "Non perdere nessun gregario",
-      "Non subire colpi dalla contraerea"
+      "Restare sempre sopra i 600 metri sul campo"
      ],
      "svolgimento": [
-      "0:00 in quota sul mare, Saipan in vista, radio di controllo",
-      "1:00 prima ondata di caccia che salgono da Aslito",
-      "3:00 seconda ondata dall'alto, con il sole alle spalle",
-      "4:00 checkpoint: riordino della sezione",
-      "4:30 arriva un asso con due gregari",
-      "7:00 cielo libero, rotta verso la flotta"
+      "0:00 in quota sul mare, Saipan davanti: il capo sezione detta la regola dei 600 metri",
+      "0:35 quattro Zero salgono da Aslito",
+      "1:20 gli Zero si buttano sul campo per farsi seguire: chi resta su li aspetta",
+      "2:00 il Quattro segue uno Zero che decolla e finisce nella contraerea",
+      "2:20 tre Zero dal sole vanno sul Quattro. Checkpoint: va coperto fino al mare",
+      "3:45 cielo libero, si conta e si torna alla flotta"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
       {
        "se": "il giocatore scende sotto 600 m sul campo",
@@ -8209,7 +8683,7 @@
        "allora": "la radio chiede aiuto e salvarlo vale come prova"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4,
      "meteo": "pomeriggio, cumuli sparsi, mare mosso (da verificare)",
      "nemici": [
       "a6m",
@@ -8272,18 +8746,18 @@
       "Abbattere 6 bombardieri o siluranti"
      ],
      "svolgimento": [
-      "0:00 decollo già avvenuto, salita su rotta data dalla radio",
-      "1:00 intercettazione della prima formazione lontano dalle navi",
-      "3:00 seconda ondata: Judy alti e Jill bassi",
-      "5:00 checkpoint, la radio riassegna il settore",
-      "5:30 gruppo che sfugge al radar e punta le navi",
-      "8:00 ultimo nemico, la flotta è salva"
+      "0:00 già in quota, 7 km a ovest delle navi: la prima formazione gira in tondo per riordinarsi",
+      "0:35 gli Zero con la bomba puntano le navi: si prendono prima della scorta",
+      "1:55 seconda ondata, due gruppi insieme: Judy in alto, Jill a pelo d'acqua. Checkpoint",
+      "2:15 il Tre chiede a chi andare: muso su un gruppo e ordine «MY TARGET», l'altro è del giocatore",
+      "3:45 chi non è stato fermato arriva sulle navi e la contraerea apre il fuoco",
+      "5:00 gli ultimi siluri finiscono la corsa, lo schermo è vuoto"
      ],
-     "punto_di_ripresa": "5:00",
+     "punto_di_ripresa": "1:55",
      "obiettivi_dinamici": [
       {
        "se": "arrivano insieme Judy alti e Jill bassi",
-       "allora": "la radio chiede chi prendi tu: l'altro gruppo lo affidi ai gregari con un ordine"
+       "allora": "il Tre chiede chi prendi tu: l'altro gruppo lo affidi a lui con un ordine"
       },
       {
        "se": "il gruppo affidato ai gregari sfonda",
@@ -8291,10 +8765,10 @@
       },
       {
        "se": "un Judy arriva sulla verticale delle navi",
-       "allora": "diventa bersaglio unico e la contraerea apre il fuoco: va preso prima che entri nel suo raggio"
+       "allora": "la nave spara con tutti i pezzi dritto in su: va preso prima che si butti"
       }
      ],
-     "durata_min": 9,
+     "durata_min": 6,
      "meteo": "mattino, cielo per lo più sereno, vento da est, mare moderato (visibilità da verificare)",
      "nemici": [
       "a6m",
@@ -8729,7 +9203,7 @@
      "titolo_it": "La prima ondata",
      "titolo_en": "FIRST WAVE",
      "data": "1944-06-19",
-     "ora": "08:00 - 10:30 locali circa",
+     "ora": "10:30 locali circa (la prima ondata parte dalle 8:00)",
      "luogo": "Dalla 3a Divisione portaerei (Chitose, Chiyoda, Zuiho) verso la flotta americana",
      "tipo": "scorta",
      "tipo2": "combattimento",
@@ -8745,14 +9219,17 @@
       "Restare vicino al capo nei primi tre minuti"
      ],
      "svolgimento": [
-      "0:00 volo in formazione, il capo corregge gli errori",
-      "1:30 la formazione gira in attesa e si allunga",
-      "3:00 Hellcat dall'alto",
-      "5:00 checkpoint: il capo scompare",
-      "5:30 difendere gli ultimi Jill",
-      "7:30 virata verso casa"
+      "0:00 in formazione dietro al capo, i siluranti più in basso: si gira in tondo per riordinarsi",
+      "0:45 il capo fa provare la manovra: quando scarta, si scarta con lui",
+      "1:20 Hellcat dall'alto, i primi Zero con le bombe cadono",
+      "2:10 il capo scarta due volte. Chi resta indietro ha due caccia addosso",
+      "2:40 il capo si volta verso di loro e manda il giocatore dai siluranti",
+      "2:55 checkpoint: il capo non c'è più, il Tre si mette sull'ala del giocatore",
+      "3:15 difendere i siluranti: basta mettersi in coda agli Hellcat perché si stacchino",
+      "3:50 due Hellcat sul giocatore: scartare da soli, come faceva il capo",
+      "4:55 il capofila vira verso ovest, si torna"
      ],
-     "punto_di_ripresa": "5:00",
+     "punto_di_ripresa": "2:55",
      "obiettivi_dinamici": [
       {
        "se": "il giocatore lascia il gruppo",
@@ -8763,7 +9240,7 @@
        "allora": "l'obiettivo diventa rientrare"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 5,
      "meteo": "mattino, cielo aperto, mare moderato",
      "nemici": [
       "f6f"
@@ -8778,6 +9255,12 @@
        "fatto": "La prima ondata, 69 aerei secondo NHHC, aveva Kate di guida, Zero cacciabombardieri (la maggioranza), 8 Jill e 16 Zero di scorta (le cifre per tipo della fonte sommano a 70).",
        "fonti": [
         "F1"
+       ]
+      },
+      {
+       "fatto": "La formazione girava in tondo a circa 6.000 metri, vista dal radar a un centinaio di miglia; la Essex avvistò per prima, alle 10:35.",
+       "fonti": [
+        "F17"
        ]
       },
       {

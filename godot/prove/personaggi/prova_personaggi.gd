@@ -114,7 +114,7 @@ func prova_battute_complete() -> void:
 		for lingua: String in (scheda["voci"] as Dictionary):
 			var dove: String = "%s %s" % [chiave, lingua]
 			verifica(ResourceLoader.exists("%s/%s/%s.res" % [Battuta.CARTELLA, lingua, chiave]), dove + ": non è cotta")
-			var b: Battuta = Battuta.carica(StringName(chiave), lingua)
+			var b: Battuta = Battuta.carica(StringName(chiave))
 			uguale(b.lingua, lingua, dove + ": lingua")
 			uguale(b.frasi.size(), quante, dove + ": numero di frasi")
 			for f: Dictionary in (scheda["frasi"] as Array):
@@ -139,15 +139,41 @@ func prova_battute_complete() -> void:
 						verifica((nodo as MeshInstance3D).find_blend_shape_by_name(via.get_concatenated_subnames()) >= 0, "%s: la traccia %s non trova la forma" % [dove, via])
 				p.queue_free()
 			_bocca_chiusa(b, dove)
-	verifica(Battuta.carica(&"op3-m1_briefing", "de").lingua == "en", "senza voce tedesca si usa quella inglese")
 
 
-## le voci dicono il testo di adesso, il testo c'è in tutte le lingue, e quello delle missioni è quello della campagna
+## ognuno parla la sua lingua qualunque sia quella del telefono: gli americani inglese, i giapponesi giapponese
+func prova_ognuno_parla_la_sua_lingua() -> void:
+	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	for chiave: String in elenco:
+		var voci: Dictionary = (elenco[chiave] as Dictionary)["voci"]
+		uguale(voci.size(), 1, chiave + ": una battuta si recita in una lingua sola")
+		uguale(Battuta.lingua_di(StringName(chiave)), voci.keys()[0], chiave + ": lingua della voce")
+		if (elenco[chiave] as Dictionary)["chi"] == "pilota-giap":
+			uguale(voci.keys()[0], "ja", chiave + ": il pilota giapponese parla giapponese")
+	var prima: String = Traduzioni.lingua
+	for l: String in LINGUE:
+		Traduzioni.imposta(l)
+		for quale: StringName in [&"op3-m1_briefing", &"op1-g1_briefing", &"op1-g1_radio_nemici"]:
+			var b: Battuta = Battuta.carica(quale)
+			uguale(b.lingua, "ja" if String(quale).begins_with("op1-g1") else "en", "%s con il gioco in «%s»" % [quale, l])
+			for i: int in b.frasi.size():
+				verifica(String(TranslationServer.translate(b.chiave_frase(i))) != String(b.chiave_frase(i)), "%s: manca il sottotitolo %d in «%s»" % [quale, i + 1, l])
+	Traduzioni.imposta(prima)
+	uguale(Battuta.lingua_di(&"non_registrata"), "", "una battuta che manca non ha lingua")
+	# nessuna voce avanzata: un file in un'altra lingua si sentirebbe al posto di quello giusto
+	for cartella: String in ResourceLoader.list_directory(Battuta.CARTELLA):
+		if not cartella.ends_with("/"):
+			continue
+		for nome: String in ResourceLoader.list_directory(Battuta.CARTELLA.path_join(cartella)):
+			var suo: Dictionary = elenco.get(nome.get_basename(), {})
+			verifica((suo.get("voci", {}) as Dictionary).has(cartella.trim_suffix("/")), "%s%s: voce che nessuno dice" % [cartella, nome])
+
+
+## ogni voce dice i suoi sottotitoli, in tutte le lingue. Una missione nuova o riscritta non ferma nessuno: le sue battute senza voce si
+## leggono e basta, e quelle cambiate dicono il testo di prima, sottotitoli compresi. Qui si elencano; le registra strumenti/personaggi/missioni.py.
 func prova_testi_e_voci_uguali() -> void:
-	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary
-	var elenco: Dictionary = file["battute"]
-	var aspettano: Array = file.get("da_registrare", [])
-	var campagna: Dictionary[String, Dictionary] = {}
+	var elenco: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(Battuta.CARTELLA + "/battute.json")) as Dictionary)["battute"]
+	var con_la_voce: Dictionary[String, String] = {}   # chiave della campagna → battuta
 	for chiave: String in elenco:
 		var scheda: Dictionary = elenco[chiave]
 		var frasi: Array = scheda["frasi"]
@@ -156,38 +182,36 @@ func prova_testi_e_voci_uguali() -> void:
 				verifica((f.get(l, "") as String).strip_edges() != "", "%s: manca il testo in «%s»" % [chiave, l])
 		for l: String in (scheda["voci"] as Dictionary):
 			var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://strumenti/personaggi/movimenti/%s/%s.json" % [l, chiave])) as Dictionary
-			uguale(dati["testo"], frasi.map(func(f: Dictionary) -> String: return f[l]), "%s %s: la voce dice un testo vecchio, va rifatta con voci.py" % [chiave, l])
-		if not scheda.has("testo"):
+			uguale(dati["testo"], frasi.map(func(f: Dictionary) -> String: return f[l]), "%s %s: la voce dice un testo vecchio, va rifatta con missioni.py --fai" % [chiave, l])
+		if scheda.has("testo"):
+			con_la_voce[scheda["testo"]] = chiave
+			uguale((scheda["testo"] as String).replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
+	var nel_menu: Array[StringName] = AmbienteMissione.giocabili()
+	var mute: PackedStringArray = []
+	for file: String in ResourceLoader.list_directory("res://dati/campagna/testi"):
+		var missione: String = file.get_basename()
+		var testi: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/testi/" + file)) as Dictionary)["testi"]
+		var senza: int = 0
+		var cambiate: int = 0
+		for chiave: String in testi:
+			if not (".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing")):
+				continue
+			if not con_la_voce.has(chiave):
+				senza += 1
+				continue
+			var scheda: Dictionary = elenco[con_la_voce[chiave]]
+			var suo: Dictionary = testi[chiave]
+			if scheda.has("tipo"):
+				uguale(scheda["chi"], suo.get("voce", ""), chiave + ": chi parla")
+			var scritte: Array = (suo.get("frasi", [suo]) as Array).map(func(f: Dictionary) -> Array: return [f["en"], f["it"]])
+			cambiate += int(scritte != (scheda["frasi"] as Array).map(func(f: Dictionary) -> Array: return [f["en"], f["it"]]))
+		if senza + cambiate == 0:
 			continue
-		var suo: String = scheda["testo"]
-		var missione: String = suo.get_slice(".", 0)
-		if not campagna.has(missione):
-			var via: String = "res://dati/campagna/testi/%s.json" % missione
-			campagna[missione] = (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary)["testi"] if FileAccess.file_exists(via) else {}
-			if campagna[missione].is_empty():
-				nota("testi di %s non ancora nel progetto: non li confronto" % missione)
-		if campagna[missione].is_empty():
-			continue
-		uguale(suo.replace(".", "_"), chiave, "il nome della battuta è la chiave della campagna con _ al posto dei punti")
-		var voce: Dictionary = campagna[missione].get(suo, {})
-		if scheda.has("tipo"):
-			uguale(scheda["chi"], voce.get("voce", ""), suo + ": chi parla")
-		var giuste: Array = voce.get("frasi", [voce])
-		uguale(giuste.size(), frasi.size(), suo + ": numero di frasi")
-		for i: int in mini(giuste.size(), frasi.size()):
-			for l: String in ["en", "it"]:
-				uguale((frasi[i] as Dictionary)[l], (giuste[i] as Dictionary).get(l, ""), "%s %s: la campagna ha cambiato il testo, rilanciare voci.py" % [suo, l])
-	for missione: String in campagna:
-		for chiave: String in campagna[missione]:
-			if ".radio." in chiave or ".debriefing." in chiave or chiave.ends_with(".briefing"):
-				verifica(elenco.has(chiave.replace(".", "_")) or chiave in aspettano, chiave + ": battuta senza voce")
-	for chiave: String in aspettano:
-		verifica(not elenco.has(chiave.replace(".", "_")), chiave + ": la voce c'è, va tolta da «da_registrare»")
-	for f: String in ResourceLoader.list_directory("res://dati/campagna/testi"):
-		if not campagna.has(f.get_basename()):
-			nota("%s: nessuna voce ancora registrata" % f.get_basename())
-	if not aspettano.is_empty():
-		nota("%d battute aspettano la voce (in volo si leggono solo coi sottotitoli)" % aspettano.size())
+		nota("%s: %d battute senza voce, %d con il testo cambiato%s" % [missione, senza, cambiate, "" if StringName(missione) in nel_menu else " (non ancora nel menu)"])
+		if StringName(missione) in nel_menu:
+			mute.append(missione)
+	if not mute.is_empty():
+		nota("NEL MENU SENZA TUTTE LE VOCI: %s" % ", ".join(mute))
 
 
 ## M, B e P chiudono le labbra; nelle pause e alla fine la bocca è chiusa; nessuna forma esce dai limiti
@@ -203,8 +227,9 @@ func _bocca_chiusa(b: Battuta, dove: String) -> void:
 		var q: float = ((c[0] as float) + (c[1] as float)) * 0.5 - 0.045
 		verifica(b.movimenti.blend_shape_track_interpolate(labbra, q) > 0.6 and b.movimenti.blend_shape_track_interpolate(mandibola, q) < 0.12, "%s: a %.2f s le labbra dovevano chiudersi" % [dove, q])
 	# Quante ne servono lo dice il testo: cinque, o tutte se la battuta ha meno di cinque M, B e P («ph» suona F)
-	var suoni: RegEx = RegEx.create_from_string("(?i)(m|b|p(?!h))+")
-	var attese: int = mini(5, suoni.search_all(" ".join(dati["testo"] as Array)).size())
+	# (in giapponese lo dicono i suoni, scritti da voci.py)
+	var chiuse: RegEx = RegEx.create_from_string("(?i)(m|b|p(?!h))+")
+	var attese: int = mini(5, chiuse.search_all(" ".join(dati.get("suoni", dati["testo"]) as Array)).size())
 	verifica(attese > 0 and chiusure >= attese, "%s: %d chiusure di labbra riconosciute, dovevano essere almeno %d" % [dove, chiusure, attese])
 	for t: int in b.movimenti.get_track_count():
 		if b.movimenti.track_get_type(t) != Animation.TYPE_BLEND_SHAPE:
@@ -227,7 +252,7 @@ func prova_parla_fino_in_fondo() -> void:
 	p.finito.connect(func() -> void: fini[0] += 1)
 	Engine.time_scale = FRETTA
 	(p.get_node(^"Voce") as AudioStreamPlayer).pitch_scale = FRETTA
-	p.parla(&"op3-m1_briefing", "it")
+	p.parla(&"op3-m1_briefing")
 	var mandibola: int = _volto(p).find_blend_shape_by_name(&"jawOpen")
 	var massima: float = 0.0
 	var quando: int = Time.get_ticks_msec()
@@ -244,7 +269,7 @@ func prova_parla_fino_in_fondo() -> void:
 ## a velocità vera la bocca sta sulla voce anche dopo che il gioco si è fermato per un terzo di secondo
 func prova_bocca_a_tempo() -> void:
 	var p: Personaggio = _personaggio(&"pilota-usa", "mobile")
-	p.parla(&"op3-m1_briefing", "en")
+	p.parla(&"op3-m1_briefing")
 	var scarti: Array[float] = []
 	var quando: int = Time.get_ticks_msec()
 	var fermato: bool = false
@@ -268,7 +293,7 @@ func prova_interrompere() -> void:
 	radice.add_child(palco)
 	var fini: Array[int] = [0]
 	palco.finito.connect(func() -> void: fini[0] += 1)
-	palco.presenta(&"op3-m1_briefing", "en")
+	palco.presenta(&"op3-m1_briefing")
 	await fotogrammi(20)
 	verifica(palco.personaggio.sta_parlando(), "sta parlando")
 	palco.salta()
@@ -278,7 +303,7 @@ func prova_interrompere() -> void:
 	for i: int in _volto(palco.personaggio).get_blend_shape_count():
 		if i != _volto(palco.personaggio).find_blend_shape_by_name(&"eyeBlink"):
 			vicino(_volto(palco.personaggio).get_blend_shape_value(i), 0.0, 0.001, "dopo il salto il volto torna a riposo")
-	palco.presenta(&"op3-m1_briefing", "it")
+	palco.presenta(&"op3-m1_briefing")
 	await fotogrammi(3)
 	verifica(palco.personaggio.sta_parlando(), "si può ricominciare")
 
@@ -291,9 +316,9 @@ func prova_voce_senza_volto() -> void:
 	var fini: Array[int] = [0]
 	palco.frase.connect(func(chiave: StringName) -> void: sentite.append(chiave))
 	palco.finito.connect(func() -> void: fini[0] += 1)
-	palco.presenta(&"op3-m1_briefing", "en")
+	palco.presenta(&"op3-m1_briefing")
 	await fotogrammi(3)
-	palco.presenta(&"op3-m2_debriefing_vittoria", "en")
+	palco.presenta(&"op3-m2_debriefing_vittoria")
 	uguale(fini[0], 1, "la battuta di prima è chiusa")
 	verifica(palco.personaggio == null, "il mitragliere non ha un volto: sul palco non c'è nessuno")
 	sentite.clear()
@@ -311,11 +336,11 @@ func prova_voce_senza_volto() -> void:
 		await fotogrammi(3)
 	uguale(fini[0], 2, "la voce finita chiude la battuta")
 	uguale(sentite.size(), 4, "tutte le frasi, una volta sola")
-	palco.presenta(&"op3-m2_debriefing_sconfitta", "it")
+	palco.presenta(&"op3-m2_debriefing_sconfitta")
 	palco.salta()
 	palco.salta()
 	uguale(fini[0], 3, "saltare chiude una volta sola")
-	palco.presenta(&"op3-m1_briefing", "it")
+	palco.presenta(&"op3-m1_briefing")
 	verifica(palco.personaggio != null and palco.personaggio.sta_parlando(), "dopo la voce torna il volto")
 
 

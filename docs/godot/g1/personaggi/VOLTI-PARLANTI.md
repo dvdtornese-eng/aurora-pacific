@@ -1,7 +1,7 @@
 # Personaggi che parlano (bozza per G1, 22/12/2026)
 
 Risposta breve: sì, in Godot i personaggi muovono la bocca a tempo con la voce, senza MetaHuman e senza comprare nulla. È provato con i due piloti
-di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in inglese e in italiano. Non è ancora stato visto su un iPhone vero.
+di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in inglese. Non è ancora stato visto su un iPhone vero.
 
 ## 1. Da dove si partiva
 
@@ -67,15 +67,15 @@ misurato** `[DA VERIFICARE in G2, con Xcode]`.
 | Francese | nessuna maschile | |
 | Tedesco | nessuna | |
 
-**Proposta:** voce inglese per gli americani, giapponese per i giapponesi, sottotitoli nelle sette lingue. È anche più credibile per il 1942. L'italiano resta pronto
-per confronto. Una voce umana registrata si può mettere al posto di quella sintetica in ogni momento senza rifare il volto.
+**Scelta di Davide (22/12):** voce inglese per gli americani, giapponese per i giapponesi, sottotitoli nelle sette lingue. Le 18 voci italiane di prova sono state tolte.
+La voce giapponese è la sola maschile di Kokoro e nasce da pochi minuti di registrazione: è la più debole e va ascoltata da chi conosce la lingua. Una voce umana registrata si può mettere al posto di quella sintetica in ogni momento senza rifare il volto.
 
 ## 6. Licenze
 
 | Che cosa | Licenza | Va bene in un repository pubblico |
 |---|---|---|
 | Piloti di Meshy | di Davide (piano a pagamento) | sì |
-| Kokoro-82M, modello e voci | Apache 2.0 | sì |
+| Kokoro-82M, modello e voci | Apache 2.0; jm_kumo chiede di citare Koniwa e TNC (CC BY 3.0) | sì |
 | kokoro-onnx, Rhubarb | MIT; non entrano nel gioco | sì |
 | espeak-ng (pronuncia) | GPL-3; usato solo in lavorazione, non distribuito | sì |
 
@@ -119,15 +119,24 @@ il mitragliere am_adam, la stessa voce di «Dieci e ventidue». Il Due e il mitr
 Il mitragliere non grida mai; il Due, quando prende il comando, si abbassa; il Tre grida per il capo colpito e alla fine parla piano. I debriefing li dice il Due,
 che non ha un volto: si sente la voce sul fondale. Il riconoscimento capisce 8 parole su 10; «Roi» non è nel suo vocabolario e conta sempre come errore.
 
-**Lexington, Honolulu e Luzon (provvisorie, solo in inglese).** `op1-m4_…` (54 battute): capo am_michael, il Tre am_fenrir, la riserva am_echo, il controllo del
+**Lexington, Honolulu e Luzon (provvisorie).** `op1-m4_…` (54 battute): capo am_michael, il Tre am_fenrir, la riserva am_echo, il controllo del
 Lexington am_onyx. `op1-s1_…` (61): capo am_michael, mitragliere am_adam, il pilota sperduto am_fenrir, la coppia dell'esercito am_eric. `op1-g1_…` (49), la scorta
-giapponese sopra Luzon: il volto è `pilota-giap` con am_onyx, il pilota che parla fra sé è am_puck a mezza voce. Il riconoscimento capisce circa 8 parole su 10; le
-più deboli sono quelle di Luzon dette piano. Sono in `"provvisorie"` finché Davide non le ascolta; l'italiano aspetta la sua scelta sulla lingua delle voci.
+giapponese sopra Luzon, è tutta in giapponese con jm_kumo: il capo (`pilota-giap`) più grave, il pilota che parla fra sé a mezza voce. Il riconoscimento capisce
+circa 8 parole inglesi su 10; del giapponese sono controllate la lettura dei segni e il passo (6 sillabe al secondo). Sono in `"provvisorie"` finché Davide non le ascolta.
+
+**Enterprise, Shoho, Lady Lex, Yorktown e Marianne (provvisorie).** Briefing e radio di `op1-s2`, più i debriefing di `op2-m3`, `op2-m4`, `op3-m4` e `op8-m2`: 228
+battute registrate con `missioni.py`, tutte in inglese. Il capo è sempre am_michael. Le navi giovani e svelte sono am_echo (Enterprise a febbraio, Lexington, Pensacola), quelle
+asciutte am_onyx (McCall, Yorktown, Enterprise nel 1944). Il mitragliere del Dauntless è am_adam, lo stesso di «Dieci e ventidue»; il capo dei siluranti am_onyx. Nelle
+Marianne il Due è am_fenrir e il Tre, che dice i debriefing senza volto, am_eric. `op1-s2` non ha i debriefing nei testi della campagna.
+
+**Il tetto della Kaga, Enterprise ad agosto, Saipan (provvisorie).** `op3-g2` (34 battute, senza debriefing) è tutta in giapponese: una voce sola, jm_kumo, con quattro toni
+(il capo 0,92, chi vola 1, il Tre 1,1, lo sconosciuto 1,04); chi vola pensa a mezza voce e rallenta fino alla fine. `op4-m1` (37): controllo am_onyx, il Tre am_fenrir, gli altri
+piloti che occupano la frequenza am_puck. `op8-m1` (33): le stesse persone della battaglia delle Marianne, il Tre am_eric e il Quattro, che poi sarà l'ala, am_fenrir.
 
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
 i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
-**Debriefing.** `op3-m1_debriefing_vittoria` e `op3-m1_debriefing_sconfitta`, in inglese e italiano: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
+**Debriefing.** `op3-m1_debriefing_vittoria` e `op3-m1_debriefing_sconfitta`: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
 `op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_debriefing_vittoria")`.
 
 **Pilota in cabina.** `PilotaInCabina` (`personaggi/pilota_in_cabina.gd`), americano per Wildcat e Buffalo, giapponese per lo Zero: i piloti seduti del gioco
@@ -147,8 +156,9 @@ lo schiaccia di 4 cm contro lo schienale, spingendo va in avanti a tirare le cin
 **Paracadute.** `Paracadutista` (`personaggi/paracadutista.gd`): dall'evento `PARACADUTE` cade un secondo e mezzo annaspando, la calotta si apre in 1,7 s (strappo di
 6 g), poi scende a 6,5 m/s portato dal vento e oscilla come un pendolo, fino a 13 gradi. Americano e giapponese, dai piloti interi di Meshy: 4.500 triangoli e 11 ossa da
 vicino, 292 e niente ossa da lontano. `PersonaggiInScena` (`personaggi/personaggi.tscn`) è il pezzo di `ScenaVolo` che li fa nascere, sei al massimo, col tempo della
-partita, entro 4 km da chi guarda; quando sono troppi sparisce il più lontano. **Manca il modello della calotta** (`personaggi/paracadute/calotta.glb`, misure in `strumenti/personaggi/LEGGIMI.md`): finché non c'è non si lancia nessuno, perché
-un uomo appeso al niente sarebbe peggio. Le prove usano una calotta vuota.
+partita, entro 4 km da chi guarda; quando sono troppi sparisce il più lontano. La calotta è un modello
+gratuito della community di Meshy (CC0): da 2,26 milioni di triangoli a 5.600, seta bianca, 20 funi. Le funi non sono mai più strette di un punto dello schermo:
+da lontano diventano trasparenti invece che tratteggiate, e oltre 250 m non si disegnano.
 
 ## 8. Che cosa è provato e che cosa no
 
@@ -163,7 +173,7 @@ Non provato o provvisorio:
 - **Traduzioni** in spagnolo, francese, tedesco, giapponese e portoghese: non riviste da chi parla la lingua.
 - **Pilota nella cabina vera**: visto solo nell'F6F Hellcat, in foto col processore grafico simulato. «occhi» spostato in avanti di 22 cm (z 0,70): prima la testa entrava di 9 cm nel
   poggiatesta. `prova_testa_sotto_il_vetro` lo controlla su ogni aereo di `mezzi/aerei/`, in sette posizioni della testa. Lo Zero A6M2 ha il tettuccio opaco e nessun abitacolo; il Wildcat non c'è ancora.
-- **Paracadute**: mai visto con una calotta vera, né nella partita. Chi tocca l'acqua sparisce con uno spruzzo: il naufrago non c'è.
+- **Paracadute**: mai visto su un iPhone vero. Chi tocca l'acqua sparisce con uno spruzzo: il naufrago non c'è.
 - **Mani**: chiuse a pugno, senza una cloche in mezzo; le dita non si muovono.
 - **Denti e lingua** non vengono da Meshy: sono due archi lisci e le pareti della bocca aggiunti in Blender dallo script, con i denti dipinti. La lingua non si muove da sola: scende con la
   mandibola. Reggono il primo piano del briefing; per un'inquadratura più stretta serve un modello (punto 2 sotto).

@@ -14,9 +14,21 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op2-m3 «La Shoho» | SBD Dauntless | 6 minuti | [op2-m3.md](giocabili/op2-m3.md) |
+| op2-m4 «Difendete la Lady Lex» | SBD Dauntless | 5.5 minuti | [op2-m4.md](giocabili/op2-m4.md) |
+| op3-g2 «Il cielo lasciato scoperto» | A6M Zero | 6 minuti | [op3-g2.md](giocabili/op3-g2.md) |
 | op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
 | op3-m3 «Dieci e ventidue» | SBD Dauntless | 5 minuti | [op3-m3.md](giocabili/op3-m3.md) |
+| op3-m4 «Difendere la Yorktown» | F4F Wildcat | 6 minuti | [op3-m4.md](giocabili/op3-m4.md) |
+| op3-s1 «La quarta portaerei» | SBD Dauntless | 4.5 minuti | [op3-s1.md](giocabili/op3-s1.md) |
+| op4-m1 «Picchiata sulla Enterprise» | F4F Wildcat | 4.5 minuti | [op4-m1.md](giocabili/op4-m1.md) |
+| op4-s2 «Occhi sulla Slot» | SBD Dauntless | 6 minuti | [op4-s2.md](giocabili/op4-s2.md) |
+| op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
+| op7-m4 «Grandine su Truk» | F6F Hellcat | 5.5 minuti | [op7-m4.md](giocabili/op7-m4.md) |
+| op8-g1 «La prima ondata» | A6M Zero | 5 minuti | [op8-g1.md](giocabili/op8-g1.md) |
+| op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
+| op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 
 <!-- fine:giocabili -->
 
@@ -45,7 +57,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Campo | Significato |
 |---|---|
-| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
+| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12). Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
@@ -60,7 +72,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `ripiego_modelli` | modello da usare finché quello giusto non c'è (`f4f` diventa `f6f`); vale per aerei e navi. Deve puntare a un modello che esiste in `godot/mezzi/`, se no il controllo si ferma; se non c'è niente di somigliante non si mette, e la missione resta fuori dal menu |
 | `punti` | luoghi con un nome. `partenza` c'è sempre, senza scriverlo: è dove il giocatore ha cominciato |
 | `giocatore`, `gruppi` | chi vola: `tipo`, `parte`, `ruolo`, `quanti`, `formazione` (i nomi di `Formazione.crea`), `esperienza` (i nomi di `ProfiliIA`), partenza (`pos` e `rotta`, oppure `accanto` a un altro), `velocita`, `carico`, `compito`. Con `in_attesa`: vero entra solo con l'azione `entra`. I caccia dalla parte del giocatore ascoltano i suoi ordini (`COVER`, `ATTACK`, `FORM UP`, `MY TARGET`, `BREAK`, `GO HOME`); chi fa strada o recita una scena ha `obbedisce`: falso, e il controllo lo pretende per chi segue una rotta, pattuglia, scappa o cade per la storia |
-| `navi` | chi naviga: `id`, `tipo`, `classe`, `parte`, `pos` (y zero), `rotta`, `nodi`, `compito` `naviga`, e se serve `resiste`: quante bombe regge prima di affondare (senza, non affonda). Se i colpi che la fanno cadere arrivano nello stesso passo, `NAVE_AFFONDA` dice `esplosa`. Il loro `id` vale ovunque i campi dicono «gruppo», «luogo» o «bersaglio» |
+| `navi` | chi naviga: `id`, `tipo`, `classe`, `parte`, `pos` (y zero), `rotta`, `nodi`, `compito` `naviga`, e se serve `resiste`: quante bombe regge prima di affondare (senza, non affonda). Se i colpi che la fanno cadere arrivano nello stesso passo, `NAVE_AFFONDA` dice `esplosa`. Un idrovolante che naviga sul galleggiante è una nave di classe `idrovolante`, e un innesco può dare a una nave un `naviga` con una `rotta` nuova: ci arriva con il suo timone (dal formato 6). Il loro `id` vale ovunque i campi dicono «gruppo», «luogo» o «bersaglio» |
 | `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. Chi può essere mitragliato dice anche `raffiche_per_cadere`: quante passate a segno regge. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
 | `contraerea` | batterie: ferme finché un innesco non le accende. Hanno `pos` se stanno a terra, `nave` se stanno a bordo: allora si muovono con lei e tacciono se affonda. Con `spara_a_tutti`: vero mirano a chiunque voli nella loro portata, compreso il giocatore: è la contraerea nel panico |
 | `obiettivi` | `quando` compare (se manca, subito), `riesce`, `fallisce`: tre condizioni. Uno solo è `principale` |
@@ -110,7 +122,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `evento` | `evento` evento, `chi?` gruppo, `da?` gruppo, `nome?` testo, `almeno` numero | quell'Evento del nucleo è successo almeno tante volte dall'inizio: «chi» è a chi è successo (nello SGANCIO chi sgancia), «da» chi l'ha causato. Copre sganci, siluri a segno, bombe sprecate, spari su amici | op3-m2 |
 | `ali` | `chi` gruppo, `volte` numero, `entro_s` numero | ha battuto le ali almeno tante volte negli ultimi «entro_s» secondi. Un colpo d'ala è un'inclinazione oltre 38 gradi da una parte; si contano di fila, una parte e poi l'altra, a meno di 1,8 secondi l'uno dall'altro: chi vira resta piegato e non sta salutando | op1-g1 |
 | `a_terra` | `chi` gruppo, `dove` luogo | è fermo a terra entro 500 metri da quel punto della pista, o dal centro di quel ponte. Mai nelle missioni d'aria | op1-s1 |
-| `ordine` | `chi?` gruppi, `quale?` COVER, ATTACK, FORM UP, MY TARGET, BREAK o GO HOME, `contro?` gruppi | sta eseguendo un ordine del giocatore: «chi» quali gregari (se manca, uno qualunque), «quale» che ordine, «contro» il gruppo che stanno attaccando. Finisce quando la missione gli dà un altro compito o il bersaglio non c'è più. Per «entro quanti secondi» si mette insieme a `dopo`; quante volte l'ha dato, che qualcuno lo senta o no, lo conta `evento` con `ORDINE` | op8-m2 |
+| `sentiero` | `chi` gruppo, `nave` portaerei, `errore` alto o basso o destra o sinistra o lento o veloce o buono, `da_m` numero, `a_m` numero, `secondi` numero | sta arrivando sul ponte di quella nave, gli mancano fra «da_m» e «a_m» metri alla poppa, e da tanti secondi di fila ha quell'errore: è la voce dell'ufficiale di segnalazione. Un errore solo alla volta, il più grave; «destra» e «sinistra» sono da che parte sta l'aereo. A ruote su non è mai vera | op4-m3 |
+| `ordine` | `chi?` gruppi, `quale?` COVER o ATTACK o FORM UP o MY TARGET o BREAK o GO HOME, `contro?` gruppi | sta eseguendo un ordine del giocatore: «chi» quali gregari (se manca, uno qualunque), «quale» che ordine, «contro» il gruppo che stanno attaccando. Finisce quando la missione gli dà un altro compito o il bersaglio non c'è più | op8-m2 |
 
 <!-- fine:condizioni -->
 
@@ -133,7 +146,10 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `proteggi` | `gruppo` gruppo, `secondi` numero, `salute_minima` numero | per quel tempo i colpi non lo portano sotto quella salute: tiene viva una scena, non rende invincibile il giocatore | G2 |
 | `abbatti` | `gruppo` gruppo, `paracadute` si_no, `quanti?` numero | l'aereo prende fuoco e cade, come se l'avesse colpito chi gli sta in coda; con il paracadute se richiesto. Senza «quanti» cade tutto il gruppo; con «quanti» cadono gli ultimi della formazione. Non si usa sul giocatore | G2 |
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
+| `carica` | `gruppo` aerei, `carico` carico | appende di nuovo un carico (uno di quelli di «carico» dei gruppi) a chi è vivo e in scena, giocatore compreso: quello rimasto va via. Serve alle seconde uscite: si torna, «a_terra» è vera, si riparte con altre armi. Un gruppo del computer ha bisogno anche di un compito nuovo | op4-m4 |
+| `nodi` | `nave` nave, `nodi` numero | la nave passa piano a quella velocità; 0 = si ferma e resta lì, in fiamme se era stata colpita. Una nave che affonda non ascolta più | op4-m4 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
+| `ponte` | `nave` portaerei, `stato` aperto o chiuso | chiude o riapre un ponte di volo agli appontaggi. Chiuso = nessun cavo ferma nessuno: chi tocca deve ridare motore e andare altrove. Chi è già sul ponte può partire | op4-m3 |
 | `strumenti` | `spegni?` strumenti, `accendi?` strumenti | spegne o riaccende gli strumenti del giocatore, in cabina e sull'HUD. Non cambia come vola | op3-m2 |
 
 <!-- fine:azioni -->
@@ -154,7 +170,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `rientra` | `verso` luogo | quando è fuori vista e viene tolto; non attacca più | G2 |
 | `silura` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Scende a pelo d'acqua prima di separarsi | op3-m2 |
 | `guida` | `chi` gruppo, `punti` rotta, `davanti_m` numero | mai: fa strada lungo i punti, sempre davanti a chi lo segue; se quello resta indietro rallenta e gira, senza mai lasciarlo | op3-m2 |
-| `naviga` | `schiva_m` numero | mai. Solo per le navi: tiene rotta e nodi; se un silurante, un picchiatore o un siluro nemico arriva sotto quella distanza vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta. 0 = non schiva | op3-m2 |
+| `naviga` | `schiva_m` numero, `rotta?` numero | mai. Solo per le navi: tiene rotta e nodi (con «rotta» ne prende una nuova, e ci arriva con il suo timone: dal formato 6); se un silurante, un picchiatore o un siluro nemico arriva sotto quella distanza vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta. 0 = non schiva | op3-m2 |
 | `mitraglia` | `bersagli` bersagli, `rotta` numero, `giro` destra o sinistra, `quota_m` numero, `ogni_s` numero | mai. In fila indiana, uno per volta: una raffica sul primo bersaglio ancora in piedi, volando su quella rotta a quella quota sul terreno, poi il giro del campo sempre dalla stessa parte e si ricomincia; «ogni_s» è quanto ci mette un aereo a fare il giro. Non attacca gli aerei: chi viene inseguito stringe la virata, sempre dalla parte del giro | op1-m1 |
 | `pattuglia` | `centro` luogo, `raggio_m` numero, `ingaggia_m` numero | mai: gira in tondo e attacca chi entra in quella distanza | op3-m2 |
 
@@ -173,7 +189,7 @@ Sta in `filmati/<id>.json`, nel formato di `regia/filmato.gd`: inquadrature sull
 
 I soggetti sono quelli di `Partita.cerca`, contati nell'ordine in cui la missione li mette in volo: `gregario_1` è il primo aereo amico, `nemico_1` il primo nemico, `nave_1` la prima di `navi`. Il controllo calcola se il soggetto sta nel quadro, su tre forme di schermo, tenendo conto di dove saranno arrivati in quel secondo aerei e navi. **Nessuno l'ha ancora vista girare**: si rifinisce guardandola, quando ci sono modelli e `Battaglia`.
 
-La corsa sulla pista non c'è: gli aerei cominciano già in volo. `op1-m1` comincia nel punto più vicino possibile, con le ruote appena staccate dall'erba, a 48 m/s: la missione è prendere velocità prima di combattere. Le camere stanno sopra il terreno, e il controllo lo verifica con `suolo_m`.
+La corsa sulla pista non c'è (dal ponte di una portaerei sì: capitolo 12): gli aerei cominciano già in volo. `op1-m1` comincia nel punto più vicino possibile, con le ruote appena staccate dall'erba, a 48 m/s: la missione è prendere velocità prima di combattere. Le camere stanno sopra il terreno, e il controllo lo verifica con `suolo_m`.
 
 ## 9. Strumenti rotti
 
@@ -192,15 +208,70 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 
 ## 11. Aggiungere una missione
 
-1. Parti dalla missione giocabile più simile: `op3-m1` per il combattimento aereo, `op3-m2` per navi, siluri e strumenti rotti, `op3-m3` per bombe in picchiata, `op1-m1` per la partenza da terra, i nemici che mitragliano e la contraerea amica, `op1-m2` per le navi mitragliate e per un compagno ferito da portare a casa, `op1-m3` per le bombe su bersagli a terra scelti dal giocatore e per il mitragliere che colpisce solo se si vola dritto, `op1-m4` per i bombardieri in quota contro una flotta amica, per chi insegue e deve tornare indietro e per il cannone di coda, `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento, `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento, `op1-g1` per la scorta, per una missione senza radio (solo pensieri e gesti: battere le ali, i compagni che rispondono) e per un inseguitore messo dietro a un compagno. Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
+1. Parti dalla missione giocabile più simile (una riga per missione: aggiungi la tua in fondo alla sua operazione). Servono quattro file con il nuovo id: `missioni/`, `testi/` e `filmati/` `<id>.json`, e `copioni/<id>.mjs`; i testi di titolo, briefing, obiettivo e debriefing devono essere quelli di `campagna.json`.
+   - `op1-g1` per la scorta, per una missione senza radio (solo pensieri e gesti: battere le ali, i compagni che rispondono) e per un inseguitore messo dietro a un compagno
+   - `op1-m1` per la partenza da terra, i nemici che mitragliano e la contraerea amica
+   - `op1-m2` per le navi mitragliate e per un compagno ferito da portare a casa
+   - `op1-m3` per le bombe su bersagli a terra scelti dal giocatore e per il mitragliere che colpisce solo se si vola dritto
+   - `op1-m4` per i bombardieri in quota contro una flotta amica, per chi insegue e deve tornare indietro e per il cannone di coda
+   - `op1-s1` per la ricognizione, il volo radente e il carrello come segno di riconoscimento
+   - `op1-s2` per ciò che si indica volandoci sopra senza sparare, per il falso allarme e per due pericoli nello stesso momento
+   - `op2-m3` per la picchiata su una nave che vira, anticipandola, e per i siluranti amici da difendere con le bombe ormai finite
+   - `op2-m4` per aspettare i siluranti dove devono rallentare invece di inseguirli, e per una nave che si salva solo se il giocatore copre il suo lato
+   - `op3-m1` per il combattimento aereo
+   - `op3-m2` per navi, siluri e strumenti rotti
+   - `op3-m3` per bombe in picchiata
+   - `op3-m4` per una portaerei da difendere: bombardieri in picchiata, poi siluranti da due lati
+   - `op3-g2` per una difesa senza guida, dove sono le nuvole nere dei cannoni amici a dire da che parte arriva il nemico, e per un finale che non si può evitare
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
 5. **Nel motore vero.** Il copione del pilota di prova sta in `godot/prove/campagna/piloti/<id>.json` (come si scrive: in testa a `prove/nucleo/pilota_missione.gd`; senza file gioca chi attacca ciò che trova). `godot/strumenti/campagna/semi.sh <id>` la gioca su otto semi: **è pronta quando a bravura 0,5 si vince almeno 6 volte su 8 e volando dritto e basta mai.** Per vedere che cosa succede: `racconta.tscn -- --missione=<id> --bravura=0.5 --seme=1`. Chi resta fuori dall'area più di un minuto ha abbandonato: punti, partenze e ritorno stanno dentro il raggio.
 6. **La prova che resta.** Un metodo per missione in `godot/prove/campagna/prova_op<N>.gd`, che estende `res://prove/nucleo/base_giocate.gd`: `_si_vince_e_si_perde(&"<id>")`, più ciò che conta in quella missione. Ogni operazione ha il suo file, così due persone non si pestano i piedi.
-7. **Che cosa le manca per entrare nel menu** lo stampa `prova_ambiente` (mappa, aerei, navi, bersagli senza modello); un mezzo che somiglia a uno che manca si mette in `ripiego_modelli`. Le voci si registrano dopo: una missione senza nessuna voce non fa fallire le prove, una con le voci a metà sì. Chi parla alla radio deve avere un nome in `audio/suoni.json` (`nomi`, o `missioni` se lì si chiama in un altro modo).
+7. **Che cosa le manca per entrare nel menu** lo stampa `prova_ambiente` (mappa, aerei, navi, bersagli senza modello); un mezzo che somiglia a uno che manca si mette in `ripiego_modelli`. Le voci si registrano dopo: una missione senza nessuna voce non fa fallire le prove, una con le voci a metà sì. Chi parla alla radio deve avere un nome per i sottotitoli: se non è uno di quelli di sempre (`radio.nomi` in `audio/suoni.json`) o lì si chiama in un altro modo, si scrive nei testi della missione, fra le `voci`: `"nome": { en, it, es, fr, de, ja, pt }`. Una battuta che chi sta a bordo dice alla radio e non all'interfono ha `"via_radio": true`. Così una missione nuova non tocca nessun file in comune con le altre.
 
-## 12. Aperto
+**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`. Il Mk 13 americano è più lento del Tipo 91 (17 metri al secondo contro 21,6): la nave deve cominciare a virare prima, `schiva_m` 1.600, se no il secondo gruppo la trova ancora di prua e non la prende nessuno.
+
+**Mitraglieri.** Chi sta fermo in coda a un bombardiere o a un silurante viene preso, e uno Zero regge pochissimo. Conta l'`esperienza` del gruppo (`novellino` sbaglia il doppio di `asso`) e quanto in fretta si attraversa. Se la missione mette il giocatore contro mitraglieri veri, glielo dice la radio e il copione del pilota di prova usa `fianco`; dietro ad aerei lenti e rasenti al mare il pilota di prova riesce solo con `caccia`.
+
+**Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
+
+**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`.
+
+## 12. Portaerei
+
+Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suolo che si muove con lei: ci si sta fermi, si corre, si frena, ci si stacca, ci si posa. Una pista della mappa funziona allo stesso modo, ma senza cavi. Lo provano `prove/nucleo/prova_ponte.gd` e il suo pilota finto.
+
+**Partire.** Il giocatore o un gruppo cominciano sul ponte con `"sul_ponte": { "nave": "hornet", "posto": 0 }` al posto di `pos` e `rotta`:
+
+```json
+"giocatore": { "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bomba_1000", "sul_ponte": { "nave": "hornet", "posto": 0 } }
+{ "id": "rossi", "tipo": "sbd", "quanti": 5, "velocita": 75, "sul_ponte": { "nave": "hornet", "posto": 1 }, "compito": { … } }
+```
+
+- I posti sono sette, da 0 (il primo a partire) a 6 (a poppa), 14 metri l'uno dall'altro; un gruppo occupa quello scritto e i successivi. Il controllo rifiuta due aerei nello stesso posto.
+- Davanti al posto 0 ci sono 145 metri. A pieno carico, con la nave a 25 nodi, un F4F ne usa circa 100, SBD e TBF tra 134 e 139: **la nave deve correre**. Ferma, un TBF dal posto 0 finisce in mare.
+- I gruppi del computer partono uno alla volta, circa uno ogni 10 secondi, poi vanno dritti e piano sulla rotta della nave finché sono in formazione: cinque SBD dietro al giocatore sono riuniti dopo un minuto e tre quarti. Solo allora cominciano il loro `compito`; una seconda azione `compito` nel frattempo vale da quel momento. Il giocatore parte quando vuole, ma chi sta dietro aspetta lui.
+- `velocita` è quella di crociera dopo la riunione. Per il giocatore non serve.
+- Chi esce dalla prua troppo piano scende verso l'acqua: o prende velocità in tempo, o ci finisce dentro.
+
+**Tornare.** Il gancio scende insieme al carrello: nessun comando nuovo. Si scende a 3,5 gradi dietro la poppa, col `freno`, e si tocca senza richiamare. Gli eventi, che la condizione `evento` conta (`chi` l'aereo, `da` la nave):
+
+| Evento | `nome` | `forza` |
+|---|---|---|
+| `DECOLLO` | `ponte` o `pista` | velocità nell'aria, m/s |
+| `TOCCO` | `ponte` o `pista`: le ruote hanno toccato | velocità di discesa, m/s |
+| `TOCCO` | `mancato`: nessun cavo preso, si ridà motore e si rifà il giro | 0 |
+| `AGGANCIO` | `ponte` | numero del cavo, 1 = il primo da poppa |
+
+- «Appontato» è `a_terra` con `dove` la nave, oppure `evento` `AGGANCIO` con `da` la nave. «Al primo tentativo» è `non` `evento` `TOCCO` `mancato` almeno 1.
+- L'azione `ponte` chiude una nave: nessun cavo ferma nessuno. Chi è già a bordo può ancora partire.
+- La condizione `sentiero` è la voce dell'ufficiale di segnalazione, una per errore. Soglie: alto 12 m, basso 8 m, di lato 14 m, lento 10% sotto la velocità col freno, veloce 20% sopra (la velocità conta solo sotto i 900 m); `buono` è entro 5 m dalla linea senza altri errori. Fra buono e troppo non è vero niente. Esempio: `{ "tipo": "sentiero", "chi": "giocatore", "nave": "enterprise", "errore": "alto", "da_m": 1200, "a_m": 200, "secondi": 1.5 }`.
+- Oltre 6 m/s di discesa il tocco rovina le ali, oltre 10 è uno schianto; anche di traverso (oltre 37 gradi), con un'ala giù di 20 gradi, con le ruote su o contro la poppa.
+
+**Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. Niente catapulta: i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco non sa ancora che cos'è un appontaggio: per la prima missione che lo usa vanno aggiunti `sentiero` e `a_terra` al suo valutatore.
+
+## 13. Aperto
 
 - **Bersagli a terra**: posizioni verosimili ma non storiche. Vanno controllati sulla mappa di Midway quando c'è, perché cadano sulla terra. [DA VERIFICARE]
 - **Fusi orari**: a Wake nel dicembre 1941 l'orologio stava forse a +11, con il sole sorto da poco alle 7; per la Kaga il luogo è approssimato. [DA VERIFICARE]

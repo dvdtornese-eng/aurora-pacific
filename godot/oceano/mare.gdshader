@@ -21,6 +21,8 @@ uniform bool tre_cascate = true;
 uniform bool caustiche_accese = true;
 uniform bool schiuma_accesa = true;
 uniform bool leggero = false;         // telefono: meno letture di texture per pixel
+// profondità a 24 bit (vedi Oceano.arretramento): di quanti passi il mare si tira indietro lungo lo sguardo. 0 = a 32 bit
+uniform float passi_profondita = 0.0;
 // metri dal ciglio della barriera (R × 510) e verso il largo (G, B): la calcola barriera.gd dal fondale
 uniform sampler2D barriera_mappa : hint_default_white, repeat_disable, filter_linear;
 
@@ -33,6 +35,13 @@ const vec3 CORALLO = vec3(0.165, 0.150, 0.085);
 const vec3 ACQUA_RIVA = vec3(0.300, 0.660, 0.560);      // acquamarina chiara sulla sabbia bianca, fino a 3-4 m
 const vec3 TURCHESE = vec3(0.028, 0.386, 0.352);        // #2FA7A0, da 6 a 10 m
 const vec3 ACQUA_FONDA = vec3(0.010, 0.170, 0.270);     // canali e buche
+const vec3 ACQUA_PORTO = vec3(0.012, 0.085, 0.082);    // l'acqua ferma e torbida dei porti
+// fra questi due valori dell'apertura (vedi cuoci/rumore.py) la riva passa da porto a mare aperto
+const float APERTA_DA = 0.28;
+const float APERTA_A = 0.42;
+// sotto questi l'acqua è quella di un porto (il cuocitore vi scrive 0; le lagune strette stanno sopra 0,15)
+const float PORTO_DA = 0.03;
+const float PORTO_A = 0.15;
 const vec3 BLU_PASSO = vec3(0.0033, 0.027, 0.069);      // #0B2E4A
 const vec3 BLU_LARGO = vec3(0.0042, 0.030, 0.068);
 const vec3 BLU_TEMPESTA = vec3(0.010, 0.036, 0.042);
@@ -104,6 +113,16 @@ void vertex() {
 			float giu = piega.x - (piega.x - atan(quota, piano)) * piega.y;
 			VERTEX = CAMERA_POSITION_WORLD + vec3(da.x / piano * cos(giu), -sin(giu), da.z / piano * cos(giu)) * length(da);
 		}
+	}
+	// Con la profondità a 24 bit, da quota il mare e la terra bassa cadono nello stesso gradino e le isole vengono a
+	// righe. Il mare arretra lungo lo sguardo (sullo schermo non si muove di un punto) di un margine che cresce col
+	// quadrato della distanza; la terra sott'acqua lontana si scarta nel suo shader, così non ci guarda attraverso
+	if (passi_profondita > 0.0) {
+		vec4 vicino_cam = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, 1.0, 1.0);
+		vec3 lungo = VERTEX - CAMERA_POSITION_WORLD;
+		float z = length(lungo);
+		float dietro = min(passi_profondita * z * z / (max(-vicino_cam.z / vicino_cam.w, 0.05) * 16777216.0), z * 0.02);
+		VERTEX += lungo * (dietro / z);
 	}
 }
 
@@ -222,7 +241,11 @@ void fragment() {
 	vec4 s0 = leggi_pendenze(pend0, p0 / onde_lato.x, dpx / onde_lato.x, dpy / onde_lato.x, onde_periodo.x, smax_calmo.x, smax_agitato.x, onde_lato.x / 128.0, impronta);
 	vec4 s1 = leggi_pendenze(pend1, p1 / onde_lato.y, dpx / onde_lato.y, dpy / onde_lato.y, onde_periodo.y, smax_calmo.y, smax_agitato.y, onde_lato.y / 128.0, impronta);
 	// il fondo si rilegge in ogni pixel dentro la mappa (fuori non si legge niente): i vertici lontani sono troppo radi
-	vec3 fondo = leggi_fondale(p);
+	vec4 con_apertura = leggi_fondale_e_apertura(p);
+	vec3 fondo = con_apertura.xyz;
+	// 0 dentro porti e baie (niente risacca, acqua verde e torbida), 1 dove arriva l'onda dal mare
+	float aperta = smoothstep(APERTA_DA, APERTA_A, con_apertura.w);
+	float porto = 1.0 - smoothstep(PORTO_DA, PORTO_A, con_apertura.w);
 	float prof = max(-fondo.x, 0.0);
 	vec4 s2 = vec4(0.0, 0.0, mix(m2_calmo.z, m2_agitato.z, tempesta), 0.0);
 	if (tre_cascate && impronta < 0.9) {
@@ -350,6 +373,9 @@ void fragment() {
 		vec3 tinta = mix(ACQUA_RIVA, TURCHESE, smoothstep(3.0, 7.0, pf));
 		tinta = mix(tinta, ACQUA_FONDA, smoothstep(9.5, 14.0, pf));
 		tinta = mix(tinta, BLU_PASSO, smoothstep(14.0, 28.0, pf));
+		// nei porti niente acquamarina da atollo: il fondo è fango
+		tinta = mix(tinta, ACQUA_PORTO, porto * 0.8);
+		dentro = mix(dentro, ACQUA_PORTO * (sole_basso * 0.4 + luce_diffusa * 0.55), porto * 0.75);
 		// il fondo traspare: le macchie scuriscono poco, e sempre meno andando giù
 		tinta *= 1.0 - 0.34 * scuro * exp(-pf / 13.0);
 		tinta *= (sole_basso * (0.30 + 0.25 * max(sole_dir.y, 0.0)) + luce_diffusa * 0.55) * (1.0 + reti * 0.6);
@@ -465,6 +491,9 @@ void fragment() {
 		float orlo = 1.0 - smoothstep(1.5, 9.0 + 4.0 * sin(tempo_mondo * 0.8 + medio.b * 20.0) + impronta * 1.4, d);
 		// sulla barriera, attorno alle teste di corallo, la risacca è a pezzi: non anelli uno dentro l'altro
 		float pezzi = smoothstep(0.15, 0.80, rompe.g + 0.20);
+		// e mai un orlo continuo: a tratti di decine di metri, e solo dove arriva il mare
+		float tratti_riva = smoothstep(0.28, 0.72, rumore2(p / 43.0 + 5.3).x + (medio.a - 0.5) * 0.5);
+		pezzi *= aperta * mix(0.30, 1.0, tratti_riva);
 		float q_c = clamp(max(fronte * presso * 1.7, orlo) * smoothstep(-7.0, -2.5, fondo.x), 0.0, 1.0) * pezzi;
 		if (q_c > 0.001 && schiuma_accesa) {
 			vec2 uc = p / 21.0 + vec2(0.0, fase * 0.12);

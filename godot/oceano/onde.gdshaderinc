@@ -18,14 +18,22 @@ uniform float maglia_passo = 1.0;          // passo più fitto della maglia (m)
 uniform float maglia_m = 32.0;             // mezze celle per anello
 uniform float maglia_raggio = 1900.0;      // oltre non ci sono onde nella maglia (m)
 
+// metà della portata della distanza dalla riva nel canale G (come FONDALE_RIVA in isole/cuoci/rumore.py)
+const float FONDALE_RIVA = 128.0;
+
 // quota del suolo (m, negativa sott'acqua), distanza dalla costa (m, senza segno), corallo
-vec3 leggi_fondale(vec2 xz) {
+// (w = quanto mare aperto ha davanti, 0..1: un porto resta basso; fuori mappa è oceano)
+vec4 leggi_fondale_e_apertura(vec2 xz) {
 	vec2 uv = (xz - fondale_rettangolo.xy) / fondale_rettangolo.zw;
 	if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
-		return vec3(-1000.0, 512.0, 0.0);
+		return vec4(-1000.0, FONDALE_RIVA, 0.0, 1.0);
 	}
-	vec3 t = textureLod(fondale_mappa, uv, 0.0).rgb;
-	return vec3(mix(fondale_quote.x, fondale_quote.y, t.r), abs(t.g - 0.5) * 1024.0, t.b);
+	vec4 t = textureLod(fondale_mappa, uv, 0.0);
+	return vec4(mix(fondale_quote.x, fondale_quote.y, t.r), abs(t.g - 0.5) * 2.0 * FONDALE_RIVA, t.b, t.a);
+}
+
+vec3 leggi_fondale(vec2 xz) {
+	return leggi_fondale_e_apertura(xz).xyz;
 }
 
 // ------------------------------------------------------------------ niente ripetizione (gemello di trama.gd)

@@ -1,0 +1,410 @@
+extends Prova
+## Le mappe montuose della campagna (Guadalcanal, Luzon…; Oahu ha le sue prove) senza scheda grafica: contratto, quote
+## note, punti e piste al loro posto, bersagli delle missioni su terra o in mare vero, aree fitte senza cuciture, piante
+## dove possono stare, triangoli, memoria del telefono e pesi. Una prova per mappa: si aggiunge qui quando la mappa entra.
+
+const MISSIONI := "res://dati/campagna/missioni/"
+## la memoria video di una mappa montuosa sul telefono (l'isola con i colori, le quote e il fondale), MB
+const MEMORIA_TELEFONO := 30.0
+
+
+## `cime` = [x, z, raggio, quota vera, tolleranza]; `mare` e `porto` = punti d'acqua, aperta o riparata; `occhi` = da dove si guarda
+func prova_guadalcanal() -> void:
+	await _mappa("guadalcanal", {
+		"cime": [[-12620, 23980, 700, 410, 60], [-31000, -14500, 2500, 485, 60], [-6060, 20500, 300, 34, 10], [9420, -16650, 200, 45, 6]],
+		"mare": [[0, 0], [-20000, 0], [-9000, 12000]], "porto": [[7600, -18800]], "acqua": ["rada"],
+		"piante": {"palma": Vector2(-6400, 16600), "kunai": Vector2(-5800, 19800), "albero": Vector2(-8600, 18300)},
+		"occhi": [Vector3(-7600, 330, 19250), Vector3(-9500, 4200, 24500), Vector3(3300, 520, -14900), Vector3(-21800, 170, 14900)],
+	})
+
+
+func prova_luzon() -> void:
+	await _mappa("luzon", {
+		"cime": [[19728, -2160, 700, 1026, 50], [-22600, 4800, 800, 1745, 50], [0, 0, 100, 148, 1]],
+		"mare": [[-75000, 20000], [20000, 60000], [-33000, -105000]], "porto": [], "acqua": ["lingayen", "baia_manila"],
+		"piante": {"kunai": Vector2(1700, 1700), "albero": Vector2(-5000, -4300)},
+		"occhi": [Vector3(1500, 560, 2600), Vector3(1500, 5000, -14500), Vector3(9500, 650, 3000), Vector3(-2000, 3000, -9000)],
+	})
+
+
+func prova_truk() -> void:
+	await _mappa("truk", {
+		"cime": [[-17340, 8740, 500, 443, 30], [7940, -2100, 500, 370, 40], [9940, 5260, 500, 344, 40], [11640, 7020, 40, 3, 1]],
+		"mare": [[0, -15000], [15000, 12000], [31000, 0]], "porto": [],
+		"acqua": ["rada_eten", "rada_combinata", "rada_moen", "passo_nord", "passo_nordest", "passo_salat", "passo_otta", "passo_sud", "passo_piaanu"],
+		"piante": {"palma": Vector2(7040, -4224), "kunai": Vector2(9300, -2100), "albero": Vector2(8000, -3400)},
+		"occhi": [Vector3(14300, 420, 9300), Vector3(2500, 4600, 17500), Vector3(4600, 260, -6900), Vector3(29900, 900, 17200)],
+	})
+
+
+func prova_saipan() -> void:
+	await _mappa("saipan", {
+		"cime": [[1500, -7550, 700, 474, 20], [-10600, 8500, 500, 170, 15], [0, 0, 100, 65, 1], [-9900, 4420, 100, 32, 1], [2200, 1900, 500, 95, 25]],
+		"mare": [[-20000, 0], [10000, -5000], [-5500, 3000], [-6200, -3600]], "porto": [],
+		"acqua": ["magicienne", "rada_garapan", "rada_tanapag", "rada_tinian", "spiagge_sbarco", "mare_est"],
+		"piante": {"canna": Vector2(810, -726), "albero": Vector2(-450, -6018), "palma": Vector2(-3726, -222)},
+		"occhi": [Vector3(-2300, 420, 2300), Vector3(-3500, 4500, 9500), Vector3(-5600, 500, -6800), Vector3(-9300, 95, 9300)],
+	})
+
+
+func prova_rabaul() -> void:
+	await _mappa("rabaul", {
+		"cime": [[3540, -820, 500, 688, 40], [4820, 2060, 500, 490, 40], [-2260, 5020, 400, 230, 20], [3420, 1980, 300, 223, 20], [-5000, 11250, 100, 357, 1]],
+		"mare": [[9500, 6500], [0, -20000], [20000, 2500], [-25000, 5000]], "porto": [[-1500, 600], [1850, 1600]], "bosco": Rect2(-10000, 25000, 20000, 9000),
+		"acqua": ["simpson", "rada_sud", "matupi_harbor", "blanche", "bocca", "stretto"],
+		"piante": {"albero": Vector2(-3712, -3712), "kunai": Vector2(4224, -384), "palma": Vector2(640, 2176)},
+		"occhi": [Vector3(2200, 900, 6800), Vector3(9500, 4200, 5200), Vector3(-1800, 350, 900), Vector3(-3300, 800, 13300)],
+	})
+
+
+func prova_buin() -> void:
+	await _mappa("buin", {
+		"cime": [[-6100, -38260, 500, 2203, 60], [10260, -6860, 400, 205, 20], [25620, -8740, 500, 502, 40], [14670, -4778, 100, 6, 1], [26180, 17800, 40, 5, 1]],
+		"mare": [[14000, 8000], [-26000, 8000], [26500, -3000], [27500, 29300]], "porto": [], "bosco": Rect2(-20000, -28000, 30000, 10000),
+		"acqua": ["tonolei", "faisi", "rada_buin", "rada_faisi", "canale", "mare_ovest", "imbocco_tonolei"],
+		"piante": {"albero": Vector2(10880, -10112), "palma": Vector2(17792, -7040)},
+		"occhi": [Vector3(16200, 430, -2500), Vector3(21500, 2600, 3500), Vector3(-13500, 420, -1500), Vector3(25100, 230, 18900)],
+	})
+
+
+func prova_torokina() -> void:
+	await _mappa("torokina", {
+		"cime": [[17220, -12500, 500, 1867, 60], [18220, -8980, 500, 737, 40], [-2980, -34020, 500, 2510, 60], [-1250, -650, 150, 10, 6]],
+		"mare": [[-3300, 1800], [8000, 9000], [-18000, 8000], [-15000, -8000]], "porto": [], "bosco": Rect2(-6000, -30000, 16000, 15000),
+		"acqua": ["trasporti", "baia", "mare_aperto", "bocca_nord"],
+		"piante": {"albero": Vector2(-7552, -7552), "palma": Vector2(128, -1152), "kunai": Vector2(14782, -6818)},
+		"occhi": [Vector3(-3600, 420, 2300), Vector3(1500, 3200, 9500), Vector3(4200, 380, 900), Vector3(-6500, 1300, 2500)],
+	})
+
+
+func prova_wewak() -> void:
+	await _mappa("wewak", {
+		"cime": [[12300, -19940, 500, 725, 40], [21340, 11060, 500, 480, 60], [24333, 7058, 40, 5, 1], [-11420, 10500, 500, 1179, 60]],
+		"mare": [[31000, 2000], [-16000, -20000], [0, -25000]], "porto": [], "bosco": Rect2(-30000, 2000, 30000, 8000),
+		"acqua": ["rada_wewak", "mare_boram", "mare_dagua", "mare_nord", "uscita_est"],
+		"piante": {"albero": Vector2(27776, 3712), "palma": Vector2(19584, 4224), "kunai": Vector2(23168, 9088)},
+		"occhi": [Vector3(26300, 360, 5200), Vector3(14000, 2600, -9000), Vector3(-13800, 420, -14700), Vector3(25700, 90, 7396)],
+	})
+
+
+func prova_buna() -> void:
+	await _mappa("buna", {
+		"cime": [[-2980, 28660, 600, 1743, 60], [1900, 33980, 500, 1549, 60], [4150, -4380, 40, 5, 1], [-1700, 4980, 20, 41, 1]],
+		"mare": [[5000, -20000], [20000, -4000], [14000, -24000]], "porto": [], "bosco": Rect2(-20000, 20000, 24000, 9000),
+		"acqua": ["oro_bay", "rada_buna", "mare_nord", "mare_est", "arrivo_nemici", "fuga"],
+		"piante": {"albero": Vector2(-9856, 128), "palma": Vector2(3200, -5248), "kunai": Vector2(-1920, 7040)},
+		"occhi": [Vector3(7000, 420, -5700), Vector3(-700, 480, 6900), Vector3(9500, 520, -9500), Vector3(2000, 3000, -9000)],
+	})
+
+
+func prova_huon() -> void:
+	await _mappa("huon", {
+		"cime": [[-71400, -75320, 1500, 2240, 80], [-44120, -41000, 800, 373, 40]],
+		"mare": [[7400, -7400], [15000, 4000], [2000, 26000], [-28000, -4000]], "porto": [], "bosco": Rect2(-70000, -70000, 24000, 20000),
+		"acqua": ["convoglio", "cacciatorpediniere", "arrivo_bassi", "arrivo_alti", "rotta_lae", "tami", "rientro_rabaul"],
+		"piante": {"albero": Vector2(-45955, -48515), "palma": Vector2(-38205, -45015), "kunai": Vector2(-40455, -43765)},
+		"occhi": [Vector3(14000, 40, 4000), Vector3(-20000, 560, -22000), Vector3(-37500, 400, -43000)],
+	})
+
+
+func prova_moresby() -> void:
+	await _mappa("moresby", {
+		"cime": [[-8300, -6220, 500, 404, 30], [19860, 5060, 600, 1084, 60], [2251, 164, 40, 37, 1], [-720, 5620, 40, 18, 1]],
+		"mare": [[-8000, 20000], [-25000, 18000], [-6600, 10800]], "porto": [[-7700, 3300], [-8800, 700]], "bosco": Rect2(12000, -32000, 20000, 14000),
+		"acqua": ["rada", "fairfax", "bootless", "passo_basilisk", "largo"],
+		"piante": {"albero": Vector2(3712, -12672), "palma": Vector2(-3200, 4736), "kunai": Vector2(3712, 3200)},
+		"occhi": [Vector3(4700, 420, 3000), Vector3(-3000, 3400, -9500), Vector3(-9800, 480, 7600), Vector3(-4200, 260, 8400)],
+	})
+
+
+func prova_wau() -> void:
+	await _mappa("wau", {
+		"cime": [[-4380, 1220, 500, 1574, 60], [8980, -11780, 500, 1675, 60], [67, 62, 10, 300, 1.5], [-7500, -14200, 40, 86, 1]],
+		"mare": [], "porto": [], "bosco": Rect2(-30000, 10000, 40000, 20000), "acqua": ["salamaua"],
+		"piante": {"albero": Vector2(-4736, -4992), "kunai": Vector2(1152, 128)},
+		"occhi": [Vector3(2700, 520, -1900), Vector3(1800, 560, -5600), Vector3(-350, 370, 370), Vector3(7500, 1900, 6500)],
+	})
+
+
+func _json(via: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(via))
+
+
+func _monta(id: String, profilo: String) -> Isole:
+	var n := (load("res://isole/isole.tscn") as PackedScene).instantiate() as Isole
+	n.imposta_mappa(id)
+	radice.add_child(n)
+	n.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+	return n
+
+
+func _mappa(id: String, attese: Dictionary) -> void:
+	var dati: String = "res://isole/dati/%s/" % id
+	var m: Dictionary = _json("res://dati/mappe/%s.json" % id)
+	var info: Dictionary = _json(dati + "isole.json")
+	var isole: Isole = _monta(id, "mobile")
+	_contratto(id, m, isole)
+	_quote(id, m, attese, isole)
+	_piste(id, isole)
+	_guglie(id, m)
+	_missioni(id, isole)
+	_aree(id, dati, m, info)
+	if attese.has("bosco"):
+		_bosco(id, dati, m, attese["bosco"])
+	_fondale(id, dati, m, info, attese)
+	_piante(id, isole, attese["piante"])
+	_pesi(id, dati, m, info)
+	await _triangoli(id, isole, attese["occhi"])
+	isole.queue_free()
+	Mondo.metti_origine(Vector3.ZERO)
+	await fotogrammi(2)
+
+
+func _contratto(id: String, m: Dictionary, isole: Isole) -> void:
+	for campo: String in ["id", "nome", "tipo", "rettangolo", "passo", "quota_min", "quota_max", "file", "piste", "punti", "lati", "origine", "da_verificare"]:
+		verifica(m.has(campo), "%s.json: manca «%s»" % [id, campo])
+	uguale(m["id"], id, "%s.json: id" % id)
+	uguale(FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"])).size(), int(m["lati"][0]) * int(m["lati"][1]) * 2,
+			"%s.bin: due byte per campione" % id)
+	vicino(float(m["lati"][0]) * float(m["passo"]), m["rettangolo"][2], 0.01, "%s: passo e lati coprono il rettangolo" % id)
+	uguale(m["rettangolo"][2], m["rettangolo"][3], "%s: il rettangolo è quadrato (lo vuole la mappa dei frangenti)" % id)
+	var sim := MondoSim.new()
+	sim.apri(id)
+	for nome: String in m["punti"]:
+		var p: Array = m["punti"][nome]
+		vicino(sim.quota_suolo(p[0], p[2]), maxf(isole.quota(p[0], p[2]), 0.0), 0.05, "%s: simulazione e disegno in «%s»" % [id, nome])
+
+
+func _quote(id: String, m: Dictionary, attese: Dictionary, isole: Isole) -> void:
+	for c: Array in attese["cime"]:
+		var alta: float = -100.0
+		var passo: float = minf(float(c[2]) / 4.0, float(m["passo"]) / 2.0)
+		var n: int = ceili(float(c[2]) / passo)
+		for i: int in range(-n, n + 1):
+			for j: int in range(-n, n + 1):
+				alta = maxf(alta, isole.quota(float(c[0]) + i * passo, float(c[1]) + j * passo))
+		vicino(alta, c[3], c[4], "%s: la cima in (%d, %d)" % [id, c[0], c[1]])
+	for nome: String in m["punti"]:
+		var p: Array = m["punti"][nome]
+		var q: float = isole.quota(p[0], p[2])
+		if nome in attese["acqua"]:
+			verifica(q < -5.0, "%s: «%s» è acqua fonda (%.1f m)" % [id, nome, q])
+		else:
+			verifica(q > 0.5, "%s: «%s» sta sulla terra (%.1f m)" % [id, nome, q])
+	for p: Array in attese["mare"]:
+		verifica(isole.quota(p[0], p[1]) < -20.0, "%s: in %s c'è mare fondo (%.1f m)" % [id, p, isole.quota(p[0], p[1])])
+	var r: Array = m["rettangolo"]
+	# la terra non arriva mai al bordo: lì finirebbe con una parete d'acqua
+	var tagliata: int = 0
+	for k: int in range(0, 400):
+		var t: float = (k + 0.5) / 400.0 * float(r[2])
+		for p: Vector2 in [Vector2(r[0] + t, r[1] + 60.0), Vector2(r[0] + t, r[1] + r[3] - 60.0), Vector2(r[0] + 60.0, r[1] + t), Vector2(r[0] + r[2] - 60.0, r[1] + t)]:
+			tagliata += 1 if isole.quota(p.x, p.y) > 0.0 else 0
+	uguale(tagliata, 0, "%s: nessuna terra tagliata dal bordo della mappa" % id)
+
+
+func _piste(id: String, isole: Isole) -> void:
+	var piste: Array = isole.mappa["piste"]
+	verifica(piste.size() <= Isole.PISTE_ALTE, "%s: lo shader disegna al massimo %d piste (%d)" % [id, Isole.PISTE_ALTE, piste.size()])
+	for p: Dictionary in piste:
+		var c := Vector2(p["centro"][0], p["centro"][1])
+		var d := Vector2(p["direzione"][0], p["direzione"][1])
+		var peggio: float = 0.0
+		var u: float = -float(p["lunghezza"]) / 2.0
+		while u <= float(p["lunghezza"]) / 2.0:
+			for v: float in [-0.5, 0.0, 0.5]:
+				var q: Vector2 = c + d * u + Vector2(-d.y, d.x) * v * float(p["larghezza"])
+				peggio = maxf(peggio, absf(isole.quota(q.x, q.y) - float(p["quota"]) - float(p.get("pendenza", 0.0)) * u))
+			u += 20.0
+		verifica(peggio < 0.8, "%s: «%s» è spianata a %.0f m (scarto massimo %.2f m)" % [id, p["nome"], p["quota"], peggio])
+	# il difetto: con meno di dieci piste i posti vuoti valevano zero e lo shader vedeva terra battuta in tutto il rettangolo attorno
+	for mat: ShaderMaterial in isole._materiali:
+		var dove: PackedVector4Array = mat.get_shader_parameter(&"piste")
+		uguale(dove.size(), Isole.PISTE_ALTE, "%s: posti per le piste" % id)
+		for v: Vector4 in dove:
+			vicino(Vector2(v.z, v.w).length(), 1.0, 0.01, "%s: ogni posto ha un verso, anche se è vuoto" % id)
+		# l'erba consumata viaggia nella parte decimale del tipo: senza, da lontano una pista d'erba non si trova
+		var misure: PackedVector3Array = mat.get_shader_parameter(&"piste_misure")
+		for i: int in piste.size():
+			vicino(fposmod(misure[i].z, 1.0), piste[i].get("usura", 0.0), 0.01, "%s: usura di «%s»" % [id, piste[i]["nome"]])
+
+
+## il difetto: a Wewak una torre falsa di 200 metri (un buco del radar riempito male) spuntava dietro la pista. Nessuna cima sta
+## più di 110 metri sopra tutto ciò che la circonda a 160 metri
+func _guglie(id: String, m: Dictionary) -> void:
+	var n: int = int(m["lati"][0])
+	var valori: PackedByteArray = FileAccess.get_file_as_bytes("res://dati/mappe/" + String(m["file"]))
+	var scala: float = (float(m["quota_max"]) - float(m["quota_min"])) / 65535.0
+	var k: int = maxi(1, roundi(160.0 / float(m["passo"])))
+	var salto: int = roundi(110.0 / scala)
+	var terra: int = ceili((110.0 - float(m["quota_min"])) / scala)
+	var trovate: int = 0
+	for j: int in range(k, n - k):
+		for i: int in range(k, n - k):
+			var c: int = (j * n + i) * 2
+			var q: int = valori.decode_u16(c)
+			if q < terra or valori.decode_u16(c - k * 2) > q - salto or valori.decode_u16(c + k * 2) > q - salto:
+				continue
+			var piu_alto: int = 0
+			for v: Vector2i in [Vector2i(-k, -k), Vector2i(0, -k), Vector2i(k, -k), Vector2i(-k, k), Vector2i(0, k), Vector2i(k, k)]:
+				piu_alto = maxi(piu_alto, valori.decode_u16(c + (v.y * n + v.x) * 2))
+			trovate += 1 if piu_alto <= q - salto else 0
+	uguale(trovate, 0, "%s: nessuna torre falsa fra i monti" % id)
+
+
+## ciò che le missioni mettono a terra o in mare sta davvero a terra o in mare
+func _missioni(id: String, isole: Isole) -> void:
+	for f: String in DirAccess.get_files_at(MISSIONI):
+		if not f.ends_with(".json"):
+			continue
+		var g: Dictionary = _json(MISSIONI + f)
+		if (g.get("ambiente", {}) as Dictionary).get("mappa", "") != id:
+			continue
+		for b: Dictionary in g.get("bersagli", []):
+			if b.has("pos"):
+				var q: float = isole.quota(b["pos"][0], b["pos"][1])
+				verifica(q > 0.6 or q < -3.0, "%s: «%s» sta a cavallo della riva (%.1f m)" % [g["id"], b["id"], q])
+		for c: Dictionary in g.get("contraerea", []):
+			if c.has("pos"):
+				verifica(isole.quota(c["pos"][0], c["pos"][1]) > 0.6, "%s: la batteria «%s» sta sulla terra" % [g["id"], c["id"]])
+		for n: Dictionary in g.get("navi", []):
+			if n.has("pos"):
+				verifica(isole.quota(n["pos"][0], n["pos"][2]) < -5.0, "%s: la nave «%s» sta in acqua" % [g["id"], n["id"]])
+		var suolo: float = (g["ambiente"] as Dictionary).get("suolo_m", NAN)
+		if not is_nan(suolo):
+			vicino(isole.quota(0.0, 0.0), suolo, 1.5, "%s: il suolo della missione è quello della mappa" % g["id"])
+
+
+func _aree(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:
+	var largo := Image.new()
+	largo.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + "albedo_largo.webp"))
+	# le piastrelle vicine alle aree si spezzano fino a questa misura: un confine a metà piastrella si vedrebbe
+	var maglia: float = float(m["rettangolo"][2])
+	while maglia > TerrenoAlto.LATO_AREE:
+		maglia /= 2.0
+	for nome: String in info["aree"]:
+		var a: Dictionary = info["aree"][nome]
+		vicino(fposmod(float(a["x0"]) - float(m["rettangolo"][0]), maglia), 0.0, 0.1, "%s: «%s» allineata in x" % [id, nome])
+		vicino(fposmod(float(a["z0"]) - float(m["rettangolo"][1]), maglia), 0.0, 0.1, "%s: «%s» allineata in z" % [id, nome])
+		vicino(fposmod(float(a["lati"][0]) * float(a["passo"]), maglia), 0.0, 0.1, "%s: «%s» larga un numero intero di piastrelle" % [id, nome])
+		var area := Image.new()
+		area.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + "albedo_%s.webp" % nome))
+		var lato: int = roundi(float(a["lati"][0]) * float(a["passo"]) / float(m["passo"]))
+		area.resize(lato, lato, Image.INTERPOLATE_LANCZOS)
+		var i0: int = roundi((float(a["x0"]) - float(m["rettangolo"][0])) / float(m["passo"]))
+		var j0: int = roundi((float(a["z0"]) - float(m["rettangolo"][1])) / float(m["passo"]))
+		var somma: float = 0.0
+		var conta: int = 0
+		for k: int in range(2, lato - 2):
+			# appena dentro contro appena fuori: è la cucitura che si vedrebbe in volo
+			for q: Array in [[Vector2i(k, 0), Vector2i(0, -1)], [Vector2i(k, lato - 1), Vector2i(0, 1)], [Vector2i(0, k), Vector2i(-1, 0)], [Vector2i(lato - 1, k), Vector2i(1, 0)]]:
+				var c: Color = area.get_pixelv(q[0])
+				var g: Color = largo.get_pixelv(Vector2i(i0, j0) + q[0] + q[1])
+				somma += c.get_luminance() - g.get_luminance()
+				conta += 1
+		var scarto: float = absf(somma / conta) * 255.0
+		verifica(scarto < 5.0, "%s: ai bordi di «%s» la luce è quella della mappa larga (scarto %.1f su 255)" % [id, nome, scarto])
+
+
+## Dove nessuna zona dice altro la foresta è intera: i rumori che muovono gli orli delle radure non ne fanno nascere altre lontano.
+func _bosco(id: String, dati: String, m: Dictionary, dove: Rect2) -> void:
+	var maschera := Image.new()
+	maschera.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + "maschera_largo.webp"))
+	var passo: float = float(m["rettangolo"][2]) / maschera.get_width()
+	var pieni: int = 0
+	var conta: int = 0
+	for j: int in int(dove.size.y / passo):
+		for i: int in int(dove.size.x / passo):
+			var x: int = int((dove.position.x - float(m["rettangolo"][0])) / passo) + i
+			var y: int = int((dove.position.y - float(m["rettangolo"][1])) / passo) + j
+			pieni += int(maschera.get_pixel(x, y).g > 0.4)
+			conta += 1
+	verifica(pieni > 0.99 * conta, "%s: la foresta lontana dai campi è intera (%.3f)" % [id, float(pieni) / conta])
+
+
+func _fondale(id: String, dati: String, m: Dictionary, info: Dictionary, attese: Dictionary) -> void:
+	var lati: Array = info["fondale"]["lati"]
+	var r: Array = m["rettangolo"]
+	var byte: PackedByteArray = GrigliaQuote.apri_gz(dati + "fondale.bin")
+	uguale(byte.size(), int(lati[0]) * int(lati[1]) * 4, "%s: fondale, quattro byte per punto" % id)
+	var leggi := func(p: Array, canale: int) -> float:
+		var i: int = int((float(p[0]) - float(r[0])) / float(r[2]) * int(lati[0]))
+		var j: int = int((float(p[1]) - float(r[1])) / float(r[3]) * int(lati[1]))
+		return byte[(j * int(lati[0]) + i) * 4 + canale] / 255.0
+	for p: Array in attese["mare"]:
+		verifica(leggi.call(p, 3) > 0.45 and leggi.call(p, 1) > 0.5, "%s: in %s il mare è aperto (%.2f)" % [id, p, leggi.call(p, 3)])
+	for p: Array in attese["porto"]:
+		verifica(leggi.call(p, 3) < 0.05 and leggi.call(p, 1) > 0.5, "%s: in %s l'acqua è riparata (%.2f)" % [id, p, leggi.call(p, 3)])
+
+
+func _piante(id: String, isole: Isole, dove: Dictionary) -> void:
+	var veg := isole.find_children("*", "VegetazioneAlta", true, false)[0] as VegetazioneAlta
+	for nome: String in dove:
+		var posto: Vector2 = dove[nome]
+		var mezzo := Vector2i(floori(posto.x / VegetazioneAlta.CELLA), floori(posto.y / VegetazioneAlta.CELLA))
+		var quante: int = 0
+		for dz: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				var cella: Dictionary[StringName, Array] = veg.piante_della_cella(mezzo + Vector2i(dx, dz))
+				quante += cella[StringName(nome)].size()
+				for specie: StringName in cella:
+					for pianta: Array in cella[specie]:
+						var p: Vector3 = pianta[0]
+						if isole.quota(p.x, p.z) < 0.4:
+							verifica(false, "%s: una pianta in mare in %s" % [id, p])
+							return
+						for pista: Dictionary in isole.mappa["piste"]:
+							var rel := Vector2(p.x - float(pista["centro"][0]), p.z - float(pista["centro"][1]))
+							var d := Vector2(pista["direzione"][0], pista["direzione"][1])
+							if absf(rel.dot(d)) < float(pista["lunghezza"]) / 2.0 + 8.0 and absf(rel.dot(d.orthogonal())) < float(pista["larghezza"]) / 2.0 + 8.0:
+								verifica(false, "%s: una pianta sulla pista «%s»" % [id, pista["nome"]])
+								return
+		verifica(quante > 150, "%s: attorno a %s cresce «%s» (%d)" % [id, posto, nome, quante])
+		# il difetto: lontano se ne disegna solo una parte e, in ordine di riga, il fondo di ogni cella restava vuoto (strisce)
+		if nome == "albero":
+			var elenco: Array = veg.piante_della_cella(mezzo)[&"albero"]
+			var a_sud: int = 0
+			var parte: int = int(elenco.size() * 0.6)
+			for i: int in parte:
+				a_sud += 1 if (elenco[i][0] as Vector3).z > (mezzo.y + 0.6) * VegetazioneAlta.CELLA else 0
+			verifica(parte < 20 or a_sud > parte * 0.15, "%s: gli alberi disegnati da lontano riempiono tutta la cella (%d su %d in fondo)" % [id, a_sud, parte])
+
+
+func _pesi(id: String, dati: String, m: Dictionary, info: Dictionary) -> void:
+	var peso: int = FileAccess.get_file_as_bytes("res://dati/mappe/%s.bin" % id).size()
+	var memoria: float = float(m["lati"][0]) * float(m["lati"][1]) * 2.0 + float(info["fondale"]["lati"][0]) * float(info["fondale"]["lati"][1]) * 4.0
+	for f: String in DirAccess.get_files_at(dati):
+		var n: int = FileAccess.get_file_as_bytes(dati + f).size()
+		peso += n
+		if f.ends_with(".webp"):
+			var img := Image.new()
+			img.load_webp_from_buffer(FileAccess.get_file_as_bytes(dati + f))
+			# i colori sono compressi a mezzo byte per punto, normali e maschere a uno; più un terzo di copie piccole
+			memoria += img.get_width() * img.get_height() * (0.5 if f.begins_with("albedo") else 1.0) * 4.0 / 3.0
+	verifica(peso < 20 * 1048576, "%s: %.1f MB di dati, tetto 20" % [id, peso / 1048576.0])
+	verifica(memoria < MEMORIA_TELEFONO * 1048576, "%s: %.1f MB di memoria video sul telefono, tetto %.0f" % [id, memoria / 1048576.0, MEMORIA_TELEFONO])
+	nota("%s: %.1f MB di dati in git, %.1f MB di memoria video" % [id, peso / 1048576.0, memoria / 1048576.0])
+
+
+func _triangoli(id: String, isole: Isole, occhi: Array) -> void:
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	isole.imposta_camera(camera)
+	for profilo: String in ["mobile", "high"]:
+		isole.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+		var terreno := isole.find_children("*", "TerrenoAlto", true, false)[0] as TerrenoAlto
+		var peggio: int = 0
+		var piastrelle: int = 0
+		for vero: Vector3 in occhi:
+			Mondo.metti_origine(vero)
+			camera.position = Mondo.in_scena(vero)
+			terreno.aggiorna(vero)
+			var c: Vector2i = terreno.conta()
+			peggio = maxi(peggio, c.y)
+			piastrelle = maxi(piastrelle, c.x)
+			verifica(isole.quota(vero.x, vero.z) < vero.y - 20.0, "%s: l'occhio in %s sta sopra il terreno" % [id, vero])
+		var tetto: int = 800000 if profilo == "high" else 300000
+		verifica(peggio < tetto and piastrelle < 700, "%s, terreno %s: %d triangoli (tetto %d) e %d piastrelle" % [id, profilo, peggio, tetto, piastrelle])
+		nota("%s, terreno %s: al massimo %d triangoli e %d piastrelle tutto attorno" % [id, profilo, peggio, piastrelle])
+		await fotogrammi(1)
+	camera.queue_free()

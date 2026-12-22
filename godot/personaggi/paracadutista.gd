@@ -6,8 +6,7 @@ extends Node3D
 ##   palcoscenico.add_child(p); p.prepara(Mezzo.USA, evento.pos, evento.vel, profilo)
 ##   p.avanza(delta, vento, suolo)      a ogni fotogramma, in secondi della partita
 ## Il nodo sta dove sono le sue mani quando non oscilla; `position` è in coordinate della simulazione.
-## La calotta è un modello a parte (CALOTTA). Finché non c'è, `pronto()` dice di no e PersonaggiInScena non fa lanciare nessuno:
-## un uomo appeso al niente sarebbe peggio di nessun uomo.
+## La calotta ha due pezzi, «Cupola» e «Funi»: mentre si apre si allargano insieme, ma le funi restano lunghe fino alle mani.
 
 signal arrivato(pos: Vector3)
 
@@ -15,7 +14,7 @@ enum Fase { CADE, APRE, SCENDE, ARRIVATO }
 
 const MODELLI: Dictionary[int, String] = { Mezzo.USA: "res://personaggi/paracadute/usa.glb", Mezzo.GIAPPONE: "res://personaggi/paracadute/giap.glb" }
 const LONTANI: Dictionary[int, String] = { Mezzo.USA: "res://personaggi/paracadute/usa_lontano.glb", Mezzo.GIAPPONE: "res://personaggi/paracadute/giap_lontano.glb" }
-const CALOTTA: String = "res://personaggi/paracadute/calotta.glb"   ## bocca in basso, zero al centro della bocca, metri
+const CALOTTA: PackedScene = preload("res://personaggi/paracadute/calotta.tscn")   ## zero al centro della bocca; «Cupola» e «Funi», lunghe FUNI
 const G: float = 9.80665
 const SECONDI_CADE: float = 1.5
 const SECONDI_APRE: float = 1.7
@@ -40,18 +39,15 @@ var _nella_fase: float = 0.0
 var _seme: float = 0.0
 var _perno: Node3D = Node3D.new()       ## il centro della calotta: tutto quello che sta sotto oscilla attorno a lui
 var _uomo: Node3D = Node3D.new()
-var _calotta: Node3D
+var _calotta: Node3D = CALOTTA.instantiate() as Node3D
+var _cupola: Node3D = _calotta.get_node(^"Cupola") as Node3D
+var _funi: Node3D = _calotta.get_node(^"Funi") as Node3D
 var _ossa: Skeleton3D
 var _osso: Dictionary[StringName, int] = {}
 var _capriola: Vector3 = Vector3.ZERO   ## come gira cadendo, rad/s
 
 
-static func pronto() -> bool:
-	return ResourceLoader.exists(CALOTTA)
-
-
-## `calotta`: un'altra calotta al posto del modello (prove e filmati)
-func prepara(squadra: int, pos: Vector3, v: Vector3, profilo: ProfiloGrafico, calotta: PackedScene = null) -> void:
+func prepara(squadra: int, pos: Vector3, v: Vector3, profilo: ProfiloGrafico) -> void:
 	position = pos
 	vel = v
 	_seme = fposmod(pos.x * 0.713 + pos.z * 0.377 + pos.y * 0.139, 97.0)
@@ -64,11 +60,7 @@ func prepara(squadra: int, pos: Vector3, v: Vector3, profilo: ProfiloGrafico, ca
 	for i: int in _ossa.get_bone_count():
 		_osso[StringName(_ossa.get_bone_name(i))] = i
 	_monta(LONTANI[squadra], cambio, VISTO_FINO_A)
-	if calotta == null and pronto():
-		calotta = load(CALOTTA) as PackedScene
-	if calotta != null:
-		_calotta = calotta.instantiate() as Node3D
-		_perno.add_child(_calotta)
+	_perno.add_child(_calotta)
 	_mostra()
 
 
@@ -155,16 +147,18 @@ func _mostra() -> void:
 	if fase == Fase.ARRIVATO:
 		_uomo.visible = false          # va sotto o si butta a terra: il tuffo lo fanno gli effetti
 	_muovi(1.0 - dritto)
-	if _calotta != null:
-		_calotta.visible = aperta > 0.0
-		var respira: float = 1.0 + 0.025 * sin(tempo * 2.7 + _seme) * aperta
-		var larga: float = lerpf(0.1, 1.0, aperta) * respira
-		var alta: float = lerpf(1.35, 1.0, aperta) / respira
-		if fase == Fase.ARRIVATO:
-			var giu: float = clampf(_nella_fase / DURA_A_TERRA, 0.0, 1.0)
-			alta *= 1.0 - 0.93 * smoothstep(0.0, 0.8, giu)
-			_perno.position.y = (FUNI - PIEDI) * (1.0 - smoothstep(0.0, 0.7, giu)) + 0.1 - PIEDI * smoothstep(0.0, 0.7, giu)
-		_calotta.scale = Vector3(larga, alta, larga)
+	_calotta.visible = aperta > 0.0
+	var respira: float = 1.0 + 0.025 * sin(tempo * 2.7 + _seme) * aperta
+	var larga: float = lerpf(0.1, 1.0, aperta) * respira
+	var alta: float = lerpf(1.35, 1.0, aperta) / respira
+	var tese: float = su                # le funi vanno sempre dall'orlo alle mani, anche mentre si sfilano
+	if fase == Fase.ARRIVATO:           # la calotta si posa sull'acqua dove lui è sparito
+		var giu: float = clampf(_nella_fase / DURA_A_TERRA, 0.0, 1.0)
+		alta *= 1.0 - 0.93 * smoothstep(0.0, 0.8, giu)
+		_perno.position.y = lerpf(FUNI, 0.1 - PIEDI, smoothstep(0.0, 0.7, giu))
+		tese = _perno.position.y + PIEDI * smoothstep(0.0, 0.2, giu)
+	_cupola.scale = Vector3(larga, alta, larga)
+	_funi.scale = Vector3(larga, maxf(tese / FUNI, 0.01), larga)
 
 
 ## `panico` 1 = in caduta, braccia e gambe larghe che annaspano; 0 = appeso, mani sulle bretelle e gambe che dondolano

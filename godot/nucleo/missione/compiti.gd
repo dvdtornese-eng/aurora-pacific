@@ -13,6 +13,7 @@ const CORREGGE_QUOTA: float = 7.0      ## m/s: quanto il puntatore di quota può
 const CORREGGE_PICCHIATA: float = 14.0
 const QUOTA_SILURO: float = 28.0       ## m sull'acqua: più in alto un siluro del 1942 si rompe
 const VEL_SILURO: float = 68.0         ## m/s al lancio, al massimo
+const CADUTA_SILURO: float = 2.4       ## s da QUOTA_SILURO all'acqua
 const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RAFFICA_DA: float = 750.0        ## m: da qui chi mitraglia a terra apre il fuoco
@@ -25,7 +26,7 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	if sq == null or not g.in_volo:
 		return
 	sq._togli_caduti()
-	if sq.capo == null:
+	if sq.capo == null or (g.partenza != GruppoMissione.Partenza.IN_VOLO and Portaerei.partenza(b, g, dt)):
 		return
 	match g.compito.get("tipo", ""):
 		"rotta": _rotta(b, g)
@@ -571,7 +572,8 @@ static func _silura(b: Battaglia, g: GruppoMissione) -> void:
 		var nome: StringName = StringName(bersagli[s])
 		var lontano: float = piano(b.luogo(nome), a.pos)
 		# si punta dove la nave sarà quando il siluro arriva; chi vola accanto lancia un po' più a lato
-		var meta: Vector3 = b.anticipo(nome, minf(lontano, LANCIO) / float(Ordigno.SILURI[&"siluro_mk13"][0]) + maxf(lontano - LANCIO, 0.0) / g.velocita)
+		var siluro: StringName = a.appeso if Ordigno.SILURI.has(a.appeso) else &"siluro_mk13"
+		var meta: Vector3 = _incontro(b, nome, a.pos, float(Ordigno.SILURI[siluro][0]), g.velocita)
 		var f: Vector3 = _verso(meta - a.pos, _verso(a.vel, Vector3.FORWARD))
 		meta += f.cross(Vector3.UP) * (45.0 * float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0))
 		var dritto: float = _verso(a.vel, f).dot(_verso(meta - a.pos, f))
@@ -581,6 +583,17 @@ static func _silura(b: Battaglia, g: GruppoMissione) -> void:
 			b.lancia_siluro(a, g.nome, b.bersaglio(nome), ERRORE_SILURO)
 			g.finito[a.id] = true
 	_controlla_finito(b, g)
+
+
+## dove un siluro lanciato a LANCIO metri incontra la nave: finché l'aereo si avvicina va veloce l'aereo, poi il siluro cade per
+## CADUTA_SILURO secondi con la velocità dell'aereo e corre con la sua. Il punto si sposta con la nave: tre giri bastano
+static func _incontro(b: Battaglia, nave: StringName, da: Vector3, corre: float, vola: float) -> Vector3:
+	var in_volo: float = maxf(piano(b.luogo(nave), da) - LANCIO, 0.0)
+	var meta: Vector3 = b.luogo(nave)
+	for i: int in 3:
+		var in_acqua: float = maxf(piano(meta, da) - in_volo - CADUTA_SILURO * VEL_SILURO, 0.0)
+		meta = b.anticipo(nave, in_volo / vola + CADUTA_SILURO + in_acqua / corre)
+	return meta
 
 
 ## in fila indiana intorno al campo: ognuno scende sulla rotta della missione, una raffica sul primo bersaglio in piedi, il giro

@@ -4,8 +4,9 @@ extends Resource
 ## Si prepara con strumenti/personaggi (voci.py, poi cuoci_battute.gd); il testo dei sottotitoli sta nelle traduzioni.
 
 const CARTELLA: String = "res://personaggi/voci"
-## la voce che si usa quando manca quella nella lingua di chi gioca: i sottotitoli restano nella sua lingua
-const LINGUA_DI_RISERVA: String = "en"
+## Ognuno parla la sua lingua, come nel 1942: ogni battuta è recitata una volta sola, in una di queste. Chi gioca legge i sottotitoli
+## nella sua (scelta di Davide, 22/12/2026).
+const LINGUE: Array[String] = ["en", "ja"]
 
 @export var chiave: StringName = &""
 @export var lingua: String = ""
@@ -23,20 +24,32 @@ const LINGUA_DI_RISERVA: String = "en"
 @export var frasi: PackedFloat32Array = PackedFloat32Array()
 
 
-static func carica(quale: StringName, in_lingua: String = "") -> Battuta:
-	if in_lingua == "":
-		in_lingua = TranslationServer.get_locale().left(2)
-	for l: String in [in_lingua, LINGUA_DI_RISERVA]:
-		var via: String = "%s/%s/%s.res" % [CARTELLA, l, quale]
-		if ResourceLoader.exists(via):
-			return load(via) as Battuta
-	push_error("battuta sconosciuta: %s" % quale)
-	return null
+## Solo per le prove: le battute che cominciano così fanno finta di non essere registrate. Una missione vera non può fare da esempio:
+## prima o poi riceve la voce.
+static var finta_muta: String = ""
+
+
+## in che lingua è recitata; "" se non è ancora registrata
+static func lingua_di(quale: StringName) -> String:
+	if finta_muta != "" and String(quale).begins_with(finta_muta):
+		return ""
+	for l: String in LINGUE:
+		if ResourceLoader.exists("%s/%s/%s.res" % [CARTELLA, l, quale]):
+			return l
+	return ""
+
+
+static func carica(quale: StringName) -> Battuta:
+	var l: String = lingua_di(quale)
+	if l == "":
+		push_error("battuta sconosciuta: %s" % quale)
+		return null
+	return load("%s/%s/%s.res" % [CARTELLA, l, quale]) as Battuta
 
 
 ## dalla chiave dell'evento RADIO: &"op3-m1.radio.aiuto" e &"op3-m1_radio_aiuto" sono la stessa battuta
-static func da_evento(nome: StringName, in_lingua: String = "") -> Battuta:
-	return carica(StringName(String(nome).replace(".", "_")), in_lingua)
+static func da_evento(nome: StringName) -> Battuta:
+	return carica(StringName(String(nome).replace(".", "_")))
 
 
 ## la chiave del testo nelle traduzioni: op3-m1_briefing_1, _2 …

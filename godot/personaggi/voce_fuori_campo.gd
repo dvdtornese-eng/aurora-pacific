@@ -13,8 +13,8 @@ func _init() -> void:
 	bus = &"Voci"
 
 
-func parla(quale: StringName, lingua: String = "") -> void:
-	var b: Battuta = Battuta.carica(quale, lingua)
+func parla(quale: StringName) -> void:
+	var b: Battuta = Battuta.carica(quale)
 	if b == null:
 		finito.emit.call_deferred()
 		return

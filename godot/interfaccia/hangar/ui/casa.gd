@@ -60,7 +60,7 @@ func _scritte() -> void:
 	# in campagna l'aereo lo dà la missione: al suo posto stanno le stelle già prese
 	var in_campagna: bool = SceltaVolo.modalita == &"campagna"
 	_riga_aereo.visible = not in_campagna
-	KitMenu.adatta(_riga_aereo, _nome_aereo, TemaUI.testo(), 12.0, largo, p)
+	KitMenu.adatta(_riga_aereo, _nome_aereo, TemaUI.testo(), 13.0, largo, p)
 	if _stelle != null:
 		tasto_volo.remove_child(_stelle)
 		_stelle.queue_free()
@@ -101,7 +101,7 @@ func impagina(area: Rect2, p: float) -> void:
 	# il sottotitolo è piccolo e può finire sul cielo chiaro: un contorno scuro lo tiene leggibile
 	_sotto.add_theme_color_override("font_outline_color", Color(TemaUI.NOTTE, 0.85))
 	_sotto.add_theme_constant_override("outline_size", int(4.0 * p))
-	KitMenu.adatta(_sotto, _dove(), TemaUI.testo(), clampf(corpo_titolo * 0.42, 11.0, 17.0), area.size.x - 12.0 * p, p)
+	KitMenu.adatta(_sotto, _dove(), TemaUI.testo(), clampf(corpo_titolo * 0.45, 13.0, 18.0), area.size.x - 12.0 * p, p)
 	var h_titolo: float = corpo_titolo * 1.3 * p
 	var h_sotto: float = h_titolo * 0.6
 	_titolo.size = Vector2(0.0, h_titolo)

@@ -57,6 +57,18 @@ static func voce_di(chiave: StringName) -> StringName:
 	return StringName(_voce(chiave).get("voce", ""))
 
 
+## come si chiama alla radio chi parla in questa missione («nome» in testi/<id>.json → voci), vuoto se vale il nome di sempre
+static func nome_alla_radio(missione_id: StringName, chi: StringName, lingua: StringName = &"en") -> String:
+	var voci: Dictionary = _leggi("testi/%s.json" % missione_id).get("voci", {})
+	var nome: Dictionary = (voci.get(String(chi), {}) as Dictionary).get("nome", {})
+	return nome.get(String(lingua), nome.get("en", ""))
+
+
+## una battuta che chi sta a bordo dice alla radio, non all'interfono
+static func via_radio(chiave: StringName) -> bool:
+	return _voce(chiave).get("via_radio", false)
+
+
 ## la battuta recitata ha lo stesso nome della chiave, con _ al posto dei punti (Personaggio.parla, voci/<lingua>/…)
 static func battuta(chiave: StringName) -> StringName:
 	return StringName(String(chiave).replace(".", "_"))
@@ -72,6 +84,8 @@ static func partenza(dati: Dictionary, id: StringName) -> Vector3:
 	var g: Dictionary = gruppo(dati, id)
 	if g.has("pos"):
 		return punto(g["pos"])
+	if g.has("sul_ponte"):                 # il posto preciso glielo dà Portaerei, quando la nave c'è
+		return partenza(dati, StringName((g["sul_ponte"] as Dictionary)["nave"]))
 	var accanto: Dictionary = g["accanto"]
 	var capo: Dictionary = gruppo(dati, StringName(accanto["a"]))
 	var s: Vector3 = punto(accanto["scarto"])
@@ -82,7 +96,10 @@ static func partenza(dati: Dictionary, id: StringName) -> Vector3:
 ## la rotta di partenza in gradi bussola: la sua, o quella di chi ha accanto
 static func rotta(dati: Dictionary, id: StringName) -> float:
 	var g: Dictionary = gruppo(dati, id)
-	return g["rotta"] if g.has("rotta") else rotta(dati, StringName((g["accanto"] as Dictionary)["a"]))
+	if g.has("rotta"):
+		return g["rotta"]
+	var altro: Dictionary = g["sul_ponte"] if g.has("sul_ponte") else g["accanto"]
+	return rotta(dati, StringName(altro.get("nave", altro.get("a", ""))))
 
 
 ## un gruppo di aerei, il giocatore o una nave, per nome

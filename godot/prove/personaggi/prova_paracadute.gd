@@ -1,6 +1,5 @@
 extends Prova
-## Chi si lancia: peso dei modelli, caduta, apertura, discesa e pendolo. La calotta di Meshy non c'è ancora: qui sta al suo posto
-## una scena vuota, e finché manca nella partita non si lancia nessuno.
+## Chi si lancia: peso dei modelli, caduta, apertura, discesa e pendolo. La calotta è di Meshy.
 
 const SQUADRE: Array[int] = [Mezzo.USA, Mezzo.GIAPPONE]
 const OSSA: Array[StringName] = [&"Bacino", &"Petto", &"Testa", &"BraccioDx", &"AvambraccioDx", &"BraccioSx", &"AvambraccioSx", &"CosciaDx", &"GambaDx", &"CosciaSx", &"GambaSx"]
@@ -33,6 +32,48 @@ func prova_peso_dei_modelli() -> void:
 					verifica(ossa.find_bone(o) >= 0 and ossa.get_bone_global_rest(ossa.find_bone(o)).basis.is_equal_approx(Basis.IDENTITY), "%s: l'osso %s c'è ed è dritto" % [via, o])
 				vicino(ossa.get_bone_global_rest(ossa.find_bone(&"AvambraccioDx")).origin.x, 0.38, 0.12, via + ": il braccio destro è a destra")
 			n.free()
+
+
+## la calotta: leggera, bianca, larga 24 piedi, a facce singole, e con le funi che arrivano alle mani
+func prova_calotta() -> void:
+	var n: Node3D = Paracadutista.CALOTTA.instantiate() as Node3D
+	var cupola: MeshInstance3D = n.get_node(^"Cupola") as MeshInstance3D
+	var funi: MeshInstance3D = n.get_node(^"Funi") as MeshInstance3D
+	var triangoli: int = 0
+	for m: MeshInstance3D in [cupola, funi] as Array[MeshInstance3D]:
+		uguale(m.mesh.get_surface_count(), 1, "%s: un materiale solo" % m.name)
+		uguale(m.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s: niente ombra, se no l'interno diventa nero" % m.name)
+		triangoli += (m.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+	verifica(triangoli <= 6000, "%d triangoli" % triangoli)
+	var seta: BaseMaterial3D = cupola.material_override as BaseMaterial3D
+	uguale(seta.cull_mode, BaseMaterial3D.CULL_BACK, "la seta è a una faccia sola")
+	for t: Texture2D in [seta.albedo_texture, seta.normal_texture] as Array[Texture2D]:
+		verifica(t.get_image().is_compressed() and t.get_image().has_mipmaps() and t.get_width() <= 1024, t.resource_path + ": compressa, piccola e con le mipmap")
+	var a: AABB = cupola.mesh.get_aabb()
+	vicino(a.size.x, 7.3, 0.4, "larga 24 piedi")
+	vicino(a.position.y, 0.0, 0.1, "lo zero è alla bocca")
+	verifica(a.end.y > 2.0 and a.end.y < 4.0, "alta %.1f m" % a.end.y)
+	vicino(funi.mesh.get_aabb().position.y, -Paracadutista.FUNI, 0.1, "le funi arrivano alle mani")
+	verifica(funi.mesh.get_aabb().end.y < 0.6, "e partono dall'orlo")
+	n.free()
+
+
+## mentre si apre e mentre scende le funi stanno fra l'orlo e le mani; quando tocca l'acqua la calotta scende senza salti e si posa
+func prova_funi_e_atterraggio() -> void:
+	var p: Paracadutista = _lancia(Mezzo.USA, Vector3(0.0, 300.0, 0.0), Vector3(0.0, 0.0, -90.0))
+	var prima: float = 0.0
+	var salto: float = 0.0
+	while not p.finito():
+		p.avanza(1.0 / 60.0, Vector3.ZERO, 0.0)
+		var alta: float = p._perno.position.y
+		if p.fase != Paracadutista.Fase.ARRIVATO:
+			vicino(p._funi.scale.y * Paracadutista.FUNI, maxf(alta, 0.07), 0.01, "le funi finiscono nelle mani")
+		if p.fase == Paracadutista.Fase.ARRIVATO:
+			salto = maxf(salto, absf(alta - prima))
+		prima = alta
+	verifica(salto < 0.12, "la calotta scende senza salti (%.2f m)" % salto)
+	verifica(prima + p.position.y < 0.3 and p._cupola.scale.y < 0.1, "alla fine è stesa sull'acqua")
+	p.queue_free()
 
 
 ## da 2.000 m a 110 m/s: cade, si apre, frena senza strappi impossibili, scende piano, arriva sull'acqua e poi sparisce
@@ -127,9 +168,8 @@ func prova_uguale_a_ogni_ritmo() -> void:
 	verifica(piega[0].distance_to(piega[1]) < 0.03, "dopo 12 s la stessa inclinazione")
 
 
-## nel volo: l'evento della partita lo fa nascere; senza calotta non nasce nessuno; in pausa sta fermo; sono sei al massimo
+## nel volo: l'evento della partita lo fa nascere; in pausa sta fermo; sono sei al massimo
 func prova_nel_volo() -> void:
-	uguale(Paracadutista.pronto(), ResourceLoader.exists(Paracadutista.CALOTTA), "è pronto quando c'è la calotta")
 	var pezzo: PersonaggiInScena = (load("res://personaggi/personaggi.tscn") as PackedScene).instantiate() as PersonaggiInScena
 	var scena: ScenaVolo = ScenaVolo.new()
 	scena.palcoscenico = Node3D.new()
@@ -138,10 +178,6 @@ func prova_nel_volo() -> void:
 	pezzo._scena = scena
 	var e: Evento = Evento.new(Evento.Tipo.PARACADUTE, Vector3(0.0, 1000.0, 0.0))
 	e.vel = Vector3(0.0, 0.0, -100.0)
-	if not Paracadutista.pronto():
-		pezzo.evento(e)
-		uguale(pezzo.paracadutisti.size(), 0, "senza calotta non si lancia nessuno")
-	pezzo.calotta = _calotta_finta()
 	pezzo.evento(Evento.new(Evento.Tipo.ABBATTUTO, Vector3.ZERO))
 	uguale(pezzo.paracadutisti.size(), 0, "solo l'evento PARACADUTE")
 	for i: int in 9:
@@ -168,16 +204,8 @@ func prova_nel_volo() -> void:
 	scena.free()
 
 
-func _calotta_finta() -> PackedScene:
-	var n: Node3D = Node3D.new()
-	var s: PackedScene = PackedScene.new()
-	s.pack(n)
-	n.free()
-	return s
-
-
 func _lancia(squadra: int, pos: Vector3, vel: Vector3) -> Paracadutista:
 	var p: Paracadutista = Paracadutista.new()
 	radice.add_child(p)
-	p.prepara(squadra, pos, vel, ProfiloGrafico.new(), _calotta_finta())
+	p.prepara(squadra, pos, vel, ProfiloGrafico.new())
 	return p

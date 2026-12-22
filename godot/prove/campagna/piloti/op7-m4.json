@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "in_acqua", "fai": "caccia", "chi": ["zero_a"]},
+  {"dopo": "in_acqua", "finche": "vira", "fai": "mitraglia", "su": "fumizuki"},
+  {"dopo": "arrivano", "fai": "caccia", "chi": ["zero_b"], "bassa": 40},
+  {"dopo": "vira", "finche": "arrivano", "fai": "vai", "dove": "kingfisher", "quota": 500},
+  {"fai": "caccia", "chi": ["zero_a", "zero_b"]},
+  {"fai": "vai", "dove": "kingfisher", "quota": 400}
+ ]
+}
