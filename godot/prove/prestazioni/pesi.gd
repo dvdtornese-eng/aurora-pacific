@@ -60,6 +60,8 @@ func _parti(volo: ScenaVolo) -> Array[Array]:
 		["senza effetti", volo.pezzi.get(&"effetti"), &"visible", false],
 		["senza aerei e navi", volo.palcoscenico, &"visible", false],
 		["senza strumenti a schermo", volo.pezzi.get(&"interfaccia"), &"visible", false],
+		["ingrandimento semplice (senza MetalFX o FSR2)", vista, &"scaling_3d_mode", Viewport.SCALING_3D_MODE_BILINEAR],
+		["3D a piena risoluzione", vista, &"scaling_3d_scale", 1.0],
 		["3D a due terzi di risoluzione", vista, &"scaling_3d_scale", 0.67],
 		["3D a metà risoluzione", vista, &"scaling_3d_scale", 0.5],
 	]

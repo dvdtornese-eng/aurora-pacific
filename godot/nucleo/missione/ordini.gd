@@ -7,6 +7,8 @@ extends RefCounted
 
 enum Ordine { NESSUNO, COPRIMI, ATTACCA, IN_FORMAZIONE, IL_MIO_BERSAGLIO, SCIOGLIETE, A_CASA }
 
+const NOMI: Array[StringName] = [&"", &"COVER", &"ATTACK", &"FORM UP", &"MY TARGET", &"BREAK", &"GO HOME"]   ## per l'Evento ORDINE
+
 const SENTE: float = 6000.0        ## m: più lontano di così il gregario non risponde
 const DAVANTI: float = 0.9         ## coseno di circa 25 gradi: il bersaglio indicato col muso
 const MIRA: float = 7000.0         ## m: fin dove si può indicare
@@ -23,6 +25,19 @@ static func gregari(b: Battaglia) -> Array[GruppoMissione]:
 		if primo != null and (primo.pos - b.giocatore.pos).length_squared() < SENTE * SENTE:
 			t.append(g)
 	return t
+
+
+## l'aereo più vicino al giocatore fra quelli che ascoltano: è lui che risponde
+static func vicino(b: Battaglia, chi: Array[GruppoMissione]) -> Aereo:
+	var scelto: Aereo = null
+	var meglio: float = INF
+	for g: GruppoMissione in chi:
+		var a: Aereo = b.primo_di(g.nome)
+		var d: float = (a.pos - b.giocatore.pos).length_squared()
+		if d < meglio:
+			meglio = d
+			scelto = a
+	return scelto
 
 
 ## vero se qualcuno ha sentito e può obbedire

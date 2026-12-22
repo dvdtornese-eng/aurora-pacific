@@ -3,6 +3,7 @@
  "nome": "Mitsubishi G4M1",
  "nazione": "Giappone",
  "volo": {
+  "carrello_s": 15,
   "motori": 2,
   "massa_combattimento_kg": 9500,
   "superficie_alare_m2": 78.13,
