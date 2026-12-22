@@ -1,0 +1,17 @@
+{
+ "battute": 80,
+ "dubbie": [
+  {
+   "battuta": "ja/op10-g2_radio_rientrate",
+   "voto": 0.67,
+   "scritto": "帰投せよ。",
+   "udito": "気のせよ"
+  },
+  {
+   "battuta": "ja/op10-g1_radio_aiutato",
+   "voto": 0.67,
+   "scritto": "こりゃあ、二十九まで、生きられるかもしれんな。",
+   "udito": "これは29まで生きられるかもしれんな"
+  }
+ ]
+}

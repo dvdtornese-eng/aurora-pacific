@@ -1,0 +1,29 @@
+{
+ "battute": 96,
+ "dubbie": [
+  {
+   "battuta": "en/op6-m2_radio_orario",
+   "voto": 0.78,
+   "scritto": "Nine thirty-four. If the numbers are right, it's now.",
+   "udito": "934. If the numbers are right, it's now."
+  },
+  {
+   "battuta": "en/op8-m2_radio_vettore",
+   "voto": 0.76,
+   "scritto": "Falcon One, vector two six five, angels eighteen. Many bogeys. Very many.",
+   "udito": "Falcon 1, Vector 2, 6-5, Angels 18, many bogies, very many."
+  },
+  {
+   "battuta": "en/op5-s2_debriefing_vittoria",
+   "voto": 0.77,
+   "scritto": "A hundred and ten bombers. Ninety-two fighters. I counted them twice, with the lens.",
+   "udito": "110 bombers, 92 fighters, I counted them twice with the lens."
+  },
+  {
+   "battuta": "en/op2-m1_radio_su",
+   "voto": 0.69,
+   "scritto": "Now climb! Four hundred meters!",
+   "udito": "Now climb! 400 meters!"
+  }
+ ]
+}
