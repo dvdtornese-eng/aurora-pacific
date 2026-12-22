@@ -246,6 +246,9 @@ jobs:
           path: godot-prove/pacchi/pagina-web
       - name: Browser
         run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
+      - name: La pagina da sola, con la linea che cade
+        if: matrix.programmi
+        run: node godot/strumenti/web/prova-pagina.mjs --motore ${{ matrix.motore }}
       # se questo passo non riesce la pagina resta com'era, e funziona lo stesso
       - name: Programmi della scheda grafica, per chi apre la prima volta
         if: matrix.programmi
