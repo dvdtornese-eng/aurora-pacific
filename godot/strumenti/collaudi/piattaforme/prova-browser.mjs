@@ -7,6 +7,7 @@
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
+//        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, e due foto dopo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
 // «aperto» è il browser di tutti i giorni, senza safaridriver: su un Mac vero misura quanto corre davvero (browser-aperto.mjs).
@@ -328,11 +329,15 @@ async function apriSafari(nome) {
 
 /** la pagina sa fare un video di ciò che si vede (la giocata migliore)? Lo registra davvero, lo riapre e guarda che non sia nero o tutto uguale */
 async function provaVideo(pagina) {
+  // sul Mac virtuale di GitHub Safari non regge le tele 2D nemmeno senza il gioco (vedi leggiScheda), e copiarci il gioco gli fa perdere la scheda grafica: lì il video non si può provare
+  if (/tela 2D non si rilegge/.test(await pagina.valuta(leggiScheda))) return { testo: 'video NON VERIFICATO: su questo computer le tele 2D sono rotte anche senza il gioco. Si prova su un Mac vero' };
   const p = await pagina.valuta(() => typeof window.auroraPagina?.gira === 'function' && (window.auroraPagina.buttaVideo(), window.auroraPagina.gira(true), true));
   if (!p) return { testo: 'questa pagina non fa video' };
-  await pausa(5000);
+  // con la scheda grafica finta di GitHub un fotogramma dura più di un secondo, e di tre fotogrammi non esce un video: se ne aspettano 15, al massimo un minuto
+  await pagina.valuta(() => { const s = window.__spia, conta = () => { s.ripresi++; requestAnimationFrame(conta); }; s.ripresi = 0; requestAnimationFrame(conta); });
+  for (let i = 0; i < 120 && (i < 10 || await pagina.valuta(() => window.__spia.ripresi) < 15); i++) await pausa(500);
   await pagina.valuta(() => { window.auroraPagina.gira(false); });
-  for (let i = 0; i < 20 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
+  for (let i = 0; i < 60 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
   if (!await pagina.valuta(() => window.auroraPagina.haVideo())) return { testo: 'questo browser non sa registrare: il tasto VIDEO non compare' };
   await pagina.valuta(() => {
     const crea = URL.createObjectURL, clic = HTMLAnchorElement.prototype.click, puo = navigator.canShare;
@@ -349,7 +354,7 @@ async function provaVideo(pagina) {
     const v = window.__spia.film, t = document.createElement('canvas'), largo = t.width = t.height = 16, d = t.getContext('2d');
     d.drawImage(v, 0, 0, largo, largo);
     const p = d.getImageData(0, 0, largo, largo).data, luce = [...Array(largo * largo).keys()].map((i) => p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2]);
-    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
+    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${window.__spia.ripresi} fotogrammi, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
     if (v.error || !v.videoWidth || chiaro < 40 || chiaro - scuro < 15) r.difetto = `il video della giocata non si vede: ${r.testo}${v.error ? `, ${v.error.message}` : ''}`;
     return r;
   });
@@ -394,7 +399,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.registra ? '?prepara=tutto' : ''}`);
+    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -404,6 +409,11 @@ async function tappa(motore, server, quale, nome, dove) {
     await pausa(Number(op.secondi || 40) * 1000);
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
     await foto(quale);
+    if (quale === 'volo' && op.premi) {      // un tasto dello schermo: «--premi 0.72x0.62», in parti della pagina
+      const [px, py] = op.premi.split('x').map(Number), [lx, ly] = await pagina.valuta(() => [innerWidth, innerHeight]);
+      await pagina.tocca(px * lx, py * ly);
+      for (const n of [1, 2]) { await pausa(1500); await foto(`tocco-${n}`); }
+    }
     if (quale === 'volo') {
       const v = await provaVideo(pagina);
       console.log(`       ${nome}: ${v.testo}`);

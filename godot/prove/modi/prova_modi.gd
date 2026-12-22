@@ -76,7 +76,17 @@ func prova_stesso_seme_stesso_volo() -> void:
 			diversi[JSON.stringify(Modi.missione(id, {"aereo": "f4u", "seme": seme}))] = true
 		uguale(diversi.size(), 8, "%s: con un altro seme è un altro volo" % id)
 	verifica(int(Modi.missione(&"dogfight")["scelte"]["seme"]) > 0, "senza seme ne prende uno a caso, e lo ricorda")
-	uguale(Modi.missione(&"dogfight", {"aereo": "pby"})["giocatore"]["tipo"], Modi.RISERVA, "un aereo senza dati di volo non parte: al suo posto quello di riserva")
+	uguale(Modi.missione(&"dogfight", {"aereo": "aereo_inventato"})["giocatore"]["tipo"], Modi.RISERVA, "un aereo senza dati di volo non parte: al suo posto quello di riserva")
+
+
+## Prima del 22/12 chi non era nell'elenco prendeva le bombe americane da 500 libbre, anche con l'Oscar
+func prova_ogni_aereo_porta_le_bombe_di_casa_sua() -> void:
+	var nostre: Array[StringName] = [&"bomba_100", &"bomba_500", &"bomba_1000", &"siluro_mk13", &"razzo_127"]
+	for f: String in DirAccess.get_files_at("res://dati/aerei"):
+		var id: String = f.get_basename()
+		var usa: bool = ScritturaModi.parte_di(id) == "usa"
+		for t: StringName in Ordigno.CARICHI[StringName(ModoLibera.CARICHI.get(id, ModoLibera.CARICHI[""]))]:
+			verifica(nostre.has(t) == usa, "%s porta %s" % [id, t])
 
 
 ## regola di Davide: nel duello niente carichi e niente terra; i carichi solo in battaglia libera e solo se chiesti

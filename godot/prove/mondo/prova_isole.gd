@@ -262,8 +262,8 @@ func prova_origine_mobile_e_triangoli() -> void:
 		var tetto: int = 450000 if profilo == "high" else 160000
 		verifica(peggio < tetto, "terreno %s: %d triangoli in tutto, tetto %d" % [profilo, peggio, tetto])
 		nota("terreno %s: al massimo %d triangoli tutto attorno alla camera" % [profilo, peggio])
-		isole.queue_free()
-		camera.queue_free()
+		isole.free()
+		camera.free()
 	Mondo.metti_origine(Vector3.ZERO)
 
 
@@ -461,7 +461,7 @@ func prova_la_memoria_sul_telefono() -> void:
 		var mb: float = byte / 1048576.0
 		verifica(mb > 5.0 and mb < tetti[id], "%s sul telefono: %.1f MB di texture (tetto %.0f)" % [id, mb, tetti[id]])
 		nota("%s, texture di isole e fondale sul telefono: %.1f MB" % [id, mb])
-	isole.queue_free()
+	isole.free()
 	await fotogrammi(2)
 
 
@@ -479,7 +479,7 @@ func prova_piste_di_corallo_e_macchia_all_alba() -> void:
 		vicino(misure[0].x * 2.0, isole.mappa["piste"][0]["lunghezza"], 0.5, "%s: la prima pista arriva allo shader" % id)
 	for via: String in ["res://isole/terreno.gdshader", "res://isole/pianta.gdshader"]:
 		verifica(FileAccess.get_file_as_string(via).contains("schiarita_fogliame(aria_sole_vero().y"), "%s schiarisce il fogliame all'alba" % via)
-	isole.queue_free()
+	isole.free()
 
 
 ## con l'antialias dei telefoni i valori interpolati si leggono anche fuori dal triangolo: un'isola lontana si riempiva di
@@ -539,7 +539,7 @@ func prova_il_fondale_non_si_ripete() -> void:
 			if quanto > peggio.y:
 				peggio = Vector2(salto * 8.0, quanto)
 		verifica(peggio.y < 0.5, "x %d: il fondale si ripete ogni %d m (somiglianza %.2f)" % [x, peggio.x, peggio.y])
-	isole.queue_free()
+	isole.free()
 
 
 ## il profilo «web» non era in nessuna tabella: nel browser dell'iPhone le isole giravano con le misure del Mac (420 ordini di
@@ -567,7 +567,7 @@ func prova_il_browser_usa_le_misure_del_telefono() -> void:
 			alberi += m.multimesh.instance_count
 	uguale(lontani, 2, "gli alberi lontani sono un ordine solo per specie: casuarine e palme")
 	verifica(alberi > 1000, "e ci sono tutti (%d)" % alberi)
-	isole.queue_free()
+	isole.free()
 
 
 ## nel browser le quote arrivano col pacchetto della mappa: prima di allora il menu fa già una partita di prova per contare i mezzi, e
@@ -598,3 +598,17 @@ func prova_le_fotografie_delle_piante_hanno_il_bordo_vuoto() -> void:
 				sporchi += int(foto.get_pixel(x, y).a > 0.3)
 		uguale(sporchi, 0, "%s: bordi vuoti" % nome)
 	verifica(FileAccess.get_file_as_string("res://isole/pianta.gdshader").contains("t.a *= step(casuarina ? 0.02 : 0.04, UV.y)"), "pianta.gdshader taglia la prima riga della foto")
+
+
+## nel browser le quote viaggiano in un WebP senza perdita: rilette devono essere gli stessi byte, altrimenti si vola su un'altra isola
+func prova_le_quote_strette_sono_le_stesse() -> void:
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mappe/roi.json"))
+	var intere: PackedByteArray = GrigliaQuote.leggi("res://dati/mappe/" + String(m["file"]))
+	var strette: GDScript = load("res://strumenti/pacchetti/quote_strette.gd")
+	var via: String = "user://prova_quote_strette.bin"
+	var f: FileAccess = FileAccess.open(via, FileAccess.WRITE)
+	f.store_buffer(strette.stretta(intere, int(m["lati"][0]), int(m["lati"][1])))
+	f.close()
+	verifica(FileAccess.get_file_as_bytes(via).size() < intere.size() / 3, "strette pesano meno di un terzo")
+	verifica(GrigliaQuote.leggi(via) == intere, "rilette sono le stesse")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(via))

@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "sganciato", "alt": "vuoto", "fai": "silura", "su": ["chikuma"], "anticipa": true},
+  {"dopo": "vuoto", "finche": "finta_1", "fai": "rimbalza", "su": ["haguro"], "armi": true},
+  {"dopo": "finta_1", "finche": "finta_2", "fai": "rimbalza", "su": ["kongo"], "armi": true},
+  {"dopo": "si_stacca", "finche": "se_ne_vanno", "fai": "rimbalza", "su": ["haguro"], "armi": true},
+  {"fai": "vai", "dove": "nostra", "quota": 300}
+ ]
+}

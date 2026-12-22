@@ -40,7 +40,7 @@
 | grayson | cacciatorpediniere | -1350, 946 | 80 | 27 |
 | balch | cacciatorpediniere | 2180, 150 | 80 | 27 |
 
-Finché manca il modello giusto: `d3a` usa `b5n`, `enterprise` usa `yorktown`, `ncarolina` usa `haruna`, `portland` usa `minneapolis`, `atlanta` usa `fletcher`, `grayson` usa `fletcher`, `balch` usa `fletcher`.
+Finché manca il modello giusto: `enterprise` usa `yorktown`, `portland` usa `minneapolis`, `atlanta` usa `fletcher`, `grayson` usa `fletcher`, `balch` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

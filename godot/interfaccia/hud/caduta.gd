@@ -2,8 +2,9 @@ extends "res://interfaccia/hud/pezzo.gd"
 ## Il mirino di caduta: dove finirebbe adesso l'ordigno appeso, con gli stessi conti della simulazione. Niente parole.
 ## - Bomba: un cerchietto sul punto in cui cadrebbe. Se il punto è fuori vista sta sul bordo, dalla sua parte.
 ## - Bomba ritardata, bassi sull'acqua: un puntino a ogni rimbalzo, e il cerchietto sulla nave che prende o dove va a fondo.
+## - Bombe col paracadutino: il cerchietto dove cade la prima, un puntino per ognuna delle altre della fila.
 ## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
-##   linea va messa dentro la porta.
+##   linea va messa dentro la porta. Se la nave sa schivare si accende solo da vicino (CERTO).
 ## Crema = cade qui e non prende niente; pieno e del colore dei nemici = mollando adesso va a segno; una croce = il siluro si
 ## romperebbe toccando l'acqua (troppo alto o troppo veloce) o arriverebbe prima di essere innescato.
 ## Si vede solo con qualcosa appeso e un nemico sul mare o a terra entro PORTATA.
@@ -17,6 +18,7 @@ const RAGGIO: float = 9.0
 const PORTA_MINIMA: float = 16.0       ## punti fra i due pali
 const PALO: float = 18.0
 const CONO_SILURO: float = 1.0         ## rad: una nave veloce di traverso chiede fino a 45 gradi di anticipo
+const CERTO: float = 850.0             ## m di corsa: da più lontano una nave che schiva fa in tempo a girare, e il segno pieno sarebbe una bugia
 const SCURO: Color = Color(0.02, 0.04, 0.05)
 
 
@@ -29,12 +31,13 @@ class Previsione extends RefCounted:
 	var fine: Vector3 = Vector3.ZERO       ## fin dove si disegna la corsa
 	var incontro: Vector3 = Vector3.INF    ## dove sarà la nave quando il siluro ci arriva
 	var mezza_nave: Vector3 = Vector3.ZERO ## dal suo centro alla prua, sul mare
-	var tocchi: PackedVector3Array = []    ## bomba ritardata: dove rimbalza prima di arrivare
+	var tocchi: PackedVector3Array = []    ## bomba ritardata: dove rimbalza prima di arrivare; bombe frenate: dove cadono le altre
 
 
 var segni: Segni = null                ## per sapere che cosa è coperto dagli strumenti
 var ora: Previsione = null             ## null = niente da mostrare
 var a_segno: bool = false
+var trattieni: bool = false            ## la missione non ha ancora dato l'ordine: niente mirino (Obiettivi.trattieni)
 var _p: Vector2 = Vector2.ZERO         ## punti
 var _fine: Vector2 = Vector2.ZERO
 var _porta: PackedVector2Array = []    ## i piedi dei due pali, vuota = non si vede
@@ -45,14 +48,17 @@ var _angolo: float = 0.0
 
 # ---------------------------------------------------------------- i conti
 
-static func prevedi(p: Partita) -> Previsione:
+## `scelte`: gli id delle navi segnate dalla missione. Finché ce n'è una a galla il siluro mira solo a quelle; se no alla più vicina alla linea
+static func prevedi(p: Partita, scelte: PackedInt32Array = []) -> Previsione:
 	var io: Aereo = p.giocatore
 	if io == null or not io.vivo or io.a_terra or io.carico_rimasto <= 0 or io.appeso == &"" or p.finita:
 		return null
 	if io.pos.y - p.mondo.quota_suolo(io.pos.x, io.pos.z) < QUOTA_MINIMA or not _ce_un_bersaglio(p, io):
 		return null
 	var da: Vector3 = io.pos - io.sopra() * 1.6     # come si stacca in Battaglia
-	return _siluro(p, io, da) if Ordigno.SILURI.has(io.appeso) else _bomba(p, io, da)
+	if Ordigno.RAZZI.has(io.appeso):
+		return null                       # vanno dove guarda il muso: basta il mirino
+	return _siluro(p, io, da, scelte) if Ordigno.SILURI.has(io.appeso) else _bomba(p, io, da)
 
 
 static func _ce_un_bersaglio(p: Partita, io: Aereo) -> bool:
@@ -70,6 +76,8 @@ static func _dove(da: Vector3, v: Vector3, t: float) -> Vector3:
 static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	var r: Previsione = Previsione.new()
 	var v: Vector3 = p.velocita_di_sgancio()
+	if io.frenate:
+		return _fila(p, io, da, v, r)
 	if io.ritardate:
 		var archi: Array[Array] = Ordigno.archi(da, v)
 		if archi.size() > 2 and p.mondo.quota_suolo((archi[1][1] as Vector3).x, (archi[1][1] as Vector3).z) <= 0.3:
@@ -90,6 +98,25 @@ static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 		if m is Installazione and m.vivo and m.pare_nemico(io) and Vector2(m.pos.x - r.punto.x, m.pos.z - r.punto.z).length() <= (m as Installazione).raggio:
 			r.preso = m
 			return r
+	return r
+
+
+## una fila di bombe col paracadutino, tirando dritto: basta che una vada a segno
+static func _fila(p: Partita, io: Aereo, da: Vector3, v: Vector3, r: Previsione) -> Previsione:
+	var suolo: float = p.mondo.quota_suolo(da.x, da.z)
+	for i: int in mini(Ordigno.A_FILA, io.carico_rimasto):
+		var qui: Vector3 = da + v * (i * Ordigno.OGNI * Partita.DT)
+		var li: Vector3 = Ordigno.dove_frenata(qui, v, p.deriva_di_sgancio(qui, v), suolo)
+		suolo = p.mondo.quota_suolo(li.x, li.z)
+		li.y = suolo
+		if i == 0:
+			r.punto = li
+		else:
+			r.tocchi.append(li)
+		for m: Mezzo in p.altri:
+			if r.preso == null and m is Installazione and m.vivo and m.pare_nemico(io) \
+					and Vector2(m.pos.x - li.x, m.pos.z - li.z).length() <= minf((m as Installazione).raggio, Ordigno.SCHEGGE):
+				r.preso = m
 	return r
 
 
@@ -124,7 +151,7 @@ static func _prende(n: Nave, da: Vector3, v: Vector3, dopo: float = 0.0, pezzi: 
 	return false
 
 
-static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
+static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array) -> Previsione:
 	var r: Previsione = Previsione.new()
 	r.siluro = true
 	var dati: Array = Ordigno.SILURI[io.appeso]
@@ -137,11 +164,13 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	var h: Vector3 = piano.normalized()
 	var corre: float = dati[0]
 	var portata: float = dati[1]
-	# la nave più vicina alla linea è quella a cui si sta mirando
+	# la nave più vicina alla linea è quella a cui si sta mirando. Se la missione ne ha segnata una, il mirino parla solo di lei: in op7-g1,
+	# con l'incrociatore ancora lontano, si accendeva sul cacciatorpediniere di scorta e l'unico siluro partiva per la nave sbagliata
 	var meglio: float = CONO_SILURO
 	var mira: Nave = null
+	var segnata: bool = p.navi.any(func(n: Nave) -> bool: return scelte.has(n.id) and _da_affondare(n, io))
 	for n: Nave in p.navi:
-		if not n.vivo or not n.pare_nemico(io) or n.allagamento > 0.4:
+		if not _da_affondare(n, io) or (segnata and not scelte.has(n.id)):
 			continue
 		var li: Vector3 = n.pos + n.vel * t
 		li.y = 0.0
@@ -162,9 +191,14 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 	r.mezza_nave = mira.avanti() * mira.lunga() * 0.5
 	r.mezza_nave.y = 0.0
 	r.buono = r.buono and lungo - mira.larga() * 0.5 > Ordigno.ARMA
-	if r.buono and _arriva(mira, r.punto, h * corre, t, portata / corre):
+	var gira: bool = float(mira.compito.get("schiva_m", 0.0)) > 0.0
+	if r.buono and (lungo <= CERTO or not gira) and _arriva(mira, r.punto, h * corre, t, portata / corre):
 		r.preso = mira
 	return r
+
+
+static func _da_affondare(n: Nave, io: Aereo) -> bool:
+	return n.vivo and n.pare_nemico(io) and n.allagamento <= 0.4
 
 
 ## secondi perché chi corre a `corre` m/s raggiunga una nave che ora sta a `d` e va a `va`; -1 se non ce la fa
@@ -207,7 +241,7 @@ func azzera() -> void:
 
 func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 	var prima: bool = ora != null
-	ora = prevedi(p) if p != null and camera != null else null
+	ora = prevedi(p, segni.obiettivi if segni != null else PackedInt32Array()) if p != null and camera != null and not trattieni else null
 	a_segno = ora != null and ora.preso != null
 	if ora == null:
 		if prima:

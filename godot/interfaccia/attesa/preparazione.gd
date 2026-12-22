@@ -19,6 +19,7 @@ const ESCLUSE: Dictionary = {
 	"res://interfaccia/conto/conto.tscn": "l'account si apre a richiesta: solo pulsanti e testi",
 	"res://mezzi/edifici/torre_controllo/torre_controllo.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
 	"res://mezzi/navi/petroliera/petroliera.tscn": "nessuna missione la usa ancora; quando una la userà entrerà da sola",
+	"res://mezzi/navi/casablanca/casablanca.tscn": "la porterà la missione di Samar (op9-m4); quando una la userà entrerà da sola",
 }
 ## peso di un passo mai misurato, in millisecondi
 const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"armi": 250.0}
@@ -185,9 +186,10 @@ static func squadre_con_pilota(missione: Dictionary, p: Partita) -> Array[int]:
 static func ordigni_da_preparare(p: Partita) -> Array[StringName]:
 	var tipi: Array[StringName] = []
 	for a: Aereo in (p.aerei if p != null else [] as Array[Aereo]):
-		var s: SchedaMezzo = SchedaMezzo.di(a.appeso, &"ordigno") if a.appeso != &"" else null
-		if s != null and ResourceLoader.exists(s.scena) and not tipi.has(a.appeso):
-			tipi.append(a.appeso)
+		for t: StringName in a.portati:
+			var s: SchedaMezzo = SchedaMezzo.di(t, &"ordigno") if not tipi.has(t) else null
+			if s != null and ResourceLoader.exists(s.scena):
+				tipi.append(t)
 	return tipi
 
 

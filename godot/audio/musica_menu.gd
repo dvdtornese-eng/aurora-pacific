@@ -19,4 +19,4 @@ func _ready() -> void:
 	BusAudio.adatta(lettore)
 	add_child(lettore)
 	lettore.play()
-	create_tween().tween_property(lettore, "volume_db", float(d["db"]), 1.5)
+	create_tween().tween_property(lettore, "volume_db", float(d["menu"]["db"]), 1.5)

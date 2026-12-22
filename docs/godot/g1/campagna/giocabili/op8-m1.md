@@ -57,36 +57,36 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 1:51 |  | capo: «Quattro, no! Tira su! Quattro!» |
 | 1:59 |  | quattro: «Quasi. Ancora un secondo. Quasi.» |
 | 2:00 | cade prima (capo) |  |
-| 2:18 |  | quattro: «Sparano da tutte le parti! Mi hanno preso! Dov'è il mare?» |
-| 2:24 |  | capo: «A est, figliolo. Sempre dritto, oltre la spiaggia. Poi sali. Due, stagli sopra.» |
-| 2:30 |  | tre: «Zero, dal sole! Sono tre, e vogliono il ragazzo!» |
-| 2:31 | comincia la fase seconda_ondata |  |
-| 2:31 | entra seconda |  |
-| 2:31 | punto di ripresa |  |
-| 2:31 | nuovo obiettivo: quattro |  |
-| 2:51 |  | tre: «Questi sanno volare, Due. Sta' attento.» |
-| 2:53 | cade seconda (giocatore) |  |
-| 2:59 |  | quattro: «Vedo l'acqua. Vedo l'acqua. Vola ancora. Grazie, Due.» |
-| 2:59 | obiettivo riuscito: quattro |  |
-| 3:27 | cade seconda (giocatore) |  |
-| 3:29 |  | capo: «C'è ancora qualcuno quassù con noi. Trovatelo.» |
-| 3:41 | cade seconda (tre) |  |
-| 3:41 | obiettivo riuscito: cielo |  |
-| 3:41 | esito: vittoria |  |
-| 3:41 | comincia la fase cielo_libero |  |
-| 3:43 |  | capo: «Cielo libero. Qualcuno mi dica quanti erano.» |
-| 3:48 |  | quattro: «Dieci! No, dodici! Saranno stati dodici!» |
-| 3:52 |  | tre: «Sette. Sembrano sempre di più. Scriva sette.» |
-| 3:58 |  | capo: «Scrivetelo. Due, portaci a casa. Guidi tu.» |
+| 2:04 |  | quattro: «Sparano da tutte le parti! Mi hanno preso! Dov'è il mare?» |
+| 2:10 |  | capo: «A est, figliolo. Sempre dritto, oltre la spiaggia. Poi sali. Due, stagli sopra.» |
+| 2:16 |  | tre: «Zero, dal sole! Sono tre, e vogliono il ragazzo!» |
+| 2:17 | comincia la fase seconda_ondata |  |
+| 2:17 | entra seconda |  |
+| 2:17 | punto di ripresa |  |
+| 2:17 | nuovo obiettivo: quattro |  |
+| 2:37 |  | tre: «Questi sanno volare, Due. Sta' attento.» |
+| 2:39 | cade seconda (giocatore) |  |
+| 2:45 |  | quattro: «Vedo l'acqua. Vedo l'acqua. Vola ancora. Grazie, Due.» |
+| 2:45 | obiettivo riuscito: quattro |  |
+| 3:13 | cade seconda (giocatore) |  |
+| 3:15 |  | capo: «C'è ancora qualcuno quassù con noi. Trovatelo.» |
+| 3:27 | cade seconda (tre) |  |
+| 3:27 | obiettivo riuscito: cielo |  |
+| 3:27 | esito: vittoria |  |
+| 3:27 | comincia la fase cielo_libero |  |
+| 3:29 |  | capo: «Cielo libero. Qualcuno mi dica quanti erano.» |
+| 3:34 |  | quattro: «Dieci! No, dodici! Saranno stati dodici!» |
+| 3:38 |  | tre: «Sette. Sembrano sempre di più. Scriva sette.» |
+| 3:44 |  | capo: «Scrivetelo. Due, portaci a casa. Guidi tu.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 5:56 | 0 | 100% | 0 |
-| medio | vittoria | 4:06 | 5 | 87% | 3 |
-| bravo | vittoria | 3:26 | 7 | 97% | 3 |
-| asso | vittoria | 3:03 | 7 | 99% | 3 |
+| medio | vittoria | 3:52 | 5 | 87% | 3 |
+| bravo | vittoria | 3:12 | 7 | 97% | 3 |
+| asso | vittoria | 2:49 | 7 | 99% | 3 |
 | lento | vittoria | 4:24 | 4 | 83% | 2 |
 | in_basso | vittoria | 3:45 | 4 | 55% | 2 |
 | abbattuto | sconfitta | 3:12 | 4 | 0% | 0 |

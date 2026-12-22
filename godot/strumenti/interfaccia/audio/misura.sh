@@ -16,7 +16,7 @@ export HOME="$CASA" XDG_DATA_HOME="$CASA" XDG_CONFIG_HOME="$CASA" XDG_CACHE_HOME
 registra() {  # nome scenario [guasto]: ognuna ha la sua cartella personale, se no si pestano la cache degli shader
 	local C="$CASA/$1"; mkdir -p "$C"
 	HOME="$C" XDG_DATA_HOME="$C" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$C" timeout 900 xvfb-run -a -s "-screen 0 640x480x24" "$GODOT" --path "$PROGETTO" --rendering-method gl_compatibility \
-		--audio-driver Dummy --resolution 64x64 --fixed-fps 60 --quit-after 5000 --write-movie "$E/$1.avi" \
+		--audio-driver Dummy --resolution 64x64 --fixed-fps 60 --quit-after 5400 --write-movie "$E/$1.avi" \
 		res://strumenti/interfaccia/audio/misura.tscn -- --scenario="$2" ${3:+--rompi="$3"} >"$E/$1.log" 2>&1
 	if ! grep -q '^ESITO ' "$E/$1.log" || grep -q '^SCRIPT ERROR\|^ERROR' "$E/$1.log"; then
 		echo "ROSSO: scenario $2 non finito"; grep -m5 -A3 'ERROR' "$E/$1.log"; tail -5 "$E/$1.log"; exit 1
@@ -29,6 +29,7 @@ if [ "${2:-}" = "--rompi" ]; then
 	# guasto | scenario | misura
 	while read -r guasto s m; do
 		if [ "$m" = voce ]; then registra ascolto_muta ascolto muta_voce </dev/null; fi
+		if [ "$m" = primo_piano ]; then registra ondate_mondo ondate senza_musica </dev/null; fi
 		if [ "$m" = picchiata ]; then registra picchiata_lineare picchiata lineare </dev/null; fi
 		registra "$s" "$s" "$guasto" </dev/null
 		echo "guasto «$guasto»:"
@@ -41,12 +42,14 @@ suono ritardo ritardo
 cadenza cadenza cadenza
 voce_bassa ascolto voce
 comprimi picchiata picchiata
+musica_forte ondate primo_piano
 GUASTI
 	[ $male = 0 ] && echo "OK: ogni guasto è stato visto" || echo "PROBLEMA: vedi sopra"
 	exit $male
 fi
 
 # il tempo del filmato non è quello vero: le scene si possono registrare insieme, una per processore
+# ondate_musica e ondate_mondo: la partita a due ondate, prima solo la musica e poi tutto il resto
 # ascolto_muta: la scena di confronto senza la voce, ciò che resta è il mondo; picchiata_lineare: senza saturazione né limitatore
 export -f registra; export E GODOT PROGETTO CASA
 SCELTE="${SOLO:-[a-z_]+}"
@@ -54,6 +57,9 @@ grep -E "^(${SCELTE// /|}) " <<'SCENE' | xargs -P "${PROCESSI:-$(getconf _NPROCE
 demo demo
 ascolto ascolto
 ascolto_muta ascolto muta_voce
+ondate ondate
+ondate_musica ondate solo_musica
+ondate_mondo ondate senza_musica
 caos caos
 picchiata picchiata
 picchiata_lineare picchiata lineare

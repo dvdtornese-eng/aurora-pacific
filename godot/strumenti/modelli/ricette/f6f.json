@@ -1,18 +1,30 @@
 {
  "id": "f6f",
  "nome": "Grumman F6F-3 Hellcat",
- "_misure": "Lette sulle foto ortogonali dell'originale raddrizzato (4 mm per punto). Le cerniere seguono le linee disegnate da Meshy.",
  "origine": {
-  "file": "f6f-hellcat.glb",
-  "ramo": "claude/meshy-grezzi-1812, app-sorgenti/aurora-squadron/pacifico/materiali-meshy-1812/",
+  "file": "f6f-f6f.glb",
+  "pagina": "https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d",
   "muso": "-x",
   "apertura": 13.06,
-  "beccheggio": 9.7,
+  "beccheggio": 0,
   "centro": [
    0,
-   -0.35,
-   -2.0
-  ]
+   0.05,
+   -2.177
+  ],
+  "stacca": true
+ },
+ "misure_vere": {
+  "apertura": 13.06,
+  "lunghezza": 10.24
+ },
+ "vernici": [
+  "DefaultWhite$"
+ ],
+ "tinte": {
+  "DefaultWhite_interior": {
+   "per": "#6f7a55"
+  }
  },
  "colori": {
   "taglio": {
@@ -40,581 +52,2058 @@
    "ruvido": 0.55
   }
  },
- "togli": [
+ "pezzi": [
   {
-   "nome": "filo d'antenna (sfarfalla da lontano)",
-   "gruppi": [
+   "nodo": "via",
+   "scatola": [
     [
-     [
-      -0.06,
-      1.706,
-      2.34
-     ],
-     [
-      0.06,
-      1.706,
-      2.34
-     ],
-     [
-      -0.06,
-      1.59,
-      2.34
-     ],
-     [
-      0.06,
-      1.59,
-      2.34
-     ],
-     [
-      -0.06,
-      1.68,
-      2.81
-     ],
-     [
-      0.06,
-      1.68,
-      2.81
-     ],
-     [
-      -0.06,
-      1.55,
-      2.81
-     ],
-     [
-      0.06,
-      1.55,
-      2.81
-     ]
+     -0.36,
+     0.36
     ],
     [
-     [
-      -0.06,
-      1.68,
-      2.8
-     ],
-     [
-      0.06,
-      1.68,
-      2.8
-     ],
-     [
-      -0.06,
-      1.55,
-      2.8
-     ],
-     [
-      0.06,
-      1.55,
-      2.8
-     ],
-     [
-      -0.06,
-      1.66,
-      3.56
-     ],
-     [
-      0.06,
-      1.66,
-      3.56
-     ],
-     [
-      -0.06,
-      1.55,
-      3.56
-     ],
-     [
-      0.06,
-      1.55,
-      3.56
-     ]
+     0.55,
+     1.67
     ],
     [
-     [
-      -0.06,
-      1.66,
-      3.55
-     ],
-     [
-      0.06,
-      1.66,
-      3.55
-     ],
-     [
-      -0.06,
-      1.55,
-      3.55
-     ],
-     [
-      0.06,
-      1.55,
-      3.55
-     ],
-     [
-      -0.06,
-      1.685,
-      4.31
-     ],
-     [
-      0.06,
-      1.685,
-      4.31
-     ],
-     [
-      -0.06,
-      1.57,
-      4.31
-     ],
-     [
-      0.06,
-      1.57,
-      4.31
-     ]
-    ],
-    [
-     [
-      -0.06,
-      1.685,
-      4.3
-     ],
-     [
-      0.06,
-      1.685,
-      4.3
-     ],
-     [
-      -0.06,
-      1.57,
-      4.3
-     ],
-     [
-      0.06,
-      1.57,
-      4.3
-     ],
-     [
-      -0.06,
-      1.735,
-      5.06
-     ],
-     [
-      0.06,
-      1.735,
-      5.06
-     ],
-     [
-      -0.06,
-      1.62,
-      5.06
-     ],
-     [
-      0.06,
-      1.62,
-      5.06
-     ]
-    ],
-    [
-     [
-      -0.06,
-      1.735,
-      5.05
-     ],
-     [
-      0.06,
-      1.735,
-      5.05
-     ],
-     [
-      -0.06,
-      1.62,
-      5.05
-     ],
-     [
-      0.06,
-      1.62,
-      5.05
-     ],
-     [
-      -0.06,
-      1.86,
-      6.09
-     ],
-     [
-      0.06,
-      1.86,
-      6.09
-     ],
-     [
-      -0.06,
-      1.745,
-      6.09
-     ],
-     [
-      0.06,
-      1.745,
-      6.09
-     ]
-    ],
-    [
-     [
-      -0.06,
-      1.86,
-      6.08
-     ],
-     [
-      0.06,
-      1.86,
-      6.08
-     ],
-     [
-      -0.06,
-      1.745,
-      6.08
-     ],
-     [
-      0.06,
-      1.745,
-      6.08
-     ],
-     [
-      -0.06,
-      1.87,
-      6.19
-     ],
-     [
-      0.06,
-      1.87,
-      6.19
-     ],
-     [
-      -0.06,
-      1.8,
-      6.19
-     ],
-     [
-      0.06,
-      1.8,
-      6.19
-     ]
+     2.26,
+     2.85
     ]
+   ],
+   "nota": "fili dell'antenna staccati dall'albero",
+   "materiale": "DefaultWhite$",
+   "facce": [
+    40,
+    60
    ]
+  },
+  {
+   "gruppo": "quadranti",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     0.55,
+     0.95
+    ],
+    [
+     0.15,
+     0.34
+    ]
+   ],
+   "materiale": "_(ai|alt|asi|compass|rpm|turn|vsi).png"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.35,
+     0.35
+    ],
+    [
+     0.55,
+     0.9
+    ],
+    [
+     0.3,
+     0.33
+    ]
+   ],
+   "nota": "vetrini degli strumenti",
+   "materiale": "Transparent$"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.02,
+     0.02
+    ],
+    [
+     1.6,
+     2.0
+    ],
+    [
+     2.05,
+     6.6
+    ]
+   ],
+   "nota": "filo dell'antenna",
+   "materiale": "DefaultWhite$"
+  },
+  {
+   "gruppo": "mirino",
+   "scatola": [
+    [
+     -0.1,
+     0.1
+    ],
+    [
+     0.9,
+     1.12
+    ],
+    [
+     0.25,
+     0.5
+    ]
+   ],
+   "materiale": "colors|Transparent$"
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.2,
+     1.5
+    ]
+   ],
+   "materiale": "TransparentExt"
+  },
+  {
+   "gruppo": "quadro",
+   "scatola": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.15,
+     0.35
+    ]
+   ],
+   "materiale": "_panel.png"
+  },
+  {
+   "gruppo": "consolle",
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     0.2,
+     1.0
+    ],
+    [
+     -0.1,
+     1.6
+    ]
+   ],
+   "materiale": "_panel.png"
+  },
+  {
+   "gruppo": "vasca",
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     0.2,
+     1.4
+    ],
+    [
+     -0.1,
+     1.6
+    ]
+   ],
+   "materiale": "DefaultWhite_interior",
+   "facce": [
+    500,
+    515
+   ],
+   "raddrizza": true,
+   "rovescia": true
+  },
+  {
+   "gruppo": "telaio_dentro",
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.2,
+     1.5
+    ]
+   ],
+   "materiale": "DefaultWhite_interior",
+   "raddrizza": true
+  },
+  {
+   "gruppo": "telaio",
+   "scatola": [
+    [
+     -0.6,
+     0.6
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.5
+    ]
+   ],
+   "materiale": "DefaultWhite$",
+   "facce": [
+    130,
+    150
+   ],
+   "raddrizza": true
+  },
+  {
+   "gruppo": "pale",
+   "nodo": "Elica",
+   "scatola": [
+    [
+     -1.85,
+     1.85
+    ],
+    [
+     -2.0,
+     1.2
+    ],
+    [
+     -2.7,
+     -2.4
+    ]
+   ],
+   "facce": [
+    200,
+    215
+   ],
+   "raddrizza": true
+  },
+  {
+   "gruppo": "mozzo",
+   "nodo": "Elica",
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -0.2,
+     0.3
+    ],
+    [
+     -3,
+     -2.1
+    ]
+   ],
+   "materiale": "DefaultWhite$",
+   "raddrizza": true
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.75,
+     0.75
+    ],
+    [
+     -0.75,
+     0.9
+    ],
+    [
+     -2.5,
+     -1.3
+    ]
+   ],
+   "nota": "motore da 331.000 triangoli",
+   "materiale": "DefaultWhite_engine"
+  },
+  {
+   "gruppo": "paratia",
+   "scatola": [
+    [
+     -0.78,
+     0.78
+    ],
+    [
+     -0.72,
+     0.85
+    ],
+    [
+     -1.86,
+     -1.75
+    ]
+   ],
+   "materiale": "R2800",
+   "scala": [
+    0.86,
+    0.86,
+    1
+   ]
+  },
+  {
+   "gruppo": "motore",
+   "scatola": [
+    [
+     -0.9,
+     0.9
+    ],
+    [
+     -0.9,
+     0.95
+    ],
+    [
+     -2.6,
+     -1.5
+    ]
+   ],
+   "materiale": "R2800"
+  },
+  {
+   "gruppo": "cappottatura",
+   "scatola": [
+    [
+     -0.9,
+     0.9
+    ],
+    [
+     -1.1,
+     1.0
+    ],
+    [
+     -2.45,
+     -0.9
+    ]
+   ],
+   "facce": [
+    1600,
+    1700
+   ],
+   "raddrizza": true,
+   "rotondo": 2
+  },
+  {
+   "gruppo": "scarichi",
+   "scatola": [
+    [
+     0.1,
+     0.9
+    ],
+    [
+     -0.8,
+     0.4
+    ],
+    [
+     -2.4,
+     -1.9
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    18,
+    22
+   ],
+   "raddrizza": true
+  },
+  {
+   "gruppo": "portello",
+   "nodo": "Portello",
+   "scatola": [
+    [
+     1.22,
+     1.36
+    ],
+    [
+     -1.8,
+     -0.43
+    ],
+    [
+     -1.0,
+     -0.05
+    ]
+   ],
+   "lati": "dx",
+   "materiale": "DefaultWhite$",
+   "raddrizza": true
+  },
+  {
+   "gruppo": "ruota",
+   "nodo": "Carrello",
+   "scatola": [
+    [
+     1.6,
+     1.85
+    ],
+    [
+     -2.2,
+     -1.25
+    ],
+    [
+     -1.05,
+     -0.1
+    ]
+   ],
+   "lati": "dx",
+   "materiale": "DefaultWhite$",
+   "raddrizza": true
+  },
+  {
+   "gruppo": "gamba",
+   "nodo": "Carrello_gamba",
+   "scatola": [
+    [
+     1.2,
+     1.85
+    ],
+    [
+     -1.8,
+     -0.15
+    ],
+    [
+     -1.05,
+     -0.05
+    ]
+   ],
+   "lati": "dx",
+   "materiale": "DefaultWhite$",
+   "raddrizza": true
+  },
+  {
+   "gruppo": "ruotino",
+   "nodo": "Carrello_coda",
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -1.2,
+     -0.55
+    ],
+    [
+     5.25,
+     6.15
+    ]
+   ],
+   "raddrizza": true
+  },
+  {
+   "gruppo": "canne",
+   "scatola": [
+    [
+     2.25,
+     2.8
+    ],
+    [
+     -0.35,
+     -0.15
+    ],
+    [
+     -0.9,
+     -0.5
+    ]
+   ],
+   "lati": "",
+   "raddrizza": true
+  },
+  {
+   "gruppo": "gancio",
+   "scatola": [
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     -0.6,
+     -0.45
+    ],
+    [
+     6.0,
+     7.3
+    ]
+   ],
+   "raddrizza": true
+  },
+  {
+   "gruppo": "palo",
+   "scatola": [
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     1.1,
+     1.7
+    ],
+    [
+     2.0,
+     2.2
+    ]
+   ],
+   "raddrizza": true
+  },
+  {
+   "gruppo": "coda",
+   "scatola": [
+    [
+     -2.9,
+     2.9
+    ],
+    [
+     0,
+     0.3
+    ],
+    [
+     5.2,
+     7.1
+    ]
+   ],
+   "facce": [
+    1800,
+    1850
+   ],
+   "raddrizza": true,
+   "rotondo": 2,
+   "fino": 0.008
+  },
+  {
+   "gruppo": "ali",
+   "scatola": [
+    [
+     -6.6,
+     6.6
+    ],
+    [
+     -0.65,
+     0.3
+    ],
+    [
+     -0.9,
+     2.45
+    ]
+   ],
+   "facce": [
+    1500,
+    1600
+   ],
+   "raddrizza": true,
+   "rotondo": 3,
+   "fino": 0.006
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     -0.85,
+     0.85
+    ],
+    [
+     -1.1,
+     1.8
+    ],
+    [
+     -1.5,
+     7.35
+    ]
+   ],
+   "facce": [
+    2400,
+    2500
+   ],
+   "raddrizza": true,
+   "rotondo": 3,
+   "fino": 0.01
   }
  ],
  "elica": {
   "centro": [
-   0.007,
+   0,
    0.055,
-   -2.7
+   -2.55
   ],
   "raggio": 1.99,
-  "z": -2.548,
   "pale": 3,
   "verso": 1
  },
  "carrello": {
   "Carrello_dx": {
-   "x": [
-    0.96,
-    1.96
-   ],
-   "z": [
-    -1.68,
-    -0.24
-   ],
    "perno": [
-    1.42,
-    -0.62,
-    -1.0
+    1.555,
+    -0.25,
+    -0.33
+   ],
+   "gamba": [
+    0,
+    -1,
+    -0.141
    ],
    "chiuso": {
-    "piega": -86,
-    "torsione": -90
+    "piega": -102,
+    "torsione": 91.8
    },
-   "sparisce": true,
-   "vano": {
-    "x": [
-     0.92,
-     1.9
-    ],
-    "z": [
-     -1.1,
-     0.83
-    ],
-    "tetto": -0.33,
-    "cerniera": "dentro",
-    "apre": 96,
-    "richiude": true
-   },
-   "piastra": {
-    "x": [
-     1.5,
-     1.75
-    ],
-    "y": [
-     -1.49,
-     -0.6
-    ],
-    "z": [
-     -1.2,
-     -0.5
-    ],
-    "asse": [
-     [
-      1.42,
-      -0.65,
-      -0.77
-     ],
-     [
-      1.42,
-      -1.97,
-      -1.04
-     ]
-    ],
-    "gradi": -90
-   },
-   "scende": 0.08
+   "sposta": [
+    -0.009,
+    -0.39,
+    0.117
+   ]
   },
   "Carrello_coda": {
-   "x": [
-    -0.2,
-    0.2
-   ],
-   "z": [
-    5.35,
-    6.25
-   ],
-   "sopra_max": -0.595,
    "perno": [
     0,
-    -0.56,
+    -0.6,
     5.45
    ],
+   "gamba": [
+    0,
+    -1,
+    1.2
+   ],
    "chiuso": {
-    "piega": -100
+    "piega": -85
    },
    "sparisce": true
+  },
+  "Carrello_gamba_dx": {
+   "perno": [
+    1.555,
+    -0.25,
+    -0.33
+   ],
+   "figlio_di": "Carrello_dx",
+   "chiuso": {},
+   "sparisce": true
+  },
+  "Portello_dx": {
+   "perno": [
+    1.29,
+    -0.45,
+    -0.42
+   ],
+   "gamba": [
+    0,
+    -1,
+    -0.17
+   ],
+   "chiuso": {
+    "piega": -94.8,
+    "torsione": 90.3,
+    "lato": 1.42
+   },
+   "sposta": [
+    0.347,
+    -0.016,
+    0.124
+   ]
   }
  },
  "superfici": {
   "Alettone_dx": {
+   "da": "ali",
    "tratti": [
     {
      "a": [
-      3.444,
+      4.25,
       0,
-      1.08
+      1.18
      ],
      "b": [
-      6.14,
+      6.12,
       0,
-      0.774
+      1.0
      ],
      "a_dietro": [
-      3.444,
+      4.25,
       0,
-      1.75
+      1.9
      ],
      "b_dietro": [
-      6.14,
+      6.12,
       0,
-      1.4
-     ]
-    }
-   ]
-  },
-  "Flap_dx": {
-   "tratti": [
-    {
-     "a": [
-      0.935,
-      0,
-      1.248
-     ],
-     "b": [
-      3.456,
-      0,
-      1.081
-     ],
-     "a_dietro": [
-      0.935,
-      0,
-      2.2
-     ],
-     "b_dietro": [
-      3.456,
-      0,
-      1.75
+      1.6
      ]
     }
    ]
   },
   "Equilibratore": {
+   "da": "coda",
    "specchio": true,
    "tratti": [
     {
      "a": [
-      0.125,
+      0.13,
       0,
-      6.212
+      6.46
      ],
      "b": [
-      2.11,
+      2.55,
       0,
-      6.206
+      6.46
      ],
      "a_dietro": [
-      0.125,
+      0.13,
       0,
-      7.3
+      7.4
      ],
      "b_dietro": [
-      2.3,
+      2.55,
       0,
-      7.3
+      7.4
      ],
      "mezza_altezza": 0.3
     }
    ]
   },
   "Timone": {
+   "da": "fusoliera",
+   "oltre": 4.6,
    "asse": "y",
    "tratti": [
     {
      "a": [
       0,
-      0.24,
-      6.42
+      -0.15,
+      6.76
      ],
      "b": [
       0,
-      1.543,
-      6.529
+      1.52,
+      6.76
      ],
      "a_dietro": [
       0,
-      0.24,
-      7.4
+      -0.15,
+      7.6
      ],
      "b_dietro": [
       0,
-      1.515,
-      7.4
+      1.52,
+      7.6
      ],
      "mezza_altezza": 0.3
+    }
+   ]
+  }
+ },
+ "triangoli": {
+  "quadranti": 300,
+  "fusoliera": 11000,
+  "ali": 10000,
+  "coda": 2400,
+  "cappottatura": 3600,
+  "motore": 4300,
+  "scarichi": 60,
+  "pale": 2400,
+  "mozzo": 864,
+  "ruotino": 1500,
+  "canne": 700,
+  "gancio": 240,
+  "palo": 120,
+  "vasca": 508,
+  "consolle": 100,
+  "quadro": 308,
+  "telaio": 300,
+  "telaio_dentro": 560,
+  "mirino": 1200,
+  "Alettone": 1100,
+  "Flap": 1300,
+  "Equilibratore": 1600,
+  "Timone": 1200,
+  "vetro": 300,
+  "lontano": 2800,
+  "portello": 260,
+  "ruota": 1500,
+  "gamba": 1300,
+  "paratia": 72
+ },
+ "lontano": [
+  "fusoliera",
+  "ali",
+  "coda",
+  "cappottatura",
+  "motore",
+  "telaio",
+  "Alettone",
+  "Flap",
+  "Equilibratore",
+  "Timone",
+  "paratia"
+ ],
+ "texture": 4096,
+ "ruvido": 0.5,
+ "normali_esatte": true,
+ "livrea": {
+  "nome": "Marina USA, dall'autunno 1943",
+  "classi": {
+   "tutto": "#6a7068"
+  },
+  "cancella": {
+   "classi": [
+    "tutto"
+   ],
+   "zone": [
+    {
+     "x": [
+      0,
+      7
+     ],
+     "y": [
+      -1.3,
+      2
+     ],
+     "z": [
+      -2.5,
+      7.5
+     ],
+     "liscia": true
+    }
+   ]
+  },
+  "zone": [
+   {
+    "colore": "#2F3D4B"
+   },
+   {
+    "colore": "#5A7183",
+    "x": [
+     0,
+     0.95
+    ],
+    "y": [
+     -1.05,
+     0.5
+    ],
+    "z": [
+     -2.45,
+     7.4
+    ],
+    "su": [
+     -1.1,
+     0.6
+    ],
+    "sfuma": 0.1,
+    "sfuma_su": 0.2,
+    "onda": 0.05
+   },
+   {
+    "colore": "#5A7183",
+    "x": [
+     0,
+     0.3
+    ],
+    "y": [
+     0.8,
+     2
+    ],
+    "z": [
+     5.3,
+     7.5
+    ],
+    "sfuma": 0.08,
+    "onda": 0.03
+   },
+   {
+    "colore": "#2F3D4B",
+    "x": [
+     0.86,
+     7
+    ],
+    "y": [
+     -0.7,
+     0.3
+    ],
+    "z": [
+     -0.9,
+     2.5
+    ],
+    "su": [
+     -0.25,
+     1.1
+    ],
+    "sfuma_su": 0.14
+   },
+   {
+    "colore": "#2F3D4B",
+    "x": [
+     0.28,
+     3
+    ],
+    "y": [
+     0,
+     0.3
+    ],
+    "z": [
+     5.3,
+     7.1
+    ],
+    "su": [
+     -0.25,
+     1.1
+    ],
+    "sfuma_su": 0.14
+   },
+   {
+    "colore": "#5A7183",
+    "x": [
+     2.35,
+     7
+    ],
+    "y": [
+     -0.7,
+     0.3
+    ],
+    "su": [
+     -1.1,
+     -0.25
+    ],
+    "sfuma_su": 0.14,
+    "onda": 0.02
+   },
+   {
+    "colore": "#C9CECE",
+    "x": [
+     0.6,
+     2.35
+    ],
+    "y": [
+     -1.05,
+     -0.1
+    ],
+    "z": [
+     -0.9,
+     2.4
+    ],
+    "su": [
+     -1.1,
+     -0.3
+    ],
+    "sfuma_su": 0.14,
+    "onda": 0.02
+   },
+   {
+    "colore": "#C9CECE",
+    "x": [
+     0.28,
+     3
+    ],
+    "y": [
+     0,
+     0.3
+    ],
+    "z": [
+     5.3,
+     7.1
+    ],
+    "su": [
+     -1.1,
+     -0.28
+    ],
+    "sfuma_su": 0.14
+   },
+   {
+    "colore": "#C9CECE",
+    "x": [
+     0,
+     0.95
+    ],
+    "y": [
+     -1.1,
+     -0.2
+    ],
+    "z": [
+     -2.45,
+     2.4
+    ],
+    "su": [
+     -1.1,
+     -0.52
+    ],
+    "sfuma_su": 0.22,
+    "onda": 0.05
+   },
+   {
+    "colore": "#C9CECE",
+    "x": [
+     0,
+     0.95
+    ],
+    "y": [
+     -1.1,
+     0
+    ],
+    "z": [
+     2.4,
+     7.4
+    ],
+    "su": [
+     -1.1,
+     -0.52
+    ],
+    "sfuma_su": 0.22,
+    "onda": 0.05
+   },
+   {
+    "colore": "#C9CECE",
+    "x": [
+     1.2,
+     1.37
+    ],
+    "y": [
+     -1.9,
+     -0.44
+    ],
+    "z": [
+     -1,
+     -0.03
+    ],
+    "nota": "portello"
+   },
+   {
+    "colore": "#6f7a55",
+    "x": [
+     1.1,
+     2.2
+    ],
+    "y": [
+     -0.7,
+     -0.1
+    ],
+    "z": [
+     -0.45,
+     1.3
+    ],
+    "su": [
+     -0.55,
+     0.55
+    ]
+   },
+   {
+    "colore": "#6f7a55",
+    "x": [
+     1.1,
+     2.2
+    ],
+    "y": [
+     -0.34,
+     -0.1
+    ],
+    "z": [
+     -0.45,
+     1.3
+    ],
+    "su": [
+     -1.1,
+     -0.5
+    ]
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     0.8,
+     1.6,
+     2.2,
+     3,
+     4,
+     5,
+     5.6,
+     6,
+     6.3,
+     6.45,
+     6.53
+    ],
+    "davanti": [
+     -0.76,
+     -0.685,
+     -0.628,
+     -0.558,
+     -0.468,
+     -0.377,
+     -0.32,
+     -0.282,
+     -0.253,
+     -0.194,
+     0.1
+    ],
+    "dietro": [
+     2.33,
+     2.202,
+     2.097,
+     1.955,
+     1.78,
+     1.604,
+     1.502,
+     1.431,
+     1.383,
+     1.035,
+     0.7
+    ]
+   },
+   {
+    "x": [
+     0.3,
+     0.8,
+     1.4,
+     2,
+     2.4,
+     2.6,
+     2.75,
+     2.82
+    ],
+    "davanti": [
+     5.353,
+     5.5,
+     5.681,
+     5.867,
+     5.994,
+     6.065,
+     6.185,
+     6.4
+    ],
+    "dietro": [
+     6.95,
+     7.077,
+     7.08,
+     7.075,
+     7.038,
+     6.926,
+     6.744,
+     6.6
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.12,
+     0.3,
+     0.55
+    ],
+    "dove": {
+     "x": [
+      0.95,
+      6.35
+     ],
+     "y": [
+      -0.7,
+      0.3
+     ],
+     "z": [
+      -0.8,
+      2.4
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     2.35,
+     3.0,
+     3.65,
+     4.25,
+     4.9,
+     5.5,
+     6.1
+    ],
+    "dove": {
+     "x": [
+      2.2,
+      6.3
+     ],
+     "y": [
+      -0.7,
+      0.3
+     ],
+     "z": [
+      -0.6,
+      1.05
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.05,
+     1.8
+    ],
+    "dove": {
+     "x": [
+      0.95,
+      2.2
+     ],
+     "y": [
+      -0.7,
+      0
+     ],
+     "z": [
+      -0.7,
+      1.4
+     ]
+    }
+   },
+   {
+    "asse": "corda",
+    "linee": [
+     0.35
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      2.6
+     ],
+     "y": [
+      0,
+      0.3
+     ],
+     "z": [
+      5.3,
+      6.42
+     ]
+    },
+    "bordi": 1
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.7,
+     1.15,
+     1.6,
+     2.05,
+     2.45
+    ],
+    "dove": {
+     "x": [
+      0.3,
+      2.6
+     ],
+     "y": [
+      0,
+      0.3
+     ],
+     "z": [
+      5.35,
+      6.42
+     ]
+    },
+    "bordi": 1
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -0.35,
+     0.35,
+     1.05,
+     1.75,
+     2.4,
+     3.05,
+     3.7,
+     4.35,
+     5.0
+    ],
+    "dove": {
+     "x": [
+      0.05,
+      0.9
+     ],
+     "y": [
+      -1.05,
+      0.95
+     ],
+     "su": [
+      -0.8,
+      0.8
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.55,
+     0.12
+    ],
+    "dove": {
+     "x": [
+      0.05,
+      0.9
+     ],
+     "z": [
+      -0.35,
+      5.0
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.62,
+     1.05,
+     1.4
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.3
+     ],
+     "z": [
+      5.7,
+      6.7
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -1.35,
+     -1.05
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.95
+     ],
+     "y": [
+      -1.1,
+      1.0
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "stella_barre",
+    "lato": "sopra",
+    "centro": [
+     -4.75,
+     0.45
+    ],
+    "misura": 2.3
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "sotto",
+    "centro": [
+     4.75,
+     0.45
+    ],
+    "misura": 2.3
+   },
+   {
+    "forma": "stella_barre",
+    "lato": "fianchi",
+    "centro": [
+     3.62,
+     0.02
+    ],
+    "misura": 1.75
+   },
+   {
+    "forma": "testo",
+    "testo": "19",
+    "colore": "#D9D8D0",
+    "lato": "fianchi",
+    "centro": [
+     -1.72,
+     0.12
+    ],
+    "misura": 0.42,
+    "grassetto": 0.02
+   },
+   {
+    "forma": "testo",
+    "testo": "19",
+    "colore": "#D9D8D0",
+    "lato": "fianchi",
+    "centro": [
+     6.2,
+     0.95
+    ],
+    "misura": 0.42,
+    "grassetto": 0.02
+   }
+  ],
+  "tieni": [
+   {
+    "z": [
+     -4,
+     -2.44
+    ]
+   },
+   {
+    "raggio": [
+     0,
+     0.2
+    ],
+    "z": [
+     -3,
+     -2.0
+    ]
+   },
+   {
+    "x": [
+     1.45,
+     1.9
+    ],
+    "y": [
+     -2.3,
+     -0.62
+    ],
+    "z": [
+     -1.1,
+     0.1
+    ]
+   },
+   {
+    "x": [
+     0,
+     0.2
+    ],
+    "y": [
+     -1.3,
+     -0.68
+    ],
+    "z": [
+     5.25,
+     6.15
+    ]
+   },
+   {
+    "x": [
+     2.2,
+     2.8
+    ],
+    "y": [
+     -0.33,
+     -0.18
+    ],
+    "z": [
+     -0.9,
+     -0.66
+    ]
+   }
+  ],
+  "forza": 0.6,
+  "macchie": 0.12,
+  "tagli": {
+   "taglio": "#2F3D4B",
+   "sotto": "#5A7183",
+   "vano": "#6d7f6a"
+  }
+ },
+ "livree": {
+  "usmc-midway-1942": {
+   "nome": "Marines, Midway 1942",
+   "classi": {
+    "tutto": "#6a7068"
+   },
+   "cancella": {
+    "classi": [
+     "tutto"
+    ],
+    "zone": [
+     {
+      "x": [
+       0,
+       7
+      ],
+      "y": [
+       -1.3,
+       2
+      ],
+      "z": [
+       -2.5,
+       7.5
+      ],
+      "liscia": true
+     }
+    ]
+   },
+   "zone": [
+    {
+     "colore": "#566370"
     },
     {
-     "a": [
+     "colore": "#A9AFB0",
+     "x": [
       0,
-      -0.7,
-      6.5
+      0.95
      ],
-     "b": [
-      0,
-      0.243,
-      6.42
+     "y": [
+      -1.1,
+      -0.15
      ],
-     "a_dietro": [
-      0,
-      -0.7,
+     "z": [
+      -2.45,
       7.4
      ],
-     "b_dietro": [
-      0,
-      0.243,
-      7.4
+     "su": [
+      -1.1,
+      0.1
      ],
-     "mezza_altezza": 0.3,
-     "raggio": [
-      0.1,
-      0.062
+     "sfuma": 0.05,
+     "sfuma_su": 0.12,
+     "onda": 0.04
+    },
+    {
+     "colore": "#566370",
+     "x": [
+      0.86,
+      7
+     ],
+     "y": [
+      -0.7,
+      0.3
+     ],
+     "z": [
+      -0.9,
+      2.5
+     ],
+     "su": [
+      -0.25,
+      1.1
+     ],
+     "sfuma_su": 0.1
+    },
+    {
+     "colore": "#A9AFB0",
+     "x": [
+      0.6,
+      7
+     ],
+     "y": [
+      -1.05,
+      0.3
+     ],
+     "z": [
+      -0.9,
+      2.5
+     ],
+     "su": [
+      -1.1,
+      -0.25
+     ],
+     "sfuma_su": 0.1
+    },
+    {
+     "colore": "#A9AFB0",
+     "x": [
+      0.28,
+      3
+     ],
+     "y": [
+      0,
+      0.3
+     ],
+     "z": [
+      5.3,
+      7.1
+     ],
+     "su": [
+      -1.1,
+      -0.25
+     ],
+     "sfuma_su": 0.1
+    },
+    {
+     "colore": "#A9AFB0",
+     "x": [
+      1.2,
+      1.37
+     ],
+     "y": [
+      -1.9,
+      -0.44
+     ],
+     "z": [
+      -1,
+      -0.03
+     ],
+     "nota": "portello"
+    },
+    {
+     "colore": "#6f7a55",
+     "x": [
+      1.1,
+      2.2
+     ],
+     "y": [
+      -0.7,
+      -0.1
+     ],
+     "z": [
+      -0.45,
+      1.3
+     ],
+     "su": [
+      -0.55,
+      0.55
+     ]
+    },
+    {
+     "colore": "#6f7a55",
+     "x": [
+      1.1,
+      2.2
+     ],
+     "y": [
+      -0.34,
+      -0.1
+     ],
+     "z": [
+      -0.45,
+      1.3
+     ],
+     "su": [
+      -1.1,
+      -0.5
      ]
     }
    ],
-   "unisci": true
+   "corda": [
+    {
+     "x": [
+      0.8,
+      1.6,
+      2.2,
+      3,
+      4,
+      5,
+      5.6,
+      6,
+      6.3,
+      6.45,
+      6.53
+     ],
+     "davanti": [
+      -0.76,
+      -0.685,
+      -0.628,
+      -0.558,
+      -0.468,
+      -0.377,
+      -0.32,
+      -0.282,
+      -0.253,
+      -0.194,
+      0.1
+     ],
+     "dietro": [
+      2.33,
+      2.202,
+      2.097,
+      1.955,
+      1.78,
+      1.604,
+      1.502,
+      1.431,
+      1.383,
+      1.035,
+      0.7
+     ]
+    },
+    {
+     "x": [
+      0.3,
+      0.8,
+      1.4,
+      2,
+      2.4,
+      2.6,
+      2.75,
+      2.82
+     ],
+     "davanti": [
+      5.353,
+      5.5,
+      5.681,
+      5.867,
+      5.994,
+      6.065,
+      6.185,
+      6.4
+     ],
+     "dietro": [
+      6.95,
+      7.077,
+      7.08,
+      7.075,
+      7.038,
+      6.926,
+      6.744,
+      6.6
+     ]
+    }
+   ],
+   "linee": [
+    {
+     "asse": "corda",
+     "linee": [
+      0.12,
+      0.3,
+      0.55
+     ],
+     "dove": {
+      "x": [
+       0.95,
+       6.35
+      ],
+      "y": [
+       -0.7,
+       0.3
+      ],
+      "z": [
+       -0.8,
+       2.4
+      ]
+     }
+    },
+    {
+     "asse": "x",
+     "linee": [
+      2.35,
+      3.0,
+      3.65,
+      4.25,
+      4.9,
+      5.5,
+      6.1
+     ],
+     "dove": {
+      "x": [
+       2.2,
+       6.3
+      ],
+      "y": [
+       -0.7,
+       0.3
+      ],
+      "z": [
+       -0.6,
+       1.05
+      ]
+     }
+    },
+    {
+     "asse": "x",
+     "linee": [
+      1.05,
+      1.8
+     ],
+     "dove": {
+      "x": [
+       0.95,
+       2.2
+      ],
+      "y": [
+       -0.7,
+       0
+      ],
+      "z": [
+       -0.7,
+       1.4
+      ]
+     }
+    },
+    {
+     "asse": "corda",
+     "linee": [
+      0.35
+     ],
+     "dove": {
+      "x": [
+       0.3,
+       2.6
+      ],
+      "y": [
+       0,
+       0.3
+      ],
+      "z": [
+       5.3,
+       6.42
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "x",
+     "linee": [
+      0.7,
+      1.15,
+      1.6,
+      2.05,
+      2.45
+     ],
+     "dove": {
+      "x": [
+       0.3,
+       2.6
+      ],
+      "y": [
+       0,
+       0.3
+      ],
+      "z": [
+       5.35,
+       6.42
+      ]
+     },
+     "bordi": 1
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -0.35,
+      0.35,
+      1.05,
+      1.75,
+      2.4,
+      3.05,
+      3.7,
+      4.35,
+      5.0
+     ],
+     "dove": {
+      "x": [
+       0.05,
+       0.9
+      ],
+      "y": [
+       -1.05,
+       0.95
+      ],
+      "su": [
+       -0.8,
+       0.8
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      -0.55,
+      0.12
+     ],
+     "dove": {
+      "x": [
+       0.05,
+       0.9
+      ],
+      "z": [
+       -0.35,
+       5.0
+      ]
+     }
+    },
+    {
+     "asse": "y",
+     "linee": [
+      0.62,
+      1.05,
+      1.4
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.3
+      ],
+      "z": [
+       5.7,
+       6.7
+      ]
+     }
+    },
+    {
+     "asse": "z",
+     "linee": [
+      -1.35,
+      -1.05
+     ],
+     "dove": {
+      "x": [
+       0,
+       0.95
+      ],
+      "y": [
+       -1.1,
+       1.0
+      ]
+     }
+    }
+   ],
+   "insegne": [
+    {
+     "forma": "stella",
+     "lato": "sopra",
+     "centro": [
+      4.75,
+      0.45
+     ],
+     "misura": 1.45,
+     "specchio": true
+    },
+    {
+     "forma": "stella",
+     "lato": "sotto",
+     "centro": [
+      4.75,
+      0.45
+     ],
+     "misura": 1.45,
+     "specchio": true
+    },
+    {
+     "forma": "stella",
+     "lato": "fianchi",
+     "centro": [
+      3.62,
+      0.02
+     ],
+     "misura": 0.95
+    },
+    {
+     "forma": "testo",
+     "testo": "MF-5",
+     "colore": "#D9D8D0",
+     "lato": "fianchi",
+     "centro": [
+      2.2,
+      0.2
+     ],
+     "misura": 0.6,
+     "grassetto": 0.05
+    }
+   ],
+   "tieni": [
+    {
+     "z": [
+      -4,
+      -2.44
+     ]
+    },
+    {
+     "raggio": [
+      0,
+      0.2
+     ],
+     "z": [
+      -3,
+      -2.0
+     ]
+    },
+    {
+     "x": [
+      1.45,
+      1.9
+     ],
+     "y": [
+      -2.3,
+      -0.62
+     ],
+     "z": [
+      -1.1,
+      0.1
+     ]
+    },
+    {
+     "x": [
+      0,
+      0.2
+     ],
+     "y": [
+      -1.3,
+      -0.68
+     ],
+     "z": [
+      5.25,
+      6.15
+     ]
+    },
+    {
+     "x": [
+      2.2,
+      2.8
+     ],
+     "y": [
+      -0.33,
+      -0.18
+     ],
+     "z": [
+      -0.9,
+      -0.66
+     ]
+    }
+   ],
+   "forza": 0.6,
+   "macchie": 0.12,
+   "tagli": {
+    "taglio": "#566370",
+    "sotto": "#A9AFB0",
+    "vano": "#6d7f6a"
+   }
   }
  },
- "vetro": {
-  "davanzale": [
-   [
-    0.06,
-    1.05
-   ],
-   [
-    0.42,
-    0.87
-   ],
-   [
-    1.27,
-    0.78
-   ]
-  ],
-  "mezza_larghezza": 0.6,
-  "alto_max": 1.6,
-  "dentro": 0.012
- },
- "triangoli": {
-  "Corpo": 30000,
-  "Elica": 4500,
-  "Alettone_dx": 1100,
-  "Flap_dx": 1300,
-  "Equilibratore": 1800,
-  "Timone": 1500,
-  "Carrello_dx": 4500,
-  "Portello_dx": 400,
-  "Carrello_coda": 2000,
-  "lontano": 2600
- },
- "misure_vere": {
-  "apertura": 13.06,
-  "lunghezza": 10.24
- },
- "texture": 4096,
  "scheda": {
   "versione": 3,
   "dal": "1943-08-31",
   "al": "1945-09-02",
-  "licenza": "meshy",
-  "uso": "giocatore; controfigura dell'F4F Wildcat nelle missioni del 1942 finché manca il suo modello",
+  "licenza": "cc-by-4.0",
+  "uso": "giocatore",
   "lontano_da": 380,
-  "elica_raggio": 1.95,
+  "elica_raggio": 1.99,
   "elica_pale": 3,
   "punti": {
    "occhi": [
     [
      0,
-     1.2,
-     0.7
+     1.13,
+     0.95
     ]
    ],
    "bocche": [
     [
-     2.03,
-     -0.41,
-     -1.68
-    ],
-    [
-     2.91,
-     -0.3,
-     -1.62
-    ],
-    [
-     3.86,
+     2.34,
      -0.28,
-     -1.6
+     -0.9
     ],
     [
-     -2.03,
-     -0.41,
-     -1.68
+     2.54,
+     -0.26,
+     -0.75
     ],
     [
-     -2.91,
-     -0.3,
-     -1.62
+     2.73,
+     -0.24,
+     -0.65
     ],
     [
-     -3.86,
+     -2.34,
      -0.28,
-     -1.6
+     -0.9
+    ],
+    [
+     -2.54,
+     -0.26,
+     -0.75
+    ],
+    [
+     -2.73,
+     -0.24,
+     -0.65
     ]
    ],
    "scarichi": [
@@ -631,19 +2120,19 @@
    ],
    "luci": [
     [
-     6.51,
-     -0.21,
-     -0.13
+     6.5,
+     0.16,
+     0.3
     ],
     [
-     -6.51,
-     -0.21,
-     -0.13
+     -6.5,
+     0.16,
+     0.3
     ],
     [
      0,
-     -0.42,
-     7.02
+     0.1,
+     7.3
     ]
    ],
    "dorso": [
@@ -677,375 +2166,238 @@
   },
   "da_rifare": []
  },
- "livrea": {
-  "nome": "Marina USA, dall'autunno 1943",
-  "classi": {
-   "blu": "#082949",
-   "blu_medio": "#133049",
-   "blu_chiaro": "#293a4b",
-   "pancia": "#3d4a53",
-   "acciaio": "#5b6267",
-   "grigio": "#787b7c",
-   "grigio_chiaro": "#949693",
-   "bianco": "#f7f8f8",
-   "giallo": "#e6b029",
-   "nero": "#0e1213",
-   "antracite": "#2b2d2f"
-  },
-  "cancella": {
-   "classi": [
-    "pancia",
-    "acciaio",
-    "grigio",
-    "grigio_chiaro",
-    "bianco",
-    "giallo",
-    "nero",
-    "antracite"
-   ],
-   "zone": [
-    {
-     "x": [
-      3.6,
-      6.4
-     ],
-     "z": [
-      -0.75,
-      0.75
-     ],
-     "su": [
-      0.2,
-      1.1
-     ],
-     "piana": true
-    },
-    {
-     "x": [
-      0,
-      0.85
-     ],
-     "y": [
-      -0.5,
-      0.7
-     ],
-     "z": [
-      1.9,
-      4.5
-     ]
-    },
-    {
-     "x": [
-      0.4,
-      1.0
-     ],
-     "y": [
-      -0.2,
-      0.5
-     ],
-     "z": [
-      -2.5,
-      -1.7
-     ]
-    }
-   ]
-  },
-  "insegne": [
-   {
-    "forma": "stella_barre",
-    "lato": "sopra",
-    "centro": [
-     -4.55,
-     0.05
-    ],
-    "misura": 2.45
-   },
-   {
-    "forma": "stella_barre",
-    "lato": "sotto",
-    "centro": [
-     4.55,
-     0.05
-    ],
-    "misura": 2.45
-   },
-   {
-    "forma": "stella_barre",
-    "lato": "fianchi",
-    "centro": [
-     3.2,
-     0.02
-    ],
-    "misura": 1.95
-   },
-   {
-    "forma": "testo",
-    "testo": "19",
-    "colore": "#D9D8D0",
-    "lato": "fianchi",
-    "centro": [
-     -2.12,
-     0.17
-    ],
-    "misura": 0.36,
-    "grassetto": 0.05
-   }
-  ]
- },
- "livree": {
-  "usmc-midway-1942": {
-   "nome": "Marines, Midway 1942",
-   "classi": {
-    "blu": "#082949",
-    "blu_medio": "#133049",
-    "blu_chiaro": "#293a4b",
-    "pancia": "#3d4a53",
-    "acciaio": "#5b6267",
-    "grigio": "#787b7c",
-    "grigio_chiaro": "#949693",
-    "bianco": "#f7f8f8",
-    "giallo": "#e6b029",
-    "nero": "#0e1213",
-    "antracite": "#2b2d2f"
-   },
-   "cancella": {
-    "classi": [
-     "pancia",
-     "acciaio",
-     "grigio",
-     "grigio_chiaro",
-     "bianco",
-     "giallo",
-     "nero",
-     "antracite"
-    ],
-    "zone": [
-     {
-      "x": [
-       3.6,
-       6.4
-      ],
-      "z": [
-       -0.75,
-       0.75
-      ],
-      "su": [
-       0.2,
-       1.1
-      ],
-      "piana": true
-     },
-     {
-      "x": [
-       0,
-       0.85
-      ],
-      "y": [
-       -0.5,
-       0.7
-      ],
-      "z": [
-       1.9,
-       4.5
-      ]
-     },
-     {
-      "x": [
-       0.4,
-       1.0
-      ],
-      "y": [
-       -0.2,
-       0.5
-      ],
-      "z": [
-       -2.5,
-       -1.7
-      ]
-     }
-    ]
-   },
-   "zone": [
-    {
-     "colore": "#A3A8A6"
-    },
-    {
-     "colore": "#566978",
-     "x": [
-      0,
-      0.8
-     ],
-     "y": [
-      -0.45,
-      4
-     ],
-     "onda": 0.04,
-     "sfuma": 0.05
-    },
-    {
-     "colore": "#A3A8A6",
-     "x": [
-      0.3,
-      2.6
-     ],
-     "y": [
-      -0.3,
-      0.5
-     ],
-     "z": [
-      4.8,
-      7.3
-     ],
-     "su": [
-      -1.1,
-      -0.1
-     ]
-    },
-    {
-     "colore": "#566978",
-     "x": [
-      0.7,
-      9
-     ],
-     "su": [
-      0.02,
-      1.1
-     ],
-     "sfuma_su": 0.1
-    },
-    {
-     "colore": "#566978",
-     "x": [
-      0.25,
-      2.6
-     ],
-     "z": [
-      4.8,
-      7.3
-     ],
-     "su": [
-      0.02,
-      1.1
-     ],
-     "sfuma_su": 0.1
-    }
-   ],
-   "insegne": [
-    {
-     "forma": "stella",
-     "lato": "sopra",
-     "centro": [
-      4.7,
-      0.05
-     ],
-     "misura": 1.3,
-     "specchio": true
-    },
-    {
-     "forma": "stella",
-     "lato": "sotto",
-     "centro": [
-      4.7,
-      0.05
-     ],
-     "misura": 1.3,
-     "specchio": true
-    },
-    {
-     "forma": "stella",
-     "lato": "fianchi",
-     "centro": [
-      3.25,
-      0.02
-     ],
-     "misura": 0.9
-    },
-    {
-     "forma": "testo",
-     "testo": "MF-5",
-     "colore": "#D9D8D0",
-     "lato": "fianchi",
-     "centro": [
-      1.95,
-      0.3
-     ],
-     "misura": 0.62,
-     "grassetto": 0.05
-    }
-   ],
-   "tieni": [
-    {
-     "classi": [
-      "nero",
-      "antracite",
-      "giallo"
-     ]
-    },
-    {
-     "classi": [
-      "acciaio",
-      "grigio",
-      "grigio_chiaro"
-     ],
-     "z": [
-      -4,
-      -2.55
-     ]
-    },
-    {
-     "classi": [
-      "acciaio",
-      "grigio",
-      "grigio_chiaro",
-      "bianco"
-     ],
-     "y": [
-      -3,
-      -1.0
-     ]
-    },
-    {
-     "classi": [
-      "acciaio",
-      "grigio",
-      "grigio_chiaro",
-      "bianco"
-     ],
-     "x": [
-      0,
-      0.42
-     ],
-     "y": [
-      0.7,
-      1.6
-     ],
-     "z": [
-      -0.1,
-      1.4
-     ]
-    }
-   ],
-   "tagli": {
-    "taglio": "#566978",
-    "sotto": "#A3A8A6",
-    "vano": "#5b6340"
-   }
-  }
- },
- "ruvido": 0.46,
- "normali_esatte": true,
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "F6F Hellcat generato con Meshy sull'account di Davide il 18/12/2026; originale «f6f-hellcat.glb» (801.824 triangoli) nel ramo claude/meshy-grezzi-1812, materiali-meshy-1812",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy",
-   "modifiche": "In Blender 5.3 con strumenti/modelli/prepara_aereo.py e la ricetta f6f.json: elica, superfici, flap e carrello tagliati e messi sui perni, vani e portelli, vetri del tettuccio, alleggerito, versione da lontano."
+   "origine": "https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d «Grumman F6F Hellcat»; motore R-2800 da https://sketchfab.com/3d-models/2ef3b38bdaad481295c7ef05910188f2 «Vought Corsair IV / FG-1A (KD431)» di mgg8, CC0",
+   "autore": "helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta f6f.json: modificato rispetto all'originale: superfici arrotondate, superfici mobili tagliate, flap separati, carrello che si ripiega, cabina foderata, triangoli ridotti, seconda sagoma per lontano"
   },
   {
    "file": "*.webp",
-   "origine": "Pannelli, sporco e usura dell'originale di Meshy; tinte, stelle e numeri della Marina e dei Marines dati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
-   "autore": "Davide Tornese, con Meshy",
-   "licenza": "meshy"
+   "origine": "Interni, motore ed elica dall'originale, modificati; vernici e insegne disegnate dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "helijah (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "prova_licenza": "https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d"
+  }
+ ],
+ "distacca": {
+  "Flap": {
+   "da": "ali",
+   "pianta": [
+    [
+     0.86,
+     1.665
+    ],
+    [
+     4.262,
+     1.105
+    ],
+    [
+     4.262,
+     2.0
+    ],
+    [
+     0.86,
+     2.6
+    ]
+   ]
+  }
+ },
+ "fodera": [
+  {
+   "gruppo": "ali",
+   "scatola": [
+    [
+     0.8,
+     4.3
+    ],
+    [
+     -0.6,
+     0.2
+    ],
+    [
+     1.05,
+     2.4
+    ]
+   ],
+   "colore": "#6f7a55",
+   "dentro": 0.004
+  }
+ ],
+ "ritocchi": [
+  {
+   "gruppo": "ali",
+   "scatola": [
+    [
+     1.2,
+     2.0
+    ],
+    [
+     -0.36,
+     -0.24
+    ],
+    [
+     1.4,
+     2.1
+    ]
+   ],
+   "rientra": -0.02,
+   "guarda": "giu"
+  },
+  {
+   "gruppo": "ali",
+   "scatola": [
+    [
+     1.15,
+     2.05
+    ],
+    [
+     -0.34,
+     -0.05
+    ],
+    [
+     -0.5,
+     1.0
+    ]
+   ],
+   "rientra": -0.03,
+   "guarda": "giu"
+  }
+ ],
+ "cruscotto": {
+  "disegno": "usa",
+  "scatola": [
+   [
+    -0.4,
+    0.4
+   ],
+   [
+    0.56,
+    0.96
+   ],
+   [
+    0.18,
+    0.33
+   ]
+  ],
+  "alto": 0.95,
+  "largo": 0.76
+ },
+ "prestiti": [
+  {
+   "file": "r2800-mgg8.glb",
+   "centro": [
+    0,
+    0.02,
+    -2.3
+   ],
+   "arriva": [
+    0,
+    0.055,
+    -2.05
+   ],
+   "scala": 1.08
+  }
+ ],
+ "ritocchi_pelle": [
+  {
+   "fai": "tappo",
+   "scatola": [[1.2, 1.76], [-0.6, 0.0], [-0.36, 0.1]],
+   "specchio": true,
+   "nota": "davanti al perno della gamba il buco del vano era più largo del portello"
+  },
+  {
+   "fai": "liscia",
+   "nodi": [
+    "Alettone",
+    "Flap",
+    "Equilibratore",
+    "Timone"
+   ],
+   "nota": "dove l'alettone è tagliato dall'ala la luce faceva una conca"
+  },
+  {
+   "scatola": [
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     0.98,
+     1.11
+    ],
+    [
+     0.32,
+     0.45
+    ]
+   ],
+   "fai": "vernicia",
+   "colore": "#2A3036",
+   "ruvido": 0.35,
+   "nota": "il vetrino del mirino era bianco pieno"
+  },
+  {
+   "scatola": [
+    [
+     1.57,
+     1.71
+    ],
+    [
+     -0.74,
+     -0.45
+    ],
+    [
+     -0.9,
+     0.1
+    ]
+   ],
+   "verso": [
+    1,
+    0,
+    0
+   ],
+   "specchio": true,
+   "fai": "copia",
+   "da": [
+    0,
+    -0.3,
+    0
+   ],
+   "sfuma": 0.001,
+   "nota": "il verde del vano finiva anche sul portello"
+  },
+  {
+   "scatola": [
+    [
+     1.57,
+     1.71
+    ],
+    [
+     -0.74,
+     -0.45
+    ],
+    [
+     -0.9,
+     0.1
+    ]
+   ],
+   "verso": [
+    -1,
+    0,
+    0
+   ],
+   "specchio": true,
+   "fai": "copia",
+   "da": [
+    0,
+    -0.3,
+    0
+   ],
+   "sfuma": 0.001,
+   "nota": "il verde del vano finiva anche sul portello"
   }
  ]
 }

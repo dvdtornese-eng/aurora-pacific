@@ -1,0 +1,1380 @@
+{
+ "id": "c47",
+ "nome": "Douglas C-47 Skytrain",
+ "origine": {
+  "file": "douglas-c-47-dakota_aperto.glb",
+  "pagina": "https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762",
+  "muso": "-y",
+  "apertura": 28.96,
+  "beccheggio": 10.2,
+  "centro": [
+   0,
+   2.568,
+   -3.593
+  ]
+ },
+ "misure_vere": {
+  "apertura": 28.96,
+  "lunghezza": 19.43
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.075,
+    0.069,
+    0.04
+   ],
+   "ruvido": 0.65
+  },
+  "vano": {
+   "colore": [
+    0.25,
+    0.28,
+    0.2
+   ],
+   "ruvido": 0.6
+  },
+  "sotto": {
+   "colore": [
+    0.21,
+    0.23,
+    0.246
+   ],
+   "ruvido": 0.65
+  }
+ },
+ "pezzi": [
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     8.4,
+     10.2
+    ],
+    [
+     -0.9,
+     -0.2
+    ],
+    [
+     0,
+     1.8
+    ]
+   ],
+   "nota": "coccarde sulle ali",
+   "lati": "dx",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.6,
+     1.2
+    ],
+    [
+     -0.35,
+     1.2
+    ],
+    [
+     6.1,
+     7.6
+    ]
+   ],
+   "nota": "coccarde sui fianchi",
+   "lati": "dx",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.85,
+     1.0
+    ],
+    [
+     0.2,
+     0.5
+    ],
+    [
+     7.7,
+     8.25
+    ]
+   ],
+   "nota": "numeri sui fianchi",
+   "lati": "dx",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     0.1,
+     0.15
+    ],
+    [
+     1.6,
+     2.4
+    ],
+    [
+     9.7,
+     10.9
+    ]
+   ],
+   "nota": "bandiera sulla deriva",
+   "lati": "dx",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.01,
+     0.01
+    ],
+    [
+     1.4,
+     3.9
+    ],
+    [
+     -4.5,
+     11
+    ]
+   ],
+   "nota": "filo dell'antenna",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    40,
+    40
+   ]
+  },
+  {
+   "nodo": "via",
+   "scatola": [
+    [
+     2.4,
+     3.25
+    ],
+    [
+     -2.8,
+     -1.4
+    ],
+    [
+     -1.0,
+     0.3
+    ]
+   ],
+   "nota": "puntoni del carrello: ripiegando in avanti finirebbero fuori dalla gondola",
+   "lati": "dx",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    48,
+    48
+   ]
+  },
+  {
+   "gruppo": "finestrini",
+   "scatola": [
+    [
+     -1.3,
+     1.3
+    ],
+    [
+     0,
+     1.1
+    ],
+    [
+     -5.9,
+     -1.85
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    240,
+    1100
+   ],
+   "colore": "#1b252c",
+   "ruvido": 0.12
+  },
+  {
+   "gruppo": "finestrini",
+   "scatola": [
+    [
+     -1.3,
+     1.3
+    ],
+    [
+     0.04,
+     0.4
+    ],
+    [
+     -1.55,
+     4.8
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    390,
+    400
+   ],
+   "colore": "#1b252c",
+   "ruvido": 0.12
+  },
+  {
+   "gruppo": "cupolino",
+   "scatola": [
+    [
+     -0.3,
+     0.3
+    ],
+    [
+     1.3,
+     1.65
+    ],
+    [
+     -4.1,
+     -3.5
+    ]
+   ],
+   "materiale": "PaletteMaterial002",
+   "colore": "#1b252c",
+   "ruvido": 0.12
+  },
+  {
+   "gruppo": "fari",
+   "scatola": [
+    [
+     5.8,
+     6.2
+    ],
+    [
+     -1.05,
+     -0.7
+    ],
+    [
+     -1.25,
+     -1.1
+    ]
+   ],
+   "lati": "",
+   "materiale": "PaletteMaterial002",
+   "colore": "#B9C2C6",
+   "ruvido": 0.15
+  },
+  {
+   "gruppo": "eliche",
+   "nodo": "Elica",
+   "scatola": [
+    [
+     1.0,
+     4.3
+    ],
+    [
+     -2.8,
+     0.8
+    ],
+    [
+     -3.8,
+     -3.55
+    ]
+   ],
+   "lati": "2",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    3300,
+    3500
+   ],
+   "ribalta": 2.84
+  },
+  {
+   "gruppo": "mozzi",
+   "nodo": "Elica",
+   "scatola": [
+    [
+     2.5,
+     3.2
+    ],
+    [
+     -1.3,
+     -0.65
+    ],
+    [
+     -3.85,
+     -3.4
+    ]
+   ],
+   "lati": "2",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    140,
+    230
+   ]
+  },
+  {
+   "gruppo": "motori",
+   "scatola": [
+    [
+     2.1,
+     3.6
+    ],
+    [
+     -1.7,
+     -0.25
+    ],
+    [
+     -3.6,
+     -2.9
+    ]
+   ],
+   "lati": "",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "gruppo": "cappotte",
+   "scatola": [
+    [
+     2.1,
+     3.6
+    ],
+    [
+     -1.75,
+     -0.2
+    ],
+    [
+     -3.6,
+     -2.3
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    480,
+    480
+   ]
+  },
+  {
+   "gruppo": "flabelli",
+   "scatola": [
+    [
+     2.1,
+     3.6
+    ],
+    [
+     -1.75,
+     -0.15
+    ],
+    [
+     -2.6,
+     -2.0
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    12,
+    12
+   ]
+  },
+  {
+   "gruppo": "prese",
+   "scatola": [
+    [
+     2.65,
+     3.03
+    ],
+    [
+     -0.4,
+     -0.1
+    ],
+    [
+     -2.5,
+     -1.3
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    760,
+    780
+   ]
+  },
+  {
+   "gruppo": "scarichi",
+   "scatola": [
+    [
+     3.4,
+     3.65
+    ],
+    [
+     -1.4,
+     -1.1
+    ],
+    [
+     -2.35,
+     -0.5
+    ]
+   ],
+   "lati": "",
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "gruppo": "carrello",
+   "nodo": "Carrello",
+   "scatola": [
+    [
+     2.4,
+     3.3
+    ],
+    [
+     -3.4,
+     -1.45
+    ],
+    [
+     -1.6,
+     -0.35
+    ]
+   ],
+   "lati": "dx",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    40,
+    2240
+   ]
+  },
+  {
+   "gruppo": "vani",
+   "scatola": [
+    [
+     2.4,
+     3.3
+    ],
+    [
+     -1.6,
+     -1.5
+    ],
+    [
+     -1.6,
+     0.4
+    ]
+   ],
+   "lati": "",
+   "materiale": "PaletteMaterial001",
+   "facce": [
+    12,
+    12
+   ]
+  },
+  {
+   "gruppo": "ruotino",
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -1.45,
+     -0.3
+    ],
+    [
+     9.2,
+     10.35
+    ]
+   ],
+   "materiale": "PaletteMaterial001"
+  },
+  {
+   "gruppo": "porta",
+   "scatola": [
+    [
+     -1.25,
+     -0.55
+    ],
+    [
+     -0.95,
+     0.6
+    ],
+    [
+     3.9,
+     5.95
+    ]
+   ],
+   "materiale": "PaletteMaterial001",
+   "colore": "#4d4a38",
+   "ruvido": 0.6,
+   "vernice": true
+  },
+  {
+   "gruppo": "luci",
+   "scatola": [
+    [
+     -14.5,
+     14.5
+    ],
+    [
+     -0.1,
+     0.55
+    ],
+    [
+     1.8,
+     13
+    ]
+   ],
+   "materiale": "PaletteMaterial00[345]"
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -0.35,
+     0.35
+    ],
+    [
+     -1.7,
+     1.55
+    ],
+    [
+     -5.45,
+     -3.5
+    ]
+   ],
+   "facce": [
+    12,
+    490
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "scatola": [
+    [
+     -0.12,
+     0.12
+    ],
+    [
+     0.95,
+     3.9
+    ],
+    [
+     10.3,
+     12.65
+    ]
+   ],
+   "facce": [
+    2200,
+    2300
+   ]
+  },
+  {
+   "gruppo": "timone",
+   "nodo": "Timone",
+   "scatola": [
+    [
+     -0.05,
+     0.05
+    ],
+    [
+     0.5,
+     3.0
+    ],
+    [
+     11.5,
+     12.75
+    ]
+   ],
+   "facce": [
+    12,
+    12
+   ]
+  },
+  {
+   "gruppo": "deriva",
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     0.65,
+     3.95
+    ],
+    [
+     5.5,
+     12.6
+    ]
+   ],
+   "facce": [
+    2500,
+    3800
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "scatola": [
+    [
+     0.5,
+     3.65
+    ],
+    [
+     0.35,
+     0.7
+    ],
+    [
+     11.4,
+     12.7
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    2000,
+    2100
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "scatola": [
+    [
+     -4.1,
+     4.1
+    ],
+    [
+     0.3,
+     0.75
+    ],
+    [
+     8.8,
+     12.7
+    ]
+   ],
+   "facce": [
+    6200,
+    6300
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "scatola": [
+    [
+     6.3,
+     13.6
+    ],
+    [
+     -1.05,
+     0
+    ],
+    [
+     1.6,
+     2.55
+    ]
+   ],
+   "lati": "dx",
+   "facce": [
+    6200,
+    6300
+   ]
+  },
+  {
+   "gruppo": "gondole",
+   "scatola": [
+    [
+     2.1,
+     3.6
+    ],
+    [
+     -1.7,
+     -0.2
+    ],
+    [
+     -2.3,
+     2.65
+    ]
+   ],
+   "lati": "",
+   "facce": [
+    3600,
+    3700
+   ]
+  },
+  {
+   "gruppo": "raccordi",
+   "scatola": [
+    [
+     -1.8,
+     1.8
+    ],
+    [
+     -1.45,
+     -0.2
+    ],
+    [
+     -2.2,
+     4.1
+    ]
+   ],
+   "facce": [
+    1000,
+    2900
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "scatola": [
+    [
+     -14.5,
+     14.5
+    ],
+    [
+     -1.5,
+     0.1
+    ],
+    [
+     -1.95,
+     2.55
+    ]
+   ],
+   "facce": [
+    27000,
+    27500
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     -1.3,
+     1.3
+    ],
+    [
+     -1.35,
+     1.45
+    ],
+    [
+     -6.8,
+     13
+    ]
+   ],
+   "facce": [
+    34000,
+    34600
+   ]
+  }
+ ],
+ "elica": {
+  "centro": [
+   2.84,
+   -0.97,
+   -3.68
+  ],
+  "raggio": 1.753,
+  "pale": 3,
+  "verso": 1,
+  "specchio": true
+ },
+ "carrello": {
+  "Carrello_dx": {
+   "perno": [
+    2.84,
+    -1.5,
+    -1.0
+   ],
+   "gamba": [
+    0,
+    -1.29,
+    0.04
+   ],
+   "chiuso": {
+    "piega": 88
+   }
+  }
+ },
+ "triangoli": {
+  "fusoliera": 7500,
+  "ali": 6500,
+  "raccordi": 900,
+  "gondole": 1600,
+  "coda": 1700,
+  "deriva": 1300,
+  "timone": 700,
+  "equilibratore": 900,
+  "alettoni": 900,
+  "cappotte": 900,
+  "flabelli": 480,
+  "prese": 300,
+  "scarichi": 200,
+  "motori": 2200,
+  "eliche": 1500,
+  "mozzi": 300,
+  "carrello": 1400,
+  "vani": 24,
+  "ruotino": 900,
+  "porta": 700,
+  "luci": 216,
+  "particolari": 600,
+  "finestrini": 2600,
+  "cupolino": 300,
+  "fari": 160,
+  "vetro": 100,
+  "lontano": 2600
+ },
+ "lontano": [
+  "fusoliera",
+  "ali",
+  "raccordi",
+  "gondole",
+  "coda",
+  "deriva",
+  "timone",
+  "equilibratore",
+  "alettoni",
+  "cappotte",
+  "motori",
+  "finestrini"
+ ],
+ "texture": 4096,
+ "ruvido": 0.62,
+ "normali_esatte": true,
+ "livrea": {
+  "nome": "6° Troop Carrier Squadron, 374° Gruppo, Wau 6 febbraio 1943",
+  "insegne": [
+   {
+    "forma": "stella",
+    "lato": "sopra",
+    "centro": [
+     -10.4,
+     0.95
+    ],
+    "misura": 1.65
+   },
+   {
+    "forma": "stella",
+    "lato": "sotto",
+    "centro": [
+     10.4,
+     0.95
+    ],
+    "misura": 1.65
+   },
+   {
+    "forma": "stella",
+    "lato": "fianchi",
+    "centro": [
+     8.2,
+     0.12
+    ],
+    "misura": 1.15
+   },
+   {
+    "forma": "testo",
+    "testo": "118646",
+    "colore": "#C79A35",
+    "lato": "fianchi",
+    "centro": [
+     10.75,
+     1.75
+    ],
+    "misura": 1.3,
+    "grassetto": 0.03
+   },
+   {
+    "forma": "testo",
+    "testo": "52",
+    "colore": "#e4e4de",
+    "lato": "fianchi",
+    "centro": [
+     -5.05,
+     0.0
+    ],
+    "misura": 0.5,
+    "grassetto": 0.04
+   }
+  ],
+  "macchie": 0.05,
+  "tagli": {
+   "taglio": "#4d4a38",
+   "sotto": "#7f8488",
+   "vano": "#6d7f6a"
+  },
+  "classi": {
+   "bianco": "#e4e4e0",
+   "grigio": "#a9adaf",
+   "blu": "#28408a",
+   "nero": "#1b1b1c",
+   "rosso": "#b02a2a"
+  },
+  "forza": 0,
+  "zone": [
+   {
+    "colore": "#4d4a38"
+   },
+   {
+    "colore": "#7f8488",
+    "su": [
+     -1.1,
+     -0.42
+    ],
+    "sfuma_su": 0.16,
+    "onda": 0.03
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     0,
+     1.3
+    ],
+    "y": [
+     -1.6,
+     -0.55
+    ],
+    "onda": 0.05,
+    "sfuma": 0.06,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   },
+   {
+    "colore": "#7f8488",
+    "x": [
+     1.9,
+     3.7
+    ],
+    "y": [
+     -2.4,
+     -1.25
+    ],
+    "onda": 0.04,
+    "sfuma": 0.05,
+    "su": [
+     -1.1,
+     0.4
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "pianta": [
+     [
+      4.62,
+      -1.6600000000000001
+     ],
+     [
+      6,
+      -1.2670000000000001
+     ],
+     [
+      8,
+      -0.707
+     ],
+     [
+      10,
+      -0.14600000000000002
+     ],
+     [
+      12,
+      0.415
+     ],
+     [
+      13,
+      0.7300000000000001
+     ],
+     [
+      13.8,
+      1.043
+     ],
+     [
+      14.2,
+      1.293
+     ],
+     [
+      14.4,
+      1.526
+     ],
+     [
+      14.4,
+      1.8760000000000001
+     ],
+     [
+      14.2,
+      1.643
+     ],
+     [
+      13.8,
+      1.393
+     ],
+     [
+      13,
+      1.08
+     ],
+     [
+      12,
+      0.765
+     ],
+     [
+      10,
+      0.20400000000000001
+     ],
+     [
+      8,
+      -0.357
+     ],
+     [
+      6,
+      -0.917
+     ],
+     [
+      4.62,
+      -1.31
+     ]
+    ],
+    "sfuma": 0.004,
+    "nota": "guaina antighiaccio",
+    "y": [
+     -1.3,
+     0.1
+    ]
+   },
+   {
+    "colore": "#23262a",
+    "pianta": [
+     [
+      0.75,
+      9.209999999999999
+     ],
+     [
+      1.5,
+      9.627
+     ],
+     [
+      2.5,
+      10.181
+     ],
+     [
+      3.3,
+      10.635
+     ],
+     [
+      3.8,
+      10.997
+     ],
+     [
+      3.8,
+      11.247
+     ],
+     [
+      3.3,
+      10.885
+     ],
+     [
+      2.5,
+      10.431
+     ],
+     [
+      1.5,
+      9.877
+     ],
+     [
+      0.75,
+      9.459999999999999
+     ]
+    ],
+    "sfuma": 0.004,
+    "nota": "guaina antighiaccio",
+    "y": [
+     0.3,
+     0.75
+    ]
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     1.5,
+     4,
+     4.6,
+     6,
+     8,
+     10,
+     12,
+     13,
+     13.8,
+     14.2,
+     14.4
+    ],
+    "davanti": [
+     -1.872,
+     -1.751,
+     -1.58,
+     -1.187,
+     -0.627,
+     -0.066,
+     0.495,
+     0.81,
+     1.123,
+     1.373,
+     1.606
+    ],
+    "dietro": [
+     2.468,
+     2.468,
+     2.468,
+     2.468,
+     2.47,
+     2.47,
+     2.47,
+     2.45,
+     2.374,
+     2.241,
+     2.049
+    ]
+   },
+   {
+    "x": [
+     0.6,
+     1.5,
+     2.5,
+     3.3,
+     3.8,
+     4
+    ],
+    "davanti": [
+     9.206,
+     9.707,
+     10.261,
+     10.715,
+     11.077,
+     11.4
+    ],
+    "dietro": [
+     12.6,
+     12.6,
+     12.58,
+     12.5,
+     12.461,
+     12.2
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.17,
+     0.42,
+     0.66
+    ],
+    "dove": {
+     "x": [
+      1.4,
+      14.2
+     ],
+     "y": [
+      -1.45,
+      0
+     ],
+     "z": [
+      -1.9,
+      2.0
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     4.55,
+     5.6,
+     6.7,
+     7.8,
+     8.9,
+     10,
+     11.1,
+     12.2,
+     13.3
+    ],
+    "dove": {
+     "x": [
+      4.4,
+      13.6
+     ],
+     "y": [
+      -1.4,
+      0
+     ],
+     "z": [
+      -1.6,
+      1.9
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.55,
+     2.2,
+     3.7
+    ],
+    "dove": {
+     "x": [
+      1.45,
+      4.4
+     ],
+     "y": [
+      -1.45,
+      -0.6
+     ],
+     "z": [
+      -1.0,
+      2.3
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     1.2,
+     2,
+     2.8,
+     3.5
+    ],
+    "dove": {
+     "x": [
+      0.6,
+      3.7
+     ],
+     "y": [
+      0.3,
+      0.75
+     ],
+     "z": [
+      9.3,
+      11.5
+     ]
+    },
+    "bordi": 1
+   },
+   {
+    "asse": "corda",
+    "linee": [
+     0.4
+    ],
+    "dove": {
+     "x": [
+      0.6,
+      3.7
+     ],
+     "y": [
+      0.3,
+      0.75
+     ],
+     "z": [
+      9.3,
+      11.5
+     ]
+    },
+    "bordi": 1
+   }
+  ]
+ },
+ "scheda": {
+  "versione": 2,
+  "dal": "1942-10-01",
+  "al": "1945-12-31",
+  "licenza": "cc0",
+  "tettuccio": "opaco",
+  "uso": "trasporto alleato da scortare: op5-m2 (Wau, 6 febbraio 1943)",
+  "lontano_da": 425,
+  "elica_raggio": 1.753,
+  "mozzo": 0.42,
+  "elica_pale": 3,
+  "punti": {
+   "scarichi": [
+    [
+     3.52,
+     -1.3,
+     -0.6
+    ],
+    [
+     -3.52,
+     -1.3,
+     -0.6
+    ]
+   ],
+   "luci": [
+    [
+     14.44,
+     -0.01,
+     1.86
+    ],
+    [
+     -14.44,
+     -0.01,
+     1.86
+    ],
+    [
+     0,
+     0.47,
+     12.95
+    ]
+   ],
+   "carichi": [
+    [
+     0,
+     -1.42,
+     0.2
+    ]
+   ],
+   "dorso": [
+    [
+     0.72,
+     2.5,
+     5.07
+    ]
+   ],
+   "ala": [
+    [
+     9.41,
+     0.4,
+     2.11
+    ]
+   ],
+   "muso": [
+    [
+     0.0,
+     2.1,
+     -2.03
+    ]
+   ],
+   "coda": [
+    [
+     0.0,
+     4.4,
+     11.37
+    ]
+   ]
+  },
+  "da_rifare": [
+   "I finestrini sono opachi: l'equipaggio non si vede.",
+   "118646 e il numero 52 sono dell'aereo vero «Irene» (41-18646), che il 6 febbraio 1943 volò a Wau (Pacific Wrecks, https://pacificwrecks.com/aircraft/c-47/41-18646.html); colore e posto del 52 sul muso [DA VERIFICARE].",
+   "I flap fanno parte dell'ala: non si aprono.",
+   "I puntoni posteriori del carrello non ci sono."
+  ],
+  "carrello": "gambe che si ripiegano in avanti; in volo le ruote sporgono a metà dalle gondole, come sull'aereo vero",
+  "senza_flap": true,
+  "ruote_fuori": 0.55
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/35da2958566f421593bcc2dac9c3b762 «Douglas C-47B Dakota IV — KN645»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta c47.json: messo in linea di volo, tolte coccarde e scritte inglesi, superfici mobili sui perni, carrello che si chiude, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Interni dei motori, eliche e ruote dall'originale; vernici, pannelli, stelle e numeri disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ]
+}

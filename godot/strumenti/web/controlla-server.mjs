@@ -43,7 +43,7 @@ for (const sotto of ['', ...fs.readdirSync(LOCALE, { withFileTypes: true }).filt
 if (!prendi('index.html').equals(fs.readFileSync(path.join(LOCALE, 'index.html')))) guai.push('index.html sul server non è quello nuovo');
 if (!guai.length) {
   const nostri = new Set(fs.readdirSync(path.join(LOCALE, 'pezzi')));
-  const avanzi = [...elenco('pezzi/').keys()].filter((n) => /^[a-z0-9_-]+-[0-9a-f]{10}-\d{2,}\.bin$/.test(n) && !nostri.has(n));
+  const avanzi = [...elenco('pezzi/').keys()].filter((n) => /^[a-z0-9_-]+-[0-9a-f]{10}(-br)?-\d{2,}\.bin$/.test(n) && !nostri.has(n));
   if (avanzi.length) {
     prendi('pezzi/', avanzi.map((n) => 'DELE ' + n));
     const restano = avanzi.filter((n) => elenco('pezzi/').has(n));

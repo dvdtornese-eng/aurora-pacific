@@ -3,7 +3,7 @@ extends Prova
 ## la pelle ferita è la stessa vernice di prima. Com'è bello lo dicono le foto (inquadrature «scoppia», «ala», «ferito»).
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
-const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38", &"g4m", &"j2m", &"g3m", &"ki21", &"p40", &"ki43", &"pby", &"f4f", &"tbd"]
+const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38", &"g4m", &"j2m", &"g3m", &"ki21", &"p40", &"ki43", &"pby", &"f4f", &"tbd", &"p51", &"b6n", &"d4y", &"a5m", &"b26", &"c47", &"d3a", &"p47", &"pb4y", &"b29"]
 const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
 	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
 const TETTO_TRIANGOLI_TELEFONO: int = 20000
@@ -106,6 +106,48 @@ func prova_quali_pezzi_se_ne_vanno() -> void:
 	uguale(Effetti.pezzi_di(&"coda", Vector3(0.05, 1.0, 5.0), 12.0), PackedStringArray(["deriva", "timone"]), "la deriva")
 	uguale(Effetti.pezzi_di(&"coda", Vector3(-1.2, 0.2, 5.0), 12.0), PackedStringArray(["piano_sx", "equilibratore_sx"]), "mezzo piano di coda")
 	uguale(Effetti.pezzi_di(&"timone", Vector3(0.0, 1.0, 5.5), 12.0), PackedStringArray(["timone"]), "un comando da solo")
+	uguale(Effetti.pezzi_di(&"timone", Vector3(-2.0, 1.0, 5.5), 12.0, true), PackedStringArray(["piano_sx", "equilibratore_sx"]), "con due derive il timone se ne va col suo mezzo piano")
+
+
+## il B-25 senza mezza coda teneva per aria il timone di quella deriva: era un nodo a sé, e nessuno lo spegneva
+func prova_chi_perde_un_pezzo_non_lascia_niente_per_aria() -> void:
+	var e: Effetti = _effetti()
+	var id: int = 0
+	for tipo: StringName in MODELLI:
+		id += 1
+		var v: VistaMezzo = _aereo(id, tipo)
+		e.danni.perdi(v, e.rottami.tipo_di(v), ["piano_sx", "equilibratore_sx"])
+		var restano: PackedStringArray = []
+		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
+			if String(n.name).get_slice("_", 0) in ["Corpo", "Alettone", "Flap", "Freno", "Equilibratore", "Timone"] and (n as MeshInstance3D).visible:
+				restano.append(n.name)
+		uguale(restano, PackedStringArray(), "%s: quello che c'era nella maglia tagliata non si disegna due volte" % tipo)
+		e.svuota()
+		_viste.erase(id)
+		v.queue_free()
+
+
+## chi ha due derive ha il pezzo «timone» vuoto: staccarlo da solo faceva zero diviso zero, e il pezzo partiva da nessuna parte
+func prova_ogni_pezzo_perso_parte_da_un_posto_vero() -> void:
+	var e: Effetti = _effetti()
+	var id: int = 0
+	var sagome := Sagome.new()
+	for tipo: StringName in MODELLI:
+		if not sagome.ha(tipo):
+			continue               # il PBY non combatte: nessuno gli stacca niente
+		for perso: Array in [[&"timone", Vector3(-1.0, 1.0, 5.0)], [&"coda", Vector3(0.1, 1.0, 5.0)], [&"coda", Vector3(1.5, 0.3, 5.0)], [&"ala_sx", Vector3(-2.0, 0.0, 0.0)]]:
+			id += 1
+			var v: VistaMezzo = _aereo(id, tipo)
+			var prima: int = e.rottami._prossimo
+			e.evento(_evento(Evento.Tipo.PEZZO_PERSO, v, perso[1], perso[0]))
+			verifica(e.rottami._prossimo == prima + 1, "%s, %s: qualcosa si stacca" % [tipo, perso[0]])
+			var d: Array = e.rottami._dati(e.rottami._voli[prima], 0) if e.rottami._voli.has(prima) else [Vector3.INF, INF]
+			verifica((d[0] as Vector3).is_finite() and d[1] > 0.2 and d[1] < 12.0, "%s, %s: perno %s, raggio %s" % [tipo, perso[0], d[0], d[1]])
+			verifica(e.rottami.dove(prima, 0, Mondo.tempo + 1.0).distance_to(v.mezzo.pos) < 200.0, "%s, %s: dopo un secondo è lì vicino" % [tipo, perso[0]])
+			e.svuota()               # i feriti seguiti insieme sono 64: qui gli aerei sono di più
+			_viste.erase(id)
+			v.queue_free()
+		e.danni.svuota()          # i posti dei feriti sono 64: in battaglia li libera chi cade, qui nessuno
 
 
 func prova_chi_perde_l_ala_resta_senza() -> void:

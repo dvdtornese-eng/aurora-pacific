@@ -1,0 +1,16 @@
+{
+ "passi": [
+  {"finche": "rotta_1", "alt": "cade_1", "fai": "caccia", "chi": ["onda_1"]},
+  {"dopo": "davanti", "finche": "arriva_raiden", "fai": "caccia", "chi": ["coda"]},
+  {"dopo": "davanti", "finche": "arriva_raiden", "fai": "posto", "chi": "destra", "scarto": [1200, 0, 250]},
+  {"dopo": "arriva_raiden", "finche": "via_raiden", "fai": "caccia", "chi": ["raiden"]},
+  {"dopo": "via_raiden", "finche": "arriva_terza", "fai": "posto", "chi": "sinistra", "scarto": [1300, 0, 250]},
+  {"dopo": "arriva_terza", "finche": "baia", "fai": "caccia", "chi": ["onda_3"]},
+  {"dopo": "arriva_terza", "finche": "baia", "fai": "posto", "chi": "guida", "scarto": [1200, 0, 250]},
+  {"dopo": "baia", "finche": "arrivano_ultimi", "fai": "caccia", "chi": ["raiden_b"]},
+  {"dopo": "baia", "finche": "arrivano_ultimi", "fai": "posto", "chi": "sette", "scarto": [1200, 0, 250]},
+  {"dopo": "arrivano_ultimi", "finche": "costa", "fai": "caccia", "chi": ["ultimi"]},
+  {"fai": "posto", "chi": "sette", "scarto": [300, 120, 80]},
+  {"fai": "posto", "chi": "altri", "scarto": [300, 300, 150]}
+ ]
+}

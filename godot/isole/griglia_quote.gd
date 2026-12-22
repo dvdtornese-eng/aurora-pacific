@@ -54,9 +54,15 @@ static func di_mappa(mappa: Dictionary) -> GrigliaQuote:
 	return g
 
 
-## un file di quote, compresso o no: due byte per campione
+## un file di quote: due byte per campione, così come sono, compressi con gzip o in un WebP senza perdita (nel browser: li scrive
+## strumenti/pacchetti/quote_strette.gd)
 static func leggi(via: String) -> PackedByteArray:
 	var dati: PackedByteArray = FileAccess.get_file_as_bytes(via)
+	if dati.slice(0, 4).get_string_from_ascii() == "RIFF":
+		var im: Image = Image.new()
+		im.load_webp_from_buffer(dati)
+		im.convert(Image.FORMAT_RG8)
+		return im.get_data()
 	var gz: bool = dati.size() > 2 and dati[0] == 0x1f and dati[1] == 0x8b
 	return dati.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP) if gz else dati
 
