@@ -231,16 +231,26 @@ def gobbe(tipo, rng, i):
                 lontano = 0.14 if t == 0 else 0.42
                 torre(np.cos(ang) * lontano, np.sin(ang) * lontano, (asp - 0.2) * alta + 0.04, 0.31 - 0.02 * t, da=0.26)
     else:
-        disco(9, 0.16, 0.24, 0.34, 0.5)
-        for t in range(6):
-            x, z = rng.uniform(-0.2, 0.2, 2)
-            cima = (1.22 if t < 2 else rng.uniform(0.55, 1.0))
-            y, r = 0.2, rng.uniform(0.19, 0.25)
-            while y < cima - r * 0.5:
-                masse.append([x + rng.uniform(-0.05, 0.05), y, z + rng.uniform(-0.05, 0.05), r])
-                y += r * 0.7
-                r *= rng.uniform(0.9, 1.0)
-            masse.append([x, cima - r * 0.7, z, r * 0.9])
+        # cumulonembo: una torre robusta che si allarga salendo, stretta fra torri minori di altezze diverse, e in cima una
+        # cupola che buca l'incudine (la stende forma())
+        v = VENTO_IN_QUOTA / np.linalg.norm(VENTO_IN_QUOTA)
+        disco(10, 0.17, 0.25, 0.50, 0.55)
+        y, r = 0.25, 0.33
+        while y < 0.94:
+            masse.append([v[0] * 0.14 * y + rng.uniform(-0.05, 0.05), y, v[1] * 0.14 * y + rng.uniform(-0.05, 0.05), r])
+            y += r * 0.45
+            r *= rng.uniform(0.98, 1.05)
+        masse.append([v[0] * 0.06, 1.04, v[1] * 0.06, 0.20])
+        giro = rng.random() * 6.283
+        for t, alta in enumerate((0.86, 0.68, 0.56, 0.44, 0.36)):
+            ang = giro + t * 2.4 + rng.uniform(-0.3, 0.3)
+            lontano = 0.33 + 0.05 * t
+            y, r = 0.18, 0.21 - 0.008 * t
+            while y < alta - r * 0.6:
+                masse.append([np.cos(ang) * lontano + rng.uniform(-0.04, 0.04), y, np.sin(ang) * lontano + rng.uniform(-0.04, 0.04), r])
+                y += r * 0.62
+                r *= rng.uniform(0.92, 1.0)
+            masse.append([np.cos(ang) * lontano * 0.95, alta - r, np.sin(ang) * lontano * 0.95, r])
 
     def su_superficie(madri, quante, lo, hi, probabilita, sotto):
         figlie = []
@@ -256,8 +266,8 @@ def gobbe(tipo, rng, i):
                 figlie.append([c[0], c[1], c[2], rr])
         return figlie
 
-    bugne = su_superficie(masse, 11 if tipo != "cumulonembo" else 7, 0.30, 0.52, 1.0, 0.22)
-    riccioli = su_superficie(bugne, 5 if tipo != "cumulonembo" else 2, 0.30, 0.50, 0.75, 0.15)
+    bugne = su_superficie(masse, 11, 0.30, 0.52, 1.0, 0.22)
+    riccioli = su_superficie(bugne, 5 if tipo != "cumulonembo" else 3, 0.30, 0.50, 0.75, 0.15)
 
     def dentro(palle):
         for p in palle:
@@ -293,8 +303,9 @@ def unione(sdf, assi, palle, k):
         sdf[sz, sy, sx] = pezzo + (d - pezzo) * h - k * h * (1 - h)
 
 
-def incudine(sdf, assi, quota=1.14, spessa=0.13, mezza=(0.55, 0.40), avanti=0.22):
-    """disco schiacciato in cima al cumulonembo, tirato sottovento e sfilacciato."""
+def incudine(sdf, assi, quota=1.14, spessa=0.13, mezza=(0.55, 0.40), avanti=0.22, attacco=0.0):
+    """disco schiacciato in cima al cumulonembo, tirato sottovento e sfilacciato. Con `attacco` si fonde con la torre che lo
+    regge (la torre si apre come un calice) e di sotto sale verso l'orlo, che resta un velo."""
     x, y, z = assi
     Z, Y, X = np.meshgrid(z, y, x, indexing="ij")
     v = VENTO_IN_QUOTA / np.linalg.norm(VENTO_IN_QUOTA)
@@ -307,9 +318,13 @@ def incudine(sdf, assi, quota=1.14, spessa=0.13, mezza=(0.55, 0.40), avanti=0.22
     n1, n2 = mosso(7) - 0.5, mosso(19) - 0.5
     q = np.sqrt((lungo / mezza[0]) ** 2 + (traverso / mezza[1]) ** 2) + n1 * 0.55 + n2 * 0.3
     meta = spessa * np.clip(1.15 - q * 0.9, 0.05, 1.0) * (1.0 + n2)
-    d = np.maximum((q - 1.0) * 0.3, np.abs(Y - quota - 0.06 * q) - meta)
+    d = np.maximum((q - 1.0) * 0.3, np.abs(Y - quota - (0.06 if attacco == 0 else 0.10) * q) - meta)
     d = np.maximum(d, np.hypot(X, Z) - 0.78)
-    np.minimum(sdf, d, out=sdf)
+    if attacco == 0:
+        np.minimum(sdf, d, out=sdf)
+        return
+    h = np.clip(0.5 + 0.5 * (sdf - d) / attacco, 0, 1)
+    sdf[:] = sdf + (d - sdf) * h - attacco * h * (1 - h)
 
 
 def forma(i, rng):
@@ -322,7 +337,7 @@ def forma(i, rng):
     unione(sdf, assi, bugne, 0.035)
     unione(sdf, assi, riccioli, 0.015)
     if tipo == "cumulonembo":
-        incudine(sdf, assi)
+        incudine(sdf, assi, quota=1.09, spessa=0.17, mezza=(0.70, 0.54), avanti=0.16 if i % 2 == 0 else 0.26, attacco=0.20)
     elif i == TIPI.index("congesto") + 2:
         incudine(sdf, assi, quota=asp - 0.3, spessa=0.085, mezza=(0.56, 0.36), avanti=0.18)
     R = RAGGIO[tipo]
@@ -381,7 +396,7 @@ def campiona(tabella, coord, modo):
     return map_coordinates(tabella, coord, order=1, mode=modo, prefilter=False, output=np.float32)
 
 
-def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n, piega=None, fine=FINE, cima=0.0, grana=1.0):
+def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n, piega=None, fine=FINE, cima=0.0, grana=1.0, largo=1.0):
     """la densità di una nuvola in punti dati in metri rispetto al suo centro (y dalla base). La stessa di marcia.comp."""
     lx, ly, lz = x / R, y / h, z / R
     u = np.clip((lx * 0.5 + 0.5) * NX - 0.5, 0, NX - 1)
@@ -399,17 +414,17 @@ def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n, piega=None, fine=FINE, 
 
     def rumore(tab, scala):
         n = tab.shape[0]
-        return campiona(tab, [((a / scala) % 1.0) * n - 0.5 for a in (z, qy, x)], "grid-wrap")
+        return campiona(tab, [((a / (scala * largo)) % 1.0) * n - 0.5 for a in (z, qy, x)], "grid-wrap")
 
     n1 = rumore(base_n, SCALA_GOBBE)
-    sdf += (0.52 - n1) * min(GOBBE_MAX, GOBBE_R * R) * grana
+    sdf += (0.52 - n1) * min(GOBBE_MAX * largo, GOBBE_R * R) * grana
     f = rumore(fine_n, SCALA_FINE)
     t = np.clip(ly * 3.0, 0, 1)
-    sdf += (f + (1 - 2 * f) * t - 0.5) * fine
+    sdf += (f + (1 - 2 * f) * t - 0.5) * fine * largo
     if cima > 0:                                                # solo nell'atlante: il cavolfiore in cima
-        cavoli = rumore(base_n, 2.1 * R + 250.0)
+        cavoli = rumore(base_n, (2.1 * R + 250.0) / largo)
         sdf -= (cavoli - 0.5) * cima * R * np.clip((ly - 0.22) * 2.5, 0, 1)
-    morbido = MORBIDO_BASSO + (MORBIDO_ALTO - MORBIDO_BASSO) * np.clip(ly * 2.5, 0, 1)
+    morbido = (MORBIDO_BASSO + (MORBIDO_ALTO - MORBIDO_BASSO) * np.clip(ly * 2.5, 0, 1)) * largo
     b = np.clip((y - n1 * 110.0 + 75.0) / 80.0, 0, 1)          # base piatta ma non tagliata col righello
     d[k] = np.clip(-sdf / morbido, 0, 1) * b * b * (3 - 2 * b)
     if piega is not None:                                       # pieghe fra le bugne: come g_piega in marcia.comp
@@ -426,6 +441,9 @@ LISCIA = 1.6                     # voxel: la forma si leviga un poco, i riccioli
 CAVOLFIORE = 0.11                # gobbe in più in cima, in raggi
 MASSE = 0.11                     # sfocatura che lascia le grandi masse, in raggi
 EST = 0.05                       # estinzione per metro
+# il cumulonembo è tre volte e mezza un congesto: con le stesse bugne in metri nell'atlante sembrava un ceppo coperto di ghiaia, e
+# con la stessa estinzione usciva quasi nero. Da questo raggio in su bugne, orli ed estinzione crescono con la nuvola
+RAGGIO_PIENO = 1050.0
 # gli angoli del poligono: pendenze provate per ogni taglio
 PENDENZE = (0.4, 0.7, 1.0, 1.5, 2.5)
 # come stanno le direzioni nei quattro canali delle due tavole (le legge sagoma.gdshader)
@@ -446,8 +464,9 @@ def griglia(R, h, gradi, rx, ry, larghezza, altezza, fondo):
 def riquadro(s_tex, R, h, gradi, base_n, fine_n):
     """dove sta davvero il disegno in quella vista (prima passata, piccola)."""
     X, Y, Z, passi = griglia(R, h, gradi, (-1.0, 1.0), (-1.0, 1.0), 128, 96, 56)
-    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n, fine=CELLA_GRANA, cima=CAVOLFIORE, grana=GRUMI)
-    alfa = 1 - np.exp(-d.sum(0) * np.float32(EST * passi[0]))
+    largo = max(R / RAGGIO_PIENO, 1.0)
+    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n, fine=CELLA_GRANA, cima=CAVOLFIORE, grana=GRUMI, largo=largo)
+    alfa = 1 - np.exp(-d.sum(0) * np.float32(EST / largo * passi[0]))
     righe, colonne = np.nonzero(alfa > 0.03)
     return ((colonne.min() - 0.5) / 128 * 2 - 1, (colonne.max() + 1.5) / 128 * 2 - 1,
             1 - (righe.max() + 1.5) / 96 * 2, 1 - (righe.min() - 0.5) / 96 * 2)
@@ -464,7 +483,9 @@ def vista(s_tex, cielo_tex, R, h, gradi, larghezza, altezza, base_n, fine_n, fon
     rx, ry = (x0 - mx, x1 + mx), (y0 - my, y1 + my)
     X, Y, Z, passi = griglia(R, h, gradi, rx, ry, larghezza, altezza, fondo)
     piega = np.ones_like(X, np.float32)
-    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n, piega, fine=CELLA_GRANA, cima=CAVOLFIORE, grana=GRUMI)
+    largo = max(R / RAGGIO_PIENO, 1.0)
+    est = EST / largo
+    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n, piega, fine=CELLA_GRANA, cima=CAVOLFIORE, grana=GRUMI, largo=largo)
     ao = campiona(cielo_tex, [np.clip((Z / R * 0.5 + 0.5) * NZ - 0.5, 0, NZ - 1), np.clip(Y / h * NY - 0.5, 0, NY - 1),
                               np.clip((X / R * 0.5 + 0.5) * NX - 0.5, 0, NX - 1)], "nearest")
     piega = 0.62 + 0.38 * piega                                      # NUV_PIEGA
@@ -488,7 +509,7 @@ def vista(s_tex, cielo_tex, R, h, gradi, larghezza, altezza, base_n, fine_n, fon
             return np.flip(np.cumsum(np.flip(v, asse), asse), asse) - v * 0.5
         return np.cumsum(v, asse) - v * 0.5
 
-    opaco = 1 - np.exp(-d * np.float32(EST * passi[0]))
+    opaco = 1 - np.exp(-d * np.float32(est * passi[0]))
     prima = np.cumprod(np.flip(1 - opaco, 0), 0)
     visto = np.flip(np.concatenate([np.ones((1, altezza, larghezza), np.float32), prima[:-1]]), 0)
     peso = visto * opaco
@@ -499,9 +520,9 @@ def vista(s_tex, cielo_tex, R, h, gradi, larghezza, altezza, base_n, fine_n, fon
             "davanti": (0, True, 1), "dietro": (0, False, -1)}
     col = {}
     for k, (asse, da_fine, segno) in luci.items():
-        ombra = luce(attraverso(grosso * np.float32(EST * passi[asse]), asse, da_fine) * 0.95)
+        ombra = luce(attraverso(grosso * np.float32(est * passi[asse]), asse, da_fine) * 0.95)
         fianco = np.clip((normale[asse] * segno + 0.45) / 1.45, 0, 1)
-        fino = luce(attraverso(d * np.float32(EST * passi[asse]), asse, da_fine))
+        fino = luce(attraverso(d * np.float32(est * passi[asse]), asse, da_fine))
         tot = ombra * (0.12 + 1.10 * fianco) * 0.86 + fino * 0.14
         if k == "davanti":          # col sole alle spalle tutto è illuminato: il rilievo lo fanno normali e pieghe
             tot = ombra * (-0.10 + 1.40 * fianco) * 0.80 + fino * 0.20

@@ -45,24 +45,41 @@ def visti_dagli_occhi(albero, occhi):
     return visti
 
 
-def togli_nascosti(o, occhi=(), raggi=600000):
-    """toglie da `o` i triangoli nascosti. `occhi`: punti nel riferimento del pezzo. Restituisce (tolti, totale)"""
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.faces.ensure_lookup_table()
-    albero = BVHTree.FromBMesh(bm, epsilon=0); n = len(bm.faces); vede = np.zeros(n, bool)
-    p = np.array([[v.co[:] for v in f.verts] for f in bm.faces]); norma = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
-    area = np.linalg.norm(norma, axis=1); norma /= np.maximum(area, 1e-20)[:, None]
+def togli_nascosti(oggetti, occhi=(), raggi=600000):
+    """toglie i triangoli nascosti da un pezzo, o da più oggetti che nel gioco sono un pezzo solo (si fanno ombra fra loro). `occhi`: punti nel
+    riferimento del pezzo. Restituisce (tolti, totale)"""
+    oggetti = list(oggetti) if isinstance(oggetti, (list, tuple)) else [oggetti]
+    maglie = []
+    for o in oggetti:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); bm.verts.index_update(); bm.faces.index_update()
+        maglie.append(bm)
+    p = np.concatenate([np.array([[v.co[:] for v in f.verts] for f in bm.faces]).reshape(-1, 3, 3) for bm in maglie]); n = len(p)
+    albero = BVHTree.FromPolygons(p.reshape(-1, 3).tolist(), np.arange(n * 3).reshape(-1, 3).tolist(), all_triangles=True, epsilon=0)
+    vede = np.zeros(n, bool); norma = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    norma /= np.maximum(np.linalg.norm(norma, axis=1), 1e-20)[:, None]
     lo, hi = p.min((0, 1)), p.max((0, 1)); caso = np.random.default_rng(7)
     subito = visti_da_fuori(albero, (lo + hi) / 2, np.linalg.norm(hi - lo) / 2, raggi, caso) | visti_dagli_occhi(albero, occhi)
     vede[list(subito)] = True
-    versi = sfera(96); versi_v = [Vector(v) for v in versi]; versi_n = np.asarray(versi)
+    versi = sfera(96); versi_v = [Vector(v) for v in versi]
     for pesi in PUNTI:
         q = np.einsum('k,ikj->ij', np.array(pesi), p) + norma * .001
         for i in np.where(~vede)[0]:
             da = Vector(q[i])
-            for k in np.where(versi_n @ norma[i] > .02)[0]:
+            for k in np.where(versi @ norma[i] > .02)[0]:
                 if albero.ray_cast(da, versi_v[k])[0] is None:
                     vede[i] = True; break
-    # il bordo: si cammina sulla pelle, da vertice a vertice, per BORDO metri oltre ciò che si vede
+    tolti = primo = 0
+    for o, bm in zip(oggetti, maglie):
+        suoi = vede[primo:primo + len(bm.faces)]; primo += len(bm.faces)
+        via = [f for f, si in zip(bm.faces, _col_bordo(bm, suoi)) if not si]; tolti += len(via)
+        if via:
+            bmesh.ops.delete(bm, geom=via, context='FACES'); bm.to_mesh(o.data)
+        bm.free()
+    return tolti, n
+
+
+def _col_bordo(bm, vede):
+    """si cammina sulla pelle, da vertice a vertice, per BORDO metri oltre ciò che si vede: anche quella resta"""
     lontano = {}; pila = []
     for f in bm.faces:
         if vede[f.index]:
@@ -77,8 +94,4 @@ def togli_nascosti(o, occhi=(), raggi=600000):
                 if d < BORDO and d < lontano.get(w, 9):
                     lontano[w] = d; nuova.append(w)
         pila = nuova
-    via = [f for f in bm.faces if not vede[f.index] and not any(v in lontano for v in f.verts)]
-    if via:
-        bmesh.ops.delete(bm, geom=via, context='FACES'); bm.to_mesh(o.data)
-    bm.free()
-    return len(via), n
+    return [vede[f.index] or any(v in lontano for v in f.verts) for f in bm.faces]

@@ -187,7 +187,10 @@ func prova_partenze_di_roi() -> void:
 	var destra: Vector3 = avanti.cross(Vector3.UP)
 	var isola: Vector3 = (pista - io).slide(Vector3.UP)
 	vicino(io.y, 4270.0, 1.0, "la quota di partenza, quattordicimila piedi")
-	verifica(isola.dot(avanti) > 5000.0, "l'isola è ancora lontana, nella foschia")
+	var riga: Dictionary = (m["inneschi"] as Array).filter(func(n: Dictionary) -> bool: return n["id"] == "riga")[0]
+	var tardi: float = riga["se"]["di"][0]["secondi"]     # il mitragliere la vede al più tardi qui
+	var strada: float = float(m["giocatore"]["velocita"]) * tardi
+	verifica(isola.dot(avanti) > strada, "quando il mitragliere la vede, chi è andato dritto non l'ha ancora superata (%.0f m su %.0f)" % [strada, isola.dot(avanti)])
 	verifica(isola.dot(destra) > 2300.0 and isola.dot(destra) < 3000.0, "e resta a destra: chi va dritto la passa")
 	var isolotto: Vector3 = (Campagna.punto(punti["isolotto"]) - io).slide(Vector3.UP)
 	verifica(isolotto.normalized().dot(avanti) > 0.98, "davanti al muso c'è l'isolotto sbagliato")
