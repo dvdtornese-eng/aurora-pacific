@@ -125,6 +125,29 @@ func prova_righe_dichiarate_e_vere() -> void:
 		uguale(e.scoppi.righe(nome, POSTO, 1.0, 0.0).size(), quante * Scoppi.NUMERI, "%s: e quelle scritte" % nome)
 
 
+## il fumogeno dei mortai segna un punto: solo fumo bianco, che comincia da niente quando la storia lo accende; niente fuoco, niente scoppio
+func prova_il_fumogeno_segna_e_non_brucia() -> void:
+	for profilo: String in ["mobile", "high"]:
+		var e: Effetti = _effetti(profilo)
+		var x: Installazione = _bersaglio(70, &"fumogeno", &"bianco", true)
+		_passa(e, 0.2)
+		uguale(e.terra.fumogeni.quanti(), 0, "%s: finché nessuno lo spara non c'è fumo" % profilo)
+		x.vivo = false
+		var scoppio := Evento.new()
+		scoppio.tipo = Evento.Tipo.ESPLOSIONE
+		scoppio.chi = 70
+		verifica(e.terra.salta(scoppio), "%s: si apre senza palla di fuoco" % profilo)
+		_passa(e, 0.2)
+		verifica(e.terra.fumogeni.acceso(70), "%s: il fumo bianco c'è" % profilo)
+		uguale(e.terra.colonne.quanti(), 0, "%s: e non è la colonna nera di un incendio" % profilo)
+		uguale(e.terra.vicini(), 0, "%s: sotto non c'è fuoco" % profilo)
+		var righe: PackedFloat32Array = e.scoppi.righe(&"fumogeno", POSTO, 1.0, 0.0)
+		var nate: int = 0
+		for i: int in righe.size() / Scoppi.NUMERI:
+			nate += int(righe[i * Scoppi.NUMERI + 3] <= Mondo.tempo + 0.01)
+		verifica(nate <= 4, "%s: quello appena nato si riconosce, è ancora piccolo (%d sbuffi)" % [profilo, nate])
+
+
 ## da lontano la colonna, da vicino il fuoco vero; tornando indietro il fuoco si toglie e il suo posto è di nuovo libero
 func prova_il_fuoco_vero_solo_da_vicino() -> void:
 	var e: Effetti = _effetti()

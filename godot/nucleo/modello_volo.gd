@@ -6,3 +6,9 @@ extends RefCounted
 
 ## Fa avanzare l'aereo di dt secondi leggendo a.comandi (VoloArcade, VoloFisico) o a.intento (VoloLontano) e a.menomazioni.
 @abstract func passo(a: Aereo, dt: float, mondo: MondoSim) -> void
+
+
+## porta l'aereo un po' più in là senza che se ne accorga: stessa velocità, stesso assetto (Strada). Chi tiene un conto suo della posizione
+## lo aggiorna qui
+func sposta(a: Aereo, di: Vector3) -> void:
+	a.pos += di

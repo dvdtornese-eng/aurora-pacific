@@ -129,7 +129,7 @@ export const errori = (testo) => testo.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?
  */
 export function importa(g, dove) {
   const giro = () => {
-    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+    const r = spawnSync(g, ['--headless', '--path', dove, '--import'], { encoding: 'utf8', timeout: 1200000, maxBuffer: 1 << 28 });
     return { r, e: errori(`${r.stdout}\n${r.stderr}`) };
   };
   let { r, e } = giro();

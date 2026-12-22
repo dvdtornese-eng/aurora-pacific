@@ -15,11 +15,12 @@ render_mode cull_disabled, ambient_light_disabled;
 uniform sampler2D foto : source_color, filter_linear_mipmap;
 uniform vec3 tinta : source_color = vec3(0.3);
 uniform float quanto_tinta = 0.8;
+uniform float luce_foto = 9.0;       // quanto schiarisce la foto prima della tinta (la fotografia della latifoglia è già scura di suo)
 uniform float centro = 1.0;          // altezza del centro della chioma nel modello
 uniform float vento_forza = 1.0;
 uniform bool ciuffo = false;         // cartoncini d'erba: normale in su, niente gonfiore
 uniform bool piena = false;          // senza ritaglio (blocchi di corallo)
-uniform bool cartoncino = false;     // la casuarina lontana: la fotografia dell'albero vero, di lato o dall'alto, girata verso la camera
+uniform bool cartoncino = false;     // la pianta lontana: la fotografia di quella vera, di lato o dall'alto, girata verso la camera
 uniform bool canna = false;          // canna da zucchero: cartoncini chiari come il campo
 uniform bool casuarina = false;      // chioma a pennacchi, rada, verde grigio su tronco chiaro
 uniform float cella = 128.0;         // solo `cartoncino`: lato delle celle, e fra quali distanze (celle, albero) c'è la fotografia
@@ -49,12 +50,13 @@ void vertex() {
 		VERTEX *= 1.0 - smoothstep(fine * (canna ? 0.55 : 0.72), fine, distance(base, CAMERA_POSITION_WORLD));
 	}
 	alto = clamp(VERTEX.y / max(centro * 1.3, 0.3), 0.0, 1.0);
-	if (casuarina) {
+	if (casuarina && !cartoncino) {
 		VERTEX = casuarina_forma(VERTEX, base.xz + origine.xz);
 	}
 	if (vento_forza > 0.0) {
 		if (!ciuffo) {
-			NORMAL = normalize(mix(NORMAL, normalize(vec3(VERTEX.x, VERTEX.y - centro * 0.6, VERTEX.z) + vec3(0.0, 0.2, 0.0)), 0.7));
+			// la chioma prende luce come una palla; sotto la chioma il tronco guarda di lato (guardava in giù: metà era nera)
+			NORMAL = normalize(mix(NORMAL, normalize(vec3(VERTEX.x, max(VERTEX.y - centro * 0.6, 0.0), VERTEX.z) + vec3(0.0, 0.2, 0.0)), 0.7));
 		}
 		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec2 p = base.xz + origine.xz;
@@ -74,7 +76,9 @@ void vertex() {
 		vec3 mezzo = base + vec3(0.0, FOTO_LATO.y * 0.5 * lungo, 0.0);
 		vec3 verso = normalize(CAMERA_POSITION_WORLD - mezzo);
 		bool sopra = verso.y > 0.64;
-		vec3 destra = normalize(cross(vec3(0.0, 1.0, 0.0), verso) + vec3(1e-5, 0.0, 0.0));
+		// dall'alto ogni chioma tiene il giro della sua pianta; di lato metà delle foto sono allo specchio, così non pendono tutte uguali
+		vec3 giro = normalize(MODEL_MATRIX[0].xyz);
+		vec3 destra = sopra ? normalize(giro - verso * dot(giro, verso)) : normalize(cross(vec3(0.0, 1.0, 0.0), verso) + vec3(1e-5, 0.0, 0.0));
 		vec3 su = sopra ? cross(verso, destra) : vec3(0.0, 1.0, 0.0);
 		// la cella di questo albero è vicina: lì c'è il modello vero, la fotografia si chiude in un punto
 		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
@@ -84,7 +88,7 @@ void vertex() {
 		mondo = mezzo + (destra * q.x * grande.x + su * q.y * grande.y) * 0.5;
 		// la chioma prende luce come un volume: normale che gira dai bordi verso la camera
 		n_mondo = normalize(destra * q.x * 0.9 + su * q.y * 0.7 + verso * 0.6 + vec3(0.0, 0.35, 0.0));
-		UV = vec2((q.x * 0.5 + 0.5) * 0.5 + (sopra ? 0.5 : 0.0), 0.5 - q.y * 0.5);
+		UV = vec2(((!sopra && giro.x < 0.0 ? -q.x : q.x) * 0.5 + 0.5) * 0.5 + (sopra ? 0.5 : 0.0), 0.5 - q.y * 0.5);
 		alto = sopra ? 0.8 : q.y * 0.5 + 0.5;
 		VERTEX = (inverse(MODEL_MATRIX) * vec4(mondo, 1.0)).xyz;
 	}
@@ -95,23 +99,28 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(foto, UV);
+	if (cartoncino) {
+		t.a *= step(casuarina ? 0.02 : 0.04, UV.y);          // la foto si ripete: senza, il piede del tronco si affaccia sopra la chioma (puntini nel cielo)
+	}
 	t.rgb = da_foto(t.rgb);
 	vec3 verde_suo = da_foto(tinta);
 	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
 	float verde = quanto_foglia(t.rgb);
-	vec3 foglie = verde_suo * clamp(lum * 9.0, 0.45, 1.9);
+	// la fotografia ha già dentro le ombre della chioma: niente minimo, se no diventa una macchia piatta
+	vec3 foglie = verde_suo * (cartoncino ? min(lum * luce_foto, 1.9) : clamp(lum * 9.0, 0.45, 1.9));
 	vec3 col;
 	if (piena) {
 		col = verde_suo * clamp(lum * 5.0 + 0.2, 0.5, 1.4);
 		col *= 0.8 + 0.4 * alto;
-	} else if (cartoncino) {
+	} else if (cartoncino && casuarina) {
 		ALPHA = t.a;
 		ALPHA_SCISSOR_THRESHOLD = 0.35;
 		col = t.rgb;
 	} else {
 		ALPHA = t.a;
 		// lontano le mipmap assottigliano le foglie: si abbassa la soglia per non spelacchiare le chiome
-		ALPHA_SCISSOR_THRESHOLD = mix(0.42, 0.14, smoothstep(20.0, 220.0, length(mondo - CAMERA_POSITION_WORLD)));
+		// (la fotografia no: le sue mipmap tengono già la chioma piena)
+		ALPHA_SCISSOR_THRESHOLD = cartoncino ? 0.35 : mix(0.42, 0.14, smoothstep(20.0, 220.0, length(mondo - CAMERA_POSITION_WORLD)));
 		// tronchi e rami: grigio-bruno
 		vec3 legno = t.rgb * vec3(1.05, 0.9, 0.75);
 		if (casuarina) {
@@ -122,7 +131,7 @@ void fragment() {
 	}
 	col *= COLOR.rgb;
 	// la chioma rada lascia passare il cielo: meno ombra verso il basso
-	float ao = mix(casuarina || cartoncino ? 0.82 : 0.68, 1.0, alto);
+	float ao = mix(casuarina ? 0.82 : 0.68, 1.0, alto);
 	vec3 nm = normalize(n_mondo);
 	if (ciuffo) {
 		col = t.rgb * COLOR.rgb;
@@ -133,7 +142,7 @@ void fragment() {
 	float schiarita = piena ? 1.0 : schiarita_fogliame(aria_sole_vero().y, 1.0);
 	vec3 riempie = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 * schiarita + sole_colore * 0.02
 			+ ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
-	if (casuarina || cartoncino) {
+	if (casuarina) {
 		// controluce l'ombra propria e quelle degli altri rami la farebbero nera: il cielo passa fra gli aghi
 		riempie *= 1.9;
 	}
@@ -149,7 +158,7 @@ void light() {
 	float d = dot(NORMAL, LIGHT);
 	float diffusa = clamp(d * 0.75 + 0.25, 0.0, 1.0);
 	float attraverso = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * 0.3;
-	if (casuarina || cartoncino) {
+	if (casuarina) {
 		// aghi sottili: la luce li attraversa e non c'è mai un lato nero
 		diffusa = clamp(d * 0.45 + 0.55, 0.0, 1.0);
 		attraverso *= 2.2;

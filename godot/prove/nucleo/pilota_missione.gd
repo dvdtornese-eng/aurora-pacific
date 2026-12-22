@@ -7,6 +7,7 @@ extends PilotaFinto
 ##                  fila (su, quota): le bombe in volo orizzontale, una per bersaglio, nell'ordine; se ne restano ripassa
 ##                  silura (su): corsa bassa e un siluro solo | atterra (su: portaerei o pista) e resta fermo | parti: di corsa, da dove si è fermato
 ##                  posto (chi, scarto): sta in formazione, tanti metri avanti, a destra e in su; non sa di più di ciò che si vede dal suo posto
+##                  ali (chi, scarto): va accanto a lui e batte le ali finché serve; chi è meno bravo ci pensa più tardi
 ##                  ordina (quale, contro): punta il muso su quel gruppo e dà l'ordine ai gregari finché non lo eseguono
 ## I copioni stanno in prove/campagna/piloti/<missione>.json: { "passi": [ … ] }, oppure { "nave": "kaga", "poi": "casa" } per chi porta il
 ## carico su quella nave e poi vola a quel punto. Senza file gioca PilotaFinto, che attacca ciò che trova.
@@ -142,6 +143,15 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			if capo == null:
 				return false
 			_al_posto(b, io, c, capo, p["scarto"])
+		"ali":
+			var lui: Aereo = b.primo_di(StringName(p["chi"]))
+			if lui == null:
+				return false
+			_al_posto(b, io, c, lui, p["scarto"])
+			if (lui.pos - io.pos).length() > 180.0:
+				_da = b.secondi() + (1.0 - bravura) * 6.0
+			else:
+				_batti_le_ali(c, b.secondi() - _da)
 		"mitraglia":
 			var m: Mezzo = _bersaglio(b, p["su"])
 			if m == null:
@@ -161,6 +171,13 @@ func _fai(b: Battaglia, io: Aereo, c: ComandiVolo, p: Dictionary) -> bool:
 			c.manetta = 0.7
 			_in_piano(b, io, c, _dove(b, p["dove"]) if lontano < 900.0 else chi.pos, p["quota"])
 	return true
+
+
+## di qua, di là e di nuovo dritto, ogni cinque secondi: la leva tutta da una parte per il tempo di piegarsi oltre i 38 gradi
+static func _batti_le_ali(c: ComandiVolo, da: float) -> void:
+	var t: float = fmod(da, 5.0)
+	if da >= 0.0 and t < 1.7:
+		c.rollio = 1.0 if t < 0.6 else -1.0
 
 
 ## in formazione: il muso su un punto davanti al proprio posto, motore o freno per non restare indietro e non passare avanti
