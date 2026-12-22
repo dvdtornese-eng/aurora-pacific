@@ -2,6 +2,7 @@ extends Node
 ## Motore di collaudo: guida il gioco seguendo un piano (piano.json), scatta foto a fotogrammi contati, misura e scrive
 ## rapporto.json (formato in godot/strumenti/collaudi/CONTRATTO.md). Lo inietta collauda.mjs in una COPIA del progetto: non sta mai nel gioco pubblicato.
 ## Opzioni dopo «--»: --collaudo-formato=NOME --collaudo-uscita=CARTELLA --collaudo-secondi=N (durata delle misure con una scheda vera)
+## --collaudo-lunga=MINUTI prova lunga dopo le tappe: una misura al minuto in serie.json, per vedere se il telefono si scalda o perde memoria
 
 const PIANO: String = "res://addons/collaudo/piano.json"
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
@@ -11,6 +12,7 @@ var _piano: Dictionary = {}
 var _formato: String = "mac"
 var _uscita: String = "user://collaudo"
 var _secondi: float = 8.0
+var _lunga: int = 0
 var _ascolto: Ascolto
 var _rapporto: Dictionary = {}
 var _software: bool = false
@@ -58,6 +60,8 @@ func _ready() -> void:
 			_uscita = a.get_slice("=", 1)
 		elif a.begins_with("--collaudo-secondi="):
 			_secondi = float(a.get_slice("=", 1))
+		elif a.begins_with("--collaudo-lunga="):
+			_lunga = int(a.get_slice("=", 1))
 	var scheda: String = RenderingServer.get_video_adapter_name().to_lower()
 	for s: String in SCHEDE_FINTE:
 		_software = _software or scheda.contains(s)
@@ -82,6 +86,8 @@ func _ready() -> void:
 				if (s.y > s.x) == (verso == "dritto") and i > 45:
 					break
 			await _giro("%s-%s" % [nome, verso])
+	if _lunga > 0:
+		await _prova_lunga()
 	_scrivi_testo("finito.txt", "1")
 	print("COLLAUDO FINITO errori=%d" % _ascolto.errori.size())
 	# si chiude la scena e si aspetta che il filo dell'audio lasci i suoni: uscendo mentre suonano Godot segna una perdita che non c'è
@@ -273,6 +279,31 @@ func _misura() -> Dictionary:
 		"memoria_texture_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"shader_compilati": (_pipeline() - compilati) if RenderingServer.get_current_rendering_method() != "gl_compatibility" else null,
 	}
+
+
+## una misura al minuto sull'ultima scena del piano. Il giudizio lo dà prestazioni/calore.mjs.
+func _prova_lunga() -> void:
+	DisplayServer.screen_set_keep_on(true)
+	var serie: Array[Dictionary] = []
+	for minuto: int in _lunga + 1:
+		var giri: PackedFloat64Array = []
+		var inizio: int = Time.get_ticks_usec()
+		var prima: int = inizio
+		while Time.get_ticks_usec() - inizio < 60_000_000:
+			await get_tree().process_frame
+			var ora: int = Time.get_ticks_usec()
+			giri.append((ora - prima) / 1000.0)
+			prima = ora
+		var memoria: Variant = _memoria_processo()
+		if memoria == null and OS.is_debug_build():
+			memoria = snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1)
+		serie.append({
+			"minuto": minuto, "fps_mediani": snappedf(1000.0 / maxf(_quantile(giri, 0.5), 0.001), 0.1), "ms_p95": _quantile(giri, 0.95), "ms_p99": _quantile(giri, 0.99),
+			"memoria_mb": memoria, "memoria_video_mb": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0, 0.1),
+			"batteria": null, "stato_termico": null,   # Godot 4.8 non li dà: il calore si vede dal calo dei fotogrammi
+		})
+		_scrivi_testo("serie.json", JSON.stringify({"profilo": _rapporto["profilo"], "software": _software, "debug": OS.is_debug_build(), "dispositivo": _dispositivo(), "errori": _ascolto.errori, "serie": serie}, "  "))
+		print("COLLAUDO LUNGO minuto %d: %s fps" % [minuto, serie[-1]["fps_mediani"]])
 
 
 func _pipeline() -> int:

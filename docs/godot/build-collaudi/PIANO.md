@@ -1,0 +1,54 @@
+# Build e collaudi automatici del gioco Godot
+
+Regola di Davide: ogni modifica si prova su iPhone, iPad e Mac, e ogni difetto corretto lascia un controllo automatico.
+Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettagli: `godot/strumenti/collaudi/CONTRATTO.md` e `ricerca-piattaforme.md`.
+
+## Che cosa gira da solo
+
+| Quando | Che cosa | Dove |
+|---|---|---|
+| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), controprove | `godot-prove.yml`, circa 6 minuti |
+| ogni modifica a `godot/` su main (sui rami solo se tocca le build) | esportazione da Linux e **avvio vero** su Mac, Windows, simulatori di iPhone e iPad, emulatori Android; una pagina sola con foto e misure | `godot-piattaforme.yml` |
+
+Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
+
+## Tre regole del banco
+
+1. **Il gioco non contiene il collaudo.** Il motore di prova entra solo in una copia del progetto. L'app per i giocatori si esporta senza.
+2. **Mai verde per mancanza di prove.** 0 = verde, 1 = difetto, 2 = non ho potuto verificare.
+3. **Ogni controllo sa diventare rosso.** Le controprove guastano un progetto apposta: tasto sotto la tacca, suono muto, script rotto, modello senza licenza.
+
+## Comandi
+
+```bash
+godot/strumenti/prova.sh                                                  # struttura e logica
+node godot/strumenti/collaudi/collauda.mjs tutto --progetto gioco         # controlli, foto, misure, giudizio
+node godot/strumenti/collaudi/collauda.mjs giudica --approva              # le foto di oggi diventano il riferimento (dopo averle guardate)
+godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac
+godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --lunga 30     # foto, misure e 30 minuti di volo sull'iPhone vero
+```
+
+Le tappe da fotografare e misurare stanno in `godot/prove/prestazioni/piano.json`: chi aggiunge una schermata o una scena aggiunge la sua tappa.
+
+## I controlli del gioco web che passano in Godot
+
+`godot/strumenti/collaudi/registro/difetti.json` raccoglie 215 difetti già corretti nel gioco web, ognuno con il controllo che lo tiene fermo: 212 vanno portati, 3 non servono più.
+Priorità 1: 66 (HUD e tacca, danni, mira, abbattimenti, audio su iPhone, salvataggi). Per area: volo 33, combattimento 32, mondo 44, effetti 21, audio 8, campagna 60, strumenti 7, rilascio 10.
+Chi porta un sistema porta le sue voci e scrive `portato` con il nome della prova. `controlla-registro.mjs --gate G2` resta rosso finché manca una voce di priorità 1.
+
+## Che cosa può dire solo un dispositivo vero
+
+| | Perché |
+|---|---|
+| fps, calore, batteria | le macchine di GitHub disegnano col processore o con una scheda virtuale: lì i tempi non si giudicano |
+| Metal su iPhone e iPad | nel simulatore Godot disegna solo con OpenGL |
+| audio di iOS (tasto silenzioso, telefonata, cuffie), tocco con più dita, tasti della tacca vera | il simulatore non li ha |
+| schede Android e Windows vere | l'emulatore e Windows di GitHub usano schede finte |
+
+I tetti di `prestazioni/tetti.json` sono **ipotesi** finché non arrivano le misure di G2 sull'iPhone di Davide. Godot 4.8 non dà temperatura e batteria: il calore si vede dal calo dei fotogrammi in 30 minuti.
+
+## iPhone senza account a pagamento
+
+Con l'account Apple gratuito l'app dura 7 giorni, su al massimo 3 dispositivi. Serve una volta sola: accedere in Xcode, accendere la Modalità sviluppatore sull'iPhone, autorizzare l'app.
+Le installazioni gratuite usano un identificativo a parte (`…casa`): quello definitivo resta libero per l'App Store, se un giorno Davide cambierà idea.
+

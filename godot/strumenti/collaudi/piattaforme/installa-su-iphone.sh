@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Mette il gioco Godot sull'iPhone o iPad collegato a questo Mac, con l'account Apple gratuito. L'app dura 7 giorni: poi si rilancia questo comando.
+#   installa-su-iphone.sh                  il gioco
+#   installa-su-iphone.sh --prova          il gioco con il collaudo: foto e misure tornano in godot-prove/uscite/
+#   installa-su-iphone.sh --lunga 30       come --prova, più 30 minuti di volo per vedere se il telefono si scalda
+# Serve, una volta sola: Xcode › Settings › Apple Accounts con il proprio account; sull'iPhone Impostazioni › Privacy e sicurezza ›
+# Modalità sviluppatore accesa; dopo la prima installazione Impostazioni › Generali › VPN e gestione dispositivo › «Autorizza».
+# Non scrive da nessuna parte account, team o nomi dei telefoni.
+set -euo pipefail
+QUI="$(cd "$(dirname "$0")" && pwd)"; RADICE="$(cd "$QUI/../../../.." && pwd)"
+PROGETTO=gioco; PROVA=no; LUNGA=0
+while [ $# -gt 0 ]; do case "$1" in
+  --prova) PROVA=si;; --lunga) PROVA=si; LUNGA="$2"; shift;; --progetto) PROGETTO="$2"; shift;;
+  *) echo "opzione sconosciuta: $1" >&2; exit 2;; esac; shift; done
+NOME=AuroraPacific3D
+# Nome diverso da quello dei negozi: un identificativo usato con l'account gratuito non passa più a un account a pagamento
+BUNDLE=it.tornil.aurorapacific3d.casa; [ $PROVA = si ] && BUNDLE=$BUNDLE.prova
+
+[ "$(uname -s)" = Darwin ] || { echo "Questo comando va lanciato sul Mac." >&2; exit 2; }
+xcodebuild -version | head -1
+TEAM="${TEAM:-$(defaults export com.apple.dt.Xcode - 2>/dev/null | python3 -c '
+import plistlib, sys
+d = plistlib.load(sys.stdin.buffer)
+squadre = [t for k in ("IDEProvisioningTeamByIdentifier", "IDEProvisioningTeams") for v in (d.get(k) or {}).values() for t in (v if isinstance(v, list) else [v])]
+squadre.sort(key=lambda t: not t.get("isFreeProvisioningTeam"))
+print(squadre[0]["teamID"] if squadre else "")' 2>/dev/null || true)}"
+if [ -z "$TEAM" ]; then
+  echo "Manca l'account Apple in Xcode. Apri Xcode › Settings › Apple Accounts, premi + e accedi con il tuo account (gratuito)." >&2
+  open -a Xcode || true; exit 2
+fi
+LISTA="$(mktemp)"; xcrun devicectl list devices --json-output "$LISTA" > /dev/null
+read -r UDID TIPO < <(python3 - "$LISTA" <<'P'
+import json, sys
+v = [d for d in json.load(open(sys.argv[1]))["result"]["devices"]
+     if d["hardwareProperties"].get("platform") in ("iOS", "iPadOS") and d["hardwareProperties"].get("reality") == "physical"
+     and d["connectionProperties"].get("tunnelState") != "unavailable"]
+print(v[0]["hardwareProperties"]["udid"], v[0]["hardwareProperties"]["deviceType"]) if v else print("- -")
+P
+); rm -f "$LISTA"
+[ "$UDID" != - ] || { echo "Nessun iPhone o iPad collegato. Collegalo col cavo, sbloccalo e tocca «Autorizza»." >&2; exit 2; }
+echo "Dispositivo: $TIPO"
+
+unset GITHUB_ENV
+GODOT="$("$QUI/installa-godot.sh" "$HOME/Library/Caches/aurora-godot-4.8" ios.zip | tail -1)"; export GODOT
+OPZIONI=(--progetto "$PROGETTO" --per ios --rilascio true --impacchetta false --renderer-vero true)
+PACCO="$RADICE/godot-prove/pacchi/$PROGETTO-ios"
+[ $PROVA = no ] && { OPZIONI+=(--puro true); PACCO="$PACCO-app"; }
+node "$QUI/esporta.mjs" "${OPZIONI[@]}"
+DIARIO="$PACCO/xcodebuild.log"
+xcodebuild -project "$PACCO/$NOME.xcodeproj" -scheme "$NOME" -configuration Debug -destination "id=$UDID" -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
+  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY='Apple Development' PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE" -derivedDataPath "$PACCO/dd" build > "$DIARIO" 2>&1 \
+  || { grep -E 'error:|Undefined|ld:' "$DIARIO" | sort -u | head -20; echo "Diario intero: $DIARIO" >&2; exit 1; }
+APP="$(ls -d "$PACCO/dd/Build/Products/Debug-iphoneos/"*.app)"
+xcrun devicectl device install app --device "$UDID" "$APP" > /dev/null
+echo "Installato. Scade tra 7 giorni."
+if [ $PROVA = no ]; then
+  xcrun devicectl device process launch --device "$UDID" "$BUNDLE" > /dev/null || echo "Apri tu il gioco sul telefono. La prima volta va autorizzato in Impostazioni › Generali › VPN e gestione dispositivo."
+  exit 0
+fi
+ARG=(-- ++ "--collaudo-lunga=$LUNGA")   # «--» è per devicectl, «++» per Godot
+echo "Collaudo in corso: tieni il telefono sbloccato e non toccarlo."
+xcrun devicectl device process launch --device "$UDID" --console --terminate-existing "$BUNDLE" "${ARG[@]}" | grep --line-buffered COLLAUDO || true
+DOVE="$RADICE/godot-prove/uscite/$PROGETTO/ios"; rm -rf "$DOVE"; mkdir -p "$DOVE"
+xcrun devicectl device copy from --device "$UDID" --domain-type appDataContainer --domain-identifier "$BUNDLE" --source Documents/collaudo --destination "$DOVE" > /dev/null
+[ -f "$DOVE/finito.txt" ] || { echo "Il collaudo non è arrivato in fondo: vedi $DOVE" >&2; exit 1; }
+rm "$DOVE/finito.txt"
+esito=0; [ -f "$DOVE/serie.json" ] && { mv "$DOVE/serie.json" "$RADICE/godot-prove/serie-$PROGETTO.json"; node "$QUI/../prestazioni/calore.mjs" "$RADICE/godot-prove/serie-$PROGETTO.json" || esito=$?; }
+node "$QUI/../collauda.mjs" giudica || esito=$?
+exit $esito

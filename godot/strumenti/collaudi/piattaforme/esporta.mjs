@@ -2,6 +2,7 @@
 // Esporta un progetto con dentro il motore di collaudo, per provarlo davvero su Mac, Windows, simulatori ed emulatore.
 //   node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto banco --per mac,windows,ios,android,linux
 // Scrive godot-prove/pacchi/<progetto>-<piattaforma>.tar.gz (un tar: gli artefatti di GitHub perdono i permessi di esecuzione).
+// --rilascio true usa i motori definitivi (veloci, per misurare); --impacchetta false lascia solo la cartella.
 // Con --puro true esporta invece l'app per i giocatori: niente motore di collaudo, renderer del progetto, Android per telefoni veri.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,8 @@ const PER = {
 const PACCHI = path.join(RADICE, 'godot-prove/pacchi');
 
 const PURO = op.puro === 'true';
-if (PURO) { PER.ios.impostazioni = []; PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
+if (PURO || op['renderer-vero'] === 'true') PER.ios.impostazioni = [];   // su un iPhone vero si disegna con Metal
+if (PURO) { PER.android = { modello: 'Android', file: 'AuroraPacific3D.apk' }; }
 
 function esporta(p, per, g) {
   const x = PER[per];
@@ -31,7 +33,7 @@ function esporta(p, per, g) {
   const uscita = path.join(PACCHI, `${p.nome}-${per}${PURO ? '-app' : ''}`);
   fs.rmSync(uscita, { recursive: true, force: true });
   fs.mkdirSync(uscita, { recursive: true });
-  const r = spawnSync(g, ['--headless', '--path', dove, '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+  const r = spawnSync(g, ['--headless', '--path', dove, op.rilascio === 'true' ? '--export-release' : '--export-debug', x.modello, path.join(uscita, x.file)], { encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
   const testo = `${r.stdout}\n${r.stderr}`;
   const guai = errori(testo);
   const fatti = fs.readdirSync(uscita);
@@ -41,6 +43,7 @@ function esporta(p, per, g) {
     return 1;
   }
   if (per === 'mac') spawnSync('unzip', ['-oq', path.join(uscita, x.file), '-d', uscita]).status === 0 && fs.rmSync(path.join(uscita, x.file));
+  if (op.impacchetta === 'false') { console.log(`ok     ${p.nome} ${per}: ${uscita}`); return 0; }
   const tar = `${uscita}.tar.gz`;
   const t = spawnSync('tar', ['-czf', tar, '-C', PACCHI, path.basename(uscita)], { encoding: 'utf8' });
   if (t.status !== 0) throw new Error(`tar: ${t.stderr}`);

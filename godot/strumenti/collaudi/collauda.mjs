@@ -21,7 +21,7 @@ const PIATTAFORMA = { linux: 'linux', darwin: 'macos', win32: 'windows' }[proces
 const nomi = String(op.progetto || Object.keys(IMPOSTAZIONI.progetti).join(',')).split(',');
 
 function nodo(file, ...argomenti) {
-  const r = spawnSync(process.execPath, [path.join(QUI, file), ...argomenti], { stdio: 'inherit', env: { ...process.env, GODOT: process.env.GODOT || trovaGodot() } });
+  const r = spawnSync(process.execPath, [path.join(QUI, file), ...argomenti], { stdio: 'inherit', env: { ...process.env, ...(file.startsWith('controlli/') ? { GODOT: trovaGodot() } : {}) } });
   return r.status ?? 2;
 }
 let _g;
