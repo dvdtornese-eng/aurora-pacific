@@ -58,7 +58,7 @@ jobs:
             echo 'elenco<<FINE'
             echo '['
             [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
-            [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac"}, {"motore":"chromium","schermo":"mac-quadro"},'
+            [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac","tappe":"menu"}, {"motore":"chromium","schermo":"mac","tappe":"volo"}, {"motore":"chromium","schermo":"mac-quadro"},'
             [ "${{ inputs.simulatori }}" != true ] || echo ' {"motore":"safari","schermo":"iphone"}, {"motore":"safari","schermo":"ipad"},'
             echo ' {"motore":"safari","schermo":"mac"}]'
             echo FINE
@@ -67,14 +67,14 @@ jobs:
   prove:
     needs: gia
     if: inputs.solo != 'browser' && inputs.solo != 'safari' && needs.gia.outputs.giro == ''
-    # Cinque macchine: con 50 missioni una sola superava i 20 minuti che prova.sh concede (22/12). Ognuna fa una prova ogni cinque, e nessuna resta fuori
-    name: Prove ${{ matrix.parte }} di 5
+    # Sette macchine: con 50 missioni una sola superava i 20 minuti che prova.sh concede (22/12), e con 75 cinque ne chiedevano 11. Ognuna fa una prova ogni sette, e nessuna resta fuori
+    name: Prove ${{ matrix.parte }} di 7
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5]
+        parte: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/godot-pronto
@@ -90,7 +90,7 @@ jobs:
         if: ${{ !cancelled() && steps.pronto.outcome == 'success' }}
         run: godot/strumenti/prova.sh
         env:
-          PARTE: ${{ matrix.parte }}/5
+          PARTE: ${{ matrix.parte }}/7
 
   controlli:   # accanto alle prove, non dopo: in fila duravano il doppio
     needs: gia
@@ -109,7 +109,11 @@ jobs:
           key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-
       - name: Controlli su script, scene, risorse, modelli e licenze
-        run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
+        run: |
+          [ ! -d godot-prove/.lavoro/gioco/.godot ] || mv godot-prove/.lavoro/gioco/.godot godot/.godot
+          node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
+        env:
+          RIUSA_IMPORTATE: ${{ inputs.solo == 'consegna' && 'si' || '' }}
       - name: Scheda grafica finta (Vulkan sul processore)
         if: ${{ !cancelled() }}
         run: bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh mesa-vulkan-drivers xvfb imagemagick
@@ -222,6 +226,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |   # le prove usano la pagina già fatta: scaricare tutto il gioco costava 45 secondi a ogni lavoro
+            .github
+            godot/strumenti
+            godot/dati
       - uses: ./.github/actions/godot-pronto
       - uses: actions/download-artifact@v6
         with:
@@ -230,7 +239,7 @@ jobs:
       - run: node godot/strumenti/pacchetti/prova-missioni.mjs godot-prove/pacchi/web
 
   web:
-    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }}
+    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }} ${{ matrix.tappe }}
     needs: [gia, pacco]
     runs-on: ${{ matrix.motore == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 45
@@ -240,6 +249,11 @@ jobs:
         include: ${{ fromJSON(needs.gia.outputs.browser) }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |   # le prove usano la pagina già fatta: scaricare tutto il gioco costava 45 secondi a ogni lavoro
+            .github
+            godot/strumenti
+            godot/dati
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -269,7 +283,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
       - name: Menu, tocco su «Vola», briefing, volo
-        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true --https "$RUNNER_TEMP/certificato"' || '' }}
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --tappe ${{ matrix.tappe || 'menu,volo' }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true --https "$RUNNER_TEMP/certificato"' || '' }}
       - uses: actions/download-artifact@v6
         if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
         with:
@@ -279,7 +293,7 @@ jobs:
         if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
         run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario   # comodità, non un controllo: le stesse foto stanno nell'allegato
-        if: ${{ !cancelled() }}
+        if: failure()   # con tutto verde nessuno le guarda, e il 22/12 facevano aspettare fino a tre minuti
         continue-on-error: true
         timeout-minutes: 3
         run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
@@ -298,6 +312,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |   # le prove usano la pagina già fatta: scaricare tutto il gioco costava 45 secondi a ogni lavoro
+            .github
+            godot/strumenti
+            godot/dati
         with:
           sparse-checkout: godot/strumenti/web
       - uses: actions/download-artifact@v6
