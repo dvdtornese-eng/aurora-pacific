@@ -1,6 +1,6 @@
 {
  "_come_si_legge": "Il vocabolario delle missioni: condizioni, azioni e compiti. Lo leggono il controllo (strumenti/campagna/missione.mjs), le prove e la pagina FORMATO-MISSIONI.md, che si genera da qui. Un campo che finisce con ? si può omettere. «dal»: G2 = serve alla prima missione; atto1, atto2 = arriva con le missioni che lo usano.",
- "versione": 11,
+ "versione": 12,
  "strumenti": ["bussola", "mappa", "velocita", "quota", "radio"],
  "condizioni": {
   "tempo": { "dal": "G2", "campi": { "secondi": "numero" }, "vera_se": "sono passati almeno tanti secondi dall'inizio della missione" },
@@ -34,7 +34,7 @@
  "azioni": {
   "radio": { "dal": "G2", "campi": { "battuta": "battuta", "da?": "gruppo", "urgente?": "si_no" }, "fa": "Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta" },
   "compito": { "dal": "G2", "campi": { "gruppo": "gruppo", "compito": "compito" }, "fa": "cambia il compito del gruppo; quello di prima finisce lì" },
-  "entra": { "dal": "atto1", "campi": { "gruppo": "gruppo" }, "fa": "mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista" },
+  "entra": { "dal": "atto1", "campi": { "gruppo": "gruppo", "accanto?": "vicino_a" }, "fa": "mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Comincia alla partenza scritta nel gruppo; con «accanto» (dal formato 11), { a, scarto }, comincia invece vicino a dove è in quel momento quell'aereo, sulla sua rotta: serve a chi piomba alle spalle del giocatore, dovunque sia arrivato" },
   "fase": { "dal": "G2", "campi": { "id": "testo" }, "fa": "Evento FASE: lo ascoltano musica e regia" },
   "ripresa": { "dal": "G2", "campi": {}, "fa": "salva il punto di ripresa: l'intero stato della partita in quel passo" },
   "contraerea": { "dal": "G2", "campi": { "stato": ["fuoco", "ferma"], "elenco?": "contraeree" }, "fa": "accende o spegne le batterie, tutte o solo quelle in elenco" },

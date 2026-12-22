@@ -1,7 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud, sulla mappa «guadalcanal»; Henderson è a [-5230, 17862], Savo a [-31000, -14500]. I tre Zero sono quelli di op1-g1: niente radio, ci si parla con le ali. Il gesto nuovo è restare: accanto a chi vola piano, e poi accanto a chi si è addormentato. Quote, numeri e distanze sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
  "id": "op4-g1",
- "formato": 11,
+ "formato": 12,
  "durata_prevista_s": [300, 470],
  "apertura_s": 15,
  "ambiente": {"mappa": "guadalcanal", "data": "1942-08-07", "fuso": 11, "lat": -9.3, "lon": 160.05, "ora": 12.33, "livello": 0.25, "foschia": 0.25, "vento": [1, 0, -1]},
