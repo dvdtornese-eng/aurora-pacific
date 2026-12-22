@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/posts/second-world-war-cargo-ship-01a2289d-8d64-775a-a62f-5a5022f7f2b9 «Second World War cargo ship»: 940.350 triangoli, come il file scaricato il 22/12/2026",
+   "autore": "dom111, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): dalla nave da carico alla petroliera: plancia spostata a prua, macchine e fumaiolo a poppa, un albero di carico al centro, boccaporti di poppa tolti, tubi e bocche delle cisterne ricavati dai boccaporti; misure di una Cimarron, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "dom111, con Meshy",
+   "licenza": "cc0"
+  }
+ ]
+}

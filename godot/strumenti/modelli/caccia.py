@@ -99,6 +99,31 @@ def spiana(m, scatole):
             B.di('murata spianata', int(su.sum()), 'vertici')
 
 
+def sposta(scafo, q, come):
+    """un pezzo della nave messo altrove: si ritaglia con la scatola «da» (senza «a» si toglie e basta, con «tieni» l'originale resta),
+    e si posa in «a» col suo «perno», anche in un'altra misura («scala») o ripetuto («volte», ogni «passo»)"""
+    c = cubo(q['da'])
+    pezzo = scafo.copy()
+    pezzo.data = scafo.data.copy()
+    bpy.context.scene.collection.objects.link(pezzo)
+    if 'a' in q:
+        booleano(pezzo, c, 'INTERSECT', come)
+    if not q.get('tieni'):
+        booleano(scafo, c, 'DIFFERENCE', come)
+    bpy.data.objects.remove(c)
+    copie = []
+    if 'a' in q:
+        for i in range(q.get('volte', 1)):
+            o = pezzo.copy()
+            o.data = pezzo.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+            dove = Vector(q['a']) + i * Vector(q.get('passo', (0, 0, 0)))
+            o.data.transform(Matrix.Translation(dove) @ Matrix.Diagonal((*q.get('scala', (1, 1, 1)), 1)) @ Matrix.Translation(-Vector(q['perno'])))
+            copie.append(o)
+    bpy.data.objects.remove(pezzo)
+    return copie
+
+
 def forma(r, a, lav):
     B.vuota()
     come = r.get('taglio', 'MANIFOLD')
@@ -119,6 +144,9 @@ def forma(r, a, lav):
             c = B.fondi([cubo(q) for q in gruppo], 'cubo')
             booleano(scafo, c, 'DIFFERENCE', come)
             bpy.data.objects.remove(c)
+    mossi = []
+    for q in r.get('sposta', []):
+        mossi += sposta(scafo, q, come)
     alti = []
     for i, t in enumerate(r['torri']):
         o = scafo.copy()
@@ -137,6 +165,8 @@ def forma(r, a, lav):
         alti.append(o)
         q = B.leggi(o)
         B.di(o.name, len(q.t), 'triangoli', q.v.min(0).round(1), q.v.max(0).round(1))
+    if mossi:
+        scafo = B.fondi([scafo] + mossi, 'Scafo_alto')
     pulito(scafo, 1.0)
     f = .35 if a.prova else 1
     basso = []
