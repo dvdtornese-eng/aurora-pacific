@@ -6,6 +6,7 @@ extends CanvasLayer
 signal _scelta(riprova: bool)
 
 const NOTTE: Color = Color(0.02, 0.04, 0.07)
+const ARRIVO_DAL_DISCO: float = 0.15       ## la parte di barra quando i pacchetti sono già scesi e vanno solo aperti
 
 var arrivo: float = 0.6                    ## la parte di barra che spetta allo scaricamento; il resto è la preparazione del volo
 var barra: Attesa.Barra = Attesa.Barra.new()
@@ -54,9 +55,9 @@ func _ready() -> void:
 
 ## fa arrivare i pacchetti che mancano. Falso se chi gioca ci ha rinunciato
 func porta(nomi: Array[StringName]) -> bool:
-	_mega = Pacchetti.peso(Pacchetti.mancano(nomi)) / 1048576.0
-	if Pacchetti.mancano(nomi).is_empty():   # è già tutto qui: resta solo da preparare il volo
-		arrivo = 0.0
+	_mega = Pacchetti.da_scaricare(nomi) / 1e6
+	if _mega < 0.5:                          # è già tutto sul dispositivo: non si parla di scaricare
+		arrivo = 0.0 if Pacchetti.mancano(nomi).is_empty() else ARRIVO_DAL_DISCO
 		_prepara = &"carica"
 	while true:
 		_caduta = false

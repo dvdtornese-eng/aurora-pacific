@@ -192,6 +192,7 @@ func _segna() -> void:
 
 func _avanzata(frazione: float, gruppo: StringName) -> void:
 	barra.vera = frazione
+	PaginaWeb.preparo(frazione)
 	_gruppo = gruppo
 	_scritte()
 
