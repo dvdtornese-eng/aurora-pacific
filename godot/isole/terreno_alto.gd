@@ -9,6 +9,7 @@ extends Node3D
 const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [32, 1.0, 0.0060], &"high": [24, 0.85, 0.0085], &"medium": [24, 0.7, 0.0100],
 	&"low": [16, 0.7, 0.0120], &"mobile": [16, 0.75, 0.0090],
+	&"web": [16, 0.65, 0.0110],
 }
 ## sotto questa quota la piastrella è tutta coperta dal mare
 const SCARTA := -0.75
@@ -57,7 +58,7 @@ func aggiungi_area(r: Rect2, m: ShaderMaterial) -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	var s: Array = SCELTE.get(p.nome, SCELTE[&"high"])
+	var s: Array = SCELTE[p.nome]
 	_celle = s[0]
 	_k = s[1]
 	_errore = s[2]

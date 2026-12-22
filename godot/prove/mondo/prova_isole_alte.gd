@@ -390,7 +390,7 @@ func _triangoli(id: String, isole: Isole, occhi: Array) -> void:
 	var camera := Camera3D.new()
 	radice.add_child(camera)
 	isole.imposta_camera(camera)
-	for profilo: String in ["mobile", "high"]:
+	for profilo: String in ["mobile", "web", "high"]:
 		isole.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
 		var terreno := isole.find_children("*", "TerrenoAlto", true, false)[0] as TerrenoAlto
 		var peggio: int = 0

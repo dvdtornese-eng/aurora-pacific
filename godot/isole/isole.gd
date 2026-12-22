@@ -190,10 +190,10 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		return
 	_terreno.imposta_profilo(p)
 	_piante.imposta_profilo(p)
-	if (p.renderer == &"mobile") != _ridotte:
-		_vesti(p.renderer == &"mobile")
+	if (p.renderer != &"forward_plus") != _ridotte:
+		_vesti(p.renderer != &"forward_plus")
 	for m: ShaderMaterial in _materiali:
-		m.set_shader_parameter(&"rilievo_fine", p.renderer != &"mobile")
+		m.set_shader_parameter(&"rilievo_fine", p.renderer == &"forward_plus")
 		m.set_shader_parameter(&"chiome_da", p.piante_raggio * PianteIsole.FINE_CESPUGLI)
 
 

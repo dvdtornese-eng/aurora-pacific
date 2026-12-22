@@ -97,7 +97,8 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for f: Node in get_children():
 		f.queue_free()
 	var r: float = p.piante_raggio
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.renderer != &"forward_plus"
+	var sassi: float = 0.35 if telefono else 0.7
 	# per specie: [maglia, da, a, sfuma (0 = no), parte delle piante, ombre]
 	var livelli: Array[Array] = [
 		[["albero", 0.0, r * 0.07, 0.0, 1.0, true], ["albero-media", r * 0.07, r * 0.22, 0.0, 1.0, not telefono],
@@ -105,7 +106,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		[["cesp", 0.0, r * 0.035, 0.0, 1.0, true], ["cesp-media", r * 0.035, r * FINE_CESPUGLI, r * FINE_CESPUGLI, 1.0, false]],
 		[["ciuffo", 0.0, p.erba_raggio, p.erba_raggio, 1.0, false]],
 		[["palma", 0.0, r * 0.08, 0.0, 1.0, true], ["palma-media", r * 0.08, r, r, 1.0, false]],
-		[["roccia-media", 0.0, r * 0.7, r * 0.7, 1.0, false]],
+		[["roccia-media", 0.0, r * sassi, r * sassi, 1.0, false]],
 	]
 	for specie: int in livelli.size():
 		for l: Array in livelli[specie]:
@@ -113,6 +114,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 			if fino <= 0.0:
 				continue
 			var materiale: ShaderMaterial = _materiale(specie, l[0], l[3])
+			if l[0] == "lontano":
+				_tutte_insieme(specie, materiale, l[1], fino)
+				continue
 			for g: Dictionary in _gruppi:
 				if int(g["specie"]) != specie:
 					continue
@@ -138,6 +142,39 @@ func _gruppo(g: Dictionary, n: int, maglia: Mesh, materiale: ShaderMaterial, da:
 	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	i.visibility_range_begin = da
 	i.visibility_range_end = a
+	# il centro è quello della cella: da lì il motore misura la distanza, e lo shader degli alberi lontani fa lo stesso conto
+	i.custom_aabb = AABB(Vector3(-0.5 * _cella - 8.0, -40.0, -0.5 * _cella - 8.0), Vector3(_cella + 16.0, 80.0, _cella + 16.0))
+	add_child(i)
+
+
+## gli alberi lontani di tutta l'isola in un ordine solo alla scheda (erano uno per cella: 150 ordini per duemila triangoli, e
+## nel browser gli ordini costano più dei triangoli). Le celle vicine, che hanno l'albero vero, le salta lo shader
+func _tutte_insieme(specie: int, materiale: ShaderMaterial, da: float, a: float) -> void:
+	var righe := PackedFloat32Array()
+	for g: Dictionary in _gruppi:
+		if int(g["specie"]) != specie:
+			continue
+		var r: PackedFloat32Array = (g["righe"] as PackedFloat32Array).duplicate()
+		for i: int in int(g["n"]):
+			r[i * 16 + 3] += (int(g["cx"]) + 0.5) * _cella
+			r[i * 16 + 11] += (int(g["cz"]) + 0.5) * _cella
+		righe.append_array(r)
+	if righe.is_empty():
+		return
+	materiale.set_shader_parameter(&"cella", _cella)
+	materiale.set_shader_parameter(&"celle_da", da)
+	materiale.set_shader_parameter(&"celle_a", a)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _maglie["lontano"]
+	mm.instance_count = righe.size() / 16
+	mm.buffer = righe
+	var i := MultiMeshInstance3D.new()
+	i.multimesh = mm
+	i.material_override = materiale
+	i.visibility_range_end = a + mm.get_aabb().size.length() * 0.5
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(i)
 
 
