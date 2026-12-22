@@ -126,7 +126,10 @@ def fai(m, d):
         if k not in stato:
             s = celle.punto(i)
             r = np.random.default_rng(abs(hash((i, 7))) % (1 << 32)).random()
-            f = float(forza(s[None], d)[0]) + (r - .5) * d.get('caso', .35)
+            caso_qui = d.get('caso', .35)
+            if not e_tetto:                                      # sui muri meno caso: un pezzo alto non resta su se sotto è caduto
+                caso_qui = d.get('caso_muri', caso_qui)
+            f = float(forza(s[None], d)[0]) + (r - .5) * caso_qui
             if e_tetto:
                 stato[k] = f > d.get('soglia', .3)
             else:                                                # i muri: più sono colpiti, più bassi restano
@@ -183,6 +186,8 @@ def fai(m, d):
     alto = np.clip(in_piedi.v[:, 2] / d['tetto_da'], 0, 1.3) ** 2
     in_piedi.v[:, 2] -= f * alto * d['cede'] * (.5 + B.rumore(in_piedi.v, [9, 9, 60], 33))
     in_piedi.v[:, :2] += (np.stack([B.rumore(in_piedi.v, [11, 11, 11], k) for k in (34, 35)], 1) - .5) * (f * alto)[:, None] * d.get('storce', 1.2)
+    if 'tetto_massimo' in d:                                     # niente schegge sospese sopra questa quota
+        in_piedi = in_piedi.prendi(in_piedi.centri()[:, 2] < d['tetto_massimo'])
     # i pezzi caduti: ognuno è una cella intera, rigida, posata a terra vicino a dove stava
     giu = [in_piedi]
     lo, hi = m.v.min(0), m.v.max(0)
@@ -201,7 +206,7 @@ def fai(m, d):
         if dim[2] > max(dim[0], dim[1]) * .9:                    # un pezzo di muro cade sdraiato
             e.rotate_axis('X' if dim[0] > dim[1] else 'Y', 1.3 * (1 if caso.random() > .5 else -1))
         g.v = (g.v - o) @ np.array(e.to_matrix()).T * d.get('macerie_misura', .85)
-        dove = np.clip(o[:2] + caso.normal(0, d.get('macerie_sparse', 1.5), 2), lo[:2] - 3, hi[:2] + 3)
+        dove = np.clip(o[:2] + caso.normal(0, d.get('macerie_sparse', 1.5), 2), lo[:2] - d.get('macerie_fuori', 3), hi[:2] + d.get('macerie_fuori', 3))
         g.v += [dove[0], dove[1], 0]
         g.v[:, 2] -= g.v[:, 2].min() + min(np.ptp(g.v[:, 2]) * (.2 + .25 * caso.random()), .9) - d.get('suolo', .1)
         giu.append(g)
