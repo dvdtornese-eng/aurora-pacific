@@ -7,6 +7,7 @@ Sketchfab) sono invece centinaia di gusci aperti, uno per pezzo. Qui NON si cost
 riconoscono da dove stanno, si mettono sui loro perni, si riducono e si dipingono con le stesse livree degli altri aerei.
 
 Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), con lo zero già nel baricentro.
+  categoria   «nave» per un idrovolante che sta sull'acqua (os2u): lo zero è sul pelo dell'acqua e la cartella è mezzi/navi/
   origine     muso (asse del file), apertura vera, beccheggio (gradi: muso alto nel file, che sta fermo sulle ruote), centro (dove cade il baricentro nel modello raddrizzato e in scala), stazioni e pianta (vedi forma.py),
               stacca: true = dove cambia il materiale il pezzo si divide (cabina e vetri cuciti alla fusoliera)
   pezzi       elenco, vince la prima voce che contiene per intero l'isola: {"gruppo", "nodo", "scatola": [[x0,x1],[y0,y1],[z0,z1]], "materiale":
@@ -16,6 +17,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
               "sfoltisci": triangoli da tenere prima di tutto il resto (il motore dell'F6F ne ha 331.000 e la catena ci mette minuti a ogni passo)
               "affusola": {"z": [z0, z1], "k": [k0, k1]}: larghezza che si stringe lungo la fusoliera (il ripiano dietro il sedile del P-51)
               "sposta": [x, y, z] in metri: le ruote del PBY, su nei loro vani
+              "chiudi": un guscio aperto davanti o sotto si tappa (il poggiatesta dell'A5M)
               "gira": {"a", "b", "gradi"}: ruota attorno alla linea ab (a sinistra allo specchio): i flap che l'originale ha aperti
               "ribalta": x del piano a specchio: le pale di un'elica svergolate per girare al contrario
               "raddrizza": le facce che l'originale ha al rovescio tornano dritte
@@ -26,6 +28,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   dividi      [{"nodo", "in": {"nodo nuovo": [x0, x1], …}}]: un pezzo lungo che nella realtà sono due (flap e alettone), tagliato lungo x
   prestiti    [{"file" accanto all'originale, già nel sistema del gioco, "centro", "arriva", "scala"}]: un pezzo di un altro modello (il motore dell'F4U,
               lo stesso R-2800, al posto di uno da 330.000 triangoli che ridotto era un mucchio di schegge)
+  taglia      [{"gruppo", "asse": "x|y|z", "da": m}]: via ciò che sta oltre quel piano (il tettuccio del Ki-27, che senza la parte dietro è il parabrezza dell'A5M)
   superfici   tagli veri dentro un'ala chiusa, come in prepara_aereo.py, con in più "da": il gruppo da tagliare e "oltre": z, se si taglia solo la coda di una
               fusoliera (dietro quella quota il pezzo si chiude, si taglia e si ricuce)
   distacca    nome → {"da": gruppo, "pianta": [[x, z], …] convesso}: un flap già disegnato ma cucito all'ala; diventa Nome_dx e Nome_sx
@@ -790,8 +793,8 @@ def scrivi_scheda(fuori, r, finali, lont, lato):
     pt = angoli(('Elica', 'Carrello', 'Portello', 'Ruotino')); giu = [min(p[i] for p in pt) for i in range(3)]; su = [max(p[i] for p in pt) for i in range(3)]
     su[1] = max(p[1] for p in angoli(('Carrello', 'Portello', 'Ruotino')))
     scatola = [[round(v, 3) for v in P.G(Vector((giu[0], su[1], giu[2])))], [round(v, 3) for v in P.G(Vector((su[0], giu[1], su[2])))]]
-    s = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
-         'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],
+    s = {'id': nome, 'categoria': r.get('categoria', 'aereo'), 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1), 'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola,
+         'scena': f"res://mezzi/{'navi' if r.get('categoria') == 'nave' else 'aerei'}/{nome}/{nome}.tscn", **{k: v for k, v in r['scheda'].items() if k != 'versione'}, 'materiali': ['vernice', 'vetro'],
          'triangoli': {'vicino': sum(len(p.vertices) - 2 for o in finali for p in o.data.polygons), 'lontano': len(lont.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
     s['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
     testi = [t for t in r['livrea'].get('insegne', []) if t['forma'] == 'testo' and t['lato'] == 'fianchi']
@@ -827,7 +830,7 @@ def main():
     for (n, g), isole in chiavi.items():
         pezzi.setdefault(n, {})[g] = z.oggetto(f'{n}|{g}', np.isin(z.isola, isole))
     for q in r['pezzi']:
-        for n, g in [(n, g) for n, g in pezzi.items() if q.get('gruppo') in g and any(k in q for k in ('affusola', 'colore', 'gira', 'raddrizza', 'ribalta', 'rotondo', 'rovescia', 'sfoltisci', 'scala', 'specchio', 'sposta'))]:
+        for n, g in [(n, g) for n, g in pezzi.items() if q.get('gruppo') in g and any(k in q for k in ('chiudi', 'specchio', 'affusola', 'colore', 'gira', 'raddrizza', 'ribalta', 'rotondo', 'rovescia', 'sfoltisci', 'scala', 'specchio', 'sposta'))]:
             m = g[q['gruppo']].data
             if 'colore' in q:
                 tinta_unita(m, q['colore'], q.get('ruvido', .7), q.get('vernice', False))
@@ -843,6 +846,10 @@ def main():
                     v.co.x *= k0 + (k1 - k0) * min(max((-v.co.y - z0) / (z1 - z0), 0), 1)
             if 'sposta' in q:
                 m.transform(Matrix.Translation(P.B(q['sposta'])))
+            if 'chiudi' in q:
+                P.chiudi_buchi(g[q['gruppo']], q['chiudi'])
+            if 'specchio' in q:
+                specchia(m, 1 if q['specchio'] == 'dx' else -1)
             if 'gira' in q:
                 s = -1 if n.endswith('_sx') else 1; da, fino_a = (P.B((s * q['gira'][k][0], *q['gira'][k][1:])) for k in 'ab')
                 m.transform(Matrix.Translation(da) @ Matrix.Rotation(math.radians(q['gira']['gradi']), 4, (fino_a - da) * s) @ Matrix.Translation(-da))
@@ -862,6 +869,14 @@ def main():
         for g in pezzi.values():
             if d['gruppo'] in g:
                 ritocca(g[d['gruppo']], d)
+    for d in r.get('taglia', []):
+        n = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[d['asse']]
+        for ob in [g[d['gruppo']] for g in pezzi.values() if d['gruppo'] in g]:
+            bm = bmesh.new(); bm.from_mesh(ob.data); prima = len(bm.faces)
+            bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=P.B([d['da'] * k for k in n]), plane_no=P.B(n), clear_outer=True)
+            if not 0 < len(bm.faces) < prima:
+                raise SystemExit(f"taglia {d['gruppo']}: {prima} facce prima, {len(bm.faces)} dopo, il piano non passa di lì")
+            bm.to_mesh(ob.data); bm.free()
     for d in r.get('dividi', []):
         for lato_, s in (('dx', 1), ('sx', -1)):
             (intero,) = pezzi.pop(f"{d['nodo']}_{lato_}").values()

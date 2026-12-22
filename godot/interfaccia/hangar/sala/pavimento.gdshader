@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // Cemento a lastre con macchie d'olio, la pedana dipinta attorno all'aereo e l'ombra di contatto cotta dalla sua sagoma.
 // Fuori dal portone il piazzale è più chiaro. Il rumore è una sola texture ripetibile.
+// Il cemento è lucidato: riflette il portone aperto sull'alba (il conto è esatto: dove il riflesso passa per il vano del portone si
+// vede il cielo) e l'aereo, che arriva da uno specchio disegnato a parte (SpecchioHangar).
 
 uniform sampler2D rumore : filter_linear_mipmap, repeat_enable;
 uniform sampler2D ombra : filter_linear, repeat_disable, hint_default_black;
@@ -12,6 +14,16 @@ uniform vec2 ombra_verso = vec2(1.0, 0.0);
 uniform float raggio = 8.0;          // la pedana
 uniform float porta_z = 30.0;
 uniform float largo = 25.0;
+uniform float porta_larga = 18.0;    // mezza larghezza del vano
+uniform float porta_alta = 13.0;
+uniform sampler2D alba : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec3 sole_verso = vec3(0.0, 0.2, 0.98);
+uniform sampler2D specchio : filter_linear, repeat_disable, hint_default_transparent;
+uniform float specchio_forza = 0.0;
+uniform float lucido = 1.15;
+uniform float acceso = 1.0;
+
+#include "res://interfaccia/hangar/sala/alba.gdshaderinc"
 
 varying vec3 pos;
 
@@ -22,6 +34,16 @@ void vertex() {
 float riga(float d, float mezza) {
 	float w = fwidth(d) + 0.001;
 	return 1.0 - smoothstep(mezza - w, mezza + w, abs(d));
+}
+
+// il cielo visto nel pavimento attraverso il portone, da un punto e in una direzione
+vec3 nel_portone(vec3 da, vec3 verso) {
+	float t = (porta_z - da.z) / max(verso.z, 0.01);
+	vec2 q = da.xy + verso.xy * t;
+	float vano = smoothstep(porta_larga, porta_larga * 0.86, abs(q.x)) * smoothstep(porta_alta, porta_alta * 0.8, q.y) * step(0.01, verso.z);
+	// da fuori, sul piazzale, il cielo si vede tutto
+	vano = mix(vano, 1.0, step(porta_z, da.z));
+	return textureLod(alba, alba_uv(verso, sole_verso), 3.2).rgb * vano;
 }
 
 void fragment() {
@@ -57,12 +79,29 @@ void fragment() {
 		o = texture(ombra, uv).r * ombra_forza;
 	}
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	ALBEDO = c * (1.0 - o) * 0.6;
+	ALBEDO = c * (1.0 - o) * 0.44;
 #else
 	ALBEDO = c * (1.0 - o) * 0.24;
 #endif
-	ROUGHNESS = clamp(0.34 + 0.26 * grana + 0.22 * nuvola - 0.2 * olio + giunto * 0.2, 0.12, 0.95);
-	SPECULAR = 0.35 * (1.0 - o);
+	ROUGHNESS = clamp(0.62 + 0.2 * grana + 0.16 * nuvola - 0.12 * olio + giunto * 0.2, 0.4, 0.98);
+	SPECULAR = 0.16 * (1.0 - o);
+	// il riflesso: più forte di striscio, rotto dalla grana del cemento e allungato in verticale come su ogni pavimento lucido
+	vec3 guarda = normalize(pos - CAMERA_POSITION_WORLD);
+	float radente = pow(1.0 - clamp(-guarda.y, 0.0, 1.0), 4.0);
+	vec2 storta = (vec2(grana, texture(rumore, p * 0.61 + vec2(0.2, 0.6)).r) - 0.5) * 0.05;
+	vec3 su = normalize(vec3(storta.x, 1.0, storta.y));
+	vec3 r0 = reflect(guarda, su);
+	vec3 r1 = normalize(r0 + vec3(0.0, 0.07, 0.0));
+	vec3 r2 = normalize(r0 + vec3(0.0, 0.18, 0.0));
+	vec3 riflesso = nel_portone(pos, r0) * 0.45 + nel_portone(pos, r1) * 0.33 + nel_portone(pos, r2) * 0.22;
+	vec2 su_schermo = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + storta * vec2(0.4, 0.9);
+	vec4 aereo = vec4(0.0);
+	for (int i = 0; i < 4; i++) {
+		aereo += texture(specchio, su_schermo + vec2(0.0, (float(i) - 1.5) * 0.006)) * 0.25;
+	}
+	riflesso = mix(riflesso, aereo.rgb, clamp(aereo.a, 0.0, 1.0) * specchio_forza);
+	float quanto = lucido * mix(0.14, 0.90, radente) * (1.0 - 0.55 * nuvola * (1.0 - olio)) * (1.0 - giunto * 0.6);
+	EMISSION = riflesso * quanto * acceso;
 	AO = 1.0 - o * 0.9;
 	AO_LIGHT_AFFECT = 0.5;
 }

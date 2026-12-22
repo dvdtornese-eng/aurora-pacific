@@ -58,6 +58,19 @@ static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> Pac
 	return t
 
 
+## i colori delle livree storiche che la missione fa indossare. Non si guarda se ci sono: nel browser forse devono ancora arrivare
+static func livree(missione: Dictionary) -> PackedStringArray:
+	var t: PackedStringArray = []
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
+	for g: Dictionary in [missione.get("giocatore", {})] + (missione.get("gruppi", []) as Array):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(g.get("tipo", "")))
+		if s != null and String(g.get("livrea", "")) != "":
+			t.append("%s/%s_%s_colore.webp" % [s.scena.get_base_dir(), s.id, g["livrea"]])
+	SchedaMezzo.ripieghi = prima
+	return t
+
+
 static func _mezzo(t: PackedStringArray, s: SchedaMezzo, livrea: String, profilo: ProfiloGrafico) -> void:
 	if s == null:
 		return

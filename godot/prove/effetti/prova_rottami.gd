@@ -3,7 +3,7 @@ extends Prova
 ## la pelle ferita è la stessa vernice di prima. Com'è bello lo dicono le foto (inquadrature «scoppia», «ala», «ferito»).
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
-const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38", &"g4m", &"j2m", &"g3m", &"ki21", &"p40", &"ki43", &"pby", &"f4f", &"tbd", &"p51", &"c47", &"d3a"]
+const MODELLI: Array[StringName] = [&"a6m", &"f6f", &"b5n", &"sbd", &"tbf", &"b25", &"f4u", &"p38", &"g4m", &"j2m", &"g3m", &"ki21", &"p40", &"ki43", &"pby", &"f4f", &"tbd", &"p51", &"c47", &"d3a", &"b6n", &"d4y", &"a5m", &"b26"]
 const PEZZI: PackedStringArray = ["motore_sx", "motore_dx", "muso", "abitacolo", "ventre", "fusoliera_dietro", "tronco_di_coda", "deriva", "piano_sx", "piano_dx",
 	"radice_sx", "ala_sx", "punta_sx", "radice_dx", "ala_dx", "punta_dx", "alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"]
 const TETTO_TRIANGOLI_TELEFONO: int = 20000

@@ -1,0 +1,306 @@
+{
+ "id": "ncarolina",
+ "categoria": "nave",
+ "nome": "Corazzata North Carolina (BB-55)",
+ "versione": 1,
+ "dal": "1941-04-09",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Corazzata veloce americana: scorta la Enterprise alle Salomone orientali (op4-m1); fa anche la South Dakota a Santa Cruz (op4-m3).",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.82,
+  "quote": {
+   "chiglia": -0.3299,
+   "galleggiamento": -0.2617,
+   "ponte": -0.185,
+   "sopra": 0.64
+  }
+ },
+ "misure": {
+  "lunghezza": 222.1,
+  "pescaggio": 10.0,
+  "quota_ponte": 7.3
+ },
+ "chiudi": true,
+ "togli": [
+  {
+   "che": "antenne e cavi, che Meshy ha fatto spessi come tubi",
+   "x": [
+    -20,
+    20
+   ],
+   "y": [
+    -72,
+    -25.6
+   ],
+   "z": [
+    28.9,
+    70
+   ]
+  }
+ ],
+ "torri": [
+  {
+   "x": [
+    -8.6,
+    8.6
+   ],
+   "y": [
+    23.6,
+    70.5
+   ],
+   "z": [
+    8.1,
+    12.35
+   ],
+   "perno": [
+    0,
+    36
+   ],
+   "guarda": "prua",
+   "canne": [
+    {
+     "da": {
+      "x": [
+       0.7,
+       3
+      ],
+      "y": [
+       47.4,
+       71
+      ],
+      "z": [
+       8,
+       14
+      ]
+     },
+     "sposta": [
+      -1.8,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "x": [
+    -8.6,
+    8.6
+   ],
+   "y": [
+    1.5,
+    44.5
+   ],
+   "z": [
+    11.6,
+    17.2
+   ],
+   "perno": [
+    0,
+    12.5
+   ],
+   "guarda": "prua",
+   "canne": [
+    {
+     "da": {
+      "x": [
+       0.7,
+       3
+      ],
+      "y": [
+       22.8,
+       45
+      ],
+      "z": [
+       11,
+       18
+      ]
+     },
+     "sposta": [
+      -1.8,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "x": [
+    -8.6,
+    8.6
+   ],
+   "y": [
+    -105.8,
+    -66.2
+   ],
+   "z": [
+    7.22,
+    10.5
+   ],
+   "perno": [
+    0,
+    -75.5
+   ],
+   "guarda": "poppa",
+   "canne": [
+    {
+     "da": {
+      "x": [
+       0.7,
+       3
+      ],
+      "y": [
+       -106,
+       -84.8
+      ],
+      "z": [
+       7,
+       11
+      ]
+     },
+     "sposta": [
+      -1.8,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "sposta": [
+  {
+   "da": {
+    "x": [
+     -3,
+     3
+    ],
+    "y": [
+     -76.2,
+     -70.2
+    ],
+    "z": [
+     10.5,
+     13
+    ]
+   }
+  }
+ ],
+ "livrea": {
+  "nome": "Measure 21, 1942",
+  "sotto_acqua": "#4A2420",
+  "fasce": [
+   {
+    "da": -0.3,
+    "colore": "#161718"
+   },
+   {
+    "da": 0.4,
+    "colore": "#3A4656"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 2.0,
+   "sotto": 8.9,
+   "colore": "#2C3542"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    -3,
+    22
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    -27.5,
+    29
+   ],
+   [
+    0,
+    -48.5,
+    28.5
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    -17,
+    40
+   ]
+  ],
+  "bocche": [
+   [
+    -15,
+    -5,
+    11
+   ],
+   [
+    -15,
+    -20,
+    11
+   ],
+   [
+    -15,
+    -46,
+    11
+   ],
+   [
+    15,
+    -5,
+    11
+   ],
+   [
+    15,
+    -20,
+    11
+   ],
+   [
+    15,
+    -46,
+    11
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 72000,
+  "torre": 2800,
+  "lontano": 5800
+ },
+ "lontano_da": 1500,
+ "lontano_togli_sotto": 8.0,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure della North Carolina, sovrastrutture abbassate, terza canna copiata dalle altre in ogni torre, tre torri mobili, antenne tolte, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinta Measure 21 data dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: la torre di comando vera era un blocco unico, qui è un traliccio con le coffe; i cannoni da 127 sono in torri singole.",
+  "Mancano le catapulte e la gru a poppa.",
+  "Posizione delle torri e tinte [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/USS_North_Carolina_(BB-55) (222,12 m, larga 33,02, pescaggio 10,05, tre torri triple da 406 mm); altezza del ponte [DA VERIFICARE]",
+  "livrea": "Measure 21 come gli incrociatori americani del 1942 nel gioco; quella vera dell'agosto 1942 [DA VERIFICARE]"
+ }
+}

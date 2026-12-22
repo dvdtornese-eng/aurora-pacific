@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "esca", "fai": "vai", "dove": "yukikaze", "quota": 260},
+  {"dopo": "esca", "finche": "entra_b", "fai": "caccia", "chi": ["a"], "bassa": 60},
+  {"dopo": "entra_d", "fai": "caccia", "chi": ["d", "e", "c", "b", "a"], "bassa": 40},
+  {"dopo": "entra_e", "finche": "entra_d", "fai": "caccia", "chi": ["e", "c", "b", "a"], "bassa": 40},
+  {"dopo": "entra_c", "finche": "entra_e", "fai": "caccia", "chi": ["c", "b", "a"], "bassa": 40},
+  {"dopo": "entra_b", "finche": "entra_c", "fai": "caccia", "chi": ["b", "a"], "bassa": 40},
+  {"fai": "vai", "dove": "dumbo", "quota": 400}
+ ]
+}

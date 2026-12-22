@@ -101,6 +101,22 @@ def spiana(m, scatole):
             B.di('murata spianata', int(su.sum()), 'vertici')
 
 
+def piega(m, pezzi):
+    """cambia la sagoma di ciò che sta in una scatola, senza strappi: da z[0] a z[1] si passa piano dalla forma vecchia alla nuova.
+    «inclina»: metri in avanti per ogni metro salito (un fumaiolo che pende); «alza»: più alto; «scala»: più stretto attorno a «centro» x y"""
+    for q in pezzi:
+        k = dentro_scatole(m.v, [{n: q['dove'][n] for n in q['dove']}]) & (m.v[:, 2] > q['z'][0])
+        v = m.v[k]
+        su = v[:, 2] - q['z'][0]
+        g = np.clip(su / (q['z'][1] - q['z'][0]), 0, 1)[:, None]
+        if 'scala' in q:
+            c = np.array(q['centro'])
+            v[:, :2] = c + (v[:, :2] - c) * (1 + (np.array(q['scala']) - 1) * g)
+        v[:, 1] += su * q.get('inclina', 0)
+        v[:, 2] = q['z'][0] + su * (1 + (q.get('alza', 1) - 1) * g[:, 0])
+        m.v[k] = v
+
+
 def sposta(scafo, q, come):
     """un pezzo della nave messo altrove: si ritaglia con la scatola «da» (senza «a» si toglie e basta, con «tieni» l'originale resta),
     e si posa in «a» col suo «perno», anche in un'altra misura («scala») o ripetuto («volte», ogni «passo»)"""
@@ -134,6 +150,7 @@ def forma(r, a, lav):
     m = raddrizza(grezzo, r)
     B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
     spiana(m, r.get('spiana', []))
+    piega(m, r.get('piega', []))
     colorato = mat and any(n.type == 'TEX_IMAGE' for n in mat.node_tree.nodes)
     img = B.immagine_colore(mat) if colorato else None           # un originale senza texture dà solo la forma: bianco, le tinte le mette la livrea
     em = B.materiale_emette('originale', img=img)
@@ -170,6 +187,16 @@ def forma(r, a, lav):
             c = cubo(q)
             booleano(o, c, 'DIFFERENCE', come)
             bpy.data.objects.remove(c)
+        for q in t.get('canne', []):                             # una canna in più, presa da una delle sue: «da» e di quanto si sposta
+            x = o.copy()
+            x.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(x)
+            c = cubo(q['da'])
+            booleano(x, c, 'INTERSECT', come)
+            bpy.data.objects.remove(c)
+            x.data.transform(Matrix.Translation(Vector(q['sposta'])))
+            nome = o.name
+            o = B.fondi([o, x], nome)
         pulito(o, 1.0)
         alti.append(o)
         q = B.leggi(o)
