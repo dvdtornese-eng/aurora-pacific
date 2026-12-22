@@ -11,6 +11,7 @@ var id: int = 0                    ## unico in tutta la partita, anche fra aerei
 var squadra: int = USA
 var tipo: StringName = &""         ## chiave comune a tutte le cartelle: mezzi/, dati/, audio/. Es. f4u, a6m, fletcher
 var livrea: StringName = &""       ## vuoto = quella della scheda
+var versione: StringName = &""     ## armamento diverso dal solito (dati/aerei/<id>.json, armamento.versioni); vuoto = quello di sempre
 var vivo: bool = true
 var pos: Vector3 = Vector3.ZERO
 var assetto: Quaternion = Quaternion.IDENTITY

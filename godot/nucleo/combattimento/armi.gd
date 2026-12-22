@@ -141,10 +141,17 @@ func letalita(profilo: String) -> float:
 	return p["letalita"]
 
 
-func armamento(tipo: StringName) -> Armamento:
+## `versione`: lo stesso aereo con altre armi (il B-25 di Doolittle), quando la missione lo dice
+func armamento(tipo: StringName, versione: StringName = &"") -> Armamento:
 	var m: Armamento = Armamento.new()
 	m.convergenza = _convergenza
 	var d: Dictionary = DatiAerei.parte(tipo, "armamento")
+	if versione != &"":
+		var versioni: Dictionary = d.get("versioni", {})
+		if versioni.has(String(versione)):
+			d = versioni[String(versione)]
+		else:
+			push_error("%s non ha la versione «%s»" % [tipo, versione])
 	var gruppi: Array = d.get("gruppi", [])
 	for x: Dictionary in gruppi:
 		var g: Gruppo = Gruppo.new()
@@ -199,12 +206,13 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 	for k: int in m.gruppi.size():
 		var g: Gruppo = m.gruppi[k]
 		var premuto: bool = puo and (cannone if g.cannone else mitra)
-		if not premuto:
-			g.accumulo = 1.0
-			continue
 		var w: Arma = g.arma
 		var canne: int = g.bocche.size()
-		g.accumulo += float(canne) * w.cadenza_vera / (60.0 * float(w.veri_per_colpo)) * dt
+		var ricarica: float = float(canne) * w.cadenza_vera / (60.0 * float(w.veri_per_colpo)) * dt
+		if not premuto:
+			g.accumulo = minf(1.0, g.accumulo + ricarica)      # il primo colpo è pronto, ma premere a scatti non spara più in fretta
+			continue
+		g.accumulo += ricarica
 		var giri: int = 0
 		while g.accumulo >= 1.0 and g.colpi > 0 and giri < canne:
 			g.accumulo -= 1.0
