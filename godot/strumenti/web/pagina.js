@@ -154,7 +154,8 @@
 			const fai = dentro ? (document.exitFullscreen || document.webkitExitFullscreen).bind(document) : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).bind(d);
 			Promise.resolve(fai()).catch(() => {});
 		},
-		esci() { location.assign('/dashboard'); },
+		/** torna al Portale; dentro il riquadro di Tornil si porta via la pagina intera, se no il sito si aprirebbe dentro sé stesso */
+		esci() { (window.top || window).location.assign('/dashboard#/app'); },
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),

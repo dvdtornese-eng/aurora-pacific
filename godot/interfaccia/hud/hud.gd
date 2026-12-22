@@ -460,6 +460,8 @@ func aggiorna(delta: float) -> void:
 		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello)
 		if basso:
 			allarme = "PULL UP"
+		elif io.danni is Danni and (io.danni as Danni).fuoco > 0.0:
+			allarme = "FIRE"
 		elif io.stallo > 0.35:
 			allarme = "STALL"
 		picchiata = io.vel.y < -15.0 and io.avanti().y < -0.45 if picchiata else io.vel.y < -25.0 and io.avanti().y < -0.6

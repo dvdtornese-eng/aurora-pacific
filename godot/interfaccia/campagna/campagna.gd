@@ -321,7 +321,12 @@ func _impagina_testata(r: Rect2) -> void:
 	_stella.position = Vector2(r.end.x - w - 24.0 * p, r.get_center().y - 9.0 * p)
 	var x: float = r.position.x + r.size.y + 10.0 * p
 	var largo: float = _stella.position.x - x - 8.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t("CAMPAIGN"), TemaUI.titoli(), 24.0, largo, p)
+	var scritta: String = Traduzioni.t("CAMPAIGN")
+	# chi arriva qui deve capire subito che può scegliere qualunque missione (se la riga ci sta)
+	var aperta: String = scritta + " · " + Traduzioni.t("ALL OPEN")
+	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.titoli(), int(24.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
+		scritta = aperta
+	KitMenu.adatta(_titolo, scritta, TemaUI.titoli(), 24.0, largo, p)
 	_titolo.position = Vector2(x, r.position.y)
 	_titolo.size = Vector2(largo, r.size.y)
 	for l: Label in [_titolo, _totale]:
