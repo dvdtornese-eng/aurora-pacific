@@ -56,6 +56,7 @@ func _radio(frase: String) -> void:
 func _accendi(b: Banco) -> void:
 	var io: Aereo = b.partita.giocatore
 	io.menomazioni.portanza_dx = 0.4
+	io.pos.y = 40.0
 	io.vel.y = -30.0
 	for frase: String in RADIO:
 		b.ui.evento(_frase(frase))
@@ -297,7 +298,7 @@ func prova_allarmi_e_radio() -> void:
 	guasti.fuoco = 0.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "", "spenta la fiamma, spenta la spia")
-	b.partita.giocatore.pos.y = 100.0
+	b.partita.giocatore.pos.y = 40.0
 	b.partita.giocatore.vel.y = -30.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")

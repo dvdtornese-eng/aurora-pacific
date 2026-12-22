@@ -15,8 +15,8 @@ const QUOTA_MINIMA: float = 550.0        ## i duelli si fanno alla quota di chi 
 const PASSO_VIA: float = 20.0            ## metri fra un punto e l'altro della strada di una colonna
 const FRA_MEZZI: float = 24.0            ## metri fra un mezzo e l'altro di una colonna
 const VELOCITA_CARRO: float = 5.0        ## m/s
-const COLONNA_USA: Array = ["sherman", "jeep", "sherman", "sherman"]
-const COLONNA_GIAPPONE: Array = ["chi_ha", "ha_go", "chi_ha", "ha_go"]
+const COLONNA_USA: Array = ["sherman", "jeep", "sherman", "sherman", "jeep", "sherman"]
+const COLONNA_GIAPPONE: Array = ["chi_ha", "ha_go", "chi_ha", "ha_go", "chi_ha", "ha_go"]
 
 ## Che cosa NON mettere, per operazione (prefisso) o per missione. In ricognizione si deve trovare una flotta: nessuna nemica finta.
 ## Pearl Harbor (op1) e il raid su Tokyo (op2) non hanno flotte giapponesi in vista; gli sbarchi solo dove ci furono.
@@ -24,7 +24,7 @@ const SENZA: Dictionary = {
 	"op1": ["navi_nemiche", "sbarco"], "op2": ["sbarco"], "op3": ["sbarco"], "op10": ["sbarco"],
 	"op1-s1": ["navi_nemiche", "sbarco"], "op2-s1": ["navi_nemiche", "sbarco"], "op3-s1": ["navi_nemiche", "sbarco"],
 	"op4-s2": ["navi_nemiche"], "op5-s2": ["navi_nemiche"], "op7-s1": ["navi_nemiche"], "op8-m3": ["navi_nemiche"],
-	"scuola": ["navi_nemiche", "duelli", "sbarco"],
+	"scuola": ["navi_nemiche", "duelli", "sbarco", "bolla"],
 }
 
 ## [USA, Giappone]; prima e dopo la metà del 1943
@@ -360,7 +360,7 @@ func _terra(caso: RandomNumberGenerator, quota: Callable, centro: Vector3, mezzo
 			punti.append(Vector3(x, h, z))
 	if punti.is_empty():
 		return
-	var quanti_cannoni: int = 7 if telefono else 12
+	var quanti_cannoni: int = 10 if telefono else 14
 	for p: Vector3 in punti:
 		if cannoni.size() >= quanti_cannoni:
 			break
@@ -371,8 +371,8 @@ func _terra(caso: RandomNumberGenerator, quota: Callable, centro: Vector3, mezzo
 			# chi è verso casa è nostro, chi è dall'altra parte è loro
 			cannoni.append(p)
 			cannoni_di.append(USA if p.distance_to(mezzo) < p.distance_to(centro + (centro - mezzo)) else GIAPPONE)
-	var posti: int = 3 if telefono else 5
-	var scontri: Array[Vector3] = _scontri(caso, quota, punti, mezzo, posti, 3 if telefono else 4)
+	var posti: int = 4 if telefono else 6
+	var scontri: Array[Vector3] = _scontri(caso, quota, punti, mezzo, posti, 5 if telefono else 6)
 	for p: Vector3 in scontri:          # prima dove si sparano i carri: lì si concentrano gli scoppi
 		for i: int in 3:
 			fronte.append(p + Vector3(caso.randf_range(-45.0, 45.0), 0.0, caso.randf_range(-45.0, 45.0)))
@@ -431,7 +431,7 @@ func _terra(caso: RandomNumberGenerator, quota: Callable, centro: Vector3, mezzo
 				if asciutto != Vector3.INF:
 					var su: PackedVector3Array = _via_di_riva(quota, asciutto, fianco, 14)
 					if su.size() >= 7:
-						_colonna(caso, su, USA, COLONNA_USA.slice(0, 3 if telefono else 4))
+						_colonna(caso, su, USA, COLONNA_USA.slice(0, 5 if telefono else 6))
 				break
 
 

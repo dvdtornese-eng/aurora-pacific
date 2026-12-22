@@ -32,8 +32,9 @@ func prova_ogni_schermata_ha_la_sua_ripresa() -> void:
 			verifica(m.hangar._dentro(m.hangar.camera.global_position), "%s %s: resta nella sala" % [formato, quale])
 			m.chiudi_sopra()
 			_passa(m.hangar, 4.0)
-			var posa: Dictionary = HangarScena.PRESE[&"casa"]          # la camera dondola sempre un poco: si confronta la posa, non il punto
-			vicino(m.hangar._ora.distance_to(Vector3(posa["giro"], posa["alto"], posa["stringe"])), 0.0, 0.001, "%s %s: e poi torna" % [formato, quale])
+			# la camera dondola sempre un poco: si confronta la posa, non il punto. In piedi la prima schermata guarda più di fianco
+			vicino(m.hangar._ora.distance_to(m.hangar._presa(&"casa")), 0.0, 0.001, "%s %s: e poi torna" % [formato, quale])
+			verifica((m.hangar._ora.x < -0.1) == (formato == "390x844"), "%s: di fianco solo col telefono in piedi" % formato)
 			vicino(m.hangar._riq_largo.position.distance_to(m.casa.riquadro.position), 0.0, 0.01, "%s %s: con l'aereo nel suo riquadro" % [formato, quale])
 		dopo(v)
 

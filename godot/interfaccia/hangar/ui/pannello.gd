@@ -28,7 +28,7 @@ func _init(titolo_chiave: String = "", riempi: Callable = Callable()) -> void:
 	add_child(_titolo)
 	add_child(_chiudi)
 	_chiudi.name = "Chiudi"
-	_chiudi.text = "×"
+	_chiudi.accessibility_name = "Chiudi"
 	_chiudi.pressed.connect(func() -> void: chiuso.emit())
 
 
@@ -37,12 +37,12 @@ func impagina(r: Rect2, p: float, dove: Dove = Dove.SU) -> void:
 	_p = p
 	_dove = dove
 	_fondo.add_theme_stylebox_override("panel", KitMenu.carta(p))
+	KitMenu.luce(_fondo, 0.07, 0.16, 0.28)
 	var alto: float = 48.0 * p
-	KitMenu.carattere(_chiudi, TemaUI.testo(), 20.0 * p)
-	KitMenu.vesti(_chiudi, p)
+	KitMenu.icona(_chiudi, "chiudi", p, 18.0, "nudo")
 	_chiudi.size = Vector2(alto, alto)   # dopo lo stile: prima avrebbe i margini larghi del tema
 	var largo: float = r.size.x - alto - 28.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t(_titolo_chiave), TemaUI.titoli(), 22.0, largo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t(_titolo_chiave), TemaUI.voci(), 22.0, largo, p)
 	_titolo.size = Vector2(largo, alto)
 	aggiorna()
 

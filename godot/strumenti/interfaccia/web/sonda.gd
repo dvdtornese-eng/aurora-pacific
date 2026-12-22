@@ -247,6 +247,14 @@ func _stato() -> Dictionary:
 			s["carta"] = {"grande": iv.hud.grande, "larga": iv.hud.carta.get_global_rect().size.x / iv.hud.k}
 			if iv.pausa != null:
 				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))
+		var au: DirettoreAudio = (a as ScenaVolo).pezzi.get(&"audio") as DirettoreAudio
+		if au != null:
+			var bus: int = AudioServer.get_bus_index(&"Musica")
+			var m: MusicaAudio = au.musica
+			s["musica"] = {"stato": String(m.stato), "brano": String(m.clip_in_corso()), "suona": m.lettore.playing,
+					"posizione": m.lettore.get_playback_position(), "db_lettore": m.lettore.volume_db,
+					"db_bus": AudioServer.get_bus_volume_db(bus), "muto": AudioServer.is_bus_mute(bus), "abbassa_db": (BusAudio.effetto(&"Musica", "abbassa") as AudioEffectAmplify).volume_db,
+					"picco": maxf(AudioServer.get_bus_peak_volume_left_db(bus, 0), AudioServer.get_bus_peak_volume_right_db(bus, 0))}
 		var g: ComandiGiocatore = Sessione.sorgente as ComandiGiocatore
 		if Sessione.partita != null and g != null:
 			s["volo"] = {"passi": Sessione.partita.passo_n, "rollio": Sessione.comandi.rollio,

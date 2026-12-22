@@ -469,7 +469,8 @@ func aggiorna(delta: float) -> void:
 	kmh.metti_radente(radente and kmh.guasto < 0.0)
 	quota.metti_radente(radente and quota.guasto < 0.0)
 	if vola and not io.a_terra:
-		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello) and not p.basso_apposta()
+		var aiuto: int = p.suolo_stretto()
+		basso = not p.basso_apposta() and not io.comandi.carrello and (aiuto == 1 if aiuto >= 0 else pericolo(sul_suolo, io.vel.y, false))
 		if basso:
 			allarme = "PULL UP"
 		elif io.danni is Danni and (io.danni as Danni).fuoco > 0.0:
@@ -612,7 +613,8 @@ static func sagome_del_carico(carico: String) -> PackedByteArray:
 
 ## si sta andando giù in fretta e il suolo è a meno di cinque secondi (o sotto i 60 m): col carrello giù si atterra
 static func pericolo(sul_suolo: float, salita: float, carrello: bool) -> bool:
-	return not carrello and salita < -3.0 and sul_suolo < maxf(60.0, -salita * 5.0)
+	# solo quando l'urto è vicino: scendendo piano meno di due secondi prima, in picchiata (bombardieri) cinque, che tanto serve a uscirne
+	return not carrello and salita < -3.0 and sul_suolo < -salita * clampf(remap(-salita, 30.0, 70.0, 1.6, 5.0), 1.6, 5.0)
 
 
 func _carta_nautica(p: Partita, io: Aereo) -> void:
