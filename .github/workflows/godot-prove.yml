@@ -40,6 +40,15 @@ jobs:
           key: godot-4.8-stable-linux
       - name: Godot 4.8 ufficiale, con impronta controllata
         run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
+      # Godot 4.8 a volte cade da solo mentre importa (segnale 4 o 6, 22/12): allora, e solo allora, si riprova. Gli errori veri li giudica prova.sh
+      - name: Importa il gioco
+        run: |
+          for giro in 1 2 3; do
+            esito=0; "$GODOT" --headless --path godot --import > importa.log 2>&1 || esito=$?
+            [ $esito -ge 128 ] || exit 0
+            echo "Godot è caduto importando (uscita $esito), giro $giro"
+          done
+          tail -30 importa.log; exit 1
       - name: Prove del gioco (strumenti/prova.sh)
         run: godot/strumenti/prova.sh
 
