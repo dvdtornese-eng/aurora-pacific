@@ -1887,6 +1887,27 @@
      "ente": "Naval History and Heritage Command",
      "url": "https://www.history.navy.mil/content/dam/nhhc/about-us/leadership/hgram_pdfs/H-Gram_005.pdf",
      "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "USS Lexington Action Report, rapporto del comandante e lezioni (8 maggio 1942)",
+     "ente": "HyperWar / NHC",
+     "url": "http://www.ibiblio.org/hyperwar/NHC/CoralSeaAARs/CoralSeaAAR-Lexington-01.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Lest We Forget: Swede Vejtasa (Proceedings, novembre 2006)",
+     "ente": "U.S. Naval Institute",
+     "url": "https://www.usni.org/magazines/proceedings/2006/november/lest-we-forget-swede-vejtasa-vf-51-part-2",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "Stanley Vejtasa, intervista",
+     "ente": "National WWII Museum",
+     "url": "https://www.ww2online.org/view/stanley-vejtasa",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -2277,62 +2298,75 @@
      "aereo": "sbd",
      "reparto": "VS-2, pattuglia antisiluranti della USS Lexington",
      "carico": "nessuno",
-     "gesto_unico": "Difendere le navi con un lento bombardiere in picchiata, restando sempre sotto i seicento metri.",
+     "gesto_unico": "Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci.",
      "storicita": "documentata",
-     "briefing_it": "Arrivano in forze e i caccia sono pochi. Tu resti basso, tra loro e le navi. Il tuo lavoro sono gli aerosiluranti: prendili prima che sgancino. Non salire a cercare gloria e non passare sopra le nostre navi: stanno sparando a tutto.",
-     "obiettivo": "Abbattere gli aerosiluranti prima dello sgancio.",
+     "briefing_it": "Ci hanno trovati, e i caccia non bastano. Quindi la pattuglia bassa la facciamo noi, senza bombe. Il nostro bersaglio sono gli aerosiluranti. Sono veloci finché non scendono sull'acqua. Aspettateli lì, vicino alla nave. Non salite. E non passate sopra le nostre navi: sparano a tutto.",
+     "obiettivo": "Ferma gli aerosiluranti prima che affondino la Lexington",
      "stelle": [
-      "Abbatti 4 aerosiluranti prima dello sgancio",
+      "Abbatti 4 aerosiluranti",
       "Finisci la missione con almeno il 60% di salute"
      ],
      "svolgimento": [
-      "0:00 il radar chiama, posizione bassa",
-      "1:00 prima ondata di aerosiluranti",
-      "2:30 scorta di Zero addosso alla pattuglia",
-      "4:00 bombardieri in picchiata, checkpoint",
-      "5:00 seconda ondata di siluri sui due lati",
-      "7:00 attacco finito, la radio chiude la missione"
+      "0:00 il radar chiama; la pattuglia è troppo lontana e torna verso la nave",
+      "0:40 cinque aerosiluranti passano sopra la testa, scendono e rallentano davanti a noi",
+      "1:25 due Zero addosso ai Dauntless: si gira contro di loro",
+      "2:15 bombardieri in picchiata sulla Lexington: troppo alti, si lasciano andare; due bombe a segno",
+      "3:00 seconda ondata da due parti: la destra è solo del giocatore (punto di ripresa)",
+      "4:35 gli ultimi siluri in acqua, la nave li schiva o no",
+      "5:15 cessate il fuoco: la Lexington fa ancora venticinque nodi"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:00",
      "obiettivi_dinamici": [
       {
-       "se": "un siluro va a segno",
-       "allora": "la nave rallenta e la radio sposta la difesa sul lato scoperto"
+       "se": "gli Zero attaccano la pattuglia",
+       "allora": "non si scappa: si gira contro di loro con le armi di prua"
       },
       {
-       "se": "la Lexington è colpita due volte",
-       "allora": "l'obiettivo passa a proteggere la Yorktown"
-      },
-      {
-       "se": "il ponte della Lexington è in fiamme",
-       "allora": "la radio manda i caccia sulla Yorktown e chiede di coprirli"
+       "se": "la seconda ondata si divide sui due lati della prua",
+       "allora": "i compagni prendono la sinistra, il giocatore resta solo sulla destra"
       }
      ],
-     "durata_min": 9,
-     "meteo": "fine mattina, cielo quasi sereno, vento da sud-est 15-18 nodi",
+     "durata_min": 5.5,
+     "meteo": "fine mattina, quattro decimi di nubi, visibilità senza limiti, vento da sud-est 15 nodi",
      "nemici": [
-      "b5n",
-      "d3a",
-      "a6m"
+      "13 aerosiluranti b5n",
+      "6 bombardieri in picchiata D3A (MANCA: al loro posto il B5N)",
+      "2 Zero (a6m), e altri due per chi sale troppo"
      ],
      "alleati": [
-      "portaerei USA (Lexington e Yorktown)",
-      "incrociatori",
-      "cacciatorpediniere",
-      "sbd",
-      "MANCA:F4F"
+      "Lexington (MANCA: al suo posto la Yorktown) e Yorktown",
+      "Minneapolis e New Orleans (MANCA: al loro posto il Fletcher)",
+      "Phelps e Morris",
+      "tre SBD"
      ],
      "documentato": [
       {
-       "fatto": "Non bastando i caccia, gli SBD fecero pattuglia bassa contro gli aerosiluranti: otto della Lexington a 2.000 piedi (600 m), otto della Yorktown.",
+       "fatto": "Non bastando i caccia, gli SBD fecero pattuglia contro gli aerosiluranti a 2.000 piedi (600 m), a circa 6.000 iarde dalla nave: troppo lontano. I siluranti passarono sopra di loro veloci, da 6-7.000 piedi, e si divisero sui due lati della prua.",
        "fonti": [
-        "F12"
+        "F12",
+        "F18",
+        "F23"
        ]
       },
       {
-       "fatto": "Radar: grossa formazione a 68 miglia alle 10:55. La Lexington aprì il fuoco verso le 11:13 e prese i siluri alle 11:20 e 11:21, poi le bombe.",
+       "fatto": "Il rapporto della Lexington: la pattuglia deve restare vicina al punto dove i siluranti sganciano. I suoi SBD dichiararono nove aerosiluranti e due caccia, e ne perse uno.",
        "fonti": [
-        "F12"
+        "F18",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Radar: grossa formazione a 68 miglia alle 10:55. Nemico in vista alle 11:13, la nave passa da 25 a 30 nodi; siluri a segno a sinistra alle 11:20 e 11:21, poi le bombe.",
+       "fonti": [
+        "F12",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Gli otto SBD della Yorktown furono attaccati dagli Zero: quattro perduti al primo passaggio. Un pilota girò contro di loro e ne dichiarò tre.",
+       "fonti": [
+        "F24",
+        "F25"
        ]
       },
       {
@@ -2350,19 +2384,19 @@
      ],
      "inventato": [
       "Il giocatore è il nono SBD immaginario della pattuglia.",
-      "Gli abbattimenti del giocatore cambiano quanti siluri arrivano in gioco (minimo storico raccontato nel debriefing: due sulla Lexington).",
-      "Tempi compressi."
+      "Le due ondate separate: nella realtà arrivarono quasi insieme.",
+      "Quanti siluri arrivano dipende da quanti aerosiluranti restano: con quattro a segno la nave affonda in gioco.",
+      "La quota da cui arrivano, più bassa perché si vedano; tempi e distanze compressi.",
+      "Le parole."
      ],
-     "debriefing_it": "Dopo i siluri i vapori di carburante esplosero e la Lexington fu perduta. Fu abbandonata nel pomeriggio e finita da un nostro cacciatorpediniere. La Yorktown tornò a combattere a Midway. Port Moresby non fu presa. Anche la Shokaku uscì gravemente danneggiata.",
+     "debriefing_it": "Due siluri e due bombe colpirono la Lexington. Gli incendi sembravano domati, ma i vapori di benzina esplosero e nel pomeriggio fu abbandonata. Si salvarono più di nove uomini su dieci. La affondò la sera un cacciatorpediniere americano. La Yorktown, danneggiata, tornò a combattere a Midway. Port Moresby non fu presa.",
      "riusa": [
       "aerosiluranti contro la portaerei amica",
       "bombardieri in picchiata",
-      "appontaggio",
-      "contraerea amica"
+      "contraerea amica che spara a tutti"
      ],
      "nuovo": [
-      "danni progressivi e incendi sulla portaerei",
-      "passaggio di appontaggio tra due portaerei"
+      "caccia fatta con un bombardiere: aspettare il nemico dove deve rallentare"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op2-m3"

@@ -106,7 +106,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale. |
 | m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Mitragliare gli idrovolanti mentre corrono sull'acqua della rada, prima che si alzino. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
-| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Difendere le navi con un lento bombardiere in picchiata, restando sempre sotto i seicento metri. |
+| m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
 | s1 · Due portaerei, forse | 7/5/1942 | Ricognizione | SBD Dauntless | Scegliere a voce il rapporto giusto, portaerei o incrociatori, dopo averli guardati da vicino. |
 | s2 · L'occhio sopra la flotta | 7/5/1942 | Pattugliamento + intercettazione | F4F Wildcat | Seguire tra i piovaschi un contatto dubbio e capire se è amico prima di sparare. |
 | g1 · Ultima pattuglia sulla Shoho | 7/5/1942 | Difesa della flotta | A6M Zero | Guadagnare minuti a una nave già condannata, poi obbedire all'ordine di lasciarla. |

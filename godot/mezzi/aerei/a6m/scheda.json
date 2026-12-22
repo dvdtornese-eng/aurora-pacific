@@ -23,7 +23,7 @@
  "scena": "res://mezzi/aerei/a6m/a6m.tscn",
  "dal": "1940-08-19",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "tettuccio": "opaco",
  "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
  "lontano_da": 350,

@@ -2,15 +2,15 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "«Fortified Barracks», fatto con Meshy sull'account di Davide il 28/11/2026 (data nel nome del file); originale di circa 1,33 milioni di triangoli, fuori dal repository",
-   "autore": "Davide Tornese, con Meshy",
+   "origine": "«Fortified Barracks», creato con Meshy, file del Mac di Davide del 28/11/2026 (data nel nome del file); originale di circa 1,33 milioni di triangoli, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy",
    "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure in scala uniforme, riduzione, tinte mimetiche, copia da lontano. La rovina è lo stesso modello, svuotato con una sua copia rovesciata, tagliato e piegato: le macerie sono pezzi suoi."
   },
   {
    "file": "*.webp",
    "origine": "Dettaglio dell'originale di Meshy; tinte, mimetica, sporco e bruciature dati dallo script",
-   "autore": "Davide Tornese, con Meshy",
+   "autore": "Autore non trovato; modello creato con Meshy",
    "licenza": "meshy"
   }
  ]

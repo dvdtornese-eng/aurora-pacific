@@ -27,6 +27,26 @@ func prova_luzon() -> void:
 	})
 
 
+func prova_truk() -> void:
+	await _mappa("truk", {
+		"cime": [[-17340, 8740, 500, 443, 30], [7940, -2100, 500, 370, 40], [9940, 5260, 500, 344, 40], [11640, 7020, 40, 3, 1]],
+		"mare": [[0, -15000], [15000, 12000], [31000, 0]], "porto": [],
+		"acqua": ["rada_eten", "rada_combinata", "rada_moen", "passo_nord", "passo_nordest", "passo_salat", "passo_otta", "passo_sud", "passo_piaanu"],
+		"piante": {"palma": Vector2(7040, -4224), "kunai": Vector2(9300, -2100), "albero": Vector2(8000, -3400)},
+		"occhi": [Vector3(14300, 420, 9300), Vector3(2500, 4600, 17500), Vector3(4600, 260, -6900), Vector3(29900, 900, 17200)],
+	})
+
+
+func prova_saipan() -> void:
+	await _mappa("saipan", {
+		"cime": [[1500, -7550, 700, 474, 20], [-10600, 8500, 500, 170, 15], [0, 0, 100, 65, 1], [-9900, 4420, 100, 32, 1], [2200, 1900, 500, 95, 25]],
+		"mare": [[-20000, 0], [10000, -5000], [-5500, 3000], [-6200, -3600]], "porto": [],
+		"acqua": ["magicienne", "rada_garapan", "rada_tanapag", "rada_tinian", "spiagge_sbarco", "mare_est"],
+		"piante": {"canna": Vector2(810, -726), "albero": Vector2(-450, -6018), "palma": Vector2(-3726, -222)},
+		"occhi": [Vector3(-2300, 420, 2300), Vector3(-3500, 4500, 9500), Vector3(-5600, 500, -6800), Vector3(-9300, 95, 9300)],
+	})
+
+
 func _json(via: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(via))
 

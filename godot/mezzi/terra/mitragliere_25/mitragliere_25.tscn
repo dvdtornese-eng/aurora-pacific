@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://mezzi/terra/mitragliere_25/mitragliere_25.glb" id="1"]
+[ext_resource type="PackedScene" path="res://mezzi/terra/mitragliere_25/mitragliere_25_lontano.glb" id="2"]
+[ext_resource type="PackedScene" path="res://mezzi/terra/mitragliere_25/mitragliere_25_rovina.glb" id="3"]
+
+[node name="mitragliere_25" type="Node3D"]
+
+[node name="Vicino" parent="." instance=ExtResource("1")]
+
+[node name="Lontano" parent="." instance=ExtResource("2")]
+
+[node name="Rovina" parent="." instance=ExtResource("3")]

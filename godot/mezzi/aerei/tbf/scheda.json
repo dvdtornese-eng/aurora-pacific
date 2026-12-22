@@ -24,7 +24,7 @@
  "scena": "res://mezzi/aerei/tbf/tbf.tscn",
  "dal": "1942-06-01",
  "al": "1945-12-31",
- "licenza": "meshy",
+ "licenza": "cc-by-4.0",
  "tettuccio": "opaco",
  "uso": "giocatore e gregari: silurante della Marina, da Midway in poi",
  "lontano_da": 425,

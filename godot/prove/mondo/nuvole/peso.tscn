@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prove/mondo/nuvole/peso.gd" id="1"]
+
+[node name="Peso" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 60.0
+near = 0.3
+far = 70000.0

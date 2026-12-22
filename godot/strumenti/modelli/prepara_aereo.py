@@ -9,7 +9,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   origine      muso (asse del file dopo l'importazione: -x, +y…), apertura vera, beccheggio (gradi: muso alto del file), centro (dove
                cade il baricentro nel modello raddrizzato e in scala, prima dello spostamento)
   togli        elenco di solidi {nome, punti} da cancellare (fili d'antenna, pezzi rotti)
-  elica        z del taglio dietro al mozzo, raggio, centro. "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
+  elica        z del taglio dietro al mozzo, raggio, centro («taglio» = raggio del cilindro che la stacca, se no il 10% in più; «da_x» = non più vicino di così alla mezzeria). "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
   superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita. asse "x" (ali, piani di coda) o "y"
                (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx.
                "gemello": true = il pezzo di sinistra è a parte, col suo perno: «Timone» a destra, «Timone_2» a sinistra (due derive)
@@ -243,6 +243,17 @@ def vesti_cerniere(o, intero):
     for l, t, n in nuovi:
         uv[l].uv = t; luci[l] = n
     me.normals_split_custom_set(luci.tolist()); dico(f'{o.name}: {len(pareti)} facce delle cerniere vestite come la pelle')
+
+
+def niente_listelli(ricetta):
+    """due superfici mobili una accanto all'altra (flap e alettone): ogni sede entra di SORMONTO sotto la pelle, quindi se i due tratti non si
+    sovrappongono di almeno il doppio, in mezzo resta attaccata all'ala una lama di pochi millimetri (F4U e P-38, 22/12)"""
+    tratti = [(nome, t) for nome, s in ricetta.items() if s.get('asse', 'x') == 'x' and not s.get('specchio') for t in s['tratti']]
+    for nome, t in tratti:
+        for altro, q in tratti:
+            lama = q['a'][0] - t['b'][0] + 2 * SORMONTO
+            if q is not t and 0 < lama < 0.06 and abs(q['a'][2] - t['b'][2]) < 0.5:
+                raise SystemExit(f"{nome} e {altro}: a x {t['b'][0]} resta una lama di {lama * 1000:.0f} mm, sovrapporre i due tratti di un centimetro")
 
 
 def fai_superfici(corpo, ricetta):
@@ -896,7 +907,7 @@ def main():
     ap.add_argument('--solo-forma', action='store_true', help='rifà i .glb e la scheda, non le texture (che devono venire dalla stessa ricetta)')
     ap.add_argument('--livrea', default='', help='con --fino livrea: quale guardare')
     a = ap.parse_args(); global SOLO_FORMA; SOLO_FORMA = a.solo_forma; Path(a.lavoro).mkdir(parents=True, exist_ok=True)
-    r = json.loads(Path(a.ricetta).read_text()); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
+    r = json.loads(Path(a.ricetta).read_text()); niente_listelli(r['superfici']); fuori = Path(a.uscita); fuori.mkdir(parents=True, exist_ok=True); nome = r['id']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=a.originale, merge_vertices=True)
     corpo = next(o for o in bpy.context.scene.objects if o.type == 'MESH')
@@ -936,8 +947,13 @@ def main():
     e = r['elica']; y = -e['z']
     for lato, nome_elica in ((1, 'Elica'), (-1, 'Elica_2')) if e.get('specchio') else ((1, 'Elica'),):
         c = B(e['centro']) * Vector((lato, 1, 1))
-        disco = lambda y0: solido([[Vector((c.x + math.cos(t) * e['raggio'] * 1.1, yy, c.z + math.sin(t) * e['raggio'] * 1.1)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
+        largo = e.get('taglio', e['raggio'] * 1.1)
+        da_x = e.get('da_x', -9)                # bimotori: quanto il cilindro può avvicinarsi alla fusoliera
+        disco = lambda y0: solido([[Vector((lato * max(abs(c.x) + math.cos(t) * largo, da_x) if 'da_x' in e else c.x + math.cos(t) * largo, yy, c.z + math.sin(t) * largo)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
         parti[nome_elica] = (stacca(corpo, nome_elica, disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
+        fuori_giri = max(math.hypot(v.co.x - c.x, v.co.z - c.z) for v in parti[nome_elica][0].data.vertices)
+        if fuori_giri > largo * .99 or min(v.co.x * lato for v in parti[nome_elica][0].data.vertices) < da_x + .002:      # nel P-38 il cilindro mordeva i fianchi del muso, che sta in mezzo alle due eliche
+            raise SystemExit(f'{nome_elica}: il taglio (raggio {largo:.2f} m) porta via anche un pezzo di fusoliera, stringerlo con «taglio» o «da_x»')
         if 'raggio_vero' in e:
             allunga_pale(parti[nome_elica][0], c, e['mozzo'], e['raggio_vero'])
     parti.update(fai_carrello(corpo, r.get('carrello', {})))
@@ -1003,7 +1019,7 @@ def main():
     scatola = [[round(v, 3) for v in G(Vector((minimo[0], massimo[1], minimo[2])))], [round(v, 3) for v in G(Vector((massimo[0], minimo[1], massimo[2])))]]
     scheda = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1),
         'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola, 'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'},
-        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(p.vertices) - 2 for b in finali for p in b.data.polygons), 'lontano': sum(len(p.vertices) - 2 for p in lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
+        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(p.vertices) - 2 for b in finali for p in b.data.polygons), 'lontano': sum(len(p.vertices) - 2 for p in lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1), **({'eliche_opposte': True} if e.get('opposte') else {})}
     scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
     testi = [t for t in r.get('livrea', {}).get('insegne', []) if t['forma'] == 'testo']
     if testi:                                                                 # la prova controlla che si leggano dritte da tutte e due le parti
