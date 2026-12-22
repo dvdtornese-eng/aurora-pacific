@@ -36,9 +36,12 @@ static func apri_gz(via: String) -> PackedByteArray:
 
 
 ## La mappa intera di un teatro, da `dati/mappe/<id>.json`. Il disegno e la simulazione leggono le stesse quote: chi arriva
-## secondo prende quelle già aperte (8 MB in meno, che su un iPhone nel browser contano). Il .bin può essere compresso con gzip
+## secondo prende quelle già aperte (8 MB in meno, che su un iPhone nel browser contano). Il .bin può essere compresso con gzip.
+## Niente se il file non c'è: nel browser arriva col pacchetto della mappa, e il menu conta i mezzi di una missione prima
 static func di_mappa(mappa: Dictionary) -> GrigliaQuote:
 	var via: String = "res://dati/mappe/" + String(mappa["file"])
+	if not FileAccess.file_exists(via):
+		return null
 	_turno.lock()
 	var g: GrigliaQuote = _aperta.get_ref() as GrigliaQuote if _aperta != null and _aperta_da == via else null
 	if g == null:

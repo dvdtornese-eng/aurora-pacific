@@ -537,3 +537,13 @@ func prova_il_fondale_non_si_ripete() -> void:
 				peggio = Vector2(salto * 8.0, quanto)
 		verifica(peggio.y < 0.5, "x %d: il fondale si ripete ogni %d m (somiglianza %.2f)" % [x, peggio.x, peggio.y])
 	isole.queue_free()
+
+
+## nel browser le quote arrivano col pacchetto della mappa: prima di allora il menu fa già una partita di prova per contare i mezzi, e
+## ogni aereo che chiedeva la quota del suolo leggeva fuori da un elenco vuoto
+func prova_senza_quote_e_mare_aperto() -> void:
+	verifica(GrigliaQuote.di_mappa({"file": "non-ancora-arrivata.bin"}) == null, "una mappa non ancora scaricata non dà una griglia vuota")
+	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/mappe/midway.json"))
+	var una: GrigliaQuote = GrigliaQuote.di_mappa(m)
+	uguale(GrigliaQuote.di_mappa(m), una, "la seconda richiesta riceve la stessa griglia, non un'altra copia")
+	uguale(una.byte.size(), una.nx * una.nz * 2, "due byte per campione")

@@ -48,6 +48,9 @@ func imposta_mappa(id: String) -> void:
 		return
 	mappa = JSON.parse_string(FileAccess.get_file_as_string(via))
 	_globale = GrigliaQuote.di_mappa(mappa)
+	if _globale == null:
+		push_error("Isole: mancano le quote di " + id)
+		return
 	var cartella: String = DATI + id + "/"
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cartella + "isole.json"))
 	var alta: bool = mappa.get("tipo", "") == "alta"
