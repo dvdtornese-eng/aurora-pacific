@@ -50,7 +50,7 @@ godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il g
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --lunga 30     # foto, misure e 30 minuti di volo sull'iPhone vero
 node godot/strumenti/collaudi/collauda.mjs foto --formati mac --lunga 16   # la battaglia ricomincia da sola: fps al minuto (serie) e al secondo (traccia)
-node godot/strumenti/collaudi/collauda.mjs foto --formati mac --piano prove/prestazioni/pesi.json --misura 20   # quanto costa ogni parte
+node godot/strumenti/collaudi/collauda.mjs foto --formati mac --piano prove/prestazioni/pesi.json --misura 1   # quanto costa ogni parte
 ```
 
 Nelle tappe la risoluzione del 3D sta ferma (`Risoluzione.viva = false`), altrimenti foto e misure cambierebbero da un giro all'altro; nella prova lunga è viva, come per chi gioca.

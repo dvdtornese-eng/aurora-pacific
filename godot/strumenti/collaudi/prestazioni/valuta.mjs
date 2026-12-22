@@ -128,7 +128,7 @@ for (const r of rapporti) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
 		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
-		assoluto(`${nt} · memoria video`, VIDEO, t, tetti, r.dispositivo?.texture_compresse === false ? 'questa scheda non legge le texture compresse e le tiene aperte: un telefono vero ne usa molta meno' : null);
+		assoluto(`${nt} · memoria video`, VIDEO, t, tetti, r.dispositivo?.texture_compresse === false ? 'questa scheda tiene aperte le texture compresse: un telefono vero ne usa molta meno' : null);
 		// disegnando col processore, nel processo finiscono anche le texture e il codice generato da llvmpipe: non dice niente di un telefono
 		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, perche === 'debug' ? null : perche);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);

@@ -8,6 +8,7 @@ extends Node
 
 const PIANO: String = "res://addons/collaudo/piano.json"
 const RISOLUZIONE: String = "res://comune/risoluzione.gd"
+const FORMATI_TEXTURE: Dictionary = {"telefono": {"etc2": Image.FORMAT_ETC2_RGBA8, "astc": Image.FORMAT_ASTC_4x4}, "computer": {"s3tc": Image.FORMAT_DXT5, "bptc": Image.FORMAT_BPTC_RGBA}}
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
 const FOTOGRAMMI_SOFTWARE: int = 6
 const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
@@ -31,6 +32,7 @@ var _orecchio: AudioEffectCapture
 var _inizio_script: int = 0
 var _giri: int = 0
 var _tempi_script: PackedFloat64Array = []
+var _campioni: Array[Texture2D] = []      ## le texture di prova di _peso_texture: vive finché la scheda non le ha ricevute
 
 
 ## raccoglie gli errori e gli avvisi di Godot e degli script (arrivano da più fili di esecuzione)
@@ -530,6 +532,10 @@ func _dispositivo() -> Dictionary:
 	for formato: String in ["s3tc", "bptc", "etc2", "astc"]:
 		if RenderingServer.has_os_feature(formato):
 			legge.append(formato)
+	var peso: Dictionary = {}
+	for formato: String in FORMATI_TEXTURE["telefono" if OS.has_feature("mobile") else "computer"]:
+		peso[formato] = _peso_texture(FORMATI_TEXTURE["telefono" if OS.has_feature("mobile") else "computer"][formato])
+	_campioni.clear.call_deferred()
 	return {
 		"sistema": OS.get_name(), "versione_sistema": OS.get_version(), "modello": OS.get_model_name(),
 		"scheda": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
@@ -538,10 +544,25 @@ func _dispositivo() -> Dictionary:
 		"schermo": [DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y], "scala": DisplayServer.screen_get_scale(),
 		"area_sicura": [s.position.x, s.position.y, s.size.x, s.size.y],
 		"processori": OS.get_processor_count(), "memoria_mb": int(OS.get_memory_info()["physical"] / 1048576.0),
-		# senza, Godot le apre in memoria (fino a quattro volte più grandi): succede negli emulatori, non nei telefoni
-		"texture_lette": legge, "texture_compresse": (legge.has("etc2") and legge.has("astc")) if OS.has_feature("mobile") else (legge.has("s3tc") and legge.has("bptc")),
+		"texture_lette": legge, "texture_peso": peso, "texture_compresse": (peso.values().max() as float) < 1.5,
 		"audio": AudioServer.get_driver_name(), "software": _software, "debug": OS.is_debug_build(),
 	}
+
+
+## Quante volte il suo peso occupa in memoria una texture compressa di prova: 1 su una scheda vera. Gli emulatori dicono di leggerle, ma poi
+## le tengono aperte (4 volte e più): lì la memoria video del gioco non è quella di un telefono
+func _peso_texture(formato: Image.Format) -> float:
+	const LATO: int = 2048
+	var rd: RenderingDevice = RenderingServer.get_rendering_device()
+	if rd == null:                   # con OpenGL la memoria la conta Godot dai file, non la scheda
+		return 1.0
+	var byte: PackedByteArray = []
+	byte.resize(LATO * LATO)         # questi formati usano un byte a pixel
+	RenderingServer.force_sync()
+	var prima: int = rd.get_memory_usage(RenderingDevice.MEMORY_TEXTURES)
+	_campioni.append(ImageTexture.create_from_image(Image.create_from_data(LATO, LATO, false, formato, byte)))
+	RenderingServer.force_sync()
+	return snappedf(float(rd.get_memory_usage(RenderingDevice.MEMORY_TEXTURES) - prima) / byte.size(), 0.1)
 
 
 func _pixel_per_punto() -> float:
