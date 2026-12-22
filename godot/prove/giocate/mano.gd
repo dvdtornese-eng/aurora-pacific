@@ -95,6 +95,7 @@ func _guarda() -> Dictionary:
 	v["kmh"] = hud.kmh.valore
 	v["quota"] = hud.quota.valore
 	v["carico"] = hud.pulsanti[&"sgancio"].visible
+	v["razzi"] = v["carico"] and hud.pulsanti[&"sgancio"].sagome.has(3)   # Pulsante.RAZZO
 	if hud.caduta.ora != null:                            # il mirino di caduta: il cerchietto della bomba, o la linea del siluro e la porta
 		var c: PackedVector2Array = hud.caduta._porta
 		v["caduta"] = {"siluro": hud.caduta.ora.siluro, "buono": hud.caduta.ora.buono, "a_segno": hud.caduta.a_segno, "bordo": hud.caduta._bordo,
@@ -169,7 +170,8 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		# un compagno da coprire: ci si mette accanto, non dentro
 		if specie == Segni.Specie.OBIETTIVO and r.is_empty() and distanza < 350.0 and not o["nave"]:
 			return _verso(o["p"] + Vector2(120.0 if o["p"].x < mira.x else -120.0, -60.0) - mira)
-		if visto["carico"] and r.get("nave", false) and distanza > 0.0 and distanza < 750.0 and errore < 40.0:
+		# alla cieca solo i razzi, che non hanno mirino: bombe e siluri aspettano il segno di caduta (op7-s2: mollava sull'isolotto)
+		if visto["razzi"] and r.get("nave", false) and distanza > 0.0 and distanza < 750.0 and errore < 40.0:
 			_tasto_voluto = &"sgancio"
 		elif distanza > 900.0:
 			_tasto_voluto = &"turbo"
