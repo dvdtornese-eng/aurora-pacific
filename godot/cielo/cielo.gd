@@ -174,6 +174,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_attributi.dof_blur_far_transition = 12000.0
 	_attributi.dof_blur_amount = 0.03
 
+	_sole.shadow_enabled = sole_con_ombre(RenderingServer.get_current_rendering_method())
 	_sole.directional_shadow_max_distance = p.ombre_distanza
 	if p.ombre_cascate >= 4:
 		_sole.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -195,6 +196,13 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_pioggia.quante = p.pioggia_gocce
 	_pioggia.tende_max = Pioggia.TENDE if avanti else 8
 	aggiorna()
+
+
+## Nel browser il sole non fa ombre: il motore disegna una luce con le ombre in un secondo giro e la somma ai colori già
+## pronti per lo schermo, quindi aerei e navi uscivano slavati (una palla grigia al sole 0,82 invece di 0,63) e ogni oggetto
+## al sole si disegnava due volte, più la mappa delle ombre: troppo per un iPhone.
+static func sole_con_ombre(metodo: String) -> bool:
+	return metodo != "gl_compatibility"
 
 
 ## Qualità del filtro delle ombre. Nel renderer Mobile si usa HARD: una lettura sola, sfumata dalla scheda grafica. SOFT_VERY_LOW

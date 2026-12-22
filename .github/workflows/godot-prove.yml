@@ -115,11 +115,12 @@ jobs:
           path: godot-prove/.lavoro/gioco-web/.godot
           key: importati-gioco-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-web-
-      - run: node godot/strumenti/collaudi/piattaforme/esporta.mjs --progetto gioco --per web --puro true --rilascio true --missione op3-m1 --impacchetta false
+      - run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web   # gli stessi passi di godot-web-pubblica.yml
+      - run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
       - uses: actions/upload-artifact@v5
         with:
           name: pacco-web
-          path: godot-prove/pacchi/gioco-web-app-op3-m1/
+          path: godot-prove/pacchi/pagina-web/
           retention-days: 3
 
   web:
@@ -145,7 +146,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: pacco-web
-          path: godot-prove/pacchi/gioco-web-app-op3-m1
+          path: godot-prove/pacchi/pagina-web
       - name: Browser
         run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('npm ci && npx playwright install --with-deps {0}', matrix.motore) }}
       - name: Menu, tocco su «Vola», briefing, volo
