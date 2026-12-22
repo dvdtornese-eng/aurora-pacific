@@ -17,6 +17,10 @@ const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!op.da || !op.in) { console.error('uso: impacchetta.mjs --da <esportazione> --in <cartella>'); process.exit(2); }
 const DA = path.resolve(op.da), IN = path.resolve(op.in);
+// Tetti in MB [da scaricare, aperto in memoria], per la partenza e per tipo di pacchetto: Davide gioca dall'iPhone, col telefono in rete e
+// poca memoria. Sopra il tetto non si pubblica: si alleggerisce la risorsa, il tetto non si alza per farla passare.
+const TETTI = { partenza: [26, 60], volo: [40, 58], mappa: [14.5, 21.5], aerei: [7.5, 11.5], navi: [7.6, 9], edifici: [2.8, 3.1], terra: [2.6, 2.8], voci: [1.6, 2],
+  'edifici-corazzata_in_porto': [7.6, 9] };   // questa è una nave
 const gzip = promisify(zlib.gzip);
 const impronta = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10);
 
@@ -57,10 +61,24 @@ const pagina = fs.readFileSync(path.join(DA, 'index.html'), 'utf8');
 const trovata = pagina.match(/GODOT_CONFIG = (\{.*?\});\s*\n/s);
 if (!trovata) { console.error('index.html di Godot è cambiato: non trovo GODOT_CONFIG'); process.exit(1); }
 const g = JSON.parse(trovata[1]);
+// il video che si vede mentre il gioco si scarica: l'impronta nel nome, come per i pezzi
+const presentazione = {}, FILM = op.presentazione ? path.resolve(op.presentazione) : path.join(QUI, 'presentazione');
+if (fs.existsSync(FILM)) {
+  fs.mkdirSync(path.join(IN, 'presentazione'));
+  for (const verso of ['orizzontale', 'verticale']) {
+    presentazione[verso] = {};
+    for (const [che, tipo, tetto] of [['video', 'mp4', 6e6], ['foto', 'webp', 120e3]]) {
+      const b = fs.readFileSync(path.join(FILM, `${verso}.${tipo}`)), n = `presentazione/${verso}-${impronta(b)}.${tipo}`;
+      if (b.length > tetto) { console.error(`${verso}.${tipo} pesa ${b.length} byte, il tetto è ${tetto}: si scarica insieme al gioco`); process.exit(1); }
+      fs.writeFileSync(path.join(IN, n), b);
+      presentazione[verso][che] = n;
+    }
+  }
+}
 const config = {
   versione: op.versione || new Date().toISOString().slice(0, 16),
   godot: { ...g, executable: 'index', mainPack: 'index.pck', serviceWorker: '', experimentalVK: true, fileSizes: { 'index.wasm': file['index.wasm'].byte, 'index.pck': file['index.pck'].byte } },
-  file, pacchetti,
+  file, pacchetti, ...(presentazione.orizzontale && { presentazione }),
 };
 for (const f of fs.readdirSync(DA)) if (/\.worklet\.js$/.test(f)) fs.copyFileSync(path.join(DA, f), path.join(IN, f));
 // il motore tiene i file aperti in memoria: gli si cede il blocco scaricato invece di fargliene fare una copia (200 MB in meno all'avvio).
@@ -77,6 +95,14 @@ fs.writeFileSync(path.join(IN, 'index.html'), html);
 
 const mb = (n) => (n / 1e6).toFixed(1);
 const stretto = (f) => f.pezzi.reduce((a, p) => a + p.byte, 0);
+const troppi = [], pesa = (chi, tetto, k, aperto) => {
+  if (!tetto) troppi.push(`${chi}: tipo di pacchetto senza un tetto (TETTI)`);
+  else if (k > tetto[0] * 1e6 || aperto > tetto[1] * 1e6) troppi.push(`${chi}: ${mb(k)} MB da scaricare (tetto ${tetto[0]}), ${mb(aperto)} aperto (tetto ${tetto[1]})`);
+};
+pesa('partenza', TETTI.partenza, stretto(file['index.wasm']) + stretto(file['index.pck']), file['index.wasm'].byte + file['index.pck'].byte);
+for (const [n, f] of Object.entries(pacchetti)) pesa(n, TETTI[n] || TETTI[n.split('-')[0]], stretto(f), f.byte);
 console.log(`motore ${mb(stretto(file['index.wasm']))} MB (aperto ${mb(file['index.wasm'].byte)}) · gioco ${mb(stretto(file['index.pck']))} MB (aperto ${mb(file['index.pck'].byte)})`);
 for (const [n, f] of Object.entries(pacchetti)) console.log(`  ${n}: ${mb(stretto(f))} MB (aperto ${mb(f.byte)})`);
 console.log(`PER PARTIRE ${mb(stretto(file['index.wasm']) + stretto(file['index.pck']))} MB · cartella ${IN}`);
+if (troppi.length) { console.error('PESO: FAIL\n  ' + troppi.join('\n  ')); process.exit(1); }
+console.log('PESO: PASS');

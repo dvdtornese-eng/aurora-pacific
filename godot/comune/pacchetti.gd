@@ -1,8 +1,9 @@
 class_name Pacchetti
 extends RefCounted
-## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, strumenti, mare, cielo, dati e schede di tutto) e, prima di
-## ogni missione, solo ciò che le serve: la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Dove il gioco è intero
-## (app, editor, prove) qui non succede niente.
+## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, hangar, dati e schede di tutto) e, prima di ogni missione, solo
+## ciò che le serve: il volo (mare, cielo, scoppi, suoni), la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Mentre si
+## guarda il menu ciò che servirà alla prossima scende già sul dispositivo (`anticipa`). Dove il gioco è intero (app, editor, prove)
+## qui non succede niente.
 ##
 ## In quale pacchetto sta un file lo dice Taglio.di: la stessa regola con cui strumenti/pacchetti/dividi.gd taglia l'esportazione.
 ## La prova prova_pacchetti controlla che a nessuna missione manchi un file.
@@ -37,6 +38,9 @@ class Cartella:
 	func chiediPacchetto(_nome: String) -> void:
 		pass
 
+	func anticipaPacchetti(_nomi: String) -> void:
+		pass
+
 	func statoPacchetto(nome: String) -> float:
 		return 2.0 if FileAccess.file_exists(viaPacchetto(nome)) else -1.0
 
@@ -53,7 +57,7 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 	var mappa: String = AmbienteMissione.mappa(missione)
 	if mappa != "":
 		vie.append(MondoSim.MAPPE % [mappa, "bin"])
-	var nomi: Array[StringName] = [StringName("voci-%s" % missione.get("id", ""))]
+	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
 		if n != Taglio.PARTENZA and not n in nomi:
@@ -65,6 +69,11 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 static func mancano(nomi: Array[StringName]) -> Array[StringName]:
 	_cerca()
 	return nomi.filter(func(n: StringName) -> bool: return elenco.has(String(n)) and not montati.has(n))
+
+
+## questo file sta in un pacchetto che non è ancora montato: non c'è, ma non è un difetto
+static func deve_arrivare(via: String) -> bool:
+	return not mancano([Taglio.di(via)]).is_empty()
 
 
 ## byte da scaricare, per dirlo prima
@@ -106,6 +115,13 @@ static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bo
 		if not da_fare.is_empty():
 			await (Engine.get_main_loop() as SceneTree).create_timer(RESPIRO, true, false, true).timeout
 	return true
+
+
+## li fa scendere sul dispositivo senza montarli e senza fretta: quando si chiederanno saranno già lì. In memoria non resta niente
+static func anticipa(nomi: Array[StringName]) -> void:
+	var da_fare: Array[StringName] = mancano(nomi)
+	if not da_fare.is_empty():
+		fonte.call(&"anticipaPacchetti", ",".join(da_fare))
 
 
 ## toglie dalla memoria tutto ciò che non sta in `tranne`: sull'iPhone è lei che finisce per prima. Un pacchetto lasciato torna fra

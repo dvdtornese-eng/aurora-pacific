@@ -63,6 +63,8 @@ func _ready() -> void:
 	await vai(prima)
 	if attesa != null:
 		attesa.congeda()
+		# si guarda il menu: intanto scende ciò che servirà alla prossima missione
+		Pacchetti.anticipa(Pacchetti.della_missione(Campagna.missione(StatoCampagna.prossima())))
 
 
 ## un oggetto di un'altra area, o niente se quell'area non ha ancora consegnato

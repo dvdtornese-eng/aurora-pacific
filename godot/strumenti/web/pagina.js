@@ -13,27 +13,27 @@
 	const TESTI = {
 		it: ['Scarico il gioco', 'Accendo i motori', 'Connessione persa: riprovo', 'Lo scaricamento non è riuscito. Controlla la connessione.', 'Riprova',
 			'Questo browser non può aprire il gioco. Aggiornalo o provane un altro.', 'Per entrare serve di nuovo l’accesso a Tornil.', 'Entra',
-			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.', 'L’ultima volta il gioco si è chiuso da solo.'],
+			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.', 'L’ultima volta il gioco si è chiuso da solo.', 'Accendi l’audio', 'Spegni l’audio'],
 		en: ['Downloading the game', 'Starting engines', 'Connection lost: trying again', 'The download failed. Check your connection.', 'Try again',
 			'This browser cannot run the game. Update it or try another one.', 'Please sign in to Tornil again.', 'Sign in',
-			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.', 'Last time the game closed on its own.'],
+			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.', 'Last time the game closed on its own.', 'Sound on', 'Sound off'],
 		es: ['Descargando el juego', 'Arrancando motores', 'Conexión perdida: reintentando', 'La descarga ha fallado. Comprueba la conexión.', 'Reintentar',
 			'Este navegador no puede abrir el juego. Actualízalo o prueba otro.', 'Hay que volver a entrar en Tornil.', 'Entrar',
-			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.', 'La última vez el juego se cerró solo.'],
+			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.', 'La última vez el juego se cerró solo.', 'Activar el sonido', 'Quitar el sonido'],
 		fr: ['Téléchargement du jeu', 'Démarrage des moteurs', 'Connexion perdue : nouvel essai', 'Le téléchargement a échoué. Vérifiez la connexion.', 'Réessayer',
 			'Ce navigateur ne peut pas ouvrir le jeu. Mettez-le à jour ou essayez-en un autre.', 'Il faut se reconnecter à Tornil.', 'Se connecter',
-			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.', 'La dernière fois, le jeu s’est fermé tout seul.'],
+			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.', 'La dernière fois, le jeu s’est fermé tout seul.', 'Activer le son', 'Couper le son'],
 		de: ['Spiel wird geladen', 'Motoren starten', 'Verbindung verloren: neuer Versuch', 'Der Download ist fehlgeschlagen. Prüfe die Verbindung.', 'Erneut versuchen',
 			'Dieser Browser kann das Spiel nicht öffnen. Aktualisiere ihn oder nimm einen anderen.', 'Bitte melde dich wieder bei Tornil an.', 'Anmelden',
-			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.', 'Beim letzten Mal hat sich das Spiel von selbst geschlossen.'],
+			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.', 'Beim letzten Mal hat sich das Spiel von selbst geschlossen.', 'Ton an', 'Ton aus'],
 		ja: ['ゲームをダウンロード中', 'エンジン始動', '接続が切れました。再試行中', 'ダウンロードに失敗しました。接続を確認してください。', '再試行',
 			'このブラウザではゲームを開けません。更新するか別のブラウザをお試しください。', 'Tornilにもう一度ログインしてください。', 'ログイン',
-			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。', '前回、ゲームが自動的に終了しました。'],
+			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。', '前回、ゲームが自動的に終了しました。', '音を出す', '音を消す'],
 		pt: ['A transferir o jogo', 'A ligar os motores', 'Ligação perdida: nova tentativa', 'A transferência falhou. Verifica a ligação.', 'Tentar de novo',
 			'Este navegador não consegue abrir o jogo. Atualiza-o ou tenta outro.', 'É preciso entrar de novo no Tornil.', 'Entrar',
-			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.', 'Da última vez o jogo fechou-se sozinho.'],
+			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.', 'Da última vez o jogo fechou-se sozinho.', 'Ligar o som', 'Desligar o som'],
 	};
-	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova', 'caduto'];
+	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova', 'caduto', 'suona', 'zitto'];
 	const lingua = (navigator.languages || [navigator.language || 'en']).map((l) => l.slice(0, 2).toLowerCase()).find((l) => TESTI[l]) || 'en';
 	const t = (voce) => TESTI[lingua][VOCI.indexOf(voce)];
 	document.documentElement.lang = lingua;
@@ -81,9 +81,47 @@
 		if (vera) WebAssembly[come] = (...a) => vera.apply(WebAssembly, a).then((r) => { memoria = Object.values((r.instance || r).exports).find((e) => e instanceof WebAssembly.Memory) || memoria; return r; });
 	}
 
+	// ---------------------------------------------------------------- il video di presentazione, mentre il gioco si scarica
+	// Non fa aspettare nessuno: appena il gioco è pronto lascia il posto. Parte muto, perché i telefoni non fanno suonare una pagina prima
+	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso.
+	const video = elemento('presentazione'), tastoAudio = elemento('audio'), inPiedi = matchMedia('(orientation: portrait)');
+	let coiVideo = false;
+	function mettiVideo() {
+		const v = config.presentazione && config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'];
+		if (!v || attesa.classList.contains('guasto')) return;
+		const da = video.currentTime || 0;
+		coiVideo = true;
+		attesa.classList.add('video');
+		video.hidden = false;
+		video.style.backgroundImage = 'url("' + v.foto + '")';     // non «poster»: resta anche sotto un video che non parte
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+		video.src = v.video;
+		if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
+		video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+	}
+	/** lo toglie e gli fa mollare la memoria: da qui in poi serve tutta al gioco */
+	function togliVideo() {
+		if (!coiVideo) return;
+		coiVideo = false;
+		inPiedi.removeEventListener('change', mettiVideo);
+		attesa.classList.remove('video');
+		video.pause();
+		video.removeAttribute('src');
+		video.load();
+		video.remove();
+		tastoAudio.hidden = true;
+	}
+	const dilloAudio = () => { tastoAudio.textContent = t(video.muted ? 'suona' : 'zitto'); };
+	tastoAudio.onclick = (e) => { e.stopPropagation(); video.muted = !video.muted; dilloAudio(); };
+	attesa.addEventListener('click', () => { if (coiVideo && video.src && video.paused && !video.ended) video.play().then(() => { tastoAudio.hidden = false; }, () => {}); });
+	inPiedi.addEventListener('change', mettiVideo);
+	dilloAudio();
+
 	// ---------------------------------------------------------------- schermate di avviso
 	function guasto(testo, tasto, fai) {
+		togliVideo();
 		if (!attesa.isConnected) document.body.appendChild(attesa);
+		attesa.classList.remove('via');
 		attesa.classList.add('guasto');
 		nota.textContent = testo;
 		riprova.hidden = !tasto;
@@ -169,6 +207,9 @@
 			return Math.min(0.99, f.pezzi.reduce((a, p) => a + (scesi[p.nome] || 0), 0) / f.pezzi.reduce((a, p) => a + p.byte, 0));
 		},
 		viaPacchetto: (nome) => '/tmp/pacchetti/' + nome + '.pck',
+		anticipaPacchetti: (nomi) => { anticipa(nomi.split(',')); },
+		/** il menu si sta preparando dietro al video: a che punto è, da 0 a 1 */
+		preparo(parte) { preparato = parte; avanza(); },
 		/** libera la memoria di un pacchetto già caricato; richiederlo lo rimette allo stesso posto, dal disco del browser */
 		lasciaPacchetto(nome) {
 			if (statoPacchetti[nome] !== 2) return;
@@ -189,13 +230,16 @@
 	const statoPacchetti = {};
 	let motore = null, motoreAcceso = false;
 
+	/** la barra è una sola: lo scarico, poi la preparazione del menu, che racconta il gioco (preparo) */
+	const PARTE_SCARICO = 0.7;
+	let preparato = 0;
 	function avanza() {
-		if (motoreAcceso) return;
+		if (!attesa.isConnected) return;
 		const f = Math.min(1, primi.reduce((n, p) => n + (scesi[p.nome] || 0), 0) / daScaricare);
-		barra.style.transform = 'scaleX(' + f + ')';
+		barra.style.transform = 'scaleX(' + (coiVideo ? f * PARTE_SCARICO + preparato * (1 - PARTE_SCARICO) : f) + ')';
 		if (attesa.classList.contains('guasto')) return;
 		const mega = (n) => Math.round(n / 1e6);
-		const passo = f < 0.999 ? t('scarico') + ' · ' + mega(f * daScaricare) + ' / ' + mega(daScaricare) + ' MB' : t('accendo');
+		const passo = f < 0.999 ? t('scarico') + ' · ' + mega(f * daScaricare) + ' / ' + mega(daScaricare) + ' MB' : t('accendo') + (preparato ? ' · ' + Math.floor(preparato * 100) + '%' : '');
 		nota.textContent = passo + (APPLE && !IN_HOME && !IPAD && f < 0.999 ? '\n' + t('home') : '');
 	}
 
@@ -221,7 +265,11 @@
 		else if (!(errore instanceof Superata) || !rinnova()) guasto(t('fallito'), t('riprova'), ricarica);
 	}
 
-	async function pezzo(p) {
+	// lo stesso pezzo può servire a due insieme (scendeva in anticipo e il gioco lo chiede): si scarica una volta sola
+	const inArrivo = {};
+	const pezzo = (p) => inArrivo[p.nome] || (inArrivo[p.nome] = prendiPezzo(p).finally(() => { delete inArrivo[p.nome]; }));
+
+	async function prendiPezzo(p) {
 		const d = await dispensa;
 		const gia = d && await d.match(p.nome).catch(() => null);
 		if (gia) {
@@ -249,7 +297,7 @@
 				}
 				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
 				// se lo spazio sul dispositivo è finito si gioca lo stesso: la prossima volta si riscarica
-				if (d) d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
+				if (d) p.tenuto = d.put(p.nome, new Response(dati.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch((e) => console.warn('non tenuto sul dispositivo: ' + e.name + ' ' + e.message));
 				return dati.buffer;
 			} catch (e) {
 				if (e instanceof SenzaAccesso || e instanceof Superata || giro >= TENTATIVI) throw e;
@@ -315,6 +363,31 @@
 		});
 	}
 
+	// ---------------------------------------------------------------- in anticipo: mentre si guarda il menu
+	/** fa scendere sul dispositivo ciò che servirà, un pezzo alla volta e solo quando nessuno aspetta altro. In memoria non resta niente */
+	let coda = [], anticipando = false;
+	async function anticipa(nomi) {
+		const d = await dispensa;
+		if (!d || (navigator.connection && navigator.connection.saveData)) return;      // senza dispensa si scaricherebbe due volte
+		coda = nomi.map((n) => config.pacchetti && config.pacchetti[n]).filter(Boolean).flatMap((f) => f.pezzi);
+		if (anticipando) return;                                                          // c'è già chi la svuota: prosegue con la nuova
+		anticipando = true;
+		try {
+			while (coda.length) {
+				while (document.hidden || Object.values(statoPacchetti).includes(0)) await aspetta(500);
+				const p = coda.shift();
+				if (!p || await d.match(p.nome)) continue;
+				await pezzo(p);
+				await p.tenuto;
+				scesi[p.nome] = 0;                                    // chi lo chiederà conta da capo, e lo troverà qui
+			}
+		} catch (e) {
+			coda = [];                                                // è solo un anticipo: chi ne ha bisogno lo richiede e, se serve, protesta
+			console.warn('anticipo interrotto: ' + e.message);
+		}
+		anticipando = false;
+	}
+
 	// Godot chiede il motore con fetch(): gli si dà il flusso già ricomposto e aperto, e lo compila mentre arriva
 	window.fetch = (che, opzioni) => {
 		const nome = typeof che === 'string' ? che.split('?')[0].split('/').pop() : '';
@@ -373,9 +446,15 @@
 		onPrint: (...a) => {
 			console.log(...a);
 			const scena = /^SCENA (\w+)/.exec(a.join(' '));
-			if (scena) segna(scena[1]);
+			if (scena) { segna(scena[1]); alzaIlSipario(); }
 		},
 	});
+	/** il gioco è pronto lì sotto: video e barra se ne vanno in dissolvenza */
+	function alzaIlSipario() {
+		if (!coiVideo) return;
+		attesa.classList.add('via');
+		setTimeout(() => { if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); } }, 450);
+	}
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;
 	const parti = () => Promise.all([
@@ -384,7 +463,8 @@
 	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;
 		if (fase === 'scarico') segna('avvio');
-		attesa.remove();
+		if (coiVideo) setTimeout(alzaIlSipario, 120000);   // il video copre la preparazione del menu; se il gioco non dice mai «pronto», si guarda che cosa fa
+		else attesa.remove();
 		tela.focus();
 		pulisci().catch(() => {});
 		// chiede al browser di non buttare salvataggi e pacchetto quando manca spazio
@@ -395,10 +475,12 @@
 		guasto(t('caduto') + '\n' + riga(caduta), t('riprova'), () => {
 			attesa.classList.remove('guasto');
 			riprova.hidden = true;
+			mettiVideo();
 			avanza();
 			parti();
 		});
 	} else {
+		if (!argomenti.length) mettiVideo();             // con ?scena= si va dritti a ciò che si vuole provare
 		avanza();
 		parti();
 	}

@@ -45,21 +45,23 @@ var _effetti: Effetti
 var _mezzi: Dictionary[int, VistaMezzo] = {}
 
 
-## tutte le risorse (scene, shader) che il percorso caricherà, ricavate dai dati. `p` è la partita di prova della missione
-static func risorse(missione: Dictionary, p: Partita) -> PackedStringArray:
+## tutte le risorse (scene, shader) che il percorso caricherà, ricavate dai dati. `p` è la partita di prova della missione; con `volo`
+## falso solo quelle di menu e hangar (nel browser il resto non è ancora arrivato)
+static func risorse(missione: Dictionary, p: Partita, volo: bool = true) -> PackedStringArray:
 	var r: PackedStringArray = []
 	r.append_array(shader_del_gioco())
 	var vie: Array[String] = []
-	vie.assign(Principale.SCENE.values())
-	for nome: StringName in ScenaVolo.PEZZI_MONDO + ScenaVolo.PEZZI_ALTRI:
-		vie.append("res://%s/%s.tscn" % [nome, nome])
-	vie.append(SchermataPalco.PALCO)
-	vie.append("res://personaggi/paracadute/calotta.tscn")      # si apre a metà battaglia: non deve compilarsi lì
+	if volo:
+		vie.assign(Principale.SCENE.values())
+		for nome: StringName in ScenaVolo.PEZZI_MONDO + ScenaVolo.PEZZI_ALTRI:
+			vie.append("res://%s/%s.tscn" % [nome, nome])
+		vie.append(SchermataPalco.PALCO)
+		vie.append(Paracadutista.CALOTTA)      # si apre a metà battaglia: non deve compilarsi lì
 	# schermate, pannelli e sale dell'interfaccia: tutte, così una nuova entra da sola
 	for via: String in file_del_gioco(".tscn", "res://interfaccia"):
 		if not ESCLUSE.has(via):
 			vie.append(via)
-	for chi: StringName in personaggi():
+	for chi: StringName in (personaggi() if volo else [] as Array[StringName]):
 		vie.append("res://personaggi/%s/%s.tscn" % [chi, chi])
 	var prima: Dictionary = SchedaMezzo.ripieghi
 	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
@@ -199,7 +201,7 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	var volti: Array[StringName] = []
 	if volo and (menu or not _volti_pronti):
 		volti = personaggi()
-	var da_caricare: PackedStringArray = risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)
+	var da_caricare: PackedStringArray = risorse(_missione, _partita, volo) if menu else Scorta.elenco(_missione, _profilo)
 	for chi: StringName in personaggi():
 		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
 		if volti.is_empty() and da_caricare.has(via):

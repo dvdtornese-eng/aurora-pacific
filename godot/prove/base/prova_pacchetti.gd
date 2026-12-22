@@ -52,8 +52,13 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
 	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), Taglio.MAI, "il volto pieno anche")
-	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_leggero_normali.webp"), Taglio.PARTENZA, "quello leggero serve")
-	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.PARTENZA, "le voci di tutte le missioni")
+	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_leggero_normali.webp"), Taglio.VOLO, "quello leggero serve, dopo il menu")
+	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.VOLO, "le voci di tutte le missioni")
+	uguale(Taglio.di("res://oceano/dati/onde.bin"), Taglio.VOLO, "il mare")
+	uguale(Taglio.di("res://oceano/mare.gdshader"), Taglio.PARTENZA, "script e shader si citano dappertutto")
+	uguale(Taglio.di("res://audio/suoni/esplosione1.ogg"), Taglio.VOLO, "gli scoppi")
+	uguale(Taglio.di("res://audio/suoni/musica_menu.ogg"), Taglio.PARTENZA, "la musica del menu")
+	uguale(Taglio.di("res://audio/suoni/ui_clic1.ogg"), Taglio.PARTENZA, "i tasti del menu")
 	for id: StringName in Taglio.IN_CASA:
 		verifica(id in CatalogoHangar.aerei(), "%s sta nella partenza e l'hangar lo sa mostrare" % id)
 		uguale(Taglio.di("res://mezzi/aerei/%s/%s.glb" % [id, id]), Taglio.PARTENZA, "%s sta nella partenza" % id)
@@ -62,10 +67,13 @@ func prova_la_regola() -> void:
 ## ciò che la partenza e i pacchetti di ogni missione caricano, dipendenze comprese, deve stare lì dentro
 func prova_a_nessuna_missione_manca_un_file() -> void:
 	var profilo: ProfiloGrafico = load("res://profili/mobile.tres")
-	var partenza: PackedStringArray = []
+	var tutto: PackedStringArray = []
 	for est: String in [".tscn", ".gdshader", ".tres"]:
-		partenza.append_array(Preparazione.file_del_gioco(est))
-	_dentro(partenza.duplicate(), [Taglio.PARTENZA], "partenza", true)
+		tutto.append_array(Preparazione.file_del_gioco(est))
+	_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO], "partenza e volo", true)
+	# il menu si apre con la partenza sola: né le sue scene né gli script che nominano possono pretendere qualcosa del volo
+	_dentro(Preparazione.risorse({}, null, false), [Taglio.PARTENZA], "menu", true)
+	_dentro(Preparazione.file_del_gioco(".gd"), [Taglio.PARTENZA], "script", true)
 	for id: StringName in AmbienteMissione.giocabili():
 		var m: Dictionary = Campagna.missione(id)
 		var suoi: Array[StringName] = Pacchetti.della_missione(m)
@@ -105,6 +113,33 @@ func _dentro(vie: PackedStringArray, pacchetti: Array[StringName], chi: String, 
 			if dove.begins_with("res://") and not dove.begins_with("res://.godot/"):
 				coda.append(dove)
 	verifica(fuori.is_empty(), "%s: file che starebbero in un pacchetto non chiesto: %s" % [chi, ", ".join(fuori.slice(0, 5))])
+
+
+## il clic di un tasto del menu apre la tabella di tutti i suoni quando quelli della battaglia non sono ancora arrivati: niente errori,
+## e in volo ci devono essere lo stesso (22/12: la tabella restava vuota e si combatteva in silenzio)
+func prova_il_clic_del_menu_non_zittisce_la_battaglia() -> void:
+	var via: String = "user://prova_pacchetto5.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto5.txt", "cinque".to_utf8_buffer())
+	p.flush()
+	var di_prima: TabellaSuoni = TabellaSuoni._unica
+	TabellaSuoni._unica = null
+	Pacchetti.usa(PaginaFinta.new([Taglio.VOLO] as Array[StringName], via))
+	var lettore: AudioStreamPlayer = SuoniUI.suona(&"clic")
+	var tab: TabellaSuoni = TabellaSuoni.unica()
+	verifica(lettore != null and lettore.stream != null, "il tasto suona")
+	uguale(tab.errori, PackedStringArray(), "e nessuno si lamenta di ciò che deve ancora arrivare")
+	tab.carica()
+	var muti: Array = tab.schede.values().filter(func(s: SchedaSuono) -> bool: return s.flussi.is_empty())
+	verifica(muti.size() > 20, "la battaglia non è ancora arrivata (%d suoni)" % muti.size())
+	verifica(await Pacchetti.prendi([Taglio.VOLO] as Array[StringName]), "arriva")
+	tab.carica()
+	uguale(muti.filter(func(s: SchedaSuono) -> bool: return s.flussi.is_empty()).map(func(s: SchedaSuono) -> StringName: return s.chiave), [], "e ogni suono ha il suo file")
+	uguale(TabellaSuoni.unica(), tab, "con la stessa tabella")
+	Pacchetti.usa(null)
+	TabellaSuoni._unica = di_prima
+	DirAccess.remove_absolute(via)
 
 
 func prova_dove_il_gioco_e_intero_non_si_aspetta() -> void:
