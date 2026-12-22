@@ -20,7 +20,7 @@
 
 | Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
 |---|---|---|---|---|---|---|
-| giocatore | 1 a6m | 300, -9400 | 5500 | 180 | 80 | il giocatore |
+| giocatore | 1 a6m | 150, -9900 | 5150 | 180 | 80 | il giocatore |
 | nell | 9 g3m | 0, -9100 | 5000 | 180 | 74 | bombarda fila_1, fila_2, fila_3 |
 | capo | 1 a6m | +70, +45, +8 da giocatore |  |  | 80 | scorta nell |
 | tre | 1 a6m | +20, -45, +5 da giocatore |  |  | 80 | segui giocatore |
