@@ -1,10 +1,18 @@
 class_name Taglio
 extends RefCounted
-## In quale pacchetto del browser sta ogni file del progetto: PARTENZA, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway,
+## In quale pacchetto del browser sta ogni file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway,
 ## voci-op3-m1). La usano il gioco (Pacchetti) e lo strumento che taglia (strumenti/pacchetti/dividi.gd), che gira da solo: per questo
 ## qui non si nomina nessun'altra classe.
 
 const PARTENZA: StringName = &""
+## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti. Arriva mentre si guarda
+## il menu (Pacchetti.anticipa): chi apre il gioco aspetta solo ciò che vede
+const VOLO: StringName = &"volo"
+const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/"]
+## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
+const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
+## i suoni del menu
+const SUONI_DEL_MENU: Array[String] = ["musica_menu", "ui_"]
 ## ciò che nel browser non serve mai: gli strumenti che filmano il trailer e quelli che cuociono i dati, e le versioni piene di ciò
 ## che lì si usa sempre in quella leggera (volti, rottami)
 const MAI: StringName = &"mai"
@@ -12,12 +20,26 @@ const MAI: StringName = &"mai"
 ## gli aerei che stanno già nel pacchetto di partenza: il menu si apre nell'hangar e almeno uno lì dentro ci deve essere
 const IN_CASA: Array[StringName] = [&"f6f"]
 const VOLTI: Array[String] = ["pilota-usa", "pilota-giap"]
-const FUORI: Array[String] = ["effetti/trailer/", "strumenti/", "prove/", "isole/cuoci/", "oceano/cuoci/"]
+## e nel browser l'attesa la copre la pagina, col video di presentazione: il suo fondo non lo vedrebbe nessuno
+const FUORI: Array[String] = ["effetti/trailer/", "strumenti/", "prove/", "isole/cuoci/", "oceano/cuoci/", "interfaccia/attesa/fondo_"]
 
 
-## il pacchetto di un file del progetto: PARTENZA, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1)
+## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1)
 static func di(via: String) -> StringName:
 	var v: String = via.trim_prefix("res://")
+	var n: StringName = _di(v)
+	return VOLO if n == PARTENZA and _solo_in_volo(v) else n
+
+
+static func _solo_in_volo(v: String) -> bool:
+	if v == "personaggi/voci/battute.json":
+		return true
+	if not v.get_extension() in PESANTI or not SOLO_IN_VOLO.any(func(c: String) -> bool: return v.begins_with(c)):
+		return false
+	return not v.begins_with("audio/") or not SUONI_DEL_MENU.any(func(c: String) -> bool: return v.get_file().begins_with(c))
+
+
+static func _di(v: String) -> StringName:
 	for c: String in FUORI:
 		if v.begins_with(c):
 			return MAI
@@ -25,8 +47,6 @@ static func di(via: String) -> StringName:
 	match p[0]:
 		"mezzi":
 			# schede e licenze restano in partenza: menu e nucleo leggono quelle di tutti
-			if p[1] == "citta" and p.size() > 3:      # le case di una città stanno con la sua mappa
-				return StringName("mappa-" + p[2])
 			if p.size() > 3 and not p[3].ends_with(".json") and p[1] != "ordigni":
 				return _mezzo(p[1], StringName(p[2]))
 		"effetti":

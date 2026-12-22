@@ -1,0 +1,402 @@
+{
+ "_come_si_legge": "Testi e voci di op4-m3. Chiave delle battute op4-m3.radio.<nome>; «voce» dice chi parla. Nella prima parte parlano alla radio i capi delle sezioni; nella seconda parlano quasi solo il pilota e il suo mitragliere, da vicino. L'ufficiale di segnalazione non parla: usava due palette, e qui le legge il mitragliere, che per l'appontaggio si girava in avanti. Nessuna frase più lunga di sedici parole.",
+ "missione": "op4-m3",
+ "voci": {
+  "io": {
+   "chi": "Chi pilota: un aviatore della Hornet, al secondo mese di guerra",
+   "tono": "uomo di ventisei anni, stanco, che non lo dice; le frasi si accorciano man mano che la lancetta scende",
+   "canale": "nessuna radio: voce vicina, il motore dietro; nell'ultima parte il motore più piano e il vento"
+  },
+  "coda": {
+   "nome": {
+    "en": "GUNNER",
+    "it": "MITRAGLIERE",
+    "es": "ARTILLERO",
+    "fr": "MITRAILLEUR",
+    "de": "BORDSCHÜTZE",
+    "ja": "銃手",
+    "pt": "ARTILHEIRO"
+   },
+   "chi": "Il mitragliere, seduto dietro: in picchiata guarda il cielo, al ritorno guarda la sua nave",
+   "tono": "ragazzo di vent'anni, pratico; grida solo per gli Zero. Davanti alla Hornet la voce gli cala; quando legge le palette è calmo e preciso, come se lo facesse da sempre",
+   "canale": "interfono: voce vicina, un filo stretta, vento forte nella prima parte e poco nella seconda"
+  },
+  "primo": {
+   "nome": {
+    "en": "LEAD",
+    "it": "CAPOFILA",
+    "es": "LÍDER",
+    "fr": "LEADER",
+    "de": "FÜHRER",
+    "ja": "隊長",
+    "pt": "LÍDER"
+   },
+   "chi": "Il comandante che guida i quindici bombardieri",
+   "tono": "uomo di trentaquattro anni, sicuro, quasi allegro; quando lo colpiscono non cambia tono, passa solo le consegne",
+   "canale": "radio di bordo del 1942, stretta e disturbata; durante «colpito» il motore tossisce"
+  },
+  "due": {
+   "nome": {
+    "en": "TWO",
+    "it": "DUE",
+    "es": "DOS",
+    "fr": "DEUX",
+    "de": "ZWO",
+    "ja": "二番機",
+    "pt": "DOIS"
+   },
+   "chi": "Il capo della seconda sezione, che resta a guidare tutti",
+   "tono": "uomo di trent'anni, asciutto; ogni frase è un ordine e basta. Nel dopo missione, se è andata male, spiega senza rimproverare",
+   "canale": "radio di bordo del 1942; nel dopo missione nessun filtro, una sala bassa, tante voci lontane"
+  },
+  "nave": {
+   "nome": {
+    "en": "ENTERPRISE",
+    "it": "ENTERPRISE",
+    "es": "ENTERPRISE",
+    "fr": "ENTERPRISE",
+    "de": "ENTERPRISE",
+    "ja": "エンタープライズ",
+    "pt": "ENTERPRISE"
+   },
+   "chi": "La sala operativa della Enterprise",
+   "tono": "uomo di trent'anni che grida un ordine a tutte le navi, senza rabbia, in fretta",
+   "canale": "radio di bordo del 1942, voci e telefoni dietro"
+  },
+  "capo": {
+   "chi": "L'ufficiale che dà le istruzioni nella sala piloti della Hornet",
+   "tono": "uomo di quarant'anni, veloce; ha dieci minuti e quindici equipaggi da far partire",
+   "canale": "nessun filtro: stanza di metallo, ventilatori, passi che corrono di sopra"
+  }
+ },
+ "testi": {
+  "op4-m3.titolo": {
+   "en": "SANTA CRUZ STRIKE",
+   "it": "Santa Cruz: colpire il ponte"
+  },
+  "op4-m3.luogo": {
+   "en": "North of the Santa Cruz Islands, October 26, 1942. 0927 hours",
+   "it": "A nord delle isole Santa Cruz, 26 ottobre 1942. Ore 9:27"
+  },
+  "op4-m3.scritta.ritorno": {
+   "en": "Three hours later, the way home",
+   "it": "Tre ore dopo, la strada di casa"
+  },
+  "op4-m3.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "They've found the Japanese carriers, two hundred miles northwest.",
+     "it": "Hanno trovato le portaerei giapponesi, duecento miglia a nord-ovest."
+    },
+    {
+     "en": "Dive one after another. One bomb each, so carry it all the way down.",
+     "it": "Picchiate uno dietro l'altro. Una bomba a testa: portatela fino in fondo."
+    },
+    {
+     "en": "Save fuel for the way back, and get your gunner home.",
+     "it": "Tenete benzina per il ritorno, e riportate a casa il mitragliere."
+    },
+    {
+     "en": "One more thing. If we found them, they've found us.",
+     "it": "Un'ultima cosa: se noi abbiamo trovato loro, loro hanno trovato noi."
+    }
+   ]
+  },
+  "op4-m3.debriefing.vittoria": {
+   "voce": "coda",
+   "frasi": [
+    {
+     "en": "They chained us down between two other planes. You couldn't open a door up there.",
+     "it": "Ci hanno legati fra altri due aerei. Lassù non passava più nessuno."
+    },
+    {
+     "en": "A sailor gave me coffee and asked what ship I was from.",
+     "it": "Un marinaio mi ha dato un caffè e mi ha chiesto di che nave ero."
+    },
+    {
+     "en": "I said the Hornet. He filled the cup again.",
+     "it": "Ho detto: la Hornet. Mi ha riempito di nuovo la tazza."
+    }
+   ]
+  },
+  "op4-m3.debriefing.sconfitta": {
+   "voce": "due",
+   "frasi": [
+    {
+     "en": "The bomb is half the job. The other half is as long as a football field.",
+     "it": "La bomba è metà del lavoro. L'altra metà è lunga come un campo da calcio."
+    },
+    {
+     "en": "Get in line a long way out. Low and slow before you're close, not after.",
+     "it": "Mettiti in fila da lontano. Basso e piano prima di arrivare, non dopo."
+    },
+    {
+     "en": "And if the paddles say no, go around. Better late than over the side.",
+     "it": "E se le palette dicono no, rifai il giro. Meglio tardi che fuori bordo."
+    }
+   ]
+  },
+  "op4-m3.obiettivo.casa": {
+   "en": "Bomb the carrier, then bring your gunner home",
+   "it": "Colpisci la portaerei, poi riporta a casa il mitragliere"
+  },
+  "op4-m3.obiettivo.altra": {
+   "en": "Land on the Enterprise before the fuel runs out",
+   "it": "Apponta sulla Enterprise prima che finisca la benzina"
+  },
+  "op4-m3.stella.1": {
+   "en": "Aboard, both of you",
+   "it": "A bordo, tutti e due"
+  },
+  "op4-m3.stella.2": {
+   "en": "Your bomb on her deck",
+   "it": "La tua bomba sul suo ponte"
+  },
+  "op4-m3.stella.3": {
+   "en": "A wire on the first touch",
+   "it": "Il cavo al primo tocco"
+  },
+  "op4-m3.radio.due_navi": {
+   "voce": "primo",
+   "en": "Two carriers. The small one's burning already. We want the big one.",
+   "it": "Due portaerei. La piccola brucia già. Noi vogliamo la grande."
+  },
+  "op4-m3.radio.colpito": {
+   "voce": "primo",
+   "en": "I'm hit. Losing oil. Two, they're yours. Take them down.",
+   "it": "Mi hanno preso. Perdo olio. Due, sono tuoi. Portali giù."
+  },
+  "op4-m3.radio.sotto_di_noi": {
+   "voce": "due",
+   "en": "This is Two. I've got them. She's right under us.",
+   "it": "Qui Due. Li porto io. È proprio sotto di noi."
+  },
+  "op4-m3.radio.giu": {
+   "voce": "due",
+   "en": "Brakes open. Going down. Follow me.",
+   "it": "Freni aperti. Giù. Venitemi dietro."
+  },
+  "op4-m3.radio.con_noi": {
+   "voce": "coda",
+   "en": "The Zeros are diving with us! They're coming down with us!",
+   "it": "Gli Zero picchiano con noi! Vengono giù con noi!"
+  },
+  "op4-m3.radio.aspetta": {
+   "voce": "io",
+   "en": "Not yet. Not yet.",
+   "it": "Non ancora. Non ancora."
+  },
+  "op4-m3.radio.ora": {
+   "voce": "coda",
+   "en": "Low enough! Drop it!",
+   "it": "Basta così! Sgancia!"
+  },
+  "op4-m3.radio.tira": {
+   "voce": "coda",
+   "en": "Pull up! Pull up!",
+   "it": "Tira su! Tira su!"
+  },
+  "op4-m3.radio.preso": {
+   "voce": "coda",
+   "en": "That's ours! Right through her deck!",
+   "it": "È la nostra! Dritta nel ponte!"
+  },
+  "op4-m3.radio.fuori": {
+   "voce": "coda",
+   "en": "Ours went in the water. The others got her.",
+   "it": "La nostra è finita in acqua. L'hanno presa gli altri."
+  },
+  "op4-m3.radio.bassi": {
+   "voce": "due",
+   "en": "Down on the water. Close up. We're going home.",
+   "it": "Bassi sull'acqua. Stretti. Si torna a casa."
+  },
+  "op4-m3.radio.in_coda": {
+   "voce": "coda",
+   "en": "One on our tail! I've got him. Just fly.",
+   "it": "Uno in coda! Ci penso io. Tu vola."
+  },
+  "op4-m3.radio.dai": {
+   "voce": "coda",
+   "en": "They're all going down! What are we waiting for?",
+   "it": "Scendono tutti! Che cosa aspettiamo?"
+  },
+  "op4-m3.radio.non_sceso": {
+   "voce": "coda",
+   "en": "They've all gone down. It's just us up here.",
+   "it": "Sono scesi tutti. Quassù siamo rimasti noi."
+  },
+  "op4-m3.radio.fumo": {
+   "voce": "coda",
+   "en": "Smoke ahead. That's got to be the Hornet.",
+   "it": "Fumo davanti. Dev'essere la Hornet."
+  },
+  "op4-m3.radio.benzina": {
+   "voce": "io",
+   "en": "Good. I've got fuel for one landing. Two, if we're lucky.",
+   "it": "Bene. Ho benzina per un appontaggio. Due, se va bene."
+  },
+  "op4-m3.radio.ferma": {
+   "voce": "coda",
+   "en": "She isn't moving. Why isn't she moving?",
+   "it": "Non si muove. Perché non si muove?"
+  },
+  "op4-m3.radio.nessuno": {
+   "voce": "io",
+   "en": "There's nobody back there to bring us in.",
+   "it": "A poppa non c'è nessuno che ci faccia scendere."
+  },
+  "op4-m3.radio.lampeggia": {
+   "voce": "coda",
+   "en": "The cruiser's blinking at us. Go... to... Enterprise.",
+   "it": "L'incrociatore lampeggia. Andate... sulla... Enterprise."
+  },
+  "op4-m3.radio.lettere": {
+   "voce": "coda",
+   "en": "All my letters are on that ship.",
+   "it": "Le mie lettere sono tutte su quella nave."
+  },
+  "op4-m3.radio.eccola": {
+   "voce": "io",
+   "en": "There. Dead ahead. She's still moving.",
+   "it": "Eccola. Dritta davanti. Lei si muove ancora."
+  },
+  "op4-m3.radio.sparano": {
+   "voce": "coda",
+   "en": "They're shooting at us! It's us! It's us!",
+   "it": "Ci sparano addosso! Siamo noi! Siamo noi!"
+  },
+  "op4-m3.radio.cessate": {
+   "voce": "nave",
+   "en": "All ships, cease fire! Cease fire! Those are ours!",
+   "it": "A tutte le navi, cessate il fuoco! Sono dei nostri!"
+  },
+  "op4-m3.radio.ruote": {
+   "voce": "coda",
+   "en": "Her deck's full up front. Wheels down, and catch the first wire.",
+   "it": "Il ponte è pieno a prua. Ruote giù, e prendi il primo cavo."
+  },
+  "op4-m3.radio.senza_ruote": {
+   "voce": "coda",
+   "en": "The wheels! You forgot the wheels!",
+   "it": "Le ruote! Hai scordato le ruote!"
+  },
+  "op4-m3.radio.palette": {
+   "voce": "coda",
+   "en": "I see the paddles. I'll read them. You fly.",
+   "it": "Vedo le palette. Io le leggo, tu vola."
+  },
+  "op4-m3.radio.alto": {
+   "voce": "coda",
+   "en": "Paddles up. We're high.",
+   "it": "Palette in alto. Siamo alti."
+  },
+  "op4-m3.radio.basso": {
+   "voce": "coda",
+   "en": "Paddles down! We're too low!",
+   "it": "Palette in basso! Siamo troppo bassi!"
+  },
+  "op4-m3.radio.destra": {
+   "voce": "coda",
+   "en": "Come left. A little left.",
+   "it": "Vieni a sinistra. Poco."
+  },
+  "op4-m3.radio.sinistra": {
+   "voce": "coda",
+   "en": "Come right. A little right.",
+   "it": "Vieni a destra. Poco."
+  },
+  "op4-m3.radio.veloce": {
+   "voce": "coda",
+   "en": "Too fast. He wants us slower.",
+   "it": "Troppo veloci. Ci vuole più lenti."
+  },
+  "op4-m3.radio.lento": {
+   "voce": "coda",
+   "en": "Too slow! Power!",
+   "it": "Troppo lenti! Motore!"
+  },
+  "op4-m3.radio.buono": {
+   "voce": "coda",
+   "en": "Arms straight out. He likes it. Stay there.",
+   "it": "Braccia aperte. Gli va bene. Resta così."
+  },
+  "op4-m3.radio.buono_2": {
+   "voce": "coda",
+   "en": "Still good. Hold her just like that.",
+   "it": "Ancora bene. Tienilo proprio così."
+  },
+  "op4-m3.radio.buono_3": {
+   "voce": "coda",
+   "en": "Almost there. I can see his face.",
+   "it": "Ci siamo quasi. Gli vedo la faccia."
+  },
+  "op4-m3.radio.mancato": {
+   "voce": "coda",
+   "en": "No wire! Power! Power!",
+   "it": "Niente cavo! Motore! Motore!"
+  },
+  "op4-m3.radio.ancora": {
+   "voce": "io",
+   "en": "One more try. There's no fuel for a third.",
+   "it": "Ancora una volta. Per la terza non c'è benzina."
+  },
+  "op4-m3.radio.cavo": {
+   "voce": "coda",
+   "en": "The wire! It's got us!",
+   "it": "Il cavo! Ci ha presi!"
+  },
+  "op4-m3.radio.spingono": {
+   "voce": "coda",
+   "en": "They're pushing us forward already. There's another one right behind us.",
+   "it": "Ci spingono già avanti. Ce n'è un altro subito dietro."
+  },
+  "op4-m3.radio.di_la": {
+   "voce": "coda",
+   "en": "There's nothing for us here. The other one, further on.",
+   "it": "Qui non c'è posto per noi. L'altra, più avanti."
+  },
+  "op4-m3.radio.giro": {
+   "voce": "coda",
+   "en": "Go wide. We come in from behind again, nice and slow.",
+   "it": "Largo. Torniamo dietro la nave, piano piano."
+  },
+  "op4-m3.radio.tossisce": {
+   "voce": "io",
+   "en": "It's coughing. One more try, no more.",
+   "it": "Tossisce. Ancora un tentativo, non di più."
+  },
+  "op4-m3.radio.spia": {
+   "voce": "io",
+   "en": "The needle's on zero.",
+   "it": "La lancetta è sullo zero."
+  },
+  "op4-m3.radio.secco": {
+   "voce": "io",
+   "en": "That was the engine. Hold on. We're going in next to the destroyer.",
+   "it": "Era il motore. Tieniti. Scendiamo accanto al cacciatorpediniere."
+  },
+  "op4-m3.radio.torna": {
+   "voce": "coda",
+   "en": "Where are you going? It's the other way!",
+   "it": "Dove vai? È dall'altra parte!"
+  },
+  "op4-m3.fine.vittoria": {
+   "en": "Aboard. It isn't your ship, but you're aboard.",
+   "it": "A bordo. Non è la tua nave, ma sei a bordo."
+  },
+  "op4-m3.fine.sconfitta": {
+   "en": "Nobody came back to land",
+   "it": "Nessuno è tornato ad appontare"
+  },
+  "op4-m3.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op4-m3.storia": {
+   "en": "The Shokaku took at least three bombs and was out of the war for nine months. The Hornet was abandoned and sank that night. On the Enterprise, with two elevators jammed, the landing signal officer kept bringing planes down even after he was told to stop, until there was no room left. The others landed in the sea.",
+   "it": "La Shokaku prese almeno tre bombe e restò fuori dalla guerra nove mesi. La Hornet fu abbandonata e affondò nella notte. Sulla Enterprise, con due ascensori bloccati, l'ufficiale di segnalazione continuò a far scendere aerei anche dopo l'ordine di smettere, finché ci fu posto. Gli altri finirono in mare."
+  }
+ }
+}

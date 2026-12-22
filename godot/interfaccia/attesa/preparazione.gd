@@ -25,7 +25,9 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 ## ciò che resta in memoria per tutto il gioco: una pipeline vive finché vive il suo shader. Solo shader e materiali senza immagini:
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
+static var ultimi_tempi: Dictionary = {}  ## `tempi` dell'ultima preparazione finita: li legge la prova nel browser
 static var _sorvegliata: bool = false
+static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
 
 var passi: Array[Dictionary] = []        ## {chiave, gruppo, fai: Callable, fatto: Callable -> bool}
@@ -39,6 +41,7 @@ var _missione: Dictionary = {}
 var _partita: Partita
 var _viste: Dictionary[StringName, SubViewport] = {}
 var _hangar: HangarScena
+var _solo_menu: bool = false
 var _palco: PalcoBriefing
 var _effetti: Effetti
 var _mezzi: Dictionary[int, VistaMezzo] = {}
@@ -74,6 +77,14 @@ static func risorse(missione: Dictionary, p: Partita) -> PackedStringArray:
 	for via: String in vie:
 		if ResourceLoader.exists(via) and not r.has(via):
 			r.append(via)
+	return r
+
+
+## ciò che serve alla prima schermata e basta: caricare qui mare, cielo e isole allungava l'apertura e riempiva la memoria per niente
+static func del_menu() -> PackedStringArray:
+	var r: PackedStringArray = file_del_gioco(".gdshader", "res://interfaccia")
+	for id: StringName in CatalogoHangar.aerei():
+		r.append(CatalogoHangar.scheda(id).scena)
 	return r
 
 
@@ -138,6 +149,19 @@ static func mezzi_da_preparare(p: Partita) -> Array[Mezzo]:
 	return uno
 
 
+## le squadre che hanno un aereo con il posto del pilota
+static func squadre_con_pilota(missione: Dictionary, p: Partita) -> Array[int]:
+	var squadre: Array[int] = []
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
+	for m: Mezzo in mezzi_da_preparare(p):
+		var s: SchedaMezzo = _scheda_di(m) if m is Aereo else null
+		if s != null and s.punti.has(&"occhi") and not squadre.has(m.squadra):
+			squadre.append(m.squadra)
+	SchedaMezzo.ripieghi = prima
+	return squadre
+
+
 ## bombe e siluri con un modello che qualcuno porta: chi li tiene nella stiva li mostra solo allo sgancio, e lì non deve fermarsi niente
 static func ordigni_da_preparare(p: Partita) -> Array[StringName]:
 	var tipi: Array[StringName] = []
@@ -157,6 +181,7 @@ static func partita_di(missione: Dictionary) -> Partita:
 	dati["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not dati.has("difficolta"):
 		dati["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	FaseProva.metti(dati)
 	p.seme = 1
 	p.prepara(dati, 1)
 	return p
@@ -181,14 +206,28 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	_missione = Campagna.missione(id_missione) if volo else {}
 	_partita = partita_di(_missione)
 	passi.clear()
-	for via: String in (risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)):
+	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi a ogni apertura, aspettano la prima missione
+	var volti: Array[StringName] = []
+	if volo and (menu or not _volti_pronti):
+		volti = personaggi()
+	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
+	_solo_menu = menu and not volo
+	for chi: StringName in personaggi():
+		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
+		if volti.is_empty() and da_caricare.has(via):
+			da_caricare.remove_at(da_caricare.find(via))
+		elif not volti.is_empty() and not da_caricare.has(via):
+			da_caricare.append(via)
+	for via: String in da_caricare:
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
 	if menu:
 		_passi_hangar()
 	if volo:
 		_passi_volo(menu or not _armi_pronte)
-	for chi: StringName in (personaggi() if menu else [] as Array[StringName]):
-		_passo("volto:" + chi, &"hangar", func() -> void: _sul_palco(chi))
+	for chi: StringName in volti:
+		_passo("volto:" + chi, &"hangar" if menu else &"volo", func() -> void:
+			_sul_palco(chi)
+			_volti_pronti = true)
 
 
 ## esegue i passi, uno alla volta: il passo conta come fatto solo dopo che il suo fotogramma è stato disegnato.
@@ -223,6 +262,10 @@ func esegui(limite: float = 0.0) -> void:
 		fatto += peso
 		frazione = fatto / totale
 		avanzata.emit(frazione, p["gruppo"])
+	if _solo_menu and _hangar != null:   # il menu viene subito dopo: riceve questo hangar, non ne costruisce un altro uguale
+		_hangar.get_parent().remove_child(_hangar)
+		HangarScena.pronto = _hangar
+		_hangar = null
 	for v: SubViewport in _viste.values():
 		v.queue_free()
 	_viste.clear()
@@ -232,9 +275,23 @@ func esegui(limite: float = 0.0) -> void:
 	Mondo.mare_aperto()
 	Mondo.imposta(mondo[0], mondo[1], mondo[2], mondo[3])
 	await get_tree().process_frame
+	ultimi_tempi = tempi
+	if OS.has_feature("web"):   # nel registro della pagina: le prove su Safari vero leggono da qui dove se ne va l'attesa
+		print("ATTESA ", riassunto(tempi))
 	frazione = 1.0
 	avanzata.emit(1.0, &"fine")
 	finita.emit()
+
+
+## quanto è durata un'attesa e i passi che sono costati di più, in una riga
+static func riassunto(t: Dictionary, quanti: int = 24) -> String:
+	var chiavi: Array = t.keys()
+	chiavi.sort_custom(func(a: Variant, b: Variant) -> bool: return float(t[a]) > float(t[b]))
+	var totale: float = 0.0
+	for k: Variant in chiavi:
+		totale += float(t[k])
+	return "%d ms in %d passi: %s" % [roundi(totale), chiavi.size(),
+		", ".join(chiavi.slice(0, quanti).map(func(k: Variant) -> String: return "%s %d" % [k, roundi(float(t[k]))]))]
 
 
 ## Ciò che si tiene vivo va lasciato quando il gioco si chiude, prima del motore grafico: se restano materiali e shader
@@ -242,7 +299,13 @@ func esegui(limite: float = 0.0) -> void:
 static func _lascia_all_uscita(albero: SceneTree) -> void:
 	if not _sorvegliata:
 		_sorvegliata = true
-		albero.root.tree_exiting.connect(func() -> void: tenute.clear(), CONNECT_ONE_SHOT)
+		albero.root.tree_exiting.connect(_lascia, CONNECT_ONE_SHOT)
+
+
+static func _lascia() -> void:
+	tenute.clear()
+	if is_instance_valid(HangarScena.pronto):
+		HangarScena.pronto.free()
 
 
 func _passo(chiave: String, gruppo: StringName, fai: Callable, fatto: Callable = Callable()) -> void:
@@ -333,6 +396,8 @@ func _passi_volo(armi: bool) -> void:
 			_passo("volo:" + nome, &"volo", _monta.bind(nome))
 	for m: Mezzo in mezzi_da_preparare(_partita):
 		_passo("mezzo:%s|%s" % [m.tipo, m.livrea], &"volo", _mezzo.bind(m))
+	for squadra: int in squadre_con_pilota(_missione, _partita):
+		_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
 	for tipo: StringName in ordigni_da_preparare(_partita):
 		_passo("ordigno:" + tipo, &"volo", func() -> void:
 			var n: Node3D = VistaOrdigno.modello(tipo, _profilo)
@@ -346,8 +411,9 @@ func _passi_volo(armi: bool) -> void:
 		_passo("colpetti", &"armi", func() -> void:
 			for tipo: StringName in RicetteScoppi.COLPETTI:
 				_effetti.lancia(tipo, _davanti(0.0, 60.0), Vector3.UP, 1.0))
-		_passo("scie", &"armi", _scie)
 		_passo("fumo", &"armi", _fumo_e_traccianti)
+		for cosa: StringName in Effetti.DA_MOSTRARE:
+			_passo("effetto:" + cosa, &"armi", func() -> void: _effetti.mostra(cosa, _davanti(0.0, 60.0)))
 	# il cattivo tempo: pioggia, tende e nuvole grosse si vedono solo con lui
 	_passo("volo:pioggia", &"volo", func() -> void:
 		Mondo.imposta(Mondo.ora, 3.0, Mondo.foschia, Mondo.azimut)
@@ -386,16 +452,16 @@ func _mezzo(m: Mezzo) -> void:
 	_mezzi[m.id] = v
 
 
+## il pilota da vicino ha le ossa e un materiale suo: gli aerei qui sopra sono troppo lontani per mostrarlo. Uno accanto e uno oltre lo stacco
+func _pilota(squadra: int) -> void:
+	for lontano: float in [4.0, PilotaInCabina.VICINO_FINO_A + 10.0]:
+		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
+		_vista(&"volo").add_child(p)
+		p.siedi(_davanti(0.0, lontano))
+
+
 func _scoppio(tipo: StringName) -> void:
 	_effetti.lancia(tipo, _davanti(0.0, 90.0), Vector3.UP, 0.5)
-
-
-func _scie() -> void:
-	var i: int = 0
-	for stile: Dictionary in Nastri.STILI:
-		for k: int in 4:
-			_effetti.nastri.punto(900 + i, stile["nome"], _davanti(k * 6.0 - 9.0, 70.0, i))
-		i += 1
 
 
 func _fumo_e_traccianti() -> void:

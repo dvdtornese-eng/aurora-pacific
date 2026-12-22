@@ -9,7 +9,7 @@ import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url));
@@ -23,7 +23,7 @@ const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  N
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
-const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(20e6), 'pacchetti/f4f.pck': crypto.randomBytes(8e6) };
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(18e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
 for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
 fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
 fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
@@ -37,12 +37,22 @@ class Engine {
 	async preloadFile(dati, via) { this.via = via; this.g = await this.conta(dati); }
 	async start(c) {
 		window.__argomenti = c.args;
+		if (window.__trattieni) { window.auroraPagina.preparo(0.5); await window.__trattieni; }
 		window.__arrivati = { 'index.wasm': this.m, [this.via]: this.g };
 		new AudioContext();
+		this.c.onPrint('SCENA menu');
 	}
 	copiaVera(path, buffer) { FS.writeFile(path,new Uint8Array(buffer)); }
 }`);
 execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO, '--versione', 'prova'], { stdio: 'inherit' });
+// un pacchetto troppo pesante, o di un tipo a cui nessuno ha messo un tetto, non si pubblica
+for (const [nome, byte] of [['navi-pesante', 9.2e6], ['mistero', 1000]]) {
+	const f = path.join(ESPORTATO, 'pacchetti', nome + '.pck');
+	fs.writeFileSync(f, crypto.randomBytes(byte));
+	const r = spawnSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO + '-pesante'], { encoding: 'utf8' });
+	prova(`il peso si controlla: «${nome}» ferma la pubblicazione`, r.status === 1 && r.stderr.includes('PESO: FAIL') && r.stderr.includes(nome));
+	fs.rmSync(f); fs.rmSync(SITO + '-pesante', { recursive: true, force: true });
+}
 
 // ---------------------------------------------------------------- il sito finto: le regole di sicurezza di gate.php per le app Godot
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
@@ -54,7 +64,7 @@ const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
-  if (spariti && via.includes('/pezzi/f4f')) { rs.writeHead(404); rs.end(); return; }
+  if (spariti && via.includes('/pezzi/aerei-f4f')) { rs.writeHead(404); rs.end(); return; }
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
   if (!via.startsWith('/gioco/') || !fs.existsSync(f)) { rs.writeHead(404); rs.end(); return; }
   if (via.includes('/pezzi/')) chiesti.push(path.basename(via));
@@ -94,23 +104,26 @@ try {
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
   prova('densità limitata a 2 su uno schermo da 3', await p.evaluate(() => window.devicePixelRatio) === 2);
   const m = await p.evaluate(() => window.auroraPagina.margini());
+  // 0x8E4F PROVOKING_VERTEX, 0x8E4D il primo; -1 = questo browser non ha l'estensione
+  const primo = await p.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'); return !g ? 'niente webgl2' : (g.getExtension('WEBGL_provoking_vertex') ? g.getParameter(0x8E4F) : -1); });
+  prova('gli shader «flat» leggono il primo vertice, come le schede Apple', primo === 0x8E4D || primo === -1 || primo === 'niente webgl2', String(primo));
   prova('margini della tacca leggibili', ['sinistra', 'alto', 'destra', 'basso'].every((k) => typeof m[k] === 'number'), JSON.stringify(m));
   prova('regole di sicurezza rispettate', !diario.some((d) => /Content Security Policy|Refused/i.test(d)), diario.filter((d) => /Content Security|Refused/i.test(d)).join(' | '));
 
   const elenco = JSON.parse(await p.evaluate(() => window.auroraPagina.pacchetti()));
-  prova('elenco dei pacchetti', elenco.f4f && elenco.f4f.disco === 8e6);
-  await p.evaluate(() => { window.auroraPagina.chiediPacchetto('f4f'); window.auroraPagina.chiediPacchetto('f4f'); });
-  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === 2, null, { timeout: 20000 });
-  const pacco = await p.evaluate(async () => { const b = window.__fs[window.auroraPagina.viaPacchetto('f4f')]; const h = await crypto.subtle.digest('SHA-256', b);
+  prova('elenco dei pacchetti', elenco['aerei-f4f'] && elenco['aerei-f4f'].disco === 7e6);
+  await p.evaluate(() => { window.auroraPagina.chiediPacchetto('aerei-f4f'); window.auroraPagina.chiediPacchetto('aerei-f4f'); });
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 20000 });
+  const pacco = await p.evaluate(async () => { const b = window.__fs[window.auroraPagina.viaPacchetto('aerei-f4f')]; const h = await crypto.subtle.digest('SHA-256', b);
     return b.byteLength + ':' + [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); });
-  prova('un pacchetto chiesto dal gioco arriva intero', pacco === sha(dati['pacchetti/f4f.pck']));
+  prova('un pacchetto chiesto dal gioco arriva intero', pacco === sha(dati['pacchetti/aerei-f4f.pck']));
   prova('un pacchetto che non esiste dà -1', await p.evaluate(() => { window.auroraPagina.chiediPacchetto('niente'); return window.auroraPagina.statoPacchetto('niente'); }) === -1);
 
-  prova('un pacchetto lasciato libera la memoria', await p.evaluate(() => { const a = window.auroraPagina; a.lasciaPacchetto('f4f'); return !(a.viaPacchetto('f4f') in window.__fs) && a.statoPacchetto('f4f') < 1; }));
+  prova('un pacchetto lasciato libera la memoria', await p.evaluate(() => { const a = window.auroraPagina; a.lasciaPacchetto('aerei-f4f'); return !(a.viaPacchetto('aerei-f4f') in window.__fs) && a.statoPacchetto('aerei-f4f') < 1; }));
   chiesti = [];
-  await p.evaluate(() => window.auroraPagina.chiediPacchetto('f4f'));
-  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === 2, null, { timeout: 20000 });
-  prova('e richiesto torna dal disco, intero', await p.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('f4f')].byteLength) === 8e6, `${chiesti.length} pezzi riscaricati`);
+  await p.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 20000 });
+  prova('e richiesto torna dal disco, intero', await p.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('aerei-f4f')].byteLength) === 7e6, `${chiesti.length} pezzi riscaricati`);
 
   guastaLinea = false;
   const tenuti = () => p.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).length);
@@ -123,20 +136,108 @@ try {
   prova('la seconda volta non si riscarica niente', chiesti.length === 0 && a['index.pck'] === sha(dati['index.pck']), `${scritti} pezzi tenuti, ${chiesti.length} richiesti di nuovo`);
 
   // esce una versione nuova mentre il gioco è aperto: i pezzi vecchi non ci sono più
-  await p.evaluate(async () => { for (const r of await (await caches.open('aurora-pacific-3d')).keys()) if (r.url.includes('f4f')) await (await caches.open('aurora-pacific-3d')).delete(r); window.__vecchia = true; });
+  await p.evaluate(async () => { for (const r of await (await caches.open('aurora-pacific-3d')).keys()) if (r.url.includes('aerei-f4f')) await (await caches.open('aurora-pacific-3d')).delete(r); window.__vecchia = true; });
   spariti = true;
-  await p.evaluate(() => window.auroraPagina.chiediPacchetto('f4f'));
+  await p.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
   prova('versione nuova sul server: la pagina si riapre da sola', await p.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 15000 }).then(() => true, () => false));
-  await p.evaluate(() => { window.__vecchia = true; window.auroraPagina.chiediPacchetto('f4f'); });
-  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('f4f') === -1, null, { timeout: 10000 });
+  await p.evaluate(() => { window.__vecchia = true; window.auroraPagina.chiediPacchetto('aerei-f4f'); });
+  await p.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === -1, null, { timeout: 10000 });
   await p.waitForTimeout(2000);
   prova('ma non gira a vuoto se il pezzo manca davvero', await p.evaluate(() => window.__vecchia === true));
   spariti = false;
 
   // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire
   await p.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
-  prova('grafica persa: avviso e tasto', await p.isVisible('#riprova') && (await p.textContent('#nota')).length > 10);
+  prova('grafica persa: avviso, a che punto si era e tasto', await p.isVisible('#riprova') && /\nmenu · \d+ s · \d+ MB · prova$/.test(await p.textContent('#nota')), await p.textContent('#nota'));
+
+  // iOS chiude la pagina di colpo: la volta dopo ci si ferma a dirlo. Uscire o passare ad altro non conta
+  // Safari rifiuta di accendere l'audio quando l'uscita non parte: Godot non guarda la risposta, non deve diventare un errore della pagina
+  prova('audio che non parte: nessun errore, si riprova al tocco', await p.evaluate(async () => {
+    const vero = Object.getPrototypeOf(AudioContext.prototype), prima = vero.resume, rifiuti = [];
+    let volte = 0;
+    addEventListener('unhandledrejection', (e) => { rifiuti.push(String(e.reason)); });
+    vero.resume = () => { volte++; return Promise.reject(new DOMException('The object is in an invalid state.', 'InvalidStateError')); };
+    new AudioContext().resume();
+    Object.defineProperty(vero, 'state', { get: () => 'suspended', configurable: true });
+    dispatchEvent(new Event('touchend'));
+    await new Promise((f) => setTimeout(f, 200));
+    vero.resume = prima;
+    return volte > 1 && !rifiuti.length;
+  }));
+
+  await p.goto('about:blank');
+  const segnalibro = 'aurora-pacific-3d-diario', attesa = { fase: 'volo', secondi: 74, mega: 285, versione: 'prova' };
+  for (const [che, segno, scritto] of [['chiusa di colpo', { ...attesa, dietro: false }, true], ['chiusa mentre stava dietro', { ...attesa, dietro: true }, false]]) {
+    const x = await contesto.newPage();
+    await x.addInitScript(([k, v]) => { if (!sessionStorage.messo) { sessionStorage.messo = 1; localStorage.setItem(k, v); } }, [segnalibro, JSON.stringify(segno)]);
+    await x.goto(URL_GIOCO);
+    if (scritto) {
+      await x.waitForSelector('#attesa.guasto', { timeout: 15000 }).catch(() => {});
+      const nota = await x.textContent('#nota');
+      prova(`pagina ${che}: la volta dopo si ferma a dirlo`, nota.endsWith('volo · 74 s · 285 MB · prova') && !(await x.evaluate(() => window.__arrivati)), nota);
+      await x.click('#riprova');
+    }
+    prova(`pagina ${che}: ${scritto ? 'e con un tocco riparte' : 'riparte senza dire niente'}`, await x.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+    prova('  intanto si segna dov’è', JSON.parse(await x.evaluate((k) => localStorage.getItem(k), segnalibro)).fase === 'menu');
+    await x.goto(URL_GIOCO.replace('gioco/', ''));
+    prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
+    await x.close();
+  }
+  // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
+  const portale = await contesto.newPage();
+  await portale.goto(URL_GIOCO.replace('gioco/', ''));
+  await portale.evaluate((u) => { document.body.innerHTML = `<iframe src="${u}" width="800" height="380"></iframe>`; }, URL_GIOCO);
+  const riquadro = await (await portale.waitForSelector('iframe')).contentFrame();
+  await riquadro.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('icona della schermata Home fuori dall’accesso', (await riquadro.getAttribute('link[rel=apple-touch-icon]', 'href')) === '/icona-aurora-pacific-3d.png');
+  await portale.evaluate(() => document.querySelector('iframe').remove());
+  prova('cambiare pagina nel Portale non sembra una caduta', await portale.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
+  await portale.evaluate((u) => { document.body.innerHTML = `<iframe src="${u}" width="800" height="380"></iframe>`; }, URL_GIOCO);
+  const dinuovo = await (await portale.waitForSelector('iframe')).contentFrame();
+  await dinuovo.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  await Promise.all([portale.waitForURL(/\/dashboard#\/app$/, { timeout: 10000 }).catch(() => {}), dinuovo.evaluate(() => window.auroraPagina.esci()).catch(() => {})]);
+  prova('uscire dal riquadro del Portale porta via la pagina intera', portale.url().endsWith('/dashboard#/app'), portale.url());
+  await portale.close();
   await contesto.close();
+
+  // il video di presentazione: si vede mentre il gioco si scarica e si prepara, quello giusto per come si tiene il telefono, muto
+  const cinema = await nuovo({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await cinema.addInitScript(() => { window.__trattieni = new Promise((f) => { window.__lascia = f; }); });
+  const c = await cinema.newPage();
+  const regole = [];
+  c.on('console', (m) => { if (/Content Security Policy|Refused/i.test(m.text())) regole.push(m.text()); });
+  await c.goto(URL_GIOCO);
+  const film = () => c.evaluate(() => { const v = document.getElementById('presentazione'); return v && { video: v.src.split('/').pop().split('-')[0], foto: v.style.backgroundImage, muto: v.muted, dentro: v.playsInline, sotto: document.getElementById('attesa').className }; });
+  const visto = await film();
+  prova('in piedi: video verticale, muto, dentro la pagina, con la sua foto sotto', visto.video === 'verticale' && visto.muto && visto.dentro && /verticale-\w+\.webp/.test(visto.foto) && visto.sotto === 'video', JSON.stringify(visto));
+  await c.waitForFunction(() => window.__argomenti, null, { timeout: 20000 });
+  prova('il video resta finché il menu si prepara, e la barra lo racconta', / · 50%$/.test(await c.textContent('#nota')) && (await film()).sotto === 'video', await c.textContent('#nota'));
+  const barra = await c.evaluate(() => { const r = document.getElementById('pista').getBoundingClientRect(), n = document.getElementById('musica').getBoundingClientRect(); return { su: r.top / innerHeight, giu: n.bottom <= innerHeight }; });
+  prova('barra e autore della musica in fondo, dentro lo schermo', barra.su > 0.88 && barra.giu, JSON.stringify(barra));
+  if (process.env.FOTO) await c.screenshot({ path: path.join(process.env.FOTO, `presentazione-in-piedi-${MOTORE}.png`) });
+  await c.setViewportSize({ width: 844, height: 390 });
+  await c.waitForFunction(() => /orizzontale/.test(document.getElementById('presentazione').src), null, { timeout: 5000 }).catch(() => {});
+  prova('girato il telefono passa a quello largo', (await film()).video === 'orizzontale');
+  if (process.env.FOTO) await c.screenshot({ path: path.join(process.env.FOTO, `presentazione-di-lato-${MOTORE}.png`) });
+  await c.evaluate(() => window.__lascia());
+  prova('pronto il menu, il video se ne va e molla la memoria', await c.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('presentazione'), null, { timeout: 5000 }).then(() => true, () => false));
+  prova('il video rispetta le regole di sicurezza', !regole.length, regole[0]);
+
+  // mentre si guarda il menu ciò che servirà scende sul dispositivo, senza occupare memoria
+  const conta = () => c.evaluate(async () => (await (await caches.open('aurora-pacific-3d')).keys()).filter((r) => r.url.includes('aerei-f4f')).length);
+  const mancano = () => c.evaluate(() => window.auroraPagina.daScaricare('aerei-f4f')), prima = await mancano();
+  await c.evaluate(() => window.auroraPagina.anticipaPacchetti('aerei-f4f,niente'));
+  for (let i = 0; i < 60 && await conta() < 2; i++) await c.waitForTimeout(100);
+  await c.waitForTimeout(200);
+  prova('e il gioco sa che non c’è più niente da scaricare', prima >= 7e6 && await mancano() === 0, `${prima} byte, poi ${await mancano()}`);
+  prova('in anticipo scende sul dispositivo e non in memoria', await conta() === 2 && await c.evaluate(() => Object.keys(window.__fs).length) === 0);
+  chiesti = [];
+  await c.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
+  await c.waitForFunction(() => window.auroraPagina.statoPacchetto('aerei-f4f') === 2, null, { timeout: 20000 });
+  prova('chiesto davvero è già lì', chiesti.length === 0 && await c.evaluate(() => window.__fs[window.auroraPagina.viaPacchetto('aerei-f4f')].byteLength) === 7e6, `${chiesti.length} pezzi riscaricati`);
+  await c.goto(URL_GIOCO + '?scena=volo');
+  prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
+  await cinema.close();
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
   const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,
@@ -146,6 +247,8 @@ try {
   await t.goto(URL_GIOCO);
   await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
+  await t.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+  prova('e l’avviso dice su che dispositivo', (await t.textContent('#nota')).endsWith('iPad 18.5 · prova'), await t.textContent('#nota'));
   await ipad.close();
 
   const altro = await nuovo();

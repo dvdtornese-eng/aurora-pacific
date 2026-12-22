@@ -210,21 +210,13 @@ func prova_carico_senza_parole() -> void:
 
 func prova_freni_solo_sull_sbd() -> void:
 	var b: Banco = _banco("op3-m3")
-	var tasto: Pulsante = b.hud.pulsanti[&"freno"]
-	verifica(tasto.icona == &"freni" and tasto.testo == "" and not tasto.acceso, "SBD: freni chiusi, senza scritte")
-	b.dito(0, b.centro(tasto), true)
-	b.dito(0, b.centro(tasto), false)
-	b.passi()
-	verifica(tasto.acceso, "dopo un tocco si vedono aperti")
-	await fotogrammi(2)
+	verifica(not b.hud.pulsanti[&"freno"].visible, "col tocco niente tasto dei freni: li apre il volo da sé")
 	b.smonta()
 	var p: Missione = Missione.new()
 	p.aereo = &"tbf"
-	b = _banco("op3-m2", p)
-	tasto = b.hud.pulsanti[&"freno"]
-	verifica(tasto.icona == &"" and tasto.testo == "BRAKE" and not tasto.acceso, "sugli altri il freno di sempre")
+	b = _banco("op3-m2", p, "mac")
+	verifica(not b.hud.pulsanti[&"freno"].visible, "sugli altri aerei niente spia")
 	b.smonta()
-	# senza tocco resta come spia
 	b = _banco("op3-m3", null, "mac")
 	verifica(b.hud.pulsanti[&"freno"].visible and b.hud.pulsanti[&"sgancio"].visible and not b.hud.pulsanti[&"fuoco"].visible,
 			"sul Mac freni e carico si vedono, il resto dei tasti no")
@@ -474,31 +466,66 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 		o.aggiorna(b)       # senza eventi, come quando si riprende da metà
 		var q: Array = o.quadro(b, dati, false)
 		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
-		verifica(q.is_empty() or q[0] != "ZEROS" or id == &"op8-m1", "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo
+		verifica(q.is_empty() or q[0] != "ZEROS" or id in [&"op8-m1", &"op9-m1"], "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo; e sopra la Essex le file da rompere sono le loro
 		for d: Dictionary in dati["obiettivi"]:
 			if o.stati.get(d["id"], 1) == 0 and d["genere"] == "principale":
 				verifica(not q.is_empty() and q[0] != "ENEMY" or id in SI_ASPETTA, "%s: il riquadro non parla dell'obiettivo" % id)
 
 
-## la spia delle ruote segue le ruote vere, non il comando; il tasto degli ordini c'è solo se qualcuno ascolta
-func prova_ruote_e_ordini() -> void:
+## chi appontando guarda la nave vede la nave: gli aerei parcheggiati non hanno un segno loro. Prima del salto la casa non si segna: è troppo lontana
+func prova_segni_sul_ponte() -> void:
+	var dati: Dictionary = Campagna.missione(&"op4-m3")
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op4-m3"
+	b.prepara(dati, 1)
+	for i: int in 12:
+		b.passo(ComandiVolo.new())
+	var segni: Segni = Segni.new()
+	uguale([segni.segnabile(b.primo_di(&"ponte_a")), segni.segnabile(b.primo_di(&"due")), segni.segnabile(b.per_nave[&"enterprise"])], [false, true, true], "parcheggiato, in volo, la nave")
+	segni.free()
+	var o: Obiettivi = Obiettivi.new()
+	o.aggiorna(b)
+	uguale([o.quadro(b, dati, false)[0], o.quadro(b, dati, true)[0]], ["TARGET", "ENEMY"], "la portaerei da colpire; sganciata la bomba non la base, a 40 km")
+	b.storia.scattati["ritorno"] = b.secondi()
+	uguale([o.quadro(b, dati, true)[0], o.segnati(b, dati, true)], ["BASE", PackedInt32Array([b.per_nave[&"hornet"].id])], "di là dal salto si va a casa")
+	b.storia.scattati["lampeggia"] = b.secondi()
+	uguale(o.segnati(b, dati, true), PackedInt32Array([b.per_nave[&"enterprise"].id]), "casa brucia: si va sull'altra")
+
+
+## Davide, 22/12: «troppi pulsanti, visuali, carrello e tutto»: col dito due, tre quando c'è qualcosa da sganciare, e la pausa
+func prova_col_tocco_pochi_pulsanti() -> void:
+	for formato: String in Banco.FORMATI:
+		if Banco.FORMATI[formato][2] == 0:
+			continue
+		for caso: Array in [["op3-m1", [&"fuoco", &"pausa", &"turbo"]], ["op3-m3", [&"fuoco", &"pausa", &"sgancio", &"turbo"]]]:
+			var p: Missione = Missione.new()
+			var b: Banco = _banco(caso[0], p, formato)
+			p.gregari = 1
+			p.giocatore.pos.y = 60.0          # bassi e coi compagni in ascolto: è qui che comparivano tutti
+			p.giocatore.carico_rimasto = 3 if caso[0] == "op3-m3" else 0
+			b.passi(2)
+			var visti: Array = b.hud.pulsanti.keys().filter(func(nome: StringName) -> bool: return b.hud.pulsanti[nome].visible)
+			visti.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
+			uguale(visti, caso[1], "%s, %s" % [formato, caso[0]])
+			b.smonta()
+
+
+## a schermo ci sono solo comandi che fanno qualcosa: col volo arcade niente manetta, col realistico sì
+func prova_niente_comandi_finti() -> void:
 	var p: Missione = Missione.new()
 	var b: Banco = _banco("op3-m3", p)
-	b.comandi.carrello = true
-	var ruote: Pulsante = b.hud.pulsanti[&"carrello"]
-	for passo: Array in [[0.0, TemaUI.CREMA, "dentro"], [0.4, TemaUI.AMBRA, "in moto"], [1.0, TemaUI.VERDE, "fuori e bloccate"]]:
-		p.giocatore.carrello = passo[0]
-		b.hud.aggiorna(1.0 / 60.0)
-		verifica(ruote.visible and ruote.colore == passo[1], "ruote %s" % passo[2])
-	p.giocatore.secondi_carrello = 0.0
-	b.hud.aggiorna(1.0 / 60.0)
-	verifica(not ruote.visible, "ruote fisse: niente tasto")
-	p.gregari = 0
-	b.hud.aggiorna(1.0 / 60.0)
-	verifica(not b.hud.pulsanti[&"ordine"].visible, "nessuno ascolta: niente tasto degli ordini")
-	p.gregari = 1
-	b.hud.aggiorna(1.0 / 60.0)
-	verifica(b.hud.pulsanti[&"ordine"].visible, "un gruppo ascolta: il tasto c'è")
+	var io: Aereo = p.giocatore
+	io.pos.y = 100.0
+	io.giri = 0.64
+	for fisico: bool in [false, true]:
+		io.modello = VoloFisico.new() if fisico else VoloArcade.new()
+		b.inquadra()
+		b.passi()
+		uguale(b.hud.leva.visible, fisico, "manetta, volo %s" % ("realistico" if fisico else "arcade"))
+		verifica(b.hud.pulsanti[&"turbo"].visible and b.hud.pulsanti[&"fuoco"].visible, "gli altri restano")
+	io.modello = VoloArcade.new()
+	b.passi()
+	uguale(b.hud.motore.valore, 64, "il quadrante dice quanto spinge il motore")
 	b.smonta()
 
 
@@ -506,6 +533,8 @@ func prova_ruote_e_ordini() -> void:
 func _leva_sulla_carta(b: Banco, mancino: bool, da_y: float) -> int:
 	var schermo: Vector2 = Vector2(b.finestra.size)
 	var carta: Rect2 = Rect2(b.hud.carta.position / b.hud.k, b.hud.carta.size / b.hud.k)
+	for q: Control in b.strumento():
+		carta = carta.merge(Rect2(q.position / b.hud.k, q.size / b.hud.k))
 	var coperti: int = 0
 	var x: float = schermo.x * 0.4 if mancino else 0.0
 	var fino: float = schermo.x if mancino else schermo.x * 0.6

@@ -54,6 +54,24 @@ func prova_lontano_non_e_metallo() -> void:
 	verifica(viste > 0, "nessuna copia da lontano guardata")
 
 
+## con un motore piantato gira solo l'elica dell'altro, e quella ferma mostra le pale
+func prova_elica_di_un_motore_fermo() -> void:
+	var v: VistaAereo = VistaAereo.new()
+	var destra: Node3D = Node3D.new()
+	var sinistra: Node3D = Node3D.new()
+	destra.position.x = 3.25
+	sinistra.position.x = -3.25
+	v._eliche.assign([destra, sinistra])
+	for i: int in 60:
+		v._gira_eliche(120.0, 0.1, 1)
+	uguale(v._giri_di(destra, 120.0, 1), 0.0, "quella del motore fermo si ferma")
+	uguale(v._giri_di(sinistra, 120.0, 1), 120.0, "l'altra gira come prima")
+	uguale(v._giri_di(destra, 120.0, 0), 120.0, "a motori sani girano tutte e due")
+	destra.free()
+	sinistra.free()
+	v.free()
+
+
 ## le due eliche del P-38 girano in versi contrari, quelle del B-25 nello stesso
 func prova_verso_delle_eliche() -> void:
 	for prova: Array in [[&"p38", 1, -1], [&"b25", 1, 1], [&"f6f", 1, 1]]:

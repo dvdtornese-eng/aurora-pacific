@@ -1,0 +1,25 @@
+extends "res://prove/nucleo/base_giocate.gd"
+## Operazione 5, la Nuova Guinea: ogni missione si vince giocando e non si vince a mani ferme.
+
+
+## op5-m1: giù sui bombardieri, via dritti quando gli Zero sono alle spalle, e di nuovo in quota
+func prova_op5_m1_fulmini_sopra_buna() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-m1", 0.5, 3)
+	for id: StringName in [&"scappato", &"in_alto", &"tornano", &"addosso", &"salvo"]:
+		verifica(b.storia.scattati.has(id), "op5-m1: chi la vince passa da «%s»" % id)
+	uguale(_gioca(&"op5-m1", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-m1: i compagni non la vincono da soli")
+
+
+## chi entra «accanto» al giocatore comincia alle sue spalle dovunque lui sia arrivato, e non dove lui era partito
+func prova_op5_m1_gli_zero_arrivano_alle_spalle() -> void:
+	for dove: Vector3 in [Vector3(4000.0, 2600.0, -9000.0), Vector3(-6000.0, 900.0, -3000.0)]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op5-m1"), 1)
+		b.giocatore.metti(dove, Vector3(1.0, -0.3, 0.0), 150.0)
+		b.entra(&"alti", {"a": "giocatore", "scarto": [-1300.0, 250.0, 500.0]})
+		var z: Array[Aereo] = b.in_scena(&"alti")
+		uguale(z.size(), 3, "op5-m1: entrano tutti")
+		vicino((z[0].pos - dove - Vector3(-1300.0, 500.0, 250.0)).length(), 0.0, 1.0, "op5-m1: il capo è 1300 metri dietro, a destra e più in alto")
+		for a: Aereo in z:
+			verifica((a.pos - z[0].pos).length() < 250.0, "op5-m1: i compagni gli stanno vicino")
+			verifica(a.vel.x > 100.0, "op5-m1: volano dalla stessa parte del giocatore")

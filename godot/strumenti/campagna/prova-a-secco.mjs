@@ -15,6 +15,7 @@ const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell
 const COLPO_D_ALA = 0.75;               // secondi fra un colpo d'ala e l'altro
 const VIRA = 2.2;                        // gradi al secondo: quanto vira una nave a cui la missione dà una rotta nuova, come il Fubuki nel motore vero
 const FRENA = 0.2 / 0.5144, PRENDE = 0.12 / 0.5144;   // nodi al secondo: come nucleo/missione/navigazione.gd
+const RESTA_INDIETRO = 0.55;             // chi insegue un giocatore che corre dritto in picchiata («semina» in un passo): scelta di gioco
 const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
 const SPARISCE = 110;                  // secondi: una nave che affonda è ancora lì, ferma, finché l'acqua non la copre (nucleo/missione/navigazione.gd)
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
@@ -26,6 +27,7 @@ export const giocatoriDi = id => Object.keys(COPIONI[id].giocatori);
 
 const lista = v => Array.isArray(v) ? v : [v];
 const CORSA_SUL_PONTE = 13;             // s: un B-25 carico dal posto 0, misurato nel motore (prova_doolittle_la_prua)
+const FINALE = { lontano_m: 1900, quota: 150, tocco: 24, velocita: 45, frena_s: 2 };   // l'appontaggio finto: da dove si allinea, a che quota arriva sui cavi, m/s, secondi per fermarsi
 const piano = (a, b) => Math.hypot(a[0] - b[0], a.at(-1) - b.at(-1));
 const bussola = (a, b) => (Math.atan2(b[0] - a[0], a.at(-1) - b.at(-1)) * 180 / Math.PI + 360) % 360;
 const versoDi = r => [Math.sin(r * Math.PI / 180), -Math.cos(r * Math.PI / 180)];
@@ -39,7 +41,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
   const bersagli = new Map((m.bersagli ?? []).map(b => [b.id, { ...b, colpi: b.gia_in_fiamme ? b.bombe_per_cadere : 0, raffiche: 0 }]));
   const visti = new Map();                   // quanto il giocatore ha guardato ogni cosa, in secondi
   let t = 0, esito, fine, fase = '', ripresa;
-  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false, ali: [], a_terra: undefined };
+  const io = { id: 'giocatore', p: m.giocatore.pos, rotta: m.giocatore.rotta, v: m.giocatore.velocita, vivo: true, salute: 1, passo: 0, da_passo: 0, prossimo: undefined, carrello: false, ali: [], a_terra: undefined, a_bordo: undefined, sentiero: undefined, semina: [], alle_spalle: undefined };
   const nota = x => storia.push({ t: +t.toFixed(1), ...x });
   const evento = (tipo, chi_, da, nome) => eventi.push({ tipo, chi: chi_, da, nome });
 
@@ -77,9 +79,9 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     punta: (g, l) => { const q = luogo(l); return vivo(g) && q ? (bussola(chiE(g).p, q) - chiE(g).rotta + 540) % 360 - 180 : NaN; },
     nascosto: (g, secondi) => (C.nuvola ?? []).some(n => n.chi === g && (!n.solo || n.solo(G)) && vera(n.se, s) && t - (n.da ??= t) >= secondi),
     carrello: g => { if (g !== 'giocatore') throw new Error('carrello: a secco si sa solo del giocatore'); return io.vivo && io.carrello; },
-    // a secco un atterraggio riesce sempre e chi arriva è sempre sul sentiero: se si sa atterrare lo dice il motore
-    a_terra: (g, dove) => { if (g !== 'giocatore') throw new Error('a_terra: a secco si sa solo del giocatore'); return io.vivo && io.a_terra === dove; },
-    sentiero: () => false,
+    // il passo «atterra» riesce sempre e non dice niente del sentiero; con «apponta» gli errori e i cavi mancati li dichiara il copione
+    a_terra: (g, dove) => { if (g !== 'giocatore') throw new Error('a_terra: a secco si sa solo del giocatore'); return io.vivo && (io.a_terra === dove || (io.a_bordo?.nave === dove && t - io.a_bordo.da >= FINALE.frena_s)); },
+    sentiero: c => { if (c.chi !== 'giocatore') throw new Error('sentiero: a secco si sa solo del giocatore'); const x = io.sentiero; return io.vivo && !!x && x.nave === c.nave && x.errore === c.errore && x.manca <= c.da_m && x.manca >= c.a_m && t - x.da >= c.secondi; },
     ali: (g, entro) => { if (g !== 'giocatore') throw new Error('ali: a secco si sa solo del giocatore'); return io.vivo ? io.ali.filter(x => t - x <= entro).length : 0; },
     // a secco conta la distanza: se lo tiene davvero in vista lo sa solo il motore
     osservato: (cosa, entro) => {
@@ -87,12 +89,21 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       if (v.t !== t && io.vivo && s.distanza('giocatore', cosa) < entro) { v.secondi += DT; v.t = t; }
       visti.set(k, v); return v.secondi;
     },
-    // chi si mette in coda a chi lo dice il copione («dietro»): qui gli aerei finti non hanno un muso da puntare
-    inseguito: (g, da, secondi) => { if (!lista(da).includes('giocatore')) throw new Error('inseguito: a secco si sa solo del giocatore'); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
+    // chi si mette in coda a chi lo dice il copione («dietro» per il giocatore, «alle_spalle» in un passo per i nemici dietro a lui): qui gli aerei finti non hanno un muso da puntare
+    inseguito: (g, da, secondi) => { if (g === 'giocatore') return io.vivo && lista(da).some(k => k === io.alle_spalle?.gruppo && s.vivi(k) > 0) && t - io.alle_spalle.da >= secondi;
+      if (!lista(da).includes('giocatore')) return inCoda(g, lista(da), secondi); return io.vivo && io.dietro?.gruppo === g && s.vivi(g) > 0 && t - io.dietro.da >= secondi; },
     // a secco i gregari non obbediscono da soli: chi cade e quando lo dice il copione
     ordine: c => io.vivo && !!io.ordine && (!c.quale || c.quale === io.ordine.quale) && (!c.chi || lista(c.chi).some(g => s.vivi(g) > 0)) && (!c.contro || (lista(c.contro).includes(io.ordine.contro) && s.vivi(io.ordine.contro) > 0)),
     eventi: c => eventi.filter(e => e.tipo === c.evento && (!c.chi || lista(c.chi).includes(e.chi)) && (!c.da || lista(c.da).includes(e.da)) && (!c.nome || c.nome === e.nome)).length,
   };
+  // un gruppo che «attacca» in «coda» e gli è arrivato addosso: da quanti secondi di fila
+  const code = new Map();
+  function inCoda(g, da, secondi) {
+    const k = `${g} ${da}`, x = gruppi.get(g);
+    if (!vivo(g) || !da.some(d => { const y = gruppi.get(d); return vivo(d) && y.adesso.stile === 'coda' && y.adesso.gruppi.includes(g) && piano(y.p, x.p) < 400; })) { code.delete(k); return false; }
+    if (!code.has(k)) code.set(k, t);
+    return t - code.get(k) >= secondi;
+  }
   for (const n of C.nuvola ?? []) delete n.da;
 
   function cade(id, da) {                    // cade un aereo della sezione più piena che non ha ancora sganciato
@@ -112,9 +123,10 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     else if (a.tipo === 'fase') { fase = a.id; nota({ che: 'fase', chi: a.id }); }
     else if (a.tipo === 'ripresa') { ripresa = t; nota({ che: 'ripresa', chi: '' }); }
     else if (a.tipo === 'compito') (navi.get(a.gruppo) ? Object.assign(navi.get(a.gruppo), { compito: a.compito, vuole: a.compito.rotta }) : ordina(gruppi.get(a.gruppo), a.compito));
-    else if (a.tipo === 'entra') { gruppi.get(a.gruppo).in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
+    else if (a.tipo === 'entra') { const g = gruppi.get(a.gruppo), x = a.accanto && vivo(a.accanto.a) && chiE(a.accanto.a); if (x) Object.assign(g, { p: scarto(x.p, x.rotta, a.accanto.scarto), rotta: x.rotta }); g.in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
     else if (a.tipo === 'abbatti') for (let i = a.quanti ?? gruppi.get(a.gruppo).vivi; i > 0; i--) cade(a.gruppo, 'copione');
     else if (a.tipo === 'colpisci') for (let i = 0; i < a.colpi; i++) colpito(a.bersaglio, 'copione');
+    else if (a.tipo === 'pianta') { if (vivo(a.gruppo)) nota({ che: 'un motore fermo', chi: a.gruppo }); }
     else if (a.tipo === 'perde') { if (vivo(a.gruppo)) nota({ che: 'perde carburante', chi: a.gruppo }); }
     else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
     else if (a.tipo === 'nodi') navi.get(a.nave).vuole_nodi = a.nodi;
@@ -134,7 +146,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
   const vicino = (p, ids) => lista(ids).filter(vivo).map(chiE).sort((a, b) => piano(p, a.p) - piano(p, b.p))[0];
 
   function vola(g) {
-    const c = g.adesso, v = g.velocita;
+    const c = g.adesso, v = g.velocita * (io.semina.includes(g.id) ? RESTA_INDIETRO : 1);
     if (c.tipo === 'mitraglia') mitraglia(g, c, v);
     else if (c.bersagli) {
       const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda';
@@ -145,7 +157,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
         if (d < (silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
         if (g.discesa[i] === undefined || t < g.discesa[i] + (silura || dritto ? 0 : (g.p[1] - c.sgancio_quota_m) / PICCHIATA)) return;
         g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura ? 'siluro' : 'bomba');
-        for (let k = 0; k < g.sezioni[i]; k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i], G) ?? (silura ? 0 : Infinity)), nome: silura ? 'siluro' : 'bomba' });
+        for (let k = 0; k < g.sezioni[i] * (C.bombe_per_aereo?.[g.id] ?? 1); k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i], G) ?? (silura ? 0 : Infinity)), nome: silura ? 'siluro' : 'bomba' });
       });
       if (g.t_sgancio.every((x, i) => x !== undefined || g.sezioni[i] <= 0) && c.uscita && g.vivi > 0) { const k = g.sezioni; ordina(g, { tipo: 'rotta', punti: [m.punti[c.uscita]], poi: 'esci' }); g.mira = c; g.sezioni = k; g.via = true; }
     } else if (c.tipo === 'rotta') { if (g.k < c.punti.length && muovi(g, c.punti[g.k], v)) g.k++; if (g.k >= c.punti.length) { if (c.poi === 'gira') g.k = 0; else if (c.poi === 'esci') g.via = true; else muovi(g, scarto(g.p, g.rotta, [1000, 0, 0]), v); } }
@@ -181,13 +193,16 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     if (prima && !s.in_piedi(su)) nota({ che: 'bersaglio perso', chi: su, da: 'giocatore' });
   }
 
-  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina, decolla */
+  /** il giocatore finto segue il suo piano, un passo dopo l'altro: caccia, sgancia, picchia, vai, dritto, ali, ordina, decolla, apponta */
   function giocaPasso() {
     const passi = G.piano ?? C.piano, x = passi[Math.min(io.passo, passi.length - 1)], avanti = () => { io.passo++; io.da_passo = t; io.prossimo = undefined; };
     // un aereo appena staccato da terra non ha subito la velocità che vuole: «accelera» nel copione, m/s ogni secondo
     const chiesta = x.velocita ?? (x.fai === 'caccia' ? 120 : m.giocatore.velocita), v = io.v = C.accelera ? Math.min(chiesta, io.v + C.accelera * DT) : chiesta;
     if (x.carrello !== undefined) io.carrello = x.carrello;
     if (x.fai !== 'caccia') io.dietro = undefined;
+    io.semina = x.semina ?? [];
+    if (x.alle_spalle !== io.alle_spalle?.gruppo) io.alle_spalle = x.alle_spalle && { gruppo: x.alle_spalle, da: t };
+    if (x.fai !== 'apponta') io.sentiero = undefined;
     if (x.finche && vera(x.finche, s)) return avanti();
     if (x.fai === 'dritto') { muovi(io, scarto([io.p[0], x.quota ?? io.p[1], io.p[2]], io.rotta, [1000, 0, 0]), v); if (x.secondi !== undefined && t - io.da_passo >= x.secondi) avanti(); }
     else if (x.fai === 'ali') {       // tira dritto e batte le ali «volte» volte
@@ -200,6 +215,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       io.v = m.giocatore.velocita * Math.min(1, 0.3 + 0.7 * (t - io.da_passo) / CORSA_SUL_PONTE); muovi(io, scarto(io.p, io.rotta, [1000, 0, 0]), io.v);
       if (t >= io.prossimo && !io.staccato) { io.staccato = true; io.p[1] = x.basso ?? 15; evento('DECOLLO', 'giocatore', m.giocatore.sul_ponte?.nave, 'ponte'); nota({ che: 'si stacca dal ponte', chi: 'giocatore' }); }
       if (t >= io.prossimo + 1) avanti(); }
+    else if (x.fai === 'apponta') appontaFinto(x, avanti);
     else if (x.fai === 'fermo') { /* resta in zona senza combattere */ }
     else if (x.fai === 'atterra') {   // scende su «su» (una portaerei o un punto della pista) e resta lì, fermo, finché non riparte
       const l = luogoFisso(x.su);
@@ -231,6 +247,22 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       io.prossimo ??= t + 8;
       if (t >= io.prossimo) { cade(preda.id, 'giocatore'); io.prossimo = t + G.ogni; }
     }
+  }
+
+  /** il finale verso il ponte: si allinea di poppa, scende e prende il cavo. `errori`: [[da_m, a_m, errore]] = che cosa sbaglia e dove; `manca`: quante volte tocca senza cavo e rifà il giro; `ruote_a_m`: a che distanza si ricorda del carrello */
+  function appontaFinto(x, avanti) {
+    const n = navi.get(x.nave), asse = d => scarto([n.p[0], 0, n.p[2]], n.rotta, [-d, 0, 0]), f = io.prossimo ??= { fase: 'allinea', mancati: 0 };
+    if (io.a_bordo) { io.p = [n.p[0], FINALE.tocco, n.p[2]]; io.rotta = n.rotta; io.v = Math.max(0, FINALE.velocita * (1 - (t - io.a_bordo.da) / FINALE.frena_s)); if (t - io.a_bordo.da > FINALE.frena_s) avanti(); return; }
+    io.sentiero = f.fase === 'scende' ? io.sentiero : undefined;
+    if (f.fase === 'riprova') { if (muovi(io, scarto([f.da[0], FINALE.quota, f.da[2]], n.rotta, [900, 700, 0]), 60)) f.fase = 'allinea'; return; }
+    if (f.fase === 'allinea') { const l = asse(FINALE.lontano_m); if (muovi(io, [l[0], FINALE.quota, l[2]], 62)) f.fase = 'scende'; return; }
+    const manca = piano(io.p, n.p); io.v = FINALE.velocita; io.carrello = manca <= (x.ruote_a_m ?? FINALE.lontano_m);
+    const errore = x.errori?.find(([da, a]) => f.mancati === 0 && manca <= da && manca >= a)?.[2] ?? 'buono';
+    io.sentiero = { nave: x.nave, errore, manca, da: io.sentiero?.errore === errore ? io.sentiero.da : t };
+    const arrivato = muovi(io, [n.p[0], io.p[1], n.p[2]], FINALE.velocita); io.p[1] = FINALE.tocco + (FINALE.quota - FINALE.tocco) * Math.min(1, manca / FINALE.lontano_m);
+    if (!arrivato) return;
+    if (f.mancati < (x.manca ?? 0)) { f.mancati++; f.fase = 'riprova'; f.da = [...io.p]; evento('TOCCO', 'giocatore', x.nave, 'mancato'); nota({ che: 'tocca il ponte senza cavo', chi: 'giocatore' }); return; }
+    io.a_bordo = { nave: x.nave, da: t }; io.sentiero = undefined; evento('AGGANCIO', 'giocatore', x.nave); nota({ che: 'prende il cavo:', chi: x.nave });
   }
 
   while (t < 900) {

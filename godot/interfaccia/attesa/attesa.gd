@@ -31,6 +31,7 @@ var _fase: Label = KitMenu.etichetta()
 var _percento: Label = KitMenu.etichetta()
 var _avviso: Label = KitMenu.etichetta()
 var _gruppo: StringName = &"carica"
+var _finiti: int = 0                 ## quando sono finiti i passi, in millisecondi dall'avvio del motore
 
 
 ## la barra: cornice d'ottone, riempimento d'ambra e un riflesso che scorre finché il gioco è vivo
@@ -38,11 +39,12 @@ class Barra:
 	extends Control
 	var vera: float = 0.0        ## il lavoro fatto
 	var mostrata: float = 0.0    ## la insegue, senza mai superarla
+	var minima: float = 0.4      ## quanto corre almeno, in barre al secondo
 	var _t: float = 0.0
 
 	func _process(delta: float) -> void:
 		_t += delta
-		mostrata = move_toward(mostrata, vera, delta * maxf(0.4, (vera - mostrata) * 4.0))
+		mostrata = move_toward(mostrata, vera, delta * maxf(minima, (vera - mostrata) * 4.0))
 		queue_redraw()
 
 	func _draw() -> void:
@@ -76,6 +78,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var da: int = Time.get_ticks_msec()
 	Traduzioni.prepara()
 	_radice.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_radice.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -113,6 +116,7 @@ func _ready() -> void:
 	preparazione.avanzata.connect(_avanzata)
 	add_child(preparazione)
 	_ricorda()
+	preparazione.tempi["avvio"] = da      # con «schermata» e «menu» dice dove va il tempo che i passi non spiegano: su iPhone si legge solo così
 	get_viewport().size_changed.connect(impagina)
 	impagina()
 	if parte_da_sola:
@@ -123,17 +127,28 @@ func _ready() -> void:
 func avvia(id_missione: StringName = &"") -> void:
 	for i: int in 2:
 		await get_tree().process_frame
-	if id_missione == &"":
-		id_missione = SceltaVolo.missione_campagna if StatoCampagna.si_gioca(SceltaVolo.missione_campagna) else StatoCampagna.prossima()
-	var arrivata: bool = Pacchetti.mancano(Pacchetti.della_missione(Campagna.missione(id_missione))).is_empty()
-	preparazione.elenca(id_missione, true, arrivata)
+	if solo_menu():
+		preparazione.elenca(&"", true, false)
+	else:
+		if id_missione == &"":
+			id_missione = SceltaVolo.missione_campagna if StatoCampagna.si_gioca(SceltaVolo.missione_campagna) else StatoCampagna.prossima()
+		preparazione.elenca(id_missione)
+	preparazione.tempi["schermata"] = Time.get_ticks_msec() - float(preparazione.tempi["avvio"])
 	await preparazione.esegui(tetto())
 	if not is_inside_tree():
 		return
+	_finiti = Time.get_ticks_msec()
 	_segna()
+	barra.minima = 6.0
 	while barra.mostrata < 1.0:
 		await get_tree().process_frame
 	pronta.emit()
+
+
+## dove il gioco arriva a pezzi (il browser) mappa e mezzi di una missione si scaricano quando la si sceglie: all'apertura si prepara
+## solo il menu, il volo lo prepara Scarico
+static func solo_menu() -> bool:
+	return PaginaWeb.web or Pacchetti.a_pezzi()
 
 
 ## quanto può durare la preparazione; 0 = tutto. Nel browser Godot non salva gli shader sul disco: ogni apertura è come la prima
@@ -143,6 +158,9 @@ func tetto() -> float:
 
 ## sfuma e si toglie
 func congeda() -> void:
+	if _finiti > 0:
+		preparazione.tempi["menu"] = Time.get_ticks_msec() - _finiti
+		_segna()
 	_radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t: Tween = create_tween().set_ignore_time_scale(true)
 	t.tween_property(_radice, "modulate:a", 0.0, 0.45)
@@ -174,6 +192,7 @@ func _segna() -> void:
 
 func _avanzata(frazione: float, gruppo: StringName) -> void:
 	barra.vera = frazione
+	PaginaWeb.preparo(frazione)
 	_gruppo = gruppo
 	_scritte()
 

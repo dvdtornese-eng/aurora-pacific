@@ -22,7 +22,7 @@ const ANTICIPA: float = 0.5     ## quanto del moto del punto di mira si mette in
 const CORREGGI: float = 0.7     ## 1/s: quanto in fretta corregge lo scarto che resta
 const PORTATA_FIANCO: float = 520.0
 const MIRA_SU_CHI_VA_DRITTO: float = 0.5   ## chi vola diritto è un bersaglio facile per tutti: quota dell'errore che resta
-const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo [DA VERIFICARE]: la balistica vera è di un altro pezzo
+const VEL_COLPO: float = 800.0    ## m/s, per l'anticipo di chi non ha armi in caccia; e il metro con cui si misura l'errore di mira
 
 var profilo: ProfiliIA
 var caso: Caso
@@ -36,6 +36,7 @@ var bersaglio_assegnato: int = -1
 var vietato: int = -1             ## id di un aereo che questo pilota non può scegliere come bersaglio
 var libero: bool = true
 var stile: int = Stile.LIBERO
+var inseguibile: bool = false      ## chi gioca col volo semplice deve poterlo inseguire: davanti a lui serpeggia (Manovre.DANZA)
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa
@@ -254,14 +255,20 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 func mira(a: Aereo, o: Aereo, con_errore: bool) -> Vector3:
 	var d: Vector3 = o.pos - a.pos
 	var vr: Vector3 = o.vel - a.vel
-	var t: float = d.length() / VEL_COLPO
-	t = (d + vr * t).length() / VEL_COLPO
+	var t: float = _volo_del_colpo(a, d.length())
+	t = _volo_del_colpo(a, (d + vr * t).length())
 	var p: Vector3 = d + vr * t
 	p.y += 0.5 * Numeri.G * t * t
 	var u: Vector3 = p.normalized()
 	if con_errore:
 		u = (u + a.destra() * _err_x + a.sopra() * _err_y).normalized()
 	return u
+
+
+static func _volo_del_colpo(a: Aereo, d: float) -> float:
+	var dn: Danni = a.danni as Danni
+	var t: float = dn.armamento.tempo_di_volo(d, MondoSim.densita_relativa(a.pos.y)) if dn != null and dn.armamento != null else 0.0
+	return t if t > 0.0 else d / VEL_COLPO
 
 
 ## il muso segue il punto con ritardo: chi sa volare punta un po' oltre, di quanto il punto si sta spostando
@@ -287,6 +294,9 @@ func _fuoco(a: Aereo, dt: float) -> void:
 		var amp: float = profilo.errore_mira * (1.0 + 0.18 * maxf(0.0, absf(a.carico) - 1.5)) * (1.0 + 1.2 * paura)
 		if bers != null:
 			amp *= lerpf(MIRA_SU_CHI_VA_DRITTO, 1.0, clampf(absf(bers.carico - 1.0) * 0.8, 0.0, 1.0))
+			# più il colpo ci mette ad arrivare, più è difficile indovinare dove sarà il bersaglio: i cannoni lenti dello Zero sbagliano di più
+			var lontano: float = maxf((bers.pos - a.pos).length(), 60.0)
+			amp *= maxf(1.0, _volo_del_colpo(a, lontano) * VEL_COLPO / lontano)
 		_err_x1 = caso.tra(-amp, amp)
 		_err_y1 = caso.tra(-amp, amp)
 	var k: float = minf(1.0, 3.0 * dt)

@@ -79,7 +79,7 @@ disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggon
 Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata: valgono come numeri di chiamate, **non come velocità**.
 
 ## Nel browser (renderer Compatibility, il solo che c'è in Safari su iPhone)
-Cinque cose lì sono diverse, e ognuna ha già rotto qualcosa. Le prove stanno in `prove/effetti/prova_browser.gd`.
+Sei cose lì sono diverse, e ognuna ha già rotto qualcosa. Le prove stanno in `prove/effetti/prova_browser.gd`.
 1. **La curva dello schermo sta in ogni materiale e le trasparenze si sommano dopo.** Un colore già moltiplicato per la copertura esce nero o con gli
    orli colorati. Quindi tutti gli shader trasparenti lì sono `blend_mix` e finiscono con `uscita_mista` (`effetti/uscita.gdshaderinc`), che dà il colore
    pieno e quanto copre. Si cambia solo rifacendo uguale la copia in `prova_browser.gd`: controlla 8 corpi su 4 fondi fino a 8 strati.
@@ -88,12 +88,30 @@ Cinque cose lì sono diverse, e ognuna ha già rotto qualcosa. Le prove stanno i
    Le ore si scrivono in due numeri (`effetti/sedici_bit.gd`), i numeri grandi vanno nella matrice, che resta a 32 bit.
 4. **I colori delle texture e in uscita non sono convertiti**: `da_foto` in lettura, `al_motore` in scrittura (`comune/colore.gdshaderinc`).
 5. **Una luce con le ombre si disegna in un secondo giro**, sommato dopo la curva: per questo lì il sole non fa ombre (`Cielo.sole_con_ombre`).
+6. **Uno shader si compila la prima volta che si disegna, e intanto il gioco è fermo.** Ciò che compare solo in battaglia si mostra prima, nascosto:
+   `Effetti.mostra` e `DA_MOSTRARE`, che l'attesa (`interfaccia/attesa/preparazione.gd`) percorre a passi. Un effetto nuovo va aggiunto lì o la prova
+   si ferma. Una luce vera fa ricompilare tutto ciò che tocca: lì gli scoppi non ne accendono (`LuciLampo.vere`), le foto con e senza sono uguali.
 
 I limiti sono quelli del telefono (`ProfiloGrafico.leggero()`). Foto col renderer del browser senza browser: `apt-get install libegl1 libgles2`, poi
 `xvfb-run godot --rendering-method gl_compatibility --rendering-driver opengl3_es` su `prove/effetti/foto.tscn` con `--profilo=web`. In un browser
 vero: `node godot/strumenti/effetti/prova-browser.mjs --motore chromium|webkit --formati iphone-lato,iphone,ipad` (2 minuti): esporta le inquadrature,
 fa scoppiare e bruciare, conta fuoco vivo, arancio e fumo scuro (`vede` in `inquadrature.json`). Con le esplosioni nere rimesse apposta segna 4 errori.
-Misurato il 22/12 in Chrome: al massimo 21 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
+Con `--prepara si` conta invece gli shader nati combattendo, in 16 scene, dopo la preparazione vera del gioco: il 22/12 erano 57 (in 12 scene), ora 0.
+`--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
+Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
+
+## Traccianti e colpi a segno (22/12, dopo la prova di Davide: «aghi che volano all'infinito», «i colpi li trapassano senza effetto»)
+- Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
+  fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.
+- `FILO`, `CEDE` e `G` sono scritti sia in `traccianti.gd` sia nello shader: la prova si ferma se non sono uguali.
+- Chi gioca vede i suoi colpi due volte più fitti: ogni colpo del nucleo sono quattro colpi veri, e da qui ne parte un secondo a metà dell'intervallo
+  (`gemello`). È solo disegno: si ferma dove si ferma il colpo del nucleo.
+- Un centro (`_centro`) è lampo, scintille, lamiere e fumo che resta indietro. Oltre 60 m cresce con la distanza, fino a 5,5 volte per chi gioca e 2,4 per
+  gli altri: a 300 m, su un iPhone di lato, il lampo è largo 11-14 punti su 390. Sull'aereo di chi gioca è ridotto, per non coprirgli la vista.
+  **Quanto cresce lo decide lo shader a ogni fotogramma** (`cresce`, `SI_VEDE_FINO_A`), non la nascita: deciso alla nascita, quando la ripresa di un
+  abbattimento saltava accanto all'aereo i pezzetti restavano larghi due metri (scena `stacco`). I pezzetti hanno la vernice di chi è colpito
+  (`RicetteScoppi.PELLE`: un aereo nuovo che non c'è prende il colore della sua parte) e non si disegnano a meno di 6 metri dalla camera.
+- Scene `insegue` e `spari-finiti`: due secondi dopo la raffica nel cielo non deve restare «luce calda». Con lo shader vecchio la prova fallisce.
 
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a

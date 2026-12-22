@@ -1,8 +1,9 @@
 class_name Pacchetti
 extends RefCounted
-## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, strumenti, mare, cielo, dati e schede di tutto) e, prima di
-## ogni missione, solo ciò che le serve: la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Dove il gioco è intero
-## (app, editor, prove) qui non succede niente.
+## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, hangar, dati e schede di tutto) e, prima di ogni missione, solo
+## ciò che le serve: il volo (mare, cielo, scoppi, suoni), la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Mentre si
+## guarda il menu ciò che servirà alla prossima scende già sul dispositivo (`anticipa`). Dove il gioco è intero (app, editor, prove)
+## qui non succede niente.
 ##
 ## In quale pacchetto sta un file lo dice Taglio.di: la stessa regola con cui strumenti/pacchetti/dividi.gd taglia l'esportazione.
 ## La prova prova_pacchetti controlla che a nessuna missione manchi un file.
@@ -37,6 +38,12 @@ class Cartella:
 	func chiediPacchetto(_nome: String) -> void:
 		pass
 
+	func anticipaPacchetti(_nomi: String) -> void:
+		pass
+
+	func daScaricare(nome: String) -> int:
+		return FileAccess.open(viaPacchetto(nome), FileAccess.READ).get_length() if FileAccess.file_exists(viaPacchetto(nome)) else 0
+
 	func statoPacchetto(nome: String) -> float:
 		return 2.0 if FileAccess.file_exists(viaPacchetto(nome)) else -1.0
 
@@ -53,7 +60,11 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 	var mappa: String = AmbienteMissione.mappa(missione)
 	if mappa != "":
 		vie.append(MondoSim.MAPPE % [mappa, "bin"])
-	var nomi: Array[StringName] = [StringName("voci-%s" % missione.get("id", ""))]
+		# le città del Giappone sono fatte di case vere, che stanno in un pacchetto loro (lo usano più mappe)
+		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
+		if dati.has("case"):
+			vie.append(dati["case"])
+	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
 		if n != Taglio.PARTENZA and not n in nomi:
@@ -67,7 +78,20 @@ static func mancano(nomi: Array[StringName]) -> Array[StringName]:
 	return nomi.filter(func(n: StringName) -> bool: return elenco.has(String(n)) and not montati.has(n))
 
 
-## byte da scaricare, per dirlo prima
+## questo file sta in un pacchetto che non è ancora montato: non c'è, ma non è un difetto
+static func deve_arrivare(via: String) -> bool:
+	return not mancano([Taglio.di(via)]).is_empty()
+
+
+## byte che devono ancora passare dalla rete, per dirlo prima: ciò che è sceso in anticipo non conta
+static func da_scaricare(nomi: Array[StringName]) -> int:
+	var t: int = 0
+	for n: StringName in mancano(nomi):
+		t += int(fonte.call(&"daScaricare", String(n)))
+	return t
+
+
+## quanto pesano, già scesi o no
 static func peso(nomi: Array[StringName]) -> int:
 	var t: int = 0
 	for n: StringName in nomi:
@@ -108,6 +132,13 @@ static func prendi(nomi: Array[StringName], avanza: Callable = Callable()) -> bo
 	return true
 
 
+## li fa scendere sul dispositivo senza montarli e senza fretta: quando si chiederanno saranno già lì. In memoria non resta niente
+static func anticipa(nomi: Array[StringName]) -> void:
+	var da_fare: Array[StringName] = mancano(nomi)
+	if not da_fare.is_empty():
+		fonte.call(&"anticipaPacchetti", ",".join(da_fare))
+
+
 ## toglie dalla memoria tutto ciò che non sta in `tranne`: sull'iPhone è lei che finisce per prima. Un pacchetto lasciato torna fra
 ## quelli che mancano; Godot ne ricorda ancora i file ma non li può più leggere, quindi prima di usarli si chiede `mancano`
 static func lascia(tranne: Array[StringName]) -> void:
@@ -115,6 +146,12 @@ static func lascia(tranne: Array[StringName]) -> void:
 		if not n in tranne:
 			fonte.call(&"lasciaPacchetto", String(n))
 			montati.erase(n)
+
+
+## vero dove il gioco non è intero: una parte arriva mentre si gioca
+static func a_pezzi() -> bool:
+	_cerca()
+	return not elenco.is_empty()
 
 
 static func _cerca() -> void:

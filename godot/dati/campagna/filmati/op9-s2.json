@@ -1,0 +1,13 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: Banjo parla a 1,5 secondi, il Due a 8, e chi vola pensa ai piatti a 15,5 (inneschi della missione), così si sentono anche se il filmato si salta. Primo pomeriggio, sole alto, acqua chiara e verde vicino alla costa.",
+ "id": "op9-s2",
+ "comandi_fermi": true,
+ "vero": "I P-38 di Tacloban di guardia sopra la baia di San Pedro nei giorni dopo lo sbarco a Leyte, novembre 1944.",
+ "inventato": "Questa pattuglia, il Due, e le tre navi in quel punto della baia.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-20, 10, 40], "a": [-16, 8, 34], "guarda": [8, -10, -60], "fov": [50, 46], "mano": 0.25, "in_piedi": {"da": [-10, 13, 50], "a": [-8, 11, 43], "guarda": [4, -10, -50], "fov": [62, 58]}, "nota": "Da dietro e dall'alto: due P-38 sopra la baia, le navi piccole sotto, la costa verde in fondo. Suono: quattro motori, vento."},
+  {"dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [-7.6, 1.8, -10.5], "a": [-6.8, 1.6, -9.3], "guarda": [0, 0.4, 0], "fov": [44, 40], "vicino": 0.2, "mano": 0.3, "in_piedi": {"da": [-5.6, 2.2, -14.5], "a": [-5.0, 2.0, -13], "guarda": [0, 0.4, 0], "fov": [58, 54]}, "nota": "Il Due di faccia: fra poco parla lui. Suono: la radio."},
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.9, 1.6, -5.4], "a": [4.3, 1.4, -4.8], "guarda": [0, 0.6, 0], "fov": [46, 42], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [4.0, 2.0, -8.2], "a": [3.5, 1.8, -7.2], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Chi vola: guarda verso le colline, muove appena le labbra, conta. Suono: i motori vicini."},
+  {"dura": 4.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6.5, 3.0, 16], "guarda": [0, -0.6, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-4.8, 4.1, 20], "guarda": [0, -1.2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore, verso la costa: da lì arrivano i primi. La camera si ferma dove comincia il gioco."}
+ ]
+}

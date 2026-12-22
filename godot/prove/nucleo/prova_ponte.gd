@@ -79,6 +79,22 @@ func prova_misure_del_modello() -> void:
 	uguale(Ponte.YORKTOWN["cavi"], cavi, "e i cavi anche")
 
 
+## 22/12: gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu
+func prova_ogni_portaerei_ha_il_ponte_del_suo_modello() -> void:
+	for id: String in DirAccess.get_directories_at("res://mezzi/navi/"):
+		var via: String = "res://mezzi/navi/%s/scheda.json" % id
+		if not FileAccess.file_exists(via):
+			continue
+		var piano: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary).get("ponte", {})
+		if not piano.has("cavi_z"):                 # solo chi ha un ponte di volo
+			continue
+		var n: Nave = Nave.new()
+		n.tipo = StringName(id)
+		n.classe = &"portaerei"
+		vicino(n.ponte(), float(piano["quota"]), 0.01, "%s: la quota del ponte è quella del modello" % id)
+		vicino(Ponte.di_nave(n).quota, float(piano["quota"]), 0.01, "%s: anche per chi ci corre sopra" % id)
+
+
 func prova_fermo_sul_ponte() -> void:
 	var b: Battaglia = _apri(_dal_ponte("sbd", 3, NODI, 3.0))
 	var n: Nave = b.per_nave[&"cv"]
@@ -308,6 +324,32 @@ func prova_ponte_chiuso_e_riattaccata() -> void:
 	uguale([_quanti(e, Evento.Tipo.DECOLLO), b.giocatore.vivo], [2, true], "dà motore e riparte")
 	e = _torna(b, chi, 120.0)
 	uguale([_quanti(e, Evento.Tipo.AGGANCIO), b.giocatore.a_terra], [1, true], "il giro dopo lo prende")
+
+
+## parcheggiati a prua («fermi»): la nave se li porta dietro e nessuno parte. Chi prende un cavo si ferma prima; chi non lo prende dà motore e
+## ci passa sopra; chi corre sul ponte ci finisce dentro
+func prova_parcheggiati_a_prua() -> void:
+	var file: Array = []
+	for f: Array in [["sinistra", 3, -9, -4.0], ["destra", 2, -6, 4.0]]:
+		file.append({"id": f[0], "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": f[1], "formazione": "colonna", "esperienza": "normale",
+			"sul_ponte": {"nave": "cv", "posto": f[2], "lato": f[3], "fermi": true}, "compito": {"tipo": "pattuglia", "centro": "cv", "raggio_m": 1500, "ingaggia_m": 0}})
+	var chiuso: Array = [{"id": "colpita", "se": {"tipo": "tempo", "secondi": 5}, "allora": [{"tipo": "ponte", "nave": "cv", "stato": "chiuso"}]},
+		{"id": "libera", "se": {"tipo": "evento", "evento": "TOCCO", "chi": "giocatore", "da": "cv", "nome": "mancato", "almeno": 1}, "allora": [{"tipo": "ponte", "nave": "cv", "stato": "aperto"}]}]
+	var b: Battaglia = _apri(_missione(file, {"navi": [_cv()], "inneschi": chiuso,
+		"giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "pos": [-2600, 150, 0], "rotta": 90, "velocita": 60}}))
+	var cv: Nave = b.per_nave[&"cv"]
+	var chi: PilotaFinto = _pilota(1.0)
+	var e: Array[Evento] = _torna(b, chi, 120.0)
+	uguale([_quanti(e, Evento.Tipo.TOCCO, &"mancato"), b.giocatore.vivo], [1, true], "senza cavo tocca, dà motore e passa sopra a chi è fermo")
+	e = _torna(b, chi, 180.0)
+	uguale([_quanti(e, Evento.Tipo.AGGANCIO), b.giocatore.a_terra, b.vivi(&"sinistra") + b.vivi(&"destra")], [1, true, 5], "il giro dopo il cavo lo ferma prima di loro")
+	for id: StringName in [&"sinistra", &"destra"]:
+		for a: Aereo in b.gruppi[id].membri:
+			var dove: Vector3 = cv.assetto.inverse() * (a.pos - cv.pos)
+			verifica(a.a_terra and dove.z < -35.0 and dove.z > -105.0 and absf(dove.x) < 10.0, "%s: ancora a prua, sul ponte (%s)" % [id, dove])
+	b = _apri(_dal_ponte("sbd", 4, NODI, 1.0, {}, file))
+	_tieni(b, 12.0, 0.0)
+	uguale([b.giocatore.vivo, b.vivi(&"destra")], [false, 1], "chi corre verso prua ci finisce dentro (%s)" % _da_bordo(b))
 
 
 func prova_senza_ruote_niente_ponte() -> void:
