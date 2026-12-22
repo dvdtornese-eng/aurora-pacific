@@ -275,8 +275,36 @@ func prova_guida_del_controller() -> void:
 	for id: String in ["Xbox Wireless Controller Extended Gamepad", "Xbox 360 Controller (XInput STANDARD GAMEPAD)", "8BitDo Ultimate"]:
 		uguale(TastoPad.marca_di(id), TastoPad.Marca.XBOX, id)
 	uguale(TastoPad.marca_di("Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)"), TastoPad.Marca.NINTENDO, "Nintendo")
+	_nel_browser()   # Godot nel browser li chiama tutti «Standard Gamepad Mapping»: il nome vero lo dice la pagina
+	_nav.pad = [null, {"id": "DualSense Wireless Controller Extended Gamepad"}]
+	uguale(TastoPad.marca_di(PaginaWeb.nome_controller(1)), TastoPad.Marca.PLAYSTATION, "il nome lo dà il browser")
+	uguale(PaginaWeb.nome_controller(0), "", "controller sparito: nessun nome e nessun errore")
+	_fuori_dal_browser()
 	for lingua: String in ["it", "es", "fr", "de", "ja", "pt"]:
 		Impostazioni.scrivi("gioco/lingua", lingua)
 		for r: Array in GuidaPad.IN_VOLO + GuidaPad.NEI_MENU:
 			verifica(Traduzioni.t(r[1]) != r[1] or r[1] in ["Flaps", "Pause"], "%s: «%s» non è tradotta" % [lingua, r[1]])
 	Impostazioni.scrivi("gioco/lingua", "auto")
+
+
+## nel motore per il browser queste classi non esistono: chi le nomina non si compila, e il volo non parte
+func prova_classi_che_nel_browser_mancano() -> void:
+	var vietate: RegEx = RegEx.create_from_string("\\b(RenderingDevice\\b|RD[A-Z][a-z]\\w+)|\\bget_rendering_device\\(|JavaScriptBridge\\.eval")
+	var visti: int = 0
+	var strada: Array[String] = ["res://"]
+	while not strada.is_empty():
+		var c: String = strada.pop_back()
+		for n: String in DirAccess.get_directories_at(c):
+			if not c + n in ["res://prove", "res://strumenti", "res://uscite", "res://android", "res://.godot"]:
+				strada.append(c + n + "/")
+		for n: String in DirAccess.get_files_at(c):
+			var via: String = c + n
+			if not n.ends_with(".gd") or via == "res://nuvole/volume/effetto.gd":   # la marcia volumetrica: si carica solo con Forward+
+				continue
+			visti += 1
+			var righe: PackedStringArray = FileAccess.get_file_as_string(via).split("\n")
+			for i: int in righe.size():
+				var m: RegExMatch = vietate.search(righe[i].get_slice("#", 0).replace("&\"RenderingDevice\"", ""))
+				if m != null:
+					verifica(false, "%s:%d nomina «%s», che nel browser non c'è: si chiama per nome, come in risoluzione.gd" % [via, i + 1, m.get_string()])
+	verifica(visti > 100, "gli script si leggono (%d)" % visti)

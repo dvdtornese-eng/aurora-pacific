@@ -131,16 +131,25 @@ static func _chiedi_blocco() -> void:
 	(promessa as Object).call(&"then", preso, negato)
 
 
-# ---------------------------------------------------------------- vibrazione
+# ---------------------------------------------------------------- controller
+
+## il controller come lo descrive il browser, null se non c'è
+static func _controller(quale: int) -> Variant:
+	if not web or not _offre(navigatore, &"getGamepads") or quale < 0:
+		return null
+	var tutti: Variant = (navigatore as Object).call(&"getGamepads")
+	return null if tutti == null or quale >= int(tutti.length) else tutti[quale]
+
+
+## «DualSense Wireless Controller…»: Godot nel browser li chiama tutti «Standard Gamepad Mapping»
+static func nome_controller(quale: int) -> String:
+	var pad: Variant = _controller(quale)
+	return Input.get_joy_name(quale) if pad == null else String(pad.id)
+
 
 ## Godot 4.8 nel browser non fa vibrare i controller. Su iPhone e iPad Safari non lo permette ancora: lì non succede niente
 static func vibra_controller(quale: int, forte: float, debole: float, ms: int) -> void:
-	if not web or not _offre(navigatore, &"getGamepads") or quale < 0:
-		return
-	var tutti: Variant = (navigatore as Object).call(&"getGamepads")
-	if tutti == null or quale >= int(tutti.length):
-		return
-	var pad: Variant = tutti[quale]
+	var pad: Variant = _controller(quale)
 	if pad == null or not _offre(pad.vibrationActuator, &"playEffect"):
 		return
 	var come: Variant = JavaScriptBridge.create_object("Object") if OS.has_feature("web") else {}

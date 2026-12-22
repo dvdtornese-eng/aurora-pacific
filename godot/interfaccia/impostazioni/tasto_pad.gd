@@ -43,7 +43,7 @@ static func marca_di(nome: String) -> Marca:
 ## il controller collegato; finché non ce n'è uno, PlayStation
 static func marca_in_uso() -> Marca:
 	var pad: Array[int] = Input.get_connected_joypads()
-	return Marca.PLAYSTATION if pad.is_empty() else marca_di(Input.get_joy_name(pad[0]))
+	return Marca.PLAYSTATION if pad.is_empty() else marca_di(PaginaWeb.nome_controller(pad[0]))
 
 
 func _largo() -> float:

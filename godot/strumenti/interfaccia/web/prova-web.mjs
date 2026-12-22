@@ -346,10 +346,12 @@ async function apri(url, formato, nome, viewport = FORMATI[formato].viewport) {
     ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT', userAgent: f.ua }
     : { viewport, locale: 'it-IT' });
   await c.addInitScript(aggancia);
-  await c.addInitScript(([t, dita]) => {
+  await c.addInitScript(([t, dita, iphone]) => {
     window.__tacca = t;
     if (dita) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 });
-  }, [tacca_di(f, viewport.width, viewport.height), telefono]);
+    // Safari su iPhone non offre lo schermo intero alle pagine
+    if (iphone) for (const n of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(Document.prototype, n, { get: () => undefined });
+  }, [tacca_di(f, viewport.width, viewport.height), telefono, formato === 'iphone']);
   const p = await c.newPage();
   const g = { c, p, nome, telefono, f, errori: [], avvisi: [], cdp: await c.newCDPSession(p) };
   const registro = fs.createWriteStream(path.join(LAVORO, `console-${nome}.log`));
@@ -378,6 +380,9 @@ async function aspetta(g, cosa, va, scade = 20000) {
   while (Date.now() < fine) {
     s = await stato(g);
     if (s && va(s)) return s;
+    // uno script che non si compila non guarisce aspettando
+    const rotto = g.errori.findIndex(e => /SCRIPT ERROR|Failed to load script/.test(e));
+    if (rotto >= 0) throw new Error(`${g.nome}: aspettando «${cosa}», ${g.errori.slice(rotto, rotto + 2).join(' ')}`);
     await pausa(100);
   }
   throw new Error(`${g.nome}: non succede «${cosa}» (ultimo stato ${JSON.stringify(s).slice(0, 400)})`);
@@ -488,7 +493,7 @@ async function prova_telefono(url) {
   prova('il menu si apre con l’hangar', s.scena === 'menu', `in ${(g.al_menu / 1000).toFixed(1)} s, profilo ${s.profilo}`);
   const m = tacca_di(g.f, 390, 844);
   prova('i margini della tacca arrivano dalla pagina', JSON.stringify(s.margini) === JSON.stringify([m.sinistra, m.alto, m.destra, m.basso]), JSON.stringify(s.margini));
-  prova('su iPhone non c’è il tasto schermo intero, c’è quello per uscire', !!s.posti.esci && s.posti.esci[1] > m.alto + 20, JSON.stringify([s.posti.esci, s.posti.intero]));
+  prova('su iPhone non c’è il tasto schermo intero, c’è quello per uscire', !!s.posti.esci && !s.posti.intero && s.posti.esci[1] > m.alto + 20, JSON.stringify([s.posti.esci, s.posti.intero]));
   prova('su iPhone nel browser si usa il profilo da telefono', !s.ios || s.profilo === 'mobile', `profilo «${s.profilo}», web_ios ${s.ios}, mobile ${s.mobile}`);
   esito.numeri.memoria = { wasm_MB: mb(await js(g, () => Math.max(0, ...window.__wasm.map(m => m.buffer.byteLength)))), video_MB: mb(s.memoria_video), ...memoria_del_browser() };
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.75 });
@@ -661,6 +666,7 @@ async function prova_controller(url) {
   await fotogrammi(g, 2);
   let s = await stato(g);
   prova('il controller si vede appena si collega', s.controller === 1);
+  prova('ed è riconosciuto come PlayStation', s.marca === 0, `marca ${s.marca}`);
   // menu → impostazioni (guida dei tasti) → indietro → hangar → campagna → volo
   const vai_a = async (nome, verso, quanti = 8) => {
     for (let i = 0; i < quanti && (await stato(g)).fuoco !== nome; i++) await premi(g, verso);

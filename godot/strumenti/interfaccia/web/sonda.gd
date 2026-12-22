@@ -186,6 +186,7 @@ func _stato() -> Dictionary:
 		"memoria_video": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
 		"posti": {}, "pausa": get_tree().paused, "attesa": false, "sopra": "", "pagina": "",
 		"fuoco": "", "controller": Input.get_connected_joypads().size(), "ipad": PaginaWeb.e_ipad(),
+		"marca": TastoPad.marca_in_uso(),
 	}
 	var chi: Control = get_viewport().gui_get_focus_owner()
 	if chi != null:
