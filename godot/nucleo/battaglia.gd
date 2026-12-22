@@ -7,11 +7,15 @@ extends Partita
 const RAGGIO_GUARDIA: float = 1200.0          ## m oltre l'area prima del bordo che non si passa
 const FUORI_MAX: float = 60.0                 ## s fuori dall'area, con la radio che richiama ogni 20: poi ha abbandonato la battaglia
 const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "difficile": 1.5}   ## m/s di correzione alla bomba lasciata nel posto quasi giusto
-const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}   ## quanto fanno male i suoi colpi
+const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 0.95, "medio": 0.65, "difficile": 0.65}   ## quanto fanno male i suoi colpi, ora che la presa li porta a segno
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
 const COLPI_BOTTO: float = 1.0
+const RISPARMIA_SU: float = 25.0              ## m: fase di prova, di quanto riparte più su chi avrebbe toccato
+const RISPARMIA_NAVE: float = 40.0            ## m: l'altezza di una nave, ciminiere e alberi compresi [stima]
+const RISPARMIA_VEL: float = 70.0             ## m/s
+const TOCCA_TERRA: float = 1.3                ## m: appena prima di Danni.passo, che a 1,2 lo dà per perduto
 const PRIMA_DEL_SALTO: int = 36               ## passi fra l'annuncio di un salto e il salto: il tempo di fare nero (Sipario.SECONDI)
 const ESPERIENZA: Dictionary[String, int] = {
 	"novellino": ProfiliIA.Esperienza.NOVELLINO, "normale": ProfiliIA.Esperienza.NORMALE,
@@ -37,6 +41,7 @@ var difficolta: String = "medio"
 var inizio_giocatore: Vector3 = Vector3.ZERO
 var verso_iniziale: Vector3 = Vector3.FORWARD
 var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino: i suoi colpi vanno lì (l'HUD legge presa.chi)
+var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
 
 var _dati: Dictionary = {}
@@ -236,6 +241,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 		a.modello = VoloLontano.new()
 		var p: PilotaIA = PilotaIA.new(a, esperto, seme)
 		p.casa = g.inizio
+		p.inseguibile = volo_fisico == null and difficolta != "difficile" and g.squadra != giocatore.squadra
 		a.pilota = p
 		carica(a, StringName(d.get("carico", "")))
 		if g.squadra == giocatore.squadra:
@@ -399,6 +405,8 @@ const CODA_LONTANO: float = 1300.0     ## m: fin qui ci si regola su chi si inse
 const CODA_NEMICO: float = 230.0       ## m: a questa distanza si va alla sua stessa velocità, e si spara
 const CODA_AMICO: float = 140.0
 const CODA_FRETTA: float = 0.05        ## m/s in più per ogni metro di troppo
+const CODA_TURBO: float = 12.0         ## m/s: vicino a chi si insegue TURBO non dà di più, se no lo si passa in due secondi
+const CODA_SCATTO: float = 0.2         ## …e per ogni metro di distanza in più
 var _davanti: int = -1                 ## chi si sta seguendo: lo si lascia andare un po' più tardi di come lo si è preso
 
 func _segue_me(a: Aereo) -> bool:
@@ -409,6 +417,9 @@ func _segue_me(a: Aereo) -> bool:
 ## formazione. 0 = nessuno
 func _passo_di_chi_e_davanti() -> float:
 	var io: Aereo = giocatore
+	var volo: VoloArcade = io.modello as VoloArcade
+	volo.serrato = 0.0
+	volo.tetto_turbo = INF
 	# all'atterraggio e sul ponte la velocità la decide chi gioca
 	if not io.vivo or io.a_terra or io.comandi.carrello:
 		return 0.0
@@ -434,12 +445,13 @@ func _passo_di_chi_e_davanti() -> float:
 			voto = v
 			meglio = a
 	_davanti = meglio.id if meglio != null else -1
-	(io.modello as VoloArcade).serrato = 0.0
 	if meglio == null:
 		return 0.0
 	var giusta: float = CODA_NEMICO if meglio.pare_nemico(io) else CODA_AMICO
 	var troppo: float = io.pos.distance_to(meglio.pos) - giusta
-	(io.modello as VoloArcade).serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
+	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
+	if meglio.pare_nemico(io):
+		volo.tetto_turbo = meglio.vel.dot(muso) + CODA_TURBO + maxf(0.0, troppo) * CODA_SCATTO
 	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 
@@ -505,6 +517,11 @@ func _comandi(c: ComandiVolo) -> void:
 	m.carrello = c.carrello
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
+	m.automatico = c.automatico
+	if c.automatico:
+		secondo.guida(self, giocatore, c, m)
+	if c.automatico or (giocatore.danni as Danni).intoccabile:
+		secondo.tieni_su(self, giocatore, m)
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
 		_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
@@ -603,6 +620,8 @@ func _danni() -> void:
 		var d: Danni = a.danni as Danni
 		var g: GruppoMissione = gruppi[_gruppo_di[a.id]]
 		d.minimo = g.salute_minima if t < g.protetto_fino else 0.0
+		if d.intoccabile and a.vivo and not a.a_terra and a.pos.y - TOCCA_TERRA <= mondo.quota_suolo(a.pos.x, a.pos.z):
+			risparmia(a)
 		d.passo(a, DT, _ev, caso, mondo)
 		a.salute = d.salute()
 		if a.pilota != null and not d.armamento.gruppi.is_empty():
@@ -767,6 +786,33 @@ func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
 
 
 ## chi finisce contro una nave esplode lì
+## fase di prova («senza_danni»): dove chi gioca sarebbe perduto (mare, terra, una nave, un ponte preso male) si sente la botta e l'aereo
+## riparte in piano, poco più su. Falso per tutti gli altri
+func risparmia(a: Aereo) -> bool:
+	if not (a.danni as Danni).intoccabile:
+		return false
+	var via: Vector3 = Compiti._verso(a.vel, a.avanti())
+	var sotto: float = 0.0
+	for s: float in [0.0, 1.0, 2.0]:
+		var p: Vector3 = a.pos + via * (RISPARMIA_VEL * s)
+		sotto = maxf(sotto, mondo.quota_suolo(p.x, p.z))
+	for n: Nave in navi:
+		if Compiti.piano(n.pos, a.pos) < n.lunga():
+			sotto = maxf(sotto, RISPARMIA_NAVE)
+	var volo: ModelloVolo = (a.modello as Rullaggio).volo if a.modello is Rullaggio else a.modello as ModelloVolo
+	a.metti(Vector3(a.pos.x, sotto + RISPARMIA_SU, a.pos.z), (via + Vector3(0.0, 0.12, 0.0)).normalized(), maxf(a.tas, RISPARMIA_VEL))
+	a.a_terra = false
+	a.modello = volo
+	if volo is VoloArcade:
+		(volo as VoloArcade).inizia(a)
+	elif volo is VoloFisico:
+		(volo as VoloFisico).riparte()
+	var e: Evento = evento(Evento.Tipo.COLLISIONE, a.pos, a.id)
+	e.vel = a.vel
+	e.forza = 0.5
+	return true
+
+
 func _contro_le_navi() -> void:
 	if navi.is_empty():
 		return
@@ -775,7 +821,8 @@ func _contro_le_navi() -> void:
 			continue
 		for n: Nave in navi:
 			if n.taglia(a.pos - a.vel * DT, a.pos) >= 0.0:
-				(a.danni as Danni).esplodi(a, _ev)
+				if not risparmia(a):
+					(a.danni as Danni).esplodi(a, _ev)
 				break
 
 
