@@ -1,0 +1,121 @@
+{
+ "id": "aoba",
+ "categoria": "nave",
+ "nome": "Incrociatore classe Aoba",
+ "versione": 1,
+ "veste": "mogami",
+ "misure": [
+  17.6,
+  33.41,
+  185.2
+ ],
+ "scatola": [
+  [
+   -8.795,
+   -5.894,
+   -92.619
+  ],
+  [
+   8.805,
+   27.511,
+   92.581
+  ]
+ ],
+ "scena": "res://mezzi/navi/aoba/aoba.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 50785,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Aoba, Kinugasa e le quasi uguali Furutaka e Kako: tre torri binate, due a prua e una a poppa.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 5.9,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    6.027,
+    -41.275
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    7.819,
+    -26.871
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    4.886,
+    54.664
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    17.831,
+    -6.464
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    15.156,
+    8.31
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    26.747,
+    24.008
+   ]
+  ],
+  "bocche": [
+   [
+    -6.534,
+    7.132,
+    1.847
+   ],
+   [
+    6.534,
+    7.132,
+    1.847
+   ],
+   [
+    -6.534,
+    7.132,
+    14.774
+   ],
+   [
+    6.534,
+    7.132,
+    14.774
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Sovrastrutture e fumaiolo sono quelli del Mogami.",
+  "Vista dall'alto resta una chiazza scura dove c'era una torre della nave di partenza."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Aoba-class_cruiser [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

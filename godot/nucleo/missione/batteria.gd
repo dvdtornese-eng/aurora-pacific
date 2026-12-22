@@ -60,7 +60,7 @@ func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 	var meglio: Aereo = null
 	var vicino: float = portata * portata
 	for a: Aereo in aerei:
-		if not a.vivo or (a.squadra == squadra and not a_tutti):
+		if not a.vivo or (a.squadra == squadra and not a_tutti) or (agente and a.riservato):
 			continue
 		var d: Vector3 = a.pos - pos
 		var q: float = d.length_squared()

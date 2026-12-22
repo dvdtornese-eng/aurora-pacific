@@ -186,3 +186,11 @@ static func tema() -> Theme:
 	t.set_color("font_placeholder_color", "LineEdit", Color(INCHIOSTRO, 0.5))
 	_tema = t
 	return t
+
+
+## 12450 → «12 450»: lo spazio va bene in ogni lingua
+static func migliaia(n: int) -> String:
+	var t: String = str(n)
+	for i: int in range(t.length() - 3, 0, -3):
+		t = t.insert(i, " ")
+	return t

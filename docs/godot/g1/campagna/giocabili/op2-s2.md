@@ -32,7 +32,7 @@
 | portland | incrociatore | 1100, -700 | 25 | 20 |
 | morris | cacciatorpediniere | -700, -1300 | 25 | 20 |
 
-Finché manca il modello giusto: `portland` usa `minneapolis`, `morris` usa `fletcher`.
+Finché manca il modello giusto: `portland` usa `northampton`, `morris` usa `sims`.
 
 ## Come va, secondo per secondo
 
