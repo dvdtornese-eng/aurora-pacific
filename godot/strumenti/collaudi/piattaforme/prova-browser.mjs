@@ -343,7 +343,8 @@ async function provaVideo(pagina) {
     const v = window.__spia.film = document.createElement('video');
     v.muted = v.playsInline = true; v.src = crea.call(URL, file); v.file = file; v.play().catch(() => {});
   });
-  await pausa(3000);
+  // con la macchina carica aprirlo può voler più di qualche secondo: si aspetta il primo fotogramma, non un tempo fisso
+  for (let i = 0; i < 60 && !await pagina.valuta(() => { const v = window.__spia.film; return !!v.error || (v.readyState >= 2 && v.currentTime > 0.5); }); i++) await pausa(500);
   return pagina.valuta(() => {
     const v = window.__spia.film, t = document.createElement('canvas'), largo = t.width = t.height = 16, d = t.getContext('2d');
     d.drawImage(v, 0, 0, largo, largo);

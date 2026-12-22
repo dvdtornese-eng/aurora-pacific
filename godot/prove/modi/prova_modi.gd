@@ -1,6 +1,8 @@
 extends Prova
 ## I voli liberi: si scrivono da soli, quindi qui si controlla che siano sempre giocabili, con qualunque seme e qualunque aereo.
 
+const PAGINA: GDScript = preload("res://prove/base/prova_pacchetti.gd")
+
 const AEREI: Array[String] = ["f6f", "f4u", "p38", "p40", "sbd", "tbf", "b25", "a6m", "b5n", "g4m"]
 
 
@@ -167,3 +169,31 @@ func _apri(id: StringName, seme: int, aereo: String = "f6f", difficolta: String 
 	var b: Battaglia = Battaglia.new()
 	b.prepara(m, seme)
 	return b
+
+
+## 22/12, nel browser: il volo si scriveva prima che le nuvole fossero scaricate. Un errore, si poteva partire nel bianco, e il cielo
+## della simulazione restava vuoto per tutta la seduta
+func prova_nel_browser_si_aspettano_le_nuvole() -> void:
+	var via: String = "user://prova_modi_cielo.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_modi_cielo.txt", "cielo".to_utf8_buffer())
+	p.flush()
+	var giuste: Dictionary[StringName, String] = {}
+	for id: StringName in Modi.TUTTI:
+		giuste[id] = JSON.stringify(Modi.missione(id, {"aereo": "f4u", "seme": 9}))
+	var cielo: RefCounted = MondoSim._nuvole
+	MondoSim._nuvole = null
+	Pacchetti.usa(PAGINA.PaginaFinta.new([Taglio.di(ScritturaModi.NUVOLE)] as Array[StringName], via))
+	var presto: Dictionary[StringName, Dictionary] = {}
+	for id: StringName in Modi.TUTTI:
+		presto[id] = Modi.missione(id, {"aereo": "f4u", "seme": 9})
+	verifica(MondoSim._nuvole == null, "nessuno legge le nuvole prima che arrivino")
+	verifica(await Pacchetti.prendi([Taglio.di(ScritturaModi.NUVOLE)] as Array[StringName]), "arrivano")
+	for id: StringName in Modi.TUTTI:
+		uguale(JSON.stringify(Modi.col_cielo(presto[id])), giuste[id], "%s: e il volo è quello che sarebbe stato subito" % id)
+	var campagna: Dictionary = Campagna.missione(&"op3-m1")
+	uguale(Modi.col_cielo(campagna), campagna, "una missione della campagna non si tocca")
+	Pacchetti.usa(null)
+	MondoSim._nuvole = cielo
+	DirAccess.remove_absolute(via)

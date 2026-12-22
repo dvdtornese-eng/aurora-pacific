@@ -37,8 +37,15 @@ static func missione(id: StringName, scelte: Dictionary = {}) -> Dictionary:
 	d["id"] = String(id)
 	d["formato"] = 14 if id == &"scuola" else 11
 	d["scelte"] = s
+	if ScritturaModi.senza_cielo():
+		d["senza_cielo"] = true
 	Campagna.metti(id, d, _testi_di(id, d))
 	return d.duplicate(true)
+
+
+## lo stesso volo, scritto di nuovo ora che le nuvole sono arrivate: stessi aerei, partenza nel sereno. Una missione qualunque resta com'è
+static func col_cielo(m: Dictionary) -> Dictionary:
+	return missione(StringName(m["id"]), m["scelte"]) if m.get("senza_cielo", false) else m
 
 
 ## i testi del modo con il nome del modo davanti, più il luogo di questo volo

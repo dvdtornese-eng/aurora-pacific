@@ -102,6 +102,7 @@ func _fai_arrivare() -> bool:
 		return false
 	var servono: Array[StringName] = Pacchetti.della_missione(missione)
 	if Pacchetti.mancano(servono).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
+		missione = Modi.col_cielo(missione)
 		return true
 	Pacchetti.lascia(servono)
 	Traduzioni.prepara()                    # ci si può arrivare prima di ogni schermata
@@ -110,6 +111,8 @@ func _fai_arrivare() -> bool:
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
+	if arrivati:
+		missione = Modi.col_cielo(missione)
 	if arrivati and not _preparate.has(id):
 		await _scarico.prepara(id)
 		_preparate[id] = true
