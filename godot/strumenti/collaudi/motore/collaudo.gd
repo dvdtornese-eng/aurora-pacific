@@ -7,7 +7,8 @@ extends Node
 const PIANO: String = "res://addons/collaudo/piano.json"
 const SCHEDE_FINTE: PackedStringArray = ["llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "paravirtual", "virtual"]
 const FOTOGRAMMI_SOFTWARE: int = 6
-const FOTOGRAMMI_LENTI: int = 2       ## nei simulatori: un fotogramma 3D può costare decine di secondi
+const PASSI_MISURA: int = 12           ## la misura dura sempre tanti passi di gioco: la foto della tappa dopo non dipende da quanti se ne disegnano
+const FOTOGRAMMI_LENTI: int = 1       ## nei simulatori: un fotogramma 3D può costare decine di secondi
 
 var _piano: Dictionary = {}
 var _formato: String = "mac"
@@ -355,6 +356,11 @@ func _misura() -> Dictionary:
 		chiamate = maxi(chiamate, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		triangoli = maxi(triangoli, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	_inizio_script = 0
+	if _software and not _lento:
+		_disegna(false)
+		for i: int in PASSI_MISURA - giri.size():
+			await get_tree().process_frame
+		_disegna(true)
 	var gpu_nota: bool = _quantile(gpu, 0.5) > 0.0
 	var medio: float = _quantile(giri, 0.5)
 	var lunghi: int = 0

@@ -4,7 +4,7 @@
 # Il simulatore ci mette circa 4 minuti ad accendersi: lo si accende una volta sola, mentre Xcode compila.
 set -uo pipefail
 LIB="$1"; TIPO="$2"; USCITE="$3"; shift 3
-NOME=AuroraPacific3D; BUNDLE=it.tornil.aurorapacific3d; SCADE="${SCADE:-480}"
+NOME=AuroraPacific3D; BUNDLE=it.tornil.aurorapacific3d; SCADE="${SCADE:-900}"
 xcodebuild -version
 # il primo modello disponibile del tipo chiesto, sulla versione di iOS più recente
 read -r RUNTIME MODELLO < <(xcrun simctl list -j runtimes | python3 -c '
@@ -58,6 +58,7 @@ prova() {   # PROGETTO
 
 TUTTO=0; ACCESO=""
 for pacco in "$@"; do
+  [ "$pacco" = "$1" ] || [ $TUTTO = 1 ] || break      # i pacchi dopo il primo dicono di chi è la colpa: si provano solo se il primo è rosso
   aperto=""; case "$pacco" in *.tar.gz) tar -xzf "$pacco" -C "$(dirname "$pacco")"; pacco="${pacco%.tar.gz}"; aperto=si;; esac
   pacco="$(cd "$pacco" && pwd)"; progetto="$(basename "$pacco" -ios)"
   compila "$pacco" || { TUTTO=1; continue; }

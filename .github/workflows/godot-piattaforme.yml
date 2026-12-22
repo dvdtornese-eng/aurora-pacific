@@ -208,7 +208,7 @@ jobs:
       - name: Compila con Xcode, installa, avvia, fotografa
         run: |
           $STRUMENTI/piattaforme/simulatore.sh ~/motore-simulatore/libgodot.a ${{ matrix.tipo }} "$PWD/godot-prove/uscite" \
-            godot-prove/pacchi/banco-ios.tar.gz godot-prove/pacchi/gioco-ios.tar.gz
+            godot-prove/pacchi/gioco-ios.tar.gz godot-prove/pacchi/banco-ios.tar.gz
       - name: Giudizio
         if: ${{ !cancelled() }}
         run: node $STRUMENTI/collauda.mjs giudica
