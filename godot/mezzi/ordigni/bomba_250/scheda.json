@@ -1,0 +1,43 @@
+{
+ "id": "bomba_250",
+ "categoria": "ordigno",
+ "nome": "Bomba Tipo 99 n. 25 da 250 chili",
+ "versione": 1,
+ "misure": [
+  0.29,
+  0.34,
+  1.73
+ ],
+ "scatola": [
+  [
+   -0.147,
+   -0.148,
+   -0.866
+  ],
+  [
+   0.146,
+   0.192,
+   0.864
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/bomba_250/bomba_250.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 1400,
+  "lontano": 156
+ },
+ "texture_px": 512,
+ "uso": "Bomba della Marina giapponese da 250 chili: D3A «Val», Zero caccia-bombardieri, D4Y.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 120,
+ "punti": {},
+ "da_rifare": [],
+ "fonti": {
+  "misure": "1,727 m x 29,2 cm, alette 41,3 cm da punta a punta (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "grigia con la punta verde, come le altre bombe della Marina [DA VERIFICARE]"
+ }
+}

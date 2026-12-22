@@ -1,0 +1,83 @@
+{
+ "id": "bomba_250",
+ "categoria": "ordigno",
+ "nome": "Bomba Tipo 99 n. 25 da 250 chili",
+ "versione": 1,
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bomba della Marina giapponese da 250 chili: D3A «Val», Zero caccia-bombardieri, D4Y.",
+ "origine": {
+  "avanti": "-z",
+  "destra": "-x",
+  "alto": "-y"
+ },
+ "misure": {
+  "larghezza": 0.292,
+  "altezza": 0.339,
+  "lunghezza": 1.727
+ },
+ "quota": -0.1484,
+ "triangoli": {
+  "vicino": 1400,
+  "lontano": 156
+ },
+ "texture": {
+  "vicino": 512,
+  "lontano": 64
+ },
+ "fondo": -9,
+ "lontano_da": 120,
+ "lontano_voxel": 0.012,
+ "briciole": 0.15,
+ "lontano_intero": true,
+ "sporge": 0.02,
+ "raggio": 0.06,
+ "ombra_m": 0.4,
+ "lontano_cuoci": [
+  0.1,
+  0.3
+ ],
+ "livrea": {
+  "chiaro": 0.9,
+  "dettaglio": 0.35,
+  "zone": [
+   {
+    "colore": "#74786F",
+    "ruvido": 0.6,
+    "metallo": 0.1
+   },
+   {
+    "colore": "#3F6B45",
+    "y": [
+     0.755,
+     9
+    ],
+    "ruvido": 0.6,
+    "metallo": 0.1
+   }
+  ],
+  "colature": "#3B3C38",
+  "sabbia": "#74786F"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Bomba giapponese Tipo 99 n. 25 fatta con Meshy sull'account di Davide il 22/12/2026 da una fotografia del manuale «Japanese Explosive Ordnance» della tipografia del governo USA (dominio pubblico, https://commons.wikimedia.org/wiki/File:Type_99_No._25_Ordinary_Bomb_Model_1.jpg); originale senza texture di 582.200 triangoli, 14 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, livrea dipinta, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo dell'originale di Meshy, tinte date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [],
+ "fonti": {
+  "misure": "1,727 m x 29,2 cm, alette 41,3 cm da punta a punta (docs/godot/MODELLI-DA-GENERARE.md)",
+  "colore": "grigia con la punta verde, come le altre bombe della Marina [DA VERIFICARE]"
+ }
+}
