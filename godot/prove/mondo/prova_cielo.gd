@@ -212,7 +212,7 @@ func _luma(c: Vector3) -> float:
 func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
 	var dati := DatiCielo.new()
 	var peggio: float = 0.0
-	for gradi_sole: float in [8.5, 15.0, 22.0, 45.0, 70.0]:
+	for gradi_sole: float in [8.5, 10.0, 15.0, 22.0, 30.0, 45.0, 60.0, 70.0]:
 		var sole: float = sin(deg_to_rad(gradi_sole))
 		for azimut: float in [90.0, 120.0, 150.0, 180.0]:
 			var sopra: float = 0.0
@@ -221,14 +221,57 @@ func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
 				peggio = maxf(peggio, sopra - l)
 				sopra = maxf(sopra, l)
 	verifica(peggio < 0.004, "scendendo verso l'orizzonte il cielo non si scurisce (al più %.4f in meno)" % peggio)
-	var sole15: float = sin(deg_to_rad(15.0))
-	var basso: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(1.0)))
-	var alto: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(10.0)))
-	verifica(basso.x > basso.y * 1.1 and basso.x > basso.z * 1.05 and basso.x < basso.z * 1.5,
-			"al mattino, alle spalle del sole, l'orizzonte è rosa-pesca tenue %s" % basso)
-	verifica(alto.z > alto.x * 2.5, "e sopra il cielo resta azzurro %s" % alto)
-	var mezzodi: Vector3 = dati.colore_cielo(sin(deg_to_rad(70.0)), -1.0, sin(deg_to_rad(1.0)))
+## colore della tabella con il sole a `gradi_sole`, guardando ad `azimut` gradi dal sole e `alto` gradi sull'orizzonte
+func _colore(dati: DatiCielo, gradi_sole: float, azimut: float, alto: float) -> Vector3:
+	return dati.colore_cielo(sin(deg_to_rad(gradi_sole)), cos(deg_to_rad(azimut)), sin(deg_to_rad(alto)))
+
+
+## il difetto: a sole alto 14-16 gradi, dalla parte opposta, una fascia rosa-grigia alta un quarto di schermo. La cintura
+## di Venere c'è solo con il sole sotto i 3-4 gradi; a ogni altra ora, di fianco e alle spalle, niente rosa e niente verdi
+func prova_il_rosa_c_è_solo_al_crepuscolo() -> void:
+	var dati := DatiCielo.new()
+	var rosa: float = 0.0
+	var verde: float = 0.0
+	var dove: String = ""
+	for gradi_sole: float in [6.0, 10.0, 14.0, 15.0, 16.0, 30.0, 60.0]:
+		for azimut: float in [90.0, 135.0, 180.0]:
+			for alto: float in [0.5, 2.0, 4.0, 6.0, 9.0, 12.0]:
+				var c: Vector3 = _colore(dati, gradi_sole, azimut, alto)
+				if c.x / c.z > rosa:
+					rosa = c.x / c.z
+					dove = "sole %d, azimut %d, alto %.1f" % [gradi_sole, azimut, alto]
+				verde = maxf(verde, c.y / ((c.x + c.z) * 0.5))
+	verifica(rosa < 1.02, "dal sole a 6 gradi in su il rosso non passa mai il blu (%.2f, %s)" % [rosa, dove])
+	verifica(verde < 1.10, "e l'orizzonte non vira al verde (%.2f)" % verde)
+	for gradi_sole: float in [10.0, 14.0, 15.0, 16.0, 30.0]:
+		for azimut: float in [135.0, 180.0]:
+			var basso: Vector3 = _colore(dati, gradi_sole, azimut, 0.5)
+			var alto: Vector3 = _colore(dati, gradi_sole, azimut, 12.0)
+			verifica(basso.x / basso.z > 0.65 and basso.x / basso.z < 0.92,
+					"sole %d, azimut %d: l'orizzonte opposto è un azzurro lattiginoso appena caldo %s" % [gradi_sole, azimut, basso])
+			verifica(alto.x / alto.z < 0.45 and _luma(alto) < _luma(basso), "e sopra torna l'azzurro, più scuro %s" % alto)
+
+
+func prova_la_cintura_di_venere_con_l_ombra_sotto() -> void:
+	var dati := DatiCielo.new()
+	for gradi_sole: float in [1.0, -2.0]:
+		var ombra: Vector3 = _colore(dati, gradi_sole, 180.0, 0.5)
+		var cintura: Vector3 = _colore(dati, gradi_sole, 180.0, 7.0)
+		var sopra: Vector3 = _colore(dati, gradi_sole, 180.0, 35.0)
+		verifica(cintura.x > cintura.z * 1.1 and cintura.x > cintura.y * 1.1, "sole %d: la cintura è rosa %s" % [gradi_sole, cintura])
+		verifica(ombra.z > ombra.x * 1.15 and _luma(ombra) < _luma(cintura), "sotto c'è l'ombra della Terra, grigio-azzurra %s" % ombra)
+		verifica(sopra.z > sopra.x * 1.3, "sopra il cielo è azzurro %s" % sopra)
+	var mezzodi: Vector3 = _colore(dati, 70.0, 180.0, 1.0)
 	verifica(mezzodi.z > mezzodi.x * 1.5, "a mezzogiorno nessun rosa %s" % mezzodi)
+
+
+## le fasce verticali: sfumature del cielo a 8 bit. Il dithering fermo di mezzo livello le scioglie
+func prova_il_cielo_non_fa_fasce() -> void:
+	var cielo: Cielo = _cielo("mobile")
+	verifica(cielo.get_viewport().use_debanding, "sul telefono l'immagine finita ha il dithering fermo")
+	cielo.get_viewport().use_debanding = false
+	cielo.imposta_profilo(load("res://profili/high.tres") as ProfiloGrafico)
+	verifica(cielo.get_viewport().use_debanding, "e anche col computer")
 
 
 func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:

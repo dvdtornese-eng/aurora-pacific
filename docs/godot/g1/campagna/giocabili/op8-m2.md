@@ -93,26 +93,26 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:47 | obiettivo fallito: varco |  |
 | 4:50 |  | controllo: «Falchi, tornate sopra le navi. Non inseguiteli fino a casa.» |
 | 5:11 |  | controllo: «Corrono ancora, tutti quanti. Tenetevi a qualcosa.» |
-| 5:44 | obiettivo riuscito: flotta |  |
-| 5:44 | esito: vittoria |  |
-| 5:44 |  | controllo: «È scoppiato nella nostra scia. Ho il caffè sul soffitto.» |
-| 5:45 | comincia la fase cessato_allarme |  |
-| 5:49 |  | controllo: «Lo schermo è vuoto. Dalle sette di stamattina, la prima volta. È vuoto.» |
-| 5:54 |  | due: «Ho smesso di contarli! Era come sparare ai tacchini, a casa!» |
-| 5:59 |  | tre: «Non sapevano nemmeno virare, ragazzo. Quelli del quarantadue dove sono finiti?» |
-| 6:04 |  | due: «Non lo so, Tre.» |
+| 5:32 | obiettivo riuscito: flotta |  |
+| 5:32 | esito: vittoria |  |
+| 5:32 |  | controllo: «È scoppiato nella nostra scia. Ho il caffè sul soffitto.» |
+| 5:32 | comincia la fase cessato_allarme |  |
+| 5:37 |  | controllo: «Lo schermo è vuoto. Dalle sette di stamattina, la prima volta. È vuoto.» |
+| 5:42 |  | due: «Ho smesso di contarli! Era come sparare ai tacchini, a casa!» |
+| 5:46 |  | tre: «Non sapevano nemmeno virare, ragazzo. Quelli del quarantadue dove sono finiti?» |
+| 5:52 |  | due: «Non lo so, Tre.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 5:33 | 0 | 100% | 0 |
-| medio | vittoria | 6:07 | 7 | 71% | 2 |
+| medio | vittoria | 5:55 | 7 | 71% | 2 |
 | bravo | vittoria | 4:04 | 9 | 87% | 3 |
 | asso | vittoria | 3:31 | 11 | 97% | 3 |
 | senza_ordine | vittoria | 5:00 | 11 | 72% | 3 |
 | richiamato | vittoria | 4:07 | 11 | 82% | 3 |
-| dietro_agli_zero | vittoria | 6:09 | 9 | 60% | 2 |
+| dietro_agli_zero | vittoria | 5:57 | 9 | 60% | 2 |
 | abbattuto | sconfitta | 2:59 | 3 | 0% | 0 |
 
 ## Che cosa è storico

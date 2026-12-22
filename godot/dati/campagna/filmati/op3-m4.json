@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mezzogiorno: sole quasi a picco, ombre corte, mare blu pieno e nuvolette bianche in basso. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-m4",
+ "comandi_fermi": true,
+ "vero": "La Yorktown in mezzo al cerchio delle navi di scorta, a mezzogiorno; i Wildcat sopra i 3.000 metri; i bombardieri in picchiata che arrivano da 250 gradi, più in basso, rimasti senza scorta.",
+ "inventato": "La sezione del giocatore e le parole.",
+ "inquadrature": [
+  { "dura": 3.6, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [120, 62, 260], "a": [95, 54, 215], "guarda": [0, 16, -40], "fov": [46, 42], "mano": 0.3,
+   "in_piedi": { "da": [90, 80, 330], "a": [72, 70, 280], "guarda": [0, 16, -30], "fov": [58, 54] },
+   "nota": "Da poppa, poco sopra il ponte: la nave lunga e larga, la scia bianca che curva, intorno il cerchio delle altre navi. È la cosa da difendere. Suono: turbine, vento, un altoparlante che chiama ai posti di combattimento." },
+  { "dura": 2.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-9, 3.4, 19], "a": [-7, 2.8, 15.5], "guarda": [2, 0.2, -20], "fov": [48, 44], "mano": 0.2,
+   "in_piedi": { "da": [-5.5, 5, 25], "a": [-4.2, 4.2, 20], "guarda": [1, 0.3, -16], "fov": [62, 58] },
+   "nota": "Dietro al capo, sopra le nuvole piccole: luce piena dall'alto, le ombre delle ali sulla fusoliera. Suono: quattro motori, respiro nella maschera." },
+  { "dura": 3.4, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-7, -3.6, -17], "a": [-5.4, -2.8, -13.5], "guarda": [0, 0.2, 8], "fov": [46, 42], "vicino": 0.3, "mano": 0.15,
+   "in_piedi": { "da": [-4.4, -5, -23], "a": [-3.4, -4, -18], "guarda": [0, 0.4, 6], "fov": [60, 56] },
+   "nota": "Dal basso e davanti al loro capo: la bomba appesa sotto la pancia, dietro di lui gli altri in ordine. Il cielo sopra di loro è vuoto. Suono: nove motori, basso e regolare." },
+  { "dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.8, 1.5, -6.2], "a": [5.0, 1.4, -5.3], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [4.4, 2.0, -9.2], "a": [3.8, 1.8, -7.8], "fov": [58, 54] },
+   "nota": "Il giocatore di profilo, dal lato opposto alle altre missioni. Si sporge a guardare in basso. Suono: il motore vicino." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -2, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4, 3.8, 17], "guarda": [0, -2.5, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: più in basso, contro il mare, una V di V di puntini chiari. La camera si ferma dove comincia il gioco. Suono: il vento che cresce." }
+ ]
+}

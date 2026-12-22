@@ -1,0 +1,2729 @@
+{
+ "nota": "Misure reali dei mezzi. Lunghezze in metri (originale in piedi/pollici dove la fonte li usa). Elenco di valori = più fonti, anche discordanti. Wikipedia è fonte di ripiego. [DA VERIFICARE] = non trovato, non inventare.",
+ "letto_il": "2026-12-21",
+ "avvertenza": "Valori presi da pagine e estratti di ricerca: prima di bloccare un modello ricontrollare sulla fonte. Gli indirizzi di Wikipedia sono la seconda fonte e in alcuni casi la sola.",
+ "mezzi": [
+  {
+   "id": "aereo-f4u",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Vought F4U-1 Corsair",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "dicembre 1942 (VMF-124 e VF-12)",
+     "fonte": "https://www.historyofwar.org/articles/weapons_F4U_us.html"
+    }
+   ],
+   "primo_impiego_pacifico": [
+    {
+     "valore": "14 febbraio 1943 (VMF-124, Guadalcanal/Salomone)",
+     "fonte": "https://www.historyofwar.org/articles/weapons_F4U_us.html"
+    },
+    {
+     "valore": "il VMF-124 arriva a Henderson Field il 12 febbraio 1943",
+     "fonte": "https://www.marines.mil/portals/1/publications/time%20of%20the%20aces_marine%20pilots%20in%20the%20solomons,%201942-1944%20%20pcn%2019000312200.pdf"
+    }
+   ],
+   "lunghezza_m": [
+    {
+     "valore": 10.16,
+     "fonte": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/702965/manuals/F4U_Corsair_Manual.pdf?t=1537260413",
+     "originale": "33 ft 4 in",
+     "nota": "manuale di simulatore, fonte debole"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 12.497,
+     "fonte": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/702965/manuals/F4U_Corsair_Manual.pdf?t=1537260413",
+     "originale": "41 ft 0 in",
+     "nota": "manuale di simulatore"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.902,
+     "fonte": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/702965/manuals/F4U_Corsair_Manual.pdf?t=1537260413",
+     "originale": "16 ft 1 in",
+     "nota": "manuale di simulatore"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 4.064,
+     "fonte": "https://en.wikipedia.org/wiki/Vought_F4U_Corsair",
+     "originale": "13 ft 4 in",
+     "nota": "Hamilton Standard tripala"
+    },
+    {
+     "valore": 3.988,
+     "fonte": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/702965/manuals/F4U_Corsair_Manual.pdf?t=1537260413",
+     "originale": "13 ft 1 in",
+     "nota": "discorda"
+    },
+    {
+     "valore": 4.06,
+     "fonte": "http://www.warbirds.jp/data/us/htm/f4u.htm"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Vought_F4U_Corsair"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "note": "La tabella dati di Wikipedia è della F4U-4 (10,26 x 12,50 x 4,50 m): non usarla per la F4U-1.",
+   "file_g0": "giocatore-f4u.glb"
+  },
+  {
+   "id": "aereo-f6f",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Grumman F6F-3 Hellcat (F6F-5 per confronto)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "primi esemplari al VF-9 a inizio 1943",
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f6f-3-hellcat.html"
+    }
+   ],
+   "primo_impiego_pacifico": [
+    {
+     "valore": "31 agosto 1943, Marcus Island (VF-5)",
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f6f-3-hellcat.html"
+    }
+   ],
+   "lunghezza_m": [
+    {
+     "valore": 10.236,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f6f-3-hellcat.html",
+     "originale": "33 ft 7 in",
+     "nota": "F6F-3"
+    },
+    {
+     "valore": 10.24,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat",
+     "nota": "F6F-5"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 13.056,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f6f-3-hellcat.html",
+     "originale": "42 ft 10 in",
+     "nota": "F6F-3"
+    },
+    {
+     "valore": 13.06,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat",
+     "nota": "F6F-5"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.378,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/f6f-3-hellcat.html",
+     "originale": "11 ft 1 in",
+     "nota": "F6F-3"
+    },
+    {
+     "valore": 3.99,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat",
+     "nota": "F6F-5"
+    },
+    {
+     "valore": 3.988,
+     "fonte": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/naval-aircraft/pdfs/f6f-5.pdf",
+     "originale": "13 ft 1 in",
+     "nota": "F6F-5, assetto diverso"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.988,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat",
+     "originale": "13 ft 1 in",
+     "nota": "F6F-5"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F6F_Hellcat"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "giocatore-f6f.glb"
+  },
+  {
+   "id": "aereo-p38",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Lockheed P-38L Lightning (nel Pacifico anche F, G, J)",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": [
+    {
+     "valore": "4 agosto 1942, prime vittorie nelle Aleutine (P-38E portati allo standard F)",
+     "fonte": "https://www.joebaugher.com/usaf_fighters/p38_18.html"
+    },
+    {
+     "valore": "27 dicembre 1942, Nuova Guinea (P-38F, 39th FS)",
+     "fonte": "https://www.joebaugher.com/usaf_fighters/p38_18.html"
+    }
+   ],
+   "lunghezza_m": [
+    {
+     "valore": 11.532,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196280/lockheed-p-38l-lightning",
+     "originale": "37 ft 10 in"
+    },
+    {
+     "valore": 11.53,
+     "fonte": "https://en.wikipedia.org/wiki/Lockheed_P-38_Lightning"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 15.85,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196280/lockheed-p-38l-lightning",
+     "originale": "52 ft 0 in"
+    },
+    {
+     "valore": 15.85,
+     "fonte": "https://en.wikipedia.org/wiki/Lockheed_P-38_Lightning"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.912,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196280/lockheed-p-38l-lightning",
+     "originale": "12 ft 10 in"
+    },
+    {
+     "valore": 3.91,
+     "fonte": "https://en.wikipedia.org/wiki/Lockheed_P-38_Lightning"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.505,
+     "fonte": "https://img1.wsimg.com/blobby/go/9668d068-4850-4f0a-b24c-94fad410cae7/downloads/220399447-Walk-Around-P-38-Lightning-No-30%20-%20c.pdf?ver=1737924455517",
+     "originale": "11 ft 6 in",
+     "nota": "P-38J, eliche controrotanti"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Lockheed_P-38_Lightning"
+    }
+   ],
+   "corsa_superfici_gradi": {
+    "flap": [
+     8,
+     20,
+     40
+    ],
+    "freni_in_picchiata": 35,
+    "fonte": "https://msfs.dev-pset.com/assets/docs/Lockheed%20P-38L%20Lightning%20POH.pdf",
+    "nota": "fonte debole (simulatore); altre superfici [DA VERIFICARE]"
+   },
+   "file_g0": "giocatore-p38.glb"
+  },
+  {
+   "id": "aereo-p47",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Republic P-47D Thunderbolt (razorback; bubble per confronto)",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": [
+    {
+     "valore": "Fine 1943 nel 35th Fighter Group (Sud-Ovest Pacifico); data esatta [DA VERIFICARE]",
+     "fonte": "http://bobrowen.com/nymas/usaaf3.html"
+    }
+   ],
+   "lunghezza_m": [
+    {
+     "valore": 10.998,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version",
+     "originale": "36 ft 1 in",
+     "nota": "razorback"
+    },
+    {
+     "valore": 11.024,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/858869/republic-p-47",
+     "originale": "36 ft 2 in",
+     "nota": "P-47D"
+    },
+    {
+     "valore": 11.02,
+     "fonte": "https://en.wikipedia.org/wiki/Republic_P-47_Thunderbolt",
+     "nota": "P-47D-40"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 12.421,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version",
+     "originale": "40 ft 9 in"
+    },
+    {
+     "valore": 12.43,
+     "fonte": "https://en.wikipedia.org/wiki/Republic_P-47_Thunderbolt"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.318,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196277/republic-p-47d-razorback-version",
+     "originale": "14 ft 2 in",
+     "nota": "razorback"
+    },
+    {
+     "valore": 4.47,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/858869/republic-p-47",
+     "originale": "14 ft 8 in",
+     "nota": "P-47D"
+    },
+    {
+     "valore": 4.47,
+     "fonte": "https://en.wikipedia.org/wiki/Republic_P-47_Thunderbolt",
+     "nota": "P-47D-40"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.962,
+     "fonte": "https://en.wikipedia.org/wiki/Republic_P-47_Thunderbolt",
+     "originale": "13 ft 0 in",
+     "nota": "Curtiss C542S, D-40; l'elica dei primi razorback è [DA VERIFICARE]"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 4,
+     "fonte": "https://en.wikipedia.org/wiki/Republic_P-47_Thunderbolt"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "giocatore-p47.glb",
+   "altri_file_g0": {
+    "giocatore-p47d.glb": "reimporta dall'originale ad alta risoluzione"
+   }
+  },
+  {
+   "id": "aereo-p51d",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "North American P-51D Mustang",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 9.83,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang",
+     "originale": "32 ft 3 in"
+    },
+    {
+     "valore": 9.83,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 11.278,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang",
+     "originale": "37 ft 0 in"
+    },
+    {
+     "valore": 11.28,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.166,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/north-american-p-51d-mustang",
+     "originale": "13 ft 8 in"
+    },
+    {
+     "valore": 4.077,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang",
+     "nota": "13 ft 4.5 in"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.404,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang",
+     "originale": "11 ft 2 in",
+     "nota": "Hamilton Standard"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 4,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_P-51_Mustang"
+    }
+   ],
+   "corsa_superfici_gradi": {
+    "timone": [
+     -30,
+     30
+    ],
+    "equilibratore": [
+     -20,
+     30
+    ],
+    "alettoni": "10-15 secondo la versione",
+    "flap": 47,
+    "fonte": "https://www.digitalcombatsimulator.com/upload/iblock/aa2/DCS-P-51D_Flight_Manual_EN.pdf",
+    "nota": "manuale di simulatore; flap 47 confermati da https://stephentaylorhistorian.com/wp-content/uploads/2020/04/p-51d-manual-b.pdf"
+   },
+   "file_g0": "p51d.glb"
+  },
+  {
+   "id": "aereo-sbd",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Douglas SBD-5 Dauntless (SBD-3 per il 1942 [DA VERIFICARE])",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "1940",
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless"
+    },
+    {
+     "valore": "SBD-3 dall'inizio del 1941",
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 10.09,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless",
+     "nota": "SBD-5"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 12.66,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.14,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_SBD_Dauntless"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "giocatore-sbd.glb"
+  },
+  {
+   "id": "aereo-tbf",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Grumman TBF-1 Avenger",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "primo TBF-1 alla flotta nel gennaio 1942",
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/t/tbm-avenger.html"
+    }
+   ],
+   "primo_impiego_pacifico": [
+    {
+     "valore": "giugno 1942, Midway (sei aerei del VT-8)",
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/t/tbm-avenger.html"
+    }
+   ],
+   "lunghezza_m": [
+    {
+     "valore": 12.195,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger"
+    },
+    {
+     "valore": 12.471,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/t/tbm-avenger.html",
+     "originale": "40 ft 11 in",
+     "nota": "pagina sul TBM, discorda"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 16.51,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger"
+    },
+    {
+     "valore": 16.51,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/t/tbm-avenger.html",
+     "originale": "54 ft 2 in",
+     "nota": "TBM"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 5.0,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger"
+    },
+    {
+     "valore": 5.004,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/t/tbm-avenger.html",
+     "originale": "16 ft 5 in",
+     "nota": "TBM"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_TBF_Avenger"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "giocatore-tbf.glb"
+  },
+  {
+   "id": "aereo-b25",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "North American B-25J Mitchell",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "B-25 (prime versioni) da inizio 1941",
+     "fonte": "https://en.wikipedia.org/wiki/North_American_B-25_Mitchell"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 16.154,
+     "fonte": "https://b-25history.org/hangar/techspec.htm",
+     "originale": "53 ft 0 in"
+    },
+    {
+     "valore": 16.13,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_B-25_Mitchell",
+     "nota": "B-25H"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 20.593,
+     "fonte": "https://b-25history.org/hangar/techspec.htm",
+     "nota": "67 ft 6.7 in"
+    },
+    {
+     "valore": 20.6,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_B-25_Mitchell",
+     "nota": "B-25H"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.98,
+     "fonte": "https://en.wikipedia.org/wiki/North_American_B-25_Mitchell",
+     "nota": "B-25H; altezza della J [DA VERIFICARE]"
+    },
+    {
+     "valore": 5.105,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196310/north-american-b-25b-mitchell",
+     "originale": "16 ft 9 in",
+     "nota": "B-25B"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.835,
+     "fonte": "https://www.si.edu/object/north-american-b-25j-20-nc-tb-25n-mitchell-carol-jean:nasm_A19860003000",
+     "originale": "12 ft 7 in"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://www.si.edu/object/north-american-b-25j-20-nc-tb-25n-mitchell-carol-jean:nasm_A19860003000"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "note": "Il soggetto «Executive Sweet» è un aereo privato di oggi (B-25J 44-30801): vedi licenze.md.",
+   "file_g0": "giocatore-b25.glb"
+  },
+  {
+   "id": "aereo-c47",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Douglas C-47B Skytrain (C-47A [DA VERIFICARE])",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 19.43,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_C-47_Skytrain"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 29.11,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_C-47_Skytrain"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 5.18,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_C-47_Skytrain"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.516,
+     "fonte": "http://www.douglasdc3.com/faa/a-669.pdf",
+     "nota": "Hamilton 23E50, massimo 11 ft 6-3/8 in"
+    },
+    {
+     "valore": 3.44,
+     "fonte": "http://www.douglasdc3.com/faa/a-669.pdf",
+     "nota": "minimo 11 ft 3-3/8 in"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_C-47_Skytrain"
+    }
+   ],
+   "corsa_superfici_gradi": {
+    "flap": 45,
+    "fonte": "http://www.douglasdc3.com/faa/a-669.pdf",
+    "nota": "altre superfici [DA VERIFICARE]"
+   },
+   "file_g0": "giocatore-c47.glb"
+  },
+  {
+   "id": "aereo-zero2",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Mitsubishi A6M2 modello 21 (Zero)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "1 luglio 1940",
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 9.06,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 12.0,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.05,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+    }
+   ],
+   "elica_diametro_m": [
+    "[DA VERIFICARE]"
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_A6M_Zero"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "note": "Diametro elica del modello 21 non trovato (A6M2-N 2,9 m; A6M5 3,05 m).",
+   "file_g0": "aereo-zero2.glb",
+   "altri_file_g0": {
+    "giocatore-a6m.glb": "reimporta dall'originale ad alta risoluzione"
+   }
+  },
+  {
+   "id": "aereo-zero",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Mitsubishi A6M5 modello 52 (Zero)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "in produzione dall'estate 1943",
+     "fonte": "http://www.warbirds.jp/data/jp/htm/a6m5.html"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 9.121,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/a6m5.html"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 11.0,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/a6m5.html"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.509,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/a6m5.html"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.05,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/a6m5.html",
+     "nota": "Hamilton a giri costanti"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/a6m5.html"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "aereo-zero.glb",
+   "note": "Zero verde del gioco: G0 lo dice più tardo del 1942; che sia un A6M5 è [DA VERIFICARE].",
+   "altri_file_g0": {
+    "giocatore-a6m46.glb": "reimporta dall'originale ad alta risoluzione"
+   }
+  },
+  {
+   "id": "aereo-g3m",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Mitsubishi G4M1 modello 11 «Betty» (il file si chiama g3m ma è un G4M)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "2 aprile 1941",
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_G4M"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 19.97,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_G4M"
+    },
+    {
+     "valore": 19.63,
+     "fonte": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-210---Mitsubishi-G4M-Betty.pdf",
+     "nota": "G4M2"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 24.89,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_G4M"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.9,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_G4M"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.4,
+     "fonte": "https://airpages.ru/eng/jp/g4m.shtml"
+    },
+    {
+     "valore": 3.4,
+     "fonte": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-210---Mitsubishi-G4M-Betty.pdf",
+     "nota": "G4M2, quadripala"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Mitsubishi_G4M",
+     "nota": "G4M1; il G4M2 ne ha 4"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "aereo-g3m.glb",
+   "altri_file_g0": {
+    "giocatore-g3m.glb": "reimporta dall'originale ad alta risoluzione"
+   }
+  },
+  {
+   "id": "aereo-f4f",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Grumman F4F-4 Wildcat",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "1941",
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 8.76,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat",
+     "nota": "F4F-3"
+    },
+    {
+     "valore": 8.8,
+     "fonte": "https://airandspace.si.edu/collection-objects/eastern-division-fm-1-grumman-f4f-4-wildcat/nasm_A19610122000",
+     "nota": "FM-1"
+    },
+    {
+     "valore": 9.093,
+     "fonte": "http://www.aviation-history.com/grumman/f4f.html",
+     "originale": "29 ft 10 in",
+     "nota": "colonna F4F-4; uguale al valore FM-2, controllare"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 11.582,
+     "fonte": "http://www.aviation-history.com/grumman/f4f.html",
+     "originale": "38 ft 0 in"
+    },
+    {
+     "valore": 11.6,
+     "fonte": "https://airandspace.si.edu/collection-objects/eastern-division-fm-1-grumman-f4f-4-wildcat/nasm_A19610122000",
+     "nota": "FM-1"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.581,
+     "fonte": "http://www.aviation-history.com/grumman/f4f.html",
+     "originale": "11 ft 9 in"
+    },
+    {
+     "valore": 3.61,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat",
+     "nota": "F4F-3"
+    },
+    {
+     "valore": 4.5,
+     "fonte": "https://airandspace.si.edu/collection-objects/eastern-division-fm-1-grumman-f4f-4-wildcat/nasm_A19610122000",
+     "nota": "FM-1, discorda molto"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 2.972,
+     "fonte": "https://www.vmfa251.org/pdffiles/Wildcat%20Manual.pdf",
+     "originale": "9 ft 9 in",
+     "nota": "Curtiss Electric; variante del manuale [DA VERIFICARE]"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Grumman_F4F_Wildcat"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-tbd",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Douglas TBD-1 Devastator",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "3 agosto 1937",
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_TBD_Devastator"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 10.67,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_TBD_Devastator"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 15.24,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_TBD_Devastator"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.6,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_TBD_Devastator"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Douglas_TBD_Devastator"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "note": "Ritirato dopo Midway."
+  },
+  {
+   "id": "aereo-pby",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Consolidated PBY-5A Catalina",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 19.46,
+     "fonte": "https://en.wikipedia.org/wiki/Consolidated_PBY_Catalina"
+    },
+    {
+     "valore": 19.456,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/pby-5a-catalina.html",
+     "originale": "63 ft 10 in"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 32.0,
+     "fonte": "https://en.wikipedia.org/wiki/Consolidated_PBY_Catalina"
+    },
+    {
+     "valore": 31.699,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/pby-5a-catalina.html",
+     "originale": "104 ft 0 in"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 6.43,
+     "fonte": "https://en.wikipedia.org/wiki/Consolidated_PBY_Catalina"
+    },
+    {
+     "valore": 5.639,
+     "fonte": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/pby-5a-catalina.html",
+     "originale": "18 ft 6 in",
+     "nota": "discorda"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.505,
+     "fonte": "https://pbycatalina.com/wp-content/uploads/2020/07/PFB-June-2020-Handbook2.pdf",
+     "originale": "11 ft 6 in"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://pbycatalina.com/wp-content/uploads/2020/07/PFB-June-2020-Handbook2.pdf"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-p40",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Curtiss P-40E Warhawk",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "1939 (famiglia P-40)",
+     "fonte": "https://en.wikipedia.org/wiki/Curtiss_P-40_Warhawk"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 9.677,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196309/curtiss-p-40e-warhawk",
+     "originale": "31 ft 9 in"
+    },
+    {
+     "valore": 9.665,
+     "fonte": "https://en.wikipedia.org/wiki/Curtiss_P-40_Warhawk"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 11.379,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196309/curtiss-p-40e-warhawk",
+     "originale": "37 ft 4 in"
+    },
+    {
+     "valore": 11.367,
+     "fonte": "https://en.wikipedia.org/wiki/Curtiss_P-40_Warhawk"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.759,
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196309/curtiss-p-40e-warhawk",
+     "originale": "12 ft 4 in"
+    },
+    {
+     "valore": 3.25,
+     "fonte": "https://en.wikipedia.org/wiki/Curtiss_P-40_Warhawk",
+     "nota": "discorda: assetto diverso"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Curtiss_P-40_Warhawk"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-b17",
+   "tipo": "aereo",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Boeing B-17E Flying Fortress",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 22.504,
+     "fonte": "https://web.archive.org/web/20070826122031/www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2452",
+     "originale": "73 ft 10 in"
+    },
+    {
+     "valore": 22.479,
+     "fonte": "https://www.pearlharboraviationmuseum.org/visit/experiences/our-collection/b-17e-flying-fortress/",
+     "originale": "73 ft 9 in"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 31.623,
+     "fonte": "https://web.archive.org/web/20070826122031/www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2452",
+     "originale": "103 ft 9 in"
+    },
+    {
+     "valore": 31.623,
+     "fonte": "https://www.pearlharboraviationmuseum.org/visit/experiences/our-collection/b-17e-flying-fortress/",
+     "originale": "103 ft 9 in"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 5.842,
+     "fonte": "https://web.archive.org/web/20070826122031/www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2452",
+     "originale": "19 ft 2 in"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://mphildreth.com/wp-content/uploads/2024/01/B-17-Pilot-Training-Manual.pdf"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "note": "Il modello di terzi in CREDITS è un altro allestimento (soggetto «Midland Dime»): controllare che sia un E.",
+   "file_g0": "aereo-b17.glb"
+  },
+  {
+   "id": "aereo-b26",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Martin B-26 Marauder (prima serie, Pacifico 1942)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "prima consegna 1941",
+     "fonte": "http://www.b26.com/img/misc/martin_b26_marauder_specifications.pdf"
+    }
+   ],
+   "primo_impiego_pacifico": [
+    {
+     "valore": "primavera 1942, Sud-Ovest Pacifico",
+     "fonte": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196275/martin-b-26g-marauder"
+    }
+   ],
+   "lunghezza_m": [
+    {
+     "valore": 17.069,
+     "fonte": "https://web.archive.org/web/20070812203035/http://www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2517",
+     "originale": "56 ft 0 in",
+     "nota": "B-26"
+    },
+    {
+     "valore": 17.755,
+     "fonte": "https://web.archive.org/web/20090806062101/http://www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2518",
+     "originale": "58 ft 3 in",
+     "nota": "B-26A"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 19.812,
+     "fonte": "https://web.archive.org/web/20070812203035/http://www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2517",
+     "originale": "65 ft 0 in"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 6.045,
+     "fonte": "https://web.archive.org/web/20070812203035/http://www.nationalmuseum.af.mil/factsheets/factsheet.asp?id=2517",
+     "originale": "19 ft 10 in"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 4.115,
+     "fonte": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-112---Martin-B-26B-C-Marauder.pdf",
+     "originale": "13 ft 6 in",
+     "nota": "Curtiss Electric"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 4,
+     "fonte": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-112---Martin-B-26B-C-Marauder.pdf"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-ki43",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Nakajima Ki-43-IIb Hayabusa",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 8.92,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_Ki-43_Hayabusa"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 10.84,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_Ki-43_Hayabusa"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.27,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_Ki-43_Hayabusa"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 2.79,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_Ki-43_Hayabusa"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_Ki-43_Hayabusa",
+     "nota": "il Ki-43-I ne aveva 2"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-ki61",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Kawasaki Ki-61-I-KAIc Hien",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 8.94,
+     "fonte": "https://en.wikipedia.org/wiki/Kawasaki_Ki-61_Hien"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 12.0,
+     "fonte": "https://en.wikipedia.org/wiki/Kawasaki_Ki-61_Hien"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.7,
+     "fonte": "https://en.wikipedia.org/wiki/Kawasaki_Ki-61_Hien"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Kawasaki_Ki-61_Hien"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-b5n",
+   "tipo": "aereo",
+   "stato_g0": "rigenera su Meshy",
+   "nome": "Nakajima B5N2 «Kate»",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "1938 (B5N1)",
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 10.3,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 15.518,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.7,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.2,
+     "fonte": "https://www.gruppofalchi.com/files/Profile-Publications-Aircraft-141---Nakajima-B5N-Kate.pdf",
+     "originale": "10 ft 6 in"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_B5N"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "aereo-b5n.glb"
+  },
+  {
+   "id": "aereo-d3a",
+   "tipo": "aereo",
+   "stato_g0": "rigenera su Meshy",
+   "nome": "Aichi D3A1 modello 11 «Val»",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "1940 (produzione dal 1939)",
+     "fonte": "https://en.wikipedia.org/wiki/Aichi_D3A"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 10.185,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/D3A1.html"
+    },
+    {
+     "valore": 10.2,
+     "fonte": "https://www.tracesofwar.com/articles/7913/Aichi-D3A-Val.htm"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 14.36,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/D3A1.html"
+    },
+    {
+     "valore": 14.37,
+     "fonte": "https://www.tracesofwar.com/articles/7913/Aichi-D3A-Val.htm"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 3.085,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/D3A1.html",
+     "nota": "coda a terra; ali piegate 3,348"
+    },
+    {
+     "valore": 3.85,
+     "fonte": "https://www.tracesofwar.com/articles/7913/Aichi-D3A-Val.htm",
+     "nota": "discorda: altro assetto"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 3.05,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/D3A1.html",
+     "nota": "Sumitomo Hamilton"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "http://www.warbirds.jp/data/jp/htm/D3A1.html"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]",
+   "file_g0": "aereo-d3a.glb"
+  },
+  {
+   "id": "aereo-h8k",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Kawanishi H8K2 «Emily»",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 28.13,
+     "fonte": "https://en.wikipedia.org/wiki/Kawanishi_H8K"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 38.0,
+     "fonte": "https://en.wikipedia.org/wiki/Kawanishi_H8K"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 9.15,
+     "fonte": "https://en.wikipedia.org/wiki/Kawanishi_H8K"
+    }
+   ],
+   "elica_diametro_m": "[DA VERIFICARE]",
+   "elica_pale": [
+    {
+     "valore": 4,
+     "fonte": "https://en.wikipedia.org/wiki/Kawanishi_H8K"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "aereo-a6m2n",
+   "tipo": "aereo",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Nakajima A6M2-N «Rufe» (idrocaccia)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "1942",
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_A6M2-N"
+    },
+    {
+     "valore": "primi esemplari consegnati nell'aprile 1942",
+     "fonte": "https://npshistory.com/publications/aleu/ww2-aircraft.pdf"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_m": [
+    {
+     "valore": 10.1,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_A6M2-N"
+    },
+    {
+     "valore": 10.13,
+     "fonte": "http://www.airwar.ru/enc/fww2/a6mn.html"
+    }
+   ],
+   "apertura_m": [
+    {
+     "valore": 12.0,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_A6M2-N"
+    }
+   ],
+   "altezza_m": [
+    {
+     "valore": 4.3,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_A6M2-N"
+    },
+    {
+     "valore": 4.31,
+     "fonte": "http://www.airwar.ru/enc/fww2/a6mn.html"
+    }
+   ],
+   "elica_diametro_m": [
+    {
+     "valore": 2.9,
+     "fonte": "http://www.airwar.ru/enc/fww2/a6mn.html"
+    }
+   ],
+   "elica_pale": [
+    {
+     "valore": 3,
+     "fonte": "https://en.wikipedia.org/wiki/Nakajima_A6M2-N"
+    }
+   ],
+   "corsa_superfici_gradi": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-fletcher",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "USS Fletcher (DD-445)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "30 giugno 1942",
+     "fonte": "https://en.wikipedia.org/wiki/USS_Fletcher_(DD-445)"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 114.8,
+     "fonte": "https://en.wikipedia.org/wiki/Fletcher-class_destroyer"
+    },
+    {
+     "valore": 114.681,
+     "fonte": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html",
+     "originale": "376 ft 3 in"
+    },
+    {
+     "valore": 114.732,
+     "fonte": "https://www.navsource.net/archives/05/445.htm",
+     "originale": "376 ft 5 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 12.0,
+     "fonte": "https://en.wikipedia.org/wiki/Fletcher-class_destroyer"
+    },
+    {
+     "valore": 12.09,
+     "fonte": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html",
+     "originale": "39 ft 8 in"
+    },
+    {
+     "valore": 12.065,
+     "fonte": "https://www.navsource.net/archives/05/445.htm",
+     "originale": "39 ft 7 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 5.3,
+     "fonte": "https://en.wikipedia.org/wiki/Fletcher-class_destroyer"
+    },
+    {
+     "valore": 3.962,
+     "fonte": "https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html",
+     "originale": "13 ft 0 in"
+    },
+    {
+     "valore": 4.191,
+     "fonte": "https://www.navsource.net/archives/05/445.htm",
+     "originale": "13 ft 9 in"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "file_g0": "nave-fletcher.glb"
+  },
+  {
+   "id": "nave-fubuki",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "Fubuki (cacciatorpediniere, capoclasse)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "agosto 1928",
+     "fonte": "http://www.navypedia.org/ships/japan/jap_dd_fubuki.htm"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 118.4,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_dd_fubuki.htm"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 10.4,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_dd_fubuki.htm"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 3.2,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_dd_fubuki.htm"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Affondato a Guadalcanal nell'ottobre 1942.",
+   "file_g0": "nave-fubuki.glb"
+  },
+  {
+   "id": "nave-portaerei-usa (yorktown)",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "USS Yorktown (CV-5) / Enterprise (CV-6)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "30 settembre 1937 (CV-5)",
+     "fonte": "https://en.wikipedia.org/wiki/USS_Yorktown_(CV-5)"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 251.384,
+     "fonte": "https://www.navsource.net/archives/02/05.htm",
+     "originale": "824 ft 9 in"
+    },
+    {
+     "valore": 246.736,
+     "fonte": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/y/yorktown-iii.html",
+     "originale": "809 ft 6 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 33.407,
+     "fonte": "https://www.navsource.net/archives/02/05.htm",
+     "nota": "109 ft 6.25 in, massima"
+    },
+    {
+     "valore": 25.375,
+     "fonte": "https://www.navsource.net/archives/02/05.htm",
+     "originale": "83 ft 3 in",
+     "nota": "al galleggiamento"
+    },
+    {
+     "valore": 25.324,
+     "fonte": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/y/yorktown-iii.html",
+     "originale": "83 ft 1 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 7.912,
+     "fonte": "https://www.navsource.net/archives/02/05.htm",
+     "nota": "25 ft 11.5 in, pieno carico"
+    },
+    {
+     "valore": 8.534,
+     "fonte": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/y/yorktown-iii.html",
+     "originale": "28 ft 0 in"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      244.45,
+      26.213
+     ],
+     "fonte": "https://www.navsource.net/archives/02/05.htm",
+     "originale": "802 x 86 ft"
+    },
+    {
+     "valore": [
+      248.107,
+      26.213
+     ],
+     "fonte": "https://en.wikipedia.org/wiki/USS_Yorktown_(CV-5)",
+     "originale": "814 x 86 ft"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "file_g0": "nave-portaerei-usa.glb"
+  },
+  {
+   "id": "nave-portaerei-usa (essex)",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "USS Essex (CV-9)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "31 dicembre 1942",
+     "fonte": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/e/essex-iv.html"
+    }
+   ],
+   "primo_impiego_pacifico": [
+    {
+     "valore": "31 agosto 1943, Marcus Island",
+     "fonte": "https://www.usni.org/magazines/naval-history/2026/april/island-warrior"
+    }
+   ],
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 265.786,
+     "fonte": "http://www.navsource.net/archives/02/09.htm",
+     "originale": "872 ft 0 in"
+    },
+    {
+     "valore": 265.786,
+     "fonte": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/e/essex-iv.html",
+     "originale": "872 ft 0 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 44.958,
+     "fonte": "http://www.navsource.net/archives/02/09.htm",
+     "originale": "147 ft 6 in",
+     "nota": "massima"
+    },
+    {
+     "valore": 28.346,
+     "fonte": "http://www.navsource.net/archives/02/09.htm",
+     "originale": "93 ft 0 in",
+     "nota": "al galleggiamento"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 8.687,
+     "fonte": "http://www.navsource.net/archives/02/09.htm",
+     "originale": "28 ft 6 in"
+    },
+    {
+     "valore": 8.712,
+     "fonte": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/e/essex-iv.html",
+     "originale": "28 ft 7 in"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      262.738,
+      32.918
+     ],
+     "fonte": "https://www.globalsecurity.org/military/systems/ship/cv-9-design.htm",
+     "originale": "862 x 108 ft"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "file_g0": "nave-portaerei-usa.glb"
+  },
+  {
+   "id": "nave-portaerei-1942",
+   "tipo": "nave",
+   "stato_g0": "rigenera su Meshy",
+   "nome": "Hiryu",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "5 luglio 1939",
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 227.4,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm"
+    },
+    {
+     "valore": 222.9,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm",
+     "nota": "al galleggiamento"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 22.3,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm",
+     "nota": "al galleggiamento"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 7.84,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      216.9,
+      27.0
+     ],
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_hiryu.htm"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Affondata il 5 giugno 1942 (Midway). Isola a sinistra.",
+   "file_g0": "nave-portaerei-1942.glb"
+  },
+  {
+   "id": "portaerei-soryu",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Soryu",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "29 dicembre 1937",
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 227.5,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 21.3,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 7.6,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      216.9,
+      26.0
+     ],
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "portaerei-akagi",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Akagi (dopo i lavori, 1938)",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 260.7,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_akagi.htm"
+    },
+    {
+     "valore": 260.67,
+     "fonte": "https://japanese-warship.com/carrier/akagi/"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 31.3,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_akagi.htm"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 8.71,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_akagi.htm"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      249.2,
+      30.5
+     ],
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_akagi.htm"
+    },
+    {
+     "valore": [
+      249.17,
+      30.48
+     ],
+     "fonte": "https://japanese-warship.com/carrier/akagi/"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Isola a sinistra."
+  },
+  {
+   "id": "portaerei-kaga",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Kaga (dopo i lavori, 1935)",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 247.7,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_kaga.htm"
+    },
+    {
+     "valore": 247.65,
+     "fonte": "http://japanese-warship.com/carrier/kaga"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 32.5,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_kaga.htm"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 9.48,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_kaga.htm"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      248.6,
+      30.3
+     ],
+     "fonte": "http://www.navypedia.org/ships/japan/jap_cv_kaga.htm"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "portaerei-shokaku",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Shokaku",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "8 agosto 1941",
+     "fonte": "https://navypedia.org/ships/japan/jap_cv_shokaku.htm"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 257.5,
+     "fonte": "https://navypedia.org/ships/japan/jap_cv_shokaku.htm"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 26.0,
+     "fonte": "https://navypedia.org/ships/japan/jap_cv_shokaku.htm",
+     "nota": "al galleggiamento"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 8.87,
+     "fonte": "https://navypedia.org/ships/japan/jap_cv_shokaku.htm"
+    },
+    {
+     "valore": 9.32,
+     "fonte": "https://navypedia.org/ships/japan/jap_cv_shokaku.htm",
+     "nota": "a pieno carico"
+    }
+   ],
+   "ponte_di_volo_lunghezza_x_larghezza_m": [
+    {
+     "valore": [
+      242.2,
+      29.0
+     ],
+     "fonte": "https://navypedia.org/ships/japan/jap_cv_shokaku.htm"
+    },
+    {
+     "valore": [
+      242.2,
+      29.5
+     ],
+     "fonte": "https://www.kasado.net/AircraftCarriers/Japan/Shokaku_1941.html"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": [
+    {
+     "valore": 14.13,
+     "fonte": "https://www.combinedfleet.com/kojinshavolume6.pdf"
+    },
+    {
+     "valore": 14.15,
+     "fonte": "https://www.combinedfleet.com/kojinshavolume6.pdf"
+    }
+   ]
+  },
+  {
+   "id": "nave-corazzata (pennsylvania)",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "USS Pennsylvania (BB-38)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "12 giugno 1916",
+     "fonte": "https://en.wikipedia.org/wiki/USS_Pennsylvania_(BB-38)"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 185.0,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Pennsylvania_(BB-38)"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 29.6,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Pennsylvania_(BB-38)"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 8.8,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Pennsylvania_(BB-38)"
+    },
+    {
+     "valore": 8.92,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Pennsylvania_(BB-38)"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Candidata: la classe del modello nave-corazzata non è decisa [DA VERIFICARE].",
+   "file_g0": "nave-corazzata.glb"
+  },
+  {
+   "id": "nave-corazzata (north carolina)",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "USS North Carolina (BB-55)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "9 aprile 1941",
+     "fonte": "https://en.wikipedia.org/wiki/USS_North_Carolina_(BB-55)"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 222.11,
+     "fonte": "https://en.wikipedia.org/wiki/USS_North_Carolina_(BB-55)"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 33.02,
+     "fonte": "https://en.wikipedia.org/wiki/USS_North_Carolina_(BB-55)"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 10.82,
+     "fonte": "https://en.wikipedia.org/wiki/USS_North_Carolina_(BB-55)"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Candidata: la classe del modello nave-corazzata non è decisa [DA VERIFICARE].",
+   "file_g0": "nave-corazzata.glb"
+  },
+  {
+   "id": "nave-corazzata (iowa)",
+   "tipo": "nave",
+   "stato_g0": "reimporta dall'originale ad alta risoluzione",
+   "nome": "USS Iowa (BB-61)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "22 febbraio 1943",
+     "fonte": "https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 270.43,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 32.97,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 11.33,
+     "fonte": "https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Candidata: la classe del modello nave-corazzata non è decisa [DA VERIFICARE].",
+   "file_g0": "nave-corazzata.glb"
+  },
+  {
+   "id": "nave-yamato",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Yamato",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "16 dicembre 1941",
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 263.0,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 38.9,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 11.0,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-kongo",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Kongo (classe; configurazione degli anni 40)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "16 agosto 1913",
+     "fonte": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battleship"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 214.58,
+     "fonte": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battleship",
+     "nota": "come costruita"
+    },
+    {
+     "valore": 219.61,
+     "fonte": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battleship",
+     "nota": "Haruna 1945"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 28.04,
+     "fonte": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battleship",
+     "nota": "come costruita"
+    },
+    {
+     "valore": 33.1,
+     "fonte": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battleship",
+     "nota": "Haruna 1945"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 8.22,
+     "fonte": "https://en.wikipedia.org/wiki/Kong%C5%8D-class_battleship",
+     "nota": "come costruita; 1941 [DA VERIFICARE]"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-mogami",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Mogami (incrociatore)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "28 luglio 1935",
+     "fonte": "https://en.wikipedia.org/wiki/Mogami-class_cruiser"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 201.6,
+     "fonte": "https://en.wikipedia.org/wiki/Mogami-class_cruiser"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 20.6,
+     "fonte": "https://en.wikipedia.org/wiki/Mogami-class_cruiser"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 5.5,
+     "fonte": "https://en.wikipedia.org/wiki/Mogami-class_cruiser"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-tone",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Tone (incrociatore)",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 201.6,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 19.4,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 6.2,
+     "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-kagero",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Kagero (cacciatorpediniere)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "6 novembre 1939",
+     "fonte": "https://en.wikipedia.org/wiki/Kager%C5%8D-class_destroyer"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 118.5,
+     "fonte": "https://en.wikipedia.org/wiki/Kager%C5%8D-class_destroyer"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 10.8,
+     "fonte": "https://en.wikipedia.org/wiki/Kager%C5%8D-class_destroyer"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 3.76,
+     "fonte": "https://en.wikipedia.org/wiki/Kager%C5%8D-class_destroyer"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-northampton",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "USS Northampton (CA-26)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "17 maggio 1930",
+     "fonte": "https://en.wikipedia.org/wiki/Northampton-class_cruiser"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 182.88,
+     "fonte": "https://en.wikipedia.org/wiki/Northampton-class_cruiser",
+     "originale": "600 ft 0 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 20.142,
+     "fonte": "https://en.wikipedia.org/wiki/Northampton-class_cruiser",
+     "originale": "66 ft 1 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 4.978,
+     "fonte": "https://en.wikipedia.org/wiki/Northampton-class_cruiser",
+     "originale": "16 ft 4 in"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-new-orleans",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "USS New Orleans (CA-32)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "15 febbraio 1934",
+     "fonte": "https://en.wikipedia.org/wiki/New_Orleans-class_cruiser"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 179.273,
+     "fonte": "https://en.wikipedia.org/wiki/New_Orleans-class_cruiser",
+     "originale": "588 ft 2 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 18.821,
+     "fonte": "https://en.wikipedia.org/wiki/New_Orleans-class_cruiser",
+     "originale": "61 ft 9 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 5.918,
+     "fonte": "https://en.wikipedia.org/wiki/New_Orleans-class_cruiser",
+     "originale": "19 ft 5 in"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-indianapolis",
+   "tipo": "nave",
+   "stato_g0": "rigenera su Meshy",
+   "nome": "USS Indianapolis (CA-35, classe Portland)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "15 novembre 1932",
+     "fonte": "https://en.wikipedia.org/wiki/Portland-class_cruiser"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 186.004,
+     "fonte": "https://en.wikipedia.org/wiki/Portland-class_cruiser",
+     "originale": "610 ft 3 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 20.193,
+     "fonte": "https://en.wikipedia.org/wiki/Portland-class_cruiser",
+     "originale": "66 ft 3 in"
+    },
+    {
+     "valore": 19.66,
+     "fonte": "https://en.wikipedia.org/wiki/Portland-class_cruiser",
+     "originale": "64 ft 6 in",
+     "nota": "di progetto"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 6.401,
+     "fonte": "https://en.wikipedia.org/wiki/Portland-class_cruiser",
+     "originale": "21 ft 0 in",
+     "nota": "medio"
+    },
+    {
+     "valore": 7.01,
+     "fonte": "https://en.wikipedia.org/wiki/Portland-class_cruiser",
+     "originale": "23 ft 0 in",
+     "nota": "massimo"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "file_g0": "nave-indianapolis.glb"
+  },
+  {
+   "id": "nave-atlanta",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "USS Atlanta (CL-51)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "24 dicembre 1941",
+     "fonte": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 164.897,
+     "fonte": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
+     "originale": "541 ft 0 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 16.104,
+     "fonte": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
+     "originale": "52 ft 10 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 6.248,
+     "fonte": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
+     "originale": "20 ft 6 in"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-liberty",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Liberty (mercantile)",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 134.57,
+     "fonte": "https://en.wikipedia.org/wiki/Liberty_ship"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 17.3,
+     "fonte": "https://en.wikipedia.org/wiki/Liberty_ship"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 8.5,
+     "fonte": "https://en.wikipedia.org/wiki/Liberty_ship"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-cimarron",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Petroliera classe Cimarron",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "1939",
+     "fonte": "https://en.wikipedia.org/wiki/Cimarron-class_oiler_(1939)"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 168.554,
+     "fonte": "https://en.wikipedia.org/wiki/Cimarron-class_oiler_(1939)",
+     "originale": "553 ft 0 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 22.86,
+     "fonte": "https://en.wikipedia.org/wiki/Cimarron-class_oiler_(1939)",
+     "originale": "75 ft 0 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 9.855,
+     "fonte": "https://en.wikipedia.org/wiki/Cimarron-class_oiler_(1939)",
+     "originale": "32 ft 4 in"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "nave-trasporto-giapponese",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "Mercantile standard di guerra tipo 2A (proposta come trasporto tipico)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "completati 1943-1945",
+     "fonte": "https://www.combinedfleet.com/Standard2A_c.htm"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 136.754,
+     "fonte": "https://www.combinedfleet.com/Standard2A_c.htm",
+     "originale": "448 ft 8 in"
+    },
+    {
+     "valore": 136.75,
+     "fonte": "http://pwencycl.kgbudge.com/2/a/2A_class.htm"
+    },
+    {
+     "valore": 129.9,
+     "fonte": "https://tokusetsukansen.jpn.org/J/Data/WST.pdf",
+     "nota": "lunghezza di registro, non fuori tutto"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 18.186,
+     "fonte": "https://www.combinedfleet.com/Standard2A_c.htm",
+     "originale": "59 ft 8 in"
+    },
+    {
+     "valore": 18.19,
+     "fonte": "http://pwencycl.kgbudge.com/2/a/2A_class.htm"
+    },
+    {
+     "valore": 18.2,
+     "fonte": "https://tokusetsukansen.jpn.org/J/Data/WST.pdf"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": "[DA VERIFICARE]",
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]",
+   "note": "Il terzo numero delle fonti (11,1 m) è l'altezza di costruzione dello scafo, non il pescaggio."
+  },
+  {
+   "id": "sottomarino-gato",
+   "tipo": "nave",
+   "stato_g0": "non in modelli.csv; modello Meshy indicato come esistente [DA VERIFICARE]",
+   "nome": "Sottomarino classe Gato",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "1 novembre 1941 (Drum)",
+     "fonte": "https://en.wikipedia.org/wiki/Gato-class_submarine"
+    },
+    {
+     "valore": "31 dicembre 1941 (Gato)",
+     "fonte": "https://en.wikipedia.org/wiki/Gato-class_submarine"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 95.0,
+     "fonte": "https://en.wikipedia.org/wiki/Gato-class_submarine"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 8.31,
+     "fonte": "https://en.wikipedia.org/wiki/Gato-class_submarine"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 5.2,
+     "fonte": "https://en.wikipedia.org/wiki/Gato-class_submarine"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "sottomarino-b1",
+   "tipo": "nave",
+   "stato_g0": "non in modelli.csv; modello Meshy indicato come esistente [DA VERIFICARE]",
+   "nome": "Sottomarino tipo B1 (I-15)",
+   "lato": "Giappone",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 108.7,
+     "fonte": "https://en.wikipedia.org/wiki/Type_B_submarine"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 9.3,
+     "fonte": "https://en.wikipedia.org/wiki/Type_B_submarine"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 5.1,
+     "fonte": "https://en.wikipedia.org/wiki/Type_B_submarine"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "mezzo-higgins-lcpr",
+   "tipo": "nave",
+   "stato_g0": "non in modelli.csv; modello Meshy indicato come esistente [DA VERIFICARE]",
+   "nome": "Higgins LCP(R)",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "1941",
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_personnel_ramp.html"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 10.973,
+     "fonte": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/ship-to-shore-movement0.html",
+     "originale": "36 ft 0 in"
+    },
+    {
+     "valore": 10.964,
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_personnel_ramp.html",
+     "nota": "35 ft 11.75 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 3.251,
+     "fonte": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/ship-to-shore-movement0.html",
+     "originale": "10 ft 8 in"
+    },
+    {
+     "valore": 3.289,
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_personnel_ramp.html",
+     "originale": "10 ft 9.5 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 0.914,
+     "fonte": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/ship-to-shore-movement0.html",
+     "originale": "3 ft 0 in"
+    },
+    {
+     "valore": 0.762,
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_personnel_ramp.html",
+     "originale": "2 ft 6 in",
+     "nota": "prua"
+    },
+    {
+     "valore": 1.067,
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_personnel_ramp.html",
+     "originale": "3 ft 6 in",
+     "nota": "poppa"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "mezzo-lcvp",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "LCVP",
+   "lato": "USA",
+   "entrata_in_servizio": "[DA VERIFICARE]",
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 11.074,
+     "fonte": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/ship-to-shore-movement0.html",
+     "originale": "36 ft 4 in"
+    },
+    {
+     "valore": 11.049,
+     "fonte": "http://www.ibiblio.org/hyperwar/USN/ships/LCVP.html",
+     "originale": "36 ft 3 in"
+    },
+    {
+     "valore": 10.897,
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_vehicle_personnel.html",
+     "originale": "35 ft 9 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 3.277,
+     "fonte": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/ship-to-shore-movement0.html",
+     "originale": "10 ft 9 in"
+    },
+    {
+     "valore": 3.302,
+     "fonte": "http://www.ibiblio.org/hyperwar/USN/ships/LCVP.html",
+     "originale": "10 ft 10 in"
+    },
+    {
+     "valore": 3.2,
+     "fonte": "https://www.historyofwar.org/articles/weapons_landing_craft_vehicle_personnel.html",
+     "originale": "10 ft 6 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 0.965,
+     "fonte": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/ship-to-shore-movement0.html",
+     "originale": "3 ft 2 in"
+    },
+    {
+     "valore": 0.914,
+     "fonte": "http://www.ibiblio.org/hyperwar/USN/ships/LCVP.html",
+     "originale": "3 ft 0 in",
+     "nota": "poppa"
+    },
+    {
+     "valore": 0.66,
+     "fonte": "http://www.ibiblio.org/hyperwar/USN/ships/LCVP.html",
+     "originale": "2 ft 2 in",
+     "nota": "prua"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "mezzo-lst",
+   "tipo": "nave",
+   "stato_g0": "procurare (non in modelli.csv)",
+   "nome": "LST-1",
+   "lato": "USA",
+   "entrata_in_servizio": [
+    {
+     "valore": "14 dicembre 1942",
+     "fonte": "https://uswarships.jounin.jp/lst_lst-1_1.htm"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 99.974,
+     "fonte": "https://assets.nicepagecdn.com/674d73d2/4778527/files/LandingShipTank.pdf",
+     "originale": "328 ft 0 in"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 15.24,
+     "fonte": "https://assets.nicepagecdn.com/674d73d2/4778527/files/LandingShipTank.pdf",
+     "originale": "50 ft 0 in"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 2.489,
+     "fonte": "https://assets.nicepagecdn.com/674d73d2/4778527/files/LandingShipTank.pdf",
+     "originale": "8 ft 2 in",
+     "nota": "prua, carica"
+    },
+    {
+     "valore": 4.293,
+     "fonte": "https://assets.nicepagecdn.com/674d73d2/4778527/files/LandingShipTank.pdf",
+     "originale": "14 ft 1 in",
+     "nota": "poppa, carica"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  },
+  {
+   "id": "mezzo-daihatsu",
+   "tipo": "nave",
+   "stato_g0": "non in modelli.csv; modello Meshy indicato come esistente [DA VERIFICARE]",
+   "nome": "Daihatsu (chiatta da sbarco da 14 m)",
+   "lato": "Giappone",
+   "entrata_in_servizio": [
+    {
+     "valore": "1935",
+     "fonte": "http://www.navypedia.org/ships/japan/jap_aux_lc.htm"
+    }
+   ],
+   "primo_impiego_pacifico": "[DA VERIFICARE]",
+   "lunghezza_fuori_tutto_m": [
+    {
+     "valore": 14.6,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_aux_lc.htm"
+    }
+   ],
+   "larghezza_m": [
+    {
+     "valore": 3.35,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_aux_lc.htm"
+    }
+   ],
+   "altezza_totale_m": "[DA VERIFICARE]",
+   "pescaggio_m": [
+    {
+     "valore": 0.76,
+     "fonte": "http://www.navypedia.org/ships/japan/jap_aux_lc.htm"
+    }
+   ],
+   "altezza_ponte_sul_mare_m": "[DA VERIFICARE]"
+  }
+ ]
+}

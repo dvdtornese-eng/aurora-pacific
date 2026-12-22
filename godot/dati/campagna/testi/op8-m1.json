@@ -3,8 +3,8 @@
  "missione": "op8-m1",
  "voci": {
   "capo": {"chi": "Il comandante della squadriglia: oggi vola lui davanti", "tono": "uomo sui trentacinque anni, calmo, frasi corte; alza la voce una volta sola, quando il ragazzo si butta", "canale": "radio d'aereo, disturbi"},
-  "tre": {"chi": "Il Tre: era già a bordo a Santa Cruz", "tono": "uomo sui ventotto anni, asciutto, non alza mai la voce; personaggio inventato, non imita nessuno", "canale": "radio d'aereo, motore sotto la voce"},
-  "quattro": {"chi": "Il Quattro, al primo combattimento: fra otto giorni sarà la tua ala", "tono": "ragazzo di vent'anni, parla troppo in fretta, prima per l'entusiasmo e poi per la paura", "canale": "radio d'aereo, disturbi"}
+  "tre": {"nome": { "en": "THREE", "it": "TRE", "es": "TRES", "fr": "TROIS", "de": "DREI", "ja": "3番機", "pt": "TRÊS" }, "chi": "Il Tre: era già a bordo a Santa Cruz", "tono": "uomo sui ventotto anni, asciutto, non alza mai la voce; personaggio inventato, non imita nessuno", "canale": "radio d'aereo, motore sotto la voce"},
+  "quattro": {"nome": { "en": "FOUR", "it": "QUATTRO", "es": "CUATRO", "fr": "QUATRE", "de": "VIER", "ja": "4番機", "pt": "QUATRO" }, "chi": "Il Quattro, al primo combattimento: fra otto giorni sarà la tua ala", "tono": "ragazzo di vent'anni, parla troppo in fretta, prima per l'entusiasmo e poi per la paura", "canale": "radio d'aereo, disturbi"}
  },
 
  "testi": {

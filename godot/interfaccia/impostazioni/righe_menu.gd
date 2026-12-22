@@ -91,7 +91,7 @@ static func titoletto(frase: String, p: float) -> Label:
 static func dato(nome: String, valore: String, p: float) -> HBoxContainer:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(10.0 * p))
-	var n: Label = _testo(nome, TemaUI.testo(), 12.0, TemaUI.SPENTO, p)
+	var n: Label = _testo(nome, TemaUI.testo(), 13.0, TemaUI.SPENTO, p)
 	n.size_flags_stretch_ratio = 0.85
 	h.add_child(n)
 	var v: Label = _testo(valore, TemaUI.testo(), 13.0, TemaUI.CREMA, p)

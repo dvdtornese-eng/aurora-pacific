@@ -3,9 +3,9 @@
  "missione": "op8-m2",
  "voci": {
   "capo": {"chi": "Il comandante della squadriglia, nella sala piloti", "tono": "uomo sui trentacinque anni, calmo, parla come chi ha dormito poco e ha già deciso; affida la sezione al giocatore senza farla lunga", "canale": "sala chiusa, ventilatori, passi sul ponte sopra la testa"},
-  "controllo": {"chi": "Il direttore dei caccia della Enterprise, al buio davanti allo schermo", "tono": "uomo sui trent'anni, veloce e preciso, sembra annoiato finché non lo è più; vede tutto e non vede il cielo", "canale": "radio di bordo, stanza chiusa, altre voci basse dietro"},
+  "controllo": {"nome": { "en": "ENTERPRISE", "it": "ENTERPRISE", "es": "ENTERPRISE", "fr": "ENTERPRISE", "de": "ENTERPRISE", "ja": "エンタープライズ", "pt": "ENTERPRISE" }, "chi": "Il direttore dei caccia della Enterprise, al buio davanti allo schermo", "tono": "uomo sui trent'anni, veloce e preciso, sembra annoiato finché non lo è più; vede tutto e non vede il cielo", "canale": "radio di bordo, stanza chiusa, altre voci basse dietro"},
   "due": {"chi": "Il Due, la tua ala", "tono": "ragazzo di vent'anni alla prima battaglia; parla troppo in fretta, si entusiasma, alla fine gli manca la voce", "canale": "radio d'aereo, disturbi"},
-  "tre": {"chi": "Il Tre, capo dell'altra coppia: era già a bordo a Santa Cruz", "tono": "uomo sui ventotto anni, asciutto, non alza mai la voce; si fida poco e quando si fida lo dice con mezza frase; personaggio inventato, non imita nessuno", "canale": "radio d'aereo, motore sotto la voce"}
+  "tre": {"nome": { "en": "THREE", "it": "TRE", "es": "TRES", "fr": "TROIS", "de": "DREI", "ja": "3番機", "pt": "TRÊS" }, "chi": "Il Tre, capo dell'altra coppia: era già a bordo a Santa Cruz", "tono": "uomo sui ventotto anni, asciutto, non alza mai la voce; si fida poco e quando si fida lo dice con mezza frase; personaggio inventato, non imita nessuno", "canale": "radio d'aereo, motore sotto la voce"}
  },
 
  "testi": {
