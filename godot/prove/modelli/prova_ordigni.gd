@@ -3,11 +3,16 @@ extends Prova
 
 
 func _aereo(tipo: StringName, appeso: StringName) -> VistaAereo:
+	return _con(tipo, [appeso])
+
+
+func _con(tipo: StringName, portati: Array) -> VistaAereo:
 	var a: Aereo = Aereo.new()
 	a.id = 7
 	a.tipo = tipo
-	a.appeso = appeso
-	a.carico_rimasto = int(appeso != &"")
+	a.portati.assign(portati)
+	a.appeso = a.portati[0]
+	a.carico_rimasto = a.portati.size()
 	var v: VistaAereo = VistaAereo.new()
 	radice.add_child(v)
 	v.prepara(a, load("res://profili/high.tres") as ProfiloGrafico)
@@ -21,10 +26,95 @@ func prova_il_siluro_sta_sotto_la_pancia_finche_non_si_stacca() -> void:
 	if s != null:
 		var pancia: float = v.scheda.punto(&"carichi").y
 		verifica(absf(s.position.x) < 0.5 and s.position.y < pancia - 0.2, "sotto la pancia, non dentro (%s)" % s.position)
-	(v.mezzo as Aereo).appeso = &""
-	v.passo_fatto()
+	_stacca(v)
 	await fotogrammi(1)
 	verifica(v.get_node_or_null(^"siluro_91") == null, "sganciato, sotto non c'è più")
+	v.queue_free()
+
+
+func _stacca(v: VistaAereo) -> void:
+	var a: Aereo = v.mezzo as Aereo
+	a.carico_rimasto -= 1
+	a.appeso = a.portati[a.portati.size() - a.carico_rimasto] if a.carico_rimasto > 0 else &""
+	v.passo_fatto()
+
+
+func _appesi(v: VistaAereo) -> Array:
+	return v._appesi.map(func(n: Node3D) -> float: return snappedf(n.position.x, 0.1))
+
+
+## Prima del 22/12 si vedeva solo il prossimo a staccarsi: un Dauntless con tre bombe ne mostrava una, un Wildcat con due ne aveva una sotto
+## la sola ala destra
+func prova_ogni_bomba_ha_il_suo_posto() -> void:
+	var sbd: VistaAereo = _con(&"sbd", Ordigno.CARICHI[&"bombe_500_100_100"])
+	uguale(_appesi(sbd), [0.0, 2.6, -2.6], "Dauntless: la grande sotto la pancia, le piccole sotto le ali")
+	var ala: Node3D = sbd._appesi[1]
+	_stacca(sbd)
+	uguale([_appesi(sbd), sbd._appesi[0] == ala], [[2.6, -2.6], true], "se ne va la grande, le altre non si muovono")
+	_stacca(sbd)
+	uguale(_appesi(sbd), [-2.6], "poi una per volta")
+	_stacca(sbd)
+	uguale(_appesi(sbd), [], "e alla fine niente")
+	sbd.queue_free()
+	for d: Array in [[&"f4f", &"bombe_100_100"], [&"f4u", &"bombe_500_500"]]:
+		var v: VistaAereo = _con(d[0], Ordigno.CARICHI[d[1]])
+		var x: Array = _appesi(v)
+		verifica(x.size() == 2 and x[0] == -x[1] and x[0] != 0.0, "%s con due: una per ala (%s)" % [d[0], x])
+		v.queue_free()
+	var b25: VistaAereo = _con(&"b25", Ordigno.CARICHI[&"bombe_500_x4"])
+	uguale(_appesi(b25).size(), 1, "quattro bombe e un attacco solo: si vede la prima")
+	_stacca(b25)
+	uguale(_appesi(b25).size(), 1, "e poi quella dopo, allo stesso posto")
+	b25.queue_free()
+
+
+## il pezzo deve toccare la pancia o l'ala, o starci sotto di un palmo: al Wildcat pendevano a 24 centimetri, nel vuoto
+func prova_gli_attacchi_stanno_sull_aereo() -> void:
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(id), &"aereo")
+		if s == null or s.id != StringName(id) or not s.punti.has(&"carichi") or not ResourceLoader.exists(s.scena):
+			continue
+		var n: Node3D = (load(s.scena) as PackedScene).instantiate() as Node3D
+		radice.add_child(n)
+		var facce: PackedVector3Array = []
+		for m: Node in n.get_node(^"Vicino").find_children("*", "MeshInstance3D", true, false):
+			if not String(m.name).begins_with("Elica"):
+				facce.append_array((n.global_transform.affine_inverse() * (m as MeshInstance3D).global_transform) * (m as MeshInstance3D).mesh.get_faces())
+		for p: Vector3 in s.punti[&"carichi"]:
+			var sotto: float = INF
+			for dz: float in [-0.25, 0.0, 0.25]:
+				for i: int in range(0, facce.size(), 3):
+					var c: Variant = Geometry3D.ray_intersects_triangle(Vector3(p.x, -5.0, p.z + dz), Vector3.UP, facce[i], facce[i + 1], facce[i + 2])
+					if c != null:
+						sotto = minf(sotto, (c as Vector3).y)
+			verifica(sotto - p.y > -0.12 and sotto - p.y < 0.14, "%s: l'attacco a x %.1f sta a %.2f m dall'aereo" % [id, p.x, sotto - p.y])
+		n.queue_free()
+
+
+func prova_da_lontano_le_bombe_delle_ali_non_costano() -> void:
+	var v: VistaAereo = _con(&"sbd", Ordigno.CARICHI[&"bombe_500_100_100"])
+	verifica(v._appesi[0].has_node(^"Lontano") and not v._appesi[1].has_node(^"Lontano"), "solo quella grande si disegna anche da lontano")
+	v.queue_free()
+
+
+## la simulazione stacca tutto da sotto la pancia: la vista parte dall'ala e raggiunge la strada vera senza scivolare di lato
+func prova_la_bomba_dell_ala_comincia_a_cadere_dall_ala() -> void:
+	var o: Ordigno = Ordigno.new()
+	o.id = 9
+	o.tipo = &"bomba_100"
+	var v: VistaOrdigno = VistaOrdigno.new()
+	radice.add_child(v)
+	v.prepara(o, load("res://profili/mobile.tres") as ProfiloGrafico)
+	v.si_stacca_da(Vector3(2.6, 0.9, 0.0))
+	v.disegna(1.0, 0.01)
+	var corpo: Node3D = v.get_child(0) as Node3D
+	verifica(corpo.position.x > 2.5, "nasce sotto l'ala (%s)" % corpo.position)
+	for i: int in 30:
+		v.disegna(1.0, 1.0 / 60.0)
+	verifica(corpo.position.x > 2.0, "mezzo secondo dopo è ancora dalla sua parte (%s)" % corpo.position)
+	for i: int in 150:
+		v.disegna(1.0, 1.0 / 60.0)
+	uguale(corpo.position, Vector3.ZERO, "tre secondi dopo è sulla sua strada")
 	v.queue_free()
 
 
