@@ -1,6 +1,6 @@
 {
  "passi": [
-  {"finche": "da_nord", "fai": "vai", "dove": [300, -2200], "quota": 700},
+  {"finche": "da_nord", "fai": "vai", "dove": [6800, 13300], "quota": 700},
   {"finche": "ventaglio", "fai": "caccia", "chi": ["n1", "n2", "n3"], "bassa": 60},
   {"finche": "tregua", "fai": "caccia", "chi": ["n1", "n2", "n3", "h1", "h2", "z1", "e4", "h3"], "bassa": 60},
   {"dopo": "tregua", "finche": "cessato", "fai": "caccia", "chi": ["h5", "h6", "e5"], "bassa": 60},

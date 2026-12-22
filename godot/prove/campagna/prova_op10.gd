@@ -17,12 +17,15 @@ func prova_op10_m4_senza_sparare() -> void:
 	b.prepara(Campagna.missione(&"op10-m4").duplicate(true), 1)
 	var chi: PilotaFinto = PilotaMissione.per(&"op10-m4", 1)
 	chi.bravura = 0.5
+	var nel_bianco: int = 0
 	while not b.finita and b.secondi() < 600.0:
 		b.eventi.clear()
 		var c: ComandiVolo = chi.decidi(b)
 		c.fuoco = false
 		b.passo(c)
 		b.passo_n += 1
+		nel_bianco += int(b.mondo.nuvola(b.giocatore.pos, b.secondi()) > 0.15)
+	verifica(nel_bianco < b.passo_n * 0.02, "op10-m4: la battaglia si vede, non sta dentro una nuvola (%.1f%% del tempo)" % (100.0 * nel_bianco / b.passo_n))
 	var fuori: int = 0
 	for id: String in b.storia.scattati:
 		fuori += int(id.ends_with("_giu") and id not in ["h4_giu", "due_giu"])
