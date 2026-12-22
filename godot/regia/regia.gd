@@ -1,38 +1,290 @@
 class_name Regia
 extends Node3D
 ## La camera del gioco, una sola. Chi vuole un'inquadratura la chiede qui; nessun altro sposta la camera.
-## G1: inseguimento e cabina. Le altre (ala, muso, coda, passaggio, libera, cinema, kill cam) arrivano in G2 con l'area regia.
+##   cambia_vista()  guarda_dietro(sì)  guarda(angoli)  scuoti(forza, pos)  proietta(filmato)  salta()
+## Regole di Davide che valgono qui: l'aereo si vede intero; in virata l'orizzonte resta dritto; in volo la camera è ferma e trema
+## appena, e solo per scoppi e colpi presi; da dietro a tremare è il mondo, l'aereo non si sposta di un pixel.
 
-enum Vista { INSEGUI, CABINA }
+signal vista_cambiata(v: Vista)
+signal filmato_finito
 
-const DIETRO: float = 13.0               ## metri dietro al centro dell'aereo
-const SOPRA: float = 3.4
-const RITARDO: float = 6.0               ## quanto in fretta la camera segue l'assetto, 1/s
+enum Vista { INSEGUI, CABINA, DORSO, ALA, MUSO, CODA, PASSAGGIO, INDIETRO, LIBERA }
 
-@export var vista: Vista = Vista.INSEGUI
+const GIRO: Array[Vista] = [Vista.INSEGUI, Vista.CABINA, Vista.DORSO, Vista.ALA, Vista.MUSO, Vista.CODA, Vista.PASSAGGIO]
+const FOV: Dictionary[Vista, float] = {
+	Vista.INSEGUI: 60.0, Vista.CABINA: 62.0, Vista.DORSO: 66.0, Vista.ALA: 70.0, Vista.MUSO: 70.0, Vista.CODA: 62.0,
+	Vista.PASSAGGIO: 60.0, Vista.INDIETRO: 62.0, Vista.LIBERA: 50.0,
+}
+## di quanto le camere attaccate all'aereo guardano in basso, rad
+const GIU: Dictionary[Vista, float] = { Vista.CABINA: 0.05, Vista.DORSO: 0.07, Vista.ALA: 0.03, Vista.MUSO: 0.05, Vista.CODA: 0.07 }
+const PUNTO: Dictionary[Vista, StringName] = { Vista.CABINA: &"occhi", Vista.DORSO: &"dorso", Vista.ALA: &"ala", Vista.MUSO: &"muso", Vista.CODA: &"coda" }
+const VICINO_ATTACCATA: float = 0.05
+const VICINO: float = 0.5
+const SOPRA_SUOLO: float = 2.0
+## scossa: frazione dell'altezza dello schermo al massimo (Davide: «deve essere leggera»), quanto dura, quanto è morbida
+const SCOSSA_SCHERMO: float = 0.006
+const SCOSSA_CALA: float = 1.2
+const SCOSSA_ATTACCO: float = 8.0
+const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
+const LONTANO_RIPRESE: float = 1500.0
+
+var vista: Vista = Vista.INSEGUI
 var soggetto: VistaMezzo
-var scossa: Vector3 = Vector3.ZERO       ## la scrive l'area effetti, in metri; qui si pesa con l'impostazione
-var _assetto: Quaternion = Quaternion.IDENTITY
+var viste: Dictionary[int, VistaMezzo] = {}  ## tutti i mezzi in scena: è lo stesso dizionario di ScenaVolo
+var filmato: Filmato                         ## in corso, o null
+## dove guarda il pilota o la camera libera: x = a destra, y = in alto, rad. Lo scrivono i comandi
+var sguardo: Vector2 = Vector2.ZERO
+var libera_distanza: float = 25.0
+
+var _indietro: bool = false
+var _su: Vector3 = Vector3.UP                ## il «sopra» del volo, liscio
+var _voluta: Vector3                         ## dove dovrebbe stare la camera da dietro
+var _pos: Vector3
+var _pronta: bool = false
+var _k: float = 1.0
+var _k_per: Vector3 = Vector3.ZERO           ## schermo e soggetto per cui vale _k
+var _passaggio: Vector3 = Vector3.INF
+var _scossa: float = 0.0
+var _scossa_mira: float = 0.0
+var _tempo: float = 0.0
+var _ultima_ripresa: float = -INF
+var _caso: RandomNumberGenerator = RandomNumberGenerator.new()   ## solo per l'occhio: non tocca la simulazione
 
 @onready var camera: Camera3D = $Camera
 
 
+func _ready() -> void:
+	_caso.seed = 1942
+	Mondo.origine_spostata.connect(_origine_spostata)
+
+
+func _origine_spostata(salto: Vector3) -> void:
+	_pos -= salto
+	_voluta -= salto
+	_passaggio -= salto
+
+
 func inquadra(v: VistaMezzo) -> void:
 	soggetto = v
-	_assetto = v.mezzo.assetto
+	_su = v.mezzo.sopra()
+	_pronta = false
+	_passaggio = Vector3.INF
+
+
+func metti_vista(v: Vista) -> void:
+	if v == vista:
+		return
+	vista = v
+	_pronta = false
+	_passaggio = Vector3.INF
+	sguardo = Vector2.ZERO
+	vista_cambiata.emit(v)
+
+
+func cambia_vista() -> void:
+	metti_vista(GIRO[(GIRO.find(vista) + 1) % GIRO.size()])
+
+
+## finché si tiene premuto si guarda la propria coda
+func guarda_dietro(si: bool) -> void:
+	_indietro = si
+
+
+## uno scoppio, un colpo preso. forza 0..1 a bruciapelo; pos in coordinate vere (INF = addosso), raggio = dove non si sente più
+func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> void:
+	var vicino: float = 1.0
+	if pos != Vector3.INF:
+		vicino = clampf(1.0 - Mondo.in_scena(pos).distance_to(camera.global_position) / raggio, 0.0, 1.0)
+	_scossa_mira = minf(1.0, _scossa_mira + forza * vicino * vicino)
+
+
+## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
+func evento(e: Evento) -> void:
+	if e.tipo != Evento.Tipo.ABBATTUTO or soggetto == null or e.da != soggetto.mezzo.id or not viste.has(e.chi):
+		return
+	if filmato != null or _tempo - _ultima_ripresa < RIPOSO_RIPRESE or not Impostazioni.leggi("gioco/riprese"):
+		return
+	var preda: Vector3 = viste[e.chi].global_position
+	if preda.distance_to(soggetto.global_position) > LONTANO_RIPRESE:
+		return
+	_ultima_ripresa = _tempo
+	# dal lato opposto a chi spara: si vede il colpito davanti e il giocatore che arriva
+	var lato: float = -signf((soggetto.global_position - preda).dot(viste[e.chi].global_basis.x))
+	proietta(Filmato.abbattimento(e.chi, lato if lato != 0.0 else 1.0))
+
+
+func proietta(f: Filmato) -> void:
+	if filmato != null:
+		filmato.finisci()
+	filmato = f
+	f.inizia(self)
+
+
+## il giocatore tocca lo schermo: si torna subito al gioco
+func salta() -> void:
+	if filmato != null:
+		_chiudi_filmato()
+
+
+func _chiudi_filmato(arrivato: bool = false) -> void:
+	filmato.finisci()
+	filmato = null
+	_pronta = _pronta and arrivato
+	filmato_finito.emit()
 
 
 ## dopo che i mezzi sono stati disegnati, prima di mare e cielo. Tutto in coordinate di scena
 func aggiorna(delta: float) -> void:
-	if soggetto == null:
+	_tempo += delta
+	if filmato != null:
+		if filmato.aggiorna(delta, camera):
+			_trema(delta, Vector3.INF)
+			return
+		_chiudi_filmato(filmato.arriva_al_gioco())
+	if soggetto == null or not is_instance_valid(soggetto):
 		return
-	var t: Transform3D = soggetto.global_transform
-	var q: Quaternion = t.basis.get_rotation_quaternion()
-	if vista == Vista.CABINA and soggetto.scheda != null:
-		camera.global_transform = Transform3D(t.basis, t * soggetto.scheda.punto(&"occhi"))
+	_trema(delta, camera_di_gioco(delta))
+
+
+## mette la camera dove la vuole la vista scelta. Restituisce il punto attorno a cui può tremare (INF = trema tutta)
+func camera_di_gioco(delta: float) -> Vector3:
+	var t: Transform3D = soggetto.global_transform.orthonormalized()
+	_su = _sopra_del_volo(t, delta)
+	var v: Vista = Vista.INDIETRO if _indietro else vista
+	camera.fov = FOV[v]
+	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
+	var centro: Vector3 = Vector3.INF
+	match v:
+		Vista.INSEGUI:
+			_da_dietro(t, delta)
+			centro = t.origin
+		Vista.INDIETRO:
+			_guarda_coda(t)
+			centro = t.origin
+		Vista.PASSAGGIO:
+			_dal_punto(t, delta)
+		Vista.LIBERA:
+			_libera(t)
+		_:
+			_attaccata(t, v)
+	return centro
+
+
+func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:
+	var a: Quaternion = soggetto.assetto_volo()
+	if a.length_squared() > 0.5:
+		return a * Vector3.UP
+	return Inquadratura.sopra_del_volo(_su, -t.basis.z, t.basis.y, delta)
+
+
+## da dietro, con un attimo di ritardo
+func _da_dietro(t: Transform3D, delta: float) -> void:
+	var avanti: Vector3 = -t.basis.z
+	var vel: float = soggetto.mezzo.vel.length()
+	var schermo: Vector2 = get_viewport().get_visible_rect().size
+	var per: Vector3 = Vector3(schermo.x, schermo.y, soggetto.get_instance_id())
+	if per != _k_per:
+		_k = Inquadratura.allontana(soggetto.misure(), Inquadratura.CROCIERA, camera.fov, schermo, soggetto.centro())
+		_k_per = per
+	var lontana: float = Inquadratura.distanza(vel) * _k
+	var su: float = Inquadratura.SOPRA * _k
+	var ritardo: float = vel / Inquadratura.SEGUE
+	var voluta: Vector3 = t.origin - avanti * (lontana - ritardo) + _su * su
+	# la prima volta, e dopo un salto, si parte già dove si starebbe in volo dritto
+	if not _pronta or voluta.distance_squared_to(_voluta) > 3600.0:
+		_pos = voluta - avanti * ritardo
+		_pronta = true
 	else:
-		_assetto = _assetto.slerp(q, 1.0 - exp(-RITARDO * delta)).normalized()
-		var k: float = maxf(1.0, soggetto.scheda.misure.x / 12.5) if soggetto.scheda != null else 1.0
-		var b: Basis = Basis(_assetto)
-		camera.global_transform = Transform3D(b, t.origin + b * Vector3(0.0, SOPRA, DIETRO) * k)
-	camera.global_position += camera.global_basis * scossa * float(Impostazioni.leggi("accesso/scossa_camera"))
+		_pos = Inquadratura.insegui(_pos, _voluta, voluta, Inquadratura.SEGUE, delta)
+	_voluta = voluta
+	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
+	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
+	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
+	_metti(_pos, mira, _su)
+
+
+## davanti e sopra il muso, lo sguardo oltre la coda
+func _guarda_coda(t: Transform3D) -> void:
+	var avanti: Vector3 = -t.basis.z
+	var schermo: Vector2 = get_viewport().get_visible_rect().size
+	var largo: float = tan(deg_to_rad(camera.fov) * 0.5) * schermo.x / maxf(1.0, schermo.y)
+	var k: float = clampf(0.75 / largo, 1.0, 1.8) * maxf(1.0, soggetto.misure().z / 10.0)
+	var p: Vector3 = t.origin + avanti * 9.0 * k + _su * 2.6 * k
+	p.y = maxf(p.y, _suolo(p) + SOPRA_SUOLO)
+	_metti(p, t.origin - avanti * 60.0 + _su, _su)
+
+
+## sull'aereo: cabina, dorso, ala, muso, coda
+func _attaccata(t: Transform3D, v: Vista) -> void:
+	var b: Basis = t.basis * Basis(Vector3.UP, -sguardo.x) * Basis(Vector3.RIGHT, sguardo.y - GIU[v])
+	camera.global_transform = Transform3D(b, t * soggetto.punto(PUNTO[v]))
+
+
+## ferma nel mondo: aspetta l'aereo, lo segue con lo sguardo, poi si sposta più avanti
+func _dal_punto(t: Transform3D, delta: float) -> void:
+	var avanti: Vector3 = -t.basis.z
+	var nuovo: bool = not _passaggio.is_finite()
+	if nuovo or (t.origin - _passaggio).dot(avanti) > 120.0 or t.origin.distance_squared_to(_passaggio) > 422500.0:
+		_passaggio = punto_di_passaggio(t.origin, avanti, soggetto.mezzo.vel.length())
+		nuovo = true
+	# lontano il campo si stringe, vicino si allarga: l'aereo resta grande più o meno uguale
+	var d: float = maxf(1.0, t.origin.distance_to(_passaggio))
+	var stretto: float = 1.3 if get_viewport().get_visible_rect().size.aspect() < 1.0 else 1.0
+	var voluto: float = clampf(rad_to_deg(2.0 * atan(14.0 / d)), 18.0, 60.0) * stretto
+	_k = voluto if nuovo else lerpf(_k, voluto, 1.0 - exp(-4.0 * delta))
+	_k_per = Vector3.ZERO
+	camera.fov = _k
+	_metti(_passaggio, t.origin, Vector3.UP)
+
+
+## un punto qualche secondo davanti, di lato e un po' sotto, mai dentro il suolo
+func punto_di_passaggio(p: Vector3, avanti: Vector3, vel: float) -> Vector3:
+	var piatto: Vector3 = Vector3(avanti.x, 0.0, avanti.z)
+	piatto = piatto.normalized() if piatto.length_squared() > 1e-4 else Vector3.FORWARD
+	var davanti: float = maxf(220.0, vel * 3.4)
+	var lato: float = (1.0 if _caso.randf() < 0.5 else -1.0) * _caso.randf_range(18.0, 32.0)
+	var q: Vector3 = p + piatto * davanti + piatto.cross(Vector3.UP) * lato
+	q.y = p.y + avanti.y * davanti + (_caso.randf_range(4.0, 8.0) if _caso.randf() < 0.3 else _caso.randf_range(-12.0, -5.0))
+	q.y = maxf(q.y, _suolo(q) + 3.0)
+	return q
+
+
+## gira attorno all'aereo: modo foto e replay
+func _libera(t: Transform3D) -> void:
+	var giro: Basis = Basis(Vector3.UP, -sguardo.x) * Basis(Vector3.RIGHT, clampf(sguardo.y, -1.5, 1.5))
+	var p: Vector3 = t.origin + giro * Vector3(0.0, 0.0, libera_distanza)
+	p.y = maxf(p.y, _suolo(p) + SOPRA_SUOLO)
+	_metti(p, t.origin, Vector3.UP)
+
+
+func _metti(p: Vector3, mira: Vector3, su: Vector3) -> void:
+	var verso: Vector3 = mira - p
+	if verso.length_squared() < 1e-6 or absf(verso.normalized().dot(su.normalized())) > 0.9995:
+		camera.global_position = p
+		return
+	camera.global_transform = Transform3D(Basis.looking_at(verso, su), p)
+
+
+func _suolo(p: Vector3) -> float:
+	if Sessione.partita == null:
+		return 0.0
+	var q: Vector3 = Mondo.in_simulazione(p)
+	return maxf(0.0, Sessione.partita.mondo.quota_suolo(q.x, q.z))
+
+
+## onde lente che si smorzano. Con un centro (l'aereo) la camera gli gira attorno: lui resta fermo sullo schermo
+func _trema(delta: float, centro: Vector3) -> void:
+	_scossa_mira = maxf(0.0, _scossa_mira - delta * SCOSSA_CALA)
+	_scossa += (_scossa_mira - _scossa) * (1.0 - exp(-SCOSSA_ATTACCO * delta))
+	var quanto: float = float(Impostazioni.leggi("accesso/scossa_camera"))
+	if _scossa < 1e-3 or quanto <= 0.0:
+		return
+	var s: float = quanto * SCOSSA_SCHERMO * _scossa * sqrt(_scossa) * 2.0 * tan(deg_to_rad(camera.fov) * 0.5)
+	var f: float = _tempo * TAU
+	var x: float = sin(f * 1.7 + 0.7) * 0.55 + sin(f * 2.9 + 1.9) * 0.3 + sin(f * 4.3) * 0.15
+	var y: float = sin(f * 1.6 + 2.3) * 0.55 + sin(f * 2.7 + 0.2) * 0.3 + sin(f * 4.4 + 1.1) * 0.15
+	var giro: Basis = Basis.from_euler(Vector3(s * x, s * 0.85 * y, 0.0))
+	var q: Basis = camera.global_basis
+	if centro.is_finite():
+		camera.global_position = centro + q * (giro * (q.inverse() * (camera.global_position - centro)))
+	camera.global_basis = (q * giro).orthonormalized()

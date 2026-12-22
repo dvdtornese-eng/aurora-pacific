@@ -13,11 +13,14 @@ var partita: Partita = null
 var sorgente: SorgenteComandi = null
 var registrazione: Registrazione = null
 var comandi: ComandiVolo = ComandiVolo.new()   ## quelli dell'ultimo passo: li leggono cloche in cabina e HUD
+var comandi_fermi: bool = false                ## durante i filmati l'aereo vola dritto da solo, chi gioca non lo tocca
 var _rivede: bool = false
+var _fine_detta: bool = false
 
 
 func inizia(p: Partita, dati_missione: Dictionary, seme: int, chi_comanda: SorgenteComandi) -> void:
 	chiudi()
+	SchedaMezzo.ripieghi = dati_missione.get("ripiego_modelli", {})
 	p.seme = seme
 	p.missione = StringName(dati_missione.get("id", ""))
 	p.prepara(dati_missione, seme)
@@ -33,6 +36,7 @@ func rivedi(p: Partita, dati_missione: Dictionary, r: Registrazione) -> bool:
 	if r.regole != Partita.VERSIONE_REGOLE:
 		return false
 	chiudi()
+	SchedaMezzo.ripieghi = dati_missione.get("ripiego_modelli", {})
 	p.seme = r.seme
 	p.missione = r.missione
 	p.prepara(dati_missione, r.seme)
@@ -45,6 +49,7 @@ func rivedi(p: Partita, dati_missione: Dictionary, r: Registrazione) -> bool:
 func _avvia(p: Partita, chi_comanda: SorgenteComandi) -> void:
 	partita = p
 	sorgente = chi_comanda
+	_fine_detta = false
 	comandi.azzera()
 	partita_iniziata.emit(p)
 
@@ -54,6 +59,7 @@ func chiudi() -> void:
 		return
 	partita = null
 	sorgente = null
+	comandi_fermi = false
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	partita_chiusa.emit()
@@ -65,14 +71,16 @@ func _physics_process(_delta: float) -> void:
 
 ## un passo di simulazione. Pubblico per le prove, che lo chiamano senza aspettare l'orologio
 func un_passo() -> void:
-	if partita == null or partita.finita:
+	if partita == null:
 		return
 	if _rivede:
 		if partita.passo_n >= registrazione.passi():
 			return
 		registrazione.leggi(partita.passo_n, comandi)
 	else:
-		if sorgente != null:
+		if comandi_fermi:
+			comandi.azzera()
+		elif sorgente != null:
 			sorgente.leggi(comandi, partita.passo_n)
 		registrazione.aggiungi(comandi)
 	partita.eventi.clear()
@@ -82,5 +90,7 @@ func un_passo() -> void:
 	for e: Evento in partita.eventi:
 		e.passo = partita.passo_n
 		evento.emit(e)
-	if partita.finita:
+	# l'esito si dice una volta sola; la partita va avanti finché la scena non cambia, così l'aereo non si ferma a mezz'aria
+	if partita != null and partita.finita and not _fine_detta:
+		_fine_detta = true
 		partita_finita.emit(partita.esito)

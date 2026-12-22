@@ -1,0 +1,94 @@
+{
+  "godot": "4.8.stable",
+  "progetti": {
+    "gioco": {
+      "via": "godot",
+      "piano": "prove/prestazioni/piano.json"
+    },
+    "banco": {
+      "via": "godot-prove/banco",
+      "prestiti": [
+        {
+          "da": "app-sorgenti/aurora-squadron/pacifico/src/apertura/suoni/mare.mp3",
+          "a": "suoni/mare.mp3"
+        },
+        {
+          "da": "app-sorgenti/aurora-squadron/pacifico/src/apertura/suoni/raffica.mp3",
+          "a": "suoni/mitraglia.mp3"
+        }
+      ]
+    }
+  },
+  "formati": {
+    "iphone-dritto": {
+      "finestra": [
+        390,
+        844
+      ],
+      "profilo": "mobile",
+      "renderer": "mobile",
+      "tacca": [
+        0,
+        59,
+        0,
+        34
+      ]
+    },
+    "iphone-lato": {
+      "finestra": [
+        844,
+        390
+      ],
+      "profilo": "mobile",
+      "renderer": "mobile",
+      "tacca": [
+        59,
+        0,
+        59,
+        21
+      ]
+    },
+    "ipad-dritto": {
+      "finestra": [
+        820,
+        1180
+      ],
+      "profilo": "mobile",
+      "renderer": "mobile",
+      "tacca": [
+        0,
+        24,
+        0,
+        20
+      ]
+    },
+    "ipad-lato": {
+      "finestra": [
+        1180,
+        820
+      ],
+      "profilo": "mobile",
+      "renderer": "mobile",
+      "tacca": [
+        0,
+        24,
+        0,
+        20
+      ]
+    },
+    "mac": {
+      "finestra": [
+        1440,
+        900
+      ],
+      "profilo": "high",
+      "renderer": "forward_plus",
+      "tacca": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

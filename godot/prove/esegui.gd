@@ -21,6 +21,8 @@ func _ready() -> void:
 			filtro = a.get_slice("=", 1)
 	var tutti: PackedStringArray = _file("res://")
 	_compila(tutti)
+	for i: int in 3:                       # il fotogramma lunghissimo della compilazione non deve far scadere i timer della prima prova
+		await get_tree().process_frame
 	for via: String in tutti:
 		if via.begins_with("res://prove/") and via.get_file().begins_with("prova_") and via.ends_with(".gd") and (filtro == "" or via.contains(filtro)):
 			await _esegui(via)

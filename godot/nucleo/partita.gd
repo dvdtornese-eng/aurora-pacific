@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Cresce a ogni modifica che cambia l'esito di una partita: i replay fatti con un altro numero non si riproducono.
 const VERSIONE_REGOLE: int = 1
+## I formati di missione che il motore sa giocare (FORMATO-MISSIONI.md). Una missione con un altro formato resta fuori dal menu.
+const FORMATI: Array[int] = [1, 2]
 const DT: float = 1.0 / 60.0
 
 var seme: int = 1
@@ -42,4 +44,26 @@ func mezzo(id: int) -> Mezzo:
 	for m: Mezzo in altri:
 		if m.id == id:
 			return m
+	return null
+
+
+## un mezzo per nome, come lo chiamano missioni e filmati: giocatore, gregario_1 (gli altri aerei della sua squadra, in ordine),
+## nemico_1, nave_1 (nella lista delle navi), id:12
+func cerca(chi: String) -> Mezzo:
+	if chi == "giocatore":
+		return giocatore
+	if chi.begins_with("id:"):
+		return mezzo(chi.trim_prefix("id:").to_int())
+	var quale: int = chi.get_slice("_", 1).to_int()
+	if chi.begins_with("nave_"):
+		return navi[quale - 1] if quale >= 1 and quale <= navi.size() else null
+	var amico: bool = chi.begins_with("gregario_")
+	if not amico and not chi.begins_with("nemico_"):
+		return null
+	var mia: int = giocatore.squadra if giocatore != null else Mezzo.USA
+	for a: Aereo in aerei:
+		if a != giocatore and (a.squadra == mia) == amico:
+			quale -= 1
+			if quale == 0:
+				return a
 	return null

@@ -1,0 +1,64 @@
+# Collaudi Godot: contratto tra i pezzi
+
+Banco di prova che funziona con **qualunque** progetto Godot del repository (cartella con `project.godot`): controlli, prove, foto confrontate, misure, build per ogni piattaforma. Il progetto non deve contenere niente di suo: il banco ne fa una **copia** in una cartella temporanea, ci mette dentro il motore di collaudo (`addons/collaudo/`) e lavora lì. Così il gioco che si pubblica non contiene codice di prova.
+
+## Regole
+1. Niente percorsi assoluti nel codice; niente dipendenze nuove (Node 22 con le sue librerie, GDScript). I programmi vengono da `GODOT=` oppure dal PATH.
+2. **Mai modelli 3D costruiti in codice.** Mai password, chiavi, firme o dati personali: il repository è pubblico.
+3. GDScript tipizzato ovunque, tabulazioni. Commenti e messaggi in italiano semplice.
+4. Ogni controllo ha la sua **controprova**: un caso guasto che deve diventare rosso. Un controllo mai visto rosso non vale. Le controprove stanno in un file `prova-*.mjs` accanto, eseguito a ogni giro.
+5. Un programma che finisce bene esce con 0; con difetti trovati esce con 1; se non ha potuto lavorare (manca un programma, un file illeggibile, zero cose controllate) esce con 2. **Mai verde per mancanza di prove.**
+6. Ciò che non è stato eseguito si chiama «non verificato», mai «superato».
+
+## Cartelle
+| Cartella | Contenuto |
+|---|---|
+| `collauda.mjs`, `collaudi.json` | comando unico e impostazioni (progetti, formati di schermo) |
+| `motore/` | GDScript iniettato nella copia: scatta, misura, esegue le prove |
+| `controlli/` | controlli sul progetto senza disegnarlo (script, scene, risorse, modelli) |
+| `immagini/` | confronto delle foto con i riferimenti e pagina HTML del resoconto |
+| `prestazioni/` | tetti per profilo e giudizio sulle misure |
+| `registro/` | ogni difetto già successo e il suo controllo in Godot |
+| `piattaforme/` | esportazione e prova su iPhone, iPad, Mac, Android, Windows |
+| `godot-prove/riferimenti/<progetto>/<piattaforma>/<formato>/<tappa>.png` | foto approvate |
+
+## Uscite di un giro
+`godot-prove/uscite/<progetto>/<piattaforma>/<formato>/` contiene `<tappa>.png` e `rapporto.json`. `piattaforma` è `linux`, `macos`, `ios`, `android` o `windows`; `formato` è una voce di `collaudi.json`. `uscite/` non va in git.
+
+```json
+{
+  "versione": 1, "progetto": "banco", "piattaforma": "linux", "formato": "iphone-lato", "profilo": "mobile", "finito": true,
+  "dispositivo": {
+    "sistema": "Linux", "versione_sistema": "", "modello": "", "scheda": "llvmpipe", "api": "1.4", "renderer": "mobile", "driver": "vulkan",
+    "godot": "4.8-stable", "finestra": [844, 390], "schermo": [844, 390], "scala": 1.0, "area_sicura": [59, 0, 726, 369],
+    "processori": 4, "memoria_mb": 16000, "software": true, "debug": true
+  },
+  "avvio_ms": 1200,
+  "tappe": [{
+    "nome": "volo", "foto": "volo.png", "fotogrammi": 120,
+    "ms": { "mediano": 16.6, "p95": 17.0, "p99": 20.1, "peggiore": 31.0 },
+    "cpu_ms": { "mediano": 3.1, "p95": 4.0 }, "gpu_ms": { "mediano": 7.0, "p95": 8.0 },
+    "script_ms": 1.2, "fisica_ms": 0.4,
+    "chiamate": 81, "triangoli": 113800, "oggetti": 60, "nodi": 210, "nodi_orfani": 0, "particelle": 0,
+    "memoria_mb": 60.0, "memoria_video_mb": 120.0, "memoria_buffer_mb": 9.0, "memoria_texture_mb": 90.0, "shader_compilati": 0
+  }],
+  "errori": [{ "tipo": "script", "testo": "…", "dove": "res://x.gd:12" }],
+  "avvisi": []
+}
+```
+`software: true` vuol dire disegnato dal processore (cloud): **tempi e fps non valgono niente**, contano solo conteggi, memoria, errori e foto. Un campo che la piattaforma non sa dare vale `null`, mai 0.
+
+## Prove
+File `prova_*.gd` nel progetto, che estendono una classe con `errori: Array[String]`, `note: Array[String]`, `controlli: int`; i metodi cominciano con `prova_` (convenzione già usata dalla prova di volo e IA). Zero controlli = prova fallita.
+
+## Chi scrive
+Ognuno scrive **solo** nella propria cartella. Motore, `collauda.mjs`, `piattaforme/`, `godot-prove/banco/` e workflow: coordinatore del thread. Niente commit dagli agenti: li fa il coordinatore.
+Nel cloud ci sono 4 processori divisi con altri: un solo Godot per agente alla volta, comandi sotto il minuto dove si può.
+
+## Tappe senza foto
+
+`"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.
+
+## Suono
+
+Nel piano una tappa può chiedere `"suono": true` (si deve sentire qualcosa) oppure un numero, il picco minimo in decibel: `"suono": -8` nella tappa degli spari distingue la mitraglia dal rumore del mare. Il motore registra ciò che esce dal canale finale, quindi sente anche i suoni brevi partiti durante un fotogramma lento.

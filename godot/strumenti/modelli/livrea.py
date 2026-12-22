@@ -1,0 +1,378 @@
+"""Livrea nuova sull'originale: cambia la tinta, tiene il dettaglio.
+
+  dipingi(materiale, dati, oggetto=None) → nodo «Livrea» (uscita 0 = colore)
+
+Come lavora: cuoce posizione e normale dell'originale sulla SUA texture, divide i colori di Meshy in poche vernici («classi»),
+toglie la tinta di ogni vernice e tiene soltanto quanto ogni punto è più chiaro o più scuro della sua vernice (pannelli, chiodi,
+sporco, usura). Poi stende le tinte nuove a zone e sopra le insegne, misurate in metri. Il modello deve essere già raddrizzato, in
+scala e con le stazioni applicate, prima dei tagli. Tutte le coordinate sono nel sistema del gioco (x destra, y alto, -z avanti).
+
+dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
+  "classi":  {"verde": "#3f5e4c", "rosso": "#c8242b", …}   le vernici dell'originale (tinta media, sRGB)
+  "tieni":   [{"classi": ["nero"], …dove}, …]               qui resta il colore di Meshy
+  "zone":    [{"colore": "#A3A189", …dove}, …]              le tinte nuove, l'ultima vince
+  "insegne": [{"forma": "hinomaru", "lato": "sopra", "centro": [x, z], "misura": 1.2}, …]
+  "cancella": ["rosso", "bianco", "giallo"]                 insegne e scritte vecchie: via anche il loro rilievo e il loro alone
+              oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" in un dove si toglie lì tutto il rilievo
+Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
+nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
+«testo» con lato «fianchi» esce dritto su tutti e due.
+  "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
+  "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
+dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale
+lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
+"""
+import hashlib
+import os
+
+import bpy
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
+
+import base as B
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def _oggetto_di(materiale):
+    for o in bpy.context.scene.objects:
+        if o.type == 'MESH' and any(s.material == materiale for s in o.material_slots):
+            return o
+    raise ValueError(f'nessuna maglia usa il materiale {materiale.name}')
+
+
+def _texture_colore(materiale):
+    nt = materiale.node_tree
+    for n in nt.nodes:
+        if n.type == 'BSDF_PRINCIPLED':
+            for l in n.inputs['Base Color'].links:
+                if l.from_node.type == 'TEX_IMAGE':
+                    return l.from_node.image
+    for n in nt.nodes:
+        if n.type == 'TEX_IMAGE' and n.image and n.image.colorspace_settings.name == 'sRGB':
+            return n.image
+    return None
+
+
+def _leggi_immagine(img, lato):
+    """immagine sRGB di Blender → matrice lineare (lato, lato, 3), riga 0 in alto"""
+    w, h = img.size
+    p = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(p)
+    p = p.reshape(h, w, 4)[::-1, :, :3]
+    if img.is_float or img.colorspace_settings.name != 'sRGB':
+        s = p
+    else:
+        s = p                                                    # i pixel di Blender sono i valori del file: sRGB 0..1
+        s = np.where(s <= .04045, s / 12.92, ((s + .055) / 1.055) ** 2.4)
+    if (h, w) != (lato, lato):
+        s = np.stack([ndimage.zoom(s[..., k], (lato / h, lato / w), order=1) for k in range(3)], -1)
+    return s.astype(np.float32)
+
+
+def _dove(d, p, n):
+    """peso 0..1 di una zona; p = posizioni nel sistema del gioco, n = normali nel sistema del gioco"""
+    w = np.ones(p.shape[:2], np.float32)
+    s = max(d.get('sfuma', .01), 1e-3)
+    onda = d.get('onda', 0)
+    for i, k in enumerate('xyz'):
+        if k in d:
+            a = np.abs(p[..., 0]) if k == 'x' and d.get('specchio', True) else p[..., i]
+            if onda:
+                a = a + (B.rumore(p, [.55, .55, .55], 40 + i) - .5) * 2 * onda
+            w *= np.clip((a - d[k][0]) / s + .5, 0, 1) * np.clip((d[k][1] - a) / s + .5, 0, 1)
+    if 'su' in d:
+        sn = max(d.get('sfuma_su', .15), 1e-3)
+        a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
+        w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
+    return w
+
+
+# ------------------------------------------------------------------ insegne (disegnate qui, quindi nostre)
+
+BLU_USA, ROSSO_GIAP, BIANCO = '#23314A', '#A8231F', '#D9D8D0'
+
+
+def _stella(d, c, r, colore, y=None):
+    q = []
+    for i in range(10):
+        a = np.pi / 2 + i * np.pi / 5
+        k = r if i % 2 == 0 else r * .381966
+        q.append((c + k * np.cos(a), (c if y is None else y) - k * np.sin(a)))
+    d.polygon(q, fill=colore)
+
+
+def disegna(e, px=1024):
+    """un'insegna come immagine RGBA quadrata (o larga, per il testo); «misura» in metri è il suo lato più lungo"""
+    if 'immagine' in e:
+        return Image.open(os.path.join(QUI, 'ricette', e['immagine'])).convert('RGBA')
+    f = e['forma']
+    if f == 'testo':
+        car = ImageFont.load_default(px // 2)                    # Aileron, CC0: viaggia dentro Pillow
+        g = int(e.get('grassetto', 0) * px / 2)                  # spessore in più, in parti dell'altezza delle lettere
+        x0, y0, x1, y1 = car.getbbox(e['testo'], stroke_width=g)
+        im = Image.new('RGBA', (int(x1 - x0) + 8, int(y1 - y0) + 8))
+        ImageDraw.Draw(im).text((4 - x0, 4 - y0), e['testo'], font=car, fill=e['colore'], stroke_width=g, stroke_fill=e['colore'])
+        return im
+    im = Image.new('RGBA', (px, px))
+    d = ImageDraw.Draw(im)
+    c = px / 2
+    if f == 'hinomaru':
+        b = e.get('bordo', 0) / e['misura'] * px                 # bordo bianco in metri, dentro la misura
+        if b:
+            d.ellipse([1, 1, px - 1, px - 1], fill=e.get('colore_bordo', BIANCO))
+        d.ellipse([1 + b, 1 + b, px - 1 - b, px - 1 - b], fill=e.get('colore', ROSSO_GIAP))
+    elif f == 'stella':                                          # USA, dal maggio 1942: niente disco rosso, niente barre
+        d.ellipse([1, 1, px - 1, px - 1], fill=e.get('colore', BLU_USA))
+        _stella(d, c, c - 2, e.get('colore_stella', BIANCO))
+    elif f == 'stella_barre':                                    # USA, da settembre 1943: disco e barre con il bordo blu
+        r = px / 4.25                                            # la misura è la larghezza intera, bordi compresi
+        im = im.crop((0, 0, px, int(r * 2.25) + 1))
+        d = ImageDraw.Draw(im)
+        y, b, blu, bianco = r * 1.125, r / 8, e.get('colore', BLU_USA), e.get('colore_stella', BIANCO)
+        alto = y - r * .309
+        d.rectangle([0, alto - b, px - 1, alto + r / 2 + b], fill=blu)
+        d.ellipse([c - r - b, y - r - b, c + r + b, y + r + b], fill=blu)
+        d.rectangle([b, alto, px - 1 - b, alto + r / 2], fill=bianco)
+        d.ellipse([c - r, y - r, c + r, y + r], fill=blu)
+        _stella(d, c, r, bianco, y)
+    else:
+        raise ValueError(f'insegna sconosciuta: {f}')
+    return im
+
+
+def _stendi(col, usura, p, n, e):
+    if e['forma'] == 'fascia':                                   # una fascia tutto attorno (alla fusoliera, alla deriva…)
+        k = (_dove({'sfuma': .004, **e}, p, n) * e.get('forza', .96) * (1 - .5 * usura))[..., None]
+        return col * (1 - k) + B.srgb(e['colore']) * k
+    im = disegna(e)
+    a = np.asarray(im, np.float32) / 255
+    rgb = np.where(a[..., :3] <= .04045, a[..., :3] / 12.92, ((a[..., :3] + .055) / 1.055) ** 2.4)
+    h, w = a.shape[:2]
+    m = e['misura'] / max(h, w)                                  # metri per pixel
+    lato = e['lato']
+    if lato in ('sopra', 'sotto'):
+        # vista da sopra con il muso in alto; da sotto si specchia, così la stella resta dritta per chi guarda
+        u = (p[..., 0] - e['centro'][0]) * (1 if lato == 'sopra' else -1)
+        v = p[..., 2] - e['centro'][1]
+        faccia = n[..., 1] * (1 if lato == 'sopra' else -1)
+    else:
+        s = 1 if lato == 'dx' else -1
+        u = -(p[..., 2] - e['centro'][0]) * s                    # a destra il muso è a destra di chi guarda
+        v = -(p[..., 1] - e['centro'][1])
+        faccia = n[..., 0] * s
+        faccia = np.where(p[..., 0] * s > -.02, faccia, -1)
+    if 'gira' in e:
+        g = np.radians(e['gira'])
+        u, v = u * np.cos(g) - v * np.sin(g), u * np.sin(g) + v * np.cos(g)
+    x, y = u / m + w / 2, v / m + h / 2
+    q = (x > 1) & (x < w - 2) & (y > 1) & (y < h - 2) & (faccia > e.get('faccia', .25))
+    if 'solo' in e:
+        q &= _dove(e['solo'], p, n) > .5
+    if not q.any():
+        B.di('ATTENZIONE: insegna fuori dal modello', e)
+        return col
+    xi, yi = x[q], y[q]
+    x0, y0 = xi.astype(int), yi.astype(int)
+    fx, fy = (xi - x0)[:, None], (yi - y0)[:, None]
+    A = np.concatenate([rgb * a[..., 3:], a[..., 3:]], -1)       # colore già moltiplicato per la trasparenza
+    c = (A[y0, x0] * (1 - fx) + A[y0, x0 + 1] * fx) * (1 - fy) + (A[y0 + 1, x0] * (1 - fx) + A[y0 + 1, x0 + 1] * fx) * fy
+    k = e.get('forza', .96) * (1 - .5 * usura[q])[:, None]       # la vernice delle insegne si consuma insieme al resto
+    col[q] = col[q] * (1 - c[:, 3:] * k) + c[:, :3] * k
+    return col
+
+
+# ------------------------------------------------------------------
+
+def _classi(c, classi):
+    """ogni punto alla vernice più vicina: conta la tinta più della luce, perché l'ombra non è un'altra vernice"""
+    nomi = list(classi)
+    lab = _lab(c)
+    centri = _lab(np.stack([B.srgb(classi[k]) for k in nomi])[None])[0]
+    q = np.stack([((lab - k) ** 2 * np.array([.35, 1.6, 1.6], np.float32)).sum(-1) for k in centri], -1)
+    return nomi, q.argmin(-1)
+
+
+def _lab(c):
+    x = c @ np.array([[.4124, .2126, .0193], [.3576, .7152, .1192], [.1805, .0722, .9505]], np.float32) / np.array([.9505, 1, 1.089], np.float32)
+    f = np.where(x > .008856, np.cbrt(np.maximum(x, 1e-6)), 7.787 * x + .1379)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1).astype(np.float32)
+
+
+def dettaglio(c, quale, quante, pieno, raggio=48):
+    """quanto ogni punto è più chiaro o più scuro della sua vernice lì intorno"""
+    lum = c @ np.array([.2126, .7152, .0722], np.float32)
+    det = np.ones_like(lum)
+    bordo = np.zeros(lum.shape, bool)
+    for i in range(quante):
+        m = (quale == i) & pieno
+        if m.sum() < 64:
+            continue
+        w = B.sfoca(m.astype(np.float32), raggio) + 1e-4
+        rif = B.sfoca(np.where(m, lum, 0).astype(np.float32), raggio) / w
+        det = np.where(m, lum / np.maximum(rif, 2e-3), det)
+        bordo |= m & ~ndimage.binary_erosion(m, iterations=2, border_value=1)
+    det = np.where(bordo, 1.0, det)                               # sul confine fra due vernici il colore è un misto: non è un segno
+    return np.clip(det, .45, 1.7).astype(np.float32)
+
+
+def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
+    o = oggetto or _oggetto_di(materiale)
+    img = _texture_colore(materiale)
+    lato = lato or max(4096, img.size[0] if img else 0)
+    c = _leggi_immagine(img, lato) if img else np.full((lato, lato, 3), .2, np.float32)
+    p = B.cuoci(o, 'POSITION', lato, margine=4)
+    pieno = p[..., 3] > .5
+    p = np.stack([p[..., 0], p[..., 2], -p[..., 1]], -1)
+    n = _normali(o, lato)
+    nomi, quale = _classi(c, dati['classi'])
+    det = dettaglio(c, quale, len(nomi), pieno) ** dati.get('forza', .8)
+    if 'cancella' in dati:
+        via = dati['cancella'] if isinstance(dati['cancella'], dict) else {'classi': dati['cancella']}
+        segni = np.isin(quale, [nomi.index(k) for k in via['classi']]) & pieno
+        qui = pieno                                               # da dove si prende la vernice buona: solo lì attorno, non dalle isole vicine
+        if 'zone' in via:
+            qui = pieno & (np.max([_dove(z, p, n) for z in via['zone']], 0) > .5)
+            segni &= qui
+        # via i puntini isolati (graffi chiari): si tengono; un segno vero è largo almeno qualche centimetro
+        if 'zone' not in via:
+            segni = ndimage.binary_opening(segni, iterations=max(1, lato // 2048))
+        segni = ndimage.gaussian_filter(ndimage.binary_dilation(segni, iterations=lato // 340).astype(np.float32), lato / 1400)
+        det = det + (1 - det) * segni
+        piana = [_dove({**z, 'sfuma': .1}, p, n) for z in via.get('zone', []) if z.get('piana')] if 'zone' in via else []
+        _spiana(materiale, np.max([segni, *piana], 0))
+        if not dati.get('zone'):
+            c = _allarga(c, segni, qui)
+    usura = np.clip((det - 1.12) * 3, 0, 1)
+    intatta = not dati.get('zone')
+    nuovo = c.copy() if intatta else np.broadcast_to(B.srgb(dati['zone'][0]['colore']), c.shape).copy()
+    for z in dati.get('zone', []):
+        w = _dove(z, p, n)[..., None]
+        nuovo += (B.srgb(z['colore']) - nuovo) * w
+    for e in dati.get('insegne', []):
+        for f in ([e] if e['lato'] != 'fianchi' else [{**e, 'lato': 'dx'}, {**e, 'lato': 'sx'}]):
+            for g in ([f] if not f.get('specchio') else [f, {**f, 'centro': [-f['centro'][0], f['centro'][1]]}]):
+                nuovo = _stendi(nuovo, usura, p, n, g)
+    # vernice stinta sopra, macchie larghe: poco, il resto lo fa già Meshy
+    if not intatta:
+        stinta = 1 + (B.rumore(p, [1.3, .8, 1.7], 5) - .5) * dati.get('macchie', .10)
+        nuovo *= (det * stinta)[..., None]
+    for t in dati.get('tieni', []):
+        w = _dove(t, p, n)
+        if 'classi' in t:
+            k = np.isin(quale, [nomi.index(q) for q in t['classi']])
+            w = w * ndimage.gaussian_filter(k.astype(np.float32), .7)
+        nuovo += (c * t.get('luce', 1.0) - nuovo) * w[..., None]
+    for z in dati.get('sopra', []):                               # ritocchi finali sopra a tutto (per esempio il cofano)
+        w = _dove(z, p, n)
+        if 'classi' in z:
+            k = np.isin(quale, [nomi.index(q) for q in z['classi']]).astype(np.float32)
+            w = w * ndimage.gaussian_filter(k, .7)
+        nuovo += (B.srgb(z['colore']) * (1 + (det - 1) * z.get('forza', 1))[..., None] - nuovo) * w[..., None]
+    if 'vetri' in dati:
+        v = dati['vetri']
+        w = _vetri(v['poligoni'], p, n)
+        nuovo += (B.srgb(v['colore']) * (.8 + .4 * B.rumore(p, [.3, .25, .5], 11))[..., None] - nuovo) * w[..., None]
+        _lucida(materiale, w, v.get('ruvido', .12))
+    chiave = hashlib.sha1(repr(dati).encode()).hexdigest()[:8]
+    via = B.salva(np.clip(nuovo, 0, 1), f'{lavoro}/livrea-{o.name}-{chiave}.png')
+    nt = materiale.node_tree
+    v = nt.nodes.get('Livrea')
+    if v:
+        nt.nodes.remove(v)
+    v = nt.nodes.new('ShaderNodeTexImage')
+    v.name = v.label = 'Livrea'
+    v.image = B.immagine(via)
+    return v
+
+
+def _allarga(c, segni, qui):
+    """al posto dei segni cancellati la vernice che hanno attorno: prima da vicino, poi da più lontano dove manca"""
+    buono = (qui & (segni < .02)).astype(np.float32)
+    nuovo = np.where(segni[..., None] > 0, np.median(c[buono > 0], 0), c).astype(np.float32)
+    fatto = np.zeros(buono.shape, bool)
+    for r in (12, 48, 160):
+        w = B.sfoca(buono, r)
+        k = ~fatto & (w > .08) & (segni > 0)
+        for i in range(3):
+            v = B.sfoca(c[..., i] * buono, r)
+            nuovo[..., i][k] = v[k] / w[k]
+        fatto |= k
+    return c + (nuovo - c) * segni[..., None]
+
+
+def _vetri(poligoni, p, n, fitto=1200):
+    """0..1 dove c'è un vetro: ogni poligono si proietta di lato (z, y) o dall'alto (x, z), con il bordo netto"""
+    w = np.zeros(p.shape[:2], np.float32)
+    for g in poligoni:
+        q = np.array(g['punti'], float)
+        a = q.min(0) - .02
+        lx, ly = (np.ceil((q.max(0) + .02 - a) * fitto)).astype(int)
+        im = Image.new('L', (int(lx), int(ly)))
+        ImageDraw.Draw(im).polygon([tuple(k) for k in (q - a) * fitto], fill=255)
+        m = ndimage.gaussian_filter(np.asarray(im, np.float32) / 255, 2)
+        if g['lato'] == 'sopra':
+            u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > .6
+        else:
+            s = 1 if g['lato'] == 'dx' else -1
+            u, v, faccia = p[..., 2], p[..., 1], (n[..., 0] * s > .3) & (n[..., 1] < .75) & (p[..., 0] * s > 0)
+        x, y = (u - a[0]) * fitto, (v - a[1]) * fitto
+        k = faccia & (x > 0) & (y > 0) & (x < lx - 1) & (y < ly - 1)
+        w[k] = np.maximum(w[k], ndimage.map_coordinates(m, [y[k], x[k]], order=1))
+    return w
+
+
+def _lucida(materiale, w, ruvido):
+    """i vetri riflettono: nella mappa dell'originale ruvidità bassa e niente metallo dove w vale 1"""
+    for n in materiale.node_tree.nodes:
+        if n.type == 'SEPARATE_COLOR' and n.inputs[0].links:
+            _ritocca(n.inputs[0].links[0].from_node, w, (1.0, ruvido, 0.0))
+
+
+def _px_metro(p, pieno):
+    """quanti punti della texture ci sono in un metro (valore di mezzo)"""
+    d = np.linalg.norm(p[:, 1:] - p[:, :-1], axis=-1)[pieno[:, 1:] & pieno[:, :-1]][::97]
+    return 1 / max(float(np.median(d[d > 0])), 1e-5)
+
+
+def _spiana(materiale, segni):
+    """toglie dalla mappa delle normali dell'originale il rilievo delle insegne vecchie"""
+    for n in materiale.node_tree.nodes:
+        if n.type == 'NORMAL_MAP' and n.inputs['Color'].links:
+            _ritocca(n.inputs['Color'].links[0].from_node, segni, (.5, .5, 1))
+
+
+def _ritocca(nodo, w, valore):
+    """porta a «valore» i punti di una texture dove w vale 1 (su una copia: l'originale resta com'è)"""
+    im = nodo.image
+    lx, ly = im.size
+    px = np.empty(lx * ly * 4, np.float32)
+    im.pixels.foreach_get(px)
+    px = px.reshape(ly, lx, 4)
+    m = ndimage.zoom(w, (ly / w.shape[0], lx / w.shape[1]), order=1)[::-1, :, None]
+    px[..., :3] += (np.array(valore, np.float32) - px[..., :3]) * m
+    nodo.image = im.copy()
+    nodo.image.pixels.foreach_set(px.ravel())
+    nodo.image.update()
+
+
+def _normali(o, lato):
+    """normali della maglia (non della texture) nel sistema del gioco"""
+    a = o.data.attributes.get('_normale') or o.data.attributes.new('_normale', 'FLOAT_VECTOR', 'CORNER')
+    k = np.empty(len(o.data.loops) * 3, np.float32)
+    o.data.corner_normals.foreach_get('vector', k)
+    r = np.array(o.matrix_world)[:3, :3]
+    k = k.reshape(-1, 3) @ (r / np.cbrt(max(abs(np.linalg.det(r)), 1e-12))).T
+    a.data.foreach_set('vector', (k * .5 + .5).astype(np.float32).ravel())
+    vecchi = [s.material for s in o.material_slots]
+    m = B.materiale_emette('_normale', attributo='_normale')
+    for s in o.material_slots:
+        s.material = m
+    q = B.cuoci(o, 'EMIT', lato, margine=4)[..., :3] * 2 - 1
+    for s, x in zip(o.material_slots, vecchi):
+        s.material = x
+    bpy.data.materials.remove(m)
+    o.data.attributes.remove(o.data.attributes['_normale'])
+    q /= np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-6)
+    return np.stack([q[..., 0], q[..., 2], -q[..., 1]], -1)

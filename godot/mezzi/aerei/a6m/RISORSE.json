@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Zero fatto con Meshy sull'account di Davide il 18/12/2026; originale «zero-top-down.glb» nel ramo claude/meshy-caccia-1812, 239 mila triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_aereo.py): proporzioni vere, tagli delle parti mobili, vani e portelli del carrello, tolto il serbatoio, riduzione."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Pannelli, sporco e usura dell'originale di Meshy; tinte e insegne della Marina giapponese del 1942 date dallo script (strumenti/modelli/livrea.py)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

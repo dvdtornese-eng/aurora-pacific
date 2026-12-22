@@ -1,0 +1,153 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://volo/volo.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modelli/f4u.glb" id="2"]
+[ext_resource type="Shader" path="res://volo/mare.gdshader" id="3"]
+[ext_resource type="Script" path="res://volo/comandi.gd" id="4"]
+[ext_resource type="AudioStream" path="res://suoni/mare.mp3" id="5"]
+[ext_resource type="AudioStream" path="res://suoni/mitraglia.mp3" id="6"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo"]
+sky_top_color = Color(0.13, 0.33, 0.62, 1)
+sky_horizon_color = Color(0.66, 0.78, 0.86, 1)
+ground_bottom_color = Color(0.02, 0.09, 0.14, 1)
+ground_horizon_color = Color(0.5, 0.64, 0.72, 1)
+
+[sub_resource type="Sky" id="volta"]
+sky_material = SubResource("cielo")
+
+[sub_resource type="Environment" id="aria"]
+background_mode = 2
+sky = SubResource("volta")
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.62, 0.74, 0.82, 1)
+fog_density = 0.00012
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="acqua"]
+shader = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="piano"]
+material = SubResource("acqua")
+size = Vector2(16000, 16000)
+subdivide_width = 8
+subdivide_depth = 8
+
+[sub_resource type="ParticleProcessMaterial" id="soffio"]
+direction = Vector3(0, 0.1, 1)
+spread = 6.0
+initial_velocity_min = 20.0
+initial_velocity_max = 26.0
+gravity = Vector3(0, 0.6, 0)
+scale_min = 1.2
+scale_max = 2.8
+color = Color(0.16, 0.16, 0.17, 0.4)
+
+[sub_resource type="Gradient" id="sfuma"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="batuffolo"]
+gradient = SubResource("sfuma")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="tondo"]
+bg_color = Color(0.05, 0.09, 0.13, 0.4)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.5)
+corner_radius_top_left = 400
+corner_radius_top_right = 400
+corner_radius_bottom_right = 400
+corner_radius_bottom_left = 400
+
+[sub_resource type="StandardMaterial3D" id="fumo_materiale"]
+albedo_texture = SubResource("batuffolo")
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+proximity_fade_enabled = false
+
+[sub_resource type="QuadMesh" id="fumo_foglio"]
+material = SubResource("fumo_materiale")
+
+[node name="Volo" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Aria" type="WorldEnvironment" parent="."]
+environment = SubResource("aria")
+
+[node name="Sole" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766, -0.38, 0.52, 0, 0.807, 0.59, -0.643, -0.452, 0.618, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.6
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Mare" type="MeshInstance3D" parent="."]
+mesh = SubResource("piano")
+
+[node name="Aereo" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 60, 0)
+
+[node name="Modello" parent="Aereo" instance=ExtResource("2")]
+
+[node name="Fumo" type="GPUParticles3D" parent="Aereo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+visible = false
+emitting = false
+amount = 160
+lifetime = 1.4
+use_fixed_seed = true
+seed = 1942
+process_material = SubResource("soffio")
+draw_pass_1 = SubResource("fumo_foglio")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 58.0
+near = 0.3
+far = 12000.0
+
+[node name="Onde" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -8.0
+autoplay = true
+
+[node name="Mitraglia" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6")
+
+[node name="Schermo" type="CanvasLayer" parent="."]
+
+[node name="Comandi" type="Control" parent="Schermo"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("4")
+
+[node name="Velocita" type="Label" parent="Schermo/Comandi"]
+text = "215 KTS"
+
+[node name="Quota" type="Label" parent="Schermo/Comandi"]
+text = "200 FT"
+
+[node name="Leva" type="Panel" parent="Schermo/Comandi"]
+theme_override_styles/panel = SubResource("tondo")
+metadata/tocco = true
+
+[node name="Fuoco" type="Button" parent="Schermo/Comandi"]
+theme_override_styles/normal = SubResource("tondo")
+text = "FIRE"
+
+[node name="Pausa" type="Button" parent="Schermo/Comandi"]
+theme_override_styles/normal = SubResource("tondo")
+text = "II"

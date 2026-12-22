@@ -1,0 +1,6 @@
+.godot/
+# rigenerati da prepara-modelli.sh (copie convertite dei file del gioco)
+modelli/*.glb
+font/*.woff2
+font/*.txt
+modelli/*_*

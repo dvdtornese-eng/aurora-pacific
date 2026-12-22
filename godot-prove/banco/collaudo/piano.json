@@ -1,0 +1,72 @@
+{
+  "tappe": [
+    {
+      "nome": "volo",
+      "scena": "res://volo/volo.tscn",
+      "attesa": 40,
+      "suono": true
+    },
+    {
+      "nome": "virata",
+      "azioni": [
+        {
+          "su": "Leva",
+          "tocco": [
+            0.95,
+            0.5
+          ]
+        }
+      ],
+      "attesa": 40,
+      "verifica": [
+        {
+          "nodo": ".",
+          "campo": "virata",
+          "almeno": 0.8
+        }
+      ]
+    },
+    {
+      "nome": "fuoco",
+      "azioni": [
+        {
+          "su": "Leva",
+          "tocco": [
+            0.95,
+            0.5
+          ],
+          "premi": false
+        },
+        {
+          "chiama": ".",
+          "metodo": "fumo",
+          "argomenti": [
+            true
+          ]
+        },
+        {
+          "su": "Fuoco",
+          "tocco": [
+            0.5,
+            0.5
+          ],
+          "dito": 1
+        }
+      ],
+      "attesa": 40,
+      "suono": -8,
+      "verifica": [
+        {
+          "nodo": ".",
+          "campo": "colpi",
+          "almeno": 1
+        },
+        {
+          "nodo": ".",
+          "campo": "virata",
+          "uguale": 0.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+extends Prova
+## La camera: l'aereo sta nel rettangolo sicuro su ogni schermo, la molla non dipende dai fotogrammi, l'orizzonte resta dritto in
+## virata, lo spostamento dell'origine non si vede, la scossa non sposta l'aereo, i filmati finiscono e restituiscono la camera.
+
+const SCHERMI: Dictionary[String, Vector2] = {
+	"iPhone in piedi": Vector2(390, 844), "iPhone di lato": Vector2(844, 390), "iPad in piedi": Vector2(820, 1180),
+	"iPad di lato": Vector2(1180, 820), "Mac": Vector2(1440, 900), "ultralargo": Vector2(2560, 1080),
+}
+## larghezza, altezza, lunghezza vere: dal caccia più piccolo al bombardiere più grande
+const AEREI: Dictionary[String, Vector3] = {
+	"F4F": Vector3(11.58, 3.6, 8.76), "F4U": Vector3(12.5, 4.5, 10.2), "A6M": Vector3(12.0, 3.05, 9.06), "TBF": Vector3(16.51, 4.7, 12.48),
+	"B-25": Vector3(20.6, 5.0, 16.1), "G4M": Vector3(24.9, 6.0, 19.6), "PB4Y": Vector3(33.5, 5.5, 20.5),
+}
+
+
+func prova_aereo_nel_rettangolo_sicuro() -> void:
+	var campo: float = tan(deg_to_rad(30.0))
+	for s: String in SCHERMI:
+		var sch: Vector2 = SCHERMI[s]
+		for a: String in AEREI:
+			var k: float = Inquadratura.allontana(AEREI[a], 82.0, 60.0, sch)
+			var r: Rect2 = Inquadratura.proietta(Inquadratura.sagoma(AEREI[a]), Inquadratura.distanza(82.0) * k, Inquadratura.SOPRA * k, campo, sch.aspect())
+			var largo: float = Inquadratura.LARGO_IN_PIEDI * 1.06 if sch.aspect() < 1.0 else Inquadratura.larghezza_sicura(sch) + 1e-3
+			verifica(r.size.x > 0.1 and r.size.x <= largo, "%s, %s: largo %.2f, massimo %.2f" % [s, a, r.size.x, largo])
+			verifica(r.position.y > 0.09 and r.end.y < 0.73, "%s, %s: dall'alto da %.2f a %.2f" % [s, a, r.position.y, r.end.y])
+			if a in ["F4F", "A6M"] and sch.aspect() > 1.0:
+				vicino(k, 1.0, 1e-6, "%s: per i caccia la camera non si allontana (%s)" % [s, a])
+
+
+func prova_molla_uguale_a_ogni_velocita_di_schermo() -> void:
+	var fini: Array[Vector3] = []
+	for fps: int in [30, 60, 120]:
+		var x: Vector3 = Vector3(0, 0, 20)
+		for i: int in fps:
+			var t: float = float(i) / fps
+			x = Inquadratura.insegui(x, Vector3(0, 0, -100.0 * t), Vector3(0, 0, -100.0 * (t + 1.0 / fps)), 10.5, 1.0 / fps)
+		fini.append(x)
+	vicino(fini[0].distance_to(fini[2]), 0.0, 0.01, "stesso posto a 30 e a 120 fps")
+	vicino(fini[1].z, -100.0 + 100.0 / 10.5, 0.02, "resta indietro di velocità / rigidezza")
+
+
+func prova_sopra_del_volo() -> void:
+	# virata inclinata di 70 gradi, dieci secondi: il «sopra» della camera resta dritto
+	var su: Vector3 = Vector3.UP
+	var peggio: float = 0.0
+	for i: int in 600:
+		var avanti: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, -0.4 * i / 60.0)
+		su = Inquadratura.sopra_del_volo(su, avanti, Vector3.UP.rotated(avanti, deg_to_rad(70.0)), 1.0 / 60.0)
+		peggio = maxf(peggio, su.angle_to(Vector3.UP))
+	vicino(rad_to_deg(peggio), 0.0, 0.5, "in virata l'orizzonte resta dritto")
+	# giro della morte in sei secondi: il «sopra» gira con l'aereo e non salta mai
+	su = Vector3.UP
+	var salto: float = 0.0
+	var lontano: float = 0.0
+	for i: int in 360:
+		var g: Basis = Basis(Vector3.RIGHT, TAU * (i + 1) / 360.0)
+		var prima: Vector3 = su
+		su = Inquadratura.sopra_del_volo(su, g * Vector3.FORWARD, g * Vector3.UP, 1.0 / 60.0)
+		salto = maxf(salto, prima.angle_to(su))
+		lontano = maxf(lontano, su.angle_to(g * Vector3.UP))
+	verifica(rad_to_deg(salto) < 4.0, "nel giro della morte la camera non salta (%.1f° in un fotogramma)" % rad_to_deg(salto))
+	verifica(rad_to_deg(lontano) < 5.0, "nel giro della morte su resta su (scarto %.1f°)" % rad_to_deg(lontano))
+
+
+func _scena() -> ScenaVolo:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Mondo.metti_origine(Vector3.ZERO)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, null)
+	return s
+
+
+func _avanza(s: ScenaVolo, fotogrammi_: int) -> void:
+	for i: int in fotogrammi_:
+		Sessione.un_passo()
+		s._process(1.0 / 60.0)
+
+
+## dov'è l'aereo visto dalla camera
+func _visto(s: ScenaVolo) -> Vector3:
+	return s.regia.camera.global_transform.affine_inverse() * s.regia.soggetto.global_position
+
+
+func prova_origine_e_scossa_non_si_vedono() -> void:
+	var s: ScenaVolo = _scena()
+	_avanza(s, 60)
+	var fermo: Vector3 = _visto(s)
+	var peggio: float = 0.0
+	var salti: Array[int] = [0]
+	var conta: Callable = func(_d: Vector3) -> void: salti[0] += 1
+	Mondo.origine_spostata.connect(conta)
+	for i: int in 900:
+		_avanza(s, 1)
+		peggio = maxf(peggio, _visto(s).distance_to(fermo))
+	Mondo.origine_spostata.disconnect(conta)
+	verifica(salti[0] >= 2, "in 15 secondi a 180 m/s l'origine si è spostata (%d volte)" % salti[0])
+	verifica(peggio < 0.05, "allo spostamento dell'origine l'aereo non si muove nell'inquadratura (%.3f m)" % peggio)
+	var prima: Basis = s.regia.camera.global_basis
+	s.regia.scuoti(1.0)
+	var girata: float = 0.0
+	peggio = 0.0
+	for i: int in 60:
+		_avanza(s, 1)
+		peggio = maxf(peggio, _visto(s).distance_to(fermo))
+		girata = maxf(girata, (prima.inverse() * s.regia.camera.global_basis).get_rotation_quaternion().get_angle())
+	verifica(peggio < 0.06, "con la scossa l'aereo resta fermo sullo schermo (%.3f m)" % peggio)
+	verifica(girata > 0.0005 and girata < 0.02, "la scossa si sente ma è leggera (%.4f rad)" % girata)
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+func prova_tutte_le_viste() -> void:
+	var s: ScenaVolo = _scena()
+	for v: Regia.Vista in Regia.Vista.values():
+		s.regia.metti_vista(v)
+		_avanza(s, 3)
+		var c: Camera3D = s.regia.camera
+		verifica(c.global_transform.is_finite() and absf(c.global_basis.determinant() - 1.0) < 1e-3, "vista %s: camera valida" % Regia.Vista.find_key(v))
+		var avanti: float = (-c.global_basis.z).dot(s.regia.soggetto.mezzo.avanti())
+		if v in [Regia.Vista.INSEGUI, Regia.Vista.CABINA, Regia.Vista.DORSO, Regia.Vista.ALA, Regia.Vista.MUSO, Regia.Vista.CODA]:
+			verifica(avanti > 0.95, "vista %s: guarda avanti (%.2f)" % [Regia.Vista.find_key(v), avanti])
+	s.regia.metti_vista(Regia.Vista.INSEGUI)
+	s.regia.guarda_dietro(true)
+	_avanza(s, 2)
+	verifica((-s.regia.camera.global_basis.z).dot(s.regia.soggetto.mezzo.avanti()) < -0.95, "guarda dietro")
+	s.regia.guarda_dietro(false)
+	for i: int in Regia.GIRO.size():
+		s.regia.cambia_vista()
+	uguale(s.regia.vista, Regia.Vista.INSEGUI, "il giro delle viste torna all'inizio")
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+func prova_filmato() -> void:
+	var s: ScenaVolo = _scena()
+	var f: Filmato = Filmato.da_dizionario({ "id": "prova", "battute": [{ "a": 0.5, "frase": "ciao" }, { "a": 1.5, "frase": "via" }], "inquadrature": [
+		{ "dura": 1.0, "camera": "legata", "chi": "giocatore", "da": [14, 2, -6], "a": [11, 1, 2], "fov": [36, 32] },
+		{ "dura": 9.0, "camera": "legata", "chi": "nemico_4", "da": [14, 2, -6] },
+		{ "dura": 1.0, "camera": "ferma", "chi": "gregario_1", "davanti": 200, "lato": 18, "su": -5, "tempo": 0.5 },
+	] })
+	var frasi: Array[StringName] = []
+	var visti: Array[int] = []
+	f.battuta.connect(func(b: StringName) -> void: frasi.append(b))
+	f.inquadratura.connect(func(n: int) -> void: visti.append(n))
+	s.regia.proietta(f)
+	_avanza(s, 90)
+	verifica(s.regia.filmato != null, "a un secondo e mezzo il filmato va ancora")
+	uguale(Engine.time_scale, 0.5, "la terza inquadratura è al rallentatore")
+	_avanza(s, 60)
+	verifica(s.regia.filmato == null, "il filmato è finito da solo")
+	uguale(Engine.time_scale, 1.0, "il tempo torna normale")
+	uguale(visti, [0, 1, 2] as Array[int], "le inquadrature in ordine (quella senza soggetto si salta)")
+	uguale(frasi, [&"ciao", &"via"] as Array[StringName], "le battute al loro momento")
+	verifica(_visto(s).length() < 25.0, "la camera è tornata dietro l'aereo")
+	s.regia.proietta(Filmato.abbattimento(2, 1.0))
+	_avanza(s, 5)
+	s.regia.salta()
+	uguale(Engine.time_scale, 1.0, "saltando si torna al tempo vero")
+	verifica(not Filmato.errori({ "id": "x", "inquadrature": [{ "dura": 0.4, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1], "boh": 1 }] }).is_empty(), "un filmato sbagliato si riconosce")
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## l'apertura di una missione finisce nella camera di gioco senza scatti, anche sull'iPad in piedi
+func prova_arrivo_nella_camera_di_gioco() -> void:
+	var finestra: Window = Engine.get_main_loop().root
+	var prima: Vector2i = finestra.size
+	for schermo: Vector2i in [Vector2i(844, 390), Vector2i(390, 844), Vector2i(820, 1180)]:
+		finestra.size = schermo
+		var s: ScenaVolo = _scena()
+		s.regia.proietta(Filmato.da_dizionario({ "id": "prova", "inquadrature": [
+			{ "dura": 1.5, "camera": "legata", "chi": "giocatore", "da": [5.5, 2.4, 9.5], "guarda": [0, 0, -30], "fov": [40, 40], "arrivo": "gioco" }] }))
+		var passi: Array[float] = []
+		var dove: Vector3 = Vector3.INF
+		var finito: int = -1
+		for i: int in 120:
+			_avanza(s, 1)
+			var ora: Vector3 = _visto(s)
+			if dove.is_finite():
+				passi.append(ora.distance_to(dove))
+			dove = ora
+			if s.regia.filmato == null and finito < 0:
+				finito = i
+		verifica(finito > 60 and finito < 110, "%s: il filmato è finito da solo (%d)" % [schermo, finito])
+		var scatto: float = 0.0
+		for i: int in range(finito - 2, mini(finito + 6, passi.size())):
+			scatto = maxf(scatto, passi[i])
+		verifica(scatto < 0.05, "%s: alla fine la camera non scatta (%.3f m in un fotogramma)" % [schermo, scatto])
+		Sessione.chiudi()
+	finestra.size = prima
+	verifica(not Filmato.errori({ "id": "x", "inquadrature": [{ "dura": 2, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1], "arrivo": "gioco" },
+		{ "dura": 2, "camera": "legata", "chi": "giocatore", "da": [0, 0, 1] }] }).is_empty(), "«arrivo» solo nell'ultima inquadratura")
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+func prova_ripresa_dell_abbattimento() -> void:
+	var s: ScenaVolo = _scena()
+	_avanza(s, 10)
+	var e: Evento = Evento.new(Evento.Tipo.ABBATTUTO)
+	e.chi = 2
+	e.da = 3
+	s.regia.evento(e)
+	verifica(s.regia.filmato == null, "se abbatte un altro non si stacca")
+	e.da = 1
+	s.regia.evento(e)
+	verifica(s.regia.filmato != null, "se abbatte il giocatore c'è la ripresa")
+	verifica(not Sessione.comandi_fermi, "e intanto l'aereo si comanda ancora")
+	_avanza(s, 60 * 3)
+	verifica(s.regia.filmato == null and Engine.time_scale == 1.0, "dura poco")
+	s.regia.evento(e)
+	verifica(s.regia.filmato == null, "non due riprese di fila")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)

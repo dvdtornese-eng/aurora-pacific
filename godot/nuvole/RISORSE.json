@@ -1,0 +1,10 @@
+{
+ "risorse": [
+  {
+   "file": "risorse/*",
+   "origine": "Rumori, forme delle 16 nuvole (forme.bin, forme.json) e atlante per i telefoni (atlante_a.png, atlante_b.png) calcolati da noi con cuoci.py (tecniche degli articoli di A. Schneider, R. Ulichney; nessun codice copiato). Ricetta con seme fisso",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  }
+ ]
+}

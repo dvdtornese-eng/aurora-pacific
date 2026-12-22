@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-m2",
+ "comandi_fermi": true,
+ "vero": "Due sezioni di tre Avenger a 4.000 piedi, rotta 320, senza scorta; le navi avvistate a quindici miglia e la caccia addosso quasi subito.",
+ "inventato": "Il settimo aereo, le parole, la distanza fra le navi.",
+ "inquadrature": [
+  { "dura": 3.4, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [34, 17, 84], "a": [20, 10, 58], "guarda": [-4, -3, -10], "fov": [44, 42], "mano": 0.2,
+   "in_piedi": { "da": [18, 22, 96], "a": [10, 14, 70], "guarda": [0, -6, -10], "fov": [62, 58] },
+   "nota": "Da dietro e da sopra, gli Avenger vanno verso l'orizzonte velato: in fondo, i primi puntini scuri delle navi. Suono: motori pesanti, vento, la voce del capo." },
+  { "dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "aereo", "da": [-7.5, 2.6, 8.5], "a": [-6.4, 2.3, 5.6], "guarda": [0, 0.8, 1.2], "fov": [42, 36], "vicino": 0.1, "mano": 0.35,
+   "in_piedi": { "da": [-8.5, 3.0, 10.5], "a": [-7.4, 2.6, 7.5], "fov": [54, 48] },
+   "nota": "L'aereo del giocatore di tre quarti da dietro: la torretta del mitragliere che gira, la lunga cabina, il sole sulle ali. Suono: un motore solo e il fischio dell'aria sulla torretta." },
+  { "dura": 3.2, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-230, 26, -330], "a": [-190, 20, -250], "guarda": [0, 12, -10], "fov": [40, 36], "mano": 0.15,
+   "in_piedi": { "da": [-190, 40, -420], "a": [-150, 32, -340], "fov": [44, 40] },
+   "nota": "La portaerei a tutta forza, prua alta, bassa sull'acqua nella foschia; dietro, le scorte. Suono: la prua che taglia il mare, un allarme lontano." },
+  { "dura": 2.6, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-7, 3.4, 13], "a": [-4.8, 2.6, 9.5], "guarda_chi": "gregario_1", "fov": [46, 42], "mano": 0.45,
+   "in_piedi": { "da": [-5, 4.6, 17], "a": [-3.4, 3.6, 13], "fov": [62, 58] },
+   "nota": "Alle spalle di uno Zero che si butta: sotto di lui, piccoli sull'acqua, gli Avenger. Suono: motore acuto che sale, il grido del mitragliere." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6.5, 2.8, 12], "guarda": [0, -1, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-5, 4, 17], "guarda": [0, -1.5, -30], "fov": [58, 60] },
+   "nota": "Dalla coda del giocatore la camera scivola dietro e si ferma dove comincia il gioco, con la flotta davanti. Suono: tamburi bassi, senza melodia." }
+ ]
+}

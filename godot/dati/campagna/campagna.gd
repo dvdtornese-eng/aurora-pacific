@@ -1,0 +1,122 @@
+class_name Campagna
+extends RefCounted
+## Legge i dati della campagna: missioni giocabili, testi in due lingue, sequenze d'apertura. Solo lettura, tutto statico.
+## Il formato è in docs/godot/g1/campagna/FORMATO-MISSIONI.md. La missione passa intera al motore:
+##   partita.prepara(Campagna.missione(&"op3-m1"), seme)
+
+const CARTELLA: String = "res://dati/campagna/"
+
+static var _letti: Dictionary[String, Dictionary] = {}
+
+
+## le missioni che hanno già i dati per giocare, in ordine
+static func giocabili() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for f: String in DirAccess.get_files_at(CARTELLA + "missioni"):
+		if f.ends_with(".json"):
+			ids.append(StringName(f.trim_suffix(".json")))
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a).naturalnocasecmp_to(String(b)) < 0)
+	return ids
+
+
+## i dati di una missione; vuoto se non è ancora giocabile. È una copia: chi la riceve può cambiarla
+static func missione(id: StringName) -> Dictionary:
+	return _leggi("missioni/%s.json" % id).duplicate(true)
+
+
+## la sequenza d'apertura di una missione, null se non c'è:  regia.proietta(Campagna.apertura(&"op3-m1"))
+static func apertura(id: StringName) -> Filmato:
+	var via: String = CARTELLA + "filmati/%s.json" % id
+	return Filmato.da_file(via) if FileAccess.file_exists(via) else null
+
+
+## un testo nella lingua chiesta, in inglese se manca. La chiave comincia con la missione: &"op3-m1.radio.aiuto"
+static func testo(chiave: StringName, lingua: StringName = &"en") -> String:
+	return " ".join(frasi(chiave, lingua))
+
+
+## come testo(), ma diviso nelle frasi con cui è recitato
+static func frasi(chiave: StringName, lingua: StringName = &"en") -> PackedStringArray:
+	var voce_testo: Dictionary = _voce(chiave)
+	var righe: PackedStringArray = PackedStringArray()
+	for r: Dictionary in voce_testo.get("frasi", [voce_testo]):
+		righe.append(r.get(String(lingua), r.get("en", "")))
+	return righe
+
+
+## le battute di un'azione «radio»: quasi sempre una; più d'una se l'innesco si ripete, e si dicono a turno
+static func battute(azione: Dictionary) -> Array[StringName]:
+	var chiavi: Array[StringName] = []
+	for c: String in (azione["battuta"] if azione["battuta"] is Array else [azione["battuta"]]):
+		chiavi.append(StringName(c))
+	return chiavi
+
+
+## chi la dice: controllo, capo, tre, quattro… Vuoto = è un testo da leggere
+static func voce_di(chiave: StringName) -> StringName:
+	return StringName(_voce(chiave).get("voce", ""))
+
+
+## la battuta recitata ha lo stesso nome della chiave, con _ al posto dei punti (Personaggio.parla, voci/<lingua>/…)
+static func battuta(chiave: StringName) -> StringName:
+	return StringName(String(chiave).replace(".", "_"))
+
+
+## gradi bussola → verso nel mondo: 0 = nord = -z, 90 = est = +x. Stessi numeri su ogni dispositivo
+static func verso(gradi: float) -> Vector3:
+	return Vector3(Numeri.sen(gradi * Numeri.GRADI), 0.0, -Numeri.coseno(gradi * Numeri.GRADI))
+
+
+## dove comincia il capo di un gruppo (o il giocatore, o una nave). «accanto» = [avanti, destra, su] rispetto a chi ha una posizione sua
+static func partenza(dati: Dictionary, id: StringName) -> Vector3:
+	var g: Dictionary = gruppo(dati, id)
+	if g.has("pos"):
+		return punto(g["pos"])
+	var accanto: Dictionary = g["accanto"]
+	var capo: Dictionary = gruppo(dati, StringName(accanto["a"]))
+	var s: Vector3 = punto(accanto["scarto"])
+	var f: Vector3 = verso(capo["rotta"])
+	return punto(capo["pos"]) + f * s.x + f.cross(Vector3.UP) * s.y + Vector3.UP * s.z
+
+
+## la rotta di partenza in gradi bussola: la sua, o quella di chi ha accanto
+static func rotta(dati: Dictionary, id: StringName) -> float:
+	var g: Dictionary = gruppo(dati, id)
+	return g["rotta"] if g.has("rotta") else rotta(dati, StringName((g["accanto"] as Dictionary)["a"]))
+
+
+## un gruppo di aerei, il giocatore o una nave, per nome
+static func gruppo(dati: Dictionary, id: StringName) -> Dictionary:
+	if id == &"giocatore":
+		return dati["giocatore"]
+	for g: Dictionary in (dati["gruppi"] as Array) + (dati.get("navi", []) as Array):
+		if g["id"] == String(id):
+			return g
+	push_error("gruppo sconosciuto: " + id)
+	return {}
+
+
+static func _voce(chiave: StringName) -> Dictionary:
+	var testi: Dictionary = _leggi("testi/%s.json" % String(chiave).get_slice(".", 0)).get("testi", {})
+	if not testi.has(String(chiave)):
+		push_error("testo mancante: " + chiave)
+		return {}
+	return testi[String(chiave)]
+
+
+static func _leggi(file: String) -> Dictionary:
+	if _letti.has(file):
+		return _letti[file]
+	if not FileAccess.file_exists(CARTELLA + file):
+		return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(CARTELLA + file))
+	if not d is Dictionary:
+		push_error("dati illeggibili: " + CARTELLA + file)
+		return {}
+	_letti[file] = d
+	return _letti[file]
+
+
+## tre numeri del JSON → un punto o uno scarto
+static func punto(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])

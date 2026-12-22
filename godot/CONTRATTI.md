@@ -48,14 +48,18 @@ I numeri della scena hanno precisione singola: lontano dallo zero la cabina trem
 | volo-ia | `nucleo/`, `dati/{aerei,armi,volo,ia}/` | `Battaglia extends Partita` | stato di `Aereo` e `Nave`, `Evento` |
 | mondo | `cielo/ oceano/ nuvole/ isole/`, `dati/mappe/` | `<cartella>/<cartella>.tscn` | `oceano.altezza(x, z)`, `oceano.aggiungi_scafo(…)`, `isole.quota(x, z)` in coordinate vere |
 | modelli | `mezzi/{aerei,navi,terra,edifici}/<id>/` | `<id>.tscn` e `scheda.json` | nomi delle parti e punti, sotto |
-| effetti | `effetti/` | `effetti/effetti.tscn` | `evento(e)`, `lancia(tipo, pos, verso, scala)`; scrive `Regia.scossa` |
-| personaggi | `personaggi/<id>/` | `<id>.tscn` | `parla(battuta: StringName)`, segnale `finito` |
+| effetti | `effetti/` | `effetti/effetti.tscn` | `evento(e)`, `lancia(tipo, pos, verso, scala)`; per la scossa chiama `regia.scuoti(forza, pos)` |
+| personaggi | `personaggi/<id>/` | `<id>.tscn`, `personaggi/palco/palco.tscn` | `parla(battuta)`, `zitto()`, segnali `frase(chiave)` e `finito`; il palco del briefing: `presenta(battuta)`, `salta()` |
 | campagna | `dati/campagna/` | `campagna.json`, `filmati.json` | missioni con chiave `opN-mN` |
 | interfaccia | `interfaccia/ comandi/ audio/ servizi/ lingue/` | `interfaccia/interfaccia.tscn` (in volo), `interfaccia/menu.tscn`, `audio/audio.tscn` | `ComandiGiocatore extends SorgenteComandi`, account e salvataggi |
 | build | `export_presets.cfg`, `strumenti/`, `prove/{immagini,prestazioni}/` | `strumenti/*.sh` | build, confronto foto, misure |
 
 `ScenaVolo` monta da sola i pezzi che trova (`cielo isole oceano nuvole effetti audio interfaccia`) e chiama, solo se esistono:
 `imposta_profilo(p: ProfiloGrafico)` · `imposta_camera(c: Camera3D)` · `imposta_scena(s: ScenaVolo)` · `evento(e: Evento)` · `fotogramma(delta: float)`.
+
+Il percorso del giocatore (menu, briefing, volo, debriefing) lo tiene `avvio/principale.gd`. Una schermata dell'interfaccia (`interfaccia/menu.tscn`, `briefing.tscn`, `debriefing.tscn`, `hangar.tscn`) chiede con il segnale `chiede(azione, dati)`: `gioca {missione, difficolta}`, `vola`, `riprova`, `menu`, `vai {scena}`, `esci`; riceve, se ce l'ha, `imposta_missione(dati)` e `imposta_esito(partita)`. Il passaggio al nero e il caricamento li fa il principale. Una missione sono due file: `dati/campagna/missioni/<id>.json` e, se c'è, il filmato d'apertura `dati/campagna/filmati/<id>.json`.
+
+Ciò che gli strumenti a schermo leggono da `Aereo`: `salute` (1 intero, 0 perso), `munizioni` (parte rimasta da 0 a 1, `-1` = infinite: la barra non si mostra), `carico_rimasto` (bombe, razzi o siluri ancora appesi). Li scrive solo il nucleo. `ComandiVolo.freni_picchiata` è un comando come gli altri e finisce nella registrazione. Il menu mostra solo `AmbienteMissione.giocabili()`: missioni con un `formato` che il motore sa leggere (`Partita.FORMATI`) e con la loro mappa.
 
 **Un pezzo che manca non rompe niente**: così ognuno consegna quando è pronto.
 
@@ -65,7 +69,7 @@ Le quote del terreno sono dati, non il risultato di uno shader. Per ogni teatro:
 
 Le onde si vedono ma **non decidono**: per la simulazione il mare è a quota 0. Il moto della nave sull'onda lunga lo calcola il nucleo (sul ponte si atterra), il mare le si disegna attorno.
 
-Ora, tempo e vento li stabilisce la missione e li scrive `Mondo.imposta(ora, livello, foschia)`.
+`Battaglia.prepara` chiama `mondo.apri(ambiente.mappa)`; piste e punti sono in `mondo.mappa`. Ora, tempo, vento e mappa li stabilisce la missione e li mette `avvio/ambiente.gd`: con `data`, `fuso`, `lat` e `lon` in `ambiente` il sole sta all'altezza vera di quel giorno in quel posto. Una mappa che non esiste («mare») vuol dire mare aperto, senza `isole/`.
 
 ## 7. Modelli
 
@@ -74,19 +78,27 @@ Ora, tempo e vento li stabilisce la missione e li scrive `Mondo.imposta(ora, liv
 - **Nomi delle parti** (perno già sulla cerniera, asse x del perno verso destra): `Elica`, `Elica_2`… · `Alettone_sx`, `Alettone_dx` · `Equilibratore` · `Timone` · `Flap_sx`, `Flap_dx` · `Tettuccio` · `Vetro` · `Cabina` · `Torretta_1`… Navi: `Torre_1`…, `Radar`, `Ascensore_1`…
 - **Meccanismi** come animazioni nel file: `carrello` (inizio = su, fine = giù), `gancio`, `ali_piegate`, `tettuccio`.
 - **Pezzi che si staccano**: `Pezzo_ala_sx`, `Pezzo_ala_dx`, `Pezzo_coda`; gli stessi nomi che usa `Evento.PEZZO_PERSO`, senza `Pezzo_`.
-- `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `punti` in metri: `occhi, bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
+- **I `.glb` non contengono immagini**: solo geometria, nomi, animazioni e materiali col loro nome. Le texture stanno accanto e le mette `mezzi/viste/vestito.gd`, piene o a metà misura secondo il dispositivo. Il nome del materiale dice il file: «vernice» → `<id>_colore|_orm|_normali.webp`; qualunque altro nome → `<id>_<materiale>_<mappa>.webp`; «vetro» non ha immagini; «lontano» ha solo `<id>_lontano_colore.webp`. Con `_telefono` in fondo la versione a metà misura; con `<id>_<livrea>_colore.webp` un'altra livrea. `orm` = occlusione, ruvidità, metallo.
+- `<id>.tscn`: un `Node3D` con due figli, `Vicino` e `Lontano`. La distanza del cambio è `lontano_da` nella scheda. Un **edificio** ha in più `Rovina`, lo stesso edificio dopo le bombe (forma e texture bruciate): `VistaTerra` lo mostra al posto degli altri due quando il mezzo non è più `vivo`. Lo zero di edifici e mezzi di terra è a livello del suolo, al centro della pianta; il muso o l'ingresso guarda verso −z.
+- `scheda.json`, obbligatori: `id, categoria, nome, versione, misure [larghezza, altezza, lunghezza], scena, dal, al, licenza, triangoli {vicino, lontano}, texture_px, uso`; `scatola` [angolo minimo, angolo massimo] rispetto allo zero del modello; `punti` in metri: `occhi` (ci siede il pilota), `bocche, eliche, scarichi, luci, carichi, serbatoi`; `elica_verso` 1 = oraria vista dalla cabina. I numeri di volo stanno in `dati/aerei/<id>.json`, non qui.
+
+- **Texture compresse per la scheda grafica**: nel file `.import` `compress/mode=2`, per le normali anche `compress/normal_map=1`. Quelle estratte da un `.glb` nascono senza, e pesano cinque volte tanto: il controllo le ferma. Chi ha una ragione la scrive nel suo `RISORSE.json`, campo `senza_compressione`.
+
+Un aereo dall'originale di Meshy: `strumenti/modelli/prepara_aereo.py` con una ricetta in `strumenti/modelli/ricette/` (tagli, cerniere, vani, texture, versione da lontano, scheda). Il file vicino è uno solo e rispetta il tetto del telefono: ai passaggi intermedi pensa Godot da sé.
 
 | Tetto di triangoli | Vicino, computer | Vicino, telefono | Lontano |
 |---|---|---|---|
 | Aereo del giocatore | 120.000 | 60.000 | 3.000 |
 | Altro aereo | 40.000 | 15.000 | 1.500 |
 | Nave grande | 150.000 | 50.000 | 6.000 |
+| Edificio (la rovina uguale) | 25.000 | 12.000 | 800 |
+| Cannone, veicolo | 20.000 | 10.000 | 600 |
 
 Valori di partenza: li conferma o li corregge la misura su iPhone in G2.
 
 ## 8. Eventi
 
-L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme.
+L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e `forza` accanto a ognuno. Un tipo nuovo si aggiunge **in fondo**. Ogni evento ha `pos` in coordinate vere e `vel` del mezzo: fumo e rottami la ereditano. Effetti, audio, radio, HUD e regia ascoltano gli stessi eventi, quindi lampo e suono partono sempre insieme. `STRUMENTO` spegne (forza 0) o riaccende (1) bussola, mappa, velocita, quota o radio del giocatore: HUD e cabina lo ascoltano, il volo non cambia.
 
 ## 9. Dati
 
@@ -101,6 +113,14 @@ L'elenco è `Evento.Tipo` in `nucleo/evento.gd`, con il significato di `nome` e 
 - `Impostazioni.leggi("gruppo/chiave")` e `scrivi`; l'elenco delle chiavi è in `comune/impostazioni.gd`.
 - Audio, bus con questi nomi: `Master`, `Musica`, `Motori`, `Armi`, `Effetti`, `Ambiente`, `Voci`, `Interfaccia`.
 
-## 11. Prove
+## 11. Camera e filmati
+
+- Su Forward+ le nuvole usano `Camera3D.compositor`: chi vuole un altro effetto di compositing lo **aggiunge** all'elenco che c'è già, non lo sostituisce.
+- La camera è una, `Regia`. Dai comandi: `cambia_vista()`, `guarda_dietro(sì)`, `sguardo`, `salta()`. Dagli effetti: `scuoti(forza, pos)`, con forza 0..1 a bruciapelo e `pos` in coordinate vere; la distanza la pesa la regia. Nessun altro sposta la camera.
+- **In virata l'orizzonte resta dritto.** Il modello di volo che inclina l'aereo solo per l'occhio (arcade) scrive `Aereo.assetto_volo`, cioè l'assetto senza quella inclinazione; gli altri lo lasciano a zero e la regia se lo ricava.
+- Un **filmato** è un elenco di inquadrature sopra la partita vera: `dati/campagna/filmati/<id>.json`, formato in testa a `regia/filmato.gd`. Gli aerei li muovono simulazione e autopilota, il filmato muove solo la camera e chiama le battute. Ogni inquadratura ha la sua versione per il telefono in piedi (`in_piedi`). `"arrivo": "gioco"` nell'ultima la fa scivolare nella camera di gioco senza stacco, su ogni schermo; `"comandi_fermi": true` fa volare l'aereo del giocatore dritto da solo finché il filmato dura.
+- I mezzi si chiamano per nome con `Partita.cerca`: `giocatore`, `gregario_1`, `nemico_1`, `nave_1`, `id:12`.
+
+## 12. Prove
 
 `strumenti/prova.sh` esegue tutto (struttura, importazione, compilazione di script e shader, prove); `strumenti/prova.sh nucleo` solo una parte. Il verdetto è l'ultima riga, `PROVE: PASS`. Un errore di Godot durante una prova la fa fallire.

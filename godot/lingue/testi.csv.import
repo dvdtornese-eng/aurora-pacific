@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c37vn0kv0kr5i"
+
+[deps]
+
+files=["res://lingue/testi.en.translation", "res://lingue/testi.it.translation", "res://lingue/testi.es.translation", "res://lingue/testi.fr.translation", "res://lingue/testi.de.translation", "res://lingue/testi.ja.translation", "res://lingue/testi.pt.translation"]
+
+source_file="res://lingue/testi.csv"
+dest_files=["res://lingue/testi.en.translation", "res://lingue/testi.it.translation", "res://lingue/testi.es.translation", "res://lingue/testi.fr.translation", "res://lingue/testi.de.translation", "res://lingue/testi.ja.translation", "res://lingue/testi.pt.translation"]
+
+[params]
+
+compress=0
+delimiter=0
+unescape_keys=false
+unescape_translations=false

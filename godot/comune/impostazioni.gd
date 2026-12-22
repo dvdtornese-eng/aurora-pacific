@@ -11,15 +11,17 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
+	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
 	"comandi/sensibilita": 1.0,
 	"comandi/inverti_beccheggio": false,
 	"comandi/disposizione_tocco": "destra",
+	"comandi/inclinazione": false,      ## si pilota inclinando il telefono
 	"comandi/vibrazione": true,
 	"audio/generale": 1.0,
 	"audio/musica": 0.8,
 	"audio/effetti": 1.0,
 	"audio/voci": 1.0,
-	"accesso/sottotitoli": true,
+	"accesso/sottotitoli": false,       ## in volo niente scritte (regola di Davide): chi li vuole li accende
 	"accesso/scossa_camera": 1.0,       ## 0 = camera ferma
 	"accesso/colori": "normali",        ## normali, daltonici
 }
