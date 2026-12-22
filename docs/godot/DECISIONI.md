@@ -55,3 +55,5 @@
 Si raccolgono qui e si chiedono con le schede da toccare, mai con un elenco.
 
 - *(nessuna aperta che fermi il lavoro)*
+
+- 22/12 22:30, undicesimo giro: la battaglia di sfondo (`effetti/sfondo/`) è ammessa in `permessi.json` (scie e polvere sono effetti; i `.res` sono copie ridotte di modelli veri, non forme costruite in codice). Radio da terra 250-3600 Hz, da aereo 220-3800 Hz: senza distorsione, e da terra la banda resta più stretta.

@@ -275,6 +275,7 @@ func prova_op9_m3_la_porta() -> void:
 	for id: StringName in [&"prima_lui", &"varco", &"bomba_via", &"fuori_uso", &"salta", &"dal_sole", &"colpita", &"vanno_via"]:
 		verifica(b.storia.scattati.has(id), "op9-m3: si passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"il_terzo"), "op9-m3: se la scorta tace gli Avenger passano tutti e tre")
+	verifica(b.storia.dati["obiettivi"][0]["segna"].any(func(v: Variant) -> bool: return v is Dictionary and v.get("dopo", "") == "tutto_qui"), "op9-m3: finiti gli Zero resta un segno da seguire (22/12: 17 s senza)")
 	var tace: Battaglia = _op9_m3_fino_a(&"varco", [])
 	var accese: Array = tace.batterie.filter(func(x: Batteria) -> bool: return x.accesa and String(x.nome).begins_with("akizuki"))
 	verifica(tace.storia.scattati.has(&"varco") and accese.is_empty(), "op9-m3: dopo il varco l'Akizuki tace (ancora accese: %d)" % accese.size())
