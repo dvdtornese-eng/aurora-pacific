@@ -514,6 +514,10 @@ func _memoria_processo() -> Variant:
 func _dispositivo() -> Dictionary:
 	var f: Window = get_window()
 	var s: Rect2i = Interfaccia.area_sicura(f)
+	var legge: Array[String] = []
+	for formato: String in ["s3tc", "bptc", "etc2", "astc"]:
+		if RenderingServer.has_os_feature(formato):
+			legge.append(formato)
 	return {
 		"sistema": OS.get_name(), "versione_sistema": OS.get_version(), "modello": OS.get_model_name(),
 		"scheda": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
@@ -523,7 +527,7 @@ func _dispositivo() -> Dictionary:
 		"area_sicura": [s.position.x, s.position.y, s.size.x, s.size.y],
 		"processori": OS.get_processor_count(), "memoria_mb": int(OS.get_memory_info()["physical"] / 1048576.0),
 		# senza, Godot le apre in memoria (fino a quattro volte più grandi): succede negli emulatori, non nei telefoni
-		"texture_compresse": RenderingServer.has_os_feature("etc2" if OS.has_feature("mobile") else "s3tc"),
+		"texture_lette": legge, "texture_compresse": (legge.has("etc2") and legge.has("astc")) if OS.has_feature("mobile") else (legge.has("s3tc") and legge.has("bptc")),
 		"audio": AudioServer.get_driver_name(), "software": _software, "debug": OS.is_debug_build(),
 	}
 
