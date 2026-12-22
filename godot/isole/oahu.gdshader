@@ -3,19 +3,24 @@
 // Ombre delle creste dal «profilo dell'orizzonte» cotto verso il sole del mattino. Letture di texture per pixel: 5 in
 // pianura, 7 sulle pareti (più le ombre del motore e l'aria).
 shader_type spatial;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
+#else
 render_mode cull_disabled, ambient_light_disabled;
+#endif
 
 #include "res://comune/aria.gdshaderinc"
 #include "res://isole/ombra.gdshaderinc"
 #include "res://isole/centro.gdshaderinc"
 #include "res://oceano/piega.gdshaderinc"
+#include "res://isole/quote.gdshaderinc"
 
 #define PISTE 10
 const float ERBA = 0.0;
 const float CEMENTO = 1.0;
 const float ASFALTO = 2.0;
 
-uniform sampler2D quote : repeat_disable, filter_linear;                 // R: quota (16 bit)
+uniform sampler2D quote : repeat_disable, filter_linear;                 // quota (16 bit): si legge con quota_di()
 uniform sampler2D normali : repeat_disable, filter_linear_mipmap;        // R, G normale x e z; B orizzonte del mattino
 uniform sampler2D albedo : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform sampler2D maschere : repeat_disable, filter_linear_mipmap;       // R strade, G chiome, B coltura, A verso delle file
@@ -37,13 +42,16 @@ varying vec3 v_cielo;
 varying vec4 v_aria;
 varying float ombra_nubi;
 varying float ombra_monti;
+#ifdef NEL_BROWSER
+varying vec3 v_riempie;             // da fragment() a light(): la luce del cielo
+#endif
 
 vec2 uv_quote(vec2 p) {
 	return (p - area_quote.xy) / area_quote.zw;
 }
 
 float leggi_quota(vec2 p) {
-	return textureLod(quote, uv_quote(p), 0.0).r * scala_quote.y + scala_quote.x;
+	return quota_di(quote, uv_quote(p)) * scala_quote.y + scala_quote.x;
 }
 
 vec3 leggi_normale(vec2 nn) {
@@ -91,7 +99,7 @@ void fragment() {
 	float pix = max(length(fwidth(p)), 0.05);
 
 	vec2 uv = (p - area.xy) / area.zw;
-	vec3 col = texture(albedo, uv).rgb;
+	vec3 col = da_foto(texture(albedo, uv).rgb);
 	vec4 m = texture(maschere, uv);
 	vec3 nb = texture(normali, uv_quote(p)).rgb;
 	vec3 n = leggi_normale(nb.rg);
@@ -240,10 +248,15 @@ void fragment() {
 	float ao = 1.0 - 0.18 * (1.0 - ombra_monti);
 
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = col;
+	ALBEDO = al_motore(col);
 	ROUGHNESS = ruvido;
-	EMISSION = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	vec3 riempie = col * ((lontano ? v_cielo_fermo.rgb : v_cielo) * 1.25 + sole_colore * 0.020 + ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+#ifdef NEL_BROWSER
+	v_riempie = riempie;
+#else
+	EMISSION = riempie;
 	FOG = v_aria;
+#endif
 }
 
 void light() {
@@ -253,9 +266,15 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) * mix(0.10, 1.0, ombra_monti);
 	}
-	DIFFUSE_LIGHT += diffusa * ATTENUATION * LIGHT_COLOR / PI * ombra;
+	vec3 arriva = ATTENUATION * LIGHT_COLOR / PI * ombra;
+	float lucido = 0.0;
 	if (ROUGHNESS < 0.5) {
-		float lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0);
-		SPECULAR_LIGHT += lucido * (0.5 - ROUGHNESS) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+		lucido = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), 60.0) * (0.5 - ROUGHNESS);
 	}
+#ifdef NEL_BROWSER
+	SPECULAR_LIGHT += luce_tutta(arriva * (ALBEDO * diffusa + lucido), LIGHT, VIEW_MATRIX, v_riempie, v_aria);
+#else
+	DIFFUSE_LIGHT += arriva * diffusa;
+	SPECULAR_LIGHT += arriva * lucido;
+#endif
 }

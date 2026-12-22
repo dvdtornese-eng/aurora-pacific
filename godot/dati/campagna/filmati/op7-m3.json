@@ -1,0 +1,21 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Prima luce sotto un tetto di nuvole: tutto è grigio, le sagome sono scure. Numeri di ripresa da rifinire guardandola.",
+ "id": "op7-m3",
+ "comandi_fermi": true,
+ "vero": "Gli Hellcat sotto le nuvole basse alla prima luce, e davanti a loro degli Zero scambiati per Dauntless.",
+ "inventato": "La divisione del giocatore e le parole. I cinque aerei si vedono solo da dietro e da lontano: il filmato non dice chi sono.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [15, 3, 32], "a": [11, 2.6, 25], "guarda": [-3, 1, -30], "fov": [50, 46], "mano": 0.2,
+   "in_piedi": { "da": [9, 5, 40], "a": [7, 4.4, 33], "guarda": [-2, 1, -26], "fov": [64, 60] },
+   "nota": "Dietro agli Hellcat: sopra c'è un soffitto di nuvole grigie, sotto un mare quasi nero. In fondo una riga di luce. Suono: motori regolari e bassi, vento." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.6, 1.5, -6.4], "a": [-4.9, 1.4, -5.6], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25,
+   "in_piedi": { "da": [-4.4, 1.9, -9.2], "a": [-3.8, 1.7, -7.8], "fov": [58, 54] },
+   "nota": "Il giocatore di profilo, la faccia appena illuminata dagli strumenti. Stringe gli occhi: ha visto qualcosa davanti. Suono: il motore vicino." },
+  { "dura": 3.6, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [26, 5, 150], "a": [20, 4, 118], "guarda": [0, 0, 0], "fov": [22, 20], "mano": 0.4,
+   "in_piedi": { "da": [16, 5, 170], "a": [12, 4, 136], "guarda": [0, 0, 0], "fov": [30, 27] },
+   "nota": "Cinque sagome nere contro il grigio, di spalle, ferme come appese. Nessun segno, nessun colore: potrebbero essere chiunque. Suono: quasi niente." },
+  { "dura": 4.4, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 2.6, 13], "guarda": [0, -0.5, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-4, 3.6, 17], "guarda": [0, -1, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: davanti, piccoli, i cinque aerei nella foschia. La camera si ferma dove comincia il gioco." }
+ ]
+}

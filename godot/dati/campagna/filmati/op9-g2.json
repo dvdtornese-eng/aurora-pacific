@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: il capo meccanico parla a 1,5 secondi e il giocatore gli risponde col pensiero a 9,5 (inneschi della missione), così si sentono anche se il filmato si salta. Numeri di ripresa da rifinire guardandola.",
+ "id": "op9-g2",
+ "comandi_fermi": true,
+ "vero": "Gli Zero che salgono da Clark nel primo mattino del 5 novembre 1944, con il monte Arayat davanti e il sole basso.",
+ "inventato": "Questa sezione, l'officina che parla al posto della torre, il posto degli hangar e degli aerei fermi.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [-15, 10, 34], "a": [-12, 8, 29], "guarda": [6, -16, -60], "fov": [50, 46], "mano": 0.25, "in_piedi": {"da": [-9, 12, 42], "a": [-7, 10, 36], "guarda": [3, -14, -50], "fov": [62, 58]}, "nota": "Da dietro e dall'alto: tre Zero in salita, e più in basso il campo ancora in ombra, gli hangar da una parte e la fila di aerei dall'altra. Suono: motore in salita, la radio che gratta e una voce che non è della torre."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "volo", "da": [6.4, 1.4, -9.5], "a": [5.6, 1.2, -8.3], "guarda": [0, 0.3, 0], "fov": [42, 38], "vicino": 0.2, "mano": 0.3, "in_piedi": {"da": [4.6, 1.8, -12.5], "a": [4.0, 1.6, -11], "guarda": [0, 0.3, 0], "fov": [56, 52]}, "nota": "Il Due di faccia, con il sole basso sulla capottina: strizza gli occhi, guarda proprio là. Suono: un motore solo, regolare."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-4.4, 1.4, -4.4], "a": [-3.8, 1.2, -3.8], "guarda": [0, 0.6, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-3.6, 1.8, -7.0], "a": [-3.1, 1.6, -6.0], "guarda": [0, 0.5, 0], "fov": [58, 54]}, "nota": "Chi vola: guarda in basso, verso l'officina che gli ha rimesso insieme il motore. Suono: il respiro."},
+  {"dura": 2.6, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [-26, 20, 58], "a": [-21, 17, 49], "guarda": [8, -4, -30], "fov": [50, 46], "mano": 0.2, "in_piedi": {"da": [-14, 26, 74], "a": [-11, 22, 64], "guarda": [5, -4, -24], "fov": [60, 56]}, "nota": "Dietro al Tre: la sezione, e in fondo il monte Arayat scuro contro la luce. Da lì arriveranno. Suono: i motori si allontanano, resta il vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.6, 13], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4, 3.6, 17], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore, mentre il campo passa sotto le ali. La camera si ferma dove comincia il gioco. Suono: solo il motore."}
+ ]
+}

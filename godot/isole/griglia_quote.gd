@@ -67,14 +67,22 @@ func rettangolo() -> Vector4:
 	return Vector4(x0, z0, nx * passo, nz * passo)
 
 
-## con `dimezzata` un punto ogni due per lato (la media di quattro): la legge solo il disegno, `quota()` resta piena
+## con `dimezzata` un punto ogni due per lato (la media di quattro): la legge solo il disegno, `quota()` resta piena.
+## Nel browser sono gli stessi byte in due canali (vedi quote.gdshaderinc)
 func texture(dimezzata: bool = false) -> ImageTexture:
 	var img: Image = Image.create_from_data(nx, nz, false, Image.FORMAT_R16, byte)
 	if dimezzata:
 		img.convert(Image.FORMAT_RF)
 		img.resize(nx / 2, nz / 2, Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_R16)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		img = in_due_canali(img)
 	return ImageTexture.create_from_image(img)
+
+
+## da un canale a 16 bit a due da 8, senza cambiare un byte
+static func in_due_canali(img: Image) -> Image:
+	return Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RG8, img.get_data())
 
 
 ## quota in metri, interpolata; fuori dal rettangolo è la quota minima (mare aperto)

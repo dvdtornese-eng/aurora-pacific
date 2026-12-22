@@ -100,7 +100,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for f: Node in get_children():
 		f.queue_free()
 	var r: float = p.piante_raggio
-	var telefono: bool = p.renderer == &"mobile"
+	var telefono: bool = p.leggero()
 	# per specie: [maglia, da, a, sfuma (0 = no), parte delle piante, ombre]
 	var livelli: Array[Array] = [
 		[["albero", 0.0, r * 0.07, 0.0, 1.0, true], ["albero-media", r * 0.07, r * 0.22, 0.0, 1.0, not telefono],
