@@ -15,7 +15,7 @@ const CODA: float = 1300.0        ## chi ha il capo in coda entro questa distanz
 const VICINO_BREAK: float = 900.0
 const ROLLIO_CAPO: float = 0.45   ## rad/s: con che rapidità il capo da solo cambia bancata
 const RESPIRO: float = 1.2        ## m/s²: quanto il capo lascia accelerare o frenare il gregario più fuori
-const SOTTO_CHI_GIOCA: float = 120.0   ## m
+const SOTTO_CHI_GIOCA: float = 350.0   ## m
 const GUARDA: int = 30            ## ogni quanti passi si riguardano i bersagli
 
 var membri: Array[Aereo] = []                  ## in ordine di grado: l'indice è il posto in formazione
@@ -218,18 +218,12 @@ func anticollisione(tutti: Array[Aereo]) -> void:
 		if a.vivo and not a.giocatore:
 			Formazione.evita(a, tutti, apertura)
 			_suolo(a)
-			if quota_massima < INF:
-				_tetto(a, tutti)
 
 
 ## duelli bassi: vicino a `quota_massima` il muso non sale più, sopra scende piano. Se chi gioca è andato più in alto il limite sta sotto di lui, così lo
 ## si insegue e lo si riporta giù
-func _tetto(a: Aereo, tutti: Array[Aereo]) -> void:
-	var tetto: float = quota_massima
-	for o: Aereo in tutti:
-		if o.giocatore and o.vivo:
-			tetto = maxf(tetto, o.pos.y - SOTTO_CHI_GIOCA)
-			break
+func resta_basso(a: Aereo, chi_gioca: Aereo) -> void:
+	var tetto: float = maxf(quota_massima, chi_gioca.pos.y - SOTTO_CHI_GIOCA)
 	var sale: float = clampf((tetto - a.pos.y - a.vel.y * 2.5) / 250.0, -0.3, 1.0)
 	if a.intento.dir.y > sale:
 		a.intento.dir.y = sale

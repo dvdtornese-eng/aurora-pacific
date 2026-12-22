@@ -90,7 +90,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
 		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
 		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via", "gregario")])],
-		"infinita": {"quota_massima_m": q["quota_caccia_m"], "piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 2300, "su": 30, "largo": 100, "subito": {"m": 1700, "su": 40, "largo": 18},
+		"infinita": {"quota_massima_m": q["quota_caccia_m"], "piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 2300, "su": 30, "largo": 100, "subito": {"m": 1700, "su": 40, "largo": 18},
 				"radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
 			"navi": rotte, "terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"]},
 	}
@@ -149,6 +149,7 @@ static func _gruppi(s: Dictionary, noi: String, loro: String, quota: float) -> A
 			["caccia_loro", la["caccia"][0], loro, "caccia", "", {"tipo": "pattuglia", "centro": "mischia", "raggio_m": 1200, "ingaggia_m": 3800}],
 			["cacciatori", la["caccia"][0], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
 			["altri_cacciatori", la["caccia"][-1], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
+			["terzi_cacciatori", la["caccia"][0], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
 			["assi", la["assi"][0], loro, "caccia", "", {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}],
 			["siluranti", la["silura"], loro, "silurante", la["siluro"], {"tipo": "silura", "bersagli": [NOSTRA], "aerei_per_bersaglio": 6, "separa_a_m": 3200, "uscita": "casa_loro"}],
 			["scorta_siluranti", la["caccia"][0], loro, "caccia", "", {"tipo": "scorta", "gruppo": "siluranti", "scarto": [-200, 90, 220], "ingaggia_m": 2400}],
