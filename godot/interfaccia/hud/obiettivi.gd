@@ -13,6 +13,9 @@ const ADDOSSO: float = 900.0           ## m: qui vicino è una minaccia anche se
 const RESTA_S: float = 3.0             ## s: il segno non salta a ogni virata
 const MINACCE: int = 2                 ## quante se ne segnano insieme, le più vicine a chi gioca
 const OGNI_S: float = 0.25
+const RISERVA_M: float = 6000.0        ## m: senza un obiettivo aperto, un nemico più lontano di così si lascia dire alla radio
+const RESTA_LUI: float = 0.6           ## la riserva passa a un altro solo se è molto più vicino, se no la freccia salta
+const SOPRA_CASA: float = 1500.0       ## m: più vicino di così alla pista non serve una freccia che la indichi
 
 var stati: Dictionary[String, int] = {}   ## in ordine di comparsa: 0 aperto, 1 riuscito, -1 fallito
 var _detti: Dictionary[String, int] = {}  ## il mezzo indicato dall'evento (`chi`), se il nucleo lo dice
@@ -21,6 +24,7 @@ var _minaccia: Dictionary[int, float] = {}  ## chi attacca chi si scorta, e fino
 var _da_guardare: PackedInt32Array = []   ## l'ultimo elenco guardato, che cosa ne è uscito, e quando
 var _guardati: PackedInt32Array = []
 var _guardato_a: float = -1.0
+var _riserva: int = -1                 ## chi indicava la freccia di riserva l'ultima volta
 
 
 func azzera() -> void:
@@ -29,6 +33,7 @@ func azzera() -> void:
 	_colpite.clear()
 	_minaccia.clear()
 	_guardato_a = -1.0
+	_riserva = -1
 
 
 ## la partita sa a che punto sono gli obiettivi anche quando si riprende da metà e gli eventi non si ripetono
@@ -112,6 +117,67 @@ func _chi_li_attacca(p: Partita, dati: Dictionary, v: PackedInt32Array) -> Packe
 			nuovi.append(x[1])
 	_guardati = nuovi
 	return nuovi
+
+
+## Dove andare quando la missione, in questo momento, non segna niente e intorno non c'è nessuno: { id, pos }, o vuoto. Il 22/12, rigiocandole
+## col pollice, c'erano tratti di mezzo minuto senza un solo segno. In ordine: il centro della zona se se ne è usciti; i nemici di un obiettivo
+## aperto, ovunque siano, e gli altri se sono vicini; chi si deve tenere vivo; il capo; un nemico lontano; la pista. Mai chi se ne va, mai chi
+## non si sa ancora chi è (`visto_come`): per quello parla la radio
+func riserva(p: Partita, dati: Dictionary) -> Dictionary:
+	var io: Aereo = p.giocatore
+	if io == null or not io.vivo or io.a_terra:
+		return {}
+	var area: Dictionary = dati.get("area", {})
+	var centro: Vector3 = Vector3(area["centro"][0], io.pos.y, area["centro"][1]) if area.has("centro") else Vector3.ZERO
+	var raggio: float = float(area.get("raggio_m", INF))
+	if Compiti.piano(io.pos, centro) > raggio:
+		return {"id": Segni.RISERVA, "pos": centro}
+	var b: Battaglia = p as Battaglia
+	var da_fermare: Array = []
+	var chiesti: Array = []
+	for o: Dictionary in dati.get("obiettivi", []):
+		if stati.get(String(o["id"]), 1) == 0:
+			_da_fermare(o.get("riesce", {}), da_fermare)
+			for parte: String in ["riesce", "fallisce"]:
+				_chiesti_vivi(o.get(parte, {}), chiesti)
+	var meglio: Aereo = null
+	var voto: Vector2 = Vector2(INF, INF)          # x: quanto conta (meno è meglio), y: distanza
+	for a: Aereo in p.aerei:
+		if a == io or not a.vivo or a.a_terra or a.visto_come != &"" or Compiti.piano(a.pos, centro) > raggio:
+			continue
+		var di: String = String(b.gruppo_di(a.id)) if b != null else ""
+		if b != null and not b.in_scena(StringName(di)).has(a):          # ancora da entrare, o già uscito
+			continue
+		var d: float = io.pos.distance_to(a.pos)
+		var conta: float
+		if a.pare_nemico(io):
+			if Segni.se_ne_va(p, a):
+				continue
+			conta = 0.0 if da_fermare.has(di) else (1.0 if d < RISERVA_M or b == null else 4.0)
+		elif chiesti.has(di):
+			conta = 2.0
+		elif di == "capo":
+			conta = 3.0
+		else:
+			continue
+		var suo: Vector2 = Vector2(conta, d * (RESTA_LUI if a.id == _riserva else 1.0))
+		if suo < voto:                                   # Vector2 si confronta prima per x, poi per y
+			voto = suo
+			meglio = a
+	_riserva = meglio.id if meglio != null else -1
+	if meglio != null:
+		return {"id": meglio.id, "pos": meglio.pos}
+	if b == null:
+		return {}
+	var pista: Vector3 = Vector3.INF
+	for x: Ponte in b.ponti:
+		var qui: Vector3 = x.punto(0.0, 0.0)
+		if b.secondo.amica(b, x) and (x.nave == null or (x.nave.vivo and not io.tipo in Rullaggio.SENZA_GANCIO)) \
+				and Compiti.piano(io.pos, qui) < Compiti.piano(io.pos, pista):
+			pista = qui
+	if not pista.is_finite() or Compiti.piano(io.pos, pista) < SOPRA_CASA:
+		return {}
+	return {"id": Segni.RISERVA, "pos": pista}
 
 
 static func _gli_sta_addosso(a: Aereo, nostri: Dictionary[int, Aereo]) -> bool:
