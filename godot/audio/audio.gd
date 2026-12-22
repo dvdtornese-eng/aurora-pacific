@@ -159,7 +159,7 @@ func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 		chiavi = per_nome[String(e.nome)]
 	var su_di_me: bool = mio and riga.has("su_di_me")
 	if su_di_me:
-		chiavi = riga["su_di_me"]
+		chiavi = (riga.get("su_di_me_per_nome", {}) as Dictionary).get(String(e.nome), riga["su_di_me"])
 	var db: float = 0.0
 	var scala: float = 1.0
 	# un siluro che non trova niente affonda in silenzio; uno difettoso batte sullo scafo e basta

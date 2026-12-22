@@ -86,6 +86,21 @@ func prova_siluri_a_vuoto_non_esplodono() -> void:
 	uguale(_in_viaggio(), PackedStringArray(["siluro", "colonna"]), "un siluro buono scoppia")
 
 
+func prova_un_razzo_parte_col_suo_soffio() -> void:
+	_monta()
+	var suonati: Callable = func() -> PackedStringArray:
+		return PackedStringArray(d.voci.voci.map(func(v: VoceAudio) -> String: return String(d.tab.schede.find_key(v.scheda))))
+	_evento(Evento.Tipo.SGANCIO, 0.0, p.giocatore.id, &"razzo")
+	_evento(Evento.Tipo.SGANCIO, 0.0, p.giocatore.id, &"razzo")
+	uguale(suonati.call(), PackedStringArray(["razzo_mio"]), "una coppia di razzi è una partenza sola, subito")
+	_evento(Evento.Tipo.SGANCIO, 400.0, 900, &"razzo")
+	uguale(_in_viaggio(), PackedStringArray(["razzo"]), "quello di un altro arriva da dove è partito")
+	d.azzera()
+	_evento(Evento.Tipo.SGANCIO, 0.0, p.giocatore.id, &"bomba")
+	uguale(suonati.call(), PackedStringArray(["sgancio_mio"]), "una bomba si sgancia come prima")
+	verifica(d.tab.scheda(&"razzo_mio").db > d.tab.scheda(&"razzo").db, "il proprio è più forte")
+
+
 func prova_tre_strati_di_motore() -> void:
 	_monta()
 	p.giocatore.tipo = &"f6f"
@@ -314,11 +329,11 @@ func _del_motore(nome: String) -> bool:
 
 
 ## il suono così come uscirebbe, in mono: quello del file, senza volume né tono
-func _campioni(file: String) -> PackedFloat32Array:
+func _campioni(file: String, secondi: float = 0.4) -> PackedFloat32Array:
 	var lettura: AudioStreamPlayback = (load(CARTELLA + file + ".ogg") as AudioStream).instantiate_playback()
 	lettura.start(0.0)
 	var fuori: PackedFloat32Array = PackedFloat32Array()
-	for v: Vector2 in lettura.mix_audio(1.0, int(AudioServer.get_mix_rate() * 0.4)):
+	for v: Vector2 in lettura.mix_audio(1.0, int(AudioServer.get_mix_rate() * secondi)):
 		fuori.append((v.x + v.y) * 0.5)
 	return fuori
 
@@ -403,6 +418,54 @@ func prova_i_colpi_non_suonano_come_campanelli() -> void:
 		var t: float = i / AudioServer.get_mix_rate()
 		finto.append(exp(-t * 38.0) * sin(TAU * 1180.0 * t) + 0.6 * exp(-t * 50.0) * sin(TAU * 2730.0 * t))
 	verifica(_nota(finto) > NOTA_MASSIMA + 2.0, "il campanello di prima si riconosce (%.1f dB)" % _nota(finto))
+
+
+## un suono vicinissimo non esce a tutto volume: conta il suo db, se no uno scoppio copre motore, spari e voci
+func prova_da_vicino_resta_il_suo_volume() -> void:
+	_monta()
+	for chiave: StringName in [&"esplosione", &"tuffo", &"flak", &"lamiera"] as Array[StringName]:
+		var s: SchedaSuono = d.tab.scheda(chiave)
+		var v: VoceAudio = d.voci.avvia(s, s.db, 1.0, true, d.voci.ascolto + Vector3(5.0, 0.0, 0.0))
+		var l: AudioStreamPlayer3D = v.lettore as AudioStreamPlayer3D
+		verifica(l.max_db <= s.db + s.db_var * 0.5 + PoolVoci.DA_VICINO_DB + 0.01, "%s a 5 metri: al massimo %.1f dB" % [chiave, l.max_db])
+
+
+## quanto è forte un suono: i suoi 4 decimi di secondo più pieni (dB), a scatti di uno
+func _forza(x: PackedFloat32Array) -> float:
+	var decimo: int = int(AudioServer.get_mix_rate() * 0.1)
+	var energie: PackedFloat32Array = PackedFloat32Array()
+	for i: int in ceili(x.size() / float(decimo)):
+		var e: float = 0.0
+		for k: int in range(i * decimo, mini(x.size(), (i + 1) * decimo)):
+			e += x[k] * x[k]
+		energie.append(e / decimo)
+	var massima: float = 0.0
+	for i: int in energie.size():
+		var somma: float = 0.0
+		for k: int in range(i, mini(energie.size(), i + 4)):
+			somma += energie[k]
+		massima = maxf(massima, somma / 4.0)
+	return linear_to_db(sqrt(massima))
+
+
+## dello stesso suono una variante può essere diversa, non molto più forte: un'esplosione su tre era 6 dB sopra le altre.
+## Chi ha `db_var` cambia volume apposta
+func prova_le_varianti_di_un_suono_sono_alla_pari() -> void:
+	_monta()
+	var provati: int = 0
+	for chiave: String in d.tab.grezza["suoni"]:
+		var riga: Dictionary = d.tab.grezza["suoni"][chiave]
+		if (riga["file"] as Array).size() < 2 or riga.has("db_var") or riga.get("bus", "") == "Voci":
+			continue
+		var piano: float = INF
+		var forte: float = -INF
+		for file: String in riga["file"]:
+			var db: float = _forza(_campioni(file, 5.0))
+			piano = minf(piano, db)
+			forte = maxf(forte, db)
+		provati += 1
+		verifica(forte - piano < 3.5, "%s: fra la variante più forte e la più piano %.1f dB, al massimo 3,5" % [chiave, forte - piano])
+	verifica(provati > 5, "suoni con più varianti: %d" % provati)
 
 
 func prova_i_colpi_a_segno_non_battono_a_tempo() -> void:

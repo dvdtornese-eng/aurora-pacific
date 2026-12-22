@@ -189,6 +189,13 @@ def limita(x, db=-2.0):
     return y
 
 
+def alla_pari(x, db):
+    """porta a `db` i 4 decimi più forti: due varianti dello stesso suono con lo stesso picco possono distare 6 dB all'orecchio"""
+    n = min(len(x), int(SR * 0.4))
+    forza = np.convolve(x ** 2, np.ones(n) / n, 'valid')[::200].max()
+    return x * 10 ** ((db - 10 * np.log10(forza + 1e-20)) / 20)
+
+
 def scrivi(nome, x, sr=SR, qualita=2, nota='', gira=False):
     """un OGG con il picco vero sotto PICCO_MASSIMO, e la sua riga in RISORSE.json"""
     via = os.path.join(USCITA, nome + '.ogg')
@@ -465,9 +472,8 @@ def scoppi():
     grandi = 'impatti/esplosione_vicina__explreal'
     r01, r06 = 'impatti/esplosione_vicina__r30-01', 'impatti/esplosione_vicina__r30-06'
     g32, r07 = 'impatti/esplosione_lontana__g33-32', 'impatti/esplosione_lontana__r30-07'
-    colpo('esplosione1', orig(grandi, 0.0, 3.4), -2, 0.001, 0.9)
-    colpo('esplosione2', orig(r01, 7.68, 11.0), -5, 0.001, 0.9)
-    colpo('esplosione3', orig(r06, 3.15, 6.5), -2, 0.001, 0.9)
+    for i, x in enumerate((orig(grandi, 0.0, 3.4), orig(r01, 7.68, 11.0), orig(r06, 3.15, 6.5))):
+        scrivi(f'esplosione{i + 1}', sfuma(limita(alla_pari(x, -10), -2), 0.001, 0.9))
     colpo('esplosione_mia', strati_insieme((orig(r06, 9.75, 12.9), -3), (orig(grandi, 0.0, 3.4), -5)), -1.5, 0.001, 0.9)
     colpo('lontana1', filtro(orig(g32, 2.8, 7.3), bassi=1600, ordine=2), -2, 0.004, 1.5)
     colpo('lontana2', filtro(orig(r07, 20.0, 24.6), bassi=1600, ordine=2), -2, 0.004, 1.5)
@@ -483,6 +489,9 @@ def scoppi():
     colpo('tuffo_grande', orig('impatti/schianto_mare_sostituto__', 4.05, 7.0), -2, 0.002, 0.7)
     colpo('siluro', orig('impatti/esplosione_acqua__g45-14', 10.1, 13.7), -2, 0.002, 0.9)
     colpo('cannone_navale', orig('armi/cannone_navale__', 0.2, 3.3), -2, 0.001, 0.7)
+    # la partenza di un razzo: secca, poi il soffio si allontana. Registrata bassa: senza le armoniche un telefono non la suona
+    for i, da in enumerate((1.325, 11.015)):
+        colpo(f'razzo{i + 1}', in_primo_piano(picco(orig('armi/razzo__gunartl', da, da + 1.5), 0), 1.5, ((800, 5, 2.2), (2200, 4, 1.5)), 110), -2, 0.002, 0.6)
 
 
 # ---------------------------------------------------------------- aerei e navi
