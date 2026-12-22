@@ -98,7 +98,8 @@ func _chi_li_attacca(p: Partita, dati: Dictionary, v: PackedInt32Array) -> Packe
 		return v
 	var loro: Array[Array] = []
 	for a: Aereo in p.aerei:
-		if not a.vivo or a.a_terra or not a.pare_nemico(p.giocatore):
+		# chi se ne va e passa vicino ai compagni non è una minaccia: in op3-g1 teneva il segno per mezzo minuto e chi gioca lasciava la guida sola
+		if not a.vivo or a.a_terra or not a.pare_nemico(p.giocatore) or Segni.se_ne_va(p, a):
 			_minaccia.erase(a.id)
 			continue
 		if _gli_sta_addosso(a, nostri):
