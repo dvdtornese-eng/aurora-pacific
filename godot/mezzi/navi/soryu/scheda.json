@@ -1,0 +1,269 @@
+{
+ "id": "soryu",
+ "categoria": "nave",
+ "nome": "Portaerei Soryu",
+ "versione": 1,
+ "misure": [
+  41.25,
+  35.12,
+  227.54
+ ],
+ "scatola": [
+  [
+   -19.707,
+   -7.627,
+   -113.796
+  ],
+  [
+   21.541,
+   27.488,
+   113.743
+  ]
+ ],
+ "scena": "res://mezzi/navi/soryu/soryu.tscn",
+ "dal": "1937-12-29",
+ "al": "1942-06-04",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 90411,
+  "lontano": 5796
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei giapponese di Midway (giugno 1942): isola a dritta. Si atterra sul ponte.",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1400,
+ "pescaggio": 7.6,
+ "ponte": {
+  "quota": 12.758,
+  "prua_z": -109.19,
+  "poppa_z": 111.07,
+  "corsia_x": 0.0,
+  "cavi_z": [
+   -55,
+   -47,
+   -39,
+   33,
+   41,
+   49,
+   57,
+   72,
+   80
+  ],
+  "cavi_mezza": 9.0,
+  "mezza_larghezza": [
+   [
+    111.1,
+    8.92
+   ],
+   [
+    99.1,
+    10.51
+   ],
+   [
+    87.0,
+    11.62
+   ],
+   [
+    75.0,
+    12.54
+   ],
+   [
+    63.0,
+    12.9
+   ],
+   [
+    51.0,
+    12.9
+   ],
+   [
+    39.0,
+    12.9
+   ],
+   [
+    27.0,
+    12.9
+   ],
+   [
+    15.0,
+    12.9
+   ],
+   [
+    2.9,
+    12.9
+   ],
+   [
+    -9.1,
+    12.9
+   ],
+   [
+    -21.1,
+    12.9
+   ],
+   [
+    -33.1,
+    12.9
+   ],
+   [
+    -45.1,
+    12.9
+   ],
+   [
+    -57.1,
+    12.9
+   ],
+   [
+    -69.1,
+    12.82
+   ],
+   [
+    -81.2,
+    11.65
+   ],
+   [
+    -93.2,
+    10.75
+   ],
+   [
+    -105.2,
+    8.89
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     0.0,
+     12.758,
+     -30.0
+    ],
+    "misure": [
+     16.0,
+     11.5
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     1.5,
+     12.758,
+     15.0
+    ],
+    "misure": [
+     11.5,
+     12.0
+    ],
+    "corsa": 5.550000000000001
+   },
+   {
+    "nome": "Ascensore_3",
+    "centro": [
+     1.5,
+     12.758,
+     66.0
+    ],
+    "misure": [
+     11.8,
+     12.0
+    ],
+    "corsa": 5.550000000000001
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    13.0,
+    20.258,
+    -26.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    15.5,
+    10.758,
+    -6.0
+   ]
+  ],
+  "albero": [
+   [
+    15.0,
+    27.758,
+    -20.0
+   ]
+  ],
+  "decollo": [
+   [
+    0.0,
+    12.758,
+    -10.0
+   ]
+  ],
+  "contatto": [
+   [
+    0.0,
+    12.758,
+    60.0
+   ]
+  ],
+  "bocche": [
+   [
+    -16.5,
+    10.758,
+    -52.0
+   ],
+   [
+    -16.5,
+    10.758,
+    -38.0
+   ],
+   [
+    -16.5,
+    10.758,
+    38.0
+   ],
+   [
+    -16.5,
+    10.758,
+    52.0
+   ],
+   [
+    16.5,
+    10.758,
+    -52.0
+   ],
+   [
+    16.5,
+    10.758,
+    -38.0
+   ],
+   [
+    16.5,
+    10.758,
+    38.0
+   ],
+   [
+    16.5,
+    10.758,
+    52.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: lo scafo è lo stesso della Hiryu con le misure della Soryu; la prua più bassa di un ponte e le piazzole sono diverse.",
+  "La vera Soryu aveva due fumaioli curvi a dritta: il modello ne ha uno.",
+  "L'isola è quella della portaerei di Meshy specchiata: la vera era più piccola. A sinistra resta il rigonfiamento dello scafo che stava sotto l'isola.",
+  "Cannoni, mitragliere e antenne generici.",
+  "Disco rosso su riquadro bianco, strisce e zebratura ricostruiti da descrizioni; il carattere サ non è documentato e non c'è."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_S%C5%8Dry%C5%AB (227,5 m, larga 21,3, pescaggio 7,6, ponte 216,9 x 26 a 12,8 m, isola a dritta, nove cavi)",
+  "ascensori": "https://www.combinedfleet.com/kojinshavolume6.pdf (16x11,5, 12x11,5, 12x11,8; due fumaioli curvi a dritta a poppavia dell'isola); posizioni lungo il ponte [DA VERIFICARE]",
+  "segni": "https://teletype.in/@henryred/kaga-no-hinomaru e Parshall-Tully citati in https://www.tapatalk.com/groups/warships1discussionboards/ijn-carrer-deck-markings-pearl-harbor-through-midw-t27973-s10.html (disco rosso su bianco); misure dei segni [DA VERIFICARE]",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, incerto); tinte esatte [DA VERIFICARE]",
+  "cavi": "posizione [DA VERIFICARE]"
+ }
+}
