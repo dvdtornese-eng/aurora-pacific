@@ -443,7 +443,7 @@ func _misura_breve() -> Dictionary:
 ## fotogrammi non contano),  partite  e  stato()  (che cosa succede in questo secondo: finisce in traccia.json). Senza, una battaglia finisce in pochi minuti e il resto misurerebbe il menu.
 func _prova_lunga() -> void:
 	DisplayServer.screen_set_keep_on(true)
-	_risoluzione_viva(true)
+	_risoluzione_viva(_piano.get("risoluzione_viva", true))
 	var vista: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vista, true)
 	var aiuto: Object = null
