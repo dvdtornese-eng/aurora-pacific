@@ -4,7 +4,7 @@ extends SchermataPalco
 ## RIPROVA, PROSSIMA (solo se si è vinto) e MENU.
 ## Che cosa legge dalla partita: esito, secondi(), giocatore.tipo e giocatore.vivo; e
 ##   resoconto() -> Dictionary = {"stelle": [bool, bool, bool], "abbattuti", "bombardieri", "terra", "navi", "portaerei",
-##                            "colpi_a_segno", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi"}   (tutto facoltativo)
+##                            "colpi_a_segno", "sganciate", "a_bersaglio", "volte_abbattuto", "obiettivi_dinamici", "gregari_persi"}   (tutto facoltativo)
 ## Le condizioni delle stelle le giudica il motore, che conosce la missione: qui si mostrano e basta.
 
 const RITARDO_STELLE: float = 0.45
@@ -128,17 +128,21 @@ func _riempi_carta() -> void:
 		c.add_child(intero)
 
 
-## i numeri del volo, a riquadri: solo quelli che la partita conosce (il tempo c'è sempre)
+## i numeri del volo, a riquadri: solo quelli che la partita conosce (il tempo c'è sempre). Chi ha portato bombe o siluri legge
+## prima quanti sono andati a segno; gli zeri del duello aereo non gli dicono niente e non ci sono
 func _conteggi() -> HBoxContainer:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.name = "Conteggi"
 	h.add_theme_constant_override("separation", int(6.0 * _p))
 	var voci: Array[Array] = []
-	if _resoconto.has("abbattuti"):
+	var sganciate: int = int(_resoconto.get("sganciate", 0))
+	if sganciate > 0:
+		voci.append(["ON TARGET", "%d / %d" % [int(_resoconto.get("a_bersaglio", 0)), sganciate]])
+	if int(_resoconto.get("abbattuti", -1)) >= int(sganciate > 0):
 		voci.append(["Enemies down", str(int(_resoconto["abbattuti"]))])
 	if int(_resoconto.get("navi", 0)) > 0:
 		voci.append(["SHIPS SUNK", str(int(_resoconto["navi"]))])
-	if _resoconto.has("colpi_a_segno"):
+	if int(_resoconto.get("colpi_a_segno", -1)) >= int(sganciate > 0):
 		voci.append(["HITS", str(int(_resoconto["colpi_a_segno"]))])
 	var s: int = roundi(_secondi)
 	voci.append(["TIME", "%d:%02d" % [s / 60, s % 60]])

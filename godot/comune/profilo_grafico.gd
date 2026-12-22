@@ -14,7 +14,7 @@ extends Resource
 ## il 3D non supera mai questi pixel, per quanto grande sia lo schermo; 0 = nessun limite
 @export var pixel_3d_max: int = 0
 @export var fps_obiettivo: int = 60
-## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (MetalFX, TAA o FSR2: sceglie Risoluzione), 4 FSR2 sempre
+## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (TAA)
 @export var antialias: int = 0
 
 @export_group("Mare")

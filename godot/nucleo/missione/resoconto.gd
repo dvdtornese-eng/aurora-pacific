@@ -9,7 +9,14 @@ var terra: int = 0
 var navi: int = 0
 var portaerei: int = 0
 var colpi_a_segno: int = 0      ## pallottole su aerei e navi nemiche
+var sganciate: int = 0          ## bombe, razzi e siluri partiti dal suo aereo
+var a_bersaglio: int = 0        ## quanti di quelli hanno preso una nave o un bersaglio a terra
 var gregari_persi: int = 0      ## caccia amici caduti, per mano di chiunque
+
+
+## ciò che fa lui a un mezzo (Evento.da = giocatore, Evento.chi = il mezzo)
+const SUOI: Array[Evento.Tipo] = [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.ESPLOSIONE,
+	Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO]
 
 
 func ascolta(e: Evento, b: Battaglia) -> void:
@@ -22,7 +29,10 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 			abbattuti += 1
 			bombardieri += int(g.ruolo != &"caccia")
 		return
-	if e.da != io or not e.tipo in [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.NAVE_AFFONDA, Evento.Tipo.ESPLOSIONE]:
+	if e.tipo == Evento.Tipo.SGANCIO:
+		sganciate += int(e.chi == io)
+		return
+	if e.da != io or not e.tipo in SUOI:
 		return
 	var m: Mezzo = b.mezzo(e.chi)
 	if m == null or m.squadra == b.giocatore.squadra:
@@ -30,6 +40,8 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 	match e.tipo:
 		Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE:
 			colpi_a_segno += 1
+		Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO:
+			a_bersaglio += int(e.forza > 0.0)       # 0 = non è scoppiato
 		Evento.Tipo.NAVE_AFFONDA:
 			navi += 1
 			portaerei += int((m as Nave).classe == &"portaerei")
@@ -39,7 +51,7 @@ func ascolta(e: Evento, b: Battaglia) -> void:
 
 func dati(b: Battaglia) -> Dictionary:
 	var d: Dictionary = {"abbattuti": abbattuti, "bombardieri": bombardieri, "terra": terra, "navi": navi, "portaerei": portaerei,
-		"colpi_a_segno": colpi_a_segno, "gregari_persi": gregari_persi, "obiettivi_dinamici": b.storia.riusciti("dinamico")}
+		"colpi_a_segno": colpi_a_segno, "sganciate": sganciate, "a_bersaglio": a_bersaglio, "gregari_persi": gregari_persi, "obiettivi_dinamici": b.storia.riusciti("dinamico")}
 	var stelle: Array[bool] = b.storia.stelle(b)
 	if not stelle.is_empty():
 		d["stelle"] = stelle

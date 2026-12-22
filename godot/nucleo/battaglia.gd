@@ -311,6 +311,7 @@ func passo(c: ComandiVolo) -> void:
 		_turni()
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
+		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
 	for a: Aereo in aerei:
@@ -377,9 +378,7 @@ func _ordina(o: Ordini.Ordine) -> void:
 	var frase: String = "nessuno_risponde"
 	var parla: Aereo = giocatore
 	if not chi.is_empty():
-		if not Ordini.dai(self, o):
-			return                       # hanno sentito, ma non c'è niente da attaccare
-		frase = "ordine_%d" % o
+		frase = "ordine_%d" % o if Ordini.dai(self, o) else "niente_bersaglio"   # hanno sentito, ma non c'è niente da attaccare
 		parla = Ordini.vicino(self, chi)
 	_ordini_dati += 1
 	e = evento(Evento.Tipo.RADIO, parla.pos, parla.id)

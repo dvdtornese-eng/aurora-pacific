@@ -132,6 +132,14 @@ func vicini() -> int:
 	return n
 
 
+## di notte: i fuochi si specchiano e fanno chiarore (EffettiNotte). Lontano restano, quando la fiamma è già un punto
+func luci(l: LuciNotte) -> void:
+	for chi: int in _fuochi:
+		var f: Fuoco = _fuochi[chi]
+		var cresce: float = smoothstep(0.0, 6.0, Mondo.tempo - f.nato)
+		l.fuoco(f.pos + Vector3.UP * 9.0 * f.scala, (30.0 if f.ricetta == &"nafta" else 17.0) * f.scala, cresce, f.pos.y < 0.5)
+
+
 ## gli aerei parcheggiati col muso avanti stanno ala contro ala: la fila è di traverso
 static func lungo_la_fila(m: Mezzo) -> Vector3:
 	return m.assetto * Vector3.RIGHT
