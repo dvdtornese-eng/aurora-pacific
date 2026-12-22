@@ -23,6 +23,8 @@ const LANCIO_RASO: float = 400.0       ## m dalla nave (Rodman: giù all'altezza
 const TOCCA_A: float = 110.0           ## m dal capo della pista: dove posa le ruote chi atterra da solo
 const RALLENTA_DA: float = 2000.0      ## m prima: motori al minimo e carrello fuori
 const VEL_TOCCO: float = 1.1           ## volte la minima del suo volo
+const SCENDE: float = 0.09             ## metri di quota per ogni metro che manca al finale
+const VIRA_VERSO_CASA: float = 1.25    ## quanto stringe chi lascia il giro per scendere
 const PARCHEGGIA: float = 11.0         ## m/s: il passo a cui si rulla fino al posto
 const RAFFICA_DA: float = 750.0        ## m: da qui chi mitraglia a terra apre il fuoco
 const PUNTO_IN_CIELO: float = 300.0     ## m sul terreno: un punto più alto è una quota voluta, non un posto a terra
@@ -70,6 +72,9 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		elif tesse:
 			p.tempo += dt
 	for a: Aereo in sq.membri:
+		# in finale non si scansa: chi gli volava accanto per coprirlo lo spingeva fuori dalla pista (op5-m2, 22/12)
+		if g.compito["tipo"] == "atterra" and g.fase.get(a.id, Fase.ARRIVA) == Fase.GIU:
+			continue
 		Formazione.evita(a, b.aerei, sq.apertura)
 		if g.fase.get(a.id, Fase.ARRIVA) != Fase.GIU:
 			sq._suolo(a)
@@ -690,7 +695,11 @@ static func _atterra(b: Battaglia, g: GruppoMissione) -> void:
 		var meta: Vector3 = Campagna.punto(punti[g.tappa])
 		if piano(a.pos, meta) < 350.0 or (g.tappa == punti.size() - 1 and qui.z * lungo < pista.dentro(ultimo).z * lungo):
 			g.tappa += 1
-		_vai(a, meta, g.velocita)
+		# si scende poco per volta: chi lasciava il giro voltato dall'altra parte arrivava basso sulle colline mentre ancora virava
+		meta.y += maxf(piano(a.pos, meta) - 400.0, 0.0) * SCENDE
+		if meta.y < a.pos.y and _verso(a.vel, Vector3.FORWARD).dot(_verso(meta - a.pos, Vector3.FORWARD)) < 0.5:
+			meta.y = a.pos.y
+		_vai(a, meta, g.velocita, false, VIRA_VERSO_CASA)
 		a.intento.nota = &"verso la pista"
 		return
 	# il finale: una retta dall'ultimo punto a dove posa le ruote

@@ -46,6 +46,44 @@ func prova_scende_e_si_ferma_al_suo_posto() -> void:
 		vicino(a.salute, 1.0, 0.001, "e non si rompe niente")
 
 
+## chi lascia il giro mentre guarda dall'altra parte vira prima di scendere: sopra le colline resta alto (op5-m2, 22/12)
+func prova_chi_parte_voltato_non_finisce_sulle_colline() -> void:
+	for rotta: float in [60.0, 100.0, 140.0]:
+		var b: Battaglia = _wau([330, 0], [3980, 892, -4047], rotta)
+		var a: Aereo = b.primo_di(&"cargo")
+		var pista: Ponte = Portaerei.di(b, &"wau")
+		var basso: float = INF
+		for i: int in 150:
+			_vola(b, 1.0)
+			if a.a_terra or not a.vivo:
+				break
+			if pista.dentro(a.pos).z < -2200.0:
+				basso = minf(basso, a.pos.y - b.mondo.quota_suolo(a.pos.x, a.pos.z))
+		verifica(a.vivo and a.a_terra, "rotta %.0f: atterra (%s)" % [rotta, a.pos.round()])
+		verifica(basso > 80.0, "rotta %.0f: prima del finale resta sopra le colline (%.0f m)" % [rotta, basso])
+		nota("rotta %.0f: a terra in %.0f s, mai sotto %.0f m" % [rotta, b.secondi(), basso])
+
+
+## chi lo copre gli vola accanto: in finale il trasporto non si scansa, se no finisce fuori dalla pista (col pollice, op5-m2)
+func prova_chi_gli_sta_accanto_non_lo_spinge_fuori() -> void:
+	for lato: float in [-24.0, 24.0]:
+		var b: Battaglia = _wau([330, 0])
+		var a: Aereo = b.primo_di(&"cargo")
+		var pista: Ponte = Portaerei.di(b, &"wau")
+		var io: Aereo = b.giocatore
+		for i: int in 110 * 60:
+			if not a.vivo or a.a_terra:
+				break
+			if pista.dentro(a.pos).z > -1600.0:
+				(io.modello as ModelloVolo).sposta(io, a.pos + Vector3(lato, 6.0, 0.0) - io.pos)
+				io.vel = a.vel
+			b.eventi.clear()
+			b.passo(ComandiVolo.new())
+			b.passo_n += 1
+		verifica(a.vivo and a.a_terra, "atterra lo stesso (%s)" % pista.dentro(a.pos).round())
+		verifica(absf(pista.dentro(a.pos).x) < 12.0, "in mezzo alla pista (%.0f m)" % pista.dentro(a.pos).x)
+
+
 ## in salita si corre di meno che in piano, in discesa di più
 func prova_in_salita_ci_si_ferma_prima() -> void:
 	var corse: Array[float] = []

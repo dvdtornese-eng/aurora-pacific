@@ -43,6 +43,21 @@ func prova_op5_m2_il_ponte_di_wau() -> void:
 	uguale(_gioca(&"op5-m2", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-m2: i compagni non la vincono da soli")
 
 
+## un trasporto può cadere anche senza che la storia lo decida (una collina, un urto): la missione lo sa e va avanti. Prima l'aspettava per sempre
+func prova_op5_m2_un_trasporto_caduto_da_solo_conta_come_perso() -> void:
+	for g: StringName in [&"uno", &"due", &"tre"]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op5-m2"), 1)
+		for i: int in 60 * 14:
+			if i == 120:
+				b.abbatti(g, 1, false)
+			b.eventi.clear()
+			b.passo(ComandiVolo.new())
+			b.passo_n += 1
+		var suo: StringName = StringName("perso_" + g)
+		verifica(b.storia.scattati.has(suo), "op5-m2: «%s» caduto da solo fa scattare «%s»" % [g, suo])
+
+
 ## op5-m3: si spazza il ponte, la bomba salta sull'acqua, e il cacciatorpediniere colpito dal capo finisce addosso a uno dei suoi
 func prova_op5_m3_il_mare_di_bismarck() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-m3", 0.5, 3)
