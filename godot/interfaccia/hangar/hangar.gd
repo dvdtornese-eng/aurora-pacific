@@ -214,8 +214,9 @@ func _monta(i: int) -> void:
 	_scegli_scala()
 	# i vicini si caricano dietro le quinte, così il cambio non si ferma
 	for d: int in [-1, 1]:
-		var v: SchedaMezzo = CatalogoHangar.scheda(elenco[posmod(i + d, elenco.size())])
-		if v != null and ResourceLoader.exists(v.scena) and not _richiesti.has(v.scena) and not ResourceLoader.has_cached(v.scena):
+		var j: int = posmod(i + d, elenco.size())
+		var v: SchedaMezzo = CatalogoHangar.scheda(elenco[j])
+		if v != null and _pronto(j) and ResourceLoader.exists(v.scena) and not _richiesti.has(v.scena) and not ResourceLoader.has_cached(v.scena):
 			if ResourceLoader.load_threaded_request(v.scena) == OK:
 				_richiesti[v.scena] = true
 	aereo_montato.emit(aereo.id)

@@ -65,16 +65,16 @@
  ],
 
  "obiettivi": [
-  { "id": "scorta", "genere": "principale", "testo": "op3-g1.obiettivo.scorta",
+  { "id": "scorta", "genere": "principale", "testo": "op3-g1.obiettivo.scorta", "segna": ["guida", "primi", "alti", "destri", "ultimi"],
    "riesce": { "tipo": "dopo", "innesco": "messaggio", "secondi": 1 },
    "fallisce": { "tipo": "una", "di": [
     { "tipo": "vivi", "gruppo": "guida", "al_massimo": 0 },
     { "tipo": "vivi", "gruppo": "kate", "al_massimo": 2 } ] } },
-  { "id": "davanti", "genere": "dinamico", "testo": "op3-g1.obiettivo.davanti",
+  { "id": "davanti", "genere": "dinamico", "testo": "op3-g1.obiettivo.davanti", "segna": ["alti"],
    "quando": { "tipo": "dopo", "innesco": "in_arrivo", "secondi": 0 },
    "riesce": { "tipo": "dopo", "innesco": "in_mezzo", "secondi": 0 },
    "fallisce": { "tipo": "dopo", "innesco": "passati", "secondi": 0 } },
-  { "id": "sotto", "genere": "dinamico", "testo": "op3-g1.obiettivo.sotto",
+  { "id": "sotto", "genere": "dinamico", "testo": "op3-g1.obiettivo.sotto", "segna": ["ultimi"],
    "quando": { "tipo": "dopo", "innesco": "da_sotto", "secondi": 0 },
    "riesce": { "tipo": "abbattuti", "gruppo": "ultimi", "da": "giocatore", "almeno": 2 },
    "fallisce": { "tipo": "dopo", "innesco": "se_ne_vanno", "secondi": 0 } }
