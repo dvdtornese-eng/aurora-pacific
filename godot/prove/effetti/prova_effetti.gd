@@ -106,6 +106,21 @@ func prova_il_fuoco_comincia_dentro_il_fumo() -> void:
 	fx.queue_free()
 
 
+## 22/12: un serbatoio bucato lascia una riga bianca, e smette quando il carburante finisce o l'aereo cade
+func prova_la_riga_bianca_del_carburante() -> void:
+	var fx: Effetti = _effetti()
+	_aereo(7)
+	fx.evento(_evento(Evento.Tipo.PERDITA, 7, 0.2))
+	_passa(fx, 1.0)
+	verifica(fx.aerei._perdite.has(7) and fx.nastri._scie.has((7 * 8 + 3) * 16 + fx.nastri._indice[&"carburante"]), "la riga esce dall'ala")
+	fx.evento(_evento(Evento.Tipo.PERDITA, 7, 0.0))
+	verifica(not fx.aerei._perdite.has(7), "finito il carburante non esce più niente")
+	fx.evento(_evento(Evento.Tipo.PERDITA, 7, 0.5))
+	fx.evento(_evento(Evento.Tipo.ABBATTUTO, 7, 1.0))
+	verifica(not fx.aerei._perdite.has(7), "chi cade lascia il fumo, non la riga")
+	fx.queue_free()
+
+
 ## visto nella missione vera: la fiamma del serbatoio e i colpi a segno stavano due metri davanti al muso
 func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	var fx: Effetti = _effetti()

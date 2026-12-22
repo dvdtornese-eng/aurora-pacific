@@ -51,6 +51,8 @@ jobs:
           restore-keys: importati-gioco-web-
       - name: Esporta e taglia in pacchetti (la partenza, poi ciò che serve a ogni missione)
         run: node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
+      - name: Ogni missione si apre coi soli file che scarica
+        run: node godot/strumenti/pacchetti/prova-missioni.mjs godot-prove/pacchi/web
       - name: Prepara la pagina (pezzi compressi, impronte, niente script nell'HTML)
         run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in uscita-web --versione "${GITHUB_SHA::8}"
       - name: Carica su Aruba via FTP

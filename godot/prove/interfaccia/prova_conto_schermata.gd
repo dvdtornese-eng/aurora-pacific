@@ -149,6 +149,40 @@ func prova_con_la_tastiera_aperta_il_campo_resta_visibile() -> void:
 		await _smonta()
 
 
+## il tocco su «Accedi» toglie il fuoco al campo e la tastiera se ne va mentre il dito è ancora giù: il tocco deve valere lo stesso
+func prova_la_tastiera_si_chiude_sotto_il_dito() -> void:
+	for schermo: Array in [SCHERMI[0], SCHERMI[1]]:
+		var s: SchermataConto = await _monta(Finto.new(), schermo, 3.28)
+		s._utente.text = "anna"
+		s._password.text = "segreta"
+		s._password.grab_focus()
+		SchermataConto.tastiera_simulata = schermo[3]
+		await fotogrammi(6)
+		s._scorri.ensure_control_visible(s._entra)
+		await fotogrammi(2)
+		var colpi: Array[int] = [0]
+		s._entra.pressed.connect(func() -> void: colpi[0] += 1)
+		var prima: Vector2 = s._entra.get_global_rect().get_center()
+		for giu: bool in [true, false]:
+			var e: InputEventMouseButton = InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = giu
+			e.position = prima
+			e.global_position = prima
+			_vista.push_input(e, true)
+			SchermataConto.tastiera_simulata = 0.0
+			await fotogrammi(4)
+			if giu:                                # un dito vero non sta mai fermo
+				var m: InputEventMouseMotion = InputEventMouseMotion.new()
+				m.button_mask = MOUSE_BUTTON_MASK_LEFT
+				m.position = prima + Vector2(1, 1)
+				m.global_position = m.position
+				_vista.push_input(m, true)
+		uguale(colpi[0], 1, "%s: il pulsante risponde" % schermo[0])
+		uguale(s._tastiera, 0.0, "%s: alzato il dito la pagina si rimette a posto" % schermo[0])
+		await _smonta()
+
+
 func prova_scrivere_inviare_e_occhio() -> void:
 	var f: Finto = Finto.new()
 	var s: SchermataConto = await _monta(f)
