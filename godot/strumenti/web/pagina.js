@@ -42,6 +42,8 @@
 	const TOCCO = navigator.maxTouchPoints > 1;
 	const IPAD = /Macintosh/.test(navigator.userAgent) && TOCCO;                     // l'iPad si presenta come un Mac
 	const APPLE = /iPhone|iPod|iPad/.test(navigator.userAgent) || IPAD;
+	// Godot guarda solo il nome che il browser si dà: senza questo su iPad farebbe un gioco da computer, senza comandi a tocco
+	if (IPAD) Object.defineProperty(navigator, 'userAgent', { value: navigator.userAgent.replace('Macintosh; Intel Mac OS X', 'iPad; CPU OS'), configurable: true });
 	const IN_HOME = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 
 	// Oltre 2 pixel veri per punto l'occhio non vede differenza, ma la scheda grafica lavora più del doppio.

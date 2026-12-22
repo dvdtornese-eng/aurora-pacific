@@ -120,6 +120,16 @@ try {
   prova('grafica persa: avviso e tasto', await p.isVisible('#riprova') && (await p.textContent('#nota')).length > 10);
   await contesto.close();
 
+  // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
+  const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15' });
+  await ipad.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5, configurable: true }));
+  const t = await ipad.newPage();
+  await t.goto(URL_GIOCO);
+  await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
+  await ipad.close();
+
   const altro = await nuovo();
   const q = await altro.newPage();
   senzaAccesso = true;
