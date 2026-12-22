@@ -101,7 +101,7 @@ static func su(a: Aereo, p: Ponte, volo_dopo: ModelloVolo, px0: float, pz0: floa
 	r._corsa = t[2]
 	r._stacca = t[3]
 	var s: SchedeVolo.Scheda = SchedeVolo.scheda(a.tipo)
-	r._porta_a = STACCO * s.stallo_v * sqrt(s.massa / s.massa_stallo)
+	r._porta_a = STACCO * s.stallo_v * sqrt(s.massa / s.massa_stallo)    # la massa è quella a pieno carico
 	r._vola_da = 1.02 * r._porta_a / STACCO                       # appena sopra lo stallo
 	if volo_dopo is VoloLontano:
 		r._vola_da = maxf(r._vola_da, VoloLontano.scheda(a.tipo)[5])   # più piano quel modello non sa andare

@@ -5,9 +5,10 @@ extends RefCounted
 ## i cavi e l'isola. Chi ci corre sopra è Rullaggio; chi decide decolli, tocchi e partenze è Portaerei.
 ## Coordinate della striscia: x a dritta, z verso poppa (la prua è a z negative), y = metri sopra il piano.
 
-## La classe Yorktown, misurata sul modello: quota, prua, poppa, corsia, mezza larghezza, contatto e cavi sono quelli di
-## mezzi/navi/yorktown/scheda.json (la prova controlla che restino uguali). L'isola viene dalla ricetta dello stesso modello
-const YORKTOWN: Dictionary = {"quota": 17.18, "prua": -114.43, "poppa": 122.59, "corsia": -1.0, "mezza": 12.8, "contatto": 65.0,
+## La classe Yorktown, misurata sul modello: quota, prua, poppa, corsia, mezza larghezza e cavi sono quelli di mezzi/navi/yorktown/scheda.json
+## (la prova controlla che restino uguali). L'isola viene dalla ricetta dello stesso modello. Il punto di contatto è 10 m più a poppa di quello della
+## scheda (65): col mare mosso anche un pilota perfetto arriva lungo, e così ha cavi davanti e dietro [scelta di gioco, misurata]
+const YORKTOWN: Dictionary = {"quota": 17.18, "prua": -114.43, "poppa": 122.59, "corsia": -1.0, "mezza": 12.8, "contatto": 75.0,
 	"cavi": [98.5, 93.0, 87.5, 82.0, 76.5, 62.0, 56.0, 50.0], "isola": [6.0, 16.0, -30.5, 16.0]}
 const MISURATI: Dictionary[StringName, Dictionary] = {&"yorktown": YORKTOWN, &"enterprise": YORKTOWN, &"hornet": YORKTOWN}
 const PENDENZA: float = 0.0612         ## tangente di 3,5 gradi: la discesa verso il punto di contatto (pista.js)
@@ -92,9 +93,9 @@ func aggiorna() -> void:
 	_giro = nave.assetto
 
 
-## nel mondo, il punto a x, z della striscia e tanti metri sopra
+## nel mondo, il punto a x, z della striscia e tanti metri sopra il piano (che col rollio pende)
 func punto(x: float, z: float, sopra: float = 0.0) -> Vector3:
-	return _centro + _giro * Vector3(x, quota, z) + Vector3(0.0, sopra, 0.0)
+	return _centro + _giro * Vector3(x, quota + sopra, z)
 
 
 ## un punto del mondo visto dalla striscia

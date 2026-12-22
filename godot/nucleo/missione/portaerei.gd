@@ -145,7 +145,7 @@ static func _tocca(b: Battaglia, a: Aereo, volo: ModelloVolo) -> void:
 		var largo: Vector2 = MARGINE_PISTA if p.nave == null else Vector2.ZERO
 		if absf(q.y) > 20.0 or not p.sopra(q.x, q.z, largo.y, largo.x):
 			continue
-		var alto: float = a.pos.y - Rullaggio.ruote(a.tipo) - p.punto(q.x, q.z).y
+		var alto: float = q.y - Rullaggio.ruote(a.tipo)
 		if alto > 0.0:
 			return
 		var muso: Vector3 = a.avanti()
@@ -160,12 +160,14 @@ static func _tocca(b: Battaglia, a: Aereo, volo: ModelloVolo) -> void:
 				or muso.y < MUSO.x or muso.y > MUSO.y or -via.y > DISCESA_MAX:
 			_perde(b, a, p)
 			return
+		var aria: float = a.tas
 		var r: Rullaggio = Rullaggio.su(a, p, volo, q.x, q.z, storto)
 		r.v = maxf(0.0, (via.x * muso.x + via.z * muso.z) / piatto)
 		r.sale = minf(via.y, 0.0)
 		r.sopra = maxf(alto, -Rullaggio.CORSA_GAMBA)
 		r.assetto = Numeri.arcotan2(muso.y, piatto)
 		r.atterra = true
+		r._scrivi(a, aria)
 		_evento(b, Evento.Tipo.TOCCO, a, p, -r.sale)
 		if -via.y >= DISCESA_DURA:
 			_tocco_duro(b, a)
