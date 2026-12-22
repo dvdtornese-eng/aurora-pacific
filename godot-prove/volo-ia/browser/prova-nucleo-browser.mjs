@@ -24,7 +24,7 @@ const COPIA = fs.mkdtempSync(path.join(os.tmpdir(), 'nucleo-browser-'));
 function prepara() {
   const copia = (via) => fs.cpSync(path.join(GIOCO, via), path.join(COPIA, via), { recursive: true });
   const mappe = new Set(op.missioni.split(',').map((m) => JSON.parse(fs.readFileSync(path.join(GIOCO, 'dati/campagna/missioni', `${m.split(':')[0]}.json`), 'utf8')).ambiente.mappa));
-  ['nucleo', 'dati/aerei', 'dati/armi', 'dati/volo', 'dati/ia', 'dati/campagna', 'nuvole/meteo.gd', 'isole/griglia_quote.gd', 'prove/prova.gd', 'prove/campagna/piloti',
+  ['nucleo', 'dati/aerei', 'dati/armi', 'dati/volo', 'dati/campagna', 'nuvole/meteo.gd', 'isole/griglia_quote.gd', 'prove/prova.gd', 'prove/campagna/piloti',
     'prove/nucleo/pilota_finto.gd', 'prove/nucleo/pilota_missione.gd', 'prove/nucleo/prova_costo.gd',
     ...['forme.bin', 'forme.json', 'forme_densita.bin', 'rumore_base.bin'].map((f) => `nuvole/risorse/${f}`),
     ...[...mappe].flatMap((m) => [`dati/mappe/${m}.json`, `dati/mappe/${m}.bin`])].forEach(copia);
