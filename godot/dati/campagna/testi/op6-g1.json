@@ -40,6 +40,7 @@
   "op6-g1.radio.senza_colpi": {"voce": "coda", "en": "I'm out of ammunition. I'm still aiming at them, so they don't know.", "it": "Ho finito i colpi. Li miro lo stesso, così non lo sanno."},
   "op6-g1.radio.molla_ultimi": {"voce": "coda", "en": "They're off us! They're all after you, sorry!", "it": "Ci hanno mollato! Adesso li hai tutti tu, scusa!"},
   "op6-g1.radio.in_acqua": {"voce": "capo", "en": "He's down on the water. He's waving an arm. Leave him.", "it": "È finito in acqua. Agita un braccio, è vivo. Lascialo stare."},
+  "op6-g1.radio.dove_siete": {"voce": "coda", "en": "I can't see you back there any more. Come back to me!", "it": "Non vi vedo più, là dietro. Tornate da me!"},
   "op6-g1.radio.puntini": {"voce": "coda", "en": "Three dots, in line. They have learned to wait.", "it": "Tre puntini, in fila. Hanno imparato ad aspettare."},
   "op6-g1.radio.addosso": {"voce": "coda", "en": "They're right behind us! I can see his face!", "it": "Sono qui dietro! Gli vedo la faccia!"},
   "op6-g1.radio.vedo_tutto": {"voce": "coda", "en": "I can see it all from here. Turn, turn!", "it": "Da qui vedo tutto. Vira, vira!"},

@@ -35,6 +35,6 @@ export default {
   a_segno: {},
   attesi: { fermo: { scorta: 'fallito' }, medio: { scorta: 'riuscito', giu: 'riuscito' }, bravo: { scorta: 'riuscito', sette: 'riuscito' }, scarso: { scorta: 'fallito' } },
   tacciono: { bravo: ['passati', 'preso_tuffo', 'perso_uno', 'perso_prima', 'perso_sette', 'persi'] },
-  solo_vero: [],
+  solo_vero: ['dove_siete'],   // a secco nessuno resta indietro dopo il duello con l'asso
   risposte: {},
 };
