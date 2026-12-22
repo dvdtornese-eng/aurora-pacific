@@ -10,6 +10,7 @@ extends SchermataPalco
 ## Le condizioni delle stelle le giudica il motore, che conosce la missione: qui si mostrano e basta.
 
 const RITARDO_STELLE: float = 0.45
+const ATTESA_VIDEO: float = 1.5
 const FRONTE: float = 0.225  ## in piedi: da questa altezza in giù comincia il casco (di quanto è alto lo schermo)
 
 var rapporto: Dictionary = {}      ## ciò che ha detto Archivio.fine_missione
@@ -19,6 +20,7 @@ var tasto_avanti: Button = KitMenu.pulsante("via")
 var tasto_menu: Button = KitMenu.pulsante("targa")
 var tasto_dettagli: Button = KitMenu.pulsante("targa")
 var tasto_chiudi: Button = KitMenu.pulsante("targa")
+var tasto_video: Button = KitMenu.pulsante("targa")   ## la giocata migliore da condividere: c'è solo nel browser, se la pagina l'ha registrata
 var foglio: PanelContainer = PanelContainer.new()   ## i dettagli, sopra tutto
 var righe_stelle: Array[Control] = []
 
@@ -53,7 +55,11 @@ func _costruisci() -> void:
 	_sotto.name = "Sotto"
 	tasto_dettagli.name = "Dettagli"
 	tasto_dettagli.pressed.connect(mostra_dettagli)
+	tasto_video.name = "Video"
+	tasto_video.visible = false
+	tasto_video.pressed.connect(func() -> void: PaginaWeb.condividi_video("aurora-pacific-" + id_missione()))
 	_testa.add_child(tasto_dettagli)
+	_testa.add_child(tasto_video)
 	_testa.add_child(_tacche)
 	_testa.add_child(tasto_salta)
 	_angolo.name = "Angolo"
@@ -116,8 +122,14 @@ func imposta_esito(p: Partita) -> void:
 		recita([Campagna.battuta(StringName(chiave)), StringName("%s_%s" % [id, parte])], chiave)
 	_tacche.quante = frasi.size()
 	_tacche.fatte = 1 if parlando else 0
+	tasto_video.visible = PaginaWeb.ha_video()
 	impagina()
 	KitMenu.fuoco(_principale())
+	if not tasto_video.visible and PaginaWeb.web:          # la pagina lo sta ancora chiudendo
+		await get_tree().create_timer(ATTESA_VIDEO).timeout
+		if is_inside_tree() and PaginaWeb.ha_video():
+			tasto_video.visible = true
+			impagina()
 
 
 ## la sopravvivenza ha i suoi punti e la sua classifica, con le regole del gioco di prima
@@ -468,9 +480,9 @@ func impagina() -> void:
 func _sistema_testa(area: Rect2) -> void:
 	var dove: BoxContainer = _angolo if _basso else _testa
 	var fuoco: Control = get_viewport().gui_get_focus_owner()
-	var ordine: Array[Control] = [tasto_dettagli, _tacche, tasto_salta]
+	var ordine: Array[Control] = [tasto_dettagli, tasto_video, _tacche, tasto_salta]
 	if _basso:
-		ordine = [tasto_dettagli, tasto_salta, _tacche]
+		ordine = [tasto_dettagli, tasto_video, tasto_salta, _tacche]
 	for i: int in ordine.size():
 		if ordine[i].get_parent() != dove:
 			ordine[i].get_parent().remove_child(ordine[i])
@@ -479,10 +491,12 @@ func _sistema_testa(area: Rect2) -> void:
 	# su un telefono piccolo di lato due parole finirebbero sul volto: bastano due segni
 	var segni: bool = _basso and area.size.x < 700.0 * _p
 	var largo: float = (46.0 if segni else 106.0) * _p
-	_vesti_tasto(tasto_dettagli, "…" if segni else Traduzioni.t("DETAILS"), 22.0 if segni else 15.0, Vector2(largo if _basso else 130.0 * _p, 44.0 * _p))
-	_vesti_tasto(tasto_salta, "»" if segni else Traduzioni.t("SKIP"), 22.0 if segni else 15.0, Vector2(largo if _basso else 100.0 * _p, 44.0 * _p))
+	var stretti: bool = tasto_video.visible and not _basso      # in tre su un telefono in piedi
+	_vesti_tasto(tasto_dettagli, "…" if segni else Traduzioni.t("DETAILS"), 22.0 if segni else 15.0, Vector2(largo if _basso else (108.0 if stretti else 130.0) * _p, 44.0 * _p))
+	_vesti_tasto(tasto_video, "▶" if segni else Traduzioni.t("VIDEO"), 18.0 if segni else 15.0, Vector2(largo if _basso else 84.0 * _p, 44.0 * _p))
+	_vesti_tasto(tasto_salta, "»" if segni else Traduzioni.t("SKIP"), 22.0 if segni else 15.0, Vector2(largo if _basso else (84.0 if stretti else 100.0) * _p, 44.0 * _p))
 	if _basso:   # stanno sopra la scena: fondo quasi pieno
-		for b: Button in [tasto_dettagli, tasto_salta]:
+		for b: Button in [tasto_dettagli, tasto_video, tasto_salta]:
 			var fondo: StyleBoxFlat = b.get_theme_stylebox("normal").duplicate() as StyleBoxFlat
 			fondo.bg_color.a = 0.92
 			b.add_theme_stylebox_override("normal", fondo)

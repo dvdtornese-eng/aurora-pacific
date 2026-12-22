@@ -20,6 +20,7 @@ const COMANDI: String = "res://comandi/comandi_giocatore.gd"
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
 var scena: StringName = &""
@@ -34,7 +35,7 @@ var _scorta: Scorta = null                 ## dal briefing in poi, finché si re
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
-var _finale: RipresaFinale = RipresaFinale.new()    ## l'ultimo abbattimento, rivisto prima del risultato
+var _finale: RipresaFinale = RipresaFinale.new()    ## la giocata migliore, rivista prima del risultato
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
 
 @onready var sipario: Sipario = $Sipario
@@ -229,6 +230,13 @@ func _partita_finita(_esito: StringName) -> void:
 		return
 	var p: Partita = Sessione.partita
 	if _finale.pronta():
+		_finale.prepara()
+		var fine: int = p.passo_n
+		var almeno: int = 0 if Modi.ha(p.missione) else int(PRIMA_DELLA_RIPRESA / Partita.DT)
+		while get_tree().paused or p.passo_n < fine + almeno or (not _finale.arrivata() and p.passo_n < fine + int(DOPO_LA_FINE / Partita.DT)):
+			await get_tree().process_frame
+			if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
+				return
 		await _finale.mostra(attuale as ScenaVolo, sipario)
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa

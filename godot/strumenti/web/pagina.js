@@ -171,6 +171,68 @@
 	});
 	window.addEventListener('pageshow', riaccendi);
 
+	// ---------------------------------------------------------------- il video della giocata migliore
+	// La tela del gioco si ricopia su una più piccola (LARGO sul lato lungo) e si registra quella: sul telefono pesa meno, e il file si manda
+	// anche con poca rete. La copia si fa appena il gioco ha disegnato: più tardi WebGL può averla già svuotata. Il suono si prende dagli
+	// stessi nodi che vanno all'altoparlante
+	const LARGO = 1280, TIPI_VIDEO = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+	const tipoVideo = typeof MediaRecorder === 'function' && HTMLCanvasElement.prototype.captureStream ? TIPI_VIDEO.find((x) => MediaRecorder.isTypeSupported(x)) : undefined;
+	const alloSpeaker = new Set();
+	let ripresa = null, filmato = null;
+	if (Vero && tipoVideo) {
+		const collega = AudioNode.prototype.connect;
+		AudioNode.prototype.connect = function (a, ...r) {
+			if (a instanceof AudioDestinationNode) alloSpeaker.add(this);
+			return collega.call(this, a, ...r);
+		};
+		const fotogramma = window.requestAnimationFrame.bind(window);
+		window.requestAnimationFrame = (f) => fotogramma((ora) => { f(ora); if (ripresa) ripresa.copia(ora); });
+	}
+	const comincia = () => {
+		const giu = Math.min(1, LARGO / Math.max(tela.width, tela.height)), pari = (n) => Math.round(n * giu / 2) * 2;      // H.264 vuole misure pari
+		const piccola = document.createElement('canvas');
+		piccola.width = pari(tela.width);
+		piccola.height = pari(tela.height);
+		const penna = piccola.getContext('2d', { alpha: false }), flusso = piccola.captureStream(30), pezzi = [];
+		const accesi = [...alloSpeaker].filter((n) => n.context.state === 'running'), contesto = accesi.length ? accesi[0].context : null;
+		const nodi = accesi.filter((n) => n.context === contesto);
+		const presa = nodi.length ? contesto.createMediaStreamDestination() : null;
+		for (const n of nodi) n.connect(presa);
+		if (presa) flusso.addTrack(presa.stream.getAudioTracks()[0]);
+		const nastro = new MediaRecorder(flusso, { mimeType: tipoVideo, videoBitsPerSecond: 6e6, audioBitsPerSecond: 128e3 });
+		const io = {
+			ultima: 0,
+			copia(ora) {                                  // trenta al secondo bastano; se non riesce il gioco non deve accorgersene
+				if (ora - this.ultima < 28) return;
+				this.ultima = ora;
+				try { penna.drawImage(tela, 0, 0, piccola.width, piccola.height); } catch (e) { this.buttata = true; }
+			},
+			ferma() { if (nastro.state !== 'inactive') nastro.stop(); },
+			buttata: false,
+		};
+		nastro.ondataavailable = (e) => { if (e.data.size) pezzi.push(e.data); };
+		nastro.onerror = () => { io.buttata = true; };
+		nastro.onstop = () => {
+			for (const n of nodi) n.disconnect(presa);
+			for (const x of flusso.getTracks()) x.stop();
+			if (!io.buttata && pezzi.length) filmato = new Blob(pezzi, { type: tipoVideo.split(';')[0] });
+		};
+		nastro.start(1000);
+		return io;
+	};
+	/** un file al telefono: col tocco il foglio di condivisione, dove c'è «Salva»; se non c'è o non si apre, scaricato */
+	const consegna = (file) => {
+		const scarica = () => {
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(file);
+			a.download = file.name;
+			a.click();
+			setTimeout(() => URL.revokeObjectURL(a.href), 30000);      // subito interromperebbe lo scarico
+		};
+		if (TOCCO && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== 'AbortError') scarica(); });
+		else scarica();
+	};
+
 	// ---------------------------------------------------------------- ciò che il gioco può chiedere alla pagina (window.auroraPagina)
 	const righello = document.createElement('div');
 	righello.id = 'margini';
@@ -194,18 +256,21 @@
 		},
 		/** torna al Portale; dentro il riquadro di Tornil si porta via la pagina intera, se no il sito si aprirebbe dentro sé stesso */
 		esci() { (window.top || window).location.assign('/dashboard#/app'); },
-		/** una foto del modo foto (JPEG in base64). Col tocco il foglio di condivisione, dove c'è «Salva immagine»; se non c'è o non si apre, scaricata */
-		foto(dati, nome) {
-			const file = new File([Uint8Array.from(atob(dati), (c) => c.charCodeAt(0))], nome, { type: 'image/jpeg' });
-			const scarica = () => {
-				const a = document.createElement('a');
-				a.href = URL.createObjectURL(file);
-				a.download = nome;
-				a.click();
-				setTimeout(() => URL.revokeObjectURL(a.href), 30000);      // subito interromperebbe lo scarico
-			};
-			if (TOCCO && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== 'AbortError') scarica(); });
-			else scarica();
+		/** una foto del modo foto, JPEG in base64 */
+		foto(dati, nome) { consegna(new File([Uint8Array.from(atob(dati), (c) => c.charCodeAt(0))], nome, { type: 'image/jpeg' })); },
+		/** comincia e finisce il video di ciò che si vede. Se il browser non sa farlo il gioco va avanti lo stesso, senza video */
+		gira(si) {
+			if (ripresa) ripresa.ferma();
+			ripresa = null;
+			if (!si || !tipoVideo) return;
+			filmato = null;
+			try { ripresa = comincia(); } catch (e) { console.warn('niente video: ' + e.message); }
+		},
+		haVideo: () => filmato !== null,
+		condividiVideo(nome) { if (filmato) consegna(new File([filmato], nome + (filmato.type === 'video/mp4' ? '.mp4' : '.webm'), { type: filmato.type })); },
+		buttaVideo() {
+			if (ripresa) { ripresa.buttata = true; ripresa.ferma(); }
+			ripresa = filmato = null;
 		},
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(

@@ -2,7 +2,7 @@ extends Node
 ## Foto del modo foto, dalla pausa all'anteprima, in una partita vera:
 ##   SCENA=res://prove/foto/vedi.tscn strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 --passo 30 \
 ##     --tocco=1.5 --foto=CARTELLA [--missione=dogfight] [--giorno=2026-12-22] [--aereo=f4u] [--seme=3] [--secondi=12] [--lingua=it] [--filtri=0,2,5]
-## Con --ripresa gioca un dogfight fino in fondo e fotografa la ripresa dell'ultimo abbattimento, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
+## Con --ripresa gioca la missione fino in fondo e fotografa la giocata migliore, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
 
 var _opzioni: Dictionary[String, String] = {}
 
@@ -77,12 +77,15 @@ func _ripresa(s: ScenaVolo, b: Battaglia, dati: Dictionary, chi: Manda) -> void:
 	add_child(r)
 	chi.pilota.bravura = 1.0
 	Sessione.inizia(b, dati, dati["seme"] if dati.has("seme") else 1, chi)
-	while not b.finita and b.secondi() < 420.0:
+	while not b.finita and b.secondi() < 600.0:
 		Sessione.un_passo()
 		r._physics_process(0.0)
 	print("ESITO ", b.esito, " a ", b.secondi(), " pronta ", r.pronta())
-	if not r.pronta():
+	if r.migliore == null:
 		return
+	print("GIOCATA ", r.migliore.preda, " a ", r.migliore.passo / 60.0, " vale ", r.migliore.valore, " nave ", r.migliore.lunga, " da rifare ", r.migliore.passo - r.migliore.ritratto.passo_n)
+	for i: int in 200:                               # quelli che servono dopo il colpo, se la missione è finita subito
+		Sessione.un_passo()
 	add_child(s)
 	var sipario: Sipario = Sipario.new()
 	add_child(sipario)
