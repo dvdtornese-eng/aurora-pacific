@@ -23,8 +23,20 @@ const NIENTE := Color(1.0, 128.0 / 255.0, 128.0 / 255.0)
 const LARGO := Color(0.0, 128.0 / 255.0, 128.0 / 255.0)
 
 
+static var _ultima: Image             # la stessa mappa la chiedono la preparazione e, un attimo dopo, il volo
+static var _ultima_chiave: Array = []
+
+
 ## `quote_img`: il canale R è la quota fra `quote.x` e `quote.y`; `largo_m` il lato della mappa in metri
 static func calcola(quote_img: Image, quote: Vector2, largo_m: float) -> Image:
+	var chiave: Array = [hash(quote_img.get_data()), quote_img.get_size(), quote, largo_m]
+	if chiave != _ultima_chiave:
+		_ultima = _calcola(quote_img, quote, largo_m)
+		_ultima_chiave = chiave
+	return _ultima
+
+
+static func _calcola(quote_img: Image, quote: Vector2, largo_m: float) -> Image:
 	var n: int = clampi(int(largo_m / METRI_PER_PUNTO), 64, mini(LATO_MAX, quote_img.get_width()))
 	var piccola: Image = quote_img.duplicate()
 	piccola.convert(Image.FORMAT_RF)

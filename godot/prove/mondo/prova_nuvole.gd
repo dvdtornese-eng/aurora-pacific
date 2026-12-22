@@ -965,3 +965,11 @@ func prova_lo_stesso_cielo_si_calcola_una_volta() -> void:
 		secondo.genera(l, Vector2.ONE)
 	verifica(Meteo._fatti.size() <= Meteo.RICORDATI, "se ne tengono pochi")
 	uguale(secondo.texture, null, "le texture delle volumetriche solo a chi le disegna")
+
+
+## il posto già pieno si scarta guardando solo il punto di mezzo: vale se ogni forma lo copre, comunque cada nella casella
+func prova_ogni_forma_copre_il_suo_centro() -> void:
+	var m: RefCounted = Meteo.new()
+	for i: int in m.forme.size():
+		for j: int in [9, 10]:
+			uguale(int(m.forme[i]["larga"][j]) & (3 << 9), 3 << 9, "forma %d, riga %d" % [i, j])

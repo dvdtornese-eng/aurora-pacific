@@ -136,6 +136,8 @@ func prova_la_barriera_a_tratti_e_quella_punto_per_punto() -> void:
 			img.set_pixel(x, y, Color((maxf(quota.call(x, y), QUOTE.x) - QUOTE.x) / (QUOTE.y - QUOTE.x), 0.0, 0.0))
 	var m: Image = MappaBarriera.calcola(img, QUOTE, LARGO)
 	uguale(m.get_width(), N, "un punto per punto")
+	verifica(is_same(m, MappaBarriera.calcola(img.duplicate(), QUOTE, LARGO)), "la stessa mappa non si ricalcola")
+	verifica(not is_same(m, MappaBarriera.calcola(img, QUOTE, LARGO * 1.5)), "una diversa sì")
 	var mare: Dictionary[Vector2i, bool] = {}
 	var coda: Array[Vector2i] = []
 	for k: int in N:

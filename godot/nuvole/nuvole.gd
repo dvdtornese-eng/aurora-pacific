@@ -201,17 +201,28 @@ func _disegna_ombra() -> Image:
 		var impronta: Array = meteo.forme[int(n["forma"])]["impronta"]
 		var specchio: float = n["specchio"]
 		var forza: float = (0.5 + float(n["alta"]) * 0.0022) * float(n["densa"])
+		# quattro assaggi per punto (due colonne per due righe): l'orlo dell'ombra viene morbido. Le colonne della forma sono le
+		# stesse per ogni riga: si cercano una volta. FUORI è un bit che in una riga della forma, larga 20, è sempre spento
+		const FUORI := 1 << 30
+		var x0: int = floori((c.x - r) / passo)
+		var colonne := PackedInt32Array()
+		for x: int in range(x0 * 2, (floori((c.x + r) / passo) + 1) * 2):
+			var lx: float = ((x * 0.5 + 0.25) * passo - c.x) / r * specchio
+			colonne.append(1 << int((lx * 0.5 + 0.5) * 20.0) if absf(lx) < 1.0 else FUORI)
 		for y: int in range(floori((c.y - r) / passo), floori((c.y + r) / passo) + 1):
-			for x: int in range(floori((c.x - r) / passo), floori((c.x + r) / passo) + 1):
-				# quattro assaggi per punto: l'orlo dell'ombra viene morbido
-				var quanti: int = 0
-				for k: int in 4:
-					var lx: float = ((x + 0.25 + 0.5 * (k & 1)) * passo - c.x) / r * specchio
-					var lz: float = ((y + 0.25 + 0.5 * (k >> 1)) * passo - c.y) / r
-					if absf(lx) < 1.0 and absf(lz) < 1.0 and int(impronta[int((lz * 0.5 + 0.5) * 20.0)]) & (1 << int((lx * 0.5 + 0.5) * 20.0)) != 0:
-						quanti += 1
-				if quanti > 0:
-					spessore[posmod(y, OMBRA_LATO) * OMBRA_LATO + posmod(x, OMBRA_LATO)] += forza * quanti / 4.0
+			var l0: float = ((y + 0.25) * passo - c.y) / r
+			var l1: float = ((y + 0.75) * passo - c.y) / r
+			var r0: int = int(impronta[int((l0 * 0.5 + 0.5) * 20.0)]) if absf(l0) < 1.0 else 0
+			var r1: int = int(impronta[int((l1 * 0.5 + 0.5) * 20.0)]) if absf(l1) < 1.0 else 0
+			if r0 | r1 == 0:
+				continue
+			var riga: int = posmod(y, OMBRA_LATO) * OMBRA_LATO
+			for k: int in range(0, colonne.size(), 2):
+				var due: int = colonne[k] | colonne[k + 1]
+				if (r0 | r1) & due == 0:
+					continue
+				var quanti: int = int(r0 & colonne[k] != 0) + int(r0 & colonne[k + 1] != 0) + int(r1 & colonne[k] != 0) + int(r1 & colonne[k + 1] != 0)
+				spessore[riga + posmod(x0 + (k >> 1), OMBRA_LATO)] += forza * quanti / 4.0
 	var out := PackedByteArray()
 	out.resize(OMBRA_LATO * OMBRA_LATO)
 	for i: int in out.size():
