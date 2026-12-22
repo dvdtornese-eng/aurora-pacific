@@ -131,8 +131,19 @@ func _modi(v: SubViewport, f: String) -> void:
 		var d: SchermataDebriefing = await _apri(v, "debriefing", 0.1) as SchermataDebriefing
 		d.imposta_missione(Campagna.missione(id))
 		d.imposta_esito(b)
+		if id == &"dogfight":                              # come nel browser, quando c'è il video della giocata migliore
+			d.tasto_video.visible = true
+			d.impagina()
 		await _scatta(v, f, "0-fine-%s" % id, 2.5)
 		_chiudi(d)
+	for l: String in ["it", "de"] if f.length() < 8 else []:
+		_lingua(l)
+		var c: SchermataDebriefing = await _debriefing(v, &"vittoria", &"op3-m1")
+		c.tasto_video.visible = true
+		c.impagina()
+		await _scatta(v, f, "0-video-" + l, 2.0)
+		_chiudi(c)
+	_lingua("it")
 
 
 func _lingua(l: String) -> void:

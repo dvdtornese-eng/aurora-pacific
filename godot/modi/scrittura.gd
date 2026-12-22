@@ -2,6 +2,8 @@ class_name ScritturaModi
 extends RefCounted
 ## Le parti che i voli liberi hanno in comune: dove si vola, chi vola contro chi, le frasi della missione scritte in poche lettere.
 
+const NUVOLE: String = "res://nuvole/risorse/forme_densita.bin"
+
 ## i posti: terra, ora, sole e tempo sono quelli di una missione della campagna, così qui non si inventa niente. `centro` è un punto
 ## sull'acqua accanto alla terra, `quota` dove comincia il volo (m)
 const TEATRI: Array[Dictionary] = [
@@ -43,9 +45,17 @@ static func ambiente(da: StringName) -> Dictionary:
 	return a
 
 
+## nel browser le nuvole arrivano col pacchetto del volo, dopo che il volo è stato scritto: leggerle prima le perderebbe per tutta la
+## seduta (MondoSim le tiene). Il volo si scrive lo stesso, segnato `senza_cielo`, e quando sono arrivate si riscrive (Modi.col_cielo)
+static func senza_cielo() -> bool:
+	return Pacchetti.deve_arrivare(NUVOLE)
+
+
 ## il posto più vicino a `qui` da cui, andando in `rotta`, si vede qualcosa: niente nuvole addosso nei primi secondi né, se si può, fra
 ## noi e chi ci aspetta (`mira`, spostamento da `qui`). Con il cielo quasi chiuso si prende il meno coperto
 static func in_chiaro(amb: Dictionary, qui: Array, rotta: float, mira: Vector3) -> Array:
+	if senza_cielo():
+		return qui
 	var cielo: MondoSim = MondoSim.new()
 	cielo.livello = amb.get("livello", 0.0)
 	if amb.has("vento") and (amb["vento"][0] != 0 or amb["vento"][2] != 0):       # come in Battaglia: senza vento le nuvole tengono il loro

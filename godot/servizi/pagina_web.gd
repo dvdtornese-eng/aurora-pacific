@@ -103,6 +103,28 @@ static func salva_foto(jpeg: PackedByteArray, nome: String) -> bool:
 	return true
 
 
+## la pagina fa un video di ciò che si vede e si sente, da qui a `gira(false)`. Dove il browser non sa farlo non succede niente
+static func gira(si: bool) -> void:
+	if web and _offre(pagina, &"gira"):
+		(pagina as Object).call(&"gira", si)
+
+
+## l'ultimo video è finito e si può condividere
+static func ha_video() -> bool:
+	return web and _offre(pagina, &"haVideo") and bool((pagina as Object).call(&"haVideo"))
+
+
+## come `salva_foto`: il foglio di condivisione, o lo scarico. Da chiamare dentro un tocco
+static func condividi_video(nome: String) -> void:
+	if ha_video():
+		(pagina as Object).call(&"condividiVideo", nome)
+
+
+static func butta_video() -> void:
+	if web and _offre(pagina, &"buttaVideo"):
+		(pagina as Object).call(&"buttaVideo")
+
+
 # ---------------------------------------------------------------- pagina nascosta, schermo acceso
 
 ## `chi` riceve vero quando la pagina torna in vista e falso quando si nasconde (altra app, altra scheda, telefono bloccato).
