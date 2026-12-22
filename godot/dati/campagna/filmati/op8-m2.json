@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Metà mattina ai tropici, sole alto alle spalle dei caccia: tutto è nitido, blu e bianco. Numeri di ripresa da rifinire guardandola.",
+ "id": "op8-m2",
+ "comandi_fermi": true,
+ "vero": "La Enterprise con i suoi cacciatorpediniere che corre controvento verso est; gli Hellcat mandati a ovest sopra i 5.500 metri; gli Zero con la bomba che girano in tondo per rimettersi in ordine.",
+ "inventato": "La Sezione Falco e le parole.",
+ "inquadrature": [
+  { "dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [230, 42, 270], "a": [200, 36, 232], "guarda": [0, 22, -20], "fov": [38, 42], "mano": 0.25,
+   "in_piedi": { "da": [300, 54, 350], "a": [262, 47, 305], "guarda": [0, 30, 0], "fov": [52, 56] },
+   "nota": "Da poppa, un po' in alto: la portaerei che scappa dal nemico per avere il vento in faccia, la scia larga e bianca, un cacciatorpediniere più avanti. Suono: il vento sul ponte, una sirena lontana, poi la voce veloce del controllo." },
+  { "dura": 2.9, "camera": "legata", "chi": "gregario_2", "assetto": "rotta", "da": [9.5, 2.4, -5.5], "a": [8.2, 2.0, -3.6], "guarda": [0, 0.5, 0], "fov": [46, 42], "mano": 0.2,
+   "in_piedi": { "da": [7.5, 3, -11], "a": [6.6, 2.6, -8.8], "guarda": [0, 0.4, 0], "fov": [60, 56] },
+   "nota": "Il Tre: tettuccio chiuso, immobile, il suo gregario dietro. Dietro di lui solo cielo. Suono: un motore grosso e regolare, un respiro lento nella maschera." },
+  { "dura": 3.5, "camera": "legata", "chi": "nemico_1", "assetto": "rotta", "da": [-9, -3.6, 19], "a": [-6.4, -2.8, 14.5], "guarda": [0, 0, -5], "fov": [46, 42], "vicino": 0.3, "mano": 0.2,
+   "in_piedi": { "da": [-6, -4.4, 26], "a": [-4.4, -3.6, 20], "guarda": [0, 0, -3], "fov": [60, 56] },
+   "nota": "Sotto la pancia di uno Zero che gira in tondo con gli altri: la bomba appesa, le ali che oscillano, chi sbanda e chi rientra in fila. Si capisce che non sono abituati. Suono: tanti motori leggeri, fuori tempo fra loro." },
+  { "dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.8, 1.4, -6.2], "a": [-5.0, 1.3, -5.3], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [-4.4, 1.9, -9.2], "a": [-3.8, 1.7, -7.8], "fov": [58, 54] },
+   "nota": "Il giocatore di profilo: si volta a contare i suoi, uno a destra e due a sinistra. Oggi tocca a lui. Suono: il motore vicino." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 2.6, 13], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-4, 3.6, 17], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: davanti al muso, piccolo, un anello di punti scuri che gira. La camera si ferma dove comincia il gioco. Suono: il vento che cresce." }
+ ]
+}

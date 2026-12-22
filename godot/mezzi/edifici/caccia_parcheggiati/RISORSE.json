@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Rustwing Relic», fatto con Meshy sull'account di Davide il 25/10/2026; originale di 541 mila triangoli, 25 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure del P-36, seduto sulla coda, quattro copie in fila, riduzione, copia da lontano, rovina."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, insegne, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

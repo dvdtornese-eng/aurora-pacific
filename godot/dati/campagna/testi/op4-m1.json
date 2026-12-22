@@ -4,8 +4,8 @@
  "voci": {
   "capo": { "chi": "Capo della sezione, l'Uno", "tono": "uomo sui trent'anni, pratico, parla poco; quando gli altri si agitano lui rallenta. Ha già visto le portaerei affondare, e non ne parla", "canale": "radio d'aereo, motore sotto la voce" },
   "tre": { "chi": "Il Tre, al primo combattimento grosso", "tono": "ragazzo di ventidue anni, dice tutto quello che vede; una volta si sbaglia, e gli viene da ridere per il sollievo", "canale": "radio d'aereo, disturbi" },
-  "controllo": { "chi": "Il direttore dei caccia della Enterprise", "tono": "uomo sui trentacinque anni, precisissimo, irritato dalle chiacchiere degli altri; quando la nave è colpita la voce resta ferma, ma fra una frase e l'altra manca il fiato", "canale": "radio di bordo, stanza buia sotto il ponte, ventole; dopo la prima bomba si sentono allarmi lontani" },
-  "altro": { "chi": "Altri piloti di Wildcat, che non sanno di occupare la frequenza", "tono": "voci giovani, eccitate, tagliate a metà: si sovrappongono e coprono il controllo", "canale": "radio d'aereo, lontana, con fischi" }
+  "controllo": { "nome": { "en": "ENTERPRISE", "it": "ENTERPRISE", "es": "ENTERPRISE", "fr": "ENTERPRISE", "de": "ENTERPRISE", "ja": "エンタープライズ", "pt": "ENTERPRISE" }, "chi": "Il direttore dei caccia della Enterprise", "tono": "uomo sui trentacinque anni, precisissimo, irritato dalle chiacchiere degli altri; quando la nave è colpita la voce resta ferma, ma fra una frase e l'altra manca il fiato", "canale": "radio di bordo, stanza buia sotto il ponte, ventole; dopo la prima bomba si sentono allarmi lontani" },
+  "altro": { "nome": { "en": "ANOTHER PILOT", "it": "UN ALTRO PILOTA", "es": "OTRO PILOTO", "fr": "UN AUTRE PILOTE", "de": "ANDERER PILOT", "ja": "別の操縦士", "pt": "OUTRO PILOTO" }, "chi": "Altri piloti di Wildcat, che non sanno di occupare la frequenza", "tono": "voci giovani, eccitate, tagliate a metà: si sovrappongono e coprono il controllo", "canale": "radio d'aereo, lontana, con fischi" }
  },
 
  "testi": {

@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"dopo": "a_chi", "finche": "affidati", "fai": "ordina", "quale": "MY TARGET", "contro": "judy"},
+  {"dopo": "seconda", "fai": "caccia", "chi": ["jill", "judy", "bombe"], "bassa": 40},
+  {"dopo": "seconda", "fai": "vai", "dove": "enterprise", "quota": 4200},
+  {"dopo": "rompono", "fai": "caccia", "chi": ["bombe"]},
+  {"dopo": "rompono", "fai": "vai", "dove": "raduno", "quota": 4600},
+  {"fai": "caccia", "chi": ["bombe"]}
+ ]
+}

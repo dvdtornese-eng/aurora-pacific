@@ -1,6 +1,7 @@
 extends Node
 ## Scenari da registrare con Movie Maker (li lancia misura.sh): la ScenaVolo vera, col direttore vero dentro.
-## --scenario=demo | caos | doppler | radio | ritardo | cadenza     --rompi=limite | abbassa | suono | cadenza
+## --scenario=demo | caos | ascolto | picchiata | doppler | radio | ritardo | cadenza
+## --rompi=limite | abbassa | suono | cadenza | voce_bassa | comprimi          muta_voce, lineare: servono a misurare (il mondo sotto la voce; la voce senza saturazione)
 
 ## le battute radio in inglese del filmato d'apertura (Kokoro-82M): lette da fuori il progetto, solo per questo ascolto
 const PartitaAscolto = preload("partita_ascolto.gd")
@@ -19,7 +20,7 @@ const DEMO: Array = [
 	[32.0, "lo Zero s'incendia, esplode (col ritardo del suono) e finisce in mare"],
 	[37.0, "picchiata e vibrazione da stallo"],
 	[42.0, "a pelo d'acqua: mare, schizzi, scoppio lontano"],
-	[46.0, "una nave affonda: sirena; seconda battuta alla radio"],
+	[46.0, "una nave affonda: metallo che si torce e allarme; seconda battuta alla radio"],
 	[51.0, "vittoria: la musica finale parte alla battuta dopo"],
 ]
 
@@ -31,6 +32,8 @@ var volo: ScenaVolo
 var audio: DirettoreAudio
 var t: float = 0.0
 var _tono: AudioStreamPlayer
+var _voce_da: float = -1.0          ## quando è cominciata la voce che sta parlando
+var _voci: Array = []               ## [da, a] di ogni voce alla radio: finiscono nell'ESITO
 
 
 class Manetta:
@@ -45,6 +48,7 @@ var manetta: Manetta = Manetta.new()
 
 
 func _ready() -> void:
+	process_priority = 100     # dopo il direttore: così le prove sulle voci vedono quelle appena partite
 	Impostazioni.salva_su_disco = false
 	get_viewport().disable_3d = true    # qui si registra solo il suono
 	for a: String in OS.get_cmdline_user_args():
@@ -74,18 +78,43 @@ func _guasta() -> void:
 			audio.velocita_suono = 1e9
 		"cadenza":
 			audio.tab.scheda(&"mia_mg50").flussi = audio.tab.scheda(&"mia_mg77").flussi
+		"voce_bassa":
+			audio.tab.grezza["voce_db"] = -14.0
+		"lineare":
+			BusAudio.accendi(&"Master", "limite", false)
+		"comprimi":
+			var c: AudioEffectCompressor = AudioEffectCompressor.new()
+			c.threshold = -30.0
+			c.ratio = 8.0
+			AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Voci"), c)
 
 
 func _process(delta: float) -> void:
 	t += delta
+	_segui_la_voce()
 	if t >= durata and volo != null:
-		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": DEMO if scenario == "demo" else []}))
+		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": DEMO if scenario == "demo" else (ASCOLTO if scenario == "ascolto" else []), "voce": _voci}))
 		# si chiude per bene: prima la partita e la scena, poi il programma
 		Sessione.chiudi()
 		volo.queue_free()
 		volo = null
 		await get_tree().create_timer(0.3).timeout
 		get_tree().quit()
+
+
+func _segui_la_voce() -> void:
+	if audio == null or volo == null:
+		return
+	var parla: bool = audio.parlato.lettore.playing
+	if rompi == "lineare":     # il direttore la riaccende a ogni chiamata: si rispegne a ogni fotogramma
+		BusAudio.accendi(&"Voci", "radio_sporco", false)
+	if parla and rompi == "muta_voce":
+		audio.parlato.lettore.volume_db = -80.0
+	if parla and _voce_da < 0.0:
+		_voce_da = t
+	elif not parla and _voce_da >= 0.0:
+		_voci.append([snappedf(_voce_da, 0.01), snappedf(t, 0.01)])
+		_voce_da = -1.0
 
 
 ## vero nel passo in cui l'istante `quando` è passato
@@ -188,6 +217,112 @@ func _copione_demo(p: PartitaAscolto, s: float) -> void:
 		p.fa(Evento.Tipo.FINE, io.pos, -1, -1, &"vittoria")
 
 
+# ---------------------------------------------------------------- la scena del confronto prima/dopo
+
+## inizio di ogni pezzo: lì si taglia per mettere «prima» e «dopo» uno di seguito all'altro
+const ASCOLTO: Array = [
+	[0.0, "motore del proprio caccia: minimo, crociera, pieno"],
+	[7.0, "raffiche delle .50 e colpi a segno sullo Zero"],
+	[13.0, "lo Zero spara (20 mm e 7,7): colpi sulla nostra lamiera"],
+	[19.0, "contraerea vicina e lontana"],
+	[25.0, "esplosioni vicina e lontana, colonna d'acqua, colpi in mare"],
+	[31.0, "passaggio radente di uno Zero"],
+	[37.0, "picchiata e richiamata"],
+	[43.0, "battaglia con la radio: voci, armi, contraerea, motore"],
+]
+const ASCOLTO_FINE: float = 55.0
+
+
+func _prepara_ascolto() -> void:
+	durata = ASCOLTO_FINE
+
+
+## un nemico nuovo al posto di quello di prima
+func _nemico(p: PartitaAscolto, dove: Vector3, verso: Vector3, velocita: float) -> Aereo:
+	p.aerei.resize(1)
+	var z: Aereo = p.nuovo(2, &"a6m", Mezzo.GIAPPONE, p.giocatore.pos + dove, verso, velocita)
+	z.giri = 0.9
+	return z
+
+
+func _copione_ascolto(p: PartitaAscolto, s: float) -> void:
+	var io: Aereo = p.giocatore
+	var avanti: Vector3 = Vector3(1.0, 0.0, 0.0)
+	var z: Aereo = _zero()
+	if s < 37.0:
+		var voluta: float = 0.0 if s < 2.5 else (0.55 if s < 4.6 else (1.0 if s < 7.0 else 0.8))
+		manetta.valore = voluta
+		io.giri = move_toward(io.giri, maxf(voluta, 0.2) if s > 0.1 else 0.2, 0.012)
+		if s < 0.05:
+			io.giri = 0.2
+	if _ora(s, 7.0):
+		_nemico(p, Vector3(140.0, 6.0, 8.0), avanti, 112.0)
+	if z != null and (_ogni(s, 7.6, 9.2, 5) or _ogni(s, 10.4, 12.2, 5)):
+		p.fa(Evento.Tipo.SPARO, io.pos + avanti * 3.0, io.id, -1, &"m2_50")
+		if p.passo_n % 15 == 0:
+			p.fa(Evento.Tipo.COLPO_AEREO, z.pos, z.id, io.id, &"ala_sx")
+	if _ora(s, 13.0):
+		_nemico(p, Vector3(-120.0, 5.0, -12.0), avanti, 112.0)
+	if z != null and _ogni(s, 13.5, 15.2, 15):
+		p.fa(Evento.Tipo.SPARO, z.pos, z.id, -1, &"tipo99_1")
+	if z != null and (_ogni(s, 13.5, 15.2, 16) or _ogni(s, 16.2, 17.8, 16)):
+		p.fa(Evento.Tipo.COLPO_AEREO, io.pos + Vector3(0.0, 0.5, 2.0), io.id, z.id, &"fusoliera")
+	if z != null and _ogni(s, 16.2, 17.8, 4):
+		p.fa(Evento.Tipo.SPARO, z.pos, z.id, -1, &"tipo97")
+	if _ora(s, 19.0):
+		p.aerei.resize(1)
+	if _ogni(s, 19.3, 22.0, 33):
+		var k: int = p.passo_n % 5
+		p.fa(Evento.Tipo.SCOPPIO_FLAK, io.pos + Vector3(30.0 + 12.0 * k, 14.0 - 8.0 * k, -40.0 + 20.0 * k), -1, -1, &"", 26.0)
+	if _ogni(s, 22.0, 24.0, 26):
+		p.fa(Evento.Tipo.SCOPPIO_FLAK, io.pos + Vector3(900.0, 80.0, -500.0 + float(p.passo_n % 7) * 90.0), -1, -1, &"", 26.0)
+	if _ora(s, 25.2):
+		p.fa(Evento.Tipo.ESPLOSIONE, io.pos + Vector3(60.0, -5.0, 30.0), 9, -1, &"aereo", 1.3)
+	if _ora(s, 27.0):
+		p.fa(Evento.Tipo.ESPLOSIONE, io.pos + Vector3(500.0, -40.0, 500.0), 9, -1, &"deposito", 2.0)
+	if _ora(s, 27.6):
+		p.fa(Evento.Tipo.SCOPPIO_BOMBA, io.pos + Vector3(60.0, -40.0, -80.0), -1, -1, &"mare")
+	if _ogni(s, 29.5, 30.8, 9):
+		p.fa(Evento.Tipo.COLPO_MARE, io.pos + Vector3(20.0, -15.0, float(p.passo_n % 4) * 9.0 - 12.0), -1, 1, &"", 12.7)
+	# passaggio radente: di fronte, a 20 m, al secondo 34
+	if _ora(s, 32.0):
+		_nemico(p, Vector3(480.0, 6.0, 20.0), -avanti, 130.0)
+	if _ora(s, 37.0):
+		p.aerei.resize(1)
+	if s >= 37.0 and s < 43.0:
+		var giu: float = -120.0 * sin(clampf((s - 37.0) / 5.5, 0.0, 1.0) * PI * 0.85)
+		io.vel = Vector3(160.0, giu, 0.0)
+		manetta.valore = 0.6
+		io.giri = 0.85
+		io.stallo = clampf((s - 41.0) / 0.4, 0.0, 1.0) * (1.0 if s < 42.4 else 0.0)
+		io.carico = 1.0 + 4.5 * io.stallo
+	if _ora(s, 43.0):
+		io.stallo = 0.0
+		io.carico = 1.0
+		io.vel = Vector3(110.0, 0.0, 0.0)
+		manetta.valore = 1.0
+		io.giri = 1.0
+		_nemico(p, Vector3(200.0, 10.0, 15.0), avanti, 112.0)
+	if _ora(s, 43.4):
+		audio.coda_radio.chiama(&"op3-m3.radio.zeri")
+	if _ora(s, 46.5):
+		audio.coda_radio.chiama(&"op3-m3.radio.uniti")
+	if _ora(s, 50.5):
+		audio.coda_radio.chiama(&"op3-m3.radio.tira_su")
+	if z != null and _ogni(s, 43.8, 49.0, 5) and fmod(s, 1.6) < 1.0:
+		p.fa(Evento.Tipo.SPARO, io.pos, io.id, -1, &"m2_50")
+		if p.passo_n % 15 == 0:
+			p.fa(Evento.Tipo.COLPO_AEREO, z.pos, z.id, io.id, &"motore")
+	if _ogni(s, 44.0, 53.0, 41):
+		var k: int = p.passo_n % 3
+		p.fa(Evento.Tipo.SCOPPIO_FLAK, io.pos + Vector3(50.0 + 60.0 * k, 20.0 - 15.0 * k, -60.0 + 50.0 * k), -1, -1, &"", 26.0)
+	if z != null and _ora(s, 49.0):
+		p.fa(Evento.Tipo.MOTORE_FERMO, z.pos, z.id)
+		p.fa(Evento.Tipo.PEZZO_PERSO, z.pos, z.id, -1, &"ala_sx")
+		p.fa(Evento.Tipo.ESPLOSIONE, z.pos, z.id, io.id, &"aereo", 1.3)
+		z.vivo = false
+
+
 # ---------------------------------------------------------------- tutto insieme: serve al picco
 
 func _prepara_caos() -> void:
@@ -214,6 +349,27 @@ func _copione_caos(p: PartitaAscolto, s: float) -> void:
 		p.fa(Evento.Tipo.SALVA_NAVE, io.pos + Vector3(20.0, -5.0, -8.0))
 	if _ora(s, 5.0):
 		audio.radio(_voce(1))
+
+
+# ---------------------------------------------------------------- la radio della picchiata
+
+## le sette battute di op3-m3, che nei file crescono di volume: il canale non deve appiattirle. Due giri: all'interfono
+## (è il mitragliere che parla) e poi le stesse passate dal canale radio, dove c'è la saturazione
+const PICCHIATA: Array[String] = ["diecimila", "ottomila", "seimila", "quattromila", "sgancia_ora", "tira_su", "fuori"]
+
+
+func _prepara_picchiata() -> void:
+	durata = 7.0 * PICCHIATA.size() + 4.0
+	_zitto()
+
+
+func _copione_picchiata(_p: PartitaAscolto, s: float) -> void:
+	var giro: float = 3.5 * PICCHIATA.size() + 2.0
+	if _ora(s, giro):
+		audio.tab.grezza["radio"]["voci"]["mitragliere"] = "aereo"
+	for i: int in PICCHIATA.size():
+		if _ora(s, 1.0 + 3.5 * i) or _ora(s, giro + 1.0 + 3.5 * i):
+			audio.coda_radio.chiama(StringName("op3-m3.radio." + PICCHIATA[i]))
 
 
 # ---------------------------------------------------------------- misure
@@ -245,7 +401,7 @@ func _prepara_doppler() -> void:
 	_zitto()
 	var z: Aereo = partita.nuovo(2, &"a6m", Mezzo.GIAPPONE, partita.giocatore.pos + Vector3(-600.0, 0.0, -40.0), Vector3(1.0, 0.0, 0.0), 150.0)
 	z.giri = 0.5
-	audio.motori._scheda(&"radiale_giapponese", "alto", true).flussi = [_sinusoide(440.0, 0.5)]
+	audio.motori._scheda(&"radiale_giapponese", "crociera", true).flussi = [_sinusoide(440.0, 0.5)]
 
 
 func _copione_doppler(_p: PartitaAscolto, _s: float) -> void:

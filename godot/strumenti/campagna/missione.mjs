@@ -167,6 +167,11 @@ export function controllaMissione(m, testi, scheda, operazione) {
     }
     if (/\.radio\.|\.briefing$|\.debriefing\./.test(k) && !testi.voci[t.voce]) no('testi', `«${k}» senza voce`);
   }
+  // chi parla ha un nome per i sottotitoli: quello di sempre (audio/suoni.json) o il suo, nelle sette lingue
+  for (const [chi, v] of Object.entries(testi.voci)) {
+    if (!v.nome && !NOMI_SOLITI.has(chi)) no('voci', `«${chi}» senza «nome»: { en, it, es, fr, de, ja, pt }`);
+    for (const l of v.nome ? LINGUE : []) if (!v.nome[l]?.trim()) no('voci', `il nome di «${chi}» manca in ${l}`);
+  }
 
   // la scheda storica e la missione giocabile raccontano la stessa cosa
   const uguale = (k, atteso) => { if (testoIntero(testi.testi[`${m.id}.${k}`], 'it') !== atteso) no('testi', `«${k}» diverso da campagna.json`); };
@@ -187,6 +192,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
 }
 
 const LINGUE = ['en', 'it', 'es', 'fr', 'de', 'ja', 'pt'];
+const NOMI_SOLITI = new Set([...Object.keys(JSON.parse(readFileSync(new URL('godot/audio/suoni.json', RADICE), 'utf8')).radio.nomi), 'io']);   // «io» = i pensieri di chi vola
 const ORDINI = readFileSync(new URL('godot/comandi/comandi_giocatore.gd', RADICE), 'utf8').match(/const ORDINI[^=]*= \[([^\]]*)\]/)[1].split(',').length;
 
 /** I testi che valgono in ogni missione: a ogni ordine del tasto rispondono due battute corte, nelle sette lingue. */

@@ -197,6 +197,9 @@ def fai(m, d):
     alto = np.clip(in_piedi.v[:, 2] / d['tetto_da'], 0, 1.3) ** 2
     in_piedi.v[:, 2] -= f * alto * d['cede'] * (.5 + B.rumore(in_piedi.v, [9, 9, 60], 33))
     in_piedi.v[:, :2] += (np.stack([B.rumore(in_piedi.v, [11, 11, 11], k) for k in (34, 35)], 1) - .5) * (f * alto)[:, None] * d.get('storce', 1.2)
+    if 'affonda' in d:                                           # un aereo bruciato non ha più il carrello sotto
+        in_piedi.v[:, 2] -= d['affonda']
+        in_piedi = in_piedi.prendi(in_piedi.v[in_piedi.t][:, :, 2].max(1) > 0)
     if d.get('cadono'):
         in_piedi = a_terra(in_piedi)
     if 'tetto_massimo' in d:                                     # niente schegge sospese sopra questa quota
