@@ -236,6 +236,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.lato = 10.0
 				s.colore = AMBRA if mio_obiettivo else colore_nemico
 				s.alfa = 1.0 if mio_obiettivo else sfuma(d)
+			elif m.visto_come == &"ignoto":
+				s = _segno(Specie.PUNTO, m.id, s2)
+				s.lato = 10.0
+				s.colore = AMBRA
 			else:
 				s = _segno(Specie.AMICO, m.id, s2)
 				s.lato = clampf(_schermo(camera, p + camera.global_basis.x * 7.0).distance_to(s2), 6.0, 24.0)

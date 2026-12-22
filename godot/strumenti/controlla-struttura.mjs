@@ -54,6 +54,11 @@ const autoload = [...(leggi('project.godot').match(/\[autoload\]([\s\S]*?)(\n\[|
 for (const [, n] of autoload) if (classi.has(n)) doppie.push(`${n}: è sia un autoload sia la classe di ${classi.get(n)}`);
 controlla('ogni class_name è unica e non copre un autoload', doppie);
 
+// su una copia appena scaricata (GitHub) l'elenco delle classi non c'è: uno strumento lanciato con «godot -s» che le chiama per nome lì
+// non si compila. Deve prenderle per percorso, con preload
+const nomiClassi = new RegExp(`\\b(${[...classi.keys()].join('|')})\\b(?=\\.|\\s*=|\\])`);
+controlla('gli strumenti dei pacchetti, lanciati da soli, prendono le classi per percorso', cerca(gd.filter(f => f.startsWith('strumenti/pacchetti/') && /^extends SceneTree/m.test(leggi(f))), nomiClassi));
+
 const nucleo = gd.filter(f => f.startsWith('nucleo/'));
 controlla('nucleo: solo numeri deterministici (Numeri, Caso), mai la matematica del sistema', cerca(nucleo,
   /(?<![\w.])(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|exp|log|pow|randf|randi|randf_range|randi_range|randfn|randomize|smoothstep|ease)\s*\(|\*\*|\b(Time|OS|Engine|Input)\.|\.(rotated|slerp|slerpni|angle_to|signed_angle_to|looking_at|get_euler|shuffle|pick_random)\(|\bQuaternion\.from_euler|\bBasis\.from_euler/));

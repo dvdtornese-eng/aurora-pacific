@@ -94,13 +94,21 @@ static func _tasti_del_controller() -> void:
 
 func _process(_delta: float) -> void:
 	var t: float = _altezza_tastiera()
-	if not is_equal_approx(t, _tastiera):
+	# toccando un pulsante la tastiera si chiude: la pagina si sposta solo a dito alzato, o il pulsante scapperebbe da sotto
+	if not is_equal_approx(t, _tastiera) and not _pulsante_giu():
 		_disponi()
 	if _da_mostrare > 0:
 		_da_mostrare -= 1
 		var chi: Control = get_viewport().gui_get_focus_owner()
 		if _da_mostrare == 0 and chi != null and _scorri.is_ancestor_of(chi):
 			_scorri.ensure_control_visible(chi)
+
+
+func _pulsante_giu() -> bool:
+	for b: Node in find_children("*", "BaseButton", true, false):
+		if not (b as BaseButton).toggle_mode and (b as BaseButton).is_pressed():
+			return true
+	return false
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -214,19 +222,16 @@ func _per_pixel() -> float:
 func _margini_sicuri() -> Vector4:
 	if margini_simulati.x >= 0.0:
 		return margini_simulati * _punto()
-	if not OS.has_feature("mobile"):
-		return Vector4.ZERO
-	var sicura: Rect2i = DisplayServer.get_display_safe_area()
-	var schermo: Vector2i = DisplayServer.screen_get_size()
-	return Vector4(sicura.position.x, sicura.position.y,
-		maxi(0, schermo.x - sicura.end.x), maxi(0, schermo.y - sicura.end.y)) * _per_pixel()
+	return Schermo.margini(get_window()) * _per_pixel()
 
 
 func _altezza_tastiera() -> float:
 	if tastiera_simulata >= 0.0:
 		return tastiera_simulata * _punto()
-	# nel browser la funzione c'è ma l'altezza no: chiederla a ogni fotogramma riempie la console di errori
-	if web or not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+	# nel browser la funzione di Godot c'è ma l'altezza no (e riempie la console di errori): la dice il browser
+	if web:
+		return PaginaWeb.tastiera() * _punto()
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
 		return 0.0
 	return DisplayServer.virtual_keyboard_get_height() * _per_pixel()
 

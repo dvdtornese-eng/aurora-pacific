@@ -87,19 +87,22 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | `op8-m1` «Spazzare il cielo», Saipan | ✅ foto dal telefono; 8 su 8, 0 a mani ferme | voci da registrare |
 | `op8-m2` «Il giorno del tiro al bersaglio», mare delle Filippine | ✅ foto dall'iPad; 6 su 8 | |
 | `op3-s1` «La quarta portaerei», ricognizione | ✅ foto dal telefono; 8 su 8, 0 a mani ferme | incrociatori giapponesi; voci da registrare |
+| `op3-g1` «Scorta su Midway», dalla parte degli Zero: la guida perde carburante | ✅ 8 su 8 a bravura 0,5, 0 a mani ferme | voci da registrare |
 | `op4-s2` «Occhi sulla Slot», Guadalcanal, ricognizione | ✅ 8 su 8, 0 a mani ferme | navi giapponesi vere; voci da registrare |
 | `op8-g1` «La prima ondata», dalla parte degli Zero | ✅ 7 su 8, 0 a mani ferme | il B6N (vola il B5N); voci da registrare |
 | `op7-m1` «Ombre nel tramonto», Tarawa | ✅ 7 su 8 | portaerei Independence ed Essex vere; voci da registrare |
-| `op7-m4` «Grandine su Truk» | | idrovolante OS2U e nave da trasporto; 7 su 8 |
+| `op7-m4` «Grandine su Truk» | | idrovolante OS2U; 7 su 8 |
 | `op1-m4` Bougainville | ✅ 6 su 8 | la Lexington vera |
 | `op1-s2` | ✅ il G4M al posto del G3M | il G3M; testi del rapporto finale |
 | `op1-g1` Luzon | ✅ il G4M al posto di G3M e Ki-21 | G3M, Ki-21, P-40 |
 | `op7-m3`, Atto 2 | ✅ | voci da registrare |
 | `op3-s2` «Gli incrociatori in fuga» | ✅ 8 su 8, 0 a mani ferme | incrociatori Mogami; voci da registrare |
 | `op9-g2` «Cielo sopra Luzon» | ✅ 6 su 8, 0 a mani ferme | voci da registrare |
-| `op2-g1` «Ultima pattuglia sulla Shoho», `op2-g2` «La scorta del mattino», dalla parte degli Zero | ✅ | voci da registrare; semi da rifare sul motore di adesso |
-| `op2-m2` «La rada di Tulagi», `op2-s1` «Due portaerei, forse» | ✅ | voci da registrare; semi da rifare sul motore di adesso |
-| `op4-s1` «La spiaggia di Tassafaronga» | | nave da trasporto; 6 su 8 |
+| `op2-g1` «Ultima pattuglia sulla Shoho», `op2-g2` «La scorta del mattino», dalla parte degli Zero | ✅ 7 e 8 su 8, 0 a mani ferme | voci da registrare |
+| `op2-m2` «La rada di Tulagi», `op2-s1` «Due portaerei, forse» | ✅ 7 e 8 su 8, 0 a mani ferme | voci da registrare |
+| `op4-s1` «La spiaggia di Tassafaronga», `op4-g2` «Fino al tramonto» | ✅ 6 su 8, 0 a mani ferme | voci da registrare |
+| `op10-m4` «Il picchetto numero 15», Okinawa | ✅ 8 su 8, 0 a mani ferme | il Val vero; voci da registrare |
+| `op2-s2` «L'occhio sopra la flotta» | ✅ 8 su 8, 0 a mani ferme | l'idrovolante H6K (vola il G4M); voci da registrare |
 
 **Si supera quando** tutto questo gira nel browser dell'iPhone di Davide con i numeri scritti sopra, e Davide l'ha provata. L'app sul Mac e sull'iPhone conta di nuovo quando Davide lo dice. Le parti che non hanno bisogno di Davide vanno avanti comunque.
 
@@ -125,7 +128,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 
 | Attività | Area | Prova | Si accetta quando |
 |---|---|---|---|
-| Missioni: 30 su 80 scritte, 28 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
+| Missioni: 34 su 80 scritte, 33 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
 | Volo arcade, realistico e su misura | volo-ia | contro i dati storici di ogni aereo | la scelta cambia davvero stallo, coppia e danni, e si spiega in una riga |
 | Danni completi | volo-ia, effetti | ogni parte si rompe, si vede e si sente nei comandi | motore, ali, code, comandi, serbatoi, pilota |
 | Partenza e ritorno: pista e ponte che si muove | volo-ia, modelli | decollo e appontaggio in due missioni | mancare i cavi non è la fine |

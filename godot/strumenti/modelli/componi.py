@@ -5,7 +5,7 @@ serve in volo (un'ala ripiegata, un tettuccio aperto) e unisce. I vetri veri res
 
   fotogramma  se il file è animato: quello con il carrello dentro e l'aereo dritto
   fermi       {"da": [nomi], "fotogramma", "rispetto": nome}: pezzi che si prendono da un altro fotogramma (timoni dritti), riportati al loro posto sulla fusoliera
-  posa        {"muso", "apertura": m, "beccheggio", "guida": [nomi]}: come in risana.posa; «guida» = gli oggetti che danno l'apertura,
+  posa        {"muso", "apertura": m, "beccheggio", "guida": [nomi]}: come in risana.posa (senza «apertura» il file è già in metri); «guida» = gli oggetti che danno l'apertura,
               "scala": [x, y, z] facoltativa per rimettere le proporzioni
   regole      elenco di regole, vale la prima che prende il pezzo (metri, sistema del gioco dopo «posa»: x a destra, y in alto, muso a -z):
       "da"        inizio del nome dell'oggetto, o elenco
@@ -14,12 +14,16 @@ serve in volo (un'ala ripiegata, un tettuccio aperto) e unisce. I vetri veri res
       "aperti"    il pezzo ha almeno tanti spigoli aperti: così si riconoscono i vetri, che sono lastre
       "fai"       "corpo" (di serie) | "vetro" | "via"
       "cresci"    [x, y, z] metri in più per parte: il pezzo entra di poco nei vicini e la fessura sparisce (poi la rifà il taglio, al posto giusto)
-      "gira"      {"perno": [x, y, z], "asse": [x, y, z], "gradi"}; "sposta": [x, y, z]
+      "gira"      {"perno": [x, y, z], "asse": [x, y, z], "gradi"}; poi "scala": [x, y, z] attorno all'origine; poi "sposta": [x, y, z]
       "spesso"    metri: una lamiera senza spessore diventa un solido
       "facce"     tetto di triangoli (il motore vero ne ha centomila, e si vede appena)
       "giri"      suddivisioni morbide, "spigolo": gradi oltre i quali lo spigolo resta vivo
 """
+import json
 import math
+import os
+import struct
+import tempfile
 
 import bpy
 import bmesh
@@ -33,10 +37,11 @@ import risana
 GIOCO = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))      # gioco → Blender
 
 
-def componi(d, morbido):
-    """torna (corpo, vetro o None)"""
+def componi(d, morbido, file, nuovi=None):
+    """torna (corpo, vetro o None). «nuovi» = gli oggetti appena aperti, se nella scena c'è già altro"""
     import rifinisci                                              # che a sua volta importa questo
-    maglie = _apri(d)
+    _lucidi(file)
+    maglie = _apri(d, nuovi or list(bpy.context.scene.objects))
     _posa(maglie, d['posa'])
     materiali = _materiali(maglie)
     corpo, vetro, tolti = [], [], 0
@@ -85,8 +90,8 @@ def componi(d, morbido):
     return tutto, (vetro[0] if vetro else None)
 
 
-def _apri(d):
-    maglie = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.uv_layers]
+def _apri(d, nuovi):
+    maglie = [o for o in nuovi if o.type == 'MESH' and o.data.uv_layers]
     dove = _dove(maglie, d.get('fotogramma'))
     if 'fermi' in d:
         f = d['fermi']
@@ -106,10 +111,38 @@ def _apri(d):
         o.data.uv_layers.active.name = 'UVMap'
         for u in [u.name for u in o.data.uv_layers if u.name != 'UVMap']:
             o.data.uv_layers.remove(o.data.uv_layers[u])
-    for o in list(bpy.context.scene.objects):
+    for o in nuovi:
         if o not in dove:
             bpy.data.objects.remove(o)
     return maglie
+
+
+def _lucidi(file):
+    """i modelli convertiti da Sketchfab hanno a volte i materiali «specular-glossiness», che Blender non legge più: il colore si ricollega a mano"""
+    dati = open(file, 'rb').read()
+    lungo = struct.unpack('<I', dati[12:16])[0]
+    g, bin_ = json.loads(dati[20:20 + lungo]), 20 + lungo + 8
+    for m in g.get('materials', []):
+        e = m.get('extensions', {}).get('KHR_materials_pbrSpecularGlossiness')
+        mat = bpy.data.materials.get(m.get('name', ''))
+        if not e or not mat:
+            continue
+        nt = mat.node_tree
+        p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+        p.inputs['Roughness'].default_value = 1 - e.get('glossinessFactor', 1) * .5
+        p.inputs['Metallic'].default_value = 0
+        if 'diffuseTexture' not in e:
+            p.inputs['Base Color'].default_value = e.get('diffuseFactor', (1, 1, 1, 1))
+            continue
+        im = g['images'][g['textures'][e['diffuseTexture']['index']]['source']]
+        v = g['bufferViews'][im['bufferView']]
+        via = os.path.join(tempfile.mkdtemp(), 'colore.' + im['mimeType'].split('/')[1])
+        with open(via, 'wb') as f:
+            f.write(dati[bin_ + v.get('byteOffset', 0):][:v['byteLength']])
+        t = nt.nodes.new('ShaderNodeTexImage')
+        t.image = bpy.data.images.load(via)
+        t.image.pack()
+        nt.links.new(t.outputs[0], p.inputs['Base Color'])
 
 
 def _dove(maglie, fotogramma):
@@ -125,6 +158,9 @@ def _posa(maglie, r):
     g = Matrix.Rotation(-math.radians(r.get('beccheggio', 0)), 4, 'X') @ g
     for o in maglie:
         o.data.transform(g)
+    if 'apertura' not in r:                                       # il file è già in metri
+        B.di(f'posa: {len(maglie)} oggetti, in metri')
+        return
     guida = [o for o in maglie if o.name.startswith(tuple(r['guida']))] if 'guida' in r else maglie
     x = np.concatenate([[v.co.x for v in o.data.vertices] for o in guida])
     s = r['apertura'] / np.ptp(x)
@@ -226,6 +262,8 @@ def _muovi(k, g, lati):
         asse.y *= v
         asse.z *= v
         k.data.transform(GIOCO @ Matrix.Translation(perno) @ Matrix.Rotation(math.radians(g['gira']['gradi']), 4, asse) @ Matrix.Translation(-perno) @ GIOCO.inverted())
+    if 'scala' in g:                                              # attorno all'origine, prima di «sposta»
+        k.data.transform(GIOCO @ Matrix.Diagonal((*g['scala'], 1)) @ GIOCO.inverted())
     if 'sposta' in g:
         k.data.transform(Matrix.Translation(GIOCO.to_3x3() @ Vector(g['sposta'])))
 

@@ -456,3 +456,35 @@ func prova_costo() -> void:
 	nota("24 aerei e circa %d colpi in volo: %.0f us per passo (balistica + danni), %d a segno in 5 s" % [int(r[3]), r[1], int(r[4])])
 	verifica(r[2] >= 600.0, "meno di 600 colpi in volo")
 	verifica(r[1] < 6000.0, "troppo lento: %.0f us" % r[1])
+
+
+## 22/12: un serbatoio bucato si annuncia una volta sola e lascia la sua riga finché c'è carburante; la missione può bucarlo da sé
+func prova_serbatoio_bucato_dalla_missione() -> void:
+	var eventi: Eventi = Eventi.new()
+	var caso: Caso = Caso.new(5)
+	var a: Aereo = _aereo(1, &"b5n", Aereo.GIAPPONE, Vector3(0.0, 3000.0, 0.0))
+	_lungo_passo(a, 1.0, eventi, caso)
+	uguale(eventi.conta(Eventi.Tipo.PERDITA), 0, "serbatoi sani: nessuna riga")
+	_danni(a).buca(0.002)
+	_lungo_passo(a, 60.0, eventi, caso)
+	uguale(eventi.conta(Eventi.Tipo.PERDITA), 1, "una perdita, un evento")
+	verifica(_danni(a).carburante < 0.9 and _danni(a).carburante > 0.85, "in un minuto se ne va il 12%% (%s)" % _danni(a).carburante)
+	verifica(_danni(a).presente() and _danni(a).fuoco == 0.0, "vola ancora e non brucia")
+	_danni(a).buca(0.02)
+	_lungo_passo(a, 60.0, eventi, caso)
+	uguale(_danni(a).perdita, 0.0, "finito il carburante finisce la riga")
+	uguale(eventi.conta(Eventi.Tipo.PERDITA), 3, "si allarga, poi finisce")
+
+
+## 22/12: chi la storia protegge cadeva lo stesso, senza benzina, un minuto dopo una raffica nei serbatoi
+func prova_chi_e_protetto_non_resta_a_secco() -> void:
+	var eventi: Eventi = Eventi.new()
+	var caso: Caso = Caso.new(5)
+	var a: Aereo = _aereo(1, &"b5n", Aereo.GIAPPONE, Vector3(0.0, 3000.0, 0.0))
+	_danni(a).minimo = 0.4
+	_danni(a).buca(0.03)
+	_lungo_passo(a, 120.0, eventi, caso)
+	verifica(_danni(a).presente() and _danni(a).perdita > 0.9, "perde a fiumi e vola ancora")
+	_danni(a).minimo = 0.0
+	_lungo_passo(a, 20.0, eventi, caso)
+	uguale(_danni(a).carburante, 0.0, "finita la protezione finisce anche il carburante")

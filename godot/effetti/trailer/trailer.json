@@ -29,7 +29,7 @@
     { "id": 1, "tipo": "protagonista", "prua": 20, "vel": 118, "piega": [[0.5, 0], [1.9, 10]], "passa": [3700, 1520, -3000], "guarda": "sole", "guarda_da": 0.35 },
     { "id": 2, "tipo": "protagonista", "segue": 1, "posto": [-16, 0.5, 12], "ritardo": 0.25 }
    ],
-   "camera": { "chi": 1, "telaio": "aereo", "da": [[0, [1.55, 1.55, -1.35]], [1.8, [1.35, 1.5, -1.05]]], "guarda": [0, 1.12, 0.62], "campo": 22, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
+   "camera": { "chi": 1, "telaio": "aereo", "dagli_occhi": true, "da": [[0, [1.55, 0.35, -2.05]], [1.8, [1.35, 0.3, -1.75]]], "guarda": [0, -0.08, -0.08], "campo": 22, "mano": 0.35, "morbida": 0.05, "vicino": 0.05 },
    "camera_in_piedi": { "campo": 38 },
    "se_opaco": {
     "si_vede": "Il muso, l'elica e l'ala a gabbiano del nostro caccia, nella luce bassa del sole. Comincia a inclinarsi.",

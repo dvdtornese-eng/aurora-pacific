@@ -50,6 +50,7 @@ var parti_mancanti: int = 0      ## bit i = la parte i della sagoma è staccata
 var _tempo_critico: float = 0.0
 var _soglia_scoppio: float = 6.0
 var _livello_fumo: int = 0
+var _livello_perdita: int = 0
 var _annunciato: bool = false
 var _t: PackedFloat32Array = PackedFloat32Array()
 
@@ -355,14 +356,23 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 
 	# carburante
 	var scia: float = 0.0
+	var peggiore: int = 0
 	for i: int in sagoma.quante:
 		if perdite[i] > 0.0:
 			scia += perdite[i]
+			if perdite[i] > perdite[peggiore]:
+				peggiore = i
 			# i serbatoi autosigillanti si richiudono piano
 			if sagoma.autosigillanti:
 				perdite[i] = maxf(0.0, perdite[i] - 0.0004 * dt)
-	carburante = maxf(0.0, carburante - scia * dt)
+	# chi è protetto dalla storia perde carburante ma non resta a secco: se no cade lo stesso, un minuto dopo
+	carburante = maxf(minf(carburante, 0.15) if minimo > 0.0 else 0.0, carburante - scia * dt)
 	perdita = clampf(scia / 0.012, 0.0, 1.0) if carburante > 0.0 else 0.0
+	var livello: int = 0 if perdita <= 0.08 else 1 + mini(2, int(perdita * 3.0))
+	if livello != _livello_perdita:
+		_livello_perdita = livello
+		eventi.aggiungi(Eventi.Tipo.PERDITA, a.pos + a.assetto * sagoma.centro(peggiore), a.avanti(), a.vel, a.id, perdita if livello > 0 else 0.0,
+				Sagome.Parte.SERBATOIO, sagoma.lato[peggiore])
 
 	if fuoco > 0.0:
 		_brucia(a, dt, eventi, caso)
@@ -497,6 +507,15 @@ func abbatti(a: Aereo, chi: int, eventi: Eventi) -> void:
 		_accendi(a, motori[0], 0.8, eventi)
 		fuoco = maxf(fuoco, 0.8)
 	aggiorna(a, eventi)
+
+
+## la missione buca un serbatoio d'ala: la scia bianca, e il carburante che se ne va (frazione del pieno al secondo)
+func buca(al_secondo: float) -> void:
+	for i: int in sagoma.quante:
+		if sagoma.parte[i] == Sagome.Parte.SERBATOIO and sagoma.lato[i] != 0:
+			perdite[i] = maxf(perdite[i], al_secondo)
+			colpi_presi = maxi(colpi_presi, 1)       # da qui i suoi danni si contano a ogni passo
+			return
 
 
 ## la contraerea: schegge su poche parti a caso

@@ -70,3 +70,9 @@ static func _verso(rotta: float) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(rotta))
 
 
+## la scorta vista dagli Zero: su otto semi, a bravura 0,5, si vincono tutti. Chi si mette sulla strada dei caccia li fa girare prima
+## che sparino; chi vola dritto li lascia passare tutte e due le volte
+func prova_scorta_su_midway() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op3-g1", 0.5, 3)
+	verifica(b.storia.scattati.has(&"in_mezzo") and b.storia.scattati.has(&"in_mezzo_2"), "li fa girare tutte e due le volte")
+	verifica((b.gruppi[&"guida"].membri[0].danni as Danni).perdita > 0.0, "la guida torna con la sua riga bianca")

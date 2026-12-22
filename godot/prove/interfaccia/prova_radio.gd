@@ -347,6 +347,24 @@ func prova_il_filmato_si_segue_e_si_salta() -> void:
 	verifica(coda.in_corso == null and coda.attesa.is_empty(), "saltata la scena, se ne vanno con lei")
 
 
+## gregari e avvisi valgono in ogni missione: chi vola con i giapponesi li sente in giapponese, avvisi senza eventi compresi
+func prova_i_gregari_parlano_la_lingua_di_chi_vola() -> void:
+	for parte: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+		_monta()
+		p.giocatore.squadra = parte
+		_evento(Evento.Tipo.RADIO, &"comune.radio.ordine_1", 1.0, p.giocatore.id)
+		await _avanti(0.3)
+		uguale(String(coda.in_corso.battuta.lingua), "ja" if parte == Mezzo.GIAPPONE else "en", "la risposta a un ordine")
+		uguale(coda.in_corso.voce, Battuta.carica(&"comune_radio_ordine_1", Battuta.lingua_della_parte(parte)).voce, "ed è quella voce")
+		verifica(coda.sottotitolo().get("testo", "") != "", "con il suo sottotitolo")
+		_monta()
+		p.giocatore.squadra = parte
+		_evento(Evento.Tipo.ABBATTUTO, &"", 1.0, p.giocatore.id)
+		await _avanti(0.3)
+		uguale(String(coda.in_corso.battuta.lingua), "ja" if parte == Mezzo.GIAPPONE else "en", "l'avviso quando il giocatore cade")
+		uguale(coda.sottotitolo().get("nome", ""), Traduzioni.t("BASE"), "lo dice la base, non «Midway» in tutto il Pacifico")
+
+
 func prova_le_frasi_di_sistema() -> void:
 	_monta()
 	var io: Aereo = p.giocatore
