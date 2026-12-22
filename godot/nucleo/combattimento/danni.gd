@@ -7,6 +7,11 @@ extends RefCounted
 enum Stato { VOLA, VITE, SPIRALE, CADUTA_FUMO, SMEMBRATO, ESPLOSO, SCHIANTATO }
 enum Fumo { NESSUNO, VAPORE, OLIO, NERO }
 
+const FUOCO_CRESCE: float = 0.055      ## 1/s: da un serbatoio acceso (0,3) a un aereo perduto passano 8 s
+const PICCHIA_E_SPEGNE: float = -28.0  ## m/s in giù: chi gioca spegne la fiamma picchiando
+const FUOCO_SI_SPEGNE: float = 0.1     ## 1/s: un incendio appena nato se ne va in 3 s
+const APPESA: float = 0.12            ## chi gioca: una parte che sta per cedere resta a questa frazione…
+const RESPIRO_S: float = 3.0          ## …per questi secondi, una volta sola per parte
 ## punti di ogni parte per un caccia di robustezza 1 (scelta di gioco, da tarare) [DA VERIFICARE]
 const PUNTI: Array[float] = [110.0, 1.0e9, 70.0, 230.0, 170.0, 50.0, 260.0, 140.0, 60.0, 55.0, 45.0, 40.0]
 const PELLE: float = 1.0            ## mm che un colpo perde a ogni parte attraversata
@@ -48,6 +53,8 @@ var perdita: float = 0.0         ## scia di carburante 0..1
 var parti_mancanti: int = 0      ## bit i = la parte i della sagoma è staccata
 
 var _tempo_critico: float = 0.0
+var _respiro: float = 0.0        ## secondi in cui nessuna parte di chi gioca può cedere
+var _avvisate: int = 0           ## bit i = la parte i ha già avuto il suo avviso
 var _soglia_scoppio: float = 6.0
 var _livello_fumo: int = 0
 var _livello_perdita: int = 0
@@ -229,6 +236,8 @@ func _ferisci_parte(a: Aereo, i: int, punti: float, verso: Vector3, w: Armi.Arma
 
 	var prima: float = integ[i]
 	integ[i] = maxf(minf(prima, pieni[i] * minimo), prima - punti)
+	if pilota_tenace and sconto < 0.5 and a.modello is VoloArcade:
+		_ultimo_avviso(i, prima)
 	match p:
 		Sagome.Parte.MOTORE:
 			if caso.numero() < 0.07 * n * sconto:
@@ -323,6 +332,19 @@ func _manca(p: Sagome.Parte, lato: int) -> bool:
 	return false
 
 
+## quattro colpi da 20 mm portavano via un'ala a chi era sano, in due secondi: morire così non insegna niente (22/12, op1-m4). La prima
+## volta che una parte sta per cedere resta appesa a un filo, rossa sull'HUD, il tempo di schivare; su difficile no
+func _ultimo_avviso(i: int, prima: float) -> void:
+	var filo: float = pieni[i] * APPESA
+	if integ[i] >= filo or prima <= 0.0:
+		return
+	if (_avvisate & (1 << i)) == 0 and prima > filo:
+		_avvisate |= 1 << i
+		_respiro = RESPIRO_S
+	if _respiro > 0.0:
+		integ[i] = minf(prima, filo)
+
+
 ## un passo di tutto ciò che cresce da solo. Chiamare una volta per aereo, dopo la balistica.
 func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> void:
 	if not presente():
@@ -333,6 +355,7 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 		return
 	if colpi_presi == 0 and parti_mancanti == 0 and fuoco <= 0.0:
 		return
+	_respiro = maxf(0.0, _respiro - dt)
 
 	# olio, liquido di raffreddamento e calore, motore per motore. Chi è protetto dalla storia si scalda ma non grippa
 	var tetto: float = 0.6 if minimo > 0.0 else 1.0
@@ -397,13 +420,19 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 func _brucia(a: Aereo, dt: float, eventi: Eventi, caso: Caso) -> void:
 	# in picchiata veloce la fiamma si soffoca; l'estintore aiuta
 	var soffoca: float = 0.0
+	var cresce: float = FUOCO_CRESCE
+	if pilota_tenace and a.modello is VoloArcade:
+		# chi gioca deve avere il tempo di accorgersene e qualcosa da fare: i 145 m/s nel volo arcade non si raggiungono (22/12)
+		cresce *= minf(1.0, 0.2 + 0.9 * sconto)
+		if a.vel.y < PICCHIA_E_SPEGNE:
+			soffoca = cresce + FUOCO_SI_SPEGNE
 	if a.tas > 145.0 and a.vel.y < -35.0 and fuoco < 0.75:
 		soffoca = 0.16
 	if sagoma.estintore and fuoco < 0.5:
 		soffoca += 0.09
 	if sagoma.autosigillanti and fuoco < 0.35:
 		soffoca += 0.07
-	fuoco = minf(1.0, fuoco + (0.055 - soffoca) * dt)
+	fuoco = minf(1.0, fuoco + (cresce - soffoca) * dt)
 	if fuoco <= 0.0:
 		fuoco = 0.0
 		_tempo_critico = 0.0

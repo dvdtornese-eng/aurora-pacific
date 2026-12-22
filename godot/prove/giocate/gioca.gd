@@ -103,6 +103,11 @@ func _process(delta: float) -> void:
 	if not _opzioni.has("fermo") and not b.finita:
 		_mano.muovi(delta)
 	_annota(b, delta)
+	if _opzioni.has("brucia") and _t() >= _opzioni["brucia"].to_float():      # per provare: a quel secondo si accende un serbatoio
+		_opzioni.erase("brucia")
+		var dn: Danni = b.giocatore.danni as Danni
+		dn.colpi_presi += 1
+		dn._accendi(b.giocatore, dn.sagoma.trova(Sagome.Parte.SERBATOIO, 1), 0.3, b._ev)
 	if _t() >= _stato_a:
 		_stato_a += 5.0
 		var io: Aereo = b.giocatore
