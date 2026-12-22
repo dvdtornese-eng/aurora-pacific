@@ -411,6 +411,49 @@ func prova_quando_si_segna() -> void:
 	uguale(quanti.call({ "cosa": "linea", "nascosto": true })[1], 0, "riconosciuto: il segno passa sull'aereo")
 
 
+## chi si scorta è segnato finché nessuno gli sta addosso, poi il segno passa a chi lo attacca (op1-g1: i bombardieri e i P-40)
+func prova_scorta_si_segna_chi_attacca() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op1-g1"
+	var d: Dictionary = Campagna.missione(&"op1-g1")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["scorta"] = 0
+	var nostri: Array = b.mezzi_di(&"nell").map(func(m: Mezzo) -> int: return m.id)
+	var cattivo: Aereo = null
+	for a: Aereo in b.aerei:
+		if a.squadra != b.giocatore.squadra:
+			cattivo = a if cattivo == null else cattivo
+			a.vivo = a == cattivo
+	if cattivo == null:                                     # i P-40 devono ancora entrare: ne basta uno finto
+		cattivo = Aereo.new()
+		cattivo.id = 9001
+		cattivo.squadra = Mezzo.USA if b.giocatore.squadra == Mezzo.GIAPPONE else Mezzo.GIAPPONE
+		b.aerei.append(cattivo)
+	var preda: Aereo = b.mezzi_di(&"nell")[0] as Aereo
+	cattivo.vivo = true
+	cattivo.visto_come = &""
+	cattivo.intento.bersaglio = -1
+	cattivo.pos = preda.pos + Vector3(0, 0, 9000)
+	uguale(Array(o.segnati(b, d, false)), nostri, "nessuno li attacca: il segno è su chi si scorta")
+	cattivo.pos = preda.pos + Vector3(0, 0, 2000)
+	cattivo.intento.bersaglio = preda.id
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [cattivo.id], "uno gli sta addosso: il segno passa a lui")
+	cattivo.intento.bersaglio = -1
+	cattivo.pos = preda.pos + Vector3(0, 0, 4000)
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [cattivo.id], "si è appena girato: il segno non salta")
+	b.passo_n += 60 * 4
+	uguale(Array(o.segnati(b, d, false)), nostri, "se n'è andato: si torna sui nostri")
+	cattivo.intento.bersaglio = preda.id
+	cattivo.pos = preda.pos + Vector3(0, 0, 1000)
+	b.giocatore.ruolo = &"bombardiere"
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), nostri, "chi non è un caccia resta in formazione")
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
