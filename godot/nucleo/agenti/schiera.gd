@@ -123,6 +123,7 @@ func _nasce(b: Battaglia, id: StringName) -> void:
 	_nascite[id] += 1
 	x.nome = StringName("%s#%d" % [id, _nascite[id]])
 	x.cosa = cosa
+	x.agente = true
 	x.squadra_agenti = id
 	x.squadra = Mezzo.USA if v["parte"] == "usa" else Mezzo.GIAPPONE
 	x.tipo = TipiAgenti.di(v)
@@ -147,6 +148,7 @@ func _nasce(b: Battaglia, id: StringName) -> void:
 	if arma != "":
 		var g: Batteria = Batteria.new()
 		g.id = x.id
+		g.agente = true
 		g.nome = x.nome
 		g.squadra = x.squadra
 		g.tipo = StringName(arma)

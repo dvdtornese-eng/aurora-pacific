@@ -31,6 +31,12 @@ La missione non lo guida passo per passo: gli dà un compito e un punto di contr
 | `da` | no | da dove arriva (e da dove rinasce) |
 | `rinasce_s` | no | dopo quanti secondi chi muore torna da `da`. Senza, muore e basta: è così che una battaglia va avanti all'infinito |
 
+**Già fatti** (22/12): `carro`, `jeep`, `contraerea`, `caccia`, `bombardiere` (solo `pattuglia`; per gli aerei `tipo` è obbligatorio e
+`punto` è un nome in `punti`, la sua quota è quella della pattuglia). **Ancora no**: `nave` rinata, `sbarco`, `colonna`.
+Altri campi: `sparsi_m` (quanto largo nascono), `efficacia` (contraerea, 0–1), `ingaggia_m`, `esperienza`, `quota_m`. Contraerea con
+`"tipo": "flak_76"` = cannone a scoppi invece della mitragliera. A terra un nuovo mezzo aspetta di non essere visto entro 1,2 km,
+in aria entro 3 km.
+
 ## Comandarli durante la partita (innesco della missione)
 `{"tipo": "agenti", "chi": "loro_carri", "compito": "attacca", "punto": "ponte"}` cambia compito e punto; con `"quanti": n` cambia
 quanti devono essere (chi è di troppo non rinasce).

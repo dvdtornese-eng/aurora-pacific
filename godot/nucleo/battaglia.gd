@@ -322,6 +322,8 @@ func congeda(x: Veicolo) -> void:
 
 func arruola_in_volo(d: Dictionary) -> void:
 	_metti_gruppo(d)
+	for a: Aereo in (gruppi[StringName(d["id"])] as GruppoMissione).membri:
+		a.agente = true
 	rinnovi += 1
 
 
