@@ -171,6 +171,8 @@ func _striscia(q: Dictionary, sposta: Vector3) -> Array[Image]:
 					eventi.erase(e)
 					_fai(e, centro)
 			_effetti.fotogramma(dt)
+		if q.has("stacco") and istante >= float(q["stacco"]["t"]):         # la ripresa cambia di colpo, come quando il gioco mostra un abbattimento
+			q.merge(q["stacco"], true)
 		if q.get("camera_segue", false):
 			_guarda(q)
 		for i: int in int(_opzioni.get("attesa", "3")):

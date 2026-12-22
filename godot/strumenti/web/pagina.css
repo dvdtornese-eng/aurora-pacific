@@ -15,6 +15,19 @@ canvas { display: block; outline: none; touch-action: none; }
 #riprova { font: inherit; color: #0a1216; background: #d9a441; border: 0; border-radius: 10px; padding: 14px 26px; min-height: 48px; }
 #attesa.guasto #pista { display: none; }
 #attesa.guasto #nota { color: #ffd9a0; }
+/* col video il resto si fa da parte: in basso una barra sottile con ciò che manca, il titolo lo porta il video */
+#presentazione { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0a1216 center / cover no-repeat; pointer-events: none; }
+#musica, #audio { display: none; }
+#attesa.video { justify-content: flex-end; gap: 6px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+#attesa.video > img, #attesa.video h1 { display: none; }
+#attesa.video::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(#0a121600, #0a1216e6); }
+#attesa.video > :not(#presentazione) { position: relative; z-index: 1; }
+#attesa.video #pista { width: min(560px, 86vw); height: 4px; background: #ffffff40; }
+#attesa.video #nota { min-height: 0; font-size: 13px; color: #f1ead9; text-shadow: 0 1px 3px #000; max-width: 90vw; }
+#attesa.video #musica { display: block; font-size: 10px; font-weight: 500; color: #f1ead9b3; text-shadow: 0 1px 2px #000; }
+#attesa.video #audio:not([hidden]) { display: block; position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+	font: inherit; font-size: 13px; color: #f1ead9; background: #0a121699; border: 1px solid #f1ead959; border-radius: 22px; min-height: 44px; padding: 0 16px; }
+#attesa.via { opacity: 0; transition: opacity .45s; pointer-events: none; }
 /* sul telefono di lato l'altezza è poca: l'icona si stringe */
 @media (max-height: 420px) { #attesa img { width: 68px; height: 68px; border-radius: 15px; } #attesa { gap: 8px; } }
 /* serve solo a leggere i margini della tacca e della barra Home (vedi margini() in pagina.js) */

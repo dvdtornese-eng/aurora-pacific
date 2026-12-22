@@ -234,7 +234,7 @@ def cerca(g, occhi):
 
 def applica(cartella, r):
     """monta il cruscotto e schiarisce la cabina come dice la ricetta r. Lo chiamano anche prepara_aereo.py e monta_pezzi.py a fine cottura"""
-    cartella = Path(cartella).resolve(); nome = cartella.name; file = cartella / f'{nome}.glb'
+    cartella = Path(cartella).resolve(); nome = r.get('id', cartella.name); file = cartella / f'{nome}.glb'
     scheda = json.loads((cartella / 'scheda.json').read_text(encoding='utf-8'))
     g = Glb(file)
     if any(m['name'] == NOME for m in g.j['materials']):

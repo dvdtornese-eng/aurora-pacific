@@ -22,6 +22,7 @@ static func elenco(missione: Dictionary, profilo: ProfiloGrafico) -> PackedStrin
 	var t: PackedStringArray = [Principale.SCENE[&"volo"]]
 	for nome: StringName in ScenaVolo.PEZZI_MONDO + ScenaVolo.PEZZI_ALTRI:
 		t.append("res://%s/%s.tscn" % [nome, nome])
+	t.append(Paracadutista.CALOTTA)                             # si apre a metà battaglia: non deve arrivare dal disco lì
 	t.append_array(modelli(missione, profilo))
 	return t
 
