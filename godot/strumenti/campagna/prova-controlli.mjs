@@ -201,6 +201,13 @@ const GUASTI = { 'op1-m1': {
   'nessuno parla mentre si mitraglia': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'a_meta'); },
   'bombe che nella scheda non ci sono': m => { m.giocatore.carico = 'bomba_250'; },
   'camera dentro lo Zero': (m, t, f) => { f.inquadrature[2].da = [2, 1, 3]; },
+}, 'op5-m3': {
+  'bombe che rimbalzano in una missione del formato 11': m => { m.formato = 11; for (const n of m.navi) delete n.esplode; },
+  'una nave che esplode in una missione del formato 11': m => { m.formato = 11; for (const g of [m.giocatore, ...m.gruppi]) if (g.carico === 'bombe_500_rit_x4') g.carico = 'bombe_500_x4'; },
+  'una nave che esplode ma non affonda mai': m => { delete m.navi.find(n => n.esplode).resiste; },
+  'il giocatore con le bombe che non rimbalzano': m => { m.giocatore.carico = 'bombe_500_x4'; },
+  'mercantili che le bombe non affondano': m => { for (const n of m.navi) if (n.resiste) n.resiste = 12; },
+  'nessuna seconda strada per chi ha finito le bombe': m => { m.inneschi = m.inneschi.filter(i => i.id !== 'solo_armi'); },
 }, 'op3-m1': {
   'gruppo che non esiste': m => { innesco(m, 'giu').se.di[0].b = 'betty'; },
   'campo scritto male': m => { innesco(m, 'mira').se.secondo = 3; },

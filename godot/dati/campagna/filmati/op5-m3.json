@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Mattina limpida, sole alto da est, mare aperto. Numeri di ripresa da rifinire guardandola.",
+ "id": "op5-m3",
+ "comandi_fermi": true,
+ "vero": "I B-25 del 90th bassi sul mare verso il convoglio, dopo i Beaufighter e sotto i bombardieri pesanti, la mattina del 3 marzo 1943.",
+ "inventato": "Chi vola accanto a chi, quante navi si vedono insieme, e le parole.",
+ "inquadrature": [
+  {"dura": 3.4, "camera": "legata", "chi": "giocatore", "assetto": "rotta", "da": [22, 7, 46], "a": [15, 5, 36], "guarda": [0, -1, -80], "fov": [50, 54], "mano": 0.25, "in_piedi": {"da": [13, 9, 58], "a": [9, 7, 47], "guarda": [0, -3, -80], "fov": [60, 64]}, "nota": "Dietro ai tre B-25 in linea, bassi: il mare corre sotto, sull'orizzonte le navi e due fumi. Suono: sei motori, vicini."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-9, 1.2, -17], "a": [-7.6, 1.0, -14], "guarda": [0, 0.2, -2], "fov": [48, 44], "mano": 0.25, "in_piedi": {"da": [-8.5, 2.2, -24], "a": [-7.2, 1.8, -20], "guarda": [0, 0.2, 0], "fov": [60, 56]}, "nota": "Il capo da davanti: le mitragliatrici nel muso e ai lati, l'acqua dietro. Suono: motori, poi solo il vento."},
+  {"dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-150, 16, 60], "a": [-138, 13, 40], "guarda": [0, 8, -6], "fov": [46, 42], "vicino": 0.5, "mano": 0.2, "in_piedi": {"da": [-205, 26, 110], "a": [-190, 21, 88], "guarda": [0, 8, 0], "fov": [60, 56]}, "nota": "Il mercantile di testa dalla parte del sole, basso sull'acqua; dietro, una nave che fuma. Suono: sirena di bordo, lontana."},
+  {"dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [7.4, 1.9, -12.5], "a": [6.4, 1.7, -11], "guarda": [0, 0.8, -3], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [6, 2.8, -17], "a": [5.3, 2.5, -15], "guarda": [0, 0.6, -2], "fov": [58, 54]}, "nota": "Il giocatore di tre quarti, le eliche che quasi toccano la sua ombra sul mare. Suono: una manetta che sale."},
+  {"dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-8, 4.6, 27], "guarda": [0, -0.5, -40], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [-5.5, 6, 34], "guarda": [0, -1.5, -40], "fov": [58, 60]}, "nota": "Dietro al giocatore: le navi davanti, più grandi di un attimo prima. La camera si ferma dove comincia il gioco. Suono: il vento che cresce."}
+ ]
+}

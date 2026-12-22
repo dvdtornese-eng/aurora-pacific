@@ -46,6 +46,11 @@ class Maglia:
         usati, nuovi = np.unique(t, return_inverse=True)
         return Maglia(self.v[usati].copy(), nuovi.reshape(-1, 3), None if self.uv is None else self.uv[quali].copy())
 
+    def piu(self, altra):
+        """le due maglie in una (con le UV di tutte e due, se ci sono)"""
+        uv = None if self.uv is None or altra.uv is None else np.concatenate([self.uv, altra.uv])
+        return Maglia(np.concatenate([self.v, altra.v]), np.concatenate([self.t, altra.t + len(self.v)]), uv)
+
     def centri(self):
         return self.v[self.t].mean(1)
 

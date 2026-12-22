@@ -1,0 +1,422 @@
+{
+ "id": "mogami",
+ "categoria": "nave",
+ "nome": "Incrociatore pesante Mogami",
+ "versione": 1,
+ "dal": "1940-04-01",
+ "al": "1944-10-25",
+ "licenza": "cc0",
+ "uso": "Incrociatore pesante giapponese: con la gemella Mikuma è il bersaglio della picchiata del 6 giugno 1942 (op3-s2). Va bene, da lontano, per gli altri incrociatori pesanti giapponesi.",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.6725,
+  "quote": {
+   "chiglia": -0.2562,
+   "galleggiamento": -0.22,
+   "ponte": -0.161,
+   "sopra": 0.56
+  }
+ },
+ "misure": {
+  "lunghezza": 200.6,
+  "pescaggio": 5.9,
+  "quota_ponte": 6.3
+ },
+ "torri": [
+  {
+   "x": [
+    -3.6,
+    3.6
+   ],
+   "y": [
+    56.5,
+    74.5
+   ],
+   "z": [
+    6.9,
+    10.3
+   ],
+   "perno": [
+    0,
+    61.5
+   ],
+   "guarda": "prua",
+   "copia": {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      36.9,
+      65.4
+     ],
+     "z": [
+      6.76,
+      9.8
+     ]
+    },
+    "perno": [
+     0,
+     44.7,
+     6.76
+    ],
+    "scala": [
+     0.85,
+     0.58,
+     0.95
+    ]
+   }
+  },
+  {
+   "x": [
+    -3.6,
+    3.6
+   ],
+   "y": [
+    39.7,
+    57.7
+   ],
+   "z": [
+    6.76,
+    10.16
+   ],
+   "perno": [
+    0,
+    44.7
+   ],
+   "guarda": "prua",
+   "copia": {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      36.9,
+      65.4
+     ],
+     "z": [
+      6.76,
+      9.8
+     ]
+    },
+    "perno": [
+     0,
+     44.7,
+     6.76
+    ],
+    "scala": [
+     0.85,
+     0.58,
+     0.95
+    ]
+   }
+  },
+  {
+   "x": [
+    -3.6,
+    3.6
+   ],
+   "y": [
+    24.1,
+    42.1
+   ],
+   "z": [
+    8.77,
+    12.17
+   ],
+   "perno": [
+    0,
+    29.1
+   ],
+   "guarda": "prua",
+   "copia": {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      21.0,
+      49.0
+     ],
+     "z": [
+      8.77,
+      12.35
+     ]
+    },
+    "perno": [
+     0,
+     29.1,
+     8.77
+    ],
+    "scala": [
+     0.85,
+     0.58,
+     0.95
+    ]
+   }
+  },
+  {
+   "x": [
+    -3.6,
+    3.6
+   ],
+   "y": [
+    -56.2,
+    -38.2
+   ],
+   "z": [
+    8.13,
+    11.530000000000001
+   ],
+   "perno": [
+    0,
+    -43.2
+   ],
+   "guarda": "poppa",
+   "copia": {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -63.6,
+      -36.0
+     ],
+     "z": [
+      8.13,
+      11.5
+     ]
+    },
+    "perno": [
+     0,
+     -43.2,
+     8.13
+    ],
+    "scala": [
+     0.85,
+     0.58,
+     0.95
+    ]
+   }
+  },
+  {
+   "x": [
+    -3.6,
+    3.6
+   ],
+   "y": [
+    -72.2,
+    -54.2
+   ],
+   "z": [
+    5.48,
+    8.88
+   ],
+   "perno": [
+    0,
+    -59.2
+   ],
+   "guarda": "poppa",
+   "copia": {
+    "da": {
+     "x": [
+      -4.6,
+      4.6
+     ],
+     "y": [
+      -80.1,
+      -51.8
+     ],
+     "z": [
+      5.48,
+      8.6
+     ]
+    },
+    "perno": [
+     0,
+     -59.2,
+     5.48
+    ],
+    "scala": [
+     0.85,
+     0.58,
+     0.95
+    ]
+   }
+  }
+ ],
+ "livrea": {
+  "nome": "Grigio di Kure, giugno 1942",
+  "sotto_acqua": "#5C2620",
+  "fasce": [
+   {
+    "da": -0.4,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.4,
+    "colore": "#565C61"
+   }
+  ],
+  "coperta": {
+   "dove": "in_su",
+   "sopra": 3.6,
+   "sotto": 8.6,
+   "colore": "#5C4438"
+  }
+ },
+ "punti": {
+  "occhi": [
+   [
+    0,
+    7,
+    20
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0,
+    -9,
+    17
+   ]
+  ],
+  "albero": [
+   [
+    0,
+    -26,
+    30
+   ]
+  ],
+  "bocche": [
+   [
+    -7.6,
+    -2,
+    8
+   ],
+   [
+    7.6,
+    -2,
+    8
+   ],
+   [
+    -7.6,
+    -16,
+    8
+   ],
+   [
+    7.6,
+    -16,
+    8
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 46000,
+  "torre": 1600,
+  "lontano": 5800
+ },
+ "lontano_da": 1500,
+ "lontano_togli_sotto": 6.0,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Grey Dreadnought at Sea», dalla Community di Meshy (https://www.meshy.ai/posts/019e906a-0ee3-7616-a4bc-b00a4dbe812b, CC0 per le condizioni di Meshy; stesso titolo e stesso numero di triangoli), scaricato da Davide il 4/6/2026; originale di 315 mila triangoli, 43 MB, fuori dal repository",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py e caccia.py): misure della Mogami, sovrastrutture abbassate, cinque torri mobili ricavate dalle quattro dell'originale e rimpicciolite, riduzione. Sotto ogni torre il taglio resta chiuso da un piano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Ghostface (Community di Meshy)",
+   "licenza": "cc0"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Haruna, una corazzata. Plancia, albero e pezzi laterali sono i suoi, rimpiccioliti.",
+  "Il fumaiolo vero era uno solo, ma largo e inclinato all'indietro.",
+  "Mancano le catapulte, gli idrovolanti a poppavia dell'albero e i tubi lanciasiluri.",
+  "Posizione delle torri lungo la nave [DA VERIFICARE]; sulla vera le canne della seconda stavano alzate perché non c'era posto."
+ ],
+ "fonti": {
+  "misure": "https://www.navypedia.org/ships/japan/jap_cr_mogami.htm (200,6 m, larga 19-20,2, pescaggio 5,5-5,9, cinque torri doppie da 203 dal 1939-40) e http://midway1942.ru/ships/ijn_ca_mogami.shtml (201,6 x 20,6 m)",
+  "livrea": "grigio d'arsenale e linoleum bruno sui ponti [DA VERIFICARE]"
+ },
+ "taglio": "EXACT",
+ "sposta": [
+  {
+   "da": {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     21.0,
+     49.0
+    ],
+    "z": [
+     8.77,
+     12.35
+    ]
+   }
+  },
+  {
+   "da": {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     36.9,
+     65.4
+    ],
+    "z": [
+     6.76,
+     9.8
+    ]
+   }
+  },
+  {
+   "da": {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     -63.6,
+     -36.0
+    ],
+    "z": [
+     8.13,
+     11.5
+    ]
+   }
+  },
+  {
+   "da": {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     -80.1,
+     -51.8
+    ],
+    "z": [
+     5.48,
+     8.6
+    ]
+   }
+  }
+ ]
+}

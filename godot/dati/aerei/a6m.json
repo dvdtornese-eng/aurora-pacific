@@ -28,7 +28,7 @@
  "armamento": {
   "gruppi": [
    {"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.16, 0.6, -1.3], [0.16, 0.6, -1.3]]},
-   {"arma": "tipo99_1", "comando": "cannone", "colpi": 120, "bocche": [[-2.1, -0.21, -0.8], [2.1, -0.21, -0.8]]}
+   {"arma": "tipo99_1", "comando": "cannone", "colpi": 120, "bocche": [[-2.0, -0.05, -1.33], [2.0, -0.05, -1.33]]}
   ]
  },
  "sagoma": {

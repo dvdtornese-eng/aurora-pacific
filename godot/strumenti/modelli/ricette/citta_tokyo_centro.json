@@ -1,0 +1,373 @@
+{
+ "id": "tokyo_centro",
+ "nome": "Tokyo, 1942: gli uffici di Marunouchi, mattoni e pietra",
+ "uso": "Centro di Tokyo (op2-m1): pochi isolati di palazzi alti attorno al palazzo imperiale, un materiale solo",
+ "riquadro": 512,
+ "edifici": [
+  {
+   "id": "palazzo_mattoni",
+   "nome": "Palazzo di mattoni di quattro piani",
+   "originale": "fabbrica.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "togli": [
+     {
+      "x": [
+       -9,
+       -0.7019
+      ]
+     },
+     {
+      "x": [
+       -0.2597,
+       9
+      ]
+     },
+     {
+      "y": [
+       -0.3669,
+       9
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        -0.7054,
+        -0.2597
+       ]
+      },
+      "specchio": [
+       "x",
+       -0.2597
+      ]
+     },
+     {
+      "scatola": {
+       "y": [
+        -0.7455,
+        -0.3669
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.3669
+      ]
+     }
+    ],
+    "ripeti": [
+     {
+      "asse": "z",
+      "da": -0.7772,
+      "a": -0.6665,
+      "volte": 2
+     }
+    ],
+    "tappa": "ogni"
+   },
+   "scala": 28,
+   "passo": 0.4,
+   "briciole": 6,
+   "triangoli": 300,
+   "lontana": {
+    "nome": "palazzo_mattoni_lontano",
+    "passo": 1.0,
+    "triangoli": 60
+   }
+  },
+  {
+   "id": "palazzo_lungo",
+   "nome": "Palazzo di mattoni lungo, tre piani",
+   "originale": "fabbrica.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "togli": [
+     {
+      "x": [
+       -9,
+       -0.7019
+      ]
+     },
+     {
+      "x": [
+       -0.2597,
+       9
+      ]
+     },
+     {
+      "y": [
+       -0.3669,
+       9
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        -0.7054,
+        -0.2597
+       ]
+      },
+      "specchio": [
+       "x",
+       -0.2597
+      ]
+     },
+     {
+      "scatola": {
+       "y": [
+        -0.7455,
+        -0.3669
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.3669
+      ]
+     }
+    ],
+    "ripeti": [
+     {
+      "asse": "x",
+      "da": -0.4751,
+      "a": -0.3581,
+      "volte": 5
+     },
+     {
+      "asse": "z",
+      "da": -0.7772,
+      "a": -0.6665,
+      "volte": 1
+     }
+    ],
+    "tappa": "ogni"
+   },
+   "scala": 28,
+   "passo": 0.45,
+   "briciole": 6,
+   "triangoli": 300,
+   "lontana": {
+    "nome": "palazzo_lungo_lontano",
+    "passo": 1.1,
+    "triangoli": 60
+   }
+  },
+  {
+   "id": "palazzo_pietra",
+   "nome": "Uffici di pietra chiara, cinque piani, tetto piano",
+   "originale": "fabbrica.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "togli": [
+     {
+      "x": [
+       -9,
+       -0.7019
+      ]
+     },
+     {
+      "x": [
+       -0.2597,
+       9
+      ]
+     },
+     {
+      "y": [
+       -0.3669,
+       9
+      ]
+     },
+     {
+      "z": [
+       -0.6058,
+       9
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        -0.7054,
+        -0.2597
+       ]
+      },
+      "specchio": [
+       "x",
+       -0.2597
+      ]
+     },
+     {
+      "scatola": {
+       "y": [
+        -0.7455,
+        -0.3669
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.3669
+      ]
+     }
+    ],
+    "ripeti": [
+     {
+      "asse": "x",
+      "da": -0.4751,
+      "a": -0.3581,
+      "volte": 1
+     },
+     {
+      "asse": "z",
+      "da": -0.7772,
+      "a": -0.6665,
+      "volte": 3
+     }
+    ],
+    "tappa": "ogni"
+   },
+   "scala": 28,
+   "passo": 0.4,
+   "briciole": 6,
+   "triangoli": 240,
+   "lontana": {
+    "nome": "palazzo_pietra_lontano",
+    "passo": 1.0,
+    "triangoli": 40
+   },
+   "tinte": {
+    "muri": {
+     "colore": "#A79C88",
+     "forza": 0.9
+    },
+    "tetto": {
+     "colore": "#55524C",
+     "forza": 0.9
+    }
+   }
+  },
+  {
+   "id": "palazzo_alto",
+   "nome": "Uffici di otto piani, tetto piano (il limite di Tokyo era 31 metri)",
+   "originale": "fabbrica.glb",
+   "origine": {
+    "avanti": "-y",
+    "destra": "-x",
+    "alto": "z",
+    "togli": [
+     {
+      "x": [
+       -9,
+       -0.7019
+      ]
+     },
+     {
+      "x": [
+       -0.2597,
+       9
+      ]
+     },
+     {
+      "y": [
+       -0.3669,
+       9
+      ]
+     },
+     {
+      "z": [
+       -0.6058,
+       9
+      ]
+     }
+    ],
+    "copia": [
+     {
+      "scatola": {
+       "x": [
+        -0.7054,
+        -0.2597
+       ]
+      },
+      "specchio": [
+       "x",
+       -0.2597
+      ]
+     },
+     {
+      "scatola": {
+       "y": [
+        -0.7455,
+        -0.3669
+       ]
+      },
+      "specchio": [
+       "y",
+       -0.3669
+      ]
+     }
+    ],
+    "ripeti": [
+     {
+      "asse": "x",
+      "da": -0.4751,
+      "a": -0.3581,
+      "volte": 3
+     },
+     {
+      "asse": "z",
+      "da": -0.7772,
+      "a": -0.6665,
+      "volte": 6
+     }
+    ],
+    "tappa": "ogni"
+   },
+   "scala": 28,
+   "passo": 0.5,
+   "briciole": 6,
+   "triangoli": 240,
+   "lontana": {
+    "nome": "palazzo_alto_lontano",
+    "passo": 1.2,
+    "triangoli": 40
+   },
+   "tinte": {
+    "muri": {
+     "colore": "#8C8A84",
+     "forza": 0.92
+    },
+    "tetto": {
+     "colore": "#55524C",
+     "forza": 0.9
+    }
+   }
+  }
+ ],
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://www.meshy.ai/it/posts/industrial-brick-factory-building-01a1f0b7-0575-709b-89c5-acd6efadedf8 «Industrial Brick Factory Building», 1.478.156 triangoli",
+   "autore": "SonicBadger796 [DA VERIFICARE], con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/citta.py): l'ala di dietro della fabbrica, specchiata e allungata ripetendo i suoi piani e le sue finestre; due palazzi col tetto piano; riduzione a meno di 300 triangoli, colori cotti in una texture sola."
+  },
+  {
+   "file": "*.webp",
+   "origine": "colori dello stesso originale, con le ombre degli angoli; due palazzi ridipinti di pietra",
+   "autore": "SonicBadger796 [DA VERIFICARE], con Meshy",
+   "licenza": "cc0",
+   "modifiche": "cotta in Blender"
+  }
+ ],
+ "da_rifare": [
+  "Non sono palazzi veri: sono edifici verosimili per gli uffici di mattoni e di pietra di Marunouchi."
+ ]
+}

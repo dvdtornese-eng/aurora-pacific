@@ -171,10 +171,38 @@ func aspetta(b: Battaglia) -> Dictionary:
 	return r
 
 
+## i gruppi che, ridotti a troppo pochi, fanno perdere la missione: direttamente, o attraverso l'obiettivo o l'innesco che la sconfitta nomina
+func preziosi() -> Array[StringName]:
+	var r: Array[StringName] = []
+	var da_vedere: Array = [((dati["esito"] as Dictionary)["sconfitta"] as Dictionary)["se"]]
+	var visti: Array[String] = []
+	while not da_vedere.is_empty():
+		var c: Dictionary = da_vedere.pop_back()
+		var nome: String = str(c.get("tipo", "")) + str(c.get("id", c.get("innesco", "")))
+		match c.get("tipo", ""):
+			"una", "tutte":
+				da_vedere.append_array(c["di"])
+			"obiettivo", "dopo":
+				if nome in visti:
+					continue
+				visti.append(nome)
+				for o: Dictionary in dati.get("obiettivi", []):
+					if c["tipo"] == "obiettivo" and o["id"] == c["id"]:
+						da_vedere.append(o["fallisce"])
+				for i: Dictionary in dati.get("inneschi", []):
+					if c["tipo"] == "dopo" and i["id"] == c["innesco"]:
+						da_vedere.append(i["se"])
+			"vivi":
+				if c.has("al_massimo"):
+					for g: Variant in _nomi(c["gruppo"]):
+						r.append(StringName(g))
+	return r
+
+
 ## tiene nota di ciò che le condizioni «evento» possono contare
 func ascolta(e: Evento, b: Battaglia) -> void:
 	if e.tipo in [Evento.Tipo.SGANCIO, Evento.Tipo.SCOPPIO_BOMBA, Evento.Tipo.SILURO_A_SEGNO, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.NAVE_AFFONDA, \
-			Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
+			Evento.Tipo.RIMBALZO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.ABBATTUTO, Evento.Tipo.COLLISIONE, Evento.Tipo.DECOLLO, Evento.Tipo.TOCCO, Evento.Tipo.AGGANCIO]:
 		successi.append(_successo(e, b))
 	elif e.tipo == Evento.Tipo.COLPO_AEREO and not _pallottole.is_empty():
 		# in una mischia sono centinaia: si tiene solo quello che una condizione della missione sta ancora aspettando
