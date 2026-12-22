@@ -7,6 +7,7 @@
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
+//        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, e due foto dopo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
 // «aperto» è il browser di tutti i giorni, senza safaridriver: su un Mac vero misura quanto corre davvero (browser-aperto.mjs).
@@ -394,7 +395,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.registra ? '?prepara=tutto' : ''}`);
+    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -404,6 +405,11 @@ async function tappa(motore, server, quale, nome, dove) {
     await pausa(Number(op.secondi || 40) * 1000);
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
     await foto(quale);
+    if (quale === 'volo' && op.premi) {      // un tasto dello schermo: «--premi 0.72x0.62», in parti della pagina
+      const [px, py] = op.premi.split('x').map(Number), [lx, ly] = await pagina.valuta(() => [innerWidth, innerHeight]);
+      await pagina.tocca(px * lx, py * ly);
+      for (const n of [1, 2]) { await pausa(1500); await foto(`tocco-${n}`); }
+    }
     if (quale === 'volo') {
       const v = await provaVideo(pagina);
       console.log(`       ${nome}: ${v.testo}`);

@@ -5,6 +5,7 @@ extends Node
 ##   gioca {missione, difficolta}   vola   riprova   riprendi (dall'ultimo punto di ripresa, se Sessione.ripresa c'è)   menu   vai {scena}   esci
 ## e ricevono, se ce l'hanno,  imposta_missione(dati: Dictionary)  e, dopo il volo,  imposta_esito(p: Partita).
 ## Da riga di comando, dopo `--`:  --scena=volo  --missione=op3-m1  --seme=7  --profilo=mobile   (servono a prove, foto e misure)
+## Nei voli liberi anche  --aereo=f6f  --carico=pieno
 
 signal scena_cambiata(nome: StringName)
 
@@ -53,7 +54,7 @@ func _ready() -> void:
 		Impostazioni.scrivi("grafica/profilo", opzioni["profilo"])
 	seme = opzioni.get("seme", "0").to_int()
 	if opzioni.has("missione"):
-		scegli(StringName(opzioni["missione"]))
+		scegli(StringName(opzioni["missione"]), {"aereo": opzioni.get("aereo", ""), "carico": opzioni.get("carico", "pulito")})
 	var prima: StringName = StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo"))
 	# all'avvio del gioco vero la schermata d'attesa sta sopra tutto finché risorse e shader non sono pronti.
 	# Prove (senza schermo), foto e misure che chiedono una scena o una missione vanno dritte.
