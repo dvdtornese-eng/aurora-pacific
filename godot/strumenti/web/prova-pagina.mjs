@@ -39,6 +39,7 @@ class Engine {
 		window.__argomenti = c.args;
 		window.__arrivati = { 'index.wasm': this.m, [this.via]: this.g };
 		new AudioContext();
+		this.c.onPrint('SCENA menu');
 	}
 	copiaVera(path, buffer) { FS.writeFile(path,new Uint8Array(buffer)); }
 }`);
@@ -94,6 +95,9 @@ try {
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
   prova('densità limitata a 2 su uno schermo da 3', await p.evaluate(() => window.devicePixelRatio) === 2);
   const m = await p.evaluate(() => window.auroraPagina.margini());
+  // 0x8E4F PROVOKING_VERTEX, 0x8E4D il primo; -1 = questo browser non ha l'estensione
+  const primo = await p.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'); return !g ? 'niente webgl2' : (g.getExtension('WEBGL_provoking_vertex') ? g.getParameter(0x8E4F) : -1); });
+  prova('gli shader «flat» leggono il primo vertice, come le schede Apple', primo === 0x8E4D || primo === -1 || primo === 'niente webgl2', String(primo));
   prova('margini della tacca leggibili', ['sinistra', 'alto', 'destra', 'basso'].every((k) => typeof m[k] === 'number'), JSON.stringify(m));
   prova('regole di sicurezza rispettate', !diario.some((d) => /Content Security Policy|Refused/i.test(d)), diario.filter((d) => /Content Security|Refused/i.test(d)).join(' | '));
 
@@ -135,7 +139,41 @@ try {
 
   // iPhone: la grafica tolta da iOS si spiega, con un tasto per ripartire
   await p.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
-  prova('grafica persa: avviso e tasto', await p.isVisible('#riprova') && (await p.textContent('#nota')).length > 10);
+  prova('grafica persa: avviso, a che punto si era e tasto', await p.isVisible('#riprova') && /\nmenu · \d+ s · \d+ MB · prova$/.test(await p.textContent('#nota')), await p.textContent('#nota'));
+
+  // iOS chiude la pagina di colpo: la volta dopo ci si ferma a dirlo. Uscire o passare ad altro non conta
+  // Safari rifiuta di accendere l'audio quando l'uscita non parte: Godot non guarda la risposta, non deve diventare un errore della pagina
+  prova('audio che non parte: nessun errore, si riprova al tocco', await p.evaluate(async () => {
+    const vero = Object.getPrototypeOf(AudioContext.prototype), prima = vero.resume, rifiuti = [];
+    let volte = 0;
+    addEventListener('unhandledrejection', (e) => { rifiuti.push(String(e.reason)); });
+    vero.resume = () => { volte++; return Promise.reject(new DOMException('The object is in an invalid state.', 'InvalidStateError')); };
+    new AudioContext().resume();
+    Object.defineProperty(vero, 'state', { get: () => 'suspended', configurable: true });
+    dispatchEvent(new Event('touchend'));
+    await new Promise((f) => setTimeout(f, 200));
+    vero.resume = prima;
+    return volte > 1 && !rifiuti.length;
+  }));
+
+  await p.goto('about:blank');
+  const segnalibro = 'aurora-pacific-3d-diario', attesa = { fase: 'volo', secondi: 74, mega: 285, versione: 'prova' };
+  for (const [che, segno, scritto] of [['chiusa di colpo', { ...attesa, dietro: false }, true], ['chiusa mentre stava dietro', { ...attesa, dietro: true }, false]]) {
+    const x = await contesto.newPage();
+    await x.addInitScript(([k, v]) => { if (!sessionStorage.messo) { sessionStorage.messo = 1; localStorage.setItem(k, v); } }, [segnalibro, JSON.stringify(segno)]);
+    await x.goto(URL_GIOCO);
+    if (scritto) {
+      await x.waitForSelector('#attesa.guasto', { timeout: 15000 }).catch(() => {});
+      const nota = await x.textContent('#nota');
+      prova(`pagina ${che}: la volta dopo si ferma a dirlo`, nota.endsWith('volo · 74 s · 285 MB · prova') && !(await x.evaluate(() => window.__arrivati)), nota);
+      await x.click('#riprova');
+    }
+    prova(`pagina ${che}: ${scritto ? 'e con un tocco riparte' : 'riparte senza dire niente'}`, await x.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+    prova('  intanto si segna dov’è', JSON.parse(await x.evaluate((k) => localStorage.getItem(k), segnalibro)).fase === 'menu');
+    await x.goto(URL_GIOCO.replace('gioco/', ''));
+    prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
+    await x.close();
+  }
   await contesto.close();
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
@@ -146,6 +184,8 @@ try {
   await t.goto(URL_GIOCO);
   await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
+  await t.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
+  prova('e l’avviso dice su che dispositivo', (await t.textContent('#nota')).endsWith('iPad 18.5 · prova'), await t.textContent('#nota'));
   await ipad.close();
 
   const altro = await nuovo();

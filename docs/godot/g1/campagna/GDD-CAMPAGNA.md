@@ -103,7 +103,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante scegliendo l'attimo in cui la prua della nave sale. |
+| m1 · Partenza prima del previsto | 18/4/1942 | Bombardamento + da portaerei | B-25 Mitchell | Decollare con un bimotore pesante nell'attimo in cui la prua della nave ricomincia a salire. |
 | m2 · La rada di Tulagi | 4/5/1942 | Attacco a navi + attacco a terra | SBD Dauntless | Tornare indietro bassi, dopo la bomba, a guardare che cosa è stato colpito davvero: da quello che si riferisce dipende dove vanno i siluranti. |
 | m3 · La Shoho | 7/5/1942 | Attacco a navi | SBD Dauntless | Alternare due mestieri: bomba sul ponte, poi difesa degli aerosiluranti amici con le armi di bordo. |
 | m4 · Difendete la Lady Lex (finale) | 8/5/1942 | Difesa della flotta + combattimento aereo | SBD Dauntless | Aspettare bassi, vicino alla nave, dove gli aerosiluranti devono scendere e rallentare: prima sono troppo veloci. |
@@ -131,7 +131,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · Picchiata sulla Enterprise | 24/8/1942 | Difesa della flotta | F4F Wildcat | Buttarsi in picchiata dietro ai bombardieri, dentro il fuoco delle proprie navi, sopra una portaerei che vira e sposta sempre il lato scoperto. |
 | m2 · Cactus, ora di pranzo | 26/8/1942 | Intercettazione + difesa di una base | F4F Wildcat | Guadagnare quota contro il tempo: chi arriva sopra i bombardieri colpisce per primo. |
-| m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che il proprio ponte è fuori uso: si apponta altrove, nella pioggia. |
+| m3 · Santa Cruz: colpire il ponte | 26/10/1942 | Da portaerei + attacco a navi | SBD Dauntless | Tornare e scoprire che la propria nave è ferma e brucia: si apponta su quella accanto, con il mitragliere che legge le palette ad alta voce. |
 | m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due uscite nella stessa missione: siluro, atterraggio vero a Henderson, mezzo carico di bombe a motore acceso, e di nuovo in volo. |
 | s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
@@ -156,7 +156,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Portare gli Zero che ti inseguono davanti alle mitragliatrici dei quadrimotori amici. |
-| m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i trenta metri in silenzio radio, seguendo solo bussola e orologio. |
+| m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
 | m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
 | s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Picchiare su una collina contesa senza sganciare oltre la linea dei fumogeni amici. |

@@ -41,6 +41,11 @@
 | Un aereo con meno armi del solito si dichiara con `versione` nella scheda dell'aereo (il B-25 di Doolittle), non elencando torrette mute nella missione | erano due modi per la stessa cosa, e il secondo non toglieva la canna dal modello | no |
 | Si pubblica sul web a giri piccoli e frequenti: una prova completa per giro, le correzioni ai giochi già online prima delle missioni nuove | chiesto da Davide il 22/12 alle 10:48 | no |
 | Classifica dei punti di carriera accesa e «amichevole» (scelta di Davide sulla scheda, 22/12 11:12) | i punti li manda il gioco: un baro può falsarli, quindi non dà premi | se serve una classifica vera, i conti li fa il server |
+| Radio scritta (sottotitoli) accesa dalla prima partita, anche per chi ha già giocato (scelta di Davide sulla scheda, 22/12 11:48) | in volo sono al massimo due righe, solo mentre la radio parla | si spegne dalle opzioni |
+| Senza BOOST né freno il motore tiene da solo la distanza da chi si ha davanti (volo arcade) | giocando col pollice: BOOST e FIRE li preme lo stesso dito, e un Wildcat a crociera non raggiungeva i bombardieri | col volo realistico la manetta resta di chi gioca |
+| Dopo il salto di `op4-m3` si segna la Hornet, poi la Enterprise quando la prima chiama | è la storia: si torna a casa e casa brucia | no |
+| Nel browser la pagina dà a Godot programmi vuoti al posto dei quattro per materiale che prepara e non usa mai (`strumenti/web/programmi.js`) | 104 su 186: due terzi di ciò che il telefono compila prima del menu | a ogni versione nuova di Godot si rileggono le due funzioni scritte in testa al file |
+| Nel browser i valori «flat» degli shader si leggono dal primo vertice | è come lavorano le schede Apple; su iOS 18 fino al 18.4 evita di perdere la grafica (WebKit 286297) | no |
 | Il G4M fa le veci di G3M e Ki-21 finché non arrivano | bimotori giapponesi della stessa epoca e mole, visti da qualche centinaio di metri | quando arrivano i modelli |
 
 ## Da chiedere a Davide
