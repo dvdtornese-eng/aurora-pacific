@@ -80,6 +80,19 @@ static func fine_missione(esito: Dictionary) -> Dictionary:
 	return rapporto
 
 
+## una partita di sopravvivenza, dopo fine_missione: {punti, onda, aereo, giorno, sfida}. I primati fatti: vedi RegoleCarriera.sopravvivenza
+static func fine_sopravvivenza(esito: Dictionary) -> Dictionary:
+	var c: Dictionary = conto().leggi_carriera()
+	var primati: Dictionary = RegoleCarriera.sopravvivenza(c, esito)
+	conto().scrivi_carriera(c)
+	return primati
+
+
+## {partite, record, onda}: quanto si è resistito finora
+static func sopravvivenza() -> Dictionary:
+	return conto().leggi_carriera()["sopravvivenza"]
+
+
 static func cambia_pilota(nome: String, nominativo: String) -> void:
 	var c: Dictionary = conto().leggi_carriera()
 	var nuovo: Dictionary = {"nome": Carriera.pulisci_testo(nome, Carriera.NOME_MAX),

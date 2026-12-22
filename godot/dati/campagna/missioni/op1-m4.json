@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1942-02-20", "fuso": 11, "lat": -2.8, "lon": 157.5, "ora": 16.67, "livello": 0.4, "foschia": 0.15, "vento": [0, 0, 0] },
  "area": { "centro": [-2500, 0], "raggio_m": 18000, "tetto_m": 5500, "richiamo": "op1-m4.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "f4f": "f6f", "indianapolis": "minneapolis", "clark": "fletcher", "bagley": "fletcher" },
+ "ripiego_modelli": { "indianapolis": "minneapolis", "clark": "fletcher", "bagley": "fletcher" },
 
  "punti": {
   "ovest": [-19500, 3300, 6200],

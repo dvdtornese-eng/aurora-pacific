@@ -3,28 +3,52 @@ extends RefCounted
 ## Il volo scelto nel menu: lo riempie il menu prima di chiedere «gioca», lo legge chi prepara la partita.
 ## Resta in memoria fra un menu e l'altro, così tornando dal volo si ritrova la stessa scelta.
 
-const MODALITA: Array[StringName] = [&"campagna", &"dogfight", &"libera"]
-const CARICHI: Array[StringName] = [&"pulito", &"razzi", &"bombe", &"entrambi"]
+const MODALITA: Array[StringName] = [&"campagna", &"dogfight", &"sopravvivenza", &"libera", &"giorno"]
+## i razzi tornano nella lista quando il motore li saprà sparare (nucleo/missione/ordigno.gd non li ha)
+const CARICHI: Array[StringName] = [&"pulito", &"bombe"]
 ## la frase inglese di ogni carico (è anche la chiave di traduzione)
-const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"razzi": "ROCKETS", &"bombe": "BOMBS", &"entrambi": "BOTH"}
-const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"dogfight": "DOGFIGHT", &"libera": "OPEN BATTLE"}
+const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"bombe": "BOMBS"}
+const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
+## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i quattro voli devono starci tutti
+const SPIEGA: Dictionary[StringName, String] = {
+	&"dogfight": "Three waves and an ace.",
+	&"sopravvivenza": "Keep your carrier afloat.",
+	&"libera": "Sink the enemy carrier.",
+}
+## la sfida del giorno è una sopravvivenza: la stessa per tutti fino a mezzanotte (UTC), e ogni giorno con una difficoltà diversa
+const SPIEGA_GIORNO: Dictionary[String, String] = {"notte": "Today: survive the night.", "tempesta": "Today: survive the storm.", "assi": "Today: survive the aces."}
+
 static var modalita: StringName = &"campagna"
-static var missione: StringName = &"op3-m1"   ## chiave in dati/campagna/missioni/: opN-mN, «dogfight» o «libera»
+static var missione: StringName = &"op3-m1"   ## chiave in dati/campagna/missioni/: opN-mN, oppure un volo libero (Modi.TUTTI). La sfida del giorno vola in «sopravvivenza»
 static var aereo: StringName = &""             ## chiave in mezzi/aerei/; vuota = lo decide chi prepara la partita
 static var livrea: StringName = &""            ## id di una livrea della scheda; vuota = quella di fabbrica
 static var carico: StringName = &"pulito"
 static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna, anche mentre si fa altro; vuota = la prossima da volare
-## dove stanno i dati del volo libero: finché dogfight.json e libera.json non ci sono, quei due modi non si vedono
-static var cartella_libera: String = Campagna.CARTELLA + "missioni/"
 static var _pronte: Array[StringName] = []
 
 
-static func disponibile(quale: StringName) -> bool:
-	return quale == &"campagna" or FileAccess.file_exists(cartella_libera + quale + ".json")
+## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo lasciano il posto al caccia della loro parte
+static func aereo_libero(id: StringName) -> StringName:
+	if FileAccess.file_exists("res://dati/aerei/%s.json" % id):
+		return id
+	return &"a6m" if ScritturaModi.parte_di(id) == "giappone" else StringName(Modi.RISERVA)
 
 
-static func modi() -> Array[StringName]:
-	return MODALITA.filter(disponibile)
+## la riga sotto il nome di un volo libero
+static func spiega(m: StringName) -> String:
+	return SPIEGA_GIORNO[ModoSopravvivenza.sfida_di(ModoSopravvivenza.oggi())] if m == &"giorno" else SPIEGA[m]
+
+
+## che cosa si chiede a chi prepara la partita: la missione, e per un volo libero anche con che cosa si va
+static func richiesta() -> Dictionary:
+	var r: Dictionary = {"missione": String(missione), "difficolta": Impostazioni.leggi("gioco/difficolta")}
+	if modalita != &"campagna":
+		r["aereo"] = String(aereo_libero(aereo))
+		r["livrea"] = String(livrea) if aereo_libero(aereo) == aereo else ""
+		r["carico"] = String(carico)
+	if modalita == &"giorno":
+		r["giorno"] = ModoSopravvivenza.oggi()
+	return r
 
 
 ## le missioni della campagna che si possono giocare davvero, in ordine. Si cercano una volta sola: leggono tutti i dati
@@ -53,12 +77,12 @@ static func dati_missione(id: StringName) -> Dictionary:
 
 static func scegli(nuova_modalita: StringName, id_missione: StringName = &"") -> void:
 	assert(MODALITA.has(nuova_modalita), "modalità sconosciuta: " + nuova_modalita)
-	modalita = nuova_modalita if disponibile(nuova_modalita) else &"campagna"
+	modalita = nuova_modalita
 	if id_missione != &"":
 		missione_campagna = id_missione
 	if not StatoCampagna.si_gioca(missione_campagna):
 		missione_campagna = StatoCampagna.prossima()
-	missione = dati_missione(missione_campagna)["id"] if modalita == &"campagna" else modalita
+	missione = dati_missione(missione_campagna)["id"] if modalita == &"campagna" else (&"sopravvivenza" if modalita == &"giorno" else modalita)
 	if modalita == &"campagna":
 		missione_campagna = missione
 	if not carico_previsto():

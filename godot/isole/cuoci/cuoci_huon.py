@@ -10,6 +10,7 @@ class Huon(Alta):
     LAT, LON = -7.0, 148.2
     PASSO = 80.0
     X0, Z0 = -81920.0, -81920.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 4200.0
     ZOOM = 11
     SOGLIA = 2.5

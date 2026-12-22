@@ -14,6 +14,7 @@ class Truk(Alta):
     ID, NOME = "truk", "Laguna di Truk, febbraio 1944"
     LAT, LON = 7.42, 151.78
     X0, Z0 = -46080.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 500.0
     SOGLIA = 3.0
     SEME = 4402

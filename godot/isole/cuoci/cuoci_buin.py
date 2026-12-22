@@ -11,6 +11,7 @@ class Buin(Alta):
     ID, NOME = "buin", "Sud di Bougainville e isole Shortland, primavera 1943"
     LAT, LON = -6.83, 155.65
     X0, Z0 = -40960.0, -46080.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 2400.0
     SOGLIA = 2.5
     SEME = 4405

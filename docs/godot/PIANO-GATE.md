@@ -108,6 +108,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | `op7-g2` «Sveglia a Truk», dalla parte giapponese: cinque decolli sotto gli Hellcat | ✅ 8 su 8, 0 a mani ferme |  |
 | `op1-g2` «Mezzogiorno su Wake», in formazione dietro al capo | ✅ 7 su 8, 0 a mani ferme | il Wildcat (vola l'Hellcat) |
 | `op10-s2` «Le piste di Kanoya» | ✅ 8 su 8, 0 a mani ferme |  |
+| `op10-g2` «Fino alle dieci»: la scorta alla Yamato | ✅ 8 su 8, 0 a mani ferme | Yamato e Yahagi con ripiego; voci da registrare |
 | `op2-m1` «Partenza prima del previsto»: il B-25 di Doolittle dal ponte della Hornet | ✅ 8 su 8, 0 a mani ferme | |
 | `op4-m2` «Cactus, ora di pranzo»: i Betty di mezzogiorno su Henderson | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
 | `op4-m3` «Santa Cruz: colpire il ponte»: picchiata sulla Shokaku, poi si apponta sulla Enterprise | ✅ 7 su 8, 0 a mani ferme | Shokaku, Enterprise e Hornet vere (Soryu e Yorktown al loro posto); voci da registrare |
@@ -147,7 +148,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 
 | Attività | Area | Prova | Si accetta quando |
 |---|---|---|---|
-| Missioni: 53 su 80 scritte, 52 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
+| Missioni: 54 su 80 scritte, 53 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
 | Volo arcade, realistico e su misura | volo-ia | contro i dati storici di ogni aereo | la scelta cambia davvero stallo, coppia e danni, e si spiega in una riga |
 | Danni completi | volo-ia, effetti | ogni parte si rompe, si vede e si sente nei comandi | motore, ali, code, comandi, serbatoi, pilota |
 | Partenza e ritorno: pista e ponte che si muove | volo-ia, modelli | decollo e appontaggio in due missioni | mancare i cavi non è la fine |

@@ -12,6 +12,7 @@ class Leyte(Alta):
     LAT, LON = 11.0, 125.2
     PASSO = 80.0
     X0, Z0 = -71680.0, -71680.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 1500.0
     ZOOM = 12
     SEME = 4419
