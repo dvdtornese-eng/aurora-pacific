@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "primi", "fai": "avanti", "quota": 500},
+  {"finche": "due_posti", "fai": "caccia", "chi": ["raso"], "bassa": 45},
+  {"dopo": "due_posti", "finche": "terzi", "fai": "caccia", "chi": ["val_a", "val_b", "raso"], "bassa": 120},
+  {"dopo": "terzi", "finche": "finito", "fai": "caccia", "chi": ["torre_a", "torre_b", "raso"], "bassa": 45},
+  {"fai": "vai", "dove": "fila_2", "quota": 500}
+ ]
+}

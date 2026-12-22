@@ -579,6 +579,12 @@ class Alta:
 
     def suolo(self, x, z):
         """Colore e maschere in un punto qualunque: lo stesso calcolo per la mappa larga e per le aree fitte."""
+        s = self.stato(x, z)
+        return (np.clip(s.c, 0, 255).astype(np.float32), np.clip(s.chiome, 0, 1).astype(np.float32), s.coltura.astype(np.float32),
+                s.orient.astype(np.float32), s.strada, s.boscaglia, s.paese, s.palmeto, s.erbalta)
+
+    def stato(self, x, z):
+        """Tutto ciò che si sa di quei punti, dopo ogni strato."""
         s = Stato()
         s.x, s.z = x, z
         n = self.n
@@ -594,8 +600,7 @@ class Alta:
         for strato in self.STRATI:
             getattr(self, "strato_" + strato)(s)
         s.c = s.c * (1.0 + 0.045 * s.minuto + 0.03 * s.fine)[..., None]
-        return (np.clip(s.c, 0, 255).astype(np.float32), np.clip(s.chiome, 0, 1).astype(np.float32), s.coltura.astype(np.float32),
-                s.orient.astype(np.float32), s.strada, s.boscaglia, s.paese, s.palmeto, s.erbalta)
+        return s
 
     STRATI = ("bosco", "kunai", "nuda", "parete", "campi", "palmeto", "mangrovia", "fiumi", "strade", "paesi", "prati", "crateri", "rive")
 
@@ -761,6 +766,7 @@ class Alta:
         orlo = max((s.x[0, 1] - s.x[0, 0]) * 0.5, 3.0)
         ghiaia = liscio(mezza * 2.2 + 4.0, mezza * 1.3, dist + 0.3 * mezza * s.fine) * liscio(-0.3, 1.0, s.fine + 0.6 * s.minuto) * (mezza > 9.0)
         acqua = liscio(mezza + orlo, mezza - orlo, dist) * liscio(0.6, 5.0, mezza)
+        s.acqua = np.maximum(acqua, ghiaia)
         if self.GALLERIA > 0.0:                      # nelle piane coltivate gli alberi restano lungo l'acqua
             riva = liscio(self.GALLERIA, 0.35 * self.GALLERIA, dist - mezza + 0.35 * self.GALLERIA * (s.fine + s.minuto)) * liscio(12.0, 40.0, s.d)
             s.c = sopra(s.c, self.tinta(s, "foresta", "chiara", liscio(-0.6, 1.0, s.minuto)), riva * 0.9)
@@ -881,6 +887,12 @@ class Alta:
             q[rettangolo(x, z, p["centro"], p["direzione"], p["lunghezza"] / 2, p["larghezza"] / 2) > -35.0] = NIENTE
         return q
 
+    CASE = ""                                    # il .glb delle case vere da spargere nei paesi, se la mappa le ha
+
+    def case(self):
+        """Scrive gli isolati di case vere e dice a isole.json che cosa ha scritto; niente se la mappa non ne ha."""
+        return None
+
     # ---------------------------------------------------------------- uscite
     def cuoci(self):
         self.dati = QUI.parent / "dati" / self.ID
@@ -929,6 +941,9 @@ class Alta:
         info = {"nota": f"Scritto da isole/cuoci/cuoci_{self.ID}.py: non modificare a mano.", "aree": aree,
                 "fondale": {"lati": [self.FONDALE_N, self.FONDALE_N]}, "albero": {"livelli": self.LIVELLI, "celle": CELLE, "unita": self.unita_albero()},
                 "orizzonte": {"azimut": self.SOLE_AZIMUT, "massimo": ORIZZONTE_MASSIMO}, "terra": list(self.TERRA_STRADE), "foresta": list(self.TONO_FORESTA)}
+        case = self.case()
+        if case:
+            info["case"] = case
         (self.dati / "isole.json").write_text(json.dumps(info, indent=1) + "\n")
         self._json()
 
@@ -961,6 +976,8 @@ class Alta:
                          + "; piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
                  "piste": self.PISTE, "punti": punti, "strade": {k: [list(p) for p in v[1]] for k, v in self.STRADE.items()},
                  "da_verificare": self.DA_VERIFICARE}
+        if self.CASE:
+            mappa["case"] = self.CASE                # i modelli che servono con la mappa (nel browser arrivano con lei: Pacchetti)
         (MAPPE / (self.ID + ".json")).write_text(json.dumps(mappa, indent=1, ensure_ascii=False) + "\n")
         for nome, v in punti.items():
             x, z = np.array([v[0]], float), np.array([v[2]], float)

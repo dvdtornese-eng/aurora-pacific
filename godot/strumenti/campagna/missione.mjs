@@ -51,6 +51,11 @@ export const daFermare = c => !c ? [] : [
   ...(['attivi', 'abbattuti'].includes(c.tipo) || (c.tipo === 'vivi' && c.al_massimo !== undefined) ? lista(c.gruppo) : []),
   ...(Array.isArray(c.di) ? c.di.flatMap(daFermare) : [])];
 
+/** Da chi bisogna allontanarsi per riuscire. */
+const allontanarsi = c => !c ? [] : [
+  ...(c.tipo === 'distanza' && c.a === 'giocatore' && c.sopra_m !== undefined ? [c] : []),
+  ...(Array.isArray(c.di) ? c.di.flatMap(allontanarsi) : [])];
+
 /** Tutti gli errori di una missione: campi sconosciuti o mancanti, riferimenti a cose che non esistono, luoghi impossibili, testi. */
 export function controllaMissione(m, testi, scheda, operazione) {
   const guai = [];
@@ -145,6 +150,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (g.pos && io.pos && piano(g.pos, io.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
     if (id === 'giocatore') {
       if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso');
+      else if ((g.armi_cariche ?? 'tutte') !== 'tutte' && !versioni(g.tipo).includes(g.armi_cariche)) no(dove, `armi_cariche «${g.armi_cariche}»: a ${g.tipo} manca la versione con quelle armi (dati/aerei/${g.tipo}.json, armamento.versioni)`);
       continue;
     }
     if (!FORMAZIONI.includes(g.formazione) || !ESPERIENZE.includes(g.esperienza) || !(g.quanti >= 1)) no(dove, 'formazione, esperienza o numero');
@@ -216,6 +222,11 @@ export function controllaMissione(m, testi, scheda, operazione) {
     if (!mostra && !o.senza_segno) no(`obiettivo ${o.id}`, 'niente da segnare a schermo: chi gioca non sa dove andare. Serve «segna», oppure «senza_segno» con il motivo');
     if (mostra && o.senza_segno) no(`obiettivo ${o.id}`, '«senza_segno» e «segna» insieme');
     if (o.senza_segno && o.genere === 'principale') no(`obiettivo ${o.id}`, 'il principale deve avere sempre qualcosa da segnare');
+    // si vince allontanandosi (22/12, op1-m3 e op3-m3): se resta segnato il bersaglio, chi gioca gli gira intorno finché lo abbattono
+    for (const c of allontanarsi(o.riesce)) {
+      if (!o.poi) no(`obiettivo ${o.id}`, `si riesce lontano da «${c.b}»: serve «poi» con la strada per andarsene`);
+      if ((o.segna ?? []).some(x => (x.cosa ?? x) === c.b && !x.fino && !x.col_carico)) no(`obiettivo ${o.id}`, `«${c.b}» resta segnato anche quando bisogna allontanarsene`);
+    }
   }
   for (const k of ['vittoria', 'sconfitta']) { voce('condizioni', m.esito[k].se, k); if (!(m.esito[k].attesa_s >= 0)) no(k, 'manca l\'attesa'); }
   m.stelle.forEach((s, i) => voce('condizioni', s.se, `stella ${i + 1}`));

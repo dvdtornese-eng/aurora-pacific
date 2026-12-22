@@ -82,6 +82,7 @@ func _guarda() -> Dictionary:
 		elif s.alfa > 0.15:
 			v["segni"].append({"specie": s.specie, "id": s.id, "p": s.p, "dist": s.dist, "acceso": s.acceso, "angolo": s.angolo, "nave": s.nave})
 	v["su"] = hud.spia.visible and hud.spia.allarme == "PULL UP"
+	v["fuoco"] = hud.spia.visible and hud.spia.allarme == "FIRE"
 	v["basso"] = hud.radente
 	v["kmh"] = hud.kmh.valore
 	v["quota"] = hud.quota.valore
@@ -111,6 +112,9 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	if visto["su"]:
 		guida = &"tira_su"
 		return Vector2(0.0, -PIENO)                       # pollice in alto = muso su
+	if visto["fuoco"]:                                  # le frecce in giù: picchiare finché la fiamma non si spegne
+		guida = &"brucia"
+		return Vector2(0.0, PIENO)
 	if not mira.is_finite():
 		guida = &"niente_mirino"
 		return Vector2.ZERO
