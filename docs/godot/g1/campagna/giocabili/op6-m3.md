@@ -41,7 +41,7 @@
 | fujinami | cacciatorpediniere | -650, 900 | 165 | 9 |
 | cisterna | trasporto | -1650, -820 | 95 | 0 |
 
-Finché manca il modello giusto: `maya` usa `haruna`, `takao` usa `haruna`, `atago` usa `haruna`, `mogami` usa `haruna`, `chikuma` usa `haruna`.
+Finché manca il modello giusto: `maya` usa `mogami`, `takao` usa `mogami`, `atago` usa `mogami`, `chikuma` usa `mogami`.
 
 ## Come va, secondo per secondo
 
@@ -144,4 +144,4 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 - Il giocatore porta una bomba da 500 libbre e due da 100, invece di una sola da 1.000, per poter sbagliare e per colpire due navi.
 - Che cosa colpisce il giocatore: la Takao e la Mogami furono davvero colpite, ma non da lui.
 - Il gregario che perde benzina e gli Zero che seguono la scia: è la nostra versione di «chi resta solo è perduto».
-- Gli incrociatori hanno in gioco il modello di una nave più grande, finché non c'è il loro.
+- Maya, Takao, Atago e Chikuma hanno in gioco il modello della Mogami, che è di un'altra classe, finché non c'è il loro.
