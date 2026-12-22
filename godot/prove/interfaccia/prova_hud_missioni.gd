@@ -401,7 +401,7 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 		o.aggiorna(b)       # senza eventi, come quando si riprende da metà
 		var q: Array = o.quadro(b, dati, false)
 		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
-		verifica(q.is_empty() or q[0] != "ZEROS", "%s: gli Zero non sono l'obiettivo" % id)
+		verifica(q.is_empty() or q[0] != "ZEROS" or id == &"op8-m1", "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo
 		if Obiettivi.BERSAGLI.keys().any(func(c: String) -> bool: return c.begins_with(id + ".")):
 			verifica(not q.is_empty() and q[0] != "ENEMY", "%s: il riquadro non parla dell'obiettivo" % id)
 

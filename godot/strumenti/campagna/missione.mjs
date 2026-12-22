@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op7-m4': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op4-m4': 5, 'op7-m4': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -49,6 +49,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     numero, testo: v => typeof v === 'string' && v !== '', si_no: v => typeof v === 'boolean', scarto: terna, rotta: v => Array.isArray(v) && v.length > 0 && v.every(terna),
     gruppo: v => esiste(gruppi, v) || esiste(navi, v), gruppi: v => lista(v).length > 0 && lista(v).every(x => esiste(gruppi, x) || esiste(navi, x)),
     bersagli: v => Array.isArray(v) && v.length > 0 && v.every(x => esiste(bersagli, x) || esiste(navi, x)), bersaglio: v => esiste(bersagli, v) || esiste(navi, v), contraeree: v => Array.isArray(v) && v.every(x => esiste(contraeree, x)),
+    aerei: v => esiste(gruppi, v), nave: v => esiste(navi, v), carico: v => CARICHI.includes(v),
     innesco: v => esiste(inneschi, v), obiettivo: v => esiste(obiettivi, v), punto: v => esiste(punti, v), evento: v => EVENTI.includes(v),
     luogo: v => v === 'partenza' || [punti, gruppi, bersagli, navi].some(x => esiste(x, v)),   // «partenza»: dove il giocatore ha cominciato
     soggetto: v => [gruppi, bersagli, navi].some(x => esiste(x, v)),
@@ -70,11 +71,12 @@ export function controllaMissione(m, testi, scheda, operazione) {
     }
     for (const [a, b] of [['almeno', 'al_massimo'], ['sotto_m', 'sopra_m'], ['entro_gradi', 'oltre_gradi'], ['spegni', 'accendi']]) if (campi.has(a) && campi.has(b) && v[a] === undefined && v[b] === undefined) no(dove, `${v.tipo}: serve ${a} o ${b}`);
     if (v.tipo === 'radio') lista(v.battuta).forEach(b => battute.add(b));
+    if (v.tipo === 'nodi' && !(v.nodi >= 0 && v.nodi <= 40)) no(dove, `nodi: ${v.nodi} non è una velocità da nave`);
     if (v.tipo === 'entra') entrati.add(v.gruppo);
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
     if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!navi.has(b) && !(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }
-    if (v.tipo === 'naviga' && (v.rotta !== undefined || v.nodi !== undefined)) { if (m.formato < 6) no(dove, '«rotta» e «nodi» di una nave ci sono dal formato 6'); if ((v.rotta ?? 0) < 0 || (v.rotta ?? 0) >= 360 || (v.nodi ?? 0) < 0 || (v.nodi ?? 0) > 36) no(dove, 'rotta o nodi'); }
+    if (v.tipo === 'naviga' && v.rotta !== undefined) { if (m.formato < 6) no(dove, 'una rotta nuova per una nave c\'è dal formato 6'); if (!(v.rotta >= 0 && v.rotta < 360)) no(dove, 'rotta impossibile'); }
     if (Array.isArray(v.bersagli) && v.aerei_per_bersaglio) {
       const g = [...gruppi.values()].find(x => x.compito === v);
       if (g && v.bersagli.length * v.aerei_per_bersaglio !== g.quanti) no(dove, `${g.quanti} aerei non si dividono su ${v.bersagli.length} bersagli`);

@@ -1,0 +1,93 @@
+{
+ "id": "torokina",
+ "nome": "Baia dell'Imperatrice Augusta, novembre 1943",
+ "tipo": "alta",
+ "rettangolo": [
+  -40960.0,
+  -40960.0,
+  81920.0,
+  81920.0
+ ],
+ "passo": 40.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 2800.0,
+ "file": "torokina.bin",
+ "origine": {
+  "lat": -6.25,
+  "lon": 155.04
+ },
+ "nota": "x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (qui SRTM dell'USGS, pubblico dominio); piste, strade e coltivi di allora ricostruiti [DA VERIFICARE].",
+ "piste": [],
+ "punti": {
+  "torokina": [
+   420.0,
+   7.6,
+   -480.0
+  ],
+  "puruata": [
+   -1250.0,
+   10.2,
+   -650.0
+  ],
+  "koromokina": [
+   -3420.0,
+   21.2,
+   -4050.0
+  ],
+  "laruma": [
+   -8400.0,
+   6.6,
+   -9000.0
+  ],
+  "piva": [
+   2600.0,
+   18.1,
+   -700.0
+  ],
+  "mutupina": [
+   13600.0,
+   9.4,
+   29700.0
+  ],
+  "bagana": [
+   17250.0,
+   1854.9,
+   -12500.0
+  ],
+  "missione": [
+   1800.0,
+   27.5,
+   -3000.0
+  ],
+  "trasporti": [
+   -3300.0,
+   0.0,
+   1800.0
+  ],
+  "baia": [
+   8000.0,
+   0.0,
+   9000.0
+  ],
+  "mare_aperto": [
+   -18000.0,
+   0.0,
+   8000.0
+  ],
+  "bocca_nord": [
+   -15000.0,
+   0.0,
+   -8000.0
+  ]
+ },
+ "strade": {},
+ "da_verificare": [
+  "paludi, sentieri e palmeto di capo Torokina disegnati a mano",
+  "il Bagana è quello delle misure del 2000: la cupola cambia di anno in anno",
+  "la costa inventata a est e a nord: il sud di Bougainville ha la sua mappa"
+ ]
+}

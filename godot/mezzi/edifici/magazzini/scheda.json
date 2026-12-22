@@ -23,7 +23,7 @@
  "scena": "res://mezzi/edifici/magazzini/magazzini.tscn",
  "dal": "1941-12-07",
  "al": "1945-08-15",
- "licenza": "meshy",
+ "licenza": "cc0",
  "triangoli": {
   "vicino": 11847,
   "lontano": 519,

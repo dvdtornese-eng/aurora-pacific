@@ -196,12 +196,12 @@
   { "id": "lo_vedo", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "in_acqua", "secondi": 0 },
     { "tipo": "distanza", "a": "kingfisher", "b": "uomo", "sotto_m": 420 } ] }, "allora": [
-   { "tipo": "compito", "gruppo": "kingfisher", "compito": { "tipo": "naviga", "schiva_m": 0, "nodi": 5 } },
+   { "tipo": "nodi", "nave": "kingfisher", "nodi": 5 },
    { "tipo": "radio", "battuta": "op7-m4.radio.lo_vedo", "urgente": true } ] },
 
   { "id": "vinta", "se": { "tipo": "esito", "stato": "vittoria" }, "allora": [
    { "tipo": "fase", "id": "a_bordo" },
-   { "tipo": "compito", "gruppo": "kingfisher", "compito": { "tipo": "naviga", "schiva_m": 0, "nodi": 0 } },
+   { "tipo": "nodi", "nave": "kingfisher", "nodi": 0 },
    { "tipo": "contraerea", "stato": "ferma" } ] },
   { "id": "in_braccio", "se": { "tipo": "dopo", "innesco": "vinta", "secondi": 1 }, "allora": [
    { "tipo": "radio", "battuta": "op7-m4.radio.in_braccio", "urgente": true } ] },

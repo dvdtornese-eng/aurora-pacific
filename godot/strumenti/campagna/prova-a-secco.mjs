@@ -105,10 +105,12 @@ export function gioca(m, testi, chi, lingua = 'en') {
     if (a.tipo === 'radio') { if (a.da && !vivo(a.da)) return; const k = lista(a.battuta)[giro % lista(a.battuta).length]; radio.push({ t, chiave: k, urgente: !!a.urgente, dura: durataBattuta(testi.testi[k][lingua]) }); nota({ che: 'radio', chi: k }); }
     else if (a.tipo === 'fase') { fase = a.id; nota({ che: 'fase', chi: a.id }); }
     else if (a.tipo === 'ripresa') { ripresa = t; nota({ che: 'ripresa', chi: '' }); }
-    else if (a.tipo === 'compito') (navi.get(a.gruppo) ? Object.assign(navi.get(a.gruppo), { compito: a.compito, vuole: a.compito.rotta, vuole_nodi: a.compito.nodi }) : ordina(gruppi.get(a.gruppo), a.compito));
+    else if (a.tipo === 'compito') (navi.get(a.gruppo) ? Object.assign(navi.get(a.gruppo), { compito: a.compito, vuole: a.compito.rotta }) : ordina(gruppi.get(a.gruppo), a.compito));
     else if (a.tipo === 'entra') { gruppi.get(a.gruppo).in_volo = true; nota({ che: 'entra', chi: a.gruppo }); }
     else if (a.tipo === 'abbatti') for (let i = a.quanti ?? gruppi.get(a.gruppo).vivi; i > 0; i--) cade(a.gruppo, 'copione');
     else if (a.tipo === 'colpisci') for (let i = 0; i < a.colpi; i++) colpito(a.bersaglio, 'copione');
+    else if (a.tipo === 'carica') { if (vivo(a.gruppo)) nota({ che: `si carica (${a.carico}):`, chi: a.gruppo }); }
+    else if (a.tipo === 'nodi') navi.get(a.nave).vuole_nodi = a.nodi;
     else if (a.tipo === 'gesto') { if (vivo(a.gruppo)) nota({ che: `fa un segno (${a.gesto}):`, chi: a.gruppo }); }
     else if (a.tipo === 'strumenti') { for (const x of a.spegni ?? []) spenti.add(x); for (const x of a.accendi ?? []) spenti.delete(x); nota({ che: 'strumenti spenti:', chi: [...spenti].join(', ') || 'nessuno' }); }
   };
