@@ -121,3 +121,20 @@ func prova_texture_e_facce_visibili() -> void:
 				var f: Texture2D = load("%s_%s_telefono.webp" % [b, mappa]) as Texture2D
 				verifica(f.get_width() <= 2048 and f.get_height() <= 2048, "%s: texture del telefono troppo grande" % s.id)
 				uguale(f.get_width() * 2, t.get_width(), "%s: %s del telefono a metà misura" % [s.id, mappa])
+
+
+func prova_torri() -> void:
+	for s: SchedaMezzo in _navi():
+		if not s.grezza.has("torri"):
+			continue
+		var vicino: Node3D = _monta(s).get_node("Vicino") as Node3D
+		for t: Dictionary in s.grezza["torri"]:
+			var m: MeshInstance3D = vicino.find_child(t["nome"], true, false) as MeshInstance3D
+			if m == null:
+				errori.append("%s: manca %s" % [s.id, t["nome"]])
+				continue
+			var c: Vector3 = Vector3(t["centro"][0], t["centro"][1], t["centro"][2])
+			verifica(m.global_position.distance_to(c) < 0.05, "%s: il perno di %s non è dove dice la scheda" % [s.id, t["nome"]])
+			var b: AABB = m.get_aabb()
+			verifica(b.position.x < 0.0 and b.end.x > 0.0 and b.position.z < 0.0 and b.end.z > 0.0, "%s: il perno di %s sta fuori dalla torre" % [s.id, t["nome"]])
+			verifica(absf(b.position.y) < 0.2, "%s: %s non poggia sul suo perno (%.2f m)" % [s.id, t["nome"], b.position.y])

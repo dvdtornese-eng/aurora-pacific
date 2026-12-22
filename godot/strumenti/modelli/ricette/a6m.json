@@ -1280,5 +1280,6 @@
  "misure_vere": {
   "apertura": 12.0,
   "lunghezza": 9.06
- }
+ },
+ "ruvido": 0.4
 }

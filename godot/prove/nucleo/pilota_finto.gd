@@ -7,6 +7,11 @@ var bravura: float = 1.0
 var preferiti: Array[StringName] = []      ## gruppi da attaccare, nell'ordine; poi chiunque
 var comandi: ComandiVolo = ComandiVolo.new()
 var preda: Aereo = null
+var nave: StringName = &""                  ## se c'è, prima di tutto le porta il carico: col siluro basso sull'acqua, con le bombe in picchiata
+var poi: StringName = &""                   ## finito il carico, vola a questo punto della missione
+
+var _giu: bool = false                      ## in picchiata
+var _molla: bool = false                    ## la mira era giusta: giù tutto il carico, una bomba dopo l'altra
 
 var _caso: Caso = Caso.new(4242)
 var _tremo: Vector2 = Vector2.ZERO
@@ -18,6 +23,11 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	var io: Aereo = b.giocatore
 	if bravura <= 0.0 or not io.vivo:
 		return c
+	if nave != &"" and io.carico_rimasto > 0 and b.luogo(nave) != Vector3.INF:
+		return _attacca_nave(b, io, c)
+	if poi != &"":
+		c.emergenza = true
+		return _in_piano(b, io, c, b.luogo(poi), 80.0)
 	if preda == null or not preda.vivo or b.aereo_di(preda.id) == null or b.passo_n % 90 == 0:
 		preda = _scegli(b)
 	var meta: Vector3 = io.pos + io.avanti() * 1000.0
@@ -35,18 +45,69 @@ func decidi(b: Battaglia) -> ComandiVolo:
 		if capo != null:
 			meta = capo.pos + Vector3(-60.0, 10.0, 60.0)
 			c.emergenza = (meta - io.pos).length() > 400.0
-	var libera: float = io.pos.y - b.mondo.quota_suolo(io.pos.x, io.pos.z)
-	if libera < 220.0 + maxf(0.0, -io.vel.y) * 3.0:
+	_verso(b, io, c, meta, 220.0 + maxf(0.0, -io.vel.y) * 3.0)
+	var mira: Vector2 = _scarto(io, meta)
+	c.fuoco = dist < 420.0 and absf(mira.x) < 0.05 and absf(mira.y) < 0.05
+	return c
+
+
+## porta il muso su un punto, senza scendere sotto `libera` metri dal suolo
+func _verso(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, libera: float) -> ComandiVolo:
+	var meta: Vector3 = dove
+	if io.pos.y - b.mondo.quota_suolo(io.pos.x, io.pos.z) < libera:
 		meta = io.pos + Vector3(io.vel.x, 60.0, io.vel.z)
 	if b.passo_n % 25 == 0:
 		_tremo = Vector2(_caso.tra(-1.0, 1.0), _caso.tra(-1.0, 1.0)) * (0.004 + 0.05 * (1.0 - bravura))
-	var l: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto).inverse() * (meta - io.pos).normalized()
-	var di_lato: float = Numeri.arcotan2(l.x, -l.z) + _tremo.x
-	var in_su: float = l.y + _tremo.y
-	c.rollio = clampf(di_lato * 3.2, -1.0, 1.0)
-	c.beccheggio = clampf(in_su * 3.2, -1.0, 1.0) if absf(di_lato) < 2.2 else 0.4
-	c.fuoco = dist < 420.0 and absf(di_lato) < 0.05 and absf(in_su) < 0.05
+	var s: Vector2 = _scarto(io, meta)
+	c.rollio = clampf(s.x * 3.2, -1.0, 1.0)
+	c.beccheggio = clampf(s.y * 3.2, -1.0, 1.0) if absf(s.x) < 2.2 else 0.4
 	return c
+
+
+## vola verso un punto tenendo una quota; se è alle spalle vira in piano, senza impennarsi
+func _in_piano(b: Battaglia, io: Aereo, c: ComandiVolo, dove: Vector3, quota: float) -> ComandiVolo:
+	var d: Vector3 = Vector3(dove.x - io.pos.x, 0.0, dove.z - io.pos.z).normalized()
+	var ora: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	if d.dot(ora) < 0.2:
+		d = Vector3(-ora.z, 0.0, ora.x) * (1.0 if d.dot(Vector3(-ora.z, 0.0, ora.x)) > 0.0 else -1.0)
+	return _verso(b, io, c, Vector3(io.pos.x + d.x * 500.0, quota, io.pos.z + d.z * 500.0), 20.0)
+
+
+## di quanto il muso è fuori da un punto: di lato e in su, rad
+func _scarto(io: Aereo, meta: Vector3) -> Vector2:
+	var l: Vector3 = (io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto).inverse() * (meta - io.pos).normalized()
+	return Vector2(Numeri.arcotan2(l.x, -l.z) + _tremo.x, l.y + _tremo.y)
+
+
+func _attacca_nave(b: Battaglia, io: Aereo, c: ComandiVolo) -> ComandiVolo:
+	var n: Nave = b.per_nave[nave]
+	var piano: float = Compiti.piano(io.pos, n.pos)
+	var tocco: bool = b.passo_n % 20 < 3                 # il tasto si preme e si lascia
+	if io.ruolo == &"silurante":
+		# il punto dove la nave sarà quando il siluro arriva; negli ultimi 2,5 km basso sull'acqua e piano
+		var corre: float = Ordigno.SILURI[&"siluro_mk13"][0]
+		var la: Vector3 = n.pos + n.vel * (piano / corre) if piano < 1500.0 else n.pos
+		var quota: float = 28.0 if piano < 3000.0 else maxf(90.0, (piano - 3000.0) * 0.12)
+		_in_piano(b, io, c, la, quota)
+		c.emergenza = piano > 3500.0
+		c.freno = piano < 2500.0 and io.tas > 84.0
+		c.sgancio = tocco and piano < 900.0 and absf(_scarto(io, la).x) < 0.06 and io.pos.y < 45.0
+		return c
+	# in picchiata: si arriva quasi sopra, poi il muso sul punto dove la bomba deve cadere
+	var ponte: Vector3 = n.pos + Vector3(0.0, n.ponte(), 0.0)
+	if not _giu:
+		_giu = piano < (io.pos.y - ponte.y) * 0.45 and io.pos.y > 1200.0
+		return _in_piano(b, io, c, ponte, maxf(io.pos.y, 1500.0))
+	var t: float = Ordigno.tempo_di_caduta(io.pos.y - ponte.y, io.vel.y)
+	var manca: Vector3 = ponte + n.vel * t - (io.pos + io.vel * t)
+	manca.y = 0.0
+	if io.pos.y < 420.0:
+		_giu = false                                     # troppo basso: si richiama e si riprova
+	c.freni_picchiata = true
+	_molla = _molla or (io.pos.y < 900.0 and manca.length() < 14.0)
+	c.sgancio = _molla and b.passo_n % 6 < 3
+	var arrivo: float = minf(io.pos.distance_to(ponte) / maxf(io.tas, 60.0), 5.0)
+	return _verso(b, io, c, ponte + n.vel * arrivo + Vector3(0.0, 0.5 * Numeri.G * arrivo * arrivo, 0.0), 420.0)
 
 
 func _scegli(b: Battaglia) -> Aereo:

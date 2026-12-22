@@ -117,21 +117,23 @@ static func _vernice(base: String, livrea: String, telefono: bool, mozzo: float)
 	m.shader = ELICA if mozzo > 0.0 else VERNICE
 	if mozzo > 0.0:
 		m.set_shader_parameter(&"mozzo", mozzo)
-	var tinta: String = base + "_" + livrea + "_colore"
-	if livrea == "" or not ResourceLoader.exists(tinta + ".webp"):     # una livrea che questo modello non ha: si vede quella di serie
-		tinta = base + "_colore"
-	if not ResourceLoader.exists(tinta + ".webp"):
-		push_error("manca la texture " + tinta + ".webp")
-	m.set_shader_parameter(&"colore", _immagine(tinta, telefono))
+	var tinta: Texture2D = _immagine(base + "_" + livrea + "_colore", telefono) if livrea != "" else null
+	if tinta == null:                                                  # una livrea che questo modello non ha: si vede quella di serie
+		tinta = _immagine(base + "_colore", telefono)
+	if tinta == null:
+		push_error("manca la texture " + base + "_colore.webp")
+	m.set_shader_parameter(&"colore", tinta)
 	m.set_shader_parameter(&"orm", _immagine(base + "_orm", telefono))
 	m.set_shader_parameter(&"normali", _immagine(base + "_normali", telefono))
 	_fatti[chiave] = m
 	return m
 
 
-## null se non c'è: lo shader ha un suo valore neutro
+## prima quella giusta per il dispositivo, poi l'altra: l'app per iPhone porta con sé solo quelle da telefono (147 MB in meno), e le
+## immagini piccole esistono in una misura sola. null se non c'è: lo shader ha un suo valore neutro
 static func _immagine(via: String, telefono: bool) -> Texture2D:
-	for f: String in ([via + "_telefono.webp"] if telefono else []) + [via + ".webp"]:
+	for piccola: bool in [telefono, not telefono]:
+		var f: String = via + ("_telefono.webp" if piccola else ".webp")
 		if ResourceLoader.exists(f):
 			return load(f) as Texture2D
 	return null

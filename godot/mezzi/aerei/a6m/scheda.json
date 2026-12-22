@@ -24,6 +24,7 @@
  "dal": "1940-08-19",
  "al": "1945-08-15",
  "licenza": "meshy",
+ "tettuccio": "opaco",
  "uso": "Caccia della Marina giapponese fino al 1943: Pearl Harbor, Mar dei Coralli, Midway, Guadalcanal.",
  "lontano_da": 350,
  "elica_raggio": 1.45,
@@ -129,5 +130,14 @@
  },
  "texture_px": 4096,
  "elica_verso": 1,
- "tettuccio": "opaco"
+ "scritte": [
+  {
+   "testo": "AI-155",
+   "centro": [
+    5.62,
+    0.42
+   ],
+   "misura": 0.86
+  }
+ ]
 }

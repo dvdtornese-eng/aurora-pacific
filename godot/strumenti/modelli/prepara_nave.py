@@ -49,13 +49,46 @@ def raddrizza(m, r):
     k = r['misure']['lunghezza'] / np.ptp(avanti)
     kl = k * o['stringi']
     v = np.stack([(destra - (destra.max() + destra.min()) / 2) * kl, (avanti - (avanti.max() + avanti.min()) / 2) * k, alto * k], 1)
-    v[:, 2] -= v[:, 2].min() + r['misure']['pescaggio']
+    if 'quote' in o:
+        # pescaggio e altezza del ponte veri, ciascuno col suo passo: chiglia, linea d'acqua e ponte dell'originale vanno al loro posto
+        q, pesc, su = o['quote'], r['misure']['pescaggio'], r['misure']['quota_ponte']
+        g, c, t = q['galleggiamento'], q['chiglia'], q['ponte']
+        v[:, 2] = np.where(alto < g, (alto - g) * pesc / (g - c),
+                           np.where(alto < t, (alto - g) * su / (t - g), su + (alto - t) * k * q.get('sopra', 1.0)))
+    else:
+        v[:, 2] -= v[:, 2].min() + r['misure']['pescaggio']
+    v[:, 0] += o.get('x', 0.0)                                   # il ponte dell'originale non sta per forza nel mezzo
     base = np.zeros((3, 3))
     for riga, nome in enumerate((o['destra'], o['avanti'], o['alto'])):
         base[riga, assi[nome[-1]]] = -1 if nome[0] == '-' else 1
     t = m.t if np.linalg.det(base) > 0 else m.t[:, ::-1]       # specchiata: si girano le facce
     uv = m.uv if np.linalg.det(base) > 0 else m.uv[:, ::-1]
     return B.Maglia(v, t.copy(), uv.copy())
+
+
+def dentro_scatole(c, scatole):
+    s = np.zeros(len(c), bool)
+    for q in scatole:
+        k = np.ones(len(c), bool)
+        for i, n in enumerate('xyz'):
+            if n in q:
+                k &= (c[:, i] > q[n][0]) & (c[:, i] < q[n][1])
+        s |= k
+    return s
+
+
+def grandi_pezzi(m, soglia):
+    """quali triangoli stanno in un pezzo connesso più grande di «soglia» metri"""
+    p = m.pezzi()
+    i = np.repeat(p, 3)
+    lati = []
+    for k in range(3):
+        q = m.v[m.t].reshape(-1, 3)[:, k]
+        alto, basso = np.full(p.max() + 1, -1e9), np.full(p.max() + 1, 1e9)
+        np.maximum.at(alto, i, q)
+        np.minimum.at(basso, i, q)
+        lati.append(alto - basso)
+    return np.max(lati, axis=0)[p] > soglia
 
 
 def quota_ponte(m, isola):
@@ -146,6 +179,8 @@ def forma(r, a, lav):
     iso = r['isola']
     z = quota_ponte(m, iso)
     ys, w = contorno_ponte(m, z)
+    if 'ponte_mezza_max' in r:                                   # piattaforme alla stessa quota non allargano il ponte
+        w = np.minimum(w, r['ponte_mezza_max'])
     B.di(f'ponte a {z:.2f} m, largo {2 * w.max():.1f} m, lungo {ys[-1] - ys[0]:.1f} m')
     n, _ = m.normali()
     c = m.centri()
@@ -156,9 +191,17 @@ def forma(r, a, lav):
     piano = (abs(c[:, 2] - z) < .45) & (abs(c[:, 0]) < dentro - .02) & (abs(n[:, 2]) > .35) & ~e_isola
     resti = (c[:, 2] > z - .2) & (abs(c[:, 0]) < dentro - .35) & ~e_isola
     isola, scafo = m.prendi(e_isola), m.prendi(~e_isola & ~piano & ~resti)
+    if iso.get('specchia'):
+        isola.v[:, 0] = -isola.v[:, 0]
+        isola.t = isola.t[:, ::-1].copy()
+        isola.uv = isola.uv[:, ::-1].copy()
     isola.v += np.array([iso['sposta'][0], iso['sposta'][1], -.12])
     # la base dell'isola scende mezzo metro dentro il bordo del ponte: senza, si vede una fessura
     isola.v[:, 2] -= .55 * np.clip(1 - (isola.v[:, 2] - z) / .3, 0, 1)
+    if 'base_dritta' in iso:                                     # il taglio dell'originale è frastagliato: l'orlo scende tutto alla stessa quota
+        isola.v[isola.v[:, 2] < z + iso['base_dritta'], 2] = z - .6
+    if 'togli' in r:
+        scafo = scafo.prendi(~dentro_scatole(scafo.centri(), r['togli']))
     # briciole staccate: via tutto ciò che è più piccolo di mezzo metro
     for nome, x in (('isola', isola), ('scafo', scafo)):
         p = x.pezzi()
@@ -216,7 +259,7 @@ def cuoci(r, a, lav):
     bpy.ops.wm.open_mainfile(filepath=f'{lav}/forma.blend')
     ob = bpy.data.objects
     nave = ob['Nave']
-    alti = [ob['Scafo_alto'], ob['Isola_alto']]
+    alti = [o for o in ob if o.name.endswith('_alto')]
     np.save(f'{lav}/colore.npy', B.cuoci(nave, 'EMIT', a.lato, alti, .12, .5)[..., :3].astype(np.float16))
     np.save(f'{lav}/normali.npy', B.cuoci(nave, 'NORMAL', a.lato, alti, .12, .5)[..., :3].astype(np.float16))
     p = B.cuoci(nave, 'POSITION', a.lato)
@@ -276,7 +319,7 @@ def dipingi_scafo(r, a, lav):
     corso = np.floor(z / 2.1)
     lam = np.floor(y / 7.3 + (corso % 2) * .5)
     tono = (np.sin(corso * 127.1 + lam * 311.7) * 43758.5453) % 1.0
-    scafo = z < r['ponte']['quota_circa'] - 3
+    scafo = z < r['lamiere_sotto'] if 'lamiere_sotto' in r else z < r['ponte']['quota_circa'] - 3
     dett *= np.where(scafo, 1 + (tono - .5) * .10, 1)
     dett *= .90 + grana * .20
     # sale: chiaro vicino all'acqua; ruggine: colature strette sotto i bordi, dove l'acqua ristagna
@@ -285,6 +328,12 @@ def dipingi_scafo(r, a, lav):
     cola = B.rumore(p, [.35, .35, 7.0], 11) * B.rumore(p, [5, 6, 9], 12)
     rug = np.clip((cola - .52) * 6, 0, 1) * np.clip((z + .5) / 1.0, 0, 1) * np.clip(1.15 - ao, 0, .8)
     col += (B.srgb('#5A3A26') - col) * (rug * .55)[..., None]
+    for q in r.get('tinte', []):
+        if 'raggi' in q:                                          # una macchia ovale
+            k = (((p - np.array(q['centro'])) / np.array(q['raggi'])) ** 2).sum(-1) < 1
+        else:
+            k = dentro_scatole(p.reshape(-1, 3), [q]).reshape(z.shape)
+        col[k] = B.srgb(q['colore'])
     col *= (dett * (.72 + .28 * ao))[..., None]
     B.salva(col, f'{lav}/tex/colore.webp')
     ruv = np.clip(.62 + (grana - .5) * .16 + rug * .2 - np.clip(1 - abs(z - .3) / .9, 0, 1) * .22, .3, .95)
@@ -306,9 +355,11 @@ def dipingi_ponte(r, a, lav):
     xx = (((np.arange(largo) + .5) / largo - .5) * lat)[None].astype(np.float32)
     p = np.stack(np.broadcast_arrays(xx, yy, np.float32(0)), -1)
     col = np.broadcast_to(B.srgb(L['ponte']), (alto, largo, 3)).copy()
-    # tavole larghe 15 cm, di traverso; ogni tavola ha la sua tinta
-    tav = np.floor(yy / .152)
-    pezzo = np.floor((xx + 40) / 4.9 + ((tav * 7.13) % 1.0))
+    # tavole larghe 15 cm, di traverso (o per il lungo, se la ricetta dice «lungo»); ogni tavola ha la sua tinta
+    lungo = P.get('tavole') == 'lungo'
+    verso, altro = (np.broadcast_to(xx, (alto, largo)), np.broadcast_to(yy, (alto, largo))) if lungo else (yy, xx)
+    tav = np.floor(verso / .152)
+    pezzo = np.floor((altro + (400 if lungo else 40)) / (6.3 if lungo else 4.9) + ((tav * 7.13) % 1.0))
     tono = (np.sin(tav * 12.9898 + pezzo * 78.233) * 43758.5453) % 1.0
     dett = 1 + (tono - .5) * .22
     dett = dett * (.86 + .28 * B.rumore(p, [4, 11, 1], 21)) * (.93 + .14 * B.rumore(p, [.8, 1.5, 1], 22))
@@ -327,7 +378,7 @@ def dipingi_ponte(r, a, lav):
     # ferri di traverso ogni 1,22 m (un'ordinata) e cannoni di giunzione ogni 6 ordinate
     ferro = fascia((yy + 400) % 1.219, .6, .035)
     giunto = fascia((yy + 400) % 14.63, 7.3, .06)
-    k = np.maximum(ferro * .5, giunto * .8)
+    k = np.maximum(ferro * .5, giunto * .8) * P.get('ferri', 1.0)
     col = col + (B.srgb('#3A4047') - col) * np.broadcast_to(k, (alto, largo))[..., None]
     # righe chiare consumate
     if L.get('righe'):
@@ -335,6 +386,7 @@ def dipingi_ponte(r, a, lav):
             tr = fascia(xx, q['x'], q['mezza']) * (((yy + 400) % q['passo']) < q['tratto'])
             tr = tr * (yy < q['da']) * (yy > q['a']) * (.25 + .6 * B.rumore(p, [.6, 1.6, 1], 25))
             col = col + (B.srgb(L['righe']) - col) * (tr * .7)[..., None]
+    col, dett = _insegne(r, col, dett, p, xx, yy, pm)
     # cavi d'arresto: solchi scuri con il cavo lucido in mezzo
     for yc in P['cavi']:
         f = fascia(yy, yc, .16) * (abs(xx - P['corsia_x']) < P['cavi_mezza'])
@@ -362,12 +414,81 @@ def dipingi_ponte(r, a, lav):
     B.salva(col, f'{lav}/tex/ponte_colore.webp', qualita=94)
     B.salva(np.stack([np.ones_like(ruv), ruv, met], -1), f'{lav}/tex/ponte_orm.webp', True, 88)
     # rilievo delle tavole, dalla quota di ognuna
-    h = (tono * .5 + np.minimum(abs((yy / .152) % 1 - .5), .42)).astype(np.float32) * .004 + np.broadcast_to(k, (alto, largo)) * .003
+    h = (tono * .5 + np.minimum(abs((verso / .152) % 1 - .5), .42)).astype(np.float32) * .004 + np.broadcast_to(k, (alto, largo)) * .003
     gy, gx = np.gradient(h, lung / alto, lat / largo)
     nn = np.stack([-gx * 6, gy * 6, np.ones_like(gx)], -1)
     nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
     B.salva(nn * .5 + .5, f'{lav}/tex/ponte_normali.webp', True, 92)
     json.dump({'y1': float(ys[-1]), 'lung': float(lung), 'lat': float(lat)}, open(f'{lav}/ponte_uv.json', 'w'))
+
+
+def _insegne(r, col, dett, p, xx, yy, pm):
+    """ciò che la ricetta dipinge sopra il legno: coperta d'acciaio a poppa, piatti degli ascensori, disco rosso,
+    strisce, zebratura di poppa e segno della nave. Tutto facoltativo"""
+    P, L = r['ponte'], r['livrea']
+    forma = dett.shape if dett.ndim == 2 else (yy.shape[0], xx.shape[1])
+    X, Y = np.broadcast_to(xx, forma), np.broadcast_to(yy, forma)
+    consumo = .80 + .2 * B.rumore(p, [.7, 1.9, 1], 31)
+
+    def dentro(d):
+        """d: distanza con segno in metri (negativa = dentro) → copertura 0..1"""
+        return np.clip(.5 - d / pm, 0, 1)
+
+    def dipinto(col, k, tinta, forza=1.0):
+        return col + (B.srgb(tinta) - col) * (k * forza * consumo)[..., None]
+
+    def liscio(dett, k, quanto=.6):
+        """sotto una vernice le tavole si vedono meno"""
+        return dett + (1 - dett) * k * quanto
+
+    def riquadro(x, y, largo, lungo):
+        return dentro(np.maximum(abs(X - x) - largo / 2, abs(Y - y) - lungo / 2))
+
+    def strisce(col, dett, sopra):
+        for q in P.get('strisce', []):
+            if q.get('sopra', True) == sopra:
+                k = riquadro(q['x'], (q['da'] + q['a']) / 2, 2 * q['mezza'], q['da'] - q['a'])
+                col, dett = dipinto(col, k, q['colore'], .92), liscio(dett, k)
+        return col, dett
+    if 'ascensori' in L:
+        for s in r['ascensori']:
+            k = riquadro(s['x'], s['y'], s['largo'] - .5, s['lungo'] - .5)
+            col = col + (B.srgb(L['ascensori']) - col) * (k * .9)[..., None]
+            dett = liscio(dett, k, .7)
+    if 'acciaio' in P:
+        k = dentro(Y - P['acciaio'])
+        col = col + (B.srgb(L['acciaio']) - col) * (k * .9)[..., None]
+        dett = liscio(dett, k, .75)
+    if 'zebra' in P:
+        q = P['zebra']
+        for i, tinta in enumerate(q['colori']):
+            k = dentro(Y - q['a']) * (np.floor((X + 100 * q['passo']) / q['passo']) % len(q['colori']) == i)
+            col, dett = dipinto(col, k, tinta, .9), liscio(dett, k)
+    col, dett = strisce(col, dett, False)
+    h = P.get('hinomaru')
+    if h:
+        d = np.hypot(X, Y - h['y'])
+        if 'quadrato' in h:
+            k = riquadro(0, h['y'], *h['quadrato'])
+            col, dett = dipinto(col, k, L['bianco'], .95), liscio(dett, k)
+        if h.get('bordo'):
+            k = dentro(d - h['raggio'] - h['bordo'])
+            col, dett = dipinto(col, k, L['bianco'], .95), liscio(dett, k)
+        k = dentro(d - h['raggio'])
+        col, dett = dipinto(col, k, L['rosso'], 1.0), liscio(dett, k)
+    col, dett = strisce(col, dett, True)
+    g = P.get('segno')
+    if g:
+        d = np.full(forma, 1e9, np.float32)
+        for tratto in g['tratti']:
+            q = [(g['x'] + (u - .5) * g['largo'], g['y'] + (v - .5) * g['alto']) for u, v in tratto]
+            for (ax, ay), (bx, by) in zip(q, q[1:]):
+                dx, dy = bx - ax, by - ay
+                t = np.clip(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+                d = np.minimum(d, np.hypot(X - ax - t * dx, Y - ay - t * dy))
+        k = dentro(d - g['spessore'] / 2)
+        col, dett = dipinto(col, k, g['colore'], .95), liscio(dett, k)
+    return col, dett
 
 
 def dipingi(r, a, lav):
@@ -430,7 +551,12 @@ def esporta(r, a, lav):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     piani = [c for c in copie if c.name.startswith(('Ponte', 'Ascensore'))]
     corpo = [c for c in copie if c not in piani][0]
-    B.riduci(corpo, r['triangoli']['lontano'] - sum(B.triangoli(c) for c in piani), .02)
+    if 'lontano_togli_sotto' in r:                               # da lontano le antenne e le minuzie non si vedono
+        q = B.leggi(corpo)
+        q = q.prendi(grandi_pezzi(q, r['lontano_togli_sotto']))
+        bpy.data.objects.remove(corpo)
+        corpo = q.crea('Corpo_lontano')
+    B.riduci(corpo, r['triangoli']['lontano'] - sum(B.triangoli(c) for c in piani), r.get('lontano_unisci', .02))
     lont = B.fondi([corpo] + piani, 'Lontano')
     lato = r['texture']['lontano']
     lont.data.materials.clear()
@@ -493,8 +619,13 @@ def main():
     passi = ['forma', 'cuoci', 'dipingi', 'esporta']
     for p in passi[passi.index(a.passo):passi.index(a.fino) + 1]:
         B.di('==', p)
-        {'forma': forma, 'cuoci': cuoci, 'dipingi': dipingi, 'esporta': esporta}[p](r, a, lav)
+        fa = {'forma': forma, 'cuoci': cuoci, 'dipingi': dipingi, 'esporta': esporta}
+        if 'ponte' not in r:                                     # nave senza ponte di volo: un solo materiale e le torri che girano
+            import caccia
+            fa.update(forma=caccia.forma, dipingi=caccia.dipingi, esporta=caccia.esporta)
+        fa[p](r, a, lav)
 
 
 if __name__ == '__main__':
+    sys.modules['prepara_nave'] = sys.modules[__name__]
     main()
