@@ -36,12 +36,15 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op3-s2 «Gli incrociatori in fuga» | SBD Dauntless | 4 minuti | [op3-s2.md](giocabili/op3-s2.md) |
 | op4-g2 «Fino al tramonto» | A6M Zero | 6 minuti | [op4-g2.md](giocabili/op4-g2.md) |
 | op4-m1 «Picchiata sulla Enterprise» | F4F Wildcat | 4.5 minuti | [op4-m1.md](giocabili/op4-m1.md) |
+| op4-m2 «Cactus, ora di pranzo» | F4F Wildcat | 7 minuti | [op4-m2.md](giocabili/op4-m2.md) |
 | op4-m3 «Santa Cruz: colpire il ponte» | SBD Dauntless | 4.5 minuti | [op4-m3.md](giocabili/op4-m3.md) |
 | op4-m4 «La notte non li salverà» | TBF Avenger | 7 minuti | [op4-m4.md](giocabili/op4-m4.md) |
 | op4-s1 «La spiaggia di Tassafaronga» | SBD Dauntless | 5 minuti | [op4-s1.md](giocabili/op4-s1.md) |
 | op4-s2 «Occhi sulla Slot» | SBD Dauntless | 6 minuti | [op4-s2.md](giocabili/op4-s2.md) |
+| op5-m1 «Fulmini sopra Buna» | P-38 Lightning | 4.5 minuti | [op5-m1.md](giocabili/op5-m1.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 5.4 minuti | [op6-m2.md](giocabili/op6-m2.md) |
+| op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.25 minuti | [op7-g2.md](giocabili/op7-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
 | op7-m3 «L'alba su Roi» | F6F Hellcat | 4 minuti | [op7-m3.md](giocabili/op7-m3.md) |
@@ -50,6 +53,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
+| op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
 
 <!-- fine:giocabili -->
@@ -79,14 +83,14 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Campo | Significato |
 |---|---|
-| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
+| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`, 11 per `op5-m1`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
 | `ambiente.fumi` | colonne di fumo di scena, per ciò che brucia senza essere un bersaglio: `[{ "pos": [x, z], "tipo": "corazzata_in_porto", "brucia": "nero" }]`. Si vedono da 20 km. Servono dove la radio dice «vedi il fumo?» |
 | `ambiente.rovesci` | pioggia sotto le nuvole grosse: un numero (le tre più grosse) oppure `[[x, z]]` (la nuvola grossa più vicina a quel punto). Di notte proiettori, vampe e incendi si accendono da soli |
 | `ambiente.suolo_m` | quota del terreno sotto la partenza del giocatore, quando non è al livello del mare (Wheeler: 255). `y` e le quote delle condizioni restano sempre sul mare |
-| `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare |
+| `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare. L'aereo deve avere la versione con quel nome (`dati/aerei/<tipo>.json`, `armamento.versioni`) |
 | `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000`, `bombe_500_x4` (quattro da 500 libbre, una per tocco: il B-25), `bombe_100_100` (due da 100 libbre, una sotto ogni ala, una per tocco) |
 | `area` | centro, raggio e tetto del volo; `richiamo` è la battuta radio quando il giocatore ne esce. Sostituisce muri e tetto fissi del gioco web (2600 m sarebbero troppo pochi) |
 | `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |
@@ -111,6 +115,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 - Una voce può essere `{ "cosa": "ford" }` con: `dopo` e `fino` (da quando e fino a quale innesco), `attesa_s` (quanti secondi dopo `dopo`: per lasciar cercare da soli e poi aiutare), `col_carico` (solo finché c'è qualcosa da sganciare), `casa` (il riquadro in alto scrive BASE e non TARGET), `nascosto` (segna il posto di un gruppo con `visto_come` prima che lo si riconosca).
 - Un mezzo ha due frecce ambra sopra, un posto un anello con la distanza; fuori vista, una freccia al bordo. Mai più di due frecce ambra.
 - Se non c'è davvero niente da indicare (un gesto, come mettere fuori le ruote): `"segna": []` e `"senza_segno": "il motivo"`. Mai per l'obiettivo principale.
+- Se si vince **allontanandosi** da un posto (condizione `distanza` del giocatore con `sopra_m`), quel posto non deve restare segnato e `poi` indica la strada di casa. Il 22/12 in op1-m3 e op3-m3 il segno restava sul bersaglio: chi giocava gli girava intorno finché lo abbattevano. Il controllo lo rifiuta.
 - Un indovinello resta un indovinello: si segnano tutte le risposte possibili (`op3-s2`, le due navi), non quella giusta.
 
 ## 4. Come si esegue
@@ -172,7 +177,7 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 |---|---|---|---|
 | `radio` | `battuta` battuta, `da?` gruppo, `urgente?` si_no | Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta | G2 |
 | `compito` | `gruppo` gruppo, `compito` compito | cambia il compito del gruppo; quello di prima finisce lì | G2 |
-| `entra` | `gruppo` gruppo | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista | atto 1 |
+| `entra` | `gruppo` gruppo, `accanto?` vicino_a | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Comincia alla partenza scritta nel gruppo; con «accanto» (dal formato 11), { a, scarto }, comincia invece vicino a dove è in quel momento quell'aereo, sulla sua rotta: serve a chi piomba alle spalle del giocatore, dovunque sia arrivato | atto 1 |
 | `fase` | `id` testo | Evento FASE: lo ascoltano musica e regia | G2 |
 | `ripresa` | nessuno | salva il punto di ripresa: l'intero stato della partita in quel passo | G2 |
 | `contraerea` | `stato` fuoco o ferma, `elenco?` contraeree | accende o spegne le batterie, tutte o solo quelle in elenco | G2 |
@@ -270,6 +275,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op3-s1` per la ricognizione da un aereo disarmato: contare le navi tenendole nel mirino, le nuvole come riparo, la rotta di casa come segnale per trasmettere
    - `op3-s2` per una cosa da riconoscere da lontano (posto scelto dove non ci sono nuvole e `ambiente.fumi` dietro la nave: il fumo di una nave colpita, da 5 km, non si vede), per la contraerea che tace mentre i compagni la mitragliano, per una seconda strada a chi ha finito le bombe e per smettere di sparare quando la nave si ferma (gli inneschi «conta_…»)
    - `op4-m3` per appontare: la voce che legge le palette (`sentiero`), la nave chiusa e quella aperta, gli aerei parcheggiati, il secondo tentativo, e per due parti della stessa missione unite da un taglio in nero
+   - `op5-m1` per chi piomba alle spalle: un gruppo che entra accanto a dove si è in quel momento, la fuga dritta come gesto, un compagno da liberare cadendo dall'alto, l'arrivo dei nostri che chiude la caccia
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
@@ -284,6 +290,8 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 **Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
 
 **Serbatoi bucati.** `perde` (formato 8) buca un serbatoio d'ala a tutto il gruppo: dietro all'aereo esce una riga bianca sottile che si vede da lontano, e il carburante scende di `al_secondo` (frazione del pieno: 0,0015 vuol dire undici minuti). Chi è in `proteggi` perde ma non resta mai a secco; finita la protezione sì. Serve a dire al giocatore quale aereo conta senza scriverlo sullo schermo, come in `op3-g1`.
+
+**Chi arriva alle spalle.** Un gruppo in attesa comincia alla sua `pos` (o accanto a dove era un altro gruppo **alla partenza della missione**): dopo tre minuti di volo il giocatore può essere a dieci chilometri da lì. Dal formato 11 `entra` può avere `accanto: { "a": "giocatore", "scarto": [-1300, 250, 500] }`: tutto il gruppo comincia tanti metri avanti, a destra e in su rispetto alla rotta di adesso di quell'aereo, e sulla stessa rotta. Il punto deve restare fuori vista: rispetto al giocatore almeno 400 metri dietro o 3500 davanti, e il controllo lo pretende. La sua `pos` resta come riserva, se quell'aereo non c'è più. A secco due campi dei passi del copione servono a queste fughe: `semina` (i gruppi lasciati indietro, che da lì volano a poco più di metà della velocità di chi scappa) e `alle_spalle` (il gruppo che gli sta in coda: fa scattare `inseguito` con `chi` giocatore).
 
 **Volare con un capo.** Un gruppo amico con `rotta` e `accanto` al giocatore regola il passo sul suo e tiene la distanza di partenza. Con `discesa` (formato 9) scende più ripido dei 12 metri ogni 100 di sempre: 0,3 è una planata a motori al minimo. Chi bombarda dopo essere sceso dichiara `quota_m`, se no torna alla quota di partenza. In cabina non c'è un mirino di puntamento: il segnale per sganciare è lo sgancio del capo (evento `SGANCIO`), e la bomba del giocatore si corregge da sola di qualche decina di metri. Il copione del pilota di prova ha due passi fatti apposta: `posto` (sta al suo posto vicino a un gruppo) e `livella` (bombe in piano, una per bersaglio). Una nuvola sulla strada si mette con `ambiente.rovesci` (tende di pioggia sotto la nuvola grossa più vicina a quel punto): poi si controlla nel motore vero che la rotta ci passi dentro, perché a secco le nuvole non ci sono.
 

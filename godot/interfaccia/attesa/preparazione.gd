@@ -40,6 +40,7 @@ var _missione: Dictionary = {}
 var _partita: Partita
 var _viste: Dictionary[StringName, SubViewport] = {}
 var _hangar: HangarScena
+var _solo_menu: bool = false
 var _palco: PalcoBriefing
 var _effetti: Effetti
 var _mezzi: Dictionary[int, VistaMezzo] = {}
@@ -75,6 +76,14 @@ static func risorse(missione: Dictionary, p: Partita) -> PackedStringArray:
 	for via: String in vie:
 		if ResourceLoader.exists(via) and not r.has(via):
 			r.append(via)
+	return r
+
+
+## ciò che serve alla prima schermata e basta: caricare qui mare, cielo e isole allungava l'apertura e riempiva la memoria per niente
+static func del_menu() -> PackedStringArray:
+	var r: PackedStringArray = file_del_gioco(".gdshader", "res://interfaccia")
+	for id: StringName in CatalogoHangar.aerei():
+		r.append(CatalogoHangar.scheda(id).scena)
 	return r
 
 
@@ -171,6 +180,7 @@ static func partita_di(missione: Dictionary) -> Partita:
 	dati["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not dati.has("difficolta"):
 		dati["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	FaseProva.metti(dati)
 	p.seme = 1
 	p.prepara(dati, 1)
 	return p
@@ -199,7 +209,8 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	var volti: Array[StringName] = []
 	if volo and (menu or not _volti_pronti):
 		volti = personaggi()
-	var da_caricare: PackedStringArray = risorse(_missione, _partita) if menu else Scorta.elenco(_missione, _profilo)
+	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
+	_solo_menu = menu and not volo
 	for chi: StringName in personaggi():
 		var via: String = "res://personaggi/%s/%s.tscn" % [chi, chi]
 		if volti.is_empty() and da_caricare.has(via):
@@ -250,6 +261,10 @@ func esegui(limite: float = 0.0) -> void:
 		fatto += peso
 		frazione = fatto / totale
 		avanzata.emit(frazione, p["gruppo"])
+	if _solo_menu and _hangar != null:   # il menu viene subito dopo: riceve questo hangar, non ne costruisce un altro uguale
+		_hangar.get_parent().remove_child(_hangar)
+		HangarScena.pronto = _hangar
+		_hangar = null
 	for v: SubViewport in _viste.values():
 		v.queue_free()
 	_viste.clear()
@@ -269,7 +284,13 @@ func esegui(limite: float = 0.0) -> void:
 static func _lascia_all_uscita(albero: SceneTree) -> void:
 	if not _sorvegliata:
 		_sorvegliata = true
-		albero.root.tree_exiting.connect(func() -> void: tenute.clear(), CONNECT_ONE_SHOT)
+		albero.root.tree_exiting.connect(_lascia, CONNECT_ONE_SHOT)
+
+
+static func _lascia() -> void:
+	tenute.clear()
+	if is_instance_valid(HangarScena.pronto):
+		HangarScena.pronto.free()
 
 
 func _passo(chiave: String, gruppo: StringName, fai: Callable, fatto: Callable = Callable()) -> void:

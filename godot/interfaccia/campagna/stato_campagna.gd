@@ -24,7 +24,7 @@ const MESI: Array[String] = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "A
 
 ## L'INTERRUTTORE dell'apertura graduale (GDD, capitolo 8). Spento: tutto ciò che è giocabile resta aperto, finché l'atto non è
 ## completo. Acceso: ogni missione aspetta quella scritta in «si_apre_dopo».
-static var graduale: bool = false
+static var graduale: bool = not FaseProva.CAMPAGNA_APERTA
 
 static var _operazioni: Array = []
 static var _indice: Dictionary[StringName, Dictionary] = {}

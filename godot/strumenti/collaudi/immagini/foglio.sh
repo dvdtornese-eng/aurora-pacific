@@ -8,7 +8,8 @@ if [ "$1" = tutte ]; then
   (cd uscite && find . -name '*.png' | sort) > "$LAVORO/elenco"; cat "$LAVORO/elenco"
   foto=(); while read -r f; do foto+=("$f"); done < "$LAVORO/elenco"   # (il bash dei Mac non ha mapfile) uno per uno: le regole di ImageMagick su GitHub vietano l'elenco con @
   [ ${#foto[@]} -gt 0 ] || { echo "nessuna foto"; exit 0; }
-  cd uscite; montage -label '%d/%t' "${foto[@]}" -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg; cd ..
+  for c in /System/Library/Fonts/Supplemental/Arial.ttf /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf; do [ -f "$c" ] && CARATTERE=(-font "$c"); done   # l'ImageMagick dei Mac non ne ha uno suo
+  cd uscite; montage ${CARATTERE[@]+"${CARATTERE[@]}"} -label '%d/%t' "${foto[@]}" -geometry 330x240+4+4 -tile 5x -pointsize 11 -quality 72 ../resoconto/foglio.jpg; cd ..
 else
   n=0
   while read -r rif; do

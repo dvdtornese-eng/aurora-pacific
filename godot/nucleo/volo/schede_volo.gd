@@ -185,6 +185,7 @@ static func _costruisci(tipo: StringName, d: Dictionary) -> Scheda:
 	s.wn_imbardata = float(d["wn_imbardata"])
 	s.coppia = float(d["coppia"])
 	s.cd_freno = float(d.get("cd_freno", 0.02))
+	s.delta_cl_flap = float(d.get("delta_cl_flap", s.delta_cl_flap))
 	s.picchiata_freni = float(d.get("picchiata_freni_ms", 0.0))
 	if s.picchiata_freni > 0.0:
 		# la resistenza dei freni che ferma una picchiata di 70° (seno 0,94) a quella velocità, a 2000 m (densità 0,82), motore al minimo
