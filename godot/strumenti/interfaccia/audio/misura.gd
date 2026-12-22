@@ -1,7 +1,8 @@
 extends Node
 ## Scenari da registrare con Movie Maker (li lancia misura.sh): la ScenaVolo vera, col direttore vero dentro.
-## --scenario=demo | caos | ascolto | picchiata | doppler | radio | ritardo | cadenza
-## --rompi=limite | abbassa | suono | cadenza | voce_bassa | comprimi          muta_voce, lineare: servono a misurare (il mondo sotto la voce; la voce senza saturazione)
+## --scenario=demo | caos | ascolto | ondate | picchiata | doppler | radio | ritardo | cadenza
+## --rompi=limite | abbassa | suono | cadenza | voce_bassa | comprimi | musica_forte
+## servono a misurare: muta_voce (il mondo sotto la voce), lineare (la voce senza saturazione), solo_musica e senza_musica
 
 ## le battute radio in inglese del filmato d'apertura (Kokoro-82M): lette da fuori il progetto, solo per questo ascolto
 const PartitaAscolto = preload("partita_ascolto.gd")
@@ -23,6 +24,20 @@ const DEMO: Array = [
 	[46.0, "una nave affonda: metallo che si torce e allarme; seconda battuta alla radio"],
 	[51.0, "vittoria: la musica finale parte alla battuta dopo"],
 ]
+
+## una partita a due ondate, dall'inizio alla fine del quadro: la musica dovrebbe raccontarla da sola
+const ONDATE: Array = [
+	[0.0, "si vola: motore, vento, musica calma"],
+	[8.0, "arrivano i nemici"],
+	[19.5, "si combatte: raffiche delle .50 e colpi a segno"],
+	[26.0, "abbattuto: l'ondata è finita"],
+	[37.0, "si riparte, con un'altra musica"],
+	[46.0, "arriva la seconda ondata"],
+	[57.5, "seconda battaglia, con la sua musica, e contraerea"],
+	[65.0, "abbattuto anche questo"],
+	[74.0, "fine del quadro"],
+]
+const COPIONI: Dictionary = {"demo": DEMO, "ascolto": ASCOLTO, "ondate": ONDATE}
 
 var scenario: String = "demo"
 var rompi: String = ""     ## guasta apposta una cosa: la misura relativa deve diventare rossa
@@ -82,6 +97,12 @@ func _guasta() -> void:
 			audio.tab.grezza["voce_db"] = -14.0
 		"lineare":
 			BusAudio.accendi(&"Master", "limite", false)
+		"musica_forte", "solo_musica", "senza_musica":
+			if rompi == "musica_forte":
+				audio.musica._db += 9.0
+			for bus: StringName in BusAudio.MONDO:
+				if (bus == &"Musica") == (rompi == "senza_musica"):
+					AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), true)
 		"comprimi":
 			var c: AudioEffectCompressor = AudioEffectCompressor.new()
 			c.threshold = -30.0
@@ -93,7 +114,7 @@ func _process(delta: float) -> void:
 	t += delta
 	_segui_la_voce()
 	if t >= durata and volo != null:
-		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": DEMO if scenario == "demo" else (ASCOLTO if scenario == "ascolto" else []), "voce": _voci}))
+		print("ESITO ", JSON.stringify({"scenario": scenario, "durata": durata, "minutaggi": COPIONI.get(scenario, []), "voce": _voci}))
 		# si chiude per bene: prima la partita e la scena, poi il programma
 		Sessione.chiudi()
 		volo.queue_free()
@@ -321,6 +342,41 @@ func _copione_ascolto(p: PartitaAscolto, s: float) -> void:
 		p.fa(Evento.Tipo.PEZZO_PERSO, z.pos, z.id, -1, &"ala_sx")
 		p.fa(Evento.Tipo.ESPLOSIONE, z.pos, z.id, io.id, &"aereo", 1.3)
 		z.vivo = false
+
+
+# ---------------------------------------------------------------- due ondate: la musica che segue la partita
+
+func _prepara_ondate() -> void:
+	durata = 84.0
+
+
+func _copione_ondate(p: PartitaAscolto, s: float) -> void:
+	var io: Aereo = p.giocatore
+	var avanti: Vector3 = Vector3(1.0, 0.0, 0.0)
+	manetta.valore = 0.75 if s < 5.0 or s > 36.0 and s < 46.0 else 1.0
+	io.giri = move_toward(io.giri, manetta.valore, 0.006)
+	for ondata: float in [0.0, 38.0] as Array[float]:
+		if _ora(s, 8.0 + ondata):
+			_nemico(p, Vector3(3400.0, 60.0, 30.0), -avanti, 130.0)
+		var z: Aereo = _zero()
+		if z == null or not z.vivo:
+			continue
+		if _ora(s, 20.0 + ondata):
+			z.metti(io.pos + Vector3(150.0, 8.0, 10.0), avanti, 112.0)
+		if _ogni(s, 20.6 + ondata, 22.0 + ondata, 5) or _ogni(s, 23.0 + ondata, 25.6 + ondata, 5):
+			p.fa(Evento.Tipo.SPARO, io.pos + avanti * 3.0, io.id, -1, &"m2_50")
+			if p.passo_n % 15 == 0:
+				p.fa(Evento.Tipo.COLPO_AEREO, z.pos, z.id, io.id, &"ala_sx")
+		if ondata > 0.0 and _ogni(s, 59.0, 64.0, 47):
+			var k: int = p.passo_n % 3
+			p.fa(Evento.Tipo.SCOPPIO_FLAK, io.pos + Vector3(150.0 + 60.0 * k, 40.0 - 25.0 * k, -110.0 + 90.0 * k), -1, -1, &"", 26.0)
+		if _ora(s, 26.0 + ondata + (1.0 if ondata > 0.0 else 0.0)):
+			p.fa(Evento.Tipo.MOTORE_FERMO, z.pos, z.id)
+			p.fa(Evento.Tipo.ABBATTUTO, z.pos, z.id, io.id)
+			p.fa(Evento.Tipo.ESPLOSIONE, z.pos, z.id, io.id, &"aereo", 1.3)
+			z.vivo = false
+	if _ora(s, 74.0):
+		p.fa(Evento.Tipo.FINE, io.pos, -1, -1, &"vittoria")
 
 
 # ---------------------------------------------------------------- tutto insieme: serve al picco

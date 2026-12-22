@@ -61,6 +61,27 @@ Nati dalla prima partita di Davide, il 22/12. Il pilota di prova mira troppo ben
 
 Lo tengono fermo le 20 prove di `prove/nucleo/prova_a_dito.gd`.
 
+### La mischia attorno a chi gioca (regole 20)
+
+Seconda partita di Davide, il 22/12: «più caos, più movimento». Misurato col pollice: nel Dogfight passavano davanti 6 aerei al minuto e per quattro secondi su dieci non c'era nessuno entro 1500 m. Tutto sta in `nucleo/ia/mischia.gd` e in tre punti di `manovre.gd`; vale solo col volo semplice.
+
+- **Taglio** (`Manovre.TAGLIO`): ogni 1,6-3,6 s un pilota libero, che non è la preda di chi gioca e non si sta difendendo, gli passa davanti a 150 m (di fianco a 45 m se arriva muso contro muso o da dietro), poi sale o si tuffa e torna a combattere.
+- **Danza** (`_danza`): chi ha dietro chi gioca non serpeggia soltanto. Quattro figure a turno: serpeggio, tuffo e risalita, giro largo attorno alla rotta, rottura da una parte e poi dall'altra. Velocità e virate restano quelle che una mano segue.
+- **Compagno**: chi sta in ala a chi gioca (`segui`), con un caccia nemico entro 1300 m, ne attacca uno diverso dal suo e torna in ala oltre 1600 m o quando è finita.
+- **Restare lì** (`Manovre.resta`): chi manovra senza sparare, fra 1 e 4 km da chi gioca, piega verso di lui e verso la sua quota. Più lontano ognuno fa la sua battaglia. A parità si sceglie la preda più vicina a chi gioca.
+
+Non aggiunge aerei. Nel Dogfight invece le ondate sono più grosse (3, 4 e 5 a difficoltà media), la seconda arriva quando della prima ne resta uno, e i compagni sono tre.
+
+| 90 s, pollice, difficoltà media | Prima | Dopo |
+|---|---|---|
+| Dogfight: aerei entro 1500 m | 2,2 | 4,9 |
+| Dogfight: incroci davanti, al minuto | 6 | 13 |
+| Dogfight: tempo senza nemici vicini | 39% | 16% |
+| Dogfight: colpi a segno, abbattuti al minuto | 33%, 2,7 | 37%, 4,4 |
+| `op5-m1`: incroci davanti, al minuto | 7 | 14 |
+
+Prove: `prove/nucleo/prova_attorno_a_chi_gioca.gd`. Il costo di un passo non cambia in modo misurabile.
+
 ## 4. Piloti
 
 **Chi è il pilota** (`profili_ia.gd`): esperienza × quattro tratti a seme (aggressività, disciplina, prudenza, precisione) × dottrina dell'aereo.
@@ -74,7 +95,7 @@ Lo tengono fermo le 20 prove di `prove/nucleo/prova_a_dito.gd`.
 
 **Come decide** (`pilota_ia.gd`): ogni 0,2-0,4 s guarda, dà un punteggio a nove obiettivi (pattuglia, attacca, energia, disimpegno, difesa, aiuto, rientro, ricongiungi, missione) e cambia solo se il nuovo vale abbastanza di più. Il caso entra nella percezione e negli errori, **mai nella scelta**: è ciò che la direttiva chiede quando vieta l'IA «solo casuale».
 
-**Che cosa sa fare** (`manovre.gd`): 24 manovre con un inizio, delle fasi, una fine e un motivo. Inseguimenti, yo-yo alto e basso, picchia e risali, frontale, virata di rottura, forbici, mezzo rovesciamento, spirale, fuga in picchiata, sole alle spalle, rifugio dagli amici, attacco di fianco a chi ha un mitragliere, picchiata, siluro, bombardamento in quota.
+**Che cosa sa fare** (`manovre.gd`): 25 manovre con un inizio, delle fasi, una fine e un motivo. Inseguimenti, yo-yo alto e basso, picchia e risali, frontale, virata di rottura, forbici, mezzo rovesciamento, spirale, fuga in picchiata, sole alle spalle, rifugio dagli amici, attacco di fianco a chi ha un mitragliere, picchiata, siluro, bombardamento in quota.
 
 **Dottrine**: energia (caccia americani), virata (A6M, A5M), attacco (SBD, D3A, D4Y), siluro (TBF, TBD, B5N, B6N), orizzontale (bombardieri). Contro uno Zero un Wildcat non gira: passa, spara e risale, come diceva l'Intelligence Summary 85 (`fonti-storiche.md`).
 

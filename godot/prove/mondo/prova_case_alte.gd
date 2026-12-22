@@ -66,7 +66,7 @@ func prova_stanno_a_terra() -> void:
 		verifica(quante > (400 if id == "buin" else 2200 if id in POCHE else 5000), "%s: case guardate %d" % [id, quante])
 		for che: String in ["in mare", "su una pista", "non a terra"]:
 			uguale(male[che], 0, "%s: case %s" % [id, che])
-		isole.queue_free()
+		isole.free()
 
 
 ## i bersagli e i cannoni a terra delle missioni non finiscono in mezzo alle case (hangar e file di aerei sono larghi 30-40 m)
@@ -93,7 +93,7 @@ func prova_bersagli_liberi() -> void:
 							minimo = minf(minimo, p.distance_to(Vector2(qui[nome][i + 3], qui[nome][i + 11])))
 			guardati += 1
 			verifica(minimo > 40.0, "%s: «%s» ha una casa a %.0f m (rifare: isole/cuoci/case.py %s)" % [file, b.get("id", "?"), minimo, id])
-		isole.queue_free()
+		isole.free()
 	verifica(guardati > 0, "bersagli guardati %d" % guardati)
 
 
@@ -127,7 +127,7 @@ func _una_accanto_all_altra(id: String) -> void:
 						dentro += 1 if d < centri[a].z + centri[b].z else 0
 				uguale(dentro, 0, "%s cella %s: case una dentro l'altra (su %d)" % [id, c + Vector2i(x, z), centri.size()])
 	verifica(guardate > (200 if id == "kanoya" else 400), "%s: case guardate: %d" % [id, guardate])
-	isole.queue_free()
+	isole.free()
 
 
 ## quante se ne disegnano, e che nessun quartiere sparisca mentre si aprono le sue celle
@@ -163,7 +163,7 @@ func prova_mai_troppe_e_mai_un_buco() -> void:
 			# chi se ne va non lascia niente acceso
 			case.aggiorna(Vector3(0.0, 9000.0, 0.0))
 			verifica(case._vivi.is_empty(), "%s %s: da 9.000 m non resta nessuna casa (%d quartieri)" % [profilo, id, case._vivi.size()])
-			isole.queue_free()
+			isole.free()
 
 
 ## nel browser il sole non fa ombre: quelle a terra degli alberi isolati e delle case ci sono, una per ciascuno e al posto giusto
@@ -183,7 +183,7 @@ func prova_ombre_a_terra() -> void:
 		ordini += 1
 	verifica(ordini > 0 and ordini < 16, "ordini di disegno in più per le ombre delle case: %d" % ordini)
 	# in città i tetti a file si toccano: niente ombre fra l'uno e l'altro, solo palazzi e case sparse
-	isole.queue_free()
+	isole.free()
 	isole = _monta("tokyo", "web")
 	case = _case(isole)
 	case.aggiorna(POSTI["tokyo"][0])
@@ -192,7 +192,7 @@ func prova_ombre_a_terra() -> void:
 		if case._vivi[q].ombre != null:
 			tutte += (case._vivi[q].ombre.get_child(0) as MultiMeshInstance3D).multimesh.instance_count
 	verifica(tutte > 500 and tutte < 9000, "Tokyo: ombre a terra %d" % tutte)
-	isole.queue_free()
+	isole.free()
 
 
 func _conta(case: CaseAlte, occhio: Vector3) -> Vector2i:

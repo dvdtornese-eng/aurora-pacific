@@ -1,0 +1,503 @@
+{
+ "id": "casablanca",
+ "categoria": "nave",
+ "nome": "Portaerei di scorta Casablanca (CVE-55)",
+ "versione": 1,
+ "dal": "1943-07-08",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Portaerei di scorta americana dal 1943, piccola e lenta: ce n'erano cinquanta. A Samar (op9-m4) sono loro a scappare davanti alla Yamato; caccia ai sommergibili (op8-s1) e soccorso in mare (op10-s1).",
+ "origine": {
+  "avanti": "-x",
+  "destra": "-y",
+  "alto": "z",
+  "stringi": 1.13,
+  "quote": {
+   "chiglia": -0.2165,
+   "galleggiamento": -0.156,
+   "ponte": -0.0247,
+   "sopra": 1.108
+  },
+  "carena": {
+   "z": [
+    1.0,
+    8.5
+   ],
+   "stringi": 0.8
+  },
+  "bordo": {
+   "x": 12.4,
+   "stringi": 0.6,
+   "salta": [
+    16.8,
+    28
+   ]
+  }
+ },
+ "misure": {
+  "lunghezza": 156.1,
+  "pescaggio": 6.3,
+  "quota_ponte": 12.2
+ },
+ "isola": {
+  "x": [
+   0.33,
+   9.19
+  ],
+  "y": [
+   -23.7,
+   8.06
+  ],
+  "sposta": [
+   0,
+   0
+  ],
+  "monta": [
+   {
+    "che": "plancia",
+    "da": [
+     {
+      "y": [
+       -5.27,
+       2.39
+      ],
+      "z": [
+       0,
+       20.8
+      ]
+     },
+     {
+      "y": [
+       -3.46,
+       0.99
+      ],
+      "z": [
+       20.8,
+       23.65
+      ]
+     }
+    ],
+    "perno": [
+     5.2,
+     -1.48
+    ],
+    "scala": [
+     0.567,
+     1.0,
+     0.95
+    ],
+    "a": [
+     14.25,
+     23.2,
+     10.65
+    ]
+   },
+   {
+    "che": "palo dell'albero",
+    "da": [
+     {
+      "x": [
+       4.16,
+       6.45
+      ],
+      "y": [
+       -7.82,
+       -6.5
+      ],
+      "z": [
+       26.85,
+       29.25
+      ]
+     }
+    ],
+    "perno": [
+     5.31,
+     -7.16,
+     26.85
+    ],
+    "scala": [
+     0.731,
+     0.972,
+     4.2
+    ],
+    "a": [
+     14.25,
+     19.9,
+     18.65
+    ]
+   },
+   {
+    "che": "coffa e antenne",
+    "da": [
+     {
+      "y": [
+       -8.72,
+       -5.68
+      ],
+      "z": [
+       29.25,
+       35.65
+      ]
+     }
+    ],
+    "perno": [
+     5.31,
+     -7.16,
+     29.25
+    ],
+    "scala": [
+     0.731,
+     0.972,
+     1.1
+    ],
+    "a": [
+     14.25,
+     19.9,
+     28.7
+    ]
+   }
+  ],
+  "briciole": 1.0
+ },
+ "ascensori": [
+  {
+   "x": 0,
+   "y": 38,
+   "largo": 12.6,
+   "lungo": 10.1
+  },
+  {
+   "x": 0,
+   "y": -42,
+   "largo": 12.7,
+   "lungo": 11.5
+  }
+ ],
+ "spessori": {
+  "pozzo": 5.3,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "tratto": [
+   -76,
+   68.5
+  ],
+  "quota_circa": 12.2,
+  "corsia_x": 0,
+  "cavi_mezza": 9,
+  "cavi": [
+   -24,
+   -29,
+   -34,
+   -50.5,
+   -55,
+   -59.5,
+   -64,
+   -68.5
+  ],
+  "righe": [
+   {
+    "x": 0,
+    "mezza": 0.13,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 54,
+    "a": -70
+   },
+   {
+    "x": -9.2,
+    "mezza": 0.1,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 54,
+    "a": -70
+   },
+   {
+    "x": 9.2,
+    "mezza": 0.1,
+    "passo": 9.75,
+    "tratto": 6.1,
+    "da": 54,
+    "a": -70
+   }
+  ],
+  "segno": {
+   "tratti": [
+    [
+     [
+      0.42,
+      0.97
+     ],
+     [
+      0.05,
+      0.97
+     ],
+     [
+      0.03,
+      0.56
+     ],
+     [
+      0.28,
+      0.6
+     ],
+     [
+      0.42,
+      0.44
+     ],
+     [
+      0.42,
+      0.18
+     ],
+     [
+      0.28,
+      0.03
+     ],
+     [
+      0.03,
+      0.08
+     ]
+    ],
+    [
+     [
+      0.97,
+      0.97
+     ],
+     [
+      0.6000000000000001,
+      0.97
+     ],
+     [
+      0.5800000000000001,
+      0.56
+     ],
+     [
+      0.8300000000000001,
+      0.6
+     ],
+     [
+      0.97,
+      0.44
+     ],
+     [
+      0.97,
+      0.18
+     ],
+     [
+      0.8300000000000001,
+      0.03
+     ],
+     [
+      0.5800000000000001,
+      0.08
+     ]
+    ]
+   ],
+   "x": 0,
+   "y": 61.5,
+   "alto": 7.5,
+   "largo": 9,
+   "spessore": 0.95,
+   "colore": "#A9AEAC"
+  }
+ },
+ "livrea": {
+  "nome": "Measure 14, 1944",
+  "sotto_acqua": "#4A2A25",
+  "fasce": [
+   {
+    "da": -0.7,
+    "colore": "#1D1F21"
+   },
+   {
+    "da": 0.6,
+    "colore": "#56636F"
+   }
+  ],
+  "ponte": "#475460",
+  "legno": "#6F675A",
+  "righe": "#A9AEAC",
+  "dettaglio": 0.5
+ },
+ "punti": {
+  "occhi": [
+   [
+    14.2,
+    25.6,
+    7.3
+   ]
+  ],
+  "fumaiolo": [
+   [
+    13,
+    -14,
+    0.5
+   ],
+   [
+    -13,
+    -14,
+    0.5
+   ]
+  ],
+  "albero": [
+   [
+    14.25,
+    19.9,
+    22
+   ]
+  ],
+  "decollo": [
+   [
+    0,
+    5,
+    0
+   ]
+  ],
+  "contatto": [
+   [
+    0,
+    -50,
+    0
+   ]
+  ],
+  "bocche": [
+   [
+    -13.5,
+    50,
+    -1.2
+   ],
+   [
+    -13.5,
+    8,
+    -1.2
+   ],
+   [
+    -13.5,
+    -10,
+    -1.2
+   ],
+   [
+    -13.5,
+    -30,
+    -1.2
+   ],
+   [
+    -13.5,
+    -48,
+    -1.2
+   ],
+   [
+    -13.5,
+    -64,
+    -1.2
+   ],
+   [
+    13.5,
+    50,
+    -1.2
+   ],
+   [
+    13.5,
+    8,
+    -1.2
+   ],
+   [
+    13.5,
+    -10,
+    -1.2
+   ],
+   [
+    13.5,
+    -30,
+    -1.2
+   ],
+   [
+    13.5,
+    -48,
+    -1.2
+   ],
+   [
+    13.5,
+    -64,
+    -1.2
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 52000,
+  "isola": 14000,
+  "lontano": 5600
+ },
+ "lontano_da": 1200,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei americana del 1942 fatta con Meshy sull'account di Davide il 18/12/2026; originale «portaerei-usa-1942.glb» nel ramo claude/meshy-grezzi-1812, 1,16 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Casablanca, plancia piccola fuori bordo, fumaiolo dell'originale tolto, ponte più corto dello scafo rifatto piatto, due ascensori mobili, riduzione. Il piano del ponte, le pareti dei due pozzi e il piano sotto la plancia sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinta Measure 14 data dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Yorktown. La vera aveva fianchi alti e chiusi, da nave da carico.",
+  "I quattro sfoghi del fumo, bassi sui due bordi, non ci sono: il fumo esce dal punto giusto ma senza il tubo.",
+  "Cannoni generici; manca il pezzo da 127 mm a poppa.",
+  "Altezza del ponte, posizione di plancia, ascensori, cavi e numeri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://www.navypedia.org/ships/usa/us_cv_casablanca.htm (156,1 m, larga 19,9 al galleggiamento e 32,9 in tutto, pescaggio 6,32, ponte 144,5 x 24,4 m, ascensori 12,6 x 10,1 e 12,7 x 11,5 m)",
+  "livrea": "Measure 14 come le navi del 1943-44; tinte esatte [DA VERIFICARE]"
+ },
+ "schiaccia": [
+  {
+   "x": [
+    12.35,
+    16.45
+   ],
+   "y": [
+    18.45,
+    26.85
+   ],
+   "z": [
+    11.15,
+    20
+   ]
+  }
+ ],
+ "svuota": [
+  {
+   "x": [
+    16.6,
+    27
+   ],
+   "y": [
+    18.1,
+    27.2
+   ],
+   "z": [
+    9.55,
+    20
+   ]
+  },
+  {
+   "y": [
+    68.5,
+    100
+   ],
+   "z": [
+    9.0,
+    40
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/vought-os2u-3-kingfisher-buno-5909-8a772887a9f544f49a9d94741d7cce04 «Vought OS2U-3 Kingfisher — BuNo 5909»; file preso dal sito dell'autore, https://airmuseums.co.uk/hangar/vought-os2u-kingfisher (stesso modello, 175.410 triangoli)",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta os2u.json: tolti coccarde, numeri e filo dell'antenna, elica sul suo perno, zero sul pelo dell'acqua, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Motore e cabina dall'originale; vernici, giunti, stelle e numero disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ]
+}
