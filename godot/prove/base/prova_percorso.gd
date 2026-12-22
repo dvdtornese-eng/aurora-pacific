@@ -62,3 +62,15 @@ func prova_schermate() -> void:
 	uguale(g.missione.get("difficolta"), "facile", "con le sue opzioni")
 	verifica(g.scena in [&"briefing", &"volo"], "dal menu si va al briefing, o in volo se non c'è ancora")
 	Sessione.chiudi()
+
+
+## chiudere il gioco mentre una scena si sta aprendo non deve dare errori (22/12: li dava nelle foto automatiche)
+func prova_chiudere_mentre_si_apre() -> void:
+	var g: Principale = _principale()
+	radice.add_child(g)
+	radice.remove_child(g)
+	for i: int in 4:
+		await radice.get_tree().process_frame
+	verifica(not g.is_inside_tree() and g.scena != &"", "si è chiuso durante l'apertura")
+	g.free()
+	Sessione.chiudi()

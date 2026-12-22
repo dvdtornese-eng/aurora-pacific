@@ -19,7 +19,9 @@ func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
 	name = "%s_%d" % [m.tipo, m.id]
 	scheda = SchedaMezzo.di(m.tipo, categoria())
 	if scheda != null and ResourceLoader.exists(scheda.scena):
-		add_child((load(scheda.scena) as PackedScene).instantiate())
+		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
+		Vestito.metti(modello, scheda, p.nome)
+		add_child(modello)
 	else:
 		push_warning("manca il modello di «%s»" % m.tipo)
 	_pos_a = m.pos
@@ -57,6 +59,11 @@ func assetto_volo() -> Quaternion:
 
 func misure() -> Vector3:
 	return scheda.misure if scheda != null else Vector3(12.0, 4.0, 10.0)
+
+
+## il centro della scatola rispetto allo zero del modello
+func centro() -> Vector3:
+	return scheda.centro if scheda != null else Vector3.ZERO
 
 
 ## un punto del mezzo, in metri. Se la scheda non lo dice si usa un punto ragionevole ricavato dalle misure

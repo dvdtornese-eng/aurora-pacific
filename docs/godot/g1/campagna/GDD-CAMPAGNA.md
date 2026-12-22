@@ -27,7 +27,7 @@ La campagna diventa la guerra vera del Pacifico, dal 7 dicembre 1941 al 2 settem
 
 1. **Un gesto per missione.** Ogni missione ha una frase che dice che cosa si fa solo lì. Se la frase somiglia a un'altra, la missione si taglia.
 2. **Il primo minuto conta.** Si comincia già in volo o sul ponte, mai in attesa. Il gesto della missione si sente entro 90 secondi.
-3. **Fatta per il telefono.** Da 6 a 10 minuti, un punto di ripresa a metà che resta salvato anche chiudendo il gioco.
+3. **Fatta per il telefono.** Da 5 a 10 minuti, un punto di ripresa a metà che resta salvato anche chiudendo il gioco.
 4. **Il giocatore decide l'esito della sua missione, non della guerra.** Se la storia dice che la nave affonda, la vittoria viene annunciata prima. Chi ha giocato bene non deve credere di aver perso.
 5. **Tutto a voce.** Obiettivi, avvisi ed eventi li dice la radio. Un comando fa ripetere l'ultimo ordine; la trascrizione si legge in pausa.
 6. **Rispetto.** Nessuna festa per le navi affondate, nessuna missione da pilota suicida, nessuna missione sulle bombe atomiche, nessun bersaglio civile. I naufraghi non sono mai un bersaglio.
@@ -117,8 +117,8 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
 | m1 · Sopra l'atollo | 4/6/1942 | Difesa di una base + intercettazione | F4F Wildcat | Un passaggio veloce sui bombardieri al largo, poi scegliere: salvare un gregario o risalire. |
-| m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola seguendo la voce del gregario e il fumo di Midway. |
-| m3 · Dieci e ventidue | 4/6/1942 | Attacco a navi + da portaerei | SBD Dauntless | La picchiata più lunga del gioco: freni aperti, mira al ponte, sgancio basso sulla Kaga. |
+| m2 · Sei Avenger da Midway | 4/6/1942 | Siluri + attacco a navi | TBF Avenger | Riportare a casa un aereo senza bussola, con il sole sull'ala sinistra, la voce del gregario e il fumo di Midway. |
+| m3 · Dieci e ventidue | 4/6/1942 | Attacco a navi + da portaerei | SBD Dauntless | La picchiata più lunga del gioco: quattromila metri quasi in verticale, con il mitragliere che conta le quote e la portaerei che riempie il mirino. |
 | m4 · Difendere la Yorktown (finale) | 4/6/1942 | Difesa della flotta + intercettazione | F4F Wildcat | Difendere la stessa nave due volte: i danni del primo attacco decidono quanto è lenta nel secondo. |
 | s1 · Navi a occidente | 3/6/1942 | Ricognizione | PBY Catalina | Contare undici navi dai bordi delle nuvole, con un idrovolante lento, senza farsi vedere. |
 | s2 · Gli incrociatori in fuga | 6/6/1942 | Attacco a navi | SBD Dauntless | Riconoscere l'incrociatore ferito dalla scia di nafta e smettere di colpire quando si ferma. |
@@ -490,22 +490,22 @@ Diciotto, dal carro tedesco Tiger alla portaerei Lexington viva a Midway: sono n
 
 ## 12. I dati per Godot
 
-La fonte unica è `dati/campagna.json`. In G1 contiene testi, storia, obiettivi e fasi; in G2 e G4 si aggiungono i numeri che si possono tarare solo giocando.
+La fonte unica è `godot/dati/campagna/campagna.json`: testi, storia, obiettivi e fasi delle 80 missioni. I dati per giocare una missione (ondate, rotte, inneschi, radio in due lingue) stanno accanto, in `missioni/` e `testi/`, uno per missione: il formato è in `FORMATO-MISSIONI.md` e la prima completa è `op3-m1` «Sopra l'atollo». I numeri si tarano giocando, in G2 e G4.
 
 | Campo | C'è già | Chi lo completa |
 |---|---|---|
 | identificativo, data, luogo, tipo, aereo, reparto, carico | sì | |
-| briefing, obiettivo, prove, debriefing in italiano | sì | traduzione: stesso sistema a chiavi di oggi |
+| briefing, obiettivo, prove, debriefing in italiano | sì | inglese nei testi di ogni missione giocabile |
 | fasi con il minuto, punto di ripresa, obiettivi dinamici | sì, in parole | missioni: evento che li fa scattare |
 | fatti, fonti, inventato | sì | |
 | ambiente, meteo | sì, in parole | mondo: scena e preset |
-| ondate (tipo, numero, quota, rotta, abilità) | no | missioni e IA, partendo dalla missione vecchia indicata |
+| ondate (tipo, numero, quota, rotta, abilità) | solo `op3-m1` | campagna, missione per missione; il motore è di volo e IA |
 | soglie degli obiettivi e delle prove | indicative | taratura in G2 e G4 |
-| frasi della radio | solo filmati | audio |
+| frasi della radio | filmati e `op3-m1` | campagna le scrive, personaggi e audio le recitano |
 
-In Godot ogni missione diventa una risorsa tipizzata, creata da uno script che legge il JSON. Così i testi si correggono in un posto solo e il controllo automatico continua a valere.
+In Godot li legge la classe `Campagna`. Così i testi si correggono in un posto solo e il controllo automatico continua a valere.
 
-`strumenti/controlla-campagna.mjs` si ferma se: una data è fuori ordine, un aereo vola prima di essere arrivato nel Pacifico, un fatto non ha fonte, una missione d'aria ha bombe o chiede di atterrare, un appunto di lavoro finisce in un testo del gioco, una delle 100 missioni resta senza destino, il trailer supera 15 secondi.
+`godot/strumenti/campagna/controlla-campagna.mjs` si ferma se: una data è fuori ordine, un aereo vola prima di essere arrivato nel Pacifico, un fatto non ha fonte, una missione d'aria ha bombe o chiede di atterrare, un appunto di lavoro finisce in un testo del gioco, una delle 100 missioni resta senza destino, il trailer supera 15 secondi, una missione giocabile nomina qualcosa che non esiste, ha un testo senza traduzione o non regge alla prova a secco.
 
 ## 13. Rischi
 

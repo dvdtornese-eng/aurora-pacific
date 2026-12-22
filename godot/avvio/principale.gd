@@ -73,7 +73,7 @@ func vai(nome: StringName) -> void:
 	_chiesta = nome
 	if attuale != null:
 		await sipario.chiudi()
-	if _chiesta != nome:
+	if _chiesta != nome or not is_inside_tree():
 		return
 	if attuale != null:
 		remove_child(attuale)
@@ -93,8 +93,10 @@ func vai(nome: StringName) -> void:
 	print("SCENA ", nome)
 	scena_cambiata.emit(nome)
 	# il primo fotogramma prepara shader e texture: si alza il sipario solo quando è passato
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for i: int in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():            # il gioco si sta chiudendo
+			return
 	sipario.apri()
 
 
@@ -133,7 +135,7 @@ func _partita_finita(_esito: StringName) -> void:
 		return
 	var p: Partita = Sessione.partita
 	await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
-	if Sessione.partita != p or scena != &"volo":
+	if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
 		return
 	if not esiste(&"debriefing"):
 		_chiede(&"menu")

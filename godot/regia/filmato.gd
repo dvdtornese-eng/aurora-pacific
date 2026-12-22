@@ -16,12 +16,13 @@ extends RefCounted
 ##   davanti, lato, su   per "ferma": dov'è il punto rispetto al soggetto quando l'inquadratura comincia
 ##   fov       [inizio, fine] in gradi verticali      vicino  piano vicino in metri
 ##   mano      0..1, quanto si sente la mano dell'operatore      tempo  1 = velocità vera, 0.35 = rallentatore
+##   arrivo    "gioco": l'inquadratura scivola da sola nella camera di gioco e finisce esattamente lì, su qualunque schermo
 ##   in_piedi  gli stessi campi, da usare sul telefono in piedi: ogni inquadratura ha la SUA versione verticale
 
 signal inquadratura(n: int)
 signal battuta(frase: StringName)
 
-const CAMPI: Array[String] = ["dura", "camera", "chi", "assetto", "da", "a", "guarda", "guarda_chi", "davanti", "lato", "su", "fov", "vicino", "mano", "tempo", "in_piedi", "nota"]
+const CAMPI: Array[String] = ["dura", "camera", "chi", "assetto", "da", "a", "guarda", "guarda_chi", "davanti", "lato", "su", "fov", "vicino", "mano", "tempo", "arrivo", "in_piedi", "nota"]
 const MINIMA: float = 1.0
 
 var id: StringName = &""
@@ -79,6 +80,8 @@ static func errori(d: Dictionary) -> Array[String]:
 			e.append("inquadratura %d: camera o soggetto" % n)
 		if q.get("camera") == "legata" and not q.has("da"):
 			e.append("inquadratura %d: manca «da»" % n)
+		if q.has("arrivo") and (q["arrivo"] != "gioco" or n < (d["inquadrature"] as Array).size()):
+			e.append("inquadratura %d: «arrivo» vale solo «gioco», nell'ultima" % n)
 		for c: String in q.keys() + (q.get("in_piedi", {}) as Dictionary).keys():
 			if not c in CAMPI:
 				e.append("inquadratura %d: campo sconosciuto «%s»" % [n, c])
@@ -90,6 +93,11 @@ func durata() -> float:
 	for q: Dictionary in inquadrature:
 		s += float(q["dura"])
 	return s
+
+
+## vero se si sta scivolando nella camera di gioco: chi chiude il filmato non deve rimetterla a posto
+func arriva_al_gioco() -> bool:
+	return _ora.has("arrivo")
 
 
 func inizia(r: Regia) -> void:
@@ -122,7 +130,7 @@ func aggiorna(delta: float, camera: Camera3D) -> bool:
 	while _detta < battute.size() and float(battute[_detta]["a"]) <= _totale:
 		battuta.emit(StringName(battute[_detta]["frase"]))
 		_detta += 1
-	_disegna(camera)
+	_disegna(camera, delta)
 	return true
 
 
@@ -161,8 +169,14 @@ func _riferimento(v: VistaMezzo, assetto: String) -> Basis:
 	return Basis.looking_at(avanti, Vector3.UP)
 
 
-func _disegna(camera: Camera3D) -> void:
+func _disegna(camera: Camera3D, delta: float) -> void:
 	var v: VistaMezzo = _vista(_ora["chi"])
+	var gioco: Transform3D
+	var campo_gioco: float = 0.0
+	if arriva_al_gioco():
+		_regia.camera_di_gioco(delta)
+		gioco = camera.global_transform
+		campo_gioco = camera.fov
 	var f: float = clampf(_t / float(_ora["dura"]), 0.0, 1.0)
 	var liscio: float = f * f * (3.0 - 2.0 * f)
 	var b: Basis = _riferimento(v, _ora.get("assetto", "volo"))
@@ -180,8 +194,12 @@ func _disegna(camera: Camera3D) -> void:
 	camera.near = float(_ora.get("vicino", 0.3))
 	if p.distance_squared_to(mira) > 1e-4:
 		camera.global_transform = Transform3D(Basis.looking_at(mira - p, su), p)
+	if arriva_al_gioco():
+		camera.global_transform = camera.global_transform.interpolate_with(gioco, liscio)
+		camera.fov = lerpf(camera.fov, campo_gioco, liscio)
+		camera.near = minf(camera.near, Regia.VICINO)
 	# la mano dell'operatore: due onde lente che non si ripetono, in gradi
-	var mano: float = float(_ora.get("mano", 0.25)) * deg_to_rad(0.45) * camera.fov / 45.0
+	var mano: float = float(_ora.get("mano", 0.25)) * (1.0 - liscio if arriva_al_gioco() else 1.0) * deg_to_rad(0.45) * camera.fov / 45.0
 	camera.rotate_object_local(Vector3.RIGHT, mano * (sin(_totale * 1.9) + 0.6 * sin(_totale * 3.7 + 1.0)))
 	camera.rotate_object_local(Vector3.UP, mano * (sin(_totale * 1.5 + 2.0) + 0.6 * sin(_totale * 4.1)))
 
