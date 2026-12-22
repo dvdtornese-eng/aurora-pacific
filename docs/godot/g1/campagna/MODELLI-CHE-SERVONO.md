@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|
 | Kingfisher OS2U | `op7-m4` |  |  | manca | idrovolante a galleggiante centrale: in op7-m4 naviga sull'acqua e non vola, quindi nella missione è una nave e il modello va in `mezzi/navi/os2u`; si vede da vicino, nessuna riserva accettabile |
 | SBD Dauntless |  | `op1-m3`, `op1-s1`, `op2-g1`, `op2-g2`, `op2-m2`, `op2-m3`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-g2`, `op3-m3`, `op3-s1`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m4`, `op4-s1`, `op4-s2` | 14 | c'è: `giocatore-sbd.glb` (Meshy, «Dauntless Scout») | il giocatore lo pilota: nessuna riserva accettabile |
-| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op2-s2`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m2`, `op4-m4`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
+| F4F Wildcat |  | `op1-m2`, `op1-m4`, `op1-s2`, `op2-g1`, `op2-g2`, `op2-s1`, `op2-s2`, `op3-g1`, `op3-g2`, `op3-m1`, `op3-m4`, `op3-s2`, `op4-g2`, `op4-m1`, `op4-m2`, `op4-m4`, `op4-s1`, `op4-s2` | 8 | manca: il più importante da generare | oggi al suo posto vola l'Hellcat, che nel 1942 non c'era |
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-m1`, `op7-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op7-m1`, `op7-m3`, `op9-g2` | 8 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
@@ -63,6 +63,7 @@
 | `op2-m4` | nessuno | mare |
 | `op2-s1` | nessuno | mare |
 | `op2-s2` | nessuno | mare |
+| `op3-g1` | nessuno | midway |
 | `op3-g2` | nessuno | mare |
 | `op3-m1` | nessuno | midway |
 | `op3-m2` | nessuno | midway |

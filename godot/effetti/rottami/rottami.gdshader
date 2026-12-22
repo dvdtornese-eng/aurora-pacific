@@ -1,14 +1,19 @@
 shader_type spatial;
 // I pezzi che volano: tutti nella stessa maglia, ognuno si muove da sé nel vertex shader (moto.gdshaderinc). Una riga per esplosione o
 // per pezzo perso, scritta alla nascita:
-//   INSTANCE_CUSTOM = velocità dell'aereo (xyz) e istante (w)
-//   COLOR = seme (meno di 2000), spinta (negativa = i pezzi scelti volano insieme, attaccati), pezzi scelti: primi 11 bit, altri 11 bit.
-//   I numeri di COLOR restano piccoli apposta: su un telefono possono viaggiare a 16 bit.
+//   INSTANCE_CUSTOM = velocità dell'aereo (xyz) e seme·32 + spinta·20 (negativo = i pezzi scelti volano insieme, attaccati)
+//   COLOR = istante (due numeri), pezzi scelti: primi 11 bit, altri 11 bit. Tutti numeri che a 16 bit restano esatti (sedici_bit.gd)
 // Le posizioni arrivano in coordinate vere; qui si toglie `origine`.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+render_mode world_vertex_coords, cull_disabled, ambient_light_disabled, fog_disabled, shadows_disabled;       // la luce la fa browser.gdshaderinc, come per la vernice
+#else
 render_mode world_vertex_coords, cull_disabled, diffuse_burley, specular_schlick_ggx, shadows_disabled;
+#endif
 #include "res://comune/aria.gdshaderinc"
+#include "res://mezzi/materiali/browser.gdshaderinc"
 #include "res://effetti/rottami/moto.gdshaderinc"
 #include "res://effetti/danni/pelle.gdshaderinc"
+#include "res://effetti/sedici_bit.gdshaderinc"
 #include "res://effetti/rottami/strappo.gdshaderinc"
 
 const int PEZZI_MAX = 24;
@@ -28,9 +33,11 @@ varying flat int v_insieme;
 void vertex() {
 	int pezzo = int(CUSTOM0.w + 0.5);
 	int scelti = int(COLOR.b + 0.5) | (int(COLOR.a + 0.5) << 11);
-	float t = tempo_mondo - INSTANCE_CUSTOM.w;
-	bool insieme = COLOR.g < 0.0;
-	uint seme = uint(COLOR.r + 0.5) * 97u + (insieme ? 77u : uint(pezzo));
+	float t = tempo_mondo - ora_di(COLOR.rg);
+	bool insieme = INSTANCE_CUSTOM.w < 0.0;
+	int caso = int(abs(INSTANCE_CUSTOM.w) + 0.5);
+	float spinta = float(caso & 31) / 20.0;
+	uint seme = uint(caso >> 5) * 97u + (insieme ? 77u : uint(pezzo));
 	v_eta = t;
 	v_lati = CUSTOM1.xyz;
 	v_seme = float(seme % 64u) / 64.0;
@@ -56,7 +63,7 @@ void vertex() {
 		vec3 p0 = (MODEL_MATRIX * vec4(perno, 1.0)).xyz;
 		vec3 asse;
 		float ang;
-		vec3 d = moto_pezzo(seme, mat3(MODEL_MATRIX) * (perno - centro), raggio, INSTANCE_CUSTOM.xyz, abs(COLOR.g), t, asse, ang);
+		vec3 d = moto_pezzo(seme, mat3(MODEL_MATRIX) * (perno - centro), raggio, INSTANCE_CUSTOM.xyz, spinta, t, asse, ang);
 		vec3 rel = VERTEX - p0;
 		v_loc = transpose(mat3(MODEL_MATRIX)) * rel + perno;
 		if (solo_perni > 0.0) { rel *= solo_perni; ang = 0.0; }
@@ -66,20 +73,34 @@ void vertex() {
 		BINORMAL = moto_ruota(BINORMAL, asse, ang);
 	}
 	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
+#ifdef NEL_BROWSER
+	BROWSER_VERTICE(NORMAL)
+#endif
 	COLOR = vec4(1.0);
 }
 
 void fragment() {
 	Pelle s = pelle_sana(UV);
 	if (!strappo(s, strappo_bordo(v_lati, v_insieme), v_loc, v_seme, v_cotto, v_eta, FRONT_FACING, length(fwidth(v_loc)))) { discard; }
-	ALBEDO = s.alb;
+	ALBEDO = al_motore(s.alb);
 	ROUGHNESS = s.ruv;
 	METALLIC = s.met;
 	SPECULAR = s.spec;
 	AO = s.ao;
 	AO_LIGHT_AFFECT = 0.15;
-	EMISSION = s.emi;
 	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = s.fn;
+#ifdef NEL_BROWSER
+	BROWSER_RIEMPI(s.fn)
+	v_riempie.rgb += s.emi;
+#else
+	EMISSION = s.emi;
 	FOG = v_aria;
+#endif
 }
+
+#ifdef NEL_BROWSER
+void light() {
+	BROWSER_SOLE
+}
+#endif

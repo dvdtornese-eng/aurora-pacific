@@ -1,0 +1,289 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. «io» sono i pensieri di chi vola: si sentono, ma non passano dalla radio. La radio dei caccia c'è, si capisce male e la usano solo in due, con parole corte. In volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op3-g1",
+ "voci": {
+  "io": {
+   "chi": "Chi vola: il Due",
+   "tono": "uomo di ventisei anni, lo stesso di «Il cielo lasciato scoperto» se la voce è già registrata; pensa a voce bassa e guarda le cose una alla volta. L'ultima frase è quasi un soffio",
+   "canale": "nessuna radio e nessun filtro: voce vicinissima, quasi a labbra chiuse, con il motore attutito dietro"
+  },
+  "capo": {
+   "chi": "Il capo dei tre, l'Uno",
+   "tono": "uomo sui trentacinque anni, brusco e svelto in aria; nel briefing calmo, e sull'ultima parola quasi una preghiera",
+   "canale": "radio d'aereo del 1942, molto disturbata: fruscio forte, le sillabe saltano. Nel briefing nessun filtro: sul ponte, vento e motori che scaldano"
+  },
+  "tre": {
+   "nome": {
+    "en": "NUMBER THREE",
+    "it": "NUMERO TRE",
+    "es": "NÚMERO TRES",
+    "fr": "NUMÉRO TROIS",
+    "de": "NUMMER DREI",
+    "ja": "3番機",
+    "pt": "NÚMERO TRÊS"
+   },
+   "chi": "Il Tre, il più giovane",
+   "tono": "ragazzo di vent'anni, occhi buoni e voce alta: vede tutto per primo",
+   "canale": "radio d'aereo del 1942, molto disturbata, più lontana di quella del capo"
+  },
+  "guida": {
+   "nome": {
+    "en": "STRIKE LEADER",
+    "it": "GUIDA DEI BOMBARDIERI",
+    "es": "LÍDER DEL ATAQUE",
+    "fr": "CHEF DE L'ATTAQUE",
+    "de": "ANGRIFFSFÜHRER",
+    "ja": "攻撃隊長",
+    "pt": "LÍDER DO ATAQUE"
+   },
+   "chi": "L'uomo davanti a tutti, che guida l'attacco. Personaggio senza nome: voce recitata da capo, nessuna persona reale",
+   "tono": "uomo sui trent'anni, piatto e preciso, come chi detta un telegramma; nessuna paura e nessun eroismo",
+   "canale": "radio d'aereo del 1942, più pulita di quella dei caccia: apparato grosso, operatore a bordo, sotto un motore solo"
+  }
+ },
+ "testi": {
+  "op3-g1.titolo": {
+   "en": "DAWN ESCORT",
+   "it": "Scorta su Midway"
+  },
+  "op3-g1.luogo": {
+   "en": "Thirty miles northwest of Midway, June 4, 1942. 0616 hours",
+   "it": "Trenta miglia a nord-ovest di Midway, 4 giugno 1942. Ore 6:16"
+  },
+  "op3-g1.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "We fly below the bombers, and behind them. Their fighters will come up from the ground, and we'll be there waiting.",
+     "it": "Restiamo sotto e dietro ai bombardieri. I loro caccia saliranno da terra, e noi saremo lì ad aspettarli."
+    },
+    {
+     "en": "Don't chase anybody. A man who runs has already lost.",
+     "it": "Non inseguite nessuno: chi scappa ha già perso."
+    },
+    {
+     "en": "The one out in front leads the whole strike. He's from our ship.",
+     "it": "Quello davanti a tutti guida l'intero attacco. È della nostra nave."
+    },
+    {
+     "en": "Eighteen bombers leave our deck with him. Tonight I'd like to count eighteen.",
+     "it": "Con lui partono diciotto bombardieri dal nostro ponte. Stasera vorrei contarne diciotto."
+    },
+    {
+     "en": "Bring him back.",
+     "it": "Riportatelo."
+    }
+   ]
+  },
+  "op3-g1.obiettivo.scorta": {
+   "en": "Bring the strike leader over the island and back out",
+   "it": "Porta la guida sopra l'isola e riportala fuori"
+  },
+  "op3-g1.obiettivo.davanti": {
+   "en": "Climb ahead of the bombers and meet the dive before it reaches them",
+   "it": "Sali davanti ai bombardieri e taglia la strada a chi scende, prima che arrivi a loro"
+  },
+  "op3-g1.obiettivo.sotto": {
+   "en": "Get two of the last ones off the leader's tail",
+   "it": "Togli due degli ultimi dalla coda della guida"
+  },
+  "op3-g1.stella.1": {
+   "en": "The leader is on his way home",
+   "it": "La guida torna a casa"
+  },
+  "op3-g1.stella.2": {
+   "en": "Five bombers still behind him",
+   "it": "Cinque bombardieri ancora dietro di lui"
+  },
+  "op3-g1.stella.3": {
+   "en": "Both dives turned away before they fired",
+   "it": "Tutte e due le picchiate costrette a girare prima di sparare"
+  },
+  "op3-g1.radio.soffitto": {
+   "voce": "io",
+   "en": "From down here, the bombers look like a ceiling.",
+   "it": "Da qui sotto i bombardieri sembrano un soffitto."
+  },
+  "op3-g1.radio.solo_mare": {
+   "voce": "tre",
+   "en": "Two, nobody down there. Just sea.",
+   "it": "Due, giù non c'è nessuno. Solo mare."
+  },
+  "op3-g1.radio.sopra": {
+   "voce": "capo",
+   "en": "Above! They're above us!",
+   "it": "Sopra! Sono sopra di noi!"
+  },
+  "op3-g1.radio.fumo": {
+   "voce": "io",
+   "en": "There was a plane there. Now there's smoke.",
+   "it": "Lì c'era un aereo. Adesso c'è il fumo."
+  },
+  "op3-g1.radio.riga_bianca": {
+   "voce": "tre",
+   "en": "The leader's losing fuel! Look, the white line!",
+   "it": "La guida perde benzina! Guarda, la riga bianca!"
+  },
+  "op3-g1.radio.davanti": {
+   "voce": "capo",
+   "en": "Up! Ahead of the bombers! Higher than them!",
+   "it": "Su! Davanti ai bombardieri! Più in alto di loro!"
+  },
+  "op3-g1.radio.una_volta": {
+   "voce": "io",
+   "en": "They shoot once and keep going down. So I have to be there first.",
+   "it": "Tirano una volta e tirano dritto in giù. Quindi devo esserci prima."
+  },
+  "op3-g1.radio.in_arrivo": {
+   "voce": "tre",
+   "en": "More of them! Ahead, up high! They're coming down!",
+   "it": "Altri! Davanti, in alto! Scendono!"
+  },
+  "op3-g1.radio.in_mezzo": {
+   "voce": "io",
+   "en": "There. To reach them now, they have to come through me.",
+   "it": "Ecco. Adesso per arrivare a loro devono passare da me."
+  },
+  "op3-g1.radio.girano": {
+   "voce": "tre",
+   "en": "They're turning! They never fired!",
+   "it": "Virano! Non hanno nemmeno sparato!"
+  },
+  "op3-g1.radio.passati": {
+   "voce": "io",
+   "en": "They're through. I got here late.",
+   "it": "Sono passati. Sono arrivato tardi."
+  },
+  "op3-g1.radio.tre_uomini": {
+   "voce": "io",
+   "en": "Another one. Three men.",
+   "it": "Un altro. Tre uomini."
+  },
+  "op3-g1.radio.lascialo": {
+   "voce": "capo",
+   "en": "Two! Let him go! Back to the bombers!",
+   "it": "Due! Lascialo! Torna dai bombardieri!"
+  },
+  "op3-g1.radio.tiene_la_rotta": {
+   "voce": "io",
+   "en": "The leader hasn't moved an inch. He flies as if nothing had happened.",
+   "it": "La guida non si è spostata di un metro. Vola come se niente fosse."
+  },
+  "op3-g1.radio.a_destra": {
+   "voce": "capo",
+   "en": "Again! To the right, up high!",
+   "it": "Ancora! A destra, in alto!"
+  },
+  "op3-g1.radio.muso_contro_muso": {
+   "voce": "io",
+   "en": "Nose to nose. Come on. Turn.",
+   "it": "Muso contro muso. Dai. Girate."
+  },
+  "op3-g1.radio.passati_2": {
+   "voce": "io",
+   "en": "Through again. And I was watching from below.",
+   "it": "Passati di nuovo. E io guardavo da sotto."
+  },
+  "op3-g1.radio.atollo": {
+   "voce": "io",
+   "en": "There it is. Two flat islands, and a runway.",
+   "it": "Eccola. Due isole piatte, e una pista."
+  },
+  "op3-g1.radio.fuori": {
+   "voce": "capo",
+   "en": "Guns on the ground! We stay out! We'll wait for them on the other side!",
+   "it": "Cannoni da terra! Noi fuori! Li aspettiamo all'uscita!"
+  },
+  "op3-g1.radio.dentro": {
+   "voce": "io",
+   "en": "They go in. They can't swerve, or the bombs miss.",
+   "it": "Loro entrano. Non possono scansarsi, o la bomba sbaglia."
+  },
+  "op3-g1.radio.bombe": {
+   "voce": "io",
+   "en": "They've dropped. They're light now, and all they want is home.",
+   "it": "Hanno sganciato. Adesso sono leggeri, e vogliono solo tornare."
+  },
+  "op3-g1.radio.scoppi": {
+   "voce": "io",
+   "en": "Black smoke on the island. The runway's still there.",
+   "it": "Fumo nero sull'isola. La pista c'è ancora."
+  },
+  "op3-g1.radio.da_sotto": {
+   "voce": "tre",
+   "en": "Below! This time they're coming up from below!",
+   "it": "Da sotto! Stavolta salgono da sotto!"
+  },
+  "op3-g1.radio.sulla_riga": {
+   "voce": "io",
+   "en": "They're following the white line. It goes straight to him.",
+   "it": "Seguono la riga bianca. Porta dritto a lui."
+  },
+  "op3-g1.radio.preso": {
+   "voce": "tre",
+   "en": "One of them's burning! Keep going!",
+   "it": "Uno brucia! Continua così!"
+  },
+  "op3-g1.radio.addosso": {
+   "voce": "capo",
+   "en": "They're on him! Two, now!",
+   "it": "Gli sono addosso! Due, adesso!"
+  },
+  "op3-g1.radio.tienili": {
+   "voce": "capo",
+   "en": "Now they're all after you! Good! Keep them there!",
+   "it": "Adesso ce l'hanno tutti con te! Bene! Tienili lì!"
+  },
+  "op3-g1.radio.se_ne_vanno": {
+   "voce": "io",
+   "en": "They're turning back. Out of ammunition, or out of planes.",
+   "it": "Tornano indietro. Hanno finito i colpi, o gli aerei."
+  },
+  "op3-g1.radio.messaggio": {
+   "voce": "guida",
+   "en": "Strike leader to carriers. A second attack is needed. Repeat: a second attack.",
+   "it": "La guida alle portaerei. Serve un secondo attacco. Ripeto: un secondo attacco."
+  },
+  "op3-g1.radio.si_riparte": {
+   "voce": "io",
+   "en": "A second attack. So today we go again. And so does he, with that tank.",
+   "it": "Un secondo attacco. Quindi oggi si riparte. Anche lui, con quel serbatoio."
+  },
+  "op3-g1.radio.guida_persa": {
+   "voce": "io",
+   "en": "The white line stops there. Nobody's out in front anymore.",
+   "it": "La riga bianca finisce lì. Davanti non c'è più nessuno."
+  },
+  "op3-g1.radio.persi": {
+   "voce": "capo",
+   "en": "Too many. We've lost too many.",
+   "it": "Troppi. Ne abbiamo persi troppi."
+  },
+  "op3-g1.radio.due_giu": {
+   "voce": "capo",
+   "en": "They got Two! Two! Get out of there!",
+   "it": "Hanno preso il Due! Due! Salta!"
+  },
+  "op3-g1.radio.torna": {
+   "voce": "capo",
+   "en": "Two! Where are you? The bombers are over here!",
+   "it": "Due! Dove sei? I bombardieri sono qui!"
+  },
+  "op3-g1.fine.vittoria": {
+   "en": "The leader is on his way home",
+   "it": "La guida torna a casa"
+  },
+  "op3-g1.fine.sconfitta": {
+   "en": "The bombers have nobody left",
+   "it": "I bombardieri non hanno più nessuno"
+  },
+  "op3-g1.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op3-g1.storia": {
+   "en": "The base lost a hangar, fuel tanks and its power plant, but not its runways. Of the twenty-five fighters that defended it, fifteen were shot down. After that message the carriers began changing the weapons on their planes. That afternoon only ten of the Hiryu's eighteen bombers could take off again. In front was the same man, with the same broken tank. He knew he wouldn't be coming back.",
+   "it": "La base perse hangar, serbatoi e centrale elettrica, ma non le piste. Dei venticinque caccia che la difesero, quindici furono abbattuti. Dopo quel messaggio, sulle portaerei cominciarono a cambiare le armi agli aerei. Nel pomeriggio, dei diciotto bombardieri della Hiryu ne ripartirono dieci. Davanti c'era lo stesso uomo, con lo stesso serbatoio rotto. Sapeva di non tornare."
+  }
+ }
+}
