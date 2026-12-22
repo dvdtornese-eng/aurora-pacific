@@ -18,7 +18,7 @@ const LONTANI: Dictionary[int, String] = {
 }
 ## dagli occhi al centro della testa, che è l'origine del modello
 const OCCHI_TESTA: Vector3 = Vector3(0.0, -0.01, 0.095)
-const SOTTO_GLI_OCCHI: float = -0.2          ## m: dalla cabina, più su di così del pilota non si disegna niente
+const SPANNA: float = 0.34                   ## m dalla camera: dalla cabina, più vicino di così del pilota non si disegna niente
 ## m: oltre non si disegna, se chi lo mette a sedere non dice dove finisce il vetro (il modello lontano dell'aereo è tutto chiuso)
 const VISTO_FINO_A: float = 160.0
 ## m: più in là basta la versione da lontano. Dove gli aerei perdono presto il dettaglio (telefono) la perde prima anche lui
@@ -49,8 +49,7 @@ var in_soggettiva: bool = false:
 	set(si):
 		if si != in_soggettiva:
 			in_soggettiva = si
-			for m: MeshInstance3D in _vicini:
-				m.mesh = _senza_testa(_intere[m]) if si else _intere[m]
+			_vicino_agli_occhi(si)
 
 
 ## una grandezza che insegue la meta senza scatti e senza rimbalzi, uguale a 30 e a 120 fotogrammi
@@ -80,8 +79,7 @@ static var _materiali: Dictionary[int, ShaderMaterial] = {}
 
 var _ossa: Skeleton3D
 var _vicini: Array[MeshInstance3D] = []
-var _intere: Dictionary[MeshInstance3D, Mesh] = {}
-static var _tagliate: Dictionary[Mesh, ArrayMesh] = {}
+static var _da_dentro: Dictionary[BaseMaterial3D, BaseMaterial3D] = {}
 var _lontano: MeshInstance3D
 var _stacco: float = VISTO_FINO_A * PARTE_VICINA
 var _fine: float = VISTO_FINO_A
@@ -297,42 +295,25 @@ func _monta(via: String) -> void:
 	for n: Node in _ossa.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = n as MeshInstance3D
 		_vicini.append(m)
-		_intere[m] = m.mesh
 		# si muove poco e sta dentro la cabina: un riquadro fisso costa meno che ricalcolarlo
 		m.custom_aabb = INGOMBRO
 
 
-## la stessa maglia senza ciò che sta attorno agli occhi. Stringere l'osso della testa non basta: colletto, cuffie e cinghie seguono anche
-## le spalle, e restavano stirati davanti alla camera (22/12, visuali dalla cabina)
-func _senza_testa(intera: Mesh) -> ArrayMesh:
-	if _tagliate.has(intera):
-		return _tagliate[intera]
-	var su: Array[int] = [_osso[&"Testa"], _osso[&"Collo"]]
-	var nuova: ArrayMesh = ArrayMesh.new()
-	for i: int in intera.get_surface_count():
-		var dati: Array = intera.surface_get_arrays(i)
-		var punti: PackedVector3Array = dati[Mesh.ARRAY_VERTEX]
-		var ossa: PackedInt32Array = dati[Mesh.ARRAY_BONES]
-		var pesi: PackedFloat32Array = dati[Mesh.ARRAY_WEIGHTS]
-		var quante: int = ossa.size() / punti.size()
-		var via: PackedByteArray = PackedByteArray()
-		via.resize(punti.size())
-		for k: int in punti.size():
-			var testa: float = 0.0
-			for j: int in quante:
-				if ossa[k * quante + j] in su:
-					testa += pesi[k * quante + j]
-			via[k] = int(testa > 0.3 or punti[k].y > SOTTO_GLI_OCCHI)
-		var facce: PackedInt32Array = dati[Mesh.ARRAY_INDEX]
-		var restano: PackedInt32Array = PackedInt32Array()
-		for f: int in range(0, facce.size(), 3):
-			if via[facce[f]] + via[facce[f + 1]] + via[facce[f + 2]] == 0:
-				restano.append_array([facce[f], facce[f + 1], facce[f + 2]])
-		dati[Mesh.ARRAY_INDEX] = restano
-		nuova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dati)
-		nuova.surface_set_material(i, intera.surface_get_material(i))
-	_tagliate[intera] = nuova
-	return nuova
+## Dagli occhi del pilota non si disegna ciò che sta a meno di una spanna da loro. Stringere l'osso della testa non basta: colletto, cuffie
+## e cinghie seguono anche le spalle, e restavano stirati davanti alla camera (22/12, visuali dalla cabina)
+func _vicino_agli_occhi(sparisce: bool) -> void:
+	for m: MeshInstance3D in _vicini:
+		for i: int in m.mesh.get_surface_count():
+			var suo: BaseMaterial3D = m.mesh.surface_get_material(i) as BaseMaterial3D
+			if suo == null:
+				continue
+			if not _da_dentro.has(suo):
+				var mt: BaseMaterial3D = suo.duplicate() as BaseMaterial3D
+				mt.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+				mt.distance_fade_min_distance = SPANNA
+				mt.distance_fade_max_distance = SPANNA + 0.01
+				_da_dentro[suo] = mt
+			m.set_surface_override_material(i, _da_dentro[suo] if sparisce else null)
 
 
 func _monta_lontano(squadra: int) -> void:

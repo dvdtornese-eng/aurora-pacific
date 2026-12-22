@@ -204,15 +204,13 @@ func prova_perso_e_soggettiva() -> void:
 	p.in_soggettiva = true
 	_vola(p, a, 1)
 	verifica(ossa.get_bone_pose_scale(ossa.find_bone(&"Testa")).x < 0.01, "dalla cabina la sua testa non si vede")
-	for m: Node in p.find_children("Pilota*", "MeshInstance3D", true, false):
-		var alto: float = -INF
-		var maglia: Mesh = (m as MeshInstance3D).mesh
-		for i: int in maglia.get_surface_count():
-			var dati: Array = maglia.surface_get_arrays(i)
-			for k: int in (dati[Mesh.ARRAY_INDEX] as PackedInt32Array):
-				alto = maxf(alto, (dati[Mesh.ARRAY_VERTEX] as PackedVector3Array)[k].y)
-		verifica(alto < -0.15 and alto > -0.45, "dalla cabina il pilota si ferma sotto gli occhi (%.2f m)" % alto)
+	var maglie: Array[Node] = p.find_children("*", "Skeleton3D", true, false)[0].find_children("*", "MeshInstance3D", true, false)
+	for m: Node in maglie:
+		var mt: BaseMaterial3D = (m as MeshInstance3D).get_active_material(0) as BaseMaterial3D
+		verifica(mt != null and mt.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED and mt.distance_fade_min_distance > 0.25, "dalla cabina colletto e cinghie non passano davanti agli occhi")
 	p.in_soggettiva = false
+	for m: Node in maglie:
+		verifica(((m as MeshInstance3D).get_active_material(0) as BaseMaterial3D).distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED, "da fuori il pilota si vede intero")
 	a.menomazioni.pilota = 0.0
 	_vola(p, a, 120)
 	verifica(p.posto(&"Testa").y < in_piedi - 0.02, "chi ha perso i sensi si accascia (%.3f m)" % (in_piedi - p.posto(&"Testa").y))
