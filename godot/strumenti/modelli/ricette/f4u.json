@@ -844,7 +844,7 @@
   "fusoliera": 12000,
   "ali": 9400,
   "raccordi": 800,
-  "coda": 2700,
+  "coda": 2400,
   "deriva": 1200,
   "timone": 1400,
   "equilibratore": 1800,
@@ -852,7 +852,7 @@
   "flap_dentro": 1100,
   "flap_fuori": 900,
   "elica": 3800,
-  "motore": 2800,
+  "motore": 2400,
   "labbro": 576,
   "scarichi": 400,
   "prese": 500,
@@ -863,7 +863,7 @@
   "luci": 200,
   "particolari": 220,
   "antenna": 120,
-  "carrello": 2700,
+  "carrello": 2400,
   "ruotino": 600,
   "vetro": 1500,
   "lontano": 2800
@@ -902,8 +902,7 @@
     ]
    ],
    "colore": "#4E5A3C",
-   "dentro": 0.012,
-   "triangoli": 3000
+   "dentro": 0.012
   }
  ],
  "texture": 4096,
@@ -2731,5 +2730,43 @@
   ],
   "alto": 0.905,
   "largo": 0.71
- }
+ },
+ "ritocchi": [
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.8
+    ],
+    [
+     -0.8,
+     0.85
+    ],
+    [
+     -2.5,
+     -2.322
+    ]
+   ],
+   "rientra": 0.012
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     0,
+     0.5
+    ],
+    [
+     0.6,
+     1.1
+    ],
+    [
+     0.7,
+     2.2
+    ]
+   ],
+   "orlo": 30
+  }
+ ]
 }

@@ -80,7 +80,7 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.2, 0.05, 6.1)], ["piano_dx", "piano_dx", Vector3(1.2, 0.05, 6.1)],
 		["radice_sx", "ala_sx", Vector3(-2.0, -0.5, 0.4)], ["ala_sx", "ala_sx", Vector3(-4.6, -0.2, 0.4)], ["punta_sx", "ala_sx", Vector3(-6.4, 0.0, 0.4)],
 		["radice_dx", "ala_dx", Vector3(2.0, -0.5, 0.4)], ["ala_dx", "ala_dx", Vector3(4.6, -0.2, 0.4)], ["punta_dx", "ala_dx", Vector3(6.4, 0.0, 0.4)]]},
-	"tbd": {"leggeri": 10000, "motore_z": -1.6, "ala_x": 0.9, "ala_z": 2.6, "coda_z": 5.0, "stab_x": 0.35, "deriva_y": 0.5, "semi": [
+	"tbd": {"leggeri": 5000, "motore_z": -1.6, "ala_x": 0.9, "ala_z": 2.6, "coda_z": 5.0, "stab_x": 0.35, "deriva_y": 0.5, "semi": [
 		["motore_sx", "motore", Vector3(-0.45, -0.2, -2.3)], ["motore_dx", "motore", Vector3(0.45, -0.2, -2.3)],
 		["muso", "fusoliera", Vector3(0.0, 0.1, -1.0)], ["abitacolo", "fusoliera", Vector3(0.0, 0.6, 0.6)],
 		["ventre", "fusoliera", Vector3(0.0, -0.8, 0.8)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, -0.1, 3.7)],
