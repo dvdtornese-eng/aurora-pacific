@@ -4,6 +4,7 @@ extends Prova
 
 const POSTO: Vector3 = Vector3(9000.0, 500.0, -7000.0)
 const TETTO_TELEFONO_MB: float = 12.0
+const TETTO_COMPUTER_MB: float = 38.0
 
 var _palco: Node3D
 var _viste: Dictionary[int, VistaMezzo] = {}
@@ -239,22 +240,24 @@ func prova_gli_incendi_si_accendono_e_si_spengono() -> void:
 	uguale(e.scoppi.vivi() + e.terra.colonne.quanti(), 0, "dopo un po' non c'è più niente")
 
 
-## tetto deciso il 22/12: tutti i disegni degli effetti sotto 12 MB sul telefono (compressi, un byte per punto, con i livelli)
-func prova_i_disegni_pesano_poco_sul_telefono() -> void:
-	var peso: float = 0.0
-	for nome: String in RicetteScoppi.FOGLI:
-		for coda: String in ["_telefono", "_moto_telefono"]:
-			var via: String = Scoppi.VIA_FOGLI + nome + coda + ".webp"
-			verifica(ResourceLoader.exists(via), "%s: c'è la copia per il telefono" % nome)
-			var t: Resource = load(via)
-			var a: TextureLayered = t as TextureLayered
-			if a != null:
-				peso += a.get_width() * a.get_height() * a.get_layers() * 4.0 / 3.0
-			else:
-				peso += _peso_piana(t as Texture2D)
-	peso += _peso_piana(load(Scoppi.VIA_FOGLI + "minuti.webp") as Texture2D)
-	verifica(peso / 1048576.0 < TETTO_TELEFONO_MB, "disegni degli effetti sul telefono: %.1f MB, tetto %.0f" % [peso / 1048576.0, TETTO_TELEFONO_MB])
-	nota("disegni degli effetti sul telefono: %.1f MB" % (peso / 1048576.0))
+## tetti decisi il 22/12: tutti i disegni degli effetti sotto 12 MB sul telefono e 38 sul computer (compressi, un byte per punto, con i
+## livelli). Il computer era a 66 su un tetto di 700 per tutto il gioco
+func prova_i_disegni_pesano_poco() -> void:
+	for caso: Array in [["telefono", ["_telefono", "_moto_telefono"], TETTO_TELEFONO_MB], ["computer", ["", "_moto"], TETTO_COMPUTER_MB]]:
+		var peso: float = 0.0
+		for nome: String in RicetteScoppi.FOGLI:
+			for coda: String in caso[1]:
+				var via: String = Scoppi.VIA_FOGLI + nome + coda + ".webp"
+				verifica(ResourceLoader.exists(via), "%s: c'è la copia per il %s" % [nome, caso[0]])
+				var t: Resource = load(via)
+				var a: TextureLayered = t as TextureLayered
+				if a != null:
+					peso += a.get_width() * a.get_height() * a.get_layers() * 4.0 / 3.0
+				else:
+					peso += _peso_piana(t as Texture2D)
+		peso += _peso_piana(load(Scoppi.VIA_FOGLI + "minuti.webp") as Texture2D)
+		verifica(peso / 1048576.0 < float(caso[2]), "disegni degli effetti sul %s: %.1f MB, tetto %.0f" % [caso[0], peso / 1048576.0, caso[2]])
+		nota("disegni degli effetti sul %s: %.1f MB" % [caso[0], peso / 1048576.0])
 
 
 func _peso_piana(t: Texture2D) -> float:

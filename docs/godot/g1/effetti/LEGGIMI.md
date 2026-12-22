@@ -14,7 +14,7 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
   (`godot --headless --path godot -s res://strumenti/effetti/frantuma.gd`, 4 secondi): se si dimentica, `prova_rottami.gd` si ferma.
 - Fori, strappi e bruciature si calcolano sulla vernice dell'aereo, nel punto colpito: nessuna immagine in più, nessuna chiamata in più.
 - La scia di un aereo colpito è un nastro continuo. Gli sbuffi compaiono solo quando sono così larghi da toccarsi: mai palline in fila.
-- I disegni sono cotti da noi (`fogli/`, licenze in `effetti/RISORSE.json`), con sei direzioni di luce: il fumo prende il sole giusto.
+- I disegni sono cotti da noi (`fogli/`, licenze in `effetti/RISORSE.json`; le misure le fa `strumenti/effetti/fogli_telefono.py`), con sei direzioni di luce: il fumo prende il sole giusto.
 
 - Ciò che brucia a terra (`terra.gd`) guarda le installazioni, non gli eventi: anche un replay che parte a metà ritrova i suoi incendi.
   Lontano resta solo la colonna (`colonne/`), sotto i 3,2 km si accende il fuoco vero di quel bersaglio.
@@ -54,7 +54,7 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Scie di siluri e periscopi | 14 (32 su PC) | 1 chiamata per tutte |
 | Pezzi di un aereo | 20.000 triangoli per tipo | da 12.000 (F6F) a 19.400 (B5N), 1 chiamata per tipo |
 | Lampi che illuminano chi guarda | 3 al secondo (fotosensibilità) | controllato dalla prova |
-| Texture degli effetti | 12 MB, la prova si ferma sopra | 11,5 MB |
+| Texture degli effetti | 12 MB (38 su PC), la prova si ferma sopra | 11,5 MB (34,5 su PC: erano 66) |
 | Forza massima del colore | 2,0 (oltre, il renderer Mobile taglia) | nella ricetta |
 | Lettura di profondità o schermo | mai | nessuna |
 | Chiamate in tutto, missione op3-m1 senza strumenti | | da 14 a 86, aerei compresi |
@@ -83,6 +83,7 @@ modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: q
 - Dentro una missione: `prove/effetti/battaglia.tscn` (`--guarda=tipo` segue un mezzo, `--fragili=2` fa affondare le navi con due bombe).
 
 ## Foto (profilo telefono)
+![Fogli del computer: a sinistra 66 MB, a destra 34,5](foto/memoria-prima-dopo.jpg)
 ![Il fumo di Pearl Harbor da venti chilometri, op1-s1](foto/pearl-da-venti-km.jpg)
 ![L'Arizona e lo sbarramento, telefono in piedi, op1-s1](foto/pearl-arizona-telefono-in-piedi.jpg)
 ![Wheeler in fiamme, op1-m1](foto/pearl-wheeler.jpg)
