@@ -122,7 +122,7 @@ static func se_ne_va(p: Partita, a: Aereo) -> bool:
 	if not p is Battaglia or not a.pare_nemico(p.giocatore):
 		return false
 	var g: GruppoMissione = (p as Battaglia).gruppi.get((p as Battaglia).gruppo_di(a.id))
-	return g != null and g.via
+	return g != null and (g.via or g.finito.has(a.id))
 
 
 static func sfuma(d: float) -> float:

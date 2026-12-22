@@ -481,6 +481,29 @@ func prova_chi_se_ne_va_si_lascia_andare() -> void:
 	banco.smonta()
 
 
+## chi ha sganciato e scappa non è più l'obiettivo, anche se il suo gruppo attacca ancora: in op3-g2 un bimotore più veloce portava chi
+## lo seguiva fuori dalla zona, e la missione era persa (22/12). A tiro si può ancora finire
+func prova_chi_ha_sganciato_non_e_piu_l_obiettivo() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g2"
+	b.prepara(Campagna.missione(&"op3-g2"), 1)
+	b.passo(ComandiVolo.new())
+	var g: GruppoMissione = b.gruppi[&"bimotori"]
+	var o: Obiettivi = Obiettivi.new()
+	var d: Dictionary = { "segna": ["bimotori"] }
+	var uno: Aereo = g.membri[0]
+	var due: Aereo = g.membri[1]
+	for a: Aereo in g.membri:
+		a.pos = b.giocatore.pos + Vector3(0, 0, 900)
+	uguale(Array(o.segnati(b, d, false)), [uno.id, due.id], "attaccano: segnati tutti e due")
+	g.finito[uno.id] = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [due.id], "uno ha sganciato: resta segnato l'altro")
+	uno.pos = b.giocatore.pos + Vector3(0, 0, 300)
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [uno.id, due.id], "è a tiro: lo si può finire")
+
+
 func _quadro(b: Banco) -> Array:
 	b.passi()
 	return [b.hud.contatori.chiave, b.hud.contatori.valore, b.hud.contatori.amico]
