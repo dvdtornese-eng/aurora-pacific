@@ -153,7 +153,7 @@ func impagina(area: Rect2, p: float) -> void:
 		riga.size = Vector2(h_volo, h_volo * 0.45)
 		riga.size.x = tasto_volo.size.x - 16.0 * p
 	_riga_volo.position = Vector2(8.0 * p, 5.0 * p)
-	_riga_aereo.position = Vector2(8.0 * p, h_volo - 5.0 * p - _riga_aereo.size.y)
+	_riga_aereo.position = Vector2(8.0 * p, h_volo - 5.0 * p - h_volo * 0.45)   # non size.y: può essere ancora quella del carattere di prima
 	_scritte()
 
 
