@@ -91,7 +91,7 @@ async function apri(motore, [width, height]) {
 async function guarda(motore, nome, porta, dove, scelte) {
   const difetti = [], prese = new Set(), t0 = Date.now(), pagina = await apri(motore, SCHERMI[nome]);
   let righe = [];
-  const args = ['--profilo=web', op.prepara ? '--prepara' : '--giudica', '--misura', '--foto=user://f', `--larga=${Math.min(SCHERMI[nome][0], 450)}`, `--inquadrature=${scelte.join(',')}`];
+  const args = ['--profilo=web', op.prepara ? '--prepara=tutto' : '--giudica', '--misura', '--foto=user://f', `--larga=${Math.min(SCHERMI[nome][0], 450)}`, `--inquadrature=${scelte.join(',')}`];
   await pagina.vai(`http://127.0.0.1:${porta}/?${args.map((a) => `a=${encodeURIComponent(a)}`).join('&')}`);
   while (!pagina.chiusa && prese.size < scelte.length && Date.now() - t0 < Number(op.attesa || 420) * 1000) {
     await new Promise((f) => { setTimeout(f, 1000); });

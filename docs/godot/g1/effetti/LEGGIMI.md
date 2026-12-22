@@ -97,6 +97,9 @@ I limiti sono quelli del telefono (`ProfiloGrafico.leggero()`). Foto col rendere
 vero: `node godot/strumenti/effetti/prova-browser.mjs --motore chromium|webkit --formati iphone-lato,iphone,ipad` (2 minuti): esporta le inquadrature,
 fa scoppiare e bruciare, conta fuoco vivo, arancio e fumo scuro (`vede` in `inquadrature.json`; «niente X» e «poco X» mettono un massimo). Con le esplosioni nere rimesse apposta segna 4 errori.
 Con `--prepara si` conta invece gli shader nati combattendo, in 16 scene, dopo la preparazione vera del gioco: il 22/12 erano 57 (in 12 scene), ora 0.
+Passa `--prepara=tutto`, se no l'attesa prepara solo ciò che serve a quella missione (notte e pioggia no) e la conta li segna. L'attesa **nasconde** ciò che ha
+già disegnato: chi in `Effetti.mostra` usa un aereo deve prima renderlo visibile. Dal terzo giro online i fori sulla pelle (`feriti`) non li vedeva nessuno, e
+il gioco si fermava al primo aereo colpito.
 `--esporta CARTELLA` fa solo la pagina, `--pagina CARTELLA` prova solo quella: servono dove il browser gira su una macchina senza Godot.
 Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scena; un aereo che esplode ne aggiunge 2 o 3. Velocità su un iPhone vero: [DA VERIFICARE].
 

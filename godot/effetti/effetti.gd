@@ -19,7 +19,7 @@ const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "de
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -161,12 +161,15 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 	var sul_mare := Vector3(dove.x, 0.0, dove.z * 3.0)
 	match cosa:
 		&"scie": nastri.mostra(dove)
-		&"rottami", &"monconi":
+		&"feriti", &"rottami", &"monconi":
 			for chi: int in viste:
 				var t: Rottami.Tipo = _tipo(chi)
 				if t == null:
 					continue
-				if cosa == &"rottami":
+				viste[chi].visible = true          # l'attesa nasconde chi ha già disegnato
+				if cosa == &"feriti":
+					danni.brucia(viste[chi], t, &"fusoliera", 0.6)
+				elif cosa == &"rottami":
 					rottami.esplodi(t, Transform3D(Basis.IDENTITY, dove), Vector3.ZERO, chi, t.tutti(), 0.2)
 				else:
 					danni.perdi(viste[chi], t, pezzi_di(&"ala_sx", Vector3.LEFT, t.apertura))
