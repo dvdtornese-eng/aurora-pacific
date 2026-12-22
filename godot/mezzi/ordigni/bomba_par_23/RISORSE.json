@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "mezzi/ordigni/bomba_100 e personaggi/paracadute/calotta.glb: https://www.meshy.ai/posts/Depth-Charge-019fbd5f-1487-758f-a4ad-7e08ac926376 «Depth Charge»: 135.530 triangoli, come il file scaricato il 22/12/2026",
+   "autore": "theanh75 e lucasmedeirosanjo, con Meshy",
+   "licenza": "cc0",
+   "modifiche": "Bomba e calotta (personaggi/paracadute, di lucasmedeirosanjo con Meshy, cc0) rimpicciolite, alleggerite e unite con strumenti/modelli/parafrag.py."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "theanh75, con Meshy",
+   "licenza": "cc0"
+  }
+ ]
+}

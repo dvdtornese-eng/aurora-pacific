@@ -5,6 +5,7 @@ const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
+const Caduta := preload("res://interfaccia/hud/caduta.gd")
 ## chi apre in formazione dietro al capo, prima che la radio dica dove andare: mezzo minuto senza un obiettivo da mostrare
 const SI_ASPETTA: Array[StringName] = [&"op1-s2", &"op3-s2", &"op7-m1", &"op7-m2"]
 
@@ -178,6 +179,7 @@ func prova_carico_senza_parole() -> void:
 	for quattro: String in ["bombe_500_x4", "bombe_500_rit_x4"]:       # ne mostrava due o tre: leggeva il nome del carico, non che cosa c'è dentro
 		uguale(HudVolo.sagome_del_carico(quattro), PackedByteArray([0, 0, 0, 0]), "%s: quattro bombe grandi" % quattro)
 	uguale(HudVolo.sagome_del_carico("razzi_x8"), PackedByteArray([3, 3, 3, 3]), "otto razzi, quattro coppie")
+	uguale(HudVolo.sagome_del_carico("razzi_x6"), PackedByteArray([3, 3, 3]), "sei razzi, tre coppie")
 	for carico: StringName in Ordigno.CARICHI:
 		verifica(not HudVolo.sagome_del_carico(carico).is_empty(), "%s ha la sua sagoma" % carico)
 	# le tre missioni leggono il carico dai loro dati
@@ -353,6 +355,35 @@ func _dati(obiettivo: Dictionary, segna: Array = []) -> Dictionary:
 	return { "obiettivi": [obiettivo], "segna": segna, "punti": { "isola": [0, 42000] } }
 
 
+## op7-g1 (22/12, regole 23): seguendo il capo si passa davanti alla nave di guardia. Lì il mirino del siluro non si accende: l'unico siluro
+## serve per l'incrociatore, e chi obbediva al segno perdeva la missione dopo un minuto. Dato l'ordine («larga»), il mirino c'è
+func prova_il_mirino_di_caduta_aspetta_l_ordine() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op7-g1"
+	b.prepara(Campagna.missione(&"op7-g1"), 1)
+	b.passo(ComandiVolo.new())
+	var dati: Dictionary = Campagna.missione(&"op7-g1")
+	var o: Obiettivi = Obiettivi.new()
+	o.aggiorna(b)
+	verifica(o.trattieni(b, dati), "prima dell'ordine il mirino di caduta aspetta")
+	b.storia.scattati[&"larga"] = b.secondi()
+	verifica(not o.trattieni(b, dati), "dato l'ordine, il mirino si accende")
+	verifica(not o.trattieni(b, _dati({"segna": [{"cosa": "incrociatore", "col_carico": true}]})), "un bersaglio segnato da subito non fa aspettare")
+	verifica(not o.trattieni(b, _dati({"segna": ["incrociatore"]})), "senza un bersaglio per il carico non si aspetta niente")
+	var c: Caduta = Caduta.new()
+	c.trattieni = true
+	var camera: Camera3D = Camera3D.new()
+	c.aggiorna(b, camera, Rect2(0.0, 0.0, 844.0, 390.0))
+	verifica(c.ora == null and not c.a_segno, "trattenuto, non si disegna")
+	camera.free()
+	c.free()
+	var banco: Banco = _banco("")
+	Sessione.inizia(Battaglia.new(), Campagna.missione(&"op7-g1"), 1, banco.comandi)
+	banco.passi(2)
+	verifica(banco.hud.caduta.trattieni, "e in volo l'HUD lo dice al mirino")
+	banco.smonta()
+
+
 ## un posto dove andare: un anello ambra se si vede, una freccia al bordo se è alle spalle, e in alto quanto manca
 func prova_segno_sul_posto() -> void:
 	var p: Missione = Missione.new()
@@ -417,6 +448,22 @@ func prova_quando_si_segna() -> void:
 	uguale(quanti.call({ "cosa": "linea", "nascosto": true })[1], 0, "riconosciuto: il segno passa sull'aereo")
 
 
+## la nave si chiama col nome che le dà la missione, non col tipo della gemella che le presta il modello (op8-m4: LEXINGTON, non ESSEX)
+func prova_la_nave_ha_il_suo_nome() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op8-m4"
+	var d: Dictionary = Campagna.missione(&"op8-m4")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	for id: StringName in [&"via", &"ritorno", &"occupato"]:
+		b.storia.scattati[id] = 0
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["casa"] = 0
+	uguale(o.quadro(b, d, true)[0], "LEXINGTON", "la Lexington si legge col suo nome")
+	b.per_nave[&"lexington"].insegna = ""
+	uguale(o.quadro(b, d, true)[0], "ESSEX", "senza un nome suo resta quello del tipo")
+
+
 ## chi si scorta è segnato finché nessuno gli sta addosso, poi il segno passa a chi lo attacca (op1-g1: i bombardieri e i P-40)
 func prova_scorta_si_segna_chi_attacca() -> void:
 	var b: Battaglia = Battaglia.new()
@@ -458,6 +505,29 @@ func prova_scorta_si_segna_chi_attacca() -> void:
 	b.giocatore.ruolo = &"bombardiere"
 	b.passo_n += 60
 	uguale(Array(o.segnati(b, d, false)), nostri, "chi non è un caccia resta in formazione")
+
+
+## un nemico che se ne va e passa accanto ai compagni non si tiene il segno: in op3-g1 lo aveva per mezzo minuto, chi gioca gli andava dietro
+## e la guida cadeva (22/12, seconda serie di partite)
+func prova_chi_se_ne_va_non_ruba_il_segno_alla_scorta() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.missione = &"op3-g1"
+	var d: Dictionary = Campagna.missione(&"op3-g1")
+	b.prepara(d, 1)
+	b.passo(ComandiVolo.new())
+	var o: Obiettivi = Obiettivi.new()
+	o.stati["scorta"] = 0
+	b.storia.scattati[&"fumo"] = 0.0                        # i primi non sono più fra i segnati della missione
+	var kate: Aereo = b.mezzi_di(&"kate")[0] as Aereo
+	for a: Aereo in b.aerei:
+		if a.squadra != b.giocatore.squadra:
+			a.pos = kate.pos + Vector3(0, 0, 300)
+	var g: GruppoMissione = b.gruppi[&"primi"]
+	var guida: int = (b.mezzi_di(&"guida")[0] as Mezzo).id
+	verifica(not o.segnati(b, d, false).has(guida), "li attaccano: il segno è su chi attacca")
+	g.via = true
+	b.passo_n += 60
+	uguale(Array(o.segnati(b, d, false)), [guida], "se ne vanno, anche se passano lì accanto: il segno torna sulla guida")
 
 
 ## chi ha finito i colpi e torna a casa non tira più via chi gioca: niente cerchio dell'anticipo oltre 450 m (op3-m2, 22/12)
@@ -550,6 +620,15 @@ func prova_riquadro_in_alto() -> void:
 	p.aerei[-1].vivo = false
 	uguale(_quadro(b), ["BOMBERS", "4", false], "uno di meno")
 	b.smonta()
+	# i C-47 da scortare sono trasporti, non bombardieri (op5-m2)
+	var c47: Aereo = Aereo.new()
+	c47.tipo = &"c47"
+	c47.ruolo = &"bombardiere"
+	uguale(Obiettivi._nome_degli_aerei([c47]), "TRANSPORTS", "un C-47 non è un bombardiere")
+	var prima: String = Traduzioni.lingua
+	Traduzioni.imposta("it")
+	uguale(Traduzioni.t("TRANSPORTS"), "TRASPORTI", "e in italiano si legge")
+	Traduzioni.imposta(prima)
 	b = _banco("")
 	uguale(_quadro(b), ["ZEROS", "4", false], "volo libero")
 	b.smonta()
@@ -567,6 +646,8 @@ func prova_riquadro_nelle_missioni_vere() -> void:
 			b.passo(ComandiVolo.new())
 		o.aggiorna(b)       # senza eventi, come quando si riprende da metà
 		var q: Array = o.quadro(b, dati, false)
+		if id == &"op5-m2":
+			uguale(q, ["TRANSPORTS", "3", true], "si contano i trasporti, anche se i segni stanno sui caccia")
 		nota("%s: %s" % [id, " ".join(q.map(func(v: Variant) -> String: return str(v)))])
 		verifica(q.is_empty() or q[0] != "ZEROS" or id in [&"op8-m1", &"op9-m1"], "%s: gli Zero non sono l'obiettivo" % id)   # a Saipan sì: si va a togliere loro il cielo; e sopra la Essex le file da rompere sono le loro
 		for d: Dictionary in dati["obiettivi"]:

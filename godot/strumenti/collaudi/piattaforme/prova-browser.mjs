@@ -7,7 +7,7 @@
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
-//        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, e due foto dopo]
+//        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, o un tasto (Digit1), e due foto dopo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
 // «aperto» è il browser di tutti i giorni, senza safaridriver: su un Mac vero misura quanto corre davvero (browser-aperto.mjs).
@@ -258,7 +258,8 @@ async function apri(motore, nome, server) {
       await pagina.evaluate(() => { window.__spia.scatto = null; window.__spia.scatta = true; }); await pausa(4000);
       return stampa(await pagina.evaluate(() => window.__spia.scatto));
     },
-    tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })), chiudi: () => browser.close(),
+    tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })),
+    batti: (tasto) => pagina.keyboard.press(tasto, { delay: 150 }), chiudi: () => browser.close(),
   });
 }
 
@@ -307,6 +308,8 @@ async function apriSafari(nome) {
       for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return stampa(d); await pausa(500); }
       throw new Error('il gioco non disegna più: nessun fotogramma in un minuto');
     },
+    batti: (tasto) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'tasti',
+      actions: [{ type: 'keyDown', value: tasto.slice(-1).toLowerCase() }, { type: 'pause', duration: 150 }, { type: 'keyUp', value: tasto.slice(-1).toLowerCase() }] }] }),
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome.startsWith('mac') ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
     pesi,
@@ -422,8 +425,12 @@ async function tappa(motore, server, quale, nome, dove) {
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
     await foto(quale);
     if (quale === 'volo' && op.premi) {      // un tasto dello schermo: «--premi 0.72x0.62», in parti della pagina
-      const [px, py] = op.premi.split('x').map(Number), [lx, ly] = await pagina.valuta(() => [innerWidth, innerHeight]);
-      await pagina.tocca(px * lx, py * ly);
+      if (/^[A-Z]/.test(op.premi)) {         // o un tasto del computer, col nome del browser: «--premi Digit1»
+        await pagina.batti(op.premi);
+      } else {
+        const [px, py] = op.premi.split('x').map(Number), [lx, ly] = await pagina.valuta(() => [innerWidth, innerHeight]);
+        await pagina.tocca(px * lx, py * ly);
+      }
       for (const n of [1, 2]) { await pausa(1500); await foto(`tocco-${n}`); }
     }
     if (quale === 'volo') {

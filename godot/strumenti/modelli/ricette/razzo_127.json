@@ -1,0 +1,84 @@
+{
+ "id": "razzo_127",
+ "categoria": "ordigno",
+ "nome": "Razzo HVAR da 5 pollici",
+ "versione": 1,
+ "dal": "1944-07-01",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "uso": "Razzo americano da 5 pollici sotto le ali: F4U, F6F, P-47.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "misure": {
+  "larghezza": 0.304,
+  "altezza": 0.304,
+  "lunghezza": 1.715
+ },
+ "quota": -0.152,
+ "triangoli": {
+  "vicino": 900,
+  "lontano": 80
+ },
+ "texture": {
+  "vicino": 512,
+  "lontano": 64
+ },
+ "lontano_da": 120,
+ "sporge": 0.02,
+ "raggio": 0.06,
+ "ombra_m": 0.3,
+ "lontano_cuoci": [
+  0.1,
+  0.3
+ ],
+ "livrea": {
+  "chiaro": 0.9,
+  "dettaglio": 0.35,
+  "zone": [
+   {
+    "colore": "#7D8487",
+    "ruvido": 0.55,
+    "metallo": 0.25
+   },
+   {
+    "colore": "#39432F",
+    "y": [
+     0.43,
+     0.9
+    ],
+    "ruvido": 0.6,
+    "metallo": 0.15
+   }
+  ],
+  "colature": "#4A4D4C",
+  "sabbia": "#7D8487"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/tiny-tim-rocket-79ce5209fb184708b21d92a91a7eee02 «Tiny Tim Rocket»",
+   "autore": "jokesforboats (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/prepara_edificio.py e la ricetta razzo_127.json: portato alle misure vere dell'HVAR (il fratello piccolo del Tiny Tim, stessa forma), testata verde e corpo grigio, alleggerito, versione da lontano.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte date dallo script",
+   "autore": "jokesforboats (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Modificato: ridipinto e rimpicciolito",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
+  }
+ ],
+ "da_rifare": [
+  "La testata del Tiny Tim è più lunga di quella dell'HVAR: la distingue la tinta, non la forma."
+ ],
+ "fonti": {
+  "misure": "171,45 cm di lunghezza, 12,7 di diametro, 39,62 fra le punte delle alette (Smithsonian, A19660028000)",
+  "colore": "grigio con la testata verde scuro (Smithsonian, A19660028000)"
+ }
+}

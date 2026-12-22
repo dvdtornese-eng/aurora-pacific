@@ -2,6 +2,7 @@ extends Node3D
 ## Un aereo visto come lo vede chi gioca: la camera è quella vera (Regia), una foto per ogni visuale che si può scegliere, più gli
 ## sguardi in giro dalla cabina, la camera libera tutt'intorno. Serve a cercare i difetti dei modelli, non è una prova.
 ##   SCENA=res://prove/modelli/foto_visuali.tscn strumenti/mondo/scatta.sh --res 1300x600 --profilo=web --tipi=sbd,a6m --foto=CARTELLA
+##   --libere=nome:giro:alzata:distanza;…   altre foto girando attorno all'aereo
 ##   --solo=cabina,ala   solo le foto con quei nomi    --livrea=…   --carrello   ruote fuori   --flap=1    --mare=no   solo il cielo: dal cloud cinque volte più svelto
 
 ## nome, vista, sguardo (gradi: destra, alto), distanza della camera libera
@@ -68,7 +69,11 @@ func _un_aereo(tipo: StringName, profilo: ProfiloGrafico, regia: Regia, solo: Pa
 		v.disegna(1.0, 1.0 / 30.0)
 	regia.viste = {1: v}
 	regia.inquadra(v)
-	for f: Array in FOTO:
+	var foto: Array = FOTO.duplicate()
+	for x: String in _opzioni.get("libere", "").split(";", false):
+		var q: PackedStringArray = x.split(":")
+		foto.append([q[0], Regia.Vista.LIBERA, q[1], q[2], q[3]])
+	for f: Array in foto:
 		if not solo.is_empty() and not solo.has(String(f[0])):
 			continue
 		regia.metti_vista(f[1] as Regia.Vista)

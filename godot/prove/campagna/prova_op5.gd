@@ -25,6 +25,39 @@ func prova_op5_m1_gli_zero_arrivano_alle_spalle() -> void:
 			verifica(a.vel.x > 100.0, "op5-m1: volano dalla stessa parte del giocatore")
 
 
+## op5-m2: tre trasporti scendono uno per volta sulla pista in salita; chi li segue giù glieli toglie di dosso, chi sta a guardare ne perde due
+func prova_op5_m2_il_ponte_di_wau() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-m2", 0.5, 3)
+	for id: StringName in [&"libero_uno", &"terra_uno", &"bombardieri", &"ferito", &"dalla_montagna", &"finita"]:
+		verifica(b.storia.scattati.has(id), "op5-m2: chi la vince passa da «%s»" % id)
+	var pista: Ponte = Portaerei.di(b, &"wau")
+	var fermi: Array[Aereo] = []
+	for g: StringName in [&"uno", &"due"]:
+		var a: Aereo = b.primo_di(g)
+		if a != null and a.vivo:
+			fermi.append(a)
+			var dove: Vector3 = pista.dentro(a.pos)
+			verifica(a.a_terra and pista.sopra(dove.x, dove.z), "op5-m2: «%s» è fermo sulla pista" % g)
+	if fermi.size() == 2:
+		verifica((fermi[0].pos - fermi[1].pos).length() > 25.0, "op5-m2: e non uno dentro l'altro")
+	uguale(_gioca(&"op5-m2", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-m2: i compagni non la vincono da soli")
+
+
+## un trasporto può cadere anche senza che la storia lo decida (una collina, un urto): la missione lo sa e va avanti. Prima l'aspettava per sempre
+func prova_op5_m2_un_trasporto_caduto_da_solo_conta_come_perso() -> void:
+	for g: StringName in [&"uno", &"due", &"tre"]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op5-m2"), 1)
+		for i: int in 60 * 14:
+			if i == 120:
+				b.abbatti(g, 1, false)
+			b.eventi.clear()
+			b.passo(ComandiVolo.new())
+			b.passo_n += 1
+		var suo: StringName = StringName("perso_" + g)
+		verifica(b.storia.scattati.has(suo), "op5-m2: «%s» caduto da solo fa scattare «%s»" % [g, suo])
+
+
 ## op5-m3: si spazza il ponte, la bomba salta sull'acqua, e il cacciatorpediniere colpito dal capo finisce addosso a uno dei suoi
 func prova_op5_m3_il_mare_di_bismarck() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-m3", 0.5, 3)
@@ -117,6 +150,29 @@ func prova_op5_s2_di_traverso_la_foto_non_viene() -> void:
 		uguale(b.storia.scattati.has(&"foto_w2"), not di_traverso, "op5-s2: foto %s" % ("di traverso" if di_traverso else "lungo la pista"))
 
 
+## i segni della foto stanno in fila sopra la pista, a quota di volo: chi li segue uno dopo l'altro porta via tre foto. Segnati gli aerei a terra
+## si puntava il muso in basso e di sbieco, e col pollice finto si perdeva 3 volte su 3 (22/12)
+func prova_op5_s2_chi_segue_i_segni_fa_le_foto() -> void:
+	var dati: Dictionary = Campagna.missione(&"op5-s2")
+	var segnati: Array = (dati["obiettivi"][0]["segna"] as Array).map(func(v: Dictionary) -> String: return v["cosa"])
+	for pista: String in ["w", "b", "p"]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(dati, 1)
+		var posti: Array[Vector3] = []
+		for n: int in [1, 2, 3]:
+			verifica(segnati.has("sopra_%s%d" % [pista, n]), "op5-s2: il segno sulla pista «%s», foto %d" % [pista, n])
+			posti.append(b.luogo("sopra_%s%d" % [pista, n]))
+		var rotta: Vector3 = (posti[2] - posti[0]).normalized()
+		b.storia.scattati[&"nascosti"] = 0.0
+		b.giocatore.metti(posti[0] - rotta * 250.0, rotta, 135.0)
+		var c: ComandiVolo = ComandiVolo.new()
+		for i: int in 60 * 11:
+			b.passo(c)
+			b.passo_n += 1
+		for n: int in [1, 2, 3]:
+			verifica(b.storia.scattati.has(StringName("foto_%s%d" % [pista, n])), "op5-s2: dritto da un segno all'altro viene la foto %d della pista «%s»" % [n, pista])
+
+
 ## op5-g1: i quadrimotori in alto sono un trucco. Il gesto: lasciarli perdere e buttarsi sui bimotori a pelo d'acqua
 func prova_op5_g1_l_inganno_dei_quadrimotori() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op5-g1", 0.5, 3)
@@ -134,3 +190,27 @@ func prova_op5_g1_chi_guarda_in_alto_perde_le_navi() -> void:
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"scendi"), "op5-g1: il capo richiama chi resta in alto")
 	verifica(b.storia.scattati.has(&"presa_a_uno") and b.storia.scattati.has(&"presa_a_due"), "op5-g1: chi arriva indisturbato prende la sua nave")
+
+
+## op5-s1: quattro stormi di fila, muso contro muso, poi l'ultimo da raggiungere prima della benzina
+func prova_op5_s1_allarme_su_port_moresby() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op5-s1", 0.5, 3)
+	for id: StringName in [&"seconda_passata", &"zeri", &"quarta_passata", &"tre_soli", &"uno", &"tre_giu", &"deciso"]:
+		verifica(b.storia.scattati.has(id), "op5-s1: chi la vince passa da «%s»" % id)
+	uguale(_gioca(&"op5-s1", 0.0, 7, "medio", true).esito, &"sconfitta", "op5-s1: i compagni non la vincono da soli")
+
+
+## il gesto deve pagare: in otto passaggi di muso (due partite) ne cadono almeno tre, prima di girarsi a inseguire
+func prova_op5_s1_di_muso_cadono() -> void:
+	var giu: int = 0
+	for seme: int in [3, 5]:
+		var b: Battaglia = Battaglia.new()
+		b.prepara(Campagna.missione(&"op5-s1"), seme)
+		var chi: PilotaFinto = PilotaMissione.per(&"op5-s1", seme)
+		while not b.finita and not b.storia.scattati.has(&"tre_soli"):
+			b.eventi.clear()
+			b.passo(chi.decidi(b))
+			b.passo_n += 1
+			for e: Evento in b.eventi:
+				giu += int(e.tipo == Evento.Tipo.ABBATTUTO and e.da == b.giocatore.id)
+	verifica(giu >= 3, "op5-s1: di muso ne cadono (%d in otto passaggi)" % giu)

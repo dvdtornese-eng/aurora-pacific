@@ -331,6 +331,26 @@ func prova_il_fumo_che_si_attraversa_si_dirada() -> void:
 			verifica(not (strato.has("dirada") and strato.get("forma", "") == "scintilla"), "%s: nelle scintille quel posto è l'esposizione" % nome)
 
 
+## visto nel video del 22/12: nel filmato della contraerea i disegni dal secondo al nono sono una stella a punte. Lampo, poi subito lo sbuffo tondo
+func prova_la_contraerea_non_nasce_a_stella() -> void:
+	for ricetta: Dictionary in [RicetteScoppi.TUTTE[&"flak"], RicetteScoppi.LUNGHE[&"sbarramento"]]:
+		for strato: Dictionary in ricetta["strati"]:
+			if str(strato["disegno"]) == "a":
+				verifica(float(strato.get("primo", 0.0)) <= -0.28, "salta la parte a punte (parte da %.2f)" % strato.get("primo", 0.0))
+	var codice: String = (load("res://effetti/scoppi/particelle.gdshader") as Shader).code
+	verifica(codice.contains("altro[s].x < 0.0 && t < LAMPO_S"), "e prima fa il lampo")
+
+
+## visto nello stesso video: spento il fuoco (disegno 20 del filmato) la palla restava una zolla nera coi bordi netti. Lì deve già sfumare nel fumo
+func prova_la_palla_di_fuoco_spenta_sfuma() -> void:
+	for strato: Dictionary in RicetteScoppi.TUTTE[&"aereo"]["strati"]:
+		if str(strato["disegno"]) == "a":
+			var f: float = pow(20.0 / 35.0, float(strato["tempo"]))
+			var resta: float = 1.0 - smoothstep(float(strato["sparisce"]), 1.0, f)
+			verifica(resta < 0.8, "spenta, copre ancora %.2f" % resta)
+			verifica(Color(strato["tinta"]).get_luminance() > 0.26, "e la fuliggine non è nera")
+
+
 ## Davide, 16/12: niente puntini né nuvolette in fila. Gli sbuffi dietro un aereo compaiono solo quando si toccano fra loro
 func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	var strati: Array = RicetteScoppi.AEREI["strati"]
