@@ -36,6 +36,18 @@ func apri(id: String) -> void:
 	_terra = GrigliaQuote.di_mappa(mappa)
 
 
+## lo stesso posto con un altro tempo. Un oggetto nuovo, perché i ritratti di una partita (Copia) condividono il loro mondo
+func gemello() -> MondoSim:
+	var m: MondoSim = MondoSim.new()
+	m.vento = vento
+	m.sole = sole
+	m.mappa = mappa
+	m.vento_nuvole = vento_nuvole
+	m.livello = livello
+	m._terra = _terra
+	return m
+
+
 ## quota del terreno o del mare in un punto, m
 func quota_suolo(x: float, z: float) -> float:
 	return maxf(_terra.quota(x, z), 0.0) if _terra != null else 0.0

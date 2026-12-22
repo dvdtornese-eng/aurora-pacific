@@ -269,7 +269,7 @@ func prova_triangoli_e_pesi() -> void:
 		"roi": [Vector3(6449, 4270, 1070), Vector3(-850, 200, 650), Vector3(2000, 170, 750), Vector3(1150, 60, 0), Vector3(-1900, 220, 1900)],
 	}
 	# oltre il tetto il telefono soffre; a volo basso sopra Namur le palme pesano (non hanno il cartoncino lontano)
-	var tetti: Dictionary[String, int] = {"high": 900000, "mobile": 420000}
+	var tetti: Dictionary[String, int] = {"high": 900000, "mobile": 420000, "web": 400000}
 	for id: String in posti:
 		var byte: int = FileAccess.get_file_as_bytes(MAPPE + id + ".bin").size() + FileAccess.get_file_as_bytes(MAPPE + id + ".json").size()
 		for f: String in DirAccess.get_files_at("res://isole/dati/%s/" % id):
