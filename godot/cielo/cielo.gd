@@ -134,6 +134,9 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_cielo.radiance_size = radianza(avanti)
 	RenderingServer.directional_shadow_atlas_set_size(lato_ombre(avanti), true)      # 16 bit
 	_ambiente.glow_enabled = p.bagliore
+	# dithering fermo (niente TIME) di mezzo livello sull'immagine finita: senza, le sfumature del cielo a 8 bit fanno fasce
+	if is_inside_tree():
+		get_viewport().use_debanding = true
 	# il renderer Mobile taglia l'immagine a 2,0: con la soglia del computer (2,2) sul telefono non brillava niente
 	_ambiente.glow_hdr_threshold = soglia_bagliore(avanti)
 	# SSAO, SSIL, SSR e nebbia volumetrica: il renderer Mobile non li disegna

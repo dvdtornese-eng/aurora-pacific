@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-from rumore import Campo, liscio
+from rumore import Campo, fondale_byte, liscio
 
 QUI = pathlib.Path(__file__).resolve().parent
 GIOCO = QUI.parent.parent
@@ -761,10 +761,7 @@ def main():
     mare = (ndimage.distance_transform_edt(~terra) - ndimage.distance_transform_edt(terra)).astype(np.float32) * passo
     dist = np.where(terra, mare, np.minimum(np.maximum(-fd, 0.0), np.maximum(mare, 0.0)))
     # valori a gradini fini (2 cm, mezzo metro, 1/64): il mare non li vede e il file si comprime meglio
-    a_passi = lambda v, k: np.round(v * k) / k
-    rgba = np.stack([(a_passi(fh, 50) - QUOTA_MIN) / (QUOTA_MAX - QUOTA_MIN), a_passi(np.clip(0.5 + dist / 1024.0, 0, 1), 2048),
-                     a_passi(cor, 64), np.zeros_like(cor)], -1)
-    scrivi(DATI / "fondale.bin", rgba.astype("<f2"))
+    scrivi(DATI / "fondale.bin", fondale_byte(fh, dist, cor, passo))
 
     suoli = {nome: Suolo(t, nome) for nome in RIQUADRI}
     isole = {nome: cuoci_isola(suoli[nome], nome) for nome in RIQUADRI}

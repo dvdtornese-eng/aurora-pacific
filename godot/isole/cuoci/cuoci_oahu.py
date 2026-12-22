@@ -14,7 +14,7 @@ from scipy import ndimage
 
 import oahu_contorni as C
 from oahu_scarica import LAT0, LON0, M_LAT, M_LON, Mosaico
-from rumore import Campo, liscio
+from rumore import Campo, fondale_byte, liscio
 
 QUI = pathlib.Path(__file__).resolve().parent
 GIOCO = QUI.parent.parent
@@ -171,6 +171,7 @@ class Terra:
         terra |= buchi & (self.porto(x, z) < 0.5)
         d = (ndimage.distance_transform_edt(terra) - ndimage.distance_transform_edt(~terra)).astype(np.float32) * p16
         d -= np.sign(d) * p16 / 2
+        d = ndimage.gaussian_filter(d, 1.0)          # la riva non segue i quadretti dei punti a 16 m
         self.costa = Griglia(d, X0, Z0, p16)
         del x, z, d16, terra
         self.n = {k: Campo(s, m) for k, s, m in (("largo", 301, 4300), ("riva", 302, 420), ("sasso", 303, 160))}
@@ -195,6 +196,10 @@ class Terra:
         fondo_porto = -np.interp(fuori, [0, 16, 40, 90], [3.0, 8.0, 12.0, 14.5])
         mare = mare * (1.0 - nel_porto) + fondo_porto * nel_porto
         h = np.where(d > 0.0, su, mare)
+        # sulla riva la quota va con la distanza, da tutte e due le parti: così la linea dell'acqua disegnata con i punti a
+        # 32 m segue la costa vera invece di fare la scala (prima si saltava da +0,6 a -3 m da un punto all'altro)
+        riva = liscio(56.0, 24.0, np.abs(d))
+        h = h * (1.0 - riva) + d * 0.07 * riva
         for centro, rotta, lungo, largo_, quota, sfuma in SPIANATE:
             s = rettangolo(x, z, centro, verso(rotta), lungo, largo_)
             w = liscio(-sfuma, 0.0, s) * liscio(0.0, 40.0, d)
@@ -225,6 +230,19 @@ PAESI = [  # (x, z, raggio, pieno): abitati del 1941, solo macchie di tetti fra 
     (9700, 9900, 420, 0.5), (-1500, 14700, 380, 0.7), (-5750, -12950, 450, 0.6), (-13000, 6500, 700, 0.35),
 ]
 HONOLULU = [(13800, 16400), (15800, 18300), (18200, 19200), (19800, 20500), (21800, 22300), (23500, 21600)]
+
+
+def boschetti_basi(x, z, rumore):
+    """Dove crescono gli alberi attorno ai campi d'aviazione: in una corona fuori dal terreno spianato (fra 25 e 420 m), a
+    boschetti, mai sulle piste né sulle loro testate. 0..1."""
+    dentro = np.full(x.shape, -1e9)
+    for centro, rotta, lungo, largo, _q, _s in SPIANATE:
+        dentro = np.maximum(dentro, rettangolo(x, z, centro, verso(rotta), lungo, largo))
+    corona = liscio(-440.0, -250.0, dentro) * liscio(-10.0, -60.0, dentro)
+    for p in PISTE:
+        testa = rettangolo(x, z, p["centro"], p["direzione"], p["lunghezza"] / 2 + 700.0, p["larghezza"] / 2 + 60.0)
+        corona = corona * liscio(0.0, -40.0, testa)
+    return corona * liscio(0.15, 0.75, rumore)
 
 
 class Suolo:
@@ -284,7 +302,7 @@ class Suolo:
         secco = np.clip(np.maximum(ovest, ewa * 0.45), 0, 1)
 
         # ---- il fondo: erba secca e terra ----
-        c = sopra(np.broadcast_to(colore(112, 116, 64), x.shape + (3,)).copy(), colore(146, 128, 82), liscio(-0.6, 0.9, medio))
+        c = sopra(np.broadcast_to(colore(102, 118, 58), x.shape + (3,)).copy(), colore(132, 130, 76), liscio(-0.6, 0.9, medio))
         c = sopra(c, colore(166, 143, 100), secco * liscio(-0.8, 0.8, fine))
         c = sopra(c, colore(146, 92, 62), liscio(0.9, 1.9, fine + 0.5 * minuto) * 0.55)
         chiome = np.zeros(x.shape, np.float32)
@@ -299,7 +317,7 @@ class Suolo:
         verde = sopra(verde, colore(17, 31, 15), liscio(-1.5, -10.0, conca) * 0.85)           # ombra nei valloni
         arido = sopra(np.broadcast_to(colore(140, 118, 76), x.shape + (3,)).copy(), colore(108, 100, 58), liscio(-0.7, 0.6, fine))
         arido = sopra(arido, colore(70, 76, 42), liscio(-3.0, -9.0, conca) + liscio(380.0, 700.0, h) * 0.8)
-        manto = sopra(verde, arido, secco)
+        manto = sopra(verde, arido, secco) * (1.0 - 0.16 * liscio(250.0, 500.0, h))[..., None]
         c = sopra(c, manto, bosco)
         chiome = np.maximum(chiome, bosco * (1.0 - 0.45 * secco))
 
@@ -334,15 +352,18 @@ class Suolo:
         canna = (1.0 - ananas)
         # i campi vicini si somigliano (piantati e tagliati a gruppi), con qualche eccezione
         gruppo = n["gruppi"](x, z)
-        quale = np.clip(0.58 + 0.22 * gruppo + (quale - 0.5) * 0.85, 0.0, 0.999)
-        toni_canna = np.stack([colore(166, 142, 98), colore(140, 92, 66), colore(134, 130, 76), colore(108, 120, 60),
-                               colore(90, 106, 50), colore(76, 93, 44), colore(100, 116, 56)])
+        quale = np.clip(0.60 + 0.20 * gruppo + (quale - 0.5) * 0.95, 0.0, 0.999)
+        # (dicembre: quasi tutta canna in piedi, verde chiara a vari stadi; pochi campi tagliati o appena arati)
+        toni_canna = np.stack([colore(144, 110, 74), colore(160, 150, 88), colore(140, 158, 72), colore(122, 150, 62),
+                               colore(146, 166, 76), colore(104, 136, 54), colore(128, 156, 66)])
         scelta_canna = (quale * 7).astype(int)
         toni_ananas = np.stack([colore(150, 96, 68), colore(132, 104, 78), colore(112, 108, 84), colore(100, 107, 80),
                                 colore(118, 112, 86)])
         scelta_ananas = (quale * 5).astype(int)
         campo = np.where(ananas[..., None] > 0.5, toni_ananas[scelta_ananas], toni_canna[scelta_canna])
         campo = campo * (0.90 + 0.20 * s[..., 2])[..., None] * (1.0 + 0.055 * minuto + 0.035 * fine)[..., None]
+        # il bordo di un campo non è un filo netto: la capezzagna sfuma, e da lontano non si vede una scacchiera
+        campo = sopra(campo, colore(118, 122, 66), liscio(14.0, 2.0, bordo) * 0.45)
         c = sopra(c, campo, arato)
         chiome *= 1.0 - arato
         in_piedi = np.where(ananas > 0.5, scelta_ananas > 0, scelta_canna > 1)
@@ -387,12 +408,18 @@ class Suolo:
             s_ = rettangolo(x, z, centro, verso(rotta), lungo, largo)
             prati = np.maximum(prati, liscio(-60.0, 20.0, s_ + 45.0 * fine))
         prati *= liscio(8.0, 40.0, d)
-        erba = sopra(np.broadcast_to(colore(116, 122, 64), x.shape + (3,)).copy(), colore(138, 130, 76), liscio(-0.5, 0.9, fine))
-        erba = sopra(erba, colore(150, 108, 74), liscio(0.8, 1.7, minuto + 0.4 * fine) * 0.6)
+        erba = sopra(np.broadcast_to(colore(108, 124, 60), x.shape + (3,)).copy(), colore(116, 128, 62), liscio(-0.5, 0.9, fine))
+        erba = sopra(erba, colore(140, 118, 76), liscio(1.3, 2.2, minuto + 0.4 * fine) * 0.3)
         c = sopra(c, erba, prati)
         chiome *= 1.0 - prati
         coltura = coltura * (prati < 0.1)
         strada = np.where(prati > 0.3, -50.0, strada).astype(np.float32)
+
+        # ---- attorno alle basi: boschetti di kiawe, mango ed eucalipti fra baracche e campi ----
+        giro = np.maximum(boschetti_basi(x, z, n["cespi"](x * 1.3 - 500.0, z * 1.3 + 800.0) + 0.3 * minuto), 0.0) * liscio(40.0, 90.0, d)
+        c = sopra(c, sopra(np.broadcast_to(colore(50, 66, 30), x.shape + (3,)).copy(), colore(76, 88, 42), liscio(-0.5, 0.9, minuto)), giro * 0.9)
+        chiome = np.maximum(chiome, giro * 0.8)
+        coltura = coltura * (giro < 0.2)
 
         # ---- rive: sabbia di corallo sul mare aperto, fango e mangrovie dentro il porto ----
         nel_porto = liscio(0.0, 0.2, t.porto(x + 0.0, z + 0.0)) if False else liscio(2500.0, 1500.0, np.maximum(np.abs(x - 7200.0) - 2600.0, 0) + np.maximum(np.abs(z - 13000.0) - 2600.0, 0))
@@ -501,7 +528,8 @@ def albero(h):
 
 
 def fondale(t):
-    """Per il mare: R quota fra -60 e 20, G distanza dalla costa / 1024 + 0,5 (> 0,5 = in mare), B corallo."""
+    """Per il mare: quota, distanza dalla riva e corallo (vedi rumore.fondale_byte). Che nei porti non ci sia risacca lo
+    decide il gioco dal mare che ogni riva ha davanti (oceano/barriera.gd), non questa mappa."""
     passo = LATO / FONDALE_N
     x, z = centri(X0, Z0, passo, FONDALE_N)
     h = t.q(x, z)
@@ -511,10 +539,7 @@ def fondale(t):
     macchie = liscio(-0.4, 1.2, t.n["sasso"](x * 0.5, z * 0.5))
     corallo = np.interp(p, [0.0, 0.08, 0.35, 1.0, 1.5, 2.2], [0.05, 0.12, 0.55, 0.8, 0.45, 0.0]) * (0.55 + 0.45 * macchie)
     corallo *= (1.0 - t.porto(x, z)) * (d < 0)
-    # dentro il porto niente risacca: per il mare la riva è lontana
-    d = np.where((t.porto(x, z) > 0.3) & (d < 0), -511.0, d)
-    return np.stack([byte((np.clip(h, -60, 20) + 60.0) / 80.0), byte(0.5 - np.clip(d, -511, 511) / 1024.0),
-                     byte(corallo), np.full(h.shape, 255, np.uint8)], -1)
+    return fondale_byte(h, -d, corallo, passo, porto=t.porto(x, z) > 0.3)
 
 
 def piante(t, nome, x0, z0, passo, n, chiome, coltura, strada, boscaglia, paese):
@@ -536,6 +561,8 @@ def piante(t, nome, x0, z0, passo, n, chiome, coltura, strada, boscaglia, paese)
         q[s > -12.0] = 0
         filare = (s <= -12.0) & (s > -40.0) & (caso > -0.3) & (d > 40.0)
         q[filare] = 5
+    # i boschetti attorno alle basi (gli stessi dipinti a terra)
+    q[(boschetti_basi(x, z, Campo(347, 2900, n=512, beta=0.9, minimo=2.0, massimo=40)(x, z)) > 0.35) & (d > 40.0) & (strada < -5.0)] = 5
     # gli alberi dietro la linea degli hangar di Wheeler, verso le caserme
     s = rettangolo(x, z, _WN * 500.0, verso(60.0), 850.0, 85.0)
     q[(s > 0.0) & (caso > -0.6)] = 5

@@ -38,8 +38,14 @@ func rettangolo() -> Vector4:
 	return Vector4(x0, z0, nx * passo, nz * passo)
 
 
-func texture() -> ImageTexture:
-	return ImageTexture.create_from_image(Image.create_from_data(nx, nz, false, Image.FORMAT_R16, byte))
+## con `dimezzata` un punto ogni due per lato (la media di quattro): la legge solo il disegno, `quota()` resta piena
+func texture(dimezzata: bool = false) -> ImageTexture:
+	var img: Image = Image.create_from_data(nx, nz, false, Image.FORMAT_R16, byte)
+	if dimezzata:
+		img.convert(Image.FORMAT_RF)
+		img.resize(nx / 2, nz / 2, Image.INTERPOLATE_BILINEAR)
+		img.convert(Image.FORMAT_R16)
+	return ImageTexture.create_from_image(img)
 
 
 ## quota in metri, interpolata; fuori dal rettangolo è la quota minima (mare aperto)

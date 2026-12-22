@@ -52,6 +52,7 @@ func prepara(quota: Callable) -> void:
 		s.set_shader_parameter(&"centro", v[3])
 		s.set_shader_parameter(&"vento_forza", v[4])
 		s.set_shader_parameter(&"ciuffo", v[0] == &"canna")
+		s.set_shader_parameter(&"canna", v[0] == &"canna")
 		_materiali[v[0]] = s
 
 
@@ -205,8 +206,8 @@ func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float,
 				float(p[2]) * ingrandisci.x))
 		mm.set_instance_transform(i, Transform3D(base, pos - nodo.position))
 		var t: float = p[4]
-		# la canna un poco più scura della foto: si confonde con il campo sotto
-		mm.set_instance_color(i, Color(t * 0.90, t * 0.98, t * 0.74) if nome == &"canna" else Color(t, t, t * 0.95))
+		# la canna un poco più chiara della foto, come il campo verde sotto
+		mm.set_instance_color(i, Color(t * 1.22, t * 1.34, t * 0.92) if nome == &"canna" else Color(t, t, t * 0.95))
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
 	m.material_override = _materiali[nome]

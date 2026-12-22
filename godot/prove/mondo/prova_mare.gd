@@ -148,7 +148,7 @@ func prova_il_fondo_non_si_sceglie_dai_vertici() -> void:
 	# lontani chilometri. Il pixel lo legge sempre (fuori dalla mappa non costa niente)
 	var codice: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
 	var pixel: String = codice.substr(codice.find("void fragment()"))
-	verifica(pixel.contains("vec3 fondo = leggi_fondale(p);"), "ogni pixel legge il fondo")
+	verifica(pixel.contains("leggi_fondale_e_apertura(p);"), "ogni pixel legge il fondo")
 	verifica(not pixel.contains("v_fondo"), "il pixel non usa il fondo dei vertici")
 
 
@@ -371,3 +371,25 @@ func prova_il_sole_sull_acqua_non_brucia() -> void:
 			"sopra, scintille separate e dorate")
 	verifica(codice.contains("float presso_q = (1.0 - smoothstep(VICINO_DA, VICINO_A, impronta))") and codice.contains("const float VICINO_A = 0.55;"),
 			"il dettaglio radente si spegne quando un pixel copre mezzo metro: da quota non brulica")
+
+
+## il difetto: da 4.000 m, sul telefono, le isole basse a strisce. La terra a un metro e il mare sotto cadevano nello
+## stesso gradino di una profondità a 24 bit: il mare ora si tiene indietro quanto basta, e solo quanto basta
+func prova_il_mare_non_buca_la_terra_da_lontano() -> void:
+	const GRADINI := 16777215.0
+	var pari_senza: int = 0
+	var pari: int = 0
+	for vicino_camera: float in [0.15, 0.3]:
+		for quota_camera: float in [1000.0, 2000.0, 4000.0, 8000.0]:
+			for gradi: int in range(18, 72, 3):
+				var terra: float = (quota_camera - 1.0) / sin(deg_to_rad(gradi))
+				var acqua: float = quota_camera / sin(deg_to_rad(gradi))
+				var indietro: float = Oceano.arretramento(acqua, vicino_camera, Oceano.PASSI_24_BIT)
+				# profondità rovesciata: più è grande il numero, più è vicino
+				var t: float = roundf(vicino_camera / terra * GRADINI)
+				pari_senza += int(t <= roundf(vicino_camera / acqua * GRADINI))
+				pari += int(t <= roundf(vicino_camera / (acqua + indietro) * GRADINI))
+	verifica(pari_senza > 20, "senza arretrare il mare passa davanti alla terra (%d casi)" % pari_senza)
+	uguale(pari, 0, "arretrando il mare la terra a un metro sta sempre davanti")
+	verifica(Oceano.arretramento(100.0, 0.15, Oceano.PASSI_24_BIT) < 0.02, "sulla riva da vicino il mare non si sposta: niente buchi")
+	uguale(Oceano.arretramento(8000.0, 0.15, 0.0), 0.0, "con la profondità a 32 bit non si tocca niente")

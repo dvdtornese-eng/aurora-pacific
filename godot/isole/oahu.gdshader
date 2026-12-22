@@ -71,10 +71,11 @@ float caso(vec2 v) {
 void fragment() {
 	vec2 p = mondo.xz + origine.xz;
 	float h = mondo.y;
-	if (h < -0.75) {
+	float dist = length(mondo - CAMERA_POSITION_WORLD);
+	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
+	if (h < mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist))) {
 		discard;
 	}
-	float dist = length(mondo - CAMERA_POSITION_WORLD);
 	float pix = max(length(fwidth(p)), 0.05);
 
 	vec2 uv = (p - area.xy) / area.zw;
@@ -107,7 +108,7 @@ void fragment() {
 	col *= 1.0 + grana * 0.45 * (1.0 - bosco) * (1.0 - smoothstep(250.0, 1500.0, dist));
 
 	// ---- file di ananas (terra rossa fra le file) e di canna ----
-	if (coltura > 0.25 && pix < 3.5) {
+	if (coltura > 0.25 && pix < 9.0) {
 		float a = floor(m.a * 36.0 + 0.5) / 36.0 * PI;
 		vec2 traverso = vec2(-sin(a), cos(a));
 		bool ananas = coltura < 0.75;
@@ -121,6 +122,8 @@ void fragment() {
 			vec3 terra = vec3(0.245, 0.074, 0.032) * (0.85 + 0.3 * r.a);
 			vec3 foglie = col * vec3(0.72, 0.92, 0.86) * (0.85 + 0.5 * det.r);
 			col = mix(col, mix(foglie, terra, fra), netta * quanta * 0.9);
+			float blocco = abs(fract(t / 5.0) - 0.5) * 2.0;
+			col = mix(col, terra, smoothstep(0.58, 0.86, blocco) * quanta * 0.55 * (1.0 - smoothstep(3.0, 9.0, pix)) * (1.0 - netta * 0.7));
 		} else {
 			col *= 1.0 + (0.16 - 0.42 * fra) * netta * quanta;
 		}
@@ -130,6 +133,9 @@ void fragment() {
 	float w_strada = smoothstep(-0.6 - pix * 0.6, 0.6 + pix * 0.6, strada + grana * 2.0);
 	vec3 rossa = vec3(0.285, 0.112, 0.052) * (0.86 + 0.3 * r.a + grana * 0.3);
 	col = mix(col, rossa, w_strada * (0.92 - 0.35 * smoothstep(1500.0, 7000.0, dist)));
+
+	// in alto foresta di pioggia, più fonda: sotto dieci chilometri d'aria le montagne non devono parere di gesso
+	col *= mix(vec3(1.0), vec3(0.74, 0.86, 0.66), smoothstep(320.0, 650.0, h));
 
 	// ---- pareti: righe di pietra lungo la massima pendenza, verde nelle pieghe ----
 	float parete = smoothstep(0.42, 0.95, pendenza + (r.g - 0.5) * 0.35);
@@ -179,11 +185,11 @@ void fragment() {
 			float quanto = 1.0;
 			if (tipo == ERBA) {
 				// erba rasata a strisce, sentieri di ruote e terra rossa dove si è pestato
-				c = mix(vec3(0.105, 0.145, 0.038), vec3(0.195, 0.180, 0.062), smoothstep(0.35, 0.72, r.r * 0.6 + r.b * 0.4));
-				c *= (1.0 + grana * 0.55) * (1.0 + 0.09 * (step(0.5, fract(largo / 22.0)) - 0.5) * (1.0 - smoothstep(5.0, 14.0, pix)));
+				c = mix(vec3(0.098, 0.160, 0.038), vec3(0.138, 0.185, 0.048), smoothstep(0.30, 0.75, r.r * 0.6 + r.b * 0.4));
+				c *= (1.0 + grana * 0.34) * (1.0 + 0.09 * (step(0.5, fract(largo / 22.0)) - 0.5) * (1.0 - smoothstep(5.0, 14.0, pix)));
 				float ruote = riga(abs(largo - (r.a - 0.5) * 14.0) - 16.0, 0.7, 0.4 + pix) + 0.7 * riga(abs(largo + (r.r - 0.5) * 30.0) - 52.0, 0.6, 0.4 + pix);
 				float tocco = smoothstep(misura.x - 450.0, misura.x - 150.0, abs(lungo)) * (1.0 - smoothstep(misura.y * 0.2, misura.y * 0.6, abs(largo)));
-				c = mix(c, rossa * 0.9, clamp(ruote * 0.55 + tocco * smoothstep(0.35, 0.7, r.g) * 0.7, 0.0, 0.8));
+				c = mix(c, vec3(0.200, 0.140, 0.072), clamp(ruote * 0.45 + tocco * smoothstep(0.55, 0.85, r.g) * 0.45, 0.0, 0.55));
 				quanto = 0.92;
 			} else if (tipo == CEMENTO) {
 				vec2 lastra = floor(vec2(lungo, largo) / 7.5);
@@ -203,7 +209,7 @@ void fragment() {
 				c *= 1.0 - 0.22 * solchi;
 			}
 			// la terra pestata attorno
-			col = mix(col, rossa * 1.05, smoothstep(-10.0, -1.0, s + (r.g - 0.5) * 8.0) * (tipo == ERBA ? 0.25 : 0.55) * (1.0 - dentro));
+			col = mix(col, rossa * 1.05, smoothstep(-10.0, -1.0, s + (r.g - 0.5) * 8.0) * (tipo == ERBA ? 0.06 : 0.55) * (1.0 - dentro));
 			col = mix(col, c, dentro * quanto);
 			ruvido = mix(ruvido, 0.88, dentro);
 			n = normalize(mix(n, vec3(0.0, 1.0, 0.0), dentro));
