@@ -270,7 +270,7 @@ static func evita(a: Aereo, altri: Array[Aereo], apertura_a: float) -> float:
 	var dv: float = 0.0
 	var spinta: Vector3 = Vector3.ZERO
 	for o: Aereo in altri:
-		if o == a or not o.vivo or o.a_terra:
+		if o == a or o.a_terra or not (o.vivo or (o.danni != null and (o.danni as Danni).presente())):     # anche un relitto che cade si schiva
 			continue
 		var r: Vector3 = a.pos - o.pos
 		var d2: float = r.length_squared()

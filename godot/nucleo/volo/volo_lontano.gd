@@ -10,6 +10,7 @@ extends ModelloVolo
 const G: float = Numeri.G
 const MIRA_K: float = 3.0
 const BANCA_LIVELLATA: float = 0.12
+const CADE_IL_MUSO: float = 0.9        ## rad/s: chi ha finito la velocità in salita butta giù il muso [scelta di gioco]
 const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloArcade.SALITA_EMERGENZA)
 
 ## colonne: virata sostenibile rad/s, massimo multiplo istantaneo, rollio rad/s, vel. di crociera, vel. massima in piano,
@@ -34,8 +35,8 @@ const SCHEDE: Dictionary = {
 	&"b6n": [0.36, 1.30, 1.1, 92.0, 124.0, 46.0, 135.0, 2.0, 0.95, 120.0, 1.2, 0.12],
 	&"b25": [0.15, 1.20, 0.45, 80.0, 110.0, 50.0, 140.0, 1.5, 1.10, 130.0, 0.55, 0.04],
 	&"b26": [0.15, 1.20, 0.45, 95.0, 122.0, 56.0, 150.0, 1.6, 1.10, 135.0, 0.55, 0.04],
-	&"b17": [0.13, 1.20, 0.38, 80.0, 115.0, 52.0, 138.0, 1.4, 1.10, 125.0, 0.55, 0.04],
-	&"c47": [0.17, 1.20, 0.50, 70.0, 95.0, 42.0, 120.0, 1.4, 1.10, 110.0, 0.60, 0.05],
+	&"b17": [0.13, 1.20, 0.38, 80.0, 115.0, 52.0, 120.0, 1.4, 1.10, 125.0, 0.55, 0.04],
+	&"c47": [0.17, 1.20, 0.50, 70.0, 95.0, 42.0, 114.0, 1.4, 1.10, 110.0, 0.60, 0.05],
 	&"g3m": [0.14, 1.20, 0.45, 72.0, 98.0, 45.0, 130.0, 1.4, 1.10, 115.0, 0.55, 0.04],
 	&"ki21": [0.14, 1.20, 0.45, 82.0, 112.0, 48.0, 140.0, 1.5, 1.10, 120.0, 0.55, 0.04],
 	&"g4m": [0.14, 1.20, 0.45, 78.0, 108.0, 50.0, 140.0, 1.5, 1.10, 120.0, 0.55, 0.04],
@@ -277,6 +278,13 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
 	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
+	var regge: float = maxf(acc / G, 0.0)
+	if v <= float(_s[5]) and fy > regge:
+		# finita la velocità non si resta appesi a salire: il muso cade fino alla salita che il motore regge
+		fy = maxf(regge, fy - CADE_IL_MUSO * dt)
+		var piatta: float = sqrt((1.0 - fy * fy) / maxf(fx * fx + fz * fz, 1e-9))
+		fx *= piatta
+		fz *= piatta
 	y = maxf(y, mondo.quota_suolo(x, z) + 1.0)            # chi tocca in volo si schianta, e lo decide Danni nello stesso passo
 	_scrivi(a, f_prima, phi_prima, dt, clampf(0.6 + (v_voluta - v) * 0.05, 0.2, 1.0))
 

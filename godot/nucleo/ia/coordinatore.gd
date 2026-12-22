@@ -179,6 +179,18 @@ func _trova_vicini(tutti: Array[Aereo]) -> void:
 		_vicini[tutti[i].id] = chi
 
 
+## un passo del piano di una sola squadriglia, per chi non usa aggiorna()
+func conduci(sq: Squadriglia, tutti: Array[Aereo], dt: float) -> void:
+	_conduci(azione_di(sq), tutti, dt)
+	eventi.clear()
+
+
+## il piano finisce qui: ognuno combatte da solo
+func lascia(sq: Squadriglia) -> void:
+	azione_di(sq).piano = Piano.NESSUNO
+	eventi.clear()
+
+
 func _conduci(z: Azione, tutti: Array[Aereo], dt: float) -> void:
 	var sq: Squadriglia = z.squadra
 	z.t += dt
@@ -290,7 +302,9 @@ func _vai(a: Aereo, punto: Vector3, vel_punto: Vector3, sq: Squadriglia) -> void
 	var passo: Vector3 = vel_punto * 3.0 + d
 	a.intento.dir = passo.normalized() if passo.length_squared() > 1.0 else a.avanti()
 	# la manetta guarda quanto il punto è avanti (o già superato), non solo quanto è lontano
-	a.intento.vel = clampf(vel_punto.length() + clampf(a.avanti().dot(d) * 0.15, -15.0, 45.0), sq.vel_min, sq.vel_max)
+	# e chi è ancora lontano scende forte: la quota si spende per arrivare presto, non per planare
+	var massima: float = VoloLontano.vel_limite(a.tipo) if l > 500.0 else sq.vel_max
+	a.intento.vel = clampf(vel_punto.length() + clampf(a.avanti().dot(d) * 0.15, -15.0, 80.0 if l > 500.0 else 45.0), sq.vel_min, massima)
 	a.intento.virata_max = 1.2
 	a.intento.bancata = NAN
 	a.intento.ali_livellate = false

@@ -14,6 +14,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
 | op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op2-g1 «Ultima pattuglia sulla Shoho» | A6M Zero | 5 minuti | [op2-g1.md](giocabili/op2-g1.md) |
 | op2-g2 «La scorta del mattino» | A6M Zero | 4 minuti | [op2-g2.md](giocabili/op2-g2.md) |
@@ -78,7 +79,6 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `ambiente.rovesci` | pioggia sotto le nuvole grosse: un numero (le tre più grosse) oppure `[[x, z]]` (la nuvola grossa più vicina a quel punto). Di notte proiettori, vampe e incendi si accendono da soli |
 | `ambiente.suolo_m` | quota del terreno sotto la partenza del giocatore, quando non è al livello del mare (Wheeler: 255). `y` e le quote delle condizioni restano sempre sul mare |
 | `giocatore.armi_cariche` | quali armi di bordo hanno colpi: `tutte` (se manca), `ali` o `muso`. I colpi restano infiniti: cambia solo quanto fa male e da quanto vicino bisogna sparare |
-| `giocatore.armi_finte` | dal formato 8, le torrette che ci sono ma non sparano, col nome che hanno in `dati/aerei/<tipo>.json`: i B-25 di Doolittle in coda avevano due manici di scopa (`["TAIL GUN"]`) |
 | `giocatore.carico` | solo nelle missioni d'attacco: `siluro_mk13`, `bombe_500_100_100` (una bomba da 500 libbre e due da 100: ogni tocco ne lascia una, prima la grossa), `bomba_1000`, `bombe_500_x4` (quattro da 500 libbre, una per tocco: il B-25), `bombe_100_100` (due da 100 libbre, una sotto ogni ala, una per tocco) |
 | `area` | centro, raggio e tetto del volo; `richiamo` è la battuta radio quando il giocatore ne esce. Sostituisce muri e tetto fissi del gioco web (2600 m sarebbero troppo pochi) |
 | `regole.attaccanti_sul_giocatore_max` | quanti nemici possono attaccare il giocatore nello stesso momento |
@@ -177,10 +177,10 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Tipo | Campi | Quando finisce | Serve da |
 |---|---|---|---|
-| `rotta` | `punti` rotta, `poi` gira o esci o avanti | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto | G2 |
+| `rotta` | `punti` rotta, `poi` gira o esci o avanti, `tesse?` si_no | all'ultimo punto; poi gira in tondo, esce di scena o prosegue dritto. «tesse»: vedi scorta | G2 |
 | `segui` | `capo` gruppo, `scarto?` scarto | mai. Se il capo cade segue il giocatore, se è della stessa parte. Se il capo è un nemico gli resta in coda e gli spara, e non si cura di chi arriva: serve a mettere un inseguitore dietro a qualcuno («scarto» indietro di 200-300 metri) | G2 |
-| `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto | G2 |
-| `attacca` | `gruppi` gruppi, `stile` passata o duello o coda | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo | G2 |
+| `scorta` | `gruppo` gruppo, `scarto` scarto, `ingaggia_m` numero, `tesse?` si_no | mai. Attacca chi si avvicina al gruppo sotto quella distanza, poi torna al posto; 0 = non lascia mai il posto. «tesse»: vero = chi si trova un nemico in coda non scappa, incrocia la rotta con il compagno finché il nemico c'è (tessitura di Thach) | G2 |
+| `attacca` | `gruppi` gruppi, `stile` passata o duello o coda, `insieme?` tenaglia o successione, `tesse?` si_no | quando i gruppi non hanno più nessuno vivo. passata = scende, spara, risale; duello = combatte girando; coda = resta dietro a uno solo. «insieme» = prima di attaccare il gruppo prende posto sopra il bersaglio (tenaglia: dai due lati, tutti a un segnale; successione: in fila dall'alto, uno ogni 4 secondi), poi ognuno combatte il suo. Misurato: rende ai Wildcat che partono più in alto, agli Zero fa male: capitolo 13. «tesse»: vedi scorta | G2 |
 | `fuggi` | `da` gruppo, `verso` luogo | mai: scappa a zig zag, senza mai uscire dall'area | G2 |
 | `bombarda` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita. In quota e in formazione; a quella distanza le sezioni si dividono, i primi aerei sul primo bersaglio e così via | G2 |
 | `picchiata` | `bersagli` bersagli, `aerei_per_bersaglio` numero, `separa_a_m` numero, `sgancio_quota_m` numero, `intervallo_s` numero, `errore_m` numero, `uscita` punto | allo sgancio, poi va all'uscita rasente al mare. Le sezioni attaccano insieme, dentro la sezione uno ogni «intervallo_s» | G2 |
@@ -297,7 +297,35 @@ Dal **formato 6**. Il ponte di volo di una nave di classe `portaerei` è un suol
 
 **Che cosa manca.** I compagni del computer partono ma non appontano: per loro il ritorno è `rientra`. Niente catapulta: i Dauntless partivano di corsa [DA VERIFICARE per Hornet ed Enterprise nel 1942]. Cavi e isola sono misurati solo sulla classe Yorktown; per Lexington e portaerei giapponesi valgono i quattro cavi del gioco web [DA VERIFICARE]. La prova a secco non sa ancora che cos'è un appontaggio: per la prima missione che lo usa vanno aggiunti `sentiero` e `a_terra` al suo valutatore.
 
-## 13. Aperto
+## 13. Combattere in squadra
+
+Due campi facoltativi dei compiti. Se mancano non cambia niente. Li prova `prove/nucleo/prova_insieme.gd`.
+
+**`insieme`** (in `attacca`): il gruppo si avvicina in formazione, da 4,5 km prende posto sopra il bersaglio più vicino, attacca, poi ognuno combatte il suo. Si rinuncia subito se si parte a meno di 900 m, se qualcuno viene colpito o se arriva un nemico in coda. Misura, 4 contro 4, chi usa il piano è veterano e parte 500 m più in alto, gli altri sono normali; ogni riga 48 battaglie da 3 minuti, `successione` 24:
+
+| Aerei persi : abbattuti | senza | `tenaglia` | `successione` |
+|---|---|---|---|
+| Wildcat in quota contro Zero | 89 : 26 | 61 : 81 | 3 : 92 |
+| Zero in quota contro Wildcat | 13 : 160 | 65 : 132 | 37 : 45 |
+
+- Va dato ai Wildcat che partono più in alto. **Agli Zero fa male.** Hellcat, Corsair e P-38, che picchiano ancora meglio, non sono stati misurati [DA VERIFICARE].
+- `successione` è fortissima, e il merito non sembra della fila: nella battaglia seguita passo per passo il piano si era già sciolto prima dei passaggi. Il gruppo non aveva buttato via la quota all'incontro, e gli Zero del computer gli salivano incontro fino a restare quasi fermi (circa 50 m/s). È un punto debole loro, che può sfruttare anche il giocatore. Finché non è corretto, `successione` rende una missione molto più facile o più difficile: va riprovata con `semi.sh`.
+- Contro chi non si accorge di niente i piani non servono: l'agguato semplice abbatte già tutti (24 su 24).
+- L'esca è stata provata e tolta: 115 persi e 43 abbattuti in 48 battaglie, contro 54 e 87 senza piano.
+
+**`tesse`** (in `rotta`, `scorta`, `attacca`): chi si trova un nemico in coda non rompe la formazione, incrocia la rotta col compagno e spara a chi insegue lui: la tessitura di Thach dei Wildcat a Midway. Smette 8 secondi dopo che i nemici sono lontani. Misura, 4 Wildcat veterani sorpresi da dietro da 4 Zero, 12 battaglie da 3 minuti:
+
+| | persi | abbattuti |
+|---|---|---|
+| ognuno per sé, si combatte | 20 | 18 |
+| `tesse` | 20 | 33 |
+| compito `rotta` senza `tesse`: si scappa in picchiata | 2 | 3 |
+
+Serve quindi a chi **deve restare** (una scorta, la difesa di una nave), non a chi può andarsene: fuggire in picchiata salva più aerei. Dodici battaglie sono poche: sono indicazioni, non promesse.
+
+**Quota delle pattuglie**: `pattuglia` gira alla quota del suo `centro` quando è un punto almeno 300 m sopra il terreno; se è una nave, un gruppo o un punto a terra resta alla quota di partenza.
+
+## 14. Aperto
 
 - **Bersagli a terra**: posizioni verosimili ma non storiche. Vanno controllati sulla mappa di Midway quando c'è, perché cadano sulla terra. [DA VERIFICARE]
 - **Fusi orari**: a Wake nel dicembre 1941 l'orologio stava forse a +11, con il sole sorto da poco alle 7; per la Kaga il luogo è approssimato. [DA VERIFICARE]
