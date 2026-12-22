@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // La versione per browser, provata davvero: esporta da una COPIA del progetto (una missione sola, per fare presto), la serve su
 // 127.0.0.1 con la stessa CSP di tornil.it e la apre col Chromium di Playwright: tocca, gira, ricarica, ascolta e fotografa.
-//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,ipad,controller,computer] [--con-thread]
+//   node godot/strumenti/interfaccia/web/prova-web.mjs [--solo-pacchetto | --usa-pacchetto] [--giro=iphone,volo,ipad,controller,computer,audio] [--con-thread]
 // --solo-pacchetto esporta e basta; poi i giri si possono lanciare uno per processo con --usa-pacchetto.
 // Uscita: 0 tutto bene · 1 almeno un difetto · 2 non si è potuto provare. Foto in /tmp/foto-web/, numeri in esito-<giri>.json.
 // Chromium non è Safari: su iPhone vero resta tutto da provare.
@@ -22,7 +22,7 @@ const LAVORO = process.env.WEB_LAVORO || '/tmp/web-prova';
 const FOTO = process.env.WEB_FOTO || '/tmp/foto-web';
 const GODOT = process.env.GODOT_BIN || '/opt/godot/godot';
 const CON_THREAD = process.argv.includes('--con-thread');
-const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,ipad,controller,computer').slice(7).split(',');
+const GIRI = (process.argv.find(a => a.startsWith('--giro=')) || '--giro=iphone,volo,ipad,controller,computer,audio').slice(7).split(',');
 const VIA = '/apps/aurora-pacific-3d/gioco/';       // il percorso vero sul sito
 // quella di tornil.it per le app, più ciò che serve a WebAssembly: niente eval, niente script nella pagina
 const CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'";
@@ -211,7 +211,7 @@ const PAGINA = {
   // ciò che la pagina vera offre al gioco, con la tacca che decide la prova
   'pagina.js': `window.auroraPagina = { margini: () => window.__tacca, densita: () => devicePixelRatio, esci: () => { window.__uscite++; }, inHome: false };
 window.__sonda = { prendi: () => window.__ordini.length ? window.__ordini.shift() : '', stato: t => { window.__stato = JSON.parse(t); } };
-new Engine({ executable: 'index', args: [], canvas: document.getElementById('canvas'), canvasResizePolicy: 2, focusCanvas: true, experimentalVK: true,
+new Engine({ executable: 'index', args: new URLSearchParams(location.search).has('diretto') ? ['--', '--scena=menu'] : [], canvas: document.getElementById('canvas'), canvasResizePolicy: 2, focusCanvas: true, experimentalVK: true,
   ensureCrossOriginIsolationHeaders: false }).startGame().catch(e => console.error('avvio: ' + e));`,
   // per ascoltare ciò che va agli altoparlanti
   'presa.js': `registerProcessor("presa",class extends AudioWorkletProcessor{process(i){const c=i[0][0];this.port.postMessage([currentTime,c?c.slice(0):new Float32Array(128)]);return true}})`,
@@ -340,7 +340,8 @@ const FORMATI = {
 };
 const tacca_di = (f, w, h) => { const [sinistra, alto, destra, basso] = f.tacca?.[w > h ? 'lato' : 'piedi'] || [0, 0, 0, 0]; return { sinistra, alto, destra, basso }; };
 
-async function apri(url, formato, nome, viewport = FORMATI[formato].viewport) {
+/// `diretto` salta la schermata di caricamento (qui, senza scheda grafica, dura un minuto e mezzo): la guardano i giri iphone e volo
+async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, diretto = false } = {}) {
   const f = FORMATI[formato], telefono = formato !== 'computer';
   const c = await browser.newContext(telefono
     ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT', userAgent: f.ua }
@@ -365,7 +366,7 @@ async function apri(url, formato, nome, viewport = FORMATI[formato].viewport) {
   });
   p.on('pageerror', e => { registro.write('[pageerror] ' + e.stack + '\n'); g.errori.push(String(e)); });
   p.on('request', r => { const u = r.url(); if (!/^(http:\/\/127\.0\.0\.1[:/]|blob:|data:)/.test(u)) esterne.add(u); });
-  await p.goto(url, { waitUntil: 'commit' });
+  await p.goto(url + (diretto ? '?diretto' : ''), { waitUntil: 'commit' });
   await pronto(g);
   return g;
 }
@@ -391,7 +392,7 @@ async function aspetta(g, cosa, va, scade = 20000) {
   throw new Error(`${g.nome}: non succede «${cosa}» (ultimo stato ${JSON.stringify(s).slice(0, 400)})`);
 }
 async function pronto(g) {
-  await aspetta(g, 'menu con l’hangar', s => s.scena === 'menu' && s.hangar_pronto && s.posti.vola && !s.attesa, 150000);
+  await aspetta(g, 'menu con l’hangar', s => s.scena === 'menu' && s.hangar_pronto && s.posti.vola && !s.attesa, 280000);
   g.al_menu = Math.round(await js(g, () => performance.now()));
   await fotogrammi(g, 3);
 }
@@ -587,7 +588,7 @@ async function prova_volo(url) {
   await ordine(g, { fa: 'impostazione', voce: 'gioco/lingua', valore: 'ja' });
   s = await aspetta(g, 'menu in giapponese', x => x.scena === 'menu' && x.hangar_pronto && x.lingua === 'ja' && x.posti.vola);
   prova('in giapponese nessun carattere mancante nel menu', s.mancanti === '', s.mancanti);
-  prova('le frasi già composte dell’HUD si traducono', s.frase_hud !== 'PULL UP', `«PULL UP» → «${s.frase_hud}»`);
+  prova('le frasi già composte dell’HUD si traducono', s.frase_hud !== 'BOMBERS', `«BOMBERS» → «${s.frase_hud}»`);
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.3 }); // l'hangar torna in foto
   await fotogrammi(g, 3);
   await foto(g, '08-menu-giapponese');
@@ -664,7 +665,7 @@ async function volo(g) {
 
 /// iPad: Safari dice «Macintosh», il gioco deve capire che è un tablet
 async function prova_ipad(url) {
-  const g = await apri(url, 'ipad', 'ipad');
+  const g = await apri(url, 'ipad', 'ipad', { diretto: true });
   let s = await stato(g);
   prova('l’iPad che si dice Mac è riconosciuto: profilo da tablet', s.ipad && s.profilo === 'mobile', `ipad ${s.ipad}, profilo ${s.profilo}`);
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.5 });
@@ -679,7 +680,7 @@ async function prova_ipad(url) {
 
 /// tutto il gioco senza mai toccare lo schermo: iPhone di lato con un DualSense
 async function prova_controller(url) {
-  const g = await apri(url, 'iphone', 'controller', { width: 844, height: 390 });
+  const g = await apri(url, 'iphone', 'controller', { viewport: { width: 844, height: 390 }, diretto: true });
   await ordine(g, { fa: 'tre_d', si: false });
   await fotogrammi(g, 2);
   await js(g, () => window.__collega('DualSense Wireless Controller Extended Gamepad'));
@@ -803,25 +804,57 @@ async function tutto() {
   });
 
   const url = CON_THREAD ? isolato.url : semplice.url;
-  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller]]) {
+  for (const [nome, giro] of [['iphone', prova_telefono], ['volo', prova_volo], ['ipad', prova_ipad], ['controller', prova_controller], ['computer', prova_computer]]) {
     if (!GIRI.includes(nome)) continue;
     dico(nome);
     const g = await giro(url);
     chiudi_con_errori(g);
     await g.c.close();
   }
-  if (GIRI.includes('computer')) await prova_computer(isolato.url);
+  if (GIRI.includes('audio')) await prova_audio(isolato.url);
   prova('nessuna richiesta fuori da 127.0.0.1', esterne.size === 0, [...esterne].slice(0, 3).join(' '));
 }
 
+/// computer: schermo intero, volo con tastiera e mouse, Esc che libera il puntatore
 async function prova_computer(url) {
+  const g = await apri(url, 'computer', 'computer', { diretto: true });
+  let s = await stato(g);
+  await foto(g, '10-menu-computer');
+  await ordine(g, { fa: 'tre_d', si: false });
+  await tocca(g, 'intero');
+  prova('il tasto apre lo schermo intero', await js(g, () => document.fullscreenElement !== null));
+  await tocca(g, 'intero');
+  prova('e lo stesso tasto torna alla finestra', await js(g, () => document.fullscreenElement === null));
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
+  await tocca(g, 'vola');
+  s = await aspetta(g, 'al briefing', x => x.scena !== 'menu', 60000);
+  if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
+  s = await aspetta(g, 'in volo', x => x.volo, 60000);
+  const tieni = async (...nomi) => { for (const n of nomi) await g.p.keyboard.down(n); await fotogrammi(g, 4); const x = await stato(g); for (const n of nomi) await g.p.keyboard.up(n); return x; };
+  let colpi = 0;
+  while (s.filmato && colpi++ < 12) { await tieni('Space'); await fotogrammi(g, 2); s = await stato(g); }
+  prova('un tasto salta il filmato', !s.filmato, `${colpi} pressioni`);
+  s = await tieni('ArrowRight', 'Space');
+  prova('tastiera: si vira e si spara', s.volo.rollio > 0.5 && s.volo.fuoco, `rollio ${s.volo.rollio}, fuoco ${s.volo.fuoco}`);
+  await g.p.mouse.click(700, 450);
+  await fotogrammi(g, 4);
+  prova('il clic prende il puntatore', await js(g, () => document.pointerLockElement !== null));
+  await foto(g, '11-volo-computer');
+  await js(g, () => document.exitPointerLock());   // ciò che fa il browser quando si preme Esc: il tasto al gioco non arriva
+  s = await aspetta(g, 'pausa con Esc', x => x.pausa);
+  prova('Esc libera il puntatore e mette in pausa', s.pausa);
+  await foto(g, '12-pausa-computer');
+  return g;
+}
+
+/// i suoni che escono davvero dal browser, contro quelli del computer
+async function prova_audio(url) {
   // il peso e il riferimento audio si calcolano intanto che il browser lavora
   const peso = pesa();
   const riferimento = banco_computer();
   dico('computer (con COOP/COEP) e banco audio nel browser');
-  const com = await apri(url, 'computer', 'computer');
+  const com = await apri(url, 'computer', 'audio', { diretto: true });
   prova('con le intestazioni COOP/COEP il gioco parte e la pagina è isolata', await js(com, () => crossOriginIsolated) === true);
-  await foto(com, '10-menu-computer');
   await ordine(com, { fa: 'tre_d', si: false });
   await com.p.mouse.click(700, 450);
   for (let i = 0; !(await js(com, () => window.__ctx[0]?.state === 'running' && window.__ctx[0].__pronta)); i++) {
