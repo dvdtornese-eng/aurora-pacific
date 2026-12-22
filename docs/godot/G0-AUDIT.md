@@ -57,7 +57,7 @@ Ogni file del repository compare una volta sola. D vuol dire «non serve in Godo
 | # | Problema | Conseguenza | Stato |
 |---|---|---|---|
 | 1 | La pubblicazione di `tornil` rimetteva online la copia del gioco del 16/12 | il 19/12 online il gioco vecchio per 26 minuti | **Risolto e verificato** il 22/12: una pubblicazione completa di tornil non ha toccato il gioco |
-| 2 | Codice e modelli di un gioco da vendere in un repository pubblico, con 16 brani Pixabay e un modello Sketchfab che non si possono ridistribuire da soli | chiunque copia il gioco; rischio sulle licenze | Aperto, decisione 3 |
+| 2 | Codice e modelli di un gioco da vendere in un repository pubblico, con 16 brani Pixabay e un modello Sketchfab che non si possono ridistribuire da soli | chiunque copia il gioco; rischio sulle licenze | Aperto: resta pubblico (decisione 3) |
 | 3 | 80 missioni su 100 partono senza gregari: la tabella copre 3 operazioni su 10 (`sim/gregari.js:28`) | campagna più povera di come è stata pensata | Aperto |
 | 4 | 9 mezzi fuori epoca o teatro: Pantsir russo del 2012, Tiger II, incrociatore italiano Trento, T-28, Shinden e altri | gioco storico non credibile | Si tolgono in Godot |
 | 5 | Modelli ancora costruiti in codice: eliche, uomini, jeep, edifici, basi, dettagli delle navi | vietato da Davide, qualità bassa | Si rifanno in Godot |
@@ -93,20 +93,20 @@ Ogni file del repository compare una volta sola. D vuol dire «non serve in Godo
 | Qualità AAA promessa e non raggiunta su iPhone | alta | G2 decide su un iPhone vero, con numeri, prima di produrre contenuti |
 | Volo che perde il carattere di oggi | media | stesse prove numeriche sui due motori, poi si arricchisce |
 | Lavoro doppio su due giochi | alta | gioco web congelato |
-| Repository pubblico | alta | decisione 3, prima di G3 |
+| Repository pubblico | alta | originali 3D e brani non ridistribuibili fuori dal repository |
 | Modelli senza parti mobili | certa | taglio e perni in Blender, dagli originali |
 | Componenti esterni non pronti per la 4.8 o per i telefoni (Terrain3D, nuvole, Effekseer) | media | si provano in G2, con un'alternativa interna pronta |
 | Scontri tra tanti agenti sugli stessi file | media | una cartella per area e un solo thread che integra |
 | Originali solo su iCloud o sul Mac | media | copia unica e inventario prima di G3 |
 
-## 7. Decisioni per Davide
+## 7. Decisioni di Davide (22/12/2026)
 
-Nessuna ferma G1.
+Il registro che fa fede è [DECISIONI](DECISIONI.md).
 
-1. **Quali anni?** La direttiva chiede una campagna cronologica nella guerra del Pacifico; il gioco di oggi si chiama «1942» e usa aerei del 1943-45. *Consiglio: dal 1941 al 1945, con gli aerei che si sbloccano alla data giusta.* Così Corsair, Hellcat, Mustang e B-25J restano, senza errori storici.
-2. **Blender o solo Meshy?** Le due regole sono in contrasto: Davide ha stabilito «solo modelli Meshy, mai costruiti in codice», la direttiva indica Blender come strumento principale. *Consiglio: forma sempre da Meshy o da originali con licenza; Blender per pulire, tagliare le parti mobili, texture e livelli di dettaglio.*
-3. **Repository privato** per la versione Godot. *Consiglio: sì, prima di G3.* Il gioco web resta dov'è.
-4. **Account Apple a pagamento**, 99 USD l'anno. *Consiglio: solo in G6*, quando serve TestFlight.
+1. **Anni della campagna: dal 1941 al 1945**, con gli aerei che si sbloccano alla data giusta. Così Corsair, Hellcat, Mustang e B-25J restano, senza errori storici.
+2. **Modelli: forma da Meshy, rifinitura in Blender** (pulizia, parti mobili, texture, livelli di dettaglio). Resta vietato costruire modelli in codice.
+3. **Il repository resta pubblico.** Il consiglio era di tenere privata la versione Godot: il rischio su copia e licenze (problema 2) resta aperto e si riduce non caricando gli originali 3D e i brani che non si possono ridistribuire.
+4. **Niente account Apple a pagamento per ora.** Su iPhone si prova con Xcode e l'account gratuito, reinstallando ogni 7 giorni; TestFlight e App Store restano fuori.
 
 ## 8. Piano di passaggio a Godot
 
@@ -131,11 +131,27 @@ Nessuna ferma G1.
 
 Sul Mac, prima di G2: Godot 4.8 con i pacchetti di esportazione e l'account Apple gratuito dentro Xcode.
 
-## 9. Skill installate, solo in questo progetto
+## 9. Skill e strumenti, solo in questo progetto
 
-13 skill per Godot in `.claude/skills/`, licenza MIT, lette per intero prima di installarle. Su Godot 4.8 vero sono state provate `godot-run`, `godot-headless-harness` (trova anche un errore messo apposta) e `godot-screenshot`; le altre sono guide da leggere, `godot-unit-tests` è letta e non ancora provata.
+Il 22/12 Davide ha chiesto di installare quelli elencati nella sezione 18 della direttiva. Ognuno è stato controllato per provenienza, licenza e sicurezza, da chi l'ha preparato e da un secondo revisore. Nessuno tocca i 9 agenti, CLAUDE.md o i controlli della build; niente installazioni globali. Provenienza e licenze in `CREDITS.md`, strumenti in `docs/strumenti-ia.md`.
 
-Scartate: Claude Code Game Studios (49 agenti che si scontrano con i nostri 9), Everything Claude Code, UI/UX Pro Max, Taste, Claude-Mem (doppione della memoria di progetto), Archify, RTK, GitHub MCP. Graphify era già collegato. Rimandate a G1-G2, solo sul Mac: MCP per Godot e per Blender.
+| Strumento | Esito | Che cosa c'è |
+|---|---|---|
+| Skill per Godot (GodotPrompter, godot-claude-kit) | installate | 13 skill; provate su Godot 4.8 `godot-run`, `godot-headless-harness`, `godot-screenshot` |
+| Claude Code Game Studios | installato in parte | 8 skill `ccgs-*`. Fuori i 49 agenti e gli agganci automatici, che si scontrano con i nostri |
+| Everything Claude Code | installato in parte | 5 skill `ecc-*` utili qui, su 329. Fuori agenti, regole e agganci |
+| Agent Skills | installato in parte | 8 skill di metodo su 26. Fuori quelle per il web e i doppioni |
+| UI/UX Pro Max | installata | dati e ricerca per menu e HUD; vietata l'anteprima che carica caratteri da internet |
+| Taste Skill | installata | versione compatta 2.6.0, per le pagine web |
+| Archify | installato, ridotto | diagrammi; tolte le chiamate di rete e l'analisi del codice |
+| RTK | installato, a mano | skill `rtk`; mai per prove e build |
+| MCP Godot | configurato | provato nel cloud con Godot 4.8; sul Mac [DA VERIFICARE] |
+| MCP Blender | configurato | server ufficiale di Blender Lab; solo sul Mac [DA VERIFICARE] |
+| GitHub MCP | configurato, spento senza token | sola lettura; `gh` fa già lo stesso |
+| Graphify | già collegato | connettore dell'account; il 22/12 è stato aggiunto anche questo repository, prima lettura avviata |
+| Claude-Mem | **non installato** | non può stare in un solo progetto: programma sempre acceso, comando e cartella nel computer, aggiornamenti da solo, statistiche accese; doppione della memoria del progetto |
+
+I server MCP funzionano nelle sessioni aperte sul Mac dentro il repository; le conversazioni del progetto nel cloud non leggono `.mcp.json`.
 
 ## 10. Che cosa non è verificato
 
