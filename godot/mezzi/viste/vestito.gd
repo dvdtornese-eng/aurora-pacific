@@ -8,6 +8,10 @@ extends RefCounted
 
 const VERNICE: Shader = preload("res://mezzi/materiali/vernice.gdshader")
 const VETRO: Shader = preload("res://mezzi/materiali/vetro.gdshader")
+const ELICA: Shader = preload("res://mezzi/materiali/elica.gdshader")
+const DISCO: Shader = preload("res://mezzi/materiali/elica_disco.gdshader")
+## la parte ferma al centro dell'elica, in parti del raggio
+const MOZZO: float = 0.16
 const TELEFONO: Array[StringName] = [&"low", &"mobile"]
 
 static var _fatti: Dictionary[String, Material] = {}
@@ -16,16 +20,16 @@ static var _fatti: Dictionary[String, Material] = {}
 ## radice: la scena <id>.tscn, con i figli «Vicino» e «Lontano». livrea vuota = quella di serie
 static func metti(radice: Node, scheda: SchedaMezzo, profilo: StringName, livrea: String = "") -> void:
 	var stacco: float = scheda.grezza.get("lontano_da", 0.0)
-	var base: String = "%s/%s" % [scheda.scena.get_base_dir(), scheda.id]
 	for quale: String in ["Vicino", "Lontano"]:
 		var n: Node = radice.get_node_or_null(quale)
 		if n == null:
 			continue
-		_vesti(n, base, livrea, profilo in TELEFONO)
+		_vesti(n, scheda, livrea, profilo in TELEFONO)
 		_distanze(n, 0.0 if quale == "Vicino" else stacco, stacco if quale == "Vicino" else 0.0)
 
 
-static func _vesti(radice: Node, base: String, livrea: String, telefono: bool) -> void:
+static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: bool) -> void:
+	var base: String = "%s/%s" % [scheda.scena.get_base_dir(), scheda.id]
 	for n: MeshInstance3D in _maglie(radice):
 		for i: int in n.mesh.get_surface_count():
 			var suo: Material = n.mesh.surface_get_material(i)
@@ -34,7 +38,32 @@ static func _vesti(radice: Node, base: String, livrea: String, telefono: bool) -
 				n.set_surface_override_material(i, _vetro())
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
-				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono))
+				var gira: float = scheda.grezza.get("elica_raggio", 0.0) if String(n.name).begins_with("Elica") else 0.0
+				n.set_surface_override_material(i, _vernice(base + ("" if nome == "vernice" else "_" + nome), livrea, telefono, gira * MOZZO))
+
+
+## il disco delle pale in movimento, da mettere sul perno di un'elica. null se la scheda non dice quanto è grande
+static func disco(scheda: SchedaMezzo) -> MeshInstance3D:
+	var raggio: float = scheda.grezza.get("elica_raggio", 0.0)
+	if raggio <= 0.0:
+		return null
+	var chiave: String = "disco|" + scheda.id
+	if not _fatti.has(chiave):
+		var m: ShaderMaterial = ShaderMaterial.new()
+		m.shader = DISCO
+		m.set_shader_parameter(&"raggio", raggio)
+		m.set_shader_parameter(&"mozzo", raggio * MOZZO)
+		m.set_shader_parameter(&"pale", scheda.grezza.get("elica_pale", 3.0))
+		_fatti[chiave] = m
+	var q: QuadMesh = QuadMesh.new()
+	q.size = Vector2.ONE * raggio * 2.04
+	q.material = _fatti[chiave]
+	var n: MeshInstance3D = MeshInstance3D.new()
+	n.name = "Disco"
+	n.mesh = q
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.visible = false
+	return n
 
 
 static func _maglie(radice: Node) -> Array[MeshInstance3D]:
@@ -62,12 +91,15 @@ static func _vetro() -> Material:
 	return _fatti["vetro"]
 
 
-static func _vernice(base: String, livrea: String, telefono: bool) -> Material:
-	var chiave: String = "%s|%s|%s" % [base, livrea, telefono]
+## mozzo maggiore di zero = è un'elica: le pale oltre quel raggio possono sparire
+static func _vernice(base: String, livrea: String, telefono: bool, mozzo: float) -> Material:
+	var chiave: String = "%s|%s|%s|%s" % [base, livrea, telefono, mozzo]
 	if _fatti.has(chiave):
 		return _fatti[chiave]
 	var m: ShaderMaterial = ShaderMaterial.new()
-	m.shader = VERNICE
+	m.shader = ELICA if mozzo > 0.0 else VERNICE
+	if mozzo > 0.0:
+		m.set_shader_parameter(&"mozzo", mozzo)
 	var tinta: String = base + ("_" + livrea if livrea != "" else "") + "_colore"
 	if not ResourceLoader.exists(tinta + ".webp"):
 		push_error("manca la texture " + tinta + ".webp")

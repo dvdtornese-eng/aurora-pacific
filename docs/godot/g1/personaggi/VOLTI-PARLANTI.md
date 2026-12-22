@@ -95,8 +95,12 @@ La nostra cottura dà passaggi morbidi senza componenti aggiunti. Non è stato a
 | Rosso Quattro | am_eric | la più alta e svelta (158 Hz) |
 | gregario delle altre missioni | am_puck | non si confonde con le altre quattro |
 
+**Radio di «Sei Avenger da Midway».** Briefing e 44 battute (`op3-m2_…`): capo dei siluranti am_michael (è il volto del briefing), il Sei am_fenrir (i suggerimenti
+che si ripetono sono un poco più lenti), mitragliere am_puck, controllo am_onyx. Il mitragliere (`Battuta.chi == &"mitragliere"`) parla all'interfono: voce vicina,
+vento, niente filtro radio. Il debriefing recitato non c'è: in quella missione il capo cade, e serve un altro volto.
+
 Ogni battuta sta dentro il tempo che la prova a secco della campagna le dà (2,7 parole al secondo). Un programma di riconoscimento che non conosceva
-i testi ha capito l'85% delle parole inglesi (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
+i testi ha capito l'82% delle parole inglesi delle due missioni (`ascolta.py`); la sola battuta incomprensibile, «Pull up!», è stata rifatta.
 
 **Debriefing.** `op3-m1_vittoria` e `op3-m1_sconfitta`, in inglese e italiano: un'apertura e una chiusura diverse, in mezzo gli stessi fatti di
 `op3-m1.storia`, detti la sera del 4 giugno. `palco.presenta(&"op3-m1_vittoria")`.

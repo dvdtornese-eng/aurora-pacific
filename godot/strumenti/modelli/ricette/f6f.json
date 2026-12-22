@@ -20,7 +20,7 @@
  "carrello": {
   "Carrello_dx": { "x": [0.96, 1.96], "z": [-1.68, -0.24], "perno": [1.42, -0.62, -1.0], "chiuso": { "piega": -86, "torsione": -90 }, "sparisce": true,
    "vano": { "x": [0.92, 1.90], "z": [-0.86, 0.83], "tetto": -0.33, "cerniera": "dentro", "apre": 96 } },
-  "Carrello_coda": { "x": [-0.2, 0.2], "z": [5.35, 6.0], "sopra_max": -0.595, "perno": [0, -0.56, 5.45], "chiuso": { "piega": -100 }, "sparisce": true }
+  "Carrello_coda": { "x": [-0.2, 0.2], "z": [5.35, 6.25], "sopra_max": -0.595, "perno": [0, -0.56, 5.45], "chiuso": { "piega": -100 }, "sparisce": true }
  },
  "superfici": {
   "Alettone_dx": { "tratti": [ { "a": [3.464, 0, 1.080], "b": [6.140, 0, 0.774], "a_dietro": [3.464, 0, 1.75], "b_dietro": [6.140, 0, 1.40] } ] },
