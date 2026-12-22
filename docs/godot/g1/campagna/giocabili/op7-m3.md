@@ -47,6 +47,8 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:28 |  | tre: «Strano. Me li ricordavo più grossi.» |
 | 0:38 |  | capo: «Due, sei molto silenzioso, là dietro.» |
 | 0:43 | comincia la fase zero |  |
+| 0:43 | riconosciuto falsi |  |
+| 0:43 | riconosciuto falsi_b |  |
 | 0:43 |  | capo: «Due, sei impazzito? Quelli sono... Zero! Sono tutti Zero!» |
 | 0:52 | comincia la fase capo_plana |  |
 | 0:52 |  | capo: «Motore fermo! Mi hanno preso! No... no, il serbatoio. Non l'ho cambiato.» |

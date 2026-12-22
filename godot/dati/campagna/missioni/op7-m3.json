@@ -1,7 +1,7 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il centro della pista di Roi (mappa roi). Si arriva da est, bassi, sotto le nuvole, dietro a cinque aerei che il capo crede Dauntless e sono Zero: volano dritti e non sospettano niente finché qualcuno non spara o il capo non arriva abbastanza vicino. Poi si scende sul campo: due file di caccia hanno il motore acceso e decollano se non bruciano prima. Il tempo lo tengono gli Avenger. I numeri sono scelte di gioco da tarare, tranne quelli in «storici».",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il centro della pista di Roi (mappa roi). Si arriva da est, bassi, sotto le nuvole, dietro a cinque aerei che il capo crede Dauntless e sono Zero: volano dritti, sull'HUD hanno il segno degli amici («visto_come») e non sospettano niente finché qualcuno non spara o il capo non arriva abbastanza vicino. Poi si scende sul campo: due file di caccia hanno il motore acceso e decollano se non bruciano prima. Il tempo lo tengono gli Avenger. I numeri sono scelte di gioco da tarare, tranne quelli in «storici».",
  "id": "op7-m3",
- "formato": 5,
+ "formato": 7,
  "durata_prevista_s": [180, 330],
  "apertura_s": 15,
  "ambiente": { "mappa": "roi", "data": "1944-01-29", "fuso": 11, "lat": 9.3969, "lon": 167.4708, "ora": 6.5, "livello": 0.8, "foschia": 0.7, "vento": [-5, 0, 1] },
@@ -26,10 +26,10 @@
    "accanto": { "a": "giocatore", "scarto": [-60, 110, 10] },
    "compito": { "tipo": "segui", "capo": "capo", "scarto": [-120, 155, 5] } },
 
-  { "id": "falsi", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale",
+  { "id": "falsi", "tipo": "a6m", "parte": "giappone", "visto_come": "amico", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale",
    "pos": [10600, 525, -1700], "rotta": 261, "velocita": 92,
    "compito": { "tipo": "rotta", "punti": [[0, 525, -20]], "poi": "avanti" } },
-  { "id": "falsi_b", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale",
+  { "id": "falsi_b", "tipo": "a6m", "parte": "giappone", "visto_come": "amico", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale",
    "pos": [10540, 540, -1800], "rotta": 261, "velocita": 92,
    "compito": { "tipo": "rotta", "punti": [[-60, 540, -120]], "poi": "avanti" } },
 
@@ -128,6 +128,8 @@
      { "tipo": "salute", "chi": "falsi", "al_massimo": 0.99 },
      { "tipo": "salute", "chi": "falsi_b", "al_massimo": 0.99 } ] } ] }, "allora": [
    { "tipo": "fase", "id": "zero" },
+   { "tipo": "riconosci", "gruppo": "falsi" },
+   { "tipo": "riconosci", "gruppo": "falsi_b" },
    { "tipo": "radio", "battuta": "op7-m3.radio.impazzito", "da": "capo", "urgente": true } ] },
   { "id": "cerchi", "se": { "tipo": "tutte", "di": [
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "impazzito", "secondi": 0 } },
@@ -135,6 +137,8 @@
      { "tipo": "distanza", "a": "capo", "b": "falsi", "sotto_m": 200 },
      { "tipo": "tempo", "secondi": 62 } ] } ] }, "allora": [
    { "tipo": "fase", "id": "zero" },
+   { "tipo": "riconosci", "gruppo": "falsi" },
+   { "tipo": "riconosci", "gruppo": "falsi_b" },
    { "tipo": "radio", "battuta": "op7-m3.radio.cerchi", "da": "capo", "urgente": true } ] },
   { "id": "rompono", "se": { "tipo": "una", "di": [
     { "tipo": "dopo", "innesco": "impazzito", "secondi": 2.5 },
