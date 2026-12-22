@@ -65,5 +65,5 @@ func scrivi(voce: String, valore: Variant) -> void:
 func profilo_grafico() -> ProfiloGrafico:
 	var nome: String = leggi("grafica/profilo")
 	if nome == "auto":
-		nome = "mobile" if OS.has_feature("mobile") else "high"
+		nome = "mobile" if Schermo.e_telefono() else "high"
 	return load("res://profili/%s.tres" % nome) as ProfiloGrafico

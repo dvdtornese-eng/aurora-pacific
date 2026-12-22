@@ -445,3 +445,10 @@ func prova_l_ombra_cade_sotto_le_nuvole() -> void:
 	verifica(quanti >= 30, "nuvole grandi a sufficienza (%d)" % quanti)
 	verifica(sotto < 0.55 and media > 0.65, "sotto le nuvole c'è ombra, altrove sole (%.2f contro %.2f)" % [sotto, media])
 	_ripristina()
+
+
+## nel browser le classi della scheda video usate dalla marcia non esistono: con un preload nuvole.gd intero non si caricava
+func prova_la_marcia_si_carica_solo_se_serve() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://nuvole/nuvole.gd")
+	verifica(not testo.contains("preload(\"res://nuvole/volume"), "niente preload della marcia volumetrica in nuvole.gd")
+	verifica(load("res://nuvole/volume/effetto.gd") is GDScript, "la marcia volumetrica si carica su richiesta")

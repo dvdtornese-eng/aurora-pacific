@@ -6,6 +6,7 @@ var nemici: int = 0
 var secondi: int = 0
 var salute: float = -1.0       ## -1 = il nucleo non la dice: niente barra
 var munizioni: float = -1.0
+var obiettivi: PackedInt32Array = []   ## uno per obiettivo detto finora: 0 aperto, 1 riuscito, -1 fallito
 
 
 func metti(chiave: String, n: int, s: int, sal: float, mun: float) -> void:
@@ -18,8 +19,14 @@ func metti(chiave: String, n: int, s: int, sal: float, mun: float) -> void:
 		queue_redraw()
 
 
+func metti_obiettivi(stati: PackedInt32Array) -> void:
+	if stati != obiettivi:
+		obiettivi = stati.duplicate()
+		queue_redraw()
+
+
 func altezza() -> float:
-	return 40.0 + (10.0 if salute >= 0.0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0)
+	return 40.0 + (10.0 if salute >= 0.0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
 
 
 func testi_stretti() -> PackedStringArray:
@@ -56,3 +63,20 @@ func _draw() -> void:
 		var barra: Rect2 = Rect2(14.0 + l, y + 2.0, d.x - l - 22.0, 6.0)
 		rett(barra, Color(0, 0, 0, 0.45))
 		rett(Rect2(barra.position, Vector2(barra.size.x * clampf(munizioni, 0.0, 1.0), 6.0)), TemaUI.ROSSO if munizioni <= 0.1 else (AMBRA if munizioni <= 0.25 else CREMA))
+		y += 17.0
+	# gli obiettivi: un rombo ciascuno, vuoto se aperto, verde con la spunta se riuscito, rosso con la croce se fallito
+	for i: int in obiettivi.size():
+		var c: Vector2 = Vector2(16.0 + i * 18.0, y + 6.0)
+		var rombo: PackedVector2Array = PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0), c + Vector2(0, 6), c + Vector2(-6, 0)])
+		match obiettivi[i]:
+			0:
+				rombo.append(rombo[0])
+				spezzata(rombo, AMBRA, 1.8)
+				disco(c, 1.6, AMBRA)
+			1:
+				poli(rombo, TemaUI.VERDE, Color(0, 0, 0, 0.6))
+				spezzata(PackedVector2Array([c + Vector2(-3, 0), c + Vector2(-0.8, 2.4), c + Vector2(3, -2.4)]), NOTTE, 1.6)
+			_:
+				poli(rombo, TemaUI.ROSSO, Color(0, 0, 0, 0.6))
+				linea(c + Vector2(-2.4, -2.4), c + Vector2(2.4, 2.4), NOTTE, 1.6)
+				linea(c + Vector2(2.4, -2.4), c + Vector2(-2.4, 2.4), NOTTE, 1.6)

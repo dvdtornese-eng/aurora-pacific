@@ -1,0 +1,300 @@
+"""Dall'originale Meshy all'edificio del gioco: misure vere, tinte, la copia da lontano e la rovina dopo le bombe.
+
+  python prepara_edificio.py ricette/hangar_idrovolanti.json --originale file.glb [--passo forma|cuoci|dipingi|esporta]
+
+La rovina nasce dallo stesso modello: il tetto si apre attorno ai colpi, ne restano le travi (strisce del tetto vero), i pezzi caduti
+sono pezzi del tetto posati a terra, i muri si spezzano. Il bordo di ogni taglio è tirato verso l'interno quanto è spesso il muro.
+"""
+import argparse
+import json
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from scipy import ndimage
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import base as B  # noqa: E402
+import rovina as R  # noqa: E402
+from consegna import consegna  # noqa: E402
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+MEZZI = os.path.normpath(os.path.join(QUI, '..', '..', 'mezzi'))
+CARTELLE = {'edificio': 'edifici', 'terra': 'terra'}
+
+
+def argomenti():
+    a = argparse.ArgumentParser()
+    a.add_argument('ricetta')
+    a.add_argument('--originale', required=True)
+    a.add_argument('--lavoro', default='/tmp/modelli')
+    a.add_argument('--passo', default='forma')
+    a.add_argument('--fino', default='esporta')
+    a.add_argument('--prova', action='store_true', help='texture piccole, per guardare in fretta')
+    return a.parse_args()
+
+
+# ------------------------------------------------------------------ 1. forma
+
+def in_scatola(p, s):
+    """i punti dentro una scatola {"x": [a, b], "y": …, "z": …}; un asse che manca vale tutto"""
+    dentro = np.ones(len(p), bool)
+    for k, asse in enumerate('xyz'):
+        if asse in s:
+            dentro &= (p[:, k] >= s[asse][0]) & (p[:, k] <= s[asse][1])
+    return dentro
+
+
+def raddrizza(m, r):
+    """dal file di Meshy ai metri veri: x destra, y avanti (l'ingresso), z alto, zero a terra al centro della pianta"""
+    o, assi = r['origine'], {'x': 0, 'y': 1, 'z': 2}
+    base = np.zeros((3, 3))
+    for riga, nome in enumerate((o['destra'], o['avanti'], o['alto'])):
+        base[riga, assi[nome[-1]]] = -1 if nome[0] == '-' else 1
+    gira = np.linalg.det(base) < 0
+    m = B.Maglia(m.v @ base.T, m.t[:, ::-1] if gira else m.t, m.uv[:, ::-1] if gira else m.uv)
+    if 'pezzi' in o:                                             # solo i pezzi staccati più grandi: via casse, carri, bandiere
+        p = m.pezzi()
+        m = m.prendi(np.isin(p, np.argsort(-np.bincount(p))[:o['pezzi']]))
+    for s in o.get('togli', []):                                 # misure dell'originale, già girato
+        m = m.prendi(~in_scatola(m.centri(), s))
+    a, b = m.v.min(0), m.v.max(0)
+    m.v = (m.v - [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]) * ([r['misure'][k] for k in ('larghezza', 'lunghezza', 'altezza')] / (b - a))
+    for s in r.get('accorcia', []):                              # toglie un tratto in altezza: una torre troppo alta
+        z = m.v[:, 2]
+        m.v[:, 2] = np.where(z > s['a'], z - (s['a'] - s['da']), np.minimum(z, s['da']))
+    n, _ = m.normali()                                           # il fondo appoggiato a terra non si vede mai
+    return m.prendi(~((n[:, 2] < -.9) & (m.centri()[:, 2] < r.get('fondo', .15))))
+
+
+def visibili(o, soglia=2):
+    """le facce che si vedono da fuori, dall'aria: le altre in lontananza sono solo peso"""
+    m = B.leggi(o)
+    dg = bpy.context.evaluated_depsgraph_get()
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromObject(o, dg)
+    n, _ = m.normali()
+    c = m.centri()
+    versi = [Vector((np.sin(az) * np.cos(al), np.cos(az) * np.cos(al), np.sin(al)))
+             for al in np.radians((4, 14, 28, 50, 80)) for az in np.radians(np.arange(0, 360, 24) + al * 400)]
+    si = np.zeros(len(m.t), bool)
+    for i in range(len(m.t)):
+        liberi = 0
+        nn = Vector(n[i])
+        for w in versi:
+            if w.dot(nn) > .05 and bvh.ray_cast(Vector(c[i]) + nn * .02, w)[0] is None:
+                liberi += 1
+                if liberi >= soglia:
+                    si[i] = True
+                    break
+    return m.prendi(si)
+
+
+def forma(r, a, lav):
+    B.vuota()
+    grezzo, mat = B.importa(a.originale)
+    B.di('originale', len(grezzo.t), 'triangoli')
+    m = raddrizza(grezzo, r)
+    B.di('misure', np.ptp(m.v, axis=0).round(2), len(m.t), 'triangoli tenuti')
+    em = B.materiale_emette('originale', img=B.immagine_colore(mat))
+    T = r['triangoli']
+    m.crea('Vicino_alto', em)
+    o = m.crea('Vicino', B.materiale('Vicino'))
+    B.di('vicino', B.riduci(o, T['vicino']), 'triangoli')
+    B.srotola(o, a.lato, 60, 4)
+    if 'rovina' in r:
+        # la rovina parte dalla forma leggera e ne tiene le coordinate di texture
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        B.riduci(c, T.get('rovina_base', T['vicino'] // 2))
+        q = R.fai(B.leggi(c), r['rovina']).crea('Rovina', B.materiale('Rovina'), liscia=False)
+        bpy.data.objects.remove(c)
+        B.di('rovina', B.riduci(q, T['rovina'], .004), 'triangoli')
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=f'{lav}/forma.blend')
+
+
+# ------------------------------------------------------------------ 2. cottura
+
+def cuoci(r, a, lav):
+    bpy.ops.wm.open_mainfile(filepath=f'{lav}/forma.blend')
+    ob = bpy.data.objects
+    s = bpy.context.scene
+    s.world = s.world or bpy.data.worlds.new('w')
+    s.world.light_settings.distance = r.get('ombra_m', 5.0)
+    o, alti = ob['Vicino'], [ob['Vicino_alto']]
+    sp, rg = r.get('sporge', .15), r.get('raggio', .5)
+    np.save(f'{lav}/colore.npy', B.cuoci(o, 'EMIT', a.lato, alti, sp, rg)[..., :3].astype(np.float16))
+    np.save(f'{lav}/normali.npy', B.cuoci(o, 'NORMAL', a.lato, alti, sp, rg)[..., :3].astype(np.float16))
+    q = B.cuoci(o, 'POSITION', a.lato)
+    np.save(f'{lav}/posto.npy', q[..., :3].astype(np.float32))
+    np.save(f'{lav}/pieno.npy', q[..., 3] > .5)
+    for x in alti:                                           # l'occlusione è della forma leggera da sola
+        bpy.data.objects.remove(x)
+    q = B.cuoci(o, 'AO', a.lato // 2, campioni=8 if a.prova else 32)[..., 0]
+    np.save(f'{lav}/ombra.npy', ndimage.zoom(ndimage.gaussian_filter(q, .8), 2, order=1).astype(np.float16))
+    # la normale vera di ogni punto, per sapere che cosa è tetto e che cosa è muro
+    g = bpy.data.materials['Vicino']
+    nt = g.node_tree
+    geo, em, u = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeEmission'), nt.nodes['Material Output']
+    m = nt.nodes.new('ShaderNodeVectorMath')
+    m.operation = 'MULTIPLY_ADD'
+    m.inputs[1].default_value = m.inputs[2].default_value = (.5, .5, .5)
+    nt.links.new(geo.outputs['True Normal'], m.inputs[0])
+    nt.links.new(m.outputs[0], em.inputs[0])
+    nt.links.new(em.outputs[0], u.inputs[0])
+    np.save(f'{lav}/verso.npy', (B.cuoci(o, 'EMIT', a.lato)[..., :3] * 2 - 1).astype(np.float16))
+
+
+# ------------------------------------------------------------------ 3. pittura
+
+def dipingi(r, a, lav):
+    def leggi(cosa):
+        return np.load(f'{lav}/{cosa}.npy').astype(np.float32)
+    c, p, n, ao = leggi('colore'), leggi('posto'), leggi('verso'), leggi('ombra')
+    L = r['livrea']
+    z = p[..., 2]
+    lum = c @ np.array([.2126, .7152, .0722], np.float32)
+    # il dettaglio di Meshy resta (giunti, sporco, spigoli), la tinta la decidono le zone della ricetta
+    dett = np.clip(lum / (B.sfoca(lum, 40) + 1e-3), .5, 1.7) ** L.get('dettaglio', .8)
+    col = c * L.get('chiaro', 1.0)
+    ruv = np.full(z.shape, .8, np.float32)
+    met = np.zeros(z.shape, np.float32)
+    for q in L['zone']:
+        k = np.ones(z.shape, np.float32)
+        if 'z' in q:
+            k *= np.clip((z - q['z'][0]) / .1, 0, 1) * np.clip((q['z'][1] - z) / .1, 0, 1)
+        if 'su' in q:                                            # quanto guarda in alto: [da, a] della normale
+            k *= (n[..., 2] >= q['su'][0]) & (n[..., 2] <= q['su'][1])
+        if 'luce' in q:                                          # solo dove l'originale è chiaro o scuro così
+            k *= np.clip((lum - q['luce'][0]) / .01 + .5, 0, 1) * np.clip((q['luce'][1] - lum) / .01 + .5, 0, 1)
+        for asse, v in (('x', p[..., 0]), ('y', p[..., 1])):
+            if asse in q:
+                k *= (v >= q[asse][0]) & (v <= q[asse][1])
+        k *= q.get('forza', 1.0)
+        tinta = B.srgb(q['colore']) * (np.ones_like(dett) if q.get('liscio') else dett)[..., None]
+        col += (tinta - col) * k[..., None]
+        ruv += (q.get('ruvido', .8) - ruv) * k
+        met += (q.get('metallo', 0.0) - met) * k
+    # lamiere o tavole: ogni foglio una tinta appena diversa, con la fuga scura in mezzo
+    f = L.get('fogli')
+    if f:
+        su = n[..., 2] > .5
+        u = np.where(abs(n[..., 0]) > abs(n[..., 1]), p[..., 1], p[..., 0])
+        v = np.where(su, p[..., 1], z)
+        i, j = u / f['largo'], v / f['alto']
+        tono = (np.sin(np.floor(i) * 127.1 + np.floor(j + (np.floor(i) % 2) * .5) * 311.7) * 43758.5453) % 1.0
+        fuga = np.minimum(abs(i - np.round(i)) * f['largo'], abs(j + (np.floor(i) % 2) * .5 - np.round(j + (np.floor(i) % 2) * .5)) * f['alto'])
+        col *= (1 + (tono - .5) * f.get('scarto', .16))[..., None] * (1 - .25 * np.clip(1 - fuga / .05, 0, 1))[..., None]
+    # sole, sale e pioggia: macchie larghe, colature in verticale, sabbia ai piedi dei muri
+    grana = B.rumore(p, [6, 6, 4], 3) * .6 + B.rumore(p, [1.4, 1.4, 1.1], 4) * .4
+    col *= (.84 + .32 * grana)[..., None]
+    muro = abs(n[..., 2]) < .5
+    cola = np.clip((B.rumore(p, [.5, .5, 5.0], 11) * B.rumore(p, [4, 4, 7], 12) - .4) * 4, 0, 1) * muro
+    col += (B.srgb(L.get('colature', '#4C4238')) - col) * (cola * .4)[..., None]
+    piede = np.clip(1 - z / 1.2, 0, 1) * muro * (.3 + .7 * B.rumore(p, [1.2, 1.2, .5], 13))
+    col += (B.srgb(L.get('sabbia', '#B9AC90')) - col) * (piede * .4)[..., None]
+    nn = leggi('normali')
+    nn[~np.load(f'{lav}/pieno.npy')] = (.5, .5, 1)
+    B.salva(nn, f'{lav}/tex/normali.webp', True, 92)
+
+    def finisci(pre, col, ruv, met):
+        # un angolo in ombra è scuro, non nero: il resto lo fa la luce del gioco
+        B.salva(col * (.8 + .2 * ao)[..., None], f'{lav}/tex/{pre}colore.webp')
+        B.salva(np.stack([.45 + .55 * ao, np.clip(ruv + (grana - .5) * .15, .3, 1), met], -1), f'{lav}/tex/{pre}orm.webp', True, 88)
+    finisci('', col, ruv, met)
+    if 'rovina' in r:
+        col, ruv = brucia(r, col, ruv, p, n, z)
+        finisci('rovina_', col, ruv, met * 0)
+        B.salva(nn[::2, ::2], f'{lav}/tex/rovina_normali.webp', True, 90)
+
+
+def brucia(r, col, ruv, p, n, z):
+    d = r['rovina']
+    q = p.reshape(-1, 3)
+    f = R.forza(q, d).reshape(z.shape).astype(np.float32)
+    alto = np.clip(z / d['tetto_da'], 0, 1.2)
+    nero = np.clip(.30 + f * .75 + alto * .18 + (B.rumore(p, [2.4, 2.4, 3.5], 41) - .5) * .7, 0, 1) * d.get('nero', .93)
+    col = col + (B.srgb('#14110E') - col) * nero[..., None]
+    # il ferro scoperto arrugginisce, il legno diventa carbone grigio
+    rug = np.clip((B.rumore(p, [1.1, 1.1, 1.6], 42) - .5) * 3, 0, 1) * np.clip(f, 0, 1)
+    col += (B.srgb(d.get('scoperto', '#5B3522')) - col) * (rug * .5)[..., None]
+    # cenere chiara a terra e sui pezzi caduti
+    cen = np.clip((B.rumore(p, [1.6, 1.6, .8], 43) - .52) * 4, 0, 1) * np.clip(n[..., 2], 0, 1) * np.clip(1.6 - z, 0, 1)
+    col += (B.srgb('#8C857A') - col) * (cen * .6)[..., None]
+    return col, np.clip(ruv + nero * .15, 0, 1)
+
+
+# ------------------------------------------------------------------ 4. uscita
+
+def spoglio(nome):
+    """materiale senza immagini: le texture le mette il gioco (mezzi/viste/vestito.gd), a misura di dispositivo"""
+    m = bpy.data.materials.get(nome) or bpy.data.materials.new(nome)
+    m.use_nodes = True
+    m.use_backface_culling = True
+    return m
+
+
+def esporta(r, a, lav):
+    from PIL import Image
+    bpy.ops.wm.open_mainfile(filepath=f'{lav}/forma.blend')
+    ob = bpy.data.objects
+    ob.remove(ob['Vicino_alto'])
+    fuori = os.path.join(MEZZI, CARTELLE[r['categoria']], r['id']) if not a.prova else f'{lav}/uscita'
+    os.makedirs(fuori, exist_ok=True)
+    tri = {}
+    vicino = ob['Vicino']
+    # la copia lontana prima di spogliare gli altri: i colori li prende dall'edificio appena dipinto
+    lont = visibili(vicino).crea('Lontano', liscia=False)
+    B.applica(lont, 'WELD', merge_threshold=.06)
+    B.applica(lont, 'DECIMATE', decimate_type='DISSOLVE', angle_limit=np.radians(r.get('spiana', 9)))
+    B.riduci(lont, r['triangoli']['lontano'], .06)
+    lato = r['texture']['lontano']
+    lont.data.materials.clear()
+    lont.data.materials.append(spoglio('lontano'))
+    B.srotola(lont, lato, 66, 3)
+    vicino.data.materials[0] = B.materiale_emette('e', img=B.immagine(f'{lav}/tex/colore.webp'))
+    c = B.cuoci(lont, 'EMIT', lato, [vicino], 1.5, 5.0, 4, 4)
+    B.salva(c[..., :3], f'{lav}/tex/lontano_colore.webp')
+    lont.data.validate(clean_customdata=False)
+    for nome, file, mat in (('Vicino', '', 'vernice'), ('Lontano', '_lontano', 'lontano'), ('Rovina', '_rovina', 'rovina')):
+        if nome in ob:
+            ob[nome].data.materials[0] = spoglio(mat)
+            B.esporta([ob[nome]], f'{fuori}/{r["id"]}{file}.glb')
+            tri[nome.lower()] = B.triangoli(ob[nome])
+    for f in sorted(os.listdir(f'{lav}/tex')):
+        i = Image.open(f'{lav}/tex/{f}')
+        q = 84 if 'orm' in f else 90
+        i.save(f'{fuori}/{r["id"]}_{f}', quality=q, method=5)
+        if f.split('_')[0] != 'lontano' and f != 'rovina_normali.webp':
+            i.resize((i.width // 2, i.height // 2), Image.LANCZOS).save(f'{fuori}/{r["id"]}_{f[:-5]}_telefono.webp', quality=q, method=5)
+    p = np.array([vicino.matrix_world @ Vector(v) for v in vicino.bound_box])
+    lo, hi = p.min(0), p.max(0)
+    s = {k: r[k] for k in ('id', 'categoria', 'nome', 'versione')}
+    s['misure'] = [round(float(hi[0] - lo[0]), 2), round(float(hi[2] - lo[2]), 2), round(float(hi[1] - lo[1]), 2)]
+    s['scatola'] = [B.gioco((lo[0], hi[1], lo[2])), B.gioco((hi[0], lo[1], hi[2]))]
+    s.update(scena=f'res://mezzi/{CARTELLE[r["categoria"]]}/{r["id"]}/{r["id"]}.tscn', dal=r['dal'], al=r['al'], licenza=r['licenza'],
+             triangoli=tri, texture_px=a.lato, uso=r['uso'], materiali=['vernice'] + (['rovina'] if 'rovina' in tri else []),
+             lontano_da=r['lontano_da'], punti=r.get('punti', {}), da_rifare=r.get('da_rifare', []), fonti=r['fonti'])
+    B.scrivi_json(f'{fuori}/scheda.json', s)
+    consegna(fuori, r)
+    B.di(tri, s['misure'])
+
+
+def main():
+    a = argomenti()
+    r = json.load(open(a.ricetta, encoding='utf-8'))
+    a.lato = 1024 if a.prova else r['texture']['vicino']
+    lav = f'{a.lavoro}/{r["id"]}{"-prova" if a.prova else ""}'
+    os.makedirs(lav, exist_ok=True)
+    passi = ['forma', 'cuoci', 'dipingi', 'esporta']
+    for p in passi[passi.index(a.passo):passi.index(a.fino) + 1]:
+        B.di('==', p)
+        {'forma': forma, 'cuoci': cuoci, 'dipingi': dipingi, 'esporta': esporta}[p](r, a, lav)
+
+
+if __name__ == '__main__':
+    main()

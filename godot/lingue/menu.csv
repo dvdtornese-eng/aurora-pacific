@@ -10,7 +10,6 @@ In service,In service,In servizio,En servicio,En service,Im Dienst,運用期間,
 Wingspan,Wingspan,Apertura alare,Envergadura,Envergure,Spannweite,翼長,Envergadura
 Length,Length,Lunghezza,Longitud,Longueur,Länge,全長,Comprimento
 {} m,{0} m,{0} m,{0} m,{0} m,{0} m,{0} m,{0} m
-Your flight record is not available yet.,Your flight record is not available yet.,Il tuo libretto di volo non è ancora disponibile.,Tu registro de vuelo aún no está disponible.,Ton carnet de vol n’est pas encore disponible.,Dein Flugbuch ist noch nicht verfügbar.,飛行記録はまだ利用できません。,Seu registro de voo ainda não está disponível.
 DIFFICULTY,DIFFICULTY,DIFFICOLTÀ,DIFICULTAD,DIFFICULTÉ,SCHWIERIGKEIT,難しさ,DIFICULDADE
 FLIGHT MODEL,FLIGHT MODEL,MODELLO DI VOLO,MODELO DE VUELO,MODÈLE DE VOL,FLUGMODELL,飛行モデル,MODELO DE VOO
 Arcade,Arcade,Arcade,Arcade,Arcade,Arcade,アーケード,Arcade
@@ -34,3 +33,10 @@ Some graphics changes apply after you restart the game.,Some graphics changes ap
 "Models, fonts and sounds","Models, fonts and sounds","Modelli, caratteri e suoni","Modelos, fuentes y sonidos","Modèles, polices et sons","Modelle, Schriften und Töne",モデル・書体・音声,"Modelos, fontes e sons"
 Game engine,Game engine,Motore di gioco,Motor del juego,Moteur du jeu,Spiel-Engine,ゲームエンジン,Motor do jogo
 by {},by {0},di {0},de {0},par {0},von {0},作者：{0},de {0}
+MISSION ABORTED,MISSION ABORTED,MISSIONE INTERROTTA,MISIÓN ABORTADA,MISSION INTERROMPUE,MISSION ABGEBROCHEN,任務中止,MISSÃO ABORTADA
+NEW BEST TIME,NEW BEST TIME,NUOVO TEMPO MIGLIORE,NUEVO MEJOR TIEMPO,NOUVEAU MEILLEUR TEMPS,NEUE BESTZEIT,最速記録更新,NOVO MELHOR TEMPO
+Enemies down,Enemies down,Nemici abbattuti,Derribos,Ennemis abattus,Abschüsse,撃墜数,Abatidos
+HITS,HITS,COLPI A SEGNO,IMPACTOS,COUPS AU BUT,TREFFER,命中,ACERTOS
+Rank,Rank,Grado,Rango,Grade,Rang,階級,Patente
+Flights,Flights,Voli,Vuelos,Vols,Flüge,出撃回数,Voos
+Missions completed,Missions completed,Missioni compiute,Misiones cumplidas,Missions réussies,Erfüllte Missionen,達成した任務,Missões cumpridas

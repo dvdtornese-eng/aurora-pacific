@@ -53,6 +53,13 @@
    "modifiche": "Come il pilota americano in cabina."
   },
   {
+   "file": "pilota-cabina/*_lontano.glb",
+   "origine": "I due piloti seduti qui sopra (stessi modelli Meshy), ridotti per essere visti da lontano",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/personaggi/cabina_lontano.py): forma lisciata e ridotta a 290 triangoli, colore del modello vicino cotto in un'immagine da 256."
+  },
+  {
    "file": "pilota-cabina/*.webp",
    "origine": "Le texture dei file .glb accanto, estratte da Godot all'importazione",
    "autore": "Davide Tornese, con Meshy",
