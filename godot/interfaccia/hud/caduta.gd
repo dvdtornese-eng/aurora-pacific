@@ -40,6 +40,7 @@ class Previsione extends RefCounted:
 var segni: Segni = null                ## per sapere che cosa è coperto dagli strumenti
 var ora: Previsione = null             ## null = niente da mostrare
 var a_segno: bool = false
+var trattieni: bool = false            ## la missione non ha ancora dato l'ordine: niente mirino (Obiettivi.trattieni)
 var _p: Vector2 = Vector2.ZERO         ## punti
 var _fine: Vector2 = Vector2.ZERO
 var _porta: PackedVector2Array = []    ## i piedi dei due pali, vuota = non si vede
@@ -50,7 +51,7 @@ var _angolo: float = 0.0
 
 # ---------------------------------------------------------------- i conti
 
-## `scelte`: gli id delle navi segnate dalla missione. Il siluro mira a quelle, se ce n'è una davanti; se no alla più vicina alla linea
+## `scelte`: gli id delle navi segnate dalla missione. Finché ce n'è una a galla il siluro mira solo a quelle; se no alla più vicina alla linea
 static func prevedi(p: Partita, scelte: PackedInt32Array = []) -> Previsione:
 	var io: Aereo = p.giocatore
 	if io == null or not io.vivo or io.a_terra or io.carico_rimasto <= 0 or io.appeso == &"" or p.finita:
@@ -187,14 +188,15 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array
 	var h: Vector3 = piano.normalized()
 	var corre: float = dati[0]
 	var portata: float = dati[1]
-	# la nave più vicina alla linea è quella a cui si sta mirando; ma quella che la missione ha segnato viene prima di tutte
+	# la nave più vicina alla linea è quella a cui si sta mirando. Se la missione ne ha segnata una, il mirino parla solo di lei: in op7-g1,
+	# con l'incrociatore ancora lontano, si accendeva sul cacciatorpediniere di scorta e l'unico siluro partiva per la nave sbagliata
 	var meglio: float = CONO_SILURO
 	var mira: Nave = null
-	var scelta: bool = false
 	var vira: PackedVector3Array = []
 	var prua: float = 0.0
+	var segnata: bool = p.navi.any(func(n: Nave) -> bool: return scelte.has(n.id) and _da_affondare(n, io))
 	for n: Nave in p.navi:
-		if not n.vivo or not n.pare_nemico(io) or n.allagamento > 0.4:
+		if not _da_affondare(n, io) or (segnata and not scelte.has(n.id)):
 			continue
 		var li: Vector3 = n.pos + n.vel * t
 		li.y = 0.0
@@ -209,11 +211,9 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array
 				continue
 			la = _nella_curva(curva, t + tempo)
 		var fuori: float = h.angle_to(la - r.punto)
-		var sua: bool = scelte.has(n.id)
-		if fuori < CONO_SILURO and (fuori < meglio or (sua and not scelta)) and (sua or not scelta):
+		if fuori < meglio:
 			meglio = fuori
 			mira = n
-			scelta = sua
 			r.incontro = Vector3(la.x, 0.0, la.z)
 			vira = curva
 			prua = n.rotta if curva.is_empty() else la.y
@@ -229,6 +229,10 @@ static func _siluro(p: Partita, io: Aereo, da: Vector3, scelte: PackedInt32Array
 			_arriva(mira, r.punto, h * corre, t, portata / corre) if vira.is_empty() else _arriva_in_curva(mira, vira, r.punto, h * corre, t, portata / corre)):
 		r.preso = mira
 	return r
+
+
+static func _da_affondare(n: Nave, io: Aereo) -> bool:
+	return n.vivo and n.pare_nemico(io) and n.allagamento <= 0.4
 
 
 ## secondi perché chi corre a `corre` m/s raggiunga una nave che ora sta a `d` e va a `va`; -1 se non ce la fa
@@ -321,7 +325,7 @@ func azzera() -> void:
 
 func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 	var prima: bool = ora != null
-	ora = prevedi(p, segni.obiettivi if segni != null else PackedInt32Array()) if p != null and camera != null else null
+	ora = prevedi(p, segni.obiettivi if segni != null else PackedInt32Array()) if p != null and camera != null and not trattieni else null
 	a_segno = ora != null and ora.preso != null
 	if ora == null:
 		if prima:

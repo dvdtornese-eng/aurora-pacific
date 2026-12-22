@@ -30,6 +30,7 @@ const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616,
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
+var insegna: String = ""           ## il nome che si legge a schermo, quando il modello è quello di una gemella (formato 20): «LEXINGTON» su una Essex
 var classe: StringName = &"cacciatorpediniere"  ## portaerei, corazzata, incrociatore, cacciatorpediniere, trasporto, petroliera, sommergibile
 var rotta: float = 0.0             ## rad, 0 = nord (-z), + = verso est
 var nodi: float = 0.0

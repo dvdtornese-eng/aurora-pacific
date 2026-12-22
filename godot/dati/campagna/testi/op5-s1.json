@@ -1,0 +1,343 @@
+{
+ "_come_si_legge": "Testi e voci di op5-s1. Chiave delle battute op5-s1.radio.<nome>; «voce» dice chi parla: voci anonime, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende). «Ora» e «rompi» sono colpi di frusta: una o due parole, mai di più, perché fra l'una e l'altra passano due secondi.",
+ "missione": "op5-s1",
+ "voci": {
+  "capo": {
+   "chi": "Il capitano che guida la Sezione Rossa",
+   "tono": "uomo di ventisei anni, calmo e quasi allegro; quando il pericolo è vero parla più piano, non più forte",
+   "canale": "radio d'aereo, due motori regolari sotto la voce"
+  },
+  "tre": {
+   "nome": {
+    "en": "THREE",
+    "it": "TRE",
+    "es": "TRES",
+    "fr": "TROIS",
+    "de": "DREI",
+    "ja": "3番機",
+    "pt": "TRÊS"
+   },
+   "chi": "Il Tre: ha volato tutta l'estate sul caccia di prima, che a quella quota non arrivava",
+   "tono": "uomo di ventotto anni, asciutto; si gode ogni momento in cui il nemico sta più in basso",
+   "canale": "radio d'aereo, disturbi"
+  },
+  "quattro": {
+   "nome": {
+    "en": "FOUR",
+    "it": "QUATTRO",
+    "es": "CUATRO",
+    "fr": "QUATRE",
+    "de": "VIER",
+    "ja": "4番機",
+    "pt": "QUATRO"
+   },
+   "chi": "Il Quattro, al primo combattimento",
+   "tono": "ragazzo di ventun anni, entusiasta, poi spaventato, poi vergognoso",
+   "canale": "radio d'aereo, disturbi, fiato corto nella virata"
+  },
+  "paga": {
+   "nome": {
+    "en": "PAGA HILL",
+    "it": "PAGA HILL",
+    "es": "PAGA HILL",
+    "fr": "PAGA HILL",
+    "de": "PAGA HILL",
+    "ja": "パガ・ヒル",
+    "pt": "PAGA HILL"
+   },
+   "chi": "L'australiano al radar sulla collina di Paga, sopra il porto",
+   "tono": "uomo di trent'anni, australiano, legge numeri con calma; quando i segni si dividono parla più in fretta",
+   "canale": "radio da terra, pulita, un ventilatore in sottofondo"
+  },
+  "kila": {
+   "nome": {
+    "en": "KILA KILA",
+    "it": "KILA KILA",
+    "es": "KILA KILA",
+    "fr": "KILA KILA",
+    "de": "KILA KILA",
+    "ja": "キラキラ",
+    "pt": "KILA KILA"
+   },
+   "chi": "Un soldato australiano di guardia ai fusti di benzina, a Kila Kila",
+   "tono": "uomo di ventidue anni, australiano, ha il fiato corto perché sta facendo rotolare fusti; ride quando è finita",
+   "canale": "telefono da campo collegato alla radio: voce stretta, motori e grida vicine"
+  }
+ },
+ "testi": {
+  "op5-s1.titolo": {
+   "en": "MORESBY UNDER ATTACK",
+   "it": "Allarme su Port Moresby"
+  },
+  "op5-s1.luogo": {
+   "en": "Port Moresby, New Guinea, April 12, 1943. A quarter past ten",
+   "it": "Port Moresby, Nuova Guinea, 12 aprile 1943. Le dieci e un quarto"
+  },
+  "op5-s1.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Big raid coming over the mountains. Twin-engine bombers, dozens of them, and Zeros all around.",
+     "it": "Una grossa incursione scavalca le montagne. Bimotori, decine, e Zero tutto intorno."
+    },
+    {
+     "en": "Those bombers have a cannon in the tail. Follow one and it takes you apart.",
+     "it": "Quei bimotori hanno un cannone in coda. Se li segui, ti fanno a pezzi."
+    },
+    {
+     "en": "In front they've got almost nothing. So we meet them nose to nose.",
+     "it": "Davanti non hanno quasi niente. Quindi gli andiamo incontro, muso contro muso."
+    },
+    {
+     "en": "Shoot until he fills your sight. Then break, or you'll hit him.",
+     "it": "Spara finché riempie il mirino. Poi rompi, o ci finisci addosso."
+    }
+   ]
+  },
+  "op5-s1.debriefing.vittoria": {
+   "voce": "tre",
+   "frasi": [
+    {
+     "en": "I closed my eyes. On the first one, right at the end, I closed my eyes.",
+     "it": "Ho chiuso gli occhi. Sul primo, proprio alla fine, ho chiuso gli occhi."
+    },
+    {
+     "en": "You see the glass, and there's a man behind it, and he's not turning either.",
+     "it": "Vedi i vetri, e dietro c'è un uomo, e non gira neanche lui."
+    },
+    {
+     "en": "Then he's gone, and there's another one.",
+     "it": "Poi non c'è più, e ce n'è un altro."
+    }
+   ]
+  },
+  "op5-s1.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Too many got through, Two.",
+     "it": "Ne sono passati troppi, Due."
+    },
+    {
+     "en": "Don't chase them. There's always another one coming at you.",
+     "it": "Non inseguirli. Ce n'è sempre un altro che ti viene incontro."
+    },
+    {
+     "en": "Line him up early, hold it, and break late.",
+     "it": "Mettilo in mira presto, tieni, e rompi tardi."
+    }
+   ]
+  },
+  "op5-s1.obiettivo.bombardieri": {
+   "en": "Shoot down three bombers",
+   "it": "Abbattere tre bombardieri."
+  },
+  "op5-s1.obiettivo.deposito": {
+   "en": "Stop the bombers going for the fuel",
+   "it": "Ferma i bimotori diretti alla benzina"
+  },
+  "op5-s1.stella.1": {
+   "en": "Three bombers shot down",
+   "it": "Tre bombardieri abbattuti"
+  },
+  "op5-s1.stella.2": {
+   "en": "Shoot down five",
+   "it": "Abbatterne cinque"
+  },
+  "op5-s1.stella.3": {
+   "en": "Save the fuel at Kila Kila",
+   "it": "Salvare la benzina di Kila Kila"
+  },
+  "op5-s1.radio.paga": {
+   "voce": "paga",
+   "en": "Paga Hill to all fighters. Forty-plus bombers over the mountains. Fighters, too many to count.",
+   "it": "Paga Hill a tutti. Più di quaranta bombardieri sulle montagne. Caccia, troppi per contarli."
+  },
+  "op5-s1.radio.vedo": {
+   "voce": "capo",
+   "en": "Red flight, there they are. Dead ahead, same height.",
+   "it": "Rossa, eccoli. Proprio davanti, alla nostra quota."
+  },
+  "op5-s1.radio.cannone": {
+   "voce": "capo",
+   "en": "They come one bunch behind the other. We go through them all, nose to nose.",
+   "it": "Arrivano uno stormo dietro l'altro. Li attraversiamo tutti, muso contro muso."
+  },
+  "op5-s1.radio.capofila": {
+   "voce": "capo",
+   "en": "Two, the leader's yours. Aim for the glass, that's where the pilots are.",
+   "it": "Due, il capofila è tuo. Mira ai vetri, è lì che stanno i piloti."
+  },
+  "op5-s1.radio.ora_1": {
+   "voce": "capo",
+   "en": "Now! Shoot!",
+   "it": "Ora! Spara!"
+  },
+  "op5-s1.radio.ora_2": {
+   "voce": "capo",
+   "en": "Fire! Hold it on him!",
+   "it": "Fuoco! Tienilo in mira!"
+  },
+  "op5-s1.radio.rompi_1": {
+   "voce": "capo",
+   "en": "Break!",
+   "it": "Rompi!"
+  },
+  "op5-s1.radio.rompi_2": {
+   "voce": "capo",
+   "en": "Pull up!",
+   "it": "Tira su!"
+  },
+  "op5-s1.radio.uno": {
+   "voce": "tre",
+   "en": "He's burning! Look at that, he just lit up!",
+   "it": "Brucia! Guardalo, si è acceso come niente!"
+  },
+  "op5-s1.radio.niente": {
+   "voce": "quattro",
+   "en": "We went right through them! Did you see how close?",
+   "it": "Ci siamo passati in mezzo! Hai visto quanto vicino?"
+  },
+  "op5-s1.radio.avanti": {
+   "voce": "capo",
+   "en": "Don't turn after them. The next ones are right in front.",
+   "it": "Non girarti a inseguirli. I prossimi sono già davanti."
+  },
+  "op5-s1.radio.zeri": {
+   "voce": "tre",
+   "en": "The Zeros have left the bombers! They're on us!",
+   "it": "Gli Zero hanno lasciato i bimotori! Vengono da noi!"
+  },
+  "op5-s1.radio.soli": {
+   "voce": "capo",
+   "en": "We'll hold them, Two. You keep going. The next bunch is yours.",
+   "it": "Li teniamo noi, Due. Tu tira dritto. Il prossimo stormo è tuo."
+  },
+  "op5-s1.radio.ancora_tre": {
+   "voce": "quattro",
+   "en": "Three more behind them, Two! Same way!",
+   "it": "Altri tre subito dietro, Due! Fai uguale!"
+  },
+  "op5-s1.radio.cadono": {
+   "voce": "paga",
+   "en": "Bombs falling on Seven Mile. Keep at them.",
+   "it": "Cadono bombe su Seven Mile. Continuate."
+  },
+  "op5-s1.radio.tre_soli": {
+   "voce": "paga",
+   "en": "That last bunch isn't going for the airfield. They're turning for Kila Kila.",
+   "it": "Quell'ultimo stormo non va al campo. Gira verso Kila Kila."
+  },
+  "op5-s1.radio.kila": {
+   "voce": "kila",
+   "en": "Kila here. It's the petrol they want. All of it's here.",
+   "it": "Qui Kila. Vogliono la benzina. È tutta qui da noi."
+  },
+  "op5-s1.radio.tocca_a_te": {
+   "voce": "capo",
+   "en": "Two, turn round. You're the only one who can catch them.",
+   "it": "Due, girati. Solo tu puoi raggiungerli."
+  },
+  "op5-s1.radio.di_fianco": {
+   "voce": "capo",
+   "en": "Get out beside them, Two. Not behind. Then turn in and shoot.",
+   "it": "Mettiti largo, di fianco, Due. Non dietro. Poi stringi e spara."
+  },
+  "op5-s1.radio.rincalzo": {
+   "voce": "quattro",
+   "en": "Two, two Zeros behind you! I'm coming!",
+   "it": "Due, due Zero dietro di te! Arrivo!"
+  },
+  "op5-s1.radio.coda_1": {
+   "voce": "capo",
+   "en": "Get out from behind him! That's a cannon!",
+   "it": "Via da dietro! In coda ha un cannone!"
+  },
+  "op5-s1.radio.coda_2": {
+   "voce": "capo",
+   "en": "Not from behind, Two! Go around!",
+   "it": "Non da dietro, Due! Giragli intorno!"
+  },
+  "op5-s1.radio.a_mano": {
+   "voce": "kila",
+   "en": "We can hear them. We're rolling the drums out by hand, one at a time.",
+   "it": "Li sentiamo. Stiamo portando via i fusti a mano, uno alla volta."
+  },
+  "op5-s1.radio.li_vedo": {
+   "voce": "kila",
+   "en": "I can see them! Somebody get up there!",
+   "it": "Li vedo! Qualcuno faccia qualcosa, lassù!"
+  },
+  "op5-s1.radio.sopra": {
+   "voce": "tre",
+   "en": "They're nearly over it, Two! Now or never!",
+   "it": "Ci sono quasi sopra, Due! Adesso o mai più!"
+  },
+  "op5-s1.radio.tre_giu": {
+   "voce": "capo",
+   "en": "That's three for you, Two. Keep going.",
+   "it": "E sono tre, Due. Continua."
+  },
+  "op5-s1.radio.due_minuti": {
+   "voce": "paga",
+   "en": "Kila, this is Paga. Less than two minutes. Get your people away from there.",
+   "it": "Kila, qui Paga. Meno di due minuti. Porta via la tua gente."
+  },
+  "op5-s1.radio.giu": {
+   "voce": "kila",
+   "en": "Bombs! Leave the drums! Get down!",
+   "it": "Bombe! Lasciate i fusti! Giù!"
+  },
+  "op5-s1.radio.brucia": {
+   "voce": "kila",
+   "en": "The petrol's gone up! All of it! You can see it from the sea!",
+   "it": "La benzina è saltata! Tutta! Si vede fin dal mare!"
+  },
+  "op5-s1.radio.salvi": {
+   "voce": "kila",
+   "en": "They missed! They missed us! It's all still here!",
+   "it": "Mancati! Ci hanno mancati! È ancora tutta qui!"
+  },
+  "op5-s1.radio.tutti_giu": {
+   "voce": "kila",
+   "en": "They never got here! Whoever you are up there, first beer's on us!",
+   "it": "Non sono mai arrivati! Chiunque tu sia lassù, la prima birra la paghiamo noi!"
+  },
+  "op5-s1.radio.vinta": {
+   "voce": "capo",
+   "en": "They're going back over the mountains. Red flight, on me. Count heads.",
+   "it": "Tornano oltre le montagne. Rossa, con me. Contiamoci."
+  },
+  "op5-s1.radio.quanti": {
+   "voce": "quattro",
+   "en": "Is it always going to be this many?",
+   "it": "Saranno sempre così tanti?"
+  },
+  "op5-s1.radio.torna": {
+   "voce": "capo",
+   "en": "Two, the bombers are back here. Turn around.",
+   "it": "Due, i bombardieri sono da questa parte. Torna indietro."
+  },
+  "op5-s1.radio.giocatore_giu": {
+   "voce": "tre",
+   "en": "Two's hit! Get out of there, Two!",
+   "it": "Il Due è colpito! Buttati, Due!"
+  },
+  "op5-s1.fine.vittoria": {
+   "en": "Three bombers shot down",
+   "it": "Tre bombardieri abbattuti"
+  },
+  "op5-s1.fine.sconfitta": {
+   "en": "The bombers got through",
+   "it": "I bombardieri sono passati"
+  },
+  "op5-s1.fine.abbattuto": {
+   "en": "You were shot down",
+   "it": "Sei stato abbattuto"
+  },
+  "op5-s1.storia": {
+   "en": "It was the last big daylight raid on Port Moresby. Five airfields were hit, and 125,000 gallons of fuel burned at Kila Kila. The Japanese lost six bombers, and a seventh crash-landed at Lae. The Allies lost four P-39s, but every pilot survived. That evening the Americans claimed 28 victories: in a fight like that, everyone counts what he thinks he saw.",
+   "it": "Fu l'ultimo grande attacco di giorno su Port Moresby. Cinque aeroporti furono colpiti e a Kila Kila bruciarono 125.000 galloni di benzina. I giapponesi persero sei bombardieri, un settimo atterrò di fortuna a Lae. Gli Alleati persero quattro P-39, ma i piloti si salvarono tutti. Quella sera gli americani dichiararono 28 vittorie: nella mischia ognuno conta ciò che crede di aver visto."
+  }
+ }
+}

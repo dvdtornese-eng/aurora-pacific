@@ -6651,43 +6651,43 @@
      "carico": "nessuno",
      "gesto_unico": "Attaccare i bimotori di muso, tutta la formazione davanti, e rompere un attimo prima dell'urto.",
      "storicita": "documentata",
-     "briefing_it": "Allarme: una grossa formazione viene da Rabaul. Bimotori in quota, tanti Zero intorno. Sei già in salita con il 39th. Punta i bombardieri, di fronte o di fianco, e tira dritto: la coda dei bimotori morde. La contraerea spara dal basso. Sotto di noi ci sono piste, aerei e depositi.",
-     "obiettivo": "Abbattere cinque bombardieri.",
+     "briefing_it": "Una grossa incursione scavalca le montagne. Bimotori, decine, e Zero tutto intorno. Quei bimotori hanno un cannone in coda. Se li segui, ti fanno a pezzi. Davanti non hanno quasi niente. Quindi gli andiamo incontro, muso contro muso. Spara finché riempie il mirino. Poi rompi, o ci finisci addosso.",
+     "obiettivo": "Abbattere tre bombardieri.",
      "stelle": [
-      "Abbatterne tre prima dello sgancio",
-      "Salvare il deposito di carburante"
+      "Abbatterne cinque",
+      "Salvare la benzina di Kila Kila"
      ],
      "svolgimento": [
-      "0:00 già in salita sopra la rada",
-      "1:00 formazione in vista, scorta davanti",
-      "2:00 primo passaggio sui G4M",
-      "3:30 punto di ripresa, sganci sulle piste",
-      "5:00 inseguimento sui monti dei bombardieri in ritirata"
+      "0:00 in salita con altri tre P-38, i bimotori proprio davanti",
+      "0:28 primo stormo, muso contro muso; il secondo venti secondi dopo",
+      "0:50 la scorta si getta sugli altri P-38: chi gioca va avanti da solo",
+      "1:08 terzo e quarto stormo, sempre di muso",
+      "1:30 punto di ripresa: l'ultimo stormo gira verso la benzina di Kila Kila",
+      "2:00 raggiungerlo e attaccarlo di fianco, mai da dietro"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:30",
      "obiettivi_dinamici": [
       {
-       "se": "una sezione di bombardieri punta 14 Mile",
-       "allora": "diventa la priorità e la radio lo dice"
+       "se": "l'ultimo stormo gira verso Kila Kila",
+       "allora": "la radio lo dice e il deposito di benzina diventa la cosa da salvare"
       },
       {
-       "se": "un bombardiere fuma e lascia la formazione",
-       "allora": "il gregario chiede di finirlo o di lasciarlo agli altri"
+       "se": "il giocatore si mette in coda a un bimotore",
+       "allora": "il capo gli grida di togliersi: in coda hanno un cannone"
       },
       {
-       "se": "la scorta si stacca per inseguire",
-       "allora": "si apre un varco sui bombardieri"
+       "se": "la scorta si getta sugli altri P-38",
+       "allora": "chi gioca resta solo contro i bimotori, senza più nessuno che gli dice quando sparare"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 3,
      "meteo": "mattina, visibilità buona in quota [da verificare]",
      "nemici": [
-      "g3m",
+      "g4m",
       "a6m"
      ],
      "alleati": [
       "p38",
-      "MANCA:P-39",
       "contraerea"
      ],
      "documentato": [
@@ -6712,10 +6712,11 @@
      ],
      "inventato": [
       "Il giocatore è un pilota immaginario del 39th.",
-      "La quota è abbassata e il tempo compresso per il gioco.",
-      "I danni alle piste dipendono da quanti bombardieri passano."
+      "La quota è abbassata da circa 7.600 a 3.300 metri e il tempo è compresso per il gioco.",
+      "I P-39, che combatterono davvero quel giorno, qui non si vedono: manca ancora il modello.",
+      "Se il deposito brucia dipende da chi gioca: quel giorno bruciò."
      ],
-     "debriefing_it": "I danni furono seri su piste, carburante e aerei a terra. I giapponesi persero sei bombardieri, con un altro atterrato di fortuna a Lae e undici danneggiati. Gli Alleati persero quattro P-39, ma tutti e quattro i piloti si salvarono e tornarono ai reparti.",
+     "debriefing_it": "Fu l'ultimo grande attacco di giorno su Port Moresby. Cinque aeroporti furono colpiti e a Kila Kila bruciarono 125.000 galloni di benzina. I giapponesi persero sei bombardieri, un settimo atterrò di fortuna a Lae. Gli Alleati persero quattro P-39, ma i piloti si salvarono tutti. Quella sera gli americani dichiararono 28 vittorie: nella mischia ognuno conta ciò che crede di aver visto.",
      "riusa": [
       "incursioni di bombardieri in formazione",
       "difesa base",
@@ -7393,6 +7394,13 @@
      "ente": "US Marine Corps / National Park Service",
      "url": "https://npshistory.com/publications/wapa/npswapa/extContent/usmc/pcn-190-003122-00/sec9.htm",
      "aperta": true
+    },
+    {
+     "id": "F50",
+     "titolo": "Ike Kepford, il pilota di Corsair dei Jolly Rogers a Rabaul",
+     "ente": "Northwestern Magazine",
+     "url": "https://magazine.northwestern.edu/people/ike-kepford-world-war-ii-jolly-rogers-rabaul-corsair-vf-17",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7405,6 +7413,7 @@
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
     "Livrea, insegne e versione dei Corsair del VF-17 (vedi trailer_base).",
     "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita.",
+    "op6-m4: tempo atmosferico e rotta delle portaerei nel pomeriggio dell'11 novembre 1943, posizione delle navi una rispetto all'altra, e quale portaerei presero di mira i siluranti.",
     "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina.",
     "op6-s1: tempo atmosferico del 25 luglio 1943; dove e quando i giapponesi usarono il fumo bianco sulle linee americane; presenza di caccia giapponesi sopra Munda quel pomeriggio.",
     "op6-m3: posizione degli incrociatori nel porto alle 10:50; quante bombe da 500 e da 1.000 libbre portarono gli SBD (le fonti giapponesi parlano di bombe da 500).",
@@ -7965,21 +7974,22 @@
      "carico": "nessuno",
      "gesto_unico": "Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare.",
      "storicita": "documentata",
-     "briefing_it": "Stamattina hai rifornito sul ponte di una portaerei e sei tornato in quota. Il radar vede una grossa formazione in arrivo da nord-ovest. Prima i picchiatori, poi forse i siluranti bassi sull'acqua. Il carburante dei compagni finisce, i nostri Hellcat stanno ancora decollando. Ferma quello che puoi prima delle navi.",
-     "obiettivo": "Le tre portaerei devono restare operative.",
+     "briefing_it": "Tre portaerei, là sotto. I loro aerei sono andati su Rabaul, quindi il tetto siamo noi. I bombardieri in picchiata si divideranno. Un gruppo per ogni nave. In tre posti non puoi stare. Scegli un gruppo e non lasciarlo più. Poi guarda il mare. Dopo le bombe arrivano sempre i siluri.",
+     "obiettivo": "Tieni in azione tutte e tre le portaerei",
      "stelle": [
-      "Nessun siluro lanciato entro 1.000 metri dalle portaerei",
-      "Nessuna portaerei subisce danni e abbatti almeno 5 aerei da attacco"
+      "Quattro aerosiluranti abbattuti",
+      "Nemmeno un colpo sulle portaerei"
      ],
      "svolgimento": [
-      "0:00 pattuglia sopra le portaerei, allarme radar",
-      "0:45 intercettazione lontana dei Val e della scorta Zero",
-      "2:30 picchiate sulle navi, fuoco della flotta",
-      "4:00 checkpoint: primo gruppo di Kate a pelo d'acqua",
-      "5:30 secondo gruppo di siluranti da poppa",
-      "7:00 ultima incursione dispersa, la radio chiude la missione in volo"
+      "0:00 pattuglia sopra le tre portaerei, allarme radar da nord-ovest",
+      "0:20 tre gruppi di picchiatori, uno per nave: le navi chiamano insieme e se ne sceglie una",
+      "0:30 combattimento fra i picchiatori, con gli Zero addosso; ai due gruppi non scelti danno fastidio i compagni",
+      "1:30 picchiate sulle navi, bombe vicine; un Hellcat decolla e abbatte un picchiatore con le ruote ancora fuori",
+      "2:35 checkpoint: il capo resta senza benzina; tre siluranti bassi da ovest, tre da est venti secondi dopo, tutti sulla Bunker Hill",
+      "3:10 la nave salvata ricambia: la Essex con i cannoni, la Bunker Hill con due Hellcat, la Independence con il radar",
+      "4:00 siluri in acqua, la nave vira; poi l'invito a bere un caffè a bordo"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:35",
      "obiettivi_dinamici": [
       {
        "se": "i Kate superano i cacciatorpediniere",
@@ -7994,19 +8004,18 @@
        "allora": "liberarlo"
       }
      ],
-     "durata_min": 9,
-     "meteo": "primo pomeriggio, nuvole sparse, vento quasi nullo al mattino, mare calmo [mare del pomeriggio non verificato]",
+     "durata_min": 5,
+     "meteo": "primo pomeriggio, poche nuvole basse, vento quasi nullo al mattino, mare calmo [mare del pomeriggio non verificato]",
      "nemici": [
       "d3a",
       "b5n",
-      "g3m",
       "a6m"
      ],
      "alleati": [
       "f4u",
       "f6f",
-      "MANCA:portaerei_essex (CV Essex e Bunker Hill)",
-      "MANCA:portaerei_leggera_independence",
+      "essex",
+      "independence",
       "fletcher"
      ],
      "documentato": [
@@ -8038,6 +8047,19 @@
        ]
       },
       {
+       "fatto": "L'ultimo Hellcat si era appena staccato dal ponte della Bunker Hill quando un picchiatore gli uscì davanti dalla picchiata: lo abbatté prima ancora di prendere quota.",
+       "fonti": [
+        "F2"
+       ]
+      },
+      {
+       "fatto": "Dopo la battaglia i caccia di base a terra fecero il pieno sulle portaerei; un pilota del VF-17 scese sulla Bunker Hill con quindici galloni nel serbatoio e il comandante gli fece portare un caffè.",
+       "fonti": [
+        "F2",
+        "F50"
+       ]
+      },
+      {
        "fatto": "Il VF-9 era sull'Essex e il VF-18 scortò gli aerei del Bunker Hill: i caccia imbarcati erano Hellcat.",
        "fonti": [
         "F2",
@@ -8047,9 +8069,10 @@
      ],
      "inventato": [
       "Il pilota è immaginario, aggiunto al VF-17 fra i Corsair rimasti sopra le navi.",
-      "La suddivisione in tre fasi giocabili e l'appontaggio finale sono compressi e semplificati."
+      "Un gruppo di tre picchiatori per ogni portaerei, la scelta e il favore che ogni nave ricambia: il gioco le riduce a pochi aerei e a cinque minuti.",
+      "I sei siluranti vanno tutti sulla Bunker Hill, dai due lati."
      ],
-     "debriefing_it": "L'attacco durò circa 50 minuti e fallì: nessuna portaerei colpita, pochi feriti, perdite molto alte fra Kate e Val. Fu la prima grande prova delle nuove portaerei classe Essex contro un attacco aereo. L'ammiraglio Koga ritirò poi a Truk ciò che restava dei gruppi imbarcati mandati a Rabaul.",
+     "debriefing_it": "L'attacco durò circa cinquanta minuti e nessuna portaerei fu colpita in pieno: solo bombe cadute vicino e pochi feriti. I Corsair di base a terra, mandati a proteggere le navi, atterrarono sui loro ponti per fare il pieno. L'ammiraglio Koga perse così tanti aerei imbarcati su Rabaul che ritirò a Truk quelli rimasti.",
      "riusa": [
       "incursioni di bombardieri",
       "aerosiluranti contro portaerei amica",
@@ -10067,6 +10090,27 @@
      "ente": "Combined Fleet (Nihon Kaigun)",
      "url": "http://www.combinedfleet.com/hiyo.htm",
      "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Saipan: The Beginning of the End, cap. 4",
+     "ente": "US Marine Corps su ibiblio",
+     "url": "http://ibiblio.org/hyperwar//USMC/USMC-M-Saipan/USMC-M-Saipan-4.html",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "Mariana Thunderbolts (filmato del 1944, scheda)",
+     "ente": "US National Archives",
+     "url": "https://catalog.archives.gov/id/65566",
+     "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Warship Wednesday: The Saipan Jug Carrier",
+     "ente": "laststandonzombieisland.com",
+     "url": "https://laststandonzombieisland.com/2020/03/04/warship-wednesday-march-4-2020-the-saipan-jug-carrier",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10075,12 +10119,12 @@
     "Ore di volo dei piloti giapponesi nel 1944: nessuna fonte aperta dà un numero, non scriverne nel gioco",
     "Ora dei lanci con catapulta del 22-24 giugno e reparti (19th, 73rd, 333rd) assegnati a ciascuna nave; Pacific Wrecks mette il 73rd su Manila Bay il 23",
     "Attacchi aerei giapponesi su Aslito/Isely a giugno-luglio 1944: non confermati, per questo non c'è una missione di difesa base",
-    "Se i P-47 ebbero bombe e prime missioni già il 22 giugno su Saipan (la sequenza della s1 è composta)",
     "Uso di razzi da parte del 318th a Saipan e Tinian: non usati nel gioco",
     "Composizione esatta delle navi giapponesi presenti al tramonto del 20 attorno alla Hiyo",
     "Scopo B-29 delle Marianne: fatto noto, non verificato con pagina aperta per questa bozza (USMC accenna solo alle basi B-29 costruite a Tinian)",
     "20 giugno: di chi fu lo sbaglio di 60 miglia nel primo rapporto (il gioco lo dà al marconista, inventato); fuso orario delle ore americane di quel giorno",
-    "Tramonto del 20 giugno sopra la Hiyo: 18:17 secondo F24, una ventina di minuti più tardi per il calcolo del gioco con quella latitudine e il fuso di Tokyo"
+    "Tramonto del 20 giugno sopra la Hiyo: 18:17 secondo F24, una ventina di minuti più tardi per il calcolo del gioco con quella latitudine e il fuso di Tokyo",
+    "op8-s1: tipo degli aerei che attaccarono la Manila Bay (una fonte dice Zero con bombe piccole, altre bombardieri in picchiata Val); quali squadroni del 318th fossero su ciascuna nave."
    ],
    "discordanze": [
     "Perdite aeree giapponesi del 19 giugno: NHHC H-032-1 dà circa 220-224 aerei imbarcati, circa 261 con quelli di base e la contraerea, circa 314 con quelli distrutti a terra (i piloti dichiararono 299 in volo). Air & Space Forces: dei 374 lanciati da Ozawa tornarono 130, più 50 da Guam e Rota e 22 con le portaerei affondate, oltre 300.",
@@ -10406,7 +10450,7 @@
      "titolo_it": "Accendete le luci",
      "titolo_en": "TURN ON THE LIGHTS",
      "data": "1944-06-20",
-     "ora": "16:24 - 21:30 locali circa",
+     "ora": "18:57 - 21:00 locali circa",
      "luogo": "Mare delle Filippine: flotta di Ozawa e Task Force 58",
      "tipo": "portaerei",
      "tipo2": "siluri",
@@ -10415,51 +10459,53 @@
      "carico": "siluro",
      "gesto_unico": "Appontare di notte su una flotta illuminata, senza scambiare un cacciatorpediniere per un ponte.",
      "storicita": "ispirata",
-     "briefing_it": "Li abbiamo trovati, ma sono lontanissimi. Partiamo subito, con poca luce e poco margine. Il vostro Avenger porta un siluro. Cercate le portaerei, attaccate basso e non tornate sopra il bersaglio. Il rientro sarà al buio. Chi resta senza benzina ammari vicino agli altri. Noi vi cercheremo.",
-     "obiettivo": "Riportare l'aereo e l'equipaggio su un ponte di volo, dopo aver lanciato il siluro",
+     "briefing_it": "Li abbiamo trovati. Sono lontanissimi, e il sole sta scendendo. Un siluro a testa. Andate bassi, sganciate, e tornate indietro. Tornerete al buio. Cercate due file di luci: quello è un ponte. Se un ponte è chiuso, prendetene un altro. Stanotte vanno bene tutti.",
+     "obiettivo": "Lancia il siluro, poi apponta al buio su una portaerei",
      "stelle": [
-      "Siluro a segno",
-      "Appontaggio al primo tentativo"
+      "Il tuo siluro va a segno",
+      "Abbatti almeno uno Zero"
      ],
      "svolgimento": [
-      "0:00 catapulta nel pomeriggio, formazione verso ovest",
-      "1:00 flotta nemica al tramonto, caccia e contraerea",
-      "2:00 attacco con siluro a una portaerei",
-      "3:30 checkpoint: distacco, buio che cala, radio con voci confuse",
-      "5:30 cielo coperto e nero, poi la flotta si accende",
-      "7:30 appontaggio notturno: ponte occupato, riattaccata, secondo tentativo"
+      "0:00 la flotta giapponese controluce, al tramonto; il capo sceglie la portaerei più vicina",
+      "0:16 Zero dall'alto e contraerea; giù sull'acqua",
+      "0:45 siluro del giocatore, due Zero in coda a pelo d'acqua",
+      "1:45 taglio: due ore dopo, buio senza luna, voci confuse alla radio",
+      "2:05 la flotta si accende, una nave dopo l'altra",
+      "2:40 il ponte della Belleau Wood è occupato: riattaccare e andare avanti",
+      "2:50 il gregario finisce in acqua: passarci sopra basso",
+      "3:45 appontaggio sull'altra portaerei, tra due file di luci"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "1:50",
      "obiettivi_dinamici": [
       {
        "se": "il ponte assegnato è bloccato da un relitto",
-       "allora": "l'ufficiale di appontaggio dà il segnale di riattaccare e la radio indica un'altra portaerei"
+       "allora": "la nave grida di riattaccare e la radio indica un'altra portaerei"
       },
       {
-       "se": "il giocatore segue le luci di un cacciatorpediniere",
-       "allora": "la radio avverte: quello non è un ponte, risalire"
+       "se": "il gregario finisce in acqua",
+       "allora": "passarci sopra basso, perché un cacciatorpediniere veda dov'è"
       },
       {
-       "se": "il gregario annuncia che ammara",
-       "allora": "segnare il punto con un giro e una chiamata prima di appontare"
+       "se": "il tempo passa e nessuno apponta",
+       "allora": "allarme sommergibile: ultimo avviso, poi le luci si spengono"
       }
      ],
-     "durata_min": 10,
-     "meteo": "tramonto con cumuli, poi notte coperta e senza luna, mare lungo",
+     "durata_min": 5,
+     "meteo": "tramonto con pochi cumuli, poi notte senza luna",
      "nemici": [
       "a6m",
-      "portaerei giapponese 1942",
-      "incrociatori",
+      "portaerei Hiyo (provvisorio: Soryu)",
+      "incrociatore Mogami",
+      "cacciatorpediniere Fubuki",
       "contraerea"
      ],
      "alleati": [
       "tbf",
       "f6f",
-      "sbd",
-      "MANCA:SB2C Helldiver",
-      "MANCA:portaerei leggera Belleau Wood",
-      "portaerei USA 1942",
-      "cacciatorpediniere Fletcher"
+      "portaerei leggera Independence (Belleau Wood)",
+      "portaerei Essex (Lexington)",
+      "cacciatorpediniere Fletcher",
+      "incrociatore New Orleans"
      ],
      "documentato": [
       {
@@ -10502,21 +10548,23 @@
      ],
      "inventato": [
       "Il pilota, il suo equipaggio e il gregario in difficoltà",
-      "La scia del suo siluro non è indicata come quella che affondò la Hiyo: il merito resta al VT-24",
+      "Il siluro del giocatore non è indicato come quello che affondò la Hiyo: il merito resta al VT-24",
       "Distanze e tempi molto accorciati",
-      "La riserva di carburante è messa in scena solo dalla radio e da un motore che tossisce nel finale: niente indicatore e niente sconfitta per carburante (rispetta le regole)"
+      "Che la portaerei di riserva sia la Lexington, e che il ponte della Belleau Wood sia occupato proprio adesso",
+      "L'allarme sommergibile che fa spegnere le luci: quella notte restarono accese finché serviva. Sta al posto della benzina, che non fa perdere"
      ],
      "debriefing_it": "Gli americani affondarono la Hiyo e due petroliere e danneggiarono altre navi. Il rientro costò circa cento aerei, in gran parte per carburante finito e incidenti in appontaggio. Nei giorni dopo navi e sommergibili raccolsero molti uomini. Gli aviatori perduti furono alla fine alcune decine: 38 o 49 secondo le fonti.",
      "riusa": [
-      "appontaggio e catapulta",
+      "appontaggio",
       "siluro contro nave",
       "tramonto e notte",
-      "contraerea"
+      "contraerea",
+      "salto dentro la missione"
      ],
      "nuovo": [
-      "appontaggio notturno con navi illuminate, proiettori e ufficiale di appontaggio con palette luminose",
-      "ponte occupato e riattaccata",
-      "zattere e luci in mare"
+      "navi che si accendono, con le file di luci sul ponte e un proiettore verso il cielo",
+      "riconoscere un ponte di notte",
+      "ponte occupato e riattaccata"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op8-m3"
@@ -10526,51 +10574,61 @@
      "ruolo": "secondaria",
      "titolo_it": "Catapultati su Saipan",
      "titolo_en": "CATAPULT TO SAIPAN",
-     "data": "1944-06-22",
-     "ora": "mattina (ora esatta da verificare)",
-     "luogo": "Portaerei di scorta Natoma Bay, a est di Saipan, poi campo di Aslito",
+     "data": "1944-06-23",
+     "ora": "12:05, l'ora dell'attacco alle portaerei di scorta",
+     "luogo": "Portaerei di scorta Manila Bay, a est di Saipan, poi campo di Aslito",
      "tipo": "portaerei",
-     "tipo2": "attacco_terra",
-     "aereo": "p47d",
+     "tipo2": "difesa_flotta",
+     "aereo": "p47",
      "reparto": "318th Fighter Group, 7a Air Force (pilota immaginario aggregato)",
-     "carico": "bombe (dopo la sosta)",
-     "gesto_unico": "Farsi catapultare con un caccia dell'esercito, posarsi sull'isola e ripartire armati per la fanteria.",
+     "carico": "nessuno",
+     "gesto_unico": "Farsi lanciare dalla catapulta con un caccia dell'esercito che non ha il gancio: indietro non si torna, si atterra sull'isola.",
      "storicita": "ispirata",
-     "briefing_it": "Oggi si parte dal ponte di una portaerei di scorta, con un caccia dell'Esercito. La catapulta vi butta in mare aperto. Motore al massimo, testa contro lo schienale, barra ferma. Aslito è già nostra: lì vi armano e ripartite. La fanteria ha bisogno di voi.",
-     "obiettivo": "Distruggi le postazioni che fermano la fanteria",
+     "briefing_it": "Diciotto giorni che dormite sulla mia nave, Esercito. Oggi scendete. Il vostro caccia non ha il gancio. Una volta lanciati, qui non tornate. L'unica pista è sull'isola, ed è nostra da cinque giorni. Manetta in fondo, testa indietro, e aspettate il calcio.",
+     "obiettivo": "Difendi la Manila Bay, poi atterra ad Aslito",
      "stelle": [
-      "Lancio pulito dalla catapulta, senza toccare l'acqua",
-      "Nessuna bomba vicino alle linee amiche"
+      "Nave intatta, e cinque Zero abbattuti da te",
+      "Abbattuti i due aerosiluranti"
      ],
      "svolgimento": [
-      "0:00 catapulta dalla portaerei di scorta",
-      "0:45 volo basso verso l'isola, fumo sulle alture",
-      "2:30 checkpoint: arrivo ad Aslito; atterraggio e armamento sono uno stacco filmato di 5 secondi",
-      "2:45 di nuovo in volo con le bombe",
-      "3:30 attacco a mortai e postazioni indicate con fumogeni",
-      "7:00 ultimo passaggio e uscita sul mare"
+      "0:00 mezzogiorno sul ponte della Manila Bay: due aerei dritti di prua, le bombe finiscono in mare",
+      "0:15 manetta in fondo: la catapulta lancia il P-47",
+      "0:20 bassi e lenti, con i due Zero addosso",
+      "0:40 altri tre di prua, con le bombe: vanno disturbati prima della nave",
+      "1:20 due bassi da sinistra; intanto partono i compagni, uno alla volta",
+      "2:20 schermi puliti: senza gancio si può andare solo all'isola",
+      "2:35 taglio: mezz'ora dopo, il canale fra Tinian e Saipan",
+      "2:45 punto di ripresa; due aerosiluranti escono da Tinian a pelo d'acqua, verso le navi",
+      "3:40 discesa dal mare sulla pista di corallo di Aslito",
+      "5:00 a terra"
      ],
-     "punto_di_ripresa": "2:30",
+     "punto_di_ripresa": "2:46",
      "obiettivi_dinamici": [
       {
-       "se": "il fumogeno segna truppe amiche vicine",
-       "allora": "la radio impone attacco parallelo alle linee, niente bombe lunghe"
+       "se": "arrivano aerei con le bombe, di prua e poi da sinistra",
+       "allora": "basta disturbarli: chi viene inseguito sgancia in mare e combatte"
       },
       {
-       "se": "un aereo nemico solitario si avvicina",
-       "allora": "prima si sganciano le bombe in mare, poi si combatte"
+       "se": "nessuno disturba un'ondata",
+       "allora": "la nave è colpita: una volta la regge, due no"
+      },
+      {
+       "se": "due aerosiluranti escono da Tinian verso le navi",
+       "allora": "si inseguono a pelo d'acqua prima di atterrare"
       }
      ],
-     "durata_min": 8,
-     "meteo": "mattino, cumuli, onda lunga",
+     "durata_min": 5.5,
+     "meteo": "mezzogiorno, cumuli bassi, aliseo da est, onda lunga",
      "nemici": [
-      "postazioni di mortai e mitragliere",
-      "contraerea leggera"
+      "mitragliere da 25 mm sulla punta di Nafutan, durante la discesa",
+      "fino a 7 A6M Zero, quasi tutti con una bomba",
+      "2 aerosiluranti B6N Jill"
      ],
      "alleati": [
-      "MANCA:portaerei di scorta",
-      "p47d",
-      "fanteria (solo sfondo)"
+      "Manila Bay e Natoma Bay, classe Casablanca",
+      "2 cacciatorpediniere",
+      "3 P-47 lanciati uno alla volta",
+      "P-47 in attesa sul ponte"
      ],
      "documentato": [
       {
@@ -10580,9 +10638,22 @@
        ]
       },
       {
-       "fatto": "La Manila Bay, partita con 37 P-47, il 23 giugno sotto attacco aereo ne lanciò 4 in protezione, che poi andarono a Saipan, e il 24 lanciò i rimanenti.",
+       "fatto": "Il 23 giugno la Manila Bay fu attaccata mentre faceva nafta a est di Saipan: due cacciabombardieri dritti di prua, quattro bombe tutte larghe a sinistra. Lanciò quattro P-47 dell'Esercito in sua difesa; quando gli schermi furono puliti proseguirono per Saipan. Gli altri partirono il giorno dopo.",
        "fonti": [
         "F3"
+       ]
+      },
+      {
+       "fatto": "L'ammiraglio Spruance lodò l'iniziativa.",
+       "fonti": [
+        "F3"
+       ]
+      },
+      {
+       "fatto": "L'attacco alle portaerei di scorta cominciò verso le 12:05; più tardi la pattuglia della Midway distrusse due aerosiluranti vicino a Saipan.",
+       "fonti": [
+        "F27",
+        "F26"
        ]
       },
       {
@@ -10592,26 +10663,42 @@
        ]
       },
       {
-       "fatto": "Dal 22 giugno i P-47 del 318th, da Isely, colpirono di continuo i campi di Tinian.",
+       "fatto": "I P-47 partirono tutti con la catapulta, senza incidenti: un filmato d'epoca lo mostra.",
+       "fonti": [
+        "F25"
+       ]
+      },
+      {
+       "fatto": "Il 23 giugno i giapponesi tenevano ancora la punta di Nafutan; nella notte fra il 26 e il 27 ne uscirono e arrivarono fino al campo di Aslito, dove bruciò un P-47.",
+       "fonti": [
+        "F27"
+       ]
+      },
+      {
+       "fatto": "Dal 22 giugno i P-47 del 318th, da Aslito, colpirono di continuo i campi di Tinian.",
        "fonti": [
         "F7"
        ]
       }
      ],
      "inventato": [
-      "Il pilota e la missione di appoggio subito dopo l'arrivo, con le bombe caricate ad Aslito in una breve sosta raccontata",
-      "Bersagli precisi (mortai e postazioni) scelti per il gioco"
+      "I colpi da Nafutan contro chi atterra: i giapponesi erano lì, ma nessuna fonte aperta racconta quel tiro sui P-47 in arrivo.",
+      "Tutti i personaggi, con ciò che si dicono: ufficiale della catapulta, ufficiale al radar, compagno e controllore del campo.",
+      "La battaglia dopo il lancio: quel giorno gli attaccanti scapparono e i quattro P-47 fecero solo la guardia.",
+      "I due aerosiluranti abbattuti dal giocatore: li abbatterono i caccia della Midway, in mare.",
+      "Le distanze: nel gioco le navi stanno a 15 chilometri dall'isola, allora erano a circa 60 miglia. Un taglio di mezz'ora copre il viaggio.",
+      "Un minuto fra un lancio e l'altro: allora ne servivano circa due.",
+      "Il P-47 ha la livrea del 19th Squadron: secondo una fonte sulla Manila Bay c'era il 73rd."
      ],
-     "debriefing_it": "In tre giorni, dal 22 al 24 giugno, i P-47 lasciarono Natoma Bay e Manila Bay con la catapulta e arrivarono ad Aslito, il campo che poi prese il nome di Isely. Dal giorno 22 cominciarono ad attaccare anche le piste di Tinian.",
+     "debriefing_it": "Il 23 giugno 1944 due aerei attaccarono la Manila Bay mentre faceva nafta. Quattro bombe, tutte larghe. Lei catapultò quattro P-47 dell'Esercito per difendersi, e poi quelli andarono a Saipan. In tre giorni ne atterrarono settantatré ad Aslito. La battaglia dopo il lancio è inventata. Gli aerosiluranti c'erano, ma li abbatterono i caccia di un'altra portaerei.",
      "riusa": [
-      "appontaggio e catapulta",
-      "attacco a base e contraerea con bombe",
-      "sbarco"
+      "difesa delle navi",
+      "taglio in nero dentro una missione",
+      "atterraggio su una pista"
      ],
      "nuovo": [
       "portaerei di scorta",
-      "catapulta per caccia terrestre",
-      "fumogeni di segnalazione"
+      "catapulta per un caccia dell'esercito"
      ],
      "teatro_kit": "marianne",
      "si_apre_dopo": "op8-m3"
@@ -12803,8 +12890,8 @@
      "briefing_it": "Siamo sopra Tokyo. Nessun caccia di terra ci era mai arrivato, e i B-29 ci venivano da soli. Oggi ci siamo noi. Loro attaccano di muso, dritti sui vetri. Mettiti davanti ai bombardieri e rompi l'attacco prima che comincino a sparare. Poi torna davanti. Chi insegue lascia un buco.",
      "obiettivo": "Porta i B-29 oltre il bersaglio e fino al mare",
      "stelle": [
-      "Perdi al massimo un B-29",
-      "Abbatti 5 caccia senza allontanarti più di 3 km dai bombardieri"
+      "Non perdere nessun B-29",
+      "Abbatti 7 caccia senza allontanarti più di 3 km dai bombardieri"
      ],
      "svolgimento": [
       "0:00 quota 5.000, il Fuji alle spalle, nove B-29 dietro la coda e un mitragliere che non si fida",

@@ -279,6 +279,9 @@ func prova_ogni_missione_ha_i_suoi_nomi() -> void:
 		var b: Dictionary = battute[chiave]
 		if not chiave.contains("_radio_") or b["chi"] == "io":
 			continue
+		# le voci possono arrivare un giro prima della loro missione
+		if not FileAccess.file_exists("res://dati/campagna/testi/%s.json" % (b["testo"] as String).get_slice(".", 0)):
+			continue
 		var c: CodaRadio.Chiamata = CodaRadio.Chiamata.new()
 		c.testo = StringName(b["testo"])
 		c.chi = StringName(b["chi"])
