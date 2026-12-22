@@ -7,7 +7,6 @@
  "ambiente": {"mappa": "wewak", "data": "1943-08-17", "fuso": 10, "lat": -3.58, "lon": 143.67, "ora": 9.0, "livello": 0.25, "foschia": 0.15, "vento": [-2, 0, -1], "fumi": [{"pos": [24783, 7406], "tipo": "deposito_munizioni", "brucia": "nero"}, {"pos": [23955, 7148], "tipo": "deposito_munizioni", "brucia": "grande"}]},
  "area": {"centro": [22800, 5600], "raggio_m": 9500, "tetto_m": 3000, "richiamo": "op5-m4.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"parafrag": "bomba_100"},
  "punti": {"fila_a": [24250, 20, 6960], "fila_b": [21157, 20, 5970], "fila_d": [20419, 20, 5792], "fila_e": [24228, 20, 6857], "oltre_w": [18612, 60, 4949], "mare": [29722, 60, 9010], "ovest": [16414, 900, 3510]},
  "giocatore": {"tipo": "b25", "parte": "usa", "ruolo": "bombardiere", "versione": "assalto_1943", "carico": "parafrag_x35", "pos": [27807, 60, 7840], "rotta": 283.9, "velocita": 105, "manetta": 0.9},
  "gruppi": [

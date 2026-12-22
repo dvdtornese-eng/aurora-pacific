@@ -21,13 +21,14 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 
 const int STRATI = 12;
 const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
+const float LAMPO_S = 0.05;     // quanto dura il lampo di chi salta la parte a punte del filmato
 const float DIRADA_DA = 0.10, DIRADA_A = 0.32;   // raggio / distanza: con 60 gradi di campo, da un sesto a mezza altezza dello schermo
 const float CELLA = 341.0 / 2048.0;      // lato di un fotogramma nel foglio (6×6)
 uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 1/s, spinta m/s² (+ sale), quanto segue il vento
 uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
 uniform vec4 foglio[STRATI];   // quale (0 = a, 1 = b, 2 = minuti), esponente del tempo, scintille: esposizione (s), gli altri: quanto si dirada da vicino (0..1), ripete (0/1)
 uniform vec4 lume[STRATI];     // forza del fuoco, quanto in fretta si spegne, quanto prende la luce del giorno, bagliore dal basso
-uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1), quanto in fretta si spegne il bagliore dal basso, di quanto (m) chi rinasce cambia posto, mai più vicino di (m; se negativo: quanta foschia si toglie)
+uniform vec4 altro[STRATI];    // da quale punto del filmato si parte (0..1; negativo: prima il lampo, poi da lì), quanto in fretta si spegne il bagliore dal basso, di quanto (m) chi rinasce cambia posto, mai più vicino di (m; se negativo: quanta foschia si toglie)
 uniform sampler2DArray foglio_a : repeat_disable, filter_linear_mipmap;
 uniform sampler2DArray foglio_b : repeat_disable, filter_linear_mipmap;
 uniform sampler2D moto_a : repeat_disable, filter_linear;       // spostamento da un fotogramma al successivo
@@ -144,7 +145,9 @@ void vertex() {
 	viva = viva && a > 0.003;
 	VERTEX = viva ? (VIEW_MATRIX * vec4(posto, 1.0)).xyz : vec3(0.0);
 
-	float fot = 35.0 * mix(altro[s].x, 1.0, pow(clamp(f, 0.0, 1.0), 1.0 / max(foglio[s].y, 0.01)));
+	float fot = 35.0 * mix(abs(altro[s].x), 1.0, pow(clamp(f, 0.0, 1.0), 1.0 / max(foglio[s].y, 0.01)));
+	// punto di partenza negativo: prima il lampo (i primi due disegni), poi si salta fin lì. In mezzo la contraerea è una stella a punte
+	fot = altro[s].x < 0.0 && t < LAMPO_S ? 1.6 * t / LAMPO_S : fot;
 	if (foglio[s].w > 0.5 && forma == 1) {
 		fot = mod(f * 36.0 + seme * 36.0, 36.0);     // la fiamma gira in tondo
 	}

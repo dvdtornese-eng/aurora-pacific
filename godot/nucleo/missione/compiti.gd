@@ -20,6 +20,12 @@ const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RASO: float = 34.0               ## m sull'acqua per chi fa rimbalzare le bombe: sopra gli alberi di una nave da carico
 const LANCIO_RASO: float = 400.0       ## m dalla nave (Rodman: giù all'altezza degli alberi fra le 400 e le 600 iarde)
+const TOCCA_A: float = 110.0           ## m dal capo della pista: dove posa le ruote chi atterra da solo
+const RALLENTA_DA: float = 2000.0      ## m prima: motori al minimo e carrello fuori
+const VEL_TOCCO: float = 1.1           ## volte la minima del suo volo
+const SCENDE: float = 0.09             ## metri di quota per ogni metro che manca al finale
+const VIRA_VERSO_CASA: float = 1.25    ## quanto stringe chi lascia il giro per scendere
+const PARCHEGGIA: float = 11.0         ## m/s: il passo a cui si rulla fino al posto
 const RAFFICA_DA: float = 750.0        ## m: da qui chi mitraglia a terra apre il fuoco
 const PUNTO_IN_CIELO: float = 300.0     ## m sul terreno: un punto più alto è una quota voluta, non un posto a terra
 
@@ -48,6 +54,7 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		"silura": _silura(b, g)
 		"guida": _guida(b, g)
 		"mitraglia": _mitraglia(b, g)
+		"atterra": _atterra(b, g)
 		_: _pattuglia_libera(b, g)
 	if sq.capo == null:
 		return
@@ -65,6 +72,9 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		elif tesse:
 			p.tempo += dt
 	for a: Aereo in sq.membri:
+		# in finale non si scansa: chi gli volava accanto per coprirlo lo spingeva fuori dalla pista (op5-m2, 22/12)
+		if g.compito["tipo"] == "atterra" and g.fase.get(a.id, Fase.ARRIVA) == Fase.GIU:
+			continue
 		Formazione.evita(a, b.aerei, sq.apertura)
 		if g.fase.get(a.id, Fase.ARRIVA) != Fase.GIU:
 			sq._suolo(a)
@@ -666,6 +676,70 @@ static func _incontro(b: Battaglia, nave: StringName, da: Vector3, corre: float,
 		var in_acqua: float = maxf(piano(meta, da) - in_volo - CADUTA_SILURO * VEL_SILURO, 0.0)
 		meta = b.anticipo(nave, in_volo / vola + CADUTA_SILURO + in_acqua / corre)
 	return meta
+
+
+## un aereo da solo che va a terra: segue i punti, poi l'asse della pista nel verso in cui arriva, posa le ruote e rulla fino al suo posto.
+## «posto»: metri oltre il centro della pista nel verso dell'atterraggio, e metri a destra. Dal primo punto in poi non schiva nessuno: è
+## il momento in cui ha bisogno di chi lo copre
+static func _atterra(b: Battaglia, g: GruppoMissione) -> void:
+	var sq: Squadriglia = g.sq
+	var a: Aereo = sq.capo
+	var pista: Ponte = Portaerei.di(b, StringName(g.compito["pista"]))
+	var punti: Array = g.compito["punti"]
+	var posto: Array = g.compito["posto"]
+	var ultimo: Vector3 = Campagna.punto(punti[punti.size() - 1])
+	var lungo: float = 1.0 if pista.dentro(ultimo).z > 0.0 else -1.0       # +1 = arriva da poppa, verso la prua della striscia
+	g.libera(sq.membri.find(a), 2)
+	var r: Rullaggio = a.modello as Rullaggio
+	if r != null:
+		_rulla(a, r, Vector2(posto[1], -float(posto[0])) * lungo)
+		return
+	var qui: Vector3 = pista.dentro(a.pos)
+	if g.tappa < punti.size():
+		var meta: Vector3 = Campagna.punto(punti[g.tappa])
+		if piano(a.pos, meta) < 350.0 or (g.tappa == punti.size() - 1 and qui.z * lungo < pista.dentro(ultimo).z * lungo):
+			g.tappa += 1
+		# si scende poco per volta: chi lasciava il giro voltato dall'altra parte arrivava basso sulle colline mentre ancora virava
+		meta.y += maxf(piano(a.pos, meta) - 400.0, 0.0) * SCENDE
+		if meta.y < a.pos.y and _verso(a.vel, Vector3.FORWARD).dot(_verso(meta - a.pos, Vector3.FORWARD)) < 0.5:
+			meta.y = a.pos.y
+		_vai(a, meta, g.velocita, false, VIRA_VERSO_CASA)
+		a.intento.nota = &"verso la pista"
+		return
+	# il finale: una retta dall'ultimo punto a dove posa le ruote
+	g.fase[a.id] = Fase.GIU
+	var tocca: float = pista.poppa - TOCCA_A
+	var manca: float = qui.z * lungo - tocca
+	var piede: Vector3 = pista.punto(0.0, tocca * lungo, Rullaggio.ruote(a.tipo))
+	var pende: float = (ultimo.y - piede.y) / maxf(piano(ultimo, piede), 1.0)
+	var mira: float = clampf(manca * 0.4, 140.0, 500.0)
+	var avanti: Vector3 = pista.punto(0.0, (tocca + manca - mira) * lungo)
+	avanti.y = piede.y + maxf(manca - mira, 0.0) * pende
+	if manca - mira > 200.0:                    # il fondovalle può essere più alto della retta
+		avanti.y = maxf(avanti.y, b.mondo.quota_suolo(avanti.x, avanti.z) + 25.0)
+	_vai(a, avanti, g.velocita if manca > RALLENTA_DA else VoloLontano.scheda(a.tipo)[5] * VEL_TOCCO, manca < 500.0)
+	a.intento.dir = (avanti - a.pos).normalized()
+	a.intento.nota = &"in finale"
+	a.comandi.carrello = manca < RALLENTA_DA
+
+
+## rulla fino al posto e si ferma. dove: x e z della striscia
+static func _rulla(a: Aereo, r: Rullaggio, dove: Vector2) -> void:
+	var c: ComandiVolo = a.comandi
+	c.azzera()
+	c.carrello = true
+	var d: Vector2 = dove - Vector2(r.x, r.z)
+	var davanti: float = d.dot(Vector2(Numeri.sen(r.muso), -Numeri.coseno(r.muso)))
+	var destra: float = d.dot(Vector2(Numeri.coseno(r.muso), Numeri.sen(r.muso)))
+	a.intento.nota = &"a terra"
+	if davanti < 6.0:
+		c.freno = true
+		return
+	# si va verso il posto con una curva larga: di lato si arriva negli ultimi cento metri
+	c.rollio = clampf(Numeri.arcotan2(destra, maxf(davanti, 40.0)) * 3.0, -1.0, 1.0)
+	var voluta: float = minf(PARCHEGGIA, sqrt(2.0 * 1.5 * davanti))
+	c.emergenza = r.v < voluta
+	c.freno = r.v > maxf(voluta + 1.0, sqrt(2.0 * 3.0 * davanti))
 
 
 ## in fila indiana intorno al campo: ognuno scende sulla rotta della missione, una raffica sul primo bersaglio in piedi, il giro

@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"dopo": "deciso", "fai": "vai", "dove": "casa", "quota": 1500},
+  {"dopo": "quarta_passata", "fai": "fianco", "chi": ["d"]},
+  {"dopo": "terza_passata", "finche": "quarta_passata", "fai": "muso", "chi": ["d"]},
+  {"dopo": "seconda_passata", "finche": "terza_passata", "fai": "muso", "chi": ["c"]},
+  {"dopo": "prima_passata", "finche": "seconda_passata", "fai": "muso", "chi": ["b"]},
+  {"finche": "prima_passata", "fai": "muso", "chi": ["a"]},
+  {"fai": "vai", "dove": "in_quota", "quota": 3300}
+ ]
+}

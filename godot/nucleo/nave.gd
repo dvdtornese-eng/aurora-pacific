@@ -6,6 +6,7 @@ extends Mezzo
 
 ## per classe: lunghezza e larghezza del ponte, altezza del ponte e di ciò che c'è sopra dal mare, raggio della virata più stretta, m.
 ## Navi vere del 1942, arrotondate; il raggio è una scelta di gioco vicina alle prove in mare [DA VERIFICARE per ogni classe]
+const PENDE: float = 0.1                ## rad: da qui in su una nave che affonda si rovescia dalla parte dove pendeva [scelta di gioco]; sta qui e non in Navigazione, se no il menu si porta dietro la battaglia
 const MISURE: Dictionary[StringName, Array] = {
 	&"portaerei": [235.0, 28.0, 17.0, 36.0, 520.0],
 	&"corazzata": [215.0, 31.0, 8.0, 38.0, 480.0],
@@ -30,6 +31,7 @@ const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616,
 const IMMERSIONE: float = 6.0      ## m sotto il pelo dell'acqua: un siluro la prende fin lì
 
 var nome: StringName = &""         ## l'id nella missione
+var insegna: String = ""           ## il nome che si legge a schermo, quando il modello è quello di una gemella (formato 20): «LEXINGTON» su una Essex
 var classe: StringName = &"cacciatorpediniere"  ## portaerei, corazzata, incrociatore, cacciatorpediniere, trasporto, petroliera, sommergibile
 var rotta: float = 0.0             ## rad, 0 = nord (-z), + = verso est
 var nodi: float = 0.0
@@ -156,5 +158,10 @@ func colpita(quante: int, passo: int) -> bool:
 		return false
 	affonda = true
 	affonda_da = passo
-	affonda_come = &"sotto" if classe == &"sommergibile" else &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 or absf(sbanda) > 0.1 else &"di_prua")
+	if classe == &"sommergibile":
+		affonda_come = &"sotto"
+	elif absf(sbanda) > PENDE:
+		affonda_come = &"di_lato"
+	else:
+		affonda_come = &"esplosa" if colpi_nel_passo > 1 or esplode else (&"di_lato" if id % 2 == 0 else &"di_prua")
 	return true

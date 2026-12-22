@@ -96,7 +96,11 @@ static func posa(n: Nave, t: float, mosso: float) -> void:
 		var k: float = n.allagamento
 		n.pos.y -= k * k * (n.alta() + 0.12 * n.lunga())
 		match n.affonda_come:
-			&"di_lato": rollio += 1.25 * k * (-1.0 if n.sbanda > 0.0 else 1.0)       # dalla parte dove pendeva già
+			&"di_lato":
+				if absf(n.sbanda) > Nave.PENDE:       # pendeva già: si corica del tutto da quella parte, in un quarto del tempo
+					rollio -= (signf(n.sbanda) * PI * 0.5 - n.sbanda) * minf(k * 4.0, 1.0)
+				else:
+					rollio += 1.25 * k
 			&"di_prua": becco -= 0.42 * k
 			&"sotto": pass
 			_:

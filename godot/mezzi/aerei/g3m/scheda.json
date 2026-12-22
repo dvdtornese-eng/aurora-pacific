@@ -38,6 +38,13 @@
     -2.25
    ]
   ],
+  "equipaggio": [
+   [
+    0.3,
+    0.47,
+    -2.25
+   ]
+  ],
   "torrette": [
    [
     0,
@@ -163,8 +170,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39680,
-  "lontano": 2746
+  "vicino": 39487,
+  "lontano": 2749
  },
  "texture_px": 4096,
  "elica_verso": 1,

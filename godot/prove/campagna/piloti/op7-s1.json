@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "foto_1", "fai": "vai", "dove": "f1", "quota": 450},
+  {"finche": "foto_2", "fai": "vai", "dove": "f2", "quota": 450},
+  {"finche": "foto_3", "fai": "vai", "dove": "f3", "quota": 450},
+  {"finche": "foto_4", "fai": "vai", "dove": "f4", "quota": 450},
+  {"dopo": "foto_4", "finche": "chiusa", "fai": "vai", "dove": "vicino", "quota": 290},
+  {"fai": "vai", "dove": "casa", "quota": 450}
+ ]
+}

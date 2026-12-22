@@ -1,0 +1,11 @@
+{
+ "passi": [
+  {"finche": "prima_bomba", "fai": "bombe", "su": "taglio_est"},
+  {"finche": "tagliata", "fai": "bombe", "su": "taglio_ovest"},
+  {"finche": "in_volo", "fai": "mitraglia", "su": "cannone_nord"},
+  {"finche": "zero_finiti", "fai": "caccia", "chi": ["zero"]},
+  {"finche": "colpito", "fai": "mitraglia", "su": "cannone_mezzo"},
+  {"finche": "muta", "fai": "mitraglia", "su": "nascosta"},
+  {"fai": "vai", "dove": "canale", "quota": 700}
+ ]
+}
