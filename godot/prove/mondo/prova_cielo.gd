@@ -315,6 +315,15 @@ func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
 	verifica(ambiente.fog_density > nebbia * 8.0, "e l'aria è fitta")
 	verifica(salto < luce * 0.05, "la luce cala senza scatti (%.3f)" % salto)
 	verifica(cielo.radianze_rifatte() - prima < 25, "sole e riflessi si rifanno a gradini (%d volte su 100)" % (cielo.radianze_rifatte() - prima))
+	# sopra le nuvole non piove, nemmeno se sotto c'è un temporale
+	var in_basso: Vector3 = pioggia.camera.position
+	pioggia.camera.position.y += Pioggia.FINE_PIOGGIA.y
+	cielo._process(0.016)
+	verifica(not pioggia._strato.visible, "sopra le nuvole niente righe di pioggia")
+	pioggia.camera.position = in_basso
+	cielo._process(0.016)
+	verifica(pioggia._strato.visible, "tornati sotto, piove di nuovo")
+	uguale(ambiente.volumetric_fog_sky_affect, 0.0, "la nebbia a volume non scurisce il cielo: faceva una riga all'orizzonte (Ultra)")
 	cielo.in_cabina = true
 	cielo._process(0.016)
 	verifica(not pioggia._strato.visible, "dalla cabina l'acqua sta sul vetro: niente righe davanti al cruscotto")
@@ -329,3 +338,33 @@ func prova_il_rovescio_cambia_solo_cio_che_si_vede_da_qui() -> void:
 	verifica(Cielo._distanza(cielo.toni_in_uso(), toni) < 0.02 and not pioggia._strato.visible, "e colori e pioggia pure")
 	Mondo.cambiato.disconnect(conta)
 	_ripristina()
+
+
+## Nel browser (renderer Compatibility) ALBEDO, EMISSION e il cielo si scrivono in sRGB: senza al_motore() il giorno usciva blu
+## cobalto col mare nero (visto il 22/12). E chi è trasparente lì si fonde con blend_mix, se no gli orli escono chiari
+func prova_i_colori_sono_gli_stessi_nel_browser() -> void:
+	var visti: int = 0
+	for cartella: String in ["cielo", "nuvole/sagome", "oceano", "isole"]:
+		for file: String in DirAccess.get_files_at("res://" + cartella):
+			if not file.ends_with(".gdshader"):
+				continue
+			var testo: String = FileAccess.get_file_as_string("res://%s/%s" % [cartella, file])
+			if testo.contains("shader_type canvas_item"):
+				continue
+			visti += 1
+			var luce: bool = not testo.contains("#ifdef NEL_BROWSER")
+			var nel_browser: bool = false
+			for riga: String in testo.split("\n"):
+				if riga.begins_with("#"):
+					nel_browser = riga.contains("NEL_BROWSER")
+				var r: String = riga.strip_edges()
+				var scrive: bool = r.begins_with("ALBEDO") or r.begins_with("EMISSION") or (r.begins_with("COLOR") and testo.contains("shader_type sky"))
+				if scrive and (luce or nel_browser):
+					verifica(r.contains("= al_motore("), "%s/%s passa il colore da al_motore(): %s" % [cartella, file, r])
+				if r.contains("source_color"):
+					var nome: String = r.get_slice(" : ", 0).get_slice(" ", 2)
+					verifica(testo.contains("da_foto(%s)" % nome) or testo.contains("da_foto(texture(%s," % nome)
+							or testo.contains(" = texture(%s, " % nome) and testo.contains(".rgb = da_foto("), "%s/%s legge %s con da_foto()" % [cartella, file, nome])
+			if testo.contains("blend_premul_alpha"):
+				verifica(testo.contains("#if CURRENT_RENDERER == RENDERER_COMPATIBILITY\nrender_mode unshaded, blend_mix"), file + " nel browser si fonde con blend_mix")
+	verifica(visti >= 9, "shader del mondo controllati: %d" % visti)

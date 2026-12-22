@@ -11,6 +11,8 @@
 #ifndef ARIA_INCLUSA
 #define ARIA_INCLUSA
 
+#include "res://comune/colore.gdshaderinc"
+
 global uniform vec3 origine;             // dove sta nella simulazione lo zero della scena: posizione vera = scena + origine
 global uniform vec3 sole_dir;
 global uniform vec3 sole_colore;        // luce diretta del sole (lineare, già con la forza), dopo l'atmosfera
