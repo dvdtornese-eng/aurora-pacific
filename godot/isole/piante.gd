@@ -111,6 +111,10 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 		[["palma", 0.0, r * 0.08, 0.0, 1.0, true], ["palma-media", r * 0.08, r, r, 1.0, false]],
 		[["roccia-media", 0.0, r * sassi, r * sassi, 1.0, false]],
 	]
+	# il cespuglio da vicino si accende entro 31 m dal centro di una cella larga 128: in volo non lo vede nessuno, e a Wake erano
+	# 764 nodi e 4 MB di posti in più. Sul telefono e nel browser c'è solo quello medio, da zero
+	if telefono:
+		livelli[CESPUGLIO] = [["cesp-media", 0.0, r * FINE_CESPUGLI, r * FINE_CESPUGLI, 1.0, false]]
 	for specie: int in livelli.size():
 		for l: Array in livelli[specie]:
 			var fino: float = l[2]

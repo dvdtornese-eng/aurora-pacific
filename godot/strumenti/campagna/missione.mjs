@@ -20,6 +20,8 @@ const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
 const CARICHI = [...readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const CARICHI')[1].split('\n}')[0].matchAll(/&"([a-z0-9_]+)": \[/g)].map(x => x[1]);
+/** le versioni d'arma di un aereo («doolittle» per il B-25) */
+const versioni = tipo => { const f = new URL(`godot/dati/aerei/${tipo}.json`, RADICE); return existsSync(f) ? Object.keys(JSON.parse(readFileSync(f, 'utf8')).armamento?.versioni ?? {}) : []; };
 
 // i modelli che si vedono davvero: hanno la scheda in godot/mezzi/
 const CARTELLE = { aereo: new URL('godot/mezzi/aerei/', RADICE), nave: new URL('godot/mezzi/navi/', RADICE) };
@@ -110,6 +112,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const [id, g] of gruppi) {
     const dove = `gruppo ${id}`;
     if (!/^[a-z0-9]{2,8}$/.test(g.tipo)) no(dove, `tipo «${g.tipo}»`);
+    if (g.versione !== undefined && !versioni(g.tipo).includes(g.versione)) no(dove, `versione «${g.versione}» che ${g.tipo} non ha (dati/aerei/${g.tipo}.json, armamento.versioni)`);
     if (g.carico && !CARICHI.includes(g.carico)) no(dove, `carico «${g.carico}» che il motore non conosce`);
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
@@ -126,7 +129,10 @@ export function controllaMissione(m, testi, scheda, operazione) {
     }
     else if (!g.accanto || !gruppi.get(g.accanto.a)?.pos || !terna(g.accanto.scarto)) no(dove, 'manca il punto di partenza');
     if (g.pos && io.pos && piano(g.pos, io.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
-    if (id === 'giocatore') { if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso'); continue; }
+    if (id === 'giocatore') {
+      if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso');
+      continue;
+    }
     if (!FORMAZIONI.includes(g.formazione) || !ESPERIENZE.includes(g.esperienza) || !(g.quanti >= 1)) no(dove, 'formazione, esperienza o numero');
     voce('compiti', g.compito, dove, false);
     // gli ordini del giocatore: li ascoltano i caccia dalla sua parte. Chi fa strada o recita una scena non può lasciarla
@@ -187,10 +193,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   // testi: ogni chiave usata esiste in due lingue, nessuna resta orfana, la radio è corta, niente trattini lunghi
   battute.add(m.area.richiamo);
   const usate = new Set([...battute, ...scritte, ...m.obiettivi.map(o => o.testo), ...m.stelle.map(s => s.testo),
-    ...['titolo', 'luogo', 'briefing', 'fine.vittoria', 'fine.sconfitta', 'fine.abbattuto', 'storia'].map(k => `${m.id}.${k}`)]);
-  // debriefing recitato: facoltativo, ma se c'è servono tutti e due e qualcuno che li dica
-  const recitati = ['vittoria', 'sconfitta'].map(k => `${m.id}.debriefing.${k}`);
-  if (recitati.some(k => testi.testi[k])) recitati.forEach(k => usate.add(k));
+    ...['titolo', 'luogo', 'briefing', 'debriefing.vittoria', 'debriefing.sconfitta', 'fine.vittoria', 'fine.sconfitta', 'fine.abbattuto', 'storia'].map(k => `${m.id}.${k}`)]);
   for (const k of usate) if (!testi.testi[k]) no('testi', `manca «${k}»`);
   for (const [k, t] of Object.entries(testi.testi)) {
     if (!usate.has(k)) no('testi', `«${k}» non la usa nessuno`);

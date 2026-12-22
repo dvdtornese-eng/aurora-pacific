@@ -141,10 +141,17 @@ func letalita(profilo: String) -> float:
 	return p["letalita"]
 
 
-func armamento(tipo: StringName) -> Armamento:
+## `versione`: lo stesso aereo con altre armi (il B-25 di Doolittle), quando la missione lo dice
+func armamento(tipo: StringName, versione: StringName = &"") -> Armamento:
 	var m: Armamento = Armamento.new()
 	m.convergenza = _convergenza
 	var d: Dictionary = DatiAerei.parte(tipo, "armamento")
+	if versione != &"":
+		var versioni: Dictionary = d.get("versioni", {})
+		if versioni.has(String(versione)):
+			d = versioni[String(versione)]
+		else:
+			push_error("%s non ha la versione «%s»" % [tipo, versione])
 	var gruppi: Array = d.get("gruppi", [])
 	for x: Dictionary in gruppi:
 		var g: Gruppo = Gruppo.new()
@@ -199,12 +206,13 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 	for k: int in m.gruppi.size():
 		var g: Gruppo = m.gruppi[k]
 		var premuto: bool = puo and (cannone if g.cannone else mitra)
-		if not premuto:
-			g.accumulo = 1.0
-			continue
 		var w: Arma = g.arma
 		var canne: int = g.bocche.size()
-		g.accumulo += float(canne) * w.cadenza_vera / (60.0 * float(w.veri_per_colpo)) * dt
+		var ricarica: float = float(canne) * w.cadenza_vera / (60.0 * float(w.veri_per_colpo)) * dt
+		if not premuto:
+			g.accumulo = minf(1.0, g.accumulo + ricarica)      # il primo colpo è pronto, ma premere a scatti non spara più in fretta
+			continue
+		g.accumulo += ricarica
 		var giri: int = 0
 		while g.accumulo >= 1.0 and g.colpi > 0 and giri < canne:
 			g.accumulo -= 1.0
@@ -231,7 +239,8 @@ func _lancia(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vector3, vers
 		eventi.aggiungi(Eventi.Tipo.TRACCIANTE, p, versore, a.vel + versore * w.velocita, a.id, w.energia / 45000.0, w.indice)
 
 
-## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta
+## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta. Quelli del giocatore
+## vedono ciò che vede lui: a chi nessuno ha ancora riconosciuto non sparano
 func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> void:
 	var d: Danni = a.danni as Danni
 	# i mitraglieri sparano anche coi motori fermi: tacciono solo se l'aereo si è rotto
@@ -248,7 +257,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 		var scelto: Aereo = null
 		var vicino_q: float = t.portata * t.portata
 		for z: Aereo in aerei:
-			if z.squadra == a.squadra or not z.vivo:
+			if z.squadra == a.squadra or not z.vivo or (a.giocatore and not z.pare_nemico(a)):
 				continue
 			var r: Vector3 = z.pos - origine
 			var q: float = r.length_squared()

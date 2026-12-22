@@ -6825,13 +6825,41 @@
      "ente": "Pacific Wrecks",
      "url": "https://img.pacificwrecks.com/date/1943/04/07.html",
      "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "History of USMC Operations in WWII, vol. II, parte V cap. 3 (Rabaul, ottobre e novembre 1943)",
+     "ente": "US Marine Corps (HyperWar)",
+     "url": "https://www.ibiblio.org/hyperwar/USMC/II/USMC-II-V-3.html",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "The Army Air Forces in WWII, vol. IV, cap. 10: Rabaul and Cape Gloucester",
+     "ente": "US Air Force (HyperWar)",
+     "url": "https://www.ibiblio.org/hyperwar/AAF/IV/AAF-IV-10.html",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Valor: Raid on Rabaul (maggiore Raymond H. Wilkins)",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/article/valor-raid-on-rabaul/",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "North from Guadalcanal (luglio 2013)",
+     "ente": "USNI, Naval History",
+     "url": "https://www.usni.org/magazines/naval-history-magazine/2013/july/north-guadalcanal",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Ora dei voli del 14 febbraio 1943, meteo di quasi tutte le missioni.",
     "Ora di decollo dei P-38 il 18 aprile da Guadalcanal (circa 07:25 secondo la memoria comune, non letta).",
     "Ora dell'attacco del 7 aprile e reparto degli Zero di scorta.",
-    "Ora del raid del 2 novembre e perdite giapponesi reali.",
+    "Ora esatta del raid del 2 novembre (nella missione le 13:30), tempo atmosferico, e quali navi da guerra erano in moto nel porto.",
     "Vila (Kolombangara): nessuna fonte aperta utile, quindi scelta Munda.",
     "Il riconoscimento dell'abbattimento a Barber è riportato da H-018-2; la disputa resta aperta per alcuni.",
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
@@ -7619,73 +7647,122 @@
      "titolo_it": "Il cielo di Rabaul",
      "titolo_en": "DEFENSE OF RABAUL",
      "data": "1943-11-02",
-     "ora": "giorno [orario non verificato]",
-     "luogo": "Rabaul, Simpson Harbor e campi vicini",
+     "ora": "primo pomeriggio [ora esatta non verificata]",
+     "luogo": "Rabaul, Simpson Harbor",
      "tipo": "difesa_base",
      "tipo2": "intercettazione",
      "aereo": "a6m",
-     "reparto": "INVENTATO: squadriglia di caccia di base a Rabaul",
+     "reparto": "INVENTATO: due piloti di portaerei prestati a Rabaul e un veterano rimasto senza squadriglia",
      "carico": "nessuno",
-     "gesto_unico": "Inseguire B-25 radenti fra le navi del porto evitando il tiro delle proprie batterie.",
+     "gesto_unico": "Lasciare la preda: attaccare i B-25 bassi prima che arrivino alle navi, mollarli quando le navi sparano a tutto ciò che vola, riprenderli dall'altra parte.",
      "storicita": "ispirata",
-     "briefing_it": "Bombardieri bimotori arrivano bassi sul porto, con caccia a doppia coda in scorta. Decolla subito. Colpisci i bombardieri prima che raggiungano le navi e le piste, poi pensa ai caccia. Le nostre batterie spareranno su tutto ciò che vola basso: tienine conto. Molti compagni sono stanchi, non lasciarli soli.",
-     "obiettivo": "Ferma i bombardieri diretti sul porto.",
+     "briefing_it": "Voi due siete arrivati ieri, dalle portaerei. Io sto qui da un po'. Arrivano bimotori, bassissimi, con caccia a due code sopra di loro. Colpiteli prima che arrivino alle navi. Sopra le navi lasciateli andare: i nostri cannoni sparano a tutto ciò che vola. Riprendeteli dall'altra parte.",
+     "obiettivo": "Ferma i bombardieri diretti sul porto",
      "stelle": [
-      "Abbatti 4 bombardieri prima dello sgancio",
-      "Non subire colpi dalla tua contraerea"
+      "Abbatti tu 4 bombardieri",
+      "Resta fuori dal tiro delle tue navi"
      ],
      "svolgimento": [
-      "0:00 allarme e salita",
-      "1:00 prima formazione di B-25 bassa",
-      "3:00 P-38 in scorta",
-      "4:00 checkpoint: seconda ondata sulle navi",
-      "5:30 B-25 in uscita",
-      "6:30 ritorno al campo"
+      "0:00 pattuglia sul porto: «qui un pilota dura dieci giorni»",
+      "0:16 bimotori da nord, bassissimi, dietro i vulcani",
+      "0:55 i primi quattro B-25 spengono le batterie sulla riva: sulla città resta un muro di fumo",
+      "1:32 punto di ripresa",
+      "1:52 prima coppia dal fumo, diretta al cacciatorpediniere; prima delle navi il vecchio dice di lasciarla",
+      "2:35 seconda coppia, verso l'incrociatore; altri P-38 in alto",
+      "3:20 gli ultimi tre, ancora verso l'incrociatore",
+      "4:25 un B-25 che era già fuori torna indietro da solo e si prende il fuoco delle navi",
+      "5:10 fine: un giorno è passato, ne restano nove"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:32",
      "obiettivi_dinamici": [
       {
-       "se": "i B-25 puntano le piste",
-       "allora": "la radio ordina di lasciare i P-38 e tornare sul campo"
+       "se": "il giocatore colpisce una coppia prima dello sgancio",
+       "allora": "le sue bombe cadono larghe: non serve abbatterla"
+      },
+      {
+       "se": "il giocatore segue i B-25 sopra le navi",
+       "allora": "la contraerea amica spara anche a lui e la terza stella è persa"
       }
      ],
-     "durata_min": 7,
-     "meteo": "[non verificato]",
+     "durata_min": 5.5,
+     "meteo": "sereno con poche nuvole [non verificato]",
      "nemici": [
-      "b25",
-      "p38"
+      "12 B-25 in quattro ondate",
+      "4 P-38 di scorta"
      ],
      "alleati": [
-      "a6m",
-      "contraerea",
-      "incrociatori",
-      "fubuki",
-      "trasporto"
+      "5 A6M, giocatore compreso",
+      "incrociatore Haguro",
+      "cacciatorpediniere Shigure",
+      "una batteria sulla riva"
      ],
      "documentato": [
       {
-       "fatto": "La Quinta Air Force mandò 75 B-25 con 70 P-38 contro campi e navi di Rabaul.",
+       "fatto": "Verso le 11:00 erano in volo ottanta B-25 e ottanta P-38 (altre fonti: 75 e 70).",
        "fonti": [
+        "F22",
         "F16"
        ]
       },
       {
-       "fatto": "La difesa con contraerea e caccia fu la più forte incontrata fin lì; gli americani persero 21 aerei.",
+       "fatto": "Gli assalitori arrivarono dalla penisola dei vulcani, passando sulla città, e uscirono dal porto bassi.",
        "fonti": [
-        "F16"
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Il 345° gruppo coprì di bombe fumogene e raffiche le batterie sulla riva per aprire la strada agli squadroni diretti alle navi.",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Incrociatori e cacciatorpediniere spararono anche con i cannoni grossi nell'acqua, alzando colonne davanti agli aerei bassi.",
+       "fonti": [
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Fra i difensori c'erano i piloti della Prima Divisione portaerei, appena arrivati a Rabaul.",
+       "fonti": [
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Il maggiore Raymond Wilkins attaccò un incrociatore per coprire l'uscita del suo squadrone e fu abbattuto.",
+       "fonti": [
+        "F24"
+       ]
+      },
+      {
+       "fatto": "Il comandante Tameichi Hara era nel porto con il suo cacciatorpediniere: dodici minuti, l'azione più spettacolare della sua vita.",
+       "fonti": [
+        "F25"
+       ]
+      },
+      {
+       "fatto": "Perdite: otto B-25 e nove P-38; i giapponesi ammisero venti aerei. Affondati due mercantili e un dragamine.",
+       "fonti": [
+        "F22"
        ]
       }
      ],
      "inventato": [
-      "Reparto, pilota e andamento del combattimento sono nostri."
+      "I tre piloti, i loro discorsi e la regola dei dieci giorni detta così: è il tono del tempo, non una citazione.",
+      "Quanti aerei si vedono, le ondate, i loro tempi e che le bombe di chi viene colpito cadano larghe.",
+      "Che la Shigure e la Haguro possano affondare: nessuna nave da guerra affondò quel giorno.",
+      "Che il giocatore veda il B-25 solitario tornare indietro: il fatto è vero, il posto e il momento no.",
+      "Le due navi hanno per ora la forma di altre: un cacciatorpediniere classe Fubuki e la corazzata Haruna."
      ],
-     "debriefing_it": "Il 2 novembre i caccia e la contraerea di Rabaul inflissero agli americani perdite pesanti, circa venti aerei (18 o 21 secondo le fonti). Nel porto furono comunque affondate alcune navi. Gli americani chiamarono quella giornata il martedì di sangue. Tre giorni dopo arrivarono gli aerei delle portaerei.",
+     "debriefing_it": "Il 2 novembre 1943 circa ottanta B-25 e ottanta P-38 attaccarono Rabaul. I primi coprirono di fumo le batterie, gli altri passarono bassi fra le navi. Gli americani persero otto bombardieri e nove caccia; i giapponesi ammisero venti aerei. Affondarono due mercantili e un dragamine. Il maggiore Wilkins attirò il fuoco di un incrociatore per coprire i suoi, e non tornò.",
      "riusa": [
-      "incursioni di bombardieri in formazione",
-      "difesa base"
+      "bombardieri in formazione",
+      "P-38",
+      "contraerea che spara a tutti",
+      "mappa di Rabaul"
      ],
      "nuovo": [
-      "attacco radente dei B-25"
+      "bombardieri bassi che, colpiti prima dello sgancio, mancano la nave"
      ],
      "teatro_kit": "rabaul",
      "si_apre_dopo": "op6-m4"

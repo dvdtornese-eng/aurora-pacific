@@ -162,7 +162,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Picchiare su una collina contesa senza sganciare oltre la linea dei fumogeni amici. |
 | s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota per cacciare gli aerei isolati che mitragliano la spiaggia dello sbarco. |
 | g1 · Operazione I | 7/4/1943 | Scorta + combattimento aereo | A6M Zero | Scendere in picchiata accanto ai Val e proteggerli quando escono bassi e lenti. |
-| g2 · Il cielo di Rabaul | 2/11/1943 | Difesa di una base + intercettazione | A6M Zero | Inseguire B-25 radenti fra le navi del porto evitando il tiro delle proprie batterie. |
+| g2 · Il cielo di Rabaul | 2/11/1943 | Difesa di una base + intercettazione | A6M Zero | Lasciare la preda: attaccare i B-25 bassi prima che arrivino alle navi, mollarli quando le navi sparano a tutto ciò che vola, riprenderli dall'altra parte. |
 
 **7. Gli atolli e Truk** (novembre 1943 - febbraio 1944)
 

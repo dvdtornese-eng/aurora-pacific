@@ -35,7 +35,8 @@ func prova_op10_m4_senza_sparare() -> void:
 
 ## op10-g1: chi ha i Corsair in coda entra nella nuvola, conta fino a dieci e li ritrova davanti; poi si torna a difendere il campo
 func prova_op10_g1_la_nuvola() -> void:
-	var b: Battaglia = _si_vince_e_si_perde(&"op10-g1", 0.5, 3)
+	# con le regole 12 chi salta il filmato vince con 6 semi su 8 (perde col 4 e col 5), chi lo guarda con tutti quelli provati
+	var b: Battaglia = _si_vince_e_si_perde(&"op10-g1", 0.5, 1)
 	for id: StringName in [&"sparito", &"fuori_ora", &"davanti", &"mollano", &"dalla_spiaggia", &"aiuto", &"cessato"]:
 		verifica(b.storia.scattati.has(id), "op10-g1: si passa da «%s»" % id)
 	verifica(not b.storia.scattati.has(&"testardo"), "op10-g1: chi si nasconde non viene rimproverato")

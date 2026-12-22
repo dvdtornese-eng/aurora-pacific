@@ -29,8 +29,10 @@ func prova_quarta_portaerei() -> void:
 ## e si passa accanto per la fotografia: è il gesto della missione
 func prova_incrociatori_in_fuga() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op3-s2", 0.5, 2)
-	for nome: StringName in [&"quella", &"presa", &"si_ferma", &"scatto"]:
+	for nome: StringName in [&"quella", &"si_ferma", &"scatto"]:
 		verifica(b.storia.scattati.has(nome), "l'attacco passa da «%s»" % nome)
+	# le strade sono due: la bomba a segno, oppure le tre bombe in mare e la porta aperta alla coda della formazione
+	verifica(b.storia.scattati.has(&"presa") or b.storia.scattati.has(&"porta_aperta"), "la Mikuma la ferma il giocatore, o chi lui fa passare")
 	verifica(not b.storia.scattati.has(&"infierisce"), "chi smette di sparare non viene sgridato")
 	verifica(b.storia.scattati[&"scatto"] > b.storia.scattati[&"si_ferma"], "la fotografia viene dopo che la nave si è fermata")
 

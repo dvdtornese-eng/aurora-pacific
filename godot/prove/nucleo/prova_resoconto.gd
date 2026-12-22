@@ -10,6 +10,7 @@ func prova_una_missione_giocata_ha_il_suo_resoconto() -> void:
 	var bombe: int = 0
 	var a_segno: int = 0
 	var persi: int = 0
+	var loro: int = 0
 	while not b.finita and b.passo_n < 60 * 600:
 		b.eventi.clear()
 		b.passo(pilota.decidi(b))
@@ -18,6 +19,8 @@ func prova_una_missione_giocata_ha_il_suo_resoconto() -> void:
 			var m: Mezzo = b.mezzo(e.chi)
 			if e.tipo == Evento.Tipo.ABBATTUTO and m.squadra == Mezzo.USA and e.chi != b.giocatore.id:
 				persi += 1
+			if e.tipo == Evento.Tipo.ABBATTUTO and m.squadra != Mezzo.USA and e.da >= 0 and e.da != b.giocatore.id:
+				loro += int(b.mezzo(e.da).squadra == Mezzo.USA and b.mezzo(e.da) is Aereo)
 			if e.da != b.giocatore.id or m == null or m.squadra == Mezzo.USA:
 				continue
 			match e.tipo:
@@ -28,6 +31,10 @@ func prova_una_missione_giocata_ha_il_suo_resoconto() -> void:
 					a_segno += 1
 	var r: Dictionary = b.resoconto()
 	nota("%s, %s" % [b.esito, r])
+	var amici: Array = r["compagni"]
+	uguale(amici.size(), 3, "gli altri tre Wildcat")
+	uguale(amici.filter(func(v: Dictionary) -> bool: return not v["vivo"]).size(), persi, "chi di loro non c'è più")
+	uguale(amici.reduce(func(n: int, v: Dictionary) -> int: return n + v["abbattuti"], 0), loro, "quanti ne hanno abbattuti loro")
 	uguale(b.esito, &"vittoria", "missione vinta")
 	verifica(miei > 0 and a_segno > 0, "il pilota di prova ha combattuto")
 	uguale(r["abbattuti"], miei, "abbattuti dal giocatore")
