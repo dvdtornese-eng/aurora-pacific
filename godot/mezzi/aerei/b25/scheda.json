@@ -141,6 +141,13 @@
     -3.25
    ]
   ],
+  "equipaggio": [
+   [
+    0.33,
+    1.06,
+    -3.25
+   ]
+  ],
   "eliche": [
    [
     2.92,
@@ -166,8 +173,8 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 58984,
-  "lontano": 2798
+  "vicino": 55183,
+  "lontano": 2799
  },
  "texture_px": 4096,
  "elica_verso": 1,

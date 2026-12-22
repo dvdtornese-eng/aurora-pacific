@@ -190,6 +190,32 @@ func prova_decollo_da_nave_ferma() -> void:
 	vicino(da - r.z, 139.0, 3.0, "col vento in prua parte anche da ferma, con la stessa corsa che a 25 nodi")
 
 
+## un caccia dell'Esercito su una portaerei di scorta a quindici nodi: agganciato non si muove finché non dà motore, poi in un secondo e mezzo è
+## in aria e non tocca l'acqua. Di corsa, dallo stesso ponte, non ce la fa
+func prova_catapulta() -> void:
+	var nave: Dictionary = {"tipo": "casablanca"}
+	var b: Battaglia = _apri(_dal_ponte("p47", 0, 15.0, 1.0, {"navi": [_cv(15.0, nave)], "giocatore": {"tipo": "p47", "parte": "usa", "ruolo": "caccia",
+		"sul_ponte": {"nave": "cv", "catapulta": true}}}))
+	var da: Vector3 = _da_bordo(b)
+	_tieni(b, 3.0, 0.0, false)
+	verifica(_da_bordo(b).distance_to(da) < 0.3, "senza motore resta agganciato (si è mosso di %.2f m)" % _da_bordo(b).distance_to(da))
+	var e: Array[Evento] = _tieni(b, Rullaggio.CAT_MOTORE * 0.8, 0.0)
+	verifica(_da_bordo(b).distance_to(da) < 0.3, "col motore al massimo aspetta ancora l'ufficiale")
+	e = _tieni(b, 4.0, 0.5)
+	var via: Evento = _primo(e, Evento.Tipo.DECOLLO)
+	verifica(via != null and via.nome == &"ponte", "in quattro secondi è in volo")
+	if via != null:
+		verifica(via.forza > 40.0 and via.forza < 60.0, "e va già a %.0f m/s" % via.forza)
+	var basso: float = 999.0
+	for i: int in 20:
+		_tieni(b, 0.5, 0.3)
+		basso = minf(basso, b.giocatore.pos.y)
+	verifica(b.giocatore.vivo and basso > 6.0, "non tocca l'acqua: il punto più basso è a %.1f m" % basso)
+	b = _apri(_dal_ponte("p47", 0, 15.0, 1.0, {"navi": [_cv(15.0, nave)]}))
+	_tieni(b, 14.0, 0.5)
+	verifica(not b.giocatore.vivo or b.giocatore.pos.y < basso, "di corsa, dallo stesso ponte, finisce in acqua o quasi (%.1f m)" % b.giocatore.pos.y)
+
+
 func prova_bordo_e_isola() -> void:
 	# sul ponte piano piano fuori dal lato sinistro: si cade
 	var b: Battaglia = _apri(_dal_ponte("sbd", 3))
