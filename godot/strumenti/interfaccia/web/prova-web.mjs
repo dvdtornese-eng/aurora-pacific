@@ -588,15 +588,19 @@ async function volo(g) {
   await tocca(g, 'vola');
   let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing');
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
-  s = await aspetta(g, 'in volo coi comandi', x => x.volo && x.posti.leva && x.posti.pausa, 60000);
+  s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
   prova('in volo le nuvole si caricano', s.nuvole === true);
   if (s.filmato) {
-    esito.numeri.filmato_d_apertura = 'saltato dalla prova';
-    await ordine(g, { fa: 'salta' });
-    s = await aspetta(g, 'fine del filmato', x => !x.filmato);
-    await fotogrammi(g, 3);
-    s = await stato(g);
+    await foto(g, '04-filmato');
+    let tocchi = 0;     // i primi sei decimi (di gioco) non si saltano
+    while (s.filmato && tocchi++ < 12) {
+      await g.p.touchscreen.tap(195, 500);
+      await fotogrammi(g, 3);
+      s = await stato(g);
+    }
+    prova('un tocco salta il filmato d’apertura', !s.filmato, `${tocchi} tocchi`);
   }
+  s = await aspetta(g, 'i comandi a tocco', x => x.posti.leva && x.posti.pausa);
   const [lx, ly, , lh] = s.posti.leva;
   const cdp = await g.c.newCDPSession(g.p);
   const dita = (tipo, punti) => cdp.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: punti.map(([x, y, id]) => ({ x, y, id })) });
@@ -707,9 +711,10 @@ async function prova_controller(url) {
   }
   s = await aspetta(g, 'in volo', x => x.volo, 60000);
   if (s.filmato) {
-    await pausa(1500);
-    await premi(g, 'giu');
-    s = await aspetta(g, 'un tasto salta il filmato', x => !x.filmato, 30000);
+    // i primi sei decimi (di gioco) non si saltano, e qui i fotogrammi sono pochi: si preme finché serve, come farebbe una persona
+    let colpi = 0;
+    while (s.filmato && colpi++ < 12) s = await premi(g, 'giu');
+    prova('un tasto del controller salta il filmato', !s.filmato, `${colpi} pressioni`);
   }
   await leva(g, 0, 1); await leva(g, 1, 1);
   await fotogrammi(g, 4);
