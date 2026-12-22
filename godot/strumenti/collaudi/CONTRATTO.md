@@ -39,7 +39,7 @@ Banco di prova che funziona con **qualunque** progetto Godot del repository (car
     "ms": { "mediano": 16.6, "p95": 17.0, "p99": 20.1, "peggiore": 31.0 },
     "cpu_ms": { "mediano": 3.1, "p95": 4.0 }, "gpu_ms": { "mediano": 7.0, "p95": 8.0 },
     "script_ms": 1.2, "fisica_ms": 0.4,
-    "chiamate": 81, "triangoli": 113800, "oggetti": 60, "nodi": 210, "nodi_orfani": 0, "particelle": 0,
+    "chiamate": 81, "chiamate_scena": 60, "chiamate_ombre": 21, "chiamate_schermo": 12, "triangoli": 113800, "oggetti": 60, "nodi": 210, "nodi_orfani": 0, "particelle": 0,
     "memoria_mb": 60.0, "memoria_video_mb": 120.0, "memoria_buffer_mb": 9.0, "memoria_texture_mb": 90.0, "shader_compilati": 0
   }],
   "errori": [{ "tipo": "script", "testo": "…", "dove": "res://x.gd:12" }],
@@ -54,6 +54,9 @@ File `prova_*.gd` nel progetto, che estendono una classe con `errori: Array[Stri
 ## Chi scrive
 Ognuno scrive **solo** nella propria cartella. Motore, `collauda.mjs`, `piattaforme/`, `godot-prove/banco/` e workflow: coordinatore del thread. Niente commit dagli agenti: li fa il coordinatore.
 Nel cloud ci sono 4 processori divisi con altri: un solo Godot per agente alla volta, comandi sotto il minuto dove si può.
+
+## Giri e grafica
+Telefoni ed emulatori fanno il piano due volte, dritto e di lato: un'azione con `"dal_secondo_giro": true` riporta il gioco al punto di partenza. Il collaudo passa `--profilo=` del formato e il gioco deve usarlo davvero, altrimenti è rosso.
 
 ## Tappe senza foto
 

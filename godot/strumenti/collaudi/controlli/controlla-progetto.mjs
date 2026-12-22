@@ -332,13 +332,13 @@ process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 const copia = path.join(temp, 'progetto');
 fs.cpSync(progetto, copia, { recursive: true, filter: (p) => !['.godot', '.git', 'uscite', 'strumenti'].includes(path.basename(p)) && !fs.lstatSync(p).isSymbolicLink() });
 
-function esegui(argomenti) {
+function esegui(argomenti, limite = 120000) {
   // stdout e stderr nello stesso file, così l'ordine delle righe resta quello vero
   const diario = path.join(temp, 'diario.txt');
   const d = fs.openSync(diario, 'w');
   const casa = path.join(temp, 'casa');
   const r = spawnSync(godot, ['--headless', '--path', copia, ...argomenti], {
-    stdio: ['ignore', d, d], timeout: 120000, killSignal: 'SIGKILL',
+    stdio: ['ignore', d, d], timeout: limite, killSignal: 'SIGKILL',
     env: { ...process.env, XDG_DATA_HOME: casa, XDG_CONFIG_HOME: casa, XDG_CACHE_HOME: casa },
   });
   fs.closeSync(d);
@@ -367,10 +367,18 @@ if (prova.status !== 0) {
 }
 if (!prova.stdout.startsWith(attesa)) difetto('progetto Godot', `il Godot usato è ${prova.stdout.trim()}, atteso ${attesa}`);
 
-let imp = esegui(['--import']);
+// Importare da zero dura minuti. In locale si riparte dalle risorse già importate accanto al progetto: Godot confronta le impronte e rifà
+// solo ciò che è cambiato. Su GitHub la cartella è sempre nuova, quindi lì si importa tutto da zero.
+const pronte = path.join(progetto, '.godot/imported');
+if (!process.env.CI && fs.existsSync(pronte)) {
+  fs.cpSync(pronte, path.join(copia, '.godot/imported'), { recursive: true });
+  console.log('  risorse già importate riusate (da zero le importa GitHub a ogni push)');
+}
+const IMPORTA = 900000;   // con i modelli di Midway passano i 2 minuti che bastano al resto
+let imp = esegui(['--import'], IMPORTA);
 if (imp.r.signal || imp.r.status > 128) {        // a volte Godot 4.8 cade mentre importa in parallelo (22/12, SIGABRT su un cambio di lingua): si riprova una volta
   console.log(`  Godot è caduto mentre importava (${imp.r.signal ?? imp.r.status}): secondo giro`);
-  imp = esegui(['--import']);
+  imp = esegui(['--import'], IMPORTA);
 }
 conta('importazione');
 if (imp.r.status !== 0) difetto('importazione', imp.r.error ? `Godot interrotto: ${imp.r.error.code}` : `Godot è uscito con ${imp.r.status ?? imp.r.signal}`);

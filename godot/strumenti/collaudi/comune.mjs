@@ -137,3 +137,12 @@ export async function inParallelo(voci, n, f) {
   await Promise.all(Array.from({ length: Math.min(n, voci.length) }, async () => { while (i < voci.length) { const k = i++; esiti[k] = await f(voci[k]); } }));
   return esiti;
 }
+
+/** Su Linux senza scheda grafica si disegna col processore (lavapipe) dentro uno schermo finto. */
+export function schermo(comandi) {
+  if (process.platform !== 'linux' || process.env.DISPLAY) return { comandi, env: process.env };
+  const env = { ...process.env };
+  const icd = ['/opt/lavapipe/lvp_icd.json', '/usr/share/vulkan/icd.d/lvp_icd.json', '/usr/share/vulkan/icd.d/lvp_icd.x86_64.json'].find((f) => fs.existsSync(f));
+  if (!fs.existsSync('/dev/dri') && icd) env.VK_ICD_FILENAMES ||= icd;
+  return { comandi: ['xvfb-run', '-a', '-s', '-screen 0 1600x1300x24', ...comandi], env };
+}

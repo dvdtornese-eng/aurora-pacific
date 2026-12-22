@@ -1,0 +1,19 @@
+{
+ "id": "tipo92",
+ "nome": "Type 92 da 7,7 mm (difensiva)",
+ "fonte": "[DA VERIFICARE] valori di letteratura non controllati su fonte primaria",
+ "velocita": 745.0,
+ "massa": 0.0113,
+ "cadenza_vera": 600,
+ "veri_per_colpo": 3,
+ "cadenza_simulata": 200.0,
+ "dispersione": 0.024,
+ "energia": 3136,
+ "danno": 1.1,
+ "p_incendio": 0.015,
+ "penetrazione": 8.0,
+ "resistenza": 0.0009,
+ "raggio_scoppio": 0.0,
+ "vita": 2.2,
+ "tracciante_ogni": 2
+}
