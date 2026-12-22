@@ -486,6 +486,8 @@ func _dispositivo() -> Dictionary:
 		"schermo": [DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y], "scala": DisplayServer.screen_get_scale(),
 		"area_sicura": [s.position.x, s.position.y, s.size.x, s.size.y],
 		"processori": OS.get_processor_count(), "memoria_mb": int(OS.get_memory_info()["physical"] / 1048576.0),
+		# senza, Godot le apre in memoria (fino a quattro volte più grandi): succede negli emulatori, non nei telefoni
+		"texture_compresse": RenderingServer.has_os_feature("etc2" if OS.has_feature("mobile") else "s3tc"),
 		"audio": AudioServer.get_driver_name(), "software": _software, "debug": OS.is_debug_build(),
 	}
 

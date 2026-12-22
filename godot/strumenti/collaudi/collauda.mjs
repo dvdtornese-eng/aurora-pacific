@@ -41,7 +41,9 @@ async function controprove() {
 function controlli(p) {
   const dove = prepara(p);
   const a = nodo('controlli/controlla-progetto.mjs', '--progetto', dove, '--json', path.join(RESOCONTO, 'esito-controlli.json'));
-  return peggio(a, nodo('registro/controlla-registro.mjs'));
+  // le app per telefono non si portano dietro le texture da computer
+  const c = fs.existsSync(path.join(p.via, 'export_presets.cfg')) ? nodo('piattaforme/peso-telefono.mjs', '--progetto', p.via) : 0;
+  return peggio(a, c, nodo('registro/controlla-registro.mjs'));
 }
 
 /** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
