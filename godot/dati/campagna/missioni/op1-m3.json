@@ -1,10 +1,10 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la pista di Roi, 9,3969 N 167,4708 E, sulla punta nord dell'atollo di Kwajalein. Il punto «sole» sta dove sorge il sole quel giorno, a 108 gradi: se la mappa gira, gira anche lui. L'ora è spostata avanti di un quarto d'ora, perché a 4.200 metri il sole si vede prima che dal mare. L'isola non è nascosta: è una delle tante, e la foschia le fa sembrare tutte uguali. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la pista di Roi, 9,3969 N 167,4708 E, sulla punta nord dell'atollo di Kwajalein. Il punto «sole» sta dove sorge il sole quel giorno, a 108 gradi: se la mappa gira, gira anche lui. L'ora è spostata avanti di mezz'ora: con il sole a un grado le piste di Roi non si riconoscono da 4.270 metri, a cinque gradi sì. L'isola non è nascosta: è una delle tante, e la foschia le fa sembrare tutte uguali. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
  "id": "op1-m3",
  "formato": 2,
  "durata_prevista_s": [235, 400],
  "apertura_s": 15,
- "ambiente": { "mappa": "roi", "data": "1942-02-01", "fuso": 12, "lat": 9.3969, "lon": 167.4708, "ora": 7.33, "livello": 0.2, "foschia": 0.8, "vento": [-5, 0, 1] },
+ "ambiente": { "mappa": "roi", "data": "1942-02-01", "fuso": 12, "lat": 9.3969, "lon": 167.4708, "ora": 7.6, "livello": 0.2, "foschia": 0.8, "vento": [-5, 0, 1] },
  "area": { "centro": [2500, 1500], "raggio_m": 17000, "tetto_m": 5000, "richiamo": "op1-m3.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
  "ripiego_modelli": { "a5m": "a6m" },

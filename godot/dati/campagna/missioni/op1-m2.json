@@ -11,7 +11,7 @@
 
  "punti": {
   "pista": [0, 300, 0],
-  "spiaggia": [-300, 3, 650],
+  "spiaggia": [-300, 3, 409],
   "scogliera": [-2600, 60, 1300],
   "attesa": [-9300, 700, 6000]
  },
@@ -244,7 +244,7 @@
   { "id": "sui_sassi", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "stagli_davanti", "secondi": 10 },
     { "tipo": "distanza", "a": "due", "b": "spiaggia", "sotto_m": 1300 } ] }, "allora": [
-   { "tipo": "compito", "gruppo": "due", "compito": { "tipo": "rotta", "punti": [[-900, 45, 1350], [-300, 5, 650]], "poi": "esci" } },
+   { "tipo": "compito", "gruppo": "due", "compito": { "tipo": "rotta", "punti": [[-900, 45, 1110], [-300, 5, 409]], "poi": "esci" } },
    { "tipo": "radio", "battuta": "op1-m2.radio.vai_giu", "urgente": true } ] },
   { "id": "si_muove", "se": { "tipo": "dopo", "innesco": "sui_sassi", "secondi": 13 }, "allora": [
    { "tipo": "radio", "battuta": "op1-m2.radio.si_muove" } ] },
