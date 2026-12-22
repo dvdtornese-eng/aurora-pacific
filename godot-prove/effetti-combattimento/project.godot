@@ -1,0 +1,107 @@
+; Aurora Pacific 3D: prova isolata degli effetti di combattimento (preparazione di G1).
+; Non è il gioco e non viene pubblicata: vedi LEGGIMI.md
+config_version=5
+
+[application]
+
+config/name="Aurora Pacific - effetti di combattimento"
+run/main_scene="res://prove/prova.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[audio]
+
+driver/driver="Dummy"
+
+[autoload]
+
+Mondo="*res://comune/stato_mondo.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=2048
+
+[shader_globals]
+
+sole_dir={
+"type": "vec3",
+"value": Vector3(0.5, 0.7, -0.3)
+}
+sole_colore={
+"type": "vec3",
+"value": Vector3(1, 0.95, 0.88)
+}
+ora_giorno={
+"type": "float",
+"value": 11.0
+}
+buio={
+"type": "float",
+"value": 0.0
+}
+tempesta={
+"type": "float",
+"value": 0.0
+}
+copertura={
+"type": "float",
+"value": 0.35
+}
+vento={
+"type": "vec2",
+"value": Vector2(-5.4, 7.2)
+}
+tempo_mondo={
+"type": "float",
+"value": 0.0
+}
+nebbia_densita={
+"type": "float",
+"value": 1.0
+}
+fondale_mappa={
+"type": "sampler2D",
+"value": ""
+}
+fondale_rettangolo={
+"type": "vec4",
+"value": Vector4(-8000, -8000, 16000, 16000)
+}
+fondale_quote={
+"type": "vec2",
+"value": Vector2(-60, 1200)
+}
+scie_mappa={
+"type": "sampler2D",
+"value": ""
+}
+scie_rettangolo={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+cielo_lut={
+"type": "sampler3D",
+"value": ""
+}
+nuvole_ombra={
+"type": "sampler2D",
+"value": ""
+}
+nuvole_ombra_rettangolo={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
