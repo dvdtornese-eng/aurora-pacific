@@ -1,0 +1,54 @@
+// Controlla che controlla-struttura.mjs si accorga davvero degli errori: in una copia del progetto ne mette uno alla volta e
+// pretende che il controllo giusto diventi rosso. Uso: node godot/strumenti/prova-controlli.mjs   (pochi secondi, senza Godot)
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const RAD = path.join(import.meta.dirname, '..');
+const COPIA = fs.mkdtempSync(path.join(os.tmpdir(), 'controlli-'));
+process.on('exit', () => fs.rmSync(COPIA, { recursive: true, force: true }));
+// i file pesanti si copiano vuoti: conta che ci siano, non che cosa contengono
+(function copia(c) {
+  for (const e of fs.readdirSync(path.join(RAD, c), { withFileTypes: true })) {
+    if (['.godot', 'uscite', 'android'].includes(e.name)) continue;
+    const f = path.join(c, e.name);
+    if (e.isDirectory()) { fs.mkdirSync(path.join(COPIA, f)); copia(f); }
+    else if (/\.(glb|png|jpe?g|webp|wav|ogg|bin|exr|hdr|ktx2?)$/i.test(f)) fs.writeFileSync(path.join(COPIA, f), '');
+    else fs.copyFileSync(path.join(RAD, f), path.join(COPIA, f));
+  }
+})('');
+const giudica = () => spawnSync('node', [path.join(RAD, 'strumenti/controlla-struttura.mjs'), '--radice', COPIA], { encoding: 'utf8' });
+
+const risorsa = r => JSON.stringify({ risorse: [r] });
+const guasti = [
+  ["ogni file ha un'area", 'terra-di-nessuno/a.txt', 'x'],
+  ['nomi dei file', 'effetti/Prova Fumo.gd', 'extends Node\n'],
+  ['ogni class_name è unica', 'effetti/doppia.gd', 'class_name Partita\nextends Node\n'],
+  ['ogni class_name è unica', 'effetti/copre.gd', 'class_name Mondo\nextends Node\n'],
+  ['nucleo: solo numeri', 'nucleo/guasto.gd', 'extends RefCounted\nfunc f(a: float) -> float:\n\treturn sin(a)\n'],
+  ['nucleo: solo numeri', 'nucleo/guasto.gd', 'extends RefCounted\nfunc f() -> float:\n\treturn randf()\n'],
+  ['nucleo: niente nodi', 'nucleo/guasto.gd', 'extends Node3D\n'],
+  ['nessun modello 3D costruito', 'mezzi/viste/guasto.gd', 'extends Node\nvar m: BoxMesh = BoxMesh.new()\n'],
+  ['i percorsi res://', 'effetti/guasto.gd', 'extends Node\nconst A: PackedScene = preload("res://effetti/che_non_c_e.tscn")\n'],
+  ['i JSON si leggono', 'dati/campagna/guasto.json', '{ "a": 1, }'],
+  ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'pixabay.com', licenza: 'Pixabay Content License' })],
+  ['RISORSE.json: origine', 'audio/RISORSE.json', risorsa({ file: 'a.ogg', origine: 'freesound.org', licenza: 'CC-BY-4.0' })],
+  ['ogni modello, immagine', 'effetti/senza-licenza.png', 'x'],
+  ['nessuna chiave', 'servizi/guasto.gd', `extends Node\nconst C: String = "x"\n# to${'ken'} = "abcdefghijklmnop1234"\n`],
+];
+
+const pulito = giudica();
+let male = pulito.status === 0 ? 0 : 1;
+if (male) console.log('NO   il progetto senza guasti deve passare\n' + pulito.stdout);
+for (const [quale, f, testo] of guasti) {
+  const p = path.join(COPIA, f), prima = fs.existsSync(p) ? fs.readFileSync(p) : null;
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, testo);
+  const r = giudica();
+  const rosso = r.status !== 0 && r.stdout.split('\n').some(l => l.startsWith('NO') && l.includes(quale));
+  if (!rosso) { male++; console.log(`NO   non si accorge di: ${quale} (${f})`); }
+  if (prima) fs.writeFileSync(p, prima); else fs.rmSync(p);
+}
+console.log(`CONTROLLI: ${male ? 'FAIL' : 'PASS'} · ${guasti.length} guasti messi apposta, ${guasti.length - male} trovati`);
+process.exit(male ? 1 : 0);

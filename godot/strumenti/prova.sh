@@ -6,6 +6,7 @@ QUI="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT_BIN:-$(command -v godot || true)}"
 [ -n "$GODOT" ] || { echo "Godot 4.8 non trovato: metti il percorso in GODOT_BIN" >&2; exit 3; }
 node "$QUI/strumenti/controlla-struttura.mjs"
+node "$QUI/strumenti/prova-controlli.mjs"   # e i controlli stessi si accorgono degli errori?
 # cartella personale finta: le prove non leggono e non toccano le impostazioni di chi le lancia
 CASA="$(mktemp -d)"; trap 'rm -rf "$CASA"' EXIT
 export HOME="$CASA" XDG_DATA_HOME="$CASA" XDG_CONFIG_HOME="$CASA" XDG_CACHE_HOME="$CASA"

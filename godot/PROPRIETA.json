@@ -12,9 +12,9 @@
   "build": "Esportazione, controlli automatici, confronto foto, prestazioni"
  },
  "regole": [
-  ["integratore", ["project.godot", "CONTRATTI.md", "PROPRIETA.json", "icona.svg*", "avvio/**", "comune/**", "profili/**", "regia/**", "prove/*", "prove/base/**", "mezzi/scheda_mezzo.gd*", "mezzi/viste/**", "strumenti/controlla-struttura.mjs", "strumenti/prova.sh"]],
+  ["integratore", ["project.godot", "CONTRATTI.md", "PROPRIETA.json", "icona.svg*", "avvio/**", "comune/**", "profili/**", "regia/**", "prove/*", "prove/base/**", "mezzi/scheda_mezzo.gd*", "mezzi/viste/**", "strumenti/controlla-struttura.mjs", "strumenti/prova-controlli.mjs", "strumenti/prova.sh"]],
   ["volo-ia", ["nucleo/**", "dati/aerei/**", "dati/armi/**", "dati/volo/**", "dati/ia/**", "prove/nucleo/**", "strumenti/oro/**"]],
-  ["mondo", ["cielo/**", "oceano/**", "nuvole/**", "isole/**", "prove/mondo/**", "strumenti/mondo/**"]],
+  ["mondo", ["cielo/**", "oceano/**", "nuvole/**", "isole/**", "dati/mappe/**", "prove/mondo/**", "strumenti/mondo/**"]],
   ["modelli", ["mezzi/**", "prove/modelli/**", "strumenti/modelli/**"]],
   ["effetti", ["effetti/**", "prove/effetti/**", "strumenti/effetti/**"]],
   ["personaggi", ["personaggi/**", "prove/personaggi/**", "strumenti/personaggi/**"]],
