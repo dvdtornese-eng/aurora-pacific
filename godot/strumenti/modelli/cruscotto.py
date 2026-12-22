@@ -9,7 +9,7 @@ Voce «cruscotto» della ricetta (metri, sistema del gioco):
   centro, alto, largo   dove cade il disegno: x del mezzo, y del bordo di sopra, larghezza in metri (è alto la metà)
   verso      quanto una faccia deve guardare indietro per valere (0,45)
   pezzi      in quali oggetti cercare (["Corpo"])
-Voce «luce_cabina» (facoltativa): {"centro", "raggio", "minimo"}: lì attorno l'ombra cotta non scende sotto «minimo» (0,5). Senza la voce
+Voce «luce_cabina» (facoltativa): {"centro", "raggio", "minimo"}: lì attorno l'ombra cotta non scende sotto «minimo» (0,75). Senza la voce
 vale attorno agli occhi del pilota.
 
 Le facce si tagliano sul bordo del disegno, passano a un materiale «cruscotto» e prendono UV piane: Vestito ci mette l'immagine comune.
@@ -240,7 +240,7 @@ def applica(cartella, r):
     if any(m['name'] == NOME for m in g.j['materials']):
         sys.exit(f'{nome}: il cruscotto c\'è già: riparti dal .glb di prima (git checkout -- {file.name})')
     occhi = scheda['punti'].get('occhi', [None])[0]
-    luce = {'centro': occhi, 'raggio': .95, 'minimo': .5, **r.get('luce_cabina', {})}
+    luce = {'centro': occhi, 'raggio': 1.2, 'minimo': .75, **r.get('luce_cabina', {})}
     if luce['centro'] and luce['minimo'] > 0:
         print(f'{nome}: luce in cabina, {schiarisci(g, cartella, nome, luce["centro"], luce["raggio"], luce["minimo"])} punti')
     if 'cruscotto' in r:
