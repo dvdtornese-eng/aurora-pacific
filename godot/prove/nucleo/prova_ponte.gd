@@ -160,7 +160,7 @@ func prova_decollo_da_nave_ferma() -> void:
 		_tieni(b, 0.017, 0.5)
 		if r.sopra > 0.05:
 			break
-	vicino(da - r.z, 139.0, 8.0, "col vento in prua parte anche da ferma, con la stessa corsa che a 25 nodi")
+	vicino(da - r.z, 139.0, 3.0, "col vento in prua parte anche da ferma, con la stessa corsa che a 25 nodi")
 
 
 func prova_bordo_e_isola() -> void:
@@ -358,7 +358,7 @@ func prova_errori_sul_sentiero() -> void:
 	# metri dietro la poppa, a destra, sopra la linea, velocità → l'errore giusto; «» = nessuno di questi
 	var casi: Array = [[600.0, 0.0, 16.0, 44.0, &"alto"], [600.0, 0.0, -10.0, 44.0, &"basso"], [600.0, 20.0, 0.0, 44.0, &"destra"], [600.0, -20.0, 0.0, 44.0, &"sinistra"],
 		[600.0, 0.0, 0.0, 37.0, &"lento"], [600.0, 0.0, 0.0, 56.0, &"veloce"], [600.0, 0.0, 2.0, 44.0, &"buono"], [600.0, 0.0, 7.0, 44.0, &""],
-		[600.0, 40.0, 14.0, 44.0, &"destra"], [600.0, 16.0, 30.0, 44.0, &"alto"], [1500.0, 0.0, 0.0, 56.0, &""]]
+		[600.0, 40.0, 14.0, 44.0, &"destra"], [600.0, 16.0, 30.0, 44.0, &"alto"]]
 	for c: Array in casi:
 		var b: Battaglia = _apri(_missione([], {"navi": [_cv()], "giocatore": {"tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "pos": [-2000, 60, 0], "rotta": 90, "velocita": 44}}))
 		var p: Ponte = b.ponti[0]
@@ -369,6 +369,10 @@ func prova_errori_sul_sentiero() -> void:
 		var visti: Array[StringName] = nomi.filter(func(n: StringName) -> bool:
 			return Portaerei.sul_sentiero(b, {"chi": "giocatore", "nave": "cv", "errore": String(n), "da_m": 1000, "a_m": 200}))
 		uguale(visti, [c[4]] if c[4] != &"" else [], "a %.0f m, %.0f a destra, %.0f sopra, %.0f m/s" % c.slice(0, 4))
+		if c[4] == &"veloce":
+			a.pos.x -= 600.0
+			a.pos.y += 600.0 * tan(deg_to_rad(3.5))
+			uguale(Portaerei.errore(a, p), &"buono", "a 1200 m può ancora correre")
 		if c[4] == &"buono":
 			for x: Array in [["da_m", 500], ["a_m", 700]]:
 				var fuori: Dictionary = {"chi": "giocatore", "nave": "cv", "errore": "buono", "da_m": 1000, "a_m": 200}
