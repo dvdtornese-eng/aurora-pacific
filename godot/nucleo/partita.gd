@@ -43,6 +43,11 @@ func gregari_in_ascolto() -> int:
 	return 0
 
 
+## la velocità con cui partirebbe la bomba o il siluro che il giocatore mollasse adesso: la legge il mirino di caduta
+func velocita_di_sgancio() -> Vector3:
+	return giocatore.vel
+
+
 ## ciò che il giocatore ha fatto, per il debriefing e la carriera: stelle, abbattuti, navi… Vuoto = la partita non lo sa
 func resoconto() -> Dictionary:
 	return {}

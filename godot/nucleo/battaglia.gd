@@ -850,6 +850,10 @@ func gregari_in_ascolto() -> int:
 	return Ordini.gregari(self).size()
 
 
+func velocita_di_sgancio() -> Vector3:
+	return _aiuta_la_bomba() if giocatore.carico_rimasto > 0 else giocatore.vel
+
+
 ## il gruppo (o il bersaglio) a cui appartiene un id; «» se nessuno
 func gruppo_di(id: int) -> StringName:
 	return _gruppo_di.get(id, &"")
