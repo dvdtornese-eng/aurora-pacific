@@ -518,15 +518,15 @@
      "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
-       "se": "se finiscono le bombe e il trasporto non brucia",
+       "se": "finiscono le bombe e il trasporto non brucia",
        "allora": "si incendiano i fusti con le mitragliatrici, passata dopo passata, prima che la nave sia troppo lontana"
       },
       {
-       "se": "se il cacciatorpediniere colpito dal Due resta indietro",
+       "se": "il cacciatorpediniere colpito dal Due resta indietro",
        "allora": "la radio chiede di finirlo, ma salta in aria prima che qualcuno sganci"
       },
       {
-       "se": "se il Due ha l'olio sul vetro e non vede",
+       "se": "il Due ha l'olio sul vetro e non vede",
        "allora": "gli si vola davanti, piano, fino alla spiaggia; se lo si perde si butta con il paracadute"
       }
      ],
