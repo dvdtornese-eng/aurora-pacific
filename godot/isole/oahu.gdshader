@@ -1,7 +1,7 @@
 // Il terreno di un'isola alta (Oahu): quote e normali dalla mappa larga, colore e maschere dalla mappa larga o da quella
 // fitta dell'area. Foresta a chiome e pareti a pieghe verticali in montagna, campi a file, strade di terra rossa, piste.
-// Ombre delle creste dal «profilo dell'orizzonte» cotto verso il sole del mattino. Letture di texture per pixel: 5 in
-// pianura, 7 sulle pareti (più le ombre del motore e l'aria).
+// Ombre delle creste dal «profilo dell'orizzonte» cotto verso il sole del mattino. Letture di texture per pixel: 5
+// lontano, 7 sotto i 1.500 m circa, 8 a terra; 2 in più sulle pareti (più le ombre del motore e l'aria).
 shader_type spatial;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 render_mode cull_disabled, ambient_light_disabled, fog_disabled;      // l'aria la mette light(): vedi luce_tutta in aria.gdshaderinc
@@ -107,7 +107,20 @@ void fragment() {
 	n = normalize(n * vec3(1.45, 1.0, 1.45));
 	vec4 r = texture(t_rumore, p / 233.0);
 	// la stessa lettura dà chiome (ripetute ogni 110 m) e grana del terreno
-	vec3 det = texture(dettagli, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / 110.0 + (r.ba - 0.5) * 0.06).rgb;
+	vec2 uv_det = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p / 110.0 + (r.ba - 0.5) * 0.016;
+	vec3 det = texture(dettagli, uv_det).rgb;
+	// chiazze di qualche decina di metri: senza, dai 50 ai 500 m di quota prati e savana sono una tinta sola
+	vec4 r2 = vec4(0.5);
+	if (pix < 14.0) {
+		r2 = mix(texture(t_rumore, mat2(vec2(0.96, -0.28), vec2(0.28, 0.96)) * p / 47.0), r2, smoothstep(8.0, 14.0, pix));
+	}
+	// quanto il punto guarda il sole: la stessa trama letta un passo più in là, verso il sole. Dà corpo a chiome, zolle ed erba
+	vec2 verso_sole = vec2(0.0);
+	float da_vicino = 1.0 - smoothstep(2.5, 7.0, pix);
+	if (da_vicino > 0.0) {
+		vec2 passo_sole = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * sole_verso * max(1.6, pix * 1.2) / 110.0;
+		verso_sole = (det.rg - texture(dettagli, uv_det + passo_sole).rg) * da_vicino * min(length(sole_dir.xz) * 1.2, 1.0) * (1.0 - buio);
+	}
 
 	float chiome = m.g;
 	float coltura = m.b;
@@ -116,16 +129,42 @@ void fragment() {
 
 	// ---- variazione di tono su più scale: niente tinte piatte ----
 	col *= mix(0.86, 1.16, r.g) * mix(1.0, 0.88 + 0.24 * r.a, smoothstep(30.0, 400.0, dist));
+	// i verdi pieni della mappa sembrano plastica: l'erba e la canna vere sono più spente e più calde
+	float acido = max(col.g - max(col.r, col.b), 0.0);
+	col += vec3(0.10, -0.30, 0.06) * acido;
 
 	// ---- chiome: cime chiare e buchi scuri; lontano la media resta il colore della mappa ----
-	float bosco = smoothstep(0.15, 0.85, chiome + (r.r - 0.5) * 0.5);
+	// la maschera ha un punto ogni 8-30 m: da sola dà un bordo sfocato. Il bordo lo fanno le chiome: dove il bosco è rado resta qualche
+	// chioma isolata, dove è fitto qualche radura; lontano, dove le chiome non si distinguono, vale la media
+	float rado = chiome + (r.r - 0.5) * 0.35 + (r2.g - 0.5) * 0.35;
+	float bosco = mix(smoothstep(0.15, 0.85, chiome + (r.r - 0.5) * 0.5), smoothstep(-0.10, 0.10, rado - 0.5 + (det.r - 0.70) * 0.9), 1.0 - smoothstep(4.0, 12.0, pix));
 	float cima = det.r - 0.36;
 	col *= 1.0 + cima * 1.55 * bosco * (1.0 - smoothstep(2500.0, 9000.0, dist) * 0.55);
+	col *= 1.0 + clamp(verso_sole.x * 1.6, -0.55, 0.75) * bosco;
 	col = mix(col, col * vec3(1.12, 1.10, 0.80), bosco * smoothstep(0.55, 0.85, det.r) * smoothstep(0.45, 0.7, r.b));
 
 	// ---- grana della terra e dell'erba ----
 	float grana = det.g - 0.5;
-	col *= 1.0 + grana * 0.45 * (1.0 - bosco) * (1.0 - smoothstep(250.0, 1500.0, dist));
+	if (pix < 0.7) {                                         // in pista e in atterraggio: i ciuffi d'erba, che a 110 m di trama non ci stanno
+		grana += (texture(dettagli, p / 11.0).g - 0.5) * 0.9 * (1.0 - smoothstep(0.25, 0.7, pix));
+	}
+	float aperto = 1.0 - bosco;
+	col *= 1.0 + (grana * 0.60 + clamp(verso_sole.y * 1.5, -0.4, 0.4)) * aperto * (1.0 - smoothstep(400.0, 3000.0, dist));
+	// erba secca, ciuffi più scuri e, qua e là, la terra che affiora
+	float secco = smoothstep(0.50, 0.72, r2.r * 0.6 + r.b * 0.4);
+	float folto = smoothstep(0.52, 0.70, r2.b * 0.65 + det.g * 0.35);
+	// (sul selciato grigio di città e piazzali non cresce niente: lì il colore della mappa è quasi senza tinta)
+	float tinta = 1.0 - min(col.r, min(col.g, col.b)) / max(max(col.r, max(col.g, col.b)), 0.001);
+	float incolto = aperto * (1.0 - smoothstep(0.15, 0.4, coltura)) * (1.0 - smoothstep(2500.0, 7000.0, dist) * 0.6) * smoothstep(0.22, 0.42, tinta);
+	// da vicino i tetti dipinti lasciano il posto alle case vere (case_alte.gd): quello che resta in mezzo è terra battuta e selciato in ombra
+	col *= mix(vec3(0.66, 0.61, 0.53), vec3(1.0), max(smoothstep(0.20, 0.36, tinta), smoothstep(500.0, 1300.0, dist)));
+	col = mix(col, col * vec3(1.30, 1.10, 0.92), secco * incolto * 0.8);
+	col *= 1.0 - 0.34 * folto * incolto;
+	col = mix(col, mix(terra_strade, col, 0.35) * (0.75 + 0.5 * det.g), smoothstep(0.62, 0.86, r2.a * 0.8 + det.g * 0.2) * incolto * 0.45);
+	// macchie di cespugli a gruppi, col bordo netto delle chiome: continuano dove gli alberi veri finiscono
+	float macchia = smoothstep(-0.04, 0.05, r.b * 0.55 + r2.g * 0.50 + det.r * 0.22 - 0.86) * incolto;
+	vec3 cespugli = vec3(0.052, 0.066, 0.022) * (0.55 + 1.0 * det.r) * (1.0 + clamp(verso_sole.x * 1.6, -0.5, 0.7));
+	col = mix(col, cespugli, macchia * 0.82);
 
 	// ---- file di ananas (terra rossa fra le file) e di canna ----
 	if (coltura > 0.25 && pix < 9.0) {
@@ -207,7 +246,10 @@ void fragment() {
 			if (tipo == ERBA) {
 				// erba rasata a strisce, sentieri di ruote e terra rossa dove si è pestato
 				c = mix(vec3(0.098, 0.160, 0.038), vec3(0.138, 0.185, 0.048), smoothstep(0.30, 0.75, r.r * 0.6 + r.b * 0.4));
-				c *= (1.0 + grana * 0.34) * (1.0 + 0.09 * (step(0.5, fract(largo / 22.0)) - 0.5) * (1.0 - smoothstep(5.0, 14.0, pix)));
+				c = mix(c, vec3(0.170, 0.168, 0.070), smoothstep(0.42, 0.74, r2.r * 0.6 + r.a * 0.4) * 0.75);
+				c *= 1.0 - 0.30 * smoothstep(0.50, 0.70, r2.b * 0.6 + det.g * 0.4);
+				c = mix(c, mix(terra_strade, vec3(0.17, 0.14, 0.08), 0.6), smoothstep(0.58, 0.82, r2.a * 0.55 + r.g * 0.45) * 0.35);
+				c *= (1.0 + grana * 0.50 + clamp(verso_sole.y * 1.3, -0.35, 0.35)) * (1.0 + 0.09 * (step(0.5, fract(largo / 22.0)) - 0.5) * (1.0 - smoothstep(5.0, 14.0, pix)));
 				float ruote = riga(abs(largo - (r.a - 0.5) * 14.0) - 16.0, 0.7, 0.4 + pix) + 0.7 * riga(abs(largo + (r.r - 0.5) * 30.0) - 52.0, 0.6, 0.4 + pix);
 				float tocco = smoothstep(misura.x - 450.0, misura.x - 150.0, abs(lungo)) * (1.0 - smoothstep(misura.y * 0.2, misura.y * 0.6, abs(largo)));
 				c = mix(c, vec3(0.200, 0.140, 0.072), clamp(ruote * 0.45 + tocco * smoothstep(0.55, 0.85, r.g) * 0.45, 0.0, 0.55));
@@ -243,6 +285,7 @@ void fragment() {
 	float verso_cotto = smoothstep(0.75, 0.95, dot(sole_verso, orizzonte.xy)) * (1.0 - buio);
 	float alto_sole = asin(clamp(sole_dir.y, -1.0, 1.0));
 	float cresta = nb.b * orizzonte.z;
+	// (le gole non sono pozzi neri: dalla parete di fronte e dalle foglie torna un po' di sole)
 	ombra_monti = mix(1.0, smoothstep(cresta - 0.025, cresta + 0.035, alto_sole), verso_cotto * step(0.012, nb.b));
 	// nel fondo delle gole arriva meno cielo
 	float ao = 1.0 - 0.18 * (1.0 - ombra_monti);
@@ -264,7 +307,7 @@ void light() {
 	float diffusa = clamp(nl * 0.86 + 0.14 * smoothstep(-0.05, 0.25, nl), 0.0, 1.0);
 	float ombra = 1.0;
 	if (LIGHT_IS_DIRECTIONAL) {
-		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) * mix(0.10, 1.0, ombra_monti);
+		ombra = mix(OMBRA_SOLE_MINIMO, 1.0, clamp(ombra_nubi, 0.0, 1.0)) * mix(0.24, 1.0, ombra_monti);
 	}
 	vec3 arriva = ATTENUATION * LIGHT_COLOR / PI * ombra;
 	float lucido = 0.0;

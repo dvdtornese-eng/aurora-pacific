@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "wake", "data": "1941-12-08", "fuso": 11, "lat": 19.2825, "lon": 166.6367, "ora": 11.9, "livello": 0.4, "foschia": 0.2, "vento": [-4, 0, 3], "rovesci": [[6600, 2880], [2110, 860]]},
  "area": {"centro": [2500, 1200], "raggio_m": 17000, "tetto_m": 4500, "richiamo": "op1-g2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"g3m": "g4m", "f4f": "f6f"},
+ "ripiego_modelli": {},
  "punti": {"pista": [0, 3, 0], "rovescio": [1870, 300, 1040], "nuvole": [-5400, 860, 250], "ovest": [-11500, 900, 900]},
  "giocatore": {"tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "carico": "bombe_60_x4", "pos": [15121, 3048, 6213], "rotta": 292, "velocita": 72, "manetta": 0.6},
  "gruppi": [

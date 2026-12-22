@@ -36,6 +36,15 @@
     512
    ],
    "passo": 8.0
+  },
+  "piana": {
+   "x0": -6144.0,
+   "z0": 4096.0,
+   "lati": [
+    1280,
+    1280
+   ],
+   "passo": 8.0
   }
  },
  "fondale": {
@@ -51,5 +60,22 @@
  "orizzonte": {
   "azimut": 128.0,
   "massimo": 0.6
- }
+ },
+ "foresta": [
+  2.6,
+  2.4,
+  1.75
+ ],
+ "case": {
+  "cella": 128.0,
+  "file": "case.bin",
+  "modelli": "res://mezzi/citta/pacifico/pacifico.glb",
+  "piccole": "MAI",
+  "citta": 0,
+  "paesi": 0,
+  "officine": 22,
+  "villaggi": 2358,
+  "caserme": 246
+ },
+ "piante_largo": 2048
 }

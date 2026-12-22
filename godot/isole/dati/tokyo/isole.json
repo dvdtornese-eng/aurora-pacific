@@ -58,8 +58,10 @@
   "cella": 128.0,
   "file": "case.bin",
   "modelli": "res://mezzi/citta/tokyo/tokyo.glb",
+  "centro": "res://mezzi/citta/tokyo_centro/tokyo_centro.glb",
   "citta": 949073,
   "paesi": 34640,
-  "officine": 6334
+  "officine": 6334,
+  "palazzi": 2281
  }
 }

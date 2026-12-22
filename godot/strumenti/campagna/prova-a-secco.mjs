@@ -114,7 +114,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     const g = gruppi.get(id); if (g.vivi <= 0) return;
     if (g.mira && g.adesso === g.mira && g.sezioni.some((n, k) => n > 0 && g.t_sgancio[k] === undefined)) g.sezioni[g.sezioni.map((n, k) => [g.t_sgancio[k] === undefined && n > 0 ? n : Infinity, k]).sort((a, b) => a[0] - b[0])[0][1]]--;
     else if (g.mira && da === 'giocatore' && g.adesso === g.mira) return;
-    g.vivi--; caduti.set(id, [...(caduti.get(id) ?? []), da]); evento('ABBATTUTO', id, da); nota({ che: 'cade', chi: id, da });
+    g.vivi--; caduti.set(id, [...(caduti.get(id) ?? []), da]); if (da === 'giocatore') evento('COLPO_AEREO', id, da); evento('ABBATTUTO', id, da); nota({ che: 'cade', chi: id, da });
   }
   function colpito(b, da, quanti = 1) {      // una bomba o un siluro a segno, su una nave o a terra
     const prima = s.in_piedi(b);

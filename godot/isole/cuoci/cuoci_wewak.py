@@ -10,6 +10,7 @@ class Wewak(Alta):
     ID, NOME = "wewak", "Costa di Wewak: Boram, Wewak, Dagua e But, agosto 1943"
     LAT, LON = -3.52, 143.45
     X0, Z0 = -40960.0, -40960.0
+    KUNAI_VIVO = 0.8
     QUOTA_MAX = 1500.0
     SOGLIA = 1.5
     SEME = 4407
