@@ -9434,6 +9434,20 @@
      "ente": "Pacific Wrecks",
      "url": "https://pacificwrecks.com/airfields/philippines/tacloban/index.html",
      "aperta": true
+    },
+    {
+     "id": "F17",
+     "titolo": "The attack on Clark Field, November 5, 1944",
+     "ente": "Bamban WWII Museum (museo locale, dai rapporti delle portaerei)",
+     "url": "https://bambanmuseum.org/the-attack-on-clark-field-november-5-1944-a-panoramic-view-of-wwii-history-%E3%82%AF%E3%83%A9%E3%83%BC%E3%82%AF%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89%E3%81%B8%E3%81%AE%E6%94%BB%E6%92%83",
+     "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "Comunicati CINCPAC di novembre 1944, n. 176 e 177",
+     "ente": "US Navy su ibiblio",
+     "url": "http://www.ibiblio.org/pha/comms/1944-11.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -9444,7 +9458,7 @@
     "Il numero di 75 aerei lanciati all'alba del 25 nella H-038-2 non è chiaro a quale parte si riferisca: non usato",
     "Meteo, piovaschi, fumo e colonne d'acqua colorate a Samar",
     "Squadriglia e portaerei reali delle finte di Samar (VC-10 sulla Gambier Bay): non confermate nelle pagine aperte, per questo reparto inventato",
-    "Intercettazione giapponese del 5 novembre su Luzon: nessun dettaglio nelle fonti aperte",
+    "Clark, 5 novembre: con quale ora sono scritte le 7:30 dell'intercettazione (qui si è presa l'ora di Tokyo, +9), e dove stavano di preciso hangar e aerei dispersi",
     "Che la Zuiho sia il bersaglio adatto alla prima ondata: scelta di gioco",
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
     "Unità kamikaze e nomi dei piloti: non usati"
@@ -9455,7 +9469,8 @@
     "St. Lo: H-038-1 dice colpita alle 10:51, la pagina Samar poco prima delle 11:00",
     "Ritiro di Kurita: la pagina NHHC su Samar dice che ruppe l'azione poco dopo le 09:00, il rapporto del Task Force 77 registra la ritirata verso San Bernardino alle 12:55",
     "Affondamento Musashi: H-038-2 verso le 19:30, la scheda foto dice circa quattro ore dopo l'ultimo colpo",
-    "Attacco a Essex e Musashi: Osprey dà lancio alle 10:50 per il TG 38.3, H-038-2 dà la prima ondata (Intrepid e Cabot) alle 10:30"
+    "Attacco a Essex e Musashi: Osprey dà lancio alle 10:50 per il TG 38.3, H-038-2 dà la prima ondata (Intrepid e Cabot) alle 10:30",
+    "Clark, 5 novembre: il comunicato americano dichiara 58 caccia abbattuti su 80, il museo di Bamban, dai rapporti di Hornet e Wasp, 29 in tutta la giornata"
    ],
    "missioni": [
     {
@@ -10103,8 +10118,8 @@
      "titolo_it": "Cielo sopra Luzon",
      "titolo_en": "LUZON ALERT",
      "data": "1944-11-05",
-     "ora": "mattina [ora da verificare]",
-     "luogo": "Baia di Manila e Luzon centrale",
+     "ora": "verso le 7:30 [ora di Tokyo, da verificare]",
+     "luogo": "Campo di Clark, Luzon centrale",
      "tipo": "difesa_base",
      "tipo2": "intercettazione",
      "aereo": "a6m",
@@ -10119,25 +10134,29 @@
       "Nessun gregario perso"
      ],
      "svolgimento": [
-      "0:00 decollo di allarme, già in salita",
-      "1:00 Hellcat di testa",
-      "3:00 Avenger con bombe sul campo (checkpoint)",
-      "5:00 mitragliamenti a bassa quota",
-      "6:30 cessato allarme"
+      "0:00 in salita sopra il campo; parla il capo meccanico, perché la radio della torre è rotta",
+      "0:25 l'aviere dei parcheggi: spingono gli aerei sotto gli alberi, tutti allo scoperto",
+      "0:37 due gruppi di Avenger ai lati del monte Arayat: uno verso gli hangar, uno verso i parcheggi",
+      "0:55 Hellcat dal sole: il Due li tiene occupati, il Tre va con il giocatore",
+      "1:10 la scelta: la radio risponde a seconda di dove si va",
+      "3:25 le bombe",
+      "3:45 checkpoint: risponde solo il lato rimasto in piedi",
+      "4:05 Hellcat a bassa quota mitragliano ciò che resta",
+      "5:20 cessato allarme"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "3:45",
      "obiettivi_dinamici": [
       {
        "se": "la prima ondata di bombardieri è fermata",
        "allora": "resta solo il mitragliamento, con meno nemici"
       },
       {
-       "se": "un hangar è colpito",
-       "allora": "la radio sposta la difesa sull'altro lato del campo"
+       "se": "un lato del campo è colpito",
+       "allora": "gli Hellcat bassi passano sull'altro lato, e la radio di quello colpito tace"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattina, nuvole sulle montagne [da verificare]",
+     "durata_min": 5.5,
+     "meteo": "primo mattino, sole basso a est, poche nuvole [da verificare]",
      "nemici": [
       "f6f",
       "tbf"
@@ -10159,10 +10178,19 @@
         "F10",
         "F15"
        ]
+      },
+      {
+       "fatto": "Verso le 7:30 circa 80 Zero salgono contro gli aerei di Hornet, Wasp e Monterey sopra Clark; nella giornata bruciano hangar, officine, depositi di carburante e aerei dispersi fra gli alberi",
+       "fonti": [
+        "F17",
+        "F18"
+       ]
       }
      ],
      "inventato": [
-      "Il reparto, il campo difeso e tutto il combattimento del giocatore"
+      "Il reparto e tutto il combattimento del giocatore",
+      "Il capo meccanico, l'aviere dei parcheggi e la radio della torre rotta",
+      "Due gruppi di quattro Avenger, uno per lato: gli aerei veri erano molti di più, con gli Helldiver"
      ],
      "debriefing_it": "Gli attacchi del 5 e 6 novembre colpirono campi e navi; l'incrociatore Nachi affondò davanti a Manila. Lo stesso giorno un attacco suicida danneggiò la portaerei Lexington, con 50 morti, ma la nave rimase operativa. Il 13 e 14 novembre le portaerei tornarono a colpire Luzon e Manila.",
      "riusa": [
