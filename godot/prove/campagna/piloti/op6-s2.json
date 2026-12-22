@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "avvistati", "fai": "vai", "dove": "navi", "quota": 560},
+  {"finche": "val_finiti", "fai": "caccia", "chi": ["val"], "bassa": 150},
+  {"finche": "spiaggia", "fai": "vai", "dove": "navi", "quota": 560},
+  {"finche": "spiaggia_libera", "fai": "caccia", "chi": ["zero"], "bassa": 60},
+  {"finche": "kate_finite", "fai": "caccia", "chi": ["kate_a"], "bassa": 100},
+  {"fai": "vai", "dove": "navi", "quota": 400}
+ ]
+}
