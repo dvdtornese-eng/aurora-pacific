@@ -1144,5 +1144,6 @@
    "livrea": "Verde scuro sopra, grigio-verde sotto, fascia bianca e stemma del 14° Sentai: aereo 4318 (airmuseums.co.uk, citato dall'autore del modello). Niente coccarda sulla fusoliera fra dicembre 1941 e marzo 1942: J. Lansdale, j-aircraft.com. Lo stemma rosso già nel dicembre 1941 [DA VERIFICARE]"
   },
   "mozzo": 0.34
- }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.6, 0.6], [-0.3, 0.4], [-2.48, -2.24]], "alto": 0.235, "largo": 1.02}
 }

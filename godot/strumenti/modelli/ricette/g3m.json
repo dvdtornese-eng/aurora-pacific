@@ -1411,5 +1411,6 @@
    "misure": "Apertura 25,0 m, lunghezza 16,45 m: come in dati/aerei/g3m.json",
    "livrea": "Verde e marrone sopra, grigio chiaro sotto per il Gruppo di Genzan nel dicembre 1941: istruzioni Hasegawa 01924 (modelingmadness.com) e J. Brash su aviationofjapan.com, 19/11/2020. G-336: foto citata dall'autore del modello (airmuseums.co.uk). Che G-336 avesse i due colori [DA VERIFICARE]"
   }
- }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.52, 0.52], [-0.05, 0.52], [-3.12, -2.9]], "alto": 0.5, "largo": 1.02}
 }
