@@ -41,6 +41,8 @@ I punti con un nome (piste, villaggi, monti, rade) stanno in `dati/mappe/<id>.js
    Ogni mappa nuova mette `SENZA_RIPETERE = True` (senza, da lontano la giungla mostra macchie uguali a intervalli regolari).
    Altri attrezzi: `CORSI` fiumi a mano dove la pianura non li guida, `FIUMI_SOPRA` spegne quelli trovati dalle quote sotto una quota,
    zone `crateri` con `CRATERI` (quanto è fitto il bombardamento), `RIPIDO` per le scogliere a picco, `TOGLI` e `TERRE` per la costa del 1942.
+   `ORLO` (5% del lato) è la striscia in cui un'area fitta sfuma nei colori attorno: senza, città e campi finivano con un taglio dritto.
+   `CRATERI_SPOGLIANO` = quanta vegetazione tolgono i bombardamenti; `striscia()` in `TERRE` mette la terra sotto una pista in riva al mare.
    Il Giappone parte da `giappone.py` (campi, boschetti allineati, città, officine, parchi) e non da `alta.py`.
    Sopra i 3.270 m l'albero delle quote passa da 10 a 20 cm per gradino da solo (`unita` in `isole.json`): prima il terreno intero spariva.
 3. Si legge ciò che il cuocitore stampa (quota e distanza dalla riva di ogni punto): un punto in acqua o a quota sbagliata si corregge lì.
