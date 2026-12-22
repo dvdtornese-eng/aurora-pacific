@@ -21,7 +21,6 @@ const COMANDI: String = "res://comandi/comandi_giocatore.gd"
 const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso, come FINALE: nominano la battaglia, e all’apertura si leggerebbe tutta
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
-const SEGNI_SCUOLA: String = "res://modi/segni_scuola.gd"        ## per percorso anche questo: nomina la battaglia, e il menu se la porterebbe dietro
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
 const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
