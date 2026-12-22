@@ -95,8 +95,8 @@ func prova_ripara() -> void:
 	d.fuoco = 0.6
 	b.giocatore.menomazioni.spinta = 0.4
 	var sconto: float = d.sconto
-	b.colpisci(&"portaerei", -1)
-	b.colpisci(&"portaerei", -1)
+	for i: int in 4:
+		b.colpisci(&"portaerei", -1)
 	verifica(b.salute(&"portaerei") < 0.7, "la nave è ferita")
 	b.ripara(&"giocatore")
 	b.ripara(&"portaerei")

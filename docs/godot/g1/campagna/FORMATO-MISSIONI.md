@@ -172,7 +172,8 @@ In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segn
 |---|---|---|---|
 | `radio` | `battuta` battuta, `da?` gruppo, `urgente?` si_no | Evento RADIO con la chiave in «nome». «battuta» può essere un elenco: se l'innesco si ripete, se ne dice una per volta, in ordine. Con «da» parla solo se quel gruppo ha ancora qualcuno vivo. Urgente passa davanti alle altre in coda; una battuta che aspetta da più di 8 secondi si butta | G2 |
 | `compito` | `gruppo` gruppo, `compito` compito | cambia il compito del gruppo; quello di prima finisce lì | G2 |
-| `entra` | `gruppo` gruppo | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista | atto 1 |
+| `entra` | `gruppo` gruppo, `arriva?` arrivo | mette in volo un gruppo dichiarato con «in_attesa»: vero. Il punto d'ingresso deve essere fuori vista. Con «arriva» (dal formato 11) il punto non è quello del gruppo ma si calcola in quel momento: {a, m, gradi, su} = a m metri da a, a gradi dal suo muso (+ = destra), su metri più in alto, rivolto verso di lui | atto 1 |
+| `ripara` | `chi` soggetto | l'aereo torna com'era alla partenza e una nave perde i segni delle bombe già prese, incendi compresi. Chi sta cadendo o affonda non si ripara. Serve alle ondate | modi |
 | `fase` | `id` testo | Evento FASE: lo ascoltano musica e regia | G2 |
 | `ripresa` | nessuno | salva il punto di ripresa: l'intero stato della partita in quel passo | G2 |
 | `contraerea` | `stato` fuoco o ferma, `elenco?` contraeree | accende o spegne le batterie, tutte o solo quelle in elenco | G2 |

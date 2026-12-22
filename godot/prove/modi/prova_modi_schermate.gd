@@ -1,0 +1,92 @@
+extends AiutoMenu
+## Il risultato dei voli liberi: si legge, sta nello schermo, non sporca la campagna e tiene il primato della sopravvivenza.
+
+class Ascolto:
+	extends RefCounted
+	var chieste: Array = []
+
+	func senti(azione: StringName, dati: Dictionary) -> void:
+		chieste.append([azione, dati])
+
+
+## un volo libero finito così, dopo sei minuti
+static func _finita(id: StringName, esito: StringName, ondate: int) -> Battaglia:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Modi.missione(id, {"aereo": "f6f", "seme": 5}), 5)
+	b.passo_n = 60 * 372
+	for n: int in ondate:
+		b.storia.scattati["fine%d" % (n + 1)] = 40.0 * (n + 1)
+	b.finita = true
+	b.esito = esito
+	return b
+
+
+func _apri(id: StringName, b: Battaglia, vista: SubViewport, ascolto: Ascolto = Ascolto.new()) -> SchermataDebriefing:
+	var d: SchermataDebriefing = (load("res://interfaccia/debriefing.tscn") as PackedScene).instantiate() as SchermataDebriefing
+	d.chiede.connect(ascolto.senti)
+	vista.add_child(d)
+	d.imposta_missione(Campagna.missione(id))
+	d.imposta_esito(b)
+	return d
+
+
+static func _testi(n: Node) -> String:
+	var t: PackedStringArray = []
+	for c: Node in n.find_children("*", "Label", true, false):
+		if (c as Label).is_visible_in_tree():
+			t.append((c as Label).text)
+	return "\n".join(t)
+
+
+func prova_la_sopravvivenza_ha_il_suo_primato() -> void:
+	var v: Dictionary = prima()
+	var ascolto: Ascolto = Ascolto.new()
+	var d: SchermataDebriefing = _apri(&"sopravvivenza", _finita(&"sopravvivenza", &"sconfitta", 6), schermo("390x844"), ascolto)
+	await fotogrammi(3)
+	var t: String = _testi(d)
+	for atteso: String in ["SURVIVAL OVER", "WAVES", "POINTS", "NEW RECORD"]:
+		verifica(t.contains(atteso), "manca «%s» in %s" % [atteso, t])
+	verifica(not t.contains("MISSION FAILED"), "resistere sei ondate non è una missione fallita")
+	uguale(d.righe_stelle.map(func(r: Control) -> bool: return (r.get_child(0) as StellaUI).piena), [true, false, false], "la stella delle cinque ondate si accende anche se alla fine si cade")
+	uguale(Archivio.sopravvivenza()["onda"], 6, "l'ondata migliore")
+	uguale(Archivio.sopravvivenza()["record"], 6 * 300 + 1000, "i punti: 300 a ondata, 1000 a capo")
+	uguale(Archivio.sopravvivenza()["partite"], 1, "una partita, contata una volta")
+	uguale(Archivio.pilota()["voli"], 1, "un volo nel libretto")
+	d.tasto_riprova.pressed.emit()
+	uguale(ascolto.chieste.map(func(x: Array) -> StringName: return x[0]), [&"riprova"], "RIVOLA")
+	var peggio: SchermataDebriefing = _apri(&"sopravvivenza", _finita(&"sopravvivenza", &"sconfitta", 2), schermo("844x390"))
+	await fotogrammi(3)
+	verifica(not _testi(peggio).contains("NEW RECORD"), "guasto voluto: due ondate non sono un primato")
+	uguale(Archivio.sopravvivenza()["onda"], 6, "e il primato resta")
+	dopo(v)
+
+
+## un volo libero non è una missione: niente «prossima», niente stelle nella campagna, nessun compagno di squadriglia perso
+func prova_non_tocca_la_campagna() -> void:
+	var v: Dictionary = prima()
+	for id: StringName in [&"dogfight", &"libera"]:
+		var d: SchermataDebriefing = _apri(id, _finita(id, &"vittoria", 0), schermo("844x390"))
+		await fotogrammi(3)
+		verifica(not d.tasto_avanti.visible and d.tasto_riprova.has_focus(), "%s: si rivola, non c'è una prossima" % id)
+		uguale(d.tasto_riprova.text, "FLY AGAIN", "%s: il tasto lo dice" % id)
+		verifica(_testi(d).contains("MISSION COMPLETE") and d.righe_stelle.size() == 3, "%s: esito e tre stelle" % id)
+		uguale(Archivio.missione(id)["volte"], 0, "%s: non entra fra le missioni" % id)
+		verifica((d.rapporto["compagni"] as Array).is_empty(), "%s: la squadriglia resta com'era" % id)
+	uguale(Archivio.sopravvivenza()["partite"], 0, "guasto voluto: solo la sopravvivenza va nella sua classifica")
+	dopo(v)
+
+
+## in ogni formato e nelle lingue più lunghe le scritte stanno nello schermo e nei tasti
+func prova_si_legge_dappertutto() -> void:
+	var v: Dictionary = prima()
+	for f: String in FORMATI:
+		for l: String in ["it", "de", "ja"]:
+			Impostazioni.scrivi("gioco/lingua", l)
+			var vista: SubViewport = schermo(f)
+			for id: StringName in Modi.TUTTI:
+				var d: SchermataDebriefing = _apri(id, _finita(id, &"sconfitta" if id == &"sopravvivenza" else &"vittoria", 7), vista)
+				await fotogrammi(3)
+				uguale(_difetti(d, KitMenu.area(vista)), [] as Array[String], "%s in %s, %s" % [id, l, f])
+				d.queue_free()
+				await fotogrammi(1)
+	dopo(v)

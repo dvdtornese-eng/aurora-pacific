@@ -9,9 +9,11 @@ const CICLO: Array[String] = ["caccia", "siluranti", "bombardieri", "assi"]
 const OGNI_CAPO: int = 5
 const RESPIRO: float = 9.0           ## s fra un'ondata e la prossima
 const TROPPO: float = 130.0          ## s: chi non ha finito si trova addosso anche la prossima
-const REGGE: int = 6                 ## bombe o siluri che affondano la portaerei
+const SCHIVA: float = 2500.0         ## m: chi porta siluri o bombe sotto questa distanza la fa virare
+const REGGE: int = 9                 ## bombe che affondano la portaerei; un siluro vale tre
 ## di quanto cresce ogni ondata: [base, a ondata, massimo]
 const QUANTI: Dictionary[String, Array] = {"caccia": [2, 0.5, 7], "siluranti": [2, 0.35, 6], "bombardieri": [3, 0.3, 7], "assi": [1, 0.2, 4], "scorta": [1, 0.3, 4]}
+const STELLE: Array[int] = [5, 10, ONDATE]     ## quante ondate per ogni stella
 ## da che ondata i nemici sono più esperti
 const ESPERTI: Dictionary[int, String] = {1: "novellino", 4: "normale", 9: "veterano", 15: "asso"}
 ## aerei di chi attacca, per parte: caccia, silurante, bombardiere e il suo carico
@@ -47,8 +49,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var a: Dictionary = AEREI[loro]
 	var liv: String = s.get("difficolta", "medio")
 	var rotta: float = 100.0
-	var gruppi: Array = [ScritturaModi.gruppo("gregario", s["aereo"], parte, 1, {"tipo": "segui", "capo": "giocatore"}, {"livrea": s.get("livrea", ""),
-		"esperienza": "veterano", "accanto": {"a": "giocatore", "scarto": [-60, 45, 6]}})]
+	var gruppi: Array = [ScritturaModi.compagno(s, parte)]
 	var inneschi: Array = [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [ScritturaModi.radio("sopravvivenza", "via", "gregario")])]
 	var tutti: Array = []
 	var prima: String = "via"
@@ -61,8 +62,12 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		inneschi.append(ScritturaModi.innesco(id, ScritturaModi.passati(prima, RESPIRO if n > 1 else 3.0), arrivano))
 		var nomi: Array = miei.map(func(x: Array) -> String: return x[0])
 		tutti.append_array(nomi)
+		arrivano.append(ScritturaModi.addosso(nomi))
+		for x: String in nomi:
+			if not (x.begins_with("b") or x.begins_with("s")):
+				inneschi.append(ScritturaModi.fuga(x, id, "fuori_n"))
 		prima = "fine%d" % n
-		var dopo: Array = [{"tipo": "ripara", "chi": "giocatore"}]
+		var dopo: Array = [{"tipo": "ripara", "chi": "giocatore"}, ScritturaModi.in_ala()]
 		if n % OGNI_CAPO == 0:
 			dopo.append({"tipo": "ripara", "chi": NAVE})
 			dopo.append(ScritturaModi.radio("sopravvivenza", "riparata", "gregario"))
@@ -75,15 +80,15 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NAVE)])
 	return {
 		"teatro": "mare", "ambiente": ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m4", &"op2-m4", &"op1-m4", &"op4-m1"], caso)), "durata_prevista_s": [120, 1500],
-		"area": {"centro": [0, 0], "raggio_m": 13000, "tetto_m": 5000, "richiamo": "sopravvivenza.radio.torna"},
+		"area": {"centro": [0, 0], "raggio_m": 16000, "tetto_m": 5000, "richiamo": "sopravvivenza.radio.torna"},
 		"regole": {"attaccanti_sul_giocatore_max": 2},
-		"punti": {"fuori_n": [0, 1500, -16000], "fuori_s": [0, 1500, 16000]},
+		"punti": {"fuori_n": [0, 1500, -19000], "fuori_s": [0, 1500, 19000]},
 		"giocatore": ScritturaModi.giocatore(s, [-900, 1500, 1200], rotta),
 		"gruppi": gruppi,
 		"navi": [
-			{"id": NAVE, "tipo": FLOTTA[parte][0], "classe": "portaerei", "parte": parte, "pos": [0, 0, 0], "rotta": rotta, "nodi": 8, "resiste": REGGE, "compito": {"tipo": "naviga", "schiva_m": 0}},
-			{"id": "scorta_a", "tipo": FLOTTA[parte][1], "classe": "cacciatorpediniere", "parte": parte, "pos": [500, 0, -900], "rotta": rotta, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 0}},
-			{"id": "scorta_b", "tipo": FLOTTA[parte][1], "classe": "cacciatorpediniere", "parte": parte, "pos": [300, 0, 1000], "rotta": rotta, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 0}}],
+			{"id": NAVE, "tipo": FLOTTA[parte][0], "classe": "portaerei", "parte": parte, "pos": [0, 0, 0], "rotta": rotta, "nodi": 16, "resiste": REGGE, "compito": {"tipo": "naviga", "schiva_m": SCHIVA}},
+			{"id": "scorta_a", "tipo": FLOTTA[parte][1], "classe": "cacciatorpediniere", "parte": parte, "pos": [500, 0, -900], "rotta": rotta, "nodi": 16, "compito": {"tipo": "naviga", "schiva_m": 0}},
+			{"id": "scorta_b", "tipo": FLOTTA[parte][1], "classe": "cacciatorpediniere", "parte": parte, "pos": [300, 0, 1000], "rotta": rotta, "nodi": 16, "compito": {"tipo": "naviga", "schiva_m": 0}}],
 		"bersagli": [],
 		"contraerea": [
 			{"id": "fuoco_nave", "parte": parte, "nave": NAVE, "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
@@ -92,8 +97,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 			"riesce": ScritturaModi.passati(prima, 0.0), "fallisce": perso}],
 		"esito": {"vittoria": {"se": {"tipo": "obiettivo", "id": "resisti", "stato": "riuscito"}, "attesa_s": 7}, "sconfitta": {"se": perso, "attesa_s": 7}},
 		"stelle": [
-			{"testo": "sopravvivenza.stella.1", "se": ScritturaModi.passati("fine5", 0.0)},
-			{"testo": "sopravvivenza.stella.2", "se": ScritturaModi.passati("fine10", 0.0)},
+			{"testo": "sopravvivenza.stella.1", "se": ScritturaModi.passati("fine%d" % STELLE[0], 0.0)},
+			{"testo": "sopravvivenza.stella.2", "se": ScritturaModi.passati("fine%d" % STELLE[1], 0.0)},
 			{"testo": "sopravvivenza.stella.3", "se": {"tipo": "obiettivo", "id": "resisti", "stato": "riuscito"}}],
 		"inneschi": inneschi,
 	}
@@ -147,6 +152,10 @@ static func vinte(scattati: Dictionary) -> int:
 	while scattati.has("fine%d" % (n + 1)):
 		n += 1
 	return n
+
+
+static func stelle(ondate: int) -> Array:
+	return STELLE.map(func(n: int) -> bool: return ondate >= n)
 
 
 ## i punti della sopravvivenza: gli stessi numeri del gioco di prima

@@ -179,11 +179,7 @@ func apri_voce(quale: StringName) -> void:
 		&"hangar":
 			apri_hangar()
 		&"volo":
-			# con la sola campagna non c'è un modo da scegliere: si va alle missioni
-			if SceltaVolo.modi().size() < 2:
-				apri_voce(&"campagna")
-			else:
-				_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
+			_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
 		&"campagna":
 			var campagna: SchermoCampagna = SchermoCampagna.new()
 			campagna.vola.connect(vola)
@@ -358,31 +354,34 @@ func vola() -> void:
 		SceltaVolo.aereo = &""
 		SceltaVolo.livrea = &""
 	SceltaVolo.scegli(SceltaVolo.modalita)
-	chiede.emit(&"gioca", {"missione": String(SceltaVolo.missione), "difficolta": Impostazioni.leggi("gioco/difficolta")})
+	chiede.emit(&"gioca", SceltaVolo.richiesta())
 
 
 # ---------------------------------------------------------------- contenuto dei cartoncini
 
 func _righe_volo(c: VBoxContainer, p: float) -> void:
 	var missione: Dictionary = SceltaVolo.dati_missione(SceltaVolo.missione_campagna)
-	var spiega: Dictionary[StringName, String] = {
-		&"campagna": str(missione["nome"]) + " · " + str(missione["luogo"]),
-		&"dogfight": Traduzioni.t("Free fight over the lagoon."),
-		&"libera": Traduzioni.t("Open battle: bombs and rockets allowed."),
-	}
-	for m: StringName in SceltaVolo.modi():
-		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega[m], SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
+	for m: StringName in SceltaVolo.MODALITA:
+		var spiega: String = str(missione["nome"]) if m == &"campagna" else Traduzioni.t(SceltaVolo.SPIEGA[m])
+		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega, SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
 
 
-func _scegli_volo(modalita: StringName, missione: StringName = &"") -> void:
-	SceltaVolo.scegli(modalita, missione)
+## un volo libero è già scelto così; in campagna manca la missione, e si va alla carta
+func _scegli_volo(modalita: StringName) -> void:
+	SceltaVolo.scegli(modalita)
 	_scrivi_casa()
 	KitMenu.suono(&"conferma")
 	chiudi_sopra()
+	if modalita == &"campagna":
+		apri_voce(&"campagna")
 
 
 func _scrivi_casa() -> void:
-	casa.aggiorna(hangar.aereo.scheda.nome if hangar.aereo != null else "")
+	if hangar.aereo == null:
+		casa.aggiorna("")
+		return
+	var si_vola: SchedaMezzo = CatalogoHangar.scheda(SceltaVolo.aereo_libero(hangar.aereo.id))
+	casa.aggiorna(si_vola.nome if si_vola != null else hangar.aereo.scheda.nome)
 
 
 ## il libretto del pilota, poi le due scelte che riguardano chi vola

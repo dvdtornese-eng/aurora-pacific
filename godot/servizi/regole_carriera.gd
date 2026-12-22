@@ -175,6 +175,23 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	return rapporto
 
 
+## una partita di sopravvivenza nella sua classifica (gli stessi campi del gioco web). Vero se nessuna era andata meglio
+static func sopravvivenza(c: Dictionary, esito: Dictionary) -> bool:
+	var s: Dictionary = c["sopravvivenza"]
+	var punti: int = Carriera.intero(esito.get("punti", 0))
+	var onda: int = Carriera.intero(esito.get("onda", 0), 999)
+	var primato: bool = punti > s["record"]
+	s["partite"] += 1
+	s["record"] = maxi(s["record"], punti)
+	s["onda"] = maxi(s["onda"], onda)
+	if punti > 0:
+		var top: Array = s["top"]
+		top.append({"p": punti, "o": onda, "d": Carriera.oggi(), "n": c["pilota"]["nome"], "a": str(esito.get("aereo", "")), "g": "", "m": ""})
+		Carriera._ordina(top, func(a: Dictionary, b: Dictionary) -> bool: return a["p"] > b["p"])
+		s["top"] = top.slice(0, Carriera.TOP_MAX)
+	return primato
+
+
 # [frase da tradurre, pezzi, punti]
 static func _riga(righe: Array, n: int, una: String, molte: String, punti: int) -> void:
 	if n > 0:

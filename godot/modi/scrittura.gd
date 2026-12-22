@@ -13,8 +13,9 @@ const TEATRI: Array[Dictionary] = [
 	{"id": "leyte", "da": &"op9-s2", "centro": [-12500, -13000], "quota": 1700},
 	{"id": "roi", "da": &"op7-m3", "centro": [2500, 0], "quota": 1500},
 ]
-## i caccia contro cui si vola, dall'altra parte di chi gioca
+## i caccia di ogni parte: quelli contro cui si vola, e i compagni di chi gioca
 const CACCIA: Dictionary[String, Array] = {"usa": ["f6f", "f4u", "p38", "p40"], "giappone": ["a6m"]}
+const SCAPPATO_A: float = 2400.0     ## m: un ferito più lontano di così non torna
 const GIAPPONESI: Array[String] = ["a5m", "a6m", "b5n", "b6n", "d3a", "d4y", "g3m", "g4m", "ki21", "ki43", "j2m"]
 
 
@@ -48,6 +49,14 @@ static func gruppo(id: String, tipo: String, parte: String, quanti: int, compito
 		"formazione": "sezione" if quanti <= 2 else "shotai", "compito": compito}
 	g.merge(altro, true)
 	return g
+
+
+## il compagno di chi gioca: lo stesso aereo, o un caccia se lui è su un bombardiere. `scarto` = dietro e di fianco
+static func compagno(s: Dictionary, parte: String) -> Dictionary:
+	var nostri: Array = CACCIA[parte]
+	var uguale: bool = nostri.has(s["aereo"])
+	return gruppo("gregario", s["aereo"] if uguale else nostri[0], parte, 1, {"tipo": "segui", "capo": "giocatore"},
+		{"livrea": s.get("livrea", "") if uguale else "", "esperienza": "asso", "accanto": {"a": "giocatore", "scarto": [-60, 45, 6]}})
 
 
 ## chi entra più tardi: finché non entra il suo posto non conta, ma il formato lo vuole
@@ -109,3 +118,21 @@ static func radio(modo: String, quale: String, da: String = "", urgente: bool = 
 ## un gruppo entra a `m` metri da qualcuno, da quella parte e più in alto di tanto (Battaglia.entra)
 static func entra(chi: String, da: String, m: float, gradi: float, su: float) -> Dictionary:
 	return {"tipo": "entra", "gruppo": chi, "arriva": {"a": da, "m": m, "gradi": gradi, "su": su}}
+
+
+## Chi è ferito o è rimasto solo scappa e non si gira più: inseguirlo per tutta la mappa non è un duello. Quando è lontano se ne va
+## davvero, e l'ondata è finita. `da` è l'innesco con cui era arrivato
+static func fuga(gruppo_id: String, da: String, verso: String) -> Dictionary:
+	return innesco("fuga_" + gruppo_id, tutte([passati(da, 12.0), {"tipo": "attivi", "gruppo": gruppo_id, "almeno": 1},
+		{"tipo": "distanza", "a": "giocatore", "b": gruppo_id, "sopra_m": SCAPPATO_A},
+		una([{"tipo": "salute", "chi": gruppo_id, "al_massimo": 0.75}, {"tipo": "abbattuti", "gruppo": gruppo_id, "almeno": 1}, passati(da, 80.0)])]),
+		[{"tipo": "compito", "gruppo": gruppo_id, "compito": {"tipo": "rientra", "verso": verso}}])
+
+
+## il compagno va a prendersi il suo, invece di restare accanto a fare da bersaglio; finita l'ondata torna in ala
+static func addosso(gruppi: Array) -> Dictionary:
+	return {"tipo": "compito", "gruppo": "gregario", "compito": {"tipo": "attacca", "gruppi": gruppi, "stile": "duello"}}
+
+
+static func in_ala() -> Dictionary:
+	return {"tipo": "compito", "gruppo": "gregario", "compito": {"tipo": "segui", "capo": "giocatore"}}
