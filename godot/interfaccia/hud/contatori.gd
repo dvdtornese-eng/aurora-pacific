@@ -10,6 +10,7 @@ var amico: bool = false        ## è dei nostri: da coprire, o la base a cui tor
 var secondi: int = 0
 var salute: float = -1.0       ## -1 = il nucleo non la dice: niente barra
 var munizioni: float = -1.0
+var solo_uno: bool = false     ## sul telefono e sul tablet: l'obiettivo, o il tempo se obiettivo non c'è. Mai tutti e due
 var obiettivi: PackedInt32Array = []   ## uno per obiettivo detto finora: 0 aperto, 1 riuscito, -1 fallito
 
 
@@ -40,9 +41,14 @@ func altezza() -> float:
 func testi_stretti() -> PackedStringArray:
 	var male: PackedStringArray = PackedStringArray()
 	for k_: String in [chiave, "TIME", "AMMO"]:
-		if corpo_per(Traduzioni.t(k_), TemaUI.titoli(), 11, dim().x / 2.0 - 16.0) < 0:
+		if corpo_per(Traduzioni.t(k_), TemaUI.titoli(), 11, _massimo()) < 0:
 			male.append("«%s» non sta nella cella" % Traduzioni.t(k_))
 	return male
+
+
+## quanto può essere larga la parola sotto un numero
+func _massimo() -> float:
+	return dim().x / (1.0 if solo_uno else 2.0) - 16.0
 
 
 ## un rombo per obiettivo: vuoto se aperto, verde con la spunta se riuscito, rosso con la croce se fallito
@@ -71,7 +77,7 @@ func cataloga() -> void:
 	cifre(18, "0123456789:")
 	cifre(CORPO_DISTANZA, "0123456789 .KM")
 	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
-		parola_pronta(c, dim().x / 2.0 - 14.0)
+		parola_pronta(c, _massimo() + 2.0)
 	parola_pronta("AMMO", 10000.0)
 	for stato: int in [-1, 0, 1]:
 		_rombo(stato)
@@ -87,10 +93,11 @@ func _draw() -> void:
 	var d: Vector2 = dim()
 	lastra(Rect2(Vector2.ZERO, d), 6.0, 0.5)
 	var solo_tempo: bool = chiave.is_empty()
-	var cella: float = d.x if solo_tempo else d.x / 2.0
+	var cella: float = d.x if solo_tempo or solo_uno else d.x / 2.0
 	if not solo_tempo:
 		_cella(0.0, cella, Traduzioni.t(chiave), valore, CORPO_DISTANZA if valore.ends_with("M") else 18, TemaUI.amico() if amico else TemaUI.nemico())
-	_cella(d.x - cella, cella, Traduzioni.t("TIME"), "%d:%02d" % [secondi / 60, secondi % 60], 18, Color(AMBRA, 0.85))
+	if solo_tempo or not solo_uno:
+		_cella(d.x - cella, cella, Traduzioni.t("TIME"), "%d:%02d" % [secondi / 60, secondi % 60], 18, Color(AMBRA, 0.85))
 	var y: float = 41.0
 	if salute >= 0.0:
 		var col: Color = TemaUI.VERDE if salute > 0.5 else (AMBRA if salute > 0.25 else TemaUI.ROSSO)

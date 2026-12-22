@@ -117,6 +117,12 @@ static func lascia(tranne: Array[StringName]) -> void:
 			montati.erase(n)
 
 
+## vero dove il gioco non è intero: una parte arriva mentre si gioca
+static func a_pezzi() -> bool:
+	_cerca()
+	return not elenco.is_empty()
+
+
 static func _cerca() -> void:
 	if _cercata:
 		return
