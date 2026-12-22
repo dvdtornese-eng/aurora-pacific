@@ -4,7 +4,9 @@ extends Node3D
 ## API per gli altri: `altezza(x, z)` in coordinate vere, `aggiungi_scafo(…)`, `imposta_camera`, `imposta_profilo`, `imposta_scena`.
 ## Le navi della partita le trova da solo (imposta_scena) e disegna loro attorno scia e schiuma: non le sposta mai.
 
-const GONNA_FINO_A := 52000.0
+const GONNA_FINO_A := MagliaMare.MARE_FINE
+## fin dove può salire la gonna vista da molto in alto: serve al riquadro che decide se disegnarla
+const GONNA_ALTA := 20000.0
 const ALTEZZA_BOX := 24.0
 const SHADER := preload("res://oceano/mare.gdshader")
 const TRAMA_SCHIUMA := preload("res://oceano/dati/schiuma.png")
@@ -90,7 +92,7 @@ func _prepara(cascate: int, passo: float, anelli: int) -> void:
 		_anelli.append(n)
 	var mezzo: float = _m * _passo * pow(2.0, _n_anelli - 1)
 	_gonna = _istanza(MagliaMare.gonna(mezzo, GONNA_FINO_A, 2 * _m), _mat_gonna)
-	_gonna.custom_aabb = AABB(Vector3(-GONNA_FINO_A, -1, -GONNA_FINO_A), Vector3(2 * GONNA_FINO_A, 2, 2 * GONNA_FINO_A))
+	_gonna.custom_aabb = AABB(Vector3(-GONNA_FINO_A, -1, -GONNA_FINO_A), Vector3(2 * GONNA_FINO_A, GONNA_ALTA, 2 * GONNA_FINO_A))
 
 
 func _materiale(morfa: bool) -> ShaderMaterial:

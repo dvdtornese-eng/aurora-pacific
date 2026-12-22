@@ -3,7 +3,8 @@
 ## File
 | Dove | Che cosa |
 |---|---|
-| `dati/mappe/midway.json` + `midway.bin` | contratto, sezione 6: 12,8 km di lato, 1600 x 1600 campioni (8 m), interi a 16 bit fra -60 e 20 m. Piste (rettangoli), punti notevoli, strade, piazzale, barriera, canale |
+| `dati/mappe/midway.json` + `midway.bin` | contratto, sezione 6: 12,8 km di lato, 1600 x 1600 campioni (8 m), interi a 16 bit fra -60 e 20 m. Piste (rettangoli), punti notevoli, strade, piazzale, barriera, canale, piazzole di dispersione, postazioni, trincee |
+| `isole/ombra.gdshaderinc` | la luce sulla terra sotto le nuvole, uguale per terreno e piante |
 | `isole/dati/midway/*.bin` | compressi con gzip: isole a 2 m (quote e maschere), fondale per il mare (1024 x 1024), piante, riquadri dove la corona affiora |
 | `isole/isole.gd`, `griglia_quote.gd` | `Isole.quota(x, z)`, `imposta_mappa(id)`, `fondale_rettangolo`, `fondale_quote` |
 | `isole/terreno.gd` + `.gdshader` | piastrelle a quadtree, un solo shader per isole e corona |
@@ -15,6 +16,20 @@ Rifare i dati (seme fisso, da `godot/`, un paio di minuti; serve scrivere in `is
     /opt/venv-mondo/bin/python isole/cuoci/cuoci_texture.py
 
 `cuoci/contorni.py` rifà i contorni delle isole solo se si ha il mosaico delle quote; la cottura legge il json già pronto.
+
+## Vegetazione e campo usato
+- La macchia nasce in `Suolo` (cuocitore): rumori a bande che si ripetono solo ogni 5 km (con lati corti si vedeva la stessa
+  macchia «a timbro»), fascia fitta dietro la duna, radure, cespugli singoli al bordo. La maschera e i cespugli veri vengono
+  dagli stessi punti.
+- Maschere: R distanza dalla costa, G macchia (0,78 cespuglio rado, 1 folto), B strade, spiazzi, sentieri e tracce di ruote,
+  A sopra metà erba secca e sotto metà terra consumata.
+- Nel json: `piazzole` (centro x, quota, z; `raggio`; `uscita` verso la pista; `terrapieno`), `postazioni` (x, quota, z:
+  anello di sacchi di raggio 5,5 m), `trincee` (spezzate x, z). Terrapieni (2,2 m), sacchi (1 m) e trincee (0,9 m) sono
+  quote vere in `midway.bin` e nelle isole; la simulazione, a passi di 8 m, li vede arrotondati.
+  Posti di piazzole, postazioni, trincee e sentieri `[DA VERIFICARE]`: sono verosimili, non presi da una pianta del 1942.
+- Casuarine: il modello è una latifoglia; la forma a pennacchio e gli aghi li fa `pianta.gdshader`. Servirebbe da Meshy (o da
+  una scansione CC0) una Casuarina equisetifolia vera: 12-18 m, punta, rami sottili ricadenti, aghi su cartoncini stretti,
+  tronco grigio chiaro, con una versione da 300 triangoli.
 
 ## Coordinate e geografia
 Origine 28,2075 N 177,35 O (canale fra le isole), x est, z sud, metri.
@@ -36,4 +51,7 @@ l'isola è stata allargata dove serve); profondità di laguna, corona e scarpata
 ## Prove
 `strumenti/prova.sh mondo` (`prove/mondo/prova_isole.gd`): contratto, piste, quote di terra e mare, niente punte o gradini, piante
 solo sulla terra (mai piste o strade), erba sotto 0,9 m, casuarine solo su Sand fra 11 e 19 m, origine mobile, triangoli, fondale.
-Inquadrature: `midway-arrivo`, `eastern-campo`, `eastern-radente`, `eastern-suolo`, `sand-idrovolanti`, `sand-basso`, `barriera-nord`.
+La prova controlla anche: macchie di tante misure (cespugli, 20-90 m, oltre 150 m), cespugli veri dentro la macchia dipinta,
+piazzole, terrapieni e trincee alle quote giuste, dati sotto 16 MB, al massimo 8 letture di texture.
+Inquadrature: `midway-arrivo`, `eastern-campo`, `eastern-radente`, `eastern-suolo`, `eastern-piazzole`, `sand-idrovolanti`,
+`sand-basso`, `sand-alto`, `sand-casuarine`, `midway-spiaggia`, `barriera-nord`.

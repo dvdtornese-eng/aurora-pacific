@@ -51,6 +51,26 @@ func prova_l_ora_della_tavola_da_l_altezza_vera() -> void:
 	nota("Midway, 6:16 dell'orologio = %.2f della tavola" % SoleVero.ora_di_tavola(1942, 6, 4, 6.27, -12.0, 28.21, -177.37))
 
 
+func prova_il_sole_di_mondo_sta_dove_stava_davvero() -> void:
+	for c: Array in SOLI:
+		var ora: float = SoleVero.ora_di_tavola(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		var vero: Vector2 = SoleVero.posizione(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		Mondo.imposta(ora, 0.0, 0.0, vero.y)
+		if Mondo.buio() > 0.0:
+			continue
+		var scarto: float = rad_to_deg(Cielo.sole_vero().angle_to(SoleVero.direzione(minf(vero.x, 85.4), vero.y)))
+		verifica(scarto < 0.6, "%s: il sole disegnato sta a %.2f gradi da quello vero" % [c[0], scarto])
+		verifica(Cielo.sole_vero().distance_to(Mondo.direzione_sole()) < 0.02 or ora < 6.0 or ora > 18.0, "%s: luce e cielo d'accordo" % c[0])
+	# sotto l'orizzonte il chiarore resta dalla parte del sole, senza salti quando sorge
+	Mondo.imposta(5.99, 0.0, 0.0, 118.0)
+	var prima: Vector3 = Cielo.sole_vero()
+	Mondo.imposta(6.01, 0.0, 0.0, 118.0)
+	verifica(prima.distance_to(Cielo.sole_vero()) < 0.02, "il sole sorge senza saltare di lato")
+	Mondo.imposta(11.0, 0.0)
+	verifica(is_nan(Mondo.azimut), "senza data e luogo torna la tavola")
+	_ripristina()
+
+
 func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	# con SOFT_LOW o più il renderer Mobile metteva tutto in ombra (modelli quasi neri)
 	verifica(Cielo.filtro_ombre(false) <= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "nel Mobile il filtro delle ombre fa una lettura sola")
@@ -157,3 +177,39 @@ func prova_le_tende_di_pioggia_si_vedono_in_ogni_direzione() -> void:
 					viste += 1
 			peggio = mini(peggio, viste)
 	verifica(peggio >= 1, "da ogni punto, in ogni direzione, col temporale c'è almeno una tenda in vista (%d)" % peggio)
+
+
+func _luma(c: Vector3) -> float:
+	return c.dot(Vector3(0.2126, 0.7152, 0.0722))
+
+
+## il difetto: sopra il mare, dalla parte opposta al sole, una fascia grigio-beige più scura del cielo sopra
+func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
+	var dati := DatiCielo.new()
+	var peggio: float = 0.0
+	for gradi_sole: float in [8.5, 15.0, 22.0, 45.0, 70.0]:
+		var sole: float = sin(deg_to_rad(gradi_sole))
+		for azimut: float in [90.0, 120.0, 150.0, 180.0]:
+			var sopra: float = 0.0
+			for alto: float in [30.0, 20.0, 15.0, 11.0, 8.0, 6.0, 4.0, 3.0, 2.0, 1.0, 0.5, 0.15]:
+				var l: float = _luma(dati.colore_cielo(sole, cos(deg_to_rad(azimut)), sin(deg_to_rad(alto))))
+				peggio = maxf(peggio, sopra - l)
+				sopra = maxf(sopra, l)
+	verifica(peggio < 0.004, "scendendo verso l'orizzonte il cielo non si scurisce (al più %.4f in meno)" % peggio)
+	var sole15: float = sin(deg_to_rad(15.0))
+	var basso: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(1.0)))
+	var alto: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(10.0)))
+	verifica(basso.x > basso.y * 1.1 and basso.x > basso.z * 1.05 and basso.x < basso.z * 1.5,
+			"al mattino, alle spalle del sole, l'orizzonte è rosa-pesca tenue %s" % basso)
+	verifica(alto.z > alto.x * 2.5, "e sopra il cielo resta azzurro %s" % alto)
+	var mezzodi: Vector3 = dati.colore_cielo(sin(deg_to_rad(70.0)), -1.0, sin(deg_to_rad(1.0)))
+	verifica(mezzodi.z > mezzodi.x * 1.5, "a mezzogiorno nessun rosa %s" % mezzodi)
+
+
+func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	verifica(testo.contains("max(dir.y, 0.015 * (1.0 - a))"), "dove l'aria copre tutto si guarda il cielo sull'orizzonte")
+	verifica(testo.contains("return aria_coperta(punto, camera, 0.0);"), "aria_verso è la stessa aria, senza minimo")
+	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	verifica(mare.count("aria_coperta(") == 2 and not mare.contains("aria.a = max("),
+			"il mare forza la copertura dentro l'aria, così cambia anche il colore e non solo quanto copre")

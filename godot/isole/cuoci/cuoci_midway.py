@@ -3,7 +3,8 @@ il mare e posti delle piante. Legge solo midway_contorni.json: non serve rete. S
 Uso:  /opt/venv-mondo/bin/python isole/cuoci/cuoci_midway.py     (meno di un minuto)
 Scrive:  dati/mappe/midway.json + midway.bin   (le quote che leggono anche la simulazione e il disegno)
          isole/dati/midway/*.bin               (dettaglio delle isole, fondale del mare, piante; compressi con gzip)
-Coordinate: x est, z sud (nord = -z), metri, mare a 0; origine 28,2075 N 177,35 O."""
+Coordinate: x est, z sud (nord = -z), metri, mare a 0; origine 28,2075 N 177,35 O.
+Nel json ci sono anche «piazzole» (centro x quota z, verso d'uscita, se ha il terrapieno), «postazioni» e «trincee»."""
 import gzip
 import json
 import pathlib
@@ -77,7 +78,16 @@ STRADE = [  # corallo battuto, larghe 7 m
 ]
 # piazzole di dispersione degli aerei a Eastern: (indice della pista, distanza lungo la pista dal centro, lato, scostamento)
 PIAZZOLE = [(0, -470, -1, 95), (0, -320, -1, 100), (0, 180, -1, 95), (0, 330, -1, 100), (0, 470, -1, 92),
-            (1, -260, 1, 92), (1, -110, 1, 98), (1, 190, 1, 92), (2, -170, 1, 92), (2, 40, 1, 98), (2, 210, 1, 92)]
+            (1, -260, 1, 92), (1, -110, 1, 98), (1, 190, 1, 92), (2, -170, 1, 92), (2, 40, 1, 98), (2, 210, 1, 92),
+            (0, -620, -1, 150), (0, -130, -1, 165), (0, 90, -1, 100), (0, 610, -1, 130), (1, -420, 1, 105), (1, 40, 1, 160),
+            (1, 340, 1, 110), (2, -330, 1, 105), (2, -60, 1, 165), (2, 340, 1, 100), (1, -40, -1, 110), (0, -300, -1, 215)]
+# --- il campo «usato»: lavori di terra (quote vere, scritti anche nel json perché ci si posino aerei e cannoni) ----------
+PIAZZOLA_R = 17.0
+# terrapieno a U attorno a una piazzola: raggio della cresta, mezza base, altezza (m)
+TERRAPIENO_R, TERRAPIENO_MEZZO, TERRAPIENO_ALTO = 25.0, 7.0, 2.2
+# postazione di sacchi (cannoni e mitragliere): raggio dell'anello, mezza base, altezza
+POSTAZIONE_R, POSTAZIONE_MEZZO, POSTAZIONE_ALTA = 5.5, 3.0, 1.0
+TRINCEA_FONDA = 0.9
 
 
 def griglia(x0, z0, passo, nx, nz):
@@ -162,11 +172,157 @@ def idroscalo(coste):
             "cima": HANGAR + VERSO_MARE * (riva - 40.0), "fondo": HANGAR + VERSO_MARE * (riva + 40.0)}
 
 
+# ---------------------------------------------------------------- il campo com'era occupato
+def _spezza_cammino(caso, a, b, passo, storto):
+    """Un sentiero da a a b: punti ogni `passo` metri, spostati di lato a caso (cammino che ondeggia)."""
+    a, b = np.array(a, float), np.array(b, float)
+    n = max(int(np.hypot(*(b - a)) / passo), 1)
+    lato = np.array([-(b - a)[1], (b - a)[0]]) / max(np.hypot(*(b - a)), 1.0)
+    punti, scosta = [], 0.0
+    for k in range(n + 1):
+        t = k / n
+        scosta = scosta * 0.6 + float(caso.normal(0.0, storto))
+        punti.append(a + (b - a) * t + lato * scosta * np.sin(np.pi * t) ** 0.5)
+    return [[round(float(u), 1), round(float(v), 1)] for u, v in punti]
+
+
+def ondeggia(strade, seme=81):
+    """Le strade di corallo seguono il terreno: a ogni venti metri si scostano un poco dal tracciato dritto."""
+    caso = np.random.default_rng(seme)
+    nuove = []
+    for p in strade:
+        punti = []
+        for a, b in zip(p[:-1], p[1:]):
+            punti += _spezza_cammino(caso, a, b, 22.0, 3.0)[:-1]
+        nuove.append(punti + [[float(p[-1][0]), float(p[-1][1])]])
+    return nuove
+
+
+def disponi(coste):
+    """Piazzole di dispersione, terrapieni, postazioni, trincee, sentieri e tracce di ruote. Tutto con seme fisso."""
+    caso = np.random.default_rng(604)
+    uno = lambda f, p: float(f(np.array([p[0]], float), np.array([p[1]], float))[0])
+    a_terra = lambda p: uno(coste, p)
+    lontano_pista = lambda p: -uno(lambda x, z: su_pista(x, z, 0.0), p)
+    piazzole = []
+    for k, (i, lungo, lato, scosto) in enumerate(PIAZZOLE):
+        pista = PISTE[i]
+        c, d = np.array(pista["centro"]), np.array(pista["direzione"])
+        nrm = np.array([-d[1], d[0]]) * lato
+        piede = c + d * lungo
+        p = piede + nrm * scosto
+        if a_terra(p) < PIAZZOLA_R + 22 or lontano_pista(p) < PIAZZOLA_R + 14:
+            continue
+        if any(np.hypot(*(p - q["p"])) < 62.0 for q in piazzole):
+            continue
+        u = (piede - p) / np.linalg.norm(piede - p)
+        chiude = (k % 3 != 2) and a_terra(p) > TERRAPIENO_R + 16 and lontano_pista(p) > TERRAPIENO_R + 12
+        piazzole.append({"p": p, "piede": piede + nrm * 40.0, "uscita": u, "terrapieno": bool(chiude)})
+
+    def libero(p, margine):
+        return (lontano_pista(p) > margine and all(np.hypot(*(np.array(p) - q["p"])) > margine + 22 for q in piazzole)
+                and all(np.hypot(p[0] - px, p[1] - pz) > r + margine for px, pz, r in PUNTI.values()))
+
+    # lungo le rive: postazioni di sacchi e pezzi di trincea a zig-zag, a una trentina di metri dall'acqua
+    postazioni, trincee = [], []
+    for x0, z0, x1, z1, n_post, n_trin in ((-3700, -1000, -1350, 1150, 16, 9), (870, -1150, 2750, 360, 12, 7)):
+        giri = 0
+        while (n_post or n_trin) and giri < 40000:
+            giri += 1
+            p = np.array([caso.uniform(x0, x1), caso.uniform(z0, z1)])
+            vuole = 30.0 if n_trin else 24.0
+            if abs(a_terra(p) - vuole) > 4.0 or not libero(p, 28.0):
+                continue
+            if any(np.hypot(*(p - np.array(q))) < 130.0 for q in postazioni):
+                continue
+            if any(np.hypot(*(p - np.array(t[len(t) // 2]))) < 110.0 for t in trincee):
+                continue
+            if n_trin:
+                g = np.array([a_terra(p + (8, 0)) - a_terra(p - (8, 0)), a_terra(p + (0, 8)) - a_terra(p - (0, 8))])
+                g /= max(np.linalg.norm(g), 1e-6)
+                lungo = np.array([-g[1], g[0]])
+                punti = [p + lungo * (k - 3) * 11.0 + g * (3.5 if k % 2 else -3.5) for k in range(7)]
+                if all(a_terra(q) > 17.0 and libero(q, 12.0) for q in punti):
+                    trincee.append([[round(float(u), 1), round(float(v), 1)] for u, v in punti])
+                    n_trin -= 1
+            else:
+                postazioni.append([round(float(p[0]), 1), round(float(p[1]), 1)])
+                n_post -= 1
+    # sentieri a piedi (nella macchia) e tracce di ruote (fra piazzole, edifici e piste)
+    sentieri, tracce = [], []
+    for x0, z0, x1, z1, quanti in ((-3550, -900, -1500, 1000, 26), (1000, -1050, 2550, 250, 8)):
+        capi = [(px, pz) for px, pz, _ in PUNTI.values() if x0 - 150 < px < x1 + 150] + \
+            [tuple(q) for q in postazioni if x0 - 100 < q[0] < x1 + 100]
+        fatti = 0
+        while fatti < quanti:
+            a = capi[int(caso.integers(len(capi)))]
+            b = (a[0] + caso.uniform(-230, 230), a[1] + caso.uniform(-230, 230))
+            if a_terra(b) < 12.0 or lontano_pista(b) < 4.0:
+                continue
+            sentieri.append(_spezza_cammino(caso, a, b, 28.0, 6.0))
+            fatti += 1
+    for q in piazzole:
+        # due o tre passaggi dalla pista alla piazzola, mai uguali
+        for _ in range(int(caso.integers(2, 4))):
+            a = q["piede"] + np.array([-q["uscita"][1], q["uscita"][0]]) * caso.uniform(-45, 45)
+            tracce.append(_spezza_cammino(caso, a, q["p"] + caso.uniform(-6, 6, 2), 16.0, 2.5))
+    for a, b in zip(piazzole[:-1], piazzole[1:]):
+        if np.hypot(*(a["p"] - b["p"])) < 330.0:
+            tracce.append(_spezza_cammino(caso, a["piede"], b["piede"], 30.0, 5.0))
+    for px, pz, r in PUNTI.values():
+        for _ in range(2):
+            a = caso.uniform(0, 2 * np.pi)
+            b = (px + np.cos(a) * (r + 60), pz + np.sin(a) * (r + 60))
+            if a_terra(b) > 12.0:
+                tracce.append(_spezza_cammino(caso, (px, pz), b, 18.0, 4.0))
+    return {"strade": ondeggia(STRADE), "piazzole": piazzole, "postazioni": postazioni, "trincee": trincee,
+            "sentieri": sentieri, "tracce": tracce}
+
+
+def vicino_a(x, z, centro, raggio):
+    """Maschera dei punti entro `raggio` (per non calcolare su tutta la griglia)."""
+    return (np.abs(x - centro[0]) < raggio) & (np.abs(z - centro[1]) < raggio)
+
+
+def distanza_cammini(x, z, cammini, raggio):
+    """Distanza dalla più vicina spezzata (a pezzi: ogni tratto guarda solo i punti attorno)."""
+    d = np.full(x.shape, 1e9)
+    for p in cammini:
+        for a, b in zip(p[:-1], p[1:]):
+            sel = ((x > min(a[0], b[0]) - raggio) & (x < max(a[0], b[0]) + raggio) &
+                   (z > min(a[1], b[1]) - raggio) & (z < max(a[1], b[1]) + raggio))
+            if sel.any():
+                d[sel] = np.minimum(d[sel], segmento(x[sel], z[sel], a, b))
+    return d
+
+
+def lavori(campo, x, z):
+    """Quanto i lavori di terra alzano (terrapieni, sacchi) o abbassano (trincee) il suolo, e la loro impronta (0..1)."""
+    su = np.zeros(x.shape)
+    impronta = np.zeros(x.shape)
+    for c, r, mezzo, alto, uscita, aperto in anelli_di_terra(campo):
+        sel = vicino_a(x, z, c, r + mezzo + 4)
+        if not sel.any():
+            continue
+        dx, dz = x[sel] - c[0], z[sel] - c[1]
+        q = np.hypot(dx, dz)
+        verso = (dx * uscita[0] + dz * uscita[1]) / np.maximum(q, 0.1)
+        forma = liscio(mezzo, 0.0, np.abs(q - r)) * liscio(aperto + 0.22, aperto - 0.12, verso)
+        su[sel] = np.maximum(su[sel], alto * forma)
+        impronta[sel] = np.maximum(impronta[sel], liscio(mezzo + 3.0, mezzo - 2.0, np.abs(q - r)) * liscio(aperto + 0.22, aperto - 0.12, verso))
+    if campo["trincee"]:
+        t = distanza_cammini(x, z, campo["trincee"], 16.0)
+        su = su - TRINCEA_FONDA * liscio(2.8, 0.6, t) + 0.35 * np.exp(-((t - 4.0) / 1.3) ** 2)
+        impronta = np.maximum(impronta, liscio(6.0, 3.0, t))
+    return su, impronta
+
+
 # ---------------------------------------------------------------- il terreno
 class Terreno:
     def __init__(self):
         self.coste = Coste()
         self.idro = idroscalo(self.coste)
+        self.campo = disponi(self.coste)
         self.n = {k: Campo(s, m) for k, s, m in (("dune", 21, 180), ("terra", 22, 620), ("fine", 23, 150), ("anello", 24, 2600),
                                                   ("lag", 25, 7000), ("lag2", 26, 2400), ("orlo", 27, 420), ("sasso", 28, 120),
                                                   ("macchia", 29, 1500), ("chiazza", 30, 700), ("vena", 31, 2100))}
@@ -206,6 +362,13 @@ class Terreno:
         s = rettangolo(x, z, i["piazzale"], LUNGO_RIVA, *i["mezzo"])
         w = liscio(-28.0, 0.0, s) * liscio(-2.0, 18.0, d)
         h = h * (1 - w) + 2.0 * w
+        # ---- piazzole spianate, poi i lavori di terra ----
+        for q in self.campo["piazzole"]:
+            sel = vicino_a(x, z, q["p"], 60.0)
+            if sel.any():
+                w = liscio(42.0, 24.0, np.hypot(x[sel] - q["p"][0], z[sel] - q["p"][1])) * liscio(4.0, 30.0, d[sel])
+                h[sel] = h[sel] * (1 - w) + 2.9 * w
+        h = h + lavori(self.campo, x, z)[0] * liscio(6.0, 14.0, d)
         # ---- il mare: basso fondale attorno alle isole, laguna, corona, scarpata ----
         fuori = np.maximum(-d, 0.0)
         vicino = -np.interp(fuori, [0, 8, 25, 70, 180, 420], [0.0, 0.55, 1.0, 1.5, 2.1, 3.4])
@@ -295,22 +458,37 @@ def in_interi(h):
 
 
 # ---------------------------------------------------------------- maschere e piante
+def anelli_di_terra(campo):
+    """Terrapieni e postazioni: (centro, raggio, mezza base, altezza, verso dell'apertura, coseno da cui si apre)."""
+    anelli = [(q["p"], TERRAPIENO_R, TERRAPIENO_MEZZO, TERRAPIENO_ALTO, q["uscita"], 0.50)
+              for q in campo["piazzole"] if q["terrapieno"]]
+    for k, p in enumerate(campo["postazioni"]):
+        a = k * 2.39996
+        anelli.append((p, POSTAZIONE_R, POSTAZIONE_MEZZO, POSTAZIONE_ALTA, (np.cos(a), np.sin(a)), 0.70))
+    return anelli
+
+
 def strade_e_spiazzi(t, x, z):
     """Distanza con segno (positiva dentro) da strade di corallo, spiazzi, piazzole e piazzale."""
     s = np.full(x.shape, -1e9)
     mosso = 1.2 * t.n["sasso"](x * 4, z * 4)
-    for p in STRADE:
-        s = np.maximum(s, 3.6 - spezzata(x, z, p) + mosso * 0.6)
+    s = np.maximum(s, 3.6 - distanza_cammini(x, z, t.campo["strade"], 16.0) + mosso * 0.6)
     for px, pz, r in PUNTI.values():
         s = np.maximum(s, r * 0.72 - np.hypot(x - px, z - pz) + 7.0 * t.n["sasso"](x, z))
-    for i, lungo, lato, scosto in PIAZZOLE:
-        pista = PISTE[i]
-        c, d = np.array(pista["centro"]), np.array(pista["direzione"])
-        nrm = np.array([-d[1], d[0]]) * lato
-        piede = c + d * lungo
-        piazzola = piede + nrm * scosto
-        s = np.maximum(s, 17.0 - np.hypot(x - piazzola[0], z - piazzola[1]) + mosso * 2)
-        s = np.maximum(s, 5.5 - segmento(x, z, piede + nrm * 40.0, piazzola) + mosso)
+    for q in t.campo["piazzole"]:
+        sel = vicino_a(x, z, q["p"], 140.0)
+        px, pz = q["p"]
+        s[sel] = np.maximum(s[sel], PIAZZOLA_R - np.hypot(x[sel] - px, z[sel] - pz) + mosso[sel] * 2)
+        s[sel] = np.maximum(s[sel], 5.0 - segmento(x[sel], z[sel], q["piede"], q["p"]) + mosso[sel])
+    # la cresta di corallo fresco dei terrapieni e dei sacchi: chiara, si legge anche dall'alto
+    for c, r, mezzo, _alto, uscita, aperto in anelli_di_terra(t.campo):
+        sel = vicino_a(x, z, c, r + mezzo)
+        dx, dz = x[sel] - c[0], z[sel] - c[1]
+        q = np.hypot(dx, dz)
+        chiuso = (dx * uscita[0] + dz * uscita[1]) / np.maximum(q, 0.1) < aperto
+        s[sel] = np.maximum(s[sel], np.where(chiuso, 0.3 * mezzo - np.abs(q - r) + mosso[sel] * 0.6, -1e9))
+    s = np.maximum(s, 1.7 - distanza_cammini(x, z, t.campo["tracce"], 12.0) + mosso * 0.5)
+    s = np.maximum(s, 1.4 - distanza_cammini(x, z, t.campo["sentieri"], 12.0) + mosso * 0.4)
     s = np.maximum(s, rettangolo(x, z, t.idro["piazzale"], LUNGO_RIVA, *t.idro["mezzo"]))
     s = np.maximum(s, 15.0 - segmento(x, z, t.idro["piazzale"], t.idro["fondo"]))
     return s
@@ -326,39 +504,130 @@ def boschetti():
     return fissi + altri
 
 
-def vegetazione(t, x, z, d, s):
-    """Densità della macchia di scaevola (0..1) e quanto è erba secca (0..1)."""
-    a, b, c = Campo(41, 900), Campo(42, 260), Campo(43, 80)
-    v = a(x, z) * 0.8 + b(x, z) * 0.75 + c(x, z) * 0.35
-    est = x > 700
-    # Sand è più fitta di Eastern, che è un campo d'aviazione; una fascia di scaevola sta dietro la spiaggia
-    soglia = np.where(est, 0.55, 0.05)
-    fascia = np.exp(-((d - 30.0) / 13.0) ** 2) * liscio(-0.9, 0.4, b(x * 1.4, z * 1.4) + c(x, z) * 0.4)
-    veg = np.maximum(liscio(soglia - 0.2, soglia + 0.55, v), fascia * 0.95)
-    erba = liscio(-0.7, 0.8, a(x + 3000, z) + b(x, z + 900) * 0.6 + np.where(est, 0.55, 0.0))
-    for gx, gz, r in boschetti():
-        k = liscio(r * 1.25, r * 0.5, np.hypot(x - gx, z - gz) + 9.0 * c(x * 1.5, z * 1.5))
-        veg = np.maximum(veg, k * 0.55)
-    netto = liscio(13.0, 26.0, d) * liscio(1.0, -5.0, s) * liscio(0.0, -16.0, su_pista(x, z, 22.0))
-    for px, pz, r in PUNTI.values():
-        netto *= liscio(r, r + 30.0, np.hypot(x - px, z - pz))
-    netto *= liscio(30.0, -5.0, rettangolo(x, z, t.idro["piazzale"], LUNGO_RIVA, *t.idro["mezzo"]))
-    return veg * netto, erba * liscio(14.0, 34.0, d)
+def banda(seme, piccolo, grande):
+    """Un rumore con forme fra `piccolo` e `grande` metri, che si ripete solo ogni 5 km (più largo di ogni isola)."""
+    lato = 5000.0
+    return Campo(seme, lato, n=2048, beta=1.3, minimo=lato / grande, massimo=lato / piccolo)
 
 
-def cuoci_isola(t, nome):
-    x0, z0, nx, nz = RIQUADRI[nome]
-    x, z = griglia(x0, z0, PASSO_ISOLA, nx, nz)
-    h, d, _ = a_fasce(t, x, z)
-    s = strade_e_spiazzi(t, x, z).astype(np.float32)
-    veg, erba = vegetazione(t, x, z, d, s)
+def disco(a, x0, z0, c, r, valore):
+    """Stampa sul campo `a` (passo PASSO_ISOLA) un cespuglio tondo dal bordo morbido."""
+    k = int((r + 2.0) / PASSO_ISOLA) + 1
+    i, j = int((c[0] - x0) / PASSO_ISOLA), int((c[1] - z0) / PASSO_ISOLA)
+    i0, i1, j0, j1 = max(i - k, 0), min(i + k + 1, a.shape[1]), max(j - k, 0), min(j + k + 1, a.shape[0])
+    if i0 >= i1 or j0 >= j1:
+        return
+    u = x0 + (np.arange(i0, i1) + 0.5) * PASSO_ISOLA - c[0]
+    v = z0 + (np.arange(j0, j1) + 0.5) * PASSO_ISOLA - c[1]
+    w = liscio(r + 1.3, r - 1.3, np.hypot(u[None, :], v[:, None])) * valore
+    a[j0:j1, i0:i1] = np.maximum(a[j0:j1, i0:i1], w)
+
+
+class Suolo:
+    """Che cosa c'è sul terreno di un'isola, a 2 m: quote, riva, strade, macchia (con i posti dei cespugli), erba secca,
+    terra consumata. La macchia dipinta e le piante vere nascono da qui, così stanno negli stessi posti."""
+
+    def __init__(self, t, nome):
+        x0, z0, nx, nz = RIQUADRI[nome]
+        self.area = (x0, z0, nx, nz)
+        x, z = griglia(x0, z0, PASSO_ISOLA, nx, nz)
+        self.h, self.d, _ = a_fasce(t, x, z)
+        s = strade_e_spiazzi(t, x, z)
+        self.s = s.astype(np.float32)
+        d = self.d
+        d_pista = -su_pista(x, z, 0.0)                               # metri fuori dalle piste
+        impronta = lavori(t.campo, x, z)[1]
+        caso = np.random.default_rng(4100 + list(RIQUADRI).index(nome))
+
+        # rumori: forme storte (le macchie non sono tonde), da 400 m fino a pochi metri
+        # ogni rumore si ripete su un lato molto più grande delle sue forme: se si ripetesse ogni pochi metri si vedrebbe
+        # la stessa macchia a timbro
+        a, b = banda(41, 300.0, 900.0), banda(42, 90.0, 260.0)
+        c, e = banda(43, 35.0, 95.0), banda(44, 11.0, 32.0)
+        storto_x, storto_z = banda(47, 60.0, 150.0), banda(48, 60.0, 150.0)
+        wx = x + 22.0 * storto_x(x, z) + 7.0 * e(x + 500, z)
+        wz = z + 22.0 * storto_z(x, z) + 7.0 * e(x, z + 500)
+        v = 1.00 * a(wx, wz) + 0.90 * b(wx, wz) + 0.42 * c(wx, wz) + 0.18 * e(wx, wz)
+        est = x > 700
+        # Sand è più coperta di Eastern, che è un campo d'aviazione
+        soglia = np.where(est, 1.10, 0.15)
+        fitta = liscio(soglia - 0.20, soglia + 0.42, v)
+        radure = liscio(0.95, 1.40, banda(45, 40.0, 120.0)(wx, wz) + 0.25 * e(wx + 310, wz))
+        fitta *= 1.0 - radure
+        # la fascia fitta dietro la duna della spiaggia, con dei varchi
+        dd = d + 9.0 * c(x * 1.6, z * 1.6) + 4.0 * e(x, z)
+        fascia = np.exp(-((dd - 33.0) / 12.0) ** 2) * liscio(-0.9, 0.1, banda(46, 70.0, 200.0)(x, z) + 0.3 * e(wx, wz))
+        fitta = np.maximum(fitta, liscio(0.42, 0.72, fascia) * np.where(est, 0.85, 1.0))
+        for gx, gz, r in boschetti():                                # sotto le casuarine: ombra e aghi
+            k = liscio(r * 1.15, r * 0.45, np.hypot(wx - gx, wz - gz))
+            fitta = np.maximum(fitta, k * 0.62)
+
+        # dove non cresce niente, e dove lo sfalcio e il passaggio la diradano
+        duro = (liscio(13.0, 20.0, d) * liscio(-1.0, -4.0, s) * liscio(12.0, 22.0, d_pista) * (1.0 - impronta))
+        rado = liscio(18.0, 85.0, d_pista + 22.0 * c(x, z))
+        for px, pz, r in PUNTI.values():
+            q = np.hypot(x - px, z - pz)
+            duro *= liscio(r, r + 12.0, q)
+            rado *= 0.15 + 0.85 * liscio(r, r + 45.0, q + 18.0 * c(x, z))
+        for p in t.campo["piazzole"]:
+            sel = vicino_a(x, z, p["p"], 80.0)
+            q = np.hypot(x[sel] - p["p"][0], z[sel] - p["p"][1])
+            duro[sel] *= liscio(TERRAPIENO_R + 8.0, TERRAPIENO_R + 14.0, q)
+            rado[sel] *= liscio(TERRAPIENO_R + 8.0, TERRAPIENO_R + 40.0, q)
+        for p in t.campo["postazioni"]:
+            sel = vicino_a(x, z, p, 24.0)
+            duro[sel] *= liscio(9.0, 14.0, np.hypot(x[sel] - p[0], z[sel] - p[1]))
+        duro *= liscio(5.0, 25.0, -rettangolo(x, z, t.idro["piazzale"], LUNGO_RIVA, *t.idro["mezzo"]))
+        coperto = fitta * duro * (0.35 + 0.65 * liscio(0.1, 0.6, rado))
+
+        # i cespugli singoli: fitti al bordo delle macchie, radi lontano. Sono i bordi sfumati
+        prob = (0.66 * liscio(soglia - 0.95, soglia, v) + 0.025 + 0.35 * liscio(0.1, 0.5, fascia)) * (1.0 - 0.7 * radure)
+        prob = (prob * (0.2 + 0.8 * rado)).astype(np.float32)
+        macchia = (coperto * 1.0).astype(np.float32)
+        passo = 6.4
+        i, j = np.meshgrid(np.arange(int(nx * PASSO_ISOLA / passo)), np.arange(int(nz * PASSO_ISOLA / passo)))
+        cx = (x0 + (i + 0.05 + 0.9 * caso.random(i.shape)) * passo).ravel()
+        cz = (z0 + (j + 0.05 + 0.9 * caso.random(i.shape)) * passo).ravel()
+        leggi = lambda m: leggi_griglia(m, x0, z0, PASSO_ISOLA, cx, cz)
+        u = caso.random(len(cx))
+        raggio = 1.5 + 3.3 * caso.random(len(cx)) ** 2.6
+        raggio = np.where(caso.random(len(cx)) > 0.975, raggio + 2.5, raggio)
+        sel = (u < leggi(prob)) & (leggi(duro) > 0.9) & (leggi(d) > 16) & (leggi(macchia) < 0.6) & (leggi(s) < -raggio * 0.6 - 1.0)
+        self.cespugli = np.stack([cx[sel], cz[sel], raggio[sel]], -1)
+        for px, pz, r in self.cespugli:
+            disco(macchia, x0, z0, (px, pz), r, 0.78)
+        self.macchia = macchia * liscio(-0.5, -2.5, s).astype(np.float32)
+        self.fitta = coperto.astype(np.float32)
+
+        # erba secca: chiazze larghe che sfumano nella sabbia
+        erba = liscio(-1.0, 1.3, a(x + 3000, z) * 0.7 + b(x, z + 900) * 0.7 + c(x, z + 300) * 0.35 + np.where(est, 1.1, 0.0))
+        erba *= liscio(14.0, 34.0, d)
+        # terra consumata: attorno alle piazzole, ai lati delle piste, agli edifici, lungo le tracce, sugli scavi
+        usata = 0.85 * liscio(26.0, 6.0, d_pista + 9.0 * c(x * 2, z * 2) + 5.0 * e(x * 2, z * 2))
+        usata = np.maximum(usata, 0.55 * liscio(9.0, 1.5, distanza_cammini(x, z, t.campo["tracce"], 14.0)))
+        for px, pz, r in PUNTI.values():
+            usata = np.maximum(usata, 0.55 * liscio(r + 10.0, r - 22.0, np.hypot(x - px, z - pz) + 16.0 * c(x * 2, z * 2)))
+        for p in t.campo["piazzole"]:
+            sel = vicino_a(x, z, p["p"], 80.0)
+            q = np.hypot(x[sel] - p["p"][0], z[sel] - p["p"][1]) + 8.0 * e(x[sel] * 1.5, z[sel] * 1.5)
+            usata[sel] = np.maximum(usata[sel], liscio(36.0, 14.0, q))
+        usata = np.maximum(usata, impronta)
+        usata *= liscio(10.0, 18.0, d)
+        self.erba = (erba * (1.0 - usata)).astype(np.float32)
+        self.usata = usata.astype(np.float32)
+
+
+def cuoci_isola(suolo, nome):
+    x0, z0, nx, nz = suolo.area
     u8 = lambda v: np.clip(v * 255.0 + 0.5, 0, 255).astype(np.uint8)
-    # distanza dalla costa a passi di mezzo metro. Le strade come copertura con un bordo di 8 m: così anche nelle
-    # mipmap, da lontano, restano (una distanza con segno piena le farebbe sparire)
-    maschere = np.stack([u8(0.5 + d / 128.0), u8(np.round(veg * 32) / 32), u8(0.5 + s / 8.0),
-                         u8(np.round(erba * 32) / 32)], -1)
-    scrivi(DATI / (nome + "_quote.bin"), in_interi(h))
+    # A: sopra metà erba secca, sotto metà terra consumata (dove uno c'è l'altro no). Distanza dalla costa a passi di
+    # mezzo metro. Le strade come copertura con un bordo di 8 m: così anche nelle mipmap, da lontano, restano (una
+    # distanza con segno piena le farebbe sparire)
+    a = 0.5 + 0.5 * np.round(suolo.erba * 16) / 16 - 0.5 * np.round(suolo.usata * 16) / 16
+    maschere = np.stack([u8(0.5 + suolo.d / 128.0), u8(np.round(suolo.macchia * 32) / 32), u8(0.5 + suolo.s / 8.0), u8(a)], -1)
+    scrivi(DATI / (nome + "_quote.bin"), in_interi(suolo.h))
     scrivi(DATI / (nome + "_maschere.bin"), maschere)
+    print("%s: macchia sul %.0f%% della terra" % (nome, 100.0 * float((suolo.macchia > 0.5).sum()) / max(int((suolo.d > 0).sum()), 1)))
     return {"x0": x0, "z0": z0, "passo": PASSO_ISOLA, "lati": [nx, nz]}
 
 
@@ -366,7 +635,7 @@ def leggi_griglia(a, x0, z0, passo, x, z):
     return ndimage.map_coordinates(a, [(z - z0) / passo - 0.5, (x - x0) / passo - 0.5], order=1, mode="nearest")
 
 
-def cuoci_piante(t):
+def cuoci_piante(t, suoli):
     """Posti delle piante, a gruppi per specie e cella: [specie, cella x, cella z, quante] (int32) e poi, per ognuna,
     x, y, z, scala, caso (float32). Mai su piste, strade, spiaggia bagnata o mare (lo controlla la prova)."""
     CELLA = 128.0
@@ -389,14 +658,15 @@ def cuoci_piante(t):
 
     for nome, (x0, z0, nx, nz) in RIQUADRI.items():
         largo, lungo = nx * PASSO_ISOLA, nz * PASSO_ISOLA
-        gx, gz = griglia(x0, z0, PASSO_ISOLA, nx, nz)
-        h, d, _ = a_fasce(t, gx, gz)
-        s = strade_e_spiazzi(t, gx, gz)
-        veg, erba = vegetazione(t, gx, gz, d, s)
+        suolo = suoli[nome]
+        h, d, sd = suolo.h, suolo.d, suolo.s
+        veg, erba = suolo.macchia, suolo.erba
         leggi = lambda a, x, z: leggi_griglia(a, x0, z0, PASSO_ISOLA, x, z)
+        scavi = lambda x, z: lavori(t.campo, x, z)[1]
 
         def libero(x, z, margine):
-            return (leggi(h, x, z) > 0.7) & (leggi(d, x, z) > 9) & (leggi(s, x, z) < -margine) & (su_pista(x, z, margine) < 0)
+            return ((leggi(h, x, z) > 0.7) & (leggi(d, x, z) > 9) & (leggi(sd, x, z) < -margine) & (su_pista(x, z, margine) < 0)
+                    & (scavi(x, z) < 0.15))
 
         # casuarine: alte 12-18 m, a gruppi, solo su Sand
         if nome == "sand":
@@ -421,10 +691,14 @@ def cuoci_piante(t):
             x, z = sparse(-2850, -80, 550, 450, 45.0)
             sel = libero(x, z, 4.0) & (caso.random(len(x)) < 0.16)
             metti(3, x[sel], z[sel], leggi(h, x[sel], z[sel]) - 0.2, 0.7 + 0.3 * caso.random(int(sel.sum())))
-        # scaevola: cespugli di 1-3 m
-        x, z = sparse(x0, z0, largo, lungo, 5.2)
-        v = leggi(veg, x, z)
-        sel = (caso.random(len(x)) < v * v * 0.92) & libero(x, z, 2.5)
+        # scaevola: un cespuglio vero in ogni cespuglio dipinto, più il folto delle macchie
+        c = suolo.cespugli
+        x, z, r = c[:, 0], c[:, 1], c[:, 2]
+        sel = libero(x, z, 2.0)
+        metti(1, x[sel], z[sel], leggi(h, x[sel], z[sel]) - 0.2, np.clip(r[sel] / 2.2, 0.6, 1.7))
+        x, z = sparse(x0, z0, largo, lungo, 5.4)
+        v = leggi(suolo.fitta, x, z)
+        sel = (caso.random(len(x)) < liscio(0.55, 0.95, v) * 0.85) & (leggi(veg, x, z) > 0.6) & libero(x, z, 2.5)
         metti(1, x[sel], z[sel], leggi(h, x[sel], z[sel]) - 0.2, 0.65 + 0.85 * caso.random(int(sel.sum())) ** 1.6)
         # ciuffi d'erba secca: al massimo 0,8 m, solo dove la maschera dice erba
         x, z = sparse(x0, z0, largo, lungo, 4.6)
@@ -433,7 +707,7 @@ def cuoci_piante(t):
         # qualche blocco di corallo morto sulle rive del nord
         x, z = sparse(x0, z0, largo, lungo, 9.0)
         dd = leggi(d, x, z)
-        sel = (dd > -5) & (dd < 3) & (caso.random(len(x)) < 0.05) & (leggi(s, x, z) < -4)
+        sel = (dd > -5) & (dd < 3) & (caso.random(len(x)) < 0.05) & (leggi(sd, x, z) < -4)
         metti(4, x[sel], z[sel], leggi(h, x[sel], z[sel]) - 0.25, 0.12 + 0.3 * caso.random(int(sel.sum())) ** 2)
     # i blocchi sulla cresta della barriera, dove affiora
     a = caso.random(14000) * 2 * np.pi
@@ -492,8 +766,9 @@ def main():
                      a_passi(cor, 64), np.zeros_like(cor)], -1)
     scrivi(DATI / "fondale.bin", rgba.astype("<f2"))
 
-    isole = {nome: cuoci_isola(t, nome) for nome in RIQUADRI}
-    piante = cuoci_piante(t)
+    suoli = {nome: Suolo(t, nome) for nome in RIQUADRI}
+    isole = {nome: cuoci_isola(suoli[nome], nome) for nome in RIQUADRI}
+    piante = cuoci_piante(t, suoli)
 
     # ---- il json della mappa ----
     def q(px, pz):
@@ -504,6 +779,9 @@ def main():
     for nome, p in (("piazzale", i["piazzale"]), ("scivolo", i["cima"]), ("scivolo_acqua", i["fondo"]),
                     ("collina", np.array(COLLINA[:2]))):
         punti[nome] = [round(float(p[0]), 1), q(float(p[0]), float(p[1])), round(float(p[1]), 1)]
+    piazzole = [{"centro": [round(float(p["p"][0]), 1), q(*p["p"]), round(float(p["p"][1]), 1)], "raggio": PIAZZOLA_R,
+                 "uscita": [round(float(p["uscita"][0]), 3), round(float(p["uscita"][1]), 3)], "terrapieno": p["terrapieno"]}
+                for p in t.campo["piazzole"]]
     mappa = {
         "id": "midway",
         "nome": "Atollo di Midway, 4 giugno 1942",
@@ -519,7 +797,10 @@ def main():
         "file": "midway.bin",
         "piste": PISTE,
         "punti": punti,
-        "strade": STRADE,
+        "strade": t.campo["strade"],
+        "piazzole": piazzole,
+        "postazioni": [[p[0], q(*p), p[1]] for p in t.campo["postazioni"]],
+        "trincee": t.campo["trincee"],
         "piazzale": {"centro": [round(float(v), 1) for v in i["piazzale"]], "direzione": [float(v) for v in LUNGO_RIVA],
                      "lunghezza": i["mezzo"][0] * 2, "larghezza": i["mezzo"][1] * 2},
         "barriera": {"centro": list(ATOLLO_C), "raggio": RAGGIO},

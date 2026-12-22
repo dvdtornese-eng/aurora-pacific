@@ -58,6 +58,12 @@ Nel cloud ci sono 4 processori divisi con altri: un solo Godot per agente alla v
 ## Giri e grafica
 Telefoni ed emulatori fanno il piano due volte, dritto e di lato: un'azione con `"dal_secondo_giro": true` riporta il gioco al punto di partenza. Il collaudo passa `--profilo=` del formato e il gioco deve usarlo davvero, altrimenti è rosso.
 
+## Azioni e attese di una tappa
+
+`{"chiama": nodo, "metodo", "argomenti"}` · `{"comando": azione, "premi"}` · `{"tocco": [x, y], "su": nome}` · `{"prova": "res://prove/….gd", "metodo", "argomenti"}` per un aiutante
+del progetto (nelle app di prova `prove/` c'è, in quella dei giocatori no) · `"dal_secondo_giro": true` solo dal secondo formato in poi. `attesa` = sessantesimi di secondo;
+`disegna` = quanti di quelli, gli ultimi, si disegnano quando non c'è una scheda grafica (il mondo costa oltre 1 s a fotogramma).
+
 ## Tappe senza foto
 
 `"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.

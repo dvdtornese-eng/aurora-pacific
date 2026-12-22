@@ -16,6 +16,8 @@ var missione: Dictionary = {}        ## i dati della missione, da mettere prima 
 var viste: Dictionary[int, VistaMezzo] = {}
 var pezzi: Dictionary[StringName, Node] = {}
 
+var _scorreva: bool = true           ## se il mondo andava da solo prima della partita
+
 @onready var palcoscenico: Node3D = $Palcoscenico   ## tutto ciò che ha coordinate della simulazione
 @onready var regia: Regia = $Regia
 
@@ -44,6 +46,7 @@ func _exit_tree() -> void:
 	Sessione.passo_fatto.disconnect(_passo_fatto)
 	Sessione.evento.disconnect(_evento)
 	Sessione.partita_chiusa.disconnect(_svuota)
+	Mondo.scorre = Mondo.scorre or _scorreva
 
 
 func _origine_spostata(_salto: Vector3) -> void:
@@ -86,6 +89,9 @@ func _chiama(n: Node, metodo: StringName, valore: Variant) -> void:
 
 func _partita_iniziata(p: Partita) -> void:
 	_svuota()
+	_scorreva = Mondo.scorre
+	Mondo.scorre = false
+	_orologio(p, 0.0)
 	if p.giocatore != null:
 		Mondo.metti_origine(p.giocatore.pos)
 	_allinea()
@@ -93,7 +99,13 @@ func _partita_iniziata(p: Partita) -> void:
 		regia.inquadra(viste[p.giocatore.id])
 
 
+## l'ora del mondo è quella della partita: i mezzi si disegnano fra il penultimo e l'ultimo passo, e così anche il resto
+func _orologio(p: Partita, fra_i_passi: float) -> void:
+	Mondo.segna(maxf(p.passo_n - 1.0 + fra_i_passi, 0.0) * Partita.DT)
+
+
 func _svuota() -> void:
+	Mondo.scorre = Mondo.scorre or _scorreva
 	regia.soggetto = null
 	for v: VistaMezzo in viste.values():
 		v.queue_free()
@@ -145,6 +157,7 @@ func _process(delta: float) -> void:
 		if p.giocatore != null:
 			Mondo.segui(p.giocatore.pos)
 		var f: float = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+		_orologio(p, f)
 		for v: VistaMezzo in viste.values():
 			v.disegna(f, delta)
 		regia.aggiorna(delta)

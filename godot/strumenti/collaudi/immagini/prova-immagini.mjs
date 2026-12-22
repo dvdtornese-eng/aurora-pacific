@@ -179,6 +179,10 @@ prova('--approva copia solo le foto sane e dice quali', () => {
   const dopo = confronta({ ...g, approva: false });
   assert.deepEqual([dopo.conteggi.uguale, dopo.conteggi.rotta], [2, 1]);
 });
+prova('--approva con --tappe lascia stare le altre', () => {
+  const r = confronta({ ...giro({ volo: BUONA, mare: BUONA }, {}, { approva: true }), tappe: 'mare' });
+  assert.deepEqual(r.approvate, ['banco/linux/iphone-lato/mare.png (aggiunta)']);
+});
 prova('eccezione alle soglie: vale solo con il suo «perché»', () => {
   const g = giro({ volo: cambia(BUONA, (v) => v * 1.15) }, { volo: BUONA });
   const dati = JSON.parse(readFileSync(join(QUI, 'soglie.json'), 'utf8'));
