@@ -216,6 +216,11 @@
     { "tipo": "dopo", "innesco": "nuova", "secondi": 40 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m4.radio.li_vediamo", "da": "riserva" } ] },
+  { "id": "fa_presto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "li_vediamo", "secondi": 32 },
+    { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "arrivato", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.fa_presto", "da": "riserva" } ] },
   { "id": "spara_uno_solo", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "nuova", "secondi": 80 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "torna_lui", "secondi": 0 } } ] }, "allora": [
@@ -277,6 +282,11 @@
     { "tipo": "dopo", "innesco": "gira", "secondi": 9 },
     { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m4.radio.spara_ancora", "da": "riserva" } ] },
+  { "id": "un_motore", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "spara_ancora", "secondi": 20 },
+    { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "ci_viene_addosso", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-m4.radio.un_motore" } ] },
   { "id": "punta_la_nave", "se": { "tipo": "tutte", "di": [
     { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 },
     { "tipo": "una", "di": [
@@ -287,7 +297,7 @@
    { "tipo": "compito", "gruppo": "capofila", "compito": { "tipo": "segui", "capo": "lexington", "scarto": [0, 0, 10] } } ] },
   { "id": "ci_viene_addosso", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "punta_la_nave", "secondi": 0 },
-    { "tipo": "distanza", "a": "capofila", "b": "lexington", "sotto_m": 1900 } ] }, "allora": [
+    { "tipo": "distanza", "a": "capofila", "b": "lexington", "sotto_m": 2500 } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-m4.radio.ci_viene_addosso", "urgente": true } ] },
   { "id": "ultimo_giu", "se": { "tipo": "tutte", "di": [
     { "tipo": "vivi", "gruppo": "capofila", "al_massimo": 0 },

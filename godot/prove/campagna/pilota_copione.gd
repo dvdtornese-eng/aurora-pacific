@@ -12,6 +12,7 @@ var quota: float = 0.0               ## la quota che si tiene se il passo non ne
 var _fatto: int = 0                  ## sganci o passate già fatte in questo passo
 var _pronto: int = 0                 ## passo da cui si può premere di nuovo lo sgancio
 var _via: bool = false               ## sta uscendo dalla passata
+var _da_che_parte: float = 1.0       ## da che lato si esce
 
 
 func _init(piano: Array, ogni: float, b: Battaglia) -> void:
@@ -89,7 +90,7 @@ func _punta(b: Battaglia, meta: Vector3, x: Dictionary, basso: float = 60.0) -> 
 	comandi.rollio = clampf(di_lato * 3.2, -1.0, 1.0)
 	comandi.beccheggio = clampf(l.y * 3.2, -1.0, 1.0) if absf(di_lato) < 2.2 else 0.4
 	if x.has("velocita"):
-		comandi.emergenza = io.vel.length() < float(x["velocita"]) - 6.0
+		comandi.emergenza = io.vel.length() < float(x["velocita"]) - 1.0
 		comandi.freno = io.vel.length() > float(x["velocita"]) + 14.0
 	return Vector2(di_lato, l.y)
 
@@ -107,7 +108,29 @@ func _caccia(b: Battaglia, x: Dictionary) -> void:
 		return
 	if preda == null or not preda.vivo or preda not in fra or b.passo_n % 90 == 0:
 		preda = _vicino(b, fra)
+	if _di_fianco(b):
+		return
 	_insegue(b)
+
+
+## a un bombardiere con più mitraglieri non si resta in coda: una raffica, poi via di lato e in alto, e si torna
+func _di_fianco(b: Battaglia) -> bool:
+	if (preda.danni as Danni).armamento.torrette.size() < 2:
+		return false
+	var io: Aereo = b.giocatore
+	var dist: float = (preda.pos - io.pos).length()
+	var lato: Vector3 = preda.vel.cross(Vector3.UP).normalized()
+	if not _via and dist < 170.0:
+		_via = true
+		_da_che_parte = 1.0 if (io.pos - preda.pos).dot(lato) >= 0.0 else -1.0
+	if not _via:
+		return false
+	var meta: Vector3 = preda.pos + preda.vel * 5.0 + lato * _da_che_parte * 520.0 + Vector3(0.0, 180.0, 0.0)
+	_punta(b, meta, {})
+	comandi.emergenza = true
+	if (meta - io.pos).length() < 220.0 or dist > 900.0:
+		_via = false
+	return true
 
 
 ## come PilotaFinto, ma dietro a chi dice il piano
@@ -158,21 +181,21 @@ func _sgancia(b: Battaglia, x: Dictionary) -> void:
 
 func _picchia(b: Battaglia, x: Dictionary) -> void:
 	var io: Aereo = b.giocatore
-	var l: Vector3 = _luogo(b, x["su"])
 	var sotto: float = x["sgancio_m"]
-	var d: float = Compiti.piano(io.pos, l)
-	if not _via and d > (io.pos.y - sotto) / ALTA + io.vel.length() * 1.5:
+	# dove sarà la nave quando la bomba arriva: la discesa a 115 metri al secondo e poi la caduta
+	var cade: float = Ordigno.tempo_di_caduta(minf(io.pos.y, sotto), io.vel.y if _via else -100.0)
+	var l: Vector3 = b.anticipo(StringName(x["su"]), maxf(io.pos.y - sotto, 0.0) / 115.0 + cade)
+	if not is_finite(l.x):
+		_avanti(b)
+		return
+	if not _via and Compiti.piano(io.pos, l) > io.pos.y / ALTA + io.vel.length():
 		_punta(b, Vector3(l.x, x.get("quota", quota), l.z), x)
 		return
 	_via = true
-	var cade: float = Ordigno.tempo_di_caduta(io.pos.y - l.y, io.vel.y)
-	l = b.anticipo(StringName(x["su"]), maxf(io.pos.y - sotto, 0.0) / 100.0 + cade)
 	comandi.freni_picchiata = true
-	# in picchiata non ripida la bomba cade corta: si punta oltre di quanto scende
-	var giu: float = 4.905 * cade * cade if io.pos.y - sotto < 900.0 else 0.0
-	_punta(b, l + Vector3(0.0, giu, 0.0), {}, 0.0)
-	comandi.freno = true
-	if io.pos.y - l.y <= sotto:
+	# vicino allo sgancio si punta oltre di quanto la bomba scende sotto la linea del muso
+	_punta(b, l + Vector3(0.0, 4.905 * cade * cade if io.pos.y - sotto < 900.0 else 0.0, 0.0), {}, 0.0)
+	if io.pos.y - maxf(l.y, 0.0) <= sotto:
 		comandi.sgancio = int(x.get("quante", 1)) > 0
 		_avanti(b)
 

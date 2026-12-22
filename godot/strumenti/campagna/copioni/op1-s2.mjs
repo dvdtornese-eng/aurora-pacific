@@ -54,5 +54,6 @@ export default {
     bravo: ['piu_basso', 'ci_vado_io', 'troppo_alto', 'siluri', 'vedono_te', 'giu_giu', 'sbrigati', 'colpiti'], medio: ['ci_vado_io', 'siluri', 'siluri_b', 'in_tempo'],
     distratto: ['passa_1', 'non_era_un_onda', 'in_tempo'], fermo: ['passa_1', 'passa_b', 'tre_prima'], cacciatore: ['sul_ponte', 'aereo_fermo'],
   },
+  solo_vero: ['adesso_in_alto'],                    // a secco il capofila arriva sul ponte in venti secondi, nel motore vero in un minuto e mezzo
   risposte: { vedetta: ['onda'], mccall: ['passa_2', 'siluri'], cariche: ['non_era_un_onda', 'vedono_te'], torna_indietro: ['preso', 'sul_ponte'] },
 };

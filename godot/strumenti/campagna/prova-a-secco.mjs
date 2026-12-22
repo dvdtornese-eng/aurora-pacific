@@ -244,7 +244,10 @@ export function verifica(m, testi, scheda) {
   for (const c of ['medio', 'bravo']) if (per(c).esito !== 'vittoria') no(`il giocatore ${c} deve vincere, invece: ${per(c).esito}`);
   if (!per('bravo').stelle.every(Boolean)) no('il giocatore bravo deve prendere tre stelle');
   const scattano = new Set(partite.flatMap(p => m.inneschi.map(i => i.id).filter(i => !p.mai.includes(i))));
-  for (const i of m.inneschi) if (!scattano.has(i.id)) no(`l'innesco «${i.id}» non scatta mai`);
+  // `solo_vero`: battute che servono solo nel motore vero, dove gli aerei virano larghi e ci mettono di più (si vedono con gioca_vero)
+  const solo_vero = COPIONI[m.id].solo_vero ?? [];
+  for (const i of m.inneschi) if (!scattano.has(i.id) && !solo_vero.includes(i.id)) no(`l'innesco «${i.id}» non scatta mai`);
+  for (const i of solo_vero) if (scattano.has(i) || !m.inneschi.some(x => x.id === i)) no(`«${i}» in solo_vero scatta anche a secco, o non esiste`);
   const sentite = new Set(partite.flatMap(p => p.radio.filter(r => !r.persa).map(r => r.chiave)));
   for (const k of new Set(partite.flatMap(p => p.radio.map(r => r.chiave)))) if (!sentite.has(k)) no(`la battuta ${k} non si sente mai: arriva sempre tardi`);
   for (const o of m.obiettivi) if (!partite.some(p => p.obiettivi[o.id] === 'riuscito')) no(`l'obiettivo «${o.id}» non riesce a nessuno`);
