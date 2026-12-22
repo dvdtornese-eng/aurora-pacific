@@ -16,6 +16,11 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 - La scia di un aereo colpito è un nastro continuo. Gli sbuffi compaiono solo quando sono così larghi da toccarsi: mai palline in fila.
 - I disegni sono cotti da noi (`fogli/`, licenze in `effetti/RISORSE.json`), con sei direzioni di luce: il fumo prende il sole giusto.
 
+- Ciò che brucia a terra (`terra.gd`) guarda le installazioni, non gli eventi: anche un replay che parte a metà ritrova i suoi incendi.
+  Lontano resta solo la colonna (`colonne/`), sotto i 3,2 km si accende il fuoco vero di quel bersaglio.
+- Fuochi di scena che non sono bersagli: in `ambiente` della missione `"fumi": [{"pos": [x, z], "tipo": "corazzata_in_porto", "brucia":
+  "nero"}]`. Nessuna missione li usa ancora: servono dove la radio dice «vedi il fumo?» e lì non c'è un bersaglio (op1-m1, Ewa).
+
 ## Che cosa c'è
 | Effetto | Evento | Stato |
 |---|---|---|
@@ -26,7 +31,9 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Caduta in acqua e a terra | SCHIANTO_MARE, SCHIANTO_TERRA | foto isolata, prova |
 | Bombe su mare, terra, nave (forza 0 = solo lo spruzzo) | SCOPPIO_BOMBA | foto anche in missione, prova |
 | Contraerea | SCOPPIO_FLAK | foto isolata, prova |
-| Incendio con colonna | INCENDIO di un edificio | foto isolata, prova |
+| Colonne di fumo alte 1-3 km, visibili da 20 | bersaglio caduto o `gia_in_fiamme`; anche «fumi» di scena | foto in missione (op1-s1, op1-m1), prova |
+| Fuoco da vicino: hangar, fila di aerei che salta pezzo per pezzo, nafta sull'acqua | lo stesso | nafta e hangar: foto in missione; fila che salta: foto isolata; prova |
+| Sbarramento sopra il porto | batteria con `spara_a_tutti` | foto in missione (op1-s1), prova |
 | Schiuma e nafta che restano, terra bruciata | dopo scoppi, tuffi, incendi | foto, prova |
 | Pezzi che si staccano, aereo monco, aereo in pezzi | PEZZO_PERSO, ESPLOSIONE | foto, prova, `--moto` |
 | Fori, strappi, bruciature sull'aereo | COLPO_AEREO, INCENDIO | foto, prova |
@@ -41,6 +48,9 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Scoppi vivi insieme | 14 (28 su PC) | +1 chiamata ciascuno |
 | Aerei che fumano insieme | 8 (16 su PC) | +1 chiamata ciascuno, più il nastro comune |
 | Navi che bruciano insieme | 5, con 2 focolai (10 e 3 su PC) | +1 chiamata ciascuna |
+| Colonne di fumo | 12 | **1 chiamata per tutte**, vicine o lontane |
+| Sbarramenti | 4 | 1 chiamata per tutti |
+| Fuochi a terra da vicino | entro 3,2 km, dentro i 14 scoppi | +1 chiamata ciascuno |
 | Scie di siluri e periscopi | 14 (32 su PC) | 1 chiamata per tutte |
 | Pezzi di un aereo | 20.000 triangoli per tipo | da 12.000 (F6F) a 19.400 (B5N), 1 chiamata per tipo |
 | Lampi che illuminano chi guarda | 3 al secondo (fotosensibilità) | controllato dalla prova |
@@ -49,13 +59,17 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Lettura di profondità o schermo | mai | nessuna |
 | Chiamate in tutto, missione op3-m1 senza strumenti | | da 14 a 86, aerei compresi |
 | Chiamate in tutto, op3-m3 con una portaerei che affonda, senza strumenti | | da 30 a 32, circa 250.000 triangoli |
-| Chiamate in tutto, con gli strumenti a schermo | 400 (`G1-ARCHITETTURA.md`) | **da 395 a 443**: circa 350 sono dell'interfaccia |
+| Chiamate in tutto, op1-s1 con gli strumenti | 400 | da 216 a 228 (Mac 291) |
+| Chiamate in tutto, op1-m1 con gli strumenti | 400 | da 314 a 384 |
+| Chiamate in tutto, op3-m3 con gli strumenti (misura del 22/12 notte) | 400 (`G1-ARCHITETTURA.md`) | **da 395 a 443**: circa 350 sono dell'interfaccia |
 
 Conteggi presi con il renderer Mobile a 844×390 su una scheda grafica simulata: valgono come numeri di chiamate, **non come velocità**.
 
 ## Non verificato
 - Fotogrammi al secondo, calore e memoria su iPhone vero; sovradisegno col fumo addosso alla camera.
 - Quanto dopo il siluro affiorano le bolle (3 secondi nel codice) [DA VERIFICARE con fotografie dell'epoca].
+- Pearl Harbor sopra l'isola: la mappa «oahu» non c'è ancora, nelle foto i fuochi stanno sul mare aperto; mancano anche i modelli di
+  hangar, corazzata e aerei parcheggiati.
 - Mancano i modelli del siluro in corsa e del tubo del periscopio: si vede solo l'acqua.
 
 ## Scoperto provando in missione
@@ -69,6 +83,10 @@ modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: q
 - Dentro una missione: `prove/effetti/battaglia.tscn` (`--guarda=tipo` segue un mezzo, `--fragili=2` fa affondare le navi con due bombe).
 
 ## Foto (profilo telefono)
+![Il fumo di Pearl Harbor da venti chilometri, op1-s1](foto/pearl-da-venti-km.jpg)
+![L'Arizona e lo sbarramento, telefono in piedi, op1-s1](foto/pearl-arizona-telefono-in-piedi.jpg)
+![Wheeler in fiamme, op1-m1](foto/pearl-wheeler.jpg)
+![Da Ewa verso il porto, Mac, op1-s1](foto/pearl-ewa-mac.jpg)
 ![Portaerei che affonda, missione op3-m3](foto/missione-portaerei-affonda.jpg)
 ![Due siluri in corsa, missione op3-m2](foto/missione-siluri.jpg)
 ![Lo Zero ferito e bruciato](foto/zero-ferito.jpg)

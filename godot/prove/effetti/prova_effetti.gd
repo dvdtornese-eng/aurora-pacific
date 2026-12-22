@@ -229,12 +229,14 @@ func prova_gli_incendi_si_accendono_e_si_spengono() -> void:
 	var e: Effetti = _effetti()
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))
-	uguale(e.scoppi.vivi(), 1, "lo stesso incendio non si accende due volte")
 	_passa(e, 1.0)
+	uguale(e.scoppi.vivi(), 1, "lo stesso incendio non si accende due volte")
+	uguale(e.terra.colonne.quanti(), 1, "e ha una colonna sola")
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 0.0, &"grande"))
 	verifica(e.scoppi._posti[0].libero_da < INF, "spento: il fumo finisce la sua vita e il posto torna libero")
-	Mondo.tempo += 60.0
-	uguale(e.scoppi.vivi(), 0, "dopo un minuto non c'è più niente")
+	Mondo.tempo += 400.0
+	_passa(e, 0.1)
+	uguale(e.scoppi.vivi() + e.terra.colonne.quanti(), 0, "dopo un po' non c'è più niente")
 
 
 ## tetto deciso il 22/12: tutti i disegni degli effetti sotto 12 MB sul telefono (compressi, un byte per punto, con i livelli)
