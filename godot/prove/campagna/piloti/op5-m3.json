@@ -1,0 +1,8 @@
+{
+ "passi": [
+  {"finche": "due_giu", "fai": "rimbalza", "su": ["oigawa", "taimei", "kembu", "nojima", "teiyo"]},
+  {"dopo": "solo_armi", "finche": "due_giu", "fai": "rimbalza", "su": ["kembu"], "armi": true},
+  {"dopo": "due_giu", "finche": "basta", "fai": "rimbalza", "su": ["shirayuki"]},
+  {"fai": "vai", "dove": "sud", "quota": 60}
+ ]
+}

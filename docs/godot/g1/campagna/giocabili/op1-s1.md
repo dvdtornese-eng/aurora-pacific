@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | cisterna | petroliera | -15500, 21730 | 70 | 10 |
 
-Finché manca il modello giusto: `d3a` usa `b5n`, `patdoheny` usa `fletcher`.
+Finché manca il modello giusto: `d3a` usa `b5n`, `patdoheny` usa `petroliera`.
 
 ## Come va, secondo per secondo
 

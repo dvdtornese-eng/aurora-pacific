@@ -187,6 +187,7 @@ func _suoni_di(n: int) -> Dictionary:
 	var r: Dictionary = RipresaFilm.new(film, n, _opzioni.has("in-piedi")).suoni()
 	r["primo"] = _stacco(film["riprese"][n - 1]["da"])      # chi monta e chi controlla taglia dove si è girato, senza rifare il conto
 	r["fine"] = _stacco(film["riprese"][n - 1]["a"])
+	r["fitta"] = film["riprese"][n - 1].get("fitta", false)  # da girare quattro volte più fitta: un aereo sfiora la cinepresa
 	return r
 
 

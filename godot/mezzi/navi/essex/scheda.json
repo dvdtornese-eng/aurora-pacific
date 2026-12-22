@@ -1,0 +1,277 @@
+{
+ "id": "essex",
+ "categoria": "nave",
+ "nome": "Portaerei Essex (CV-9)",
+ "versione": 1,
+ "misure": [
+  52.88,
+  58.34,
+  265.82
+ ],
+ "scatola": [
+  [
+   -26.461,
+   -8.709,
+   -132.926
+  ],
+  [
+   26.415,
+   49.632,
+   132.896
+  ]
+ ],
+ "scena": "res://mezzi/navi/essex/essex.tscn",
+ "dal": "1942-12-31",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 100434,
+  "lontano": 5798
+ },
+ "texture_px": 4096,
+ "uso": "Portaerei americana dal 1943: Truk, Filippine, Okinawa. Più lunga e più larga della Yorktown, isola compatta a dritta. Si atterra sul ponte.",
+ "materiali": [
+  "vernice",
+  "ponte"
+ ],
+ "lontano_da": 1400,
+ "pescaggio": 8.7,
+ "ponte": {
+  "quota": 16.874,
+  "prua_z": -123.33,
+  "poppa_z": 132.14,
+  "corsia_x": -1.5,
+  "cavi_z": [
+   57,
+   62,
+   67,
+   72,
+   77,
+   82,
+   87,
+   92,
+   97,
+   102,
+   107,
+   112
+  ],
+  "cavi_mezza": 11,
+  "mezza_larghezza": [
+   [
+    132.1,
+    12.93
+   ],
+   [
+    120.0,
+    14.09
+   ],
+   [
+    107.8,
+    14.99
+   ],
+   [
+    95.6,
+    15.4
+   ],
+   [
+    83.5,
+    16.0
+   ],
+   [
+    71.3,
+    16.25
+   ],
+   [
+    59.1,
+    16.38
+   ],
+   [
+    47.0,
+    16.36
+   ],
+   [
+    34.8,
+    16.27
+   ],
+   [
+    22.6,
+    16.37
+   ],
+   [
+    10.5,
+    16.35
+   ],
+   [
+    -1.7,
+    16.18
+   ],
+   [
+    -13.8,
+    16.15
+   ],
+   [
+    -26.0,
+    16.15
+   ],
+   [
+    -38.2,
+    16.3
+   ],
+   [
+    -50.3,
+    16.12
+   ],
+   [
+    -62.5,
+    15.93
+   ],
+   [
+    -74.7,
+    16.11
+   ],
+   [
+    -86.8,
+    16.07
+   ],
+   [
+    -99.0,
+    15.16
+   ],
+   [
+    -111.2,
+    14.12
+   ],
+   [
+    -123.3,
+    12.65
+   ]
+  ],
+  "ascensori": [
+   {
+    "nome": "Ascensore_1",
+    "centro": [
+     2.0,
+     16.874,
+     -78.0
+    ],
+    "misure": [
+     13.5,
+     14.7
+    ],
+    "corsa": 7.950000000000001
+   },
+   {
+    "nome": "Ascensore_2",
+    "centro": [
+     2.0,
+     16.874,
+     46.0
+    ],
+    "misure": [
+     13.5,
+     14.7
+    ],
+    "corsa": 7.950000000000001
+   }
+  ]
+ },
+ "punti": {
+  "occhi": [
+   [
+    13.5,
+    27.374,
+    -33.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    15.5,
+    34.874,
+    -14.0
+   ]
+  ],
+  "albero": [
+   [
+    15.5,
+    46.874,
+    -20.0
+   ]
+  ],
+  "decollo": [
+   [
+    -1.5,
+    16.874,
+    -20.0
+   ]
+  ],
+  "contatto": [
+   [
+    -1.5,
+    16.874,
+    80.0
+   ]
+  ],
+  "bocche": [
+   [
+    -20.5,
+    15.674,
+    -84.0
+   ],
+   [
+    -20.5,
+    15.674,
+    -40.0
+   ],
+   [
+    -20.5,
+    15.674,
+    46.0
+   ],
+   [
+    -20.5,
+    15.674,
+    77.0
+   ],
+   [
+    -20.5,
+    15.674,
+    104.0
+   ],
+   [
+    20.5,
+    15.674,
+    -84.0
+   ],
+   [
+    20.5,
+    15.674,
+    -40.0
+   ],
+   [
+    20.5,
+    15.674,
+    46.0
+   ],
+   [
+    20.5,
+    15.674,
+    77.0
+   ],
+   [
+    20.5,
+    15.674,
+    104.0
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Yorktown, con le misure della Essex. Manca l'ascensore sul bordo a sinistra, che la vera aveva di fronte all'isola.",
+  "Cannoni generici: la vera aveva quattro torri doppie da 127 mm vicino all'isola, quattro pezzi singoli a sinistra e impianti quadrupli da 40 mm.",
+  "Radar e albero fusi con l'isola.",
+  "Posizione di ascensori, cavi e numeri [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://www.globalsecurity.org/military/systems/ship/cv-9-design.htm (872 piedi, ponte 862 x 108 piedi, larga 93 al galleggiamento, pescaggio 28 piedi e 7 pollici, ascensori 48,3 x 44,3 piedi, sedici cavi) e https://en.wikipedia.org/wiki/USS_Essex_(CV-9); altezza del ponte sull'acqua [DA VERIFICARE]",
+  "livrea": "https://www.shipcamouflage.com/measure_21.htm (Navy Blue 5-N su tutto) e https://www.shipcamouflage.com/5_4.htm (ponte tinto n. 21, uguale a 5-O); tinte esatte [DA VERIFICARE]"
+ }
+}
