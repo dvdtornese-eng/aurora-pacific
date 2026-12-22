@@ -50,6 +50,8 @@ func _ready() -> void:
 		return
 	add_child(s)
 	Sessione.inizia(b, dati, int(scelte["seme"]), chi)
+	if dati.has("scuola"):
+		s.add_child(SegniScuola.new(s))
 	for quando: String in _opzioni.get("secondi", "12").split(","):
 		# si corre senza disegnare fino a un attimo prima (come prove/modelli/foto.gd)
 		Sessione.set_block_signals(true)

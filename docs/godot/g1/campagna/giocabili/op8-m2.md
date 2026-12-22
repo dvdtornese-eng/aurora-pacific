@@ -38,7 +38,7 @@
 | nordovest | cacciatorpediniere | -1100, -1500 | 101 | 22 |
 | sudovest | cacciatorpediniere | -1600, 1000 | 101 | 22 |
 
-Finché manca il modello giusto: `b6n` usa `b5n`, `d4y` usa `b5n`, `enterprise` usa `yorktown`.
+Finché manca il modello giusto: `enterprise` usa `yorktown`.
 
 ## Come va, secondo per secondo
 

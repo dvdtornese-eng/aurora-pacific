@@ -11,12 +11,13 @@ signal finito
 ## altezza degli occhi dei modelli sotto la cima del casco: chi l'ha più bassa si alza, così l'inquadratura è una sola
 const ALZATA: Dictionary[StringName, float] = {&"pilota-usa": 0.0, &"pilota-giap": 0.022}
 
-## dietro a chi parla c'è il ponte della sua portaerei
-const PONTE: String = "res://personaggi/palco/ponte-%s.webp"
+## dietro a chi parla c'è il posto da cui si parte: il ponte della sua portaerei o il suo campo di volo. Lo dice la battuta
+const SFONDO: String = "res://personaggi/palco/%s-%s.webp"
 const AVVICINA: float = 0.045     ## m: di quanto la camera si fa avanti durante la battuta
 const IN_QUANTO: float = 26.0     ## s
 
 var personaggio: Personaggio = null
+var _dietro: StringName = &"ponte"
 var _tempo: float = 0.0
 var _avanti: float = 0.0
 var _bordi_di_prima: Viewport.MSAA = Viewport.MSAA_DISABLED
@@ -70,7 +71,8 @@ func presenta(battuta: StringName) -> void:
 		return
 	salta()
 	_avanti = 0.0
-	_ponte(&"giap" if b.lingua == "ja" else &"usa")
+	_dietro = b.sfondo
+	_metti_sfondo(&"giap" if b.lingua == "ja" else &"usa")
 	if b.movimenti == null:   # chi parla non ha un volto: resta il fondale con la voce fuori campo
 		_senza_volto()
 		_voce.parla(battuta)
@@ -87,15 +89,28 @@ func metti(chi: StringName) -> void:
 		_senza_volto()
 	personaggio = (load("res://personaggi/%s/%s.tscn" % [chi, chi]) as PackedScene).instantiate() as Personaggio
 	personaggio.name = String(chi)
-	_ponte(&"giap" if String(chi).ends_with("giap") else &"usa")
+	_metti_sfondo(&"giap" if String(chi).ends_with("giap") else &"usa")
 	personaggio.position.y = ALZATA.get(chi, 0.0)
 	add_child(personaggio)
 	personaggio.frase.connect(frase.emit)
 	personaggio.finito.connect(finito.emit)
 
 
-func _ponte(di_chi: StringName) -> void:
-	((_fondale.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"foto", load(PONTE % di_chi) as Texture2D)
+## In scena senza niente da dire (missione interrotta, o ancora senza voce): il pilota di quella missione, nel posto da cui si parte.
+func accogli(missione: Dictionary) -> void:
+	var sua: StringName = StringName("%s_briefing" % missione.get("id", ""))
+	_dietro = Battuta.carica(sua).sfondo if Battuta.lingua_di(sua) != "" else &"ponte"
+	var chi: StringName = Scorta.volto(missione)
+	metti(chi)
+	_metti_sfondo(&"giap" if String(chi).ends_with("giap") else &"usa")
+
+
+func _metti_sfondo(di_chi: StringName) -> void:
+	((_fondale.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"foto", load(SFONDO % [_dietro, di_chi]) as Texture2D)
+
+
+func immagine_alle_spalle() -> String:
+	return (((_fondale.mesh as QuadMesh).material as ShaderMaterial).get_shader_parameter(&"foto") as Texture2D).resource_path
 
 
 func salta() -> void:

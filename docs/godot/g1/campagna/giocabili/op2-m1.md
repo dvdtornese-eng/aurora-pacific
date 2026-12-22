@@ -32,7 +32,7 @@
 | northampton | incrociatore | 54800, 30400 | 300 | 20 |
 | fletcher | cacciatorpediniere | 55700, 28300 | 300 | 20 |
 
-Finché manca il modello giusto: `hornet` usa `yorktown`, `enterprise` usa `yorktown`, `northampton` usa `minneapolis`, `a5m` usa `a6m`.
+Finché manca il modello giusto: `hornet` usa `yorktown`, `enterprise` usa `yorktown`, `northampton` usa `minneapolis`.
 
 ## Come va, secondo per secondo
 

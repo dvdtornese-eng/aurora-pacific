@@ -76,7 +76,7 @@ func prova_stesso_seme_stesso_volo() -> void:
 			diversi[JSON.stringify(Modi.missione(id, {"aereo": "f4u", "seme": seme}))] = true
 		uguale(diversi.size(), 8, "%s: con un altro seme è un altro volo" % id)
 	verifica(int(Modi.missione(&"dogfight")["scelte"]["seme"]) > 0, "senza seme ne prende uno a caso, e lo ricorda")
-	uguale(Modi.missione(&"dogfight", {"aereo": "pby"})["giocatore"]["tipo"], Modi.RISERVA, "un aereo senza dati di volo non parte: al suo posto quello di riserva")
+	uguale(Modi.missione(&"dogfight", {"aereo": "aereo_inventato"})["giocatore"]["tipo"], Modi.RISERVA, "un aereo senza dati di volo non parte: al suo posto quello di riserva")
 
 
 ## regola di Davide: nel duello niente carichi e niente terra; i carichi solo in battaglia libera e solo se chiesti
