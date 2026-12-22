@@ -73,15 +73,17 @@ async function foto(p) {
     fs.rmSync(path.join(uscita, f), { recursive: true, force: true });
     const grafica = op.grafica ? String(op.grafica).split(' ') : ['--rendering-method', x.renderer];
     // passo fisso: stessa foto a ogni giro. Con --misura il tempo scorre davvero, senza aspettare lo schermo.
-    const tempo = op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
+    // --lunga MINUTI: come gioca una persona, con lo schermo che detta il ritmo.
+    const lunga = Number(op.lunga || 0);
+    const tempo = lunga ? [] : op.misura ? ['--disable-vsync'] : ['--fixed-fps', '60'];
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
-      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : [])]);
+      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : [])]);
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
     const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
-    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 });
+    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 + lunga * 70000 });
     const diario = r.testo;
     fs.mkdirSync(path.join(uscita, f), { recursive: true });
     fs.writeFileSync(path.join(uscita, f, 'diario.txt'), diario);
@@ -91,6 +93,11 @@ async function foto(p) {
     const bene = rap?.finito && !guai.length;
     console.log(`${bene ? 'ok    ' : 'ERRORE'} ${p.nome} ${PIATTAFORMA} ${f}: ${rap ? `${rap.tappe.length} tappe, ${rap.dispositivo.scheda}, ${rap.dispositivo.renderer}` : `non è partito (uscita ${r.stato ?? r.segnale})`}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     for (const e of guai.slice(0, 8)) console.log(`       ✗ ${e}`);
+    if (lunga && fs.existsSync(path.join(uscita, 'serie.json'))) {
+      const serie = path.join(uscita, '../..', `../serie-${p.nome}-${f}.json`);
+      fs.renameSync(path.join(uscita, 'serie.json'), serie);
+      if (nodo('prestazioni/calore.mjs', serie)) return 1;
+    }
     if (!rap) console.log(diario.trim().split('\n').slice(-12).join('\n'));
     return bene ? 0 : 1;
   }));
