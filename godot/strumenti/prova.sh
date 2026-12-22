@@ -13,12 +13,13 @@ CASA="$(mktemp -d)"; trap 'rm -rf "$CASA"' EXIT
 export HOME="$CASA" XDG_DATA_HOME="$CASA" XDG_CONFIG_HOME="$CASA" XDG_CACHE_HOME="$CASA"
 "$GODOT" --headless --path "$QUI" --import >"$CASA/import.log" 2>&1 || { tail -30 "$CASA/import.log"; exit 1; }
 if grep -E '^(ERROR|SCRIPT ERROR|SHADER ERROR)' "$CASA/import.log"; then echo "PROVE: FAIL · errori durante l'importazione"; exit 1; fi
-# le prove si dividono fra più processi, una ciascuno a turno: ognuno ricompila tutto (3 s) e usa una cartella personale sua
+# le prove si dividono fra più processi, ognuno prende la prossima libera: ricompila tutto (3 s) e usa una cartella personale sua
+mkdir "$CASA/coda"
 QUANTI="${PROCESSI:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"; [ "$QUANTI" -gt 4 ] && QUANTI=4
 for i in $(seq "$QUANTI"); do
 	C="$CASA/$i"; mkdir -p "$C"
 	HOME="$C" XDG_DATA_HOME="$C" XDG_CONFIG_HOME="$C" XDG_CACHE_HOME="$C" timeout "${SCADE:-600}" "$GODOT" --headless --path "$QUI" \
-		res://prove/esegui.tscn -- --parte="$i/$QUANTI" ${1:+--filtro="$1"} >"$CASA/prove-$i.log" 2>&1 &
+		res://prove/esegui.tscn -- --coda="$CASA/coda" ${1:+--filtro="$1"} >"$CASA/prove-$i.log" 2>&1 &
 done
 wait
 MALE=0

@@ -190,7 +190,7 @@ func prova_segni_sui_bersagli() -> void:
 		if s.id == 2 or s.id == 3:
 			uguale(s.specie, Segni.Specie.AMICO, "i gregari hanno il segno amico")
 			uguale(s.colore, TemaUI.amico(), "e il colore amico")
-	verifica(_segno(b, Segni.Specie.PUNTO, 100) != null, "la nave lontana ha il suo segno")
+	uguale(_segni_di(b, 100), 0, "la nave a 5 km, che nessun obiettivo chiede, non si segna")
 	Impostazioni.scrivi("accesso/colori", "daltonici")
 	b.passi()
 	riquadro = _segno(b, Segni.Specie.RIQUADRO, davanti)

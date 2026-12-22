@@ -60,6 +60,33 @@ func segnati(p: Partita, dati: Dictionary, senza_carico: bool) -> PackedInt32Arr
 	return v
 
 
+## le installazioni proprie che un obiettivo ancora aperto chiede di tenere in piedi: le sole che si segnano
+func difesi(p: Partita, dati: Dictionary) -> PackedInt32Array:
+	var v: PackedInt32Array = []
+	if p.giocatore == null or stati.is_empty():
+		return v
+	var nomi: Array = []
+	for o: Dictionary in dati.get("obiettivi", []):
+		if stati.get(String(o["id"]), 1) == 0:
+			for parte: String in ["riesce", "fallisce"]:
+				_bersagli_di(o.get(parte, {}), nomi)
+	if nomi.is_empty():
+		return v
+	for m: Mezzo in p.altri:
+		if m is Installazione and m.vivo and m.squadra == p.giocatore.squadra and nomi.has(String((m as Installazione).nome)):
+			v.append(m.id)
+	return v
+
+
+## i nomi elencati dalle condizioni «bersagli» di un obiettivo, anche dentro «tutte» e «una»
+static func _bersagli_di(c: Variant, nomi: Array) -> void:
+	if c is Dictionary:
+		if c.get("tipo", "") == "bersagli":
+			nomi.append_array(c.get("elenco", []))
+		for figlio: Variant in c.get("di", []):
+			_bersagli_di(figlio, nomi)
+
+
 func _cerca(p: Partita, dati: Dictionary, nome: String) -> Array[Mezzo]:
 	var v: Array[Mezzo] = []
 	if nome == NAVE_VICINA:

@@ -272,6 +272,7 @@ export function vera(c, s) {
     case 'carrello': return s.carrello(c.chi) === c.giu;
     case 'osservato': return s.osservato(c.cosa, c.entro_m) >= c.secondi;
     case 'inseguito': return s.inseguito(c.chi, c.da, c.secondi);
+    case 'ordine': return s.ordine(c);
     case 'evento': return s.eventi(c) >= c.almeno;
     case 'fase': return s.fase === c.id;
     case 'tutte': return c.di.every(x => vera(x, s));
