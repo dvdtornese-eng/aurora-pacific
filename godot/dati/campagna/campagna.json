@@ -1276,14 +1276,14 @@
       "0:16 la vedetta grida periscopio: si va a vedere, sotto i duecento metri. È un'onda",
       "1:05 il McCall ne vede un'altra, un miglio avanti, e questa va dritta contro vento",
       "1:20 due passaggi bassi sopra la scia, poi le cariche di profondità; chi tarda sente partire i siluri",
-      "2:35 punto di ripresa: il radar conta cinque apparecchi nelle nubi. Si sale a mille metri e si aspetta",
-      "2:48 i quattro Wildcat mandati incontro hanno le armi inceppate",
-      "3:03 i cinque bimotori escono dalle nubi; la contraerea amica scoppia dietro di loro, dove sta chi li insegue",
-      "4:03 le bombe: la più vicina cade a trenta metri",
-      "4:26 punto di ripresa: il capofila torna indietro contro il ponte, e davanti al Blue ricompare la scia. Il capo va su uno, il giocatore sull'altra",
-      "5:28 nessuno ha mai visto il sommergibile"
+      "2:32 punto di ripresa: il radar conta cinque apparecchi nelle nubi. Si sale a mille metri e si aspetta",
+      "2:43 i quattro Wildcat mandati incontro hanno le armi inceppate",
+      "2:53 i cinque bimotori escono dalle nubi; la contraerea amica scoppia dietro di loro, dove sta chi li insegue",
+      "3:49 le bombe: la più vicina cade a trenta metri",
+      "4:09 punto di ripresa: il capofila torna indietro contro il ponte, e davanti al Blue ricompare la scia. Il capo va su uno, il giocatore sull'altra",
+      "5:14 nessuno ha mai visto il sommergibile"
      ],
-     "punto_di_ripresa": "4:26",
+     "punto_di_ripresa": "4:09",
      "obiettivi_dinamici": [
       {
        "se": "il McCall segnala una scia vera",
@@ -1298,7 +1298,7 @@
        "allora": "si va avanti lo stesso: solo tre colpi la fermano"
       }
      ],
-     "durata_min": 5.75,
+     "durata_min": 5.5,
      "meteo": "primo pomeriggio, sole alto, nubi basse a cumuli, vento da est, mare lungo con le creste bianche",
      "nemici": [
       "1 sommergibile, di cui si vede solo la scia del periscopio, due volte",
@@ -3805,7 +3805,7 @@
       "2:45 punto di ripresa: la nave conta i danni, un'altra nave prende il radar, seconda ondata da nord",
       "3:00 cielo vuoto a tremila metri: i siluranti sono sotto e si dividono, un gruppo verso la poppa e uno verso la prua",
       "4:20 primi siluri da poppa: la nave gli offre la poppa e scopre il fianco a quelli di prua",
-      "5:00 le scie in acqua; la nave vira con i nodi che le restano"
+      "5:00 le scie in acqua: la nave vira con i nodi che le restano, e gli Zero rimasti vengono addosso al giocatore"
      ],
      "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
