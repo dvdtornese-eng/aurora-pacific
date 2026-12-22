@@ -10,6 +10,7 @@ extends Node3D
 const COLPO_GROSSO: float = 0.45          ## energia del colpo (1 = un 20 mm Hispano) da cui si vede scoppiare come una granata
 const FUOCO_SUL_MARE: float = 28.0        ## secondi di carburante acceso dopo un tuffo
 const FUOCO_A_TERRA: float = 90.0
+const SPRUZZI: Array[StringName] = [&"bomba_mare", &"siluro", &"tuffo"]      ## a volarci attraverso, bagnano il parabrezza
 const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "deriva", "piano_dx", "alettone_dx"]      ## ciò che un tuffo butta in aria
 
 var armi: ArmiViste = ArmiViste.new()
@@ -22,6 +23,9 @@ var chiazze: Chiazze = Chiazze.new()
 var scie: ScieMare = ScieMare.new()
 var navi: EffettiNavi = EffettiNavi.new()
 var terra: EffettiTerra = EffettiTerra.new()
+var notte: EffettiNotte = EffettiNotte.new()
+var rovesci: Rovesci = Rovesci.new()
+var vetro: GocceVetro = GocceVetro.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
@@ -36,7 +40,7 @@ var _primo_passo: int = -1                         ## il primo passo di simulazi
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci]:
+	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci]:
 		add_child(n)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
@@ -47,6 +51,8 @@ func _init() -> void:
 	terra.chiazze = chiazze
 	terra.lancia = lancia
 	terra.suolo = _suolo
+	notte.lampi = luci
+	notte.fuochi = [terra, navi, aerei]
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
@@ -57,6 +63,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	luci.imposta_profilo(p)
 	navi.imposta_profilo(p)
 	terra.imposta_profilo(p)
+	notte.imposta_profilo(p)
 	chiazze.imposta_profilo(p)
 	scie.imposta_profilo(p)
 	danni.imposta_profilo(p)
@@ -70,6 +77,8 @@ func imposta_camera(c: Camera3D) -> void:
 	aerei.imposta_camera(c)
 	navi.imposta_camera(c)
 	terra.imposta_camera(c)
+	notte.imposta_camera(c)
+	rovesci.camera = c
 
 
 func imposta_scena(s: ScenaVolo) -> void:
@@ -77,6 +86,8 @@ func imposta_scena(s: ScenaVolo) -> void:
 	metti_viste(s.viste)
 	_isole = s.pezzi.get(&"isole")
 	chiazze.metti_oceano(s.pezzi.get(&"oceano"))
+	rovesci.cielo = s.pezzi.get(&"cielo")
+	rovesci.nuvole = s.pezzi.get(&"nuvole")
 	if not Sessione.partita_iniziata.is_connected(_partita_iniziata):
 		Sessione.partita_iniziata.connect(_partita_iniziata)
 		Sessione.partita_chiusa.connect(svuota)
@@ -87,12 +98,15 @@ func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
 	aerei.viste = v
 	navi.viste = v
 	terra.viste = v
+	notte.viste = v
 
 
 func _partita_iniziata(p: Partita) -> void:
 	svuota()
 	aerei.giocatore = p.giocatore.id if p.giocatore != null else -1
-	terra.sfondo((_scena.missione.get("ambiente", {}) as Dictionary).get("fumi", []) if _scena != null else [])
+	var ambiente: Dictionary = _scena.missione.get("ambiente", {}) if _scena != null else {}
+	terra.sfondo(ambiente.get("fumi", []))
+	rovesci.prepara(ambiente)
 
 
 func svuota() -> void:
@@ -102,6 +116,9 @@ func svuota() -> void:
 	aerei.svuota()
 	navi.svuota()
 	terra.svuota()
+	notte.svuota()
+	rovesci.svuota()
+	vetro.svuota()
 	luci.svuota()
 	chiazze.svuota()
 	scie.svuota()
@@ -121,6 +138,10 @@ func fotogramma(_delta: float) -> void:
 	terra.fotogramma()
 	_in_acqua()
 	luci.fotogramma()
+	notte.giocatore = aerei.giocatore
+	notte.fotogramma()
+	rovesci.fotogramma()
+	_bagna()
 	rottami.fotogramma()
 	for chi: int in viste:
 		if not _tipi.has(chi):
@@ -136,6 +157,16 @@ func fotogramma(_delta: float) -> void:
 			_da_spegnere.erase(id)
 
 
+## l'acqua sul parabrezza: la pioggia che c'è attorno, o la nuvola in cui si è entrati
+func _bagna() -> void:
+	var vista: VistaMezzo = viste.get(aerei.giocatore)
+	var in_cabina: bool = _scena != null and _scena.regia.vista == Regia.Vista.CABINA and vista != null and _scena.regia.soggetto == vista
+	var piove: float = smoothstep(1.35, 2.0, Mondo.livello)
+	if in_cabina and piove < 0.6 and rovesci.nuvole != null:
+		piove = maxf(piove, 0.6 * smoothstep(0.1, 0.5, rovesci.nuvole.call(&"densita", vista.mezzo.pos)))
+	vetro.fotogramma(vista, in_cabina, piove)
+
+
 func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: float = 1.0, vel: Vector3 = Vector3.ZERO) -> int:
 	if RicetteScoppi.COLPETTI.has(tipo):
 		scoppi.colpetto(tipo, pos, scala, verso, vel, _suolo(pos))
@@ -144,6 +175,8 @@ func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: 
 	if id < 0:
 		return id
 	_lascia(tipo, pos, scala)
+	if tipo in SPRUZZI and viste.has(aerei.giocatore):
+		vetro.schizza(1.4 - viste[aerei.giocatore].mezzo.pos.distance_to(pos) / (45.0 * maxf(scala, 0.6)))
 	var r: Dictionary = RicetteScoppi.TUTTE[tipo]
 	var l: Dictionary = r["lampo"] if r.has("lampo") else {}
 	if not l.is_empty():
@@ -270,6 +303,8 @@ func _sparo(e: Evento) -> void:
 		# un colpo della simulazione vale più colpi veri: la canna deve lampeggiare al ritmo vero, non a quello dei conti
 		for i: int in a.veri:
 			traccianti.vampa(v, locale, a.tipo, a.intervallo * i / a.veri)
+		if e.chi == aerei.giocatore:
+			notte.sparato()
 	# nei nastri di munizioni uno su quattro o cinque è tracciante: chi ne vale quattro ne ha sempre uno dentro
 	if e.forza <= 0.0 and a.veri < 4:
 		return

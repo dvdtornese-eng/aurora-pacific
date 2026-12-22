@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Testi che valgono in ogni missione, nelle sette lingue. Risposte via radio agli ordini del giocatore, nell'ordine del tasto (1 COVER, 2 ATTACK, 3 FORM UP, 4 MY TARGET, 5 BREAK, 6 GO HOME): due varianti ciascuna, la seconda finisce con _b. «nessuno_risponde» la pensa il pilota quando nessun gregario è a portata di voce.",
+ "_come_si_legge": "Testi che valgono in ogni missione, nelle sette lingue. Risposte via radio agli ordini del giocatore, nell'ordine del tasto (1 COVER, 2 ATTACK, 3 FORM UP, 4 MY TARGET, 5 BREAK, 6 GO HOME): due varianti ciascuna, la seconda finisce con _b. «nessuno_risponde» la pensa il pilota quando nessun gregario è a portata di voce; «niente_bersaglio» la dice il gregario quando l'ordine è di attaccare ma non c'è nessuno da attaccare.",
  "voci": {
   "gregario": {"chi": "Il gregario più vicino", "tono": "svelto e sicuro, mezza frase e via", "canale": "radio d'aereo, motore sotto la voce"},
   "io": {"chi": "Il pilota, fra sé", "tono": "a mezza voce", "canale": "nessuno: è un pensiero, senza filtro radio"}
@@ -18,6 +18,8 @@
   "comune.radio.ordine_6": {"voce": "gregario", "en": "Heading home. Don't stay too long.", "it": "Rientro. Tu non restare troppo.", "es": "Vuelvo a la base. No te quedes mucho.", "fr": "Je rentre. Ne traîne pas trop.", "de": "Ich fliege heim. Bleib nicht zu lange.", "ja": "帰投する。長居はするな。", "pt": "Voltando para a base. Não demore."},
   "comune.radio.ordine_6_b": {"voce": "gregario", "en": "I'm going home. It's all yours.", "it": "Torno alla base. Adesso tocca a te.", "es": "Me vuelvo. Ahora te toca a ti.", "fr": "Je rentre. À toi de jouer.", "de": "Ich drehe ab. Jetzt bist du dran.", "ja": "先に戻る。あとは頼む。", "pt": "Vou para a base. Agora é com você."},
   "comune.radio.nessuno_risponde": {"voce": "io", "en": "No answer.", "it": "Non risponde nessuno.", "es": "No contesta nadie.", "fr": "Personne ne répond.", "de": "Keine Antwort.", "ja": "応答なし。", "pt": "Ninguém responde."},
-  "comune.radio.nessuno_risponde_b": {"voce": "io", "en": "Nobody's listening. I'm on my own.", "it": "Non mi sente nessuno. Faccio da me.", "es": "No me oye nadie. Voy por mi cuenta.", "fr": "Personne ne m'entend. Je me débrouille.", "de": "Keiner hört mich. Ich mache es allein.", "ja": "誰も聞いていない。一人でやる。", "pt": "Ninguém me ouve. Vou por minha conta."}
+  "comune.radio.nessuno_risponde_b": {"voce": "io", "en": "Nobody's listening. I'm on my own.", "it": "Non mi sente nessuno. Faccio da me.", "es": "No me oye nadie. Voy por mi cuenta.", "fr": "Personne ne m'entend. Je me débrouille.", "de": "Keiner hört mich. Ich mache es allein.", "ja": "誰も聞いていない。一人でやる。", "pt": "Ninguém me ouve. Vou por minha conta."},
+  "comune.radio.niente_bersaglio": {"voce": "gregario", "en": "I don't see anybody.", "it": "Non vedo nessuno.", "es": "No veo a nadie.", "fr": "Je ne vois personne.", "de": "Ich sehe niemanden.", "ja": "敵が見えない。", "pt": "Não vejo ninguém."},
+  "comune.radio.niente_bersaglio_b": {"voce": "gregario", "en": "Attack what? The sky's empty.", "it": "Attacco chi? Il cielo è vuoto.", "es": "¿Atacar a quién? El cielo está vacío.", "fr": "Attaquer qui ? Le ciel est vide.", "de": "Wen denn? Der Himmel ist leer.", "ja": "誰をだ？ 空はからっぽだ。", "pt": "Atacar quem? O céu está vazio."}
  }
 }

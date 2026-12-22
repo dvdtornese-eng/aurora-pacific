@@ -5,7 +5,7 @@ extends RefCounted
 ## La partita gli arriva come argomento a ogni chiamata: qui dentro resta solo ciò che è già successo.
 
 const OGNI: int = 6
-const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato"]   ## condizioni che contano i secondi: si misurano sempre
+const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali"]   ## condizioni che contano i secondi: si misurano sempre
 const FITTA: float = 0.35                         ## nuvola abbastanza fitta da nascondere
 const IN_CODA: float = 0.866                      ## coseno di 30 gradi
 const IN_VISTA: float = 0.64                      ## coseno di 50 gradi: chi guarda fuori dal parabrezza
@@ -24,6 +24,7 @@ var successi: Array[Dictionary] = []              ## gli eventi che una condizio
 var _fine: float = INF
 var _t: float = 0.0
 var _misurate: Array = []                         ## le condizioni a tempo della missione, prese dai dati
+var _ali: Dictionary[StringName, Gesti] = {}       ## gruppo → i colpi d'ala del suo primo aereo
 var _durate: Dictionary[String, float] = {}       ## condizione → secondi
 
 
@@ -41,6 +42,10 @@ func passo(b: Battaglia) -> void:
 	_t = b.secondi()
 	for c: Dictionary in _misurate:
 		_misura(c, b)
+	for chi: StringName in _ali:
+		var a: Aereo = b.primo_di(chi)
+		if a != null:
+			_ali[chi].guarda(a, _t)
 	for i: Dictionary in dati["inneschi"]:
 		var id: String = i["id"]
 		var giro: int = volte.get(id, 0)
@@ -67,6 +72,13 @@ func passo(b: Battaglia) -> void:
 		b.esito = esito
 		b.finita = true
 		b.evento(Evento.Tipo.FINE, b.giocatore.pos).nome = esito
+
+
+## il giocatore se n'è andato: finisce qui, né vinta né persa. A battaglia già decisa può andare dove vuole
+func abbandona() -> void:
+	if esito == &"":
+		esito = &"abbandono"
+		_fine = _t
 
 
 func _obiettivo(o: Dictionary, b: Battaglia) -> void:
@@ -125,12 +137,16 @@ func _raccogli(x: Variant) -> void:
 		var d: Dictionary = x
 		if d.get("tipo", "") is String and d.get("tipo", "") in A_TEMPO:
 			_misurate.append(d)
+			if d["tipo"] == "ali" and not _ali.has(StringName(d["chi"])):
+				_ali[StringName(d["chi"])] = Gesti.new()
 		for y: Variant in d.values():
 			_raccogli(y)
 
 
 ## «inseguito» e «nascosto» contano i secondi di fila, «osservato» quelli in tutto
 func _misura(c: Dictionary, b: Battaglia) -> void:
+	if c["tipo"] == "ali":
+		return
 	var k: String = JSON.stringify(c)
 	var si: bool = false
 	match c["tipo"]:
@@ -232,6 +248,8 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 				return a.a_terra and a.vel.length() < FERMO and Compiti.piano(a.pos, dove) < POSTO)
 		"inseguito", "nascosto", "osservato":
 			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
+		"ali":
+			return b.primo_di(StringName(c["chi"])) != null and _ali[StringName(c["chi"])].contati(_t, c["entro_s"]) >= int(c["volte"])
 		"evento":
 			var n: int = 0
 			for s: Dictionary in successi:
@@ -310,6 +328,9 @@ func _azione(a: Dictionary, giro: int, b: Battaglia) -> void:
 		"colpisci":
 			for i: int in int(a["colpi"]):
 				b.colpisci(StringName(a["bersaglio"]), -1)
+		"gesto":
+			b.gruppi[StringName(a["gruppo"])].gesto = StringName(a["gesto"])
+			b.gruppi[StringName(a["gruppo"])].gesto_da = _t
 		"strumenti":
 			for x: String in a.get("spegni", []):
 				_strumento(x, 0.0, b)

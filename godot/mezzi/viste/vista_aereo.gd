@@ -26,6 +26,8 @@ var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 ape
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
 var _pilota: PilotaInCabina
+var _appeso: Node3D                       ## la bomba o il siluro sotto la pancia, finché c'è
+var _quale_appeso: StringName = &""
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
@@ -56,6 +58,7 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
+	_appendi()
 	if scheda != null and scheda.punti.has(&"occhi"):
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
 		add_child(_pilota)
@@ -71,6 +74,21 @@ func passo_fatto() -> void:
 	super()
 	_volo_a = _volo_b
 	_volo_b = (mezzo as Aereo).assetto_volo
+	if (mezzo as Aereo).appeso != _quale_appeso:
+		_appendi()
+
+
+## sotto la pancia c'è il prossimo a staccarsi; da qui in giù lo segue VistaOrdigno
+func _appendi() -> void:
+	if _appeso != null:
+		_appeso.queue_free()
+		_appeso = null
+	_quale_appeso = (mezzo as Aereo).appeso
+	if _quale_appeso == &"" or scheda == null or not scheda.punti.has(&"carichi"):
+		return
+	_appeso = VistaOrdigno.sotto(scheda, _quale_appeso, profilo)
+	if _appeso != null:
+		add_child(_appeso)
 
 
 func disegna(f: float, delta: float) -> void:

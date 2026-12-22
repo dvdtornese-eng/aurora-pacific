@@ -1,0 +1,143 @@
+# op1-g1 · La scorta sopra Luzon
+
+*ESCORT TO CLARK. Clark Field, Luzon, 8 dicembre 1941. Verso le 12:20.*
+
+> Pagina generata dai dati di `godot/dati/campagna/`: non correggerla a mano. Il formato è in [FORMATO-MISSIONI.md](../FORMATO-MISSIONI.md), la storia nella [scheda dell'operazione](../schede/op01.md).
+
+**Riporta a casa i bombardieri: perderne al massimo due su nove.** Parlare con le ali: due colpi a destra e a sinistra per farsi guardare, per fermare il capo, per dire di no.
+
+## Sequenza d'apertura
+
+| Secondi | Soggetto | Si vede e si sente |
+|---|---|---|
+| 0.0-3.8 | gregario_1 | Davanti al capofila: nove bimotori in tre frecce, le ali quasi si toccano, il sole a picco sulle capotte. Vengono verso di noi. Suono: diciotto motori che battono insieme, un tuono che non finisce. |
+| 3.8-6.6 | gregario_10 | Il capo, da dietro e di lato: sotto la sua ala i bombardieri, più sotto le montagne di Luzon. Suono: il motore di uno Zero solo, più acuto, e il vento. |
+| 6.6-9.5 | gregario_11 | Il Tre di profilo. Si gira verso il giocatore e gli mostra qualcosa di bianco: una polpetta di riso. Suono: la carta del pranzo, vicinissima, come se fossimo in cabina con lui. |
+| 9.5-12.0 | gregario_1 | Dall'alto, dietro la formazione: le croci chiare degli aerei sopra le risaie, tutte con la stessa rotta. In fondo, a sud, la pianura di Clark. Suono: i motori più lontani, il vento più forte. |
+| 12.0-15.0 | giocatore | Dietro al giocatore: davanti a destra il capo, a sinistra il Tre, sotto i bombardieri. La camera si ferma dove comincia il gioco. Suono: solo il motore, e un respiro. |
+
+## Chi c'è e dove comincia
+
+| Gruppo | Quanti e che cosa | Partenza (x, z, oppure avanti, destra, su) | Quota | Rotta | Velocità m/s | Compito |
+|---|---|---|---|---|---|---|
+| giocatore | 1 a6m | 300, -14800 | 5500 | 180 | 80 | il giocatore |
+| nell | 9 g3m | 0, -14500 | 5000 | 180 | 74 | bombarda fila_1, fila_2, fila_3 |
+| capo | 1 a6m | +70, +45, +8 da giocatore |  |  | 80 | scorta nell |
+| tre | 1 a6m | +20, -45, +5 da giocatore |  |  | 80 | segui giocatore |
+| altri | 3 a6m | -150, +700, +60 da giocatore |  |  | 80 | scorta nell |
+| esercito | 6 ki21 | 3884, -3690 | 4100 | 350 | 80 | rotta |
+| p40a | 3 p40 | -10000, -9500 | 4300 | 80 | 95 | attacca nell |
+| quarto | 1 p40 | -3300, -2100 | 4700 | 345 | 120 | segui tre |
+| p40b | 3 p40 | -11500, -14800 | 5700 | 80 | 105 | attacca nell |
+
+Finché manca il modello giusto: `p40` usa `f6f`.
+
+## Come va, secondo per secondo
+
+Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il gioco.
+
+| Tempo | Succede | Radio |
+|---|---|---|
+| 0:00 | comincia la fase avvicinamento |  |
+| 0:00 | nuovo obiettivo: scorta |  |
+| 0:01 |  | io: «Niente radio. L'abbiamo lasciata a Formosa: diciassette chili in meno.» |
+| 0:08 |  | io: «La nebbia ci ha fatto perdere la mattina. Ormai ci aspettano.» |
+| 0:15 |  | io: «Ci parliamo con le ali. Due colpi, a destra e a sinistra: guardami, Tre.» |
+| 0:20 | batte le ali giocatore |  |
+| 0:20 | fa un segno (rovescio): tre |  |
+| 0:21 |  | io: «Eccolo. Si è messo a testa in giù. E sta mangiando.» |
+| 0:26 |  | io: «Mezza polpetta di riso adesso, mezza al ritorno. Fa sempre così.» |
+| 0:42 | comincia la fase dischi_rossi |  |
+| 0:42 | fa un segno (ali): capo |  |
+| 0:42 |  | io: «Il capo batte le ali: nemici. Bimotori, più bassi, ci vengono incontro.» |
+| 1:04 |  | io: «Il capo è già lontano. Da qui non capisco di chi sono quegli aerei.» |
+| 1:04 | nuovo obiettivo: ferma |  |
+| 1:10 |  | io: «Dischi rossi sulle ali. Sono nostri! Sono dell'Esercito!» |
+| 1:14 | batte le ali giocatore |  |
+| 1:14 | obiettivo riuscito: ferma |  |
+| 1:14 |  | io: «Mi ha visto. Ha tirato su il muso. Un altro secondo e...» |
+| 1:22 |  | io: «Torniamo sui nostri. Adesso so com'è facile.» |
+| 2:01 |  | io: «Clark. Gli aerei sono a terra, in fila. Come a una parata.» |
+| 2:01 | comincia la fase clark |  |
+| 2:10 |  | io: «La guerra è cominciata da dieci ore. Possibile che non lo sappiano?» |
+| 2:23 |  | io: «Poche nuvolette, e tutte molto più sotto. Sparano con quello che hanno.» |
+| 2:44 |  | io: «Le bombe vanno giù tutte insieme. Per mezzo minuto non succede niente.» |
+| 3:16 | bersaglio perso: fila_1 |  |
+| 3:16 | bersaglio perso: fila_2 |  |
+| 3:16 | bersaglio perso: fila_3 |  |
+| 3:16 | comincia la fase ritorno |  |
+| 3:18 |  | io: «Poi la fila degli aerei non c'è più.» |
+| 3:25 |  | io: «Gli altri scendono a mitragliare. Noi tre restiamo coi bombardieri. Ordini.» |
+| 3:34 |  | io: «Il Tre batte le ali e indica giù. Vuole andare anche lui.» |
+| 3:34 | fa un segno (ali): tre |  |
+| 3:41 |  | io: «Le ali, accanto a lui: no, Tre. Resta qui.» |
+| 3:51 |  | io: «È andato. Da solo.» |
+| 3:54 | entra p40a |  |
+| 3:56 | entra quarto |  |
+| 4:07 |  | io: «Tre caccia, da ovest, ancora in salita. Muso lungo: non sono nostri.» |
+| 4:07 | comincia la fase prima_ondata |  |
+| 4:07 | punto di ripresa |  |
+| 4:14 |  | io: «Un P-40 dietro al Tre, laggiù. E non ho modo di dirglielo.» |
+| 4:14 | nuovo obiettivo: tre |  |
+| 4:26 |  | io: «Non girano nemmeno. Ci hanno presi per i loro.» |
+| 4:36 |  | io: «Preso mentre saliva. Adesso subito indietro, dai bombardieri.» |
+| 4:36 | cade p40a (giocatore) |  |
+| 4:41 | cade nell (p40a) |  |
+| 4:41 |  | io: «Un bombardiere in fiamme. Sono sette uomini.» |
+| 4:47 |  | io: «Loro girano larghi. Io giro stretto: questo aereo è nato per farlo.» |
+| 4:58 | cade p40a (giocatore) |  |
+| 5:19 |  | io: «Quelli rimasti tornano indietro. Non hanno più un campo dove tornare.» |
+| 5:26 | entra p40b |  |
+| 5:31 | comincia la fase seconda_ondata |  |
+| 5:31 | punto di ripresa |  |
+| 5:31 |  | io: «Altri tre. Questi sono già in alto.» |
+| 5:42 | cade tre (copione) |  |
+| 5:42 | obiettivo fallito: tre |  |
+| 5:42 |  | io: «Il Tre. Non l'ha nemmeno visto arrivare.» |
+| 5:51 |  | io: «Scendono, sparano e tirano dritto. Devo essere lì prima di loro.» |
+| 5:58 | cade p40b (giocatore) |  |
+| 6:11 | cade nell (p40b) |  |
+| 6:11 |  | io: «Due. Un altro e non è più una formazione.» |
+| 6:16 |  | io: «Risalgono. Ancora un giro, poi la benzina finisce anche a loro.» |
+| 6:20 | cade p40b (giocatore) |  |
+| 6:36 | comincia la fase raduno |  |
+| 6:36 |  | io: «È finita. Batto le ali: chi c'è, venga qui.» |
+| 6:42 | batte le ali giocatore |  |
+| 6:42 | fa un segno (ali): capo |  |
+| 6:42 |  | io: «Il capo mi risponde. Si mette alla mia destra.» |
+| 6:43 | obiettivo riuscito: scorta |  |
+| 6:43 | esito: vittoria |  |
+| 6:48 |  | io: «A sinistra resta il posto vuoto. Ne aveva lasciata metà per il ritorno.» |
+
+## Come finisce, a seconda di chi gioca
+
+| Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
+|---|---|---|---|---|---|
+| fermo | sconfitta | 6:09 | 0 | 100% | 0 |
+| scarso | vittoria | 7:11 | 2 | 33% | 3 |
+| medio | vittoria | 6:57 | 4 | 63% | 2 |
+| bravo | vittoria | 6:17 | 5 | 86% | 3 |
+| asso | vittoria | 6:07 | 5 | 96% | 3 |
+| salvatore | vittoria | 6:32 | 4 | 77% | 3 |
+| distratto | vittoria | 7:11 | 4 | 63% | 1 |
+| disobbediente | sconfitta | 6:09 | 0 | 74% | 0 |
+| abbattuto | sconfitta | 4:55 | 1 | 0% | 0 |
+
+## Che cosa è storico
+
+- `ambiente.ora`: 8 dicembre 1941: la prima formazione compare su Clark dopo mezzogiorno, fra le 12:15 e le 12:40 secondo la fonte. Qui si comincia alle 12:20. [F15](https://ibiblio.org/hyperwar/USA/USA-P-PI/USA-P-PI-5.html) [F55](https://airforcemag.com/article/disaster-in-the-philippines/)
+- `gruppi.nell`: Verso Clark e Iba partono 108 bimotori della Marina, in formazioni di nove. Qui una sola formazione. [F15](https://ibiblio.org/hyperwar/USA/USA-P-PI/USA-P-PI-5.html) [F16](https://en.wikipedia.org/wiki/Attack_on_Clark_Field)
+- `gruppi.esercito`: La scorta alta si butta su una formazione di bombardieri creduti americani e si ferma in tempo: sono dell'Esercito giapponese. Accadde sulla rotta da Formosa, qui è davanti a Clark. [F50](https://acesofww2.com/japan/aces/sakai)
+- `gruppi.p40a`: Da Clark si alzano solo pochi P-40, in mezzo alle bombe; un pilota scambia gli Zero per aerei amici finché non sparano. [F15](https://ibiblio.org/hyperwar/USA/USA-P-PI/USA-P-PI-5.html) [F52](https://pacificwrecks.com/people/veterans/keator/index.html)
+- `bersagli`: Gli aerei americani sono a terra, allineati; la contraerea scoppia molto sotto i bombardieri. [F15](https://ibiblio.org/hyperwar/USA/USA-P-PI/USA-P-PI-5.html) [F50](https://acesofww2.com/japan/aces/sakai)
+- `giocatore`: Gli Zero volano quasi tutti senza radio e si capiscono a gesti. [F53](https://j-aircraft.com/research/gregspringer/radios/radio_systems.htm) [F54](https://historynet.com/myth-of-the-zero)
+
+**Inventato per il gioco:**
+
+- I tre piloti, i loro gesti e tutti i pensieri.
+- Che il pranzo si mangi a testa in giù, quel giorno, e che ne avanzi metà.
+- Il posto dell'incontro con l'Esercito: quello vero fu molto più a nord, sulla rotta da Formosa.
+- I P-40 già in quota: quelli veri arrivarono in ritardo e quasi tutti più in basso.
+- Che un aereo si possa fermare o trattenere con due colpi d'ala a pochi secondi dal fuoco.
+- Il tempo stretto: il volo vero da Formosa durò ore, e fra una cosa e l'altra passarono minuti.
+- Che i bombardieri persi siano due o tre: quel giorno ne cadde al massimo uno.

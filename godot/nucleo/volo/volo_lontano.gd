@@ -35,6 +35,7 @@ const SCHEDE: Dictionary = {
 	&"b17": [0.13, 1.20, 0.38, 80.0, 115.0, 52.0, 138.0, 1.4, 1.10, 125.0, 0.55, 0.04],
 	&"c47": [0.17, 1.20, 0.50, 70.0, 95.0, 42.0, 120.0, 1.4, 1.10, 110.0, 0.60, 0.05],
 	&"g3m": [0.14, 1.20, 0.45, 72.0, 98.0, 45.0, 130.0, 1.4, 1.10, 115.0, 0.55, 0.04],
+	&"ki21": [0.14, 1.20, 0.45, 82.0, 112.0, 48.0, 140.0, 1.5, 1.10, 120.0, 0.55, 0.04],
 	&"g4m": [0.14, 1.20, 0.45, 78.0, 108.0, 50.0, 140.0, 1.5, 1.10, 120.0, 0.55, 0.04],
 }
 
@@ -106,7 +107,7 @@ static func _avvolgi(a: float) -> float:
 
 
 ## porto di gira() di nemici.js, stesso ordine delle operazioni. banca_imposta = NAN nel gioco di oggi
-func gira(dx: float, dy: float, dz: float, virata: float, dt: float, rollio: float, banca_max: float, timone: float, banca_imposta: float = NAN) -> void:
+func gira(dx: float, dy: float, dz: float, virata: float, dt: float, rollio: float, banca_max: float, timone: float, banca_imposta: float = NAN, segno: bool = false) -> void:
 	var vv: float = v if v > 30.0 else 30.0
 	var rx: float = -fz
 	var rz: float = fx
@@ -164,10 +165,12 @@ func gira(dx: float, dy: float, dz: float, virata: float, dt: float, rollio: flo
 	var tiro: float = ax * lx + ay * ly + az * lz
 	if imposta:
 		tiro = G * cos_b / maxf(cp, 0.35)
+	if segno:
+		tiro = G * cos_b * cp     # si inclina e basta: la strada resta quella, anche a testa in giù
 	var tiro_max: float = vv * virata + G
 	if tiro > tiro_max:
 		tiro = tiro_max
-	elif tiro < -0.5 * G:
+	elif tiro < -0.5 * G and not segno:
 		tiro = -0.5 * G
 	carico = tiro / G
 	var k: float = dt / vv
@@ -257,7 +260,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 		it.bancata = NAN
 	var f_prima: Vector3 = Vector3(fx, fy, fz)
 	var phi_prima: float = banc * 1.25
-	gira(d.x, d.y, d.z, virata, dt, rollio, banca_max, float(_s[11]) * m.imbardata, it.bancata)
+	gira(d.x, d.y, d.z, virata, dt, rollio, banca_max, float(_s[11]) * m.imbardata, it.bancata, it.segno)
 	var vmax: float = float(_s[4]) * (0.55 + 0.45 * m.spinta)
 	if fy < -0.1:
 		vmax = float(_s[6])
@@ -272,7 +275,7 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
 	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
-	y = maxf(y, mondo.quota_suolo(x, z) + 1.0)            # non passa sotto; allo schianto pensa Danni nello stesso passo
+	y = maxf(y, mondo.quota_suolo(x, z) + 1.0)            # chi tocca in volo si schianta, e lo decide Danni nello stesso passo
 	_scrivi(a, f_prima, phi_prima, dt, clampf(0.6 + (v_voluta - v) * 0.05, 0.2, 1.0))
 
 

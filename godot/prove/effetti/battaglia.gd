@@ -7,6 +7,7 @@ extends Node
 ## ogni tipo sono passati e, a ogni foto, le chiamate di disegno. Con --mio conta solo ciò che fa il giocatore; con --elenco=TIPO,TIPO
 ## scrive quegli eventi uno per uno. --cosa=ORA --quale=S si ferma al secondo S, qualunque cosa succeda; --poi=PUNTO il pilota finto non
 ## combatte: vola basso verso quel punto della missione; --parte=X,QUOTA,Z il giocatore comincia da un'altra parte (per non aspettare minuti di viaggio).
+## --ora=21 --livello=2 un'altra ora e un altro tempo (solo la scena: la partita è la stessa); --dentro=CABINA la vista del giocatore.
 
 const MASSIMO_PASSI: int = 60 * 420
 const TEMPI: String = "0,0.15,0.5,1.2,2.5,4.5"
@@ -53,12 +54,21 @@ func _ready() -> void:
 	Mondo.scorre = false
 	var volo: ScenaVolo = gioco.attuale as ScenaVolo
 	volo.regia.salta()
+	if _opzioni.has("ora") or _opzioni.has("livello"):
+		Mondo.imposta(_opzioni.get("ora", str(Mondo.ora)).to_float(), _opzioni.get("livello", str(Mondo.livello)).to_float(), Mondo.foschia, NAN if _opzioni.has("ora") else Mondo.azimut)
+	if _opzioni.has("dentro"):
+		volo.regia.metti_vista(Regia.Vista[_opzioni["dentro"]])
 	volo.pezzi[&"interfaccia"].set(&"visible", _opzioni.has("strumenti"))
 	var effetti: Effetti = volo.pezzi[&"effetti"] as Effetti
 	while Sessione.partita.passo_n < _passo_trovato - roundi(PRIMA * 60.0):
 		Sessione.un_passo()
 	Mondo.segna(Sessione.partita.passo_n / 60.0)
 	effetti.svuota()
+	if _opzioni.has("rovesci"):                  # --rovesci=X:Z,X:Z un rovescio sotto la nuvola grossa più vicina a quei punti
+		_dati["ambiente"]["rovesci"] = Array(_opzioni["rovesci"].split(",")).map(func(x: String) -> Array: return [x.get_slice(":", 0).to_float(), x.get_slice(":", 1).to_float()])
+	effetti.rovesci.prepara(_dati["ambiente"])
+	if _opzioni.has("rovesci"):
+		print("ROVESCI ", effetti.rovesci.dove())
 	while Sessione.partita.passo_n < _passo_trovato:
 		_un_passo(volo, effetti)
 	_camera = Camera3D.new()

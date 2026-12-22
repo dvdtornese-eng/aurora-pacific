@@ -217,7 +217,7 @@ static func _guida(b: Battaglia, g: GruppoMissione) -> void:
 static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	var nome: StringName = StringName(g.compito["capo"])
 	if b.per_nave.has(nome):
-		_addosso(b, g, b.per_nave[nome])
+		_su_una_nave(b, g, b.per_nave[nome])
 		return
 	var rif: Aereo = b.primo_di(nome)
 	if rif == null and b.giocatore.vivo and b.giocatore.squadra == g.squadra:
@@ -228,8 +228,8 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 		return
 	var sq: Squadriglia = g.sq
 	sq.ordine = Squadriglia.Ordine.COVER
-	# un nemico in coda a chi si segue: prima quello
-	if b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
+	# un nemico in coda a chi si segue: prima quello, se si è caccia. Chi segue un nemico invece gli sta dietro e basta: è lui che ce l'ha in coda
+	if rif.squadra == g.squadra and g.ruolo == &"caccia" and b.passo_n % GUARDA == g.sq.capo.id % GUARDA:
 		var minaccia: int = -1
 		for o: Aereo in b.aerei:
 			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
@@ -251,21 +251,26 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	_spara_se_capita(b, sq.capo)
 
 
-## chi «segue» una nave le va addosso, all'altezza dello scarto: il bombardiere colpito che punta il ponte. Lo schianto lo decide la missione
-static func _addosso(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
-	var s: Vector3 = Campagna.punto(g.compito["scarto"]) if g.compito.has("scarto") else Vector3(0.0, 0.0, 30.0)     # avanti, a destra, in su
-	var f: Vector3 = _verso(n.vel, Vector3.FORWARD)
-	var posto: Vector3 = f * s.x + f.cross(Vector3.UP) * s.y + Vector3(0.0, s.z, 0.0)
-	for i: int in g.sq.membri.size():
-		var a: Aereo = g.sq.membri[i]
-		g.libera(i, 2)
-		var arrivo: float = piano(n.pos, a.pos) / maxf(a.tas, 40.0)
-		var meta: Vector3 = n.pos + n.vel * arrivo + posto
-		_vai(a, meta, VoloLontano.vel_limite(a.tipo), false, 1.0)
-		# dritto sul ponte, anche ripido
-		a.intento.dir.y = clampf((meta.y - a.pos.y) / maxf(piano(meta, a.pos), 1.0), -0.6, 0.15)
-		a.intento.dir = a.intento.dir.normalized()
-		a.intento.nota = &"addosso alla nave"
+## «segui» una nave: va dritto su quel punto della nave, anche il ponte. Con scarto 0 è chi ci si butta contro
+static func _su_una_nave(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
+	g.libera(0, 2)
+	var s: Vector3 = Campagna.punto(g.compito.get("scarto", [0, 0, 60]))
+	var dove: Vector3 = n.pos + n.avanti() * s.x + n.destra() * s.y + Vector3(0.0, s.z, 0.0)
+	var lontano: float = piano(dove, g.sq.capo.pos)
+	# troppo vicino e fuori dal muso: a girarle intorno stretto non ci arriva mai. Si allontana dritto e poi torna, più basso
+	var ora: Vector3 = _verso(g.sq.capo.vel, Vector3.FORWARD)
+	g.tappa = 1 if lontano < (3000.0 if g.tappa == 1 else 2200.0) and (g.tappa == 1 or _verso(dove - g.sq.capo.pos, ora).dot(ora) < 0.7) else 0
+	if g.tappa == 1:
+		_vai(g.sq.capo, g.sq.capo.pos + ora * 2000.0 + Vector3(0.0, dove.y + 200.0 - g.sq.capo.pos.y, 0.0), g.velocita)
+		g.sq.capo.intento.nota = &"mi allargo e torno"
+		return
+	dove += n.vel * (lontano / maxf(g.velocita, 30.0))
+	var sotto: Vector3 = dove - g.sq.capo.pos            # in linea retta fino al ponte
+	dove.y += maxf(lontano - 250.0, 0.0) * 0.15          # si scende arrivando: chi scende mentre vira finisce in mare
+	_vai(g.sq.capo, dove, g.velocita, false, 0.7)        # a tirare tutto un bimotore si impenna, e poi è troppo alto per scendere
+	if _verso(sotto, ora).dot(ora) > 0.95 and sotto.y < -0.15 * lontano:
+		g.sq.capo.intento.dir = Vector3(sotto.x, maxf(sotto.y, -0.4 * lontano), sotto.z).normalized()   # è alto e ce l'ha davanti: si butta
+	g.sq.capo.intento.nota = &"sulla nave"
 
 
 ## il posto accanto a chi si segue: lo stesso della partenza se si era già vicini, se no uno dei soliti, senza due sullo stesso

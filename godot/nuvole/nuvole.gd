@@ -116,9 +116,10 @@ func _texture_forme() -> ImageTexture3D:
 	var largo: int = MappaNuvole.NX * MappaNuvole.COLONNE
 	var alto: int = MappaNuvole.NY
 	var fondo: int = MappaNuvole.NZ * MappaNuvole.RIGHE
+	var volume: PackedByteArray = MappaNuvole.forme_intere()
 	var fette: Array[Image] = []
 	for z: int in fondo:
-		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, meteo.volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
+		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
 	var t := ImageTexture3D.new()
 	t.create(Image.FORMAT_RG8, largo, alto, fondo, false, fette)
 	return t

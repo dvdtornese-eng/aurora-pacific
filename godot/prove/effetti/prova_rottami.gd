@@ -208,6 +208,57 @@ func prova_un_colpo_lascia_il_segno_e_basta() -> void:
 	verifica(corpo.get_surface_override_material(0) == prima, "partita nuova: torna la vernice di prima")
 
 
+## Difetto del 22/12 (giro sui simulatori): con un'immagine a virgola mobile lunga, sui telefoni con OpenGL i danni si fermavano al primo aggiornamento.
+## Ora l'immagine è a 16 bit e tutto quello che ci si scrive deve sopravvivere a 16 bit: maschere dei colpi, tipo dei colpi, tempi del fuoco.
+func prova_i_numeri_dei_danni_stanno_in_sedici_bit() -> void:
+	var e: Effetti = _effetti()
+	var v: VistaMezzo = _aereo(1)
+	Mondo.tempo = 5003.25
+	e.evento(_evento(Evento.Tipo.INCENDIO, v, Vector3(1.6, 0.0, 0.4), &"serbatoio", 1.0))
+	for i: int in 40:
+		var colpo: Evento = _evento(Evento.Tipo.COLPO_AEREO, v, Vector3(1.4 + 0.05 * float(i), 0.0, 0.4), &"ala_radice", 0.3 if i % 3 > 0 else 0.9)
+		colpo.verso = Vector3(0.0, -0.8, -0.6)
+		e.evento(colpo)
+	e.danni.fotogramma()
+	var f: DanniVisibili.Ferito = e.danni._feriti[1]
+	uguale(e.danni._immagine.get_format(), Image.FORMAT_RGBAH, "l'immagine dei danni è a 16 bit")
+	uguale(e.danni._tessitura.get_format(), Image.FORMAT_RGBAH, "e la tessitura pure")
+	uguale(f.colpi.size(), DanniVisibili.COLPI_MAX, "la prova riempie tutti i posti dei colpi")
+	var toccati: int = 0
+	for cella: int in 32:
+		var c: Color = e.danni._immagine.get_pixel(DanniVisibili.CELLE + cella, f.riga)
+		for pezzo: float in [c.r, c.g, c.b]:
+			verifica(pezzo >= 0.0 and pezzo <= 255.0 and is_equal_approx(pezzo, roundf(pezzo)), "cella %d: pezzo di maschera intero (%f)" % [cella, pezzo])
+		toccati |= int(c.r) | int(c.g) << 8 | int(c.b) << 16
+	uguale(toccati, (1 << DanniVisibili.COLPI_MAX) - 1, "ogni colpo sta in almeno una cella, anche l'ultimo")
+	for i: int in f.colpi.size():
+		uguale(int(e.danni._immagine.get_pixel(i * 2 + 1, f.riga).a), int(f.colpi[i]["tipo"]), "colpo %d: il tipo resta quello" % i)
+	var zona: int = DanniVisibili.ZONE.find(&"ala_dx")
+	var letto: float = e.danni._immagine.get_pixel(DanniVisibili.ZONE_DA + 2, f.riga)[zona] * DanniVisibili.GIRO + e.danni._immagine.get_pixel(DanniVisibili.ZONE_DA + 4, f.riga)[zona]
+	vicino(letto, 5003.25, 0.02, "dopo un'ora e mezza il fuoco parte ancora dal secondo giusto")
+	var guscio: String = FileAccess.get_file_as_string("res://effetti/danni/danni.gdshaderinc")
+	verifica(guscio.contains("const float GIRO = %.1f;" % DanniVisibili.GIRO) and guscio.contains("ivec2(%d + cz * 8 + cx" % DanniVisibili.CELLE)
+		and guscio.contains("ivec2(%d, riga_dati)" % (DanniVisibili.ZONE_DA + 7)) and DanniVisibili.ZONE_DA + 8 == DanniVisibili.LARGO, "lo shader legge negli stessi posti")
+
+
+## nessun effetto riscrive immagini a virgola mobile lunga: vedi sopra
+func prova_niente_immagini_a_trentadue_bit() -> void:
+	for via: String in _sorgenti("res://effetti"):
+		var testo: String = FileAccess.get_file_as_string(via)
+		for formato: String in ["FORMAT_RF", "FORMAT_RGF", "FORMAT_RGBF", "FORMAT_RGBAF"]:
+			verifica(not testo.contains(formato), "%s: %s si blocca su OpenGL, usare il formato corto" % [via, formato])
+
+
+func _sorgenti(cartella: String) -> PackedStringArray:
+	var via: PackedStringArray = []
+	for nome: String in DirAccess.get_files_at(cartella):
+		if nome.ends_with(".gd"):
+			via.append(cartella.path_join(nome))
+	for sotto: String in DirAccess.get_directories_at(cartella):
+		via.append_array(_sorgenti(cartella.path_join(sotto)))
+	return via
+
+
 func prova_la_bruciatura_cresce_e_si_ferma() -> void:
 	var e: Effetti = _effetti()
 	var v: VistaMezzo = _aereo(1)

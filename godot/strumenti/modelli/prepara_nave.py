@@ -225,7 +225,7 @@ def forma(r, a, lav):
             'misure': np.ptp(np.concatenate([isola.v, scafo.v]), axis=0).round(2).tolist()}
     json.dump(dati, open(f'{lav}/dati.json', 'w'))
 
-    img = next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image.colorspace_settings.name == 'sRGB')
+    img = B.immagine_colore(mat)
     em = B.materiale_emette('originale', img=img)
     scafo.crea('Scafo_alto', em)
     isola.crea('Isola_alto', em)
@@ -549,27 +549,10 @@ def esporta(r, a, lav):
     for o in copie:
         B.solo(o)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    piani = [c for c in copie if c.name.startswith(('Ponte', 'Ascensore'))]
-    corpo = [c for c in copie if c not in piani][0]
-    if 'lontano_togli_sotto' in r:                               # da lontano le antenne e le minuzie non si vedono
-        q = B.leggi(corpo)
-        q = q.prendi(grandi_pezzi(q, r['lontano_togli_sotto']))
-        bpy.data.objects.remove(corpo)
-        corpo = q.crea('Corpo_lontano')
-    B.riduci(corpo, r['triangoli']['lontano'] - sum(B.triangoli(c) for c in piani), r.get('lontano_unisci', .02))
-    lont = B.fondi([corpo] + piani, 'Lontano')
-    lato = r['texture']['lontano']
-    lont.data.materials.clear()
-    lont.data.materials.append(spoglio('lontano'))
-    for p in lont.data.polygons:
-        p.material_index = 0
-    B.srotola(lont, lato, 66, 3)
-    emette = {m: B.materiale_emette('e_' + m, img=B.immagine(T + f)) for m, f in (('vernice', 'colore.webp'), ('ponte', 'ponte_colore.webp'))}
-    for o in pezzi:
-        o.data.materials[0] = emette[o.data.materials[0].name]
-    c = B.cuoci(lont, 'EMIT', lato, pezzi, .5, 2.0, 4, 4)
-    B.salva(c[..., :3], f'{lav}/tex/lontano_colore.webp')
-    lont.data.materials[0] = spoglio('lontano')
+    lont = L.forma(copie, r['triangoli']['lontano'], r.get('lontano_grana', .3), r.get('lontano_togli_sotto', 8))
+    nomi = {'vernice': '', 'ponte': 'ponte_'}
+    c = L.tinta(lont, pezzi, {k: f'{T}{v}colore.webp' for k, v in nomi.items()}, {k: f'{T}{v}orm.webp' for k, v in nomi.items()}, r['texture']['lontano'])
+    B.salva(c, f'{lav}/tex/lontano_colore.webp')
     lont.data.validate(clean_customdata=False)
     B.esporta([lont], f'{fuori}/{r["id"]}_lontano.glb')
     lontano = B.triangoli(lont)
