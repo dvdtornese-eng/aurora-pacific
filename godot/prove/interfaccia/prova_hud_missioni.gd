@@ -6,11 +6,6 @@ const Segni := preload("res://interfaccia/hud/segni.gd")
 const Pulsante := preload("res://interfaccia/hud/pulsante.gd")
 
 
-## l'aereo di un nucleo che dice il carico rimasto
-class Carico extends Aereo:
-	var carico_rimasto: int = 3
-
-
 ## un nucleo che dice anche di che gruppo è un aereo
 class DiGruppo extends Aereo:
 	var gruppo: StringName = &""
@@ -22,7 +17,8 @@ class Missione extends "res://prove/interfaccia/finta_volo.gd":
 	func prepara(dati: Dictionary, s: int) -> void:
 		con_nave = false
 		super.prepara(dati, s)
-		var c: Carico = Carico.new()
+		var c: Aereo = Aereo.new()
+		c.carico_rimasto = 3
 		c.id = giocatore.id
 		c.tipo = aereo
 		c.giocatore = true
@@ -143,7 +139,7 @@ func prova_carico_senza_parole() -> void:
 	for caso: Array in [["op3-m2", 1, [Pulsante.SILURO]], ["op3-m3", 3, [Pulsante.GRANDE, Pulsante.PICCOLA, Pulsante.PICCOLA]]]:
 		var p: Missione = Missione.new()
 		var b: Banco = _banco(caso[0], p)
-		(p.giocatore as Carico).carico_rimasto = caso[1]
+		p.giocatore.carico_rimasto = caso[1]
 		b.passi()
 		var tasto: Pulsante = b.hud.pulsanti[&"sgancio"]
 		verifica(tasto.visible and tasto.testo == "", "%s: il tasto c'è, senza scritte" % caso[0])
@@ -154,7 +150,7 @@ func prova_carico_senza_parole() -> void:
 		verifica(not b.passi().sgancio, "%s: una volta sola, anche tenendo" % caso[0])
 		b.dito(0, b.centro(tasto), false)
 		for r: int in [caso[1] - 1, 0]:
-			(p.giocatore as Carico).carico_rimasto = r
+			p.giocatore.carico_rimasto = r
 			b.passi()
 			uguale(tasto.restano, r, "%s: quante ne restano" % caso[0])
 		verifica(tasto.visible and tasto.spento, "%s: vuoto, il tasto resta lì spento" % caso[0])
@@ -296,7 +292,7 @@ func prova_obiettivi() -> void:
 	p = Missione.new()
 	p.aereo = &"tbf"
 	b = _banco("op3-m2", p)
-	(p.giocatore as Carico).carico_rimasto = 1
+	p.giocatore.carico_rimasto = 1
 	var hiryu: Nave = p.nave(&"hiryu", p.giocatore.pos + Vector3(0, -1200, -4000))
 	var altra: Nave = p.nave(&"nagara", p.giocatore.pos + Vector3(300, -1200, -2000), 101)
 	_evento(b, Evento.Tipo.OBIETTIVO, &"siluro", 0.0)
@@ -305,7 +301,7 @@ func prova_obiettivi() -> void:
 	_evento(b, Evento.Tipo.OBIETTIVO, &"incrociatore", 0.0)
 	b.passi()
 	uguale(_quanti(b, Segni.Specie.OBIETTIVO, altra.id), 1, "«la nave più vicina»")
-	(p.giocatore as Carico).carico_rimasto = 0
+	p.giocatore.carico_rimasto = 0
 	b.passi()
 	uguale(_quanti(b, Segni.Specie.OBIETTIVO), 0, "sganciato: le navi non si segnano più")
 	_evento(b, Evento.Tipo.OBIETTIVO, &"copri_sei", 0.0, 4)

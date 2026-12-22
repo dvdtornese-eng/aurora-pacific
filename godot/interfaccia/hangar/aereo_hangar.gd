@@ -34,8 +34,6 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	_modello = modello
 	_veste("")
 	_posa.add_child(modello)
-	# i .glb non hanno immagini: senza questo l'aereo è bianco e si disegnano insieme il modello vicino e quello da lontano
-	Vestito.metti(modello, s, Impostazioni.profilo_grafico().nome)
 	_carrello_giu(modello)
 	_leggi_maglie(modello)
 	_appoggia(imbardata)

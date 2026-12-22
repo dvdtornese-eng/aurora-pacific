@@ -17,14 +17,14 @@
   "sistema_aspetta_s": 0.5,
   "gia_detto_s": 1.5,
   "senza_voce": { "minimo_s": 1.6, "base_s": 0.6, "parole_al_secondo": 2.7 },
-  "voci": { "controllo": "terra", "mitragliere": "interfono" },
+  "voci": { "controllo": "terra", "torre": "terra", "terra": "terra", "mitragliere": "interfono" },
   "altre": "aereo",
   "timbri": {
    "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 6 },
    "aereo": { "radio": true, "alti_hz": 360, "bassi_hz": 3100, "sporco": 0.28, "fruscio_db": 1, "voce_db": 6, "sotto": ["radio_motore"] },
    "interfono": { "radio": false, "voce_db": -4, "sotto": ["interfono_vento", "interfono_motore"] }
   },
-  "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN" },
+  "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN", "due": "TWO", "torre": "TOWER", "terra": "BASE", "pilota-usa": "LEADER" },
   "sistema": {
    "abbattuto": { "pausa_s": 20, "ogni": 3 },
    "bombardiere_giu": { "pausa_s": 30 },

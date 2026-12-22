@@ -106,6 +106,7 @@ func _difetti(b: Banco, formato: String) -> PackedStringArray:
 
 
 func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
+	Impostazioni.scrivi("accesso/sottotitoli", true)      # il caso più pieno
 	for lato: String in ["destra", "sinistra"]:
 		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
 		for formato: String in Banco.FORMATI:
@@ -229,6 +230,7 @@ func prova_campi_che_il_nucleo_puo_non_avere() -> void:
 
 
 func prova_allarmi_e_radio() -> void:
+	Impostazioni.scrivi("accesso/sottotitoli", true)
 	var b: Banco = Banco.new(radice)
 	b.passi()
 	uguale(b.hud.spia.allarme, "", "in quota nessun allarme")

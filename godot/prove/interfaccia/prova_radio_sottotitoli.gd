@@ -12,6 +12,7 @@ var d: DirettoreAudio
 
 
 func _monta(formato: String) -> void:
+	Impostazioni.scrivi("accesso/sottotitoli", true)      # di partenza sono spenti: in volo niente scritte
 	b = Banco.new(radice, formato)
 	d = (load("res://audio/audio.tscn") as PackedScene).instantiate() as DirettoreAudio
 	radice.add_child(d)

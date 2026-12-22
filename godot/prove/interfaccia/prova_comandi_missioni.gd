@@ -2,6 +2,7 @@ extends Prova
 ## Freni di picchiata (tocco, tastiera, controller), tasto della vista, sguardo col dito, filmati.
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
+const DOPO: int = 45                 ## fotogrammi dopo i quali un tocco salta il filmato
 const REGIA: PackedScene = preload("res://regia/regia.tscn")
 
 
@@ -165,13 +166,17 @@ func prova_filmato() -> void:
 	b.dito(0, stick, false)
 	uguale(b.passi().rollio, 0.0, "e lasciato non resta incastrato")
 	b.dito(1, Vector2(700, 300), true)
+	b.dito(1, Vector2(700, 300), false)
+	verifica(r.filmato != null, "nei primi istanti il tocco che ha fatto partire la missione non lo salta")
+	b.passi(DOPO)
+	b.dito(1, Vector2(700, 300), true)
 	verifica(r.filmato == null, "un tocco qualsiasi lo salta")
 	v = b.passi()
 	verifica(not v.fuoco and b.hud.visible and b.hud.pulsanti[&"fuoco"].visible, "tornano strumenti e tasti, il tocco non ha sparato")
 	b.dito(1, Vector2(700, 300), false)
 	for modo: int in 3:
 		_proietta(r)
-		b.passi()
+		b.passi(DOPO)
 		if modo == 0:
 			b.tasto(KEY_SPACE, true)
 		elif modo == 1:

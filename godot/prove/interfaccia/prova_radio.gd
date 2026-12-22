@@ -254,13 +254,13 @@ func prova_con_lo_strumento_radio_spento_resta_l_interfono() -> void:
 
 func prova_una_battuta_che_manca_non_rompe_nulla() -> void:
 	_monta()
-	verifica(not ResourceLoader.exists("res://personaggi/voci/en/op3-m3_radio_flotta.res"), "op3-m3 non è registrata (se lo è, cambiare esempio)")
-	_dire("flotta", "op3-m3")
+	verifica(not ResourceLoader.exists("res://personaggi/voci/en/op1-s2_radio_vedetta.res"), "op1-s2 non è registrata (se lo è, cambiare esempio)")
+	_dire("vedetta", "op1-s2")
 	await _avanti(0.3)
 	verifica(coda.in_corso != null and coda.in_corso.voce == null, "tiene il canale")
 	verifica(not d.parlato.lettore.playing and d.parlato.trasmette, "si sente solo il canale che si apre")
 	verifica(_squelch() == 1, "lo squelch")
-	uguale(coda.sottotitolo().get("testo", ""), Campagna.testo(&"op3-m3.radio.flotta", StringName(Traduzioni.lingua)), "resta il testo")
+	uguale(coda.sottotitolo().get("testo", ""), Campagna.testo(&"op1-s2.radio.vedetta", StringName(Traduzioni.lingua)), "resta il testo")
 	await _avanti(12.0)
 	verifica(coda.in_corso == null, "e poi libera il canale")
 	_dire("questa_non_esiste")
