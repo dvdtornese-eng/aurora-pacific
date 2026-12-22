@@ -1,22 +1,55 @@
 file,righe,tipo,nella_build,classe,verso_godot,motivo
+.claude/REGOLE-AGENTI.md,20,documento,sì,A,si riusa (Node/Python sui dati),Regole comuni degli agenti: un'area ciascuno e controllo di proprietà. Valgono anche con Godot; la build ne controlla la lunghezza.
+.claude/agents/agente-audio.md,26,agente,sì,B,riferimento,Agente per audio e musica. Le regole valgono; aree e file (src web) vanno aggiornati per Godot.
+.claude/agents/agente-campagna.md,29,agente,sì,B,riferimento,"Agente per campagna e interfaccia (menu, HUD, lingue). Aree e file web da aggiornare per Godot."
+.claude/agents/agente-combattimento.md,30,agente,sì,B,riferimento,"Agente per combattimento e IA (nemici, navi, missioni). Ruolo da tenere; i file indicati sono web."
+.claude/agents/agente-mondo3d.md,23,agente,sì,B,riferimento,"Agente per terreno, navi, texture e mare. Ruolo da tenere; i file indicati sono web."
+.claude/agents/agente-strumenti.md,22,agente,sì,B,riferimento,"Agente per build, CI e strumenti. Parla di Vite e del workflow web: da riscrivere per Godot."
+.claude/agents/agente-vfx.md,22,agente,sì,B,riferimento,"Agente per effetti, kill cam e trailer. Ruolo da tenere; il trailer va ridotto a 15 s."
+.claude/agents/agente-volo.md,27,agente,sì,B,riferimento,"Agente per modello di volo, aerei e atterraggio. Ruolo da tenere; i file indicati sono web."
+.claude/agents/guardia-qa.md,20,agente,sì,B,riferimento,Agente di controllo qualità che custodisce main. Il ruolo resta; i controlli elencati sono del web.
+.claude/agents/semaforo.md,25,agente,sì,A,riferimento,"Agente del semaforo: un solo agente pubblica alla volta, con prova su tre dispositivi. Processo: si riusa."
+.githooks/pre-push,0,controllo,no,B,si riusa (Node/Python sui dati),Lancia il controllo dei conflitti prima del push: utile anche per il progetto Godot
+.github/workflows/avviso-disegni.yml,25,workflow,no,D,non serve,Avviso sui disegni di Eastern Island che chiama uno script inesistente (avviso-disegni). Da eliminare.
+.github/workflows/prova-webkit.yml,32,workflow,no,C,riferimento,Prova WebKit prima di entrare su main. Idea utile (prova prima su branch); i passi web si rifanno.
+.github/workflows/pubblica.yml,69,workflow,no,C,riferimento,"Pubblica il gioco web via FTP su Aruba. Con Godot la pubblicazione cambia (app native, store): da riscrivere."
+.gitignore,8,configurazione,no,B,non serve,Ignora node_modules e dist. Con Godot servono altre voci (cartelle di import ed export) e va riscritto.
+CLAUDE.md,19,documento,sì,B,riferimento,"Guida di repo: niente segreti, pubblicazione, controlli. Il rimando a Aruba e alla build web va cambiato per Godot."
+README.md,79,documento,no,B,riferimento,Presentazione del gioco con la copertina. Da aggiornare per Godot e per le piattaforme native.
+app-sorgenti/aurora-squadron/pacifico/AGGIUNGERE-UN-AEREO.md,97,documento,no,B,riferimento,Come si aggiunge un aereo: la scheda src/aerei diventa una scheda dati per Godot. Passi da riscrivere con la nuova struttura.
+app-sorgenti/aurora-squadron/pacifico/ALBERI.md,215,documento,no,B,riferimento,"Piano degli alberi (EZ-Tree, Meshy, LOD). Le scelte di stile valgono; le tecniche del browser no."
+app-sorgenti/aurora-squadron/pacifico/ARCHITETTURA.md,35,documento,no,C,riferimento,"Architettura del gioco three.js: strati e proprietà dei file. Da riscrivere per Godot, la struttura cambia."
+app-sorgenti/aurora-squadron/pacifico/CLAUDE.md,29,documento,sì,B,riferimento,"Guida corta per chi lavora al gioco, con comandi e percorsi web. Da aggiornare per Godot; la build la controlla (4 KB)."
+app-sorgenti/aurora-squadron/pacifico/CREDITS.md,333,documento,no,A,si riusa (Node/Python sui dati),Licenze e autori di ogni risorsa presa da fuori. Va conservato con Godot e aggiornato per ogni asset nuovo.
+app-sorgenti/aurora-squadron/pacifico/DECISIONI-DAVIDE.md,32,documento,no,A,riferimento,"Decisioni di Davide per area, con le regole di gioco (hangar 3D, scuola). Sono regole da portare in Godot."
+app-sorgenti/aurora-squadron/pacifico/PASSAGGIO-PROGETTO.md,392,documento,no,B,riferimento,Passaggio del progetto del 16/12 per chi riprende da zero. Contesto utile; le istruzioni web vanno riscritte.
+app-sorgenti/aurora-squadron/pacifico/PIANO-MASTER.md,326,documento,no,B,riferimento,Piano a gate con le richieste di Davide. Le fasi web sono superate; le richieste di gioco restano valide.
+app-sorgenti/aurora-squadron/pacifico/PROPRIETA.json,138,configurazione,sì,B,riferimento,"Chi possiede quale file, con percorsi web (src/). La build la legge: serve la stessa regola con le cartelle Godot."
+app-sorgenti/aurora-squadron/pacifico/REGOLE-GRAFICA.md,175,documento,no,B,riferimento,"Regole di rendering per three.js (camera, alberi, LOD). I principi di visuale valgono; le tecniche web no."
+app-sorgenti/aurora-squadron/pacifico/REGOLE-STORIA.md,1074,documento,no,A,riferimento,"Storia di tutte le regole di gioco (1074 righe, 231 KB). Sono le regole di gioco: si portano in Godot così come sono."
+app-sorgenti/aurora-squadron/pacifico/REINTRODUZIONE.md,534,documento,no,B,riferimento,Elenco delle novità tolte il 18/12 da reintrodurre una alla volta. Piano di lavoro da chiudere o riscrivere per Godot.
+app-sorgenti/aurora-squadron/pacifico/SEMAFORO-LUCCHETTO.json,11,configurazione,no,B,riferimento,"Lucchetto del semaforo: chi pubblica in questo momento. Stato del processo web: il meccanismo si riusa, i dati no."
+app-sorgenti/aurora-squadron/pacifico/SEMAFORO-REGOLE.md,15,documento,no,A,riferimento,"Regole del semaforo: un agente alla volta, nessuna pubblicazione senza prova. Il principio si riusa; i controlli web no."
+app-sorgenti/aurora-squadron/pacifico/SEMAFORO.json,6,configurazione,sì,B,si riusa (Node/Python sui dati),Luce del semaforo (verde o rosso). La build e il semaforo la leggono: il meccanismo si riusa.
+app-sorgenti/aurora-squadron/pacifico/STATO-PROGETTO.md,512,documento,no,B,riferimento,"Stato del progetto del 6/12 (512 righe), in gran parte superato. Da sostituire con uno stato per Godot."
 app-sorgenti/aurora-squadron/pacifico/strumenti/INDICE.md,312,documento,no,B,riferimento,Indice scritto a mano: cita script che non esistono (vedi elenco mancanti). Da rifare dai file veri per la nuova struttura.
-app-sorgenti/aurora-squadron/pacifico/strumenti/aereo-nuovo/SCHEDA-MODELLO.md,36,documento,no,B,riferimento,Scheda per un aereo nuovo con misure e stati. Campi utili; i rimandi a src/aerei e ai file web vanno cambiati.
-app-sorgenti/aurora-squadron/pacifico/strumenti/aereo-nuovo/nuovo-aereo.mjs,115,generatore,no,B,si riusa (Node/Python sui dati),Crea lo scheletro di un aereo scrivendo JS in src/aerei. In Godot serve una scheda risorsa; la logica di preparazione si tiene.
 app-sorgenti/aurora-squadron/pacifico/strumenti/a6m46-appiattisci.mjs,37,generatore,no,A,si riusa (Node/Python sui dati),Appiattisce i resti di Meshy sotto le ali dello Zero lavorando sui vertici del glb. Il file vale anche per Godot.
 app-sorgenti/aurora-squadron/pacifico/strumenti/a6m46-liscia-vetro.mjs,140,generatore,no,A,si riusa (Node/Python sui dati),Liscia la bolla del tettuccio dello Zero sui vertici senza aggiungere triangoli. Lavora sul glb: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/a6m46-prepara-carrello.mjs,103,generatore,no,B,si riusa (Node/Python sui dati),Copia quasi identica di prepara-carrello.mjs con filtri per lo Zero. Da unire con prepara-carrello in un solo strumento.
 app-sorgenti/aurora-squadron/pacifico/strumenti/a6m46-togli-pale.mjs,44,generatore,no,A,si riusa (Node/Python sui dati),Toglie le pale ferme dell'elica per colore dal glb grezzo di Meshy. Lavora sul file: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/ab-build.mjs,152,foto/misura,no,D,non serve,Confronto A/B tra due build web per uno shader. Lo shader web non esiste in Godot: non si porta.
 app-sorgenti/aurora-squadron/pacifico/strumenti/ab-grafica.mjs,108,foto/misura,no,D,non serve,Confronto A/B di uno shader three.js nella stessa pagina. Misura il rendering web: non si porta.
+app-sorgenti/aurora-squadron/pacifico/strumenti/aereo-nuovo/SCHEDA-MODELLO.md,36,documento,no,B,riferimento,Scheda per un aereo nuovo con misure e stati. Campi utili; i rimandi a src/aerei e ai file web vanno cambiati.
+app-sorgenti/aurora-squadron/pacifico/strumenti/aereo-nuovo/nuovo-aereo.mjs,115,generatore,no,B,si riusa (Node/Python sui dati),Crea lo scheletro di un aereo scrivendo JS in src/aerei. In Godot serve una scheda risorsa; la logica di preparazione si tiene.
 app-sorgenti/aurora-squadron/pacifico/strumenti/aggiungi-lod.mjs,123,generatore,no,A,si riusa (Node/Python sui dati),Aggiunge al glb una copia leggera (LOD) che condivide il materiale. Lavora sul file glb: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/alleggerisci-isola.mjs,110,generatore,no,A,si riusa (Node/Python sui dati),Alleggerisce il rilievo di un'isola per il telefono e ricava la mappa delle quote per la simulazione. Dato puro: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/alleggerisci-modello.mjs,262,generatore,no,A,si riusa (Node/Python sui dati),Riduce i modelli Sketchfab a un glb con un materiale e un atlante. Il file glb resta valido in Godot.
-app-sorgenti/aurora-squadron/pacifico/strumenti/audit-grafica.mjs,380,foto/misura,no,D,non serve,Audit del rendering: apre il gioco web in un browser e misura. Le metriche sono del web: in Godot si rifanno.
-app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/aghi.py,54,generatore,no,D,non serve,Toglie le lancette dipinte dalla foto di cabina del P-51D. P-51D fuori epoca: da confermare con Davide prima di eliminarlo.
+app-sorgenti/aurora-squadron/pacifico/strumenti/audit-grafica.mjs,380,foto/misura,no,C,riferimento,Audit del rendering: apre il gioco web in un browser e misura. Le metriche sono del web: in Godot si rifanno.
+app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/aghi.py,54,generatore,no,C,riferimento,Toglie le lancette dipinte dalla foto di cabina del P-51D. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna.
 app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/cabina.py,1793,generatore,no,B,si riusa (Node/Python sui dati),Genera le immagini di cabina di ogni aereo (1793 righe). Metodo utile; contiene dati di aerei fuori epoca da togliere.
 app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/converti.py,13,generatore,no,A,si riusa (Node/Python sui dati),Converte la foto di cabina in WebP con trasparenza. In Godot basta un PNG: il passo si riusa cambiando formato.
-app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/f4u-trailer.py,103,generatore,no,D,non serve,Cabina del Corsair per il trailer. Il F4U dopo giugno 1942 è fuori epoca: da confermare con Davide.
-app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/p51d-originale.webp,604,altro,no,D,non serve,"Foto originale della cabina del P-51D, fuori epoca. Da togliere se Davide conferma; controllare la licenza in CREDITS.md."
+app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/f4u-trailer.py,103,generatore,no,C,riferimento,Cabina del Corsair per il trailer. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna.
+app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/p51d-originale.webp,604,altro,no,C,riferimento,"Foto originale della cabina del P-51D, fuori epoca. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna."
 app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/quadranti.py,354,generatore,no,A,si riusa (Node/Python sui dati),"Disegna da zero i quadranti degli strumenti, senza foto di altri. Le immagini si riusano come texture in Godot."
 app-sorgenti/aurora-squadron/pacifico/strumenti/cabine/vedi.py,33,prova,no,C,riferimento,Anteprima della cabina su cielo e mare finti. Serve a guardare l'immagine: in Godot si fa nella scena.
 app-sorgenti/aurora-squadron/pacifico/strumenti/cadenza.mjs,145,foto/misura,no,D,non serve,Misura la cadenza dei fotogrammi nel browser (orologi e 30 fps di iPhone). Problema del web: Godot ha il suo passo fisso.
@@ -84,7 +117,7 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/foto-volo-carrello-pagina.js,42,
 app-sorgenti/aurora-squadron/pacifico/strumenti/foto-volo-carrello.mjs,32,foto/misura,no,C,riferimento,"Foto degli aerei in volo come nemici e gregari, senza carrello. Riferimento di cosa resta attaccato in volo."
 app-sorgenti/aurora-squadron/pacifico/strumenti/isole.mjs,129,controllo,sì,A,si riusa (Node/Python sui dati),Conta i gruppi di triangoli staccati di un glb: pezzi sospesi accanto all'aereo. Lavora sul glb: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/lingua-lato-misura.mjs,31,controllo,sì,B,si riusa (Node/Python sui dati),"Elenca per lingua le frasi del lato giapponese senza traduzione, chiamato da prova-regressioni. Logica da riusare sui nuovi file."
-app-sorgenti/aurora-squadron/pacifico/strumenti/lingua-misura.mjs,99,foto/misura,no,D,non serve,"Misura le righe di testo nel browser (fuori schermo, tagliate, sovrapposte). Dipende dal layout DOM: in Godot si rifà."
+app-sorgenti/aurora-squadron/pacifico/strumenti/lingua-misura.mjs,99,foto/misura,no,C,riferimento,"Misura le righe di testo nel browser (fuori schermo, tagliate, sovrapposte). Dipende dal layout DOM: in Godot si rifà."
 app-sorgenti/aurora-squadron/pacifico/strumenti/misura-scene.mjs,329,foto/misura,no,C,riferimento,"Misura le scene di riferimento nel browser, prima e dopo, con lo stesso seme. Idea di metodo utile; le misure sono web."
 app-sorgenti/aurora-squadron/pacifico/strumenti/misure-base.json,744,configurazione,no,A,si riusa (Node/Python sui dati),"Budget numerici (triangoli, chiamate, particelle) per fascia di dispositivo, con data e commit. Dati: si riusano come soglie."
 app-sorgenti/aurora-squadron/pacifico/strumenti/navi-1942-viste/fubuki-34.png,529,altro,no,B,riferimento,Vista di riferimento del Fubuki a tre quarti. Immagine di studio; controllare la licenza in CREDITS.md.
@@ -97,10 +130,10 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/navi-1942-viste/portaerei-fianco
 app-sorgenti/aurora-squadron/pacifico/strumenti/navi-1942-viste/portaerei-originale-34.png,474,altro,no,B,riferimento,Foto o render originale della portaerei a tre quarti. Controllare la licenza in CREDITS.md prima di tenerla.
 app-sorgenti/aurora-squadron/pacifico/strumenti/nuvole-originali/forme-meshy.glb,392,altro,no,A,si riusa (Node/Python sui dati),Forme di nuvole fatte con Meshy: sorgente del glb delle nuvole. Il file glb si riusa; controllare la licenza.
 app-sorgenti/aurora-squadron/pacifico/strumenti/origine-modelli.json,360,configurazione,sì,B,si riusa (Node/Python sui dati),Registro di origine e sha256 di ogni modello. Contiene il J-Fight e lo SBD fatti a codice e modelli fuori epoca: da aggiornare.
-app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-filtra-carrello.mjs,24,generatore,no,D,non serve,Toglie i portelli interni dal carrello del P-47D. P-47D fuori epoca: da confermare con Davide prima di eliminarlo.
-app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-foto-pagina.js,111,foto/misura,no,D,non serve,"Pagina web con three.js per le foto del P-47D, fuori epoca. Gira solo nel browser."
-app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-foto.mjs,28,foto/misura,no,D,non serve,"Foto di lavoro del P-47D, fuori epoca, con Chromium. Da eliminare se Davide conferma."
-app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-misura-carrello.mjs,10,generatore,no,D,non serve,Numeri del carrello del P-47D per la simulazione. P-47D fuori epoca: da confermare con Davide.
+app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-filtra-carrello.mjs,24,generatore,no,C,riferimento,Toglie i portelli interni dal carrello del P-47D. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna.
+app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-foto-pagina.js,111,foto/misura,no,C,riferimento,Pagina web con three. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna.
+app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-foto.mjs,28,foto/misura,no,C,riferimento,"Foto di lavoro del P-47D, fuori epoca, con Chromium. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna."
+app-sorgenti/aurora-squadron/pacifico/strumenti/p47d-misura-carrello.mjs,10,generatore,no,C,riferimento,Numeri del carrello del P-47D per la simulazione. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna.
 app-sorgenti/aurora-squadron/pacifico/strumenti/pilota-auto.mjs,72,altro,sì,A,da riscrivere come prova GUT/headless,Pilota automatico da caccia per le prove e la taratura. Logica semplice: da riscrivere come helper per i test GUT.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-alberi-pagina.js,323,foto/misura,no,D,non serve,Parte di prepara-alberi che gira nel browser con three.js. Solo per il web.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-alberi.mjs,556,generatore,no,B,riferimento,Crea le piante a ciuffi usando il browser per EZ-Tree. Stile da tenere; in Godot serve un altro generatore.
@@ -109,7 +142,7 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-carrello-rustwing.mjs,22
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-carrello.mjs,99,generatore,no,B,si riusa (Node/Python sui dati),Ricava il carrello che esce e rientra dal modello Meshy e scrive glb del carrello. Passi da tenere per tutti gli aerei.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-eroe.mjs,49,generatore,no,A,si riusa (Node/Python sui dati),Ultimo passo della portaerei del trailer: sposta la nave sul pelo dell'acqua nel glb. Lavora sul file: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-nuvole.mjs,479,generatore,no,B,si riusa (Node/Python sui dati),Prepara le nuvole di Davide (modelli Meshy) per il gioco. Passi utili; la scelta delle nuvole si rivede col nuovo motore.
-app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-p51.mjs,142,generatore,no,D,non serve,Prepara il P-51D «Lil Abner» del giocatore. Il P-51D è fuori epoca: da confermare con Davide prima di eliminarlo.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-p51.mjs,142,generatore,no,C,riferimento,Prepara il P-51D «Lil Abner» del giocatore. Il percorso si rifà in Blender; se l’aereo resta dipende dalla decisione sugli anni della campagna.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-piante.mjs,375,generatore,no,B,si riusa (Node/Python sui dati),Prepara piante e rocce di Davide da modelli Meshy pesanti. Passi di riduzione utili; alcune scelte sono per three.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-pilota-rig.py,195,generatore,no,A,si riusa (Node/Python sui dati),Prepara i piloti vivi con lo scheletro in Blender (Python). Il file glb di output si riusa in Godot.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prepara-portaerei.py,419,generatore,no,A,si riusa (Node/Python sui dati),"Prepara la portaerei giapponese in Blender, con rifinitura. Python sul file glb: si riusa."
@@ -136,7 +169,7 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prova-audio/portaerei.js,132,pro
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-campagna-browser.mjs,83,prova,no,C,riferimento,Prova nel browser della campagna a 100 missioni: mappa a tappe e briefing. Riferimento della campagna.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-carico-browser.mjs,121,prova,no,C,riferimento,"Prova nel browser del carico appeso: bombe, grappoli, razzi. Riferimento visivo; usa il percorso del repo tornil."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-carriera.mjs,121,prova,no,A,da riscrivere come prova GUT/headless,"Test in Node della carriera: gradi, medaglie, statistiche, salvataggio. Casi da copiare in GUT."
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-carta-tattica.mjs,156,prova,no,D,non serve,Prova della carta tattica e del foglio obiettivi nei formati web. Interfaccia DOM: in Godot si rifà.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-carta-tattica.mjs,156,prova,no,C,riferimento,Prova della carta tattica e del foglio obiettivi nei formati web. Interfaccia DOM: in Godot si rifà.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-cervello.mjs,203,prova,sì,A,da riscrivere come prova GUT/headless,"Test in Node del cervello dei computer: carrello, flap, decollo, atterraggio. Casi da copiare in GUT (regole 121)."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-cielo-browser.mjs,92,prova,no,C,riferimento,"Prova nel browser dei cieli: arcobaleno, pioggia, fulmine, ombre dei cumuli. Riferimento visivo."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-cine-lancio.mjs,63,prova,sì,B,da riscrivere come prova GUT/headless,Test delle riprese dal ponte con una cinepresa finta. Casi da copiare in GUT; la cinepresa va riscritta.
@@ -144,7 +177,7 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prova-cinegiornale.mjs,139,prova
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-cinema-browser.mjs,104,prova,no,C,riferimento,"Prova nel browser del cinema del replay, con inquadrature che cambiano da sole. Riferimento visivo."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-clip-browser.mjs,111,prova,no,C,riferimento,Prova nel browser del montaggio dei momenti migliori. Riferimento visivo.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-colpo.mjs,58,prova,no,B,da riscrivere come prova GUT/headless,Test del picco e del calo del colpo delle mitragliatrici con filtri di Web Audio. Casi utili; i filtri si rifanno in Godot.
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-comandi-armi.mjs,132,prova,no,D,non serve,Prova nel browser dei comandi delle armi (tasti e pulsanti a schermo). Interfaccia web: in Godot si rifà.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-comandi-armi.mjs,132,prova,no,C,riferimento,Prova nel browser dei comandi delle armi (tasti e pulsanti a schermo). Interfaccia web: in Godot si rifà.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-comandi-browser.mjs,187,prova,no,D,non serve,"Prova nel browser dei comandi a schermo (mancini, grandezza, gamepad). Interfaccia web."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-danni-browser.mjs,103,prova,no,C,riferimento,"Prova nel browser dei danni all'aereo: fori, fumo, olio sul vetro. Riferimento visivo."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-danni-terra-browser.mjs,89,prova,no,C,riferimento,Prova nel browser dei danni a terra su un cannone o un mezzo. Riferimento visivo.
@@ -160,8 +193,8 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prova-finale-campagna-browser.mj
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-flotta-browser.mjs,143,prova,no,C,riferimento,Prova nel browser della difesa della flotta con aerosiluranti e bombardieri. Riferimento.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-flotta-intercetta.mjs,23,prova,no,A,da riscrivere come prova GUT/headless,Test in Node della difesa della flotta: un attaccante abbattuto ogni N passi. Casi da copiare in GUT.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-flotta.mjs,48,prova,sì,A,da riscrivere come prova GUT/headless,"Test in Node della difesa della flotta: siluri, bombe sullo scafo, otto missioni. Casi da copiare in GUT."
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-fogli-schermo-browser.mjs,86,prova,no,D,non serve,Prova dei fogli del menu nel browser (START visibile senza scorrere). Layout web: in Godot si rifà.
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-foto-browser.mjs,316,prova,no,D,non serve,Prova nel browser della modalità foto con mouse e tocco. Interfaccia web: la foto si rifà in Godot.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-fogli-schermo-browser.mjs,86,prova,no,C,riferimento,Prova dei fogli del menu nel browser (START visibile senza scorrere). Layout web: in Godot si rifà.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-foto-browser.mjs,316,prova,no,C,riferimento,Prova nel browser della modalità foto con mouse e tocco. Interfaccia web: la foto si rifà in Godot.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-foto-fuoco.mjs,163,prova,sì,B,da riscrivere come prova GUT/headless,"Test della profondità di campo della modalità foto, con formula di three. La formula si porta; la scheda è del web."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-foto.mjs,243,prova,sì,D,non serve,"Test della modalità foto con un DOM finto (scatto, anteprima, SAVE). Logica di pagina web."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-freccia-browser.mjs,159,prova,no,C,riferimento,Prova nel browser della freccia di bordo con tipo e distanza. Riferimento dell'HUD.
@@ -170,9 +203,9 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prova-fx.mjs,291,prova,no,C,rife
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-gancio-browser.mjs,73,prova,no,C,riferimento,Prova nel browser del gancio d'arresto attaccato alla coda. Riferimento; collaudo lento a mano.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-gregari-browser.mjs,129,prova,no,C,riferimento,"Prova nel browser dei gregari: pulsante ordini, radio, foto. Riferimento dell'interfaccia."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-gregari.mjs,109,prova,no,B,da riscrivere come prova GUT/headless,"Codifica i gregari per capitolo (2,1,0), cioè la regola dei capitoli 1-3 che contraddice «80 missioni su 100 senza gregari». Da riscrivere."
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-hangar-browser.mjs,235,prova,no,D,non serve,Prova nel browser del foglio LOADOUT e dell'hangar. Interfaccia web: in Godot si rifà.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-hangar-browser.mjs,235,prova,no,C,riferimento,Prova nel browser del foglio LOADOUT e dell'hangar. Interfaccia web: in Godot si rifà.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-hangar.mjs,183,prova,no,A,da riscrivere come prova GUT/headless,"Test in Node dei carichi dell'hangar: nessuna arma nel Dogfight, voli identici. Casi da copiare in GUT."
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-hangar3d-browser.mjs,184,prova,no,D,non serve,Prova nel browser dell'hangar 3D con l'aereo che cambia. Scena web: in Godot si rifà.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-hangar3d-browser.mjs,184,prova,no,C,riferimento,Prova nel browser dell'hangar 3D con l'aereo che cambia. Scena web: in Godot si rifà.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-inquadratura.mjs,126,prova,sì,B,da riscrivere come prova GUT/headless,Test in Node che l'inquadratura da dietro tiene intero l'aereo nel rettangolo sicuro. Regola da portare; usa three e glb.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-inquadrature-nave.mjs,267,prova,sì,B,da riscrivere come prova GUT/headless,Test in Node della camera del trailer e della portaerei (fumaiolo fuori campo). Regola da portare; il trailer va ridotto.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-inquadrature-trailer.mjs,196,prova,sì,B,da riscrivere come prova GUT/headless,Test in Node di mani ferme e spari nel trailer. Il trailer di 36 s va ridotto a 15 s e solo gioco vero.
@@ -181,8 +214,8 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prova-insegui.mjs,42,prova,no,B,
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-killcam-browser.mjs,124,prova,no,C,riferimento,Prova nel browser della kill cam: abbattimento finto e tempo rallentato. Riferimento visivo.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-lati-carriera.mjs,60,prova,sì,A,da riscrivere come prova GUT/headless,"Test in Node delle due carriere (americana e giapponese), salvataggi vecchi e cambio aereo. Casi da copiare in GUT."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-lato-browser.mjs,113,prova,no,C,riferimento,Prova nel browser dei gregari dalla parte del giocatore (regola 51). Riferimento.
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-lingua-browser.mjs,118,prova,no,D,non serve,"Prova della lingua italiana nel browser (frasi mancanti, testi fuori riquadro). Interfaccia web: da rifare in Godot."
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-lingua-layout.mjs,172,prova,no,D,non serve,"Prova dei testi di tutte le lingue nei formati web (iPhone, iPad, Mac). Layout DOM: in Godot si rifà."
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-lingua-browser.mjs,118,prova,no,C,riferimento,"Prova della lingua italiana nel browser (frasi mancanti, testi fuori riquadro). Interfaccia web: da rifare in Godot."
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-lingua-layout.mjs,172,prova,no,C,riferimento,"Prova dei testi di tutte le lingue nei formati web (iPhone, iPad, Mac). Layout DOM: in Godot si rifà."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-luce-aria-browser.mjs,85,prova,no,C,riferimento,"Prova nel browser della luce nell'aria: nebbia, arcobaleno, raggi di sole. Riferimento visivo."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-luce-aria.mjs,105,prova,sì,B,da riscrivere come prova GUT/headless,"Test in Node della luce nell'aria cielo per cielo, con three. Casi da copiare; la luce si rifà in Godot."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-menu-fazione-browser.mjs,104,prova,no,D,non serve,Prova nel browser del menu delle fazioni. Interfaccia web.
@@ -213,10 +246,10 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/prova-regressioni.mjs,1789,prova
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-replay-browser.mjs,152,prova,no,C,riferimento,Prova nel browser della kill cam sulle navi e del replay. Riferimento.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-rottami.mjs,213,prova,no,C,riferimento,Prova dei rottami con la fisica Jolt nel gioco web. Godot può usare Jolt: riferimento del comportamento.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-rustwing-browser.mjs,112,prova,no,D,non serve,Prova nel browser del Rustwing Relic su tutti i dispositivi. Aereo fuori epoca.
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-salto-volume-browser.mjs,93,prova,no,D,non serve,"Prova del salto di volume tra menu e volo nel browser, con ffmpeg e LUFS. Problema di Web Audio: da rifare in Godot."
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-salto-volume-browser.mjs,93,prova,no,C,riferimento,"Prova del salto di volume tra menu e volo nel browser, con ffmpeg e LUFS. Problema di Web Audio: da rifare in Godot."
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scala.mjs,101,prova,no,A,da riscrivere come prova GUT/headless,Test in Node della scala di risoluzione su telefoni finti: tempo per fotogramma e tetto. Casi da copiare in GUT.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scorta-sola.mjs,32,prova,sì,A,da riscrivere come prova GUT/headless,Test in Node: i B-17 da scortare soli non devono arrivare al traguardo. Caso da copiare in GUT.
-app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scuola-browser.mjs,136,prova,no,D,non serve,Prova nel browser della scuola di volo con sito finto. Interfaccia web: in Godot si rifà.
+app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scuola-browser.mjs,136,prova,no,C,riferimento,Prova nel browser della scuola di volo con sito finto. Interfaccia web: in Godot si rifà.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scuola-segni-browser.mjs,100,prova,no,C,riferimento,Prova nel browser dei segni della scuola davanti all'aereo. Riferimento della regola.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-scuola.mjs,179,prova,no,A,da riscrivere come prova GUT/headless,Test in Node della sessione unica della scuola di volo (22 passi). Casi da copiare in GUT.
 app-sorgenti/aurora-squadron/pacifico/strumenti/prova-sgancio-browser.mjs,99,prova,no,C,riferimento,"Prova nel browser dello sgancio dal pilone: bomba, siluro, razzi. Riferimento."
@@ -251,37 +284,14 @@ app-sorgenti/aurora-squadron/pacifico/strumenti/togli-moncone.mjs,533,generatore
 app-sorgenti/aurora-squadron/pacifico/strumenti/togli-pilota-dipinto.mjs,38,generatore,no,A,si riusa (Node/Python sui dati),Toglie dal glb il pilota che Meshy ha lasciato nel guscio. Lavora sul file glb: si riusa.
 app-sorgenti/aurora-squadron/pacifico/strumenti/trema-riva.mjs,189,foto/misura,no,D,non serve,"Misura se il mare copre la riva e se la riva trema, in Chromium e WebKit. Problema del web e di Safari."
 app-sorgenti/aurora-squadron/pacifico/strumenti/voci-trailer.py,87,generatore,no,B,si riusa (Node/Python sui dati),Genera le quattro voci radio del trailer con Kokoro. Il trailer va ridotto a 15 s; la voce si può riusare.
-app-sorgenti/aurora-squadron/pacifico/AGGIUNGERE-UN-AEREO.md,97,documento,no,B,riferimento,Come si aggiunge un aereo: la scheda src/aerei diventa una scheda dati per Godot. Passi da riscrivere con la nuova struttura.
-app-sorgenti/aurora-squadron/pacifico/ALBERI.md,215,documento,no,B,riferimento,"Piano degli alberi (EZ-Tree, Meshy, LOD). Le scelte di stile valgono; le tecniche del browser no."
-app-sorgenti/aurora-squadron/pacifico/ARCHITETTURA.md,35,documento,no,C,riferimento,"Architettura del gioco three.js: strati e proprietà dei file. Da riscrivere per Godot, la struttura cambia."
-app-sorgenti/aurora-squadron/pacifico/CLAUDE.md,29,documento,sì,B,riferimento,"Guida corta per chi lavora al gioco, con comandi e percorsi web. Da aggiornare per Godot; la build la controlla (4 KB)."
-app-sorgenti/aurora-squadron/pacifico/CREDITS.md,333,documento,no,A,si riusa (Node/Python sui dati),Licenze e autori di ogni risorsa presa da fuori. Va conservato con Godot e aggiornato per ogni asset nuovo.
-app-sorgenti/aurora-squadron/pacifico/DECISIONI-DAVIDE.md,32,documento,no,A,riferimento,"Decisioni di Davide per area, con le regole di gioco (hangar 3D, scuola). Sono regole da portare in Godot."
-app-sorgenti/aurora-squadron/pacifico/PASSAGGIO-PROGETTO.md,392,documento,no,B,riferimento,Passaggio del progetto del 16/12 per chi riprende da zero. Contesto utile; le istruzioni web vanno riscritte.
-app-sorgenti/aurora-squadron/pacifico/PIANO-MASTER.md,326,documento,no,B,riferimento,Piano a gate con le richieste di Davide. Le fasi web sono superate; le richieste di gioco restano valide.
-app-sorgenti/aurora-squadron/pacifico/PROPRIETA.json,138,configurazione,sì,B,riferimento,"Chi possiede quale file, con percorsi web (src/). La build la legge: serve la stessa regola con le cartelle Godot."
-app-sorgenti/aurora-squadron/pacifico/REGOLE-GRAFICA.md,175,documento,no,B,riferimento,"Regole di rendering per three.js (camera, alberi, LOD). I principi di visuale valgono; le tecniche web no."
-app-sorgenti/aurora-squadron/pacifico/REGOLE-STORIA.md,1074,documento,no,A,riferimento,"Storia di tutte le regole di gioco (1074 righe, 231 KB). Sono le regole di gioco: si portano in Godot così come sono."
-app-sorgenti/aurora-squadron/pacifico/REINTRODUZIONE.md,534,documento,no,B,riferimento,Elenco delle novità tolte il 18/12 da reintrodurre una alla volta. Piano di lavoro da chiudere o riscrivere per Godot.
-app-sorgenti/aurora-squadron/pacifico/SEMAFORO-LUCCHETTO.json,11,configurazione,no,B,riferimento,"Lucchetto del semaforo: chi pubblica in questo momento. Stato del processo web: il meccanismo si riusa, i dati no."
-app-sorgenti/aurora-squadron/pacifico/SEMAFORO-REGOLE.md,15,documento,no,A,riferimento,"Regole del semaforo: un agente alla volta, nessuna pubblicazione senza prova. Il principio si riusa; i controlli web no."
-app-sorgenti/aurora-squadron/pacifico/SEMAFORO.json,6,configurazione,sì,B,si riusa (Node/Python sui dati),Luce del semaforo (verde o rosso). La build e il semaforo la leggono: il meccanismo si riusa.
-app-sorgenti/aurora-squadron/pacifico/STATO-PROGETTO.md,512,documento,no,B,riferimento,"Stato del progetto del 6/12 (512 righe), in gran parte superato. Da sostituire con uno stato per Godot."
-.claude/REGOLE-AGENTI.md,20,documento,sì,A,si riusa (Node/Python sui dati),Regole comuni degli agenti: un'area ciascuno e controllo di proprietà. Valgono anche con Godot; la build ne controlla la lunghezza.
-.claude/agents/agente-audio.md,26,agente,sì,B,riferimento,Agente per audio e musica. Le regole valgono; aree e file (src web) vanno aggiornati per Godot.
-.claude/agents/agente-campagna.md,29,agente,sì,B,riferimento,"Agente per campagna e interfaccia (menu, HUD, lingue). Aree e file web da aggiornare per Godot."
-.claude/agents/agente-combattimento.md,30,agente,sì,B,riferimento,"Agente per combattimento e IA (nemici, navi, missioni). Ruolo da tenere; i file indicati sono web."
-.claude/agents/agente-mondo3d.md,23,agente,sì,B,riferimento,"Agente per terreno, navi, texture e mare. Ruolo da tenere; i file indicati sono web."
-.claude/agents/agente-strumenti.md,22,agente,sì,B,riferimento,"Agente per build, CI e strumenti. Parla di Vite e del workflow web: da riscrivere per Godot."
-.claude/agents/agente-vfx.md,22,agente,sì,B,riferimento,"Agente per effetti, kill cam e trailer. Ruolo da tenere; il trailer va ridotto a 15 s."
-.claude/agents/agente-volo.md,27,agente,sì,B,riferimento,"Agente per modello di volo, aerei e atterraggio. Ruolo da tenere; i file indicati sono web."
-.claude/agents/guardia-qa.md,20,agente,sì,B,riferimento,Agente di controllo qualità che custodisce main. Il ruolo resta; i controlli elencati sono del web.
-.claude/agents/semaforo.md,25,agente,sì,A,riferimento,"Agente del semaforo: un solo agente pubblica alla volta, con prova su tre dispositivi. Processo: si riusa."
-.github/workflows/avviso-disegni.yml,25,workflow,no,D,non serve,Avviso sui disegni di Eastern Island che chiama uno script inesistente (avviso-disegni). Da eliminare.
-.github/workflows/prova-webkit.yml,32,workflow,no,C,riferimento,Prova WebKit prima di entrare su main. Idea utile (prova prima su branch); i passi web si rifanno.
-.github/workflows/pubblica.yml,69,workflow,no,D,non serve,"Pubblica il gioco web via FTP su Aruba. Con Godot la pubblicazione cambia (app native, store): da riscrivere."
-.gitignore,8,configurazione,no,B,non serve,Ignora node_modules e dist. Con Godot servono altre voci (cartelle di import ed export) e va riscritto.
-CLAUDE.md,19,documento,sì,B,riferimento,"Guida di repo: niente segreti, pubblicazione, controlli. Il rimando a Aruba e alla build web va cambiato per Godot."
-README.md,79,documento,no,B,riferimento,Presentazione del gioco con la copertina. Da aggiornare per Godot e per le piattaforme native.
+docs/img/cinegiornale.jpg,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/img/cover.jpg,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/img/flotta.jpg,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/img/kodachrome.jpg,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/img/portaerei.jpg,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/img/volo.jpg,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/media/aurora-pacific-gameplay.gif,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/media/aurora-pacific-gameplay.mp4,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
+docs/media/aurora-pacific-vertical.mp4,0,documento,no,C,riferimento,Immagine o video di presentazione del gioco web: da rifare con il gioco Godot
 package-lock.json,1654,configurazione,no,D,non serve,"Blocco delle dipendenze npm (93 pacchetti: three, jolt, vite). Con Godot non c'è npm: da eliminare."
-package.json,37,configurazione,no,D,non serve,Script di build e prova del gioco web (catena lunga in build). Con Godot i comandi cambiano: da riscrivere.
+package.json,37,configurazione,no,C,riferimento,Script di build e prova del gioco web (catena lunga in build). Con Godot i comandi cambiano: da riscrivere.

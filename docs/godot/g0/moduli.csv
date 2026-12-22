@@ -1,4 +1,9 @@
 file,righe,area,classe,verso_godot,motivo
+../src/font/chakra-petch-latin-500-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/chakra-petch-latin-600-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/chakra-petch-latin-700-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/ibm-plex-mono-latin-500-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
+../src/font/saira-stencil-one-latin-400-normal.woff2,0,campagna,A,dato da convertire,"Carattere usato da stile.css, licenza OFL: si riusa in TTF aggiungendo il testo della licenza, che nel repository manca"
 index.html,560,qa,C,riferimento,"Interfaccia DOM da rifare con nodi Control. Riga 312 parla di stallo, riga 428 di trailer di 15 s (è di 36 s)."
 prova.mjs,349,qa,B,logica da riscrivere,"Prove di determinismo, navi, volo e 100 missioni da riportare in GDScript. Oggi fallisce: 11 righe vietate in sim/mondo.js."
 public/font/LICENZA-courier-prime.txt,93,campagna,A,dato da convertire,Testo SIL OFL di Courier Prime: va incluso nelle app (crediti o file di licenze).
@@ -70,19 +75,19 @@ src/grafica/atmosfera.js,138,vfx,B,logica da riscrivere,Prospettiva aerea buona.
 src/grafica/bacheca.js,65,mondo3d,C,riferimento,"Bacheca e medaglie fatte con scatole, cilindri ed estrusioni in codice: vietato, servono .glb. Restano colori e disposizione"
 src/grafica/basi.js,545,mondo3d,C,riferimento,"La pianta delle basi (piantaBasi, seme fisso) si può esportare come dato; tende, cannoni e sacchetti sono modellati in codice"
 src/grafica/cabine.js,22,mondo3d,A,dato da convertire,Tabella dei punti di mira e del raggio del collimatore per ogni foto cabina: si copia 1:1 in una Resource
-src/grafica/cabine/a6m.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/b25.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/c47.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/f4u.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/f6f.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/g3m.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/jfight.webp,0,mondo3d,B,dato da convertire,Cabina di un aereo fuori epoca o di fantasia (jfight): riusabile come immagine solo se l'aereo resta nel gioco
-src/grafica/cabine/p38.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/p47.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/p51d.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/rustwing.webp,0,mondo3d,B,dato da convertire,Cabina di un aereo fuori epoca o di fantasia (rustwing): riusabile come immagine solo se l'aereo resta nel gioco
-src/grafica/cabine/sbd.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
-src/grafica/cabine/tbf.webp,0,mondo3d,A,dato da convertire,"Foto 2D della cabina, riusabile come texture. Scattata da modello Blender fatto a script, non Meshy [DA VERIFICARE la regola]"
+src/grafica/cabine/a6m.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/b25.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/c47.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/f4u.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/f6f.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/g3m.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/jfight.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/p38.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/p47.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/p51d.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/rustwing.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/sbd.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
+src/grafica/cabine/tbf.webp,0,mondo3d,C,riferimento,"Foto 2D della cabina: in Godot serve la cabina 3D vera. Resta il riferimento per quadranti, colori e posizioni"
 src/grafica/caccia.js,137,mondo3d,B,dato da convertire,"La tabella CACCIA (eliche, abitacolo, attacchi) è un dato; caricamento e cloni diventano scene Godot per ogni aereo"
 src/grafica/cache-vecchia.js,26,mondo3d,D,non serve,"Pulisce service worker del browser, inutile nelle app native. grep: importato da flotta, mustang, caccia, carrello, nuvole, piante"
 src/grafica/carrelli.js,185,volo,B,dato da convertire,Scatole che tagliano il carrello dal guscio a runtime: tagliare una volta nei .glb. ASSETTO ed ELICHE si copiano. Usato da nemici3d

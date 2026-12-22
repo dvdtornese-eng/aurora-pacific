@@ -27,7 +27,7 @@ Verificato sul web il 22/12/2026.
 | Google Play | account sviluppatore | 25 USD una volta |
 | Steam | Steam Direct | 100 USD a gioco, restituiti dopo 1.000 USD di vendite |
 
-Sul Mac di Davide oggi: M3 Pro, 36 GB, macOS 27.2, Xcode 27.3, simulatori iOS 27.2, Blender 5.3.0, **Godot 4.7.2 (non 4.8) senza i pacchetti di esportazione**, nessun account Apple dentro Xcode, nessun Android SDK, 48 GB liberi.
+Sul Mac oggi: Xcode 27.3 con i simulatori iOS, Blender 5.3.0, **Godot 4.7.2 (non 4.8) senza i pacchetti di esportazione**, nessun account Apple dentro Xcode, nessun Android SDK. Nel cloud Godot 4.8 si scarica dal sito delle release e funziona, foto comprese.
 
 ## Componenti da valutare in G1 e G2
 

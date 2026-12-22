@@ -1,21 +1,21 @@
 # G0, area mondo 3D, effetti, danni visibili, camere e trailer
 
-Base letta: main `4684658`. Percorsi sotto `app-sorgenti/aurora-squadron/pacifico/src/`. File per file in `moduli.csv`, modelli in `modelli.csv`.
+Base letta: main `4684658`. Percorsi sotto `app-sorgenti/aurora-squadron/pacifico/src/`. File per file in `moduli.csv`, modelli in `modelli.csv`. Le classi valide sono quelle dei CSV; qui sono riassunte per sistema.
 
 ## Mondo e disegno
 
 | Sistema | File | Classe | Verso Godot |
 |---|---|---|---|
-| Scena e ciclo di disegno | `scena.js` (2.328 righe, `creaScena` circa 1.650) | B come regole, codice da riscrivere | scene e nodi separati |
-| Inquadratura e scala | `inquadratura.js`, `scala.js` | A | numeri da copiare |
+| Scena e ciclo di disegno | `scena.js` (2.328 righe, `creaScena` circa 1.650) | C | riferimento: scene e nodi separati |
+| Inquadratura e scala | `inquadratura.js`, `scala.js` | B | numeri da copiare, codice da riscrivere |
 | Post-produzione | bloom, tono Neutral, MSAA/SMAA | B | `Environment` di Godot |
 | Mare | FFT già cotta più 2 onde, Fresnel, barriera dal fondale | B | formule nello shader Godot, riflessi da aggiungere |
-| Isole e piante | `grafica/terra.js` (1.452), sottobosco | B | heightmap e MultiMesh, edifici da rifare |
+| Isole e piante | `grafica/terra.js` (1.452), `grafica/sottobosco.js` | C | heightmap e MultiMesh, edifici da rifare |
 | Nuvole e meteo | `grafica/nuvole.js`, `grafica/meteo.js` | B | forme riusabili; volumetriche sui PC |
-| Navi e aerei in scena | `nemici3d.js` (1.651), `flotta.js` | B la logica, C i modelli | nodi con LOD |
+| Navi e aerei in scena | `nemici3d.js` (1.651), `flotta.js` | C `nemici3d.js`, B `flotta.js` | nodi con LOD |
 | Dettagli navi, uomini, jeep, edifici, basi | `dettagli-navi.js`, `uomo.js`, `lso.js`, `vita-ponte.js`, `basi.js`, `terra.js` | C | sono modelli costruiti in codice, vietati |
 | Cabine | 13 immagini 2D webp 2477×2084 | C | cabina 3D vera |
-| Hangar 3D | `grafica/hangar*` | B | scena Godot |
+| Hangar 3D | `grafica/hangar3d.js` | C | scena Godot nuova, stessa idea |
 | Accorgimenti da browser (ritaglio, riduci, occlusione, posa-nave, taglio, cache-vecchia) | `grafica/` | D | Godot li fa da solo |
 
 **Assenti oggi:** occlusione ambientale, profondità di campo in volo, motion blur, illuminazione globale, riflessi di scena, ombre a cascata. Livelli grafici: 3 (High, Medium, Low) contro i 5 chiesti.
@@ -24,12 +24,12 @@ Base letta: main `4684658`. Percorsi sotto `app-sorgenti/aurora-squadron/pacific
 
 | Sistema | File | Classe | Verso Godot |
 |---|---|---|---|
-| Esplosioni, fumo, fuoco, spruzzi | `grafica/effetti.js`, `fiamme.js` | B | si tengono **ricette, tempi, colori e quantità**, il codice si riscrive in `GPUParticles3D` |
+| Esplosioni, fumo, fuoco, spruzzi | `grafica/effetti.js` (C), `grafica/fiamme.js` (B) | C e B | si tengono **ricette, tempi, colori e quantità**, il codice si riscrive in `GPUParticles3D` |
 | Nastri, scie, traccianti | `grafica/nastri.js`, `grafica/traccianti.js` | B | idem; attenzione, le scie di particelle non esistono nel Godot per browser |
-| Effetti Effekseer: scoppio, colpo, flak | `grafica/fx/effetti/*.efkproj` | A i progetti, D i `.efk` | rigenerare `.efkefc` dai `.efkproj` con il plugin EffekseerForGodot4 (compatibilità con 4.8 `[DA VERIFICARE]`) |
+| Effetti Effekseer: scoppio, colpo, flak | `grafica/fx/effetti/*.efkproj` | B i progetti, D i `.efk` | rigenerare `.efkefc` dai `.efkproj` con il plugin EffekseerForGodot4 (compatibilità con 4.8 `[DA VERIFICARE]`) |
 | Motore Effekseer web | `grafica/fx/vendor/`, `fx/effekseer.js` | D | lo sostituisce il plugin |
 | Rottami con Jolt | `grafica/rottami.js` | B | Jolt è già dentro Godot |
-| Danni sul modello | `grafica/danni-aereo.js`, `grafica/superfici.js` | B | maschere nello shader, pezzi tagliati nel `.glb` |
+| Danni sul modello | `grafica/danni-aereo.js` (B), `grafica/superfici.js` (C) | B e C | maschere nello shader, pezzi tagliati nel `.glb` |
 | Scossa, camere, kill cam | `replay-cam.js`, `killcam.js`, `cine-lancio.js`, `insegui.js` | B | tempi e curve da copiare |
 
 Limiti di oggi: tutte le particelle sono calcolate dal processore; non sono morbide dove toccano acqua e terra; gli scoppi non illuminano la scena; esplosioni e fuoco sono buoni per il web, lontani da un gioco commerciale.
@@ -39,6 +39,13 @@ Difetti verificati:
 2. I rottami non nascono quando è attiva la cinepresa (`scena.js:1356`).
 3. Nessuna gestione della perdita del contesto grafico (`webglcontextlost`): se iOS la toglie, lo schermo resta fermo.
 4. Le cabine occupano circa 20 MB l'una in memoria e non si liberano (`hud.js:851-855`).
+
+## Materiali, texture, shader, animazioni
+
+- **Shader:** 25 file hanno codice GLSL scritto a mano (mare, nuvole, terra, meteo, vetri, elica, fiamme, nastri). Le formule di mare, nuvole, atmosfera e fiamme si portano nel linguaggio degli shader di Godot, che è molto simile; gli agganci interni a three.js no.
+- **Texture:** 13 modelli hanno colore 2048 più normali e rugosità 1024; 30 hanno un atlante da 1024; 18 non hanno texture (colori nei vertici o solo forma). Per un gioco nativo sono poche: si riparte dagli originali 2K e 4K.
+- **Materiali:** 59 modelli su 71 hanno un solo materiale. Vetro, metallo nudo, gomma e tela vanno separati, altrimenti riflettono tutti allo stesso modo.
+- **Animazioni:** nessuno dei 71 modelli ne contiene. Solo i due piloti hanno uno scheletro (13 ossa). Eliche, carrelli, flap e teste si muovono da codice. Per Godot servono parti staccate con il perno giusto e animazioni vere per piloti ed equipaggi.
 
 ## Trailer
 

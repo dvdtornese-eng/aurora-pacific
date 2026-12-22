@@ -331,3 +331,10 @@ rifatto il 6/12 (schiocco, corpo basso e coda, quattro varianti calcolate all'av
 | SBD Dauntless, carrello (16/12) | Fatto in codice (`strumenti/carrello-sbd-a-codice.mjs`), forma [DA VERIFICARE]. File: `src/modelli/carrello-sbd.glb` | Nostro |
 | Cabina del SBD Dauntless: `sbd.webp` (16/12) | Fatta da noi in Blender con `strumenti/cabine/cabina.py sbd` (cruscotto con i quadranti di `quadranti.py`, muso, collimatore), stessa tecnica delle altre cabine; strumenti, targhette e colori sono ispirati, non copiati da foto [DA VERIFICARE con Davide: somiglianza alla cabina vera] | Nostro |
 | Font giapponese «Noto Sans JP» ridotto (16/12) | Google / Adobe, pesi 400 e 700, ridotti ai soli caratteri dei dizionari ja con fonttools da `strumenti/crea-font-giapponese.mjs` (sorgente: pacchetto npm @expo-google-fonts/noto-sans-jp). File: `src/font/noto-sans-jp-400.woff2`, `noto-sans-jp-700.woff2`; si scarica solo in giapponese | SIL OFL 1.1 (testo: https://openfontlicense.org) |
+
+## Skill di sviluppo (22/12, `.claude/skills/`, non entrano nel gioco)
+
+| Che cosa | Da dove | Licenza |
+|---|---|---|
+| `gdscript-patterns`, `gdscript-advanced`, `shader-basics`, `particles-vfx`, `3d-essentials`, `godot-testing`, `godot-optimization`, `mobile-development`, `export-pipeline` | GodotPrompter, https://github.com/jame581/godotprompter, commit 27fb5b2, ridotte e corrette da noi | MIT, testo in ogni cartella |
+| `godot-run`, `godot-headless-harness`, `godot-unit-tests`, `godot-screenshot` | godot-claude-kit di Jakub Hübner, https://github.com/hibi/godot-claude-kit, commit 121589b, corrette da noi | MIT, testo in ogni cartella |

@@ -1,6 +1,6 @@
 # G0, area audio e musica
 
-Base letta: main `4684658`. Percorsi sotto `app-sorgenti/aurora-squadron/pacifico/src/`. Ogni file audio in `audio.csv`.
+Base letta: main `4684658`. Percorsi sotto `app-sorgenti/aurora-squadron/pacifico/src/`. Ogni file audio in `audio.csv`. Le classi valide sono quelle dei CSV; qui sono riassunte per sistema.
 
 | Sistema | File | Classe | Verso Godot |
 |---|---|---|---|
@@ -8,9 +8,9 @@ Base letta: main `4684658`. Percorsi sotto `app-sorgenti/aurora-squadron/pacific
 | Motori e vento per sintesi | `audio/` | B | regole del regime da tenere, timbri da rifare con campioni veri |
 | Fogli di campioni (armi, impatti, ambienti) | `audio/fogli/`, `apertura/suoni/` | A | importare come file separati, WAV o OGG |
 | Bus sintetico di riserva, marcia di riserva | `suoni.js`, `musica.js`, `colpo-arma.js` | C e D | non servono in un'app con i file locali |
-| Musica che segue l'azione | `musica/`, 20 file | B | `AudioStreamInteractive`; i brani si tengono solo se la licenza è a posto |
-| Radio | `radio.js` | A i testi, C il resto | oggi è solo testo: servono le voci |
-| Fonica del trailer | `apertura/fonica.js` | B | tempi e idea da tenere |
+| Musica che segue l'azione | `musica/`, 20 file (19 A, 1 C) | A i brani, B la regola | `AudioStreamInteractive`; i brani restano solo se la licenza è a posto |
+| Radio | `radio.js` (B), `radio-giap.js` (A) | A e B | oggi è solo testo: servono le voci |
+| Fonica del trailer | `apertura/fonica.js` | C | tempi e idea da tenere come riferimento |
 
 **Assenti oggi:** solo 2 timbri di motore per tutti gli aerei, un solo campione di mitragliatrice, nessuna voce radio in volo. Suono 3D: HRTF su computer, solo sinistra e destra su telefono.
 
