@@ -120,7 +120,7 @@ static func _rotta(b: Battaglia, g: GruppoMissione) -> void:
 	sq.ha_meta = true
 	sq.vel_crociera = _passo_col_giocatore(b, g, c)
 	sq.discesa = g.compito.get("discesa", DISCESA)
-	if _un_motore_solo(c):
+	if _un_motore_solo(c) or g.compito.get("docile", false):
 		sq.ordine = Squadriglia.Ordine.FORM_UP      # tira dritto: se no il pilota ferito picchia e se ne va per conto suo
 	if g.tappa >= punti.size() and g.compito["poi"] != "gira":
 		sq.meta = c.pos + _verso(c.vel, Vector3.FORWARD) * 6000.0
@@ -273,12 +273,14 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			if o.vivo and o.squadra != g.squadra and Squadriglia.in_coda(o, rif, 900.0):
 				minaccia = o.id
 				break
+		if minaccia < 0 and rif.giocatore:
+			minaccia = b.mischia.preda_del_compagno(b, g.sq.capo)
 		for i: int in sq.membri.size():
 			if minaccia >= 0:
 				g.libera(i, 1, minaccia)
 			elif sq.libero[i] == 1:
 				var preda: Mezzo = b.aereo_di(sq.bersaglio[i])
-				if preda == null or not preda.vivo or (preda.pos - rif.pos).length_squared() > 2000.0 * 2000.0:
+				if preda == null or not preda.vivo or (preda.pos - rif.pos).length_squared() > 2000.0 * 2000.0 or Mischia.troppo_lontano(rif, sq.membri[i]):
 					g.libera(i, 0)
 	if sq.libero[0] == 1:
 		return
@@ -450,6 +452,8 @@ static func _prede(b: Battaglia, g: GruppoMissione, prede: Array[Aereo]) -> void
 			if o.id == p.vietato:
 				continue
 			var c: float = (o.pos - a.pos).length() + 900.0 * float(presi.get(o.id, 0))
+			if p.centro != null:             # a parità, chi è più vicino a chi gioca: la mischia sta dove la si vede
+				c += Mischia.PREDA_LONTANA * (clampf((o.pos - p.centro.pos).length(), Mischia.VICINO, Mischia.LONTANO) - Mischia.VICINO)
 			if sq.bersaglio[i] == o.id:
 				c -= 20000.0 if p.stile == PilotaIA.Stile.CODA else 700.0      # in coda si resta finché non cade
 			if Squadriglia.in_coda(o, a, 700.0):

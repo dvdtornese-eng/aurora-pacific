@@ -66,3 +66,13 @@ func prova_a_truk_non_si_segna_chi_e_salvo() -> void:
 			senza_pista += int(segni.luoghi(b, dati, false).is_empty())
 	uguale(salvi_segnati, 0, "chi è già in volo non resta segnato")
 	uguale(senza_pista, 0, "fra una coppia e l'altra è segnata la pista")
+
+
+## chi guarda prima di sganciare mette a segno due bombe e lascia stare l'isolotto, che arriva quando le bombe ci sono ancora; chi vola dritto non colpisce niente (8 su 8 e 0 su 3 il 22/12)
+func prova_bombe_al_buio() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op7-s2")
+	verifica(b.storia.scattati.has(&"due"), "due bombe a segno sulle navi")
+	verifica(b.storia.scattati.has(&"e_un_isolotto"), "l'eco ferma si è rivelata sabbia, con la bomba ancora appesa")
+	verifica(b.in_piedi(&"isolotto") and not b.storia.scattati.has(&"sabbia"), "e nessuna bomba è finita sull'isolotto")
+	verifica(not b.storia.scattati.has(&"b_colpita") or b.storia.scattati[&"e_un_isolotto"] < b.storia.scattati[&"b_colpita"], "l'isolotto viene prima della seconda nave")
+	verifica(b.storia.scattati.has(&"via_d"), "l'ultima bomba è per la petroliera")

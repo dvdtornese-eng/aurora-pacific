@@ -63,6 +63,11 @@ def raddrizza(m, r):
         v[:, 2] -= v[:, 2].min() + r['misure']['pescaggio']
     if 'carena' in o:                                            # lo scafo sotto il ponte più stretto (o più largo) del resto
         v[:, 0] *= np.interp(v[:, 2], o['carena']['z'], [o['carena']['stringi'], 1.0])
+    if 'bordo' in o:                                             # ciò che sporge oltre «x» (piazzole dei cannoni) più corto; «salta»: y da non toccare a dritta
+        b = o['bordo']
+        oltre = np.maximum(abs(v[:, 0]) - b['x'], 0)
+        oltre[(v[:, 0] > 0) & (v[:, 1] > b['salta'][0]) & (v[:, 1] < b['salta'][1])] = 0
+        v[:, 0] -= np.sign(v[:, 0]) * oltre * (1 - b['stringi'])
     v[:, 0] += o.get('x', 0.0)                                   # il ponte dell'originale non sta per forza nel mezzo
     base = np.zeros((3, 3))
     for riga, nome in enumerate((o['destra'], o['avanti'], o['alto'])):
@@ -125,8 +130,13 @@ def svuota(m, scatola):
         return all(basso[i] - 1e-3 < x[i] < alto[i] + 1e-3 for i in range(3))
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if dentro(f.calc_center_median())], context='FACES')
     uv = bm.loops.layers.uv.active
-    for giro in [*[[p] for p in pareti], pareti]:                # una parete per volta, poi gli orli che girano uno spigolo
-        orlo = [e for e in bm.edges if e.is_boundary and all(dentro(v.co) and any(abs(v.co[i] - q) < 1e-3 for i, q in giro) for v in e.verts)]
+    for n, giro in enumerate([*[[p] for p in pareti], pareti, pareti]):    # una parete per volta, poi gli orli che girano uno spigolo
+        def orli():
+            return [e for e in bm.edges if e.is_boundary and all(dentro(v.co) and any(abs(v.co[i] - q) < 1e-3 for i, q in giro) for v in e.verts)]
+        orlo = orli()
+        if n > len(pareti):                                      # quelli rimasti aperti hanno un vertice doppio: si salda e si riprova
+            bmesh.ops.remove_doubles(bm, verts=list({v for e in orlo for v in e.verts}), dist=.006)
+            orlo = orli()
         nuove = set(bmesh.ops.holes_fill(bm, edges=orlo, sides=0)['faces'])
         for f in nuove:
             k = next((k for k in f.loops if k.link_loop_radial_next.face not in nuove), None)

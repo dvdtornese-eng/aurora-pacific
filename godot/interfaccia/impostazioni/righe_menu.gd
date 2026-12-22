@@ -59,10 +59,10 @@ static func voce(testo: String, sotto: String, scelta: bool, azione: Callable, p
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", int(1.0 * p))
 	dentro.add_child(v)
-	var t: Label = _testo(testo, TemaUI.titoli(), 18.0, TemaUI.AMBRA if scelta else TemaUI.CREMA, p)
+	var t: Label = _testo(testo, TemaUI.voci(), 20.0, TemaUI.AMBRA if scelta else TemaUI.CREMA, p)
 	v.add_child(t)
 	if not sotto.is_empty():
-		v.add_child(_testo(sotto, TemaUI.testo(), 13.0, TemaUI.SPENTO, p))
+		v.add_child(_testo(sotto, TemaUI.note(), 15.0, TemaUI.SPENTO, p))
 	b.custom_minimum_size = Vector2(0.0, ALTA * p)
 	# il testo va a capo: l'altezza della voce la decide il suo contenuto
 	var misura: Callable = func() -> void: b.custom_minimum_size.y = maxf(ALTA * p, dentro.get_combined_minimum_size().y)
@@ -80,21 +80,21 @@ static func _testo(testo: String, font: Font, corpo: float, colore: Color, p: fl
 
 
 static func testo(frase: String, p: float, corpo: float = 13.0, colore: Color = TemaUI.SPENTO) -> Label:
-	return _testo(frase, TemaUI.testo(), corpo, colore, p)
+	return _testo(frase, TemaUI.note(), corpo + (0.0 if Traduzioni.lingua == "ja" else 1.0), colore, p)
 
 
 static func titoletto(frase: String, p: float) -> Label:
-	return _testo(frase, TemaUI.titoli(), 14.0, TemaUI.OTTONE, p)
+	return _testo(frase, TemaUI.voci(), 16.0, TemaUI.OTTONE, p)
 
 
 ## un dato: nome a sinistra, valore a destra
 static func dato(nome: String, valore: String, p: float) -> HBoxContainer:
 	var h: HBoxContainer = HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(10.0 * p))
-	var n: Label = _testo(nome, TemaUI.testo(), 13.0, TemaUI.SPENTO, p)
+	var n: Label = _testo(nome, TemaUI.note(), 15.0, TemaUI.SPENTO, p)
 	n.size_flags_stretch_ratio = 0.85
 	h.add_child(n)
-	var v: Label = _testo(valore, TemaUI.testo(), 13.0, TemaUI.CREMA, p)
+	var v: Label = _testo(valore, TemaUI.note(), 15.0, TemaUI.CREMA, p)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(v)
 	return h
@@ -132,7 +132,7 @@ static func gruppo(nome: String, opzioni: Array, valore: Variant, azione: Callab
 		b.button_group = insieme
 		b.set_pressed_no_signal(typeof(o[1]) == typeof(valore) and o[1] == valore)
 		b.mouse_filter = Control.MOUSE_FILTER_PASS
-		KitMenu.carattere(b, TemaUI.titoli(), 15.0 * p)
+		KitMenu.carattere(b, TemaUI.voci(), 17.0 * p)
 		KitMenu.vesti(b, p)
 		b.custom_minimum_size = Vector2(64.0, ALTA - 4.0) * p
 		b.set_meta(&"valore", o[1])
@@ -149,7 +149,7 @@ static func cursore(nome: String, valore: float, da: float, a: float, passo: flo
 	v.add_child(testa)
 	testa.add_child(titoletto(nome, p))
 	var quanto: Label = KitMenu.etichetta("%d%%" % roundi(valore * 100.0))
-	KitMenu.carattere(quanto, TemaUI.testo(), 14.0 * p)
+	KitMenu.carattere(quanto, TemaUI.note(), 16.0 * p)
 	testa.add_child(quanto)
 	var s: HSlider = HSlider.new()
 	s.min_value = da

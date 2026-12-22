@@ -1,0 +1,19 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/71c8215f3295450992867ce3df5ea008 «P-51D Mustang — North American»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta p51.json: messo in linea di volo, tolte lettere, stelle, croci e strisce europee, strumenti in cabina, superfici mobili sui perni, carrello che si chiude, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Interni, elica e carrello dall'originale; metallo, pannelli, fasce, stelle e numeri del 78° Fighter Squadron disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ]
+}
