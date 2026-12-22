@@ -66,17 +66,20 @@
 	// Quando iOS chiude una pagina o le toglie la grafica non dice perché, e dal telefono di chi gioca non arriva niente. La pagina si segna
 	// a che punto è e quanta memoria ha il motore: se la volta dopo trova il segno ancora aperto si ferma a dirlo, e una foto dello schermo
 	// basta a capire. Fermarsi spezza anche il giro di Safari, che riapre da solo una pagina appena caduta. Resta tutto sul dispositivo.
-	const DIARIO = 'aurora-pacific-3d-diario', nascita = Date.now();
+	// Safari apre la pagina nuova in un altro processo, e quella può leggere il segno prima che la vecchia, che se ne va apposta, lo tolga
+	// (iPhone 27.3, 22/12: uscire dal volo sembrava una caduta). Perciò chi esce lascia detto quale pagina era, e chi trova un segno aspetta
+	// un momento quel biglietto prima di parlare di caduta.
+	const DIARIO = 'aurora-pacific-3d-diario', USCITA = DIARIO + '-uscita', nascita = Date.now();
 	let fase = 'scarico', memoria = null, uscita = false;
 	const sistema = (/Version\/([\d.]+)/.exec(navigator.userAgent) || (IPAD ? [] : /CPU (?:iPhone )?OS ([\d_]+)/.exec(navigator.userAgent)) || [])[1]; // la versione di iOS che Safari dichiara è ferma, la sua no
-	const punto = () => ({ fase, secondi: Math.round((Date.now() - nascita) / 1000), mega: memoria ? Math.round(memoria.buffer.byteLength / 1e6) : 0, dietro: document.hidden, versione: config.versione });
+	const punto = () => ({ id: nascita, fase, secondi: Math.round((Date.now() - nascita) / 1000), mega: memoria ? Math.round(memoria.buffer.byteLength / 1e6) : 0, dietro: document.hidden, versione: config.versione });
 	const riga = (d) => [d.fase, d.secondi + ' s', d.mega + ' MB', APPLE ? (IPAD ? 'iPad' : 'iPhone') + (sistema ? ' ' + sistema.replace(/_/g, '.') : '') : '', d.versione].filter(Boolean).join(' · ');
 	const segna = (nuova) => { fase = nuova || fase; if (uscita) return; try { localStorage.setItem(DIARIO, JSON.stringify(punto())); } catch (e) { /* senza memoria si gioca lo stesso */ } };
-	const chiudi = () => { uscita = true; try { localStorage.removeItem(DIARIO); } catch (e) { /* idem */ } };
-	let caduta = null;
-	try { caduta = JSON.parse(localStorage.getItem(DIARIO)); } catch (e) { /* idem */ }
+	const leggi = (che) => { try { return JSON.parse(localStorage.getItem(che)); } catch (e) { return null; } };
+	const chiudi = () => { uscita = true; try { localStorage.setItem(USCITA, String(nascita)); if ((leggi(DIARIO) || {}).id === nascita) localStorage.removeItem(DIARIO); } catch (e) { /* idem */ } };
+	const uscitaApposta = async (d) => { for (let i = 0; i < 10; i++) { if (d.id && leggi(USCITA) === d.id) return true; await new Promise((f) => setTimeout(f, 100)); } return false; };
+	let caduta = leggi(DIARIO);
 	if (caduta && caduta.dietro) caduta = null;                  // era dietro ad altre app: chiuderla è il mestiere del telefono
-	if (caduta) console.warn('chiuso da solo: ' + riga(caduta));
 	segna();
 	setInterval(segna, 4000, '');
 	window.addEventListener('pagehide', chiudi);                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
@@ -200,7 +203,7 @@
 			Promise.resolve(fai()).catch(() => {});
 		},
 		/** torna al Portale; dentro il riquadro di Tornil si porta via la pagina intera, se no il sito si aprirebbe dentro sé stesso */
-		esci() { (window.top || window).location.assign('/dashboard#/app'); },
+		esci() { chiudi(); (window.top || window).location.assign('/dashboard#/app'); },
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),
@@ -485,17 +488,20 @@
 		if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 		if (domanda.get('misura')) misura();
 	}, fermato);
-	if (caduta && !argomenti.length) {
+	const caduto = () => {
+		console.warn('chiuso da solo: ' + riga(caduta));
+		if (argomenti.length) { comincia(); return; }
 		guasto(t('caduto') + '\n' + riga(caduta), t('riprova'), () => {
 			attesa.classList.remove('guasto');
 			riprova.hidden = true;
-			mettiVideo();
-			avanza();
-			parti();
+			comincia();
 		});
-	} else {
+	};
+	const comincia = () => {
 		if (!argomenti.length) mettiVideo();             // con ?scena= si va dritti a ciò che si vuole provare
 		avanza();
 		parti();
-	}
+	};
+	if (caduta) uscitaApposta(caduta).then((apposta) => (apposta ? comincia() : caduto()));
+	else comincia();
 }());

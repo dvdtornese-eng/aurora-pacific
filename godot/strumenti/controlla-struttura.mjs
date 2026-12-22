@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fuoriTetto } from './pacchetti/rilievi.mjs';
+import { difettiMotore } from './web/motore/controlla-motore.mjs';
 
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const RAD = path.resolve(arg('--radice') || path.join(import.meta.dirname, '..'));
@@ -112,6 +113,9 @@ controlla('texture del mondo e dei modelli compresse per la scheda grafica (comp
 
 // (22/12) nel browser e sul telefono il rilievo di un aereo pesava il doppio del suo colore: ogni .import ha il suo tetto
 controlla('rilievi e materiali dei mezzi entro il tetto del browser (node strumenti/pacchetti/rilievi.mjs --scrivi)', fuoriTetto(RAD).map(([f, t]) => `${path.relative(RAD, f)}: tetto ${t}`));
+
+// (22/12) il motore del browser è compilato senza le parti che il gioco non usa: chi ne usa una nuova deve saperlo qui, non sul telefono
+controlla('il gioco usa solo classi che il motore del browser ha (strumenti/web/motore)', difettiMotore(null, RAD));
 
 const MB = f => fs.statSync(path.join(RAD, f)).size / 1048576;
 controlla('nessun file sopra 25 MB (gli originali stanno nelle Release, non in git)', file.filter(f => MB(f) > 25).map(f => `${f}  ${MB(f).toFixed(1)} MB`));

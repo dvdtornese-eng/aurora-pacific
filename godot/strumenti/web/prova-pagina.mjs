@@ -185,6 +185,13 @@ try {
     prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
     await x.close();
   }
+  // Safari dell'iPhone: la pagina nuova legge il segno prima che quella vecchia, uscita apposta, faccia in tempo a dirlo
+  const svelta = await contesto.newPage();
+  await svelta.addInitScript(([k, v]) => { if (sessionStorage.messo) return; sessionStorage.messo = 1; localStorage.setItem(k, v); setTimeout(() => localStorage.setItem(k + '-uscita', '4242'), 350); }, [segnalibro, JSON.stringify({ ...attesa, id: 4242, dietro: false })]);
+  await svelta.goto(URL_GIOCO);
+  prova('uscire apposta dal volo non sembra una caduta, anche se il biglietto arriva tardi', await svelta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await svelta.goto(URL_GIOCO.replace('gioco/', ''));
+  await svelta.close();
   // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
   const portale = await contesto.newPage();
   await portale.goto(URL_GIOCO.replace('gioco/', ''));
