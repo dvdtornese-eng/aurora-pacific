@@ -1,0 +1,116 @@
+{
+ "id": "yubari",
+ "categoria": "nave",
+ "nome": "Incrociatore leggero Yubari",
+ "versione": 1,
+ "veste": "nagara",
+ "misure": [
+  12.0,
+  32.51,
+  138.9
+ ],
+ "scatola": [
+  [
+   -5.991,
+   -4.766,
+   -69.46
+  ],
+  [
+   6.009,
+   27.743,
+   69.44
+  ]
+ ],
+ "scena": "res://mezzi/navi/yubari/yubari.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 45069,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Yubari e, per lo stesso profilo piccolo a un fumaiolo, il posamine Okinoshima.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1100,
+ "pescaggio": 4.8,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    7.391,
+    -42.84
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    4.403,
+    53.893
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    17.299,
+    -26.561
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    14.94,
+    -1.714
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    25.948,
+    -17.993
+   ],
+   [
+    0.0,
+    24.375,
+    47.981
+   ]
+  ],
+  "bocche": [
+   [
+    -3.579,
+    6.29,
+    23.134
+   ],
+   [
+    3.579,
+    6.29,
+    23.134
+   ],
+   [
+    -3.579,
+    10.615,
+    -29.131
+   ],
+   [
+    3.579,
+    10.615,
+    -29.131
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il fumaiolo piegato dello Yubari non c'è."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_cruiser_Yubari [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «nagara» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

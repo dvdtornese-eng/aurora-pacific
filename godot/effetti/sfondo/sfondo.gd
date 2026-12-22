@@ -111,6 +111,9 @@ func prepara(p: Partita, missione: Dictionary) -> void:
 	})
 	if not (CopioneSfondo.senza(id).has("bolla")):
 		bolla = BollaSfondo.new(hash([id, p.seme, "bolla"]), _scoppi_telefono)
+	# dove carri e jeep sono veri (agenti), le colonne dipinte non ci vogliono
+	if p.altri.any(func(m: Mezzo) -> bool: return m.tipo in TipiAgenti.LEGGERI):
+		copione.colonne.clear()
 	var e: int = CopioneSfondo.epoca(id, String(p.giocatore.tipo))
 	for squadra: int in 2:
 		_voli_modello[squadra] = CopioneSfondo.CACCIA[e][squadra][0]
@@ -782,6 +785,14 @@ func _monta() -> void:
 
 
 func _multimesh(modello: String, quanti_: int) -> MultiMesh:
+	var mm: MultiMesh = multimesh(modello, quanti_)
+	if mm != null:
+		_nodo(mm)
+	return mm
+
+
+## un modello leggero dello sfondo in tanti esemplari, tutti nascosti (lo usano anche gli agenti, effetti/agenti/)
+static func multimesh(modello: String, quanti_: int) -> MultiMesh:
 	var via: String = MODELLI + modello + ".res"
 	if not ResourceLoader.exists(via):
 		return null
@@ -796,7 +807,6 @@ func _multimesh(modello: String, quanti_: int) -> MultiMesh:
 	mm.instance_count = quanti_
 	for i: int in quanti_:
 		mm.set_instance_transform(i, _NIENTE)
-	_nodo(mm)
 	return mm
 
 

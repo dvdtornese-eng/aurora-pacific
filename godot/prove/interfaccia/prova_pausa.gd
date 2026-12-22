@@ -184,3 +184,43 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	g.ui.pausa.bottoni[&"riprendi"].text = "UNA SCRITTA MOLTO PIÙ LUNGA DEL PULSANTE CHE LA DOVREBBE TENERE"
 	verifica(str(_difetti(g, "iphone-di-lato")).contains("non ci sta"), "il controllo non vede una scritta tagliata")
 	g.smonta()
+
+
+## la battaglia infinita la finisce chi gioca: niente «ricomincia», niente «perderai tutto», e i punti restano
+func prova_la_battaglia_infinita_si_finisce_dalla_pausa() -> void:
+	var b: Banco = Banco.new(radice)
+	var p: PausaVolo = PausaVolo.new()
+	p.senza_fine = true
+	radice.add_child(p)
+	await fotogrammi(2)
+	verifica(not p.bottoni.has(&"ricomincia"), "non si ricomincia: si perderebbero i punti")
+	uguale(p.bottoni[&"menu"].text, Traduzioni.t("END BATTLE"), "si finisce")
+	var esce: Array[StringName] = []
+	p.basta.connect(func() -> void: esce.append(&"basta"))
+	p.menu_principale.connect(func() -> void: esce.append(&"menu"))
+	p.bottoni[&"menu"].pressed.emit()
+	await fotogrammi(2)
+	verifica(p.bottoni[&"esci"].is_visible_in_tree() and esce.is_empty(), "prima si chiede conferma")
+	p.bottoni[&"esci"].pressed.emit()
+	uguale(esce, [&"basta"] as Array[StringName], "guasto voluto: non si butta via la partita")
+	p.queue_free()
+	b.smonta()
+
+
+## dalla pausa vera alla fine vera: la partita si chiude, coi suoi punti
+func prova_dalla_pausa_alla_fine() -> void:
+	var b: Banco = Banco.new(radice)
+	var vera: Battaglia = Battaglia.new()
+	Sessione.inizia(vera, Modi.missione(&"atollo", {"aereo": "f6f", "seme": 2}), 2, b.comandi)
+	Sessione.un_passo()
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(b.hud.contatori.punti == 0 and b.hud.contatori.obiettivi.is_empty(), "in alto ci sono i punti, non i rombi")
+	b.ui.apri_pausa()
+	await fotogrammi(2)
+	verifica(_in_pausa(b) and b.ui.pausa.senza_fine, "la pausa sa che è una battaglia infinita")
+	b.ui.pausa.bottoni[&"esci"].pressed.emit()
+	verifica(not radice.get_tree().paused, "si riparte")
+	for i: int in 12:                      # la missione si guarda ogni tanto, non a ogni passo
+		Sessione.un_passo()
+	verifica(vera.finita and vera.smessa, "ed è finita")
+	b.smonta()

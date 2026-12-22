@@ -41,7 +41,7 @@
 | sterett | cacciatorpediniere | 4900, -13600 | 250 | 14 |
 | adhara | trasporto | 700, -10700 | 220 | 10 |
 
-Finché manca il modello giusto: .
+Finché manca il modello giusto: `farenholt` usa `fletcher`, `sterett` usa `sims`.
 
 ## Come va, secondo per secondo
 

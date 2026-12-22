@@ -2,7 +2,9 @@ class_name SchermataBriefing
 extends SchermataPalco
 ## Il briefing: il capo parla in primo piano; titolo, luogo, obiettivo e stelle; SALTA lascia il testo, VOLA parte.
 ## In piedi, e di lato sul telefono, il cartoncino ha due linguette (testo e obiettivi); dove c'è altezza (tablet e computer
-## di lato) si vede tutto insieme nella colonna di sinistra.
+## di lato) si vede tutto insieme nella colonna di sinistra. Sopra VOLA, sempre, il piano di volo: le tappe in ordine.
+
+const SchedaPiano := preload("res://interfaccia/guida/scheda_piano.gd")
 
 var tasto_vola: Button = KitMenu.pulsante("via")
 var tasto_indietro: Button = KitMenu.pulsante("targa")
@@ -14,6 +16,7 @@ var _luogo: Label = KitMenu.etichetta()
 var _cima: VBoxContainer = VBoxContainer.new()     # titolo e luogo
 var _colonna: VBoxContainer = VBoxContainer.new()  # di lato: cima, ordini, cartoncino
 var _ordini: VBoxContainer = VBoxContainer.new()
+var piano: SchedaPiano = SchedaPiano.new()
 var _piedi: bool = true
 var _a_schede: bool = true
 var _corpo: float = 1.0
@@ -47,6 +50,7 @@ func _costruisci() -> void:
 		_testa.add_child(b)
 	_testa.add_child(_tacche)
 	_testa.add_child(tasto_salta)
+	_ui.add_child(piano)
 	_ui.add_child(tasto_vola)
 	tasto_vola.name = "Vola"
 	tasto_vola.pressed.connect(func() -> void: chiede.emit(&"vola", {}))
@@ -60,6 +64,7 @@ func imposta_missione(dati: Dictionary) -> void:
 	recita([Campagna.battuta(StringName(id + ".briefing"))], id + ".briefing")
 	_tacche.quante = frasi.size()
 	_tacche.fatte = 1 if parlando else 0
+	piano.metti(missione)
 	impagina()
 	KitMenu.fuoco(tasto_vola)
 
@@ -166,6 +171,9 @@ func impagina() -> void:
 	_titolo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if _piedi else Control.SIZE_SHRINK_BEGIN
 	_colonna.add_theme_constant_override("separation", int(10.0 * _p))
 	_ordini.add_theme_constant_override("separation", int(5.0 * _p))
+	# il piano di volo: in piedi tra il cartoncino e VOLA, di lato sopra VOLA
+	var alto_piano: float = piano.disponi(largo_vola, _p, not _piedi)
+	piano.position = Vector2(tasto_vola.position.x, tasto_vola.position.y - spazio * 1.5 - alto_piano)
 	_alto = 0.0
 	for n: Control in [_cima, _ordini, _posto]:
 		if n.get_parent() != null:
@@ -179,7 +187,7 @@ func impagina() -> void:
 		_ui.add_child(_posto)
 		_posa(_cima, Rect2(x, area.position.y, largo, 0.0))
 		var su: float = maxf(schermo.y * MENTO, area.position.y)
-		_posa(_posto, Rect2(x, su, largo, tasto_vola.position.y - spazio * 1.5 - su))
+		_posa(_posto, Rect2(x, su, largo, (piano.position.y - spazio if alto_piano > 0.0 else tasto_vola.position.y - spazio * 1.5) - su))
 	else:
 		_colonna.visible = true
 		_colonna.add_child(_cima)

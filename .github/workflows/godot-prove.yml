@@ -69,7 +69,7 @@ jobs:
             echo 'elenco<<FINE'
             echo '['
             [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
-            [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac","tappe":"menu"}, {"motore":"chromium","schermo":"mac","tappe":"volo"}, {"motore":"chromium","schermo":"mac-quadro"},'
+            [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac","tappe":"menu"}, {"motore":"chromium","schermo":"mac","tappe":"volo"}, {"motore":"chromium","schermo":"mac-quadro"}, {"motore":"chromium","schermo":"android"}, {"motore":"chromium","schermo":"android-lato"},'
             [ "${{ inputs.simulatori }}" != true ] || echo ' {"motore":"safari","schermo":"iphone"}, {"motore":"safari","schermo":"ipad"},'
             echo ' {"motore":"safari","schermo":"mac"}]'
             echo FINE

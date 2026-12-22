@@ -38,7 +38,7 @@
 | clark | cacciatorpediniere | -2280, 1286 | 234 | 25 |
 | bagley | cacciatorpediniere | 1081, -1404 | 234 | 25 |
 
-Finché manca il modello giusto: `indianapolis` usa `minneapolis`, `clark` usa `fletcher`, `bagley` usa `fletcher`.
+Finché manca il modello giusto: `indianapolis` usa `northampton`, `clark` usa `porter`, `bagley` usa `sims`.
 
 ## Come va, secondo per secondo
 

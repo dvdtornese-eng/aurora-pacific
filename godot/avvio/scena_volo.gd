@@ -16,6 +16,7 @@ const PEZZI_ALTRI: Array[StringName] = [&"effetti", &"audio", &"interfaccia", &"
 var profilo: ProfiloGrafico
 var missione: Dictionary = {}        ## i dati della missione, da mettere prima di aggiungere la scena all'albero
 var viste: Dictionary[int, VistaMezzo] = {}
+var _rinnovi: int = 0
 var pezzi: Dictionary[StringName, Node] = {}
 
 var _scorreva: bool = true           ## se il mondo andava da solo prima della partita
@@ -158,7 +159,10 @@ static func _vista_per(m: Mezzo) -> VistaMezzo:
 		return VistaAereo.new()
 	if m is Nave:
 		return VistaNave.new()
-	return VistaOrdigno.new() if m is Ordigno else VistaTerra.new()
+	if m is Ordigno:
+		return VistaOrdigno.new()
+	# carri e jeep degli agenti non hanno una scena loro. Qui non si nomina Veicolo: si porterebbe dietro la battaglia prima della barra
+	return VistaVeicolo.new() if m.tipo in TipiAgenti.LEGGERI else VistaTerra.new()
 
 
 static func _tutti(p: Partita) -> Array[Mezzo]:
@@ -171,7 +175,9 @@ static func _tutti(p: Partita) -> Array[Mezzo]:
 
 func _passo_fatto() -> void:
 	var p: Partita = Sessione.partita
-	if viste.size() != p.aerei.size() + p.navi.size() + p.altri.size():
+	# uno che esce e uno che entra nello stesso passo lasciano il conto uguale: c'è anche il numero dei rinnovi
+	if viste.size() != p.aerei.size() + p.navi.size() + p.altri.size() or _rinnovi != p.rinnovi:
+		_rinnovi = p.rinnovi
 		_allinea()
 	for v: VistaMezzo in viste.values():
 		v.passo_fatto()
