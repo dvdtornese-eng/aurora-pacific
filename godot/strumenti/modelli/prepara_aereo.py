@@ -22,6 +22,7 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   livree       nome → livrea in più sulle stesse UV: escono <id>_<nome>_colore.webp e <id>_lontano_<nome>_colore.webp
   risorse      righe di RISORSE.json: origine, autore, licenza
   triangoli    quanti per pezzo, e quanti per il modello lontano
+  nascosti     false = tiene anche la pelle che non si vede da nessuna parte (vedi nascosti.py)
   ruvido       quanto è opaca la vernice (0..1): sotto questo valore la mappa si alza, tranne vetri e metallo nudo
   normali_esatte  true = mappa delle normali senza perdita (6 MB in più): per l'aereo del giocatore, che si guarda da vicino
   misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma. «sporge»: metri di canne o antenne
@@ -41,6 +42,7 @@ from mathutils.geometry import barycentric_transform
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import forma, livrea as pittura  # noqa: E402
 from consegna import consegna  # noqa: E402
+from nascosti import togli_nascosti  # noqa: E402
 
 T0 = time.time()
 SORMONTO = 0.004       # la sede di una superficie mobile entra di tanto sotto la sua pelle, m: con una fessura, da dietro si vede una riga nera tratteggiata
@@ -1135,6 +1137,10 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=str(fuori / f'{nome}-tagli.blend')); return
 
     # il pezzo nasce col suo perno: la mesh si sposta nel riferimento del perno, il nodo la rimette al suo posto
+    # la pelle che non si vede da nessuna parte se ne va: triangoli e texture servono a quella che si guarda
+    occhi = [B(p) for p in r['scheda'].get('punti', {}).get('occhi', [])] if r['scheda'].get('tettuccio') != 'opaco' else []
+    if r.get('nascosti', True):
+        dico('pelle nascosta tolta:', {o.name: '%d di %d' % togli_nascosti(o, occhi if o is corpo else ()) for o in [corpo, intero] + [o for o, _ in parti.values()]})
     parti = {'Corpo': (corpo, Matrix.Identity(4)), **parti}
     for n, (o, m) in parti.items():
         o.data.transform(m.inverted()); o.matrix_world = m
