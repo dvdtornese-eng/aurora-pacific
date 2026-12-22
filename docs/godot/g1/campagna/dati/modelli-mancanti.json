@@ -20,6 +20,8 @@
   { "nome": "Petroliera", "ids": ["patdoheny"], "genere": "nave", "originale": "manca", "nota": "passa e basta" },
   { "nome": "Portaerei classe Lexington", "ids": ["lexington"], "genere": "nave", "originale": "manca", "nota": "il suo fumaiolo enorme si riconosce da lontano" },
   { "nome": "Corazzata classe Kongo", "ids": ["haruna"], "genere": "nave", "originale": "manca; la corazzata Meshy che abbiamo è americana", "nota": "fa da sfondo alle portaerei" },
+  { "nome": "Nakajima B6N2 «Jill»", "ids": ["b6n"], "genere": "aereo", "originale": "manca", "nota": "aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti" },
+  { "nome": "Yokosuka D4Y1 «Judy»", "ids": ["d4y"], "genere": "aereo", "originale": "manca", "nota": "picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più" },
   { "nome": "Portaerei Enterprise", "ids": ["enterprise"], "genere": "nave", "originale": "non serve: è la gemella della Yorktown", "nota": "basta il numero 6 sul ponte" },
   { "nome": "Cacciatorpediniere USA d'anteguerra", "ids": ["clark", "bagley", "mccall", "blue"], "genere": "nave", "originale": "il Fletcher va bene", "nota": "entrò in servizio a metà 1942: differenza che si nota solo da vicino" },
   { "nome": "Cacciatorpediniere giapponesi", "ids": ["hayate", "kisaragi", "yayoi", "hagikaze", "maikaze"], "genere": "nave", "originale": "il Fubuki va bene", "nota": "classi diverse, stessa sagoma da lontano" }
