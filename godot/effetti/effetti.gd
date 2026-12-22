@@ -18,6 +18,7 @@ var traccianti: Traccianti = Traccianti.new()
 var nastri: Nastri = Nastri.new()
 var aerei: EffettiAerei = EffettiAerei.new()
 var luci: LuciLampo = LuciLampo.new()
+var chiazze: Chiazze = Chiazze.new()
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
@@ -27,7 +28,7 @@ var _primo_passo: int = -1                         ## il primo passo di simulazi
 
 
 func _init() -> void:
-	for n: Node3D in [nastri, scoppi, aerei, traccianti, luci]:
+	for n: Node3D in [chiazze, nastri, scoppi, aerei, traccianti, luci]:
 		add_child(n)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
@@ -39,6 +40,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	traccianti.imposta_profilo(p)
 	nastri.imposta_profilo(p)
 	luci.imposta_profilo(p)
+	chiazze.imposta_profilo(p)
 
 
 func imposta_camera(c: Camera3D) -> void:
@@ -50,6 +52,7 @@ func imposta_scena(s: ScenaVolo) -> void:
 	_scena = s
 	metti_viste(s.viste)
 	_isole = s.pezzi.get(&"isole")
+	chiazze.metti_oceano(s.pezzi.get(&"oceano"))
 	if not Sessione.partita_iniziata.is_connected(_partita_iniziata):
 		Sessione.partita_iniziata.connect(_partita_iniziata)
 		Sessione.partita_chiusa.connect(svuota)
@@ -71,6 +74,7 @@ func svuota() -> void:
 	nastri.svuota()
 	aerei.svuota()
 	luci.svuota()
+	chiazze.svuota()
 	_incendi.clear()
 	_da_spegnere.clear()
 
@@ -92,6 +96,7 @@ func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: 
 	var id: int = scoppi.lancia(tipo, pos, scala, verso, vel, _suolo(pos))
 	if id < 0:
 		return id
+	_lascia(tipo, pos, scala)
 	var r: Dictionary = RicetteScoppi.TUTTE[tipo]
 	var l: Dictionary = r["lampo"] if r.has("lampo") else {}
 	if not l.is_empty():
@@ -99,6 +104,18 @@ func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: 
 	if _scena != null and float(r["scossa"]) > 0.0:
 		_scena.regia.scuoti(clampf(r["scossa"] * scala, 0.0, 1.0), pos, r["raggio_scossa"] * maxf(scala, 0.6))
 	return id
+
+
+# ciò che resta per terra o sull'acqua
+func _lascia(tipo: StringName, pos: Vector3, scala: float) -> void:
+	match tipo:
+		&"bomba_mare": chiazze.sul_mare(pos, 30.0 * scala, 50.0)
+		&"tuffo": chiazze.sul_mare(pos, 19.0 * scala, 34.0)
+		&"fuoco_mare": chiazze.sul_mare(pos, 24.0 * scala, 150.0, 1.0)
+		&"bomba_terra": chiazze.sulla_terra(pos, 15.0 * scala, 1.0, _isole)
+		&"incendio":
+			if _suolo(pos) > 0.05 and absf(pos.y - _suolo(pos)) < 6.0:
+				chiazze.sulla_terra(pos, 9.0 * scala, 0.8, _isole)
 
 
 func spegni(id: int) -> void:

@@ -34,5 +34,9 @@
   "aerei": [{"tipo": "f6f", "squadra": 1, "pos": [0, 0, 0], "vel": [0, 0, -120], "spara": "m2_50"}], "tempi": [0.4, 0.417, 0.433, 0.45]},
  {"nome": "mitraglia-mare", "centro": [9000, 0, -7000], "da": [0, 12, 40], "guarda": [0, 0, -10], "fov": 50, "ora": 10,
   "eventi": [{"t": 0.0, "evento": "COLPO_MARE", "pos": [-6, 0, 6], "forza": 12.7}, {"t": 0.1, "evento": "COLPO_MARE", "pos": [-3, 0, 1], "forza": 12.7}, {"t": 0.2, "evento": "COLPO_MARE", "pos": [0, 0, -4], "forza": 12.7},
-   {"t": 0.3, "evento": "COLPO_MARE", "pos": [3, 0, -9], "forza": 12.7}, {"t": 0.4, "evento": "COLPO_MARE", "pos": [6, 0, -14], "forza": 20}], "tempi": [0.2, 0.45, 0.7]}
+   {"t": 0.3, "evento": "COLPO_MARE", "pos": [3, 0, -9], "forza": 12.7}, {"t": 0.4, "evento": "COLPO_MARE", "pos": [6, 0, -14], "forza": 20}], "tempi": [0.2, 0.45, 0.7]},
+ {"nome": "resta-mare", "nota": "schiuma della bomba e carburante del tuffo, dall'alto", "centro": [9000, 0, -7000], "da": [0, 60, 120], "guarda": [0, 0, 0], "fov": 55, "ora": 9.5,
+  "eventi": [{"t": 0, "lancia": "bomba_mare", "pos": [-32, 0, 0]}, {"t": 0, "lancia": "tuffo", "pos": [38, 0, 6]}, {"t": 0.1, "lancia": "fuoco_mare", "pos": [38, 0, 6]}], "tempi": [3.0, 8.0, 14.0, 22.0, 32.0, 44.0]},
+ {"nome": "resta-terra", "nota": "terra bruciata su Eastern Island: serve --mappa=midway", "centro": [1700, 4, -400], "da": [0, 45, 80], "guarda": [0, 0, 0], "fov": 55, "ora": 9.5,
+  "eventi": [{"t": 0, "lancia": "bomba_terra", "pos": [-18, 0, 0]}, {"t": 0.5, "lancia": "bomba_terra", "pos": [20, 0, -14], "scala": 1.4}, {"t": 0.2, "lancia": "bomba_terra", "pos": [6, 0, 18], "scala": 0.55}], "tempi": [0.3, 3.0, 25.0]}
 ]

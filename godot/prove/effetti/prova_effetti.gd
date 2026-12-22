@@ -210,6 +210,21 @@ func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	uguale(e.nastri.vive(), 1, "quando prende fuoco la scia di prima si chiude dopo un attimo")
 
 
+func prova_schiuma_e_terra_bruciata_restano_e_finiscono() -> void:
+	var fx: Effetti = _effetti()
+	fx.lancia(&"bomba_mare", Vector3(POSTO.x, 0.0, POSTO.z))
+	fx.lancia(&"bomba_terra", Vector3(POSTO.x, 3.0, POSTO.z))
+	uguale(fx.chiazze.quante(), 2, "una chiazza sul mare e una per terra")
+	Mondo.tempo += 60.0
+	uguale(fx.chiazze.quante(), 1, "la schiuma è svanita, la terra è ancora bruciata")
+	for i: int in 200:
+		fx.lancia(&"bomba_mare", Vector3(POSTO.x + i * 40.0, 0.0, POSTO.z))
+	uguale(fx.chiazze.quante(), Chiazze.MARE_TELEFONO + 1, "le chiazze hanno un tetto")
+	fx.svuota()
+	uguale(fx.chiazze.quante(), 0, "svuota pulisce mare e terra")
+	fx.queue_free()
+
+
 func prova_gli_incendi_si_accendono_e_si_spengono() -> void:
 	var e: Effetti = _effetti()
 	e.evento(_evento(Evento.Tipo.INCENDIO, 900, 1.0, &"grande"))

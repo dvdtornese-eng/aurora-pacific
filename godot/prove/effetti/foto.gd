@@ -13,6 +13,7 @@ const SCATTO_MEDIA: float = 1.2           ## differenza media ammessa fra le due
 
 var _opzioni: Dictionary[String, String] = {}
 var _effetti: Effetti
+var _isole: Node
 var _profilo: ProfiloGrafico
 var _aerei: Array[Dictionary] = []
 var _viste: Dictionary[int, VistaMezzo] = {}
@@ -38,6 +39,8 @@ func _ready() -> void:
 			_monta(nome)
 	_effetti = _monta(&"effetti") as Effetti
 	_effetti.metti_viste(_viste)
+	_effetti.chiazze.metti_oceano(get_node_or_null(^"Oceano"))
+	_effetti._isole = _isole
 	await _giro()
 	if _opzioni.has("scatto"):
 		print("SCATTO: %s" % ("FAIL" if _falliti > 0 else "PASS"))
@@ -52,6 +55,8 @@ func _monta(nome: StringName) -> Node:
 	var n: Node = (load(via) as PackedScene).instantiate()
 	if nome == &"isole":
 		n.call(&"imposta_mappa", _opzioni["mappa"])
+		_isole = n
+	n.name = String(nome).capitalize()
 	add_child(n)
 	if n.has_method(&"imposta_profilo"):
 		n.call(&"imposta_profilo", _profilo)
