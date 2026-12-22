@@ -9,8 +9,12 @@ extends Resource
 
 @export_group("Schermo")
 @export_range(0.5, 1.0) var scala_3d: float = 1.0
+## fin dove la scala può scendere da sola in volo per tenere `fps_obiettivo` (Risoluzione)
+@export_range(0.5, 1.0) var scala_minima: float = 0.5
+## il 3D non supera mai questi pixel, per quanto grande sia lo schermo; 0 = nessun limite
+@export var pixel_3d_max: int = 0
 @export var fps_obiettivo: int = 60
-## 0 niente, 1 FXAA, 2 MSAA 2x, 3 TAA, 4 FSR2
+## 0 niente, 1 FXAA, 2 MSAA 2x, 3 nel tempo (TAA)
 @export var antialias: int = 0
 
 @export_group("Mare")
@@ -52,6 +56,8 @@ extends Resource
 @export var profondita_campo: bool = false
 
 @export_group("Mezzi")
+## rilievo e materiali dei mezzi a metà misura (il colore resta intero): 200 MB di memoria video in meno, a schermo quasi uguale
+@export var mezzi_rilievo_mezzo: bool = false
 ## a quale parte della distanza scritta nella scheda (`lontano_da`) si passa al modello da lontano: su uno schermo piccolo prima
 @export_range(0.1, 1.5) var mezzi_dettaglio: float = 1.0
 ## quanti pixel di errore si accettano prima di usare più triangoli (semplificazione automatica di Godot)

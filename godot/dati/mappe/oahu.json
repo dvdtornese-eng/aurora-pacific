@@ -1,0 +1,428 @@
+{
+ "id": "oahu",
+ "tipo": "alta",
+ "rettangolo": [
+  -28672.0,
+  -28672.0,
+  65536.0,
+  65536.0
+ ],
+ "passo": 32.0,
+ "lati": [
+  2048,
+  2048
+ ],
+ "quota_min": -60.0,
+ "quota_max": 1300.0,
+ "file": "oahu.bin",
+ "origine": {
+  "lat": 21.4836,
+  "lon": -158.0397
+ },
+ "nota": "Oahu, 7 dicembre 1941. x est, z sud, metri. Quota = quota_min + u16/65535 * (quota_max - quota_min). Quote dal mosaico Terrain Tiles (USGS NED e SRTM, pubblico dominio), costa e porto ritoccati a mano; piste, campi e strade del 1941 ricostruiti [DA VERIFICARE].",
+ "piste": [
+  {
+   "nome": "wheeler_prato",
+   "tipo": "erba",
+   "centro": [
+    15.0,
+    26.0
+   ],
+   "direzione": [
+    0.86603,
+    -0.5
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 320.0,
+   "quota": 255.0
+  },
+  {
+   "nome": "wheeler_linea",
+   "tipo": "cemento",
+   "centro": [
+    -116.0,
+    -200.9
+   ],
+   "direzione": [
+    0.86603,
+    -0.5
+   ],
+   "lunghezza": 1100.0,
+   "larghezza": 140.0,
+   "quota": 255.0
+  },
+  {
+   "nome": "haleiwa",
+   "tipo": "erba",
+   "centro": [
+    -6300.0,
+    -13230.0
+   ],
+   "direzione": [
+    0.5,
+    -0.86603
+   ],
+   "lunghezza": 720.0,
+   "larghezza": 70.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "ewa_est",
+   "tipo": "corallo",
+   "centro": [
+    -1150.0,
+    17060.0
+   ],
+   "direzione": [
+    0.70711,
+    -0.70711
+   ],
+   "lunghezza": 960.0,
+   "larghezza": 60.0,
+   "quota": 15.0
+  },
+  {
+   "nome": "ewa_nord",
+   "tipo": "corallo",
+   "centro": [
+    -1150.0,
+    17060.0
+   ],
+   "direzione": [
+    0.70711,
+    0.70711
+   ],
+   "lunghezza": 820.0,
+   "larghezza": 60.0,
+   "quota": 15.0
+  },
+  {
+   "nome": "ewa_piazzale",
+   "tipo": "corallo",
+   "centro": [
+    -1070.0,
+    17015.0
+   ],
+   "direzione": [
+    0.85717,
+    0.51504
+   ],
+   "lunghezza": 420.0,
+   "larghezza": 120.0,
+   "quota": 15.0
+  },
+  {
+   "nome": "hickam_pista",
+   "tipo": "asfalto",
+   "centro": [
+    10300.0,
+    17620.0
+   ],
+   "direzione": [
+    0.98481,
+    -0.17365
+   ],
+   "lunghezza": 1500.0,
+   "larghezza": 60.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "hickam_piazzale",
+   "tipo": "cemento",
+   "centro": [
+    9650.0,
+    16960.0
+   ],
+   "direzione": [
+    0.86603,
+    -0.5
+   ],
+   "lunghezza": 800.0,
+   "larghezza": 260.0,
+   "quota": 3.0
+  },
+  {
+   "nome": "ford_pista",
+   "tipo": "asfalto",
+   "centro": [
+    7920.0,
+    13040.0
+   ],
+   "direzione": [
+    0.81915,
+    -0.57358
+   ],
+   "lunghezza": 900.0,
+   "larghezza": 45.0,
+   "quota": 4.0
+  },
+  {
+   "nome": "ford_piazzale",
+   "tipo": "cemento",
+   "centro": [
+    7830.0,
+    13360.0
+   ],
+   "direzione": [
+    0.81915,
+    -0.57358
+   ],
+   "lunghezza": 560.0,
+   "larghezza": 110.0,
+   "quota": 4.0
+  }
+ ],
+ "punti": {
+  "wheeler": [
+   0,
+   255.0,
+   0
+  ],
+  "wahiawa": [
+   1630,
+   287.2,
+   -2150
+  ],
+  "haleiwa": [
+   -6300,
+   3.0,
+   -13230
+  ],
+  "ewa": [
+   -1070,
+   15.0,
+   17015
+  ],
+  "barbers": [
+   -6870,
+   1.5,
+   20600
+  ],
+  "forte": [
+   5670,
+   1.5,
+   18350
+  ],
+  "hickam": [
+   9500,
+   3.0,
+   16740
+  ],
+  "ford": [
+   8150,
+   4.0,
+   13300
+  ],
+  "pearlcity": [
+   6900,
+   33.5,
+   9400
+  ],
+  "honolulu": [
+   18600,
+   6.0,
+   19200
+  ],
+  "diamond_head": [
+   23640,
+   204.1,
+   24740
+  ],
+  "kaala": [
+   -10650,
+   1206.8,
+   -2580
+  ],
+  "kolekole": [
+   -7334,
+   438.3,
+   1572
+  ]
+ },
+ "strade": {
+  "kamehameha": [
+   [
+    -6200,
+    -12700
+   ],
+   [
+    -4300,
+    -9800
+   ],
+   [
+    -1800,
+    -6300
+   ],
+   [
+    600,
+    -3800
+   ],
+   [
+    1550,
+    -2250
+   ],
+   [
+    1900,
+    200
+   ],
+   [
+    2900,
+    3500
+   ],
+   [
+    4600,
+    6900
+   ],
+   [
+    6600,
+    9300
+   ],
+   [
+    8800,
+    10400
+   ],
+   [
+    11200,
+    12200
+   ],
+   [
+    13500,
+    14800
+   ],
+   [
+    16000,
+    17200
+   ],
+   [
+    18600,
+    19000
+   ]
+  ],
+  "haleiwa": [
+   [
+    -6200,
+    -12700
+   ],
+   [
+    -7400,
+    -12000
+   ],
+   [
+    -10500,
+    -11500
+   ],
+   [
+    -14000,
+    -11200
+   ]
+  ],
+  "farrington": [
+   [
+    6600,
+    9300
+   ],
+   [
+    3900,
+    10300
+   ],
+   [
+    1200,
+    12600
+   ],
+   [
+    -2400,
+    14800
+   ],
+   [
+    -6200,
+    17000
+   ],
+   [
+    -8200,
+    17300
+   ],
+   [
+    -9700,
+    13500
+   ],
+   [
+    -12500,
+    7600
+   ],
+   [
+    -15200,
+    4600
+   ],
+   [
+    -17300,
+    800
+   ]
+  ],
+  "ewa": [
+   [
+    1200,
+    12600
+   ],
+   [
+    400,
+    15200
+   ],
+   [
+    -900,
+    16700
+   ],
+   [
+    -3000,
+    17600
+   ],
+   [
+    -6700,
+    20500
+   ]
+  ],
+  "puuloa": [
+   [
+    -900,
+    16700
+   ],
+   [
+    1800,
+    17800
+   ],
+   [
+    4200,
+    18500
+   ],
+   [
+    5700,
+    18500
+   ]
+  ],
+  "kunia": [
+   [
+    3900,
+    10300
+   ],
+   [
+    900,
+    7000
+   ],
+   [
+    -700,
+    3500
+   ],
+   [
+    -1400,
+    700
+   ],
+   [
+    -700,
+    -900
+   ],
+   [
+    1550,
+    -2250
+   ]
+  ]
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "id": "hangar_idrovolanti",
+ "categoria": "edificio",
+ "nome": "Hangar degli idrovolanti di Sand Island",
+ "versione": 1,
+ "misure": [
+  97.47,
+  15.5,
+  73.18
+ ],
+ "scatola": [
+  [
+   -48.737,
+   -0.098,
+   -36.589
+  ],
+  [
+   48.738,
+   15.401,
+   36.589
+  ]
+ ],
+ "scena": "res://mezzi/edifici/hangar_idrovolanti/hangar_idrovolanti.tscn",
+ "dal": "1941-08-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11598,
+  "lontano": 778,
+  "rovina": 11899
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di op3-m1 a Midway; va bene per ogni base della Marina americana costruita nel 1940-41 (Kaneohe, Ford Island). Rovina: bruciato il 4 giugno 1942.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 1100,
+ "punti": {},
+ "da_rifare": [
+  "Il vero hangar aveva dieci ante scorrevoli vetrate su due lati opposti e due lucernari lunghi quanto il tetto: qui le porte stanno su un lato solo e i lucernari sono piccoli."
+ ],
+ "fonti": {
+  "misure": "tipo B-M di Albert Kahn, 97,5 x 73,2 m, luce interna 11,6 m (HABS HI-1014, https://tile.loc.gov/storage-services/master/pnp/habshaer/hi/hi1000/hi1014/data/hi1014data.pdf); altezza 15,5 m dal gemello di Kaneohe (HABS HI-486, https://tile.loc.gov/storage-services/master/pnp/habshaer/hi/hi0400/hi0486/data/hi0486data.pdf). Le misure esatte di quello di Midway [DA VERIFICARE su 80-G-451086]",
+  "danni": "incendio totale il 4 giugno 1942, metà dell'acciaio in piedi: foto 80-G-17081 e rapporto della Naval Air Station del 18/6/1942 (vedi docs/godot/modelli/riferimenti-midway.md)",
+  "colore": "[DA VERIFICARE]"
+ }
+}

@@ -22,13 +22,13 @@
  },
 
  "gruppi": [
-  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano",
+  { "id": "capo", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false,
    "accanto": { "a": "giocatore", "scarto": [45, -38, 5] },
    "compito": { "tipo": "rotta", "punti": [[900, 320, 1450], [2600, 320, 900], [1200, 320, -500]], "poi": "gira" } },
 
   { "id": "nell", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 4, "formazione": "chutai", "esperienza": "veterano", "in_attesa": true,
    "pos": [6900, 1200, 6500], "rotta": 333, "velocita": 98, "carico": "bombe_250_250",
-   "compito": { "tipo": "bombarda", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 0, "errore_m": 70, "uscita": "uscita_nord" } },
+   "compito": { "tipo": "bombarda", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 0, "errore_m": 150, "uscita": "uscita_nord" } },
   { "id": "capofila", "tipo": "g3m", "parte": "giappone", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "in_attesa": true,
    "accanto": { "a": "nell", "scarto": [45, 0, 5] }, "rotta": 333, "velocita": 98,
    "compito": { "tipo": "segui", "capo": "nell", "scarto": [45, 0, 5] } }
@@ -182,7 +182,10 @@
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "siluri", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.ripassa" } ] },
   { "id": "siluri", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "mccall", "secondi": 85 },
+    { "tipo": "dopo", "innesco": "mccall", "secondi": 82 },
+    { "tipo": "una", "di": [
+     { "tipo": "dopo", "innesco": "passa_1", "secondi": 45 },
+     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passa_1", "secondi": 0 } } ] },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passa_2", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.siluri", "urgente": true } ] },
   { "id": "a_prua", "se": { "tipo": "dopo", "innesco": "siluri", "secondi": 11 }, "allora": [
@@ -232,6 +235,11 @@
    { "tipo": "proteggi", "gruppo": "capofila", "secondi": 6, "salute_minima": 0.35 } ] },
   { "id": "granate", "se": { "tipo": "dopo", "innesco": "sbucano", "secondi": 12 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.granate", "da": "capo" } ] },
+  { "id": "in_formazione", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "granate", "secondi": 24 },
+    { "tipo": "vivi", "gruppo": "nell", "almeno": 2 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "bombe", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-s2.radio.in_formazione", "da": "capo" } ] },
   { "id": "uno_in_mare", "se": { "tipo": "tutte", "di": [
     { "tipo": "abbattuti", "gruppo": "nell", "almeno": 1 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "bombe", "secondi": 0 } } ] }, "allora": [
@@ -286,7 +294,7 @@
    { "tipo": "radio", "battuta": "op1-s2.radio.blue_a_destra" } ] },
   { "id": "giu_giu", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "blue", "secondi": 10 },
-    { "tipo": "distanza", "a": "giocatore", "b": "ritorno", "sotto_m": 1300 },
+    { "tipo": "distanza", "a": "giocatore", "b": "ritorno", "sotto_m": 1900 },
     { "tipo": "quota", "chi": "giocatore", "sopra_m": 350 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passa_b", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.giu_giu", "urgente": true } ] },
@@ -300,12 +308,17 @@
    { "tipo": "colpisci", "bersaglio": "ritorno", "colpi": 1 } ] },
   { "id": "ne_nafta_ne_rottami", "se": { "tipo": "dopo", "innesco": "cariche_b", "secondi": 6 }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.ne_nafta" } ] },
+  { "id": "adesso_in_alto", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "ne_nafta_ne_rottami", "secondi": 14 },
+    { "tipo": "vivi", "gruppo": "capofila", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "sul_ponte", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op1-s2.radio.adesso_in_alto" } ] },
   { "id": "sbrigati", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "blue", "secondi": 42 },
+    { "tipo": "dopo", "innesco": "blue", "secondi": 48 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passa_b", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.sbrigati", "urgente": true } ] },
   { "id": "siluri_b", "se": { "tipo": "tutte", "di": [
-    { "tipo": "dopo", "innesco": "blue", "secondi": 62 },
+    { "tipo": "dopo", "innesco": "blue", "secondi": 78 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passa_b", "secondi": 0 } } ] }, "allora": [
    { "tipo": "radio", "battuta": "op1-s2.radio.siluri_b", "urgente": true } ] },
   { "id": "impatto", "se": { "tipo": "dopo", "innesco": "siluri_b", "secondi": 8 }, "allora": [

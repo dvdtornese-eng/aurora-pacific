@@ -14,7 +14,7 @@ const chi = g => ({ ...g, piano: [
     { fai: 'vai', a: 'periscopio', quota: g.quota ?? 90, velocita: g.passo ?? 100, finche: una(dopo('passa_1'), dopo('troppo_alto', 1)) },
     ...(g.quota > 160 ? [{ fai: 'vai', a: [4500, 0, -2700], quota: 90, velocita: 90, finche: dopo('troppo_alto', 9) }, { fai: 'vai', a: 'periscopio', quota: 90, velocita: 90, finche: dopo('passa_1') }] : []),
     { fai: 'vai', a: [4500, 0, -2700], quota: 100, velocita: 90, finche: dopo('si_allarga', g.largo ?? 1) },
-    ...(g.passate === 1 ? [{ fai: 'vai', a: 'enterprise', quota: 300, velocita: 90, finche: dopo('siluri', 2) }] : [{ fai: 'vai', a: 'periscopio', quota: 90, velocita: g.passo ?? 90, finche: dopo('passa_2') }]) ]),
+    ...(g.passate === 1 ? [{ fai: 'vai', a: 'enterprise', quota: 300, velocita: 90, finche: dopo('siluri', 2) }] : [{ fai: 'vai', a: 'periscopio', quota: 90, velocita: g.passo ?? 90, finche: una(dopo('passa_2'), dopo('siluri', 2)) }]) ]),
   { fai: 'vai', a: 'attesa', quota: 1000, velocita: 80, finche: dopo('sbucano', 1) },
   { fai: 'caccia', gruppi: ['nell'], velocita: 115, poi_avanti: true, finche: dopo('blue', 2) },
   { fai: 'vai', a: 'enterprise', quota: 700, velocita: 90, finche: dopo('blue', 2) },
@@ -54,5 +54,6 @@ export default {
     bravo: ['piu_basso', 'ci_vado_io', 'troppo_alto', 'siluri', 'vedono_te', 'giu_giu', 'sbrigati', 'colpiti'], medio: ['ci_vado_io', 'siluri', 'siluri_b', 'in_tempo'],
     distratto: ['passa_1', 'non_era_un_onda', 'in_tempo'], fermo: ['passa_1', 'passa_b', 'tre_prima'], cacciatore: ['sul_ponte', 'aereo_fermo'],
   },
+  solo_vero: ['adesso_in_alto'],                    // a secco il capofila arriva sul ponte in venti secondi, nel motore vero in un minuto e mezzo
   risposte: { vedetta: ['onda'], mccall: ['passa_2', 'siluri'], cariche: ['non_era_un_onda', 'vedono_te'], torna_indietro: ['preso', 'sul_ponte'] },
 };

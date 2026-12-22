@@ -9,9 +9,11 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   origine      muso (asse del file dopo l'importazione: -x, +y…), apertura vera, beccheggio (gradi: muso alto del file), centro (dove
                cade il baricentro nel modello raddrizzato e in scala, prima dello spostamento)
   togli        elenco di solidi {nome, punti} da cancellare (fili d'antenna, pezzi rotti)
-  elica        z del taglio dietro al mozzo, raggio, centro
+  elica        z del taglio dietro al mozzo, raggio, centro. "specchio": true = una anche a sinistra: «Elica» a destra, «Elica_2» a sinistra
   superfici    nome → tratti: a, b estremi della cerniera, a_dietro, b_dietro il bordo d'uscita. asse "x" (ali, piani di coda) o "y"
-               (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx
+               (timone). specchio: true = lo stesso taglio anche a sinistra, nello stesso pezzo; oppure nomi _dx con copia _sx.
+               "gemello": true = il pezzo di sinistra è a parte, col suo perno: «Timone» a destra, «Timone_2» a sinistra (due derive)
+               "freno": {"colore", "quota" (y dell'ala)} divide il flap a metà spessore: «Flap_*» sotto, «Freno_*» sopra (freni in picchiata)
   carrello     nome → scatola attorno alla gamba, perno, chiuso (gradi attorno a x e torsione), vano, portello
   vetro        scatola e linea del davanzale: il vetro è la superficie tesa sul telaio del tettuccio
   stazioni     proporzioni vere: dove deve stare ogni punto dell'originale (vedi forma.py). Facoltativo, prima dei tagli
@@ -21,7 +23,8 @@ Ricetta: misure in metri nel sistema del GIOCO (x destra, y alto, -z davanti), c
   triangoli    quanti per pezzo, e quanti per il modello lontano
   ruvido       quanto è opaca la vernice (0..1): sotto questo valore la mappa si alza, tranne vetri e metallo nudo
   normali_esatte  true = mappa delle normali senza perdita (6 MB in più): per l'aereo del giocatore, che si guarda da vicino
-  misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma
+  misure_vere  apertura e lunghezza storiche in metri: oltre l'1,5% di scarto lo script si ferma. «sporge»: metri di canne o antenne
+               fuori dal muso e dalla coda, che la lunghezza storica non conta
   scheda       ciò che va in scheda.json e non si misura: date, licenza, punti, uso, lontano_da
 """
 import argparse, json, math, sys, time
@@ -41,8 +44,8 @@ from consegna import consegna  # noqa: E402
 T0 = time.time()
 SORMONTO = 0.004       # la sede di una superficie mobile entra di tanto sotto la sua pelle, m: con una fessura, da dietro si vede una riga nera tratteggiata
 SOLO_FORMA = False
-MOBILI = ('Alettone', 'Flap', 'Equilibratore', 'Timone')
-TAGLIO, VANO, SOTTO = 1, 2, 3    # materiali aggiunti: faccia tagliata, interno dei vani, portelli
+MOBILI = ('Alettone', 'Flap', 'Freno', 'Equilibratore', 'Timone')
+TAGLIO, VANO, SOTTO, DENTRO = 1, 2, 3, 4    # materiali aggiunti: faccia tagliata, interno dei vani, portelli, interno dei freni in picchiata
 
 
 def dico(*a):
@@ -179,10 +182,28 @@ def cerniera(bvh, tratto, asse, lato):
         return solido([scatola, naso])
 
     CERNIERE.append((pt['a'].copy(), pt['b'].copy(), n, max(raggi)))
+    DIETRO.append((pt['a'].copy(), pt['b'].copy(), pt['a_dietro'].copy(), pt['b_dietro'].copy(), n, tratto.get('mezza_altezza', 0.4)))
     return pt['a'], pt['b'], forma
 
 
 CERNIERE = []           # (a, b, verso della pelle, raggio) di ogni tratto, nello spazio dell'aereo
+DIETRO = []             # (a, b, a_dietro, b_dietro, verso della pelle, mezza altezza)
+
+
+def niente_dietro(corpo):
+    """dietro una superficie mobile non deve restare niente del corpo: se «a_dietro» o «b_dietro» cadono prima del bordo dell'ala, lì resta
+    una scheggia sospesa in aria (è successo all'alettone dell'SBD)"""
+    n = len(corpo.data.vertices); co = np.empty(n * 3, np.float32); corpo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    for a, b, ad, bd, su, alto in DIETRO:
+        a, b, ad, bd, su = (np.array(x) for x in (a, b, ad, bd, su))
+        l = b - a; m = 0.05 / np.linalg.norm(l)
+        u = ((co - a) @ np.linalg.pinv(np.stack([l, (ad - a + bd - b) / 2])))[:, 0]    # quanto avanti lungo la cerniera: i fianchi del taglio vanno da a ad a_dietro
+        h = a + u[:, None] * l; d = ad + u[:, None] * (bd - ad) - h
+        w = ((co - h) * d).sum(1) / np.maximum((d * d).sum(1), 1e-9)
+        k = (u > m) & (u < 1 - m) & (w > .4) & (w < 2) & (np.abs((co - h) @ su) < alto)
+        if k.any():
+            q = co[k][:, [0, 2, 1]] * (1, 1, -1)
+            raise SystemExit(f'restano {k.sum()} punti del corpo dietro la cerniera, da {q.min(0).round(2)} a {q.max(0).round(2)}: allungare a_dietro e b_dietro')
 
 
 def vesti_cerniere(o, intero):
@@ -228,7 +249,7 @@ def fai_superfici(corpo, ricetta):
     pezzi = {}
     for nome, s in ricetta.items():
         asse = s.get('asse', 'x')
-        lati = [(nome, (1, -1))] if s.get('specchio') else ([(nome.replace('_dx', '_sx'), (-1,)), (nome, (1,))] if nome.endswith('_dx') else [(nome, (1,))])
+        lati = [(nome, (1, -1))] if s.get('specchio') else [(nome, (1,)), (nome + '_2', (-1,))] if s.get('gemello') else ([(nome.replace('_dx', '_sx'), (-1,)), (nome, (1,))] if nome.endswith('_dx') else [(nome, (1,))])
         for nome_pezzo, versi in lati:
             interi, perni = [], []
             for lato in versi:
@@ -251,8 +272,72 @@ def fai_superfici(corpo, ricetta):
             else:
                 z = dir_asse if dir_asse.z > 0 else -dir_asse
                 y = (Vector((0, 1, 0)) - z * z.y).normalized(); x = y.cross(z)
-            pezzi[nome_pezzo] = (pezzo, Matrix.Translation(centro) @ Matrix((x, y, z)).transposed().to_4x4())
+            perno = Matrix.Translation(centro) @ Matrix((x, y, z)).transposed().to_4x4()
+            if 'freno' in s:
+                freno = apri_in_due(pezzo, s['tratti'][0], versi[0]); pezzi[freno.name] = (freno, perno)
+            pezzi[nome_pezzo] = (pezzo, perno)
     return pezzi
+
+
+def apri_in_due(pezzo, tratto, lato):
+    """freni in picchiata: la superficie mobile si divide a metà spessore. Quella di sotto resta il flap, quella di sopra è il pezzo nuovo"""
+    s = Vector((lato, 1, 1)); a, b, ad, bd = (B(tratto[k]) * s for k in ('a', 'b', 'a_dietro', 'b_dietro')); bvh = albero(pezzo); su = Vector((0, 0, 1))
+    punto = lambda u, t: a.lerp(b, u).lerp(ad.lerp(bd, u), t)
+    prove = []
+    for u in np.linspace(.04, .96, 24):
+        for t in np.linspace(0, 1, 20):
+            p = punto(u, t); p.z = 0; alto = bvh.ray_cast(p + su * 6, -su)[0]; basso = bvh.ray_cast(p - su * 6, su)[0]
+            if alto and basso:
+                prove.append((u, t, (alto.z + basso.z) / 2, alto.z - basso.z))
+    u, t, mezzo, _ = np.array(prove).T
+    c, *_ = np.linalg.lstsq(np.stack([np.ones_like(u), u, t, u * t], 1), mezzo, rcond=None)
+    dico(f'{pezzo.name}: il piano di mezzo scarta al massimo {np.abs(np.stack([np.ones_like(u), u, t, u * t], 1) @ c - mezzo).max() * 1000:.0f} mm')
+    bm = bmesh.new(); us, ts = np.linspace(-.05, 1.05, 23), np.linspace(-.4, 1.2, 9)
+    def foglio(alza):
+        righe = []
+        for u in us:
+            righe.append([])
+            for t in ts:
+                p = punto(u, t); p.z = c[0] + c[1] * u + c[2] * t + c[3] * u * t + alza; righe[-1].append(bm.verts.new(p))
+        return righe
+    giu, sopra = foglio(0), foglio(.5); n, m = len(us) - 1, len(ts) - 1
+    for i in range(n):
+        for j in range(m):
+            for r in (giu, sopra):
+                bm.faces.new((r[i][j], r[i + 1][j], r[i + 1][j + 1], r[i][j + 1])).material_index = DENTRO if r is giu else TAGLIO
+    giro = [(i, 0) for i in range(n)] + [(n, j) for j in range(m)] + [(i, m) for i in range(n, 0, -1)] + [(0, j) for j in range(m, 0, -1)]
+    for (i, j), (k, l) in zip(giro, giro[1:] + giro[:1]):
+        bm.faces.new((giu[i][j], giu[k][l], sopra[k][l], sopra[i][j])).material_index = TAGLIO
+    bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    me = bpy.data.meshes.new('mezzo'); bm.to_mesh(me); bm.free()
+    for x in MATERIALI:
+        me.materials.append(x)
+    s = oggetto('mezzo', me); freno = stacca(pezzo, pezzo.name.replace('Flap', 'Freno'), s)
+    for o in (pezzo, freno):                                                  # l'interno prende i fori dal disegno visto in pianta: x e z in metri
+        me = o.data; uv = me.uv_layers.active.data; q = MATERIALI[DENTRO]['pianta']
+        for f in me.polygons:
+            if f.material_index == DENTRO:
+                f.use_smooth = False
+                for l in f.loop_indices:
+                    v = me.vertices[me.loops[l].vertex_index].co; uv[l].uv = (abs(v.x) - q[0]) / (q[1] - q[0]), (-v.y - q[2]) / (q[3] - q[2])
+    return freno
+
+
+def interno_freni(livrea, dati, tratti):
+    """la faccia interna dei freni in picchiata: tinta unita con gli stessi fori disegnati fuori, visti in pianta"""
+    punti = np.array([t[k] for t in tratti for k in ('a', 'b', 'a_dietro', 'b_dietro')]); x0, x1 = punti[:, 0].min() - .1, punti[:, 0].max() + .1; z0, z1 = punti[:, 2].min() - .2, punti[:, 2].max() + .1
+    px = .002; x, z = np.meshgrid(np.arange(x0, x1, px), np.arange(z0, z1, px)); p = np.stack([x, np.full_like(x, dati.get('quota', -.3)), z], -1).astype(np.float32)
+    corda = livrea['corda'][0] if isinstance(livrea['corda'], list) else livrea['corda']
+    _, _, fori, _ = pittura.giunti(p, np.broadcast_to(np.float32((0, 1, 0)), p.shape), px, [g for g in livrea['linee'] if g['asse'] == 'fori'], corda)
+    if fori.max() < .5:
+        raise SystemExit('interno dei freni: nessun foro, controllare «dove» e «quota»')
+    c = pittura.B.srgb(dati['colore']) * (1 - fori[..., None]) + pittura.B.srgb(livrea.get('dentro_i_fori', '#15181b')) * fori[..., None]
+    im = bpy.data.images.new('interno_freni', x.shape[1], x.shape[0], float_buffer=True, is_data=True)
+    im.pixels.foreach_set(np.dstack([c, np.ones_like(fori)]).astype(np.float32).ravel()); im.update(); im.pack()
+    m = MATERIALI[DENTRO]; m['pianta'] = [float(x0), float(x1), float(z0), float(z1)]
+    m.use_nodes = True; nodo = m.node_tree.nodes.new('ShaderNodeTexImage'); nodo.name = 'Interno'; nodo.image = im
 
 
 def fondi(a, b):
@@ -446,7 +531,7 @@ def fai_vetro(corpo, r):
 MATERIALI = []
 
 
-def chiudi_buchi(o):
+def chiudi_buchi(o, massimo=0.05):
     """l'originale deve essere un solido chiuso, con tutte le facce girate allo stesso modo. Le poche facce girate male si tolgono e
     i forellini si chiudono con un ventaglio di triangoli. Torna quanti spigoli restano aperti"""
     bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv.active
@@ -479,7 +564,7 @@ def chiudi_buchi(o):
                     posto[n] = len(via); via.append(n); continue
                 g = via[posto[n]:]; via = via[:posto[n] + 1]; posto = {x: i for i, x in enumerate(via)}    # un giro semplice
                 largo = max(max(v.co[k] for v in g) - min(v.co[k] for v in g) for k in range(3)) / max(o.dimensions)
-                if largo > 0.05:
+                if largo > massimo:
                     raise SystemExit(f'{o.name}: un buco largo il {largo:.0%} del modello non è un forellino: l\'originale va sistemato prima')
                 c = bm.verts.new(sum((v.co for v in g), Vector()) / len(g))
                 chiusi += 1
@@ -498,7 +583,7 @@ def chiudi_buchi(o):
 def materiali_origine(o, colori):
     base = o.data.materials[0]
     MATERIALI.append(base)
-    for nome, dati in (('taglio', colori['taglio']), ('vano', colori['vano']), ('sotto', colori['sotto'])):
+    for nome, dati in (('taglio', colori['taglio']), ('vano', colori['vano']), ('sotto', colori['sotto']), ('interno', colori.get('interno', colori['vano']))):
         m = bpy.data.materials.new(nome); m['colore'] = dati['colore']; m['orm'] = [1.0, dati['ruvido'], dati.get('metallo', 0.0)]
         MATERIALI.append(m)
     for m in MATERIALI[1:]:
@@ -523,6 +608,8 @@ def guarda_livrea(corpo, livree, a, via):
     """salva l'originale con la livrea addosso, per guardarla prima dei tagli"""
     metti_livrea(*livree[a.livrea or next(iter(livree))]); nt = MATERIALI[0].node_tree
     nt.links.new(nt.nodes['Livrea'].outputs[0], next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
+    for im in (n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.is_dirty):
+        im.pack()                                                           # se no nel .blend restano le normali non ritoccate
     bpy.ops.wm.save_as_mainfile(filepath=str(via))
 
 
@@ -548,6 +635,8 @@ def per_trasferire(quale):
             nt.links.remove(l)
         if quale == 'tagli':                                                  # bianco dove si è tagliato: serve a schiarire l'occlusione
             emette.inputs[0].default_value = (1, 1, 1, 1) if m.name == 'taglio' else (0, 0, 0, 1)
+        elif quale == 'colore' and 'Interno' in nt.nodes:
+            nt.links.new(nt.nodes['Interno'].outputs[0], emette.inputs[0])
         elif 'colore' in m:
             c = m['colore'] if quale == 'colore' else m['orm']
             emette.inputs[0].default_value = (*c, 1.0)
@@ -721,7 +810,7 @@ def trasferisci(coppie, lato, cartella, nome, distanza, solo_colore=False, ruvid
             if quale == 'occlusione':
                 # la gamba abbassata passa attraverso il portello chiuso: la sua ombra, in volo, sarebbe una macchia nera sotto l'ala.
                 # Le superfici mobili e il corpo si toccano: cotti insieme, lungo la cerniera resta una riga scura
-                via = 'Carrello' if basso.name.startswith('Portello') else MOBILI if basso.name.startswith('Corpo') else 'Corpo' if basso.name.startswith(MOBILI) else ()
+                via = 'Carrello' if basso.name.startswith('Portello') else MOBILI if basso.name.startswith('Corpo') else ('Corpo', 'Freno') if basso.name.startswith('Flap') else ('Corpo', 'Flap') if basso.name.startswith('Freno') else 'Corpo' if basso.name.startswith(MOBILI) else ()
                 nascosti = [b for b in bassi if via and b.name.startswith(via)]
                 for o in nascosti:
                     o.hide_render = True
@@ -844,17 +933,23 @@ def main():
             s = solido([[B(p) for p in g] for g in t['gruppi']], TAGLIO); opera(corpo, s, 'DIFFERENCE'); butta(s)
         dico('tolto:', t['nome'])
     parti = {}
-    e = r['elica']; c = B(e['centro']); y = -e['z']
-    disco = lambda y0: solido([[Vector((c.x + math.cos(t) * e['raggio'] * 1.1, yy, c.z + math.sin(t) * e['raggio'] * 1.1)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
-    parti['Elica'] = (stacca(corpo, 'Elica', disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
-    if 'raggio_vero' in e:
-        allunga_pale(parti['Elica'][0], c, e['mozzo'], e['raggio_vero'])
+    e = r['elica']; y = -e['z']
+    for lato, nome_elica in ((1, 'Elica'), (-1, 'Elica_2')) if e.get('specchio') else ((1, 'Elica'),):
+        c = B(e['centro']) * Vector((lato, 1, 1))
+        disco = lambda y0: solido([[Vector((c.x + math.cos(t) * e['raggio'] * 1.1, yy, c.z + math.sin(t) * e['raggio'] * 1.1)) for yy in (y0, y0 + 3) for t in np.linspace(0, 2 * math.pi, 48, endpoint=False)]])
+        parti[nome_elica] = (stacca(corpo, nome_elica, disco(y), disco(y - 0.006)), Matrix.Translation((c.x, y, c.z)))
+        if 'raggio_vero' in e:
+            allunga_pale(parti[nome_elica][0], c, e['mozzo'], e['raggio_vero'])
     parti.update(fai_carrello(corpo, r.get('carrello', {})))
     intero = copia(corpo, 'l')                                                # per il modello lontano: senza i tagli delle superfici si riduce meglio
+    for s in r['superfici'].values():
+        if 'freno' in s:
+            interno_freni(r['livrea'], s['freno'], s['tratti'])
     parti.update(fai_superfici(corpo, r['superfici']))
+    niente_dietro(corpo)
     vetro = fai_vetro(corpo, r['vetro']) if 'vetro' in r else None
     for o in [corpo] + [o for o, _ in parti.values()]:
-        togli_briciole(o, 0.04 if o.name == 'Elica' else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
+        togli_briciole(o, 0.04 if o.name.startswith('Elica') else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
     if a.fino == 'tagli':
         for n, (o, m) in parti.items():
             o['perno'] = [v for riga in m for v in riga]
@@ -865,7 +960,7 @@ def main():
     for n, (o, m) in parti.items():
         o.data.transform(m.inverted()); o.matrix_world = m
     tri = r['triangoli']
-    bassi = {n: riduci(o, n + '_b', tri.get(n, tri.get(n.replace('_sx', '_dx'), 1500))) for n, (o, m) in parti.items()}
+    bassi = {n: riduci(o, n + '_b', tri.get(n, tri.get(n.replace('_sx', '_dx').removesuffix('_2'), 1500))) for n, (o, m) in parti.items()}
     for n, b in bassi.items():
         b.matrix_world = parti[n][1]
     stendi(list(bassi.values()), 0.0012)
@@ -908,8 +1003,8 @@ def main():
     scatola = [[round(v, 3) for v in G(Vector((minimo[0], massimo[1], minimo[2])))], [round(v, 3) for v in G(Vector((massimo[0], minimo[1], massimo[2])))]]
     scheda = {'id': nome, 'categoria': 'aereo', 'nome': r['nome'], 'versione': r['scheda'].get('versione', 1),
         'misure': [round(scatola[1][i] - scatola[0][i], 2) for i in range(3)], 'scatola': scatola, 'scena': f'res://mezzi/aerei/{nome}/{nome}.tscn', **{k: v for k, v in r['scheda'].items() if k != 'versione'},
-        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(b.data.polygons) for b in finali), 'lontano': len(lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
-    scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']]}
+        'materiali': ['vernice', 'vetro'] if vetro else ['vernice'], 'triangoli': {'vicino': sum(len(p.vertices) - 2 for b in finali for p in b.data.polygons), 'lontano': sum(len(p.vertices) - 2 for p in lontano.data.polygons)}, 'texture_px': lato, 'elica_verso': e.get('verso', 1)}
+    scheda['punti'] = {**r['scheda'].get('punti', {}), 'eliche': [e['centro']] + ([[-e['centro'][0], *e['centro'][1:]]] if e.get('specchio') else [])}
     testi = [t for t in r.get('livrea', {}).get('insegne', []) if t['forma'] == 'testo']
     if testi:                                                                 # la prova controlla che si leggano dritte da tutte e due le parti
         scheda['scritte'] = [{'testo': t['testo'], 'centro': t['centro'], 'misura': t['misura']} for t in testi]
@@ -929,9 +1024,11 @@ def main():
 """)
     veri = r.get('misure_vere', {})
     for i, asse in ((0, 'apertura'), (2, 'lunghezza')):
-        if asse in veri and abs(scheda['misure'][i] / veri[asse] - 1) > 0.015:
-            raise SystemExit(f"{asse}: {scheda['misure'][i]} m invece di {veri[asse]}")
+        misura = scheda['misure'][i] - (veri.get('sporge', 0) if i == 2 else 0)
+        if asse in veri and abs(misura / veri[asse] - 1) > 0.015:
+            raise SystemExit(f"{asse}: {misura:.2f} m invece di {veri[asse]}")
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 
-main()
+if __name__ == '__main__':
+    main()

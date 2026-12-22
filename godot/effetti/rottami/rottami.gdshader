@@ -1,0 +1,85 @@
+shader_type spatial;
+// I pezzi che volano: tutti nella stessa maglia, ognuno si muove da sé nel vertex shader (moto.gdshaderinc). Una riga per esplosione o
+// per pezzo perso, scritta alla nascita:
+//   INSTANCE_CUSTOM = velocità dell'aereo (xyz) e istante (w)
+//   COLOR = seme (meno di 2000), spinta (negativa = i pezzi scelti volano insieme, attaccati), pezzi scelti: primi 11 bit, altri 11 bit.
+//   I numeri di COLOR restano piccoli apposta: su un telefono possono viaggiare a 16 bit.
+// Le posizioni arrivano in coordinate vere; qui si toglie `origine`.
+render_mode world_vertex_coords, cull_disabled, diffuse_burley, specular_schlick_ggx, shadows_disabled;
+#include "res://comune/aria.gdshaderinc"
+#include "res://effetti/rottami/moto.gdshaderinc"
+#include "res://effetti/danni/pelle.gdshaderinc"
+#include "res://effetti/rottami/strappo.gdshaderinc"
+
+const int PEZZI_MAX = 24;
+uniform vec4 perni[PEZZI_MAX];       // centro (xyz) e raggio (w) di ogni pezzo
+uniform vec3 centro = vec3(0.0);     // da dove scappano i pezzi di uno scoppio
+uniform float vita = 14.0;
+uniform float solo_perni = 0.0;      // solo per la prova: maggiore di zero rimpicciolisce ogni pezzo attorno al suo perno
+
+varying vec3 v_loc;
+varying vec4 v_aria;
+varying vec3 v_lati;
+varying float v_eta;
+varying flat float v_seme;
+varying flat float v_cotto;
+varying flat int v_insieme;
+
+void vertex() {
+	int pezzo = int(CUSTOM0.w + 0.5);
+	int scelti = int(COLOR.b + 0.5) | (int(COLOR.a + 0.5) << 11);
+	float t = tempo_mondo - INSTANCE_CUSTOM.w;
+	bool insieme = COLOR.g < 0.0;
+	uint seme = uint(COLOR.r + 0.5) * 97u + (insieme ? 77u : uint(pezzo));
+	v_eta = t;
+	v_lati = CUSTOM1.xyz;
+	v_seme = float(seme % 64u) / 64.0;
+	v_cotto = insieme ? 0.0 : mix(0.35, 1.0, moto_caso(seme, 12u));      // qualche pezzo esce annerito, qualcuno quasi pulito
+	v_insieme = insieme ? scelti : 0;
+	if (t < 0.0 || t > vita || ((scelti >> pezzo) & 1) == 0) {
+		VERTEX = vec3(0.0);      // non ancora nato, già sparito o non scelto: triangoli schiacciati
+	} else {
+		vec3 perno = CUSTOM0.xyz;
+		float raggio = CUSTOM1.w;
+		if (insieme) {
+			perno = vec3(0.0);
+			float quanti = 0.0;
+			for (int i = 0; i < PEZZI_MAX; i++) {
+				if (((scelti >> i) & 1) == 1) { perno += perni[i].xyz * perni[i].w; quanti += perni[i].w; }
+			}
+			perno /= quanti;
+			raggio = 0.0;
+			for (int i = 0; i < PEZZI_MAX; i++) {
+				if (((scelti >> i) & 1) == 1) { raggio = max(raggio, distance(perni[i].xyz, perno) + perni[i].w * 0.5); }
+			}
+		}
+		vec3 p0 = (MODEL_MATRIX * vec4(perno, 1.0)).xyz;
+		vec3 asse;
+		float ang;
+		vec3 d = moto_pezzo(seme, mat3(MODEL_MATRIX) * (perno - centro), raggio, INSTANCE_CUSTOM.xyz, abs(COLOR.g), t, asse, ang);
+		vec3 rel = VERTEX - p0;
+		v_loc = transpose(mat3(MODEL_MATRIX)) * rel + perno;
+		if (solo_perni > 0.0) { rel *= solo_perni; ang = 0.0; }
+		VERTEX = p0 - origine + d + moto_ruota(rel, asse, ang);
+		NORMAL = moto_ruota(NORMAL, asse, ang);
+		TANGENT = moto_ruota(TANGENT, asse, ang);
+		BINORMAL = moto_ruota(BINORMAL, asse, ang);
+	}
+	v_aria = aria_verso(VERTEX, CAMERA_POSITION_WORLD);
+	COLOR = vec4(1.0);
+}
+
+void fragment() {
+	Pelle s = pelle_sana(UV);
+	if (!strappo(s, strappo_bordo(v_lati, v_insieme), v_loc, v_seme, v_cotto, v_eta, FRONT_FACING, length(fwidth(v_loc)))) { discard; }
+	ALBEDO = s.alb;
+	ROUGHNESS = s.ruv;
+	METALLIC = s.met;
+	SPECULAR = s.spec;
+	AO = s.ao;
+	AO_LIGHT_AFFECT = 0.15;
+	EMISSION = s.emi;
+	NORMAL_MAP = texture(normali, UV).rgb;
+	NORMAL_MAP_DEPTH = s.fn;
+	FOG = v_aria;
+}

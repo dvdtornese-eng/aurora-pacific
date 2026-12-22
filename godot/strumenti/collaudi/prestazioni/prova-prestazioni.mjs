@@ -60,6 +60,12 @@ for (const [nome, disp, frase] of [['software', { software: true }, 'disegnato d
 	atteso(`${nome}: conteggi giudicati lo stesso`, y.codice === 1);
 }
 atteso('software: memoria del processo non giudicata', valuta(r => { r.dispositivo.software = true; r.tappe[0].processo_mb = sopra('processo_mb'); }).codice === 0);
+for (const [aperte, codice] of [[false, 0], [true, 1], [undefined, 1]]) {
+	atteso(`memoria video con texture_compresse ${aperte}`, valuta(r => { r.dispositivo.texture_compresse = aperte; r.tappe[0].memoria_video_mb = sopra('memoria_video_mb'); }).codice === codice);
+}
+for (const [piattaforma, formato, codice] of [['macos', 'iphone-lato', 0], ['macos', 'mac', 1], ['ios', 'iphone-lato', 1]]) {
+	atteso(`peso troppo grande su ${piattaforma} in formato ${formato}`, valuta(r => { Object.assign(r, { piattaforma, formato }); r.peso_mb = sopra('peso_mb'); }).codice === codice);
+}
 const nullo = valuta(r => { r.tappe[0].memoria_video_mb = null; r.tappe[0].gpu_ms = null; });
 atteso('null → non verificato', nullo.codice === 0 && nullo.e.esito === 'non verificato' && nullo.e.righe.some(r => r.esito === 'non verificato' && r.dettaglio.includes('memoria_video_mb')));
 atteso('profilo sconosciuto', valuta(r => { r.profilo = 'boh'; }).e.esito === 'non verificato');
@@ -79,16 +85,18 @@ for (const [k, mod] of Object.entries({
 atteso('altro apparecchio: tempi non confrontati', valuta(r => { r.dispositivo.modello = 'altro'; r.tappe[0].cpu_ms.mediano = 8; }, ['--base', base]).codice === 0);
 atteso('base vuota → 2', valuta(null, ['--base', cartella()]).codice === 2);
 
-const serie = (f = () => ({})) => Array.from({ length: 18 }, (_, i) => ({ minuto: i + 1, fps_mediani: 60, ms_p95: 17.5, memoria_mb: 500 + (i % 3), batteria: 90 - i, stato_termico: 'nominal', ...f(i) }));
+const serie = (f = () => ({})) => Array.from({ length: 18 }, (_, i) => ({ minuto: i + 1, fps_mediani: 60, ms_p95: 17.5, memoria_mb: 500 + (i % 3), blocchi: 0, batteria: 90 - i, stato_termico: 'nominal', ...f(i) }));
 function calore(dati) { const file = join(tmp, `s${n++}.json`); writeFileSync(file, JSON.stringify(dati)); return lancia('calore.mjs', [file]); }
 const fresco = calore(serie());
 atteso('calore: serie buona', fresco.codice === 0 && !fresco.rossi, fresco.rossi);
 for (const [nome, f, cerca] of [
 	['si scalda', i => ({ fps_mediani: i < 8 ? 60 : 45 }), 'calore: fps'], ['p95 sale', i => ({ ms_p95: 17 + i }), 'calore: p95'],
 	['perde memoria', i => ({ memoria_mb: 500 + i * 6 }), 'memoria: perdita'], ['memoria oltre il tetto', () => ({ memoria_mb: 1500 }), 'memoria: picco'],
-	['stato termico', i => ({ stato_termico: i > 14 ? 'serious' : 'fair' }), 'stato del telefono'],
+	['due blocchi in 18 minuti', i => ({ blocchi: i % 9 === 5 ? 1 : 0 }), 'fluidità: blocchi'], ['stato termico', i => ({ stato_termico: i > 14 ? 'serious' : 'fair' }), 'stato del telefono'],
 ]) { const x = calore(serie(f)); atteso(`calore: ${nome}`, x.codice === 1 && x.rossi.includes(cerca), `→ ${x.rossi}`); }
 atteso('calore: un picco non è una perdita', calore(serie(i => (i === 9 ? { memoria_mb: 700 } : {}))).codice === 0);
+atteso('calore: un blocco solo si perdona', calore(serie(i => ({ blocchi: i === 9 ? 1 : 0 }))).codice === 0);
+atteso('calore: il primo minuto carica', calore(serie(i => ({ minuto: i, blocchi: i ? 0 : 9 }))).codice === 0);
 atteso('calore: serie corta → non verificato', calore(serie().slice(0, 5).map(v => ({ ...v, stato_termico: null }))).codice === 2);
 atteso('calore: software', calore({ software: true, serie: serie(() => ({ fps_mediani: 10 })) }).codice === 0);
 atteso('calore: serie vuota → 2', calore([]).codice === 2);

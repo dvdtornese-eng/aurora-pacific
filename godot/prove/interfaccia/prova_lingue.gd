@@ -1,6 +1,8 @@
 extends Prova
 ## Le frasi del gioco nelle sette lingue: dizionario, buchi, cambio in corsa, caratteri.
 
+const CAMPAGNA: String = "res://dati/campagna/testi/"
+
 
 func prova_frasi_e_buchi() -> void:
 	Traduzioni.imposta("it")
@@ -47,8 +49,27 @@ func prova_i_caratteri_ci_sono() -> void:
 				for c: String in frase:
 					if c != "\n" and not _ha(TemaUI.testo(), c.unicode_at(0)):
 						mancano[c] = true
-		verifica(mancano.is_empty(), "%s: caratteri senza disegno: %s" % [l, "".join(mancano.keys())])
+		# i testi delle missioni non passano dalle traduzioni: briefing, radio e debriefing si leggono dai file della campagna
+		for f: String in DirAccess.get_files_at(CAMPAGNA):
+			for c: String in _in_lingua(JSON.parse_string(FileAccess.get_file_as_string(CAMPAGNA + f)), l):
+				if c != "\n" and not _ha(TemaUI.testo(), c.unicode_at(0)):
+					mancano[c] = true
+		verifica(mancano.is_empty(), "%s: caratteri senza disegno (strumenti/interfaccia/font_giapponese.py): %s" % [l, "".join(mancano.keys())])
 	Traduzioni.imposta("en")
+
+
+## tutto ciò che un file di testi dice in una lingua, a qualsiasi profondità
+static func _in_lingua(x: Variant, l: String, dentro: bool = false) -> String:
+	if x is String:
+		return x if dentro else ""
+	var t: String = ""
+	if x is Dictionary:
+		for k: String in x:
+			t += _in_lingua(x[k], l, dentro or k == l)
+	elif x is Array:
+		for v: Variant in x:
+			t += _in_lingua(v, l, dentro)
+	return t
 
 
 static func _ha(font: Font, codice: int) -> bool:

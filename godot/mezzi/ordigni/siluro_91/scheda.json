@@ -1,0 +1,43 @@
+{
+ "id": "siluro_91",
+ "categoria": "ordigno",
+ "nome": "Siluro d'aereo Tipo 91",
+ "versione": 1,
+ "misure": [
+  0.47,
+  0.6,
+  5.36
+ ],
+ "scatola": [
+  [
+   -0.235,
+   -0.25,
+   -2.682
+  ],
+  [
+   0.235,
+   0.352,
+   2.682
+  ]
+ ],
+ "scena": "res://mezzi/ordigni/siluro_91/siluro_91.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "triangoli": {
+  "vicino": 970,
+  "lontano": 84
+ },
+ "texture_px": 512,
+ "uso": "Appeso sotto il B5N, in caduta e in corsa. Per il Mk 13 americano è solo un ripiego: è più corto e più grosso.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 150,
+ "punti": {},
+ "da_rifare": [],
+ "fonti": {
+  "misure": "Tipo 91 modifica 2: 5,27 m x 45 cm [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ }
+}

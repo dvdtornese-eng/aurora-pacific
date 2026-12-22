@@ -43,4 +43,5 @@ export default {
     bravo: ['chi_torna', 'resta', 'nessuno', 'spara_uno_solo', 'coda', 'colpiti'], medio: ['nessuno', 'spara_uno_solo', 'coda', 'schianto'],
     ala_fedele: ['torna_lui', 'un_wildcat', 'e_nostro', 'arrivato'],
   },
+  solo_vero: ['un_motore', 'non_ce_la_fa'],        // a secco il capofila è già sulla nave: nel motore vero ci mette un minuto in più, e se nessuno lo prende cade da solo, come quel giorno
 };

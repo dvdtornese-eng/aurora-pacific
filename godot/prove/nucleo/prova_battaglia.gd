@@ -137,6 +137,24 @@ func prova_il_motore_legge_tutte_le_missioni_giocabili() -> void:
 		verifica(b.giocatore.vivo and b.vivi(&"giocatore") == 1, "%s parte" % id)
 
 
+## fuori dall'area la radio richiama ogni 20 secondi; dopo un minuto la battaglia è abbandonata, se non era già decisa
+func prova_chi_se_ne_va_ha_abbandonato() -> void:
+	var m: Dictionary = _missione([], {"area": {"centro": [0, 0], "raggio_m": 2000, "tetto_m": 6500, "richiamo": "op3-m1.radio.torna"}})
+	var b: Battaglia = _apri(m)
+	var e: Array[Evento] = _vola(b, 55.0)
+	verifica(not b.finita and Compiti.piano(b.giocatore.pos, Vector3.ZERO) > 2000.0, "fuori da mezzo minuto: si può ancora tornare")
+	verifica(_quanti(e, Evento.Tipo.RADIO, &"op3-m1.radio.torna") >= 1, "e la radio lo richiama")
+	b.giocatore.pos = Vector3(0.0, 3000.0, 0.0)
+	_vola(b, 55.0)
+	verifica(not b.finita, "chi rientra ricomincia da capo")
+	_vola(b, 40.0)
+	uguale([b.finita, b.esito], [true, &"abbandono"], "dopo un minuto fuori")
+	b = _apri(m)
+	b.storia.esito = &"vittoria"
+	_vola(b, 100.0)
+	uguale(b.storia.esito, &"vittoria", "a battaglia vinta si va dove si vuole")
+
+
 func prova_urto_col_mare() -> void:
 	var m: Dictionary = _missione([])
 	m["giocatore"]["pos"] = [0, 60, 0]
@@ -171,3 +189,31 @@ func prova_istantanea_identica() -> void:
 	_vola(c, 25.0)
 	uguale(_impronta(c), fine, "stessi comandi, stesso seguito")
 	uguale(c.storia.scattati, b.storia.scattati, "anche la storia")
+
+
+## il carrello si muove col tempo del suo aereo: fino ad allora non è né fuori né dentro (op1-s1: le ruote giù fermano la contraerea amica)
+func prova_condizioni_carrello_e_a_terra() -> void:
+	var b: Battaglia = _apri(_missione([], {"punti": {"pista": [0, 0, 0]}}))
+	var giu: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": true}
+	var su: Dictionary = {"tipo": "carrello", "chi": "giocatore", "giu": false}
+	verifica(b.storia.vera(su, b) and not b.storia.vera(giu, b), "si parte con le ruote dentro")
+	var c: ComandiVolo = ComandiVolo.new()
+	c.carrello = true
+	for i: int in int(b.giocatore.secondi_carrello * 60.0) - 60:
+		b.passo(c)
+	verifica(not b.storia.vera(giu, b), "un secondo prima si sta ancora muovendo")
+	for i: int in 90:
+		b.passo(c)
+	verifica(b.storia.vera(giu, b) and not b.storia.vera(su, b), "poi è fuori e bloccato (%.3f, vivo %s)" % [b.giocatore.carrello, b.giocatore.vivo])
+	c.carrello = false
+	b.passo(c)
+	verifica(not b.storia.vera(giu, b), "appena rientra non è più bloccato")
+	var fermo: Dictionary = {"tipo": "a_terra", "chi": "giocatore", "dove": "pista"}
+	var io: Aereo = b.giocatore
+	verifica(not b.storia.vera(fermo, b), "in volo non è a terra")
+	io.a_terra = true
+	io.vel = Vector3.ZERO
+	io.pos = Vector3(120.0, 0.0, -80.0)
+	verifica(b.storia.vera(fermo, b), "fermo sulla pista")
+	io.pos.x = 900.0
+	verifica(not b.storia.vera(fermo, b), "fermo altrove non conta")

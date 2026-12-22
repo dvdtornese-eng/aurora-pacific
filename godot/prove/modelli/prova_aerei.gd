@@ -36,7 +36,8 @@ func prova_schede() -> void:
 		verifica(s.misure.x > 6.0 and s.misure.x < 45.0 and s.misure.z > 5.0 and s.misure.z < 32.0, "%s: misure da rivedere %s" % [id, s.misure])
 		if s.grezza.has("scatola"):              # muso, coda, ali e pancia dove la scheda dice
 			var v: VistaAereo = _monta(id, "mobile")
-			verifica(absf(_estremo(v, "Elica*", 2, -1.0) - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta dell'elica" % id)
+			var davanti: float = minf(_estremo(v, "Elica*", 2, -1.0), _estremo(v, "Corpo", 2, -1.0))      # nei bimotori il muso sta davanti alle eliche
+			verifica(absf(davanti - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta del muso o dell'elica" % id)
 			verifica(absf(_estremo(v, "Corpo", 1, -1.0) - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
 			v.queue_free()
 		var scatola: AABB = AABB(s.centro - s.misure * 0.5, s.misure).grow(0.35)
@@ -86,7 +87,7 @@ func prova_parti_mobili() -> void:
 		for i: int in 60:
 			v.disegna(1.0, 1.0 / 30.0)
 		var dopo: Dictionary[String, Transform3D] = _pose(v)
-		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"]:
+		for nome: String in ["Alettone_sx", "Alettone_dx", "Equilibratore", "Timone", "Flap_sx", "Flap_dx", "Elica"] + _gemelli(id):
 			verifica(prima.has(nome), "%s: manca la parte «%s»" % [id, nome])
 			if prima.has(nome):
 				verifica(not prima[nome].basis.is_equal_approx(dopo[nome].basis), "%s: «%s» non si muove" % [id, nome])
@@ -97,6 +98,46 @@ func prova_parti_mobili() -> void:
 			verifica(_sale(prima, dopo, "Alettone_dx") > 0.05, "%s: l'alettone destro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Alettone_sx") < -0.05, "%s: l'alettone sinistro va dalla parte sbagliata" % id)
 			verifica(_sale(prima, dopo, "Flap_dx") < -0.2 and _sale(prima, dopo, "Flap_sx") < -0.2, "%s: i flap non scendono" % id)
+		v.queue_free()
+
+
+## bimotori e aerei con due derive: anche il secondo pezzo c'è e si muove
+func _gemelli(id: String) -> Array[String]:
+	var suoi: Array[String] = []
+	var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
+	if (s.punti.get(&"eliche", []) as Array).size() > 1:
+		suoi.append("Elica_2")
+	if s.grezza.get("due_derive", false):
+		suoi.append("Timone_2")
+	return suoi
+
+
+## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto
+func prova_freni_in_picchiata() -> void:
+	for id: String in _tutti():
+		if not StringName(id) in ComandiGiocatore.CON_FRENI_PICCHIATA:
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var a: Aereo = v.mezzo as Aereo
+		v.disegna(1.0, 0.03)
+		var chiusi: Dictionary[String, Transform3D] = _pose(v)
+		verifica(chiusi.has("Freno_sx") and chiusi.has("Freno_dx"), "%s: i freni in picchiata non si aprono, mancano «Freno_sx» e «Freno_dx»" % id)
+		if not (chiusi.has("Freno_sx") and chiusi.has("Freno_dx")):
+			v.queue_free()
+			continue
+		a.comandi.flap = 1.0
+		for i: int in 120:
+			v.disegna(1.0, 1.0 / 30.0)
+		var atterra: Dictionary[String, Transform3D] = _pose(v)
+		a.comandi.flap = 0.0
+		a.comandi.freni_picchiata = true
+		for i: int in 120:
+			v.disegna(1.0, 1.0 / 30.0)
+		var picchia: Dictionary[String, Transform3D] = _pose(v)
+		for lato: String in ["sx", "dx"]:
+			verifica(absf(_sale(chiusi, atterra, "Freno_" + lato)) < 0.01, "%s: col flap si apre anche il freno di sopra (%s)" % [id, lato])
+			verifica(_sale(chiusi, picchia, "Freno_" + lato) > 0.25, "%s: il freno di sopra non si alza (%s)" % [id, lato])
+			verifica(_sale(chiusi, picchia, "Flap_" + lato) < -0.25, "%s: il freno di sotto non scende (%s)" % [id, lato])
 		v.queue_free()
 
 
@@ -113,7 +154,7 @@ func prova_carrello() -> void:
 		var pancia: float = _piu_basso(v, v.find_children("Corpo", "MeshInstance3D", true, false))
 		verifica(su > pancia - 0.05, "%s: col carrello su qualcosa sporge sotto la pancia (%.2f contro %.2f)" % [id, su, pancia])
 		(v.mezzo as Aereo).comandi.carrello = true
-		for i: int in 240:
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var giu: float = _piu_basso(v, gambe)
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
@@ -129,7 +170,7 @@ func prova_portelli_non_pendono() -> void:
 		v.disegna(1.0, 0.03)
 		var chiusi: Dictionary[String, Transform3D] = _pose(v)
 		(v.mezzo as Aereo).comandi.carrello = true
-		for i: int in 240:
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var aperti: Dictionary[String, Transform3D] = _pose(v)
 		for nome: String in aperti:
@@ -178,6 +219,30 @@ func prova_solo_texture_da_telefono() -> void:
 			uguale(m.get_shader_parameter(&"orm"), in_memoria[1], "%s: l'orm da telefono" % profilo)
 			uguale(m.get_shader_parameter(&"normali"), in_memoria[2], "%s: le normali da telefono" % profilo)
 			radice.free()
+
+
+## High: colore pieno, rilievo e materiali a metà misura (sul Mac di Davide le texture prendevano 781 MB); nell'hangar tutto pieno
+func prova_rilievo_a_meta_in_high() -> void:
+	var cartella: String = "res://prove/modelli/misure/"
+	var in_memoria: Dictionary[String, Texture2D] = {}
+	for n: String in ["colore", "orm", "normali"]:
+		for coda: String in ["", "_telefono"]:
+			var t: PlaceholderTexture2D = PlaceholderTexture2D.new()
+			t.take_over_path(cartella + "misure_" + n + coda + ".webp")
+			in_memoria[n + coda] = t
+	var s: SchedaMezzo = SchedaMezzo.da_dizionario({"id": "misure", "categoria": "aereo", "nome": "misure", "misure": [1, 1, 1], "scena": cartella + "misure.tscn"})
+	for caso: Array in [["mobile", false, "_telefono", "_telefono"], ["high", false, "", "_telefono"], ["high", true, "", ""], ["ultra", false, "", ""]]:
+		var radice: Node3D = Node3D.new()
+		var vicino: MeshInstance3D = MeshInstance3D.new()
+		vicino.name = "Vicino"
+		vicino.mesh = BoxMesh.new()
+		radice.add_child(vicino)
+		Vestito.metti(radice, s, load("res://profili/%s.tres" % caso[0]) as ProfiloGrafico, "", caso[1])
+		var m: ShaderMaterial = vicino.get_surface_override_material(0) as ShaderMaterial
+		uguale(m.get_shader_parameter(&"colore"), in_memoria["colore" + caso[2]], "%s: colore" % [caso])
+		uguale(m.get_shader_parameter(&"orm"), in_memoria["orm" + caso[3]], "%s: materiali" % [caso])
+		uguale(m.get_shader_parameter(&"normali"), in_memoria["normali" + caso[3]], "%s: rilievo" % [caso])
+		radice.free()
 
 
 ## 22/12, F6F: il numero sul muso a destra si leggeva allo specchio, perché Meshy riflette un fianco sull'altro. Si guarda il colore
@@ -252,6 +317,25 @@ func prova_leggeri_sul_telefono() -> void:
 		v.free()
 	var nave: SchedaMezzo = SchedaMezzo.di(&"yorktown", &"nave")
 	verifica(Vestito.stacco_di(nave, load("res://profili/mobile.tres") as ProfiloGrafico) > 3.0 * nave.misure.z, "una portaerei resta quella vera finché è grande sullo schermo")
+
+
+## a qualunque distanza nasca, un aereo si deve vedere: chi è appena nato resta nascosto nel margine dello scambio, e se i due margini si
+## toccano lì non c'è né il modello vicino né quello lontano (succedeva fra 250 e 282 metri)
+func prova_si_vede_a_ogni_distanza() -> void:
+	for id: String in _tutti():
+		for profilo: String in ["mobile", "high"]:
+			var v: VistaAereo = _monta(id, profilo)
+			var fino: float = INF
+			var da: float = 0.0
+			for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
+				var m: MeshInstance3D = n as MeshInstance3D
+				if m.visibility_range_end > 0.0:
+					fino = minf(fino, m.visibility_range_end - m.visibility_range_end_margin)
+			for n: Node in v.find_child("Lontano", true, false).find_children("*", "MeshInstance3D", true, false):
+				var m: MeshInstance3D = n as MeshInstance3D
+				da = maxf(da, m.visibility_range_begin + m.visibility_range_begin_margin)
+			verifica(da > 0.0 and da <= fino + 0.01, "%s su %s: fra %d e %d metri non si vede niente" % [id, profilo, fino, da])
+			v.queue_free()
 
 
 func prova_occlusione_chiara() -> void:

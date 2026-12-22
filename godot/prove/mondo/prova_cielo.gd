@@ -73,7 +73,7 @@ func prova_il_sole_di_mondo_sta_dove_stava_davvero() -> void:
 
 func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	# con SOFT_LOW o più il renderer Mobile metteva tutto in ombra (modelli quasi neri)
-	verifica(Cielo.filtro_ombre(false) <= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "nel Mobile il filtro delle ombre fa una lettura sola")
+	uguale(Cielo.filtro_ombre(false), RenderingServer.SHADOW_QUALITY_HARD, "nel Mobile una lettura sola e niente retino")
 	verifica(Cielo.soglia_bagliore(false) < 2.0, "nel Mobile la soglia del bagliore sta sotto il massimo dell'immagine (2,0)")
 
 
@@ -177,6 +177,31 @@ func prova_le_tende_di_pioggia_si_vedono_in_ogni_direzione() -> void:
 					viste += 1
 			peggio = mini(peggio, viste)
 	verifica(peggio >= 1, "da ogni punto, in ogni direzione, col temporale c'è almeno una tenda in vista (%d)" % peggio)
+
+
+## la memoria video che il cielo dichiara: ombre del sole (16 bit), radianza (8 strati di ruvidità, lato 2,5 volte) e
+## tabella dell'atmosfera, in MB. Il resto (bagliore e passaggi a schermo) dipende dalla grandezza della finestra
+func _memoria(avanti: bool) -> float:
+	var ombre: float = pow(Cielo.lato_ombre(avanti), 2.0) * 2.0
+	var lato: float = float(32 << Cielo.radianza(avanti)) * 2.5
+	var radianza: float = lato * lato * 8.0 * 4.0 * 4.0 / 3.0
+	var tabella: float = DatiCielo.LUT.x * DatiCielo.LUT.y * DatiCielo.LUT.z * 8.0
+	return (ombre + radianza + tabella) / 1048576.0
+
+
+## il cielo sul telefono pesava 39 MB, 32 di ombre a 4096 (dove Godot non si sentiva un telefono) e 4 di radianza
+func prova_la_memoria_del_cielo_sta_sotto_il_tetto() -> void:
+	for nome: String in ["mobile", "low", "medium", "high", "ultra"]:
+		var p := load("res://profili/%s.tres" % nome) as ProfiloGrafico
+		var avanti: bool = p.renderer == &"forward_plus"
+		var tetto: float = 52.0 if avanti else 11.0
+		verifica(_memoria(avanti) < tetto, "%s: cielo %.1f MB (tetto %.1f)" % [nome, _memoria(avanti), tetto])
+	nota("cielo: %.1f MB sul telefono, %.1f col computer (senza i passaggi a schermo)" % [_memoria(false), _memoria(true)])
+	var cielo: Cielo = _cielo("mobile")
+	var avanti_qui: bool = RenderingServer.get_current_rendering_method() == "forward_plus"
+	for n: Node in cielo.get_children():
+		if n is WorldEnvironment:
+			uguale((n as WorldEnvironment).environment.sky.radiance_size, Cielo.radianza(avanti_qui), "la radianza in uso è quella dichiarata")
 
 
 func _luma(c: Vector3) -> float:

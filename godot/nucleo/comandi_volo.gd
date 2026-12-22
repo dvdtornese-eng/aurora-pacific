@@ -15,7 +15,7 @@ var carrello: bool = false    ## true = giù
 var fuoco: bool = false       ## mitragliatrici
 var fuoco_cannone: bool = false
 var sgancio: bool = false     ## bomba, razzi o siluro: quale, lo dice il carico scelto
-var ordine: int = 0           ## ordine ai gregari dato in questo passo, 0 = nessuno (1..15: dati/ordini.json)
+var ordine: int = 0           ## ordine ai gregari dato in questo passo, 0 = nessuno (Ordini.Ordine)
 
 
 func azzera() -> void:

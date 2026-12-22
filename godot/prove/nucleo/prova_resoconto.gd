@@ -1,0 +1,83 @@
+extends Prova
+## Il debriefing mostrava solo il tempo: la partita vera non diceva stelle, abbattuti e colpi. Qui si controlla che li dica giusti.
+
+
+func prova_una_missione_giocata_ha_il_suo_resoconto() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op3-m1"), 1)
+	var pilota: PilotaFinto = PilotaFinto.new()
+	var miei: int = 0
+	var bombe: int = 0
+	var a_segno: int = 0
+	var persi: int = 0
+	while not b.finita and b.passo_n < 60 * 600:
+		b.eventi.clear()
+		b.passo(pilota.decidi(b))
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			var m: Mezzo = b.mezzo(e.chi)
+			if e.tipo == Evento.Tipo.ABBATTUTO and m.squadra == Mezzo.USA and e.chi != b.giocatore.id:
+				persi += 1
+			if e.da != b.giocatore.id or m == null or m.squadra == Mezzo.USA:
+				continue
+			match e.tipo:
+				Evento.Tipo.ABBATTUTO:
+					miei += 1
+					bombe += int(m.tipo in [&"b5n", &"d3a"])
+				Evento.Tipo.COLPO_AEREO:
+					a_segno += 1
+	var r: Dictionary = b.resoconto()
+	nota("%s, %s" % [b.esito, r])
+	uguale(b.esito, &"vittoria", "missione vinta")
+	verifica(miei > 0 and a_segno > 0, "il pilota di prova ha combattuto")
+	uguale(r["abbattuti"], miei, "abbattuti dal giocatore")
+	uguale(r["bombardieri"], bombe, "di cui bombardieri")
+	uguale(r["colpi_a_segno"], a_segno, "colpi a segno")
+	uguale(r["gregari_persi"], persi, "gregari persi")
+	uguale(r["stelle"], [true, bombe >= 4, b.salute(&"giocatore") >= 0.5], "stelle come dice la missione")
+
+
+func prova_le_navi_sono_di_chi_le_affonda() -> void:
+	uguale([_affonda(true)["navi"], _affonda(true)["portaerei"]], [1, 1], "una portaerei affondata dal giocatore")
+	uguale([_affonda(false)["navi"], _affonda(false)["portaerei"]], [0, 0], "quella affondata dagli altri non è sua")
+
+
+func _affonda(io: bool) -> Dictionary:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op3-m3"), 1)
+	b.per_nave[&"kaga"].resiste = 2
+	for i: int in 2:
+		b.colpisci(&"kaga", b.giocatore.id if io else -1)
+	verifica(b.per_nave[&"kaga"].affonda, "la Kaga affonda")
+	b.passo(ComandiVolo.new())
+	return b.resoconto()
+
+
+func prova_il_volo_libero_non_ha_stelle() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara({}, 1)
+	b.passo(ComandiVolo.new())
+	verifica(not b.resoconto().has("stelle"), "niente stelle senza missione")
+	uguale(b.resoconto()["abbattuti"], 0, "ancora nessuno")
+
+
+## in picchiata il debriefing diceva «0 abbattuti, 0 colpi»: di una missione con le bombe si contano quelle, partite e arrivate
+func prova_le_bombe_partite_e_arrivate() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op3-m3"), 1)
+	var pilota: PilotaFinto = PilotaFinto.new()
+	pilota.nave = &"kaga"
+	pilota.poi = &"casa"
+	var partite: int = 0
+	var arrivate: int = 0
+	while not b.finita and b.passo_n < 60 * 600:
+		b.eventi.clear()
+		b.passo(pilota.decidi(b))
+		b.passo_n += 1
+		for e: Evento in b.eventi:
+			partite += int(e.tipo == Evento.Tipo.SGANCIO and e.chi == b.giocatore.id)
+			arrivate += int(e.tipo == Evento.Tipo.NAVE_COLPITA and e.da == b.giocatore.id)
+	var r: Dictionary = b.resoconto()
+	nota("%s, %s" % [b.esito, r])
+	verifica(partite > 0 and arrivate > 0, "il pilota di prova ha sganciato e colpito")
+	uguale([r["sganciate"], r["a_bersaglio"]], [partite, arrivate], "partite e arrivate")

@@ -3,6 +3,7 @@
  "nome": "Grumman F4F-4 Wildcat",
  "nazione": "USA",
  "volo": {
+  "carrello_s": 15,
   "nota": "prestazioni da «storico»; maneggio (cd0, mach_critico, v_duro_ms, frequenze, coppia, curva di rollio) stime di gioco per analogia con a6m e f6f [DA VERIFICARE]",
   "motori": 1,
   "massa_combattimento_kg": 3617,
@@ -31,7 +32,7 @@
     "arma": "m2_50",
     "comando": "fuoco",
     "colpi": 1440,
-    "bocche": [[-2.6, 0.05, -2.75], [2.6, 0.05, -2.75], [-2.95, 0.05, -2.75], [2.95, 0.05, -2.75], [-3.3, 0.05, -2.75], [3.3, 0.05, -2.75]]
+    "bocche": [[-2.6, 0.05, -1.03], [2.6, 0.05, -1.03], [-2.95, 0.05, -1.03], [2.95, 0.05, -1.03], [-3.3, 0.05, -1.03], [3.3, 0.05, -1.03]]
    }
   ]
  },
@@ -49,16 +50,16 @@
    "estintore": false
   },
   "parti": [
-   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.2, -4.4], "p1": [0, 0.2, -3.0], "r": 0.68},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.85, -1.45], "p1": [0, 0.85, -0.65], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.0], "p1": [0, 0.0, 0.3], "r": 0.68},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, 0.3], "p1": [0, 0.18, 3.45], "r": 0.38},
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.2, -1.981], "p1": [0.0, 0.2, -0.581], "r": 0.68},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.85, 0.756], "p1": [0.0, 0.85, 1.556], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -0.814], "p1": [0.0, 0.0, 2.468], "r": 0.68},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 2.513], "p1": [0.0, 0.18, 5.499], "r": 0.38},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.8, -0.05, -1.75],
-    "meta": [1.26, 0.17, 1.05],
+    "c": [-1.8, -0.05, 0.386],
+    "meta": [1.26, 0.17, 1.144],
     "x": [0.995, -0.096, 0.0],
     "y": [0.096, 0.995, 0.0]
    },
@@ -66,8 +67,8 @@
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.42, 0.2, -1.8],
-    "meta": [1.37, 0.11, 0.8],
+    "c": [-4.42, 0.2, 0.09],
+    "meta": [1.37, 0.11, 0.696],
     "x": [0.995, -0.096, 0.0],
     "y": [0.096, 0.995, 0.0]
    },
@@ -75,8 +76,8 @@
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.45, 0.2, -0.83],
-    "meta": [1.07, 0.07, 0.19],
+    "c": [-4.45, 0.2, 0.979],
+    "meta": [1.07, 0.07, 0.196],
     "x": [0.995, -0.096, 0.0],
     "y": [0.096, 0.995, 0.0]
    },
@@ -84,8 +85,8 @@
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.8, -0.05, -1.75],
-    "meta": [1.26, 0.17, 1.05],
+    "c": [1.8, -0.05, 0.386],
+    "meta": [1.26, 0.17, 1.144],
     "x": [0.995, 0.096, 0.0],
     "y": [-0.096, 0.995, 0.0]
    },
@@ -93,8 +94,8 @@
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.42, 0.2, -1.8],
-    "meta": [1.37, 0.11, 0.8],
+    "c": [4.42, 0.2, 0.09],
+    "meta": [1.37, 0.11, 0.696],
     "x": [0.995, 0.096, 0.0],
     "y": [-0.096, 0.995, 0.0]
    },
@@ -102,25 +103,25 @@
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.45, 0.2, -0.83],
-    "meta": [1.07, 0.07, 0.19],
+    "c": [4.45, 0.2, 0.979],
+    "meta": [1.07, 0.07, 0.196],
     "x": [0.995, 0.096, 0.0],
     "y": [-0.096, 0.995, 0.0]
    },
-   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, -0.35, -1.7], "p1": [0, -0.35, -0.7], "r": 0.42},
-   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, -0.1, -0.45], "p1": [0, -0.1, 0.25], "r": 0.35},
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.15, 0.3, 3.1], "meta": [1.05, 0.08, 0.38]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.15, 0.3, 3.73], "meta": [1.05, 0.06, 0.25]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.15, 0.3, 3.1], "meta": [1.05, 0.08, 0.38]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.15, 0.3, 3.73], "meta": [1.05, 0.06, 0.25]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 3.08], "meta": [0.07, 0.72, 0.42]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 3.78], "meta": [0.06, 0.72, 0.28]},
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0.0, -0.35, 0.491], "p1": [0.0, -0.35, 1.491], "r": 0.42},
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0.0, -0.1, 1.764], "p1": [0.0, -0.1, 2.464], "r": 0.35},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.15, 0.3, 5.179], "meta": [1.05, 0.08, 0.38]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.15, 0.3, 5.783], "meta": [1.05, 0.06, 0.25]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.15, 0.3, 5.179], "meta": [1.05, 0.08, 0.38]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.15, 0.3, 5.783], "meta": [1.05, 0.06, 0.25]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 5.16], "meta": [0.07, 0.72, 0.42]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.0, 5.831], "meta": [0.06, 0.72, 0.28]},
    {
     "parte": "munizioni",
     "lato": -1,
     "forma": "scatola",
-    "c": [-2.95, 0.05, -1.95],
-    "meta": [0.45, 0.09, 0.3],
+    "c": [-2.95, 0.05, 0.082],
+    "meta": [0.45, 0.09, 0.304],
     "x": [0.995, -0.096, 0.0],
     "y": [0.096, 0.995, 0.0]
    },
@@ -128,12 +129,13 @@
     "parte": "munizioni",
     "lato": 1,
     "forma": "scatola",
-    "c": [2.95, 0.05, -1.95],
-    "meta": [0.45, 0.09, 0.3],
+    "c": [2.95, 0.05, 0.082],
+    "meta": [0.45, 0.09, 0.304],
     "x": [0.995, 0.096, 0.0],
     "y": [-0.096, 0.995, 0.0]
    }
-  ]
+  ],
+  "origine": {"muso_z": -2.66, "da": "stima [DA VERIFICARE]"}
  },
  "storico": {
   "variante": "F4F-4, motore R-1830-86, caccia senza serbatoi esterni (Midway, giugno 1942)",

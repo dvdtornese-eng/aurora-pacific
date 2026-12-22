@@ -6,6 +6,8 @@ extends RefCounted
 const VIA_DATI := "res://oceano/dati/onde.bin"
 const VIA_INFO := "res://oceano/dati/onde.json"
 const STATI: PackedStringArray = ["calmo", "agitato"]
+## le pendenze di ogni cascata: pila compressa di 64 strati (32 calmi, 32 agitati), importata da un atlante
+const VIA_PEND := "res://oceano/dati/pend%d.png"
 
 var info: Dictionary
 var fotogrammi: int
@@ -20,7 +22,7 @@ var hs: Vector2
 
 var dettagli: ImageTexture
 var tex_spost: Array[Texture2DArray] = []   # cascate 0 e 1: strati 0..31 calmo, 32..63 agitato
-var tex_pend: Array[Texture2DArray] = []    # cascate 0, 1 (due stati) e 2 (due stati)
+var tex_pend: Array[TextureLayered] = []    # cascate 0, 1 e 2 (sul telefono la 2 è un fotogramma solo)
 
 # copie per il processore: [cascata][strato] = byte dell'immagine con tutte le mipmap
 var _spost: Array[Array] = [[], []]
@@ -52,23 +54,23 @@ func carica(cascate: int) -> void:
 				_mip_inizio.append(immagini[0].get_mipmap_offset(l))
 		tex_spost.append(_pila(immagini))
 	for i: int in 2:
-		tex_pend.append(_pila(_immagini(grezzi, ["pend%d_calmo" % i, "pend%d_agitato" % i])))
-	# il profilo leggero tiene della cascata corta solo il mare calmo (lo shader lo fa scorrere)
+		tex_pend.append(load(VIA_PEND % i) as TextureLayered)
+	# il profilo leggero tiene della cascata corta solo un fotogramma del mare calmo (lo shader lo fa scorrere)
 	if cascate >= 3:
-		tex_pend.append(_pila(_immagini(grezzi, ["pend2_calmo", "pend2_agitato"])))
+		tex_pend.append(load(VIA_PEND % 2) as TextureLayered)
 	else:
-		tex_pend.append(_pila(_immagini(grezzi, ["pend2_calmo"], 1)))
+		tex_pend.append(_pila(_immagini(grezzi, ["pend2_fermo"])))
 	cascate_caricate = cascate
 	dettagli = ImageTexture.create_from_image(_immagini(grezzi, ["dettagli"])[0])
 
 
-func _immagini(grezzi: PackedByteArray, nomi: Array, strati_max: int = 1000) -> Array[Image]:
+func _immagini(grezzi: PackedByteArray, nomi: Array) -> Array[Image]:
 	var fuori: Array[Image] = []
 	for nome: String in nomi:
 		var v: Dictionary = info["voci"][nome]
 		var n: int = int(v["lato"])
 		var peso: int = n * n * 4
-		for s: int in mini(int(v["strati"]), strati_max):
+		for s: int in int(v["strati"]):
 			var a: int = int(v["inizio"]) + s * peso
 			var im := Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, grezzi.slice(a, a + peso))
 			im.generate_mipmaps()
@@ -88,8 +90,9 @@ func spostamento(i: int, x: float, z: float, tempo: float, tempesta: float, mip:
 	var f0: int = int(f) % fotogrammi
 	var f1: int = (f0 + 1) % fotogrammi
 	var w: float = f - floorf(f)
-	var u: float = x / lato[i]
-	var v: float = z / lato[i]
+	var q: Vector2 = TramaMare.storto(i, Vector2(x, z))
+	var u: float = q.x / lato[i]
+	var v: float = q.y / lato[i]
 	var somma := Vector3.ZERO
 	for s: int in 2:
 		var peso: float = tempesta if s == 1 else 1.0 - tempesta

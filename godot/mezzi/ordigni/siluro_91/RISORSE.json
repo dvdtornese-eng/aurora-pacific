@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/nakajima-b5n-kate-bomber-4841dee6b37b430baa82ee9229daec59 «Nakajima B5N 'Kate' Bomber»: il siluro appeso sotto",
+   "autore": "abhinab.das000",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): staccato dall'aereo, misura vera, texture nuove."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "abhinab.das000",
+   "licenza": "cc-by-4.0"
+  }
+ ]
+}

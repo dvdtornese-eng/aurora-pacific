@@ -21,6 +21,8 @@ var _isole: Array[GrigliaQuote] = []      ## il dettaglio delle isole (2 m)
 var _materiali: Array[ShaderMaterial] = []
 var _terreno: TerrenoIsole
 var _piante: PianteIsole
+var _alto: TerrenoAlto                    ## solo per le mappe di tipo «alta» (isole grandi e montuose, come Oahu)
+var _vegetazione: VegetazioneAlta         ## idem: canna e alberi attorno alla camera
 var _camera: Camera3D
 var _profilo: ProfiloGrafico
 
@@ -44,7 +46,8 @@ func imposta_mappa(id: String) -> void:
 			FileAccess.get_file_as_bytes(MAPPE + String(mappa["file"])))
 	var cartella: String = DATI + id + "/"
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(cartella + "isole.json"))
-	_pubblica_fondale(cartella, info["fondale"]["lati"])
+	var alta: bool = mappa.get("tipo", "") == "alta"
+	_pubblica_fondale(cartella, info["fondale"]["lati"], Image.FORMAT_RGBA8 if alta else Image.FORMAT_RGBAH)
 	if _suolo != null:
 		_suolo.queue_free()
 	_suolo = Node3D.new()
@@ -52,6 +55,15 @@ func imposta_mappa(id: String) -> void:
 	_suolo.position = -Mondo.origine
 	_isole.clear()
 	_materiali.clear()
+	_terreno = null
+	_piante = null
+	_alto = null
+	_vegetazione = null
+	if alta:
+		_monta_alta(cartella, info)
+		if _profilo != null:
+			imposta_profilo(_profilo)
+		return
 	_terreno = TerrenoIsole.new()
 	_suolo.add_child(_terreno)
 	var shader: Shader = load("res://isole/terreno.gdshader")
@@ -79,12 +91,78 @@ func imposta_mappa(id: String) -> void:
 		imposta_profilo(_profilo)
 
 
+## un'isola alta e grande: quote e normali di tutta la mappa, colori larghi e, dove si vola basso, fitti
+func _monta_alta(cartella: String, info: Dictionary) -> void:
+	var shader: Shader = load("res://isole/oahu.gdshader")
+	var quote: ImageTexture = _globale.texture()
+	var largo: ShaderMaterial = _materiale_alto(shader, quote, cartella, "largo", _globale.rettangolo(), info["orizzonte"])
+	_materiali.append(largo)
+	_alto = TerrenoAlto.new()
+	_alto.prepara(_globale.x0, _globale.z0, _globale.nx * _globale.passo, int(info["albero"]["livelli"]),
+			GrigliaQuote.apri_gz(cartella + "albero.bin"), largo)
+	for nome: String in info["aree"]:
+		var a: Dictionary = info["aree"][nome]
+		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
+		var m: ShaderMaterial = _materiale_alto(shader, quote, cartella, nome, Vector4(r.position.x, r.position.y, r.size.x, r.size.y),
+				info["orizzonte"])
+		_materiali.append(m)
+		_alto.aggiungi_area(r, m)
+	_suolo.add_child(_alto)
+	_vegetazione = VegetazioneAlta.new()
+	_vegetazione.prepara(quota)
+	for nome: String in info["aree"]:
+		var a: Dictionary = info["aree"][nome]
+		var r := Rect2(a["x0"], a["z0"], float(a["lati"][0]) * float(a["passo"]), float(a["lati"][1]) * float(a["passo"]))
+		_vegetazione.aggiungi_area(r, a["passo"], GrigliaQuote.apri_gz(cartella + "piante_" + nome + ".bin"))
+	_suolo.add_child(_vegetazione)
+
+
+func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome: String, area: Vector4, sole: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter(&"quote", quote)
+	m.set_shader_parameter(&"area_quote", _globale.rettangolo())
+	m.set_shader_parameter(&"area", area)
+	m.set_shader_parameter(&"scala_quote", Vector2(_globale.quota_min, _globale.quota_max - _globale.quota_min))
+	m.set_shader_parameter(&"normali", load(cartella + "normali_largo.webp"))
+	m.set_shader_parameter(&"albedo", load(cartella + "albedo_%s.webp" % nome))
+	m.set_shader_parameter(&"maschere", load(cartella + "maschera_%s.webp" % nome))
+	m.set_shader_parameter(&"dettagli", load("res://isole/texture/oahu_dettagli.png"))
+	m.set_shader_parameter(&"t_rumore", load("res://isole/texture/rumore.png"))
+	var a: float = deg_to_rad(sole["azimut"])
+	m.set_shader_parameter(&"orizzonte", Vector3(sin(a), -cos(a), sole["massimo"]))
+	# piste e piazzali: rettangoli netti, disegnati dallo shader
+	var piste := PackedVector4Array()
+	var misure := PackedVector3Array()
+	var attorno := Rect2()
+	for p: Dictionary in mappa["piste"]:
+		var c := Vector2(p["centro"][0], p["centro"][1])
+		piste.append(Vector4(c.x, c.y, p["direzione"][0], p["direzione"][1]))
+		var tipo: int = ["erba", "cemento", "asfalto", "corallo"].find(p.get("tipo", "erba"))
+		misure.append(Vector3(float(p["lunghezza"]) / 2.0, float(p["larghezza"]) / 2.0, tipo))
+		var giro := Rect2(c, Vector2.ZERO).grow(float(p["lunghezza"]) / 2.0 + float(p["larghezza"]) / 2.0 + 20.0)
+		# solo le piste che cadono in quest'area: nelle altre piastrelle il conto si salta
+		if Rect2(area.x, area.y, area.z, area.w).intersects(giro):
+			attorno = giro if attorno.size == Vector2.ZERO else attorno.merge(giro)
+	piste.resize(10)
+	misure.resize(10)
+	m.set_shader_parameter(&"piste", piste)
+	m.set_shader_parameter(&"piste_misure", misure)
+	m.set_shader_parameter(&"attorno_piste", Vector4(attorno.position.x, attorno.position.y, attorno.end.x, attorno.end.y)
+			if attorno.size != Vector2.ZERO else Vector4(1e9, 1e9, 1e9, 1e9))
+	return m
+
+
 func imposta_camera(c: Camera3D) -> void:
 	_camera = c
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	_profilo = p
+	if _alto != null:
+		_alto.imposta_profilo(p)
+		_vegetazione.imposta_profilo(p)
+		return
 	if _terreno == null:
 		return
 	_terreno.imposta_profilo(p)
@@ -104,9 +182,14 @@ func quota(x: float, z: float) -> float:
 
 func _process(_delta: float) -> void:
 	var c: Camera3D = _camera if _camera != null else get_viewport().get_camera_3d()
-	if c != null and _terreno != null:
-		var vero: Vector3 = Mondo.in_simulazione(c.global_position)
+	if c == null:
+		return
+	var vero: Vector3 = Mondo.in_simulazione(c.global_position)
+	if _terreno != null:
 		_terreno.aggiorna(vero)
+	elif _alto != null:
+		_alto.aggiorna(vero)
+		_vegetazione.aggiorna(vero)
 
 
 func _segui_origine(_salto: Vector3) -> void:
@@ -115,8 +198,8 @@ func _segui_origine(_salto: Vector3) -> void:
 
 
 ## R quota fra le due `fondale_quote`, G distanza dalla costa / 1024 + 0,5 (> 0,5 = in mare), B corallo
-func _pubblica_fondale(cartella: String, lati: Array) -> void:
-	var img: Image = Image.create_from_data(int(lati[0]), int(lati[1]), false, Image.FORMAT_RGBAH,
+func _pubblica_fondale(cartella: String, lati: Array, formato: Image.Format) -> void:
+	var img: Image = Image.create_from_data(int(lati[0]), int(lati[1]), false, formato,
 			GrigliaQuote.apri_gz(cartella + "fondale.bin"))
 	var r: Array = mappa["rettangolo"]
 	fondale_rettangolo = Vector4(r[0], r[1], r[2], r[3])
@@ -154,8 +237,15 @@ func _asfalto_e_cemento(m: ShaderMaterial) -> void:
 	var piste := PackedVector4Array()
 	var misure := PackedVector2Array()
 	for p: Dictionary in mappa["piste"]:
+		# le piste che non sono d'asfalto (corallo battuto) sono già dipinte nella maschera delle strade
+		if String(p.get("tipo", "asfalto")) != "asfalto":
+			continue
 		piste.append(Vector4(p["centro"][0], p["centro"][1], p["direzione"][0], p["direzione"][1]))
 		misure.append(Vector2(p["lunghezza"], p["larghezza"]) / 2.0)
+	# i posti vuoti vanno lontano: con direzione e misure a zero lo shader vedrebbe asfalto dappertutto
+	while piste.size() < 3:
+		piste.append(Vector4(1e7, 1e7, 1.0, 0.0))
+		misure.append(Vector2.ZERO)
 	piste.resize(3)
 	misure.resize(3)
 	m.set_shader_parameter(&"piste", piste)

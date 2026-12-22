@@ -24,7 +24,7 @@
 | due | 1 sbd | +35, -95, +2 da giocatore |  |  |  | segui capo |
 | tre | 1 sbd | +30, +45, +8 da giocatore |  |  |  | segui capo |
 | bomba6 | 3 sbd | +60, -420, +40 da giocatore |  |  |  | segui capo |
-| caccia | 2 a5m | 4200, -3700 | 900 | 170 | 120 | attacca giocatore |
+| caccia | 2 a5m | 3000, -2600 | 2200 | 170 | 105 | attacca giocatore |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -77,38 +77,38 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:09 | entra caccia |  |
 | 4:18 |  | due: «Hanno il carrello fisso. Non sono Zero, ma corrono più di noi.» |
 | 4:26 |  | mitragliere: «Vola dritto nel sole. Chi ci segue non vede niente. Io sì.» |
-| 4:35 |  | due: «Quattro, due in coda! Vira! Vira!» |
-| 4:35 | comincia la fase nel_sole |  |
-| 4:35 | nuovo obiettivo: dritto |  |
-| 4:39 |  | mitragliere: «Non ascoltarlo. Dritto.» |
-| 4:46 |  | mitragliere: «Così non prendo niente! Dritto!» |
-| 4:51 |  | mitragliere: «Così... Fermo così...» |
-| 4:57 |  | mitragliere: «Uno. Non muoverti ancora.» |
-| 4:57 | cade caccia (copione) |  |
-| 4:57 | obiettivo riuscito: dritto |  |
-| 5:06 |  | mitragliere: «L'altro ha capito. Viene da sotto... Aspetta...» |
-| 5:14 | cade caccia (copione) |  |
-| 5:14 | comincia la fase casa |  |
-| 5:14 |  | mitragliere: «Due. Adesso puoi virare quanto vuoi.» |
-| 5:19 | obiettivo riuscito: roi |  |
-| 5:19 | esito: vittoria |  |
-| 5:19 |  | tre: «Eravamo in quattro. Ne conto tre.» |
-| 5:24 |  | due: «L'isola. Chi l'ha trovata?» |
-| 5:28 |  | tre: «Io, per sbaglio. Avrei preferito la trovasse lui.» |
+| 4:31 | comincia la fase nel_sole |  |
+| 4:31 | nuovo obiettivo: dritto |  |
+| 4:32 |  | due: «Quattro, due in coda! Vira! Vira!» |
+| 4:35 |  | mitragliere: «Non ascoltarlo. Dritto.» |
+| 4:42 |  | mitragliere: «Così non prendo niente! Dritto!» |
+| 4:47 |  | mitragliere: «Così... Fermo così...» |
+| 4:53 |  | mitragliere: «Uno. Non muoverti ancora.» |
+| 4:54 | cade caccia (copione) |  |
+| 4:54 | obiettivo riuscito: dritto |  |
+| 5:03 |  | mitragliere: «L'altro ha capito. Viene da sotto... Aspetta...» |
+| 5:11 | cade caccia (copione) |  |
+| 5:11 | comincia la fase casa |  |
+| 5:11 |  | mitragliere: «Due. Adesso puoi virare quanto vuoi.» |
+| 5:17 | obiettivo riuscito: roi |  |
+| 5:17 | esito: vittoria |  |
+| 5:17 |  | tre: «Eravamo in quattro. Ne conto tre.» |
+| 5:22 |  | due: «L'isola. Chi l'ha trovata?» |
+| 5:26 |  | tre: «Io, per sbaglio. Avrei preferito la trovasse lui.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 5:10 | 0 | 100% | 0 |
-| scarso | vittoria | 6:01 | 0 | 9% | 1 |
-| medio | vittoria | 5:34 | 0 | 45% | 2 |
-| bravo | vittoria | 4:15 | 0 | 73% | 3 |
+| scarso | vittoria | 5:58 | 0 | 9% | 1 |
+| medio | vittoria | 5:32 | 0 | 45% | 2 |
+| bravo | vittoria | 4:14 | 0 | 73% | 3 |
 | asso | vittoria | 3:24 | 0 | 88% | 3 |
 | ordinato | vittoria | 4:20 | 0 | 72% | 3 |
 | segnalatore | vittoria | 5:29 | 0 | 56% | 3 |
 | sprecone | sconfitta | 5:30 | 0 | 51% | 0 |
-| indugia | vittoria | 5:22 | 0 | 51% | 3 |
+| indugia | vittoria | 5:22 | 0 | 50% | 2 |
 | abbattuto | sconfitta | 3:24 | 0 | 0% | 0 |
 
 ## Che cosa è storico

@@ -19,7 +19,9 @@ Tutto quello che sta qui gira solo in lavorazione. Nel gioco restano `personaggi
    cambiare la frase o aggiungere `"velocita": 0.8` («Pull up! Pull up!» diventava «let collapse»).
 5. Importare e cuocere: `godot --headless --path godot --import`, poi `godot --headless --path godot -s res://strumenti/personaggi/cuoci_battute.gd`
 6. Sottotitoli: `python -I godot/strumenti/personaggi/voci.py --csv godot/lingue/voci.csv` li scrive nel formato delle traduzioni.
+   Se una prova dice «caratteri senza disegno», i testi giapponesi hanno segni nuovi: rifare i font con `strumenti/interfaccia/font_giapponese.py`.
 7. `godot/strumenti/prova.sh personaggi`, poi **ascoltarla**: nessun programma sente se una battuta è recitata male.
+   Una missione che Davide non ha ancora ascoltato si scrive in `"provvisorie"`, in cima a `battute.json`; si toglie quando dice che va bene.
 
 Se la voce è registrata da una persona: si mette il file `.ogg` al suo posto e del passo 3 serve solo Rhubarb. La bocca segue qualunque voce.
 
@@ -27,6 +29,18 @@ Se la voce è registrata da una persona: si mette il file `.ogg` al suo posto e 
 
 `<python con bpy 5.3> -I cabina.py <pilota-usa.glb del gioco web> godot/personaggi/pilota-cabina/usa.glb usa` (e lo stesso con `giap`). Parte dai
 piloti seduti in `app-sorgenti/aurora-squadron/pacifico/src/modelli/`, già fatti da Meshy: ossa dritte, mani chiuse, gambe tagliate pulite.
+
+Poi quelli da lontano, che partono dal file appena scritto (serve anche scipy, un minuto ciascuno):
+`<python con bpy 5.3> -I cabina_lontano.py godot/personaggi/pilota-cabina/usa.glb godot/personaggi/pilota-cabina/usa_lontano.glb` (e lo stesso con `giap`).
+
+## Rifare chi si lancia col paracadute
+
+`<python con bpy 5.3 e scipy> -I paracadutista.py <pilota-usa-rig.glb> godot/personaggi/paracadute/usa.glb usa` (e lo stesso con `giap`): scrive anche
+`usa_lontano.glb`. L'originale è il pilota intero con le ossa di Meshy, sul Mac di Davide in `AURORA PACIFIC/MODELLI TRAILER W5/`. La posa (mani, gomiti, gambe)
+sta nello script, in gradi e metri. `ridotto.py` tiene i pezzi in comune fra questi script e non si esegue da solo.
+
+**Manca la calotta.** Quando c'è un modello con licenza buona va in `godot/personaggi/paracadute/calotta.glb`: in metri, bocca in basso, lo zero al centro
+della bocca, larga circa 7,3 m, con le funi che scendono fino a 7 m sotto (dove stanno le mani). Da quel momento il lancio si vede da solo nella partita.
 
 ## Rifare un volto
 

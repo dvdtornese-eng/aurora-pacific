@@ -4,6 +4,7 @@
 - risorse/rumore_fine.bin    32^3 L8: Worley a tre frequenze, per sfrangiare i bordi
 - risorse/blu.bin            64x64 L8: rumore blu (void-and-cluster di R. Ulichney, 1993)
 - risorse/forme.bin          16 nuvole intere (80x56x80 a testa, due canali: distanza dalla superficie e cielo visibile), gzip
+- risorse/forme_densita.bin  le stesse, solo la distanza a metà risoluzione: per densita() senza tenere 11 MB in memoria
 - risorse/forme.json         per ogni nuvola: misure, impronta a terra, gobbe grandi
 - risorse/atlante_a.png, _b  2048x1024: le stesse 16 nuvole viste di lato, da 40 gradi e dall'alto, luce da 6 direzioni
 La forma a schermo è data da densita_nuvola(), che ha le sue copie in meteo.gd e volume/marcia.comp: se cambi l'una,
@@ -35,6 +36,9 @@ TIPI = ["humilis"] * 4 + ["mediocris"] * 6 + ["congesto"] * 4 + ["cumulonembo"] 
 RAGGIO = {"humilis": 420.0, "mediocris": 750.0, "congesto": 1050.0, "cumulonembo": 3600.0}
 ASPETTO = {"humilis": 0.62, "mediocris": 0.76, "congesto": 1.5, "cumulonembo": 1.45}
 VENTO_IN_QUOTA = np.array([0.82, 0.57])
+# i quattro congesti sono tutti diversi, così all'orizzonte non sembrano coni in fila: piegato dal vento in quota, a due
+# torri, con la cima piatta che si sfilaccia sottovento, massiccio a cupole. Altezza / raggio di ciascuno.
+ASPETTO_CONGESTI = [1.6, 1.4, 1.22, 0.95]
 
 
 # ------------------------------------------------------------ rumori
@@ -165,10 +169,14 @@ def leggi_rumori():
 
 # ------------------------------------------------------------ le forme
 
-def gobbe(tipo, rng):
+def aspetto_di(i):
+    return ASPETTO_CONGESTI[i - TIPI.index("congesto")] if TIPI[i] == "congesto" else ASPETTO[TIPI[i]]
+
+
+def gobbe(tipo, rng, i):
     """la nuvola come unione di palle (x, y, z, raggio) in unità di raggio; y = 0 è la base piatta.
     Tre ordini di grandezza: le masse, le bugne sulle masse, i riccioli sulle bugne (il «cavolfiore»)."""
-    asp = ASPETTO[tipo]
+    asp = aspetto_di(i)
     masse = []
 
     def disco(quante, raggio_min, raggio_max, lontano, alto):
@@ -189,19 +197,38 @@ def gobbe(tipo, rng):
             masse.append([rng.uniform(-0.22, 0.22), rng.uniform(0.24, max(0.25, asp - 0.18 - r)), rng.uniform(-0.22, 0.22), r])
         masse.append([0.0, 0.22, 0.0, 0.38])
     elif tipo == "congesto":
-        disco(rng.integers(6, 8), 0.22, 0.32, 0.46, 0.45)
-        masse.append([0.0, 0.3, 0.0, 0.45])
-        torri = rng.integers(2, 4)
-        for t in range(torri):
-            x, z = rng.uniform(-0.28, 0.28, 2)
-            cima = (asp - 0.2) * (1.0 if t == 0 else rng.uniform(0.55, 0.85))
-            y = 0.4
-            r = rng.uniform(0.30, 0.36)
+        v = VENTO_IN_QUOTA / np.linalg.norm(VENTO_IN_QUOTA)
+
+        def torre(x, z, cima, r, piega=0.0, calo=0.91, da=0.32):
+            y = da
             while y < cima - r * 0.6:
-                masse.append([x + rng.uniform(-0.09, 0.09), y, z + rng.uniform(-0.09, 0.09), r])
-                y += r * 0.75
-                r *= rng.uniform(0.86, 0.96)
-            masse.append([x, cima - r, z, r])
+                sposta = v * piega * (y / cima) ** 1.5
+                masse.append([x + sposta[0] + rng.uniform(-0.07, 0.07), y, z + sposta[1] + rng.uniform(-0.07, 0.07), r])
+                y += r * 0.72
+                r *= calo * rng.uniform(0.95, 1.05)
+            masse.append([x + v[0] * piega, cima - r, z + v[1] * piega, r])
+
+        k = i - TIPI.index("congesto")
+        if k == 0:                  # piegato dal vento: la base sopravento, la cima che scappa sottovento
+            disco(6, 0.20, 0.30, 0.42, 0.45)
+            masse.append([-v[0] * 0.16, 0.3, -v[1] * 0.16, 0.42])
+            torre(-v[0] * 0.26, -v[1] * 0.26, asp - 0.2, 0.34, piega=0.62)
+            torre(-v[0] * 0.05, -v[1] * 0.05 + 0.2, (asp - 0.2) * 0.5, 0.28, piega=0.2)
+        elif k == 1:                # due torri con la sella in mezzo, una più bassa
+            disco(7, 0.21, 0.29, 0.46, 0.42)
+            torre(-v[0] * 0.38, -v[1] * 0.38, asp - 0.2, 0.27)
+            torre(v[0] * 0.40, v[1] * 0.40, (asp - 0.2) * 0.72, 0.29)
+        elif k == 2:                # colonna sola con la cima piatta (la incudine di forma() la sfilaccia)
+            disco(6, 0.20, 0.30, 0.44, 0.45)
+            masse.append([0.0, 0.3, 0.0, 0.44])
+            torre(-v[0] * 0.08, -v[1] * 0.08, asp - 0.2, 0.33, piega=0.14, calo=0.95)
+        else:                       # massiccio largo a cupole di altezze diverse
+            disco(8, 0.22, 0.32, 0.48, 0.5)
+            giro = rng.random() * 6.283
+            for t, alta in enumerate((1.0, 0.72, 0.6, 0.45)):
+                ang = giro + t * 1.75
+                lontano = 0.14 if t == 0 else 0.42
+                torre(np.cos(ang) * lontano, np.sin(ang) * lontano, (asp - 0.2) * alta + 0.04, 0.31 - 0.02 * t, da=0.26)
     else:
         disco(9, 0.16, 0.24, 0.34, 0.5)
         for t in range(6):
@@ -244,8 +271,7 @@ def gobbe(tipo, rng):
     return dentro(masse), dentro(bugne), dentro(riccioli)
 
 
-def voxel(tipo):
-    asp = ASPETTO[tipo]
+def voxel(asp):
     x = (np.arange(NX, dtype=np.float32) + 0.5) / NX * 2 - 1
     y = (np.arange(NY, dtype=np.float32) + 0.5) / NY * asp
     z = (np.arange(NZ, dtype=np.float32) + 0.5) / NZ * 2 - 1
@@ -266,39 +292,42 @@ def unione(sdf, assi, palle, k):
         sdf[sz, sy, sx] = pezzo + (d - pezzo) * h - k * h * (1 - h)
 
 
-def incudine(sdf, assi):
+def incudine(sdf, assi, quota=1.14, spessa=0.13, mezza=(0.55, 0.40), avanti=0.22):
     """disco schiacciato in cima al cumulonembo, tirato sottovento e sfilacciato."""
     x, y, z = assi
     Z, Y, X = np.meshgrid(z, y, x, indexing="ij")
     v = VENTO_IN_QUOTA / np.linalg.norm(VENTO_IN_QUOTA)
-    lungo = X * v[0] + Z * v[1] - 0.22
+    lungo = X * v[0] + Z * v[1] - avanti
     traverso = -X * v[1] + Z * v[0]
     # orlo frastagliato e spessore che cambia: non un disco
     rng = np.random.default_rng(SEME + 99)
     mosso = lambda f: map_coordinates(rng.random((f, f)).astype(np.float32), [(Z * 0.5 + 0.5) * f, (X * 0.5 + 0.5) * f],
                                       order=3, mode="grid-wrap")
     n1, n2 = mosso(7) - 0.5, mosso(19) - 0.5
-    q = np.sqrt((lungo / 0.55) ** 2 + (traverso / 0.40) ** 2) + n1 * 0.55 + n2 * 0.3
-    meta = 0.13 * np.clip(1.15 - q * 0.9, 0.05, 1.0) * (1.0 + n2)
-    d = np.maximum((q - 1.0) * 0.3, np.abs(Y - 1.14 - 0.06 * q) - meta)
+    q = np.sqrt((lungo / mezza[0]) ** 2 + (traverso / mezza[1]) ** 2) + n1 * 0.55 + n2 * 0.3
+    meta = spessa * np.clip(1.15 - q * 0.9, 0.05, 1.0) * (1.0 + n2)
+    d = np.maximum((q - 1.0) * 0.3, np.abs(Y - quota - 0.06 * q) - meta)
     d = np.maximum(d, np.hypot(X, Z) - 0.78)
     np.minimum(sdf, d, out=sdf)
 
 
 def forma(i, rng):
     tipo = TIPI[i]
-    assi = voxel(tipo)
-    masse, bugne, riccioli = gobbe(tipo, rng)
+    asp = aspetto_di(i)
+    assi = voxel(asp)
+    masse, bugne, riccioli = gobbe(tipo, rng, i)
     sdf = np.full((NZ, NY, NX), 0.6, np.float32)
     unione(sdf, assi, masse, 0.09)
     unione(sdf, assi, bugne, 0.035)
     unione(sdf, assi, riccioli, 0.015)
     if tipo == "cumulonembo":
         incudine(sdf, assi)
+    elif i == TIPI.index("congesto") + 2:
+        incudine(sdf, assi, quota=asp - 0.3, spessa=0.085, mezza=(0.56, 0.36), avanti=0.18)
     R = RAGGIO[tipo]
     s = np.clip(0.5 - sdf / SDF_PIENO, 0, 1)
     # cielo visibile da ogni punto: quanta nuvola c'è sopra (liscio, così il ventre non va a blocchi)
-    dy = ASPETTO[tipo] * R / NY
+    dy = asp * R / NY
     pieno = np.clip(-sdf * R / 60.0, 0, 1)
     sopra = np.flip(np.cumsum(np.flip(pieno, 1), 1), 1) - pieno * 0.5
     cielo = np.exp(-sopra * dy / (240.0 if tipo != "cumulonembo" else 1100.0))
@@ -323,13 +352,21 @@ def cuoci_forme():
         larga = impronta.reshape(20, 4, 20, 4).any((1, 3))
         cima = np.nonzero((s > 0.5).any((0, 2)))[0]
         elenco.append({
-            "tipo": tipo, "raggio": RAGGIO[tipo], "aspetto": ASPETTO[tipo],
+            "tipo": tipo, "raggio": RAGGIO[tipo], "aspetto": aspetto_di(i),
             "cima": round(float(cima[-1] + 1) / NY, 3),
             "impronta": [int(sum(1 << k for k in range(20) if m[j, k])) for j in range(20)],
             "larga": [int(sum(1 << k for k in range(20) if larga[j, k])) for j in range(20)],
             "gobbe": [[round(float(v), 3) for v in p] for p in grandi],
         })
         print(f"forma {i} {tipo}: impronta {m.mean() * 100:.0f}% del riquadro")
+    # per densita() (processore) basta la distanza dalla superficie a metà risoluzione, forma dopo forma: la forma
+    # intera in memoria peserebbe 11 MB, questa 0,7
+    piccole = np.empty((len(TIPI), NZ // 2, NY // 2, NX // 2), np.uint8)
+    for i in range(len(TIPI)):
+        r, c = divmod(i, COLONNE)
+        v = tex[r * NZ:(r + 1) * NZ, :, c * NX:(c + 1) * NX, 0].astype(np.float32)
+        piccole[i] = (v.reshape(NZ // 2, 2, NY // 2, 2, NX // 2, 2).mean((1, 3, 5)) + 0.5).astype(np.uint8)
+    (QUI / "forme_densita.bin").write_bytes(gzip.compress(piccole.tobytes(), 9, mtime=0))
     # mtime=0: stessi byte a ogni cottura
     (QUI / "forme.bin").write_bytes(gzip.compress(tex.tobytes(), 9, mtime=0))
     (QUI / "forme.json").write_text(json.dumps({"voxel": [NX, NY, NZ], "colonne": COLONNE, "righe": RIGHE, "forme": elenco},
