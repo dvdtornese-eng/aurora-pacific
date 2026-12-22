@@ -47,6 +47,12 @@ static func da_dizionario(d: Dictionary) -> TabellaSuoni:
 	return t
 
 
+## legge adesso tutti i file: prima di volare, così il primo sparo non aspetta il disco
+func carica() -> void:
+	for s: SchedaSuono in schede.values():
+		s.flussi.size()
+
+
 ## i tipi di evento (i nomi di Evento.Tipo) che non hanno né un suono né la ragione per non averlo, o li hanno tutti e due
 func mancanti(tipi: PackedStringArray) -> PackedStringArray:
 	var fuori: PackedStringArray = PackedStringArray()
