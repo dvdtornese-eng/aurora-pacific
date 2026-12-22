@@ -8158,10 +8158,31 @@
      "ente": "warhistory.org",
      "url": "https://warhistory.org/article/hellcats-apogee-i",
      "aperta": true
+    },
+    {
+     "id": "F18",
+     "titolo": "Campaign in the Marianas, cap. 5",
+     "ente": "US Army su ibiblio",
+     "url": "https://www.ibiblio.org/hyperwar/USA/USA-P-Marianas/USA-P-Marianas-5.html",
+     "aperta": true
+    },
+    {
+     "id": "F19",
+     "titolo": "Saipan: The Beginning of the End, cap. 1",
+     "ente": "USMC su ibiblio",
+     "url": "https://www.ibiblio.org/hyperwar/USMC/USMC-M-Saipan/USMC-M-Saipan-1.html",
+     "aperta": true
+    },
+    {
+     "id": "F20",
+     "titolo": "The Battle of Saipan",
+     "ente": "Pacific Maritime Heritage Trail",
+     "url": "https://pacificmaritimeheritagetrail.com/history-of-the-battle",
+     "aperta": true
     }
    ],
    "da_verificare": [
-    "Ora dello sweep dell'11 giugno (la tradizione lo mette nel pomeriggio: non confermato dalle pagine aperte)",
+    "Ora d'arrivo dello sweep dell'11 giugno su Saipan: il lancio alle 13:00 è confermato (F18), l'arrivo è dedotto dai 98 minuti di volo della Enterprise (F20)",
     "Meteo e scie di condensazione del 19 giugno; meteo dell'11, 22 giugno",
     "Ore di volo dei piloti giapponesi nel 1944: nessuna fonte aperta dà un numero, non scriverne nel gioco",
     "Ora dei lanci con catapulta del 22-24 giugno e reparti (19th, 73rd, 333rd) assegnati a ciascuna nave; Pacific Wrecks mette il 73rd su Manila Bay il 23",
@@ -8189,7 +8210,7 @@
      "titolo_it": "Spazzare il cielo",
      "titolo_en": "FIRST SWEEP",
      "data": "1944-06-11",
-     "ora": "pomeriggio (ora esatta da verificare)",
+     "ora": "14:40 locali circa (lancio alle 13:00)",
      "luogo": "Cielo di Saipan, campo di Aslito",
      "tipo": "combattimento",
      "tipo2": "pattugliamento",
@@ -8202,17 +8223,17 @@
      "obiettivo": "Abbattere i caccia in difesa sopra Aslito",
      "stelle": [
       "Non perdere nessun gregario",
-      "Non subire colpi dalla contraerea"
+      "Restare sempre sopra i 600 metri sul campo"
      ],
      "svolgimento": [
-      "0:00 in quota sul mare, Saipan in vista, radio di controllo",
-      "1:00 prima ondata di caccia che salgono da Aslito",
-      "3:00 seconda ondata dall'alto, con il sole alle spalle",
-      "4:00 checkpoint: riordino della sezione",
-      "4:30 arriva un asso con due gregari",
-      "7:00 cielo libero, rotta verso la flotta"
+      "0:00 in quota sul mare, Saipan davanti: il capo sezione detta la regola dei 600 metri",
+      "0:35 quattro Zero salgono da Aslito",
+      "1:20 gli Zero si buttano sul campo per farsi seguire: chi resta su li aspetta",
+      "2:00 il Quattro segue uno Zero che decolla e finisce nella contraerea",
+      "2:20 tre Zero dal sole vanno sul Quattro. Checkpoint: va coperto fino al mare",
+      "3:45 cielo libero, si conta e si torna alla flotta"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:20",
      "obiettivi_dinamici": [
       {
        "se": "il giocatore scende sotto 600 m sul campo",
@@ -8223,7 +8244,7 @@
        "allora": "la radio chiede aiuto e salvarlo vale come prova"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4,
      "meteo": "pomeriggio, cumuli sparsi, mare mosso (da verificare)",
      "nemici": [
       "a6m",
