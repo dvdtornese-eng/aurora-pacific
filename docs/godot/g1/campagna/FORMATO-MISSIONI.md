@@ -16,6 +16,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op2-m3 «La Shoho» | SBD Dauntless | 6 minuti | [op2-m3.md](giocabili/op2-m3.md) |
 | op2-m4 «Difendete la Lady Lex» | SBD Dauntless | 5.5 minuti | [op2-m4.md](giocabili/op2-m4.md) |
+| op3-g1 «Scorta su Midway» | A6M Zero | 5.5 minuti | [op3-g1.md](giocabili/op3-g1.md) |
 | op3-g2 «Il cielo lasciato scoperto» | A6M Zero | 6 minuti | [op3-g2.md](giocabili/op3-g2.md) |
 | op3-m1 «Sopra l'atollo» | F4F Wildcat | 5.5 minuti | [op3-m1.md](giocabili/op3-m1.md) |
 | op3-m2 «Sei Avenger da Midway» | TBF Avenger | 6 minuti | [op3-m2.md](giocabili/op3-m2.md) |
@@ -137,6 +138,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `contraerea` | `stato` fuoco o ferma, `elenco?` contraeree | accende o spegne le batterie, tutte o solo quelle in elenco | G2 |
 | `proteggi` | `gruppo` gruppo, `secondi` numero, `salute_minima` numero | per quel tempo i colpi non lo portano sotto quella salute: tiene viva una scena, non rende invincibile il giocatore | G2 |
 | `abbatti` | `gruppo` gruppo, `paracadute` si_no, `quanti?` numero | l'aereo prende fuoco e cade, come se l'avesse colpito chi gli sta in coda; con il paracadute se richiesto. Senza «quanti» cade tutto il gruppo; con «quanti» cadono gli ultimi della formazione. Non si usa sul giocatore | G2 |
+| `perde` | `gruppo` gruppo, `al_secondo` numero | un serbatoio d'ala bucato: dall'ala esce una riga bianca e il carburante se ne va, tanta parte del pieno al secondo (0,0015 = una riga sottile per tutta la missione, 0,0045 = larga). Da solo non lo fa cadere finché c'è carburante. Ripeterlo con un numero più alto allarga la riga, e la ridisegna dopo il punto di ripresa. Non si usa sul giocatore | op3-g1 |
 | `colpisci` | `bersaglio` bersaglio, `colpi` numero | tante bombe a segno su una nave o un bersaglio, con gli stessi eventi di quelle vere: sono i colpi della storia, messi a segno da altri | op3-m3 |
 | `gesto` | `gruppo` gruppo, `gesto` ali o rovescio | il gruppo fa un segno a chi lo guarda, senza lasciare il compito né il posto: «ali» = due colpi d'ala, a destra e a sinistra; «rovescio» = mezzo giro, circa sei secondi a testa in giù, e si raddrizza. Chi sta combattendo o è stato colpito non lo fa | op1-g1 |
 | `strumenti` | `spegni?` strumenti, `accendi?` strumenti | spegne o riaccende gli strumenti del giocatore, in cabina e sull'HUD. Non cambia come vola | op3-m2 |
@@ -212,6 +214,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op3-m3` per bombe in picchiata
    - `op3-m4` per una portaerei da difendere: bombardieri in picchiata, poi siluranti da due lati
    - `op3-g2` per una difesa senza guida, dove sono le nuvole nere dei cannoni amici a dire da che parte arriva il nemico, e per un finale che non si può evitare
+   - `op3-g1` per fermare chi scende dall'alto mettendosi sulla sua strada, senza doverlo abbattere, e per la riga bianca del carburante (`perde`) che dice chi proteggere
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.
 4. Se serve una condizione nuova si aggiunge in `formato.json`, d'accordo con il motore: mai un caso speciale nel codice di una missione.
@@ -224,8 +227,6 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 **Mitraglieri.** Chi sta fermo in coda a un bombardiere o a un silurante viene preso, e uno Zero regge pochissimo. Conta l'`esperienza` del gruppo (`novellino` sbaglia il doppio di `asso`) e quanto in fretta si attraversa. Se la missione mette il giocatore contro mitraglieri veri, glielo dice la radio e il copione del pilota di prova usa `fianco`; dietro ad aerei lenti e rasenti al mare il pilota di prova riesce solo con `caccia`.
 
 **Nuvole nere che indicano.** Una batteria di `contraerea` su una nave amica con `efficacia: 0`, arma `cannone_navale_127` e portata 9.000 spara verso il nemico lontano senza fargli niente: è il segnale di `op3-g2`. La radio lo spiega la prima volta, poi basta guardare.
-
-**Siluri nemici.** A secco un siluro lanciato da un gruppo nemico va a segno solo se il copione lo dice in `a_segno: { gruppo: n => quanti }` (senza, nessuno), e vale tre bombe come nel motore. Nel motore vero la nave offre la poppa al primo gruppo che lancia (`schiva_m` da 600 a 900; sopra i 1.300 non la prende nessuno): il secondo gruppo, se arriva da un altro lato 15-30 secondi dopo, la prende di fianco quasi con tutti. È quello che il giocatore deve fermare. I siluri mancati corrono ancora un minuto: non si aspetta che finiscano, basta un innesco «hanno lanciato tutti» e 56 secondi. Se una bomba deve cadere prima che la missione vada avanti, dalla distanza di picchiata allo scoppio passano 35-40 secondi. Per provare numeri diversi senza toccare la missione: `gioca_vero.tscn -- --missione=<id> --pilota --bravura=0.5 --metti="navi/yorktown/compito/schiva_m~900"`.
 
 ## 12. Aperto
 
@@ -248,3 +249,5 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
 - **Atterraggio di fortuna**: in `op1-m2` il Due scende sulla spiaggia seguendo una rotta che arriva a cinque metri, poi esce di scena. L'aereo fermo sui sassi oggi non si vede: serve un compito nuovo o una scena della regia. Finché non c'è, la camera non deve inquadrare quel punto da vicino.
 - **Modelli che mancano**: l'elenco, in ordine di quante missioni sbloccano, è in [MODELLI-CHE-SERVONO.md](MODELLI-CHE-SERVONO.md) (generato). Oltre a quelli: la corazzata Arizona affondata e in fiamme, il siluro Mk 13, gli edifici dei bersagli di Midway, e a Roi due hangar, stazione radio, deposito di munizioni sotto i teloni, magazzini, aerei parcheggiati.
 - **Tarature da fare in volo**: distanze di partenza, velocità, abilità degli Zero, efficacia della contraerea, soglie delle stelle.
+
+**Serbatoi bucati.** `perde` (formato 6) buca un serbatoio d'ala a tutto il gruppo: dietro all'aereo esce una riga bianca sottile che si vede da lontano, e il carburante scende di `al_secondo` (frazione del pieno: 0,0015 vuol dire undici minuti). Chi è in `proteggi` perde ma non resta mai a secco; finita la protezione sì. Serve a dire al giocatore quale aereo conta senza scriverlo sullo schermo, come in `op3-g1`.

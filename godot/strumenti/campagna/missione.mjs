@@ -9,7 +9,7 @@ export const leggi = (nome, base = DATI) => JSON.parse(readFileSync(new URL(nome
 export const elencoMissioni = () => readdirSync(new URL('missioni/', DATI)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 const FORMATO = leggi('formato.json');
-const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
+const VERSIONE = { 'op3-m2': 2, 'op3-m3': 2, 'op1-m1': 3, 'op1-s1': 4, 'op1-g1': 5, 'op3-g1': 6 };   // da quale versione del formato esiste ciò che è nato con quella missione; il resto c'è dalla prima
 const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna', 'echelon_destro', 'echelon_sinistro', 'fronte', 'colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
@@ -71,6 +71,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
     for (const [a, b] of [['almeno', 'al_massimo'], ['sotto_m', 'sopra_m'], ['entro_gradi', 'oltre_gradi'], ['spegni', 'accendi']]) if (campi.has(a) && campi.has(b) && v[a] === undefined && v[b] === undefined) no(dove, `${v.tipo}: serve ${a} o ${b}`);
     if (v.tipo === 'radio') lista(v.battuta).forEach(b => battute.add(b));
     if (v.tipo === 'entra') entrati.add(v.gruppo);
+    if (v.tipo === 'perde' && (v.gruppo === 'giocatore' || !(v.al_secondo > 0 && v.al_secondo * m.durata_prevista_s[1] < 2))) no(dove, 'perde: non sul giocatore, e il pieno deve bastare almeno per metà missione');
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
     if (v.tipo === 'mitraglia') { if (v.rotta < 0 || v.rotta >= 360 || !(v.quota_m >= 10) || !(v.ogni_s >= 10)) no(dove, 'mitraglia: rotta, quota o giro impossibili'); for (const b of v.bersagli) if (!(m.bersagli.find(x => x.id === b)?.raffiche_per_cadere >= 1)) no(dove, `«${b}» non dice quante raffiche regge`); }

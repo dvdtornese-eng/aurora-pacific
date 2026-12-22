@@ -1,0 +1,220 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: i pensieri li dicono gli inneschi della missione, così si sentono anche se il filmato si salta. Prima mattina: sole basso da est, luce gialla di taglio, mare vuoto. Tutto è calmo e tutti guardano in giù: chi guarda il filmato vede prima di loro che il pericolo è sopra. Numeri di ripresa da rifinire guardandola.",
+ "id": "op3-g1",
+ "comandi_fermi": true,
+ "vero": "I bombardieri in formazione verso Midway a circa 3.700 metri; gli Zero di scorta fuori posto, più bassi e dietro, convinti che i caccia nemici sarebbero saliti da sotto; i caccia dei Marine già più in alto di tutti.",
+ "inventato": "I tre piloti di caccia e i loro gesti.",
+ "inquadrature": [
+  {
+   "dura": 3.4,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "rotta",
+   "da": [
+    7,
+    -7.5,
+    14
+   ],
+   "a": [
+    5.5,
+    -6.5,
+    12
+   ],
+   "guarda_chi": "gregario_1",
+   "fov": [
+    52,
+    48
+   ],
+   "mano": 0.25,
+   "in_piedi": {
+    "da": [
+     4.5,
+     -10,
+     18
+    ],
+    "a": [
+     3.5,
+     -9,
+     15.5
+    ],
+    "fov": [
+     64,
+     60
+    ]
+   },
+   "nota": "Da sotto lo Zero del giocatore, verso l'alto: la pancia chiara vicina e, sopra, i bombardieri come un soffitto. Suono: tanti motori insieme, un ronzio basso e fermo."
+  },
+  {
+   "dura": 3.0,
+   "camera": "legata",
+   "chi": "gregario_1",
+   "assetto": "aereo",
+   "da": [
+    8.5,
+    1.4,
+    -9
+   ],
+   "a": [
+    7.2,
+    1.2,
+    -7.4
+   ],
+   "guarda": [
+    0,
+    0.5,
+    0.4
+   ],
+   "fov": [
+    42,
+    37
+   ],
+   "vicino": 0.1,
+   "mano": 0.2,
+   "in_piedi": {
+    "da": [
+     8.5,
+     2.2,
+     -12
+    ],
+    "a": [
+     7.2,
+     1.9,
+     -10
+    ],
+    "fov": [
+     56,
+     51
+    ]
+   },
+   "nota": "La guida, dal lato del sole: tre uomini sotto un tettuccio lungo, la bomba appesa sotto. Il pilota guarda avanti e non si gira. È lui che bisogna riportare a casa. Suono: un motore grosso, regolare."
+  },
+  {
+   "dura": 2.6,
+   "camera": "legata",
+   "chi": "gregario_9",
+   "assetto": "rotta",
+   "da": [
+    -6.5,
+    8.5,
+    9.5
+   ],
+   "a": [
+    -5.2,
+    7.4,
+    8
+   ],
+   "guarda": [
+    2.5,
+    -11,
+    -19
+   ],
+   "fov": [
+    50,
+    46
+   ],
+   "mano": 0.35,
+   "in_piedi": {
+    "da": [
+     -4.5,
+     10.5,
+     12.5
+    ],
+    "a": [
+     -3.6,
+     9.2,
+     10.5
+    ],
+    "guarda": [
+     1.5,
+     -11,
+     -19
+    ],
+    "fov": [
+     62,
+     58
+    ]
+   },
+   "nota": "Il Tre dall'alto, piegato di lato per guardare sotto di sé: solo mare, liscio e vuoto. Suono: vento, un colpo di timone."
+  },
+  {
+   "dura": 3.0,
+   "camera": "legata",
+   "chi": "nemico_1",
+   "assetto": "rotta",
+   "da": [
+    4.6,
+    3.8,
+    12.5
+   ],
+   "a": [
+    3.6,
+    3.8,
+    11.5
+   ],
+   "guarda_chi": "gregario_1",
+   "fov": [
+    46,
+    42
+   ],
+   "vicino": 0.3,
+   "mano": 0.3,
+   "in_piedi": {
+    "da": [
+     3.2,
+     4.4,
+     16
+    ],
+    "a": [
+     2.6,
+     3.7,
+     13.5
+    ],
+    "fov": [
+     56,
+     47
+    ]
+   },
+   "nota": "Mille metri più su, alle spalle di un Wildcat: laggiù i bombardieri in fila, puntini d'oro, e nessuno che guarda in alto. L'obiettivo stringe. Suono: un altro motore, più acuto, che comincia a salire di giri."
+  },
+  {
+   "dura": 3.0,
+   "camera": "legata",
+   "chi": "giocatore",
+   "assetto": "volo",
+   "da": [
+    5.5,
+    2.8,
+    13
+   ],
+   "guarda": [
+    0,
+    -2,
+    -30
+   ],
+   "fov": [
+    52,
+    58
+   ],
+   "vicino": 0.5,
+   "mano": 0,
+   "arrivo": "gioco",
+   "in_piedi": {
+    "da": [
+     4,
+     3.8,
+     17
+    ],
+    "guarda": [
+     0,
+     -2.5,
+     -30
+    ],
+    "fov": [
+     58,
+     60
+    ]
+   },
+   "nota": "Dietro al giocatore: davanti e in alto la fila dei bombardieri, giusta e tranquilla. La camera si ferma dove comincia il gioco, e un attimo dopo il capo grida. Suono: solo il motore."
+  }
+ ]
+}
