@@ -400,10 +400,9 @@ func _righe_pilota(c: VBoxContainer, p: float) -> void:
 	c.add_child(RigheMenu.dato(Traduzioni.t("Missions completed"), str(completate), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("Enemies down"), str(int(pilota["vittorie"])), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("MEDALS"), "\n".join(medaglie) if not medaglie.is_empty() else "—", p))
-	if Archivio.con_classifica:
-		c.add_child(RigheMenu.voce(Traduzioni.t("LEADERBOARD"), Traduzioni.t("Career points of the pilots on tornil.it"), false, func() -> void:
-			chiudi_sopra()
-			apri_voce(&"classifica"), p))
+	c.add_child(RigheMenu.voce(Traduzioni.t("LEADERBOARD"), Traduzioni.t("Career points of the pilots on tornil.it"), false, func() -> void:
+		chiudi_sopra()
+		apri_voce(&"classifica"), p))
 	_righe_squadriglia(c, p)
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("DIFFICULTY"),
 		[[Traduzioni.t("Easy"), "facile"], [Traduzioni.t("Medium"), "medio"], [Traduzioni.t("Hard"), "difficile"]],
