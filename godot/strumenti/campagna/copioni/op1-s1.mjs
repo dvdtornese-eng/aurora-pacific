@@ -4,7 +4,7 @@
 const dopo = (innesco, secondi = 0) => ({ tipo: 'dopo', innesco, secondi });
 const una = (...di) => ({ tipo: 'una', di });
 const chi = g => ({ ...g, piano: [
-  { fai: 'dritto', secondi: 15, velocita: 80 },
+  { fai: 'dritto', secondi: 10, velocita: 80 },
   ...(g.spara ? [{ fai: 'mitraglia', su: 'cisterna', velocita: 95, quota: 90, passate: g.spara }] : []),
   ...(g.legge === false ? [] : [{ fai: 'vai', a: 'cisterna', quota: 120, velocita: 95, finche: una(dopo('letto', 2), dopo('non_letto', 1), dopo('sparato', 2)) }]),
   { fai: 'vai', a: [-9500, 460, 21300], velocita: g.passo ?? 85, finche: dopo('capito', 2) },

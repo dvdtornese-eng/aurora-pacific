@@ -565,7 +565,7 @@ func prova_il_browser_usa_le_misure_del_telefono() -> void:
 		if (m.material_override as ShaderMaterial).get_shader_parameter(&"cartoncino"):
 			lontani += 1
 			alberi += m.multimesh.instance_count
-	uguale(lontani, 1, "gli alberi lontani sono un ordine solo")
+	uguale(lontani, 2, "gli alberi lontani sono un ordine solo per specie: casuarine e palme")
 	verifica(alberi > 1000, "e ci sono tutti (%d)" % alberi)
 	isole.queue_free()
 
@@ -578,3 +578,23 @@ func prova_senza_quote_e_mare_aperto() -> void:
 	var una: GrigliaQuote = GrigliaQuote.di_mappa(m)
 	uguale(GrigliaQuote.di_mappa(m), una, "la seconda richiesta riceve la stessa griglia, non un'altra copia")
 	uguale(una.byte.size(), una.nx * una.nz * 2, "due byte per campione")
+
+
+## le piante lontane sono fotografie che si ripetono: se in cima c'è qualcosa, o le due foto si toccano, nel cielo sopra le chiome
+## compaiono puntini (è il piede del tronco che si affaccia)
+func prova_le_fotografie_delle_piante_hanno_il_bordo_vuoto() -> void:
+	for nome: String in ["casuarina_lontana", "palma_lontana", "albero_lontano"]:
+		var foto: Image = (load("res://isole/texture/%s.png" % nome) as Texture2D).get_image()
+		if foto.is_compressed():
+			foto.decompress()
+		var lato: int = foto.get_height()
+		uguale(foto.get_width(), lato * 2, "%s: due foto quadrate affiancate, di lato e dall'alto" % nome)
+		var sporchi: int = 0
+		for x: int in lato * 2:
+			for y: int in int(lato * (0.01 if nome == "casuarina_lontana" else 0.05)):
+				sporchi += int(foto.get_pixel(x, y).a > 0.3)
+		for y: int in lato:
+			for x: int in [0, 1, lato - 2, lato - 1, lato, lato + 1, lato * 2 - 2, lato * 2 - 1]:
+				sporchi += int(foto.get_pixel(x, y).a > 0.3)
+		uguale(sporchi, 0, "%s: bordi vuoti" % nome)
+	verifica(FileAccess.get_file_as_string("res://isole/pianta.gdshader").contains("t.a *= step(casuarina ? 0.02 : 0.04, UV.y)"), "pianta.gdshader taglia la prima riga della foto")

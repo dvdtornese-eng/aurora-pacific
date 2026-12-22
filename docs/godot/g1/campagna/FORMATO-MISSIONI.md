@@ -7,14 +7,14 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 
 | Missione | Aereo | Durata | Pagina |
 |---|---|---|---|
-| op1-g1 «La scorta sopra Luzon» | A6M Zero | 7 minuti | [op1-g1.md](giocabili/op1-g1.md) |
+| op1-g1 «La scorta sopra Luzon» | A6M Zero | 5 minuti | [op1-g1.md](giocabili/op1-g1.md) |
 | op1-g2 «Mezzogiorno su Wake» | G3M Nell | 5 minuti | [op1-g2.md](giocabili/op1-g2.md) |
 | op1-m1 «Decollo sotto le bombe» | P-40 | 5 minuti | [op1-m1.md](giocabili/op1-m1.md) |
-| op1-m2 «Wake non si arrende» | F4F Wildcat | 5 minuti | [op1-m2.md](giocabili/op1-m2.md) |
-| op1-m3 «Il primo colpo di ritorno» | SBD Dauntless | 5.5 minuti | [op1-m3.md](giocabili/op1-m3.md) |
+| op1-m2 «Wake non si arrende» | F4F Wildcat | 4.75 minuti | [op1-m2.md](giocabili/op1-m2.md) |
+| op1-m3 «Il primo colpo di ritorno» | SBD Dauntless | 4.75 minuti | [op1-m3.md](giocabili/op1-m3.md) |
 | op1-m4 «I bimotori sulla Lexington» | F4F Wildcat | 6 minuti | [op1-m4.md](giocabili/op1-m4.md) |
-| op1-s1 «Musica da Honolulu» | SBD Dauntless | 7 minuti | [op1-s1.md](giocabili/op1-s1.md) |
-| op1-s2 «La scia del periscopio» | F4F Wildcat | 6 minuti | [op1-s2.md](giocabili/op1-s2.md) |
+| op1-s1 «Musica da Honolulu» | SBD Dauntless | 6.25 minuti | [op1-s1.md](giocabili/op1-s1.md) |
+| op1-s2 «La scia del periscopio» | F4F Wildcat | 5.75 minuti | [op1-s2.md](giocabili/op1-s2.md) |
 | op10-g1 «Cielo di Chiba» | A6M Zero | 5.5 minuti | [op10-g1.md](giocabili/op10-g1.md) |
 | op10-m4 «Il picchetto numero 15» | F4U Corsair | 5.3 minuti | [op10-m4.md](giocabili/op10-m4.md) |
 | op10-s2 «Le piste di Kanoya» | F6F Hellcat | 5.5 minuti | [op10-s2.md](giocabili/op10-s2.md) |
@@ -45,6 +45,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m1 «Fulmini sopra Buna» | P-38 Lightning | 4.5 minuti | [op5-m1.md](giocabili/op5-m1.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 5.4 minuti | [op6-m2.md](giocabili/op6-m2.md) |
+| op6-s1 «Le batterie di Bibilo Hill» | SBD Dauntless | 4.3 minuti | [op6-s1.md](giocabili/op6-s1.md) |
 | op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.25 minuti | [op7-g2.md](giocabili/op7-g2.md) |
 | op7-m1 «Ombre nel tramonto» | F6F Hellcat | 6 minuti | [op7-m1.md](giocabili/op7-m1.md) |
@@ -54,6 +55,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op8-m1 «Spazzare il cielo» | F6F Hellcat | 4 minuti | [op8-m1.md](giocabili/op8-m1.md) |
 | op8-m2 «Il giorno del tiro al bersaglio» | F6F Hellcat | 6 minuti | [op8-m2.md](giocabili/op8-m2.md) |
 | op9-g2 «Cielo sopra Luzon» | A6M Zero | 5.5 minuti | [op9-g2.md](giocabili/op9-g2.md) |
+| op9-m1 «L'incursione da Luzon» | F6F Hellcat | 4.5 minuti | [op9-m1.md](giocabili/op9-m1.md) |
 | op9-s1 «Il campo di Tacloban» | P-38 Lightning | 4.5 minuti | [op9-s1.md](giocabili/op9-s1.md) |
 | op9-s2 «Guardia sul golfo» | P-38 Lightning | 5 minuti | [op9-s2.md](giocabili/op9-s2.md) |
 
@@ -84,7 +86,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 
 | Campo | Significato |
 |---|---|
-| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`, 11 per `op5-m1`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
+| `formato` | quale versione del vocabolario serve per eseguirla: 1 per `op3-m1`, 2 per le altre di Midway, per `op1-m2`, `op1-m3`, `op1-m4` e `op1-s2`, 3 per `op1-m1`, 4 per `op1-s1`, 5 per `op1-g1`, 6 per chi usa le portaerei (capitolo 12), 7 per `op7-m3`, 8 per `op3-g1`, 9 per `op1-g2`, 10 per `op4-m3`, 11 per `op5-m1`, 12 per `op4-g1`. Chi esegue sa così, prima di cominciare, se la sa giocare. Il controllo rifiuta un elemento nato con un formato più alto di quello dichiarato |
 | `durata_prevista_s` | minimo e massimo; la prova a secco si ferma se ne esce |
 | `apertura_s` | quanti secondi dura la sequenza d'apertura, che è già missione (capitolo 8) |
 | `ambiente` | `mappa` (in `dati/mappe/`), e i tre numeri di `Mondo.imposta`: `ora`, `livello`, `foschia`; `vento` in m/s. `ora` è quella dell'orologio del posto. `data`, `fuso` (ore rispetto a Greenwich), `lat` e `lon` dicono dove e quando: da lì `SoleVero` calcola il sole di quel giorno |
@@ -100,7 +102,7 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `punti` | luoghi con un nome. `partenza` c'è sempre, senza scriverlo: è dove il giocatore ha cominciato |
 | `giocatore`, `gruppi` | chi vola: `tipo`, `parte`, `ruolo`, `quanti`, `formazione` (i nomi di `Formazione.crea`), `esperienza` (i nomi di `ProfiliIA`), partenza (`pos` e `rotta`, oppure `accanto` a un altro), `velocita`, `carico`, `compito`. Con `in_attesa`: vero entra solo con l'azione `entra`. Un nemico con `visto_come`: `amico` ha sull'HUD il segno dei nostri, con `niente` non ha nessun segno (nessuno l'ha ancora visto); con `ignoto`, che vale anche per uno dei nostri, ha un segno ambra che non dice di chi è (bisogna andare a guardarlo). Dura finché l'azione `riconosci` non lo svela. I caccia dalla parte del giocatore ascoltano i suoi ordini (`COVER`, `ATTACK`, `FORM UP`, `MY TARGET`, `BREAK`, `GO HOME`); chi fa strada o recita una scena ha `obbedisce`: falso, e il controllo lo pretende per chi segue una rotta, pattuglia, scappa o cade per la storia |
 | `navi` | chi naviga: `id`, `tipo`, `classe`, `parte`, `pos` (y zero), `rotta`, `nodi`, `compito` `naviga`, e se serve `resiste`: quante bombe regge prima di affondare (senza, non affonda). Se i colpi che la fanno cadere arrivano nello stesso passo, `NAVE_AFFONDA` dice `esplosa`. Un idrovolante che naviga sul galleggiante è una nave di classe `idrovolante`, e un innesco può dare a una nave un `naviga` con una `rotta` nuova: ci arriva con il suo timone (dal formato 6). Il loro `id` vale ovunque i campi dicono «gruppo», «luogo» o «bersaglio» |
-| `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. Chi può essere mitragliato dice anche `raffiche_per_cadere`: quante passate a segno regge. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
+| `bersagli` | cose a terra: posto, raggio, quante bombe servono (`bombe_per_cadere`), che fumo fanno. `brucia` è `grande`, `medio`, `nero`, `piccolo` o `bianco`: bianco è il fumogeno che segna un punto, solo fumo senza fuoco. Va con `"tipo": "fumogeno"`, un bersaglio senza modello e senza scoppio che la storia accende con l'azione `colpisci` (`op6-s1`). Chi può essere mitragliato dice anche `raffiche_per_cadere`: quante passate a segno regge. Con `gia_in_fiamme`: vero brucia dall'inizio e fa da punto di riferimento |
 | `contraerea` | batterie: ferme finché un innesco non le accende. Hanno `pos` se stanno a terra, `nave` se stanno a bordo: allora si muovono con lei e tacciono se affonda. Con `spara_a_tutti`: vero mirano a chiunque voli nella loro portata, compreso il giocatore: è la contraerea nel panico |
 | `obiettivi` | `quando` compare (se manca, subito), `riesce`, `fallisce`: tre condizioni. Uno solo è `principale`. `segna` dice che cosa ha il segno ambra a schermo finché è aperto, `poi` che cosa si segna quando lì non è rimasto niente (vedi «Che cosa si segna») |
 | `segna` | come quello degli obiettivi, ma vale tutta la missione: per i tratti fra un obiettivo e l'altro in cui la radio dice «va' a vedere» |

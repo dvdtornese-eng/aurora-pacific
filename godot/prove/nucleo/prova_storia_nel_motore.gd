@@ -145,3 +145,37 @@ func prova_scende_in_planata_e_bombarda_da_basso() -> void:
 		verifica(lasciate.size() == 3, "sganciano tutti e tre (%d)" % lasciate.size())
 		for e: Evento in lasciate:
 			vicino(e.pos.y, quota if quota > 0.0 else 800.0, 90.0, "a che quota sganciano")
+
+
+## op4-g1: quel giorno le bombe caddero corte e non colpirono nessuna nave; con il solo errore di mira una partita su cinque ne prendeva una
+func prova_le_bombe_corte_non_prendono_la_nave() -> void:
+	var bomba: Dictionary = {"tipo": "bombarda", "bersagli": ["cv"], "aerei_per_bersaglio": 8, "separa_a_m": 0, "errore_m": 320, "corte_m": 700, "uscita": "via"}
+	for seme: int in range(1, 7):
+		var g: Dictionary = _gruppo("betty", "g4m", "giappone", 8, [0, 3000, 5000], 0, bomba, {"ruolo": "bombardiere", "carico": "bombe_250_250", "formazione": "chutai"})
+		var b: Battaglia = _apri(_missione([g], {"navi": [_nave("cv", "enterprise", "portaerei", "usa", [0, 0, 0], 90, 0)], "punti": {"via": [0, 3000, -9000]}}), seme)
+		var scoppi: Array[Evento] = _vola(b, 75.0).filter(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.SCOPPIO_BOMBA)
+		uguale(scoppi.size(), 16, "arrivano giù tutte")
+		uguale(b.per_nave[&"cv"].bombe, 0, "la nave non è toccata, seme %d" % seme)
+		var media: float = 0.0
+		for e: Evento in scoppi:
+			media += e.pos.z / scoppi.size()
+		verifica(media > 400.0 and media < 1000.0, "cadono prima, dalla parte da cui arrivano (%.0f m)" % media)
+
+
+## op4-g1: un bombardiere con un motore fermo correva quanto il giocatore, e non c'era niente da aspettare
+func prova_con_un_motore_solo_non_tiene_il_passo() -> void:
+	for fermo: bool in [false, true]:
+		var g: Dictionary = _gruppo("zoppo", "g4m", "giappone", 1, [200, 3000, 0], 0, {"tipo": "rotta", "punti": [[200, 3000, -30000]], "poi": "avanti"}, {"ruolo": "bombardiere", "velocita": 63})
+		var m: Dictionary = _missione([g])
+		m["giocatore"]["parte"] = "giappone"
+		m["giocatore"]["tipo"] = "a6m"
+		var b: Battaglia = _apri(m)
+		if fermo:
+			b.pianta(&"zoppo")
+		_vola(b, 20.0)
+		var lui: Aereo = b.primo_di(&"zoppo")
+		if fermo:
+			vicino(lui.vel.length(), 63.0, 4.0, "va come può, il giocatore vola a %.0f m/s" % b.giocatore.vel.length())
+			vicino(lui.pos.y, 3000.0, 60.0, "e non picchia per scappare")
+		else:
+			verifica(lui.vel.length() > 72.0, "sano regola il passo sul giocatore (%.0f m/s)" % lui.vel.length())

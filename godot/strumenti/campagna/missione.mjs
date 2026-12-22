@@ -17,7 +17,7 @@ const FORMAZIONI = ['finger_four', 'sezione', 'vic', 'shotai', 'shotai_colonna',
   'combat_box', 'chutai', 'siluranti_linea', 'picchiata_colonna', 'gregari_davanti'];
 const RUOLI = ['caccia', 'bombardiere', 'silurante', 'picchiatore', 'ricognitore', 'trasporto'];
 const ESPERIENZE = ['novellino', 'normale', 'veterano', 'asso'];
-const FUMI = ['nero', 'grande', 'medio', 'piccolo'];
+const FUMI = ['nero', 'grande', 'medio', 'piccolo', 'bianco'];
 const PARTI = ['usa', 'giappone'];
 /** le piste disegnate sulla mappa della missione: il motore le conosce per nome */
 const pisteVere = mappa => { const f = new URL(`godot/dati/mappe/${mappa}.json`, RADICE); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).piste ?? [] : []; };
@@ -112,6 +112,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
       if (v.accanto.a === v.gruppo) no(dove, `${v.gruppo} entra accanto a se stesso`);
       if (v.accanto.a === 'giocatore' && terna(v.accanto.scarto) && v.accanto.scarto[0] > -400 && v.accanto.scarto[0] < 3500) no(dove, `${v.gruppo} compare davanti agli occhi del giocatore: almeno 400 metri dietro o 3.500 davanti`);
     }
+    if (v.tipo === 'pianta' && !DUE_MOTORI.includes(m.gruppi.find(g => g.id === v.gruppo)?.tipo)) no(dove, `pianta: «${v.gruppo}» non è un gruppo di bimotori`);
     if (v.tipo === 'perde' && (v.gruppo === 'giocatore' || !(v.al_secondo > 0 && v.al_secondo * m.durata_prevista_s[1] < 2))) no(dove, 'perde: non sul giocatore, e il pieno deve bastare almeno per metà missione');
     if (genere === 'compiti' && (v.tipo === 'naviga') !== navale) no(dove, `il compito «${v.tipo}» non è per ${navale ? 'una nave' : 'un aereo'}`);
     if (v.tipo === 'fase' && genere === 'azioni') fasi.add(v.id);
@@ -189,14 +190,14 @@ export function controllaMissione(m, testi, scheda, operazione) {
     else if (!siVede(riserva, mezzi.get(giusto))) no('ripiego_modelli', `«${giusto}» usa «${riserva}», che non è un modello di ${mezzi.get(giusto)} esistente`);
   }
   for (const [n, p] of Object.entries(m.punti)) dentro(p, `punto ${n}`, 6000);
-  for (const b of m.bersagli) dentro(b.pos, b.id);
+  for (const b of m.bersagli) { dentro(b.pos, b.id); if (!FUMI.includes(b.brucia)) no(b.id, `brucia «${b.brucia}»: può essere nero, grande, medio, piccolo o bianco`); }
   for (const c of m.contraerea) if (c.nave ? !navi.has(c.nave) || c.pos : !c.pos) no(c.id, 'una batteria sta su una nave che esiste o in un posto a terra'); else if (c.pos) dentro(c.pos, c.id);
   for (const c of m.contraerea) if (c.spara_a_tutti !== undefined && c.spara_a_tutti !== true) no(c.id, '«spara_a_tutti» è vero oppure non c\'è');
   const q = m.ambiente, scarto_h = ((q.fuso - q.lon / 15 + 36) % 24) - 12;      // da qui il cielo calcola il sole vero di quel giorno
   if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
   if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
   for (const x of q.fumi ?? []) {
-    if (!FUMI.includes(x.brucia)) no('ambiente.fumi', `brucia «${x.brucia}»: può essere nero, grande, medio o piccolo`);
+    if (!FUMI.includes(x.brucia)) no('ambiente.fumi', `brucia «${x.brucia}»: può essere nero, grande, medio, piccolo o bianco`);
     if (!(Array.isArray(x.pos) && x.pos.length === 2 && x.pos.every(n => Math.abs(n) <= 30000))) no('ambiente.fumi', 'il posto è [x, z], dentro la mappa');
     else if (m.bersagli.some(b => piano(b.pos.length === 2 ? [b.pos[0], 0, b.pos[1]] : b.pos, [x.pos[0], 0, x.pos[1]]) < 60)) no('ambiente.fumi', 'lì c\'è già un bersaglio: brucia lui');
   }
@@ -228,6 +229,8 @@ export function controllaMissione(m, testi, scheda, operazione) {
       const p = v.casa && m.punti?.[v.cosa];
       if (p) for (const q of pisteVere(m.ambiente?.mappa)) if (scende.includes(`"${q.nome}"`) && Math.hypot(p[0] - q.centro[0], p[2] - q.centro[1]) < q.lunghezza / 2 + 100) no(dove, `il segno di casa «${v.cosa}» sta sulla pista: va sul sentiero di discesa, qualche centinaio di metri prima`);
       if (v.nascosto && !m.gruppi.some(g => g.id === v.cosa && g.visto_come)) no(dove, `«${v.cosa}» non è nascosto: basta il nome`);
+      // 22/12, op2-s2: chi non si sa ancora chi è non ha il segno del suo gruppo, e per due minuti a schermo non c'era niente
+      if (!v.nascosto && m.gruppi.some(g => g.id === v.cosa && g.visto_come === 'ignoto')) no(dove, `«${v.cosa}» non si sa ancora chi è: senza «nascosto» a schermo non c'è niente finché non gli si arriva a 3 km`);
     }
   };
   segni(m.segna, 'segna');

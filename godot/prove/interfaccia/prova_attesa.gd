@@ -264,3 +264,8 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	b._titolo.position.y = -200.0
 	verifica(not _difetti(b._radice, KitMenu.area(ultima)).is_empty(), "guasto voluto: un titolo fuori dallo schermo si vede")
 	dopo(v)
+
+
+## la riga che la prova su Safari vero legge dal registro della pagina
+func prova_il_riassunto_mette_prima_i_passi_piu_lenti() -> void:
+	uguale(Preparazione.riassunto({"a": 10.4, "volo:oceano": 3000.2, "c": 500.0}, 2), "3511 ms in 3 passi: volo:oceano 3000, c 500", "totale, quanti, i più lenti")
