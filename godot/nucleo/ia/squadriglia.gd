@@ -33,6 +33,7 @@ var iniziali: int = 0
 
 var meta: Vector3 = Vector3.ZERO
 var ha_meta: bool = false
+var discesa: float = 0.12           ## quanto ripido scende al massimo il capo (seno dell'angolo)
 var base: Vector3 = Vector3.ZERO
 var vel_crociera: float = 90.0
 var quota_minima: float = 30.0    ## m sul suolo sotto cui nessuno della squadriglia scende
@@ -406,7 +407,7 @@ func _comanda_capo(dt: float) -> void:
 	if ha_meta or stato == Stato.RIENTRO:
 		var d: Vector3 = dove - capo.pos
 		var lontano: float = Vector3(d.x, 0.0, d.z).length()
-		salita = clampf(d.y / 600.0, -0.12, 0.12)
+		salita = clampf(d.y / 600.0, -discesa, 0.12)
 		if lontano > 600.0:
 			var err: float = Numeri.arcotan2(d.dot(r), d.dot(_rotta))
 			voluta = clampf(err * 1.8, -bancata_virata, bancata_virata)

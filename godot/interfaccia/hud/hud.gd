@@ -16,6 +16,7 @@ const Radio := preload("res://interfaccia/hud/radio.gd")
 const Spia := preload("res://interfaccia/hud/spia.gd")
 const Stick := preload("res://interfaccia/hud/stick.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
+const Caduta := preload("res://interfaccia/hud/caduta.gd")
 const RadioRotta := preload("res://interfaccia/hud/radio_rotta.gd")
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
@@ -59,6 +60,7 @@ var radio: Radio
 var spia: Spia
 var stick: Stick
 var segni: Segni
+var caduta: Caduta                   ## dove finirebbe la bomba o il siluro mollato adesso
 var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
@@ -67,7 +69,8 @@ var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scri
 var picchiata: bool = false
 var _partita: Partita = null         ## quella di cui sono i dati qui sotto
 var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo libero
-var _sagome: PackedByteArray = []    ## il carico di partenza
+var _sagome: PackedByteArray = []    ## il carico di partenza, o l'ultimo appeso a terra
+var _scattati: int = 0               ## inneschi già guardati, per accorgersi di un carico nuovo
 var _sporco: bool = true
 var _giro: int = 0
 var _suolo_m: float = 0.0            ## quota del terreno scritta nella missione, per quando il mondo non ha la mappa
@@ -80,6 +83,8 @@ func _ready() -> void:
 	tela.name = "Tela"
 	add_child(tela)
 	segni = _nuovo(Segni, "Segni") as Segni
+	caduta = _nuovo(Caduta, "Caduta") as Caduta
+	caduta.segni = segni
 	for nome: StringName in PULSANTI:
 		var b: Pulsante = _nuovo(Pulsante, String(nome).capitalize()) as Pulsante
 		b.colore = PULSANTI[nome][3]
@@ -131,7 +136,7 @@ func _nuovo(tipo: GDScript, nome: String) -> Control:
 func elementi() -> Array[Pezzo]:
 	var v: Array[Pezzo] = []
 	for c: Node in get_children():
-		if c is Pezzo and c != segni and c != stick and (c as Control).visible:
+		if c is Pezzo and c != segni and c != caduta and c != stick and (c as Control).visible:
 			v.append(c as Pezzo)
 	return v
 
@@ -191,6 +196,7 @@ func disponi() -> void:
 	var giu: float = area.end.y
 
 	_posto(segni, Rect2(Vector2.ZERO, dim))
+	_posto(caduta, Rect2(Vector2.ZERO, dim))
 	stick.k = k
 	stick.size = Vector2(128, 128) * k
 
@@ -324,6 +330,7 @@ func _impostazione_cambiata(gruppo: StringName, _chiave: StringName) -> void:
 func azzera() -> void:
 	radio.zitta()
 	segni.azzera()
+	caduta.azzera()
 	obiettivi.azzera()
 	for nome: StringName in STRUMENTI:
 		_strumento(nome, false)
@@ -403,7 +410,8 @@ func aggiorna(delta: float) -> void:
 		_partita = p
 		_dati = Campagna.missione(p.missione) if p.missione != &"" else {}
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
-		_sagome = sagome_del_carico(String((_dati.get("giocatore", {}) as Dictionary).get("carico", "")))
+		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
+		_scattati = 0
 	if comandi != null:
 		comandi.schermo = size
 		comandi.punto = k
@@ -458,6 +466,8 @@ func aggiorna(delta: float) -> void:
 				segni.occupati_tondi.append(e.tondo)
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
+	caduta.aggiorna(p, camera, area)
+	pulsanti[&"sgancio"].metti_a_segno(caduta.a_segno)
 
 
 func _contatori(p: Partita, io: Aereo, rimasto: int) -> void:
@@ -512,6 +522,9 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 	if gregari:
 		pulsanti[&"ordine"].metti_testo(ComandiGiocatore.ORDINI[comandi.ordine_n])
 	# il carico: quello scritto nella missione; nel volo libero quanto ne dice il nucleo
+	if p is Battaglia and (p as Battaglia).storia.scattati.size() != _scattati:
+		_scattati = (p as Battaglia).storia.scattati.size()
+		_sagome = sagome_del_carico(carico_adesso(_dati, (p as Battaglia).storia.scattati))
 	var sagome: PackedByteArray = _sagome
 	if _dati.is_empty() and rimasto > 0 and _sagome.size() < rimasto:
 		_sagome.resize(rimasto)   # tutte bombe grandi: non c'è scritto di più
@@ -526,6 +539,20 @@ func _pulsanti_di_volo(p: Partita, io: Aereo, vola: bool, rimasto: int) -> void:
 		if pulsanti[&"carrello"].colore != c:
 			pulsanti[&"carrello"].colore = c
 			pulsanti[&"carrello"].queue_redraw()
+
+
+## il carico del giocatore: quello con cui parte, o l'ultimo che gli hanno appeso a terra o sul ponte (azione «carica»)
+static func carico_adesso(dati: Dictionary, scattati: Dictionary) -> String:
+	var carico: String = String((dati.get("giocatore", {}) as Dictionary).get("carico", ""))
+	var quando: float = -1.0
+	for i: Dictionary in dati.get("inneschi", []):
+		if float(scattati.get(i["id"], -1.0)) <= quando:
+			continue
+		for a: Dictionary in i["allora"]:
+			if a["tipo"] == "carica" and a["gruppo"] == "giocatore":
+				carico = String(a["carico"])
+				quando = float(scattati[i["id"]])
+	return carico
 
 
 ## dal carico della missione («siluro_mk13», «bombe_500_100_100») alle sagome del tasto, nell'ordine in cui partono
