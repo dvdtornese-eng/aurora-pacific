@@ -140,7 +140,7 @@ Scartate: Claude Code Game Studios (49 agenti che si scontrano con i nostri 9), 
 ## 10. Che cosa non è verificato
 
 - Fluidità su iPhone vero; misure del Mac con il caricatore.
-- Classifica dei servizi Tornil con il server vero, controller, ascolto dell'audio.
+- Servizi Tornil con il server vero, controller, ascolto dell'audio.
 - Come si comporta oggi il sito dal vivo: dal cloud non è raggiungibile, si è visto solo dai registri di pubblicazione.
 - Date e versioni di alcuni aerei e navi, 5 brani senza origine, licenza M71: segnate `[DA VERIFICARE]` negli inventari.
 - EffekseerForGodot4 e Terrain3D sulla 4.8 e sui telefoni.
