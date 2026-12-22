@@ -49,6 +49,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	BusAudio.prepara()
 	tab = TabellaSuoni.unica()
+	tab.carica()
 	voci = PoolVoci.new()
 	add_child(voci)
 	motori = MotoriAudio.new(tab, voci)
@@ -114,6 +115,9 @@ func evento(e: Evento) -> void:
 	var riga: Dictionary = tab.eventi.get(StringName(Evento.Tipo.keys()[e.tipo]), {})
 	if riga.is_empty():
 		return
+	# l'ha colpito chi gioca: glielo dice un suono suo, subito e senza distanza, oltre a quello che arriva dal bersaglio
+	if riga.has("da_me") and io != null and e.da == io.id and not mio:
+		_metti_in_coda(riga["da_me"], e, true)
 	match riga.get("speciale", ""):
 		"raffica":
 			var cannone: String = (tab.grezza.get("armi", {}).get("colpi_singoli", {}) as Dictionary).get(String(e.nome), "")

@@ -1,0 +1,9 @@
+{
+ "passi": [
+  {"finche": "cerchio", "fai": "caccia", "chi": ["cer_c", "cer_b", "cer_a"]},
+  {"dopo": "cerchio", "finche": "rompe", "fai": "vai", "dove": "attesa", "quota": 3700},
+  {"dopo": "rompe", "finche": "tornano", "fai": "caccia", "chi": ["cer_c", "cer_b"]},
+  {"dopo": "tornano", "finche": "finito", "fai": "caccia", "chi": ["isolati"]},
+  {"fai": "vai", "dove": "essex", "quota": 1500}
+ ]
+}

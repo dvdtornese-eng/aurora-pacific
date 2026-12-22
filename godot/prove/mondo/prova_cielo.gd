@@ -397,3 +397,16 @@ func prova_le_quote_nel_browser_sono_esatte() -> void:
 	for i: int in valori.size():
 		var c: Color = img.get_pixel(i % 4, i / 4)
 		verifica(int(round(c.r * 255.0) + round(c.g * 255.0) * 256.0) == valori[i], "quota %d in due canali" % valori[i])
+
+
+## poche stelle brillanti e tante appena visibili, col centro a punta: tutte forti e piatte sembravano neve
+func prova_le_stelle_non_sono_fiocchi() -> void:
+	var testo: String = FileAccess.get_file_as_string("res://cielo/cielo.gdshader")
+	var riga: String = testo.get_slice("punto *= punto * (", 1).get_slice(") * (grandezza / raggio)", 0)
+	uguale(riga, "0.07 + 0.30 * m2 + 1.9 * m2 * m2 * m2 * m2", "le grandezze delle stelle sono quelle guardate in foto")
+	var forti: int = 0
+	for i: int in 1000:
+		var m2: float = pow((i + 0.5) / 1000.0, 2.0)
+		if 0.07 + 0.30 * m2 + 1.9 * m2 * m2 * m2 * m2 > 0.8:
+			forti += 1
+	verifica(forti < 200, "brillano meno di una stella su cinque (%d su mille)" % forti)

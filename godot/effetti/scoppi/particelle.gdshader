@@ -11,7 +11,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 // Dati di un'istanza (nodo all'identità: MODEL_MATRIX sono numeri grezzi):
 //   colonna 0 = punto di nascita in coordinate VERE (meno `origine` = scena), 1 = velocità alla nascita (forma «asse»: l'asse),
 //   colonna 2 = (raggio alla nascita, raggio a fine vita, vita in secondi), 3 = (nata a, angolo, giro in rad/s)
-//   COLOR = tinta (lineare) e opacità     CUSTOM = (strato·64 + cella dei minuti, seme, forza del fuoco, quota vera di mare o terra lì sotto)
+//   COLOR = tinta (lineare) e opacità     CUSTOM = (strato·64 + cella dei minuti, seme, quanto può crescere con la distanza, quota vera di mare o terra lì sotto)
 // Uno strato (fuoco, fumo, scintille…) è una riga delle tabelle qui sotto: le riempie scoppi/ricette.gd.
 //
 // La luce viene da «sei parti»: ogni fotogramma dei fogli dice quanta luce rimanda verso la camera un sole messo a destra, a
@@ -20,6 +20,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, skip_
 #include "res://effetti/uscita.gdshaderinc"
 
 const int STRATI = 12;
+const float SI_VEDE_FINO_A = 60.0;       // metri, come in scoppi.gd: da qui in là il centro di un colpo cresce con la distanza, se no su un telefono è mezzo pixel
 const float CELLA = 341.0 / 2048.0;      // lato di un fotogramma nel foglio (6×6)
 uniform vec4 moto[STRATI];     // forma (0 sfera, 1 asse, 2 scintilla), attrito 1/s, spinta m/s² (+ sale), quanto segue il vento
 uniform vec4 misura[STRATI];   // esponente della crescita, comparsa e inizio della dissolvenza (frazioni di vita), contatto morbido (m)
@@ -89,6 +90,8 @@ void vertex() {
 	vec3 occhio = CAMERA_POSITION_WORLD, n = occhio - centro;
 	float d = max(length(n), 1e-3);
 	n /= d;
+	// lo si decide guardando, non alla nascita: la ripresa di un abbattimento passa in un attimo da trecento metri a dieci
+	r *= clamp(d / SI_VEDE_FINO_A, 1.0, max(INSTANCE_CUSTOM.z, 1.0));
 	float px = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);     // metri per pixel lì dov'è
 	if (altro[s].w < 0.0) {
 		r = max(r, px * 2.0);      // il piede di una colonna lontana resta una linea continua, non un tratteggio
@@ -152,7 +155,7 @@ void vertex() {
 	sole_c = vec3(dot(sole_dir, destra), dot(sole_dir, alto), dot(sole_dir, n));
 	su_c = vec3(destra.y, alto.y, n.y);
 	tinta = vec4(COLOR.rgb, a);
-	fuoco = vec4(lume[s].x * INSTANCE_CUSTOM.z * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y * mix(1.0, 0.55, buio)) * mix(1.0, 1.5, buio), lume[s].z);
+	fuoco = vec4(lume[s].x * exp(-f * lume[s].y) * (0.85 + 0.3 * a_caso(seme)), misura[s].w, lume[s].w * exp(-f * altro[s].y * mix(1.0, 0.55, buio)) * mix(1.0, 1.5, buio), lume[s].z);
 	l_sole = sole_colore * sole_tra_nuvole(centro);
 	// dentro il fumo la luce del cielo rimbalza e perde un po' del suo azzurro
 	l_alto = luce_cielo(vec3(0.0, 1.0, 0.0));
@@ -196,6 +199,8 @@ void fragment() {
 		vec2 cella = vec2(mod(cosa.y, 4.0), floor(cosa.y / 4.0));
 		vec4 p = textureLod(minuti, (cella + clamp(q.xy, 0.01, 0.99)) * 0.25, min(q.w, 4.0));
 		p.rgb = da_foto(p.rgb);
+		// i pezzetti di lamiera sono disegnati quasi neri: qui prendono la vernice di chi è colpito, se no da vicino sono puntini
+		p.rgb = cosa.y > 13.5 ? mix(p.rgb, vec3(0.53 * p.a), 0.6) : p.rgb;
 		copre = p.a * tinta.a;
 		vec3 giorno = l_sole * (0.45 + 0.35 * max(sole_c.z, 0.0)) + l_alto * 0.9;
 		c = p.rgb * tinta.rgb * tinta.a * mix(vec3(fuoco.x), giorno, fuoco.w);

@@ -29,6 +29,7 @@ nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro
                                                              Una zona con "metallo": 0..1 resta in parte metallo; «tieni» tiene anche il metallo dell'originale
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
 dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria; "dentro": 1.1 = solo ciò che guarda l'asse a quella quota (il telaio di un tettuccio visto dal pilota)
+forma = hinomaru | stella | stella_barre | testo | fascia | poligono (vani dipinti: «punti» in metri attorno al centro)
 lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
 """
 import hashlib
@@ -166,6 +167,9 @@ def disegna(e, px=1024):
         d.rectangle([b, alto, px - 1 - b, alto + r / 2], fill=bianco)
         d.ellipse([c - r, y - r, c + r, y + r], fill=blu)
         _stella(d, c, r, bianco, y)
+    elif f == 'poligono':                                        # «punti» in metri attorno al centro, [verso la punta dell'ala, verso la coda]: vani dipinti
+        s = (1 if e['lato'] == 'sopra' else -1) * (-1 if e['centro'][0] < 0 else 1) * px / e['misura']
+        d.polygon([(c + s * x, c + abs(s) * z) for x, z in e['punti']], fill=e['colore'])
     else:
         raise ValueError(f'insegna sconosciuta: {f}')
     return im

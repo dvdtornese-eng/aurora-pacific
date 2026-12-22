@@ -6,7 +6,8 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b25"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
 
@@ -370,6 +371,42 @@ func prova_carrello() -> void:
 			continue
 		verifica(giu < pancia - 0.3, "%s: col carrello giù le ruote non superano la pancia" % id)
 		nota("%s: pancia a %.2f m, ruote a %.2f m" % [id, pancia, giu])
+		v.queue_free()
+
+
+## 22/12: ogni modello nuovo ha gambe sue, e Rullaggio.TERRA (quanto stanno sotto le ruote, assetto da fermo) restava quella di prima: sul
+## ponte lo Zero galleggiava e lo SBD affondava. Qui si misura il modello col carrello giù: la retta su cui poggia, sotto il baricentro
+func prova_ruote_a_terra() -> void:
+	for id: String in _tutti():
+		var v: VistaAereo = _monta(id, "mobile")
+		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or v.scheda.grezza.has("carrello"):
+			v.queue_free()
+			continue
+		(v.mezzo as Aereo).comandi.carrello = true
+		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
+			v.disegna(1.0, 1.0 / 30.0)
+		var profilo: PackedVector2Array = PackedVector2Array()
+		for n: Node in v.find_children("*", "MeshInstance3D", true, false):
+			var tipo: String = String(n.name).get_slice("_", 0)
+			if (n as MeshInstance3D).mesh != null and (tipo == "Corpo" or tipo == "Carrello"):
+				var dove: Transform3D = _posa(v, n)
+				for s: int in (n as MeshInstance3D).mesh.get_surface_count():
+					for p: Vector3 in (n as MeshInstance3D).mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+						var q: Vector3 = dove * p
+						profilo.append(Vector2(q.z, q.y))
+		var giro: PackedVector2Array = Geometry2D.convex_hull(profilo)
+		for i: int in giro.size() - 1:
+			var a: Vector2 = giro[i] if giro[i].x < giro[i + 1].x else giro[i + 1]
+			var b: Vector2 = giro[i + 1] if giro[i].x < giro[i + 1].x else giro[i]
+			var y: float = a.y if is_equal_approx(a.x, b.x) else lerpf(a.y, b.y, -a.x / (b.x - a.x))
+			if a.x > 0.0 or b.x < 0.0 or y > 0.0:
+				continue
+			var assetto: float = atan2(b.y - a.y, b.x - a.x)
+			var alto: float = -y * cos(assetto)
+			var suoi: Array = Rullaggio.TERRA.get(StringName(id), Rullaggio.TERRA_ALTRI)
+			nota("%s: ruote a %.2f m, muso su %.3f rad" % [id, alto, assetto])
+			verifica(absf(float(suoi[0]) - alto - AFFONDA) < 0.08, "%s: a terra le ruote stanno %.2f m sotto, Rullaggio.TERRA dice %.2f" % [id, alto + AFFONDA, suoi[0]])
+			verifica(absf(float(suoi[1]) - assetto) < 0.03, "%s: da fermo il muso sta su di %.3f rad, Rullaggio.TERRA dice %.3f" % [id, assetto, suoi[1]])
 		v.queue_free()
 
 

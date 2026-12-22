@@ -1,0 +1,11 @@
+{
+  "risorse": [
+    {
+      "file": "*",
+      "origine": "Girato nel motore del gioco coi suoi modelli e i suoi effetti (docs/godot/g1/effetti/TRAILER.md). Musica: «At Launch», https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100539",
+      "autore": "Davide Tornese; musica di Kevin MacLeod (incompetech.com)",
+      "licenza": "cc-by-4.0",
+      "modifiche": "La musica è tagliata e mescolata con motori, spari e scoppi del gioco."
+    }
+  ]
+}

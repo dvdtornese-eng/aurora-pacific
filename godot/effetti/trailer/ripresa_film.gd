@@ -90,14 +90,38 @@ class Scafo:
 		return Transform3D(Basis(Vector3.UP, -rotta(t)), pos(t))
 
 
+## una bomba o un siluro che si stacca da un aereo: cade con la sua velocità, il muso segue la caduta
+class Caduta:
+	extends RefCounted
+	var id: int
+	var tipo: StringName
+	var squadra: int
+	var da: float                         ## s: quando si stacca
+	var fino: float                       ## s: quando tocca l'acqua
+	var pos0: Vector3
+	var vel0: Vector3
+
+	func pos(t: float) -> Vector3:
+		var x: float = maxf(t - da, 0.0)
+		return pos0 + vel0 * x + Vector3.DOWN * 0.5 * Numeri.G * x * x
+
+	func vel(t: float) -> Vector3:
+		return vel0 + Vector3.DOWN * Numeri.G * maxf(t - da, 0.0)
+
+	func posa(t: float) -> Transform3D:
+		return Transform3D(Basis.looking_at(vel(t).normalized(), Vector3.UP), pos(t))
+
+
 var numero: int
 var nome: String
+var mappa: String                         ## le isole su cui si gira: un trailer può stare in più posti
 var inizio: float                         ## s nel trailer
 var durata: float
 var dati: Dictionary
 var ambiente: Dictionary
 var attori: Dictionary[int, Attore] = {}
 var scafi: Dictionary[int, Scafo] = {}
+var cadute: Dictionary[int, Caduta] = {}
 var eventi: Array[Dictionary] = []        ## in ordine di tempo: { "t", "evento", … }, gli spari compresi
 var _armi: ArmiViste = ArmiViste.new()
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -121,22 +145,34 @@ static func scritta(film: Dictionary, n: int) -> Dictionary:
 	return d if s != null and not (s.punti.get(&"occhi", []) as Array).is_empty() else d.merged(d["se_opaco"] as Dictionary, true)
 
 
+static func mappa_di(film: Dictionary, n: int) -> String:
+	return (film["riprese"][n - 1] as Dictionary).get("mappa", film["mappa"])
+
+
 ## `n` da 1. in_piedi = la versione per il telefono in verticale: ogni ripresa ha la sua camera, non un ritaglio
 func _init(film: Dictionary, n: int, in_piedi: bool) -> void:
 	dati = scritta(film, n)
 	numero = n
 	nome = dati["nome"]
+	mappa = mappa_di(film, n)
 	inizio = float(dati["da"])
 	durata = float(dati["a"]) - inizio
 	ambiente = (film["ambiente"] as Dictionary).merged(dati.get("ambiente", {}) as Dictionary, true)
 	_caso.seed = 1942 + n
 	for d: Dictionary in dati.get("aerei", []):
 		_aereo(d, film)
+	for d: Dictionary in dati.get("aerei", []):             # dopo, così si può puntare anche chi è scritto più sotto
+		if d.has("punta"):
+			attori[int(d["id"])].punta = attori[int(d["punta"])]
 	for d: Dictionary in dati.get("navi", []):
 		_nave(d)
+	for d: Dictionary in dati.get("ordigni", []):
+		_ordigno(d)
 	for e: Dictionary in dati.get("eventi", []):
 		if e.has("dove"):                                # [id, s]: nel punto della strada in cui quell'aereo sarà a quel secondo
 			e = e.merged({"pos": _elenco(attori[int(e["dove"][0])].pos(float(e["dove"][1])))})
+		if e.has("nave"):                                # [id, [x, y, z]]: in quel punto della nave, dov'è a quel secondo
+			e = e.merged({"pos": _elenco(scafi[int(e["nave"][0])].posa(float(e["t"])) * VoloFilm.punto(e["nave"][1]))})
 		eventi.append(e)
 		if e.get("sparisce", false):
 			attori[int(e["chi"])].via = float(e["t"])
@@ -154,7 +190,7 @@ func _aereo(d: Dictionary, film: Dictionary) -> void:
 	a.id = int(d["id"])
 	var chi: String = d["tipo"]
 	a.tipo = StringName(film.get(chi, chi))             # "protagonista" e "avversario" stanno in cima al file: si cambiano in un posto solo
-	a.squadra = Mezzo.GIAPPONE if chi == "avversario" else Mezzo.USA
+	a.squadra = int(d.get("squadra", Mezzo.GIAPPONE if chi == "avversario" else Mezzo.USA))
 	a.giri = d.get("giri", 0.85)
 	a.vita = d.get("vita", 1.0)
 	a.guarda = d.get("guarda")
@@ -175,10 +211,24 @@ func _aereo(d: Dictionary, film: Dictionary) -> void:
 			strada["passa"] = _elenco(chi_e.pos(quando) + chi_e.volo.rotta(quando) * VoloFilm.punto(d["passa"]))
 		a.volo = VoloFilm.new(strada, durata)
 	if d.has("punta"):
-		a.punta = attori[int(d["punta"])]
 		a.mira = d.get("mira", a.mira)
 		a.mira_peso = d.get("mira_peso", 1.0)
 	attori[a.id] = a
+
+
+## { "id", "tipo", "chi": l'aereo che lo porta, "t": quando lo lascia }: dal suo attacco, con la sua velocità; dove tocca l'acqua lo dice la caduta
+func _ordigno(d: Dictionary) -> void:
+	var chi: Attore = attori[int(d["chi"])]
+	var o := Caduta.new()
+	o.id = int(d["id"])
+	o.tipo = StringName(d["tipo"])
+	o.squadra = chi.squadra
+	o.da = float(d["t"])
+	o.pos0 = chi.posa(o.da) * SchedaMezzo.di(chi.tipo).punto(&"carichi")
+	o.vel0 = chi.vel(o.da)
+	o.fino = o.da + (o.vel0.y + sqrt(maxf(o.vel0.y * o.vel0.y + 2.0 * Numeri.G * o.pos0.y, 0.0))) / Numeri.G
+	cadute[o.id] = o
+	eventi.append({"t": o.fino, "evento": "SILURO_IN_ACQUA", "chi": o.id, "pos": _elenco(o.pos(o.fino)), "vel": _elenco(o.vel(o.fino))})
 
 
 static func _elenco(v: Vector3) -> Array:

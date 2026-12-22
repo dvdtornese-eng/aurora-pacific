@@ -135,14 +135,14 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m4 · La notte non li salverà (finale) | 14/11/1942 | Attacco a navi + siluri | TBF Avenger | Due uscite nella stessa missione: siluro, atterraggio vero a Henderson, mezzo carico di bombe a motore acceso, e di nuovo in volo. |
 | s1 · La spiaggia di Tassafaronga | 15/10/1942 | Attacco a terra + attacco a navi | SBD Dauntless | Volare basso lungo la spiaggia e farsi sparare addosso: le mitragliere nascoste dicono sotto quali palme stanno i rifornimenti. |
 | s2 · Occhi sulla Slot | 14/11/1942 | Ricognizione | SBD Dauntless | Pedinare una squadra di incrociatori da nube a nube finché arrivano gli attaccanti. |
-| g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Accompagnare fuori zona, alla sua velocità, un bombardiere rimasto con un solo motore. |
+| g1 · La rotta lunga | 7/8/1942 | Scorta | A6M Zero | Restare: volare piano accanto a un bombardiere con un motore solo, e svegliare con le ali il gregario che si è addormentato. |
 | g2 · Fino al tramonto | 14/11/1942 | Difesa della flotta + intercettazione | A6M Zero | Scegliere chi coprire: le navi che vanno ancora, o quella ferma con gli uomini in acqua. |
 
 **5. Nuova Guinea e il Mare di Bismarck** (dicembre 1942 - agosto 1943)
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Vincere solo tuffandosi e risalendo: chi gira stretto con gli Zero perde. |
+| m1 · Fulmini sopra Buna | 27/12/1942 | Combattimento aereo | P-38 Lightning | Uscire con la velocità: con uno Zero alle spalle non si vira, si corre dritti in picchiata, poi si ridà tutto alla quota. |
 | m2 · Il ponte di Wau | 6/2/1943 | Scorta + difesa di una base | P-38 Lightning | Coprire trasporti lenti che si infilano in una valle e si posano in salita. |
 | m3 · Il Mare di Bismarck | 3/3/1943 | Attacco a navi | B-25 Mitchell | Far rimbalzare la bomba sull'acqua contro il fianco della nave, poi saltarne gli alberi. |
 | m4 · Pioggia di paracadute su Wewak (finale) | 17/8/1943 | Attacco a terra | B-25 Mitchell | Attraversare le piste a filo di palme seminando grappoli di bombe appese ai paracadute. |
@@ -159,8 +159,8 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i trenta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
 | m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
-| s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Picchiare su una collina contesa senza sganciare oltre la linea dei fumogeni amici. |
-| s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota per cacciare gli aerei isolati che mitragliano la spiaggia dello sbarco. |
+| s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri. |
+| s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota, da solo, per scendere a cacciare gli Zero che mitragliano la spiaggia, e poi risalire. |
 | g1 · Operazione I | 7/4/1943 | Scorta + combattimento aereo | A6M Zero | Scendere in picchiata accanto ai Val e proteggerli quando escono bassi e lenti. |
 | g2 · Il cielo di Rabaul | 2/11/1943 | Difesa di una base + intercettazione | A6M Zero | Lasciare la preda: attaccare i B-25 bassi prima che arrivino alle navi, mollarli quando le navi sparano a tutto ciò che vola, riprenderli dall'altra parte. |
 
@@ -194,7 +194,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Rompere una formazione enorme: chi perde i ranghi rinuncia, quindi disperdere vale quanto abbattere. |
+| m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Non sparare: quando i nemici si chiudono in cerchio si resta sopra ad aspettare, il tempo di una sigaretta, finché il cerchio si rompe da solo. |
 | m2 · La Musashi nel Sibuyan | 24/10/1944 | Siluri + attacco a navi | TBF Avenger | Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata. |
 | m3 · Capo Engaño | 25/10/1944 | Attacco a navi + bombardamento | F6F Hellcat | Zittire prima un cacciatorpediniere di scorta, per aprire il varco alla picchiata sulla portaerei. |
 | m4 · Samar: tenerli occupati (finale) | 25/10/1944 | Attacco a navi + da portaerei | TBF Avenger | Fingere un attacco col siluro che non hai più, per far virare le navi nemiche. |

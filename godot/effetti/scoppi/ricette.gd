@@ -17,6 +17,7 @@ extends RefCounted
 ##   salva: quanti scoppi insieme, in fila a un centinaio di metri (quattro cannoni = quattro nuvolette)
 ##   sparpaglia: chi rinasce cambia posto entro questi metri · lontano: sfuma quando chi guarda è a meno di questi metri
 ##   senza_aria: 0..1 di foschia in meno, per ciò che deve guidare da molto lontano
+##   pelle: prende il colore di chi è colpito, `tinta` è il metallo sotto (solo colpetti)
 ##   tinta, tinta2 (a caso fra le due) · opacita · fino_a: oltre questa distanza lo strato non si fa · alzata: metri sopra il punto
 
 ## foglio: raggio della cella (m), punto che sta sul centro, esponente con cui sono presi i fotogrammi, durata vera
@@ -32,6 +33,14 @@ const FOGLI: Dictionary[StringName, Dictionary] = {
 const PUNTO: int = 0
 const SCINTILLA: int = 1
 const LAMPO: Array = [2, 3, 4]
+const SCHEGGE: Array = [15]              # pezzetti di lamiera. L'altro disegno, il 14, è tutto di pezzi scuri: da vicino sembravano puntini neri
+
+## la vernice di chi è colpito, misurata sulle texture (il colore più frequente). Chi non c'è prende quella della sua parte
+const PELLE: Dictionary[StringName, Color] = {
+	&"a6m": Color("#a29f88"), &"b25": Color("#53503b"), &"p38": Color("#54513b"), &"p40": Color("#4c5038"), &"f4u": Color("#2e3c49"), &"f6f": Color("#22364c"),
+}
+const PELLE_PARTE: Array[Color] = [Color("#354a3c"), Color("#5a717e")]        ## Giappone, Stati Uniti
+const PELLE_NAVE: Color = Color("#6b747a")
 const BAGLIORE: int = 8
 
 const TUTTE: Dictionary[StringName, Dictionary] = {
@@ -212,6 +221,14 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 			"compare": 0.02, "sparisce": 0.55, "tinta": Color("#1d1a17"), "tinta2": Color("#302a26"), "opacita": 0.97, "senza_aria": 0.50, "sotto": 1.5, "cala": 20.0, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.03, 0.03], "ripete": true},
 		{"disegno": "a", "forma": "asse", "n": 6, "fisso": true, "ritardo": [0.0, 2.4], "a_passo": true, "vita": [2.4, 2.4], "r0": [16.0, 27.0], "r1": [16.0, 27.0], "posto": 18.0, "schiaccia": 0.0, "asse_piega": 0.1, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#3a2e28"), "contatto": 1.0, "ripete": true},
 	]},
+	# il fumogeno dei mortai: segna un punto a chi sta in volo. Bianco pieno, alto un centinaio di metri, piegato dal vento; nasce in
+	# pochi secondi, perché chi guarda deve poter dire quale è nato per ultimo. Niente fiamma sotto
+	&"fumogeno": {"righe": 32, "fogli": [&"fiamma", &"fumo"], "strati": [
+		{"disegno": "b", "n": 22, "fisso": true, "in_scala": true, "ritardo": [0.0, 22.0], "a_passo": true, "vita": [22.0, 22.0], "r0": [7.0, 9.0], "r1": [30.0, 38.0], "cresce": 0.60, "posto": 3.0, "schiaccia": 0.0, "alzata": 4.0, "vel": [7.0, 8.5], "cono": 5.0, "attrito": 0.10, "spinta": 0.28, "vento": 0.8,
+			"compare": 0.02, "sparisce": 0.50, "tinta": Color("#e9e7e1"), "tinta2": Color("#f6f4ef"), "opacita": 0.93, "senza_aria": 0.30, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.05, 0.05], "ripete": true},
+		{"disegno": "b", "n": 10, "fisso": true, "in_scala": true, "ritardo": [0.0, 9.0], "a_passo": true, "vita": [9.0, 9.0], "r0": [6.0, 9.0], "r1": [17.0, 23.0], "cresce": 0.50, "posto": 9.0, "schiaccia": 0.2, "alzata": 4.0, "vel": [1.5, 3.0], "cono": 70.0, "attrito": 0.45, "spinta": 0.10, "vento": 0.7,
+			"compare": 0.06, "sparisce": 0.55, "tinta": Color("#dddad3"), "tinta2": Color("#efede7"), "opacita": 0.85, "senza_aria": 0.30, "contatto": 3.0, "angolo": [-3.1, 3.1], "giro": [-0.08, 0.08], "ripete": true},
+	]},
 	# il cielo sopra un porto attaccato: scoppi neri che si aprono e restano appesi in un velo di fumo, traccianti che salgono da ogni
 	# parte. È scena: chi ferisce è la contraerea della simulazione, e per questo vicino a chi guarda non scoppia niente
 	&"sbarramento": {"righe": 172, "fogli": [&"flak", &"fumo"], "strati": [
@@ -228,17 +245,20 @@ const LUNGHE: Dictionary[StringName, Dictionary] = {
 
 ## colpi e schizzi piccoli: tanti insieme, tutti in un disegno solo (scoppi.gd, `colpetto`)
 const COLPETTI: Dictionary[StringName, Dictionary] = {
-	# un proiettile sulla lamiera: lampo secco, schegge accese nel verso del colpo, un filo di fumo che resta subito indietro
+	# un proiettile sulla lamiera: lampo secco, schegge accese nel verso del colpo, pezzetti di lamiera che cadono e una pezza di fumo che
+	# resta indietro. Da lontano cresce (`cresce` in Scoppi.colpetto): a grandezza vera, a 300 metri, su un telefono è mezzo pixel
 	&"lamiera": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 1, "vita": [0.28, 0.45], "r0": [0.30, 0.45], "r1": [0.9, 1.3], "vel": [1.0, 3.0], "eredita": 0.93, "attrito": 1.4, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#a19c95"), "opacita": 0.42, "angolo": [-3.1, 3.1]},
-		{"disegno": LAMPO, "n": 1, "vita": [0.045, 0.06], "r0": [0.55, 0.8], "r1": [0.8, 1.1], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
-		{"disegno": SCINTILLA, "forma": "scintilla", "n": 5, "vita": [0.18, 0.46], "r0": [0.024, 0.040], "r1": [0.01, 0.015], "vel": [12.0, 34.0], "cono": 55.0, "eredita": 0.94, "attrito": 1.6, "spinta": -9.8, "posa": 0.018, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.72, 0.36), "fino_a": 500.0},
+		{"disegno": "b", "primo": 0.25, "n": 1, "vita": [0.55, 0.85], "r0": [0.45, 0.65], "r1": [1.7, 2.4], "vel": [1.0, 4.0], "eredita": 0.72, "attrito": 1.8, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#a9a49d"), "opacita": 0.55, "lontano": 16.0, "angolo": [-3.1, 3.1]},
+		{"disegno": SCHEGGE, "n": 1, "vita": [0.7, 1.1], "r0": [0.40, 0.55], "r1": [0.8, 1.1], "vel": [4.0, 10.0], "cono": 70.0, "eredita": 0.86, "attrito": 0.9, "spinta": -9.8, "cresce": 0.8, "compare": 0.01, "sparisce": 0.7, "pelle": true, "lontano": 6.0, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-7.0, 7.0], "fino_a": 450.0},
+		{"disegno": LAMPO, "n": 1, "vita": [0.09, 0.12], "r0": [1.0, 1.3], "r1": [1.4, 1.8], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.84, 0.55), "angolo": [-3.1, 3.1]},
+		{"disegno": SCINTILLA, "forma": "scintilla", "n": 7, "fisso": true, "vita": [0.22, 0.60], "r0": [0.030, 0.050], "r1": [0.01, 0.018], "vel": [12.0, 38.0], "cono": 65.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.020, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.72, 0.36), "fino_a": 900.0},
 	]},
 	# un 20 mm che scoppia sulla lamiera
 	&"granata": {"strati": [
-		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.30, 0.50], "r0": [0.6, 0.9], "r1": [1.5, 2.1], "posto": 0.35, "vel": [1.0, 4.0], "eredita": 0.92, "attrito": 1.4, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#7a746d"), "opacita": 0.45, "angolo": [-3.1, 3.1]},
-		{"disegno": LAMPO, "n": 1, "vita": [0.06, 0.08], "r0": [1.4, 1.8], "r1": [2.0, 2.5], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "angolo": [-3.1, 3.1]},
-		{"disegno": SCINTILLA, "forma": "scintilla", "n": 9, "vita": [0.25, 0.65], "r0": [0.03, 0.05], "r1": [0.01, 0.02], "vel": [16.0, 48.0], "cono": 90.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.020, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.66, 0.3), "fino_a": 700.0},
+		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.7, 1.2], "r0": [0.8, 1.2], "r1": [2.4, 3.6], "posto": 0.35, "vel": [1.0, 5.0], "eredita": 0.74, "attrito": 1.6, "compare": 0.05, "sparisce": 0.1, "tinta": Color("#6f6962"), "opacita": 0.6, "lontano": 16.0, "angolo": [-3.1, 3.1]},
+		{"disegno": SCHEGGE, "n": 2, "vita": [0.8, 1.4], "r0": [0.50, 0.70], "r1": [1.0, 1.3], "vel": [6.0, 16.0], "cono": 90.0, "eredita": 0.84, "attrito": 0.9, "spinta": -9.8, "cresce": 0.8, "compare": 0.01, "sparisce": 0.7, "pelle": true, "lontano": 6.0, "tinta": Color("#9aa0a2"), "angolo": [-3.1, 3.1], "giro": [-8.0, 8.0], "fino_a": 600.0},
+		{"disegno": LAMPO, "n": 1, "vita": [0.10, 0.14], "r0": [1.6, 2.1], "r1": [2.3, 3.0], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.84, 0.55), "angolo": [-3.1, 3.1]},
+		{"disegno": SCINTILLA, "forma": "scintilla", "n": 11, "vita": [0.25, 0.75], "r0": [0.035, 0.06], "r1": [0.01, 0.02], "vel": [16.0, 52.0], "cono": 90.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.022, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.66, 0.3), "fino_a": 1200.0},
 	]},
 	# un proiettile in mare: una colonnina sottile, più alta che larga
 	&"mare": {"strati": [

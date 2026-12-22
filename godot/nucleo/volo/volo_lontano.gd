@@ -19,6 +19,7 @@ const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloAr
 const SCHEDE: Dictionary = {
 	&"a6m": [0.62, 1.45, 1.6, 90.0, 112.0, 45.0, 140.0, 3.0, 0.70, 105.0, 3.141592653589793, 0.3],
 	&"a5m": [0.68, 1.45, 1.8, 82.0, 106.0, 38.0, 135.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
+	&"ki43": [0.63, 1.45, 1.8, 92.0, 116.0, 44.0, 145.0, 3.1, 0.70, 110.0, 3.141592653589793, 0.3],
 	&"f4u": [0.47, 1.40, 2.1, 105.0, 138.0, 50.0, 175.0, 3.2, 0.85, 160.0, 3.141592653589793, 0.3],
 	&"f6f": [0.52, 1.40, 1.8, 100.0, 128.0, 48.0, 168.0, 3.1, 0.85, 155.0, 3.141592653589793, 0.3],
 	&"f4f": [0.50, 1.40, 1.5, 86.0, 108.0, 46.0, 162.0, 2.6, 0.85, 145.0, 3.141592653589793, 0.3],
@@ -319,3 +320,14 @@ func _scrivi(a: Aereo, f_prima: Vector3, phi_prima: float, dt: float, manetta: f
 	a.giri = manetta
 	var giro: Vector3 = f_prima.cross(f) / dt
 	a.omega = Vector3(giro.dot(destra), giro.dot(sopra), -_avvolgi(phi - phi_prima) / dt)
+
+
+func sposta(a: Aereo, di: Vector3) -> void:
+	if a.pos != _scritta_pos:                # non ha ancora volato con questo modello: rileggerà lui la posizione
+		a.pos += di
+		return
+	x += di.x
+	y += di.y
+	z += di.z
+	a.pos = Vector3(x, y, z)
+	_scritta_pos = a.pos

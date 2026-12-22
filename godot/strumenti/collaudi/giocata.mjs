@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// Il gioco si gioca bene? Una mano finta con due pollici fa le prime missioni, senza schermo e coi comandi della webapp, e le soglie dicono di no
+// quando tornano i difetti che Davide ha trovato alla prima prova (22/12): colpi che non vanno a segno, nemico sorpassato subito, troppi pulsanti.
+// La partita è di prove/giocate (gioca.gd; che cosa misura: misure.gd). Qui si lanciano tutte insieme: mezzo minuto.
+//   node godot/strumenti/collaudi/giocata.mjs [--progetto gioco] [--missioni op1-m1,op1-m4] [--fps 30,15] [--pretendi segno:20,…] [--fino 180]
+// Esce con 0 se le soglie sono rispettate, 1 se una salta, 2 se non ha potuto giocare.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
+
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:4', fino: '180' };
+for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
+
+try {
+  const g = godot(), { via } = progetto(op.progetto);
+  if (!fs.existsSync(path.join(via, 'prove/giocate/misure.gd'))) throw new Error('questo progetto non ha le misure della partita (prove/giocate/misure.gd)');
+  importa(g, via);
+  const partite = op.missioni.split(',').flatMap((missione) => op.fps.split(',').map((fps) => ({ missione, fps })));
+  const esiti = await inParallelo(partite, os.availableParallelism(), async ({ missione, fps }) => {
+    const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'giocata-'));   // salvataggi propri: le partite non si leggono la carriera a vicenda
+    const r = await lancia([g, '--headless', '--path', via, '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy', '--fixed-fps', fps,
+      'res://prove/giocate/gioca.tscn', '--', '--profilo=web', `--missione=${missione}`, '--seme=1', '--bravura=0.5', '--tocco=1.5', `--fino=${op.fino}`, `--pretendi=${op.pretendi}`],
+    { env: { ...process.env, XDG_DATA_HOME: casa }, limite: 400000 });
+    fs.rmSync(casa, { recursive: true, force: true });
+    const righe = r.testo.split('\n'), dice = (che) => righe.filter((x) => new RegExp(`^\\s*[\\d.]+\\s+${che}\\s`).test(x)).map((x) => x.trim().replace(/^[\d.]+\s+/, ''));
+    // senza schermo Godot usa un disegnatore finto, che si lamenta di materiali già tolti: con OpenGL vero la stessa missione non lo fa (22/12, op1-m4)
+    const veri = r.testo.replace(/^ERROR: .*\r?\n\s+at: .*servers\/rendering\/dummy\/.*$/gm, '');
+    const difetti = [...dice('SOGLIA'), ...errori(veri).filter((e) => !/still in use at exit/.test(e)).slice(0, 5)];   // chiudere a metà volo non è un difetto della partita
+    // senza le misure alla fine la partita non è arrivata in fondo: uno zero così non vale
+    const stato = !dice('TIRO').length ? 2 : r.stato !== 0 || difetti.length ? 1 : 0;
+    console.log(`${['ok    ', 'ERRORE', 'NON VERIFICATO'][stato]} ${missione} a ${fps} fps`);
+    for (const x of [...['FINE', 'TIRO', 'CODA', 'TASTI', 'VUOTI'].flatMap(dice), ...difetti, ...(stato === 2 ? righe.slice(-15) : [])]) console.log(`       ${x}`);
+    return stato;
+  });
+  process.exitCode = esiti.includes(1) ? 1 : Math.max(...esiti);
+} catch (e) {
+  console.error(e.message);
+  process.exitCode = 2;
+}
