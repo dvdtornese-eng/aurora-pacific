@@ -62,5 +62,6 @@
   {"nome": "cielo-opposto", "da": [-20000, 1500, 18000], "guarda": [-20956, 1600, 18292], "fov": 62, "ora": 6.75, "livello": 0, "foschia": 0.1, "nota": "dalla parte opposta al sole alto 15 gradi: azzurro lattiginoso, niente fascia rosa"},
   {"nome": "cielo-lato", "da": [-20000, 1500, 18000], "guarda": [-20292, 1600, 17044], "fov": 62, "ora": 6.75, "livello": 0, "foschia": 0.1, "nota": "di fianco al sole alto 15 gradi"},
   {"nome": "cielo-alba-opposto", "mappa": "midway", "da": [-20000, 1500, 18000], "guarda": [-20951, 1600, 17691], "fov": 62, "ora": 5.34, "azimut": 107.81, "livello": 0, "foschia": 0.1, "nota": "sole appena sorto: ombra della Terra grigio-azzurra sotto, cintura di Venere rosa sopra"},
-  {"nome": "oahu-ananas", "mappa": "oahu", "da": [1200, 620, -2600], "guarda": [2300, 290, -4300], "fov": 62, "ora": 7.51, "azimut": 133.6, "livello": 0.05, "foschia": 0.1, "nota": "i campi di ananas a nord di Wheeler: le file si devono leggere"}
+  {"nome": "oahu-ananas", "mappa": "oahu", "da": [1200, 620, -2600], "guarda": [2300, 290, -4300], "fov": 62, "ora": 7.51, "azimut": 133.6, "livello": 0.05, "foschia": 0.1, "nota": "i campi di ananas a nord di Wheeler: le file si devono leggere"},
+  {"nome": "rovescio", "da": [-14260, 420, 10700], "guarda": [-14060, 400, 10480], "fov": 60, "ora": 11.0, "livello": 0.4, "qui": 1.0, "corre": 120, "oggetti": [{"modello": "f4u", "pos": [-14252, 416.5, 10691.2], "rot": [4, -42, 0]}], "nota": "dentro un rovescio, inseguendo a 120 m/s · al largo di Midway"}
 ]
