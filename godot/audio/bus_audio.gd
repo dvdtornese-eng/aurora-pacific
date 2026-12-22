@@ -46,7 +46,7 @@ static func _prepara_radio() -> void:
 	if effetto(&"Voci", "radio_alti") != null:
 		return
 	var alto: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
-	alto.cutoff_hz = 420.0
+	alto.cutoff_hz = 420.0   # la banda vera la mette banda(), secondo chi parla
 	alto.db = AudioEffectFilter.FILTER_12DB
 	var sporco: AudioEffectDistortion = AudioEffectDistortion.new()
 	sporco.mode = AudioEffectDistortion.MODE_OVERDRIVE
@@ -94,6 +94,13 @@ static func accendi(bus: StringName, nome: String, si: bool) -> void:
 static func radio(si: bool) -> void:
 	for nome: String in ["radio_alti", "radio_sporco", "radio_bassi"]:
 		accendi(&"Voci", nome, si)
+
+
+## la banda del canale radio, secondo chi parla
+static func banda(alti_hz: float, bassi_hz: float, sporco: float) -> void:
+	(effetto(&"Voci", "radio_alti") as AudioEffectHighPassFilter).cutoff_hz = alti_hz
+	(effetto(&"Voci", "radio_bassi") as AudioEffectLowPassFilter).cutoff_hz = bassi_hz
+	(effetto(&"Voci", "radio_sporco") as AudioEffectDistortion).drive = sporco
 
 
 static func tettuccio(dentro: bool) -> void:

@@ -1,0 +1,251 @@
+class_name SchermataPalco
+extends Node
+## Ciò che briefing e debriefing hanno in comune: il pilota in primo piano (PalcoBriefing), lo strato dei testi sopra,
+## la recita frase per frase con il tasto SALTA, il cartoncino che scorre. La voce la suona il palco (il personaggio):
+## il direttore audio non va chiamato, o le voci sarebbero due.
+## Disposizione: in piedi il volto è al centro e il cartoncino sta sotto il mento; di lato il volto è a destra e i testi
+## stanno in una colonna a sinistra.
+
+signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (avvio/principale.gd)
+
+const PALCO: String = "res://personaggi/palco/palco.tscn"
+const PILOTI: Dictionary[String, StringName] = {"usa": &"pilota-usa", "giappone": &"pilota-giap"}
+const MENTO: float = 0.565   ## in piedi: da questa altezza in giù si può scrivere senza coprire il volto
+
+
+## i trattini che dicono a che frase si è
+class Tacche:
+	extends Control
+	var quante: int = 0
+	var fatte: int = 0
+
+	func _draw() -> void:
+		if quante <= 0:
+			return
+		var spazio: float = size.y
+		var larga: float = (size.x - spazio * (quante - 1)) / quante
+		for i: int in quante:
+			draw_rect(Rect2(i * (larga + spazio), 0.0, larga, size.y), TemaUI.AMBRA if i < fatte else Color(TemaUI.CARTA, 0.25))
+
+
+var missione: Dictionary = {}
+var palco: PalcoBriefing
+var frasi: PackedStringArray = []
+var frase_ora: int = 0
+var parlando: bool = false
+var tasto_salta: Button = KitMenu.pulsante("targa")
+
+var _ui: Control = Control.new()
+var _posto: Control = Control.new()   # lo spazio che il cartoncino può prendere: lui è alto quanto il suo contenuto
+var _alto: float = 0.0                # l'altezza raggiunta: mentre il capo parla il cartoncino cresce e non si restringe
+var _carta: PanelContainer = PanelContainer.new()
+var _dentro: VBoxContainer = VBoxContainer.new()   # testa del cartoncino + ciò che scorre
+var _testa: HBoxContainer = HBoxContainer.new()
+var _tacche: Tacche = Tacche.new()
+var _scorri: ScrollContainer = null
+var _p: float = 1.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Traduzioni.prepara()
+	KitMenu.azioni_controller()
+	BusAudio.prepara()
+	palco = (load(PALCO) as PackedScene).instantiate() as PalcoBriefing
+	add_child(palco)
+	palco.frase.connect(_frase)
+	palco.finito.connect(_finito)
+	var strato: CanvasLayer = CanvasLayer.new()
+	strato.name = "Strato"
+	add_child(strato)
+	_ui.name = "Interfaccia"
+	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.theme = TemaUI.tema()
+	_ui.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	strato.add_child(_ui)
+	_carta.name = "Carta"
+	_carta.mouse_filter = Control.MOUSE_FILTER_PASS
+	_testa.alignment = BoxContainer.ALIGNMENT_END
+	_tacche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tacche.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_tacche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_posto.name = "Posto"
+	_posto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_posto.add_child(_carta)
+	_posto.resized.connect(_misura_carta)
+	_carta.add_child(_dentro)
+	_dentro.add_child(_testa)
+	tasto_salta.name = "Salta"
+	tasto_salta.pressed.connect(salta)
+	_costruisci()
+	get_viewport().size_changed.connect(impagina)
+	impagina()
+
+
+## ogni schermata aggiunge qui i suoi pezzi
+func _costruisci() -> void:
+	pass
+
+
+func imposta_missione(dati: Dictionary) -> void:
+	missione = dati
+
+
+func id_missione() -> String:
+	return str(missione.get("id", ""))
+
+
+## fa dire la prima battuta che ha la voce; senza voce il pilota sta zitto in scena e il testo si legge
+func recita(battute: Array[StringName], chiave: String) -> void:
+	var quale: StringName = &""
+	for b: StringName in battute:
+		if TestiMissione.recitata(b):
+			quale = b
+			break
+	frasi = TestiMissione.frasi(quale if quale != &"" else battute[0], chiave)
+	frase_ora = 0
+	parlando = quale != &"" and not frasi.is_empty()
+	palco.imposta_profilo(Impostazioni.profilo_grafico())
+	if parlando:
+		palco.presenta(quale, Traduzioni.lingua)
+	else:
+		var chi: Variant = missione.get("giocatore", {})
+		palco.metti(PILOTI.get(str((chi as Dictionary).get("parte", "usa")), &"pilota-usa"))
+
+
+func salta() -> void:
+	palco.salta()
+
+
+func _frase(chiave: StringName) -> void:
+	var s: String = String(chiave)
+	frase_ora = clampi(s.get_slice("_", s.get_slice_count("_") - 1).to_int() - 1, 0, maxi(0, frasi.size() - 1))
+	_tacche.fatte = frase_ora + 1
+	_tacche.queue_redraw()
+	_alto = _carta.size.y
+	_aggiorna_testi()
+
+
+func _finito() -> void:
+	if not parlando:
+		return
+	parlando = false
+	var aveva: bool = tasto_salta.has_focus()
+	_alto = _carta.size.y
+	_aggiorna_testi()
+	if aveva:
+		KitMenu.fuoco(_principale())
+
+
+## rifà ciò che cambia con la recita
+func _aggiorna_testi() -> void:
+	pass
+
+
+## il tasto che prende il fuoco
+func _principale() -> Button:
+	return null
+
+
+func impagina() -> void:
+	pass
+
+
+func indietro() -> void:
+	chiede.emit(&"menu", {})
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		indietro()
+
+
+# ---------------------------------------------------------------- pezzi
+
+## un testo che va a capo, prima di sapere quanto è largo, chiede un'altezza enorme: con gli scarti (e non con `size`)
+## il rettangolo voluto torna da solo appena le misure si assestano
+static func _posa(c: Control, r: Rect2) -> void:
+	c.offset_left = r.position.x
+	c.offset_top = r.position.y
+	c.offset_right = r.end.x
+	c.offset_bottom = r.end.y
+
+## lo schermo è in piedi?
+func _in_piedi(area: Rect2) -> bool:
+	return area.size.x < area.size.y
+
+
+## tablet e computer hanno scritte un poco più grandi
+func _grande(area: Rect2) -> float:
+	return 1.2 if minf(area.size.x, area.size.y) / _p >= 640.0 else 1.0
+
+
+func _vesti_carta() -> void:
+	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.86), Color(TemaUI.OTTONE, 0.6), _p, 0.0, 12.0 * _p)
+	s.border_width_top = int(3.0 * _p)
+	s.content_margin_left = 14.0 * _p
+	s.content_margin_right = 8.0 * _p
+	s.content_margin_top = 8.0 * _p
+	s.content_margin_bottom = 6.0 * _p
+	_carta.add_theme_stylebox_override("panel", s)
+	_dentro.add_theme_constant_override("separation", int(4.0 * _p))
+	_testa.add_theme_constant_override("separation", int(10.0 * _p))
+	_tacche.custom_minimum_size = Vector2(0.0, 4.0 * _p)
+
+
+## il contenuto del cartoncino, rifatto da capo
+func _colonna_nuova() -> VBoxContainer:
+	if _scorri != null:
+		_dentro.remove_child(_scorri)
+		_scorri.queue_free()
+	_scorri = RigheMenu.scorrevole(_p)
+	_scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dentro.add_child(_scorri)
+	var colonna: VBoxContainer = RigheMenu.colonna(_scorri)
+	# una barra sottile dice che sotto c'è dell'altro
+	var barra: VScrollBar = _scorri.get_v_scroll_bar()
+	var presa: StyleBoxFlat = KitMenu.stile(Color(TemaUI.OTTONE, 0.85), Color.TRANSPARENT, 0.0)
+	var binario: StyleBoxEmpty = StyleBoxEmpty.new()   # è lui a dare la larghezza alla barra
+	binario.content_margin_left = 1.5 * _p
+	binario.content_margin_right = 1.5 * _p
+	barra.add_theme_stylebox_override("scroll", binario)
+	for stato: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		barra.add_theme_stylebox_override(stato, presa)
+	(_scorri.get_child(0) as Control).minimum_size_changed.connect(_misura_carta)
+	_misura_carta.call_deferred()
+	return colonna
+
+
+func _misura_carta() -> void:
+	if _scorri == null or _posto.size.y <= 0.0:
+		return
+	var s: StyleBox = _carta.get_theme_stylebox("panel")
+	var vuole: float = maxf((_scorri.get_child(0) as Control).get_combined_minimum_size().y, 72.0 * _p) \
+		+ s.get_margin(SIDE_TOP) + s.get_margin(SIDE_BOTTOM)
+	if _testa.visible:
+		vuole += _testa.get_combined_minimum_size().y + _dentro.get_theme_constant("separation")
+	_posa(_carta, Rect2(0.0, 0.0, _posto.size.x, minf(_posto.size.y, maxf(_alto, vuole))))
+
+
+## la frase che si sta dicendo, grande; compare sfumando
+func _sottotitolo(corpo: float) -> Label:
+	var l: Label = RigheMenu.testo(frasi[frase_ora] if frase_ora < frasi.size() else "", _p, corpo, TemaUI.CREMA)
+	l.name = "Frase"
+	l.modulate.a = 0.0
+	l.ready.connect(func() -> void: l.create_tween().tween_property(l, "modulate:a", 1.0, 0.18))
+	return l
+
+
+## il corpo più grande, fino a `corpo`, con cui il titolo sta in una riga; sotto i due terzi va a capo
+func _titolo_adatto(l: Label, testo: String, corpo: float, largo: float) -> void:
+	KitMenu.adatta(l, testo, TemaUI.titoli(), corpo, largo - 6.0 * _p, _p, corpo * 0.66)
+
+
+func _vesti_tasto(b: Button, scritta: String, corpo: float, misura: Vector2) -> void:
+	KitMenu.vesti(b, _p)
+	b.clip_text = true
+	b.custom_minimum_size = misura
+	b.size = misura
+	KitMenu.adatta(b, scritta, TemaUI.titoli(), corpo, misura.x - 20.0 * _p, _p)

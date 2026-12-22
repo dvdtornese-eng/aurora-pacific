@@ -217,6 +217,16 @@ def materiale_emette(nome, img=None, attributo=None):
     return m
 
 
+def immagine_colore(mat):
+    """l'immagine del colore di un originale: alcuni Meshy portano per prima quella, nera, della luce propria"""
+    for n in mat.node_tree.nodes:
+        if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].links:
+            q = n.inputs['Base Color'].links[0].from_node
+            if q.type == 'TEX_IMAGE':
+                return q.image
+    return next(n.image for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image.colorspace_settings.name == 'sRGB')
+
+
 def cuoci(basso, tipo, lato, alti=None, sporge=0.15, raggio=0.6, campioni=1, margine=8, alto_px=None, spazio='TANGENT'):
     """una mappa di «basso» (da «alti», se ci sono) come matrice in virgola mobile, riga 0 in alto"""
     s = bpy.context.scene

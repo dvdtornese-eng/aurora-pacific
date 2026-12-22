@@ -1,0 +1,145 @@
+{
+ "id": "hangar_idrovolanti",
+ "categoria": "edificio",
+ "nome": "Hangar degli idrovolanti di Sand Island",
+ "versione": 1,
+ "dal": "1941-08-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Bersaglio di op3-m1 a Midway; va bene per ogni base della Marina americana costruita nel 1940-41 (Kaneohe, Ford Island). Rovina: bruciato il 4 giugno 1942.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "misure": {
+  "larghezza": 97.5,
+  "lunghezza": 73.2,
+  "altezza": 15.5
+ },
+ "triangoli": {
+  "vicino": 11600,
+  "lontano": 780,
+  "rovina_base": 6000,
+  "rovina": 11900
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 512
+ },
+ "lontano_da": 1100,
+ "sporge": 0.25,
+ "raggio": 0.9,
+ "ombra_m": 6,
+ "livrea": {
+  "chiaro": 0.8,
+  "dettaglio": 0.9,
+  "zone": [
+   {
+    "colore": "#8D9389",
+    "luce": [
+     0.12,
+     2
+    ]
+   },
+   {
+    "colore": "#666B66",
+    "su": [
+     0.6,
+     1.1
+    ],
+    "z": [
+     5,
+     20
+    ],
+    "forza": 0.85,
+    "ruvido": 0.88
+   },
+   {
+    "colore": "#A09A8C",
+    "su": [
+     0.6,
+     1.1
+    ],
+    "z": [
+     -1,
+     1.2
+    ],
+    "ruvido": 0.92
+   }
+  ],
+  "fogli": {
+   "largo": 1.6,
+   "alto": 4.8,
+   "scarto": 0.14
+  },
+  "colature": "#57432F",
+  "sabbia": "#C9BD9F"
+ },
+ "rovina": {
+  "seme": 1942,
+  "colpi": [
+   [
+    -10,
+    6,
+    30
+   ],
+   [
+    24,
+    -18,
+    20
+   ],
+   [
+    -34,
+    -22,
+    12
+   ]
+  ],
+  "tetto_da": 9.8,
+  "spessore": 0.5,
+  "celle": [
+   5.5,
+   5.5,
+   4.5
+  ],
+  "soglia": 0.12,
+  "muri": 0.75,
+  "travi": {
+   "asse": 1,
+   "passo": 6.1,
+   "mezza": 0.4,
+   "passo_corto": 4.6,
+   "mezza_corta": 0.18,
+   "alta": 0.7,
+   "tratto": 8
+  },
+  "rompe_trave": 0.95,
+  "rompe_arcareccio": 0.7,
+  "cede": 3.2,
+  "macerie": 0.75
+ },
+ "punti": {},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Industrial Aircraft Hangar», fatto con Meshy sull'account di Davide l'8/7/2026; originale di 1,34 milioni di triangoli, 47,6 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): misure vere, riduzione, copia da lontano. La rovina è lo stesso modello tagliato e piegato: le macerie sono pezzi del suo tetto."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale di Meshy; tinte, lamiere, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Il vero hangar aveva dieci ante scorrevoli vetrate su due lati opposti e due lucernari lunghi quanto il tetto: qui le porte stanno su un lato solo e i lucernari sono piccoli."
+ ],
+ "fonti": {
+  "misure": "tipo B-M di Albert Kahn, 97,5 x 73,2 m, luce interna 11,6 m (HABS HI-1014, https://tile.loc.gov/storage-services/master/pnp/habshaer/hi/hi1000/hi1014/data/hi1014data.pdf); altezza 15,5 m dal gemello di Kaneohe (HABS HI-486, https://tile.loc.gov/storage-services/master/pnp/habshaer/hi/hi0400/hi0486/data/hi0486data.pdf). Le misure esatte di quello di Midway [DA VERIFICARE su 80-G-451086]",
+  "danni": "incendio totale il 4 giugno 1942, metà dell'acciaio in piedi: foto 80-G-17081 e rapporto della Naval Air Station del 18/6/1942 (vedi docs/godot/modelli/riferimenti-midway.md)",
+  "colore": "[DA VERIFICARE]"
+ }
+}

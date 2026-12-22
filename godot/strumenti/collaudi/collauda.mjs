@@ -41,7 +41,9 @@ async function controprove() {
 function controlli(p) {
   const dove = prepara(p);
   const a = nodo('controlli/controlla-progetto.mjs', '--progetto', dove, '--json', path.join(RESOCONTO, 'esito-controlli.json'));
-  return peggio(a, nodo('registro/controlla-registro.mjs'));
+  // le app per telefono non si portano dietro le texture da computer
+  const c = fs.existsSync(path.join(p.via, 'export_presets.cfg')) ? nodo('piattaforme/peso-telefono.mjs', '--progetto', p.via) : 0;
+  return peggio(a, c, nodo('registro/controlla-registro.mjs'));
 }
 
 /** Peso dell'app esportata: tutta la cartella dell'eseguibile, o tutto il pacchetto .app sul Mac. */
@@ -79,7 +81,8 @@ async function foto(p) {
     // le macchine di GitHub non hanno altoparlanti: il suono si mescola lo stesso, ma non esce
     const suono = process.platform === 'linux' || process.env.CI ? ['--audio-driver', 'Dummy'] : [];
     const { comandi, env } = schermo([...base, ...grafica, ...tempo, ...suono, '--windowed', '--resolution', x.finestra.join('x'), '--position', '0,0',
-      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, `--profilo=${x.profilo}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : [])]);
+      '--', `--collaudo-formato=${f}`, `--collaudo-uscita=${uscita}`, `--profilo=${x.profilo}`, ...(op.misura ? [`--collaudo-secondi=${op.misura === true ? 20 : op.misura}`] : []), ...(lunga ? [`--collaudo-lunga=${lunga}`] : []),
+      ...(op.minuto ? [`--collaudo-minuto=${op.minuto}`] : []), ...(op.scala ? [`--collaudo-scala=${op.scala}`] : [])]);
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
     const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
