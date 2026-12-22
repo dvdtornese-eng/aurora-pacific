@@ -9,6 +9,7 @@ class PaginaFinta:
 	var lasciati: Array[String] = []
 	var scesi: Array[String] = []          ## già sul dispositivo, scesi mentre si guardava il menu
 	var difettoso: String = ""
+	var anticipati: String = ""             ## ciò che è stato chiesto di far scendere in anticipo, l'ultima volta
 	var _a_che_punto: Dictionary[String, float] = {}
 	var _via: String = ""
 
@@ -22,6 +23,9 @@ class PaginaFinta:
 		for n: String in _a_che_punto:
 			t[n] = {"scaricare": 1000, "disco": 2000}
 		return JSON.stringify(t)
+
+	func anticipaPacchetti(nomi: String) -> void:
+		anticipati = nomi
 
 	func chiediPacchetto(nome: String) -> void:
 		chiesti.append(nome)
@@ -156,6 +160,25 @@ func prova_il_clic_del_menu_non_zittisce_la_battaglia() -> void:
 	Pacchetti.usa(null)
 	TabellaSuoni._unica = di_prima
 	DirAccess.remove_absolute(via)
+
+
+## la missione che si sceglie nel menu comincia a scendere subito, non a «Vola»
+func prova_la_missione_scelta_scende_in_anticipo() -> void:
+	var era: Array = [SceltaVolo.modalita, SceltaVolo.missione, SceltaVolo.missione_campagna]
+	SceltaVolo.scegli(&"campagna", SceltaVolo.campagna()[2])
+	var suoi: Array[StringName] = Pacchetti.della_missione(Campagna.missione(SceltaVolo.missione))
+	var pagina: PaginaFinta = PaginaFinta.new(suoi, "")
+	Pacchetti.usa(pagina)
+	SceltaVolo.anticipa()
+	uguale(pagina.anticipati, ",".join(suoi), "scende ciò che serve a quella scelta")
+	pagina.anticipati = ""
+	SceltaVolo.scegli(&"dogfight")
+	SceltaVolo.anticipa()
+	uguale(pagina.anticipati, "", "nei voli liberi il posto non si sa ancora")
+	Pacchetti.usa(null)
+	SceltaVolo.modalita = era[0]
+	SceltaVolo.missione = era[1]
+	SceltaVolo.missione_campagna = era[2]
 
 
 func prova_dove_il_gioco_e_intero_non_si_aspetta() -> void:
