@@ -10,7 +10,7 @@
  "ambiente": {"mappa": "tokyo", "data": "1945-04-07", "fuso": 9, "lat": 35.7, "lon": 139.5, "ora": 10.8, "livello": 0.2, "foschia": 0.25, "vento": [4, 0, 1]},
  "area": {"centro": [-50000, -16500], "raggio_m": 16000, "tetto_m": 7500, "richiamo": "op10-m2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"b29": "b25", "p51": "f6f"},
+ "ripiego_modelli": {"b29": "b25"},
  "punti": {"est": [-34559, 4570, -18496], "atsugi": [-55000, 2500, -4500], "ovest": [-31000, 2500, 3500], "sud": [-14679, 4570, 13783]},
  "giocatore": {"tipo": "p51", "parte": "usa", "ruolo": "caccia", "pos": [-56257, 5000, -15011], "rotta": 75, "velocita": 110, "manetta": 0.8},
  "gruppi": [
@@ -50,8 +50,8 @@
  "esito": {"vittoria": {"se": {"tipo": "tutte", "di": [{"tipo": "obiettivo", "id": "bombardieri", "stato": "riuscito"}, {"tipo": "dopo", "innesco": "tre_ore", "secondi": 3}]}, "attesa_s": 3}, "sconfitta": {"se": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, {"tipo": "obiettivo", "id": "bombardieri", "stato": "fallito"}]}, "attesa_s": 8}},
  "stelle": [
   {"testo": "op10-m2.stella.1", "se": {"tipo": "obiettivo", "id": "bombardieri", "stato": "riuscito"}},
-  {"testo": "op10-m2.stella.2", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "costa", "secondi": 0}, {"tipo": "vivi", "gruppo": ["guida", "sinistra", "destra", "altri", "sette"], "almeno": 14}]}},
-  {"testo": "op10-m2.stella.3", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "cinque", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "troppo_lontano", "secondi": 0}}]}}
+  {"testo": "op10-m2.stella.2", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "costa", "secondi": 0}, {"tipo": "vivi", "gruppo": ["guida", "sinistra", "destra", "altri", "sette"], "almeno": 15}]}},
+  {"testo": "op10-m2.stella.3", "se": {"tipo": "tutte", "di": [{"tipo": "abbattuti", "gruppo": ["onda_1", "coda", "raiden", "ali", "onda_3", "raiden_b", "quattro", "ultimi"], "almeno": 7, "da": "giocatore"}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "troppo_lontano", "secondi": 0}}]}}
  ],
  "inneschi": [
   {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [{"tipo": "fase", "id": "su_tokyo"}, {"tipo": "contraerea", "stato": "ferma"}, {"tipo": "proteggi", "gruppo": "guida", "secondi": 400, "salute_minima": 0.45}, {"tipo": "proteggi", "gruppo": "sinistra", "secondi": 400, "salute_minima": 0.45}, {"tipo": "proteggi", "gruppo": "destra", "secondi": 400, "salute_minima": 0.45}, {"tipo": "proteggi", "gruppo": "due", "secondi": 400, "salute_minima": 0.45}, {"tipo": "proteggi", "gruppo": "uno", "secondi": 400, "salute_minima": 0.45}]},

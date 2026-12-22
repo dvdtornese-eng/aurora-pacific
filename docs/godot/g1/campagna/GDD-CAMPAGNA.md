@@ -157,7 +157,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 |---|---|---|---|---|
 | m1 · Il giorno di San Valentino | 14/2/1943 | Scorta + combattimento aereo | F4U Corsair | Portare gli Zero che ti inseguono davanti alle mitragliatrici dei quadrimotori amici. |
 | m2 · 18 aprile | 18/4/1943 | Intercettazione + combattimento aereo | P-38 Lightning | Volare sotto i sessanta metri in silenzio radio, seguendo il capo che batte le ali prima di ogni virata. |
-| m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Picchiare in un porto chiuso dai vulcani e uscire bassi tra le navi che salpano. |
+| m3 · Il porto di Rabaul | 5/11/1943 | Attacco a navi + bombardamento | SBD Dauntless | Una bomba per nave: chi brucia è già fatto. Si lascia l'incrociatore colpito, anche se basterebbe un'altra bomba per affondarlo, e se ne cerca uno intero. |
 | m4 · Armistice Day (finale) | 11/11/1943 | Difesa della flotta + combattimento aereo | F4U Corsair | Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare. |
 | s1 · Le batterie di Bibilo Hill | 25/7/1943 | Attacco a terra | SBD Dauntless | Guardare quale fumo bianco nasce per ultimo, e tenersi la bomba finché non si è sicuri che non sia quello dei nostri. |
 | s2 · Ombrello su Torokina | 1/11/1943 | Pattugliamento + difesa della flotta | F4U Corsair | Lasciare la quota, da solo, per scendere a cacciare gli Zero che mitragliano la spiaggia, e poi risalire. |
@@ -173,7 +173,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 | m3 · L'alba su Roi | 29/1/1944 | Attacco a terra + combattimento aereo | F6F Hellcat | Riconoscere: accodarsi ad aerei che il capo crede amici, guardarli due volte e decidere se sparare prima di lui. Poi scegliere a terra chi ha già il motore acceso. |
 | m4 · Grandine su Truk (finale) | 17/2/1944 | Combattimento aereo | F6F Hellcat | Scendere dal combattimento e mitragliare un cacciatorpediniere finché vira, poi restare basso in mezzo fra gli Zero e l'idrovolante che raccoglie un uomo dall'acqua. |
 | s1 · Fotografie di Truk | 4/2/1944 | Ricognizione | PB4Y Liberator | Fotografare dall'alto nei varchi fra le nuvole e decidere quando un altro scatto è troppo. |
-| s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Distinguere al buio una nave da un isolotto con il solo aiuto del radar. |
+| s2 · Bombe al buio | 18/2/1944 | Attacco a navi | TBF Avenger | Capire al buio, dalla sagoma, dall'acqua intorno e da ciò che dice l'uomo del radar, quale eco è una nave e quale un isolotto. |
 | g1 · Aerosiluranti nella notte | 25/11/1943 | Siluri | G4M Betty | Aspettare, al buio e rasenti all'acqua, che una nave in virata mostri il fianco. |
 | g2 · Sveglia a Truk | 17/2/1944 | Difesa di una base + combattimento aereo | A6M Zero | Coprire uno per uno i compagni che si staccano da terra: basta arrivare addosso agli Hellcat e colpirli anche da lontano, perché mollino. Chi è salvo copre i prossimi. |
 

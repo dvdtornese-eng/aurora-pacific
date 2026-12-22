@@ -49,6 +49,7 @@ func _cuoci(chiave: String, lingua: String, scheda: Dictionary) -> Error:
 	b.lingua = lingua
 	b.chi = StringName(scheda["chi"] as String)
 	b.frasi = PackedFloat32Array(dati["frasi"] as Array)
+	b.sfondo = StringName(scheda.get("sfondo", "ponte") as String)
 	b.priorita = int(scheda.get("priorita", 1))
 	b.durata = b.voce.get_length()
 	if not scheda.has("tipo"):   # «radio» e «voce» si sentono e basta

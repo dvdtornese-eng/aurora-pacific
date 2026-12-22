@@ -124,7 +124,7 @@ func recita(battute: Array[StringName], chiave: String) -> void:
 	if parlando:
 		palco.presenta(quale)
 	else:
-		palco.metti(Scorta.volto(missione))
+		palco.accogli(missione)
 
 
 func salta() -> void:

@@ -3,14 +3,15 @@ extends RefCounted
 ## Il volo scelto nel menu: lo riempie il menu prima di chiedere «gioca», lo legge chi prepara la partita.
 ## Resta in memoria fra un menu e l'altro, così tornando dal volo si ritrova la stessa scelta.
 
-const MODALITA: Array[StringName] = [&"campagna", &"dogfight", &"sopravvivenza", &"libera", &"giorno"]
+const MODALITA: Array[StringName] = [&"campagna", &"scuola", &"dogfight", &"sopravvivenza", &"libera", &"giorno"]
 ## i razzi tornano nella lista quando il motore li saprà sparare (nucleo/missione/ordigno.gd non li ha)
 const CARICHI: Array[StringName] = [&"pulito", &"bombe"]
 ## la frase inglese di ogni carico (è anche la chiave di traduzione)
 const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"bombe": "BOMBS"}
-const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
+const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
 ## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i quattro voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
+	&"scuola": "Ten easy steps, three minutes.",
 	&"dogfight": "Three waves and an ace.",
 	&"sopravvivenza": "Keep your carrier afloat.",
 	&"libera": "Sink the enemy carrier.",
@@ -32,6 +33,11 @@ static func aereo_libero(id: StringName) -> StringName:
 	if FileAccess.file_exists("res://dati/aerei/%s.json" % id):
 		return id
 	return &"a6m" if ScritturaModi.parte_di(id) == "giappone" else StringName(Modi.RISERVA)
+
+
+## i voli che si possono scegliere: la scuola di volo compare quando il gioco ce l'ha
+static func voli() -> Array[StringName]:
+	return MODALITA.filter(func(m: StringName) -> bool: return m != &"scuola" or Modi.ha(m))
 
 
 ## la riga sotto il nome di un volo libero

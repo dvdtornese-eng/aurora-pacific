@@ -249,6 +249,7 @@ func _prepara(n: int) -> void:
 		m.id = x.id
 		m.tipo = x.tipo
 		m.squadra = x.squadra
+		m.livrea = x.livrea
 		m.giri = x.giri
 		_vesti(VistaAereo.new(), m, x.posa(-VoloFilm.PRIMA))
 		var p: PilotaInCabina = (_viste[x.id] as VistaAereo).pilota()

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -23,7 +24,7 @@ const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  N
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
-const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(18e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(13e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
 for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
 fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
 fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
@@ -63,6 +64,7 @@ const rotti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
+  if (via === '/gioco/apri-brotli') { const parti = []; rq.on('data', (b) => parti.push(b)).on('end', () => rs.end(zlib.brotliDecompressSync(Buffer.concat(parti)))); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
   if (spariti && via.includes('/pezzi/aerei-f4f')) { rs.writeHead(404); rs.end(); return; }
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
@@ -228,6 +230,27 @@ try {
     prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
     await x.close();
   }
+  // Safari dell'iPhone: la pagina nuova legge il segno prima che quella vecchia, uscita apposta, faccia in tempo a dirlo
+  const svelta = await contesto.newPage();
+  await svelta.addInitScript(([k, v]) => { if (sessionStorage.messo) return; sessionStorage.messo = 1; localStorage.setItem(k, v); setTimeout(() => localStorage.setItem(k + '-uscita', '4242'), 350); }, [segnalibro, JSON.stringify({ ...attesa, id: 4242, dietro: false })]);
+  await svelta.goto(URL_GIOCO);
+  prova('uscire apposta dal volo non sembra una caduta, anche se il biglietto arriva tardi', await svelta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await svelta.goto(URL_GIOCO.replace('gioco/', ''));
+  await svelta.close();
+  // Safari tiene da parte la pagina lasciata: la grafica si libera, e chi torna indietro trova un gioco che riparte
+  const tenuta = await contesto.newPage();
+  await tenuta.goto(URL_GIOCO);
+  await tenuta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('pagina lasciata ma tenuta da parte: libera la grafica senza dire che è un guasto', await tenuta.evaluate(async () => {
+    const gl = document.getElementById('canvas').getContext('webgl2');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    await new Promise((f) => setTimeout(f, 300));
+    return gl.isContextLost() && !document.querySelector('.guasto');
+  }));
+  await tenuta.evaluate(() => { window.__vecchia = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+  prova('  e tornando indietro il gioco riparte', await tenuta.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await tenuta.goto(URL_GIOCO.replace('gioco/', ''));
+  await tenuta.close();
   // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
   const portale = await contesto.newPage();
   await portale.goto(URL_GIOCO.replace('gioco/', ''));
@@ -283,6 +306,40 @@ try {
   await c.goto(URL_GIOCO + '?scena=volo');
   prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
   await cinema.close();
+
+  // brotli: dove il browser lo apre (Safari, Firefox) si scarica la copia più leggera. Chromium non sa farlo: qui glielo apre il servitore
+  for (const rotto of [false, true]) {
+    const leggero = await nuovo(), l = await leggero.newPage();
+    await l.addInitScript((rotto) => {
+      const Vero = window.DecompressionStream;
+      let sa = !rotto;
+      try { new Vero('brotli'); } catch (e) { sa = false; }
+      window.__vero = sa;
+      window.DecompressionStream = function (come) {
+        if (come !== 'brotli' || sa) return new Vero(come);
+        const parti = [];
+        return new TransformStream({ transform(b) { parti.push(b.slice()); }, async flush(via) {
+          if (rotto) throw new TypeError('non si apre');
+          const r = await new Promise((ok) => { const x = new XMLHttpRequest(); x.open('POST', 'apri-brotli'); x.responseType = 'arraybuffer'; x.onload = () => ok(x.response); x.send(new Blob(parti)); });
+          via.enqueue(new Uint8Array(r));
+        } });
+      };
+    }, rotto);
+    chiesti = [];
+    await l.goto(URL_GIOCO);
+    if (rotto) {
+      const tasto = l.locator('#attesa.guasto #riprova');
+      await tasto.waitFor({ timeout: 20000 });
+      prova('se brotli non si apre lo dice', chiesti.some((n) => n.includes('-br-')), await l.textContent('#nota'));
+      chiesti = [];
+      await tasto.click();
+    }
+    await l.waitForFunction(() => window.__arrivati, null, { timeout: 30000 });
+    const b = await interi(l);
+    prova(rotto ? 'e riprovando prende la copia di sempre' : 'chi apre brotli scarica solo la copia leggera, e intera', b['index.wasm'] === sha(dati['index.wasm']) && b['index.pck'] === sha(dati['index.pck'])
+      && chiesti.length > 0 && chiesti.every((n) => n.includes('-br-') !== rotto), `${chiesti.length} pezzi${rotto ? '' : await l.evaluate(() => window.__vero) ? ', aperti dal browser' : ', aperti dalla prova'}`);
+    await leggero.close();
+  }
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
   const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,
