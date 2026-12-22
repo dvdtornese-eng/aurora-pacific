@@ -3,6 +3,8 @@ extends Prova
 
 ## [vicino e rovina, lontano]: i tetti del telefono, perché di modello vicino ce n'è uno solo per tutti i dispositivi
 const TETTI: Dictionary = {&"edificio": [12000, 800], &"terra": [10000, 600]}
+## una nave ormeggiata che si colpisce come un edificio (`nave_ferma` nella scheda): i tetti sono quelli di una nave, e lo zero è l'acqua
+const TETTI_NAVE: Array = [50000, 6000]
 
 
 func _tutti() -> Array[SchedaMezzo]:
@@ -15,6 +17,10 @@ func _tutti() -> Array[SchedaMezzo]:
 			if FileAccess.file_exists(cartella + d + "/scheda.json"):
 				tutti.append(SchedaMezzo.di(StringName(d), cat))
 	return tutti
+
+
+static func _tetti(s: SchedaMezzo) -> Array:
+	return TETTI_NAVE if s.grezza.get("nave_ferma", false) else TETTI[s.categoria]
 
 
 func _monta(s: SchedaMezzo) -> Node3D:
@@ -56,7 +62,9 @@ func prova_misure_e_triangoli() -> void:
 		for k: int in 3:
 			vicino(b.size[k], s.misure[k], 0.1, "%s: misura %d della scheda" % [s.id, k])
 		# poggia a terra: può affondare un po' (una fondazione), mai restare sospeso
-		verifica(b.position.y > -0.6 and b.position.y < 0.05, "%s: lo zero è il suolo (il punto più basso è a %.2f m)" % [s.id, b.position.y])
+		var ferma: bool = s.grezza.get("nave_ferma", false)
+		var fondo: Vector2 = Vector2(-10.0, -2.0) if ferma else Vector2(-0.6, 0.05)
+		verifica(b.position.y > fondo.x and b.position.y < fondo.y, "%s: lo zero è il suolo, o l'acqua (il punto più basso è a %.2f m)" % [s.id, b.position.y])
 		var c: Vector3 = b.get_center()
 		verifica(Vector2(c.x, c.z).length() < 0.02 * maxf(b.size.x, b.size.z), "%s: lo zero è al centro della pianta" % s.id)
 		var l: AABB = _scatola(n.get_node("Lontano") as Node3D)
@@ -65,8 +73,8 @@ func prova_misure_e_triangoli() -> void:
 		var tv: int = _triangoli(n.get_node("Vicino") as Node3D)
 		var tl: int = _triangoli(n.get_node("Lontano") as Node3D)
 		nota("%s: %d triangoli da vicino, %d da lontano, %.1f x %.1f x %.1f m" % [s.id, tv, tl, b.size.x, b.size.z, b.size.y])
-		verifica(tv <= TETTI[s.categoria][0], "%s: %d triangoli da vicino" % [s.id, tv])
-		verifica(tl <= TETTI[s.categoria][1], "%s: %d triangoli da lontano" % [s.id, tl])
+		verifica(tv <= _tetti(s)[0], "%s: %d triangoli da vicino" % [s.id, tv])
+		verifica(tl <= _tetti(s)[1], "%s: %d triangoli da lontano" % [s.id, tl])
 
 
 func prova_rovina() -> void:
@@ -77,12 +85,13 @@ func prova_rovina() -> void:
 		var r: Node3D = n.get_node(VistaTerra.ROVINA) as Node3D
 		var b: AABB = _scatola(n.get_node("Vicino") as Node3D)
 		var q: AABB = _scatola(r)
-		verifica(_triangoli(r) <= TETTI[s.categoria][0], "%s: %d triangoli nella rovina" % [s.id, _triangoli(r)])
+		verifica(_triangoli(r) <= _tetti(s)[0], "%s: %d triangoli nella rovina" % [s.id, _triangoli(r)])
 		uguale(_maglie(r).size(), 1, "%s: la rovina è una maglia sola" % s.id)
 		# prende il posto dell'edificio senza saltare: stessa pianta, le macerie arrivano poco più in là
 		verifica(b.grow(0.12 * maxf(b.size.x, b.size.z)).encloses(q), "%s: la rovina esce dal suo posto (%s, l'edificio è %s)" % [s.id, q, b])
 		verifica(q.size.x > b.size.x * 0.6 and q.size.z > b.size.z * 0.6, "%s: la rovina occupa troppo poco posto" % s.id)
-		verifica(q.position.y > -1.5 and q.position.y < 0.3, "%s: la rovina poggia a terra (%.2f m)" % [s.id, q.position.y])
+		var fondo: float = -10.0 if s.grezza.get("nave_ferma", false) else -1.5
+		verifica(q.position.y > fondo and q.position.y < 0.3, "%s: la rovina poggia a terra (%.2f m)" % [s.id, q.position.y])
 
 
 ## bombe e siluri: piccoli, lunghi verso −z e con lo zero sull'asse, che è dove li appende l'aereo e dove li tiene la simulazione
