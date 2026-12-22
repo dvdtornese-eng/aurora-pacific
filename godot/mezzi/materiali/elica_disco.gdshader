@@ -50,9 +50,11 @@ void fragment() {
 	float copertura_qui = clamp(copre * strisce * taglio * dentro * forza, 0.0, 0.9);
 #ifdef NEL_BROWSER
 	vec3 colore = mix(da_foto(mix(tinta, punte, punta * 0.8)) * v_luce, v_aria.rgb, v_aria.a);
-	// dietro non c'è solo mare: contro campi e nuvole, col fondo scuro del mare, il disco spariva del tutto (22/12)
-	float dietro = max(uscita_dietro(-(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y), 0.45 * in_mostra);
+	float dietro = uscita_dietro(-(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y);
 	vec4 esce = uscita_mista(colore * copertura_qui, copertura_qui, v_aria.rgb * dietro);
+	// quel conto suppone il mare sullo sfondo: contro campi e nuvole il disco spariva (F6F di op10-s2, 22/12). In mostra le pale
+	// mosse coprono e basta, col loro colore
+	esce = mix(esce, vec4(uscita_mista(colore, 1.0, v_aria.rgb * dietro).rgb, copertura_qui), in_mostra);
 	ALBEDO = esce.rgb;
 	ALPHA = esce.a * step(0.004, copertura_qui);
 #else
