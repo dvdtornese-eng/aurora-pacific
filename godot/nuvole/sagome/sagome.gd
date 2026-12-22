@@ -14,9 +14,10 @@ const RISORSE := "res://nuvole/risorse/"
 const ORIZZONTE := 52000.0          # come in sagoma.gdshader, con le altre tre misure qui sotto
 const LONTANO_PICCOLE := 22000.0    # fin dove si vedono le piccole (raggio 320); le grandi (850) fino all'orizzonte
 const PICCOLO := 0.005              # sotto questa mezza altezza sullo schermo non vale la pena disegnare
-const LONTANI := 50                 # cartelli in più, oltre il tetto del profilo, per l'orizzonte
+const LONTANI := 50                # cartelli in più, oltre il tetto del profilo, per l'orizzonte
 const TETTO_CARTELLI := 400
 const SFUMA_TETTO := 0.15
+const DUE_FOGLI := 3400.0           # entro qui il cartello ha due fogli (come in sagoma.gdshader)
 const TETTO_GRANDI := 1.35          # schermi ridisegnati dalle nuvole che coprono almeno l'1% dello schermo
 const TETTO_PICCOLE := 0.45         # e da quelle piccole e lontane
 const PICCOLA_AREA := 0.01
@@ -39,6 +40,7 @@ enum {FERMO, GUARDA, SCEGLI, ORDINA, SCRIVI}
 var meteo: Meteo
 var schermi_ridisegnati: float = 0.0
 var disegnati: int = 0
+var secondi_fogli: float = 0.0      # schermi ridisegnati in più dal secondo foglio delle nuvole vicine
 var lavoro: int = 0                 # unità fatte nell'ultimo fotogramma
 var subito: int = 0                 # quante volte l'elenco è stato rifatto tutto in una volta
 var giri: int = 0                   # elenchi completati
@@ -80,6 +82,7 @@ var _forma: float = 1.78
 var _cono: float = -1.0
 var _grandi: float = 0.0
 var _piccole: float = 0.0
+var _fogli: float = 0.0
 # l'elenco a schermo
 var _mostrata_ancora := Vector2.ZERO
 var _mostrato_avanti := Vector3.ZERO    # zero = non c'è ancora un elenco
@@ -120,15 +123,17 @@ func prepara(m: Meteo, p: ProfiloGrafico) -> void:
 	_monta_dentro()
 
 
-## il cartello con gli angoli tagliati, soprattutto in alto dove la nuvola non arriva
+## il cartello con gli angoli tagliati, soprattutto in alto dove la nuvola non arriva. Due fogli uguali: quello di dietro
+## (z = 0) e quello davanti (z = 1, disegnato dopo), che lo shader separa solo per le nuvole vicine (sagoma.gdshader)
 func _ottagono() -> ArrayMesh:
 	const L := LARGO_OTTAGONO
 	var orlo: Array[Vector2] = [Vector2(-L + 0.2, -1), Vector2(L - 0.2, -1), Vector2(L, -0.7), Vector2(L, 0.3),
 		Vector2(0.35, 0.92), Vector2(-0.35, 0.92), Vector2(-L, 0.3), Vector2(-L, -0.7)]
 	var v := PackedVector3Array()
-	for k: int in 8:
-		for q: Vector2 in [Vector2.ZERO, orlo[k], orlo[(k + 1) % 8]]:
-			v.append(Vector3(q.x, q.y, 0.0))
+	for foglio: int in 2:
+		for k: int in 8:
+			for q: Vector2 in [Vector2.ZERO, orlo[k], orlo[(k + 1) % 8]]:
+				v.append(Vector3(q.x, q.y, foglio))
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v
@@ -401,6 +406,7 @@ func _ordina() -> void:
 	_scritti = 0
 	_grandi = 0.0
 	_piccole = 0.0
+	_fogli = 0.0
 	# i cumulonembi prendono la loro parte di schermo prima di tutti
 	for k: int in _scelti:
 		var i: int = _chiavi[k] & 0xFFF
@@ -449,6 +455,8 @@ func _scrivi(quanto: int) -> void:
 				# chi ci sta si disegna intero, chi sfora di poco svanisce
 				opaco = clampf((TETTO_GRANDI - _grandi - area) / SFUMA_TETTO + 1.0, 0.0, 1.0)
 				_grandi += area * ceilf(opaco)
+		if opaco > 0.0 and _c_d[k] < DUE_FOGLI and raggio >= 520.0:
+			_fogli += _area(k)
 		var d: int = (_scelti - 1 - _scritti) * 16
 		_dati[d] = raggio
 		_dati[d + 3] = x
@@ -469,6 +477,7 @@ func _scrivi(quanto: int) -> void:
 	_multi.visible_instance_count = _scelti
 	disegnati = _scelti
 	schermi_ridisegnati = _grandi + _piccole
+	secondi_fogli = _fogli
 	_mostrata_ancora = _ancora
 	_mostrato_avanti = _avanti
 	_mostrato_tan = _tan

@@ -13,6 +13,9 @@ var poi: StringName = &""                   ## finito il carico, vola a questo p
 var _giu: bool = false                      ## in picchiata
 var _molla: bool = false                    ## la mira era giusta: giù tutto il carico, una bomba dopo l'altra
 
+var una_alla_volta: bool = false            ## una bomba per picchiata, invece di tutto il carico
+var _carico: int = 0                        ## quante ne aveva all'inizio della picchiata
+
 var _caso: Caso = Caso.new(4242)
 var _tremo: Vector2 = Vector2.ZERO
 
@@ -28,6 +31,11 @@ func decidi(b: Battaglia) -> ComandiVolo:
 	if poi != &"":
 		c.emergenza = true
 		return _in_piano(b, io, c, b.luogo(poi), 80.0)
+	return _a_caccia(b, io, c, 220.0)
+
+
+## dietro al nemico, senza scendere sotto `libera` metri dal suolo
+func _a_caccia(b: Battaglia, io: Aereo, c: ComandiVolo, libera: float) -> ComandiVolo:
 	if preda == null or not preda.vivo or b.aereo_di(preda.id) == null or b.passo_n % 90 == 0:
 		preda = _scegli(b)
 	var meta: Vector3 = io.pos + io.avanti() * 1000.0
@@ -45,7 +53,7 @@ func decidi(b: Battaglia) -> ComandiVolo:
 		if capo != null:
 			meta = capo.pos + Vector3(-60.0, 10.0, 60.0)
 			c.emergenza = (meta - io.pos).length() > 400.0
-	_verso(b, io, c, meta, 220.0 + maxf(0.0, -io.vel.y) * 3.0)
+	_verso(b, io, c, meta, libera + maxf(0.0, -io.vel.y) * 3.0)
 	var mira: Vector2 = _scarto(io, meta)
 	c.fuoco = dist < 420.0 and absf(mira.x) < 0.05 and absf(mira.y) < 0.05
 	return c
@@ -93,21 +101,28 @@ func _attacca_nave(b: Battaglia, io: Aereo, c: ComandiVolo) -> ComandiVolo:
 		c.freno = piano < 2500.0 and io.tas > 84.0
 		c.sgancio = tocco and piano < 900.0 and absf(_scarto(io, la).x) < 0.06 and io.pos.y < 45.0
 		return c
-	# in picchiata: si arriva quasi sopra, poi il muso sul punto dove la bomba deve cadere
-	var ponte: Vector3 = n.pos + Vector3(0.0, n.ponte(), 0.0)
+	return _in_picchiata(b, io, c, n.pos + Vector3(0.0, n.ponte(), 0.0), n.vel)
+
+
+## in picchiata: si arriva quasi sopra, poi il muso sul punto dove la bomba deve cadere; molla quando cadrebbe entro `largo` metri
+func _in_picchiata(b: Battaglia, io: Aereo, c: ComandiVolo, ponte: Vector3, va: Vector3, largo: float = 14.0) -> ComandiVolo:
+	var piano: float = Compiti.piano(io.pos, ponte)
 	if not _giu:
+		_molla = false
+		_carico = io.carico_rimasto
 		_giu = piano < (io.pos.y - ponte.y) * 0.45 and io.pos.y > 1200.0
 		return _in_piano(b, io, c, ponte, maxf(io.pos.y, 1500.0))
 	var t: float = Ordigno.tempo_di_caduta(io.pos.y - ponte.y, io.vel.y)
-	var manca: Vector3 = ponte + n.vel * t - (io.pos + io.vel * t)
+	var manca: Vector3 = ponte + va * t - (io.pos + io.vel * t)
 	manca.y = 0.0
-	if io.pos.y < 420.0:
+	if io.pos.y < ponte.y + 420.0:
 		_giu = false                                     # troppo basso: si richiama e si riprova
 	c.freni_picchiata = true
-	_molla = _molla or (io.pos.y < 900.0 and manca.length() < 14.0)
-	c.sgancio = _molla and b.passo_n % 6 < 3
+	_molla = _molla or (io.pos.y < ponte.y + 900.0 and manca.length() < largo)
+	if not una_alla_volta or io.carico_rimasto == _carico:
+		c.sgancio = _molla and b.passo_n % 6 < 3
 	var arrivo: float = minf(io.pos.distance_to(ponte) / maxf(io.tas, 60.0), 5.0)
-	return _verso(b, io, c, ponte + n.vel * arrivo + Vector3(0.0, 0.5 * Numeri.G * arrivo * arrivo, 0.0), 420.0)
+	return _verso(b, io, c, ponte + va * arrivo + Vector3(0.0, 0.5 * Numeri.G * arrivo * arrivo, 0.0), 420.0)
 
 
 func _scegli(b: Battaglia) -> Aereo:

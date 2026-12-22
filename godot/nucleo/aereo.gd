@@ -28,6 +28,7 @@ var giri: float = 0.6                ## 0..1, per elica e audio
 var salute: float = 1.0              ## 0..1
 var munizioni: float = -1.0          ## 0..1; −1 = senza limite, e non c'è niente da mostrare
 var carico_rimasto: int = 0          ## bombe, razzi o siluri ancora da sganciare
+var appeso: StringName = &""         ## il prossimo a staccarsi (un tipo di Ordigno): è quello che si vede sotto l'aereo
 
 var comandi: ComandiVolo = ComandiVolo.new()
 var intento: Intento = Intento.new()

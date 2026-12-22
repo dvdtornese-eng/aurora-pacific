@@ -508,6 +508,8 @@ const FI_LATO: Array[float] = [0.0, 430.0, 700.0]     ## m di fianco, secondo qu
 const FI_SOPRA: float = 280.0    ## m sopra
 const FI_AVANTI: Array[float] = [0.0, -420.0, 250.0]  ## m davanti: da lì la virata d'attacco finisce di quarto (1) o al suo traverso (2)
 const FI_STACCO: float = 110.0   ## m: fine del passaggio
+const FI_LONTANO: float = 900.0  ## m dietro: da qui in poi si resta alla sua quota, l'altezza che si ha serve tutta a correre
+const FI_CODA: float = 650.0     ## m: chi ha l'ordine di stargli in coda da qui spara anche se non è riuscito ad affiancarsi
 const FI_VIRA: float = 4.0       ## s per girare il muso dentro: prima non si rinuncia (se no attacco e uscita si alternano a ogni passo)
 
 
@@ -540,14 +542,14 @@ static func _fianco(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 			# fin che si è dietro si resta larghi: si sorpassa fuori tiro, non attraverso la sua coda
 			var larghezza: float = FI_LATO[difesa] * (1.4 if difesa == 2 and lungo < -200.0 and absf(fianco) < 600.0 else 1.0)
 			var arrivo: float = clampf(dist / 120.0, 0.0, 6.0)
-			var punto: Vector3 = o.pos + o.vel * arrivo + fo * FI_AVANTI[difesa] + ro * (p.lato * larghezza) + Vector3(0.0, FI_SOPRA, 0.0)
+			var punto: Vector3 = o.pos + o.vel * arrivo + fo * FI_AVANTI[difesa] + ro * (p.lato * larghezza) + Vector3(0.0, FI_SOPRA if lungo > -FI_LONTANO else 0.0, 0.0)
 			var d: Vector3 = punto - a.pos
 			it.dir = _piano(d, f)
 			it.dir = Vector3(it.dir.x, clampf(d.y / 900.0, -0.25, 0.18), it.dir.z).normalized()
 			it.virata_max = 1.2
 			it.nota = &"mi porto di fianco"
 			var pronto: bool = lungo > FI_AVANTI[difesa] - 400.0 - 30.0 * tf * (1.0 - p.profilo.disciplina) and absf(fianco) > FI_LATO[difesa] * 0.55 and dist < 1500.0
-			if pronto and (r.y > 80.0 or tf > 14.0):
+			if pronto and (r.y > 80.0 or tf > 14.0) or (p.stile == PilotaIA.Stile.CODA and dist < FI_CODA):
 				_fase(p, 1)
 				p._mira_prima = Vector3.ZERO
 				p._tasso = Vector3.ZERO
@@ -555,7 +557,7 @@ static func _fianco(p: PilotaIA, a: Aereo, alto: float, dt: float) -> void:
 			it.dir = p.insegui(p.mira(a, o, true) if dist < 800.0 else (-r + o.vel * (dist / 260.0)).normalized(), dt)
 			it.virata_max = 1.6
 			it.nota = NOMI[Tipo.FIANCO]
-			var in_coda: bool = lungo < (-0.9 if difesa == 2 else -0.97) * dist and dist < 600.0
+			var in_coda: bool = p.stile != PilotaIA.Stile.CODA and lungo < (-0.9 if difesa == 2 else -0.97) * dist and dist < 600.0
 			if dist < FI_STACCO or in_coda or (tf > FI_VIRA and f.dot(-r) < 0.35 * dist and dist < 700.0) or tf > 16.0:
 				_fase(p, 2)
 				p.rotta = _piano(f, p.rotta)

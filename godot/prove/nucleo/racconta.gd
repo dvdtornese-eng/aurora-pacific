@@ -2,7 +2,11 @@ extends Node
 ## Gioca una missione senza grafica e la racconta: serve a tararla.
 ##   godot --headless --path godot res://prove/nucleo/racconta.tscn -- --missione=op3-m1 --bravura=1 --seme=3 [--prima=zero_a,kate] [--difficolta=medio]
 ## Con --nave=hiryu --poi=sand il pilota finto porta il suo carico su quella nave e poi vola a quel punto.
+## Le missioni che hanno un copione (pilota_copione.gd) lo usano da sole.
 ## Con --cambia=tbd:tbf si prova una missione prima che ci siano tutti i suoi aerei.
+
+var passo_copione: int = -1
+
 
 func _ready() -> void:
 	var o: Dictionary = {}
@@ -14,9 +18,13 @@ func _ready() -> void:
 		for g: Dictionary in ([dati["giocatore"]] + (dati["gruppi"] as Array)):
 			if g["tipo"] == x.get_slice(":", 0):
 				g["tipo"] = x.get_slice(":", 1)
+	for k: Dictionary in dati.get("contraerea", []):            # per tarare: --flak=2 raddoppia quella nemica
+		if k["parte"] != (dati["giocatore"] as Dictionary)["parte"]:
+			k["efficacia"] = minf(float(k["efficacia"]) * (o.get("flak", "1") as String).to_float(), 1.0)
 	var b: Battaglia = Battaglia.new()
 	b.prepara(dati, (o.get("seme", "1") as String).to_int())
-	var chi: PilotaFinto = PilotaFinto.new()
+	var id: StringName = StringName(o.get("missione", ""))
+	var chi: PilotaFinto = PilotaMissione.per(id, (o.get("seme", "1") as String).to_int()) if PilotaMissione.COPIONI.has(id) else PilotaFinto.new()
 	chi.bravura = (o.get("bravura", "1") as String).to_float()
 	for g: String in (o.get("prima", "") as String).split(",", false):
 		chi.preferiti.append(StringName(g))
@@ -27,6 +35,8 @@ func _ready() -> void:
 	var massimo: int = int((o.get("fino", "480") as String).to_float() * 60.0)
 	var zitto: bool = o.has("riassunto")
 	var addosso: Dictionary[String, int] = {}
+	var dati_colpi: int = 0
+	var fuoco: int = 0
 	var usati: int = 0
 	var peggio: int = 0
 	while b.passo_n < massimo and not b.finita:
@@ -38,7 +48,10 @@ func _ready() -> void:
 		usati += t
 		peggio = maxi(peggio, t)
 		b.passo_n += 1
+		fuoco += int(c.fuoco)
 		for e: Evento in b.eventi:
+			if e.da == b.giocatore.id and e.tipo in [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE]:
+				dati_colpi += 1
 			if e.chi == b.giocatore.id and e.tipo == Evento.Tipo.COLPO_AEREO:
 				var di: String = "%s %s" % [b.gruppo_di(e.da), e.nome]
 				addosso[di] = addosso.get(di, 0) + 1
@@ -51,6 +64,8 @@ func _ready() -> void:
 				continue
 			print("%6.1f  %-14s chi %-14s da %-14s %s %s" % [b.secondi(), Evento.Tipo.keys()[e.tipo], b.gruppo_di(e.chi), b.gruppo_di(e.da), e.nome, "" if e.forza == 0.0 else "%.1f" % e.forza])
 		if o.has("ogni") and b.passo_n % int((o["ogni"] as String).to_float() * 60.0) == 0:
+			if chi is PilotaMissione:
+				passo_copione = (chi as PilotaMissione).passo_ora
 			_stato(b)
 	var presi: PackedStringArray = []
 	for g: GruppoMissione in b.elenco:
@@ -59,12 +74,15 @@ func _ready() -> void:
 		else:
 			presi.append("%s %d/%d" % [g.nome, g.vivi(), g.membri.size()])
 	print("  ".join(presi))
+	print("giocatore: %.1f s di fuoco, %d colpi a segno, %d presi" % [fuoco / 60.0, dati_colpi, (b.giocatore.danni as Danni).colpi_presi])
 	print("esito %s a %.1f s, stelle %s, salute %.2f, %.3f ms a passo (peggiore %.1f), aerei %d" % [b.esito, b.secondi(), b.storia.stelle(b), b.giocatore.salute, usati * 0.001 / maxi(b.passo_n, 1), peggio * 0.001, b.aerei.size()])
 	get_tree().quit()
 
 
 func _stato(b: Battaglia) -> void:
-	var r: PackedStringArray = ["%6.1f" % b.secondi()]
+	var io: Aereo = b.giocatore
+	var suolo: float = b.mondo.quota_suolo(io.pos.x, io.pos.z)
+	var r: PackedStringArray = ["%6.1f io %.0f m/s, %.0f m sul suolo%s" % [b.secondi(), io.tas, io.pos.y - suolo, "" if passo_copione < 0 else ", passo %d" % passo_copione]]
 	for g: GruppoMissione in b.gruppi.values():
 		var a: Aereo = b.primo_di(g.nome) if g.nome != &"giocatore" else b.giocatore
 		if a == null:

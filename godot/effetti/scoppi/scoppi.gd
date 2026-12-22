@@ -141,6 +141,14 @@ func spegni(id: int) -> void:
 	p.libero_da = Mondo.tempo + lunga * 1.6
 
 
+## via subito, col suo fumo: per ciò che si è allontanato tanto da non vedersi più
+func togli(id: int) -> void:
+	var p: Posto = _cerca(id)
+	if p != null:
+		p.id = -1
+		p.mm.visible_instance_count = 0
+
+
 func acceso(id: int) -> bool:
 	return _cerca(id) != null
 
@@ -200,6 +208,37 @@ func sbuffo(rid: RID, posto: int, strato: int, pos: Vector3, vel: Vector3, nato:
 	RenderingServer.multimesh_instance_set_custom_data(rid, posto, Color(strato, seme, 1.0, 0.0))
 
 
+## un disegno solo per `copie` esemplari di una ricetta di RicetteScoppi.LUNGHE: lo riempie Colonne con `righe`
+func disegno_lungo(nome: StringName, copie: int) -> MultiMeshInstance3D:
+	var r: Dictionary = RicetteScoppi.LUNGHE[nome]
+	var strati: Array = _completa(r["strati"], r["fogli"])
+	_ricette[nome] = strati
+	# in coda gli stessi strati senza rinascita: chi si spegne passa di là e finisce la vita che stava vivendo
+	var finali: Array = []
+	for s: Dictionary in strati:
+		finali.append(s.merged({"ripete": false}, true))
+	var mm := MultiMesh.new()
+	_prepara_multimesh(mm, copie * int(r["righe"]))
+	var nodo: MultiMeshInstance3D = _crea_nodo(mm)
+	nodo.material_override = _materiale(strati + finali, r["fogli"])
+	nodo.custom_aabb = AABB(Vector3(-60000.0, -2000.0, -60000.0), Vector3(120000.0, 22000.0, 120000.0))
+	return nodo
+
+
+## le righe di un esemplare, sempre lo stesso numero; `gia_da` secondi che c'è già
+func righe(nome: StringName, pos: Vector3, scala: float, gia_da: float) -> PackedFloat32Array:
+	var quante: int = RicetteScoppi.LUNGHE[nome]["righe"]
+	_caso.seed = hash([nome, roundi(pos.x), roundi(pos.z)])
+	var n: int = 0
+	_dati.resize(quante * NUMERI)
+	for s: Dictionary in _ricette[nome]:
+		n = _riempi(s, n, pos, scala, Vector3.UP, Vector3.ZERO, pos.y, 0.0, Mondo.tempo - gia_da, quante)
+	assert(n == quante, "Scoppi: «%s» dichiara %d righe e ne ha %d" % [nome, quante, n])
+	var sue: PackedFloat32Array = _dati.duplicate()
+	_dati.resize(PARTICELLE * NUMERI)
+	return sue
+
+
 func _process(_delta: float) -> void:
 	for p: Posto in _posti:
 		if p.id >= 0 and p.libero_da <= Mondo.tempo:
@@ -212,19 +251,32 @@ func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, 
 	if distanza > float(s["fino_a"]) * maxf(scala, 1.0):
 		return n
 	var quante: int = s["n"]
-	if quante > 3:
+	if quante > 3 and not s["fisso"]:
 		quante = maxi(3, roundi(quante * _densita))
 	quante = mini(quante, massimo - n)
 	var rapido: float = pow(scala, 0.75)
 	var lento: float = 1.0 if s["ripete"] else pow(scala, 0.25)
+	if s["in_scala"]:
+		lento = clampf(scala, 0.3, 1.25)   # vita e raggio crescono insieme: fra uno sbuffo e l'altro resta la stessa proporzione
 	var disegni: Array = s["celle"]
 	var forma: int = s["forma_n"]
 	var coseno: float = cos(deg_to_rad(s["cono"]))
 	var asse: Vector3 = verso.normalized() if verso.length_squared() > 1e-6 else Vector3.UP
+	var fila: Vector3 = Vector3(asse.x, 0.0, asse.z).normalized()
+	if float(s["in_fila"]) > 0.0:
+		asse = Vector3.UP
 	var primo: int = n
+	var salva: int = s["salva"]
+	var della_salva: Array = []            # posto, ora e seme in comune fra i colpi di una salva
 	for i: int in quante:
 		var nuvola: Vector3 = _in_palla() * float(s["posto"]) * scala
 		nuvola.y *= float(s["schiaccia"])
+		if salva > 1:
+			if i % salva == 0:
+				della_salva = [nuvola, _fra(s["ritardo"]), _caso.randf(), Vector3(_caso.randf_range(-1.0, 1.0), 0.0, _caso.randf_range(-1.0, 1.0)).normalized()]
+			nuvola = della_salva[0] + (della_salva[3] as Vector3) * 95.0 * (i % salva - 0.5 * (salva - 1)) + _in_palla() * 38.0
+		if float(s["in_fila"]) > 0.0:
+			nuvola += fila * float(s["in_fila"]) * scala * (2.0 * (i + 0.5) / quante - 1.0)
 		var p0: Vector3 = pos + nuvola + Vector3(0.0, float(s["alzata"]) * scala, 0.0)
 		var parte: Vector3 = _nel_cono(asse, coseno)
 		var v0: Vector3
@@ -241,6 +293,8 @@ func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, 
 		var quando: float = _fra(s["ritardo"])
 		if s["a_passo"]:
 			quando = lerpf(s["ritardo"][0], s["ritardo"][1], float(i) / quante)
+		if salva > 1:
+			quando = float(della_salva[1]) + _caso.randf() * 0.5
 		var vita: float = _fra(s["vita"]) * lento
 		var t: Color = (s["tinta"] as Color).lerp(s["tinta2"], _caso.randf())
 		var disegno: int = disegni[_caso.randi() % disegni.size()] if not disegni.is_empty() else 0
@@ -262,7 +316,7 @@ func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, 
 		_dati[o + 14] = t.b
 		_dati[o + 15] = s["opacita"]
 		_dati[o + 16] = float(s["indice"]) + 0.01 * disegno
-		_dati[o + 17] = _caso.randf()
+		_dati[o + 17] = _caso.randf() if salva <= 1 else float(della_salva[2])
 		_dati[o + 18] = 1.0
 		_dati[o + 19] = suolo
 		n += 1
@@ -347,7 +401,7 @@ const _BASE: Dictionary = {
 	"n": 1, "ritardo": [0.0, 0.0], "vita": [1.0, 1.0], "r0": [1.0, 1.0], "r1": [1.0, 1.0], "vel": [0.0, 0.0], "angolo": [0.0, 0.0], "giro": [0.0, 0.0],
 	"disegno": "a", "forma": "sfera", "posto": 0.0, "schiaccia": 1.0, "cono": 180.0, "eredita": 0.0, "attrito": 1.0, "spinta": 0.0, "vento": 0.5,
 	"cresce": 0.55, "compare": 0.02, "sparisce": 0.6, "contatto": 0.0, "emissione": 0.0, "spegne": 0.0, "giorno": 1.0, "sotto": 0.0, "cala": 6.0, "primo": 0.0, "posa": 0.02,
-	"ripete": false, "a_passo": false, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
+	"ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
 }
 
 
@@ -384,7 +438,7 @@ func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 		misura.append(Vector4(s["cresce"], s["compare"], s["sparisce"], s["contatto"]))
 		foglio.append(Vector4(s["foglio_n"], s["tempo"], s["posa"], 1.0 if s["ripete"] else 0.0))
 		luce.append(Vector4(s["emissione"], s["spegne"], s["giorno"], s["sotto"]))
-		altro.append(Vector4(s["primo"], s["cala"], 0.0, 0.0))
+		altro.append(Vector4(s["primo"], s["cala"], s["sparpaglia"], s["lontano"] if float(s["lontano"]) > 0.0 else -float(s["senza_aria"])))
 	assert(strati.size() <= 12, "Scoppi: troppi strati")
 	m.set_shader_parameter(&"moto", moto)
 	m.set_shader_parameter(&"misura", misura)
