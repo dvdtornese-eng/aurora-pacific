@@ -467,3 +467,8 @@ func prova_nessuna_funzione_doppia_negli_shader() -> void:
 				verifica(not firme.has(r.get_string()), "%s/%s: «%s» scritta due volte" % [cartella, f, r.get_string()])
 				firme[r.get_string()] = true
 	verifica(visti >= 10, "shader guardati: %d" % visti)
+	# lo stesso vale per le inquadrature delle foto
+	var nomi: Dictionary = {}
+	for q: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://prove/mondo/inquadrature.json")):
+		verifica(not nomi.has(q["nome"]), "inquadratura «%s» scritta due volte" % q["nome"])
+		nomi[q["nome"]] = true

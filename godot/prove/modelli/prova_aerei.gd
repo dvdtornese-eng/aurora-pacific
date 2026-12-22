@@ -112,6 +112,28 @@ func _gemelli(id: String) -> Array[String]:
 	return suoi
 
 
+## le pale in moto spariscono oltre il «mozzo»: se l'ogiva è più larga di così, sparisce a puntini anche lei (P-38, 22/12)
+func prova_ogiva_resta_intera() -> void:
+	for id: String in _tutti():
+		var mozzo: float = Vestito.mozzo_di(SchedaMezzo.di(StringName(id)))
+		var v: VistaAereo = _monta(id, "mobile")
+		for elica: Node in v.find_children("Elica*", "MeshInstance3D", true, false):
+			var spicchi: int = 0
+			var a: Array = (elica as MeshInstance3D).mesh.surface_get_arrays(0)
+			var punti: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var indici: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for f: int in indici.size() / 3:
+				var c: Vector3 = (punti[indici[f * 3]] + punti[indici[f * 3 + 1]] + punti[indici[f * 3 + 2]]) / 3.0
+				var r: float = Vector2(c.x, c.y).length()
+				if r > mozzo * 1.05 and r < mozzo * 1.5:
+					spicchi |= 1 << int(fposmod(atan2(c.y, c.x), TAU) / TAU * 36.0)
+			var pieni: int = 0
+			for i: int in 36:
+				pieni += spicchi >> i & 1
+			verifica(pieni < 24, "%s: %s, l'ogiva esce dal mozzo di %.2f m (%d spicchi su 36), scrivere «mozzo» nella scheda" % [id, elica.name, mozzo, pieni])
+		v.queue_free()
+
+
 ## chi ha i freni in picchiata li apre in due: sopra vanno su, sotto (gli stessi del flap) giù. All'atterraggio scende solo la metà di sotto
 func prova_freni_in_picchiata() -> void:
 	for id: String in _tutti():

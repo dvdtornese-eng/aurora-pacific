@@ -19,7 +19,7 @@ ricetta["rifinisci"]  (metri, sistema del gioco dopo «posa»: muso a -z, x al c
   morbido   {"giri": 1, "spigolo": 40}: suddivisioni, e angolo oltre il quale uno spigolo resta vivo. Con "fermo": true il disegno
             non scivola sulla pelle (pannelli dritti): da usare quando la texture dell'originale è buona
   tesa      {"onda": 0.5}: via le ammaccature più corte di «onda» metri (vengono dai triangoli grandi e storti degli originali poveri).
-            I punti si muovono solo lungo la normale, al massimo di «fino» (0.015 m); spigoli, bordi d'attacco e dettagli stretti restano fermi
+            I punti si muovono al massimo di «fino» (0.02 m); spigoli, bordi d'attacco e dettagli stretti restano fermi
   stazioni, pianta   vedi forma.py
   innesti   [{"file", "origine": come in prepara_aereo, "pezzi": [{"cilindro": [x, y, raggio], "z": [a, b]}], "facce", "scala", "sposta": [x, y, z]}]
 """
@@ -280,14 +280,16 @@ def tesa(o, m):
     # normali medie in «largo» metri, solo fra punti che guardano dalla stessa parte: contano le pieghe larghe, non le grinze da togliere
     area = passo ** 2
     p = cKDTree(v).query_pairs(m.get('largo', .08), output_type='ndarray')
-    p = p[(nor[p[:, 0]] * nor[p[:, 1]]).sum(1) > .2]
-    M = sparse.coo_matrix((np.r_[area[p[:, 1]], area[p[:, 0]]], (np.r_[p[:, 0], p[:, 1]], np.r_[p[:, 1], p[:, 0]])), shape=(n, n)).tocsr()
-    liscia = nor * area[:, None] + M @ nor
+    intorno = lambda p: sparse.coo_matrix((np.r_[area[p[:, 1]], area[p[:, 0]], area], (np.r_[p[:, 0], p[:, 1], np.arange(n)], np.r_[p[:, 1], p[:, 0], np.arange(n)])), shape=(n, n)).tocsr()
+    liscia = intorno(p[(nor[p[:, 0]] * nor[p[:, 1]]).sum(1) > .2]) @ nor
     liscia /= np.maximum(np.linalg.norm(liscia, axis=1), 1e-9)[:, None]
     gira = np.arccos(np.clip((liscia[e[:, 0]] * liscia[e[:, 1]]).sum(1), -1, 1)) / np.maximum(lung, .012)
     k = np.zeros(n)
     np.maximum.at(k, e[:, 0], gira)
     np.maximum.at(k, e[:, 1], gira)
+    M = intorno(p)                                                # una grinza è sottile: attorno la pelle è piatta. Un bordo no
+    k = np.minimum(k, 60)
+    k = (M @ k) / np.asarray(M.sum(1)).ravel()
     fermo = np.clip((k - m.get('curva', 9)) / m.get('curva', 9), 0, 1)
     for _ in range(2):
         g = fermo.copy()
@@ -297,9 +299,12 @@ def tesa(o, m):
     L = sparse.diags(4 / np.maximum(passo, .008) ** 2) @ (sparse.identity(n) - sparse.diags(1 / grado) @ A)
     mu = (2 * np.pi / m['onda']) ** 4 * area * (1 + 1e5 * fermo ** 2)
     f = splu((L.T @ sparse.diags(area) @ L + sparse.diags(mu)).tocsc())
-    d = ((np.stack([f.solve(mu * v[:, i]) for i in range(3)], 1) - v) * nor).sum(1)
-    d = np.clip(d, -m.get('fino', .015), m.get('fino', .015))
-    scrivi_punti(o.data, v + nor * d[:, None])
+    d = np.stack([f.solve(mu * v[:, i]) for i in range(3)], 1) - v
+    lunga = np.linalg.norm(d, axis=1)
+    fino = m.get('fino', .02)
+    d *= (np.minimum(lunga, fino) / np.maximum(lunga, 1e-9))[:, None]
+    scrivi_punti(o.data, v + d)
+    d = np.linalg.norm(d, axis=1)
     B.di('curvatura', np.quantile(k, [.1, .25, .5, .75, .9, .97]).round(1).tolist(), 'passo', np.median(passo).round(3))
     B.di(f'pelle tesa: spostamento medio {np.abs(d).mean() * 1000:.1f} mm, 99% {np.quantile(np.abs(d), .99) * 1000:.1f} mm, fermi {(fermo > .5).mean() * 100:.0f}%')
 
@@ -325,12 +330,19 @@ def pelle_buona(o, bvh, punti):
 
 def tappa(o, d):
     """vani aperti sotto l'ala: dentro la figura tesa attorno ai dischi (x, z, raggio) la pelle è quella nuova, tirata fra i bordi della vecchia.
-    Ciò che pende sotto si taglia, l'incavo si riempie per uno spessore «spesso»: la maglia è pulita, non quella rotta del vano"""
+    Ciò che pende sotto si taglia, l'incavo si riempie per uno spessore «spesso»: la maglia è pulita, non quella rotta del vano.
+    Sotto una fusoliera o una gondola tonda («giro»: altezza dell'asse, raggio, x dell'asse) x è l'arco misurato dal basso e l'altezza è la distanza dall'asse:
+    così la pelle nuova gira con la vecchia fin sui fianchi, dove vista dal basso sarebbe verticale.
+    «sopra»: si guarda dall'alto. «liscia»: non c'è un vano ma una pelle gualcita, e la nuova la segue anche dentro, senza le grinze.
+    «sporge»: la pelle nuova sta fuori di qualche millimetro e il suo bordo è una linea pulita, come un pannello. A filo le due pelli
+    si attraversano di continuo e la giuntura viene a denti"""
     from scipy.interpolate import RBFInterpolator
     from scipy.spatial import ConvexHull
     giro = np.linspace(0, 2 * np.pi, 64, endpoint=False)
     punti = np.concatenate([np.stack([x + r * np.cos(giro), z + r * np.sin(giro)], 1) for x, z, r in d['dischi']])
     orlo = punti[ConvexHull(punti).vertices]
+    if d.get('dritti'):                                          # lati dritti. Senza, fra due dischi lontani l'orlo si gonfia (TBF e B-25 sono tarati così)
+        orlo = np.concatenate([np.linspace(p, q, 40, endpoint=False) for p, q in zip(orlo, np.roll(orlo, -1, 0))])
     c = orlo.mean(0)
     ang = np.arctan2(*(orlo - c).T[::-1])
     orlo = orlo[np.argsort(ang)]
@@ -339,31 +351,46 @@ def tappa(o, d):
     a = np.linspace(-np.pi, np.pi, lati, endpoint=False)
     raggio = np.interp(a, ang, np.linalg.norm(orlo - c, axis=1), period=2 * np.pi)
     piu = np.stack([np.cos(a), np.sin(a)], 1)
-    for lato in (1, -1) if any(x for x, _, _ in d['dischi']) else (1,):          # sulla mezzeria il vano è uno solo
+    for lato in (1, -1) if (d['giro'][2:] if 'giro' in d else any(x for x, _, _ in d['dischi'])) else (1,):          # sulla mezzeria il vano è uno solo
         bvh = P.albero(o)
-        sotto = lambda q: bvh.ray_cast(Vector((lato * q[0], -q[1], -4)), Vector((0, 0, 1)))[0]
+        if 'giro' in d:
+            asse, r0, x0 = (*d['giro'], 0)[:3]
+            dove = lambda q, h: Vector((lato * (x0 - h * math.sin(q[0] / r0)), -q[1], asse + h * math.cos(q[0] / r0)))
+        else:
+            su = -1 if d.get('sopra') else 1
+            dove = lambda q, h: Vector((lato * q[0], -q[1], su * h))
+
+        def sotto(q):
+            da = dove(q, -4)
+            h = bvh.ray_cast(da, dove(q, 0) - da)[0]
+            return None if h is None else (h - da).length - 4
         prove = []
-        for k in (1.0, 1.02, 1.05, 1.09, 1.14):
+        for k in 1 + np.array([0, .14, .36, .64, 1]) * d.get('attorno', .14):
             for q in c + piu * (raggio * 1)[:, None] + piu * (k - 1) * 1.0:
                 h = sotto(q)
+                if h is not None and -h < d.get('entro', 9):
+                    prove.append((*q, h))
+        if 'liscia' in d:
+            for q in np.concatenate([c + piu[::3] * (raggio * t)[::3, None] for t in np.linspace(.08, .95, 12)]):
+                h = sotto(q)
                 if h is not None:
-                    prove.append((*q, h.z))
+                    prove.append((*q, h))
         if 'punti' in d:
             prove = [(k * x, z, y) for x, z, y in d['punti'] for k in ((1, -1) if x else (1,))]
         prove = np.array(prove)
         for _ in range(1 if d.get('raccorda') or 'punti' in d else 2):            # via i punti caduti in un graffio o su un bordo
-            f = RBFInterpolator(prove[:, :2], prove[:, 2], smoothing=2e-3, neighbors=None)
+            f = RBFInterpolator(prove[:, :2], prove[:, 2], smoothing=d.get('liscia', 2e-3), neighbors=None)
             if d.get('raccorda') or 'punti' in d:
                 break
             e = np.abs(f(prove[:, :2]) - prove[:, 2])
             prove = prove[e < max(.004, 3 * np.median(e))]
         q = np.concatenate([[c]] + [c + piu * (raggio * t)[:, None] for t in np.linspace(0, 1, anelli + 1)[1:]])
         h = f(q)
-        tinta = pelle_buona(o, bvh, [Vector((lato * x, -z, y)) for x, z, y in prove[::4]])
+        tinta = pelle_buona(o, bvh, [dove((x, z), y) for x, z, y in prove[::4]])
 
         def tappo(alto, basso):
             bm = bmesh.new()
-            fogli = [[bm.verts.new((lato * x, -z, y)) for (x, z), y in zip(q, hh)] for hh in (alto, basso)]
+            fogli = [[bm.verts.new(dove(p, y)) for p, y in zip(q, hh)] for hh in (alto, basso)]
             i = lambda r, k: 1 + (r - 1) * lati + k % lati if r else 0
             for v in fogli:
                 for k in range(lati):
@@ -389,11 +416,49 @@ def tappa(o, d):
             t = bpy.data.objects.new('tappo', me)
             bpy.context.scene.collection.objects.link(t)
             return t
-        for che, t in (('DIFFERENCE', tappo(h, h * 0 - 3)), ('UNION', tappo(h + d.get('spesso', .06), h))):
+        for che, t in (('DIFFERENCE', tappo(h, h * 0 - 3)), ('UNION', tappo(h + d.get('spesso', .06), h - d.get('sporge', 0)))):
             opera(o, t, che)
             bpy.data.objects.remove(t)
         senza_vuoti(o)
         B.di(f'vano chiuso, lato {lato:+d}: {len(prove)} punti di pelle buona, scarto {np.abs(f(prove[:, :2]) - prove[:, 2]).max() * 1000:.0f} mm')
+
+
+def riempi(o, d):
+    """vetri che nell'originale mancano (telai vuoti): un solido scuro appena dentro i telai, che restano in rilievo. «sezioni»: [z, [[x, y]…]]
+    dalla mezzeria in alto al fianco in basso, metà destra; «cupola»: centro e raggi. «tinta»: punti di vetro dell'originale, da cui si prende il colore"""
+    bm = bmesh.new()
+    if 'cupola' in d:
+        (x, y, z), (a, b, c) = d['cupola']['centro'], d['cupola']['raggi']
+        bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=1)
+        for v in bm.verts:
+            v.co = (x + v.co.x * a, -z + v.co.y * c, y + v.co.z * b)
+    else:
+        giri = [[bm.verts.new((k * x, -z, y)) for k, fila in ((1, p), (-1, p[:0:-1])) for x, y in fila] for z, p in d['sezioni']]
+        n = len(giri[0])
+        for g, h in zip(giri, giri[1:]):
+            for i in range(n):
+                bm.faces.new((g[i], g[(i + 1) % n], h[(i + 1) % n], h[i]))
+        bm.faces.new(giri[0])
+        bm.faces.new(giri[-1])
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    tinta = pelle_buona(o, P.albero(o), [Vector((x, -z, y)) for x, y, z in d['tinta']])
+    strato = bm.loops.layers.uv.new(o.data.uv_layers.active.name)
+    for f in bm.faces:
+        for l in f.loops:
+            l[strato].uv = tinta
+    me = bpy.data.meshes.new('vetro')
+    bm.to_mesh(me)
+    bm.free()
+    for m in o.data.materials:
+        me.materials.append(m)
+    t = bpy.data.objects.new('vetro', me)
+    bpy.context.scene.collection.objects.link(t)
+    opera(o, t, 'UNION')
+    bpy.data.objects.remove(t)
+    senza_vuoti(o)
 
 
 def senza_vuoti(o):
@@ -487,6 +552,21 @@ def innesta(corpo, g, cartella):
         t = cilindro(p['cilindro'], p['z'])
         opera(k, t, 'INTERSECT')
         bpy.data.objects.remove(t)
+        if 'pala' in p:                                           # di un'elica si prende una pala sola, la più dritta, ripetuta agli angoli voluti: l'ogiva resta quella di questo aereo
+            x, y, raggio = p['cilindro']
+            angolo, mezza, da = p['pala']
+            gira = lambda a: Matrix.Translation((x, 0, y)) @ Matrix.Rotation(-math.radians(a), 4, 'Y') @ Matrix.Translation((-x, 0, -y))
+            t = scatola([[x + da, x + raggio * 1.1], [y - mezza, y + mezza], p['z']])
+            t.data.transform(gira(angolo))
+            opera(k, t, 'INTERSECT')
+            bpy.data.objects.remove(t)
+            bm, una = bmesh.new(), k.data.copy()
+            for a in p['angoli']:
+                una.transform(gira(a - angolo))
+                bm.from_mesh(una)
+                una.transform(gira(angolo - a))
+            bm.to_mesh(k.data)
+            bm.free()
         presi.append(k)
     bpy.data.objects.remove(altro)
     for k in presi[1:]:
@@ -496,6 +576,9 @@ def innesta(corpo, g, cartella):
     B.riduci(k, g['facce'], 1e-6)
     s = g.get('scala', 1)
     k.data.transform(Matrix.Translation((g['sposta'][0], -g['sposta'][2], g['sposta'][1])) @ Matrix.Scale(s, 4))
+    if g.get('specchio'):                                         # elica che gira al contrario dell'altra
+        k.data.transform(Matrix.Scale(-1, 4, (1, 0, 0)))
+        k.data.flip_normals()
     # tutti e due con lo stesso elenco di materiali: dopo l'unione ogni faccia sa ancora di chi è
     mio = k.data.materials[0]
     corpo.data.materials.append(mio)
@@ -584,6 +667,8 @@ def main():
         spiana(o, r['spiana'])
     for d in r.get('tappa', []):
         tappa(o, d)
+    for d in r.get('riempi', []):
+        riempi(o, d)
     if r.get('stazioni'):
         forma.stazioni(o, r['stazioni'])
     v = leggi_punti(o.data)
