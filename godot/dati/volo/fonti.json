@@ -448,6 +448,27 @@
    "anno": "",
    "indirizzo": "https://320thbg.org/b-26_models.html",
    "tipo": "ripiego"
+  },
+  "ACP_PB4Y1": {
+   "titolo": "Airplane Characteristics & Performance PB4Y-1",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944",
+   "indirizzo": "https://www.generalstaff.org/CDA/Air/B-24/PB4Y-1_Privateer_ACP_1-NOV-1944_YipBook.pdf",
+   "tipo": "primaria"
+  },
+  "DANAS2": {
+   "titolo": "Dictionary of American Naval Aviation Squadrons, vol. 2, appendice 1",
+   "ente": "Naval History and Heritage Command",
+   "anno": "2000",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/dictionary-of-american-naval-aviation-squadrons-volume-2/pdfs/appen1-2.pdf",
+   "tipo": "istituzionale"
+  },
+  "MCARA_PB4Y": {
+   "titolo": "PB4Y-1/B-24D Liberator",
+   "ente": "Marine Corps Aviation Reconnaissance Association",
+   "anno": "2017",
+   "indirizzo": "http://www.mcara.us/PB4Y-1.php",
+   "tipo": "secondaria"
   }
  }
 }

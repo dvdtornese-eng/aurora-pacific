@@ -162,7 +162,7 @@
    "radiale": { "file": "motore_radiale", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.14], "tono_alto": [0.82, 1.1], "db": -11, "db_altri": -7, "unit": 45, "passaggio": "passaggio", "aerei": ["f4f", "f4u", "f6f", "p47", "tbf", "sbd", "t28", "sb2c"] },
    "radiale_giapponese": { "file": "motore_radiale_giapponese", "tono_basso": [0.85, 1.25], "tono_crociera": [0.82, 1.16], "tono_alto": [0.84, 1.12], "db": -13, "db_altri": -9, "unit": 45, "passaggio": "passaggio_giapponese", "aerei": ["a6m", "zero", "b5n", "d3a", "j2m", "n1k", "ki43", "jfight", "shinden"] },
    "bimotore": { "file": "motore_bimotore", "tono_basso": [0.88, 1.2], "tono_crociera": [0.85, 1.12], "tono_alto": [0.85, 1.08], "db": -11, "db_altri": -7, "unit": 60, "passaggio": "passaggio", "aerei": ["b25", "g3m", "ki21", "g4m"] },
-   "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -8, "db_altri": -5, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "b29"] },
+   "quadrimotore": { "file": "motore_quadrimotore", "tono_basso": [0.9, 1.15], "tono_crociera": [0.88, 1.1], "tono_alto": [0.88, 1.08], "db": -8, "db_altri": -5, "unit": 80, "passaggio": "passaggio", "aerei": ["b17", "pb4y", "b29"] },
    "linea": { "file": "motore_linea", "strati": ["basso", "alto"], "tono_basso": [0.8, 1.25], "tono_alto": [0.75, 1.1], "db": -9, "db_altri": -6, "unit": 45, "passaggio": "passaggio", "aerei": ["p51", "p40", "p38", "spitfire", "ki61"] }
   },
   "per_squadra": ["radiale_giapponese", "radiale"]

@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "pb4y"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
 
@@ -103,12 +103,12 @@ func prova_parti_mobili() -> void:
 		v.queue_free()
 
 
-## bimotori e aerei con due derive: anche il secondo pezzo c'è e si muove
+## bimotori, quadrimotori e aerei con due derive: anche gli altri pezzi ci sono e si muovono
 func _gemelli(id: String) -> Array[String]:
 	var suoi: Array[String] = []
 	var s: SchedaMezzo = SchedaMezzo.di(StringName(id))
-	if (s.punti.get(&"eliche", []) as Array).size() > 1:
-		suoi.append("Elica_2")
+	for i: int in range(2, (s.punti.get(&"eliche", []) as Array).size() + 1):       # due motori, o quattro
+		suoi.append("Elica_%d" % i)
 	if s.grezza.get("due_derive", false):
 		suoi.append("Timone_2")
 	return suoi

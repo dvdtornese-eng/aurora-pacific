@@ -120,7 +120,18 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["tronco_di_coda", "coda", Vector3(0.0, 0.0, 7.6)], ["deriva", "deriva", Vector3(0.0, 0.6, 7.8)],
 		["piano_sx", "piano_sx", Vector3(-2.2, 0.8, 8.0)], ["piano_dx", "piano_dx", Vector3(2.2, 0.8, 8.0)],
 		["radice_sx", "ala_sx", Vector3(-2.8, 0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-6.9, 0.5, 0.3)], ["punta_sx", "ala_sx", Vector3(-9.4, 0.5, 0.2)],
-		["radice_dx", "ala_dx", Vector3(2.8, 0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(6.9, 0.5, 0.3)], ["punta_dx", "ala_dx", Vector3(9.4, 0.5, 0.2)]]},	# due travi al posto della coda: fino al bordo d'uscita ognuna va con la radice della sua ala, dietro col suo piano; «deriva» e «tronco» sono il piano in mezzo
+		["radice_dx", "ala_dx", Vector3(2.8, 0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(6.9, 0.5, 0.3)], ["punta_dx", "ala_dx", Vector3(9.4, 0.5, 0.2)]]},
+	# quattro motori: quelli esterni e le loro eliche vanno con la radice dell'ala
+	"pb4y": {"leggeri": 7300, "motore_z": -99.0, "gondola": [3.38, 0.95, -1.0], "ala_x": 1.35, "ala_z": 3.2, "coda_z": 8.4, "stab_x": 0.8, "deriva_y": 0.55,
+		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx", "Elica_3": "radice_dx", "Elica_4": "radice_sx"}, "semi": [
+		["motore_sx", "motore", Vector3(-3.38, 0.4, -2.1)], ["motore_dx", "motore", Vector3(3.38, 0.4, -2.1)],
+		["muso", "fusoliera", Vector3(0.0, -0.4, -6.6)], ["abitacolo", "fusoliera", Vector3(0.0, 0.5, -3.5)],
+		["ventre", "fusoliera", Vector3(0.0, -0.9, 0.6)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, -0.2, 5.3)],
+		["tronco_di_coda", "coda", Vector3(0.0, -0.3, 10.6)], ["deriva", "deriva", Vector3(0.0, 0.8, 10.8)],
+		["piano_sx", "piano_sx", Vector3(-2.6, 0.85, 10.8)], ["piano_dx", "piano_dx", Vector3(2.6, 0.85, 10.8)],
+		["radice_sx", "ala_sx", Vector3(-5.2, 0.7, 0.6)], ["ala_sx", "ala_sx", Vector3(-12.2, 1.05, 0.5)], ["punta_sx", "ala_sx", Vector3(-15.4, 1.2, 0.5)],
+		["radice_dx", "ala_dx", Vector3(5.2, 0.7, 0.6)], ["ala_dx", "ala_dx", Vector3(12.2, 1.05, 0.5)], ["punta_dx", "ala_dx", Vector3(15.4, 1.2, 0.5)]]},
+	# due travi al posto della coda: fino al bordo d'uscita ognuna va con la radice della sua ala, dietro col suo piano; «deriva» e «tronco» sono il piano in mezzo
 	"p38": {"motore_z": -99.0, "gondola": [2.39, 0.85, -1.0], "ala_x": 0.6, "ala_z": 2.4, "coda_z": 2.4, "stab_x": 0.9, "deriva_y": 9.0,
 		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx"}, "semi": [
 		["motore_sx", "motore", Vector3(-2.39, 0.0, -1.9)], ["motore_dx", "motore", Vector3(2.39, 0.0, -1.9)],

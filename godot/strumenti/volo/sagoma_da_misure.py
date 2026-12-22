@@ -75,8 +75,10 @@ def sagoma(g):
         x = 0.1 + q["semi"] / 2.0
         fuori.append(scatola("coda", lato, [lato * x, q["y"], q["z"] + q["corda"] * 0.3], [q["semi"] / 2.0, 0.08, q["corda"] * 0.3]))
         fuori.append(scatola("equilibratore", lato, [lato * x, q["y"], q["z"] + q["corda"] * 0.8], [q["semi"] / 2.0, 0.06, q["corda"] * 0.2]))
-    fuori.append(scatola("coda", 0, [0, d["y"], d["z"] + d["corda"] * 0.3], [0.07, d["mezza_altezza"], d["corda"] * 0.3]))
-    fuori.append(scatola("timone", 0, [0, d["y"], d["z"] + d["corda"] * 0.8], [0.06, d["mezza_altezza"], d["corda"] * 0.2]))
+    for lato in (-1, 1) if d.get("x") else (0,):              # due derive in punta alla coda (B-25, B-24), o una sola in mezzo
+        x = lato * d.get("x", 0.0)
+        fuori.append(scatola("coda", lato, [x, d["y"], d["z"] + d["corda"] * 0.3], [0.07, d["mezza_altezza"], d["corda"] * 0.3]))
+        fuori.append(scatola("timone", lato, [x, d["y"], d["z"] + d["corda"] * 0.8], [0.06, d["mezza_altezza"], d["corda"] * 0.2]))
     for r in g.get("radiatori", []):
         fuori.append(scatola("radiatore", 0, [0, r["y"], r["z"]], r["meta"]))
     for m in g["munizioni"]:
