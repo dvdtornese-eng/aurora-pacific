@@ -54,6 +54,7 @@ const float VICINO_DA = 0.12;
 const float VICINO_A = 0.55;
 const float LATO_MINUTE = 5.3;
 const float MINUTE_FORZA = 0.8;
+const float LATO_SCHIUMETTE = 9.0;      // m coperti dalla trama che sfrangia la schiuma vista da vicino
 
 // l'orizzonte vero: la gonna, oltre MARE_PIEGA, si alza piano fino a finire alla depressione sqrt(2 · quota / raggio)
 // della Terra tonda (2,1 gradi da 4.300 m). Gemella di MagliaMare.depressione_disegnata()
@@ -170,15 +171,11 @@ float luccichio(vec2 p, vec2 dpx, vec2 dpy, vec2 asse, vec2 pendenza, float quan
 	return acceso * max(1.0 - dot(f, f), 0.0) * (0.45 + 1.1 * caso.y) * smoothstep(0.0, 0.03, quanti);
 }
 
-// Passando a pelo d'acqua: scie di schiuma sottili in fila col vento e creste piccole. Sono ciò che dà la velocità.
-// Senza letture (rumore a celle), a parte la grana presa dalle increspature minute
-float schiumette(vec2 nel_vento, float grana, float ventoso) {
-	float stria = rumore2(nel_vento / vec2(19.0, 1.5)).x;
-	float dove = rumore2(nel_vento / vec2(73.0, 26.0) + 5.1).y;
-	float scie = smoothstep(0.64, 0.86, stria) * smoothstep(0.42, 0.72, dove) * smoothstep(0.04, 0.22, grana) * 0.34;
-	float crestina = smoothstep(0.70, 0.92, rumore2(nel_vento / vec2(1.3, 3.1) + 11.0).x)
-			* smoothstep(0.55, 0.85, rumore2(nel_vento / vec2(17.0, 29.0) + 2.3).x) * smoothstep(0.02, 0.16, grana) * 0.8;
-	return max(scie, crestina) * ventoso;
+// Passando a pelo d'acqua: creste piccole che si rompono. Sono ciò che dà la velocità. `nata` è la schiuma delle onde medie (dal
+// ripiegamento, nella cottura) e decide dove: un rumore a celle faceva trattini tutti in fila, come tegole. `filo` le sfrangia
+float schiumette(float filo, float nata) {
+	float copre = smoothstep(0.0, 0.55, nata);
+	return smoothstep(0.98 - copre * 0.8, 1.30 - copre * 0.8, filo) * smoothstep(0.02, 0.35, copre) + copre * copre * 0.30;
 }
 
 // merletto di schiuma: `quanta` è la parte di superficie coperta; da lontano resta la media
@@ -436,6 +433,19 @@ void fragment() {
 		grana = fract(s1.w * 3.7 + s0.w * 2.3 + medio.a);
 		bianca = max(bianca, smoothstep(0.38, 0.85, quanta) * (0.60 + 0.40 * grana));
 	}
+	// a pelo d'acqua il bianco pieno sembrerebbe carta: una lettura della trama (punti storti: non si ripete a griglia) lo buca
+	if (presso_q > 0.0 && schiuma_accesa) {
+		vec4 t = textureGrad(schiuma_trama, p1 / LATO_SCHIUMETTE, dpx / LATO_SCHIUMETTE, dpy / LATO_SCHIUMETTE);
+		float filo = t.r * 0.6 + t.b * 0.4;
+		bianca *= mix(1.0, 0.25 + 0.75 * smoothstep(0.20, 0.70, filo), presso_q);
+		// col temporale le creste le disegnano già quelle di sopra: qui restano appena
+		float ventoso = smoothstep(4.0, 10.0, length(vento)) * 0.75 * (1.0 - 0.7 * tempesta);
+		float m = schiumette(filo, s1.w) * ventoso * presso_q * riparo;
+		if (m > bianca) {
+			bianca = m;
+			grana = 0.6;
+		}
+	}
 	// strie di schiuma nel vento, col temporale
 	if (tempesta > 0.3) {
 		float stria = texture(dettagli, vec2(nel_vento.x / 620.0 - tempo_mondo * 0.02, nel_vento.y / 88.0)).a;
@@ -503,15 +513,6 @@ void fragment() {
 		bianca = max(bianca, (1.0 - smoothstep(0.5, 4.5 + impronta, d)) * smoothstep(-7.0, -2.5, fondo.x) * (0.45 + 0.35 * medio.a) * pezzi * float(schiuma_accesa));
 		// l'ultimo palmo d'acqua lascia vedere la sabbia bagnata
 		col = mix(col, SABBIA * 0.55 * (sole_mite * max(sole_dir.y, 0.2) + luce_diffusa), (1.0 - smoothstep(0.05, 0.9, prof)) * 0.6);
-	}
-	if (presso_q > 0.0 && schiuma_accesa && tempesta < 0.999) {
-		// col temporale le strie le disegnano già quelle di sopra: qui restano appena
-		float ventoso = smoothstep(4.0, 10.0, length(vento)) * 0.75 * (1.0 - 0.7 * tempesta);
-		float m = schiumette(nel_vento - vec2(tempo_mondo * 0.55, 0.0), minute.z, ventoso) * presso_q * riparo;
-		if (m > bianca) {
-			bianca = m;
-			grana = 0.6;
-		}
 	}
 	// scie delle navi
 	if (scia.schiuma > bianca) {
