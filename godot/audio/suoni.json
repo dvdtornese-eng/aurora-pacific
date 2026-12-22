@@ -4,7 +4,37 @@
  "tetto_voci": { "mobile": 32, "low": 32, "altri": 56 },
  "kill_cam_mondo_db": -9.0,
  "radio_abbassa_db": -10.0,
-  "voce_db": 2.0,
+ "voce_db": 2.0,
+
+ "radio": {
+  "_come_si_legge": "La radio di battaglia (audio/coda_radio.gd). attesa_massima_s: chi aspetta di più si scarta. respiro_s: pausa fra due battute (respiro_urgente_s per le urgenze). ripeti_dopo_s: la stessa frase non prima di così. stacco_s: quanto si sfuma chi viene interrotto. abbassa_ancora_s: il mondo resta basso tanto dopo l'ultima voce. senza_voce: quanto tiene il canale una battuta non registrata. voci: chi ha un timbro suo, «altre» vale per tutti i piloti. timbri: radio = filtro, squelch e fruscio; alti_hz e bassi_hz = la banda; fruscio_db e voce_db = correzioni; sotto = anelli sotto la voce (righe di «suoni»). nomi: chi parla, nei sottotitoli. sistema: le frasi dette da sé (radio_*), pausa_s fra due richieste.",
+  "attesa_massima_s": 8.0,
+  "respiro_s": 0.3,
+  "respiro_urgente_s": 0.12,
+  "ripeti_dopo_s": 10.0,
+  "stacco_s": 0.08,
+  "abbassa_ancora_s": 0.6,
+  "sistema_aspetta_s": 0.5,
+  "gia_detto_s": 1.5,
+  "senza_voce": { "minimo_s": 1.6, "base_s": 0.6, "parole_al_secondo": 2.7 },
+  "voci": { "controllo": "terra", "mitragliere": "interfono" },
+  "altre": "aereo",
+  "timbri": {
+   "terra": { "radio": true, "alti_hz": 450, "bassi_hz": 2600, "sporco": 0.2, "fruscio_db": -5, "voce_db": 0 },
+   "aereo": { "radio": true, "alti_hz": 360, "bassi_hz": 3100, "sporco": 0.28, "fruscio_db": 1, "voce_db": 0, "sotto": ["radio_motore"] },
+   "interfono": { "radio": false, "voce_db": 2, "sotto": ["interfono_vento", "interfono_motore"] }
+  },
+  "nomi": { "controllo": "MIDWAY", "capo": "LEADER", "tre": "RED THREE", "quattro": "RED FOUR", "sei": "SIX", "otto": "EIGHT", "mitragliere": "GUNNER", "gregario": "WINGMAN" },
+  "sistema": {
+   "abbattuto": { "pausa_s": 20, "ogni": 3 },
+   "bombardiere_giu": { "pausa_s": 30 },
+   "in_coda": { "pausa_s": 15, "entro_m": 500 },
+   "fumo": { "pausa_s": 90, "da_forza": 0.3, "fumi": ["bianco", "nero", "olio"] },
+   "quota": { "pausa_s": 8, "scende_ms": 8, "entro_s": 3.0 },
+   "munizioni": { "pausa_s": 90, "sotto": 0.2 },
+   "disperso": { "pausa_s": 60 }
+  }
+ },
 
  "suoni": {
   "mia_mg50": { "file": ["mg50"], "bus": "Armi", "db": -9, "priorita": 92, "anello": true, "_cadenza": "12,5 colpi/s [DA VERIFICARE]" },
@@ -53,6 +83,9 @@
   "squelch_apri": { "file": ["squelch_apri"], "bus": "Voci", "db": -5, "priorita": 100, "insieme": 1 },
   "squelch_chiudi": { "file": ["squelch_chiudi"], "bus": "Voci", "db": -5, "priorita": 100, "insieme": 1 },
   "fruscio": { "file": ["fruscio"], "bus": "Voci", "db": -5, "priorita": 100, "anello": true },
+  "radio_motore": { "file": ["motore_radiale_alto"], "bus": "Voci", "db": -17, "priorita": 100, "anello": true },
+  "interfono_vento": { "file": ["vento"], "bus": "Voci", "db": -15, "priorita": 100, "anello": true },
+  "interfono_motore": { "file": ["motore_radiale_basso_dentro"], "bus": "Voci", "db": -21, "priorita": 100, "anello": true },
 
   "ui_clic": { "file": ["ui_clic"], "bus": "Interfaccia", "db": -4, "tono_var": 0.04 },
   "ui_conferma": { "file": ["ui_conferma"], "bus": "Interfaccia", "db": -4 },
@@ -85,6 +118,7 @@
   "TOCCO": { "suoni": ["tocco"], "su_di_me": ["tocco_mio"], "per_nome": { "mare": ["acqua"] } },
   "AGGANCIO": { "suoni": ["sgancio"], "su_di_me": ["aggancio_mio"] },
   "RADIO": { "speciale": "radio" },
+  "STRUMENTO": { "speciale": "strumento" },
   "FINE": { "speciale": "fine" }
  },
  "eventi_muti": {
@@ -93,8 +127,7 @@
   "DECOLLO": "lo racconta già il motore",
   "ORDINE": "l'ordine si sente alla radio (evento RADIO)",
   "OBIETTIVO": "lo mostra l'interfaccia",
-  "FASE": "la annuncia la radio",
-  "STRUMENTO": "lo dicono la radio e lo strumento spento"
+  "FASE": "la annuncia la radio"
  },
 
  "armi": {
