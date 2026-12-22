@@ -3,12 +3,15 @@
 // né se i duelli durano così: quello lo dice il gioco. Che cosa fanno i giocatori finti sta in copioni/<id>.mjs, uno per missione.
 // Uso: node godot/strumenti/campagna/prova-a-secco.mjs [id] [--racconta[=giocatore]]
 import { pathToFileURL } from 'node:url';
-import { alPosto, elencoMissioni, leggi, vera } from './missione.mjs';
+import { RITARDATI, alPosto, elencoMissioni, leggi, vera } from './missione.mjs';
 
 const DT = 0.1;                         // il motore valuta gli inneschi ogni 6 passi da 1/60
 const NODO = 0.5144;                    // m/s
 const SILURO = 17;                      // m/s, 33 nodi: scelta di gioco vicina al Mk 13
 const SILURO_91 = 21.6;                 // m/s, 42 nodi: il siluro giapponese, come in nucleo/missione/ordigno.gd
+const RESTA_AVANTI = 0.84, RITARDO = 3;   // la bomba che rimbalza: quanta velocità le resta, e i secondi fra la fiancata e lo scoppio, come in nucleo/missione/ordigno.gd
+const RIMBALZA = ['rimbalzo', 'diretta'];   // «cosa» in un passo: la bomba ritardata che salta sull'acqua, e quella lasciata troppo vicino, che prende la nave dritta e vale la metà
+const LANCIO_RASO = 400;                // m dalla nave: dove la lascia chi vola col computer (nucleo/missione/compiti.gd)
 const PICCHIATA = 118;                  // m/s, scelta di gioco come nel Coordinatore
 const SALITA = 28;                      // m/s, quanto in fretta cambia quota un aereo finto
 const RIPIDA = 70 * Math.PI / 180;      // angolo della picchiata (SBD: F25 dell'operazione 3)
@@ -17,6 +20,7 @@ const VIRA = 2.2;                        // gradi al secondo: quanto vira una na
 const FRENA = 0.2 / 0.5144, PRENDE = 0.12 / 0.5144;   // nodi al secondo: come nucleo/missione/navigazione.gd
 const RESTA_INDIETRO = 0.55;             // chi insegue un giocatore che corre dritto in picchiata («semina» in un passo): scelta di gioco
 const A_SEGNO = 20;                     // proiettili a segno su una nave in una passata: scelta di gioco
+const LAMPO = 3;                       // secondi: un obiettivo riuscito prima di così non l'ha giocato nessuno (la stessa soglia di prove/giocate/gioca.gd)
 const SPARISCE = 110;                  // secondi: una nave che affonda è ancora lì, ferma, finché l'acqua non la copre (nucleo/missione/navigazione.gd)
 const cadutaBomba = (q, giu = 0) => (Math.sqrt(giu * giu + 2 * 9.81 * q) - giu) / 9.81;   // giu = velocità verticale allo sgancio
 const primaDiPicchiare = (da, a) => (da - a) / Math.tan(RIPIDA);   // metri sul piano che servono per scendere fin lì
@@ -149,15 +153,15 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     const c = g.adesso, v = g.velocita * (io.semina.includes(g.id) ? RESTA_INDIETRO : 1);
     if (c.tipo === 'mitraglia') mitraglia(g, c, v);
     else if (c.bersagli) {
-      const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda';
+      const meta = luogoFisso(c.bersagli[1] ?? c.bersagli[0]), d = piano(g.p, meta), silura = c.tipo === 'silura', dritto = c.tipo === 'bombarda', salta = silura && RITARDATI.includes(g.carico);
       if (d > 5) muovi(g, [meta[0], silura ? 40 : c.quota_m ?? g.p[1], meta.at(-1)], v);
       c.bersagli.forEach((b, i) => {
         if (g.t_sgancio[i] !== undefined || g.sezioni[i] <= 0) return;
-        const viaggio = silura ? Math.max(0, piano(g.p, luogoFisso(b))) / (g.carico === 'siluro_91' ? SILURO_91 : SILURO) : dritto ? cadutaBomba(g.p[1]) : cadutaBomba(c.sgancio_quota_m, PICCHIATA * Math.sin(RIPIDA));
-        if (d < (silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
+        const viaggio = salta ? piano(g.p, luogoFisso(b)) / v / RESTA_AVANTI : silura ? Math.max(0, piano(g.p, luogoFisso(b))) / (g.carico === 'siluro_91' ? SILURO_91 : SILURO) : dritto ? cadutaBomba(g.p[1]) : cadutaBomba(c.sgancio_quota_m, PICCHIATA * Math.sin(RIPIDA));
+        if (d < (salta ? LANCIO_RASO : silura ? 1000 : dritto ? v * viaggio : primaDiPicchiare(g.p[1], c.sgancio_quota_m))) g.discesa[i] ??= t;
         if (g.discesa[i] === undefined || t < g.discesa[i] + (silura || dritto ? 0 : (g.p[1] - c.sgancio_quota_m) / PICCHIATA)) return;
-        g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura ? 'siluro' : 'bomba');
-        for (let k = 0; k < g.sezioni[i] * (C.bombe_per_aereo?.[g.id] ?? 1); k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i], G) ?? (silura ? 0 : Infinity)), nome: silura ? 'siluro' : 'bomba' });
+        g.t_sgancio[i] = t; evento('SGANCIO', g.id, undefined, silura && !salta ? 'siluro' : 'bomba');
+        for (let k = 0; k < g.sezioni[i] * (C.bombe_per_aereo?.[g.id] ?? 1); k++) bombe.push({ t: t + viaggio + k * (c.intervallo_s ?? 0), b, di: g.id, colpisce: !C.mancano?.includes(g.id) && k < (C.a_segno?.[g.id]?.(g.sezioni[i], G) ?? (silura ? 0 : Infinity)), nome: salta ? 'rimbalzo' : silura ? 'siluro' : 'bomba' });
       });
       if (g.t_sgancio.every((x, i) => x !== undefined || g.sezioni[i] <= 0) && c.uscita && g.vivi > 0) { const k = g.sezioni; ordina(g, { tipo: 'rotta', punti: [m.punti[c.uscita]], poi: 'esci' }); g.mira = c; g.sezioni = k; g.via = true; }
     } else if (c.tipo === 'rotta') { if (g.k < c.punti.length && muovi(g, c.punti[g.k], v)) g.k++; if (g.k >= c.punti.length) { if (c.poi === 'gira') g.k = 0; else if (c.poi === 'esci') g.via = true; else muovi(g, scarto(g.p, g.rotta, [1000, 0, 0]), v); } }
@@ -181,7 +185,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
   /** il giocatore finto lascia «quante» bombe su «su»; quante vanno a segno lo dice il passo (a_segno) o il giocatore */
   function lascia(x, dopo_s) {
     const giuste = x.a_segno ?? G.a_segno ?? 0;
-    for (let k = 0; k < (x.quante ?? 1); k++) { evento('SGANCIO', 'giocatore', undefined, x.cosa); bombe.push({ t: t + dopo_s, b: x.su, di: 'giocatore', colpisce: giuste > k, nome: x.cosa }); }
+    for (let k = 0; k < (x.quante ?? 1); k++) { evento('SGANCIO', 'giocatore', undefined, RIMBALZA.includes(x.cosa) ? 'bomba' : x.cosa); bombe.push({ t: t + dopo_s, b: x.su, di: 'giocatore', colpisce: giuste > k && (!RIMBALZA.includes(x.cosa) || RITARDATI.includes(m.giocatore.carico)), nome: x.cosa }); }
     nota({ che: 'il giocatore sgancia su', chi: x.su });
   }
 
@@ -225,7 +229,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     else if (x.fai === 'parti') { evento('DECOLLO', 'giocatore', undefined, navi.has(io.a_terra) ? 'ponte' : 'pista'); nota({ che: 'il giocatore decolla da', chi: io.a_terra }); io.a_terra = undefined; io.carrello = false; avanti(); }
     else if (x.fai === 'vai') { const l = Array.isArray(x.a) ? x.a : luogoFisso(x.a) ?? io.p; if (muovi(io, [l[0], x.quota ?? quota(l), l.at(-1)], v, x.storto?.(G) ?? 0) || (x.entro_m && piano(io.p, l) < x.entro_m)) if (!x.finche) avanti(); }
     else if (x.fai === 'sgancia') { const n = luogoFisso(x.su); muovi(io, [n[0], x.quota, n.at(-1)], v);
-      if (piano(io.p, n) < (G.sgancia_a_m ?? x.entro_m)) { lascia(x, x.cosa === 'siluro' ? piano(io.p, n) / SILURO : cadutaBomba(io.p[1])); avanti(); } }
+      if (piano(io.p, n) < (G.sgancia_a_m ?? x.entro_m)) { lascia(x, x.cosa === 'siluro' ? piano(io.p, n) / SILURO : RIMBALZA.includes(x.cosa) ? piano(io.p, n) / v / RESTA_AVANTI : cadutaBomba(io.p[1])); avanti(); } }
     else if (x.fai === 'picchia') {   // va sopra la nave alla quota che ha, si butta giù e sgancia a «sgancio_m»; con quante: 0 non sgancia
       const n = luogoFisso(x.su), d = piano(io.p, n), giu = PICCHIATA * Math.sin(RIPIDA);
       if (io.prossimo === undefined && d > primaDiPicchiare(io.p[1], x.sgancio_m)) { muovi(io, [n[0], x.quota ?? io.p[1], n.at(-1)], v); return; }
@@ -243,7 +247,7 @@ export function gioca(missione, testi, chi, lingua = 'en') {
       const d = piano(io.p, preda.p);
       if (d > 300) muovi(io, preda.p, Math.min(d / DT, v));
       if (d >= 900) io.dietro = undefined; else if (G.dietro?.includes(preda.id) && io.dietro?.gruppo !== preda.id) io.dietro = { gruppo: preda.id, da: t };
-      if (d >= 900 || G.ogni === undefined) return;
+      if (d >= 900 || G.ogni === undefined || x.non_spara) return;   // non_spara: gli sta dietro e basta
       io.prossimo ??= t + 8;
       if (t >= io.prossimo) { cade(preda.id, 'giocatore'); io.prossimo = t + G.ogni; }
     }
@@ -270,7 +274,10 @@ export function gioca(missione, testi, chi, lingua = 'en') {
     for (const n of navi.values()) if (n.vuole_nodi !== undefined) { const manca = n.vuole_nodi - n.nodi; n.nodi += Math.max(-FRENA * DT, Math.min(PRENDE * DT, manca)); }
     for (const n of navi.values()) if (colpi(n.id) > 0) n.p = scarto(n.p, n.rotta, [n.nodi * NODO * DT, 0, 0]);
     for (const g of gruppi.values()) if (g.in_volo && (g.vivi > 0 || g.mira)) vola(g);
-    for (const b of bombe.filter(x => x.t <= t && !x.fatto)) { b.fatto = true; if (!b.colpisce) { evento('SCOPPIO_BOMBA', undefined, b.di, 'mare'); continue; } evento(b.nome === 'siluro' ? 'SILURO_A_SEGNO' : 'SCOPPIO_BOMBA', b.b, b.di, b.nome === 'siluro' ? undefined : navi.has(b.b) ? 'nave' : 'terra'); if (b.nome !== 'siluro' || !m.regole.siluri_difettosi) colpito(b.b, b.di, b.nome === 'siluro' ? 3 : 1); }   // un siluro vale tre bombe, come nel motore
+    for (const b of bombe.filter(x => x.t <= t && !x.fatto)) {
+      // rimbalzando arriva alla fiancata e aspetta lì di scoppiare: alla linea d'acqua vale per due
+      if (RIMBALZA.includes(b.nome) && b.colpisce && !b.contro) { if (b.nome === 'rimbalzo') evento('RIMBALZO', undefined, b.di, 'mare'); evento('RIMBALZO', b.b, b.di, b.nome === 'rimbalzo' ? 'nave' : 'diretta'); b.contro = true; b.t = t + RITARDO; continue; }
+      b.fatto = true; if (!b.colpisce) { evento('SCOPPIO_BOMBA', undefined, b.di, 'mare'); continue; } evento(b.nome === 'siluro' ? 'SILURO_A_SEGNO' : 'SCOPPIO_BOMBA', b.b, b.di, b.nome === 'siluro' ? undefined : navi.has(b.b) ? 'nave' : 'terra'); if (b.nome !== 'siluro' || !m.regole.siluri_difettosi) colpito(b.b, b.di, b.nome === 'siluro' ? 3 : b.nome === 'rimbalzo' ? 2 : 1); }   // un siluro vale tre bombe, come nel motore
     if (io.vivo) {
       giocaPasso();
       for (const d of C.danni ?? []) if (!esito && vera(d.da, s) && !(d.finche && vera(d.finche, s))) io.salute = Math.max(0.05, io.salute - G.danno * d.al_secondo * DT);
@@ -334,6 +341,11 @@ export function verifica(m, testi, scheda) {
     if (!per(chi)?.mai.includes(i)) no(`${chi}: «${i}» non doveva scattare`);
   for (const p of partite) for (const [domanda, risposte] of Object.entries(COPIONI[m.id].risposte ?? {}))   // chi fa una domanda alla radio riceve sempre una risposta, e una sola
     if (!p.mai.includes(domanda) && risposte.filter(r => !p.mai.includes(r)).length !== 1) no(`${p.chi}: a «${domanda}» non risponde una sola voce`);
+  // un obiettivo che compare già riuscito non l'ha giocato nessuno: a schermo si legge solo «riuscito» (op2-m3, 22/12)
+  for (const p of partite) for (const o of m.obiettivi) {
+    const [nato, preso] = ['nuovo', 'riuscito'].map(x => p.storia.find(f => f.che === `obiettivo ${x}` && f.chi === o.id)?.t);
+    if (preso - nato < LAMPO) no(`${p.chi}: l'obiettivo «${o.id}» riesce ${(preso - nato).toFixed(1)} s dopo essere comparso`);
+  }
   for (const p of partite) {
     const persa = p.storia.find(x => x.che === 'esito' && x.chi === 'sconfitta');
     if (persa && p.ripresa >= persa.t) no(`${p.chi}: il punto di ripresa salva una partita già persa`);

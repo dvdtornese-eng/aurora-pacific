@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
 # Gira e monta il video di presentazione: ogni fotogramma del motore vero, poi musica e suoni messi dove succedono le cose.
-#   strumenti/effetti/trailer.sh [--res 1280x720] [--fps 120] [--profilo=high] [--riprese=1,4] [--fitte=3,13] [--solo-montaggio] [--fogli] CARTELLA
+#   strumenti/effetti/trailer.sh [--res 1280x720] [--fps 120] [--profilo=high] [--riprese=1,4] [--solo-montaggio] [--fogli] CARTELLA
 #   in piedi per il telefono: --res 720x1280 (le inquadrature sono altre, scritte in trailer.json, non un ritaglio)
 # Si disegnano --fps fotogrammi al secondo (30, 60, 120, 240) e si fondono a gruppi nei 30 del video finito: è il mosso vero di una cinepresa,
 # e a parità di peso il video compresso esce più pulito. Senza scheda grafica bastano 30 o 60.
-# `--fitte`: le riprese dove un aereo passa a pochi metri si disegnano quattro volte più fitte e si fondono subito a quattro a quattro, se no
-# l'ala che attraversa lo schermo si vede a gradini.
+# A 240 le riprese «fitta» di trailer.json (un aereo passa a pochi metri) si disegnano quattro volte più fitte e si fondono subito a quattro a
+# quattro, se no l'ala che attraversa lo schermo si vede a gradini.
 # In CARTELLA restano `fotogrammi/fNNNNN.jpg`: se il giro si ferma si rilancia uguale e riprende da dove era. Per rifare una ripresa si
 # cancellano i suoi fotogrammi. `--fogli` stampa dieci fotogrammi al secondo di ogni ripresa, per guardarli tutti.
 # Il risultato è l'originale di alta qualità, `trailer-RES.mp4`: lo comprime per la pagina strumenti/effetti/presentazione.sh.
 set -euo pipefail
 QUI="$(cd "$(dirname "$0")/../.." && pwd)"
-RES=1280x720; FPS=120; PROF=high; RIPRESE=""; FITTE=""; SOLO=0; FOGLI=0; CARTELLA=""
+RES=1280x720; FPS=120; PROF=high; RIPRESE=""; SOLO=0; FOGLI=0; CARTELLA=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --res) RES="$2"; shift 2;;
     --fps) FPS="$2"; shift 2;;
     --profilo=*) PROF="${1#*=}"; shift;;
     --riprese=*) RIPRESE="$1"; shift;;
-    --fitte=*) FITTE="${1#*=}"; shift;;
     --solo-montaggio) SOLO=1; shift;;
     --fogli) FOGLI=1; shift;;
     *) CARTELLA="$1"; shift;;
@@ -44,9 +43,9 @@ gira() {
 if [ "$SOLO" = 0 ]; then
   # un sedicesimo in più per lato, poi si ritaglia: la grana delle nuvole ai bordi resta fuori
   GRANDE="$((${RES%x*} * 17 / 16 / 2 * 2))x$((${RES#*x} * 17 / 16 / 2 * 2))"
-  if [ -n "$FITTE" ]; then
+  if [ "$FPS" -ge 240 ]; then
     # quelle già fuse si saltano; le altre restano in `fitti` finché non sono complete, così un giro interrotto riprende
-    MANCANO="$(python3 "$QUI/strumenti/effetti/trailer_fitte.py" "$CARTELLA" "$FITTE" --mancano)"
+    MANCANO="$(python3 "$QUI/strumenti/effetti/trailer_fitte.py" "$CARTELLA" "${RIPRESE#*=}" --mancano)"
     if [ -n "$MANCANO" ]; then
       gira "--riprese=$MANCANO" $((FPS * 4)) "$CARTELLA/fitti"
       python3 "$QUI/strumenti/effetti/trailer_fitte.py" "$CARTELLA" "$MANCANO"

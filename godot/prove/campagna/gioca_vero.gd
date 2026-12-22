@@ -6,6 +6,7 @@ extends Node
 ## dice dove il racconto vero se ne allontana. --cambia=p40:f4f,a5m:a6m mette un aereo al posto di quelli che il nucleo non conosce ancora.
 ## --metti="navi/yorktown/compito/schiva_m~900;gruppi/val/quanti~6" prova un numero diverso senza toccare la missione (per tarare).
 ## --pilota gioca il copione di prove/campagna/piloti/<id>.json, lo stesso di strumenti/campagna/semi.sh; --colpi conta chi colpisce chi.
+## --dito accende gli automatismi di iPhone e tablet: sparo da solo, muso fuori dall'acqua, carrello e atterraggio.
 ## Dice in poche righe: esito, obiettivi, chi cade e quando, silenzi lunghi, battute mute perché chi doveva dirle è già caduto.
 
 const SILENZIO: float = 35.0          ## secondi: oltre, la radio sembra rotta (la prova a secco si ferma a 45)
@@ -49,7 +50,10 @@ func _ready() -> void:
 		for x: String in aiuti:
 			if b.storia.stati.get(x.get_slice(":", 0), &"") == &"aperto":
 				chi.preferiti.append(StringName(x.get_slice(":", 1)))
-		b.passo(chi.decidi(b))
+		var c: ComandiVolo = chi.decidi(b)
+		c.automatico = o.has("dito")
+		c.fuoco_automatico = o.has("dito")
+		b.passo(c)
 		b.passo_n += 1
 		var sentite: Array[StringName] = []
 		for e: Evento in b.eventi:
