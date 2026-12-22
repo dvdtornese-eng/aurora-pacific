@@ -5,11 +5,12 @@ extends RefCounted
 ## La partita gli arriva come argomento a ogni chiamata: qui dentro resta solo ciò che è già successo.
 
 const OGNI: int = 6
-const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali", "sentiero"]   ## condizioni che contano i secondi: si misurano sempre
+const A_TEMPO: Array[String] = ["inseguito", "nascosto", "osservato", "ali", "sentiero", "comando"]   ## condizioni che contano i secondi: si misurano sempre
 const FITTA: float = 0.35                         ## nuvola abbastanza fitta da nascondere
 const IN_CODA: float = 0.866                      ## coseno di 30 gradi
 const IN_VISTA: float = 0.64                      ## coseno di 50 gradi: chi guarda fuori dal parabrezza
 const FERMO: float = 1.5                          ## m/s: sotto, un aereo a terra è fermo
+const MUSO: float = 0.3                           ## seno: il muso è su, o giù, di diciassette gradi
 const POSTO: float = 500.0                        ## m dal punto della pista o dal centro del ponte
 
 var dati: Dictionary = {}
@@ -212,7 +213,7 @@ func _raccogli(x: Variant) -> void:
 			_raccogli(y)
 
 
-## «inseguito», «nascosto» e «sentiero» contano i secondi di fila, «osservato» quelli in tutto
+## «inseguito», «nascosto» e «sentiero» contano i secondi di fila, «osservato» e «comando» quelli in tutto
 func _misura(c: Dictionary, b: Battaglia) -> void:
 	if c["tipo"] == "ali":
 		return
@@ -230,10 +231,23 @@ func _misura(c: Dictionary, b: Battaglia) -> void:
 			si = io.vivo and Vector2(d.x, d.z).length() < float(c["entro_m"]) and io.avanti().dot(d.normalized()) > IN_VISTA
 		"sentiero":
 			si = Portaerei.sul_sentiero(b, c)
+		"comando":
+			si = scattati.has(c["da"]) and b.giocatore.vivo and _fa(StringName(c["quale"]), b.giocatore)
 	if si:
 		_durate[k] = _durate.get(k, 0.0) + OGNI * Partita.DT
-	elif c["tipo"] != "osservato":
+	elif not c["tipo"] in ["osservato", "comando"]:
 		_durate[k] = 0.0
+
+
+## che cosa sta facendo chi gioca. La schivata è quella del doppio tocco: tutta l'ala giù e si tira, a tutta forza. «su» e «giu» guardano il
+## muso, non la quota: chi tiene il dito fermo fa il giro della morte e la quota giusta non la passa mai
+static func _fa(quale: StringName, io: Aereo) -> bool:
+	var c: ComandiVolo = io.comandi
+	match quale:
+		&"su": return io.avanti().y > MUSO
+		&"giu": return io.avanti().y < -MUSO
+		&"schivata": return c.emergenza and absf(c.rollio) > 0.95 and c.beccheggio > 0.95
+	return c.emergenza
 
 
 static func _inseguito(c: Dictionary, b: Battaglia) -> bool:
@@ -317,7 +331,7 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			var tutti: Array[Aereo] = b.in_scena(StringName(c["chi"]))
 			return not tutti.is_empty() and tutti.all(func(a: Aereo) -> bool:
 				return a.a_terra and Rullaggio.velocita_a_terra(a) < FERMO and Compiti.piano(a.pos, dove) < POSTO)
-		"inseguito", "nascosto", "osservato", "sentiero":
+		"inseguito", "nascosto", "osservato", "sentiero", "comando":
 			return _durate.get(JSON.stringify(c), 0.0) >= float(c["secondi"])
 		"ali":
 			return b.primo_di(StringName(c["chi"])) != null and _ali[StringName(c["chi"])].contati(_t, c["entro_s"]) >= int(c["volte"])

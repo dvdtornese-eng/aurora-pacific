@@ -36,6 +36,8 @@ var passo_ora: int = -1             ## quale riga del copione sta facendo, per c
 
 ## `mano`: chi gioca; mani diverse sbagliano in modo diverso
 static func per(missione: StringName, mano: int = 0) -> PilotaFinto:
+	if missione == &"scuola":
+		return PilotaScuola.new()
 	if Modi.ha(missione):
 		var chi: PilotaFinto = PilotaModi.new()
 		chi._caso = Caso.new(4242 + mano)

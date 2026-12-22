@@ -218,6 +218,8 @@ func _comincia_il_volo() -> void:
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
+	if missione.has("scuola"):
+		attuale.add_child(SegniScuola.new(attuale as ScenaVolo))
 	var via: String = FILMATI % missione.get("id", "")
 	if FileAccess.file_exists(via):
 		var f: Filmato = Filmato.da_file(via)
