@@ -11202,17 +11202,39 @@
      "ente": "US Marine Corps",
      "url": "https://www.marines.mil/portals/1/Publications/A%20History%20of%20Marine%20Fighter%20Attack%20Squadron%20323%20%20PCN%2019000309900.pdf",
      "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "(titolo riassunto) Il 16 febbraio 1945 a Mobara: gli Zero del 311° Sentōki Hikōtai (252° gruppo)",
+     "ente": "Blog privato giapponese, dal racconto di un pilota e dai diari di reparto",
+     "url": "https://ameblo.jp/pico3298/entry-10005276538.html",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Il campo d'aviazione della Marina a Mobara",
+     "ente": "Pagina di storia locale giapponese sui campi della Marina",
+     "url": "http://mori-chan.art.coocan.jp/geocities/kaigunkichi/mobara.html",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "Leathernecks on Essex",
+     "ente": "NHHC, storia dei reparti dei Marines imbarcati",
+     "url": "https://history.navy.mil/content/history/museums/nnam/education/articles/history-up-close/leathernecks-on-essex.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Orario del combattimento sopra Tokyo il 7 aprile e tipi di caccia giapponesi presenti (quanti Zero)",
-    "Reparti veri degli Zero di copertura alla Yamato e dei caccia sopra Chiba il 16 febbraio; che a Chiba ci fossero Zero",
+    "Reparti veri degli Zero di copertura alla Yamato",
     "VT-9: numero di Avenger, profondità dei siluri e orario hanno una sola fonte (sito di veterani): cercare il rapporto d'azione",
     "Meteo del mattino a Iwo Jima il 19 febbraio; meteo su Kanoya il 13 maggio",
     "Hadley ed Evans, 11 maggio: posizione esatta della stazione 15 (qui circa 27,2 N 127,7 E) e aereo per aereo i tipi degli attaccanti; i rapporti letti citano Kate, Zeke, un Betty e un idrovolante; il Val qui è una scelta di gioco",
     "Salvataggio del pilota W. Delaney (Belleau Wood) accanto alla Yamato: trovato solo in pagine non valide, non usato",
     "Totale navi picchetto affondate e danneggiate a Okinawa",
-    "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)"
+    "Versione esatta del Corsair del VMF-124 (il gioco ha l'F4U-1)",
+    "Mobara, 16 febbraio: di quale portaerei fossero i Corsair che mitragliarono il campo, l'ora di quel passaggio e dove stavano hangar e aerei fermi (qui l'ora è le 8)"
    ],
    "discordanze": [
     "P-51 del 7 aprile: 91 (HistoryNet), 91 di 108 (Pacific Wrecks), 96 (pagina 506th Iwo), 119 (pagina 506th VLR)",
@@ -11223,7 +11245,8 @@
     "Stazioni picchetto: 16 nel testo, 15 in una didascalia (NPS)",
     "Superstiti Yamato: 3.332 uomini e 3.055 morti (NHHC, con nota su Morison che conta 269 superstiti)",
     "Aviatori salvati il 7 aprile: USNI parla di diversi aviatori americani, NHHC cita superstiti giapponesi raccolti da un Mariner",
-    "Evans, 11 maggio 1945: 30 morti e 29 feriti (NHHC, H-Gram 46), 32 morti e 27 feriti (NHHC, DANFS)"
+    "Evans, 11 maggio 1945: 30 morti e 29 feriti (NHHC, H-Gram 46), 32 morti e 27 feriti (NHHC, DANFS)",
+    "Mobara, 16 febbraio: il reparto giapponese dichiara 24 Hellcat abbattuti, 10 dei quali incerti, contro 9 Zero perduti; i numeri americani non li confermano e qui non si usano"
    ],
    "epilogo": {
     "titolo_it": "Tutti in cielo",
@@ -11855,48 +11878,50 @@
      "titolo_it": "Cielo di Chiba",
      "titolo_en": "WINTER INTERCEPT",
      "data": "1945-02-16",
-     "ora": "alba (ora esatta da verificare)",
-     "luogo": "Costa della penisola di Chiba, Tokyo",
+     "ora": "verso le 8 [ora esatta da verificare]",
+     "luogo": "Campo di Mobara, penisola di Chiba",
      "tipo": "intercettazione",
      "tipo2": null,
      "aereo": "a6m",
-     "reparto": "INVENTATO: sezione di caccia della Marina giapponese in difesa della zona di Tokyo",
+     "reparto": "INVENTATO: una coppia di Zero sul campo di Mobara (il 252° gruppo c'era davvero)",
      "carico": "nessuno",
      "gesto_unico": "Usare le nuvole basse di neve per sparire dagli inseguitori e riapparire alle loro spalle.",
      "storicita": "ispirata",
-     "briefing_it": "Aerei da portaerei sulla costa. Decollate e prendete quota sotto le nuvole. Non inseguiteli al largo: il vostro compito è il campo e la costa. Restate in coppia. Chi si trova solo rientra nelle nuvole e cerca il gregario. Il freddo è forte: controllate le armi appena in quota.",
-     "obiettivo": "Ferma l'ondata di caccia prima che raggiunga il campo",
+     "briefing_it": "Aerei da portaerei, sulla nostra costa. Centinaia. Noi siamo in due, quindi non combattiamo alla pari. Se uno ti arriva dietro, entra nella nuvola, conta fino a dieci ed esci dietro di lui. Poi si torna al campo. Abbiamo solo quello.",
+     "obiettivo": "Salva il campo: almeno tre fra hangar e file di aerei devono restare in piedi",
      "stelle": [
       "Abbatti 4 caccia",
-      "Il gregario torna alla base"
+      "Il Vecchio torna a casa"
      ],
      "svolgimento": [
-      "0:00 già in salita sotto le nuvole, neve e vento (il decollo è nel filmato)",
-      "1:00 prima ondata di caccia dall'alto",
-      "2:00 dentro e fuori dalle nuvole per liberarsi degli inseguitori",
-      "3:00 checkpoint: seconda ondata bassa verso il campo",
-      "4:00 difesa del campo",
-      "5:15 gli attaccanti si ritirano"
+      "0:00 già in volo dopo il decollo, bassi e lenti; il Vecchio porta via la coppia verso ovest",
+      "0:18 la vedetta sente i Corsair, le nuvole coprono tutto",
+      "0:35 due Corsair in coda: dentro la nuvola, il Vecchio conta fino a dieci",
+      "1:00 si esce e i Corsair sono davanti",
+      "1:50 altri Corsair mitragliano hangar e aerei fermi: si torna, con la quota",
+      "3:00 checkpoint: di pattuglia appena sotto le nuvole",
+      "3:25 quattro Hellcat bassi dalla spiaggia; due Corsair in coda al Vecchio",
+      "4:50 gli attaccanti tornano verso il mare"
      ],
      "punto_di_ripresa": "3:00",
      "obiettivi_dinamici": [
       {
-       "se": "il gregario viene attaccato",
-       "allora": "la radio chiede aiuto"
+       "se": "resti dentro una nuvola con qualcuno in coda",
+       "allora": "ti perde: la coppia passa davanti, gli altri se ne vanno"
       },
       {
-       "se": "entri in una nuvola",
-       "allora": "gli inseguitori ti perdono"
+       "se": "il Vecchio ha due caccia in coda",
+       "allora": "chiede aiuto alla radio, e se non arrivi si nasconde da solo"
       }
      ],
-     "durata_min": 6,
-     "meteo": "cielo coperto, base a circa 1.200 m, piovaschi di neve",
+     "durata_min": 5.5,
+     "meteo": "cielo quasi coperto, nubi spezzate basse, rovesci di acqua e neve, vento da nord-est",
      "nemici": [
       "f6f",
       "f4u"
      ],
      "alleati": [
-      "gregario a6m",
+      "il Vecchio (a6m)",
       "contraerea del campo"
      ],
      "documentato": [
@@ -11911,10 +11936,30 @@
        "fonti": [
         "F22"
        ]
+      },
+      {
+       "fatto": "Zero del 252° gruppo partono da Mobara, si allontanano subito verso Kisarazu per prendere quota, poi attaccano una decina di Corsair che mitragliano il campo e li inseguono fino alla spiaggia di Kujukuri; dopo sorvegliano il campo da sotto le nuvole.",
+       "fonti": [
+        "F31"
+       ]
+      },
+      {
+       "fatto": "Per costruire il campo di Mobara, nel 1941, furono spostate a forza circa 150 case e la scuola elementare di Togo; ai lavori e ai ricoveri per gli aerei misero anche gli studenti.",
+       "fonti": [
+        "F32"
+       ]
+      },
+      {
+       "fatto": "Corsair dei Marines imbarcati sulla Essex volano sul Giappone il 16 e 17 febbraio.",
+       "fonti": [
+        "F33"
+       ]
       }
      ],
      "inventato": [
-      "La sezione, l'uso dello Zero (la fonte non nomina il tipo), lo svolgimento del duello"
+      "La coppia, il Vecchio, la ragazza della vedetta e tutte le parole alla radio",
+      "Quanti hangar, aerei fermi e attaccanti ci sono, e dove",
+      "I duelli e il modo di contare fino a dieci dentro la nuvola"
      ],
      "debriefing_it": "Il primo grande attacco da portaerei su Tokyo durò due giorni, col brutto tempo che ostacolò entrambi. La Task Force 58 dichiarò 341 aerei abbattuti in volo, cifra che non si può controllare sulle fonti giapponesi, e perse 88 aerei per combattimento e incidenti.",
      "riusa": [

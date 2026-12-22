@@ -272,8 +272,8 @@ func _sottopasso(a: Aereo, h: float, mondo: MondoSim) -> void:
 	a.pos += a.vel * h
 	var suolo: float = mondo.quota_suolo(a.pos.x, a.pos.z)
 	altezza = a.pos.y - suolo
-	a.a_terra = altezza <= 0.0
-	if a.a_terra:
+	a.a_terra = altezza <= 0.0 and a.vel.y > -5.0      # più in fretta di così è uno schianto, e lo decide Danni
+	if altezza <= 0.0:
 		# niente carrello né urti qui: l'aereo non passa sotto il suolo, al resto pensa chi fa gli atterraggi
 		a.pos.y = suolo
 		a.vel.y = maxf(a.vel.y, 0.0)

@@ -20,7 +20,8 @@ const CLASSI = ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 
 const EVENTI = [...readFileSync(new URL('godot/nucleo/evento.gd', RADICE), 'utf8').split('enum Tipo {')[1].split('}')[0].matchAll(/^\s*([A-Z_]+),/gm)].map(x => x[1]);
 
 const CARICHI = [...readFileSync(new URL('godot/nucleo/missione/ordigno.gd', RADICE), 'utf8').split('const CARICHI')[1].split('\n}')[0].matchAll(/&"([a-z0-9_]+)": \[/g)].map(x => x[1]);
-const torrette = tipo => { const f = new URL(`godot/dati/aerei/${tipo}.json`, RADICE); return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).armamento?.torrette ?? []).map(t => t.nome) : []; };
+/** le versioni d'arma di un aereo («doolittle» per il B-25) */
+const versioni = tipo => { const f = new URL(`godot/dati/aerei/${tipo}.json`, RADICE); return existsSync(f) ? Object.keys(JSON.parse(readFileSync(f, 'utf8')).armamento?.versioni ?? {}) : []; };
 
 // i modelli che si vedono davvero: hanno la scheda in godot/mezzi/
 const CARTELLE = { aereo: new URL('godot/mezzi/aerei/', RADICE), nave: new URL('godot/mezzi/navi/', RADICE) };
@@ -111,6 +112,7 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const [id, g] of gruppi) {
     const dove = `gruppo ${id}`;
     if (!/^[a-z0-9]{2,8}$/.test(g.tipo)) no(dove, `tipo «${g.tipo}»`);
+    if (g.versione !== undefined && !versioni(g.tipo).includes(g.versione)) no(dove, `versione «${g.versione}» che ${g.tipo} non ha (dati/aerei/${g.tipo}.json, armamento.versioni)`);
     if (g.carico && !CARICHI.includes(g.carico)) no(dove, `carico «${g.carico}» che il motore non conosce`);
     if (!PARTI.includes(g.parte) || !RUOLI.includes(g.ruolo)) no(dove, 'parte o ruolo sconosciuti');
     if (g.pos) { if (!terna(g.pos)) no(dove, 'posizione'); else dentro(g.pos, dove); if (!numero(g.rotta) || g.rotta < 0 || g.rotta >= 360 || !(g.velocita > 30 && g.velocita < 200)) no(dove, 'rotta o velocità'); }
@@ -128,8 +130,6 @@ export function controllaMissione(m, testi, scheda, operazione) {
     else if (!g.accanto || !gruppi.get(g.accanto.a)?.pos || !terna(g.accanto.scarto)) no(dove, 'manca il punto di partenza');
     if (g.pos && io.pos && piano(g.pos, io.pos) < 3000 && g.pos[1] < (m.ambiente.suolo_m ?? 0) + 3) no(dove, 'parte sotto terra');
     if (id === 'giocatore') {
-      for (const t of g.armi_finte ?? []) if (!torrette(g.tipo).includes(t)) no(dove, `armi_finte: il ${g.tipo} non ha «${t}»`);
-      if (g.armi_finte && m.formato < VERSIONE['op2-m1']) no(dove, `«armi_finte» c'è dal formato ${VERSIONE['op2-m1']}`);
       if (g.armi_cariche !== undefined && !['tutte', 'ali', 'muso'].includes(g.armi_cariche)) no(dove, 'armi_cariche: tutte, ali o muso');
       continue;
     }
