@@ -29,6 +29,7 @@ var caduti: Dictionary[int, StringName] = {}    ## id → il gruppo di chi l'ha 
 var gesto: StringName = &""                     ## il segno che sta facendo con le ali (Gesti), «» = nessuno
 var gesto_da: float = 0.0
 
+var ordinato: Ordini.Ordine = Ordini.Ordine.NESSUNO   ## l'ordine del giocatore che sta eseguendo, finché non riceve un altro compito
 var obbedisce: bool = true                      ## falso: la missione non lascia che il giocatore gli dia ordini (Ordini)
 var protetto_fino: float = -1.0
 var salute_minima: float = 0.0
@@ -87,6 +88,7 @@ func salute() -> float:
 func assegna(nuovo: Dictionary, passo: int) -> void:
 	prima = compito
 	compito = nuovo
+	ordinato = Ordini.Ordine.NESSUNO
 	da = passo
 	tappa = 0
 	separati = false

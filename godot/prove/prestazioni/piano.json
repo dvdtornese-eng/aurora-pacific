@@ -60,17 +60,25 @@
         }
       ],
       "attesa": 30,
-      "disegna": 8
+      "disegna": 8,
+      "pesi": "res://prove/prestazioni/fantasmi.gd",
+      "pesi_formati": [
+        "mac"
+      ]
     },
     {
-      "nome": "aerei_e_nuvole",
+      "nome": "danni",
       "formati": [
-        "mac"
+        "iphone-lato"
       ],
-      "attesa": 1,
-      "foto": false,
-      "interfaccia": false,
-      "pesi": "res://prove/prestazioni/fantasmi.gd"
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/feriti.gd",
+          "metodo": "ferisci"
+        }
+      ],
+      "attesa": 20,
+      "disegna": 6
     },
     {
       "nome": "cambio_scala",

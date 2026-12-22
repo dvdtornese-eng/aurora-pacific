@@ -183,6 +183,9 @@ func prova_testi_e_voci_uguali() -> void:
 				verifica(elenco.has(chiave.replace(".", "_")) or chiave in aspettano, chiave + ": battuta senza voce")
 	for chiave: String in aspettano:
 		verifica(not elenco.has(chiave.replace(".", "_")), chiave + ": la voce c'è, va tolta da «da_registrare»")
+	for f: String in ResourceLoader.list_directory("res://dati/campagna/testi"):
+		if not campagna.has(f.get_basename()):
+			nota("%s: nessuna voce ancora registrata" % f.get_basename())
 	if not aspettano.is_empty():
 		nota("%d battute aspettano la voce (in volo si leggono solo coi sottotitoli)" % aspettano.size())
 
