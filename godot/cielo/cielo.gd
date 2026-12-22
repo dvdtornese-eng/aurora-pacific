@@ -61,7 +61,7 @@ static func sole_vero() -> Vector3:
 		return Mondo.direzione_sole()
 	var sera: bool = ora > 12.0
 	var a: float = deg_to_rad(maxf(8.5 - (ora - 18.0 if sera else 6.0 - ora) * 11.3, -18.0))
-	var verso := Vector2(-0.944, -0.330) if sera else Vector2(0.944, -0.330)
+	var verso: Vector2 = Mondo.verso_sole()
 	return Vector3(verso.x * cos(a), sin(a), verso.y * cos(a))
 
 

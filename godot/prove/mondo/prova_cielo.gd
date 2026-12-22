@@ -51,6 +51,26 @@ func prova_l_ora_della_tavola_da_l_altezza_vera() -> void:
 	nota("Midway, 6:16 dell'orologio = %.2f della tavola" % SoleVero.ora_di_tavola(1942, 6, 4, 6.27, -12.0, 28.21, -177.37))
 
 
+func prova_il_sole_di_mondo_sta_dove_stava_davvero() -> void:
+	for c: Array in SOLI:
+		var ora: float = SoleVero.ora_di_tavola(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		var vero: Vector2 = SoleVero.posizione(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		Mondo.imposta(ora, 0.0, 0.0, vero.y)
+		if Mondo.buio() > 0.0:
+			continue
+		var scarto: float = rad_to_deg(Cielo.sole_vero().angle_to(SoleVero.direzione(minf(vero.x, 85.4), vero.y)))
+		verifica(scarto < 0.6, "%s: il sole disegnato sta a %.2f gradi da quello vero" % [c[0], scarto])
+		verifica(Cielo.sole_vero().distance_to(Mondo.direzione_sole()) < 0.02 or ora < 6.0 or ora > 18.0, "%s: luce e cielo d'accordo" % c[0])
+	# sotto l'orizzonte il chiarore resta dalla parte del sole, senza salti quando sorge
+	Mondo.imposta(5.99, 0.0, 0.0, 118.0)
+	var prima: Vector3 = Cielo.sole_vero()
+	Mondo.imposta(6.01, 0.0, 0.0, 118.0)
+	verifica(prima.distance_to(Cielo.sole_vero()) < 0.02, "il sole sorge senza saltare di lato")
+	Mondo.imposta(11.0, 0.0)
+	verifica(is_nan(Mondo.azimut), "senza data e luogo torna la tavola")
+	_ripristina()
+
+
 func prova_le_ombre_non_oscurano_il_mobile() -> void:
 	# con SOFT_LOW o più il renderer Mobile metteva tutto in ombra (modelli quasi neri)
 	verifica(Cielo.filtro_ombre(false) <= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "nel Mobile il filtro delle ombre fa una lettura sola")

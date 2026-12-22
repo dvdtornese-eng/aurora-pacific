@@ -78,6 +78,10 @@ sole_colore={
 "type": "vec3",
 "value": Vector3(1, 0.95, 0.88)
 }
+sole_verso={
+"type": "vec2",
+"value": Vector2(0.944, -0.33)
+}
 ora_giorno={
 "type": "float",
 "value": 11.0

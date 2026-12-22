@@ -15,6 +15,7 @@ global uniform vec3 origine;             // dove sta nella simulazione lo zero d
 global uniform vec3 sole_dir;
 global uniform vec3 sole_colore;        // luce diretta del sole (lineare, già con la forza), dopo l'atmosfera
 global uniform float ora_giorno;
+global uniform vec2 sole_verso;         // da che parte sta il sole vero sul piano (x, z), anche sotto l'orizzonte
 global uniform float buio;              // 0 giorno, 1 notte
 global uniform float tempesta;          // 0 calmo, 1 temporale
 global uniform float copertura;         // quanto cielo è coperto, 0..1
@@ -45,8 +46,7 @@ vec3 aria_sole_vero() {
 	bool sera = ora_giorno > 12.0;
 	float gradi = max(8.5 - (sera ? ora_giorno - 18.0 : 6.0 - ora_giorno) * 11.3, -18.0);
 	float a = radians(gradi);
-	vec2 verso = sera ? vec2(-0.944, -0.330) : vec2(0.944, -0.330);
-	return vec3(verso.x * cos(a), sin(a), verso.y * cos(a));
+	return vec3(sole_verso.x * cos(a), sin(a), sole_verso.y * cos(a));
 }
 
 // una lettura della tabella: altezza del sole (seno), coseno dell'angolo orizzontale dal sole, altezza dello sguardo
