@@ -45,7 +45,7 @@ const _COMPENSO: Array[float] = [0.25, 0.65, 0.9, 1.0]
 
 static func dottrina_di(tipo: StringName) -> int:
 	match tipo:
-		&"a6m", &"a5m":
+		&"a6m", &"a5m", &"ki43":
 			return Dottrina.VIRATA
 		&"sbd", &"d3a", &"d4y":
 			return Dottrina.ATTACCO

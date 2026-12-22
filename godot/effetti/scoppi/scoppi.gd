@@ -5,17 +5,18 @@ extends Node3D
 ##
 ##   lancia(nome, pos, scala, verso, vel, suolo) -> id     un effetto intero in una chiamata di disegno
 ##   spegni(id)                                            incendi: smette di nascere, il fumo che c'è finisce la sua vita
-##   colpetto(nome, pos, scala, verso, vel, suolo)         un colpo o uno schizzo: tutti insieme in una sola chiamata
+##   colpetto(nome, pos, scala, verso, vel, suolo, cresce, pelle)   un colpo o uno schizzo: tutti insieme in una sola chiamata
 ##   svuota(), imposta_profilo(p), imposta_camera(c)
 ## Posizioni in coordinate VERE. Il caso viene da posizione e tempo: lo stesso scoppio nel replay è identico.
 
 const POSTI_PC: int = 28          ## effetti interi insieme
 const POSTI_TELEFONO: int = 14
 const PARTICELLE: int = 64        ## per effetto
-const COLPETTI: int = 320         ## particelle dei colpi piccoli, ad anello
+const COLPETTI: int = 480         ## particelle dei colpi piccoli, ad anello
 const SBUFFI_AEREO: int = 128     ## fumo e fuoco di un aereo colpito, ad anello
 const NUMERI: int = 20            ## numeri per particella: 12 di posizione, 4 di colore, 4 liberi
 const VIA_FOGLI: String = "res://effetti/fogli/"
+const SI_VEDE_FINO_A: float = 60.0     ## metri: da qui in là i colpetti con `cresce` si ingrandiscono con la distanza. Lo fa particelle.gdshader, stesso numero
 
 class Posto:
 	var mm: MultiMesh
@@ -118,9 +119,9 @@ func lancia(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 =
 	p.largo = 70.0 * maxf(scala, 0.3)
 	_caso.seed = hash([nome, roundi(pos.x * 8.0), roundi(pos.y * 8.0), roundi(pos.z * 8.0), roundi(Mondo.tempo * 60.0)])
 	var n: int = 0
-	var distanza: float = _distanza(pos)
+	var lontano: float = distanza(pos)
 	for s: Dictionary in _in_ordine(_ricette[nome], RenderingServer.get_current_rendering_method() == "gl_compatibility"):
-		n = _riempi(s, n, pos, scala, verso, vel, suolo, distanza, Mondo.tempo - gia_da, PARTICELLE)
+		n = _riempi(s, n, pos, scala, verso, vel, suolo, lontano, Mondo.tempo - gia_da, PARTICELLE)
 	RenderingServer.multimesh_set_buffer(p.mm.get_rid(), _dati)
 	p.mm.visible_instance_count = n
 	p.nodo.material_override = _materiali[nome]
@@ -161,16 +162,30 @@ func vivi() -> int:
 	return q
 
 
-func colpetto(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = -1.0e6) -> void:
+## `cresce`: quante volte può ingrandirsi da lontano · `pelle`: la vernice di chi è colpito, per i suoi pezzetti (come si vede, sRGB)
+func colpetto(nome: StringName, pos: Vector3, scala: float = 1.0, verso: Vector3 = Vector3.UP, vel: Vector3 = Vector3.ZERO, suolo: float = -1.0e6,
+		cresce: float = 1.0, pelle: Color = RicetteScoppi.PELLE_NAVE) -> void:
 	if _colpetti == null or not _ricette.has(nome):
 		return
-	var distanza: float = _distanza(pos)
-	if distanza > 2500.0:
+	var lontano: float = distanza(pos)
+	if lontano > 2500.0:
 		return
 	_caso.seed = hash([nome, _colpetto_n, roundi(pos.x * 8.0), roundi(pos.z * 8.0)])
 	var n: int = 0
+	var piu_a_lungo: float = pow(clampf(lontano / SI_VEDE_FINO_A, 1.0, cresce), 0.25)
 	for s: Dictionary in _ricette[nome]:
-		n = _riempi(s, n, pos, scala, verso, vel, suolo, distanza, Mondo.tempo, 16)
+		var primo: int = n
+		n = _riempi(s, n, pos, scala, verso, vel, suolo, lontano / cresce, Mondo.tempo, 16)
+		for i: int in range(primo, n):
+			var o: int = i * NUMERI
+			_dati[o + 10] *= piu_a_lungo
+			_dati[o + 18] = cresce
+			if s["pelle"]:
+				# fuori la vernice, dentro il metallo: il disegno ha pezzi chiari (0,53) e pezzi scuri
+				var t: Color = (pelle.srgb_to_linear() * (1.0 / 0.53)).lerp(s["tinta"], _caso.randf_range(0.2, 0.8))
+				_dati[o + 12] = t.r
+				_dati[o + 13] = t.g
+				_dati[o + 14] = t.b
 	var rid: RID = _colpetti.get_rid()
 	for i: int in n:
 		var k: int = _colpetto_n % COLPETTI
@@ -247,8 +262,8 @@ func _process(_delta: float) -> void:
 
 
 # scrive in _dati le particelle di uno strato a partire dalla numero n; restituisce la prima libera
-func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, vel: Vector3, suolo: float, distanza: float, ora: float, massimo: int) -> int:
-	if distanza > float(s["fino_a"]) * maxf(scala, 1.0):
+func _riempi(s: Dictionary, n: int, pos: Vector3, scala: float, verso: Vector3, vel: Vector3, suolo: float, lontano: float, ora: float, massimo: int) -> int:
+	if lontano > float(s["fino_a"]) * maxf(scala, 1.0):
 		return n
 	var quante: int = s["n"]
 	if quante > 3 and not s["fisso"]:
@@ -342,7 +357,8 @@ func _ordina(da: int, a: int) -> void:
 			_dati[(da + k) * NUMERI + j] = copia[o + j]
 
 
-func _distanza(pos: Vector3) -> float:
+## metri da chi guarda
+func distanza(pos: Vector3) -> float:
 	if _camera == null or not _camera.is_inside_tree():
 		return 0.0
 	return Mondo.in_scena(pos).distance_to(_camera.global_position)
@@ -355,7 +371,7 @@ func _libera(pos: Vector3) -> Posto:
 	for p: Posto in _posti:
 		if p.id < 0:
 			return p
-		var v: float = _distanza(p.pos) * (0.4 if p.libero_da == INF else 1.0) + (Mondo.tempo - p.nato) * 150.0
+		var v: float = distanza(p.pos) * (0.4 if p.libero_da == INF else 1.0) + (Mondo.tempo - p.nato) * 150.0
 		if v > voto:
 			voto = v
 			peggio = p
@@ -401,7 +417,7 @@ const _BASE: Dictionary = {
 	"n": 1, "ritardo": [0.0, 0.0], "vita": [1.0, 1.0], "r0": [1.0, 1.0], "r1": [1.0, 1.0], "vel": [0.0, 0.0], "angolo": [0.0, 0.0], "giro": [0.0, 0.0],
 	"disegno": "a", "forma": "sfera", "posto": 0.0, "schiaccia": 1.0, "cono": 180.0, "eredita": 0.0, "attrito": 1.0, "spinta": 0.0, "vento": 0.5,
 	"cresce": 0.55, "compare": 0.02, "sparisce": 0.6, "contatto": 0.0, "emissione": 0.0, "spegne": 0.0, "giorno": 1.0, "sotto": 0.0, "cala": 6.0, "primo": 0.0, "posa": 0.02,
-	"ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
+	"ripete": false, "a_passo": false, "fisso": false, "in_scala": false, "in_fila": 0.0, "salva": 1, "sparpaglia": 0.0, "lontano": 0.0, "senza_aria": 0.0, "tinta": Color.WHITE, "opacita": 1.0, "fino_a": 1.0e6, "pelle": false, "alzata": 0.0, "asse_piega": 0.0, "asse_su": true,
 }
 
 

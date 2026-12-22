@@ -16,6 +16,7 @@ dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
               oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" (0..1) in un dove si toglie lì il rilievo,
                                                              con "liscia" anche il disegno dei pannelli (poi si rifanno con «linee»);
                                                              "pari": 0..1 toglie le chiazze di tinta e lascia il rilievo
+              "rilievo": true accanto a «classi»: i segni vecchi erano solo tinta, e sotto la lamiera ondulata resta ondulata
 Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
 nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
 «testo» con lato «fianchi» esce dritto su tutti e due.
@@ -27,7 +28,7 @@ nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro
   "nudo":    {"metallo": .9, "ruvido": .36}                  aereo in metallo nudo: la prima zona è metallo dappertutto, il resto (zone, insegne) è vernice sopra.
                                                              Una zona con "metallo": 0..1 resta in parte metallo; «tieni» tiene anche il metallo dell'originale
   "forza":   0.8                                             quanto dettaglio dell'originale tenere (0..1.5)
-dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale
+dove = {"x": [a, b], "y": [a, b], "z": [a, b], "su": [a, b], "sfuma": m, "onda": m}   su = componente verticale della normale; "dentro": true = solo ciò che guarda la mezzeria
 lato = sopra | sotto | sx | dx | fianchi (tutti e due); una «fascia» usa x, y, z come le zone. centro = [x, z] per sopra e sotto, [z, y] per i fianchi. «immagine»: PNG con trasparenza.
 """
 import hashlib
@@ -97,6 +98,8 @@ def _dove(d, p, n):
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
+    if d.get('dentro'):                                           # solo ciò che guarda la mezzeria: la fodera di una cabina, non la pelle di fuori lì accanto
+        w *= np.clip((.3 - n[..., 0] * np.sign(p[..., 0])) / .1 + .5, 0, 1)
     if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
         lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
         r = np.hypot(lato, p[..., 1] - d['raggio'][0])
@@ -349,7 +352,7 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
                 det = det + (1 - det) * _dove(z, p, n) * z['pari']
         if lisce:                                                 # via rilievo e disegno: la pelle torna nuda, ci pensano le «linee»
             det = det + (1 - det) * np.max(lisce, 0)
-        _spiana(materiale, np.max([segni, *piana, *lisce], 0))
+        _spiana(materiale, np.max([segni * (not via.get('rilievo')), *piana, *lisce], 0))
         if not dati.get('zone'):
             c = _allarga(c, segni, qui)
     buchi = None

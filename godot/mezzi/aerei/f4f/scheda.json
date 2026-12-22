@@ -1,0 +1,189 @@
+{
+ "id": "f4f",
+ "categoria": "aereo",
+ "nome": "Grumman F4F-4 Wildcat",
+ "versione": 1,
+ "misure": [
+  11.58,
+  2.62,
+  8.78
+ ],
+ "scatola": [
+  [
+   -5.79,
+   -0.707,
+   -2.52
+  ],
+  [
+   5.79,
+   1.91,
+   6.255
+  ]
+ ],
+ "scena": "res://mezzi/aerei/f4f/f4f.tscn",
+ "dal": "1941-12-01",
+ "al": "1943-12-31",
+ "licenza": "cc-by-4.0",
+ "uso": "giocatore e gregari: caccia della Marina e dei Marines, da Wake a Guadalcanal",
+ "lontano_da": 380,
+ "elica_raggio": 1.486,
+ "elica_pale": 3,
+ "punti": {
+  "occhi": [
+   [
+    0,
+    1.03,
+    0.9
+   ]
+  ],
+  "bocche": [
+   [
+    -2.6,
+    0.02,
+    -0.681
+   ],
+   [
+    2.6,
+    0.02,
+    -0.681
+   ],
+   [
+    -2.95,
+    0.03,
+    -0.661
+   ],
+   [
+    2.95,
+    0.03,
+    -0.661
+   ],
+   [
+    -3.3,
+    0.04,
+    -0.651
+   ],
+   [
+    3.3,
+    0.04,
+    -0.651
+   ]
+  ],
+  "scarichi": [
+   [
+    0.45,
+    -0.62,
+    -0.71
+   ],
+   [
+    -0.45,
+    -0.62,
+    -0.71
+   ]
+  ],
+  "luci": [
+   [
+    5.74,
+    0.2,
+    0.225
+   ],
+   [
+    -5.74,
+    0.2,
+    0.225
+   ],
+   [
+    0,
+    0.4,
+    6.232
+   ]
+  ],
+  "carichi": [
+   [
+    1.5,
+    -0.25,
+    0.225
+   ],
+   [
+    -1.5,
+    -0.25,
+    0.225
+   ]
+  ],
+  "dorso": [
+   [
+    0.45,
+    1.7,
+    2.884
+   ]
+  ],
+  "ala": [
+   [
+    3.4,
+    0.9,
+    1.604
+   ]
+  ],
+  "muso": [
+   [
+    0,
+    1.3,
+    -0.858
+   ]
+  ],
+  "coda": [
+   [
+    0,
+    2.3,
+    7.513
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    0.07,
+    -2.237
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il carrello si vede solo dentro la fusoliera: per un decollo o un appontaggio va animato (nel file originale c'è).",
+  "Colore bianco dei codici di fusoliera e misura delle stelle [DA VERIFICARE] con una foto di Midway; numero 22 del VMF-221 [DA VERIFICARE].",
+  "A Wake e a Rabaul volava l'F4F-3, con l'ala fissa e quattro mitragliatrici: qui la forma è quella dell'F4F-4."
+ ],
+ "carrello": "modellato chiuso: vola sempre con le ruote dentro",
+ "materiali": [
+  "vernice",
+  "vetro",
+  "cruscotto"
+ ],
+ "triangoli": {
+  "vicino": 53395,
+  "lontano": 2597
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "F-23",
+   "centro": [
+    1.948,
+    0.17
+   ],
+   "misura": 0.78
+  }
+ ],
+ "livree": [
+  {
+   "id": "usmc-midway-1942",
+   "nome": "Marines VMF-221, Midway 1942"
+  },
+  {
+   "id": "inizio-1942",
+   "nome": "VF-3, USS Lexington, febbraio 1942"
+  },
+  {
+   "id": "wake-1941",
+   "nome": "Marines VMF-211, Wake dicembre 1941"
+  }
+ ]
+}

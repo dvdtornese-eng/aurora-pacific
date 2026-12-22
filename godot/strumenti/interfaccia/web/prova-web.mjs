@@ -320,6 +320,12 @@ function aggancia() {
     const disegna = gl[n];
     gl[n] = function (...a) { if (vuoto) window.__vuoti.disegni++; return disegna.apply(this, a); };
   }
+  // quanto il gioco sta fermo ad aspettare che un programma sia pronto
+  window.__compila = 0;
+  for (const n of ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getUniformLocation', 'getUniformBlockIndex']) {
+    const vera = gl[n];
+    gl[n] = function (...a) { const da = performance.now(); try { return vera.apply(this, a); } finally { window.__compila += performance.now() - da; } };
+  }
   // dove e quando il gioco chiede la tastiera: Safari la apre solo se è dentro un tocco
   const fuoco = HTMLElement.prototype.focus;
   HTMLInputElement.prototype.focus = function (...a) { window.__fuoco.push({ tipo: this.type, evento: window.event?.type || '' }); return fuoco.apply(this, a); };
@@ -395,7 +401,7 @@ async function apri(url, formato, nome, { viewport = FORMATI[formato].viewport, 
   });
   p.on('pageerror', e => { registro.write('[pageerror] ' + e.stack + '\n'); g.errori.push(String(e)); });
   p.on('request', r => { const u = r.url(); if (!/^(http:\/\/127\.0\.0\.1[:/]|blob:|data:)/.test(u)) esterne.add(u); });
-  await p.goto(url + (diretto ? '?diretto' : ''), { waitUntil: 'commit' });
+  await p.goto(url + (diretto ? '?diretto' : nome === 'iphone' ? '?anticipo=1' : ''), { waitUntil: 'commit' });
   await pronto(g);
   return g;
 }
@@ -614,6 +620,13 @@ async function prova_telefono(url) {
   await pronto(g);
   s = await stato(g);
   esito.numeri.al_menu_seconda_volta_ms = g.al_menu;
+  // i programmi della scheda grafica della prima volta, alla seconda, sono pronti prima che il gioco li chieda (programmi.js)
+  const pg = esito.numeri.programmi_in_anticipo = await js(g, () => window.auroraProgrammi || {});
+  prova('alla seconda apertura il gioco trova pronti i suoi programmi', pg.usati >= 15 && pg.nuovi === 0 && !pg.guasto, JSON.stringify(pg));
+  await ordine(g, { fa: 'tre_d', si: true, scala: 0.5 });
+  await fotogrammi(g, 3);
+  await foto(g, '03-menu-seconda-volta');
+  await ordine(g, { fa: 'tre_d', si: false });
   prova('impostazioni e carriera restano dopo il ricaricamento', s.difficolta === 'difficile' && s.pilota === 'Prova Web', `${s.difficolta}, «${s.pilota}»`);
 
   return g;
@@ -647,8 +660,11 @@ async function prova_volo(url) {
 async function volo(g) {
   await ordine(g, { fa: 'tre_d', si: true, scala: 0.15 });
   await tocca(g, 'vola');
-  const da = Date.now();
+  const da = Date.now(), al_menu = await js(g, () => Math.round(window.__compila));
   let s = await aspetta(g, 'in volo o al briefing', x => x.scena === 'volo' || x.scena === 'briefing', 280000);   // prima si prepara la missione
+  await ordine(g, { fa: 'tempi' });
+  esito.numeri.attesa = (await aspetta(g, 'i tempi dell’attesa', x => x.tempi.length > 0)).tempi;
+  esito.numeri.compila_ms = { fino_al_menu: al_menu, attesa: await js(g, () => Math.round(window.__compila)) - al_menu };
   esito.numeri.apertura = { menu_s: +(g.al_menu / 1000).toFixed(1), prima_missione_s: +((Date.now() - da) / 1000).toFixed(1) };
   if (s.scena === 'briefing') await ordine(g, { fa: 'vai', scena: 'volo' });
   s = await aspetta(g, 'in volo coi comandi', x => x.volo, 60000);
@@ -706,6 +722,14 @@ async function volo(g) {
   s = await aspetta(g, 'HUD di lato', x => x.posti.pausa && x.posti.pausa[0] > 390);
   prova('riprende e l’HUD sta nello schermo di lato, fuori dalla tacca', s.posti.pausa[0] + 22 <= 844 - 59 + 1 && s.posti.turbo[1] < 390 - 21, JSON.stringify(s.posti.pausa));
   await foto(g, '07-volo-di-lato');
+  const larga = s.carta.larga;
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa ingrandita', x => x.carta.grande && x.carta.larga > larga * 1.4);
+  prova('un tocco sulla mappa la ingrandisce, e resta nello schermo', s.posti.carta[0] + s.carta.larga / 2 <= 844 - 59 + 1 && !s.pausa,
+    `${Math.round(larga)} → ${Math.round(s.carta.larga)} punti`);
+  await foto(g, '08-mappa-ingrandita');
+  await tocca(g, 'carta');
+  s = await aspetta(g, 'mappa piccola', x => !x.carta.grande && x.carta.larga < larga * 1.05);
   await gira(g, 390, 844);
   await aspetta(g, 'in piedi', x => x.finestra[0] < x.finestra[1]);
   const nuovi = await js(g, n => window.__programmi.slice(n).filter(x => x.lungo > 200), gia_pronti);     // quelli vuoti non costano

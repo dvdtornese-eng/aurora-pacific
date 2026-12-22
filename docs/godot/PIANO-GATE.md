@@ -111,9 +111,14 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 | `op2-m1` «Partenza prima del previsto»: il B-25 di Doolittle dal ponte della Hornet | ✅ 8 su 8, 0 a mani ferme | |
 | `op4-m2` «Cactus, ora di pranzo»: i Betty di mezzogiorno su Henderson | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
 | `op4-m3` «Santa Cruz: colpire il ponte»: picchiata sulla Shokaku, poi si apponta sulla Enterprise | ✅ 7 su 8, 0 a mani ferme | Shokaku, Enterprise e Hornet vere (Soryu e Yorktown al loro posto); voci da registrare |
+| `op4-g1` «La rotta lunga»: il bombardiere ferito che resta indietro | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
+| `op5-m1` «Fulmini sopra Buna»: il P-38 e il primo tuffo | ✅ 8 su 8, 0 a mani ferme | voci da registrare; il D3A in volo ha un ripiego |
 | `op6-m2` «18 aprile»: il volo più lungo, sotto i venti metri | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
+| `op6-s2` «Ombrello su Torokina»: chi lascia la quota per la spiaggia | ✅ 8 su 8, 0 a mani ferme | voci da registrare; il D3A ha un ripiego |
+| `op6-s1` «Le batterie di Bibilo Hill»: scegliere il fumo che nasce per ultimo | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
 | `op9-s1` «Il campo di Tacloban»: il P-38 e la pista di fango | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
 | `op9-s2` «Guardia sul golfo»: si contano gli amici che rientrano | ✅ 7 su 8, 0 a mani ferme | voci da registrare |
+| `op9-m1` «L'incursione da Luzon»: aspettare sopra il cerchio finché si rompe | ✅ 8 su 8, 0 a mani ferme | voci da registrare |
 | `op2-s2` «L'occhio sopra la flotta» | ✅ 8 su 8, 0 a mani ferme | l'idrovolante H6K (vola il G4M) |
 
 **Si supera quando** tutto questo gira nel browser dell'iPhone di Davide con i numeri scritti sopra, e Davide l'ha provata. L'app sul Mac e sull'iPhone conta di nuovo quando Davide lo dice. Le parti che non hanno bisogno di Davide vanno avanti comunque.
@@ -140,7 +145,7 @@ Stati: ✅ verificato · 🟡 fatto, da verificare · ⏳ in corso · ⬜ da far
 
 | Attività | Area | Prova | Si accetta quando |
 |---|---|---|---|
-| Missioni: 46 su 80 scritte, 45 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
+| Missioni: 51 su 80 scritte, 50 nel menu | campagna (Atto 1), Atto 2, Atto 3, Mar dei Coralli | a secco, otto semi nel motore vero, dal menu al rapporto finale | ogni missione: almeno 6 vittorie su 8 a mano media, zero a mani ferme, un gesto che le altre non hanno |
 | Volo arcade, realistico e su misura | volo-ia | contro i dati storici di ogni aereo | la scelta cambia davvero stallo, coppia e danni, e si spiega in una riga |
 | Danni completi | volo-ia, effetti | ogni parte si rompe, si vede e si sente nei comandi | motore, ali, code, comandi, serbatoi, pilota |
 | Partenza e ritorno: pista e ponte che si muove | volo-ia, modelli | decollo e appontaggio in due missioni | mancare i cavi non è la fine |

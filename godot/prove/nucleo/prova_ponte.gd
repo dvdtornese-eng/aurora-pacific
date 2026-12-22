@@ -79,6 +79,22 @@ func prova_misure_del_modello() -> void:
 	uguale(Ponte.YORKTOWN["cavi"], cavi, "e i cavi anche")
 
 
+## 22/12: gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu
+func prova_ogni_portaerei_ha_il_ponte_del_suo_modello() -> void:
+	for id: String in DirAccess.get_directories_at("res://mezzi/navi/"):
+		var via: String = "res://mezzi/navi/%s/scheda.json" % id
+		if not FileAccess.file_exists(via):
+			continue
+		var piano: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(via)) as Dictionary).get("ponte", {})
+		if not piano.has("cavi_z"):                 # solo chi ha un ponte di volo
+			continue
+		var n: Nave = Nave.new()
+		n.tipo = StringName(id)
+		n.classe = &"portaerei"
+		vicino(n.ponte(), float(piano["quota"]), 0.01, "%s: la quota del ponte è quella del modello" % id)
+		vicino(Ponte.di_nave(n).quota, float(piano["quota"]), 0.01, "%s: anche per chi ci corre sopra" % id)
+
+
 func prova_fermo_sul_ponte() -> void:
 	var b: Battaglia = _apri(_dal_ponte("sbd", 3, NODI, 3.0))
 	var n: Nave = b.per_nave[&"cv"]

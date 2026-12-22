@@ -25,6 +25,7 @@ const PESO: Dictionary = {&"carica": 60.0, &"hangar": 500.0, &"volo": 500.0, &"a
 ## ciò che resta in memoria per tutto il gioco: una pipeline vive finché vive il suo shader. Solo shader e materiali senza immagini:
 ## tenere anche modelli e texture costava 20 MB ad aereo, e sul telefono la memoria serve al volo
 static var tenute: Array[Resource] = []
+static var ultimi_tempi: Dictionary = {}  ## `tempi` dell'ultima preparazione finita: li legge la prova nel browser
 static var _sorvegliata: bool = false
 static var _volti_pronti: bool = false  ## chi parla al briefing: uno sguardo basta per tutte le missioni
 static var _armi_pronte: bool = false   ## esplosioni e pioggia sono le stesse per ogni missione: una volta basta
@@ -180,6 +181,7 @@ static func partita_di(missione: Dictionary) -> Partita:
 	dati["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not dati.has("difficolta"):
 		dati["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	FaseProva.metti(dati)
 	p.seme = 1
 	p.prepara(dati, 1)
 	return p
@@ -273,9 +275,23 @@ func esegui(limite: float = 0.0) -> void:
 	Mondo.mare_aperto()
 	Mondo.imposta(mondo[0], mondo[1], mondo[2], mondo[3])
 	await get_tree().process_frame
+	ultimi_tempi = tempi
+	if OS.has_feature("web"):   # nel registro della pagina: le prove su Safari vero leggono da qui dove se ne va l'attesa
+		print("ATTESA ", riassunto(tempi))
 	frazione = 1.0
 	avanzata.emit(1.0, &"fine")
 	finita.emit()
+
+
+## quanto è durata un'attesa e i passi che sono costati di più, in una riga
+static func riassunto(t: Dictionary, quanti: int = 24) -> String:
+	var chiavi: Array = t.keys()
+	chiavi.sort_custom(func(a: Variant, b: Variant) -> bool: return float(t[a]) > float(t[b]))
+	var totale: float = 0.0
+	for k: Variant in chiavi:
+		totale += float(t[k])
+	return "%d ms in %d passi: %s" % [roundi(totale), chiavi.size(),
+		", ".join(chiavi.slice(0, quanti).map(func(k: Variant) -> String: return "%s %d" % [k, roundi(float(t[k]))]))]
 
 
 ## Ciò che si tiene vivo va lasciato quando il gioco si chiude, prima del motore grafico: se restano materiali e shader
