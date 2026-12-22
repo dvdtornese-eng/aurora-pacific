@@ -26,7 +26,7 @@
 | A5M Claude |  | `op1-m3`, `op2-g1`, `op2-m1`, `op2-m3` |  | manca | la radio dice «carrello fisso»: lo Zero che ne fa le veci ce l'ha chiuso |
 | Portaerei classe Lexington |  | `op1-m4`, `op2-g2`, `op2-m4`, `op2-s2` |  | c'è: `mezzi/navi/lexington` (22/12, dallo stesso originale della Yorktown, fumaiolo rimontato) | il suo fumaiolo enorme si riconosce da lontano |
 | G3M Nell |  | `op1-g1`, `op1-g2`, `op1-s2` | 1 | manca; il G4M può farne le veci | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
-| Portaerei leggera Shoho |  | `op2-g1`, `op2-m3`, `op4-m3` |  | manca; la Soryu può farne le veci | la Zuiho è la gemella, in op4-m3 fuma lontano. Bersaglio di op2-m3, guardata da vicino in picchiata: ponte tutto piatto, senza isola, 205 metri; la Soryu ha l'isola e si riconosce |
+| Portaerei leggera Shoho |  | `op2-g1`, `op2-m3`, `op4-m3` |  | c'è: `mezzi/navi/shoho` (22/12, dallo stesso originale della Hiryu, senza isola); per la Zuiho si mette al suo posto | la Zuiho è la gemella, in op4-m3 fuma lontano. Bersaglio di op2-m3, guardata da vicino in picchiata: ponte tutto piatto, senza isola, 205 metri; la Soryu ha l'isola e si riconosce |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | c'è: `mezzi/navi/haruna` | fa da sfondo alle portaerei |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | manca | prima missione della campagna; serve anche come nemico a op1-g1 |
 | B-26 Marauder |  | `op3-g2`, `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
@@ -38,7 +38,7 @@
 | Incrociatore pesante classe Tone |  | `op3-s1` |  | manca; la Haruna può farne le veci solo da lontano | due in op3-s1, contate da tre chilometri: 201 metri, quattro torri tutte a prua e la poppa libera per gli idrovolanti, si riconosce subito |
 | Incrociatore pesante classe Mogami |  | `op3-s2` |  | manca; la Haruna può farne le veci solo da lontano | è il bersaglio di op3-s2, guardato da vicino in picchiata e poi fotografato a bassa quota: 201 metri, cinque torri doppie, un solo grande fumaiolo inclinato |
 | Petroliera |  | `op1-s1` |  | c'è: `mezzi/navi/petroliera` (22/12, dalla nave da carico) | passa e basta |
-| Portaerei classe Essex |  | `op7-m1` |  | manca | dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE] |
+| Portaerei classe Essex |  | `op7-m1` |  | c'è: `mezzi/navi/essex` (22/12, dallo stesso originale della Yorktown) | dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE] |
 | Portaerei leggera classe Independence |  | `op7-m1` |  | manca | ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave |
 | Yokosuka D4Y1 «Judy» |  | `op8-m2` |  | manca | picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più |
 | Incrociatore antiaereo Atlanta |  | `op4-m1` |  | manca; va bene anche l'incrociatore pesante USA | otto torri piccole: si nota solo da vicino |

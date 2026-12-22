@@ -230,27 +230,8 @@ def orienta(m, fuori):
     return m
 
 
-def forma(r, a, lav):
-    B.vuota()
-    grezzo, mat = B.importa(a.originale)
-    B.di('originale', len(grezzo.t), 'triangoli')
-    m = raddrizza(grezzo, r)
-    B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
-    iso = r['isola']
-    z = quota_ponte(m, iso)
-    ys, w = contorno_ponte(m, z)
-    if 'ponte_mezza_max' in r:                                   # piattaforme alla stessa quota non allargano il ponte
-        w = np.minimum(w, r['ponte_mezza_max'])
-    B.di(f'ponte a {z:.2f} m, largo {2 * w.max():.1f} m, lungo {ys[-1] - ys[0]:.1f} m')
-    n, _ = m.normali()
-    c = m.centri()
-    # l'isola: tutto ciò che sta sopra il ponte dentro il suo riquadro; si porta dove stava davvero
-    e_isola = (c[:, 2] > z + .12) & (c[:, 0] > iso['x'][0]) & (c[:, 0] < iso['x'][1]) & (c[:, 1] > iso['y'][0]) & (c[:, 1] < iso['y'][1])
-    # il vecchio piano del ponte se ne va, il bordo resta
-    dentro = np.interp(c[:, 1], ys, w, left=0, right=0)
-    piano = (abs(c[:, 2] - z) < .45) & (abs(c[:, 0]) < dentro - .02) & (abs(n[:, 2]) > .35) & ~e_isola
-    resti = (c[:, 2] > z - .2) & (abs(c[:, 0]) < dentro - .35) & ~e_isola
-    isola, scafo = m.prendi(e_isola), m.prendi(~e_isola & ~piano & ~resti)
+def posa_isola(isola, iso, z):
+    """l'isola dell'originale messa dove stava davvero: girata, rimontata, rimpicciolita, piantata nel ponte"""
     if iso.get('specchia'):
         isola.v[:, 0] = -isola.v[:, 0]
         isola.t = isola.t[:, ::-1].copy()
@@ -265,6 +246,35 @@ def forma(r, a, lav):
     isola.v[:, 2] -= .55 * np.clip(1 - (isola.v[:, 2] - z) / .3, 0, 1)
     if 'base_dritta' in iso:                                     # il taglio dell'originale è frastagliato: l'orlo scende tutto alla stessa quota
         isola.v[isola.v[:, 2] < z + iso['base_dritta'], 2] = z - .6
+    return isola
+
+
+def forma(r, a, lav):
+    B.vuota()
+    grezzo, mat = B.importa(a.originale)
+    B.di('originale', len(grezzo.t), 'triangoli')
+    m = raddrizza(grezzo, r)
+    B.di('misure', np.ptp(m.v, axis=0).round(2), 'min', m.v.min(0).round(2))
+    iso = r['isola']
+    z = quota_ponte(m, iso)
+    ys, w = contorno_ponte(m, z)
+    if 'ponte_mezza_max' in r:                                   # piattaforme alla stessa quota non allargano il ponte
+        w = np.minimum(w, r['ponte_mezza_max'])
+    if 'tratto' in r['ponte']:                                   # un ponte più corto dello scafo: la prua resta scoperta
+        k = (ys > r['ponte']['tratto'][0]) & (ys < r['ponte']['tratto'][1])
+        dove = np.clip([r['ponte']['tratto'][0], *ys[k], r['ponte']['tratto'][1]], ys[0], ys[-1])
+        ys, w = dove, np.interp(dove, ys, w)
+    B.di(f'ponte a {z:.2f} m, largo {2 * w.max():.1f} m, lungo {ys[-1] - ys[0]:.1f} m')
+    n, _ = m.normali()
+    c = m.centri()
+    # l'isola: tutto ciò che sta sopra il ponte dentro il suo riquadro; si porta dove stava davvero
+    e_isola = (c[:, 2] > z + .12) & (c[:, 0] > iso['x'][0]) & (c[:, 0] < iso['x'][1]) & (c[:, 1] > iso['y'][0]) & (c[:, 1] < iso['y'][1])
+    # il vecchio piano del ponte se ne va, il bordo resta
+    dentro = np.interp(c[:, 1], ys, w, left=0, right=0)
+    piano = (abs(c[:, 2] - z) < .45) & (abs(c[:, 0]) < dentro - .02) & (abs(n[:, 2]) > .35) & ~e_isola
+    resti = (c[:, 2] > z - .2) & (abs(c[:, 0]) < dentro - .35) & ~e_isola
+    scafo = m.prendi(~e_isola & ~piano & ~resti)
+    isola = None if iso.get('assente') else posa_isola(m.prendi(e_isola), iso, z)     # «assente»: ponte tutto libero, l'isola dell'originale se ne va
     for q in r.get('schiaccia', []):                             # ciò che sale sopra una quota diventa un coperchio (la canna di un fumaiolo)
         k = np.unique(scafo.t[dentro_scatole(scafo.centri(), [q])])
         k = k[scafo.v[k, 2] > q['z'][0]]
@@ -277,37 +287,24 @@ def forma(r, a, lav):
         x.v = x.v + np.array(q['sposta'])
         scafo = scafo.piu(x)
     # briciole staccate: via tutto ciò che è più piccolo di mezzo metro (o di quanto dice «isola.briciole»: resti dei pezzi rimontati)
-    for nome, x in (('isola', isola), ('scafo', scafo)):
-        p = x.pezzi()
-        alto = np.full(p.max() + 1, -1e9)
-        basso = np.full(p.max() + 1, 1e9)
-        for k in range(3):
-            q = x.v[x.t].reshape(-1, 3)[:, k]
-            i = np.repeat(p, 3)
-            alto[:], basso[:] = -1e9, 1e9
-            np.maximum.at(alto, i, q)
-            np.minimum.at(basso, i, q)
-            grandi = (alto - basso) if k == 0 else np.maximum(grandi, alto - basso)
-        t = grandi[p] > (r['isola'].get('briciole', .5) if nome == 'isola' else .5)
-        B.di(nome, len(x.t), 'triangoli,', (~t).sum(), 'di briciole tolti')
-        if nome == 'isola':
-            isola = x.prendi(t)
-        else:
-            scafo = x.prendi(t)
+    pezzi = {'scafo': scafo.prendi(grandi_pezzi(scafo, .5))}
+    if isola is not None:
+        pezzi['isola'] = isola.prendi(grandi_pezzi(isola, iso.get('briciole', .5)))
+    B.di('triangoli:', {k: len(x.t) for k, x in pezzi.items()})
     piano, pozzi, piatti = ponte(ys, w, z, r['ascensori'], r['spessori'])
     dati = {'ponte_z': z, 'contorno': [[round(float(y), 2), round(float(x), 2)] for y, x in zip(ys, w)],
-            'misure': np.ptp(np.concatenate([isola.v, scafo.v]), axis=0).round(2).tolist()}
+            'misure': np.ptp(np.concatenate([x.v for x in pezzi.values()]), axis=0).round(2).tolist()}
     json.dump(dati, open(f'{lav}/dati.json', 'w'))
 
     img = B.immagine_colore(mat)
     em = B.materiale_emette('originale', img=img)
-    scafo.crea('Scafo_alto', em)
-    isola.crea('Isola_alto', em)
+    for nome, x in pezzi.items():
+        x.crea(f'{nome.capitalize()}_alto', em)
     f = .35 if a.prova else 1
     basso = []
-    for nome, x, quanti in (('Scafo', scafo, r['triangoli']['scafo']), ('Isola', isola, r['triangoli']['isola'])):
-        o = B.Maglia(x.v, x.t).crea(nome)
-        B.di(nome, B.riduci(o, int(quanti * f)), 'triangoli')
+    for nome, x in pezzi.items():
+        o = B.Maglia(x.v, x.t).crea(nome.capitalize())
+        B.di(nome, B.riduci(o, int(r['triangoli'][nome] * f)), 'triangoli')
         basso.append(o)
     basso += [p.crea(f'Pozzo_{i + 1}', liscia=False) for i, p in enumerate(pozzi)]
     nave = B.fondi(basso, 'Nave')
