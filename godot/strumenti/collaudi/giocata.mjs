@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Il gioco si gioca bene? Una mano finta con due pollici fa le prime missioni, senza schermo e coi comandi della webapp, e le soglie dicono di no
-// quando tornano i difetti che Davide ha trovato alla prima prova (22/12): colpi che non vanno a segno, nemico sorpassato subito, troppi pulsanti.
+// quando tornano i difetti che Davide ha trovato alla prima prova (22/12): colpi che non vanno a segno, nemico sorpassato subito, troppi pulsanti, voli a vuoto.
 // La partita è di prove/giocate (gioca.gd; che cosa misura: misure.gd). Qui si lanciano tutte insieme: mezzo minuto.
 //   node godot/strumenti/collaudi/giocata.mjs [--progetto gioco] [--missioni op1-m1,op1-m4] [--fps 30,15] [--pretendi segno:20,…] [--fino 180]
 // Esce con 0 se le soglie sono rispettate, 1 se una salta, 2 se non ha potuto giocare.
@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { godot, progetto, importa, inParallelo, lancia, errori } from './comune.mjs';
 
-const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:4', fino: '180' };
+const op = { progetto: 'gioco', missioni: 'op1-m1,op1-m4', fps: '30,15', pretendi: 'segno:20,primo:60,sorpassi:40,tasti:4,vuoto:90', fino: '180' };
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].slice(2)] = process.argv[i + 1];
 
 try {
