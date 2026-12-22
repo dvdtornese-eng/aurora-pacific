@@ -30,7 +30,7 @@ Le ragioni dei limiti, con le fonti: `godot-prove/effetti-combattimento/document
 | Schiuma e nafta che restano, terra bruciata | dopo scoppi, tuffi, incendi | foto, prova |
 | Pezzi che si staccano, aereo monco, aereo in pezzi | PEZZO_PERSO, ESPLOSIONE | foto, prova, `--moto` |
 | Fori, strappi, bruciature sull'aereo | COLPO_AEREO, INCENDIO | foto, prova |
-| Navi che bruciano (il fuoco segue la nave) | INCENDIO, NAVE_COLPITA | foto in missione (op3-m3), prova |
+| Navi che bruciano (il fuoco segue la nave) | INCENDIO di una nave | foto in missione (op3-m3), prova |
 | Navi che affondano: di lato, di prua, esplosa; «sotto» = solo acqua che ribolle | NAVE_AFFONDA | foto in missione (op3-m3), prova |
 | Siluro: tuffo, scia di bolle, colonna (forza 0 = un tonfo) | SILURO_IN_ACQUA, SILURO_A_SEGNO | scia vista in missione (op3-m2); colonna: foto isolata; prova |
 | Taglio bianco del periscopio, 20 m | nave di classe «sommergibile» | foto in missione (op1-s2), prova |
