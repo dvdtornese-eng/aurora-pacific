@@ -266,6 +266,7 @@ func prova_tetto_di_schermi_ridisegnati() -> void:
 	var c: Camera3D = m[1]
 	var sagome: Node = m[2]
 	var peggio: float = 0.0
+	var fogli: float = 0.0
 	for livello: float in [0.0, 1.0, 3.0]:
 		Mondo.imposta(10.0, livello)
 		for quota: float in [30.0, 700.0, 1100.0, 2600.0]:
@@ -273,8 +274,10 @@ func prova_tetto_di_schermi_ridisegnati() -> void:
 				_punta(c, Vector3(verso * 3000.0, quota, -verso * 2000.0), Vector3(sin(verso), 0.0, cos(verso)))
 				sagome.call(&"_aggiorna")
 				peggio = maxf(peggio, float(sagome.get(&"schermi_ridisegnati")))
+				fogli = maxf(fogli, float(sagome.get(&"secondi_fogli")))
 				verifica(int(sagome.get(&"disegnati")) <= Sagome.TETTO_CARTELLI, "non più cartelli del tetto")
-	nota("sagome: al massimo %.2f schermi ridisegnati" % peggio)
+	nota("sagome: al massimo %.2f schermi ridisegnati, più %.2f per il secondo foglio delle vicine" % [peggio, fogli])
+	verifica(fogli <= 1.8, "il secondo foglio resta nel tetto (%.2f)" % fogli)
 	verifica(peggio <= 2.0, "schermi ridisegnati sotto il tetto (%.2f)" % peggio)
 	_ripristina()
 
@@ -445,6 +448,127 @@ func prova_l_ombra_cade_sotto_le_nuvole() -> void:
 	verifica(quanti >= 30, "nuvole grandi a sufficienza (%d)" % quanti)
 	verifica(sotto < 0.55 and media > 0.65, "sotto le nuvole c'è ombra, altrove sole (%.2f contro %.2f)" % [sotto, media])
 	_ripristina()
+
+
+## la continuità sui telefoni: in volo a 120 m/s con virate, nessuna nuvola ben visibile compare, sparisce o cambia di colpo
+func prova_in_volo_le_nuvole_non_scattano() -> void:
+	var m: Array = _monta_con_camera()
+	var c: Camera3D = m[1]
+	var sagome: Node = m[2]
+	var scatti: int = 0
+	var peggio: float = 0.0
+	var guardate: int = 0
+	for volo: Array in [[Vector3(-4000.0, 900.0, 3000.0), 0.0], [Vector3(9000.0, 1800.0, -5000.0), 2.0], [Vector3(-12000.0, 60.0, 12000.0), 4.0]]:
+		Mondo.imposta(10.0, 0.3)
+		Mondo.tempo = 30.0
+		var qui: Vector3 = volo[0]
+		var rotta: float = volo[1]
+		var prima: Dictionary[Vector2i, float] = {}
+		for k: int in 600:
+			rotta += deg_to_rad(15.0 / 30.0) if k > 200 else 0.0
+			var verso := Vector3(sin(rotta), 0.0, -cos(rotta))
+			qui += verso * 120.0 / 30.0
+			Mondo.tempo += 1.0 / 30.0
+			_punta(c, qui, verso)
+			sagome.call(&"_aggiorna")
+			var adesso: Dictionary[Vector2i, float] = {}
+			var spinta: Vector2 = Mondo.vento * Mondo.tempo
+			var voci: Array = sagome.call(&"voci")
+			for v: Array in voci:
+				var p: Vector3 = v[0]
+				adesso[Vector2i(roundi(p.x), roundi(p.z))] = v[3]
+			if k > 0:
+				# le nuvole ben in vista: dentro l'inquadratura e alte almeno un cinquantesimo dello schermo
+				for v: Array in voci:
+					var p: Vector3 = v[0]
+					var d := Vector3(p.x + spinta.x - qui.x, p.y - qui.y, p.z + spinta.y - qui.z)
+					var fondo: float = d.dot(verso)
+					var mezza: float = float(v[1]) * 0.35 / maxf(d.length(), 1.0)
+					if fondo <= 0.0 or d.length() > 25000.0 or mezza < 0.025 or absf(d.dot(c.global_basis.x)) > fondo * 0.9 or absf(d.y) > fondo * 0.5:
+						continue
+					guardate += 1
+					var salto: float = absf(float(v[3]) - float(prima.get(Vector2i(roundi(p.x), roundi(p.z)), 0.0)))
+					peggio = maxf(peggio, salto)
+					scatti += 1 if salto > 0.2 else 0
+			prima = adesso
+	nota("nuvole in vista seguite per %d fotogrammi-nuvola: %d scatti di opacità oltre 0,2 (il peggiore %.2f)" % [guardate, scatti, peggio])
+	verifica(guardate > 3000, "si seguono abbastanza nuvole (%d)" % guardate)
+	verifica(scatti == 0, "nessuna nuvola ben visibile compare o sparisce di colpo (%d)" % scatti)
+	_ripristina()
+
+
+## tramonto e alba dorati: con il sole sotto i 12 gradi la luce diretta sulle nuvole è molto più satura di quella a 16-20
+func prova_tramonto_e_alba_piu_saturi() -> void:
+	var luce: String = FileAccess.get_file_as_string("res://nuvole/luce.gdshaderinc")
+	var soglie: PackedStringArray = RegEx.create_from_string("NUV_BASSO = vec2\\(([0-9.]+), ([0-9.]+)\\)").search(luce).strings
+	var saturo: float = _costante(luce, "NUV_SATURO")
+	var bianco: float = _costante(luce, "NUV_BIANCO")
+	var dati := DatiCielo.new()
+	var pesi := Vector3(0.2126, 0.7152, 0.0722)
+	var rapporti := PackedFloat32Array()
+	for gradi: float in [10.0, 18.0]:
+		var sole: Vector3 = dati.luce_sole(gradi)
+		var c: Vector3 = sole.lerp(sole.dot(pesi) * Vector3(1.05, 1.0, 0.93), bianco)
+		var basso: float = 1.0 - smoothstep(soglie[1].to_float(), soglie[2].to_float(), sin(deg_to_rad(gradi)))
+		var n: Vector3 = c / c.dot(pesi)
+		var e: float = lerpf(1.0, saturo, basso)
+		rapporti.append(pow(n.x, e) / pow(n.z, e))
+	nota("rosso su blu della luce sulle nuvole: %.1f a 10 gradi, %.1f a 18" % [rapporti[0], rapporti[1]])
+	verifica(rapporti[0] > 5.0, "al tramonto la luce è arancio-oro (rosso su blu %.1f)" % rapporti[0])
+	verifica(rapporti[0] > rapporti[1] * 2.5, "molto più satura che a 18 gradi")
+	verifica(rapporti[1] < 2.0, "a metà mattina è un bianco caldo (%.1f)" % rapporti[1])
+
+
+## le torri: poche, non più di una ogni 6 km in media, e di quattro sagome diverse
+func prova_torri_poche_e_diverse() -> void:
+	var m := Meteo.new()
+	m.genera(0.0, Mondo.vento)
+	var torri: int = 0
+	var sagome: Dictionary[int, bool] = {}
+	var alte := PackedFloat32Array()
+	for n: Dictionary in m.nuvole:
+		if int(n["forma"]) >= Meteo.CONGESTO.x and int(n["forma"]) < Meteo.CUMULONEMBO.x:
+			torri += 1
+			sagome[int(n["forma"])] = true
+			alte.append(n["alta"])
+	var distanza: float = sqrt(Meteo.PERIODO * Meteo.PERIODO / maxf(torri, 1.0)) / 1000.0
+	alte.sort()
+	nota("torri: %d, una ogni %.1f km, alte da %.0f a %.0f m, %d sagome" % [torri, distanza, alte[0], alte[alte.size() - 1], sagome.size()])
+	verifica(distanza >= 6.0 and distanza <= 14.0, "una torre ogni 6-14 km (%.1f)" % distanza)
+	verifica(sagome.size() >= 3, "almeno tre sagome diverse (%d)" % sagome.size())
+	verifica(alte[alte.size() - 1] > alte[0] * 1.6, "altezze diverse")
+	var rapporti: Array[float] = []
+	for k: int in Meteo.CONGESTO.y:
+		rapporti.append(float(m.forme[Meteo.CONGESTO.x + k]["aspetto"]))
+	verifica(rapporti.max() > rapporti.min() * 1.5, "le quattro forme hanno proporzioni diverse")
+
+
+## memoria sul telefono: atlante compresso (un byte a punto, con i livelli ridotti), forme e rumore del processore, mappe
+func prova_memoria_sul_telefono() -> void:
+	var m := Meteo.new()
+	m.genera(0.0, Mondo.vento)
+	var atlante: int = 0
+	for nome: String in ["atlante_a", "atlante_b"]:
+		var t := load("res://nuvole/risorse/%s.png" % nome) as Texture2D
+		atlante += t.get_width() * t.get_height() * 4 / 3
+		verifica(FileAccess.get_file_as_string("res://nuvole/risorse/%s.png.import" % nome).contains("compress/mode=2"), "%s compresso" % nome)
+	var processore: int = (m.get(&"_sdf") as PackedByteArray).size() + (m.get(&"_base") as PackedByteArray).size() \
+			+ m.indici.size() * 4 + 256 * 256 * 2 + m.dati.size() * 4
+	var ombra: int = 384 * 384
+	var totale: float = (atlante + processore + ombra) / 1048576.0
+	nota("nuvole in memoria sul telefono: atlante %.1f MB, processore %.1f MB, ombra %.2f MB, in tutto %.1f MB" % [
+		atlante / 1048576.0, processore / 1048576.0, ombra / 1048576.0, totale])
+	verifica(totale < 10.0, "sotto i 10 MB (%.1f)" % totale)
+
+
+## un aereo davanti a una nuvola non sparisce: la composizione confronta ogni nuvola con la profondità del punto.
+## (La misura vera, punto per punto, è prove/mondo/nuvole/davanti.tscn con la scheda grafica.)
+func prova_la_composizione_guarda_la_profondita() -> void:
+	var componi: String = FileAccess.get_file_as_string("res://nuvole/volume/componi.gdshader")
+	verifica(componi.contains("texelFetch(nuvole, p, 0) * mix(1.0, davanti, oltre)"), "ogni vicino è tagliato alla profondità del punto")
+	verifica(FileAccess.get_file_as_string("res://nuvole/volume/marcia.comp").contains("vec4(scena, lontano, prima, 0.0)"),
+		"la marcia dice dove comincia la nuvola")
+	verifica(FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").contains("DUE_FOGLI"), "sui telefoni i cartelli vicini hanno due fogli")
 
 
 ## nel browser le classi della scheda video usate dalla marcia non esistono: con un preload nuvole.gd intero non si caricava

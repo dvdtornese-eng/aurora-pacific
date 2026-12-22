@@ -225,6 +225,7 @@ func _carica(a: Aereo, carico: StringName) -> void:
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
 	a.carico_rimasto = _carichi[a.id].size()
+	a.appeso = StringName(_carichi[a.id][0])
 
 
 func _a_terra(m: Mezzo, d: Dictionary) -> void:
@@ -488,6 +489,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	_prossimo_id += 1
 	o.tipo = StringName(_carichi[a.id].pop_front())
 	a.carico_rimasto = _carichi[a.id].size()
+	a.appeso = StringName(_carichi[a.id][0]) if a.carico_rimasto > 0 else &""
 	o.squadra = a.squadra
 	o.padrone = a.id
 	o.gruppo = gruppo

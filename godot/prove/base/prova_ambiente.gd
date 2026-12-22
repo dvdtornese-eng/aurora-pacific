@@ -32,6 +32,8 @@ func prova_solo_missioni_pronte() -> void:
 		verifica(not pronte.has(id) or (c_e and int(m["formato"]) in Partita.FORMATI), "%s nel menu solo se pronta" % id)
 	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [{"tipo": "non-esiste"}]}), false, "un nemico senza modello tiene la missione fuori dal menu")
 	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [{"tipo": "non-esiste"}], "ripiego_modelli": {"non-esiste": "a6m"}}), true, "a meno che un altro ne faccia le veci")
+	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [], "bersagli": [{"tipo": "non-esiste"}]}), false, "niente bersagli invisibili")
+	uguale(AmbienteMissione._si_vedono({"giocatore": {"tipo": "f6f"}, "gruppi": [], "bersagli": [{"tipo": "posto_comando"}, {"tipo": "flak_76"}]}), true, "edifici e armi a terra che ci sono")
 
 
 func prova_la_stessa_terra() -> void:

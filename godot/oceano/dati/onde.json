@@ -61,61 +61,36 @@
   }
  },
  "voci": {
-  "pend0_calmo": {
+  "spost0_calmo": {
    "inizio": 0,
    "strati": 32,
-   "lato": 128
-  },
-  "spost0_calmo": {
-   "inizio": 2097152,
-   "strati": 32,
    "lato": 64
-  },
-  "pend1_calmo": {
-   "inizio": 2621440,
-   "strati": 32,
-   "lato": 128
   },
   "spost1_calmo": {
-   "inizio": 4718592,
+   "inizio": 524288,
    "strati": 32,
    "lato": 64
-  },
-  "pend2_calmo": {
-   "inizio": 5242880,
-   "strati": 32,
-   "lato": 128
-  },
-  "pend0_agitato": {
-   "inizio": 7340032,
-   "strati": 32,
-   "lato": 128
   },
   "spost0_agitato": {
-   "inizio": 9437184,
+   "inizio": 1048576,
    "strati": 32,
    "lato": 64
-  },
-  "pend1_agitato": {
-   "inizio": 9961472,
-   "strati": 32,
-   "lato": 128
   },
   "spost1_agitato": {
-   "inizio": 12058624,
+   "inizio": 1572864,
    "strati": 32,
    "lato": 64
   },
-  "pend2_agitato": {
-   "inizio": 12582912,
-   "strati": 32,
-   "lato": 128
-  },
   "dettagli": {
-   "inizio": 14680064,
+   "inizio": 2097152,
    "strati": 1,
    "lato": 512
+  },
+  "pend2_fermo": {
+   "inizio": 3145728,
+   "strati": 1,
+   "lato": 128
   }
  },
- "byte": 15728640
+ "byte": 3211264
 }

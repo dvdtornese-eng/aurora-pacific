@@ -4,6 +4,9 @@ extends RefCounted
 ##   { "mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.27, "livello": 0.2, "foschia": 0.15, "vento": [x, y, z] }
 ## Senza data, fuso, lat e lon l'ora si usa com'è.
 
+## bersagli ancora senza modello con cui si gioca lo stesso: a Midway fuoco e fumo dicono dove sono. Da togliere quando arrivano [DA VERIFICARE]
+const SENZA_MODELLO: Array[StringName] = [&"serbatoi_carburante", &"deposito_carburante"]
+
 
 ## la mappa da caricare: vuota = mare aperto. Una missione senza ambiente (volo libero) si vola a Midway
 static func mappa(missione: Dictionary) -> String:
@@ -12,7 +15,8 @@ static func mappa(missione: Dictionary) -> String:
 
 
 ## le missioni che si possono giocare davvero: il motore sa leggerne il formato, la loro terra c'è e ogni aereo ha un modello (suo o
-## di ripiego): un nemico invisibile è peggio di una missione che manca. Il menu mostra solo queste
+## di ripiego), e così ogni cosa da difendere o da colpire a terra: un nemico invisibile è peggio di una missione che manca. Il menu
+## mostra solo queste
 static func giocabili() -> Array[StringName]:
 	var pronte: Array[StringName] = []
 	for id: StringName in Campagna.giocabili():
@@ -31,6 +35,8 @@ static func _si_vedono(m: Dictionary) -> bool:
 		tutti = tutti and SchedaMezzo.di(StringName(g["tipo"])) != null
 	for n: Dictionary in m.get("navi", []):
 		tutti = tutti and SchedaMezzo.di(StringName(n["tipo"]), &"nave") != null
+	for x: Dictionary in m.get("bersagli", []):
+		tutti = tutti and (VistaTerra.cartella(StringName(x["tipo"])) != &"" or StringName(x["tipo"]) in SENZA_MODELLO)
 	SchedaMezzo.ripieghi = prima
 	return tutti
 

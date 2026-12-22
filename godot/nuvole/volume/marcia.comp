@@ -25,7 +25,7 @@ layout(set = 0, binding = 5) uniform sampler3D rumore_base;
 layout(set = 0, binding = 6) uniform sampler3D rumore_fine;
 layout(set = 0, binding = 7) uniform sampler2D rumore_blu;
 layout(set = 0, binding = 8, rgba16f) uniform writeonly image2D fuori;     // sole, cielo alto, cielo basso, copertura
-layout(set = 0, binding = 9, rg32f) uniform writeonly image2D fuori_dist;  // distanza della scena e delle nuvole
+layout(set = 0, binding = 9, rgba16f) uniform writeonly image2D fuori_dist;  // scena, distanza media e prima distanza della nuvola
 layout(set = 0, binding = 10, std430) readonly buffer Nuvole {
 	vec4 n[];          // due a nuvola: (x, z, raggio, altezza) (forma, specchio, seme, densità)
 } nuvole;
@@ -184,6 +184,7 @@ void main() {
 	t += primo * blu;
 	int massimo = int(u.passi.x);
 	bool in_nuvola = false;
+	float prima = u.passi.z;      // dove comincia la nuvola: componi.gdshader la confronta con la scena
 	for (int i = 0; i < massimo && t < t1; i++) {
 		float fine = clamp(9.0 + t * 0.008, 9.0, 220.0) * u.passi.w;
 		vec3 p = o + dir * t;
@@ -203,7 +204,10 @@ void main() {
 		float piega = mix(NUV_PIEGA, 1.0, g_piega);
 		if (d <= 0.001) {
 			// appena usciti da una nuvola si torna indietro a passi corti; fuori si avanza quanto è libero
-			t += in_nuvola ? fine : clamp(libero, fine, 120.0 + t * 0.012);
+			float salto = in_nuvola ? fine : clamp(libero, fine, 120.0 + t * 0.012);
+			// il passo lungo non deve scavalcare un oggetto: la nuvola che gli sta subito davanti andrebbe persa
+			if (t1 >= scena - 0.5 && t + salto >= t1 && t < t1 - fine) salto = t1 - 0.5 * fine - t;
+			t += salto;
 			in_nuvola = false;
 			continue;
 		}
@@ -217,9 +221,10 @@ void main() {
 				else fuoriT = mz;
 			}
 			in_nuvola = true;
-			t = dentroT + fine * blu;
+			t = min(dentroT + fine * blu, max(dentroT, t1 - 0.5 * fine));
 			continue;
 		}
+		if (peso == 0.0) prima = t;
 		float passo = min(fine, t1 - t);
 		float Tp = exp(-d * ESTINZIONE * passo);
 		float q = (1.0 - Tp) * T;
@@ -243,5 +248,5 @@ void main() {
 	// all'orlo della distanza massima le nuvole svaniscono
 	float svanisce = 1.0 - smoothstep(u.passi.z * 0.75, u.passi.z, lontano);
 	imageStore(fuori, px, vec4(sole, cielo_alto, cielo_basso, a / max(scala, 1e-6)) * scala * svanisce);
-	imageStore(fuori_dist, px, vec4(scena, lontano, 0.0, 0.0));
+	imageStore(fuori_dist, px, vec4(scena, lontano, prima, 0.0));
 }
