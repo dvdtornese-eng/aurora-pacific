@@ -1,21 +1,43 @@
 #!/usr/bin/env python3
-"""Cuoce le risorse delle nuvole, tutte da zero (nessun file esterno). Uso: /opt/venv-mondo/bin/python cuoci.py
+"""Cuoce le risorse delle nuvole, tutte da zero (nessun file esterno). Uso: /opt/venv-mondo/bin/python cuoci.py [rumori|forme|atlante]
 - risorse/rumore_base.bin    128^3 L8: Perlin-Worley (tecnica di A. Schneider, «Nubis», SIGGRAPH 2015)
 - risorse/rumore_fine.bin    32^3 L8: Worley a tre frequenze, per sfrangiare i bordi
 - risorse/blu.bin            64x64 L8: rumore blu (void-and-cluster di R. Ulichney, 1993)
-- risorse/sagome_a.bin, _b   512x512 RGBA8: 4 sbuffi con la luce da 6 direzioni («six-way lighting»), per i telefoni
-I file si ripetono senza cuciture e il seme è fisso: stesso script, stessi byte."""
+- risorse/forme.bin          16 nuvole intere (80x56x80 a testa, due canali: distanza dalla superficie e cielo visibile), gzip
+- risorse/forme.json         per ogni nuvola: misure, impronta a terra, gobbe grandi
+- risorse/atlante_a.png, _b  2048x1024: le stesse 16 nuvole viste di lato, da 40 gradi e dall'alto, luce da 6 direzioni
+La forma a schermo è data da densita_nuvola(), che ha le sue copie in meteo.gd e volume/marcia.comp: se cambi l'una,
+cambiano tutte. Il seme è fisso: stesso script, stessi byte."""
+import gzip
+import json
 import pathlib
+import sys
 import numpy as np
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates, gaussian_filter
 
 QUI = pathlib.Path(__file__).resolve().parent / "risorse"
 SEME = 1942
 
+# ------------------------------------------------------------ le forme (le stesse costanti in meteo.gd e marcia.comp)
+NX, NY, NZ = 80, 56, 80          # voxel di una nuvola
+COLONNE, RIGHE = 4, 4            # come stanno le 16 nuvole nella texture 3D
+SDF_PIENO = 0.4                  # la distanza salvata va da -0,2 a +0,2 raggi
+SCALA_GOBBE = 920.0              # metri: lato del rumore base
+SCALA_FINE = 230.0               # metri: lato del rumore fine
+GOBBE_MAX = 170.0
+GOBBE_R = 0.23
+FINE = 46.0
+MORBIDO_BASSO, MORBIDO_ALTO = 70.0, 28.0
+BASE = 650.0
 
-def punti(n):
-    return [(np.arange(n, dtype=np.float32) + 0.5) / n for _ in range(3)]
+# nuvole: tipo, raggio di partenza (metri), altezza / raggio
+TIPI = ["humilis"] * 4 + ["mediocris"] * 6 + ["congesto"] * 4 + ["cumulonembo"] * 2
+RAGGIO = {"humilis": 420.0, "mediocris": 750.0, "congesto": 1050.0, "cumulonembo": 3600.0}
+ASPETTO = {"humilis": 0.62, "mediocris": 0.76, "congesto": 1.5, "cumulonembo": 1.45}
+VENTO_IN_QUOTA = np.array([0.82, 0.57])
 
+
+# ------------------------------------------------------------ rumori
 
 def worley(n, f, rng):
     """1 al centro delle bolle, 0 lontano: rumore a celle periodico."""
@@ -60,8 +82,12 @@ def stira(v, basso=0.5, alto=99.5):
     return np.clip((v - a) / (b - a), 0, 1)
 
 
+def byte(v):
+    return (np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
 def scrivi(nome, v):
-    (QUI / nome).write_bytes((np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes())
+    (QUI / nome).write_bytes(byte(v).tobytes())
     print(f"{nome}: {(QUI / nome).stat().st_size / 1048576:.2f} MB")
 
 
@@ -69,7 +95,7 @@ def scrivi_mip(nome, v):
     """tutti i livelli ridotti uno dopo l'altro (128, 64, ... 1), come li vuole la scheda video."""
     pezzi = []
     while True:
-        pezzi.append((np.clip(v, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes())
+        pezzi.append(byte(v).tobytes())
         if v.shape[0] == 1:
             break
         m = v.shape[0] // 2
@@ -124,82 +150,318 @@ def blu(n, rng):
     return rango / (n * n - 1)
 
 
-def sbuffo(base, fine, rng, lato=256, fondo=112):
-    """uno sbuffo di cumulo visto di fronte: x destra, y su, z verso chi guarda. Ritorna le due texture RGBA."""
-    g = (np.arange(lato, dtype=np.float32) + 0.5) / lato * 2 - 1
-    gz = (np.arange(fondo, dtype=np.float32) + 0.5) / fondo * 2 - 1
-    Z, Y, X = np.meshgrid(gz, g[::-1], g, indexing="ij")
+def cuoci_rumori():
+    rng = np.random.default_rng(SEME)
+    scrivi_mip("rumore_base.bin", rumore_base(128, rng))
+    scrivi("rumore_fine.bin", rumore_fine(32, rng))
+    scrivi("blu.bin", blu(64, rng))
 
-    def leggi(t, freq, sposta):
-        n = t.shape[0]
-        c = [((a * freq + s) % 1.0) * n - 0.5 for a, s in zip((Z, Y, X), sposta)]
-        return map_coordinates(t, c, order=1, mode="grid-wrap")
 
-    # un corpo centrale e tante gobbe sulla sua superficie, più fitte in alto: il «cavolfiore»
-    corpo = np.clip((0.56 - np.sqrt(X ** 2 + (Y * 1.12) ** 2 + Z ** 2)) / 0.56 * 2.4, 0, 1)
-    for _ in range(26):
-        u = rng.normal(size=3)
-        u /= np.linalg.norm(u)
-        u[1] = abs(u[1]) * 0.9 - 0.25
-        c = u * rng.uniform(0.40, 0.58)
-        r = rng.uniform(0.17, 0.34)
-        d = np.sqrt((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2)
-        corpo = np.maximum(corpo, np.clip((r - d) / r * 2.2, 0, 1))
-    off = rng.random(3)
-    n1 = leggi(base, 0.62, off)
-    n2 = leggi(fine, 1.7, off[::-1])
-    d = np.clip((corpo - (1 - n1) * 0.62) * 2.4, 0, 1)
-    d = np.clip(d - (1 - n2) * 0.55 * (1 - d), 0, 1)
-    d *= np.clip((0.97 - np.sqrt(X ** 2 + Y ** 2 + Z ** 2)) / 0.12, 0, 1)      # niente tagli sul quadrato
-    sigma = 17.0
-    ds = d * sigma
-    passo = 2.0 / fondo, 2.0 / lato, 2.0 / lato
-    davanti = lambda od: np.exp(-od * 0.55) * 0.75 + np.exp(-od * 0.13) * 0.25   # un po' di luce rimbalza dentro
+def leggi_rumori():
+    base = np.frombuffer((QUI / "rumore_base.bin").read_bytes()[:128 ** 3], np.uint8).reshape(128, 128, 128)
+    fine = np.frombuffer((QUI / "rumore_fine.bin").read_bytes(), np.uint8).reshape(32, 32, 32)
+    return base.astype(np.float32) / 255.0, fine.astype(np.float32) / 255.0
 
-    def profondita(asse, verso):
-        v = ds * passo[asse]
-        if verso > 0:                       # la luce entra dalla fine dell'asse
-            return np.flip(np.cumsum(np.flip(v, asse), asse), asse) - v * 0.5
-        return np.cumsum(v, asse) - v * 0.5
 
-    # asse 0 = z (cresce verso chi guarda), asse 1 = righe (cresce verso il basso), asse 2 = x (cresce a destra)
-    luci = {"destra": (2, 1), "sinistra": (2, -1), "sopra": (1, -1), "sotto": (1, 1), "davanti": (0, 1), "dietro": (0, -1)}
-    opaco = 1 - np.exp(-ds * passo[0])
+# ------------------------------------------------------------ le forme
+
+def gobbe(tipo, rng):
+    """la nuvola come unione di palle (x, y, z, raggio) in unità di raggio; y = 0 è la base piatta.
+    Tre ordini di grandezza: le masse, le bugne sulle masse, i riccioli sulle bugne (il «cavolfiore»)."""
+    asp = ASPETTO[tipo]
+    masse = []
+
+    def disco(quante, raggio_min, raggio_max, lontano, alto):
+        giro = rng.random() * 6.283
+        for i in range(quante):
+            a = giro + 6.283 * i / quante + rng.uniform(-0.45, 0.45)
+            d = lontano * rng.uniform(0.35, 1.0)
+            r = rng.uniform(raggio_min, raggio_max)
+            masse.append([np.cos(a) * d, r * alto, np.sin(a) * d, r])
+
+    if tipo == "humilis":
+        disco(rng.integers(4, 7), 0.17, 0.30, 0.52, 0.35)
+        masse.append([rng.uniform(-0.15, 0.15), 0.17, rng.uniform(-0.15, 0.15), 0.31])
+    elif tipo == "mediocris":
+        disco(rng.integers(5, 8), 0.19, 0.31, 0.50, 0.4)
+        for _ in range(rng.integers(2, 4)):
+            r = rng.uniform(0.21, 0.31)
+            masse.append([rng.uniform(-0.22, 0.22), rng.uniform(0.24, max(0.25, asp - 0.18 - r)), rng.uniform(-0.22, 0.22), r])
+        masse.append([0.0, 0.22, 0.0, 0.38])
+    elif tipo == "congesto":
+        disco(rng.integers(6, 8), 0.22, 0.32, 0.46, 0.45)
+        masse.append([0.0, 0.3, 0.0, 0.45])
+        torri = rng.integers(2, 4)
+        for t in range(torri):
+            x, z = rng.uniform(-0.28, 0.28, 2)
+            cima = (asp - 0.2) * (1.0 if t == 0 else rng.uniform(0.55, 0.85))
+            y = 0.4
+            r = rng.uniform(0.30, 0.36)
+            while y < cima - r * 0.6:
+                masse.append([x + rng.uniform(-0.09, 0.09), y, z + rng.uniform(-0.09, 0.09), r])
+                y += r * 0.75
+                r *= rng.uniform(0.86, 0.96)
+            masse.append([x, cima - r, z, r])
+    else:
+        disco(9, 0.16, 0.24, 0.34, 0.5)
+        for t in range(6):
+            x, z = rng.uniform(-0.2, 0.2, 2)
+            cima = (1.22 if t < 2 else rng.uniform(0.55, 1.0))
+            y, r = 0.2, rng.uniform(0.19, 0.25)
+            while y < cima - r * 0.5:
+                masse.append([x + rng.uniform(-0.05, 0.05), y, z + rng.uniform(-0.05, 0.05), r])
+                y += r * 0.7
+                r *= rng.uniform(0.9, 1.0)
+            masse.append([x, cima - r * 0.7, z, r * 0.9])
+
+    def su_superficie(madri, quante, lo, hi, probabilita, sotto):
+        figlie = []
+        for x, y, z, r in madri:
+            for _ in range(quante):
+                if rng.random() > probabilita:
+                    continue
+                u = rng.normal(size=3)
+                u /= np.linalg.norm(u)
+                u[1] = abs(u[1]) if rng.random() > sotto else -abs(u[1]) * 0.4
+                rr = r * rng.uniform(lo, hi)
+                c = np.array([x, y, z]) + u * r * 0.88
+                figlie.append([c[0], c[1], c[2], rr])
+        return figlie
+
+    bugne = su_superficie(masse, 11 if tipo != "cumulonembo" else 7, 0.30, 0.52, 1.0, 0.22)
+    riccioli = su_superficie(bugne, 5 if tipo != "cumulonembo" else 2, 0.30, 0.50, 0.75, 0.15)
+
+    def dentro(palle):
+        for p in palle:
+            x, y, z, r = p
+            d = np.hypot(x, z)
+            if d + r > 0.78:                                   # niente oltre il bordo del riquadro
+                k = max(0.78 - r, 0.0) / max(d, 1e-6)
+                p[0], p[2] = x * k, z * k
+            p[1] = min(max(y, 0.0), asp - 0.2 - r)
+        return palle
+
+    return dentro(masse), dentro(bugne), dentro(riccioli)
+
+
+def voxel(tipo):
+    asp = ASPETTO[tipo]
+    x = (np.arange(NX, dtype=np.float32) + 0.5) / NX * 2 - 1
+    y = (np.arange(NY, dtype=np.float32) + 0.5) / NY * asp
+    z = (np.arange(NZ, dtype=np.float32) + 0.5) / NZ * 2 - 1
+    return x, y, z
+
+
+def unione(sdf, assi, palle, k):
+    """unione morbida: ogni palla tocca solo i voxel vicini."""
+    x, y, z = assi
+    margine = 0.25
+    for cx, cy, cz, r in palle:
+        lim = [np.searchsorted(a, [c - r - margine, c + r + margine]) for a, c in ((x, cx), (y, cy), (z, cz))]
+        sx, sy, sz = (slice(int(a), int(b)) for a, b in lim)
+        Z, Y, X = np.meshgrid(z[sz] - cz, y[sy] - cy, x[sx] - cx, indexing="ij")
+        d = np.sqrt(X * X + Y * Y + Z * Z) - r
+        pezzo = sdf[sz, sy, sx]
+        h = np.clip(0.5 + 0.5 * (pezzo - d) / k, 0, 1)
+        sdf[sz, sy, sx] = pezzo + (d - pezzo) * h - k * h * (1 - h)
+
+
+def incudine(sdf, assi):
+    """disco schiacciato in cima al cumulonembo, tirato sottovento e sfilacciato."""
+    x, y, z = assi
+    Z, Y, X = np.meshgrid(z, y, x, indexing="ij")
+    v = VENTO_IN_QUOTA / np.linalg.norm(VENTO_IN_QUOTA)
+    lungo = X * v[0] + Z * v[1] - 0.22
+    traverso = -X * v[1] + Z * v[0]
+    # orlo frastagliato e spessore che cambia: non un disco
+    rng = np.random.default_rng(SEME + 99)
+    mosso = lambda f: map_coordinates(rng.random((f, f)).astype(np.float32), [(Z * 0.5 + 0.5) * f, (X * 0.5 + 0.5) * f],
+                                      order=3, mode="grid-wrap")
+    n1, n2 = mosso(7) - 0.5, mosso(19) - 0.5
+    q = np.sqrt((lungo / 0.55) ** 2 + (traverso / 0.40) ** 2) + n1 * 0.55 + n2 * 0.3
+    meta = 0.13 * np.clip(1.15 - q * 0.9, 0.05, 1.0) * (1.0 + n2)
+    d = np.maximum((q - 1.0) * 0.3, np.abs(Y - 1.14 - 0.06 * q) - meta)
+    d = np.maximum(d, np.hypot(X, Z) - 0.78)
+    np.minimum(sdf, d, out=sdf)
+
+
+def forma(i, rng):
+    tipo = TIPI[i]
+    assi = voxel(tipo)
+    masse, bugne, riccioli = gobbe(tipo, rng)
+    sdf = np.full((NZ, NY, NX), 0.6, np.float32)
+    unione(sdf, assi, masse, 0.09)
+    unione(sdf, assi, bugne, 0.035)
+    unione(sdf, assi, riccioli, 0.015)
+    if tipo == "cumulonembo":
+        incudine(sdf, assi)
+    R = RAGGIO[tipo]
+    s = np.clip(0.5 - sdf / SDF_PIENO, 0, 1)
+    # cielo visibile da ogni punto: quanta nuvola c'è sopra (liscio, così il ventre non va a blocchi)
+    dy = ASPETTO[tipo] * R / NY
+    pieno = np.clip(-sdf * R / 60.0, 0, 1)
+    sopra = np.flip(np.cumsum(np.flip(pieno, 1), 1), 1) - pieno * 0.5
+    cielo = np.exp(-sopra * dy / (240.0 if tipo != "cumulonembo" else 1100.0))
+    cielo = gaussian_filter(cielo, 1.6)
+    impronta = (s.max(1) > 0.5)                                  # (z, x)
+    grandi = sorted(masse, key=lambda p: -(p[3] ** 2) * (0.6 + p[1]))[:7]
+    return s, cielo, impronta, grandi
+
+
+def cuoci_forme():
+    rng = np.random.default_rng(SEME + 7)
+    tex = np.zeros((NZ * RIGHE, NY, NX * COLONNE, 2), np.uint8)
+    elenco = []
+    for i, tipo in enumerate(TIPI):
+        s, cielo, impronta, grandi = forma(i, rng)
+        r, c = divmod(i, COLONNE)
+        fetta = tex[r * NZ:(r + 1) * NZ, :, c * NX:(c + 1) * NX]
+        fetta[..., 0] = byte(s)
+        fetta[..., 1] = byte(cielo)
+        # impronta ridotta a 20x20 (una riga = un numero a 20 bit)
+        m = impronta.reshape(20, 4, 20, 4).mean((1, 3)) > 0.3
+        larga = impronta.reshape(20, 4, 20, 4).any((1, 3))
+        cima = np.nonzero((s > 0.5).any((0, 2)))[0]
+        elenco.append({
+            "tipo": tipo, "raggio": RAGGIO[tipo], "aspetto": ASPETTO[tipo],
+            "cima": round(float(cima[-1] + 1) / NY, 3),
+            "impronta": [int(sum(1 << k for k in range(20) if m[j, k])) for j in range(20)],
+            "larga": [int(sum(1 << k for k in range(20) if larga[j, k])) for j in range(20)],
+            "gobbe": [[round(float(v), 3) for v in p] for p in grandi],
+        })
+        print(f"forma {i} {tipo}: impronta {m.mean() * 100:.0f}% del riquadro")
+    # mtime=0: stessi byte a ogni cottura
+    (QUI / "forme.bin").write_bytes(gzip.compress(tex.tobytes(), 9, mtime=0))
+    (QUI / "forme.json").write_text(json.dumps({"voxel": [NX, NY, NZ], "colonne": COLONNE, "righe": RIGHE, "forme": elenco},
+                                               separators=(",", ":")) + "\n")
+    print(f"forme.bin: {(QUI / 'forme.bin').stat().st_size / 1048576:.2f} MB (in memoria {tex.nbytes / 1048576:.1f} MB)")
+
+
+# ------------------------------------------------------------ l'atlante per i telefoni
+
+def campiona(tabella, coord, modo):
+    return map_coordinates(tabella, coord, order=1, mode=modo, prefilter=False, output=np.float32)
+
+
+def densita_nuvola(s_tex, R, h, x, y, z, base_n, fine_n, piega=None):
+    """la densità di una nuvola in punti dati in metri rispetto al suo centro (y dalla base). La stessa di marcia.comp."""
+    lx, ly, lz = x / R, y / h, z / R
+    u = np.clip((lx * 0.5 + 0.5) * NX - 0.5, 0, NX - 1)
+    v = np.clip(ly * NY - 0.5, 0, NY - 1)
+    w = np.clip((lz * 0.5 + 0.5) * NZ - 0.5, 0, NZ - 1)
+    s = campiona(s_tex, [w, v, u], "nearest")
+    s[(np.abs(lx) >= 1) | (np.abs(lz) >= 1) | (ly < 0) | (ly >= 1)] = 0
+    d = np.zeros_like(s)
+    k = s > 0
+    if not k.any():
+        return d
+    x, y, z, ly, s = x[k], y[k], z[k], ly[k], s[k]
+    sdf = (0.5 - s) * SDF_PIENO * R
+    qy = y + BASE
+
+    def rumore(tab, scala):
+        n = tab.shape[0]
+        return campiona(tab, [((a / scala) % 1.0) * n - 0.5 for a in (z, qy, x)], "grid-wrap")
+
+    n1 = rumore(base_n, SCALA_GOBBE)
+    sdf += (0.52 - n1) * min(GOBBE_MAX, GOBBE_R * R)
+    f = rumore(fine_n, SCALA_FINE)
+    t = np.clip(ly * 3.0, 0, 1)
+    sdf += (f + (1 - 2 * f) * t - 0.5) * FINE
+    morbido = MORBIDO_BASSO + (MORBIDO_ALTO - MORBIDO_BASSO) * np.clip(ly * 2.5, 0, 1)
+    b = np.clip((y - n1 * 110.0 + 75.0) / 80.0, 0, 1)          # base piatta ma non tagliata col righello
+    d[k] = np.clip(-sdf / morbido, 0, 1) * b * b * (3 - 2 * b)
+    if piega is not None:                                       # pieghe fra le bugne: come g_piega in marcia.comp
+        p = np.clip((n1 + (f - 0.5) * 0.5 - 0.32) / 0.40, 0, 1)
+        piega[k] = p * p * (3 - 2 * p)
+    return d
+
+
+def vista(s_tex, cielo_tex, R, h, gradi, larghezza, altezza, base_n, fine_n, fondo=80):
+    """la nuvola vista con una camera alzata di `gradi`: x destra, y su, z verso chi guarda (proiezione parallela)."""
+    e = np.radians(gradi)
+    se, ce = np.float32(np.sin(e)), np.float32(np.cos(e))
+    H = h * ce + 2 * R * se
+    D = R * ce + h * 0.5 * se
+    g = lambda n: (np.arange(n, dtype=np.float32) + 0.5) / n * 2 - 1
+    W, V, U = np.meshgrid(g(fondo) * D, -g(altezza) * H * 0.5, g(larghezza) * R, indexing="ij")
+    X = U
+    Y = h * 0.5 + V * ce + W * se
+    Z = -V * se + W * ce
+    piega = np.ones_like(X, np.float32)
+    d = densita_nuvola(s_tex, R, h, X, Y, Z, base_n, fine_n, piega)
+    piega = 0.62 + 0.38 * piega                                      # NUV_PIEGA
+    ao = campiona(cielo_tex, [np.clip((Z / R * 0.5 + 0.5) * NZ - 0.5, 0, NZ - 1), np.clip(Y / h * NY - 0.5, 0, NY - 1),
+                              np.clip((X / R * 0.5 + 0.5) * NX - 0.5, 0, NX - 1)], "nearest")
+    passi = (2 * D / fondo, H / altezza, 2 * R / larghezza)          # metri lungo (verso, su, destra)
+    ext = 0.05
+    # un po' di luce rimbalza dentro: la stessa curva di luce_sole() in volume/marcia.comp, stessa estinzione
+    luce = lambda od: np.exp(-od * 0.34) * 0.84 + np.exp(-od * 0.05) * 0.16
+
+    def attraverso(asse, da_fine):
+        v = d * np.float32(ext * passi[asse])
+        if da_fine:                          # la luce entra dalla fine dell'asse
+            return luce(np.flip(np.cumsum(np.flip(v, asse), asse), asse) - v * 0.5)
+        return luce(np.cumsum(v, asse) - v * 0.5)
+
+    opaco = 1 - np.exp(-d * np.float32(ext * passi[0]))
     prima = np.cumprod(np.flip(1 - opaco, 0), 0)
-    vista = np.flip(np.concatenate([np.ones((1, lato, lato), np.float32), prima[:-1]]), 0)   # quanto si vede ogni fetta
-    peso = vista * opaco
+    visto = np.flip(np.concatenate([np.ones((1, altezza, larghezza), np.float32), prima[:-1]]), 0)
+    peso = visto * opaco
     alfa = peso.sum(0)
-    col = {k: (davanti(profondita(*v)) * peso).sum(0) / np.maximum(alfa, 1e-4) for k, v in luci.items()}
-    spessore = (d * passo[0]).sum(0)
-    a = np.stack([col["destra"], col["sopra"], col["dietro"], alfa], -1)
-    b = np.stack([col["sinistra"], col["sotto"], col["davanti"], np.clip(spessore / 0.9, 0, 1)], -1)
-    vuoto = alfa < 0.004
-    for t in (a, b):
-        t[..., :3][vuoto] = 0.5
-    return a, b
+    # asse 0 = verso chi guarda, asse 1 = righe (cresce verso il basso), asse 2 = destra
+    luci = {"destra": (2, True), "sinistra": (2, False), "sopra": (1, False), "sotto": (1, True),
+            "davanti": (0, True), "dietro": (0, False)}
+    col = {k: (attraverso(*v) * piega * peso).sum(0) for k, v in luci.items()}
+    col["cielo"] = (ao * (0.4 + 0.6 * piega) * peso).sum(0)
+    a = np.stack([col["destra"], col["sopra"], col["dietro"]], -1)
+    b = np.stack([col["sinistra"], col["sotto"], col["davanti"], col["cielo"]], -1)
+    # dove non c'è nuvola il colore è quello dei vicini: i livelli ridotti non scuriscono l'orlo
+    sfoca = lambda t: gaussian_filter(t, (3, 3, 0))
+    pa, pb, pp = sfoca(a), sfoca(b), np.maximum(gaussian_filter(alfa, 3), 1e-4)[..., None]
+    m = alfa[..., None] > 0.02
+    lontano = (pp < 2e-3)
+    A = np.where(m, a / np.maximum(alfa, 1e-4)[..., None], np.where(lontano, 0.5, pa / pp))
+    B = np.where(m, b / np.maximum(alfa, 1e-4)[..., None], np.where(lontano, 0.5, pb / pp))
+    return np.concatenate([A, alfa[..., None]], -1), B
+
+
+# (inclinazione, riga nel blocco, altezza della cella)
+VISTE = [(0.0, 0, 176), (32.0, 176, 176), (90.0, 352, 160)]
+
+
+def cuoci_atlante():
+    from PIL import Image
+    base_n, fine_n = leggi_rumori()
+    info = json.loads((QUI / "forme.json").read_text())
+    tex = np.frombuffer(gzip.decompress((QUI / "forme.bin").read_bytes()), np.uint8).reshape(NZ * RIGHE, NY, NX * COLONNE, 2)
+    A = np.zeros((1024, 2048, 4), np.uint8)
+    B = np.zeros_like(A)
+    A[..., :3] = B[..., :3] = 128
+    for i, f in enumerate(info["forme"]):
+        r, c = divmod(i, COLONNE)
+        fetta = tex[r * NZ:(r + 1) * NZ, :, c * NX:(c + 1) * NX].astype(np.float32) / 255.0
+        R, h = f["raggio"], f["raggio"] * f["aspetto"]
+        for gradi, y0, alto in VISTE:
+            a, b = vista(np.ascontiguousarray(fetta[..., 0]), np.ascontiguousarray(fetta[..., 1]), R, h, gradi, 256, alto, base_n, fine_n)
+            x0, yy = (i % 8) * 256, (i // 8) * 512 + y0
+            A[yy:yy + alto, x0:x0 + 256] = byte(a)
+            B[yy:yy + alto, x0:x0 + 256] = byte(b)
+        print(f"atlante {i}", flush=True)
+    for nome, v in (("atlante_a.png", A), ("atlante_b.png", B)):
+        Image.fromarray(v, "RGBA").save(QUI / nome, optimize=True)
+        print(f"{nome}: {(QUI / nome).stat().st_size / 1048576:.2f} MB")
+    # anteprima da guardare: sole da sopra a destra, su azzurro
+    a, b = A.astype(np.float32) / 255, B.astype(np.float32) / 255
+    col = (a[..., 0] * 0.3 + a[..., 1] * 0.6 + b[..., 2] * 0.3)[..., None] * np.array([1.0, 0.96, 0.9]) * 0.85 \
+        + b[..., 3:] * np.array([0.16, 0.22, 0.32])
+    img = np.array([0.22, 0.42, 0.72]) * (1 - a[..., 3:]) + col * a[..., 3:]
+    Image.fromarray(byte(img)).save("/tmp/nuvole_atlante.png")
 
 
 if __name__ == "__main__":
     QUI.mkdir(exist_ok=True)
-    rng = np.random.default_rng(SEME)
-    base = rumore_base(128, rng)
-    fine = rumore_fine(32, rng)
-    scrivi_mip("rumore_base.bin", base)
-    scrivi("rumore_fine.bin", fine)
-    scrivi("blu.bin", blu(64, rng))
-    A = np.zeros((512, 512, 4), np.float32)
-    B = np.zeros_like(A)
-    for i in range(4):
-        a, b = sbuffo(base.astype(np.float32), fine.astype(np.float32), rng)
-        y, x = divmod(i, 2)
-        A[y * 256:(y + 1) * 256, x * 256:(x + 1) * 256] = a
-        B[y * 256:(y + 1) * 256, x * 256:(x + 1) * 256] = b
-    scrivi("sagome_a.bin", A)
-    scrivi("sagome_b.bin", B)
-    try:    # anteprima da guardare: illuminata da sopra a destra, su azzurro
-        from PIL import Image
-        luce = A[..., 0] * 0.45 + A[..., 1] * 0.75
-        img = np.array([0.25, 0.45, 0.75]) * (1 - A[..., 3:]) + (luce[..., None] * 0.9 + 0.08) * A[..., 3:]
-        Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save("/tmp/nuvole_sbuffi.png")
-    except ImportError:
-        pass
+    cosa = sys.argv[1:] or ["rumori", "forme", "atlante"]
+    for nome, fa in (("rumori", cuoci_rumori), ("forme", cuoci_forme), ("atlante", cuoci_atlante)):
+        if nome in cosa:
+            fa()

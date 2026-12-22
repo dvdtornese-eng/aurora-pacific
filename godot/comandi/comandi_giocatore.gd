@@ -44,8 +44,10 @@ const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_pausa": [JOY_BUTTON_START],
 }
 
-## guida inclinando il telefono. Non c'è ancora la chiave nelle Impostazioni: la scelta vale finché il gioco resta aperto
-static var inclinazione_scelta: bool = false
+## guida inclinando il telefono
+static var inclinazione_scelta: bool:
+	get: return Impostazioni.leggi("comandi/inclinazione")
+	set(si): Impostazioni.scrivi("comandi/inclinazione", si)
 
 var dispositivo: StringName = &""           ## "", tocco, controller, tastiera, mouse
 var schermo: Vector2 = Vector2(1280.0, 720.0)   ## in unità dell'interfaccia (lo scrive l'HUD)

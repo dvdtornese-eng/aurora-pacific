@@ -1,7 +1,7 @@
 // Controllo delle regressioni visive: le foto di un giro (uscite/) contro quelle approvate (riferimenti/).
 //
-//   node confronta.mjs --uscite <cartella> --riferimenti <cartella> [--approva] [--nuove-vietate]
-//                      [--solo progetto/piattaforma/formato] [--rapporto <cartella>] [--soglie <file>]
+//   node confronta.mjs --uscite <cartella> --riferimenti <cartella> [--approva [--tappe menu,volo]] [--nuove-vietate]
+//                      [--solo progetto/piattaforma/formato,…] [--rapporto <cartella>] [--soglie <file>]
 //
 // Codici di uscita: 0 tutto bene, 1 difetti trovati, 2 non ha potuto lavorare.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
@@ -259,12 +259,13 @@ const terne = (radice) =>
   sottocartelle(radice).flatMap((p) =>
     sottocartelle(join(radice, p)).flatMap((pl) => sottocartelle(join(radice, p, pl)).map((f) => [p, pl, f])));
 
-export function confronta({ uscite, riferimenti, approva = false, nuoveVietate = false, solo = '', rapporto = null, soglie = SOGLIE_PREDEFINITE }) {
+export function confronta({ uscite, riferimenti, approva = false, tappe = '', nuoveVietate = false, solo = '', rapporto = null, soglie = SOGLIE_PREDEFINITE }) {
   if (!uscite || !riferimenti) throw new Error('Servono --uscite e --riferimenti');
   if (!existsSync(uscite) || !statSync(uscite).isDirectory()) throw new Error(`La cartella delle uscite non esiste: ${uscite}`);
   const s = caricaSoglie(soglie);
-  const filtro = solo.split('/').filter(Boolean);
-  const scelto = (t) => filtro.every((v, i) => v === t[i]);
+  // «solo» può essere un elenco con virgole; * vale per qualunque nome
+  const filtri = solo.split(',').filter(Boolean).map((f) => f.split('/').filter(Boolean));
+  const scelto = (t) => !filtri.length || filtri.some((f) => f.every((v, i) => v === '*' || v === t[i]));
 
   const foto = [];
   const problemi = []; // { testo, grave }: grave = non si è potuto lavorare
@@ -387,6 +388,7 @@ export function confronta({ uscite, riferimenti, approva = false, nuoveVietate =
   if (approva) {
     for (const v of foto) {
       if (v.esito !== 'nuova' && v.esito !== 'cambiata') continue;
+      if (tappe && !tappe.split(',').includes(v.tappa)) continue;   // chi ha guardato solo il menu non approva anche il volo
       const rif = join(riferimenti, v.progetto, v.piattaforma, v.formato, `${v.tappa}.png`);
       const prima = existsSync(rif);
       mkdirSync(dirname(rif), { recursive: true });
@@ -423,7 +425,7 @@ function principale() {
   const { values: o } = parseArgs({
     options: {
       uscite: { type: 'string' }, riferimenti: { type: 'string' }, rapporto: { type: 'string' },
-      solo: { type: 'string' }, soglie: { type: 'string' },
+      solo: { type: 'string' }, tappe: { type: 'string' }, soglie: { type: 'string' },
       approva: { type: 'boolean' }, 'nuove-vietate': { type: 'boolean' },
     },
   });

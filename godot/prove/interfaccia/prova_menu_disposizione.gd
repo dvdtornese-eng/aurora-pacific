@@ -65,6 +65,8 @@ func _difetti(radice_ui: Node, area: Rect2) -> Array[String]:
 			var sb: ScrollContainer = _scorrevole_di(b)
 			var ra: Rect2 = a.get_global_rect() if sa == null else a.get_global_rect().intersection(sa.get_global_rect())
 			var rb: Rect2 = b.get_global_rect() if sb == null else b.get_global_rect().intersection(sb.get_global_rect())
+			if minf(minf(ra.size.x, ra.size.y), minf(rb.size.x, rb.size.y)) < 1.0:
+				continue                         # uno dei due è scorso fuori dal riquadro
 			if ra.grow(-0.5).intersects(rb.grow(-0.5)):
 				male.append("si sovrappongono: %s e %s" % [a.name, b.name])
 	return male

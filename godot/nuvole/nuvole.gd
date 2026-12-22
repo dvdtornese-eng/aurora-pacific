@@ -1,16 +1,17 @@
 class_name Nuvole
 extends Node3D
-## Le nuvole del Pacifico. Due strade con la stessa disposizione (meteo.gd):
+## Le nuvole del Pacifico. Due strade con la stessa disposizione e le stesse forme (meteo.gd):
 ##   volumetriche (ProfiloGrafico.nuvole_volumetriche, renderer Forward+): volume/;
 ##   a sagome cotte (telefoni, renderer Mobile): sagome/.
-## In più: ombra delle nuvole (nuvole_ombra) e densita(punto) per il gioco.
+## In più, per il gioco: ombra delle nuvole (nuvole_ombra), densita(punto) e nubi_vicine(punto, raggio).
 
 const MappaNuvole := preload("res://nuvole/meteo.gd")
 const MarciaNuvole := preload("res://nuvole/volume/effetto.gd")
 const RISORSE := "res://nuvole/risorse/"
 const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
-const OMBRA_QUOTE: Array[float] = [900.0, 1300.0, 1900.0, 3000.0, 4900.0]
-const OMBRA_SPESSORI: Array[float] = [350.0, 500.0, 800.0, 1500.0, 1800.0]
+
+## le nuvole messe a mano per la vecchia isola di prova
+@export var scenografia: bool = false
 
 var meteo := MappaNuvole.new()
 var _profilo: ProfiloGrafico
@@ -18,15 +19,11 @@ var _camera: Camera3D
 var _effetto: MarciaNuvole
 var _componi: MeshInstance3D
 var _sagome: Node3D
-var _base := PackedByteArray()       # 128^3 (più i livelli ridotti)
-var _fine := PackedByteArray()
 var _texture: Array[Texture] = []    # tiene vive le texture passate alla scheda video
 var _ombra_chiave := ""
 
 
 func _ready() -> void:
-	_base = FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin")
-	_fine = FileAccess.get_file_as_bytes(RISORSE + "rumore_fine.bin")
 	Mondo.cambiato.connect(_aggiorna)
 
 
@@ -68,8 +65,9 @@ func _monta_volume() -> void:
 	_effetto.scala = _profilo.nuvole_scala
 	_effetto.passi = _profilo.nuvole_passi
 	_effetto.passi_luce = _profilo.nuvole_passi_luce
-	_effetto.rid_base = _rid(_texture_3d(_base, 128, true))
-	_effetto.rid_fine = _rid(_texture_3d(_fine, 32, false))
+	_effetto.rid_base = _rid(_texture_3d(FileAccess.get_file_as_bytes(RISORSE + "rumore_base.bin"), 128, true))
+	_effetto.rid_fine = _rid(_texture_3d(FileAccess.get_file_as_bytes(RISORSE + "rumore_fine.bin"), 32, false))
+	_effetto.rid_forme = _rid(_texture_forme())
 	var blu := Image.create_from_data(64, 64, false, Image.FORMAT_L8, FileAccess.get_file_as_bytes(RISORSE + "blu.bin"))
 	_effetto.rid_blu = _rid(ImageTexture.create_from_image(blu))
 
@@ -114,12 +112,28 @@ func _texture_3d(byte: PackedByteArray, lato: int, ridotti: bool) -> ImageTextur
 	return t
 
 
+func _texture_forme() -> ImageTexture3D:
+	var largo: int = MappaNuvole.NX * MappaNuvole.COLONNE
+	var alto: int = MappaNuvole.NY
+	var fondo: int = MappaNuvole.NZ * MappaNuvole.RIGHE
+	var fette: Array[Image] = []
+	for z: int in fondo:
+		fette.append(Image.create_from_data(largo, alto, false, Image.FORMAT_RG8, meteo.volume.slice(z * largo * alto * 2, (z + 1) * largo * alto * 2)))
+	var t := ImageTexture3D.new()
+	t.create(Image.FORMAT_RG8, largo, alto, fondo, false, fette)
+	return t
+
+
 func _aggiorna() -> void:
 	if _profilo == null:
 		return
+	meteo.scenografia = scenografia
 	var nuova: bool = meteo.genera(Mondo.livello, Mondo.vento)
 	if _effetto != null:
-		_effetto.rid_meteo = RenderingServer.texture_get_rd_texture(meteo.texture.get_rid())
+		if nuova:
+			_effetto.rid_mappa = RenderingServer.texture_get_rd_texture(meteo.texture.get_rid())
+			_effetto.rid_distanze = RenderingServer.texture_get_rd_texture(meteo.distanze.get_rid())
+			_effetto.metti_nuvole(meteo.dati.to_byte_array(), meteo.cima_massima)
 		_effetto.strato = meteo.strato
 		_effetto.sole = Mondo.direzione_sole()
 	var chiave: String = "%d %s" % [int(Mondo.livello * 20.0), Mondo.direzione_sole().snapped(Vector3.ONE * 0.02)]
@@ -158,33 +172,43 @@ func rettangolo_ombra() -> Vector4:
 	return Vector4(centro.x - 0.75 * p, centro.y - 0.75 * p, 1.5 * p, 1.5 * p)
 
 
+## ogni nuvola lascia a terra la sua impronta, spostata dalla parte opposta al sole
 func _disegna_ombra() -> void:
 	var sole: Vector3 = Mondo.direzione_sole()
 	var verso := Vector2(sole.x, sole.z) / maxf(sole.y, 0.18)
 	var passo: float = MappaNuvole.PERIODO / OMBRA_LATO
-	var scala: float = MappaNuvole.LATO / MappaNuvole.PERIODO
-	var maschera: int = MappaNuvole.LATO - 1
-	var dati: PackedByteArray = meteo.dati
+	var spessore := PackedFloat32Array()
+	spessore.resize(OMBRA_LATO * OMBRA_LATO)
+	spessore.fill(meteo.strato * 2.2)
+	for n: Dictionary in meteo.nuvole:
+		var r: float = n["raggio"]
+		var c: Vector2 = (n["centro"] as Vector2) - verso * (MappaNuvole.BASE + float(n["alta"]) * 0.35)
+		var impronta: Array = meteo.forme[int(n["forma"])]["impronta"]
+		var specchio: float = n["specchio"]
+		var forza: float = (0.5 + float(n["alta"]) * 0.0022) * float(n["densa"])
+		for y: int in range(floori((c.y - r) / passo), floori((c.y + r) / passo) + 1):
+			for x: int in range(floori((c.x - r) / passo), floori((c.x + r) / passo) + 1):
+				# quattro assaggi per punto: l'orlo dell'ombra viene morbido
+				var quanti: int = 0
+				for k: int in 4:
+					var lx: float = ((x + 0.25 + 0.5 * (k & 1)) * passo - c.x) / r * specchio
+					var lz: float = ((y + 0.25 + 0.5 * (k >> 1)) * passo - c.y) / r
+					if absf(lx) < 1.0 and absf(lz) < 1.0 and int(impronta[int((lz * 0.5 + 0.5) * 20.0)]) & (1 << int((lx * 0.5 + 0.5) * 20.0)) != 0:
+						quanti += 1
+				if quanti > 0:
+					spessore[posmod(y, OMBRA_LATO) * OMBRA_LATO + posmod(x, OMBRA_LATO)] += forza * quanti / 4.0
 	var out := PackedByteArray()
 	out.resize(OMBRA_LATO * OMBRA_LATO)
-	for y: int in OMBRA_LATO:
-		var wz: float = -0.75 * MappaNuvole.PERIODO + (y + 0.5) * passo
-		for x: int in OMBRA_LATO:
-			var wx: float = -0.75 * MappaNuvole.PERIODO + (x + 0.5) * passo
-			var od: float = meteo.strato * 2.2
-			for k: int in 5:
-				var h: float = OMBRA_QUOTE[k]
-				var i: int = ((floori((wz + verso.y * h) * scala) & maschera) * MappaNuvole.LATO + (floori((wx + verso.x * h) * scala) & maschera)) * 4
-				if dati[i] > 40 and MappaNuvole.FONDO + dati[i + 1] * (MappaNuvole.CIELO - MappaNuvole.FONDO) / 255.0 > h:
-					od += (dati[i] - 40) / 215.0 * OMBRA_SPESSORI[k] * 0.0022
-			out[y * OMBRA_LATO + x] = int(255.0 * (0.12 + 0.88 * exp(-od)))
+	for i: int in out.size():
+		out[i] = int(255.0 * (0.12 + 0.88 * exp(-spessore[i])))
 	var uno := Image.create_from_data(OMBRA_LATO, OMBRA_LATO, false, Image.FORMAT_L8, out)
 	# il periodo ripetuto su un quadrato una volta e mezzo, così attorno all'origine non ci sono mai bordi
 	var lato: int = OMBRA_LATO * 3 / 2
 	var tutto := Image.create_empty(lato, lato, false, Image.FORMAT_L8)
-	for y: int in 2:
-		for x: int in 2:
-			tutto.blit_rect(uno, Rect2i(0, 0, OMBRA_LATO, OMBRA_LATO), Vector2i(x, y) * OMBRA_LATO)
+	# il quadro parte da -0,75 periodi: l'immagine va messa un quarto di periodo indietro, e ripetuta
+	for y: int in [-OMBRA_LATO / 4, OMBRA_LATO * 3 / 4]:
+		for x: int in [-OMBRA_LATO / 4, OMBRA_LATO * 3 / 4]:
+			tutto.blit_rect(uno, Rect2i(0, 0, OMBRA_LATO, OMBRA_LATO), Vector2i(x, y))
 	Mondo.mappa(&"nuvole_ombra", ImageTexture.create_from_image(tutto))
 
 
@@ -195,37 +219,35 @@ func densita(punto: Vector3) -> float:
 	var x: float = punto.x - s.x
 	var z: float = punto.z - s.y
 	var y: float = punto.y
-	var w: Vector3 = meteo.leggi(x, z)
-	var d: float = 0.0
-	if w.x > 0.003 and y > MappaNuvole.BASE - 30.0 and y < w.y:
-		var hr: float = clampf((y - MappaNuvole.BASE) / maxf(w.y - MappaNuvole.BASE, 120.0), 0.0, 1.0)
-		var profilo: float = smoothstep(-15.0, 70.0, y - MappaNuvole.BASE) * (1.0 - smoothstep(lerpf(0.55, 0.82, smoothstep(2400.0, 4200.0, w.y)), 1.0, hr))
-		var forma: float = w.x * (0.25 + 0.75 * profilo) * smoothstep(0.0, 0.12, profilo)
-		var n: float = rumore(Vector3(x, y, z) / 2100.0)
-		n = clampf(n + (rumore(Vector3(z, y, x) / 714.0 + Vector3(0.37, 0.11, 0.71)) - 0.5) * 0.38, 0.0, 1.0)
-		d = clampf((forma * 1.28 - (1.0 - n) * 0.95) * 3.4, 0.0, 1.0)
+	var d: float = meteo.densita_meteo(x, y, z)
 	if meteo.strato > 0.0 and y > 850.0 and y < 1750.0:
 		var h: float = (y - 850.0) / 900.0
 		var sp: float = smoothstep(0.0, 0.2, h) * (1.0 - smoothstep(0.35, 1.0, h))
-		var n: float = rumore(Vector3(x, y * 2.3, z) / 4600.0) + (rumore(Vector3(x, y * 1.5, z) / 1500.0) - 0.5) * 0.3
+		var n: float = meteo.rumore(Vector3(x, y * 2.3, z) / 4600.0) + (meteo.rumore(Vector3(x, y * 1.5, z) / 1500.0) - 0.5) * 0.3
 		d = maxf(d, clampf((sp * meteo.strato * 1.35 - (1.0 - n) * 0.85) * 2.2, 0.0, 1.0) * 0.55)
-	var basso: float = 5750.0 - 1900.0 * w.z * w.z
-	if w.z > 0.003 and y > basso:
-		var sp: float = smoothstep(basso, basso + 420.0, y) * (1.0 - smoothstep(5720.0, 5960.0, y))
-		var n: float = rumore(Vector3(x / 3900.0, y / 800.0, z / 2400.0))
-		d = maxf(d, clampf((w.z * 1.75 * sp - (1.0 - n) * 1.0) * 1.7, 0.0, 1.0) * 0.24)
 	return d
 
 
-## il rumore base letto dal processore come lo legge la scheda video (trilineare, ripetuto)
-func rumore(p: Vector3) -> float:
-	var q: Vector3 = p * 128.0 - Vector3(0.5, 0.5, 0.5)
-	var i := Vector3i(q.floor())
-	var f: Vector3 = q - q.floor()
-	var tot: float = 0.0
-	for k: int in 8:
-		var o := Vector3i(k & 1, (k >> 1) & 1, k >> 2)
-		var c := Vector3i((i.x + o.x) & 127, (i.y + o.y) & 127, (i.z + o.z) & 127)
-		var peso: float = (f.x if o.x == 1 else 1.0 - f.x) * (f.y if o.y == 1 else 1.0 - f.y) * (f.z if o.z == 1 else 1.0 - f.z)
-		tot += _base[c.z * 16384 + c.y * 128 + c.x] * peso
-	return tot / 255.0
+## le nuvole vicine in cui ci si può nascondere: centro vero (x, y, z) e raggio della massa più grossa, dalla più vicina
+func nubi_vicine(p: Vector3, raggio: float) -> Array[Vector4]:
+	var s: Vector2 = spostamento()
+	var trovate: Array[Vector4] = []
+	for n: Dictionary in meteo.nuvole:
+		var r: float = n["raggio"]
+		var rel: Vector2 = MappaNuvole.giro((n["centro"] as Vector2) + s - Vector2(p.x, p.z))
+		if rel.length() > raggio + r:
+			continue
+		if float(n["densa"]) < 0.99:
+			continue        # in uno sbuffo velato non ci si nasconde
+		var forma: Dictionary = meteo.forme[int(n["forma"])]
+		var g: Array = forma["gobbe"][0]
+		# un poco sopra il piede, che è sfrangiato
+		var su: float = clampf(float(g[1]) / float(forma["aspetto"]), 0.3, 0.7)
+		var cuore := Vector3(p.x + rel.x + float(g[0]) * float(n["specchio"]) * r,
+			MappaNuvole.BASE + su * float(n["alta"]), p.z + rel.y + float(g[2]) * r)
+		var grande: float = float(g[3]) * r
+		if cuore.distance_to(p) <= raggio + grande:
+			trovate.append(Vector4(cuore.x, cuore.y, cuore.z, grande))
+	trovate.sort_custom(func(a: Vector4, b: Vector4) -> bool:
+		return Vector3(a.x, a.y, a.z).distance_squared_to(p) < Vector3(b.x, b.y, b.z).distance_squared_to(p))
+	return trovate

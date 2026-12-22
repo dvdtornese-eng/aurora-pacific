@@ -1,0 +1,131 @@
+// Casuarine, scaevola, erba secca, palme e blocchi di corallo: foto delle foglie ritagliata e ricolorata (verdi spenti e
+// grigiastri, mai verde prato), vento leggero, normali gonfiate perché la chioma prenda luce come un volume. Vicino al
+// limite di distanza la pianta si rimpicciolisce fino a sparire, così non salta. Una lettura di texture per pixel.
+shader_type spatial;
+render_mode cull_disabled, ambient_light_disabled;
+
+#include "res://comune/aria.gdshaderinc"
+#include "res://isole/ombra.gdshaderinc"
+#include "res://isole/casuarina.gdshaderinc"
+
+uniform sampler2D foto : source_color, filter_linear_mipmap;
+uniform vec3 tinta : source_color = vec3(0.3);
+uniform float quanto_tinta = 0.8;
+uniform float centro = 1.0;          // altezza del centro della chioma nel modello
+uniform float vento_forza = 1.0;
+uniform bool ciuffo = false;         // cartoncini d'erba: normale in su, niente gonfiore
+uniform bool piena = false;          // senza ritaglio (blocchi di corallo)
+uniform bool cartoncino = false;     // la casuarina lontana: la fotografia dell'albero vero, di lato o dall'alto, girata verso la camera
+uniform bool casuarina = false;      // chioma a pennacchi, rada, verde grigio su tronco chiaro
+uniform float sfuma = 0.0;           // distanza alla quale sparisce (0 = mai)
+
+varying vec3 mondo;
+varying vec3 n_mondo;
+varying vec3 v_cielo;
+varying vec4 v_aria;
+varying float alto;
+varying float ombra_nubi;
+
+void vertex() {
+	vec3 base = MODEL_MATRIX[3].xyz;
+	if (sfuma > 0.0) {
+		VERTEX *= 1.0 - smoothstep(sfuma * 0.72, sfuma, distance(base, CAMERA_POSITION_WORLD));
+	}
+	alto = clamp(VERTEX.y / max(centro * 1.3, 0.3), 0.0, 1.0);
+	if (casuarina) {
+		VERTEX = casuarina_forma(VERTEX, base.xz + origine.xz);
+	}
+	if (vento_forza > 0.0) {
+		if (!ciuffo) {
+			NORMAL = normalize(mix(NORMAL, normalize(vec3(VERTEX.x, VERTEX.y - centro * 0.6, VERTEX.z) + vec3(0.0, 0.2, 0.0)), 0.7));
+		}
+		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec2 p = base.xz + origine.xz;
+		float fase = p.x * 0.11 + p.y * 0.07;
+		float spinta = clamp(length(vento) / 9.0, 0.3, 2.0) * vento_forza * alto;
+		vec2 muovi = normalize(vento + 1e-4) * spinta * (0.10 + 0.07 * sin(tempo_mondo * 1.3 + fase));
+		muovi += vec2(sin(tempo_mondo * 3.1 + VERTEX.y * 1.7 + fase), cos(tempo_mondo * 2.7 + VERTEX.x * 1.3 + fase)) * 0.03 * spinta;
+		mat3 inversa = inverse(mat3(MODEL_MATRIX));
+		VERTEX += inversa * vec3(muovi.x, 0.0, muovi.y);
+	}
+	mondo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	n_mondo = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	if (cartoncino) {
+		// VERTEX.xy va da -1 a 1. Da sotto i 40 gradi la foto di lato, più in alto quella presa da sopra
+		vec2 q = VERTEX.xy;
+		float largo = length(MODEL_MATRIX[0].xyz), lungo = length(MODEL_MATRIX[1].xyz);
+		vec3 mezzo = base + vec3(0.0, FOTO_LATO.y * 0.5 * lungo, 0.0);
+		vec3 verso = normalize(CAMERA_POSITION_WORLD - mezzo);
+		bool sopra = verso.y > 0.64;
+		vec3 destra = normalize(cross(vec3(0.0, 1.0, 0.0), verso) + vec3(1e-5, 0.0, 0.0));
+		vec3 su = sopra ? cross(verso, destra) : vec3(0.0, 1.0, 0.0);
+		vec2 grande = sopra ? vec2(largo) * FOTO_LATO.x : vec2(largo * FOTO_LATO.x, lungo * FOTO_LATO.y);
+		mondo = mezzo + (destra * q.x * grande.x + su * q.y * grande.y) * 0.5;
+		// la chioma prende luce come un volume: normale che gira dai bordi verso la camera
+		n_mondo = normalize(destra * q.x * 0.9 + su * q.y * 0.7 + verso * 0.6 + vec3(0.0, 0.35, 0.0));
+		UV = vec2((q.x * 0.5 + 0.5) * 0.5 + (sopra ? 0.5 : 0.0), 0.5 - q.y * 0.5);
+		alto = sopra ? 0.8 : q.y * 0.5 + 0.5;
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(mondo, 1.0)).xyz;
+	}
+	v_cielo = luce_cielo(n_mondo);
+	v_aria = aria_verso(mondo, CAMERA_POSITION_WORLD);
+	ombra_nubi = sole_tra_nuvole(base);
+}
+
+void fragment() {
+	vec4 t = texture(foto, UV);
+	float lum = dot(t.rgb, vec3(0.3, 0.6, 0.1));
+	float verde = smoothstep(0.96, 1.12, t.g / max(t.r, 0.004));
+	vec3 foglie = tinta * clamp(lum * 9.0, 0.45, 1.9);
+	vec3 col;
+	if (piena) {
+		col = tinta * clamp(lum * 5.0 + 0.2, 0.5, 1.4);
+		col *= 0.8 + 0.4 * alto;
+	} else if (cartoncino) {
+		ALPHA = t.a;
+		ALPHA_SCISSOR_THRESHOLD = 0.35;
+		col = t.rgb;
+	} else {
+		ALPHA = t.a;
+		// lontano le mipmap assottigliano le foglie: si abbassa la soglia per non spelacchiare le chiome
+		ALPHA_SCISSOR_THRESHOLD = mix(0.42, 0.14, smoothstep(20.0, 220.0, length(mondo - CAMERA_POSITION_WORLD)));
+		// tronchi e rami: grigio-bruno
+		vec3 legno = t.rgb * vec3(1.05, 0.9, 0.75);
+		if (casuarina) {
+			legno = CASUARINA_LEGNO * lum;
+			ALPHA *= verde > 0.5 ? casuarina_aghi(UV) : 1.0;
+		}
+		col = mix(legno, mix(t.rgb, foglie, quanto_tinta), verde);
+	}
+	col *= COLOR.rgb;
+	// la chioma rada lascia passare il cielo: meno ombra verso il basso
+	float ao = mix(casuarina || cartoncino ? 0.82 : 0.68, 1.0, alto);
+	vec3 nm = normalize(n_mondo);
+	if (ciuffo) {
+		col = t.rgb * COLOR.rgb;
+	}
+	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
+	ALBEDO = col * ao;
+	ROUGHNESS = 0.95;
+	EMISSION = col * (mix(v_cielo, vec3(dot(v_cielo, vec3(0.33))), 0.45) * 1.2 + sole_colore * 0.02
+			+ ombra_chiara(ombra_nubi, sole_colore, sole_dir.y)) * ao;
+	if (casuarina || cartoncino) {
+		// controluce l'ombra propria e quelle degli altri rami la farebbero nera: il cielo passa fra gli aghi
+		EMISSION *= 1.9;
+	}
+	FOG = v_aria;
+}
+
+void light() {
+	float d = dot(NORMAL, LIGHT);
+	float diffusa = clamp(d * 0.75 + 0.25, 0.0, 1.0);
+	float attraverso = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 4.0) * 0.3;
+	if (casuarina || cartoncino) {
+		// aghi sottili: la luce li attraversa e non c'è mai un lato nero
+		diffusa = clamp(d * 0.45 + 0.55, 0.0, 1.0);
+		attraverso *= 2.2;
+	}
+	// sotto una nuvola passa una parte del sole (il riempimento azzurro sta nell'emissione)
+	float ombra = LIGHT_IS_DIRECTIONAL ? mix(OMBRA_SOLE_MINIMO, 1.0, ombra_nubi) : 1.0;
+	DIFFUSE_LIGHT += (diffusa + attraverso) * ATTENUATION * LIGHT_COLOR / PI * ombra;
+}

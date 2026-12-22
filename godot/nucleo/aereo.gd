@@ -22,6 +22,11 @@ var stallo: float = 0.0              ## 0 = flusso attaccato, 1 = stallo pieno
 var bancata: float = 0.0             ## rad, + = ala destra giù
 var giri: float = 0.6                ## 0..1, per elica e audio
 
+## riassunti per chi guarda (strumenti, audio, regia): li scrive Danni e chi spara, la simulazione non li legge
+var salute: float = 1.0              ## 0..1
+var munizioni: float = -1.0          ## 0..1; −1 = senza limite, e non c'è niente da mostrare
+var carico_rimasto: int = 0          ## bombe, razzi o siluri ancora da sganciare
+
 var comandi: ComandiVolo = ComandiVolo.new()
 var intento: Intento = Intento.new()
 var menomazioni: Menomazioni = Menomazioni.new()

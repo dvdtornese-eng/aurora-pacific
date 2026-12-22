@@ -7,7 +7,7 @@ import path from 'node:path';
 import { QUI, USCITE, LAVORO, lancia, leggiJson } from './comune.mjs';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-motore-'));
-const nomi = ['controprova-sano', 'controprova-guasto'];
+const nomi = ['controprova-sano', 'controprova-guasto', 'controprova-svelto'];
 process.on('exit', () => {
   fs.rmSync(base, { recursive: true, force: true });
   for (const n of nomi) for (const v of [path.join(USCITE, n), path.join(LAVORO, n), path.join(LAVORO, `${n}.elenco.json`), path.join(LAVORO, `dati-${n}-iphone-lato`)]) fs.rmSync(v, { recursive: true, force: true });
@@ -18,10 +18,14 @@ const controllo = (ok, nome, extra = '') => { if (!ok) falliti++; console.log(`$
 const scena = (guasto) => `extends Control
 
 var punti: int = 0
+var aiuti: int = 0
+var a_tocco: bool = false
+var secondi: float = 0.0
 var _voce: AudioStreamPlayer
 
 
 func _ready() -> void:
+	a_tocco = DisplayServer.is_touchscreen_available()
 	var onda: AudioStreamWAV = AudioStreamWAV.new()
 	var dati: PackedByteArray = []
 	for i: int in 8000:
@@ -45,6 +49,12 @@ ${guasto ? `	_tasto("Piccolo", Rect2(420, 200, 20, 20))
 	niente.queue_free()
 ` : ''}
 
+func _process(delta: float) -> void:
+	secondi += delta
+	# il disegno pesa sempre, gli script solo nel progetto guasto: la misura deve distinguerli
+	OS.delay_usec(${guasto ? 25000 : 100})
+
+
 func _tasto(nome: String, r: Rect2) -> void:
 	var b: Button = Button.new()
 	b.name = nome
@@ -64,29 +74,39 @@ func _scritta(nome: String, testo: String, r: Rect2) -> void:
 	add_child(l)
 `;
 const tappe = (guasto) => [
-  { nome: 'apertura', scena: 'res://scena.tscn', attesa: 20, suono: true },
+  { nome: 'apertura', scena: 'res://scena.tscn', attesa: 40, suono: true, verifica: [{ nodo: '.', campo: 'secondi', almeno: 0.6 }] },
   { nome: 'tocco', azioni: [{ su: 'Fuoco', tocco: [0.2, 0.2] }, { su: 'Fuoco', tocco: [0.2, 0.2], premi: false }], attesa: 5, verifica: [{ nodo: '.', campo: 'punti', uguale: guasto ? 7 : 1 }] },
+  { nome: 'aiutante', azioni: [{ prova: guasto ? 'res://sparito.gd' : 'res://aiuto.gd', metodo: 'metti', argomenti: [3] }], attesa: 2,
+    verifica: guasto ? [] : [{ nodo: '.', campo: 'aiuti', uguale: 3 }, { nodo: '.', campo: 'a_tocco', uguale: true }] },
   ...(guasto ? [{ nome: 'manca', azioni: [{ su: 'Inesistente', tocco: [0.5, 0.5] }, { chiama: 'Boh', metodo: 'x' }], attesa: 2 }] : []),
 ];
 
-async function giro(nome, guasto) {
+async function giro(nome, guasto, ...altro) {
   const c = path.join(base, nome);
   fs.mkdirSync(path.join(c, 'collaudo'), { recursive: true });
-  fs.writeFileSync(path.join(c, 'project.godot'), 'config_version=5\n\n[application]\n\nconfig/name="controprova"\nconfig/features=PackedStringArray("4.8", "Mobile")\nrun/main_scene="res://scena.tscn"\n\n[input_devices]\n\npointing/emulate_mouse_from_touch=true\n\n[rendering]\n\nrenderer/rendering_method="mobile"\ntextures/vram_compression/import_etc2_astc=true\n');
+  fs.writeFileSync(path.join(c, 'project.godot'), 'config_version=5\n\n[application]\n\nconfig/name="controprova"\nconfig/features=PackedStringArray("4.8", "Mobile")\nrun/main_scene="res://scena.tscn"\n\n[autoload]\n\nImpostazioni="*res://impostazioni.gd"\n\n[input_devices]\n\npointing/emulate_mouse_from_touch=true\n\n[rendering]\n\nrenderer/rendering_method="mobile"\ntextures/vram_compression/import_etc2_astc=true\n');
   fs.writeFileSync(path.join(c, 'scena.gd'), scena(guasto));
+  // come nel gioco: la grafica la decide un nodo automatico, e il progetto guasto ignora quella chiesta
+  fs.writeFileSync(path.join(c, 'impostazioni.gd'), `extends Node\n\n\nfunc profilo_grafico() -> Resource:\n\tvar p: Profilo = Profilo.new()\n\tp.nome = &"${guasto ? 'high' : 'mobile'}"\n\treturn p\n\n\nclass Profilo:\n\textends Resource\n\tvar nome: StringName\n`);
+  fs.writeFileSync(path.join(c, 'aiuto.gd'), 'extends RefCounted\n\n\nfunc metti(quanti: int) -> void:\n\tawait (Engine.get_main_loop() as SceneTree).process_frame\n\t(Engine.get_main_loop() as SceneTree).current_scene.set("aiuti", quanti)\n');
   fs.writeFileSync(path.join(c, 'scena.tscn'), '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scena.gd" id="1"]\n\n[node name="Scena" type="Control"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\nscript = ExtResource("1")\n');
   fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto) }));
-  const r = await lancia([process.execPath, path.join(QUI, 'collauda.mjs'), 'foto', '--progetto', c, '--formati', 'iphone-lato'], { limite: 240000 });
+  const r = await lancia([process.execPath, path.join(QUI, 'collauda.mjs'), 'foto', '--progetto', c, '--formati', 'iphone-lato', ...altro], { limite: 240000 });
   const via = path.join(USCITE, nome);
   const sistema = fs.existsSync(via) ? fs.readdirSync(via)[0] : '';
   const file = path.join(via, sistema, 'iphone-lato/rapporto.json');
   return { r, rapporto: fs.existsSync(file) ? leggiJson(file) : null, foto: (n) => fs.existsSync(path.join(via, sistema, 'iphone-lato', `${n}.png`)) };
 }
 
-const [sano, guasto] = await Promise.all([giro(nomi[0], false), giro(nomi[1], true)]);
+// «svelto» finge uno schermo a 240: un'attesa contata solo in fotogrammi durerebbe un quarto
+const [sano, guasto, svelto] = await Promise.all([giro(nomi[0], false), giro(nomi[1], true), giro(nomi[2], false, '--passo', '240')]);
 controllo(sano.r.stato === 0 && sano.rapporto?.finito, 'progetto sano: verde', sano.r.testo.slice(-1500));
+controllo(svelto.r.stato === 0, 'schermo veloce: l\'attesa dura lo stesso tempo', svelto.r.testo.slice(-600));
 controllo(sano.foto('apertura') && sano.foto('tocco'), 'progetto sano: le foto ci sono');
 controllo(sano.rapporto?.tappe[0].audio_db > -20, 'progetto sano: il suono si sente', sano.rapporto?.tappe[0].audio_db);
+const script = (g) => g.rapporto?.tappe[0].script_ms;
+controllo(script(sano) < 5, 'progetto sano: il disegno non conta come tempo degli script', `${script(sano)} ms`);
+controllo(script(guasto) >= 25 && script(guasto) < 40, 'script lento → misurato', `${script(guasto)} ms`);
 controllo(guasto.r.stato === 1, 'progetto guasto: esce con 1', `${guasto.r.stato} ${guasto.r.testo.slice(-800)}`);
 const testi = (guasto.rapporto?.errori || []).map((e) => `[${e.tipo}] ${e.testo}`).join('\n');
 for (const [re, cosa] of [
@@ -99,7 +119,9 @@ for (const [re, cosa] of [
   [/non si sente niente/, 'suono muto'],
   [/punti vale 1, atteso/, 'valore del gioco sbagliato'],
   [/comando a schermo Inesistente non trovato/, 'comando a schermo sparito'],
+  [/vuole la grafica «mobile», il gioco usa «high»/, 'grafica da computer in un formato da telefono'],
   [/nodo Boh non trovato/, 'pezzo di scena sparito'],
+  [/manca res:\/\/sparito\.gd/, 'aiutante di una tappa sparito'],
 ]) controllo(re.test(testi), `${cosa} → rosso`, testi.slice(0, 1200));
 console.log(`\nControprove del motore: ${falliti ? `${falliti} FALLITE` : 'tutte superate'}`);
 process.exitCode = falliti ? 1 : 0;

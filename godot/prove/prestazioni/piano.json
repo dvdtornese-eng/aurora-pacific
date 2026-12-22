@@ -2,12 +2,20 @@
   "tappe": [
     {
       "nome": "menu",
-      "attesa": 60,
-      "foto": false
+      "azioni": [
+        {
+          "chiama": ".",
+          "metodo": "vai",
+          "argomenti": [
+            "menu"
+          ],
+          "dal_secondo_giro": true
+        }
+      ],
+      "attesa": 40
     },
     {
       "nome": "volo",
-      "foto": false,
       "azioni": [
         {
           "chiama": ".",
@@ -30,9 +38,28 @@
           "argomenti": [
             "volo"
           ]
+        },
+        {
+          "chiama": "ScenaVolo/Regia",
+          "metodo": "salta"
         }
       ],
-      "attesa": 60
+      "attesa": 30,
+      "disegna": 8
+    },
+    {
+      "nome": "folla",
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/folla.gd",
+          "metodo": "avanti",
+          "argomenti": [
+            50
+          ]
+        }
+      ],
+      "attesa": 30,
+      "disegna": 8
     }
   ]
 }

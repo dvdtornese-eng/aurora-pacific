@@ -1,0 +1,231 @@
+{
+ "id": "a6m",
+ "nome": "Mitsubishi A6M2 Zero",
+ "nazione": "Giappone",
+ "volo": {
+  "motori": 1,
+  "massa_combattimento_kg": 2520,
+  "superficie_alare_m2": 22.44,
+  "apertura_m": 12.0,
+  "potenza_emergenza_kw": 730,
+  "potenza_militare_kw": 671,
+  "vmax_livello_mare_ms": 120.7,
+  "vmax_quota_ms": 145.7,
+  "quota_vmax_m": 4877,
+  "salita_iniziale_ms": 14.0,
+  "stallo_pulito_ms": 34.9,
+  "cd0": 0.023,
+  "mach_critico": 0.68,
+  "v_duro_ms": 115,
+  "giratore_rollio": 0.125,
+  "wn_beccheggio": 3.6,
+  "wn_imbardata": 2.3,
+  "coppia": 0.08,
+  "cd_freno": 0.02,
+  "rollio_kmh_gradi": [[200, 60], [300, 88], [370, 75], [450, 40], [550, 22]]
+ },
+ "armamento": {
+  "gruppi": [
+   {"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.18, 0.75, -4.0], [0.18, 0.75, -4.0]]},
+   {"arma": "tipo99_1", "comando": "cannone", "colpi": 120, "bocche": [[-2.3, -0.5, -2.9], [2.3, -0.5, -2.9]]}
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 12.0, "lunghezza": 9.06, "altezza": 3.05},
+  "struttura": {
+   "robustezza": 0.6,
+   "autosigillanti": false,
+   "corazza_pilota": 0.0,
+   "parabrezza": 0.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 10.5,
+   "piloti": 1,
+   "estintore": false
+  },
+  "parti": [
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0, 0.3, -4.6], "p1": [0, 0.3, -3.1], "r": 0.6},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0, 0.75, -1.6], "p1": [0, 0.75, -0.4], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, -3.2], "p1": [0, 0.0, 0.4], "r": 0.55},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0, 0.0, 0.4], "p1": [0, 0.18, 3.13], "r": 0.341},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.858, -0.424, -1.736],
+    "meta": [1.308, 0.17, 0.996],
+    "x": [0.995, -0.096, 0.0],
+    "y": [0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.583, -0.162, -1.788],
+    "meta": [1.417, 0.11, 0.594],
+    "x": [0.995, -0.096, 0.0],
+    "y": [0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-4.611, -0.159, -1.006],
+    "meta": [1.105, 0.07, 0.188],
+    "x": [0.995, -0.096, 0.0],
+    "y": [0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.858, -0.424, -1.736],
+    "meta": [1.308, 0.17, 0.996],
+    "x": [0.995, 0.096, 0.0],
+    "y": [-0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.583, -0.162, -1.788],
+    "meta": [1.417, 0.11, 0.594],
+    "x": [0.995, 0.096, 0.0],
+    "y": [-0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [4.611, -0.159, -1.006],
+    "meta": [1.105, 0.07, 0.188],
+    "x": [0.995, 0.096, 0.0],
+    "y": [-0.096, 0.995, 0.0]
+   },
+   {"parte": "serbatoio", "lato": 0, "forma": "capsula", "p0": [0, 0.25, -2.8], "p1": [0, 0.25, -1.9], "r": 0.45},
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-1.35, -0.473, -1.86],
+    "meta": [0.75, 0.15, 0.65],
+    "x": [0.995, -0.096, 0.0],
+    "y": [0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [1.35, -0.473, -1.86],
+    "meta": [0.75, 0.15, 0.65],
+    "x": [0.995, 0.096, 0.0],
+    "y": [-0.096, 0.995, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.15, 0.3, 3.25], "meta": [1.05, 0.08, 0.375]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.15, 0.3, 3.875], "meta": [1.05, 0.06, 0.25]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.15, 0.3, 3.25], "meta": [1.05, 0.08, 0.375]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.15, 0.3, 3.875], "meta": [1.05, 0.06, 0.25]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 1.05, 3.22], "meta": [0.07, 0.75, 0.42]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 1.05, 3.92], "meta": [0.06, 0.75, 0.28]},
+   {
+    "parte": "munizioni",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-2.6, -0.353, -1.99],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, -0.096, 0.0],
+    "y": [0.096, 0.995, 0.0]
+   },
+   {
+    "parte": "munizioni",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [2.6, -0.353, -1.99],
+    "meta": [0.35, 0.09, 0.3],
+    "x": [0.995, 0.096, 0.0],
+    "y": [-0.096, 0.995, 0.0]
+   }
+  ]
+ },
+ "storico": {
+  "variante": "A6M2 tipo 0 modello 21 (l'esemplare di Akutan)",
+  "massa_combattimento_kg": {"v": 2520, "fonte": "IIS85", "note": "peso a pieno carico militare"},
+  "massa_vuoto_kg": {"v": 1680, "fonte": "PROF129", "note": "altre fonti di ripiego: 1745 kg"},
+  "superficie_alare_m2": {"v": 22.44, "fonte": "PROF129"},
+  "apertura_m": {"v": 12.0, "fonte": "PROF129"},
+  "lunghezza_m": {"v": 9.06, "fonte": "PROF129"},
+  "potenza_decollo_kw": {"v": 701, "fonte": "AEROPEDIA_A6M", "note": "la stessa pagina scrive anche 925 hp"},
+  "potenza_militare_kw": {"v": 671, "fonte": "IIS85", "quota_m": 4877, "note": "stima americana"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": 120.7, "fonte": "IIS85"},
+  "vmax_quota_ms": {
+   "v": 145.7,
+   "fonte": "IIS85",
+   "quota_m": 4877,
+   "note": "Wikisource scrive 15000 ft; altre copie dello stesso rapporto e il Pearl Harbor Aviation Museum dicono 16000 ft. R. Dunn: il dato sottostima l'aereo (un memo BuAer del 19-10-1942 dava 335 mph)"
+  },
+  "salita_iniziale_ms": {"v": 14.0, "fonte": "IIS85"},
+  "stallo_pulito_ms": {
+   "v": 34.9,
+   "fonte": "IIS85",
+   "massa_kg": 2520,
+   "note": "IAS, motore al minimo, carrello su; con potenza 74 mph. La massa è quella del rapporto, non dichiarata per la prova di stallo"
+  },
+  "stallo_flap_ms": {"v": 30.8, "fonte": "IIS85", "massa_kg": 2520, "note": "IAS, senza potenza, carrello e flap giù; con potenza 61 mph"},
+  "vne_ms": {
+   "v": null,
+   "fonte": null,
+   "note": "[DA VERIFICARE]. IIS85: lieve vibrazione di coda a 313 mph IAS (139,9 m/s); sopra 300 mph IAS quasi impossibile invertire la virata"
+  },
+  "rollio_gradi_s": [
+   {
+    "v": 56,
+    "fonte": "NACA868",
+    "ias_ms": 71.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+   },
+   {
+    "v": 54.5,
+    "fonte": "NACA868",
+    "ias_ms": 89.4,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+   },
+   {
+    "v": 50,
+    "fonte": "NACA868",
+    "ias_ms": 111.8,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+   },
+   {
+    "v": 42,
+    "fonte": "NACA868",
+    "ias_ms": 134.1,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+   },
+   {
+    "v": 37,
+    "fonte": "NACA868",
+    "ias_ms": 147.5,
+    "note": "letto dal grafico (circa ±2 gradi/s), 10000 ft, 50 lb di forza sulla barra; curva 'Japanese Zero' (versione non dichiarata, forza sulla barra incerta)"
+   }
+  ],
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 11735, "fonte": "IIS85", "note": "circa"},
+  "armi": [
+   {
+    "arma": "cannone 20 mm Type 99-1",
+    "quante": {"v": 2, "fonte": "AEROPEDIA_A6M"},
+    "colpi_totali": {"v": 120, "fonte": "AEROPEDIA_A6M"},
+    "note": "60 colpi per arma"
+   },
+   {
+    "arma": "mitragliatrice 7,7 mm Type 97",
+    "quante": {"v": 2, "fonte": "AEROPEDIA_A6M"},
+    "colpi_totali": {"v": 1000, "fonte": "AEROPEDIA_A6M"},
+    "note": "500 colpi per arma"
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": false, "fonte": "IIS85", "note": "tre serbatoi non protetti: 2x54 gal nelle ali, 37 gal in fusoliera"},
+  "corazza": {"v": false, "fonte": "NHHC_A6M"}
+ }
+}

@@ -239,18 +239,219 @@
      "ente": "USNI",
      "url": "https://www.usni.org/magazines/naval-history-magazine/1992/march/oral-history-butch-ohare-and-thach-weave",
      "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "Interview with Lieutenant George S. Welch, 46th Pursuit Group",
+     "ente": "Hawaii Aviation, copia dell'intervista del 1942",
+     "url": "https://aviation.hawaii.gov/wp-content/uploads/2015/03/Lt.-George-Welch.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "7 December 1941: The Air Force Story, cap. 4",
+     "ente": "US Air Force, su ibiblio HyperWar",
+     "url": "https://ibiblio.org/hyperwar/AAF/7Dec41/7Dec41-4.html",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "Curtiss P-36, Pearl Harbor 1941",
+     "ente": "FlyPast, dicembre 2011",
+     "url": "https://www.jets-are-for-kids.ch/pdf/curtiss_p36_pearl-harbour1941_FlyPast_2011-12.pdf",
+     "aperta": true
+    },
+    {
+     "id": "F24",
+     "titolo": "Valor: Pearl Harbor and Beyond",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://www.airandspaceforces.com/article/valor-pearl-harbor-and-beyond/",
+     "aperta": true
+    },
+    {
+     "id": "F25",
+     "titolo": "Wheeler Field",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/airfield/usa/wheeler/index.html",
+     "aperta": true
+    },
+    {
+     "id": "F26",
+     "titolo": "Ewa Field",
+     "ente": "Pacific Wrecks",
+     "url": "https://img.pacificwrecks.com/airfield/usa/ewa/index.html",
+     "aperta": true
+    },
+    {
+     "id": "F27",
+     "titolo": "Haleiwa Fighter Strip (solo indice)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Haleiwa_Fighter_Strip",
+     "aperta": true
+    },
+    {
+     "id": "F28",
+     "titolo": "Kenneth M. Taylor (solo indice, cita gli atti dell'inchiesta e la stampa)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Kenneth_M._Taylor",
+     "aperta": true
+    },
+    {
+     "id": "F29",
+     "titolo": "The Defense of Wake, cap. 2",
+     "ente": "US Marine Corps, su ibiblio HyperWar",
+     "url": "https://ibiblio.org/hyperwar/USMC/Wake/USMC-M-Wake-2.html",
+     "aperta": true
+    },
+    {
+     "id": "F30",
+     "titolo": "The Defense of Wake, appendice VII: terreno e fondali",
+     "ente": "US Marine Corps, su ibiblio HyperWar",
+     "url": "https://ibiblio.org/hyperwar/USMC/Wake/USMC-M-Wake-VII.html",
+     "aperta": true
+    },
+    {
+     "id": "F31",
+     "titolo": "Japanese destroyer Kisaragi, 1925 (solo indice)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Kisaragi_(1925)",
+     "aperta": true
+    },
+    {
+     "id": "F32",
+     "titolo": "Wake Island Airfield (solo indice)",
+     "ente": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Wake_Island_Airfield",
+     "aperta": true
+    },
+    {
+     "id": "F33",
+     "titolo": "USS Enterprise, rapporto sull'azione del 1 febbraio 1942 nelle Marshall",
+     "ente": "US Navy, copia sul sito dedicato alla USS Enterprise CV-6",
+     "url": "http://cns74238.hostwindsdns.com/ship/logs/action19420201.htm",
+     "aperta": true
+    },
+    {
+     "id": "F34",
+     "titolo": "The Marshalls-Gilberts Raid",
+     "ente": "Pacific Eagles",
+     "url": "https://pacificeagles.net/marshalls-gilberts-raid",
+     "aperta": true
+    },
+    {
+     "id": "F35",
+     "titolo": "Roi Airfield",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/airfield/marshalls/roi/index.html",
+     "aperta": true
+    },
+    {
+     "id": "F36",
+     "titolo": "Building the Navy's Bases in World War II, vol. 2, cap. 26",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/b/building-the-navys-bases/buidling-navys-bases-vol-2-chapter-26.html",
+     "aperta": true
+    },
+    {
+     "id": "F37",
+     "titolo": "The CXAM Goes to War, cap. 6 di Radar and the Fighter Directors",
+     "ente": "Engineering and Technology History Wiki",
+     "url": "https://ethw.org/The_CXAM_Goes_to_War_-_Chapter_6_of_Radar_and_the_Fighter_Directors",
+     "aperta": true
+    },
+    {
+     "id": "F38",
+     "titolo": "USS Enterprise, Air Group action report",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/research/archives/digital-exhibits-highlights/action-reports/wwii-pearl-harbor-attack/ships-d-l/uss-enterprise-cv-6-air-group-action-report.html",
+     "aperta": true
+    },
+    {
+     "id": "F39",
+     "titolo": "Scout Squadron 6 During the Pearl Harbor Attack",
+     "ente": "Warfare History Network",
+     "url": "https://warfarehistorynetwork.com/article/scout-squadron-6-during-the-pearl-harbor-attack",
+     "aperta": true
+    },
+    {
+     "id": "F40",
+     "titolo": "I Fly for Vengeance (1942)",
+     "ente": "The Saturday Evening Post",
+     "url": "https://www.saturdayeveningpost.com/2016/11/pearl-harbor-remembered-fly-vengeance",
+     "aperta": true
+    },
+    {
+     "id": "F41",
+     "titolo": "USS Enterprise CV-6, war history and war damage",
+     "ente": "US Navy, su ibiblio HyperWar",
+     "url": "http://ibiblio.org/hyperwar/NHC/WarDamageReports/WarHistoryEnterpriseCV6/WarHistoryEnterpriseCV6.html",
+     "aperta": true
+    },
+    {
+     "id": "F42",
+     "titolo": "Marshall Islands Raid",
+     "ente": "sito dedicato alla USS Enterprise CV-6",
+     "url": "http://cns74238.hostwindsdns.com/1942/marshalls/marshalls_2.htm",
+     "aperta": true
+    },
+    {
+     "id": "F43",
+     "titolo": "H-068-2: Aviation Machinist's Mate First Class Bruno Gaido",
+     "ente": "NHHC",
+     "url": "https://www.history.navy.mil/content/history/nhhc/about-us/leadership/director/directors-corner/h-grams/h-gram-068/h-068-2.html",
+     "aperta": true
+    },
+    {
+     "id": "F44",
+     "titolo": "Admiral Halsey's Story, cap. 6",
+     "ente": "W. F. Halsey, copia di Bill Thayer, University of Chicago",
+     "url": "https://penelope.uchicago.edu/Thayer/E/Gazetteer/People/William_Halsey/HALAHS/6*.html",
+     "aperta": true
+    },
+    {
+     "id": "F45",
+     "titolo": "War Information Bulletin n. 48, 2 febbraio 1942",
+     "ente": "bollettino di bordo, sito dedicato alla USS Enterprise CV-6",
+     "url": "http://cns74238.hostwindsdns.com/news/42-01.htm",
+     "aperta": true
+    },
+    {
+     "id": "F46",
+     "titolo": "Lookout Manual, 1943",
+     "ente": "US Navy, su NHHC",
+     "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/l/lookout-manual-1943.html",
+     "aperta": true
+    },
+    {
+     "id": "F47",
+     "titolo": "Modern Submarine Versus Major Warship",
+     "ente": "USNI Proceedings, aprile 1941",
+     "url": "https://www.usni.org/magazines/proceedings/1941/april/modern-submarine-versus-major-warship",
+     "aperta": true
+    },
+    {
+     "id": "F48",
+     "titolo": "Motor Torpedo Boats, tactical orders and doctrine",
+     "ente": "US Navy, copia su Internet Archive",
+     "url": "https://ia903200.us.archive.org/11/items/TheCambridgeHistoryOfTheColdWarVolume1_201811/US.Navy.PT-Boat.Tactical.Doctrine.WW.pdf",
+     "aperta": true
     }
    ],
    "da_verificare": [
     "Numero totale di caccia USAAF decollati il 7 dicembre: si legge spesso di una dozzina e più piloti, ma nessuna pagina aperta lo conferma.",
     "Orario esatto del decollo di Welch e Taylor da Haleiwa.",
     "Orario dell'affondamento del Kisaragi (Pacific Wrecks: bomba alle 5:37, esplosione alle 5:42) e causa precisa: bomba, cariche di profondità o entrambe.",
-    "Tipo di bombardieri del 1 febbraio contro la Enterprise (la fonte dice solo bimotori) e squadriglia della pattuglia.",
-    "Fuso orario degli orari del 1 e del 20 febbraio; ora dell'arrivo su Roi.",
+    "op1-s2: ora e posto del periscopio schivato il 1 febbraio (Halsey non li dice); rotta della nave alle 13:40 e rilevamento vero dei cinque bimotori (qui rotta est e sud-sud-est: torna con Taroa a sud-est e con i 45-60 gradi a dritta di prua del rapporto); posto delle navi di scorta; forza del vento.",
+    "Ora dell'arrivo su Roi, il 1 febbraio; fuso orario del 20 febbraio.",
     "Ora di decollo degli Zero da Formosa l'8 dicembre (09:30 solo su Wikipedia).",
     "Meteo di Wake (8 e 11 dicembre) e di Clark: scelte di gioco finché non c'è una fonte.",
-    "Tipo di caccia giapponese a Roi (jfight usato come controfigura).",
-    "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M)."
+    "Modello del gioco g3m = G4M Betty: per le missioni di dicembre su Wake servirebbe un vero G3M (MANCA:G3M).",
+    "op1-m1: ora esatta del secondo decollo da Wheeler, verso della pista, posto delle batterie americane; Zero o picchiatore in coda a Taylor (F21 parla di un aereo con mitragliere, F24 di uno Zero).",
+    "op1-m2: forma dell'atollo e posto della spiaggia dove scese Elrod; vento e nubi dell'11 dicembre (le fonti dicono solo mare grosso e vento forte la sera prima); dove stavano i fusti sul Kongo Maru e i siluri sul Tenryu.",
+    "op1-m2: fuso orario di Wake nel dicembre 1941 (qui +11: il sole sorge verso le 6:20, i Wildcat decollano al buio e alle 7 la luce è bassa).",
+    "op1-m3: posto di hangar, radio, deposito e contraerea su Roi nel febbraio 1942 (qui: hangar a est delle piste, radio su Namur, il resto scelto per il gioco); quanto era fitta la foschia.",
+    "op1-m4: posizione esatta della Lexington alle 16:40 (qui 2,8 S 157,5 E, ricavata da distanza e direzione di Rabaul), fuso orario (qui +11), vento, posto delle navi di scorta; se l'altro pilota di riserva rimase in formazione dopo l'inceppamento.",
+    "op1-s1: posto e portata delle batterie americane; se nella zona di Barbers Point gli Zero erano due o sei; ora in cui le stazioni di Honolulu smisero la musica; aspetto della petroliera Pat Doheny (nessuna foto trovata)."
    ],
    "discordanze": [
     "Caccia decollati a Pearl Harbor: af.mil dice sei aerei; il museo dell'Esercito (F18) parla di cinque piloti; il museo USAF racconta quattro P-36 decollati da Wheeler, che sommati ai soli Welch e Taylor e al pilota di Bellows superano sei. army.mil riporta 25 missioni di volo dell'Army nella giornata. I numeri non vanno detti in gioco.",
@@ -260,83 +461,114 @@
     "Bombardieri su Wake l'8 dicembre: circa 34 (USMC) contro 36 (NHHC).",
     "Lexington: rapporto d'epoca, 18 bimotori e 16 abbattuti; studi successivi, 17 G4M e 15 persi.",
     "O'Hare: 6 (USNI, ricordo di Thach), 5 più uno danneggiato (cifra ufficiale, NHHC), 3 (Lundstrom via Wikipedia e Warfare History Network).",
-    "Orari del 20 febbraio: il rapporto USA su ibiblio vede il primo contatto radar alle 15:42, Warfare History Network l'avvistamento alle 16:35: probabile differenza di fuso, non verificata."
+    "Orari del 20 febbraio: il rapporto USA su ibiblio vede il primo contatto radar alle 15:42, Warfare History Network l'avvistamento alle 16:35: probabile differenza di fuso, non verificata.",
+    "Attaccanti nel giro intorno a Wheeler alle nove: una trentina (F21), una quindicina (F2), otto-dieci (motivazione della medaglia, F28)."
    ],
    "missioni": [
     {
      "id": "op1-m1",
      "ruolo": "principale",
      "titolo_it": "Decollo sotto le bombe",
-     "titolo_en": "SCRAMBLE FROM HALEIWA",
+     "titolo_en": "TAKEOFF UNDER FIRE",
      "data": "1941-12-07",
-     "ora": "08:15 locali circa",
-     "luogo": "Oahu: campo di Haleiwa, Wheeler Field, cielo di Barbers Point",
+     "ora": "verso le 09:00 locali",
+     "luogo": "Oahu: Wheeler Field, cielo di Wahiawa e di Ewa",
      "tipo": "difesa_base",
      "tipo2": "combattimento",
      "aereo": "p40",
      "reparto": "47th Pursuit Squadron, USAAF (pilota immaginario aggregato)",
      "carico": "nessuno",
-     "gesto_unico": "Prendere velocità rasoterra, appena staccati dalla pista, prima di poter affrontare i picchiatori su Wheeler.",
+     "gesto_unico": "Staccarsi da terra in mezzo all'attacco, restare rasoterra finché non c'è velocità, poi mettersi in fila dietro a chi mitraglia il campo.",
      "storicita": "ispirata",
-     "briefing_it": "Wheeler è sotto attacco. A Haleiwa c'è un P-40 pronto, armato solo in parte. Non aspettare ordini scritti: sei già in aria, resta basso finché non hai velocità e togli i bombardieri dalle nostre piste. Attento alla nostra contraerea: stamattina spara a tutto. Poi torna sopra Wheeler.",
-     "obiettivo": "Impedire ai bombardieri in picchiata di distruggere gli aerei rimasti a terra.",
+     "briefing_it": "Siamo scesi a Wheeler solo per ricaricare, e stanno tornando. Decolliamo adesso, contro di loro. Resta rasoterra finché non hai velocità. Girano intorno al campo in fila, sempre verso destra, e tirano sui caccia che ci restano. Mettiti in fila dietro. Hai solo le armi nelle ali, quindi vai vicino. Attento alla nostra contraerea: stamattina spara a tutto.",
+     "obiettivo": "Salva i caccia rimasti a terra: almeno due file su sei",
      "stelle": [
-      "Salvare almeno il 60% degli aerei parcheggiati",
-      "Abbattere 2 bombardieri in picchiata senza scendere sotto il 50% di salute"
+      "Salva almeno quattro file di caccia",
+      "Abbatti 2 bombardieri e chiudi con almeno metà della corazza"
      ],
      "svolgimento": [
-      "0:00 appena staccato da Haleiwa, basso e lento (il decollo è nel filmato): prendere velocità lungo la costa",
-      "0:45 primi bombardieri in picchiata su Wheeler",
-      "2:30 gli Zero mitragliano gli aerei parcheggiati",
-      "3:30 checkpoint: ultima formazione verso Barbers Point",
-      "4:30 inseguimento sul mare",
-      "6:00 ritorno in volo su Wheeler, fine senza atterrare"
+      "0:00 appena staccato dall'erba di Wheeler, in faccia agli attaccanti: basso, lento, il campo che brucia",
+      "0:16 solo le armi nelle ali; due Zero in quota che non ti hanno ancora visto",
+      "0:34 c'è velocità: in fila dietro ai picchiatori che girano verso destra e mitragliano i parcheggi",
+      "1:10 il capo ha uno Zero in coda sopra Wahiawa: lasciare il campo per lui o no (primo punto di ripresa)",
+      "2:10 punto di ripresa: gli attaccanti rompono e scappano verso il mare",
+      "2:25 a sinistra si vede bruciare il porto",
+      "2:50 contraerea americana che spara a tutto: passare a pelo delle canne da zucchero",
+      "4:10 un ultimo bombardiere gira da solo sopra Ewa",
+      "4:40 il cielo è vuoto; la torre chiede in quanti sono rimasti"
      ],
-     "punto_di_ripresa": "3:30",
+     "punto_di_ripresa": "2:10",
      "obiettivi_dinamici": [
       {
-       "se": "un P-40 in decollo viene attaccato",
-       "allora": "la radio chiede di coprirlo prima di tornare sui bombardieri"
+       "se": "uno Zero si mette in coda al capo sopra Wahiawa",
+       "allora": "si può lasciare il campo per liberarlo; se nessuno ci va, il capo è ferito e scende a Haleiwa, e alla fine si resta in due"
       },
       {
-       "se": "il giocatore entra nel cono della contraerea amica",
-       "allora": "la radio avvisa di allargare"
+       "se": "si passa in quota vicino alla contraerea americana",
+       "allora": "spara anche a noi: la radio dice di passare rasoterra"
+      },
+      {
+       "se": "un bombardiere resta da solo sopra Ewa",
+       "allora": "va preso prima che scappi sul mare"
       }
      ],
-     "durata_min": 7,
-     "meteo": "mattina, nubi sparse sulle montagne, mare calmo, luce bassa da est",
+     "durata_min": 5,
+     "meteo": "mattina, nubi sparse sulle montagne, fumo nero sul campo e sul porto",
      "nemici": [
-      "d3a (bombardieri in picchiata)",
-      "a6m (caccia)"
+      "9 d3a che mitragliano in fila, più uno solo sopra Ewa",
+      "2 a6m"
      ],
      "alleati": [
-      "1-2 P-40 gregari",
-      "contraerea a terra"
+      "2 P-40",
+      "contraerea a terra che spara a tutti"
      ],
      "documentato": [
       {
-       "fatto": "L'attacco comincia alle 7:55 del 7 dicembre; Wheeler Field, base principale dei caccia, è tra i primi campi colpiti.",
+       "fatto": "L'attacco comincia alle 7:55 del 7 dicembre; Wheeler Field, base principale dei caccia, è tra i primi campi colpiti. Le bombe prendono gli hangar 1 e 3.",
        "fonti": [
         "F1",
-        "F2"
+        "F2",
+        "F22"
        ]
       },
       {
-       "fatto": "George Welch e Kenneth Taylor, del 47th Pursuit Squadron, decollano da Haleiwa con P-40 armati solo in parte, senza ordini; tornano a terra per riarmarsi.",
+       "fatto": "Welch e Taylor, del 47th Pursuit Squadron, decollano da Haleiwa con le sole armi da .30, combattono sopra Ewa e scendono a Wheeler a ricaricare.",
        "fonti": [
         "F2",
-        "F4"
+        "F21",
+        "F24"
        ]
       },
       {
-       "fatto": "Welch parte con le sole mitragliatrici calibro .30 e abbatte un bombardiere in picchiata sopra Barbers Point; gli sono accreditate quattro vittorie, a Taylor due.",
+       "fatto": "Mentre ripartono il campo viene mitragliato di nuovo: uno decolla lungo la pista, l'altro nel verso opposto, in faccia agli attaccanti. Le cassette di munizioni rimaste sull'ala cadono al decollo.",
        "fonti": [
-        "F2",
-        "F3"
+        "F21",
+        "F28"
        ]
       },
       {
-       "fatto": "I piloti di Wheeler e Haleiwa abbattono in tutto dieci aerei giapponesi secondo l'Aeronautica USA.",
+       "fatto": "Gli attaccanti giravano intorno al campo in fila, verso destra, quasi a terra; inseguiti, stringevano sempre a destra.",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Sopra Wahiawa Welch abbatte l'aereo in coda a Taylor, che è ferito a un braccio; poi un altro, solo, sulla spiaggia di Barbers Point.",
+       "fonti": [
+        "F21",
+        "F24",
+        "F28"
+       ]
+      },
+      {
+       "fatto": "La contraerea americana spara anche sugli aerei americani e uccide un pilota decollato da Wheeler.",
+       "fonti": [
+        "F22",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Ai due sono accreditate sei vittorie; dieci in tutto quelle dei caccia dell'esercito quel giorno.",
        "fonti": [
         "F1",
         "F3"
@@ -344,21 +576,24 @@
       }
      ],
      "inventato": [
-      "Il giocatore è un terzo pilota che non esiste.",
-      "Ordine e posizione delle ondate sono composti per il gioco.",
-      "Munizioni infinite e nessun rientro per riarmare (regole di gioco)."
+      "Il giocatore è un terzo pilota che non esiste, e solo lui resta con le armi nelle ali.",
+      "I due veri decolli e le due zone di combattimento sono raccolti in una missione sola.",
+      "La batteria amica sulla strada di Ewa e il suo posto.",
+      "Le parole alla radio, le munizioni infinite."
      ],
-     "debriefing_it": "Pochi caccia riuscirono a decollare. Welch e Taylor partirono senza ordini da Haleiwa e ebbero insieme sei vittorie accreditate; ricevettero la Distinguished Service Cross. Gran parte degli aerei americani di Oahu fu distrutta o danneggiata, quasi tutta a terra. Era solo l'inizio della guerra.",
+     "debriefing_it": "Pochi caccia riuscirono a decollare. Welch e Taylor partirono da Haleiwa senza ordini, combatterono sopra Ewa, scesero a Wheeler a ricaricare e ripartirono in mezzo all'attacco. Ebbero insieme sei vittorie accreditate e la Distinguished Service Cross. Gran parte degli aerei americani di Oahu fu distrutta o danneggiata, quasi tutta a terra. Era solo l'inizio della guerra.",
      "riusa": [
-      "ondate di caccia",
+      "duello",
       "bombardieri in picchiata nemici",
-      "difesa base",
-      "gregari"
+      "gregari",
+      "ultimo inseguimento"
      ],
      "nuovo": [
-      "modello P-40",
-      "campo di Haleiwa e Wheeler",
-      "aerei parcheggiati distruggibili"
+      "modello P-40 (per ora P-51)",
+      "Wheeler Field con hangar e caccia parcheggiati distruggibili",
+      "nemici che mitragliano a giro",
+      "contraerea che spara a tutti",
+      "partenza a pochi metri da terra"
      ],
      "teatro_kit": "oahu",
      "si_apre_dopo": null
@@ -369,77 +604,102 @@
      "titolo_it": "Wake non si arrende",
      "titolo_en": "WAKE HOLDS OUT",
      "data": "1941-12-11",
-     "ora": "dopo le 06:10 locali (i Wildcat erano decollati alle 05:15-05:20 e aspettavano in quota)",
+     "ora": "verso le 07:00 locali (i Wildcat erano decollati fra le 05:15 e le 05:20; il Kisaragi esplose alle 07:31)",
      "luogo": "Atollo di Wake e mare a sud-ovest",
      "tipo": "attacco_navi",
      "tipo2": null,
      "aereo": "f4f",
      "reparto": "VMF-211, US Marine Corps (pilota immaginario aggregato)",
      "carico": "bombe",
-     "gesto_unico": "Inseguire navi in fuga con un caccia e bombe piccole, prima che escano dalla zona.",
+     "gesto_unico": "Attaccare navi con bombe troppo piccole per affondarle: mirare a quello che brucia, poi finire il lavoro con le mitragliatrici.",
      "storicita": "ispirata",
-     "briefing_it": "La flotta nemica ha provato a sbarcare e i nostri cannoni l'hanno respinta. Ora si ritira. Abbiamo quattro caccia buoni e poche bombe da cento libbre. Seguila, colpisci le navi e torna: quegli aerei sono tutta l'aviazione che Wake possiede. Non sprecarli.",
-     "obiettivo": "Metti a segno almeno due bombe sulle navi in ritirata prima che escano dalla zona",
+     "briefing_it": "Hanno provato a sbarcare e i nostri cannoni li hanno respinti. Adesso scappano. Abbiamo due bombe da cento libbre a testa: non bucano una corazza, quindi mira a quello che brucia. Il trasporto ha fusti di benzina sul ponte. Finite le bombe, usa le mitragliatrici. E riporta indietro l'aereo: non ce ne sono altri.",
+     "obiettivo": "Incendia il trasporto prima che sia troppo lontano",
      "stelle": [
-      "Mettere a segno 3 bombe su navi diverse",
-      "Finire con almeno il 60% di salute"
+      "Metti fuori uso i siluri sul ponte dell'incrociatore",
+      "Porta Due fino alla spiaggia e chiudi con almeno metà della corazza"
      ],
      "svolgimento": [
-      "0:00 in volo sopra l'atollo all'alba",
-      "1:00 avvistamento delle navi",
-      "2:00 primo passaggio con bombe e mitragliatrici",
-      "4:00 checkpoint: la radio annuncia l'esplosione di un cacciatorpediniere",
-      "5:00 ultimo passaggio sul trasporto",
-      "7:00 sganciamento verso Wake"
+      "0:00 a 3.660 metri sopra l'atollo: sotto, un cacciatorpediniere esplode sotto i cannoni della costa",
+      "0:16 le navi sono fuori tiro dei cannoni: giù, due bombe piccole a testa",
+      "0:58 dentro la contraerea, senza un solo caccia nemico in cielo",
+      "1:40 il trasporto brucia (primo punto di ripresa); finite le bombe si continua con le mitragliatrici",
+      "1:52 il Due colpisce un cacciatorpediniere; gli altri tornano sull'isola a caricare altre bombe",
+      "2:30 il cacciatorpediniere rimasto indietro salta in aria da solo, davanti al muso",
+      "2:45 punto di ripresa: il Due ha il vetro pieno d'olio, bisogna volare piano davanti a lui",
+      "4:25 il Due scende sui sassi della spiaggia sud"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:45",
      "obiettivi_dinamici": [
       {
-       "se": "la contraerea colpisce il motore di un gregario",
-       "allora": "la radio chiede di scortarlo verso la spiaggia"
+       "se": "finiscono le bombe e il trasporto non brucia",
+       "allora": "si incendiano i fusti con le mitragliatrici, passata dopo passata, prima che la nave sia troppo lontana"
       },
       {
-       "se": "il trasporto è già in fiamme",
-       "allora": "il bersaglio passa all'incrociatore leggero"
+       "se": "il cacciatorpediniere colpito dal Due resta indietro",
+       "allora": "la radio chiede di finirlo, ma salta in aria prima che qualcuno sganci"
+      },
+      {
+       "se": "il Due ha l'olio sul vetro e non vede",
+       "allora": "gli si vola davanti, piano, fino alla spiaggia; se lo si perde si butta con il paracadute"
       }
      ],
-     "durata_min": 8,
-     "meteo": "alba, cielo parzialmente coperto [meteo di gioco], mare mosso",
+     "durata_min": 5,
+     "meteo": "mattina, cielo parzialmente coperto [meteo di gioco], vento e mare mosso",
      "nemici": [
-      "cacciatorpediniere (Fubuki come controfigura del Mutsuki)",
-      "trasporto",
-      "MANCA:incrociatore leggero Yubari"
+      "2 incrociatori leggeri, Yubari e Tenryu (per ora il modello Trento)",
+      "3 cacciatorpediniere, Hayate, Kisaragi e Yayoi (per ora il modello Fubuki)",
+      "il trasporto Kongo Maru (per ora il modello Aki)",
+      "nessun aereo"
      ],
      "alleati": [
-      "3 F4F del VMF-211",
-      "batterie costiere"
+      "4 F4F del VMF-211",
+      "i cannoni della costa, all'inizio"
      ],
      "documentato": [
       {
-       "fatto": "La mattina dell'11 dicembre i cannoni dei Marines colpiscono la forza da sbarco; il cacciatorpediniere Hayate esplode sotto il tiro della batteria costiera.",
-       "fonti": [
-        "F6",
-        "F7"
-       ]
-      },
-      {
-       "fatto": "Quattro Wildcat del VMF-211 decollano intorno alle 5:15-5:20 e attaccano le navi in ritirata.",
-       "fonti": [
-        "F6"
-       ]
-      },
-      {
-       "fatto": "Il cacciatorpediniere Kisaragi affonda dopo un colpo di bomba attribuito al capitano Henry Elrod; l'esplosione non lascia superstiti.",
+       "fatto": "La mattina dell'11 dicembre i cannoni dei Marines respingono la forza da sbarco; il cacciatorpediniere Hayate esplode sotto il tiro della batteria L.",
        "fonti": [
         "F6",
         "F7",
-        "F8"
+        "F29"
        ]
       },
       {
-       "fatto": "L'incrociatore leggero Yubari, ammiraglia, subisce danni; lo sbarco viene annullato.",
+       "fatto": "Quattro Wildcat del VMF-211, con due bombe da 100 libbre ciascuno, decollano fra le 5:15 e le 5:20 e si riuniscono a 12.000 piedi. Controllano che non arrivino altri aerei, poi attaccano le navi in ritirata.",
        "fonti": [
-        "F7"
+        "F6",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "I piloti fanno la spola con l'isola per ricaricare: dieci voli, venti bombe e circa 20.000 colpi in tutto.",
+       "fonti": [
+        "F6",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Il trasporto Kongo Maru prende fuoco, con fusti di benzina incendiati; il Tenryu è mitragliato e perde l'uso di alcuni siluri.",
+       "fonti": [
+        "F6",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "Il cacciatorpediniere Kisaragi, colpito da una bomba attribuita al capitano Henry Elrod, esplode alle 7:31 mentre un altro pilota sta per attaccarlo. Nessun superstite.",
+       "fonti": [
+        "F6",
+        "F7",
+        "F8",
+        "F29"
+       ]
+      },
+      {
+       "fatto": "La contraerea ferma l'aereo di Elrod, che arriva fino all'isola e scende fra i massi della spiaggia sud. Il Wildcat è perduto e serve per i pezzi.",
+       "fonti": [
+        "F6",
+        "F29"
        ]
       },
       {
@@ -451,19 +711,23 @@
      ],
      "inventato": [
       "Un quinto Wildcat, quello del giocatore, che non esistette.",
-      "Il giocatore non affonda il Kisaragi: l'esplosione avviene come evento di storia, annunciata per radio.",
-      "Più passaggi d'attacco senza rientro per ricaricare."
+      "L'olio sul vetro e il volo alla cieca dietro al giocatore: Elrod tornò da solo.",
+      "Distanze e tempi accorciati: le navi furono inseguite per più di un'ora, fino a circa 30 miglia.",
+      "Il limite di distanza oltre il quale si torna a coprire l'isola.",
+      "Le parole alla radio, le mitragliatrici senza limite di colpi."
      ],
      "debriefing_it": "Lo sbarco fu respinto: la batteria costiera affondò l'Hayate, i Wildcat il Kisaragi, con un colpo attribuito al capitano Elrod. Fu un successo raro in quei giorni. I giapponesi tornarono il 23 dicembre e Wake cadde. Fino ad allora la piccola guarnigione tenne duro.",
      "riusa": [
       "attacco a navi con bombe",
-      "contraerea",
+      "contraerea navale",
       "gregari"
      ],
      "nuovo": [
-      "modello F4F",
-      "atollo di Wake",
-      "incrociatore leggero"
+      "modello F4F (per ora F6F)",
+      "mappa dell'atollo di Wake",
+      "incrociatore leggero e trasporto",
+      "navi che si danneggiano con le mitragliatrici",
+      "un gregario che segue il giocatore e lo perde se va troppo forte"
      ],
      "teatro_kit": "atollo",
      "si_apre_dopo": "op1-m1"
@@ -474,49 +738,56 @@
      "titolo_it": "Il primo colpo di ritorno",
      "titolo_en": "STRIKE ON ROI",
      "data": "1942-02-01",
-     "ora": "mattina, decollo prima dell'alba (primo lancio 04:43)",
-     "luogo": "Atollo di Kwajalein: aeroporto di Roi",
-     "tipo": "portaerei",
-     "tipo2": "bombardamento",
+     "ora": "poco dopo le 07:00 (primo lancio alle 04:43, partenza alle 06:30; l'isola fu vista alle 06:53 e riconosciuta alle 07:05)",
+     "luogo": "Atollo di Kwajalein: isola di Roi",
+     "tipo": "bombardamento",
+     "tipo2": "combattimento",
      "aereo": "sbd",
      "reparto": "Scouting Squadron 6 della USS Enterprise (pilota immaginario aggregato)",
      "carico": "bombe",
-     "gesto_unico": "Lanciarsi dal ponte al buio e sganciare solo dopo aver riconosciuto l'isola nella foschia.",
+     "gesto_unico": "Riconoscere l'isola giusta nella foschia grazie a chi guarda all'indietro, poi volare dritto nel sole con i caccia in coda perché il mitragliere possa mirare.",
      "storicita": "ispirata",
-     "briefing_it": "Da due mesi incassiamo. Oggi restituiamo. Decolla con il buio, segui il capo squadriglia fino a Roi e metti la bomba sugli hangar e sulla pista. L'orizzonte sarà velato: non sganciare finché non hai riconosciuto l'isola. Poi torna a bordo. Non andare a caccia da solo.",
-     "obiettivo": "Distruggere gli aerei e le installazioni dell'aeroporto di Roi.",
+     "briefing_it": "Da due mesi le prendiamo. Oggi ne restituiamo qualcuna. Troviamo Roi, un'isola con una pista, e ognuno sceglie il suo bersaglio. C'è foschia e le isole sono decine: non sganciate finché non siete sicuri. Due bersagli bastano. Poi fuori, verso il sole. E ascoltate il mitragliere: vede quello che voi vi lasciate dietro.",
+     "obiettivo": "Distruggi due bersagli a Roi, poi esci verso il sole",
      "stelle": [
-      "Distruggere almeno 4 obiettivi a terra",
-      "Appontare al primo tentativo"
+      "Trova l'isola prima degli altri",
+      "Vola così dritto che il mitragliere prenda tutti e due i caccia"
      ],
      "svolgimento": [
-      "0:00 catapulta o corsa di lancio al buio",
-      "1:00 navigazione in formazione fino all'atollo",
-      "3:00 riconoscimento di Roi nella foschia",
-      "4:00 checkpoint: picchiata sull'aeroporto",
-      "5:30 caccia giapponesi in decollo",
-      "7:00 rientro e appontaggio"
+      "0:00 a 4.270 metri sull'atollo, con il sole che sorge alle spalle: decine di isole, tutte uguali nella foschia",
+      "0:28 i bombardieri del gruppo proseguono per Kwajalein",
+      "0:41 il capo punta l'isola sbagliata: solo sabbia e palme",
+      "1:18 il mitragliere vede una riga dritta alle spalle: è la pista",
+      "2:00 punto di ripresa: ognuno sceglie il suo bersaglio e scende",
+      "3:05 il capo passa per primo sul campo e non risale",
+      "4:00 punto di ripresa: fuori, verso il sole, con due caccia in arrivo",
+      "4:35 i caccia in coda: volare dritto e lasciare mirare il mitragliere"
      ],
      "punto_di_ripresa": "4:00",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore si fa vedere troppo presto",
-       "allora": "la contraerea apre in anticipo"
+       "se": "il mitragliere vede una riga dritta alle spalle",
+       "allora": "si lascia la formazione e si torna indietro a guardare; se il giocatore non lo fa, l'isola la trova il Tre, per caso"
       },
       {
-       "se": "un SBD è attaccato in coda",
-       "allora": "la radio chiede di chiudere la formazione e coprirlo"
+       "se": "finiscono le bombe con meno di due bersagli distrutti",
+       "allora": "il giocatore passa basso sul deposito nel fumo, e il Tre sgancia dove è passato lui"
+      },
+      {
+       "se": "due caccia si mettono in coda",
+       "allora": "la radio grida di virare e il mitragliere chiede di volare dritto nel sole: chi va dritto li vede cadere, chi scarta li tiene in coda più a lungo"
       }
      ],
-     "durata_min": 9,
-     "meteo": "prima dell'alba, orizzonte velato, buona visibilità più tardi",
+     "durata_min": 5.5,
+     "meteo": "alba, orizzonte velato, mare poco mosso [meteo di gioco], vento da est",
      "nemici": [
-      "caccia giapponesi (jfight come controfigura del tipo presente)",
-      "contraerea",
-      "aerei a terra"
+      "2 caccia A5M a carrello fisso (per ora il modello jfight)",
+      "contraerea di Roi e di Namur",
+      "aerei a terra, hangar, radio e depositi"
      ],
      "alleati": [
-      "SBD della VS-6"
+      "4 SBD della VS-6, giocatore compreso",
+      "3 SBD della VB-6, fino al bivio per Kwajalein"
      ],
      "documentato": [
       {
@@ -527,15 +798,45 @@
        ]
       },
       {
-       "fatto": "La Enterprise lancia il primo aereo alle 4:43, con 36 bombardieri da ricognizione nel primo gruppo.",
+       "fatto": "La Enterprise lancia il primo aereo alle 4:43, con la luna piena; il gruppo parte alle 6:30 per Roi, a 154 miglia sulla rotta 256.",
        "fonti": [
-        "F10"
+        "F10",
+        "F33"
        ]
       },
       {
-       "fatto": "A Roi la squadriglia da ricognizione attacca in picchiata leggera tra caccia giapponesi e forte contraerea; perde quattro SBD (due ai caccia, uno probabilmente alla contraerea, uno per causa ignota). La foschia ritarda l'identificazione dell'isola.",
+       "fatto": "L'orizzonte è velato e i piloti hanno solo piccole copie fotografiche delle carte: una striscia di terra è vista alle 6:53, ma è riconosciuta come Roi solo alle 7:05. Nel frattempo gli aerei erano passati vicino all'isola e avevano dato l'allarme.",
        "fonti": [
-        "F10"
+        "F10",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Il comandante del gruppo manda la squadriglia dei bombardieri a Kwajalein; a Roi resta la squadriglia da ricognizione, e ogni pilota sceglie il suo bersaglio.",
+       "fonti": [
+        "F10",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "Il comandante della squadriglia passa per primo sul campo, attira il fuoco ed è abbattuto. In tutto a Roi si perdono quattro SBD: due per i caccia, uno probabilmente per la contraerea, uno per causa ignota.",
+       "fonti": [
+        "F10",
+        "F33",
+        "F34"
+       ]
+      },
+      {
+       "fatto": "Vengono distrutti due hangar, un deposito di munizioni che esplodendo demolisce magazzini e depositi vicini, l'edificio della radio, sei ricognitori bombardieri e un bimotore; tre caccia sono abbattuti.",
+       "fonti": [
+        "F10",
+        "F33"
+       ]
+      },
+      {
+       "fatto": "I caccia di Roi erano A5M, monoplani a carrello fisso, non Zero.",
+       "fonti": [
+        "F34"
        ]
       },
       {
@@ -546,20 +847,27 @@
       }
      ],
      "inventato": [
-      "Il SBD del giocatore e la sua posizione nella formazione.",
-      "Decollo, attacco e rientro compressi in pochi minuti.",
-      "Disposizione di hangar e depositi sull'isola."
+      "Il SBD del giocatore, il suo mitragliere e la sezione di quattro aerei: la squadriglia ne aveva diciassette o diciotto, in tre divisioni.",
+      "Che sia stato un mitragliere a riconoscere l'isola, e che il capo l'abbia scambiata per un isolotto a sud-ovest.",
+      "Volare dritto nel sole per accecare chi insegue: ognuno rientrò come poté.",
+      "Il passaggio basso sul deposito per mostrarlo al Tre.",
+      "Il sole già sopra l'orizzonte: a 4.200 metri se ne vedeva appena la punta.",
+      "Distanze e tempi accorciati, posto di hangar, radio e depositi sull'isola, le parole alla radio."
      ],
-     "debriefing_it": "A Roi i caccia giapponesi reagirono e la squadriglia da ricognizione perse quattro SBD, due dei quali abbattuti dai caccia. Nella giornata la Enterprise colpì anche Kwajalein, Wotje e Taroa, perse uomini e aerei e fu sfiorata da una bomba. I danni inflitti furono modesti, ma era la prima offensiva.",
+     "debriefing_it": "Nella foschia ci vollero minuti preziosi per distinguere Roi dalle altre isole. Il comandante della squadriglia passò per primo sul campo e fu abbattuto; in tutto lì andarono perduti quattro SBD. Saltarono un deposito di munizioni, due hangar e la radio. Quel giorno la Enterprise colpì anche Kwajalein, Wotje e Taroa. I danni inflitti furono modesti, ma era la prima offensiva.",
      "riusa": [
-      "appontaggio e catapulta",
-      "attacco a base con bombe",
+      "attacco a terra con bombe",
+      "contraerea a terra",
       "gregari",
       "alba"
      ],
      "nuovo": [
-      "atollo di Kwajalein con isola di Roi",
-      "foschia sull'orizzonte"
+      "mappa di Roi e Namur, con una fila di isolotti che si somigliano",
+      "pista che si riconosce da lontano solo per la sua riga dritta, accesa dal sole basso",
+      "scelta libera del bersaglio",
+      "deposito che esplode e porta via i magazzini",
+      "mitragliere di coda che colpisce solo se si vola dritto",
+      "modello A5M (per ora jfight)"
      ],
      "teatro_kit": "atollo",
      "si_apre_dopo": "op1-m2"
@@ -567,106 +875,149 @@
     {
      "id": "op1-m4",
      "ruolo": "finale",
-     "titolo_it": "I bimotori su Lexington",
+     "titolo_it": "I bimotori sulla Lexington",
      "titolo_en": "LEXINGTON UNDER ATTACK",
      "data": "1942-02-20",
-     "ora": "circa 16:30-17:10 (vedi discordanze)",
-     "luogo": "Mar dei Coralli/Salomone, al largo di Bougainville, a nord-est di Rabaul",
+     "ora": "16:40 circa (il primo contatto radar è alle 15:42 secondo F10b, alle 16:11 secondo F12; la seconda formazione alle 17:00)",
+     "luogo": "Al largo di Bougainville, a nord-est di Rabaul",
      "tipo": "difesa_flotta",
      "tipo2": "intercettazione",
      "aereo": "f4f",
      "reparto": "VF-3 della USS Lexington (gregario immaginario)",
      "carico": "nessuno",
-     "gesto_unico": "Lasciare la prima formazione a metà e correre dal lato opposto, dove arriva la seconda.",
+     "gesto_unico": "Disobbedire: lasciare l'ala del capo, che insegue chi scappa, e tornare da solo sull'altro lato della flotta, dove arriva la seconda formazione.",
      "storicita": "ispirata",
-     "briefing_it": "Il radar ha contatti in avvicinamento: bombardieri bimotori, senza scorta. Volano bene e sono armati anche in coda. Sali sopra di loro con la tua sezione e attacca in passate veloci. Nessuno deve arrivare a sganciare sulla Lexington. Restate in coppia e non fermatevi dietro le loro code.",
-     "obiettivo": "Fermare i bombardieri prima che colpiscano la portaerei.",
+     "briefing_it": "Il radar vede una grossa formazione, da ovest. Bombardieri, senza scorta. Non aspettatevi che scappino: vengono dritti e non deviano mai. Colpiteli dall'alto e di lato. In coda hanno un cannone. Se bucano il ponte della Lexington, stasera non abbiamo dove atterrare. Due, tu resti sulla mia ala. Qualunque cosa succeda.",
+     "obiettivo": "Non lasciare che buchino il ponte della Lexington",
      "stelle": [
-      "Nessuna bomba o aereo a segno sulla Lexington",
-      "Abbattere 4 bombardieri"
+      "Nemmeno un colpo sulla Lexington",
+      "Attacca di lato: mai fermo in coda a un bombardiere"
      ],
      "svolgimento": [
-      "0:00 salita con la sezione verso il contatto",
-      "1:00 prima formazione avvistata",
-      "2:00 passate dall'alto sulla formazione",
-      "4:00 checkpoint: bombe sulle navi, superstiti in fuga",
-      "4:30 seconda formazione da un altro lato, pochi caccia in posizione",
-      "6:00 rientro a tutta velocità e inseguimento degli ultimi"
+      "0:00 a 4.000 metri, con il sole basso davanti: nove bimotori in formazione serrata, senza scorta",
+      "0:28 passate dall'alto e di lato; il Tre si mette in coda a uno e il cannone lo prende",
+      "2:15 i superstiti sganciano lontano e scappano: il capo li insegue e ti vuole con sé",
+      "2:27 punto di ripresa: seconda formazione da nord-est, sul lato vuoto; il controllo chiede chi può tornare",
+      "3:10 da solo sopra la flotta, con i mitraglieri della nave che quasi ti sparano",
+      "3:50 due Wildcat contro otto, uno con le armi inceppate: lui a destra, tu a sinistra",
+      "5:20 punto di ripresa: il capofila, senza un motore, vira e punta la nave",
+      "5:45 fermato o no: il ponte dice chi può atterrare"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "5:20",
      "obiettivi_dinamici": [
       {
-       "se": "un bombardiere danneggiato punta la portaerei",
-       "allora": "diventa il bersaglio prioritario detto per radio"
+       "se": "il radar vede la seconda formazione sul lato opposto",
+       "allora": "il capo vuole la sua ala accanto, il controllo cerca qualcuno che torni: chi resta con il capo trova il ponte bucato"
       },
       {
-       "se": "il giocatore resta in coda a un G4M",
-       "allora": "il mitragliere di coda lo colpisce e la radio consiglia la passata laterale"
+       "se": "il capofila, senza un motore, punta la portaerei",
+       "allora": "va fermato di lato, in fretta, perché in coda sparano ancora; se arriva vale due bombe"
+      },
+      {
+       "se": "il giocatore si ferma in coda a un bombardiere",
+       "allora": "il cannone di coda lo colpisce e il capo grida di attaccare di lato; la terza stella è persa"
       }
      ],
-     "durata_min": 8,
-     "meteo": "pomeriggio, nubi da 850 a 7.500 metri con ampie schiarite, mare poco mosso, luce calda",
+     "durata_min": 6,
+     "meteo": "tardo pomeriggio, sole basso a ovest, nubi da 850 a 7.500 metri con ampie schiarite, mare poco mosso",
      "nemici": [
-      "g3m (G4M Betty) in due formazioni"
+      "17 bombardieri G4M in due formazioni, 9 e 8 (modello g3m)"
      ],
      "alleati": [
-      "F4F della VF-3",
-      "portaerei USA 1942",
-      "incrociatori",
-      "cacciatorpediniere"
+      "8 F4F della VF-3, giocatore compreso, due dei quali tenuti sopra la nave",
+      "portaerei Lexington (per ora il modello Yorktown)",
+      "incrociatori Minneapolis e Indianapolis",
+      "cacciatorpediniere Clark e Bagley"
      ],
      "documentato": [
       {
-       "fatto": "La Task Force della Lexington puntava su Rabaul; scoperta, viene attaccata da bombardieri bimotori in due ondate.",
+       "fatto": "La squadra della Lexington puntava su Rabaul; scoperta da idrovolanti a largo raggio, viene attaccata da bombardieri bimotori in due formazioni, senza caccia di scorta.",
        "fonti": [
         "F10b",
-        "F9"
-       ]
-      },
-      {
-       "fatto": "Il 4° gruppo aereo giapponese lancia 17 bombardieri G4M da Rabaul, divisi in due formazioni di 9 e 8.",
-       "fonti": [
-        "F11",
+        "F9",
         "F12"
        ]
       },
       {
-       "fatto": "Edward O'Hare affronta da solo la seconda formazione; al tempo gli furono riconosciute cinque vittorie e la Medal of Honor.",
+       "fatto": "Il 4° gruppo aereo giapponese lancia 17 G4M. Il maltempo li divide: nove trovano la nave per primi, da ovest; otto arrivano una ventina di minuti dopo, dal lato opposto.",
+       "fonti": [
+        "F11",
+        "F12",
+        "F37"
+       ]
+      },
+      {
+       "fatto": "Il radar della Lexington dà direzione e distanza, non la quota: a guidare i caccia per radio è un ufficiale seduto davanti allo schermo.",
+       "fonti": [
+        "F12",
+        "F37"
+       ]
+      },
+      {
+       "fatto": "I Wildcat abbattono cinque aerei della prima formazione prima dello sgancio; gli altri quattro lasciano cadere le bombe a 3.000 iarde dalla nave.",
+       "fonti": [
+        "F10b"
+       ]
+      },
+      {
+       "fatto": "Quasi tutti i caccia inseguono i superstiti verso ovest. Contro la seconda formazione ne restano due, e a uno si inceppano subito le armi: Edward O'Hare attacca da solo, dal lato destro.",
+       "fonti": [
+        "F10b",
+        "F12",
+        "F13"
+       ]
+      },
+      {
+       "fatto": "A O'Hare furono riconosciute cinque vittorie e la Medal of Honor; studi successivi gliene attribuiscono tre. Dei 17 bombardieri ne tornarono due.",
        "fonti": [
         "F13",
-        "F9"
-       ]
-      },
-      {
-       "fatto": "Studi successivi gli attribuiscono tre bombardieri abbattuti; i giapponesi ne persero in tutto 15 su 17.",
-       "fonti": [
         "F11",
         "F12"
        ]
       },
       {
-       "fatto": "Gli americani persero due caccia e un pilota.",
+       "fatto": "Le bombe della seconda formazione cadono a poppa, la più vicina a 100 piedi.",
        "fonti": [
+        "F10b",
+        "F12"
+       ]
+      },
+      {
+       "fatto": "Il bombardiere del comandante, senza un motore, cerca di schiantarsi sulla Lexington e cade in mare a circa 1.500 iarde dalla prua.",
+       "fonti": [
+        "F10b",
         "F11",
+        "F12"
+       ]
+      },
+      {
+       "fatto": "I due Wildcat perduti attaccavano dritti da dietro: li prese il cannone da 20 mm in coda. Un pilota si salvò con il paracadute, uno morì.",
+       "fonti": [
         "F12"
        ]
       }
      ],
      "inventato": [
-      "Il gregario del giocatore non esiste e combatte contro la prima formazione; non prende il posto di O'Hare.",
-      "Dell'azione di O'Hare il giocatore sente solo la radio anonima e vede il finale da lontano.",
-      "Quote, rotte e numero di caccia in volo sono semplificati."
+      "Il giocatore, il suo capo, il Tre e tutte le parole alla radio. Il giocatore non prende il posto di O'Hare: arriva ad aiutare, dal lato sinistro.",
+      "Che uno dei caccia all'inseguimento sia tornato indietro in tempo: quel giorno non ci riuscì nessuno.",
+      "Che il pilota con le armi inceppate sia rimasto apposta per fare numero.",
+      "Che il Tre sia insieme il pilota salvato e quello che attacca da dietro all'inizio: i due Wildcat caddero più tardi, inseguendo.",
+      "Distanze e tempi accorciati, posto delle navi, vento zero. Nel gioco le bombe possono colpire la nave: quel giorno nessuna ci riuscì."
      ],
-     "debriefing_it": "Nessuna bomba colpì la Lexington. Il 4° gruppo aereo giapponese perse 15 bombardieri su 17. O'Hare affrontò quasi da solo la seconda formazione: allora gli furono riconosciuti cinque abbattimenti, gli studi successivi ne indicano tre. Poi la squadra americana rinunciò al raid su Rabaul.",
+     "debriefing_it": "Nessuna bomba colpì la Lexington, e di 17 bombardieri ne tornarono due. Quasi tutti i caccia inseguivano la prima formazione quando la seconda arrivò dal lato opposto. Edward O'Hare l'affrontò quasi da solo: gliene riconobbero cinque, gli studi successivi dicono tre. I due Wildcat perduti avevano attaccato da dietro: un pilota si salvò, l'altro no.",
      "riusa": [
       "incursioni di bombardieri in formazione",
-      "difesa flotta",
+      "difesa della flotta",
       "gregari",
-      "mitragliere di coda"
+      "contraerea delle navi"
      ],
      "nuovo": [
-      "modello F4F",
-      "radio con annunci radar"
+      "modello F4F (per ora F6F)",
+      "cannone di coda dei G4M che colpisce chi resta dietro",
+      "bombe in quota su una nave che vira",
+      "un bombardiere in fiamme che va a schiantarsi",
+      "danni visibili sul ponte della portaerei",
+      "modello Lexington, con il suo fumaiolo enorme"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op1-m3"
@@ -674,86 +1025,160 @@
     {
      "id": "op1-s1",
      "ruolo": "secondaria",
-     "titolo_it": "Alba verso Oahu",
-     "titolo_en": "DAWN SEARCH FLIGHT",
+     "titolo_it": "Musica da Honolulu",
+     "titolo_en": "MUSIC FROM HONOLULU",
      "data": "1941-12-07",
-     "ora": "06:15-08:45 (lancio e arrivo)",
-     "luogo": "Mare a ovest di Oahu, Barbers Point, Ford Island",
+     "ora": "8:12 circa (il lancio dalla Enterprise è alle 6:15; i primi arrivano davanti a Barbers Point alle 8:20)",
+     "luogo": "Mare a ovest di Oahu, Barbers Point, Ewa, Ford Island",
      "tipo": "ricognizione",
      "tipo2": "combattimento",
      "aereo": "sbd",
      "reparto": "Scouting Squadron 6 della USS Enterprise (pilota immaginario aggregato)",
      "carico": "nessuno",
-     "gesto_unico": "Farsi riconoscere dalla contraerea amica: carrello giù e rotta dritta sotto il suo fuoco.",
+     "gesto_unico": "Farsi riconoscere dalla propria contraerea: ruote fuori, bassi, piano e dritti sotto il suo fuoco. Qui non si vince sparando.",
      "storicita": "ispirata",
-     "briefing_it": "Buongiorno. Esplora il settore davanti alla nave, riconosci ogni scafo che vedi e poi prosegui per Ford Island: a pranzo sarete a terra. Sono giorni tesi, tieni gli occhi aperti e la radio in ordine. Non ci aspettiamo niente, ma guarda bene.",
-     "obiettivo": "Arriva in volo sopra Ford Island: con il campo in vista la missione è compiuta",
+     "briefing_it": "Buongiorno. La nave arriva domani, noi oggi: si pranza a Ford Island. Per strada c'è solo mare. Se vedete una nave, leggetele il nome. Le armi sono cariche, ordine dell'ammiraglio. Ma siamo quasi a casa. Se vi perdete, cercate la musica: Radio Honolulu è proprio sulla rotta. Due, tu vieni con me.",
+     "obiettivo": "Porta il tuo Dauntless fino a Ford Island",
      "stelle": [
-      "Riconoscere correttamente tutte le navi avvistate",
-      "Arrivare a Ford Island con almeno il 50% di salute"
+      "Avvisa le altre coppie prima che arrivino",
+      "Arriva con almeno metà dell'aereo intero"
      ],
      "svolgimento": [
-      "0:00 volo sul mare all'alba",
-      "1:00 riconoscere una petroliera amica",
-      "2:30 voce alla radio che chiede di non sparare, fumo all'orizzonte",
-      "4:00 checkpoint: caccia giapponesi su Ewa",
-      "5:00 avvicinamento a Ford Island sotto il fuoco amico",
-      "6:30 arrivo"
+      "0:00 mare calmo, musica hawaiana alla radio, una nave a sinistra: va' a leggerle il nome",
+      "1:00 una petroliera americana; il cuoco saluta",
+      "1:20 due colonne di fumo sull'isola: canna da zucchero, dice il capo. Poi una voce: «Non sparate! Sono un aereo americano!»",
+      "2:10 una fila di aerei verdi, bassi; uno saluta con le ali. Dal sedile di dietro si vede il cerchio rosso",
+      "2:40 gli Zero prendono il capo; ci si salva solo rasenti all'acqua",
+      "2:50 punto di ripresa: le altre coppie arrivano ignare; salire allo scoperto per avvisarle, o restare bassi",
+      "4:10 Ewa brucia; un trattore continua a lavorare in mezzo alla canna",
+      "5:10 punto di ripresa: sparano i nostri. Fuori il carrello, piano e dritti",
+      "6:05 le navi non smettono: sull'acqua, davanti all'Arizona",
+      "6:55 un uomo in mezzo alla pista fa segno di scendere; la musica si è fermata"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "5:10",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore spara alla petroliera",
-       "allora": "missione da ripetere dal punto di controllo"
+       "se": "compare una nave senza nome a sinistra",
+       "allora": "va letta da vicino, senza sparare: chi apre il fuoco si sente chiedere se vuole cominciare lui la guerra, e chi insiste viene rimandato indietro"
+      },
+      {
+       "se": "gli Zero hanno lasciato la presa e le altre coppie stanno arrivando",
+       "allora": "il mitragliere va portato in quota per farsi sentire, tornando sotto tiro: chi resta basso è più sicuro e sente arrivare i compagni che non sanno niente"
       },
       {
        "se": "la contraerea amica apre il fuoco",
-       "allora": "la radio dice di abbassare il carrello e farsi riconoscere"
+       "allora": "ruote fuori e volo basso: il forte riconosce l'aereo e smette; le navi no"
       }
      ],
      "durata_min": 7,
-     "meteo": "alba serena sul mare, poi colonne di fumo sull'isola",
+     "meteo": "mattina serena e calda, mare calmo, foschia leggera; poi colonne di fumo nero sull'isola",
      "nemici": [
-      "a6m",
-      "contraerea amica come pericolo"
+      "8 bombardieri in picchiata D3A che tornano alle navi e non combattono",
+      "3 A6M2 Zero",
+      "la contraerea amica di terra e delle navi, come pericolo"
      ],
      "alleati": [
-      "SBD della VS-6"
+      "1 SBD, il capocoppia",
+      "petroliera Pat Doheny",
+      "altre coppie della squadriglia, solo per radio"
      ],
      "documentato": [
       {
-       "fatto": "La mattina del 7 dicembre la Enterprise, in mare, lancia la ricognizione verso le 6:15; gli SBD devono poi atterrare a Oahu.",
+       "fatto": "La mattina del 7 dicembre la Enterprise lancia diciotto Dauntless a coppie, verso le 6:15: devono esplorare il mare davanti alla nave e poi atterrare a Ford Island.",
        "fonti": [
+        "F14",
+        "F38",
+        "F39"
+       ]
+      },
+      {
+       "fatto": "La petroliera Pat Doheny, della Richfield, viene incontrata fra le 7:20 e le 7:30, con rotta 70 gradi.",
+       "fonti": [
+        "F14",
+        "F38"
+       ]
+      },
+      {
+       "fatto": "Le stazioni di Honolulu trasmettono musica mentre l'attacco è in corso; gli equipaggi la ascoltano e la usano per trovare la rotta.",
+       "fonti": [
+        "F39",
+        "F40"
+       ]
+      },
+      {
+       "fatto": "L'ordine dell'ammiraglio Halsey è di guerra: prima si spara, poi si discute.",
+       "fonti": [
+        "F39"
+       ]
+      },
+      {
+       "fatto": "Il fumo sull'isola viene preso per canna da zucchero bruciata, gli schizzi in mare per un'esercitazione dell'esercito.",
+       "fonti": [
+        "F39",
+        "F40"
+       ]
+      },
+      {
+       "fatto": "Una trentina di aerei verdi passa in fila a cento piedi dall'acqua, a poca distanza da due Dauntless; uno saluta con le ali. Li credono dell'esercito, nessuno spara.",
+       "fonti": [
+        "F39"
+       ]
+      },
+      {
+       "fatto": "A mezzogiorno gli aerei rimasti ripartono da Ford Island, alcuni con una bomba da 500 libbre, per cercare la flotta giapponese: non trovano nessuno.",
+       "fonti": [
+        "F39"
+       ]
+      },
+      {
+       "fatto": "Alla radio si sente un pilota gridare di non sparare, che il suo è un aereo americano, e poi dire al suo uomo di preparare il battellino.",
+       "fonti": [
+        "F38",
+        "F39"
+       ]
+      },
+      {
+       "fatto": "Una coppia di Dauntless viene abbattuta dagli Zero vicino a Ewa: i due mitraglieri muoiono, i due piloti si salvano con il paracadute, uno con una gamba rotta. L'altro raggiunge Pearl Harbor con un passaggio in automobile.",
+       "fonti": [
+        "F39",
+        "F40"
+       ]
+      },
+      {
+       "fatto": "Il comandante del gruppo atterra a Ford Island verso le 8:35 con ruote e flap fuori, sotto il fuoco di navi e batterie fino a toccare terra; quello della squadriglia arriva alle 8:45.",
+       "fonti": [
+        "F38",
         "F14"
        ]
       },
       {
-       "fatto": "Lungo la rotta il rapporto registra un incontro con la petroliera Pat Doheny alle 7:30.",
-       "fonti": [
-        "F14"
-       ]
-      },
-      {
-       "fatto": "Gli SBD arrivano su Oahu in pieno attacco; tre risultano abbattuti e tre dispersi nel rapporto della squadriglia.",
+       "fatto": "Il rapporto della squadriglia conta tre aerei abbattuti, uno dei quali dalla contraerea americana, e tre dispersi. Annota che avvicinarsi a bassissima quota è relativamente sicuro.",
        "fonti": [
         "F14"
        ]
       }
      ],
      "inventato": [
-      "La rotta del giocatore e il riconoscimento delle navi come prova di gioco.",
-      "L'ordine di tornare a segnalare l'attacco e il combattimento finale."
+      "Il giocatore, il suo mitragliere, il capo e tutte le parole, comprese quelle ispirate a frasi sentite davvero quel giorno. Le voci sono anonime.",
+      "La petroliera molto più vicina a Oahu di quanto fosse a quell'ora, e il cuoco che saluta.",
+      "Che per farsi sentire si debba salire a quattrocento metri, e che l'avviso arrivi in tempo alle altre coppie. Un avviso via radio ci fu davvero, ma non fermò tutti.",
+      "Che la contraerea smetta quando vede le ruote: quel giorno sparò lo stesso. Nel gioco smette il forte, non le navi.",
+      "Che la musica finisca proprio all'arrivo, il trattore in mezzo alla canna.",
+      "Numero degli Zero, tempi, posto e portata delle batterie, vento zero."
      ],
-     "debriefing_it": "Gli aerei della Enterprise arrivarono su Oahu durante l'attacco, senza preavviso. La VS-6 ebbe tre velivoli abbattuti e tre dispersi; altri rimasero danneggiati. Uno dei suoi piloti atterrò a Ford Island alle 8:45 tra il fuoco della contraerea. Da quel momento la guerra era cominciata.",
+     "debriefing_it": "Diciotto Dauntless della Enterprise arrivarono su Oahu nel mezzo dell'attacco, senza sapere niente. La squadriglia ne contò tre abbattuti, uno dalla contraerea americana, e tre dispersi. Il comandante del gruppo atterrò a Ford Island con le ruote fuori, sotto il fuoco dei suoi fino a toccare terra. Intanto le radio di Honolulu trasmettevano ancora musica.",
      "riusa": [
       "ricognizione",
-      "alba",
-      "ondate di caccia"
+      "contraerea amica di op1-m1",
+      "mitragliere di op1-m3 e op3-m3",
+      "mappa di Oahu"
      ],
      "nuovo": [
-      "petroliera (MANCA:petroliera, trasporto come controfigura)",
-      "Ford Island",
-      "identificazione navi"
+      "condizione «carrello»",
+      "condizione «osservato»",
+      "petroliera Pat Doheny (per ora l'Aki)",
+      "musica alla radio che si ferma",
+      "Barbers Point, Ewa, Ford Island e il porto in fiamme"
      ],
      "teatro_kit": "oahu",
      "si_apre_dopo": "op1-m1"
@@ -764,90 +1189,153 @@
      "titolo_it": "La scia del periscopio",
      "titolo_en": "THE PERISCOPE WAKE",
      "data": "1942-02-01",
-     "ora": "primo pomeriggio",
-     "luogo": "Acque delle Marshall, ritirata della Enterprise",
+     "ora": "13:35 circa (gli ultimi aerei rientrano alle 13:22, i bimotori arrivano verso le 13:40)",
+     "luogo": "Mare a nord di Wotje, la Enterprise contro vento per lanciare i caccia, all'inizio della ritirata",
      "tipo": "pattugliamento",
      "tipo2": "difesa_flotta",
      "aereo": "f4f",
      "reparto": "Fighting Squadron 6 della USS Enterprise (pilota immaginario aggregato)",
      "carico": "nessuno",
-     "gesto_unico": "Sorvolare la scia di un periscopio per indicarla ai cacciatorpediniere, senza sparare.",
+     "gesto_unico": "Passare rasente sopra la scia di un periscopio per mostrarla alle navi: le navi non vedono il sommergibile, vedono te.",
      "storicita": "ispirata",
-     "briefing_it": "Gli attacchi sono finiti, ora dobbiamo andarcene. Resta sopra la nave e gira largo. Se vedi una scia sottile sull'acqua segnalala subito: ci pensano i cacciatorpediniere. Se arrivano bombardieri, prendili prima che vedano il ponte. Gli uomini sul ponte contano su di te. Non allontanarti.",
-     "obiettivo": "Proteggere la Enterprise fino al termine della pattuglia.",
+     "briefing_it": "Gli attacchi sono finiti. Adesso bisogna tornare a casa. Gli altri aspettano i bombardieri in alto. Noi due restiamo bassi, intorno alla nave. Un sommergibile non si vede. Si vede la scia: una riga sottile sull'acqua. Se la trovi non sparare. Passaci sopra basso: i cacciatorpediniere guardano te.",
+     "obiettivo": "Nessun siluro e nessuna bomba devono fermare la Enterprise",
      "stelle": [
-      "Segnalare la scia entro 60 secondi",
-      "Abbattere 3 bombardieri prima dello sgancio"
+      "Indica la scia entro un minuto",
+      "Tre bombardieri in mare prima che sgancino"
      ],
      "svolgimento": [
-      "0:00 orbita di pattuglia sopra la formazione",
-      "1:30 sospetta scia di periscopio da sorvolare e segnalare",
-      "3:00 cinque bombardieri in avvicinamento",
-      "4:30 checkpoint: bombe in mare vicino alla nave",
-      "5:30 ultimo bombardiere danneggiato, da abbattere senza manovre spettacolari",
-      "7:00 fine turno"
+      "0:00 in due, bassi intorno alla nave; il capo è al quinto volo della giornata e ha sonno",
+      "0:16 la vedetta grida periscopio: si va a vedere, sotto i duecento metri. È un'onda",
+      "1:05 il McCall ne vede un'altra, un miglio avanti, e questa va dritta contro vento",
+      "1:20 due passaggi bassi sopra la scia, poi le cariche di profondità; chi tarda sente partire i siluri",
+      "2:35 punto di ripresa: il radar conta cinque apparecchi nelle nubi. Si sale a mille metri e si aspetta",
+      "2:55 i quattro Wildcat mandati incontro hanno le armi inceppate",
+      "3:20 i cinque bimotori escono dalle nubi; la contraerea amica scoppia dietro di loro, dove sta chi li insegue",
+      "4:20 le bombe: la più vicina cade a trenta metri",
+      "4:45 punto di ripresa: il capofila torna indietro contro il ponte, e davanti al Blue ricompare la scia. Il capo va su uno, il giocatore sull'altra",
+      "5:45 nessuno ha mai visto il sommergibile"
      ],
-     "punto_di_ripresa": "4:30",
+     "punto_di_ripresa": "4:43",
      "obiettivi_dinamici": [
       {
-       "se": "il giocatore si allontana troppo",
-       "allora": "la radio lo richiama sulla nave"
+       "se": "il McCall segnala una scia vera",
+       "allora": "va mostrata con due passaggi bassi entro ottantacinque secondi; chi passa alto non indica niente, chi non viene sente i siluri sfilare davanti alla prua"
       },
       {
-       "se": "un bombardiere supera la scorta",
-       "allora": "le navi aprono la contraerea e la radio chiede di stare alti"
+       "se": "il capofila torna indietro e la scia ricompare insieme",
+       "allora": "bisogna scegliere la scia: il bombardiere farà solo un danno leggero, i siluri fermano la nave. Chi insegue l'aereo può ancora farcela, se è veloce"
+      },
+      {
+       "se": "la Enterprise viene colpita dalle bombe",
+       "allora": "si va avanti lo stesso: solo tre colpi la fermano"
       }
      ],
-     "durata_min": 8,
-     "meteo": "primo pomeriggio, nubi basse sparse, mare lungo",
+     "durata_min": 6,
+     "meteo": "primo pomeriggio, sole alto, nubi basse a cumuli, vento da est, mare lungo con le creste bianche",
      "nemici": [
-      "5 bimotori (g3m come controfigura)"
+      "1 sommergibile, di cui si vede solo la scia del periscopio, due volte",
+      "5 bimotori G3M2 (quattro più il capofila)"
      ],
      "alleati": [
-      "portaerei USA 1942",
-      "incrociatori",
-      "cacciatorpediniere (Fletcher)",
-      "F4F"
+      "portaerei Enterprise",
+      "incrociatori Northampton e Salt Lake City",
+      "cacciatorpediniere McCall e Blue",
+      "1 F4F, il capo della coppia"
      ],
      "documentato": [
       {
-       "fatto": "La Enterprise tiene pattuglie di caccia per tutto il giorno a copertura del ritiro.",
+       "fatto": "La mattina la Enterprise attacca Kwajalein, Roi, Wotje e Maloelap. Gli ultimi aerei rientrano alle 13:22; alcuni piloti da caccia fanno cinque voli prima di sera.",
        "fonti": [
-        "F10"
+        "F33",
+        "F42"
        ]
       },
       {
-       "fatto": "Nel primo pomeriggio la pattuglia intercetta cinque bombardieri bimotori.",
+       "fatto": "L'ammiraglio Halsey scrive che quel giorno, davanti a Wotje, avevano già schivato un periscopio, e che le vedette ne vedevano uno in ogni cresta d'onda.",
        "fonti": [
-        "F10"
+        "F44"
        ]
       },
       {
-       "fatto": "Un bombardiere lascia la formazione e tenta di mitragliare o urtare gli aerei sul ponte; cade in mare dopo aver toccato un velivolo con l'ala.",
+       "fatto": "Il giorno dopo, alle 17:15, un cacciatorpediniere segnala un sommergibile, le vedette dicono di vedere il periscopio e la nave spara con armi di ogni calibro.",
        "fonti": [
-        "F10"
+        "F45"
        ]
       },
       {
-       "fatto": "La Enterprise ha danni leggeri da un colpo mancato di poco.",
+       "fatto": "Il manuale delle vedette e una rivista della Marina del 1941 spiegano quanto è facile scambiare un'onda per la scia di un periscopio, e viceversa.",
        "fonti": [
-        "F10"
+        "F46",
+        "F47"
+       ]
+      },
+      {
+       "fatto": "Un aereo indica un sommergibile alle navi picchiandoci sopra più volte, e lasciando un fumogeno.",
+       "fonti": [
+        "F48"
+       ]
+      },
+      {
+       "fatto": "Verso le 13:40 il radar trova cinque bimotori partiti da Taroa. Quattro Wildcat li incontrano a quindici miglia, ma le armi si inceppano e le nubi li nascondono.",
+       "fonti": [
+        "F41",
+        "F42",
+        "F43"
+       ]
+      },
+      {
+       "fatto": "Escono dalle nubi a 6.000 piedi, da dritta di prua, e sganciano fra i 3.000 e i 4.000. La contraerea della nave scoppia dietro di loro, vicino ai Wildcat.",
+       "fonti": [
+        "F33",
+        "F41",
+        "F42"
+       ]
+      },
+      {
+       "fatto": "La bomba più vicina cade a trenta iarde sul lato sinistro: un incendio a una mitragliera, un morto e due feriti.",
+       "fonti": [
+        "F33",
+        "F43"
+       ]
+      },
+      {
+       "fatto": "Il capofila torna indietro e punta il ponte. La nave vira, la sua ala taglia la coda di un Dauntless parcheggiato e l'aereo finisce in mare. Dal Dauntless gli sparava Bruno Gaido, un meccanico dell'equipaggio, promosso sul posto dall'ammiraglio.",
+       "fonti": [
+        "F33",
+        "F42",
+        "F43"
+       ]
+      },
+      {
+       "fatto": "Alle 16 altri due bombardieri attaccano la nave da più in alto, senza colpirla. La missione finisce prima.",
+       "fonti": [
+        "F33",
+        "F41"
        ]
       }
      ],
      "inventato": [
-      "La fase di pattuglia con una scia di periscopio da segnalare (solo avvistamento, nessuna bomba).",
-      "Il reparto VF-6 per il giocatore: la pagina aperta non nomina la squadriglia della pattuglia."
+      "La caccia al sommergibile: ora, posto, i due avvistamenti, le cariche di profondità, i siluri. Di vero c'è solo che un periscopio fu schivato.",
+      "Il giocatore, il capo e tutte le parole. Le voci sono anonime.",
+      "Che il periscopio torni proprio mentre il capofila punta il ponte.",
+      "Che bastino due passaggi bassi: un aereo di pattuglia avrebbe lasciato un fumogeno.",
+      "La rotta verso est per tutta la missione: è quella contro vento, ma quel giorno la nave poi corse verso nord.",
+      "Il posto delle navi intorno alla Enterprise; il terzo cacciatorpediniere, il Ralph Talbot, non c'è.",
+      "I bimotori sganciano a 1.200 metri in volo piano: quelli veri scendevano in leggera picchiata.",
+      "Che un pilota possa abbatterne tre: quel giorno la formazione arrivò intera sulla nave."
      ],
-     "debriefing_it": "La pattuglia intercettò cinque bimotori. La Enterprise ebbe solo danni leggeri; un bombardiere, forse senza più controllo sul pilotaggio, finì contro il ponte di volo e poi in mare. La squadra si ritirò dopo la prima offensiva americana nel Pacifico.",
+     "debriefing_it": "Un periscopio quel giorno ci fu: l'ammiraglio Halsey scrisse di averlo schivato. Nessuno vide altro, e la caccia di questa missione è inventata. I cinque bombardieri sono veri: la bomba più vicina cadde a trenta metri e uccise un uomo. Il capofila tornò indietro e tagliò la coda a un aereo parcheggiato, da cui Bruno Gaido gli sparava.",
      "riusa": [
-      "difesa flotta",
-      "bombardieri in formazione",
-      "ricognitore/avvistamento"
+      "difesa della nave di op1-m4",
+      "bimotori in formazione di op1-m4",
+      "compito «pattuglia» di op1-m3",
+      "punti di ripresa a scelta doppia"
      ],
      "nuovo": [
-      "scia di periscopio",
-      "modello F4F"
+      "scia di periscopio (nave di classe «sommergibile»)",
+      "cariche di profondità dal cacciatorpediniere",
+      "falso allarme"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op1-m3"

@@ -1,12 +1,13 @@
 class_name Pioggia
 extends Node3D
-## Pioggia vicino alla camera (una chiamata, `quante` quadratini in 2D sopra la scena) e tende di pioggia lontane (una chiamata, fino a 8
+## Pioggia vicino alla camera (una chiamata, `quante` quadratini in 2D sopra la scena) e tende di pioggia lontane (una chiamata, fino a 12
 ## teli). Tutto dipende da `Mondo.tempo`; il solo stato è la caduta in più presa volando veloce (zero a camera ferma).
 
 const LATO := 60.0
 const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
 const SCIA := 0.024             # secondi di «otturatore»
-const TENDE := 8
+const TENDE := 12
+const COLONNE := 4                 # le tende stanno su una griglia 4x3 con uno scarto: ce n'è in ogni direzione
 const GIRO := 8000.0            # le tende si ripetono ogni 8 km
 
 var camera: Camera3D
@@ -52,6 +53,14 @@ func _istanza(maglia: Mesh, mat: Material) -> MeshInstance3D:   # per le tende
 	m.visible = false
 	add_child(m)
 	return m
+
+
+## posto di partenza della tenda `i` nel quadrato che si ripete: una cella della griglia, presa a salti perché anche le
+## prime poche siano sparse
+static func posto_tenda(i: int) -> Vector2:
+	var cella: int = (i * 5) % TENDE
+	return Vector2((cella % COLONNE + 0.2 + 0.6 * Fulmini.caso(i, 101)) / COLONNE,
+			(cella / COLONNE + 0.2 + 0.6 * Fulmini.caso(i, 102)) / (TENDE / COLONNE)) * GIRO
 
 
 ## quadratini in 2D: in `vertex` il seme (x, y), in `uv` l'angolo (di lato -1/1, testa 0 o coda 1)
@@ -128,12 +137,12 @@ func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta:
 
 
 func _posa_tende(c: Vector3, tempo: float, forza: float, livello: float, vento: Vector2) -> void:
-	var quanti: int = mini(tende_max, int(round(forza * (3.0 + 5.0 * smoothstep(2.0, 3.0, livello)))))
+	var quanti: int = mini(tende_max, int(round(forza * (5.0 + 7.0 * smoothstep(2.0, 3.0, livello)))))
 	var base: PackedVector4Array = []
 	for i: int in TENDE:
 		# posti sparsi ma ripetibili, portati dal vento
-		var p := Vector2(Fulmini.caso(i, 101), Fulmini.caso(i, 102)) * GIRO + vento * tempo
+		var p: Vector2 = posto_tenda(i) + vento * tempo
 		var x: float = c.x + fposmod(p.x - c.x + GIRO * 0.5, GIRO) - GIRO * 0.5
 		var z: float = c.z + fposmod(p.y - c.z + GIRO * 0.5, GIRO) - GIRO * 0.5
-		base.append(Vector4(x - Mondo.origine.x, z - Mondo.origine.z, 450.0 + 700.0 * Fulmini.caso(i, 103), forza if i < quanti else 0.0))
+		base.append(Vector4(x - Mondo.origine.x, z - Mondo.origine.z, 300.0 + 600.0 * Fulmini.caso(i, 103), forza if i < quanti else 0.0))
 	_mat_tende.set_shader_parameter(&"base", base)

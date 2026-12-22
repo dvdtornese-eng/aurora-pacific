@@ -36,6 +36,19 @@ func prova_volo_fine_e_ritorno() -> void:
 	Sessione.chiudi()
 
 
+## 22/12, visto su Android: «riprova» cambia ora e tempo mentre la scena vecchia, già tolta, li ascolta ancora
+func prova_riprova_una_missione_vera() -> void:
+	var g: Principale = _principale()
+	g.missione = Campagna.missione(&"op3-m1")
+	radice.add_child(g)
+	for i: int in 2:
+		g.vai(&"volo")
+		await g.scena_cambiata
+		uguale(g.scena, &"volo", "volo numero %d" % (i + 1))
+	Mondo.imposta(12.0, 0.0, 0.0)
+	Sessione.chiudi()
+
+
 func prova_comandi_fermi_nei_filmati() -> void:
 	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	radice.add_child(s)
@@ -47,6 +60,48 @@ func prova_comandi_fermi_nei_filmati() -> void:
 	Sessione.un_passo()
 	verifica(Sessione.comandi.rollio != 0.0, "saltando, i comandi tornano subito")
 	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## durante l'apertura si guarda: niente strumenti, un tocco salta e gli strumenti tornano
+func prova_strumenti_nascosti_nei_filmati() -> void:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, ComandiFinti.new())
+	var ui: InterfacciaVolo = s.find_children("*", "InterfacciaVolo", true, false)[0] as InterfacciaVolo
+	s.regia.proietta(Filmato.da_dizionario({ "id": "x", "comandi_fermi": true, "inquadrature": [{ "dura": 5.0, "camera": "legata", "chi": "giocatore", "da": [14, 2, -6] }] }))
+	ui.fotogramma(0.1)
+	verifica(not ui.hud.visible, "durante il filmato gli strumenti non ci sono")
+	var tocco: InputEventScreenTouch = InputEventScreenTouch.new()
+	tocco.pressed = true
+	tocco.position = Vector2(50, 50)
+	ui._unhandled_input(tocco)
+	verifica(ui.in_filmato(), "il tocco che ha fatto partire la missione non salta l'apertura")
+	ui.fotogramma(1.0)
+	ui._unhandled_input(tocco)
+	verifica(not ui.in_filmato(), "dopo, un tocco la salta")
+	ui.fotogramma(0.5)
+	verifica(ui.hud.visible and is_equal_approx(ui.hud.modulate.a, 1.0), "e gli strumenti tornano")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## nuvole, onde e fumi seguono l'orologio della partita; finita, il mondo torna ad andare da solo
+func prova_il_mondo_va_con_la_partita() -> void:
+	var prima: bool = Mondo.scorre
+	Mondo.scorre = true
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	Sessione.inizia(PartitaFinta.new(), {}, 7, ComandiFinti.new())
+	uguale(Mondo.tempo, 0.0, "all'inizio il mondo riparte da zero")
+	for i: int in 120:
+		Sessione.un_passo()
+	s._process(1.0)                        # un fotogramma lunghissimo: conta la partita, non l'orologio del telefono
+	verifica(Mondo.tempo > 118.0 * Partita.DT and Mondo.tempo <= 120.0 * Partita.DT, "dopo 120 passi sono 2 secondi (%.3f)" % Mondo.tempo)
+	verifica(not Mondo.scorre, "il mondo non va anche da solo")
+	Sessione.chiudi()
+	verifica(Mondo.scorre, "senza partita riprende da solo")
+	Mondo.scorre = prima
 	Mondo.metti_origine(Vector3.ZERO)
 
 
@@ -74,3 +129,43 @@ func prova_chiudere_mentre_si_apre() -> void:
 	verifica(not g.is_inside_tree() and g.scena != &"", "si è chiuso durante l'apertura")
 	g.free()
 	Sessione.chiudi()
+
+
+## «riprendi»: si ricomincia dal punto scelto dalla missione, con la registrazione tagliata lì
+func prova_riprendi_dal_punto_di_ripresa() -> void:
+	var g: Principale = _principale()
+	g.nuova_partita = func() -> Partita: return Battaglia.new()
+	g.missione = VoloLibero.dati({})
+	(g.missione["inneschi"] as Array).append({"id": "qui", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "ripresa"}]})
+	radice.add_child(g)
+	if g.scena != &"volo":
+		g.vai(&"volo")
+		await g.scena_cambiata
+	Sessione.set_physics_process(false)
+	for i: int in 200:
+		Sessione.un_passo()
+	verifica(Sessione.ripresa != null, "il ritratto c'è")
+	var quando: int = Sessione.ripresa.passo_n
+	verifica(quando > 0 and quando < 80, "fatto dopo un secondo: passo %d" % quando)
+	for i: int in 2:                             # quante volte si vuole
+		var prima: Partita = Sessione.partita
+		g._chiede(&"riprendi")
+		await g.scena_cambiata
+		verifica(Sessione.partita != prima and Sessione.partita.passo_n >= quando and Sessione.partita.passo_n < quando + 10, "si riparte da lì: passo %d" % Sessione.partita.passo_n)
+		uguale(Sessione.registrazione.passi(), Sessione.partita.passo_n, "la registrazione segue")
+		for j: int in 60:
+			Sessione.un_passo()
+	Sessione.set_physics_process(true)
+	Sessione.chiudi()
+
+
+## una scena tolta non ascolta più: la partita nuova parte nello stesso fotogramma in cui la vecchia aspetta di essere cancellata
+func prova_la_scena_tolta_tace() -> void:
+	var s: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(s)
+	radice.remove_child(s)
+	for segnale: Signal in [Sessione.evento, Sessione.passo_fatto, Sessione.partita_iniziata, Sessione.partita_chiusa, Mondo.origine_spostata]:
+		for c: Dictionary in segnale.get_connections():
+			verifica((c["callable"] as Callable).get_object() != s, "%s chiama ancora la scena tolta" % segnale.get_name())
+	verifica(true, "")
+	s.free()

@@ -1,0 +1,215 @@
+extends Prova
+## Cielo e luce senza scheda grafica: il sole vero, le ombre nel renderer Mobile, la foschia che non deve lavare i colori,
+## i gemelli fra shader e processore, il cambio di tempo senza scatti, le tende di pioggia.
+## Le stesse cose si guardano con strumenti/mondo/scatta.sh (inquadrature midway-mattino, mattino-nave, temporale…).
+
+## data, ora dell'orologio, fuso, lat, lon -> altezza e azimut. Riferimento calcolato con formule DIVERSE da quelle di
+## SoleVero (ascensione retta e tempo siderale dell'«Astronomical Almanac»). I fusi di Leyte sono [DA VERIFICARE].
+const SOLI: Array[Array] = [
+	["Midway 4 giugno 1942, 6:10", 1942, 6, 4, 6.0 + 10.0 / 60.0, -12.0, 28.21, -177.37, 15.063, 72.307],
+	["Midway 4 giugno 1942, 6:30", 1942, 6, 4, 6.5, -12.0, 28.21, -177.37, 19.283, 74.278],
+	["Guadalcanal 7 agosto 1942, 9:00", 1942, 8, 7, 9.0, 11.0, -9.43, 159.95, 32.765, 63.05],
+	["Leyte 25 ottobre 1944, 7:00", 1944, 10, 25, 7.0, 9.0, 11.0, 125.5, 6.785, 103.631],
+	["Pearl Harbor 7 dicembre 1941, 7:55", 1941, 12, 7, 7.0 + 55.0 / 60.0, -10.5, 21.36, -157.95, 17.154, 123.586],
+	["solstizio di giugno a Midway, 12:00", 1942, 6, 22, 12.0, -12.0, 28.21, -177.37, 84.847, 202.854],
+	["solstizio di dicembre all'equatore, 12:00", 1944, 12, 21, 12.0, 9.0, 0.0, 135.0, 66.551, 181.15],
+	["equinozio all'equatore, 6:12", 1943, 3, 21, 6.2, 9.0, 0.0, 135.0, 1.087, 90.243],
+]
+const INCLUSO := "res://comune/aria.gdshaderinc"
+
+
+func _cielo(profilo: String) -> Cielo:
+	var cielo := (load("res://cielo/cielo.tscn") as PackedScene).instantiate() as Cielo
+	radice.add_child(cielo)
+	cielo.imposta_profilo(load("res://profili/%s.tres" % profilo) as ProfiloGrafico)
+	return cielo
+
+
+func _ripristina() -> void:
+	Mondo.tempo = 0.0
+	Mondo.imposta(11.0, 0.0)
+
+
+func prova_il_sole_vero_per_data_e_luogo() -> void:
+	for c: Array in SOLI:
+		var s: Vector2 = SoleVero.posizione(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		vicino(s.x, c[8], 0.1, "%s: altezza del sole" % c[0])
+		# vicino allo zenit l'azimut cambia in fretta: lì conta meno
+		vicino(s.y, c[9], 0.6 if s.x > 80.0 else 0.1, "%s: azimut del sole" % c[0])
+	var mezzodi: Vector2 = SoleVero.posizione(1942, 6, 22, 11.8, -12.0, 28.21, -177.37)
+	vicino(mezzodi.x, 90.0 - (28.21 - 23.44), 0.1, "al solstizio il sole di mezzogiorno sta a 90 - (latitudine - 23,44)")
+	var d: Vector3 = SoleVero.direzione(15.0, 73.0)
+	verifica(absf(d.length() - 1.0) < 1e-5 and d.x > 0.9 and d.z < 0.0 and absf(d.y - sin(deg_to_rad(15.0))) < 1e-5,
+			"un sole a est-nord-est sta verso +x, un poco verso -z, alto quanto deve")
+
+
+func prova_l_ora_della_tavola_da_l_altezza_vera() -> void:
+	for c: Array in SOLI:
+		var ora: float = SoleVero.ora_di_tavola(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		var alto: float = SoleVero.altezza_di_tavola(ora) if ora >= 6.0 and ora <= 18.0 else 8.5 - (6.0 - ora if ora < 12.0 else ora - 18.0) * 11.3
+		vicino(alto, minf(c[8], 85.4), 0.25, "%s: con l'ora %.2f il sole di Mondo sta alto come quello vero" % [c[0], ora])
+	nota("Midway, 6:16 dell'orologio = %.2f della tavola" % SoleVero.ora_di_tavola(1942, 6, 4, 6.27, -12.0, 28.21, -177.37))
+
+
+func prova_il_sole_di_mondo_sta_dove_stava_davvero() -> void:
+	for c: Array in SOLI:
+		var ora: float = SoleVero.ora_di_tavola(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		var vero: Vector2 = SoleVero.posizione(c[1], c[2], c[3], c[4], c[5], c[6], c[7])
+		Mondo.imposta(ora, 0.0, 0.0, vero.y)
+		if Mondo.buio() > 0.0:
+			continue
+		var scarto: float = rad_to_deg(Cielo.sole_vero().angle_to(SoleVero.direzione(minf(vero.x, 85.4), vero.y)))
+		verifica(scarto < 0.6, "%s: il sole disegnato sta a %.2f gradi da quello vero" % [c[0], scarto])
+		verifica(Cielo.sole_vero().distance_to(Mondo.direzione_sole()) < 0.02 or ora < 6.0 or ora > 18.0, "%s: luce e cielo d'accordo" % c[0])
+	# sotto l'orizzonte il chiarore resta dalla parte del sole, senza salti quando sorge
+	Mondo.imposta(5.99, 0.0, 0.0, 118.0)
+	var prima: Vector3 = Cielo.sole_vero()
+	Mondo.imposta(6.01, 0.0, 0.0, 118.0)
+	verifica(prima.distance_to(Cielo.sole_vero()) < 0.02, "il sole sorge senza saltare di lato")
+	Mondo.imposta(11.0, 0.0)
+	verifica(is_nan(Mondo.azimut), "senza data e luogo torna la tavola")
+	_ripristina()
+
+
+func prova_le_ombre_non_oscurano_il_mobile() -> void:
+	# con SOFT_LOW o più il renderer Mobile metteva tutto in ombra (modelli quasi neri)
+	verifica(Cielo.filtro_ombre(false) <= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "nel Mobile il filtro delle ombre fa una lettura sola")
+	verifica(Cielo.soglia_bagliore(false) < 2.0, "nel Mobile la soglia del bagliore sta sotto il massimo dell'immagine (2,0)")
+
+
+func prova_shader_e_processore_usano_gli_stessi_numeri() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	verifica(testo.contains("const float ARIA_DENSITA = %s;" % "4.5e-5") and is_equal_approx(Cielo.ARIA_DENSITA, 4.5e-5),
+			"densità dell'aria uguale in aria.gdshaderinc e cielo.gd")
+	verifica(testo.contains("const float ARIA_LIMPIDA = %.1f;" % Cielo.ARIA_LIMPIDA), "aria limpida vicina uguale nei due")
+	for c: Vector3 in [Cielo.GRIGIO_ALTO, Cielo.GRIGIO_ALTO_TEMPESTA, Cielo.GRIGIO_BASSO, Cielo.GRIGIO_BASSO_TEMPESTA,
+			Cielo.LUNA_TINTA]:
+		var scritto: String = "vec3(%.3f, %.3f, %.3f)" % [c.x, c.y, c.z]
+		verifica(testo.contains(scritto), "il colore %s c'è anche nello shader" % scritto)
+	verifica(testo.contains("vec3(%.4f, %.4f, %.4f)" % [Cielo.NOTTE_FONDO.x, Cielo.NOTTE_FONDO.y, Cielo.NOTTE_FONDO.z]),
+			"il fondo di notte uguale nei due")
+
+
+## quanta parte del colore di un oggetto resta a `metri`, guardando da 300 m
+func _resta(metri: float, livello: float) -> float:
+	return exp(-metri * Cielo.densita_foschia(300.0, 1.0 + 0.45 * livello, smoothstep(1.0, 3.0, livello)))
+
+
+func prova_la_foschia_non_lava_i_colori() -> void:
+	verifica(_resta(1000.0, 0.0) > 0.96, "sereno, a 1 km i colori sono quasi intatti (%.2f)" % _resta(1000.0, 0.0))
+	verifica(_resta(3000.0, 0.0) > 0.90, "sereno, a 3 km resta almeno il 90%% (%.2f)" % _resta(3000.0, 0.0))
+	verifica(_resta(6000.0, 0.0) > 0.80, "sereno, a 6 km resta almeno l'80%% (%.2f)" % _resta(6000.0, 0.0))
+	verifica(_resta(12000.0, 0.0) > 0.65, "sereno, a 12 km resta almeno il 65%% (%.2f)" % _resta(12000.0, 0.0))
+	verifica(_resta(12000.0, 0.0) < 0.85, "ma la distanza si legge ancora (%.2f)" % _resta(12000.0, 0.0))
+	verifica(_resta(6000.0, 3.0) < _resta(6000.0, 0.0) - 0.2, "col temporale l'aria è molto più spessa")
+	nota("sereno: resta %.0f%% a 1 km, %.0f%% a 3, %.0f%% a 6, %.0f%% a 12" % [_resta(1000.0, 0.0) * 100.0,
+			_resta(3000.0, 0.0) * 100.0, _resta(6000.0, 0.0) * 100.0, _resta(12000.0, 0.0) * 100.0])
+
+
+func prova_il_mattino_dorato_davanti_e_azzurro_dietro() -> void:
+	var cielo: Cielo = _cielo("mobile")
+	Mondo.imposta(6.75, 0.0)          # con la tabella di Mondo è il sole di Midway alle 6:10-6:20
+	var sole: Vector3 = Mondo.direzione_sole()
+	var verso := Vector2(sole.x, sole.z).normalized()
+	var davanti: Vector3 = cielo.colore_aria(verso)
+	var dietro: Vector3 = cielo.colore_aria(-verso)
+	verifica(davanti.x > davanti.z, "verso il sole la foschia è dorata %s" % davanti)
+	verifica(dietro.z > dietro.x * 1.6, "alle spalle è azzurra %s" % dietro)
+	verifica(davanti.x < 1.1 and davanti.y < 0.9, "e non abbaglia: resta sotto il bianco %s" % davanti)
+	Mondo.imposta(11.0, 0.0)
+	var mezzodi: Vector3 = cielo.colore_aria(Vector2(0.0, 1.0))
+	verifica(mezzodi.z > mezzodi.x * 1.8 and mezzodi.x < 0.5, "a mezzogiorno l'aria è azzurra, non lattiginosa %s" % mezzodi)
+	_ripristina()
+
+
+func prova_il_tempo_cambia_senza_scatti() -> void:
+	Mondo.imposta(11.0, 0.0)
+	var cielo: Cielo = _cielo("mobile")
+	var rifatte: int = cielo.radianze_rifatte()
+	var pesi: PackedFloat32Array = cielo.toni_in_uso()
+	for i: int in 30:                 # mezzo minuto di missione: il tempo si guasta appena
+		Mondo.imposta(11.0 + i / 3600.0, i * 0.0004)
+	verifica(cielo.radianze_rifatte() == rifatte, "piccoli cambi non rifanno la radianza")
+	verifica(cielo.toni_in_uso() == pesi and not cielo.toni_in_corso(), "né il cubo colore")
+	Mondo.imposta(11.0, 1.55)          # temporale in arrivo: poco per volta
+	verifica(cielo.radianze_rifatte() == rifatte + 1, "un cambio che si vede rifà la radianza, una volta")
+	cielo.imposta_camera(null)
+	Mondo.imposta(11.0, 0.0)
+	Mondo.imposta(11.0, 1.85)
+	verifica(cielo.toni_in_corso(), "un cambio medio del cubo colore si prepara a pezzi")
+	var prima: PackedFloat32Array = cielo.toni_in_uso()
+	await fotogrammi(1)
+	verifica(cielo.toni_in_uso() == prima, "finché non è intero resta quello di prima")
+	await fotogrammi(12)
+	verifica(not cielo.toni_in_corso() and cielo.toni_in_uso() != prima, "dopo pochi fotogrammi il cubo nuovo è in uso")
+	Mondo.imposta(21.0, 0.0)           # salto netto (un'altra missione, un'altra inquadratura): subito
+	verifica(not cielo.toni_in_corso() and cielo.toni_in_uso()[3] > 0.9, "di notte il cubo è subito quello della notte")
+	_ripristina()
+
+
+func prova_il_cubo_a_pezzi_è_uguale_a_quello_intero() -> void:
+	var intero := DatiCielo.new()
+	var pezzi := DatiCielo.new()
+	var p := PackedFloat32Array([0.55, 0.30, 0.0, 0.0, 0.15])
+	intero.mescola_toni(p, 0, DatiCielo.TONI)
+	for z: int in range(0, DatiCielo.TONI, 2):
+		pezzi.mescola_toni(p, z, 2)
+	var a: Array[Image] = intero.fette_toni()
+	var b: Array[Image] = pezzi.fette_toni()
+	var uguali: bool = a.size() == DatiCielo.TONI and b.size() == DatiCielo.TONI
+	for z: int in mini(a.size(), b.size()):
+		uguali = uguali and a[z].get_data() == b[z].get_data()
+	verifica(uguali, "preparato a pezzi o tutto insieme, il cubo colore è lo stesso")
+
+
+func prova_le_tende_di_pioggia_si_vedono_in_ogni_direzione() -> void:
+	var peggio: int = 100
+	for k: int in 40:
+		var camera := Vector2(Fulmini.caso(k, 201), Fulmini.caso(k, 202)) * Pioggia.GIRO
+		for direzione: int in 4:
+			var viste: int = 0
+			for i: int in Pioggia.TENDE:
+				var p: Vector2 = Pioggia.posto_tenda(i) - camera
+				p = Vector2(fposmod(p.x + Pioggia.GIRO * 0.5, Pioggia.GIRO), fposmod(p.y + Pioggia.GIRO * 0.5, Pioggia.GIRO)) \
+						- Vector2.ONE * Pioggia.GIRO * 0.5
+				var angolo: float = absf(angle_difference(p.angle(), direzione * PI * 0.5))
+				if p.length() > 900.0 and p.length() < 5200.0 and angolo < deg_to_rad(46.0):
+					viste += 1
+			peggio = mini(peggio, viste)
+	verifica(peggio >= 1, "da ogni punto, in ogni direzione, col temporale c'è almeno una tenda in vista (%d)" % peggio)
+
+
+func _luma(c: Vector3) -> float:
+	return c.dot(Vector3(0.2126, 0.7152, 0.0722))
+
+
+## il difetto: sopra il mare, dalla parte opposta al sole, una fascia grigio-beige più scura del cielo sopra
+func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
+	var dati := DatiCielo.new()
+	var peggio: float = 0.0
+	for gradi_sole: float in [8.5, 15.0, 22.0, 45.0, 70.0]:
+		var sole: float = sin(deg_to_rad(gradi_sole))
+		for azimut: float in [90.0, 120.0, 150.0, 180.0]:
+			var sopra: float = 0.0
+			for alto: float in [30.0, 20.0, 15.0, 11.0, 8.0, 6.0, 4.0, 3.0, 2.0, 1.0, 0.5, 0.15]:
+				var l: float = _luma(dati.colore_cielo(sole, cos(deg_to_rad(azimut)), sin(deg_to_rad(alto))))
+				peggio = maxf(peggio, sopra - l)
+				sopra = maxf(sopra, l)
+	verifica(peggio < 0.004, "scendendo verso l'orizzonte il cielo non si scurisce (al più %.4f in meno)" % peggio)
+	var sole15: float = sin(deg_to_rad(15.0))
+	var basso: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(1.0)))
+	var alto: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(10.0)))
+	verifica(basso.x > basso.y * 1.1 and basso.x > basso.z * 1.05 and basso.x < basso.z * 1.5,
+			"al mattino, alle spalle del sole, l'orizzonte è rosa-pesca tenue %s" % basso)
+	verifica(alto.z > alto.x * 2.5, "e sopra il cielo resta azzurro %s" % alto)
+	var mezzodi: Vector3 = dati.colore_cielo(sin(deg_to_rad(70.0)), -1.0, sin(deg_to_rad(1.0)))
+	verifica(mezzodi.z > mezzodi.x * 1.5, "a mezzogiorno nessun rosa %s" % mezzodi)
+
+
+func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	verifica(testo.contains("max(dir.y, 0.015 * (1.0 - a))"), "dove l'aria copre tutto si guarda il cielo sull'orizzonte")
+	verifica(testo.contains("return aria_coperta(punto, camera, 0.0);"), "aria_verso è la stessa aria, senza minimo")
+	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	verifica(mare.count("aria_coperta(") == 2 and not mare.contains("aria.a = max("),
+			"il mare forza la copertura dentro l'aria, così cambia anche il colore e non solo quanto copre")

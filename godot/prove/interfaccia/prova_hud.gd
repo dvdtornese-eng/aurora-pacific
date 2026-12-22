@@ -15,9 +15,11 @@ const RADIO: Array[String] = [
 
 ## un aereo di un nucleo che dice anche salute, munizioni e carico
 class Ricco extends Aereo:
-	var salute: float = 0.6
-	var munizioni: float = 0.2
-	var carico_rimasto: int = 2
+	func _init() -> void:
+		super()
+		salute = 0.6
+		munizioni = 0.2
+		carico_rimasto = 2
 
 
 ## tutto acceso: bassi, gregari, carico, salute, munizioni
@@ -208,8 +210,8 @@ func prova_segni_sui_bersagli() -> void:
 func prova_campi_che_il_nucleo_puo_non_avere() -> void:
 	var b: Banco = Banco.new(radice)
 	b.passi()
-	uguale(b.hud.contatori.salute, -1.0, "senza il campo, niente salute")
-	uguale(b.hud.contatori.munizioni, -1.0, "senza il campo, niente munizioni")
+	uguale(b.hud.contatori.salute, 1.0, "un aereo intero ha la barra piena")
+	uguale(b.hud.contatori.munizioni, -1.0, "colpi senza limite: niente barra delle munizioni")
 	verifica(not b.hud.pulsanti[&"sgancio"].visible, "senza carico, niente sgancio")
 	verifica(not b.hud.danni.visible, "intero: niente sagoma dei danni")
 	b.partita.giocatore.menomazioni.spinta = 0.5

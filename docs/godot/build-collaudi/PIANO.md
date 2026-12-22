@@ -7,10 +7,24 @@ Qui c'è come lo si fa senza spendere e che cosa resta da provare a mano. Dettag
 
 | Quando | Che cosa | Dove |
 |---|---|---|
-| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), controprove | `godot-prove.yml`, circa 6 minuti |
+| ogni modifica a `godot/`, su ogni ramo | struttura, compilazione, prove della logica, script, scene, licenze, segreti, foto e misure in 5 schermi (iPhone e iPad dritti e di lato, Mac), controprove | `godot-prove.yml`, circa 4 minuti |
 | ogni modifica a `godot/` su main (sui rami solo se tocca le build) | esportazione da Linux e **avvio vero** su Mac, Windows, simulatori di iPhone e iPad, emulatori Android; una pagina sola con foto e misure | `godot-piattaforme.yml` |
 
 Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubblica.yml`.
+
+## Risultati veri (22/12)
+
+| Dove | Esito |
+|---|---|
+| Un Mac vero con M3 Pro (app definitiva) | 120 fps fissi per 30 minuti, scheda grafica 2,6 ms, nessun errore; con menu e Midway nuovi memoria video 517 e 773 MB (tetto 700: **rosso**) |
+| Prima apertura sullo stesso Mac | 32 s con le cache vuote, poi 1,1 s: serve una schermata di attesa. Lo shader baker di Godot 4.8.0 su Metal rende poco (26 s) e dà errori: spento fino alla correzione (Godot 126543 e 123266) |
+| Windows (GitHub) | si apre, vola, nessun errore |
+| Android telefono e tablet (emulatori) | si aprono e volano; memoria video sopra il tetto (328-355 MB contro 320): causa da trovare |
+| iPhone e iPad, app vera | compilata senza firma, 363 MB; su un telefono vero **non ancora provata** |
+| Simulatori di iPhone e iPad | non ancora verificati: aspettano una macchina Mac di GitHub |
+| iPhone sul banco | memoria video 122 MB nel menu e 177 in volo; alla grandezza vera dello schermo (2622x1206) 171 e 226; tetto 320 |
+
+Il volo misurato è senza battaglia: i numeri vanno rifatti con la tappa «folla» (27 aerei a Midway).
 
 ## Tre regole del banco
 
@@ -23,8 +37,9 @@ Nessuno dei due pubblica qualcosa o usa chiavi. Il gioco online resta di `pubbli
 ```bash
 godot/strumenti/prova.sh                                                  # struttura e logica
 node godot/strumenti/collaudi/collauda.mjs tutto --progetto gioco         # controlli, foto, misure, giudizio
-node godot/strumenti/collaudi/collauda.mjs giudica --approva              # le foto di oggi diventano il riferimento (dopo averle guardate)
-godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac
+node godot/strumenti/collaudi/collauda.mjs giudica --approva menu         # le foto di oggi di quella tappa diventano il riferimento (dopo averle guardate)
+godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac (doppio clic: gioco-su-iphone.command)
+godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --lunga 30     # foto, misure e 30 minuti di volo sull'iPhone vero
 ```
 
@@ -50,5 +65,6 @@ I tetti di `prestazioni/tetti.json` sono **ipotesi** finché non arrivano le mis
 ## iPhone senza account a pagamento
 
 Con l'account Apple gratuito l'app dura 7 giorni, su al massimo 3 dispositivi. Serve una volta sola: accedere in Xcode, accendere la Modalità sviluppatore sull'iPhone, autorizzare l'app.
+Il foglio passo per passo per Davide è un documento del progetto, non sta qui.
 Le installazioni gratuite usano un identificativo a parte (`…casa`): quello definitivo resta libero per l'App Store, se un giorno Davide cambierà idea.
 

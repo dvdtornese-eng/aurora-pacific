@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { VERDE, ROSSO, NV, TETTI, numero, leggiJson, argomenti, impossibile, concludi } from './comune.mjs';
 
 // Per ogni gruppo: [chiave del tetto, come si legge dalla tappa]
-const CONTEGGI = ['chiamate', 'triangoli', 'oggetti', 'nodi', 'nodi_orfani', 'particelle', 'shader_compilati'].map(k => [k, t => t[k]]);
+const CONTEGGI = ['chiamate', 'chiamate_scena', 'chiamate_ombre', 'chiamate_schermo', 'triangoli', 'oggetti', 'nodi', 'nodi_orfani', 'particelle', 'shader_compilati'].map(k => [k, t => t[k]]);
 const MEMORIA = ['memoria_mb', 'memoria_video_mb', 'memoria_texture_mb'].map(k => [k, t => t[k]]);
 const TEMPI = [
 	...['mediano', 'p95', 'p99', 'peggiore'].map(k => [`ms_${k}`, t => t.ms?.[k]]),
@@ -20,7 +20,8 @@ const TEMPI = [
 // Peggioramento ammesso rispetto alla base: [quota, margine fisso, motivo]
 const TOLLERANZE = {
 	triangoli: [0.02, 0, 'conteggio stabile: a parità di scena cambia solo per il contenuto'],
-	chiamate: [0.02, 2, 'conteggio stabile'], oggetti: [0.02, 2, 'conteggio stabile'], nodi: [0.02, 2, 'conteggio stabile'],
+	chiamate: [0.02, 2, 'conteggio stabile'], chiamate_scena: [0.02, 2, 'conteggio stabile'], chiamate_ombre: [0.02, 2, 'conteggio stabile'],
+	chiamate_schermo: [0.02, 2, 'conteggio stabile'], oggetti: [0.02, 2, 'conteggio stabile'], nodi: [0.02, 2, 'conteggio stabile'],
 	nodi_orfani: [0, 0, 'nessun orfano in più'], shader_compilati: [0, 0, 'nessuna compilazione in più'],
 	particelle: [0.15, 20, 'dipendono dal caso e dall\'istante della misura'],
 	memoria_mb: [0.10, 5, 'allocatore e cache oscillano'], processo_mb: [0.10, 30, 'il sistema oscilla'],
@@ -126,7 +127,9 @@ for (const r of rapporti) {
 	for (const t of tappe) {
 		const nt = `${n} · ${t.nome}`;
 		assoluto(`${nt} · conteggi`, CONTEGGI, t, tetti);
-		assoluto(`${nt} · memoria`, t.processo_mb === undefined ? MEMORIA : [...MEMORIA, ['processo_mb', x => x.processo_mb]], t, tetti);
+		assoluto(`${nt} · memoria`, MEMORIA, t, tetti);
+		// disegnando col processore, nel processo finiscono anche le texture e il codice generato da llvmpipe: non dice niente di un telefono
+		if (t.processo_mb !== undefined) assoluto(`${nt} · memoria del processo`, [['processo_mb', x => x.processo_mb]], t, tetti, perche === 'debug' ? null : perche);
 		assoluto(`${nt} · tempi`, TEMPI, t, tetti, perche);
 		// Fotogrammi lunghi: se il peggiore sta sotto la soglia sono zero di sicuro, altrimenti serve il conteggio.
 		const soglia = tetti.soglia_lungo_ms.v;

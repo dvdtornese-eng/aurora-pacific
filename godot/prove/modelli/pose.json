@@ -1,0 +1,13 @@
+[
+ { "nome": "tre-quarti", "da": [-9.5, 2.6, -11], "guarda": [0, 0.1, 1.6], "fov": 42, "comandi": [0.4, 0.2, 0, 0, 0], "assetto": [0, 0, -18], "con_aereo": false },
+ { "nome": "dietro", "da": [0, 2.7, 17], "guarda": [0, 0.6, -20], "fov": 50, "comandi": [0.5, 0.4, 0, 0, 0] },
+ { "nome": "carrello", "da": [10, -1.6, -10.5], "guarda": [0, -0.2, 1.8], "fov": 42, "giri": 0.1, "quota": 500, "comandi": [0, 0, 0.6, 1, 1], "con_aereo": false },
+ { "nome": "sotto", "da": [6, -9, 7], "guarda": [0, 0, 1.6], "fov": 45, "comandi": [-1, 0.6, 1, 0.5, 0] },
+ { "nome": "muso", "da": [-2.6, 1.7, -5.6], "guarda": [0.1, 0.5, 0], "fov": 48 },
+ { "nome": "cabina", "da": [-2.4, 2.1, -0.4], "guarda": [0, 1.0, 1.1], "fov": 42 },
+ { "nome": "fianco", "da": [-16, 0.6, 1.8], "guarda": [0, 0.2, 1.8], "fov": 38 },
+ { "nome": "alba", "da": [-11, 0.8, -8], "guarda": [0, 0.1, 1.6], "fov": 45, "ora": 6.3, "assetto": [6, 0, 25], "con_aereo": false },
+ { "nome": "lontano", "da": [60, 18, 260], "guarda": [0, 0, 0], "fov": 12, "con_aereo": false },
+ { "nome": "lontano-dopo", "da": [90, 28, 400], "guarda": [0, 0, 0], "fov": 8, "con_aereo": false },
+	{ "nome": "cerniera", "da": [3.6, 1.7, 4.2], "guarda": [5.0, 0.3, 0.6], "fov": 26, "comandi": [0.5, 0.4, 0, 0, 0] }
+]

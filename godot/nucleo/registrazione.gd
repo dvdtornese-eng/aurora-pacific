@@ -30,7 +30,7 @@ func aggiungi(c: ComandiVolo) -> void:
 	dati.append(int(roundf(c.beccheggio * 127.0)) + 128)
 	dati.append(int(roundf(c.imbardata * 127.0)) + 128)
 	dati.append(int(roundf(c.manetta * 255.0)))
-	dati.append(int(c.emergenza) | int(c.freno) << 1 | int(c.carrello) << 2 | int(c.fuoco) << 3 | int(c.fuoco_cannone) << 4 | int(c.sgancio) << 5)
+	dati.append(int(c.emergenza) | int(c.freno) << 1 | int(c.carrello) << 2 | int(c.fuoco) << 3 | int(c.fuoco_cannone) << 4 | int(c.sgancio) << 5 | int(c.freni_picchiata) << 6)
 	dati.append(int(roundf(c.flap * 15.0)) | c.ordine << 4)
 
 
@@ -50,5 +50,6 @@ func leggi(passo: int, c: ComandiVolo) -> void:
 	c.fuoco = b & 8 != 0
 	c.fuoco_cannone = b & 16 != 0
 	c.sgancio = b & 32 != 0
+	c.freni_picchiata = b & 64 != 0
 	c.flap = (dati[i + 5] & 15) / 15.0
 	c.ordine = dati[i + 5] >> 4

@@ -17,6 +17,7 @@ var superfici: int = 0
 var ombra: ImageTexture
 var ombra_rett: Vector4                                ## centro x, z e mezzo lato x, z
 
+var _modello: Node3D
 var _posa: Node3D = Node3D.new()
 var _dipinte: Array[Dictionary] = []                   # {mesh, superficie, originale, copie}
 var _faccette: PackedVector3Array = PackedVector3Array()
@@ -30,6 +31,8 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	_posa.name = "Posa"
 	add_child(_posa)
 	var modello: Node3D = scena.instantiate() as Node3D
+	_modello = modello
+	_veste("")
 	_posa.add_child(modello)
 	_carrello_giu(modello)
 	_leggi_maglie(modello)
@@ -39,6 +42,12 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 			livree.append(v as Dictionary)
 		elif v is String:
 			livree.append({"id": v, "nome": str(v).to_upper()})
+
+
+## i modelli della catena (Vicino e Lontano, texture fuori dal .glb) si vestono come in volo; gli altri tengono i loro materiali
+func _veste(livrea: String) -> void:
+	if _modello.has_node("Vicino"):
+		Vestito.metti(_modello, scheda, Impostazioni.profilo_grafico(), livrea)
 
 
 func _carrello_giu(modello: Node) -> void:
@@ -227,6 +236,7 @@ static func _sfuma(v: PackedFloat32Array, n: int, passo: int) -> PackedFloat32Ar
 
 ## La vernice: una tinta (della scheda) moltiplica il colore delle parti dipinte; senza tinta torna quella di fabbrica
 func vesti(id_livrea: StringName) -> void:
+	_veste(String(id_livrea))
 	var tinta: String = ""
 	for l: Dictionary in livree:
 		if StringName(l["id"]) == id_livrea:

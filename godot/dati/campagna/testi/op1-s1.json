@@ -1,0 +1,433 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. Le chiavi «radio» si sentono e basta: in volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op1-s1",
+ "voci": {
+  "capo": {
+   "chi": "Il capocoppia",
+   "tono": "uomo sui trent'anni, di buonumore, pensa già al pranzo; quando capisce, l'allegria sparisce in una parola",
+   "canale": "radio d'aereo, motore sotto la voce"
+  },
+  "mitragliere": {
+   "chi": "Il mitragliere e marconista del giocatore, seduto all'indietro",
+   "tono": "uomo sui trent'anni, calmo, asciutto, non grida mai due volte; è lo stesso di Roi e di Midway, la mattina in cui per lui comincia tutto",
+   "canale": "interfono: vicino, niente fruscio di radio, vento forte; solo «trasmette» va in onda, con il fruscio"
+  },
+  "sperduto": {
+   "chi": "Un pilota della squadriglia che non si vede mai",
+   "tono": "ragazzo, spaventato, poi di colpo pratico quando parla al suo mitragliere",
+   "canale": "radio lontana, disturbi forti"
+  },
+  "coppia": {
+   "chi": "Il capo della coppia Sette, che arriva dietro",
+   "tono": "uomo sui venticinque anni; tranquillo se nessuno lo ha avvisato, senza fiato se ha capito",
+   "canale": "radio lontana"
+  }
+ },
+ "testi": {
+  "op1-s1.titolo": {
+   "en": "MUSIC FROM HONOLULU",
+   "it": "Musica da Honolulu"
+  },
+  "op1-s1.luogo": {
+   "en": "West of Oahu, December 7, 1941. Twelve minutes past eight",
+   "it": "A ovest di Oahu, 7 dicembre 1941. Le otto e dodici"
+  },
+  "op1-s1.briefing": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "Good morning. The ship gets in tomorrow, we get in today: lunch on Ford Island.",
+     "it": "Buongiorno. La nave arriva domani, noi oggi: si pranza a Ford Island."
+    },
+    {
+     "en": "On the way there's nothing to look at but water. If you see a ship, read her name.",
+     "it": "Per strada c'è solo mare. Se vedete una nave, leggetele il nome."
+    },
+    {
+     "en": "Your guns are loaded, admiral's orders. But we're nearly home.",
+     "it": "Le armi sono cariche, ordine dell'ammiraglio. Ma siamo quasi a casa."
+    },
+    {
+     "en": "If you get lost, look for the music: Radio Honolulu is right on our course.",
+     "it": "Se vi perdete, cercate la musica: Radio Honolulu è proprio sulla rotta."
+    },
+    {
+     "en": "Two, you're with me.",
+     "it": "Due, tu vieni con me."
+    }
+   ]
+  },
+  "op1-s1.obiettivo.arriva": {
+   "en": "Bring your Dauntless in to Ford Island",
+   "it": "Porta il tuo Dauntless fino a Ford Island"
+  },
+  "op1-s1.obiettivo.nome": {
+   "en": "A ship on the left: go close and read her name",
+   "it": "Una nave a sinistra: va' vicino e leggile il nome"
+  },
+  "op1-s1.obiettivo.avvisa": {
+   "en": "Climb and fly level, so your gunner can warn the others",
+   "it": "Sali e vola dritto, così il mitragliere avvisa gli altri"
+  },
+  "op1-s1.obiettivo.ruote": {
+   "en": "Lower your wheels, so your own side knows you",
+   "it": "Metti fuori le ruote, così i tuoi ti riconoscono"
+  },
+  "op1-s1.stella.1": {
+   "en": "You reached Ford Island",
+   "it": "Sei arrivato a Ford Island"
+  },
+  "op1-s1.stella.2": {
+   "en": "Warn the other pairs before they arrive",
+   "it": "Avvisa le altre coppie prima che arrivino"
+  },
+  "op1-s1.stella.3": {
+   "en": "Arrive with at least half the airplane in one piece",
+   "it": "Arriva con almeno metà dell'aereo intero"
+  },
+  "op1-s1.radio.dritta_di_prua": {
+   "voce": "mitragliere",
+   "en": "Honolulu's playing music. It's dead ahead: we're right on course.",
+   "it": "Honolulu trasmette musica. È dritta di prua: siamo in rotta."
+  },
+  "op1-s1.radio.nave": {
+   "voce": "capo",
+   "en": "Ship on the left, see her? Go read me her name. I'll hold course.",
+   "it": "Una nave, a sinistra. Va' a leggermi il nome. Io tengo la rotta."
+  },
+  "op1-s1.radio.ammiraglio": {
+   "voce": "mitragliere",
+   "en": "The admiral says shoot first, argue later. Me, I'd read first.",
+   "it": "L'ammiraglio dice: prima si spara, poi si discute. Io prima leggerei."
+  },
+  "op1-s1.radio.sparato": {
+   "voce": "capo",
+   "en": "Hold your fire! She's American! You want to start the war yourself?",
+   "it": "Fermo! È americana! Vuoi cominciarla tu, la guerra?"
+  },
+  "op1-s1.radio.insiste": {
+   "voce": "capo",
+   "en": "Off that trigger! Go back to the ship. Right now!",
+   "it": "Via le mani dal grilletto! Torna alla nave. Subito!"
+  },
+  "op1-s1.radio.a_sinistra": {
+   "voce": "capo",
+   "en": "Two, the ship's on your left. You're going straight on.",
+   "it": "Due, la nave è a sinistra. Tu stai tirando dritto."
+  },
+  "op1-s1.radio.di_lato": {
+   "voce": "mitragliere",
+   "en": "Go down and pass alongside. You can't read a name from up here.",
+   "it": "Scendi e passale di lato. Da quassù il nome non si legge."
+  },
+  "op1-s1.radio.letto": {
+   "voce": "mitragliere",
+   "en": "Pat Doheny, Los Angeles. An oil tanker. The cook's waving at us.",
+   "it": "Pat Doheny, Los Angeles. Una petroliera. Il cuoco ci saluta."
+  },
+  "op1-s1.radio.salutalo": {
+   "voce": "capo",
+   "en": "Then wave back. And come home: lunch is on Ford Island today.",
+   "it": "Allora salutalo. E torna qui: oggi si pranza a Ford Island."
+  },
+  "op1-s1.radio.non_letto": {
+   "voce": "capo",
+   "en": "Never mind, I've got her in the glasses: tanker, one of ours. Barbers Point's ahead.",
+   "it": "Lascia stare, la vedo col binocolo: petroliera, nostra. Avanti, verso Barbers Point."
+  },
+  "op1-s1.radio.fumo": {
+   "voce": "mitragliere",
+   "en": "I can smell smoke. I sit backwards: what's burning up there?",
+   "it": "Sento odore di fumo. Io guardo indietro: che cosa brucia, davanti?"
+  },
+  "op1-s1.radio.canna": {
+   "voce": "capo",
+   "en": "Two columns, over the island. Sugar cane. They burn it off this time of year.",
+   "it": "Due colonne, sull'isola. È canna da zucchero, la bruciano in questa stagione."
+  },
+  "op1-s1.radio.schizzi": {
+   "voce": "capo",
+   "en": "Splashes offshore. Army gunners, practicing on a Sunday. Somebody'll catch hell tomorrow.",
+   "it": "Schizzi in acqua. L'esercito si esercita di domenica. Domani qualcuno le sentirà."
+  },
+  "op1-s1.radio.non_sparate": {
+   "voce": "sperduto",
+   "en": "Don't shoot! Don't shoot! This is an American plane!",
+   "it": "Non sparate! Non sparate! Sono un aereo americano!"
+  },
+  "op1-s1.radio.battellino": {
+   "voce": "sperduto",
+   "en": "Get the raft out. We're going in the water.",
+   "it": "Tira fuori il battellino. Andiamo in acqua."
+  },
+  "op1-s1.radio.chi_era": {
+   "voce": "mitragliere",
+   "en": "That was one of ours. Skipper, who's shooting at him?",
+   "it": "Era uno dei nostri. Capo, chi gli spara?"
+  },
+  "op1-s1.radio.verdi": {
+   "voce": "capo",
+   "en": "Don't know. Green planes ahead, low, in a line. Army. One's rocking his wings.",
+   "it": "Non lo so. Aerei verdi, bassi, in fila. Esercito. Uno ci saluta con le ali."
+  },
+  "op1-s1.radio.cerchi": {
+   "voce": "mitragliere",
+   "en": "Skipper... they're behind us now. There's a red circle on those wings.",
+   "it": "Capo... adesso li vedo io. Sulle ali hanno un cerchio rosso."
+  },
+  "op1-s1.radio.capito": {
+   "voce": "capo",
+   "en": "They're Japanese! Get down, Two! Down on the water!",
+   "it": "Sono giapponesi! Giù, Due! Giù, sull'acqua!"
+  },
+  "op1-s1.radio.paracadute": {
+   "voce": "mitragliere",
+   "en": "They got him! I see a chute. He's out, he's alive!",
+   "it": "L'hanno preso! Vedo un paracadute. È fuori, è vivo!"
+  },
+  "op1-s1.radio.cosi_basso": {
+   "voce": "mitragliere",
+   "en": "Like that. They can't dive on us down here: they'd go in the drink.",
+   "it": "Così. Quaggiù non possono tuffarsi: finirebbero in acqua."
+  },
+  "op1-s1.radio.piu_basso_1": {
+   "voce": "mitragliere",
+   "en": "Lower! Get us down on the water!",
+   "it": "Più basso! Portaci sull'acqua!"
+  },
+  "op1-s1.radio.piu_basso_2": {
+   "voce": "mitragliere",
+   "en": "They're diving again! Lower! I want spray on the glass!",
+   "it": "Si tuffano ancora! Più giù! Voglio gli spruzzi sul vetro!"
+  },
+  "op1-s1.radio.piu_basso_3": {
+   "voce": "mitragliere",
+   "en": "I can't hold three of them off by myself! Get down!",
+   "it": "Non posso tenerne lontani tre da solo! Scendi!"
+  },
+  "op1-s1.radio.mollano": {
+   "voce": "mitragliere",
+   "en": "They're pulling up. They don't care to get wet.",
+   "it": "Tornano su. Non hanno voglia di bagnarsi."
+  },
+  "op1-s1.radio.si_stancano": {
+   "voce": "mitragliere",
+   "en": "They're leaving. I don't know why, and I'm not asking.",
+   "it": "Se ne vanno. Non so perché, e non glielo chiedo."
+  },
+  "op1-s1.radio.trasmittente": {
+   "voce": "mitragliere",
+   "en": "They shot up the transmitter. The other pairs are coming in, and I can't warn them.",
+   "it": "La trasmittente è a pezzi. Dietro arrivano le altre coppie, e non posso avvisarle."
+  },
+  "op1-s1.radio.trattore": {
+   "voce": "mitragliere",
+   "en": "There's a tractor down in the cane. The man's still working.",
+   "it": "C'è un trattore, là in mezzo alla canna. Quello continua a lavorare."
+  },
+  "op1-s1.radio.fumo_nero": {
+   "voce": "mitragliere",
+   "en": "See where the smoke's blackest? Ford Island is under that.",
+   "it": "Vedi dove il fumo è più nero? Ford Island è là sotto."
+  },
+  "op1-s1.radio.tutto_il_giorno_1": {
+   "voce": "mitragliere",
+   "en": "We can't stay up here all day. Head for the smoke.",
+   "it": "Non possiamo girare qui tutto il giorno. Vai verso il fumo."
+  },
+  "op1-s1.radio.tutto_il_giorno_2": {
+   "voce": "mitragliere",
+   "en": "The island's that way. I can see it getting smaller.",
+   "it": "L'isola è di là. La vedo che diventa piccola."
+  },
+  "op1-s1.radio.fretta": {
+   "voce": "mitragliere",
+   "en": "Dots to the east. Lots of them. Get us down before they get here.",
+   "it": "Puntini a est, tanti. Portaci a terra prima che arrivino."
+  },
+  "op1-s1.radio.suona_ancora": {
+   "voce": "mitragliere",
+   "en": "Honolulu's still playing music. Nobody's told them.",
+   "it": "Honolulu suona ancora. Non gliel'ha detto nessuno."
+  },
+  "op1-s1.radio.dietro": {
+   "voce": "mitragliere",
+   "en": "The other pairs are right behind us. They think they're coming to lunch.",
+   "it": "Dietro di noi arrivano le altre coppie. Credono di venire a pranzo."
+  },
+  "op1-s1.radio.sali": {
+   "voce": "mitragliere",
+   "en": "They can't hear us down here. Take me up to thirteen hundred feet and hold steady.",
+   "it": "Da quaggiù non ci sentono. Portami a quattrocento metri e tieni dritto."
+  },
+  "op1-s1.radio.da_quaggiu": {
+   "voce": "mitragliere",
+   "en": "Nobody can hear me from down here. Take me up, just for a minute.",
+   "it": "Da qui non mi sente nessuno. Portami su, un minuto solo."
+  },
+  "op1-s1.radio.trasmette": {
+   "voce": "mitragliere",
+   "en": "All planes: Pearl Harbor is under attack. Japanese aircraft. This is no drill.",
+   "it": "A tutti gli aerei: Pearl Harbor è sotto attacco. Aerei giapponesi. Non è un'esercitazione."
+  },
+  "op1-s1.radio.non_ho_finito": {
+   "voce": "mitragliere",
+   "en": "I'm not done! Take me back up, a few more seconds!",
+   "it": "Non ho finito! Riportami su, ancora qualche secondo!"
+  },
+  "op1-s1.radio.ricevuto": {
+   "voce": "coppia",
+   "en": "Pair Seven here. Heard you. Dear God. We'll hold off the coast.",
+   "it": "Qui coppia Sette. Ricevuto. Dio mio. Aspettiamo al largo."
+  },
+  "op1-s1.radio.adesso_giu": {
+   "voce": "mitragliere",
+   "en": "They heard. Now get down, those three have seen us!",
+   "it": "Hanno sentito. Adesso giù, quei tre ci hanno visti!"
+  },
+  "op1-s1.radio.tardi": {
+   "voce": "coppia",
+   "en": "Pair Seven, over Barbers Point. Say, what's all that smoke?",
+   "it": "Qui coppia Sette, siamo su Barbers Point. Ma che cos'è tutto quel fumo?"
+  },
+  "op1-s1.radio.troppo_tardi": {
+   "voce": "mitragliere",
+   "en": "Too late. They're already here.",
+   "it": "Troppo tardi. Sono già qui."
+  },
+  "op1-s1.radio.ewa_brucia": {
+   "voce": "mitragliere",
+   "en": "Ewa's burning. The planes are still parked in rows.",
+   "it": "Ewa brucia. Gli aerei sono ancora in fila, parcheggiati."
+  },
+  "op1-s1.radio.ci_sparano": {
+   "voce": "mitragliere",
+   "en": "They're shooting at us! Those are our own guns!",
+   "it": "Ci sparano! Quelli sono i nostri!"
+  },
+  "op1-s1.radio.ruote": {
+   "voce": "mitragliere",
+   "en": "Wheels down! Nobody attacks with his wheels hanging out!",
+   "it": "Fuori il carrello! Nessuno attacca con le ruote fuori!"
+  },
+  "op1-s1.radio.dritto": {
+   "voce": "mitragliere",
+   "en": "Good. Now slow and straight. If you run, you're the enemy.",
+   "it": "Bene. Adesso piano, e dritto. Se scappi, sei un nemico."
+  },
+  "op1-s1.radio.riconosciuti": {
+   "voce": "mitragliere",
+   "en": "The fort's stopped firing. They've seen our wheels.",
+   "it": "Il forte non spara più. Hanno visto le ruote."
+  },
+  "op1-s1.radio.le_ruote_1": {
+   "voce": "mitragliere",
+   "en": "The wheels! Show them the wheels!",
+   "it": "Le ruote! Fagli vedere le ruote!"
+  },
+  "op1-s1.radio.le_ruote_2": {
+   "voce": "mitragliere",
+   "en": "Wheels down, or our own boys will kill us!",
+   "it": "Fuori quel carrello, o ci ammazzano i nostri!"
+  },
+  "op1-s1.radio.non_rispondere": {
+   "voce": "mitragliere",
+   "en": "I'm not firing back. They're kids, and they're scared.",
+   "it": "Io non rispondo al fuoco. Sono ragazzi, e hanno paura."
+  },
+  "op1-s1.radio.hickam": {
+   "voce": "mitragliere",
+   "en": "Hickam, on the right. Hangars burning. Bombers burning.",
+   "it": "Hickam, a destra. Bruciano gli hangar. Bruciano i bombardieri."
+  },
+  "op1-s1.radio.corazzate": {
+   "voce": "mitragliere",
+   "en": "The ships won't stop. They shoot at anything with wings. Stay right on the water.",
+   "it": "Le navi non smettono. Sparano a tutto quello che vola. Resta sull'acqua."
+  },
+  "op1-s1.radio.arizona": {
+   "voce": "mitragliere",
+   "en": "That's the Arizona. That was the Arizona.",
+   "it": "Quella è l'Arizona. Era l'Arizona."
+  },
+  "op1-s1.radio.arrivo": {
+   "voce": "mitragliere",
+   "en": "The tower doesn't answer. There's a man on the runway, waving us in.",
+   "it": "La torre non risponde. C'è un uomo sulla pista che ci fa segno di scendere."
+  },
+  "op1-s1.radio.silenzio": {
+   "voce": "mitragliere",
+   "en": "Listen. Honolulu's stopped playing.",
+   "it": "Senti. Honolulu ha smesso di suonare."
+  },
+  "op1-s1.radio.troppo_alto": {
+   "voce": "mitragliere",
+   "en": "Too high! From up here we look like one of them!",
+   "it": "Troppo alto! Da quassù sembriamo uno di loro!"
+  },
+  "op1-s1.radio.seconda_ondata": {
+   "voce": "mitragliere",
+   "en": "More of them, coming from the east. Nobody's getting in there now.",
+   "it": "Ne arrivano altri, da est. Adesso là dentro non entra più nessuno."
+  },
+  "op1-s1.radio.torna": {
+   "voce": "mitragliere",
+   "en": "Where are you going? The island's the other way.",
+   "it": "Dove vai? L'isola è dall'altra parte."
+  },
+  "op1-s1.debriefing.vittoria": {
+   "voce": "mitragliere",
+   "frasi": [
+    {
+     "en": "I counted the holes. Forty-one.",
+     "it": "Ho contato i buchi. Quarantuno."
+    },
+    {
+     "en": "Most of them are ours.",
+     "it": "Quasi tutti sono nostri."
+    },
+    {
+     "en": "The skipper's alive. He hitched a ride here. He asks if we ever got lunch.",
+     "it": "Il capo è vivo. È arrivato in autostop. Chiede se abbiamo pranzato."
+    },
+    {
+     "en": "They're hanging a bomb on her now. We're going out to look for them.",
+     "it": "Adesso ci attaccano una bomba. Ripartiamo, andiamo a cercarli."
+    }
+   ]
+  },
+  "op1-s1.debriefing.sconfitta": {
+   "voce": "capo",
+   "frasi": [
+    {
+     "en": "I waited for you at Ford Island all day.",
+     "it": "Vi ho aspettato a Ford Island tutto il giorno."
+    },
+    {
+     "en": "Every time I heard an engine, I went outside to look.",
+     "it": "A ogni motore uscivo a guardare."
+    },
+    {
+     "en": "Next time: low over the water, and wheels where they can see them.",
+     "it": "La prossima volta: bassi sull'acqua, e le ruote bene in vista."
+    }
+   ]
+  },
+  "op1-s1.fine.vittoria": {
+   "en": "You made it in. The harbor is burning.",
+   "it": "Sei arrivato. Il porto brucia."
+  },
+  "op1-s1.fine.sconfitta": {
+   "en": "Ford Island never saw you arrive.",
+   "it": "Ford Island non ti ha visto arrivare."
+  },
+  "op1-s1.fine.abbattuto": {
+   "en": "Shot down in sight of home.",
+   "it": "Abbattuto in vista di casa."
+  },
+  "op1-s1.storia": {
+   "en": "Eighteen Dauntlesses from the Enterprise reached Oahu in the middle of the attack, knowing nothing. Scouting Six reported three shot down, one of them by American guns, and three missing. The group commander landed on Ford Island with his wheels down, under fire until they touched the ground. Meanwhile the Honolulu stations were still playing music.",
+   "it": "Diciotto Dauntless della Enterprise arrivarono su Oahu nel mezzo dell'attacco, senza sapere niente. La squadriglia ne contò tre abbattuti, uno dalla contraerea americana, e tre dispersi. Il comandante del gruppo atterrò a Ford Island con le ruote fuori, sotto il fuoco dei suoi fino a toccare terra. Intanto le radio di Honolulu trasmettevano ancora musica."
+  }
+ }
+}

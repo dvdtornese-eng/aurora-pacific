@@ -30,8 +30,9 @@ float sfumato(vec3 p) {
 	return rumore(p) * 0.57 + rumore(p * 2.13) * 0.29 + rumore(p * 4.37) * 0.14;
 }
 
-// un punto di luce per cella di una griglia 3D: `scala` fissa quante sono
-vec3 stelle(vec3 d, float scala, float quante, float grandezza) {
+// un punto di luce per cella di una griglia 3D: `scala` fissa quante sono. `punto_schermo` è l'angolo di un pixel: una
+// stella più piccola di un pixel e mezzo l'antialias temporale la cancella, quindi si allarga e si attenua un po'
+vec3 stelle(vec3 d, float scala, float quante, float grandezza, float punto_schermo) {
 	vec3 cella = floor(d * scala);
 	float h = caso3(cella);
 	if (h > quante) {
@@ -40,7 +41,8 @@ vec3 stelle(vec3 d, float scala, float quante, float grandezza) {
 	vec3 dove = cella + 0.25 + 0.5 * vec3(caso3(cella + 17.0), caso3(cella + 31.0), caso3(cella + 47.0));
 	float dist = length(d - normalize(dove)) * scala;
 	float m = caso3(cella + 5.0);
-	float punto = smoothstep(grandezza, 0.0, dist) * (0.10 + 1.9 * m * m * m * m);
+	float raggio = max(grandezza, 1.05 * punto_schermo * scala);
+	float punto = smoothstep(raggio, 0.0, dist) * (0.10 + 1.9 * m * m * m * m) * (grandezza / raggio);
 	punto *= 0.82 + 0.18 * sin(tempo_mondo * (1.5 + 3.0 * m) + h * 900.0);
 	return mix(vec3(1.0, 0.82, 0.62), vec3(0.66, 0.79, 1.0), caso3(cella + 61.0)) * punto;
 }
@@ -58,8 +60,9 @@ void sky() {
 		float n = sfumato(p);
 		c *= mix(1.0, 0.30 + 1.40 * n, velo * smoothstep(0.0, 0.18, d.y) * (0.40 + 0.50 * tempesta));
 	}
-	// sotto l'orizzonte: il riflesso del mare, più scuro (dà la luce dal basso ai modelli)
-	c *= mix(vec3(1.0), vec3(0.22, 0.34, 0.42), smoothstep(-0.02, -0.30, d.y));
+	// sotto l'orizzonte: il riflesso del mare, più scuro (dà la luce dal basso ai modelli). Comincia sotto l'orizzonte
+	// vero visto da alta quota (a 6.500 m sta 2,6 gradi giù), dove il mare deve avere il colore del cielo
+	c *= mix(vec3(1.0), vec3(0.34, 0.46, 0.55), smoothstep(-0.05, -0.30, d.y));
 
 	if (!AT_CUBEMAP_PASS) {
 		vec3 sole = aria_sole_vero();
@@ -81,7 +84,8 @@ void sky() {
 			float polvere = smoothstep(0.42, 0.70, sfumato(d * 13.0 + 40.0)) * exp(-fascia * fascia * 90.0);
 			float alto = smoothstep(0.015, 0.22, d.y);
 			c += vec3(0.020, 0.024, 0.036) * banda * (0.25 + 1.5 * nubi * nubi) * (1.0 - 0.75 * polvere) * notte * alto;
-			c += (stelle(d, 170.0, 0.026, 0.26) * 0.85 + stelle(d, 330.0, 0.014 + 0.10 * banda, 0.40) * 0.18) * notte * alto;
+			float px = length(fwidth(d));
+			c += (stelle(d, 170.0, 0.026, 0.26, px) * 0.85 + stelle(d, 330.0, 0.014 + 0.10 * banda, 0.40, px) * 0.18) * notte * alto;
 
 			// la luna, con la fase, i «mari» scuri e il chiarore intorno
 			float cl = dot(d, ARIA_LUNA);

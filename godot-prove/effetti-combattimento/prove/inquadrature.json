@@ -1,0 +1,4 @@
+[
+  {"nome": "vuoto-mare", "da": [0, 30, 0], "guarda": [0, 24, -100], "oggetti": [{"modello": "f4u", "pos": [-6, 28, -26], "rot": [4, -30, -18]}, {"modello": "zero", "pos": [16, 32, -60], "rot": [0, 60, 25]}, {"modello": "fletcher", "pos": [60, 0, -220], "rot": [0, 60, 0]}]},
+  {"nome": "vuoto-terra", "suolo": "terra", "ora": 16, "da": [0, 12, 0], "guarda": [0, 6, -100]}
+]

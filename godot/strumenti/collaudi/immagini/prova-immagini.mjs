@@ -158,6 +158,8 @@ prova('formato saltato di una piattaforma provata → mancante', () => {
   scrivi(join(g.riferimenti, 'banco', 'linux', 'mac', 'volo.png'), BUONA);
   assert.deepEqual([confronta(g).conteggi.mancante, confronta(g).codice], [1, 1]);
   assert.equal(confronta({ ...g, solo: 'banco/linux/iphone-lato' }).codice, 0);
+  assert.equal(confronta({ ...g, solo: '*/*/ipad-lato,*/*/iphone-lato' }).codice, 0);
+  assert.equal(confronta({ ...g, solo: '*/*/mac,*/*/iphone-lato' }).codice, 1);
 });
 prova('rapporto con finito: false → codice 1', () =>
   assert.equal(confronta(giro({ volo: BUONA }, { volo: BUONA }, {}, { finito: false })).codice, 1));
@@ -176,6 +178,10 @@ prova('--approva copia solo le foto sane e dice quali', () => {
   assert.equal(r.codice, 1);
   const dopo = confronta({ ...g, approva: false });
   assert.deepEqual([dopo.conteggi.uguale, dopo.conteggi.rotta], [2, 1]);
+});
+prova('--approva con --tappe lascia stare le altre', () => {
+  const r = confronta({ ...giro({ volo: BUONA, mare: BUONA }, {}, { approva: true }), tappe: 'mare' });
+  assert.deepEqual(r.approvate, ['banco/linux/iphone-lato/mare.png (aggiunta)']);
 });
 prova('eccezione alle soglie: vale solo con il suo «perché»', () => {
   const g = giro({ volo: cambia(BUONA, (v) => v * 1.15) }, { volo: BUONA });

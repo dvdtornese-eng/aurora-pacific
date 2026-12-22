@@ -17,9 +17,10 @@ DATI = os.path.join(QUI, "..", "dati")
 R_TERRA, R_CIMA = 6360e3, 6460e3
 RAYLEIGH = np.array([5.802e-6, 13.558e-6, 33.1e-6])
 H_RAY, H_MIE = 8000.0, 1200.0
-# aria tropicale sul mare: aerosol umido e salino, circa il doppio dell'aria limpida standard
-MIE_SCATTA = 6.0e-6
-MIE_ASSORBE = 1.6e-6
+# aria pulita del Pacifico: aerosol di sale marino, che diffonde molto e non assorbe quasi niente (con l'assorbimento di
+# prima l'orizzonte usciva grigio-beige, come smog)
+MIE_SCATTA = 4.0e-6
+MIE_ASSORBE = 0.25e-6
 MIE_G = 0.76
 OZONO = np.array([0.650e-6, 1.881e-6, 0.085e-6])
 ALBEDO_SUOLO = np.array([0.04, 0.09, 0.13])     # il mare
@@ -219,6 +220,44 @@ def cuoci_cielo(tr, psi):
     return out, seni
 
 
+# ---------------------------------------------------------------- l'orizzonte dalla parte opposta al sole
+# Colori (lineari, contano solo i rapporti) della fascia bassa opposta al sole: un rosa-pesca tenue, la «cintura di
+# Venere». Sopra resta l'azzurro dell'atmosfera, e fra i due il passaggio va per un azzurro quasi bianco.
+ROSA_PESCA = np.array([1.24, 0.93, 0.95])
+LUMA = np.array([0.2126, 0.7152, 0.0722])
+CINTURA_PIENA, CINTURA_FINE = 0.8, 6.5       # gradi di altezza: piena fino al primo, sparita al secondo
+
+
+def liscio(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def cintura_di_venere(cielo, seni, az, el):
+    """cambia il colore, non la luminosità; solo di giorno con il sole non troppo alto e al crepuscolo civile"""
+    tinta = ROSA_PESCA / (ROSA_PESCA @ LUMA)
+    alte = 1.0 - liscio(CINTURA_PIENA, CINTURA_FINE, el)
+    dietro = liscio(math.radians(68.0), math.radians(138.0), az)
+    for s, seno in enumerate(seni):
+        gradi = math.degrees(math.asin(seno))
+        quanto = float(liscio(-6.0, 0.0, gradi) * (1.0 - liscio(18.0, 34.0, gradi)))
+        peso = (quanto * alte[:, None] * dietro[None, :])[..., None]
+        lum = (cielo[s] @ LUMA)[..., None]
+        cielo[s] = cielo[s] * (1.0 - peso) + tinta * lum * peso
+
+
+def mai_piu_scuro_verso_il_basso(cielo, az):
+    """dalla parte opposta al sole (e di fianco) il cielo non si scurisce avvicinandosi all'orizzonte: l'aria pulita
+    accumula luce, non la sporca"""
+    peso = liscio(math.radians(45.0), math.radians(90.0), az)[None, :]
+    lum = cielo @ LUMA                                   # (sole, altezza, azimut)
+    sopra = lum.copy()
+    for e in range(N_EL - 2, -1, -1):
+        sopra[:, e] = np.maximum(sopra[:, e], sopra[:, e + 1] * 1.003)
+    nuova = lum + (sopra - lum) * peso
+    cielo *= (nuova / np.maximum(lum, 1e-9))[..., None]
+
+
 # ---------------------------------------------------------------- uscita
 def main():
     os.makedirs(DATI, exist_ok=True)
@@ -244,8 +283,16 @@ def main():
     verso = (0.5 + 0.5 * np.cos(az)) ** 1.5
     for s, seno in enumerate(seni):
         basso = min(max((20.0 - math.degrees(math.asin(seno))) / 13.0, 0.0), 1.0)
-        peso = basso * np.exp(-el / 22.0)[:, None] * (0.20 + 0.80 * verso)[None, :]
+        peso = basso * np.exp(-el / 22.0)[:, None] * (0.06 + 0.94 * verso)[None, :]
         cielo[s] *= 1.0 + peso[..., None] * (np.array([1.08, 0.68, 0.38]) - 1.0)
+        # e dall'altra parte l'orizzonte resta azzurro (la sola atmosfera lo darebbe verdino): foschia dorata verso il
+        # sole, azzurra alle spalle. Vale dalle 6 del mattino fino a sole alto una trentina di gradi.
+        freddo = min(max((32.0 - math.degrees(math.asin(seno))) / 14.0, 0.0), 1.0)
+        peso = freddo * np.exp(-el / 25.0)[:, None] * liscio(math.radians(15.0), math.radians(85.0), az)[None, :]
+        cielo[s] *= 1.0 + peso[..., None] * (np.array([0.73, 0.95, 1.18]) - 1.0)
+
+    cintura_di_venere(cielo, seni, az, el)
+    mai_piu_scuro_verso_il_basso(cielo, az)
 
     # spalla morbida sui chiarori più forti (l'alone attorno al sole basso non deve diventare un muro bianco)
     massimo = cielo.max(axis=-1, keepdims=True)

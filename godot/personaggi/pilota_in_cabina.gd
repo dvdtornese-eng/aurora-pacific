@@ -20,6 +20,7 @@ const COLLO_GIRO: float = deg_to_rad(82.0)
 const GIRA_IL_BUSTO: float = deg_to_rad(55.0)
 const CLOCHE: Vector2 = Vector2(0.06, 0.05)   ## m di corsa della mano destra: di lato, avanti e indietro
 const MANETTA: float = 0.10                   ## m di corsa della mano sinistra
+const STACCA: float = 0.38                    ## guardando in alto il busto viene avanti, o la nuca entra nel poggiatesta
 const OCCHIATA: float = 5.2                   ## s fra un'occhiata intorno e l'altra
 
 ## le mani restano ferme sui comandi qualunque cosa faccia l'aereo (il trailer di Davide le vuole così)
@@ -110,7 +111,7 @@ func segui(a: Aereo, delta: float) -> void:
 	# il corpo resta indietro: nella virata va verso l'esterno, coi g si schiaccia in avanti; chi ha perso i sensi si accascia
 	var b_lato: float = _busto_lato.verso(piega * 0.16, 4.5, passo)
 	var accascia: float = 1.0 - sveglio
-	var b_avanti: float = _busto_avanti.verso(clampf((g - 1.0) * 0.022, -0.06, 0.12) + minf(0.14, absf(oltre) * 0.2) + accascia * 0.28, 5.0, passo)
+	var b_avanti: float = _busto_avanti.verso(clampf((g - 1.0) * 0.022, -0.06, 0.12) + minf(0.14, absf(oltre) * 0.2) + maxf(0.0, alza) * STACCA + accascia * 0.28, 5.0, passo)
 	var respiro: float = sin((_tempo + _seme) * 1.9) * 0.012 * sveglio
 	var trema: float = sin(_tempo * 31.0 + _seme) * 0.0016 * (1.0 + maxf(0.0, g - 2.0))
 

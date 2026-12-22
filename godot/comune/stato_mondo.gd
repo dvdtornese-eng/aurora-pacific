@@ -46,6 +46,9 @@ const TAVOLA_SOLE: Array[Vector3] = [
 var ora: float = 11.0
 var livello: float = 0.0
 var foschia: float = 0.0
+## azimut vero del sole (gradi da nord verso est) quando la missione dichiara data e luogo; NAN = quello della tavola. Senza, a
+## dicembre il sole starebbe anche 40 gradi fuori posto. Si dà a `imposta`
+var azimut: float = NAN
 var vento: Vector2 = Vector2(-5.4, 7.2)
 ## secondi di mondo: lo fa avanzare la scena (o lo fissa la prova con le foto)
 var tempo: float = 0.0
@@ -55,11 +58,16 @@ var origine: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
-	# finché i componenti non mettono le loro mappe: fondale a -60 m ovunque, nessuna scia, nessuna ombra di nuvola
-	mappa(&"fondale_mappa", _tinta(Color(0.0, 1.0, 0.0, 0.0)))
+	# finché i componenti non mettono le loro mappe: mare aperto, nessuna scia, nessuna ombra di nuvola
+	mare_aperto()
 	mappa(&"scie_mappa", _tinta(Color(0.0, 0.0, 0.0, 0.0)))
 	mappa(&"nuvole_ombra", _tinta(Color(1.0, 1.0, 1.0, 1.0)))
 	aggiorna()
+
+
+## fondale a -60 m ovunque: all'avvio, e quando si vola lontano da ogni isola
+func mare_aperto() -> void:
+	mappa(&"fondale_mappa", _tinta(Color(0.0, 1.0, 0.0, 0.0)))
 
 
 ## mette una texture in una variabile globale degli shader e la tiene viva (il server ne conserva solo il numero)
@@ -77,7 +85,15 @@ func _tinta(c: Color) -> ImageTexture:
 
 func _process(delta: float) -> void:
 	if scorre:
-		tempo += minf(delta, 0.05)
+		segna(tempo + minf(delta, 0.05))
+	else:
+		segna(tempo)
+
+
+## mette l'orologio del mondo. In volo lo comanda la partita (ScenaVolo): così le nuvole che si vedono sono quelle in cui
+## la simulazione dice che ci si nasconde, e onde e fumi si fermano, rallentano e riprendono con lei
+func segna(secondi: float) -> void:
+	tempo = secondi
 	RenderingServer.global_shader_parameter_set(&"tempo_mondo", tempo)
 
 
@@ -96,19 +112,32 @@ func copertura() -> float:
 	return clampf(0.30 + 0.25 * minf(livello, 1.0) + 0.20 * maxf(livello - 1.0, 0.0), 0.0, 1.0)
 
 
+## da che parte sta il sole vero sul piano (x, z), anche quando è sotto l'orizzonte: versore
+func verso_sole() -> Vector2:
+	if not is_nan(azimut):
+		return Vector2(sin(deg_to_rad(azimut)), -cos(deg_to_rad(azimut)))
+	var d: Vector3 = TAVOLA_SOLE[0 if ora < 12.0 else TAVOLA_SOLE.size() - 1]
+	return Vector2(d.x, d.z).normalized()
+
+
 ## direzione VERSO il sole (di notte verso la luna), vettore unitario
 func direzione_sole() -> Vector3:
 	var f: float = (clampf(ora, 6.0, 18.0) - 6.0) * 2.0
 	var i: int = mini(TAVOLA_SOLE.size() - 2, int(f))
 	var d: Vector3 = TAVOLA_SOLE[i].lerp(TAVOLA_SOLE[i + 1], f - float(i)).normalized()
+	if not is_nan(azimut):
+		var v: Vector2 = verso_sole()
+		var piano: float = Vector2(d.x, d.z).length()
+		d = Vector3(v.x * piano, d.y, v.y * piano)
 	var b: float = buio()
 	if b > 0.0:
 		d = d.lerp(LUNA.normalized(), smoothstep(0.0, 1.0, b)).normalized()
 	return d
 
 
-func imposta(nuova_ora: float, nuovo_livello: float, nuova_foschia: float = 0.0) -> void:
+func imposta(nuova_ora: float, nuovo_livello: float, nuova_foschia: float = 0.0, nuovo_azimut: float = NAN) -> void:
 	ora = nuova_ora
+	azimut = nuovo_azimut
 	livello = nuovo_livello
 	foschia = nuova_foschia
 	aggiorna()
@@ -118,6 +147,7 @@ func imposta(nuova_ora: float, nuovo_livello: float, nuova_foschia: float = 0.0)
 ## perché dipende dall'atmosfera attraversata.
 func aggiorna() -> void:
 	RenderingServer.global_shader_parameter_set(&"sole_dir", direzione_sole())
+	RenderingServer.global_shader_parameter_set(&"sole_verso", verso_sole())
 	RenderingServer.global_shader_parameter_set(&"ora_giorno", ora)
 	RenderingServer.global_shader_parameter_set(&"buio", buio())
 	RenderingServer.global_shader_parameter_set(&"tempesta", tempesta())

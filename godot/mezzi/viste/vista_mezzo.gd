@@ -4,6 +4,7 @@ extends Node3D
 ## 60 o 120, la simulazione sempre a 60). Non scrive mai nella simulazione. Sta sotto il Palcoscenico: qui dentro la posizione è
 ## quella della simulazione, lo spostamento dell'origine lo fa il Palcoscenico.
 
+static var _avvisati: Dictionary[StringName, bool] = {}   ## tipi senza modello già detti
 var mezzo: Mezzo
 var scheda: SchedaMezzo
 var profilo: ProfiloGrafico
@@ -20,10 +21,12 @@ func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
 	scheda = SchedaMezzo.di(m.tipo, categoria())
 	if scheda != null and ResourceLoader.exists(scheda.scena):
 		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
-		Vestito.metti(modello, scheda, p.nome)
+		Vestito.metti(modello, scheda, p, m.livrea)
 		add_child(modello)
 	else:
-		push_warning("manca il modello di «%s»" % m.tipo)
+		if not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
+			_avvisati[m.tipo] = true
+			push_warning("manca il modello di «%s»" % m.tipo)
 	_pos_a = m.pos
 	_pos_b = m.pos
 	_ass_a = m.assetto

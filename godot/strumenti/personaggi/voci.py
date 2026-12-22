@@ -2,16 +2,20 @@
 #   python -I voci.py --kokoro <cartella con kokoro-v1.0.onnx e voices-v1.0.bin> --rhubarb <eseguibile> [chiave ...]
 #   python -I voci.py --csv lingue/voci.csv      scrive i sottotitoli nel formato delle traduzioni, senza toccare le voci
 # Serve: pip install kokoro-onnx soundfile numpy, e ffmpeg. Licenze e indirizzi in LEGGIMI.md.
-import argparse, csv, json, pathlib, subprocess, sys, tempfile
+import argparse, csv, json, pathlib, re, subprocess, sys, tempfile
 
 QUI = pathlib.Path(__file__).resolve().parents[2]
 VOCI, MOVIMENTI = QUI / 'personaggi/voci', QUI / 'strumenti/personaggi/movimenti'
 LINGUE = {'en': 'en-us', 'it': 'it', 'fr': 'fr-fr', 'es': 'es', 'pt': 'pt-br', 'ja': 'ja'}   # il tedesco Kokoro non lo parla
 PAUSA = 0.42      # s di respiro fra una frase e l'altra
+ATTESA = 1.3      # s di silenzio dove il testo ha « ... » fra due frasi
 BORDO = 0.05      # s di silenzio lasciati attorno alla frase
 PASSO = 0.02      # s fra due misure del volume
 AL_SECONDO = 2.7  # parole al secondo in radio: è il passo con cui la prova a secco della campagna conta i tempi
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
+# nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
+DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn'},
+         'it': {'Midway': 'Mìduei', 'Wheeler': 'Uìler', 'Haleiwa': 'Aleìva', 'Wake': 'Uèic'}}
 
 a = argparse.ArgumentParser()
 a.add_argument('--kokoro'); a.add_argument('--rhubarb'); a.add_argument('--csv'); a.add_argument('chiavi', nargs='*')
@@ -56,18 +60,41 @@ def rifila(s, sr):
     return s[max(0, forte[0] - b):forte[-1] + b]
 
 
+def sforzo(quanto):
+    """come cambia una voce quando grida (fino a 1) o parla a mezza voce (fino a -1). Kokoro ha un tono solo: più acuta e tesa, con le
+    medie davanti, chi grida; più bassa e chiusa chi parla piano. La differenza di volume si scrive in `volume`."""
+    if quanto > 0:
+        return (f'rubberband=pitch={1 + 0.3 * quanto}:formant=preserved,highpass=f={60 + 120 * quanto},equalizer=f=250:t=q:w=1:g={-5 * quanto},'
+                f'equalizer=f=1700:t=q:w=0.9:g={7 * quanto},equalizer=f=3000:t=q:w=1.2:g={4 * quanto},'
+                f'acompressor=threshold=0.08:ratio={1 + 5 * quanto}:attack=3:release=60:makeup={1 + 3 * quanto},asoftclip=type=tanh:threshold=0.6,')
+    if quanto < 0:
+        return f'rubberband=pitch={1 + 0.05 * quanto}:formant=preserved,bass=g={-2 * quanto}:f=220,treble=g={6 * quanto}:f=2600,'
+    return ''
+
+
+def recita(testo, voce, lingua, d):
+    """una frase; « ... » fra due frasi («Three? ... Three, answer me.») è un'attesa vera, che Kokoro da solo salterebbe"""
+    parti = []
+    for scritto, detto in DETTO.get(lingua, {}).items():
+        testo = re.sub(rf'\b{scritto}\b', detto, testo)
+    for pezzo in testo.split(' ... '):
+        s, sr = k.create(pezzo, voice=voce, speed=d.get('velocita', 1.0), lang=LINGUE[lingua])
+        s = rifila(s.astype(np.float32), sr)
+        tempo = len(pezzo.replace('-', ' ').split()) / AL_SECONDO
+        if d.get('tipo') == 'radio' and 'velocita' not in d and len(s) / sr > tempo:
+            s, sr = k.create(pezzo, voice=voce, speed=min(SVELTA, len(s) / sr / tempo), lang=LINGUE[lingua])
+            s = rifila(s.astype(np.float32), sr)
+        parti += [np.zeros(int(ATTESA * sr), np.float32), s] if parti else [s]
+    return np.concatenate(parti), sr
+
+
 for chiave, d in battute.items():
     if a.chiavi and chiave not in a.chiavi:
         continue
     for lingua, voce in d['voci'].items():
         pezzi, inizi, n = [], [], 0
         for i, f in enumerate(d['frasi']):
-            s, sr = k.create(f[lingua], voice=voce, speed=d.get('velocita', 1.0), lang=LINGUE[lingua])
-            s = rifila(s.astype(np.float32), sr)
-            tempo = len(f[lingua].replace('-', ' ').split()) / AL_SECONDO
-            if d.get('tipo') == 'radio' and 'velocita' not in d and len(s) / sr > tempo:
-                s, sr = k.create(f[lingua], voice=voce, speed=min(SVELTA, len(s) / sr / tempo), lang=LINGUE[lingua])
-                s = rifila(s.astype(np.float32), sr)
+            s, sr = recita(f[lingua], voce, lingua, d)
             inizi.append(round(n / sr, 3))
             if i < len(d['frasi']) - 1:
                 s = np.concatenate([s, np.zeros(int(PAUSA * sr), np.float32)])
@@ -76,14 +103,16 @@ for chiave, d in battute.items():
         with tempfile.TemporaryDirectory() as t:
             t = pathlib.Path(t)
             sf.write(t / 'grezza.wav', suono, sr)
-            # volume uguale per tutte le voci (-18 LUFS), mono, senza effetti: il filtro della radio lo mette il gioco
-            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'grezza.wav', '-af', f'loudnorm=I=-18:TP=-2:LRA=9,aresample={sr}',
+            # volume uguale per tutte le voci (-18 LUFS), mono, senza effetti: il filtro della radio lo mette il gioco.
+            # `volume` nella battuta: decibel in più o in meno, per una voce che cresce (il conto delle quote in picchiata)
+            piu = f",volume={d['volume']}dB,alimiter=limit=0.8:level=0" if 'volume' in d else ''
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'grezza.wav', '-af', sforzo(d.get('sforzo', 0)) + f'loudnorm=I=-18:TP=-2:LRA=9,aresample={sr}{piu}',
                             '-ac', '1', t / 'voce.wav'], check=True)
             (t / 'testo.txt').write_text('\n'.join(f[lingua] for f in d['frasi']))
             # l'inglese si riconosce con le parole scritte; per le altre lingue vale il riconoscimento dei soli suoni
             come = ['-r', 'pocketSphinx', '-d', str(t / 'testo.txt')] if lingua == 'en' else ['-r', 'phonetic']
             bocca = []
-            if d.get('tipo') != 'radio':   # in radio non si vede nessuna bocca
+            if 'tipo' not in d:   # radio e voce fuori campo: non si vede nessuna bocca
                 r = subprocess.run([a.rhubarb, '-q', '-f', 'json', *come, t / 'voce.wav'], check=True, capture_output=True, text=True)
                 bocca = [[c['start'], c['end'], c['value']] for c in json.loads(r.stdout)['mouthCues']]
             subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'voce.wav', '-c:a', 'libvorbis', '-q:a', '4', '-map_metadata', '-1', '-fflags', '+bitexact',
