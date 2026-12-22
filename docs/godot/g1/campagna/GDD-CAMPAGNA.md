@@ -194,7 +194,7 @@ In tutto circa dieci ore di missioni, senza contare le ripetizioni per le stelle
 
 | Missione | Data | Tipo | Aereo | Che cosa si fa solo qui |
 |---|---|---|---|---|
-| m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Rompere una formazione enorme: chi perde i ranghi rinuncia, quindi disperdere vale quanto abbattere. |
+| m1 · L'incursione da Luzon | 24/10/1944 | Difesa della flotta + intercettazione | F6F Hellcat | Non sparare: quando i nemici si chiudono in cerchio si resta sopra ad aspettare, il tempo di una sigaretta, finché il cerchio si rompe da solo. |
 | m2 · La Musashi nel Sibuyan | 24/10/1944 | Siluri + attacco a navi | TBF Avenger | Lanciare a tenaglia con un gregario, da due lati insieme, contro la stessa corazzata. |
 | m3 · Capo Engaño | 25/10/1944 | Attacco a navi + bombardamento | F6F Hellcat | Zittire prima un cacciatorpediniere di scorta, per aprire il varco alla picchiata sulla portaerei. |
 | m4 · Samar: tenerli occupati (finale) | 25/10/1944 | Attacco a navi + da portaerei | TBF Avenger | Fingere un attacco col siluro che non hai più, per far virare le navi nemiche. |

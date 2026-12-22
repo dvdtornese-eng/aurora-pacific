@@ -10376,6 +10376,27 @@
      "ente": "US Navy, copia HyperWar",
      "url": "https://www.ibiblio.org/hyperwar/USN/ref/RADEIGHTA/RADEIGHTA-26.html",
      "aperta": true
+    },
+    {
+     "id": "F21",
+     "titolo": "Hellcat Ace in a Day, Twice (racconto di David McCampbell)",
+     "ente": "USNI, Naval History, gennaio 2011",
+     "url": "https://www.usni.org/magazines/naval-history-magazine/2011/january/hellcat-ace-day-twice",
+     "aperta": true
+    },
+    {
+     "id": "F22",
+     "titolo": "Relentless in Battle",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/relentless-in-battle/",
+     "aperta": true
+    },
+    {
+     "id": "F23",
+     "titolo": "In One Mission in October 1944, Two F6F Hellcats Shot Down a Record 15 Enemy Aircraft",
+     "ente": "Smithsonian Magazine",
+     "url": "https://www.smithsonianmag.com/smithsonian-institution/in-one-mission-in-october-1944-two-f6f-hellcats-shot-down-a-record-15-enemy-aircraft-180978897/",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -10391,7 +10412,8 @@
     "Primo attacco suicida: il 21 ottobre un aereo danneggiato urtò l'incrociatore australiano Australia, forse di iniziativa del pilota; il primo attacco organizzato è il 25",
     "Unità kamikaze e nomi dei piloti: non usati",
     "Baia di San Pedro, 1° novembre: quali voli americani rientrarono a Tacloban fra le 13 e le 14, e che tempo faceva",
-    "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva"
+    "Tacloban, 27 ottobre: quanti nemici abbattuti al tramonto (il volume dell'aviazione dell'Esercito dice quattro in tutto il giorno, la monografia dei Marines sei alle 17) e che tempo faceva",
+    "Che tempo faceva a est di Luzon la mattina del 24 ottobre e quota esatta del cerchio (il primo avviso diceva 14.000 piedi; nel gioco 3.200 metri)"
    ],
    "discordanze": [
     "Arrivo del 49th a Tacloban: l'AAF dice che i P-38 atterrarono il 27 ottobre (gli uomini a terra il 24), Pacific Wrecks indica il 24-25",
@@ -10400,7 +10422,9 @@
     "Ritiro di Kurita: la pagina NHHC su Samar dice che ruppe l'azione poco dopo le 09:00, il rapporto del Task Force 77 registra la ritirata verso San Bernardino alle 12:55",
     "Affondamento Musashi: H-038-2 verso le 19:30, la scheda foto dice circa quattro ore dopo l'ultimo colpo",
     "Attacco a Essex e Musashi: Osprey dà lancio alle 10:50 per il TG 38.3, H-038-2 dà la prima ondata (Intrepid e Cabot) alle 10:30",
-    "Clark, 5 novembre: il comunicato americano dichiara 58 caccia abbattuti su 80, il museo di Bamban, dai rapporti di Hornet e Wasp, 29 in tutta la giornata"
+    "Clark, 5 novembre: il comunicato americano dichiara 58 caccia abbattuti su 80, il museo di Bamban, dai rapporti di Hornet e Wasp, 29 in tutta la giornata",
+    "McCampbell, 24 ottobre: atterrò sulla Langley (il suo racconto, HistoryNet) o sulla Essex (Smithsonian); seguito il racconto. Sigaretta: durante l'attesa sopra il cerchio (il suo racconto) o dopo, inseguendo (HistoryNet)",
+    "Caccia nemici del 24 ottobre: 40 contati, poi 37 nel cerchio (HistoryNet); circa 60 aerei in tutto, bombardieri compresi (Smithsonian)"
    ],
    "missioni": [
     {
@@ -10416,35 +10440,34 @@
      "aereo": "f6f",
      "reparto": "VF-15, portaerei Essex (pilota immaginario, sezione inventata)",
      "carico": "nessuno",
-     "gesto_unico": "Rompere una formazione enorme: chi perde i ranghi rinuncia, quindi disperdere vale quanto abbattere.",
+     "gesto_unico": "Non sparare: quando i nemici si chiudono in cerchio si resta sopra ad aspettare, il tempo di una sigaretta, finché il cerchio si rompe da solo.",
      "storicita": "ispirata",
-     "briefing_it": "Il radar ha una grossa formazione in arrivo da ovest. Metà dei nostri caccia è già su Luzon: restate voi. Decollate, salite e rompete il gruppo prima che arrivi sulle portaerei. Non inseguite chi scappa. La Essex e la Princeton contano su di voi. Parlate poco alla radio.",
-     "obiettivo": "Abbatti o disperdi almeno metà della formazione prima che arrivi alle portaerei",
+     "briefing_it": "Metà dei nostri caccia è già su Luzon. Restate voi. Il radar ha sessanta aerei in arrivo da ovest. Non dovete abbatterli tutti. Chi perde la formazione se ne torna a casa. E non inseguite chi scappa: dietro di voi ci sono le portaerei.",
+     "obiettivo": "Spezza la formazione prima che arrivi alla Essex",
      "stelle": [
-      "Nessun attaccante della formazione principale sgancia sulla Essex",
-      "Chiudere con almeno metà della salute"
+      "Nessuno sgancia sulla Essex",
+      "Hai aspettato sopra il cerchio, senza entrarci"
      ],
      "svolgimento": [
-      "0:00 in volo sopra il gruppo, la radio dà rotta e quota",
-      "1:00 primo contatto con la scorta di caccia",
-      "2:30 si arriva sugli aerei d'attacco: chi esce dai ranghi rinuncia e torna indietro",
-      "4:00 checkpoint: la formazione si divide in due gruppi",
-      "5:00 ultimo gruppo diretto alla Essex",
-      "6:30 formazione spezzata, obiettivo deciso",
-      "7:15 la radio: un aereo isolato, sbucato dalle nuvole in un altro settore, ha colpito la Princeton"
+      "0:00 in due sopra la formazione, con mezzo serbatoio; gli altri cinque sono scesi sui bombardieri",
+      "0:20 una passata dall'alto, uno a testa",
+      "0:45 gli Zero si chiudono in cerchio: si aspetta sopra, il Due si accende una sigaretta",
+      "1:40 checkpoint: il cerchio si rompe e vanno a casa in fila; una fila che perde due aerei rinuncia",
+      "2:20 tre picchiatori si voltano verso le navi; il Due ha finito le munizioni e resta a guardare",
+      "4:00 lo schermo è pulito, ma il ponte è pieno"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "1:40",
      "obiettivi_dinamici": [
       {
-       "se": "la scorta viene dispersa",
-       "allora": "i bombardieri restano scoperti e la radio li indica"
+       "se": "gli Zero si chiudono in cerchio",
+       "allora": "chi resta sopra e vicino li vede rompere presto; chi entra se ne trova otto addosso e il cerchio dura di più"
       },
       {
-       "se": "un attaccante supera il giocatore",
-       "allora": "la contraerea apre il fuoco e il controllo chiede di restare fuori dal suo cono"
+       "se": "una fila perde due aerei",
+       "allora": "gli altri due rinunciano e il Due dice di lasciarli andare"
       }
      ],
-     "durata_min": 8,
+     "durata_min": 4.5,
      "meteo": "mattina, nuvole a banchi utili per nascondersi [da verificare], mare mosso moderato",
      "nemici": [
       "a6m",
@@ -10478,14 +10501,56 @@
         "F1",
         "F2"
        ]
+      },
+      {
+       "fatto": "McCampbell partì con il serbatoio ventrale pieno e quelli principali a metà: non c'era tempo di finire il rifornimento",
+       "fonti": [
+        "F21",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Per un equivoco cinque dei sette Hellcat scesero sui bombardieri: McCampbell e Rushing restarono soli contro i caccia",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "I caccia si chiusero in un cerchio difensivo; i due aspettarono circa 3.000 piedi più in alto, ciascuno con una sigaretta, per dieci minuti o poco più",
+       "fonti": [
+        "F21"
+       ]
+      },
+      {
+       "fatto": "Quando il cerchio si ruppe, diretti a Manila, i due fecero una ventina di attacchi dall'alto, dicendosi ogni volta da che parte scendevano",
+       "fonti": [
+        "F21",
+        "F23"
+       ]
+      },
+      {
+       "fatto": "Rushing finì le munizioni e scelse di restare lo stesso accanto al suo capo",
+       "fonti": [
+        "F21",
+        "F22"
+       ]
+      },
+      {
+       "fatto": "Al rientro il ponte della Essex era pieno: McCampbell scese sulla Langley e il motore si fermò sul ponte per mancanza di benzina",
+       "fonti": [
+        "F21",
+        "F22"
+       ]
       }
      ],
      "inventato": [
-      "La sezione del giocatore e i suoi compagni",
-      "Ordine delle ondate, quote, numeri in volo",
-      "Il gioco stringe in pochi minuti quasi due ore: dall'allarme radar delle 07:50 alla bomba sulla Princeton delle 09:38"
+      "La coppia del giocatore: vive ciò che McCampbell raccontò di sé e di Rushing",
+      "I tre picchiatori che si voltano verso la Essex: nella realtà nessuno di quella formazione arrivò alle navi",
+      "Che una fila rinunci dopo due abbattuti",
+      "Quote, distanze e numeri in volo; l'attesa di dieci minuti dura meno di uno",
+      "Le parole alla radio, tranne «ho finito le munizioni», che Rushing disse davvero"
      ],
-     "debriefing_it": "Molti attaccanti furono abbattuti o respinti. Uno passò: colpì la Princeton, che affondò nel pomeriggio dopo una grande esplosione; le navi amiche la finirono alle 17:50. Quel mattino il comandante McCampbell, della Essex, ottenne nove abbattimenti in un solo volo.",
+     "debriefing_it": "Quel mattino due Hellcat della Essex, McCampbell e Rushing, seguirono una quarantina di caccia quasi fino a Luzon. Ne dichiararono quindici: nove e sei. McCampbell scese sulla Langley perché il ponte della Essex era pieno, e il motore gli si fermò sul ponte. Un solo picchiatore passò, da un'altra parte: colpì la Princeton, che affondò nel pomeriggio.",
      "riusa": [
       "ondate di caccia con assi",
       "bombardieri in picchiata nemici",
@@ -10493,8 +10558,8 @@
       "contraerea amica"
      ],
      "nuovo": [
-      "D4Y",
-      "portaerei leggera in fiamme (evento scenico)"
+      "cerchio difensivo che si rompe se lo si aspetta",
+      "file che rinunciano quando si spezzano"
      ],
      "teatro_kit": "mare",
      "si_apre_dopo": "op8-m4"
