@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: i pensieri li dicono gli inneschi della missione, così si sentono anche se il filmato si salta. Tardo pomeriggio: sole basso da ovest, luce d'oro di taglio, fumo nero dietro. Numeri di ripresa da rifinire guardandola.",
+ "id": "op4-g2",
+ "comandi_fermi": true,
+ "vero": "Sette trasporti che vanno ancora avanti verso Guadalcanal, uno fermo che brucia, un cacciatorpediniere che raccoglie gli uomini, e pochi Zero sopra, lontani dalla loro base.",
+ "inventato": "I tre piloti, il fratello, e le parole.",
+ "inquadrature": [
+  {"dura": 3.6, "camera": "legata", "chi": "nave_9", "assetto": "rotta", "da": [-190, 20, -150], "a": [-160, 17, -128], "guarda": [0, 9, 0], "fov": [46, 42], "mano": 0.35, "in_piedi": {"da": [-170, 28, -210], "a": [-145, 24, -180], "guarda": [0, 12, 0], "fov": [58, 54]}, "nota": "Un cacciatorpediniere fermo in mezzo al mare, dal pelo dell'acqua, con la luce d'oro di taglio. Dietro, il trasporto che brucia. Suono: acqua contro lo scafo, voci lontane, il fuoco."},
+  {"dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [170, 46, -260], "a": [140, 40, -220], "guarda": [0, 8, 30], "fov": [46, 42], "mano": 0.25, "in_piedi": {"da": [130, 66, -330], "a": [110, 58, -285], "guarda": [0, 8, 30], "fov": [58, 54]}, "nota": "La prima nave della fila, carica, lenta. Dietro di lei le altre, sparse, ognuna per conto suo. Suono: macchine lente, profonde."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_2", "assetto": "volo", "da": [-5.4, 1.5, -5.6], "a": [-4.7, 1.3, -4.9], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3, "in_piedi": {"da": [-4.2, 2.0, -8.6], "a": [-3.6, 1.8, -7.4], "guarda": [0, 0.5, 0], "fov": [58, 54]}, "nota": "Il Tre, di profilo: non guarda il cielo come dovrebbe, guarda giù. Suono: motore, e un respiro nella radio che nessuno commenta."},
+  {"dura": 2.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [4.8, 1.3, -6.4], "a": [4.2, 1.2, -5.5], "guarda": [0, 0.6, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [3.8, 1.8, -9.2], "a": [3.3, 1.6, -7.9], "guarda": [0, 0.6, 0], "fov": [58, 54]}, "nota": "Il giocatore conta con le dita sul bordo della cabina: si ferma a sette. Suono: solo il motore."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.8, 13], "guarda": [0, -2, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4, 3.8, 17], "guarda": [0, -2.5, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: sotto, sette scie bianche sul mare d'oro. La camera si ferma dove comincia il gioco. Suono: il vento."}
+ ]
+}
