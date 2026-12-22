@@ -96,6 +96,8 @@ func _fai_arrivare() -> bool:
 	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]))
 	add_child(_scarico)
 	var arrivati: bool = await _scarico.porta(servono)
+	if arrivati:
+		await _scarico.prepara(StringName(missione["id"]))
 	_scarico.queue_free()
 	_scarico = null
 	return arrivati

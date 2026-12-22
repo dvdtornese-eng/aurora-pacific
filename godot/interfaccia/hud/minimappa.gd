@@ -1,9 +1,9 @@
 extends "res://interfaccia/hud/pezzo.gd"
-## La carta tonda, muso in su: nemici rossi, amici blu, navi rettangolini. I contatti più lontani stanno sul bordo.
+## La carta tonda, muso in su: nemici rossi, amici blu, navi rettangolini, un anello ambra per chi non è ancora riconosciuto. I contatti più lontani stanno sul bordo.
 
 const PORTATA: float = 4000.0
 
-var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 nave nemica, 3 nave amica
+var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 nave nemica, 3 nave amica, 4 non si sa ancora
 var nord: float = 0.0                                     ## angolo del nord sulla carta, rad in senso orario dall'alto
 var ago: float = -1.0       ## la bussola: secondi da quando si è rotta; < 0 = sana (lo schermo è `guasto`)
 
@@ -65,6 +65,13 @@ func _contatto(amico: bool, s: float) -> TelaHud.Figura:
 			p.call(&"poli", PackedVector2Array([Vector2(0, -s), Vector2(s, 0), Vector2(0, s), Vector2(-s, 0)]), Color.WHITE, Color(0, 0, 0, 0.8), 0.8))
 
 
+## un anello vuoto: qualcosa c'è, di chi sia non si sa. La forma lo distingue anche per chi vede male i colori
+func _ignoto(s: float) -> TelaHud.Figura:
+	return figura("ignoto|%.2f" % s, Rect2(-s - 2.0, -s - 2.0, s * 2.0 + 4.0, s * 2.0 + 4.0), func(p: Control) -> void:
+		p.call(&"anello", Vector2.ZERO, s * 0.85, Color(0, 0, 0, 0.8), 3.2)
+		p.call(&"anello", Vector2.ZERO, s * 0.85, Color.WHITE, 1.8))
+
+
 ## la punta che segna il proprio aereo
 func _punta(s: float) -> TelaHud.Figura:
 	return figura("punta|%.2f" % s, Rect2(-s, -s - 2.0, s * 2.0, s * 2.0 + 3.0), func(p: Control) -> void:
@@ -93,6 +100,7 @@ func cataloga() -> void:
 	_fondo(r, true)
 	for amico: bool in [false, true]:
 		_contatto(amico, s)
+	_ignoto(s)
 	_punta(s * 1.5)
 	_ago(r)
 	crepe_figura(r)
@@ -115,7 +123,9 @@ func _draw() -> void:
 	for v: Vector3 in contatti:
 		var p: Vector2 = c + Vector2(v.x, -v.y).limit_length(0.92) * r
 		var lato: int = int(v.z) % 2
-		if v.z >= 2.0:
+		if v.z >= 4.0:
+			timbro(_ignoto(s), p, AMBRA)
+		elif v.z >= 2.0:
 			barra(Rect2(p - Vector2(s, s * 0.5), Vector2(s * 2.0, s)), colori[lato])
 		else:
 			timbro(_contatto(lato == 1, s), p, colori[lato])

@@ -11,6 +11,7 @@ const CELLA := 128.0
 const SCELTE: Dictionary[StringName, Array] = {
 	&"ultra": [650.0, 1400.0, 110.0, 420.0], &"high": [450.0, 1000.0, 80.0, 300.0], &"medium": [350.0, 800.0, 60.0, 230.0],
 	&"low": [170.0, 350.0, 0.0, 120.0], &"mobile": [230.0, 480.0, 40.0, 150.0],
+	&"web": [200.0, 450.0, 30.0, 130.0],
 }
 ## i toni rispetto alla foto: la canna un poco più chiara, come il campo verde sotto; il kunai (erba alta) giallo come il suo prato
 const TONI: Dictionary[StringName, Color] = {&"canna": Color(1.22, 1.34, 0.92), &"kunai": Color(1.9, 1.95, 1.7)}
@@ -72,7 +73,7 @@ func aggiungi_area(r: Rect2, passo: float, codici: PackedByteArray) -> void:
 
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
-	_scelta = SCELTE.get(p.come(), SCELTE[&"high"])
+	_scelta = SCELTE.get(p.nome, SCELTE[p.come()])
 	for nome: StringName in TONI:
 		_materiali[nome].set_shader_parameter(&"sfuma", float(_scelta[0]) * (KUNAI_VICINO if nome == &"kunai" else 1.0))
 	for c: Node3D in _celle.values():

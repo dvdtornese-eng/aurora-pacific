@@ -139,7 +139,9 @@
   "PARACADUTE": "si vede soltanto",
   "DECOLLO": "lo racconta già il motore",
   "ORDINE": "l'ordine si sente alla radio (evento RADIO)",
-  "OBIETTIVO": "lo mostra l'interfaccia"
+  "OBIETTIVO": "lo mostra l'interfaccia",
+  "PERDITA": "il carburante che esce si vede soltanto",
+  "SALTO": "la scena si fa nera e ricomincia altrove: si vede soltanto"
  },
 
  "armi": {

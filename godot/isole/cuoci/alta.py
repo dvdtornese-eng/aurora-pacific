@@ -890,7 +890,7 @@ class Alta:
         # la mappa del contratto, a passi di 10 cm (comprime meglio in git): da qui in poi tutti leggono quella
         campo = self.QUOTA_MAX - self.QUOTA_MIN
         interi = np.round((np.round(self.h * 10.0) / 10.0 - self.QUOTA_MIN) / campo * 65535.0).astype("<u2")
-        (MAPPE / (self.ID + ".bin")).write_bytes(interi.tobytes())
+        scrivi(MAPPE / (self.ID + ".bin"), interi)
         self.h = (self.QUOTA_MIN + interi.astype(np.float32) / 65535.0 * campo).astype(np.float32)
         self._legge_quote()
         self.prepara_suolo()
