@@ -18,6 +18,19 @@ func _hangar(vista: SubViewport) -> HangarScena:
 	return h
 
 
+func prova_la_scena_hangar_si_apre_sull_aereo() -> void:
+	var v: Dictionary = prima()
+	var m: MenuPrincipale = (load("res://interfaccia/hangar.tscn") as PackedScene).instantiate() as MenuPrincipale
+	schermo("844x390").add_child(m)
+	await fotogrammi(3)
+	uguale(m.pagina, &"hangar", "si apre sulla scelta di aereo e vernice")
+	verifica(m.vista.visible and not m.casa.visible and m.hangar.vicinanza == 1.0, "vista vicina, subito")
+	verifica(not m.vista.campioni.is_empty(), "le vernici sono lì")
+	m.indietro()
+	uguale(m.pagina, &"casa", "indietro torna alla prima schermata")
+	dopo(v)
+
+
 func prova_sala_vuota() -> void:
 	var v: Dictionary = prima()
 	CatalogoHangar.cartella_aerei = BASE + "/cartella_che_non_ce/"
