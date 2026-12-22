@@ -943,3 +943,39 @@ func prova_le_nuvole_a_volume_da_vicinissimo_hanno_i_bioccoli() -> void:
 	verifica(pezzo.count("textureLod(") == 1 and pezzo.contains("20.0 * g_accanto"), "una lettura sola, solo da vicino")
 	verifica(s.contains("g_accanto = 1.0 - smoothstep(350.0, 900.0, t);"), "e sfuma: nessuno scatto avvicinandosi")
 	verifica(s.contains("FINE_MASSIMO = 63.0"), "il salto nel vuoto tiene conto di quanto gonfia")
+
+
+## il cumulonembo dei telefoni era un ceppo quasi nero coperto di ghiaia: deve essere chiaro come i congesti e aprirsi in cima
+func prova_il_cumulonembo_e_chiaro_e_si_apre_in_cima() -> void:
+	var atlante: Image = (load("res://nuvole/risorse/atlante_a.png") as Texture2D).get_image()
+	atlante.decompress()
+	var chiari := PackedFloat32Array()
+	for forma: int in range(10, 16):
+		var luce: float = 0.0
+		var pieni: int = 0
+		var larghe := PackedInt32Array()
+		for y: int in 176:
+			var qui: int = 0
+			for x: int in 256:
+				var c: Color = atlante.get_pixel((forma % 8) * 256 + x, (forma / 8) * 512 + y)
+				if c.a > 0.5:
+					qui += 1
+					luce += (c.r + c.g + c.b) / 3.0
+			pieni += qui
+			larghe.append(qui)
+		chiari.append(luce / pieni)
+		if forma < 14:
+			continue
+		var cima: int = 0
+		var vita: int = 256
+		for y: int in 176:
+			if y < 50:
+				cima = maxi(cima, larghe[y])
+			elif y < 90:
+				vita = mini(vita, larghe[y])
+		verifica(cima > vita * 1.15, "forma %d: la cima (%d punti) è più larga della torre (%d)" % [forma, cima, vita])
+	var congesti: float = (chiari[0] + chiari[1] + chiari[2] + chiari[3]) / 4.0
+	for k: int in [4, 5]:
+		verifica(chiari[k] > congesti * 0.8, "forma %d: luce %.2f contro %.2f dei congesti" % [10 + k, chiari[k], congesti])
+	verifica(FileAccess.get_file_as_string("res://nuvole/sagome/sagoma.gdshader").contains("torre > 0.5 ? raggio * 1.6 : 1700.0"),
+			"la grana cresce con il cumulonembo")

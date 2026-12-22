@@ -83,14 +83,15 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:28 |  | controllo: «Sto virando più stretto che posso. Il lato scoperto gira con me. Restaci sopra.» |
 | 2:33 |  | tre: «Tre si staccano! Vanno sulla corazzata!» |
 | 2:38 |  | controllo: «Lasciateli andare. La North Carolina ha più cannoni di tutti voi insieme. Restate con me.» |
+| 2:44 | comincia la fase seconda_ondata |  |
+| 2:45 |  | controllo: «Eccoli di nuovo! Da sinistra, verso poppa! Come prima!» |
 | 2:55 | cade val_nord (giocatore) |  |
+| 2:57 |  | capo: «Ti sta passando accanto! Rovesciati e va' giù con lui!» |
+| 3:04 | cade val_nord (altri) |  |
 | 3:11 |  | tre: «La corazzata è in fiamme! È… no. No, aspetta. Sono i suoi cannoni. Sono tutti cannoni!» |
-| 3:27 |  | controllo: «Eccoli di nuovo! Da sinistra, verso poppa! Come prima!» |
-| 3:27 | comincia la fase seconda_ondata |  |
+| 3:18 |  | controllo: «Questi sono gli ultimi. Chi ce li ha davanti non molli proprio adesso.» |
 | 3:29 | cade val_nord (giocatore) |  |
 | 3:29 | obiettivo riuscito: lato |  |
-| 3:40 |  | capo: «Ti sta passando accanto! Rovesciati e va' giù con lui!» |
-| 3:47 | cade val_nord (altri) |  |
 | 4:01 |  | controllo: «La seconda, accanto alla prima. Ai cannoni di dritta… lì non c'è più nessuno.» |
 | 4:01 | nave colpita enterprise (val_nord) |  |
 | 4:15 | comincia la fase ultime_bombe |  |
@@ -105,12 +106,12 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 4:10 | 0 | 100% | 0 |
-| scarso | sconfitta | 4:17 | 3 | 66% | 0 |
-| medio | vittoria | 4:35 | 5 | 78% | 1 |
-| bravo | vittoria | 3:55 | 11 | 91% | 3 |
-| asso | vittoria | 3:12 | 12 | 99% | 3 |
-| risale | vittoria | 4:49 | 4 | 80% | 1 |
-| abbattuto | sconfitta | 3:42 | 4 | 0% | 0 |
+| scarso | sconfitta | 4:17 | 3 | 55% | 0 |
+| medio | vittoria | 4:35 | 5 | 70% | 1 |
+| bravo | vittoria | 3:50 | 11 | 88% | 3 |
+| asso | vittoria | 3:04 | 11 | 97% | 3 |
+| risale | vittoria | 4:49 | 4 | 74% | 1 |
+| abbattuto | sconfitta | 2:59 | 3 | 0% | 0 |
 
 ## Che cosa è storico
 

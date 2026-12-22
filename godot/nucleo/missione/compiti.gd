@@ -112,6 +112,8 @@ static func _rotta(b: Battaglia, g: GruppoMissione) -> void:
 	sq.ha_meta = true
 	sq.vel_crociera = _passo_col_giocatore(b, g, c)
 	sq.discesa = g.compito.get("discesa", DISCESA)
+	if _un_motore_solo(c):
+		sq.ordine = Squadriglia.Ordine.FORM_UP      # tira dritto: se no il pilota ferito picchia e se ne va per conto suo
 	if g.tappa >= punti.size() and g.compito["poi"] != "gira":
 		sq.meta = c.pos + _verso(c.vel, Vector3.FORWARD) * 6000.0
 		if g.compito["poi"] == "esci":
@@ -119,9 +121,16 @@ static func _rotta(b: Battaglia, g: GruppoMissione) -> void:
 			_esce(b, g)
 
 
-## chi fa strada al giocatore non lo semina e non gli finisce sotto: tiene il distacco della partenza
+static func _un_motore_solo(a: Aereo) -> bool:
+	return a.danni is Danni and (a.danni as Danni).motore_fermo != 0
+
+
+## chi fa strada al giocatore non lo semina e non gli finisce sotto: tiene il distacco della partenza. Con un motore fermo no: va come
+## può, ed è chi lo accompagna che rallenta
 static func _passo_col_giocatore(b: Battaglia, g: GruppoMissione, c: Aereo) -> float:
 	var io: Aereo = b.giocatore
+	if _un_motore_solo(c):
+		return g.velocita
 	if g.squadra != io.squadra or not io.vivo or (io.pos - c.pos).length_squared() > 3000.0 * 3000.0:
 		return g.velocita
 	var f: Vector3 = _verso(c.vel, Vector3.FORWARD)
@@ -535,6 +544,7 @@ static func _bombarda(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 				continue
 			var volo: float = Ordigno.tempo_di_caduta(a.pos.y, a.vel.y)
 			var meta: Vector3 = b.anticipo(StringName(bersagli[s]), volo)
+			meta -= _verso(meta - a.pos, Vector3.FORWARD) * float(g.compito.get("corte_m", 0.0))      # tutta la rosa cade prima del bersaglio
 			volo = Ordigno.tempo_di_caduta(a.pos.y - meta.y, a.vel.y)
 			var oriz: float = piano(meta, a.pos)
 			_vai(a, Vector3(meta.x, _quota_di_corsa(g), meta.z), g.velocita, oriz < 3500.0)

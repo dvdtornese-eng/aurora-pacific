@@ -36,7 +36,7 @@ func prova_peso_dei_modelli() -> void:
 
 ## la calotta: leggera, bianca, larga 24 piedi, a facce singole, e con le funi che arrivano alle mani
 func prova_calotta() -> void:
-	var n: Node3D = Paracadutista.CALOTTA.instantiate() as Node3D
+	var n: Node3D = (load(Paracadutista.CALOTTA) as PackedScene).instantiate() as Node3D
 	var cupola: MeshInstance3D = n.get_node(^"Cupola") as MeshInstance3D
 	var funi: MeshInstance3D = n.get_node(^"Funi") as MeshInstance3D
 	var triangoli: int = 0
