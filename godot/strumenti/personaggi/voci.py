@@ -20,7 +20,9 @@ SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
 DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima'},
          # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», gli uomini in divisa «shichi-nin»
-         'ja': {'一機': 'いっき', '一回': 'いっかい', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう'}}
+         'ja': {'一機': 'いっき', '一回': 'いっかい', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう',
+                # senza aiuto legge «okonatta», eseguire: nei nostri testi è sempre «itta», andare
+                '行った': 'いった', '行って': 'いって'}}
 
 a = argparse.ArgumentParser()
 a.add_argument('--kokoro'); a.add_argument('--rhubarb'); a.add_argument('--csv'); a.add_argument('chiavi', nargs='*')
