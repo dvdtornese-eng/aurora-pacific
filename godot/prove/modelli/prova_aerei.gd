@@ -254,6 +254,25 @@ func prova_leggeri_sul_telefono() -> void:
 	verifica(Vestito.stacco_di(nave, load("res://profili/mobile.tres") as ProfiloGrafico) > 3.0 * nave.misure.z, "una portaerei resta quella vera finché è grande sullo schermo")
 
 
+## a qualunque distanza nasca, un aereo si deve vedere: chi è appena nato resta nascosto nel margine dello scambio, e se i due margini si
+## toccano lì non c'è né il modello vicino né quello lontano (succedeva fra 250 e 282 metri)
+func prova_si_vede_a_ogni_distanza() -> void:
+	for id: String in _tutti():
+		for profilo: String in ["mobile", "high"]:
+			var v: VistaAereo = _monta(id, profilo)
+			var fino: float = INF
+			var da: float = 0.0
+			for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
+				var m: MeshInstance3D = n as MeshInstance3D
+				if m.visibility_range_end > 0.0:
+					fino = minf(fino, m.visibility_range_end - m.visibility_range_end_margin)
+			for n: Node in v.find_child("Lontano", true, false).find_children("*", "MeshInstance3D", true, false):
+				var m: MeshInstance3D = n as MeshInstance3D
+				da = maxf(da, m.visibility_range_begin + m.visibility_range_begin_margin)
+			verifica(da > 0.0 and da <= fino + 0.01, "%s su %s: fra %d e %d metri non si vede niente" % [id, profilo, fino, da])
+			v.queue_free()
+
+
 func prova_occlusione_chiara() -> void:
 	for id: String in _tutti():
 		var t: Texture2D = load("%s%s/%s_orm.webp" % [CARTELLA, id, id]) as Texture2D

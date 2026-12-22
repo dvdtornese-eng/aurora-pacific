@@ -179,10 +179,28 @@ def cerniera(bvh, tratto, asse, lato):
         return solido([scatola, naso])
 
     CERNIERE.append((pt['a'].copy(), pt['b'].copy(), n, max(raggi)))
+    DIETRO.append((pt['a'].copy(), pt['b'].copy(), pt['a_dietro'].copy(), pt['b_dietro'].copy(), n, tratto.get('mezza_altezza', 0.4)))
     return pt['a'], pt['b'], forma
 
 
 CERNIERE = []           # (a, b, verso della pelle, raggio) di ogni tratto, nello spazio dell'aereo
+DIETRO = []             # (a, b, a_dietro, b_dietro, verso della pelle, mezza altezza)
+
+
+def niente_dietro(corpo):
+    """dietro una superficie mobile non deve restare niente del corpo: se «a_dietro» o «b_dietro» cadono prima del bordo dell'ala, lì resta
+    una scheggia sospesa in aria (è successo all'alettone dell'SBD)"""
+    n = len(corpo.data.vertices); co = np.empty(n * 3, np.float32); corpo.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    for a, b, ad, bd, su, alto in DIETRO:
+        a, b, ad, bd, su = (np.array(x) for x in (a, b, ad, bd, su))
+        l = b - a; m = 0.05 / np.linalg.norm(l)
+        u = ((co - a) @ np.linalg.pinv(np.stack([l, (ad - a + bd - b) / 2])))[:, 0]    # quanto avanti lungo la cerniera: i fianchi del taglio vanno da a ad a_dietro
+        h = a + u[:, None] * l; d = ad + u[:, None] * (bd - ad) - h
+        w = ((co - h) * d).sum(1) / np.maximum((d * d).sum(1), 1e-9)
+        k = (u > m) & (u < 1 - m) & (w > .4) & (w < 2) & (np.abs((co - h) @ su) < alto)
+        if k.any():
+            q = co[k][:, [0, 2, 1]] * (1, 1, -1)
+            raise SystemExit(f'restano {k.sum()} punti del corpo dietro la cerniera, da {q.min(0).round(2)} a {q.max(0).round(2)}: allungare a_dietro e b_dietro')
 
 
 def vesti_cerniere(o, intero):
@@ -446,7 +464,7 @@ def fai_vetro(corpo, r):
 MATERIALI = []
 
 
-def chiudi_buchi(o):
+def chiudi_buchi(o, massimo=0.05):
     """l'originale deve essere un solido chiuso, con tutte le facce girate allo stesso modo. Le poche facce girate male si tolgono e
     i forellini si chiudono con un ventaglio di triangoli. Torna quanti spigoli restano aperti"""
     bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv.active
@@ -479,7 +497,7 @@ def chiudi_buchi(o):
                     posto[n] = len(via); via.append(n); continue
                 g = via[posto[n]:]; via = via[:posto[n] + 1]; posto = {x: i for i, x in enumerate(via)}    # un giro semplice
                 largo = max(max(v.co[k] for v in g) - min(v.co[k] for v in g) for k in range(3)) / max(o.dimensions)
-                if largo > 0.05:
+                if largo > massimo:
                     raise SystemExit(f'{o.name}: un buco largo il {largo:.0%} del modello non è un forellino: l\'originale va sistemato prima')
                 c = bm.verts.new(sum((v.co for v in g), Vector()) / len(g))
                 chiusi += 1
@@ -852,6 +870,7 @@ def main():
     parti.update(fai_carrello(corpo, r.get('carrello', {})))
     intero = copia(corpo, 'l')                                                # per il modello lontano: senza i tagli delle superfici si riduce meglio
     parti.update(fai_superfici(corpo, r['superfici']))
+    niente_dietro(corpo)
     vetro = fai_vetro(corpo, r['vetro']) if 'vetro' in r else None
     for o in [corpo] + [o for o, _ in parti.values()]:
         togli_briciole(o, 0.04 if o.name == 'Elica' else 0.3)                  # il mozzo può essere fatto di pezzi piccoli e staccati: restano
@@ -934,4 +953,5 @@ def main():
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 
-main()
+if __name__ == '__main__':
+    main()

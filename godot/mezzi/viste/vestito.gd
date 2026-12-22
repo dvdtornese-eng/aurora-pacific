@@ -92,12 +92,14 @@ static func _maglie(radice: Node) -> Array[MeshInstance3D]:
 	return tutte
 
 
+## Senza margini: con il margine Godot tiene nascosto chi nasce (o ricompare) nella fascia dello scambio, e lì l'aereo non si vedeva affatto,
+## né vicino né lontano, finché non ne usciva
 static func _distanze(radice: Node, da: float, a: float) -> void:
 	for n: MeshInstance3D in _maglie(radice):
 		n.visibility_range_begin = da
 		n.visibility_range_end = a
-		n.visibility_range_begin_margin = da * 0.06
-		n.visibility_range_end_margin = a * 0.06
+		n.visibility_range_begin_margin = 0.0
+		n.visibility_range_end_margin = 0.0
 
 
 static func _vetro() -> Material:
