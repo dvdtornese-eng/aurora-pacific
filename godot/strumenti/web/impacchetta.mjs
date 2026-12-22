@@ -68,11 +68,11 @@ for (const f of fs.readdirSync(DA)) if (/\.worklet\.js$/.test(f)) fs.copyFileSyn
 const js = fs.readFileSync(path.join(DA, 'index.js'), 'utf8'), copia = 'FS.writeFile(path,new Uint8Array(buffer))';
 if (!js.includes(copia)) { console.error('index.js di Godot è cambiato: non trovo copy_to_fs'); process.exit(1); }
 fs.writeFileSync(path.join(IN, 'motore.js'), js.replace(copia, 'buffer?FS.writeFile(path,new Uint8Array(buffer),{canOwn:true}):FS.unlink(path)'));
-for (const f of ['pagina.js', 'pagina.css', 'app.webmanifest', 'icona.png']) fs.copyFileSync(path.join(QUI, f), path.join(IN, f));
+for (const f of ['programmi.js', 'pagina.js', 'pagina.css', 'app.webmanifest', 'icona.png']) fs.copyFileSync(path.join(QUI, f), path.join(IN, f));
 let html = fs.readFileSync(path.join(QUI, 'pagina.html'), 'utf8');
 const metti = (vecchio, nuovo) => { if (!html.includes(vecchio)) throw new Error('pagina.html: manca ' + vecchio); html = html.replace(vecchio, () => nuovo); };
 metti('id="configurazione">{}<', `id="configurazione">${JSON.stringify(config).replaceAll('<', '\\u003c')}<`);
-for (const f of ['motore.js', 'pagina.js', 'pagina.css']) metti(`"${f}"`, `"${f}?v=${impronta(fs.readFileSync(path.join(IN, f)))}"`);
+for (const f of ['programmi.js', 'motore.js', 'pagina.js', 'pagina.css']) metti(`"${f}"`, `"${f}?v=${impronta(fs.readFileSync(path.join(IN, f)))}"`);
 fs.writeFileSync(path.join(IN, 'index.html'), html);
 
 const mb = (n) => (n / 1e6).toFixed(1);

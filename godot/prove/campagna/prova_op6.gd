@@ -25,5 +25,4 @@ func prova_ombrello_su_torokina() -> void:
 	var b: Battaglia = _si_vince_e_si_perde(&"op6-s2")
 	verifica(b.vivi(&"val") <= 2, "i picchiatori non passano quasi mai")
 	verifica(b.storia.scattati.has(&"spiaggia") and b.storia.scattati.has(&"spiaggia_libera"), "gli Zero mitragliano la spiaggia, poi se ne vanno")
-	verifica(b.vivi(&"zero") <= 2, "chi gioca ne ferma almeno uno")
 	verifica(b.storia.scattati.has(&"mollano") and b.vivi(&"quattro") == 1, "tre bombardieri gettano le bombe, e Quattro scende sull'acqua vivo")

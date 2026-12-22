@@ -34,6 +34,9 @@ var _dopo: float = 0.0
 var _stato_a: float = 15.0
 var _vuoto_da: float = -1.0               ## da quando non c'è nessun nemico entro VUOTO_M
 var _vuoti: Array[Vector2] = []           ## (inizio, durata) dei tratti vuoti di almeno 15 s
+var _salute: PackedFloat32Array = []      ## la salute a ogni passo, per sapere quanto ci si è messo a morire
+var _botte: PackedFloat32Array = []       ## quando sono arrivati i colpi
+var _morto: bool = false
 
 
 func _ready() -> void:
@@ -128,6 +131,7 @@ func _annota(b: Battaglia, delta: float) -> void:
 		_guida = g
 		_guida_da = _t()
 	_guarda_vuoto(b, g == &"filmato")
+	_guarda_morte(b)
 	if g in [&"anticipo", &"riquadro"]:
 		_prima("bersaglio a tiro d'occhio")
 	if g == &"anticipo" and _mano.distanza > 0.0 and _mano.distanza < 550.0:
@@ -147,6 +151,31 @@ func _guarda_vuoto(b: Battaglia, filmato: bool) -> void:
 			_vuoti.append(Vector2(_vuoto_da, _t() - _vuoto_da))
 			_dice("VUOTO", "%.0f s senza nemici entro %d m" % [_t() - _vuoto_da, roundi(VUOTO_M)])
 		_vuoto_da = -1.0
+
+
+## morire si può, ma ci si deve accorgere che sta succedendo: da quanto si era sotto tiro, com'era l'aereo prima, che cosa ha ceduto
+func _guarda_morte(b: Battaglia) -> void:
+	_salute.append(b.giocatore.salute)
+	if _morto or b.giocatore.vivo and b.giocatore.salute > 0.0:
+		return
+	_morto = true
+	var prima: PackedStringArray = []
+	for s: int in [2, 4, 6, 10]:
+		prima.append("%.2f" % _salute[maxi(0, _salute.size() - 1 - s * Engine.physics_ticks_per_second / 2)])
+	var raffica: float = _t()                  # l'inizio dell'ultimo attacco: i colpi separati da meno di 5 s
+	var colpi: int = 0
+	for i: int in range(_botte.size() - 1, -1, -1):
+		if raffica - _botte[i] > 5.0:
+			break
+		raffica = _botte[i]
+		colpi += 1
+	var dn: Danni = b.giocatore.danni as Danni
+	var perse: PackedStringArray = []
+	for i: int in dn.sagoma.quante:
+		if dn.integ[i] <= 0.0:
+			perse.append(Sagome.NOMI_PARTI[dn.sagoma.parte[i]])
+	_dice("MORTE", "%s · salute 2, 4, 6, 10 s prima: %s · sotto tiro da %.1f s con %d colpi · pilota %.2f · fuoco %.2f · perse: %s · da %s" % [
+		Danni.Stato.keys()[dn.stato], " ".join(prima), _t() - raffica, colpi, dn.salute_pilota, dn.fuoco, ", ".join(perse), String(b.gruppo_di(dn.ultimo_attaccante))])
 
 
 func _nemico_vicino(b: Battaglia) -> float:
@@ -183,6 +212,7 @@ func _evento(e: Evento) -> void:
 			_prima("primo colpo a segno")
 		elif e.chi == io:
 			_presi += 1
+			_botte.append(_t())
 			_prima("mi colpiscono")
 	if not e.tipo in NOTI:
 		return
