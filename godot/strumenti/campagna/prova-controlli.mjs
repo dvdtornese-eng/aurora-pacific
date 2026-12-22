@@ -18,6 +18,8 @@ const GUASTI = { 'op1-m1': {
 }, 'op1-m2': {
   'cosa del formato 3 in una missione del formato 2': m => { m.contraerea[0].spara_a_tutti = true; },
   'velocità chiesta in una missione del formato 2': m => { innesco(m, 'dove_sei').se.di[1] = { tipo: 'velocita', chi: 'giocatore', almeno: 90 }; },
+  'data diversa dalla scheda': m => { m.ambiente.data = '1941-11-31'; },
+  'fuso di un altro oceano': m => { m.ambiente.fuso = -5; },
   'fusti che non bruciano mai con le mitragliatrici': m => { innesco(m, 'brucia').se.di[1].almeno = 900; },
   'il trasporto non scappa mai': m => { nave(m, 'trasporto').nodi = 1; },
   'il trasporto brucia da solo': m => { innesco(m, 'brucia').se.di.push({ tipo: 'tempo', secondi: 90 }); },

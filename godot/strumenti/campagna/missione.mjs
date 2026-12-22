@@ -100,6 +100,9 @@ export function controllaMissione(m, testi, scheda, operazione) {
   for (const b of m.bersagli) dentro(b.pos, b.id);
   for (const c of m.contraerea) if (c.nave ? !navi.has(c.nave) || c.pos : !c.pos) no(c.id, 'una batteria sta su una nave che esiste o in un posto a terra'); else if (c.pos) dentro(c.pos, c.id);
   for (const c of m.contraerea) if (c.spara_a_tutti !== undefined && c.spara_a_tutti !== true) no(c.id, '«spara_a_tutti» è vero oppure non c\'è');
+  const q = m.ambiente, scarto_h = ((q.fuso - q.lon / 15 + 36) % 24) - 12;      // da qui il cielo calcola il sole vero di quel giorno
+  if (q.data !== scheda.data) no('ambiente', `data «${q.data}», la scheda dice ${scheda.data}`);
+  if (!(Math.abs(q.lat) <= 60 && Math.abs(q.lon) <= 180 && Math.abs(q.fuso) <= 14 && Math.abs(scarto_h) <= 2.5)) no('ambiente', 'luogo e fuso non vanno insieme');
   const nuovi = [m.giocatore.armi_cariche, m.ambiente.suolo_m, ...m.bersagli.map(b => b.raffiche_per_cadere), ...m.contraerea.map(c => c.spara_a_tutti)];
   if (m.formato < 3 && nuovi.some(x => x !== undefined)) no('formato', 'usa campi nati con il formato 3');
   if (!(Number.isInteger(m.formato) && m.formato >= 1 && m.formato <= FORMATO.versione)) no('formato', `versione ${m.formato} sconosciuta`);
