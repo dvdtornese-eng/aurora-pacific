@@ -23,6 +23,8 @@ serve in volo (un'ala ripiegata, un tettuccio aperto) e unisce. I vetri veri res
       "gira"      {"perno": [x, y, z], "asse": [x, y, z], "gradi"}; poi "scala": [x, y, z] attorno all'origine; poi "sposta": [x, y, z]
       "fodera"    true = una lamiera disegnata due volte, dentro e fuori alla stessa quota: resta la faccia di fuori (lo spessore lo dà «spesso»)
       "spesso"    metri: una lamiera senza spessore diventa un solido
+      "sciolta"   true, con «spesso»: dove tre lamiere si toccano sullo stesso spigolo (longheroni su una parete, bordo della cabina) ognuna prende
+                  il suo spessore da sola. Se no l'orlo resta aperto e chiudendolo nasce una vela: un coperchio sulla cabina, uno strappo nel raccordo
       "guscio"    true = via le pareti interne: resta solo ciò che si vede da fuori, poi i buchi si chiudono. Con «spesso» prima si dà lo spessore:
                   una fusoliera perde le pareti della coda; le stanze da tenere (cabina, motore) si danno al posto di true: [[[x0, x1], [y0, y1], [z0, z1]], …]
       "facce"     tetto di triangoli (il motore vero ne ha centomila, e si vede appena)
@@ -94,6 +96,8 @@ def componi(d, morbido, file, nuovi=None):
             continue
         if g.get('fodera'):
             _sfodera(k)
+        if g.get('sciolta'):
+            _scioglie(k)
         if 'spesso' in g:
             B.applica(k, 'SOLIDIFY', thickness=g['spesso'], offset=0)
         if g.get('guscio'):
@@ -385,6 +389,22 @@ def _sfodera(k, vicine=4e-3):
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(k.data)
     bm.free()
+
+
+def _scioglie(k):
+    """le lamiere che si toccano in tre o quattro sullo stesso spigolo, o girate una contro l'altra, tornano fogli staccati nello stesso posto"""
+    bm = bmesh.new()
+    bm.from_mesh(k.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    storto = lambda e: len(e.link_loops) == 2 and e.link_loops[0].vert == e.link_loops[1].vert
+    male = [e for e in bm.edges if len(e.link_faces) > 2 or storto(e)]
+    bmesh.ops.split_edges(bm, edges=male)
+    # due fogli che si toccano in un punto solo: l'orlo passerebbe due volte da lì
+    for v in [v for v in bm.verts if not v.is_manifold]:
+        bmesh.utils.vert_separate(v, [e for e in v.link_edges if e.is_boundary])
+    bm.to_mesh(k.data)
+    bm.free()
+    B.di(f'{k.name}: sciolti {len(male)} spigoli di troppe lamiere')
 
 
 def _guscio(k, tieni=(), raggi=64, poco=.1):
