@@ -7296,6 +7296,13 @@
      "ente": "NHHC (Combat Narrative)",
      "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/s/solomon-islands-campaign-x-operations-in-the-new-georgia-area-21-june--august-1943.html",
      "aperta": true
+    },
+    {
+     "id": "F50",
+     "titolo": "Ike Kepford, il pilota di Corsair dei Jolly Rogers a Rabaul",
+     "ente": "Northwestern Magazine",
+     "url": "https://magazine.northwestern.edu/people/ike-kepford-world-war-ii-jolly-rogers-rabaul-corsair-vf-17",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -7308,6 +7315,7 @@
     "Zero del 1943: scegliere fra modello a6m e a6m46 (verde) in base alla livrea.",
     "Livrea, insegne e versione dei Corsair del VF-17 (vedi trailer_base).",
     "Presenza di Judy l'11 novembre: nessuna fonte aperta la cita.",
+    "op6-m4: tempo atmosferico e rotta delle portaerei nel pomeriggio dell'11 novembre 1943, posizione delle navi una rispetto all'altra, e quale portaerei presero di mira i siluranti.",
     "op6-s2: tempo atmosferico del 1 novembre 1943 e quali trasporti fossero più vicini a capo Torokina.",
     "op6-s1: tempo atmosferico del 25 luglio 1943; dove e quando i giapponesi usarono il fumo bianco sulle linee americane; presenza di caccia giapponesi sopra Munda quel pomeriggio."
    ],
@@ -7786,21 +7794,22 @@
      "carico": "nessuno",
      "gesto_unico": "Coprire tre portaerei insieme mentre gli Hellcat decollano sotto attacco: si sceglie quale aiutare.",
      "storicita": "documentata",
-     "briefing_it": "Stamattina hai rifornito sul ponte di una portaerei e sei tornato in quota. Il radar vede una grossa formazione in arrivo da nord-ovest. Prima i picchiatori, poi forse i siluranti bassi sull'acqua. Il carburante dei compagni finisce, i nostri Hellcat stanno ancora decollando. Ferma quello che puoi prima delle navi.",
+     "briefing_it": "I loro aerei sono su Rabaul: sopra le tre portaerei ci sei tu. Il radar vede una grossa formazione in arrivo da nord-ovest. Prima i picchiatori, un gruppo per ogni nave: non puoi coprirle tutte, scegline una. Poi i siluranti bassi sull'acqua. Il carburante dei compagni finisce.",
      "obiettivo": "Le tre portaerei devono restare operative.",
      "stelle": [
-      "Nessun siluro lanciato entro 1.000 metri dalle portaerei",
-      "Nessuna portaerei subisce danni e abbatti almeno 5 aerei da attacco"
+      "Quattro aerosiluranti abbattuti su sei",
+      "Nessun colpo sulle tre portaerei"
      ],
      "svolgimento": [
-      "0:00 pattuglia sopra le portaerei, allarme radar",
-      "0:45 intercettazione lontana dei Val e della scorta Zero",
-      "2:30 picchiate sulle navi, fuoco della flotta",
-      "4:00 checkpoint: primo gruppo di Kate a pelo d'acqua",
-      "5:30 secondo gruppo di siluranti da poppa",
-      "7:00 ultima incursione dispersa, la radio chiude la missione in volo"
+      "0:00 pattuglia sopra le tre portaerei, allarme radar da nord-ovest",
+      "0:20 tre gruppi di picchiatori, uno per nave: le navi chiamano insieme e se ne sceglie una",
+      "0:30 combattimento fra i picchiatori, con gli Zero addosso; ai due gruppi non scelti danno fastidio i compagni",
+      "1:30 picchiate sulle navi, bombe vicine; un Hellcat decolla e abbatte un picchiatore con le ruote ancora fuori",
+      "2:35 checkpoint: il capo resta senza benzina; tre siluranti bassi da ovest, tre da est venti secondi dopo, tutti sulla Bunker Hill",
+      "3:10 la nave salvata ricambia: la Essex con i cannoni, la Bunker Hill con due Hellcat, la Independence con il radar",
+      "4:00 siluri in acqua, la nave vira; poi l'invito a bere un caffè a bordo"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "2:35",
      "obiettivi_dinamici": [
       {
        "se": "i Kate superano i cacciatorpediniere",
@@ -7815,19 +7824,18 @@
        "allora": "liberarlo"
       }
      ],
-     "durata_min": 9,
-     "meteo": "primo pomeriggio, nuvole sparse, vento quasi nullo al mattino, mare calmo [mare del pomeriggio non verificato]",
+     "durata_min": 5,
+     "meteo": "primo pomeriggio, poche nuvole basse, vento quasi nullo al mattino, mare calmo [mare del pomeriggio non verificato]",
      "nemici": [
       "d3a",
       "b5n",
-      "g3m",
       "a6m"
      ],
      "alleati": [
       "f4u",
       "f6f",
-      "MANCA:portaerei_essex (CV Essex e Bunker Hill)",
-      "MANCA:portaerei_leggera_independence",
+      "essex",
+      "independence",
       "fletcher"
      ],
      "documentato": [
@@ -7859,6 +7867,19 @@
        ]
       },
       {
+       "fatto": "L'ultimo Hellcat si era appena staccato dal ponte della Bunker Hill quando un picchiatore gli uscì davanti dalla picchiata: lo abbatté prima ancora di prendere quota.",
+       "fonti": [
+        "F2"
+       ]
+      },
+      {
+       "fatto": "Dopo la battaglia i caccia di base a terra fecero il pieno sulle portaerei; un pilota del VF-17 scese sulla Bunker Hill con quindici galloni nel serbatoio e il comandante gli fece portare un caffè.",
+       "fonti": [
+        "F2",
+        "F50"
+       ]
+      },
+      {
        "fatto": "Il VF-9 era sull'Essex e il VF-18 scortò gli aerei del Bunker Hill: i caccia imbarcati erano Hellcat.",
        "fonti": [
         "F2",
@@ -7868,7 +7889,8 @@
      ],
      "inventato": [
       "Il pilota è immaginario, aggiunto al VF-17 fra i Corsair rimasti sopra le navi.",
-      "La suddivisione in tre fasi giocabili e l'appontaggio finale sono compressi e semplificati."
+      "Un gruppo di tre picchiatori per ogni portaerei, la scelta e il favore che ogni nave ricambia: il gioco le riduce a pochi aerei e a cinque minuti.",
+      "I sei siluranti vanno tutti sulla Bunker Hill, dai due lati."
      ],
      "debriefing_it": "L'attacco durò circa 50 minuti e fallì: nessuna portaerei colpita, pochi feriti, perdite molto alte fra Kate e Val. Fu la prima grande prova delle nuove portaerei classe Essex contro un attacco aereo. L'ammiraglio Koga ritirò poi a Truk ciò che restava dei gruppi imbarcati mandati a Rabaul.",
      "riusa": [

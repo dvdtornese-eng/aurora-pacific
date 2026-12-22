@@ -47,6 +47,7 @@ Le tabelle si generano dai dati con `node godot/strumenti/campagna/genera-schede
 | op5-m3 «Il Mare di Bismarck» | B-25 Mitchell | 3.5 minuti | [op5-m3.md](giocabili/op5-m3.md) |
 | op6-g2 «Il cielo di Rabaul» | A6M Zero | 5.5 minuti | [op6-g2.md](giocabili/op6-g2.md) |
 | op6-m2 «18 aprile» | P-38 Lightning | 3.6 minuti | [op6-m2.md](giocabili/op6-m2.md) |
+| op6-m4 «Armistice Day» | F4U Corsair | 5 minuti | [op6-m4.md](giocabili/op6-m4.md) |
 | op6-s1 «Le batterie di Bibilo Hill» | SBD Dauntless | 4.3 minuti | [op6-s1.md](giocabili/op6-s1.md) |
 | op6-s2 «Ombrello su Torokina» | F4U Corsair | 5 minuti | [op6-s2.md](giocabili/op6-s2.md) |
 | op7-g2 «Sveglia a Truk» | A6M Zero | 4.9 minuti | [op7-g2.md](giocabili/op7-g2.md) |
@@ -287,6 +288,7 @@ Dice anche chi cade e di che cosa e le battute rimaste mute perché chi doveva d
    - `op4-m3` per appontare: la voce che legge le palette (`sentiero`), la nave chiusa e quella aperta, gli aerei parcheggiati, il secondo tentativo, e per due parti della stessa missione unite da un taglio in nero
    - `op5-m1` per chi piomba alle spalle: un gruppo che entra accanto a dove si è in quel momento, la fuga dritta come gesto, un compagno da liberare cadendo dall'alto, l'arrivo dei nostri che chiude la caccia
    - `op5-m3` per le bombe che rimbalzano sull'acqua, per far tacere la contraerea a mitragliate prima di sganciare, per una nave colpita che ne sperona un'altra, e per una seconda strada a chi ha finito le bombe (la nave carica di benzina, con `esplode`)
+   - `op6-m4` per una scelta fatta col muso dell'aereo: tre gruppi, uno per nave, e prende quello a cui il giocatore va addosso (`distanza` e `punta`, un innesco per scelta che esclude gli altri due); agli altri due gruppi si ridà la stessa `picchiata` con un `errore_m` più largo, così la scelta conta senza condannare nessuno; la nave salvata rende un favore diverso nella seconda metà. E per un aereo che parte dal ponte a missione cominciata: `sul_ponte` insieme a `in_attesa`, poi `entra`. Una nave presa da due lati schiva solo quando un lato è libero (`naviga` con `schiva_m` più alto): è quello che rende utile fermare il primo gruppo
    - `op9-m3` per una scorta da far tacere prima della picchiata (i colpi delle mitragliatrici del giocatore su una nave, contati con `COLPO_NAVE`, spengono le sue batterie e fanno entrare i siluranti; chi la salta accende altre quattro batterie), e per una nave che salta in aria senza che nessuno sappia chi l'ha colpita
 2. Scrivi i gruppi e le rotte, poi gli inneschi, poi la sequenza d'apertura, poi come giocano i giocatori finti.
 3. `node godot/strumenti/campagna/prova-a-secco.mjs <id> --racconta` finché tempi e radio tornano, poi `controlla-campagna.mjs` e `genera-schede.mjs`.

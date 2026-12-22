@@ -14,7 +14,7 @@
 | Cacciatorpediniere giapponesi |  | `op1-m2`, `op10-g2`, `op2-g1`, `op2-m2`, `op2-m3`, `op3-g2`, `op3-m3`, `op3-s2`, `op4-g2`, `op4-m4`, `op4-s1`, `op4-s2`, `op5-m3`, `op6-g2`, `op7-m4` |  | il Fubuki va bene | classi diverse, stessa sagoma da lontano |
 | Incrociatore pesante USA |  | `op1-m4`, `op1-s2`, `op2-g2`, `op2-m1`, `op2-m4`, `op2-s1`, `op2-s2`, `op3-m4`, `op4-g1`, `op4-m1`, `op4-m3`, `op7-m1`, `op9-m1` |  | manca; c'è un Indianapolis di Sketchfab, licenza [DA VERIFICARE] | uno solo basta per tutti e sette; in op3-m4 tre stanno intorno alla Yorktown e si vedono da vicino |
 | TBF Avenger |  | `op3-g2`, `op3-m2`, `op4-g2`, `op4-m4`, `op6-s1`, `op7-g2`, `op7-m1`, `op7-m3`, `op8-m3`, `op9-g1`, `op9-g2`, `op9-m3` | 7 | c'è: `giocatore-tbf.glb` (Meshy) | il giocatore lo pilota; poi fa anche le veci del TBD |
-| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op5-m1`, `op6-s2`, `op9-m1`, `op9-s1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
+| D3A Val |  | `op1-m1`, `op1-s1`, `op10-m4`, `op2-m4`, `op3-m1`, `op3-m4`, `op4-m1`, `op5-m1`, `op6-m4`, `op6-s2`, `op9-m1`, `op9-s1` |  | manca: quello che abbiamo è un relitto; candidato gratuito CC BY di helijah su Sketchfab | carrello fisso, si riconosce da lontano; oggi al suo posto vola il B5N |
 | Nave da trasporto |  | `op1-m2`, `op2-m2`, `op4-g1`, `op4-g2`, `op4-m4`, `op4-s1`, `op5-m3`, `op6-s2`, `op7-m4`, `op9-s2` |  | manca | è un obiettivo facoltativo e ha i fusti sul ponte; serve a molte missioni della campagna |
 | Incrociatore leggero giapponese |  | `op1-m2`, `op10-g2`, `op2-s1`, `op3-m2`, `op3-s1`, `op4-m3`, `op4-s2`, `op9-g1`, `op9-m3` |  | manca | uno solo basta: il Nagara a tre fumaioli |
 | G4M Betty |  | `op1-m4`, `op2-m1`, `op2-s2`, `op4-g1`, `op4-m2`, `op6-m2`, `op7-m1`, `op9-s2` | 1 | c'è: `aereo-g3m.glb` (Meshy), che nonostante il nome è un G4M | nove in formazione: serve anche leggero da lontano; poi fa le veci del G3M |
@@ -30,11 +30,12 @@
 | G3M Nell |  | `op1-g1`, `op1-g2`, `op1-s2` | 1 | fatto: `godot/mezzi/aerei/g3m` (22/12) | in op1-g1 se ne scortano nove, da vicino; in op1-g2 si pilota |
 | Cacciatorpediniere classe Akizuki |  | `op10-g2`, `op9-g1`, `op9-m3` |  | manca; il Fubuki può farne le veci | in op9-g1, vicino alla Zuikaku: più grande del Fubuki, un solo fumaiolo grosso e quattro torri doppie contraeree |
 | Corazzata classe Kongo |  | `op3-g2`, `op3-m3`, `op3-s1` |  | manca; la corazzata Meshy che abbiamo è americana | fa da sfondo alle portaerei |
+| Portaerei classe Essex |  | `op6-m4`, `op7-m1`, `op9-m1` |  | manca | dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE] |
 | P-40 Warhawk |  | `op1-g1`, `op1-m1` | 1 | fatto: `godot/mezzi/aerei/p40` (22/12) | prima missione della campagna; serve anche come nemico a op1-g1 |
 | B-26 Marauder |  | `op3-g2`, `op3-m2` |  | manca; il B-25 Meshy c'è (`giocatore-b25`) e può farne le veci | due soli, lontani dal giocatore: conviene preparare il B-25, che si pilota in altre missioni |
 | Petroliera |  | `op1-s1`, `op8-m3` |  | manca | in op1-s1 passa e basta; in op8-m3 ci si vola sopra e la sua prua indica dove andare: scafo basso, plancia al centro, macchine a poppa |
 | Corazzata portaerei Ise |  | `op9-g1`, `op9-m3` |  | manca; la Haruna può farne le veci solo da lontano | in op9-g1, a due chilometri dalla Zuikaku: davanti è una corazzata, a poppa ha un ponte corto per gli aerei al posto delle ultime torri |
-| Portaerei classe Essex |  | `op7-m1`, `op9-m1` |  | manca | dal 1943 è la portaerei di quasi tutta la campagna; oggi al suo posto c'è la Yorktown, più corta di venti metri [DA VERIFICARE] |
+| Portaerei leggera classe Independence |  | `op6-m4`, `op7-m1` |  | manca | ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave |
 | Nakajima B6N2 «Jill» |  | `op8-g1`, `op8-m2` |  | manca | aerosilurante del 1944: da lontano il Kate gli somiglia, ma il Jill ha un motore più grosso e la deriva inclinata in avanti |
 | Corazzata North Carolina |  | `op4-m1`, `op4-m3` |  | da controllare: la corazzata Meshy americana che abbiamo può andare bene | vale anche per la South Dakota di op4-m3, vista da due chilometri; in op4-m1 sta a due chilometri dalla Enterprise e la radio ne parla: oggi al suo posto c'è la Haruna, che è giapponese |
 | Cacciatorpediniere classe Akizuki |  | `op9-g1`, `op9-m3` |  | manca; il Fubuki può farne le veci | in op9-m3 lo si mitraglia da vicino e poi salta in aria: quattro torri doppie da 100, due avanti e due dietro, un solo fumaiolo grosso che si riconosce subito [DA VERIFICARE le misure] |
@@ -48,7 +49,6 @@
 | Corazzata Yamato |  | `op10-g2` |  | manca; la Haruna può farne le veci solo da lontano | in op10-g2 si vola accanto a lei a bassa quota, in op10-m3 è il bersaglio: 263 metri, tre torri triple enormi, un solo fumaiolo inclinato, la torre di comando alta e liscia [DA VERIFICARE le misure] |
 | Portaerei classe Hiyo |  | `op8-m3` |  | manca; la Hiryu può farne le veci | due in op8-m3, contate da quattro chilometri: 219 metri, nate come transatlantici, isola grande a dritta con il fumaiolo piegato in fuori [DA VERIFICARE le misure] |
 | Corazzata Nagato |  | `op8-m3` |  | manca; la Haruna può farne le veci | in op8-m3 si vede da quattro chilometri, vicino alla Junyo |
-| Portaerei leggera classe Independence |  | `op7-m1` |  | manca | ponte stretto su uno scafo da incrociatore e quattro fumaioli piccoli a dritta: accanto alla Essex si vede subito che è un'altra nave |
 | Yokosuka D4Y1 «Judy» |  | `op8-m2` |  | manca | picchiatore veloce con il motore in linea e il muso sottile: il Kate che lo sostituisce è quello che si nota di più |
 | Incrociatore antiaereo Atlanta |  | `op4-m1` |  | manca; va bene anche l'incrociatore pesante USA | otto torri piccole: si nota solo da vicino |
 | Posamine Okinoshima |  | `op2-m2` |  | manca; il Fubuki può farne le veci | bersaglio della prima picchiata di op2-m2, legato fra due cacciatorpediniere: 125 metri, i piloti lo presero per un incrociatore leggero |
@@ -100,6 +100,7 @@
 | `op5-m3` | nessuno | huon |
 | `op6-g2` | nessuno | rabaul |
 | `op6-m2` | nessuno | buin |
+| `op6-m4` | nessuno | mare |
 | `op6-s1` | nessuno | munda |
 | `op6-s2` | nessuno | torokina |
 | `op7-g2` | nessuno | truk |
