@@ -1,0 +1,57 @@
+#version 450
+// Fonde le nuvole di questo fotogramma con quelle di prima, riportate dove stanno adesso (il punto si ricalcola dalla
+// distanza, tenendo conto di camera, vento e scatti dell'origine). La storia si stringe attorno ai colori dei vicini di
+// adesso: niente scie dietro agli aerei. Dopo un salto della camera si ricomincia da capo (nuvole/volume/effetto.gd).
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0, std140) uniform Parametri {
+	mat4 inv_proiezione;
+	mat4 camera;
+	mat4 prima;        // dal mondo di allora allo schermo di allora
+	vec4 misure;       // ridotto.xy, peso del fotogramma nuovo, -
+	vec4 vento;        // xy spostamento di adesso, zw di allora
+} u;
+layout(set = 0, binding = 1) uniform sampler2D grezzo;
+layout(set = 0, binding = 2) uniform sampler2D grezzo_dist;
+layout(set = 0, binding = 3) uniform sampler2D storia;
+layout(set = 0, binding = 4, rgba16f) uniform writeonly image2D fuori;
+
+void main() {
+	ivec2 px = ivec2(gl_GlobalInvocationID.xy);
+	ivec2 misura = ivec2(u.misure.xy);
+	if (any(greaterThanEqual(px, misura))) return;
+	vec4 ora = texelFetch(grezzo, px, 0);
+	vec4 media = vec4(0.0), quadri = vec4(0.0);
+	float vicina = 65000.0;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			ivec2 p = clamp(px + ivec2(i, j), ivec2(0), misura - 1);
+			vec4 c = texelFetch(grezzo, p, 0);
+			media += c;
+			quadri += c * c;
+			vec2 d = texelFetch(grezzo_dist, p, 0).rg;
+			if (c.a > 0.02) vicina = min(vicina, d.y);
+		}
+	}
+	media /= 9.0;
+	vec4 scarto = sqrt(max(quadri / 9.0 - media * media, vec4(0.0))) * 1.25 + 0.004;
+
+	float peso = u.misure.z;
+	vec4 esce = ora;
+	if (peso < 1.0) {
+		float dist = vicina < 65000.0 ? vicina : 20000.0;
+		vec2 uv = (vec2(px) + 0.5) / u.misure.xy;
+		vec4 v = u.inv_proiezione * vec4(uv * 2.0 - 1.0, 0.5, 1.0);
+		vec3 dir = normalize(mat3(u.camera) * normalize(v.xyz / v.w));
+		vec3 p = u.camera[3].xyz + dir * dist;
+		p.xz += u.vento.zw - u.vento.xy;
+		vec4 q = u.prima * vec4(p, 1.0);
+		vec2 uvp = q.xy / q.w * 0.5 + 0.5;
+		if (q.w > 0.0 && all(greaterThan(uvp, vec2(0.0))) && all(lessThan(uvp, vec2(1.0)))) {
+			vec4 h = textureLod(storia, uvp, 0.0);
+			h = clamp(h, media - scarto, media + scarto);
+			esce = mix(h, ora, peso);
+		}
+	}
+	imageStore(fuori, px, esce);
+}

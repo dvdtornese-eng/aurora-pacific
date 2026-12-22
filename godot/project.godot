@@ -1,0 +1,140 @@
+; Aurora Pacific 3D. Un solo progetto per computer e telefoni. Struttura e contratti: CONTRATTI.md
+; Questo file lo cambia solo l'integratore (docs/godot/G1-ARCHITETTURA.md, «Chi possiede che cosa»).
+config_version=5
+
+[application]
+
+config/name="Aurora Pacific 3D"
+config/version="0.1.0"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="AuroraPacific3D"
+config/icon="res://icona.png"
+run/main_scene="res://avvio/principale.tscn"
+run/max_fps=0
+boot_splash/bg_color=Color(0.02, 0.04, 0.07, 1)
+
+[audio]
+
+general/ios/session_category=3
+
+[autoload]
+
+Impostazioni="*res://comune/impostazioni.gd"
+Mondo="*res://comune/stato_mondo.gd"
+Sessione="*res://comune/sessione.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/integer_division=0
+gdscript/warnings/missing_await=1
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+
+[layer_names]
+
+3d_render/layer_1="mondo"
+3d_render/layer_2="aereo_giocatore"
+3d_render/layer_3="cabina"
+3d_physics/layer_1="terreno"
+3d_physics/layer_2="mezzi"
+3d_physics/layer_3="rottami"
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=4
+common/physics_interpolation=false
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=2048
+
+[shader_globals]
+
+origine={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
+sole_dir={
+"type": "vec3",
+"value": Vector3(0.5, 0.7, -0.3)
+}
+sole_colore={
+"type": "vec3",
+"value": Vector3(1, 0.95, 0.88)
+}
+ora_giorno={
+"type": "float",
+"value": 11.0
+}
+buio={
+"type": "float",
+"value": 0.0
+}
+tempesta={
+"type": "float",
+"value": 0.0
+}
+copertura={
+"type": "float",
+"value": 0.35
+}
+vento={
+"type": "vec2",
+"value": Vector2(-5.4, 7.2)
+}
+tempo_mondo={
+"type": "float",
+"value": 0.0
+}
+nebbia_densita={
+"type": "float",
+"value": 1.0
+}
+fondale_mappa={
+"type": "sampler2D",
+"value": ""
+}
+fondale_rettangolo={
+"type": "vec4",
+"value": Vector4(-8000, -8000, 16000, 16000)
+}
+fondale_quote={
+"type": "vec2",
+"value": Vector2(-60, 1200)
+}
+scie_mappa={
+"type": "sampler2D",
+"value": ""
+}
+scie_rettangolo={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+cielo_lut={
+"type": "sampler3D",
+"value": ""
+}
+nuvole_ombra={
+"type": "sampler2D",
+"value": ""
+}
+nuvole_ombra_rettangolo={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}

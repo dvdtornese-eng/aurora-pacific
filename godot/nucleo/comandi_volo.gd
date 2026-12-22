@@ -1,0 +1,34 @@
+class_name ComandiVolo
+extends RefCounted
+## Quello che un pilota (giocatore o computer) chiede all'aereo in un passo. Uguale per tutti: è la regola che rende credibili
+## gli aerei del computer, che volano con la stessa fisica del giocatore.
+
+var rollio: float = 0.0       ## -1..1, + = ala destra giù
+var beccheggio: float = 0.0   ## -1..1, + = si tira, muso su
+var imbardata: float = 0.0    ## -1..1, + = pedale destro, muso a destra
+var manetta: float = 0.7      ## 0..1
+var emergenza: bool = false   ## potenza d'emergenza (il TURBO di oggi)
+var freno: bool = false       ## motore al minimo e aerofreni dove ci sono (il FRENO di oggi)
+var freni_picchiata: bool = false  ## aerofreni da picchiata aperti (SBD, D3A): resta come lo si lascia
+var flap: float = 0.0         ## 0..1
+var carrello: bool = false    ## true = giù
+var fuoco: bool = false       ## mitragliatrici
+var fuoco_cannone: bool = false
+var sgancio: bool = false     ## bomba, razzi o siluro: quale, lo dice il carico scelto
+var ordine: int = 0           ## ordine ai gregari dato in questo passo, 0 = nessuno (1..15: dati/ordini.json)
+
+
+func azzera() -> void:
+	rollio = 0.0
+	beccheggio = 0.0
+	imbardata = 0.0
+	manetta = 0.7
+	emergenza = false
+	freno = false
+	freni_picchiata = false
+	flap = 0.0
+	carrello = false
+	fuoco = false
+	fuoco_cannone = false
+	sgancio = false
+	ordine = 0

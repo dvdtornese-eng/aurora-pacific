@@ -1,0 +1,331 @@
+{
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Kaga quando la missione comincia, in mare aperto a nord-ovest di Midway. Tutti i numeri sono scelte di gioco da tarare, tranne quelli elencati in «storici».",
+ "id": "op3-m3",
+ "formato": 2,
+ "durata_prevista_s": [260, 400],
+ "apertura_s": 15,
+ "ambiente": { "mappa": "mare", "data": "1942-06-04", "fuso": -12, "lat": 30.35, "lon": -179.3, "ora": 10.37, "livello": 0.2, "foschia": 0.15, "vento": [-2.4, 0, -2.4] },
+ "area": { "centro": [2500, 5000], "raggio_m": 20000, "tetto_m": 5200, "richiamo": "op3-m3.radio.torna" },
+ "regole": { "attaccanti_sul_giocatore_max": 2 },
+ "ripiego_modelli": { "tbd": "tbf", "kaga": "portaereiGiap", "akagi": "portaereiGiap", "soryu": "portaereiGiap", "haruna": "trento", "hagikaze": "fubuki", "maikaze": "fubuki" },
+
+ "punti": {
+  "varco": [-440, 40, 5090],
+  "casa": [8500, 300, 18500],
+  "nord_est": [3000, 60, -12500]
+ },
+
+ "giocatore": {
+  "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "carico": "bombe_500_100_100",
+  "pos": [6050, 4570, 2523], "rotta": 285, "velocita": 82, "manetta": 0.7
+ },
+
+ "gruppi": [
+  { "id": "capo", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "carico": "bombe_500_100_100",
+   "accanto": { "a": "giocatore", "scarto": [75, -50, 8] },
+   "compito": { "tipo": "picchiata", "bersagli": ["kaga"], "aerei_per_bersaglio": 1, "separa_a_m": 1700, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 60, "uscita": "varco" } },
+  { "id": "testa", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "carico": "bombe_500_100_100",
+   "accanto": { "a": "giocatore", "scarto": [130, -110, 14] },
+   "compito": { "tipo": "picchiata", "bersagli": ["kaga"], "aerei_per_bersaglio": 2, "separa_a_m": 1700, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 60, "uscita": "varco" } },
+  { "id": "compagni", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "carico": "bombe_500_100_100",
+   "accanto": { "a": "giocatore", "scarto": [-60, 45, -4] },
+   "compito": { "tipo": "picchiata", "bersagli": ["kaga"], "aerei_per_bersaglio": 2, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 60, "uscita": "varco" } },
+  { "id": "coda", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "carico": "bombe_500_100_100",
+   "accanto": { "a": "giocatore", "scarto": [-900, 90, 20] },
+   "compito": { "tipo": "picchiata", "bersagli": ["kaga"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 60, "uscita": "varco" } },
+  { "id": "bomba6", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 3, "formazione": "vic", "esperienza": "veterano", "carico": "bomba_1000",
+   "accanto": { "a": "giocatore", "scarto": [-160, 480, -60] },
+   "compito": { "tipo": "picchiata", "bersagli": ["akagi"], "aerei_per_bersaglio": 3, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 3, "errore_m": 60, "uscita": "casa" } },
+  { "id": "yorktown", "tipo": "sbd", "parte": "usa", "ruolo": "picchiatore", "quanti": 4, "formazione": "vic", "esperienza": "veterano", "carico": "bomba_1000",
+   "pos": [10030, 4420, 1500], "rotta": 321, "velocita": 85,
+   "compito": { "tipo": "picchiata", "bersagli": ["soryu"], "aerei_per_bersaglio": 4, "separa_a_m": 1500, "sgancio_quota_m": 600, "intervallo_s": 3, "errore_m": 60, "uscita": "casa" } },
+  { "id": "siluranti", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "colonna", "esperienza": "normale",
+   "pos": [6200, 60, -3800], "rotta": 340, "velocita": 55,
+   "compito": { "tipo": "rotta", "punti": [[3000, 60, -12500]], "poi": "esci" } },
+
+  { "id": "zero_bassi", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "shotai", "esperienza": "veterano",
+   "pos": [6900, 260, -2300], "rotta": 335, "velocita": 105,
+   "compito": { "tipo": "attacca", "gruppi": ["siluranti"], "stile": "passata" } },
+  { "id": "zero_coda", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "shotai", "esperienza": "veterano",
+   "pos": [3600, 200, -4200], "rotta": 225, "velocita": 100,
+   "compito": { "tipo": "pattuglia", "centro": "akagi", "raggio_m": 2500, "ingaggia_m": 0 } },
+  { "id": "zero_fronte", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "shotai", "esperienza": "normale", "in_attesa": true,
+   "pos": [7500, 500, 16500], "rotta": 325, "velocita": 105,
+   "compito": { "tipo": "attacca", "gruppi": ["giocatore", "compagni"], "stile": "passata" } }
+ ],
+
+ "navi": [
+  { "id": "kaga", "tipo": "kaga", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 0], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
+  { "id": "akagi", "tipo": "akagi", "classe": "portaerei", "parte": "giappone", "pos": [900, 0, -3200], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "soryu", "tipo": "soryu", "classe": "portaerei", "parte": "giappone", "pos": [5600, 0, -6600], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-4200, 0, -600], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "scorta_est", "tipo": "hagikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [3500, 0, 2500], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "scorta_sud", "tipo": "maikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, 4000], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+ ],
+
+ "bersagli": [],
+
+ "contraerea": [
+  { "id": "fuoco_kaga", "parte": "giappone", "nave": "kaga", "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.2 },
+  { "id": "fuoco_akagi", "parte": "giappone", "nave": "akagi", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.15 },
+  { "id": "fuoco_haruna", "parte": "giappone", "nave": "haruna", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.2 },
+  { "id": "fuoco_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.35 },
+  { "id": "fuoco_sud", "parte": "giappone", "nave": "scorta_sud", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.35 }
+ ],
+
+ "obiettivi": [
+  { "id": "bomba", "genere": "principale", "testo": "op3-m3.obiettivo.bomba",
+   "riesce": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
+    { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sopra_m": 15500 },
+    { "tipo": "una", "di": [
+     { "tipo": "dopo", "innesco": "tre_non_risponde", "secondi": 5 },
+     { "tipo": "dopo", "innesco": "uscita", "secondi": 210 } ] } ] },
+   "fallisce": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "finite", "secondi": 4 },
+    { "tipo": "dopo", "innesco": "tardi", "secondi": 3 } ] } },
+  { "id": "secondo", "genere": "dinamico", "testo": "op3-m3.obiettivo.secondo",
+   "quando": { "tipo": "dopo", "innesco": "mancata", "secondi": 0 },
+   "riesce": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 },
+   "fallisce": { "tipo": "una", "di": [
+    { "tipo": "dopo", "innesco": "finite", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "tardi", "secondi": 0 } ] } },
+  { "id": "stringiti", "genere": "dinamico", "testo": "op3-m3.obiettivo.stringiti",
+   "quando": { "tipo": "dopo", "innesco": "ritrovo", "secondi": 0 },
+   "riesce": { "tipo": "dopo", "innesco": "fuoco_incrociato", "secondi": 0 },
+   "fallisce": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "compagni", "al_massimo": 0 },
+    { "tipo": "dopo", "innesco": "mollano", "secondi": 0 } ] } },
+  { "id": "davanti", "genere": "dinamico", "testo": "op3-m3.obiettivo.davanti",
+   "quando": { "tipo": "dopo", "innesco": "due_davanti", "secondi": 0 },
+   "riesce": { "tipo": "abbattuti", "gruppo": "zero_fronte", "almeno": 1 },
+   "fallisce": { "tipo": "dopo", "innesco": "strada_libera", "secondi": 0 } }
+ ],
+
+ "esito": {
+  "vittoria": { "se": { "tipo": "obiettivo", "id": "bomba", "stato": "riuscito" }, "attesa_s": 12 },
+  "sconfitta": { "se": { "tipo": "una", "di": [
+    { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 },
+    { "tipo": "obiettivo", "id": "bomba", "stato": "fallito" } ] }, "attesa_s": 7 }
+ },
+
+ "stelle": [
+  { "testo": "op3-m3.stella.1", "se": { "tipo": "obiettivo", "id": "bomba", "stato": "riuscito" } },
+  { "testo": "op3-m3.stella.2", "se": { "tipo": "dopo", "innesco": "prima_buona", "secondi": 0 } },
+  { "testo": "op3-m3.stella.3", "se": { "tipo": "salute", "chi": "giocatore", "almeno": 0.5 } }
+ ],
+
+ "inneschi": [
+  { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
+   { "tipo": "fase", "id": "avvicinamento" },
+   { "tipo": "proteggi", "gruppo": "capo", "secondi": 400, "salute_minima": 0.4 },
+   { "tipo": "proteggi", "gruppo": "compagni", "secondi": 400, "salute_minima": 0.35 } ] },
+  { "id": "flotta", "se": { "tipo": "tempo", "secondi": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.flotta", "da": "capo" } ] },
+  { "id": "nessuno", "se": { "tipo": "tempo", "secondi": 6.6 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.nessuno", "da": "giocatore" } ] },
+  { "id": "ordine", "se": { "tipo": "tempo", "secondi": 16 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.ordine", "da": "capo" } ] },
+  { "id": "in_basso", "se": { "tipo": "tempo", "secondi": 28 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.in_basso", "da": "giocatore" } ] },
+  { "id": "freni", "se": { "tipo": "distanza", "a": "capo", "b": "kaga", "sotto_m": 3200 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.freni", "da": "capo" } ] },
+  { "id": "giu", "se": { "tipo": "distanza", "a": "capo", "b": "kaga", "sotto_m": 1650 }, "allora": [
+   { "tipo": "fase", "id": "picchiata" },
+   { "tipo": "ripresa" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.giu", "da": "capo", "urgente": true } ] },
+
+  { "id": "diecimila", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "giu", "secondi": 0 }, { "tipo": "quota", "chi": "giocatore", "sotto_m": 3050 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.diecimila", "da": "giocatore", "urgente": true } ] },
+  { "id": "ottomila", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "diecimila", "secondi": 0 }, { "tipo": "quota", "chi": "giocatore", "sotto_m": 2440 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.ottomila", "da": "giocatore", "urgente": true } ] },
+  { "id": "seimila", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "ottomila", "secondi": 0 }, { "tipo": "quota", "chi": "giocatore", "sotto_m": 1830 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.seimila", "da": "giocatore", "urgente": true } ] },
+  { "id": "quattromila", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "seimila", "secondi": 0 }, { "tipo": "quota", "chi": "giocatore", "sotto_m": 1240 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.quattromila", "da": "giocatore", "urgente": true } ] },
+  { "id": "sgancia_ora", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "quattromila", "secondi": 0 }, { "tipo": "quota", "chi": "giocatore", "sotto_m": 830 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_bomba", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.sgancia_ora", "da": "giocatore", "urgente": true } ] },
+  { "id": "troppo_basso", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "quattromila", "secondi": 0 }, { "tipo": "quota", "chi": "giocatore", "sotto_m": 420 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_bomba", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.tira_su", "da": "giocatore", "urgente": true } ] },
+  { "id": "oltre", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "giu", "secondi": 13 }, { "tipo": "quota", "chi": "giocatore", "sopra_m": 3700 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_bomba", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.oltre", "da": "giocatore", "urgente": true } ] },
+  { "id": "richiama", "se": { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "giu", "secondi": 48 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_bomba", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.richiama", "da": "capo" } ] },
+
+  { "id": "prima_bomba", "se": { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "nome": "bomba", "almeno": 1 }, "allora": [
+   { "tipo": "contraerea", "stato": "fuoco" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.fuori", "da": "giocatore", "urgente": true } ] },
+  { "id": "prima_buona", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "kaga", "da": "giocatore", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 2 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.presa", "da": "giocatore", "urgente": true } ] },
+  { "id": "presa_dopo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "kaga", "da": "giocatore", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_buona", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.presa_dopo", "da": "giocatore", "urgente": true } ] },
+  { "id": "altra", "se": { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "akagi", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.altra", "da": "giocatore", "urgente": true } ] },
+  { "id": "a_segno", "se": { "tipo": "una", "di": [
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "kaga", "da": "giocatore", "almeno": 1 },
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "akagi", "da": "giocatore", "almeno": 1 },
+    { "tipo": "evento", "evento": "NAVE_COLPITA", "chi": "soryu", "da": "giocatore", "almeno": 1 } ] }, "allora": [
+   { "tipo": "fase", "id": "uscita" } ] },
+  { "id": "mancata", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "SCOPPIO_BOMBA", "da": "giocatore", "nome": "mare", "almeno": 1 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.mancata", "da": "giocatore" } ] },
+  { "id": "risali", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "mancata", "secondi": 20 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.risali", "da": "capo" } ] },
+  { "id": "finite", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "giocatore", "almeno": 3 },
+    { "tipo": "ordigni", "gruppo": "giocatore", "al_massimo": 0 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 } } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.finite", "da": "giocatore", "urgente": true } ] },
+  { "id": "tardi", "se": { "tipo": "una", "di": [
+    { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "giu", "secondi": 92 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "prima_bomba", "secondi": 0 } } ] },
+    { "tipo": "tutte", "di": [ { "tipo": "dopo", "innesco": "mancata", "secondi": 125 }, { "tipo": "non", "di": { "tipo": "dopo", "innesco": "a_segno", "secondi": 0 } } ] } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.tardi", "da": "capo", "urgente": true } ] },
+
+  { "id": "kaga_ancora", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "coda", "almeno": 1 },
+    { "tipo": "dopo", "innesco": "giu", "secondi": 56 } ] }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "kaga", "colpi": 2 } ] },
+  { "id": "brucia", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "kaga_ancora", "secondi": 0 },
+    { "tipo": "dopo", "innesco": "prima_bomba", "secondi": 8 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.brucia", "da": "giocatore" } ] },
+  { "id": "akagi_presa", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "bomba6", "almeno": 1 },
+    { "tipo": "dopo", "innesco": "giu", "secondi": 64 } ] }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "akagi", "colpi": 1 } ] },
+  { "id": "soryu_presa", "se": { "tipo": "tutte", "di": [
+    { "tipo": "evento", "evento": "SGANCIO", "chi": "yorktown", "almeno": 1 },
+    { "tipo": "dopo", "innesco": "giu", "secondi": 72 } ] }, "allora": [
+   { "tipo": "colpisci", "bersaglio": "soryu", "colpi": 3 } ] },
+
+  { "id": "uscita", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "a_segno", "secondi": 5 },
+    { "tipo": "quota", "chi": "giocatore", "sopra_m": 15 } ] }, "allora": [
+   { "tipo": "ripresa" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.varco", "da": "capo", "urgente": true },
+   { "tipo": "abbatti", "gruppo": "testa", "quanti": 1, "paracadute": false } ] },
+  { "id": "varco_a_sinistra", "ripete_ogni_s": 12, "volte": 2, "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "uscita", "secondi": 9 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "uniti", "secondi": 0 } },
+    { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sotto_m": 5000 },
+    { "tipo": "punta", "chi": "giocatore", "verso": "varco", "oltre_gradi": 55, "lato": "sinistra" } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.varco_sinistra", "da": "capo" } ] },
+  { "id": "varco_a_destra", "ripete_ogni_s": 12, "volte": 2, "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "uscita", "secondi": 9 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "uniti", "secondi": 0 } },
+    { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sotto_m": 5000 },
+    { "tipo": "punta", "chi": "giocatore", "verso": "varco", "oltre_gradi": 55, "lato": "destra" } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.varco_destra", "da": "capo" } ] },
+  { "id": "zeri", "se": { "tipo": "dopo", "innesco": "uscita", "secondi": 14 }, "allora": [
+   { "tipo": "fase", "id": "caccia" },
+   { "tipo": "compito", "gruppo": "zero_coda", "compito": { "tipo": "attacca", "gruppi": ["giocatore", "compagni"], "stile": "coda" } },
+   { "tipo": "radio", "battuta": "op3-m3.radio.zeri", "da": "giocatore", "urgente": true } ] },
+  { "id": "ritrovo", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "zeri", "secondi": 5 },
+    { "tipo": "vivi", "gruppo": "compagni", "almeno": 1 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "compagni", "compito": { "tipo": "guida", "chi": "giocatore", "punti": [[-440, 40, 5090], [8500, 300, 18500]], "davanti_m": 250 } },
+   { "tipo": "radio", "battuta": "op3-m3.radio.ritrovo", "da": "compagni" } ] },
+  { "id": "uniti", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "ritrovo", "secondi": 8 },
+    { "tipo": "distanza", "a": "giocatore", "b": "compagni", "sotto_m": 150 },
+    { "tipo": "attivi", "gruppo": "zero_coda", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.uniti", "da": "compagni" } ] },
+  { "id": "fuoco_incrociato", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "uniti", "secondi": 15 },
+    { "tipo": "distanza", "a": "giocatore", "b": "compagni", "sotto_m": 250 },
+    { "tipo": "attivi", "gruppo": "zero_coda", "almeno": 1 } ] }, "allora": [
+   { "tipo": "abbatti", "gruppo": "zero_coda", "quanti": 1, "paracadute": false },
+   { "tipo": "radio", "battuta": "op3-m3.radio.incrociato", "da": "giocatore" },
+   { "tipo": "compito", "gruppo": "zero_coda", "compito": { "tipo": "rientra", "verso": "akagi" } } ] },
+  { "id": "da_solo", "ripete_ogni_s": 26, "volte": 2, "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "ritrovo", "secondi": 24 },
+    { "tipo": "distanza", "a": "giocatore", "b": "compagni", "sopra_m": 400 },
+    { "tipo": "attivi", "gruppo": "zero_coda", "almeno": 1 } ] }, "allora": [
+   { "tipo": "radio", "battuta": ["op3-m3.radio.da_solo", "op3-m3.radio.pochi_colpi"], "da": "giocatore" } ] },
+  { "id": "mollano", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "zeri", "secondi": 30 },
+    { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sopra_m": 8500 },
+    { "tipo": "attivi", "gruppo": "zero_coda", "almeno": 1 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "zero_coda", "compito": { "tipo": "rientra", "verso": "akagi" } },
+   { "tipo": "radio", "battuta": "op3-m3.radio.mollano", "da": "giocatore" } ] },
+
+  { "id": "uno_brucia", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "uscita", "secondi": 40 },
+    { "tipo": "vivi", "gruppo": "testa", "almeno": 1 } ] }, "allora": [
+   { "tipo": "abbatti", "gruppo": "testa", "paracadute": false },
+   { "tipo": "radio", "battuta": "op3-m3.radio.uno_brucia", "da": "giocatore" } ] },
+  { "id": "tre_fuochi", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "soryu_presa", "secondi": 5 },
+    { "tipo": "dopo", "innesco": "uscita", "secondi": 50 },
+    { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sopra_m": 5500 } ] }, "allora": [
+   { "tipo": "fase", "id": "tre_fuochi" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.tre_fuochi", "da": "giocatore" } ] },
+  { "id": "la_quarta", "se": { "tipo": "dopo", "innesco": "tre_fuochi", "secondi": 9 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.quarta", "da": "capo" } ] },
+  { "id": "altri_due", "se": { "tipo": "dopo", "innesco": "tre_fuochi", "secondi": 0 }, "allora": [
+   { "tipo": "entra", "gruppo": "zero_fronte" } ] },
+  { "id": "due_davanti", "se": { "tipo": "tutte", "di": [
+    { "tipo": "dopo", "innesco": "altri_due", "secondi": 14 },
+    { "tipo": "non", "di": { "tipo": "dopo", "innesco": "basta", "secondi": 0 } },
+    { "tipo": "distanza", "a": "giocatore", "b": "zero_fronte", "sotto_m": 3500 } ] }, "allora": [
+   { "tipo": "fase", "id": "di_fronte" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.due_davanti", "da": "compagni", "urgente": true } ] },
+  { "id": "uno_giu", "se": { "tipo": "abbattuti", "gruppo": "zero_fronte", "da": "giocatore", "almeno": 1 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.uno_giu", "da": "compagni" } ] },
+  { "id": "basta", "se": { "tipo": "tutte", "di": [
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "due_davanti", "secondi": 38 }, { "tipo": "dopo", "innesco": "altri_due", "secondi": 109 } ] },
+    { "tipo": "attivi", "gruppo": "zero_fronte", "almeno": 1 } ] }, "allora": [
+   { "tipo": "compito", "gruppo": "zero_fronte", "compito": { "tipo": "rientra", "verso": "akagi" } } ] },
+  { "id": "strada_libera", "se": { "tipo": "tutte", "di": [
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "due_davanti", "secondi": 8 }, { "tipo": "dopo", "innesco": "altri_due", "secondi": 110 } ] },
+    { "tipo": "attivi", "gruppo": ["zero_fronte", "zero_coda"], "al_massimo": 0 } ] }, "allora": [
+   { "tipo": "fase", "id": "appello" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.strada_libera", "da": "giocatore" } ] },
+  { "id": "appello", "se": { "tipo": "dopo", "innesco": "strada_libera", "secondi": 7 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.appello", "da": "capo" } ] },
+  { "id": "otto_risponde", "se": { "tipo": "dopo", "innesco": "appello", "secondi": 4 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.otto", "da": "compagni" } ] },
+  { "id": "nove_risponde", "se": { "tipo": "dopo", "innesco": "appello", "secondi": 9 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.nove", "da": "giocatore" } ] },
+  { "id": "tre_non_risponde", "se": { "tipo": "dopo", "innesco": "appello", "secondi": 14 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.tre", "da": "capo" } ] },
+
+  { "id": "non_restare", "ripete_ogni_s": 28, "volte": 6, "se": { "tipo": "tutte", "di": [
+    { "tipo": "una", "di": [ { "tipo": "dopo", "innesco": "tre_non_risponde", "secondi": 22 }, { "tipo": "dopo", "innesco": "mollano", "secondi": 22 } ] },
+    { "tipo": "distanza", "a": "giocatore", "b": "kaga", "sotto_m": 15000 } ] }, "allora": [
+   { "tipo": "radio", "battuta": ["op3-m3.radio.rotta", "op3-m3.radio.non_restare"], "da": "capo" } ] },
+
+  { "id": "vinta", "se": { "tipo": "esito", "stato": "vittoria" }, "allora": [
+   { "tipo": "fase", "id": "casa" },
+   { "tipo": "radio", "battuta": "op3-m3.radio.a_casa", "da": "capo" } ] },
+  { "id": "giocatore_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
+   { "tipo": "radio", "battuta": "op3-m3.radio.nove_giu", "da": "compagni", "urgente": true } ] }
+ ],
+
+ "storici": [
+  { "campo": "giocatore.pos[1]", "fatto": "Il VB-6 passò da 21.000 a 15.000 piedi (4.570 m) durante l'avvicinamento; il VS-6 volava a 20.000. Qui si parte tutti da 15.000", "fonti": ["F22", "F23"] },
+  { "campo": "giocatore.rotta", "fatto": "Attacco in direzione ovest, con la flotta avvistata a nord", "fonti": ["F23"] },
+  { "campo": "giocatore.carico", "fatto": "Gli SBD del VS-6 portavano una bomba da 500 libbre e due da 100", "fonti": ["F10", "F22"] },
+  { "campo": "ambiente.vento", "fatto": "Vento al suolo da sud-est, 5-8 nodi; cielo sereno, visibilità ottima", "fonti": ["F22", "F23"] },
+  { "campo": "ambiente.ora", "fatto": "L'attacco cominciò alle 10:22", "fonti": ["F10"] },
+  { "campo": "gruppi.capo.compito.errore_m", "fatto": "Il primo a buttarsi e i suoi due gregari mancarono la Kaga; colpì il quarto", "fonti": ["F24"] },
+  { "campo": "gruppi.capo.compito.sgancio_quota_m", "fatto": "Picchiata a circa 70 gradi, sgancio fra 2.000 e 2.500 piedi (600-760 m), a 240-250 nodi", "fonti": ["F25"] },
+  { "campo": "gruppi.bomba6.quanti", "fatto": "Il comandante del VB-6, con due soli gregari, andò sull'Akagi; una bomba sola la colpì", "fonti": ["F11"] },
+  { "campo": "gruppi.yorktown.pos[1]", "fatto": "Il VB-3 della Yorktown si buttò da circa 14.500 piedi (4.420 m), da sud, e colpì la Soryu con tre bombe. Erano diciassette, qui quattro", "fonti": ["F10", "F11"] },
+  { "campo": "gruppi.zero_bassi.compito", "fatto": "La caccia giapponese era in basso sui siluranti: nessun attacco agli SBD prima della richiamata", "fonti": ["F10", "F22", "F23", "F24"] },
+  { "campo": "inneschi.prima_bomba", "fatto": "Pochissima contraerea fino alla richiamata", "fonti": ["F10", "F22"] },
+  { "campo": "inneschi.uscita", "fatto": "Uscita veloce e bassa, attraverso un'apertura fra le navi di scorta", "fonti": ["F22"] },
+  { "campo": "inneschi.vinta", "fatto": "Dei 33 SBD della Enterprise 18 non tornarono, quasi tutti rimasti senza carburante", "fonti": ["F10"] }
+ ]
+}

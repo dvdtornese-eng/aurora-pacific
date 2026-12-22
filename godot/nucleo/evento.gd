@@ -1,0 +1,55 @@
+class_name Evento
+extends RefCounted
+## Una cosa successa nella simulazione, in un punto e in un passo. È l'UNICO modo in cui il nucleo parla a effetti, audio,
+## radio, interfaccia e regia: chi disegna o suona non chiede al nucleo «che cosa è successo», riceve questi eventi in ordine.
+## Un tipo nuovo si aggiunge in fondo all'elenco (i replay salvano il numero) e si descrive in CONTRATTI.md.
+
+enum Tipo {
+	SPARO,              ## nome = arma, chi = chi spara, pos = bocca, verso = direzione
+	SCOPPIO_FLAK,       ## forza = raggio in metri
+	COLPO_AEREO,        ## un proiettile su un aereo: nome = parte colpita, chi = colpito, da = chi ha sparato, forza = danno
+	COLPO_NAVE,
+	COLPO_MARE,         ## verso = direzione d'arrivo, forza = calibro in mm
+	COLPO_TERRA,
+	PEZZO_PERSO,        ## nome = pezzo (ala_sx, ala_dx, coda, elica, carrello, tettuccio…)
+	INCENDIO,           ## nome = motore, serbatoio, ponte…; forza 0 = si è spento
+	FUMO,               ## nome = bianco, nero, vapore, olio; forza 0..1
+	MOTORE_FERMO,
+	ABBATTUTO,          ## chi = abbattuto, da = chi l'ha abbattuto (-1 nessuno)
+	ESPLOSIONE,         ## nome = aereo, deposito, serbatoio, santabarbara…; forza = scala, 1 = un caccia
+	SCHIANTO_MARE,
+	SCHIANTO_TERRA,
+	COLLISIONE,         ## chi e da = i due mezzi
+	SGANCIO,            ## nome = bomba, razzo, siluro
+	SCOPPIO_BOMBA,      ## nome = mare, terra, nave
+	SILURO_IN_ACQUA,
+	SILURO_A_SEGNO,
+	SALVA_NAVE,         ## cannoni di bordo: nome = calibro
+	NAVE_COLPITA,       ## forza = integrità rimasta, 0..1
+	NAVE_AFFONDA,       ## nome = come affonda (di lato, di prua, spezzata, esplosa)
+	PARACADUTE,
+	DECOLLO,
+	TOCCO,              ## ruote a terra: nome = pista, ponte, mare; forza = velocità verticale in m/s
+	AGGANCIO,           ## cavo d'arresto preso: forza = numero del cavo
+	ORDINE,             ## ordine ai gregari: nome = ordine, chi = chi lo dà
+	RADIO,              ## nome = chiave della frase, chi = chi parla
+	OBIETTIVO,          ## nome = chiave, forza: 0 = nuovo, 1 = riuscito, -1 = fallito
+	FASE,               ## la missione cambia fase: nome = chiave della fase
+	FINE,               ## nome = vittoria, sconfitta, abbandono
+	STRUMENTO,          ## uno strumento del giocatore: nome = bussola, mappa, velocita, quota, radio; forza 0 = spento, 1 = acceso
+}
+
+var tipo: Tipo
+var passo: int = 0                 ## in che passo della simulazione
+var chi: int = -1                  ## id del mezzo a cui succede, -1 nessuno
+var da: int = -1                   ## id di chi lo ha causato, -1 nessuno
+var nome: StringName = &""         ## dettaglio: vedi il commento di ogni tipo
+var pos: Vector3 = Vector3.ZERO    ## coordinate della SIMULAZIONE (in scena: Mondo.in_scena(pos))
+var verso: Vector3 = Vector3.UP    ## direzione utile: del colpo, della normale, del moto
+var vel: Vector3 = Vector3.ZERO    ## velocità del mezzo in quel momento: fumo e rottami la ereditano
+var forza: float = 1.0
+
+
+func _init(t: Tipo, p: Vector3 = Vector3.ZERO) -> void:
+	tipo = t
+	pos = p

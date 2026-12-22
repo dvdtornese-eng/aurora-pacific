@@ -1,0 +1,58 @@
+ramo,ultimo_commit,commit_non_in_main,esito,contenuto
+claude/acqua-cortina,2026-12-16,0,niente da recuperare,Pacifico: dove i getti ricadono nasce una cortina di schiuma piatta ch
+claude/acqua-cortina-2,2026-12-16,0,niente da recuperare,"Pacifico: schiuma sulla barriera a merletto (fronte che rompe, meno fa"
+claude/acqua-nastri,2026-12-16,1,riferimento,Getti d’acqua larghi e ad arco
+claude/acqua-velo,2026-12-16,0,niente da recuperare,"Pacifico: acqua a velo — getti che si aprono ricadendo, tre cortine"
+claude/acqua-velo-foto,2026-12-16,1,solo foto,Foto prima/dopo dell'acqua a velo
+claude/esplosioni-terra,2026-12-16,0,niente da recuperare,"Pacifico: esplosioni a terra con lampo, anello di polvere, detriti che"
+claude/flak-foto,2026-12-16,1,solo foto,"Foto prima/dopo di flak, traccianti, lampi e colpi a segno"
+claude/flak-nastri,2026-12-16,0,niente da recuperare,Pacifico: la nuvola della contraerea si sfilaccia in nastri scuri
+claude/flak-nastri-2,2026-12-16,0,niente da recuperare,"Pacifico: bave della flak più lunghe e arricciate, disco frontale del"
+claude/fx-abbattuti,2026-12-16,1,riferimento,Aereo abbattuto: fiamma corta e scia di fumo
+claude/fx-realismo,2026-12-16,0,niente da recuperare,"Pacifico: aria che trema sopra fuochi e scoppi, dentro le nuvole la ne"
+claude/fx-realismo-2,2026-12-16,0,niente da recuperare,Pacifico: l'aria che trema rilegge la scena invece di spostare le coor
+claude/getto-foto,2026-12-16,3,solo foto,"Foto prima/dopo dei getti, traccianti e condensa: mare-500m-colpo mare"
+claude/getto-tracc,2026-12-16,0,niente da recuperare,"Pacifico: getto del colpo in mare che si apre a raggiera, alone caldo"
+claude/getto-tracc-2,2026-12-16,0,niente da recuperare,Pacifico: il getto del colpo in mare si apre di più e ricade a velo
+claude/meshy-caccia-1812,2026-12-18,1,tenere,"Originali Meshy: Olive Thunderbolt (P-47D), Zero top-down; Rustwing non serve"
+claude/meshy-grezzi-1812,2026-12-19,5,tenere,"Originali Meshy ad alta risoluzione: portaerei USA, Fletcher, F6F, Higgins, Daihatsu, I-15, Gato"
+claude/navi-foto,2026-12-16,2,solo foto,"Foto dopo rifatte sul main nuovo, siluro su nave nemica"
+claude/navi-siluri-fx,2026-12-16,1,riferimento,Fumo delle colonne e fiamme sulle navi
+claude/navi-siluri-fx-2,2026-12-16,0,niente da recuperare,"Navi e siluri: fumo delle colonne senza schegge scure, fiamme più alt"
+claude/nuvole-meno-1812,2026-12-18,0,niente da recuperare,"Nuvole: meno cumuli (grandi 0,55, piccole 0,16, in mezzo 0,3), pronto"
+claude/project-thread-1gtkmo,2026-12-18,1,riferimento,Audio dell’intro su iPhone; aereo 2D tolto dal menu
+claude/project-thread-3nmd2n,2026-12-16,0,niente da recuperare,"Pacific: carta nautica animata del fronte (frecce, flotte, bandiere ch"
+claude/project-thread-5jrk0b,2026-12-16,0,niente da recuperare,Toglie il link node_modules finito nel repo per sbaglio
+claude/project-thread-7718gx,2026-12-18,0,niente da recuperare,Modo foto: profondità di campo vera dietro FOCUS BLUR e salvataggio p
+claude/project-thread-83h47a,2026-12-17,0,niente da recuperare,"iPhone in piedi: quadranti in fila a sinistra di BOOST, minimappa sopr"
+claude/project-thread-8ijj6d,2026-12-17,0,niente da recuperare,"Pulizia documenti: CLAUDE.md del gioco, indice strumenti, storia regol"
+claude/project-thread-8n6sfb,2026-12-21,1,ramo di questo audit,Documenti G0 e skill
+claude/project-thread-ar6k2i,2026-12-18,0,niente da recuperare,Prova-nastri: la pagina di prova espone la scena (serve a misurare l'o
+claude/project-thread-bi67u1,2026-12-18,0,niente da recuperare,Correzione: la prova dei dispositivi apre l'hangar solo a apertura fin
+claude/project-thread-bm56l0,2026-12-17,1,riferimento,Pilota senza mimetica a puntini
+claude/project-thread-cxfb3d,2026-12-18,0,niente da recuperare,Nemici in decollo e atterraggio: si disegnano col carrello giù (nemic
+claude/project-thread-dp79wd,2026-12-18,0,niente da recuperare,"Dogfight pulito: niente razzi né bombe, carichi solo in battaglia lib"
+claude/project-thread-eifpps,2026-12-18,0,niente da recuperare,"Scuola: frecce e anelli davanti all'aereo, oltre di lui in profondità"
+claude/project-thread-elswoa,2026-12-18,0,niente da recuperare,"CLAUDE.md del gioco sotto 4 KB: dettagli in DECISIONI-DAVIDE.md, agent"
+claude/project-thread-hdzfrt,2026-12-18,0,niente da recuperare,G4M Betty e C-47 Skytrain pilotabili (11° e 12° aereo del giocatore)
+claude/project-thread-ihhqfa,2026-12-18,0,niente da recuperare,"Lingue e menu riportati: it, es, fr, de, ja, pt con controlli nella bu"
+claude/project-thread-iw5okp,2026-12-18,1,riferimento,Limite di tempo della prova su WebKit
+claude/project-thread-jamew8,2026-12-18,0,niente da recuperare,Semaforo: lucchetto rilasciato da claude-project-thread-iw5okp#387403d
+claude/project-thread-k2rwwx,2026-12-18,0,niente da recuperare,"Carrelli e atterraggio: tre ruote vere a terra, gancio solo sulla port"
+claude/project-thread-kaphhe,2026-12-18,0,niente da recuperare,Corregge il gancio d'arresto staccato sotto la coda di TBF e SBD (cont
+claude/project-thread-l62pzu,2026-12-18,0,niente da recuperare,"Cabine e visuali dei nuovi aerei: vano dei piedi in vista, camere fuor"
+claude/project-thread-masytd,2026-12-18,0,niente da recuperare,"Hangar 3D: corregge lo schermo piatto una volta per giro, la camera re"
+claude/project-thread-mz344i,2026-12-18,0,niente da recuperare,Camera dietro: dopo un salto anche la posizione della camera salta (co
+claude/project-thread-oo8v8c,2026-12-17,0,niente da recuperare,Merge remote-tracking branch 'origin/main' into claude/project-thread-
+claude/project-thread-pux7oh,2026-12-16,0,niente da recuperare,"Pacific: meccanici senza volto, meno scogli e meccanici in media (alto"
+claude/project-thread-qbglwk,2026-12-18,1,riferimento,Taratura delle nuvole e della nebbia
+claude/project-thread-qlm325,2026-12-18,0,niente da recuperare,Audio: livella il volume tra menu e volo (salto 15 → 7 dB) con contr
+claude/project-thread-r5e38h,2026-12-18,0,niente da recuperare,Mitraglieri dei bombardieri e posto di mitragliere (regole 126): spara
+claude/project-thread-sle5u1,2026-12-18,0,niente da recuperare,"Regressioni online: kill cam sul bersaglio interpolato, cartello di ri"
+claude/project-thread-t2xww3,2026-12-17,0,niente da recuperare,Portabilità: il controllo del browser aspetta che la rete si fermi e
+claude/project-thread-w9f0m4,2026-12-18,0,niente da recuperare,"Cabine 2D vere dell'F6F e del B-25: fotografate in Blender, al posto d"
+claude/project-thread-wenn9d,2026-12-18,0,niente da recuperare,Semaforo: lucchetto a claude-project-thread-0hv2hr#3677cb65
+claude/project-thread-y9tk0a,2026-12-18,0,niente da recuperare,Corregge i gregari che entravano nell'aereo del giocatore e uno nell'a
+claude/project-thread-z0kpbg,2026-12-18,0,niente da recuperare,"Niente cartello fisso «ruota il telefono»: lo dice la radio, una vol"
+claude/project-thread-z9by2p,2026-12-17,0,niente da recuperare,Scie: la condensa alta solo ai bombardieri (grande era sempre vero: gr
+claude/terra-foto,2026-12-16,1,solo foto,Foto prima/dopo delle esplosioni a terra

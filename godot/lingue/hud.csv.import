@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bsu5803et08v8"
+
+[deps]
+
+files=["res://lingue/hud.en.translation", "res://lingue/hud.it.translation", "res://lingue/hud.es.translation", "res://lingue/hud.fr.translation", "res://lingue/hud.de.translation", "res://lingue/hud.ja.translation", "res://lingue/hud.pt.translation"]
+
+source_file="res://lingue/hud.csv"
+dest_files=["res://lingue/hud.en.translation", "res://lingue/hud.it.translation", "res://lingue/hud.es.translation", "res://lingue/hud.fr.translation", "res://lingue/hud.de.translation", "res://lingue/hud.ja.translation", "res://lingue/hud.pt.translation"]
+
+[params]
+
+compress=0
+delimiter=0
+unescape_keys=false
+unescape_translations=true

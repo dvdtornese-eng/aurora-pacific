@@ -1,0 +1,253 @@
+class_name AereoHangar
+extends Node3D
+## Un aereo parcheggiato: la scena del modello messa nell'assetto di terra (ruote sul pavimento, carrello giù, eliche ferme),
+## la vernice scelta, i punti estremi per inquadrarlo e l'ombra di contatto. Il nodo si sposta di lato quando si cambia aereo;
+## la posa sta nel figlio «Posa».
+
+const OMBRA_PX: int = 96
+
+var id: StringName
+var scheda: SchedaMezzo
+var punti: PackedVector3Array = PackedVector3Array()   ## vertici estremi, con l'aereo al suo posto
+var ingombro: AABB
+var assetto: float = 0.0                               ## muso su quando poggia a terra, radianti
+var livree: Array[Dictionary] = []                     ## solo quelle che la scheda dichiara
+var triangoli: int = 0
+var superfici: int = 0
+var ombra: ImageTexture
+var ombra_rett: Vector4                                ## centro x, z e mezzo lato x, z
+
+var _modello: Node3D
+var _posa: Node3D = Node3D.new()
+var _dipinte: Array[Dictionary] = []                   # {mesh, superficie, originale, copie}
+var _faccette: PackedVector3Array = PackedVector3Array()
+
+
+func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
+	scheda = s
+	id = s.id
+	name = "Aereo_" + id
+	add_to_group(&"aereo_hangar")
+	_posa.name = "Posa"
+	add_child(_posa)
+	var modello: Node3D = scena.instantiate() as Node3D
+	_modello = modello
+	_veste("")
+	_posa.add_child(modello)
+	_carrello_giu(modello)
+	_leggi_maglie(modello)
+	_appoggia(imbardata)
+	for v: Variant in s.grezza.get("livree", []):
+		if v is Dictionary and (v as Dictionary).has("id"):
+			livree.append(v as Dictionary)
+		elif v is String:
+			livree.append({"id": v, "nome": str(v).to_upper()})
+
+
+## i modelli della catena (Vicino e Lontano, texture fuori dal .glb) si vestono come in volo; gli altri tengono i loro materiali
+func _veste(livrea: String) -> void:
+	if _modello.has_node("Vicino"):
+		Vestito.metti(_modello, scheda, Impostazioni.profilo_grafico().nome, livrea)
+
+
+func _carrello_giu(modello: Node) -> void:
+	for n: Node in modello.find_children("*", "AnimationPlayer", true, false):
+		var a: AnimationPlayer = n as AnimationPlayer
+		a.stop()   # niente eliche che girano da sole
+		if a.has_animation(&"carrello"):
+			a.play(&"carrello")
+			a.seek(a.current_animation_length, true)
+			a.pause()
+
+
+static func _rispetto_a(n: Node3D, antenato: Node) -> Transform3D:
+	var t: Transform3D = Transform3D.IDENTITY
+	var x: Node = n
+	while x != antenato and x is Node3D:
+		t = (x as Node3D).transform * t
+		x = x.get_parent()
+	return t
+
+
+## vertici di ogni maglia vicina (non quelle da lontano) nelle coordinate del modello
+func _leggi_maglie(modello: Node3D) -> void:
+	for n: Node in modello.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = n as MeshInstance3D
+		if m.mesh == null or m.visibility_range_begin > 0.0:
+			m.visible = m.mesh != null and m.visibility_range_begin <= 0.0
+			continue
+		var elica: bool = false
+		var su: Node = m
+		while su != modello:
+			elica = elica or String(su.name).begins_with("Elica")
+			su = su.get_parent()
+		var t: Transform3D = _rispetto_a(m, _posa)
+		for i: int in m.mesh.get_surface_count():
+			superfici += 1
+			var arrays: Array = m.mesh.surface_get_arrays(i)
+			var vertici: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indici: Variant = arrays[Mesh.ARRAY_INDEX]
+			var lista: PackedInt32Array = indici if indici != null else PackedInt32Array()
+			var quanti: int = lista.size() if not lista.is_empty() else vertici.size()
+			triangoli += quanti / 3
+			if not elica:   # l'elica in moto non tocca terra: non conta per l'appoggio
+				for k: int in quanti:
+					_faccette.append(t * vertici[lista[k] if not lista.is_empty() else k])
+			var mat: BaseMaterial3D = m.get_active_material(i) as BaseMaterial3D
+			if mat != null and mat.albedo_texture != null and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+				_dipinte.append({"mesh": m, "superficie": i, "originale": mat, "copie": {}})
+
+
+## La linea di terra è il tratto del profilo inferiore (visto di lato) che passa sotto il baricentro: le ruote principali
+## davanti (il muso guarda −z, CONTRATTI.md §7) e il ruotino (o la ruota anteriore) dall'altra parte. L'aereo si inclina finché quel tratto è orizzontale.
+static func assetto_di_terra(vertici: PackedVector3Array) -> float:
+	if vertici.is_empty():
+		return 0.0
+	var zmin: float = INF
+	var zmax: float = -INF
+	for v: Vector3 in vertici:
+		zmin = minf(zmin, v.z)
+		zmax = maxf(zmax, v.z)
+	var fette: int = 96
+	var basso: PackedFloat32Array = PackedFloat32Array()
+	basso.resize(fette)
+	basso.fill(INF)
+	var passo: float = maxf(1e-4, (zmax - zmin) / fette)
+	for v: Vector3 in vertici:
+		var i: int = clampi(int((v.z - zmin) / passo), 0, fette - 1)
+		basso[i] = minf(basso[i], v.y)
+	var scafo: Array[Vector2] = []
+	for i: int in fette:
+		if basso[i] == INF:
+			continue
+		var p: Vector2 = Vector2(zmin + (i + 0.5) * passo, basso[i])
+		while scafo.size() > 1 and (scafo[-1] - scafo[-2]).cross(p - scafo[-2]) <= 0.0:
+			scafo.pop_back()
+		scafo.append(p)
+	var centro: float = 0.0 if zmin < 0.0 and zmax > 0.0 else (zmin + zmax) * 0.5
+	for i: int in scafo.size() - 1:
+		if scafo[i].x <= centro and scafo[i + 1].x >= centro:
+			var d: Vector2 = scafo[i + 1] - scafo[i]
+			return clampf(atan2(d.y, d.x), -0.06, 0.32)
+	return 0.0
+
+
+func _appoggia(imbardata: float) -> void:
+	assetto = assetto_di_terra(_faccette)
+	var giro: Basis = Basis(Vector3.UP, imbardata) * Basis(Vector3.RIGHT, assetto)
+	var basso: float = INF
+	var vertici: PackedVector3Array = PackedVector3Array()
+	vertici.resize(_faccette.size())
+	var scatola: AABB
+	for i: int in _faccette.size():
+		var v: Vector3 = giro * _faccette[i]
+		vertici[i] = v
+		basso = minf(basso, v.y)
+		if i == 0:
+			scatola = AABB(v, Vector3.ZERO)
+		scatola = scatola.expand(v)
+	# il centro della sagoma va sul centro della pedana, le ruote sul pavimento
+	var sposta: Vector3 = -Vector3(scatola.get_center().x, basso, scatola.get_center().z)
+	_posa.transform = Transform3D(giro, sposta)
+	for i: int in vertici.size():
+		vertici[i] += sposta
+	_faccette = vertici
+	ingombro = AABB(scatola.position + sposta, scatola.size)
+	_cerca_estremi()
+	_cuoci_ombra()
+	_faccette = PackedVector3Array()
+
+
+func _cerca_estremi() -> void:
+	var direzioni: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.FORWARD, Vector3.BACK]
+	for i: int in 90:   # spirale di Fibonacci: direzioni ben sparse sulla sfera
+		var y: float = 1.0 - 2.0 * (float(i) + 0.5) / 90.0
+		var r: float = sqrt(1.0 - y * y)
+		var a: float = float(i) * 2.399963
+		direzioni.append(Vector3(cos(a) * r, y, sin(a) * r))
+	var migliori: PackedFloat32Array = PackedFloat32Array()
+	migliori.resize(direzioni.size())
+	migliori.fill(-INF)
+	punti.resize(direzioni.size())
+	for v: Vector3 in _faccette:
+		for i: int in direzioni.size():
+			var k: float = v.dot(direzioni[i])
+			if k > migliori[i]:
+				migliori[i] = k
+				punti[i] = v
+
+
+## L'ombra di contatto: i triangoli schiacciati sul pavimento (più scuri quanto più vicini), poi sfumati. Si calcola una volta.
+func _cuoci_ombra() -> void:
+	var meta: Vector2 = Vector2(ingombro.size.x, ingombro.size.z) * 0.62
+	var centro: Vector2 = Vector2(ingombro.get_center().x, ingombro.get_center().z)
+	ombra_rett = Vector4(centro.x, centro.y, meta.x, meta.y)
+	var n: int = OMBRA_PX
+	var buio: PackedFloat32Array = PackedFloat32Array()
+	buio.resize(n * n)
+	var scala: Vector2 = Vector2(n, n) / (meta * 2.0)
+	var origine: Vector2 = centro - meta
+	for t: int in _faccette.size() / 3:
+		var a: Vector3 = _faccette[t * 3]
+		var b: Vector3 = _faccette[t * 3 + 1]
+		var c: Vector3 = _faccette[t * 3 + 2]
+		var pa: Vector2 = (Vector2(a.x, a.z) - origine) * scala
+		var pb: Vector2 = (Vector2(b.x, b.z) - origine) * scala
+		var pc: Vector2 = (Vector2(c.x, c.z) - origine) * scala
+		var forza: float = 1.0 / (1.0 + maxf(0.0, (a.y + b.y + c.y) / 3.0) * 0.45)
+		var det: float = (pb - pa).cross(pc - pa)
+		var x0: int = clampi(int(minf(pa.x, minf(pb.x, pc.x))), 0, n - 1)
+		var x1: int = clampi(int(maxf(pa.x, maxf(pb.x, pc.x))), 0, n - 1)
+		var y0: int = clampi(int(minf(pa.y, minf(pb.y, pc.y))), 0, n - 1)
+		var y1: int = clampi(int(maxf(pa.y, maxf(pb.y, pc.y))), 0, n - 1)
+		for y: int in range(y0, y1 + 1):
+			for x: int in range(x0, x1 + 1):
+				if buio[y * n + x] >= forza:
+					continue
+				if absf(det) > 1.5:
+					var q: Vector2 = Vector2(x + 0.5, y + 0.5) - pa
+					var u: float = q.cross(pc - pa) / det
+					var w: float = (pb - pa).cross(q) / det
+					if u < -0.05 or w < -0.05 or u + w > 1.05:
+						continue
+				buio[y * n + x] = forza
+	for giro: int in 3:
+		buio = _sfuma(_sfuma(buio, n, 1), n, n)
+	var byte: PackedByteArray = PackedByteArray()
+	byte.resize(n * n)
+	for i: int in n * n:
+		byte[i] = int(clampf(buio[i], 0.0, 1.0) * 255.0)
+	var img: Image = Image.create_from_data(n, n, false, Image.FORMAT_L8, byte)
+	img.generate_mipmaps()
+	ombra = ImageTexture.create_from_image(img)
+
+
+static func _sfuma(v: PackedFloat32Array, n: int, passo: int) -> PackedFloat32Array:
+	var r: PackedFloat32Array = PackedFloat32Array()
+	r.resize(v.size())
+	for i: int in v.size():
+		var somma: float = 0.0
+		for k: int in range(-2, 3):
+			var j: int = i + k * passo
+			somma += v[j] if j >= 0 and j < v.size() and (passo > 1 or j / n == i / n) else 0.0
+		r[i] = somma * 0.2
+	return r
+
+
+## La vernice: una tinta (della scheda) moltiplica il colore delle parti dipinte; senza tinta torna quella di fabbrica
+func vesti(id_livrea: StringName) -> void:
+	_veste(String(id_livrea))
+	var tinta: String = ""
+	for l: Dictionary in livree:
+		if StringName(l["id"]) == id_livrea:
+			tinta = str(l.get("tinta", ""))
+	for x: Dictionary in _dipinte:
+		var mat: BaseMaterial3D = x["originale"]
+		if tinta != "":
+			var copie: Dictionary = x["copie"]
+			if not copie.has(tinta):
+				var c: BaseMaterial3D = mat.duplicate() as BaseMaterial3D
+				c.albedo_color = mat.albedo_color * Color(tinta)
+				copie[tinta] = c
+			mat = copie[tinta]
+		(x["mesh"] as MeshInstance3D).set_surface_override_material(x["superficie"] as int, mat)

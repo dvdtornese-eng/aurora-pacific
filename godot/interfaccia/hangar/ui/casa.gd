@@ -1,0 +1,157 @@
+class_name PaginaCasa
+extends Control
+## La prima schermata: il titolo, le voci ai bordi e VOLA. L'aereo resta libero nel mezzo.
+
+signal vola
+signal voce(quale: StringName)   ## &"volo", &"campagna", &"hangar", &"pilota", &"impostazioni", &"account"
+
+const VOCI: Array[Array] = [[&"campagna", "CAMPAIGN"], [&"hangar", "HANGAR"], [&"pilota", "PILOT"], [&"impostazioni", "SETTINGS"], [&"account", "ACCOUNT"]]
+
+var tasti: Dictionary[StringName, Button] = {}
+var tasto_vola: Button = KitMenu.pulsante("via")
+var tasto_volo: Button = KitMenu.pulsante("targa")   ## che cosa si vola: apre la scelta del volo
+var riquadro: Rect2                                  ## il posto lasciato all'aereo, in frazioni dello schermo
+
+var _titolo: Label = KitMenu.etichetta("AURORA PACIFIC")
+var _sotto: Label = KitMenu.etichetta()
+var _riga_volo: Label = KitMenu.etichetta()
+var _riga_aereo: Label = KitMenu.etichetta("", TemaUI.SPENTO)
+var _nome_aereo: String = ""
+
+
+func _init(con_account: bool = false) -> void:
+	name = "Casa"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_titolo)
+	add_child(_sotto)
+	for v: Array in VOCI:
+		if v[0] == &"account" and not con_account:
+			continue
+		var b: Button = KitMenu.pulsante("voce")
+		b.name = String(v[0])
+		b.pressed.connect(func() -> void: voce.emit(v[0]))
+		add_child(b)
+		tasti[v[0]] = b
+	add_child(tasto_volo)
+	tasto_volo.name = "Volo"
+	tasto_volo.pressed.connect(func() -> void: voce.emit(&"volo"))
+	tasto_volo.add_child(_riga_volo)
+	tasto_volo.add_child(_riga_aereo)
+	add_child(tasto_vola)
+	tasto_vola.name = "Vola"
+	tasto_vola.pressed.connect(func() -> void: vola.emit())
+
+
+func aggiorna(nome_aereo: String) -> void:
+	_nome_aereo = nome_aereo
+	_scritte()
+
+
+func _scritte() -> void:
+	if size.x <= 0.0 or tasto_volo.size.x <= 0.0:
+		return
+	var p: float = KitMenu.punto(get_viewport())
+	var largo: float = tasto_volo.size.x - 40.0 * p
+	var chi: String = Traduzioni.t(SceltaVolo.NOMI_MODALITA[SceltaVolo.modalita])
+	if SceltaVolo.modalita == &"campagna":
+		chi += " · " + Traduzioni.intera(SceltaVolo.dati_missione(SceltaVolo.missione_campagna)["nome"])
+	KitMenu.adatta(_riga_volo, chi, TemaUI.titoli(), 15.0, largo, p)
+	KitMenu.adatta(_riga_aereo, _nome_aereo, TemaUI.testo(), 12.0, largo, p)
+	_sotto.text = Traduzioni.t("MIDWAY ATOLL · JUNE 1942")
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 32.0, tasto_vola.size.x - 24.0 * p, p)
+
+
+func impagina(area: Rect2, p: float) -> void:
+	position = Vector2.ZERO
+	var vista: Vector2 = get_viewport().get_visible_rect().size
+	size = vista
+	var in_piedi: bool = area.size.x < area.size.y
+	var alto_pt: float = area.size.y / p
+	var corpo_titolo: float = clampf(minf(area.size.x / p * 0.085, alto_pt * 0.095), 24.0, 52.0)
+	KitMenu.carattere(_titolo, TemaUI.titoli(), corpo_titolo * p)
+	KitMenu.carattere(_sotto, TemaUI.testo(), clampf(corpo_titolo * 0.42, 11.0, 17.0) * p)
+	_titolo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_titolo.add_theme_constant_override("shadow_offset_y", int(2.0 * p))
+	_sotto.add_theme_color_override("font_color", TemaUI.OTTONE.lightened(0.35))
+	_sotto.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_sotto.add_theme_constant_override("shadow_offset_y", int(1.0 * p))
+	# il sottotitolo è piccolo e può finire sul cielo chiaro: un contorno scuro lo tiene leggibile
+	_sotto.add_theme_color_override("font_outline_color", Color(TemaUI.NOTTE, 0.85))
+	_sotto.add_theme_constant_override("outline_size", int(4.0 * p))
+	_sotto.text = Traduzioni.t("MIDWAY ATOLL · JUNE 1942")
+	var h_titolo: float = corpo_titolo * 1.3 * p
+	var h_sotto: float = h_titolo * 0.6
+	_titolo.size = Vector2(0.0, h_titolo)
+	_sotto.size = Vector2(0.0, h_sotto)
+	var w_titolo: float = maxf(_titolo.get_minimum_size().x, _sotto.get_minimum_size().x)
+	_titolo.size = Vector2(minf(w_titolo, area.size.x), h_titolo)
+	_sotto.size = Vector2(minf(w_titolo, area.size.x), h_sotto)
+	for t: Button in tasti.values():
+		KitMenu.vesti(t, p)
+	for t: Button in [tasto_volo, tasto_vola]:
+		KitMenu.vesti(t, p)
+	var h_voce: float = 46.0 * p
+	var h_vola: float = (68.0 if minf(area.size.x, area.size.y) / p < 600.0 else 80.0) * p
+	var h_volo: float = 52.0 * p
+	var spazio: float = 8.0 * p
+	var ids: Array = tasti.keys()
+	for t: Label in [_titolo, _sotto]:
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if in_piedi else HORIZONTAL_ALIGNMENT_LEFT
+	if in_piedi:
+		_titolo.position = Vector2(area.get_center().x - _titolo.size.x * 0.5, area.position.y + 4.0 * p)
+		_sotto.position = Vector2(area.get_center().x - _sotto.size.x * 0.5, _titolo.position.y + h_titolo)
+		var largo: float = minf(area.size.x, 460.0 * p)
+		var x: float = area.get_center().x - largo * 0.5
+		# le voci a coppie in fondo; se sono dispari l'ultima prende tutta la riga
+		var righe: int = ceili(ids.size() / 2.0)
+		var y0: float = area.end.y - righe * h_voce - (righe - 1) * spazio
+		for i: int in ids.size():
+			var t: Button = tasti[ids[i]]
+			var solo: bool = i == ids.size() - 1 and ids.size() % 2 == 1
+			t.size = Vector2(largo if solo else (largo - spazio) * 0.5, h_voce)
+			t.position = Vector2(x + (i % 2) * ((largo - spazio) * 0.5 + spazio), y0 + (i / 2) * (h_voce + spazio))
+			t.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tasto_vola.size = Vector2(largo, h_vola)
+		tasto_vola.position = Vector2(x, y0 - spazio * 1.5 - h_vola)
+		tasto_volo.size = Vector2(largo, h_volo)
+		tasto_volo.position = Vector2(x, tasto_vola.position.y - spazio - h_volo)
+		var su: float = _sotto.position.y + h_sotto
+		riquadro = _frazioni(Rect2(area.position.x + 4.0 * p, su, area.size.x - 8.0 * p, tasto_volo.position.y - su - spazio), vista)
+	else:
+		_titolo.position = Vector2(area.position.x + 6.0 * p, area.position.y)
+		_sotto.position = Vector2(area.position.x + 6.0 * p, area.position.y + h_titolo)
+		var largo: float = clampf(area.size.x * 0.22 / p, 170.0, 260.0) * p
+		var y: float = area.end.y - ids.size() * h_voce - (ids.size() - 1) * spazio * 0.75
+		for i: int in ids.size():
+			var t: Button = tasti[ids[i]]
+			t.size = Vector2(largo, h_voce)
+			t.position = Vector2(area.position.x, y + i * (h_voce + spazio * 0.75))
+			t.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var largo_vola: float = clampf(area.size.x * 0.27 / p, 220.0, 320.0) * p
+		tasto_vola.size = Vector2(largo_vola, h_vola)
+		tasto_vola.position = area.end - tasto_vola.size
+		tasto_volo.size = Vector2(largo_vola, h_volo)
+		tasto_volo.position = Vector2(tasto_vola.position.x, tasto_vola.position.y - spazio - h_volo)
+		# l'aereo sta a destra delle voci, sotto il bordo alto, sopra il riquadro di VOLA
+		var x0: float = area.position.x + largo + spazio
+		var alto: float = area.position.y + (h_titolo * 0.6 if area.position.x + w_titolo < x0 + area.size.x * 0.1 else h_titolo + h_sotto * 0.5)
+		riquadro = _frazioni(Rect2(x0, alto, area.end.x - x0, tasto_volo.position.y - alto - 4.0 * p), vista)
+	for i: int in ids.size():
+		var t: Button = tasti[ids[i]]
+		var scritta: String = Traduzioni.t(VOCI.filter(func(v: Array) -> bool: return v[0] == ids[i])[0][1])
+		KitMenu.adatta(t, scritta, TemaUI.titoli(), 19.0, t.size.x - 24.0 * p, p)
+		t.clip_text = true
+	tasto_vola.clip_text = true
+	tasto_volo.clip_text = true
+	for riga: Label in [_riga_volo, _riga_aereo]:
+		riga.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		riga.clip_text = true
+		riga.size = Vector2(h_volo, h_volo * 0.45)
+		riga.size.x = tasto_volo.size.x - 16.0 * p
+	_riga_volo.position = Vector2(8.0 * p, 5.0 * p)
+	_riga_aereo.position = Vector2(8.0 * p, h_volo - 5.0 * p - _riga_aereo.size.y)
+	_scritte()
+
+
+static func _frazioni(r: Rect2, vista: Vector2) -> Rect2:
+	return Rect2(r.position / vista, r.size / vista)

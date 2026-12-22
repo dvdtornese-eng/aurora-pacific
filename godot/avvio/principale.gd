@@ -1,0 +1,147 @@
+class_name Principale
+extends Node
+## Il primo nodo del gioco e il percorso del giocatore: menu → briefing → volo → debriefing → menu. Una sola scena viva alla volta.
+## Le schermate (area interfaccia) non si conoscono fra loro: chiedono con il segnale  chiede(azione: StringName, dati: Dictionary)
+##   gioca {missione, difficolta}   vola   riprova   menu   vai {scena}   esci
+## e ricevono, se ce l'hanno,  imposta_missione(dati: Dictionary)  e, dopo il volo,  imposta_esito(p: Partita).
+## Da riga di comando, dopo `--`:  --scena=volo  --missione=op3-m1  --seme=7  --profilo=mobile   (servono a prove, foto e misure)
+
+signal scena_cambiata(nome: StringName)
+
+const SCENE: Dictionary[StringName, String] = {
+	&"menu": "res://interfaccia/menu.tscn",
+	&"briefing": "res://interfaccia/briefing.tscn",
+	&"volo": "res://avvio/scena_volo.tscn",
+	&"debriefing": "res://interfaccia/debriefing.tscn",
+	&"hangar": "res://interfaccia/hangar.tscn",
+}
+const PARTITA_VERA: String = "res://nucleo/battaglia.gd"
+const COMANDI: String = "res://comandi/comandi_giocatore.gd"
+const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
+const FILMATI: String = "res://dati/campagna/filmati/%s.json"
+const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+
+var scena: StringName = &""
+var attuale: Node = null
+var missione: Dictionary = {}              ## i dati della missione scelta
+var seme: int = 0
+## le prove ci mettono una partita e dei comandi finti
+var nuova_partita: Callable = func() -> Partita: return _crea(PARTITA_VERA) as Partita
+var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) as SorgenteComandi
+
+var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
+
+@onready var sipario: Sipario = $Sipario
+
+
+func _ready() -> void:
+	Sessione.partita_finita.connect(_partita_finita)
+	var opzioni: Dictionary[String, String] = {}
+	for a: String in OS.get_cmdline_user_args():
+		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	if opzioni.has("profilo"):
+		Impostazioni.salva_su_disco = false
+		Impostazioni.scrivi("grafica/profilo", opzioni["profilo"])
+	seme = opzioni.get("seme", "0").to_int()
+	if opzioni.has("missione"):
+		scegli(StringName(opzioni["missione"]))
+	vai(StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo")))
+
+
+## un oggetto di un'altra area, o niente se quell'area non ha ancora consegnato
+static func _crea(via: String) -> RefCounted:
+	if not ResourceLoader.exists(via):
+		push_warning("manca ancora " + via)
+		return null
+	return (load(via) as GDScript).new() as RefCounted
+
+
+static func esiste(nome: StringName) -> bool:
+	return SCENE.has(nome) and ResourceLoader.exists(SCENE[nome])
+
+
+## carica i dati della missione. Falso se non c'è
+func scegli(id_missione: StringName) -> bool:
+	var via: String = MISSIONI % id_missione
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(via)) if FileAccess.file_exists(via) else null
+	missione = d if d is Dictionary else { "id": String(id_missione) }
+	return d is Dictionary
+
+
+## cambia scena dietro al sipario. Le schermate che non ci sono ancora si saltano
+func vai(nome: StringName) -> void:
+	_chiesta = nome
+	if attuale != null:
+		await sipario.chiudi()
+	if _chiesta != nome or not is_inside_tree():
+		return
+	if attuale != null:
+		remove_child(attuale)
+		attuale.queue_free()
+		attuale = null
+	Sessione.chiudi()
+	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
+	scena = nome
+	if nome == &"volo":
+		(attuale as ScenaVolo).missione = missione
+	if attuale.has_signal(&"chiede"):
+		attuale.connect(&"chiede", _chiede)
+	add_child(attuale)
+	move_child(sipario, -1)
+	if nome == &"volo":
+		_comincia_il_volo()
+	elif attuale.has_method(&"imposta_missione"):
+		attuale.call(&"imposta_missione", missione)
+	print("SCENA ", nome)
+	scena_cambiata.emit(nome)
+	# il primo fotogramma prepara shader e texture: si alza il sipario solo quando è passato
+	for i: int in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():            # il gioco si sta chiudendo
+			return
+	sipario.apri()
+
+
+func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
+	match azione:
+		&"gioca":
+			scegli(StringName(dati.get("missione", "")))
+			missione.merge(dati, true)
+			vai(&"briefing" if esiste(&"briefing") else &"volo")
+		&"vola", &"riprova":
+			vai(&"volo")
+		&"vai":
+			vai(StringName(dati["scena"]))
+		&"menu":
+			vai(&"menu" if esiste(&"menu") else &"volo")
+		&"esci":
+			get_tree().quit()
+		_:
+			push_error("azione sconosciuta: " + azione)
+
+
+func _comincia_il_volo() -> void:
+	var p: Partita = nuova_partita.call() as Partita
+	if p == null:
+		return
+	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, nuovi_comandi.call() as SorgenteComandi)
+	var via: String = FILMATI % missione.get("id", "")
+	if FileAccess.file_exists(via):
+		var f: Filmato = Filmato.da_file(via)
+		if f != null:
+			(attuale as ScenaVolo).regia.proietta(f)
+
+
+func _partita_finita(_esito: StringName) -> void:
+	if scena != &"volo":
+		return
+	var p: Partita = Sessione.partita
+	await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
+	if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
+		return
+	if not esiste(&"debriefing"):
+		_chiede(&"menu")
+		return
+	await vai(&"debriefing")
+	if attuale.has_method(&"imposta_esito"):
+		attuale.call(&"imposta_esito", p)

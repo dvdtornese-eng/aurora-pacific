@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "dati/*",
+   "origine": "Onde, pendenze, schiuma e dettagli calcolati da noi con cuoci/cuoci_onde.py (spettri di Tessendorf e JONSWAP dagli articoli; nessun codice copiato). Ricetta con seme fisso: stessi byte a ogni giro",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria"
+  },
+  {
+   "file": "dati/schiuma.png",
+   "origine": "Trama della schiuma (filamenti, strie, grumi, grana) calcolata da noi con cuoci/cuoci_schiuma.py, seme fisso",
+   "autore": "progetto Aurora Pacific",
+   "licenza": "propria",
+   "senza_compressione": "quattro rumori indipendenti nei quattro canali: la compressione a blocchi li riduce a quadretti visibili nella scia (visto nelle foto). 512 px, 1,4 MB di memoria video con le mipmap"
+  }
+ ]
+}

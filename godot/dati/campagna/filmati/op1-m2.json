@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Il cacciatorpediniere esplode al quinto secondo, dentro la seconda inquadratura. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-m2",
+ "comandi_fermi": true,
+ "vero": "I Wildcat riuniti a 12.000 piedi sopra la punta dell'atollo, con una bomba da cento libbre sotto ogni ala; l'Hayate che esplode sotto i colpi della batteria costiera; le navi che virano e scappano verso sud-ovest.",
+ "inventato": "Il quinto Wildcat, quello del giocatore, e il fatto che la formazione veda tutto da così vicino.",
+ "inquadrature": [
+  { "dura": 3.6, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [9, 6, 22], "a": [6.5, 4.6, 17], "guarda": [-1, -4, -16], "fov": [50, 46], "mano": 0.25,
+   "in_piedi": { "da": [5, 8, 26], "a": [3.6, 6.4, 20], "guarda": [-0.5, -4, -14], "fov": [64, 60] },
+   "nota": "Dall'alto, dietro al capo: sotto i Wildcat l'atollo a ferro di cavallo, lampi di cannone sulla costa, le navi che lasciano scie curve. Suono: quattro motori lontani, vento, i cannoni che arrivano in ritardo." },
+  { "dura": 3.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [230, 26, -150], "a": [200, 22, -130], "guarda": [0, 14, 0], "fov": [34, 38], "mano": 0.4,
+   "in_piedi": { "da": [270, 34, -180], "a": [240, 30, -160], "guarda": [0, 26, 0], "fov": [50, 54] },
+   "nota": "A pelo d'acqua, il cacciatorpediniere che vira fra le colonne d'acqua. Dopo un secondo e mezzo sparisce dentro un solo scoppio; la camera trema quando arriva l'onda d'urto. Suono: niente per un istante, poi il colpo." },
+  { "dura": 2.6, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [7, -2.2, -11], "a": [5.4, -1.8, -8.6], "guarda": [0, -0.2, 0], "fov": [46, 42], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [5, -2.4, -15], "a": [4, -1.9, -12], "fov": [58, 54] },
+   "nota": "Da sotto l'ala: una bomba piccola, dipinta di giallo e legata con un attacco fatto in casa. Dietro, il cielo dell'alba. Suono: il motore vicino, un cigolio di metallo." },
+  { "dura": 2.2, "camera": "legata", "chi": "gregario_3", "assetto": "volo", "da": [-6.5, 1.8, -7], "a": [-5.6, 1.5, -5.8], "guarda": [0, 0.3, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.35,
+   "in_piedi": { "da": [-4.6, 2.2, -10], "a": [-4.0, 1.9, -8.4], "fov": [58, 54] },
+   "nota": "Il Due di profilo: indica in basso con il pollice, poi rovescia l'aereo. Suono: il motore che cambia tono." },
+  { "dura": 3.2, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-5.5, 2.6, 13], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [-4, 3.6, 17], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: davanti e in basso le navi in fuga, piccole, con le scie bianche. La camera si ferma dove comincia il gioco. Suono: il vento che cresce." }
+ ]
+}

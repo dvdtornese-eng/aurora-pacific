@@ -1,0 +1,74 @@
+{
+ "id": "yorktown",
+ "categoria": "nave",
+ "nome": "Portaerei classe Yorktown (CV-5, CV-6, CV-8)",
+ "versione": 1,
+ "dal": "1937-09-30",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "uso": "Portaerei americana del 1941-42: Midway, Mar dei Coralli, Guadalcanal. Si atterra sul ponte.",
+ "origine": {"avanti": "-x", "destra": "-y", "alto": "z", "stringi": 0.76},
+ "misure": {"lunghezza": 246.7, "pescaggio": 7.9},
+ "isola": {"x": [0.8, 10.8], "y": [-34.0, 12.5], "sposta": [5.2, 18.0]},
+ "ascensori": [
+  {"x": 0.9, "y": 71.0, "largo": 13.4, "lungo": 14.6},
+  {"x": 0.0, "y": -23.5, "largo": 13.4, "lungo": 14.6},
+  {"x": 0.9, "y": -68.0, "largo": 13.4, "lungo": 14.6}
+ ],
+ "spessori": {"pozzo": 8.4, "piatto": 0.35, "gioco": 0.0},
+ "ponte": {
+  "quota_circa": 17.1, "corsia_x": -1.0, "cavi_mezza": 9.5,
+  "cavi": [-50, -56, -62, -76.5, -82, -87.5, -93, -98.5],
+  "righe": [
+   {"x": -1.0, "mezza": 0.15, "passo": 9.75, "tratto": 6.1, "da": 116, "a": -112}
+  ]
+ },
+ "livrea": {
+  "nome": "Measure 12, 1942",
+  "sotto_acqua": "#4A2A25",
+  "fasce": [
+   {"da": -0.7, "colore": "#1D1F21"},
+   {"da": 0.6, "colore": "#3B4B5D"},
+   {"da": 8.7, "colore": "#5B6772"}
+  ],
+  "ponte": "#33424F", "legno": "#6F675A", "righe": "#8C9294"
+ },
+ "punti": {
+  "occhi": [[8.5, 19.0, 8.5]],
+  "fumaiolo": [[10.5, 1.0, 17.0]],
+  "albero": [[10.5, 6.6, 30.0]],
+  "decollo": [[-1.0, 25.0, 0.0]],
+  "contatto": [[-1.0, -65.0, 0.0]],
+  "bocche": [[-17.3, 76.9, -1.2], [-17.3, 36.2, -1.2], [-17.3, -4.2, -1.2], [-17.3, -41.9, -1.2], [-17.3, -70.4, -1.2], [-17.3, -95.1, -1.2],
+             [17.3, 76.9, -1.2], [17.3, 36.2, -1.2], [17.3, 13.9, -1.2], [17.3, -4.8, -1.2], [17.3, -41.9, -1.2], [17.3, -70.4, -1.2], [17.3, -95.1, -1.2]]
+ },
+ "triangoli": {"scafo": 66000, "isola": 34000, "lontano": 5800},
+ "lontano_da": 1400,
+ "texture": {"vicino": 4096, "lontano": 1024},
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei americana del 1942 fatta con Meshy sull'account di Davide il 18/12/2026; originale «portaerei-usa-1942.glb» nel ramo claude/meshy-grezzi-1812, 1,16 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure vere, isola a dritta, ponte rifatto piatto, tre ascensori mobili, riduzione. Il piano del ponte e le pareti dei tre pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinte Measure 12 date dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Le torrette di Meshy sono tripli generici: quelle vere erano otto pezzi da 127/38 singoli a coppie ai quattro angoli, quattro impianti quadrupli da 28 mm vicino all'isola e mitragliere da 20 mm lungo il ponte.",
+  "Radar e torri non sono parti mobili: sull'originale sono fusi con l'isola.",
+  "Eliche e timone sotto l'acqua mancano."
+ ],
+ "fonti": {
+  "misure": "https://navypedia.org/ships/usa/us_cv_yorktown.htm (246,6 m, larga 25,3 al galleggiamento e 33,4 in tutto, pescaggio 7,90, ascensori 14,6 x 13,7) e https://en.wikipedia.org/wiki/Yorktown-class_aircraft_carrier (ponte 26 m)",
+  "ascensori_e_isola": "ordinate del rapporto danni di Midway (https://www.ibiblio.org/hyperwar/USN/rep/WDR/): ascensore 1 all'ordinata 36, isola all'ordinata 95, ascensore 2 davanti alla 132; il terzo e il passo di 4 piedi fra le ordinate [DA VERIFICARE]",
+  "livrea": "https://shipcamouflage.com/measure_12.htm (Sea Blue fino al ponte dell'hangar, Ocean Gray sopra) e https://shipcamouflage.com/specialtopics/BlueFlightDecks.html (ponte tinto di blu); tinte esatte e righe del ponte [DA VERIFICARE]",
+  "cavi": "numero e posizione [DA VERIFICARE]"
+ }
+}

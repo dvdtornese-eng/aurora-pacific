@@ -1,0 +1,69 @@
+extends Node
+## Le scelte del giocatore, su disco in user://impostazioni.cfg. Una sola fonte: chi deve reagire ascolta `cambiata`.
+## Ogni voce ha il suo valore di partenza qui sotto; una chiave che non c'è nell'elenco è un errore, non un valore nuovo.
+
+signal cambiata(gruppo: StringName, chiave: StringName)
+
+const FILE: String = "user://impostazioni.cfg"
+const PARTENZA: Dictionary[String, Variant] = {
+	"grafica/profilo": "auto",          ## auto, ultra, high, medium, low, mobile
+	"volo/profilo": "arcade",           ## arcade, realistica, personalizzata
+	"volo/aiuti": {},                   ## solo per «personalizzata»: chiavi in dati/volo/
+	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
+	"gioco/difficolta": "medio",        ## facile, medio, difficile
+	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
+	"comandi/sensibilita": 1.0,
+	"comandi/inverti_beccheggio": false,
+	"comandi/disposizione_tocco": "destra",
+	"comandi/inclinazione": false,      ## si pilota inclinando il telefono
+	"comandi/vibrazione": true,
+	"audio/generale": 1.0,
+	"audio/musica": 0.8,
+	"audio/effetti": 1.0,
+	"audio/voci": 1.0,
+	"accesso/sottotitoli": false,       ## in volo niente scritte (regola di Davide): chi li vuole li accende
+	"accesso/scossa_camera": 1.0,       ## 0 = camera ferma
+	"accesso/colori": "normali",        ## normali, daltonici
+}
+
+var _valori: Dictionary[String, Variant] = {}
+## le prove lo mettono a false per non toccare le scelte vere di chi prova
+var salva_su_disco: bool = true
+
+
+func _ready() -> void:
+	_valori = PARTENZA.duplicate(true)
+	var f: ConfigFile = ConfigFile.new()
+	if f.load(FILE) != OK:
+		return
+	for voce: String in PARTENZA:
+		var v: Variant = f.get_value(voce.get_slice("/", 0), voce.get_slice("/", 1), PARTENZA[voce])
+		if typeof(v) == typeof(PARTENZA[voce]):
+			_valori[voce] = v
+
+
+func leggi(voce: String) -> Variant:
+	assert(PARTENZA.has(voce), "impostazione sconosciuta: " + voce)
+	return _valori[voce]
+
+
+func scrivi(voce: String, valore: Variant) -> void:
+	assert(PARTENZA.has(voce), "impostazione sconosciuta: " + voce)
+	assert(typeof(valore) == typeof(PARTENZA[voce]), "tipo sbagliato per " + voce)
+	if _valori[voce] == valore:
+		return
+	_valori[voce] = valore
+	if salva_su_disco:
+		var f: ConfigFile = ConfigFile.new()
+		for v: String in _valori:
+			f.set_value(v.get_slice("/", 0), v.get_slice("/", 1), _valori[v])
+		f.save(FILE)
+	cambiata.emit(StringName(voce.get_slice("/", 0)), StringName(voce.get_slice("/", 1)))
+
+
+## il profilo grafico da usare adesso. «auto»: Mobile sui telefoni e tablet, High sui computer
+func profilo_grafico() -> ProfiloGrafico:
+	var nome: String = leggi("grafica/profilo")
+	if nome == "auto":
+		nome = "mobile" if OS.has_feature("mobile") else "high"
+	return load("res://profili/%s.tres" % nome) as ProfiloGrafico

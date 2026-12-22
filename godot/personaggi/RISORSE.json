@@ -1,0 +1,57 @@
+{
+ "risorse": [
+  {
+   "file": "pilota-usa/*.glb",
+   "origine": "Pilota americano fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b); originale «pilota-usa-a.glb» sul Mac, 1,4 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Ritagliato al busto, alleggerito, tagliata la linea delle labbra, 12 forme del volto e osso della testa in Blender 5.3 (strumenti/personaggi). L'interno della bocca e i denti non sono di Meshy: sono superfici aggiunte dallo script, provvisorie."
+  },
+  {
+   "file": "pilota-usa/*.webp",
+   "origine": "Le texture del file .glb accanto, estratte da Godot all'importazione",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  },
+  {
+   "file": "pilota-giap/*.glb",
+   "origine": "Pilota giapponese fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f); originale «pilota-giap-a.glb» sul Mac, 1,2 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Come il pilota americano."
+  },
+  {
+   "file": "pilota-giap/*.webp",
+   "origine": "Le texture del file .glb accanto, estratte da Godot all'importazione",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  },
+  {
+   "file": "pilota-cabina/usa.glb",
+   "origine": "Pilota americano seduto del gioco web (modelli/pilota-usa.glb), fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/personaggi/cabina.py): ossa dritte, mani chiuse sui comandi, taglio delle gambe pulito, pelle scaldata nella texture."
+  },
+  {
+   "file": "pilota-cabina/giap.glb",
+   "origine": "Pilota giapponese seduto del gioco web (modelli/pilota-giap.glb), fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2ab9-75ce-8693-191016bc973f)",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Come il pilota americano in cabina."
+  },
+  {
+   "file": "pilota-cabina/*.webp",
+   "origine": "Le texture dei file .glb accanto, estratte da Godot all'importazione",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  },
+  {
+   "file": "voci/**.ogg",
+   "origine": "Voci sintetiche fatte con Kokoro-82M v1.0 (https://github.com/hexgrad/kokoro) dai testi di voci/battute.json; quale voce dice ogni battuta è scritto lì (am_michael, am_onyx, am_fenrir, am_eric, am_puck, am_adam, am_echo, am_liam in inglese, im_nicola in italiano)",
+   "autore": "hexgrad (motore e voci)",
+   "licenza": "apache-2.0",
+   "strumenti": "kokoro-onnx (MIT) ed espeak-ng (GPL-3) usati solo per produrre il suono, non distribuiti; Rhubarb Lip Sync 1.14.0 (MIT) per i tempi della bocca. Volume uguale per tutte a -18 LUFS con ffmpeg, salvo i decibel scritti in «volume»; chi grida o parla piano è trattato con ffmpeg («sforzo»)."
+  }
+ ]
+}
