@@ -685,6 +685,8 @@ func prova_dentro_una_nuvola_il_proprio_aereo_si_vede() -> void:
 		visti += 1
 		var scheda: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(via))
 		var misure := Vector3(scheda["misure"][0], scheda["misure"][1], scheda["misure"][2])
+		if misure.x > 36.0 and not String(scheda["uso"]).contains("giocatore"):
+			continue                                                         # il B-29 si scorta e basta: la camera non gli sta mai dietro da vicino
 		for schermo: Vector2 in [Vector2(844, 390), Vector2(390, 844), Vector2(820, 1180), Vector2(1180, 820), Vector2(1440, 900)]:
 			var quanto: PackedFloat32Array = Inquadratura.per_velocita(misure, 60.0, schermo)
 			var lontano: float = 0.0

@@ -122,7 +122,7 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["radice_sx", "ala_sx", Vector3(-2.8, 0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-6.9, 0.5, 0.3)], ["punta_sx", "ala_sx", Vector3(-9.4, 0.5, 0.2)],
 		["radice_dx", "ala_dx", Vector3(2.8, 0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(6.9, 0.5, 0.3)], ["punta_dx", "ala_dx", Vector3(9.4, 0.5, 0.2)]]},
 	# quattro motori: quelli esterni e le loro eliche vanno con la radice dell'ala
-	"pb4y": {"leggeri": 7300, "motore_z": -99.0, "gondola": [3.38, 0.95, -1.0], "ala_x": 1.35, "ala_z": 3.2, "coda_z": 8.4, "stab_x": 0.8, "deriva_y": 0.55,
+	"pb4y": {"leggeri": 7500, "lato": 0.8, "motore_z": -99.0, "gondola": [3.38, 0.95, -1.0], "ala_x": 1.35, "ala_z": 3.2, "coda_z": 8.4, "stab_x": 0.8, "deriva_y": 0.55,
 		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx", "Elica_3": "radice_dx", "Elica_4": "radice_sx"}, "semi": [
 		["motore_sx", "motore", Vector3(-3.38, 0.4, -2.1)], ["motore_dx", "motore", Vector3(3.38, 0.4, -2.1)],
 		["muso", "fusoliera", Vector3(0.0, -0.4, -6.6)], ["abitacolo", "fusoliera", Vector3(0.0, 0.5, -3.5)],
@@ -131,6 +131,15 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-2.6, 0.85, 10.8)], ["piano_dx", "piano_dx", Vector3(2.6, 0.85, 10.8)],
 		["radice_sx", "ala_sx", Vector3(-5.2, 0.7, 0.6)], ["ala_sx", "ala_sx", Vector3(-12.2, 1.05, 0.5)], ["punta_sx", "ala_sx", Vector3(-15.4, 1.2, 0.5)],
 		["radice_dx", "ala_dx", Vector3(5.2, 0.7, 0.6)], ["ala_dx", "ala_dx", Vector3(12.2, 1.05, 0.5)], ["punta_dx", "ala_dx", Vector3(15.4, 1.2, 0.5)]]},
+	"b29": {"leggeri": 6500, "lato": 1.15, "motore_z": -99.0, "gondola": [4.27, 1.15, -1.0], "ala_x": 1.55, "ala_z": 3.4, "coda_z": 11.0, "stab_x": 0.6, "deriva_y": 1.75,
+		"nodi": {"Elica_3": "radice_dx", "Elica_4": "radice_sx"}, "semi": [
+		["motore_sx", "motore", Vector3(-4.27, 0.1, -2.8)], ["motore_dx", "motore", Vector3(4.27, 0.1, -2.8)],
+		["muso", "fusoliera", Vector3(0.0, -0.2, -8.6)], ["abitacolo", "fusoliera", Vector3(0.0, 0.3, -5.0)],
+		["ventre", "fusoliera", Vector3(0.0, -0.4, 0.6)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 7.4)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.4, 14.6)], ["deriva", "deriva", Vector3(0.0, 4.0, 16.0)],
+		["piano_sx", "piano_sx", Vector3(-3.4, 1.15, 16.4)], ["piano_dx", "piano_dx", Vector3(3.4, 1.15, 16.4)],
+		["radice_sx", "ala_sx", Vector3(-7.0, 0.4, 0.4)], ["ala_sx", "ala_sx", Vector3(-15.0, 1.0, 0.9)], ["punta_sx", "ala_sx", Vector3(-19.6, 1.35, 1.2)],
+		["radice_dx", "ala_dx", Vector3(7.0, 0.4, 0.4)], ["ala_dx", "ala_dx", Vector3(15.0, 1.0, 0.9)], ["punta_dx", "ala_dx", Vector3(19.6, 1.35, 1.2)]]},
 	# due travi al posto della coda: fino al bordo d'uscita ognuna va con la radice della sua ala, dietro col suo piano; «deriva» e «tronco» sono il piano in mezzo
 	"p38": {"motore_z": -99.0, "gondola": [2.39, 0.85, -1.0], "ala_x": 0.6, "ala_z": 2.4, "coda_z": 2.4, "stab_x": 0.9, "deriva_y": 9.0,
 		"nodi": {"Timone": "piano_dx", "Timone_2": "piano_sx"}, "semi": [
@@ -224,8 +233,9 @@ func _init() -> void:
 	var scelti: PackedStringArray = OS.get_cmdline_user_args()
 	for id: String in RICETTE:
 		if scelti.is_empty() or scelti.has(id):
-			_salva(id, _suddividi(_leggi(id, false), LATO), "")
-			_salva(id, _suddividi(_leggi(id, true), LATO_LEGGERO), "_telefono")
+			var lato: float = RICETTE[id].get("lato", LATO)          # i quadrimotori sono il doppio dei caccia: pezzi più grandi, non più pezzi
+			_salva(id, _suddividi(_leggi(id, false), lato), "")
+			_salva(id, _suddividi(_leggi(id, true), LATO_LEGGERO * lato / LATO), "_telefono")
 	quit()
 
 

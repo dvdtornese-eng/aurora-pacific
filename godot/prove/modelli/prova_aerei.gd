@@ -6,7 +6,7 @@ const CARTELLA: String = "res://mezzi/aerei/"
 const TETTO_GIOCATORE: int = 60000
 const TETTO_ALTRI: int = 40000
 const TETTO_LONTANO: int = 3000
-const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b25", "pb4y"]        ## fatti con strumenti/modelli/monta_pezzi.py
+const DA_PEZZI: Array[String] = ["g3m", "ki21", "p40", "ki43", "pby", "a6m", "sbd", "b25", "pb4y", "b29"]        ## fatti con strumenti/modelli/monta_pezzi.py
 const AFFONDA: float = 0.05                 ## m: sotto il peso Rullaggio fa scendere le gambe di 6,5 cm; la gomma si schiaccia di uno o due
 const NEL_CORPO: Array[StringName] = [&"occhi", &"bocche", &"eliche", &"scarichi", &"luci"]
 
@@ -425,6 +425,8 @@ func prova_portelli_non_pendono() -> void:
 			if nome.begins_with("Portello_"):
 				var tornato: bool = chiusi[nome].basis.is_equal_approx(aperti[nome].basis)
 				var gamba: String = nome.replace("Portello", "Carrello")
+				if v.find_children(gamba, "MeshInstance3D", true, false).is_empty():
+					gamba = gamba.trim_suffix("_dx").trim_suffix("_sx")          # il ruotino del B-29: due portelli per una gamba sola
 				verifica(tornato or _scatola(v, nome).grow(0.06).intersects(_scatola(v, gamba)), "%s: a carrello giù «%s» pende lontano dalla gamba" % [id, nome])
 		v.queue_free()
 

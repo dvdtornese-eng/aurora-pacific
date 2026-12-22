@@ -175,6 +175,58 @@
    ]
   },
   {
+   "file": "boeing-b-29-superfortress_aperto.glb",
+   "nome": "paratia",
+   "origine": {
+    "muso": "-y",
+    "apertura": 43.04,
+    "beccheggio": 0,
+    "centro": [
+     0,
+     2.454,
+     -12.3
+    ]
+   },
+   "nota": "la paratia tonda del B-29 dello stesso autore dietro i sedili: girandosi si vedeva fuori attraverso la fusoliera",
+   "pezzi": [
+    {
+     "scatola": [
+      [
+       -1.45,
+       1.45
+      ],
+      [
+       -1.45,
+       1.45
+      ],
+      [
+       -0.05,
+       0.05
+      ]
+     ],
+     "facce": [
+      252,
+      252
+     ],
+     "materiale": "PaletteMaterial001"
+    }
+   ],
+   "volte": [
+    {
+     "scala": [
+      0.77,
+      0.78,
+      1
+     ],
+     "sposta": [
+      0,
+      0.15,
+      -2.6
+     ]
+    }
+   ]
+  },
+  {
    "file": "north-american-b-25-mitchell_aperto.glb",
    "nome": "cabina",
    "origine": {
@@ -240,7 +292,7 @@
     ]
    ],
    "nota": "coccarde inglesi sull'ala",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     2976,
     2976
@@ -264,7 +316,7 @@
     ]
    ],
    "nota": "coccarde inglesi sui fianchi",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     2976,
     2976
@@ -288,7 +340,7 @@
     ]
    ],
    "nota": "numeri e bandiere sulle derive",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -308,7 +360,7 @@
     ]
    ],
    "nota": "lettere KE",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -328,7 +380,7 @@
     ]
    ],
    "nota": "lettera F",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -348,7 +400,7 @@
     ]
    ],
    "nota": "targhette rosse",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -368,7 +420,7 @@
     ]
    ],
    "nota": "vespa e targhette",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -388,7 +440,7 @@
     ]
    ],
    "nota": "targa del museo inglese",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -408,7 +460,7 @@
     ]
    ],
    "nota": "finestrini dipinti della cabina: diventano vetro vero (nascoste, vetro)",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "lati": ""
   },
   {
@@ -567,6 +619,25 @@
    "ruvido": 0.75
   },
   {
+   "nodo": "via",
+   "scatola": [
+    [
+     -0.06,
+     0.06
+    ],
+    [
+     0.45,
+     0.62
+    ],
+    [
+     -3.78,
+     -3.62
+    ]
+   ],
+   "materiale": "^cabina",
+   "nota": "il volantino del B-25 rimasto a mezz'aria al centro: ognuno dei due piloti ha già il suo"
+  },
+  {
    "gruppo": "cabina",
    "scatola": [
     [
@@ -583,6 +654,26 @@
     ]
    ],
    "materiale": "^cabina"
+  },
+  {
+   "gruppo": "paratia",
+   "scatola": [
+    [
+     -1.12,
+     1.12
+    ],
+    [
+     -1.1,
+     1.4
+    ],
+    [
+     -2.7,
+     -2.5
+    ]
+   ],
+   "materiale": "^paratia",
+   "colore": "#59634A",
+   "ruvido": 0.75
   },
   {
    "gruppo": "eliche",
@@ -602,7 +693,7 @@
    ],
    "nodo": "Elica",
    "lati": "2",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     3300,
     3500
@@ -627,7 +718,7 @@
    ],
    "nodo": "Elica",
    "lati": "2",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     224,
     224
@@ -653,7 +744,7 @@
    ],
    "nodo": "Elica_3",
    "lati": "2",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     3300,
     3500
@@ -678,7 +769,7 @@
    ],
    "nodo": "Elica_3",
    "lati": "2",
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     224,
     224
@@ -747,7 +838,7 @@
      -0.82
     ]
    ],
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     684,
     684
@@ -772,7 +863,7 @@
      -2.25
     ]
    ],
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     40,
     144
@@ -795,7 +886,7 @@
      1.33
     ]
    ],
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     96,
     108
@@ -942,7 +1033,7 @@
    ],
    "nodo": "Carrello",
    "lati": "dx",
-   "materiale": "Palette.*002"
+   "materiale": "^Palette.*002"
   },
   {
    "gruppo": "ruotino",
@@ -961,7 +1052,7 @@
     ]
    ],
    "nodo": "Carrello_muso",
-   "materiale": "Palette.*002"
+   "materiale": "^Palette.*002"
   },
   {
    "gruppo": "fusoliera",
@@ -1082,7 +1173,7 @@
      -5.42
     ]
    ],
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     296,
     1536
@@ -1107,7 +1198,7 @@
      6.98
     ]
    ],
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     96,
     2048
@@ -1132,7 +1223,7 @@
      13.03
     ]
    ],
-   "materiale": "Palette.*002",
+   "materiale": "^Palette.*002",
    "facce": [
     60,
     500
@@ -1384,6 +1475,7 @@
   "armi_dorso": 400,
   "quadri": 384,
   "vasca": 60,
+  "paratia": 150,
   "cabina": 900,
   "vetro": 2200,
   "lontano": 2900
@@ -2377,10 +2469,10 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835 «Consolidated B-24L Liberator — KN751»; sedili, cruscotto, cloche e canne della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell»",
+   "origine": "https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835 «Consolidated B-24L Liberator — KN751»; sedili, cruscotto, cloche e canne della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell», paratia dietro i sedili da https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c «Boeing B-29 Superfortress»",
    "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "prova_licenza": "Pagine dei due modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026",
+   "prova_licenza": "Pagine dei tre modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026",
    "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta pb4y.json: via insegne inglesi, vespa e targa del museo, finestrini della cabina ritagliati dalla pelle, cabina presa dal B-25 dello stesso autore, flap chiusi, quattro eliche, carrello, timoni e superfici sui perni, meno triangoli, versione da lontano."
   },
   {
@@ -2388,7 +2480,7 @@
    "origine": "Rilievi, vetri e motori dagli originali; vernici, giunti e stelle disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
    "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "prova_licenza": "Pagine dei due modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026"
+   "prova_licenza": "Pagine dei tre modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026"
   }
  ],
  "scheda": {
@@ -2403,6 +2495,10 @@
   "elica_raggio": 1.765,
   "elica_pale": 3,
   "punti": {
+  "coda": [[0.84, 2.54, 11.64]],
+  "muso": [[0.0, 1.79, -3.11]],
+  "ala": [[10.9, 2.14, 1.45]],
+  "dorso": [[0.84, 2.73, 0.79]],
    "occhi": [
     [
      -0.43,

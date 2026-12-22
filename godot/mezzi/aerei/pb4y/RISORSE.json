@@ -2,10 +2,10 @@
  "risorse": [
   {
    "file": "*.glb",
-   "origine": "https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835 «Consolidated B-24L Liberator — KN751»; sedili, cruscotto, cloche e canne della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell»",
+   "origine": "https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835 «Consolidated B-24L Liberator — KN751»; sedili, cruscotto, cloche e canne della torretta da https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798 «North American B-25J Mitchell», paratia dietro i sedili da https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c «Boeing B-29 Superfortress»",
    "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "prova_licenza": "Pagine dei due modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026",
+   "prova_licenza": "Pagine dei tre modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026",
    "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta pb4y.json: via insegne inglesi, vespa e targa del museo, finestrini della cabina ritagliati dalla pelle, cabina presa dal B-25 dello stesso autore, flap chiusi, quattro eliche, carrello, timoni e superfici sui perni, meno triangoli, versione da lontano."
   },
   {
@@ -13,7 +13,7 @@
    "origine": "Rilievi, vetri e motori dagli originali; vernici, giunti e stelle disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
    "autore": "mgg8 (Sketchfab)",
    "licenza": "cc0",
-   "prova_licenza": "Pagine dei due modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026"
+   "prova_licenza": "Pagine dei tre modelli su Sketchfab: CC0 1.0 Universal, lette il 22/12/2026"
   }
  ]
 }

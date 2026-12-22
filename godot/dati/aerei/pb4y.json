@@ -3,7 +3,7 @@
  "nome": "Consolidated PB4Y-1 Liberator",
  "nazione": "USA",
  "volo": {
-  "carrello_s": 25,
+  "carrello_s": 20,
   "nota": "maneggio senza fonte: stime di gioco per analogia con b17 [DA VERIFICARE]; i dati di «storico» vincono",
   "motori": 4,
   "massa_combattimento_kg": 27216,

@@ -344,7 +344,7 @@ func _bianco_dentro(qui: Vector2, quota: float, avanti: Vector3) -> void:
 ## metri entro cui dentro una nuvola ci si vede ancora: ci deve stare il proprio aereo. Con lo schermo in piedi la camera della
 ## Regia si allontana (regia/inquadratura.gd)
 static func fin_dove_si_vede(aspetto: float) -> float:
-	return 48.0 * maxf(1.0, 1.15 / aspetto)
+	return 52.0 * maxf(1.0, 1.15 / aspetto)
 
 
 func _comincia(qui: Vector2, quota: float, avanti: Vector3, tan_mezzo: float) -> void:
