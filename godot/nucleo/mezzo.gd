@@ -13,6 +13,8 @@ var tipo: StringName = &""         ## chiave comune a tutte le cartelle: mezzi/,
 var livrea: StringName = &""       ## vuoto = quella della scheda
 var versione: StringName = &""     ## armamento diverso dal solito (dati/aerei/<id>.json, armamento.versioni); vuoto = quello di sempre
 var vivo: bool = true
+var agente: bool = false            ## vive per conto suo (chiave «agenti»): non decide l'esito e, lontano da chi gioca, ragiona più di rado
+var riservato: bool = false         ## la missione lo nomina (vittoria o obiettivi): gli agenti non lo scelgono come bersaglio
 var visto_come: StringName = &""   ## chi nessuno ha ancora riconosciuto: «amico» = l'HUD lo segna dei nostri, «niente» = non lo segna, «ignoto» = un
 								   ## segno ambra, né nemico né amico: vale anche per uno dei nostri. Chi combatte lo sa lo stesso
 var pos: Vector3 = Vector3.ZERO

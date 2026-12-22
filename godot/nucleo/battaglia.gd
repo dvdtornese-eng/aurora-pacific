@@ -57,6 +57,7 @@ var presa: Presa = Presa.new()                ## chi il giocatore ha nel mirino:
 var si_scortano: Array[StringName] = []       ## i gruppi amici che, persi loro, fanno perdere la missione: chi resta indietro lo aspettano
 var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cadere: per loro la protezione del gruppo non vale più
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
+var _riservati: Array[StringName] = []        ## ciò che la missione nomina: gli agenti non lo scelgono
 var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi gioca, e qualcuno gli taglia la strada
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
@@ -136,6 +137,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	mondo.apri((_dati["ambiente"] as Dictionary)["mappa"])
 	_metti_ambiente(_dati["ambiente"])
 	storia.prepara(_dati, mondo)
+	_riservati = storia.bersagli()
 	si_scortano = storia.preziosi()
 	_preziosi = storia.preziosi() if _dati.get("senza_danni", false) else ([] as Array[StringName])
 	sit.mondo = mondo
@@ -204,6 +206,7 @@ func _nuovo_aereo(tipo_aereo: StringName, squadra_aereo: int, p: Vector3, verso:
 	Danni.prepara(a, sagome, armi)
 	_per_id[a.id] = a
 	_gruppo_di[a.id] = di
+	a.riservato = di in _riservati
 	return a
 
 
@@ -376,6 +379,7 @@ func _a_terra(m: Mezzo, d: Dictionary) -> void:
 	var mezzo_giro: float = -float(d.get("rotta", 0.0)) * Numeri.GRADI * 0.5
 	m.assetto = Quaternion(0.0, Numeri.sen(mezzo_giro), 0.0, Numeri.coseno(mezzo_giro))
 	_gruppo_di[m.id] = StringName(d["id"])
+	m.riservato = _gruppo_di[m.id] in _riservati
 	altri.append(m)
 
 
@@ -383,6 +387,7 @@ func _metti_installazione(d: Dictionary) -> void:
 	var x: Installazione = Installazione.new()
 	x.nome = StringName(d["id"])
 	x.tipo = StringName(d["tipo"])
+	x.riservato = x.nome in _riservati
 	x.raggio = d["raggio_m"]
 	x.bombe_per_cadere = int(d["bombe_per_cadere"])
 	x.raffiche_per_cadere = int(d.get("raffiche_per_cadere", 0))
