@@ -16,6 +16,7 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		_opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	Impostazioni.salva_su_disco = false
+	Risoluzione.viva = false
 	Impostazioni.scrivi("grafica/profilo", _opzioni.get("profilo", "mobile"))
 	if _opzioni.has("lingua"):
 		Impostazioni.scrivi("gioco/lingua", _opzioni["lingua"])
@@ -46,11 +47,16 @@ func _gioca() -> void:
 	var b: Battaglia = Sessione.partita as Battaglia
 	await _aspetta(5.0)
 	await _scatta("apertura")
+	while Sessione.comandi_fermi:                  # il filmato finisce da solo solo se passano i fotogrammi
+		await _aspetta(0.5)
 	Sessione.set_block_signals(true)
 	while b.storia.esito == &"" and b.secondi() < TETTO:
 		Sessione.un_passo()
 	Sessione.set_block_signals(false)
-	print("ESITO %s a %.0f s" % [b.storia.esito, b.secondi()])
+	var presi: PackedStringArray = []
+	for g: GruppoMissione in b.elenco:
+		presi.append("%s %d/%d" % [g.nome, g.vivi(), g.membri.size()])
+	print("ESITO %s a %.0f s · salute %.2f · %s" % [b.storia.esito, b.secondi(), b.giocatore.salute, " ".join(presi)])
 	while _principale.scena != &"debriefing" and b.secondi() < TETTO + 60.0:
 		await _aspetta(1.0)
 	await _aspetta(1.0)

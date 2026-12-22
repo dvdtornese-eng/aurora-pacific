@@ -1,0 +1,153 @@
+{
+ "id": "sbd",
+ "categoria": "aereo",
+ "nome": "Douglas SBD-3 Dauntless",
+ "versione": 1,
+ "misure": [
+  12.64,
+  2.95,
+  10.21
+ ],
+ "scatola": [
+  [
+   -6.32,
+   -0.933,
+   -3.267
+  ],
+  [
+   6.32,
+   2.019,
+   6.941
+  ]
+ ],
+ "scena": "res://mezzi/aerei/sbd/sbd.tscn",
+ "dal": "1941-03-01",
+ "al": "1944-12-31",
+ "licenza": "meshy",
+ "tettuccio": "opaco",
+ "uso": "giocatore e gregari: bombardiere in picchiata della Marina, Marshall, Mar dei Coralli e Midway",
+ "lontano_da": 380,
+ "elica_raggio": 1.651,
+ "elica_pale": 3,
+ "punti": {
+  "bocche": [
+   [
+    0.2,
+    0.68,
+    -2.5
+   ],
+   [
+    -0.2,
+    0.68,
+    -2.5
+   ]
+  ],
+  "scarichi": [
+   [
+    0.62,
+    -0.35,
+    -1.45
+   ],
+   [
+    -0.62,
+    -0.35,
+    -1.45
+   ]
+  ],
+  "luci": [
+   [
+    6.28,
+    0.2,
+    0.4
+   ],
+   [
+    -6.28,
+    0.2,
+    0.4
+   ],
+   [
+    0,
+    0.05,
+    6.9
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -0.95,
+    -0.4
+   ],
+   [
+    2.1,
+    -0.72,
+    0.1
+   ],
+   [
+    -2.1,
+    -0.72,
+    0.1
+   ]
+  ],
+  "dorso": [
+   [
+    0.45,
+    1.9,
+    2.9
+   ]
+  ],
+  "ala": [
+   [
+    3.7,
+    1.0,
+    1.6
+   ]
+  ],
+  "muso": [
+   [
+    0,
+    1.3,
+    -1.6
+   ]
+  ],
+  "coda": [
+   [
+    0,
+    2.4,
+    8.2
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    0,
+    -2.84
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il tettuccio è opaco: pilota e mitragliere non si vedono.",
+  "Il carrello non c'è: per un decollo o un appontaggio serve un modello migliore.",
+  "Codice di fusoliera B-1 (VB-6, Enterprise) da verificare con una foto.",
+  "I fori dei freni di picchiata sono dipinti: a freni aperti non ci si vede attraverso. Il flap centrale, sotto la fusoliera, non si muove."
+ ],
+ "carrello": "non modellato: vola sempre con le ruote dentro",
+ "materiali": [
+  "vernice"
+ ],
+ "triangoli": {
+  "vicino": 47498,
+  "lontano": 2599
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "B-1",
+   "centro": [
+    1.6,
+    0.08
+   ],
+   "misura": 0.55
+  }
+ ]
+}
