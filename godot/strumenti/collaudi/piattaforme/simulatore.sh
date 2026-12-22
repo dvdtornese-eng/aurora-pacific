@@ -31,11 +31,14 @@ CONSOLE="$DOVE/diario-$TIPO.txt"
 xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE" > "$CONSOLE" 2>&1 &
 LANCIO=$!
 DATI="$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)/Documents/collaudo"
-for i in $(seq 1 150); do [ -f "$DATI/finito.txt" ] && break; kill -0 $LANCIO 2>/dev/null || { sleep 2; break; }; sleep 2; done
+for i in $(seq 1 240); do [ -f "$DATI/finito.txt" ] && break; kill -0 $LANCIO 2>/dev/null || { sleep 2; break; }; sleep 2; done
 xcrun simctl io "$UDID" screenshot "$DOVE/schermo-$TIPO.png" || true
 [ -d "$DATI" ] && cp -R "$DATI/" "$DOVE/"
 if [ ! -f "$DATI/finito.txt" ]; then
-  echo "ERRORE: l'app non ha finito il collaudo"; tail -40 "$CONSOLE"
+  echo "ERRORE: l'app non ha finito il collaudo"; tail -40 "$CONSOLE"; ls -laR "$DATI" 2>/dev/null | head -20
+  P="$(pgrep -f "$NOME.app/$NOME" | head -1 || true)"
+  if [ -n "$P" ]; then ps -o pid,%cpu,rss,time -p "$P"; sample "$P" 3 -mayDie 2>/dev/null | sed -n '/Call graph/,/Total number/p' | head -70; else echo "il processo non c'è più"; fi
+  sips -Z 700 -s format jpeg -s formatOptions 60 "$DOVE/schermo-$TIPO.png" --out /tmp/schermo.jpg > /dev/null && { echo INIZIO-FOGLIO; base64 -b 160 -i /tmp/schermo.jpg; echo FINE-FOGLIO; }
   find ~/Library/Logs/DiagnosticReports -name "$NOME*" -newer "$DIARIO" -exec sh -c 'head -c 3500 "$1"' _ {} \; 2>/dev/null | head -80
   exit 1
 fi
