@@ -17,7 +17,7 @@ const SALITA_IA: float = 1.25          ## come l'emergenza del giocatore (VoloAr
 ## bancata massima rad, pedaliera rad/s. [DA VERIFICARE]
 const SCHEDE: Dictionary = {
 	&"a6m": [0.62, 1.45, 1.6, 90.0, 112.0, 45.0, 140.0, 3.0, 0.70, 105.0, 3.141592653589793, 0.3],
-	&"a5m": [0.68, 1.45, 1.8, 82.0, 100.0, 38.0, 125.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
+	&"a5m": [0.68, 1.45, 1.8, 82.0, 106.0, 38.0, 135.0, 2.8, 0.65, 105.0, 3.141592653589793, 0.3],
 	&"f4u": [0.47, 1.40, 2.1, 105.0, 138.0, 50.0, 175.0, 3.2, 0.85, 160.0, 3.141592653589793, 0.3],
 	&"f6f": [0.52, 1.40, 1.8, 100.0, 128.0, 48.0, 168.0, 3.1, 0.85, 155.0, 3.141592653589793, 0.3],
 	&"f4f": [0.50, 1.40, 1.5, 86.0, 108.0, 46.0, 162.0, 2.6, 0.85, 145.0, 3.141592653589793, 0.3],
@@ -35,6 +35,7 @@ const SCHEDE: Dictionary = {
 	&"b17": [0.13, 1.20, 0.38, 80.0, 115.0, 52.0, 138.0, 1.4, 1.10, 125.0, 0.55, 0.04],
 	&"c47": [0.17, 1.20, 0.50, 70.0, 95.0, 42.0, 120.0, 1.4, 1.10, 110.0, 0.60, 0.05],
 	&"g3m": [0.14, 1.20, 0.45, 72.0, 98.0, 45.0, 130.0, 1.4, 1.10, 115.0, 0.55, 0.04],
+	&"ki21": [0.14, 1.20, 0.45, 82.0, 112.0, 48.0, 140.0, 1.5, 1.10, 120.0, 0.55, 0.04],
 	&"g4m": [0.14, 1.20, 0.45, 78.0, 108.0, 50.0, 140.0, 1.5, 1.10, 120.0, 0.55, 0.04],
 }
 
@@ -106,7 +107,7 @@ static func _avvolgi(a: float) -> float:
 
 
 ## porto di gira() di nemici.js, stesso ordine delle operazioni. banca_imposta = NAN nel gioco di oggi
-func gira(dx: float, dy: float, dz: float, virata: float, dt: float, rollio: float, banca_max: float, timone: float, banca_imposta: float = NAN) -> void:
+func gira(dx: float, dy: float, dz: float, virata: float, dt: float, rollio: float, banca_max: float, timone: float, banca_imposta: float = NAN, segno: bool = false) -> void:
 	var vv: float = v if v > 30.0 else 30.0
 	var rx: float = -fz
 	var rz: float = fx
@@ -164,10 +165,12 @@ func gira(dx: float, dy: float, dz: float, virata: float, dt: float, rollio: flo
 	var tiro: float = ax * lx + ay * ly + az * lz
 	if imposta:
 		tiro = G * cos_b / maxf(cp, 0.35)
+	if segno:
+		tiro = G * cos_b * cp     # si inclina e basta: la strada resta quella, anche a testa in giù
 	var tiro_max: float = vv * virata + G
 	if tiro > tiro_max:
 		tiro = tiro_max
-	elif tiro < -0.5 * G:
+	elif tiro < -0.5 * G and not segno:
 		tiro = -0.5 * G
 	carico = tiro / G
 	var k: float = dt / vv
@@ -239,14 +242,25 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	var dura: float = 1.0 - 0.45 * clampf((v - vdura) / 35.0, 0.0, 1.0)
 	var ist: float = _s[1]
 	var portanza: float = minf(m.portanza_sx, m.portanza_dx)
-	var virata: float = float(_s[0]) * clampf(it.virata_max, 0.1, ist) * clampf(v / 85.0, 0.5, 1.0) * dura * m.beccheggio * (0.3 + 0.7 * portanza)
+	var piena: float = float(_s[0]) * clampf(v / 85.0, 0.5, 1.0) * dura * m.beccheggio * (0.3 + 0.7 * portanza)
+	var virata: float = piena * clampf(it.virata_max, 0.1, ist)
 	var rollio: float = float(_s[2]) * m.rollio * (0.5 + 0.5 * dura)
 	if it.virata_max >= ist:
 		rollio *= 1.35    # manovra d'emergenza: si sbatte la barra
 	var banca_max: float = BANCA_LIVELLATA if it.ali_livellate else float(_s[10])
+	if banca_max < 1.5 and not it.ali_livellate:
+		# chi non si inclina oltre un tanto (bombardieri) gira quanto quella bancata permette: tirando di più salirebbe a spirale
+		virata = minf(virata, G * Numeri.sen(banca_max) / Numeri.coseno(banca_max) / maxf(v, 30.0))
+	if fy < 0.0 and m.pilota > 0.0 and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
+		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé
+		var piano: float = maxf(sqrt(fx * fx + fz * fz), 1e-3)
+		d = Vector3(fx / piano, 0.25, fz / piano).normalized()
+		virata = piena * ist
+		rollio *= 1.35
+		it.bancata = NAN
 	var f_prima: Vector3 = Vector3(fx, fy, fz)
 	var phi_prima: float = banc * 1.25
-	gira(d.x, d.y, d.z, virata, dt, rollio, banca_max, float(_s[11]) * m.imbardata, it.bancata)
+	gira(d.x, d.y, d.z, virata, dt, rollio, banca_max, float(_s[11]) * m.imbardata, it.bancata, it.segno)
 	var vmax: float = float(_s[4]) * (0.55 + 0.45 * m.spinta)
 	if fy < -0.1:
 		vmax = float(_s[6])
@@ -261,10 +275,16 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	# oltre la velocità a cui si indurisce, un aereo fatto per virare frena molto (lo Zero in picchiata non tiene dietro)
 	var attrito: float = (m.resistenza - 1.0) * 1.5 + maxf(0.0, v - vdura) * 0.07
 	avanza(minf(v_voluta, vmax), dt, float(_s[8]), 1.0, acc, dec, float(_s[5]), limite, attrito)
-	var suolo: float = mondo.quota_suolo(x, z)
-	if y <= suolo + 1.0:
-		y = suolo + 1.0          # chi tocca in volo si schianta, e lo decide Danni: segnarlo «a terra» qui lo lasciava vivo e fermo sul mare
+	y = maxf(y, mondo.quota_suolo(x, z) + 1.0)            # chi tocca in volo si schianta, e lo decide Danni nello stesso passo
 	_scrivi(a, f_prima, phi_prima, dt, clampf(0.6 + (v_voluta - v) * 0.05, 0.2, 1.0))
+
+
+## vero se, richiamando adesso con `giro` rad/s, si passerebbe a meno di 6 m dal suolo (quello sotto e quello fra due secondi)
+func _tocca(mondo: MondoSim, suolo: float, giro: float) -> bool:
+	if y - suolo > v * 6.0:
+		return false
+	var perde: float = v / maxf(giro, 0.05) * (1.0 - sqrt(maxf(0.0, 1.0 - fy * fy))) - fy * v * 0.6
+	return y - perde < maxf(suolo, mondo.quota_suolo(x + fx * v * 2.0, z + fz * v * 2.0)) + 6.0
 
 
 func _scrivi(a: Aereo, f_prima: Vector3, phi_prima: float, dt: float, manetta: float) -> void:

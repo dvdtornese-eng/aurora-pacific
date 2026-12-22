@@ -5,7 +5,9 @@ extends Node
 ##       --cosa=ESPLOSIONE --foto=/tmp/b [--seme=7] [--quale=1] [--tempi=0,0.2,0.6,1.5] [--lontano=60] [--vista=gioco] [--mio]
 ## cosa = un tipo di Evento (SPARO, COLPO_AEREO, INCENDIO, SCHIANTO_MARE, SCOPPIO_BOMBA, SCOPPIO_FLAK…). Stampa anche quanti eventi di
 ## ogni tipo sono passati e, a ogni foto, le chiamate di disegno. Con --mio conta solo ciò che fa il giocatore; con --elenco=TIPO,TIPO
-## scrive quegli eventi uno per uno.
+## scrive quegli eventi uno per uno. --cosa=ORA --quale=S si ferma al secondo S, qualunque cosa succeda; --poi=PUNTO il pilota finto non
+## combatte: vola basso verso quel punto della missione; --parte=X,QUOTA,Z il giocatore comincia da un'altra parte (per non aspettare minuti di viaggio).
+## --ora=21 --livello=2 un'altra ora e un altro tempo (solo la scena: la partita è la stessa); --dentro=CABINA la vista del giocatore.
 
 const MASSIMO_PASSI: int = 60 * 420
 const TEMPI: String = "0,0.15,0.5,1.2,2.5,4.5"
@@ -33,6 +35,8 @@ func _ready() -> void:
 	for n: Dictionary in _dati.get("navi", []):  # --fragili=2: due bombe bastano, per vedere come vanno a fondo
 		if _opzioni.has("fragili"):
 			n["resiste"] = int(_opzioni["fragili"])
+	if _opzioni.has("parte"):
+		_dati["giocatore"]["pos"] = Array(_opzioni["parte"].split(",")).map(func(x: String) -> float: return x.to_float())
 	_gioca(int(_opzioni.get("seme", "7")))
 	print("BATTAGLIA %s: %s a %.1f s · eventi fin lì: %s" % [_opzioni.get("missione", ""), "trovato" if _trovato != null else "NON TROVATO", _passo_trovato / 60.0, _conto])
 	if _trovato == null:
@@ -50,12 +54,21 @@ func _ready() -> void:
 	Mondo.scorre = false
 	var volo: ScenaVolo = gioco.attuale as ScenaVolo
 	volo.regia.salta()
+	if _opzioni.has("ora") or _opzioni.has("livello"):
+		Mondo.imposta(_opzioni.get("ora", str(Mondo.ora)).to_float(), _opzioni.get("livello", str(Mondo.livello)).to_float(), Mondo.foschia, NAN if _opzioni.has("ora") else Mondo.azimut)
+	if _opzioni.has("dentro"):
+		volo.regia.metti_vista(Regia.Vista[_opzioni["dentro"]])
 	volo.pezzi[&"interfaccia"].set(&"visible", _opzioni.has("strumenti"))
 	var effetti: Effetti = volo.pezzi[&"effetti"] as Effetti
 	while Sessione.partita.passo_n < _passo_trovato - roundi(PRIMA * 60.0):
 		Sessione.un_passo()
 	Mondo.segna(Sessione.partita.passo_n / 60.0)
 	effetti.svuota()
+	if _opzioni.has("rovesci"):                  # --rovesci=X:Z,X:Z un rovescio sotto la nuvola grossa più vicina a quei punti
+		_dati["ambiente"]["rovesci"] = Array(_opzioni["rovesci"].split(",")).map(func(x: String) -> Array: return [x.get_slice(":", 0).to_float(), x.get_slice(":", 1).to_float()])
+	effetti.rovesci.prepara(_dati["ambiente"])
+	if _opzioni.has("rovesci"):
+		print("ROVESCI ", effetti.rovesci.dove())
 	while Sessione.partita.passo_n < _passo_trovato:
 		_un_passo(volo, effetti)
 	_camera = Camera3D.new()
@@ -115,7 +128,9 @@ func _gioca(seme: int) -> void:
 	b.missione = _registrata.missione
 	b.prepara(_dati, seme)
 	var chi := PilotaFinto.new()
+	chi.poi = StringName(_opzioni.get("poi", ""))
 	var quale: int = int(_opzioni.get("quale", "1"))
+	var ora: int = quale * 60 if _opzioni.get("cosa", "") == "ORA" else -1
 	var ultimi: float = float(_opzioni.get("tempi", TEMPI).get_slice(",", _opzioni.get("tempi", TEMPI).get_slice_count(",") - 1)) + 1.0
 	while b.passo_n < MASSIMO_PASSI and not b.finita and (_trovato == null or b.passo_n < _passo_trovato + roundi(ultimi * 60.0)):
 		b.eventi.clear()
@@ -123,6 +138,10 @@ func _gioca(seme: int) -> void:
 		_registrata.aggiungi(c)
 		b.passo(c)
 		b.passo_n += 1
+		if b.passo_n == ora:
+			_trovato = Evento.new(Evento.Tipo.FASE, b.giocatore.pos)
+			_segui = b.giocatore.id
+			_passo_trovato = b.passo_n
 		for e: Evento in b.eventi:
 			var nome: String = Evento.Tipo.find_key(e.tipo)
 			_conto[nome] = _conto.get(nome, 0) + 1

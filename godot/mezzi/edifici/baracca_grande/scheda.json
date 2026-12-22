@@ -1,0 +1,50 @@
+{
+ "id": "baracca_grande",
+ "categoria": "edificio",
+ "nome": "Mensa dei Marines di Eastern Island",
+ "versione": 1,
+ "misure": [
+  30.52,
+  6.12,
+  12.16
+ ],
+ "scatola": [
+  [
+   -15.261,
+   0.005,
+   -6.078
+  ],
+  [
+   15.255,
+   6.125,
+   6.084
+  ]
+ ],
+ "scena": "res://mezzi/edifici/baracca_grande/baracca_grande.tscn",
+ "dal": "1941-08-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11600,
+  "lontano": 779,
+  "rovina": 11899
+ },
+ "texture_px": 2048,
+ "uso": "Mensa e cucina dei Marines a Eastern Island; va bene come baracca lunga di legno in ogni base della Marina del 1941. Rovina: bruciata e crollata il 4 giugno 1942.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 700,
+ "punti": {},
+ "da_rifare": [
+  "Forma, misure e colore della vera mensa di Eastern Island non sono documentati: è una baracca di legno generica ricavata da un magazzino, circa 30 x 12 x 6 m [DA VERIFICARE].",
+  "Il tetto è a due falde disuguali e la tettoia sta su una testata, come nell'originale. Il retro è il fronte specchiato senza porta; le testate sono senza finestre.",
+  "Nessuna cucina, camino o insegna; l'interno è vuoto."
+ ],
+ "fonti": {
+  "misure": "non trovate: circa 12 x 30 m, alta 6 m [DA VERIFICARE]",
+  "danni": "mensa dei Marines, cucina e spaccio di Eastern Island distrutti il 4 giugno 1942; copertura in carta catramata e legno per gli edifici della base secondo il rapporto danni (vedi docs/godot/modelli/riferimenti-midway.md, «Mensa e baracche»)",
+  "colore": "[DA VERIFICARE]"
+ }
+}

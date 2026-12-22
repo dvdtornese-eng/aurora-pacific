@@ -1,0 +1,50 @@
+{
+ "id": "centrale_elettrica",
+ "categoria": "edificio",
+ "nome": "Centrale elettrica di Eastern Island",
+ "versione": 1,
+ "misure": [
+  29.98,
+  7.09,
+  15.06
+ ],
+ "scatola": [
+  [
+   -14.99,
+   -0.024,
+   -7.529
+  ],
+  [
+   14.991,
+   7.069,
+   7.531
+  ]
+ ],
+ "scena": "res://mezzi/edifici/centrale_elettrica/centrale_elettrica.tscn",
+ "dal": "1941-08-01",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 11600,
+  "lontano": 779,
+  "rovina": 11900
+ },
+ "texture_px": 2048,
+ "uso": "Bersaglio di terra a Eastern Island, Midway. Rovina: sventrata da una bomba il 4 giugno 1942.",
+ "materiali": [
+  "vernice",
+  "rovina"
+ ],
+ "lontano_da": 700,
+ "punti": {},
+ "da_rifare": [
+  "Forma e materiale della centrale di Eastern Island non sono documentati: qui è un blocco di cemento con contrafforti, finestre su due piani e lucernario, preso da una caserma fortificata.",
+  "Mancano ciminiere, tubazioni e generatori; l'interno è vuoto.",
+  "La copia da lontano ha i contrafforti spigolosi: va bene solo da lontano."
+ ],
+ "fonti": {
+  "misure": "non trovate: circa 30 x 15 x 7 m [DA VERIFICARE]",
+  "danni": "demolita il 4 giugno 1942: una bomba da 500 libbre alle 6:38 secondo il MAG-22, due da 805 kg secondo Heinl; macerie sparse sulla testata est della pista 1 (vedi docs/godot/modelli/riferimenti-midway.md, «Centrali elettriche»). Il gioco segue la versione di una bomba da 242 kg e lascia i muri in parte in piedi [DA VERIFICARE]",
+  "colore": "[DA VERIFICARE]"
+ }
+}

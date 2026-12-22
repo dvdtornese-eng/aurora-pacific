@@ -1,0 +1,8 @@
+{
+ "passi": [
+  {"finche": "attacco", "fai": "vai", "dove": "pista", "quota": 4270},
+  {"finche": "fatto", "fai": "bombe", "su": ["hangar_sud", "munizioni", "radio", "magazzini", "fila", "hangar_nord"]},
+  {"dopo": "passa_basso", "finche": "segnato", "fai": "vai", "dove": "munizioni", "quota": 250},
+  {"dopo": "attacco", "fai": "vai", "dove": "sole", "quota": 500}
+ ]
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Comando unico dei collaudi Godot. Che cosa fa ogni pezzo: CONTRATTO.md.
-//   node godot/strumenti/collaudi/collauda.mjs <comando> [--progetto banco] [--formati a,b] [--binario FILE] [--approva [tappe]]
+//   node godot/strumenti/collaudi/collauda.mjs <comando> [--progetto banco] [--formati a,b] [--tappe volo,folla] [--binario FILE] [--approva [tappe]]
 //   controprove   i controlli sanno diventare rossi?
 //   controlli     script, scene, risorse, modelli, licenze, registro dei difetti (le prove della logica le esegue godot/strumenti/prova.sh)
 //   foto          apre il gioco in ogni formato di schermo: foto, misure, errori (con --binario prova l'app esportata)
@@ -59,7 +59,9 @@ async function foto(p) {
   if (op.binario) base = [path.resolve(op.binario)];
   else {
     const g = trovaGodot();
-    const dove = prepara(p, { conMotore: true, avvio: piano(p, {}, op.piano) });
+    const avvio = piano(p, {}, op.piano);
+    if (op.tappe) avvio.tappe = avvio.tappe.filter((t) => String(op.tappe).split(',').includes(t.nome));   // solo alcune, per provare in fretta
+    const dove = prepara(p, { conMotore: true, avvio });
     importa(g, dove);
     base = [g, '--path', dove];
   }
@@ -87,7 +89,7 @@ async function foto(p) {
     const t0 = Date.now();
     // ogni formato ha la sua cartella user://: due giri insieme si rubavano la cache degli shader
     const dati = path.join(LAVORO, `dati-${p.nome}-${f}`);
-    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 420000 + lunga * 70000 });
+    const r = await lancia(comandi, { env: process.platform === 'linux' ? { ...env, XDG_DATA_HOME: dati } : env, limite: 600000 + lunga * 70000 + (op.piano ? 300000 : 0) });
     const diario = r.testo;
     fs.mkdirSync(path.join(uscita, f), { recursive: true });
     fs.writeFileSync(path.join(uscita, f, 'diario.txt'), diario);
@@ -115,7 +117,7 @@ function riassunto() {
   const righe = fs.readdirSync(USCITE, { recursive: true }).filter((f) => path.basename(f) === 'rapporto.json').sort().flatMap((f) => {
     const r = leggiJson(path.join(USCITE, f));
     const d = r.dispositivo;
-    return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · texture ${(d.texture_lette || []).join(' ') || '?'} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
+    return [`${r.progetto} · ${r.piattaforma} · ${r.formato} · ${d.scheda} · ${d.renderer} (${d.driver}) · ${d.finestra.join('x')} · texture ${(d.texture_lette || []).map((x) => (d.texture_peso?.[x] > 1.4 ? `${x} aperte (peso ${d.texture_peso[x]})` : x)).join(' ') || '?'} · avvio ${(r.avvio_ms / 1000).toFixed(1)} s`,
       ...r.tappe.map((t) => `    ${t.nome.padEnd(10)} ${String(t.ms.mediano).padStart(8)} ms, p95 ${t.ms.p95} · gpu ${t.gpu_ms?.mediano ?? '—'} · ${t.chiamate} chiamate (scena ${t.chiamate_scena ?? '—'}, ombre ${t.chiamate_ombre ?? '—'}, schermo ${t.chiamate_schermo ?? '—'}) · ${t.triangoli} triangoli · oggetti ${t.oggetti} · video ${t.memoria_video_mb} MB (texture ${t.memoria_texture_mb}, buffer ${t.memoria_buffer_mb ?? '—'}) · audio ${t.audio_db} dB${d.software ? ' · scheda finta: i tempi non contano' : ''}`)];
   });
   if (righe.length) console.log(`\nMisure\n${righe.join('\n')}\n`);

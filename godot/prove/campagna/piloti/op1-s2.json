@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"finche": "onda", "fai": "vai", "dove": "cresta", "quota": 180},
+  {"finche": "passa_1", "alt": "siluri", "fai": "vai", "dove": "periscopio", "quota": 110},
+  {"finche": "si_allarga", "alt": "siluri", "fai": "avanti", "quota": 130},
+  {"finche": "passa_2", "alt": "siluri", "fai": "vai", "dove": "periscopio", "quota": 110},
+  {"finche": "sbucano", "fai": "vai", "dove": "attesa", "quota": 1300},
+  {"dopo": "blue", "finche": "passa_b", "alt": "siluri_b", "fai": "vai", "dove": "ritorno", "quota": 110},
+  {"dopo": "si_stacca", "fai": "fianco", "chi": ["capofila"]},
+  {"fai": "fianco", "chi": ["nell", "capofila"]}
+ ]
+}

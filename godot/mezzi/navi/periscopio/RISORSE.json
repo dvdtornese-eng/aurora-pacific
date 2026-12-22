@@ -1,0 +1,17 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "«Sommergibile I-15 tipo B1», fatto con Meshy sull'account di Davide il 18/12/2026: uno dei suoi periscopi",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_edificio.py): staccato dal sommergibile, misura vera, texture nuove."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Dettaglio dell'originale; tinte, sporco e bruciature dati dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ]
+}

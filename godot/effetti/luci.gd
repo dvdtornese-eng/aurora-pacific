@@ -89,6 +89,14 @@ func fotogramma() -> void:
 			l.luce.global_position = Mondo.in_scena(l.pos + l.vel * (Mondo.tempo - l.nato))
 
 
+## di notte gli scoppi si specchiano nel mare finché dura il loro lampo (EffettiNotte)
+func riflessi(notte: LuciNotte) -> void:
+	for l: Lampo in _lampi:
+		var f: float = _forza(l)
+		if f > 0.01 and l.pos.y < l.luce.omni_range:
+			notte.riflesso(l.pos + Vector3.UP * 4.0, l.luce.omni_range * 0.16, minf(f * 0.5, 1.6), l.luce.light_color)
+
+
 func _forza(l: Lampo) -> float:
 	var t: float = (Mondo.tempo - l.nato) / l.durata
 	return l.forza * (1.0 - t) * (1.0 - t) if t >= 0.0 and t < 1.0 else 0.0

@@ -435,6 +435,62 @@
      "ente": "US Navy, copia su Internet Archive",
      "url": "https://ia903200.us.archive.org/11/items/TheCambridgeHistoryOfTheColdWarVolume1_201811/US.Navy.PT-Boat.Tactical.Doctrine.WW.pdf",
      "aperta": true
+    },
+    {
+     "id": "F49",
+     "titolo": "Japanese Naval Air Operations in the Philippines Invasion (Koichi Shimada, gennaio 1955)",
+     "ente": "USNI Proceedings",
+     "url": "https://www.usni.org/magazines/proceedings/1955/january/japanese-naval-air-operations-philippines-invasion",
+     "aperta": true
+    },
+    {
+     "id": "F50",
+     "titolo": "Saburo Sakai",
+     "ente": "Aces of WW2",
+     "url": "https://acesofww2.com/japan/aces/sakai",
+     "aperta": true
+    },
+    {
+     "id": "F51",
+     "titolo": "Air War Philippines, December 1941, Part II",
+     "ente": "Warfare History",
+     "url": "https://warhistory.org/article/air-war-philippines-december-1941-part-ii",
+     "aperta": true
+    },
+    {
+     "id": "F52",
+     "titolo": "Randall D. Keator",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/people/veterans/keator/index.html",
+     "aperta": true
+    },
+    {
+     "id": "F53",
+     "titolo": "Japanese aircraft radio systems",
+     "ente": "j-aircraft.com",
+     "url": "https://j-aircraft.com/research/gregspringer/radios/radio_systems.htm",
+     "aperta": true
+    },
+    {
+     "id": "F54",
+     "titolo": "Myth of the Zero",
+     "ente": "HistoryNet",
+     "url": "https://historynet.com/myth-of-the-zero",
+     "aperta": true
+    },
+    {
+     "id": "F55",
+     "titolo": "Disaster in the Philippines",
+     "ente": "Air & Space Forces Magazine",
+     "url": "https://airforcemag.com/article/disaster-in-the-philippines/",
+     "aperta": true
+    },
+    {
+     "id": "F56",
+     "titolo": "Clark Airfield",
+     "ente": "Pacific Wrecks",
+     "url": "https://pacificwrecks.com/airfield/philippines/clark/index.html",
+     "aperta": true
     }
    ],
    "da_verificare": [
@@ -451,7 +507,8 @@
     "op1-m2: fuso orario di Wake nel dicembre 1941 (qui +11: il sole sorge verso le 6:20, i Wildcat decollano al buio e alle 7 la luce è bassa).",
     "op1-m3: posto di hangar, radio, deposito e contraerea su Roi nel febbraio 1942 (qui: hangar a est delle piste, radio su Namur, il resto scelto per il gioco); quanto era fitta la foschia.",
     "op1-m4: posizione esatta della Lexington alle 16:40 (qui 2,8 S 157,5 E, ricavata da distanza e direzione di Rabaul), fuso orario (qui +11), vento, posto delle navi di scorta; se l'altro pilota di riserva rimase in formazione dopo l'inceppamento.",
-    "op1-s1: posto e portata delle batterie americane; se nella zona di Barbers Point gli Zero erano due o sei; ora in cui le stazioni di Honolulu smisero la musica; aspetto della petroliera Pat Doheny (nessuna foto trovata)."
+    "op1-s1: posto e portata delle batterie americane; se nella zona di Barbers Point gli Zero erano due o sei; ora in cui le stazioni di Honolulu smisero la musica; aspetto della petroliera Pat Doheny (nessuna foto trovata).",
+    "op1-g1: rotta delle piste di Clark nel 1941; tempo sul campo a mezzogiorno; tipo di bombe dei G3M (qui due da 250 kg); chi dei due gruppi, G3M o G4M, passò per primo."
    ],
    "discordanze": [
     "Caccia decollati a Pearl Harbor: af.mil dice sei aerei; il museo dell'Esercito (F18) parla di cinque piloti; il museo USAF racconta quattro P-36 decollati da Wheeler, che sommati ai soli Welch e Taylor e al pilota di Bellows superano sei. army.mil riporta 25 missioni di volo dell'Army nella giornata. I numeri non vanno detti in gioco.",
@@ -462,7 +519,9 @@
     "Lexington: rapporto d'epoca, 18 bimotori e 16 abbattuti; studi successivi, 17 G4M e 15 persi.",
     "O'Hare: 6 (USNI, ricordo di Thach), 5 più uno danneggiato (cifra ufficiale, NHHC), 3 (Lundstrom via Wikipedia e Warfare History Network).",
     "Orari del 20 febbraio: il rapporto USA su ibiblio vede il primo contatto radar alle 15:42, Warfare History Network l'avvistamento alle 16:35: probabile differenza di fuso, non verificata.",
-    "Attaccanti nel giro intorno a Wheeler alle nove: una trentina (F21), una quindicina (F2), otto-dieci (motivazione della medaglia, F28)."
+    "Attaccanti nel giro intorno a Wheeler alle nove: una trentina (F21), una quindicina (F2), otto-dieci (motivazione della medaglia, F28).",
+    "Inizio dell'attacco a Clark: 12:15 (F15), 12:17, 12:35 o 12:40 secondo le altre fonti.",
+    "Zero persi l'8 dicembre: sette (F49, dal capo di stato maggiore dell'epoca), altri conti dicono di meno."
    ],
    "missioni": [
     {
@@ -1346,90 +1405,145 @@
      "titolo_it": "La scorta sopra Luzon",
      "titolo_en": "ESCORT TO CLARK",
      "data": "1941-12-08",
-     "ora": "circa 12:15-12:45 (arrivo sul bersaglio)",
-     "luogo": "Luzon, Filippine: Clark Field",
+     "ora": "verso le 12:20 (arrivo sul bersaglio fra le 12:15 e le 12:40, secondo la fonte)",
+     "luogo": "Luzon, Filippine: il cielo a nord di Clark Field e il campo",
      "tipo": "scorta",
      "tipo2": "combattimento",
      "aereo": "a6m",
      "reparto": "Gruppo aereo di Tainan (pilota immaginario aggregato)",
      "carico": "nessuno",
-     "gesto_unico": "Staccarsi pochi secondi, colpire i P-40 ancora in salita e rientrare subito in formazione.",
+     "gesto_unico": "Parlare con le ali: due colpi a destra e a sinistra per farsi guardare, per fermare il capo, per dire di no.",
      "storicita": "ispirata",
-     "briefing_it": "La nebbia ci ha fatto perdere la mattina. Scortate i bombardieri sul campo di Clark e non lasciateli per inseguire il primo caccia che vedete. La strada del ritorno è lunga sul mare: tenete la formazione, proteggete gli equipaggi e rientrate insieme. Niente iniziative personali.",
-     "obiettivo": "Portare i bombardieri sul bersaglio e fuori dalla zona.",
+     "briefing_it": "La nebbia ci ha rubato la mattina. A quest'ora ci aspettano. Le radio restano a terra: pesano e non si capisce niente. Lassù si parla con le ali. Due colpi vogliono dire: guardami. Restate coi bombardieri finché sono fuori. Nessuno scende, nessuno insegue. E tu, Tre, il pranzo si mangia al ritorno.",
+     "obiettivo": "Riporta a casa i bombardieri: perderne al massimo due su nove",
      "stelle": [
-      "Perdere non più di un bombardiere",
-      "Non allontanarsi mai dalla formazione per più di 20 secondi"
+      "Ferma il capo prima che spari ai nostri",
+      "Riporta a casa il Tre"
      ],
      "svolgimento": [
-      "0:00 rotta verso Luzon con la formazione",
-      "1:30 costa in vista",
-      "2:30 contraerea, pochi P-40 in salita",
-      "4:00 checkpoint: sgancio sul campo",
-      "5:00 ultimo attacco dei caccia difensori",
-      "6:30 rotta verso nord"
+      "0:00 sopra i bombardieri, in tre, senza radio: chi vola pensa a voce bassa",
+      "0:15 due colpi d'ala al Tre, che risponde mettendosi a testa in giù, con mezza polpetta di riso in mano",
+      "0:42 il capo batte le ali: bimotori più bassi, di fronte. Va lui; da vicino si vedono i dischi rossi: sono dell'Esercito",
+      "1:30 fermato o no, si torna sui propri bombardieri",
+      "2:00 Clark: gli aerei a terra in fila, poche nuvolette molto più sotto, le bombe tutte insieme",
+      "3:25 gli altri tre Zero scendono a mitragliare; il Tre vuole andare anche lui, e solo le ali possono dirgli di no",
+      "4:15 punto di ripresa: tre P-40 salgono verso i bombardieri; se il Tre è andato, ne ha uno dietro e non lo sa",
+      "5:30 punto di ripresa: altri tre P-40, da Iba, scendono dall'alto e tirano dritto",
+      "6:35 hanno finito la benzina: due colpi d'ala, e qualcuno risponde"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "5:32",
      "obiettivi_dinamici": [
       {
-       "se": "un P-40 punta i bombardieri",
-       "allora": "la radio ordina di intercettarlo senza allontanarsi oltre il limite"
+       "se": "il capo punta sui bimotori dell'Esercito scambiandoli per nemici",
+       "allora": "bisogna mettersi al suo fianco e battere le ali prima che spari; se nessuno lo fa se ne accorge da solo, a cento metri"
       },
       {
-       "se": "un bombardiere resta indietro",
-       "allora": "la scorta si sposta su di lui"
+       "se": "il Tre vuole scendere a mitragliare con gli altri",
+       "allora": "chi gli batte le ali accanto lo trattiene e lo avrà vicino nei combattimenti; se no se ne va da solo"
+      },
+      {
+       "se": "un P-40 si mette dietro al Tre, che non ha la radio e non lo vede",
+       "allora": "si può lasciare i bombardieri per un minuto e liberarlo; se nessuno ci va, non torna"
       }
      ],
      "durata_min": 7,
-     "meteo": "cielo quasi sereno [meteo di gioco], mezzogiorno, nebbia rimasta solo su Formosa",
+     "meteo": "mezzogiorno, cielo quasi sereno e foschia leggera sulla pianura; la nebbia è rimasta su Formosa",
      "nemici": [
-      "MANCA:P-40",
-      "contraerea"
+      "3 P-40 che salgono da sotto",
+      "1 P-40 dietro al Tre",
+      "3 P-40 dall'alto, da Iba",
+      "contraerea di Clark, che non arriva alla quota"
      ],
      "alleati": [
-      "g3m in formazione",
-      "a6m gregari"
+      "9 G3M in formazione",
+      "5 A6M: il capo, il Tre e i tre che scendono a mitragliare",
+      "6 bimotori dell'Esercito, di passaggio"
      ],
      "documentato": [
       {
-       "fatto": "La nebbia su Formosa ritarda il decollo giapponese; la prima formazione compare su Clark verso le 12:15.",
-       "fonti": [
-        "F15"
-       ]
-      },
-      {
-       "fatto": "Partono per Clark e Iba 108 bombardieri bimotori con 84 Zero.",
+       "fatto": "La nebbia su Formosa ritarda il decollo; la prima formazione compare su Clark dopo mezzogiorno, circa dieci ore dopo Pearl Harbor.",
        "fonti": [
         "F15",
-        "F16"
+        "F49",
+        "F55"
        ]
       },
       {
-       "fatto": "Gli Zero del gruppo di Tainan scortano i bombardieri e fanno puntate su Clark.",
+       "fatto": "Partono per Clark e Iba 108 bombardieri bimotori con 84 Zero; gli Zero del gruppo di Tainan scortano e poi mitragliano il campo.",
        "fonti": [
+        "F15",
+        "F16",
         "F17"
        ]
       },
       {
-       "fatto": "Pochi P-40 riescono a decollare; a terra le perdite americane sono molto pesanti.",
+       "fatto": "Gli aerei americani sono a terra, in perfetta fila: un pilota di Zero racconta di esserne rimasto sbalordito.",
+       "fonti": [
+        "F15",
+        "F50"
+       ]
+      },
+      {
+       "fatto": "Molti Zero volavano senza radio, tolta perché pesava e si sentiva male: ci si capiva con i gesti e con le ali.",
+       "fonti": [
+        "F53",
+        "F54"
+       ]
+      },
+      {
+       "fatto": "Quella mattina la scorta alta si butta su una formazione di bombardieri creduti americani e si ferma appena in tempo: sono dell'Esercito giapponese, in volo di routine.",
+       "fonti": [
+        "F50"
+       ]
+      },
+      {
+       "fatto": "Un pilota di Zero fece una capriola intorno al compagno, si mise al suo fianco con la barra fra le ginocchia, gli sventolò il pranzo e cominciò a mangiare.",
+       "fonti": [
+        "F54"
+       ]
+      },
+      {
+       "fatto": "Solo pochi P-40 riescono ad alzarsi; uno di loro scambia gli Zero per aerei amici finché non sparano.",
+       "fonti": [
+        "F15",
+        "F52"
+       ]
+      },
+      {
+       "fatto": "La contraerea di Clark scoppia molto sotto i bombardieri: una sola granata su sei funziona.",
        "fonti": [
         "F15"
+       ]
+      },
+      {
+       "fatto": "Alla fine della giornata restano 17 B-17 su 35; muoiono circa 80 uomini e 150 sono feriti. I giapponesi dicono di aver perso sette Zero e un bombardiere.",
+       "fonti": [
+        "F15",
+        "F49"
        ]
       }
      ],
      "inventato": [
-      "Il pilota, la sua sezione e il tempo compresso (il volo reale da Formosa fu di ore).",
-      "Nessuna bomba e nessun bersaglio a terra per il giocatore."
+      "I tre piloti, i loro gesti e tutti i pensieri.",
+      "Che il pranzo si mangi a testa in giù, quel giorno, e che ne avanzi metà.",
+      "Il posto dell'incontro con l'Esercito: quello vero fu molto più a nord, sulla rotta da Formosa.",
+      "I P-40 già in quota: quelli veri arrivarono in ritardo e quasi tutti più in basso.",
+      "Che un aereo si possa fermare o trattenere con due colpi d'ala a pochi secondi dal fuoco.",
+      "Il tempo stretto: il volo vero da Formosa durò ore, e fra una cosa e l'altra passarono minuti.",
+      "Che i bombardieri persi siano due o tre: quel giorno ne cadde al massimo uno."
      ],
-     "debriefing_it": "Ritardato dalla nebbia, l'attacco trovò a Clark aerei ancora a terra. In quella giornata l'aviazione americana nelle Filippine perse più di cinquanta caccia e molti bombardieri pesanti, e circa 80 uomini. Fu un colpo durissimo, poche ore dopo Pearl Harbor.",
+     "debriefing_it": "Dieci ore dopo Pearl Harbor, gli aerei di Clark erano ancora in fila a terra. Dal campo si alzarono tre P-40. Quel giorno, fra Clark e Iba, morirono circa ottanta persone. Una pattuglia di Zero stava davvero per sparare ai bombardieri del proprio Esercito. Anche il pranzo in volo è vero, ma fu un altro giorno.",
      "riusa": [
-      "scorta a bombardieri",
-      "ondate di caccia",
-      "gregari"
+      "scorta stretta di op3-m1 vista dall'altra parte",
+      "caccia in ondate",
+      "compagni che seguono",
+      "punti di ripresa a scelta doppia"
      ],
      "nuovo": [
-      "modello P-40",
-      "Luzon e Clark Field"
+      "battere le ali come comando (condizione «ali»)",
+      "compagni che rispondono con un gesto",
+      "missione senza radio: solo pensieri",
+      "Clark Field con le file di aerei"
      ],
      "teatro_kit": "luzon",
      "si_apre_dopo": "op1-m1"

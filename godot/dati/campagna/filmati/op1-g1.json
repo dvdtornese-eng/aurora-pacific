@@ -1,0 +1,24 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: i pensieri li dicono gli inneschi della missione, così si sentono anche se il filmato si salta. Qui nessuno parla: niente radio, solo motori, vento e gesti. Numeri di ripresa da rifinire guardandola.",
+ "id": "op1-g1",
+ "comandi_fermi": true,
+ "vero": "I bimotori della Marina in formazione stretta a circa 5.000 metri, con gli Zero del gruppo di Tainan sopra; gli Zero senza radio; il pranzo portato a bordo, polpette di riso.",
+ "inventato": "Questi tre piloti e i loro gesti; il numero sulle code.",
+ "inquadrature": [
+  { "dura": 3.8, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-62, 15, -78], "a": [-50, 11, -64], "guarda": [6, 0, 30], "fov": [46, 42], "mano": 0.25,
+   "in_piedi": { "da": [-74, 22, -104], "a": [-62, 18, -90], "guarda": [2, 0, 20], "fov": [58, 54] },
+   "nota": "Davanti al capofila: nove bimotori in tre frecce, le ali quasi si toccano, il sole a picco sulle capotte. Vengono verso di noi. Suono: diciotto motori che battono insieme, un tuono che non finisce." },
+  { "dura": 2.8, "camera": "legata", "chi": "gregario_10", "assetto": "volo", "da": [-6.4, 2.2, 7.6], "a": [-5.6, 1.8, 6.6], "guarda": [0.4, 0.3, -2], "fov": [50, 46], "vicino": 0.2, "mano": 0.25,
+   "in_piedi": { "da": [-4.8, 3.0, 9.6], "a": [-4.2, 2.6, 8.4], "guarda": [0.2, 0.2, -1.5], "fov": [60, 56] },
+   "nota": "Il capo, da dietro e di lato: sotto la sua ala i bombardieri, più sotto le montagne di Luzon. Suono: il motore di uno Zero solo, più acuto, e il vento." },
+  { "dura": 2.9, "camera": "legata", "chi": "gregario_11", "assetto": "volo", "da": [5.4, 1.6, -5.0], "a": [4.8, 1.3, -4.4], "guarda": [0, 0.5, 0], "fov": [44, 40], "vicino": 0.1, "mano": 0.3,
+   "in_piedi": { "da": [4.2, 2.0, -7.8], "a": [3.6, 1.8, -6.8], "fov": [58, 54] },
+   "nota": "Il Tre di profilo. Si gira verso il giocatore e gli mostra qualcosa di bianco: una polpetta di riso. Suono: la carta del pranzo, vicinissima, come se fossimo in cabina con lui." },
+  { "dura": 2.5, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [34, 46, 74], "a": [28, 40, 62], "guarda": [0, -6, -20], "fov": [50, 46], "mano": 0.2,
+   "in_piedi": { "da": [22, 58, 96], "a": [18, 52, 84], "guarda": [0, -6, -10], "fov": [58, 54] },
+   "nota": "Dall'alto, dietro la formazione: le croci chiare degli aerei sopra le risaie, tutte con la stessa rotta. In fondo, a sud, la pianura di Clark. Suono: i motori più lontani, il vento più forte." },
+  { "dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [5.5, 2.6, 13], "guarda": [0, -1.5, -30], "fov": [52, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco",
+   "in_piedi": { "da": [4, 3.6, 17], "guarda": [0, -2, -30], "fov": [58, 60] },
+   "nota": "Dietro al giocatore: davanti a destra il capo, a sinistra il Tre, sotto i bombardieri. La camera si ferma dove comincia il gioco. Suono: solo il motore, e un respiro." }
+ ]
+}

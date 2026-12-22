@@ -1,0 +1,96 @@
+{
+ "_come_si_legge": "Tutti i testi della missione: chiave, poi inglese e italiano; «frasi» quando il testo è recitato a più riprese. «voce» dice chi parla: le voci sono anonime e recitate da capo, nessuna persona reale. In questa missione la radio non c'è: le chiavi «radio» sono i pensieri di chi vola, detti a voce bassa e senza filtro. In volo non compare nessuna scritta (i sottotitoli solo se il giocatore li accende).",
+ "missione": "op1-g1",
+ "voci": {
+  "capo": { "chi": "Il capo dei tre, l'Uno", "tono": "uomo sui trent'anni, calmo, asciutto, parla piano perché gli altri devono avvicinarsi per sentire", "canale": "a terra, all'aperto: vento, un motore che scalda lontano, nessuna radio" },
+  "io": { "chi": "Chi vola: il Due", "tono": "ragazzo di ventitré anni, pensa a voce bassa, frasi corte, mai eroico; si sorprende di quello che vede", "canale": "nessuna radio e nessun filtro: voce vicinissima, quasi a labbra chiuse, con il motore attutito dietro" }
+ },
+ "testi": {
+  "op1-g1.titolo": { "en": "ESCORT TO CLARK", "it": "La scorta sopra Luzon" },
+  "op1-g1.luogo": { "en": "Clark Field, Luzon, December 8, 1941. About 1220 hours", "it": "Clark Field, Luzon, 8 dicembre 1941. Verso le 12:20" },
+  "op1-g1.briefing": { "voce": "capo", "frasi": [
+   { "en": "The fog cost us the whole morning. By now they're expecting us.", "it": "La nebbia ci ha rubato la mattina. A quest'ora ci aspettano." },
+   { "en": "The radios stay here. They're heavy, and you can't make out a word.", "it": "Le radio restano a terra: pesano e non si capisce niente." },
+   { "en": "Up there we talk with our wings. Two rocks mean: look at me.", "it": "Lassù si parla con le ali. Due colpi vogliono dire: guardami." },
+   { "en": "Stay with the bombers until they're clear.", "it": "Restate coi bombardieri finché sono fuori." },
+   { "en": "Nobody dives. Nobody chases.", "it": "Nessuno scende, nessuno insegue." },
+   { "en": "And you, Three: lunch is for the way home.", "it": "E tu, Tre, il pranzo si mangia al ritorno." } ] },
+
+  "op1-g1.obiettivo.scorta": { "en": "Bring the bombers home: lose no more than two out of nine", "it": "Riporta a casa i bombardieri: perderne al massimo due su nove" },
+  "op1-g1.obiettivo.ferma": { "en": "Your leader is about to fire on our own planes: rock your wings beside him", "it": "Il capo sta per sparare ai nostri: battigli le ali accanto" },
+  "op1-g1.obiettivo.tre": { "en": "There's a P-40 behind Three: get it off him", "it": "Un P-40 è dietro al Tre: liberalo" },
+  "op1-g1.stella.1": { "en": "The bombers make it home", "it": "I bombardieri tornano a casa" },
+  "op1-g1.stella.2": { "en": "Stop your leader before he fires on our own planes", "it": "Ferma il capo prima che spari ai nostri" },
+  "op1-g1.stella.3": { "en": "Bring Three home", "it": "Riporta a casa il Tre" },
+
+  "op1-g1.radio.niente_radio": { "voce": "io", "en": "No radio. We left them on Formosa. Thirty-eight pounds lighter.", "it": "Niente radio. L'abbiamo lasciata a Formosa: diciassette chili in meno." },
+  "op1-g1.radio.nebbia": { "voce": "io", "en": "The fog cost us the morning. By now they're expecting us.", "it": "La nebbia ci ha fatto perdere la mattina. Ormai ci aspettano." },
+  "op1-g1.radio.con_le_ali": { "voce": "io", "en": "We talk with our wings. Two rocks, right and left. Look at me, Three.", "it": "Ci parliamo con le ali. Due colpi, a destra e a sinistra: guardami, Tre." },
+  "op1-g1.radio.a_testa_in_giu": { "voce": "io", "en": "There he is. He's rolled upside down. And he's eating.", "it": "Eccolo. Si è messo a testa in giù. E sta mangiando." },
+  "op1-g1.radio.mezza_polpetta": { "voce": "io", "en": "Half his rice ball now, half on the way back. He always does that.", "it": "Mezza polpetta di riso adesso, mezza al ritorno. Fa sempre così." },
+
+  "op1-g1.radio.nemici": { "voce": "io", "en": "Leader's rocking his wings: enemy. Twin engines, lower, coming right at us.", "it": "Il capo batte le ali: nemici. Bimotori, più bassi, ci vengono incontro." },
+  "op1-g1.radio.dischi_rossi": { "voce": "io", "en": "Red circles on the wings. They're ours! That's the Army!", "it": "Dischi rossi sulle ali. Sono nostri! Sono dell'Esercito!" },
+  "op1-g1.radio.devo_battere": { "voce": "io", "en": "My wings. I have to rock them close to him, where he can see me.", "it": "Le ali. Devo battere le ali vicino a lui, che mi veda." },
+  "op1-g1.radio.mi_ha_visto": { "voce": "io", "en": "He saw me. He's pulling up. One more second and...", "it": "Mi ha visto. Ha tirato su il muso. Un altro secondo e..." },
+  "op1-g1.radio.da_solo": { "voce": "io", "en": "He didn't fire. He caught it himself, a hundred meters out.", "it": "Non ha sparato. Se n'è accorto da solo, a cento metri." },
+  "op1-g1.radio.sui_nostri": { "voce": "io", "en": "Back to our own. Now I know how easy it is.", "it": "Torniamo sui nostri. Adesso so com'è facile." },
+
+  "op1-g1.radio.clark": { "voce": "io", "en": "Clark. The planes are on the ground, all lined up. Like a parade.", "it": "Clark. Gli aerei sono a terra, in fila. Come a una parata." },
+  "op1-g1.radio.dieci_ore": { "voce": "io", "en": "The war is ten hours old. How can they not know?", "it": "La guerra è cominciata da dieci ore. Possibile che non lo sappiano?" },
+  "op1-g1.radio.nuvolette": { "voce": "io", "en": "A few puffs, all way below us. They're firing what they've got.", "it": "Poche nuvolette, e tutte molto più sotto. Sparano con quello che hanno." },
+  "op1-g1.radio.bombe": { "voce": "io", "en": "The bombs go down all together. For half a minute, nothing happens.", "it": "Le bombe vanno giù tutte insieme. Per mezzo minuto non succede niente." },
+  "op1-g1.radio.la_fila": { "voce": "io", "en": "Then the row of planes isn't there anymore.", "it": "Poi la fila degli aerei non c'è più." },
+  "op1-g1.radio.gli_altri": { "voce": "io", "en": "The others go down to strafe. We three stay with the bombers. Orders.", "it": "Gli altri scendono a mitragliare. Noi tre restiamo coi bombardieri. Ordini." },
+
+  "op1-g1.radio.vuole_andare": { "voce": "io", "en": "Three rocks his wings and points down. He wants to go too.", "it": "Il Tre batte le ali e indica giù. Vuole andare anche lui." },
+  "op1-g1.radio.digli_no": { "voce": "io", "en": "My wings, right next to him: no, Three. Stay here.", "it": "Le ali, accanto a lui: no, Tre. Resta qui." },
+  "op1-g1.radio.resta": { "voce": "io", "en": "He shook his head. But he's staying.", "it": "Ha scosso la testa. Ma resta." },
+  "op1-g1.radio.e_andato": { "voce": "io", "en": "He's gone. By himself.", "it": "È andato. Da solo." },
+
+  "op1-g1.radio.muso_lungo": { "voce": "io", "en": "Three fighters, from the west, still climbing. Long noses. Not ours.", "it": "Tre caccia, da ovest, ancora in salita. Muso lungo: non sono nostri." },
+  "op1-g1.radio.non_girano": { "voce": "io", "en": "They're not even turning. They think we're their own.", "it": "Non girano nemmeno. Ci hanno presi per i loro." },
+  "op1-g1.radio.primo_giu": { "voce": "io", "en": "Caught him in the climb. Now straight back to the bombers.", "it": "Preso mentre saliva. Adesso subito indietro, dai bombardieri." },
+  "op1-g1.radio.troppo_lontano": { "voce": "io", "en": "Too far. The bombers are all alone.", "it": "Troppo lontano. I bombardieri sono soli." },
+  "op1-g1.radio.sette_uomini": { "voce": "io", "en": "A bomber on fire. That's seven men.", "it": "Un bombardiere in fiamme. Sono sette uomini." },
+  "op1-g1.radio.due": { "voce": "io", "en": "Two. One more and it's not a formation anymore.", "it": "Due. Un altro e non è più una formazione." },
+
+  "op1-g1.radio.dietro_al_tre": { "voce": "io", "en": "A P-40 behind Three, down there. And I can't tell him.", "it": "Un P-40 dietro al Tre, laggiù. E non ho modo di dirglielo." },
+  "op1-g1.radio.tre_salvo": { "voce": "io", "en": "He only just noticed. He's coming up, he looks at me, he waves.", "it": "Si è accorto adesso. Viene su, mi guarda, e saluta." },
+  "op1-g1.radio.tre_perso": { "voce": "io", "en": "Three. He never even saw him coming.", "it": "Il Tre. Non l'ha nemmeno visto arrivare." },
+  "op1-g1.radio.mi_ha_preso": { "voce": "io", "en": "I'm hit. This plane has no armor. Break, hard.", "it": "Mi ha preso. Questo aereo non ha corazza: via, stretto." },
+
+  "op1-g1.radio.gia_lontano": { "voce": "io", "en": "The leader is far ahead. From here I can't tell whose planes those are.", "it": "Il capo è già lontano. Da qui non capisco di chi sono quegli aerei." },
+  "op1-g1.radio.sono_qui": { "voce": "io", "en": "They are on our bombers, and I am way out here. Full power.", "it": "Sono addosso ai nostri bombardieri, e io sono qui. Motore al massimo." },
+  "op1-g1.radio.ancora_un_giro": { "voce": "io", "en": "They are climbing back up. One more pass, then their fuel is gone too.", "it": "Risalgono. Ancora un giro, poi la benzina finisce anche a loro." },
+  "op1-g1.radio.giro_stretto": { "voce": "io", "en": "They turn wide. I turn tight. That is what this plane is for.", "it": "Loro girano larghi. Io giro stretto: questo aereo è nato per farlo." },
+  "op1-g1.radio.passano": { "voce": "io", "en": "They dive, shoot, and keep going. I have to be there first.", "it": "Scendono, sparano e tirano dritto. Devo essere lì prima di loro." },
+  "op1-g1.radio.erano_lenti": { "voce": "io", "en": "They were climbing, slow. That wasn't much of a fight.", "it": "Erano in salita, lenti. Non è stato un bel combattimento." },
+  "op1-g1.radio.senza_campo": { "voce": "io", "en": "The rest are turning back. They don't have a field to go back to.", "it": "Quelli rimasti tornano indietro. Non hanno più un campo dove tornare." },
+  "op1-g1.radio.altri_tre": { "voce": "io", "en": "Three more. These are already up high.", "it": "Altri tre. Questi sono già in alto." },
+  "op1-g1.radio.tre_ne_ha_uno": { "voce": "io", "en": "Three got one. Easy, like he was having lunch.", "it": "Il Tre ne ha preso uno. Tranquillo, come se mangiasse." },
+
+  "op1-g1.radio.e_finita": { "voce": "io", "en": "It's over. I'll rock my wings. Whoever's left, come here.", "it": "È finita. Batto le ali: chi c'è, venga qui." },
+  "op1-g1.radio.mi_risponde": { "voce": "io", "en": "Leader answers me. He slides in on my right.", "it": "Il capo mi risponde. Si mette alla mia destra." },
+  "op1-g1.radio.altra_meta": { "voce": "io", "en": "And Three is upside down. He's showing me the other half.", "it": "E il Tre è a testa in giù. Mi fa vedere l'altra metà." },
+  "op1-g1.radio.posto_vuoto": { "voce": "io", "en": "On my left, an empty space. He'd saved half for the way home.", "it": "A sinistra resta il posto vuoto. Ne aveva lasciata metà per il ritorno." },
+  "op1-g1.radio.sparpagliati": { "voce": "io", "en": "The ones left are scattering. All we had to do was stay.", "it": "Quelli che restano si sparpagliano. Dovevamo solo restare lì." },
+  "op1-g1.radio.dove_vado": { "voce": "io", "en": "Where am I going? Home is north, with them.", "it": "Dove vado? La strada di casa è a nord, con loro." },
+
+  "op1-g1.debriefing.vittoria": { "voce": "capo", "frasi": [
+   { "en": "The bombers are home. That's all I asked for.", "it": "I bombardieri sono tornati. Era tutto quello che chiedevo." },
+   { "en": "I almost fired on our own men this morning.", "it": "Stamattina stavo per sparare ai nostri." },
+   { "en": "Tomorrow I'll look twice first. You look twice too.", "it": "Domani guarderò due volte, prima. Guardate due volte anche voi." },
+   { "en": "And we still don't carry radios.", "it": "E le radio restano a terra lo stesso." } ] },
+  "op1-g1.debriefing.sconfitta": { "voce": "capo", "frasi": [
+   { "en": "They have seven men each, and no armor.", "it": "Sono sette uomini l'uno, e non hanno corazza." },
+   { "en": "You don't need to shoot anybody down. You need to be there.", "it": "Non serve abbattere nessuno. Serve esserci." },
+   { "en": "When one breaks off, let him go and come back up.", "it": "Quando uno si stacca, lascialo andare e torna su." },
+   { "en": "We go again tomorrow, if the fog lifts.", "it": "Domani si riparte, nebbia permettendo." } ] },
+
+  "op1-g1.fine.vittoria": { "en": "The bombers are going home", "it": "I bombardieri tornano a casa" },
+  "op1-g1.fine.sconfitta": { "en": "The bombers were left alone", "it": "I bombardieri sono rimasti soli" },
+  "op1-g1.fine.abbattuto": { "en": "You were shot down", "it": "Sei stato abbattuto" },
+  "op1-g1.storia": { "en": "Ten hours after Pearl Harbor, the planes at Clark were still lined up on the ground. Three P-40s got off the field. About eighty people died that day, between Clark and Iba. A flight of Zeros really did come close to firing on its own Army's bombers. The lunch in the air is real too, but on another day.", "it": "Dieci ore dopo Pearl Harbor, gli aerei di Clark erano ancora in fila a terra. Dal campo si alzarono tre P-40. Quel giorno, fra Clark e Iba, morirono circa ottanta persone. Una pattuglia di Zero stava davvero per sparare ai bombardieri del proprio Esercito. Anche il pranzo in volo è vero, ma fu un altro giorno." }
+ }
+}

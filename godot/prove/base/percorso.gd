@@ -2,6 +2,7 @@ extends Node
 ## Una missione dal menu alla fine, come la vive chi gioca, con una foto a ogni tappa: menu, briefing, apertura, fine, debriefing.
 ## Il percorso è quello vero (Principale); gioca il pilota finto. Fra una foto e l'altra non si disegna, così dura un minuto.
 ##   SCENA=res://prove/base/percorso.tscn strumenti/mondo/scatta.sh --res 1280x590 --profilo=mobile --missione=op3-m1 --bravura=1
+## Chi gioca segue il copione della missione (prove/campagna/piloti/), se ce l'ha; se no attacca ciò che trova.
 ##     [--seme=1] [--tocco=1.516] [--lingua=it] [--nome=tel] --foto=CARTELLA
 
 const Foto := preload("res://prove/modelli/foto.gd")
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
 	_principale.nuovi_comandi = func() -> SorgenteComandi:
 		var chi: Pilota = Pilota.new()
+		chi.pilota = PilotaMissione.per(StringName(_opzioni.get("missione", "op3-m1")))
 		chi.pilota.bravura = float(_opzioni.get("bravura", "1"))
 		return chi
 	add_child(_principale)
@@ -53,6 +55,7 @@ func _gioca() -> void:
 	while b.storia.esito == &"" and b.secondi() < TETTO:
 		Sessione.un_passo()
 	Sessione.set_block_signals(false)
+	Sessione._fine_detta = false                   # l'esito è uscito a segnali chiusi: al prossimo passo si ridice, e il gioco va al debriefing
 	var presi: PackedStringArray = []
 	for g: GruppoMissione in b.elenco:
 		presi.append("%s %d/%d" % [g.nome, g.vivi(), g.membri.size()])
@@ -65,11 +68,13 @@ func _gioca() -> void:
 	await _scatta("debriefing-pieno")
 
 
-## lascia passare del tempo di gioco senza disegnare
+## lascia passare del tempo di gioco senza disegnare. Si spegne la vista: con render_loop_enabled Godot disegna lo stesso, se c'è qualcosa
+## da aggiornare, e gli ultimi 16 secondi della missione duravano sei minuti
 func _aspetta(secondi: float) -> void:
-	RenderingServer.render_loop_enabled = false
+	var vista: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_active(vista, false)
 	await get_tree().create_timer(secondi).timeout
-	RenderingServer.render_loop_enabled = true
+	RenderingServer.viewport_set_active(vista, true)
 
 
 func _scatta(tappa: String) -> void:

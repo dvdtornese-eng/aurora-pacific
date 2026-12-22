@@ -13,13 +13,13 @@ dati (parte «livrea» della ricetta o file ricette/livree/<nome>.json):
   "zone":    [{"colore": "#A3A189", …dove}, …]              le tinte nuove, l'ultima vince
   "insegne": [{"forma": "hinomaru", "lato": "sopra", "centro": [x, z], "misura": 1.2}, …]
   "cancella": ["rosso", "bianco", "giallo"]                 insegne e scritte vecchie: via anche il loro rilievo e il loro alone
-              oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" in un dove si toglie lì tutto il rilievo,
+              oppure {"classi": […], "zone": [dove, …]}      solo in quei posti; con "piana" (0..1) in un dove si toglie lì il rilievo,
                                                              con "liscia" anche il disegno dei pannelli (poi si rifanno con «linee»);
                                                              "pari": 0..1 toglie le chiazze di tinta e lascia il rilievo
 Senza «zone» restano le tinte dell'originale: si cancellano i segni vecchi (sotto si allarga la vernice attorno) e si stendono le insegne
 nuove. Serve anche solo per i numeri: Meshy riflette spesso un fianco sull'altro e da una parte le scritte si leggono allo specchio. Un
 «testo» con lato «fianchi» esce dritto su tutti e due.
-  "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
+  "vetri":   {"colore", "ruvido": 0.12, "poligoni": [{"lato": "dx|sx|sopra|davanti", "punti": [[z, y], …]}]}   vetri disegnati uno per uno
   "linee":   [{"asse": "x|y|z|corda", "linee": […], "dove"}, …]   giunti e chiodi nuovi, dove il rilievo dell'originale è stato tolto
              {"asse": "fori", "x": [a, b, passo], "corda": [da, a, file], "raggio": m, "dove"}   file di fori (freni in picchiata); anche "z"
   "corda":   {"x": […], "davanti": […], "dietro": […]}       bordi dell'ala, per le linee a parti di corda. Un elenco se servono anche i piani di coda
@@ -91,6 +91,9 @@ def _dove(d, p, n):
         sn = max(d.get('sfuma_su', .15), 1e-3)
         a = n[..., 1] + ((B.rumore(p, [.55, .55, .55], 47) - .5) * onda * 4 if onda else 0)
         w *= np.clip((a - d['su'][0]) / sn + .5, 0, 1) * np.clip((d['su'][1] - a) / sn + .5, 0, 1)
+    if 'raggio' in d:                                             # [y dell'asse, raggio] o [y, raggio, x] nei bimotori: dentro il cofano, non il suo labbro
+        lato = np.abs(p[..., 0]) - (d['raggio'][2] if len(d['raggio']) > 2 else 0)
+        w *= np.clip((d['raggio'][1] - np.hypot(lato, p[..., 1] - d['raggio'][0])) / s + .5, 0, 1)
     return w
 
 
@@ -131,6 +134,9 @@ def disegna(e, px=1024):
     elif f == 'stella':                                          # USA, dal maggio 1942: niente disco rosso, niente barre
         d.ellipse([1, 1, px - 1, px - 1], fill=e.get('colore', BLU_USA))
         _stella(d, c, c - 2, e.get('colore_stella', BIANCO))
+        if 'centro_rosso' in e:                                  # fino al maggio 1942 (raid di Doolittle): in parti del raggio
+            k = (c - 2) * e['centro_rosso']
+            d.ellipse([c - k, c - k, c + k, c + k], fill=ROSSO_GIAP)
     elif f == 'stella_barre':                                    # USA, da settembre 1943: disco e barre con il bordo blu
         r = px / 4.25                                            # la misura è la larghezza intera, bordi compresi
         im = im.crop((0, 0, px, int(r * 2.25) + 1))
@@ -311,7 +317,7 @@ def dipingi(materiale, dati, oggetto=None, lato=None, lavoro='/tmp/modelli'):
             segni = ndimage.binary_opening(segni, iterations=max(1, lato // 2048))
         segni = ndimage.gaussian_filter(ndimage.binary_dilation(segni, iterations=lato // 340).astype(np.float32), lato / 1400)
         det = det + (1 - det) * segni
-        piana = [_dove({**z, 'sfuma': .1}, p, n) for z in via.get('zone', []) if z.get('piana')] if 'zone' in via else []
+        piana = [_dove({**z, 'sfuma': z.get('sfuma', .1)}, p, n) * float(z['piana']) for z in via.get('zone', []) if z.get('piana')] if 'zone' in via else []
         lisce = [_dove({**z, 'sfuma': z.get('sfuma', .06)}, p, n) for z in via.get('zone', []) if z.get('liscia')] if 'zone' in via else []
         for z in via.get('zone', []) if 'zone' in via else []:
             if z.get('pari'):                                     # resta il rilievo, vanno via le chiazze di tinta
@@ -408,6 +414,8 @@ def _vetri(poligoni, p, n, fitto=1200):
         m = ndimage.gaussian_filter(np.asarray(im, np.float32) / 255, 2)
         if g['lato'] == 'sopra':
             u, v, faccia = p[..., 0], p[..., 2], n[..., 1] > g.get('su', .6)
+        elif g['lato'] == 'davanti':                              # parabrezza: (x, y), con "z" per non dipingere anche il cofano
+            u, v, faccia = p[..., 0], p[..., 1], (n[..., 2] < -.2) & (p[..., 2] > g['z'][0]) & (p[..., 2] < g['z'][1])
         else:
             s = 1 if g['lato'] == 'dx' else -1
             u, v, faccia = p[..., 2], p[..., 1], (n[..., 0] * s > .3) & (n[..., 1] < .75) & (p[..., 0] * s > 0)

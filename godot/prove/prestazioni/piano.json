@@ -60,7 +60,26 @@
         }
       ],
       "attesa": 30,
-      "disegna": 8
+      "disegna": 8,
+      "pesi": "res://prove/prestazioni/fantasmi.gd",
+      "pesi_formati": [
+        "mac"
+      ]
+    },
+    {
+      "nome": "cambio_scala",
+      "formati": [
+        "mac"
+      ],
+      "azioni": [
+        {
+          "prova": "res://prove/prestazioni/cambio_scala.gd",
+          "metodo": "percorri"
+        }
+      ],
+      "attesa": 2,
+      "foto": false,
+      "interfaccia": false
     }
   ]
 }
