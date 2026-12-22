@@ -1,0 +1,356 @@
+extends SceneTree
+## Spacca i modelli VERI degli aerei in pezzi e li salva in effetti/rottami/maglie/. Non costruisce niente: prende i triangoli dei
+## .glb e decide a quale pezzo appartiene ciascuno (celle di Voronoi con seme fisso sui baricentri, separate per parte, così un'ala
+## resta un'ala). Da rifare quando cambia un modello:
+##   godot --headless --path godot -s res://strumenti/effetti/frantuma.gd [-- a6m f6f]
+## La maglia è nel riferimento del modello (metri, prua verso -Z) e porta:
+##   CUSTOM0  perno del pezzo (xyz) e numero del pezzo (w)
+##   CUSTOM1  per ciascuno dei tre lati del triangolo: 16·(pezzo che sta di là + 1) + 4 + metri da quel lato (0 = nessun taglio);
+##            raggio del pezzo (w). Sapendo chi sta di là, lo strappo si vede solo dove il vicino manca davvero.
+##   meta     nomi, perni, raggi, modello (l'impronta del .glb: la controlla prove/effetti/prova_rottami.gd)
+## I triangoli con un lato lungo si suddividono (stessa superficie, stesse UV): il taglio non lascia punte di un metro.
+
+const USCITA: String = "res://effetti/rottami/maglie/"
+const SEME: int = 1942
+const LEGGERI: int = 13000                ## triangoli della versione da telefono, prima della suddivisione: con 5000 il F6F, perso un pezzo, cambiava riflessi
+const LATO: float = 0.55                  ## lato massimo di un triangolo in metri: versione piena e da telefono
+const LATO_LEGGERO: float = 1.3
+## i nodi del modello che fanno un pezzo da soli: «+x» e «-x» = la metà destra e la sinistra
+const DA_SOLI: Dictionary[String, String] = {"Alettone_sx": "alettone_sx", "Alettone_dx": "alettone_dx", "Timone": "timone",
+	"Equilibratore": "equilibratore", "Elica": "elica"}
+const DENTRO: Array[String] = ["Corpo", "Flap_sx", "Flap_dx"]      ## questi si dividono con la ricetta; il resto (vetro, carrello) resta fuori
+
+## per modello, in metri: dove finisce il motore, dove comincia l'ala, dove comincia la coda, quanto sono larghi i suoi piani, quanto
+## è alta la deriva; poi i semi delle celle [nome, parte, dove]. Il taglio a metà ala cade dove la sagoma dei colpi la divide
+const RICETTE: Dictionary[String, Dictionary] = {
+	"a6m": {"motore_z": -1.3, "ala_x": 0.72, "ala_z": 2.5, "coda_z": 4.25, "stab_x": 0.32, "deriva_y": 0.22, "semi": [
+		["motore_sx", "motore", Vector3(-0.35, 0.1, -1.8)], ["motore_dx", "motore", Vector3(0.35, 0.1, -1.8)],
+		["muso", "fusoliera", Vector3(0.0, 0.2, -0.6)], ["abitacolo", "fusoliera", Vector3(0.0, 0.7, 1.0)],
+		["ventre", "fusoliera", Vector3(0.0, -0.45, 0.7)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.1)],
+		["tronco_di_coda", "coda", Vector3(0.0, -0.3, 5.4)], ["deriva", "deriva", Vector3(0.0, 0.8, 5.8)],
+		["piano_sx", "piano_sx", Vector3(-1.2, -0.2, 5.3)], ["piano_dx", "piano_dx", Vector3(1.2, -0.2, 5.3)],
+		["radice_sx", "ala_sx", Vector3(-2.0, -0.3, 0.3)], ["ala_sx", "ala_sx", Vector3(-4.3, -0.2, 0.2)], ["punta_sx", "ala_sx", Vector3(-5.5, -0.1, 0.1)],
+		["radice_dx", "ala_dx", Vector3(2.0, -0.3, 0.3)], ["ala_dx", "ala_dx", Vector3(4.3, -0.2, 0.2)], ["punta_dx", "ala_dx", Vector3(5.5, -0.1, 0.1)]]},
+	"f6f": {"motore_z": -1.65, "ala_x": 0.95, "ala_z": 2.6, "coda_z": 4.85, "stab_x": 0.36, "deriva_y": 0.55, "semi": [
+		["motore_sx", "motore", Vector3(-0.5, 0.1, -2.1)], ["motore_dx", "motore", Vector3(0.5, 0.1, -2.1)],
+		["muso", "fusoliera", Vector3(0.0, 0.4, -0.9)], ["abitacolo", "fusoliera", Vector3(0.0, 0.9, 1.0)],
+		["ventre", "fusoliera", Vector3(0.0, -0.6, 0.8)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.5)],
+		["tronco_di_coda", "coda", Vector3(0.0, -0.1, 5.9)], ["deriva", "deriva", Vector3(0.0, 1.2, 6.2)],
+		["piano_sx", "piano_sx", Vector3(-1.3, 0.1, 5.9)], ["piano_dx", "piano_dx", Vector3(1.3, 0.1, 5.9)],
+		["radice_sx", "ala_sx", Vector3(-2.2, -0.4, 0.2)], ["ala_sx", "ala_sx", Vector3(-4.8, -0.2, 0.2)], ["punta_sx", "ala_sx", Vector3(-6.0, -0.1, 0.2)],
+		["radice_dx", "ala_dx", Vector3(2.2, -0.4, 0.2)], ["ala_dx", "ala_dx", Vector3(4.8, -0.2, 0.2)], ["punta_dx", "ala_dx", Vector3(6.0, -0.1, 0.2)]]},
+	"b5n": {"motore_z": -1.4, "ala_x": 0.8, "ala_z": 2.4, "coda_z": 5.1, "stab_x": 0.3, "deriva_y": 0.32, "semi": [
+		["motore_sx", "motore", Vector3(-0.4, 0.2, -2.0)], ["motore_dx", "motore", Vector3(0.4, 0.2, -2.0)],
+		["muso", "fusoliera", Vector3(0.0, 0.2, -0.8)], ["abitacolo", "fusoliera", Vector3(0.0, 0.8, 0.9)],
+		["ventre", "fusoliera", Vector3(0.0, -0.4, 0.9)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.7)],
+		["tronco_di_coda", "coda", Vector3(0.0, -0.2, 6.2)], ["deriva", "deriva", Vector3(0.0, 0.9, 6.3)],
+		["piano_sx", "piano_sx", Vector3(-1.3, -0.2, 6.1)], ["piano_dx", "piano_dx", Vector3(1.3, -0.2, 6.1)],
+		["radice_sx", "ala_sx", Vector3(-2.5, -0.2, 0.5)], ["ala_sx", "ala_sx", Vector3(-5.6, 0.1, 0.4)], ["punta_sx", "ala_sx", Vector3(-7.1, 0.2, 0.3)],
+		["radice_dx", "ala_dx", Vector3(2.5, -0.2, 0.5)], ["ala_dx", "ala_dx", Vector3(5.6, 0.1, 0.4)], ["punta_dx", "ala_dx", Vector3(7.1, 0.2, 0.3)]]},
+}
+
+
+## la superficie che si sta tagliando: vertici e, per ogni triangolo, il nodo del modello da cui viene
+class Pelle:
+	extends RefCounted
+	var pos: PackedVector3Array = []
+	var norm: PackedVector3Array = []
+	var tang: PackedFloat32Array = []
+	var uv: PackedVector2Array = []
+	var indici: PackedInt32Array = []
+	var nodo: PackedInt32Array = []       ## per triangolo
+
+
+var _rumore: FastNoiseLite = FastNoiseLite.new()
+var _nodi: PackedStringArray = []
+
+
+func _init() -> void:
+	_rumore.seed = SEME
+	_rumore.frequency = 1.0
+	_rumore.fractal_octaves = 3
+	DirAccess.make_dir_recursive_absolute(USCITA)
+	var scelti: PackedStringArray = OS.get_cmdline_user_args()
+	for id: String in RICETTE:
+		if scelti.is_empty() or scelti.has(id):
+			_salva(id, _suddividi(_leggi(id, false), LATO), "")
+			_salva(id, _suddividi(_leggi(id, true), LATO_LEGGERO), "_telefono")
+	quit()
+
+
+## tutte le parti del modello in una pelle sola, coi punti nel riferimento dell'aereo
+func _leggi(id: String, leggera: bool) -> Pelle:
+	var scena: Node = (load(via(id)) as PackedScene).instantiate()
+	var tutti: int = 0
+	var parti: Array[MeshInstance3D] = []
+	for n: Node in scena.find_children("*", "MeshInstance3D", true, false):
+		if DA_SOLI.has(String(n.name)) or String(n.name) in DENTRO:
+			parti.append(n as MeshInstance3D)
+			tutti += (n as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3
+	_nodi.clear()
+	var p: Pelle = Pelle.new()
+	for mi: MeshInstance3D in parti:
+		var t: Transform3D = _posa(mi, scena)
+		var giro: Basis = t.basis.orthonormalized()
+		var a: Array = mi.mesh.surface_get_arrays(0)
+		var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		if leggera:
+			ind = _riduci(a, ind.size() / 3 * LEGGERI / tutti)
+		var base: int = p.pos.size()
+		var tg: PackedFloat32Array = a[Mesh.ARRAY_TANGENT]
+		for i: int in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+			p.pos.append(t * (a[Mesh.ARRAY_VERTEX][i] as Vector3))
+			p.norm.append((giro * (a[Mesh.ARRAY_NORMAL][i] as Vector3)).normalized())
+			p.uv.append(a[Mesh.ARRAY_TEX_UV][i])
+			var v: Vector3 = giro * Vector3(tg[i * 4], tg[i * 4 + 1], tg[i * 4 + 2])
+			p.tang.append_array([v.x, v.y, v.z, tg[i * 4 + 3]])
+		for i: int in ind:
+			p.indici.append(base + i)
+		for f: int in ind.size() / 3:
+			p.nodo.append(_nodi.size())
+		_nodi.append(mi.name)
+	scena.free()
+	return p
+
+
+static func via(id: String) -> String:
+	return "res://mezzi/aerei/%s/%s.glb" % [id, id]
+
+
+static func _posa(n: Node3D, radice: Node) -> Transform3D:
+	var t: Transform3D = n.transform
+	var p: Node = n.get_parent()
+	while p != radice:
+		t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t
+
+
+## il livello di dettaglio di Godot (meshoptimizer) più vicino ai triangoli voluti, senza scendere sotto
+func _riduci(a: Array, voluti: int) -> PackedInt32Array:
+	var im: ImporterMesh = ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a)
+	im.generate_lods(180.0, 180.0, [])
+	var meglio: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for i: int in im.get_surface_lod_count(0):
+		var ind: PackedInt32Array = im.get_surface_lod_indices(0, i)
+		if ind.size() / 3 >= voluti * 0.8 and ind.size() < meglio.size():
+			meglio = ind
+	return meglio
+
+
+## divide a metà gli spigoli più lunghi di `lato`: la stessa scelta per i due triangoli che li condividono, quindi niente fessure
+func _suddividi(p: Pelle, lato: float) -> Pelle:
+	for giro: int in 6:
+		var medi: Dictionary[Vector2i, int] = {}
+		var nuovi: PackedInt32Array = []
+		var nodi: PackedInt32Array = []
+		for f: int in p.indici.size() / 3:
+			var v: Array[int] = [p.indici[f * 3], p.indici[f * 3 + 1], p.indici[f * 3 + 2]]
+			var m: Array[int] = [-1, -1, -1]      # il punto di mezzo dello spigolo c -> c+1
+			var quanti: int = 0
+			for c: int in 3:
+				var q: int = v[c]
+				var r: int = v[(c + 1) % 3]
+				if p.pos[q].distance_to(p.pos[r]) > lato:
+					m[c] = _mezzo(p, medi, q, r)
+					quanti += 1
+			var prima: int = nuovi.size()
+			if quanti == 0:
+				nuovi.append_array(v)
+			elif quanti == 3:
+				nuovi.append_array([v[0], m[0], m[2], m[0], v[1], m[1], m[2], m[1], v[2], m[0], m[1], m[2]])
+			else:
+				# si gira il triangolo in modo che il primo spigolo diviso sia 0 (e l'eventuale secondo 1)
+				var s: int = 0
+				while not (m[s] >= 0 and (quanti == 1 or m[(s + 1) % 3] >= 0)):
+					s += 1
+				var x: int = v[s]
+				var y: int = v[(s + 1) % 3]
+				var z: int = v[(s + 2) % 3]
+				var d: int = m[s]
+				var e: int = m[(s + 1) % 3]
+				nuovi.append_array([x, d, z, d, y, z] if quanti == 1 else [d, y, e, x, d, e, x, e, z])
+			for k: int in (nuovi.size() - prima) / 3:
+				nodi.append(p.nodo[f])
+		p.indici = nuovi
+		p.nodo = nodi
+		if medi.is_empty():
+			break
+	return p
+
+
+static func _mezzo(p: Pelle, medi: Dictionary[Vector2i, int], q: int, r: int) -> int:
+	var k: Vector2i = Vector2i(mini(q, r), maxi(q, r))
+	if not medi.has(k):
+		medi[k] = p.pos.size()
+		p.pos.append((p.pos[q] + p.pos[r]) * 0.5)
+		var n: Vector3 = p.norm[q] + p.norm[r]
+		p.norm.append(n.normalized() if n.length_squared() > 0.01 else p.norm[q])
+		p.uv.append((p.uv[q] + p.uv[r]) * 0.5)
+		var t: Vector3 = Vector3(p.tang[q * 4] + p.tang[r * 4], p.tang[q * 4 + 1] + p.tang[r * 4 + 1], p.tang[q * 4 + 2] + p.tang[r * 4 + 2]).normalized()
+		p.tang.append_array([t.x, t.y, t.z, p.tang[q * 4 + 3]])
+	return medi[k]
+
+
+## tre numeri fra -1 e 1 che cambiano piano nello spazio: rendono frastagliato ogni confine
+func _tremo(c: Vector3, passo: float) -> Vector3:
+	return Vector3(_rumore.get_noise_3dv(c * passo), _rumore.get_noise_3dv(c * passo + Vector3(31.0, 0.0, 0.0)), _rumore.get_noise_3dv(c * passo + Vector3(0.0, 57.0, 0.0)))
+
+
+func _parte(r: Dictionary, c: Vector3) -> String:
+	var q: Vector3 = c + _tremo(c, 0.9) * 0.3
+	if q.z < float(r["motore_z"]):
+		return "motore"
+	if q.z < float(r["ala_z"]) and absf(q.x) > float(r["ala_x"]):
+		return "ala_sx" if c.x < 0.0 else "ala_dx"
+	if q.z > float(r["coda_z"]):
+		if absf(q.x) > float(r["stab_x"]):
+			return "piano_sx" if c.x < 0.0 else "piano_dx"
+		return "deriva" if q.y > float(r["deriva_y"]) else "coda"
+	return "fusoliera"
+
+
+## a quale pezzo va ogni triangolo; riempie `nomi`
+func _assegna(id: String, p: Pelle, centri: PackedVector3Array, nomi: PackedStringArray) -> PackedInt32Array:
+	var ricetta: Dictionary = RICETTE[id]
+	var semi: Array = ricetta["semi"]
+	for s: Array in semi:
+		nomi.append(s[0])
+	nomi.append_array(["alettone_sx", "alettone_dx", "timone", "equilibratore_sx", "equilibratore_dx", "elica"])
+	var di_chi: PackedInt32Array = []
+	for f: int in centri.size():
+		var nodo: String = _nodi[p.nodo[f]]
+		if DA_SOLI.has(nodo):
+			var suo: String = DA_SOLI[nodo]
+			if suo == "equilibratore":
+				suo += "_sx" if centri[f].x < 0.0 else "_dx"
+			di_chi.append(nomi.find(suo))
+			continue
+		var parte: String = _parte(ricetta, centri[f])
+		var j: Vector3 = _tremo(centri[f] + Vector3(0.0, 0.0, 77.0), 1.4) * 0.55
+		var meglio: int = -1
+		var vicino: float = INF
+		for s: int in semi.size():
+			if semi[s][1] != parte:
+				continue
+			var v: Vector3 = centri[f] + j - (semi[s][2] as Vector3)
+			if parte.begins_with("ala"):
+				v.z *= 0.35     # la corda resta intera: i pezzi d'ala si riconoscono
+			if v.length_squared() < vicino:
+				vicino = v.length_squared()
+				meglio = s
+		di_chi.append(meglio)
+	return di_chi
+
+
+static func _spigolo(a: Vector3, b: Vector3) -> Array[Vector3i]:
+	var u: Vector3i = Vector3i((a * 2000.0).round())
+	var v: Vector3i = Vector3i((b * 2000.0).round())
+	if v < u:
+		return [v, u]
+	return [u, v]
+
+
+func _salva(id: String, p: Pelle, fine: String) -> void:
+	var centri: PackedVector3Array = []
+	var aree: PackedFloat32Array = []
+	for f: int in p.indici.size() / 3:
+		var x: Vector3 = p.pos[p.indici[f * 3]]
+		var y: Vector3 = p.pos[p.indici[f * 3 + 1]]
+		var z: Vector3 = p.pos[p.indici[f * 3 + 2]]
+		centri.append((x + y + z) / 3.0)
+		aree.append((y - x).cross(z - x).length() * 0.5 + 1.0e-6)
+	var nomi: PackedStringArray = []
+	var di_chi: PackedInt32Array = _assegna(id, p, centri, nomi)
+
+	# perno (baricentro pesato con le aree) e raggio di ogni pezzo
+	var perni: PackedVector3Array = []
+	var pesi: PackedFloat32Array = []
+	var raggi: PackedFloat32Array = []
+	perni.resize(nomi.size())
+	pesi.resize(nomi.size())
+	raggi.resize(nomi.size())
+	for f: int in di_chi.size():
+		perni[di_chi[f]] += centri[f] * aree[f]
+		pesi[di_chi[f]] += aree[f]
+	for s: int in nomi.size():
+		perni[s] /= maxf(pesi[s], 1.0e-6)
+	for f: int in di_chi.size():
+		raggi[di_chi[f]] = maxf(raggi[di_chi[f]], centri[f].distance_to(perni[di_chi[f]]))
+
+	# chi sta di qua e di là da ogni spigolo
+	var spigoli: Dictionary = {}
+	for f: int in di_chi.size():
+		for c: int in 3:
+			var chiave: Array[Vector3i] = _spigolo(p.pos[p.indici[f * 3 + c]], p.pos[p.indici[f * 3 + (c + 1) % 3]])
+			if not spigoli.has(chiave):
+				spigoli[chiave] = PackedInt32Array()
+			if not (spigoli[chiave] as PackedInt32Array).has(di_chi[f]):
+				spigoli[chiave].append(di_chi[f])
+
+	# la maglia unica: i vertici di confine si sdoppiano (uno per pezzo, e per triangolo dove c'è il taglio)
+	var m: ArrayMesh = _maglia(p, di_chi, spigoli, perni, raggi)
+	m.set_meta("nomi", nomi)
+	m.set_meta("perni", perni)
+	m.set_meta("raggi", raggi)
+	m.set_meta("modello", FileAccess.get_sha256(via(id)))
+	var dove: String = USCITA + id + fine + ".res"
+	var esito: int = ResourceSaver.save(m, dove, ResourceSaver.FLAG_COMPRESS)
+	var conta: PackedStringArray = []
+	for s: int in nomi.size():
+		conta.append("%s %d" % [nomi[s], di_chi.count(s)])
+	print("%s: %d triangoli, %d vertici, %d KB, esito %d\n   %s" % [dove, m.surface_get_array_index_len(0) / 3, m.surface_get_array_len(0),
+		FileAccess.get_file_as_bytes(dove).size() / 1024, esito, ", ".join(conta)])
+
+
+func _maglia(p: Pelle, di_chi: PackedInt32Array, spigoli: Dictionary, perni: PackedVector3Array, raggi: PackedFloat32Array) -> ArrayMesh:
+	var q: Pelle = Pelle.new()
+	var c0: PackedFloat32Array = []
+	var c1: PackedFloat32Array = []
+	var fatti: Dictionary[Vector2i, int] = {}
+	for f: int in di_chi.size():
+		var mio: int = di_chi[f]
+		var codici: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]      # per vertice: i tre lati
+		var sul_taglio: bool = false
+		for c: int in 3:
+			var x: Vector3 = p.pos[p.indici[f * 3 + c]]
+			var y: Vector3 = p.pos[p.indici[f * 3 + (c + 1) % 3]]
+			for altro: int in spigoli[_spigolo(x, y)]:
+				if altro == mio:
+					continue
+				sul_taglio = true
+				var z: Vector3 = p.pos[p.indici[f * 3 + (c + 2) % 3]]
+				var alto: float = (z - x).cross(y - x).length() / maxf(x.distance_to(y), 1.0e-5)
+				for k: int in 3:
+					codici[k][c] = 16.0 * float(altro + 1) + 4.0 + (minf(alto, 8.0) if k == (c + 2) % 3 else 0.0)
+				break
+		for c: int in 3:
+			var i: int = p.indici[f * 3 + c]
+			var chiave: Vector2i = Vector2i(i, mio)
+			if not sul_taglio and fatti.has(chiave):
+				q.indici.append(fatti[chiave])
+				continue
+			if not sul_taglio:
+				fatti[chiave] = q.pos.size()
+			q.indici.append(q.pos.size())
+			q.pos.append(p.pos[i])
+			q.norm.append(p.norm[i])
+			q.uv.append(p.uv[i])
+			for k: int in 4:
+				q.tang.append(p.tang[i * 4 + k])
+			c0.append_array([perni[mio].x, perni[mio].y, perni[mio].z, float(mio)])
+			c1.append_array([codici[c].x, codici[c].y, codici[c].z, raggi[mio]])
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = q.pos
+	a[Mesh.ARRAY_NORMAL] = q.norm
+	a[Mesh.ARRAY_TANGENT] = q.tang
+	a[Mesh.ARRAY_TEX_UV] = q.uv
+	a[Mesh.ARRAY_CUSTOM0] = c0
+	a[Mesh.ARRAY_CUSTOM1] = c1
+	a[Mesh.ARRAY_INDEX] = q.indici
+	var m: ArrayMesh = ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {},
+		(Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	return m

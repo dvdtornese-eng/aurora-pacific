@@ -7,7 +7,7 @@ import path from 'node:path';
 import { QUI, USCITE, LAVORO, lancia, leggiJson } from './comune.mjs';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'prova-motore-'));
-const nomi = ['controprova-sano', 'controprova-guasto', 'controprova-svelto'];
+const nomi = ['controprova-sano', 'controprova-guasto', 'controprova-svelto', 'controprova-fitto'];
 process.on('exit', () => {
   fs.rmSync(base, { recursive: true, force: true });
   for (const n of nomi) for (const v of [path.join(USCITE, n), path.join(LAVORO, n), path.join(LAVORO, `${n}.elenco.json`), path.join(LAVORO, `dati-${n}-iphone-lato`)]) fs.rmSync(v, { recursive: true, force: true });
@@ -90,7 +90,9 @@ async function giro(nome, guasto, ...altro) {
   fs.writeFileSync(path.join(c, 'impostazioni.gd'), `extends Node\n\n\nfunc profilo_grafico() -> Resource:\n\tvar p: Profilo = Profilo.new()\n\tp.nome = &"${guasto ? 'high' : 'mobile'}"\n\treturn p\n\n\nclass Profilo:\n\textends Resource\n\tvar nome: StringName\n`);
   fs.writeFileSync(path.join(c, 'aiuto.gd'), 'extends RefCounted\n\n\nfunc metti(quanti: int) -> void:\n\tawait (Engine.get_main_loop() as SceneTree).process_frame\n\t(Engine.get_main_loop() as SceneTree).current_scene.set("aiuti", quanti)\n');
   fs.writeFileSync(path.join(c, 'scena.tscn'), '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scena.gd" id="1"]\n\n[node name="Scena" type="Control"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\nscript = ExtResource("1")\n');
-  fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto) }));
+  fs.writeFileSync(path.join(c, 'collaudo/piano.json'), JSON.stringify({ tappe: tappe(guasto), lunga: 'res://lunga.gd' }));
+  // la prova lunga: metà dei fotogrammi sono di caricamento (un decimo di secondo l'uno) e non devono contare
+  fs.writeFileSync(path.join(c, 'lunga.gd'), 'extends RefCounted\n\nvar in_gioco: bool = false\nvar partite: int = 0\n\n\nfunc comincia() -> void:\n\tpartite = 1\n\t(Engine.get_main_loop() as SceneTree).process_frame.connect(_giro)\n\n\nfunc _giro() -> void:\n\tin_gioco = not in_gioco\n\tif not in_gioco:\n\t\tpartite += 1\n\t\tOS.delay_msec(100)\n');
   const r = await lancia([process.execPath, path.join(QUI, 'collauda.mjs'), 'foto', '--progetto', c, '--formati', 'iphone-lato', ...altro], { limite: 240000 });
   const via = path.join(USCITE, nome);
   const sistema = fs.existsSync(via) ? fs.readdirSync(via)[0] : '';
@@ -99,11 +101,19 @@ async function giro(nome, guasto, ...altro) {
 }
 
 // «svelto» finge uno schermo a 240: un'attesa contata solo in fotogrammi durerebbe un quarto
-const [sano, guasto, svelto] = await Promise.all([giro(nomi[0], false), giro(nomi[1], true), giro(nomi[2], false, '--passo', '240')]);
+// «fitto» finge un Mac Retina (due pixel per punto) e in più fa la prova lunga, con minuti da un secondo
+const [sano, guasto, svelto, fitto] = await Promise.all([giro(nomi[0], false), giro(nomi[1], true), giro(nomi[2], false, '--passo', '240'),
+  giro(nomi[3], false, '--scala', '2', '--lunga', '2', '--minuto', '1')]);
 controllo(sano.r.stato === 0 && sano.rapporto?.finito, 'progetto sano: verde', sano.r.testo.slice(-1500));
 controllo(svelto.r.stato === 0, 'schermo veloce: l\'attesa dura lo stesso tempo', svelto.r.testo.slice(-600));
 controllo(sano.foto('apertura') && sano.foto('tocco'), 'progetto sano: le foto ci sono');
 controllo(sano.rapporto?.tappe[0].audio_db > -20, 'progetto sano: il suono si sente', sano.rapporto?.tappe[0].audio_db);
+controllo(fitto.rapporto?.finito && !fitto.rapporto.errori.length && String(fitto.rapporto.dispositivo.finestra) === '1688,780' && String(fitto.rapporto.dispositivo.area_sicura) === '118,0,1452,738',
+  'schermo Retina: finestra e tacca raddoppiano, e i controlli restano verdi', `${JSON.stringify(fitto.rapporto?.dispositivo)} ${JSON.stringify(fitto.rapporto?.errori)}`);
+const vie = path.join(path.dirname(USCITE), `serie-${nomi[3]}-iphone-lato.json`);
+const serie = fs.existsSync(vie) ? leggiJson(vie).serie : [];
+fs.rmSync(vie, { force: true });
+controllo(serie.length === 3 && serie.every((v) => v.fps_mediani > 20 && v.fotogrammi > 2) && serie[2].partite > serie[0].partite, 'prova lunga: una misura al minuto, senza contare i caricamenti', JSON.stringify(serie));
 const script = (g) => g.rapporto?.tappe[0].script_ms;
 controllo(script(sano) < 5, 'progetto sano: il disegno non conta come tempo degli script', `${script(sano)} ms`);
 controllo(script(guasto) >= 25 && script(guasto) < 40, 'script lento → misurato', `${script(guasto)} ms`);

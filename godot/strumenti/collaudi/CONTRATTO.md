@@ -64,6 +64,12 @@ Telefoni ed emulatori fanno il piano due volte, dritto e di lato: un'azione con 
 del progetto (nelle app di prova `prove/` c'è, in quella dei giocatori no) · `"dal_secondo_giro": true` solo dal secondo formato in poi. `attesa` = sessantesimi di secondo;
 `disegna` = quanti di quelli, gli ultimi, si disegnano quando non c'è una scheda grafica (il mondo costa oltre 1 s a fotogramma).
 
+## Prova lunga e schermi Retina
+
+`"lunga": "res://prove/….gd"` nel piano: l'aiutante della prova lunga (`--lunga MINUTI`). `comincia()` tiene viva la partita, `in_gioco` è falso mentre carica (quei
+fotogrammi non contano), `partite` le conta. `serie.json` ha per ogni minuto fotogrammi al secondo, p95, p99, `gpu_ms` e memoria.
+I formati sono in punti: su un Mac Retina il motore raddoppia finestra e tacca. `--scala 2` lo finge altrove; una finestra più grande dello schermo è un errore.
+
 ## Tappe senza foto
 
 `"foto": false` nel piano scrive `senza_foto: true` nel rapporto: il confronto lo accetta. Una foto che manca senza questa scelta non è mai verde.
