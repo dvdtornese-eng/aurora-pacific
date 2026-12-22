@@ -6,7 +6,7 @@ extends RefCounted
 ## barra corregge e basta: chi segue la freccia con la barra piena non deve toglierselo da solo (op4-m3), e per rinunciare c'è TURBO. Tiene anche il muso fuori dall'acqua, e questo vale
 ## pure per chi vola con la tastiera nella fase di prova. Guida nel volo arcade; col volo fisico pensa a carrello, flap e corsa.
 
-enum Fase { VOLO, GIRO, FINALE, A_TERRA, CORSA, SALITA }
+enum Fase { VOLO, GIRO, FINALE, A_TERRA, CORSA, SALITA, LANCIO }
 
 const LASCIATA: float = 0.25           ## barra: sotto, chi gioca sta lasciando fare
 const DECISA: float = 0.75             ## barra: tenuta per TOGLIE secondi, si riprende l'aereo
@@ -27,6 +27,17 @@ const FRENA_DA: float = 700.0          ## m dal bordo: di qui in giù tutto il f
 const VEDE_A: float = 2200.0           ## m: chi arriva già in fila verso una pista amica
 const DRITTO: float = 0.86             ## coseno fra la rotta e l'asse
 const FUORI_POSTO: Vector3 = Vector3(9.0, -5.0, 9.0)   ## m di lato, sotto e sopra: a 150 m dal bordo, chi è più fuori riattacca
+
+## il siluro: va mollato bassi e non troppo svelti (Ordigno.SILURI), e col pollice a quella quota non ci si sta (op4-m4: 230 secondi col
+## mirino acceso senza sganciare mai). Alla quota ci pensa lui; a chi gioca restano destra, sinistra e lo sgancio
+const LANCIO_DA: float = 3600.0        ## m dalla nave, volando già bassi; più uno sta in alto e prima comincia
+const LANCIO_PRIMA: float = 3.2        ## m in più per ogni metro di quota
+const LANCIO_MAX: float = 8000.0
+const LANCIO_VERSO: float = 0.8        ## coseno fra il muso e la nave, per cominciare
+const LANCIO_RESTA: float = 0.35       ## e per restarci: il siluro è lento, davanti a una nave svelta si mira anche 40 gradi più in là
+const LANCIO_VIA: float = 260.0        ## m: più vicino di così si passa sopra
+const QUOTA_LANCIO: float = 32.0       ## m: il Mk 13 si rompe sopra i 49
+const PASSO_LANCIO: float = 82.0       ## m/s: il Mk 13 si rompe sopra i 92
 
 ## sulle ruote
 const PRIMA_DI_PARTIRE: float = 13.0   ## s, chi comincia sul ponte: il tempo di sentire la radio e la bandierina (op2-m1); tirando la barra parte prima
@@ -80,6 +91,8 @@ func guida(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo) -> void:
 	match fase:
 		Fase.VOLO:
 			_cerca(b, io, c, t, arcade)
+			if fase == Fase.VOLO and arcade and t >= _niente_fino and _nave_davanti(b, io, LANCIO_VERSO) != null:
+				_passa(Fase.LANCIO, t)
 			m.carrello = _aspetta["ruote"]
 			if not arcade and pista != null:               # col volo fisico la mano resta sua: solo ruote e flap
 				m.carrello = true
@@ -88,6 +101,8 @@ func guida(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo) -> void:
 			_in_giro(b, io, c, m, t)
 		Fase.FINALE:
 			_scende(b, io, c, m, t)
+		Fase.LANCIO:
+			_lancia(b, io, c, m, t)
 
 
 func _passa(f: Fase, t: float) -> void:
@@ -96,12 +111,13 @@ func _passa(f: Fase, t: float) -> void:
 	_forte = 0.0
 
 
-## una spinta decisa: si riprende l'aereo e per un po' nessuno ci riprova
+## una spinta decisa, o il TURBO: si riprende l'aereo e per un po' nessuno ci riprova. Non se è la missione a volerlo giù lì: la
+## freccia chiama verso la pista, chi gioca la segue col TURBO, e girava sopra il campo per cinque minuti (op4-m4, 22/12)
 func _barra(c: ComandiVolo, t: float) -> void:
 	if fase != Fase.GIRO and fase != Fase.FINALE:
 		return
 	_forte = _forte + Partita.DT if maxf(absf(c.rollio), absf(c.beccheggio)) > DECISA else maxf(0.0, _forte - Partita.DT)
-	if (_forte > TOGLIE and not _voluta(pista)) or c.emergenza:
+	if (_forte > TOGLIE or c.emergenza) and not _voluta(pista):
 		_niente_fino = t + LASCIA_PER
 		_passa(Fase.VOLO, t)
 
@@ -119,12 +135,13 @@ static func _ferma(c: ComandiVolo) -> bool:
 
 func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> void:
 	pista = null
-	if t < _niente_fino or c.fuoco or c.emergenza or b.passo_n % 6 != 0 and arcade:
-		return
 	var vuole: StringName = _aspetta["a_terra"]
+	# chi torna a casa col TURBO tenuto non deve passarci sopra: se la missione vuole che scenda, il TURBO non conta più
+	if t < _niente_fino or c.fuoco or (c.emergenza and vuole == &"") or b.passo_n % 6 != 0 and arcade:
+		return
 	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
 	for p: Ponte in b.ponti:
-		if not (p.nome == vuole or amica(b, p)) or (p.nave != null and (not p.nave.vivo or not p.aperto() or io.tipo in Rullaggio.SENZA_GANCIO)):
+		if not (p.nome == vuole or (amica(b, p) and not c.emergenza)) or (p.nave != null and (not p.nave.vivo or not p.aperto() or io.tipo in Rullaggio.SENZA_GANCIO)):
 			continue
 		var lontano: float = Compiti.piano(io.pos, p.punto(0.0, 0.0))
 		if lontano > GIRO_DA or (p.nome != vuole and lontano > VEDE_A + p.poppa) or _nemici_vicini(b, io):
@@ -261,6 +278,46 @@ func _scende(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) 
 	m.beccheggio = clampf(clampf(giu / io.tas, -0.14, 0.06) - io.vel.y / io.tas + c.beccheggio * aiuto * 0.4, -1.0, 1.0)
 
 
+# ---- il siluro ----
+
+## sta tenendo l'aereo basso apposta: nessuno gli dica di tirare su
+func basso_apposta() -> bool:
+	return fase == Fase.FINALE or fase == Fase.LANCIO
+
+
+## la nave nemica verso cui si va col siluro appeso, null se non è ora
+static func _nave_davanti(b: Battaglia, io: Aereo, verso_min: float) -> Nave:
+	if not Ordigno.SILURI.has(io.appeso) or io.carico_rimasto <= 0:
+		return null
+	var muso: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	var da: float = minf(LANCIO_DA + LANCIO_PRIMA * maxf(io.pos.y - 100.0, 0.0), LANCIO_MAX)
+	var meglio: Nave = null
+	for n: Nave in b.navi:
+		if not n.vivo or not n.pare_nemico(io):
+			continue
+		var d: float = Compiti.piano(n.pos, io.pos)
+		if d > LANCIO_VIA and d < da and Vector3(n.pos.x - io.pos.x, 0.0, n.pos.z - io.pos.z).dot(muso) > verso_min * d:
+			da = d
+			meglio = n
+	return meglio
+
+
+## giù fino alla quota di lancio e lì fermo. Dopo il lancio, o se la nave è sotto, si sale; tirando a fondo o col TURBO si rinuncia
+func _lancia(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) -> void:
+	_forte = _forte + Partita.DT if c.beccheggio > DECISA else maxf(0.0, _forte - Partita.DT)
+	if _forte > TOGLIE or c.emergenza:
+		_niente_fino = t + LASCIA_PER
+		_passa(Fase.VOLO, t)
+		return
+	if _nave_davanti(b, io, LANCIO_RESTA) == null:
+		_passa(Fase.SALITA if io.pos.y < SALITA_FINO else Fase.VOLO, t)
+		return
+	var quota: float = _terreno(b, io) + QUOTA_LANCIO
+	passo = PASSO_LANCIO
+	m.freno = false
+	m.beccheggio = clampf(2.0 * (clampf((quota - io.pos.y) * 0.004, -0.3, 0.2) - io.vel.y / maxf(io.tas, 1.0)), -0.8, 0.8)
+
+
 # ---- sulle ruote ----
 
 func _a_terra(b: Battaglia, io: Aereo, r: Rullaggio, c: ComandiVolo, m: ComandiVolo, t: float) -> void:
@@ -325,8 +382,9 @@ func _sale(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) ->
 	m.emergenza = true
 	m.freno = false
 	m.carrello = alto < RUOTE_SU and t - _da < 2.0 and io.carrello > 0.5
-	if io.modello is VoloArcade and _ferma(c):
-		m.beccheggio = clampf(3.0 * (SALE - io.vel.y / maxf(io.tas, 1.0)), -0.6, 0.6)
+	if io.modello is VoloArcade:
+		var su: float = clampf(3.0 * (SALE - io.vel.y / maxf(io.tas, 1.0)), -0.6, 0.6)
+		m.beccheggio = su if _ferma(c) else maxf(m.beccheggio, su)      # così bassi, una barra ancora in avanti finirebbe in mare
 	if alto > SALITA_FINO or t - _da > SALITA_MAX or c.beccheggio < -DECISA:
 		if pista != null and _aspetta["a_terra"] != pista.nome:
 			_niente_fino = t + LASCIA_PER * 2.0            # è appena partito: la sua nave non lo riprende subito

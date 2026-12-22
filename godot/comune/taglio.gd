@@ -5,14 +5,12 @@ extends RefCounted
 ## qui non si nomina nessun'altra classe.
 
 const PARTENZA: StringName = &""
-## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti in cabina. Arriva mentre si guarda
+## ciò che menu e hangar non usano e ogni missione sì: mare, cielo, nuvole, scoppi, suoni di battaglia, piloti. Arriva mentre si guarda
 ## il menu (Pacchetti.anticipa): chi apre il gioco aspetta solo ciò che vede
 const VOLO: StringName = &"volo"
 const SOLO_IN_VOLO: Array[String] = ["oceano/", "nuvole/", "cielo/", "effetti/", "isole/", "personaggi/", "mezzi/ordigni/", "audio/suoni/"]
 ## di quelle cartelle viaggia ciò che pesa; script, scene, shader e tabelle restano in partenza, perché il gioco li cita dappertutto
 const PESANTI: Array[String] = ["png", "webp", "jpg", "bin", "glb", "res", "ogg", "wav"]
-## chi parla al briefing pesa da solo quanto metà del cielo e del mare, e in una missione è sempre lo stesso: ognuno ha il suo pacchetto
-const VOLTI: Dictionary[String, StringName] = {"pilota-usa": &"volto-usa", "pilota-giap": &"volto-giap"}
 ## i suoni del menu
 const SUONI_DEL_MENU: Array[String] = ["musica_menu", "ui_"]
 ## ciò che nel browser non serve mai: gli strumenti che filmano il trailer e quelli che cuociono i dati, e le versioni piene di ciò
@@ -21,11 +19,12 @@ const MAI: StringName = &"mai"
 
 ## gli aerei che stanno già nel pacchetto di partenza: il menu si apre nell'hangar e almeno uno lì dentro ci deve essere
 const IN_CASA: Array[StringName] = [&"f6f"]
+const VOLTI: Array[String] = ["pilota-usa", "pilota-giap"]
 ## e nel browser l'attesa la copre la pagina, col video di presentazione: il suo fondo non lo vedrebbe nessuno
 const FUORI: Array[String] = ["effetti/trailer/", "strumenti/", "prove/", "isole/cuoci/", "oceano/cuoci/", "interfaccia/attesa/fondo_"]
 
 
-## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1)
+## il pacchetto di un file del progetto: PARTENZA, VOLO, MAI o un nome (aerei-f4f, navi-akagi, mappa-midway, voci-op3-m1, volti-pilota-usa)
 static func di(via: String) -> StringName:
 	var v: String = via.trim_prefix("res://")
 	var n: StringName = _di(v)
@@ -62,10 +61,11 @@ static func _di(v: String) -> StringName:
 			if p[1] == "dati" and p.size() > 3:
 				return StringName("mappa-" + p[2])
 		"personaggi":
-			if VOLTI.has(p[1]) and v.get_extension() in PESANTI:
-				return VOLTI[p[1]]
 			if p[1] == "voci" and p.size() > 3 and p[3].begins_with("op"):
 				return StringName("voci-" + p[3].get_slice("_", 0))
+			# chi parla al briefing: due volti da 7 MB, e a ogni missione ne serve uno (Scorta.volto)
+			if p.size() > 2 and p[1] in VOLTI:
+				return StringName("volti-" + p[1])
 	return PARTENZA
 
 

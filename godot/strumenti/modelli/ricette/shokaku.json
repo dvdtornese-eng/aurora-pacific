@@ -1,0 +1,470 @@
+{
+ "id": "shokaku",
+ "categoria": "nave",
+ "nome": "Portaerei Shokaku",
+ "versione": 1,
+ "dal": "1941-08-08",
+ "al": "1944-06-19",
+ "licenza": "meshy",
+ "uso": "Portaerei giapponese da Pearl Harbor al Mare delle Filippine (con la gemella Zuikaku): isola piccola a dritta, due fumaioli piegati verso l'acqua. Bersaglio della picchiata di Santa Cruz (op4-m3).",
+ "origine": {
+  "avanti": "-x",
+  "destra": "y",
+  "alto": "z",
+  "stringi": 0.95,
+  "x": 1.15,
+  "quote": {
+   "chiglia": -0.1867,
+   "galleggiamento": -0.127,
+   "ponte": 0.0405,
+   "sopra": 0.85
+  },
+  "carena": {
+   "z": [
+    1.0,
+    9.6
+   ],
+   "stringi": 0.85
+  }
+ },
+ "misure": {
+  "lunghezza": 257.5,
+  "pescaggio": 8.9,
+  "quota_ponte": 14.1
+ },
+ "isola": {
+  "x": [
+   -27,
+   -9
+  ],
+  "y": [
+   -27.2,
+   4.5
+  ],
+  "scala": [
+   0.8,
+   0.82,
+   0.85
+  ],
+  "sposta": [
+   -1.0,
+   51.0
+  ],
+  "specchia": true,
+  "base_dritta": 0.45
+ },
+ "togli": [
+  {
+   "x": [
+    13,
+    40
+   ],
+   "y": [
+    14.2,
+    36
+   ],
+   "z": [
+    10.4,
+    14.8
+   ]
+  }
+ ],
+ "ponte_mezza_max": 14.5,
+ "lamiere_sotto": 10.2,
+ "ascensori": [
+  {
+   "x": 0,
+   "y": 62,
+   "largo": 16,
+   "lungo": 13
+  },
+  {
+   "x": 0,
+   "y": -13,
+   "largo": 13,
+   "lungo": 12
+  },
+  {
+   "x": 0,
+   "y": -72,
+   "largo": 13,
+   "lungo": 12
+  }
+ ],
+ "spessori": {
+  "pozzo": 6.0,
+  "piatto": 0.35,
+  "gioco": 0.0
+ },
+ "ponte": {
+  "quota_circa": 14.1,
+  "tavole": "lungo",
+  "ferri": 0.45,
+  "corsia_x": 0.0,
+  "cavi_mezza": 10.5,
+  "cavi": [
+   88,
+   74,
+   50,
+   24,
+   8,
+   -24,
+   -35,
+   -46,
+   -57,
+   -84
+  ],
+  "strisce": [
+   {
+    "x": 0,
+    "mezza": 0.22,
+    "da": 89,
+    "a": -110,
+    "colore": "#D9D6CB",
+    "sopra": false
+   },
+   {
+    "x": -5.2,
+    "mezza": 0.2,
+    "da": 76,
+    "a": -110,
+    "colore": "#D9D6CB",
+    "sopra": false
+   },
+   {
+    "x": 5.2,
+    "mezza": 0.2,
+    "da": 76,
+    "a": -110,
+    "colore": "#D9D6CB",
+    "sopra": false
+   }
+  ],
+  "acciaio": -200,
+  "zebra": {
+   "a": -113.5,
+   "passo": 1.16,
+   "colori": [
+    "#D9D6CB",
+    "#9C1C22"
+   ]
+  },
+  "segno": {
+   "tratti": [
+    [
+     [
+      0.12,
+      0.95
+     ],
+     [
+      0.34,
+      0.8
+     ]
+    ],
+    [
+     [
+      0.04,
+      0.64
+     ],
+     [
+      0.26,
+      0.49
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.06
+     ],
+     [
+      0.45,
+      0.16
+     ],
+     [
+      0.74,
+      0.42
+     ],
+     [
+      0.96,
+      0.82
+     ]
+    ]
+   ],
+   "x": 0,
+   "y": 98,
+   "alto": 11,
+   "largo": 9.5,
+   "spessore": 1.3,
+   "colore": "#D9D6CB"
+  }
+ },
+ "livrea": {
+  "nome": "Grigio di Kure, ottobre 1942",
+  "sotto_acqua": "#5C2D25",
+  "fasce": [
+   {
+    "da": -0.6,
+    "colore": "#1B1C1D"
+   },
+   {
+    "da": 0.6,
+    "colore": "#565C61"
+   }
+  ],
+  "ponte": "#94754B",
+  "legno": "#B39768",
+  "acciaio": "#55595B",
+  "ascensori": "#7E6C4D",
+  "rosso": "#9C1C22",
+  "bianco": "#D9D6CB"
+ },
+ "punti": {
+  "occhi": [
+   [
+    12.5,
+    47,
+    7.0
+   ]
+  ],
+  "fumaiolo": [
+   [
+    17.5,
+    9,
+    -7.5
+   ],
+   [
+    17.5,
+    -12,
+    -7.5
+   ]
+  ],
+  "albero": [
+   [
+    14.2,
+    35.5,
+    13.5
+   ]
+  ],
+  "decollo": [
+   [
+    0,
+    5,
+    0
+   ]
+  ],
+  "contatto": [
+   [
+    0,
+    -68,
+    0
+   ]
+  ],
+  "bocche": [
+   [
+    -18.5,
+    74,
+    -2.0
+   ],
+   [
+    -18.5,
+    60,
+    -2.0
+   ],
+   [
+    -18.5,
+    -52,
+    -2.0
+   ],
+   [
+    -18.5,
+    -66,
+    -2.0
+   ],
+   [
+    18.5,
+    74,
+    -2.0
+   ],
+   [
+    18.5,
+    60,
+    -2.0
+   ],
+   [
+    18.5,
+    -52,
+    -2.0
+   ],
+   [
+    18.5,
+    -66,
+    -2.0
+   ]
+  ]
+ },
+ "triangoli": {
+  "scafo": 76000,
+  "isola": 14000,
+  "lontano": 5800
+ },
+ "lontano_unisci": 1.3,
+ "lontano_togli_sotto": 9.0,
+ "lontano_da": 1400,
+ "texture": {
+  "vicino": 4096,
+  "lontano": 1024
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Portaerei giapponese del 1942 fatta con Meshy sull'account e sul Mac di Davide il 13/12/2026 (modello 3D 01a26ec3-1023-7506-b423-ae8a3e6c85c0); originale «nave-multi.glb» nella cartella MODELLI TRAILER W5, 1,84 milioni di triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Blender 5.3 (strumenti/modelli/prepara_nave.py): misure della Shokaku, carena più stretta del ponte, isola specchiata, rimpicciolita e spostata a dritta e in avanti, ciminiera abbassata sotto il ponte e ripetuta per fare i due fumaioli curvi, ponte rifatto piatto, tre ascensori mobili, riduzione. Il piano del ponte, il coperchio dei fumaioli e le pareti dei tre pozzi sono superfici aggiunte dallo script."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Scafo e isola: rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script. Ponte di volo: disegnato dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy"
+  }
+ ],
+ "da_rifare": [
+  "Approssimazione dichiarata: è ricavata dallo stesso originale della Hiryu, con le misure e la disposizione della Shokaku; la prua a bulbo e le piazzole vere sono diverse.",
+  "L'isola è quella dell'originale specchiata e rimpicciolita: forma generica. A sinistra resta il rigonfiamento dello scafo che stava sotto l'isola.",
+  "Cannoni, mitragliere e antenne generici; manca il radar Tipo 21 montato sull'isola verso settembre 1942.",
+  "Posizione lungo il ponte di ascensori, cavi e segni [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Sh%C5%8Dkaku-class_aircraft_carrier (257,5 m, larga 26 in carena e 29 al ponte, ponte 242,2 x 29 m, pescaggio 9,32 a pieno carico, puntale 23 m, isola a dritta a un terzo dalla prua, due fumaioli curvi a dritta); altezza del ponte sull'acqua ricavata: 23 - 8,9 = 14,1 m",
+  "ascensori": "https://www.combinedfleet.com/kojinshavolume6.pdf (13x16, 13x12, 13x12; dieci cavi fra l'ascensore di poppa e quello di prua; fumaioli subito a poppavia dell'isola); posizioni lungo il ponte [DA VERIFICARE]",
+  "segni": "http://vanguard.my.coocan.jp/study/study1.htm (シ bianco al centro del ponte a prua fino a Santa Cruz), http://vanguard.my.coocan.jp/makingpoints/makingzuikaku1942-6.htm (una linea bianca a prua, tre a poppa del frangivento, 25 strisce bianche e rosse a poppa), https://j-aircraft.com/faq/aircraft_carrier_pt2.htm (nessuna prova del disco rosso su queste due navi)",
+  "livrea": "https://j-aircraft.com/faq/aircraft_carrier_pt3.htm (grigio d'arsenale, incerto); tinte esatte [DA VERIFICARE]"
+ },
+ "tinte": [],
+ "schiaccia": [
+  {
+   "x": [
+    7,
+    34
+   ],
+   "y": [
+    -6.5,
+    19.2
+   ],
+   "z": [
+    13.55,
+    70
+   ]
+  }
+ ],
+ "copia": [
+  {
+   "da": [
+    {
+     "x": [
+      14.45,
+      40
+     ],
+     "y": [
+      -14,
+      13
+     ],
+     "z": [
+      4,
+      5
+     ]
+    },
+    {
+     "x": [
+      14.72,
+      40
+     ],
+     "y": [
+      -14,
+      13
+     ],
+     "z": [
+      5,
+      6
+     ]
+    },
+    {
+     "x": [
+      14.99,
+      40
+     ],
+     "y": [
+      -14,
+      13
+     ],
+     "z": [
+      6,
+      7
+     ]
+    },
+    {
+     "x": [
+      15.26,
+      40
+     ],
+     "y": [
+      -14,
+      13
+     ],
+     "z": [
+      7,
+      8
+     ]
+    },
+    {
+     "x": [
+      15.54,
+      40
+     ],
+     "y": [
+      -14,
+      13
+     ],
+     "z": [
+      8,
+      9
+     ]
+    },
+    {
+     "x": [
+      15.8,
+      40
+     ],
+     "y": [
+      -14,
+      13
+     ],
+     "z": [
+      9,
+      9.9
+     ]
+    },
+    {
+     "x": [
+      12.6,
+      40
+     ],
+     "y": [
+      -6.6,
+      14
+     ],
+     "z": [
+      9.9,
+      13.6
+     ]
+    }
+   ],
+   "sposta": [
+    0,
+    21.0,
+    0
+   ]
+  }
+ ]
+}

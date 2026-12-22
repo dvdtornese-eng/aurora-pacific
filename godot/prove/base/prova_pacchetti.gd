@@ -56,9 +56,8 @@ func prova_la_regola() -> void:
 	uguale(Taglio.di("res://mezzi/citta/tokyo/tokyo.glb"), &"citta-tokyo", "le case vere")
 	uguale(Taglio.di("res://personaggi/voci/en/op3-m1_briefing.res"), &"voci-op3-m1", "le voci di una missione")
 	uguale(Taglio.di("res://effetti/rottami/maglie/a6m.res"), Taglio.MAI, "i rottami pieni sono dei computer")
-	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), &"volto-usa", "il volto di chi parla ha il suo pacchetto")
-	uguale(Taglio.di("res://personaggi/pilota-cabina/usa_colore.webp"), Taglio.VOLO, "i piloti in cabina ci sono in ogni missione")
-	uguale(Taglio.di("res://personaggi/palco/ponte-usa.webp"), Taglio.VOLO, "e ciò che sta alle spalle di chi parla")
+	uguale(Taglio.di("res://personaggi/pilota-usa/pilota-usa_normali.webp"), &"volti-pilota-usa", "chi parla al briefing viaggia da solo")
+	uguale(Taglio.di("res://personaggi/pilota-cabina/pilota-cabina.glb"), Taglio.VOLO, "chi sta in cabina no")
 	uguale(Taglio.di("res://personaggi/voci/en/comune_sei.res"), Taglio.VOLO, "le voci di tutte le missioni")
 	uguale(Taglio.di("res://oceano/dati/onde.bin"), Taglio.VOLO, "il mare")
 	uguale(Taglio.di("res://oceano/mare.gdshader"), Taglio.PARTENZA, "script e shader si citano dappertutto")
@@ -76,7 +75,9 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 	var tutto: PackedStringArray = []
 	for est: String in [".tscn", ".gdshader", ".tres"]:
 		tutto.append_array(Preparazione.file_del_gioco(est))
-	_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO, &"volto-usa", &"volto-giap"], "partenza, volo e volti", true)
+	_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO], "partenza e volo", true)
+	for volto: String in Taglio.VOLTI:
+		_dentro(tutto, [Taglio.PARTENZA, Taglio.VOLO, StringName("volti-" + volto)], volto, true)
 	# il menu si apre con la partenza sola: né le sue scene né gli script che nominano possono pretendere qualcosa del volo
 	_dentro(Preparazione.del_menu() + Preparazione.file_del_gioco(".tscn", "res://interfaccia"), [Taglio.PARTENZA], "menu", true)
 	_dentro(Preparazione.file_del_gioco(".gd"), [Taglio.PARTENZA], "script", true)
@@ -86,6 +87,11 @@ func prova_a_nessuna_missione_manca_un_file() -> void:
 		suoi.append(Taglio.PARTENZA)
 		_dentro(Scorta.elenco(m, profilo), suoi, String(id), false)
 		verifica(StringName("voci-%s" % id) in suoi, "%s: chiede le sue voci" % id)
+		verifica(StringName("volti-%s" % Scorta.volto(m)) in suoi, "%s: chiede il volto di chi parla" % id)
+		for quando: String in ["briefing", "vittoria", "sconfitta", "debriefing_vittoria", "debriefing_sconfitta"]:
+			var chi: StringName = TestiMissione.chi("%s_%s" % [id, quando])
+			if String(chi) in Taglio.VOLTI:
+				uguale(chi, Scorta.volto(m), "%s, %s: parla uno della parte di chi gioca" % [id, quando])
 		# e nella partita vera: chi compare in volo ha il suo modello lì dentro
 		var prima: Dictionary = SchedaMezzo.ripieghi
 		var p: Partita = Preparazione.partita_di(m)
@@ -301,14 +307,13 @@ func prova_il_volo_si_prepara_quando_e_arrivato() -> void:
 	verifica(not a.preparazione.passi.any(func(x: Dictionary) -> bool: return String(x["chiave"]).begins_with("mezzo:")), "nessun mezzo che non c'è ancora")
 	a.queue_free()
 	DirAccess.remove_absolute("user://prova_pacchetti_attesa.cfg")
-	Preparazione.gia_visti.clear()
 	for volta: int in 2:
 		var p: Preparazione = Preparazione.new()
 		radice.add_child(p)
 		p.elenca(&"op3-m1", false)
 		var chiavi: Array = p.passi.map(func(x: Dictionary) -> String: return x["chiave"])
-		verifica(chiavi.has("volo:isole"), "poi il terreno della missione")
-		uguale(chiavi.any(func(x: String) -> bool: return x.begins_with("mezzo:")), volta == 0, "e i suoi mezzi, che bastano una volta")
+		var mezzi: bool = chiavi.any(func(x: String) -> bool: return x.begins_with("mezzo:"))
+		verifica(chiavi.has("volo:isole") and mezzi == (volta == 0), "poi terreno e mezzi della missione" if volta == 0 else "la seconda volta i mezzi già visti no")
 		uguale(await _fasi(p, p.esegui), [&"carica", &"volo", &"armi", &"fine"] if volta == 0 else [&"carica", &"volo", &"fine"],
 				"e le armi, che bastano una volta" if volta == 0 else "alla seconda missione le armi sono già pronte")
 		p.queue_free()

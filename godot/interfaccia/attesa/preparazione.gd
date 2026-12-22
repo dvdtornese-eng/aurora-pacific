@@ -227,7 +227,10 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 	# i volti si vedono solo al briefing: nel browser, dove tenerli costa secondi, ognuno aspetta la prima missione in cui parla
 	var volti: Array[StringName] = []
 	if volo:
-		volti = personaggi() if menu or _tutto else chi_parla(_missione).filter(func(chi: StringName) -> bool: return not gia_visti.has("volto:" + chi))
+		if menu or _tutto:
+			volti = personaggi()
+		elif not gia_visti.has("volto:" + Scorta.volto(_missione)):
+			volti = [Scorta.volto(_missione)]
 	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
 	_solo_menu = menu and not volo
 	for chi: StringName in personaggi():
@@ -472,21 +475,6 @@ static func tempo_di(missione: Dictionary) -> Array[StringName]:
 	var ora: float = AmbienteMissione.ora(missione)
 	if ora > 17.5 or ora < 6.5:             # le luci si accendono quando Mondo.buio() lascia lo zero: 18 e 6
 		r.append(&"notte")
-	return r
-
-
-## chi si vede parlare in questa missione, prima e dopo il volo. Se nessuna battuta ha un volto, il pilota di quella parte
-static func chi_parla(missione: Dictionary) -> Array[StringName]:
-	var tutti: Array[StringName] = personaggi()
-	var r: Array[StringName] = []
-	var id: String = str(missione.get("id", ""))
-	for quando: String in ["briefing", "debriefing_vittoria", "debriefing_sconfitta"]:
-		var chi: StringName = TestiMissione.chi("%s_%s" % [id, quando])
-		if chi in tutti and not chi in r:
-			r.append(chi)
-	# parla uno senza volto (il comando): in scena c'è il pilota di quella parte. Non tutti: nel browser l'altro sta in un pacchetto che qui non arriva
-	if r.is_empty():
-		r.append(PalcoBriefing.pilota_di(missione))
 	return r
 
 

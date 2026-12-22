@@ -101,9 +101,8 @@ func prova_i_volti_aspettano_la_prima_missione() -> void:
 	var giap: int = 0
 	for id: StringName in AmbienteMissione.giocabili():
 		var chi: StringName = TestiMissione.chi("%s_briefing" % id)
-		var pronti: Array[StringName] = Preparazione.chi_parla(Campagna.missione(id))
+		var pronti: Array[StringName] = [Scorta.volto(Campagna.missione(id))]
 		verifica(chi == &"" or not chi in tutti or chi in pronti, "%s: parla %s, pronti %s" % [id, chi, pronti])
-		uguale(pronti, [PalcoBriefing.pilota_di(Campagna.missione(id))] as Array[StringName], "%s: si prepara il pilota della sua parte, l'altro non è arrivato" % id)
 		giap += int(&"pilota-giap" in pronti)
 	verifica(giap > 3, "il pilota giapponese si prepara dove parla (%d missioni)" % giap)
 	a.queue_free()

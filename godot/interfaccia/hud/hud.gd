@@ -467,7 +467,7 @@ func aggiorna(delta: float) -> void:
 	kmh.metti_radente(radente and kmh.guasto < 0.0)
 	quota.metti_radente(radente and quota.guasto < 0.0)
 	if vola and not io.a_terra:
-		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello)
+		basso = pericolo(sul_suolo, io.vel.y, io.comandi.carrello) and not p.basso_apposta()
 		if basso:
 			allarme = "PULL UP"
 		elif io.danni is Danni and (io.danni as Danni).fuoco > 0.0:
@@ -489,6 +489,7 @@ func aggiorna(delta: float) -> void:
 				segni.occupati.append(Rect2(e.position / k, e.size / k))
 				segni.occupati_tondi.append(e.tondo)
 	segni.striscia = Rect2(radio.position / k + radio.riquadro.position, radio.riquadro.size) if radio.visible else Rect2()
+	segni.pollice = Rect2(stick.position / k, stick.size / k) if stick.visible else Rect2()
 	segni.cloche = Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.aggiorna(p, camera, scena, area, delta)
 	caduta.aggiorna(p, camera, area)

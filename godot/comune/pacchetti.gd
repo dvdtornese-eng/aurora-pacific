@@ -1,7 +1,7 @@
 class_name Pacchetti
 extends RefCounted
 ## Nel browser il gioco arriva a pezzi: il pacchetto di partenza (menu, hangar, dati e schede di tutto) e, prima di ogni missione, solo
-## ciò che le serve: il volo (mare, cielo, scoppi, suoni), il volto di chi parla, la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Mentre si
+## ciò che le serve: il volo (mare, cielo, scoppi, suoni), la mappa, i suoi aerei, le sue navi, i suoi edifici, le sue voci. Mentre si
 ## guarda il menu ciò che servirà alla prossima scende già sul dispositivo (`anticipa`). Dove il gioco è intero (app, editor, prove)
 ## qui non succede niente.
 ##
@@ -64,7 +64,8 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MondoSim.MAPPE % [mappa, "json"]))
 		if dati.has("case"):
 			vie.append(dati["case"])
-	var nomi: Array[StringName] = [Taglio.VOLO, Taglio.VOLTI[String(PalcoBriefing.pilota_di(missione))], StringName("voci-%s" % missione.get("id", ""))]
+	vie.append(Scorta.VOLTO % [Scorta.volto(missione), Scorta.volto(missione)])
+	var nomi: Array[StringName] = [Taglio.VOLO, StringName("voci-%s" % missione.get("id", ""))]
 	for v: String in vie:
 		var n: StringName = Taglio.di(v)
 		if n != Taglio.PARTENZA and not n in nomi:

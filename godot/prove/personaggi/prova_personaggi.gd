@@ -47,7 +47,7 @@ func _mandibola(maglia: ArrayMesh, di_chi: String) -> void:
 	verifica(fuori < 0.0005, "%s: aprendo la bocca si muove anche la fronte (%.1f mm)" % [di_chi, fuori * 1000.0])
 
 
-## nel browser ogni volto ha il suo pacchetto: ci devono stare il modello e tutte le sue immagini, e lo chiede ogni missione in cui parla
+## il modello è uno solo per computer e telefono: nel browser viaggia in un pacchetto suo, con tutte le sue immagini
 func prova_il_volto_arriva_dappertutto() -> void:
 	for chi: StringName in CHI:
 		var p: Personaggio = _personaggio(chi)
@@ -55,24 +55,11 @@ func prova_il_volto_arriva_dappertutto() -> void:
 		for da: String in ResourceLoader.get_dependencies(p.modello):
 			var via: String = da.get_slice("::", 2) if "::" in da else da
 			verifica(ResourceLoader.exists(via), "%s: manca %s" % [chi, via])
-			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO, Taglio.VOLTI[String(chi)]], "%s arriva col suo volto" % via)
+			verifica(Taglio.di(via) in [Taglio.PARTENZA, Taglio.VOLO, StringName("volti-" + chi)], "%s arriva prima di ogni missione in cui parla" % via)
 			immagini += int(via.ends_with(".webp"))
 		uguale(immagini, 8, "%s: immagini del modello" % chi)
-		uguale(Taglio.di(p.modello), Taglio.VOLTI[String(chi)], "%s: il pacchetto del modello" % chi)
+		uguale(Taglio.di(p.modello), StringName("volti-" + chi), "%s arriva prima di ogni missione in cui parla" % p.modello)
 		p.queue_free()
-	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
-		if file.get_extension() != "json":
-			continue
-		var id: String = file.get_basename()
-		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file)) as Dictionary
-		var suoi: Array[StringName] = Pacchetti.della_missione(dati.merged({"id": id}))
-		for pezzo: String in ["briefing", "debriefing_vittoria", "debriefing_sconfitta"]:
-			var chiave: StringName = StringName("%s_%s" % [id, pezzo])
-			if Battuta.lingua_di(chiave) == "":
-				continue
-			var b: Battuta = Battuta.carica(chiave)
-			if b.movimenti != null:
-				verifica(Taglio.VOLTI[String(b.chi)] in suoi, "%s: parla %s, ma il suo pacchetto non lo chiede nessuno" % [chiave, b.chi])
 
 
 ## la luce è già nei colori: niente luci sul palco (nel browser una luce con l'ombra si somma due volte e brucia la pelle), shader che non ne
@@ -443,44 +430,6 @@ func prova_interrompere() -> void:
 	verifica(palco.personaggio.sta_parlando(), "si può ricominciare")
 
 
-## Alle spalle di chi parla c'è il posto da cui si parte: chi decolla da una pista non spiega la missione sul ponte di una nave
-const DA_UNA_PISTA: Array[String] = ["p40", "p38", "b25", "g3m", "g4m", "ki21", "ki43", "j2m"]
-const DAL_PONTE_LO_STESSO: Array[String] = ["op2-m1"]   # i B-25 di Doolittle partono dalla Hornet
-
-
-func prova_sfondo_da_dove_si_parte() -> void:
-	var palco: PalcoBriefing = _palco()
-	var campi: int = 0
-	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
-		var id: String = file.get_basename()
-		if file.get_extension() != "json" or Battuta.lingua_di(StringName(id + "_briefing")) == "":
-			continue
-		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file)) as Dictionary
-		var tipo: String = (dati["giocatore"] as Dictionary)["tipo"] as String
-		var visti: Dictionary[StringName, bool] = {}
-		for pezzo: String in ["briefing", "debriefing_vittoria", "debriefing_sconfitta"]:
-			var chiave: StringName = StringName("%s_%s" % [id, pezzo])
-			if Battuta.lingua_di(chiave) == "":
-				continue
-			var b: Battuta = Battuta.carica(chiave)
-			visti[b.sfondo] = true
-			verifica(pezzo != "briefing" or b.movimenti != null, "%s: chi spiega la missione non si vede, la voce parla a schermo vuoto" % chiave)
-			for di_chi: String in ["usa", "giap"]:
-				verifica(ResourceLoader.exists(PalcoBriefing.SFONDO % [b.sfondo, di_chi]), "%s: manca l'immagine alle spalle «%s»" % [chiave, b.sfondo])
-		uguale(visti.size(), 1, "%s: prima e dopo la missione alle spalle c'è lo stesso posto" % id)
-		campi += 1 if visti.has(&"campo") else 0
-		if DA_UNA_PISTA.has(tipo) and not DAL_PONTE_LO_STESSO.has(id):
-			verifica(visti.has(&"campo"), "%s: il %s parte da una pista, ma chi parla è sul ponte di una nave" % [id, tipo])
-	verifica(campi >= 19, "missioni con il campo di volo alle spalle: %d" % campi)
-	# e il palco lo mostra davvero
-	var immagini: Dictionary[String, bool] = {}
-	for quale: StringName in [&"op1-m1_briefing", &"op3-m3_briefing"]:
-		palco.presenta(quale)
-		immagini[palco.immagine_alle_spalle()] = true
-	uguale(immagini.size(), 2, "la missione da terra e quella dalla portaerei mostrano due posti diversi: %s" % [immagini.keys()])
-	palco.queue_free()
-
-
 ## chi non ha un volto si sente e basta: il palco resta vuoto, le frasi arrivano in ordine, finisce una volta sola
 func prova_voce_senza_volto() -> void:
 	var palco: PalcoBriefing = (load("res://personaggi/palco/palco.tscn") as PackedScene).instantiate() as PalcoBriefing
@@ -598,3 +547,41 @@ func _memoria_texture(maglie: Array[ArrayMesh]) -> int:
 					viste[t] = true
 					totale += t.get_image().get_data_size()
 	return totale
+
+
+## Alle spalle di chi parla c'è il posto da cui si parte: chi decolla da una pista non spiega la missione sul ponte di una nave
+const DA_UNA_PISTA: Array[String] = ["p40", "p38", "b25", "g3m", "g4m", "ki21", "ki43", "j2m"]
+const DAL_PONTE_LO_STESSO: Array[String] = ["op2-m1"]   # i B-25 di Doolittle partono dalla Hornet
+
+
+func prova_sfondo_da_dove_si_parte() -> void:
+	var palco: PalcoBriefing = _palco()
+	var campi: int = 0
+	for file: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		var id: String = file.get_basename()
+		if file.get_extension() != "json" or Battuta.lingua_di(StringName(id + "_briefing")) == "":
+			continue
+		var dati: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + file)) as Dictionary
+		var tipo: String = (dati["giocatore"] as Dictionary)["tipo"] as String
+		var visti: Dictionary[StringName, bool] = {}
+		for pezzo: String in ["briefing", "debriefing_vittoria", "debriefing_sconfitta"]:
+			var chiave: StringName = StringName("%s_%s" % [id, pezzo])
+			if Battuta.lingua_di(chiave) == "":
+				continue
+			var b: Battuta = Battuta.carica(chiave)
+			visti[b.sfondo] = true
+			verifica(pezzo != "briefing" or b.movimenti != null, "%s: chi spiega la missione non si vede, la voce parla a schermo vuoto" % chiave)
+			for di_chi: String in ["usa", "giap"]:
+				verifica(ResourceLoader.exists(PalcoBriefing.SFONDO % [b.sfondo, di_chi]), "%s: manca l'immagine alle spalle «%s»" % [chiave, b.sfondo])
+		uguale(visti.size(), 1, "%s: prima e dopo la missione alle spalle c'è lo stesso posto" % id)
+		campi += 1 if visti.has(&"campo") else 0
+		if DA_UNA_PISTA.has(tipo) and not DAL_PONTE_LO_STESSO.has(id):
+			verifica(visti.has(&"campo"), "%s: il %s parte da una pista, ma chi parla è sul ponte di una nave" % [id, tipo])
+	verifica(campi >= 19, "missioni con il campo di volo alle spalle: %d" % campi)
+	# e il palco lo mostra davvero
+	var immagini: Dictionary[String, bool] = {}
+	for quale: StringName in [&"op1-m1_briefing", &"op3-m3_briefing"]:
+		palco.presenta(quale)
+		immagini[palco.immagine_alle_spalle()] = true
+	uguale(immagini.size(), 2, "la missione da terra e quella dalla portaerei mostrano due posti diversi: %s" % [immagini.keys()])
+	palco.queue_free()

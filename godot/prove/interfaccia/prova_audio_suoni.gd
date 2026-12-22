@@ -5,6 +5,8 @@ extends Prova
 const DT: float = 1.0 / 60.0
 const CARTELLA: String = "res://audio/suoni/"
 const PESO_MASSIMO: int = 6_000_000     ## byte, musica compresa
+const NOTA_MASSIMA: float = 15.5        ## dB: oltre, un colpo «suona». I tin tin di prima stavano a 18 e 24, le lamiere vere fra 8 e 14
+const FINESTRA: int = 4096              ## campioni guardati per cercare una nota (93 ms)
 
 var d: DirettoreAudio
 var p: PartitaFinta
@@ -229,3 +231,119 @@ func _del_motore(nome: String) -> bool:
 			if nome == "%s_%s" % [f["file"], strato] or nome == "%s_%s_dentro" % [f["file"], strato]:
 				return true
 	return false
+
+
+## il suono così come uscirebbe, in mono: quello del file, senza volume né tono
+func _campioni(file: String) -> PackedFloat32Array:
+	var lettura: AudioStreamPlayback = (load(CARTELLA + file + ".ogg") as AudioStream).instantiate_playback()
+	lettura.start(0.0)
+	var fuori: PackedFloat32Array = PackedFloat32Array()
+	for v: Vector2 in lettura.mix_audio(1.0, int(AudioServer.get_mix_rate() * 0.4)):
+		fuori.append((v.x + v.y) * 0.5)
+	return fuori
+
+
+## quanto una riga dello spettro sta sopra la media della sua mezza ottava (dB), 15 ms dopo la botta. Un campanello
+## è fatto di poche righe che spiccano, una lamiera sfondata di rumore. Contano solo le righe che si sentono davvero
+func _nota(x: PackedFloat32Array) -> float:
+	var hz: float = AudioServer.get_mix_rate()
+	var botta: int = 0
+	for i: int in x.size():
+		if absf(x[i]) > absf(x[botta]):
+			botta = i
+	var re: PackedFloat64Array = PackedFloat64Array()
+	var im: PackedFloat64Array = PackedFloat64Array()
+	re.resize(FINESTRA * 2)
+	im.resize(FINESTRA * 2)
+	for i: int in FINESTRA:
+		var j: int = botta + int(0.015 * hz) + i
+		re[i] = x[j] * (0.5 - 0.5 * cos(TAU * i / FINESTRA)) if j < x.size() else 0.0
+	_trasforma(re, im)
+	var potenza: PackedFloat64Array = PackedFloat64Array()
+	var massimo: float = 0.0
+	for i: int in FINESTRA:
+		potenza.append(re[i] * re[i] + im[i] * im[i])
+		massimo = maxf(massimo, potenza[i])
+	var nota: float = 0.0
+	var centro: float = 300.0
+	while centro < 8000.0:
+		var da: int = int(centro / sqrt(2.0) / hz * FINESTRA * 2.0)
+		var a: int = int(centro * sqrt(2.0) / hz * FINESTRA * 2.0)
+		var picco: float = 0.0
+		var somma: float = 0.0
+		for i: int in range(da, a):
+			picco = maxf(picco, potenza[i])
+			somma += potenza[i]
+		if picco > massimo * 0.1:
+			nota = maxf(nota, picco * (a - da) / somma)
+		centro *= 1.06
+	return 10.0 * log(maxf(nota, 1.0)) / log(10.0)
+
+
+## trasformata di Fourier sul posto; la lunghezza è una potenza di due
+func _trasforma(re: PackedFloat64Array, im: PackedFloat64Array) -> void:
+	var n: int = re.size()
+	var j: int = 0
+	for i: int in range(1, n):
+		var b: int = n >> 1
+		while j & b:
+			j ^= b
+			b >>= 1
+		j ^= b
+		if i < j:
+			var t: float = re[i]
+			re[i] = re[j]
+			re[j] = t
+	var passo: int = 2
+	while passo <= n:
+		var meta: int = passo >> 1
+		for k: int in meta:
+			var c: float = cos(TAU * k / passo)
+			var s: float = -sin(TAU * k / passo)
+			for i: int in range(k, n, passo):
+				var r: float = re[i + meta] * c - im[i + meta] * s
+				var m: float = re[i + meta] * s + im[i + meta] * c
+				re[i + meta] = re[i] - r
+				im[i + meta] = im[i] - m
+				re[i] += r
+				im[i] += m
+		passo <<= 1
+
+
+## Davide, 22/12: il colpo a segno faceva «tin tin» come i Lego. Erano tre note finte, sempre a tempo
+func prova_i_colpi_non_suonano_come_campanelli() -> void:
+	_monta()
+	for chiave: StringName in [&"a_segno", &"abbattuto", &"lamiera", &"lamiera_mia"] as Array[StringName]:
+		for file: String in d.tab.grezza["suoni"][chiave]["file"]:
+			var nota: float = _nota(_campioni(file))
+			verifica(nota > 0.0 and nota < NOTA_MASSIMA, "%s: nota a %.1f dB, al massimo %.1f" % [file, nota, NOTA_MASSIMA])
+	# controprova: le tre note del suono di prima
+	var finto: PackedFloat32Array = PackedFloat32Array()
+	for i: int in 8000:
+		var t: float = i / AudioServer.get_mix_rate()
+		finto.append(exp(-t * 38.0) * sin(TAU * 1180.0 * t) + 0.6 * exp(-t * 50.0) * sin(TAU * 2730.0 * t))
+	verifica(_nota(finto) > NOTA_MASSIMA + 2.0, "il campanello di prima si riconosce (%.1f dB)" % _nota(finto))
+
+
+func prova_i_colpi_a_segno_non_battono_a_tempo() -> void:
+	_monta()
+	var scheda: SchedaSuono = d.tab.scheda(&"a_segno")
+	verifica(scheda.flussi.size() >= 5, "almeno cinque colpi diversi")
+	var quando: Array[float] = []
+	var prima: AudioStream = null
+	var uguali: int = 0
+	for i: int in 600:
+		var v: VoceAudio = d.voci.avvia(scheda, 0.0, 1.0)
+		if v != null:
+			var flusso: AudioStream = v.lettore.get(&"stream")
+			uguali += int(flusso == prima)
+			prima = flusso
+			quando.append(i * DT)
+			v.lettore.call(&"stop")     # qui il tempo è finto: il file non finirebbe mai da solo
+		d.fotogramma(DT)
+	uguale(uguali, 0, "mai due volte di fila lo stesso file")
+	var pause: Dictionary[int, bool] = {}
+	for i: int in range(1, quando.size()):
+		pause[roundi((quando[i] - quando[i - 1]) / DT)] = true
+	verifica(quando.size() > 40, "sotto una raffica continua si sentono (%d in 10 s)" % quando.size())
+	verifica(pause.size() >= 4, "le pause fra un colpo e l'altro cambiano (%d misure)" % pause.size())

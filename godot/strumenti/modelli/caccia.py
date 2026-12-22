@@ -2,6 +2,8 @@
 
 La forma è tutta dell'originale di Meshy. Le torri si staccano con un taglio booleano (risolutore MANIFOLD: l'originale è
 chiuso), col perno al centro della barbetta: sotto resta il piano di taglio, chiuso, che si vede solo quando la torre gira.
+Una torre con «copia» («da», «perno» x y z, «scala») è presa da un'altra e posata sul suo «perno» alla quota z[0]: le vecchie si tolgono
+con «sposta» senza «a».
 Un solo materiale, «vernice».
 """
 import json
@@ -99,6 +101,31 @@ def spiana(m, scatole):
             B.di('murata spianata', int(su.sum()), 'vertici')
 
 
+def sposta(scafo, q, come):
+    """un pezzo della nave messo altrove: si ritaglia con la scatola «da» (senza «a» si toglie e basta, con «tieni» l'originale resta),
+    e si posa in «a» col suo «perno», anche in un'altra misura («scala») o ripetuto («volte», ogni «passo»)"""
+    c = cubo(q['da'])
+    pezzo = scafo.copy()
+    pezzo.data = scafo.data.copy()
+    bpy.context.scene.collection.objects.link(pezzo)
+    if 'a' in q:
+        booleano(pezzo, c, 'INTERSECT', come)
+    if not q.get('tieni'):
+        booleano(scafo, c, 'DIFFERENCE', come)
+    bpy.data.objects.remove(c)
+    copie = []
+    if 'a' in q:
+        for i in range(q.get('volte', 1)):
+            o = pezzo.copy()
+            o.data = pezzo.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+            dove = Vector(q['a']) + i * Vector(q.get('passo', (0, 0, 0)))
+            o.data.transform(Matrix.Translation(dove) @ Matrix.Diagonal((*q.get('scala', (1, 1, 1)), 1)) @ Matrix.Translation(-Vector(q['perno'])))
+            copie.append(o)
+    bpy.data.objects.remove(pezzo)
+    return copie
+
+
 def forma(r, a, lav):
     B.vuota()
     come = r.get('taglio', 'MANIFOLD')
@@ -119,16 +146,26 @@ def forma(r, a, lav):
             c = B.fondi([cubo(q) for q in gruppo], 'cubo')
             booleano(scafo, c, 'DIFFERENCE', come)
             bpy.data.objects.remove(c)
+    pronte = {}                                                  # torri copiate da un'altra, anche più piccole: si prendono prima di toccare lo scafo
+    for i, t in enumerate(r['torri']):
+        if 'copia' in t:
+            pronte[i] = sposta(scafo, {**t['copia'], 'a': [*t['perno'], t['z'][0]], 'tieni': True}, come)[0]
+    mossi = []
+    for q in r.get('sposta', []):
+        mossi += sposta(scafo, q, come)
     alti = []
     for i, t in enumerate(r['torri']):
-        o = scafo.copy()
-        o.data = scafo.data.copy()
+        if i in pronte:
+            o = pronte[i]
+        else:
+            o = scafo.copy()
+            o.data = scafo.data.copy()
+            bpy.context.scene.collection.objects.link(o)
+            c = cubo(t)
+            booleano(o, c, 'INTERSECT', come)
+            booleano(scafo, c, 'DIFFERENCE', come)
+            bpy.data.objects.remove(c)
         o.name = f'Torre_{i + 1}_alto'
-        bpy.context.scene.collection.objects.link(o)
-        c = cubo(t)
-        booleano(o, c, 'INTERSECT', come)
-        booleano(scafo, c, 'DIFFERENCE', come)
-        bpy.data.objects.remove(c)
         for q in t.get('taglia', []):                            # canne doppie inventate dall'originale
             c = cubo(q)
             booleano(o, c, 'DIFFERENCE', come)
@@ -137,6 +174,8 @@ def forma(r, a, lav):
         alti.append(o)
         q = B.leggi(o)
         B.di(o.name, len(q.t), 'triangoli', q.v.min(0).round(1), q.v.max(0).round(1))
+    if mossi:
+        scafo = B.fondi([scafo] + mossi, 'Scafo_alto')
     pulito(scafo, 1.0)
     f = .35 if a.prova else 1
     basso = []
@@ -183,6 +222,8 @@ def dipingi(r, a, lav):
         k = (c[..., 0] > c[..., 2] * 1.7) & (c[..., 0] > c[..., 1] * 1.15) & (z > q['sopra'])
     else:
         k = (su > .9) & (z > q['sopra']) & (z < q['sotto'])
+        for t in r['torri']:                                     # il tetto di una torre bassa non è coperta
+            k &= ~dentro_scatole(p.reshape(-1, 3), [{'x': t['x'], 'y': t['y'], 'z': [t['z'][0] + .3, t['z'][1]]}]).reshape(z.shape)
     col = tinta(col, k.astype(np.float32), q['colore'])
     for t in r['torri']:                                         # il piano scoperto dal taglio, sotto ogni torre
         k = dentro_scatole(p.reshape(-1, 3), [{'x': t['x'], 'y': t['y'], 'z': [t['z'][0] - .03, t['z'][0] + .03]}]).reshape(z.shape)
