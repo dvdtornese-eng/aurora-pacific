@@ -63,7 +63,8 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Come**: vicino il modello intero, poi la copia leggera casa per casa (nel .glb si chiama `<nome>_lontana` o `_lontano`), nei quartieri
   lontani un tetto solo per ogni fila di quattro. Distanze per profilo in `SCELTE` (browser: 120 m, 220 m, 1.500 m).
 - **Peso nel browser**: al peggio 529 mila triangoli e 71 ordini di disegno tutto attorno alla camera, circa un terzo sullo schermo; i tetti stanno in
-  `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser le case non fanno ombra.
+  `prove/mondo/prova_case_alte.gd`. Primo giro 29 ms, in volo 0,1 ms a fotogramma. Nel browser il sole non fa ombre:
+  quelle a terra le mette `isole/ombre_terra.gd` (sotto).
 - **Oahu e Clark** (`isole/cuoci/paesi.py oahu luzon`, pochi secondi, sempre dopo `filari.py`): 13 fra paesi e campi di caserme a Oahu, 7 a Clark,
   scritti a mano in cima al file; modelli `mezzi/citta/pacifico`. Toglie gli alberi da sotto le case. Sotto i 200 isolati una mappa ha solo
   paesi e si vedono 1,7 volte più lontano (`PIU_IN_LA`). Le case piccole: capanne di foglie a Clark, la casa grande rimpicciolita a Oahu
@@ -85,6 +86,14 @@ paesi 35 mila, 6.354 fra fabbriche e ciminiere; Kanoya e Kagoshima 95 mila. Oltr
 - **Terreno** (`oahu.gdshader`, per tutte le mappe alte): 5 letture di texture lontano, 7 sotto i 1.500 m circa, 8 a terra. Le altre stanno dietro
   una distanza (lo controlla `prova_oahu`). Il bordo dei boschi lo fanno le chiome, non la maschera sfocata.
 - Le prove stanno in `prove/mondo/prova_alberi_lontani.gd`. Nelle foto (`foto.gd`) piante e case si costruiscono tutte prima dello scatto.
+
+## Ombre a terra nel browser (22/12)
+
+`isole/ombre_terra.gd` + `ombra_terra.gdshader`, solo dove il sole non fa ombre (Compatibility): una macchia sfumata per ogni albero
+isolato e per ogni casa o palazzo, distesa sulle quote della mappa dalla parte opposta al sole, lunga quanto vuole la sua altezza. Un
+ordine di disegno per quartiere, nessuna lettura per punto; sfuma prima di 1.100 m (alberi) e 800 m (case), sbiadisce sotto le
+nuvole, con la foschia e di notte. Nel bosco e fra le case basse in fila di Tokyo non ci sono: lì il suolo è già scuro.
+Prove: `prova_alberi_lontani.gd` (un'ombra per albero isolato, al suo posto) e `prova_case_alte.gd` (una per casa, ordini in più).
 
 ## Che cosa è ricostruito `[DA VERIFICARE]`
 - **Guadalcanal**: Henderson è sull'asse della pista di oggi (rotta vera 68) con le misure del settembre 1942 (3.778 x 150 piedi); Fighter One a
