@@ -33,5 +33,11 @@
   {"nome": "eastern-suolo", "da": [1930, 7, -330], "guarda": [2120, 2, -560], "fov": 62, "ora": 8.0, "livello": 0.2, "nota": "il terreno di Eastern visto da vicino"},
   {"nome": "missione-parte", "da": [-5343.1, 4304.5, -7145.0], "guarda": [-5611.1, 4240, -7464.4], "fov": 62, "ora": 6.75, "livello": 0.2, "foschia": 0.15, "oggetti": [{"modello": "f4u", "pos": [-5354, 4300, -7158], "rot": [0, -320, 0]}], "nota": "op3-m1 come comincia: 4300 m, rotta 320, camera dietro l'aereo"},
   {"nome": "missione-atollo", "da": [-9809.0, 3404.5, -10414.4], "guarda": [-9588.0, 3290, -10060.8], "fov": 62, "ora": 6.75, "livello": 0.2, "foschia": 0.15, "oggetti": [{"modello": "f4u", "pos": [-9800, 3400, -10400], "rot": [0, -148, 0]}], "nota": "op3-m1 inseguendo i bombardieri verso Sand Island"},
-  {"nome": "missione-bassa", "da": [-4607.2, 904.5, -2615.4], "guarda": [-4473.2, 830, -2328.1], "fov": 62, "ora": 6.75, "livello": 0.2, "foschia": 0.15, "oggetti": [{"modello": "f4u", "pos": [-4600, 900, -2600], "rot": [0, -155, 0]}], "nota": "op3-m1 sotto le nuvole, verso Sand Island"}
+  {"nome": "missione-bassa", "da": [-4607.2, 904.5, -2615.4], "guarda": [-4473.2, 830, -2328.1], "fov": 62, "ora": 6.75, "livello": 0.2, "foschia": 0.15, "oggetti": [{"modello": "f4u", "pos": [-4600, 900, -2600], "rot": [0, -155, 0]}], "nota": "op3-m1 sotto le nuvole, verso Sand Island"},
+  {"nome": "eastern-piazzole", "da": [1980, 110, 210], "guarda": [1720, 0, -90], "fov": 52, "ora": 6.75, "livello": 0, "nota": "piazzole, terrapieni a U, trincee e tracce di ruote"},
+  {"nome": "midway-spiaggia", "da": [2120, 13, 262], "guarda": [1960, 0, 222], "fov": 60, "ora": 8.0, "livello": 0, "nota": "la spiaggia di Eastern da vicino: battigia, detriti, sabbia umida"},
+  {"nome": "sand-alto", "da": [-2500, 800, 1500], "guarda": [-2500, 0, -150], "fov": 55, "ora": 8.0, "livello": 0, "nota": "Sand Island da 800 m: come si distribuisce la macchia"},
+  {"nome": "sand-casuarine", "da": [-2660, 12, 330], "guarda": [-2725, 8, 245], "fov": 58, "ora": 8.0, "livello": 0, "nota": "un gruppo di casuarine di Sand Island da vicino"},
+  {"nome": "orizzonte-alto", "da": [-20000, 6500, 18000], "guarda": [-24000, 6200, 14000], "fov": 40, "ora": 6.75, "livello": 0, "foschia": 0.1, "nota": "da 6.500 m il mare finisce sull'orizzonte vero (2,6 gradi), senza bordi"},
+  {"nome": "campo-alto", "da": [-5000, 6500, -2000], "guarda": [-11500, 0, -9800], "fov": 62, "ora": 6.75, "livello": 0.2, "foschia": 0.15, "nota": "il campo di cumuli da 6500 m: gruppi in file nel vento e vuoti di mare"}
 ]

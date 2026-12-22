@@ -157,3 +157,39 @@ func prova_le_tende_di_pioggia_si_vedono_in_ogni_direzione() -> void:
 					viste += 1
 			peggio = mini(peggio, viste)
 	verifica(peggio >= 1, "da ogni punto, in ogni direzione, col temporale c'è almeno una tenda in vista (%d)" % peggio)
+
+
+func _luma(c: Vector3) -> float:
+	return c.dot(Vector3(0.2126, 0.7152, 0.0722))
+
+
+## il difetto: sopra il mare, dalla parte opposta al sole, una fascia grigio-beige più scura del cielo sopra
+func prova_l_orizzonte_opposto_al_sole_è_aria_pulita() -> void:
+	var dati := DatiCielo.new()
+	var peggio: float = 0.0
+	for gradi_sole: float in [8.5, 15.0, 22.0, 45.0, 70.0]:
+		var sole: float = sin(deg_to_rad(gradi_sole))
+		for azimut: float in [90.0, 120.0, 150.0, 180.0]:
+			var sopra: float = 0.0
+			for alto: float in [30.0, 20.0, 15.0, 11.0, 8.0, 6.0, 4.0, 3.0, 2.0, 1.0, 0.5, 0.15]:
+				var l: float = _luma(dati.colore_cielo(sole, cos(deg_to_rad(azimut)), sin(deg_to_rad(alto))))
+				peggio = maxf(peggio, sopra - l)
+				sopra = maxf(sopra, l)
+	verifica(peggio < 0.004, "scendendo verso l'orizzonte il cielo non si scurisce (al più %.4f in meno)" % peggio)
+	var sole15: float = sin(deg_to_rad(15.0))
+	var basso: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(1.0)))
+	var alto: Vector3 = dati.colore_cielo(sole15, -1.0, sin(deg_to_rad(10.0)))
+	verifica(basso.x > basso.y * 1.1 and basso.x > basso.z * 1.05 and basso.x < basso.z * 1.5,
+			"al mattino, alle spalle del sole, l'orizzonte è rosa-pesca tenue %s" % basso)
+	verifica(alto.z > alto.x * 2.5, "e sopra il cielo resta azzurro %s" % alto)
+	var mezzodi: Vector3 = dati.colore_cielo(sin(deg_to_rad(70.0)), -1.0, sin(deg_to_rad(1.0)))
+	verifica(mezzodi.z > mezzodi.x * 1.5, "a mezzogiorno nessun rosa %s" % mezzodi)
+
+
+func prova_il_mare_lontano_ha_il_colore_del_cielo_sull_orizzonte() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	verifica(testo.contains("max(dir.y, 0.015 * (1.0 - a))"), "dove l'aria copre tutto si guarda il cielo sull'orizzonte")
+	verifica(testo.contains("return aria_coperta(punto, camera, 0.0);"), "aria_verso è la stessa aria, senza minimo")
+	var mare: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
+	verifica(mare.count("aria_coperta(") == 2 and not mare.contains("aria.a = max("),
+			"il mare forza la copertura dentro l'aria, così cambia anche il colore e non solo quanto copre")

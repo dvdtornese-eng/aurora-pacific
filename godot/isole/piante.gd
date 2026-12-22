@@ -13,7 +13,7 @@ const FINE_CESPUGLI := 0.16
 const FORMA: Array[Vector2] = [Vector2(0.58, 1.12), Vector2(1.45, 0.95), Vector2(1.0, 1.0), Vector2(1.0, 1.0), Vector2(1.0, 0.35)]
 ## colore delle foglie (sRGB), quanto conta rispetto alla foto, centro della chioma per le normali, vento
 const ASPETTO: Array[Array] = [
-	[Color("#34422a"), 0.85, 6.0, 0.7], [Color("#56663e"), 0.8, 0.6, 0.35], [Color("#a8976a"), 0.92, 0.3, 0.8],
+	[Color("#56623f"), 0.9, 6.0, 1.0], [Color("#6a7a4c"), 0.85, 0.6, 0.35], [Color("#a8976a"), 0.92, 0.3, 0.8],
 	[Color("#55682f"), 0.6, 8.0, 1.0], [Color("#9b927f"), 0.55, 1.0, 0.0]]
 
 var _cella: float = 128.0
@@ -151,6 +151,7 @@ func _materiale(specie: int, maglia: String, sfuma: float) -> ShaderMaterial:
 	m.set_shader_parameter(&"centro", a[2])
 	m.set_shader_parameter(&"vento_forza", 0.0 if lontano else a[3])
 	m.set_shader_parameter(&"piena", lontano or specie == ROCCIA)
+	m.set_shader_parameter(&"casuarina", specie == CASUARINA and not lontano)
 	m.set_shader_parameter(&"ciuffo", specie == ERBA)
 	m.set_shader_parameter(&"sfuma", sfuma)
 	return m
@@ -197,8 +198,8 @@ func _chioma_lontana() -> ArrayMesh:
 	var uv := PackedVector2Array()
 	for q: Vector3 in p:
 		var d: Vector3 = q.normalized()
-		var r: float = caso.randf_range(0.7, 1.3)
-		v.append(d * r * Vector3(4.6, 4.4, 4.6) + Vector3(0.0, 6.4, 0.0))
+		var r: float = caso.randf_range(0.55, 1.35)
+		v.append(d * r * Vector3(3.6, 5.4, 3.6) * (1.0 - 0.3 * maxf(d.y, 0.0) * Vector3(1.0, 0.0, 1.0).length()) + Vector3(0.0, 6.6, 0.0))
 		nn.append((d + Vector3(0.0, 0.35, 0.0)).normalized())
 		uv.append(Vector2(0.5, 0.5))
 	var idx := PackedInt32Array()

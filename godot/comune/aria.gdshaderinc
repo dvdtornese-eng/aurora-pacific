@@ -155,8 +155,9 @@ vec3 luce_cielo(vec3 normale) {
 	return mix(basso * 0.30, alto * 0.45 + basso * 0.38, normale.y * 0.5 + 0.5) + vec3(0.002, 0.003, 0.006) * buio;
 }
 
-// l'aria tra camera e punto: rgb = colore, a = quanto copre (da scrivere in FOG)
-vec4 aria_verso(vec3 punto, vec3 camera) {
+// come aria_verso, ma l'aria copre almeno `minimo` (0..1). La usa il mare lontano: quando copre tutto, il colore è
+// quello del cielo sull'orizzonte nella stessa direzione (tinta compresa), così fra mare e cielo non resta nessun bordo
+vec4 aria_coperta(vec3 punto, vec3 camera, float minimo) {
 	vec3 v = punto - camera;
 	float d = length(v);
 	vec3 dir = v / max(d, 0.001);
@@ -166,18 +167,26 @@ vec4 aria_verso(vec3 punto, vec3 camera) {
 	// con il bel tempo i primi chilometri sono più limpidi (i colori di isole e navi non si devono lavare); da 35 km in
 	// poi la densità è piena, così l'orizzonte resta fuso col cielo
 	float limpido = mix(mix(ARIA_LIMPIDA, 1.0, tempesta), 1.0, smoothstep(6000.0, 35000.0, d));
-	float a = clamp(1.0 - exp(-d * medio * ARIA_DENSITA * limpido * nebbia_densita), 0.0, 1.0);
-	vec3 verso = normalize(vec3(dir.x, max(dir.y, 0.015), dir.z));
+	float a = max(clamp(1.0 - exp(-d * medio * ARIA_DENSITA * limpido * nebbia_densita), 0.0, 1.0), minimo);
+	// da vicino si guarda un filo sopra l'orizzonte; dove l'aria copre tutto, il cielo che sta proprio lì
+	vec3 verso = normalize(vec3(dir.x, max(dir.y, 0.015 * (1.0 - a)), dir.z));
 	vec3 c = cielo_colore(verso);
 	// con il sole basso pochi chilometri d'aria non sono arrossati né abbaglianti come l'orizzonte, che ne somma
-	// centinaia: da vicino si usa quasi il colore di fianco al sole (una lettura in più), così i colori non si lavano
+	// centinaia: da vicino si usa quasi il colore di fianco al sole (una lettura in più), così i colori non si lavano.
+	// Il colore lontano resta per un terzo solo verso il sole (dorato); alle spalle il rosa è roba dell'orizzonte
 	vec3 sole = aria_sole_vero();
 	float basso = (1.0 - smoothstep(0.35, 0.60, sole.y)) * smoothstep(-0.05, 0.05, sole.y) * (1.0 - smoothstep(0.45, 0.9, copertura));
 	if (basso > 0.0 && textureSize(cielo_lut, 0).x >= 32) {
-		c = mix(c, mix(aria_tabella(sole.y, 0.0, verso.y), c, 0.25), basso * (1.0 - a * a));
+		float davanti = max(dot(normalize(dir.xz + vec2(1e-5, 0.0)), normalize(sole.xz + vec2(1e-5, 0.0))), 0.0);
+		c = mix(c, mix(aria_tabella(sole.y, 0.0, verso.y), c, 0.35 * davanti), basso * (1.0 - a * a));
 	}
-	// a media distanza l'aria è più azzurra (Rayleigh), lontano diventa il bianco lattiginoso dell'orizzonte
+	// a media distanza l'aria è più azzurra (Rayleigh), solo lontano prende il colore dell'orizzonte
 	return vec4(c * mix(vec3(0.80, 0.90, 1.04), vec3(1.0), a), a);
+}
+
+// l'aria tra camera e punto: rgb = colore, a = quanto copre (da scrivere in FOG)
+vec4 aria_verso(vec3 punto, vec3 camera) {
+	return aria_coperta(punto, camera, 0.0);
 }
 
 // quanto sole arriva a terra in quel punto dopo le nuvole (1 = tutto)
