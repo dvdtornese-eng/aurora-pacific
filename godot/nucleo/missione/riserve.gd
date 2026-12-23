@@ -119,9 +119,17 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 	b.evento(Evento.Tipo.INCENDIO, prima.pos, prima.id).forza = 0.0
 	b.altri.erase(prima)
 	b._gruppo_di.erase(prima.id)
-	for d: Dictionary in b._dati["bersagli"]:
-		if d["id"] == String(nome):
-			b._metti_installazione(d)
+	if prima is Batteria:                     # un cannone torna com'era: acceso se lo era
+		b.batterie.erase(prima)
+		for d: Dictionary in b._dati["contraerea"]:
+			if d["id"] == String(nome):
+				b._metti_batteria(d)
+				b.batterie[-1].accesa = (prima as Batteria).accesa
+				b.batterie[-1].a_tutti = (prima as Batteria).a_tutti
+	else:
+		for d: Dictionary in b._dati["bersagli"]:
+			if d["id"] == String(nome):
+				b._metti_installazione(d)
 	b.rinnovi += 1
 
 

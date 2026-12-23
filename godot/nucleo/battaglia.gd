@@ -486,6 +486,9 @@ func _metti_nave(d: Dictionary) -> void:
 	per_nave[n.nome] = n
 
 
+const CANNONE_RAGGIO: float = 10.0      ## m: quanto è larga una postazione contraerea [scelta di gioco]
+
+
 func _metti_batteria(d: Dictionary) -> void:
 	var x: Batteria = Batteria.new()
 	x.nome = StringName(d["id"])
@@ -496,7 +499,13 @@ func _metti_batteria(d: Dictionary) -> void:
 	x.a_tutti = d.get("spara_a_tutti", false)
 	batterie.append(x)
 	if not d.has("nave"):
+		# il cannone a terra è un bersaglio come gli altri: una bomba o due passate di mitraglia
+		x.raggio = CANNONE_RAGGIO
+		x.bombe_per_cadere = 1
+		x.raffiche_per_cadere = 2
+		x.brucia = &"piccolo"
 		_a_terra(x, d)
+		installazioni[x.nome] = x
 		return
 	# a bordo: si muove con la nave e non ha un modello suo, i cannoni sono già in quello della nave
 	x.id = _prossimo_id
@@ -724,7 +733,8 @@ func _aiuta_la_bomba() -> Vector3:
 		return _aiuta_il_razzo(tipo)
 	if giocatore.ritardate and Ordigno.archi(giocatore.pos, v).size() > 2:
 		return _aiuta_il_rimbalzo(v)
-	var meglio: float = 80.0
+	var limite: float = 80.0
+	var meglio: float = INF
 	var dove: Vector3 = Vector3(INF, 0.0, 0.0)
 	var possibili: Array[Mezzo] = []
 	possibili.append_array(navi)
@@ -735,6 +745,9 @@ func _aiuta_la_bomba() -> Vector3:
 		var t: float = Ordigno.tempo_di_caduta(giocatore.pos.y - m.pos.y, v.y)
 		var li: Vector3 = m.pos + m.vel * t
 		var manca: float = Compiti.piano(giocatore.pos + v * t, li)
+		if manca >= limite:
+			continue
+		manca += 1.0e6 if m is Batteria else 0.0
 		if manca < meglio:
 			meglio = manca
 			dove = li
@@ -746,7 +759,8 @@ func _aiuta_la_bomba() -> Vector3:
 func _aiuta_il_razzo(tipo: StringName) -> Vector3:
 	var v: float = giocatore.vel.length()
 	var via: Vector3 = giocatore.avanti()
-	var meglio: float = Numeri.coseno(AIUTO_RAZZO[difficolta])
+	var limite: float = Numeri.coseno(AIUTO_RAZZO[difficolta])
+	var meglio: float = -INF
 	var possibili: Array[Mezzo] = []
 	possibili.append_array(navi)
 	possibili.append_array(installazioni.values())
@@ -759,6 +773,9 @@ func _aiuta_il_razzo(tipo: StringName) -> Vector3:
 		var t: float = Ordigno.tempo_di_razzo(tipo, v, d.length())
 		d += m.vel * t + Vector3.UP * Ordigno.calo_del_razzo(tipo, t)
 		var quanto: float = d.normalized().dot(giocatore.avanti())
+		if quanto <= limite:
+			continue
+		quanto -= 10.0 if m is Batteria else 0.0      # un cannone solo se nel mirino non c'è altro
 		if quanto > meglio:
 			meglio = quanto
 			via = d.normalized()
@@ -884,7 +901,7 @@ func _deriva(a: Aereo, da: Vector3, v: Vector3, quanto: float) -> Vector3:
 	var lato: Vector3 = Vector3.ZERO
 	for x: Installazione in installazioni.values():
 		var d: Vector3 = Vector3(x.pos.x - li.x, 0.0, x.pos.z - li.z)
-		if absf(d.x) + absf(d.z) > FILA_DI_LATO + FILA_AVANTI or x.squadra == a.squadra or not x.vivo:
+		if absf(d.x) + absf(d.z) > FILA_DI_LATO + FILA_AVANTI or x.squadra == a.squadra or not x.vivo or x is Batteria:
 			continue
 		var avanti: float = d.dot(h)
 		var via: Vector3 = d - h * avanti
