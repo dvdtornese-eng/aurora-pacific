@@ -36,8 +36,6 @@ uniform vec3 tinta_monti = vec3(0.74, 0.86, 0.66);      // quanto si scurisce la
 uniform vec4 piste[PISTE];          // centro x, z, direzione x, z
 uniform vec3 piste_misure[PISTE];   // mezza lunghezza, mezza larghezza, tipo (la parte decimale è l'usura dell'erba)
 uniform vec4 attorno_piste;         // il rettangolo (x0, z0, x1, z1) che le contiene quasi tutte, per saltare i conti
-uniform int piste_da = 0;           // nell'area di questo materiale cadono solo le piste da piste_da a piste_a (esclusa):
-uniform int piste_a = PISTE;        // le altre non si contano
 
 varying vec3 mondo;                 // nella scena
 varying vec3 v_cielo;
@@ -95,15 +93,9 @@ void fragment() {
 	// sott'acqua non si disegna; lontano nemmeno l'ultimo palmo (vedi terreno.gdshader)
 	float sommersa = mix(-0.75, -0.05, smoothstep(150.0, 600.0, dist));
 	bool lontano = da_lontano(CAMERA_POSITION_WORLD);
-#ifdef ASCIUTTO
-	// piastrelle tutte sopra 1 m (TerrenoAlto): niente scarto, così il telefono può saltare i pixel coperti, mare sotto
-	// compreso. Il limite cambia solo le quote sbagliate lette fuori dal triangolo
-	h = max(h, 1.0);
-#else
 	if (h < sommersa && !(lontano && v_cielo_fermo.w > sommersa)) {
 		discard;
 	}
-#endif
 	float pix = max(length(fwidth(p)), 0.05);
 
 	vec2 uv = (p - area.xy) / area.zw;
@@ -241,7 +233,7 @@ void fragment() {
 		float s = -1000.0;
 		vec2 u_migliore = vec2(0.0);
 		vec3 misura = vec3(1.0);
-		for (int i = piste_da; i < piste_a; i++) {
+		for (int i = 0; i < PISTE; i++) {
 			vec2 rel = p - piste[i].xy;
 			vec2 u = vec2(dot(rel, piste[i].zw), dot(rel, vec2(-piste[i].w, piste[i].z)));
 			vec2 d = piste_misure[i].xy - abs(u);

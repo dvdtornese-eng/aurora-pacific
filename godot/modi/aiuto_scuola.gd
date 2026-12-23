@@ -11,7 +11,7 @@ const CORIANDOLI: int = 40
 const VITA: float = 1.1
 const TASTI: Dictionary[String, String] = {"sinistra": "A  ←", "destra": "D  →", "su": "W  ↑", "giu": "S  ↓", "turbo": "SHIFT", "schivata": "E",
 	"mira": "SPACE", "curva": "SPACE"}
-const BOTTONI: Dictionary[String, StringName] = {"turbo": &"r2", "schivata": &"sinistra", "mira": &"giu", "curva": &"giu"}   ## posizione sul controller (TastoPad)
+const BOTTONI: Dictionary[String, String] = {"turbo": "RT", "schivata": "X", "mira": "A", "curva": "A"}
 const VERSI: Dictionary[String, Vector2] = {"sinistra": Vector2.LEFT, "destra": Vector2.RIGHT, "su": Vector2.UP, "giu": Vector2.DOWN}
 
 var gesto: String = ""               ## "" = niente da mostrare
@@ -20,7 +20,6 @@ var mancino: bool = false
 var turbo: Rect2 = Rect2()           ## dove sta il tasto TURBO, sullo schermo
 var punto: float = 1.0
 
-var _glifo: TastoPad = null
 var _t: float = 0.0
 var _coriandoli: Array[Dictionary] = []
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -44,23 +43,7 @@ func _process(delta: float) -> void:
 		c["vel"] = (c["vel"] as Vector2) * (1.0 - 1.6 * delta) + Vector2(0, 520.0 * punto * delta)
 		c["p"] = (c["p"] as Vector2) + (c["vel"] as Vector2) * delta
 		c["giro"] = float(c["giro"]) + float(c["ruota"]) * delta
-	_glifo_del_pad()
 	queue_redraw()
-
-
-## il tasto da premere, disegnato come sta scritto sul controller in mano (sulla PlayStation «X» è lo sparo, non la schivata)
-func _glifo_del_pad() -> void:
-	var quale: StringName = BOTTONI.get(gesto, &"") if in_mano == "pad" else &""
-	if _glifo != null and _glifo.quale != quale:
-		_glifo.free()
-		_glifo = null
-	if quale == &"":
-		return
-	if _glifo == null:
-		_glifo = TastoPad.new(quale, TastoPad.marca_in_uso(), punto * 1.3)
-		add_child(_glifo)
-	_glifo.size = _glifo.custom_minimum_size
-	_glifo.position = posto() - _glifo.size * 0.5
 
 
 ## il gesto è riuscito: coriandoli dai due fianchi del riquadro e verso fuori, così la scritta resta leggibile
@@ -173,6 +156,8 @@ func _tasto() -> void:
 
 func _leva() -> void:
 	var c: Vector2 = posto()
+	var font: Font = TemaUI.voci()
+	var corpo: int = roundi(20.0 * punto)
 	if VERSI.has(gesto):
 		var f: float = fmod(_t, GIRO) / GIRO
 		var fuori: Vector2 = VERSI[gesto] * smoothstep(0.15, 0.55, f) * (1.0 - smoothstep(0.85, 1.0, f))
@@ -186,6 +171,7 @@ func _leva() -> void:
 		var giu: bool = fmod(_t, 0.9) < 0.45
 		draw_circle(c, 30.0 * punto, VERDE.darkened(0.45) if giu else Color(TemaUI.NOTTE, 0.75), true, -1.0, true)
 		draw_arc(c, 30.0 * punto, 0.0, TAU, 48, VERDE if giu else TemaUI.CREMA, 3.0 * punto, true)
+		draw_string(font, c + Vector2(-30.0 * punto, corpo * 0.36), BOTTONI[gesto], HORIZONTAL_ALIGNMENT_CENTER, 60.0 * punto, corpo, TemaUI.CREMA)
 
 
 ## la fila dei passi: fatti, quello di adesso, quelli che mancano

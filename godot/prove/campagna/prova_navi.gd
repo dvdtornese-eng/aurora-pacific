@@ -127,10 +127,3 @@ func prova_nei_voli_liberi_le_navi_sono_del_1942() -> void:
 	for modello: String in modelli:
 		var s: SchedaMezzo = SchedaMezzo.di(StringName(modello), &"nave")
 		verifica("1942-06-04" >= s.dal and "1942-05-07" <= s.al, "voli liberi: «%s» vale dal %s al %s" % [modello, s.dal, s.al])
-
-
-## rifare una nave ricavata (parente.py) non deve riportare indietro le date di classe corrette a mano
-func prova_le_date_di_classe_corrette_restano() -> void:
-	for x: Array in [["agano", "1942-10-31"], ["atlanta", "1941-12-24"], ["oyodo", "1943-02-28"]]:
-		var s: SchedaMezzo = SchedaMezzo.di(StringName(x[0]), &"nave")
-		verifica(s.dal == x[1], "%s: la classe è in mare dal %s, la scheda dice %s" % [x[0], x[1], s.dal])

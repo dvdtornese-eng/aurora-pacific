@@ -4,7 +4,6 @@ extends Node3D
 ## dal cielo, mappatura dei toni, correzione colore per momento, bagliore, foschia per i materiali standard, pioggia e
 ## fulmini. Scrive `sole_colore`. Si ricalcola solo quando il mondo cambia; a ogni fotogramma solo foschia, pioggia e lampi.
 
-const CieloMedio = preload("res://mezzi/materiali/cielo_medio.gd")
 const ARIA_DENSITA := 4.5e-5                 # come in aria.gdshaderinc
 const ARIA_LIMPIDA := 0.6                    # idem: i primi chilometri col bel tempo
 const ARIA_DALL_ALTO := 0.62                 # idem: dall'alto l'aria in mezzo è più asciutta
@@ -53,7 +52,6 @@ var _luce: float = 1.0               # esposizione per ora e tempo, prima dell'o
 var _qui_fatto: float = 0.0          # quanto rovescio c'era quando si sono rifatti luce e toni
 var _sole := DirectionalLight3D.new()
 static var _filtro_messo: int = -1     ## la qualità delle ombre già chiesta al motore (vale per tutto il gioco)
-var _medio_di: Array = []             # da che cosa sono usciti zenit e orizzonte della vernice
 var _cielo_mat := ShaderMaterial.new()
 var _cielo := Sky.new()
 var _toni := ImageTexture3D.new()
@@ -302,7 +300,6 @@ func aggiorna() -> void:
 	_aggiorna_toni(basso, buio, tempesta)
 	_rifai_radianza(vero)
 	_aggiorna_foschia(true)
-	_aggiorna_cielo_medio()
 
 
 ## quanto si espone l'immagine. «diretta» è la resa del browser, senza la passata finale: lì di notte serve il doppio
@@ -423,81 +420,42 @@ static func densita_foschia(quota: float, nebbia: float, tempesta: float) -> flo
 	return ARIA_DENSITA * lerpf(ARIA_LIMPIDA, 1.0, tempesta) * alta * nebbia * medio
 
 
-## cielo_colore() di aria.gdshaderinc rifatto sul processore, come il lampo in fulmini.gd: se si cambia uno, si cambia l'altro.
-## `piano` è il verso dello sguardo (x, z), `h` quanto punta in su; `tempesta` è quella di chi chiede
-func colore_verso(piano: Vector2, h: float, tempesta: float) -> Vector3:
+## Il colore (lineare) dell'aria a pochi chilometri guardando verso `piano` (x, z): è cielo_colore() più il tratto «da
+## vicino» di aria_verso(), rifatti sul processore come il lampo in fulmini.gd. Se si cambia uno, si cambia l'altro.
+func colore_aria(piano: Vector2) -> Vector3:
+	const H := 0.015                       # l'altezza dello sguardo sull'orizzonte, come in aria_verso
+	const A := 0.12                        # quanto copre la foschia alla distanza tipica di una nave (3-5 km)
 	var sole: Vector3 = sole_vero()
+	var sole_piano := Vector2(sole.x, sole.z).normalized()
 	var buio: float = Mondo.buio()
+	var tempesta: float = Mondo.tempesta_qui()
 	var c := Vector3.ZERO
 	if sole.y > -0.19:
-		c = _dati.colore_cielo(sole.y, piano.dot(Vector2(sole.x, sole.z).normalized()), h)
+		c = _dati.colore_cielo(sole.y, piano.dot(sole_piano), H)
 	if buio > 0.0:
-		var luna: Vector3 = _dati.colore_cielo(LUNA_DIR.y, piano.dot(Vector2(LUNA_DIR.x, LUNA_DIR.z).normalized()), h)
+		var luna: Vector3 = _dati.colore_cielo(LUNA_DIR.y, piano.dot(Vector2(LUNA_DIR.x, LUNA_DIR.z).normalized()), H)
 		c += (luna * LUNA_TINTA + NOTTE_FONDO) * buio
 	var copertura: float = Mondo.copertura_qui()
 	var velo: float = smoothstep(0.45, 0.9, copertura)
 	if velo > 0.0:
-		var basso_h: float = pow(1.0 - h, 3.0)
+		var basso_h: float = pow(1.0 - H, 3.0)
 		var grigio: Vector3 = GRIGIO_ALTO.lerp(GRIGIO_ALTO_TEMPESTA, tempesta).lerp(GRIGIO_BASSO.lerp(GRIGIO_BASSO_TEMPESTA, tempesta), basso_h)
 		if tempesta > 0.0:
 			var x: float = (atan2(piano.y, piano.x) / TAU + 0.5) * 40.0 + Mondo.tempo * 0.004
 			var i: int = int(floor(x))
 			var n: float = lerpf(Fulmini.caso(i % 40, 31), Fulmini.caso((i + 1) % 40, 31), smoothstep(0.0, 1.0, x - i))
-			grigio *= 1.0 + (n - 0.5) * 0.95 * tempesta * (1.0 - smoothstep(0.02, 0.16, h))
+			grigio *= 1.0 + (n - 0.5) * 0.95 * tempesta
 		var giorno: float = smoothstep(-0.14, 0.35, sole.y)
 		grigio = (grigio * Vector3(0.6, 0.8, 1.4)).lerp(grigio, giorno) + c * 0.06
 		c = c.lerp(grigio, velo)
 	var f: Vector4 = Fulmini.stato(Mondo.tempo, Mondo.tempesta())
 	if f.x > 0.0:
 		var verso: float = maxf(piano.dot(Vector2(f.y, f.z)), 0.0)
-		c += Vector3(0.30, 0.37, 0.56) * f.x * (0.30 + 0.60 * pow(verso, 4.0) * (1.0 - h))
-	return c
-
-
-## Il colore (lineare) dell'aria a pochi chilometri guardando verso `piano` (x, z): il cielo sull'orizzonte più il tratto «da
-## vicino» di aria_verso()
-func colore_aria(piano: Vector2) -> Vector3:
-	const H := 0.015                       # l'altezza dello sguardo sull'orizzonte, come in aria_verso
-	const A := 0.12                        # quanto copre la foschia alla distanza tipica di una nave (3-5 km)
-	var sole: Vector3 = sole_vero()
-	var sole_piano := Vector2(sole.x, sole.z).normalized()
-	var c: Vector3 = colore_verso(piano, H, Mondo.tempesta_qui())
-	var velo: float = smoothstep(0.45, 0.9, Mondo.copertura_qui())
+		c += Vector3(0.30, 0.37, 0.56) * f.x * (0.30 + 0.60 * pow(verso, 4.0) * (1.0 - H))
 	var basso: float = (1.0 - smoothstep(0.35, 0.60, sole.y)) * smoothstep(-0.05, 0.05, sole.y) * (1.0 - velo)
 	if basso > 0.0:
 		c = c.lerp(_dati.colore_cielo(sole.y, 0.0, H).lerp(c, 0.35 * maxf(piano.dot(sole_piano), 0.0)), basso * (1.0 - A * A))
 	return c * Vector3(0.80, 0.90, 1.04).lerp(Vector3.ONE, A)
-
-
-## [zenit, orizzonte medio] come li vede la vernice nel browser (browser_zenit e browser_intorno in browser.gdshaderinc): due colori
-## uguali per tutti i vertici, calcolati qui una volta invece che decine di migliaia di volte dalla scheda grafica
-func cielo_medio() -> PackedVector3Array:
-	var sole: Vector3 = sole_vero()
-	var fianco: Vector3 = _colore_in(Vector3(-sole.z, 0.0, sole.x) + Vector3(1e-5, 0.3, 0.0))
-	var davanti: Vector3 = _colore_in(Vector3(sole.x, 0.0, sole.z) + Vector3(1e-5, 0.3, 0.0))
-	return PackedVector3Array([_colore_in(Vector3.UP), fianco.lerp(davanti, 0.33)])
-
-
-## cielo_colore() per una direzione qualunque, con la tempesta che hanno gli shader
-func _colore_in(dir: Vector3) -> Vector3:
-	var d: Vector3 = dir.normalized()
-	return colore_verso((Vector2(d.x, d.z) + Vector2(1e-5, 0.0)).normalized(), clampf(d.y, 0.0, 1.0), Mondo.tempesta())
-
-
-## si rifanno solo quando cambia qualcosa che li muove: col tempo calmo mai, coi fulmini a ogni lampo
-func _aggiorna_cielo_medio() -> void:
-	if not is_inside_tree():
-		return
-	var da: Array = [sole_vero(), Mondo.buio(), Mondo.copertura_qui(), Mondo.tempesta(), Fulmini.stato(Mondo.tempo, Mondo.tempesta())]
-	if da == _medio_di and CieloMedio.scritto():
-		return
-	_medio_di = da
-	var c: PackedVector3Array = cielo_medio()
-	CieloMedio.scrivi(c[0], c[1])
-
-
-func _exit_tree() -> void:
-	CieloMedio.togli()
 
 
 ## in un rovescio (Mondo.tempo_qui) l'aria e l'ombra cambiano a ogni fotogramma; sole, toni e radianza a gradini, perché costano
@@ -519,7 +477,6 @@ func _process(delta: float) -> void:
 	_segui_il_rovescio()
 	_avanza_toni()
 	_aggiorna_foschia()
-	_aggiorna_cielo_medio()
 	_fulmini.aggiorna(Mondo.tempo, Mondo.tempesta())
 	_ambiente.ambient_light_energy = _ambiente_base + _fulmini.luce_ora * 0.9
 	# le gocce sono disegnate sopra l'immagine finita: la tinta è già quella da schermo

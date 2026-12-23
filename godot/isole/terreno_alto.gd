@@ -19,12 +19,7 @@ const LATO_AREE := 2048.0
 ## le piastrelle di costa hanno la maglia due volte più fitta quando le celle normali sono più larghe di così (le quote
 ## sono a 32 m): senza, la riva lontana è fatta di scalini
 const CELLA_COSTA := 40.0
-## sopra questa quota minima (della piastrella e delle vicine) non serve lo scarto del mare nello shader: vedi ASCIUTTO in
-## oahu.gdshader, che ha lo stesso numero
-const ASCIUTTA := 1.0
 
-var _shader_asciutto: Shader
-var _gemelli: Dictionary[ShaderMaterial, ShaderMaterial] = {}
 var _x0: float
 var _z0: float
 var _lato: float
@@ -72,7 +67,6 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_maglia_costa = TerrenoIsole.griglia(_celle * 2)
 	for m: ShaderMaterial in [_largo] + _materiali_aree:
 		m.set_shader_parameter(&"celle", float(_celle))
-	_gemelli.clear()                          # copiano i parametri: si rifanno con quelli nuovi
 	for t: MeshInstance3D in _usate.values():
 		t.queue_free()
 	_usate.clear()
@@ -145,8 +139,6 @@ func _piastrella(chiave: Vector3i) -> MeshInstance3D:
 	for k: int in _aree.size():
 		if _aree[k].encloses(Rect2(da, Vector2(lungo, lungo))):
 			m.material_override = _materiali_aree[k]
-	if _asciutta(chiave):
-		m.material_override = _gemello(m.material_override as ShaderMaterial)
 	m.position = Vector3(da.x, 0.0, da.y)
 	m.scale = Vector3(lungo, 1.0, lungo)
 	var sotto: float = n.x - lungo / _celle * 0.5 - 4.0
@@ -156,33 +148,6 @@ func _piastrella(chiave: Vector3i) -> MeshInstance3D:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 	return m
-
-
-## tutta la piastrella e una cornice attorno (lo shader può leggere una cella più in là) stanno sopra il mare. La cornice è
-## di un quarto di piastrella: si guardano i nodi due livelli più fini (per le più piccole, le vicine intere)
-func _asciutta(chiave: Vector3i) -> bool:
-	var liv: int = mini(chiave.x + 2, _livelli - 1)
-	var parti: int = 1 << (liv - chiave.x)
-	var lati: int = 1 << liv
-	for j: int in range(maxi(chiave.z * parti - 1, 0), mini((chiave.z + 1) * parti + 1, lati)):
-		for i: int in range(maxi(chiave.y * parti - 1, 0), mini((chiave.y + 1) * parti + 1, lati)):
-			if _nodo(liv, i, j).x < ASCIUTTA:
-				return false
-	return true
-
-
-## lo stesso materiale con lo shader senza `discard` (un solo shader in più per tutta l'isola)
-func _gemello(m: ShaderMaterial) -> ShaderMaterial:
-	if not _gemelli.has(m):
-		if _shader_asciutto == null:
-			_shader_asciutto = Shader.new()
-			_shader_asciutto.code = m.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define ASCIUTTO")
-		var g := ShaderMaterial.new()
-		g.shader = _shader_asciutto
-		for u: Dictionary in m.shader.get_shader_uniform_list():
-			g.set_shader_parameter(u["name"], m.get_shader_parameter(u["name"]))
-		_gemelli[m] = g
-	return _gemelli[m]
 
 
 ## da alta quota lo shader alza la terra lontana insieme al mare: il riquadro che decide se disegnarla la segue

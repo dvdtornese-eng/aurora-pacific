@@ -18,7 +18,6 @@ const OMBRA_LATO := 256             # un periodo di 32 km: 125 m a punto
 
 var meteo := MappaNuvole.new()
 var _profilo: ProfiloGrafico
-var _sgombro: float = MappaNuvole.SGOMBRO
 var _camera: Camera3D
 var _effetto: CompositorEffect       # MARCIA
 var _componi: MeshInstance3D
@@ -147,7 +146,7 @@ func _aggiorna() -> void:
 	var chiave: String = "%d %s" % [int(Mondo.livello * 20.0), Mondo.direzione_sole().snapped(Vector3.ONE * 0.02)]
 	if _profilo.ombra_nuvole and (nuova or chiave != _ombra_chiave):
 		_ombra_chiave = chiave
-		_metti_ombra("%s %s %s %d" % [chiave, Mondo.vento, scenografia, int(MappaNuvole.sgombro())])
+		_metti_ombra("%s %s %s" % [chiave, Mondo.vento, scenografia])
 	if _sagome != null:
 		_sagome.call(&"rigenera", nuova)
 	_segui()
@@ -164,17 +163,10 @@ func spostamento() -> Vector2:
 
 
 func _segui() -> void:
-	# una missione in cui ci si nasconde (o la prima dopo) cambia il raggio sgombro: si ridisegna tutto
-	if MappaNuvole.sgombro() != _sgombro:
-		_sgombro = MappaNuvole.sgombro()
-		_ombra_chiave = ""
-		_aggiorna()
-		return
 	var s: Vector2 = spostamento()
 	var o: Vector3 = Mondo.origine
 	if _effetto != null:
 		_effetto.spostamento = s - Vector2(o.x, o.z)      # la marcia lavora con la posizione di scena
-		_effetto.sgombro = _sgombro
 	RenderingServer.global_shader_parameter_set(&"nuvole_ombra_rettangolo", rettangolo_ombra())
 
 
@@ -203,8 +195,7 @@ func _disegna_ombra() -> Image:
 	var spessore := PackedFloat32Array()
 	spessore.resize(OMBRA_LATO * OMBRA_LATO)
 	spessore.fill(meteo.strato * 2.2)
-	# senza nuvole sopra, niente chiazze d'ombra a terra: resta solo quella uniforme del cielo coperto
-	for n: Dictionary in (meteo.nuvole if MappaNuvole.sgombro() == 0.0 else []):
+	for n: Dictionary in meteo.nuvole:
 		var r: float = n["raggio"]
 		var c: Vector2 = (n["centro"] as Vector2) - verso * (MappaNuvole.BASE + float(n["alta"]) * 0.35)
 		var impronta: Array = meteo.forme[int(n["forma"])]["impronta"]
@@ -255,9 +246,6 @@ func densita(punto: Vector3) -> float:
 	var z: float = punto.z - s.y
 	var y: float = punto.y
 	var d: float = meteo.densita_meteo(x, y, z)
-	if d > 0.0 and MappaNuvole.sgombro() > 0.0 and _camera != null and _camera.is_inside_tree():
-		var occhio: Vector3 = Mondo.in_simulazione(_camera.global_position)
-		d *= smoothstep(MappaNuvole.SGOMBRO_DA, MappaNuvole.SGOMBRO_A, Vector2(punto.x - occhio.x, punto.z - occhio.z).length())
 	if meteo.strato > 0.0 and y > 850.0 and y < 1750.0:
 		var h: float = (y - 850.0) / 900.0
 		var sp: float = smoothstep(0.0, 0.2, h) * (1.0 - smoothstep(0.35, 1.0, h))

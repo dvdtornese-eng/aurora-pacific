@@ -5,7 +5,7 @@
  "versione": 1,
  "veste": "mogami",
  "misure": [
-  17.59,
+  17.6,
   33.41,
   185.2
  ],
@@ -16,7 +16,7 @@
    -92.619
   ],
   [
-   8.793,
+   8.805,
    27.511,
    92.581
   ]
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 50741,
+  "vicino": 50785,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -76,13 +76,8 @@
   "fumaiolo": [
    [
     0.0,
-    18.723,
-    9.234
-   ],
-   [
-    0.0,
-    16.048,
-    18.468
+    15.156,
+    8.31
    ]
   ],
   "albero": [
@@ -116,7 +111,7 @@
   ]
  },
  "da_rifare": [
-  "Plancia e fumaioli ricavati da quelli del Mogami. [DA VERIFICARE]"
+  "Sovrastrutture e fumaiolo sono quelli del Mogami."
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Aoba-class_cruiser [misure DA VERIFICARE]",

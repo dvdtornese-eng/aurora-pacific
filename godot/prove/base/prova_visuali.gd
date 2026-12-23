@@ -166,26 +166,6 @@ func prova_senza_strada_libera_non_si_lascia_l_aereo() -> void:
 	_chiudi_volo()
 
 
-## la vista di sempre ignorava il dito libero: trascinando non succedeva niente
-func prova_col_dito_libero_ci_si_guarda_attorno_anche_nella_vista_di_sempre() -> void:
-	_apri_volo()
-	_passi(60)
-	var camera: Camera3D = scena.regia.camera
-	var dritto: Vector3 = -camera.global_basis.z
-	var lontana: float = _dal_giocatore()
-	scena.regia.sguardo = Vector2(1.4, 0.0)
-	_passi(2)
-	var lato: Vector3 = -camera.global_basis.z
-	verifica(rad_to_deg(dritto.angle_to(lato)) > 60.0, "di lato si guarda di lato (%.0f gradi)" % rad_to_deg(dritto.angle_to(lato)))
-	verifica(lato.dot(scena.regia.soggetto.global_basis.x) > 0.6, "verso destra quando il dito dice destra")
-	vicino(_dal_giocatore(), lontana, 3.0, "l'aereo resta alla stessa distanza")
-	verifica(_aereo_in_vista(), "e resta nell'inquadratura")
-	scena.regia.sguardo = Vector2.ZERO
-	_passi(2)
-	verifica(rad_to_deg(dritto.angle_to(-camera.global_basis.z)) < 5.0, "lasciando si torna avanti")
-	_chiudi_volo()
-
-
 func prova_un_tocco_riporta_subito_all_aereo() -> void:
 	_apri_volo()
 	battaglia.carica(battaglia.giocatore, &"bombe_500_500")

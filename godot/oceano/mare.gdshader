@@ -56,8 +56,6 @@ const float VICINO_A = 0.55;
 const float LATO_MINUTE = 5.3;
 const float MINUTE_FORZA = 0.8;
 const float LATO_SCHIUMETTE = 9.0;      // m coperti dalla trama che sfrangia la schiuma vista da vicino
-// da questa impronta (in tessere della trama) il merletto è la sua media: la trama non si legge nemmeno
-const float MERLETTO_MEDIO = 0.30;
 
 // quanto l'aria deve coprire almeno il mare a questa distanza: sull'orizzonte è il cielo
 float mare_coperto(float dist) {
@@ -176,23 +174,15 @@ float schiumette(float filo, float nata) {
 
 // merletto di schiuma: `quanta` è la parte di superficie coperta; da lontano resta la media
 float merletto(vec2 uv, float quanta, float impronta_uv) {
-	float m = quanta;
-	if (impronta_uv < MERLETTO_MEDIO) {
-		float t = textureLod(dettagli, uv, log2(max(1.0, impronta_uv * 512.0))).r;
-		m = smoothstep(1.0 - quanta - 0.10, 1.0 - quanta + 0.14, t);
-		m = mix(m, quanta, smoothstep(0.06, MERLETTO_MEDIO, impronta_uv));
-	}
-	return m * smoothstep(0.0, 0.06, quanta);
+	float t = textureLod(dettagli, uv, log2(max(1.0, impronta_uv * 512.0))).r;
+	float m = smoothstep(1.0 - quanta - 0.10, 1.0 - quanta + 0.14, t);
+	return mix(m, quanta, smoothstep(0.06, 0.30, impronta_uv)) * smoothstep(0.0, 0.06, quanta);
 }
 
 // schiuma marmorizzata dalla trama cotta: filamenti dove è poca, piena dove è tanta; da lontano resta la media. `m` sono metri.
 // La trama si allarga con il pixel (due misure vicine sfumate fra loro): a misura fissa da 150 m di quota i filamenti
 // sparivano nella media e restavano macchie dal bordo netto, come carta ritagliata
 float velo_schiuma(vec2 m, vec2 dx, vec2 dy, float lato, float q, float pixel, float lontano) {
-	float media = q * (0.20 + 0.55 * q);
-	if (lontano >= 1.0) {
-		return media;      // la trama non pesa più niente: le sue due letture si saltano
-	}
 	float misura = clamp(log2(pixel * 230.0 / lato), 0.0, 2.0);
 	float a = lato * exp2(floor(misura));
 	vec4 t = mix(textureGrad(schiuma_trama, m / a, dx / a, dy / a),
@@ -203,7 +193,7 @@ float velo_schiuma(vec2 m, vec2 dx, vec2 dy, float lato, float q, float pixel, f
 	float piena = smoothstep(0.70, 1.05, q) * (0.30 + 0.70 * filo);
 	// al quadrato: la schiuma al sole è molto più chiara dell'acqua, e anche mezza trasparente uscirebbe bianca piatta
 	float copre = max(velata, piena) * smoothstep(0.0, 0.2, q);
-	return mix(copre * copre, media, lontano);
+	return mix(copre * copre, q * (0.20 + 0.55 * q), lontano);
 }
 
 void fragment() {
@@ -464,9 +454,7 @@ void fragment() {
 		float stria = texture(dettagli, vec2(nel_vento.x / 620.0 - tempo_mondo * 0.02, nel_vento.y / 88.0)).a;
 		float stria2 = texture(dettagli, vec2(nel_vento.x / 290.0 - tempo_mondo * 0.035, nel_vento.y / 34.0) + 0.5).a;
 		float s = smoothstep(0.55, 0.78, stria * 0.55 + stria2 * 0.45) * smoothstep(0.3, 0.9, tempesta) * riparo;
-		if (s > 0.0) {      // fuori dalle strie il merletto non si legge
-			bianca = max(bianca, s * (0.20 + 0.45 * merletto(uv_sch * 1.7 + 0.3, 0.55, impronta_20 * 1.7)) * (0.6 + 0.4 * medio.b));
-		}
+		bianca = max(bianca, s * (0.20 + 0.45 * merletto(uv_sch * 1.7 + 0.3, 0.55, impronta_20 * 1.7)) * (0.6 + 0.4 * medio.b));
 		// dall'alto una cresta rotta non è una lastra bianca, che sembra ghiaccio: è un ciuffo di filamenti tirati nel vento, coi
 		// buchi fra l'uno e l'altro, e fra le creste corrono righe lunghe e sottili (a pelo d'acqua bastano le onde e la trama vicina)
 		if (camera.y > 90.0) {

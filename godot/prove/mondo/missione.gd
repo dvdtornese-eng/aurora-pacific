@@ -8,7 +8,6 @@ var _secondi: PackedStringArray = ["1", "6"]
 var _cartella: String = ""
 var _nudo: bool = false
 var _nome: String = "missione"
-var _cabina: bool = false      ## la foto si fa dal posto di guida
 
 
 func _ready() -> void:
@@ -19,7 +18,6 @@ func _ready() -> void:
 			"--secondi": _secondi = valore.split(",")
 			"--foto": _cartella = valore
 			"--nudo": _nudo = true
-			"--cabina": _cabina = true
 			"--profilo": profilo = valore
 			"--missione": _nome = valore
 	_nome += "-" + profilo
@@ -38,10 +36,6 @@ func _ready() -> void:
 		while float(Engine.get_physics_frames() - inizio) / fps < s.to_float():
 			await get_tree().process_frame
 		_spoglia(gioco)
-		if _cabina and gioco.attuale is ScenaVolo:
-			(gioco.attuale as ScenaVolo).regia.metti_vista(Regia.Vista.CABINA)
-			for i: int in 3:
-				await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		_scatta(s)
 	get_tree().quit()

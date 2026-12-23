@@ -54,19 +54,3 @@ func prova_chi_e_all_ancora_non_si_muove() -> void:
 			Navigazione.passo(b, x, Partita.DT)
 		b.passo_n += 1
 	verifica(Compiti.piano(n.pos, prima) < 1.0, "la nave ferma resta dov'è")
-
-
-## se accostare non basta resta la rete: a tutta forza contro il fianco di una ferma, le si scorre accanto senza entrarci
-func prova_la_rete_non_si_buca() -> void:
-	var b: Battaglia = _due(0)
-	var ferma: Nave = b.navi[0]
-	var n: Nave = b.navi[1]
-	ferma.rotta = 0.0
-	n.rotta = 80.0 * Numeri.GRADI
-	n.pos = ferma.pos - Navigazione._prua(n.rotta) * 300.0
-	var meno: float = INF
-	for i: int in 60 * 60:
-		n.pos += Navigazione._prua(n.rotta) * 16.0 * Partita.DT
-		Navigazione._stacca(b, n, Partita.DT)
-		meno = minf(meno, Navigazione.distacco(ferma.pos, Navigazione._prua(ferma.rotta), ferma.lunga(), ferma.larga(), n.pos, Navigazione._prua(n.rotta), n.lunga(), n.larga()))
-	verifica(meno > 0.0, "fra i due scafi resta acqua (%.1f m)" % meno)

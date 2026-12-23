@@ -557,66 +557,6 @@ func prova_le_onde_si_leggono_senza_gradienti_a_mano() -> void:
 	verifica(testo.contains("mix(texture(t, vec3(uv, f.x + base)), texture(t, vec3(uv, f.y + base)), f.z)"), "due fotogrammi delle onde sfumati fra loro")
 
 
-## sul telefono il mare si paga a pixel: le trame che da lì non cambiano il colore non si leggono
-func prova_il_mare_non_legge_trame_che_non_pesano() -> void:
-	var testo: String = FileAccess.get_file_as_string("res://oceano/mare.gdshader")
-	var trovato: RegExMatch = RegEx.create_from_string("const float MERLETTO_MEDIO = ([0-9.]+);").search(testo)
-	verifica(trovato != null, "c'è la soglia del merletto")
-	if trovato == null:
-		return
-	var soglia: float = trovato.get_string(1).to_float()
-	# il merletto: la lettura sta dietro la stessa soglia a cui la sfumatura vale 1 (quindi la trama non conta più)
-	var corpo: String = testo.get_slice("float merletto(", 1).get_slice("\n}\n", 0)
-	var guardia: int = corpo.find("if (impronta_uv < MERLETTO_MEDIO) {")
-	verifica(guardia >= 0 and guardia < corpo.find("textureLod(dettagli") and corpo.count("texture") == 1,
-			"il merletto legge la trama solo sotto la soglia")
-	verifica(corpo.contains("float m = quanta;") and corpo.contains("smoothstep(0.06, MERLETTO_MEDIO, impronta_uv)"),
-			"e sopra vale ciò che la sfumatura dava: la parte coperta")
-	var diversi: float = 0.0
-	for t: float in [0.0, 0.5, 0.87, 1.0]:
-		for quanta: float in [0.002, 0.3, 1.0]:
-			for uv: float in [soglia, soglia * 1.5, 40.0]:
-				var intero: float = lerpf(smoothstep(1.0 - quanta - 0.10, 1.0 - quanta + 0.14, t), quanta, smoothstep(0.06, soglia, uv))
-				diversi = maxf(diversi, absf(intero - quanta))
-	verifica(diversi < 1.0 / 1024.0, "oltre la soglia il colore è lo stesso (%.6f)" % diversi)
-	# la schiuma di riva molto lontana è la media: le sue due letture si saltano
-	var velo: String = testo.get_slice("float velo_schiuma(", 1).get_slice("\n}\n", 0)
-	var presto: int = velo.find("if (lontano >= 1.0) {\n\t\treturn media;")
-	verifica(presto >= 0 and presto < velo.find("textureGrad(") and velo.ends_with("return mix(copre * copre, media, lontano);"),
-			"velo_schiuma: la media lontana esce prima di leggere")
-	verifica(testo.contains("if (s > 0.0) {      // fuori dalle strie il merletto non si legge\n\t\t\tbianca = max(bianca, s *"),
-			"col temporale il merletto delle strie si legge solo sulle strie")
-	# quanto si salta: la parte dei pixel di mare di una foto oltre la soglia (il merletto delle creste è largo 23 m)
-	var foto: Array = JSON.parse_string(FileAccess.get_file_as_string("res://prove/mondo/inquadrature.json"))
-	for voce: Array in [["missione-atollo", 0.8], ["midway-alto", 0.45], ["mare-900", 0.25]]:
-		for q: Dictionary in foto:
-			if q["nome"] == voce[0]:
-				var parte: float = _oltre_impronta(q, soglia * 23.0)
-				verifica(parte > float(voce[1]), "%s: il merletto non si legge sul %d%% del mare" % [voce[0], int(parte * 100.0)])
-				nota("%s: %d%% dei pixel di mare senza la lettura del merletto" % [voce[0], int(parte * 100.0)])
-
-
-## la parte dei pixel di mare (piatto) di un'inquadratura che coprono almeno `metri`, a 1900 × 878 punti (iPhone, scala 0,75)
-func _oltre_impronta(q: Dictionary, metri: float) -> float:
-	var occhio := Vector3(q["da"][0], q["da"][1], q["da"][2])
-	var vista := Basis.looking_at(Vector3(q["guarda"][0], q["guarda"][1], q["guarda"][2]) - occhio)
-	var t: float = tan(deg_to_rad(float(q["fov"])) * 0.5)
-	var punto := func(x: int, y: int) -> Variant:
-		var d: Vector3 = vista * Vector3(((x + 0.5) / 950.0 - 1.0) * t * 1900.0 / 878.0, (1.0 - (y + 0.5) / 439.0) * t, -1.0)
-		return null if d.y >= -1e-6 else occhio + d * (occhio.y / -d.y)
-	var mare: int = 0
-	var oltre: int = 0
-	for y: int in range(0, 878, 16):
-		for x: int in range(0, 1900, 32):
-			var p: Variant = punto.call(x, y)
-			var a: Variant = punto.call(x + 1, y)
-			var b: Variant = punto.call(x, y + 1)
-			if p != null and a != null and b != null and occhio.distance_to(p) < MagliaMare.MARE_FINE:
-				mare += 1
-				oltre += int(sqrt((a as Vector3).distance_to(p) * (b as Vector3).distance_to(p)) >= metri)
-	return float(oltre) / maxi(mare, 1)
-
-
 ## il difetto: con l'iPhone in piedi, guardando giù da 400 m, le creste piccole che si rompono erano tondi bianchi pieni (puntini
 ## duri). Dentro un ciuffo la trama deve lasciare buchi: pochi punti bianchi, il resto trasparente. Qui si rifà `schiumette` dello shader
 func prova_le_creste_piccole_sono_ciuffi_e_non_puntini() -> void:

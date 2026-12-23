@@ -34,10 +34,7 @@ var _pallottole: Array = []                       ## le condizioni «evento» ch
 func prepara(d: Dictionary, mondo: MondoSim) -> void:
 	dati = d
 	_raccogli(dati)
-	var si_nasconde: bool = _misurate.any(func(c: Dictionary) -> bool: return c["tipo"] == "nascosto")
-	# altrove le nuvole stanno solo al largo; dove servono per nascondersi restano dov'erano
-	(load("res://nuvole/meteo.gd") as GDScript).set(&"nascondiglio", si_nasconde)
-	if si_nasconde:
+	if _misurate.any(func(c: Dictionary) -> bool: return c["tipo"] == "nascosto"):
 		mondo.nuvola(Vector3.ZERO, 0.0)
 
 

@@ -10,7 +10,6 @@ signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (
 
 const PALCO: String = "res://personaggi/palco/palco.tscn"
 const MENTO: float = 0.59    ## in piedi: da questa altezza in giù si può scrivere senza coprire il volto né toccare il mento
-const SCORRE: float = 520.0  ## punti al secondo: frecce, croce e levette sul cartoncino più lungo dello schermo
 
 
 ## i trattini che dicono a che frase si è
@@ -45,7 +44,6 @@ var _tacche: Tacche = Tacche.new()
 var _scorri: ScrollContainer = null
 var _sfumo: TextureRect = TextureRect.new()   # sotto c'è dell'altro: la riga in fondo sfuma invece di finire tagliata
 var _p: float = 1.0
-var _levetta: float = 0.0             ## la levetta destra, in verticale
 
 
 func _ready() -> void:
@@ -172,39 +170,9 @@ func indietro() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	var pad: InputEventJoypadButton = e as InputEventJoypadButton
 	if e.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		indietro()
-	elif pad != null and pad.pressed and pad.button_index == JOY_BUTTON_START:
-		var b: Button = _tasto_di_start()
-		if b != null and b.is_visible_in_tree():
-			get_viewport().set_input_as_handled()
-			b.pressed.emit()               # come nel menu: Options parte, dovunque sia il fuoco
-
-
-func _input(e: InputEvent) -> void:
-	var m: InputEventJoypadMotion = e as InputEventJoypadMotion
-	if m != null and m.axis == JOY_AXIS_RIGHT_Y:
-		_levetta = m.axis_value if absf(m.axis_value) > 0.2 else 0.0
-
-
-func _tasto_di_start() -> Button:
-	return _principale()
-
-
-## chi non ha un dito né una rotella scorre il testo lungo con le frecce, la croce o le levette
-func _process(delta: float) -> void:
-	var s: ScrollContainer = _da_scorrere()
-	if s == null or not s.is_visible_in_tree():
-		return
-	var verso: float = clampf(Input.get_axis(&"ui_up", &"ui_down") + _levetta, -1.0, 1.0)
-	if verso != 0.0:
-		s.scroll_vertical += roundi(verso * SCORRE * _p * delta)
-
-
-func _da_scorrere() -> ScrollContainer:
-	return _scorri
 
 
 # ---------------------------------------------------------------- pezzi

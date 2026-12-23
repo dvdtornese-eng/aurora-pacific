@@ -121,7 +121,6 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	seme = seme_partita
 	caso = Caso.new(seme_partita)
 	mischia = Mischia.new(seme_partita)
-	strada.spenta = not bool(_dati.get("strada", true))
 	armi = Armi.new()
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)

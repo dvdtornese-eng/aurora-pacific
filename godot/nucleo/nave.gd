@@ -24,16 +24,6 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
 	&"pbm": 24.4, &"lvt": 7.95,                      # sull'acqua: le misure vere, uguali a quelle dei loro modelli
 }
-## quanto è lungo il modello che si vede (quello suo, o quello della gemella che lo fa: «ripiego_modelli»): il minimo di ogni classe, e chi
-## passa il suo. Lo legge solo la rete che tiene staccati gli scafi (Navigazione): colpi e ponti restano quelli di `lunga()`. La prova confronta con le schede
-const SAGOME_CLASSE: Dictionary[StringName, float] = {&"portaerei": 247.0, &"corazzata": 225.0, &"incrociatore": 186.0, &"cacciatorpediniere": 119.0,
-	&"trasporto": 146.0, &"petroliera": 169.0}
-const SAGOME: Dictionary[StringName, float] = {
-	&"yamato": 263.0, &"musashi": 263.0, &"shokaku": 258.0, &"zuikaku": 258.0,
-	&"takao": 204.0, &"atago": 204.0, &"maya": 204.0, &"chokai": 204.0, &"tone": 202.0, &"chikuma": 202.0,
-	&"mogami": 201.0, &"mikuma": 201.0, &"suzuya": 201.0, &"haguro": 201.0, &"oyodo": 193.0,
-	&"akizuki": 135.0, &"fuyuzuki": 135.0, &"hatsuzuki": 135.0, &"suzutsuki": 135.0, &"petroliera": 169.0,
-}
 ## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
 ## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella
 const PONTI: Dictionary[StringName, float] = {&"akagi": 19.943, &"kaga": 21.616, &"hiryu": 12.758, &"soryu": 12.758, &"yorktown": 17.18,
@@ -91,17 +81,6 @@ func lunga() -> float:
 
 func larga() -> float:
 	return MISURE[classe][1]
-
-
-## quanto è lungo e largo ciò che si vede (il ponte di volo passa lo scafo): per non compenetrarsi
-func sagoma() -> float:
-	return maxf(SAGOME.get(tipo, SAGOME_CLASSE.get(classe, 0.0)), lunga())
-
-
-func baglio() -> float:
-	if tipo == &"yamato" or tipo == &"musashi":
-		return 39.0
-	return 33.0 if classe == &"portaerei" else larga()
 
 
 ## quanto sta sopra il mare il ponte di coperta (di volo, sulle portaerei)

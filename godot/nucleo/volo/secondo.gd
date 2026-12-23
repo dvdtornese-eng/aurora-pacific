@@ -24,7 +24,6 @@ const ALLA_DISCESA: float = 900.0      ## m: più vicino di così è tardi per m
 const QUOTA_GIRO: float = 110.0
 const PASSO: float = 75.0              ## m/s nel giro e all'inizio della discesa: più piano non si arriva mai
 const FRENA_DA: float = 700.0          ## m dal bordo: di qui in giù tutto il freno
-const RIATTACCA_DA: float = 160.0      ## m dal bordo: da qui a 110 chi è fuori posto riattacca (e più vicino non si riprende la discesa)
 const PUNTA_CASA: float = 0.85          ## coseno: in riserva, quanto basta puntare verso casa perché ce lo porti
 const VEDE_A: float = 2200.0           ## m: chi arriva già in fila verso una pista amica
 const DRITTO: float = 0.86             ## coseno fra la rotta e l'asse
@@ -48,19 +47,12 @@ const CARRELLO_LATO: float = 120.0     ## m di lato
 const ALLINEA_CARRELLO: float = 0.8    ## coseno fra la rotta e l'asse
 const SCENDE: float = -1.0             ## m/s: scendendo almeno così si sta venendo giù
 const PASSO_TOCCA: float = 45.0        ## m/s: a dito non c'è la manetta, per posarsi rallenta da sé
-const IN_CACCIA_A: float = 900.0       ## m: con un nemico così vicino davanti al muso si sta combattendo, non atterrando
-
-## le piste fra le colline
-const SOPRA_LE_COLLINE: float = 3.0    ## m: il sentiero di discesa passa almeno tanto sopra il terreno
-const COLLINE_FINO: float = 2100.0     ## m dal bordo: fin dove si guarda
 
 ## sulle ruote
 const PRIMA_DI_PARTIRE: float = 13.0   ## s, chi comincia sul ponte: il tempo di sentire la radio e la bandierina (op2-m1); tirando la barra parte prima
 const SOSTA: float = 5.0               ## s dopo un atterraggio, se la missione non chiede di restare
 const CORSA_MIN: float = 520.0         ## m di pista davanti: con meno si torna indietro
-const CORSA_IN_PIU: float = 50.0       ## m oltre quelli che servono a staccarsi (i pesanti ne vogliono più di mille)
 const PASSO_D_UOMO: float = 7.0        ## m/s, per girarsi
-const ALLINEATO: float = 0.3           ## rad: su una pista si dà motore anche mentre si torna in mezzeria (la correzione arriva a 0,25)
 
 const RUOTE_SU: float = 9.0            ## m dal suolo
 const SALITA_FINO: float = 70.0        ## m
@@ -83,9 +75,6 @@ var _niente_fino: float = 0.0
 var _aspetta: Dictionary = {}          ## ciò che la missione aspetta adesso (MotoreMissione.aspetta)
 var _amiche: Dictionary[StringName, bool] = {}
 var _intorno: Dictionary[StringName, Vector2i] = {}
-var _libere: Dictionary[StringName, int] = {}   ## per pista, da quali capi non ci sono colline: 1 = da poppa, 2 = da prua
-var _decolla: float = -1.0             ## il senso in cui ha scelto di decollare da una pista (0 prua, PIG poppa), -1 = da scegliere
-var _indietro: bool = false            ## sta tornando in cima alla pista per avere la corsa
 
 
 ## riscrive i comandi del giocatore `m`, già copiati da ciò che ha fatto la mano `c`
@@ -134,8 +123,6 @@ func _passa(f: Fase, t: float) -> void:
 	fase = f
 	_da = t
 	_forte = 0.0
-	_decolla = -1.0
-	_indietro = false
 
 
 ## una spinta decisa, o il TURBO: si riprende l'aereo e per un po' nessuno ci riprova. Non se è la missione a volerlo giù lì: la
@@ -176,24 +163,16 @@ func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> 
 		var verso_casa: bool = p == assetata and _ferma(c) and piano.dot(Vector3(p.punto(0.0, 0.0).x - io.pos.x, 0.0, p.punto(0.0, 0.0).z - io.pos.z).normalized()) > PUNTA_CASA
 		if (lontano > GIRO_DA and not verso_casa) or (p.nome != vuole and not verso_casa and lontano > VEDE_A + p.poppa) or _nemici_vicini(b, io):
 			continue
-		# di sua iniziativa non ci porta chi poi non avrebbe la pista per ripartire
-		var a_terra: bool = arcade and p.nave == null
-		if a_terra and p.nome != vuole and Rullaggio.corsa_di_stacco(io.tipo) > p.poppa - p.prua - 40.0:
-			continue
 		for v: float in [1.0, -1.0]:
-			if v < 0.0 and p.nave != null or a_terra and not _da_qui(b, p, v):
+			if v < 0.0 and p.nave != null:
 				continue
 			var s: Vector3 = _sentiero(p, v, io.pos)
-			if piano.dot(_asse(p, v)) > DRITTO and s.z > RIATTACCA_DA and s.z < VEDE_A and absf(s.x) < 60.0 + s.z * 0.3 and s.y > -60.0 and s.y < 80.0 + s.z * 0.15:
+			if piano.dot(_asse(p, v)) > DRITTO and s.z > 150.0 and s.z < VEDE_A and absf(s.x) < 60.0 + s.z * 0.3 and s.y > -60.0 and s.y < 80.0 + s.z * 0.15:
 				_prende(p, v, Fase.FINALE if s.z > 350.0 or absf(s.x) < 15.0 else Fase.GIRO, t, arcade)
 				return
 		if p.nome == vuole or verso_casa:
-			var v: float = 1.0 if p.nave != null else _capo(p, io)
-			if a_terra and not _da_qui(b, p, v):
-				v = -v if _da_qui(b, p, -v) else 0.0       # fra le colline da tutte e due le parti: l'aereo resta a chi gioca
-			if v != 0.0:
-				_prende(p, v, Fase.GIRO, t, arcade)
-				return
+			_prende(p, 1.0 if p.nave != null else _capo(p, io), Fase.GIRO, t, arcade)
+			return
 
 
 func _prende(p: Ponte, v: float, f: Fase, t: float, arcade: bool) -> void:
@@ -208,48 +187,10 @@ static func _capo(p: Ponte, io: Aereo) -> float:
 	return 1.0 if p.dentro(io.pos).z >= 0.0 else -1.0
 
 
-## una pista si può prendere da quel capo: in pendenza solo salendo, e senza colline sul sentiero
-func _da_qui(b: Battaglia, p: Ponte, v: float) -> bool:
-	return (p.pendenza == 0.0 or p.pendenza * v > 0.0) and libera(b, p, v)
-
-
-## da quel capo ci si arriva, e verso quel capo si risale, senza colline di mezzo (v = 1 il capo di poppa, -1 quello di prua)
-func libera(b: Battaglia, p: Ponte, v: float) -> bool:
-	if p.nave != null:
-		return true
-	if not _libere.has(p.nome):
-		_libere[p.nome] = int(_sgombro(b, p, 1.0)) + 2 * int(_sgombro(b, p, -1.0))
-	return _libere[p.nome] & (1 if v > 0.0 else 2) != 0
-
-
-static func _sgombro(b: Battaglia, p: Ponte, v: float) -> bool:
-	var asse: Vector3 = _asse(p, v)
-	var tocco: float = p.punto(0.0, p.contatto * v).y
-	var z: float = 40.0
-	while z <= COLLINE_FINO:
-		var qui: Vector3 = p.punto(0.0, 0.0) - asse * (z + p.poppa)
-		if tocco + Ponte.PENDENZA * (z + p.poppa - p.contatto) - b.mondo.quota_suolo(qui.x, qui.z) < SOPRA_LE_COLLINE:
-			return false
-		z += 40.0
-	return true
-
-
-## un nemico poco più avanti: lo sta inseguendo, anche se è basso e in fila con la sua nave
-static func _in_caccia(b: Battaglia, io: Aereo) -> bool:
-	var muso: Vector3 = io.avanti()
-	for a: Aereo in b.aerei:
-		if a.vivo and not a.a_terra and a.squadra != io.squadra:
-			var d: Vector3 = a.pos - io.pos
-			var lungo: float = d.length()
-			if lungo < IN_CACCIA_A and d.dot(muso) > 0.8 * lungo:
-				return true
-	return false
-
-
 ## basso, in fila e in discesa davanti a un ponte o a una pista dove si può scendere: quanti metri mancano al bordo (negativo sopra),
 ## INF se non sta atterrando. Allora le ruote escono e l'aereo rallenta, così ci si posa anche a mano (a dito non c'è il carrello)
 func _a_mano(b: Battaglia, io: Aereo, c: ComandiVolo) -> float:
-	if c.fuoco or c.emergenza or io.vel.y > (2.0 if _posando else SCENDE) or (not _posando and _in_caccia(b, io)):
+	if c.fuoco or c.emergenza or io.vel.y > (2.0 if _posando else SCENDE):
 		return INF
 	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
 	for p: Ponte in b.ponti:
@@ -316,8 +257,7 @@ static func _sentiero(p: Ponte, v: float, dove: Vector3) -> Vector3:
 	var f: Vector3 = _asse(p, v)
 	var d: Vector3 = dove - p.punto(0.0, 0.0)
 	var dietro: float = -d.dot(f)
-	var tocco: float = p.punto(0.0, -p.contatto).y - p.punto(0.0, 0.0).y    # in pendenza il punto di contatto non è alto come il centro
-	return Vector3(d.dot(Vector3(-f.z, 0.0, f.x)), d.y - tocco - Ponte.PENDENZA * (dietro - p.contatto), dietro - p.poppa)
+	return Vector3(d.dot(Vector3(-f.z, 0.0, f.x)), d.y - Ponte.PENDENZA * (dietro - p.contatto), dietro - p.poppa)
 
 
 ## il giro: dietro la pista, poi in fila. Finché chi gioca muove la barra comanda lui
@@ -366,7 +306,7 @@ func _scende(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo, t: float) 
 	if not _vale(b, io, t):
 		return
 	var s: Vector3 = _sentiero(pista, verso, io.pos - Vector3(0.0, Rullaggio.ruote(io.tipo), 0.0))
-	if s.z < RIATTACCA_DA and s.z > 110.0 and (absf(s.x) > FUORI_POSTO.x or s.y < FUORI_POSTO.y or s.y > FUORI_POSTO.z) or s.z < -pista.poppa * 1.2:
+	if s.z < 160.0 and s.z > 110.0 and (absf(s.x) > FUORI_POSTO.x or s.y < FUORI_POSTO.y or s.y > FUORI_POSTO.z) or s.z < -pista.poppa * 1.2:
 		_passa(Fase.SALITA, t)                             # non è venuta: motore, e si rifà il giro
 		return
 	m.freno = s.z < FRENA_DA
@@ -448,7 +388,7 @@ func _a_terra(b: Battaglia, io: Aereo, r: Rullaggio, c: ComandiVolo, m: ComandiV
 		m.freno = not r.in_aria
 		m.beccheggio = 0.0
 		_corsia = r.ponte.corsia
-		m.rollio = _in_corsia(r, _capo_di(r))
+		m.rollio = _in_corsia(r, 0.0 if absf(r.muso) < Numeri.PIG * 0.5 else Numeri.PIG)
 		var vuole: bool = c.emergenza or c.beccheggio > 0.5
 		if _aspetta["resta"] or b.storia.esito != &"" or not Portaerei._davanti_libero(b, r):
 			vuole = false
@@ -463,65 +403,23 @@ func _a_terra(b: Battaglia, io: Aereo, r: Rullaggio, c: ComandiVolo, m: ComandiV
 		m.freno = false
 		m.beccheggio = maxf(c.beccheggio, 0.5)
 		return
-	# la corsa: verso il capo con la pista che serve e senza colline
+	# la corsa: verso il capo con più pista davanti
 	m.freno = false
-	var capo: float = 0.0 if r.ponte.nave != null else _capo_di(r)
-	if r.ponte.nave == null and r.v < PASSO_D_UOMO * 1.5:
-		var senso: float = _senso(b, io, r, capo)
-		if senso != capo or _indietro:                     # ci si gira, o si rulla piano fino in cima
-			m.emergenza = r.v < PASSO_D_UOMO
-			m.beccheggio = 0.0
-			m.rollio = _in_corsia(r, capo) if senso == capo else _gira(r, capo)
-			return
+	var capo: float = 0.0 if absf(r.muso) < Numeri.PIG * 0.5 or r.ponte.nave != null else Numeri.PIG
+	var davanti: float = r.z - r.ponte.prua if capo == 0.0 else r.ponte.poppa - r.z
+	if r.ponte.nave == null and r.v < PASSO_D_UOMO * 1.5 and davanti < minf(CORSA_MIN, r.ponte.poppa * 0.9):
+		m.emergenza = r.v < PASSO_D_UOMO
+		m.beccheggio = 0.0
+		m.rollio = 1.0 if r.x * (1.0 if capo == 0.0 else -1.0) <= 0.0 else -1.0
+		return
 	var fuori: float = absf(Navigazione._giro(capo - r.muso))
-	var dritto: bool = fuori < (0.12 if r.ponte.nave != null else ALLINEATO)    # aspettando il muso dritto si strisciava 150 m al passo
-	m.emergenza = r.v < PASSO_D_UOMO or dritto
+	m.emergenza = r.v < PASSO_D_UOMO or fuori < 0.12
 	m.rollio = _in_corsia(r, capo)
-	m.beccheggio = 0.5 if dritto else 0.0
-
-
-## in che senso rullare adesso su una pista a terra (0 = verso prua, PIG = verso poppa). Si decolla in discesa, se no dalla parte
-## senza colline, se no da quella con più pista; e se davanti non ce n'è abbastanza prima si va dall'altra parte (_indietro). Si sceglie
-## una volta sola: a ripensarci a ogni passo si girava in tondo in mezzo alla pista
-func _senso(b: Battaglia, io: Aereo, r: Rullaggio, capo: float) -> float:
-	var p: Ponte = r.ponte
-	var lunga: float = p.poppa - p.prua
-	var serve: float = minf(maxf(minf(CORSA_MIN, p.poppa * 0.9), Rullaggio.corsa_di_stacco(io.tipo, io.menomazioni.spinta) + CORSA_IN_PIU), lunga - 5.0)   # i pesanti fino in cima
-	var verso_prua: float = r.z - p.prua                   # pista davanti andando di là
-	var scelto: bool = _decolla >= 0.0
-	if not scelto:
-		var a_prua: bool = libera(b, p, -1.0)
-		if p.pendenza != 0.0:
-			_decolla = 0.0 if p.pendenza < 0.0 else Numeri.PIG
-		elif a_prua != libera(b, p, 1.0):
-			_decolla = 0.0 if a_prua else Numeri.PIG
-		else:
-			var ora: float = verso_prua if capo == 0.0 else lunga - verso_prua
-			_decolla = capo if ora >= serve or ora >= lunga - ora else Numeri.PIG - capo
-	var davanti: float = verso_prua if _decolla == 0.0 else lunga - verso_prua
-	if not scelto:
-		_indietro = davanti < serve - 30.0
-	elif davanti >= serve:
-		_indietro = false
-	return Numeri.PIG - _decolla if _indietro else _decolla
+	m.beccheggio = 0.5 if fuori < 0.12 else 0.0
 
 
 func _atterrato(b: Battaglia) -> bool:
 	return b.storia.successi.any(func(s: Dictionary) -> bool: return s["tipo"] == "TOCCO" and s["chi"] == &"giocatore")
-
-
-## verso quale capo guarda chi è a terra: 0 = prua, PIG = poppa (il muso, rullando, conta anche i giri interi)
-static func _capo_di(r: Rullaggio) -> float:
-	return 0.0 if absf(Navigazione._giro(r.muso)) < Numeri.PIG * 0.5 else Numeri.PIG
-
-
-## tutto il pedale da una parte per voltarsi. Cominciata una parte non si cambia: a cambiarla secondo il lato della mezzeria, chi stava
-## proprio in mezzo andava dritto a zig zag fino in fondo alla pista e lì restava
-static func _gira(r: Rullaggio, capo: float) -> float:
-	var storto: float = Navigazione._giro(r.muso - capo)
-	if absf(storto) > 0.05:
-		return signf(storto)
-	return 1.0 if r.x * (1.0 if capo == 0.0 else -1.0) <= 1.0 else -1.0
 
 
 func _in_corsia(r: Rullaggio, capo: float) -> float:

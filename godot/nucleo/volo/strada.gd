@@ -20,7 +20,6 @@ const PRENDE: float = 0.4              ## volte al secondo, quando comincia
 const LASCIA: float = 0.8              ## e quando finisce: 2 secondi, circa 500 m
 
 var quanto: float = 1.0                ## quante volte più svelti, adesso
-var spenta: bool = false               ## missioni che non la vogliono ("strada": false): a scuola porterebbe via chi sta imparando
 var _vuole: bool = false
 var _con_me: Array[Aereo] = []
 
@@ -41,7 +40,7 @@ func passo(b: Battaglia, io: Aereo) -> void:
 
 func _vuota(b: Battaglia, io: Aereo) -> bool:
 	_con_me.clear()
-	if spenta or not io.comandi.automatico or not io.vivo or io.a_terra or io.modello is Rullaggio or b.finita or b.secondi() < DOPO:
+	if not io.comandi.automatico or not io.vivo or io.a_terra or io.modello is Rullaggio or b.finita or b.secondi() < DOPO:
 		return false
 	if b.secondo.fase != Secondo.Fase.VOLO or b.secondo.pista != null or io.pos.y < ALTI_SUL_MARE:
 		return false

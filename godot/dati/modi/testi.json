@@ -936,22 +936,22 @@
    "pt": "Segure o gatilho direito"
   },
   "pad.schivata": {
-   "en": "Press this button",
-   "it": "Premi questo tasto",
-   "es": "Pulsa este botón",
-   "fr": "Appuie sur ce bouton",
-   "de": "Drück diese Taste",
-   "ja": "このボタンを押す",
-   "pt": "Pressione este botão"
+   "en": "Press X",
+   "it": "Premi X",
+   "es": "Pulsa X",
+   "fr": "Appuie sur X",
+   "de": "X drücken",
+   "ja": "Xを押す",
+   "pt": "Pressione X"
   },
   "pad.mira": {
-   "en": "Sight on him, then fire",
-   "it": "Mirino addosso, e spara",
-   "es": "Mira encima y dispara",
-   "fr": "Viseur dessus, puis tire",
-   "de": "Visier drauf und feuern",
-   "ja": "照準を合わせて射撃",
-   "pt": "Mira nele e atire"
+   "en": "Sight on him, A to fire",
+   "it": "Mirino addosso, A per sparare",
+   "es": "Mira encima, A para disparar",
+   "fr": "Viseur dessus, A pour tirer",
+   "de": "Visier drauf, A feuert",
+   "ja": "照準を合わせてAで射撃",
+   "pt": "Mira nele, A para atirar"
   },
   "tasti.su": {
    "en": "W or ↑",

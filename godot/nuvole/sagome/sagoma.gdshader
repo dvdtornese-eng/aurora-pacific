@@ -25,7 +25,6 @@ uniform vec3 stima_sotto;
 uniform vec3 stima_cielo;
 
 uniform float strato = 0.0;                                        // coperto basso del maltempo (il piano a 1150 m)
-uniform vec2 sgombro = vec2(0.0);                                  // da quanto a quanto compaiono: meteo.gd (0 = dappertutto)
 
 const vec2 ATLANTE = vec2(2048.0, 1024.0);
 const float QUOTA_BASE = 650.0;
@@ -98,10 +97,6 @@ void vertex() {
 	float opaco = INSTANCE_CUSTOM.z * smoothstep(raggio * 0.2, raggio * 0.65, scalata)
 			* (1.0 - smoothstep(limite * 0.84, limite, length(rel.xz)))
 			* smoothstep(PICCOLO * 0.8, PICCOLO * 1.25, alta * 0.5 * abs(PROJECTION_MATRIX[1][1]) / max(length(rel), 1.0));
-	// solo al largo: l'orlo più vicino della nuvola deve stare oltre il raggio sgombro
-	if (sgombro.y > 0.0) {
-		opaco *= smoothstep(sgombro.x, sgombro.y, length(rel.xz) - raggio);
-	}
 	// sotto il coperto il cumulonembo resta quasi tutto nascosto dietro le nuvole basse
 	if (torre > 0.5 && CAMERA_POSITION_WORLD.y < 1200.0) {
 		opaco *= 1.0 - 0.9 * strato;

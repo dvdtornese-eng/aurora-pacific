@@ -113,8 +113,7 @@ func tempesta() -> float:
 
 ## quanta parte del cielo è coperta dalle nuvole (0..1)
 func copertura() -> float:
-	# quando piove il cielo si chiude del tutto: senza le nuvole vicine è lui a dire che il tempo è brutto
-	return clampf(0.30 + 0.25 * minf(livello, 1.0) + 0.20 * maxf(livello - 1.0, 0.0) + 0.20 * smoothstep(1.35, 2.0, livello), 0.0, 1.0)
+	return clampf(0.30 + 0.25 * minf(livello, 1.0) + 0.20 * maxf(livello - 1.0, 0.0), 0.0, 1.0)
 
 
 ## Qui, attorno a chi guarda, il tempo è un altro: `quanto` 0 fuori e 1 nel cuore del rovescio, con che livello e quanta foschia

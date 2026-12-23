@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
-  "vicino": 51083,
+  "vicino": 51136,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -102,7 +102,7 @@
   ]
  },
  "da_rifare": [
-  "Forma di hangar e catapulta [DA VERIFICARE]"
+  "Le torri sono binate, sulla nave vera erano trinate."
  ],
  "fonti": {
   "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",

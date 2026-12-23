@@ -181,8 +181,6 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 	var piste := PackedVector4Array()
 	var misure := PackedVector3Array()
 	var attorno := Rect2()
-	var da: int = PISTE_ALTE
-	var fino: int = 0
 	for p: Dictionary in mappa["piste"]:
 		var c := Vector2(p["centro"][0], p["centro"][1])
 		piste.append(Vector4(c.x, c.y, p["direzione"][0], p["direzione"][1]))
@@ -192,11 +190,6 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 		# solo le piste che cadono in quest'area: nelle altre piastrelle il conto si salta
 		if Rect2(area.x, area.y, area.z, area.w).intersects(giro):
 			attorno = giro if attorno.size == Vector2.ZERO else attorno.merge(giro)
-			da = mini(da, piste.size() - 1)
-			fino = piste.size()
-	# e il giro sulle piste si ferma a quelle: nell'elenco le piste di un campo stanno vicine
-	m.set_shader_parameter(&"piste_da", mini(da, fino))
-	m.set_shader_parameter(&"piste_a", fino)
 	# i posti vuoti vanno lontano: con direzione e misure a zero lo shader vedrebbe una pista dappertutto
 	while piste.size() < PISTE_ALTE:
 		piste.append(Vector4(1e7, 1e7, 1.0, 0.0))

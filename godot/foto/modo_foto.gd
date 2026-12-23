@@ -187,12 +187,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			gira(_da_punti((e as InputEventMouseMotion).relative))
 	elif e is InputEventMagnifyGesture:
 		avvicina(1.0 / maxf(0.1, (e as InputEventMagnifyGesture).factor))
-	elif e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
-		avvicina(ROTELLA if (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_SHOULDER else 1.0 / ROTELLA)     # L1 lontano, R1 vicino
-	elif e.is_action_pressed(&"vola_manetta_su", true):
-		avvicina(ROTELLA)                                # + e - della tastiera
-	elif e.is_action_pressed(&"vola_manetta_giu", true):
-		avvicina(1.0 / ROTELLA)
 	elif e.is_action_pressed(&"ui_cancel") or e.is_action_pressed(&"vola_pausa"):
 		chiudi()
 	get_viewport().set_input_as_handled()                # niente arriva alla pausa o ai comandi di volo

@@ -29,7 +29,6 @@ var punti_massimi: int = 0
 var passi: int = 64
 var passi_luce: int = 6
 var spostamento := Vector2.ZERO
-var sgombro: float = 0.0               # nessuna nuvola entro tanti metri (meteo.gd); va in sole.w
 var strato: float = 0.0
 var sole := Vector3.UP
 var cima: float = 3000.0
@@ -244,7 +243,7 @@ func _render_callback(_tipo: int, dati: RenderData) -> void:
 	_matrice(v, inv)
 	var mondo := Projection(camera)
 	_matrice(v, mondo)
-	v.append_array([sole.x, sole.y, sole.z, sgombro, spostamento.x, spostamento.y, strato, cima,
+	v.append_array([sole.x, sole.y, sole.z, 0.0, spostamento.x, spostamento.y, strato, cima,
 		pieno.x, pieno.y, ridotto.x, ridotto.y, passi * 4.0, passi_luce, 50000.0, sqrt(56.0 / maxf(passi, 16.0)),
 		scarto.x, scarto.y, fposmod(_accumulati * 0.618034, 1.0), meta])
 	var byte: PackedByteArray = v.to_byte_array()

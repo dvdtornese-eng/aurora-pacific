@@ -79,11 +79,3 @@ func prova_solo_se_lo_abbatti_tu_prendi_il_suo_emblema_e_lo_puoi_montare() -> vo
 	uguale(RegoleOfficina.spesi(c), 0, "non costa niente")
 	r = RegoleCarriera.fine_missione(c, {"missione": "op2-m3", "finito": true, "vinta": false, "secondi": 200, "asso": "asso_kagami"})
 	uguale(r["asso"], "", "la seconda volta non è una novità")
-
-
-## la lama di KUROGANE aveva area zero: si vedevano solo punta e impugnatura
-func prova_la_lama_di_kurogane_si_vede() -> void:
-	var img: Image = Image.new()
-	uguale(img.load_svg_from_string(FileAccess.get_file_as_string("res://interfaccia/emblemi/asso_kurogane.svg")), OK, "il disegno si legge")
-	for p: Vector2i in [Vector2i(52, 72), Vector2i(72, 52), Vector2i(92, 32)]:     # a metà della lama, fra impugnatura e punta
-		verifica(img.get_pixelv(p).v > 0.6, "lama chiara in %s" % p)

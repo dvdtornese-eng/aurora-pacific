@@ -2,8 +2,7 @@ class_name Navigazione
 extends RefCounted
 ## Il compito «naviga» (FORMATO-MISSIONI.md, capitolo 7): una nave tiene rotta e nodi della missione; se un siluro o un aereo che
 ## porta siluri o bombe arriva sotto `schiva_m` vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta.
-## Due navi non si attraversano: chi ha l'altra davanti, e la vede venirgli addosso, accosta dall'altra parte e rallenta; se non basta,
-## scorre accanto all'altra senza entrarci. E non passano sopra le isole: con la terra davanti alla prua girano al largo.
+## Due navi non si attraversano: chi ha l'altra davanti, e la vede venirgli addosso, accosta dall'altra parte e rallenta.
 ## Qui sta anche la posa sull'onda lunga e come affonda.
 
 const NODO: float = 0.5144              ## m/s
@@ -15,11 +14,7 @@ const SCANSA_ENTRO: float = 1600.0      ## m: più lontano di così un'altra nav
 const PREVEDE: Array[float] = [4.0, 10.0, 18.0, 28.0, 40.0]   ## s avanti in cui si guarda dove saranno le due
 const FRANCO: float = 45.0              ## m d'acqua che si vogliono fra due scafi
 const ACCOSTA: float = 0.8              ## rad
-const SPAZIO: float = 5.0                ## m: se due scafi arrivano lo stesso più vicini di così, si allontanano di quanto manca
-const SCIVOLA: float = 40.0              ## m/s al più: più di due navi che si vengono incontro, così lo spazio non si chiude
-const LONTANE: float = 320.0             ## m fra i centri, per lato: oltre non si toccano nemmeno le più lunghe
-const SCARTI_COSTA: Array[float] = [0.0, 0.4, 0.8, 1.2, 1.6, 2.2, 2.8]   ## rad dalla prua che ha, da provare per girare al largo di un'isola
-const SONDA_COSTA: float = 40.0          ## m fra una misura e l'altra del terreno davanti
+const SI_STACCA: float = 4.0            ## m/s: se due scafi si toccano lo stesso, quanto in fretta si separano
 const DURA: Dictionary[StringName, float] = {&"di_lato": 130.0, &"di_prua": 110.0, &"esplosa": 32.0, &"sotto": 5.0}   ## s per sparire [scelta di gioco]
 
 
@@ -35,7 +30,6 @@ static func passo(b: Battaglia, n: Nave, dt: float, passi: int = 1) -> void:
 	elif posmod(b.passo_n - n.id, GUARDA) < passi:
 		n.rotta_voluta = _rotta(b, n)
 		_scansa(b, n)
-		_costa(b, n)
 	var manca: float = _giro(n.rotta_voluta - n.rotta)
 	n.timone += clampf(clampf(manca / 0.3, -1.0, 1.0) - n.timone, -dt / TIMONE_S, dt / TIMONE_S)
 	# ferita va più piano; una virata stretta toglie velocità
@@ -49,7 +43,7 @@ static func passo(b: Battaglia, n: Nave, dt: float, passi: int = 1) -> void:
 	n.vel = Vector3(Numeri.sen(n.rotta), 0.0, -Numeri.coseno(n.rotta)) * v
 	n.pos.x += n.vel.x * dt
 	n.pos.z += n.vel.z * dt
-	if n.nodi_ordinati > 0.0 or n.nodi > 0.2:          # chi è fermo all'ancora non lo sposta nessuno; chi affonda scorre ancora
+	if not n.affonda and n.nodi_ordinati > 0.0:          # chi è all'ancora non lo sposta nessuno
 		_stacca(b, n, dt)
 	n.sbanda = move_toward(n.sbanda, n.sbanda_voluta, ACQUA_CHE_ENTRA * dt)
 	n.appruata = move_toward(n.appruata, n.appruata_voluta, ACQUA_CHE_ENTRA * dt)
@@ -86,77 +80,18 @@ static func _scansa(b: Battaglia, n: Nave) -> void:
 			return
 
 
-## la terra davanti alla prua: se sulla rotta voluta, di qui a un raggio di virata, c'è un'isola, tiene la prua che ha finché è libera, e
-## quando non lo è più vira fino a trovarne una, sempre dalla parte dove già gira. Le navi della flotta lo sanno da sé (RotteMare); i piccoli
-## sulla spiaggia ci devono andare
-static func _costa(b: Battaglia, n: Nave) -> void:
-	if n.nodi_ordinati <= 0.0 or n.classe == &"idrovolante" or b.mondo.mappa.is_empty() or b.schiera.flotta.stato(n.nome) != &"" \
-			or not _terra_avanti(b, n, n.rotta_voluta):
-		return
-	var gira: float = n.timone if absf(n.timone) > 0.05 else _giro(n.rotta_voluta - n.rotta)
-	var lato: float = -1.0 if gira < 0.0 else 1.0
-	for verso: float in [lato, -lato]:
-		for scarto: float in SCARTI_COSTA:
-			var r: float = _giro(n.rotta + scarto * verso)
-			if not _terra_avanti(b, n, r):
-				n.rotta_voluta = r
-				return
-
-
-static func _terra_avanti(b: Battaglia, n: Nave, rotta: float) -> bool:
-	var prua: Vector3 = _prua(rotta)
-	var d: float = n.lunga() * 0.5
-	var fino: float = d + n.raggio_virata() + n.nodi * NODO * TIMONE_S * 0.5
-	while d <= fino:
-		if b.mondo.quota_suolo(n.pos.x + prua.x * d, n.pos.z + prua.z * d) > 0.0:
-			return true
-		d += SONDA_COSTA
-	return false
-
-
-## rete di sicurezza, che non si buca: uno scafo che arriva a SPAZIO da un altro non va oltre da quella parte, gli scorre accanto.
-## Con le misure che si vedono (Nave.sagoma e Nave.baglio)
+## rete di sicurezza: due scafi che si toccano si allontanano di lato
 static func _stacca(b: Battaglia, n: Nave, dt: float) -> void:
-	var lunga: float = n.sagoma()
 	for o: Nave in b.navi:
-		if o == n or absf(n.pos.x - o.pos.x) > LONTANE or absf(n.pos.z - o.pos.z) > LONTANE or not o.vivo or o.nome == n.urta or n.nome == o.urta:
+		if o == n or not o.vivo or o.nome == n.urta or n.nome == o.urta:
 			continue
-		var lunga_o: float = o.sagoma()
-		var larghe: float = (n.baglio() + o.baglio()) * 0.5
-		var prua: Vector3 = _prua(n.rotta)
-		var prua_o: Vector3 = _prua(o.rotta)
-		var acqua: float = distacco(n.pos, prua, lunga, n.baglio(), o.pos, prua_o, lunga_o, o.baglio())
-		if acqua >= SPAZIO:
+		var d: Vector3 = Vector3(n.pos.x - o.pos.x, 0.0, n.pos.z - o.pos.z)
+		if d.length_squared() > 0.3 * (n.lunga() + o.lunga()) * (n.lunga() + o.lunga()):
 			continue
-		var via: Vector2 = _via(n.pos, prua, lunga, o.pos, prua_o, lunga_o, acqua + larghe < 0.01)
-		var quanto: float = minf(SPAZIO - acqua, SCIVOLA * dt)
-		n.pos.x += via.x * quanto
-		n.pos.z += via.y * quanto
-
-
-## da che parte allontanarsi: dal punto più vicino dell'altro scafo verso il proprio; se le chiglie si incrociano, di fianco all'altro
-static func _via(a: Vector3, va: Vector3, lunga_a: float, c: Vector3, vc: Vector3, lunga_c: float, incrociati: bool) -> Vector2:
-	var centro_a: Vector2 = Vector2(a.x, a.z)
-	var centro_c: Vector2 = Vector2(c.x, c.z)
-	var mezzo_a: Vector2 = Vector2(va.x, va.z) * lunga_a * 0.5
-	var mezzo_c: Vector2 = Vector2(vc.x, vc.z) * lunga_c * 0.5
-	var via: Vector2 = Vector2.ZERO
-	var meglio: float = INF
-	if not incrociati:
-		for p: Vector2 in [centro_a - mezzo_a, centro_a + mezzo_a]:
-			var d: Vector2 = p - _sul_segmento(p, centro_c - mezzo_c, centro_c + mezzo_c)
-			if d.length_squared() < meglio:
-				meglio = d.length_squared()
-				via = d
-		for q: Vector2 in [centro_c - mezzo_c, centro_c + mezzo_c]:
-			var d: Vector2 = _sul_segmento(q, centro_a - mezzo_a, centro_a + mezzo_a) - q
-			if d.length_squared() < meglio:
-				meglio = d.length_squared()
-				via = d
-	if via.length_squared() < 0.01:
-		var fianco: Vector2 = Vector2(-vc.z, vc.x)
-		via = fianco if fianco.dot(centro_a - centro_c) >= 0.0 else -fianco
-	return via.normalized()
+		if distacco(n.pos, _prua(n.rotta), n.lunga(), n.larga(), o.pos, _prua(o.rotta), o.lunga(), o.larga()) < 5.0:
+			var via: Vector3 = d.normalized() * SI_STACCA * dt
+			n.pos.x += via.x
+			n.pos.z += via.z
 
 
 static func _prua(rotta: float) -> Vector3:
@@ -180,13 +115,9 @@ static func distacco(a: Vector3, va: Vector3, lunga_a: float, larga_a: float, c:
 
 
 static func _dal_segmento(p: Vector2, a: Vector2, c: Vector2) -> float:
-	return p.distance_to(_sul_segmento(p, a, c))
-
-
-static func _sul_segmento(p: Vector2, a: Vector2, c: Vector2) -> Vector2:
 	var d: Vector2 = c - a
 	var t: float = clampf((p - a).dot(d) / maxf(d.length_squared(), 0.001), 0.0, 1.0)
-	return a + d * t
+	return p.distance_to(a + d * t)
 
 
 static func _giro(a: float) -> float:

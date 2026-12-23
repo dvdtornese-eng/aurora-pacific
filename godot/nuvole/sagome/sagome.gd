@@ -101,7 +101,6 @@ var _totale: int = 0                # cartelli dell'elenco a schermo, fogli dava
 var _mostrata_ancora := Vector2.ZERO
 var _mostrato_avanti := Vector3.ZERO    # zero = non c'è ancora un elenco
 var _mostrato_tan: float = 0.0
-var _sgombro: float = 0.0               # metri: entro qui non si scrive nessun cartello (0 = dappertutto)
 var _prima_qui := Vector2.ZERO
 var _prima_quota: float = 0.0
 var _prima_avanti := Vector3.ZERO
@@ -262,12 +261,6 @@ func rigenera(nuova: bool) -> void:
 	_velo.visible = meteo.strato > 0.01
 	(_velo.material_override as ShaderMaterial).set_shader_parameter(&"strato", meteo.strato)
 	_cartelli.set_shader_parameter(&"strato", meteo.strato)
-	var fasce := Vector2(Meteo.SGOMBRO_DA, Meteo.SGOMBRO_A) if Meteo.sgombro() > 0.0 else Vector2.ZERO
-	_cartelli.set_shader_parameter(&"sgombro", fasce)
-	(_velo.material_override as ShaderMaterial).set_shader_parameter(&"sgombro", fasce)
-	if _sgombro != fasce.x:
-		_sgombro = fasce.x
-		_mostrato_avanti = Vector3.ZERO      # l'elenco a schermo va rifatto
 	_aggiorna()
 
 
@@ -348,9 +341,6 @@ func _aggiorna() -> void:
 
 ## dentro una nuvola: tutto diventa bianco, meno il proprio aereo
 func _bianco_dentro(qui: Vector2, quota: float, avanti: Vector3) -> void:
-	if _sgombro > 0.0:       # nessuna nuvola dove si gioca: non ci si entra mai
-		_dentro.visible = false
-		return
 	# anche quella subito davanti, così ci si entra per gradi
 	var fitta: float = 0.0
 	for k: int in 3:
@@ -453,9 +443,6 @@ func _guarda(quanto: int) -> void:
 			if piano > limite * limite:
 				continue
 			var raggio: float = _n[o + 2]
-			# dentro il raggio sgombro la scheda la spegnerebbe comunque: non le si fa nemmeno il cartello
-			if _sgombro > 0.0 and sqrt(piano) - raggio < _sgombro - SPOSTATA * 3.0:
-				continue
 			var alta: float = _n[o + 3]
 			var y: float = Meteo.BASE + alta * 0.5 - _quota
 			var dist: float = sqrt(piano + y * y)

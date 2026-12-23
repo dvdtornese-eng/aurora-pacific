@@ -6,7 +6,7 @@
  "veste": "minneapolis",
  "misure": [
   16.2,
-  40.58,
+  40.93,
   164.9
  ],
  "scatola": [
@@ -17,7 +17,7 @@
   ],
   [
    8.049,
-   34.744,
+   35.099,
    82.429
   ]
  ],
@@ -26,11 +26,11 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 50574,
+  "vicino": 55916,
   "lontano": 5800
  },
  "texture_px": 4096,
- "uso": "Atlanta, Juneau, San Diego, San Juan: otto torri binate. Reno e Oakland ne avevano sei [DA VERIFICARE].",
+ "uso": "Atlanta, Juneau, San Diego, Reno: tante torrette piccole una sopra l'altra.",
  "materiali": [
   "vernice"
  ],
@@ -42,7 +42,7 @@
    "centro": [
     0.0,
     7.748,
-    -58.88
+    -55.2
    ],
    "guarda": "prua"
   },
@@ -51,7 +51,7 @@
    "centro": [
     0.0,
     10.159,
-    -48.76
+    -45.172
    ],
    "guarda": "prua"
   },
@@ -59,26 +59,26 @@
    "nome": "Torre_3",
    "centro": [
     0.0,
-    12.569,
-    -38.64
+    10.331,
+    -34.408
    ],
    "guarda": "prua"
   },
   {
    "nome": "Torre_4",
    "centro": [
-    -4.811,
-    8.781,
-    19.32
+    0.0,
+    7.576,
+    50.6
    ],
    "guarda": "poppa"
   },
   {
    "nome": "Torre_5",
    "centro": [
-    4.811,
-    8.781,
-    19.32
+    0.0,
+    5.165,
+    57.96
    ],
    "guarda": "poppa"
   },
@@ -86,26 +86,8 @@
    "nome": "Torre_6",
    "centro": [
     0.0,
-    9.9,
-    44.16
-   ],
-   "guarda": "poppa"
-  },
-  {
-   "nome": "Torre_7",
-   "centro": [
-    0.0,
-    7.49,
-    54.28
-   ],
-   "guarda": "poppa"
-  },
-  {
-   "nome": "Torre_8",
-   "centro": [
-    0.0,
     5.079,
-    64.4
+    66.24
    ],
    "guarda": "poppa"
   }
@@ -161,7 +143,7 @@
   ]
  },
  "da_rifare": [
-  "Plancia e fumaioli sono quelli del New Orleans. Alberatura [DA VERIFICARE]"
+  "Sovrastrutture del New Orleans."
  ],
  "fonti": {
   "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",

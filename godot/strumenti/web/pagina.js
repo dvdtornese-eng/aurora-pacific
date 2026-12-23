@@ -128,13 +128,11 @@
 	// nomi e niente invii. La schermata la vede l'amministratore (lo dice il gioco) o chi ha aperto il gioco con ?misure=1 (?misure=0 toglie).
 	const MISURE = 'aurora-pacific-3d-misure', PERMESSE = MISURE + '-si';
 	const conto = () => ({ n: 0, ms: 0, peggio: 0, blocchi: 0, isto: {} });
-	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0, scala: 0, scalaMin: 0 });
+	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0 });
 	let misure = leggi(MISURE), alMenu = false, prima = 0, foglioMisure = null;
 	if (misure && misure.versione === config.versione) misure.volte++; else misure = vuote();
 	const permetti = (si) => { try { if (si) localStorage.setItem(PERMESSE, '1'); else localStorage.removeItem(PERMESSE); } catch (e) { /* senza memoria non si ricorda */ } };
 	if (domanda.has('misure')) permetti(domanda.get('misure') !== '0');
-	// quanta risoluzione sta usando il disegno 3D (lo dice il gioco: scende da sola se i fotogrammi non arrivano)
-	const scalaDisegno = (s) => { misure.scala = s; misure.scalaMin = misure.scalaMin ? Math.min(misure.scalaMin, s) : s; };
 	const salvaMisure = () => {
 		misure.wasm = Math.max(misure.wasm, punto().mega);
 		if (performance.memory) misure.js = Math.max(misure.js, Math.round(performance.memory.usedJSHeapSize / 1e6));
@@ -175,7 +173,6 @@
 			['Volo misurato', Math.floor(m.volo.ms / 60000) + ' min ' + Math.floor(m.volo.ms / 1000) % 60 + ' s'],
 			['Apertura fino al menu', a.length ? 'ultima ' + a[a.length - 1] + ' s · la più lunga ' + Math.max(...a) + ' s' : 'non ancora'],
 			['In volo', fotogrammi(m.volo)],
-			['Nitidezza del disegno', m.scala ? 'adesso ' + Math.round(100 * m.scala) + '% · la più bassa ' + Math.round(100 * m.scalaMin) + '%' : 'non ancora'],
 			['Blocchi in volo', m.volo.n ? 'il più lungo ' + Math.round(m.volo.peggio) + ' ms · ' + m.volo.blocchi + ' oltre un decimo di secondo' : 'non ancora'],
 			['Nel menu', fotogrammi(m.menu)],
 			['Memoria del gioco', 'al massimo ' + mb(m.wasm) + (m.js ? ' · pagina ' + mb(m.js) : '')],
@@ -416,7 +413,6 @@
 		misureVisibili: () => { try { return !!localStorage.getItem(PERMESSE); } catch (e) { return false; } },
 		permettiMisure: () => permetti(true),
 		misure: () => mostraMisure(),
-		scala: scalaDisegno,
 		densita: () => window.devicePixelRatio || 1,
 		/** spazio di tacca, angoli e barra Home, in punti CSS */
 		margini() {

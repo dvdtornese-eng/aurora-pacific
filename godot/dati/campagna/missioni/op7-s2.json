@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il centro della laguna di Truk (mappa truk). Si entra bassi da est sopra la barriera, a nord del passo di nord-est, e si scende verso Dublon: gli echi stanno in fila su quella strada, e l'isolotto è il secondo, così lo si incontra con le bombe ancora appese. L'isolotto è quello vero della mappa, subito dentro la barriera; è un bersaglio senza modello, così l'HUD lo segna come una nave e una bomba caduta lì si conta. La carta è spenta: mostrerebbe solo le navi. Una nave ha acqua scura intorno e gli alberi; un isolotto ha acqua chiara e schiuma. Luna: conto astronomico, passato da un giorno l'ultimo quarto, quindi alta prima dell'alba. Ora delle navi, due ore avanti su quella del posto. I numeri che non sono in «storici» sono scelte di gioco da tarare. Dal 23/12 altri due Avenger per volta, in due coppie, attaccano altre quattro navi alla fonda, lontane dalla strada del giocatore: posizioni di gioco.",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il centro della laguna di Truk (mappa truk). Si entra bassi da est sopra la barriera, a nord del passo di nord-est, e si scende verso Dublon: gli echi stanno in fila su quella strada, e l'isolotto è il secondo, così lo si incontra con le bombe ancora appese. L'isolotto è quello vero della mappa, subito dentro la barriera; è un bersaglio senza modello, così l'HUD lo segna come una nave e una bomba caduta lì si conta. La carta è spenta: mostrerebbe solo le navi. Una nave ha acqua scura intorno e gli alberi; un isolotto ha acqua chiara e schiuma. Luna: conto astronomico, passato da un giorno l'ultimo quarto, quindi alta prima dell'alba. Ora delle navi, due ore avanti su quella del posto. I numeri che non sono in «storici» sono scelte di gioco da tarare.",
  "id": "op7-s2",
  "formato": 6,
  "durata_prevista_s": [150, 345],
@@ -10,7 +10,7 @@
  "ripiego_modelli": {"mercantile": "trasporto"},
 
  "punti": {
-  "largo": [26500, 0, -8200], "uscita_sud": [27000, 0, 2500], "uscita_ovest": [13000, 0, -13000]
+  "largo": [26500, 0, -8200]
  },
 
  "giocatore": {
@@ -24,9 +24,7 @@
    "compito": { "tipo": "rotta", "punti": [[23700, 140, -11050], [20900, 130, -10050], [20050, 130, -7200], [18400, 110, -3380], [16900, 180, -1500], [16800, 300, 3600]], "poi": "gira" } },
   { "id": "tre", "tipo": "tbf", "parte": "usa", "ruolo": "bombardiere", "quanti": 1, "formazione": "sezione", "esperienza": "normale",
    "accanto": { "a": "giocatore", "scarto": [130, 330, 45] }, "velocita": 96,
-   "compito": { "tipo": "segui", "capo": "capo", "scarto": [-320, 190, 25] } },
-  {"id": "quarto", "tipo": "tbf", "parte": "usa", "ruolo": "bombardiere", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "pos": [27000, 130, -2600], "rotta": 268, "velocita": 92, "carico": "bombe_500_x4", "compito": {"tipo": "bombarda", "bersagli": ["rada_5", "rada_4"], "aerei_per_bersaglio": 1, "separa_a_m": 2500, "errore_m": 35, "uscita": "uscita_sud"}},
-  {"id": "quinto", "tipo": "tbf", "parte": "usa", "ruolo": "bombardiere", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "pos": [15800, 150, 5200], "rotta": 350, "velocita": 92, "carico": "bombe_500_x4", "compito": {"tipo": "bombarda", "bersagli": ["rada_7", "rada_6"], "aerei_per_bersaglio": 1, "separa_a_m": 2500, "errore_m": 35, "uscita": "uscita_ovest"}}
+   "compito": { "tipo": "segui", "capo": "capo", "scarto": [-320, 190, 25] } }
  ],
 
  "navi": [
@@ -37,11 +35,7 @@
   { "id": "b", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [20260, 0, -7100], "rotta": 195, "nodi": 0, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "c", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18700, 0, -3900], "rotta": 195, "nodi": 0, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "d", "tipo": "petroliera", "classe": "trasporto", "parte": "giappone", "pos": [16300, 0, -760], "rotta": 215, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "bruciata", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18400, 0, -3380], "rotta": 300, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  {"id": "rada_4", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [22700, 0, -900], "rotta": 200, "nodi": 0, "resiste": 1, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "rada_5", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [24400, 0, -2700], "rotta": 170, "nodi": 0, "resiste": 1, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "rada_6", "tipo": "petroliera", "classe": "trasporto", "parte": "giappone", "pos": [14900, 0, -5600], "rotta": 215, "nodi": 0, "resiste": 2, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "rada_7", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [14400, 0, -2500], "rotta": 190, "nodi": 0, "resiste": 1, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  { "id": "bruciata", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18400, 0, -3380], "rotta": 300, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } }
  ],
 
  "bersagli": [

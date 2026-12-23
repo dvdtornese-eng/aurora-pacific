@@ -195,16 +195,6 @@ func _dietro(si: bool) -> void:
 	tasto_avanti.visible = si and _letto and _prossima != &""
 
 
-## sopra c'è il foglio: Options non deve far partire niente di coperto
-func _tasto_di_start() -> Button:
-	return null if foglio.visible else _principale()
-
-
-## col foglio dei dettagli aperto si scorre quello
-func _da_scorrere() -> ScrollContainer:
-	return _foglio_scorri if foglio.visible else _scorri
-
-
 ## Esc o «indietro» del controller chiude prima il foglio
 func indietro() -> void:
 	if foglio.visible:

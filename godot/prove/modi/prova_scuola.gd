@@ -32,32 +32,6 @@ func prova_si_fa_tutta() -> void:
 		verifica(b.secondi() <= 100.0, "%s: chi fa tutto subito finisce in meno di cento secondi, a una persona restano un minuto o due (%d s)" % [AEREI[i], b.secondi()])
 
 
-## la carta nel menu dice quanti passi sono davvero (diceva «dieci passi, tre minuti» per nove passi)
-func prova_la_carta_dice_il_vero() -> void:
-	var numeri: Dictionary = {8: "Eight", 9: "Nine", 10: "Ten"}
-	verifica(SceltaVolo.SPIEGA[&"scuola"].begins_with(numeri.get(ModoScuola.PASSI.size(), "?")),
-		"%d passi, la carta dice «%s»" % [ModoScuola.PASSI.size(), SceltaVolo.SPIEGA[&"scuola"]])
-
-
-## chi guarda e basta non virando esce dall'area: la radio lo richiama, la lezione non si interrompe e arriva in fondo da sé
-func prova_chi_non_tocca_niente_non_viene_mandato_via() -> void:
-	var b: Battaglia = _apri("f6f", 3)
-	var fermi: ComandiVolo = ComandiVolo.new()
-	fermi.automatico = true      # come chi gioca a dito: è così che partivano i «tratti vuoti in fretta»
-	var svelto: float = 1.0
-	var lontano: float = 0.0
-	while not b.finita and b.secondi() < 600.0:
-		b.eventi.clear()
-		b.passo(fermi)
-		b.passo_n += 1
-		svelto = maxf(svelto, b.strada.quanto)
-		lontano = maxf(lontano, Compiti.piano(b.giocatore.pos, b.centro()))
-	uguale(svelto, 1.0, "a scuola non si salta strada")
-	verifica(lontano < 49000.0, "non si arriva al muro dell'area, dove l'aereo resta fermo (%.0f m)" % lontano)
-	verifica(b.esito != &"abbandono", "non si interrompe (esito %s a %d s)" % [b.esito, b.secondi()])
-	verifica(b.storia.scattati.has("p_casa"), "si arriva all'ultimo passo anche senza muovere un dito")
-
-
 ## chi non riesce a fare una cosa va avanti lo stesso
 func prova_non_ci_si_ferma() -> void:
 	for x: String in ["su", "schivata"]:

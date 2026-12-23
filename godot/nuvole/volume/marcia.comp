@@ -11,7 +11,7 @@ layout(local_size_x = 8, local_size_y = 8) in;
 layout(set = 0, binding = 0, std140) uniform Parametri {
 	mat4 inv_proiezione;
 	mat4 camera;       // dalla vista al mondo
-	vec4 sole;         // xyz verso il sole, w raggio sgombro (0 = nuvole dappertutto)
+	vec4 sole;         // xyz verso il sole
 	vec4 meteo;        // xy spostamento del vento (m), z strato coperto, w cima più alta
 	vec4 misure;       // pieno.xy, ridotto.xy
 	vec4 passi;        // x passi massimi, y passi verso il sole, z distanza massima, w grandezza dei passi
@@ -200,10 +200,6 @@ void main() {
 	float ta = (BASE - 30.0 - o.y) * inv, tb = (soffitto - o.y) * inv;
 	float t0 = max(min(ta, tb), 0.0), t1 = min(min(max(ta, tb), scena), u.passi.z);
 
-	// nessuna nuvola dove si gioca (meteo.gd: SGOMBRO_DA e SGOMBRO_A). Il coperto del maltempo, visto da sotto, resta: è il cielo
-	bool sgombra = u.sole.w > 0.0 && !(u.meteo.z > 0.0 && o.y < BASE);
-	if (sgombra) t0 = max(t0, u.sole.w * 0.85 / max(length(dir.xz), 0.04));
-
 	float blu = fract(texelFetch(rumore_blu, px & 63, 0).r + u.caso.z);
 	float c = dot(dir, u.sole.xyz);
 	float T = 1.0, sole = 0.0, cielo_alto = 0.0, cielo_basso = 0.0, dist = 0.0, peso = 0.0;
@@ -232,7 +228,6 @@ void main() {
 		// dietro a metà nuvola il dettaglio fine non si vede più
 		int cura = t < 9000.0 && T > 0.45 ? FINE : GROSSO;
 		float d = densita(p, lod, cura, visto, hr, libero);
-		if (sgombra) d *= smoothstep(u.sole.w * 0.85, u.sole.w * 1.15, t * length(dir.xz));
 		// il lato della grande massa: si prende adesso, la marcia verso il sole lo riscrive
 		float fianco = smoothstep(-0.55, 0.6, g_fianco);
 		// le bugne si fanno ombra: nelle pieghe arriva meno sole e meno cielo

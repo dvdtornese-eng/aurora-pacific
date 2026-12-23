@@ -25,9 +25,6 @@
 | amico | 1 sbd | 4300, -5200 | 420 | 218 | 66 | rotta |
 | affamato | 1 sbd | 6200, -2600 | 430 | 265 | 70 | rotta |
 | idro | 1 g4m | 9600, -4600 | 580 | 265 | 75 | rotta |
-| ombrello | 2 f4f | -2200, -1400 | 1700 | 70 | 95 | pattuglia yorktown |
-| ombrello_2 | 2 f4f | 400, 2800 | 2100 | 250 | 95 | pattuglia lexington |
-| rientrati | 3 sbd | -3000, -600 | 320 | 90 | 66 | pattuglia yorktown |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
@@ -35,12 +32,8 @@
 | lexington | portaerei | -1900, 900 | 25 | 20 |
 | portland | incrociatore | 1100, -700 | 25 | 20 |
 | morris | cacciatorpediniere | -700, -1300 | 25 | 20 |
-| chester | incrociatore | -2800, -300 | 25 | 20 |
-| russell | cacciatorpediniere | 700, 1500 | 25 | 20 |
-| hammann | cacciatorpediniere | -2600, 2200 | 25 | 20 |
-| anderson | cacciatorpediniere | 1600, 700 | 25 | 20 |
 
-Finché manca il modello giusto: `portland` usa `northampton`, `morris` usa `sims`, `chester` usa `northampton`, `russell` usa `sims`, `hammann` usa `sims`, `anderson` usa `sims`.
+Finché manca il modello giusto: `portland` usa `northampton`, `morris` usa `sims`.
 
 ## Come va, secondo per secondo
 

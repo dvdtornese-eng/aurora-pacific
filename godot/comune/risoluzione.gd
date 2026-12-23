@@ -36,11 +36,6 @@ static func metti(vp: Viewport, p: ProfiloGrafico, scala: float) -> void:
 	vp.fsr_sharpness = NITIDEZZA_FSR
 	vp.scaling_3d_mode = modo
 	vp.scaling_3d_scale = scala
-	# la schermata «Misure» del telefono dice a quanto si sta disegnando (strumenti/web/pagina.js)
-	if OS.has_feature("web"):
-		var pagina: JavaScriptObject = JavaScriptBridge.get_interface("auroraPagina")
-		if pagina != null:
-			pagina.call(&"scala", scala)
 
 
 static func _ha_metalfx() -> bool:
@@ -93,10 +88,7 @@ func _process(_delta: float) -> void:
 	var ora: int = Time.get_ticks_usec()
 	var ms: float = (ora - _prima) / 1000.0
 	_prima = ora
-	# nel browser il tempo della scheda non c'è (WebGL): si va sul tempo del fotogramma, mai su un numero a caso che
-	# farebbe credere la scheda scarica
-	var scheda: float = 0.0 if OS.has_feature("web") else RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
-	if regola.senti(ms, scheda):
+	if regola.senti(ms, RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())):
 		metti(get_viewport(), profilo, regola.scala)
 
 ## La decisione, senza motore: riceve i tempi di ogni fotogramma e dice quando cambiare gradino.

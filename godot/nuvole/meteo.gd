@@ -12,11 +12,6 @@ const PERIODO := 32000.0
 const LATO := 256
 const TEXEL := PERIODO / LATO
 const BASE := 650.0            # base piatta dei cumuli, metri
-## Richiesta di Davide (23/12): le nuvole solo sullo sfondo, al largo; nessuna dove si gioca. Raggio (in piano) sgombro attorno a
-## chi guarda, m: fra SGOMBRO_DA e SGOMBRO_A le nuvole compaiono per gradi. Vale per disegno, ombre e abbagliamento del sole
-const SGOMBRO := 18000.0
-const SGOMBRO_DA := SGOMBRO * 0.85
-const SGOMBRO_A := SGOMBRO * 1.15
 const FONDO := 600.0           # fondo e cielo dello strato in cui si marcia
 const CIELO := 6000.0
 const DISTANZA_MAX := 4000.0   # quanto vale 1 nella mappa delle distanze
@@ -84,15 +79,6 @@ var _chiave: int = -1
 ## preparazione della missione, il volo e chi si nasconde nelle nuvole (nucleo/mondo_sim.gd), a battaglia cominciata
 static var _fatti: Array[Dictionary] = []
 const RICORDATI := 3
-
-
-## vero nelle sole missioni in cui ci si nasconde fra le nuvole (lo scrive MotoreMissione.prepara): lì restano com'erano
-static var nascondiglio: bool = false
-
-
-## il raggio sgombro di adesso: 0 = le nuvole arrivano fino a chi guarda (solo dove servono per nascondersi)
-static func sgombro() -> float:
-	return 0.0 if nascondiglio else SGOMBRO
 
 
 func _init() -> void:

@@ -2,14 +2,12 @@ class_name Pioggia
 extends Node3D
 ## Pioggia vicino alla camera (una chiamata, `quante` quadratini in 2D sopra la scena) e tende di pioggia lontane (una chiamata, fino a 12
 ## teli). Tutto dipende da `Mondo.tempo`; il solo stato è la caduta in più presa volando veloce (zero a camera ferma).
-## In più le goccioline sulla visuale (una chiamata, `GOCCIOLINE` quadratini piccoli): in cabina e fuori, quando piove.
 
 const LATO := 60.0
 const FINE_PIOGGIA := Vector2(750.0, 1500.0)   # quote fra cui la pioggia vicina sparisce: la base delle nuvole è a 650 m
 const CADUTA := 34.0            # m/s: più della pioggia vera, si legge meglio
 const SCIA := 0.036             # secondi di «otturatore»: in volo la riga deve leggersi anche da dietro l'aereo
 const TENDE := 12
-const GOCCIOLINE := 72
 const COLONNE := 4                 # le tende stanno su una griglia 4x3 con uno scarto: ce n'è in ogni direzione
 const STRISCE := 10                # ogni tenda è divisa così: colore e aria si calcolano a questi punti (tende.gdshader)
 const FILE := 5
@@ -26,8 +24,6 @@ var gocce: bool = true          # le righe vicine; false = solo le tende lontane
 
 var _gocce := MeshInstance2D.new()
 var _strato := CanvasLayer.new()
-var _vista := CanvasLayer.new()       # le gocce sulla visuale: non le spegne la cabina
-var _mat_vista: ShaderMaterial
 var _tende: MeshInstance3D
 var _mat: ShaderMaterial
 var _mat_tende: ShaderMaterial
@@ -46,15 +42,6 @@ func _ready() -> void:
 	_gocce.material = _mat
 	_gocce.mesh = _maglia_gocce(quante)
 	_strato.add_child(_gocce)
-	_mat_vista = ShaderMaterial.new()
-	_mat_vista.shader = load("res://cielo/gocce_obiettivo.gdshader")
-	_vista.layer = -1          # come le righe: sopra la scena, sotto gli strumenti
-	_vista.visible = false
-	add_child(_vista)
-	var sulla_vista := MeshInstance2D.new()
-	sulla_vista.material = _mat_vista
-	sulla_vista.mesh = _maglia_gocce(GOCCIOLINE)
-	_vista.add_child(sulla_vista)
 	_mat_tende = ShaderMaterial.new()
 	_mat_tende.shader = load("res://cielo/tende.gdshader")
 	_mat_tende.render_priority = 2
@@ -138,7 +125,6 @@ func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta:
 	var vicina: float = forza * (1.0 - smoothstep(FINE_PIOGGIA.x, FINE_PIOGGIA.y, quota))
 	var piove: bool = forza > 0.01 and camera != null
 	_strato.visible = piove and gocce and vicina > 0.01
-	_vista.visible = piove and vicina > 0.01
 	# da dentro un rovescio le tende lontane, fatte per quando piove dovunque, disegnerebbero altra pioggia dietro la parete
 	_tende.visible = piove and Mondo.qui == 0.0
 	if not piove:
@@ -162,12 +148,6 @@ func aggiorna(delta: float, tempo: float, livello: float, vento: Vector2, tinta:
 	_mat.set_shader_parameter(&"davanti", -camera.global_basis.z * LATO * 0.34)
 	_mat.set_shader_parameter(&"scia", (_vel - caduta) * SCIA)
 	_mat.set_shader_parameter(&"quanta", vicina * (0.55 + 0.45 * smoothstep(2.0, 3.0, livello)))
-	_mat_vista.set_shader_parameter(&"schermo", get_viewport().get_visible_rect().size)
-	_mat_vista.set_shader_parameter(&"tempo", tempo)
-	# in cabina il vetro è già bagnato (effetti/pioggia/gocce_vetro.gd): sopra se ne mettono meno
-	_mat_vista.set_shader_parameter(&"quanta", vicina * (0.7 + 0.3 * smoothstep(2.0, 3.0, livello)) * (1.0 if gocce else 0.5))
-	_mat_vista.set_shader_parameter(&"fuga", smoothstep(30.0, 140.0, piana))
-	_mat_vista.set_shader_parameter(&"tinta", Vector3(tinta.r, tinta.g, tinta.b))
 	_posa_tende(c, tempo, forza, livello, vento)
 
 
