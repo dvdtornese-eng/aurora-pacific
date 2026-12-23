@@ -1,5 +1,6 @@
 # Apre in WebKit (il motore di Safari) le missioni scritte in .github/missioni-webkit.txt, una per lavoro, e ne lascia una foto in volo.
-# Si lancia da un ramo cambiando quel file: prima riga il giro di «Prove Godot» da cui prendere la pagina, seconda le missioni. NON pubblica niente.
+# Si lancia da un ramo cambiando quel file: prima riga il giro di «Prove Godot» da cui prendere la pagina, seconda le missioni (anche i voli liberi:
+# atollo, libera, dogfight, sopravvivenza), terza gli schermi se non basta iphone-lato (iphone-lato,ipad). NON pubblica niente.
 name: Missioni in WebKit
 
 on:
@@ -22,6 +23,7 @@ jobs:
     outputs:
       giro: ${{ steps.e.outputs.giro }}
       missioni: ${{ steps.e.outputs.missioni }}
+      schermi: ${{ steps.e.outputs.schermi }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -29,7 +31,9 @@ jobs:
       - id: e
         run: |
           echo "giro=$(sed -n 1p .github/missioni-webkit.txt | grep -Eo '^[0-9]+$')" >> "$GITHUB_OUTPUT"
-          echo "missioni=$(sed -n 2p .github/missioni-webkit.txt | grep -Eo 'op[0-9]+-[a-z][0-9]' | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+          echo "missioni=$(sed -n 2p .github/missioni-webkit.txt | grep -Eo 'op[0-9]+-[a-z][0-9]|atollo|libera|dogfight|sopravvivenza' | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+          schermi="$(sed -n 3p .github/missioni-webkit.txt | grep -Eo '^[a-z,-]+$' || true)"
+          echo "schermi=${schermi:-iphone-lato}" >> "$GITHUB_OUTPUT"
 
   volo:
     name: ${{ matrix.missione }}
@@ -53,7 +57,7 @@ jobs:
           run-id: ${{ needs.elenco.outputs.giro }}
           github-token: ${{ github.token }}
       - run: godot/strumenti/collaudi/piattaforme/installa-browser.sh webkit
-      - run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore webkit --formati iphone-lato --tappe volo --missione ${{ matrix.missione }} --secondi 45
+      - run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore webkit --formati ${{ needs.elenco.outputs.schermi }} --tappe volo --missione ${{ matrix.missione }} --secondi 45
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

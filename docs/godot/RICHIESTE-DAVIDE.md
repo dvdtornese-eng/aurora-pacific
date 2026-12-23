@@ -40,9 +40,9 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Lezioni di volo con segni 3D da rosso a verde, in un volo solo | da provare | «Guidare il giocatore» |
 | 16/12 | Scie bianche alle ali in virata stretta, a linea unica e non a puntini | da provare | nessuno |
 | 16/12 | Hangar: scelta dell'armamento; aiuto a schermo per razzi e bombe | da provare | |
-| 16/12 | Hangar: scelta del pilota | in corso (con l'officina) | «Personalizzazione e progressione» |
-| 16/12 | Hangar: tipo di munizioni, con o senza traccianti | in corso (nastro nell'officina) | «Personalizzazione e progressione» |
-| 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 16/12 | Hangar: scelta del pilota | da provare (officina online il 23/12) | «Personalizzazione e progressione» |
+| 16/12 | Hangar: tipo di munizioni, con o senza traccianti | da provare (nastro nell'officina, online il 23/12) | «Personalizzazione e progressione» |
+| 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | da provare | nessuno |
 | 16/12 | Se volo giapponese, gregari del mio aereo e nemici americani (e viceversa) | da provare | nessuno |
@@ -50,7 +50,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Riempire ogni battaglia» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare | nessuno |
-| 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
 | 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | da provare | nessuno |
@@ -100,18 +100,20 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | da provare | «Riempire ogni battaglia» |
 | 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | da provare | «Guidare il giocatore» |
 | 22/12 | Scuola di volo giocosa: «gira a sinistra» con la freccia | da provare | «Guidare il giocatore» |
-| 22/12 | Battaglia infinita su un atollo, rigenerata da sola, da cambiare per le occasioni (Natale) | da provare | «Creare la battaglia infinita» |
+| 22/12 | Battaglia infinita su un atollo, rigenerata da sola, da cambiare per le occasioni (Natale) | sostituita dalla Battaglia aperta (23/12) | «Battaglia aperta a Midway» |
 | 22/12 | Compattare, pulire memoria e contesto; dire a che gate si è e quanto manca | in corso | «Riordinare gate, memoria» |
 | 22/12 | Compattare sessione e contesto e consumare meno token (ripetuta): giri pieni, una prova completa, nessun controllo a orario | in corso | tutti (REGOLE-AGENTI 11-15) |
 | 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE |
 | 22/12 | Nessuna richiesta persa nelle compattazioni | in corso | questo file |
-| 23/12 | La battaglia infinita diventa «Battaglia aperta», a Midway, scenario fisso, flotte come le vere e lontane (R01-R03) | in corso | «Battaglia aperta a Midway» |
-| 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | in corso | «Battaglia aperta a Midway» |
-| 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | in corso | «Battaglia aperta a Midway» |
+| 23/12 | La battaglia infinita diventa «Battaglia aperta», a Midway, scenario fisso, flotte come le vere e lontane (R01-R03) | in corso (fatto, da pubblicare) | «Battaglia aperta a Midway» |
+| 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | in corso (fatto, da pubblicare) | «Battaglia aperta a Midway» |
+| 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | in corso (fatto, da pubblicare) | «Battaglia aperta a Midway» |
 | 23/12 | Sirene, rombo del proprio motore, spari più forti e simili fra loro (R08-R11) | in corso | «Migliorare suoni» |
 | 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12) | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Segni sottili, senza le due frecce, con la salute del mezzo; una barra per il proprio aereo (danni ancora spenti) | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
+| 23/12 | Avversari col rombo giallo o rosso, amici col quadrato blu, anche sulla mappa; le frecce dei nemici fuori schermo vanno bene | da provare | «Interfaccia, audio e Tornil» |
+| 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
