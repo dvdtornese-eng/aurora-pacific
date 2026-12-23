@@ -541,7 +541,7 @@ func _posa(e: Evento) -> Transform3D:
 
 
 func _tipo(chi: int) -> Rottami.Tipo:
-	if not _tipi.has(chi) and viste.has(chi):
+	if not _tipi.has(chi) and viste.has(chi) and not viste[chi].sagoma:
 		_tipi[chi] = rottami.tipo_di(viste[chi])
 	return _tipi.get(chi)
 

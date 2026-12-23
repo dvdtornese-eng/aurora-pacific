@@ -120,7 +120,20 @@ const troppi = [], pesa = (chi, tetto, k, aperto) => {
   else if (k > tetto[0] * 1e6 || aperto > tetto[1] * 1e6) troppi.push(`${chi}: ${mb(k)} MB da scaricare (tetto ${tetto[0]}), ${mb(aperto)} aperto (tetto ${tetto[1]})`);
 };
 pesa('partenza', TETTI.partenza, stretto(motore) + stretto(gioco), motore.byte + gioco.byte);
-for (const [n, f] of Object.entries(pacchetti)) pesa(n, TETTI[n] || TETTI[n.split('-')[0]], stretto(f), f.byte);
+// un mezzo sta in tre pacchetti (modello, sagoma da lontano, immagini piene o ridotte): il tetto è uno per la somma, come quando erano
+// insieme
+const PARTE = /-(lontano|piene|ridotte)$/, mezzi = {};
+for (const [n, f] of Object.entries(pacchetti)) {
+  const di = n.replace(PARTE, ''), parte = n.slice(di.length + 1) || 'modello';
+  (mezzi[di] ||= {})[parte] = [stretto(f), f.byte];
+}
+for (const [n, m] of Object.entries(mezzi)) {
+  const misure = ['piene', 'ridotte'].filter((s) => m[s]);
+  for (const misura of misure.length ? misure : [null]) {
+    const parti = [m.modello, m.lontano, misura && m[misura]].filter(Boolean);
+    pesa(misura ? `${n}-${misura}` : n, TETTI[n] || TETTI[n.split('-')[0]], parti.reduce((a, x) => a + x[0], 0), parti.reduce((a, x) => a + x[1], 0));
+  }
+}
 console.log(`motore ${mb(stretto(motore))} MB (aperto ${mb(motore.byte)}) · gioco ${mb(stretto(gioco))} MB (aperto ${mb(gioco.byte)})`);
 for (const [n, f] of Object.entries(pacchetti)) console.log(`  ${n}: ${mb(stretto(f))} MB (aperto ${mb(f.byte)})`);
 const leggeri = Object.values(pacchetti).filter((f) => f.br);

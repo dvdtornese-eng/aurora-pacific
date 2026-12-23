@@ -434,6 +434,8 @@
 			if (ripresa) { ripresa.buttata = true; ripresa.ferma(); }
 			ripresa = filmato = null;
 		},
+		/** un telefono (non un tablet né un computer): il gioco gli fa arrivare le immagini ridotte dei mezzi degli altri */
+		telefono: () => /iPhone|iPod/.test(navigator.userAgent) || (/Android/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent)),
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),

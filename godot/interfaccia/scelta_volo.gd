@@ -64,7 +64,7 @@ static func richiesta() -> Dictionary:
 ## aspetta meno. I voli liberi no: il posto si tira a sorte alla partenza
 static func anticipa() -> void:
 	if modalita == &"campagna" and Pacchetti.a_pezzi():
-		Pacchetti.anticipa(Pacchetti.della_missione(Campagna.missione(missione)))
+		Pacchetti.anticipa(Pacchetti.in_ordine(Campagna.missione(missione)))
 
 
 ## le missioni della campagna che si possono giocare davvero, in ordine. Si cercano una volta sola: leggono tutti i dati

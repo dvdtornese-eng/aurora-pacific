@@ -65,6 +65,16 @@ for (const [nome, byte] of [['navi-pesante', 9.2e6], ['mistero', 1000]]) {
 	prova(`il peso si controlla: «${nome}» ferma la pubblicazione`, r.status === 1 && r.stderr.includes('PESO: FAIL') && r.stderr.includes(nome));
 	fs.rmSync(f); fs.rmSync(SITO + '-pesante', { recursive: true, force: true });
 }
+// un mezzo diviso in modello, sagoma e immagini ha un tetto solo: a pezzi piccoli non passa lo stesso
+const parti = [['navi-grossa', 4e6], ['navi-grossa-lontano', 2e6], ['navi-grossa-piene', 4e6]].map(([n, byte]) => {
+	const f = path.join(ESPORTATO, 'pacchetti', n + '.pck');
+	fs.writeFileSync(f, crypto.randomBytes(byte));
+	return f;
+});
+const somma = spawnSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO + '-pesante'], { encoding: 'utf8' });
+prova('il peso di un mezzo si somma: modello, sagoma e immagini insieme', somma.status === 1 && somma.stderr.includes('navi-grossa-piene'));
+parti.forEach((f) => fs.rmSync(f));
+fs.rmSync(SITO + '-pesante', { recursive: true, force: true });
 
 // ---------------------------------------------------------------- il sito finto: le regole di sicurezza di gate.php per le app Godot
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
@@ -534,9 +544,24 @@ try {
   await t.goto(URL_GIOCO);
   await t.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   prova('Godot riconosce l’iPad, che Safari presenta come un Mac', /iPad/.test(await t.evaluate(() => navigator.userAgent)));
+  prova('l’iPad non è un telefono: ha tutto pieno', (await t.evaluate(() => window.auroraPagina.telefono())) === false);
   await t.evaluate(() => document.getElementById('canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true })));
   prova('e l’avviso dice su che dispositivo', (await t.textContent('#nota')).endsWith('iPad 18.5 · prova'), await t.textContent('#nota'));
   await ipad.close();
+
+  // chi è un telefono (immagini ridotte per i mezzi degli altri, sagome che si completano in volo) e chi no
+  for (const [chi, si, userAgent] of [
+    ['un iPhone', true, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'],
+    ['un telefono Android', true, 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36'],
+    ['un tablet Android', false, 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'],
+    ['un computer', false, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15']]) {
+    const c = await nuovo({ userAgent });
+    const u = await c.newPage();
+    await u.goto(URL_GIOCO);
+    await u.waitForFunction(() => window.auroraPagina, null, { timeout: 20000 });
+    prova(`${chi} ${si ? 'è' : 'non è'} un telefono`, (await u.evaluate(() => window.auroraPagina.telefono())) === si);
+    await c.close();
+  }
 
   const altro = await nuovo();
   const q = await altro.newPage();

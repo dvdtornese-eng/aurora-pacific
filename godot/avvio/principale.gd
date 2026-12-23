@@ -89,7 +89,7 @@ func _ready() -> void:
 	if attesa != null:
 		attesa.congeda()
 		# si guarda il menu: intanto scende ciò che servirà alla prossima missione
-		Pacchetti.anticipa(Pacchetti.della_missione(Campagna.missione(StatoCampagna.prossima())))
+		Pacchetti.anticipa(Pacchetti.in_ordine(Campagna.missione(StatoCampagna.prossima())))
 
 
 func _exit_tree() -> void:
@@ -170,7 +170,10 @@ func _fai_arrivare() -> bool:
 	if _scarico != null:                    # ne sta già arrivando una
 		return false
 	var servono: Array[StringName] = Pacchetti.della_missione(missione)
-	if Pacchetti.mancano(servono).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
+	var tempi: Array[Array] = Pacchetti.in_due_tempi(missione)      # prima del decollo il minimo, il resto intanto che si vola
+	var subito: Array[StringName] = tempi[0]
+	Pacchetti.dopo = tempi[1]
+	if Pacchetti.mancano(subito).is_empty() and (_preparate.has(StringName(missione["id"])) or not Attesa.solo_menu()):
 		missione = Modi.col_cielo(missione)
 		return true
 	Pacchetti.lascia(servono)
@@ -179,7 +182,7 @@ func _fai_arrivare() -> bool:
 	_scarico = Scarico.new(TestiMissione.testo("%s.titolo" % missione["id"]), id)
 	_scarico.arrivo = 1.0 if _preparate.has(id) else _scarico.arrivo
 	add_child(_scarico)
-	var arrivati: bool = await _scarico.porta(servono)
+	var arrivati: bool = await _scarico.porta(subito)
 	if arrivati:
 		missione = Modi.col_cielo(missione)
 	if arrivati and not _preparate.has(id):
