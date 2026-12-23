@@ -16,8 +16,12 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 
 - Si apre una missione o uno scenario del gioco: **non si scrive mai sopra**. «Salva come copia» (o «Copia») crea una bozza in
   `laboratorio/bozze/`, e da lì in poi si cambia quella.
-- **Nuova**: una missione (o una partita singola) da zero. Si scelgono la mappa, il tuo aereo, i nemici, quanti e quanto bravi,
-  i compagni, l'ora, il tempo e il nome; poi la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
+- **Nuova**: una missione (o una partita singola) da zero. Si scelgono la mappa, il tuo aereo, **che cosa c'è da fare** (abbattere,
+  scortare i bombardieri, difendere una nave o l'aeroporto, affondare, colpire a terra, atterrare, appontare), i nemici, quanti e
+  quanto bravi, i compagni, l'ora, il tempo e il nome; si vedono solo gli obiettivi possibili su quella mappa con quell'aereo. Poi
+  la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
+- **Col dito** (telefono): un oggetto si sposta solo dopo averlo toccato; trascinando altrove si gira la carta, con due dita si
+  stringe e si sposta.
 - **Barra degli strumenti**: nave, aeroporto, edificio, contraerea, caccia, bombardieri, partenza, punto, gomma (negli scenari di
   battaglia anche flotta e mezzi a terra). Per i bombardieri si toccano sulla carta da dove partono e che cosa colpiscono.
 - **La missione** (a destra, senza niente di scelto): titolo, ora, tempo, foschia, vento, bravura e numero dei nemici, quanti ti
