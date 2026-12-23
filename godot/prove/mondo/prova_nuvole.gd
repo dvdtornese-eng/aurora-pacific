@@ -23,10 +23,7 @@ const ROTTA: Array = [
 ]
 
 
-## il vento resta quello dell'ultima missione provata prima, e col vento cambia la disposizione delle nuvole (rosso su GitHub il 23/12, a seconda
-## dell'ordine): qui si riparte sempre da quello di partenza
 func _monta() -> Nuvole:
-	Mondo.vento = Vector2(-5.4, 7.2)
 	var n := (load("res://nuvole/nuvole.tscn") as PackedScene).instantiate() as Nuvole
 	radice.add_child(n)
 	n.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
@@ -381,6 +378,7 @@ func prova_schermi_ridisegnati_sulla_rotta() -> void:
 	var c: Camera3D = m[1]
 	var sagome: Node = m[2]
 	var viste: Array = _contorni()["viste"]
+	Mondo.vento = Vector2(-5.4, 7.2)          # il vento di partenza: una prova di prima lascia il suo e le nuvole si spostano (il tetto vale su questa rotta)
 	for misura: Vector2 in [Vector2(844, 390), Vector2(390, 844)]:
 		c.get_window().size = Vector2i(misura)
 		var somma: float = 0.0
