@@ -8,7 +8,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Regole fisse
 **Lavoro**
 - 16/12, 22/12: autorizzato tutto («pre-approvo»); pubblicare su main senza chiedere. Solo lui comanda il repository (pubblico); mai Actions a pagamento.
-- 16/12, 23/12: swarm, avanti finché il gioco non è finito («sei lento»). Nessun thread fermo a metà: controllarli, chiudere ciò che non serve, riprendere ciò che si è perso.
+- 16/12, 23/12: swarm, avanti finché il gioco non è finito («sei lento», alle 20:07 «battendo la fiacca»): più agenti e più thread, seguendo struttura e flusso concordati. Il gioco va finito il prima possibile. Nessun thread fermo a metà: controllarli, riattivare quelli in sospeso, chiudere ciò che non serve, riprendere ciò che si è perso.
 - 16/12 → 23/12: economia di token. Repository ordinato; sessioni, memoria e documenti corti (`CLAUDE.md` entro 4 KB), giri pieni, una prova completa, nessun controllo a orario.
 - 17/12, 23/12: lavoro da studio serio; decisioni nei file, strutturate e armonizzate, per ripartire da zero.
 - 17/12: usare il suo Mac acceso, senza chiedergli clic. 18/12, 22/12: usare le skill che ha dato, installate solo in questo progetto.
