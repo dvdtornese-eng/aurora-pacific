@@ -36,14 +36,16 @@ export function catalogo(file = elenco().file) {
     for (const fl of d.flotte || []) for (const n of fl.navi) conta(`nave ${n.tipo}`, `${n.classe} ${fl.parte}`);
     for (const g of d.gruppi || []) conta(`aereo ${g.tipo}`, g.ruolo);
   }
+  // apertura alare di un aereo, lunghezza di una nave: servono alla camera dei filmati dello studio
+  const misura = (cartella, id, i) => { try { return leggiJson(`../mezzi/${cartella}/${id}/scheda.json`).misure?.[i]; } catch { return undefined; } };
   return {
     // i mercantili servono a tutte e due le parti; chi non compare ancora in nessun file ha qui la sua classe
     navi: nomi('mezzi/navi').filter(id => id !== 'mezzo_da_sbarco').flatMap(id => {
       if (id === 'trasporto' || id === 'petroliera') return ['usa', 'giappone'].map(parte => ({ id, classe: id, parte }));
       const [classe, parte] = (solito(`nave ${id}`) || MAI_USATE[id] || '').split(' ');
       return parte ? [{ id, classe, parte }] : [];
-    }),
-    aerei: nomi('dati/aerei', '.json').map(id => { const a = leggiJson(`aerei/${id}.json`); return { id, nome: a.nome || id, parte: a.nazione === 'Giappone' ? 'giappone' : 'usa', ruolo: solito(`aereo ${id}`) || (id === 'pby' ? 'ricognitore' : 'caccia') }; }),
+    }).map(n => ({ ...n, misura: misura('navi', n.id, 2) })),
+    aerei: nomi('dati/aerei', '.json').map(id => { const a = leggiJson(`aerei/${id}.json`); return { id, nome: a.nome || id, parte: a.nazione === 'Giappone' ? 'giappone' : 'usa', ruolo: solito(`aereo ${id}`) || (id === 'pby' ? 'ricognitore' : 'caccia'), misura: misura('aerei', id, 0) }; }),
     edifici: nomi('mezzi/edifici'),
   };
 }
@@ -166,7 +168,7 @@ async function comando([cosa, ...argomenti]) {
       const trovati = controlla(d, risorse(d));
       // le bozze, e un file chiesto per nome, passano anche dal controllo del gioco con la prova automatica
       if (genereFile(d) === 'missione' && (intero.studio || resto[0] !== 'tutti' && resto.length)) {
-        const g = controllaGioco(d, intero.base || d.id, { bozza: !!intero.studio, nuova: !!intero.nuova });
+        const g = controllaGioco(d, intero.base || d.id, { bozza: !!intero.studio, nuova: !!intero.nuova, testi: intero.testi, radio: intero.radio, apertura: intero.apertura });
         trovati.push(...g.errori.map(testo => ({ grado: 'errore', testo })), ...g.avvisi.map(t => ({ grado: 'avviso', testo: `prova automatica: ${t}` })));
         if (g.partite.length) console.log(`${f}: ${g.partite.join(' · ')}`);
       }

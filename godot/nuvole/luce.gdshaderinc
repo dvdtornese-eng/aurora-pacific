@@ -25,12 +25,12 @@ const vec2 NUV_SERA = vec2(-0.200, -0.070);        // notte piena sotto -11,5 gr
 const vec3 NUV_SOLE_M6 = vec3(0.090, 0.030, 0.055);
 const vec3 NUV_SOLE_M3 = vec3(0.300, 0.090, 0.090);
 const vec3 NUV_SOLE_0 = vec3(0.640, 0.245, 0.160);
-const vec3 NUV_SOLE_3 = vec3(0.820, 0.420, 0.220);
-const vec3 NUV_SOLE_6 = vec3(0.900, 0.570, 0.300);
+const vec3 NUV_SOLE_3 = vec3(0.820, 0.470, 0.280);
+const vec3 NUV_SOLE_6 = vec3(0.900, 0.660, 0.440);
 // la luce del cielo sulle nuvole: rosa e arancio verso il sole, lilla e azzurre dall'altra parte, blu di notte
-const vec3 NUV_ROSA = vec3(1.42, 0.86, 0.86);
+const vec3 NUV_ROSA = vec3(1.34, 0.95, 0.82);
 const vec3 NUV_ARANCIO = vec3(1.62, 0.84, 0.54);
-const vec3 NUV_LILLA = vec3(1.02, 0.88, 1.50);
+const vec3 NUV_LILLA = vec3(1.00, 0.95, 1.28);
 const vec3 NUV_AZZURRINO = vec3(0.84, 0.94, 1.66);
 const vec3 NUV_NOTTE = vec3(0.55, 0.95, 2.10);
 const float NUV_CREP_CIMA = 1.08;                  // rispetto al cielo vicino
@@ -129,7 +129,7 @@ void nuvola_luci(vec3 dir, float dist, out vec3 sole, out vec3 alto, out vec3 ba
 	vec3 s = aria_sole_vero();
 	float davanti = dot(normalize(dir.xz + vec2(1e-5, 0.0)), normalize(s.xz + vec2(1e-5, 0.0)));
 	float verso = max(davanti, 0.0);
-	sole *= mix(vec3(1.0), vec3(1.04, 0.90, 1.18), b * max(-davanti, 0.0));
+	sole *= mix(vec3(1.0), vec3(1.02, 0.96, 1.08), b * max(-davanti, 0.0));
 	sole *= mix(vec3(1.0), vec3(1.12, 0.96, 0.80), b * verso);
 	// il corpo della nuvola controluce è scuro e viola-azzurro: è l'oro dietro e sotto a staccarlo
 	float controluce = b * (0.35 + 0.65 * verso);
@@ -150,7 +150,7 @@ void nuvola_luci(vec3 dir, float dist, out vec3 sole, out vec3 alto, out vec3 ba
 	float notte = 1.0 - smoothstep(NUV_SERA.x, NUV_SERA.y, s.y);
 	// il sole sulle nuvole: fino a 1-2 gradi è quasi tutto questo, a 8 torna quello di tutto il resto; di notte la luna
 	float quanto = (1.0 - smoothstep(0.03, 0.14, s.y)) * smoothstep(NUV_SERA.x, NUV_SERA.y, s.y);
-	vec3 basso_sole = nuvola_sole_basso(s.y) * mix(vec3(0.86, 0.66, 0.84), vec3(1.0), caldo_qui) * (1.0 - 0.85 * coperto);
+	vec3 basso_sole = nuvola_sole_basso(s.y) * mix(vec3(0.93, 0.89, 0.85), vec3(1.0), caldo_qui) * (1.0 - 0.85 * coperto);
 	sole = mix(sole * mix(1.0, 0.6, notte), basso_sole, quanto);
 	float livello = clamp(dot(nuvola_cielo_vicino(dir), NUV_PESI), NUV_NOTTE_MINIMO, NUV_CREP_TETTO);
 	vec3 cima = mix(nuvola_tinta(NUV_LILLA), nuvola_tinta(NUV_ROSA), caldo_qui);
