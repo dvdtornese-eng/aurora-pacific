@@ -207,7 +207,7 @@
   {"id": "nera", "se": {"tipo": "dopo", "innesco": "finito", "secondi": 9}, "allora": [{"tipo": "radio", "battuta": "op10-m1.radio.nera"}]},
   {"id": "fine", "se": {"tipo": "dopo", "innesco": "nera", "secondi": 3}, "allora": [{"tipo": "compito", "gruppo": "due", "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-55, 40, 12]}}]}
  ],
- "ripiego_modelli": {"tuscaloosa": "minneapolis", "lvt": "mezzo_da_sbarco"},
+ "ripiego_modelli": {"tuscaloosa": "minneapolis"},
  "storici": [
   {"campo": "ambiente.data", "fatto": "Il 19 febbraio 1945 la prima ondata toccò la spiaggia di Iwo Jima fra le 08:59 e le 09:03", "fonti": ["F2"]},
   {"campo": "inneschi.pance", "fatto": "Il colonnello Megee disse al comandante dei Corsair di strisciare la pancia sulla spiaggia; i caccia passarono bassi, paralleli alla riva", "fonti": ["F2", "F43"]},

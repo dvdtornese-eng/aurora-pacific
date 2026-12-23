@@ -22,7 +22,7 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0, &"essex": 266.0, &"independence": 190.0, &"casablanca": 156.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
-	&"pbm": 19.2, &"lvt": 11.0,                       # sull'acqua: finché si vedono il Catalina e l'Higgins valgono le loro misure
+	&"pbm": 24.4, &"lvt": 7.95,                      # sull'acqua: le misure vere, uguali a quelle dei loro modelli
 }
 ## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
 ## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella

@@ -51,9 +51,9 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare | nessuno |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
-| 17/12 | Navi che non si attraversano | in corso (in Godot manca il controllo) | «Riempire ogni battaglia» |
+| 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | da provare | nessuno |
-| 17/12 | Solo navi e portaerei d'epoca | in corso: 43 missioni usano una nave al posto di un'altra | nessuno |
+| 17/12 | Solo navi e portaerei d'epoca | da provare (online il 23/12: nessuna missione usa più un ripiego) | |
 | 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | da provare | nessuno |
 | 17/12 | Video con Hellcat o F4U contro un giapponese, mai il P-51, mai l'aereo giallo e grigio; spari da gioco vero | da provare | nessuno |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |

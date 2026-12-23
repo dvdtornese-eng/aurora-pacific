@@ -1,0 +1,70 @@
+{
+ "categoria": "nave",
+ "versione": 1,
+ "fondo": -9,
+ "punti": {},
+ "lontano_cuoci": [
+  0.25,
+  0.8
+ ],
+ "id": "pbm",
+ "nome": "Martin PBM Mariner, fermo sull’acqua",
+ "dal": "1941-12-07",
+ "al": "1945-09-02",
+ "licenza": "cc0",
+ "uso": "L’idrovolante di soccorso ammarato (op10-s1, uomini in mare).",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "scala": 1.0,
+ "quota": -1.85,
+ "triangoli": {
+  "vicino": 24000,
+  "lontano": 2500
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 256
+ },
+ "lontano_da": 700,
+ "sporge": 0.05,
+ "raggio": 0.6,
+ "ombra_m": 2.5,
+ "scheda": {
+  "pescaggio": 1.6
+ },
+ "livrea": {
+  "chiaro": 1.0,
+  "dettaglio": 0.6,
+  "zone": [],
+  "colature": "#242A33",
+  "sabbia": "#3A424C"
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e «Martin PBM-5A Mariner», file da airmuseums.co.uk",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/uno.py e prepara_edificio.py): via le ruote del carrello, le scritte e il rosso del dopoguerra, riduzione.",
+   "prova_licenza": "CC0 1.0, pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e «Martin PBM-5A Mariner», file da airmuseums.co.uk",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "modifiche": "Colori riuniti in un’immagine sola e ripassati dallo script.",
+   "prova_licenza": "CC0 1.0, pagina del modello su Sketchfab"
+  }
+ ],
+ "da_rifare": [
+  "È la variante PBM-5A del dopoguerra, riportata al blu di guerra: senza carrello, sigle e rosso nelle insegne.",
+  "Eliche ferme; pescaggio [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Martin_PBM_Mariner (apertura 35,97 m, lunghezza 24,33 m) [DA VERIFICARE]"
+ }
+}

@@ -6,21 +6,58 @@
 //   node laboratorio/lab.mjs foto <file> <out.png> [--zona=x,z,raggio] [--larga=1600] [--alta=1100]
 // <file> è relativo a godot/dati (modi/midway.json, campagna/missioni/op1-m1.json) o un percorso qualsiasi.
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
-import { controlla, leggi, tempi, genereFile } from './modello.mjs';
+import { controlla, leggi, tempi, genereFile, contenuto } from './modello.mjs';
+import { controllaGioco } from './gioco.mjs';
 
 const RADICE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATI = join(RADICE, 'godot', 'dati');
 const nomi = (d, est = '') => readdirSync(join(RADICE, 'godot', d)).filter(n => n.endsWith(est) && !n.startsWith('.')).map(n => n.slice(0, n.length - est.length));
-export const SCRIVIBILI = /^(modi|campagna\/missioni)\/[a-z0-9_-]+\.json$/;
+/** la pagina scrive solo bozze: le missioni e gli scenari del gioco non si toccano da qui */
+export const SCRIVIBILI = /^bozze\/[a-z0-9_-]+\.json$/;
+export const BOZZE = join(RADICE, 'laboratorio', 'bozze');
+const bozze = dove => existsSync(dove) ? readdirSync(dove).filter(n => SCRIVIBILI.test(`bozze/${n}`)).sort().map(n => `bozze/${n}`) : [];
 
-export function elenco() {
-  const scenari = nomi('dati/modi', '.json').map(n => `modi/${n}.json`).filter(f => genereFile(JSON.parse(readFileSync(join(DATI, f)))));
+const leggiJson = f => JSON.parse(readFileSync(join(DATI, f)));
+
+const MAI_USATE = { porter: 'cacciatorpediniere usa', sims: 'cacciatorpediniere usa', mutsuki: 'cacciatorpediniere giappone', pby_ammarato: 'idrovolante usa' };
+
+/** per la barra degli strumenti: classe e parte di ogni nave, parte e ruolo di ogni aereo, come li usano i file di oggi */
+export function catalogo(file = elenco().file) {
+  file = file.filter(f => !f.startsWith('bozze/'));
+  const usi = new Map(), conta = (chiave, v) => { const m = usi.get(chiave) || usi.set(chiave, new Map()).get(chiave); m.set(v, (m.get(v) || 0) + 1); };
+  const solito = chiave => [...(usi.get(chiave) || [])].sort((a, b) => b[1] - a[1])[0]?.[0];
+  for (const f of file) {
+    const d = leggiJson(f);
+    for (const n of d.navi instanceof Array ? d.navi : []) conta(`nave ${n.tipo}`, `${n.classe} ${n.parte}`);
+    for (const fl of d.flotte || []) for (const n of fl.navi) conta(`nave ${n.tipo}`, `${n.classe} ${fl.parte}`);
+    for (const g of d.gruppi || []) conta(`aereo ${g.tipo}`, g.ruolo);
+  }
   return {
-    file: [...scenari, ...nomi('dati/campagna/missioni', '.json').map(n => `campagna/missioni/${n}.json`)],
+    // i mercantili servono a tutte e due le parti; chi non compare ancora in nessun file ha qui la sua classe
+    navi: nomi('mezzi/navi').filter(id => id !== 'mezzo_da_sbarco').flatMap(id => {
+      if (id === 'trasporto' || id === 'petroliera') return ['usa', 'giappone'].map(parte => ({ id, classe: id, parte }));
+      const [classe, parte] = (solito(`nave ${id}`) || MAI_USATE[id] || '').split(' ');
+      return parte ? [{ id, classe, parte }] : [];
+    }),
+    aerei: nomi('dati/aerei', '.json').map(id => { const a = leggiJson(`aerei/${id}.json`); return { id, nome: a.nome || id, parte: a.nazione === 'Giappone' ? 'giappone' : 'usa', ruolo: solito(`aereo ${id}`) || (id === 'pby' ? 'ricognitore' : 'caccia') }; }),
+    edifici: nomi('mezzi/edifici'),
+  };
+}
+
+export function elenco(dove = BOZZE) {
+  const scenari = nomi('dati/modi', '.json').map(n => `modi/${n}.json`).filter(f => genereFile(leggiJson(f)));
+  const missioni = nomi('dati/campagna/missioni', '.json').map(n => `campagna/missioni/${n}.json`);
+  const schede = leggiJson('campagna/campagna.json').operazioni.flatMap(o => o.missioni);
+  const titoli = Object.fromEntries([
+    ...missioni.map(f => { const id = basename(f, '.json'), sc = schede.find(x => x.id === id); return [f, sc ? `${id} · ${sc.titolo_it}` : id]; }),
+    ...bozze(dove).map(f => [f, JSON.parse(readFileSync(join(dove, basename(f)))).titolo || basename(f, '.json')]),
+  ]);
+  return {
+    file: [...bozze(dove), ...scenari, ...missioni], titoli,
     navi: nomi('mezzi/navi'), aerei: nomi('dati/aerei', '.json'), edifici: nomi('mezzi/edifici'),
     terra: nomi('mezzi/terra'), armi: [...nomi('mezzi/terra'), ...nomi('dati/armi', '.json'), 'cannone_navale_127', 'mitragliere'], mappe: nomi('dati/mappe', '.json'),
   };
@@ -44,9 +81,9 @@ export function risorse(doc) {
   return r;
 }
 
-const trova = f => existsSync(join(DATI, f)) ? join(DATI, f) : resolve(f);
+const trova = f => SCRIVIBILI.test(f) ? join(BOZZE, basename(f)) : existsSync(join(DATI, f)) ? join(DATI, f) : resolve(f);
 
-export function servi(porta = 8765, dati = DATI, esterni = {}) {
+export function servi(porta = 8765, dati = DATI, esterni = {}, dove = BOZZE) {
   const TIPI = { '.html': 'text/html', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream' };
   const s = createServer((q, r) => {
     const u = new URL(q.url, 'http://localhost');
@@ -54,24 +91,34 @@ export function servi(porta = 8765, dati = DATI, esterni = {}) {
     // solo da questo computer: un altro sito aperto nel browser non deve poter scrivere
     const qui = `127.0.0.1:${s.address().port}`;
     if (q.headers.host !== qui) return rispondi(403, 'text/plain', 'host non ammesso');
+    // scrivere e far girare il controllo: solo dalla pagina del laboratorio
+    const corpo = fatto => {
+      const pezzi = [];
+      let lungo = 0;
+      q.on('data', p => { lungo += p.length; lungo > 4e6 ? q.destroy() : pezzi.push(p); });
+      q.on('end', () => { try { fatto(Buffer.concat(pezzi).toString()); } catch (e) { rispondi(400, 'text/plain', e.message); } });
+    };
     if (q.method === 'PUT' && u.pathname === '/salva') {
       const f = u.searchParams.get('file') || '';
       if (q.headers.origin !== `http://${qui}` || !SCRIVIBILI.test(f)) return rispondi(403, 'text/plain', 'non si può scrivere lì');
-      const pezzi = [];
-      q.on('data', p => pezzi.push(p));
-      q.on('end', () => {
-        const testo = Buffer.concat(pezzi).toString();
-        try { if (!genereFile(JSON.parse(testo))) throw new Error('non è uno scenario né una missione'); }
-        catch (e) { return rispondi(400, 'text/plain', e.message); }
-        writeFileSync(join(dati, f), testo);
+      return corpo(testo => {
+        const d = JSON.parse(testo);
+        if (d.studio !== 1 || !d.titolo || !/^[a-z0-9_-]+$/.test(d.base || '') || !genereFile(contenuto(d))) throw new Error('non è una bozza dello studio');
+        mkdirSync(dove, { recursive: true });
+        const via = join(dove, basename(f));
+        if (u.searchParams.has('nuovo') && existsSync(via)) return rispondi(409, 'text/plain', 'esiste già');
+        writeFileSync(via, testo);
         rispondi(200, 'text/plain', 'ok');
       });
-      return;
     }
-    if (u.pathname === '/api/elenco') return rispondi(200, 'application/json', JSON.stringify(elenco()));
+    if (q.method === 'POST' && u.pathname === '/controlla') {
+      if (q.headers.origin !== `http://${qui}`) return rispondi(403, 'text/plain', 'non da qui');
+      return corpo(testo => { const { doc, base } = JSON.parse(testo); rispondi(200, 'application/json', JSON.stringify(controllaGioco(doc, String(base)))); });
+    }
+    if (u.pathname === '/api/elenco') { const e = elenco(dove); return rispondi(200, 'application/json', JSON.stringify({ ...e, cat: catalogo(e.file) })); }
     if (u.pathname === '/') { r.writeHead(302, { location: '/laboratorio/index.html' + u.search }); return r.end(); }
     const m = /^\/(laboratorio|godot\/dati)\/([A-Za-z0-9_/.-]+)$/.exec(u.pathname);
-    const via = m && !m[2].includes('..') && (esterni[m[2]] || join(m[1] === 'laboratorio' ? join(RADICE, 'laboratorio') : dati, m[2]));
+    const via = m && !m[2].includes('..') && (esterni[m[2]] || (m[1] === 'laboratorio' && SCRIVIBILI.test(m[2]) ? join(dove, basename(m[2])) : join(m[1] === 'laboratorio' ? join(RADICE, 'laboratorio') : dati, m[2])));
     if (!via || !existsSync(via) || !TIPI[extname(via)]) return rispondi(404, 'text/plain', 'non c\'è');
     rispondi(200, TIPI[extname(via)], readFileSync(via));
   });
@@ -107,13 +154,20 @@ async function comando([cosa, ...argomenti]) {
     const file = resto[0] === 'tutti' || !resto.length ? elenco().file : resto;
     let errori = 0, avvisi = 0;
     for (const f of file) {
-      const d = JSON.parse(readFileSync(trova(f)));
-      for (const a of controlla(d, risorse(d))) { console.log(`${f}: ${a.grado}: ${a.testo}`); a.grado === 'errore' ? errori++ : avvisi++; }
+      const intero = JSON.parse(readFileSync(trova(f))), d = contenuto(intero);
+      const trovati = controlla(d, risorse(d));
+      // le bozze, e un file chiesto per nome, passano anche dal controllo del gioco con la prova automatica
+      if (genereFile(d) === 'missione' && (intero.studio || resto[0] !== 'tutti' && resto.length)) {
+        const g = controllaGioco(d, intero.base || d.id);
+        trovati.push(...g.errori.map(testo => ({ grado: 'errore', testo })), ...g.avvisi.map(t => ({ grado: 'avviso', testo: `prova automatica: ${t}` })));
+        if (g.partite.length) console.log(`${f}: ${g.partite.join(' · ')}`);
+      }
+      for (const a of trovati) { console.log(`${f}: ${a.grado}: ${a.testo}`); a.grado === 'errore' ? errori++ : avvisi++; }
     }
     console.log(`${file.length} file, ${errori} errori, ${avvisi} avvisi`);
     process.exitCode = errori ? 1 : 0;
   } else if (cosa === 'forze') {
-    const d = JSON.parse(readFileSync(trova(resto[0]))), r = risorse(d), conta = {};
+    const d = contenuto(JSON.parse(readFileSync(trova(resto[0])))), r = risorse(d), conta = {};
     for (const o of leggi(d, r.mappa).oggetti) if (!['punto', 'area'].includes(o.genere)) {
       const k = `${o.parte || '-'} ${o.genere}`;
       (conta[k] ||= []).push(o.tipo || o.nome);
