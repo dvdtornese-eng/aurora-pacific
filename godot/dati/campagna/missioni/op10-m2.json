@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud, sulla mappa «tokyo». Due tratti con un taglio in mezzo: dal Fuji alla fabbrica di Musashino, poi la baia verso sud. Il gesto è stare davanti ai bombardieri: ogni ondata arriva di muso; se il giocatore la colpisce prima che arrivi a 230 metri si rompe (rotta_N), se no un B-29 cade (passa_N, cade_N). I B-29 volano a velocità costante perché stanno già andando sul bersaglio. Tre bombardieri perduti = sconfitta. Quanti sono, chi cade e quando sono scelte di gioco.",
  "id": "op10-m2",
+ "gregario_al_suo_posto": "l'asso è tuo: un Due davanti ci arriverebbe per primo",
  "formato": 12,
  "durata_prevista_s": [
   270,
