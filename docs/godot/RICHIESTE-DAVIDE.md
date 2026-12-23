@@ -103,7 +103,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | da provare | | `prova_hud`, `prova_a_dito` |
 | 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | da provare | | tocco su iPhone |
 | 18/12, 22/12 | Niente scritte sopra il volo: tutto via radio, testo piccolo di lato | provata 23/12 | | `prova_radio` |
-| 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | da provare | Menu | `prova_menu_schermate`; suo giudizio |
+| 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | approvato da lui il 23/12 sulle foto; si chiude quando è online | Menu | `prova_menu_schermate`; restano le misure su iPhone vero |
 | 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
 | 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
 | 22/12 | Tastiera e controller PlayStation | da provare (mai controller vero) | nessuno | `prova_comandi` |
