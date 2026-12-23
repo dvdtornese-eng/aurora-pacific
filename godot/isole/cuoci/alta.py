@@ -518,7 +518,7 @@ class Alta:
                   (("vasto", 11, 23000, 2.2, 400), ("medio", 12, 9700, 1.9, 90), ("fine", 13, 6100, 1.6, 30),
                    ("minuto", 14, 3700, 1.3, 14), ("storto_x", 15, 5300, 2.4, 120), ("storto_z", 16, 5900, 2.4, 120),
                    ("coste", 17, 8300, 1.4, 45), ("gruppi", 18, 13000, 2.4, 1300), ("cespi", 19, 2900, 0.9, 40))}
-        self.n["radure"] = Campo(self.SEME + 22, 2600.0, n=1024, beta=1.2, minimo=7.0, massimo=120)      # forme fra 22 e 370 metri
+        self.n["radure"] = Campo(self.SEME + 22, 2600.0, n=1024, beta=1.2, minimo=7.0, massimo=22)       # forme fra 120 e 370 metri: più piccole, sulla mappa larga diventano grana
         if self.KUNAI_VIVO > 0.0:                      # forme fra 200 e 700 m, anse comprese: non dipendono da quanto è larga la mappa
             self.n["savana"] = Campo(self.SEME + 20, 5200, n=1024, beta=1.3, minimo=7.0, massimo=26)
             self.n["orlo"] = Campo(self.SEME + 21, 2100, n=512, beta=1.1, minimo=6.0, massimo=130)     # orli sfrangiati, da 16 a 350 m
@@ -828,7 +828,7 @@ class Alta:
             s.erbalta *= 1.0 - sentiero
             s.palmeto = np.where((incolto > 0.5) | (prato > 0.5) | (sentiero > 0.45), 0.0, s.palmeto)
         # radure nel bosco: erba e terra al posto delle chiome (non nella savana, che è già a macchie, né sulle pareti)
-        radura = (liscio(self.RADURE, self.RADURE + 0.22, rumore + 0.25 * s.minuto) * liscio(0.55, 0.75, s.chiome) * (s.palmeto < 0.3)
+        radura = (liscio(self.RADURE, self.RADURE + 0.22, rumore) * liscio(0.55, 0.75, s.chiome) * (s.palmeto < 0.3)
                   * (s.erbalta < 0.3) * liscio(0.75, 0.55, s.pend))
         if radura.max() > 0.0:
             erba = self.tinta(s, "erba", "erba2", liscio(-0.7, 0.9, s.minuto + 0.5 * s.fine))
