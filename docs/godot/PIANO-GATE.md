@@ -38,7 +38,7 @@ Stima: R01-R17 online il 24/12; R18-R22 il 25/12; **G4 chiuso il 25/12 sera**, s
 Il laboratorio degli scenari (R23-R24) è di «Creare il laboratorio degli scenari»; la sua data non è compresa in questa stima.
 
 ## Dopo il G4, prima del G8: richieste mai fatte (senza gruppo per ora)
-Scelta del pilota e del tipo di munizioni (con o senza traccianti) nell'hangar; rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».
+Scelta del pilota e traccianti sono entrati nell'officina (ramo di «Personalizzazione e progressione», da unire). Restano il rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».
 
 ## G5 account e salvataggi: implementato, provato con un server finto
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.
