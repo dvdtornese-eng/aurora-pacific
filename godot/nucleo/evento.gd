@@ -42,6 +42,8 @@ enum Tipo {
 						## succedere (la scena si fa nera), 1 = fatto (il giocatore è già di là)
 	PERDITA,            ## un serbatoio bucato: carburante che esce da un'ala, forza 0..1 (0 = finito o richiuso)
 	RIMBALZO,           ## una bomba ritardata tocca e non scoppia ancora: nome = mare (salta via), nave (è contro la fiancata, chi = la nave)
+	ALLARME,            ## una formazione con bombe o siluri è a 6 km da ciò che deve colpire: nome = base, nave; chi = il bersaglio, da = il capo,
+						## pos = il bersaglio, forza = quanti sono. Una volta per ondata
 }
 
 var tipo: Tipo

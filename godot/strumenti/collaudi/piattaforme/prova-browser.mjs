@@ -3,7 +3,7 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina tre volte, senza e con i programmi in anticipo.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true (o quante): riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo]
@@ -221,12 +221,15 @@ function servi(cartella) {
   const rispondi = (q, r) => {
     const u = new URL(q.url, 'http://x');
     if (s.posta?.rispondi(q, r, u)) return undefined;
+    if (u.pathname === '/portale') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return r.end('<!doctype html><title>Portale</title><p>Il gioco è chiuso.'); }
     const f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
     s.dati = (s.dati || 0) + fs.statSync(f).size;
     // le stesse regole di tornil.it (server/gate.php): la pagina mai tenuta, i pezzi con l'impronta nel nome per sempre
     const tieni = path.basename(f) === 'index.html' ? 'private, no-store' : f.includes(`${path.sep}pezzi${path.sep}`) ? 'private, max-age=31536000, immutable' : 'private, max-age=3600';
-    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni });
+    // Cross-Origin-Opener-Policy: la pagina del gioco sta in un processo suo, e chi torna al Portale lo chiude con tutta la sua memoria (--coop no: senza)
+    const suo = path.basename(f) === 'index.html' && op.coop !== 'no' ? { 'cross-origin-opener-policy': 'same-origin' } : {};
+    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni, ...suo });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
   };
@@ -281,7 +284,12 @@ function accendi(tipo) {
 
 // quanta memoria tengono la pagina e la scheda grafica, come le conta il sistema (quella per cui un iPhone chiude la pagina)
 const pesi = () => {
-  try { return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x)).map((x) => x.trim().replace(/\s+/g, ' ')).join(', '); } catch { return ''; }   // il top di Linux è un altro
+  try {
+    // «top» taglia i nomi: quale WebKit sia (la pagina, WebContent, o la scheda grafica, GPU) lo dice «ps»
+    const nome = (pid, corto) => { try { return execFileSync('ps', ['-p', pid, '-o', 'comm='], { encoding: 'utf8', stdio: 'pipe' }).trim().split('/').at(-1); } catch { return corto; } };
+    return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,pid,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x))
+      .map((x) => { const [peso, pid, ...resto] = x.trim().split(/\s+/); return `${peso} ${nome(pid, resto.join(' '))}`; }).join(', ');
+  } catch { return ''; }   // il top di Linux è un altro
 };
 
 async function apriSafari(nome) {
@@ -472,7 +480,9 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
-      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', '', ''] : []).entries()) {
+      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', ...Array(Math.max(2, Number(op.ritorno) - 1 || 0)).fill('')] : []).entries()) {
+        // chi esce dal gioco torna al Portale e poi lo riapre: due pagine, non una sull'altra
+        if (op.portale) { await pagina.vai(`${server.via()}portale`); await pausa(1500); }
         const da = secondi();
         await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();

@@ -2,7 +2,8 @@ class_name PassoVolo
 extends RefCounted
 ## Che cosa fare adesso, in volo: una parola, la frase della missione, quanto è lontano e dove sta. Si ricava dalla partita e dai segni
 ## dell'HUD, uguale per tutte le missioni e i voli liberi; non cambia niente di come va la partita.
-## Fra gli obiettivi aperti parla del più nuovo di quelli che compaiono in volo (è l'urgenza), altrimenti di quello principale.
+## Fra gli obiettivi aperti parla del più nuovo di quelli che compaiono in volo (è l'urgenza), altrimenti di quello principale. Uno con
+## `in_attesa` (la Battaglia aperta fra una cosa e l'altra) conta solo quando non ce ne sono altri: lì si va dove si vuole.
 
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 
@@ -17,6 +18,8 @@ const CAPO_M: float = 3000.0
 ## l'obiettivo di cui parlare, "" se non ce n'è uno aperto
 static func corrente(dati: Dictionary, stati: Dictionary) -> String:
 	var aperti: Array = stati.keys().filter(func(id: String) -> bool: return stati[id] == 0)
+	if aperti.size() > 1:
+		aperti = aperti.filter(func(id: String) -> bool: return not in_attesa(dati, id))
 	var principale: String = ""
 	for i: int in range(aperti.size() - 1, -1, -1):
 		var id: String = aperti[i]
@@ -25,6 +28,10 @@ static func corrente(dati: Dictionary, stati: Dictionary) -> String:
 		else:
 			return id
 	return principale
+
+
+static func in_attesa(dati: Dictionary, id: String) -> bool:
+	return (dati.get("obiettivi", []) as Array).any(func(o: Dictionary) -> bool: return o["id"] == id and o.get("in_attesa", false))
 
 
 static func _genere(dati: Dictionary, id: String) -> String:
@@ -81,7 +88,9 @@ static func ora(p: Partita, dati: Dictionary, obiettivi: Obiettivi, segnati: Pac
 		passo["meta"] = posti[0]
 		passo["azione"] = &"casa" if cose["casa"] else &"vai"
 		passo["amico"] = cose["casa"]
-	if passo["azione"] == &"esegui":
+	if passo["azione"] == &"esegui" and in_attesa(dati, id):
+		passo["azione"] = &"libero"
+	elif passo["azione"] == &"esegui":
 		var capo: Aereo = _capo(p, io)
 		if capo != null:                  # in formazione, o in cerca di qualcosa che non si vede ancora: si sta col capo
 			passo["azione"] = &"segui"
@@ -96,7 +105,7 @@ static func ora(p: Partita, dati: Dictionary, obiettivi: Obiettivi, segnati: Pac
 		passo["quanti"] = 0
 	elif passo["azione"] == &"casa" and passo["distanza"] < ARRIVA_M and _vuole_atterrare(dati):
 		passo["azione"] = &"atterra"
-	elif passo["azione"] not in [&"casa", &"vai", &"esegui", &"segui"]:
+	elif passo["azione"] not in [&"casa", &"vai", &"esegui", &"segui", &"libero"]:
 		var lontano: float = ARRIVA_M if prima.get("azione", &"") == &"raggiungi" and prima.get("id", "") == id else PARTE_M
 		if passo["distanza"] > lontano:
 			passo["poi"] = passo["azione"]

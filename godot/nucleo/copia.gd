@@ -10,7 +10,7 @@ const COMPOSTI: int = 1 << TYPE_OBJECT | 1 << TYPE_ARRAY | 1 << TYPE_DICTIONARY 
 		| 1 << TYPE_PACKED_FLOAT32_ARRAY | 1 << TYPE_PACKED_FLOAT64_ARRAY | 1 << TYPE_PACKED_STRING_ARRAY | 1 << TYPE_PACKED_VECTOR2_ARRAY | 1 << TYPE_PACKED_VECTOR3_ARRAY
 
 static var _campi: Dictionary[Script, Array] = {}
-static var _condivisi: Array[Script] = [MondoSim, GrigliaQuote, Armi, Armi.Arma, Sagome, Sagome.Sagoma, SchedeVolo.Scheda]
+static var _condivisi: Array[Script] = [MondoSim, GrigliaQuote, RotteMare, Armi, Armi.Arma, Sagome, Sagome.Sagoma, SchedeVolo.Scheda]
 
 
 static func di(o: RefCounted) -> RefCounted:

@@ -29,6 +29,10 @@ const TOCCA_TERRA: float = 1.3                ## m: appena prima di Danni.passo,
 const SFIORO_SU: float = 2.0                  ## m: fase di prova, di quanto resta sopra chi ha toccato piano
 const SFIORO_MURO: float = 8.0                ## m: più affondato di così è un fianco di collina: si riparte più su
 const SFIORO_BOTTA: float = 8.0               ## m/s in giù: più forte di così è una botta, e si sente
+const NAVE_LONTANA: float = 4500.0            ## m: più in là, in una battaglia con decine di navi e di aerei, chi non si vede si muove a passi più lunghi
+const GRUPPO_LONTANO: float = 5000.0
+const DI_RADO_NAVE: int = 6
+const DI_RADO: int = 3                        ## primo con Compiti.GUARDA e divisore dei 30 passi di chi esce: nessuno sguardo si perde
 const PRIMA_DEL_SALTO: int = 36               ## passi fra l'annuncio di un salto e il salto: il tempo di fare nero (Sipario.SECONDI)
 const ESPERIENZA: Dictionary[String, int] = {
 	"novellino": ProfiliIA.Esperienza.NOVELLINO, "normale": ProfiliIA.Esperienza.NORMALE,
@@ -156,6 +160,8 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_gruppo(g)
 	for x: Dictionary in _dati.get("navi", []):
 		_metti_nave(x)
+	for n: Nave in navi:                     # solo da vedere, e solo col buio (EffettiNotte)
+		n.illuminata = ambiente.get("luci", false)
 	Portaerei.prepara(self)
 	for g: GruppoMissione in [gruppi[&"giocatore"]] + elenco:
 		_sul_ponte(g)
@@ -575,10 +581,16 @@ func passo(c: ComandiVolo) -> void:
 		_turni()
 	mischia.passo(self)
 	for g: GruppoMissione in elenco:
-		Compiti.passo(self, g, DT)
+		if infinita == null or not _lontano_da_tutti(g):
+			Compiti.passo(self, g, DT)
+		elif passo_n % DI_RADO == 0:
+			Compiti.passo(self, g, DT * DI_RADO)
 		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
-		Navigazione.passo(self, n, DT)
+		if infinita == null or n.pos.distance_squared_to(giocatore.pos) < NAVE_LONTANA * NAVE_LONTANA or Ondate.sul_ponte(self, n):
+			Navigazione.passo(self, n, DT)
+		elif (passo_n + n.id) % DI_RADO_NAVE == 0:
+			Navigazione.passo(self, n, DT * DI_RADO_NAVE, DI_RADO_NAVE)
 		Cannoni.passo(self, n)
 	for p: Ponte in ponti:
 		p.aggiorna()
@@ -611,7 +623,13 @@ func passo(c: ComandiVolo) -> void:
 		conto.ascolta(eventi[i], self)
 	if infinita != null:
 		infinita.passo(self)
+	Allarme.passo(self)
 	_togli_relitti()
+
+
+func _lontano_da_tutti(g: GruppoMissione) -> bool:
+	var a: Aereo = g.sq.capo if g.sq != null else null
+	return a != null and a.pos.distance_squared_to(giocatore.pos) > GRUPPO_LONTANO * GRUPPO_LONTANO
 
 
 ## i comandi del giocatore, tali e quali. Una bomba si stacca quando il tasto si preme, non finché resta premuto
@@ -919,6 +937,24 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	e.nome = &"siluro" if o.siluro() else &"razzo" if o.razzo() else &"bomba"
 	e.vel = v
 	e.forza = o.scala()
+
+
+## un siluro lanciato dal ponte di una nave: è già in acqua, armato dopo i soliti metri (Flotta)
+func siluro_di_bordo(n: Nave, bersaglio_scelto: Mezzo, tipo_siluro: StringName, dir: Vector3) -> void:
+	var o: Ordigno = Ordigno.new()
+	o.id = _prossimo_id
+	_prossimo_id += 1
+	o.tipo = tipo_siluro
+	o.squadra = n.squadra
+	o.padrone = n.id
+	o.gruppo = n.nome
+	o.mirato = bersaglio_scelto
+	o.pos = Vector3(n.pos.x, 0.0, n.pos.z) + dir * (n.lunga() * 0.5 + 8.0)
+	o.vel = dir
+	o.entra_in_acqua()
+	ordigni.append(o)
+	altri.append(o)
+	evento(Evento.Tipo.SILURO_IN_ACQUA, Vector3(o.pos.x, 0.0, o.pos.z), o.id, n.id).vel = o.vel
 
 
 # ---- fra un'ondata e l'altra ----
@@ -1355,6 +1391,8 @@ func mezzi_di(nome: StringName) -> Array[Mezzo]:
 	t.append_array(in_scena(nome))
 	if per_nave.has(nome) and in_piedi(nome):
 		t.append(per_nave[nome])
+	if schiera.conosce(nome):
+		t.append_array(schiera.in_piedi(nome))
 	return t
 
 
@@ -1416,6 +1454,8 @@ func _posti(nome: StringName) -> Array[Vector3]:
 func vivi(gruppo: StringName) -> int:
 	if per_nave.has(gruppo):
 		return int(in_piedi(gruppo))
+	if schiera.conosce(gruppo):
+		return schiera.vivi(self, gruppo)
 	return (gruppi[gruppo] as GruppoMissione).vivi()
 
 

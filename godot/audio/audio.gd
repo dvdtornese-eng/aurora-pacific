@@ -153,16 +153,6 @@ func evento(e: Evento) -> void:
 			_dal_mondo(e, riga, mio)
 
 
-## uno scoppio della battaglia di sfondo (effetti/sfondo/): solo il suo rumore, più piano, senza toccare musica né radio
-func botto(pos: Vector3, forza: float = 1.0) -> void:
-	var riga: Dictionary = tab.eventi.get(&"ESPLOSIONE", {})
-	if riga.is_empty():
-		return
-	var e := Evento.new(Evento.Tipo.ESPLOSIONE, pos)
-	e.forza = forza
-	_metti_in_coda(riga.get("suoni", []), e, false, -5.0, clampf(forza, 0.5, 2.0), riga)
-
-
 func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 	var chiavi: Array = riga.get("suoni", [])
 	var per_nome: Dictionary = riga.get("per_nome", {})
