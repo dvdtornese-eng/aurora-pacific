@@ -95,17 +95,42 @@ func prova_il_tasto_del_telefono_da_gli_ordini() -> void:
 		uguale(Ordini.attacca_per_me(b), atteso == Ordini.Ordine.ATTACCA, "attacca per te dopo %s" % Ordini.NOMI[atteso])
 
 
-## sul telefono non c'è un tasto in più: l'ordine è un tocco breve sul tasto con l'occhio, che tenuto continua a guardare
-func prova_l_occhio_toccato_da_l_ordine_tenuto_guarda() -> void:
+## un tocco sull'occhio: la camera guarda e, mezzo secondo dopo, parte l'ordine. Due tocchi cambiano nemico e basta.
+func _occhio(comandi: ComandiGiocatore, quando: float, durata: float) -> void:
+	comandi.orologio_ms = quando
+	comandi._dita[0] = &"bersaglio"
+	comandi._premi(&"bersaglio")
+	verifica(comandi.guarda_bersaglio(), "premuto, la vista si gira subito")
+	comandi.orologio_ms = quando + durata
+	comandi._dito_su(0, false)
+
+
+func _ordini_partiti(comandi: ComandiGiocatore, fino_a: float) -> int:
+	comandi.orologio_ms = fino_a
+	var c: ComandiVolo = ComandiVolo.new()
+	comandi.leggi(c, 1)
+	return 1 if c.ordine == Ordini.TASTO else 0
+
+
+func prova_l_occhio_toccato_da_l_ordine_due_tocchi_no() -> void:
 	var comandi: ComandiGiocatore = ComandiGiocatore.new()
 	comandi.con_gregario = true
-	for breve: bool in [true, false]:
-		comandi.orologio_ms = 1000.0
-		comandi._dita[0] = &"bersaglio"
-		comandi._bersaglio_t = 1000.0
-		verifica(not comandi.guarda_bersaglio(), "appena toccato non gira ancora la vista")
-		comandi.orologio_ms = 1000.0 + (100.0 if breve else 600.0)
-		uguale(comandi.guarda_bersaglio(), not breve, "tenuto guarda il nemico")
-		comandi._dito_su(0, false)
-		uguale(comandi._gregario, breve, "solo il tocco breve dà l'ordine")
-		comandi._gregario = false
+	var tasto: Control = Control.new()
+	comandi._pulsanti[&"bersaglio"] = tasto
+	_occhio(comandi, 1000.0, 100.0)
+	uguale(_ordini_partiti(comandi, 1300.0), 0, "l'ordine aspetta l'eventuale secondo tocco")
+	uguale(_ordini_partiti(comandi, 1600.0), 1, "un tocco solo dà l'ordine")
+	uguale(_ordini_partiti(comandi, 1700.0), 0, "una volta sola")
+	_occhio(comandi, 5000.0, 100.0)
+	_occhio(comandi, 5250.0, 100.0)
+	uguale(_ordini_partiti(comandi, 9000.0), 0, "due tocchi non danno ordini")
+	_occhio(comandi, 10000.0, 100.0)
+	uguale(_ordini_partiti(comandi, 10600.0), 1, "il primo tocco, da solo, l'ordine lo dà")
+	_occhio(comandi, 11200.0, 100.0)      # a occhiata ancora aperta: cambia nemico
+	_occhio(comandi, 12500.0, 100.0)
+	uguale(_ordini_partiti(comandi, 16000.0), 0, "sfogliando i nemici non partono altri ordini")
+	_occhio(comandi, 20000.0, 900.0)
+	uguale(_ordini_partiti(comandi, 23000.0), 0, "tenuto guarda e basta")
+	_occhio(comandi, 23100.0, 100.0)
+	uguale(_ordini_partiti(comandi, 24000.0), 1, "dopo averlo tenuto, un tocco vale come primo")
+	tasto.free()
