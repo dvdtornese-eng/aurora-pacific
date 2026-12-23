@@ -3,6 +3,7 @@ import { riscrivi } from './json.mjs';
 import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
 import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
+import { RIPRESE, RIPRESE_AL_MASSIMO, SECONDI, PAROLE_AL_MASSIMO, QUANDI, apertura, durata, soggetti, corta, chiParla, posti, quandi, seNuovo, delGioco, mie, nuovaFrase, togliFrase, radioUsata } from './scena.mjs';
 import { STRUMENTI, PARTI, COMPITI, scelte, aggiungi, nuovoAttacco, ruoloNelCollegamento, compitoNuovo, nuovoId, carico, COMPITO_DI } from './strumenti.mjs';
 import { terreno, dipingiTerreno, disegna, colore, sciogli } from './disegno.mjs';
 import * as fonte from './fonte.mjs';
@@ -15,18 +16,21 @@ const crea = (tag, attr = {}, ...figli) => {
 };
 const parametri = new URLSearchParams(location.search);
 const foto = parametri.has('foto');
-/** le parole che la bozza riscrive (chiave del testo → riga, o righe per il briefing), {} se restano quelle della missione */
-const riscritte = () => Object.keys(s.testi).length ? { testi: { ...s.testi } } : {};
+/** ciò che la bozza aggiunge alla missione: le parole riscritte (chiave del testo → riga, o righe per il briefing), la radio
+ *  nuova e il filmato; {} se restano quelli della missione */
+const riscritte = () => genereFile(s.doc) !== 'missione' ? {} : {
+  ...(Object.keys(s.testi).length && { testi: { ...s.testi } }), ...radioUsata(s.doc, s.radio), ...apertura(s.doc, s.apertura, s.elenco.cat) };
+const aggiunte = () => Object.keys(s.testi).length > 0 || !!s.apertura || mie(s.doc).length > 0;
 /** ciò che si scrive nel file: la bozza con dentro la missione com'è adesso, oppure il documento */
 const documento = () => {
   if (!s.bozza) return s.doc;
-  const { testi, ...resto } = s.bozza;
+  const { testi, radio, apertura: _, ...resto } = s.bozza;
   return { ...resto, [s.bozza.scenario ? 'scenario' : 'missione']: s.doc, ...riscritte() };
 };
 const tela = $('#carta'), c = tela.getContext('2d');
 const vista = { cx: 0, cz: 0, k: .03, larga: 0, alta: 0 };
 const s = { doc: null, testo: '', file: '', oggetti: [], frecce: [], scelto: null, mappa: null, sfondo: null, elenco: null, prima: [],
-  strumento: 'sposta', parte: 'usa', opzioni: {}, collega: null, testi: {}, parole: null,
+  strumento: 'sposta', parte: 'usa', opzioni: {}, collega: null, testi: {}, parole: null, radio: {}, voci: {}, apertura: null, filmato: false, aperti: {},
   strati: { flotta: true, nave: true, aereo: true, edificio: true, cannone: true, terra: true, ronda: true, partenza: true, punto: false, area: true, fumo: true, frecce: true, portate: false } };
 const carte = new Map(), velocita = new Map();
 
@@ -62,7 +66,12 @@ async function apri(file) {
   // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei (una missione nuova: da com'è salvata)
   s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza?.nuova ? structuredClone(s.doc) : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
   s.testi = { ...s.bozza?.testi };
-  s.parole = genereFile(s.doc) !== 'missione' ? null : await fonte.dato(`campagna/testi/${s.base}.json`).then(d => d.testi, () => null);
+  s.radio = structuredClone(s.bozza?.radio || {});
+  s.apertura = structuredClone(s.bozza?.apertura === 'originale' ? 'originale' : s.bozza?.apertura?.riprese ? { riprese: s.bozza.apertura.riprese } : null);
+  const scritti = genereFile(s.doc) !== 'missione' ? null : await fonte.dato(`campagna/testi/${s.base}.json`).catch(() => null);
+  s.parole = scritti?.testi || null;
+  s.voci = scritti?.voci || {};
+  s.filmato = genereFile(s.doc) === 'missione' && !s.bozza?.nuova && await fonte.dato(`campagna/filmati/${s.base}.json`).then(() => true, () => false);
   s.gioco = null;
   s.salvato = s.testo;
   s.prima = []; s.scelto = null; s.collega = null; s.strumento = 'sposta';
@@ -143,7 +152,7 @@ async function scrivi(file, testo, nuovo) {
   try { return await fonte.salva(file, testo, nuovo); }
   catch (e) { messaggio('Non salvato: ' + e.message); return null; }
 }
-const cambiata = () => s.salvato !== s.testo || riscrivi(s.testo, documento()) !== s.testo || !s.bozza && Object.keys(s.testi).length > 0;
+const cambiata = () => s.salvato !== s.testo || riscrivi(s.testo, documento()) !== s.testo || !s.bozza && genereFile(s.doc) === 'missione' && aggiunte();
 function bottoni() {
   const missione = genereFile(s.doc) === 'missione';
   $('#nuova').hidden = !s.scrive || !s.elenco.modelli;
@@ -282,7 +291,7 @@ function finestraNuova() {
 async function prova() {
   s.gioco = { attesa: true }; avvisi();
   $('#controlli').open = true;
-  s.gioco = await fonte.controlla(s.doc, s.base, { bozza: !!s.bozza, nuova: !!s.bozza?.nuova }).catch(e => ({ errori: [`Il controllo non è riuscito: ${e.message}`], avvisi: [], partite: [] }));
+  s.gioco = await fonte.controlla(s.doc, s.base, { bozza: !!s.bozza, nuova: !!s.bozza?.nuova, ...riscritte() }).catch(e => ({ errori: [`Il controllo non è riuscito: ${e.message}`], avvisi: [], partite: [] }));
   avvisi();
 }
 /** uno scenario non ha la prova automatica: non si gioca né si pubblica se i controlli trovano errori */
@@ -586,6 +595,7 @@ function impostazioni(dentro) {
     dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
   }
   parole(dentro);
+  if (genereFile(s.doc) === 'missione') { radio(dentro); filmato(dentro); }
 }
 
 /** dove sta nelle tue campagne: nel menu del gioco le missioni si raccolgono per campagna e capitolo, in ordine di numero */
@@ -633,6 +643,82 @@ function parole(dentro) {
   for (const o of s.doc.obiettivi || []) campo(o.testo, o.quando ? 'obiettivo che compare in volo' : 'obiettivo', 2);
   (s.doc.stelle || []).forEach((st, i) => campo(st.testo, `stella ${i + 1}`, 1));
   dentro.append(crea('p', { className: 'muto', textContent: 'Un briefing riscritto si legge e basta: la voce registrata diceva altro.' }));
+}
+
+/** un pezzo del pannello che si apre e si chiude, e resta com'era quando il pannello si ridisegna */
+const cassetto = (id, titolo) => crea('details', { open: !!s.aperti[id], ontoggle: e => { s.aperti[id] = e.target.open; } }, crea('summary', { textContent: titolo }));
+const scegliFra = (voci, valore, cambia, dati = {}) => {
+  const sel = crea('select', { onchange: e => cambia(e.target.value) }, ...voci.map(([v, t]) => new Option(t, v)));
+  sel.value = valore;
+  Object.assign(sel.dataset, dati);
+  return sel;
+};
+const riga = (nome, campo) => crea('label', {}, crea('span', { textContent: nome }), campo);
+/** la radio: le frasi della missione da riscrivere e quelle tue, col momento in cui si sentono */
+function radio(dentro) {
+  if (!s.parole) return;
+  const pezzo = cassetto('radio', 'La radio');
+  pezzo.id = 'radio';
+  const voci = Object.keys(s.voci).map(v => [v, chiParla(s.voci, v)]);
+  const scritta = (nome, valore, dati, cambia) => {
+    const e = crea('textarea', { rows: 2, maxLength: 200, value: valore, onchange: () => { e.value = cambia(corta(e.value)); tastoSalva(); } });
+    Object.assign(e.dataset, dati);
+    return crea('label', { className: 'parole' }, crea('span', { textContent: nome }), e);
+  };
+  for (const { chiave, innesco } of mie(s.doc)) {
+    const r = s.radio[chiave] ||= { voce: voci[0]?.[0], testo: '' }, se = innesco.se, n = chiave.split('.').pop();
+    const ancora = () => { rileggi(); tastoSalva(); };
+    const numero = (nome, campo, min, max) => riga(nome, crea('input', { type: 'number', min, max, value: se[campo], onchange: e => {
+      if (e.target.value === '') return;
+      segna(); se[campo] = Math.min(max, Math.max(min, Math.round(+e.target.value))); ancora();
+    } }));
+    const blocco = crea('fieldset', {},
+      scritta('la tua frase', r.testo, { frase: n }, t => (r.testo = t || r.testo)),
+      riga('chi parla', scegliFra(voci, r.voce, v => { r.voce = v; tastoSalva(); }, { voce: n })),
+      riga('quando', scegliFra(quandi(s.doc).map(q => [q, QUANDI[q]]), se.tipo, v => { segna(); innesco.se = seNuovo(s.doc, v); ancora(); }, { quando: n })));
+    if (se.tipo === 'tempo') blocco.append(numero('secondi', 'secondi', 0, 900));
+    if (se.tipo === 'abbattuti') blocco.append(numero('quanti', 'almeno', 1, 60));
+    if (se.tipo === 'distanza') blocco.append(riga('vicino a', scegliFra(posti(s.doc), se.b, v => { segna(); se.b = v; ancora(); })), numero('a metri', 'sotto_m', 100, 20000));
+    if (se.tipo === 'obiettivo') blocco.append(
+      riga('obiettivo', scegliFra(s.doc.obiettivi.map((o, i) => [o.id, (s.testi[o.testo] || s.parole[o.testo]?.it || `obiettivo ${i + 1}`).slice(0, 60)]), se.id, v => { segna(); se.id = v; ancora(); })),
+      riga('se', scegliFra([['riuscito', 'riesce'], ['fallito', 'fallisce']], se.stato, v => { segna(); se.stato = v; ancora(); })));
+    blocco.append(crea('button', { textContent: 'Togli la frase', onclick: () => { segna(); togliFrase(s.doc, chiave); delete s.radio[chiave]; ancora(); } }));
+    pezzo.append(blocco);
+  }
+  pezzo.append(crea('button', { id: 'frase', textContent: 'Aggiungi una frase', disabled: !voci.length, onclick: () => {
+    segna();
+    if (!nuovaFrase(s.doc, s.base, s.radio, voci[0][0])) messaggio('Le frasi tue sono già tante.');
+    s.aperti.radio = true; rileggi(); tastoSalva();
+  } }), crea('p', { className: 'muto', textContent: `Al massimo ${PAROLE_AL_MASSIMO} parole. Le frasi tue o riscritte si leggono in basso, senza voce.` }));
+  for (const { chiave, quando } of delGioco(s.doc)) {
+    const originale = s.parole[chiave];
+    if (!originale) continue;
+    const del_gioco = (originale.frasi || [originale]).map(f => f.it).join(' ');
+    pezzo.append(scritta(`${chiParla(s.voci, originale.voce)}, ${quando}`, s.testi[chiave] ?? del_gioco, { t: chiave }, t => {
+      if (!t || t === del_gioco) delete s.testi[chiave]; else s.testi[chiave] = t;
+      return s.testi[chiave] ?? del_gioco;
+    }));
+  }
+  dentro.append(pezzo);
+}
+/** il filmato d'apertura: nessuno, quello della missione, o le riprese scelte qui */
+function filmato(dentro) {
+  const pezzo = cassetto('filmato', 'Il filmato d’apertura'), f = s.apertura;
+  pezzo.id = 'filmato';
+  const ancora = () => { s.gioco = null; s.aperti.filmato = true; rileggi(); tastoSalva(); };
+  pezzo.append(riga('filmato', scegliFra([['', 'Nessuno'], ...(s.filmato || f === 'originale' ? [['originale', 'Quello della missione']] : []), ['mio', 'Scelgo io le riprese']],
+    f === 'originale' ? f : f ? 'mio' : '', v => { s.apertura = v === 'mio' ? { riprese: [{ tipo: 'giro', chi: 'giocatore', s: 3 }] } : v || null; ancora(); }, { filmato: 'scelta' })));
+  if (f?.riprese) {
+    const chi = soggetti(s.doc).map(x => [x.chi, x.nome]);
+    f.riprese.forEach((r, i) => pezzo.append(crea('fieldset', {},
+      riga(`ripresa ${i + 1}`, scegliFra(Object.entries(RIPRESE).map(([id, x]) => [id, x.nome]), r.tipo, v => { r.tipo = v; ancora(); }, { ripresa: i })),
+      riga('di chi', scegliFra(chi, chi.some(x => x[0] === r.chi) ? r.chi : 'giocatore', v => { r.chi = v; ancora(); }, { chi: i })),
+      riga('secondi', crea('input', { type: 'number', min: SECONDI[0], max: SECONDI[1], step: 0.5, value: r.s, onchange: e => { r.s = Math.min(SECONDI[1], Math.max(SECONDI[0], +e.target.value || r.s)); ancora(); } })),
+      crea('button', { textContent: 'Togli la ripresa', onclick: () => { f.riprese.splice(i, 1); ancora(); } }))));
+    pezzo.append(crea('button', { id: 'ripresa', textContent: 'Aggiungi una ripresa', disabled: f.riprese.length >= RIPRESE_AL_MASSIMO, onclick: () => { f.riprese.push({ tipo: 'accanto', chi: 'giocatore', s: 3 }); ancora(); } }),
+      crea('p', { className: 'muto', textContent: `In tutto ${durata(f.riprese)} secondi. Finisce sempre sul tuo aereo, e passa ai comandi.` }));
+  }
+  dentro.append(pezzo);
 }
 
 /** se è un'ondata, di che parte */

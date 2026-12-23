@@ -62,7 +62,7 @@ func _ready() -> void:
 	var bozza: Dictionary = Bozza.leggi(scritta)
 	var schieramento: Dictionary = Bozza.scenario(scritta) if bozza.is_empty() else {}
 	if not bozza.is_empty():               # prima di ogni schermata: nessuna deve leggere la carriera vera
-		Bozza.apri(Bozza.testi(scritta), bozza)
+		Bozza.apri(Bozza.testi(scritta), bozza, {}, Bozza.filmato(scritta))
 		missione = bozza
 	elif not schieramento.is_empty():
 		_apri_battaglia(schieramento)
@@ -105,7 +105,7 @@ func _gioca_la_mia(testo: String) -> void:
 	_lascia_la_bozza()
 	var prima: Dictionary = missione
 	if schieramento.is_empty():
-		Bozza.apri(Bozza.testi(testo), mia)
+		Bozza.apri(Bozza.testi(testo), mia, {}, Bozza.filmato(testo))
 		missione = mia
 	else:
 		_apri_battaglia(schieramento)
@@ -320,11 +320,20 @@ func _comincia_il_volo() -> void:
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
 	if missione.has("scuola"):
 		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
-	var via: String = FILMATI % missione.get("id", "")
-	if not Bozza.aperta and FileAccess.file_exists(via):   # il filmato inquadra chi c'era nella missione di partenza
-		var f: Filmato = Filmato.da_file(via)
-		if f != null:
-			(attuale as ScenaVolo).regia.proietta(f)
+	var f: Filmato = apertura_di(String(missione.get("id", "")))
+	if f != null:
+		(attuale as ScenaVolo).regia.proietta(f)
+
+
+## il filmato d'apertura, null se non c'è: quello della missione; in una bozza quello scelto nello studio (chi quel filmato
+## cerca e non c'è più viene saltato dalla regia)
+static func apertura_di(id: String) -> Filmato:
+	if Bozza.aperta and Bozza.apertura is Dictionary:
+		return Filmato.da_dizionario({"id": id, "comandi_fermi": true, "inquadrature": Bozza.apertura["inquadrature"]})
+	var via: String = FILMATI % id
+	if (Bozza.aperta and Bozza.apertura != "originale") or not FileAccess.file_exists(via):
+		return null
+	return Filmato.da_file(via)
 
 
 func _partita_finita(_esito: StringName) -> void:
