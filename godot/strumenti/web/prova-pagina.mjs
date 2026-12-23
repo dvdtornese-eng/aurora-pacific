@@ -579,6 +579,19 @@ try {
     await c.close();
   }
 
+  // la sessione scade a gioco aperto: il pacchetto della missione non arriva e «riprova» dal gioco non basterebbe mai
+  const lunga = await nuovo();
+  const z = await lunga.newPage();
+  await z.goto(URL_GIOCO);
+  await z.waitForSelector('#attesa', { state: 'detached', timeout: 20000 });
+  senzaAccesso = true;
+  await z.evaluate(() => window.auroraPagina.chiediPacchetto('aerei-f4f'));
+  const chiede = await z.waitForSelector('#attesa.guasto', { timeout: 10000 }).then(() => true, () => false);
+  prova('accesso scaduto mentre si gioca: la pagina chiede di rientrare', chiede && (await z.textContent('#riprova')) === 'Entra' && await z.isVisible('#riprova') && await z.evaluate(() => window.auroraPagina.statoPacchetto('aerei-f4f')) === -1,
+    chiede ? await z.textContent('#nota') : 'nessun avviso');
+  await lunga.close();
+  senzaAccesso = false;
+
   const altro = await nuovo();
   const q = await altro.newPage();
   senzaAccesso = true;

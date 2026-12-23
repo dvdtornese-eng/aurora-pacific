@@ -126,7 +126,7 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
-	notte.piste.prepara(p)
+	notte.prepara(p)
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -303,7 +303,7 @@ func evento(e: Evento) -> void:
 			if e.chi == aerei.giocatore and _scena != null:
 				_scena.regia.scuoti(clampf(0.12 + 0.45 * e.forza, 0.12, 0.6))
 				if not _aereo(e.da):
-					_scena.regia.colpo_secco(0.6)         # la mitragliera di una nave o di terra
+					_scena.regia.colpo_secco(0.9)         # la mitragliera di una nave o di terra: nella missione vera 0,6 erano 2 punti, non si vedeva
 		Evento.Tipo.COLPO_NAVE:
 			traccianti.a_segno(e.da, e.pos)
 			_centro(e, e.pos, 1.3)

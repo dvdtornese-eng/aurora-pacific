@@ -52,6 +52,8 @@ func _ready() -> void:
 	KitMenu.punto_finto = HudVolo.punto_prova
 	var id: StringName = StringName(_opzioni.get("missione", "dogfight"))
 	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3")), "carico": "si" if _opzioni.has("razzi") or _opzioni.has("carico") else "pulito"}
+	if _opzioni.has("scenario"):                 # la battaglia aperta: midway, natale… (senza, quello di oggi)
+		scelte["scenario"] = _opzioni["scenario"]
 	if _opzioni.has("giorno"):
 		scelte["giorno"] = _opzioni["giorno"]
 	var dati: Dictionary = Modi.missione(id, scelte) if Modi.ha(id) else Campagna.missione(id)

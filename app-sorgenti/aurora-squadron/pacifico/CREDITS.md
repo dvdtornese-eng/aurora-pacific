@@ -427,3 +427,9 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 ## Gioco Godot: voci (22/12)
 
 - Battute in inglese e giapponese sintetizzate con **Qwen3-TTS 1.7B** (Apache 2.0), voci disegnate da una descrizione: nessuna persona imitata. Dettagli in `docs/godot/g1/personaggi/VOLTI-PARLANTI.md`.
+
+## Gioco Godot: emblemi e quote delle mappe (23/12)
+
+- Emblemi (`godot/interfaccia/emblemi/`): disegnati da noi.
+- Quote delle mappe (`godot/dati/mappe/`), dal mosaico Terrain Tiles: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+- Controllo completo di licenze e autori: `docs/godot/LICENZE-G9.md`.
