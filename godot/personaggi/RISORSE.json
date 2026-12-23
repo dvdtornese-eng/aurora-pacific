@@ -58,7 +58,7 @@
    "autore": "Davide Tornese, con Meshy",
    "licenza": "meshy"
   },
-  {
+  {"file": "pilota-cabina/casco_*.png", "origine": "Maschera del casco: disegnata da strumenti/interfaccia/maschera_casco.py sulla UV del modello del pilota di cabina", "autore": "Progetto Aurora Pacific", "licenza": "propria"}, {
    "file": "pilota-cabina/usa.glb",
    "origine": "Pilota americano seduto del gioco web (modelli/pilota-usa.glb), fatto con Meshy sull'account di Davide il 13/12/2026 (modello 01a26ebe-2db1-7711-9723-81ed724ccd0b)",
    "autore": "Davide Tornese, con Meshy",

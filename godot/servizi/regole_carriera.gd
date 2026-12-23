@@ -111,6 +111,7 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	if not volo["finito"] and secondi < VOLO_MINIMO_S:
 		return rapporto
 	rapporto["contato"] = true
+	var in_vendita_prima: Array[String] = RegoleOfficina.in_vendita(c)
 	var righe: Array = rapporto["righe"]
 	var blocco: Dictionary = c.get_or_add(DocumentoCarriera.CHIAVE, {})
 	blocco["f"] = maxi(blocco.get("f", 0), DocumentoCarriera.FORMATO_GODOT)
@@ -157,13 +158,10 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	c["abbattuto"] += volo["volte_abbattuto"]
 	for k: String in ["bombardieri", "terra", "navi", "portaerei", "appontaggi", "atterraggi", "schianti"]:
 		c[k] += volo[k]
-	# un aereo resta nell'hangar dalla prima missione finita volandolo
-	var aereo: String = str(esito.get("aereo", ""))
-	if aereo != "" and chiave != "" and volo["vinta"]:
-		var aerei: Dictionary = blocco.get_or_add("aerei", {})
-		if not aerei.has(aereo):
-			aerei[aereo] = Carriera.oggi()
-			rapporto["aerei"].append(aereo)
+	# gli aerei non si regalano più: con questa missione qualcuno può essere andato in vendita nell'officina (R17)
+	for id: String in RegoleOfficina.in_vendita(c):
+		if not in_vendita_prima.has(id):
+			rapporto["aerei"].append(id)
 	if volo["vinta"] and chiave != "":
 		rapporto["compagni"] = Compagni.chiudi_volo(c, esito.get("dati_missione", {}), esito.get("compagni", []))
 	rapporto["medaglie"] = assegna(c, volo)
