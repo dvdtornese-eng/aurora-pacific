@@ -315,6 +315,7 @@ func spegni(id: int) -> void:
 
 
 func evento(e: Evento) -> void:
+	notte.proiettori.evento(e, viste)        # i proiettori si accendono solo ad attacco iniziato
 	match e.tipo:
 		Evento.Tipo.SPARO: _sparo(e)
 		Evento.Tipo.COLPO_AEREO:
