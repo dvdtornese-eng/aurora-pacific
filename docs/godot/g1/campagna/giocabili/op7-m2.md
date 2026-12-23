@@ -36,7 +36,7 @@
 | fletcher | cacciatorpediniere | -1500, 700 | 170 | 20 |
 | boyd | cacciatorpediniere | -1250, -1150 | 170 | 20 |
 
-Finché manca il modello giusto: `enterprise` usa `yorktown`, `belleauwood` usa `yorktown`.
+Finché manca il modello giusto: `enterprise` usa `yorktown`.
 
 ## Come va, secondo per secondo
 

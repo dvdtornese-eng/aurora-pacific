@@ -1,0 +1,130 @@
+{
+ "id": "tone",
+ "categoria": "nave",
+ "nome": "Incrociatore classe Tone",
+ "versione": 1,
+ "veste": "mogami",
+ "misure": [
+  19.4,
+  36.02,
+  201.6
+ ],
+ "scatola": [
+  [
+   -9.694,
+   -5.894,
+   -100.82
+  ],
+  [
+   9.706,
+   30.129,
+   100.78
+  ]
+ ],
+ "scena": "res://mezzi/navi/tone/tone.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 52761,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Tone e Chikuma: quattro torri tutte a prua, poppa libera per gli idrovolanti.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 5.9,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    6.737,
+    -66.34
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    8.563,
+    -49.755
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    6.6,
+    -35.18
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    8.983,
+    -22.113
+   ],
+   "guarda": "prua"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    19.528,
+    -7.036
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    16.599,
+    9.046
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    29.292,
+    26.134
+   ]
+  ],
+  "bocche": [
+   [
+    -7.202,
+    7.811,
+    2.01
+   ],
+   [
+    7.202,
+    7.811,
+    2.01
+   ],
+   [
+    -7.202,
+    7.811,
+    16.082
+   ],
+   [
+    7.202,
+    7.811,
+    16.082
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Sovrastrutture del Mogami.",
+  "Gli idrovolanti a poppa non ci sono."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)",
+  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "id": "porter",
+ "categoria": "nave",
+ "nome": "Cacciatorpediniere conduttore classe Porter",
+ "versione": 1,
+ "veste": "fletcher",
+ "misure": [
+  11.3,
+  34.34,
+  116.1
+ ],
+ "scatola": [
+  [
+   -5.651,
+   -4.113,
+   -58.058
+  ],
+  [
+   5.649,
+   30.223,
+   58.042
+  ]
+ ],
+ "scena": "res://mezzi/navi/porter/porter.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 45248,
+  "lontano": 5800
+ },
+ "texture_px": 2048,
+ "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 900,
+ "pescaggio": 4.1,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    4.857,
+    -39.225
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    8.645,
+    -29.318
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    2.817,
+    32.148
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    2.817,
+    40.64
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    13.599,
+    -21.23
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    13.599,
+    -11.12
+   ],
+   [
+    0.0,
+    11.656,
+    4.044
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    25.255,
+    -17.186
+   ]
+  ],
+  "bocche": [
+   [
+    -3.727,
+    4.857,
+    -8.088
+   ],
+   [
+    3.727,
+    4.857,
+    -8.088
+   ],
+   [
+    -3.727,
+    4.857,
+    8.088
+   ],
+   [
+    3.727,
+    4.857,
+    8.088
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Gli alberi a treppiede dei Porter non ci sono."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «fletcher» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

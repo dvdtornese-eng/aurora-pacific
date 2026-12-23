@@ -1,0 +1,138 @@
+{
+ "id": "takao",
+ "categoria": "nave",
+ "nome": "Incrociatore classe Takao",
+ "versione": 1,
+ "veste": "mogami",
+ "misure": [
+  20.4,
+  36.95,
+  203.8
+ ],
+ "scatola": [
+  [
+   -10.194,
+   -5.894,
+   -101.921
+  ],
+  [
+   10.206,
+   31.052,
+   101.88
+  ]
+ ],
+ "scena": "res://mezzi/navi/takao/takao.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 55875,
+  "lontano": 5776
+ },
+ "texture_px": 4096,
+ "uso": "Takao, Atago, Maya, Chokai: la torre di comando grande e massiccia.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 5.9,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    6.944,
+    -62.492
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    6.803,
+    -45.421
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    8.825,
+    -29.569
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    8.181,
+    43.897
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_5",
+   "centro": [
+    0.0,
+    5.515,
+    60.155
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    20.126,
+    -7.113
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    17.107,
+    9.145
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    30.189,
+    26.419
+   ]
+  ],
+  "bocche": [
+   [
+    -7.573,
+    8.051,
+    2.032
+   ],
+   [
+    7.573,
+    8.051,
+    2.032
+   ],
+   [
+    -7.573,
+    8.051,
+    16.258
+   ],
+   [
+    7.573,
+    8.051,
+    16.258
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il resto è del Mogami."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Takao-class_cruiser [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

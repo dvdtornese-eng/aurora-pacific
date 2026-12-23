@@ -105,7 +105,7 @@
   {"id": "non_spara_piu", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "finita", "secondi": 2}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mia_1", "secondi": 0}, {"tipo": "dopo", "innesco": "mia_2", "secondi": 0}]}]}, "allora": [{"tipo": "contraerea", "stato": "ferma"}, {"tipo": "radio", "battuta": "op9-m2.radio.non_spara_piu", "da": "giocatore"}]},
   {"id": "ci_ha_scansati", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "finita", "secondi": 2}, {"tipo": "non", "di": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mia_1", "secondi": 0}, {"tipo": "dopo", "innesco": "mia_2", "secondi": 0}]}}]}, "allora": [{"tipo": "radio", "battuta": "op9-m2.radio.ci_ha_scansati", "da": "giocatore"}]}
  ],
- "ripiego_modelli": {"musashi": "yamato", "haguro": "mogami", "tone": "mogami", "noshiro": "nagara", "shimakaze": "fubuki", "akishimo": "fubuki", "kiyoshimo": "fubuki"},
+ "ripiego_modelli": {"musashi": "yamato", "haguro": "mogami", "noshiro": "nagara", "shimakaze": "fubuki", "akishimo": "fubuki", "kiyoshimo": "fubuki"},
  "storici": [
   {"campo": "ambiente.ora", "fatto": "Il terzo attacco alla Musashi durò dalle 13:31 alle 13:55; gli ultimi cominciarono verso le 15:15", "fonti": ["F25"]},
   {"campo": "gruppi", "fatto": "Due Hellcat della Essex mitragliarono per primi, poi gli Helldiver del VB-15, poi sei Avenger a coppie da lati opposti: quattro siluri a segno, due per fianco", "fonti": ["F25"]},

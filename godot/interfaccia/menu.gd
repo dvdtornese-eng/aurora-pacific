@@ -190,6 +190,10 @@ func apri_voce(quale: StringName) -> void:
 	match quale:
 		&"hangar":
 			apri_hangar()
+		&"scuola":                                  # un tocco e si è in volo: chi impara non deve scegliere niente
+			SceltaVolo.scegli(&"scuola")
+			_scrivi_casa()
+			vola()
 		&"volo":
 			var battaglie: SchermoBattaglie = SchermoBattaglie.new()
 			battaglie.scelta.connect(_scegli_volo)

@@ -784,13 +784,13 @@
    "pt": "VOLTE PARA CASA"
   },
   "segno.fatto": {
-   "en": "GOOD",
-   "it": "BENE",
-   "es": "BIEN",
-   "fr": "BIEN",
-   "de": "GUT",
-   "ja": "よし",
-   "pt": "BOM"
+   "en": "BRAVO!",
+   "it": "BRAVO!",
+   "es": "¡BRAVO!",
+   "fr": "BRAVO !",
+   "de": "BRAVO!",
+   "ja": "いいぞ！",
+   "pt": "BOA!"
   },
   "dito.sinistra": {
    "en": "Drag left",

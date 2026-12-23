@@ -28,7 +28,9 @@ void fragment() {
 	vec3 sguardo = normalize(v_posto - CAMERA_POSITION_WORLD);
 	vec3 riflesso = reflect(sguardo, n);
 	float taglio = 0.04 + 0.96 * pow(1.0 - clamp(dot(-sguardo, n), 0.0, 1.0), 5.0);
-	float sole = pow(max(dot(riflesso, sole_dir), 0.0), 900.0) * lampo;
+	// il disco del sole più un alone: col solo disco (mezzo grado o poco più) sul tettuccio non lo si vedeva quasi mai
+	float verso_sole = max(dot(riflesso, sole_dir), 0.0);
+	float sole = (pow(verso_sole, 900.0) + 0.22 * pow(verso_sole, 60.0)) * lampo;
 	float copre = clamp(velo + taglio, 0.0, 0.85);
 	// il colore si divide per quanto copre: l'alfa di Godot lo rimoltiplica
 	vec3 luce = da_foto(tinta) * sole_colore * velo * 0.35 + cielo_colore(vec3(riflesso.x, abs(riflesso.y), riflesso.z)) * taglio + sole_colore * sole;
