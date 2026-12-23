@@ -107,9 +107,10 @@ await prova('ogni strumento della barra mette qualcosa di valido in uno scenario
 // contraerea) e passa nell'involucro che il sito accetta. AGGIORNA=1 riscrive l'esemplare che il gioco vero gioca
 await prova('lo scenario di Midway si cambia dallo studio e non perde niente', () => {
   const t = readFileSync(join(DATI, 'modi/midway.json'), 'utf8'), d = JSON.parse(t), ctx = { cat, mappa: risorse(d).mappa };
-  d.cannoni.at(-1).respiro = 2;
+  d.cannoni.at(-1).respiro = 3;
   const metti = (strumento, o, p) => { const r = aggiungi(d, strumento, { parte: 'usa', ...o }, p, ctx); assert.ok(r.dati, `${strumento}: ${r.no}`); return r.dati; };
-  metti('cannone', { arma: 'mitragliere_127' }, [-2900, 300]);
+  const pezzo = metti('cannone', { arma: 'mitragliere_127' }, [-2900, 300]), gemello = d.cannoni.find(c => c.arma === 'mitragliere_127');
+  assert.deepEqual([pezzo.efficacia, pezzo.respiro], [gemello.efficacia, gemello.respiro], 'il pezzo aggiunto non tira come gli altri');
   metti('edificio', { tipo: 'hangar_caccia' }, [-2400, 250]);
   metti('nave', { tipo: cat.navi.find(n => n.parte === 'usa' && n.classe === 'cacciatorpediniere').id }, [9200, -11000]);
   metti('caccia', { tipo: 'f4f' }, [-2700, 200]);
@@ -117,7 +118,7 @@ await prova('lo scenario di Midway si cambia dallo studio e non perde niente', (
   assert.equal(contenuto(bozza), d);
   senzaErrori(d, 'Midway cambiata');
   const scritto = JSON.parse(riscrivi(t, bozza));
-  assert.equal(scritto.scenario.cannoni.at(-2).respiro, 2);
+  assert.equal(scritto.scenario.cannoni.at(-2).respiro, 3);
   const file = join(DATI, '..', 'prove', 'base', 'bozza_midway.json');
   if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
 });
