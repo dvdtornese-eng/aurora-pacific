@@ -779,7 +779,7 @@ class Alta:
 
     # ---- niente tappeti (23/12: «mica solo palme allineate e coperte per km»): appezzamenti, stradine, radure ----
     APPEZZAMENTI = 260.0                         # lato medio di un appezzamento di piantagione, metri
-    RADURE = 1.15                                # da questo valore del rumore in su si apre una radura nel bosco (9 = mai)
+    RADURE = 1.35                                # da questo valore del rumore in su si apre una radura nel bosco (9 = mai)
 
     def appezzamenti(self, x, z):
         """Poligoni irregolari (celle di Voronoi su una griglia mossa): per ogni punto un numero 0..1, uguale in tutto il suo
@@ -830,10 +830,12 @@ class Alta:
         # radure nel bosco: erba e terra al posto delle chiome (non nella savana, che è già a macchie, né sulle pareti)
         radura = (liscio(self.RADURE, self.RADURE + 0.22, rumore) * liscio(0.55, 0.75, s.chiome) * (s.palmeto < 0.3)
                   * (s.erbalta < 0.3) * liscio(0.75, 0.55, s.pend))
+        # le radure stanno a gruppi, con lunghi tratti di bosco fitto in mezzo: sparse dappertutto dall'alto sembrano macchie di malattia
+        radura *= liscio(-0.1, 0.7, self.n["radure"](s.x * 0.23 + 911.0, s.z * 0.23 - 377.0))
         if radura.max() > 0.0:
             erba = self.tinta(s, "erba", "erba2", liscio(-0.7, 0.9, s.minuto + 0.5 * s.fine))
             erba = sopra(erba, colore(*self.t["terra"]), liscio(0.7, 1.7, s.fine - 0.6 * s.minuto) * 0.5)
-            s.c = sopra(s.c, erba, radura * 0.9)
+            s.c = sopra(s.c, erba, radura * 0.68)      # non del tutto erba: da lontano resta un verde vicino al bosco
             s.chiome *= 1.0 - radura
             s.bosco = s.bosco * (1.0 - radura)
             s.erbalta = np.maximum(s.erbalta, radura * liscio(0.2, 1.1, s.fine + 0.4 * s.minuto))
