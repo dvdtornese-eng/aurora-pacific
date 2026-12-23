@@ -114,7 +114,7 @@ func applica(v: VoceAudio) -> void:
 	l.max_db = minf(l.volume_db + DA_VICINO_DB, 0.0)
 	l.pitch_scale = altezza
 	l.attenuation_filter_cutoff_hz = (650.0 + 15000.0 * exp(-d / 700.0)) * (0.35 if nell_abitacolo else 1.0)
-	l.attenuation_filter_db = -30.0
+	l.attenuation_filter_db = 0.0 if v.scheda.chiaro else -30.0
 
 
 ## una volta per fotogramma
