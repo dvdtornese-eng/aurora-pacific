@@ -611,6 +611,7 @@ func passo(c: ComandiVolo) -> void:
 		conto.ascolta(eventi[i], self)
 	if infinita != null:
 		infinita.passo(self)
+	Allarme.passo(self)
 	_togli_relitti()
 
 
