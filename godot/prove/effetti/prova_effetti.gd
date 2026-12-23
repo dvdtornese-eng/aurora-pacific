@@ -414,9 +414,13 @@ func prova_gli_spari_si_contano() -> void:
 	for arma: StringName in Effetti.COLPI_VISTI:
 		verifica(Effetti.COLPI_VISTI[arma] <= 10.0, "%s: l'occhio li conta" % arma)
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	verifica(codice.contains("dt_ * piccolo * 1.35") and codice.contains("rh * 7.0"), "i traccianti restano fili sottili e lunghi, non triangoli grossi")
+	# Davide, 23/12: il tracciante è una linea breve e sottile, mai un solido: non s'ingrossa, non ha la testa larga e la coda a punta, non cade
+	verifica(codice.contains("float rt = dt_ * piccolo;") and codice.contains("float rh = dh * piccolo;"), "larga gli stessi punti a ogni distanza")
+	verifica(codice.contains("float d = length(vec2(dal_filo, oltre));"), "uguale da un capo all'altro, niente cono")
+	verifica(codice.contains("return da + vel * s;") and not codice.contains("t * t"), "dritta: nessuna caduta disegnata")
 	for t: Dictionary in Traccianti.TIPI:
-		verifica(float(t["lungo"]) >= 35.0, "%s: una scia lunga come nel vecchio gioco, non uno stecchino (%.0f m)" % [t["nome"], t["lungo"]])
+		var di_bordo: bool = String(t["nome"]).begins_with("contraerea")
+		verifica(float(t["lungo"]) <= (90.0 if di_bordo else 30.0), "%s: una linea breve (%.0f m)" % [t["nome"], t["lungo"]])
 		var corpo: Vector3 = t["cuore"]
 		verifica(corpo.x <= 1.0 and corpo.y >= 0.55, "%s: giallo, non arancio" % t["nome"])
 
@@ -437,7 +441,7 @@ func prova_i_traccianti_si_spengono() -> void:
 		verifica(String(t["nome"]).begins_with("contraerea") or float(t["brucia"]) / Traccianti.LENTO <= 1.3, "%s si spegne in un secondo circa" % t["nome"])
 	# lo shader fa gli stessi conti di traccianti.gd: il numero scritto due volte deve essere lo stesso
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	for n: Array in [["LENTO", Traccianti.LENTO], ["FILO", Traccianti.FILO], ["CEDE", Traccianti.CEDE], ["G", Traccianti.G]]:
+	for n: Array in [["LENTO", Traccianti.LENTO], ["FILO", Traccianti.FILO]]:
 		vicino(codice.get_slice("const float %s = " % n[0], 1).to_float(), n[1], 1e-6, "%s è uguale nello shader" % n[0])
 
 

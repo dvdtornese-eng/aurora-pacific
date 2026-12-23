@@ -14,22 +14,22 @@ extends Node3D
 ##   svuota(), imposta_profilo(p)
 ## Qui si disegna e basta: chi colpisce chi e quando lo decide la simulazione.
 
-## cuore (il corpo giallo della scia) e alone (il filo di bordo e la coda): colori lineari; raggio: metà larghezza vera (m); lungo: lunghezza della scia (m);
-## vampa: grandezza della vampa; brucia: secondi di luce lungo la strada del colpo (per gli aerei si guardano rallentati: 0,66 s durano circa 1 e fanno 500 metri; la contraerea si vede fino in quota).
-## Davide, 23/12: «non voglio vedere queste specie di stuzzichini da denti arancioni, fai gli spari come il vecchio gioco»: colori e lunghezze sono quelli di
-## app-sorgenti/aurora-squadron/pacifico/src/grafica/traccianti.js (giallo chiaro i nostri, un poco più caldi i loro, scie di 35-45 m). Sopra 1 lo schermo taglia e il giallo
-## diventa limone: i colori restano sotto. Dove non c'è un dato la riga è segnata.
+## cuore (il corpo giallo) e alone (il filo di bordo e la coda): colori lineari, sotto 1 o il giallo diventa limone; raggio: metà larghezza del fumo (m);
+## lungo: lunghezza della linea di luce (m); vampa: grandezza della vampa; brucia: secondi di luce lungo la strada del colpo (per gli aerei si guardano
+## rallentati: 0,66 s durano circa 1 e fanno 500 metri; la contraerea si vede fino in quota).
+## Davide, 23/12: il proiettile è minuscolo e fa il danno; quello che si vede è il tracciante, una linea breve e dritta che sparisce subito, con al più un filo
+## di scia. Mai un solido, non s'ingrossa, non si gira verso terra. Giallo chiaro come nel vecchio gioco, non arancio. Dove non c'è un dato la riga è segnata.
 ## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
 const SHADER: Shader = preload("res://effetti/traccianti/traccianti.gdshader")
 const TIPI: Array[Dictionary] = [
-	{"nome": &"usa_50", "cuore": Vector3(1.0, 0.80, 0.26), "alone": Vector3(1.0, 0.48, 0.07), "raggio": 0.18, "lungo": 40.0, "vampa": 0.55, "brucia": 0.66},
-	{"nome": &"usa_30", "cuore": Vector3(1.0, 0.80, 0.26), "alone": Vector3(1.0, 0.48, 0.07), "raggio": 0.12, "lungo": 36.0, "vampa": 0.36, "brucia": 0.65},
+	{"nome": &"usa_50", "cuore": Vector3(1.0, 0.80, 0.26), "alone": Vector3(1.0, 0.48, 0.07), "raggio": 0.18, "lungo": 24.0, "vampa": 0.55, "brucia": 0.66},
+	{"nome": &"usa_30", "cuore": Vector3(1.0, 0.80, 0.26), "alone": Vector3(1.0, 0.48, 0.07), "raggio": 0.12, "lungo": 22.0, "vampa": 0.36, "brucia": 0.65},
 	# [DA VERIFICARE] colori e misure dei 7,7 e dei 20 mm giapponesi, dei 20 americani, dei 40 e dei 25 di bordo
-	{"nome": &"giappone_77", "cuore": Vector3(1.0, 0.63, 0.13), "alone": Vector3(1.0, 0.17, 0.012), "raggio": 0.12, "lungo": 35.0, "vampa": 0.42, "brucia": 0.65},
-	{"nome": &"giappone_20", "cuore": Vector3(1.0, 0.60, 0.11), "alone": Vector3(1.0, 0.16, 0.01), "raggio": 0.20, "lungo": 38.0, "vampa": 0.8, "brucia": 0.70},
-	{"nome": &"usa_20", "cuore": Vector3(1.0, 0.78, 0.24), "alone": Vector3(1.0, 0.45, 0.06), "raggio": 0.20, "lungo": 42.0, "vampa": 0.75, "brucia": 0.70},
-	{"nome": &"contraerea_40", "cuore": Vector3(1.0, 0.80, 0.28), "alone": Vector3(1.0, 0.40, 0.05), "raggio": 0.48, "lungo": 180.0, "vampa": 2.4, "brucia": 9.00},
-	{"nome": &"contraerea_25", "cuore": Vector3(1.0, 0.76, 0.24), "alone": Vector3(1.0, 0.36, 0.04), "raggio": 0.34, "lungo": 150.0, "vampa": 1.7, "brucia": 6.00},
+	{"nome": &"giappone_77", "cuore": Vector3(1.0, 0.63, 0.13), "alone": Vector3(1.0, 0.17, 0.012), "raggio": 0.12, "lungo": 22.0, "vampa": 0.42, "brucia": 0.65},
+	{"nome": &"giappone_20", "cuore": Vector3(1.0, 0.60, 0.11), "alone": Vector3(1.0, 0.16, 0.01), "raggio": 0.20, "lungo": 26.0, "vampa": 0.8, "brucia": 0.70},
+	{"nome": &"usa_20", "cuore": Vector3(1.0, 0.78, 0.24), "alone": Vector3(1.0, 0.45, 0.06), "raggio": 0.20, "lungo": 26.0, "vampa": 0.75, "brucia": 0.70},
+	{"nome": &"contraerea_40", "cuore": Vector3(1.0, 0.80, 0.28), "alone": Vector3(1.0, 0.40, 0.05), "raggio": 0.48, "lungo": 90.0, "vampa": 2.4, "brucia": 9.00},
+	{"nome": &"contraerea_25", "cuore": Vector3(1.0, 0.76, 0.24), "alone": Vector3(1.0, 0.36, 0.04), "raggio": 0.34, "lungo": 75.0, "vampa": 1.7, "brucia": 6.00},
 ]
 
 const VAMPE: int = 192          # posti dell'anello delle vampe
@@ -42,7 +42,6 @@ const G: float = 9.8
 const LENTO: float = 0.65               ## quanto vanno piano da guardare i traccianti degli aerei: stessa strada, stesso punto d'arrivo (Davide, 23/12: «troppo veloci»)
 const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contraerea, che si vede alla sua velocità
 const FILO: float = 0.6                 ## secondi che il fumo del tracciante resta nell'aria
-const CEDE: float = 16.0                ## metri che cala in più nell'ultimo tratto, mentre si spegne: oltre i 400 m, dove nessuno mira più. Da dietro la caduta vera non si vede
 const TRATTI: int = 5                   ## di quanti pezzi è fatto il filo
 const LONTANO_DAL_SEGNO: float = 6.0   # un colpo a segno più lontano di così dal tracciante non è il suo (m)
 const NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
@@ -190,7 +189,7 @@ func a_segno(chi: int, pos: Vector3) -> int:
 		var t: float = (exp(_k[n] * strada) - 1.0) / (_k[n] * v) if _k[n] > 1e-6 else strada / v
 		if t < 0.0 or t > ora - _nato[n] + 0.12:
 			continue     # non ci è ancora arrivato
-		var d: float = lungo_volo(_da[n], _vel[n], _k[n], t, _vita[n]).distance_squared_to(pos)
+		var d: float = lungo_volo(_da[n], _vel[n], _k[n], t).distance_squared_to(pos)
 		if d < meglio:
 			meglio = d
 			quale = _id[n]
@@ -199,12 +198,11 @@ func a_segno(chi: int, pos: Vector3) -> int:
 	return quale
 
 
-## gemella della funzione dello stesso nome in traccianti.gdshader
-static func lungo_volo(da: Vector3, vel: Vector3, k: float, t: float, brucia: float = 1.0e6) -> Vector3:
+## dove sta il proiettile secondo la simulazione (con la caduta): serve a ritrovare il colpo andato a segno. Il disegno (traccianti.gdshader) va dritto
+static func lungo_volo(da: Vector3, vel: Vector3, k: float, t: float) -> Vector3:
 	var kv: float = k * vel.length()
 	var s: float = log(1.0 + kv * t) / kv if kv > 1e-5 else t
-	var muore: float = maxf(t / brucia - 0.55, 0.0) / 0.45
-	return da + vel * s + Vector3(0.0, -0.5 * G * t * t - CEDE * muore * muore, 0.0)
+	return da + vel * s + Vector3(0.0, -0.5 * G * t * t, 0.0)
 
 
 func vampa(perno: Node3D, locale: Vector3, tipo: StringName, fra: float = 0.0) -> void:
