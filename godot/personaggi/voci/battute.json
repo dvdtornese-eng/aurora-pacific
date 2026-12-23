@@ -178,16 +178,17 @@
    "chi": "gregario",
    "priorita": 0,
    "dove": "un nemico è in coda al giocatore",
+   "velocita": 1.12,
    "voci": {"en": "am_puck", "ja": "jm_kumo"},
    "in_giapponese": {"velocita": 1.05, "tono": 1.05},
    "frasi": [
     {"en": "Behind you! Break! Break!",
-     "it": "Dietro di te! Rompi! Rompi!",
+     "it": "Dietro di te! Vira! Vira!",
      "es": "¡Detrás de ti! ¡Rompe! ¡Rompe!",
      "fr": "Derrière toi ! Dégage ! Dégage !",
      "de": "Hinter dir! Ausbrechen! Ausbrechen!",
      "ja": "後ろだ！かわせ！かわせ！",
-     "pt": "Atrás de você! Rompa! Rompa!"}
+     "pt": "Atrás de você! Vire! Vire!"}
    ]
   },
   "radio_fumo": {
@@ -59494,7 +59495,7 @@
      "ja": "正面にはほとんど何もない。だから正面から向かい合う。",
      "pt": "Na frente eles quase não têm nada. Então vamos encontrá-los de nariz com nariz."},
     {"en": "Shoot until he fills your sight. Then break, or you'll hit him.",
-     "it": "Spara finché riempie il mirino. Poi rompi, o ci finisci addosso.",
+     "it": "Spara finché riempie il mirino. Poi stacca, o ci finisci addosso.",
      "es": "Dispara hasta que llene tu mira. Luego rompe, o acabarás chocando con él.",
      "fr": "Tirez jusqu'à ce qu'il remplisse votre viseur. Puis décrochez, ou vous allez le percuter.",
      "de": "Schieß, bis er dein Visier ausfüllt. Dann abdrehen, sonst rammst du ihn.",
@@ -59555,7 +59556,7 @@
      "ja": "追うな。いつだって、お前に向かってくる次のやつがいる。",
      "pt": "Não persiga. Sempre tem outro vindo na sua direção."},
     {"en": "Line him up early, hold it, and break late.",
-     "it": "Mettilo in mira presto, tieni, e rompi tardi.",
+     "it": "Mettilo in mira presto, tieni, e stacca tardi.",
      "es": "Ponlo en la mira pronto, mantenlo, y rompe tarde.",
      "fr": "Mettez-le en joue tôt, tenez, et décrochez tard.",
      "de": "Nimm ihn früh aufs Korn, halte, und dreh spät ab.",
@@ -59667,7 +59668,7 @@
    "sforzo": 0.6,
    "frasi": [
     {"en": "Break!",
-     "it": "Rompi!",
+     "it": "Vira!",
      "es": "¡Rompe!",
      "fr": "Décrochez !",
      "de": "Abdrehen!",
