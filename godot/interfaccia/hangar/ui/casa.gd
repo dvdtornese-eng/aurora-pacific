@@ -4,7 +4,7 @@ extends Control
 ## scuola di volo, battaglie, hangar), VOLA sotto il destro con sopra che cosa si vola, e in alto a destra pilota e impostazioni.
 
 signal vola
-signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"scuola" (si parte subito), &"hangar", &"pilota", &"impostazioni"; nel browser &"esci" e &"intero"
+signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"scuola" (si parte subito), &"hangar", &"pilota", &"impostazioni"; nel browser &"esci", &"intero" e, per l'amministratore, &"studio"
 signal trascina(quanto: float)   ## il dito gira l'aereo, in radianti
 
 const GRANDI: Array[Array] = [[&"campagna", "CAMPAIGN", "campagna"], [&"scuola", "SCHOOL", "scuola"], [&"volo", "BATTLES", "battaglie"], [&"hangar", "HANGAR", "hangar"]]
@@ -66,6 +66,12 @@ func _tasto(quale: StringName, genere: String, segno: String) -> Button:
 	return b
 
 
+## la porta dello studio delle missioni: c'è solo se il menu la chiede (il sito lo apre solo all'amministratore)
+func mostra_studio() -> void:
+	if not angoli.has(&"studio"):
+		angoli[&"studio"] = _tasto(&"studio", "tondo", "studio")
+
+
 func _gesto(e: InputEvent) -> void:
 	var b: InputEventMouseButton = e as InputEventMouseButton
 	var m: InputEventMouseMotion = e as InputEventMouseMotion
@@ -110,7 +116,8 @@ func esce() -> void:
 
 ## i tasti tondi, dal bordo verso il centro
 func _in_alto() -> Array:
-	return ([angoli.get(&"esci"), angoli.get(&"intero")] as Array).filter(func(b: Variant) -> bool: return b != null) + [tasti[&"impostazioni"], tasti[&"pilota"]]
+	return ([angoli.get(&"esci"), angoli.get(&"intero")] as Array).filter(func(b: Variant) -> bool: return b != null) + [tasti[&"impostazioni"], tasti[&"pilota"]] \
+			+ ([angoli[&"studio"]] if angoli.has(&"studio") else [])
 
 
 func _scritte() -> void:
@@ -230,7 +237,7 @@ func impagina(area: Rect2, p: float) -> void:
 		t.position = Vector2(x_tessera + i * (w_tessera + spazio), y_tessera)
 		KitMenu.adatta(t, Traduzioni.t(GRANDI[i][1]), TemaUI.voci(), 19.0 if grande else 17.0, w_tessera - 12.0 * p, p)
 		t.clip_text = true
-	for v: Array in PICCOLI + [[&"intero", "Full screen"], [&"esci", "EXIT"]]:
+	for v: Array in PICCOLI + [[&"intero", "Full screen"], [&"esci", "EXIT"], [&"studio", "Studio"]]:
 		var b: Button = tasti.get(v[0], angoli.get(v[0]))
 		if b != null:
 			b.accessibility_name = Traduzioni.t(v[1])

@@ -60,6 +60,7 @@ var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi 
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
+var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
@@ -166,6 +167,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
+	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
 func _metti_ambiente(a: Dictionary) -> void:
@@ -415,6 +417,8 @@ func _taglia() -> void:
 
 ## alla partenza e, con l'azione «carica», ogni volta che a terra o sul ponte gliene appendono un altro
 func carica(a: Aereo, carico: StringName) -> void:
+	if a == giocatore:
+		benzina.carico = carico
 	if carico == &"":
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
@@ -610,6 +614,7 @@ func passo(c: ComandiVolo) -> void:
 			armi.spara(a, colpi, _ev, DT, caso)
 			armi.difesa(a, aerei, colpi, _ev, DT, caso)
 	schiera.passo(self, DT)
+	benzina.passo(self, DT)
 	for x: Batteria in batterie:
 		x.passo(DT, self)
 	_danni()
@@ -652,6 +657,7 @@ func _comandi(c: ComandiVolo) -> void:
 		secondo.guida(self, giocatore, c, m)
 	if c.automatico:
 		secondo.tieni_su(self, giocatore, m)
+	benzina.comandi(giocatore)
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
 		if giocatore.frenate:
 			semina(giocatore, &"giocatore", Ordigno.A_FILA)
