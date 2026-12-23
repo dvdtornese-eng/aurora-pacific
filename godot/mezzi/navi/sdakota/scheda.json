@@ -22,7 +22,7 @@
   ]
  ],
  "scena": "res://mezzi/navi/sdakota/sdakota.tscn",
- "dal": "1941-12-07",
+ "dal": "1942-03-20",
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
@@ -129,6 +129,7 @@
   "Sovrastrutture della North Carolina."
  ],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/South_Dakota-class_battleship_(1939) [misure DA VERIFICARE]",
   "forma": "ricavata dal modello «ncarolina» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }

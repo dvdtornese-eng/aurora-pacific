@@ -30,7 +30,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
 | 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno | `prova_atterra`; ascolto e foto |
-| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (in hangar giusti) | nessuno | `prova_carrello`; atterraggio guardato |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | provata 23/12 (foto di 27 aerei, corretti P-51, F4U, A5M, D3A, TBD, P-40, TBF); atterraggio su iPhone vero da guardare | Modelli | `prova_carrello`, `prova_aerei`; `foto_carrello.tscn` |
 | 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
 | 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
 | 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | da provare | Visuali | iPhone vero |
@@ -46,6 +46,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo provato 23/12 (online; in missione vera il bersaglio colpito resta ben visibile) | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
+| 23/12 | Il nemico non deve cadere con 2 o 3 colpi né restare su per un quarto d'ora: la via di mezzo, insieme all'aiuto al tiro | da unire | Inseguimento | `prova_un_bombardiere_non_cade_subito`, `giocata.mjs`; suo giudizio |
+| 23/12 | Dai video di riferimento: nel duello il nemico più grande quando lo si insegue e gli si spara; orizzonte inclinato fino a 15° e tremolio minimo mentre si spara, solo nel duello (scheda «Prova leggera, solo nel duello») | da unire | Inseguimento | `prova_regia`; da giudicare giocando |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | da provare | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
@@ -68,11 +70,11 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; modelli e texture rifiniti (chiesto due volte); in virata un minimo bagliore di sole veloce e percettibile | da provare | Modelli | foto da vicino al sole |
-| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
-| 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
+| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole veloce e percettibile; modelli e texture rifiniti | da provare | Modelli | virata col sole alto; sole davanti in op1-m4; `prova_lampo`, `controlla_insegne` |
+| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12 (missioni e voli liberi); diverse classi usano ancora un modello molto simile (Porter e Sims col «445» del Fletcher, Atlanta e Pensacola come New Orleans, Aoba, Takao, Agano, Oyodo come Mogami): servono originali nuovi | Modelli | `prova_navi` (campagna) |
+| 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | provata 23/12 (foto col profilo web, corretti i pavimenti di D3A e TBD); restano brutte le mani nell'F4F e spoglie le cabine dei bimotori | Modelli | `prova_visuali`, `prova_sotto_il_cruscotto_niente_cielo` |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | provata | Mitragliere | foto hangar di B-25, G3M, G4M, PB4Y; op1-g2 vinta pilotando il G3M (23/12) |
 
@@ -100,6 +102,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | provata | Suoni | `prova_i_colpi_non_suonano_come_campanelli`, `prova_audio_lunga` |
 | 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | provata | Suoni | `prova_audio_lunga` (150 s di battaglia), `prova-web.mjs --giro=suoni` (formato iPhone); ascolto lungo su iPhone vero non fatto |
 | 22/12 | Voci meno metalliche e artificiali | da provare (voci nuove) | Personaggi | suo ascolto |
+| 23/12 | Notte: fra tre prove registrate dai suoi video di riferimento sceglie lo sparo con più schiocco | da provare (col prossimo giro online) | Suoni | `prova_gli_spari_sono_colpi_di_ferro`, `misura.sh`; suo ascolto in gioco |
+| 23/12 | Notte: suoni di guerra e cannoni come nei suoi video: cannoni di navi e contraerea migliori, vicini e lontani | da provare (col prossimo giro online) | Suoni | `prova_i_cannoni_lontani_hanno_il_loro_suono`; suo ascolto |
 
 ## Schermo e menu
 | Data | Che cosa vuole | Stato | Chi | Si prova |
