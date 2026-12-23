@@ -3,12 +3,12 @@ extends RefCounted
 ## Il volo scelto nel menu: lo riempie il menu prima di chiedere «gioca», lo legge chi prepara la partita.
 ## Resta in memoria fra un menu e l'altro, così tornando dal volo si ritrova la stessa scelta.
 
-const MODALITA: Array[StringName] = [&"campagna", &"atollo", &"scuola", &"dogfight", &"sopravvivenza", &"libera", &"giorno"]
+const MODALITA: Array[StringName] = [&"campagna", &"atollo", &"scuola", &"dogfight", &"bombardieri", &"sopravvivenza", &"libera", &"giorno"]
 ## i razzi tornano nella lista quando il motore li saprà sparare (nucleo/missione/ordigno.gd non li ha)
 const CARICHI: Array[StringName] = [&"pulito", &"bombe"]
 ## la frase inglese di ogni carico (è anche la chiave di traduzione)
 const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"bombe": "BOMBS"}
-const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "OPEN BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "FREE BATTLE", &"giorno": "DAILY CHALLENGE"}
+const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "OPEN BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "FREE BATTLE", &"giorno": "DAILY CHALLENGE", &"bombardieri": "BOMBER FORMATION"}
 ## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
 	&"atollo": "The whole battle: go where you like.",
@@ -16,6 +16,7 @@ const SPIEGA: Dictionary[StringName, String] = {
 	&"dogfight": "Three waves and an ace.",
 	&"sopravvivenza": "Keep your carrier afloat.",
 	&"libera": "Sink the enemy carrier.",
+	&"bombardieri": "Man the guns of your bomber.",
 }
 ## la sfida del giorno è una sopravvivenza: la stessa per tutti fino a mezzanotte (UTC), e ogni giorno con una difficoltà diversa
 const SPIEGA_GIORNO: Dictionary[String, String] = {"notte": "Today: survive the night.", "tempesta": "Today: survive the storm.", "assi": "Today: survive the aces."}
