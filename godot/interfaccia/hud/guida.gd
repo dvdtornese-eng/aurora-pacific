@@ -1,8 +1,9 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## «Che cosa fare adesso», sempre in vista e di lato, sotto l'obiettivo (Davide, 22/12: «dai dei checkpoints in cui guidi l'utente verso
 ## quello che deve essere l'obiettivo, gli fai capire bene cosa deve fare... deve essere tutto facilitato e guidato»). Una riga sola: che cosa
-## si fa e a che distanza (o quanti ne restano). Quando cambia compare sotto, per qualche secondo, la frase della missione; quando un
-## obiettivo è fatto lo dice in verde, con un suono. Il centro dello schermo resta vuoto. Il passo lo decide `PassoVolo`.
+## si fa e a che distanza (o quanti ne restano). Quando arriva un obiettivo nuovo compare sotto, per qualche secondo, come un appunto del
+## taccuino con la casella vuota; quando è fatto lo dice in verde, con un suono, e l'appunto si spunta. Quelli già letti sul taccuino alla
+## partenza non si ripetono. Il centro dello schermo resta vuoto. Il passo lo decide `PassoVolo`.
 
 const Segni := preload("res://interfaccia/hud/segni.gd")
 
@@ -15,6 +16,7 @@ const MARGINE: float = 9.0
 const MOSTRA_S: float = 7.0          ## s: quanto resta la frase dopo che l'obiettivo cambia
 const ESITO_S: float = 2.4
 const LAMPO_S: float = 0.5           ## s: la riga si accende quando la parola cambia
+const CASELLA: float = 17.0          ## lo spazio della casella accanto all'appunto
 
 var passo: Dictionary = {}           ## vedi `PassoVolo.ora`
 var frase_s: float = 0.0             ## s che la frase resta ancora
@@ -25,6 +27,9 @@ var _lampo_s: float = 0.0
 var _stati: Dictionary[String, int] = {}
 var _detto: String = ""              ## ciò che è disegnato: si ridisegna solo se cambia
 var _quale: String = "\n"            ## l'obiettivo di cui si parlava: cambia = la frase torna
+var _fatto: String = ""              ## il testo dell'obiettivo appena deciso: si mostra spuntato
+var _letti: Dictionary[String, bool] = {}    ## gli obiettivi già letti sul taccuino
+var _ristretta: bool = false         ## la frase è stata tolta da fuori: al prossimo giro chi sta attorno va rimesso a posto
 
 
 func _init() -> void:
@@ -40,11 +45,24 @@ func azzera() -> void:
 	_lampo_s = 0.0
 	_detto = ""
 	_quale = "\n"
+	_fatto = ""
+	_letti.clear()
+	_ristretta = false
 	visible = false
 
 
+## il taccuino ha appena mostrato queste righe: la frase degli obiettivi già letti non torna
+func letti(righe: Array[Dictionary]) -> void:
+	for r: Dictionary in righe:
+		if r["genere"] == "obiettivo":
+			_letti[str(r["id"])] = true
+	if _letti.has(_quale) and frase_s > 0.0:
+		frase_s = 0.0
+		_ristretta = true
+
+
 ## il passo di adesso e lo stato degli obiettivi; vero se è cambiata l'altezza (chi sta sotto va spostato)
-func metti(nuovo: Dictionary, stati: Dictionary, delta: float) -> bool:
+func metti(nuovo: Dictionary, stati: Dictionary, delta: float, dati: Dictionary = {}) -> bool:
 	var prima: float = altezza()
 	var era: bool = visible
 	for id: String in stati:
@@ -52,13 +70,17 @@ func metti(nuovo: Dictionary, stati: Dictionary, delta: float) -> bool:
 		if _stati.get(id, 0) == 0 and come != 0 and _stati.has(id):
 			riuscito = come > 0
 			esito_s = ESITO_S
+			_fatto = ""
+			for o: Dictionary in dati.get("obiettivi", []):
+				if str(o.get("id", "")) == id:
+					_fatto = TestiMissione.testo(str(o.get("testo", "")))
 			SuoniUI.suona(&"conferma" if riuscito else &"errore")
 		_stati[id] = come
 	if not nuovo.is_empty():
 		var quale: String = str(nuovo.get("id", ""))
 		if quale != _quale:
 			_quale = quale
-			frase_s = MOSTRA_S
+			frase_s = 0.0 if _letti.has(quale) else MOSTRA_S
 			_lampo_s = LAMPO_S
 		elif not passo.is_empty() and passo["azione"] != nuovo["azione"]:
 			_lampo_s = LAMPO_S
@@ -71,7 +93,9 @@ func metti(nuovo: Dictionary, stati: Dictionary, delta: float) -> bool:
 	if ora != _detto:
 		_detto = ora
 		queue_redraw()
-	return era != visible or absf(altezza() - prima) > 0.5
+	var spostata: bool = _ristretta
+	_ristretta = false
+	return spostata or era != visible or absf(altezza() - prima) > 0.5
 
 
 ## la parola di adesso, tradotta
@@ -91,7 +115,9 @@ func _destra() -> String:
 
 
 func _frase() -> String:
-	return str(passo.get("testo", "")) if frase_s > 0.0 and esito_s <= 0.0 else ""
+	if esito_s > 0.0:
+		return _fatto
+	return str(passo.get("testo", "")) if frase_s > 0.0 else ""
 
 
 func _paragrafo(largo_p: float) -> TextParagraph:
@@ -102,7 +128,7 @@ func _paragrafo(largo_p: float) -> TextParagraph:
 		var p: TextParagraph = TextParagraph.new()
 		p.width = largo_p * k
 		p.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-		p.add_string(testo, TemaUI.piccolo(), roundi(c * k))
+		p.add_string(testo, TemaUI.testo(), roundi(c * k))
 		if p.get_line_count() <= RIGHE_FRASE or c == int(TemaUI.CORPO_MINIMO):
 			return p
 	return null
@@ -111,15 +137,19 @@ func _paragrafo(largo_p: float) -> TextParagraph:
 ## quanto è alta adesso, in punti
 func altezza() -> float:
 	var alta: float = ALTA + (SOTTO if _a_capo() else 0.0)
-	var p: TextParagraph = _paragrafo(maxf(60.0, dim().x - MARGINE * 2.0))
-	return alta if p == null else alta + p.get_size().y / k + 5.0
+	var p: TextParagraph = _paragrafo(maxf(60.0, _largo_appunto()))
+	return alta if p == null else alta + p.get_size().y / k + 11.0
+
+
+func _largo_appunto() -> float:
+	return dim().x - MARGINE * 2.0 - CASELLA
 
 
 func testi_stretti() -> PackedStringArray:
 	var male: PackedStringArray = []
 	if _riga() != "" and corpo_per(_riga(), TemaUI.voci(), CORPO, _posto_parola()) < 0:
 		male.append("guida: «%s» non sta nella riga" % _riga())
-	var p: TextParagraph = _paragrafo(dim().x - MARGINE * 2.0)
+	var p: TextParagraph = _paragrafo(_largo_appunto())
 	if p != null and p.get_line_count() > RIGHE_FRASE:
 		male.append("guida: la frase passa le %d righe" % RIGHE_FRASE)
 	return male
@@ -167,11 +197,24 @@ func _draw() -> void:
 	if destra != "":
 		var dove: Vector2 = Vector2(MARGINE, ALTA + SOTTO / 2.0 - 4.0) if capo else Vector2(d.x - MARGINE - largo(destra, CORPO, TemaUI.voci()), ALTA / 2.0)
 		_a_sinistra(destra, dove, CREMA, 1000.0)
-	var p: TextParagraph = _paragrafo(d.x - MARGINE * 2.0)
+	var p: TextParagraph = _paragrafo(_largo_appunto())
 	if p != null:
-		var pos: Vector2 = Vector2(MARGINE, ALTA - 2.0 + (SOTTO if capo else 0.0)) * k
-		p.draw_outline(get_canvas_item(), pos, roundi(2.5 * k), Color(0.03, 0.06, 0.1, 0.6))
-		p.draw(get_canvas_item(), pos, CREMA)
+		_appunto(p, ALTA - 1.0 + (SOTTO if capo else 0.0))
+
+
+## un foglietto del taccuino: la casella (vuota, o segnata quando l'obiettivo è deciso) e l'appunto
+func _appunto(p: TextParagraph, y: float) -> void:
+	rett(Rect2(5.0, y, dim().x - 9.0, p.get_size().y / k + 7.0), Taccuino.CARTA_PAGINA)
+	var c: Vector2 = Vector2(MARGINE, y + 4.0)
+	for lati: Array in [[0, 0, 11, 0], [11, 0, 11, 11], [11, 11, 0, 11], [0, 11, 0, 0]]:
+		linea(c + Vector2(lati[0], lati[1]), c + Vector2(lati[2], lati[3]), Taccuino.INCHIOSTRO, 1.3)
+	if esito_s > 0.0:
+		if riuscito:
+			spezzata(PackedVector2Array([c + Vector2(1.5, 5.5), c + Vector2(4.5, 9.5), c + Vector2(13.5, -2.0)]), Taccuino.MATITA_ROSSA, 2.4)
+		else:
+			linea(c, c + Vector2(11, 11), Taccuino.MATITA_ROSSA, 2.2)
+			linea(c + Vector2(11, 0), c + Vector2(0, 11), Taccuino.MATITA_ROSSA, 2.2)
+	p.draw(get_canvas_item(), Vector2(MARGINE + CASELLA, y + 3.0) * k, Taccuino.INCHIOSTRO)
 
 
 ## una riga che comincia a `dove` (a metà altezza), rimpicciolita se serve

@@ -19,7 +19,7 @@ static func _leggi(via: String) -> Dictionary:
 
 ## vero se c'è la voce, nella lingua di chi parla
 static func recitata(battuta: StringName) -> bool:
-	return Battuta.lingua_di(battuta) != ""
+	return not Campagna.riscritta(battuta) and Battuta.lingua_di(battuta) != ""
 
 
 ## chi la dice, com'è scritto nelle battute: vuoto se la battuta non c'è
@@ -39,7 +39,7 @@ static func testo(chiave: String) -> String:
 ## le frasi di una battuta, nella lingua di chi gioca; `chiave` è il testo di campagna da usare se la battuta non c'è
 static func frasi(battuta: StringName, chiave: String) -> PackedStringArray:
 	var righe: PackedStringArray = []
-	var voce: Dictionary = (_leggi(BATTUTE).get("battute", {}) as Dictionary).get(String(battuta), {})
+	var voce: Dictionary = {} if Campagna.riscritta(battuta) else (_leggi(BATTUTE).get("battute", {}) as Dictionary).get(String(battuta), {})
 	for r: Dictionary in voce.get("frasi", []):
 		righe.append(str(r.get(Traduzioni.lingua, r.get("en", ""))))
 	if righe.is_empty() and ha(chiave):

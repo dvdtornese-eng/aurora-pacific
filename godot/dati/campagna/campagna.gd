@@ -7,6 +7,7 @@ extends RefCounted
 const CARTELLA: String = "res://dati/campagna/"
 
 static var _letti: Dictionary[String, Dictionary] = {}
+static var _riscritte: Dictionary[StringName, String] = {}   ## battuta → file, delle parole riscritte dalla bozza dello studio
 
 
 ## le missioni che hanno già i dati per giocare, in ordine
@@ -28,6 +29,32 @@ static func missione(id: StringName) -> Dictionary:
 static func metti(id: StringName, dati: Dictionary, testi: Dictionary) -> void:
 	_letti["missioni/%s.json" % id] = dati
 	_letti["testi/%s.json" % id] = testi
+
+
+## le parole della bozza dello studio al posto di quelle della missione (avvio/bozza.gd le ha già controllate): la stessa
+## frase in ogni lingua. ripristina() le toglie
+static func riscrivi(righe: Dictionary) -> void:
+	for chiave: String in righe:
+		var file: String = "testi/%s.json" % chiave.get_slice(".", 0)
+		var dati: Dictionary = _leggi(file).duplicate(true)
+		var voce_testo: Dictionary = dati["testi"][chiave]
+		if righe[chiave] is Array:
+			voce_testo["frasi"] = (righe[chiave] as Array).map(func(r: String) -> Dictionary: return {"en": r, "it": r})
+		else:
+			dati["testi"][chiave] = {"en": righe[chiave], "it": righe[chiave]}
+		_letti[file] = dati
+		_riscritte[battuta(StringName(chiave))] = file
+
+
+## vero se questa battuta dice parole riscritte: la voce registrata non vale più
+static func riscritta(b: StringName) -> bool:
+	return _riscritte.has(b)
+
+
+static func ripristina() -> void:
+	for file: String in _riscritte.values():
+		_letti.erase(file)
+	_riscritte.clear()
 
 
 static func ha_testo(chiave: StringName) -> bool:

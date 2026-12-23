@@ -319,6 +319,7 @@ func _giro(formato: String, lingua: String) -> void:
 		await fotogrammi(3)
 		var area: Rect2 = KitMenu.area(d.get_viewport())
 		var male: Array[String] = _difetti(d.foglio, area)
+		verifica(d.foglio.find_child("Taccuino", true, false) != null, "%sdettagli %s: c'è il taccuino con gli obiettivi" % [chi, caso[0]])
 		verifica(area.grow(1.0).encloses(d.foglio.get_global_rect()) and male.is_empty(), "%sdettagli %s: %s" % [chi, caso[0], "; ".join(male.slice(0, 4))])
 		d.chiudi_dettagli()
 		vista.remove_child(d)
