@@ -50,6 +50,6 @@ static func _adatto(b: Battaglia, p: Vector3) -> bool:
 		if q <= Schiera.ASCIUTTO or q > QUOTA_MAX:
 			return false
 	for x: Installazione in b.installazioni.values():
-		if not x is Batteria and Compiti.piano(x.pos, p) < LONTANO_DAI_BERSAGLI:
+		if Compiti.piano(x.pos, p) < LONTANO_DAI_BERSAGLI:
 			return false
 	return true
