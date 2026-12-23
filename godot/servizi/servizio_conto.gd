@@ -27,7 +27,7 @@ var stato: Stato = Stato.OSPITE
 
 @abstract func esci() -> void
 
-## "" oppure "riserva", "persa", "futura", "non_salvata": cose da dire al giocatore
+## "" oppure "riserva", "persa", "futura", "non_salvata", "non_uscito": cose da dire al giocatore
 @abstract func avviso() -> String
 
 

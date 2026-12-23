@@ -3,8 +3,8 @@
     {
       "file": "modelli/f4u.glb",
       "origine": "Meshy: giocatore-f4u.glb del gioco web, geometria riportata a numeri normali (Godot 4.8 non legge KHR_mesh_quantization)",
-      "licenza": "meshy",
-      "autore": "Davide Tornese, con Meshy"
+      "licenza": "cc0",
+      "autore": "rtbill2770 (Community di Meshy)"
     },
     {
       "file": "suoni/mare.mp3",
