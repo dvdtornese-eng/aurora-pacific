@@ -12,7 +12,7 @@ const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", 
 ## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
 	&"atollo": "The whole battle: go where you like.",
-	&"scuola": "Ten easy steps, three minutes.",
+	&"scuola": "Nine easy steps, two minutes.",
 	&"dogfight": "Three waves and an ace.",
 	&"sopravvivenza": "Keep your carrier afloat.",
 	&"libera": "Sink the enemy carrier.",

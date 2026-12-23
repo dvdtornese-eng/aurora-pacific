@@ -95,6 +95,21 @@ static func ruote(tipo: StringName) -> float:
 	return TERRA.get(tipo, TERRA_ALTRI)[0]
 
 
+## m di corsa a tutto motore prima di staccarsi, stimati senza muovere nessun aereo (nell'aria ferma e in piano): chi fa partire deve
+## sapere se la pista davanti basta. Fuori pista di corsa si è perduti
+static func corsa_di_stacco(tipo: StringName, spinta: float = 1.0) -> float:
+	var s: SchedeVolo.Scheda = SchedeVolo.scheda(tipo)
+	var porta_a: float = STACCO * s.stallo_v * sqrt(s.massa / s.massa_stallo)
+	var motore: float = SPINTA * s.potenza_emergenza / 1000.0 / s.massa * spinta
+	var va: float = 0.0
+	var strada: float = 0.0
+	while va < porta_a and strada < 3000.0:
+		var q: float = va / porta_a
+		va += maxf(0.2, motore - RESISTENZA * va - ATTRITO * (1.0 - q * q)) * 0.25
+		strada += va * 0.25
+	return strada * 1.1 + 65.0       # tarato sulle corse vere di tutti gli aerei: la coda che si alza e il distacco (prova_piste)
+
+
 ## a quanto va rispetto a ciò che ha sotto le ruote: su un ponte è fermo anche se la nave corre
 static func velocita_a_terra(a: Aereo) -> float:
 	var r: Rullaggio = a.modello as Rullaggio

@@ -83,8 +83,9 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	])
 	return {
 		"teatro": "guadalcanal", "ambiente": amb, "durata_prevista_s": [60, 150],
-		"area": {"centro": [PARTENZA[0], PARTENZA[1]], "raggio_m": 20000, "tetto_m": 5000, "richiamo": "scuola.radio.torna"},
+		"area": {"centro": [PARTENZA[0], PARTENZA[1]], "raggio_m": 50000, "tetto_m": 5000, "richiamo": "scuola.radio.torna"},   # largo: chi non vira fa 45 km in una lezione
 		"regole": {"attaccanti_sul_giocatore_max": 1},
+		"strada": false,          # i «tratti vuoti in fretta» porterebbero fuori area chi sta imparando
 		"punti": {"a_sinistra": via_a, "a_destra": via_b, "pista": PISTA, "largo": ScritturaModi.punto(qui, rotta, 26000.0)},
 		"giocatore": ScritturaModi.giocatore(s, qui, rotta),
 		"gruppi": gruppi, "navi": [], "bersagli": [], "contraerea": [],
