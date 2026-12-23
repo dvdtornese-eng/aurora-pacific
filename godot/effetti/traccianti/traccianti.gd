@@ -17,6 +17,8 @@ extends Node3D
 ## cuore e alone: colori lineari; raggio: metà larghezza dell'alone (m); espo: esposizione (s); vampa: grandezza della vampa;
 ## brucia: secondi di luce lungo la strada del colpo (per gli aerei si guardano rallentati: 0,66 s durano circa 1 e fanno 500 metri; la contraerea si vede fino in quota).
 ## I .50 del giocatore sono giallo-arancio come li ha voluti Davide il 5/12. Dove non c'è un dato la riga è segnata.
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/traccianti/traccianti.gdshader")
 const TIPI: Array[Dictionary] = [
 	{"nome": &"usa_50", "cuore": Vector3(1.9, 1.40, 0.52), "alone": Vector3(1.35, 0.33, 0.02), "raggio": 0.18, "espo": 0.022, "vampa": 0.55, "brucia": 0.66},
 	{"nome": &"usa_30", "cuore": Vector3(1.9, 1.40, 0.52), "alone": Vector3(1.10, 0.27, 0.016), "raggio": 0.12, "espo": 0.018, "vampa": 0.36, "brucia": 0.65},
@@ -74,7 +76,7 @@ func _init() -> void:
 	for i: int in TIPI.size():
 		_indice[TIPI[i]["nome"]] = i
 	_materiale = ShaderMaterial.new()
-	_materiale.shader = load("res://effetti/traccianti/traccianti.gdshader")
+	_materiale.shader = SHADER
 	_materiale.render_priority = 2   # dopo il fumo delle scie
 	var cuori := PackedVector4Array()
 	var aloni := PackedVector4Array()
