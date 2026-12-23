@@ -104,6 +104,9 @@ static func leggi(testo: String) -> Dictionary:
 	# gli appunti di lavoro non servono a giocare, e sono testo libero
 	m.erase("_come_si_legge")
 	m.erase("storici")
+	for k: String in ["senza_gregario", "gregario_al_suo_posto"]:     # del perché al gioco non serve niente: conta che ci sia
+		if m.has(k):
+			m[k] = "bozza"
 	for o: Variant in m.get("obiettivi", []) if m.get("obiettivi") is Array else []:
 		if o is Dictionary and (o as Dictionary).has("senza_segno"):
 			o["senza_segno"] = "bozza"

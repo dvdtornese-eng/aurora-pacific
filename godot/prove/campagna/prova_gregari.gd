@@ -93,3 +93,19 @@ func prova_il_tasto_del_telefono_da_gli_ordini() -> void:
 		verifica(not g.is_empty() and g[0].ordinato == atteso, "il gregario esegue %s" % Ordini.NOMI[atteso])
 		# il segno sul bersaglio, e la scritta «copri», ci sono solo mentre attacca per te
 		uguale(Ordini.attacca_per_me(b), atteso == Ordini.Ordine.ATTACCA, "attacca per te dopo %s" % Ordini.NOMI[atteso])
+
+
+## sul telefono non c'è un tasto in più: l'ordine è un tocco breve sul tasto con l'occhio, che tenuto continua a guardare
+func prova_l_occhio_toccato_da_l_ordine_tenuto_guarda() -> void:
+	var comandi: ComandiGiocatore = ComandiGiocatore.new()
+	comandi.con_gregario = true
+	for breve: bool in [true, false]:
+		comandi.orologio_ms = 1000.0
+		comandi._dita[0] = &"bersaglio"
+		comandi._bersaglio_t = 1000.0
+		verifica(not comandi.guarda_bersaglio(), "appena toccato non gira ancora la vista")
+		comandi.orologio_ms = 1000.0 + (100.0 if breve else 600.0)
+		uguale(comandi.guarda_bersaglio(), not breve, "tenuto guarda il nemico")
+		comandi._dito_su(0, false)
+		uguale(comandi._gregario, breve, "solo il tocco breve dà l'ordine")
+		comandi._gregario = false

@@ -34,6 +34,7 @@ const MIRA_LEVA: float = 0.55
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
 const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"bersaglio"]
+const TOCCO_BREVE_MS: float = 250.0
 
 ## azione -> [tasti fisici], azione -> [pulsanti del controller]
 const TASTI: Dictionary[StringName, Array] = {
@@ -100,7 +101,9 @@ var _schivata_passo: int = -10000
 var _schivata_verso: float = 1.0
 var _sgancio: bool = false
 var _ordine: bool = false
-var _gregario: bool = false               ## il tasto del telefono: ai gregari «attacca», e di nuovo «coprimi»
+var _gregario: bool = false               ## l'ordine chiesto dal telefono: ai gregari «attacca», e di nuovo «coprimi»
+var con_gregario: bool = false             ## un gregario ascolta (lo dice l'HUD): sul tasto con l'occhio il tocco breve dà l'ordine
+var _bersaglio_t: float = 0.0              ## ms, quando si è premuto il tasto con l'occhio
 var _cambia_posto: bool = false
 var _posto_di_partenza: bool = true     ## la missione può far cominciare da un posto: si chiede una volta sola
 var _da_girare: Vector2 = Vector2.ZERO      ## rad ancora da dare alla mira (dito e mouse): x a destra, y in su
@@ -161,7 +164,9 @@ func guarda_dietro() -> bool:
 
 ## finché è vero si guarda il nemico agganciato (il tasto con l'occhio; Y o Tab sulla tastiera)
 func guarda_bersaglio() -> bool:
-	return tenuto(&"bersaglio") or _ha(&"vola_bersaglio")
+	# con un gregario si aspetta di sapere che non è un tocco breve: la vista non deve scattare a ogni ordine
+	var dito: bool = tenuto(&"bersaglio") and (not con_gregario or _adesso() - _bersaglio_t >= TOCCO_BREVE_MS)
+	return dito or _ha(&"vola_bersaglio")
 
 
 ## vero se lì c'è un tasto del volo: toccare altrove, mentre si guarda la bomba che cade, riporta all'aereo
@@ -326,8 +331,8 @@ func _premi(nome: StringName) -> void:
 		return
 	if nome == &"sgancio":
 		_sgancio = true
-	elif nome == &"gregario":
-		_premi_gregario()
+	elif nome == &"bersaglio":
+		_bersaglio_t = _adesso()
 	elif nome == &"posto":
 		_cambia_posto = true
 	premuto_cambiato.emit(nome, true)
@@ -385,6 +390,9 @@ func _dito_su(dito: int, annullato: bool) -> void:
 		stick_visibile = false
 		stick_cambiato.emit(false, stick_origine, Vector2.ZERO)
 	elif nome != &"" and nome != &"leva" and nome != &"mira" and not _dita.values().has(nome):
+		# il tasto con l'occhio: tenuto guarda, toccato e lasciato dà l'ordine al gregario (un tasto in più non ci sta)
+		if nome == &"bersaglio" and con_gregario and not annullato and _adesso() - _bersaglio_t < TOCCO_BREVE_MS:
+			_premi_gregario()
 		premuto_cambiato.emit(nome, false)
 
 

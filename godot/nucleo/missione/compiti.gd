@@ -305,7 +305,8 @@ static func _segui(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 	if sq.libero[0] == 1:
 		return
 	g.libera(0, 2)
-	var s: Vector3 = Campagna.punto(g.compito["scarto"]) if g.compito.has("scarto") and not (g.gregario and rif.giocatore) else _posto(b, g, nome)
+	var davanti: bool = g.gregario and rif.giocatore and not Gregario.in_lotta(b)
+	var s: Vector3 = Campagna.punto(g.compito["scarto"]) if g.compito.has("scarto") and not davanti else _posto(b, g, nome)
 	var in_lotta: bool = rif.giocatore or (rif.pilota != null and (rif.pilota as PilotaIA).libero)
 	_tieni(b, g, sq.capo, rif, s * (1.6 if in_lotta else 1.0), dt)
 	_spara_se_capita(b, sq.capo)
@@ -338,7 +339,7 @@ static func _su_una_nave(b: Battaglia, g: GruppoMissione, n: Nave) -> void:
 ## il posto accanto a chi si segue: lo stesso della partenza se si era già vicini, se no uno dei soliti, senza due sullo stesso
 static func _posto(b: Battaglia, g: GruppoMissione, nome: StringName) -> Vector3:
 	if g.gregario and nome == &"giocatore":
-		return Gregario.POSTO
+		return Gregario.IN_LOTTA if Gregario.in_lotta(b) else Gregario.POSTO
 	var suo: Vector3 = b.inizio_giocatore if nome == &"giocatore" else (b.gruppi[nome] as GruppoMissione).inizio
 	var d: Vector3 = g.inizio - suo
 	if d.length() < 250.0 and d.length() > 15.0:

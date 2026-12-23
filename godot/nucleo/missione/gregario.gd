@@ -10,9 +10,16 @@ const NOME: StringName = &"gregario_tuo"
 const POSTO := Vector3(40.0, 12.0, 4.0)        ## avanti, destra, su; con chi si segue il giocatore vale 1,6 volte (Compiti._segui)
 const ACCANTO: Array = [64.0, 19.0, 6.0]       ## lo stesso posto, per chi ci nasce o ci viene portato
 const PESANTI: Array[StringName] = [&"bombardiere", &"silurante"]   ## restano in formazione: si difendono coi mitraglieri
+const IN_LOTTA := Vector3(-80.0, 45.0, 4.0)     ## con un nemico addosso si scosta dietro e di lato: davanti starebbe fra te e chi insegui
+const LOTTA: float = 1200.0                    ## m: un aereo nemico più vicino di così e si combatte
 const VICINO: float = 2500.0                   ## m
 const DECOLLATO: float = 600.0                 ## m dalla partenza, staccato da terra: allora arriva chi aspettava che tu decollassi
 const DA_DIETRO: Array = [-180.0, 35.0, 30.0]  ## e arriva da dietro, non compare davanti agli occhi
+
+
+static func in_lotta(b: Battaglia) -> bool:
+	var io: Aereo = b.giocatore
+	return b.aerei.any(func(o: Aereo) -> bool: return o.vivo and o.squadra != io.squadra and o.pos.distance_squared_to(io.pos) < LOTTA * LOTTA)
 
 
 static func combatte(g: GruppoMissione) -> bool:
