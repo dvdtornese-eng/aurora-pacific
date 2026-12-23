@@ -64175,6 +64175,70 @@
      "ja": "青い帯、あの組の先頭がマーサーだ。二度は外さない男だ。",
      "pt": "Faixa azul, liderando aquela dupla: é o Mercer. Ele nunca erra duas vezes."}
    ]
+  },
+  "comune_radio_riserva": {
+   "tipo": "radio",
+   "testo": "comune.radio.riserva",
+   "chi": "gregario",
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "sforzo": 0.1,
+   "frasi": [
+    {"en": "You're on reserve. Land and top up.",
+     "it": "Sei in riserva. Atterra a fare benzina.",
+     "es": "Estás en reserva. Aterriza y reposta.",
+     "fr": "Réserve entamée. Pose-toi faire le plein.",
+     "de": "Sprit auf Reserve. Lande und tanke.",
+     "ja": "燃料が少ない。降りて給油しろ。",
+     "pt": "Na reserva. Pouse e abasteça."}
+   ]
+  },
+  "comune_radio_secco": {
+   "tipo": "radio",
+   "testo": "comune.radio.secco",
+   "chi": "io",
+   "voci": {"en": "am_liam", "ja": "jm_kumo"},
+   "sforzo": -0.45,
+   "velocita": 0.9,
+   "frasi": [
+    {"en": "Tanks are dry. Nursing her home.",
+     "it": "Serbatoi vuoti. La porto a casa piano.",
+     "es": "Depósitos secos. La llevo a casa despacio.",
+     "fr": "Réservoirs à sec. Je rentre doucement.",
+     "de": "Tanks leer. Ich bringe sie heim.",
+     "ja": "燃料切れだ。ゆっくり帰る。",
+     "pt": "Tanques secos. Vou voltar devagar."}
+   ]
+  },
+  "comune_radio_rifornimento": {
+   "tipo": "radio",
+   "testo": "comune.radio.rifornimento",
+   "chi": "gregario",
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "frasi": [
+    {"en": "Fuel hose coming. Hold still.",
+     "it": "Arriva la benzina. Resta fermo.",
+     "es": "Llega el combustible. No te muevas.",
+     "fr": "Le carburant arrive. Ne bouge pas.",
+     "de": "Der Sprit kommt. Bleib stehen.",
+     "ja": "給油する。そのまま待て。",
+     "pt": "Combustível chegando. Fique parado."}
+   ]
+  },
+  "comune_radio_rifornito": {
+   "tipo": "radio",
+   "testo": "comune.radio.rifornito",
+   "chi": "gregario",
+   "voci": {"en": "am_puck", "ja": "jm_kumo"},
+   "sforzo": 0.2,
+   "frasi": [
+    {"en": "Fueled and armed. Good hunting!",
+     "it": "Pieno e armato. Buona caccia!",
+     "es": "Lleno y armado. ¡Buena caza!",
+     "fr": "Plein fait et armé. Bonne chasse !",
+     "de": "Vollgetankt und bewaffnet. Gute Jagd!",
+     "ja": "満タンで装備よし。武運を！",
+     "pt": "Abastecido e armado. Boa caçada!"}
+   ]
   }
  }
 }
