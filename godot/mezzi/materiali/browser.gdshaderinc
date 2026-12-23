@@ -29,6 +29,9 @@ const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anc
 const float LUSTRO_VERNICE = 0.55;
 const float LUSTRO_METALLO = 0.7; 
 const float TETTO_VELO = 0.18;          // la parte larga schiarisce al più di tanto: le insegne si leggono sempre
+// lo specchio del sole su un aereo: col sole basso davanti faceva bianche le ali intere. Si piega verso un tetto (luce lineare)
+const float TETTO_SOLE_VERNICE = 0.12;
+const float TETTO_SOLE_METALLO = 0.6;
 
 varying vec3 v_asse;                    // l'asse della fusoliera, visto dalla camera
 varying vec3 v_ala;                     // la verticale dell'aereo: ali e piani di coda guardano di là
@@ -134,7 +137,9 @@ vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float 
 	float vis = 0.5 / max(mix(2.0 * nl * nv, nl + nv, a), 1e-4);
 	vec3 f0 = mix(vec3(0.04), colore_vero, metallo);
 	vec3 f = f0 + (clamp(50.0 * f0.g, metallo, 1.0) - f0) * pow(1.0 - lh, 5.0);
-	vec3 luce = (colore_vero * (1.0 - metallo) * burley + min(d * vis, 8.0) * f * quanto_specchio) * nl * arriva;
+	vec3 specchio_sole = min(d * vis, 8.0) * f * quanto_specchio * nl * arriva;
+	specchio_sole /= 1.0 + min(lustro, 1.0) * dot(specchio_sole, vec3(0.21, 0.72, 0.07)) / mix(TETTO_SOLE_VERNICE, TETTO_SOLE_METALLO, metallo);
+	vec3 luce = colore_vero * (1.0 - metallo) * burley * nl * arriva + specchio_sole;
 	// solo dove il sole arriva (in ombra niente), mai di notte; gomme, tela e nero opaco non luccicano
 	vec2 lampi = browser_lampi(n, h, asse, ala, pelle, metallo);
 	float quanto = lustro * smoothstep(0.0, 0.25, nl) * riempie.a
