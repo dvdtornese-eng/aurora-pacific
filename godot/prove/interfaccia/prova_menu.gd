@@ -135,7 +135,7 @@ func prova_i_voli_da_scegliere() -> void:
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
 	var carte: Array[CartaVolo] = (m.sopra as SchermoBattaglie).carte
-	uguale(carte.size(), 7 if Modi.ha(&"scuola") else 6, "campagna, battaglia infinita, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
+	uguale(carte.size(), 8 if Modi.ha(&"scuola") else 7, "campagna, battaglia infinita, dogfight, sopravvivenza, battaglia libera, sfida del giorno, bombardieri (e la scuola, quando c'è)")
 	for formato: String in ["844x390", "667x375"]:
 		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
 		di_lato.apri_voce(&"volo")

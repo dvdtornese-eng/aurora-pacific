@@ -1,6 +1,6 @@
 class_name Batteria
-extends Mezzo
-## Una batteria contraerea, a terra o a bordo di una nave. Il cannone da 76 mette scoppi attorno a dove sarà l'aereo; la
+extends Installazione
+## Una batteria contraerea, a terra o a bordo di una nave. Quella a terra è anche un bersaglio: si distrugge e tace. Il cannone da 76 mette scoppi attorno a dove sarà l'aereo; la
 ## mitragliera tira proiettili veri. Tace finché un innesco non la accende.
 
 const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIFICARE]
@@ -11,7 +11,6 @@ const SALVA: float = 1.7            ## s fra una salva e la successiva della bat
 ## le batterie che tirano proiettili veri, con l'arma di dati/armi che le rappresenta; le altre sono cannoni a tempo
 const MITRAGLIERE: Dictionary[StringName, StringName] = {&"mitragliere_127": &"m2_50", &"mitragliere_25": &"tipo99_2"}
 
-var nome: StringName = &""
 var arma: StringName = &"flak_76"
 var portata: float = 5000.0
 var efficacia: float = 0.15         ## 0..1: quanto spesso lo scoppio arriva vicino
@@ -19,6 +18,7 @@ var a_tutti: bool = false           ## la contraerea nel panico: spara a chiunqu
 var a_bordo: Nave = null
 var scarto: Vector3 = Vector3.ZERO  ## posto sulla nave
 var accesa: bool = false
+var respiro: float = 1.0            ## quanto è lunga la pausa fra due raffiche (campo «respiro» nei dati): con molti pezzi, ognuno tira meno
 
 var _attesa: float = 0.0
 var _raffica: int = 0
@@ -90,7 +90,7 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 func _mitraglia(a: Aereo, b: Battaglia) -> void:
 	var w: Armi.Arma = b.armi.arma(MITRAGLIERE[arma])
 	_raffica += 1
-	_attesa = 0.075 if _raffica % 18 != 0 else b.caso.tra(1.0, 2.2)
+	_attesa = 0.075 if _raffica % 18 != 0 else b.caso.tra(1.0, 2.2) * respiro
 	var bocca: Vector3 = pos + Vector3(0.0, 1.6, 0.0)
 	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, a.pos, a.vel, Vector3.ZERO, w), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0

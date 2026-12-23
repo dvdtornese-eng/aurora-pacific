@@ -109,6 +109,7 @@ func _cerca_studio() -> void:
 		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
 	if _studio and is_inside_tree():
 		casa.mostra_studio()
+		PaginaWeb.permetti_misure()
 		impagina()
 	_gia_aperto = true
 	if apre_hangar:

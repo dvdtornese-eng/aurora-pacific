@@ -83,6 +83,17 @@ func prova_ogni_evento_si_vede_senza_errori() -> void:
 		e.queue_free()
 
 
+## Davide, 16/12: quando le ruote toccano si vede il fumo delle gomme; in mare no
+func prova_le_gomme_fumano_al_tocco() -> void:
+	var e: Effetti = _effetti()
+	_aereo(1, &"f6f")
+	e.scoppi._camera.global_position = Mondo.in_scena(POSTO + Vector3(0.0, 0.0, 40.0))
+	e.evento(_evento(Evento.Tipo.TOCCO, 1, 2.0, &"mare"))
+	uguale(e.scoppi._colpetto_n, 0, "in mare le gomme non fumano")
+	e.evento(_evento(Evento.Tipo.TOCCO, 1, 2.0, &"cv"))
+	uguale(e.scoppi._colpetto_n, 4, "due sbuffi per ruota, non di più")
+
+
 ## 22/12: un aereo che esplode esce subito dalla simulazione; l'evento arriva quando la sua vista non c'è già più
 func prova_aereo_gia_tolto_esplode_da_aereo() -> void:
 	var e: Effetti = _effetti()
@@ -157,6 +168,52 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 			var da: Vector3 = fx.aerei._stati[7].da
 			verifica(scatola.has_point(da) and da.z > v.scheda.centro.z - v.scheda.misure.z * 0.5 + 0.8, "%s: la fiamma del %s nasce dietro il muso (%s)" % [tipo, nome, da])
 	fx.queue_free()
+
+
+## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
+func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
+	verifica(Effetti.tremito(5.0, 26.0) > 0.85 and Effetti.tremito(25.0, 26.0) >= 0.75, "colpito: tremito pieno")
+	verifica(Effetti.tremito(40.0, 26.0) < 0.6 and Effetti.tremito(40.0, 26.0) > Effetti.tremito(70.0, 26.0), "sfiorato: meno, e sempre meno con la distanza")
+	uguale(Effetti.tremito(120.0, 26.0), 0.0, "lontano: niente")
+	var e: Effetti = _effetti()
+	var a: Aereo = _aereo(1, &"f4f")
+	e.aerei.giocatore = 1
+	var scena := ScenaVolo.new()
+	scena.regia = (load("res://regia/regia.tscn") as PackedScene).instantiate() as Regia
+	radice.add_child(scena.regia)
+	scena.regia.inquadra(_viste[1])
+	e._scena = scena
+	for i: int in 90:                                     # la camera da dietro si mette al suo posto
+		scena.regia.aggiorna(1.0 / 30.0)
+	var ferma: Transform3D = scena.regia.camera.global_transform
+	var scoppio: Evento = _evento(Evento.Tipo.SCOPPIO_FLAK, -1, 26.0)
+	scoppio.pos = a.pos + Vector3(8.0, 0.0, 0.0)
+	e.evento(scoppio)
+	var massimo: float = 0.0
+	for i: int in 6:
+		scena.regia.aggiorna(1.0 / 30.0)
+		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
+	var punti: float = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
+	verifica(punti > 2.5 and punti < 9.0, "su un iPhone coricato si muove di %.1f punti: si sente e non dà fastidio" % punti)
+	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
+		scena.regia.aggiorna(1.0 / 30.0)
+	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
+	e._scena = null
+	scena.regia.free()
+	scena.free()
+
+
+## Davide, 23/12 («effetti da Call of Duty»): sulla nave la palla di fuoco è grossa e il fumo resta una colonna attaccata al punto colpito,
+## non una palla che vola via. E nessun effetto chiede più particelle di quante ne tiene un posto: quelle in più sparirebbero in silenzio
+func prova_la_bomba_sulla_nave_fa_colonna() -> void:
+	var strati: Array = RicetteScoppi.TUTTE[&"bomba_nave"]["strati"]
+	verifica(float(strati[0]["ritardo"][1]) >= 7.0 and strati[0].get("a_passo", false), "il fumo continua a nascere alla base per almeno 7 secondi")
+	verifica(float(strati[1]["r0"][0]) >= 22.0, "la palla di fuoco non torna piccola")
+	for nome: StringName in RicetteScoppi.TUTTE:
+		var quante: int = 0
+		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			quante += int(x["n"])
+		verifica(quante <= Scoppi.PARTICELLE or (RicetteScoppi.TUTTE[nome]["strati"] as Array).any(func(x: Dictionary) -> bool: return x.get("ripete", false)), "%s: %d particelle su %d" % [nome, quante, Scoppi.PARTICELLE])
 
 
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito

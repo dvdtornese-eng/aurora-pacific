@@ -586,6 +586,8 @@ static func _bombarda(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			var oriz: float = piano(meta, a.pos)
 			_vai(a, Vector3(meta.x, _quota_di_corsa(g), meta.z), g.velocita, oriz < 3500.0)
 			a.intento.nota = &"corsa di bombardamento"
+			if oriz < 2500.0:
+				a.vano_s = 1.0
 			if a.frenate:                                # la calotta le ferma subito: si lasciano quasi sopra
 				volo = Ordigno.APRE + Ordigno.FRENA
 			if oriz <= Vector2(a.vel.x, a.vel.z).length() * (volo + dt):
@@ -601,6 +603,7 @@ static func _bombarda(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 				t.metti(d.dot(f), d.dot(f.cross(Vector3.UP)), d.y)
 			t.verso(p.x, p.y, p.z, dt)
 			Formazione.guida(a, c.pos, c.vel, virata(c), t, c.bancata, b.secondi(), sq.vel_min, sq.vel_max, true)
+			a.vano_s = maxf(a.vano_s, minf(c.vano_s, 1.0))            # i gregari aprono col capo della sezione
 			a.intento.fuoco = false
 			a.intento.bersaglio = -1
 	_controlla_finito(b, g)

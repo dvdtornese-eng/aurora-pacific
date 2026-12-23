@@ -30,6 +30,9 @@
   "gruppi": [{"arma": "m2_50", "comando": "fuoco", "colpi": 720, "bocche": [[-0.2, 0.68, -2.5], [0.2, 0.68, -2.5]]}],
   "torrette": [{"nome": "REAR GUN", "arma": "an_30_dif", "pos": [0, 1.35, 2.52], "asse": [0, 0.35, 1], "cos": 0.25, "canne": 2, "colpi": 1000, "portata": 480}]
  },
+ "postazioni": [
+    {"nome": "coda", "torretta": "REAR GUN", "occhi": [0, 1.95, 2.3], "asse": [0, 0.35, 1], "cos": 0.1}
+ ],
  "sagoma": {
   "misure": {"apertura": 12.65, "lunghezza": 10.09, "altezza": 4.14},
   "struttura": {
