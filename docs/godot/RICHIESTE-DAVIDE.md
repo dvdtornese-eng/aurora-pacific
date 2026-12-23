@@ -99,6 +99,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | provata | Suoni | `prova_i_colpi_non_suonano_come_campanelli`, `prova_audio_lunga` |
 | 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | provata | Suoni | `prova_audio_lunga` (150 s di battaglia), `prova-web.mjs --giro=suoni` (formato iPhone); ascolto lungo su iPhone vero non fatto |
 | 22/12 | Voci meno metalliche e artificiali | da provare (voci nuove) | Personaggi | suo ascolto |
+| 23/12 | Notte: fra tre prove registrate dai suoi video di riferimento sceglie lo sparo con più schiocco | da provare (col prossimo giro online) | Suoni | `prova_gli_spari_sono_colpi_di_ferro`, `misura.sh`; suo ascolto in gioco |
+| 23/12 | Notte: suoni di guerra e cannoni come nei suoi video: cannoni di navi e contraerea migliori, vicini e lontani | da provare (col prossimo giro online) | Suoni | `prova_i_cannoni_lontani_hanno_il_loro_suono`; suo ascolto |
 
 ## Schermo e menu
 | Data | Che cosa vuole | Stato | Chi | Si prova |
