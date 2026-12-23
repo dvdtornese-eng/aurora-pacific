@@ -509,11 +509,11 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.decollo_s = await vola('briefing', 'volo');
       // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
       await pausa(5000);
-      const prima = await pagina.valuta(() => window.__spia.programmi);
+      await pagina.valuta(() => { window.__spia.in_volo = true; });   // da qui si contano (quelli vuoti di programmi.js no)
       await pagina.valuta(leggiRitmo);
       await pausa(20000);
       if (corre) { esito.ritmo_missione = await pagina.valuta(leggiRitmo); console.log(`       ${nome} prima missione: ${esito.ritmo_missione.testo}`); }
-      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.programmi) - prima;
+      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.nati.length);
       await foto('decollo');
       if (op.chi) {
         await pagina.valuta(() => { window.__spia.guarda = true; });

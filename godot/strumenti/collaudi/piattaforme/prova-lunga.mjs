@@ -5,7 +5,8 @@
 //   node godot/strumenti/collaudi/piattaforme/prova-lunga.mjs [--minuti 15] [--motore chromium|webkit|safari] [--formati iphone,android]
 //        [--cartella godot-prove/pacchi/pagina-web] [--riscaldamento 3] [--guasto ricarica|errore: controprova dal vero, deve uscire 1]
 //   node godot/strumenti/collaudi/piattaforme/prova-lunga.mjs --autoprova      # il giudizio sa diventare rosso?
-// Passa se: zero ricariche e chiusure, nessun errore, e dal minuto 3 alla fine la memoria non cresce più di 150 MB né del 15%.
+// Passa se: zero ricariche e chiusure, nessun errore, al più 2 programmi della scheda grafica preparati in volo, e dal minuto 3 alla fine
+// la memoria non cresce più di 150 MB né del 15%.
 // Scrive godot-prove/uscite/lunga-<motore>/resoconto.json, il diario della pagina e qualche foto. Uscite: 0 bene, 1 difetto, 2 non verificato.
 // Con la scheda grafica finta (cloud, GitHub) il gioco va piano: quanti fotogrammi fa non si giudica, basta che ne faccia.
 import fs from 'node:fs';
@@ -14,6 +15,8 @@ import { RADICE } from '../comune.mjs';
 import { apri, leggiScheda, leggiTela, megabyte, processi, RIGHE_GUASTE, SCHERMI, servi } from './prova-browser.mjs';
 
 const TETTO_MB = 150, TETTO_PARTI = 0.15, OGNI_S = 20, MB = 1024 * 1024;
+// programmi della scheda grafica preparati in pieno volo (ognuno è uno scatto su un telefono): ciò che nasce a metà battaglia va disegnato prima
+const TETTO_PROGRAMMI = 2;
 const MEMORIE = { pagina: 'pagina', gpu: 'scheda grafica', wasm: 'WebAssembly', immagini: 'immagini' };
 const NECESSARIE = ['pagina', 'wasm'];   // senza queste la prova non vale; le altre non ci sono dappertutto
 // «chiuso da solo» lo scrive la pagina (pagina.js) quando il gioco muore e lei resta aperta
@@ -22,8 +25,9 @@ const guasta = (riga) => RIGHE_GUASTE.test(riga) || riga.startsWith('chiuso da s
 const mediana = (v) => { const o = [...v].sort((a, b) => a - b); return (o[(o.length - 1) >> 1] + o[o.length >> 1]) / 2; };
 
 /** Il giudizio, solo sui numeri raccolti. `campioni`: { minuto, fotogrammi, pagina, gpu, wasm, immagini }, memorie in MB (null = non letta). */
-export function giudica({ campioni, minuti, riscaldamento = 3, ricariche = 0, chiusure = 0, errori = [], interrotta = [] }) {
+export function giudica({ campioni, minuti, riscaldamento = 3, ricariche = 0, chiusure = 0, errori = [], interrotta = [], nati = [] }) {
   const difetti = [], nonVerificato = [...interrotta], crescita = {};
+  if (nati.length > TETTO_PROGRAMMI) difetti.push(`preparati in volo ${nati.length} programmi della scheda grafica, il tetto è ${TETTO_PROGRAMMI}`);
   if (ricariche) difetti.push(`la pagina si è ricaricata (${ricariche})`);
   if (chiusure) difetti.push(`la pagina si è chiusa (${chiusure})`);
   if (errori.length) difetti.push(`errori in console (${errori.length} diversi), il primo: ${errori[0]}`);
@@ -65,6 +69,8 @@ function autoprova() {
     ['finita prima del tempo', 2, { campioni: serie(() => 600, 24) }],
     ['memoria della pagina mai letta', 2, { campioni: serie(() => null) }],
     ['uscito dal volo', 2, { campioni: ferma, interrotta: ['finto'] }],
+    ['due programmi nati in volo', 0, { campioni: ferma, nati: [1, 2] }],
+    ['troppi programmi nati in volo', 1, { campioni: ferma, nati: [1, 2, 3] }],
   ]) {
     const { codice } = giudica({ minuti: 15, ...caso });
     if (codice !== atteso) falliti++;
