@@ -1,8 +1,8 @@
 class_name Bozza
 extends RefCounted
 ## La bozza dello studio delle missioni (laboratorio/, docs/godot/STUDIO.md): una missione della campagna cambiata da chi la gioca.
-## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}}; da riga di comando con
-## --bozza=<file>. Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né
+## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}, "testi": {…}}; da riga di
+## comando con --bozza=<file>. «testi» (se c'è) riscrive titolo, luogo, briefing, obiettivi e stelle della missione di partenza. Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né
 ## account). Ciò che arriva da fuori non sceglie percorsi: solo nomi semplici, i campi di una missione e tipi che il gioco ha già.
 ## Se qualcosa non torna non si apre niente: c'è il menu di sempre.
 
@@ -10,6 +10,9 @@ const CHIAVE: String = "aurora_bozza"
 const LUNGA_AL_MASSIMO: int = 400000      ## caratteri: la missione più lunga ne ha 50.000
 const AEREI_AL_MASSIMO: int = 150
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
+const TESTI: String = "res://dati/campagna/testi/%s.json"
+const RIGHE_AL_MASSIMO: int = 12          ## frasi di un briefing
+const RIGA_LUNGA: int = 300               ## caratteri di una frase
 ## i campi che una missione può avere anche se quella di partenza non li ha
 const CAMPI: Dictionary[String, int] = {"navi": TYPE_ARRAY, "bersagli": TYPE_ARRAY, "contraerea": TYPE_ARRAY, "inneschi": TYPE_ARRAY,
 	"punti": TYPE_DICTIONARY, "regole": TYPE_DICTIONARY, "ripiego_modelli": TYPE_DICTIONARY}
@@ -46,9 +49,11 @@ class Ospite:
 		return ""
 
 
-static func apri() -> void:
+## `righe` è ciò che dice testi(): le parole scritte nello studio
+static func apri(righe: Dictionary = {}) -> void:
 	aperta = true
 	Archivio.apri(Ospite.new())
+	Campagna.riscrivi(righe)
 
 
 ## si torna al gioco di sempre: il conto vero rinasce alla prima richiesta
@@ -57,6 +62,7 @@ static func chiudi() -> void:
 		return
 	aperta = false
 	Archivio.chiudi()
+	Campagna.ripristina()
 
 
 ## il testo della bozza chiesta, "" se nessuno ne ha chiesta una
@@ -97,8 +103,33 @@ static func leggi(testo: String) -> Dictionary:
 			o["senza_segno"] = "bozza"
 	if not _pulito(m) or not _ha_la_forma(m, originale) or not _tipi_noti(m, originale):
 		return {}
+	if d.has("testi") and not _testi_buoni(d["testi"], base):
+		return {}
 	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
 	return m
+
+
+## le parole riscritte di una bozza buona (chiave del testo → riga, o righe per il briefing), {} se non ne ha
+static func testi(testo: String) -> Dictionary:
+	return {} if leggi(testo).is_empty() else (JSON.parse_string(testo) as Dictionary).get("testi", {})
+
+
+## solo chiavi che la missione di partenza ha già, e solo frasi da leggere: niente radio, niente chiavi inventate
+static func _testi_buoni(scritti: Variant, base: String) -> bool:
+	if not scritti is Dictionary or not FileAccess.file_exists(TESTI % base):
+		return false
+	var originali: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(TESTI % base)) as Dictionary).get("testi", {})
+	for k: Variant in scritti:
+		if not originali.has(k) or not String(k).get_slice(".", 1) in ["titolo", "luogo", "briefing", "obiettivo", "stella"]:
+			return false
+		var di_piu_righe: bool = String(k) == base + ".briefing"
+		if scritti[k] is Array != di_piu_righe:
+			return false
+		var righe: Array = scritti[k] if di_piu_righe else [scritti[k]]
+		if righe.is_empty() or righe.size() > RIGHE_AL_MASSIMO or not righe.all(func(r: Variant) -> bool:
+				return r is String and not (r as String).strip_edges().is_empty() and (r as String).length() <= RIGA_LUNGA):
+			return false
+	return true
 
 
 static func _semplice(t: String) -> bool:

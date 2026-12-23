@@ -44,6 +44,27 @@ func prova_una_bozza_che_non_va_non_si_apre() -> void:
 	uguale(Bozza.leggi(Bozza.chiesta({"bozza": "user://non_c_e.json"})), {}, "un file che non c'è")
 
 
+func prova_le_parole_scritte_nello_studio_prendono_il_posto_di_quelle_del_gioco() -> void:
+	var righe: Dictionary = {"op3-m1.titolo": "IL MIO TITOLO", "op3-m1.briefing": ["Prima frase.", "Seconda frase."],
+		"op3-m1.obiettivo.difendi": "Salva gli hangar."}
+	var scritta: String = JSON.stringify({"base": "op3-m1", "missione": Campagna.missione(&"op3-m1"), "testi": righe})
+	verifica(not Bozza.leggi(scritta).is_empty(), "la bozza con le parole non si apre")
+	var titolo: String = Campagna.testo(&"op3-m1.titolo", &"it")
+	var voce: bool = TestiMissione.recitata(&"op3-m1_briefing")
+	Bozza.apri(Bozza.testi(scritta))
+	uguale(TestiMissione.testo("op3-m1.titolo"), "IL MIO TITOLO", "titolo")
+	uguale(TestiMissione.testo("op3-m1.obiettivo.difendi"), "Salva gli hangar.", "obiettivo")
+	uguale(TestiMissione.frasi(&"op3-m1_briefing", "op3-m1.briefing"), PackedStringArray(["Prima frase.", "Seconda frase."]), "briefing")
+	uguale(TestiMissione.recitata(&"op3-m1_briefing"), false, "la voce registrata dice le parole di prima")
+	Bozza.chiudi()
+	uguale(Campagna.testo(&"op3-m1.titolo", &"it"), titolo, "uscendo dalla bozza tornano le parole del gioco")
+	uguale(TestiMissione.recitata(&"op3-m1_briefing"), voce, "uscendo dalla bozza torna la voce")
+	for cattive: Variant in [{"op3-m1.radio.aiuto": "x"}, {"op3-m1.inventata": "x"}, {"op3-m2.titolo": "x"}, {"op3-m1.titolo": ["x"]},
+			{"op3-m1.briefing": "x"}, {"op3-m1.titolo": ""}, {"op3-m1.titolo": "a".repeat(Bozza.RIGA_LUNGA + 1)}, ["x"]]:
+		var d: Dictionary = {"base": "op3-m1", "missione": Campagna.missione(&"op3-m1"), "testi": cattive}
+		verifica(Bozza.leggi(JSON.stringify(d)).is_empty(), "si aprono parole cattive: %s" % str(cattive).left(60))
+
+
 func prova_la_bozza_dello_studio_si_vola_nel_motore_vero() -> void:
 	var m: Dictionary = Bozza.leggi(FileAccess.get_file_as_string(FILE))
 	verifica(not m.is_empty(), "la bozza dello studio non si apre")

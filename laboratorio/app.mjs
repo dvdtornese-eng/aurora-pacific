@@ -14,12 +14,18 @@ const crea = (tag, attr = {}, ...figli) => {
 };
 const parametri = new URLSearchParams(location.search);
 const foto = parametri.has('foto');
+/** le parole che la bozza riscrive (chiave del testo → riga, o righe per il briefing), {} se restano quelle della missione */
+const riscritte = () => Object.keys(s.testi).length ? { testi: { ...s.testi } } : {};
 /** ciò che si scrive nel file: la bozza con dentro la missione com'è adesso, oppure il documento */
-const documento = () => s.bozza ? { ...s.bozza, [s.bozza.scenario ? 'scenario' : 'missione']: s.doc } : s.doc;
+const documento = () => {
+  if (!s.bozza) return s.doc;
+  const { testi, ...resto } = s.bozza;
+  return { ...resto, [s.bozza.scenario ? 'scenario' : 'missione']: s.doc, ...riscritte() };
+};
 const tela = $('#carta'), c = tela.getContext('2d');
 const vista = { cx: 0, cz: 0, k: .03, larga: 0, alta: 0 };
 const s = { doc: null, testo: '', file: '', oggetti: [], frecce: [], scelto: null, mappa: null, sfondo: null, elenco: null, prima: [],
-  strumento: 'sposta', parte: 'usa', opzioni: {}, collega: null,
+  strumento: 'sposta', parte: 'usa', opzioni: {}, collega: null, testi: {}, parole: null,
   strati: { flotta: true, nave: true, aereo: true, edificio: true, cannone: true, terra: true, ronda: true, partenza: true, punto: false, area: true, fumo: true, frecce: true, portate: false } };
 const carte = new Map(), velocita = new Map();
 
@@ -54,6 +60,8 @@ async function apri(file) {
   s.base = s.bozza?.base || file.split('/').pop().slice(0, -5);
   // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei
   s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
+  s.testi = { ...s.bozza?.testi };
+  s.parole = genereFile(s.doc) !== 'missione' ? null : await fonte.dato(`campagna/testi/${s.base}.json`).then(d => d.testi, () => null);
   s.gioco = null;
   s.salvato = s.testo;
   s.prima = []; s.scelto = null; s.collega = null; s.strumento = 'sposta';
@@ -88,8 +96,11 @@ function rileggi() {
   s.oggetti = l.oggetti; s.frecce = l.frecce;
   for (const f of s.frecce) f.sorgente = prendi(f.ondata);
   elenco(); scheda(); avvisi(); opzioni(); ridisegna();
-  const fermo = s.testo === riscrivi(s.testo, documento()) && s.salvato === s.testo;
-  $('#salva').textContent = !s.scrive ? 'Salva' : !s.bozza ? 'Salva come copia' : fermo ? 'Salvato' : 'Salva';
+  tastoSalva();
+}
+
+function tastoSalva() {
+  $('#salva').textContent = !s.scrive ? 'Salva' : !s.bozza ? 'Salva come copia' : cambiata() ? 'Salva' : 'Salvato';
 }
 
 function ridisegna() {
@@ -129,7 +140,7 @@ async function scrivi(file, testo, nuovo) {
   try { return await fonte.salva(file, testo, nuovo); }
   catch (e) { messaggio('Non salvato: ' + e.message); return null; }
 }
-const cambiata = () => s.salvato !== s.testo || riscrivi(s.testo, documento()) !== s.testo;
+const cambiata = () => s.salvato !== s.testo || riscrivi(s.testo, documento()) !== s.testo || !s.bozza && Object.keys(s.testi).length > 0;
 function bottoni() {
   const missione = genereFile(s.doc) === 'missione';
   $('#prova').hidden = !missione || !s.scrive;
@@ -157,7 +168,7 @@ async function copiaBozza() {
   let file, n = 1;
   do file = `bozze/${s.base}-${n++}.json`; while (s.elenco.file.includes(file));
   const chiave = genereFile(s.doc) === 'missione' ? 'missione' : 'scenario';
-  const testo = JSON.stringify({ studio: 1, titolo, base: s.base, [chiave]: s.doc }, null, 1) + '\n';
+  const testo = JSON.stringify({ studio: 1, titolo, base: s.base, [chiave]: s.doc, ...riscritte() }, null, 1) + '\n';
   file = await scrivi(file, testo, true);
   if (!file) return false;
   s.elenco.file.unshift(file);
@@ -181,7 +192,7 @@ async function prova() {
 async function gioca() {
   if (s.bozza && cambiata() && !await salva(false)) return;
   if (!s.bozza && cambiata() && !await copiaBozza()) return;
-  fonte.gioca({ studio: 1, titolo: s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, base: s.base, missione: s.doc });
+  fonte.gioca({ studio: 1, titolo: s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, base: s.base, missione: s.doc, ...riscritte() });
 }
 async function pubblica() {
   if (cambiata() && !await salva(false)) return;
@@ -448,7 +459,12 @@ function scheda() {
 /** senza niente di scelto: come si chiama la missione e com'è fatta (ora, tempo, nemici, mappa) */
 function impostazioni(dentro) {
   if (s.bozza) dentro.append(crea('label', {}, crea('span', { textContent: 'titolo' }),
-    crea('input', { id: 'titolo', maxLength: 80, value: s.bozza.titolo, onchange: e => { s.bozza.titolo = e.target.value.trim() || s.bozza.titolo; s.elenco.titoli[s.file] = s.bozza.titolo; $('#file').selectedOptions[0].textContent = opzioneFile(s.file).textContent; rileggi(); } })));
+    crea('input', { id: 'titolo', maxLength: 80, value: s.bozza.titolo, onchange: e => {
+      const scritto = e.target.value.trim();
+      s.bozza.titolo = scritto || s.bozza.titolo; s.elenco.titoli[s.file] = s.bozza.titolo; $('#file').selectedOptions[0].textContent = opzioneFile(s.file).textContent;
+      if (scritto && s.parole?.[`${s.base}.titolo`]) s.testi[`${s.base}.titolo`] = scritto; // il nome scelto è anche il titolo nel gioco
+      tastoSalva();
+    } })));
   else if (s.scrive) dentro.append(crea('p', { className: 'muto', textContent: 'Questa è una missione del gioco e resta com’è: ciò che cambi si salva in una copia.' }));
   dentro.append(crea('h3', { textContent: 'La missione' }));
   for (const i of IMPOSTAZIONI) {
@@ -463,6 +479,35 @@ function impostazioni(dentro) {
     campo.dataset.i = i.id;
     dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
   }
+  parole(dentro);
+}
+
+/** ciò che si legge nel gioco: luogo, briefing, obiettivi e stelle. Cambiare un campo non ridisegna il pannello: il fuoco resta */
+function parole(dentro) {
+  if (!s.parole) return;
+  dentro.append(crea('h3', { textContent: 'Le parole' }));
+  const campo = (chiave, nome, righe) => {
+    const originale = s.parole[chiave];
+    if (!originale) return;
+    const elenco = chiave.endsWith('.briefing');
+    const del_gioco = (originale.frasi || [originale]).map(f => f.it).join('\n');
+    const e = crea(righe > 1 ? 'textarea' : 'input', { rows: righe, maxLength: elenco ? 3600 : 300 });
+    e.dataset.t = chiave;
+    e.value = [s.testi[chiave] ?? del_gioco].flat().join('\n');
+    e.onchange = () => {
+      const scritte = (elenco ? e.value.split('\n') : [e.value.replace(/\s+/g, ' ')]).map(x => x.trim().slice(0, 300)).filter(Boolean).slice(0, 12);
+      if (!scritte.length || scritte.join('\n') === del_gioco) delete s.testi[chiave];
+      else s.testi[chiave] = elenco ? scritte : scritte[0];
+      e.value = [s.testi[chiave] ?? del_gioco].flat().join('\n');
+      tastoSalva();
+    };
+    dentro.append(crea('label', { className: 'parole' }, crea('span', { textContent: nome }), e));
+  };
+  campo(`${s.base}.luogo`, 'luogo e ora', 1);
+  campo(`${s.base}.briefing`, 'briefing, una frase per riga', 7);
+  for (const o of s.doc.obiettivi || []) campo(o.testo, o.quando ? 'obiettivo che compare in volo' : 'obiettivo', 2);
+  (s.doc.stelle || []).forEach((st, i) => campo(st.testo, `stella ${i + 1}`, 1));
+  dentro.append(crea('p', { className: 'muto', textContent: 'Un briefing riscritto si legge e basta: la voce registrata diceva altro.' }));
 }
 
 /** se è un'ondata, di che parte */

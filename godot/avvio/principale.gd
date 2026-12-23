@@ -57,9 +57,10 @@ func _ready() -> void:
 		Impostazioni.salva_su_disco = false
 		Impostazioni.scrivi("grafica/profilo", opzioni["profilo"])
 	seme = opzioni.get("seme", "0").to_int()
-	var bozza: Dictionary = {} if opzioni.has("missione") else Bozza.leggi(Bozza.chiesta(opzioni))
+	var scritta: String = "" if opzioni.has("missione") else Bozza.chiesta(opzioni)
+	var bozza: Dictionary = Bozza.leggi(scritta)
 	if not bozza.is_empty():               # prima di ogni schermata: nessuna deve leggere la carriera vera
-		Bozza.apri()
+		Bozza.apri(Bozza.testi(scritta))
 		missione = bozza
 		_marchio = Bozza.marchio()
 		add_child(_marchio)
