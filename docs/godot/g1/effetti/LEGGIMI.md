@@ -136,6 +136,15 @@ Visti nei fotogrammi del video (22/12, sera):
 - **La contraerea appena nata** era una stella: nel filmato `flak` i disegni dal secondo al nono hanno le punte. `primo` negativo vuol dire «prima il
   lampo, poi salta fin lì». Foto: `flak-nasce`, `porto-contraerea`.
 
+## Scoppi grossi (23/12, Davide: «effetti da Call of Duty»)
+
+- Bomba sulla nave: palla di fuoco grossa e colonna di fumo che nasce per 8 secondi dallo stesso punto (`bomba_nave` in `scoppi/ricette.gd`).
+  Se il fumo nasce tutto insieme diventa una palla che vola via. Bomba a terra, in acqua e siluro: getti e zolle più alti e larghi.
+- Un posto tiene `Scoppi.PARTICELLE` particelle: quelle in più spariscono senza avvisi (lo controlla `prova_effetti`).
+- Nessun disegno nuovo: il peso su iPhone non cambia.
+- «Fumo scuro» nella prova colori (`prove/effetti/foto.gd`): soglia portata da 95 a 110 perché col cielo di oggi il sole lo schiarisce;
+  le sole scie degli aerei in fiamme sono un po' più scure.
+
 ## OpenGL (telefoni Android vecchi, simulatore di iPhone)
 Provato con OpenGL ES 3.2 senza `GL_OES_texture_float_linear`: fori, bruciature e braci si aggiornano. Regola: un'immagine che si riscrive in partita è a
 16 bit (`FORMAT_RGBAH`), mai a 32: Godot la converte e il secondo aggiornamento viene rifiutato. A 16 bit gli interi sono esatti fino a 2048.

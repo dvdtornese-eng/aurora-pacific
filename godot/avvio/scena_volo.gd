@@ -118,12 +118,13 @@ func _partita_iniziata(p: Partita) -> void:
 ## dove a terra la missione posa qualcosa (bersagli, contraerea): lì non crescono alberi. Cerchi (x, z, raggio)
 static func ingombri(p: Partita) -> Array[Vector3]:
 	var cerchi: Array[Vector3] = []
-	if p is not Battaglia:
+	# senza nominare Battaglia e le sue classi: questo script lo legge già la partenza, e si porterebbe dietro tutta la battaglia
+	var installazioni: Variant = p.get("installazioni")
+	if installazioni == null:
 		return cerchi
-	var b := p as Battaglia
-	for x: Installazione in b.installazioni.values():
+	for x: Variant in (installazioni as Dictionary).values():
 		cerchi.append(Vector3(x.pos.x, x.pos.z, x.raggio * 0.8 + 6.0))
-	for x: Batteria in b.batterie:
+	for x: Variant in p.get("batterie"):
 		if x.a_bordo == null:
 			cerchi.append(Vector3(x.pos.x, x.pos.z, 14.0))
 	return cerchi
@@ -151,7 +152,7 @@ func _allinea() -> void:
 		if not viste.has(m.id):
 			var v: VistaMezzo = _vista_per(m)
 			palcoscenico.add_child(v)
-			v.prepara(m, profilo)
+			v.prepara(m, profilo, AssiNemici.scritte(p, m.id))
 			viste[m.id] = v
 			if m is Ordigno:
 				_parte_da_dove_era(m as Ordigno, v as VistaOrdigno)

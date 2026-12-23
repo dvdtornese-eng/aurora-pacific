@@ -25,6 +25,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | `area`, `partenza{usa,giappone}`, `punti` | zona di volo, da dove si parte da ogni parte, posti con un nome |
 | `flotte[]` | `id, nome, parte, compito` (`pattuglia` con `punto` e `raggio_m`; `sbarca` con `largo`), `inizio, rotta, nodi, base, rinascono[], rinasce_s`, `navi[]` = `id, tipo, classe, posto` (metri avanti e a destra di chi guida), `resiste` (bombe) |
 | `edifici[]`, `cannoni[]` | come `bersagli` e `contraerea` di una missione; `gruppo` = `stazioni` o `aeroporto` |
+| `cannoni[].respiro` | quanto dura la pausa fra due raffiche di una mitragliera (1 = come in campagna; a Midway 2, perché i pezzi sono tanti) |
 | `a_terra[]` | voci `agenti`: carri, jeep, mezzi da sbarco |
 | `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`), `contro` (`navi`, `stazioni`, `aeroporto`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
 | `ronde[]` | i caccia sopra una flotta o un'isola: `da[], dove, raggio_m, quanti, pausa_s` |
@@ -49,3 +50,10 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
   `prova_notte_pioggia.gd` (luci mai di giorno), `node laboratorio/lab.mjs controlla`.
 - `prove/modi/lunga.tscn -- --minuti=5 --seme=7 [--aereo --carico --episodi --ondate --fermo --danni]`: partita lunga, una riga al minuto.
 - Foto da un punto scelto: `prove/foto/vedi.tscn … --missione=atollo --solo_volo=1 --secondi=22 --accanto=akagi:900:170:35`.
+
+## Contraerea (23/12)
+14 pezzi a terra nelle postazioni di sacchi dell'isola: 6 da 76 sui bordi, 8 mitragliere attorno a porto, depositi e piste. Navi: portaerei,
+corazzate e incrociatori hanno 127 e mitragliere; cacciatorpediniere americani 127, giapponesi mitragliere (`ModoAtollo._flotte`). I Marines
+avevano 76 e mitragliere ([Marines at Midway](https://ibiblio.org/hyperwar/USMC/I/USMC-I-V-3.html)); posizioni esatte e armamento per
+classe semplificati [DA VERIFICARE]. Distrutta l'arma o affondata la nave, il suo fuoco finisce (`prova_contraerea_vera`).
+Le scorte restano dov'erano: allargarne l'anello toglieva un terzo dei colpi a segno.

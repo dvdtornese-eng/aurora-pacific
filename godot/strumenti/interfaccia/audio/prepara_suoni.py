@@ -443,6 +443,35 @@ def strati_insieme(*coppie):
     return y
 
 
+def gomme():
+    """Davide, 16/12: «gomme che stridono». La gomma ferma prende di colpo la velocità della pista: rumore con tre risonanze che
+    trema perché la gomma salta, una nota a sega che scende, le due ruote a pochi millisecondi (la ricetta di audio/terra.js del gioco web)"""
+    def risonanza(x, f0, q):
+        f = np.fft.rfftfreq(len(x), 1 / SR)
+        return np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + ((f - f0) / (f0 / (2 * q))) ** 2), len(x))
+
+    def inviluppo(t, dur, attacco=0.006):
+        return np.minimum(t / attacco, 1) * np.exp(-np.maximum(t - attacco - dur * 0.35, 0) / (dur * 0.3))
+
+    for nome, seme, dur, r in (('stridio1', 1612, 0.34, 0.97), ('stridio2', 1613, 0.42, 1.04)):
+        g = np.random.default_rng(seme)
+        y = np.zeros(int(SR * (dur * 2.2 + 0.05)))
+        for dt, k in ((0.0, 1.0), (g.uniform(0.012, 0.042), 0.85)):
+            n = len(y) - int(dt * SR)
+            t = np.arange(n) / SR
+            rumore = g.uniform(-1, 1, n)
+            trema = 1 + 0.35 * np.sign(np.sin(2 * np.pi * g.uniform(38, 58) * t))
+            v = np.zeros(n)
+            for f0, q, lungo, forte in ((1120, 14, 1.0, 1.0), (1980, 16, 0.85, 0.55), (3200, 10, 0.6, 0.3), (650, 1.2, 0.7, 0.45)):
+                b = risonanza(rumore, f0 * r, q)
+                v += forte * b / np.sqrt(np.mean(b ** 2)) * inviluppo(t, dur * lungo)
+            fase = np.cumsum(r * (860 - 160 * np.minimum(t / dur, 1)) / SR)
+            nota = risonanza(2 * (fase % 1) - 1, 1700, 2.5)
+            v = v * trema * 0.3 + nota * inviluppo(t, dur, 0.01) * 0.35
+            y[len(y) - n:] += k * v
+        colpo(nome, y, -4, 0.002, 0.05)
+
+
 def urti():
     lamiera = 'impatti/colpi_lamiera__blltimpt-50-cal'
     bersagli = 'impatti/colpi_lamiera__blltimpt-shooting-gallery'
@@ -730,7 +759,7 @@ def musica():
     scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
-PASSI = (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
+PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
 
 
 def main():

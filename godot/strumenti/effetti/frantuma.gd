@@ -285,7 +285,7 @@ func _leggi(id: String, leggera: bool) -> Pelle:
 	var parti: Array[MeshInstance3D] = []
 	for n: Node in scena.find_children("*", "MeshInstance3D", true, false):
 		var nome: String = n.name
-		if DA_SOLI.has(nome) or nome in DENTRO or nome.begins_with("Canne_") or nome.ends_with("_ferro"):   # le torrette: pelle anche loro
+		if DA_SOLI.has(nome) or nome in DENTRO or nome.begins_with("Canne_") or nome.ends_with("_ferro") or (nome.begins_with("Vano") and nome != "Vano_fondo"):   # torrette e portelli del vano: pelle anche loro
 			parti.append(n as MeshInstance3D)
 			tutti += (n as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3
 	_nodi.clear()

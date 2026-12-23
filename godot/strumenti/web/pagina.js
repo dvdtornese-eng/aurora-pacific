@@ -85,6 +85,7 @@
 	setInterval(segna, 4000, '');
 	window.addEventListener('pagehide', (e) => {                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
 		chiudi();
+		salvaMisure();
 		// La pagina lasciata resta in memoria finché il browser non fa pulizia, e Safari a volte la rimanda: riaprendo il gioco ce n'erano due,
 		// tre, quattro (22-23/12: una riapertura su sette, da 500 fino a 1911 MB; un iPhone a quel punto chiude tutto). Succede anche alla pagina
 		// tenuta da parte per il tasto «indietro» e al riquadro del Portale. Si lascia subito ciò che pesa, e chi torna indietro riparte da capo
@@ -119,6 +120,79 @@
 	for (const come of ['instantiate', 'instantiateStreaming']) {
 		const vera = WebAssembly[come];
 		if (vera) WebAssembly[come] = (...a) => vera.apply(WebAssembly, a).then((r) => { memoria = Object.values((r.instance || r).exports).find((e) => e instanceof WebAssembly.Memory) || memoria; return r; });
+	}
+
+	// ---------------------------------------------------------------- le misure di chi gioca, da fotografare (Pausa o Impostazioni)
+	// Si contano mentre si gioca: apertura, fotogrammi in volo e nel menu, memoria, riaperture. Restano solo su questo dispositivo: niente
+	// nomi e niente invii. La schermata la vede l'amministratore (lo dice il gioco) o chi ha aperto il gioco con ?misure=1 (?misure=0 toglie).
+	const MISURE = 'aurora-pacific-3d-misure', PERMESSE = MISURE + '-si';
+	const conto = () => ({ n: 0, ms: 0, peggio: 0, blocchi: 0, isto: {} });
+	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0 });
+	let misure = leggi(MISURE), alMenu = false, prima = 0, foglioMisure = null;
+	if (misure && misure.versione === config.versione) misure.volte++; else misure = vuote();
+	const permetti = (si) => { try { if (si) localStorage.setItem(PERMESSE, '1'); else localStorage.removeItem(PERMESSE); } catch (e) { /* senza memoria non si ricorda */ } };
+	if (domanda.has('misure')) permetti(domanda.get('misure') !== '0');
+	const salvaMisure = () => {
+		misure.wasm = Math.max(misure.wasm, punto().mega);
+		if (performance.memory) misure.js = Math.max(misure.js, Math.round(performance.memory.usedJSHeapSize / 1e6));
+		try { localStorage.setItem(MISURE, JSON.stringify(misure)); } catch (e) { /* idem */ }
+	};
+	const scenaMisurata = (nome) => {
+		if (nome !== 'menu' || alMenu) return;
+		alMenu = true;
+		misure.aperture = [...misure.aperture, Math.round(performance.now() / 100) / 10].slice(-20);
+		salvaMisure();
+	};
+	// chi conta i fotogrammi usa quello vero del browser: quello di sotto copia la tela per il video dopo ogni giro, e la copierebbe vuota
+	const quadro = window.requestAnimationFrame.bind(window);
+	const fotogramma = (ora) => {
+		const d = ora - prima, dove = foglioMisure ? null : fase === 'volo' ? misure.volo : fase === 'menu' ? misure.menu : null;
+		if (dove && prima && d > 0) {
+			const ms = Math.min(250, Math.round(d));
+			dove.n++; dove.ms += d; dove.peggio = Math.max(dove.peggio, d); dove.blocchi += d > 100 ? 1 : 0; dove.isto[ms] = (dove.isto[ms] || 0) + 1;
+		}
+		prima = ora;
+		quadro(fotogramma);
+	};
+	quadro(fotogramma);
+	document.addEventListener('visibilitychange', () => { prima = 0; salvaMisure(); });   // il tempo passato dietro ad altre app non è un blocco
+	setInterval(salvaMisure, 4000);
+	/** quanti fotogrammi al secondo ha il centesimo più lento */
+	const peggiori = (c) => {
+		let visti = 0;
+		for (const ms of Object.keys(c.isto).map(Number).sort((a, b) => a - b)) if ((visti += c.isto[ms]) >= c.n * 0.99) return Math.round(1000 / Math.max(1, ms));
+		return 0;
+	};
+	const fotogrammi = (c) => (c.n ? Math.round(1000 * c.n / c.ms) + ' al secondo · nei momenti peggiori ' + peggiori(c) : 'non ancora');
+	function righeMisure() {
+		const m = misure, a = m.aperture, mb = (n) => (n ? n + ' MB' : 'non lo dice');
+		const punti = window.innerWidth + '×' + window.innerHeight + ' a ' + Math.round((vera && vera.get ? vera.get.call(window) : window.devicePixelRatio) * 100) / 100 + 'x';
+		return [
+			['Telefono', [APPLE ? (IPAD ? 'iPad' : 'iPhone') : /Android/.test(navigator.userAgent) ? 'Android' : 'computer', APPLE && sistema ? 'iOS ' + sistema.replace(/_/g, '.') : '', punti].filter(Boolean).join(' · ')],
+			['Volo misurato', Math.floor(m.volo.ms / 60000) + ' min ' + Math.floor(m.volo.ms / 1000) % 60 + ' s'],
+			['Apertura fino al menu', a.length ? 'ultima ' + a[a.length - 1] + ' s · la più lunga ' + Math.max(...a) + ' s' : 'non ancora'],
+			['In volo', fotogrammi(m.volo)],
+			['Blocchi in volo', m.volo.n ? 'il più lungo ' + Math.round(m.volo.peggio) + ' ms · ' + m.volo.blocchi + ' oltre un decimo di secondo' : 'non ancora'],
+			['Nel menu', fotogrammi(m.menu)],
+			['Memoria del gioco', 'al massimo ' + mb(m.wasm) + (m.js ? ' · pagina ' + mb(m.js) : '')],
+			['Aperture', m.volte + ' · chiuso dal telefono: ' + m.cadute],
+			['Versione', config.versione + ' · dal ' + new Date(m.da).toLocaleString('it-IT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })],
+		];
+	}
+	function mostraMisure() {
+		if (foglioMisure) return;
+		salvaMisure();
+		const fai = (tipo, testo, dentro) => { const x = document.createElement(tipo); if (testo) x.textContent = testo; if (dentro) dentro.appendChild(x); return x; };
+		foglioMisure = fai('div', '', document.body);
+		foglioMisure.id = 'misure';
+		fai('h1', 'Misure su questo telefono', foglioMisure);
+		const elenco = fai('dl', '', foglioMisure);
+		const riempi = () => { elenco.textContent = ''; for (const [nome, valore] of righeMisure()) { fai('dt', nome, elenco); fai('dd', valore, elenco); } };
+		riempi();
+		fai('p', 'Gioca 15 minuti, poi fai una foto a questa schermata.', foglioMisure);
+		const tasti = fai('div', '', foglioMisure);
+		fai('button', 'Azzera e ricomincia', tasti).onclick = () => { misure = vuote(); salvaMisure(); riempi(); };
+		fai('button', 'Chiudi', tasti).onclick = () => { foglioMisure.remove(); foglioMisure = null; prima = 0; tela.focus(); };
 	}
 
 	// ---------------------------------------------------------------- il video di presentazione, mentre il gioco si scarica
@@ -319,6 +393,10 @@
 		inHome: IN_HOME,
 		apple: APPLE,
 		tocco: TOCCO,
+		/** la schermata delle misure: chi la può aprire, e aprirla */
+		misureVisibili: () => { try { return !!localStorage.getItem(PERMESSE); } catch (e) { return false; } },
+		permettiMisure: () => permetti(true),
+		misure: () => mostraMisure(),
 		densita: () => window.devicePixelRatio || 1,
 		/** spazio di tacca, angoli e barra Home, in punti CSS */
 		margini() {
@@ -587,9 +665,9 @@
 				window.__misura = { fps, lento, peggio };
 				ultima = ora; tempi = [];
 			}
-			requestAnimationFrame(passo);
+			quadro(passo);
 		};
-		requestAnimationFrame(passo);
+		quadro(passo);
 	}
 
 	// ---------------------------------------------------------------- partenza
@@ -609,7 +687,7 @@
 		onPrint: (...a) => {
 			console.log(...a);
 			const scena = /^SCENA (\w+)/.exec(a.join(' '));
-			if (scena) { segna(scena[1]); alzaIlSipario(); }
+			if (scena) { segna(scena[1]); scenaMisurata(scena[1]); alzaIlSipario(); }
 		},
 	});
 	/** il gioco è pronto lì sotto: video e barra se ne vanno in dissolvenza */
@@ -636,6 +714,8 @@
 	}, fermato);
 	const caduto = () => {
 		console.warn('chiuso da solo: ' + riga(caduta));
+		misure.cadute++;
+		salvaMisure();
 		if (argomenti.length) { comincia(); return; }
 		guasto(t('caduto') + '\n' + riga(caduta), t('riprova'), () => {
 			attesa.classList.remove('guasto');
