@@ -87,9 +87,9 @@ function spia() {
     for (let i = 0; i < testo.length; i++) { const c = testo.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
     const h = `${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`, rifatto = fatti.has(h);
     fatti.add(h);
-    if (!s.in_volo || s.nati.length >= 300) return;
+    if (!s.in_volo || s.nati.length >= 300 || testo.length < 200) return;   // i programmi vuoti di programmi.js non costano niente
     const elenco = (re) => [...new Set([...testo.matchAll(re)].map((m) => m[1]))];
-    s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 14) });
+    s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 60) });
   });
   // quanto il gioco resta fermo ad aspettare che la scheda grafica finisca di compilare: è lì, alla domanda «è pronto?», che si aspetta
   s.compila = 0;
