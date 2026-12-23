@@ -1,0 +1,50 @@
+{
+ "lato": 2048,
+ "togli": [
+  {
+   "oggetto": "carb_mouth_1",
+   "zmax": 2.8
+  },
+  {
+   "oggetto": "bow_red_p",
+   "y": [
+    3,
+    99
+   ]
+  },
+  {
+   "oggetto": "bow_red_p",
+   "rosso": true
+  },
+  {
+   "oggetto": "bow_red_p",
+   "y": [
+    -7.3,
+    -6
+   ],
+   "z": [
+    0,
+    1.7
+   ]
+  }
+ ],
+ "spegni": {
+  "immagine": "PaletteBaseColor",
+  "in": "#232D3D"
+ },
+ "riduci": {
+  "spiana": 1,
+  "tetti": {
+   "adf_cap": 900,
+   "bow_glass_0": 200,
+   "bow_red_p": 2000,
+   "carb_mouth_1": 4000,
+   "elevator": 7000,
+   "fin_1": 4500,
+   "float_1": 3600,
+   "hull": 5000,
+   "nose_door_edge_1": 60,
+   "radome_base": 300
+  }
+ }
+}

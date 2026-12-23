@@ -93,7 +93,7 @@
   {"id": "perso", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 120}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.perso", "da": "due", "urgente": true}]},
   {"id": "in_coda", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "zero_a", "secondi": 4}, {"tipo": "inseguito", "chi": "giocatore", "da": ["a"], "entro_m": 520, "secondi": 2}]}, "ripete_ogni_s": 40, "volte": 2, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.in_coda", "da": "due", "urgente": true}]}
  ],
- "ripiego_modelli": {"yukikaze": "fubuki", "hatsushimo": "fubuki", "pbm": "pby_ammarato"},
+ "ripiego_modelli": {"yukikaze": "fubuki", "hatsushimo": "fubuki"},
  "storici": [
   {"campo": "ambiente.data", "fatto": "Il 7 aprile 1945, dopo l'attacco alla Yamato, i Mariner del VPB-21 ammararono in mare aperto per raccogliere gli aviatori abbattuti", "fonti": ["F20"]},
   {"campo": "inneschi.serve_esca", "fatto": "Un secondo Mariner si fece sparare dal cacciatorpediniere più vicino perché il primo potesse ammarare e raccogliere il pilota di un Avenger; l'idrovolante spense i motori e derivò fino a lui, poi ripartì con i razzi", "fonti": ["F42"]},

@@ -1,0 +1,47 @@
+{
+ "id": "lvt",
+ "categoria": "nave",
+ "nome": "LVT-4 «Water Buffalo», il cingolato anfibio",
+ "versione": 1,
+ "misure": [
+  3.25,
+  3.4,
+  7.95
+ ],
+ "scatola": [
+  [
+   -1.625,
+   -0.45,
+   -3.975
+  ],
+  [
+   1.625,
+   2.95,
+   3.975
+  ]
+ ],
+ "scena": "res://mezzi/navi/lvt/lvt.tscn",
+ "dal": "1943-11-20",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "triangoli": {
+  "vicino": 11515,
+  "lontano": 957
+ },
+ "texture_px": 2048,
+ "uso": "La prima ondata a Iwo Jima (op10-m1) e gli altri sbarchi dal 1944.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 220,
+ "pescaggio": 0.45,
+ "punti": {},
+ "da_rifare": [
+  "I cingoli sono quelli dell’autore, che li dice sbagliati.",
+  "È vuoto, senza soldati a bordo.",
+  "Galleggia più alto del vero (0,45 m): sotto, il mare si vedrebbe nel vano di carico."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Landing_Vehicle_Tracked (LVT-4: 7,95 x 3,25 m) [DA VERIFICARE]"
+ }
+}

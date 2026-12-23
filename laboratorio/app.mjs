@@ -1,6 +1,8 @@
 // La pagina del laboratorio: scegli un file, trascina, cambia, salva.
 import { riscrivi } from './json.mjs';
-import { leggi, controlla, tempi, genereFile, avantiDestra, inLocale } from './modello.mjs';
+import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
+import { IMPOSTAZIONI } from './regole.mjs';
+import { STRUMENTI, PARTI, COMPITI, scelte, aggiungi, nuovoAttacco, ruoloNelCollegamento, compitoNuovo, nuovoId, carico, COMPITO_DI } from './strumenti.mjs';
 import { terreno, dipingiTerreno, disegna, colore, sciogli } from './disegno.mjs';
 
 const $ = s => document.querySelector(s);
@@ -12,9 +14,13 @@ const crea = (tag, attr = {}, ...figli) => {
 const parametri = new URLSearchParams(location.search);
 const foto = parametri.has('foto');
 const DATI = '../godot/dati/';
+const via = f => f.startsWith('bozze/') ? f : DATI + f;
+/** ciò che si scrive nel file: la bozza con dentro la missione com'è adesso, oppure il documento */
+const documento = () => s.bozza ? { ...s.bozza, [s.bozza.scenario ? 'scenario' : 'missione']: s.doc } : s.doc;
 const tela = $('#carta'), c = tela.getContext('2d');
 const vista = { cx: 0, cz: 0, k: .03, larga: 0, alta: 0 };
-const s = { doc: null, testo: '', file: '', oggetti: [], frecce: [], scelto: null, mappa: null, sfondo: null, elenco: null, prima: [], metti: null,
+const s = { doc: null, testo: '', file: '', oggetti: [], frecce: [], scelto: null, mappa: null, sfondo: null, elenco: null, prima: [],
+  strumento: 'sposta', parte: 'usa', opzioni: {}, collega: null,
   strati: { flotta: true, nave: true, aereo: true, edificio: true, cannone: true, terra: true, ronda: true, partenza: true, punto: false, area: true, fumo: true, frecce: true, portate: false } };
 const carte = new Map(), velocita = new Map();
 
@@ -24,7 +30,7 @@ async function avvia() {
   const vivo = await fetch('/api/elenco').then(r => r.ok ? r.json() : null).catch(() => null);
   s.elenco = vivo || await json('elenco.json');
   s.scrive = !!vivo;
-  $('#file').append(...s.elenco.file.map(f => new Option(f.replace(/^campagna\/missioni\//, 'missione ').replace(/^modi\//, 'scenario ').replace('.json', ''), f)));
+  $('#file').append(...s.elenco.file.map(opzioneFile));
   const primo = parametri.get('file') || s.elenco.file.find(f => f.includes('midway')) || s.elenco.file[0];
   $('#file').value = primo;
   if (foto) document.body.classList.add('foto');
@@ -33,28 +39,44 @@ async function avvia() {
   await apri(primo);
 }
 
+const opzioneFile = f => new Option(
+  f.startsWith('bozze/') ? `bozza: ${s.elenco.titoli?.[f] || f}` : f.startsWith('modi/') ? `scenario ${f.slice(5, -5)}` : s.elenco.titoli?.[f] || f, f);
+
 async function apri(file) {
+  window.pronto = false;
   s.file = file;
-  s.testo = await (await fetch(DATI + file, { cache: 'no-store' })).text();
-  s.doc = JSON.parse(s.testo);
+  s.testo = await (await fetch(via(file), { cache: 'no-store' })).text();
+  const intero = JSON.parse(s.testo);
+  s.bozza = intero.studio ? intero : null;
+  s.doc = contenuto(intero);
+  s.base = s.bozza?.base || file.split('/').pop().slice(0, -5);
+  // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei
+  s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza ? await json(`${DATI}campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
+  s.gioco = null;
   s.salvato = s.testo;
-  s.prima = []; s.scelto = null; s.metti = null;
-  const id = s.doc.ambiente?.mappa;
-  s.mappa = s.sfondo = null;
-  if (id && s.elenco.mappe.includes(id)) {
-    if (!carte.has(id)) {
-      const meta = await json(`${DATI}mappe/${id}.json`);
-      const t = terreno(meta, await sciogli(await (await fetch(DATI + 'mappe/' + meta.file)).arrayBuffer()));
-      carte.set(id, { t, sfondo: dipingiTerreno(t) });
-    }
-    ({ t: s.mappa, sfondo: s.sfondo } = carte.get(id));
-  }
+  s.prima = []; s.scelto = null; s.collega = null; s.strumento = 'sposta';
   const tipi = new Set(JSON.stringify(s.doc).match(/(?<="tipo":")[a-z0-9_]+/g) || []);
   await Promise.all([...tipi].filter(t => s.elenco.aerei.includes(t) && !velocita.has(t))
     .map(async t => velocita.set(t, (await json(`${DATI}aerei/${t}.json`)).volo.vmax_livello_mare_ms)));
+  $('#prova').hidden = genereFile(s.doc) !== 'missione' || !s.scrive;
+  $('#copia').hidden = !s.scrive;
+  await caricaMappa();
+  barra();
   rileggi();
   adatta();
-  if (foto) window.pronto = true;
+  window.pronto = true; // per le foto e le prove
+}
+
+async function caricaMappa() {
+  const id = s.doc.ambiente?.mappa;
+  s.mappa = s.sfondo = null;
+  if (!id || !s.elenco.mappe.includes(id)) return;
+  if (!carte.has(id)) {
+    const meta = await json(`${DATI}mappe/${id}.json`);
+    const t = terreno(meta, await sciogli(await (await fetch(DATI + 'mappe/' + meta.file)).arrayBuffer()));
+    carte.set(id, { t, sfondo: dipingiTerreno(t) });
+  }
+  ({ t: s.mappa, sfondo: s.sfondo } = carte.get(id));
 }
 
 const risorse = () => ({ ...s.elenco, mappa: s.mappa?.meta, quota: s.mappa?.quota, velocita: t => velocita.get(t) });
@@ -64,8 +86,9 @@ function rileggi() {
   const l = leggi(s.doc, s.mappa?.meta);
   s.oggetti = l.oggetti; s.frecce = l.frecce;
   for (const f of s.frecce) f.sorgente = prendi(f.ondata);
-  elenco(); scheda(); avvisi(); ridisegna();
-  $('#salva').textContent = s.testo === riscrivi(s.testo, s.doc) && s.salvato === s.testo ? 'Salvato' : 'Salva';
+  elenco(); scheda(); avvisi(); opzioni(); ridisegna();
+  const fermo = s.testo === riscrivi(s.testo, documento()) && s.salvato === s.testo;
+  $('#salva').textContent = !s.scrive ? 'Salva' : !s.bozza ? 'Salva come copia' : fermo ? 'Salvato' : 'Salva';
 }
 
 function ridisegna() {
@@ -93,83 +116,175 @@ function adatta() {
 }
 
 // ---- modifiche ----
-function segna() { s.prima.push(JSON.stringify(s.doc)); if (s.prima.length > 100) s.prima.shift(); }
+function segna() { s.prima.push(JSON.stringify(s.doc)); if (s.prima.length > 100) s.prima.shift(); s.gioco = null; }
 function annulla() {
   if (!s.prima.length) return;
-  s.doc = JSON.parse(s.prima.pop()); s.scelto = null; rileggi();
+  s.doc = JSON.parse(s.prima.pop()); s.scelto = null; s.collega = null; s.gioco = null;
+  caricaMappa().then(rileggi);
 }
 
-async function salva() {
-  const testo = riscrivi(s.testo, s.doc);
-  if (s.scrive) {
-    const r = await fetch('/salva?file=' + encodeURIComponent(s.file), { method: 'PUT', body: testo });
-    if (!r.ok) return messaggio('Non salvato: ' + await r.text());
-    s.testo = s.salvato = testo;
-    messaggio('Salvato in godot/dati/' + s.file);
-    rileggi();
-  } else scarica(testo);
+async function scrivi(file, testo, nuovo) {
+  const r = await fetch(`/salva?file=${encodeURIComponent(file)}${nuovo ? '&nuovo=1' : ''}`, { method: 'PUT', body: testo });
+  if (!r.ok) messaggio('Non salvato: ' + await r.text());
+  return r.ok;
 }
-function scarica(testo = riscrivi(s.testo, s.doc)) {
+async function salva() {
+  if (!s.scrive) return scarica();
+  if (!s.bozza) return copiaBozza(); // l'originale non si tocca mai: si salva accanto
+  const testo = riscrivi(s.testo, documento());
+  if (!await scrivi(s.file, testo)) return;
+  s.testo = s.salvato = testo; s.bozza = JSON.parse(testo); s.doc = contenuto(s.bozza);
+  s.scelto = null; s.prima = [];
+  messaggio('Salvato');
+  rileggi();
+  if (genereFile(s.doc) === 'missione') prova();
+}
+/** una bozza nuova con ciò che c'è adesso sulla carta, e la si apre */
+async function copiaBozza() {
+  const titolo = `Copia di ${s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base}`;
+  let file, n = 1;
+  do file = `bozze/${s.base}-${n++}.json`; while (s.elenco.file.includes(file));
+  const chiave = genereFile(s.doc) === 'missione' ? 'missione' : 'scenario';
+  const testo = JSON.stringify({ studio: 1, titolo, base: s.base, [chiave]: s.doc }, null, 1) + '\n';
+  if (!await scrivi(file, testo, true)) return;
+  s.elenco.file.unshift(file);
+  (s.elenco.titoli ||= {})[file] = titolo;
+  $('#file').prepend(opzioneFile(file));
+  $('#file').value = file;
+  const dove = { ...vista };
+  await apri(file);
+  Object.assign(vista, dove); ridisegna();
+  messaggio('Copia salvata: ora cambia quella.');
+}
+/** il controllo del gioco e la prova automatica: li fa il server del laboratorio */
+async function prova() {
+  s.gioco = { attesa: true }; avvisi();
+  $('#controlli').open = true;
+  const r = await fetch('/controlla', { method: 'POST', body: JSON.stringify({ doc: s.doc, base: s.base }) }).then(x => x.ok ? x.json() : null).catch(() => null);
+  s.gioco = r || { errori: ['Il controllo non ha risposto.'], avvisi: [], partite: [] };
+  avvisi();
+}
+function scarica(testo = riscrivi(s.testo, documento())) {
   crea('a', { href: URL.createObjectURL(new Blob([testo], { type: 'application/json' })), download: s.file.split('/').pop() }).click();
 }
 const messaggio = t => { $('#messaggio').textContent = t; setTimeout(() => $('#messaggio').textContent = '', 5000); };
 
-// ---- aggiungere, copiare, togliere ----
-const nuovoId = base => {
-  const usati = new Set([...JSON.stringify(s.doc).matchAll(/"id":"([^"]+)"/g)].map(m => m[1]));
-  let n = 2, id = base;
-  while (usati.has(id)) id = `${base}_${n++}`;
-  return id;
+// ---- la barra degli strumenti ----
+const ICONE = {
+  sposta: '<path d="M6 3l13 9-6 1-3 7z"/>', flotta: '<path d="M3 8h5l1-3 1 3h4M12 16h5l1-3 1 3h2M3 11h11l-2 3H5zM11 19h10l-2 3h-6z"/>',
+  nave: '<path d="M3 14h18l-3 6H6zM8 14V9h7v5M11 9V5"/>', aeroporto: '<path d="M3 20L17 4l4 3L8 21zM7 8l4 4M12 3l1 4"/>',
+  edificio: '<path d="M4 21V9l8-5 8 5v12zM9 21v-6h6v6"/>', cannone: '<path d="M4 20h16M8 20l2-6h4l2 6M12 14l6-9"/>',
+  terra: '<path d="M3 16h18l-2 4H5zM7 16v-4h8v4M13 12l7-4"/>', caccia: '<path d="M12 3v18M3 12l9-2 9 2M8 20l4-2 4 2"/>',
+  bombardieri: '<path d="M12 2v15M2 11l10-3 10 3M7 16l5-2 5 2"/><circle cx="12" cy="21" r="1.5"/>',
+  partenza: '<path d="M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/>', punto: '<path d="M12 4v16M4 12h16"/>', cancella: '<path d="M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14"/>',
 };
-
-function generi() {
-  return genereFile(s.doc) === 'battaglia'
-    ? ['nave', 'flotta', 'edificio', 'cannone', 'mezzi a terra', 'ronda', 'ondata usa', 'ondata giappone', 'punto']
-    : ['nave', 'aereo', 'edificio', 'cannone', 'punto'];
+function barra() {
+  const genere = genereFile(s.doc);
+  $('#barra').replaceChildren(...STRUMENTI.filter(x => !x.solo || x.solo === genere).map(x => {
+    const b = crea('button', { title: x.aiuto || x.nome, onclick: () => usa(x.id) });
+    b.dataset.s = x.id;
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[x.id]}</svg>`;
+    b.append(crea('span', { textContent: x.nome }));
+    return b;
+  }));
+}
+function usa(id) {
+  s.strumento = id;
+  s.collega = id === 'bombardieri' ? { nuovo: true, da: [], bersagli: [], pos: null } : null;
+  s.scelto = null;
+  elenco(); scheda(); opzioni(); ridisegna();
 }
 
-function aggiungi(genere, x, z) {
-  segna();
-  const d = s.doc, p = [Math.round(x), Math.round(z)], b = genereFile(d) === 'battaglia';
-  const o = s.oggetti.find(q => q.dati === s.scelto);
-  const parte = o?.parte || 'usa';
-  let nuovo;
-  if (genere === 'nave') {
-    if (b) {
-      const f = o?.genere === 'flotta' ? o.dati : d.flotte.find(f => f.navi.includes(s.scelto)) || d.flotte[0];
-      f.navi.push(nuovo = { id: nuovoId('nave'), tipo: 'fletcher', classe: 'cacciatorpediniere', posto: inLocale([f.inizio[0], f.inizio[1]], f.rotta, p), resiste: 3 });
-    } else (d.navi ||= []).push(nuovo = { id: nuovoId('nave'), tipo: 'fletcher', classe: 'cacciatorpediniere', parte, pos: [p[0], 0, p[1]], rotta: 0, nodi: 15, compito: { tipo: 'naviga' } });
-  } else if (genere === 'flotta') {
-    d.flotte.push(nuovo = { id: nuovoId('flotta'), nome: 'Flotta nuova', parte, compito: 'pattuglia', punto: [...p], raggio_m: 2000, inizio: [...p], rotta: 0, nodi: 16, base: [p[0] - 3000, p[1]], rinascono: [[p[0] - 4000, p[1]]], rinasce_s: 150,
-      navi: [{ id: nuovoId('nave'), tipo: 'fletcher', classe: 'cacciatorpediniere', posto: [0, 0], resiste: 3 }] });
-  } else if (genere === 'edificio') {
-    (d[b ? 'edifici' : 'bersagli'] ||= []).push(nuovo = { id: nuovoId('edificio'), ...(b ? { gruppo: 'stazioni' } : {}), parte, tipo: 'baracca_grande', pos: p, rotta: 0, raggio_m: 35, bombe_per_cadere: 1, raffiche_per_cadere: 3, brucia: 'medio' });
-  } else if (genere === 'cannone') {
-    (d[b ? 'cannoni' : 'contraerea'] ||= []).push(nuovo = { id: nuovoId('cannone'), parte, arma: 'flak_76', pos: p, portata_m: 4500, efficacia: .04 });
-  } else if (genere === 'punto') {
-    (d.punti ||= {})[nuovoId('punto')] = nuovo = [p[0], 450, p[1]];
-  } else if (genere === 'aereo') {
-    d.gruppi.push(nuovo = { id: nuovoId('gruppo'), tipo: parte === 'usa' ? 'f4f' : 'a6m', parte, ruolo: 'caccia', quanti: 2, formazione: 'sezione', esperienza: 'normale', pos: [p[0], 1500, p[1]], rotta: 0, velocita: 100, compito: { tipo: 'pattuglia', centro: [p[0], 1500, p[1]], raggio_m: 1500 } });
-  } else if (genere === 'mezzi a terra' || genere === 'ronda') {
-    const punto = nuovoId(genere === 'ronda' ? 'ronda' : 'reparto');
-    (d.punti ||= {})[punto] = [p[0], genere === 'ronda' ? 500 : 0, p[1]];
-    if (genere === 'ronda') (d.ronde ||= []).push(nuovo = { id: nuovoId('ronda'), parte, tipo: parte === 'usa' ? 'f4f' : 'a6m', da: [], dove: punto, raggio_m: 1500, quanti: [2, .25, 4], pausa_s: [10, 20] });
-    else (d.a_terra ||= []).push(nuovo = { id: nuovoId('reparto'), parte, cosa: 'carro', quanti: 2, punto, compito: 'difendi', raggio_m: 250, sparsi_m: 200, rinasce_s: 70 });
+/** le scelte dello strumento, con quelle di prima se valgono ancora */
+function valoriDi(id) {
+  const v = { parte: s.parte };
+  for (const x of scelte(s.doc, id, s.parte, s.elenco.cat)) {
+    const prima = s.opzioni[`${id} ${x.nome}`];
+    // il compito, finché non lo si cambia, è quello naturale dell'aereo scelto
+    const solito = x.nome === 'compito' && id === 'bombardieri' ? COMPITO_DI[s.elenco.cat.aerei.find(a => a.id === v.tipo)?.ruolo] : null;
+    v[x.nome] = x.valori.some(([k]) => k === prima) ? prima : solito || x.valori[0]?.[0];
   }
-  s.metti = null;
-  s.scelto = nuovo;
+  return v;
+}
+
+function opzioni() {
+  const dentro = $('#opzioni'), x = STRUMENTI.find(q => q.id === s.strumento);
+  for (const b of $('#barra').children) b.classList.toggle('acceso', b.dataset.s === s.strumento);
+  dentro.replaceChildren();
+  dentro.hidden = s.strumento === 'sposta' && !s.collega;
+  if (dentro.hidden) return;
+  const pezzi = [], tasto = (testo, onclick, classe) => crea('button', { textContent: testo, onclick, className: classe || '' });
+  if (!s.collega || s.collega.nuovo) {
+    if (!['sposta', 'punto', 'cancella'].includes(x.id)) pezzi.push(...Object.entries(PARTI).map(([k, nome]) =>
+      tasto(nome, () => { s.parte = k; if (s.collega) s.collega = { nuovo: true, da: [], bersagli: [], pos: null }; opzioni(); ridisegna(); }, `parte ${k}${s.parte === k ? ' acceso' : ''}`)));
+    const v = valoriDi(x.id);
+    for (const q of scelte(s.doc, x.id, s.parte, s.elenco.cat)) {
+      const sel = crea('select', { onchange: e => { s.opzioni[`${x.id} ${q.nome}`] = e.target.value; if (q.nome === 'tipo') delete s.opzioni[`${x.id} compito`]; opzioni(); } }, ...q.valori.map(([k, scritta]) => new Option(scritta, k)));
+      sel.value = v[q.nome];
+      sel.setAttribute('aria-label', q.etichetta);
+      pezzi.push(crea('label', {}, crea('small', { textContent: q.etichetta }), sel));
+    }
+  }
+  const c = s.collega;
+  if (c) {
+    const missione = genereFile(s.doc) === 'missione';
+    const aiuto = !c.nuovo ? 'Tocca per aggiungere o togliere, poi «Fatto».'
+      : missione ? '1. Tocca il mare dove compaiono. 2. Tocca i bersagli nemici. 3. «Crea».' : '1. Tocca le tue portaerei o piste. 2. Tocca i bersagli nemici. 3. «Crea».';
+    pezzi.splice(c.nuovo ? 2 : 0, 0, c.nuovo ? tasto('Crea', crea_attacco, 'crea') : tasto('Fatto', () => { s.collega = null; rileggi(); }, 'crea'));
+    pezzi.push(crea('span', { className: 'aiuto', textContent: aiuto }));
+    if (c.pos) pezzi.push(crea('span', { textContent: 'compaiono: segnato' }));
+    if (c.da) pezzi.push(crea('span', { textContent: c.da.length ? `da: ${c.da.join(', ')}` : '' }));
+    if (c.bersagli) pezzi.push(crea('span', { textContent: c.bersagli.length ? `bersagli: ${c.bersagli.join(', ')}` : '' }));
+  } else pezzi.push(crea('span', { className: 'aiuto', textContent: x.aiuto }));
+  dentro.append(...pezzi);
+}
+
+function crea_attacco() {
+  const c = s.collega, prima = JSON.stringify(s.doc);
+  const r = nuovoAttacco(s.doc, { ...valoriDi('bombardieri'), pos: c.pos }, c.da, c.bersagli, { cat: s.elenco.cat, mappa: s.mappa?.meta });
+  if (r.no) return messaggio(r.no);
+  s.prima.push(prima);
+  s.collega = { nuovo: true, da: [], bersagli: [], pos: null };
+  s.scelto = r.dati;
+  rileggi();
+  messaggio(`Creata: ${r.dati.id}`);
+}
+
+function metti(x, z) {
+  const prima = JSON.stringify(s.doc);
+  const r = aggiungi(s.doc, s.strumento, valoriDi(s.strumento), [x, z], { cat: s.elenco.cat, mappa: s.mappa?.meta });
+  if (r.no) return messaggio(r.no);
+  s.prima.push(prima);
+  s.scelto = r.dati;
   rileggi();
 }
 
-function aggiungiOndata(parte) {
-  segna();
-  const l = ((s.doc.ondate ||= {})[parte] ||= { prima_s: 0, ogni_s: 80, in_volo_insieme: 2, giro: [] });
-  const nuovo = { id: nuovoId(`ondata_${parte}`), compito: 'picchiata', contro: 'navi', bersagli: [], da: [], tipo: parte === 'usa' ? 'sbd' : 'd3a', carico: parte === 'usa' ? 'bomba_1000' : 'bomba_250', quanti: [3, .3, 5], quota_m: 2500 };
-  l.giro.push(nuovo);
-  s.scelto = nuovo;
-  rileggi();
+/** un tocco mentre si scelgono partenze e bersagli */
+function collegaTocco(X, Y) {
+  const c = s.collega, parte = c.nuovo ? s.parte : c.parte;
+  const o = sotto(X, Y) || pistaSotto(X, Y);
+  const ruolo = o && ruoloNelCollegamento(o, parte);
+  const lista = ruolo && c[ruolo];
+  if (!lista) {
+    if (c.nuovo && genereFile(s.doc) === 'missione' && !o) { c.pos = mondo(X, Y).map(Math.round); opzioni(); ridisegna(); }
+    else messaggio(o ? 'Quello non va bene: scegli le tue portaerei o piste, e bersagli nemici.' : 'Tocca una nave, un edificio o una pista.');
+    return;
+  }
+  const nome = o.genere === 'pista' ? o.nome : o.dati.id, i = lista.indexOf(nome);
+  if (i < 0) lista.push(nome); else lista.splice(i, 1);
+  opzioni(); ridisegna();
 }
 
+function pistaSotto(X, Y) {
+  const [x, z] = mondo(X, Y);
+  for (const p of s.mappa?.meta.piste || []) {
+    const [dx, dz] = p.direzione, t = Math.max(-p.lunghezza / 2, Math.min(p.lunghezza / 2, (x - p.centro[0]) * dx + (z - p.centro[1]) * dz));
+    if (Math.hypot(x - p.centro[0] - dx * t, z - p.centro[1] - dz * t) * vista.k < 14) return { genere: 'pista', nome: p.nome, parte: '', dati: { id: p.nome }, pos: () => p.centro };
+  }
+  return null;
+}
+
+// ---- copiare, togliere ----
 /** il contenitore (lista o tabella) e la chiave di un oggetto, ovunque sia */
 function dovEsta(dati, radice = s.doc) {
   for (const [k, v] of Object.entries(radice)) {
@@ -179,12 +294,19 @@ function dovEsta(dati, radice = s.doc) {
   return null;
 }
 
+/** il contorno di un punto con nome: chi lo usa */
+const usaIlPunto = nome => [...(s.doc.a_terra || []), ...(s.doc.ronde || [])].some(v => v.punto === nome || v.dove === nome || v.da === nome);
+
 function togli() {
   const posto = s.scelto && dovEsta(s.scelto);
   if (!posto) return;
   segna();
   const [in_, k] = posto;
-  if (Array.isArray(in_)) in_.splice(+k, 1); else delete in_[k];
+  if (Array.isArray(in_)) in_.splice(+k, 1);
+  else if (in_ === s.doc.punti && usaIlPunto(k)) { s.prima.pop(); return messaggio(`Il punto «${k}» serve ancora a qualcuno.`); }
+  else delete in_[k];
+  // un reparto o una ronda si porta via il suo punto, se non serve ad altri
+  for (const p of [s.scelto.punto, s.scelto.dove]) if (p && s.doc.punti?.[p] && !usaIlPunto(p)) delete s.doc.punti[p];
   s.scelto = null; rileggi();
 }
 
@@ -193,7 +315,7 @@ function copia() {
   if (!posto || !Array.isArray(posto[0]) || !s.scelto.id) return;
   segna();
   const nuovo = JSON.parse(JSON.stringify(s.scelto));
-  nuovo.id = nuovoId(s.scelto.id);
+  nuovo.id = nuovoId(s.doc, s.scelto.id);
   posto[0].splice(+posto[1] + 1, 0, nuovo);
   s.scelto = nuovo;
   rileggi();
@@ -226,7 +348,11 @@ function scheda() {
   const dentro = $('#scheda');
   dentro.replaceChildren();
   const d = s.scelto;
-  if (!d) return dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
+  if (!d) {
+    dentro.append(crea('p', { className: 'muto', textContent: 'Tocca un oggetto per cambiarlo, trascinalo per spostarlo. Trascina il mare per girare la carta.' }));
+    if (genereFile(s.doc) === 'missione') impostazioni(dentro);
+    return;
+  }
   const o = s.oggetti.find(q => q.dati === d);
   const chiavi = Array.isArray(d) ? null : Object.keys(d);
   const posto = dovEsta(d);
@@ -235,10 +361,36 @@ function scheda() {
     const [x, z] = o.pos();
     dentro.append(crea('p', { className: 'muto', textContent: `est ${Math.round(x)} · sud ${Math.round(z)}${s.mappa ? ` · quota ${Math.round(s.mappa.quota(x, z))} m` : ''}${o.punto ? ` · sta sul punto «${o.punto}»` : ''}${o.legato ? ` · ${o.legato}` : ''}` }));
   }
+  const onda = ondataDi(d), gruppo = o?.genere === 'aereo' && genereFile(s.doc) === 'missione';
+  const menu = {
+    compito: onda ? COMPITI.ondata : o?.genere === 'flotta' ? COMPITI.flotta : o?.genere === 'terra' ? COMPITI.terra : null,
+    cosa: ['carro', 'jeep', 'sbarco'], parte: Object.keys(PARTI), brucia: ['medio', 'nero', 'bianco'], contro: ['navi', 'stazioni', 'aeroporto'],
+    classe: ['portaerei', 'corazzata', 'incrociatore', 'cacciatorpediniere', 'trasporto', 'petroliera', 'sommergibile', 'idrovolante'],
+  };
+  if (gruppo && d.compito) {
+    const sel = crea('select', { onchange: e => { segna(); d.compito = compitoNuovo(s.doc, e.target.value, d.compito, o.pos()); rileggi(); } }, ...COMPITI.gruppo.map(x => new Option(x, x)));
+    sel.value = d.compito.tipo;
+    dentro.append(crea('label', {}, crea('span', { textContent: 'fa' }), sel));
+  }
+  if (onda || (d.dove && Array.isArray(d.da)) || (gruppo && d.compito?.bersagli)) dentro.append(crea('button', { textContent: 'Scegli sulla carta', onclick: () => {
+    segna();
+    s.collega = { nuovo: false, parte: onda || d.parte, da: onda ? (d.da ||= []) : d.dove ? d.da : null, bersagli: onda ? (d.bersagli ||= []) : gruppo ? d.compito.bersagli : null };
+    opzioni(); ridisegna();
+  } }));
   if (chiavi) for (const k of chiavi) {
     const v = d[k];
     if (k === 'navi') continue;
     const semplice = v === null || typeof v !== 'object';
+    if (menu[k] && typeof v === 'string') {
+      const sel = crea('select', { onchange: () => {
+        segna(); d[k] = sel.value;
+        if (k === 'compito' && onda) { const c = carico(sel.value, onda); if (c) d.carico = c; else delete d.carico; }
+        rileggi();
+      } }, ...[...new Set([v, ...menu[k]])].map(x => new Option(x, x)));
+      sel.value = v;
+      dentro.append(crea('label', {}, crea('span', { textContent: k }), sel));
+      continue;
+    }
     const campo = crea(semplice ? 'input' : 'textarea', semplice ? { type: typeof v === 'number' ? 'number' : typeof v === 'boolean' ? 'checkbox' : 'text', step: 'any' } : { rows: Math.min(8, Math.ceil(JSON.stringify(v).length / 34)) });
     if (typeof v === 'boolean') campo.checked = v;
     else campo.value = semplice ? v : JSON.stringify(v);
@@ -255,10 +407,35 @@ function scheda() {
   dentro.append(crea('div', { className: 'riga' }, crea('button', { textContent: 'Copia', onclick: copia }), crea('button', { textContent: 'Togli', onclick: togli })));
 }
 
+/** senza niente di scelto: come si chiama la missione e com'è fatta (ora, tempo, nemici, mappa) */
+function impostazioni(dentro) {
+  if (s.bozza) dentro.append(crea('label', {}, crea('span', { textContent: 'titolo' }),
+    crea('input', { id: 'titolo', value: s.bozza.titolo, onchange: e => { s.bozza.titolo = e.target.value.trim() || s.bozza.titolo; s.elenco.titoli[s.file] = s.bozza.titolo; $('#file').selectedOptions[0].textContent = `bozza: ${s.bozza.titolo}`; rileggi(); } })));
+  else if (s.scrive) dentro.append(crea('p', { className: 'muto', textContent: 'Questa è una missione del gioco e resta com’è: ciò che cambi si salva in una copia.' }));
+  dentro.append(crea('h3', { textContent: 'La missione' }));
+  for (const i of IMPOSTAZIONI) {
+    if (i.se && !i.se(s.doc)) continue;
+    const metti = async v => { segna(); i.metti(s.doc, v, s.origine); if (i.id === 'mappa') await caricaMappa(); rileggi(); };
+    let campo;
+    if (i.tipo === 'scelta') {
+      const valori = typeof i.valori === 'function' ? i.valori(s.elenco.mappe) : i.valori;
+      campo = crea('select', { onchange: e => metti(e.target.value) }, ...valori.map(([v, t]) => new Option(t, v)));
+    } else campo = crea('input', { type: 'number', min: i.min, max: i.max, step: i.passo, onchange: e => { if (e.target.value !== '') metti(Math.min(i.max, Math.max(i.min, +e.target.value))); } });
+    campo.value = i.leggi(s.doc, s.origine);
+    campo.dataset.i = i.id;
+    dentro.append(crea('label', {}, crea('span', { textContent: i.nome }), campo));
+  }
+}
+
+/** se è un'ondata, di che parte */
+const ondataDi = d => Object.entries(s.doc.ondate || {}).find(([, l]) => (l.giro || []).includes(d))?.[0];
+
 function avvisi() {
-  const l = controlla(s.doc, risorse());
-  $('#conta').textContent = l.length ? `${l.length} da guardare` : 'tutto in ordine';
-  $('#avvisi').replaceChildren(...l.map(a => crea('p', { className: a.grado, textContent: a.testo })));
+  const g = s.gioco;
+  const l = [...controlla(s.doc, risorse()), ...(g?.errori || []).map(testo => ({ grado: 'errore', testo })), ...(g?.avvisi || []).map(t => ({ grado: 'avviso', testo: `Prova automatica: ${t}` }))];
+  $('#conta').textContent = g?.attesa ? 'sto provando…' : l.length ? `${l.length} da guardare` : g ? 'provata, tutto in ordine' : 'tutto in ordine';
+  $('#avvisi').replaceChildren(...l.map(a => crea('p', { className: a.grado, textContent: a.testo })),
+    ...(g?.partite || []).map(testo => crea('p', { className: 'partita', textContent: testo })));
 }
 
 // ---- mouse e dita ----
@@ -283,9 +460,11 @@ tela.addEventListener('pointerdown', e => {
   tela.setPointerCapture(e.pointerId);
   dita.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (dita.size > 1) { presa = null; return; }
-  if (s.metti) return aggiungi(s.metti, ...mondo(e.offsetX, e.offsetY));
-  const o = sotto(e.offsetX, e.offsetY);
-  presa = { X: e.offsetX, Y: e.offsetY, o, mosso: false, da: o ? o.pos() : [vista.cx, vista.cz] };
+  // con uno strumento in mano il dito che si sposta gira la carta; il tocco fermo agisce al rilascio
+  const attrezzo = s.collega || s.strumento !== 'sposta';
+  const o = attrezzo ? null : sotto(e.offsetX, e.offsetY);
+  presa = { X: e.offsetX, Y: e.offsetY, o, attrezzo, mosso: false, da: o ? o.pos() : [vista.cx, vista.cz] };
+  if (attrezzo) return;
   s.scelto = o ? o.dati : null;
   elenco(); scheda(); ridisegna();
 });
@@ -305,7 +484,17 @@ tela.addEventListener('pointermove', e => {
   if (presa.o) { presa.o.sposta(presa.da[0] + dx / vista.k, presa.da[1] + dy / vista.k); const l = leggi(s.doc, s.mappa?.meta); s.oggetti = l.oggetti; s.frecce = l.frecce; for (const f of s.frecce) f.sorgente = prendi(f.ondata); presa.o = s.oggetti.find(q => q.dati === presa.o.dati && q.genere === presa.o.genere); ridisegna(); }
   else { vista.cx = presa.da[0] - dx / vista.k; vista.cz = presa.da[1] - dy / vista.k; ridisegna(); }
 });
-const lascia = e => { dita.delete(e.pointerId); if (presa?.mosso && presa.o) rileggi(); presa = null; };
+const lascia = e => {
+  dita.delete(e.pointerId);
+  if (presa?.mosso && presa.o) rileggi();
+  else if (presa?.attrezzo && !presa.mosso && e.type === 'pointerup') tocco(presa.X, presa.Y);
+  presa = null;
+};
+function tocco(X, Y) {
+  if (s.collega) return collegaTocco(X, Y);
+  if (s.strumento === 'cancella') { const o = sotto(X, Y); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
+  metti(...mondo(X, Y));
+}
 tela.addEventListener('pointerup', lascia);
 tela.addEventListener('pointercancel', lascia);
 function zoom(quanto, X, Y) {
@@ -318,23 +507,19 @@ tela.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.delta
 
 $('#file').onchange = e => apri(e.target.value);
 $('#salva').onclick = salva;
+$('#copia').onclick = copiaBozza;
+$('#prova').onclick = prova;
 $('#scarica').onclick = () => scarica();
 $('#annulla').onclick = annulla;
 $('#adatta').onclick = adatta;
-$('#aggiungi').onfocus = () => $('#aggiungi').replaceChildren(new Option('Aggiungi…', ''), ...generi().map(g => new Option(g, g)));
-$('#aggiungi').onchange = e => {
-  const g = e.target.value;
-  e.target.blur(); e.target.value = '';
-  if (g.startsWith('ondata ')) return aggiungiOndata(g.slice(7));
-  s.metti = g || null;
-  if (s.metti) messaggio(`Tocca la carta dove mettere: ${g}`);
-};
 $('#strati').append(...Object.keys(s.strati).map(k => crea('label', {}, crea('input', { type: 'checkbox', checked: s.strati[k], onchange: e => { s.strati[k] = e.target.checked; ridisegna(); } }), ` ${k}`)));
-addEventListener('resize', () => { misura(); ridisegna(); });
+// la carta cambia misura anche quando compaiono la barra o le scelte: senza rimisurarla i tocchi finiscono spostati
+new ResizeObserver(() => { misura(); ridisegna(); }).observe(tela);
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); annulla(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') togli();
+  else if (e.key === 'Escape') usa('sposta');
 });
 
 window.lab = { s, vista }; // per le prove

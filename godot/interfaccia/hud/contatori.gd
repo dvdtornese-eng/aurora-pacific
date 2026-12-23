@@ -1,6 +1,6 @@
 extends "res://interfaccia/hud/pezzo.gd"
-## In alto a sinistra: di che cosa si occupa l'obiettivo (vedi `Obiettivi.quadro`) e il tempo; sotto, salute e munizioni solo se
-## il nucleo le dice.
+## In alto a sinistra: di che cosa si occupa l'obiettivo (vedi `Obiettivi.quadro`) e il tempo; sotto, le munizioni solo se il
+## nucleo le dice. La salute ha la sua barra (`vita.gd`).
 
 const CORPO_DISTANZA: int = 15
 const CORPO_PUNTI: int = 16
@@ -10,8 +10,7 @@ var chiave: String = ""        ## «BOMBERS», «KAGA»…; vuota = resta solo i
 var valore: String = ""        ## quanti, o a che distanza
 var amico: bool = false        ## è dei nostri: da coprire, o la base a cui tornare
 var secondi: int = 0
-var salute: float = -1.0       ## -1 = il nucleo non la dice: niente barra
-var munizioni: float = -1.0
+var munizioni: float = -1.0    ## -1 = il nucleo non la dice: niente barra
 var solo_uno: bool = false     ## sul telefono e sul tablet: l'obiettivo, o il tempo se obiettivo non c'è. Mai tutti e due
 var punti: int = -1            ## battaglia infinita: i punti, da quanto si moltiplicano e gli ultimi fatti. -1 = non si contano
 var molt: int = 1
@@ -20,15 +19,14 @@ var obiettivi: PackedInt32Array = []   ## uno per obiettivo detto finora: 0 aper
 
 
 ## `quadro` = [chiave, valore, amico], vuoto se non c'è niente da dire
-func metti(quadro: Array, s: int, sal: float, mun: float) -> void:
+func metti(quadro: Array, s: int, mun: float) -> void:
 	var c: String = quadro[0] if not quadro.is_empty() else ""
 	var v: String = quadro[1] if not quadro.is_empty() else ""
-	if c != chiave or v != valore or s != secondi or sal != salute or mun != munizioni:
+	if c != chiave or v != valore or s != secondi or mun != munizioni:
 		chiave = c
 		valore = v
 		amico = quadro[2] if not quadro.is_empty() else false
 		secondi = s
-		salute = sal
 		munizioni = mun
 		queue_redraw()
 
@@ -48,7 +46,7 @@ func metti_punti(p: int, m: int, n: int) -> void:
 
 
 func altezza() -> float:
-	return 40.0 + (22.0 if punti >= 0 else 0.0) + (10.0 if salute >= 0.0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
+	return 40.0 + (22.0 if punti >= 0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
 
 
 func testi_stretti() -> PackedStringArray:
@@ -120,12 +118,6 @@ func _draw() -> void:
 		if accanto != "":
 			numero(accanto, Vector2(d.x - 8.0 - largo(accanto, CORPO_PUNTI, TemaUI.titoli()) / 2.0, y + 7.0), CORPO_PUNTI, TemaUI.VERDE if nuovi > 0 else AMBRA)
 		y += 22.0
-	if salute >= 0.0:
-		var col: Color = TemaUI.VERDE if salute > 0.5 else (AMBRA if salute > 0.25 else TemaUI.ROSSO)
-		var passo: float = (d.x - 16.0) / 20.0
-		for i: int in 20:
-			barra(Rect2(8.0 + i * passo, y, passo - 2.0, 5.0), col if (i + 0.5) / 20.0 < salute else Color(CARTA, 0.14))
-		y += 10.0
 	if munizioni >= 0.0:
 		var nome: String = Traduzioni.t("AMMO")
 		var l: float = largo(nome, 11, TemaUI.titoli())
