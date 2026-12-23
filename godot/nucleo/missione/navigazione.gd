@@ -18,7 +18,8 @@ const SI_STACCA: float = 4.0            ## m/s: se due scafi si toccano lo stess
 const DURA: Dictionary[StringName, float] = {&"di_lato": 130.0, &"di_prua": 110.0, &"esplosa": 32.0, &"sotto": 5.0}   ## s per sparire [scelta di gioco]
 
 
-static func passo(b: Battaglia, n: Nave, dt: float) -> void:
+## `passi`: quanti ne sono passati dall'ultima volta. Uno, salvo per le navi lontane di una battaglia piena di navi (Battaglia)
+static func passo(b: Battaglia, n: Nave, dt: float, passi: int = 1) -> void:
 	if not n.vivo:
 		return
 	if n.affonda:
@@ -26,7 +27,7 @@ static func passo(b: Battaglia, n: Nave, dt: float) -> void:
 		n.nodi_ordinati = 0.0
 		n.allagamento = minf(1.0, (b.passo_n - n.affonda_da) * Partita.DT / DURA[n.affonda_come])
 		n.vivo = n.allagamento < 1.0
-	elif b.passo_n % GUARDA == n.id % GUARDA:
+	elif posmod(b.passo_n - n.id, GUARDA) < passi:
 		n.rotta_voluta = _rotta(b, n)
 		_scansa(b, n)
 	var manca: float = _giro(n.rotta_voluta - n.rotta)
