@@ -1,0 +1,118 @@
+{
+ "id": "agano",
+ "categoria": "nave",
+ "nome": "Incrociatore leggero Agano",
+ "versione": 1,
+ "veste": "mogami",
+ "misure": [
+  15.2,
+  27.49,
+  174.5
+ ],
+ "scatola": [
+  [
+   -7.596,
+   -5.894,
+   -87.268
+  ],
+  [
+   7.604,
+   21.6,
+   87.232
+  ]
+ ],
+ "scena": "res://mezzi/navi/agano/agano.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 50784,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Agano, Noshiro, Yahagi, Sakawa.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1500,
+ "pescaggio": 5.9,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    4.732,
+    -38.891
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    6.139,
+    -25.318
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    5.691,
+    37.586
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    14.0,
+    -6.09
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    11.9,
+    7.83
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    21.0,
+    22.621
+   ]
+  ],
+  "bocche": [
+   [
+    -5.643,
+    5.6,
+    1.74
+   ],
+   [
+    5.643,
+    5.6,
+    1.74
+   ],
+   [
+    -5.643,
+    5.6,
+    13.921
+   ],
+   [
+    5.643,
+    5.6,
+    13.921
+   ]
+  ]
+ },
+ "da_rifare": [],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Agano-class_cruiser [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

@@ -46,7 +46,7 @@
 | lontana_3 | incrociatore | 7600, -2900 | 90 | 0 |
 | lontana_4 | cacciatorpediniere | 9800, 2600 | 90 | 0 |
 
-Finché manca il modello giusto: `hiyo` usa `soryu`, `junyo` usa `soryu`.
+Finché manca il modello giusto: `junyo` usa `hiyo`.
 
 ## Come va, secondo per secondo
 
