@@ -251,5 +251,5 @@ func impronta(h: int = 2166136261) -> int:
 
 ## quanto gli fanno i colpi di chi gioca, secondo da dove arrivano; `verso` è nei suoi assi: +z va dal muso alla coda
 func _quanto_regge(a: Aereo, verso: Vector3) -> float:
-	var di_muso: bool = duri.has(a.id) and verso.z > QUASI_DI_MUSO and (a.danni as Danni).motori.size() > 1
+	var di_muso: bool = duri.has(a.id) and a.ruolo != &"caccia" and verso.z > QUASI_DI_MUSO and (a.danni as Danni).motori.size() > 1
 	return DI_MUSO if di_muso else duri.get(a.id, 1.0)
