@@ -40,6 +40,13 @@ var stile: int = Stile.LIBERO
 var inseguibile: bool = false      ## chi gioca col volo semplice deve poterlo inseguire: davanti a lui serpeggia (Manovre.DANZA)
 var centro: Aereo = null           ## chi gioca, se la battaglia deve stargli attorno (Mischia); null = ognuno per conto suo
 var taglio_dopo: float = 0.0       ## s: prima di allora non tocca a lui tagliargli la strada
+var dietro: Aereo = null           ## chi gioca, mentre lo sta inseguendo (Inseguimento): lo sa anche se non l'ha visto
+var dietro_fino: float = 0.0       ## s: se lo perde di muso, fin qui l'inseguimento vale ancora
+var colpito_da: int = -1           ## chi lo ha colpito per ultimo
+var colpito_a: float = -100.0      ## e quando (s del pilota)
+var figura: int = -1               ## a che punto è delle figure di chi è inseguito (Manovre.DANZA)
+var quota_figure: float = NAN      ## m: la quota a cui sono cominciate; le figure restano in quella fascia
+var figure_basse: bool = false    ## chi va per la sua rotta o gira in cerchio fa le figure quasi in piano (Inseguimento)
 var chiede_sgancio: bool = false
 
 # missione (aerei da attacco, siluranti, bombardieri) e casa
@@ -144,9 +151,16 @@ func nota_contatto(id: int, u: Vector3, dist: float, avanti: Vector3, sole: Vect
 func colpito(da_id: int) -> void:
 	paura = minf(1.0, paura + 0.35)
 	if da_id >= 0:
+		colpito_da = da_id
+		colpito_a = tempo
 		_cresci(da_id)
 		_visto[da_id] = maxf(tempo - 10.0, 0.0)      # sotto zero vorrebbe dire «mai visto»
 		_ultimo[da_id] = tempo
+
+
+## qualcuno gli si è messo dietro: non aspetta il prossimo sguardo
+func sveglia() -> void:
+	_prossima = minf(_prossima, tempo + profilo.t_reazione * 0.5)
 
 
 func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
@@ -159,7 +173,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 		sit.percepisci(a, self)
 		bers = sit.bersaglio
 		bersaglio_corrente = bers.id if bers != null else -1
-		minac = sit.minaccia
+		minac = dietro if dietro != null else sit.minaccia
 		minaccia_corrente = minac.id if minac != null else -1
 		rifugio = sit.amico_vicino
 		chi_guida = sit.capo
@@ -169,7 +183,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 			paura = minf(1.0, paura + 0.04)
 		chiede_sgancio = minac != null or sit.salute < 0.6 or sit.munizioni < 0.05     # anche da fuori: se no rientra subito
 		# chi sta tagliando la strada finisce il passaggio, a meno che non gli stiano addosso
-		if not formato and (manovra != Manovre.Tipo.TAGLIO or minac != null and sit.minaccia_dist < LASCIA_IL_TAGLIO or sit.salute < 0.5):
+		if not formato and (manovra != Manovre.Tipo.TAGLIO or dietro != null or minac != null and sit.minaccia_dist < LASCIA_IL_TAGLIO or sit.salute < 0.5):
 			_scegli_obiettivo(a, sit)
 			Manovre.scegli(self, a, sit)
 	if formato:
@@ -180,6 +194,7 @@ func decidi(a: Aereo, sit: Situazione, dt: float) -> bool:
 	it.fuoco = false
 	it.ali_livellate = false
 	it.bancata = NAN
+	it.segno = false
 	it.virata_max = 1.0
 	it.vel = VoloLontano.vel_crociera(a.tipo)
 	it.quota_minima = 90.0
@@ -225,6 +240,10 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 	if ordine == &"disimpegna":
 		u[Obiettivo.DISIMPEGNO] = 1.5
 	var caccia: bool = pr.dottrina <= ProfiliIA.Dottrina.VIRATA
+	# con chi gioca in coda un caccia non torna a casa e non se ne va: gli fa fare il giro. Chi ha un ordine lo segue, e chi è fissato
+	# sulla sua preda finché non lo colpiscono non se ne accorge
+	if dietro != null and caccia and not ha_carico and ordine != &"rientra" and ordine != &"disimpegna" and (stile != Stile.CODA or paura >= 0.5):
+		u[Obiettivo.DIFESA] = 2.0
 	if s.bersaglio != null and armato and (caccia or (not ha_carico and s.distanza < 500.0 and s.ata < 0.6)):
 		var att: float = 0.5 + 0.35 * pr.aggressivita
 		att += clampf(s.d_energia / 2000.0, -0.15, 0.15)

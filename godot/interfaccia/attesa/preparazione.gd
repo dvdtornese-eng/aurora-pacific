@@ -525,7 +525,7 @@ func _davanti(x: float, lontano: float, su: float = 0.0) -> Vector3:
 
 ## un mezzo della partita di prova, messo davanti alla camera
 func _mezzo(m: Mezzo) -> void:
-	var v: VistaMezzo = VistaAereo.new() if m is Aereo else (VistaNave.new() if m is Nave else VistaTerra.new())
+	var v: VistaMezzo = ScenaVolo._vista_per(m)          # la stessa vista della battaglia: carri e jeep non hanno un modello loro
 	m.pos = _davanti((_mezzi.size() % 5 - 2) * 14.0, 40.0 if m is Aereo else 260.0, -8.0)
 	_vista(&"volo").add_child(v)
 	v.prepara(m, _profilo)
