@@ -121,7 +121,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
 | 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |
 | 23/12 | Laboratorio degli scenari, tipo SimCity semplice e grezzo: schieriamo noi, poi può entrare lui a cambiare; solo per noi due (R23-R24) | in corso | «Laboratorio degli scenari» |
-| 23/12 | Fumo dei proiettili meno evidente, aiuto al tiro leggermente meno forte e meno vistoso | fumo: da provare; mira più leggera: **da rifare** (la partita di prova sorpassava troppo) | «Preparare effetti di combattimento» (mirino: «interfaccia») |
+| 23/12 | Fumo dei proiettili meno evidente, aiuto al tiro leggermente meno forte e meno vistoso | mira più leggera (PIEGA 0,15) misurata insieme al nuovo inseguimento | «Preparare effetti di combattimento» (mirino: «interfaccia») |
 | 23/12 | Alla partenza di ogni missione di campagna un taccuino con gli appunti e gli obiettivi come caselle da spuntare | in corso | «Guidare il giocatore» |
 | 23/12 | Lo studio delle missioni: crea lui, senza prompt, campagne, capitoli, missioni e partite (testi, mappa, ora, nemici) | in corso: missioni da copia e parole fatte; mancano missione da zero, capitoli, partite e «Le tue missioni» nel menu | «Laboratorio degli scenari» |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui | in corso (tasto nel menu fatto, da unire) | «Laboratorio degli scenari» |
