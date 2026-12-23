@@ -310,12 +310,16 @@ func prova_la_posta_arriva_sulla_pista() -> void:
 		if giu:
 			b.abbatti(chi, 1, false)
 		var a: Aereo = b.primo_di(chi)
+		var a_terra: int = 0                         # la scorta che finisce al suolo da sola, seguendo chi atterra
 		while b.secondi() < 260.0 and not b.infinita.ondate.finita(chi):
 			var c: ComandiVolo = ComandiVolo.new()
 			b.tieni_dritto(c)
 			_passo(b, c)
 			if not giu and b.vivi(chi) > 0:      # qui si prova la strada, non chi vince: gli Zero non lo toccano
 				b.gruppi[chi].membri[0].salute = 1.0
+			for e: Evento in b.eventi:
+				a_terra += int(e.tipo == Evento.Tipo.ABBATTUTO and e.da < 0 and b.gruppo_di(e.chi) == &"scorta_posta")
+		uguale(a_terra, 0, "nessuno della scorta finisce a terra dietro a chi atterra")
 		verifica(b.infinita.ondate.finita(chi), "%s: finisce (%.0f s)" % ["abbattuto" if giu else "arriva", b.secondi()])
 		uguale(b.infinita.ondate.ultimo[chi].tornano, 0 if giu else 1, "arrivati")
 		if not giu:

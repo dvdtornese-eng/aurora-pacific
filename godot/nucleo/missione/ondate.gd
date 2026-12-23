@@ -16,6 +16,7 @@ const TROPPO_S: float = 420.0          ## s: qualunque cosa sia successa, si tor
 const INSIEME_S: float = 6.0           ## s dopo che si è staccato l'ultimo
 const SENZA_FINE: int = 7              ## un bersaglio solo per tutto il gruppo
 const FERMO: float = 1.5               ## m/s: chi è atterrato è arrivato al suo posto
+const GIRA_SOPRA: float = 900.0          ## m: raggio di chi copre dall'alto un trasporto che atterra
 
 class Volo:
 	extends RefCounted
@@ -290,6 +291,8 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 			_bersaglio_perso(b, v, g)
 			if g.compito["tipo"] == "mitraglia":
 				_tempo_di_tornare(b, v, g, t)
+			elif g.compito["tipo"] == "atterra":
+				_scorta_in_quota(b, v, g, s)
 			if arrivato(b, v.id):
 				v.stato = &"finita"
 				v.tornano = g.vivi()
@@ -305,6 +308,13 @@ func _segui(b: Battaglia, v: Volo, t: float) -> void:
 				Riserve.congeda(b, v.id)             # resta parcheggiato finché qualcuno lo guarda; poi la pista serve al prossimo
 			if Riserve.pronto(b, v.id) and (s == null or Riserve.pronto(b, s.nome)):
 				voli.erase(v)
+
+
+## chi scorta un trasporto non gli va dietro fino a terra, dove resterebbe senza velocità: mentre scende gli gira sopra, alla sua quota
+static func _scorta_in_quota(b: Battaglia, v: Volo, g: GruppoMissione, s: GruppoMissione) -> void:
+	if s == null or s.via or s.vivi() == 0 or s.compito["tipo"] != "scorta" or g.vivi() == 0 or not b.primo_di(v.id).intento.si_posa:
+		return
+	b.ordina(s.nome, {"tipo": "pattuglia", "centro": String(v.id), "raggio_m": GIRA_SOPRA, "ingaggia_m": s.compito["ingaggia_m"]})
 
 
 ## un trasporto con le ruote sulla pista dell'isola, fermo
