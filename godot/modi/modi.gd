@@ -1,6 +1,6 @@
 class_name Modi
 extends RefCounted
-## I voli che non sono missioni della campagna: dogfight, battaglia libera, sopravvivenza, scuola di volo, battaglia infinita, formazione di bombardieri. Ogni volta se ne scrive uno nuovo con lo
+## I voli che non sono missioni della campagna: dogfight, battaglia libera, sopravvivenza, scuola di volo, battaglia aperta, formazione di bombardieri. Ogni volta se ne scrive uno nuovo con lo
 ## stesso vocabolario delle missioni (docs/godot/g1/campagna/FORMATO-MISSIONI.md) e lo gioca lo stesso motore: qui non c'è nessuna
 ## regola di gioco, solo dati. Stesso seme e stesse scelte = stesso volo, su ogni dispositivo.
 ##   var m: Dictionary = Modi.missione(&"dogfight", {"aereo": "f4u", "livrea": "", "carico": "pulito", "seme": 7})
@@ -59,6 +59,8 @@ static func _testi_di(id: StringName, d: Dictionary) -> Dictionary:
 		for k: String in _testi[gruppo]:
 			t["%s.%s" % [id, k]] = _testi[gruppo][k]
 	t["%s.luogo" % id] = _testi["luoghi"][d["teatro"]]
+	if id == &"atollo":
+		t.merge(ModoAtollo.testi_obiettivi(d, _testi["atollo"]), true)
 	if d["scelte"].has("giorno"):
 		t["%s.titolo" % id] = _testi["giorno"]
 	return {"missione": String(id), "voci": _testi["voci"], "testi": t}

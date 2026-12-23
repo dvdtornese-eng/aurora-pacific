@@ -42,12 +42,12 @@
       "perche": "cartoncini piatti: ciuffi d'erba e fotografia della casuarina vera vista da lontano; gli alberi vicini sono il modello piante.glb"
     },
     {
-      "percorso": "res://effetti/sfondo/sfondo.gd",
-      "perche": "quadrati piatti per la scia delle navi e la polvere dei carri di sfondo; aerei, navi e carri sono copie dei modelli veri"
+      "percorso": "res://effetti/agenti/modelli_leggeri.gd",
+      "perche": "un quadrato piatto per la scia sull'acqua dei mezzi da sbarco"
     },
     {
-      "percorso": "res://effetti/sfondo/modelli/",
-      "perche": "copie alleggerite dei modelli veri (strumenti/effetti/cuoci_sfondo.gd): stessi modelli con meno triangoli, nessuna forma nuova"
+      "percorso": "res://effetti/agenti/modelli/",
+      "perche": "copie alleggerite dei modelli veri di carri, jeep e mezzi da sbarco: stessi modelli con meno triangoli, nessuna forma nuova"
     },
     {
       "percorso": "res://effetti/rottami/maglie/",
