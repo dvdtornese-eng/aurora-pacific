@@ -35,7 +35,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 ## Richieste
 | Data | Richiesta | Stato | Chi |
 |---|---|---|---|
-| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno |
+| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare (23/12: rimbalzo e distacco provati; aggiunti stridio e fumo delle gomme, da pubblicare) | «Recuperare le funzioni del vecchio gioco» |
 | 16/12 | Spari con un audio serio | provata | |
 | 16/12 | Lezioni di volo con segni 3D da rosso a verde, in un volo solo | da provare | «Guidare il giocatore» |
 | 16/12 | Hangar: scelta del pilota | da provare (officina online il 23/12) | «Personalizzazione e progressione» |
@@ -51,25 +51,25 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (23/12: in 56 missioni su 80 nessun gregario risponde; dove c'è, il posto è 60 m dietro e non si vede) | nessuno |
-| 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
+| 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | da provare (23/12: scuola portata a 1-2 minuti, frecce guardate a misura di iPhone, da pubblicare) | «Recuperare le funzioni del vecchio gioco» |
 | 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata (23/12: al massimo 0,9 m e solo sulle isole, prova «prova_isole») | nessuno |
 | 17/12 | Solo navi e portaerei d'epoca | da provare (online il 23/12: nessuna missione usa più un ripiego) | |
 | 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | **aperta** (23/12: aerei si muovono, pilota gira la testa, mani ferme; la bocca non si muove) | nessuno |
 | 17/12 | Video con Hellcat o F4U contro un giapponese, mai il P-51, mai l'aereo giallo e grigio; spari da gioco vero | provata (23/12: F4U contro Zero, niente P-51 né aereo giallo e grigio) | nessuno |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |
-| 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (in Godot non verificato) | «Migliorare suoni» |
+| 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (23/12: nessun tono fisso nei suoni continui; corrette le raffiche che ripartivano, con controllo; da pubblicare) | «Recuperare le funzioni del vecchio gioco» |
 | 18/12 | Semaforo: uno solo pubblica alla volta | provata | |
 | 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace; la notte del 22 metà delle nuvole e riflessi del sole sugli aerei) | |
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | |
-| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (23/12: in hangar i carrelli sono giusti; l'atterraggio non è stato guardato qui) | nessuno |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (23/12: carrelli giusti in hangar; al tocco le gomme stridono e fumano) | «Recuperare le funzioni del vecchio gioco» |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata (prova «prova_foto» verde il 23/12) | |
 | 18/12 | Battaglia libera: hangar come un garage, si sceglie il carico | provata (23/12: tasto «Carico» in hangar; il carico appeso si vede in volo, non in hangar) | |
-| 18/12 | Aerei puliti nel menu; si possono pilotare anche i bombardieri | da provare (23/12: aerei puliti in hangar; i bombardieri da pilotare non guardati qui) | nessuno |
+| 18/12 | Aerei puliti nel menu; si possono pilotare anche i bombardieri | da provare (23/12: aerei puliti in hangar; bombardieri pilotabili, visti su iPhone) | «Recuperare le funzioni del vecchio gioco» |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | «Riempire ogni battaglia» |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (23/12: cabine di Wildcat e Hellcat pulite guardando avanti; sotto la cloche non si vede da quella camera) | |
-| 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare | |
-| 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (23/12: sotto il sedile nessun vuoto, con controllo; su D4Y e B6N un difetto sul pavimento, da correggere dopo le torrette) | «Recuperare le funzioni del vecchio gioco» |
+| 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare (23/12: provato su 15 bombardieri, con controllo) | «Recuperare le funzioni del vecchio gioco» |
+| 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | in corso | «Far giocare da mitragliere e bombardiere» |
 | 18/12 | Niente scritte in sovraimpressione: le informazioni via radio | provata | |
 | 18/12 | Su iPhone di lato si vede l'aereo intero, non solo la coda | provata | |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata (23/12: colpi infiniti, nessun carico, nessun atterraggio) | |
@@ -115,13 +115,14 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Avversari col rombo giallo o rosso, amici col quadrato blu, anche sulla mappa; le frecce dei nemici fuori schermo vanno bene | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | da provare (online il 23/12) | «Riempire ogni battaglia» |
-| 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
-| 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
-| 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
-| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
-| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |
+| 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | da provare (online il 23/12) | «Personalizzazione e progressione» |
+| 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | da provare (online il 23/12) | «Personalizzazione e progressione» |
+| 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | da provare (online il 23/12) | «Personalizzazione e progressione» |
+| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | in corso | «Far giocare da mitragliere e bombardiere» |
+| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | in corso | «Far giocare da mitragliere e bombardiere» |
 | 23/12 | Laboratorio degli scenari, tipo SimCity semplice e grezzo: schieriamo noi, poi può entrare lui a cambiare; solo per noi due (R23-R24) | in corso | «Laboratorio degli scenari» |
 | 23/12 | Fumo dei proiettili meno evidente, aiuto al tiro leggermente meno forte e meno vistoso | fumo: da provare; mira più leggera: **da rifare** (la partita di prova sorpassava troppo) | «Preparare effetti di combattimento» (mirino: «interfaccia») |
 | 23/12 | Alla partenza di ogni missione di campagna un taccuino con gli appunti e gli obiettivi come caselle da spuntare | in corso | «Guidare il giocatore» |
 | 23/12 | Lo studio delle missioni: crea lui, senza prompt, campagne, capitoli, missioni e partite (testi, mappa, ora, nemici) | in corso: missioni da copia e parole fatte; mancano missione da zero, capitoli, partite e «Le tue missioni» nel menu | «Laboratorio degli scenari» |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui | in corso (tasto nel menu fatto, da unire) | «Laboratorio degli scenari» |
+| 23/12 | Più lucentezza e riflessi del sole sulle carlinghe | in corso | «Rifinire modelli e texture da vicino» |
