@@ -44,13 +44,15 @@ const RESISTENZA_IN_ARIA: float = 1.2  ## m/s² in più per un aereo lento, a mu
 ## pista.js). Chi ha il carrello nel modello ha i primi due misurati lì, e prova_aerei li controlla.
 const TERRA: Dictionary[StringName, Array] = {
 	&"sbd": [1.77, 0.206, 0.0, 0.12], &"tbf": [2.06, 0.194, 0.0, 0.12], &"f6f": [2.03, 0.144, 0.0, 0.11], &"f4f": [1.27, 0.127, 0.0, 0.11],
-	&"f4u": [2.22, 0.249, 0.06, 0.17], &"a6m": [1.52, 0.197, 0.0, 0.11], &"p51": [2.44, 0.026, -0.08, 0.02], &"p47": [1.90, 0.216, 0.0, 0.12],
+	&"f4u": [2.01, 0.234, 0.06, 0.17], &"tbd": [2.23, 0.26, 0.0, 0.12],
+	&"a6m": [1.52, 0.197, 0.0, 0.11], &"p51": [1.82, 0.212, 0.0, 0.11], &"p47": [1.90, 0.216, 0.0, 0.12],
 	&"p40": [2.18, 0.248, 0.0, 0.1], &"b25": [2.18, 0.002, 0.06, 0.08], &"pb4y": [2.48, 0.004, 0.06, 0.08], &"b29": [2.55, 0.0, 0.06, 0.08], &"g3m": [2.58, 0.161, 0.0, 0.08], &"ki21": [2.74, 0.144, 0.0, 0.08], &"ki43": [1.79, 0.221, 0.0, 0.1],
 	&"b26": [2.24, 0.002, 0.0, 0.08], &"b6n": [2.23, 0.115, 0.0, 0.1], &"d4y": [1.87, 0.192, 0.0, 0.1], &"b5n": [2.07, 0.248, 0.0, 0.1],
 	&"p38": [2.04, 0.0, 0.0, 0.1],                      ## triciclo: fermo e in corsa sta dritto
 	&"g4m": [2.59, 0.1, 0.0, 0.08],                     ## misurato sul modello del 22/12
 	&"j2m": [1.92, 0.2, 0.0, 0.1],
 	&"c47": [3.2, 0.176, 0.0, 0.1],
+	&"a5m": [1.8, 0.172, 0.0, 0.11], &"d3a": [1.83, 0.202, 0.0, 0.11],      ## ruote fisse
 }
 const TERRA_ALTRI: Array = [2.2, 0.1, 0.0, 0.08]   ## [DA VERIFICARE]
 const SENZA_GANCIO: Array[StringName] = [&"p38", &"p40", &"p47", &"p51", &"b17", &"pb4y", &"b29", &"j2m", &"b25", &"b26", &"c47", &"g3m", &"g4m", &"ki21", &"ki43", &"pby"]   ## aerei di terra
@@ -91,6 +93,21 @@ var _motore: float = 6.5               ## m/s² a tutta manetta
 
 static func ruote(tipo: StringName) -> float:
 	return TERRA.get(tipo, TERRA_ALTRI)[0]
+
+
+## m di corsa a tutto motore prima di staccarsi, stimati senza muovere nessun aereo (nell'aria ferma e in piano): chi fa partire deve
+## sapere se la pista davanti basta. Fuori pista di corsa si è perduti
+static func corsa_di_stacco(tipo: StringName, spinta: float = 1.0) -> float:
+	var s: SchedeVolo.Scheda = SchedeVolo.scheda(tipo)
+	var porta_a: float = STACCO * s.stallo_v * sqrt(s.massa / s.massa_stallo)
+	var motore: float = SPINTA * s.potenza_emergenza / 1000.0 / s.massa * spinta
+	var va: float = 0.0
+	var strada: float = 0.0
+	while va < porta_a and strada < 3000.0:
+		var q: float = va / porta_a
+		va += maxf(0.2, motore - RESISTENZA * va - ATTRITO * (1.0 - q * q)) * 0.25
+		strada += va * 0.25
+	return strada * 1.1 + 65.0       # tarato sulle corse vere di tutti gli aerei: la coda che si alza e il distacco (prova_piste)
 
 
 ## a quanto va rispetto a ciò che ha sotto le ruote: su un ponte è fermo anche se la nave corre

@@ -29,12 +29,12 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
-| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno | `prova_atterra`; ascolto e foto |
-| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (in hangar giusti) | nessuno | `prova_carrello`; atterraggio guardato |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | provata 23/12 (foto di 27 aerei, corretti P-51, F4U, A5M, D3A, TBD, P-40, TBF); atterraggio su iPhone vero da guardare | Modelli | `prova_carrello`, `prova_aerei`; `foto_carrello.tscn` |
 | 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
 | 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
-| 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | da provare | Visuali | iPhone vero |
-| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni). Scelti da lui, in ordine: due tocchi sull'occhio = nemico successivo; segno sul bordo di chi ti sta in coda e spara; sei assi con nome, livrea, radio ed emblema se li abbatti | da provare (online il 23/12, voci degli assi registrate) | Visuali | `prova_visuali`, `prova_assi`, `prova_gregari`; iPhone vero |
+| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | provata (prove e foto; suono mai ascoltato) | Visuali | `prova_atterra`, `prova_piste`, `prova_effetti`; foto 844x390 |
+| 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | provata (prove e foto; manca iPhone vero) | Visuali | `prova_visuali` |
+| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni). Scelti da lui, in ordine: due tocchi sull'occhio = nemico successivo; segno sul bordo di chi ti sta in coda e spara; sei assi con nome, livrea, radio ed emblema se li abbatti | provata (prove e foto; manca iPhone vero) | Visuali | `prova_visuali`, `prova_assi`, `prova_gregari` |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata 23/12 | | `prova_foto` |
 | 18/12 | Su iPhone di lato si vede l'aereo intero | provata | | foto 844x390 |
 
@@ -46,11 +46,14 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo provato 23/12 (online; in missione vera il bersaglio colpito resta ben visibile) | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
-| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
-| 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | da provare | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
+| 23/12 | Il nemico non deve cadere con 2 o 3 colpi né restare su per un quarto d'ora: la via di mezzo, insieme all'aiuto al tiro | da unire | Inseguimento | `prova_un_bombardiere_non_cade_subito`, `giocata.mjs`; suo giudizio |
+| 23/12 | Dai video di riferimento: nel duello il nemico più grande quando lo si insegue e gli si spara; orizzonte inclinato fino a 15° e tremolio minimo mentre si spara, solo nel duello (scheda «Prova leggera, solo nel duello») | da unire | Inseguimento | `prova_regia`; da giudicare giocando |
+| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | provata 23/12 (online) | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
+| 23/12 | Tanta contraerea dalle navi nemiche quando mi avvicino (mitragliere, cannoncini, pezzi pesanti), più fitta più sono vicino; in campagna e in battaglia aperta | in corso | Battaglie | `prova_fuoco_di_bordo` |
+| 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | provata 23/12 (online) | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
-| 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
+| 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | provata 23/12 (aerei; navi su tutte le missioni e l'atollo) | Battaglie | `prova_formazioni`, `prova_navi_scansano`, `prova_navi_campagna` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
 | 18/12 | Sui bombardieri i mitraglieri sparano da soli ai nemici vicini | provata | Mitragliere | `prova_combattimento`; battaglia dei bombardieri giocata (23/12) |
 | 18/12, 23/12 | R18-R20 Sui grandi aerei passare a mitragliere o sganciatore, l'aereo vola da solo attorno alla missione, e si finisce la missione così | provata | Mitragliere | vinte senza pilotare da iPhone, orizzontale e verticale (23/12): battaglia, op1-g2, op7-g1, op2-m1. A bassa quota (op5-m3, op5-m4) dal traguardo si sgancia ma non basta: si pilotano |
@@ -68,12 +71,12 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; modelli e texture rifiniti (chiesto due volte); in virata un minimo bagliore di sole veloce e percettibile | da provare | Modelli | foto da vicino al sole |
-| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
-| 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
+| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole veloce e percettibile; modelli e texture rifiniti | da provare | Modelli | virata col sole alto; sole davanti in op1-m4; `prova_lampo`, `controlla_insegne` |
+| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12; otto classi ora riconoscibili (torri, fumaioli, alberi), da provare; restano il «445» sui caccia classe Fletcher e Porter, Aoba e Takao ancora vicine al modello di partenza | Modelli | `prova_navi`, `prova_navi_diverse` |
+| 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
 | 23/12 | Visuali interne delle cabine molto grezze: migliorarle per tutti gli aerei (22:40) | da provare (manca Safari e iPhone vero) | Cabine | `prova_abitacolo`; foto `foto_visuali --solo=cabina,cabina-giu` |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | provata 23/12 (foto col profilo web, corretti i pavimenti di D3A e TBD); restano brutte le mani nell'F4F e spoglie le cabine dei bimotori | Modelli | `prova_visuali`, `prova_sotto_il_cruscotto_niente_cielo` |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | provata | Mitragliere | foto hangar di B-25, G3M, G4M, PB4Y; op1-g2 vinta pilotando il G3M (23/12) |
 
@@ -81,7 +84,12 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | da provare: rifatti scoppi di bomba e siluro (online), spruzzi senza cubetti e fumo degli incendi (online) | Effetti | `prova_effetti`; foto |
+| 23/12 22:40 | Spari (suoi e nemici) come nel vecchio gioco, non «stuzzichini da denti arancioni», più accattivanti | superata dalla riga sotto (23/12 23:14) | Effetti | `prova_effetti`; foto vecchio, oggi, nuovo; suo giudizio |
+| 23/12 22:40 | Sotto la contraerea delle navi lo schermo vibra chiaramente e si vede chi spara (mitragliatrici e cannoncini) | da provare: tremito più forte e lampi sulle torrette; la quantità di armi è di «Battaglie» | Effetti, Battaglie | `prova_effetti`; volo verso una nave su iPhone |
+| 23/12 23:14 | Il tracciante non è il proiettile: una linea breve che sparisce subito, con al più un filo di scia; mai un cono, non s'ingrossa e non si gira verso terra; il colpo va dritto fino a una certa distanza; le mitragliatrici (mie, navi, terra) sparano da più lontano | da provare: disegno fatto (linea breve, dritta, sottile), da unire; portata e traiettoria a «Battaglie» e «Inseguimento» | Effetti, Battaglie, Inseguimento | `prova_effetti`; foto prima e dopo; suo giudizio |
 | 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | provata 23/12 (online, in missione vera); colpo diretto reso più netto (online) | Effetti | volo sotto contraerea su iPhone |
+| 23/12 | Col bel tempo nuvole solo sullo sfondo, al largo: nessuna dove si gioca. Col brutto tempo lo stesso, con cielo coperto e pioggia (22:40) | da provare | Cielo e tempo (restano vicine solo nelle 7 missioni in cui ci si nasconde: op1-g2, op10-g1, op2-s2, op3-m2, op3-s1, op4-s2, op8-m3) | `prova_nuvole_al_largo` |
+| 23/12 | Col brutto tempo, goccioline sulla visuale del giocatore, in cabina e fuori (22:40) | da provare | Cielo e tempo | `prova_nuvole_al_largo` |
 | 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da provare (online il 23/12: in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
@@ -101,25 +109,27 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | provata | Suoni | `prova_i_colpi_non_suonano_come_campanelli`, `prova_audio_lunga` |
 | 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | provata | Suoni | `prova_audio_lunga` (150 s di battaglia), `prova-web.mjs --giro=suoni` (formato iPhone); ascolto lungo su iPhone vero non fatto |
 | 22/12 | Voci meno metalliche e artificiali | da provare (voci nuove) | Personaggi | suo ascolto |
+| 23/12 | Notte: fra tre prove registrate dai suoi video di riferimento sceglie lo sparo con più schiocco | da provare (col prossimo giro online) | Suoni | `prova_gli_spari_sono_colpi_di_ferro`, `misura.sh`; suo ascolto in gioco |
+| 23/12 | Notte: suoni di guerra e cannoni come nei suoi video: cannoni di navi e contraerea migliori, vicini e lontani | da provare (col prossimo giro online) | Suoni | `prova_i_cannoni_lontani_hanno_il_loro_suono`; suo ascolto |
 
 ## Schermo e menu
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 23/12 | R12 Appena inquadro un mezzo, segno: avversario rombo (giallo il bersaglio, rosso gli altri), amico quadrato blu; sottile, con barra della salute e senza frecce sopra; uguale sulla mappa; bene le frecce dei nemici fuori schermo; una barra anche per il mio aereo | da provare | Interfaccia | `prova_hud_segni`; foto |
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | Interfaccia | `prova_carta`; foto |
-| 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | da provare | | `prova_hud`, `prova_a_dito` |
-| 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | da provare | | tocco su iPhone |
+| 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | provata (prove e foto iPhone e iPad; manca apparecchio vero) | Visuali | `prova_hud`, `prova_a_dito`, `prova_piste` |
+| 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | provata (tocco finto in tutti i formati e foto) | Visuali | `prova_comandi` (la carta si ingrandisce), `prova_hud` |
 | 18/12, 22/12 | Niente scritte sopra il volo: tutto via radio, testo piccolo di lato | provata 23/12 | | `prova_radio` |
 | 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | online e approvato da lui il 23/12 | Menu | `prova_menu_schermate`; restano le misure su iPhone vero |
 | 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
 | 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
-| 22/12 | Tastiera e controller PlayStation | da provare (mai controller vero) | nessuno | `prova_comandi` |
+| 22/12 | Tastiera e controller PlayStation | provata (tasti e controller finti; mai controller vero) | Visuali | `prova_comandi`, `prova_comandi_tasti`, `prova_foto` |
 
 ## Campagna e battaglie
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | In ogni partita tante navi, aerei, carri ed esplosioni, movimento e caos (più del vecchio gioco); agenti autonomi, nessuno sfondo finto, ogni mezzo attivo si distrugge | da provare | Battaglie | `prova_niente_finto`, `prova_agenti`; suo giudizio |
-| 23/12 | Pochi mezzi veri anche in «L'occhio sopra la flotta» e «Bombe al buio» (scelta su scheda) | da provare | Battaglie | le due missioni giocate |
+| 22/12, 23/12 | In ogni partita tante navi, aerei, carri ed esplosioni, movimento e caos (più del vecchio gioco); agenti autonomi, nessuno sfondo finto, ogni mezzo attivo si distrugge | provata 23/12 (censimento, sei missioni rinforzate, foto); aspetta il suo giudizio | Battaglie | `prova_niente_finto`, `prova_agenti`, `prova_folla`; suo giudizio |
+| 23/12 | Pochi mezzi veri anche in «L'occhio sopra la flotta» e «Bombe al buio» (scelta su scheda) | provata 23/12 (le due missioni giocate, foto iPhone) | Battaglie | le due missioni giocate |
 | 22/12, 23/12 | R01-R06 «Battaglia aperta» (era «infinita») a Midway: scenario fisso che si rigenera all'infinito, da cambiare ogni anno o per le occasioni (Natale), con tutto insieme; flotte come le vere e lontane; ondate di bombardieri e siluranti dalle due parti; luci solo al crepuscolo, all'alba e di notte | provata 23/12 | Midway | giocata coi pollici su iPhone dritto e di lato dalle due parti (150 s ciascuna, nessun momento vuoto, 28 navi, ondate dai ponti e dalle piste) e nel motore di Safari; `prova_atollo`, `prova_atollo_vuoti`; di giorno a Midway luci spente, al tramonto e di notte a Natale accese |
 | 23/12 | R07 Come Age of Empires: schieriamo noi, ognuno agisce secondo il suo compito | provata 23/12 | Midway | `prova_atollo` (ogni gruppo parte da un posto vero e fa il compito scritto nei dati), `prova_battaglia`; otto minuti di fila per parte (con lo scenario di Natale) |
 | 22/12, 23/12 | Lo scenario cambia per le occasioni: Natale adesso, acceso e spento per data (8 dicembre - 6 gennaio), tutto nei dati | provata 23/12, online con l'unione | Midway | `prova_natale_si_accende_e_si_spegne`, `prova_la_posta_arriva_sulla_pista`, `prova_addobbi_solo_a_natale_e_solo_col_buio`; giocata coi pollici su iPhone; foto; file `godot/dati/modi/natale.json` |

@@ -121,6 +121,7 @@ func _costruisci() -> void:
 	_scelte.add_child(_scritta(Traduzioni.t("Pause"), 26, TemaUI.titoli(), TemaUI.AMBRA, largo))
 	var griglia: GridContainer = GridContainer.new()
 	griglia.columns = 2 if basso else 1
+	griglia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER      # in piedi il taccuino è più largo dei tasti: restano in mezzo
 	griglia.add_theme_constant_override(&"h_separation", roundi(8 * k))
 	griglia.add_theme_constant_override(&"v_separation", roundi(8 * k))
 	_scelte.add_child(griglia)

@@ -49,6 +49,7 @@ const BATTAGLIA: PackedStringArray = ["effetti/scoppi/ricette.gd", "effetti/armi
 	"effetti/chiazze/chiazze.gd", "effetti/scie/scie_mare.gd", "effetti/navi.gd", "effetti/colonne/colonne.gd", "nucleo/ia/formazione.gd",
 	"nucleo/ia/squadriglia.gd"]
 const RICETTE: String = "res://effetti/scoppi/ricette.gd"
+const PARACADUTISTA: String = "res://personaggi/paracadutista.gd"   ## per percorso, come BATTAGLIA
 const RESPIRO: int = 6                   ## fotogrammi fra uno script e l'altro
 static var _letti: Array[Script] = []    ## se no Godot li dimentica
 
@@ -442,6 +443,9 @@ func _passi_volo(armi: bool, del_tempo: Array[StringName]) -> void:
 	for squadra: int in squadre_con_pilota(_missione, _partita):
 		if armi or not gia_visti.has("pilota:%d" % squadra):
 			_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
+	# chi si lancia nasce a metà battaglia: il suo programma grafico si compilava lì, e di nuovo al lancio dopo (Safari, 23/12)
+	if armi or not gia_visti.has("volo:paracadute"):
+		_passo("volo:paracadute", &"volo", _paracadute)
 	for tipo: StringName in ordigni_da_preparare(_partita):
 		if not armi and gia_visti.has("ordigno:" + tipo):
 			continue
@@ -505,6 +509,21 @@ func _monta(nome: StringName) -> void:
 	for m: StringName in [&"imposta_profilo", &"imposta_camera"]:
 		if n.has_method(m):
 			n.call(m, _profilo if m == &"imposta_profilo" else camera)
+	if nome == &"cielo":
+		accendi_ombre_aerei(n, RenderingServer.get_current_rendering_method())
+
+
+## le ombre degli aerei nascono solo a partita montata e si vedono col primo aereo basso: il loro programma si compilava lì,
+## a battaglia in corso (Safari, 23/12). Qui se ne disegna una, vuota; dove il sole fa le ombre vere non nasce niente
+static func accendi_ombre_aerei(cielo: Node, metodo: String) -> MultiMeshInstance3D:
+	if not cielo.has_method(&"prepara_ombre_aerei"):
+		return null
+	cielo.call(&"prepara_ombre_aerei", metodo)
+	var ombre := cielo.get_node_or_null(^"OmbreAerei") as MultiMeshInstance3D
+	if ombre != null:
+		ombre.multimesh.visible_instance_count = 1
+		ombre.visible = true
+	return ombre
 
 
 ## ciò che è già stato disegnato si nasconde: se no ogni passo ridisegna mare, isole e mezzi di tutti quelli prima, e aspetta loro.
@@ -545,6 +564,17 @@ func _pilota(squadra: int) -> void:
 		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
 		_vista(&"volo").add_child(p)
 		p.siedi(_davanti(0.0, lontano))
+
+
+## chi si lancia col paracadute, a calotta aperta: uno per squadra da vicino e uno oltre lo stacco, dove la figura è un'altra
+func _paracadute() -> void:
+	var stacco: float = maxf(35.0, float(_costante(PARACADUTISTA, "LONTANO_DA")) * _profilo.mezzi_dettaglio)
+	for squadra: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+		for lontano: float in [22.0, stacco + 30.0]:
+			var p: Node3D = (load(PARACADUTISTA) as GDScript).new() as Node3D
+			_vista(&"volo").add_child(p)
+			p.set(&"aperta", 1.0)
+			p.call(&"prepara", squadra, _davanti(-6.0 + 4.0 * squadra, lontano, -4.0), Vector3.ZERO, _profilo)
 
 
 static func _costante(via: String, nome: String) -> Variant:

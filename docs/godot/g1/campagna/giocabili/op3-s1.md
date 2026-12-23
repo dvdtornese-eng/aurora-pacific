@@ -23,6 +23,8 @@
 | giocatore | 1 sbd | -15200, 2900 | 880 | 98 | 80 | il giocatore |
 | due | 1 sbd | +70, +45, +8 da giocatore |  |  |  | segui giocatore |
 | zero | 1 a6m | 5400, 8300 | 1500 | 318 | 110 | attacca giocatore |
+| ombrello | 3 a6m | -1200, 400 | 2300 | 90 | 100 | pattuglia hiryu |
+| ombrello_2 | 3 a6m | 2400, 2900 | 2700 | 270 | 100 | pattuglia hiryu |
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
