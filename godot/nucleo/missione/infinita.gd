@@ -305,7 +305,7 @@ func _si_puo(b: Battaglia, e: Dictionary) -> bool:
 	if e.has("ondata"):
 		var chi: StringName = StringName(e["ondata"])
 		var manca: float = ondate.manca(b, chi)
-		if is_inf(manca) or b.gruppi[chi].attivi() < 2:
+		if is_inf(manca) or b.gruppi[chi].attivi() < int(e.get("almeno_aerei", 2)):
 			return false
 		if _fra(b, e) < maxf(12.0, (_lontano(b, e) - SUL_POSTO) / VEL_GIOCATORE):
 			return false
