@@ -150,3 +150,4 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | Recupero | confronto col vecchio |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | | |
 | 22/12, 23/12 | Compattare memoria, contesto e istruzioni sparse; nessuna richiesta persa | in corso | Riordino | questo registro |
+| 23/12 | Vecchio gioco web: togliere i 23 mp3 Pixabay e il modello M71 e usare materiale libero (scheda, 20:49) | da unire | Licenze | `controlla-licenze`, `prova-dispositivi` |

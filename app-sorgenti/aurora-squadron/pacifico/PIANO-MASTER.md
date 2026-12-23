@@ -245,7 +245,7 @@ non si possono leggere da qui `[DA VERIFICARE su github.com/settings/billing]`.
   codice chiuso. Le librerie del gioco sono MIT, Apache e OFL, niente GPL.
 
 ### Contro
-- **Licenze dei file**: la licenza Pixabay vieta di distribuire i file «da soli» senza un intervento creativo. Gli mp3
+- **Licenze dei file** (RISOLTO il 23/12: file Pixabay e M71 tolti): la licenza Pixabay vieta di distribuire i file «da soli» senza un intervento creativo. Gli mp3
   in `src/musica/` e i fogli in `src/audio/fogli/` in un repository pubblico si scaricano uno per uno: rischio concreto.
   Il modello M71 (licenza Sketchfab Standard, §2.2(b)) non può stare come file a sé. I modelli Meshy a pagamento si
   possono pubblicare (sono di Davide), lasciando i metadati AI. CC0 e CC BY (con crediti) vanno bene.
