@@ -29,7 +29,8 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 `.github/workflows/studio-pubblica.yml`: è la stessa pagina, con `online/fonte.mjs` al posto di `fonte.mjs`. I dati del gioco
 stanno dentro la pagina, il controllo delle missioni gira nel browser (`online/controlla.mjs` verifica che dica le stesse cose),
 le missioni salvate e pubblicate le tiene il sito (repository `tornil`, azioni `studio.*`). «Gioca» apre il gioco con la bozza,
-senza salvare progressi.
+senza salvare progressi. Ci si arriva anche dal menu del gioco (tasto con la matita, solo se il sito apre lo studio), e
+«‹ Gioco» torna indietro. `online/prova-pagina.mjs` la prova in Chromium e WebKit con un sito finto, prima di pubblicarla.
 
 ## Cose da sapere
 
