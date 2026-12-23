@@ -159,7 +159,7 @@ func _traguardato(partita: Partita, io: Aereo, muso: Vector3) -> Mezzo:
 	var scarto: float = CONO_SGUARDO
 	for lista: Array in [partita.aerei, partita.navi, partita.altri]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m is Ordigno or m is Batteria or m.visto_come == &"niente" or _sul_ponte(m):
+			if m == io or not m.vivo or m is Ordigno or m.visto_come == &"niente" or _sul_ponte(m):
 				continue
 			var v: Vector3 = m.pos - io.pos
 			var d: float = v.length()

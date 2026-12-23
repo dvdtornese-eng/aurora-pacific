@@ -33,7 +33,7 @@ const MIRA_LEVA: float = 0.55
 ## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
-const TENUTI: Array[StringName] = [&"fuoco", &"turbo"]
+const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"bersaglio"]
 
 ## azione -> [tasti fisici], azione -> [pulsanti del controller]
 const TASTI: Dictionary[StringName, Array] = {
@@ -44,7 +44,7 @@ const TASTI: Dictionary[StringName, Array] = {
 	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
 	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
 	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3], &"vola_postazione": [KEY_C],
-	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_mappa": [KEY_M, KEY_N], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_bersaglio": [KEY_Y, KEY_TAB], &"vola_mappa": [KEY_M, KEY_N], &"vola_pausa": [KEY_ESCAPE, KEY_P],
 }
 const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],
@@ -156,6 +156,16 @@ static func ha_freni_picchiata(a: Aereo) -> bool:
 ## finché è vero si guarda la coda (tasto B, B del controller, rotella premuta; a tocco si trascina il dito libero)
 func guarda_dietro() -> bool:
 	return _mouse_dietro or _ha(&"vola_dietro")
+
+
+## finché è vero si guarda il nemico agganciato (il tasto con l'occhio; Y o Tab sulla tastiera)
+func guarda_bersaglio() -> bool:
+	return tenuto(&"bersaglio") or _ha(&"vola_bersaglio")
+
+
+## vero se lì c'è un tasto del volo: toccare altrove, mentre si guarda la bomba che cade, riporta all'aereo
+func su_un_tasto(p: Vector2) -> bool:
+	return _pulsante_sotto(p) != &""
 
 
 func mancino() -> bool:
