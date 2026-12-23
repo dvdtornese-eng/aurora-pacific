@@ -111,6 +111,7 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	if not volo["finito"] and secondi < VOLO_MINIMO_S:
 		return rapporto
 	rapporto["contato"] = true
+	var in_vendita_prima: Array[String] = RegoleOfficina.in_vendita(c)
 	var righe: Array = rapporto["righe"]
 	var blocco: Dictionary = c.get_or_add(DocumentoCarriera.CHIAVE, {})
 	blocco["f"] = maxi(blocco.get("f", 0), DocumentoCarriera.FORMATO_GODOT)
@@ -157,13 +158,10 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	c["abbattuto"] += volo["volte_abbattuto"]
 	for k: String in ["bombardieri", "terra", "navi", "portaerei", "appontaggi", "atterraggi", "schianti"]:
 		c[k] += volo[k]
-	# un aereo resta nell'hangar dalla prima missione finita volandolo
-	var aereo: String = str(esito.get("aereo", ""))
-	if aereo != "" and chiave != "" and volo["vinta"]:
-		var aerei: Dictionary = blocco.get_or_add("aerei", {})
-		if not aerei.has(aereo):
-			aerei[aereo] = Carriera.oggi()
-			rapporto["aerei"].append(aereo)
+	# gli aerei non si regalano più: con questa missione qualcuno può essere andato in vendita nell'officina (R17)
+	for id: String in RegoleOfficina.in_vendita(c):
+		if not in_vendita_prima.has(id):
+			rapporto["aerei"].append(id)
 	if volo["vinta"] and chiave != "":
 		rapporto["compagni"] = Compagni.chiudi_volo(c, esito.get("dati_missione", {}), esito.get("compagni", []))
 	rapporto["medaglie"] = assegna(c, volo)
@@ -173,6 +171,17 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	rapporto["grado"] = dopo
 	blocco["grado"] = dopo
 	return rapporto
+
+
+## una battaglia infinita ({punti, episodi}) nei suoi primati: stanno nel blocco di questo gioco, il web non li conosce. Vero se è il record
+static func infinita(c: Dictionary, esito: Dictionary) -> bool:
+	var s: Dictionary = (c.get_or_add(DocumentoCarriera.CHIAVE, {}) as Dictionary).get_or_add("infinita", {"partite": 0, "record": 0, "episodi": 0})
+	var punti: int = Carriera.intero(esito.get("punti", 0))
+	var primato: bool = punti > s["record"]
+	s["partite"] += 1
+	s["record"] = maxi(s["record"], punti)
+	s["episodi"] = maxi(s["episodi"], Carriera.intero(esito.get("episodi", 0), 999))
+	return primato
 
 
 ## una partita di sopravvivenza nella sua classifica (gli stessi campi del gioco web). Se è la sfida del giorno

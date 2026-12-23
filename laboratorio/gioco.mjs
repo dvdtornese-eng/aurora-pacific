@@ -1,0 +1,38 @@
+// Il controllo del gioco su una missione (anche una bozza): lo stesso delle 80 missioni, più la prova automatica «a secco».
+// Gira solo in Node: la pagina lo chiede al server del laboratorio.
+import { controllaMissione, leggi } from '../godot/strumenti/campagna/missione.mjs';
+import { verifica } from '../godot/strumenti/campagna/prova-a-secco.mjs';
+
+/** i piloti di prova che a chi crea dicono qualcosa (gli altri servono alle prove di singole missioni) */
+const NOMI = { fermo: 'Chi non fa niente', scarso: 'Un giocatore scarso', medio: 'Un giocatore medio', bravo: 'Un giocatore bravo' };
+const tempo = s => { const t = Math.round(s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+
+/** la scheda storica della missione di partenza, con quello che una copia può cambiare preso dalla copia */
+function schedaPer(m, scheda) {
+  const carico = m.giocatore.carico ? (/^nessuno/.test(scheda.carico) ? 'libero' : scheda.carico) : 'nessuno';
+  return { ...scheda, data: m.ambiente.data, aereo: m.giocatore.tipo, carico };
+}
+
+/**
+ * `m` = la missione da controllare, `base` = l'id di quella da cui viene. Ritorna { errori: [testo], avvisi: [testo], partite: [testo] }.
+ * Con un errore il gioco non la saprebbe leggere; gli avvisi dicono come va a finire nella prova automatica.
+ */
+export function controllaGioco(m, base) {
+  const campagna = leggi('campagna.json');
+  const scheda = campagna.operazioni.flatMap(o => o.missioni).find(s => s.id === base);
+  if (!scheda) return { errori: [`«${base}» non è una missione della campagna`], avvisi: [], partite: [] };
+  const operazione = campagna.operazioni.find(o => o.missioni.includes(scheda));
+  const testi = leggi(`testi/${base}.json`);
+  const togli = t => t.replace(/^[^,:]+[,:] */, '');
+  let errori;
+  try { errori = controllaMissione(m, testi, schedaPer(m, scheda), operazione).map(togli); }
+  catch (e) { errori = [`Il controllo del gioco non riesce a leggerla: ${e.message}`]; }
+  if (errori.length) return { errori, avvisi: [], partite: [] };
+  try {
+    const { guai, partite } = verifica(m, testi, schedaPer(m, scheda));
+    return {
+      errori, avvisi: guai.map(g => g.replace(/^.*?prova a secco: /, '')),
+      partite: partite.filter(p => NOMI[p.chi]).map(p => `${NOMI[p.chi]}: ${p.esito || 'non finisce'}${p.durata ? ` in ${tempo(p.durata)}` : ''}`),
+    };
+  } catch (e) { return { errori, avvisi: [`La prova automatica non riesce a seguire le modifiche: ${e.message}`], partite: [] }; }
+}

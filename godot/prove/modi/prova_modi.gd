@@ -89,13 +89,78 @@ func prova_ogni_aereo_porta_le_bombe_di_casa_sua() -> void:
 			verifica(nostre.has(t) == usa, "%s porta %s" % [id, t])
 
 
-## regola di Davide: nel duello niente carichi e niente terra; i carichi solo in battaglia libera e solo se chiesti
+## regola di Davide: nel duello niente carichi e niente terra; i carichi solo in battaglia libera (e in quella infinita) e solo se chiesti
 func prova_carichi() -> void:
 	for id: StringName in Modi.TUTTI:
 		var m: Dictionary = Modi.missione(id, {"aereo": "f6f", "carico": "bombe", "seme": 3})
-		uguale((m["giocatore"] as Dictionary).has("carico"), id == &"libera", "%s: carico di chi gioca" % id)
-	verifica(not (Modi.missione(&"libera", {"aereo": "f6f", "carico": "pulito", "seme": 3})["giocatore"] as Dictionary).has("carico"), "libera: pulito vuol dire pulito")
+		uguale((m["giocatore"] as Dictionary).has("carico"), id in [&"libera", &"atollo", &"bombardieri"], "%s: carico di chi gioca" % id)
+	for id: StringName in [&"libera", &"atollo"]:
+		verifica(not (Modi.missione(id, {"aereo": "f6f", "carico": "pulito", "seme": 3})["giocatore"] as Dictionary).has("carico"), "%s: pulito vuol dire pulito" % id)
 	verifica((Modi.missione(&"dogfight", {"seme": 3})["bersagli"] as Array).is_empty(), "dogfight: niente bersagli a terra")
+
+
+## R22: la formazione di bombardieri. Si vola col bombardiere di casa, si comincia alle mitragliatrici, e senza pilotare mai si vince
+func prova_formazione_di_bombardieri() -> void:
+	for coppia: Array in [["f6f", "pb4y"], ["a6m", "g4m"], ["b25", "b25"]]:
+		var m: Dictionary = Modi.missione(&"bombardieri", {"aereo": coppia[0], "livrea": "x", "seme": 5})
+		uguale(m["giocatore"]["tipo"], coppia[1], "con il %s si vola sul %s" % coppia)
+		uguale(m["giocatore"]["posto"], "dorsale", "e si comincia alla torretta di sopra")
+	var b: Battaglia = _apri(&"bombardieri", 5)
+	var c: ComandiVolo = ComandiVolo.new()
+	c.automatico = true
+	c.fuoco_automatico = true
+	var scelto: bool = false
+	var alla_torretta: int = 0
+	var passi: int = 0
+	var vicino_a: float = INF
+	while b.secondi() < 420.0 and not b.finita:
+		if not scelto and b.postazioni.quanti() > 0:
+			c.postazione = b.posto_iniziale()
+			scelto = true
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+		passi += 1
+		alla_torretta += int(b.postazioni.attivo > 0)
+		vicino_a = minf(vicino_a, Compiti.piano(b.giocatore.pos, b.luogo(&"isola")))
+	verifica(c.postazione > 0, "il posto di partenza esiste su questo aereo")
+	verifica(alla_torretta > passi - 3, "e ci si resta: l'aereo lo porta il copilota (%d di %d)" % [alla_torretta, passi])
+	uguale(b.esito, &"vittoria", "senza toccare la barra si vince (a %.0f s, gregari vivi %d)" % [b.secondi(), b.vivi(&"formazione")])
+	verifica(b.secondi() > 90.0, "e non in un attimo (%.0f s)" % b.secondi())
+	verifica(vicino_a < 900.0, "il copilota porta la formazione sopra il bersaglio (%.0f m)" % vicino_a)
+
+
+## R20: dal traguardo di puntamento si bombarda senza pilotare mai: il copilota passa sui bersagli e chi punta sgancia
+func prova_si_bombarda_dal_traguardo() -> void:
+	var b: Battaglia = _apri(&"bombardieri", 5)
+	var c: ComandiVolo = ComandiVolo.new()
+	c.automatico = true
+	var quali: Array = ModoBombardieri.BERSAGLI["usa"]["quali"]
+	var sganciate: int = 0
+	var dopo: int = 0
+	var a_terra: int = 0
+	while b.secondi() < 300.0 and not b.finita and a_terra == 0:
+		if c.postazione == 0 and b.postazioni.quanti() > 0:
+			for i: int in b.postazioni.posti.size():
+				if b.postazioni.posti[i].nome == &"puntamento":
+					c.postazione = i + 1
+		c.sgancio = false
+		var io: Aereo = b.giocatore
+		var fra: float = Ordigno.tempo_di_caduta(io.pos.y - b.mondo.quota_suolo(io.pos.x, io.pos.z), io.vel.y)
+		var cade: Vector3 = io.pos + Vector3(io.vel.x, 0.0, io.vel.z) * fra
+		a_terra = 0
+		for nome: String in quali:
+			var m: Mezzo = b.bersaglio(StringName(nome))
+			a_terra += int(not m.vivo)
+			if c.postazione > 0 and b.passo_n >= dopo and m.vivo and Vector2(m.pos.x - cade.x, m.pos.z - cade.z).length() < 60.0 and io.carico_rimasto > 0:
+				c.sgancio = true
+				dopo = b.passo_n + 60
+				sganciate += 1
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+	verifica(sganciate > 0, "il copilota porta sopra un bersaglio (%d sganci, a %.0f s)" % [sganciate, b.secondi()])
+	verifica(a_terra > 0, "e le bombe lo tirano giù (%d bersagli a terra)" % a_terra)
 
 
 ## chi arriva compare alla distanza chiesta, dentro l'area, sopra il terreno e rivolto verso chi gioca

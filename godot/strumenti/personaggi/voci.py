@@ -23,7 +23,7 @@ DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwa
                 'Musashi': 'Moo-sahshee', 'Kahili': 'Kah-heelee', 'Buin': 'Boo-in', 'Rabaul': 'Rah-bowel', 'Bougainville': 'Boogunville', 'Lae': 'Lay',
                 'Dagua and But': 'Dagua and Boot', 'Leyte': 'Lay-tee', 'Saipan': 'Sigh-pan', 'Savo': 'Sahvo'},
          # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», i siluri «nihon», i colpi «ippatsu», gli uomini in divisa «shichi-nin»
-         'ja': {'一機': 'いっき', '一回': 'いっかい', '一隻': 'いっせき', '一発': 'いっぱつ', '三発': 'さんぱつ', '四発': 'よんぱつ', '一本': 'いっぽん', '二本': 'にほん', '三本': 'さんぼん',
+         'ja': {'瑞鶴': 'ずいかく', '甲板': 'かんぱん', '探照灯': 'たんしょうとう', '帰投': 'きとう', '発動機': 'はつどうき', '一機': 'いっき', '一回': 'いっかい', '一隻': 'いっせき', '一発': 'いっぱつ', '三発': 'さんぱつ', '四発': 'よんぱつ', '一本': 'いっぽん', '二本': 'にほん', '三本': 'さんぼん',
                 '一分': 'いっぷん', '三分': 'さんぷん', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう',
                 # senza aiuto legge «okonatta», eseguire: nei nostri testi è sempre «itta», andare
                 '行った': 'いった', '行って': 'いって', '兵と米': '兵とこめ', '砂粒': 'すなつぶ', '攻撃隊の下': '攻撃隊のした',

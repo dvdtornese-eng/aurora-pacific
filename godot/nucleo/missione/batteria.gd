@@ -1,6 +1,6 @@
 class_name Batteria
-extends Mezzo
-## Una batteria contraerea, a terra o a bordo di una nave. Il cannone da 76 mette scoppi attorno a dove sarà l'aereo; la
+extends Installazione
+## Una batteria contraerea, a terra o a bordo di una nave. Quella a terra è anche un bersaglio: si distrugge e tace. Il cannone da 76 mette scoppi attorno a dove sarà l'aereo; la
 ## mitragliera tira proiettili veri. Tace finché un innesco non la accende.
 
 const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIFICARE]
@@ -11,7 +11,6 @@ const SALVA: float = 1.7            ## s fra una salva e la successiva della bat
 ## le batterie che tirano proiettili veri, con l'arma di dati/armi che le rappresenta; le altre sono cannoni a tempo
 const MITRAGLIERE: Dictionary[StringName, StringName] = {&"mitragliere_127": &"m2_50", &"mitragliere_25": &"tipo99_2"}
 
-var nome: StringName = &""
 var arma: StringName = &"flak_76"
 var portata: float = 5000.0
 var efficacia: float = 0.15         ## 0..1: quanto spesso lo scoppio arriva vicino
@@ -60,7 +59,7 @@ func _bersaglio(aerei: Array[Aereo]) -> Aereo:
 	var meglio: Aereo = null
 	var vicino: float = portata * portata
 	for a: Aereo in aerei:
-		if not a.vivo or (a.squadra == squadra and not a_tutti):
+		if not a.vivo or (a.squadra == squadra and not a_tutti) or (agente and a.riservato):
 			continue
 		var d: Vector3 = a.pos - pos
 		var q: float = d.length_squared()

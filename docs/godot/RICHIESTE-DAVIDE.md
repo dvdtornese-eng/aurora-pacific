@@ -1,0 +1,147 @@
+# Richieste, regole e scelte di Davide
+
+Registro unico. **Ogni richiesta di Davide entra qui quando arriva**, prima di lavorarci: area, cosa vuole, stato, chi la segue, come si prova. Si rilegge dopo ogni compattazione e prima di dire «finito». Doppioni: si fondono senza perdere dettagli. Se due frasi sue si contraddicono vale la più recente. Gli id R01-R24 sono quelli del messaggio del 23/12 ([criteri e sue parole](DIRETTIVA-2312.md)).
+
+Stati: **aperta** · **in corso** · **da unire** (fatta, non su main) · **da provare** (online, senza prova che la confermi) · **provata** (prova automatica, foto o giudizio suo).
+Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le prove `prova_*` stanno in `godot/prove/`. «Chi» è il thread, in breve: Volo = Volare raso terra; Recupero = funzioni del vecchio gioco; Visuali = visuali bomba e nemico agganciato; Inseguimento = dogfight; Effetti = esplosioni, fumo e acqua; Interfaccia = interfaccia, audio e Tornil; Battaglie = Riempire ogni battaglia; Prove di gioco = Giocare al nuovo gioco; Mitragliere = mitragliere e bombardiere; Isole, Modelli, Personaggi, Menu, Suoni, Midway (Battaglia aperta), Guida (il giocatore), Officina (personalizzazione), Studio (laboratorio), Integratore (base in Godot), Riordino (gate e memoria).
+
+## Regole fisse
+**Lavoro**
+- 16/12, 22/12: autorizzato tutto («pre-approvo»); pubblicare su main senza chiedere. Solo lui comanda il repository (pubblico); mai Actions a pagamento.
+- 16/12, 23/12: swarm, avanti finché il gioco non è finito («sei lento»). Nessun thread fermo a metà: controllarli, chiudere ciò che non serve, riprendere ciò che si è perso.
+- 16/12 → 23/12: economia di token. Repository ordinato; sessioni, memoria e documenti corti (`CLAUDE.md` entro 4 KB), giri pieni, una prova completa, nessun controllo a orario.
+- 17/12, 23/12: lavoro da studio serio; decisioni nei file, strutturate e armonizzate, per ripartire da zero.
+- 17/12: usare il suo Mac acceso, senza chiedergli clic. 18/12, 22/12: usare le skill che ha dato, installate solo in questo progetto.
+- 18/12: semaforo, uno solo pubblica alla volta.
+- 22/12: le decisioni si chiedono con domande a risposta multipla. In ogni aggiornamento: gate, cosa manca, prossima azione (e quanto ci vuole). Solo lavoro che chiude il gate; non perdersi nei dettagli: fargli vedere qualcosa e dirige lui.
+- 22/12: Opus per unione e scelte difficili, Sonnet per il resto, Haiku per le prove.
+
+**Prodotto**
+- 17/12: ogni modifica provata su Mac, iPhone e tablet (gioca da iPhone); ogni difetto corretto ha un controllo.
+- 16/12, 22/12: solo web app; niente app store né account Apple a pagamento.
+- 06/12: nessuna risorsa NC, ND, di origine ignota o presa da altri giochi. 09/12: nei menu niente marrone o rosso dominanti.
+- 18/12: mai modelli «a blocchi» né creati dagli agenti; prima modelli gratuiti, poi Meshy image-to-3D da foto del mezzo vero (mai text-to-3D, stop sotto 30 crediti, nessun acquisto). 23/12: c'è Blender, usarlo.
+- 22/12: campagna 1941-45; voci inglesi e giapponesi, sottotitoli nella lingua di chi gioca.
+- 22/12, 23/12: **niente dinamicità finta**: tutto ciò che si vede agire è vero, si colpisce e si distrugge.
+- 22/12, 23/12 (fase di prova, finché non dice altro): i colpi nemici non fanno danni, campagna tutta aperta; lo schianto invece vale.
+
+## Volo e telecamera
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
+| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno | `prova_atterra`; ascolto e foto |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (in hangar giusti) | nessuno | `prova_carrello`; atterraggio guardato |
+| 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
+| 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
+| 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | da provare | Visuali | iPhone vero |
+| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni): poi, scelti da lui, scelta del bersaglio, segno di chi hai in coda, assi con nome, in quest'ordine | aperta | Visuali | dal menu a una partita |
+| 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata 23/12 | | `prova_foto` |
+| 18/12 | Su iPhone di lato si vede l'aereo intero | provata | | foto 844x390 |
+
+## Combattimento e contraerea
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 22/12, 23/12 | Dogfight divertente: avversario alla mia velocità, colpito non rallenta troppo né mi arriva addosso; inseguire, piroette, agganciare, sparare, rigirare | in corso | Inseguimento | `giocata.mjs`, `prova_dietro_la_coda`; suo giudizio |
+| 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata 23/12 | | `prova_dotazione` |
+| 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
+| 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
+| 23/12 | Aiuto al tiro un po' più debole e meno vistoso | **da rifare** (la partita di prova sorpassava troppo) | Interfaccia | `giocata.mjs` prima e dopo |
+| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | in corso | Battaglie | partita: ogni colpo ha un'arma visibile |
+| 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (in 56 missioni su 80 nessuno; dove c'è, sta dietro) | Prove di gioco | `prova_ordini`, `prova_compagni`; foto |
+| 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
+| 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
+| 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
+| 18/12 | Sui bombardieri i mitraglieri sparano da soli ai nemici vicini | da provare | | `prova_combattimento` |
+| 18/12, 23/12 | R18-R20 Sui grandi aerei passare a mitragliere o sganciatore, l'aereo vola da solo attorno alla missione, e si finisce la missione così | da provare | Mitragliere | missione vinta senza pilotare, da iPhone |
+| 23/12 | Le torrette girano dove si spara, le tue e quelle degli altri (modelli in Blender) | da provare | Mitragliere | foto della torretta mentre spara |
+| 23/12 | R21-R22 La campagna fa usare e sbloccare il bombardiere; battaglie dedicate (bombardieri con gregari attaccati da tanti caccia, lui alle armi) | da provare | Mitragliere | voce in Battaglie finibile da iPhone |
+
+## Mondo e terreno
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | in corso | Isole | `prova_isole`; foto dall'alto |
+| 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata 23/12 | | `prova_isole` |
+| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | da provare | | `prova_nuvole`; foto |
+| 18/12 | Grafica di alto livello | da provare (il 22/12 gli piace) | | foto, suo giudizio |
+
+## Aerei e modelli
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; modelli e texture rifiniti (chiesto due volte) | in corso | Modelli | foto da vicino al sole |
+| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
+| 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
+| 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (sotto la cloche non guardato) | | `prova_cabina`; foto |
+| 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
+| 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
+
+## Effetti
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso | Effetti | `prova_effetti`; foto |
+| 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
+| 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | **aperta** (la bocca non si muove) | nessuno | `prova_presentazione` |
+| 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
+| 22/12 | Video di presentazione, primo impatto forte, peso ridotto | da provare | Menu | tetti di `impacchetta.mjs` |
+
+## Audio
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | da provare | Suoni | `prova_audio_schermate`; ascolto su iPhone |
+| 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | da provare | Suoni | `prova_audio_volo`, `prova_audio_suoni` |
+| 23/12 | R08 Sirene quando arriva un attacco | da provare | Suoni | ascolto in Battaglia aperta |
+| 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | da provare | Suoni | ascolto |
+| 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | da provare | Suoni | ascolto lungo su iPhone |
+| 22/12 | Voci meno metalliche e artificiali | da provare (voci nuove) | Personaggi | suo ascolto |
+
+## Schermo e menu
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 23/12 | R12 Appena inquadro un mezzo, segno: avversario rombo (giallo il bersaglio, rosso gli altri), amico quadrato blu; sottile, con barra della salute e senza frecce sopra; uguale sulla mappa; bene le frecce dei nemici fuori schermo; una barra anche per il mio aereo | da provare | Interfaccia | `prova_hud_segni`; foto |
+| 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | Interfaccia | `prova_carta`; foto |
+| 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | da provare | | `prova_hud`, `prova_a_dito` |
+| 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | da provare | | tocco su iPhone |
+| 18/12, 22/12 | Niente scritte sopra il volo: tutto via radio, testo piccolo di lato | provata 23/12 | | `prova_radio` |
+| 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | da provare | Menu | `prova_menu_schermate`; suo giudizio |
+| 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
+| 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
+| 22/12 | Tastiera e controller PlayStation | da provare (mai controller vero) | nessuno | `prova_comandi` |
+
+## Campagna e battaglie
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 22/12, 23/12 | In ogni partita tante navi, aerei, carri ed esplosioni, movimento e caos (più del vecchio gioco); agenti autonomi, nessuno sfondo finto, ogni mezzo attivo si distrugge | da provare | Battaglie | `prova_niente_finto`, `prova_agenti`; suo giudizio |
+| 23/12 | Pochi mezzi veri anche in «L'occhio sopra la flotta» e «Bombe al buio» (scelta su scheda) | da provare | Battaglie | le due missioni giocate |
+| 22/12, 23/12 | R01-R06 «Battaglia aperta» (era «infinita») a Midway: scenario fisso che si rigenera all'infinito, da cambiare ogni anno o per le occasioni (Natale), con tutto insieme; flotte come le vere e lontane; ondate di bombardieri e siluranti dalle due parti; luci solo al crepuscolo, all'alba e di notte | da provare | Midway | `prova_atollo`; notte e giorno |
+| 23/12 | R07 Come Age of Empires: schieriamo noi, ognuno agisce secondo il suo compito | da provare | Midway | `prova_battaglia` |
+| 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto facilitato e guidato | da provare | Guida | `prova_guida` |
+| 23/12 | Alla partenza di ogni missione un taccuino con gli obiettivi come caselle da spuntare | da provare | Guida | `prova_guida`; foto |
+| 16/12, 17/12, 22/12 | Scuola di volo giocosa, in un volo solo di 1-2 minuti: «gira a sinistra» con la freccia, segni 3D da rosso a verde, frecce in profondità davanti all'aereo senza coprirlo | da provare | Guida | `prova_scuola`, `prova_segni_scuola` |
+| 16/12 | Armamento in hangar e aiuto a schermo per razzi e bombe | provata 23/12 | | tasto di sgancio col conteggio |
+
+## Progressione
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 18/12 | Hangar = scena 3D vera, come un garage, mai menu piatto; in battaglia libera si sceglie il carico | provata 23/12 | | `prova_hangar` |
+| 16/12 | Scelta del pilota; munizioni con o senza traccianti | da provare | Officina | `prova_officina` |
+| 23/12 | R13-R14 Officina stile Need for Speed: con i punti si cambia aereo, munizioni, bombe, razzi, benzina migliori | in corso | Officina | `prova_officina`, con e senza |
+| 23/12 | R15-R16 Legame pilota-aereo: nome e scritte sue sull'aereo, casco, tutto salvato | in corso | Officina | `prova_salvataggio`; foto |
+| 23/12 | R17 Aerei con un prezzo, sbloccati solo in campagna e poi usabili nelle battaglie | in corso | Officina | `prova_carriera` |
+
+## Studio
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | in corso (mancano missione da zero, capitoli, partite, «Le tue missioni») | Studio | una missione nuova fatta solo lì |
+| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare | Studio | accesso suo sì, altro giocatore no |
+
+## Progetto e gate
+| Data | Che cosa vuole | Stato | Chi | Si prova |
+|---|---|---|---|---|
+| 22/12 | Direttiva 2.0, gate G0-G9, con il gioco portato su Godot | in corso (G4) | Integratore | [PIANO-GATE](PIANO-GATE.md) |
+| 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE | |
+| 17/12 | Agenti fissi con un nome e un'area | in corso (dal 22/12 su Godot) | `.claude/agents/` | `controlla-claude-md` |
+| 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | Recupero | confronto col vecchio |
+| 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | | |
+| 22/12, 23/12 | Compattare memoria, contesto e istruzioni sparse; nessuna richiesta persa | in corso | Riordino | questo registro |

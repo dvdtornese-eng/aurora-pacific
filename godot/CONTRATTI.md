@@ -83,6 +83,7 @@ Le onde si vedono ma **non decidono**: per la simulazione il mare è a quota 0. 
 - `mezzi/<categoria>/<id>/`: `<id>.glb` (con parti mobili), `<id>_lontano.glb` (una sola mesh, un solo materiale, per la distanza), `<id>.tscn` (li unisce con `visibility_range`), `scheda.json`, `RISORSE.json`.
 - Nel file: muso verso −z, y in alto, 1 unità = 1 m, zero nel baricentro per gli aerei e al centro della linea di galleggiamento per le navi.
 - **Nomi delle parti** (perno già sulla cerniera, asse x del perno verso destra): `Elica`, `Elica_2`… · `Alettone_sx`, `Alettone_dx` · `Equilibratore` · `Timone` · `Flap_sx`, `Flap_dx` · `Tettuccio` · `Vetro` · `Cabina` · `Torretta_1`… Navi: `Torre_1`…, `Radar`, `Ascensore_1`…
+- **Torrette che girano** (aerei): le stacca `strumenti/modelli/torrette.py` dalle voci di `torrette.json`, coi triangoli veri. `Torretta_i` gira di lato, `Canne_i` alza (il suo −Z dice dove puntano a riposo), `Torretta_i_ferro|_vetro` la cupola. In scheda: `torrette_mobili` (nomi del volo) e `torrette_occhi` (da dove guarda chi ci sta). Ogni postazione nuova in `dati/aerei` vuole la sua voce: lo controlla `prove/modelli/prova_torrette.gd`.
 - **Meccanismi** come animazioni nel file: `carrello` (inizio = su, fine = giù), `gancio`, `ali_piegate`, `tettuccio`.
 - **Pezzi che si staccano**: `Pezzo_ala_sx`, `Pezzo_ala_dx`, `Pezzo_coda`; gli stessi nomi che usa `Evento.PEZZO_PERSO`, senza `Pezzo_`.
 - **I `.glb` non contengono immagini**: solo geometria, nomi, animazioni e materiali col loro nome. Le texture stanno accanto e le mette `mezzi/viste/vestito.gd`, piene o a metà misura secondo il dispositivo. Il nome del materiale dice il file: «vernice» → `<id>_colore|_orm|_normali.webp`; qualunque altro nome → `<id>_<materiale>_<mappa>.webp`; «vetro» non ha immagini; «lontano» ha solo `<id>_lontano_colore.webp`. Con `_telefono` in fondo la versione a metà misura; con `<id>_<livrea>_colore.webp` un'altra livrea. `orm` = occlusione, ruvidità, metallo.
@@ -115,6 +116,7 @@ Bombe, siluri e navi:
 | `SILURO_IN_ACQUA` | corre a 3 m di profondità | `chi` = id del siluro, che sta in `Partita.altri` |
 | `SCOPPIO_BOMBA` | tocca mare, terra o nave (`nome`) | `forza` 0 = siluro rotto entrando in acqua: uno spruzzo, nessuno scoppio |
 | `RIMBALZO` | una bomba ritardata tocca e non scoppia ancora | `nome` = `mare` (salta via), `nave` (è arrivata alla fiancata rimbalzando, `chi` = la nave) o `diretta` (l'ha presa senza toccare l'acqua: vale la metà); lo scoppio arriva dopo, con `SCOPPIO_BOMBA` |
+| `ALLARME` | una formazione con bombe o siluri arriva a 6 km da ciò che deve colpire (in ogni missione, per tutte e due le parti, una volta per ondata) | `nome` = `base` o `nave`, `chi` = il bersaglio, `da` = il capo della formazione, `pos` = il bersaglio, `forza` = quanti aerei |
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |

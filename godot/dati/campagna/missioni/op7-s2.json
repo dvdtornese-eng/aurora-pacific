@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "truk", "data": "1944-02-18", "fuso": 12, "lat": 7.42, "lon": 151.78, "ora": 5.1, "livello": 0.2, "foschia": 0.1, "vento": [0, 0, 0] },
  "area": { "centro": [18800, -4500], "raggio_m": 13500, "tetto_m": 2500, "richiamo": "op7-s2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "mercantile": "trasporto", "cisterna": "trasporto" },
+ "ripiego_modelli": {"mercantile": "trasporto"},
 
  "punti": {
   "largo": [26500, 0, -8200]
@@ -28,10 +28,13 @@
  ],
 
  "navi": [
+    {"id": "rada_1", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [21600, 0, -5600], "rotta": 195, "nodi": 0, "resiste": 1, "compito": {"tipo": "naviga", "schiva_m": 0}},
+    {"id": "rada_2", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [17200, 0, -6100], "rotta": 160, "nodi": 0, "resiste": 1, "compito": {"tipo": "naviga", "schiva_m": 0}},
+    {"id": "rada_3", "tipo": "petroliera", "classe": "trasporto", "parte": "giappone", "pos": [20100, 0, -2100], "rotta": 210, "nodi": 0, "resiste": 2, "compito": {"tipo": "naviga", "schiva_m": 0}},
   { "id": "a", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [23500, 0, -11270], "rotta": 75, "nodi": 8, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "b", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [20260, 0, -7100], "rotta": 195, "nodi": 0, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "c", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18700, 0, -3900], "rotta": 195, "nodi": 0, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "d", "tipo": "cisterna", "classe": "trasporto", "parte": "giappone", "pos": [16300, 0, -760], "rotta": 215, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "d", "tipo": "petroliera", "classe": "trasporto", "parte": "giappone", "pos": [16300, 0, -760], "rotta": 215, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "bruciata", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [18400, 0, -3380], "rotta": 300, "nodi": 0, "resiste": 4, "compito": { "tipo": "naviga", "schiva_m": 0 } }
  ],
 

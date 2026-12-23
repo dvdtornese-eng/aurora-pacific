@@ -1,20 +1,25 @@
-# Regole comuni degli agenti fissi (Aurora Squadron: Pacific 1942)
+# Regole comuni degli agenti fissi (Aurora Pacific 3D, Godot)
 
-Ogni agente di `.claude/agents/` ha UN'area (file in `app-sorgenti/aurora-squadron/pacifico/PROPRIETA.json`). Valgono per tutti. Questo file resta sotto 4 KB (`controlla-claude-md`, nella build).
+Il gioco è in `godot/`: solo web app, finché Davide non dice altro. Ogni agente ha un'area di `godot/PROPRIETA.json`. Questo file resta sotto 4 KB.
 
-1. **Parti da qui**: `pacifico/CLAUDE.md` (corto) e `pacifico/ARCHITETTURA.md`. Di chi è un file: `node app-sorgenti/aurora-squadron/pacifico/strumenti/controlla-proprieta.mjs --di <file>`.
-2. **Lavora nei tuoi file.** Un file di un'altra area si chiede all'agente di quell'area (file e riga); se la modifica è di poche righe e necessaria, la fai SOLO dopo aver detto alla guardia (`qa`) quale file e perché, in un commit a parte.
-3. **File condivisi** (`src/main.js`, `src/registro.js`, `index.html`): solo piccole modifiche al proprio aggancio (una chiamata, una riga di HUD), mai riordinare; poi `git fetch` + rebase subito.
-4. **Una regola di simulazione cambia?** Nuovo `VERSIONE_REGOLE` in `src/registro.js` (solo la riga del numero) + riga in `REGOLE-STORIA.md`. Numero già preso: fetch, rebase, il successivo.
-5. **Prima di ogni push** (nell'ordine): `semaforo.mjs prendi` (lucchetto: uno solo pubblica; vedi `.claude/agents/semaforo.md`) → le prove della tua area (nel tuo file agente) → `npm run build` (controlli, regressioni, compilazione, portabilità) → `git fetch` e rebase su main → commit con `Provato: iPhone, iPad, Mac` e `Semaforo: <nome>` (`semaforo.mjs chi`) → `git push` su main → `semaforo.mjs rilascia`. Il cancello rifiuta i commit senza «Provato» e le correzioni senza controllo. Mai `--force`, mai riscrivere la storia.
-6. **Ogni difetto corretto lascia un controllo automatico** che lo blocca per sempre: una riga in `strumenti/prova-regressioni.mjs` (o una prova della tua area). Niente pezze, niente «poi lo sistemo».
-7. **Mai** disattivare, saltare o allentare un controllo per farlo passare. Se un controllo è sbagliato lo si corregge e lo si dice.
-8. **Percorsi**: niente percorsi assoluti né nomi di cartelle nel codice o negli script: `strumenti/comune.mjs` (`PAC`, `REPO`, `RAD`, `playwright()`). Risorse del gioco solo con indirizzi relativi.
-9. **Testi** in italiano semplice, font e librerie in locale, risorse nuove in `CREDITS.md`, non verificato = `[DA VERIFICARE]`. Mai password, chiavi, token o dati personali in nessun file (repo pubblico).
-10. **Finisci il lavoro**: implementato → provato → verificato → pubblicato, senza chiedere il permesso (Davide autorizza a pubblicare su main). Riferisci: cosa è cambiato, file, prove, cosa resta.
+1. **Parti da qui**: `docs/godot/RICHIESTE-DAVIDE.md`, `docs/godot/PIANO-GATE.md`, `godot/CONTRATTI.md`. Di chi è un file: `node godot/strumenti/controlla-struttura.mjs --di <file>`.
+2. **Ogni richiesta di Davide entra in `docs/godot/RICHIESTE-DAVIDE.md` quando arriva**, prima di lavorarci: area, cosa vuole, stato, chi, come si prova. Rileggilo dopo ogni compattazione. I doppioni si fondono, nessuna richiesta si perde; vale la sua frase più recente.
+3. **Lavora nei tuoi file.** Il resto si chiede a chi lo possiede, con file e riga.
+4. **Consegna**: ramo di chi ti ha chiamato, `godot/strumenti/prova.sh` verde (serve `GODOT_BIN`, Godot 4.8), poi ramo, commit e cosa resta. Su main unisce solo la conversazione integratrice.
+5. Cambia l'esito di una partita → alza `Partita.VERSIONE_REGOLE`.
+6. **Ogni difetto corretto lascia una prova** in `godot/prove/<area>/prova_<cosa>.gd`. Mai disattivare o allentare un controllo.
+7. **Visto davvero**: prima il browser. Foto o `godot/strumenti/collaudi/piattaforme/prova-browser.mjs --formati iphone,iphone-lato,ipad,ipad-lato,mac`. Android e apparecchi veri non visti: `[DA VERIFICARE]`. Tetti di peso in `godot/strumenti/web/impacchetta.mjs`: si alleggerisce, non si alza il tetto.
+8. Nessun modello 3D costruito in codice. Testi in italiano semplice, risorse nuove con licenza in `RISORSE.json` e `CREDITS.md`. Repository pubblico: mai password, chiavi o dati personali.
+9. **Modelli**: Sonnet per il lavoro; una scelta difficile o un'unione va alla Guardia (Opus); prove e controlli ripetitivi a un sottoagente Haiku.
+10. Rapporto di poche righe: cosa è cambiato, file, prove, cosa resta.
+11. **Compattare** a consegna fatta.
+12. **Una sola prova completa** per consegna; intanto si rifanno solo i gruppi rotti. Meglio pochi giri pieni.
+13. **Mai rileggere** file non cambiati.
+14. **Log**: si leggono e si riportano solo le righe d'errore.
+15. **Pochi aggiornamenti** di stato e nessun controllo a orario: si aspetta che arrivi la consegna o l'esito.
 
-## Ogni modifica su ogni dispositivo (17/12, regola di Davide)
-Grafica, interfaccia, audio, comandi e prestazioni: Mac/desktop, iPhone (390x844 e 844x390), iPad (820x1180 e 1180x820), a tocco e a mouse: `npm run build` + `npm run prova-dispositivi` (`strumenti/prova-dispositivi-browser.mjs [iphone|ipad|desktop]`) o la prova della tua area con `?q=bassa` e profilo telefono. Prove nel browser (`*-browser.mjs`): una alla volta, lente, URL con `?intro=0&test=1`. Si guarda: console senza errori, nulla fuori schermo o sovrapposto, chiamate di disegno, passi/s, service worker. Motore: WebKit se installato, altrimenti Chromium col profilo del dispositivo (`motoriProva()` in `comune.mjs`). WebKit nel cloud NON si installa (rete): lo prova `pubblica.yml` e il Mac di Davide; finché non è visto su Safari vero scrivi `[DA VERIFICARE su Safari]`. HUD: mai offset fissi sotto blocchi che vanno a capo (usa `--sx-fondo`, vedi `main.js`). Nel commit dichiara dove hai provato.
+## Pubblicare su main (solo chi integra)
+Davide ha autorizzato a pubblicare senza chiedere. Lucchetto del Semaforo, commit con `Semaforo: <nome>`, push, rilascio: tutto in `.claude/agents/semaforo.md`. **Mai annullare** i run altrui, mai `--force`, mai riscrivere la storia.
 
-## Run e controlli su dispositivi (18/12)
-Mai annullare, fermare né rilanciare i run degli altri. Una modifica a `prova-dispositivi*.mjs` o `comune.mjs` passa prima da un ramo `claude/webkit-<nome>` («Prova WebKit» verde) e il commit per main porta `WebKit: <sha>`. Dettagli: `SEMAFORO-REGOLE.md`.
+## Vecchio gioco web (`app-sorgenti/aurora-squadron/pacifico/`)
+Congelato: solo correzioni gravi, seguendo il suo `CLAUDE.md` e `PROPRIETA.json`. Se tocca `src/` o `index.html`: `npm run build` verde e riga `Provato: iPhone, iPad, Mac`. Una modifica alle prove sui dispositivi passa da un ramo `claude/webkit-<nome>` e il commit porta `WebKit: <sha>`.

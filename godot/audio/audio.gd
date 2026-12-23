@@ -39,6 +39,7 @@ var _ascolto_prima: Vector3 = Vector3.INF
 var _vel_ascolto: Vector3 = Vector3.ZERO
 var _mondo_db: float = 0.0
 var _musica_db: float = 0.0
+var _musica_radio_db: float = 0.0      ## dB tolti alla musica mentre qualcuno parla: meno che al mondo, se no alla radio sparisce
 var _spari_db: float = 0.0             ## dB tolti alla musica mentre spara chi gioca
 var _tiene_giu: float = 0.0            ## s per cui il mondo resta basso dopo l'ultima voce
 var _filmato: Filmato
@@ -152,16 +153,6 @@ func evento(e: Evento) -> void:
 			_dal_mondo(e, riga, mio)
 
 
-## uno scoppio della battaglia di sfondo (effetti/sfondo/): solo il suo rumore, più piano, senza toccare musica né radio
-func botto(pos: Vector3, forza: float = 1.0) -> void:
-	var riga: Dictionary = tab.eventi.get(&"ESPLOSIONE", {})
-	if riga.is_empty():
-		return
-	var e := Evento.new(Evento.Tipo.ESPLOSIONE, pos)
-	e.forza = forza
-	_metti_in_coda(riga.get("suoni", []), e, false, -5.0, clampf(forza, 0.5, 2.0), riga)
-
-
 func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 	var chiavi: Array = riga.get("suoni", [])
 	var per_nome: Dictionary = riga.get("per_nome", {})
@@ -191,6 +182,8 @@ func _metti_in_coda(chiavi: Array, e: Evento, subito: bool, db: float = 0.0, sca
 	var voce_in_coda: Dictionary = {"chiavi": chiavi, "pos": e.pos, "quando": _ora, "db": db, "scala": scala, "riga": riga}
 	if subito:
 		_suona(voce_in_coda, false, 0.0)
+	elif riga.get("subito", false):
+		_suona(voce_in_coda, true, 0.0)     # un allarme si sente subito, da dove viene
 	elif coda.size() < CODA_MASSIMA:
 		coda.append(voce_in_coda)
 
@@ -309,8 +302,12 @@ func _abbassa(delta: float) -> void:
 	# sotto i propri spari la musica si fa da parte in fretta e torna piano: davanti ci stanno le armi
 	var spari_db: float = float(tab.grezza["musica"].get("sotto_i_miei_spari_db", 0.0)) if raffiche.sparo_io() else 0.0
 	_spari_db = move_toward(_spari_db, spari_db, delta * (60.0 if spari_db < _spari_db else 6.0))
-	_musica_db = abbassamento + _spari_db
-	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db)
+	var musica_radio: float = float(tab.grezza["musica"].get("radio_abbassa_db", -6.0)) if _tiene_giu > 0.0 else 0.0
+	_musica_radio_db = move_toward(_musica_radio_db, musica_radio, delta * (60.0 if musica_radio < _musica_radio_db else 12.0))
+	_musica_db = _musica_radio_db + _spari_db
+	# il motore sotto le voci scende meno del mondo: il suo rombo resta (Davide, 23/12)
+	var motori_db: float = maxf(abbassamento, float(tab.grezza.get("radio_motori_db", -10.0)))
+	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db, minf(motori_db, _mondo_db))
 
 
 # ---------------------------------------------------------------- per gli altri pezzi
@@ -383,6 +380,7 @@ func azzera() -> void:
 	abbassamento = 0.0
 	_mondo_db = 0.0
 	_musica_db = 0.0
+	_musica_radio_db = 0.0
 	_spari_db = 0.0
 	BusAudio.tettuccio(false)
 	BusAudio.abbassa(0.0, 0.0)

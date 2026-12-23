@@ -162,15 +162,71 @@ def voce():
 
 
 def primo_piano():
-    """motore e spari di chi gioca stanno davanti alla musica anche dall'altoparlante del telefono; la musica però si sente.
-    La stessa partita a ondate registrata due volte: solo la musica, e tutto il resto"""
+    """motore e spari di chi gioca stanno davanti alla musica anche dall'altoparlante del telefono; la musica però si sente:
+    non sta mai troppo sotto il resto (Davide, 22/12: «non si sente la colonna sonora»). La stessa partita a ondate
+    registrata due volte: solo la musica, e tutto il resto"""
     solo = 'ondate_musica' if os.path.exists(f'{DIR}/ondate_musica.wav') else 'ondate'
-    for che, da, a, almeno, al_massimo, forte in (('motore in volo', 1.0, 7.5, 2, 12, -23), ('motore alla ripresa', 39.0, 45.5, 2, 12, -23),
+    for che, da, a, almeno, al_massimo, forte in (('motore in volo', 1.0, 7.5, 0, 9, -23), ('motore alla ripresa', 39.0, 45.5, 0, 9, -23),
                                                   ('spari, prima battaglia', 23.2, 25.6, 8, 99, -17), ('spari, seconda battaglia', 61.2, 63.6, 8, 99, -17)):
         mondo, musica = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur(solo, da, a, ALTOPARLANTE)[0]
         giudica(almeno <= mondo - musica <= al_massimo and mondo >= forte,
                 f'primo piano, {che}: dal telefono {mondo:.1f} LUFS (almeno {forte}), {mondo - musica:+.1f} dB sulla musica (da {almeno}'
                 + (f' a {al_massimo})' if al_massimo < 99 else ' in su)'))
+    # quanto può stare sotto il resto, dal telefono: oltre, la colonna sonora non si sente più
+    for che, da, a, sotto in (('volo calmo', 1.0, 7.5, 10), ('ripresa', 39.0, 45.5, 10), ('prima battaglia', 20.0, 26.0, 14), ('seconda battaglia', 58.0, 64.0, 14)):
+        mondo, musica = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur(solo, da, a, ALTOPARLANTE)[0]
+        giudica(mondo - musica <= sotto, f'la musica si sente, {che}: {mondo - musica:.1f} dB sotto il resto (al massimo {sotto})')
+    # il rombo del proprio motore resta sotto spari, scoppi e radio (Davide, 23/12)
+    for che, da, a, sotto in (('volo calmo', 1.0, 7.5, 6), ('prima battaglia', 20.0, 26.0, 12), ('seconda battaglia', 58.0, 64.0, 12)):
+        mondo, motore = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur('ondate_motore', da, a, ALTOPARLANTE)[0]
+        giudica(mondo - motore <= sotto, f'il proprio motore si sente, {che}: {mondo - motore:.1f} dB sotto il mondo (al massimo {sotto})')
+
+
+def ebur_file(via, filtri=''):
+    r = subprocess.run(['ffmpeg', '-nostats', '-stream_loop', '3', '-i', via, '-af', filtri + 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True)
+    return float(re.findall(r'^\s+I:\s+(-?[\d.]+) LUFS', r.stderr, re.M)[-1])
+
+
+def famiglia():
+    """gli spari sono una sola famiglia (Davide, 23/12: «devono assomigliarsi con piccole differenze»): banda d'ottava
+    per banda d'ottava, ogni arma sta vicina alla .50 senza esserne la copia"""
+    cartella = f'{GIOCO}/audio/suoni'
+
+    def bande(nome):
+        y = leggi(os.path.join(cartella, nome + '.ogg'))
+        s, f = np.abs(np.fft.rfft(y)) ** 2, np.fft.rfftfreq(len(y), 1 / SR)
+        v = np.array([s[(f >= c / 2 ** 0.5) & (f < c * 2 ** 0.5)].sum() for c in (125, 250, 500, 1000, 2000, 4000, 8000)])
+        return 10 * np.log10(v / v.sum())
+    # quanto si sentono i propri dal telefono (file + guadagno della tabella): tutte le armi alla pari
+    righe = json.load(open(f'{GIOCO}/audio/suoni.json', encoding='utf-8'))['suoni']
+    forte = {a: ebur_file(os.path.join(cartella, a + '_mia.ogg'), ALTOPARLANTE) + righe['mia_' + a]['db'] for a in ('mg50', 'mg77', 'cannone20')}
+    giudica(min(forte.values()) >= -23 and max(forte.values()) - min(forte.values()) <= 2.5,
+            'spari, i propri dal telefono: ' + ', '.join(f'{a} {v:.1f}' for a, v in forte.items()) + ' LUFS (almeno -23, entro 2,5 fra loro)')
+    for suffisso, chi in (('_mia', 'i propri'), ('', 'gli altri')):
+        base = bande('mg50' + suffisso)
+        for arma in ('mg77', 'cannone20'):
+            d = np.abs(bande(arma + suffisso) - base)
+            giudica(d.max() <= 9 and 0.3 <= d.mean() <= 3.5,
+                    f'spari, {chi}: {arma} contro .50, scarto medio {d.mean():.1f} dB (0,3-3,5), peggiore {d.max():.1f} (al massimo 9)')
+
+
+def sirena():
+    """l'allarme di una base a 3 km: si sente sopra il proprio motore, viene dal suo lato, e finisce"""
+    def due(nome):
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{DIR}/{nome}.wav', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
+                           capture_output=True, check=True)
+        return np.frombuffer(r.stdout, np.float32).astype(np.float64).reshape(-1, 2)
+    x, m = due('allarme'), due('allarme_muto')
+
+    def in_piu(da, a, canale):
+        tutto, resto = potenza(tratto(x[:, canale], da, a)), potenza(tratto(m[:, canale], da, a))
+        return max(tutto - resto, 1e-12), resto + 1e-12
+    (ps, rs), (pd, rd) = in_piu(2.5, 7.5, 0), in_piu(2.5, 7.5, 1)
+    sopra, lato = 10 * np.log10((ps + pd) / (rs + rd)), 10 * np.log10(pd / ps)
+    dopo = sum(potenza(tratto(x[:, c], 10.0, 11.8)) for c in (0, 1)) / sum(potenza(tratto(m[:, c], 10.0, 11.8)) for c in (0, 1))
+    giudica(sopra >= 0, f'sirena a 3 km: {sopra:+.1f} dB sopra il resto fra 300 e 3400 Hz (almeno 0)')
+    giudica(abs(lato) >= 2, f'sirena a 3 km: {lato:+.1f} dB fra destra e sinistra (almeno 2: si capisce da dove viene)')
+    giudica(abs(10 * np.log10(dopo)) < 1, f'sirena: dopo 8 secondi è finita ({10 * np.log10(dopo):+.1f} dB sul resto)')
 
 
 def picchiata():
@@ -227,7 +283,7 @@ if len(sys.argv) > 3 and sys.argv[2] == '--solo':
     volume(True) if sys.argv[3] == 'volume' else globals()[sys.argv[3]]()
     sys.exit(1 if rossi else 0)
 
-for prova in (volume, doppler, radio, ritardo, cadenza, voce, primo_piano, picchiata, telefono):
+for prova in (volume, doppler, radio, ritardo, cadenza, voce, primo_piano, picchiata, telefono, famiglia, sirena):
     prova()
 
 if len(sys.argv) > 2:

@@ -7,6 +7,8 @@ extends RefCounted
 const SENZA_DANNI: bool = true
 ## tutta la campagna si può scegliere, in qualunque ordine e anche dopo una sconfitta. Spento, le missioni si aprono una dopo l'altra (GDD, capitolo 8)
 const CAMPAGNA_APERTA: bool = true
+## nell'officina c'è il tasto «sblocca tutto (prova)»: spento di partenza, così punti e sblocchi si provano veri
+const TASTO_SBLOCCA: bool = true
 
 
 ## ciò che la fase di prova aggiunge ai dati di una missione, prima di Partita.prepara

@@ -25,13 +25,16 @@
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
+| rada_1 | trasporto | 21600, -5600 | 195 | 0 |
+| rada_2 | trasporto | 17200, -6100 | 160 | 0 |
+| rada_3 | trasporto | 20100, -2100 | 210 | 0 |
 | a | trasporto | 23500, -11270 | 75 | 8 |
 | b | trasporto | 20260, -7100 | 195 | 0 |
 | c | trasporto | 18700, -3900 | 195 | 0 |
 | d | trasporto | 16300, -760 | 215 | 0 |
 | bruciata | trasporto | 18400, -3380 | 300 | 0 |
 
-Finché manca il modello giusto: `mercantile` usa `trasporto`, `cisterna` usa `trasporto`.
+Finché manca il modello giusto: `mercantile` usa `trasporto`.
 
 ## Come va, secondo per secondo
 
