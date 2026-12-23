@@ -205,7 +205,7 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | Che cosa | Come |
 |---|---|
 | Motori | tre strati (minimo, crociera, pieno), fuori e dentro l'abitacolo, per radiali americani, radiale giapponese (più acuto), bimotori, quadrimotori; il motore in linea resta il Merlin di Freesound a due strati. Le altezze diverse da 1 sono timbri derivati |
-| Armi | anelli alla cadenza (12,5 / 15 / 8 colpi al secondo, **[DA VERIFICARE]**) composti con colpi veri; la coda è quella registrata. Il «20 mm» è artiglieria automatica: di 20 mm non ce n'era |
+| Armi | «pam pam pam»: anelli a 8 (.50), 10 (.30 e 7,7) e 6 (20 mm) colpi al secondo, gli stessi delle botte che si vedono; `colpo_di_ferro()`: un colpo vero della .50, ferro, schiocco e pochi bassi |
 | Batterie | flak da 76 e 127 navale: un colpo per ogni sparo, non una raffica |
 | Scoppi e impatti | tre esplosioni vicine, due lontane, quattro flak vicine e due lontane, colonna d'acqua, siluro, lamiera (diversa sulla propria), travi che si torcono, schianto a terra. Un siluro a vuoto non esplode |
 | I miei colpi a segno | cinque proiettili nella lamiera (0,2 s), da registrazioni CC0 di urti veri; mai due volte di fila lo stesso, pause irregolari. Dal 22/12 sera: prima erano tre note finte ogni 0,09 s e a Davide suonavano «tin tin» come i Lego. Lo stesso per l'abbattimento (due schianti da 1 s) |
@@ -240,11 +240,12 @@ armoniche che anche l'altoparlante di un telefono sa suonare. Chi gioca ha le su
 **La musica si deve sentire** (Davide, 22/12: «non si sente la colonna sonora»): stava 10-15 dB sotto il resto e a ogni frase
 alla radio scendeva di 16 dB. Ora parte a −1 dB e sotto le voci scende solo di 6 (`radio_abbassa_db`). Come da un telefono: motore
 0-9 dB sopra la musica, spari almeno 8; la musica al massimo 10 dB sotto il resto in volo calmo e 14 in battaglia
-(`analizza.py`, `primo_piano`; guasto `musica_bassa`; nel browser lo guarda `prova-web.mjs`). Oltre `k = 2,5` i colpi della raffica si impastano (misura `cadenza`).
+(`analizza.py`, `primo_piano`; guasto `musica_bassa`; nel browser lo guarda `prova-web.mjs`). La saturazione dei propri spari resta leggera, se no i colpi si impastano (misura `cadenza`).
 
-**Spari, rombo e sirene** (Davide, 23/12, R08-R11). Tutte le armi automatiche nascono dagli stessi colpi della .50
-(`armi()` in `prepara_suoni.py`): la .30 giapponese più acuta del 13%, il 20 mm più grave del 13% e con più corpo (misura
-`famiglia`). Il motore ha il rombo (`rombo()`: i bassi pulsano) e sotto le voci scende di 10 dB invece di 16
+**Spari, rombo e sirene** (Davide, 23/12, R08-R11 e la sera il «ferro» scelto a orecchio). Tutte le armi automatiche sono lo stesso
+colpo (`armi()` in `prepara_suoni.py`): cambiano altezza, ritmo e durata (misura `famiglia`). Fra un colpo e l'altro c'è il
+vuoto, almeno 15 dB (`prova_gli_spari_sono_colpi_di_ferro`, che ferma anche il tamburo e il campanello), e mentre si spara il motore scende di 4 dB
+(`motori_sotto_i_miei_spari_db`). Il motore ha il rombo (`rombo()`: i bassi pulsano) e sotto le voci scende di 10 dB invece di 16
 (`radio_motori_db`); per fargli posto scoppi, contraerea e aerei altrui sono un poco indietro. La sirena parte con l'evento
 `ALLARME` (una formazione a 6 km dal bersaglio), subito, e l'aria non le toglie gli acuti (`chiaro`): a 3 km sta sopra il
 motore e si capisce da che parte è (misura `sirena`). La voce alla radio è 3 dB più bassa: arrivava a +3 dB, il limitatore

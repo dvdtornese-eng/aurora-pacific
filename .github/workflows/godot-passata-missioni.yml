@@ -1,0 +1,37 @@
+# Il controllo unico del G4 su tutte le 80 missioni (godot/strumenti/campagna/tutte.sh): si lancia a mano, o da un ramo cambiando
+# .github/passata-missioni.txt. È una misura: le missioni che non passano stanno nelle righe «PASSATA» del registro e il giro resta
+# verde (un giro rosso manda una mail). NON pubblica niente e non ha chiavi.
+name: Passata missioni
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/passata-missioni.txt']
+
+concurrency:
+  group: godot-passata-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  passata:
+    name: Missioni ${{ matrix.parte }} di 16
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6   # le altre macchine restano ai candidati di chi consegna
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/godot-pronto
+        with:
+          importa: si
+      - name: Gioca le missioni
+        run: godot/strumenti/campagna/tutte.sh || true
+        env:
+          PARTE: ${{ matrix.parte }}/16
