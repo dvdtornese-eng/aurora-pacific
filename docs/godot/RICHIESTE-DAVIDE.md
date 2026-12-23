@@ -41,7 +41,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Hangar: scelta dell'armamento; aiuto a schermo per razzi e bombe | da provare | |
 | 16/12 | Hangar: scelta del pilota | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 16/12 | Hangar: tipo di munizioni, con o senza traccianti | **aperta** (dopo il G4, prima del G8) | nessuno |
-| 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | in corso | Recuperare le funzioni del vecchio gioco |
+| 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | da provare | nessuno |
 | 16/12 | Se volo giapponese, gregari del mio aereo e nemici americani (e viceversa) | da provare | nessuno |
@@ -49,7 +49,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Riempire ogni battaglia» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare | nessuno |
-| 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | in corso | Recuperare le funzioni del vecchio gioco |
+| 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
 | 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | da provare | nessuno |
@@ -107,7 +107,9 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | in corso | «Battaglia aperta a Midway» |
 | 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | in corso | «Battaglia aperta a Midway» |
 | 23/12 | Sirene, rombo del proprio motore, spari più forti e simili fra loro (R08-R11) | in corso | «Migliorare suoni» |
-| 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12) | in corso | «Battaglia aperta a Midway» |
+| 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12) | da provare | «Interfaccia, audio e Tornil» |
+| 23/12 | Segni sottili, senza le due frecce, con la salute del mezzo; una barra per il proprio aereo (danni ancora spenti) | da provare | «Interfaccia, audio e Tornil» |
+| 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
