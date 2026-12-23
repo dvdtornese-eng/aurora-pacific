@@ -3,7 +3,7 @@
   "fonti": "Navi e nomi: US Navy, «Battle of Midway: 3-6 June 1942 Combat Narrative» e «Composition of US Forces» (history.navy.mil); disposizione a quadrato: interrogatorio di un ufficiale giapponese, stesso sito (4000 m fra una portaerei e l'altra). Distanze e numero delle navi ridotti per il gioco: le flotte vere erano a 150 miglia dall'isola, con 12 e 15 cacciatorpediniere.",
   "id": "midway",
   "luogo": "midway",
-  "ambiente": {"mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.6, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
+  "ambiente": {"mappa": "midway", "data": "1942-06-04", "fuso": -12, "lat": 28.2075, "lon": -177.35, "ora": 6.6, "luci": true, "livello": 0.12, "foschia": 0.12, "vento": [0, 0, 0]},
   "area": {"centro": [-300, -5200], "raggio_m": 17500, "tetto_m": 5500},
   "partenza": {
     "usa": {"pos": [-1500, 480, 700], "rotta": 318},
@@ -54,7 +54,7 @@
         {"id": "hammann", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [600, -1000], "resiste": 3},
         {"id": "morris", "tipo": "sims", "classe": "cacciatorpediniere", "posto": [-1300, 300], "resiste": 3}
       ]},
-    {"id": "tanaka", "nome": "Convoglio d'invasione", "parte": "giappone", "compito": "sbarca", "largo": [-4300, 2350], "inizio": [-6100, 3700], "rotta": 55, "nodi": 20, "base": [-7600, 4800], "rinascono": [[-9000, 5900], [-9700, 4000]], "rinasce_s": 120,
+    {"id": "tanaka", "nome": "Convoglio d'invasione", "parte": "giappone", "compito": "sbarca", "largo": [-4300, 2350], "inizio": [-4330, 2375], "rotta": 55, "nodi": 20, "base": [-7600, 4800], "rinascono": [[-7400, 4700], [-9000, 5900]], "rinasce_s": 120,
       "navi": [
         {"id": "kiyosumi", "tipo": "trasporto", "classe": "trasporto", "posto": [0, 0], "resiste": 3}
       ]},
@@ -84,11 +84,12 @@
     {"id": "eastern_est", "parte": "usa", "arma": "mitragliere_127", "pos": [2450, -450], "portata_m": 1500, "efficacia": 0.04}
   ],
   "a_terra": [
-    {"id": "marines", "parte": "usa", "cosa": "carro", "quanti": 2, "punto": "dentro", "compito": "difendi", "raggio_m": 260, "sparsi_m": 220, "rinasce_s": 70},
-    {"id": "marines_jeep", "parte": "usa", "cosa": "jeep", "quanti": 2, "punto": "dentro", "compito": "pattuglia", "raggio_m": 380, "sparsi_m": 260, "rinasce_s": 40},
-    {"id": "aeroporto_jeep", "parte": "usa", "cosa": "jeep", "quanti": 2, "punto": "aeroporto", "compito": "pattuglia", "raggio_m": 420, "sparsi_m": 260, "rinasce_s": 40},
-    {"id": "mezzi", "parte": "giappone", "cosa": "sbarco", "quanti": 3, "da": "kiyosumi", "punto": "spiaggia", "porta": ["sbarcati"], "ondate": 4, "ogni_s": 18, "fila_intera": true},
-    {"id": "sbarcati", "parte": "giappone", "cosa": "carro", "quanti": 4, "subito": 0, "da": "spiaggia", "punto": "dentro", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500}
+    {"id": "marines", "parte": "usa", "cosa": "carro", "quanti": 4, "punto": "dentro", "compito": "difendi", "raggio_m": 260, "sparsi_m": 220, "rinasce_s": 70},
+    {"id": "marines_jeep", "parte": "usa", "cosa": "jeep", "quanti": 3, "punto": "dentro", "compito": "pattuglia", "raggio_m": 380, "sparsi_m": 260, "rinasce_s": 40},
+    {"id": "aeroporto_carri", "parte": "usa", "cosa": "carro", "quanti": 2, "punto": "aeroporto", "compito": "pattuglia", "raggio_m": 380, "sparsi_m": 260, "rinasce_s": 70},
+    {"id": "aeroporto_jeep", "parte": "usa", "cosa": "jeep", "quanti": 3, "punto": "aeroporto", "compito": "pattuglia", "raggio_m": 420, "sparsi_m": 260, "rinasce_s": 40},
+    {"id": "mezzi", "parte": "giappone", "cosa": "sbarco", "quanti": 3, "da": "kiyosumi", "punto": "spiaggia", "porta": ["sbarcati"], "ondate": 4, "ogni_s": 45},
+    {"id": "sbarcati", "parte": "giappone", "cosa": "carro", "quanti": 5, "subito": 2, "da": "spiaggia", "punto": "dentro", "compito": "attacca", "raggio_m": 200, "sparsi_m": 60, "distrugge_entro_m": 500}
   ],
   "ronde": [
     {"id": "caccia_midway", "parte": "usa", "tipo": "f4f", "da": ["est", "sud"], "dove": "midway", "raggio_m": 1500, "quanti": [2, 0.15, 3], "pausa_s": [12, 24]},

@@ -347,3 +347,23 @@ func prova_la_flotta_si_accende() -> void:
 	var tutte: int = e.notte.luci.quante()
 	_passa(e, 0.2)
 	verifica(e.notte.luci.quante() < tutte, "e si spengono")
+
+
+## R06, Davide 23/12: «le luci da aeroporti e da navi ha senso solo al crepuscolo all'alba o la notte». La Battaglia aperta le ha tutte
+## pronte: a ogni ora del giorno sono spente, all'alba, al crepuscolo e di notte accese
+func prova_luci_di_piste_e_navi_mai_di_giorno() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Modi.missione(&"atollo", {}), 3)
+	verifica(b.navi.all(func(n: Nave) -> bool: return n.illuminata), "le navi della Battaglia aperta sono pronte ad accendersi")
+	for caso_ora: Array in [[4.0, true], [5.3, true], [6.0, false], [6.6, false], [9.0, false], [12.0, false], [15.0, false], [18.0, false], [18.6, true], [22.0, true]]:
+		var e: Effetti = _effetti(caso_ora[0])
+		e.notte.piste.prepara(b)
+		verifica(e.notte.piste.piste.size() >= 2, "le piste di Midway ci sono")
+		_camera.global_position = Mondo.in_scena(b.ponti.filter(func(x: Ponte) -> bool: return x.nave == null)[0].punto(0.0, 0.0, 200.0))
+		var n: Nave = _nave(2, Mezzo.USA, POSTO)
+		n.illuminata = true
+		_passa(e, 1.5)
+		var quante: int = e.notte.luci.quante()
+		uguale(quante > LuciPiste.LAMPADE * 2, caso_ora[1], "alle %.1f luci di piste e navi: %d" % [caso_ora[0], quante])
+		if not caso_ora[1]:
+			uguale(quante, 0, "alle %.1f nessuna" % caso_ora[0])

@@ -160,6 +160,8 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_gruppo(g)
 	for x: Dictionary in _dati.get("navi", []):
 		_metti_nave(x)
+	for n: Nave in navi:                     # solo da vedere, e solo col buio (EffettiNotte)
+		n.illuminata = ambiente.get("luci", false)
 	Portaerei.prepara(self)
 	for g: GruppoMissione in [gruppi[&"giocatore"]] + elenco:
 		_sul_ponte(g)

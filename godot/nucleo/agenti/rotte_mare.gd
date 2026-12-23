@@ -2,16 +2,21 @@ class_name RotteMare
 extends RefCounted
 ## Dove una nave può passare: una griglia sull'area della partita, chiusa dove c'è terra o ce n'è troppo vicina. Si calcola una volta per
 ## area e si condivide (Copia non la copia). La usa Flotta: prima la linea dritta, e se in mezzo c'è un'isola la strada attorno.
+## La strada si cerca qui e non con AStarGrid2D, che nel motore del browser non c'è.
 
 const PASSO: float = 250.0             ## m, il lato di una casella
 const SONDA: float = 125.0             ## m fra una misura e l'altra: un'isoletta più piccola di così non c'è in nessuna mappa
 const LARGO: float = 260.0             ## m d'acqua che si vogliono fra il centro della nave e la terra
+const CASELLE_MAX: int = 5000          ## guardate in una ricerca: oltre si va verso il punto migliore trovato, senza fermare il gioco
+const VICINI: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const DRITTO: int = 10                 ## il costo di un passo, e di uno in diagonale
+const STORTO: int = 14
 
 static var _fatte: Dictionary[String, RotteMare] = {}
 
-var _griglia: AStarGrid2D = AStarGrid2D.new()
 var _da: Vector2 = Vector2.ZERO        ## l'angolo della griglia
 var _lato: int = 0
+var _chiusa: PackedByteArray = []      ## 1 = terra, o troppo vicino alla terra per una nave
 var _terra: PackedByteArray = []       ## 1 = in quella casella c'è terra davvero, non solo troppo vicina
 
 
@@ -28,10 +33,7 @@ static func di(mondo: MondoSim, centro: Vector3, raggio: float) -> RotteMare:
 func _misura(mondo: MondoSim, centro: Vector3, raggio: float) -> void:
 	_lato = ceili(raggio * 2.0 / PASSO)
 	_da = Vector2(centro.x - raggio, centro.z - raggio)
-	_griglia.region = Rect2i(0, 0, _lato, _lato)
-	_griglia.cell_size = Vector2(PASSO, PASSO)
-	_griglia.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	_griglia.update()
+	_chiusa.resize(_lato * _lato)
 	_terra.resize(_lato * _lato)
 	var attorno: int = ceili(LARGO / PASSO)
 	var quante: int = ceili(raggio * 2.0 / SONDA)
@@ -46,11 +48,15 @@ func _misura(mondo: MondoSim, centro: Vector3, raggio: float) -> void:
 				for dy: int in range(-attorno, attorno + 1):
 					var v: Vector2i = c + Vector2i(dx, dy)
 					if _dentro(v) and _mezzo(v).distance_to(p) < LARGO + PASSO * 0.5:
-						_griglia.set_point_solid(v)
+						_chiusa[v.y * _lato + v.x] = 1
 
 
 func _dentro(v: Vector2i) -> bool:
 	return v.x >= 0 and v.y >= 0 and v.x < _lato and v.y < _lato
+
+
+func _passa(v: Vector2i) -> bool:
+	return _dentro(v) and _chiusa[v.y * _lato + v.x] == 0
 
 
 func _mezzo(v: Vector2i) -> Vector2:
@@ -63,8 +69,7 @@ func _casella(p: Vector3) -> Vector2i:
 
 ## acqua larga abbastanza per una nave, e dentro l'area
 func acqua(p: Vector3) -> bool:
-	var v: Vector2i = _casella(p)
-	return _dentro(v) and not _griglia.is_point_solid(v)
+	return _passa(_casella(p))
 
 
 ## si va dritti da `a` a `c` senza toccare niente? Chi è già troppo sotto costa può uscirne: il primo tratto chiuso non conta, se è acqua
@@ -92,10 +97,79 @@ func via(a: Vector3, c: Vector3) -> PackedVector3Array:
 	var r: PackedVector3Array = []
 	if da.x < 0 or fino.x < 0:
 		return r
-	for v: Vector2i in _griglia.get_id_path(da, fino, true):
+	for v: Vector2i in _cerca(da, fino):
 		var m: Vector2 = _mezzo(v) + _da
 		r.append(Vector3(m.x, 0.0, m.y))
 	return r
+
+
+## la strada più corta fra due caselle aperte (A*); se non si passa, quella che arriva più vicino. In diagonale solo se i due lati sono liberi
+func _cerca(da: Vector2i, fino: Vector2i) -> Array[Vector2i]:
+	var costo: Dictionary[Vector2i, int] = {da: 0}
+	var prima: Dictionary[Vector2i, Vector2i] = {}
+	var fatte: Dictionary[Vector2i, bool] = {}
+	var mucchio: Array[Vector3i] = [Vector3i(_stima(da, fino), da.x, da.y)]      # x = costo fin lì + stima; il più piccolo sta in cima
+	var meglio: Vector2i = da
+	while not mucchio.is_empty() and fatte.size() < CASELLE_MAX:
+		var cima: Vector3i = _togli(mucchio)
+		var v: Vector2i = Vector2i(cima.y, cima.z)
+		if fatte.has(v):
+			continue
+		fatte[v] = true
+		if _stima(v, fino) < _stima(meglio, fino):
+			meglio = v
+		if v == fino:
+			break
+		for k: int in VICINI.size():
+			var d: Vector2i = VICINI[k]
+			var q: Vector2i = v + d
+			if fatte.has(q) or not _passa(q) or (k >= 4 and not (_passa(v + Vector2i(d.x, 0)) and _passa(v + Vector2i(0, d.y)))):
+				continue
+			var c: int = costo[v] + (STORTO if k >= 4 else DRITTO)
+			if c < int(costo.get(q, c + 1)):
+				costo[q] = c
+				prima[q] = v
+				_metti(mucchio, Vector3i(c + _stima(q, fino), q.x, q.y))
+	var r: Array[Vector2i] = [meglio]
+	while prima.has(r[-1]):
+		r.append(prima[r[-1]])
+	r.reverse()
+	return r
+
+
+static func _stima(a: Vector2i, c: Vector2i) -> int:
+	var d: Vector2i = (a - c).abs()
+	return DRITTO * maxi(d.x, d.y) + (STORTO - DRITTO) * mini(d.x, d.y)
+
+
+static func _metti(m: Array[Vector3i], x: Vector3i) -> void:
+	m.append(x)
+	var i: int = m.size() - 1
+	while i > 0 and m[i] < m[(i - 1) / 2]:
+		var su: int = (i - 1) / 2
+		m[i] = m[su]
+		m[su] = x
+		i = su
+
+
+static func _togli(m: Array[Vector3i]) -> Vector3i:
+	var cima: Vector3i = m[0]
+	var x: Vector3i = m.pop_back()
+	if m.is_empty():
+		return cima
+	var i: int = 0
+	while true:
+		var giu: int = i * 2 + 1
+		if giu >= m.size():
+			break
+		if giu + 1 < m.size() and m[giu + 1] < m[giu]:
+			giu += 1
+		if not m[giu] < x:
+			break
+		m[i] = m[giu]
+		i = giu
+	m[i] = x
+	return cima
 
 
 ## la casella aperta più vicina, (-1, -1) se attorno è tutto chiuso
@@ -105,6 +179,6 @@ func _aperta(v: Vector2i) -> Vector2i:
 		for dx: int in range(-r, r + 1):
 			for dy: int in range(-r, r + 1):
 				var q: Vector2i = v + Vector2i(dx, dy)
-				if maxi(absi(dx), absi(dy)) == r and _dentro(q) and not _griglia.is_point_solid(q):
+				if maxi(absi(dx), absi(dy)) == r and _passa(q):
 					return q
 	return Vector2i(-1, -1)
