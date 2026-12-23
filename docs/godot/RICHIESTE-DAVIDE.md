@@ -60,10 +60,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Mondo e terreno
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | da provare | Isole | `prova_piante_libere`; foto prima e dopo |
+| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | provata 23/12 | Isole | `prova_piante_libere`; foto prima e dopo, foto in 10 missioni |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata 23/12 | | `prova_isole` |
-| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | da provare | | `prova_nuvole`; foto |
-| 18/12 | Grafica di alto livello | da provare (il 22/12 gli piace) | | foto, suo giudizio |
+| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | provata 23/12 | | `prova_nuvole` (tra il 40% e il massimo); foto in 10 missioni |
+| 18/12 | Grafica di alto livello | provata 23/12 con foto (il 22/12 gli piace; il giudizio resta suo) | | foto, suo giudizio |
 
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
