@@ -10,14 +10,19 @@ const MODELLI: String = "res://effetti/sfondo/modelli/"
 const VERNICE: Shader = preload("res://mezzi/materiali/vernice.gdshader")
 const SCIA: Shader = preload("res://effetti/sfondo/scia.gdshader")
 const POLVERE: Shader = preload("res://effetti/sfondo/polvere.gdshader")
+const SBARRAMENTO: Shader = preload("res://effetti/sfondo/sbarramento.gdshader")
+const NUVOLE_TELEFONO: int = 56       ## scoppi di contraerea in cielo insieme (una chiamata sola)
+const NUVOLE: int = 90
+const VOLI_GIAPPONE: int = 10         ## posti per gli aerei che passano vicino, per parte
+const VOLI_USA: int = 6
 const GRANDI_A_TERRA: float = 1.7       ## carri e jeep più grandi del vero: a qualche centinaio di metri sarebbero puntini
 const POLVERE_MISURE := Vector2(9.0, 34.0)
-const SCOPPI_TELEFONO: int = 9        ## effetti interi insieme, solo per lo sfondo: non ruba posto agli scoppi della battaglia vera
-const SCOPPI_PC: int = 18
-const RICENTRA: float = 1500.0        ## un duello più lontano di così da chi gioca si sposta davanti a lui
+const SCOPPI_TELEFONO: int = 14       ## effetti interi insieme, solo per lo sfondo: non ruba posto agli scoppi della battaglia vera
+const SCOPPI_PC: int = 24
+const RICENTRA: float = 1000.0        ## un duello più lontano di così da chi gioca si sposta davanti a lui
 const DERIVA: float = 0.93            ## quanto i duelli seguono la corsa di chi gioca: restano attorno più a lungo
-const SCANSA: float = 140.0           ## un aereo di sfondo non si avvicina più di così
-const DA_VICINO: float = 320.0        ## più lontano di così un aereo di sfondo è disegnato più grande (fino a INGRANDITO), o è un puntino
+const SCANSA: float = 55.0            ## un aereo di sfondo non si avvicina più di così
+const DA_VICINO: float = 170.0        ## più lontano di così un aereo di sfondo è disegnato più grande (fino a INGRANDITO), o è un puntino
 const INGRANDITO: float = 3.3
 const COLPI_PER_CADERE: int = 4
 const PERIODO_FRONTE: float = 1.1     ## secondi fra due scoppi a terra
@@ -33,6 +38,16 @@ var rumore: Callable                  ## (pos, forza): fa sentire uno scoppio lo
 var _ultimo_botto: float = -100.0
 var giocatore: int = -1
 var copione: CopioneSfondo
+var bolla: BollaSfondo                ## quello che succede attorno a chi gioca (niente a scuola)
+var scossa: Callable                  ## (pos, forza): scuote lo schermo per uno scoppio vicino; lo collega effetti.gd
+var _nuvole: MultiMesh
+var _prossima_nuvola: int = 0
+var nuvole_fatte: int = 0                ## per le prove (senza schermo il motore non conserva i dati delle copie)
+var _voli_modello: Array[String] = ["", ""]      ## [USA, Giappone]
+var _voli_primo: Array[int] = [0, 0]
+var _voli_posto: Dictionary[String, int] = {}
+var _voli_dati: int = 0
+var _voli_dati_usa: int = 0
 var _scoppi_telefono: bool = false
 var _camera: Camera3D
 var _mm: Dictionary[String, MultiMesh] = {}
@@ -94,6 +109,14 @@ func prepara(p: Partita, missione: Dictionary) -> void:
 		"evita": vere, "epoca": CopioneSfondo.epoca(id, String(p.giocatore.tipo)),
 		"telefono": _scoppi_telefono, "senza": CopioneSfondo.senza(id),
 	})
+	if not (CopioneSfondo.senza(id).has("bolla")):
+		bolla = BollaSfondo.new(hash([id, p.seme, "bolla"]), _scoppi_telefono)
+	# dove carri e jeep sono veri (agenti), le colonne dipinte non ci vogliono
+	if p.altri.any(func(m: Mezzo) -> bool: return m.tipo in TipiAgenti.LEGGERI):
+		copione.colonne.clear()
+	var e: int = CopioneSfondo.epoca(id, String(p.giocatore.tipo))
+	for squadra: int in 2:
+		_voli_modello[squadra] = CopioneSfondo.CACCIA[e][squadra][0]
 	_monta()
 	_prima = Mondo.tempo
 	_acceso = true
@@ -109,6 +132,12 @@ func svuota() -> void:
 	_in_coda.clear()
 	_mira.clear()
 	_strada.clear()
+	_voli_posto.clear()
+	if bolla != null:
+		bolla.svuota()
+	if _nuvole != null:
+		for i: int in _nuvole.instance_count:
+			_nuvole.set_instance_custom_data(i, _MAI_NATA)
 
 
 ## via tutto: la partita è finita o ne comincia un'altra
@@ -129,6 +158,8 @@ func togli() -> void:
 	_cannoni_posto.clear()
 	_colonne_posto.clear()
 	_polveri = null
+	_nuvole = null
+	bolla = null
 	_rovinati.clear()
 
 
@@ -162,6 +193,10 @@ func mostra(dove: Vector3) -> void:
 	polvere.instance_count = 1
 	polvere.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3(2.0, 1.0, 8.0)), dove + Vector3(3.0, 0.0, 0.0)))
 	_nodo(polvere)
+	var nuvola: MultiMesh = _crea_nuvole(1)
+	nuvola.set_instance_transform(0, Transform3D(Basis.IDENTITY, dove + Vector3(0.0, 4.0, 0.0)))
+	var ora: Vector2 = SediciBit.ora(Mondo.tempo)
+	nuvola.set_instance_custom_data(0, Color(ora.x, ora.y, 3.0, 0.3))
 	var aereo: MultiMesh = _multimesh("a6m", 1)
 	if aereo != null:
 		aereo.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * 0.3), dove + Vector3(0.0, 1.0, 0.0)))
@@ -187,6 +222,7 @@ func fotogramma() -> void:
 	_fa_cannoni(t)
 	_fa_colonne(t)
 	_fa_terra(t)
+	_fa_bolla(t)
 	for i: int in range(_in_coda.size() - 1, -1, -1):
 		if t >= _in_coda[i][0]:
 			var fa: Callable = _in_coda[i][1]
@@ -236,6 +272,10 @@ func _bombardato(dove: Vector3) -> void:
 func _abbatti(chiave: String, p: Vector3, v: Vector3, t: float) -> void:
 	_caduti[chiave] = {"t": t, "p": p, "v": v}
 	_colpi.erase(chiave)
+	if bolla != null:
+		for volo: BollaSfondo.Volo in bolla.voli:
+			if volo.chiave == chiave and volo.cade_a == INF:
+				volo.cade_a = t
 	scoppi.colpetto(&"granata", p, 1.4, Vector3.UP, v)
 
 
@@ -331,7 +371,7 @@ func _fa_duelli(t: float) -> void:
 		if dal_qui.length() > RICENTRA or dal_qui.dot(avanti) < -350.0:
 			avanti = avanti if avanti != Vector3.ZERO else Vector3.FORWARD
 			var lato := Vector3(-avanti.z, 0.0, avanti.x)
-			d.centro = Vector3(_qui.x, alto, _qui.z) + avanti * (600.0 + 200.0 * (i % 3)) + lato * (float(i / 3 % 3) - 1.0 + 0.4 * (i % 3 - 1)) * 320.0
+			d.centro = Vector3(_qui.x, alto, _qui.z) + avanti * (330.0 + 150.0 * (i % 3)) + lato * (float(i / 3 % 3) - 1.0 + 0.4 * (i % 3 - 1)) * 230.0
 		var posto: Array = _duelli_posto[i]
 		var giro: int = d.giro(t)
 		var chiave_p: String = "d%d.p.%d" % [i, giro]
@@ -357,22 +397,7 @@ func _fa_duelli(t: float) -> void:
 				scoppi.colpetto(&"lamiera", preda[0], 2.0, Vector3.UP, preda[1])
 
 
-## scoppi di contraerea sparsi davanti a chi gioca, mai addosso: il cielo di una battaglia non è mai pulito
-func _sbarramento(t: float) -> void:
-	var turno: int = floori(t / 0.55)
-	if not _nuovo_turno("sbarramento", turno):
-		return
-	var corsa := Vector3(_vel_qui.x, 0.0, _vel_qui.z)
-	var avanti: Vector3 = corsa.normalized() if corsa.length() > 1.0 else Vector3.FORWARD
-	var k: int = hash([turno, 23]) % 1000000
-	var dir: Vector3 = avanti.rotated(Vector3.UP, ((k % 200) - 100) / 100.0)
-	var p: Vector3 = _qui + dir * (550.0 + (k / 200) % 1500) + Vector3.UP * (((k / 7) % 420) - 190)
-	if p.y > float(suolo.call(p)) + 60.0:
-		scoppi.lancia(&"flak", p, 1.3 + (k % 7) * 0.1)
-
-
 func _fa_stormi(t: float) -> void:
-	_sbarramento(t)
 	for s: int in copione.stormi.size():
 		var st: CopioneSfondo.Stormo = copione.stormi[s]
 		var posto: Array = _stormi_posto[s]
@@ -397,7 +422,107 @@ func _fa_stormi(t: float) -> void:
 		if capo.distance_to(_qui) < 6500.0 and _nuovo_turno("flak%d" % s, floori(t * 1.6 + s * 0.5)):
 			var caso: int = hash([s, floori(t * 1.6)])
 			var scarto := Vector3((caso % 241) - 120.0, ((caso / 241) % 101) - 50.0, ((caso / 24341) % 241) - 120.0)
-			scoppi.lancia(&"flak", capo + scarto, 1.2)
+			_nuvola(capo + scarto, 12.0, t)
+
+
+# ----- attorno a chi gioca -----
+
+func _crea_nuvole(quante: int) -> MultiMesh:
+	var m := ShaderMaterial.new()
+	m.shader = SBARRAMENTO
+	m.set_shader_parameter(&"foglio", load(Scoppi.via_foglio("flak", _scoppi_telefono, ResourceLoader.exists)))
+	var quadro := QuadMesh.new()
+	quadro.size = Vector2.ONE
+	quadro.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quadro
+	mm.instance_count = quante
+	for i: int in quante:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, _MAI_NATA)
+	_nodo(mm)
+	return mm
+
+
+## uno scoppio nero di contraerea: nasce adesso, resta una decina di secondi
+func _nuvola(dove: Vector3, raggio: float, t: float) -> void:
+	if _nuvole == null:
+		return
+	_nuvole.set_instance_transform(_prossima_nuvola, Transform3D(Basis.IDENTITY, dove))
+	var ora: Vector2 = SediciBit.ora(t)
+	_nuvole.set_instance_custom_data(_prossima_nuvola, Color(ora.x, ora.y, raggio, fposmod(dove.x * 0.137 + dove.z * 0.071, 1.0)))
+	_prossima_nuvola = (_prossima_nuvola + 1) % _nuvole.instance_count
+	nuvole_fatte += 1
+
+
+func _fa_bolla(t: float) -> void:
+	if bolla == null:
+		return
+	for e: Dictionary in bolla.passo(t, _qui, _vel_qui, suolo_o_mare):
+		match String(e["tipo"]):
+			"nuvola":
+				_nuvola(e["pos"], e["raggio"], t)
+				if e["vicina"]:
+					if scossa.is_valid():
+						scossa.call(e["pos"], 0.4)
+					_botto(e["pos"], 1.0)
+			"terra":
+				var p: Vector3 = e["pos"]
+				scoppi.lancia(&"bomba_mare" if e["mare"] else &"bomba_terra", p, float(e["grande"]) * (0.7 if e["mare"] else 1.0))
+				_botto(p, 1.0)
+			"raffica":
+				var da: Vector3 = e["pos"]
+				var meta: Vector3 = e["meta"]
+				var volo: float = da.distance_to(meta) / 620.0
+				for k: int in 5:
+					var sbaglio := Vector3((k % 3 - 1) * 9.0, (k % 2) * 8.0, (k - 2) * 6.0)
+					_in_coda.append([t + k * 0.07, func() -> void:
+						traccianti.spara(da, (meta + sbaglio - da).normalized() * 620.0, volo, &"contraerea_40" if k % 2 == 0 else &"contraerea_25", -4000)])
+				_in_coda.append([t + volo, func() -> void: _nuvola(meta, 10.0, Mondo.tempo)])
+	_fa_voli(t)
+
+
+## la quota del terreno per chi compone la scena (0 il mare)
+func suolo_o_mare(x: float, z: float) -> float:
+	return float(suolo.call(Vector3(x, 0.0, z)))
+
+
+func _fa_voli(t: float) -> void:
+	for squadra: int in 2:
+		var mm: MultiMesh = _mm.get(_voli_modello[squadra])
+		if mm == null:
+			continue
+		for i: int in (VOLI_USA if squadra == CopioneSfondo.USA else VOLI_GIAPPONE):
+			mm.set_instance_transform(_voli_primo[squadra] + i, _NIENTE)
+	for v: BollaSfondo.Volo in bolla.voli:
+		var nuovo: bool = not _voli_posto.has(v.chiave)
+		if nuovo:
+			if v.squadra == CopioneSfondo.USA:
+				_voli_posto[v.chiave] = _voli_dati_usa % VOLI_USA
+				_voli_dati_usa += 1
+			else:
+				_voli_posto[v.chiave] = _voli_dati % VOLI_GIAPPONE
+				_voli_dati += 1
+		var posto: int = _voli_posto[v.chiave]
+		var numero: int = 1003000 + posto + (100 if v.squadra == CopioneSfondo.USA else 0)
+		if nuovo:      # il posto era di un altro: la sua scia di fumo non continua fin qui
+			nastri.stacca(numero, &"fumo_scuro")
+		if t >= v.cade_a and not _caduti.has(v.chiave):
+			_abbatti(v.chiave, v.posto(v.cade_a), (v.posto(v.cade_a) - v.posto(v.cade_a - 0.1)) * 10.0, v.cade_a)
+			scoppi.lancia(&"incendio", v.posto(v.cade_a), 1.7)
+			scoppi.colpetto(&"granata", v.posto(v.cade_a), 3.5, Vector3.UP, v.vel)
+			_botto(v.posto(v.cade_a), 1.0)
+		var ora: Array = _aereo(v.chiave, numero, v.posto, v.squadra, _voli_modello[v.squadra], _voli_primo[v.squadra] + posto, t, 0)
+		if ora.is_empty():
+			continue
+		# spara chi insegue (prima che l'altro cada) e chi viene incontro (i colpi passano accanto)
+		var avanti: Vector3 = (ora[1] as Vector3).normalized()
+		var caccia: bool = v.chiave.ends_with(".c") and t - v.nato < 3.2 and t - v.nato > 0.6
+		var incontro: bool = v.chiave.begins_with("bf") and (ora[0] as Vector3).distance_to(_qui) < 650.0 and (ora[0] as Vector3).distance_to(_qui) > 180.0
+		if (caccia or incontro) and _nuovo_turno("fuoco" + v.chiave, floori(t * 11.0)):
+			traccianti.spara((ora[0] as Vector3) + avanti * 8.0, avanti * 800.0, 0.55, &"usa_50" if v.squadra == CopioneSfondo.USA else &"giappone_20", -4100)
 
 
 # ----- mare -----
@@ -424,7 +549,7 @@ func _fa_navi(t: float) -> void:
 		var dietro: Vector3 = Vector3(posa.origin.x, 0.9, posa.origin.z) + avanti * (lungo * 0.45)
 		_scie.set_instance_transform(i, Transform3D(base, dietro) if n.colpita_a == INF or t - n.colpita_a < 10.0 else _NIENTE)
 		# una per flotta brucia dall'inizio, le altre se le colpisce chi gioca
-		var brucia: bool = n.colpita_a != INF or i == 2 or i == copione.navi.size() - 3
+		var brucia: bool = n.colpita_a != INF or i % 4 == 2
 		if brucia and posa.origin.distance_to(_qui) < 9000.0:
 			nastri.punto(1002000 + i, &"fumo_scuro", posa * Vector3(0.0, 9.0, 6.0), 1.0, 1.7)
 			if _nuovo_turno("rogo%d" % i, floori(t / 2.2)) and posa.origin.distance_to(_qui) < 5000.0:
@@ -486,7 +611,7 @@ func _contraerea_di(chi: int, da: Vector3, squadra: int, t: float, ogni: float) 
 	var dir: Vector3 = (meta + sbaglio - da).normalized()
 	traccianti.spara(da, dir * 780.0, clampf(vicino / 700.0, 0.5, 3.5), &"contraerea_25" if chi % 3 != 0 else &"contraerea_40", -2000 - chi)
 	if fase < 0.15 and vicino < 2600.0:
-		_in_coda.append([t + vicino / 700.0, func() -> void: scoppi.lancia(&"flak", meta + sbaglio, 1.0)])
+		_in_coda.append([t + vicino / 700.0, func() -> void: _nuvola(meta + sbaglio, 9.0, Mondo.tempo)])
 
 
 func _fa_barche(t: float) -> void:
@@ -592,6 +717,7 @@ func _nuovo_turno(chiave: String, turno: int) -> bool:
 
 # ----- montaggio -----
 
+const _MAI_NATA := Color(-200.0, 0.0, 0.0, 0.0)       ## uno scoppio di mezz'ora fa: non si disegna
 const _NIENTE := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
 
@@ -620,6 +746,8 @@ func _monta() -> void:
 		_colonne_posto.append(posti)
 		mezzi_a_terra += col.mezzi.size()
 	var primo_relitto: int = prendi.call("chi_ha", copione.relitti.size())
+	for squadra: int in 2:
+		_voli_primo[squadra] = prendi.call(_voli_modello[squadra], VOLI_USA if squadra == CopioneSfondo.USA else VOLI_GIAPPONE)
 	for modello: String in conti:
 		var mm: MultiMesh = _multimesh(modello, conti[modello])
 		if mm != null:
@@ -642,6 +770,8 @@ func _monta() -> void:
 		_polveri.set_instance_transform(i, _NIENTE)
 		_polveri.set_instance_custom_data(i, Color(i * 3.17, 0.0, 0.0, 0.0))
 	_nodo(_polveri)
+	_nuvole = _crea_nuvole(NUVOLE_TELEFONO if _scoppi_telefono else NUVOLE)
+	_prossima_nuvola = 0
 	_scie = MultiMesh.new()
 	_scie.transform_format = MultiMesh.TRANSFORM_3D
 	_scie.use_custom_data = true
@@ -655,6 +785,14 @@ func _monta() -> void:
 
 
 func _multimesh(modello: String, quanti_: int) -> MultiMesh:
+	var mm: MultiMesh = multimesh(modello, quanti_)
+	if mm != null:
+		_nodo(mm)
+	return mm
+
+
+## un modello leggero dello sfondo in tanti esemplari, tutti nascosti (lo usano anche gli agenti, effetti/agenti/)
+static func multimesh(modello: String, quanti_: int) -> MultiMesh:
 	var via: String = MODELLI + modello + ".res"
 	if not ResourceLoader.exists(via):
 		return null
@@ -669,7 +807,6 @@ func _multimesh(modello: String, quanti_: int) -> MultiMesh:
 	mm.instance_count = quanti_
 	for i: int in quanti_:
 		mm.set_instance_transform(i, _NIENTE)
-	_nodo(mm)
 	return mm
 
 

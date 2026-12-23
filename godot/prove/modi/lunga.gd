@@ -1,0 +1,70 @@
+extends Node
+## Gioca a lungo la battaglia infinita senza grafica e ogni minuto dice come va: serve a tararla e a vedere che niente cresca col tempo.
+##   godot --headless --path godot res://prove/modi/lunga.tscn -- --minuti=30 --seme=3 --aereo=f6f --bravura=1 [--fermo] [--episodi] [--carico=bombe]
+## Con --fermo chi gioca vola dritto e non fa niente: la battaglia deve andare avanti lo stesso.
+
+func _ready() -> void:
+	var o: Dictionary = {}
+	for a: String in OS.get_cmdline_user_args():
+		o[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
+	var seme: int = (o.get("seme", "1") as String).to_int()
+	var dati: Dictionary = Modi.missione(&"atollo", {"aereo": o.get("aereo", "f6f"), "carico": o.get("carico", "pulito"), "seme": seme, "difficolta": o.get("difficolta", "medio")})
+	dati["difficolta"] = o.get("difficolta", "medio")
+	dati["senza_danni"] = not o.has("danni")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(dati, seme)
+	var chi: PilotaFinto = PilotaFinto.new()
+	chi.bravura = (o.get("bravura", "1") as String).to_float()
+	var aperti: Dictionary = {}
+	var usati: int = 0
+	var peggio: int = 0
+	var vuoti: int = 0
+	var vuoto: int = 0
+	var vuoto_max: int = 0
+	var vicini: float = 0.0
+	while b.passo_n < int((o.get("minuti", "10") as String).to_float() * 3600.0) and not b.finita:
+		b.eventi.clear()
+		var c: ComandiVolo = ComandiVolo.new()
+		if o.has("fermo"):
+			b.tieni_dritto(c)
+		else:
+			c = chi.decidi(b)
+		var t0: int = Time.get_ticks_usec()
+		b.passo(c)
+		var t: int = Time.get_ticks_usec() - t0
+		usati += t
+		peggio = maxi(peggio, t)
+		b.passo_n += 1
+		if b.passo_n % 6 == 0:
+			var n: int = 0
+			for a: Aereo in b.aerei:
+				n += int(a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < Infinita.VUOTO_ENTRO)
+			vicini += n
+			vuoto = vuoto + 1 if n == 0 else 0
+			vuoti += int(n == 0)
+			vuoto_max = maxi(vuoto_max, vuoto)
+		if o.has("episodi") and b.infinita.aperti != aperti:
+			for p: String in b.infinita.aperti:
+				if aperti.get(p) != b.infinita.aperti[p]:
+					print("%6.0f  %s: comincia %s" % [b.secondi(), p, b.infinita.aperti[p]])
+			for p: String in aperti:
+				if b.infinita.aperti.get(p) != aperti[p]:
+					print("%6.0f  %s: %s %s" % [b.secondi(), p, aperti[p], b.storia.stati.get(aperti[p], &"?")])
+			aperti = b.infinita.aperti.duplicate()
+		if b.passo_n % 3600 == 0:
+			var i: Infinita = b.infinita
+			print("min %2d  punti %6d  grado %d  episodi %d/%d  vantaggio %+d | in volo %2d (elenco %2d), navi %d a galla %d, oggetti %d, congedati %d | nemici vicini %.1f, vuoto %2.0f%% (al massimo %.0f s) | passo %.2f ms, peggio %.1f | oggetti %d, %.0f MB" % [
+				b.passo_n / 3600, i.punti, i.grado, i.fatti, i.fatti + i.persi, i.vantaggio, i.in_aria(b), b.aerei.size(), b.navi.size(),
+				b.navi.filter(func(x: Nave) -> bool: return x.vivo and not x.affonda).size(), b.altri.size(), b.congedati.size(), vicini / 600.0, vuoti / 6.0, vuoto_max / 10.0, usati / 3600.0e3, peggio / 1000.0,
+				int(Performance.get_monitor(Performance.OBJECT_COUNT)), OS.get_static_memory_usage() / 1048576.0])
+			usati = 0
+			peggio = 0
+			vicini = 0.0
+			vuoti = 0
+			vuoto_max = 0
+	var persi: PackedStringArray = []
+	for a: Aereo in b._per_id.values():
+		persi.append("%d %s" % [a.id, b.gruppo_di(a.id)])
+	print("ricordati: %d (%s), eventi radio %d" % [persi.size(), ", ".join(persi), b.storia.scattati.size()])
+	print("fine a %.0f s, giocatore %s, giri %s" % [b.secondi(), "vivo" if b.giocatore.vivo else "caduto", b.infinita.giro])
+	get_tree().quit()

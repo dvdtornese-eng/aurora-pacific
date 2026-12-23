@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Ricavato da «ncarolina»: «Dreadnought Dawn», creato con Meshy, file del Mac di Davide; originale di 2,05 milioni di triangoli, 94 MB, fuori dal repository; autore non trovato: può venire dalla Community di Meshy [DA VERIFICARE]",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Forma ricavata dalla nave «ncarolina» con strumenti/modelli/parente.py: tolto il fumaiolo di poppa, scafo più corto."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Ricavato da «ncarolina»: Rilievo e sporco dell'originale di Meshy, tinta Measure 21 data dallo script",
+   "autore": "Autore non trovato; modello creato con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Colore da lontano preso dalle immagini di «ncarolina»."
+  }
+ ]
+}

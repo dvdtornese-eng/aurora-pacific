@@ -89,12 +89,13 @@ func prova_ogni_aereo_porta_le_bombe_di_casa_sua() -> void:
 			verifica(nostre.has(t) == usa, "%s porta %s" % [id, t])
 
 
-## regola di Davide: nel duello niente carichi e niente terra; i carichi solo in battaglia libera e solo se chiesti
+## regola di Davide: nel duello niente carichi e niente terra; i carichi solo in battaglia libera (e in quella infinita) e solo se chiesti
 func prova_carichi() -> void:
 	for id: StringName in Modi.TUTTI:
 		var m: Dictionary = Modi.missione(id, {"aereo": "f6f", "carico": "bombe", "seme": 3})
-		uguale((m["giocatore"] as Dictionary).has("carico"), id == &"libera", "%s: carico di chi gioca" % id)
-	verifica(not (Modi.missione(&"libera", {"aereo": "f6f", "carico": "pulito", "seme": 3})["giocatore"] as Dictionary).has("carico"), "libera: pulito vuol dire pulito")
+		uguale((m["giocatore"] as Dictionary).has("carico"), id in [&"libera", &"atollo"], "%s: carico di chi gioca" % id)
+	for id: StringName in [&"libera", &"atollo"]:
+		verifica(not (Modi.missione(id, {"aereo": "f6f", "carico": "pulito", "seme": 3})["giocatore"] as Dictionary).has("carico"), "%s: pulito vuol dire pulito" % id)
 	verifica((Modi.missione(&"dogfight", {"seme": 3})["bersagli"] as Array).is_empty(), "dogfight: niente bersagli a terra")
 
 

@@ -1,0 +1,1089 @@
+{
+ "sims": {
+  "base": "fletcher",
+  "nome": "Cacciatorpediniere USA classe Sims",
+  "lunghezza": 106.2,
+  "larghezza": 11.0,
+  "fonte": "https://en.wikipedia.org/wiki/Sims-class_destroyer [misure DA VERIFICARE]",
+  "uso": "I cacciatorpediniere americani a un fumaiolo del 1941-42: Sims, Benham, Bagley, Gridley.",
+  "cambia": "tolto il fumaiolo di poppa, scafo portato a 106 m.",
+  "togli": [
+   {
+    "x": [
+     -2.6,
+     2.6
+    ],
+    "y": [
+     -9.8,
+     -1.2
+    ],
+    "z": [
+     6.9,
+     16
+    ]
+   },
+   {
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -1.1,
+     6.0
+    ],
+    "z": [
+     9.6,
+     13.2
+    ]
+   },
+   {
+    "x": [
+     -3,
+     3
+    ],
+    "y": [
+     -15.0,
+     -6.0
+    ],
+    "z": [
+     11.0,
+     14.5
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     38.8,
+     5.0
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     29.0,
+     8.9
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    3,
+    [
+     0,
+     -31.8,
+     2.9
+    ],
+    "poppa",
+    1,
+    null
+   ],
+   [
+    4,
+    [
+     0,
+     -40.2,
+     2.9
+    ],
+    "poppa",
+    1,
+    null
+   ]
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     0,
+     11,
+     14
+    ]
+   ]
+  },
+  "da_rifare": [
+   "Alberatura e sovrastrutture sono quelle del Fletcher."
+  ]
+ },
+ "porter": {
+  "base": "fletcher",
+  "nome": "Cacciatorpediniere conduttore classe Porter",
+  "lunghezza": 116.1,
+  "larghezza": 11.3,
+  "fonte": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",
+  "uso": "I conduttori americani con le torrette binate: Porter, Clark, Phelps, Balch.",
+  "cambia": "le quattro torri hanno due cannoni.",
+  "torri": [
+   [
+    1,
+    [
+     0,
+     38.8,
+     5.0
+    ],
+    "prua",
+    1.08,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -0.5,
+        0.5
+       ],
+       "y": [
+        1.9,
+        6
+       ]
+      },
+      "dx": 0.42
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     29.0,
+     8.9
+    ],
+    "prua",
+    1.08,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -0.5,
+        0.5
+       ],
+       "y": [
+        1.9,
+        6
+       ]
+      },
+      "dx": 0.42
+     }
+    }
+   ],
+   [
+    3,
+    [
+     0,
+     -31.8,
+     2.9
+    ],
+    "poppa",
+    1.08,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -0.5,
+        0.5
+       ],
+       "y": [
+        -6,
+        -1.9
+       ]
+      },
+      "dx": 0.42
+     }
+    }
+   ],
+   [
+    4,
+    [
+     0,
+     -40.2,
+     2.9
+    ],
+    "poppa",
+    1.08,
+    {
+     "doppie": {
+      "da": {
+       "x": [
+        -0.5,
+        0.5
+       ],
+       "y": [
+        -6,
+        -1.9
+       ]
+      },
+      "dx": 0.42
+     }
+    }
+   ]
+  ],
+  "da_rifare": [
+   "Gli alberi a treppiede dei Porter non ci sono."
+  ]
+ },
+ "northampton": {
+  "base": "minneapolis",
+  "nome": "Incrociatore classe Northampton",
+  "lunghezza": 182.9,
+  "larghezza": 20.1,
+  "fonte": "https://en.wikipedia.org/wiki/Northampton-class_cruiser",
+  "uso": "Northampton e, per lo stesso profilo, la classe Portland (Portland, Indianapolis).",
+  "cambia": "fumaioli più distanti, prora più alta.",
+  "sposta": [
+   {
+    "da": {
+     "x": [
+      -3.6,
+      3.6
+     ],
+     "y": [
+      -11.5,
+      -0.4
+     ],
+     "z": [
+      11.0,
+      26.0
+     ]
+    },
+    "sposta": [
+     0,
+     -8.5,
+     0
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -3.6,
+      3.6
+     ],
+     "y": [
+      5.4,
+      16.4
+     ],
+     "z": [
+      11.0,
+      26.0
+     ]
+    },
+    "sposta": [
+     0,
+     2.0,
+     0
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     52.6,
+     9.0
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     37.4,
+     12.0
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    3,
+    [
+     0,
+     -58.4,
+     5.95
+    ],
+    "poppa",
+    1,
+    null
+   ]
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     0,
+     -14,
+     25
+    ],
+    [
+     0,
+     12,
+     25
+    ]
+   ]
+  },
+  "da_rifare": [
+   "L'albero di prua a treppiede non c'è."
+  ]
+ },
+ "pensacola": {
+  "base": "minneapolis",
+  "nome": "Incrociatore classe Pensacola",
+  "lunghezza": 178.5,
+  "larghezza": 19.9,
+  "fonte": "https://en.wikipedia.org/wiki/Pensacola-class_cruiser [misure DA VERIFICARE]",
+  "uso": "Pensacola e Salt Lake City: quattro torri, due a prua e due a poppa.",
+  "cambia": "quattro torri, binate in basso e trinate in alto.",
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -3.4,
+      3.4
+     ],
+     "y": [
+      34.0,
+      41.0
+     ],
+     "z": [
+      9.1,
+      12.0
+     ]
+    },
+    "sposta": [
+     0,
+     -92.4,
+     -3.2
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     55.0,
+     9.0
+    ],
+    "prua",
+    0.94,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     39.0,
+     12.0
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     -55.0,
+     8.8
+    ],
+    "poppa",
+    1,
+    null
+   ],
+   [
+    1,
+    [
+     0,
+     -69.0,
+     6.0
+    ],
+    "poppa",
+    0.94,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ]
+  ],
+  "da_rifare": [
+   "Alberi a treppiede assenti; sovrastrutture del New Orleans."
+  ]
+ },
+ "aoba": {
+  "base": "mogami",
+  "nome": "Incrociatore classe Aoba",
+  "lunghezza": 185.2,
+  "larghezza": 17.6,
+  "fonte": "https://en.wikipedia.org/wiki/Aoba-class_cruiser [misure DA VERIFICARE]",
+  "uso": "Aoba, Kinugasa e le quasi uguali Furutaka e Kako: tre torri binate, due a prua e una a poppa.",
+  "cambia": "tre torri invece di cinque, scafo più corto e stretto.",
+  "torri": [
+   [
+    2,
+    [
+     0,
+     44.7,
+     6.76
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    3,
+    [
+     0,
+     29.1,
+     8.77
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    5,
+    [
+     0,
+     -59.2,
+     5.48
+    ],
+    "poppa",
+    1,
+    null
+   ]
+  ],
+  "da_rifare": [
+   "Sovrastrutture e fumaiolo sono quelli del Mogami.",
+   "Vista dall'alto resta una chiazza scura dove c'era una torre della nave di partenza."
+  ]
+ },
+ "tone": {
+  "base": "mogami",
+  "nome": "Incrociatore classe Tone",
+  "lunghezza": 201.6,
+  "larghezza": 19.4,
+  "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_Tone_(1937)",
+  "uso": "Tone e Chikuma: quattro torri tutte a prua, poppa libera per gli idrovolanti.",
+  "cambia": "le torri di poppa tolte con le loro barbette, quattro torri a prua.",
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -4.2,
+      4.2
+     ],
+     "y": [
+      24.6,
+      33.6
+     ],
+     "z": [
+      6.9,
+      8.75
+     ]
+    },
+    "sposta": [
+     0,
+     20.4,
+     0
+    ]
+   }
+  ],
+  "togli": [
+   {
+    "x": [
+     -4.6,
+     4.6
+    ],
+    "y": [
+     -48.0,
+     -38.0
+    ],
+    "z": [
+     6.3,
+     8.1
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     66.0,
+     6.9
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     49.5,
+     8.77
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     35.0,
+     6.76
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    4,
+    [
+     0,
+     22.0,
+     9.2
+    ],
+    "prua",
+    0.95,
+    null
+   ]
+  ],
+  "da_rifare": [
+   "Sovrastrutture del Mogami.",
+   "Gli idrovolanti a poppa non ci sono."
+  ]
+ },
+ "takao": {
+  "base": "mogami",
+  "nome": "Incrociatore classe Takao",
+  "lunghezza": 203.8,
+  "larghezza": 20.4,
+  "fonte": "https://en.wikipedia.org/wiki/Takao-class_cruiser [misure DA VERIFICARE]",
+  "uso": "Takao, Atago, Maya, Chokai: la torre di comando grande e massiccia.",
+  "cambia": "torre di comando allargata.",
+  "sposta": [
+   {
+    "da": {
+     "x": [
+      -8,
+      8
+     ],
+     "y": [
+      -1.0,
+      22.0
+     ],
+     "z": [
+      10.0,
+      32.0
+     ]
+    },
+    "scala": [
+     1.45,
+     1.06,
+     1.0
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     61.5,
+     6.9
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     44.7,
+     6.76
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    3,
+    [
+     0,
+     29.1,
+     8.77
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    4,
+    [
+     0,
+     -43.2,
+     8.13
+    ],
+    "poppa",
+    1,
+    null
+   ],
+   [
+    5,
+    [
+     0,
+     -59.2,
+     5.48
+    ],
+    "poppa",
+    1,
+    null
+   ]
+  ],
+  "da_rifare": [
+   "Il resto è del Mogami."
+  ]
+ },
+ "mutsuki": {
+  "base": "fubuki",
+  "nome": "Cacciatorpediniere classe Mutsuki",
+  "lunghezza": 102.7,
+  "larghezza": 9.2,
+  "fonte": "https://en.wikipedia.org/wiki/Mutsuki-class_destroyer [misure DA VERIFICARE]",
+  "uso": "I vecchi cacciatorpediniere giapponesi a cannoni singoli: Mutsuki e Kamikaze.",
+  "cambia": "più piccolo, quattro cannoni singoli scoperti.",
+  "torri": [
+   [
+    1,
+    [
+     0,
+     38.0,
+     6.6
+    ],
+    "prua",
+    0.72,
+    {
+     "via": {
+      "x": [
+       0.15,
+       1.2
+      ],
+      "y": [
+       1.7,
+       7
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -13.0,
+     5.4
+    ],
+    "poppa",
+    0.72,
+    {
+     "via": {
+      "x": [
+       -1.2,
+       -0.15
+      ],
+      "y": [
+       -7,
+       -1.7
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -25.2,
+     5.4
+    ],
+    "poppa",
+    0.72,
+    {
+     "via": {
+      "x": [
+       -1.2,
+       -0.15
+      ],
+      "y": [
+       -7,
+       -1.7
+      ]
+     }
+    }
+   ],
+   [
+    3,
+    [
+     0,
+     -37.8,
+     4.0
+    ],
+    "poppa",
+    0.72,
+    {
+     "via": {
+      "x": [
+       -1.2,
+       -0.15
+      ],
+      "y": [
+       -7,
+       -1.7
+      ]
+     }
+    }
+   ]
+  ],
+  "da_rifare": [
+   "Il castello di prua col pozzo dei Mutsuki non c'è."
+  ]
+ },
+ "yubari": {
+  "grana": 0.22,
+  "base": "nagara",
+  "nome": "Incrociatore leggero Yubari",
+  "lunghezza": 138.9,
+  "larghezza": 12.0,
+  "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_Yubari [misure DA VERIFICARE]",
+  "uso": "Yubari e, per lo stesso profilo piccolo a un fumaiolo, il posamine Okinoshima.",
+  "cambia": "un solo fumaiolo, scafo più corto.",
+  "togli": [
+   {
+    "x": [
+     -3.6,
+     3.6
+    ],
+    "y": [
+     -27.5,
+     -6.5
+    ],
+    "z": [
+     8.0,
+     24.0
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     50.0,
+     9.4
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    [
+     0,
+     -62.9,
+     5.6
+    ],
+    "poppa",
+    1,
+    null
+   ]
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     0,
+     2,
+     19
+    ]
+   ]
+  },
+  "da_rifare": [
+   "Il fumaiolo piegato dello Yubari non c'è."
+  ]
+ },
+ "atlanta": {
+  "base": "minneapolis",
+  "nome": "Incrociatore antiaereo classe Atlanta",
+  "lunghezza": 164.9,
+  "larghezza": 16.2,
+  "fonte": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
+  "uso": "Atlanta, Juneau, San Diego, Reno: tante torrette piccole una sopra l'altra.",
+  "cambia": "sei torrette piccole binate al posto delle tre grandi.",
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -3.4,
+      3.4
+     ],
+     "y": [
+      34.0,
+      41.0
+     ],
+     "z": [
+      9.1,
+      12.0
+     ]
+    },
+    "sposta": [
+     0,
+     11.6,
+     -0.2
+    ],
+    "scala": [
+     0.75,
+     0.75,
+     1
+    ]
+   },
+   {
+    "da": {
+     "x": [
+      -3.4,
+      3.4
+     ],
+     "y": [
+      34.0,
+      41.0
+     ],
+     "z": [
+      9.1,
+      12.0
+     ]
+    },
+    "sposta": [
+     0,
+     -92.4,
+     -3.2
+    ],
+    "scala": [
+     0.75,
+     0.75,
+     1
+    ]
+   }
+  ],
+  "torri": [
+   [
+    2,
+    [
+     0,
+     60.0,
+     9.0
+    ],
+    "prua",
+    0.55,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     49.1,
+     11.8
+    ],
+    "prua",
+    0.55,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     37.4,
+     12.0
+    ],
+    "prua",
+    0.55,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -55.0,
+     8.8
+    ],
+    "poppa",
+    0.55,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -63.0,
+     6.0
+    ],
+    "poppa",
+    0.55,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ],
+   [
+    2,
+    [
+     0,
+     -72.0,
+     5.9
+    ],
+    "poppa",
+    0.55,
+    {
+     "via": {
+      "x": [
+       -0.35,
+       0.35
+      ],
+      "y": [
+       2.6,
+       16
+      ]
+     }
+    }
+   ]
+  ],
+  "da_rifare": [
+   "Sovrastrutture del New Orleans.",
+   "Vista dall'alto resta una chiazza scura dove c'era una torre della nave di partenza."
+  ]
+ },
+ "sdakota": {
+  "base": "ncarolina",
+  "nome": "Corazzata classe South Dakota",
+  "lunghezza": 207.3,
+  "larghezza": 33.0,
+  "fonte": "https://en.wikipedia.org/wiki/South_Dakota-class_battleship_(1939) [misure DA VERIFICARE]",
+  "uso": "South Dakota: più corta della North Carolina, un fumaiolo solo.",
+  "cambia": "tolto il fumaiolo di poppa, scafo più corto.",
+  "togli": [
+   {
+    "x": [
+     -6.5,
+     6.5
+    ],
+    "y": [
+     -55.0,
+     -38.0
+    ],
+    "z": [
+     17.0,
+     36.0
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    "base",
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    "base",
+    "prua",
+    1,
+    null
+   ],
+   [
+    3,
+    "base",
+    "poppa",
+    1,
+    null
+   ]
+  ],
+  "da_rifare": [
+   "Sovrastrutture della North Carolina."
+  ]
+ }
+}
