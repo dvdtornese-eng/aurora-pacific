@@ -20,6 +20,7 @@ const LANCIO: float = 950.0            ## m dalla nave
 const ERRORE_SILURO: float = 3.5 * Numeri.GRADI
 const RASO: float = 34.0               ## m sull'acqua per chi fa rimbalzare le bombe: sopra gli alberi di una nave da carico
 const LANCIO_RASO: float = 400.0       ## m dalla nave (Rodman: giù all'altezza degli alberi fra le 400 e le 600 iarde)
+const AFFONDA: float = 1.5             ## m sotto la pista: dove si mira per posarsi a mezzo metro al secondo
 const TOCCA_A: float = 110.0           ## m dal capo della pista: dove posa le ruote chi atterra da solo
 const RALLENTA_DA: float = 2000.0      ## m prima: motori al minimo e carrello fuori
 const VEL_TOCCO: float = 1.1           ## volte la minima del suo volo
@@ -126,6 +127,7 @@ static func _vai(a: Aereo, meta: Vector3, vel: float, livellate: bool = false, v
 	it.ali_livellate = livellate
 	it.fuoco = false
 	it.bersaglio = -1
+	it.si_posa = false
 
 
 # ---- andare e tornare ----
@@ -734,13 +736,17 @@ static func _atterra(b: Battaglia, g: GruppoMissione) -> void:
 	var piede: Vector3 = pista.punto(0.0, tocca * lungo, Rullaggio.ruote(a.tipo))
 	var pende: float = (ultimo.y - piede.y) / maxf(piano(ultimo, piede), 1.0)
 	var mira: float = clampf(manca * 0.4, 140.0, 500.0)
+	var in_piano: bool = pista.pendenza == 0.0   # una pista in salita viene incontro alle ruote da sola
 	var avanti: Vector3 = pista.punto(0.0, (tocca + manca - mira) * lungo)
 	avanti.y = piede.y + maxf(manca - mira, 0.0) * pende
 	if manca - mira > 200.0:                    # il fondovalle può essere più alto della retta
 		avanti.y = maxf(avanti.y, b.mondo.quota_suolo(avanti.x, avanti.z) + 25.0)
+	if in_piano and manca < mira:               # mirando giusto alla quota delle ruote ci si avvicina sempre e non si tocca mai
+		avanti.y -= AFFONDA
 	_vai(a, avanti, g.velocita if manca > RALLENTA_DA else VoloLontano.scheda(a.tipo)[5] * VEL_TOCCO, manca < 500.0)
 	a.intento.dir = (avanti - a.pos).normalized()
 	a.intento.nota = &"in finale"
+	a.intento.si_posa = in_piano
 	a.comandi.carrello = manca < RALLENTA_DA
 
 

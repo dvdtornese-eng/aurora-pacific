@@ -11,11 +11,13 @@ const MAI: float = 1.0e9
 ## stelle del debriefing: episodi vinti
 const STELLE: Array[int] = [3, 8, 15]
 const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giappone": "mitragliere_25"}
-const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia"}
-const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione"}
+const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia", "atterra": "bombardiere"}
+const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione", "atterra": "sezione"}
 
 ## lo scenario cambiato nello studio (Bozza): finché c'è, la battaglia aperta con quel nome si fa con quello
 static var mio: Dictionary = {}
+## il giorno che decide l'occasione («AAAA-MM-GG»); vuoto = oggi. Le prove lo fissano: non devono cambiare esito secondo il calendario
+static var giorno: String = ""
 
 
 ## lo scenario di quel giorno («AAAA-MM-GG»)
@@ -30,6 +32,11 @@ static func scenario_di(data: String, elenco: Dictionary = {}) -> String:
 	return s["di_sempre"]
 
 
+## quello che si gioca adesso: il menu ne scrive la riga, la partita lo schiera
+static func di_oggi() -> String:
+	return scenario_di(giorno if giorno != "" else Time.get_date_string_from_system(true))
+
+
 static func scenario(nome: String) -> Dictionary:
 	if not mio.is_empty() and mio["id"] == nome:
 		return mio.duplicate(true)
@@ -37,10 +44,14 @@ static func scenario(nome: String) -> Dictionary:
 	return _sopra(scenario(d["da"]), d) if d.has("da") else d
 
 
-## i cambi di un'occasione sopra lo scenario da cui parte: le tabelle si fondono, il resto si sostituisce
+## i cambi di un'occasione sopra lo scenario da cui parte: le tabelle si fondono, il resto si sostituisce; un elenco con «+» davanti al
+## nome si aggiunge in fondo a quello che c'è
 static func _sopra(base: Dictionary, cambi: Dictionary) -> Dictionary:
 	var r: Dictionary = base.duplicate(true)
 	for k: String in cambi:
+		if k.begins_with("+"):
+			r[k.substr(1)] = (r.get(k.substr(1), []) as Array) + (cambi[k] as Array)
+			continue
 		r[k] = _sopra(r[k], cambi[k]) if r.get(k) is Dictionary and cambi[k] is Dictionary else cambi[k]
 	return r
 
@@ -51,7 +62,7 @@ static func _leggi(nome: String) -> Dictionary:
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	if not s.has("scenario"):
-		s["scenario"] = scenario_di(Time.get_date_string_from_system(true))
+		s["scenario"] = di_oggi()
 	var q: Dictionary = scenario(s["scenario"])
 	var noi: String = ScritturaModi.parte_di(s["aereo"])
 	var loro: String = ScritturaModi.contro(noi)
@@ -142,6 +153,8 @@ static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> 
 			r.append(g)
 			if o.has("scorta"):
 				r.append(_gruppo("scorta_" + o["id"], o["scorta"]["tipo"], parte, {"tipo": "scorta", "gruppo": o["id"], "scarto": [-200, 90, 180], "ingaggia_m": 2400}, q, o["quota_m"] < q["quota_caccia_m"] * 1.5))
+			if o.has("insidia"):                 # chi viene a cercarlo, quando si chiede a chi gioca di scortarlo
+				r.append(_gruppo("insidia_" + o["id"], o["insidia"]["tipo"], ScritturaModi.contro(parte), {"tipo": "attacca", "gruppi": [o["id"], "giocatore", "gregario"], "stile": "duello"}, q, true))
 	for v: Dictionary in q["ronde"]:
 		r.append(_gruppo(v["id"], v["tipo"], v["parte"], {"tipo": "pattuglia", "centro": v["dove"], "raggio_m": v["raggio_m"], "ingaggia_m": 4500}, q, true))
 	for nome: String in ["cacciatori", "altri_cacciatori", "terzi_cacciatori", "assi"]:
@@ -168,14 +181,17 @@ static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
 	var r: Array = []
 	for o: Dictionary in q["ondate"][loro]["giro"]:
 		var id: String = "ferma_" + o["id"]
-		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "danni_al_massimo": 1}
-		r.append({"id": id, "pista": "difesa", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["bersagli"][0], "segna": [o["id"]], "ripara": o["bersagli"] if o["contro"] == "navi" else [],
+		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "danni_al_massimo": 1} if o["compito"] != "atterra" else {"tipo": "ondata", "id": o["id"], "tornano_al_massimo": 0}
+		r.append({"id": id, "pista": "difesa", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["bersagli"][0], "segna": [o["id"]], "ripara": o["bersagli"] if o["contro"] == "navi" else [], "almeno_aerei": _almeno(o),
 			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])})
 	for o: Dictionary in q["ondate"][noi]["giro"]:
 		var id: String = "scorta_" + o["id"]
 		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "tornano": maxi(int(o["quanti"][0]) - 1, 1)}
-		r.append({"id": id, "pista": "attacco", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["id"], "segna": [o["id"]],
-			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])})
+		var e: Dictionary = {"id": id, "pista": "attacco", "peso": o.get("peso", 3), "punti": 1200, "ondata": o["id"], "dove": o["id"], "segna": [o["id"]], "almeno_aerei": _almeno(o),
+			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])}
+		if o.has("insidia"):
+			e.merge({"gruppo": "insidia_" + o["id"], "quanti": o["insidia"]["quanti"], "da": o["insidia"]["da"], "m": 2600, "su": 60, "largo": 60})
+		r.append(e)
 	r.append({"id": "assi", "pista": "difesa", "peso": 1, "dal_s": 60, "punti": 900, "segna": ["assi"], "gruppo": "assi", "quanti": q["assi"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 3300, "su": 80, "largo": 70,
 		"riesce": ScritturaModi.tutte([ScritturaModi.passati("assi", 2.0), ScritturaModi.finiti(["assi"])]), "fallisce": ScritturaModi.passati("assi", 170.0)})
 	for e: Dictionary in q["episodi"][noi]:
@@ -186,6 +202,11 @@ static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
 		e["bene"] = ["atollo.radio.bene_1", "atollo.radio.bene_2", "atollo.radio.bene_3"]
 		e["male"] = ["atollo.radio.male_1", "atollo.radio.male_2"]
 	return r
+
+
+## quanti aerei deve avere ancora un'ondata perché valga la pena parlarne: un trasporto vola da solo
+static func _almeno(o: Dictionary) -> int:
+	return 1 if o["compito"] == "atterra" else 2
 
 
 ## un episodio scritto nello scenario: «affonda» (navi), «distruggi» (edifici o una squadra di terra), «difendi» (una squadra di terra deve arrivare a tanti)
@@ -224,6 +245,9 @@ static func _frasi_di(q: Dictionary, e: Dictionary) -> String:
 static func testi_obiettivi(d: Dictionary, frasi: Dictionary) -> Dictionary:
 	var q: Dictionary = scenario(d["scelte"]["scenario"])
 	var r: Dictionary = {}
+	for k: String in q.get("testi", {}):      # un'occasione ha le sue parole: prendono il posto di quelle di sempre
+		r["atollo." + k] = q["testi"][k]
+	frasi = frasi.merged(q.get("testi", {}), true)
 	for e: Dictionary in d["infinita"]["episodi"]:
 		var chiave: String = "obiettivo.%s" % (e["frasi"] if e.has("frasi") else _frasi_di(q, e))
 		if not e.has("nome"):
@@ -234,6 +258,11 @@ static func testi_obiettivi(d: Dictionary, frasi: Dictionary) -> Dictionary:
 			t[lingua] = (frasi[chiave][lingua] as String) % e["nome"]
 		r["atollo.obiettivo." + e["id"]] = t
 	return r
+
+
+## la riga sotto il nome nel menu, se lo scenario di oggi ne ha una sua («» = vale quella di sempre)
+static func riga_del_menu(lingua: String) -> String:
+	return ((_leggi(di_oggi()).get("testi", {}) as Dictionary).get("menu", {}) as Dictionary).get(lingua, "")
 
 
 static func stelle(episodi: int) -> Array:

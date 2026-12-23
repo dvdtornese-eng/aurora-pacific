@@ -1,5 +1,7 @@
 {
-  "nota": "Quale scenario ha la battaglia aperta. `di_sempre` vale tutto l'anno; in `occasioni` { \"scenario\", \"dal\": \"MM-GG\", \"al\": \"MM-GG\" } lo sostituisce in quei giorni (anche a cavallo dell'anno). Uno scenario è un file di questa cartella; se ha `da`, parte da quell'altro e cambia solo le chiavi che scrive.",
+  "nota": "Quale scenario ha la battaglia aperta. `di_sempre` vale tutto l'anno; in `occasioni` { \"scenario\", \"dal\": \"MM-GG\", \"al\": \"MM-GG\" } lo sostituisce in quei giorni (anche a cavallo dell'anno). Uno scenario è un file di questa cartella; se ha `da`, parte da quell'altro e cambia solo le chiavi che scrive (un elenco con «+» davanti al nome si aggiunge a quello che c'è).",
   "di_sempre": "midway",
-  "occasioni": []
+  "occasioni": [
+    { "scenario": "natale", "dal": "12-08", "al": "01-06" }
+  ]
 }

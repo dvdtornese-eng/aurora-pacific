@@ -43,8 +43,11 @@ static func voli() -> Array[StringName]:
 	return MODALITA.filter(func(m: StringName) -> bool: return m != &"scuola" or Modi.ha(m))
 
 
-## la riga sotto il nome di un volo libero
+## la riga sotto il nome di un volo libero. La battaglia aperta, quando c'è un'occasione, ha la sua, già nella lingua di chi gioca
 static func spiega(m: StringName) -> String:
+	var sua: String = ModoAtollo.riga_del_menu(Traduzioni.lingua) if m == &"atollo" else ""
+	if sua != "":
+		return sua
 	return SPIEGA_GIORNO[ModoSopravvivenza.sfida_di(ModoSopravvivenza.oggi())] if m == &"giorno" else SPIEGA[m]
 
 
