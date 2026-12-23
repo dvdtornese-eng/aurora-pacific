@@ -27,7 +27,8 @@ const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anc
 
 // i riflessi del sole sulla carlinga: quanto torna su vernice e su alluminio nudo
 const float LUSTRO_VERNICE = 0.55;
-const float LUSTRO_METALLO = 1.5;
+const float LUSTRO_METALLO = 0.7; 
+const float TETTO_VELO = 0.18;          // la parte larga schiarisce al più di tanto: le insegne si leggono sempre
 
 varying vec3 v_asse;                    // l'asse della fusoliera, visto dalla camera
 varying vec3 v_ala;                     // la verticale dell'aereo: ali e piani di coda guardano di là
@@ -42,14 +43,15 @@ float browser_grana(vec2 q) {
 }
 
 // Il punto a specchio vero, visto da dietro, sulla fusoliera non cade quasi mai: qui si toglie la parte lungo l'asse, così il
-// riflesso è una striscia sul lato al sole che scorre quando l'aereo vira. Sopra, pochi lampi dove la lamiera non è piana
-float browser_lampi(vec3 n, vec3 h, vec3 asse, vec3 ala, vec3 p, float metallo) {
+// riflesso scorre quando l'aereo vira. Due parti (23/12: «piccoli segni»): x un velo che schiarisce la lamiera in proporzione, così
+// stelle e numeri restano; y la striscia stretta e i pochi lampi, gli unici che aggiungono luce bianca
+vec2 browser_lampi(vec3 n, vec3 h, vec3 asse, vec3 ala, vec3 p, float metallo) {
 	float nh = max(dot(n, normalize(h - asse * dot(h, asse))), 0.0);
 	float grana = browser_grana(vec2(p.x * 1.9 + p.y * 2.7, p.z * 4.3) + nh * vec2(5.0, 8.0));
-	float piatto = smoothstep(0.93, 0.995, abs(dot(n, ala)));   // sulle ali la striscia piglierebbe tutto insieme: più tenue
-	float striscia = pow(nh, 140.0) * (0.55 + 1.1 * grana) * (1.0 - 0.55 * piatto);
-	float scaglie = smoothstep(0.68, 0.95, grana) * pow(nh, 48.0) * 0.9 + smoothstep(0.84, 0.97, grana) * pow(nh, 30.0) * 2.0;
-	return (striscia + scaglie + pow(nh, 12.0) * 0.08) * mix(LUSTRO_VERNICE, LUSTRO_METALLO, metallo);
+	float piatto = smoothstep(0.93, 0.995, abs(dot(n, ala)));   // sulle ali una fascia stretta le piglierebbe tutte insieme
+	float velo = min(pow(nh, 60.0) * (0.15 + 0.2 * grana) * (1.0 - 0.7 * piatto), TETTO_VELO);
+	float lampi = pow(nh, 220.0) * (0.4 + 0.8 * grana) * (1.0 - piatto) + smoothstep(0.86, 0.98, grana) * pow(nh, 40.0) * 1.0;
+	return vec2(velo, lampi * mix(LUSTRO_VERNICE, LUSTRO_METALLO, metallo));
 }
 
 varying vec3 v_cielo_su;               // il cielo sopra e il mare sotto, per i riflessi
@@ -114,7 +116,7 @@ vec4 browser_riempi(vec3 colore_vero, float ao, float ruvido, float metallo, vec
 	vec3 riflessa = mix(cielo_giu, cielo_su, smoothstep(-0.7 - ruvido * 0.5, 0.2 + ruvido * 0.5, dot(reflect(-verso, n), su)));
 	float quota = dot(reflect(-verso, n), su);
 	float orizzonte = exp(-quota * quota * 30.0);
-	riflessa *= mix(1.0, 0.85 + 0.9 * orizzonte - 0.25 * smoothstep(0.0, -0.45, quota), min(metallo * lustro, 1.0));
+	riflessa *= mix(1.0, 0.85 + 0.25 * orizzonte - 0.15 * smoothstep(0.0, -0.45, quota), min(metallo * lustro, 1.0));
 	riflessa += cielo_su * orizzonte * 0.05 * lustro * (1.0 - smoothstep(0.65, 0.95, ruvido));      // un filo anche sulla vernice
 	return vec4((colore_vero * (1.0 - metallo) * diffusa + specchio * riflessa) * ao, ao);
 }
@@ -134,9 +136,11 @@ vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float 
 	vec3 f = f0 + (clamp(50.0 * f0.g, metallo, 1.0) - f0) * pow(1.0 - lh, 5.0);
 	vec3 luce = (colore_vero * (1.0 - metallo) * burley + min(d * vis, 8.0) * f * quanto_specchio) * nl * arriva;
 	// solo dove il sole arriva (in ombra niente), mai di notte; gomme, tela e nero opaco non luccicano
-	float lampo = browser_lampi(n, h, asse, ala, pelle, metallo) * lustro * smoothstep(0.0, 0.25, nl) * riempie.a
+	vec2 lampi = browser_lampi(n, h, asse, ala, pelle, metallo);
+	float quanto = lustro * smoothstep(0.0, 0.25, nl) * riempie.a
 			* (1.0 - smoothstep(0.65, 0.95, ruvido)) * (1.0 - buio);
-	luce += mix(vec3(1.0), colore_vero, metallo * 0.45) * lampo * arriva;
+	luce *= 1.0 + lampi.x * quanto * clamp(1.0 - dot(luce, vec3(0.21, 0.72, 0.07)), 0.0, 1.0);      // niente velo dove è già chiaro
+	luce += mix(vec3(1.0), colore_vero, metallo * 0.45) * lampi.y * quanto * arriva;
 	return luce_tutta(luce * mix(1.0, riempie.a, BROWSER_AO_SOLE), l, vista, riempie.rgb, aria);
 }
 #endif

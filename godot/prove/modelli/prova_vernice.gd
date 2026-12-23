@@ -80,7 +80,10 @@ func _conta(testo: String, riga: String, dati: Array) -> Variant:
 func prova_gli_aerei_hanno_il_lampo_del_sole() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
 	# visto da dietro il punto a specchio vero non cade sulla fusoliera: serve la striscia lungo l'asse, coi suoi lampi
-	verifica(testo.contains("uniform float lustro") and testo.contains("h - asse * dot(h, asse)") and testo.contains("scaglie"), "nel browser manca il riflesso che scorre sulla carlinga")
+	verifica(testo.contains("uniform float lustro") and testo.contains("h - asse * dot(h, asse)"), "nel browser manca il riflesso che scorre sulla carlinga")
+	# 23/12: la parte larga sbiancava ali e coda. Schiarisce in proporzione e poco; il resto lo guarda controlla_insegne.tscn (serve lo schermo)
+	var tetto: float = RegEx.create_from_string("TETTO_VELO = ([0-9.]+)").search(testo).get_string(1).to_float()
+	verifica(tetto <= 0.2 and testo.contains("luce *= 1.0 + lampi.x * quanto"), "il velo largo deve restare leggero, sennò le insegne spariscono (%.2f)" % tetto)
 	verifica(testo.contains("smoothstep(0.0, 0.25, nl)") and testo.contains("(1.0 - buio)"), "in ombra e di notte la carlinga non deve luccicare")
 	verifica(FileAccess.get_file_as_string("res://mezzi/materiali/vetro.gdshader").contains("pow(verso_sole, 60.0)"), "sul vetro manca l'alone del sole")
 	verifica(Vestito._al_chiuso(Vestito.VERNICE).code.contains("#if 1\n	SALA_RIFLESSI"), "in hangar il riflesso della sala non si accende")
