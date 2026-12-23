@@ -68,7 +68,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; modelli e texture rifiniti (chiesto due volte) | in corso | Modelli | foto da vicino al sole |
+| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole verso il giocatore (23/12); modelli e texture rifiniti | in corso | Modelli | virata col sole alto; `prova_lampo`, `controlla_insegne` |
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
