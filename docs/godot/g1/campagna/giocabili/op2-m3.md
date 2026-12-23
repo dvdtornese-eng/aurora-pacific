@@ -41,7 +41,7 @@
 | kako | incrociatore | -2900, 2100 | 355 | 18 |
 | sazanami | cacciatorpediniere | 900, 1200 | 355 | 20 |
 
-Finché manca il modello giusto: `a5m` usa `a6m`, `aoba` usa `mogami`, `kinugasa` usa `mogami`, `furutaka` usa `mogami`, `kako` usa `mogami`, `sazanami` usa `fubuki`.
+Finché manca il modello giusto: `kinugasa` usa `aoba`, `furutaka` usa `aoba`, `kako` usa `aoba`, `sazanami` usa `fubuki`.
 
 ## Come va, secondo per secondo
 
@@ -123,14 +123,14 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:30 | 0 | 83% | 0 |
+| fermo | sconfitta | 5:29 | 0 | 83% | 0 |
 | scarso | vittoria | 6:07 | 0 | 61% | 1 |
 | medio | vittoria | 6:07 | 2 | 67% | 2 |
 | bravo | vittoria | 6:02 | 5 | 83% | 3 |
 | sprecone | sconfitta | 4:34 | 2 | 72% | 0 |
 | solo_la_grossa | vittoria | 6:07 | 0 | 78% | 1 |
 | ne_tiene_una | vittoria | 5:57 | 0 | 78% | 3 |
-| lento | sconfitta | 5:30 | 0 | 89% | 0 |
+| lento | sconfitta | 5:29 | 0 | 89% | 0 |
 | abbattuto | sconfitta | 2:11 | 0 | 0% | 0 |
 
 ## Che cosa è storico

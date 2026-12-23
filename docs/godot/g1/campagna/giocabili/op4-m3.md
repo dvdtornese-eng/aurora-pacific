@@ -44,7 +44,7 @@
 | northampton | incrociatore | -6730, -3584 | 60 | 0 |
 | russell | cacciatorpediniere | -7652, -3161 | 95 | 0 |
 
-Finché manca il modello giusto: `zuiho` usa `shoho`, `enterprise` usa `yorktown`, `hornet` usa `yorktown`, `sdakota` usa `haruna`, `northampton` usa `minneapolis`, `russell` usa `fletcher`, `maury` usa `fletcher`, `mahan` usa `fletcher`.
+Finché manca il modello giusto: `zuiho` usa `shoho`, `enterprise` usa `yorktown`, `hornet` usa `yorktown`, `russell` usa `sims`, `maury` usa `sims`, `mahan` usa `fletcher`.
 
 ## Come va, secondo per secondo
 

@@ -83,6 +83,7 @@ node godot/strumenti/collaudi/collauda.mjs giudica --approva menu         # le f
 node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web  # il gioco per il browser, tagliato in pacchetti
 node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
 node godot/strumenti/collaudi/giocata.mjs   # quattro partite coi pollici in 40 s: colpi a segno, primo abbattuto, sorpassi, tasti (difetti di Davide del 22/12)
+godot/strumenti/collaudi/giro.sh CARTELLA [missione:seme …]   # le missioni intere col pollice finto (tutte, senza elenco): dice quali si perdono o si svuotano
 node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --formati iphone,iphone-lato,ipad,mac   # la pagina, giocata; --motore webkit | safari
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh                # il gioco sull'iPhone collegato al Mac (doppio clic: gioco-su-iphone.command)
 godot/strumenti/collaudi/piattaforme/installa-su-iphone.sh --prepara      # compila in anticipo, senza account né telefono

@@ -22,6 +22,13 @@ static func margini() -> Vector4:
 	return Schermo.margini((Engine.get_main_loop() as SceneTree).root) / TemaUI.pixel_per_punto()
 
 
+## il punto dei comandi appoggiati sulla scena: su tablet e computer crescono, se no in tanto spazio sembrano francobolli
+static func punto_scena(vista: Viewport) -> float:
+	var p: float = punto(vista)
+	var a: Rect2 = area(vista)
+	return p * clampf(minf(a.size.x, a.size.y) / p / 560.0, 1.0, 1.4)
+
+
 ## il rettangolo in cui si possono mettere scritte e pulsanti, in unità dell'interfaccia
 static func area(vista: Viewport) -> Rect2:
 	var p: float = punto(vista)
@@ -52,6 +59,13 @@ static func stile(fondo: Color, bordo: Color, spesso: float = 1.0, lato: float =
 	return s
 
 
+## la carta dei pannelli: scura, bordo sottile, angoli morbidi
+static func carta(p: float, pieno: float = 0.94) -> StyleBoxFlat:
+	var s: StyleBoxFlat = stile(Color(TemaUI.NOTTE, pieno), Color(TemaUI.CARTA, 0.14), p, 0.0, 14.0 * p)
+	s.set_corner_radius_all(int(16.0 * p))
+	return s
+
+
 static func etichetta(testo: String = "", colore: Color = TemaUI.CREMA) -> Label:
 	var l: Label = Label.new()
 	l.text = testo
@@ -74,7 +88,54 @@ static func adatta(c: Control, testo: String, font: Font, corpo: float, largo: f
 	carattere(c, font, scelto if scelto > 0 else ceil(minimo * p))
 
 
-## genere: "via" (il pulsante che fa partire), "voce" (riga di menu), "targa", "piena" (scelta accesa/spenta), "nudo"
+## La luce sui pezzi: più chiaro in alto, più scuro in basso e un filo di luce sul bordo di sopra. Dà spessore senza immagini.
+## Si disegna sopra lo stile del pezzo (e sotto i figli), con gli stessi angoli tondi.
+static func luce(c: Control, chiaro: float = 0.09, scuro: float = 0.12, filo: float = 0.20) -> void:
+	c.set_meta(&"luce", Vector3(chiaro, scuro, filo))
+	if not c.has_meta(&"luce_collegata"):
+		c.set_meta(&"luce_collegata", true)
+		c.draw.connect(_disegna_luce.bind(c))
+	c.queue_redraw()
+
+
+static func _disegna_luce(c: Control) -> void:
+	var v: Vector3 = c.get_meta(&"luce", Vector3.ZERO)
+	var stile_di: StringName = &"normal" if c is Button else &"panel"
+	var s: StyleBoxFlat = c.get_theme_stylebox(stile_di) as StyleBoxFlat
+	if s == null or c.size.x < 8.0 or c.size.y < 8.0:
+		return
+	var r: float = clampf(float(s.corner_radius_top_left), 0.0, minf(c.size.x, c.size.y) * 0.5)
+	var meta: float = c.size.y * 0.5
+	var alto: PackedVector2Array = _arco(Vector2(r, r), r, PI, PI * 1.5) + _arco(Vector2(c.size.x - r, r), r, PI * 1.5, TAU)
+	alto.append_array([Vector2(c.size.x, meta), Vector2(0.0, meta)])
+	var basso: PackedVector2Array = [Vector2(0.0, meta), Vector2(c.size.x, meta)]
+	basso += _arco(Vector2(c.size.x - r, c.size.y - r), r, 0.0, PI * 0.5) + _arco(Vector2(r, c.size.y - r), r, PI * 0.5, PI)
+	var colori_alto: PackedColorArray = []
+	for q: Vector2 in alto:
+		colori_alto.append(Color(1.0, 1.0, 1.0, v.x * clampf(1.0 - q.y / meta, 0.0, 1.0)))
+	var colori_basso: PackedColorArray = []
+	for q: Vector2 in basso:
+		colori_basso.append(Color(0.0, 0.0, 0.0, v.y * clampf((q.y - meta) / meta, 0.0, 1.0)))
+	c.draw_polygon(alto, colori_alto)
+	c.draw_polygon(basso, colori_basso)
+	if v.z > 0.0 and r > 1.0:
+		var bordo: PackedVector2Array = _arco(Vector2(r, r), r - 0.75, PI * 1.08, PI * 1.5) + _arco(Vector2(c.size.x - r, r), r - 0.75, PI * 1.5, PI * 1.92)
+		c.draw_polyline(bordo, Color(1.0, 0.97, 0.9, v.z), maxf(1.0, c.size.y * 0.012), true)
+
+
+## i punti di un quarto di cerchio; con raggio nullo, il solo angolo
+static func _arco(centro: Vector2, raggio: float, da: float, a: float) -> PackedVector2Array:
+	if raggio < 0.5:
+		return PackedVector2Array([centro])
+	var punti: PackedVector2Array = []
+	for i: int in 7:
+		var t: float = lerpf(da, a, i / 6.0)
+		punti.append(centro + Vector2(cos(t), sin(t)) * raggio)
+	return punti
+
+
+## genere: "via" (il pulsante che fa partire), "voce" (riga di menu), "targa", "piena" (scelta accesa/spenta), "nudo";
+## sulla scena, senza cornici: "tessera" (figura sopra e scritta sotto), "tondo" (solo figura), "riga" (testo che si tocca)
 static func pulsante(genere: String = "targa") -> Button:
 	var b: Button = Button.new()
 	b.focus_mode = Control.FOCUS_ALL
@@ -94,7 +155,10 @@ static func vesti(b: Button, p: float) -> void:
 	match genere:
 		"via":
 			normale = stile(TemaUI.AMBRA, TemaUI.OTTONE_SCURO, 0.0, 0.0, 6.0 * p)
-			normale.border_width_bottom = int(4.0 * p)
+			normale.border_width_bottom = int(3.0 * p)
+			normale.shadow_color = Color(TemaUI.AMBRA, 0.38)     # un alone caldo: l'occhio va qui
+			normale.shadow_size = int(14.0 * p)
+			normale.shadow_offset = Vector2(0.0, 2.0 * p)
 			sopra = normale.duplicate()
 			sopra.bg_color = TemaUI.AMBRA.lightened(0.18)
 			giu = normale.duplicate()
@@ -103,18 +167,37 @@ static func vesti(b: Button, p: float) -> void:
 			scritta = TemaUI.INCHIOSTRO
 			scritta_giu = TemaUI.INCHIOSTRO
 		"voce":
-			normale = stile(Color(TemaUI.NOTTE, 0.62), TemaUI.OTTONE, 0.0, 3.0 * p)
-			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.AMBRA, 0.0, 6.0 * p)
-			giu = stile(Color(TemaUI.INCHIOSTRO, 0.96), TemaUI.AMBRA, 0.0, 6.0 * p)
+			normale = stile(Color(TemaUI.CARTA, 0.07), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.CARTA, 0.13), TemaUI.AMBRA, 1.5 * p)
+			giu = stile(Color(TemaUI.CARTA, 0.20), TemaUI.AMBRA, 1.5 * p)
 		"piena":
-			normale = stile(Color(TemaUI.NOTTE, 0.55), Color(TemaUI.CARTA, 0.22), p)
-			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.OTTONE, p)
-			giu = stile(Color(TemaUI.OTTONE, 0.95), TemaUI.AMBRA, 1.5 * p)
-			scritta_giu = TemaUI.NOTTE
+			normale = stile(Color(TemaUI.CARTA, 0.07), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.CARTA, 0.15), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.CARTA, 0.92), Color(0, 0, 0, 0), 0.0)     # l'ambra piena è solo di VOLA: due tasti d'ambra si contendono il pollice
+			scritta_giu = TemaUI.INCHIOSTRO
 		"nudo":
 			normale = stile(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0.0)
 			sopra = normale
 			giu = normale
+		"tessera", "tondo":
+			normale = stile(Color(TemaUI.NOTTE, 0.46), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.82), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.AMBRA, 0.94), Color(0, 0, 0, 0), 0.0)
+			scritta_giu = TemaUI.INCHIOSTRO
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.expand_icon = true
+			if genere == "tessera":
+				b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			for s: StyleBoxFlat in [normale, sopra, giu]:
+				s.set_corner_radius_all(int(14.0 * p))
+			for c: String in ["icon_normal_color", "icon_focus_color", "icon_hover_color"]:
+				b.add_theme_color_override(c, TemaUI.CREMA)
+			for c: String in ["icon_pressed_color", "icon_hover_pressed_color"]:
+				b.add_theme_color_override(c, TemaUI.INCHIOSTRO)
+		"riga":
+			normale = stile(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0.0)
+			sopra = stile(Color(TemaUI.NOTTE, 0.40), Color(0, 0, 0, 0), 0.0)
+			giu = stile(Color(TemaUI.NOTTE, 0.60), Color(0, 0, 0, 0), 0.0)
 		_:
 			normale = stile(Color(TemaUI.NOTTE, 0.66), Color(TemaUI.CARTA, 0.28), p)
 			sopra = stile(Color(TemaUI.INCHIOSTRO, 0.90), TemaUI.OTTONE, p)
@@ -124,8 +207,18 @@ static func vesti(b: Button, p: float) -> void:
 		s.content_margin_right = 10.0 * p
 		s.content_margin_top = 2.0 * p
 		s.content_margin_bottom = 2.0 * p
+		if s.corner_radius_top_left <= RAGGIO:   # quelli che non hanno già scelto il loro angolo
+			s.set_corner_radius_all(int(10.0 * p))
+		if genere == "tessera":
+			s.content_margin_left = 4.0 * p
+			s.content_margin_right = 4.0 * p
+			s.content_margin_top = 11.0 * p
+			s.content_margin_bottom = 7.0 * p
+		elif genere == "tondo":
+			s.set_content_margin_all(11.0 * p)
 	var fuoco: StyleBoxFlat = stile(Color(0, 0, 0, 0), Color.WHITE if genere == "via" else TemaUI.AMBRA, 2.5 * p)
 	fuoco.draw_center = false
+	fuoco.set_corner_radius_all(normale.corner_radius_top_left + int(2.0 * p))
 	fuoco.expand_margin_left = 3.0 * p
 	fuoco.expand_margin_right = 3.0 * p
 	fuoco.expand_margin_top = 3.0 * p
@@ -140,6 +233,21 @@ static func vesti(b: Button, p: float) -> void:
 		b.add_theme_color_override(c, scritta)
 	for c: String in ["font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(c, scritta_giu)
+	if genere == "via":
+		luce(b, 0.34, 0.20, 0.65)
+	elif genere not in ["nudo", "riga"]:
+		luce(b, 0.08, 0.14, 0.22)
+
+
+## un tasto a sola figura (indietro, frecce, chiudi): i segni stanno con quelli del menu
+static func icona(b: Button, segno: String, p: float, lato: float = 22.0, genere: String = "tondo") -> void:
+	b.icon = load(PaginaCasa.SEGNI % segno) as Texture2D
+	b.text = ""
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.set_meta(&"genere", genere)
+	vesti(b, p)
+	b.add_theme_constant_override("icon_max_width", int(lato * p))
 
 
 ## dà il fuoco senza disegnare la cornice: compare appena si usa tastiera o controller

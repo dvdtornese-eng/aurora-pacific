@@ -1,0 +1,45 @@
+extends Prova
+## La Battaglia aperta non lascia mai chi gioca senza niente da fare, e resta bassa. A parte da prova_atollo.gd: sono due partite intere
+
+
+func _apri(seme: int, scelte: Dictionary = {}) -> Battaglia:
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme}.merged(scelte, true))
+	m["difficolta"] = "medio"
+	m["senza_danni"] = true
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, seme)
+	return b
+
+
+func _passo(b: Battaglia, c: ComandiVolo) -> void:
+	b.eventi.clear()
+	b.passo(c)
+	b.passo_n += 1
+
+
+## Richiesta del 22/12: niente momenti vuoti. Chi gioca seguendo i segni non resta mai più di sei secondi senza un nemico entro due chilometri e mezzo,
+## e la battaglia sta quasi sempre sotto le nuvole (base a 650 m): in alto ci si va solo per i bombardieri in picchiata
+func prova_mai_un_momento_vuoto() -> void:
+	for seme: int in [5, 6]:
+		var b: Battaglia = _apri(seme, {"aereo": ["f6f", "f4u", "a6m"][(seme - 1) % 3]})
+		var chi: PilotaFinto = PilotaFinto.new()
+		var da: float = 0.0
+		var peggio: float = 0.0
+		var alti: int = 0
+		var sguardi: int = 0
+		var lontano: float = 0.0
+		while b.secondi() < 240.0:
+			_passo(b, chi.decidi(b))
+			if b.passo_n % 15 != 0:
+				continue
+			for a: Aereo in b.aerei:
+				if a.vivo and a.squadra != b.giocatore.squadra and a.pos.distance_to(b.giocatore.pos) < 2500.0:
+					da = b.secondi()
+					break
+			peggio = maxf(peggio, b.secondi() - da)
+			sguardi += 1
+			alti += int(b.giocatore.pos.y > 700.0)
+			lontano = maxf(lontano, Compiti.piano(b.giocatore.pos, b.luogo(&"midway")))
+		nota("seme %d: vuoto più lungo %.1f s, sopra le nuvole %d%%, al più a %.1f km dal centro" % [seme, peggio, alti * 100 / sguardi, lontano / 1000.0])
+		verifica(peggio <= 6.0, "seme %d: %.1f secondi senza nemici" % [seme, peggio])
+		verifica(alti * 100 <= sguardi * 35, "seme %d: si combatte sotto le nuvole (sopra per %d%% del tempo)" % [seme, alti * 100 / sguardi])

@@ -75,9 +75,19 @@ class Braccio extends RefCounted:
 	var riposo_polso: Vector3
 
 
+## i caschi che si scelgono in officina; «cuoio» è quello di serie. Il colore si stende dove dice la maschera
+const CASCHI: Dictionary[StringName, Color] = {&"khaki": Color(0.55, 0.49, 0.31), &"bianco": Color(0.86, 0.84, 0.79), &"nero": Color(0.05, 0.05, 0.055), &"rosso": Color(0.56, 0.06, 0.05), &"blu": Color(0.07, 0.13, 0.36)}
+const MASCHERE: Dictionary[int, String] = {
+	Mezzo.USA: "res://personaggi/pilota-cabina/casco_usa.png",
+	Mezzo.GIAPPONE: "res://personaggi/pilota-cabina/casco_giap.png",
+}
+const COPRE: float = 0.8
+
 static var _materiali: Dictionary[int, ShaderMaterial] = {}
 
 var _ossa: Skeleton3D
+var _casco: BaseMaterial3D
+var _squadra: int = Mezzo.USA
 var _vicini: Array[MeshInstance3D] = []
 static var _da_dentro: Dictionary[BaseMaterial3D, BaseMaterial3D] = {}
 var _lontano: MeshInstance3D
@@ -104,6 +114,7 @@ var _manetta: Molla = Molla.new()
 static func per_squadra(squadra: int) -> PilotaInCabina:
 	var p: PilotaInCabina = PilotaInCabina.new()
 	p.name = "Pilota"
+	p._squadra = squadra
 	p._monta(MODELLI[squadra])
 	p._monta_lontano(squadra)
 	p._distanze()
@@ -245,7 +256,7 @@ func _in_vista(a: Aereo, chi: Aereo) -> bool:
 ## giro e alzata per guardare un punto della simulazione
 func _verso(a: Aereo, punto: Vector3) -> Vector2:
 	var d: Vector3 = (a.assetto.inverse() * (punto - a.pos)).normalized()
-	var giro: float = atan2(-d.x, -d.z)
+	var giro: float = wrapf(atan2(-d.x, -d.z) - rotation.y, -PI, PI)          # il mitragliere è seduto al contrario
 	# proprio dietro: resta girato dal lato dove guarda già, senza scattare da una spalla all'altra
 	if absf(giro) > 2.6 and _testa_giro.x * giro < 0.0:
 		giro = signf(_testa_giro.x) * 2.6
@@ -304,7 +315,7 @@ func _monta(via: String) -> void:
 func _vicino_agli_occhi(sparisce: bool) -> void:
 	for m: MeshInstance3D in _vicini:
 		for i: int in m.mesh.get_surface_count():
-			var suo: BaseMaterial3D = m.mesh.surface_get_material(i) as BaseMaterial3D
+			var suo: BaseMaterial3D = _casco if _casco != null else m.mesh.surface_get_material(i) as BaseMaterial3D
 			if suo == null:
 				continue
 			if not _da_dentro.has(suo):
@@ -313,7 +324,26 @@ func _vicino_agli_occhi(sparisce: bool) -> void:
 				mt.distance_fade_min_distance = SPANNA
 				mt.distance_fade_max_distance = SPANNA + 0.01
 				_da_dentro[suo] = mt
-			m.set_surface_override_material(i, _da_dentro[suo] if sparisce else null)
+			m.set_surface_override_material(i, _da_dentro[suo] if sparisce else _casco)
+
+
+## il casco del colore scelto (solo chi gioca); un nome che non c'è, o «cuoio», lascia quello di serie
+func casco(nome: StringName) -> void:
+	_casco = null
+	if CASCHI.has(nome) and not _vicini.is_empty():
+		var suo: BaseMaterial3D = _vicini[0].mesh.surface_get_material(0) as BaseMaterial3D
+		if suo != null:
+			var colore: Color = CASCHI[nome]
+			var tinta: Image = Image.create(4, 4, false, Image.FORMAT_RGBA8)
+			tinta.fill(Color(colore.r, colore.g, colore.b, COPRE))
+			var mt: BaseMaterial3D = suo.duplicate() as BaseMaterial3D
+			mt.detail_enabled = true
+			mt.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+			mt.detail_mask = load(MASCHERE[_squadra]) as Texture2D
+			mt.detail_albedo = ImageTexture.create_from_image(tinta)
+			mt.detail_normal = mt.normal_texture          # il rilievo resta il suo
+			_casco = mt
+	_vicino_agli_occhi(in_soggettiva)
 
 
 func _monta_lontano(squadra: int) -> void:

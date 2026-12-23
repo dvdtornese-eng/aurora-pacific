@@ -15,7 +15,7 @@ di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in
 
 1. **Volto** (Blender): dall'originale si tiene il busto, si alleggerisce, si taglia la linea delle labbra e si aggiungono 12 forme: mandibola, labbra
    chiuse, a imbuto, a bacio, tirate, sorriso, labbro sopra e sotto, sopracciglia su e giù, palpebre. I nomi sono quelli standard di Apple (ARKit).
-2. **Voce**: Kokoro legge le frasi. Il file è asciutto; il filtro radio lo mette il gioco.
+2. **Voce**: dal 22/12 la legge Qwen3-TTS (scelta di Davide: meno metallica di Kokoro; catena in `voci_qwen.py`), una voce disegnata per personaggio. Le sezioni su Kokoro qui sotto sono storia. Il file è asciutto; il filtro radio lo mette il gioco.
 3. **Bocca**: Rhubarb ascolta la voce e scrive quando le labbra si chiudono, si arrotondano, si aprono. `cuoci_battute.gd` ne fa un'animazione.
 4. **In gioco**: `parla(&"op3-m1_briefing")`, e alla fine il segnale `finito`. La bocca insegue l'orologio della voce, quindi resta a tempo anche se il telefono
    perde un colpo.
@@ -28,7 +28,8 @@ di Meshy di Davide e con il briefing di «Sopra l'atollo» (op3-m1), recitato in
    sommava le luci due volte e la pelle sembrava plastica bruciata.
 8. **Come si muove**: a ogni frase una posa nuova della testa, che ci arriva con una molla; annuisce sugli accenti, prende fiato prima di parlare, le spalle respirano, le sopracciglia seguono la
    voce, batte le palpebre quando gira la testa. Dopo una vittoria l'accenno di un sorriso, dopo una sconfitta lo sguardo pesante. La camera è tenuta a mano e si avvicina piano.
-9. **Sfondo**: il ponte della portaerei di chi parla, Yorktown o Akagi, all'alba e sfocato come in un ritratto, fatto con i modelli del gioco (`strumenti/personaggi/ponte.py`).
+9. **Sfondo**: il posto da cui si parte, all'alba e sfocato come in un ritratto, fatto con i modelli del gioco (`strumenti/personaggi/ponte.py`): il ponte della portaerei di chi parla
+   (Yorktown o Akagi) oppure, per chi decolla da una pista, un campo di volo con la torre, le baracche, le palme e gli aerei parcheggiati. Lo dice ogni battuta (`sfondo` in `battute.json`).
 
 | Pezzo | Dove |
 |---|---|
@@ -82,6 +83,7 @@ La voce giapponese è la sola maschile di Kokoro e nasce da pochi minuti di regi
 | Che cosa | Licenza | Va bene in un repository pubblico |
 |---|---|---|
 | Piloti di Meshy | di Davide (piano a pagamento) | sì |
+| Qwen3-TTS 1.7B (voci del gioco, disegnate da descrizione: nessuna persona imitata) | Apache 2.0 | sì |
 | Kokoro-82M, modello e voci | Apache 2.0; jm_kumo chiede di citare Koniwa e TNC (CC BY 3.0) | sì |
 | kokoro-onnx, Rhubarb | MIT; non entrano nel gioco | sì |
 | espeak-ng (pronuncia) | GPL-3; usato solo in lavorazione, non distribuito | sì |

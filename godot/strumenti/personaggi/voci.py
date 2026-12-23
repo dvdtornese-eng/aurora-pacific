@@ -18,13 +18,17 @@ AL_SECONDO = 2.7  # parole al secondo in radio: è il passo con cui la prova a s
 RADIO, VOLTO = ['-ar', '16000', '-q:a', '2'], ['-q:a', '4']
 SVELTA = 1.25     # oltre questa velocità la voce si mangia le parole
 # nomi che Kokoro leggerebbe male: a sinistra com'è scritto (e come resta nei sottotitoli), a destra come si dice
-DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima'},
+DETTO = {'en': {'Ewa': 'Evva', 'Haleiwa': 'Hahlay-eeva', 'Wahiawa': 'Wahhee-ahwah', 'Kwajalein': 'Kwahja-layn', 'Misima': 'Missima',
+                # letti all'inglese diventavano «mjusasci», «KÀhili», «biùin», «ràbol», «bàugheinvil», «li», «leit», «sèipan», «sèivo»
+                'Musashi': 'Moo-sahshee', 'Kahili': 'Kah-heelee', 'Buin': 'Boo-in', 'Rabaul': 'Rah-bowel', 'Bougainville': 'Boogunville', 'Lae': 'Lay',
+                'Dagua and But': 'Dagua and Boot', 'Leyte': 'Lay-tee', 'Saipan': 'Sigh-pan', 'Savo': 'Sahvo'},
          # il lettore giapponese conta «ichi-ki»: gli aerei e le volte si contano «ikki» e «ikkai», i siluri «nihon», i colpi «ippatsu», gli uomini in divisa «shichi-nin»
-         'ja': {'一機': 'いっき', '一回': 'いっかい', '一隻': 'いっせき', '一発': 'いっぱつ', '三発': 'さんぱつ', '四発': 'よんぱつ', '一本': 'いっぽん', '二本': 'にほん', '三本': 'さんぼん',
+         'ja': {'瑞鶴': 'ずいかく', '甲板': 'かんぱん', '探照灯': 'たんしょうとう', '帰投': 'きとう', '発動機': 'はつどうき', '一機': 'いっき', '一回': 'いっかい', '一隻': 'いっせき', '一発': 'いっぱつ', '三発': 'さんぱつ', '四発': 'よんぱつ', '一本': 'いっぽん', '二本': 'にほん', '三本': 'さんぼん',
                 '一分': 'いっぷん', '三分': 'さんぷん', '七人': 'しちにん', '何も': 'なにも', '空く': 'あく', '二手': 'ふたて', 'P-40': 'ピーよんじゅう',
                 # senza aiuto legge «okonatta», eseguire: nei nostri testi è sempre «itta», andare
                 '行った': 'いった', '行って': 'いって', '兵と米': '兵とこめ', '砂粒': 'すなつぶ', '攻撃隊の下': '攻撃隊のした',
-                '左前': 'ひだりまえ', '何を': 'なにを', '何が': 'なにが', '、数を': '、かずを', '来させ': 'こさせ', '一日、': 'いちにち、', '楓島': 'かえでしま', '一滴': 'いってき', '今日三度目': 'きょう三度目', '降りはじめ': 'おりはじめ'}}
+                '左前': 'ひだりまえ', '何を': 'なにを', '何が': 'なにが', '、数を': '、かずを', '来させ': 'こさせ', '一日、': 'いちにち、', '楓島': 'かえでしま', '一滴': 'いってき', '今日三度目': 'きょう三度目', '降りはじめ': 'おりはじめ',
+                '九時間': 'くじかん', '四時間': 'よじかん', '八つ': 'やっつ', '翼の下': '翼のした', '太陽の下': '太陽のした', '笠野原': 'かさのはら', '八隻': 'はっせき', '全機': 'ぜんき', '数を答': 'かずを答', '朝霜': 'アサシモ', '秋霜': 'アキシモ', '満潮': 'ミチシオ', '敵機': 'てっき', '何かが': 'なにかが', '七つ': 'ななつ', '九時五十七分': 'くじ ごじゅうななふん', '気に入らない': '気にいらない'}}
 
 a = argparse.ArgumentParser()
 a.add_argument('--kokoro'); a.add_argument('--rhubarb'); a.add_argument('--csv'); a.add_argument('chiavi', nargs='*')

@@ -1,5 +1,5 @@
 # Misure sui WAV registrati da misura.sh.  uso: python3 -I analizza.py cartella_esiti [ascolto.mp3]
-#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza|voce|picchiata|telefono
+#                                        oppure python3 -I analizza.py cartella_esiti --solo volume|doppler|radio|ritardo|cadenza|voce|primo_piano|picchiata|telefono
 import glob
 import json
 import os
@@ -49,9 +49,12 @@ def giudica(bene, testo):
         rossi.append(testo)
 
 
-def ebur(nome, da=None, a=None):
+ALTOPARLANTE = 'highpass=f=450:p=2,highpass=f=300:p=1,'     # all'incirca quello di un iPhone
+
+
+def ebur(nome, da=None, a=None, filtri=''):
     taglio = [] if da is None else ['-ss', str(da), '-to', str(a)]
-    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *taglio, '-i', f'{DIR}/{nome}.wav', '-af', 'ebur128=peak=true',
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *taglio, '-i', f'{DIR}/{nome}.wav', '-af', filtri + 'ebur128=peak=true',
                         '-f', 'null', '-'], capture_output=True, text=True).stderr
     fine = r[r.rindex('Summary:'):]
     lufs = float(re.search(r'I:\s+(-?[\d.]+) LUFS', fine).group(1))
@@ -158,6 +161,23 @@ def voce():
             'voce sopra il mondo fra 300 e 3400 Hz, battuta per battuta: ' + ', '.join(f'{r:.1f}' for r in rapporti) + ' dB (almeno 6)')
 
 
+def primo_piano():
+    """motore e spari di chi gioca stanno davanti alla musica anche dall'altoparlante del telefono; la musica però si sente:
+    non sta mai troppo sotto il resto (Davide, 22/12: «non si sente la colonna sonora»). La stessa partita a ondate
+    registrata due volte: solo la musica, e tutto il resto"""
+    solo = 'ondate_musica' if os.path.exists(f'{DIR}/ondate_musica.wav') else 'ondate'
+    for che, da, a, almeno, al_massimo, forte in (('motore in volo', 1.0, 7.5, 0, 9, -23), ('motore alla ripresa', 39.0, 45.5, 0, 9, -23),
+                                                  ('spari, prima battaglia', 23.2, 25.6, 8, 99, -17), ('spari, seconda battaglia', 61.2, 63.6, 8, 99, -17)):
+        mondo, musica = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur(solo, da, a, ALTOPARLANTE)[0]
+        giudica(almeno <= mondo - musica <= al_massimo and mondo >= forte,
+                f'primo piano, {che}: dal telefono {mondo:.1f} LUFS (almeno {forte}), {mondo - musica:+.1f} dB sulla musica (da {almeno}'
+                + (f' a {al_massimo})' if al_massimo < 99 else ' in su)'))
+    # quanto può stare sotto il resto, dal telefono: oltre, la colonna sonora non si sente più
+    for che, da, a, sotto in (('volo calmo', 1.0, 7.5, 10), ('ripresa', 39.0, 45.5, 10), ('prima battaglia', 20.0, 26.0, 14), ('seconda battaglia', 58.0, 64.0, 14)):
+        mondo, musica = ebur('ondate_mondo', da, a, ALTOPARLANTE)[0], ebur(solo, da, a, ALTOPARLANTE)[0]
+        giudica(mondo - musica <= sotto, f'la musica si sente, {che}: {mondo - musica:.1f} dB sotto il resto (al massimo {sotto})')
+
+
 def picchiata():
     """le battute della picchiata di op3-m3 crescono nei file. La stessa scena registrata senza saturazione né
     limitatore dice quanto il canale schiaccia: il guadagno sui pezzi forti contro quello sui pezzi medi"""
@@ -212,7 +232,7 @@ if len(sys.argv) > 3 and sys.argv[2] == '--solo':
     volume(True) if sys.argv[3] == 'volume' else globals()[sys.argv[3]]()
     sys.exit(1 if rossi else 0)
 
-for prova in (volume, doppler, radio, ritardo, cadenza, voce, picchiata, telefono):
+for prova in (volume, doppler, radio, ritardo, cadenza, voce, primo_piano, picchiata, telefono):
     prova()
 
 if len(sys.argv) > 2:

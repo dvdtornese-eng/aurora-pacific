@@ -1,0 +1,155 @@
+{
+ "id": "p51",
+ "categoria": "aereo",
+ "nome": "North American P-51D Mustang",
+ "versione": 2,
+ "misure": [
+  11.28,
+  2.97,
+  9.78
+ ],
+ "scatola": [
+  [
+   -5.64,
+   -1.157,
+   -3.611
+  ],
+  [
+   5.64,
+   1.813,
+   6.167
+  ]
+ ],
+ "scena": "res://mezzi/aerei/p51/p51.tscn",
+ "dal": "1945-03-01",
+ "al": "1945-08-31",
+ "licenza": "cc0",
+ "uso": "giocatore e gregari: caccia di scorta da Iwo Jima, op10-m2 (7 aprile 1945)",
+ "lontano_da": 400,
+ "elica_raggio": 1.7,
+ "mozzo": 0.4,
+ "elica_pale": 4,
+ "punti": {
+  "bocche": [
+   [
+    -2.03,
+    -0.505,
+    -0.72
+   ],
+   [
+    2.03,
+    -0.505,
+    -0.72
+   ],
+   [
+    -2.24,
+    -0.485,
+    -0.71
+   ],
+   [
+    2.24,
+    -0.485,
+    -0.71
+   ],
+   [
+    -2.47,
+    -0.465,
+    -0.695
+   ],
+   [
+    2.47,
+    -0.465,
+    -0.695
+   ]
+  ],
+  "scarichi": [
+   [
+    0.45,
+    0.06,
+    -1.6
+   ],
+   [
+    -0.45,
+    0.06,
+    -1.6
+   ]
+  ],
+  "luci": [
+   [
+    5.51,
+    -0.185,
+    -0.31
+   ],
+   [
+    -5.51,
+    -0.185,
+    -0.31
+   ],
+   [
+    0,
+    0.525,
+    6.16
+   ]
+  ],
+  "carichi": [
+   [
+    2.7,
+    -0.6,
+    0.1
+   ],
+   [
+    -2.7,
+    -0.6,
+    0.1
+   ]
+  ],
+  "occhi": [
+   [
+    0,
+    0.63,
+    0.8
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    -0.07,
+    -3.16
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Segni del 78° Squadron (punte gialle con fascia nera, fascia nera di 15 cm dietro l'ogiva, numeri da 100 a 149) da iwojimamodels.com; larghezza delle fasce, posto del numero e matricola 463888 sono stime [DA VERIFICARE].",
+  "I vani delle ruote non sono incavati."
+ ],
+ "carrello": "gambe che ruotano verso la fusoliera; chiuse spariscono nell'ala, i portelli chiusi sono pelle liscia",
+ "materiali": [
+  "vernice",
+  "vetro",
+  "cruscotto"
+ ],
+ "triangoli": {
+  "vicino": 59974,
+  "lontano": 2928
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "137",
+   "centro": [
+    1.6500000000000001,
+    -0.27
+   ],
+   "misura": 0.74
+  },
+  {
+   "testo": "463888",
+   "centro": [
+    5.62,
+    0.8
+   ],
+   "misura": 0.78
+  }
+ ]
+}

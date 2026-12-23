@@ -53,13 +53,34 @@ Due soli ponti, scelti apposta stretti:
 Nati dalla prima partita di Davide, il 22/12. Il pilota di prova mira troppo bene per accorgersi di questi difetti: si misurano con `prove/nucleo/pollice.gd`, una mano che vede con 0,22 s di ritardo, sbaglia di un grado e mezzo e punta l'aereo invece dell'anticipo. Nessuna persona è stata misurata.
 
 - **Presa** (`nucleo/combattimento/presa.gd`): i colpi di chi gioca vanno dalle canne al punto d'anticipo del nemico che sta nel cerchio, sempre meno stretti verso il bordo. Prima quella mano metteva a segno 2 colpi su 100; ora 33 in duello e 38 contro i bombardieri di Midway. I colpi fanno meno danno di prima (`Battaglia.AIUTO_GIOCATORE`), così un caccia cade dopo due o tre secondi buoni invece che al primo contatto. Nel «Realistico» è spenta.
-- **Quanto regge chi è colpito**: stando incollati alla coda, un caccia cade dopo circa 2 secondi di fuoco e un bombardiere dopo circa 4 (`Battaglia.AIUTO_GIOCATORE`, `DURO_BOMBARDIERE`): senza, in op1-m4 un G4M cadeva prima di averlo inseguito. Nel «Realistico» senza dito non c'è la presa e i colpi fanno male come prima (`AIUTO_SENZA_PRESA`).
+- **Quanto regge chi è colpito**: stando incollati alla coda, un caccia cade dopo circa 2 secondi di fuoco e un bombardiere dopo circa 4 (`Battaglia.AIUTO_GIOCATORE`, `DURO_BOMBARDIERE`): senza, in op1-m4 un G4M cadeva prima di averlo inseguito. Nel «Realistico» senza dito non c'è la presa e i colpi fanno male come prima (`AIUTO_SENZA_PRESA`). Un bimotore preso di muso non ha questo sconto (`Balistica.DI_MUSO`): muso contro muso si spara per due secondi e mezzo, e davanti ci sono vetri, piloti e motori (op5-s1).
 - **Inseguimento**: vicino a chi si insegue TURBO dà al massimo una dozzina di m/s più di lui (`VoloArcade.tetto_turbo`), e il nemico con chi gioca in coda serpeggia, sale e picchia a una velocità che si segue (`Manovre.DANZA`). Su «difficile» difende come prima.
 - **Secondo pilota** (`nucleo/volo/secondo.gd`, `ComandiVolo.automatico`): carrello, flap, freno, decollo, discesa, sosta e ripartenza, con gli stessi comandi di una mano. Scende su una portaerei della sua parte, su una pista con cose della sua parte vicino, o dove la missione lo aspetta (`MotoreMissione.aspetta`), mai con un nemico entro 2,5 km. Barra tenuta forte per 0,6 s, o TURBO: chi gioca si riprende l'aereo. Tiene anche il muso fuori dall'acqua.
 - **Siluro** (`Secondo.Fase.LANCIO`): col siluro appeso e una nave nemica davanti l'aereo scende da solo a 32 m e 82 m/s, i numeri con cui il Mk 13 entra in acqua intero; a chi gioca restano destra, sinistra e lo sgancio. Dopo il lancio risale. Tirando a fondo o col TURBO si rinuncia.
 - **Fase di prova** (`comune/fase_prova.gd`): i colpi arrivano e si sentono, l'aereo non si rompe e non va perduto. Gli amici che, perduti loro, fanno perdere la missione reggono il triplo (`Battaglia.REGGONO`, `MotoreMissione.preziosi`). Un interruttore solo, da spegnere quando lo dice Davide.
 
 Lo tengono fermo le 20 prove di `prove/nucleo/prova_a_dito.gd`.
+
+### La mischia attorno a chi gioca (regole 20)
+
+Seconda partita di Davide, il 22/12: «più caos, più movimento». Misurato col pollice: nel Dogfight passavano davanti 6 aerei al minuto e per quattro secondi su dieci non c'era nessuno entro 1500 m. Tutto sta in `nucleo/ia/mischia.gd` e in tre punti di `manovre.gd`; vale solo col volo semplice.
+
+- **Taglio** (`Manovre.TAGLIO`): ogni 1,6-3,6 s un pilota libero, che non è la preda di chi gioca e non si sta difendendo, gli passa davanti a 150 m (di fianco a 45 m se arriva muso contro muso o da dietro), poi sale o si tuffa e torna a combattere.
+- **Danza** (`_danza`): chi ha dietro chi gioca non serpeggia soltanto. Quattro figure a turno: serpeggio, tuffo e risalita, giro largo attorno alla rotta, rottura da una parte e poi dall'altra. Velocità e virate restano quelle che una mano segue.
+- **Compagno**: chi sta in ala a chi gioca (`segui`), con un caccia nemico entro 1300 m, ne attacca uno diverso dal suo e torna in ala oltre 1600 m o quando è finita.
+- **Restare lì** (`Manovre.resta`): chi manovra senza sparare, fra 1 e 4 km da chi gioca, piega verso di lui e verso la sua quota. Più lontano ognuno fa la sua battaglia. A parità si sceglie la preda più vicina a chi gioca.
+
+Non aggiunge aerei. Nel Dogfight invece le ondate sono più grosse (3, 4 e 5 a difficoltà media), la seconda arriva quando della prima ne resta uno, e i compagni sono tre.
+
+| 90 s, pollice, difficoltà media | Prima | Dopo |
+|---|---|---|
+| Dogfight: aerei entro 1500 m | 2,2 | 4,9 |
+| Dogfight: incroci davanti, al minuto | 6 | 13 |
+| Dogfight: tempo senza nemici vicini | 39% | 16% |
+| Dogfight: colpi a segno, abbattuti al minuto | 33%, 2,7 | 37%, 4,4 |
+| `op5-m1`: incroci davanti, al minuto | 7 | 14 |
+
+Prove: `prove/nucleo/prova_attorno_a_chi_gioca.gd`. Il costo di un passo non cambia in modo misurabile.
 
 ## 4. Piloti
 
@@ -74,7 +95,7 @@ Lo tengono fermo le 20 prove di `prove/nucleo/prova_a_dito.gd`.
 
 **Come decide** (`pilota_ia.gd`): ogni 0,2-0,4 s guarda, dà un punteggio a nove obiettivi (pattuglia, attacca, energia, disimpegno, difesa, aiuto, rientro, ricongiungi, missione) e cambia solo se il nuovo vale abbastanza di più. Il caso entra nella percezione e negli errori, **mai nella scelta**: è ciò che la direttiva chiede quando vieta l'IA «solo casuale».
 
-**Che cosa sa fare** (`manovre.gd`): 24 manovre con un inizio, delle fasi, una fine e un motivo. Inseguimenti, yo-yo alto e basso, picchia e risali, frontale, virata di rottura, forbici, mezzo rovesciamento, spirale, fuga in picchiata, sole alle spalle, rifugio dagli amici, attacco di fianco a chi ha un mitragliere, picchiata, siluro, bombardamento in quota.
+**Che cosa sa fare** (`manovre.gd`): 25 manovre con un inizio, delle fasi, una fine e un motivo. Inseguimenti, yo-yo alto e basso, picchia e risali, frontale, virata di rottura, forbici, mezzo rovesciamento, spirale, fuga in picchiata, sole alle spalle, rifugio dagli amici, attacco di fianco a chi ha un mitragliere, picchiata, siluro, bombardamento in quota.
 
 **Dottrine**: energia (caccia americani), virata (A6M, A5M), attacco (SBD, D3A, D4Y), siluro (TBF, TBD, B5N, B6N), orizzontale (bombardieri). Contro uno Zero un Wildcat non gira: passa, spara e risale, come diceva l'Intelligence Summary 85 (`fonti-storiche.md`).
 
@@ -180,3 +201,16 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico: è già nel menu, ma nessuna persona l'ha ancora giudicato.
+
+## Niente blocco: ci si schianta, ci si posa, si riparte (regole 27)
+
+Davide, 23/12: «togli sta cazzata che non posso schiantare sul terreno, tu dici pull up ok, ma poi se sbaglio sbaglio». Il cuscino di `Secondo.tieni_su` e le
+protezioni della fase di prova (`Battaglia.sfiora` e `risparmia`) non ci sono più: chi ha la barra in mano va dove vuole, e terra, mare, navi e ponti presi male uccidono.
+La fase di prova protegge solo dai colpi.
+
+- `tieni_su` resta per i due momenti in cui l'aereo lo porta il secondo pilota: il giro di pista e il lancio del siluro.
+- A dito non c'è il pulsante del carrello: esce da sé quando si scende in fila verso una pista senza nemici o un proprio ponte (`Secondo._sta_atterrando`, da 1500 m).
+- «PULL UP» è solo un avviso: `HudVolo.pericolo` (2 s scendendo piano, 5 in picchiata; col carrello giù solo se si scende a picco) e `HudVolo.muro_davanti` (colline entro 2,5 s).
+- Col volo fisico il cuscino a stick fermo si spegne col carrello giù, e a ruote dentro o in acqua non ci si «posa».
+
+Prova: `prove/nucleo/prova_schianto.gd`.

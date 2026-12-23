@@ -56,6 +56,7 @@ func _radio(frase: String) -> void:
 func _accendi(b: Banco) -> void:
 	var io: Aereo = b.partita.giocatore
 	io.menomazioni.portanza_dx = 0.4
+	io.pos.y = 40.0
 	io.vel.y = -30.0
 	for frase: String in RADIO:
 		b.ui.evento(_frase(frase))
@@ -119,7 +120,7 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 				_accendi(b)
 				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
 				# senza tocco restano i fissi e la spia del carico
-				var attesi: int = 13 if Banco.FORMATI[formato][2] == 1 else 10
+				var attesi: int = 15 if Banco.FORMATI[formato][2] == 1 else 12     # con la guida («che cosa fare adesso») e la barra della salute
 				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
 				for giro: String in ["", " ingranditi"]:
 					for d: String in _difetti(b, formato):
@@ -262,7 +263,8 @@ func prova_segni_sui_bersagli() -> void:
 func prova_campi_che_il_nucleo_puo_non_avere() -> void:
 	var b: Banco = Banco.new(radice)
 	b.passi()
-	uguale(b.hud.contatori.salute, 1.0, "un aereo intero ha la barra piena")
+	uguale(b.hud.vita.salute, 1.0, "un aereo intero ha la barra piena")
+	verifica(b.hud.vita.visible, "la barra di chi gioca si vede sempre")
 	uguale(b.hud.contatori.munizioni, -1.0, "colpi senza limite: niente barra delle munizioni")
 	verifica(not b.hud.pulsanti[&"sgancio"].visible, "senza carico, niente sgancio")
 	verifica(not b.hud.danni.visible, "intero: niente sagoma dei danni")
@@ -273,7 +275,7 @@ func prova_campi_che_il_nucleo_puo_non_avere() -> void:
 	b = Banco.new(radice, "iphone-di-lato", Piena.new())
 	b.passi()
 	await fotogrammi(2)
-	vicino(b.hud.contatori.salute, 0.6, 0.001, "salute")
+	vicino(b.hud.vita.salute, 0.6, 0.001, "salute")
 	vicino(b.hud.contatori.munizioni, 0.2, 0.001, "munizioni")
 	verifica(b.hud.pulsanti[&"sgancio"].visible and b.hud.pulsanti[&"sgancio"].restano == 2, "nel volo libero il tasto mostra quante ne dice il nucleo")
 	b.smonta()
@@ -297,13 +299,16 @@ func prova_allarmi_e_radio() -> void:
 	guasti.fuoco = 0.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "", "spenta la fiamma, spenta la spia")
-	b.partita.giocatore.pos.y = 100.0
+	b.partita.giocatore.pos.y = 40.0
 	b.partita.giocatore.vel.y = -30.0
 	b.passi()
 	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")
 	b.partita.giocatore.comandi.carrello = true   # col dito lo decide l'aereo, e i comandi lo seguono
 	b.passi()
-	uguale(b.hud.spia.allarme, "", "col carrello giù si sta atterrando: niente allarme")
+	uguale(b.hud.spia.allarme, "PULL UP", "col carrello giù ma a picco si avvisa lo stesso: è uno schianto")
+	b.partita.giocatore.vel.y = -8.0
+	b.passi()
+	uguale(b.hud.spia.allarme, "", "col carrello giù e una discesa dolce si sta atterrando: niente allarme")
 	b.partita.giocatore.comandi.carrello = false
 	_radio("chiave_interna")
 	verifica(not b.hud.radio.visible, "una chiave senza testo non si mostra")
@@ -368,3 +373,39 @@ func prova_costo_con_quaranta_mezzi() -> void:
 			peggiore / 1000.0, b.hud.segni.quanti])
 	verifica(somma / 300 < 8000, "un fotogramma dell'HUD costa troppo")
 	b.smonta()
+
+
+## Davide, 23/12: «prevedi anche una mia barra nella schermata che mi indichi come sto». In ogni formato: dentro lo schermo, fuori
+## dal mezzo, dice quanto resta, lampeggia quando lo colpiscono (anche coi danni spenti) e sotto un quarto diventa rossa
+func prova_la_mia_barra_della_salute() -> void:
+	for formato: String in Banco.FORMATI:
+		var b: Banco = Banco.new(radice, formato)
+		b.passi()
+		var dim: Vector2 = b.hud.size / b.hud.k
+		var r: Rect2 = Rect2(b.hud.vita.position / b.hud.k, b.hud.vita.size / b.hud.k)
+		verifica(b.hud.vita.visible and Rect2(Vector2.ZERO, dim).grow(0.5).encloses(r), "%s: si vede, %s" % [formato, r])
+		verifica(r.size.x >= 110.0 and r.size.y >= 14.0, "%s: abbastanza grande, %s" % [formato, r])
+		verifica(not r.intersects(Rect2(dim.x / 3.0, dim.y * 0.28, dim.x / 3.0, dim.y * 0.57)), "%s: non sta in mezzo allo schermo, %s" % [formato, r])
+		for e: Control in b.hud.elementi():
+			if e != b.hud.vita and e != b.hud.radio and e != b.hud.spia and e != b.hud.guida:
+				verifica(not r.intersects(Rect2(e.position / b.hud.k, e.size / b.hud.k)), "%s: non copre %s" % [formato, e.name])
+		uguale(b.hud.vita.avviso, 0.0, "%s: nessun colpo, nessun lampo" % formato)
+		var io: Aereo = b.partita.giocatore
+		var guasti: Danni = Danni.new()
+		guasti.intoccabile = true        # come nella fase di prova: i colpi arrivano ma non fanno niente, e la barra lo dice lo stesso
+		io.danni = guasti
+		b.passi()
+		guasti.colpi_presi += 1
+		b.passi()
+		verifica(b.hud.vita.avviso > 0.0, "%s: colpito, la barra lampeggia" % formato)
+		b.passi(60)
+		uguale(b.hud.vita.avviso, 0.0, "%s: poi si spegne" % formato)
+		b.smonta()
+	var p: Banco = Banco.new(radice, "iphone-di-lato", Piena.new())
+	p.passi()
+	for caso: Array in [[0.9, TemaUI.VERDE], [0.4, TemaUI.AMBRA], [0.1, TemaUI.ROSSO]]:
+		p.partita.giocatore.salute = caso[0]
+		p.passi()
+		vicino(p.hud.vita.salute, caso[0], 0.001, "salute")
+		uguale(p.hud.vita.colore(), caso[1], "il colore a %s" % str(caso[0]))
+	p.smonta()

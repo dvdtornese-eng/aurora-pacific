@@ -21,7 +21,7 @@ uniform vec4 alone[8];    // rgb dell'alone, a: esposizione della foto (s)
 uniform sampler2D minuti : source_color, repeat_disable, filter_linear_mipmap;
 
 const float G = 9.8;      // come la simulazione (REGOLE.caduta)
-const float FILO = 0.75;  // secondi che il fumo resta visibile dopo il passaggio (Traccianti.FILO)
+const float FILO = 0.6;   // secondi che il fumo resta visibile dopo il passaggio (Traccianti.FILO)
 const float CEDE = 16.0;  // quanto (m) cala in più mentre finisce di bruciare: vedi Traccianti.CEDE
 
 varying vec4 q;            // colpi: x = metri lungo la scia dalla coda, y = traverso (-1..1), z = lunghezza, w = forza
@@ -180,7 +180,7 @@ void vertex() {
 			float vero = r;
 			r = max(r, d * px1 * 1.7);
 			posto = p + vec3((capo * 2.0 - 1.0) * r, lato_v * r, 0.0);
-			float a = 0.30 * (1.0 - f) * (1.0 - f) * clamp(eta * 30.0, 0.0, 1.0) * clamp(vero / r, 0.0, 1.0) * smoothstep(5.0, 22.0, d);
+			float a = 0.20 * (1.0 - f) * (1.0 - f) * clamp(eta * 30.0, 0.0, 1.0) * clamp(vero / r, 0.0, 1.0) * smoothstep(5.0, 22.0, d);
 			q = vec4(capo * 2.0 - 1.0, lato_v, f, a);
 			tinta = vec3(0.48) * (sole_colore * 0.4 + luce_cielo(vec3(0.0, 1.0, 0.0)) * 0.8);
 			aria = aria_verso(centro, CAMERA_POSITION_WORLD);
@@ -218,8 +218,8 @@ void fragment() {
 		float va = q.y + 0.38 * sin(q.x * 0.31 + seme * 40.0) * smoothstep(0.05, 0.5, q.z);
 		float n = grana(vec2(q.x * 0.16 + seme * 90.0, va * 0.8 + q.z * 2.0)) * 0.6 + grana(vec2(q.x * 0.55, va * 1.6 + seme * 60.0)) * 0.4;
 		float corpo = exp(-va * va * 5.0) * (1.0 - smoothstep(0.7, 1.0, abs(q.y)));
-		copre = corpo * (1.0 - q.z) * (1.0 - q.z) * smoothstep(0.0, 0.03, q.z) * mix(1.0, clamp(n * 2.4 - 0.55, 0.0, 1.4), smoothstep(0.0, 0.45, q.z))
-				* q.w * 0.5 * smoothstep(8.0, 60.0, length(VERTEX));
+		copre = corpo * (1.0 - q.z) * (1.0 - q.z) * smoothstep(0.0, 0.14, q.z) * mix(1.0, clamp(n * 2.4 - 0.55, 0.0, 1.4), smoothstep(0.0, 0.45, q.z))
+				* q.w * 0.32 * smoothstep(8.0, 60.0, length(VERTEX));
 		copre = clamp(copre, 0.0, 1.0);
 		luce = mix(tinta, aria.rgb, aria.a) * copre;
 	} else if (classe < 0.5) {

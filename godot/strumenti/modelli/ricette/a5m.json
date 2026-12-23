@@ -1,0 +1,1203 @@
+{
+ "id": "a5m",
+ "nome": "Mitsubishi A5M4 «Claude» (controfigura: Nakajima Ki-27)",
+ "origine": {
+  "file": "nakajima-ki-27.glb",
+  "pagina": "https://sketchfab.com/3d-models/cdeb6a704bb04442bfa7f65f09fe4160",
+  "muso": "-y",
+  "apertura": 11.31,
+  "beccheggio": 10,
+  "centro": [
+   0,
+   1.42,
+   -2.1
+  ],
+  "stazioni": [
+   {
+    "asse": "x",
+    "specchio": true,
+    "punti": [
+     [
+      0,
+      0
+     ],
+     [
+      0.75,
+      0.75
+     ],
+     [
+      5.655,
+      5.5
+     ]
+    ]
+   }
+  ]
+ },
+ "misure_vere": {
+  "apertura": 11.0,
+  "lunghezza": 7.565
+ },
+ "vernici": [
+  "paint"
+ ],
+ "colori": {
+  "taglio": {
+   "colore": [
+    0.035,
+    0.05,
+    0.03
+   ],
+   "ruvido": 0.6
+  },
+  "vano": {
+   "colore": [
+    0.05,
+    0.06,
+    0.05
+   ],
+   "ruvido": 0.7
+  },
+  "sotto": {
+   "colore": [
+    0.28,
+    0.3,
+    0.28
+   ],
+   "ruvido": 0.6
+  }
+ },
+ "pezzi": [
+  {
+   "nodo": "via",
+   "nota": "coccarde appoggiate",
+   "materiale": "Palette.*001",
+   "facce": [
+    1824,
+    1824
+   ],
+   "scatola": [
+    [
+     3.0,
+     4.3
+    ],
+    [
+     -0.35,
+     0.1
+    ],
+    [
+     -0.5,
+     0.7
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    1824,
+    1824
+   ],
+   "scatola": [
+    [
+     0.2,
+     0.4
+    ],
+    [
+     -0.55,
+     0.25
+    ],
+    [
+     2.3,
+     3.1
+    ]
+   ],
+   "lati": "dx"
+  },
+  {
+   "nodo": "via",
+   "nota": "fili dell'antenna",
+   "materiale": "Palette.*001",
+   "facce": [
+    24,
+    24
+   ],
+   "scatola": [
+    [
+     -0.1,
+     0.2
+    ],
+    [
+     1.0,
+     1.8
+    ],
+    [
+     -0.7,
+     5.2
+    ]
+   ]
+  },
+  {
+   "nodo": "via",
+   "materiale": "Palette.*001",
+   "facce": [
+    24,
+    24
+   ],
+   "scatola": [
+    [
+     -0.05,
+     0.1
+    ],
+    [
+     0.5,
+     1.5
+    ],
+    [
+     1.75,
+     1.9
+    ]
+   ]
+  },
+  {
+   "gruppo": "vetro",
+   "nodo": "Vetro",
+   "materiale": "Palette.*002",
+   "scatola": [
+    [
+     -1,
+     1
+    ],
+    [
+     0.2,
+     1.0
+    ],
+    [
+     -0.3,
+     1.6
+    ]
+   ]
+  },
+  {
+   "gruppo": "elica",
+   "nodo": "Elica",
+   "facce": [
+    2590,
+    2640
+   ],
+   "scatola": [
+    [
+     -0.65,
+     0.65
+    ],
+    [
+     -1.45,
+     1.45
+    ],
+    [
+     -1.8,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "elica",
+   "nodo": "Elica",
+   "facce": [
+    30,
+    504
+   ],
+   "scatola": [
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -0.2,
+     0.2
+    ],
+    [
+     -1.95,
+     -1.49
+    ]
+   ]
+  },
+  {
+   "gruppo": "equilibratore",
+   "nodo": "Equilibratore",
+   "materiale": "paint",
+   "facce": [
+    6000,
+    6300
+   ],
+   "scatola": [
+    [
+     -2.0,
+     2.0
+    ],
+    [
+     -0.3,
+     -0.1
+    ],
+    [
+     5.0,
+     5.55
+    ]
+   ]
+  },
+  {
+   "gruppo": "derive",
+   "materiale": "paint_side",
+   "facce": [
+    13500,
+    14500
+   ],
+   "scatola": [
+    [
+     -0.1,
+     0.1
+    ],
+    [
+     -0.5,
+     1.4
+    ],
+    [
+     3.7,
+     5.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "alettoni",
+   "nodo": "Alettone",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    10300,
+    10800
+   ],
+   "scatola": [
+    [
+     2.2,
+     5.3
+    ],
+    [
+     -0.5,
+     0.15
+    ],
+    [
+     0.15,
+     1.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "flap",
+   "nodo": "Flap",
+   "lati": "dx",
+   "materiale": "paint",
+   "facce": [
+    6200,
+    6500
+   ],
+   "scatola": [
+    [
+     0.45,
+     2.35
+    ],
+    [
+     -0.75,
+     -0.2
+    ],
+    [
+     0.6,
+     1.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "carrello",
+   "nota": "fisso, con la carenatura",
+   "facce": [
+    12,
+    2240
+   ],
+   "scatola": [
+    [
+     -1.7,
+     1.7
+    ],
+    [
+     -1.9,
+     -0.4
+    ],
+    [
+     -1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "fusoliera",
+   "materiale": "paint",
+   "facce": [
+    44000,
+    47000
+   ],
+   "scatola": [
+    [
+     -0.7,
+     0.7
+    ],
+    [
+     -0.9,
+     0.7
+    ],
+    [
+     -1.6,
+     5.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "ali",
+   "materiale": "paint",
+   "facce": [
+    42000,
+    46000
+   ],
+   "scatola": [
+    [
+     -5.7,
+     5.7
+    ],
+    [
+     -0.9,
+     0.2
+    ],
+    [
+     -0.8,
+     1.7
+    ]
+   ]
+  },
+  {
+   "gruppo": "coda",
+   "materiale": "paint",
+   "facce": [
+    15000,
+    16500
+   ],
+   "scatola": [
+    [
+     -2.1,
+     2.1
+    ],
+    [
+     -0.3,
+     -0.1
+    ],
+    [
+     4.4,
+     5.3
+    ]
+   ]
+  },
+  {
+   "gruppo": "carenature",
+   "materiale": "paint",
+   "facce": [
+    3900,
+    4150
+   ],
+   "scatola": [
+    [
+     -0.8,
+     0.8
+    ],
+    [
+     -0.85,
+     -0.2
+    ],
+    [
+     -0.9,
+     2.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "poggiatesta",
+   "nota": "la gobba che chiudeva il tettuccio, portata subito dietro la testa del pilota",
+   "sposta": [
+    0,
+    0.0,
+    -0.45
+   ],
+   "chiudi": 2.5,
+   "materiale": "paint_side",
+   "facce": [
+    1000,
+    1100
+   ],
+   "scatola": [
+    [
+     -0.3,
+     0.3
+    ],
+    [
+     0.25,
+     0.75
+    ],
+    [
+     1.4,
+     2.35
+    ]
+   ]
+  },
+  {
+   "gruppo": "cofano",
+   "materiale": "paint",
+   "scatola": [
+    [
+     -0.7,
+     0.7
+    ],
+    [
+     -0.8,
+     0.75
+    ],
+    [
+     -1.6,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "scarichi",
+   "materiale": "Palette.*001",
+   "facce": [
+    72,
+    72
+   ],
+   "scatola": [
+    [
+     -0.5,
+     0.5
+    ],
+    [
+     -0.72,
+     -0.4
+    ],
+    [
+     -1.3,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "gruppo": "motore",
+   "scatola": [
+    [
+     -0.56,
+     0.56
+    ],
+    [
+     -0.6,
+     0.55
+    ],
+    [
+     -1.6,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "gruppo": "telai",
+   "nota": "montanti del parabrezza",
+   "materiale": "Palette.*001",
+   "colore": "#9C9D8D",
+   "ruvido": 0.6,
+   "facce": [
+    96,
+    808
+   ],
+   "scatola": [
+    [
+     -0.34,
+     0.34
+    ],
+    [
+     0.33,
+     0.9
+    ],
+    [
+     -0.25,
+     1.95
+    ]
+   ]
+  },
+  {
+   "gruppo": "cabina",
+   "scatola": [
+    [
+     -0.42,
+     0.42
+    ],
+    [
+     -0.6,
+     0.75
+    ],
+    [
+     -0.45,
+     1.4
+    ]
+   ]
+  },
+  {
+   "gruppo": "via2",
+   "nodo": "via",
+   "nota": "asta dell'antenna, che l'A5M non aveva lì",
+   "facce": [
+    40,
+    40
+   ],
+   "scatola": [
+    [
+     -0.1,
+     0.25
+    ],
+    [
+     0.4,
+     1.7
+    ],
+    [
+     -0.75,
+     -0.2
+    ]
+   ]
+  },
+  {
+   "gruppo": "particolari",
+   "scatola": [
+    [
+     -5.7,
+     5.7
+    ],
+    [
+     -1.0,
+     1.6
+    ],
+    [
+     -1.6,
+     5.8
+    ]
+   ]
+  }
+ ],
+ "taglia": [
+  {
+   "gruppo": "vetro",
+   "asse": "z",
+   "da": 0.445
+  },
+  {
+   "gruppo": "telai",
+   "asse": "z",
+   "da": 0.445
+  }
+ ],
+ "elica": {
+  "centro": [
+   0,
+   -0.01,
+   -1.67
+  ],
+  "raggio": 1.46,
+  "pale": 2,
+  "verso": 1
+ },
+ "superfici": {
+  "Timone": {
+   "da": "derive",
+   "asse": "y",
+   "tratti": [
+    {
+     "a": [
+      0,
+      -0.46,
+      5.04
+     ],
+     "b": [
+      0,
+      1.29,
+      5.04
+     ],
+     "a_dietro": [
+      0,
+      -0.46,
+      5.64
+     ],
+     "b_dietro": [
+      0,
+      1.29,
+      5.4
+     ],
+     "mezza_altezza": 0.2
+    }
+   ]
+  }
+ },
+ "carrello": {},
+ "fodera": [
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.7
+    ],
+    [
+     -0.8,
+     0.75
+    ],
+    [
+     -1.02,
+     1.7
+    ]
+   ],
+   "colore": "#55603F",
+   "dentro": 0.012,
+   "triangoli": 2000
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.7
+    ],
+    [
+     -0.8,
+     0.75
+    ],
+    [
+     -1.55,
+     -1.0
+    ]
+   ],
+   "colore": "#262B27",
+   "ruvido": 0.8,
+   "dentro": 0.03,
+   "triangoli": 2000
+  },
+  {
+   "gruppo": "poggiatesta",
+   "scatola": [
+    [
+     0,
+     0.4
+    ],
+    [
+     0.2,
+     0.8
+    ],
+    [
+     0.9,
+     2.0
+    ]
+   ],
+   "colore": "#3A3226",
+   "ruvido": 0.8,
+   "dentro": 0.012,
+   "triangoli": 300
+  }
+ ],
+ "triangoli": {
+  "Timone": 1100,
+  "fusoliera": 6500,
+  "cofano": 1500,
+  "ali": 6000,
+  "coda": 1600,
+  "carenature": 700,
+  "poggiatesta": 400,
+  "derive": 1500,
+  "equilibratore": 900,
+  "alettoni": 1000,
+  "flap": 900,
+  "elica": 2300,
+  "scarichi": 300,
+  "motore": 2000,
+  "telai": 900,
+  "cabina": 1300,
+  "particolari": 900,
+  "carrello": 3000,
+  "vetro": 700,
+  "lontano": 2700
+ },
+ "lontano": [
+  "fusoliera",
+  "cofano",
+  "ali",
+  "coda",
+  "carenature",
+  "poggiatesta",
+  "derive",
+  "equilibratore",
+  "alettoni",
+  "flap",
+  "Timone",
+  "carrello"
+ ],
+ "texture": 4096,
+ "ruvido": 0.55,
+ "normali_esatte": true,
+ "livrea": {
+  "nota": "Caccia della marina giapponese nei primi mesi di guerra: grigio chiaro verniciato, cofano nero, senza la coda rossa di prima della guerra",
+  "classi": {
+   "base": "#9c9d8d",
+   "nero": "#1b1e24"
+  },
+  "forza": 0.0,
+  "macchie": 0.12,
+  "zone": [
+   {
+    "colore": "#9C9D8D"
+   },
+   {
+    "nota": "cofano nero",
+    "colore": "#1b1e24",
+    "x": [
+     -0.75,
+     0.75
+    ],
+    "y": [
+     -0.9,
+     0.8
+    ],
+    "z": [
+     -1.7,
+     -0.77
+    ],
+    "sfuma": 0.004
+   },
+   {
+    "nota": "antiriflesso davanti al parabrezza",
+    "colore": "#1b1e24",
+    "su": [
+     0.55,
+     2
+    ],
+    "sfuma_su": 0.08,
+    "x": [
+     -0.22,
+     0.22
+    ],
+    "y": [
+     0.3,
+     0.9
+    ],
+    "z": [
+     -0.8,
+     -0.18
+    ],
+    "sfuma": 0.01
+   }
+  ],
+  "corda": [
+   {
+    "x": [
+     1.0,
+     3.0,
+     5.0
+    ],
+    "davanti": [
+     -0.62,
+     -0.6,
+     -0.45
+    ],
+    "dietro": [
+     1.42,
+     1.17,
+     0.75
+    ]
+   }
+  ],
+  "linee": [
+   {
+    "asse": "corda",
+    "linee": [
+     0.13,
+     0.36,
+     0.56
+    ],
+    "dove": {
+     "x": [
+      0.7,
+      5.3
+     ],
+     "y": [
+      -0.8,
+      0.15
+     ],
+     "z": [
+      -0.7,
+      1.4
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.75,
+     1.4,
+     2.0,
+     2.65,
+     3.3,
+     3.95,
+     4.6,
+     5.1
+    ],
+    "dove": {
+     "x": [
+      0.7,
+      5.3
+     ],
+     "y": [
+      -0.8,
+      0.15
+     ],
+     "z": [
+      -0.7,
+      1.4
+     ]
+    }
+   },
+   {
+    "asse": "z",
+    "linee": [
+     -0.45,
+     0.05,
+     2.3,
+     2.95,
+     3.55,
+     4.1
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.65
+     ],
+     "z": [
+      -0.7,
+      4.6
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     -0.4,
+     -0.05,
+     0.25
+    ],
+    "dove": {
+     "x": [
+      0.1,
+      0.65
+     ],
+     "z": [
+      -0.7,
+      4.6
+     ]
+    }
+   },
+   {
+    "asse": "x",
+    "linee": [
+     0.5,
+     1.0,
+     1.5
+    ],
+    "dove": {
+     "x": [
+      0.15,
+      2.0
+     ],
+     "y": [
+      -0.3,
+      -0.1
+     ],
+     "z": [
+      4.5,
+      5.5
+     ]
+    }
+   },
+   {
+    "asse": "y",
+    "linee": [
+     0.25,
+     0.6,
+     0.95
+    ],
+    "dove": {
+     "x": [
+      0,
+      0.11
+     ],
+     "y": [
+      0.1,
+      1.3
+     ],
+     "z": [
+      3.9,
+      5.65
+     ]
+    }
+   }
+  ],
+  "insegne": [
+   {
+    "forma": "hinomaru",
+    "lato": "sopra",
+    "centro": [
+     3.62,
+     0.07
+    ],
+    "misura": 1.0,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "sotto",
+    "centro": [
+     3.62,
+     0.07
+    ],
+    "misura": 1.0,
+    "specchio": true
+   },
+   {
+    "forma": "hinomaru",
+    "lato": "fianchi",
+    "centro": [
+     2.69,
+     -0.1
+    ],
+    "misura": 0.62
+   }
+  ]
+ },
+ "usura": {
+  "metallo": "#A7A9A6",
+  "scaglie": 0.35,
+  "metallico": 0.5,
+  "fumo": [
+   {
+    "da": [
+     0.36,
+     -0.6,
+     -0.6
+    ],
+    "lungo": 1.8,
+    "largo": 0.13,
+    "forza": 0.5
+   }
+  ],
+  "consumo": [
+   {
+    "dove": {
+     "su": [
+      -0.2,
+      2
+     ],
+     "x": [
+      0.6,
+      5.3
+     ],
+     "z": [
+      -0.7,
+      -0.2
+     ],
+     "y": [
+      -0.8,
+      0.15
+     ]
+    },
+    "quanto": 0.16
+   },
+   {
+    "dove": {
+     "su": [
+      0.3,
+      2
+     ],
+     "x": [
+      0.6,
+      1.6
+     ],
+     "z": [
+      -0.6,
+      1.4
+     ],
+     "y": [
+      -0.8,
+      0
+     ]
+    },
+    "quanto": 0.18
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.65
+     ],
+     "y": [
+      -0.6,
+      0.7
+     ],
+     "z": [
+      -1.55,
+      0.2
+     ]
+    },
+    "quanto": 0.16
+   },
+   {
+    "dove": {
+     "x": [
+      0,
+      0.6
+     ],
+     "y": [
+      -0.6,
+      0.7
+     ],
+     "z": [
+      0.2,
+      5
+     ]
+    },
+    "quanto": 0.08
+   }
+  ]
+ },
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/cdeb6a704bb04442bfa7f65f09fe4160 «Nakajima Ki-27 Otsu»",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026",
+   "modifiche": "In Blender 5.3 con strumenti/modelli/monta_pezzi.py e la ricetta a5m.json: messo in linea di volo, controfigura dell'A5M: tolte coccarde, antenna, fascia rossa e la parte dietro del tettuccio, ali accorciate a 11 metri, livrea della marina, parti mobili sui perni, timone ritagliato lungo la linea dell'originale, meno triangoli, versione da lontano."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Colori degli interni, dei vetri e dell'elica dall'originale; vernici, giunti e insegne disegnati dallo script (strumenti/modelli/livrea.py); occlusione calcolata in Blender",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "prova_licenza": "Pagina del modello su Sketchfab: CC0 1.0 Universal, letta il 22/12/2026"
+  }
+ ],
+ "scheda": {
+  "versione": 1,
+  "dal": "1941-12-07",
+  "al": "1942-12-31",
+  "licenza": "cc0",
+  "tettuccio": "trasparente",
+  "uso": "Caccia della marina giapponese a carrello fisso: isole Marshall (op1-m3), Giappone (op2-m1), portaerei Shoho nel Mar dei Coralli (op2-m3, op2-g1).",
+  "lontano_da": 300,
+  "elica_raggio": 1.46,
+  "elica_pale": 2,
+  "carrello": "fisso, con le ruote carenate",
+  "controfigura": "Nakajima Ki-27",
+  "punti": {
+   "carichi": [
+    [
+     1.7,
+     -0.55,
+     0.2
+    ],
+    [
+     -1.7,
+     -0.55,
+     0.2
+    ]
+   ],
+   "occhi": [
+    [
+     0,
+     0.6,
+     0.74
+    ]
+   ],
+   "bocche": [
+    [
+     0.14,
+     0.575,
+     -1.42
+    ],
+    [
+     -0.14,
+     0.575,
+     -1.42
+    ]
+   ],
+   "scarichi": [
+    [
+     0.36,
+     -0.6,
+     -0.6
+    ],
+    [
+     -0.36,
+     -0.6,
+     -0.6
+    ]
+   ],
+   "luci": [
+    [
+     5.4,
+     0.13,
+     -0.3
+    ],
+    [
+     -5.4,
+     0.13,
+     -0.3
+    ],
+    [
+     0,
+     0.05,
+     5.62
+    ]
+   ],
+   "serbatoi": [
+    [
+     1.1,
+     -0.5,
+     0.2
+    ],
+    [
+     -1.1,
+     -0.5,
+     0.2
+    ]
+   ],
+   "dorso": [[0.28, 1.36, 2.6]],
+   "ala": [[3.03, 0.74, 1.47]],
+   "muso": [[0.28, 1.2, -0.12]],
+   "coda": [[0.0, 1.76, 5.48]]
+  },
+  "da_rifare": [
+   "È una controfigura: un Ki-27 dell'esercito al posto dell'A5M4, che non si trova con una licenza usabile. L'A5M4 aveva le ali ellittiche e l'elica a tre pale; qui le ali finiscono dritte e le pale sono due.",
+   "Sulla deriva non c'è la sigla: S-1xx per il gruppo Chitose alle Marshall, un'altra sulla Shoho. Alle Marshall la coda era ancora rossa."
+  ],
+  "fonti": {
+   "misure": "Apertura 11,00 m, lunghezza 7,565 m (A5M4); il Ki-27 è 11,31 x 7,53 m",
+   "livrea": "Cofano nero, coda rossa tolta nella primavera del 1942, sigla S-123 del gruppo Chitose nel febbraio 1942: j-aircraft.com/faq/A5M.htm. Tinta del grigio [DA VERIFICARE]"
+  }
+ },
+ "cruscotto": {"disegno": "giappone", "scatola": [[-0.28, 0.28], [0.22, 0.53], [0.08, 0.24]], "alto": 0.505, "largo": 0.54}
+}

@@ -9,7 +9,6 @@ extends Node3D
 const SUONO: float = 343.0              ## m/s
 const RISERVATE: int = 5                ## voci fuori dal gruppo: musica (2 mentre cambia), voce, interfaccia (2)
 const CODA_MASSIMA: int = 200
-const COMBATTIMENTO: float = 12.0       ## s di musica d'ingaggio dopo l'ultimo colpo
 
 static var attivo: DirettoreAudio
 
@@ -24,6 +23,7 @@ var motori: MotoriAudio
 var ambiente: AmbienteAudio
 var raffiche: RafficheAudio
 var musica: MusicaAudio
+var regia_musica: RegiaMusica
 var radio_am: RadioAM
 var parlato: RadioAudio
 var coda_radio: CodaRadio
@@ -35,12 +35,12 @@ var abbassamento: float = 0.0           ## dB tolti adesso al mondo perché qual
 var coda: Array[Dictionary] = []        ## suoni in viaggio: {chiavi, pos, quando, db, scala}
 
 var _ora: float = 0.0                   ## secondi di simulazione sentiti
-var _combattimento: float = -100.0
-var _tensione: float = -100.0
 var _ascolto_prima: Vector3 = Vector3.INF
 var _vel_ascolto: Vector3 = Vector3.ZERO
 var _mondo_db: float = 0.0
 var _musica_db: float = 0.0
+var _musica_radio_db: float = 0.0      ## dB tolti alla musica mentre qualcuno parla: meno che al mondo, se no alla radio sparisce
+var _spari_db: float = 0.0             ## dB tolti alla musica mentre spara chi gioca
 var _tiene_giu: float = 0.0            ## s per cui il mondo resta basso dopo l'ultima voce
 var _filmato: Filmato
 
@@ -56,6 +56,7 @@ func _ready() -> void:
 	ambiente = AmbienteAudio.new(tab, voci)
 	raffiche = RafficheAudio.new(tab, voci)
 	musica = MusicaAudio.new(tab, self)
+	regia_musica = RegiaMusica.new(tab.grezza["musica"]["regia"])
 	radio_am = RadioAM.new(tab, self)
 	parlato = RadioAudio.new(tab, voci, self)
 	coda_radio = CodaRadio.new(tab, parlato)
@@ -159,7 +160,7 @@ func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 		chiavi = per_nome[String(e.nome)]
 	var su_di_me: bool = mio and riga.has("su_di_me")
 	if su_di_me:
-		chiavi = riga["su_di_me"]
+		chiavi = (riga.get("su_di_me_per_nome", {}) as Dictionary).get(String(e.nome), riga["su_di_me"])
 	var db: float = 0.0
 	var scala: float = 1.0
 	# un siluro che non trova niente affonda in silenzio; uno difettoso batte sullo scafo e basta
@@ -206,7 +207,11 @@ func _senti_combattimento(e: Evento, io: Aereo, mio: bool) -> void:
 	if e.tipo == Evento.Tipo.SPARO and (mio or vicino) \
 			or e.tipo == Evento.Tipo.COLPO_AEREO and (mio or e.da == io.id) \
 			or e.tipo == Evento.Tipo.SCOPPIO_FLAK and vicino:
-		_combattimento = _ora
+		regia_musica.colpi(_ora)
+	elif e.tipo == Evento.Tipo.ABBATTUTO:
+		var m: Mezzo = Sessione.partita.mezzo(e.chi)
+		if m != null and m.squadra != io.squadra:
+			regia_musica.caduto(_ora, m.pos.distance_to(io.pos))
 
 
 func fotogramma(delta: float) -> void:
@@ -237,7 +242,7 @@ func fotogramma(delta: float) -> void:
 	sistema.aggiorna(p)
 	coda_radio.aggiorna(vero)
 	parlato.aggiorna(vero)
-	_musica(p, io, vero)
+	_musica(p, vero)
 	_abbassa(vero)
 
 
@@ -254,25 +259,10 @@ func _consegna(qui: Vector3) -> void:
 			i += 1
 
 
-func _musica(p: Partita, io: Aereo, delta: float) -> void:
-	var t: Dictionary = tab.grezza["musica"]["tensione"]
-	if io != null and io.vivo:
-		var vicino: float = INF
-		for a: Aereo in p.aerei:
-			if a.vivo and a.squadra != io.squadra:
-				vicino = minf(vicino, a.pos.distance_to(io.pos))
-		if vicino < 700.0:
-			_combattimento = _ora
-		if vicino < float(t["entro_m"]):
-			_tensione = _ora
-	var stato: StringName = &"calma"
-	if _ora - _combattimento < COMBATTIMENTO:
-		stato = &"ingaggio"
-	elif _ora - _tensione < float(t["resta_s"]):
-		stato = &"tensione"
+func _musica(p: Partita, delta: float) -> void:
 	radio_am.aggiorna(delta)
 	musica.coperta = radio_am.copre_la_musica()
-	musica.chiedi(stato)
+	musica.chiedi(regia_musica.scegli(_ora, p, musica.silenzio))
 	musica.aggiorna(delta)
 
 
@@ -307,7 +297,12 @@ func _abbassa(delta: float) -> void:
 	abbassamento = move_toward(abbassamento, radio_db, delta * (120.0 if radio_db < abbassamento else 25.0))
 	var kill_db: float = float(tab.grezza.get("kill_cam_mondo_db", -9.0)) if musica.silenzio else 0.0
 	_mondo_db = move_toward(_mondo_db, kill_db, delta * 30.0)
-	_musica_db = abbassamento
+	# sotto i propri spari la musica si fa da parte in fretta e torna piano: davanti ci stanno le armi
+	var spari_db: float = float(tab.grezza["musica"].get("sotto_i_miei_spari_db", 0.0)) if raffiche.sparo_io() else 0.0
+	_spari_db = move_toward(_spari_db, spari_db, delta * (60.0 if spari_db < _spari_db else 6.0))
+	var musica_radio: float = float(tab.grezza["musica"].get("radio_abbassa_db", -6.0)) if _tiene_giu > 0.0 else 0.0
+	_musica_radio_db = move_toward(_musica_radio_db, musica_radio, delta * (60.0 if musica_radio < _musica_radio_db else 12.0))
+	_musica_db = _musica_radio_db + _spari_db
 	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db)
 
 
@@ -374,14 +369,15 @@ func azzera() -> void:
 	radio_am.azzera()
 	musica.ferma()
 	voci.ferma_tutto()
-	_combattimento = -100.0
-	_tensione = -100.0
+	regia_musica.azzera()
 	_ora = 0.0
 	_ascolto_prima = Vector3.INF
 	_vel_ascolto = Vector3.ZERO
 	abbassamento = 0.0
 	_mondo_db = 0.0
 	_musica_db = 0.0
+	_musica_radio_db = 0.0
+	_spari_db = 0.0
 	BusAudio.tettuccio(false)
 	BusAudio.abbassa(0.0, 0.0)
 

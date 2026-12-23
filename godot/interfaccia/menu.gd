@@ -9,11 +9,15 @@ signal chiede(azione: StringName, dati: Dictionary)   ## lo ascolta Principale (
 @export var apre_hangar: bool = false
 
 const SCENA_HANGAR: String = "res://interfaccia/hangar/hangar.tscn"
-const BASSO: float = 420.0         ## punti: sotto, è un telefono di lato
+const MOTORE: String = "res://audio/suoni/motore_radiale_basso.ogg"
+const AVVIAMENTO: float = 0.95     ## secondi fra VOLA e il cambio di schermata: il motore prende e la camera va sull'elica
 const SCENA_IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.tscn"
 
 ## l'account è di un'altra area: la voce compare solo se la sua scena c'è
 static var scena_conto: String = "res://interfaccia/conto/conto.tscn"
+static var _studio: bool = false   ## il sito ha già detto che chi gioca è l'amministratore
+## l'apertura si vede una volta sola: tornando da un volo si è subito nell'hangar
+static var _gia_aperto: bool = false
 
 var hangar: HangarScena
 var casa: PaginaCasa
@@ -21,11 +25,13 @@ var vista: PaginaHangar
 var pagina: StringName = &"casa"
 var sopra: Control = null          ## ciò che è aperto sopra la pagina, o nessuno
 var cartoncino: PannelloMenu = null  ## i dati dell'aereo, nell'hangar
+var officina: PannelloMenu = null    ## l'officina del pilota, nell'hangar
 
 var _ui: Control = Control.new()
 var _velo: ColorRect = ColorRect.new()
 var _ritorno: Control = null       # chi aveva il fuoco prima di aprire sopra
 var _povero_di_prima: bool = false
+var _in_partenza: bool = false     # il motore sta partendo: si aspetta solo di uscire
 
 
 func _ready() -> void:
@@ -52,9 +58,10 @@ func _ready() -> void:
 	_ui.theme = TemaUI.tema()
 	_ui.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # le scritte arrivano già tradotte
 	strato.add_child(_ui)
-	casa = PaginaCasa.new(ResourceLoader.exists(scena_conto))
+	casa = PaginaCasa.new()
 	casa.voce.connect(apri_voce)
 	casa.vola.connect(vola)
+	casa.trascina.connect(hangar.trascina)
 	_ui.add_child(casa)
 	vista = PaginaHangar.new()
 	vista.visible = false
@@ -63,6 +70,7 @@ func _ready() -> void:
 	vista.vernice.connect(_vernice)
 	vista.carico.connect(_carico)
 	vista.dati.connect(_apri_dati)
+	vista.officina.connect(_apri_officina)
 	vista.vola.connect(vola)
 	vista.orbita.connect(hangar.orbita)
 	_ui.add_child(vista)
@@ -88,6 +96,21 @@ func _ready() -> void:
 	hangar.mostra(SceltaVolo.aereo)
 	_aereo_cambiato()
 	KitMenu.fuoco(casa.tasto_vola)
+	if not _gia_aperto and not apre_hangar:
+		hangar.apertura()
+	casa.entra(0.0 if _gia_aperto else 0.45)
+	_cerca_studio()
+
+
+## lo studio delle missioni: la voce compare solo a chi il sito lo apre
+func _cerca_studio() -> void:
+	var conto: ServizioConto = Archivio.conto()
+	if not _studio and conto is ServizioTornil:
+		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
+	if _studio and is_inside_tree():
+		casa.mostra_studio()
+		impagina()
+	_gia_aperto = true
 	if apre_hangar:
 		apri_hangar()
 		hangar.vai_vicino(true, true)
@@ -122,8 +145,9 @@ func impagina() -> void:
 	var p: float = KitMenu.punto(v)
 	var area: Rect2 = KitMenu.area(v)
 	_ui.theme.default_font_size = int(16.0 * p)
-	casa.impagina(area, p)
-	vista.impagina(area, p)
+	var grande: float = KitMenu.punto_scena(v)
+	casa.impagina(area, grande)
+	vista.impagina(area, grande)
 	var largo: Rect2 = casa.riquadro
 	if sopra is PannelloMenu:
 		var in_piedi: bool = area.size.x < area.size.y
@@ -131,6 +155,8 @@ func impagina() -> void:
 		largo = _accanto(area)
 	if cartoncino != null:
 		cartoncino.impagina(vista.rett_scheda, p, PannelloMenu.Dove.GIU if area.size.x < area.size.y else PannelloMenu.Dove.SU)
+	if officina != null:
+		officina.impagina(vista.rett_officina, p, PannelloMenu.Dove.GIU if area.size.x < area.size.y else PannelloMenu.Dove.SU)
 	hangar.imposta_riquadri(largo, vista.riquadro)
 
 
@@ -166,12 +192,14 @@ func apri_hangar() -> void:
 
 
 func torna_casa() -> void:
+	_chiudi_officina()
 	_chiudi_dati()
 	pagina = &"casa"
 	vista.visible = false
 	casa.visible = true
 	hangar.vai_vicino(false)
 	impagina()
+	casa.entra()
 	KitMenu.fuoco(casa.tasti[&"hangar"])
 
 
@@ -179,33 +207,43 @@ func apri_voce(quale: StringName) -> void:
 	match quale:
 		&"hangar":
 			apri_hangar()
+		&"scuola":                                  # un tocco e si è in volo: chi impara non deve scegliere niente
+			SceltaVolo.scegli(&"scuola")
+			_scrivi_casa()
+			vola()
 		&"volo":
-			_apri(PannelloMenu.new("CHOOSE YOUR FLIGHT", _righe_volo))
+			var battaglie: SchermoBattaglie = SchermoBattaglie.new()
+			battaglie.scelta.connect(_scegli_volo)
+			_apri(battaglie, quale)
+			battaglie.entra()
 		&"campagna":
 			var campagna: SchermoCampagna = SchermoCampagna.new()
 			campagna.vola.connect(vola)
 			campagna.missione_scelta.connect(_scrivi_casa)
-			_apri(campagna)
+			_apri(campagna, quale)
 		&"pilota":
-			_apri(PannelloMenu.new("PILOT", _righe_pilota))
+			_apri(PannelloMenu.new("PILOT", _righe_pilota), quale)
 		&"classifica":
 			var classifica: SchermoClassifica = SchermoClassifica.new()
 			classifica.accedi.connect(func() -> void:
 				chiudi_sopra()
 				apri_voce(&"account"))
-			_apri(classifica)
+			_apri(classifica, &"pilota")
 		&"impostazioni":
 			var s: Control = (load(SCENA_IMPOSTAZIONI) as PackedScene).instantiate() as Control
-			_apri(s)
+			_apri(s, quale)
 		&"esci":
 			PaginaWeb.esci()
 		&"intero":
 			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
+		&"studio":
+			PaginaWeb.apri_studio()
 		&"account":
-			_apri((load(scena_conto) as PackedScene).instantiate() as Control)
+			_apri((load(scena_conto) as PackedScene).instantiate() as Control, &"pilota")
 
 
-func _apri(c: Control) -> void:
+## mette `c` sopra la pagina; intanto la camera va alla ripresa di quel posto (HangarScena.PRESE)
+func _apri(c: Control, ripresa: StringName) -> void:
 	if sopra != null:
 		return
 	_ritorno = get_viewport().gui_get_focus_owner()
@@ -213,9 +251,14 @@ func _apri(c: Control) -> void:
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	_velo.visible = c is PannelloMenu   # le impostazioni hanno il loro
-	hangar.visible = not c is SchermoCampagna   # la carta copre tutto: l'hangar sotto non si disegna
+	hangar.riprendi(ripresa)
 	casa.visible = false
 	_ui.add_child(c)
+	if c is SchermoCampagna:        # la carta copre tutto: quando è arrivata, l'hangar sotto non si disegna più
+		_sfuma(c, func() -> void: hangar.visible = sopra != c)
+	elif c is PannelloMenu:
+		var in_piedi: bool = KitMenu.area(get_viewport()).size.aspect() < 1.0
+		MosseUI.entra(c, (Vector2(0.0, 60.0) if in_piedi else Vector2(-60.0, 0.0)) * KitMenu.punto(get_viewport()))
 	if c is PannelloMenu:
 		(c as PannelloMenu).misurato.connect(func() -> void: hangar.imposta_riquadri(_accanto(KitMenu.area(get_viewport())), vista.riquadro))
 	for segnale: StringName in [&"chiusa", &"chiuso"]:
@@ -227,6 +270,17 @@ func _apri(c: Control) -> void:
 		(c as PannelloMenu).primo_fuoco()
 
 
+## compare in dissolvenza; `poi` quando è tutta lì (subito, senza movimento)
+static func _sfuma(c: Control, poi: Callable) -> void:
+	if not MosseUI.vive():
+		poi.call()
+		return
+	c.modulate.a = 0.0
+	var t: Tween = c.create_tween()
+	t.tween_property(c, ^"modulate:a", 1.0, 0.4).set_delay(0.12)
+	t.tween_callback(poi)
+
+
 func chiudi_sopra() -> void:
 	if sopra == null:
 		return
@@ -235,7 +289,10 @@ func chiudi_sopra() -> void:
 	sopra = null
 	_velo.visible = false
 	hangar.visible = true
+	hangar.riprendi(&"casa")
 	casa.visible = pagina == &"casa"
+	if casa.visible:
+		casa.entra()
 	for pag: Control in [casa, vista]:
 		pag.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	hangar.comandi_attivi = true
@@ -250,11 +307,23 @@ func chiudi_sopra() -> void:
 func indietro() -> void:
 	if sopra != null:
 		chiudi_sopra()
+	elif officina != null:
+		_chiudi_officina()
+		KitMenu.fuoco(vista.tasto_officina)
 	elif cartoncino != null:
 		_chiudi_dati()
 		KitMenu.fuoco(vista.tasto_dati)
 	elif pagina == &"hangar":
 		torna_casa()
+
+
+## qualunque tocco risveglia la scena; il puntatore la muove appena, come se ci si sporgesse
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and (e as InputEventMouseMotion).button_mask == 0:
+		var meta: Vector2 = get_viewport().get_visible_rect().size * 0.5
+		hangar.guarda_verso(((e as InputEventMouseMotion).position - meta) / meta)
+	elif e.is_pressed():
+		hangar.sveglia()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -294,7 +363,11 @@ func _aereo_cambiato() -> void:
 		SceltaVolo.livrea = _livrea_di(a)
 	casa.aggiorna(nome)
 	var nessuna: Array[Dictionary] = []
+	vista.bloccato = a != null and not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
 	vista.mostra(nome, a.livree if a != null else nessuna, _livrea_di(a), hangar.elenco.size())
+	_vesti_scritte()
+	if officina != null:
+		officina.aggiorna()
 	if cartoncino != null:
 		cartoncino.free()
 		cartoncino = null
@@ -312,6 +385,52 @@ func _vernice(id: StringName) -> void:
 func _carico() -> void:
 	SceltaVolo.prossimo_carico()
 	impagina()
+
+
+## le scritte dell'officina sull'aereo in mostra; col pannello aperto il pilota siede in cabina e si vede il casco
+func _vesti_scritte() -> void:
+	if hangar.aereo != null:
+		var id: String = String(hangar.aereo.id)
+		hangar.aereo.personalizza(RegoleOfficina.scritte(Archivio.officina(), id), officina != null)
+		hangar.sveglia()
+
+
+func _apri_officina() -> void:
+	if officina != null or hangar.aereo == null:
+		return
+	_chiudi_dati()
+	vista.officina_aperta = true
+	officina = PannelloMenu.new("WORKSHOP", _righe_officina)
+	officina.name = "Officina"
+	officina.chiuso.connect(func() -> void:
+		_chiudi_officina()
+		KitMenu.fuoco(vista.tasto_officina))
+	vista.add_child(officina)
+	_vesti_scritte()
+	impagina()
+	officina.primo_fuoco()
+
+
+func _chiudi_officina() -> void:
+	if officina == null:
+		return
+	vista.remove_child(officina)
+	officina.queue_free()
+	officina = null
+	vista.officina_aperta = false
+	_vesti_scritte()
+	impagina()
+
+
+func _righe_officina(c: VBoxContainer, p: float) -> void:
+	var a: AereoHangar = hangar.aereo
+	if a == null:
+		return
+	OfficinaRighe.riempi(c, p, String(a.id), a.scheda, func() -> void:
+		vista.bloccato = not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
+		vista.mostra(a.scheda.nome, a.livree, _livrea_di(a), hangar.elenco.size())
+		if officina != null:
+			officina.aggiorna.call_deferred(), _vesti_scritte)
 
 
 func _apri_dati() -> void:
@@ -342,8 +461,14 @@ func _chiudi_dati() -> void:
 	impagina()
 
 
-## fa partire il volo scelto
+## fa partire il volo scelto: la richiesta parte quando il motore ha preso
 func vola() -> void:
+	if _in_partenza:
+		return
+	# dall'hangar, in volo libero, con un aereo non ancora proprio: si va a comprarlo
+	if pagina == &"hangar" and vista.bloccato and SceltaVolo.modalita != &"campagna":
+		_apri_officina()
+		return
 	if not hangar.elenco.is_empty():
 		SceltaVolo.aereo = hangar.elenco[hangar.voluto]
 		var s: SchedaMezzo = CatalogoHangar.scheda(SceltaVolo.aereo)
@@ -355,20 +480,57 @@ func vola() -> void:
 		SceltaVolo.aereo = &""
 		SceltaVolo.livrea = &""
 	SceltaVolo.scegli(SceltaVolo.modalita)
+	if not MosseUI.vive() or hangar.aereo == null or not hangar.visible:
+		chiede.emit(&"gioca", SceltaVolo.richiesta())
+		return
+	_in_partenza = true
+	KitMenu.suono(&"conferma")
+	_metti_in_moto()
+	await get_tree().create_timer(AVVIAMENTO).timeout
+	if not is_inside_tree():
+		return
 	chiede.emit(&"gioca", SceltaVolo.richiesta())
+	# se si rinuncia a scaricare il volo si resta qui: la sala torna com'era, dietro alla schermata che la copre
+	await get_tree().create_timer(1.5).timeout
+	if is_inside_tree():
+		_torna_in_sala()
+
+
+func _metti_in_moto() -> void:
+	casa.esce()
+	vista.visible = false
+	_chiudi_dati()
+	hangar.vai_vicino(false)
+	hangar.imposta_riquadri(Rect2(0.04, 0.08, 0.92, 0.84), vista.riquadro)
+	hangar.metti_in_moto()
+	if ResourceLoader.exists(MOTORE):          # nel browser il rumore dei motori arriva col primo volo
+		var suono: AudioStreamPlayer = AudioStreamPlayer.new()
+		suono.stream = load(MOTORE) as AudioStream
+		suono.bus = &"Effetti" if AudioServer.get_bus_index(&"Effetti") >= 0 else &"Master"
+		suono.volume_db = -26.0
+		suono.pitch_scale = 0.45
+		add_child(suono)
+		suono.play()
+		var t: Tween = create_tween().set_parallel(true)
+		t.tween_property(suono, ^"pitch_scale", 1.0, AVVIAMENTO).set_trans(Tween.TRANS_QUAD)
+		t.tween_property(suono, ^"volume_db", -5.0, AVVIAMENTO * 0.7)
+		t.chain().tween_property(suono, ^"volume_db", -40.0, 0.6)
+		t.chain().tween_callback(suono.queue_free)
+
+
+func _torna_in_sala() -> void:
+	_in_partenza = false
+	hangar.spegni_motore()
+	hangar.riprendi(&"casa", 0.0)
+	casa.visible = pagina == &"casa"
+	vista.visible = pagina == &"hangar"
+	hangar.vai_vicino(vista.visible, true)
+	casa.entra()
+	impagina()
+	hangar.dormi()
 
 
 # ---------------------------------------------------------------- contenuto dei cartoncini
-
-func _righe_volo(c: VBoxContainer, p: float) -> void:
-	var missione: Dictionary = SceltaVolo.dati_missione(SceltaVolo.missione_campagna)
-	if KitMenu.area(get_viewport()).size.y / p < BASSO:      # su un telefono di lato i cinque voli si vedono tutti senza scorrere
-		c.add_theme_constant_override("separation", int(4.0 * p))
-		p *= 0.86
-	for m: StringName in SceltaVolo.MODALITA:
-		var spiega: String = str(missione["nome"]) if m == &"campagna" else Traduzioni.t(SceltaVolo.spiega(m))
-		c.add_child(RigheMenu.voce(Traduzioni.t(SceltaVolo.NOMI_MODALITA[m]), spiega, SceltaVolo.modalita == m, func() -> void: _scegli_volo(m), p))
-
 
 ## un volo libero è già scelto così; in campagna manca la missione, e si va alla carta
 func _scegli_volo(modalita: StringName) -> void:
@@ -381,6 +543,7 @@ func _scegli_volo(modalita: StringName) -> void:
 
 
 func _scrivi_casa() -> void:
+	SceltaVolo.anticipa()
 	if hangar.aereo == null:
 		casa.aggiorna("")
 		return
@@ -395,8 +558,14 @@ func _righe_pilota(c: VBoxContainer, p: float) -> void:
 	for id: String in pilota["medaglie"]:
 		medaglie.append(Traduzioni.t(RegoleCarriera.NOMI_MEDAGLIA.get(id, id)))
 	var completate: int = SceltaVolo.campagna().filter(func(id: StringName) -> bool: return Archivio.missione(id)["riuscite"] > 0).size()
+	if ResourceLoader.exists(scena_conto):
+		var conto: Button = RigheMenu.voce(Traduzioni.t("ACCOUNT"), str(pilota["nominativo"]), false, func() -> void:
+			chiudi_sopra()
+			apri_voce(&"account"), p)
+		conto.name = "Account"
+		c.add_child(conto)
 	c.add_child(RigheMenu.titoletto(Traduzioni.t("PILOT RECORD"), p))
-	if not str(pilota["nominativo"]).is_empty():
+	if not str(pilota["nominativo"]).is_empty() and not ResourceLoader.exists(scena_conto):
 		c.add_child(RigheMenu.testo(pilota["nominativo"], p, 16.0, TemaUI.AMBRA))
 	c.add_child(RigheMenu.dato(Traduzioni.t("Rank"), Traduzioni.t(pilota["grado_nome"]), p))
 	c.add_child(RigheMenu.dato(Traduzioni.t("Flights"), str(int(pilota["voli"])), p))

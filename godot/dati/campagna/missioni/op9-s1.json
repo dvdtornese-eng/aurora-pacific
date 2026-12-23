@@ -105,7 +105,7 @@
   {"id": "acqua_buca", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "finito", "secondi": 6}, {"tipo": "dopo", "innesco": "torre_giu", "secondi": 0}]}, "allora": [{"tipo": "radio", "battuta": "op9-s1.radio.acqua_buca"}]},
   {"id": "lontano", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 35}, {"tipo": "distanza", "a": "giocatore", "b": "fila_2", "sopra_m": 10500}]}, "allora": [{"tipo": "radio", "battuta": "op9-s1.radio.lontano", "urgente": true}]}
  ],
- "ripiego_modelli": {"d3a": "b5n"},
+ "ripiego_modelli": {},
  "storici": [
   {"campo": "ambiente.data", "fatto": "Il 27 ottobre 34 P-38 atterrarono a Tacloban per restarvi", "fonti": ["F11"]},
   {"campo": "gruppi.val_a", "fatto": "Al crepuscolo dello stesso giorno 12 aerei giapponesi, Oscar e Val, bombardarono la zona e cercarono più volte di mitragliare la pista", "fonti": ["F11"]},

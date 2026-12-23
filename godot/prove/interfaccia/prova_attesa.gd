@@ -38,8 +38,9 @@ func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
 	var tutto: PackedStringArray = elenco.duplicate()
 	var missioni: PackedStringArray = Preparazione.file_del_gioco(".json", Campagna.CARTELLA + "missioni/")
 	verifica(missioni.size() >= 8, "le missioni della campagna e dei modi (%d)" % missioni.size())
-	for via_json: String in missioni:
-		var altra: Dictionary = Campagna.missione(StringName(via_json.get_file().get_basename()))
+	var tutte: Array = Array(missioni).map(func(via: String) -> Dictionary: return Campagna.missione(StringName(via.get_file().get_basename())))
+	tutte.append(Modi.missione(&"libera", {"aereo": "f4u", "carico": "bombe", "seme": 3}))      # i razzi li porta solo la battaglia libera
+	for altra: Dictionary in tutte:
 		for via: String in Preparazione.risorse(altra, Preparazione.partita_di(altra)):
 			if not tutto.has(via):
 				tutto.append(via)
@@ -55,6 +56,8 @@ func prova_l_elenco_viene_dai_dati_e_non_lascia_fuori_scene() -> void:
 ## il pilota da vicino si compilava alla prima occhiata da vicino, in volo: ora c'è un passo per squadra, che ne mostra uno di qua e uno
 ## di là dallo stacco. (Che in volo non nasca più niente lo conta la scheda grafica: giro «volo» di prova-web.mjs)
 func prova_il_pilota_da_vicino_e_da_lontano() -> void:
+	Preparazione._armi_pronte = false         # sono condivisi: una prova di prima può aver già preparato il pilota
+	Preparazione.gia_visti.clear()
 	var a: Attesa = _nuova(radice)
 	a.preparazione.elenca(&"op3-m1", false, true)
 	var chiavi: Array = a.preparazione.passi.map(func(x: Dictionary) -> String: return x["chiave"])

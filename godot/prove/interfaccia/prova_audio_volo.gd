@@ -295,8 +295,8 @@ func prova_la_musica_cambia_a_battuta() -> void:
 	var quando: float = await misura.call()
 	vicino(quando, battuta, 0.3, "il cambio aspetta la fine della battuta")
 	nota("ingaggio chiesto a 0,5 s, partito a %.2f s (battuta %.2f s)" % [quando, battuta])
-	_avanti(DirettoreAudio.COMBATTIMENTO + 1.0)
-	uguale(d.musica.stato, &"calma", "finito il combattimento torna calma")
+	_avanti(float(d.tab.grezza["musica"]["regia"]["battaglia_s"]) + 1.0)
+	uguale(d.musica.stato, &"ripresa", "finito il combattimento si riparte con un'altra musica")
 	var fine: Evento = Evento.new(Evento.Tipo.FINE)
 	fine.nome = &"sconfitta"
 	d.evento(fine)
@@ -330,9 +330,12 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	d.radio(null, 1.0)
 	_avanti(0.3)
 	verifica(BusAudio.acceso(&"Voci", "radio_alti") and BusAudio.acceso(&"Voci", "radio_bassi"), "filtro del 1942 acceso")
-	uguale(_quante(&"squelch_apri") + _quante(&"fruscio"), 2, "squelch d'apertura e fruscio")
+	# lo squelch è brevissimo e su una macchina carica può essere già finito: si guarda che sia partito (23/12, rosso una volta su tante)
+	verifica(d.voci._ultima.has(&"squelch_apri") and _quante(&"squelch_apri") <= 1 and _quante(&"fruscio") == 1, "squelch d'apertura e fruscio")
 	verifica(d.abbassamento <= -8.0, "il mondo scende di %.1f dB" % d.abbassamento)
 	vicino((BusAudio.effetto(&"Motori", "abbassa") as AudioEffectAmplify).volume_db, d.abbassamento, 0.01, "davvero sul bus Motori")
+	var sotto: float = (BusAudio.effetto(&"Musica", "abbassa") as AudioEffectAmplify).volume_db
+	verifica(sotto >= -7.0 and sotto <= -3.0, "sotto le voci la musica si fa da parte ma resta: %.1f dB" % sotto)
 	_avanti(1.5)
 	verifica(not d.parlato.trasmette and not BusAudio.acceso(&"Voci", "radio_alti"), "chiuso il canale, filtro spento")
 	for i: int in 30:                       # lo squelch di chiusura suona in tempo vero: su una macchina occupata ci mette di più
@@ -345,7 +348,8 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	d.azzera()
 	d.radio(parola)
 	d.fotogramma(DT)
-	uguale(_quante(&"squelch_apri"), 1, "uno squelch solo")
+	# lo squelch è brevissimo: su un computer lento può essere già finito. Si guarda che sia partito (e mai due insieme)
+	verifica(d.voci._ultima.has(&"squelch_apri") and _quante(&"squelch_apri") <= 1, "uno squelch solo")
 	verifica(d.parlato.lettore.playing and d.parlato.lettore.bus == &"Voci", "la voce passa dal bus Voci")
 	d.voce(parola)
 	verifica(not BusAudio.acceso(&"Voci", "radio_alti") and not d.parlato.trasmette and d.parlato.lettore.playing,

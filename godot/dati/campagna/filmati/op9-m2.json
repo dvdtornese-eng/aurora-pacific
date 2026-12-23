@@ -1,0 +1,14 @@
+{
+ "_come_si_legge": "Sequenza d'apertura: inquadrature sulla partita vera, formato in testa a regia/filmato.gd. È il primo quarto di minuto della missione: la radio la dicono gli inneschi della missione, così si sente anche se il filmato si salta. Pomeriggio con foschia chiara, mare quasi calmo.",
+ "id": "op9-m2",
+ "comandi_fermi": true,
+ "vero": "Avenger, Helldiver e Hellcat della Essex contro la squadra di Kurita; la corazzata che spara contro gli aerei anche con i cannoni grossi.",
+ "inventato": "Gli equipaggi e le parole; la posizione delle navi attorno alla Musashi.",
+ "inquadrature": [
+  {"dura": 3.8, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [96, 9, -215], "a": [78, 8, -180], "guarda": [0, 20, -10], "fov": [46, 43], "mano": 0.3, "in_piedi": {"da": [86, 12, -262], "a": [70, 10, -224], "guarda": [0, 26, 0], "fov": [58, 55]}, "nota": "La Musashi dal pelo dell'acqua, di prua: la camera è piccola e lei riempie il cielo. Suono: macchine enormi, basse, acqua spaccata."},
+  {"dura": 2.8, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [-6.4, -1.4, 5.2], "a": [-5.4, -1.3, 4.2], "guarda": [0, -0.6, -1.0], "fov": [44, 40], "vicino": 0.1, "mano": 0.25, "in_piedi": {"da": [-5.8, -1.9, 7.6], "a": [-5.0, -1.7, 6.4], "guarda": [0, -0.4, -0.6], "fov": [56, 52]}, "nota": "La pancia dell'Avenger col vano del siluro. Suono: il motore pesante, il vento."},
+  {"dura": 3.0, "camera": "legata", "chi": "gregario_1", "assetto": "rotta", "da": [-17, 4, -19], "a": [-14, 3.4, -15], "guarda": [2, 0, 6], "fov": [44, 40], "mano": 0.25, "in_piedi": {"da": [-13, 5, -25], "a": [-11, 4.4, -20], "guarda": [1, 0, 4], "fov": [58, 54]}, "nota": "Il Due, da davanti: se ne sta andando dall'altra parte. Dietro di lui i primi scoppi neri. Suono: un motore che si allontana, colpi sordi."},
+  {"dura": 2.4, "camera": "legata", "chi": "nave_1", "assetto": "rotta", "da": [-64, 34, 96], "a": [-54, 31, 74], "guarda": [10, 26, -120], "fov": [50, 46], "mano": 0.35, "in_piedi": {"da": [-50, 42, 128], "a": [-42, 38, 102], "guarda": [6, 28, -120], "fov": [62, 58]}, "nota": "Da dietro le torri, verso prua: i cannoni che sparano in alto e, piccolissimi, gli aerei. Suono: la contraerea tutta insieme."},
+  {"dura": 3.0, "camera": "legata", "chi": "giocatore", "assetto": "volo", "da": [6, 3, 14], "guarda": [0, -1.6, -30], "fov": [50, 58], "vicino": 0.5, "mano": 0, "arrivo": "gioco", "in_piedi": {"da": [4.6, 4, 18.5], "guarda": [0, -2, -30], "fov": [58, 60]}, "nota": "Dietro al giocatore: davanti la squadra intera, con la più grossa al centro. La camera si ferma dove comincia il gioco. Suono: il vento."}
+ ]
+}

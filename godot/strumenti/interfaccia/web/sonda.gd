@@ -83,6 +83,9 @@ func _esegui(o: Dictionary) -> void:
 
 func _suona(caso: String, modo: String) -> void:
 	_zitto()
+	# il banco misura un suono alla volta: la musica del menu gli starebbe sotto e falserebbe il confronto col computer
+	for n: Node in get_tree().get_nodes_in_group(MusicaMenu.GRUPPO):
+		n.queue_free()
 	BusAudio.prepara()
 	var riga: Array = TONO if caso == "tono" else CASI[caso]
 	BusAudio.tettuccio(caso == "tettuccio")
@@ -210,6 +213,11 @@ func _stato() -> Dictionary:
 		s["fuoco"] = String(chi.name)
 	var posti: Dictionary = s["posti"]
 	var a: Node = p.attuale if p != null else null
+	# la musica delle schermate: quante sono e quanto esce dal bus, non solo se il lettore dice di suonare
+	if p != null and p.scena != &"volo":
+		var mm: Array = p.find_children("*", "Node", false, false).filter(func(n: Node) -> bool: return n is MusicaMenu)
+		var bm: int = AudioServer.get_bus_index(&"Musica")
+		s["musica_menu"] = {"quante": mm.size(), "picco": maxf(AudioServer.get_bus_peak_volume_left_db(bm, 0), AudioServer.get_bus_peak_volume_right_db(bm, 0)) if bm >= 0 else -200.0}
 	if p != null and p.has_node(^"Attesa"):
 		var att: Attesa = p.get_node(^"Attesa") as Attesa
 		s["attesa"] = true
@@ -223,7 +231,9 @@ func _stato() -> Dictionary:
 		posti["vola"] = _posto(m.casa.tasto_vola)
 		posti["esci"] = _posto(m.casa.angoli.get(&"esci"))
 		posti["intero"] = _posto(m.casa.angoli.get(&"intero"))
-		posti["account"] = _posto(m.casa.tasti.get(&"account"))
+		posti["pilota"] = _posto(m.casa.tasti.get(&"pilota")) if m.sopra == null else null
+		if m.sopra is PannelloMenu:
+			posti["account"] = _posto(m.sopra.find_child("Account", true, false) as Control)
 		if m.sopra is SchermataConto:
 			var c: SchermataConto = m.sopra
 			posti["utente"] = _posto(c._utente)
@@ -245,6 +255,14 @@ func _stato() -> Dictionary:
 			s["carta"] = {"grande": iv.hud.grande, "larga": iv.hud.carta.get_global_rect().size.x / iv.hud.k}
 			if iv.pausa != null:
 				posti["riprendi"] = _posto(iv.pausa.bottoni.get(&"riprendi"))
+		var au: DirettoreAudio = (a as ScenaVolo).pezzi.get(&"audio") as DirettoreAudio
+		if au != null:
+			var bus: int = AudioServer.get_bus_index(&"Musica")
+			var m: MusicaAudio = au.musica
+			s["musica"] = {"stato": String(m.stato), "brano": String(m.clip_in_corso()), "suona": m.lettore.playing,
+					"posizione": m.lettore.get_playback_position(), "db_lettore": m.lettore.volume_db,
+					"db_bus": AudioServer.get_bus_volume_db(bus), "muto": AudioServer.is_bus_mute(bus), "abbassa_db": (BusAudio.effetto(&"Musica", "abbassa") as AudioEffectAmplify).volume_db,
+					"picco": maxf(AudioServer.get_bus_peak_volume_left_db(bus, 0), AudioServer.get_bus_peak_volume_right_db(bus, 0))}
 		var g: ComandiGiocatore = Sessione.sorgente as ComandiGiocatore
 		if Sessione.partita != null and g != null:
 			s["volo"] = {"passi": Sessione.partita.passo_n, "rollio": Sessione.comandi.rollio,

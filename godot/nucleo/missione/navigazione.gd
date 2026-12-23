@@ -2,16 +2,24 @@ class_name Navigazione
 extends RefCounted
 ## Il compito «naviga» (FORMATO-MISSIONI.md, capitolo 7): una nave tiene rotta e nodi della missione; se un siluro o un aereo che
 ## porta siluri o bombe arriva sotto `schiva_m` vira più stretto che può per offrirgli la prua o la poppa, poi torna in rotta.
+## Due navi non si attraversano: chi ha l'altra davanti, e la vede venirgli addosso, accosta dall'altra parte e rallenta.
 ## Qui sta anche la posa sull'onda lunga e come affonda.
 
 const NODO: float = 0.5144              ## m/s
 const GUARDA: int = 30                  ## ogni quanti passi si riguarda da che parte arriva il pericolo
 const TIMONE_S: float = 7.0             ## secondi per portare il timone tutto da una parte
 const FRENA_VIRANDO: float = 0.3        ## quanta velocità costa una virata stretta
+const ACQUA_CHE_ENTRA: float = 0.0044   ## rad/s: un quarto di grado al secondo, quanto è svelta una nave ferita a inclinarsi [scelta di gioco]
+const SCANSA_ENTRO: float = 1600.0      ## m: più lontano di così un'altra nave non preoccupa
+const PREVEDE: Array[float] = [4.0, 10.0, 18.0, 28.0, 40.0]   ## s avanti in cui si guarda dove saranno le due
+const FRANCO: float = 45.0              ## m d'acqua che si vogliono fra due scafi
+const ACCOSTA: float = 0.8              ## rad
+const SI_STACCA: float = 4.0            ## m/s: se due scafi si toccano lo stesso, quanto in fretta si separano
 const DURA: Dictionary[StringName, float] = {&"di_lato": 130.0, &"di_prua": 110.0, &"esplosa": 32.0, &"sotto": 5.0}   ## s per sparire [scelta di gioco]
 
 
-static func passo(b: Battaglia, n: Nave, dt: float) -> void:
+## `passi`: quanti ne sono passati dall'ultima volta. Uno, salvo per le navi lontane di una battaglia piena di navi (Battaglia)
+static func passo(b: Battaglia, n: Nave, dt: float, passi: int = 1) -> void:
 	if not n.vivo:
 		return
 	if n.affonda:
@@ -19,20 +27,97 @@ static func passo(b: Battaglia, n: Nave, dt: float) -> void:
 		n.nodi_ordinati = 0.0
 		n.allagamento = minf(1.0, (b.passo_n - n.affonda_da) * Partita.DT / DURA[n.affonda_come])
 		n.vivo = n.allagamento < 1.0
-	elif b.passo_n % GUARDA == n.id % GUARDA:
+	elif posmod(b.passo_n - n.id, GUARDA) < passi:
 		n.rotta_voluta = _rotta(b, n)
+		_scansa(b, n)
 	var manca: float = _giro(n.rotta_voluta - n.rotta)
 	n.timone += clampf(clampf(manca / 0.3, -1.0, 1.0) - n.timone, -dt / TIMONE_S, dt / TIMONE_S)
 	# ferita va più piano; una virata stretta toglie velocità
 	var v: float = n.nodi * NODO
 	var voluta: float = n.nodi_ordinati * NODO * (0.55 + 0.45 * n.integrita) * (1.0 - FRENA_VIRANDO * absf(n.timone))
-	v += clampf(voluta - v, (-0.5 if n.affonda else -0.2) * dt, 0.12 * dt)
+	if n.scansa:
+		voluta *= 0.35
+	v += clampf(voluta - v, (-0.5 if n.affonda or n.scansa else -0.2) * dt, 0.12 * dt)
 	n.nodi = v / NODO
 	n.rotta = _giro(n.rotta + n.timone * v / n.raggio_virata() * dt)
 	n.vel = Vector3(Numeri.sen(n.rotta), 0.0, -Numeri.coseno(n.rotta)) * v
 	n.pos.x += n.vel.x * dt
 	n.pos.z += n.vel.z * dt
+	if not n.affonda and n.nodi_ordinati > 0.0:          # chi è all'ancora non lo sposta nessuno
+		_stacca(b, n, dt)
+	n.sbanda = move_toward(n.sbanda, n.sbanda_voluta, ACQUA_CHE_ENTRA * dt)
+	n.appruata = move_toward(n.appruata, n.appruata_voluta, ACQUA_CHE_ENTRA * dt)
 	posa(n, b.secondi(), b.mare_mosso)
+
+
+## se con la rotta di adesso uno scafo davanti finirebbe addosso al suo, accosta. Di prua si accosta tutte e due a dritta; in croce
+## cede chi ha l'altra a dritta e le passa di poppa (l'altra tira dritto, se non è ormai addosso); altrimenti si va dalla parte opposta
+static func _scansa(b: Battaglia, n: Nave) -> void:
+	n.scansa = false
+	if n.nodi_ordinati <= 0.0:
+		return
+	var prua: Vector3 = _prua(n.rotta)
+	var destra: Vector3 = Vector3(-prua.z, 0.0, prua.x)
+	for o: Nave in b.navi:
+		if o == n or not o.vivo or o.nome == n.urta or n.nome == o.urta or Compiti.piano(o.pos, n.pos) > SCANSA_ENTRO:
+			continue
+		var verso: Vector3 = o.pos - n.pos
+		if prua.dot(verso) < -0.25 * n.lunga():          # è dietro: tocca a lei
+			continue
+		var prua_o: Vector3 = _prua(o.rotta)
+		for t: float in PREVEDE:
+			if distacco(n.pos + n.vel * t, prua, n.lunga(), n.larga(), o.pos + o.vel * t, prua_o, o.lunga(), o.larga()) >= FRANCO:
+				continue
+			var fila: float = prua.dot(prua_o)
+			var segno: float = 1.0
+			if o.nodi_ordinati <= 0.0 or o.affonda or fila > 0.7:
+				segno = -1.0 if destra.dot(verso) > 0.0 else 1.0
+			elif fila >= -0.7 and destra.dot(verso) < 0.0 and t > 10.0:
+				break                                        # in croce, e la precedenza è sua
+			n.rotta_voluta = _giro(n.rotta + segno * ACCOSTA)
+			# fianco a fianco rallenta una sola: se rallentassero tutte e due resterebbero appaiate
+			n.scansa = t <= 18.0 and fila >= -0.7 and (fila <= 0.7 or n.id > o.id or prua.dot(verso) > n.lunga())
+			return
+
+
+## rete di sicurezza: due scafi che si toccano si allontanano di lato
+static func _stacca(b: Battaglia, n: Nave, dt: float) -> void:
+	for o: Nave in b.navi:
+		if o == n or not o.vivo or o.nome == n.urta or n.nome == o.urta:
+			continue
+		var d: Vector3 = Vector3(n.pos.x - o.pos.x, 0.0, n.pos.z - o.pos.z)
+		if d.length_squared() > 0.3 * (n.lunga() + o.lunga()) * (n.lunga() + o.lunga()):
+			continue
+		if distacco(n.pos, _prua(n.rotta), n.lunga(), n.larga(), o.pos, _prua(o.rotta), o.lunga(), o.larga()) < 5.0:
+			var via: Vector3 = d.normalized() * SI_STACCA * dt
+			n.pos.x += via.x
+			n.pos.z += via.z
+
+
+static func _prua(rotta: float) -> Vector3:
+	return Vector3(Numeri.sen(rotta), 0.0, -Numeri.coseno(rotta))
+
+
+## l'acqua fra due scafi, in pianta: due segmenti lunghi quanto le navi, meno le mezze larghezze. Sotto zero si compenetrano
+static func distacco(a: Vector3, va: Vector3, lunga_a: float, larga_a: float, c: Vector3, vc: Vector3, lunga_c: float, larga_c: float) -> float:
+	var p1: Vector2 = Vector2(a.x, a.z) - Vector2(va.x, va.z) * lunga_a * 0.5
+	var p2: Vector2 = Vector2(a.x, a.z) + Vector2(va.x, va.z) * lunga_a * 0.5
+	var q1: Vector2 = Vector2(c.x, c.z) - Vector2(vc.x, vc.z) * lunga_c * 0.5
+	var q2: Vector2 = Vector2(c.x, c.z) + Vector2(vc.x, vc.z) * lunga_c * 0.5
+	var m: float = 0.0
+	var lato1: float = (p2 - p1).cross(q1 - p1)
+	var lato2: float = (p2 - p1).cross(q2 - p1)
+	var lato3: float = (q2 - q1).cross(p1 - q1)
+	var lato4: float = (q2 - q1).cross(p2 - q1)
+	if not (lato1 * lato2 < 0.0 and lato3 * lato4 < 0.0):      # non si incrociano
+		m = minf(minf(_dal_segmento(p1, q1, q2), _dal_segmento(p2, q1, q2)), minf(_dal_segmento(q1, p1, p2), _dal_segmento(q2, p1, p2)))
+	return m - (larga_a + larga_c) * 0.5
+
+
+static func _dal_segmento(p: Vector2, a: Vector2, c: Vector2) -> float:
+	var d: Vector2 = c - a
+	var t: float = clampf((p - a).dot(d) / maxf(d.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(a + d * t)
 
 
 static func _giro(a: float) -> float:
@@ -69,23 +154,35 @@ static func _rotta(b: Battaglia, n: Nave) -> float:
 	return prua if absf(_giro(prua - n.rotta)) < absf(_giro(poppa - n.rotta)) else poppa
 
 
+## sotto i 44 m non balla di più: con il conto dei cacciatorpediniere un idrovolante di 10 m, col mare mosso, si rovesciava (110 / 10,3, al quadrato)
+const BALLA_MAX: float = 1.6
+
+
 ## rollio, beccheggio e sussulto: più la nave è corta, più balla. In virata si inclina verso l'esterno
 static func posa(n: Nave, t: float, mosso: float) -> void:
-	var piccola: float = 110.0 / n.lunga()
+	var piccola: float = minf(110.0 / n.lunga(), BALLA_MAX)
 	var f: float = float(n.id % 17) * 0.7
 	var rollio: float = (Numeri.sen(t * 0.52 + f) + 0.5 * Numeri.sen(t * 0.83 + f * 2.0)) * 0.018 * piccola * piccola * mosso
 	var becco: float = (Numeri.sen(t * 0.71 + f * 1.7) + 0.4 * Numeri.sen(t * 0.44 + f)) * 0.0075 * piccola * mosso
-	n.pos.y = Numeri.sen(t * 0.6 + f * 1.3) * 0.45 * piccola * mosso
+	n.pos.y = Numeri.sen(t * 0.6 + f * 1.3) * (0.45 * minf(piccola, 1.0) if n.lunga() > 30.0 else 0.12) * mosso     # i piccoli seguono l'onda lunga: salgono e scendono poco rispetto al mare che si vede
 	if n.classe == &"sommergibile":                  # immerso: le onde non lo muovono, e il periscopio va giù dritto
 		rollio = 0.0
 		becco = 0.0
 		n.pos.y = 0.0
-	rollio -= n.timone * minf(n.nodi / 28.0, 1.0) * (0.11 if n.lunga() < 150.0 else 0.06)
+	rollio += n.timone * minf(n.nodi / 28.0, 1.0) * (0.11 if n.lunga() < 150.0 else 0.06)      # timone a dritta: si alza la fiancata di dritta
+	# ferita ma a galla: l'acqua che ha dentro la tiene inclinata e più bassa
+	rollio -= n.sbanda
+	becco -= n.appruata
+	n.pos.y -= absf(n.appruata) * n.lunga() * 0.2 + absf(n.sbanda) * n.larga() * 0.25
 	if n.allagamento > 0.0:
 		var k: float = n.allagamento
 		n.pos.y -= k * k * (n.alta() + 0.12 * n.lunga())
 		match n.affonda_come:
-			&"di_lato": rollio += 1.25 * k
+			&"di_lato":
+				if absf(n.sbanda) > Nave.PENDE:       # pendeva già: si corica del tutto da quella parte, in un quarto del tempo
+					rollio -= (signf(n.sbanda) * PI * 0.5 - n.sbanda) * minf(k * 4.0, 1.0)
+				else:
+					rollio += 1.25 * k
 			&"di_prua": becco -= 0.42 * k
 			&"sotto": pass
 			_:

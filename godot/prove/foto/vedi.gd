@@ -2,6 +2,10 @@ extends Node
 ## Foto del modo foto, dalla pausa all'anteprima, in una partita vera:
 ##   SCENA=res://prove/foto/vedi.tscn strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 --passo 30 \
 ##     --tocco=1.5 --foto=CARTELLA [--missione=dogfight] [--giorno=2026-12-22] [--aereo=f4u] [--seme=3] [--secondi=12] [--lingua=it] [--filtri=0,2,5]
+## Con --razzi=METRI (missione libera) si parte in picchiata a tanti metri dalla loro portaerei, e i razzi partono a uno, due e tre secondi.
+## Con --accanto=akagi:900:260:40,tbf_midway:150:20:30 ogni foto parte da lì: metri dalla nave, dal gruppo o dal punto, metri sopra, gradi di lato;
+## l'aereo va dritto verso di lui.
+## Con --pulita niente strumenti: solo la scena, per le figure del menu.
 ## Con --ripresa gioca la missione fino in fondo e fotografa la giocata migliore, una foto ogni 4 fotogrammi (bastano 10 al secondo: --passo 10).
 
 var _opzioni: Dictionary[String, String] = {}
@@ -11,8 +15,23 @@ class Manda:
 	extends ComandiGiocatore
 	var pilota: PilotaFinto
 	var b: Battaglia
+	var razzi: float = 0.0
+	var dritto: bool = false
+	var _via: Vector3 = Vector3.ZERO
 
-	func leggi(c: ComandiVolo, _passo: int) -> void:
+	func leggi(c: ComandiVolo, passo: int) -> void:
+		if razzi > 0.0:
+			var nave: Vector3 = b.luogo(StringName(ModoLibera.LORO))
+			if _via == Vector3.ZERO:
+				_via = Vector3(0.7, -0.3, 0.7).normalized()
+				b.giocatore.metti(nave - _via * razzi, _via, 130.0)
+			c.azzera()
+			c.sgancio = passo >= 60 and passo % 60 < 10
+			return
+		if dritto:
+			c.azzera()
+			b.tieni_dritto(c)
+			return
 		var d: ComandiVolo = pilota.decidi(b)
 		for p: Dictionary in d.get_property_list():
 			if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
@@ -32,7 +51,7 @@ func _ready() -> void:
 	HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
 	KitMenu.punto_finto = HudVolo.punto_prova
 	var id: StringName = StringName(_opzioni.get("missione", "dogfight"))
-	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3"))}
+	var scelte: Dictionary = {"aereo": _opzioni.get("aereo", "f4u"), "seme": int(_opzioni.get("seme", "3")), "carico": "si" if _opzioni.has("razzi") or _opzioni.has("carico") else "pulito"}
 	if _opzioni.has("giorno"):
 		scelte["giorno"] = _opzioni["giorno"]
 	var dati: Dictionary = Modi.missione(id, scelte) if Modi.ha(id) else Campagna.missione(id)
@@ -44,17 +63,27 @@ func _ready() -> void:
 	chi.b = b
 	chi.pilota = PilotaMissione.per(id)
 	chi.pilota.bravura = 0.8
+	chi.razzi = float(_opzioni.get("razzi", "0"))
 	if _opzioni.has("ripresa"):
 		await _ripresa(s, b, dati, chi)
 		get_tree().quit()
 		return
 	add_child(s)
 	Sessione.inizia(b, dati, int(scelte["seme"]), chi)
+	if dati.has("scuola"):
+		s.add_child(SegniScuola.new(s))
+	s.pezzi[&"interfaccia"].set(&"visible", not _opzioni.has("pulita"))
+	var accanto: PackedStringArray = _opzioni.get("accanto", "").split(",", false)
+	var quale: int = 0
 	for quando: String in _opzioni.get("secondi", "12").split(","):
 		# si corre senza disegnare fino a un attimo prima (come prove/modelli/foto.gd)
 		Sessione.set_block_signals(true)
 		while b.secondi() < float(quando) - 1.0:
 			Sessione.un_passo()
+		if quale < accanto.size():
+			_vai_accanto(b, accanto[quale].split(":"))
+			chi.dritto = true
+		quale += 1
 		Sessione.set_block_signals(false)
 		for n: Node in s.pezzi.values():
 			s._chiama(n, &"stacco", b)
@@ -70,6 +99,20 @@ func _ready() -> void:
 	if _opzioni.has("filtri") or not _opzioni.has("solo_volo"):
 		await _modo_foto(s)
 	get_tree().quit()
+
+
+func _vai_accanto(b: Battaglia, v: PackedStringArray) -> void:
+	var nome: StringName = StringName(v[0])
+	var a: Aereo = b.primo_di(nome) if b.gruppi.has(nome) else null
+	var li: Vector3 = a.pos if a != null else b.luogo(nome)
+	var verso: Vector3 = a.avanti() if a != null else ((b.per_nave[nome] as Nave).vel if b.per_nave.has(nome) else Vector3.FORWARD)
+	verso = Vector3(verso.x, 0.0, verso.z).normalized() if Vector2(verso.x, verso.z).length() > 0.5 else Vector3.FORWARD
+	var qui: Vector3 = li - verso.rotated(Vector3.UP, deg_to_rad(float(v[3]))) * float(v[1]) + Vector3.UP * float(v[2])
+	var dritto: Vector3 = (li - qui).normalized()
+	b.giocatore.metti(qui, dritto, a.vel.length() if a != null else 110.0)
+	b.giocatore.assetto_volo = Quaternion(0.0, 0.0, 0.0, 0.0)
+	if b.giocatore.modello is VoloArcade:              # il modello di volo ha la sua copia del posto (Battaglia._taglia)
+		(b.giocatore.modello as VoloArcade).inizia(b.giocatore)
 
 
 func _ripresa(s: ScenaVolo, b: Battaglia, dati: Dictionary, chi: Manda) -> void:

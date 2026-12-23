@@ -478,6 +478,22 @@ async function registra(g, ms, intoppo = 0) {
   });
 }
 
+/// nel menu la colonna sonora esce davvero dal browser (Davide, 23/12: «non c’è musica»): si ascolta, non si chiede al lettore
+async function musica_nel_menu(g) {
+  await pausa(1800);
+  let picco = -200;
+  let quante = 0;
+  for (let i = 0; i < 4; i++) {
+    const m = (await stato(g)).musica_menu || {};
+    quante = m.quante || 0;
+    picco = Math.max(picco, m.picco ?? -200);
+    await pausa(300);
+  }
+  const uscita = spettro(...await registra(g, 1500).then(r => [r.x, r.hz])).tutto;
+  esito.numeri["musica_menu_" + g.nome] = { bus_dB: +picco.toFixed(1), uscita_dB: uscita };
+  prova('nel menu suona la colonna sonora e si sente davvero', quante === 1 && picco > -30 && uscita > -45, `${quante} brano, bus ${picco.toFixed(1)} dB, all’uscita ${uscita} dB`);
+}
+
 /// il tratto muto più lungo, in ms, fra il primo e l'ultimo suono
 function buco({ x, hz }) {
   const vivi = [];
@@ -540,10 +556,11 @@ async function prova_telefono(url) {
   await ordine(g, { fa: 'tre_d', si: false });
 
   const audio_prima = await js(g, () => window.__ctx.map(c => c.state));
-  await tocca(g, 'account');
+  await tocca(g, 'pilota'); await tocca(g, 'account');   // il conto sta nel libretto del pilota
   const audio_dopo = await js(g, () => window.__ctx.map(c => c.state));
   esito.numeri.audio_al_tocco = { prima: audio_prima, dopo: audio_dopo };
   prova('l’audio parte solo dopo il primo tocco', audio_prima[0] === 'suspended' && audio_dopo[0] === 'running', `${audio_prima} → ${audio_dopo}`);
+  await musica_nel_menu(g);
 
   // tastiera virtuale e modulo di accesso (nome e password finti, sito finto qui)
   await js(g, () => { window.__fuoco = []; });
@@ -650,7 +667,7 @@ async function prova_volo(url) {
   await fotogrammi(g, 3);
   await foto(g, '08-menu-giapponese');
   await ordine(g, { fa: 'tre_d', si: false });
-  await tocca(g, 'account');
+  await tocca(g, 'pilota'); await tocca(g, 'account');   // il conto sta nel libretto del pilota
   s = await stato(g);
   prova('in giapponese nessun carattere mancante nell’account', s.mancanti === '', s.mancanti);
   await foto(g, '09-accesso-giapponese');
@@ -709,6 +726,17 @@ async function volo(g) {
   const suono = spettro(...await registra(g, 800).then(r => [r.x, r.hz]));
   esito.numeri.suono_in_volo = suono;
   prova('in volo si sente qualcosa', suono.tutto > -60, `${suono.tutto} dB`);
+  // la colonna sonora parte davvero anche nel browser (pacchetto scaricato, audio sbloccato) e alla radio non sparisce
+  let picco = -200, piu_giu = 0;
+  for (let i = 0; i < 6; i++) {
+    const musica = (await stato(g)).musica || {};
+    if (musica.suona && !musica.muto) picco = Math.max(picco, musica.picco);
+    piu_giu = Math.min(piu_giu, musica.abbassa_db || 0);
+    await pausa(500);
+  }
+  esito.numeri.musica_in_volo = { picco_dB: +picco.toFixed(1), abbassa_dB: +piu_giu.toFixed(1) };
+  prova('in volo suona la colonna sonora', picco > -32, `picco del bus musica ${picco.toFixed(1)} dB`);
+  prova('sotto le voci la musica resta', piu_giu >= -12.5, `scende di ${piu_giu.toFixed(1)} dB`);
   await tocca(g, 'pausa');
   s = await aspetta(g, 'pausa', x => x.pausa && x.posti.riprendi);
   prova('il tasto pausa ferma il gioco', s.pausa);
@@ -766,13 +794,20 @@ async function prova_controller(url) {
   prova('il controller si vede appena si collega', s.controller === 1);
   prova('ed è riconosciuto come PlayStation', s.marca === 0, `marca ${s.marca}`);
   // menu → impostazioni (guida dei tasti) → indietro → hangar → campagna → volo
-  const vai_a = async (nome, verso, quanti = 8) => {
-    for (let i = 0; i < quanti && (await stato(g)).fuoco !== nome; i++) await premi(g, verso);
+  // i tasti stanno in fila e in alto: la croce li cerca nelle quattro direzioni, come fa il pollice
+  const vai_a = async (nome) => {
+    for (const verso of ['dsu', 'ddx', 'dgiu', 'dsx']) {
+      for (let i = 0; i < 4; i++) {
+        s = await stato(g);
+        if (s.fuoco === nome) return true;
+        await premi(g, verso);
+      }
+    }
     s = await stato(g);
     return s.fuoco === nome;
   };
   await premi(g, 'dsx');
-  prova('la croce arriva alle impostazioni', await vai_a('impostazioni', 'dsu') || await vai_a('impostazioni', 'dgiu'), s.fuoco);
+  prova('la croce arriva alle impostazioni', await vai_a('impostazioni'), s.fuoco);
   s = await premi(g, 'giu');
   prova('✕ apre le impostazioni', s.sopra === 'SchedaImpostazioni', s.sopra);
   await premi(g, 'r1');
@@ -781,12 +816,12 @@ async function prova_controller(url) {
   await foto(g, '30-controller-guida');
   s = await premi(g, 'destra');
   prova('○ chiude', s.sopra === '', s.sopra);
-  prova('la croce arriva all’hangar', await vai_a('hangar', 'dsu') || await vai_a('hangar', 'dgiu'), s.fuoco);
+  prova('la croce arriva all’hangar', await vai_a('hangar'), s.fuoco);
   s = await premi(g, 'giu');
   prova('✕ entra nell’hangar', s.pagina === 'hangar');
   s = await premi(g, 'destra');
   prova('○ torna alla casa', s.pagina === 'casa');
-  prova('la croce arriva alla campagna', await vai_a('campagna', 'dsu') || await vai_a('campagna', 'dgiu'), s.fuoco);
+  prova('la croce arriva alla campagna', await vai_a('campagna'), s.fuoco);
   s = await premi(g, 'giu');
   prova('✕ apre la campagna', s.sopra === 'SchermoCampagna', s.sopra);
   await premi(g, 'l1');
@@ -925,6 +960,8 @@ async function prova_computer(url) {
   const g = await apri(url, 'computer', 'computer', { diretto: true });
   let s = await stato(g);
   await foto(g, '10-menu-computer');
+  await g.p.mouse.click(5, 5);
+  await musica_nel_menu(g);
   await ordine(g, { fa: 'tre_d', si: false });
   await tocca(g, 'intero');
   prova('il tasto apre lo schermo intero', await js(g, () => document.fullscreenElement !== null));

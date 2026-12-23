@@ -133,7 +133,10 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 		return attacco
 	# 1. il pallino dell'anticipo: è un bersaglio vero, a tiro
 	var a: Dictionary = _cerca(visto, Segni.Specie.ANTICIPO)
-	if not a.is_empty():
+	# con un bombardiere non si va a caccia: se il segno ambra porta altrove si va là (op2-m1, 22/12: un B-25 dietro a un caccia per sei minuti)
+	var va_altrove: bool = Sessione.partita != null and Sessione.partita.giocatore.ruolo != &"caccia" \
+		and not (_cerca(visto, Segni.Specie.LUOGO).is_empty() and _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty())
+	if not a.is_empty() and (not va_altrove or not _cerca(visto, Segni.Specie.OBIETTIVO, a["id"]).is_empty()):
 		var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, a["id"])
 		distanza = r.get("dist", -1.0)
 		if a["id"] != _dietro_a or distanza < 500.0:
@@ -153,7 +156,7 @@ func _decidi(visto: Dictionary, _delta: float) -> Vector2:
 	# 2. l'obiettivo sullo schermo (ambra), poi un riquadro qualsiasi
 	for specie: int in [Segni.Specie.OBIETTIVO, Segni.Specie.RIQUADRO, Segni.Specie.LUOGO, Segni.Specie.PUNTO]:
 		var o: Dictionary = _cerca(visto, specie)
-		if o.is_empty() or (specie == Segni.Specie.PUNTO and not _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty()):
+		if o.is_empty() or (va_altrove and specie == Segni.Specie.RIQUADRO) or (specie == Segni.Specie.PUNTO and not _cerca(visto, Segni.Specie.OBIETTIVO_FUORI).is_empty()):
 			continue                                      # un puntino lontano non vale una freccia ambra
 		var r: Dictionary = _cerca(visto, Segni.Specie.RIQUADRO, o["id"])
 		distanza = maxf(r.get("dist", -1.0), o["dist"])
@@ -219,7 +222,8 @@ func _attacca(visto: Dictionary, mira: Vector2) -> Vector2:
 		# bassi sull'acqua, e la linea dentro la porta
 		var vuole: float = clampf((45.0 - visto["quota"]) * 0.25, -28.0, 12.0)
 		var x: float = c["porta"].x - c["p"].x if c["porta"].is_finite() else o["p"].x - mira.x
-		return Vector2(clampf(x * 0.8, -PIENO, PIENO), clampf((_salita - vuole) * 3.0, -40.0, 40.0))
+		# smorzato e misurato in gradi come gli altri mirini: se no in piedi e su tablet la mano insegue la porta dondolando, e sgancia storto
+		return Vector2(_verso(Vector2(x, 0.0)).x, clampf((_salita - vuole) * 3.0, -40.0, 40.0))
 	if c["bordo"] or distanza > 2500.0:
 		return _verso(o["p"] - mira)
 	return _verso(o["p"] - c["p"])
@@ -231,7 +235,10 @@ func _verso(scarto: Vector2) -> Vector2:
 	_errore_prima = scarto
 	_segue_prima = segue
 	var svelta: Vector2 = (scarto - prima) * 30.0
-	return (scarto * 0.75 + svelta * 0.16).limit_length(PIENO)
+	# la visuale è alta sempre gli stessi gradi: su un tablet, o col telefono in verticale, lo stesso angolo è il doppio dei punti o più. Chi
+	# gioca lo sa e muove il pollice uguale; senza questo la mano finta ondeggia e la partita sembra più difficile di quella vera
+	var schermo: float = minf(1.0, 390.0 / (hud.size.y / hud.k))
+	return ((scarto * 0.75 + svelta * 0.16) * schermo).limit_length(PIENO)
 
 
 # ---------------------------------------------------------------- le mani

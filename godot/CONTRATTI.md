@@ -115,6 +115,7 @@ Bombe, siluri e navi:
 | `SILURO_IN_ACQUA` | corre a 3 m di profondità | `chi` = id del siluro, che sta in `Partita.altri` |
 | `SCOPPIO_BOMBA` | tocca mare, terra o nave (`nome`) | `forza` 0 = siluro rotto entrando in acqua: uno spruzzo, nessuno scoppio |
 | `RIMBALZO` | una bomba ritardata tocca e non scoppia ancora | `nome` = `mare` (salta via), `nave` (è arrivata alla fiancata rimbalzando, `chi` = la nave) o `diretta` (l'ha presa senza toccare l'acqua: vale la metà); lo scoppio arriva dopo, con `SCOPPIO_BOMBA` |
+| `ALLARME` | una formazione con bombe o siluri arriva a 6 km da ciò che deve colpire (in ogni missione, per tutte e due le parti, una volta per ondata) | `nome` = `base` o `nave`, `chi` = il bersaglio, `da` = il capo della formazione, `pos` = il bersaglio, `forza` = quanti aerei |
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |
@@ -141,20 +142,22 @@ Davide, 22/12: per ora si fa **solo la webapp**, su tornil.it, giocata soprattut
 - **Colori.** Ogni shader che fa dei conti usa `da_foto()` e `al_motore()` di `comune/colore.gdshaderinc`; `blend_premul_alpha` nel browser va fatto `blend_mix`. Senza, tutto esce scuro o con i bordi chiari.
 - **Profilo `web`**: lo sceglie il gioco da solo. Chi ha due misure chiede `p.leggero()` (telefono, tablet, browser), mai `p.renderer == "mobile"`; chi ha una tabella per nome la legge con `p.come()`.
 - **Nessun thread**: `load_threaded_request` funziona ma lavora nello stesso filo; `Thread` e `WorkerThreadPool` non danno niente in più. Un lavoro lungo si divide in passi, uno per fotogramma.
-- **Si scarica a pacchetti** (`comune/pacchetti.gd`): partenza (menu e hangar), `volo` (mare, cielo, scoppi, suoni, piloti: lo usa ogni missione), una mappa, ogni mezzo, le voci di ogni missione. Il volo e la prossima missione scendono mentre si guarda il menu (`Pacchetti.anticipa`): **ciò che il menu apre non può nominare con `preload` un file pesante del volo**, e chi tiene in memoria una tabella letta nel menu non si segna che un file mancava. `Taglio.di(via)` (`comune/taglio.gd`) dice dove va un file; `prova_pacchetti` si ferma se una missione usa un file di un pacchetto che non chiede. Chi carica a gioco acceso qualcosa che la missione non nomina (un aereo dell'hangar) chiama prima `await Pacchetti.prendi([nome])`.
+- **Si scarica a pacchetti** (`comune/pacchetti.gd`): partenza (menu e hangar), `volo` (mare, cielo, scoppi, suoni, piloti: lo usa ogni missione), una mappa, ogni mezzo, ogni livrea storica (`livrea-f4f_wake-1941`: la prende solo chi la indossa, finché non c'è si vede quella di serie), le voci di ogni missione. Il volo e la prossima missione scendono mentre si guarda il menu (`Pacchetti.anticipa`): **ciò che il menu apre non può nominare con `preload` un file pesante del volo**, e chi tiene in memoria una tabella letta nel menu non si segna che un file mancava. `Taglio.di(via)` (`comune/taglio.gd`) dice dove va un file; `prova_pacchetti` si ferma se una missione usa un file di un pacchetto che non chiede. Chi carica a gioco acceso qualcosa che la missione non nomina (un aereo dell'hangar) chiama prima `await Pacchetti.prendi([nome])`.
 - **Rilievo e materiali dei mezzi hanno un tetto** nel file `.import`: 1024 aerei e navi, 512 edifici e cannoni. Lo scrive `node strumenti/pacchetti/rilievi.mjs --scrivi`, da lanciare dopo aver aggiunto un modello; `prova.sh` si ferma se manca.
 - **Un comando solo** esporta e taglia: `node godot/strumenti/pacchetti/confeziona.mjs --in <cartella>`; poi `strumenti/web/impacchetta.mjs` prepara la pagina. Un push su `main` fa tutto da solo e carica il gioco su tornil.it (`godot-web-pubblica.yml`).
+- **Il motore è il nostro** (`strumenti/web/motore/`): Godot 4.8 compilato senza le parti che il gioco non usa (fisica, navigazione, XR, tile, shader visuali, video, rete…), un terzo in meno da scaricare e da tenere in memoria. Chi usa una classe di Godot che lì manca trova `prova.sh` e la pubblicazione rosse, con il nome della classe: la si toglie da `aurora.gdbuild` (o si accende il suo modulo in `ricetta.py`) e si rilancia `costruisci.sh`, dieci minuti in un computer Linux. `classi-assenti.txt` è l'elenco di ciò che manca. Per capire se un difetto viene dal motore: `confeziona.mjs --motore ufficiale`.
 - **Un pacchetto montato resta in memoria**, non compresso: è il peso che conta su iPhone, più di quello che si scarica.
 
 I tetti stanno in `strumenti/web/impacchetta.mjs` (`TETTI`) e fermano la pubblicazione: si alleggerisce la risorsa, non si alza il tetto. Quelli per i modelli nuovi sono più stretti.
 
 | | Da scaricare: tetto (oggi, 22/12) | Aperto in memoria: tetto (oggi) | Modello nuovo |
 |---|---|---|---|
-| Partenza, motore compreso | 26 MB (24) | 60 MB (56) | |
+| Partenza, motore compreso | 21 MB (18; 15 su Safari e Firefox) | 46 MB (41) | |
 | Volo | 40 MB (38) | 58 MB (56) | |
 | Il volto di chi parla (uno a missione) | 6 MB | 8,5 MB | |
 | Una mappa | 14,5 MB (2-14) | 21,5 MB (6-21) | |
-| Un aereo | 7,5 MB (4-7) | 11,5 MB (8-11) | 6 MB, aperto 9 |
+| Un aereo con la sua livrea di serie | 7,5 MB (4-7) | 11,5 MB (8-11) | 6 MB, aperto 9 |
+| Una livrea storica | 1,8 MB (1,2-1,4) | 3,2 MB (3) | |
 | Una nave grande | 7,6 MB (4-7,5) | 9 MB (5-9) | 7 MB, aperto 8 |
 | Un edificio | 2,8 MB (2-2,7; corazzata in porto 7,5) | 3,1 MB | 2,5 MB, aperto 3 |
 | Video di presentazione | 6 MB l'uno, la sua foto 120 kB | | |

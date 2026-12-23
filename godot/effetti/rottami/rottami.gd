@@ -32,16 +32,20 @@ class Tipo:
 	var nodo: MultiMeshInstance3D
 	var mm: MultiMesh
 	var chi: PackedInt32Array = []           ## per posto: il numero dello scoppio
+	var pieni: int = 0                       ## i pezzi che esistono davvero: chi ha due derive non ha il «timone» in mezzo (frantuma.gd)
 
 	func tutti() -> int:
-		return (1 << nomi.size()) - 1
+		return pieni
 
 	func maschera(quali: PackedStringArray) -> int:
 		var m: int = 0
 		for q: String in quali:
 			var i: int = nomi.find(q)
 			m |= 1 << i if i >= 0 else 0
-		return m
+		return m & pieni
+
+	func due_derive() -> bool:
+		return maschera(["timone"]) == 0
 
 class Volo:
 	extends RefCounted
@@ -66,6 +70,7 @@ class Volo:
 var posti: int = POSTI_PC
 var telefono: bool = false
 var _tipi: Dictionary[String, Tipo] = {}
+var _interi: Dictionary[String, bool] = {}      ## gli aerei mai tagliati: si avvisa una volta sola, e non finiscono fra i tipi
 var _voli: Dictionary[int, Volo] = {}
 var _prossimo: int = 1
 
@@ -76,6 +81,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	for t: Tipo in _tipi.values():
 		t.nodo.queue_free()
 	_tipi.clear()
+	_interi.clear()
 	_voli.clear()
 
 
@@ -99,9 +105,13 @@ func tipo_di(v: VistaMezzo) -> Tipo:
 	if not v is VistaAereo or v.scheda == null:
 		return null
 	var chiave: String = "%s|%s" % [v.scheda.id, v.mezzo.livrea]
-	if not _tipi.has(chiave):
-		_tipi[chiave] = _carica(v)
-	return _tipi[chiave]
+	if not _tipi.has(chiave) and not _interi.has(chiave):
+		var t: Tipo = _carica(v)
+		if t == null:
+			_interi[chiave] = true
+		else:
+			_tipi[chiave] = t
+	return _tipi.get(chiave)
 
 
 ## la maglia tagliata giusta per il dispositivo, o l'unica che c'è: il pacchetto per il browser porta solo quelle leggere
@@ -124,6 +134,8 @@ func _carica(v: VistaMezzo) -> Tipo:
 	t.nomi = t.maglia.get_meta(&"nomi")
 	t.perni = t.maglia.get_meta(&"perni")
 	t.raggi = t.maglia.get_meta(&"raggi")
+	for i: int in t.raggi.size():
+		t.pieni |= 1 << i if t.raggi[i] > 0.0 else 0
 	t.centro = Vector3(0.0, v.scheda.centro.y - 0.3, v.scheda.centro.z - v.scheda.misure.z * 0.18)
 	t.apertura = v.scheda.misure.x
 	t.vernice = corpo.get_active_material(0) as ShaderMaterial
@@ -169,7 +181,7 @@ func _materiale(t: Tipo) -> ShaderMaterial:
 
 ## le texture e i numeri della vernice vera, più il rumore degli strappi
 static func copia_vernice(da: ShaderMaterial, a: ShaderMaterial) -> void:
-	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima"]:
+	for nome: StringName in [&"colore", &"orm", &"normali", &"rilievo", &"ruvidita_minima", &"lustro"]:
 		var valore: Variant = da.get_shader_parameter(nome) if da != null else null
 		if valore != null:
 			a.set_shader_parameter(nome, valore)

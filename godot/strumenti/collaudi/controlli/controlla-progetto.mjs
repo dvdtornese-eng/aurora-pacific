@@ -336,7 +336,12 @@ const godot = process.env.GODOT || 'godot';
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'controlli-'));
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 const copia = path.join(temp, 'progetto');
-fs.cpSync(progetto, copia, { recursive: true, filter: (p) => !['.godot', '.git', 'uscite', 'strumenti'].includes(path.basename(p)) && !fs.lstatSync(p).isSymbolicLink() });
+// di strumenti/ viaggiano solo gli script: qualche prova ne usa uno (prova_maglie_strette)
+const attrezzo = (p) => path.relative(progetto, p).split(path.sep)[0] === 'strumenti';
+fs.cpSync(progetto, copia, { recursive: true, filter: (p) => {
+  const s = fs.lstatSync(p);
+  return !['.godot', '.git', 'uscite'].includes(path.basename(p)) && !s.isSymbolicLink() && (s.isDirectory() || !attrezzo(p) || /\.(gd|gdignore)$/.test(p));
+} });
 
 function esegui(argomenti, limite = 120000) {
   // stdout e stderr nello stesso file, così l'ordine delle righe resta quello vero
@@ -374,9 +379,9 @@ if (prova.status !== 0) {
 if (!prova.stdout.startsWith(attesa)) difetto('progetto Godot', `il Godot usato è ${prova.stdout.trim()}, atteso ${attesa}`);
 
 // Importare da zero dura minuti. In locale si riparte dalle risorse già importate accanto al progetto: Godot confronta le impronte e rifà
-// solo ciò che è cambiato. Su GitHub la cartella è sempre nuova, quindi lì si importa tutto da zero.
+// solo ciò che è cambiato. Su GitHub si importa tutto da zero, tranne per un candidato (RIUSA_IMPORTATE): da zero sono 9 minuti su 10 (22/12).
 const pronte = path.join(progetto, '.godot/imported');
-if (!process.env.CI && fs.existsSync(pronte)) {
+if ((!process.env.CI || process.env.RIUSA_IMPORTATE) && fs.existsSync(pronte)) {
   fs.cpSync(pronte, path.join(copia, '.godot/imported'), { recursive: true });
   console.log('  risorse già importate riusate (da zero le importa GitHub a ogni push)');
 }

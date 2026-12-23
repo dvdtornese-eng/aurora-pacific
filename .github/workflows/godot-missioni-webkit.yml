@@ -1,0 +1,66 @@
+# Apre in WebKit (il motore di Safari) le missioni scritte in .github/missioni-webkit.txt, una per lavoro, e ne lascia una foto in volo.
+# Si lancia da un ramo cambiando quel file: prima riga il giro di «Prove Godot» da cui prendere la pagina, seconda le missioni (anche i voli liberi:
+# atollo, libera, dogfight, sopravvivenza), terza gli schermi se non basta iphone-lato (iphone-lato,ipad). NON pubblica niente.
+name: Missioni in WebKit
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/missioni-webkit.txt']
+
+concurrency:
+  group: godot-missioni-webkit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  elenco:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      giro: ${{ steps.e.outputs.giro }}
+      missioni: ${{ steps.e.outputs.missioni }}
+      schermi: ${{ steps.e.outputs.schermi }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+      - id: e
+        run: |
+          echo "giro=$(sed -n 1p .github/missioni-webkit.txt | grep -Eo '^[0-9]+$')" >> "$GITHUB_OUTPUT"
+          echo "missioni=$(sed -n 2p .github/missioni-webkit.txt | grep -Eo 'op[0-9]+-[a-z][0-9]|atollo|libera|dogfight|sopravvivenza' | jq -Rsc 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+          schermi="$(sed -n 3p .github/missioni-webkit.txt | grep -Eo '^[a-z,-]+$' || true)"
+          echo "schermi=${schermi:-iphone-lato}" >> "$GITHUB_OUTPUT"
+
+  volo:
+    name: ${{ matrix.missione }}
+    needs: elenco
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4   # GitHub ne dà 20 in tutto: i candidati di chi pubblica non devono aspettare
+      matrix:
+        missione: ${{ fromJSON(needs.elenco.outputs.missioni) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v6
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/pagina-web
+          run-id: ${{ needs.elenco.outputs.giro }}
+          github-token: ${{ github.token }}
+      - run: godot/strumenti/collaudi/piattaforme/installa-browser.sh webkit
+      - run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore webkit --formati ${{ needs.elenco.outputs.schermi }} --tappe volo --missione ${{ matrix.missione }} --secondi 45
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: webkit-${{ matrix.missione }}
+          path: godot-prove/uscite/
+          retention-days: 3

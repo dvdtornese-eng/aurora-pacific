@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio degli scenari</title>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<header>
+  <button id="al-gioco" hidden>‹ Gioco</button>
+  <select id="file" aria-label="File"></select>
+  <button id="annulla">Annulla</button>
+  <button id="adatta">Tutto</button>
+  <button id="salva">Salva</button>
+  <button id="copia" hidden>Copia</button>
+  <button id="prova" hidden>Prova</button>
+  <button id="gioca" class="crea" hidden>Gioca</button>
+  <button id="pubblica" hidden>Pubblica</button>
+  <button id="ritira" hidden>Ritira</button>
+  <button id="scarica">Scarica</button>
+  <span id="messaggio" role="status"></span>
+</header>
+<main>
+  <nav id="barra" aria-label="Strumenti"></nav>
+  <div id="centro">
+    <div id="opzioni" hidden></div>
+    <canvas id="carta" aria-label="Carta dello scenario"></canvas>
+  </div>
+  <aside>
+    <section id="scheda"></section>
+    <details id="controlli"><summary>Controlli: <b id="conta"></b></summary><div id="avvisi"></div></details>
+    <details><summary>Cosa si vede</summary><div id="strati"></div></details>
+    <section id="elenco"></section>
+  </aside>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

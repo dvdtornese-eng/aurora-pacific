@@ -1,0 +1,234 @@
+{
+ "id": "p47",
+ "categoria": "aereo",
+ "nome": "Republic P-47D Thunderbolt",
+ "versione": 1,
+ "misure": [
+  12.43,
+  3.37,
+  10.99
+ ],
+ "scatola": [
+  [
+   -6.215,
+   -1.191,
+   -3.582
+  ],
+  [
+   6.215,
+   2.176,
+   7.41
+  ]
+ ],
+ "scena": "res://mezzi/aerei/p47/p47.tscn",
+ "dal": "1944-06-22",
+ "al": "1945-05-31",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "uso": "Caccia del giocatore a Saipan e Tinian (op8-s1, op8-s2).",
+ "lontano_da": 300,
+ "mozzo": 0.3,
+ "elica_raggio": 1.99,
+ "elica_pale": 4,
+ "punti": {
+  "razzi": [
+   [
+    -4.7,
+    -0.19,
+    -0.1
+   ],
+   [
+    4.7,
+    -0.19,
+    -0.1
+   ],
+   [
+    -4.3,
+    -0.245,
+    -0.1
+   ],
+   [
+    4.3,
+    -0.245,
+    -0.1
+   ],
+   [
+    -3.9,
+    -0.29,
+    -0.1
+   ],
+   [
+    3.9,
+    -0.29,
+    -0.1
+   ],
+   [
+    -3.5,
+    -0.345,
+    -0.1
+   ],
+   [
+    3.5,
+    -0.345,
+    -0.1
+   ]
+  ],
+  "occhi": [
+   [
+    0,
+    1.0,
+    1.2
+   ]
+  ],
+  "bocche": [
+   [
+    2.73,
+    -0.325,
+    -1.13
+   ],
+   [
+    2.9,
+    -0.31,
+    -1.0
+   ],
+   [
+    3.07,
+    -0.295,
+    -0.87
+   ],
+   [
+    3.24,
+    -0.28,
+    -0.72
+   ],
+   [
+    -2.73,
+    -0.325,
+    -1.13
+   ],
+   [
+    -2.9,
+    -0.31,
+    -1.0
+   ],
+   [
+    -3.07,
+    -0.295,
+    -0.87
+   ],
+   [
+    -3.24,
+    -0.28,
+    -0.72
+   ]
+  ],
+  "scarichi": [
+   [
+    0.63,
+    -0.6,
+    -1.0
+   ],
+   [
+    -0.63,
+    -0.6,
+    -1.0
+   ]
+  ],
+  "luci": [
+   [
+    6.17,
+    0.02,
+    0.09
+   ],
+   [
+    -6.17,
+    0.02,
+    0.09
+   ],
+   [
+    0,
+    0.49,
+    7.4
+   ]
+  ],
+  "serbatoi": [
+   [
+    0.3,
+    -0.4,
+    0.0
+   ],
+   [
+    -0.3,
+    -0.4,
+    0.0
+   ]
+  ],
+  "carichi": [
+   [
+    2.0,
+    -0.65,
+    0.2
+   ],
+   [
+    -2.0,
+    -0.65,
+    0.2
+   ]
+  ],
+  "dorso": [
+   [
+    0.31,
+    1.69,
+    3.03
+   ]
+  ],
+  "ala": [
+   [
+    3.42,
+    0.66,
+    1.38
+   ]
+  ],
+  "muso": [
+   [
+    0.0,
+    1.33,
+    -0.94
+   ]
+  ],
+  "coda": [
+   [
+    0.0,
+    2.9,
+    7.22
+   ]
+  ],
+  "eliche": [
+   [
+    0,
+    0.01,
+    -3.15
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Il tettuccio è a goccia: il 318° gruppo nel giugno 1944 aveva i P-47D col dorso alto (razorback). Il modello a goccia è il più pulito che abbiamo.",
+  "Sulla deriva manca il numero di serie, sul cofano il numero dell'aereo.",
+  "Il vano delle ruote è dipinto, non incavato."
+ ],
+ "fonti": {
+  "misure": "Apertura 12,43 m, lunghezza 11,00 m (P-47D)",
+  "livrea": "P-47D «Miss Mary Lou», 19° squadrone, Saipan 1944: verde oliva 41 e grigio 43, cofano e piani di coda in alluminio, alette del cofano, estremità, ogiva e strisce di coda blu (http://www.modelingmadness.com/review/allies/us/kolp47.htm). Larghezza e posto delle strisce [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro",
+  "cruscotto"
+ ],
+ "triangoli": {
+  "vicino": 59960,
+  "lontano": 2797
+ },
+ "texture_px": 4096,
+ "elica_verso": 1
+}

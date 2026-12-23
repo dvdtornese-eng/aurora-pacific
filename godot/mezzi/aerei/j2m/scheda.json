@@ -2,116 +2,150 @@
  "id": "j2m",
  "categoria": "aereo",
  "nome": "Mitsubishi J2M3 Raiden «Jack»",
- "versione": 1,
+ "versione": 2,
  "misure": [
   10.8,
-  2.71,
+  2.79,
   9.69
  ],
  "scatola": [
   [
    -5.4,
-   -1.312,
-   -3.276
+   -0.897,
+   -2.857
   ],
   [
    5.4,
-   1.4,
-   6.414
+   1.898,
+   6.836
   ]
  ],
  "scena": "res://mezzi/aerei/j2m/j2m.tscn",
  "dal": "1944-02-01",
  "al": "1945-08-31",
  "licenza": "cc0",
- "tettuccio": "opaco",
+ "tettuccio": "trasparente",
  "uso": "caccia giapponese degli ultimi due anni: solo missioni del 1944 e 1945",
  "lontano_da": 400,
- "elica_raggio": 1.65,
- "mozzo": 0.36,
+ "elica_raggio": 1.64,
+ "mozzo": 0.3,
  "elica_pale": 4,
  "punti": {
-  "coda": [[0.0, 1.89, 6.22]],
-  "muso": [[0.0, 0.84, -0.56]],
-  "ala": [[2.97, 0.16, 1.57]],
-  "dorso": [[0.27, 1.15, 3.51]],
+  "occhi": [
+   [
+    0,
+    0.93,
+    1.59
+   ]
+  ],
   "bocche": [
    [
-    1.8,
-    -0.9,
-    -1.45
+    1.95,
+    -0.32,
+    -0.66
    ],
    [
-    -1.8,
-    -0.9,
-    -1.45
+    -1.95,
+    -0.32,
+    -0.66
    ],
    [
-    3.8,
-    -0.8,
-    -1.1
+    2.28,
+    -0.27,
+    -0.94
    ],
    [
-    -3.8,
-    -0.8,
-    -1.1
+    -2.28,
+    -0.27,
+    -0.94
    ]
   ],
   "scarichi": [
    [
-    0.68,
-    -0.35,
-    -0.85
+    0.72,
+    0.21,
+    -0.83
    ],
    [
-    -0.68,
-    -0.35,
-    -0.85
+    -0.72,
+    0.21,
+    -0.83
    ]
   ],
   "luci": [
    [
-    5.35,
-    -0.65,
-    0.25
+    5.34,
+    0.15,
+    0.15
    ],
    [
-    -5.35,
-    -0.65,
-    0.25
+    -5.34,
+    0.15,
+    0.15
    ],
    [
     0,
-    -0.4,
-    6.35
+    0.13,
+    6.58
    ]
   ],
   "carichi": [
    [
     0,
-    -1.2,
-    0.2
+    -0.9,
+    0.27
+   ]
+  ],
+  "dorso": [
+   [
+    0.27,
+    1.73,
+    3.44
+   ]
+  ],
+  "ala": [
+   [
+    2.43,
+    0.8,
+    1.5
+   ]
+  ],
+  "muso": [
+   [
+    0,
+    1.4,
+    -0.53
+   ]
+  ],
+  "coda": [
+   [
+    0,
+    2.29,
+    6.64
    ]
   ],
   "eliche": [
    [
     0,
-    -0.46,
-    -2.75
+    0.044,
+    -2.33
    ]
   ]
  },
  "da_rifare": [
-  "Il tettuccio è opaco: il pilota non si vede.",
-  "Il carrello non c'è: per un decollo o un atterraggio serve un modello migliore."
+  "Codice ヨD-1195 del 302° Kokutai; il giallo sulle ali è il segno di riconoscimento in uso nel 1944-45."
  ],
- "carrello": "non modellato: vola sempre con le ruote dentro",
+ "fonti": {
+  "misure": "Apertura 10,80 m, lunghezza 9,70 m (J2M3)"
+ },
  "materiali": [
-  "vernice"
+  "vernice",
+  "vetro",
+  "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39898,
-  "lontano": 2300
+  "vicino": 39603,
+  "lontano": 1402
  },
  "texture_px": 4096,
  "elica_verso": 1,
@@ -119,10 +153,10 @@
   {
    "testo": "ヨD-1195",
    "centro": [
-    5.42,
-    0.66
+    5.72,
+    1.2
    ],
-   "misura": 0.98
+   "misura": 1.05
   }
  ]
 }

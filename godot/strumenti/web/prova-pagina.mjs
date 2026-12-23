@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -23,7 +24,7 @@ const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  N
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
-const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(18e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(13e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
 for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
 fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
 fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
@@ -63,6 +64,7 @@ const rotti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
   if (senzaAccesso && via.includes('/pezzi/')) { rs.writeHead(302, { Location: '/?torna=x' }); rs.end(); return; }
+  if (via === '/gioco/apri-brotli') { const parti = []; rq.on('data', (b) => parti.push(b)).on('end', () => rs.end(zlib.brotliDecompressSync(Buffer.concat(parti)))); return; }
   if (via === '/') { rs.writeHead(200, { 'Content-Type': 'text/html' }); rs.end('<h1>ingresso</h1>'); return; }
   if (spariti && via.includes('/pezzi/aerei-f4f')) { rs.writeHead(404); rs.end(); return; }
   const f = path.join(SITO, via === '/gioco/' ? 'index.html' : via.replace(/^\/gioco\//, ''));
@@ -99,7 +101,8 @@ try {
   let a = await interi(p);
   prova('motore e gioco arrivano interi anche se la linea cade', a['index.wasm'] === sha(dati['index.wasm']) && a['index.pck'] === sha(dati['index.pck']));
   prova('il gioco parte dal suo file', (await p.evaluate(() => window.__argomenti)).join(' ') === '--main-pack index.pck');
-  prova('la schermata di attesa se ne va', await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false));
+  const via = await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false);
+  prova('la schermata di attesa se ne va', via, via ? '' : await p.evaluate(() => JSON.stringify({ classi: document.getElementById('attesa')?.className, video: !!document.getElementById('presentazione') })) + ' ' + diario.join(' | ').slice(0, 300));
   const sopra = await p.evaluate(() => document.elementFromPoint(100, 60).id);
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
   prova('densità limitata a 2 su uno schermo da 3', await p.evaluate(() => window.devicePixelRatio) === 2);
@@ -228,6 +231,37 @@ try {
     prova('  e uscendo non lascia segni', await x.evaluate((k) => localStorage.getItem(k), segnalibro) === null);
     await x.close();
   }
+  // Safari dell'iPhone: la pagina nuova legge il segno prima che quella vecchia, uscita apposta, faccia in tempo a dirlo
+  const svelta = await contesto.newPage();
+  await svelta.addInitScript(([k, v]) => { if (sessionStorage.messo) return; sessionStorage.messo = 1; localStorage.setItem(k, v); setTimeout(() => localStorage.setItem(k + '-uscita', '4242'), 350); }, [segnalibro, JSON.stringify({ ...attesa, id: 4242, dietro: false })]);
+  await svelta.goto(URL_GIOCO);
+  prova('uscire apposta dal volo non sembra una caduta, anche se il biglietto arriva tardi', await svelta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  await svelta.goto(URL_GIOCO.replace('gioco/', ''));
+  await svelta.close();
+  // Safari tiene da parte la pagina lasciata: la grafica si libera, e chi torna indietro trova un gioco che riparte
+  const tenuta = await contesto.newPage();
+  await tenuta.addInitScript(() => { window.__blocchi = 0; const Vero = window.ArrayBuffer; window.ArrayBuffer = new Proxy(Vero, { construct: (B, a) => { if (a[0] === 32 << 20) window.__blocchi++; return new B(...a); } }); });
+  await tenuta.goto(URL_GIOCO);
+  await tenuta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
+  prova('pagina lasciata ma tenuta da parte: libera la grafica senza dire che è un guasto', await tenuta.evaluate(async () => {
+    const gl = document.getElementById('canvas').getContext('webgl2');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    await new Promise((f) => setTimeout(f, 300));
+    return gl.isContextLost() && !document.querySelector('.guasto');
+  }));
+  prova('  la prima volta non fa posto a nessuno', await tenuta.evaluate(() => window.__blocchi) === 0);
+  await tenuta.evaluate(() => { window.__vecchia = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+  prova('  e tornando indietro il gioco riparte', await tenuta.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  prova('  e riaperto nella stessa scheda chiede al browser di buttare il motore di prima', await tenuta.evaluate(() => window.__blocchi) === 16);
+  // chi se ne va davvero (pagina non tenuta) deve lasciare la scheda grafica lo stesso: è il caso di tornil.it, che dice «no-store»
+  prova('pagina lasciata per sempre: libera la grafica', await tenuta.evaluate(async () => {
+    const gl = document.getElementById('canvas').getContext('webgl2');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+    await new Promise((f) => setTimeout(f, 300));
+    return gl.isContextLost() && !document.querySelector('.guasto');
+  }));
+  await tenuta.goto(URL_GIOCO.replace('gioco/', ''));
+  await tenuta.close();
   // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso
   const portale = await contesto.newPage();
   await portale.goto(URL_GIOCO.replace('gioco/', ''));
@@ -264,8 +298,10 @@ try {
   await c.waitForFunction(() => /orizzontale/.test(document.getElementById('presentazione').src), null, { timeout: 5000 }).catch(() => {});
   prova('girato il telefono passa a quello largo', (await film()).video === 'orizzontale');
   if (process.env.FOTO) await c.screenshot({ path: path.join(process.env.FOTO, `presentazione-di-lato-${MOTORE}.png`) });
+  const daLi = Date.now();
   await c.evaluate(() => window.__lascia());
-  prova('pronto il menu, il video se ne va e molla la memoria', await c.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('presentazione'), null, { timeout: 5000 }).then(() => true, () => false));
+  const andato = await c.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('presentazione'), null, { timeout: 5000 }).then(() => true, () => false);
+  prova('pronto il menu, il video se ne va e molla la memoria', andato, andato ? '' : `dopo ${Date.now() - daLi} ms ` + await c.evaluate(() => JSON.stringify({ classi: document.getElementById('attesa')?.className, video: !!document.getElementById('presentazione') })));
   prova('il video rispetta le regole di sicurezza', !regole.length, regole[0]);
 
   // mentre si guarda il menu ciò che servirà scende sul dispositivo, senza occupare memoria
@@ -283,6 +319,139 @@ try {
   await c.goto(URL_GIOCO + '?scena=volo');
   prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
   await cinema.close();
+
+  // la musica (Davide, 23/12: «non c’è musica»): il browser non fa suonare niente prima di un gesto. Il primo tocco in un punto qualunque
+  // la accende, e il suono si misura davvero: un lettore «acceso» ma muto qui non passa
+  const severo = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, args: MOTORE === 'chromium' ? ['--autoplay-policy=document-user-activation-required'] : [] };   // la regola vera di Chrome
+  const sala = await nuovo(severo);
+  await sala.addInitScript(() => {
+    window.__trattieni = new Promise((f) => { window.__lascia = f; });
+    // diario di chi muta e di che cosa rifiuta play(): si stampa solo se una prova va male
+    window.__diario = [];
+    const M = HTMLMediaElement.prototype, gioca = M.play, muto = Object.getOwnPropertyDescriptor(M, 'muted');
+    M.play = function () { const r = gioca.call(this); r.catch((e) => window.__diario.push('play rifiutato ' + e.name)); return r; };
+    Object.defineProperty(M, 'muted', { configurable: true, get() { return muto.get.call(this); }, set(x) { window.__diario.push('muto=' + x); muto.set.call(this, x); } });
+  });
+  const sp = await sala.newPage();
+  await sp.goto(URL_GIOCO);
+  // il WebKit di prova su Linux può non avere i codec del filmato: lì si controlla ciò che si può, l'orecchio lo mette Chromium
+  const gira = await sp.waitForSelector('#audio:not([hidden])', { timeout: 15000 }).then(() => true, () => false);
+  const ilTasto = () => sp.evaluate(() => { const b = document.getElementById('audio'), v = document.getElementById('presentazione'), r = b.getBoundingClientRect();
+    return { visto: !b.hidden && r.width > 0, testo: b.textContent, invita: b.classList.contains('invita'), muto: v.muted, suona: v.canPlayType('video/mp4; codecs="avc1.42E01E,mp4a.40.2"') }; });
+  const mutoPrima = await ilTasto();
+  if (MOTORE !== 'chromium' && (!gira || !mutoPrima.suona)) console.log(`  --  ${MOTORE} di prova non fa girare il filmato: le prove della musica le fa Chromium`);
+  else {
+    prova('prima di ogni gesto: video muto e invito in vista («Tocca per la musica»)', mutoPrima.visto && mutoPrima.invita && mutoPrima.muto && /musica/i.test(mutoPrima.testo), JSON.stringify(mutoPrima));
+    await sp.evaluate(() => { const v = document.getElementById('presentazione'); v.currentTime = v.duration - 0.3; });
+    prova('il video gira in tondo finché il gioco non è pronto', await sp.waitForFunction(() => { const v = document.getElementById('presentazione'); return v.currentTime < 5 && !v.paused && !v.ended; }, null, { timeout: 8000 }).then(() => true, () => false));
+    if (process.env.FOTO) await sp.screenshot({ path: path.join(process.env.FOTO, `musica-invito-${MOTORE}.png`) });
+    await sp.touchscreen.tap(195, 300);
+    const acceso = await ilTasto();
+    prova('un tocco in un punto qualunque accende la musica', !acceso.muto && !acceso.invita, JSON.stringify(acceso));
+    // l’orecchio: ciò che esce davvero dal video
+    const orecchio = () => sp.evaluate(async () => {
+      if (!window.__orecchio) {
+        const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 2048;
+        ctx.createMediaElementSource(document.getElementById('presentazione')).connect(an); an.connect(ctx.destination);
+        window.__orecchio = { ctx, an };
+      }
+      await window.__orecchio.ctx.resume();
+      const b = new Float32Array(2048); let alto = 0;
+      for (let i = 0; i < 40; i++) { await new Promise((f) => setTimeout(f, 60)); window.__orecchio.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; alto = Math.max(alto, Math.sqrt(q / b.length)); }
+      return alto;
+    });
+    const forteCosi = await orecchio();
+    const quanto = `${(20 * Math.log10(forteCosi || 1e-9)).toFixed(1)} dB`;
+    if (MOTORE === 'chromium') prova('e si sente davvero (suono misurato all’uscita del video)', forteCosi > 0.02, quanto);
+    else console.log(`  --  suono misurato in ${MOTORE}: ${quanto} (annotato, non giudicato)`);
+    await sp.evaluate(() => { const b = document.getElementById('audio'), v = document.getElementById('presentazione'); window.__eventi = [];
+      for (const t of ['touchend', 'pointerup', 'mouseup', 'click']) window.addEventListener(t, (e) => window.__eventi.push(`${t}>${e.target.id || e.target.nodeName}:${v.muted ? 'muto' : 'suona'}`), true); });
+    await sp.click('#audio');
+    await sp.touchscreen.tap(195, 300);
+    const spento = await ilTasto();
+    prova('chi lo spegne col tasto resta nel silenzio anche toccando', spento.muto && !spento.invita, JSON.stringify(spento) + ' ' + (spento.muto ? '' : await sp.evaluate(() => window.__eventi.join(' ') + ' · ' + window.__diario.join(', '))));
+    await sp.click('#audio');
+    prova('e il tasto lo riaccende', !(await ilTasto()).muto);
+    await sp.evaluate(() => window.__lascia());
+    prova('col menu pronto e l’audio già acceso nessun invito resta a coprire il gioco', await sp.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('invito'), null, { timeout: 8000 }).then(() => true, () => false));
+  }
+  await sala.close();
+  // chi non tocca niente: finito il video il gioco nascerebbe muto, e la pagina lo dice. Qui niente «evaluate» prima: varrebbe da gesto
+  if (MOTORE === 'chromium') {
+    const zitta = await nuovo(severo);
+    await zitta.addInitScript(() => { window.__trattieni = new Promise((f) => setTimeout(f, 2000)); });
+    const z = await zitta.newPage();
+    await z.goto(URL_GIOCO);
+    await z.waitForTimeout(8000);
+    const invito = await z.waitForSelector('#invito', { timeout: 20000 }).catch(() => null);
+    prova('senza nessun tocco, nel menu resta scritto «Tocca per la musica»', !!invito && /musica/i.test(await invito.textContent()));
+    if (process.env.FOTO) await z.screenshot({ path: path.join(process.env.FOTO, `musica-nel-menu-${MOTORE}.png`) });
+    await z.touchscreen.tap(195, 300);
+    prova('e toccando l’invito se ne va: l’audio del gioco è partito', await z.waitForSelector('#invito', { state: 'detached', timeout: 8000 }).then(() => true, () => false));
+    await z.reload();                    // chi ha già aperto il gioco: la pagina nuova riparte senza gesti e lo dice di nuovo
+    await z.waitForTimeout(8000);
+    prova('anche alla seconda apertura, senza tocchi, l’invito c’è', !!await z.waitForSelector('#invito', { timeout: 20000 }).catch(() => null));
+    await zitta.close();
+    // chi il filmato non lo vede (risparmio dati, meno animazioni): l’invito arriva col menu
+    const ferma = await nuovo({ ...severo, reducedMotion: 'reduce' });
+    await ferma.addInitScript(() => { window.__trattieni = new Promise((f) => setTimeout(f, 2000)); });
+    const f = await ferma.newPage();
+    await f.goto(URL_GIOCO);
+    await f.waitForTimeout(8000);
+    prova('senza filmato l’invito compare nel menu', !!await f.waitForSelector('#invito', { timeout: 20000 }).catch(() => null));
+    await f.touchscreen.tap(195, 300);
+    prova('  e un tocco accende', await f.waitForSelector('#invito', { state: 'detached', timeout: 8000 }).then(() => true, () => false));
+    await ferma.close();
+  }
+
+  // sul Mac non si tocca: clic e tasto, e la scritta lo dice. Chi ha già aperto il gioco fa la stessa strada
+  if (MOTORE === 'chromium') for (const [come, gesto] of [['un clic', (x) => x.mouse.click(640, 300)], ['un tasto', (x) => x.keyboard.press('Space')]]) {
+    const mac = await nuovo({ ...severo, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: false });
+    await mac.addInitScript(() => { window.__trattieni = new Promise((f) => setTimeout(f, 9000)); });
+    const x = await mac.newPage();
+    await x.goto(URL_GIOCO);
+    await x.waitForSelector('#audio:not([hidden])', { timeout: 15000 }).catch(() => {});
+    const testo = await x.textContent('#audio');
+    await gesto(x);
+    const dopoGesto = await x.evaluate(() => { const v = document.getElementById('presentazione'); return { muto: v.muted, fermo: v.paused }; });
+    prova(`sul computer si legge «Clicca per la musica» e ${come} la accende`, testo === 'Clicca per la musica' && !dopoGesto.muto && !dopoGesto.fermo, `${testo} · ${JSON.stringify(dopoGesto)}`);
+    prova(`  e nel menu nessun invito: l’audio del gioco è partito`, await x.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('invito'), null, { timeout: 20000 }).then(() => true, () => false));
+    await mac.close();
+  }
+
+  // brotli: dove il browser lo apre (Safari, Firefox) si scarica la copia più leggera. Chromium non sa farlo: qui glielo apre il servitore
+  for (const rotto of [false, true]) {
+    const leggero = await nuovo(), l = await leggero.newPage();
+    await l.addInitScript((rotto) => {
+      const Vero = window.DecompressionStream;
+      let sa = !rotto;
+      try { new Vero('brotli'); } catch (e) { sa = false; }
+      window.__vero = sa;
+      window.DecompressionStream = function (come) {
+        if (come !== 'brotli' || sa) return new Vero(come);
+        const parti = [];
+        return new TransformStream({ transform(b) { parti.push(b.slice()); }, async flush(via) {
+          if (rotto) throw new TypeError('non si apre');
+          const r = await new Promise((ok) => { const x = new XMLHttpRequest(); x.open('POST', 'apri-brotli'); x.responseType = 'arraybuffer'; x.onload = () => ok(x.response); x.send(new Blob(parti)); });
+          via.enqueue(new Uint8Array(r));
+        } });
+      };
+    }, rotto);
+    chiesti = [];
+    await l.goto(URL_GIOCO);
+    if (rotto) {
+      const tasto = l.locator('#attesa.guasto #riprova');
+      await tasto.waitFor({ timeout: 20000 });
+      prova('se brotli non si apre lo dice', chiesti.some((n) => n.includes('-br-')), await l.textContent('#nota'));
+      chiesti = [];
+      await tasto.click();
+    }
+    await l.waitForFunction(() => window.__arrivati, null, { timeout: 30000 });
+    const b = await interi(l);
+    prova(rotto ? 'e riprovando prende la copia di sempre' : 'chi apre brotli scarica solo la copia leggera, e intera', b['index.wasm'] === sha(dati['index.wasm']) && b['index.pck'] === sha(dati['index.pck'])
+      && chiesti.length > 0 && chiesti.every((n) => n.includes('-br-') !== rotto), `${chiesti.length} pezzi${rotto ? '' : await l.evaluate(() => window.__vero) ? ', aperti dal browser' : ', aperti dalla prova'}`);
+    await leggero.close();
+  }
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce
   const ipad = await nuovo({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 2,

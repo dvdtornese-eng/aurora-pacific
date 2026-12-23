@@ -41,7 +41,7 @@ func _ready() -> void:
 	add_child(_titolo)
 	add_child(tasto_chiudi)
 	tasto_chiudi.name = "Chiudi"
-	tasto_chiudi.text = "×"
+	tasto_chiudi.accessibility_name = "Chiudi"
 	tasto_chiudi.pressed.connect(chiudi)
 	get_viewport().size_changed.connect(impagina)
 	Input.joy_connection_changed.connect(func(_quale: int, _si: bool) -> void:   # i tasti hanno i nomi del controller in mano
@@ -53,6 +53,8 @@ func _ready() -> void:
 
 ## rimandato: la disposizione può rifare le linguette fra il montaggio e il primo fotogramma
 func _primo_fuoco() -> void:
+	if not is_inside_tree():      # chiusa nello stesso istante in cui si apriva
+		return
 	var f: Control = get_viewport().gui_get_focus_owner()
 	if f == null or not is_ancestor_of(f):
 		KitMenu.fuoco(tasti_schede[scheda])
@@ -110,9 +112,8 @@ func impagina() -> void:
 	var carta: Rect2 = Rect2(area.get_center() - misura * 0.5, misura)
 	_carta.position = carta.position
 	_carta.size = carta.size
-	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.96), Color(TemaUI.OTTONE, 0.65), p, 0.0, 16.0 * p)
-	s.border_width_top = int(3.0 * p)
-	_carta.add_theme_stylebox_override("panel", s)
+	_carta.add_theme_stylebox_override("panel", KitMenu.carta(p, 0.96))
+	KitMenu.luce(_carta, 0.05, 0.12, 0.24)
 
 	# le linguette: di lato in colonna a sinistra, in piedi a coppie (quattro sui tablet)
 	if _barra != null:
@@ -142,7 +143,7 @@ func impagina() -> void:
 		b.clip_text = true
 		KitMenu.vesti(b, p)
 		b.custom_minimum_size = Vector2(largo_tasto, 44.0 * p)
-		KitMenu.adatta(b, Traduzioni.t(sch[1]), TemaUI.titoli(), 16.0, largo_tasto - 22.0 * p, p)
+		KitMenu.adatta(b, Traduzioni.t(sch[1]), TemaUI.voci(), 18.0, largo_tasto - 22.0 * p, p)
 		b.pressed.connect(apri_scheda.bind(sch[0]))
 		griglia.add_child(b)
 		tasti_schede[sch[0]] = b
@@ -160,13 +161,12 @@ func impagina() -> void:
 		x_titolo = _barra.position.x + largo_barra + 18.0 * p
 		var su: float = carta.position.y + alto_testa + 4.0 * p
 		_area_corpo = Rect2(x_titolo - 6.0 * p, su, carta.end.x - x_titolo + 6.0 * p - bordo, carta.end.y - su - bordo)
-	KitMenu.carattere(tasto_chiudi, TemaUI.testo(), 20.0 * p)
-	KitMenu.vesti(tasto_chiudi, p)
+	KitMenu.icona(tasto_chiudi, "chiudi", p, 18.0, "nudo")
 	tasto_chiudi.size = Vector2(48.0, 48.0) * p
 	tasto_chiudi.position = Vector2(carta.end.x - 52.0 * p, carta.position.y + 3.0 * p)
 	_titolo.position = Vector2(x_titolo, carta.position.y + 4.0 * p)
 	var largo_titolo: float = tasto_chiudi.position.x - x_titolo - 8.0 * p
-	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.titoli(), 24.0, largo_titolo, p)
+	KitMenu.adatta(_titolo, Traduzioni.t("SETTINGS"), TemaUI.voci(), 24.0, largo_titolo, p)
 	_titolo.size = Vector2(largo_titolo, 48.0 * p)
 	_riempi()
 	if not fuoco_nome.is_empty():
@@ -295,7 +295,7 @@ func _crediti(p: float) -> RichTextLabel:
 	t.bbcode_enabled = false
 	t.text = Riconoscimenti.tutto()
 	t.focus_mode = Control.FOCUS_ALL
-	t.add_theme_font_override("normal_font", TemaUI.testo())
+	t.add_theme_font_override("normal_font", TemaUI.note())
 	t.add_theme_font_size_override("normal_font_size", int(12.0 * p))
 	t.add_theme_color_override("default_color", TemaUI.CREMA)
 	var f: StyleBoxFlat = KitMenu.stile(Color(0, 0, 0, 0), TemaUI.AMBRA, 2.0 * p)

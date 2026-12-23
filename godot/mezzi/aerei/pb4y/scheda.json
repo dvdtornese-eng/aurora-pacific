@@ -1,0 +1,162 @@
+{
+ "id": "pb4y",
+ "categoria": "aereo",
+ "nome": "Consolidated PB4Y-1 Liberator",
+ "versione": 1,
+ "misure": [
+  33.54,
+  4.98,
+  21.69
+ ],
+ "scatola": [
+  [
+   -16.77,
+   -1.974,
+   -8.314
+  ],
+  [
+   16.77,
+   3.007,
+   13.375
+  ]
+ ],
+ "scena": "res://mezzi/aerei/pb4y/pb4y.tscn",
+ "dal": "1943-01-01",
+ "al": "1945-12-31",
+ "licenza": "cc0",
+ "tettuccio": "trasparente",
+ "due_derive": true,
+ "uso": "bombardiere alleato da scortare (op6-m1); ha anche la cabina",
+ "lontano_da": 425,
+ "elica_raggio": 1.765,
+ "elica_pale": 3,
+ "punti": {
+  "coda": [[0.84, 2.54, 11.64]],
+  "muso": [[0.0, 1.79, -3.11]],
+  "ala": [[10.9, 2.14, 1.45]],
+  "dorso": [[0.84, 2.73, 0.8]],
+  "occhi": [
+   [
+    -0.43,
+    0.95,
+    -3.49
+   ]
+  ],
+  "torrette": [
+   [
+    0,
+    1.5,
+    -1.87
+   ],
+   [
+    0,
+    0.2,
+    -7.77
+   ],
+   [
+    0,
+    0.45,
+    12.83
+   ],
+   [
+    0.95,
+    0.07,
+    6.4
+   ],
+   [
+    -0.95,
+    0.07,
+    6.4
+   ]
+  ],
+  "scarichi": [
+   [
+    3.378,
+    -0.15,
+    0.63
+   ],
+   [
+    -3.378,
+    -0.15,
+    0.63
+   ],
+   [
+    7.799,
+    0.1,
+    0.93
+   ],
+   [
+    -7.799,
+    0.1,
+    0.93
+   ]
+  ],
+  "luci": [
+   [
+    16.72,
+    1.288,
+    0.1
+   ],
+   [
+    -16.72,
+    1.288,
+    0.1
+   ],
+   [
+    0,
+    0.45,
+    12.83
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.9,
+    1.33
+   ]
+  ],
+  "eliche": [
+   [
+    3.378,
+    0.402,
+    -3.185
+   ],
+   [
+    -3.378,
+    0.402,
+    -3.185
+   ],
+   [
+    7.799,
+    0.612,
+    -2.885
+   ],
+   [
+    -7.799,
+    0.612,
+    -2.885
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Manca l'equipaggio oltre al pilota.",
+  "La cabina è quella del B-25 dello stesso autore, allargata: disposizione degli strumenti non quella vera.",
+  "Il vano bombe è chiuso.",
+  "La torretta nel muso è di aerei più tardi: nel febbraio 1943 il muso era di vetro, con le mitragliatrici a mano [DA VERIFICARE su una foto della VB-101]."
+ ],
+ "fonti": {
+  "misure": "Apertura 110 piedi (33,53 m), lunghezza 67 piedi e 3 pollici (20,5 m): mcara.us e l'originale",
+  "livrea": "Pacific Wrecks, PB4Y-1 31948 della VB-101 (perso il 5 marzo 1943): verde oliva sopra, grigio sotto, mai ridipinto dalla Marina; sui fianchi 51-P-11. Tinte prese dalle altre schede del gioco"
+ },
+ "materiali": [
+  "vernice",
+  "vetro",
+  "cruscotto"
+ ],
+ "triangoli": {
+  "vicino": 39822,
+  "lontano": 2899
+ },
+ "texture_px": 4096,
+ "elica_verso": 1
+}

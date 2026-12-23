@@ -42,7 +42,7 @@
 | kako | incrociatore | -2900, 2100 | 355 | 18 |
 | sazanami | cacciatorpediniere | 900, 1200 | 355 | 20 |
 
-Finché manca il modello giusto: `a5m` usa `a6m`, `aoba` usa `mogami`, `kinugasa` usa `mogami`, `furutaka` usa `mogami`, `kako` usa `mogami`, `sazanami` usa `fubuki`.
+Finché manca il modello giusto: `kinugasa` usa `aoba`, `furutaka` usa `aoba`, `kako` usa `aoba`, `sazanami` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

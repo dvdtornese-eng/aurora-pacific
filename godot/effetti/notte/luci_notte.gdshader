@@ -65,7 +65,10 @@ void vertex() {
 		float r = tipo == 3 ? 1.8 * (raggio + (m.y > 0.0 ? lunga * FASCIO : 0.0)) : raggio;
 		float minimo = length(qui) * px1 * 1.2;
 		if (tipo == 2) {
-			forza *= clamp(r / minimo, 0.12, 1.0) * (0.8 + 0.4 * caso(floor(tempo_mondo * 24.0) + seme * 91.0));
+			// vista da dietro la fiammella è un puntino: sotto il chilometro resta grande due pixel e chiara, se no di notte nessuno trova nessuno
+			float vicina = smoothstep(2200.0, 700.0, length(qui));
+			minimo *= 1.0 + 0.9 * vicina;
+			forza *= clamp(r / minimo, 0.12 + 0.55 * vicina, 1.0) * (0.8 + 0.4 * caso(floor(tempo_mondo * 24.0) + seme * 91.0));
 		}
 		r = max(r, minimo);
 		asse = (a - da) / max(lunga, 1e-3);
@@ -79,7 +82,10 @@ void vertex() {
 		float fianco = length(lato);
 		lato = fianco > 1e-3 ? lato / fianco : vec3(1.0, 0.0, 0.0);
 		posto = qui + lato * (m.x * r) + (tipo == 2 ? asse * (m.y * r) : vec3(0.0));
-		q = vec4(m.x, m.y * 0.5 + 0.5, (m.y * 0.5 + 0.5) * lunga, 1.0);
+		// da dietro la fiammella punta verso chi guarda e il quadro sarebbe di taglio, cioè niente: lì diventa un tondo
+		float di_punta = tipo == 2 ? 1.0 - smoothstep(0.15, 0.6, fianco) : 0.0;
+		posto += cross(lato, normalize(-qui)) * (m.y * r * di_punta);
+		q = vec4(m.x, m.y * 0.5 + 0.5, (m.y * 0.5 + 0.5) * lunga, tipo == 2 ? di_punta : 1.0);
 		lontano = p + v * (m.y * 0.5 + 0.5) * 0.4;
 	}
 	cosa = vec4(float(tipo), raggio, forza, seme);
@@ -138,7 +144,10 @@ void fragment() {
 		// azzurra appena fuori dal tubo, poi arancio che si perde
 		float lungo = q.y;
 		float corpo = exp(-q.x * q.x * mix(3.0, 6.0, lungo)) * smoothstep(0.0, 0.12, lungo) * (1.0 - smoothstep(0.25, 1.0, lungo));
-		luce *= corpo * mix(vec3(0.55, 0.70, 1.25), vec3(1.25, 0.55, 0.18), smoothstep(0.1, 0.55, lungo));
+		float giro = q.x * q.x + (lungo * 2.0 - 1.0) * (lungo * 2.0 - 1.0);
+		corpo = mix(corpo, exp(-3.5 * giro) * (1.0 - smoothstep(0.7, 1.0, giro)), q.w);
+		vec3 azzurra = mix(vec3(0.55, 0.70, 1.25), vec3(0.16, 0.42, 1.15), q.w);
+		luce *= corpo * mix(azzurra, vec3(1.25, 0.55, 0.18), smoothstep(0.1, 0.55, lungo) * (1.0 - q.w));
 	} else {
 		// lo sguardo passa a `lontano` metri dall'asse, all'altezza `s`: la luce lì è quella della lampada sparsa su un cerchio più
 		// grande, per il tratto di fascio che si attraversa. Vale anche per chi ci sta dentro, che vede un velo e non una parete

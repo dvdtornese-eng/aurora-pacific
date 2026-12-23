@@ -39,7 +39,7 @@
 | phelps | cacciatorpediniere | 1720, 1205 | 125 | 25 |
 | morris | cacciatorpediniere | -1230, -860 | 125 | 25 |
 
-Finché manca il modello giusto: `d3a` usa `b5n`, `neworleans` usa `minneapolis`, `phelps` usa `fletcher`, `morris` usa `fletcher`.
+Finché manca il modello giusto: `neworleans` usa `minneapolis`, `phelps` usa `porter`, `morris` usa `sims`.
 
 ## Come va, secondo per secondo
 

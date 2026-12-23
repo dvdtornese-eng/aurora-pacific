@@ -3,19 +3,33 @@ extends Node3D
 ## L'hangar: la sola scena 3D viva del menu. Due inquadrature dello stesso posto: «larga» (la prima schermata) e «vicina»
 ## (cambio aereo, vernice, giro libero). La camera tiene l'aereo dentro il riquadro che l'interfaccia lascia libero e non
 ## esce mai dalla sala. Cambiando aereo, quello di prima esce di lato e il nuovo entra.
+## La «larga» ha una ripresa per ogni posto del menu (PRESE): passando da uno all'altro la camera ci va, non salta.
 
 signal aereo_montato(id: StringName)
 ## nel browser: l'aereo scelto si sta scaricando (parte da 0 a 1), o non è arrivato (-1)
 signal in_arrivo(id: StringName, parte: float)
 
-const GIRO_EROE: float = PI - 1.08    ## da dove guarda la camera: dal fondo verso il portone
-const MUSO: float = -0.42              ## imbardata dell'aereo: muso verso il fondo, di tre quarti
+const GIRO_EROE: float = PI - 0.44    ## da dove guarda la camera: dal fondo verso il portone e l'alba
+const MUSO: float = 0.30               ## imbardata dell'aereo: muso verso la camera, di tre quarti
 const ESCE: float = 0.34
 const ENTRA: float = 0.6
 const PASSAGGIO: float = 0.9          ## secondi da un'inquadratura all'altra
 const PAUSA: float = 4.0              ## dopo un tocco la camera resta ferma
-const RIPOSO: float = 7.0             ## sui telefoni, dopo tanti secondi senza tocchi la scena si ferma del tutto
-const ALTO_LARGA: float = 0.075  ## beccheggio della camera nella prima schermata
+const CALMA: float = 5.0              ## sui telefoni, dopo tanti secondi senza tocchi la scena rallenta a 30 immagini al secondo
+const RIPOSO: float = 45.0            ## e dopo tanti si ferma del tutto, per non consumare la batteria
+const CARRELLATA: float = 1.05        ## secondi da una ripresa all'altra
+## Le riprese della vista larga: giro e altezza della camera (radianti, in più rispetto a GIRO_EROE e a zero), quanto stringe
+## (1 = l'aereo intero, 0.4 = un particolare) e su che cosa. L'aereo sta sempre nel posto che l'interfaccia gli lascia
+const PRESE: Dictionary[StringName, Dictionary] = {
+	&"casa": {"giro": 0.0, "alto": 0.028, "stringe": 1.0, "su": &"tutto"},
+	&"apertura": {"giro": -0.62, "alto": -0.03, "stringe": 0.26, "su": &"elica"},
+	&"volo": {"giro": 0.30, "alto": 0.05, "stringe": 1.22, "su": &"tutto"},
+	&"campagna": {"giro": 0.46, "alto": 0.02, "stringe": 0.55, "su": &"portone"},
+	&"pilota": {"giro": -0.55, "alto": 0.17, "stringe": 0.46, "su": &"occhi"},
+	&"impostazioni": {"giro": -0.30, "alto": 0.0, "stringe": 0.44, "su": &"elica"},
+	&"via": {"giro": -0.42, "alto": -0.02, "stringe": 0.40, "su": &"elica"},
+}
+const DI_FIANCO: float = -0.30        ## in piedi la prima schermata guarda l'aereo più di fianco (radianti)
 const BECCHEGGIO_MIN: float = 0.02
 const BECCHEGGIO_MAX: float = 0.52
 const FINTO: Vector3 = Vector3(12.5, 3.6, 10.0)   ## l'ingombro che si inquadra a sala vuota
@@ -40,6 +54,8 @@ var riquadro_vicino: Rect2 = Rect2(0.0, 0.0, 1.0, 1.0)
 var leggera: bool = false
 var comandi_attivi: bool = true        ## falso quando sopra c'è un pannello
 var livree: Dictionary[StringName, StringName] = {}   ## la scelta di ogni aereo
+var ripresa: StringName = &"casa"      ## quella in corso o verso cui si va
+var avviamento: float = -1.0           ## secondi da quando il motore è partito; negativo = spento
 
 var _t: float = 0.0
 var _verso: int = 1
@@ -51,6 +67,16 @@ var _tempo: float = 0.0
 var _riq_largo: Rect2
 var _riq_vicino: Rect2
 var _richiesti: Dictionary[String, bool] = {}
+var _da: Vector3 = Vector3(0.0, 0.028, 1.0)   # giro, altezza, quanto stringe: da dove parte la carrellata
+var _ora: Vector3 = Vector3(0.0, 0.028, 1.0)  # dov'è adesso
+var _mira_da: Vector3 = Vector3.ZERO          # il punto guardato, rispetto al centro dell'aereo
+var _mira: Vector3 = Vector3.ZERO
+var _carrello: float = 1.0                    # 0..1 lungo la carrellata
+var _carrello_in: float = CARRELLATA
+var _dito: float = 0.0                        # la prima schermata girata col dito: poi torna al suo posto
+var _sguardo: Vector2 = Vector2.ZERO          # dove sta il puntatore, da -1 a 1: la camera lo segue appena
+var _sguardo_voluto: Vector2 = Vector2.ZERO
+var _ritmo_di_prima: int = 0
 
 
 ## l'hangar già pronto se c'è, altrimenti uno nuovo
@@ -61,6 +87,7 @@ static func prendi() -> HangarScena:
 
 
 func _enter_tree() -> void:
+	_ritmo_di_prima = Engine.max_fps
 	get_viewport().size_changed.connect(_sveglia)
 
 
@@ -86,6 +113,90 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	leggera = sala.leggera
 	sala.posa_aereo(aereo)
 	_sveglia()
+
+
+## la camera va alla ripresa di un posto del menu (PRESE); `secondi` = 0 ci salta
+func riprendi(quale: StringName, secondi: float = CARRELLATA) -> void:
+	ripresa = quale
+	_da = _ora
+	_mira_da = _mira
+	_carrello = 0.0 if secondi > 0.0 and MosseUI.vive() else 1.0
+	_carrello_in = maxf(secondi, 0.01)
+	_lungo_la_carrellata()
+	_sveglia()
+	inquadra()
+
+
+## l'apertura: dal particolare dell'elica fino all'aereo intero, mentre la sala si accende
+func apertura() -> void:
+	if not MosseUI.vive():
+		return
+	riprendi(&"apertura", 0.0)
+	riprendi(&"casa", 2.6)
+	sala.accendi(0.0)
+
+
+## il motore parte: l'elica prende giri e la camera le va incontro
+func metti_in_moto() -> void:
+	if avviamento < 0.0:
+		avviamento = 0.0
+		if aereo != null:
+			aereo.prepara_elica()
+	riprendi(&"via", 1.0)
+
+
+func spegni_motore() -> void:
+	avviamento = -1.0
+	if aereo != null:
+		aereo.ferma_elica()
+
+
+## si ferma subito (la copre un'altra schermata): il primo tocco la risveglia
+func dormi() -> void:
+	avanza(0.0)
+	set_process(false)
+
+
+## la prima schermata girata col dito
+func trascina(d_giro: float) -> void:
+	_dito = clampf(_dito + d_giro, -0.75, 0.75)
+	_pausa = 0.8
+	_sveglia()
+
+
+## il puntatore sulla scena, da -1 a 1 per lato
+func guarda_verso(dove: Vector2) -> void:
+	_sguardo_voluto = dove.clampf(-1.0, 1.0)
+	_sveglia()
+
+
+## un tocco qualunque: la scena torna a muoversi a pieno ritmo
+func sveglia() -> void:
+	_sveglia()
+
+
+func _punto_guardato(quale: StringName) -> Vector3:
+	if aereo == null or quale == &"tutto":
+		return Vector3.ZERO
+	if quale == &"portone":
+		return Vector3(_centro().x * -0.5, 1.0, minf(sala.porta_z() * 0.45, 12.0))
+	return aereo.posto(quale) - _centro()
+
+
+## Giro, altezza e quanto stringe di una ripresa. Col telefono in piedi la prima schermata guarda più di fianco: di tre quarti
+## comanderebbe l'apertura alare, e l'aereo resterebbe piccolo in mezzo a tanto pavimento
+func _presa(quale: StringName) -> Vector3:
+	var q: Dictionary = PRESE[quale]
+	var di_fianco: float = DI_FIANCO if quale == &"casa" and _aspetto() < 0.7 else 0.0
+	return Vector3(q["giro"] + di_fianco, q["alto"], q["stringe"])
+
+
+func _lungo_la_carrellata() -> void:
+	var q: Dictionary = PRESE[ripresa]
+	var k: float = _carrello
+	k = k * k * k * (k * (k * 6.0 - 15.0) + 10.0)
+	_ora = _da.lerp(_presa(ripresa), k)
+	_mira = _mira_da.lerp(_punto_guardato(q["su"]), k)
 
 
 ## mostra l'aereo chiesto (o il primo dell'elenco) senza animazione
@@ -148,6 +259,8 @@ func imposta_riquadri(largo: Rect2, stretto: Rect2, subito: bool = false) -> voi
 	if subito:
 		_riq_largo = largo
 		_riq_vicino = stretto
+	if _carrello >= 1.0:       # lo schermo può essersi girato: la ripresa si ricalcola
+		_lungo_la_carrellata()
 	_scegli_scala()
 	_sveglia()
 	inquadra()
@@ -164,8 +277,18 @@ func vesti(id_livrea: StringName) -> void:
 	if aereo == null:
 		return
 	livree[aereo.id] = id_livrea
-	aereo.vesti(id_livrea)
 	_pausa = PAUSA
+	_indossa()
+
+
+## la livrea scelta per l'aereo che c'è. Nel browser i suoi colori possono dover arrivare: intanto restano quelli di prima
+func _indossa() -> void:
+	var chi: AereoHangar = aereo
+	var quale: StringName = livree[chi.id]
+	var suoi: Array[StringName] = [Taglio.livrea(chi.id, quale)]
+	if not Pacchetti.mancano(suoi).is_empty() and (not await Pacchetti.prendi(suoi) or not is_instance_valid(chi) or chi != aereo or livree[chi.id] != quale):
+		return
+	aereo.vesti(quale)
 	_sveglia()
 
 
@@ -221,8 +344,9 @@ func _monta(i: int) -> void:
 	aereo = AereoHangar.new()
 	add_child(aereo)
 	aereo.prepara(s, _scena_di(s), MUSO)
+	SpecchioHangar.segna(aereo)
 	if livree.has(aereo.id):
-		aereo.vesti(livree[aereo.id])
+		_indossa()
 	sala.posa_aereo(aereo)
 	_scegli_scala()
 	# i vicini si caricano dietro le quinte, così il cambio non si ferma
@@ -236,6 +360,7 @@ func _monta(i: int) -> void:
 
 
 func _exit_tree() -> void:
+	Engine.max_fps = _ritmo_di_prima
 	get_viewport().size_changed.disconnect(_sveglia)
 	for via: String in _richiesti:   # ciò che è stato chiesto va ritirato, altrimenti resta in memoria
 		ResourceLoader.load_threaded_get(via)
@@ -366,10 +491,17 @@ func _dentro(p: Vector3) -> bool:
 	return absf(p.x) <= l.x and absf(p.z - l.z) <= l.y and p.y >= 0.6 and p.y <= l.w
 
 
-## la prima schermata sta abbastanza indietro da far vedere la sala
+## l'aereo intero, o la parte su cui stringe la ripresa: gli stessi punti, avvicinati a quello che si guarda
+func _punti_ripresi() -> PackedVector3Array:
+	if is_equal_approx(_ora.z, 1.0) and _mira.is_zero_approx():
+		return _punti_larghi()
+	var c: Vector3 = _centro()
+	return Transform3D(Basis.from_scale(Vector3.ONE * _ora.z), c + _mira - c * _ora.z) * _punti_larghi()
+
+
 func _larga(c: Vector3, b: Basis, r: Rect2) -> Vector3:
 	var lungo: float = maxf(_ingombro().size.x, _ingombro().size.z)
-	return adatta(_punti_larghi(), c, b, r, tan(deg_to_rad(_campo(true)) * 0.5), _aspetto(), 0.0, lungo * 1.25)
+	return adatta(_punti_ripresi(), c, b, r, tan(deg_to_rad(_campo(true)) * 0.5), _aspetto(), 0.0, lungo * 0.9 * _ora.z)
 
 
 func _stretta(c: Vector3, b: Basis, r: Rect2) -> Vector3:
@@ -395,7 +527,7 @@ func _scegli_scala() -> void:
 	var base: float = maxf(SalaHangar.SCALA_MIN, maxf(b.size.x, b.size.z) * 0.085)
 	sala.imposta_scala(base)
 	var c: Vector3 = _centro()
-	var larga: Basis = assi(GIRO_EROE, ALTO_LARGA)
+	var larga: Basis = assi(GIRO_EROE, PRESE[&"casa"]["alto"])
 	var v: Vector3 = _larga(c, larga, riquadro_largo)
 	var u: Vector3 = _stretta(c, assi(GIRO_EROE, 0.13), riquadro_vicino)
 	var k: float = base
@@ -415,16 +547,20 @@ func inquadra() -> void:
 	var asp: float = _aspetto()
 	var s: float = smoothstep(0.0, 1.0, vicinanza)
 	var dondola: float = 0.0
+	var respira: float = 0.0
 	if not is_zero_approx(Impostazioni.leggi("accesso/scossa_camera")):
-		dondola = sin(_tempo * 0.16) * 0.07 * (clampf((RIPOSO - _fermo) / 3.0, 0.0, 1.0) if leggera else 1.0)
-	var a_larga: float = GIRO_EROE + dondola * (1.0 - s)
+		var quanto: float = clampf((RIPOSO - _fermo) / 3.0, 0.0, 1.0) if leggera else 1.0
+		dondola = sin(_tempo * 0.21) * 0.055 * quanto - _sguardo.x * 0.05
+		respira = sin(_tempo * 0.13 + 1.0) * 0.010 * quanto + _sguardo.y * 0.02
+	var a_larga: float = GIRO_EROE + _ora.x + _dito + dondola * (1.0 - s)
+	var alta: float = _ora.y + respira * (1.0 - s)
 	var a_vicina: float = GIRO_EROE + giro
 	var a: float = lerp_angle(a_larga, a_vicina, s)
-	var p: float = lerpf(ALTO_LARGA, beccheggio, s)
+	var p: float = lerpf(alta, beccheggio, s)
 	var campo: float = lerpf(_campo(true), _campo(false), s)
 	var v: Vector3 = Vector3.ZERO
 	if s < 1.0:
-		v = _larga(c, assi(a_larga, ALTO_LARGA), _riq_largo)
+		v = _larga(c, assi(a_larga, alta), _riq_largo)
 	if s > 0.0:
 		var u: Vector3 = _stretta(c, assi(a_vicina, beccheggio), _riq_vicino)
 		v = v.lerp(u, s) if s < 1.0 else u
@@ -440,7 +576,7 @@ func inquadra() -> void:
 			dove = c + b * Vector3(sposta.x, sposta.y, d)
 			var l: Vector4 = sala.limiti()
 			dove.y = clampf(dove.y, 0.6, l.w)
-		var punti: PackedVector3Array = _punti_stretti(c, b) if s > 0.5 else _punti_larghi()
+		var punti: PackedVector3Array = _punti_stretti(c, b) if s > 0.5 else _punti_ripresi()
 		var r: Rect2 = _riq_vicino if s > 0.5 else _riq_largo
 		campo = clampf(_campo_per(punti, c, b, r, asp, d), campo, 100.0)
 		# con il campo nuovo lo spostamento che centra l'aereo nel riquadro cambia
@@ -450,6 +586,7 @@ func inquadra() -> void:
 			dove = prova
 	camera.transform = Transform3D(b, dove)
 	camera.fov = campo
+	sala.rifletti(camera)
 	_fuori = 1.25 * (v.z * tan(deg_to_rad(campo) * 0.5) * asp + maxf(_ingombro().size.x, _ingombro().size.z) * 0.5)
 
 
@@ -471,7 +608,14 @@ func avanza(dt: float) -> void:
 	_fermo += dt
 	var meta: float = 1.0 if vicino else 0.0
 	vicinanza = move_toward(vicinanza, meta, dt / PASSAGGIO)
-	var f: float = 1.0 - exp(-dt * 7.0)
+	if _carrello < 1.0:
+		_carrello = minf(1.0, _carrello + dt / _carrello_in)
+		_lungo_la_carrellata()
+	_sguardo = _sguardo.lerp(_sguardo_voluto, 1.0 - exp(-dt * 3.0))
+	if _pausa <= 0.0:
+		_dito = lerpf(_dito, 0.0, 1.0 - exp(-dt * 2.2))
+	sala.avanza(dt)
+	var f: float = 1.0 - exp(-dt * 7.0 * smoothstep(0.0, 0.5, _carrello))   # durante una carrellata il riquadro parte piano con lei
 	_riq_largo = Rect2(_riq_largo.position.lerp(riquadro_largo.position, f), _riq_largo.size.lerp(riquadro_largo.size, f))
 	_riq_vicino = Rect2(_riq_vicino.position.lerp(riquadro_vicino.position, f), _riq_vicino.size.lerp(riquadro_vicino.size, f))
 	if _pausa > 0.0:
@@ -504,5 +648,11 @@ func avanza(dt: float) -> void:
 	if aereo != null:
 		aereo.position = lato * _scarto
 		sala.sposta_ombra(lato, _scarto)
-	if leggera and _fermo > RIPOSO and fase == 0 and vicinanza == meta and _riq_largo.position.distance_to(riquadro_largo.position) < 0.002:
+		if avviamento >= 0.0:
+			avviamento += dt
+			aereo.gira_elica(avviamento, dt)
+	var ferma: bool = fase == 0 and vicinanza == meta and _carrello >= 1.0 and _riq_largo.position.distance_to(riquadro_largo.position) < 0.002
+	if leggera and is_inside_tree():
+		Engine.max_fps = 30 if ferma and _fermo > CALMA and avviamento < 0.0 else _ritmo_di_prima
+	if leggera and _fermo > RIPOSO and ferma:
 		set_process(false)

@@ -42,6 +42,27 @@
    "indirizzo": "https://en.wikisource.org/wiki/Informational_Intelligence_Summary_No._85",
    "tipo": "primaria"
   },
+  "WIKI_B29": {
+   "titolo": "Boeing B-29 Superfortress, sezione Specifications (B-29)",
+   "ente": "Wikipedia",
+   "anno": "letta il 22/12/2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Boeing_B-29_Superfortress",
+   "tipo": "secondaria"
+  },
+  "FAS_B29": {
+   "titolo": "B-29 Superfortress",
+   "ente": "Federation of American Scientists",
+   "anno": "letta il 22/12/2026",
+   "indirizzo": "https://nuke.fas.org/guide/usa/bomber/b-29.htm",
+   "tipo": "secondaria"
+  },
+  "WIKI_J2M": {
+   "titolo": "Mitsubishi J2M Raiden, sezione Specifications (J2M3 Model 21), da Francillon 1979",
+   "ente": "Wikipedia",
+   "anno": "letta il 22/12/2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Mitsubishi_J2M_Raiden",
+   "tipo": "secondaria"
+  },
   "WIKI_P51": {
    "titolo": "North American P-51 Mustang (ripiego dichiarato)",
    "ente": "Wikipedia",
@@ -140,7 +161,13 @@
    "indirizzo": "https://www.docdroid.net/ZK8E2iA/grumman-tbf-1tbm-1-pilots-handbook-pdf",
    "tipo": "primaria"
   },
-  "DOOLITTLE_DOD": {"titolo": "Doolittle Raiders (scheda)", "ente": "US Department of Defense", "anno": "2021", "indirizzo": "https://media.defense.gov/2023/Apr/17/2003201418/-1/-1/1/2FB_DOOLITTLERAIDERS.PDF", "tipo": "primaria"},
+  "DOOLITTLE_DOD": {
+   "titolo": "Doolittle Raiders (scheda)",
+   "ente": "US Department of Defense",
+   "anno": "2021",
+   "indirizzo": "https://media.defense.gov/2023/Apr/17/2003201418/-1/-1/1/2FB_DOOLITTLERAIDERS.PDF",
+   "tipo": "primaria"
+  },
   "B25J_CS": {
    "titolo": "B-25J Characteristics Summary",
    "ente": "US Air Force",
@@ -379,6 +406,27 @@
    "indirizzo": "http://pwencycl.kgbudge.com/A/5/A5M_Claude.htm",
    "tipo": "ripiego"
   },
+  "WIKI_J2M": {
+   "titolo": "Mitsubishi J2M Raiden, dati del J2M3 presi da Francillon, Japanese Aircraft of the Pacific War",
+   "ente": "Wikipedia",
+   "anno": "2026",
+   "indirizzo": "https://en.wikipedia.org/wiki/Mitsubishi_J2M_Raiden",
+   "tipo": "ripiego"
+  },
+  "TAIC105A": {
+   "titolo": "TAIC Manual 1, Jack 11 (105A): foglio scansionato, cifre lette dalla trascrizione su ww2aircraft.net/forum/threads/j2m-raiden-performance.51874",
+   "ente": "Technical Air Intelligence Center, Marina USA",
+   "anno": "1945",
+   "indirizzo": "http://www.wwiiaircraftperformance.org/japan/Jack-11-105A.pdf",
+   "tipo": "ripiego"
+  },
+  "VALKA_J2M": {
+   "titolo": "Mitsubishi J2M3 modello 21 Raiden",
+   "ente": "armedconflicts.com",
+   "anno": "2026",
+   "indirizzo": "https://www.armedconflicts.com/topic/view/1286",
+   "tipo": "ripiego"
+  },
   "TAIC152A": {
    "titolo": "TAIC Manual 1, Oscar 2 (152A)",
    "ente": "Technical Air Intelligence Center, Marina USA",
@@ -447,6 +495,97 @@
    "ente": "320th Bomb Group",
    "anno": "",
    "indirizzo": "https://320thbg.org/b-26_models.html",
+   "tipo": "ripiego"
+  },
+  "ACP_PB4Y1": {
+   "titolo": "Airplane Characteristics & Performance PB4Y-1",
+   "ente": "US Navy, Bureau of Aeronautics",
+   "anno": "1944",
+   "indirizzo": "https://www.generalstaff.org/CDA/Air/B-24/PB4Y-1_Privateer_ACP_1-NOV-1944_YipBook.pdf",
+   "tipo": "primaria"
+  },
+  "DANAS2": {
+   "titolo": "Dictionary of American Naval Aviation Squadrons, vol. 2, appendice 1",
+   "ente": "Naval History and Heritage Command",
+   "anno": "2000",
+   "indirizzo": "https://www.history.navy.mil/content/dam/nhhc/research/histories/naval-aviation/dictionary-of-american-naval-aviation-squadrons-volume-2/pdfs/appen1-2.pdf",
+   "tipo": "istituzionale"
+  },
+  "MCARA_PB4Y": {
+   "titolo": "PB4Y-1/B-24D Liberator",
+   "ente": "Marine Corps Aviation Reconnaissance Association",
+   "anno": "2017",
+   "indirizzo": "http://www.mcara.us/PB4Y-1.php",
+   "tipo": "secondaria"
+  },
+  "SAC_B29": {
+   "titolo": "Standard Aircraft Characteristics, B-29 Superfortress, 19 aprile 1950 (trascritta da nuclearcompanion.com)",
+   "ente": "US Air Force, Air Materiel Command",
+   "anno": "1950",
+   "indirizzo": "https://nuclearcompanion.com/?p=11620",
+   "tipo": "secondaria"
+  },
+  "NMUSAF_B29": {
+   "titolo": "Boeing B-29 Superfortress, fact sheet",
+   "ente": "National Museum of the United States Air Force",
+   "anno": "2015",
+   "indirizzo": "https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196252/",
+   "tipo": "istituzionale"
+  },
+  "PROC_PBY": {
+   "titolo": "The Cause: PBY, «Don't Fly High»… dati del PBY-5A e del PBY-6A",
+   "ente": "USNI Proceedings",
+   "anno": "1978",
+   "indirizzo": "https://www.usni.org/magazines/proceedings/1978/april/cause-pby-dont-fly-high",
+   "tipo": "ripiego"
+  },
+  "TDIA_PBY": {
+   "titolo": "3 June 1942: contact (il PBY-5A di Reid)",
+   "ente": "This Day in Aviation",
+   "anno": "2026",
+   "indirizzo": "https://www.thisdayinaviation.com/3-june-1942-contact",
+   "tipo": "ripiego"
+  },
+  "AEROPEDIA_PBY": {
+   "titolo": "Consolidated PBY-5A Catalina, scheda",
+   "ente": "Aeropedia",
+   "anno": "2026",
+   "indirizzo": null,
+   "tipo": "ripiego"
+  },
+  "NHHC_PBY": {
+   "titolo": "PBY-5A Catalina",
+   "ente": "National Naval Aviation Museum, NHHC",
+   "anno": "2026",
+   "indirizzo": "https://www.history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/p/pby-5a-catalina.html",
+   "tipo": "ripiego"
+  },
+  "AOPA_PBY": {
+   "titolo": "Prova in volo di un PBY",
+   "ente": "AOPA Pilot",
+   "anno": "2014",
+   "indirizzo": "https://www.aopa.org/news-and-media/all-news/2014/august/pilot/f_pby",
+   "tipo": "ripiego"
+  },
+  "PBYCATALINA": {
+   "titolo": "Specifications",
+   "ente": "PBY Catalina International Association",
+   "anno": "2026",
+   "indirizzo": "https://pbycatalina.com/specifications",
+   "tipo": "ripiego"
+  },
+  "FLYGUNS": {
+   "titolo": "Gun tables; World War 2 fighter armament effectiveness",
+   "ente": "Flying Guns (Williams, Gustin)",
+   "anno": "2026",
+   "indirizzo": "https://flying-guns.com/world-war-2-fighter-armament-effectiveness",
+   "tipo": "ripiego"
+  },
+  "PWE_HO103": {
+   "titolo": "12.7mm Type 1 Machine Gun",
+   "ente": "Pacific War Online Encyclopedia",
+   "anno": "2026",
+   "indirizzo": "http://pwencycl.kgbudge.com/J/a/Japanese_12p7mm_Type_1_gun.htm",
    "tipo": "ripiego"
   }
  }

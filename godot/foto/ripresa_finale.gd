@@ -14,7 +14,8 @@ const ORDIGNI: int = 2700            ## dopo uno sgancio si aspetta il colpo per
 const DOPPIETTA: int = 480           ## due colpi entro questi passi valgono di più
 const A_TERRA: float = 60.0          ## quanto è largo ciò che si inquadra attorno a un bersaglio a terra
 const TEMPO: int = 7000              ## microsecondi a fotogramma per rifarla mentre si vola ancora
-const VOLI_SENZA_VITTORIA: Array[StringName] = [&"sopravvivenza"]     ## finiscono sempre con una sconfitta
+const SCATTO: int = 20               ## passi dopo il colpo: l'esplosione è aperta. È la foto per il cinegiornale
+const VOLI_SENZA_VITTORIA: Array[StringName] = [&"sopravvivenza", &"atollo"]     ## finiscono sempre con una sconfitta
 
 class Momento extends RefCounted:
 	var ritratto: Partita = null
@@ -62,7 +63,7 @@ func dimentica() -> void:
 
 func _evento(e: Evento) -> void:
 	var b: Battaglia = Sessione.partita as Battaglia
-	if _mia or b == null or b.giocatore == null or b.finita:
+	if _mia or Sessione.in_ripresa() or b == null or b.giocatore == null or b.finita:     # finito il filmato la ripresa vola ancora, dietro il sipario
 		return
 	var io: int = b.giocatore.id
 	match e.tipo:
@@ -83,7 +84,7 @@ func _evento(e: Evento) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var p: Partita = Sessione.partita
-	if _mia or p == null or p.finita or not (_chiesto or p.passo_n <= _ordigni_fino):
+	if _mia or Sessione.in_ripresa() or p == null or p.finita or not (_chiesto or p.passo_n <= _ordigni_fino):
 		return
 	_chiesto = false
 	if not _ritratti.is_empty() and p.passo_n - _ritratti[-1].passo_n < OGNI:
@@ -234,10 +235,29 @@ func mostra(scena: ScenaVolo, sipario: Sipario) -> bool:
 	regia.proietta(filmato_bersaglio(m, prima) if m.lunga > 0.0 else filmato(m.preda, prima))
 	sipario.apri()
 	PaginaWeb.gira(true)
+	var scattata: bool = false
 	while Sessione.partita == p and is_inside_tree() and (regia.filmato != null or get_tree().paused):      # in pausa si aspetta
 		await get_tree().process_frame
+		if not scattata and not get_tree().paused and p.passo_n >= m.passo + SCATTO and Sessione.partita == p:
+			scattata = true
+			await _fotografa(p, m)
 	PaginaWeb.gira(false)
 	var caduto: Mezzo = p.cerca("id:%d" % m.preda)
 	_mia = false
 	dimentica()
 	return caduto == null or ((caduto as Nave).bombe > 0 if caduto is Nave else not caduto.vivo)
+
+
+## la foto che la missione lascia al cinegiornale della sua operazione
+func _fotografa(p: Partita, m: Momento) -> void:
+	if StatoCampagna.operazione_di(p.missione) == 0 or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	if is_inside_tree():
+		Cinegiornale.ricorda(p.missione, m.valore, specie(p.cerca("id:%d" % m.preda), m.lunga > 0.0), get_viewport().get_texture().get_image())
+
+
+static func specie(m: Mezzo, a_terra_o_nave: bool) -> String:
+	if m is Nave:
+		return "portaerei" if (m as Nave).classe == &"portaerei" else "nave"
+	return "terra" if a_terra_o_nave else "aereo"

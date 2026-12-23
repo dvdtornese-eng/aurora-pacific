@@ -14,12 +14,16 @@ on:
       solo:
         description: Che cosa provare
         type: choice
-        options: [consegna, browser, tutto]   # consegna = ciò che serve per andare online (collaudi/candidato.sh); tutto = anche le foto delle app
+        options: [consegna, browser, safari, tutto]   # safari = solo quello, per le misure; consegna = ciò che serve per andare online (collaudi/candidato.sh); tutto = anche le foto delle app
         default: consegna
       simulatori:
         description: Anche iPhone e iPad simulati (sui Mac virtuali cade la loro scheda grafica)
         type: boolean
         default: false
+      missioni:
+        description: Con «browser», apre ognuna di queste missioni in volo col motore di Safari, su iPhone di lato e in piedi (op2-m1 op2-m2 …)
+        type: string
+        default: ''
 
 concurrency:
   group: godot-prove-${{ github.ref }}
@@ -53,11 +57,19 @@ jobs:
       # Si provano su un Mac fisico: prova-browser.mjs --motore aperto --formati iphone. Chromium in tre lavori: in uno solo durava 18 minuti.
       # programmi: quel lavoro raccoglie anche i programmi della scheda grafica per chi apre il gioco la prima volta
       - id: browser
+        env:
+          MISSIONI: ${{ inputs.missioni }}
         run: |
+          if [ -n "$MISSIONI" ]; then   # solo quelle missioni, quattro alla volta: WebKit senza scheda grafica ci mette un paio di minuti l'una
+            [[ "$MISSIONI" =~ ^[a-z0-9\ -]+$ ]] || { echo "missioni: solo id separati da spazi"; exit 1; }
+            echo "elenco=[$(echo $MISSIONI | xargs -n 4 | while read -r q; do for s in iphone-lato iphone; do printf '{"motore":"webkit","schermo":"%s","missioni":"%s"},' "$s" "$q"; done; done | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           {
             echo 'elenco<<FINE'
-            echo '[{"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
-            echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac"}, {"motore":"chromium","schermo":"mac-quadro"},'
+            echo '['
+            [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"webkit","schermo":"iphone-lato","programmi":true}, {"motore":"webkit","schermo":"ipad-lato"},'
+            [ "${{ inputs.solo }}" = safari ] || echo ' {"motore":"chromium","schermo":"iphone","programmi":true}, {"motore":"chromium","schermo":"mac","tappe":"menu"}, {"motore":"chromium","schermo":"mac","tappe":"volo"}, {"motore":"chromium","schermo":"mac-quadro"}, {"motore":"chromium","schermo":"android"}, {"motore":"chromium","schermo":"android-lato"},'
             [ "${{ inputs.simulatori }}" != true ] || echo ' {"motore":"safari","schermo":"iphone"}, {"motore":"safari","schermo":"ipad"},'
             echo ' {"motore":"safari","schermo":"mac"}]'
             echo FINE
@@ -65,15 +77,15 @@ jobs:
 
   prove:
     needs: gia
-    if: inputs.solo != 'browser' && needs.gia.outputs.giro == ''
-    # Cinque macchine: con 50 missioni una sola superava i 20 minuti che prova.sh concede (22/12). Ognuna fa una prova ogni cinque, e nessuna resta fuori
-    name: Prove ${{ matrix.parte }} di 5
+    if: inputs.solo != 'browser' && inputs.solo != 'safari' && needs.gia.outputs.giro == ''
+    # Sette macchine: con 50 missioni una sola superava i 20 minuti che prova.sh concede (22/12), e con 75 cinque ne chiedevano 11. Ognuna fa una prova ogni sette, e nessuna resta fuori
+    name: Prove ${{ matrix.parte }} di 7
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5]
+        parte: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/godot-pronto
@@ -89,12 +101,12 @@ jobs:
         if: ${{ !cancelled() && steps.pronto.outcome == 'success' }}
         run: godot/strumenti/prova.sh
         env:
-          PARTE: ${{ matrix.parte }}/5
+          PARTE: ${{ matrix.parte }}/7
 
   controlli:   # accanto alle prove, non dopo: in fila duravano il doppio
     needs: gia
-    if: inputs.solo != 'browser' && needs.gia.outputs.giro == ''
-    name: Controlli e controprove
+    if: inputs.solo != 'browser' && inputs.solo != 'safari' && needs.gia.outputs.giro == ''
+    name: Controlli
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -108,12 +120,22 @@ jobs:
           key: importati-gioco-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
           restore-keys: importati-gioco-
       - name: Controlli su script, scene, risorse, modelli e licenze
-        run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco
+        run: node godot/strumenti/collaudi/collauda.mjs controlli --progetto gioco   # la copia sta in godot-prove/.lavoro/gioco, dove è appena tornata l'importazione
+        env:
+          RIUSA_IMPORTATE: ${{ inputs.solo == 'consegna' && 'si' || '' }}
+
+  controprove:   # in un lavoro a parte: in coda ai controlli il totale passava i 20 minuti del lavoro, che veniva tagliato (22/12)
+    needs: gia
+    if: inputs.solo != 'browser' && inputs.solo != 'safari' && needs.gia.outputs.giro == ''
+    name: Controprove
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/godot-pronto
       - name: Scheda grafica finta (Vulkan sul processore)
-        if: ${{ !cancelled() }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers xvfb imagemagick
+        run: bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh mesa-vulkan-drivers xvfb imagemagick
       - name: Controprove (ogni controllo sa diventare rosso)
-        if: ${{ !cancelled() }}
         run: node godot/strumenti/collaudi/collauda.mjs controprove
 
   importa:   # l'importazione da cui ripartono i candidati: la tiene solo main, così i rami non si riempiono lo spazio a vicenda
@@ -136,7 +158,7 @@ jobs:
   # Lo stesso disegno del browser (OpenGL), ma con le tappe, le foto e gli errori del banco. Dal 22/12 col profilo «web»: col profilo «mobile» la
   # preparazione superava i 10 minuti sul processore. Quando tornano le app per telefono, rimettere anche un giro senza --profilo.
   opengl:   # non ferma un candidato (dura 12 minuti, e i browser guardano già gli stessi errori): gira su main, di notte e con «tutto»
-    if: inputs.solo != 'browser' && inputs.solo != 'consegna'
+    if: inputs.solo != 'browser' && inputs.solo != 'safari' && inputs.solo != 'consegna'
     name: Telefono con OpenGL
     runs-on: ubuntu-24.04   # Mesa 25: con la 26 della 26.04 preparare gli shader in OpenGL durava più di 10 minuti (22/12), qui 24 secondi
     timeout-minutes: 30
@@ -153,7 +175,7 @@ jobs:
           key: godot-4.8-stable-linux
       - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
       - name: Scheda grafica finta (OpenGL sul processore)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgles2 libgl1-mesa-dri xvfb
+        run: bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh libegl1 libgles2 libgl1-mesa-dri xvfb
       - uses: actions/cache/restore@v5   # la salva il lavoro «Foto gioco»
         with:
           path: godot-prove/.lavoro/gioco/.godot
@@ -215,11 +237,18 @@ jobs:
 
   missioni:
     needs: pacco
+    if: inputs.solo != 'safari'
     name: Ogni missione coi soli file che scarica
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |   # le prove usano la pagina già fatta: scaricare tutto il gioco costava 45 secondi a ogni lavoro
+            .github
+            godot/strumenti
+            godot/dati
+            godot/audio/suoni
       - uses: ./.github/actions/godot-pronto
       - uses: actions/download-artifact@v6
         with:
@@ -228,7 +257,7 @@ jobs:
       - run: node godot/strumenti/pacchetti/prova-missioni.mjs godot-prove/pacchi/web
 
   web:
-    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }}
+    name: Browser ${{ matrix.motore }} ${{ matrix.schermo }} ${{ matrix.tappe }}
     needs: [gia, pacco]
     runs-on: ${{ matrix.motore == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 45
@@ -238,6 +267,11 @@ jobs:
         include: ${{ fromJSON(needs.gia.outputs.browser) }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |   # le prove usano la pagina già fatta: scaricare tutto il gioco costava 45 secondi a ogni lavoro
+            .github
+            godot/strumenti
+            godot/dati
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -247,6 +281,9 @@ jobs:
           path: godot-prove/pacchi/pagina-web
       - name: Browser
         run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('godot/strumenti/collaudi/piattaforme/installa-browser.sh {0}', matrix.motore) }}
+      - name: Certificato di prova, per misurare la memoria come su tornil.it
+        if: matrix.motore == 'safari' && matrix.schermo == 'mac'
+        run: bash godot/strumenti/collaudi/piattaforme/certificato-prova.sh "$RUNNER_TEMP/certificato"
       - name: La pagina da sola, con la linea che cade
         if: matrix.programmi
         run: node godot/strumenti/web/prova-pagina.mjs --motore ${{ matrix.motore }}
@@ -263,21 +300,33 @@ jobs:
           path: godot-prove/pacchi/pagina-web/pezzi/programmi-${{ matrix.motore }}-*.bin
           if-no-files-found: ignore
           retention-days: 3
+      - name: Le missioni chieste, in volo
+        if: matrix.missioni
+        env:
+          MISSIONI: ${{ matrix.missioni }}
+        run: |
+          male=0
+          for m in $MISSIONI; do
+            node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --tappe volo --missione "$m" --secondi 40 || { male=1; echo "::error::$m"; }
+            mv godot-prove/uscite/browser-${{ matrix.motore }} "godot-prove/uscite/$m-${{ matrix.schermo }}" || true   # il comando ripulisce la sua cartella a ogni giro
+          done
+          exit $male
       - name: Menu, tocco su «Vola», briefing, volo
-        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true' || '' }}
+        if: ${{ !matrix.missioni }}
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --tappe ${{ matrix.tappe || 'menu,volo' }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true --portale true --https "$RUNNER_TEMP/certificato"' || '' }}
       - uses: actions/download-artifact@v6
-        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         with:
           name: pacco-effetti
           path: godot-prove/pacchi/pagina-effetti
       - name: Fuoco e fumo coi colori giusti
-        if: ${{ !cancelled() && matrix.schermo == 'iphone-lato' }}
+        if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario   # comodità, non un controllo: le stesse foto stanno nell'allegato
-        if: ${{ !cancelled() }}
+        if: failure()   # con tutto verde nessuno le guarda, e il 22/12 facevano aspettare fino a tre minuti
         continue-on-error: true
         timeout-minutes: 3
-        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
+        run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
@@ -287,7 +336,7 @@ jobs:
 
   # Solo se tutto è verde: la pagina intera, coi programmi raccolti dai due motori. Chi pubblica la ritrova dall'impronta (gia-provato.sh) e la carica
   pronta:
-    needs: [gia, prove, controlli, pacco, missioni, web]
+    needs: [gia, prove, controlli, controprove, pacco, missioni, web]
     name: Pagina pronta da caricare
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -341,7 +390,7 @@ jobs:
           key: godot-4.8-stable-linux
       - run: godot/strumenti/collaudi/piattaforme/installa-godot.sh ~/godot
       - name: Scheda grafica finta (Vulkan sul processore)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers xvfb
+        run: bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh mesa-vulkan-drivers xvfb
       # Importare le texture prende minuti: si riparte da quelle già fatte. Godot rifà da solo ciò che è cambiato (confronta le impronte);
       # l'importazione da zero la provano sempre i controlli del lavoro «controlli».
       - uses: actions/cache@v5
@@ -356,7 +405,7 @@ jobs:
         run: node godot/strumenti/collaudi/collauda.mjs giudica --formati ${{ matrix.schermo == 'mac' && 'mac' || format('{0}-dritto,{0}-lato', matrix.schermo) }}
       - name: Foto cambiate nel diario (prima, dopo, differenza)
         if: ${{ failure() }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null; godot/strumenti/collaudi/immagini/foglio.sh cambiate
+        run: bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick > /dev/null; godot/strumenti/collaudi/immagini/foglio.sh cambiate
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:

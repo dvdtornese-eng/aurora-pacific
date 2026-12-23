@@ -1,0 +1,12 @@
+{
+ "passi": [
+  {"dopo": "vogliono_te", "finche": "davanti", "alt": "passati_3", "fai": "caccia", "chi": ["p38d"]},
+  {"dopo": "tornano_3", "finche": "via_3", "fai": "caccia", "chi": ["p38c"]},
+  {"dopo": "passati_3", "finche": "tornano_3", "fai": "vai", "dove": "betty", "quota": 3750},
+  {"dopo": "tornano_2", "finche": "via_2", "fai": "caccia", "chi": ["p38b"]},
+  {"dopo": "passati_2", "finche": "tornano_2", "fai": "vai", "dove": "betty", "quota": 3750},
+  {"dopo": "tornano_1", "finche": "via_1", "fai": "caccia", "chi": ["p38a"]},
+  {"dopo": "passati_1", "finche": "tornano_1", "fai": "vai", "dove": "betty", "quota": 3750},
+  {"fai": "posto", "chi": "betty", "scarto": [-300, -120, 300]}
+ ]
+}

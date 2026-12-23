@@ -44,7 +44,7 @@ static func pilota() -> Dictionary:
 	p["grado_nome"] = RegoleCarriera.NOMI_GRADO[p["grado"]]
 	p["medaglie"] = c["medaglie"]
 	var blocco: Dictionary = c.get(DocumentoCarriera.CHIAVE, {})
-	p["aerei"] = blocco.get("aerei", {}).keys()
+	p["aerei"] = RegoleOfficina.miei(c)
 	p["aereo"] = blocco.get("aereo", "")
 	return p
 
@@ -88,6 +88,19 @@ static func fine_sopravvivenza(esito: Dictionary) -> Dictionary:
 	return primati
 
 
+## una battaglia infinita, dopo fine_missione: {punti, episodi}. Vero se è il primato
+static func fine_infinita(esito: Dictionary) -> bool:
+	var c: Dictionary = conto().leggi_carriera()
+	var primato: bool = RegoleCarriera.infinita(c, esito)
+	conto().scrivi_carriera(c)
+	return primato
+
+
+## {partite, record, episodi}: quanto si è fatto finora nella battaglia infinita
+static func infinita() -> Dictionary:
+	return (conto().leggi_carriera().get(DocumentoCarriera.CHIAVE, {}) as Dictionary).get("infinita", {"partite": 0, "record": 0, "episodi": 0})
+
+
 ## {partite, record, onda}: quanto si è resistito finora
 static func sopravvivenza() -> Dictionary:
 	return conto().leggi_carriera()["sopravvivenza"]
@@ -111,6 +124,53 @@ static func scegli_aereo(id: String) -> void:
 		blocco["aereo"] = id
 		blocco["agg"] = _adesso_ms()
 		conto().scrivi_carriera(c)
+
+
+# ---- officina (RegoleOfficina): ogni cambiamento si salva subito ----
+
+## la carriera per leggere l'officina: saldo, acquisti, scelte
+## la carriera con la sua officina; insieme si legge se è accesa la fase di prova «tutto sbloccato»
+static func officina() -> Dictionary:
+	RegoleOfficina.prova_tutto = Impostazioni.leggi("gioco/tutto_sbloccato")
+	return conto().leggi_carriera()
+
+
+static func cambia_firma(testo: String) -> void:
+	var c: Dictionary = conto().leggi_carriera()
+	RegoleOfficina.cambia_firma(c, testo, _adesso_ms())
+	conto().scrivi_carriera(c)
+
+
+static func compra(chiave: String) -> bool:
+	var c: Dictionary = conto().leggi_carriera()
+	if not RegoleOfficina.compra(c, chiave):
+		return false
+	conto().scrivi_carriera(c)
+	return true
+
+
+static func monta(id: String, campo: String, valore: Variant) -> bool:
+	var c: Dictionary = conto().leggi_carriera()
+	if not RegoleOfficina.monta(c, id, campo, valore, _adesso_ms()):
+		return false
+	conto().scrivi_carriera(c)
+	return true
+
+
+static func cambia_casco(quale: String) -> bool:
+	var c: Dictionary = conto().leggi_carriera()
+	if not RegoleOfficina.cambia_casco(c, quale, _adesso_ms()):
+		return false
+	conto().scrivi_carriera(c)
+	return true
+
+
+static func scegli_pilota(quale: String) -> bool:
+	var c: Dictionary = conto().leggi_carriera()
+	if not RegoleOfficina.scegli_pilota(c, quale, _adesso_ms()):
+		return false
+	conto().scrivi_carriera(c)
+	return true
 
 
 static func _adesso_ms() -> int:

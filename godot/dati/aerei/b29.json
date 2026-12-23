@@ -1,0 +1,259 @@
+{
+ "id": "b29",
+ "nome": "Boeing B-29 Superfortress",
+ "nazione": "USA",
+ "volo": {
+  "carrello_s": 20,
+  "nota": "maneggio, velocità al livello del mare e tempo del carrello senza fonte: stime di gioco per analogia con b17 [DA VERIFICARE]; i dati di «storico» vincono",
+  "motori": 4,
+  "massa_combattimento_kg": 45926,
+  "superficie_alare_m2": 159.8,
+  "apertura_m": 43.05,
+  "potenza_emergenza_kw": 6562,
+  "potenza_militare_kw": 5966,
+  "vmax_livello_mare_ms": 125,
+  "vmax_quota_ms": 159.6,
+  "quota_vmax_m": 9144,
+  "salita_iniziale_ms": 8.3,
+  "stallo_pulito_ms": 45.1,
+  "cd0": 0.0241,
+  "mach_critico": 0.64,
+  "v_duro_ms": 135,
+  "giratore_rollio": 0.17,
+  "wn_beccheggio": 1.1,
+  "wn_imbardata": 0.95,
+  "coppia": 0.0,
+  "cd_freno": 0.02,
+  "delta_cl_flap": 1.1,
+  "rollio_kmh_gradi": [[200, 8], [300, 13], [500, 9]]
+ },
+ "armamento": {
+  "nota": "dodici Browning da 12,7 mm in cinque torrette, 500 colpi per arma (SAC_B29, scheda del 1950; quanti ne imbarcavano nel 1945 [DA VERIFICARE]); il cannone da 20 mm in coda, sui primi, qui non c'è",
+  "gruppi": [],
+  "torrette": [
+   {
+    "nome": "UPPER FORWARD TURRET",
+    "arma": "m2_50_dif",
+    "pos": [0, 1.95, -6.18],
+    "asse": [0, 1, -0.2],
+    "cos": 0.1,
+    "canne": 4,
+    "colpi": 2000,
+    "portata": 480
+   },
+   {
+    "nome": "UPPER AFT TURRET",
+    "arma": "m2_50_dif",
+    "pos": [0, 1.75, 7.64],
+    "asse": [0, 1, 0.2],
+    "cos": 0.1,
+    "canne": 2,
+    "colpi": 1000,
+    "portata": 480
+   },
+   {
+    "nome": "LOWER FORWARD TURRET",
+    "arma": "m2_50_dif",
+    "pos": [0, -1.9, -6.03],
+    "asse": [0, -1, -0.2],
+    "cos": 0.1,
+    "canne": 2,
+    "colpi": 1000,
+    "portata": 480
+   },
+   {
+    "nome": "LOWER AFT TURRET",
+    "arma": "m2_50_dif",
+    "pos": [0, -0.75, 13.37],
+    "asse": [0, -1, 0.2],
+    "cos": 0.1,
+    "canne": 2,
+    "colpi": 1000,
+    "portata": 480
+   },
+   {"nome": "TAIL TURRET", "arma": "m2_50_dif", "pos": [0, 0.5, 19.7], "asse": [0, 0.05, 1], "cos": 0.6, "canne": 2, "colpi": 1000, "portata": 480}
+  ]
+ },
+ "sagoma": {
+  "misure": {"apertura": 43.04, "lunghezza": 30.5, "altezza": 8.21},
+  "struttura": {
+   "robustezza": 4.4,
+   "autosigillanti": true,
+   "corazza_pilota": 12.0,
+   "parabrezza": 20.0,
+   "corazza_motore": 0.0,
+   "liquido": false,
+   "g_rottura": 5.0,
+   "piloti": 2,
+   "estintore": true
+  },
+  "geometria": {
+   "nota": "misurata sul modello del gioco (mezzi/aerei/b29, 22/12), origine nel baricentro al 28% della corda media",
+   "misure": {"apertura": 43.04, "lunghezza": 30.5, "altezza": 8.21},
+   "muso_z": -10.78,
+   "motori": [
+    {"x": -4.27, "y": 0.15, "z": [-3.95, -1.6500000000000004], "r": 0.85},
+    {"x": 4.27, "y": 0.15, "z": [-3.95, -1.6500000000000004], "r": 0.85},
+    {"x": -9.42, "y": 0.6, "z": [-3.6, -1.3000000000000003], "r": 0.85},
+    {"x": 9.42, "y": 0.6, "z": [-3.6, -1.3000000000000003], "r": 0.85}
+   ],
+   "abitacolo": {"y": 0.2, "z": [-9.2, -7.9]},
+   "fusoliera": [
+    {"y": [0, 0], "z": [-9.8, -9.2], "r": 1.0},
+    {"y": [0, 0.05], "z": [-9.2, 6.5], "r": 1.45},
+    {"y": [0.05, 0.45], "z": [6.5, 11.0], "r": 1.25},
+    {"y": [0.45, 0.6], "z": [11.0, 15.5], "r": 0.9},
+    {"y": [0.6, 0.55], "z": [15.5, 19.4], "r": 0.55}
+   ],
+   "ala": {"y": -0.04, "da_x": 1.45, "bordo_radice_z": -2.0, "corda_radice": 5.2, "bordo_punta_z": 0.25, "corda_punta": 2.3, "diedro": 4.5},
+   "serbatoi": [{"x": 3.0, "z": 0.7, "meta": [1.2, 0.22, 1.3]}, {"x": 7.0, "z": 0.8, "meta": [1.9, 0.2, 1.1]}],
+   "quota_coda": {"y": 1.16, "z": 16.6, "semi": 6.4, "corda": 2.7},
+   "deriva": {"x": 0, "y": 4.0, "z": 16.4, "corda": 3.3, "mezza_altezza": 2.4},
+   "munizioni": [{"x": 0, "y": 0.9, "z": 7.6, "meta": [0.6, 0.4, 0.6]}]
+  },
+  "parti": [
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-4.27, 0.15, -3.95], "p1": [-4.27, 0.15, -1.65], "r": 0.85},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [4.27, 0.15, -3.95], "p1": [4.27, 0.15, -1.65], "r": 0.85},
+   {"parte": "motore", "lato": -1, "forma": "capsula", "p0": [-9.42, 0.6, -3.6], "p1": [-9.42, 0.6, -1.3], "r": 0.85},
+   {"parte": "motore", "lato": 1, "forma": "capsula", "p0": [9.42, 0.6, -3.6], "p1": [9.42, 0.6, -1.3], "r": 0.85},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.2, -9.2], "p1": [0.0, 0.2, -7.9], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -9.8], "p1": [0.0, 0.0, -9.2], "r": 1.0},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -9.2], "p1": [0.0, 0.05, 6.5], "r": 1.45},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.05, 6.5], "p1": [0.0, 0.45, 11.0], "r": 1.25},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.45, 11.0], "p1": [0.0, 0.6, 15.5], "r": 0.9},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.6, 15.5], "p1": [0.0, 0.55, 19.4], "r": 0.55},
+   {
+    "parte": "ala_radice",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-6.267, 0.339, 0.792],
+    "meta": [4.817, 0.17, 2.252],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-16.302, 1.129, 0.856],
+    "meta": [5.218, 0.11, 1.191],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-16.302, 1.129, 2.383],
+    "meta": [4.07, 0.07, 0.336],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "ala_radice",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [6.267, 0.339, 0.792],
+    "meta": [4.817, 0.17, 2.252],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "ala_esterna",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [16.302, 1.129, 0.856],
+    "meta": [5.218, 0.11, 1.191],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "alettone",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [16.302, 1.129, 2.383],
+    "meta": [4.07, 0.07, 0.336],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-3.0, 0.082, 0.7],
+    "meta": [1.2, 0.22, 1.3],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [3.0, 0.082, 0.7],
+    "meta": [1.2, 0.22, 1.3],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": -1,
+    "forma": "scatola",
+    "c": [-7.0, 0.397, 0.8],
+    "meta": [1.9, 0.2, 1.1],
+    "x": [0.997, -0.078, 0.0],
+    "y": [0.078, 0.997, 0.0]
+   },
+   {
+    "parte": "serbatoio",
+    "lato": 1,
+    "forma": "scatola",
+    "c": [7.0, 0.397, 0.8],
+    "meta": [1.9, 0.2, 1.1],
+    "x": [0.997, 0.078, 0.0],
+    "y": [-0.078, 0.997, 0.0]
+   },
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-3.3, 1.16, 17.41], "meta": [3.2, 0.08, 0.81]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-3.3, 1.16, 18.76], "meta": [3.2, 0.06, 0.54]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [3.3, 1.16, 17.41], "meta": [3.2, 0.08, 0.81]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [3.3, 1.16, 18.76], "meta": [3.2, 0.06, 0.54]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 4.0, 17.39], "meta": [0.07, 2.4, 0.99]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 4.0, 19.04], "meta": [0.06, 2.4, 0.66]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.9, 7.6], "meta": [0.6, 0.4, 0.6]}
+  ],
+  "origine": {"muso_z": -10.78, "da": "misurata sul modello del gioco (mezzi/aerei/b29, 22/12), origine nel baricentro al 28% della corda media"}
+ },
+ "storico": {
+  "variante": "B-29, quattro R-3350-23, livrea del 1945",
+  "massa_combattimento_kg": {"v": 45926, "fonte": "SAC_B29", "note": "101.250 lb"},
+  "massa_vuoto_kg": {"v": 32432, "fonte": "SAC_B29", "note": "71.500 lb"},
+  "superficie_alare_m2": {"v": 159.8, "fonte": "SAC_B29", "note": "1.720 piedi quadrati"},
+  "apertura_m": {"v": 43.05, "fonte": "NMUSAF_B29"},
+  "lunghezza_m": {"v": 30.18, "fonte": "NMUSAF_B29"},
+  "potenza_decollo_kw": {"v": 6562, "fonte": "NMUSAF_B29", "quota_m": 0, "note": "2.200 hp per motore"},
+  "potenza_militare_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "potenza_emergenza_kw": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_livello_mare_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vmax_quota_ms": {"v": 159.6, "fonte": "NMUSAF_B29", "quota_m": 9144, "note": "357 mph; la quota non è scritta, qui 30.000 piedi [DA VERIFICARE]"},
+  "salita_iniziale_ms": {"v": 8.26, "fonte": "SAC_B29", "note": "1.625 piedi al minuto al peso di combattimento, potenza massima"},
+  "stallo_pulito_ms": {
+   "v": 45.1,
+   "fonte": "SAC_B29",
+   "massa_kg": 45926,
+   "note": "103 nodi (53,0 m/s) senza motore a 81,4 lb per piede quadrato, cioè 140.000 lb, riportati al peso di combattimento con la radice del peso; la posizione dei flap non è scritta [DA VERIFICARE]"
+  },
+  "stallo_flap_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "vne_ms": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "rollio_gradi_s": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "virata": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"},
+  "tangenza_m": {"v": 10241, "fonte": "NMUSAF_B29", "note": "33.600 piedi"},
+  "armi": [
+   {
+    "arma": "Browning M2 12,7 mm (quattro torrette telecomandate e coda)",
+    "quante": {"v": 12, "fonte": "SAC_B29", "note": "quattro nella torretta superiore davanti"},
+    "colpi_totali": {"v": 6000, "fonte": "SAC_B29", "note": "500 per arma"}
+   }
+  ],
+  "serbatoi_autosigillanti": {"v": true, "fonte": "SAC_B29", "note": "quelli nelle ali"},
+  "corazza": {"v": null, "fonte": null, "note": "[DA VERIFICARE]"}
+ }
+}

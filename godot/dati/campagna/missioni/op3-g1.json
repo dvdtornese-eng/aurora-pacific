@@ -141,6 +141,7 @@
   { "id": "in_mezzo", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "in_arrivo", "secondi": 0 },
     { "tipo": "distanza", "a": "giocatore", "b": "alti", "sotto_m": 1600 },
+    { "tipo": "distanza", "a": "giocatore", "b": "guida", "sopra_m": 450 },
     { "tipo": "quota", "chi": "giocatore", "sopra_m": 3400 },
     { "tipo": "distanza", "a": "alti", "b": "guida", "sopra_m": 1000 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passati", "secondi": 0 } } ] }, "allora": [
@@ -190,6 +191,7 @@
   { "id": "in_mezzo_2", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "a_destra", "secondi": 0 },
     { "tipo": "distanza", "a": "giocatore", "b": "destri", "sotto_m": 1600 },
+    { "tipo": "distanza", "a": "giocatore", "b": "guida", "sopra_m": 450 },
     { "tipo": "quota", "chi": "giocatore", "sopra_m": 3400 },
     { "tipo": "distanza", "a": "destri", "b": "guida", "sopra_m": 1000 },
     { "tipo": "non", "di": { "tipo": "dopo", "innesco": "passati_2", "secondi": 0 } } ] }, "allora": [
@@ -207,13 +209,13 @@
     { "tipo": "dopo", "innesco": "passati_2", "secondi": 4 },
     { "tipo": "vivi", "gruppo": "kate", "almeno": 3 } ] }, "allora": [
    { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 },
-   { "tipo": "proteggi", "gruppo": "kate", "secondi": 50, "salute_minima": 0.3 } ] },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 150, "salute_minima": 0.3 } ] },
   { "id": "colpiti_ancora", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "passati", "secondi": 0 },
     { "tipo": "dopo", "innesco": "passati_2", "secondi": 8 },
-    { "tipo": "vivi", "gruppo": "kate", "almeno": 3 } ] }, "allora": [
+    {"tipo": "non", "di": {"tipo": "evento", "evento": "COLPO_AEREO", "chi": "alti", "da": "giocatore", "almeno": 1}}, {"tipo": "non", "di": {"tipo": "evento", "evento": "COLPO_AEREO", "chi": "destri", "da": "giocatore", "almeno": 1}}, { "tipo": "vivi", "gruppo": "kate", "almeno": 3 } ] }, "allora": [
    { "tipo": "abbatti", "gruppo": "kate", "paracadute": false, "quanti": 1 },
-   { "tipo": "proteggi", "gruppo": "kate", "secondi": 50, "salute_minima": 0.3 } ] },
+   { "tipo": "proteggi", "gruppo": "kate", "secondi": 150, "salute_minima": 0.3 } ] },
 
   { "id": "nessuno_li_ferma", "se": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "a_destra", "secondi": 30 },

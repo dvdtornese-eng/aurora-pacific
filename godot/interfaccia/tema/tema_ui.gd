@@ -20,6 +20,8 @@ const LANCETTA: Color = Color("ff9a2e")
 ## al posto di rosso e blu con `accesso/colori` = daltonici (arancio e azzurro restano distinti in tutti i tipi)
 const NEMICO_DALTONICI: Color = Color("ff9f1c")
 const AMICO_DALTONICI: Color = Color("56b4e9")
+const GIALLO: Color = Color("ffd426")            ## il nemico che la missione dice di colpire
+const GIALLO_DALTONICI: Color = Color("fff36b")  ## più chiaro: il nemico dei daltonici è già arancione
 
 const TOCCO_MINIMO: float = 44.0              ## punti dello schermo, lato più corto di ogni cosa che si tocca
 const CORPO_MINIMO: float = 11.0              ## punti dello schermo, scritta più piccola ammessa
@@ -31,6 +33,8 @@ static var _testo: FontFile
 static var _piccolo: FontFile
 static var _titoli_ja: FontFile
 static var _testo_ja: FontFile
+static var _voci: FontFile
+static var _note: FontFile
 static var _tema: Theme
 
 
@@ -50,7 +54,11 @@ static func _prepara() -> void:
 	_piccolo.fallbacks = [simboli, _titoli_ja]
 	_titoli_ja.fallbacks = [simboli]
 	_testo_ja.fallbacks = [simboli]
-	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, simboli]:
+	_voci = load(_FONT + "barlow-condensed-latin-600-normal.woff2") as FontFile
+	_note = load(_FONT + "barlow-condensed-latin-500-normal.woff2") as FontFile
+	_voci.fallbacks = [simboli, _titoli_ja]
+	_note.fallbacks = [simboli, _testo_ja]
+	for f: FontFile in [_titoli, _testo, _piccolo, _titoli_ja, _testo_ja, _voci, _note, simboli]:
 		f.allow_system_fallback = false
 
 
@@ -72,12 +80,28 @@ static func piccolo() -> Font:
 	return _titoli_ja if Traduzioni.lingua == "ja" else _piccolo
 
 
+## stretto e pieno: le voci dei menu. Si legge anche piccolo sopra la scena, dove lo stencil si impasta
+static func voci() -> Font:
+	_prepara()
+	return _titoli_ja if Traduzioni.lingua == "ja" else _voci
+
+
+## lo stesso, più leggero: la riga di spiegazione sotto una voce
+static func note() -> Font:
+	_prepara()
+	return _testo_ja if Traduzioni.lingua == "ja" else _note
+
+
 static func nemico() -> Color:
 	return NEMICO_DALTONICI if Impostazioni.leggi("accesso/colori") == "daltonici" else ROSSO
 
 
 static func amico() -> Color:
 	return AMICO_DALTONICI if Impostazioni.leggi("accesso/colori") == "daltonici" else BLU_AMICO
+
+
+static func bersaglio() -> Color:
+	return GIALLO_DALTONICI if Impostazioni.leggi("accesso/colori") == "daltonici" else GIALLO
 
 
 ## quante unità dell'interfaccia vale un punto dello schermo. Il progetto allarga 1280x720 a tutto lo schermo: su un telefono
@@ -134,10 +158,10 @@ static func tema() -> Theme:
 		return _tema
 	_prepara()
 	var t: Theme = Theme.new()
-	t.default_font = _testo
+	t.default_font = _note
 	t.default_font_size = 20
 	for classe: String in ["Button", "CheckButton", "OptionButton"]:
-		t.set_font("font", classe, _titoli)
+		t.set_font("font", classe, _voci)
 		t.set_font_size("font_size", classe, 24)
 		t.set_color("font_color", classe, CREMA)
 		t.set_color("font_hover_color", classe, Color.WHITE)
@@ -167,4 +191,12 @@ static func tema() -> Theme:
 	t.set_color("caret_color", "LineEdit", INCHIOSTRO)
 	t.set_color("font_placeholder_color", "LineEdit", Color(INCHIOSTRO, 0.5))
 	_tema = t
+	return t
+
+
+## 12450 → «12 450»: lo spazio va bene in ogni lingua
+static func migliaia(n: int) -> String:
+	var t: String = str(n)
+	for i: int in range(t.length() - 3, 0, -3):
+		t = t.insert(i, " ")
 	return t

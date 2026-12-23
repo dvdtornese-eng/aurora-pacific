@@ -13,7 +13,7 @@ const CHIUSURA = /^ERROR: \d+ (resources still in use|RID allocations .* leaked)
 const [cartella, ...chieste] = process.argv.slice(2);
 if (!cartella || !fs.existsSync(path.join(cartella, 'index.pck'))) { console.error('uso: prova-missioni.mjs <cartella di confeziona.mjs> [missioni]'); process.exit(2); }
 const DA = path.resolve(cartella), GODOT = godot(), CASA = fs.mkdtempSync(path.join(os.tmpdir(), 'missioni-'));
-const tutte = fs.readdirSync(path.join(RADICE, 'godot/dati/campagna/missioni')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).concat('dogfight', 'libera', 'sopravvivenza');   // e i voli liberi (godot/modi)
+const tutte = fs.readdirSync(path.join(RADICE, 'godot/dati/campagna/missioni')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).concat('dogfight', 'libera', 'sopravvivenza', 'scuola', 'atollo');   // e i voli liberi (godot/modi)
 
 const MENU = ['menu', 'hangar'], NIENTE = path.join(CASA, 'niente');
 fs.mkdirSync(NIENTE);
@@ -26,7 +26,14 @@ const apri = (id) => new Promise((fatto) => {
     '--', `--pacchetti=${volo ? path.join(DA, 'pacchetti') : NIENTE}`, '--profilo=web', ...(volo ? ['--scena=volo', `--missione=${id}`] : [`--scena=${id}`])], { env: { ...process.env, HOME: casa, XDG_DATA_HOME: casa }, timeout: SCADE });
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { detto += d; });
   p.on('close', (codice) => {
-    const errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r) && !CHIUSURA.test(r)))];
+    let errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r) && !CHIUSURA.test(r)))];
+    // menu e hangar partono senza nessun pacchetto e senza il loro elenco: i suoni del volo nel browser «devono arrivare», qui sembrano
+    // mancare. Si tolgono solo le voci il cui file c'è nel progetto e non è un suono del menu (musica_menu, ui_).
+    if (!volo) {
+      const dopo = new Set(errori.map((r) => r.match(/suoni\.json: (.+?): manca res:\/\/(audio\/suoni\/(.+))$/))
+        .filter((m) => m && !/^(musica_menu|ui_)/.test(m[3]) && fs.existsSync(path.join(RADICE, 'godot', m[2].trim()))).map((m) => m[1]));
+      errori = errori.filter((r) => { const m = r.match(/suoni\.json: (.+?): (manca|nessun file)/); return !m || !dopo.has(m[1]); });
+    }
     if (codice !== 0) errori.push(`uscito con ${codice}`);
     if (!detto.includes(`SCENA ${volo ? 'volo' : id}`)) errori.push(volo ? 'il volo non è cominciato' : 'non si è aperto');
     fatto({ id, errori });

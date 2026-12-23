@@ -211,18 +211,46 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | I miei colpi a segno | cinque proiettili nella lamiera (0,2 s), da registrazioni CC0 di urti veri; mai due volte di fila lo stesso, pause irregolari. Dal 22/12 sera: prima erano tre note finte ogni 0,09 s e a Davide suonavano «tin tin» come i Lego. Lo stesso per l'abbattimento (due schianti da 1 s) |
 | Passaggio radente | parte prima del punto più vicino e segue l'aereo (entro 70 m, oltre 70 m/s) |
 | Navi | macchine e onda di prua sulla più vicina (entro 700 m), allarme, sirena antiaerea quando bombardano a terra |
-| Musica | calma («Americana»), tensione («The Escalation», nemico entro 2,5 km), ingaggio («Five Armies»), vittoria («Thaxted»), sconfitta («For the Fallen»); menu «Heroic Age» con la classe `MusicaMenu`. Cambi alla battuta |
+| Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`, che tiene `Principale`: una sola per menu, hangar, briefing (8 dB sotto) e rapporto, tace col cinegiornale, sfuma andando in volo (23/12: non la creava nessuno). Nella pagina web il video iniziale parte muto e si accende col primo tocco, clic o tasto in un punto qualunque; se finito il video il browser tiene ancora spento l'audio compare «Tocca per la musica». Controlli: `prove/interfaccia/prova_audio_schermate.gd` e `strumenti/web/prova-pagina.mjs`, tutti e due misurano il suono. Cambi alla battuta |
+| Razzi | partenza vera (CC0, un bazooka): `SGANCIO` col nome `razzo`; la propria più forte (`su_di_me_per_nome`). Una coppia è una partenza sola |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
 
 **Niente campanelli.** Un colpo che contiene poche righe di spettro forti si sente come una nota. `senza_note()` in
 `prepara_suoni.py` le abbassa, `prova_i_colpi_non_suonano_come_campanelli` misura ogni colpo (al massimo 15,5 dB sopra la
 media della mezza ottava: le note di prima erano a 18, gli urti veri stanno fra 8 e 14).
 
+**La musica guida la partita.** `audio/regia_musica.gd` (solo conti) sceglie, `musica_audio.gd` suona e cambia a battuta.
+
+| Stato | Quando | Brano (Kevin MacLeod, CC BY 4.0) |
+|---|---|---|
+| calma | si vola e non c'è nessuno | «Americana» |
+| tensione | un nemico a meno di 4,5 km (3,5 una nave) | «The Escalation» |
+| ingaggio, ingaggio2 | si spara, si è colpiti o si è a meno di 700 m; a ogni battaglia si alternano | «Five Armies», «Exciting Trailer» |
+| respiro, respiro2 | l'ondata è finita: un nemico è caduto da poco e più nessuno entro 3 km. È il finale dello stesso brano, 9 secondi | gli stessi due |
+| ripresa | si riparte dopo una battaglia | «At Launch» |
+| vittoria, sconfitta | fine del quadro | «Thaxted», «For the Fallen» |
+
+Chi scappa non si festeggia: dalla battaglia si passa alla ripresa. Le distanze stanno in `suoni.json` → `musica.regia`.
+Provata su 20 missioni vere col pilota automatico: con 6 km al posto di 3 l'ondata non finiva quasi mai, perché c'era sempre
+qualcun altro in arrivo (`prova_la_musica_segue_le_ondate` lo controlla).
+
+**Motore e spari in primo piano.** Non sono più alti di picco: `in_primo_piano()` li satura un poco, così i bassi hanno le
+armoniche che anche l'altoparlante di un telefono sa suonare. Chi gioca ha le sue raffiche (`mg50_mia`, `mg77_mia`,
+`cannone20_mia`) e mentre spara la musica scende di 6 dB.
+**La musica si deve sentire** (Davide, 22/12: «non si sente la colonna sonora»): stava 10-15 dB sotto il resto e a ogni frase
+alla radio scendeva di 16 dB. Ora parte a −1 dB e sotto le voci scende solo di 6 (`radio_abbassa_db`). Come da un telefono: motore
+0-9 dB sopra la musica, spari almeno 8; la musica al massimo 10 dB sotto il resto in volo calmo e 14 in battaglia
+(`analizza.py`, `primo_piano`; guasto `musica_bassa`; nel browser lo guarda `prova-web.mjs`). Oltre `k = 2,5` i colpi della raffica si impastano (misura `cadenza`).
+
+**Da vicino resta il suo volume.** `max_db` di Godot è un tetto assoluto: a 0, uno scoppio a 20 metri usciva a tutto volume
+qualunque fosse il suo `db`. Ora cresce al massimo di 3 dB dentro `unit` (`prova_da_vicino_resta_il_suo_volume`), e le varianti
+dello stesso suono stanno entro 3,5 dB fra loro (una esplosione su tre era 6 dB sopra).
+
 Per rifare solo una parte: `prepara_suoni.py --originali CARTELLA --solo a_segno,urti`.
 
-Peso di `godot/audio/suoni`: 4,3 MB (tetto 6). Misure: `strumenti/interfaccia/audio/misura.sh`.
+Peso di `godot/audio/suoni`: 5,2 MB (tetto 6). Misure: `strumenti/interfaccia/audio/misura.sh`.
 
 Mancano: **il respiro affannato** (non c'è una registrazione, né un respiro vero con cui confrontare una sintesi: non è
 stato messo nulla), **l'avviamento** (nessuna missione parte da fermo e l'evento `DECOLLO` non viene mai emesso; gli
-originali ci sono: G04-23 e G04-26), razzi, gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
+originali ci sono: G04-23 e G04-26), gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
 

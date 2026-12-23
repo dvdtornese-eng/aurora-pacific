@@ -3,10 +3,11 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina, senza e con i programmi in anticipo.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true (o quante): riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
-//        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad] [--secondi 40] [--tappe menu,volo]
+//        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo]
+//        [--scelte aereo=f6f,carico=pieno: solo nei voli liberi] [--premi 0.93x0.55: un tocco lì, in parti dello schermo, o un tasto (Digit1), e due foto dopo]
 // «safari» è il Safari vero, solo su un Mac (sudo safaridriver --enable): mac = quello del computer, iphone e ipad = quello dei simulatori di
 // Xcode, che stanno solo in piedi. Non dice quanto corre un iPhone vero né quando gli finisce la memoria.
 // «aperto» è il browser di tutti i giorni, senza safaridriver: su un Mac vero misura quanto corre davvero (browser-aperto.mjs).
@@ -15,6 +16,7 @@
 // Scrive foto e resoconto.json in godot-prove/uscite/browser-<motore>/. Uscite: 0 bene, 1 difetto, 2 non verificato. Tetti: prestazioni/tetti.json, «web».
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -26,12 +28,15 @@ import { apriAperto, macchina, posta, ubbidisci } from './browser-aperto.mjs';
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const SCHERMI = { iphone: [390, 844], 'iphone-lato': [844, 390], ipad: [820, 1180], 'ipad-lato': [1180, 820], mac: [1440, 900],
-  'mac-quadro': [900, 925] };   // la finestra di Safari com'era davvero sul Mac di Davide (22/12): titolo del briefing sopra il casco
+  'mac-quadro': [900, 925],   // la finestra di Safari com'era davvero sul Mac di Davide (22/12): titolo del briefing sopra il casco
+  android: [412, 915], 'android-lato': [915, 412] };   // un Pixel, in piedi e di lato
 // Godot riconosce il telefono da qui: senza, su uno schermo da iPhone partirebbe il gioco da computer. L'iPad si presenta come un Mac
 const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0';
 const CHI = {
   iphone: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) ${SAFARI} Mobile/15E148 Safari/604.1`,
   ipad: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${SAFARI} Safari/605.1.15`,
+  // Chrome su Android dichiara sempre «Android 10; K», qualunque sia il telefono
+  android: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36',
 };
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 let cartella;
@@ -213,16 +218,25 @@ const leggiAttesa = async () => {
 };
 
 function servi(cartella) {
-  const s = http.createServer((q, r) => {
+  const rispondi = (q, r) => {
     const u = new URL(q.url, 'http://x');
     if (s.posta?.rispondi(q, r, u)) return undefined;
+    if (u.pathname === '/portale') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return r.end('<!doctype html><title>Portale</title><p>Il gioco è chiuso.'); }
     const f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
     s.dati = (s.dati || 0) + fs.statSync(f).size;
-    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream' });
+    // le stesse regole di tornil.it (server/gate.php): la pagina mai tenuta, i pezzi con l'impronta nel nome per sempre
+    const tieni = path.basename(f) === 'index.html' ? 'private, no-store' : f.includes(`${path.sep}pezzi${path.sep}`) ? 'private, max-age=31536000, immutable' : 'private, max-age=3600';
+    // Cross-Origin-Opener-Policy: la pagina del gioco sta in un processo suo, e chi torna al Portale lo chiude con tutta la sua memoria (--coop no: senza)
+    const suo = path.basename(f) === 'index.html' && op.coop !== 'no' ? { 'cross-origin-opener-policy': 'same-origin' } : {};
+    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni, ...suo });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
-  });
+  };
+  // --https CARTELLA: col certificato di certificato-prova.sh. Safari butta la pagina «no-store» solo in https, e la memoria di chi riapre si misura così
+  const sicuro = op.https && fs.existsSync(path.join(op.https, 'fidato'));
+  const s = sicuro ? https.createServer({ key: fs.readFileSync(path.join(op.https, 'chiave.pem')), cert: fs.readFileSync(path.join(op.https, 'certificato.pem')) }, rispondi) : http.createServer(rispondi);
+  s.via = () => `http${sicuro ? 's' : ''}://127.0.0.1:${s.address().port}/`;
   return new Promise((fatto) => { s.listen(0, '127.0.0.1', () => fatto(s)); });
 }
 
@@ -238,7 +252,8 @@ async function apri(motore, nome, server) {
   const pagina = await (await browser.newContext({ viewport: { width, height }, hasTouch: tocco, isMobile: tocco, userAgent: CHI[nome.split('-')[0]] })).newPage();
   const p = { chiusa: false, lati: async () => [width, height] };
   pagina.on('crash', () => { p.chiusa = true; });
-  // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero
+  // quello che la scheda grafica di un iPhone non sa fare (letto il 22/12 dal simulatore su un Mac fisico): senza questo, qui passa e lì si vede nero.
+  // Vale anche per Android: è il caso più stretto fra i telefoni
   if (tocco) await pagina.addInitScript(() => {
     const W = WebGL2RenderingContext.prototype, { getExtension, getSupportedExtensions } = W, manca = (n) => ['OES_texture_float_linear', 'EXT_float_blend'].includes(n) || /s3tc/.test(n);
     W.getExtension = function (n) { return manca(n) ? null : getExtension.call(this, n); };
@@ -250,7 +265,8 @@ async function apri(motore, nome, server) {
       await pagina.evaluate(() => { window.__spia.scatto = null; window.__spia.scatta = true; }); await pausa(4000);
       return stampa(await pagina.evaluate(() => window.__spia.scatto));
     },
-    tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })), chiudi: () => browser.close(),
+    tocca: (x, y) => (tocco ? pagina.touchscreen.tap(x, y) : pagina.mouse.click(x, y, { delay: 80 })),
+    batti: (tasto) => pagina.keyboard.press(tasto, { delay: 150 }), chiudi: () => browser.close(),
   });
 }
 
@@ -267,9 +283,19 @@ function accendi(tipo) {
 }
 
 // quanta memoria tengono la pagina e la scheda grafica, come le conta il sistema (quella per cui un iPhone chiude la pagina)
-const pesi = () => {
-  try { return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x)).map((x) => x.trim().replace(/\s+/g, ' ')).join(', '); } catch { return ''; }   // il top di Linux è un altro
+const processi = () => {
+  try {
+    // «top» taglia i nomi: quale WebKit sia (la pagina, WebContent, o la scheda grafica, GPU) lo dice «ps»
+    const nome = (pid, corto) => { try { return execFileSync('ps', ['-p', pid, '-o', 'comm='], { encoding: 'utf8', stdio: 'pipe' }).trim().split('/').at(-1); } catch { return corto; } };
+    return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,pid,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x))
+      .map((x) => { const [peso, pid, ...resto] = x.trim().split(/\s+/); return { peso, pid: Number(pid), nome: nome(pid, resto.join(' ')) }; });
+  } catch { return []; }   // il top di Linux è un altro
 };
+const scritti = (p) => p.map((x) => `${x.peso} ${x.nome}`).join(', ');
+const pesi = () => scritti(processi());
+// le pagine del gioco ancora in memoria, in MB, dalla più nuova: la prima è quella aperta adesso, le altre sono di chi è già uscito
+const megabyte = (peso) => parseFloat(peso) * (/G/.test(peso) ? 1024 : /K/.test(peso) ? 1 / 1024 : 1);
+const pagineAperte = (p) => p.filter((x) => /WebContent/.test(x.nome) && megabyte(x.peso) > 250).sort((a, b) => b.pid - a.pid).map((x) => Math.round(megabyte(x.peso)));
 
 async function apriSafari(nome) {
   const porta = 4800 + Math.floor(Math.random() * 1000), autista = spawn('safaridriver', ['-p', String(porta)], { stdio: 'inherit' });
@@ -299,9 +325,11 @@ async function apriSafari(nome) {
       for (let i = 0; i < 120; i++) { const d = await valuta(() => window.__spia.scatto); if (d) return stampa(d); await pausa(500); }
       throw new Error('il gioco non disegna più: nessun fotogramma in un minuto');
     },
+    batti: (tasto) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'tasti',
+      actions: [{ type: 'keyDown', value: tasto.slice(-1).toLowerCase() }, { type: 'pause', duration: 150 }, { type: 'keyUp', value: tasto.slice(-1).toLowerCase() }] }] }),
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome.startsWith('mac') ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
-    pesi,
+    pesi, processi,
     // solo nei simulatori: che cosa si vedeva, che cosa ha scritto WebKit e quali programmi si sono arresi
     indaga: async (dove, etichetta) => {
       if (nome.startsWith('mac')) return;
@@ -328,11 +356,15 @@ async function apriSafari(nome) {
 
 /** la pagina sa fare un video di ciò che si vede (la giocata migliore)? Lo registra davvero, lo riapre e guarda che non sia nero o tutto uguale */
 async function provaVideo(pagina) {
+  // sul Mac virtuale di GitHub Safari non regge le tele 2D nemmeno senza il gioco (vedi leggiScheda), e copiarci il gioco gli fa perdere la scheda grafica: lì il video non si può provare
+  if (/tela 2D non si rilegge/.test(await pagina.valuta(leggiScheda))) return { testo: 'video NON VERIFICATO: su questo computer le tele 2D sono rotte anche senza il gioco. Si prova su un Mac vero' };
   const p = await pagina.valuta(() => typeof window.auroraPagina?.gira === 'function' && (window.auroraPagina.buttaVideo(), window.auroraPagina.gira(true), true));
   if (!p) return { testo: 'questa pagina non fa video' };
-  await pausa(5000);
+  // con la scheda grafica finta di GitHub un fotogramma dura più di un secondo, e di tre fotogrammi non esce un video: se ne aspettano 15, al massimo un minuto
+  await pagina.valuta(() => { const s = window.__spia, conta = () => { s.ripresi++; requestAnimationFrame(conta); }; s.ripresi = 0; requestAnimationFrame(conta); });
+  for (let i = 0; i < 120 && (i < 10 || await pagina.valuta(() => window.__spia.ripresi) < 15); i++) await pausa(500);
   await pagina.valuta(() => { window.auroraPagina.gira(false); });
-  for (let i = 0; i < 20 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
+  for (let i = 0; i < 60 && !await pagina.valuta(() => window.auroraPagina.haVideo()); i++) await pausa(250);
   if (!await pagina.valuta(() => window.auroraPagina.haVideo())) return { testo: 'questo browser non sa registrare: il tasto VIDEO non compare' };
   await pagina.valuta(() => {
     const crea = URL.createObjectURL, clic = HTMLAnchorElement.prototype.click, puo = navigator.canShare;
@@ -349,7 +381,7 @@ async function provaVideo(pagina) {
     const v = window.__spia.film, t = document.createElement('canvas'), largo = t.width = t.height = 16, d = t.getContext('2d');
     d.drawImage(v, 0, 0, largo, largo);
     const p = d.getImageData(0, 0, largo, largo).data, luce = [...Array(largo * largo).keys()].map((i) => p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2]);
-    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
+    const chiaro = Math.round(Math.max(...luce) / 3), scuro = Math.round(Math.min(...luce) / 3), r = { testo: `video ${v.videoWidth}x${v.videoHeight}, ${window.__spia.ripresi} fotogrammi, ${v.file.type}, ${Math.round(v.file.size / 1024)} KB, dal più scuro ${scuro} al più chiaro ${chiaro}` };
     if (v.error || !v.videoWidth || chiaro < 40 || chiaro - scuro < 15) r.difetto = `il video della giocata non si vede: ${r.testo}${v.error ? `, ${v.error.message}` : ''}`;
     return r;
   });
@@ -372,10 +404,16 @@ async function tappa(motore, server, quale, nome, dove) {
       await pausa(500);
     }
   };
+  let al_primo_menu = 0;
+  const ritorni = [], vecchie = [];   // dopo ogni riapertura: MB della pagina aperta, quante pagine di prima restano
   const foto = async (cosa) => {
     const dati = await pagina.foto(), [w, h] = await pagina.lati();
-    const peso = pagina.pesi?.();
+    const tutti = pagina.processi?.(), peso = tutti ? scritti(tutti) : pagina.pesi?.();
     if (peso) console.log(`       ${nome} ${cosa}, memoria: ${peso}`);
+    // chi riapre il gioco non deve tenersi in memoria anche la pagina di prima: 505, 567, 556, 540 MB in https, 520, 1366, 1440 se resta (22/12, Safari 26)
+    const [mb = NaN, ...prima] = tutti ? pagineAperte(tutti) : [parseInt(peso, 10)];
+    if (cosa === 'menu') al_primo_menu = mb;
+    if (cosa.startsWith('ritorno-')) { ritorni.push(mb); vecchie.push(prima.length); }
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
@@ -394,7 +432,7 @@ async function tappa(motore, server, quale, nome, dove) {
   };
   const esito = { tappa: quale, schermo: nome }, corre = motore === 'aperto' || (motore === 'safari' && nome.startsWith('mac'));
   try {
-    await pagina.vai(`http://127.0.0.1:${server.address().port}/${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7` : op.registra ? '?prepara=tutto' : ''}`);
+    await pagina.vai(`${server.via()}${quale === 'volo' ? `?scena=volo&missione=${op.missione || 'op3-m1'}&seme=7${op.scelte ? '&' + op.scelte.replaceAll(',', '&') : ''}` : op.registra ? '?prepara=tutto' : ''}`);
     console.log(`       ${nome}: ${await pagina.valuta(leggiScheda).catch((e) => e.message)}`);
     esito.pronta_s = await scena(quale);
     const tela = await pagina.valuta(leggiTela);
@@ -404,6 +442,15 @@ async function tappa(motore, server, quale, nome, dove) {
     await pausa(Number(op.secondi || 40) * 1000);
     if (corre) { esito.ritmo = await pagina.valuta(leggiRitmo); console.log(`       ${nome} ${quale}: ${esito.ritmo.testo}`); }
     await foto(quale);
+    if (quale === 'volo' && op.premi) {      // un tasto dello schermo: «--premi 0.72x0.62», in parti della pagina
+      if (/^[A-Z]/.test(op.premi)) {         // o un tasto del computer, col nome del browser: «--premi Digit1»
+        await pagina.batti(op.premi);
+      } else {
+        const [px, py] = op.premi.split('x').map(Number), [lx, ly] = await pagina.valuta(() => [innerWidth, innerHeight]);
+        await pagina.tocca(px * lx, py * ly);
+      }
+      for (const n of [1, 2]) { await pausa(1500); await foto(`tocco-${n}`); }
+    }
     if (quale === 'volo') {
       const v = await provaVideo(pagina);
       console.log(`       ${nome}: ${v.testo}`);
@@ -415,10 +462,8 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       apertura ${nome}: motore acceso a ${a.motore / 1000} s, poi ${a.passi.length} passi in ${Math.round(a.passi.reduce((t, x) => t + x[1], 0) / 1000)} s${a.guasto ? ` (${a.guasto})` : ''}\n         ${a.passi.slice(0, 14).map(([k, ms]) => `${k} ${ms} ms`).join('\n         ')}`);
       esito.attesa = a;
       // il percorso di chi gioca, nella stessa pagina: la memoria si somma e si vede se basta
-      const compila = () => pagina.valuta(() => Math.round(window.__spia.compila)), al_menu = await compila();
+      const compila = () => pagina.valuta(() => Math.round(window.__spia.compila));
       esito.briefing_s = await vola('menu', 'briefing');
-      esito.compila_ms = [al_menu, await compila() - al_menu];
-      console.log(`       ${nome}: fermo ad aspettare gli shader ${esito.compila_ms[0]} ms fino al menu, ${esito.compila_ms[1]} ms dal menu al briefing`);
       for (const r of (await pagina.valuta(() => window.__spia.righe)).filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       await pausa(8000);
       await foto('briefing');
@@ -440,15 +485,28 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
-      for (const come of op.ritorno ? ['?anticipo=0', ''] : []) {
+      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', ...Array(Math.max(2, Number(op.ritorno) - 1 || 0)).fill('')] : []).entries()) {
+        // chi esce dal gioco torna al Portale e poi lo riapre: due pagine, non una sull'altra
+        if (op.portale) { await pagina.vai(`${server.via()}portale`); await pausa(1500); }
         const da = secondi();
-        await pagina.vai(`http://127.0.0.1:${server.address().port}/${come}`);
+        await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
-        await foto(come ? 'ritorno-senza' : 'ritorno');
+        await foto(`ritorno-${volta + 1}`);
         const tocco = secondi(), briefing = await vola('menu', 'briefing') - tocco;
         (esito.ritorni ||= []).push({ come, menu_s: menu, briefing_s: briefing, compila_ms: [al_menu, await compila() - al_menu] });
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
+      }
+      // Dal Portale il gioco si apre ogni volta in un processo nuovo (Cross-Origin-Opener-Policy): la pagina aperta pesa come la prima volta (circa 530 MB) e
+      // Safari ne tiene da parte al massimo una di prima, che butta quando serve posto (misure del 23/12). Il difetto è se la pagina aperta cresce, all'ultima
+      // riapertura o in due di fila, o se le vecchie si accumulano. Ricaricare la pagina sopra sé stessa invece resta nello stesso processo, a 800-960 MB.
+      const alta = ritorni.map((mb) => mb > al_primo_menu * 1.6);
+      if (server.via().startsWith('https')) {
+        if (alta.some((x, i) => x && (i === alta.length - 1 || alta[i + 1])))
+          difetti.push(`riaprendo, ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta: la pagina di prima è rimasta in memoria`);
+        if (vecchie.some((n) => n > 1)) difetti.push(`riaprendo restano in memoria ${vecchie.join(', ')} pagine di prima: si accumulano`);
+        if (motore === 'safari' && ![al_primo_menu, ...ritorni].every((mb) => mb > 0)) difetti.push('la memoria di Safari non si è letta: la prova non vale');
+        if (ritorni.length) console.log(`       ${nome}: riaprendo, la pagina aperta pesa ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta; di prima ne restano ${vecchie.join(', ')}`);
       }
       console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }

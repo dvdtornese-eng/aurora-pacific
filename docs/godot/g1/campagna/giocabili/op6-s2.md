@@ -38,7 +38,7 @@
 | sigourney | cacciatorpediniere | -1150, 1700 | 232 | 14 |
 | wadsworth | cacciatorpediniere | -3350, 350 | 232 | 14 |
 
-Finché manca il modello giusto: `d3a` usa `b5n`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 

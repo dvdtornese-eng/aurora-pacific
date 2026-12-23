@@ -1,0 +1,152 @@
+{
+ "id": "b29",
+ "categoria": "aereo",
+ "nome": "Boeing B-29 Superfortress",
+ "versione": 1,
+ "misure": [
+  43.04,
+  8.21,
+  30.5
+ ],
+ "scatola": [
+  [
+   -21.52,
+   -1.763,
+   -10.781
+  ],
+  [
+   21.52,
+   6.442,
+   19.72
+  ]
+ ],
+ "scena": "res://mezzi/aerei/b29/b29.tscn",
+ "dal": "1944-06-01",
+ "al": "1945-12-31",
+ "licenza": "cc0",
+ "tettuccio": "opaco",
+ "uso": "bombardiere alleato da scortare (op10-m2, il cielo di Tokyo)",
+ "lontano_da": 420,
+ "elica_raggio": 2.52,
+ "elica_pale": 4,
+ "punti": {
+  "coda": [[0.0, 6.9, 17.28]],
+  "muso": [[0.0, 2.5, -3.46]],
+  "ala": [[13.99, 2.17, 1.42]],
+  "dorso": [[0.0, 3.26, 5.99]],
+  "torrette": [
+   [
+    0,
+    1.65,
+    -6.18
+   ],
+   [
+    0,
+    1.6,
+    7.64
+   ],
+   [
+    0,
+    -1.65,
+    -6.03
+   ],
+   [
+    0,
+    -0.55,
+    13.37
+   ],
+   [
+    0,
+    0.5,
+    19.37
+   ]
+  ],
+  "scarichi": [
+   [
+    4.27,
+    -0.6,
+    -0.73
+   ],
+   [
+    -4.27,
+    -0.6,
+    -0.73
+   ],
+   [
+    9.42,
+    -0.2,
+    -0.33
+   ],
+   [
+    -9.42,
+    -0.2,
+    -0.33
+   ]
+  ],
+  "luci": [
+   [
+    21.5,
+    1.52,
+    1.37
+   ],
+   [
+    -21.5,
+    1.52,
+    1.37
+   ],
+   [
+    0,
+    6.4,
+    17.07
+   ]
+  ],
+  "carichi": [
+   [
+    0,
+    -1.4,
+    -2.03
+   ]
+  ],
+  "eliche": [
+   [
+    4.27,
+    0.22,
+    -4.414
+   ],
+   [
+    9.42,
+    0.64,
+    -4.064
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Manca l'equipaggio.",
+  "Dietro il muso di vetro ci sono sedili e cruscotto del B-25 dello stesso autore, non i suoi.",
+  "Finestrini dei piloti in alto dipinti, non trasparenti."
+ ],
+ "fonti": {
+  "misure": "Apertura 141 piedi e 3 pollici, lunghezza 99 piedi: museo dell'USAF e l'originale",
+  "livrea": "Segni della 73ª squadra: Wikipedia «USAAF unit identification aircraft markings» e cooksontributeb29.com. Il giorno esatto del passaggio alla lettera grande, in aprile 1945, è [DA VERIFICARE]"
+ },
+ "materiali": [
+  "vernice",
+  "vetro"
+ ],
+ "triangoli": {
+  "vicino": 39948,
+  "lontano": 2892
+ },
+ "texture_px": 4096,
+ "elica_verso": 1,
+ "scritte": [
+  {
+   "testo": "Z",
+   "centro": [
+    16.02,
+    4.45
+   ],
+   "misura": 1.35
+  }
+ ]
+}

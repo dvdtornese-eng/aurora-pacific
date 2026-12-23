@@ -124,7 +124,7 @@ func recita(battute: Array[StringName], chiave: String) -> void:
 	if parlando:
 		palco.presenta(quale)
 	else:
-		palco.metti(Scorta.volto(missione))
+		palco.accogli(missione)
 
 
 func salta() -> void:
@@ -192,12 +192,12 @@ func _in_piedi(area: Rect2) -> bool:
 
 ## tablet e computer hanno scritte un poco più grandi
 func _grande(area: Rect2) -> float:
-	return 1.2 if minf(area.size.x, area.size.y) / _p >= 640.0 else 1.0
+	return (1.35 if area.size.x / _p >= 1100.0 else 1.2) if minf(area.size.x, area.size.y) / _p >= 640.0 else 1.0
 
 
 func _vesti_carta() -> void:
-	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.86), Color(TemaUI.OTTONE, 0.6), _p, 0.0, 12.0 * _p)
-	s.border_width_top = int(3.0 * _p)
+	var s: StyleBoxFlat = KitMenu.carta(_p, 0.86)
+	KitMenu.luce(_carta, 0.07, 0.16, 0.30)
 	s.content_margin_left = 14.0 * _p
 	s.content_margin_right = 8.0 * _p
 	s.content_margin_top = 8.0 * _p
@@ -267,8 +267,8 @@ func _sottotitolo(corpo: float) -> Label:
 
 
 ## il corpo più grande, fino a `corpo`, con cui il titolo sta in una riga; sotto i due terzi va a capo
-func _titolo_adatto(l: Label, testo: String, corpo: float, largo: float) -> void:
-	KitMenu.adatta(l, testo, TemaUI.titoli(), corpo, largo - 6.0 * _p, _p, corpo * 0.66)
+func _titolo_adatto(l: Label, testo: String, corpo: float, largo: float, font: Font = null) -> void:
+	KitMenu.adatta(l, testo, TemaUI.voci() if font == null else font, corpo, largo - 6.0 * _p, _p, corpo * 0.66)
 
 
 func _vesti_tasto(b: Button, scritta: String, corpo: float, misura: Vector2) -> void:
@@ -276,4 +276,4 @@ func _vesti_tasto(b: Button, scritta: String, corpo: float, misura: Vector2) -> 
 	b.clip_text = true
 	b.custom_minimum_size = misura
 	b.size = misura
-	KitMenu.adatta(b, scritta, TemaUI.titoli(), corpo, misura.x - 20.0 * _p, _p)
+	KitMenu.adatta(b, scritta, TemaUI.voci(), corpo, misura.x - 20.0 * _p, _p)

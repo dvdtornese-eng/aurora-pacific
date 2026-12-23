@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "mare", "data": "1944-06-19", "fuso": 10, "lat": 14.7, "lon": 143.5, "ora": 10.45, "livello": 0.25, "foschia": 0.1, "vento": [-6, 0, -1] },
  "area": { "centro": [-4000, 0], "raggio_m": 18000, "tetto_m": 7000, "richiamo": "op8-m2.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "b6n": "b5n", "d4y": "b5n", "enterprise": "yorktown" },
+ "ripiego_modelli": {"enterprise": "yorktown"},
 
  "punti": {
   "raduno": [-12500, 5500, 1200],
@@ -40,7 +40,7 @@
 
   { "id": "judy", "tipo": "d4y", "parte": "giappone", "ruolo": "picchiatore", "quanti": 4, "formazione": "chutai", "esperienza": "novellino", "in_attesa": true, "carico": "bomba_250",
    "pos": [-15600, 4600, 3300], "rotta": 80, "velocita": 106,
-   "compito": { "tipo": "picchiata", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 2500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 40, "uscita": "ovest" } },
+   "compito": { "tipo": "picchiata", "bersagli": ["enterprise"], "aerei_per_bersaglio": 4, "separa_a_m": 2500, "sgancio_quota_m": 600, "intervallo_s": 4, "errore_m": 90, "uscita": "ovest" } },
   { "id": "alti", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "in_attesa": true,
    "accanto": { "a": "judy", "scarto": [-250, 0, 350] }, "rotta": 80, "velocita": 106,
    "compito": { "tipo": "scorta", "gruppo": "judy", "scarto": [-250, 0, 350], "ingaggia_m": 1500 } },
@@ -69,6 +69,7 @@
 
  "obiettivi": [
   { "id": "flotta", "genere": "principale", "testo": "op8-m2.obiettivo.flotta",
+   "poi": ["enterprise"],
    "riesce": { "tipo": "tutte", "di": [
     { "tipo": "dopo", "innesco": "seconda", "secondi": 20 },
     { "tipo": "attivi", "gruppo": ["bombe", "judy", "jill"], "al_massimo": 0 },

@@ -50,6 +50,11 @@ static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> Pac
 	for x: Dictionary in missione.get("contraerea", []):       # quella a bordo è già nel modello della nave
 		if not x.has("nave"):
 			a_terra.append(StringName(x["arma"]))
+	for v: Dictionary in missione.get("agenti", []):           # carri e jeep sono le copie leggere di effetti/agenti/modelli, già nel pacchetto del volo
+		if TipiAgenti.in_aria(v):
+			_mezzo(t, SchedaMezzo.di(TipiAgenti.di(v)), "", profilo)
+		elif v["cosa"] == "contraerea":
+			a_terra.append(TipiAgenti.di(v))
 	for tipo: StringName in a_terra:
 		var cat: StringName = VistaTerra.cartella(tipo)
 		if cat != &"":
@@ -58,10 +63,27 @@ static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> Pac
 	return t
 
 
+## i colori delle livree storiche che la missione fa indossare. Non si guarda se ci sono: nel browser forse devono ancora arrivare
+static func livree(missione: Dictionary) -> PackedStringArray:
+	var t: PackedStringArray = []
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
+	for g: Dictionary in [missione.get("giocatore", {})] + (missione.get("gruppi", []) as Array):
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(g.get("tipo", "")))
+		if s != null and String(g.get("livrea", "")) != "":
+			t.append("%s/%s_%s_colore.webp" % [s.scena.get_base_dir(), s.id, g["livrea"]])
+	SchedaMezzo.ripieghi = prima
+	return t
+
+
 static func _mezzo(t: PackedStringArray, s: SchedaMezzo, livrea: String, profilo: ProfiloGrafico) -> void:
 	if s == null:
 		return
-	for via: String in [s.scena] + (Array(Vestito.immagini(s, profilo, livrea)) if profilo != null else []):
+	var immagini: Array = Array(Vestito.immagini(s, profilo, livrea)) if profilo != null else []
+	# nel browser chi chiede i pacchetti di una missione non passa un profilo: a una nave ricavata serve anche quello della sua base
+	if profilo == null and s.grezza.has("veste"):
+		immagini = [Vestito.base_immagini(s, "vernice") + "_colore.webp"]
+	for via: String in [s.scena] + immagini:
 		if not via in t:
 			t.append(via)
 

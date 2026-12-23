@@ -1,13 +1,17 @@
 class_name PaginaHangar
 extends Control
-## Sopra l'aereo scelto: indietro, nome, frecce ai lati, «i», vernici, carico (solo dove è previsto) e VOLA.
+## Sopra l'aereo scelto: indietro, nome, frecce ai lati, «i», officina, vernici, carico (solo dove è previsto) e VOLA.
 ## Il resto dello schermo è «il palco»: trascinare gira la camera, una strisciata secca cambia aereo.
+
+const BREVI: Dictionary[String, String] = {"usmc-midway-1942": "Midway 1942", "inizio-1942": "Lexington 1942", "wake-1941": "Wake 1941",
+	"akagi-1942": "Akagi", "shokaku-1942": "Shokaku", "kaga-1941": "Kaga", "capo-1942": "1942", "yamamoto-1943": "Yamamoto 1943"}
 
 signal indietro
 signal cambia(verso: int)
 signal vernice(id: StringName)
 signal carico
 signal dati
+signal officina
 signal vola
 signal orbita(d_giro: float, d_beccheggio: float)
 
@@ -15,10 +19,11 @@ const STRISCIATA_MS: int = 260
 const STRISCIATA_PT: float = 60.0
 
 var palco: Control = Control.new()
-var tasto_indietro: Button = KitMenu.pulsante("targa")
+var tasto_indietro: Button = KitMenu.pulsante("tondo")
 var tasto_dati: Button = KitMenu.pulsante("targa")
-var precedente: Button = KitMenu.pulsante("targa")
-var successivo: Button = KitMenu.pulsante("targa")
+var precedente: Button = KitMenu.pulsante("tondo")
+var successivo: Button = KitMenu.pulsante("tondo")
+var tasto_officina: Button = KitMenu.pulsante("targa")
 var tasto_vola: Button = KitMenu.pulsante("via")
 var tasto_carico: Button = null                ## esiste solo dove razzi e bombe sono previsti
 var campioni: Array[Button] = []
@@ -28,6 +33,12 @@ var scheda_aperta: bool = false:
 		scheda_aperta = v
 		tasto_dati.set_pressed_no_signal(v)
 var rett_scheda: Rect2                         ## dove mettere il cartoncino dei dati
+var officina_aperta: bool = false:             ## l'officina copre i tasti di sotto e lascia l'aereo nel resto
+	set(v):
+		officina_aperta = v
+		_disponi()
+var rett_officina: Rect2
+var bloccato: bool = false                     ## l'aereo non è ancora proprio: in volo libero «VOLA» apre l'officina
 
 var _targa: Panel = Panel.new()
 var _nome: Label = KitMenu.etichetta()
@@ -58,17 +69,19 @@ func _init() -> void:
 	_targa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_targa.add_child(_nome)
 	_targa.add_child(_sotto)
-	for coppia: Array in [[tasto_indietro, "Indietro"], [precedente, "Precedente"], [successivo, "Successivo"], [tasto_dati, "Dati"], [tasto_vola, "Vola"]]:
+	for coppia: Array in [[tasto_indietro, "Indietro"], [precedente, "Precedente"], [successivo, "Successivo"], [tasto_dati, "Dati"], [tasto_officina, "Officina"], [tasto_vola, "Vola"]]:
 		(coppia[0] as Button).name = coppia[1]
 		add_child(coppia[0])
 	tasto_indietro.pressed.connect(func() -> void: indietro.emit())
-	precedente.text = "<"   # non «‹»: nel carattere giapponese manca
+	tasto_indietro.icon = load(PaginaCasa.SEGNI % "indietro") as Texture2D
+	precedente.icon = load(PaginaCasa.SEGNI % "precedente") as Texture2D
 	precedente.pressed.connect(func() -> void: cambia.emit(-1))
-	successivo.text = ">"
+	successivo.icon = load(PaginaCasa.SEGNI % "avanti") as Texture2D
 	successivo.pressed.connect(func() -> void: cambia.emit(1))
 	tasto_dati.text = "i"
 	tasto_dati.toggle_mode = true
 	tasto_dati.pressed.connect(func() -> void: dati.emit())
+	tasto_officina.pressed.connect(func() -> void: officina.emit())
 	tasto_vola.pressed.connect(func() -> void: vola.emit())
 	add_child(_vuoto)
 	_vuoto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -90,8 +103,9 @@ func mostra(nome_aereo: String, livree: Array[Dictionary], scelta: StringName, q
 			b.queue_free()
 		campioni.clear()
 		for l: Dictionary in _livree:
-			var b: Button = KitMenu.pulsante("nudo")
+			var b: Button = KitMenu.pulsante("piena")
 			b.name = "Vernice_" + str(l["id"])
+			b.toggle_mode = true
 			b.pressed.connect(func() -> void: vernice.emit(StringName(l["id"])))
 			add_child(b)
 			campioni.append(b)
@@ -158,37 +172,46 @@ func _disponi() -> void:
 	var vuoto: bool = _quanti == 0
 	precedente.visible = _quanti > 1
 	successivo.visible = _quanti > 1
-	tasto_dati.visible = not vuoto
+	tasto_dati.visible = not vuoto and not officina_aperta
+	tasto_officina.visible = not vuoto and not officina_aperta
+	tasto_vola.visible = not officina_aperta
+	if tasto_carico != null:
+		tasto_carico.visible = not officina_aperta
 	_targa.visible = not vuoto
 	_vuoto.visible = vuoto
 	for b: Button in [tasto_indietro, precedente, successivo, tasto_dati, tasto_vola]:
 		KitMenu.vesti(b, p)
-	tasto_indietro.size = Vector2(lato if in_piedi else 124.0 * p, lato)
+	tasto_indietro.size = Vector2(lato, lato)
 	tasto_indietro.position = area.position
-	tasto_indietro.clip_text = true
-	KitMenu.adatta(tasto_indietro, "×" if in_piedi else "< " + Traduzioni.t("BACK"), TemaUI.testo() if in_piedi else TemaUI.titoli(), 24.0 if in_piedi else 17.0, tasto_indietro.size.x - 22.0 * p, p)
 	tasto_dati.size = Vector2(lato, lato)
 	tasto_dati.position = Vector2(area.end.x - lato, area.position.y)
-	KitMenu.carattere(tasto_dati, TemaUI.titoli(), 24.0 * p)
+	KitMenu.carattere(tasto_dati, TemaUI.voci(), 24.0 * p)
 	# la targa col nome: di lato in alto al centro, in piedi fra le frecce
 	var alta: float = 50.0 * p
 	var larga: float = minf(320.0 * p, area.size.x - 2.0 * (lato + spazio)) if in_piedi else 320.0 * p
 	var y_targa: float = area.position.y + (lato + spazio if in_piedi else 0.0)
 	_targa.position = Vector2(area.get_center().x - larga * 0.5, y_targa)
 	_targa.size = Vector2(larga, alta)
-	_targa.add_theme_stylebox_override("panel", KitMenu.stile(Color(TemaUI.NOTTE, 0.72), Color(TemaUI.OTTONE, 0.7), p, 0.0, 6.0 * p))
+	_targa.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	for l: Label in [_nome, _sotto]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.clip_text = true
-	KitMenu.adatta(_nome, _nome_aereo, TemaUI.titoli(), 20.0, larga - 16.0 * p, p)
+		l.add_theme_color_override("font_shadow_color", Color(TemaUI.NOTTE, 0.7))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", int(2.0 * p))
+		l.add_theme_constant_override("shadow_outline_size", int(5.0 * p))
+	KitMenu.adatta(_nome, _nome_aereo, TemaUI.voci(), 26.0, larga - 16.0 * p, p)
 	_nome.position = Vector2(8.0 * p, 3.0 * p)
 	_nome.size = Vector2(larga - 16.0 * p, 27.0 * p)
 	_nome_livrea = ""
 	for l: Dictionary in _livree:
 		if StringName(l["id"]) == _scelta:
 			_nome_livrea = Traduzioni.intera(str(l.get("nome", l["id"])))
-	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.testo(), 13.0, larga - 16.0 * p, p)
-	_sotto.position = Vector2(8.0 * p, 29.0 * p)
+	var vernice_scritta: String = _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD")
+	if bloccato:
+		vernice_scritta = Traduzioni.t("LOCKED") + " · " + vernice_scritta
+	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else vernice_scritta, TemaUI.note(), 15.0, larga - 16.0 * p, p)
+	_sotto.position = Vector2(8.0 * p, 32.0 * p)
 	_sotto.size = Vector2(larga - 16.0 * p, 17.0 * p)
 	# frecce
 	precedente.size = Vector2(lato, alta if in_piedi else 76.0 * p)
@@ -196,23 +219,22 @@ func _disponi() -> void:
 	var y_frecce: float = y_targa if in_piedi else area.get_center().y - precedente.size.y * 0.5
 	precedente.position = Vector2(area.position.x, y_frecce)
 	successivo.position = Vector2(area.end.x - lato, y_frecce)
-	for b: Button in [precedente, successivo]:
-		KitMenu.carattere(b, TemaUI.titoli(), 34.0 * p)
+	# officina: in piedi fra indietro e «i», di lato accanto a indietro
+	KitMenu.vesti(tasto_officina, p)
+	tasto_officina.clip_text = true
+	var x_off: float = area.position.x + lato + spazio
+	var w_off: float = area.size.x - 2.0 * (lato + spazio) if in_piedi else _targa.position.x - x_off - spazio
+	tasto_officina.size = Vector2(minf(w_off, 200.0 * p), lato)
+	tasto_officina.position = Vector2(area.get_center().x - tasto_officina.size.x * 0.5 if in_piedi else x_off, area.position.y)
+	KitMenu.adatta(tasto_officina, Traduzioni.t("WORKSHOP"), TemaUI.voci(), 19.0, tasto_officina.size.x - 16.0 * p, p)
 	# in fondo: VOLA, vernici, carico
 	var h_vola: float = 60.0 * p
 	tasto_vola.size = Vector2(minf(area.size.x, 460.0 * p), h_vola) if in_piedi else Vector2(clampf(area.size.x * 0.2 / p, 160.0, 260.0) * p, h_vola)
 	tasto_vola.position = Vector2(area.get_center().x - tasto_vola.size.x * 0.5, area.end.y - h_vola) if in_piedi else area.end - tasto_vola.size
 	tasto_vola.clip_text = true
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 28.0, tasto_vola.size.x - 24.0 * p, p)
-	var passo: float = 54.0 * p
-	var fila: float = passo * campioni.size() - 6.0 * p
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 28.0, tasto_vola.size.x - 24.0 * p, p)
 	var y_campioni: float = tasto_vola.position.y - lato - spazio if in_piedi else area.end.y - lato
-	for i: int in campioni.size():
-		var b: Button = campioni[i]
-		b.visible = campioni.size() > 1   # con una vernice sola non c'è niente da scegliere: un pallino da solo non dice nulla
-		b.size = Vector2(lato, lato)
-		b.position = Vector2(area.get_center().x - fila * 0.5 + passo * i, y_campioni)
-		_vesti_campione(b, _livree[i], StringName(_livree[i]["id"]) == _scelta, p)
+	_disponi_vernici(area, p, lato, y_campioni, in_piedi)
 	var fondo: float = y_campioni if campioni.size() > 1 else (tasto_vola.position.y if in_piedi else area.end.y - 8.0 * p)
 	if tasto_carico != null:
 		KitMenu.vesti(tasto_carico, p)
@@ -223,15 +245,42 @@ func _disponi() -> void:
 			fondo = tasto_carico.position.y
 		else:
 			tasto_carico.position = Vector2(area.position.x, area.end.y - lato)
-		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.NOMI_CARICHI[SceltaVolo.carico]), TemaUI.titoli(), 16.0, tasto_carico.size.x - 24.0 * p, p)
+		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.nome_carico()), TemaUI.voci(), 18.0, tasto_carico.size.x - 24.0 * p, p)
 	_vuoto.text = Traduzioni.t("The hangar is empty: no aircraft yet.")
-	KitMenu.carattere(_vuoto, TemaUI.testo(), 16.0 * p)
-	var fondino: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.78), Color(TemaUI.OTTONE, 0.7), p, 0.0, 6.0 * p)
+	KitMenu.carattere(_vuoto, TemaUI.note(), 17.0 * p)
+	var fondino: StyleBoxFlat = KitMenu.carta(p, 0.78)
 	fondino.set_content_margin_all(10.0 * p)
 	_vuoto.add_theme_stylebox_override("normal", fondino)
 	_vuoto.size = Vector2(minf(area.size.x - 32.0 * p, 420.0 * p), 72.0 * p)
 	_vuoto.position = Vector2(area.get_center().x - _vuoto.size.x * 0.5, area.position.y + area.size.y * 0.26)
-	_riquadri(area, p, in_piedi, fondo, y_targa + alta)
+	if officina_aperta:
+		for b: Button in campioni:
+			b.visible = false
+		_riquadro_officina(area, p, in_piedi, y_targa + alta)
+	else:
+		_riquadri(area, p, in_piedi, fondo, y_targa + alta)
+
+
+## l'officina sta sotto (in piedi) o a destra (di lato); l'aereo nel posto che resta, e si gira col dito per leggerlo
+func _riquadro_officina(area: Rect2, p: float, in_piedi: bool, sotto_targa: float) -> void:
+	var r: Rect2
+	if in_piedi:
+		var alto: float = maxf(area.size.y * 0.56, area.end.y - sotto_targa - 260.0 * p)
+		rett_officina = Rect2(area.position.x, area.end.y - alto, area.size.x, alto)
+		r = Rect2(area.position.x + 4.0 * p, sotto_targa + 4.0 * p, area.size.x - 8.0 * p, rett_officina.position.y - sotto_targa - 8.0 * p)
+	else:
+		var larga: float = clampf(area.size.x * 0.42 / p, 300.0, 440.0) * p
+		rett_officina = Rect2(area.end.x - larga, area.position.y, larga, area.size.y)
+		successivo.position.x = rett_officina.position.x - successivo.size.x - 8.0 * p
+		var x0: float = area.position.x + 56.0 * p
+		r = Rect2(x0, sotto_targa + 2.0 * p, successivo.position.x - 8.0 * p - x0, area.end.y - sotto_targa - 6.0 * p)
+		# il nome sta sopra l'aereo, nel posto che l'officina lascia
+		_targa.position.x = maxf(area.position.x + 56.0 * p, (area.position.x + rett_officina.position.x - _targa.size.x) * 0.5)
+		_targa.size.x = minf(_targa.size.x, rett_officina.position.x - 8.0 * p - _targa.position.x)
+		for l: Label in [_nome, _sotto]:
+			l.size.x = _targa.size.x - 16.0 * p
+	var vista: Vector2 = get_viewport().get_visible_rect().size
+	riquadro = Rect2(r.position / vista, r.size / vista)
 
 
 func _riquadri(area: Rect2, p: float, in_piedi: bool, fondo: float, sotto_targa: float) -> void:
@@ -261,17 +310,45 @@ func _riquadri(area: Rect2, p: float, in_piedi: bool, fondo: float, sotto_targa:
 	riquadro = Rect2(r.position / vista, r.size / vista)
 
 
-func _vesti_campione(b: Button, l: Dictionary, scelto: bool, p: float) -> void:
-	var tinta: String = str(l.get("campione", l.get("tinta", "")))
-	var colore: Color = Color(tinta) if not tinta.is_empty() else TemaUI.CARTA
-	var s: StyleBoxFlat = KitMenu.stile(colore, TemaUI.AMBRA if scelto else Color(TemaUI.NOTTE, 0.85), (4.0 if scelto else 2.0) * p, 0.0, 4.0 * p)
-	s.set_corner_radius_all(int(24.0 * p))
-	for stato: String in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(stato, s)
-	var f: StyleBoxFlat = KitMenu.stile(Color(0, 0, 0, 0), Color.WHITE, 2.0 * p)
-	f.draw_center = false
-	f.set_corner_radius_all(int(28.0 * p))
-	for k: String in ["left", "top", "right", "bottom"]:
-		f.set("expand_margin_" + k, 4.0 * p)
-	b.add_theme_stylebox_override("focus", f)
-	b.set_meta(&"scelto", scelto)
+## una targhetta col nome per ogni vernice, in fila e centrate: tre pallini uguali non dicevano quale fosse quale
+func _disponi_vernici(area: Rect2, p: float, lato: float, y: float, in_piedi: bool) -> void:
+	var larghe: PackedFloat32Array = []
+	var corpo: float = 17.0
+	var spazio: float = 8.0 * p
+	# di lato la fila non passa sotto VOLA, a destra
+	var posto: float = area.size.x if in_piedi else 2.0 * (tasto_vola.position.x - 12.0 * p - area.get_center().x)
+	var tutto: float = 0.0
+	while true:
+		larghe.clear()
+		tutto = -spazio
+		for l: Dictionary in _livree:
+			var w: float = maxf(64.0 * p, TemaUI.voci().get_string_size(_nome_breve(l), HORIZONTAL_ALIGNMENT_LEFT, -1, int(corpo * p)).x + 26.0 * p)
+			larghe.append(w)
+			tutto += w + spazio
+		if tutto <= posto or corpo <= TemaUI.CORPO_MINIMO:
+			break
+		corpo -= 1.0
+	var x: float = area.get_center().x - minf(tutto, posto) * 0.5
+	var stringi: float = minf(1.0, (posto - spazio * (_livree.size() - 1)) / maxf(1.0, tutto - spazio * (_livree.size() - 1)))
+	for i: int in campioni.size():
+		var b: Button = campioni[i]
+		var scelto: bool = StringName(_livree[i]["id"]) == _scelta
+		b.visible = campioni.size() > 1   # con una vernice sola non c'è niente da scegliere
+		b.clip_text = true
+		b.text = _nome_breve(_livree[i])
+		b.set_pressed_no_signal(scelto)
+		b.set_meta(&"scelto", scelto)
+		KitMenu.vesti(b, p)
+		KitMenu.carattere(b, TemaUI.voci(), corpo * p)
+		b.size = Vector2(larghe[i] * stringi, lato)
+		b.position = Vector2(x, y)
+		x += b.size.x + spazio
+
+
+## il nome corto di una vernice: il reparto o la nave, con l'anno
+static func _nome_breve(l: Dictionary) -> String:
+	var id: String = str(l["id"])
+	if BREVI.has(id):
+		return BREVI[id]
+	var nome: String = str(l.get("nome", id))
+	return Traduzioni.intera(nome.get_slice(", ", nome.get_slice_count(", ") - 1))

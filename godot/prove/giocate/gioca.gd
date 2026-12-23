@@ -5,6 +5,8 @@ extends Node
 ##   SCENA=res://prove/giocate/gioca.tscn SCADE=900 strumenti/mondo/scatta.sh --renderer gl_compatibility --profilo=web --res 1266x585 \
 ##       --passo 30 --missione=op1-m1 --tocco=1.5 --foto=CARTELLA [--secondi=1,5,20] [--ogni=20] [--bravura=0.5] [--seme=1] [--fino=300]
 ##       [--pretendi=segno:20,primo:60] (soglie, misure.gd: se una salta esce con 1)
+##       [--filmato=SECONDO] (da lì in poi disegna sempre: con «--uscita FILE.avi» di scatta.sh si registra la partita, suono compreso; il
+##       diario dice da che fotogramma tagliare)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
 ##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
 
@@ -36,6 +38,7 @@ var _urto: float = -99.0
 var _primo: Dictionary[String, float] = {}
 var _tetto: float = 420.0
 var _dopo: float = 0.0
+var _ultima: Battaglia = null          ## la battaglia di questa partita: a missione finita la scena passa da sola alla ripresa e al rapporto
 var _stato_a: float = 15.0
 var _vuoto_da: float = -1.0               ## da quando non c'è nessun nemico entro VUOTO_M
 var _vuoti: Array[Vector2] = []           ## (inizio, durata) dei tratti vuoti di almeno 15 s
@@ -60,6 +63,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":        # senza schermo la finestra non ha misura: --misura la decide
 		var m: PackedStringArray = _opzioni.get("misura", "1266x585").split("x")
 		get_window().size = Vector2i(m[0].to_int(), m[1].to_int())
+	get_window().content_scale_size = Vector2i(1280, 720)      # per registrare, scatta.sh cambia la misura del progetto: senza questo i comandi escono più grandi del vero
 	var punti: Vector2 = Vector2(get_window().size) / _opzioni.get("tocco", "1.5").to_float()
 	var computer: bool = _opzioni.has("computer")
 	HudVolo.tocco_prova = 0 if computer else 1
@@ -96,15 +100,24 @@ func _disegna(si: bool) -> void:
 
 
 func _t() -> float:
-	return (Sessione.partita as Battaglia).secondi() if Sessione.partita != null else -1.0
+	var b: Battaglia = _ultima if _ultima != null else Sessione.partita as Battaglia
+	return b.secondi() if b != null else -1.0
 
 
 func _process(delta: float) -> void:
-	if _occupato or Sessione.partita == null:
+	if _occupato:
+		return
+	if _ultima != null and _ultima.finita and (Sessione.partita != _ultima or _principale.scena != &"volo"):
+		_chiudi(_ultima)
 		return
 	var b: Battaglia = Sessione.partita as Battaglia
 	if b == null or _principale.scena != &"volo":
 		return
+	_ultima = b
+	if _opzioni.has("filmato") and _t() >= _opzioni["filmato"].to_float():
+		_opzioni.erase("filmato")
+		_dice("filmato", "dal fotogramma %d" % Engine.get_process_frames())
+		_disegna(true)
 	var volo: ScenaVolo = _principale.attuale as ScenaVolo
 	var ui: InterfacciaVolo = volo.pezzi[&"interfaccia"] as InterfacciaVolo
 	_mano.hud = ui.hud
@@ -125,6 +138,13 @@ func _process(delta: float) -> void:
 		var io: Aereo = b.giocatore
 		_dice("stato", "quota %d m · %d km/h · ali %d° · salute %.2f · %s · nemico a %d m · ruote %.1f · %s%s" % [roundi(io.pos.y), roundi(io.tas * 3.6), roundi(rad_to_deg(io.bancata)), io.salute, _mano.guida,
 			roundi(minf(99999.0, _nemico_vicino(b))), io.carrello, Secondo.Fase.keys()[b.secondo.fase], " · strada x%.1f" % b.strada.quanto if b.strada.quanto > 1.0 else ""])
+		for a: Aereo in (b.gruppi[StringName(_opzioni["traccia"])] as GruppoMissione).membri if b.gruppi.has(StringName(_opzioni.get("traccia", ""))) else []:      # --traccia=gruppo: dov'è e che cosa fa
+			_dice("traccia", "%d · quota %d m · %d km/h · a %d m da me · di mira %d · %s%s" % [a.id, roundi(a.pos.y), roundi(a.tas * 3.6), roundi(a.pos.distance_to(io.pos)), a.intento.bersaglio, a.intento.nota, "" if a.vivo else " · caduto"])
+		var chi: Mezzo = b.mezzo(_mano.segue)
+		if chi is Aereo and chi != io:             # chi sta seguendo la mano, e che cosa sta facendo lui: un inseguimento senza fine si capisce da qui
+			var suo: GruppoMissione = b.gruppi.get(b.gruppo_di(chi.id))
+			_dice("segue", "%d di %s · quota %d m · %d km/h · a %d m · %s%s" % [chi.id, suo.nome if suo != null else &"?", roundi(chi.pos.y), roundi((chi as Aereo).tas * 3.6),
+				roundi(chi.pos.distance_to(io.pos)), (chi as Aereo).intento.nota, " · via" if suo != null and (suo.via or suo.finito.has(chi.id)) else ""])
 	if b.finita:
 		if _dopo == 0.0:
 			_scatta_ora = &"fine"
@@ -136,7 +156,7 @@ func _process(delta: float) -> void:
 	elif _scatta_ora != &"":
 		_scatta(_scatta_ora)
 		_scatta_ora = &""
-	if _dopo > 4.0 or _t() > _tetto:
+	if _dopo > 2.0 or _t() > _tetto:
 		_chiudi(b)
 
 
@@ -148,8 +168,8 @@ func _annota(b: Battaglia, delta: float) -> void:
 			_dice("guarda", "%s (era %s da %.1f s) · id %d a %d m" % [g, _guida, _t() - _guida_da, _mano.segue, roundi(_mano.distanza)])
 		_guida = g
 		_guida_da = _t()
-	if not b.finita:
-		_misure.guida(g, _t())
+	if b.storia.esito == &"":              # a battaglia decisa si può anche solo guardare il mare
+		_misure.guida(&"a terra" if b.secondo.fase in [Secondo.Fase.A_TERRA, Secondo.Fase.CORSA] else g, _t())      # al rifornimento non c'è niente da seguire
 	_guarda_vuoto(b, g == &"filmato")
 	_guarda_morte(b)
 	if g in [&"anticipo", &"riquadro"]:

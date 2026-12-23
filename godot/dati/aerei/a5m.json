@@ -27,20 +27,20 @@
   "rollio_kmh_gradi": [[200, 75], [300, 90], [400, 60], [500, 35]]
  },
  "armamento": {
-  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.2, 0.5, -1.5], [0.2, 0.5, -1.5]]}]
+  "gruppi": [{"arma": "tipo97", "comando": "fuoco", "colpi": 1000, "bocche": [[-0.14, 0.575, -1.42], [0.14, 0.575, -1.42]]}]
  },
  "sagoma": {
   "geometria": {
-   "nota": "stimata dalle misure d'insieme e dalla pianta tipica dell'aereo, senza disegni quotati; origine nel baricentro stimato al 28% della lunghezza [DA VERIFICARE]",
+   "nota": "misurata sul modello del gioco (mezzi/aerei/a5m, 22/12), origine nel baricentro al 28% della corda media",
    "misure": {"apertura": 11.0, "lunghezza": 7.57, "altezza": 3.27},
-   "motori": [{"x": 0, "y": 0.0, "z": [-1.75, -0.95], "r": 0.6}],
-   "abitacolo": {"y": 0.6, "z": [0.65, 1.35]},
-   "fusoliera": [{"y": [0.0, 0.0], "z": [-0.95, 1.6], "r": 0.55}, {"y": [0.0, 0.2], "z": [1.6, 4.8], "r": 0.3}],
-   "ala": {"y": -0.45, "da_x": 0.5, "bordo_radice_z": -0.65, "corda_radice": 2.2, "bordo_punta_z": -0.15, "corda_punta": 0.95, "diedro": 4.5},
-   "serbatoi": [{"x": 0, "y": 0.0, "z": -0.2, "meta": [0.4, 0.35, 0.3]}],
-   "quota_coda": {"y": 0.25, "z": 3.95, "semi": 1.75, "corda": 1.1},
-   "deriva": {"y": 0.85, "z": 4.05, "corda": 1.2, "mezza_altezza": 0.6},
-   "munizioni": [{"x": 0, "y": 0.4, "z": 0.2, "meta": [0.3, 0.12, 0.15]}]
+   "motori": [{"x": 0, "y": 0.0, "z": [-1.35, -0.75], "r": 0.6}],
+   "abitacolo": {"y": 0.5, "z": [0.35, 1.15]},
+   "fusoliera": [{"y": [0.0, -0.1], "z": [-0.75, 1.6], "r": 0.56}, {"y": [-0.15, -0.1], "z": [1.6, 5.3], "r": 0.32}],
+   "ala": {"y": -0.49, "da_x": 0.5, "bordo_radice_z": -0.64, "corda_radice": 2.12, "bordo_punta_z": -0.43, "corda_punta": 1.08, "diedro": 6.9},
+   "serbatoi": [{"x": 0, "y": -0.1, "z": -0.1, "meta": [0.4, 0.35, 0.3]}],
+   "quota_coda": {"y": -0.2, "z": 4.4, "semi": 1.9, "corda": 1.1},
+   "deriva": {"y": 0.75, "z": 4.35, "corda": 1.25, "mezza_altezza": 0.55},
+   "munizioni": [{"x": 0, "y": 0.35, "z": -0.2, "meta": [0.3, 0.12, 0.15]}]
   },
   "struttura": {
    "robustezza": 0.55,
@@ -54,72 +54,72 @@
    "estintore": false
   },
   "parti": [
-   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.75], "p1": [0.0, 0.0, -0.95], "r": 0.6},
-   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.6, 0.65], "p1": [0.0, 0.6, 1.35], "r": 0.42},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -0.95], "p1": [0.0, 0.0, 1.6], "r": 0.55},
-   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, 1.6], "p1": [0.0, 0.2, 4.8], "r": 0.3},
+   {"parte": "motore", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -1.35], "p1": [0.0, 0.0, -0.75], "r": 0.6},
+   {"parte": "abitacolo", "lato": 0, "forma": "capsula", "p0": [0.0, 0.5, 0.35], "p1": [0.0, 0.5, 1.15], "r": 0.42},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, 0.0, -0.75], "p1": [0.0, -0.1, 1.6], "r": 0.56},
+   {"parte": "fusoliera", "lato": 0, "forma": "capsula", "p0": [0.0, -0.15, 1.6], "p1": [0.0, -0.1, 5.3], "r": 0.32},
    {
     "parte": "ala_radice",
     "lato": -1,
     "forma": "scatola",
-    "c": [-1.7, -0.356, 0.42],
-    "meta": [1.2, 0.17, 0.95],
-    "x": [0.997, -0.078, 0.0],
-    "y": [0.078, 0.997, 0.0]
+    "c": [-1.7, -0.345, 0.346],
+    "meta": [1.2, 0.17, 0.935],
+    "x": [0.993, -0.12, 0.0],
+    "y": [0.12, 0.993, 0.0]
    },
    {
     "parte": "ala_esterna",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.2, -0.159, 0.217],
-    "meta": [1.3, 0.11, 0.497],
-    "x": [0.997, -0.078, 0.0],
-    "y": [0.078, 0.997, 0.0]
+    "c": [-4.2, -0.042, 0.042],
+    "meta": [1.3, 0.11, 0.527],
+    "x": [0.993, -0.12, 0.0],
+    "y": [0.12, 0.993, 0.0]
    },
    {
     "parte": "alettone",
     "lato": -1,
     "forma": "scatola",
-    "c": [-4.2, -0.159, 0.855],
-    "meta": [1.014, 0.07, 0.14],
-    "x": [0.997, -0.078, 0.0],
-    "y": [0.078, 0.997, 0.0]
+    "c": [-4.2, -0.042, 0.717],
+    "meta": [1.014, 0.07, 0.149],
+    "x": [0.993, -0.12, 0.0],
+    "y": [0.12, 0.993, 0.0]
    },
    {
     "parte": "ala_radice",
     "lato": 1,
     "forma": "scatola",
-    "c": [1.7, -0.356, 0.42],
-    "meta": [1.2, 0.17, 0.95],
-    "x": [0.997, 0.078, 0.0],
-    "y": [-0.078, 0.997, 0.0]
+    "c": [1.7, -0.345, 0.346],
+    "meta": [1.2, 0.17, 0.935],
+    "x": [0.993, 0.12, 0.0],
+    "y": [-0.12, 0.993, 0.0]
    },
    {
     "parte": "ala_esterna",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.2, -0.159, 0.217],
-    "meta": [1.3, 0.11, 0.497],
-    "x": [0.997, 0.078, 0.0],
-    "y": [-0.078, 0.997, 0.0]
+    "c": [4.2, -0.042, 0.042],
+    "meta": [1.3, 0.11, 0.527],
+    "x": [0.993, 0.12, 0.0],
+    "y": [-0.12, 0.993, 0.0]
    },
    {
     "parte": "alettone",
     "lato": 1,
     "forma": "scatola",
-    "c": [4.2, -0.159, 0.855],
-    "meta": [1.014, 0.07, 0.14],
-    "x": [0.997, 0.078, 0.0],
-    "y": [-0.078, 0.997, 0.0]
+    "c": [4.2, -0.042, 0.717],
+    "meta": [1.014, 0.07, 0.149],
+    "x": [0.993, 0.12, 0.0],
+    "y": [-0.12, 0.993, 0.0]
    },
-   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, 0.0, -0.2], "meta": [0.4, 0.35, 0.3]},
-   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-0.975, 0.25, 4.28], "meta": [0.875, 0.08, 0.33]},
-   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-0.975, 0.25, 4.83], "meta": [0.875, 0.06, 0.22]},
-   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [0.975, 0.25, 4.28], "meta": [0.875, 0.08, 0.33]},
-   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [0.975, 0.25, 4.83], "meta": [0.875, 0.06, 0.22]},
-   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.85, 4.41], "meta": [0.07, 0.6, 0.36]},
-   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.85, 5.01], "meta": [0.06, 0.6, 0.24]},
-   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.4, 0.2], "meta": [0.3, 0.12, 0.15]}
+   {"parte": "serbatoio", "lato": 0, "forma": "scatola", "c": [0.0, -0.1, -0.1], "meta": [0.4, 0.35, 0.3]},
+   {"parte": "coda", "lato": -1, "forma": "scatola", "c": [-1.05, -0.2, 4.73], "meta": [0.95, 0.08, 0.33]},
+   {"parte": "equilibratore", "lato": -1, "forma": "scatola", "c": [-1.05, -0.2, 5.28], "meta": [0.95, 0.06, 0.22]},
+   {"parte": "coda", "lato": 1, "forma": "scatola", "c": [1.05, -0.2, 4.73], "meta": [0.95, 0.08, 0.33]},
+   {"parte": "equilibratore", "lato": 1, "forma": "scatola", "c": [1.05, -0.2, 5.28], "meta": [0.95, 0.06, 0.22]},
+   {"parte": "coda", "lato": 0, "forma": "scatola", "c": [0.0, 0.75, 4.725], "meta": [0.07, 0.55, 0.375]},
+   {"parte": "timone", "lato": 0, "forma": "scatola", "c": [0.0, 0.75, 5.35], "meta": [0.06, 0.55, 0.25]},
+   {"parte": "munizioni", "lato": 0, "forma": "scatola", "c": [0.0, 0.35, -0.2], "meta": [0.3, 0.12, 0.15]}
   ],
   "misure": {"apertura": 11.0, "lunghezza": 7.57, "altezza": 3.27}
  },

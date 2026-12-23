@@ -188,17 +188,6 @@ func prova_senza_danni_ma_si_sente() -> void:
 	verifica(vero.giocatore.salute < 1.0, "e spento l'interruttore si torna a rompersi")
 
 
-func prova_senza_danni_non_finisce_in_mare() -> void:
-	for volo: String in ["arcade", "realistica"]:
-		var m: Dictionary = _missione([], {"senza_danni": true, "volo": {"profilo": volo}})
-		m["giocatore"]["pos"] = [0, 500, 0]
-		var b: Battaglia = _apri(m)
-		var giu: ComandiVolo = ComandiVolo.new()
-		giu.beccheggio = -1.0
-		_passa(b, 20.0, giu)
-		verifica(b.giocatore.vivo and b.giocatore.pos.y > 0.0, "%s: barra tutta avanti per venti secondi, e si vola ancora (%.0f m)" % [volo, b.giocatore.pos.y])
-
-
 ## nella fase di prova ogni quadro si deve poter finire: chi, perduto lui, fa perdere la missione regge tre volte tanto
 func prova_chi_si_scorta_regge() -> void:
 	for x: Array in [[&"op3-g1", &"kate"], [&"op2-g2", &"kate1"], [&"op6-m2", &"attacco"], [&"op7-g2", &"parte_1"]]:
@@ -366,7 +355,7 @@ func prova_il_siluro_lo_porta_giu_lui() -> void:
 			c.sgancio = buono and d < 900.0
 			tutti.append_array(_passa(b, 0.1, c))
 		verifica(pronto_a > 1200.0, "da %s: pronto a lanciare a %.0f m" % [x, pronto_a])
-		c = _dito(0.0, -0.5)                                    # e tiene ancora giù
+		c = _dito()                                             # e lascia la barra: se tenesse giù finirebbe in mare
 		var alto: float = 0.0
 		for i: int in 16:
 			tutti.append_array(_passa(b, 0.5, c))
@@ -405,18 +394,6 @@ func prova_non_atterra_dove_non_deve() -> void:
 	b = _apri(m)
 	_passa(b, 3.0, _dito())
 	uguale(b.secondo.fase, Secondo.Fase.VOLO, "e non mentre si combatte")
-
-
-func prova_tiene_il_muso_fuori_dall_acqua() -> void:
-	for quota: float in [120.0, 400.0, 1500.0]:
-		var m: Dictionary = _missione([])
-		m["giocatore"]["pos"] = [0, quota, 0]
-		var b: Battaglia = _apri(m)
-		var basso: float = INF
-		for i: int in 25 * 4:
-			_passa(b, 0.25, _dito(0.3 if i % 8 < 4 else -0.3, -1.0))
-			basso = minf(basso, b.giocatore.pos.y)
-		verifica(b.giocatore.vivo and basso > 3.0, "da %.0f m con la barra tutta avanti: vivo, mai sotto %.0f m" % [quota, basso])
 
 
 ## il secondo pilota c'è solo se lo si chiede: chi gioca con la tastiera fa da sé

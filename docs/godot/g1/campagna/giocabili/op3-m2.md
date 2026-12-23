@@ -37,7 +37,7 @@
 | scorta_est | cacciatorpediniere | -14837, -18679 | 60 | 28 |
 | scorta_ovest | cacciatorpediniere | -18821, -15337 | 60 | 28 |
 
-Finché manca il modello giusto: `b26` usa `b25`.
+Finché manca il modello giusto: .
 
 ## Come va, secondo per secondo
 
@@ -92,21 +92,21 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 4:31 | comincia la fase fumo_di_midway |  |
 | 4:56 |  | controllo: «Aereo a nord-ovest di Midway, identificatevi.» |
 | 5:02 |  | sei: «Due Avenger, Midway. Soltanto due.» |
-| 5:36 | obiettivo riuscito: siluro |  |
-| 5:36 | esito: vittoria |  |
-| 5:36 | comincia la fase casa |  |
-| 5:36 |  | controllo: «Vi vediamo. Venite dentro. Bentornati a casa.» |
+| 5:06 | obiettivo riuscito: siluro |  |
+| 5:06 | esito: vittoria |  |
+| 5:06 | comincia la fase casa |  |
+| 5:06 |  | controllo: «Vi vediamo. Venite dentro. Bentornati a casa.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
 | fermo | sconfitta | 3:35 | 0 | 29% | 0 |
-| scarso | vittoria | 6:01 | 0 | 15% | 1 |
-| medio | vittoria | 5:50 | 2 | 44% | 2 |
-| bravo | vittoria | 5:35 | 2 | 68% | 3 |
-| asso | vittoria | 5:35 | 0 | 85% | 3 |
-| solo | vittoria | 5:59 | 0 | 41% | 3 |
+| scarso | vittoria | 5:31 | 0 | 15% | 1 |
+| medio | vittoria | 5:20 | 2 | 44% | 2 |
+| bravo | vittoria | 5:05 | 2 | 68% | 3 |
+| asso | vittoria | 5:05 | 0 | 85% | 3 |
+| solo | vittoria | 5:29 | 0 | 41% | 3 |
 | lontano | sconfitta | 0:54 | 0 | 93% | 0 |
 | abbattuto | sconfitta | 1:48 | 0 | 0% | 0 |
 

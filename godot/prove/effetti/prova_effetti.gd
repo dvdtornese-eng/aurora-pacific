@@ -317,6 +317,52 @@ func prova_lo_stesso_scoppio_e_identico() -> void:
 	verifica(e.scoppi._dati == uno, "stessa posizione e stessa ora, stesse particelle")
 
 
+## Davide, 22/12: meno fumo. Quello di chi cade davanti si attraversa volando: chi riempirebbe lo schermo si dirada, la fiamma no.
+## Quanto si vede davvero lo contano le foto (inquadrature «attraversa» e «fuoco-vicino», --giudica)
+func prova_il_fumo_che_si_attraversa_si_dirada() -> void:
+	var e: Effetti = _effetti()
+	var m: ShaderMaterial = e.scoppi._materiali[&"_aerei"]
+	var foglio: PackedVector4Array = m.get_shader_parameter(&"foglio")
+	for s: int in 3:
+		verifica(foglio[s].z >= 0.8, "fumo %d degli aerei: si dirada da vicino (%.2f)" % [s, foglio[s].z])
+	uguale(foglio[3].z, 0.0, "la fiamma attaccata all'aereo resta piena")
+	for nome: StringName in RicetteScoppi.TUTTE:
+		for strato: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			verifica(not (strato.has("dirada") and strato.get("forma", "") == "scintilla"), "%s: nelle scintille quel posto è l'esposizione" % nome)
+
+
+## visto nel video del 22/12: nel filmato della contraerea i disegni dal secondo al nono sono una stella a punte. Lampo, poi subito lo sbuffo tondo
+func prova_la_contraerea_non_nasce_a_stella() -> void:
+	for ricetta: Dictionary in [RicetteScoppi.TUTTE[&"flak"], RicetteScoppi.LUNGHE[&"sbarramento"]]:
+		for strato: Dictionary in ricetta["strati"]:
+			if str(strato["disegno"]) == "a":
+				verifica(float(strato.get("primo", 0.0)) <= -0.28, "salta la parte a punte (parte da %.2f)" % strato.get("primo", 0.0))
+	var codice: String = (load("res://effetti/scoppi/particelle.gdshader") as Shader).code
+	verifica(codice.contains("altro[s].x < 0.0 && t < LAMPO_S"), "e prima fa il lampo")
+
+
+## visto nello stesso video: spento il fuoco (disegno 20 del filmato) la palla restava una zolla nera coi bordi netti. Lì deve già sfumare nel fumo
+func prova_la_palla_di_fuoco_spenta_sfuma() -> void:
+	for strato: Dictionary in RicetteScoppi.TUTTE[&"aereo"]["strati"]:
+		if str(strato["disegno"]) == "a":
+			var f: float = pow(20.0 / 35.0, float(strato["tempo"]))
+			var resta: float = 1.0 - smoothstep(float(strato["sparisce"]), 1.0, f)
+			verifica(resta < 0.8, "spenta, copre ancora %.2f" % resta)
+			verifica(Color(strato["tinta"]).get_luminance() > 0.26, "e la fuliggine non è nera")
+
+
+## Davide, 23/12: «il fumo dei proiettili mi piace ma fallo meno evidente, così si vede dove va il colpo e come colpisce»
+func prova_il_fumo_degli_spari_non_copre_il_bersaglio() -> void:
+	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
+	verifica(Traccianti.FILO <= 0.6, "il filo dietro il colpo dura poco (%.2f s)" % Traccianti.FILO)
+	verifica(codice.contains("q.w * 0.32 *"), "ed è tenue")
+	verifica(codice.contains("smoothstep(0.0, 0.14, q.z)"), "con il davanti del colpo libero")
+	verifica(codice.contains("float a = 0.20 *"), "lo sbuffo alla canna è tenue")
+	for strato: Dictionary in RicetteScoppi.COLPETTI[&"granata"]["strati"] + RicetteScoppi.COLPETTI[&"strappo"]["strati"]:
+		if str(strato["disegno"]) == "b":
+			verifica(float(strato["opacita"]) <= 0.45, "il fumo di un colpo a segno lascia vedere l'aereo (%.2f)" % strato["opacita"])
+
+
 ## Davide, 16/12: niente puntini né nuvolette in fila. Gli sbuffi dietro un aereo compaiono solo quando si toccano fra loro
 func prova_il_fumo_degli_aerei_non_e_a_palline() -> void:
 	var strati: Array = RicetteScoppi.AEREI["strati"]
@@ -502,3 +548,26 @@ func prova_una_raffica_a_segno_non_copre_il_bersaglio() -> void:
 	for s: Dictionary in RicetteScoppi.COLPETTI[&"lamiera"]["strati"]:
 		var d: Variant = s["disegno"]
 		verifica(not (d is String or (d is Array and d == RicetteScoppi.SCHEGGE)), "il colpo comune non fa né fumo né pezzetti")
+
+
+## a Samar ogni nave giapponese aveva le granate di un colore suo: la colonna d'acqua lo prende, e quella di una bomba resta bianca
+func prova_le_granate_giapponesi_colorano_l_acqua() -> void:
+	var e: Effetti = _effetti()
+	var visti: Array[Color] = []
+	for id: int in [10, 11, 12]:
+		var n := Nave.new()
+		n.id = id
+		n.squadra = Mezzo.USA if id == 12 else Mezzo.GIAPPONE
+		var v := VistaMezzo.new()
+		radice.add_child(v)
+		v.mezzo = n
+		_viste[id] = v
+		visti.append(e.colore_granata(id))
+	uguale(visti[2], Color.WHITE, "le granate americane alzano acqua bianca")
+	uguale(e.colore_granata(-1), Color.WHITE, "e anche le bombe")
+	verifica(visti[0] != visti[1] and visti[0] != Color.WHITE, "due navi, due colori")
+	e.scoppi.lancia(&"bomba_mare", POSTO)
+	var bianca: Vector3 = Vector3(e.scoppi._dati[12], e.scoppi._dati[13], e.scoppi._dati[14])
+	e.scoppi.lancia(&"bomba_mare", POSTO, 1.0, Vector3.UP, Vector3.ZERO, 0.0, 0.0, visti[0])
+	var tinta: Vector3 = Vector3(e.scoppi._dati[12], e.scoppi._dati[13], e.scoppi._dati[14])
+	verifica(tinta.is_equal_approx(bianca * Vector3(visti[0].r, visti[0].g, visti[0].b)), "l'acqua prende il colore della nave")

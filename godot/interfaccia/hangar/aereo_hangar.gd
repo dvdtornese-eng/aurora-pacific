@@ -18,6 +18,9 @@ var ombra: ImageTexture
 var ombra_rett: Vector4                                ## centro x, z e mezzo lato x, z
 
 var _modello: Node3D
+var _eliche: Array[Node3D] = []
+var _dischi: Array[MeshInstance3D] = []
+var _a_terra: float = 0.0                              # quota della posa, per il tremolio del motore
 var _posa: Node3D = Node3D.new()
 var _dipinte: Array[Dictionary] = []                   # {mesh, superficie, originale, copie}
 var _faccette: PackedVector3Array = PackedVector3Array()
@@ -37,6 +40,9 @@ class Posa:
 	var ombra_img: Image
 	var ombra: ImageTexture
 	var ombra_rett: Vector4
+
+
+var _pilota: PilotaInCabina
 
 
 func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
@@ -67,6 +73,22 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 			livree.append({"id": v, "nome": str(v).to_upper()})
 
 
+## le scritte di chi gioca sull'aereo in mostra (officina) e, se i piloti sono già arrivati, lui in cabina col suo casco
+func personalizza(scritte: Dictionary, pilota_in_cabina: bool) -> void:
+	if not _modello.has_node("Vicino"):
+		return
+	var squadra: int = Mezzo.GIAPPONE if ScritturaModi.parte_di(id) == "giappone" else Mezzo.USA
+	ScritteAereo.metti(_modello, scheda, scritte, squadra, true)
+	if _pilota == null and pilota_in_cabina and scheda.punti.has(&"occhi") and ResourceLoader.exists(PilotaInCabina.MODELLI[squadra]) and Pacchetti.mancano([Taglio.VOLO]).is_empty():
+		_pilota = PilotaInCabina.per_squadra(squadra)
+		_modello.add_child(_pilota)
+		_pilota.siedi(scheda.punti[&"occhi"][0], 1000.0)
+		_pilota.mani_ferme = true
+	if _pilota != null:
+		_pilota.visible = pilota_in_cabina
+		_pilota.casco(StringName(scritte.get("casco", "")))
+
+
 ## i modelli della catena (Vicino e Lontano, texture fuori dal .glb) si vestono come in volo; gli altri tengono i loro materiali
 func _veste(livrea: String) -> void:
 	if _modello.has_node("Vicino"):
@@ -81,6 +103,60 @@ func _carrello_giu(modello: Node) -> void:
 			a.play(&"carrello")
 			a.seek(a.current_animation_length, true)
 			a.pause()
+
+
+## dove sta un particolare, con l'aereo parcheggiato: &"elica" (il mozzo; di un bimotore quello a destra) o un punto della scheda
+func posto(quale: StringName) -> Vector3:
+	if quale == &"elica":
+		for n: Node in _modello.find_children("Elica*", "Node3D", true, false):
+			return _posa.transform * _rispetto_a(n as Node3D, _posa).origin
+	elif scheda.punti.has(quale):
+		return _posa.transform * (scheda.punti[quale][0] as Vector3)
+	return ingombro.get_center()
+
+
+func prepara_elica() -> void:
+	if not _eliche.is_empty() or _modello == null:
+		return
+	for n: Node in _modello.find_children("Elica*", "Node3D", true, false):
+		var e: Node3D = n as Node3D
+		_eliche.append(e)
+		var d: MeshInstance3D = Vestito.disco(scheda)
+		if d != null:
+			e.get_parent().add_child(d)
+			d.position = e.position
+			var m: ShaderMaterial = ShaderMaterial.new()
+			m.shader = load("res://interfaccia/hangar/sala/disco.gdshader") as Shader
+			for quale: String in ["raggio", "mozzo", "pale"]:
+				m.set_shader_parameter(quale, ((d.mesh as QuadMesh).material as ShaderMaterial).get_shader_parameter(quale))
+			d.material_override = m
+			_dischi.append(d)
+
+
+## il motore si avvia: tre strappi del motorino, poi prende e le pale lasciano il posto al disco (stessi regimi di VistaAereo, che qui
+## non si nomina: porterebbe nel menu i file del volo)
+func gira_elica(da: float, dt: float) -> void:
+	var strappi: float = 7.0 * absf(sin(minf(da, 0.35) * 18.0))
+	var giri: float = lerpf(strappi, 92.0, smoothstep(0.28, 1.15, da))
+	var mosso: float = smoothstep(22.0, 55.0, giri)
+	for e: Node3D in _eliche:
+		e.rotate_object_local(Vector3.BACK, -giri * dt * scheda.elica_verso)
+		if e is GeometryInstance3D and not _dischi.is_empty():
+			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", mosso)
+	for d: MeshInstance3D in _dischi:
+		d.visible = mosso > 0.0
+		d.set_instance_shader_parameter(&"forza", mosso)
+		d.set_instance_shader_parameter(&"fase", -5.0 * da * scheda.elica_verso)
+	_posa.position.y = _a_terra + sin(da * 71.0) * 0.006 * smoothstep(0.2, 0.8, da)
+
+
+func ferma_elica() -> void:
+	for e: Node3D in _eliche:
+		if e is GeometryInstance3D:
+			(e as GeometryInstance3D).set_instance_shader_parameter(&"sparita", 0.0)
+	for d: MeshInstance3D in _dischi:
+		d.visible = false
+	_posa.position.y = _a_terra
 
 
 static func _rispetto_a(n: Node3D, antenato: Node) -> Transform3D:
@@ -226,6 +302,7 @@ static func _appoggia(faccette: PackedVector3Array, guscio: PackedVector3Array, 
 func _metti_in_posa(p: Posa) -> void:
 	assetto = p.assetto
 	_posa.transform = p.trasformata
+	_a_terra = _posa.position.y
 	ingombro = p.ingombro
 	punti = p.punti
 	if p.ombra == null:

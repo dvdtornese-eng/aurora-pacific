@@ -1,0 +1,10 @@
+{
+ "passi": [
+  {"finche": "dietro", "alt": "tocca_al_sei", "fai": "vai", "dove": "poppa", "quota": 150},
+  {"finche": "la_pancia", "alt": "tocca_al_sei", "fai": "vai", "dove": "fianco", "quota": 90},
+  {"finche": "sganciato_1", "alt": "tocca_al_sei", "fai": "silura", "su": ["yamato"]},
+  {"finche": "tocca_al_sei", "fai": "vai", "dove": "via_1", "quota": 60},
+  {"dopo": "sei_tu", "finche": "sganciato_2", "fai": "silura", "su": ["yamato_b"]},
+  {"dopo": "tocca_al_sei", "fai": "vai", "dove": "via_2", "quota": 60}
+ ]
+}

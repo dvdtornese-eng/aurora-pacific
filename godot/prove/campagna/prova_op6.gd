@@ -72,3 +72,150 @@ func prova_chi_bombarda_il_fumo_sbagliato_perde() -> void:
 		b.passo_n += 1
 	verifica(b.storia.scattati.has(&"erano_nostri"), "la bomba cade su Talpa")
 	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")
+
+
+## una bomba a un incrociatore intero, l'altra a un altro; poi accanto a chi perde benzina, bassi, fino alla baia. Chi vola dritto li lascia uscire tutti
+func prova_il_porto_di_rabaul() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-m3")
+	verifica(b.storia.scattati.get("adesso", 999.0) < 60.0, "si scende sulle navi entro un minuto")
+	verifica(b.storia.scattati.has(&"primo_colpo") and b.storia.scattati.has(&"liberi"), "un incrociatore colpito, poi gli Zero lontani dal gregario")
+	verifica(not b.storia.scattati.has(&"preso"), "nessuno resta solo")
+	uguale(b.vivi(&"due"), 1, "il gregario torna con gli altri")
+
+
+## chi colpisce i suoi incrociatori e se ne va da solo perde il gregario, e con lui la missione
+func prova_a_rabaul_chi_lascia_il_gregario_perde() -> void:
+	var b: Battaglia = Battaglia.new()
+	var m: Dictionary = Campagna.missione(&"op6-m3").duplicate(true)
+	m["punti"]["via"] = [-5000, 1500, -4500]
+	b.prepara(m, 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op6-m3", 1) as PilotaMissione
+	chi.bravura = 0.6
+	var passi: Array = chi._copione.slice(0, 3)
+	passi.append({"fai": "vai", "dove": "via", "quota": 1500})
+	chi._copione = passi
+	while not b.finita and b.secondi() < 400.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(b.storia.scattati.has(&"primo_colpo"), "la bomba va a segno")
+	verifica(b.storia.scattati.has(&"preso"), "ma il gregario resta solo")
+	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")
+
+
+## in mezzo quando arrivano di fronte, poi gli Zero in coda portati davanti ai mitraglieri dei Liberator, poi sotto a fermare gli idrovolanti
+func prova_il_giorno_di_san_valentino() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-m1")
+	verifica(b.storia.scattati.get("entrano", 999.0) < 60.0, "i primi Zero arrivano entro un minuto")
+	verifica(b.storia.scattati.has(&"consegna_1") and not b.storia.scattati.has(&"soli"), "chi insegue finisce davanti ai mitraglieri")
+	verifica(b.storia.scattati.has(&"liberi_b") and not b.storia.scattati.has(&"presi_b"), "gli idrovolanti non arrivano alla coda")
+	uguale(b.vivi(&"liberator") + b.vivi(&"ultimo"), 9, "tornano tutti e nove, e fino in fondo restano in scena")
+
+
+## chi si porta via gli Zero, lontano dai bombardieri, li lascia soli: ne cadono troppi e la missione è persa
+func prova_a_buin_chi_combatte_lontano_perde() -> void:
+	var b: Battaglia = Battaglia.new()
+	var m: Dictionary = Campagna.missione(&"op6-m1").duplicate(true)
+	m["punti"]["via"] = [12000, 1500, 9000]
+	b.prepara(m, 1)
+	var chi: PilotaMissione = PilotaMissione.per(&"op6-m1", 1) as PilotaMissione
+	chi._copione = [{"fai": "vai", "dove": "via", "quota": 1500}]
+	while not b.finita and b.secondi() < 400.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(not b.storia.scattati.has(&"consegna_1"), "nessuno porta gli Zero dai mitraglieri")
+	uguale(String(b.storia.esito), "sconfitta", "e la missione è persa")
+
+
+## tre gruppi di picchiatori, uno per portaerei: chi ne ferma uno salva quella nave, e la nave gli rende il favore contro i siluranti
+func prova_armistice_day() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-m4", 0.5)
+	verifica(b.storia.scattati.get(&"scelta", 999.0) < 45.0, "op6-m4: il primo gruppo si incontra entro tre quarti di minuto (%.0f s)" % b.storia.scattati.get(&"scelta", 999.0))
+	verifica(b.storia.scattati.has(&"avviso") and b.storia.scattati.has(&"altro_lato"), "op6-m4: i siluranti arrivano dai due lati")
+	var favori: Dictionary[String, StringName] = {"a": &"cannoni", "b": &"decollano", "c": &"avviso_presto"}
+	for nave: String in favori:
+		var p: Battaglia = _op6_m4_scegliendo(nave, 2)
+		nota("op6-m4 scegliendo %s: %s in %.0f s" % [nave, p.esito, p.secondi()])
+		verifica(p.storia.scattati.has(StringName("scelta_" + nave)) and p.storia.scattati.has(StringName("salva_%s_si" % nave)), "op6-m4: chi va dietro al gruppo %s sceglie quella nave e la salva" % nave)
+		for x: String in favori:
+			uguale(p.storia.scattati.has(favori[x]), x == nave, "op6-m4: scelta %s, il favore «%s»" % [nave, favori[x]])
+		if p.esito == &"vittoria":
+			verifica(p.storia.scattati.has(StringName("invito_" + nave)), "op6-m4: alla fine invita la nave salvata")
+
+
+## chi se ne va, subito o dopo la prima metà, perde: all'inizio le bombe, poi i siluri dai due lati (il 22/12 una volta su due si vinceva lo stesso)
+func prova_armistice_day_chi_se_ne_va_perde() -> void:
+	for seme: int in [2, 3]:
+		var via: Battaglia = _op6_m4_scegliendo("", seme)
+		uguale(String(via.esito), "sconfitta", "op6-m4: chi non sceglie nessuno perde (seme %d)" % seme)
+		verifica(via.storia.scattati.has(&"deciditi"), "op6-m4: e il capo gliel'ha detto")
+		var meta: Battaglia = _op6_m4_scegliendo("b", seme, &"finiti")
+		uguale(String(meta.esito), "sconfitta", "op6-m4: chi lascia le navi dopo le bombe perde (seme %d)" % seme)
+		verifica(meta.storia.scattati.has(&"siluro"), "op6-m4: per i siluri")
+
+
+## l'Hellcat parte dal ponte mentre le bombe cadono, e abbatte il suo con le ruote ancora fuori
+func prova_armistice_day_l_ultimo_hellcat() -> void:
+	var b: Battaglia = _op6_m4_scegliendo("", 1)
+	verifica(b.storia.scattati.has(&"sul_ponte") and b.storia.scattati.has(&"ruote"), "op6-m4: l'ultimo Hellcat parte e abbatte un picchiatore")
+
+
+## op6-m4 con la mano di prova: `nave` a, b o c è il gruppo che prende ("" = nessuno, se ne va); da `lascia` in poi non fa più niente
+func _op6_m4_scegliendo(nave: String, seme: int, lascia: StringName = &"") -> Battaglia:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op6-m4").duplicate(true), seme)
+	var chi: PilotaMissione = PilotaMissione.per(&"op6-m4", seme) as PilotaMissione
+	chi.bravura = 0.5
+	var lontano: Dictionary = {"fai": "vai", "dove": "a_casa", "quota": 1800}
+	if nave == "":
+		chi._copione = [lontano]
+	elif lascia != &"":
+		chi._copione = [{"finche": String(lascia), "fai": "caccia", "chi": ["val_" + nave]}, lontano]
+	else:
+		var passi: Array = chi._copione.duplicate(true)
+		passi[0]["chi"] = ["val_" + nave]
+		passi[1]["chi"] = ["val_" + nave]
+		passi[1]["alt"] = "salva_%s_si" % nave
+		chi._copione = passi
+	while not b.finita and b.secondi() < 420.0:
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	return b
+
+
+## le nuvole stanno ferme sulla mappa: chi sposta le navi o l'inizio rischia di mettere un banco fra il giocatore e i picchiatori, o sopra le portaerei
+func prova_armistice_day_si_vedono_le_navi() -> void:
+	var m: Dictionary = Campagna.missione(&"op6-m4")
+	var ambiente: Dictionary = m["ambiente"]
+	var vento: Vector3 = Vector3(ambiente["vento"][0], 0.0, ambiente["vento"][2])
+	var meteo: Object = (load("res://nuvole/meteo.gd") as GDScript).new()
+	meteo.call(&"genera", ambiente["livello"], Vector2(vento.x, vento.z))
+	for nave: Dictionary in m["navi"]:
+		if nave["classe"] != "portaerei":
+			continue
+		var va: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(nave["rotta"])) * float(nave["nodi"]) * 0.5144
+		for t: float in [40.0, 90.0, 130.0, 180.0, 230.0]:
+			var ponte: Vector3 = Vector3(nave["pos"][0], 30.0, nave["pos"][2]) + (va - vento) * t
+			for da: Vector3 in [Vector3(-900, 1800, -2400), Vector3(0, 1500, 0), Vector3(-2500, 900, 800), Vector3(2500, 900, -800)]:
+				var nuvola: float = 0.0
+				for k: int in 40:
+					var p: Vector3 = ponte + da * (k / 40.0)
+					nuvola = maxf(nuvola, float(meteo.call(&"densita_meteo", p.x, p.y, p.z)))
+				verifica(nuvola < 0.3, "op6-m4: a %.0f s niente nuvole fra la %s e chi arriva da %s (%.2f)" % [t, nave["id"], da, nuvola])
+
+
+## si scende accanto ai Val, il comandante non torna mai, e chi si volta contro gli ultimi tre riporta a casa Sette
+func prova_operazione_i() -> void:
+	var b: Battaglia = _si_vince_e_si_perde(&"op6-g1")
+	verifica(b.storia.scattati.has(&"si_tuffano") and b.storia.scattati.has(&"centrata"), "i Val si tuffano e la petroliera viene colpita")
+	verifica(b.storia.scattati.has(&"accanto_giu"), "ci si tuffa insieme a loro")
+	uguale(b.vivi(&"comandante"), 0, "il comandante non torna mai")
+	verifica(b.storia.scattati.has(&"molla_ultimi") and b.vivi(&"sette") == 1, "gli ultimi tre mollano Sette, che torna")
+	var tornati: int = 0
+	for g: StringName in [&"sette", &"prima", &"seconda", &"terza"]:
+		tornati += b.vivi(g)
+	verifica(tornati >= 6, "tornano almeno in sei")
+
+

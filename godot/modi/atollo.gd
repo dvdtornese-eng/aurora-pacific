@@ -1,0 +1,232 @@
+class_name ModoAtollo
+extends RefCounted
+## La battaglia aperta: Midway, 4 giugno 1942, sempre lo stesso schieramento (Davide, 23/12). Due flotte lontane che non si vedono, l'isola in
+## mezzo, e ogni mezzo col suo compito: chi bombarda le stazioni, chi l'aeroporto, chi le navi, chi difende, chi sbarca. Chi gioca fa quello che
+## vuole e la battaglia va avanti da sola finché non smette lui o non cade.
+## Lo schieramento è un file di dati/modi/ (midway.json): cambiarlo, o farne un altro per un'altra isola, non tocca questo codice, che lo
+## traduce in una missione come le altre. Chi parte e quando lo decide Ondate, che cosa chiedere a chi gioca Infinita (nucleo/missione/).
+
+const CARTELLA: String = "res://dati/modi/"
+const MAI: float = 1.0e9
+## stelle del debriefing: episodi vinti
+const STELLE: Array[int] = [3, 8, 15]
+const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giappone": "mitragliere_25"}
+const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia"}
+const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione"}
+
+
+## lo scenario di quel giorno («AAAA-MM-GG»)
+static func scenario_di(data: String, elenco: Dictionary = {}) -> String:
+	var s: Dictionary = elenco if not elenco.is_empty() else _leggi("scenari")
+	var g: String = data.substr(5)
+	for o: Dictionary in s["occasioni"]:
+		var dal: String = o["dal"]
+		var al: String = o["al"]
+		if (g >= dal and g <= al) if dal <= al else (g >= dal or g <= al):
+			return o["scenario"]
+	return s["di_sempre"]
+
+
+static func scenario(nome: String) -> Dictionary:
+	var d: Dictionary = _leggi(nome)
+	return _sopra(scenario(d["da"]), d) if d.has("da") else d
+
+
+## i cambi di un'occasione sopra lo scenario da cui parte: le tabelle si fondono, il resto si sostituisce
+static func _sopra(base: Dictionary, cambi: Dictionary) -> Dictionary:
+	var r: Dictionary = base.duplicate(true)
+	for k: String in cambi:
+		r[k] = _sopra(r[k], cambi[k]) if r.get(k) is Dictionary and cambi[k] is Dictionary else cambi[k]
+	return r
+
+
+static func _leggi(nome: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(CARTELLA + nome + ".json"))
+
+
+static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
+	if not s.has("scenario"):
+		s["scenario"] = scenario_di(Time.get_date_string_from_system(true))
+	var q: Dictionary = scenario(s["scenario"])
+	var noi: String = ScritturaModi.parte_di(s["aereo"])
+	var loro: String = ScritturaModi.contro(noi)
+	var amb: Dictionary = q["ambiente"]
+	if q.has("cieli"):
+		amb = amb.merged(ScritturaModi.uno(q["cieli"], caso), true)
+	var via: Dictionary = q["partenza"][noi]
+	var io: Dictionary = ScritturaModi.giocatore(s, ScritturaModi.in_chiaro(amb, via["pos"], via["rotta"], Vector3.ZERO), via["rotta"])
+	if s.get("carico", "pulito") != "pulito":
+		io["carico"] = ModoLibera.CARICHI.get(s["aereo"], ModoLibera.CARICHI[""])
+	var navi: Array = []
+	var cannoni: Array = (q["cannoni"] as Array).duplicate()
+	var agenti: Array = _flotte(q, navi, cannoni) + (q["a_terra"] as Array)
+	var episodi: Array = _episodi(q, noi, loro)
+	var obiettivi: Array = []
+	for e: Dictionary in episodi:
+		obiettivi.append({"id": e["id"], "genere": "principale", "testo": "atollo.obiettivo." + e["id"], "segna": e["segna"],
+			"quando": ScritturaModi.passati(e["id"], 0.0), "riesce": e["riesce"], "fallisce": e["fallisce"]})
+		for k: String in ["segna", "riesce", "fallisce"]:
+			e.erase(k)
+	var caduto: Dictionary = ScritturaModi.caduto("giocatore")
+	# in fondo: finché c'è un episodio aperto, segni e riquadro parlano di quello
+	obiettivi.append({"id": "resisti", "genere": "principale", "testo": "atollo.obiettivo.resisti", "in_attesa": true, "segna": [], "riesce": {"tipo": "tempo", "secondi": MAI}, "fallisce": caduto})
+	return {
+		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
+		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
+		"regole": {"attaccanti_sul_giocatore_max": 2},
+		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, q, noi, loro), "navi": navi, "bersagli": q["edifici"], "contraerea": cannoni, "agenti": agenti,
+		"obiettivi": obiettivi,
+		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
+		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
+		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via_" + noi, "gregario")])],
+		"infinita": _regia(q, noi, loro, episodi),
+	}
+
+
+static func _regia(q: Dictionary, noi: String, loro: String, episodi: Array) -> Dictionary:
+	var case: Dictionary = {}
+	for f: Dictionary in q["flotte"]:
+		for n: Dictionary in f["navi"]:
+			if n["classe"] == "portaerei":
+				case[n["id"]] = f["id"]
+	case.merge(q["piste"])
+	return {
+		"tetto_aerei": q["tetto_aerei"], "quota_massima_m": q["quota_caccia_m"], "piste": {"difesa": 4.0, "attacco": 16.0},
+		"case": case, "ondate": q["ondate"], "ronde": q["ronde"],
+		"strati": [{"gruppo": "gregario", "quanti": [1, 0, 1], "da": q["cacciatori"][noi]["da"], "m": 2600, "su": 30, "largo": 40, "pausa_s": [0, 0]}],
+		"cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": q["cacciatori"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 2300, "su": 30, "largo": 100,
+			"subito": {"m": 1700, "su": 40, "largo": 18}, "radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
+		"terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"],
+	}
+
+
+## le navi, i loro cannoni e chi le comanda (voci «nave» degli agenti): lo scenario dà le acque, il resto lo fanno loro. La prima di ogni flotta guida
+static func _flotte(q: Dictionary, navi: Array, cannoni: Array) -> Array:
+	var voci: Array = []
+	for f: Dictionary in q["flotte"]:
+		for x: Dictionary in f["navi"]:
+			var p: Array = ScritturaModi.punto(ScritturaModi.punto([f["inizio"][0], 0, f["inizio"][1]], f["rotta"], x["posto"][0]), f["rotta"] + 90.0, x["posto"][1])
+			var classe: String = x["classe"]
+			navi.append({"id": x["id"], "tipo": x["tipo"], "classe": classe, "parte": f["parte"], "pos": p.map(func(n: float) -> float: return roundf(n)), "rotta": f["rotta"],
+				"nodi": 0 if f["compito"] == "sbarca" else f["nodi"], "resiste": x["resiste"],
+				"compito": {"tipo": "naviga", "schiva_m": 0 if classe in ["trasporto", "petroliera"] else (2500 if classe == "portaerei" else 900)}})
+			if classe in ["portaerei", "corazzata"]:
+				cannoni.append({"id": "mitragliere_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": MITRAGLIERE[f["parte"]], "portata_m": 1800, "efficacia": 0.05})
+			elif classe in ["incrociatore", "cacciatorpediniere"]:
+				cannoni.append({"id": "cannoni_" + x["id"], "parte": f["parte"], "nave": x["id"], "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.04})
+		voci.append(f.merged({"id": "flotta_" + f["id"], "cosa": "nave", "navi": f["navi"].map(func(x: Dictionary) -> String: return x["id"]),
+			"posti": f["navi"].map(func(x: Dictionary) -> Array: return x["posto"])}, true))
+	return voci
+
+
+## tutti i gruppi che possono volare: all'inizio aspettano, e quanti sono si decide ogni volta
+static func _gruppi(s: Dictionary, q: Dictionary, noi: String, loro: String) -> Array:
+	var r: Array = [ScritturaModi.compagno(s, noi).merged(ScritturaModi.dopo({}, [0, 0], 105), true)]
+	r[0].erase("accanto")
+	for parte: String in q["ondate"]:
+		for o: Dictionary in q["ondate"][parte]["giro"]:
+			var g: Dictionary = _gruppo(o["id"], o["tipo"], parte, {}, q, o["compito"] == "mitraglia")
+			g["ruolo"] = RUOLI[o["compito"]]
+			g["formazione"] = SCHIERATI[o["compito"]]
+			if o.has("carico"):
+				g["carico"] = o["carico"]
+				g["velocita"] = o.get("velocita", 86)
+			r.append(g)
+			if o.has("scorta"):
+				r.append(_gruppo("scorta_" + o["id"], o["scorta"]["tipo"], parte, {"tipo": "scorta", "gruppo": o["id"], "scarto": [-200, 90, 180], "ingaggia_m": 2400}, q, o["quota_m"] < q["quota_caccia_m"] * 1.5))
+	for v: Dictionary in q["ronde"]:
+		r.append(_gruppo(v["id"], v["tipo"], v["parte"], {"tipo": "pattuglia", "centro": v["dove"], "raggio_m": v["raggio_m"], "ingaggia_m": 4500}, q, true))
+	for nome: String in ["cacciatori", "altri_cacciatori", "terzi_cacciatori", "assi"]:
+		var g: Dictionary = _gruppo(nome, (q["assi"] if nome == "assi" else q["cacciatori"])[loro]["tipo"], loro, {"tipo": "attacca", "gruppi": ["giocatore", "gregario"], "stile": "duello"}, q, true)
+		if nome == "assi":
+			g["esperienza"] = "asso"
+		r.append(g)
+	for g: Dictionary in r:
+		if g["parte"] == noi:
+			g["obbedisce"] = g["id"] == "gregario"      # gli altri hanno il loro compito
+	return r
+
+
+static func _gruppo(id: String, tipo: String, parte: String, compito: Dictionary, q: Dictionary, bassi: bool) -> Dictionary:
+	var g: Dictionary = ScritturaModi.gruppo(id, tipo, parte, 2, compito if not compito.is_empty() else {"tipo": "rientra", "verso": "midway"}, ScritturaModi.dopo({}, [0, 0], 95))
+	if bassi:
+		g["quota_massima_m"] = q["quota_caccia_m"]
+	return g
+
+
+## il mazzo. `difesa` = il nemico fa qualcosa, `attacco` = tocca a noi: ne è aperto uno per parte, chi gioca sceglie a quale badare. Ogni ondata ne
+## porta due, uno per chi la deve fermare e uno per chi la deve accompagnare; gli altri li dice lo scenario (`episodi`)
+static func _episodi(q: Dictionary, noi: String, loro: String) -> Array:
+	var r: Array = []
+	for o: Dictionary in q["ondate"][loro]["giro"]:
+		var id: String = "ferma_" + o["id"]
+		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "danni_al_massimo": 1}
+		r.append({"id": id, "pista": "difesa", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["bersagli"][0], "segna": [o["id"]], "ripara": o["bersagli"] if o["contro"] == "navi" else [],
+			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])})
+	for o: Dictionary in q["ondate"][noi]["giro"]:
+		var id: String = "scorta_" + o["id"]
+		var bene: Dictionary = {"tipo": "ondata", "id": o["id"], "tornano": maxi(int(o["quanti"][0]) - 1, 1)}
+		r.append({"id": id, "pista": "attacco", "peso": 3, "punti": 1200, "ondata": o["id"], "dove": o["id"], "segna": [o["id"]],
+			"riesce": bene, "fallisce": ScritturaModi.una([ScritturaModi.tutte([{"tipo": "ondata", "id": o["id"]}, ScritturaModi.non(bene)]), ScritturaModi.passati(id, 300.0)])})
+	r.append({"id": "assi", "pista": "difesa", "peso": 1, "dal_s": 60, "punti": 900, "segna": ["assi"], "gruppo": "assi", "quanti": q["assi"][loro]["quanti"], "da": q["cacciatori"][loro]["da"], "m": 3300, "su": 80, "largo": 70,
+		"riesce": ScritturaModi.tutte([ScritturaModi.passati("assi", 2.0), ScritturaModi.finiti(["assi"])]), "fallisce": ScritturaModi.passati("assi", 170.0)})
+	for e: Dictionary in q["episodi"][noi]:
+		r.append(_dello_scenario(e))
+	for e: Dictionary in r:
+		var frasi: String = e.get("frasi", _frasi_di(q, e))
+		e["via"] = ["atollo.radio.%s_1" % frasi, "atollo.radio.%s_2" % frasi]
+		e["bene"] = ["atollo.radio.bene_1", "atollo.radio.bene_2", "atollo.radio.bene_3"]
+		e["male"] = ["atollo.radio.male_1", "atollo.radio.male_2"]
+	return r
+
+
+## un episodio scritto nello scenario: «affonda» (navi), «distruggi» (edifici o una squadra di terra), «difendi» (una squadra di terra deve arrivare a tanti)
+static func _dello_scenario(e: Dictionary) -> Dictionary:
+	var r: Dictionary = e.duplicate(true)
+	var su: Array = e["su"]
+	r["dove"] = e.get("dove", su[0])
+	r["segna"] = su
+	r["fallisce"] = ScritturaModi.passati(e["id"], e["entro_s"])
+	match e["che"]:
+		"affonda":
+			r["servono"] = su
+			r["riesce"] = {"tipo": "vivi", "gruppo": su, "al_massimo": 0}
+		"distruggi_edifici":
+			r["servono"] = su
+			r["riesce"] = {"tipo": "bersagli", "elenco": su, "in_piedi": {"al_massimo": 0}}
+		"distruggi_squadra":
+			r["riesce"] = {"tipo": "vivi", "gruppo": su[0], "al_massimo": 0}
+		"difendi_squadra":
+			r["riesce"] = {"tipo": "vivi", "gruppo": su[0], "almeno": e["almeno"]}
+	return r
+
+
+## il testo di un'ondata dipende da che cosa fa e contro chi: «ferma_silura», «scorta_bombarda»…
+static func _frasi_di(q: Dictionary, e: Dictionary) -> String:
+	if not e.has("ondata"):
+		return e["id"]
+	for parte: String in q["ondate"]:
+		for o: Dictionary in q["ondate"][parte]["giro"]:
+			if o["id"] == e["ondata"]:
+				return "%s_%s%s" % [(e["id"] as String).get_slice("_", 0), o["compito"], "_navi" if o["compito"] == "bombarda" and o["contro"] == "navi" else ""]
+	return e["id"]
+
+
+## i testi degli obiettivi di questo scenario, dai modelli di testi.json: ogni ondata ha il suo obiettivo ma le frasi sono poche, e «Affonda la %s» prende il nome della nave
+static func testi_obiettivi(d: Dictionary, frasi: Dictionary) -> Dictionary:
+	var q: Dictionary = scenario(d["scelte"]["scenario"])
+	var r: Dictionary = {}
+	for e: Dictionary in d["infinita"]["episodi"]:
+		var chiave: String = "obiettivo.%s" % (e["frasi"] if e.has("frasi") else _frasi_di(q, e))
+		if not e.has("nome"):
+			r["atollo.obiettivo." + e["id"]] = frasi[chiave]
+			continue
+		var t: Dictionary = {}
+		for lingua: String in frasi[chiave]:
+			t[lingua] = (frasi[chiave][lingua] as String) % e["nome"]
+		r["atollo.obiettivo." + e["id"]] = t
+	return r
+
+
+static func stelle(episodi: int) -> Array:
+	return STELLE.map(func(n: int) -> bool: return episodi >= n)

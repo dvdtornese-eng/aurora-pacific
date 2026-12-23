@@ -2,10 +2,13 @@ class_name ModoLibera
 extends RefCounted
 ## La battaglia libera: due flotte a dodici chilometri, ognuna con i suoi caccia e i suoi bombardieri. Si vince affondando la loro
 ## portaerei, da soli con le bombe o aprendo la strada ai nostri; si perde la nostra e si ha perso. È l'unico volo libero con carichi.
+## A nord delle flotte c'è l'atollo di Midway, dove si combatte a terra per conto suo (agenti, nucleo/agenti/): non decide l'esito.
 
 const NOI: String = "nostra"
 const LORO: String = "loro"
 const LONTANE: float = 11000.0       ## m fra le due portaerei
+const ISOLA: Array = [-2500, 0, 0]   ## l'isola Sand di Midway, nella sua mappa
+const DALL_ISOLA: float = 4500.0     ## m a sud dell'isola: la linea delle flotte, in acqua fonda
 ## bombe che affondano la loro portaerei: un siluro vale tre, e chi vola per il Giappone attacca coi siluri
 const REGGE_LORO: Dictionary[String, int] = {"usa": 5, "giappone": 6}
 const REGGE_NOI: int = 16            ## sei siluri su otto: i primi due attacchi da soli, a difficoltà media, non bastano
@@ -23,16 +26,19 @@ const AEREI: Dictionary[String, Dictionary] = {
 	"giappone": {"caccia": "a6m", "picchia": "", "bomba": "", "silura": "b5n", "siluro": "siluro_91"},
 }
 ## il carico di chi gioca, se l'ha chiesto: quello del suo aereo, o quello di tutti
-const CARICHI: Dictionary[String, String] = {"sbd": "bomba_1000", "tbf": "siluro_mk13", "b25": "bombe_500_x4", "b5n": "siluro_91", "g4m": "siluro_91",
-	"a6m": "bomba_250", "": "bombe_500_100_100"}
+const CARICHI: Dictionary[String, String] = {"sbd": "bomba_1000", "tbf": "siluro_mk13", "tbd": "siluro_mk13", "f4f": "bombe_100_100",
+	"p38": "bombe_500_500", "p51": "bombe_500_500", "pby": "bombe_500_500", "p40": "bomba_500", "b25": "bombe_500_x4", "b26": "bombe_500_x4",
+	"b17": "bombe_500_x4", "f4u": "razzi_x8", "f6f": "razzi_x6", "p47": "razzi_x8",
+	"b5n": "siluro_91", "b6n": "siluro_91", "g4m": "siluro_91", "g3m": "bombe_250_250", "ki21": "bombe_250_250", "ki43": "bombe_250_250",
+	"a6m": "bomba_250", "d3a": "bomba_250", "d4y": "bomba_250", "a5m": "bombe_60_60", "j2m": "bombe_60_60", "": "bombe_500_100_100"}
 
 
 static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var noi: String = ScritturaModi.parte_di(s["aereo"])
 	var loro: String = ScritturaModi.contro(noi)
 	var liv: String = s.get("difficolta", "medio")
-	var verso: float = roundf(caso.tra(0.0, 359.0))
-	var qui: Array = [0, 0, 0]
+	var verso: float = 90.0 if caso.numero() < 0.5 else 270.0      # le flotte corrono da est a ovest, lungo l'isola
+	var qui: Array = ScritturaModi.punto(ScritturaModi.punto(ISOLA, 180.0, DALL_ISOLA), verso + 180.0, LONTANE * 0.5)
 	var la: Array = ScritturaModi.punto(qui, verso, LONTANE)
 	var io: Dictionary = ScritturaModi.giocatore(s, ScritturaModi.punto(qui, verso, 1800.0, 2300.0), verso)
 	if s.get("carico", "pulito") != "pulito":
@@ -45,8 +51,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var verdi: String = "novellino" if noi == "giappone" else "normale"
 	var gruppi: Array = [
 		ScritturaModi.compagno(s, noi),
-		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "pattuglia", "centro": "sopra_noi", "raggio_m": 1600, "ingaggia_m": 5000},
-			{"pos": ScritturaModi.punto(qui, verso - 100.0, 1500.0, 1500.0), "rotta": verso, "velocita": 95, "obbedisce": false}),
+		ScritturaModi.gruppo("nostri_caccia", na["caccia"], noi, 2, {"tipo": "scorta", "gruppo": "giocatore", "scarto": [-140, -70, 60], "ingaggia_m": 3000},
+			{"accanto": {"a": "giocatore", "scarto": [-140, -70, 60]}, "obbedisce": false}),
 		ScritturaModi.gruppo("loro_caccia", la_loro["caccia"], loro, in_guardia, {"tipo": "pattuglia", "centro": "sopra_loro", "raggio_m": 1600, "ingaggia_m": 5200},
 			{"esperienza": verdi, "pos": ScritturaModi.punto(la, verso, 800.0, 2500.0), "rotta": ScritturaModi.giro(verso + 180.0), "velocita": 95}),
 	]
@@ -93,15 +99,18 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var fl: Dictionary = FLOTTE[loro]
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NOI), ScritturaModi.passati("tardi", 0.0)])
 	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3", &"op8-m2"], caso))
+	amb["mappa"] = "midway"
 	io["pos"] = ScritturaModi.in_chiaro(amb, io["pos"], verso, Vector3.ZERO)
 	return {
 		"teatro": "mare", "ambiente": amb, "durata_prevista_s": [180, 600],
 		"area": {"centro": [(la[0] as float) * 0.5, (la[2] as float) * 0.5], "raggio_m": 16000, "tetto_m": 5500, "richiamo": "libera.radio.torna"},
 		"regole": {"attaccanti_sul_giocatore_max": 2},
 		"punti": {"casa": ScritturaModi.punto(qui, verso + 180.0, 6000.0, 1500.0), "sopra_noi": ScritturaModi.punto(qui, verso - 100.0, 1500.0, 1500.0),
-			"sopra_loro": ScritturaModi.punto(la, 0.0, 0.0, 2500.0), "via_loro": ScritturaModi.punto(la, verso, 6000.0, 1500.0)},
+			"sopra_loro": ScritturaModi.punto(la, 0.0, 0.0, 2500.0), "via_loro": ScritturaModi.punto(la, verso, 6000.0, 1500.0),
+			"isola": ScritturaModi.punto(ISOLA, 0.0, 0.0, 700.0), "difesa": ScritturaModi.punto(ISOLA, 0.0, 250.0), "spiaggia": ScritturaModi.punto(ISOLA, 180.0, 700.0)},
+		"agenti": _agenti(noi, loro, na["caccia"], la_loro["caccia"], verdi),
 		"giocatore": io, "gruppi": gruppi,
-		"navi": _flotta(NOI, noi, fn, ScritturaModi.uno(fn["portaerei"], caso), qui, verso, REGGE_NOI) + _flotta(LORO, loro, fl, ScritturaModi.uno(fl["portaerei"], caso), la, ScritturaModi.giro(verso + 90.0), REGGE_LORO[noi]),
+		"navi": _flotta(NOI, noi, fn, ScritturaModi.uno(fn["portaerei"], caso), qui, verso, REGGE_NOI) + _flotta(LORO, loro, fl, ScritturaModi.uno(fl["portaerei"], caso), la, 180.0, REGGE_LORO[noi]),
 		"bersagli": [],
 		"contraerea": _cannoni(NOI, noi, fn["arma"], 0.05) + _cannoni(LORO, loro, fl["arma"], 0.10),
 		"obiettivi": [
@@ -116,6 +125,20 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 			{"testo": "libera.stella.3", "se": {"tipo": "vivi", "gruppo": "gregario", "almeno": 1}}],
 		"inneschi": inneschi,
 	}
+
+
+## la guerra sull'atollo: loro lo tengono, i nostri sbarcano da sud; sopra, i caccia delle due parti si cercano. Chi cade ritorna
+static func _agenti(noi: String, loro: String, caccia: String, loro_caccia: String, verdi: String) -> Array:
+	return [
+		{"id": "presidio", "cosa": "carro", "parte": loro, "quanti": 4, "punto": "difesa", "compito": "difendi", "raggio_m": 450, "sparsi_m": 400, "rinasce_s": 35},
+		{"id": "presidio_jeep", "cosa": "jeep", "parte": loro, "quanti": 2, "punto": "isola", "compito": "pattuglia", "raggio_m": 700, "sparsi_m": 500, "rinasce_s": 30},
+		{"id": "cannoni_isola", "cosa": "contraerea", "parte": loro, "quanti": 3, "punto": "difesa", "compito": "difendi", "sparsi_m": 700, "rinasce_s": 90},
+		{"id": "flak_isola", "cosa": "contraerea", "tipo": "flak_76", "parte": loro, "quanti": 1, "punto": "difesa", "compito": "difendi", "sparsi_m": 300, "rinasce_s": 90},
+		{"id": "sbarco_carri", "cosa": "carro", "parte": noi, "quanti": 5, "da": "spiaggia", "punto": "difesa", "compito": "attacca", "raggio_m": 300, "rinasce_s": 25},
+		{"id": "sbarco_jeep", "cosa": "jeep", "parte": noi, "quanti": 2, "da": "spiaggia", "punto": "difesa", "compito": "attacca", "raggio_m": 400, "rinasce_s": 30},
+		{"id": "isola_loro", "cosa": "caccia", "parte": loro, "tipo": loro_caccia, "quanti": 2, "punto": "isola", "raggio_m": 1200, "ingaggia_m": 2200, "rinasce_s": 40, "esperienza": verdi},
+		{"id": "isola_noi", "cosa": "caccia", "parte": noi, "tipo": caccia, "quanti": 2, "punto": "isola", "raggio_m": 1200, "ingaggia_m": 2200, "rinasce_s": 40},
+	]
 
 
 static func _flotta(id: String, parte: String, f: Dictionary, portaerei: String, dove: Array, rotta: float, regge: int) -> Array:

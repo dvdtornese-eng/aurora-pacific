@@ -2,12 +2,14 @@ class_name Portaerei
 extends RefCounted
 ## Le operazioni di ponte in una battaglia: chi comincia in fila sul ponte, le partenze dei gruppi uno alla volta, le ruote che toccano,
 ## l'ufficiale di segnalazione. Tutto statico: lo stato sta in Ponte (dove si sta), Rullaggio (chi ci sta) e GruppoMissione.partenza.
-## Si parte di corsa, con la nave contro vento: niente catapulta [DA VERIFICARE se nel 1942 su Hornet ed Enterprise i Dauntless la usassero].
+## Si parte di corsa, con la nave contro vento [DA VERIFICARE se nel 1942 su Hornet ed Enterprise i Dauntless usassero la catapulta]; dal
+## 1944 anche dalla catapulta di prua.
 
 const POSTI: int = 7                   ## quanti ne stanno in fila; il posto 0 è il primo a partire e ha il ponte più corto davanti
 const FILA: float = 14.0               ## m fra un aereo e l'altro: il più lungo, il TBF, è 12,5
 const AVANTI: int = 9                  ## altri posti davanti allo 0, da -1 a -9 verso prua: solo per chi resta fermo («fermi»), lì non c'è corsa per partire
 const DALLA_POPPA: float = 8.0         ## m dal bordo all'ultimo posto
+const CATAPULTA: Vector2 = Vector2(-5.0, 2.5)   ## la catapulta: m a sinistra della corsia, e dalla fine della corsa al bordo di prua
 const TOCCATO: float = 12.0            ## m fra due aerei sul ponte sotto cui si urtano
 
 ## PISTA di pista.js: che cosa è ancora un atterraggio
@@ -50,11 +52,15 @@ static func posto(p: Ponte, n: int) -> float:
 	return p.poppa - DALLA_POPPA - FILA * (POSTI - 1 - n)
 
 
-## mette sul ponte, a motore pronto, gli aerei di un gruppo (o il giocatore): «sul_ponte»: { "nave": …, "posto": …, "lato": metri a dritta, "fermi": resta parcheggiato }
+## mette sul ponte, a motore pronto, gli aerei di un gruppo (o il giocatore): «sul_ponte»: { "nave": …, "posto": …, "lato": metri a dritta, "fermi": resta parcheggiato },
+## oppure un aereo solo agganciato alla catapulta di prua: { "nave": …, "catapulta": true } (formato 14)
 static func imbarca(b: Battaglia, g: GruppoMissione, d: Dictionary) -> void:
 	var p: Ponte = di(b, StringName(d["nave"]))
-	for i: int in g.membri.size():
-		posa(g.membri[i], p, int(d["posto"]) + i, float(d.get("lato", 0.0)))
+	if d.get("catapulta", false):
+		aggancia(g.membri[0], p)
+	else:
+		for i: int in g.membri.size():
+			posa(g.membri[i], p, int(d["posto"]) + i, float(d.get("lato", 0.0)))
 	g.inizio = g.membri[0].pos
 	g.partenza = GruppoMissione.Partenza.SUL_PONTE
 	g.fermi = d.get("fermi", false)
@@ -62,6 +68,13 @@ static func imbarca(b: Battaglia, g: GruppoMissione, d: Dictionary) -> void:
 
 static func posa(a: Aereo, p: Ponte, n: int, lato: float = 0.0) -> void:
 	Rullaggio.su(a, p, a.modello as ModelloVolo, p.corsia + lato, posto(p, n))
+	a.carrello = 1.0
+	a.comandi.carrello = true
+
+
+static func aggancia(a: Aereo, p: Ponte) -> void:
+	var r: Rullaggio = Rullaggio.su(a, p, a.modello as ModelloVolo, p.corsia + CATAPULTA.x, p.prua + CATAPULTA.y + Rullaggio.CAT_CORSA)
+	r.catapulta = Rullaggio.CAT_CORSA
 	a.carrello = 1.0
 	a.comandi.carrello = true
 
@@ -134,10 +147,6 @@ static func _urta_un_altro(b: Battaglia, a: Aereo, r: Rullaggio) -> void:
 
 ## su una nave si esplode lì, sul ponte; a terra è uno schianto come gli altri
 static func _perde(b: Battaglia, a: Aereo, p: Ponte) -> void:
-	if a.modello is Rullaggio and (a.danni as Danni).intoccabile:
-		return                                        # fase di prova: resta fermo dov'è, contro l'ostacolo
-	if b.risparmia(a):
-		return
 	if p.nave != null:
 		(a.danni as Danni).esplodi(a, b._ev)
 	else:

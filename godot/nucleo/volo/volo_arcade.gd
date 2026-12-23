@@ -110,6 +110,7 @@ var vz: float = 0.0
 var dx: float = 0.0
 var dy: float = 0.0
 var dz: float = -1.0
+var motore: float = 1.0                    ## messa a punto del motore di chi gioca (Dotazione): 1 = di serie
 var vel: float = VEL_CROCIERA
 var wr: float = 0.0
 var wp: float = 0.0
@@ -187,10 +188,10 @@ func imposta_aereo(tipo: StringName, peso: float = 1.0) -> void:
 	var k: float = f[0]
 	var kb: float = f[1]
 	var kv: float = f[2]
-	_croc = VEL_CROCIERA * k
-	_turbo = VEL_TURBO * k
+	_croc = VEL_CROCIERA * k * motore
+	_turbo = VEL_TURBO * k * motore
 	_freno = VEL_FRENO * k
-	_vmax = VEL_MAX * k
+	_vmax = VEL_MAX * k * motore
 	_beccheggio = RATE_BECCHEGGIO * kb
 	_virata = VIRATA * kv
 	if peso != 1.0:
@@ -576,9 +577,7 @@ func _rientro_arena(sx: float, f_x: float, f_z: float, u_y: float) -> float:
 
 
 func _consuma(tasti: int, voluta: float) -> float:
-	if carb < 0.0:
-		return voluta
-	if carb > 0.0:
+	if carb > 0.0:                 # il conto del gioco web (prove di parità). In gioco carb resta −1: il serbatoio è di Benzina, che accende «secco»
 		var k: float = CARB_TURBO if (tasti & TURBO) != 0 else (CARB_FRENO if (tasti & FRENO) != 0 else 1.0)
 		carb = maxf(0.0, carb - k / CARB_PASSI)
 		if carb == 0.0:

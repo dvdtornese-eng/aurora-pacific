@@ -15,6 +15,20 @@ func prova_ogni_missione_si_legge() -> void:
 	verifica(Campagna.missione(&"op9-m9").is_empty(), "una missione che non c'è deve essere vuota")
 
 
+## missioni scritte che aspettano apposta un modello (docs/godot/g1/campagna/dati/modelli-mancanti.json): quando arriva si toglie la riga
+const ASPETTANO: Dictionary[StringName, String] = {}
+
+
+## una missione scritta ma con un formato non ancora in Partita.FORMATI, o senza la sua mappa o i suoi modelli, sparisce dal menu senza dire niente
+func prova_ogni_missione_scritta_arriva_nel_menu() -> void:
+	for id: StringName in Campagna.giocabili():
+		var manca: PackedStringArray = AmbienteMissione.manca(Campagna.missione(id))
+		if ASPETTANO.has(id):
+			verifica(manca.has(ASPETTANO[id]), "%s non aspetta più %s: togliere la riga da ASPETTANO" % [id, ASPETTANO[id]])
+			continue
+		verifica(manca.is_empty(), "%s resta fuori dal menu: manca %s" % [id, ", ".join(manca)])
+
+
 func prova_i_dati_letti_sono_una_copia() -> void:
 	var a: Dictionary = Campagna.missione(&"op3-m1")
 	(a["giocatore"] as Dictionary)["tipo"] = "cambiato"
@@ -264,7 +278,8 @@ func prova_partenze_della_scorta() -> void:
 	var m: Dictionary = Campagna.missione(&"op1-g1")
 	var io: Vector3 = Campagna.partenza(m, &"giocatore")
 	var nell: Vector3 = Campagna.partenza(m, &"nell")
-	verifica(io.y - nell.y > 300.0 and io.distance_to(nell) < 800.0, "si comincia sopra i bombardieri, vicini")
+	var avanti: Vector3 = Campagna.verso(Campagna.rotta(m, &"nell"))
+	verifica(io.y > nell.y and (nell - io).dot(avanti) > 300.0 and io.distance_to(nell) < 900.0, "si comincia dietro ai bombardieri, un po' sopra e vicini: così si vedono")
 	verifica(Campagna.verso(Campagna.rotta(m, &"giocatore")).dot(Campagna.verso(Campagna.rotta(m, &"nell"))) > 0.99, "con la stessa rotta")
 	for id: StringName in [&"capo", &"tre"] as Array[StringName]:
 		verifica(Campagna.partenza(m, id).distance_to(io) < 120.0, "%s è abbastanza vicino da vederne i gesti" % id)
