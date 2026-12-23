@@ -25,6 +25,15 @@
 | quattro | 1 p47 | -42, +40, +8 da giocatore |  |  |  | segui giocatore |
 | zero | 2 a6m | -9350, 5162 | 40 | 260 | 50 | rotta |
 | terzo | 1 a6m | -800, +280, +260 da giocatore |  |  | 165 | attacca giocatore |
+| gurguan | 2 p47 | -6500, 8000 | 900 | 262 | 110 | bombarda gurguan_1, gurguan_2 |
+| citta | 2 p47 | -4500, 11800 | 1200 | 268 | 105 | bombarda citta_1, citta_2 |
+| ombrello | 2 p47 | -4000, 4000 | 2400 | 0 | 120 | pattuglia largo_est |
+
+| Nave | Classe | Partenza (x, z) | Rotta | Nodi |
+|---|---|---|---|---|
+| largo_1 | cacciatorpediniere | -3200, 5200 | 190 | 12 |
+| largo_2 | cacciatorpediniere | -2600, 7600 | 190 | 12 |
+| largo_3 | cacciatorpediniere | -4200, 2900 | 260 | 10 |
 
 ## Come va, secondo per secondo
 
@@ -45,12 +54,16 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:43 | bersaglio perso: taglio_centro |  |
 | 0:43 |  | capo: «Quello è il centro. Tre, resta per il lungo, non di traverso.» |
 | 0:43 | bersaglio perso: a_terra |  |
+| 0:44 | bersaglio perso: gurguan_1 |  |
+| 0:44 | bersaglio perso: gurguan_2 |  |
 | 0:45 | bersaglio perso: taglio_est |  |
 | 0:48 |  | meccanico: «Uno! L'ho visto da qui! Adesso l'altro lato!» |
 | 0:50 | il giocatore sgancia su taglio_ovest |  |
 | 0:53 |  | due: «Lunga. La mia è andata lunga. La pista nuova è ancora intera.» |
 | 0:53 | bersaglio perso: taglio_ovest |  |
 | 0:53 | comincia la fase tagliata |  |
+| 0:54 | bersaglio perso: citta_1 |  |
+| 0:54 | bersaglio perso: citta_2 |  |
 | 0:58 |  | capo: «Quattro pezzi. Da lì non decolla più nemmeno una gallina.» |
 | 0:59 | entra zero |  |
 | 1:03 |  | due: «C'è un'elica che gira sulla pista nuova. No. Sono due.» |
