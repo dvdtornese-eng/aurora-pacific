@@ -54,6 +54,7 @@ var urta: StringName = &""        ## la storia vuole che finisca addosso a quest
 var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var avanzo: float = 0.0            ## la parte di colpo in più che gli ordigni migliori stanno accumulando (Battaglia._quante)
 var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
 var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)

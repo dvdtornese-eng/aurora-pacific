@@ -36,7 +36,7 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 - Le ondate partono solo da ponti e piste veri e chi cade si rimpiazza con un decollo. Una portaerei affondata non manda nessuno finché non ne arriva
   un'altra. Fanno eccezione chi è già per strada all'inizio, la ronda che era lì prima che chi gioca arrivasse e i cacciatori, che compaiono fuori vista dalla
   parte del loro ponte più vicino, e solo se è a galla.
-- Niente battaglia dipinta sullo sfondo (`"sfondo": false`): ciò che si vede si può colpire.
+- Niente battaglia dipinta sullo sfondo, qui e in tutto il gioco (`prova_niente_finto.gd`): ciò che si vede si può colpire.
 - Le flotte restano ad almeno 9 km una dall'altra, il doppio di quanto tirano le navi del gioco. Le distanze sono molto più corte di quelle vere, che erano di centinaia di chilometri [scelta di gioco].
 - Nessun momento vuoto: mai più di 6 secondi senza un nemico entro 2,5 km.
 - Chi non è vicino a nessuno si calcola più di rado (gruppi oltre 5 km, navi oltre 4,5): 3-4 ms a passo con 28 navi e 26 aerei su questo computer; su un

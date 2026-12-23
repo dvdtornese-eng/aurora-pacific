@@ -113,7 +113,6 @@ func prova_lo_schieramento_e_quello_di_midway() -> void:
 		(ponti[v[0]] as Array).sort()
 		uguale(ponti[v[0]], v[1], "le portaerei del 4 giugno 1942")
 	verifica(_fra_le_flotte(uno) > FUORI_TIRO, "lontane fin dall'inizio")
-	uguale(uno._dati.get("sfondo", true), false, "nessuna battaglia finta sullo sfondo: ciò che si vede si può colpire")
 
 
 ## «poi deve essere tipo age of empires»: ognuno ha un compito scritto nello scenario, e ciò che nomina esiste

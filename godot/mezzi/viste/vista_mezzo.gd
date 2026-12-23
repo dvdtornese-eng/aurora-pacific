@@ -36,6 +36,8 @@ func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
 		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
 		Vestito.metti(modello, scheda, p, m.livrea)
 		add_child(modello)
+		if not m.scritte.is_empty():
+			ScritteAereo.metti(modello as Node3D, scheda, m.scritte, m.squadra)
 	else:
 		if not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
 			_avvisati[m.tipo] = true
