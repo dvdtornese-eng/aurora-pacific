@@ -90,7 +90,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | da provare | Suoni | `prova_audio_schermate`; ascolto su iPhone |
 | 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | da provare | Suoni | `prova_audio_volo`, `prova_audio_suoni` |
-| 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | da unire | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
+| 23/12 | Sera: sparo a metà fra quello di prima e il «pom» (il «pom» sembra un tamburo), col rumore metallico: «pam pam pam», al ritmo della raffica; può essere uguale per tutti gli aerei | in corso (tre varianti da scegliere) | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto suo |
 | 23/12 | R08 Sirene quando arriva un attacco | da provare | Suoni | ascolto in Battaglia aperta |
 | 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | da provare | Suoni | ascolto |
 | 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | da provare | Suoni | ascolto lungo su iPhone |
