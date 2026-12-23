@@ -37,6 +37,10 @@ Altri campi: `sparsi_m` (quanto largo nascono), `efficacia` (contraerea, 0–1),
 `"tipo": "flak_76"` = cannone a scoppi invece della mitragliera. A terra un nuovo mezzo aspetta di non essere visto entro 1,2 km,
 in aria entro 3 km.
 
+**Campagna:** le missioni sopra uno sbarco che non scrivono `agenti` hanno da sole due colonne di carri che si combattono
+(`nucleo/agenti/contorno.gd`): niente contraerea né mitragliere, lontano dai bersagli, l'esito non cambia. Per scegliere tu, scrivi la
+chiave `agenti` nella missione; `"agenti": []` la lascia senza. `"senza_arma": true` toglie la mitragliera a una squadra.
+
 ## Comandarli durante la partita (innesco della missione)
 `{"tipo": "agenti", "chi": "loro_carri", "compito": "attacca", "punto": "ponte"}` cambia compito e punto; con `"quanti": n` cambia
 quanti devono essere (chi è di troppo non rinasce).

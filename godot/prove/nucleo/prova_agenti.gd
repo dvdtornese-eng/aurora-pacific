@@ -105,3 +105,29 @@ func prova_una_missione_senza_agenti_resta_com_era() -> void:
 	var b: Battaglia = Battaglia.new()
 	b.prepara(m, 1)
 	uguale(b.schiera.veicoli.size(), 0, "nessun agente dove la missione non li chiede")
+
+
+## in ogni missione sopra uno sbarco a terra ci si combatte, senza contraerea né mitragliere e lontano dai bersagli
+func prova_nella_campagna_la_guerra_a_terra_non_tocca_la_missione() -> void:
+	var con: PackedStringArray = []
+	var senza: PackedStringArray = []
+	for id: StringName in Campagna.giocabili():
+		var m: Dictionary = Campagna.missione(id)
+		if not String((m["ambiente"] as Dictionary)["mappa"]) in Contorno.SBARCHI:
+			continue
+		m["difficolta"] = "medio"
+		var b: Battaglia = Battaglia.new()
+		b.prepara(m, 1)
+		if b.schiera.veicoli.is_empty():
+			senza.append(id)
+			continue
+		con.append(id)
+		verifica(b.schiera.veicoli.size() == 17, "%s: diciassette mezzi (%d)" % [id, b.schiera.veicoli.size()])
+		verifica(b.schiera.veicoli.all(func(x: Veicolo) -> bool: return x.batteria == null), "%s: nessuno spara agli aerei" % id)
+		for x: Veicolo in b.schiera.veicoli:
+			for n: StringName in b.installazioni:
+				if b.installazioni[n] is Veicolo:
+					continue
+				verifica(Compiti.piano(b.installazioni[n].pos, x.pos) > 150.0, "%s: %s lontano da %s" % [id, x.nome, n])
+	print("  guerra a terra in %d missioni; senza un posto adatto: %s" % [con.size(), senza])
+	verifica(con.size() > 10, "in più di dieci missioni (%d)" % con.size())
