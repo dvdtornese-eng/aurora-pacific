@@ -92,15 +92,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Audio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-<<<<<<< HEAD
-| 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | provata | Suoni | `prova_audio_schermate`, `prova-pagina.mjs` (video, dal primo tocco), `prova-web.mjs --giro=suoni`; su un iPhone vero non ascoltata |
-| 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | provata | Suoni | `prova_audio_volo`, `prova_audio_suoni`, `prova_audio_lunga`, `misura.sh`; suo «ci siamo» sullo sparo |
-| 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | superata dalla riga sotto | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
-=======
 | 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | superata dalla riga sotto | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
 | 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | provata | Suoni | `prova_audio_schermate`, `prova-pagina.mjs` (video, dal primo tocco), `prova-web.mjs --giro=suoni`; su un iPhone vero non ascoltata |
 | 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | provata | Suoni | `prova_audio_volo`, `prova_audio_suoni`, `prova_audio_lunga`, `misura.sh`; suo «ci siamo» sullo sparo |
->>>>>>> origin/main
 | 23/12 | Sera: sparo a metà fra il «pom» (sembra un tamburo) e il ferro, col rumore metallico: scelto lo sparo 3 con un po’ del «pom» sotto; può essere uguale per tutti gli aerei, al ritmo della raffica | provata | Suoni (ritmo con Effetti) | «ci siamo» (23/12 sera); `prova_gli_spari_sono_colpi_di_ferro` |
 | 23/12 | Sera: colpi che piegano (aiuto allo sparo) e avversari che cadono con 2 o 3 colpi: vuole una via di mezzo con prima, quando non cadevano mai | aperta | Inseguimento | `giocata.mjs`; prova su iPhone |
 | 23/12 | Sera: da iPhone si scarica troppo (60 MB per giocare, 10 per la campagna, 111 per il volo libero): versione leggera riconosciuta da sola sul telefono, e proposte su come fanno le grandi case | aperta | Alleggerire il gioco su iPhone | MB scaricati per modo |
