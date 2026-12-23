@@ -41,6 +41,10 @@ details { margin: 8px 0; border-top: 1px solid #24364a; padding-top: 6px; }
 #strati { display: grid; grid-template-columns: 1fr 1fr; }
 .errore { color: #ff8a80; }
 .avviso { color: #ffd479; }
+dialog { width: min(420px, 94vw); max-height: 92dvh; overflow: auto; color: inherit; background: #0d1722; border: 1px solid #31485f; border-radius: 10px; padding: 12px 14px; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+dialog label span { width: 84px; }
+dialog select, dialog input { flex: 1; min-width: 0; }
 body.foto header, body.foto aside, body.foto #barra, body.foto #opzioni { display: none; }
 @media (max-width: 800px) {
   main { flex-direction: column; }

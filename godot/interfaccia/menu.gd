@@ -237,7 +237,13 @@ func apri_voce(quale: StringName) -> void:
 		&"intero":
 			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
 		&"studio":
-			PaginaWeb.apri_studio()
+			var conto: ServizioConto = Archivio.conto()
+			if not conto is ServizioTornil:
+				PaginaWeb.apri_studio()
+				return
+			var studio: SchermoStudio = SchermoStudio.new((conto as ServizioTornil).chiamate)
+			studio.scelta.connect(func(documento: String) -> void: chiede.emit(&"mia", {"testo": documento}))
+			_apri(studio, &"pilota")
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control, &"pilota")
 

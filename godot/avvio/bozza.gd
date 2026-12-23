@@ -2,8 +2,9 @@ class_name Bozza
 extends RefCounted
 ## La bozza dello studio delle missioni (laboratorio/, docs/godot/STUDIO.md): una missione della campagna cambiata da chi la gioca.
 ## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}, "testi": {…}}; da riga di
-## comando con --bozza=<file>. «testi» (se c'è) riscrive titolo, luogo, briefing, obiettivi e stelle della missione di partenza. Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né
-## account). Ciò che arriva da fuori non sceglie percorsi: solo nomi semplici, i campi di una missione e tipi che il gioco ha già.
+## comando con --bozza=<file>. «testi» (se c'è) riscrive titolo, luogo, briefing, obiettivi, stelle e finale della missione di
+## partenza. «nuova»: la missione è stata fatta da zero nello studio e da quella di partenza prende solo mappa, voci e testi.
+## Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né account). Ciò che arriva da fuori non sceglie percorsi: solo nomi semplici, i campi di una missione e tipi che il gioco ha già.
 ## Se qualcosa non torna non si apre niente: c'è il menu di sempre.
 
 const CHIAVE: String = "aurora_bozza"
@@ -19,6 +20,9 @@ const CAMPI: Dictionary[String, int] = {"navi": TYPE_ARRAY, "bersagli": TYPE_ARR
 ## elenchi di cose con un nome
 const ELENCHI: Array[String] = ["gruppi", "navi", "bersagli", "contraerea", "obiettivi", "inneschi"]
 const SENZA_SCHEDA: Array[String] = ["fumogeno"]      ## bersagli che il gioco disegna senza modello
+## ciò che una missione nuova deve avere per giocarsi (una copia invece deve avere tutto ciò che ha l'originale)
+const DELLA_NUOVA: Array[String] = ["id", "formato", "ambiente", "area", "regole", "giocatore", "gruppi", "obiettivi", "esito", "stelle", "inneschi"]
+const PARTI_SCRITTE: Array[String] = ["titolo", "luogo", "briefing", "obiettivo", "stella", "debriefing", "fine", "storia"]
 
 static var aperta: bool = false
 static var _nomi: RegEx = null
@@ -49,11 +53,13 @@ class Ospite:
 		return ""
 
 
-## `righe` è ciò che dice testi(): le parole scritte nello studio
-static func apri(righe: Dictionary = {}) -> void:
+## `righe` è ciò che dice testi(), le parole scritte nello studio; `missione` ciò che dice leggi()
+static func apri(righe: Dictionary = {}, missione: Dictionary = {}) -> void:
 	aperta = true
 	Archivio.apri(Ospite.new())
 	Campagna.riscrivi(righe)
+	if not missione.is_empty():
+		Campagna.sostituisci(missione)
 
 
 ## si torna al gioco di sempre: il conto vero rinasce alla prima richiesta
@@ -101,7 +107,7 @@ static func leggi(testo: String) -> Dictionary:
 	for o: Variant in m.get("obiettivi", []) if m.get("obiettivi") is Array else []:
 		if o is Dictionary and (o as Dictionary).has("senza_segno"):
 			o["senza_segno"] = "bozza"
-	if not _pulito(m) or not _ha_la_forma(m, originale) or not _tipi_noti(m, originale):
+	if not _pulito(m) or not _ha_la_forma(m, originale, d.get("nuova") == true) or not _tipi_noti(m, originale):
 		return {}
 	if d.has("testi") and not _testi_buoni(d["testi"], base):
 		return {}
@@ -120,7 +126,7 @@ static func _testi_buoni(scritti: Variant, base: String) -> bool:
 		return false
 	var originali: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(TESTI % base)) as Dictionary).get("testi", {})
 	for k: Variant in scritti:
-		if not originali.has(k) or not String(k).get_slice(".", 1) in ["titolo", "luogo", "briefing", "obiettivo", "stella"]:
+		if not originali.has(k) or not String(k).get_slice(".", 1) in PARTI_SCRITTE:
 			return false
 		var di_piu_righe: bool = String(k) == base + ".briefing"
 		if scritti[k] is Array != di_piu_righe:
@@ -158,12 +164,12 @@ static func _pulito(v: Variant, fondo: int = 0) -> bool:
 	return false
 
 
-static func _ha_la_forma(m: Dictionary, originale: Dictionary) -> bool:
+static func _ha_la_forma(m: Dictionary, originale: Dictionary, nuova: bool) -> bool:
 	for k: String in m:
 		var atteso: int = typeof(originale[k]) if originale.has(k) else CAMPI.get(k, TYPE_MAX)
 		if typeof(m[k]) != atteso:
 			return false
-	for k: String in originale:
+	for k: String in (DELLA_NUOVA if nuova else originale.keys()):
 		if not k in ["_come_si_legge", "storici", "navi", "bersagli", "contraerea"] and not m.has(k):
 			return false
 	for k: String in ELENCHI:
@@ -207,18 +213,19 @@ static func _tipi_noti(m: Dictionary, originale: Dictionary) -> bool:
 		and (m.get("bersagli", []) as Array).all(func(b: Variant) -> bool: return _mezzo("edifici", "bersagli", b.get("tipo"), m, originale)))
 
 
-## la scritta che resta su ogni schermata finché si prova una bozza
-static func marchio() -> CanvasLayer:
+## la scritta che resta su ogni schermata finché si gioca qualcosa dello studio
+static func marchio(dice: String = "Draft: nothing is saved") -> CanvasLayer:
 	var strato: CanvasLayer = CanvasLayer.new()
 	strato.name = "Bozza"
 	strato.layer = 110
 	var l: Marchio = Marchio.new()
-	l.text = Traduzioni.t("Draft: nothing is saved")
+	l.text = Traduzioni.t(dice)
 	strato.add_child(l)
 	return strato
 
 
-## in basso al centro, con le lettere grandi uguali su ogni schermo (11 punti); con la barra Home sta appena sopra di lei
+## in basso a sinistra (al centro c'è la barra della salute), con le lettere grandi uguali su ogni schermo (11 punti); con la
+## barra Home sta appena sopra di lei
 class Marchio:
 	extends Label
 
@@ -226,7 +233,7 @@ class Marchio:
 		add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 		add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		get_viewport().size_changed.connect(_misura)
 		_misura()
 
@@ -235,5 +242,7 @@ class Marchio:
 		var punto: float = maxf(1.0, DisplayServer.screen_get_scale()) / u
 		add_theme_font_size_override("font_size", maxi(8, roundi(11.0 * punto)))
 		add_theme_constant_override("outline_size", maxi(2, roundi(4.0 * punto)))
-		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, roundi(maxf(1.0 * punto, Schermo.margini(get_window()).w / u - 18.0 * punto)))
+		var margini: Vector4 = Schermo.margini(get_window())
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, roundi(maxf(1.0 * punto, margini.w / u - 18.0 * punto)))
+		offset_left = roundi(margini.x / u + 10.0 * punto)
 		grow_vertical = Control.GROW_DIRECTION_BEGIN

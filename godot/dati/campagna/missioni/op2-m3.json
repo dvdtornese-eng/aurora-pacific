@@ -347,7 +347,8 @@
    { "tipo": "fase", "id": "casa" },
    { "tipo": "radio", "battuta": "op2-m3.radio.ripetete" } ] },
   { "id": "giocatore_giu", "se": { "tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0 }, "allora": [
-   { "tipo": "radio", "battuta": "op2-m3.radio.undici_giu", "da": "capo", "urgente": true } ] }
+   { "tipo": "radio", "battuta": "op2-m3.radio.undici_giu", "da": "capo", "urgente": true } ] },
+  {"id": "asso_in_vista", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 20}, {"tipo": "distanza", "a": "zero", "b": "giocatore", "sotto_m": 3500}]}, "allora": [{"tipo": "radio", "battuta": "op2-m3.radio.asso", "urgente": true}]}
  ],
 
  "storici": [
