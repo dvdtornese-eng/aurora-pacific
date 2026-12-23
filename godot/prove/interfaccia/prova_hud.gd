@@ -305,7 +305,10 @@ func prova_allarmi_e_radio() -> void:
 	uguale(b.hud.spia.allarme, "PULL UP", "quota bassa in picchiata")
 	b.partita.giocatore.comandi.carrello = true   # col dito lo decide l'aereo, e i comandi lo seguono
 	b.passi()
-	uguale(b.hud.spia.allarme, "", "col carrello giù si sta atterrando: niente allarme")
+	uguale(b.hud.spia.allarme, "PULL UP", "col carrello giù ma a picco si avvisa lo stesso: è uno schianto")
+	b.partita.giocatore.vel.y = -8.0
+	b.passi()
+	uguale(b.hud.spia.allarme, "", "col carrello giù e una discesa dolce si sta atterrando: niente allarme")
 	b.partita.giocatore.comandi.carrello = false
 	_radio("chiave_interna")
 	verifica(not b.hud.radio.visible, "una chiave senza testo non si mostra")

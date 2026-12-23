@@ -1,6 +1,6 @@
 # Direttiva del 23/12/2026: battaglia aperta, segni, suoni, pilota e aereo, mitragliere
 
-Prompt di lavoro per ogni sessione che tocca `godot/`. Traduce per intero il messaggio di Davide del 23/12 (ore 9:36, ora italiana).
+Prompt di lavoro per ogni sessione che tocca `godot/`. Traduce per intero i messaggi di Davide del 23/12 (ore 9:36, 9:41 e 9:42, ora italiana).
 Il messaggio originale in fondo alla pagina è la fonte: se questa pagina e le sue parole non vanno d'accordo, valgono le sue parole.
 
 ## 0. Ruolo e metodo
@@ -25,7 +25,7 @@ Sei lo studio che porta Aurora Pacific da «gioco che si guarda» a «gioco in c
 | R04 | Come in Age of Empires: gli oggetti sono schierati e ognuno agisce secondo il suo compito | Ogni gruppo ha un compito leggibile nei dati: attacco a postazioni a terra, ad aeroporti, a navi; difesa; decollo dalle portaerei |
 | R05 | Ogni tanto escono i bombardieri da tutte e due le parti; gli aerosiluranti gli piacciono | Ondate a intervalli regolari, con siluranti veri che sganciano; i caduti tornano solo da ponti e piste veri |
 | R06 | Luci di aeroporti e navi solo al crepuscolo, all'alba o di notte | Prova: di giorno nessuna luce accesa |
-| R07 | Tu schieri, loro agiscono | Lettura scelta: schiera il gioco, non il giocatore `[DA CONFERMARE]` |
+| R07 | Tu schieri, loro agiscono | Schieriamo noi (chi sviluppa), non il giocatore: «metti tu i vari oggetti» (9:42) |
 
 ## 3. Suoni — thread «Migliorare suoni e musica in volo»
 | Id | Richiesta | Criterio |
@@ -51,14 +51,16 @@ Proposta (se chi lo costruisce sceglie altro, lo scrive qui): **colore** = chi �
 | R16 | La personalizzazione si salva | Resta dopo il riavvio e si unisce fra dispositivo e account senza perdere acquisti |
 | R17 | Gli aerei costano e si sbloccano solo in campagna; quelli sbloccati si usano nelle battaglie | Senza la missione di campagna l'aereo non si compra, nemmeno con i punti; le battaglie offrono solo aerei posseduti |
 
-### 5.1 Regole (numeri di gioco, da tarare giocando)
+### 5.1 Regole (numeri di gioco in `godot/servizi/officina.json`, da tarare giocando)
 - **Punti**: quelli della carriera. Spendibili = punti guadagnati − prezzi di ciò che si possiede. Il grado e la classifica non scendono quando si spende.
-- **Aerei**: gratis F4F e A6M. Gli altri chiedono una condizione di campagna (una missione vinta o un'operazione finita) **e** il prezzo (da 1.500 a 14.000). Ciò che si era già guadagnato resta.
-- **Potenziamenti**, per ogni aereo posseduto, tre livelli: munizioni (incendiarie, poi perforanti), bombe, razzi (i «missili» dell'epoca), serbatoio, motore, corazza.
-- **Traccianti**: si accendono o spengono, gratis.
-- **Benzina**: il serbatoio grande allunga l'autonomia nelle battaglie lunghe e rallenta le perdite; mai nel duello.
-- **Scritte**: nome e nominativo del pilota, nome dell'aereo sul muso, una dedica, un numero, un emblema disegnato da noi, una fascia di colore. I segni degli abbattimenti vengono dalla carriera.
-- **Correttezza**: nella sfida del giorno i potenziamenti non valgono.
+- **Aerei**: gratis F4F e A6M. Gli altri chiedono una condizione di campagna (una missione vinta o un'operazione finita) **e** il prezzo (da 1.500 a 14.000). Ciò che si era già guadagnato resta. In campagna si vola sempre l'aereo della missione.
+- **Potenziamenti**, per ogni aereo posseduto, due livelli: armi (più danno e più incendi), bombe, razzi (i «missili» dell'epoca), serbatoio, motore, corazza.
+- **Nastro delle munizioni** (gratis, chiesto il 16/12): di serie, tutti traccianti, senza traccianti, incendiarie. I colpi restano infiniti.
+- **Pilota** (gratis, chiesto il 16/12): tu o uno di tre assi (tiratore, bombardiere, veterano), ognuno con un punto forte.
+- **Benzina**: il serbatoio grande allunga il pieno (×1,25 e ×1,5; il consumo lo fa il rifornimento a terra) e rallenta le perdite dai buchi; mai nel duello.
+- **Scritte**: il nome che si vuole sull'aereo (di serie il nominativo), nome dell'aereo verso il muso, dedica, numero, sei emblemi disegnati da noi, fascia di coda, casco di sei colori. Gli abbattimenti della carriera sono le bandierine.
+- **Correttezza**: nella sfida del giorno valgono solo le scritte.
+- **Fase di prova**: nell'officina c'è «Sblocca tutto (prova)», spento di partenza; ciò che si prende così sparisce quando si spegne.
 
 ## 6. Mitragliere, sganciatore e battaglie dei bombardieri — dopo, nessuno per ora
 | Id | Richiesta | Criterio |
@@ -71,6 +73,12 @@ Proposta (se chi lo costruisce sceglie altro, lo scrive qui): **colore** = chi �
 
 Base che c'è già: i mitraglieri sparano da soli (`Armi.Torretta`), le formazioni e l'autopilota esistono, `SbD`, `B-25`, `B-17`, `B-29`, `PB4Y`, `G3M`, `G4M`, `Ki-21` hanno il modello.
 
+## 6 bis. Laboratorio degli scenari — thread «Creare il laboratorio degli scenari»
+| Id | Richiesta | Criterio |
+|---|---|---|
+| R23 | Uno strumento semplice e grezzo, tipo SimCity, per decidere dove stanno flotte, aeroporti, navi, aerei e bombardieri: serve a chi sviluppa per creare gli scenari di campagne e quadri | Si schiera sulla mappa e il file che ne esce è quello che il gioco legge; ciò che è già stato fatto non cambia |
+| R24 | In seconda battuta ci entra anche Davide e li può cambiare; lo vedono solo lui e noi. È principalmente un nostro strumento | Davide vi accede e salva le sue varianti; un giocatore qualsiasi no |
+
 ## 7. Ordine
 1. Battaglia aperta, segni, suoni e officina, insieme.
 2. Unione e prova completa.
@@ -82,4 +90,8 @@ iPhone 390x844 e 844x390 (tocco), iPad 820x1180 e 1180x820 (tocco), Mac: comandi
 ## Il messaggio originale
 > allora nei quadri singoli la battaglia infinita chiamala battaglia aperta o trova un altro modo insomma, deve essere uno scenario sempre uguale poi magari lo cambieremo ogni anno ... magari fai midway e soprattutto la scena deve essere sensata nella misura che le flotte devono essere simili alla vera battaglia di midway quinid non attaccate una l'altra e poi deve essere tipo age of empires tu schieri gli oggetti e poi ognuno agisce a modo suo in base alla missione, quindi avremo aerei che attaccano le stazioni di terra, altri gli aeroporti, altri le navi, altri partono dalle navi, ogni tot escono i bombardieri ambo i lati, i torpedo mi piacciono, le luci da aeroporti e da navi ha senso solo al crepuscolo all'alba o la notte, le sirene le voglio sentire, voglio sentire il rombo dei motore del mio aereo voglio sentire di più gli spari, tutti gli spari devono assomigliarsi con piccole differenze. Devi prevedere che il giocatore in base al punteggio può personalizzare aereo tipo need for seepd il gioco questo aggiunge varietà all'esperienza, devi poi prevedere che in base al punteggio può cambiare munizione migliori bombe migliori e missili migliori più benzina etc, cambi di caso devi creare in sostanza un ecosistema del binomio aereo-pilota su cui il giocatore può immedesimarsi e personalizzarselo anche su cosa c'è scritto nella texture dell'aereo si mettere nome suo cose sue si salva la personalizzazione, gli aerei hanno costi e li sblocchi solo durante la campagna e quelli che sblocchi ovviamente te li puoi usare nelle battaglie singole aperte etc ... per gli aerei grandi devi prevedere che l'utente possa scegliere di cambiare visuale e diventare un mitragliere a quel punto l'aereo vola da solo in maniera "autonoma" intorno alla missione e tu devi permettere al giocatore mitragliere o sganciatore di bombe di assolvere la missione anche da bombardiere in questo modo nella campagna tu a un certo punto fai usare il bombardiere e lo sblocca il giocatore in questo modo ad esempio tu prevedi delle battaglie singole dedicate a certi tipi di aerei ad esempio una sui bombardieri che volano per fatti loro e a un certo punto nonostante loro abbiano dei gregari vengono attaccati da tanti nemici e il giocatore è chiamato a fare il mitragliere. Questo è il tipo di esperienza che voglio. Trasforma tutte queste istruzioni in un file md completo da prompt ai engineer ed eseguile ovviamente. Poi ti avevo detto di non generare dinamicità casuale artefatta tutto deve essere giocabile. Quando il giocatore traguarda si deve subito mettere il quadratino cerchietto rombo di colore blu rosso o arancione per permettergli di capire cosa sta vedendo a chi deve sparare
 
-Letture da confermare: «cambi di caso» = cambi di casco; «missili» = razzi d'epoca; «traguarda» = lo inquadra o lo mira; «tu schieri» = il gioco.
+> (9:41) io credo che tu debba creare uno spazio per lo sviluppatore del gioco in cui lasci fare a me la strategia di dove mettere flotte aereoporti navi aerei bombardieri etc, una sorta di sim city ma molto semplice e grezzo tanto lo devo vedere solo io e te. Questo lo usi per creare gli scenari, quindi un laboratorio per le partite quindi tu lo usi con i tuoi campagne e quadri senza cambiare quello che hai già fatto finore ma poi anche io voglio accesso al simulatore in modo che posso personalizzare se voglio ... che ne pensi ?
+
+> (9:42) no ma con il laboratori metti tu i vari oggetti poi in seconda battuta entro e li posso cambiare anche io ma principalmente deve essere un tuo strumento
+
+Letture nostre, non commentate da lui: «cambi di caso» = cambi di casco; «missili» = razzi d'epoca; «traguarda» = lo inquadra o lo mira.

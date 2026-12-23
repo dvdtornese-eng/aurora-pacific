@@ -147,10 +147,6 @@ static func _urta_un_altro(b: Battaglia, a: Aereo, r: Rullaggio) -> void:
 
 ## su una nave si esplode lì, sul ponte; a terra è uno schianto come gli altri
 static func _perde(b: Battaglia, a: Aereo, p: Ponte) -> void:
-	if a.modello is Rullaggio and (a.danni as Danni).intoccabile:
-		return                                        # fase di prova: resta fermo dov'è, contro l'ostacolo
-	if b.risparmia(a):
-		return
 	if p.nave != null:
 		(a.danni as Danni).esplodi(a, b._ev)
 	else:
