@@ -572,6 +572,7 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 		Figura.BOTTE:        # un giro intero d'ali: la piroetta
 			it.segno = true
 			it.bancata = wrapf(lato * TAU * tf / DANZA_BOTTE, -PI, PI)
+			su = 0.35 * Numeri.sen(TAU * tf / DANZA_BOTTE)      # si avvita salendo e scendendo, come una botte vera
 			it.virata_max = 1.5
 		Figura.ROTTURA:      # secca da una parte e salendo, poi di colpo dall'altra e giù
 			var prima: bool = tf < dura * 0.5
@@ -582,8 +583,8 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 		Figura.PICCHIA:      # giù il muso, e con quella velocità di nuovo su
 			avanti = 0.75
 			fianco = 0.3 * lato
-			su = -0.55 if tf < dura * 0.45 else 0.55
-			it.virata_max = 1.25
+			su = -0.75 if tf < dura * 0.55 else 0.65
+			it.virata_max = 1.4
 		Figura.CERCHIO:      # una virata piena, da prendere all'interno
 			avanti = 0.35
 			fianco = 0.95 * lato
