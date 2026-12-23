@@ -177,8 +177,13 @@ func prova_da_vicino_il_bersaglio_e_scoperto() -> void:
 			_rifai_segni(b, [lui.id])
 			uguale(b.hud.segni.bersaglio, lui.id, "%s a %d m: è lui il bersaglio" % [formato, lontano])
 			verifica(_del(b, lui.id, Segni.Specie.ANTICIPO) != null, "%s a %d m: il punto dove mirare c'è" % [formato, lontano])
-			for specie: int in [Segni.Specie.RIQUADRO, Segni.Specie.OBIETTIVO]:
-				uguale(_del(b, lui.id, specie) != null, lontano > Segni.DA_VICINO, "%s a %d m: segno di specie %d" % [formato, lontano, specie])
+			# la sagoma sottile resta sempre, con la barra di quanto gli resta; addosso niente scritte e più leggera (Davide, 23/12)
+			var suo: RefCounted = _del(b, lui.id, Segni.Specie.RIQUADRO)
+			verifica(suo != null, "%s a %d m: la sua sagoma c'è" % [formato, lontano])
+			vicino(suo.vita, lui.salute, 0.001, "%s a %d m: la barra dice quanto gli resta" % [formato, lontano])
+			if lontano <= Segni.DA_VICINO:
+				verifica(not suo.scritta and suo.alfa < 1.0, "%s a %d m: senza scritte e più leggera" % [formato, lontano])
+			uguale(_del(b, lui.id, Segni.Specie.OBIETTIVO) != null, lontano > Segni.DA_VICINO, "%s a %d m: segno di obiettivo" % [formato, lontano])
 			verifica(_del(b, lui.id, Segni.Specie.PUNTO) == null, "%s a %d m: nemmeno un segnetto" % [formato, lontano])
 		b.smonta()
 
@@ -240,13 +245,17 @@ func prova_i_segni_lontani_non_si_ammucchiano() -> void:
 				nemici.append(a.id)
 		_rifai_segni(b, nemici)
 		var visti: Array = []
+		var interi: int = 0
 		for i: int in b.hud.segni.quanti:
 			var s: RefCounted = b.hud.segni.segni[i]
 			if s.specie == Segni.Specie.PUNTO:
 				for t: Vector2 in visti:
 					verifica(t.distance_to(s.p) >= Segni.AMMUCCHIATI, "%s: due segni a %.0f punti" % [formato, t.distance_to(s.p)])
 				visti.append(s.p)
-		verifica(visti.size() >= 1 and visti.size() < 24, "%s: la formazione si vede con %d segni, non con 24" % [formato, visti.size()])
+			elif s.specie == Segni.Specie.RIQUADRO:        # quello che si traguarda (R12) vale per i vicini
+				interi += 1
+		var conto: int = visti.size() + interi
+		verifica(conto >= 1 and conto < 24, "%s: la formazione si vede con %d segni, non con 24" % [formato, conto])
 		b.smonta()
 
 
@@ -453,4 +462,89 @@ func prova_quota_sul_suolo_e_numeri_grandi_a_volo_radente() -> void:
 	b.hud._suolo_m = 1000.0
 	b.passi()
 	verifica(not b.hud.radente and not b.hud.kmh.radente, "a 200 m tornano normali")
+	b.smonta()
+
+
+## direttiva R12: qualunque cosa si traguardi ha il suo segno, anche lontana e anche se la missione non la nomina; la forma dice che cos'è,
+## il colore chi è, la barretta quanto le resta
+func prova_cio_che_si_traguarda_ha_il_suo_segno() -> void:
+	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
+		for loro: bool in [true, false]:
+			var b: Banco = Banco.new(radice, formato, Deserto.new())
+			b.passi()
+			var p: Partita = b.partita
+			var io: Aereo = p.giocatore
+			var squadra: int = Mezzo.GIAPPONE if loro else Mezzo.USA
+			var dove: Vector3 = io.pos + io.avanti() * 3500.0
+			var nave: Nave = Nave.new()
+			nave.id = 300
+			nave.tipo = &"fletcher"
+			nave.squadra = squadra
+			nave.integrita = 0.4
+			var terra: Installazione = Installazione.new()
+			terra.id = 301
+			terra.squadra = squadra
+			terra.bombe_per_cadere = 4
+			terra.colpi = 3
+			var aereo: Aereo = Aereo.new()
+			aereo.id = 302
+			aereo.tipo = &"a6m"
+			aereo.squadra = squadra
+			aereo.salute = 0.7
+			for caso: Array in [[aereo, p.aerei, Segni.Forma.AEREO, 0.7], [nave, p.navi, Segni.Forma.NAVE, 0.4], [terra, p.altri, Segni.Forma.TERRA, 0.25]]:
+				var m: Mezzo = caso[0]
+				var lista: Array = caso[1]
+				m.pos = dove
+				lista.append(m)
+				_rifai_segni(b, [])
+				var suo: RefCounted = null
+				for i: int in b.hud.segni.quanti:
+					if b.hud.segni.segni[i].id == m.id:
+						suo = b.hud.segni.segni[i]
+				var chi: String = "%s, %s %s" % [formato, "nemico" if loro else "nostro", ["aereo", "nave", "a terra"][caso[2]]]
+				verifica(suo != null, "%s: a 3,5 km il segno c'è" % chi)
+				if suo != null:
+					uguale(suo.forma, caso[2], "%s: la forma dice che cos'è" % chi)
+					uguale(suo.colore, TemaUI.nemico() if loro else TemaUI.amico(), "%s: il colore dice chi è" % chi)
+					vicino(suo.vita, caso[3], 0.001, "%s: la barra" % chi)
+					verifica(suo.specie == Segni.Specie.RIQUADRO or suo.grande, "%s: sagoma intera" % chi)
+				lista.erase(m)
+			b.smonta()
+
+
+## solo chi gioca: ciò che si vede sullo schermo ce lo mette la prova
+class Deserto extends "res://prove/interfaccia/finta_volo.gd":
+	func prepara(dati: Dictionary, s: int) -> void:
+		zeri.clear()
+		gregari = 0
+		con_nave = false
+		super.prepara(dati, s)
+
+
+## Davide, 23/12: «l'aiuto al tiro che vedo palesemente che si attiva, calibralo leggermente meglio». Il mirino si fa rosso solo col
+## muso davvero sull'anticipo; l'aggancio dell'aiuto da solo cambia il tono di un filo
+func prova_l_aiuto_al_tiro_non_accende_il_mirino() -> void:
+	var b: Banco = Banco.new(radice, "iphone-di-lato")
+	b.passi()
+	var segni: Node = b.hud.segni
+	var io: Aereo = b.partita.giocatore
+	var lui: Aereo = null
+	for a: Aereo in b.partita.aerei:
+		if a != io and a.squadra != io.squadra and lui == null:
+			lui = a
+	lui.pos = io.pos + io.avanti() * 500.0
+	b.inquadra()
+	var qui: Vector3 = Mondo.in_scena(io.pos)
+	var sul_punto: Vector3 = (Segni.punto_di_tiro(io, qui, Mondo.in_scena(lui.pos), lui.vel) - qui).normalized()
+	var accanto: Vector3 = sul_punto.rotated(Vector3.UP, 0.07)
+	var colori: Array[Color] = []
+	for agganciato: bool in [false, true]:
+		segni.preso = lui.id if agganciato else -1
+		segni._mira(b.partita, io, lui, b.camera, null, qui, accanto, 1.0 / 60.0)
+		colori.append(segni._colore_mira)
+	verifica(colori[1] != TemaUI.ROSSO, "agganciato ma col muso di lato: non è rosso")
+	var passo: float = absf(colori[1].r - colori[0].r) + absf(colori[1].g - colori[0].g) + absf(colori[1].b - colori[0].b)
+	verifica(passo > 0.01 and passo < 0.25, "agganciato cambia appena il tono (%.2f)" % passo)
+	segni._mira(b.partita, io, lui, b.camera, null, qui, sul_punto, 1.0 / 60.0)
+	uguale(segni._colore_mira, TemaUI.ROSSO, "col muso sull'anticipo è rosso")
 	b.smonta()
