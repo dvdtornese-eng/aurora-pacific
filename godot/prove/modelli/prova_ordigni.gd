@@ -62,10 +62,36 @@ func prova_ogni_bomba_ha_il_suo_posto() -> void:
 		verifica(x.size() == 2 and x[0] == -x[1] and x[0] != 0.0, "%s con due: una per ala (%s)" % [d[0], x])
 		v.queue_free()
 	var b25: VistaAereo = _con(&"b25", Ordigno.CARICHI[&"bombe_500_x4"])
-	uguale(_appesi(b25).size(), 1, "quattro bombe e un attacco solo: si vede la prima")
+	uguale(_appesi(b25), [-0.2, 0.2, -0.2, 0.2], "quattro bombe nel vano, su due file")
+	verifica(not b25._appesi[0].visible, "a portelli chiusi non si vedono")
 	_stacca(b25)
-	uguale(_appesi(b25).size(), 1, "e poi quella dopo, allo stesso posto")
+	uguale(_appesi(b25), [0.2, -0.2, 0.2], "se ne va la prima, le altre restano dov'erano")
+	verifica(b25._appesi[0].visible and b25.apertura_vano() >= VistaAereo.VANO_DI_COLPO, "sganciando a portelli chiusi si spalancano")
 	b25.queue_free()
+
+
+## L'Hellcat di op9-m3 e il Claude volavano con le bombe senza che si vedessero (23/12): chi riceve un carico ha dove appenderlo
+func prova_chi_porta_un_carico_ha_dove_appenderlo() -> void:
+	var dati: Array = []                                   # [aereo, carico, chi glielo dà]
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		dati.append([id, ModoLibera.CARICHI.get(id, ModoLibera.CARICHI[""]), "volo libero"])
+	for f: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		if f.ends_with(".json"):
+			var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + f))
+			for g: Dictionary in [m["giocatore"]] + (m.get("gruppi", []) as Array):
+				if g.has("carico"):
+					dati.append([g["tipo"], g["carico"], f])
+	var visti: Dictionary = {}
+	for d: Array in dati:
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(d[0]), &"aereo")
+		if visti.has(d[0] + d[1]) or s == null or s.id != StringName(d[0]) or s.grezza.get("stiva", false):
+			continue
+		visti[d[0] + d[1]] = true
+		var tipi: Array = Ordigno.CARICHI.get(StringName(d[1]), [])
+		if tipi.is_empty() or VistaOrdigno.IN_STIVA.has(tipi[0]):
+			continue
+		var dove: StringName = &"razzi" if Ordigno.RAZZI.has(tipi[0]) else &"carichi"
+		verifica(s.punti.has(dove), "%s porta %s (%s) e non ha «%s»" % [d[0], d[1], d[2], dove])
 
 
 ## il pezzo deve toccare la pancia o l'ala, o starci sotto di un palmo: al Wildcat pendevano a 24 centimetri, nel vuoto
@@ -140,7 +166,11 @@ func prova_la_bomba_dell_ala_comincia_a_cadere_dall_ala() -> void:
 
 func prova_l_avenger_lo_porta_nella_stiva() -> void:
 	var v: VistaAereo = _aereo(&"tbf", &"siluro_mk13")
-	verifica(v.get_node_or_null(^"siluro_mk13") == null and v.get_node_or_null(^"siluro_91") == null, "a portelli chiusi non si vede")
+	var s: Node3D = v.get_node_or_null(^"siluro_mk13") as Node3D
+	verifica(s != null and not s.visible, "a portelli chiusi non si vede")
+	(v.mezzo as Aereo).vano_s = 1.0
+	v._muovi_vano(v.mezzo as Aereo, 3.0)
+	verifica(s != null and s.visible, "a portelli aperti è lì, nel vano")
 	v.queue_free()
 
 

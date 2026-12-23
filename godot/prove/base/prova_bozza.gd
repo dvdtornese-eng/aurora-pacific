@@ -1,0 +1,260 @@
+extends Prova
+## La bozza dello studio delle missioni (avvio/bozza.gd): si apre solo se è buona, si vola, e non salva niente.
+## `bozza_op3-m1.json` è fatta con le stesse funzioni della pagina dello studio (nave, contraerea, caccia, bombardieri, tempo, ora);
+## `bozza_nuova_op3-g1.json` è una missione fatta da zero col tasto «Nuova» (laboratorio/nuova.mjs);
+## `bozza_midway.json` è lo scenario della battaglia aperta cambiato con la barra dello studio (AGGIORNA=1 node laboratorio/prova.mjs).
+
+const FILE: String = "res://prove/base/bozza_op3-m1.json"
+const NUOVA: String = "res://prove/base/bozza_nuova_op3-g1.json"
+const SCENARIO: String = "res://prove/base/bozza_midway.json"
+const CARRIERA: String = "user://prova_bozza/"
+
+
+func _testo(missione: Variant, base: String = "op3-m1") -> String:
+	return JSON.stringify({"studio": 1, "base": base, "missione": missione})
+
+
+func _cambiata(cambia: Callable) -> String:
+	var m: Dictionary = Campagna.missione(&"op3-m1")
+	cambia.call(m)
+	return _testo(m)
+
+
+func prova_ogni_missione_del_gioco_passa_come_bozza() -> void:
+	for id: StringName in Campagna.giocabili():
+		var m: Dictionary = Bozza.leggi(_testo(Campagna.missione(id), String(id)))
+		verifica(m.get("id") == String(id), "%s: rifiutata come bozza, ed è una missione del gioco" % id)
+
+
+func prova_una_bozza_che_non_va_non_si_apre() -> void:
+	var cattive: Dictionary[String, String] = {
+		"vuota": "", "rotta": "{\"base\": \"op3-m1\", \"missio", "non un oggetto": "[1, 2]", "senza missione": "{\"base\": \"op3-m1\"}",
+		"base che non c'è": _testo({}, "op99-x"), "base che è un percorso": _testo({}, "../../project"),
+		"percorso in un tipo": _cambiata(func(m: Dictionary) -> void: m["gruppi"][0]["tipo"] = "../../mezzi/aerei/f4f"),
+		"risorsa scelta da chi scrive": _cambiata(func(m: Dictionary) -> void: m["ambiente"]["mappa"] = "res://dati/mappe/midway"),
+		"cartella dell'utente": _cambiata(func(m: Dictionary) -> void: m["gruppi"][0]["carico"] = "user://x"),
+		"aereo che non c'è": _cambiata(func(m: Dictionary) -> void: m["giocatore"]["tipo"] = "concorde"),
+		"nave che non c'è": _cambiata(func(m: Dictionary) -> void: m["navi"] = [{"id": "n", "tipo": "titanic"}]),
+		"mappa che non c'è": _cambiata(func(m: Dictionary) -> void: m["ambiente"]["mappa"] = "atlantide"),
+		"campo che una missione non ha": _cambiata(func(m: Dictionary) -> void: m["scuola"] = true),
+		"campo del tipo sbagliato": _cambiata(func(m: Dictionary) -> void: m["gruppi"] = {}),
+		"senza il giocatore": _cambiata(func(m: Dictionary) -> void: m.erase("giocatore")),
+		"troppi aerei": _cambiata(func(m: Dictionary) -> void: m["gruppi"][0]["quanti"] = 5000),
+		"troppo lunga": "{\"base\": \"op3-m1\", \"x\": \"%s\"}" % "a".repeat(Bozza.LUNGA_AL_MASSIMO),
+	}
+	for che: String in cattive:
+		verifica(Bozza.leggi(cattive[che]).is_empty(), "si apre una bozza cattiva: " + che)
+	uguale(Bozza.chiesta({}), "", "senza chiederla non c'è nessuna bozza")
+	uguale(Bozza.leggi(Bozza.chiesta({"bozza": "user://non_c_e.json"})), {}, "un file che non c'è")
+
+
+func prova_le_parole_scritte_nello_studio_prendono_il_posto_di_quelle_del_gioco() -> void:
+	var righe: Dictionary = {"op3-m1.titolo": "IL MIO TITOLO", "op3-m1.briefing": ["Prima frase.", "Seconda frase."],
+		"op3-m1.obiettivo.difendi": "Salva gli hangar."}
+	var scritta: String = JSON.stringify({"base": "op3-m1", "missione": Campagna.missione(&"op3-m1"), "testi": righe})
+	verifica(not Bozza.leggi(scritta).is_empty(), "la bozza con le parole non si apre")
+	var titolo: String = Campagna.testo(&"op3-m1.titolo", &"it")
+	var voce: bool = TestiMissione.recitata(&"op3-m1_briefing")
+	Bozza.apri(Bozza.testi(scritta))
+	uguale(TestiMissione.testo("op3-m1.titolo"), "IL MIO TITOLO", "titolo")
+	uguale(TestiMissione.testo("op3-m1.obiettivo.difendi"), "Salva gli hangar.", "obiettivo")
+	uguale(TestiMissione.frasi(&"op3-m1_briefing", "op3-m1.briefing"), PackedStringArray(["Prima frase.", "Seconda frase."]), "briefing")
+	uguale(TestiMissione.recitata(&"op3-m1_briefing"), false, "la voce registrata dice le parole di prima")
+	Bozza.chiudi()
+	uguale(Campagna.testo(&"op3-m1.titolo", &"it"), titolo, "uscendo dalla bozza tornano le parole del gioco")
+	uguale(TestiMissione.recitata(&"op3-m1_briefing"), voce, "uscendo dalla bozza torna la voce")
+	for cattive: Variant in [{"op3-m1.radio.aiuto": "x"}, {"op3-m1.inventata": "x"}, {"op3-m2.titolo": "x"}, {"op3-m1.titolo": ["x"]},
+			{"op3-m1.briefing": "x"}, {"op3-m1.titolo": ""}, {"op3-m1.titolo": "a".repeat(Bozza.RIGA_LUNGA + 1)}, ["x"]]:
+		var d: Dictionary = {"base": "op3-m1", "missione": Campagna.missione(&"op3-m1"), "testi": cattive}
+		verifica(Bozza.leggi(JSON.stringify(d)).is_empty(), "si aprono parole cattive: %s" % str(cattive).left(60))
+
+
+func prova_la_bozza_dello_studio_si_vola_nel_motore_vero() -> void:
+	var m: Dictionary = Bozza.leggi(FileAccess.get_file_as_string(FILE))
+	verifica(not m.is_empty(), "la bozza dello studio non si apre")
+	var originale: Battaglia = Battaglia.new()
+	originale.prepara(Campagna.missione(&"op3-m1"), 3)
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	var comandi: ComandiVolo = ComandiVolo.new()
+	for i: int in 600:
+		b.passo(comandi)
+		b.eventi.clear()
+		b.passo_n += 1
+	verifica(b.aerei.size() > originale.aerei.size(), "gli aerei aggiunti nello studio non ci sono")
+
+
+func prova_una_missione_nuova_dello_studio_si_gioca_e_si_vince() -> void:
+	var testo: String = FileAccess.get_file_as_string(NUOVA)
+	var m: Dictionary = Bozza.leggi(testo)
+	verifica(not m.is_empty(), "la missione nuova non si apre")
+	Bozza.apri(Bozza.testi(testo))
+	uguale(TestiMissione.testo("op3-g1.titolo"), "Caccia sopra Midway", "il titolo scritto")
+	uguale(Campagna.voce_di(&"op3-g1.debriefing.vittoria"), &"capo", "nel finale riscritto parla sempre il capo")
+	uguale(TestiMissione.testo("op3-g1.debriefing.vittoria"), "Cielo libero. Bel lavoro.", "il finale scritto")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	uguale(b.aerei.size(), 5, "tu, un gregario e tre nemici")
+	var comandi: ComandiVolo = ComandiVolo.new()
+	for i: int in 300:
+		b.passo(comandi)
+		b.eventi.clear()
+		b.passo_n += 1
+	verifica(b.giocatore.vivo and b.storia.esito == &"", "si perde o si vince da soli nei primi secondi")
+	for a: Aereo in b.aerei:
+		if a.squadra != b.giocatore.squadra:
+			a.vivo = false
+	for i: int in 900:
+		b.passo(comandi)
+		b.eventi.clear()
+		b.passo_n += 1
+	uguale(b.storia.esito, &"vittoria", "abbattuti tutti i nemici la missione non è vinta")
+	Bozza.chiudi()
+
+
+## lo scenario dell'esemplare dello studio dopo `cambia`, com'è scritto in una bozza
+func _scenario(cambia: Callable, base: String = "midway") -> String:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SCENARIO))
+	cambia.call(d["scenario"])
+	d["base"] = base
+	return JSON.stringify(d)
+
+
+func _edifici() -> int:
+	return (ModoAtollo.scenario("midway")["edifici"] as Array).size()
+
+
+func prova_lo_scenario_dello_studio_schiera_la_battaglia_aperta() -> void:
+	var testo: String = FileAccess.get_file_as_string(SCENARIO)
+	var q: Dictionary = Bozza.scenario(testo)
+	verifica(not q.is_empty(), "lo scenario dello studio non si apre")
+	verifica(Bozza.leggi(testo).is_empty(), "uno scenario passa per una missione")
+	var del_gioco: int = _edifici()
+	Bozza.apri({}, {}, q)
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 3, "scenario": "midway"})
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	var comandi: ComandiVolo = ComandiVolo.new()
+	for i: int in 600:
+		b.passo(comandi)
+		b.eventi.clear()
+		b.passo_n += 1
+	uguale((m["bersagli"] as Array).size(), del_gioco + 1, "manca l'hangar aggiunto nello studio")
+	verifica((m["contraerea"] as Array).any(func(c: Dictionary) -> bool: return float(c.get("respiro", 0)) == 2.0), "il respiro della contraerea si è perso")
+	Bozza.chiudi()
+	uguale(_edifici(), del_gioco, "chiusa la bozza la battaglia del gioco non è tornata")
+
+
+func prova_uno_scenario_che_non_va_non_si_apre() -> void:
+	var cattivi: Dictionary[String, String] = {
+		"base senza flotte": _scenario(func(_q: Dictionary) -> void: pass, "scenari"),
+		"base che è un percorso": _scenario(func(_q: Dictionary) -> void: pass, "../modi/midway"),
+		"campo che uno scenario non ha": _scenario(func(q: Dictionary) -> void: q["scuola"] = true),
+		"campo del tipo sbagliato": _scenario(func(q: Dictionary) -> void: q["flotte"] = {}),
+		"percorso in un testo": _scenario(func(q: Dictionary) -> void: q["luogo"] = "res://dati/modi"),
+		"percorso in un nome": _scenario(func(q: Dictionary) -> void: q["flotte"][0]["nome"] = "../x"),
+		"nave che non c'è": _scenario(func(q: Dictionary) -> void: q["flotte"][0]["navi"][0]["tipo"] = "titanic"),
+		"edificio che non c'è": _scenario(func(q: Dictionary) -> void: q["edifici"][0]["tipo"] = "castello"),
+		"aereo che non c'è": _scenario(func(q: Dictionary) -> void: q["ronde"][0]["tipo"] = "concorde"),
+		"troppi aerei": _scenario(func(q: Dictionary) -> void: q["tetto_aerei"] = 5000),
+	}
+	for che: String in cattivi:
+		verifica(Bozza.scenario(cattivi[che]).is_empty(), "si apre uno scenario cattivo: " + che)
+	verifica(Bozza.scenario(FileAccess.get_file_as_string(FILE)).is_empty(), "una missione passa per uno scenario")
+	var vecchio: Dictionary = Bozza.scenario(_scenario(func(q: Dictionary) -> void:
+		q.erase("assi")
+		q["flotte"][0]["nome"] = "Convoglio d'invasione"))
+	verifica(vecchio.has("assi"), "ciò che la bozza non scrive non resta quello del gioco")
+
+
+func _impronte(cartella: String, dentro: Dictionary) -> Dictionary:
+	for f: String in DirAccess.get_files_at(cartella):
+		dentro[cartella.path_join(f)] = FileAccess.get_md5(cartella.path_join(f))
+	for d: String in DirAccess.get_directories_at(cartella):
+		if not d in ["logs", "shader_cache", "vulkan"]:
+			_impronte(cartella.path_join(d), dentro)
+	return dentro
+
+
+## la richiesta dell'integratore: con --bozza=<file> si vola, si vince, e sul disco e sull'account non cambia niente
+func prova_una_bozza_non_salva_niente() -> void:
+	var vera: ServizioLocale = ServizioLocale.new(CARRIERA)
+	Archivio.apri(vera)
+	Archivio.cambia_pilota("Prova", "UNO")
+	var prima_carriera: String = JSON.stringify(vera.leggi_carriera())
+	var prima: Dictionary = _impronte("user://", {})
+	verifica(prima.has(CARRIERA + "carriera.json"), "la carriera di prova è su disco")
+
+	var g: Principale = (load("res://avvio/principale.tscn") as PackedScene).instantiate() as Principale
+	g.argomenti = PackedStringArray(["--bozza=" + FILE])
+	g.nuova_partita = func() -> Partita: return PartitaFinta.new()
+	g.nuovi_comandi = func() -> SorgenteComandi: return ComandiFinti.new()
+	radice.add_child(g)
+	if g.scena != &"briefing":
+		await g.scena_cambiata
+	uguale(g.scena, &"briefing", "la bozza si apre sul suo briefing, senza menu")
+	verifica(Bozza.aperta and Archivio.conto() is Bozza.Ospite, "il conto vero è ancora al suo posto")
+	verifica(g.find_children("Bozza", "CanvasLayer", false, false).size() == 1, "manca la scritta che dice che è una bozza")
+	uguale(float(g.missione["ambiente"]["ora"]), 17.5, "si gioca la missione cambiata, non quella del gioco")
+
+	g._chiede(&"vola")
+	while g.scena != &"volo":
+		await g.scena_cambiata
+	var p: Partita = Sessione.partita
+	p.esito = &"vittoria"
+	p.finita = true
+	Sessione.un_passo()
+	while g.scena != &"debriefing":
+		await g.scena_cambiata
+	await fotogrammi(5)
+	var immagine: Image = Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
+	verifica(not Cinegiornale.ricorda(&"op3-m1", 9.0, "aereo", immagine), "la bozza lascia una foto nel cinegiornale")
+	uguale(_impronte("user://", {}), prima, "giocando la bozza è cambiato qualcosa sul disco")
+
+	g._chiede(&"menu")
+	while g.scena != &"menu":
+		await g.scena_cambiata
+	verifica(not Bozza.aperta and not Archivio.conto() is Bozza.Ospite, "tornati al menu si è ancora nella bozza")
+	verifica(Sessione.ripresa == null and g.find_children("Bozza", "CanvasLayer", false, false).is_empty(), "resta qualcosa della bozza")
+	uguale(float(g.missione["ambiente"]["ora"]), float(Campagna.missione(&"op3-m1")["ambiente"]["ora"]), "resta scelta la bozza invece della missione")
+	uguale(JSON.stringify(ServizioLocale.new(CARRIERA).leggi_carriera()), prima_carriera, "la carriera vera è cambiata")
+
+	# dal menu, una missione tua pubblicata nello studio: stesso patto, non si salva niente
+	Archivio.apri(vera)
+	g._chiede(&"mia", {"testo": "rotta"})
+	verifica(not Bozza.aperta and g.scena == &"menu", "un testo rotto apre qualcosa")
+	g._chiede(&"mia", {"testo": FileAccess.get_file_as_string(NUOVA)})
+	while g.scena != &"briefing":
+		await g.scena_cambiata
+	verifica(Bozza.aperta and Archivio.conto() is Bozza.Ospite, "la missione tua si gioca col conto vero")
+	uguale((Campagna.missione(&"op3-g1")["gruppi"] as Array).size(), 2, "HUD e attesa leggono ancora la missione del gioco invece della tua")
+	uguale(String(g.missione["id"]), "op3-g1", "non è la missione scelta")
+	uguale((g.missione["gruppi"] as Array).size(), 2, "non è la missione scelta")
+	uguale(g.find_children("Bozza", "CanvasLayer", false, false).size(), 1, "manca la scritta che dice che non si salva")
+	var scritta: Label = g.find_children("Bozza", "CanvasLayer", false, false)[0].get_child(0) as Label
+	verifica(scritta.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT and scritta.offset_left > 0.0, "la scritta torna al centro, sopra la barra della salute")
+	await fotogrammi(3)
+	g._chiede(&"menu")
+	while g.scena != &"menu":
+		await g.scena_cambiata
+	verifica(not Bozza.aperta, "tornati al menu si è ancora nella missione tua")
+	verifica((Campagna.missione(&"op3-g1")["gruppi"] as Array).size() > 2, "la missione del gioco è rimasta coperta dalla tua")
+
+	# la tua battaglia aperta: va dritta in volo col tuo schieramento
+	g._chiede(&"mia", {"testo": FileAccess.get_file_as_string(SCENARIO)})
+	while g.scena != &"volo":
+		await g.scena_cambiata
+	verifica(Bozza.aperta and Archivio.conto() is Bozza.Ospite, "la tua battaglia si gioca col conto vero")
+	uguale(String(g.missione["id"]), "atollo", "non è la battaglia aperta")
+	verifica((g.missione["contraerea"] as Array).any(func(c: Dictionary) -> bool: return float(c.get("respiro", 0)) == 2.0), "non è il tuo schieramento")
+	await fotogrammi(3)
+	g._chiede(&"menu")
+	while g.scena != &"menu":
+		await g.scena_cambiata
+	verifica(not Bozza.aperta and ModoAtollo.mio.is_empty(), "tornati al menu resta il tuo schieramento")
+	uguale(_impronte("user://", {}), prima, "scegliendo la missione tua è cambiato qualcosa sul disco")
+	await fotogrammi(3)                     # si è ancora dentro il segnale del cambio di scena
+	g.free()
+	Sessione.chiudi()
+	Archivio.chiudi()
+	Mondo.imposta(12.0, 0.0, 0.0)

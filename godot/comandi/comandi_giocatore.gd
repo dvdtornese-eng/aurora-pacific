@@ -26,10 +26,15 @@ const SCHIVATA_RICARICA: int = 150          ## 2,5 s fra una e l'altra, come ogg
 const CON_FRENI_PICCHIATA: Array[StringName] = [&"sbd"]
 const SGUARDO_SOGLIA: float = 10.0          ## punti: oltre, il dito libero muove lo sguardo (e non è più un tocco)
 const SGUARDO_PASSO: float = 0.008          ## rad per punto trascinato
+## alla torretta: quanto gira la mira (rad) per punto trascinato col dito o mosso col mouse, e quanto del giro pieno danno tasti e levette
+const MIRA_DITO: float = 0.0042
+const MIRA_MOUSE: float = 0.003
+const MIRA_LEVA: float = 0.55
 ## ordini ai gregari nel giro del gioco di oggi; ComandiVolo.ordine = posto in elenco + 1
 const ORDINI: Array[String] = ["COVER", "ATTACK", "FORM UP", "MY TARGET", "BREAK", "GO HOME"]
 ## pulsanti a tocco che restano premuti; gli altri valgono una lettura sola
-const TENUTI: Array[StringName] = [&"fuoco", &"turbo"]
+const TENUTI: Array[StringName] = [&"fuoco", &"turbo", &"bersaglio"]
+const TOCCO_BREVE_MS: float = 250.0
 
 ## azione -> [tasti fisici], azione -> [pulsanti del controller]
 const TASTI: Dictionary[StringName, Array] = {
@@ -39,13 +44,13 @@ const TASTI: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [KEY_SPACE, KEY_J], &"vola_turbo": [KEY_SHIFT, KEY_K], &"vola_freno": [KEY_Q, KEY_CTRL, KEY_L],
 	&"vola_manetta_su": [KEY_EQUAL, KEY_KP_ADD], &"vola_manetta_giu": [KEY_MINUS, KEY_KP_SUBTRACT],
 	&"vola_schivata": [KEY_E, KEY_R], &"vola_carrello": [KEY_G], &"vola_flap": [KEY_F], &"vola_ordine": [KEY_T],
-	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3],
-	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_mappa": [KEY_M, KEY_N], &"vola_pausa": [KEY_ESCAPE, KEY_P],
+	&"vola_sgancio": [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3], &"vola_postazione": [KEY_C],
+	&"vola_visuale": [KEY_V], &"vola_dietro": [KEY_B], &"vola_bersaglio": [KEY_Y, KEY_TAB], &"vola_mappa": [KEY_M, KEY_N], &"vola_pausa": [KEY_ESCAPE, KEY_P],
 }
 const PULSANTI_PAD: Dictionary[StringName, Array] = {
 	&"vola_fuoco": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], &"vola_schivata": [JOY_BUTTON_X], &"vola_carrello": [JOY_BUTTON_Y],
 	&"vola_ordine": [JOY_BUTTON_LEFT_SHOULDER], &"vola_sgancio": [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT], &"vola_flap": [JOY_BUTTON_LEFT_STICK],
-	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_DPAD_DOWN], &"vola_dietro": [JOY_BUTTON_B], &"vola_mappa": [JOY_BUTTON_BACK], &"vola_pausa": [JOY_BUTTON_START],
+	&"vola_visuale": [JOY_BUTTON_RIGHT_STICK], &"vola_postazione": [JOY_BUTTON_DPAD_DOWN], &"vola_dietro": [JOY_BUTTON_B], &"vola_mappa": [JOY_BUTTON_BACK], &"vola_pausa": [JOY_BUTTON_START],
 }
 
 ## guida inclinando il telefono
@@ -65,6 +70,7 @@ var freni_aperti: bool = false              ## freni di picchiata, solo su chi l
 var sguardo: Vector2 = Vector2.ZERO         ## dove porta lo sguardo il dito libero: x a destra, y in alto, rad
 var sguardo_tenuto: bool = false
 var ordine_n: int = 0                       ## ordine in corso, posto in ORDINI
+var postazione: int = 0                     ## il posto chiesto: 0 pilota, 1.. torrette e traguardo (Postazioni)
 var stick_visibile: bool = false
 var stick_origine: Vector2 = Vector2.ZERO
 var stick_pomello: Vector2 = Vector2.ZERO
@@ -95,6 +101,13 @@ var _schivata_passo: int = -10000
 var _schivata_verso: float = 1.0
 var _sgancio: bool = false
 var _ordine: bool = false
+var _gregario: bool = false               ## l'ordine chiesto dal telefono: ai gregari «attacca», e di nuovo «coprimi»
+var con_gregario: bool = false             ## un gregario ascolta (lo dice l'HUD): sul tasto con l'occhio il tocco breve dà l'ordine
+var _bersaglio_t: float = 0.0              ## ms, quando si è premuto il tasto con l'occhio
+var _cambia_posto: bool = false
+var _posto_di_partenza: bool = true     ## la missione può far cominciare da un posto: si chiede una volta sola
+var _da_girare: Vector2 = Vector2.ZERO      ## rad ancora da dare alla mira (dito e mouse): x a destra, y in su
+var _dito_mira: Dictionary[int, Vector2] = {}
 var _avviato: bool = false
 var _tara: bool = true
 var _neutro: float = 0.0
@@ -147,6 +160,18 @@ static func ha_freni_picchiata(a: Aereo) -> bool:
 ## finché è vero si guarda la coda (tasto B, B del controller, rotella premuta; a tocco si trascina il dito libero)
 func guarda_dietro() -> bool:
 	return _mouse_dietro or _ha(&"vola_dietro")
+
+
+## finché è vero si guarda il nemico agganciato (il tasto con l'occhio; Y o Tab sulla tastiera)
+func guarda_bersaglio() -> bool:
+	# con un gregario si aspetta di sapere che non è un tocco breve: la vista non deve scattare a ogni ordine
+	var dito: bool = tenuto(&"bersaglio") and (not con_gregario or _adesso() - _bersaglio_t >= TOCCO_BREVE_MS)
+	return dito or _ha(&"vola_bersaglio")
+
+
+## vero se lì c'è un tasto del volo: toccare altrove, mentre si guarda la bomba che cade, riporta all'aereo
+func su_un_tasto(p: Vector2) -> bool:
+	return _pulsante_sotto(p) != &""
 
 
 func mancino() -> bool:
@@ -204,6 +229,7 @@ func _azione(e: InputEvent, chiave: String, giu: bool) -> bool:
 			&"vola_flap": _cambia_flap()
 			&"vola_ordine": _ordine = true
 			&"vola_sgancio": _sgancio = true
+			&"vola_postazione": _cambia_posto = true
 			&"vola_freno": _cambia_freni()
 		return true
 	return false
@@ -217,6 +243,9 @@ func _mouse(e: InputEventMouse) -> void:
 			if puntatore_bloccato or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 				dispositivo = &"mouse"
 				var sens: float = Impostazioni.leggi("comandi/sensibilita")
+				if postazione > 0:
+					_da_girare += Vector2(mosso.x, -mosso.y) * MIRA_MOUSE * sens
+					return
 				mira.muovi(mosso.x * sens, mosso.y * sens, schermo.x / punto, schermo.y / punto)
 		return
 	var b: InputEventMouseButton = e
@@ -264,6 +293,11 @@ func _dito_giu(dito: int, p: Vector2) -> void:
 		_dita[dito] = &"leva"
 		_tira_leva(p)
 		return
+	# alla torretta e al traguardo non c'è cloche: ogni dito libero trascinato gira la mira
+	if postazione > 0:
+		_dita[dito] = &"mira"
+		_dito_mira[dito] = p
+		return
 	# la metà dello stick: il 60% dal lato del pollice che vola
 	var di_stick: bool = p.x > schermo.x * 0.4 if mancino() else p.x < schermo.x * 0.6
 	if di_stick and not _dita.values().has(&"stick"):
@@ -297,8 +331,16 @@ func _premi(nome: StringName) -> void:
 		return
 	if nome == &"sgancio":
 		_sgancio = true
+	elif nome == &"bersaglio":
+		_bersaglio_t = _adesso()
+	elif nome == &"posto":
+		_cambia_posto = true
 	premuto_cambiato.emit(nome, true)
 	_vibra_tocco()
+
+
+func _premi_gregario() -> void:
+	_gregario = true
 
 
 func _dito_muovi(dito: int, p: Vector2) -> void:
@@ -314,6 +356,10 @@ func _dito_muovi(dito: int, p: Vector2) -> void:
 			stick_cambiato.emit(true, stick_origine, stick_pomello)
 		&"leva":
 			_tira_leva(p)
+		&"mira":
+			var d: Vector2 = (p - _dito_mira.get(dito, p)) / punto
+			_dito_mira[dito] = p
+			_da_girare += Vector2(d.x, -d.y) * MIRA_DITO * float(Impostazioni.leggi("comandi/sensibilita"))
 		&"":
 			if dito == _dito_sguardo:
 				_guarda(p)
@@ -343,7 +389,10 @@ func _dito_su(dito: int, annullato: bool) -> void:
 			_tara = true
 		stick_visibile = false
 		stick_cambiato.emit(false, stick_origine, Vector2.ZERO)
-	elif nome != &"" and nome != &"leva" and not _dita.values().has(nome):
+	elif nome != &"" and nome != &"leva" and nome != &"mira" and not _dita.values().has(nome):
+		# il tasto con l'occhio: tenuto guarda, toccato e lasciato dà l'ordine al gregario (un tasto in più non ci sta)
+		if nome == &"bersaglio" and con_gregario and not annullato and _adesso() - _bersaglio_t < TOCCO_BREVE_MS:
+			_premi_gregario()
 		premuto_cambiato.emit(nome, false)
 
 
@@ -379,7 +428,7 @@ func controller_perso(quale: int) -> bool:
 ## lascia tutto: pausa, app in secondo piano, finestra che perde il fuoco. Manetta, flap e carrello restano dove sono
 func rilascia() -> void:
 	for nome: StringName in _dita.values():
-		if nome != &"stick" and nome != &"leva" and nome != &"":
+		if nome != &"stick" and nome != &"leva" and nome != &"" and nome != &"mira":
 			premuto_cambiato.emit(nome, false)
 	_dita.clear()
 	_tenute.clear()
@@ -393,6 +442,10 @@ func rilascia() -> void:
 	_schivata = false
 	_sgancio = false
 	_ordine = false
+	_gregario = false
+	_cambia_posto = false
+	_da_girare = Vector2.ZERO
+	_dito_mira.clear()
 	_schivata_passo = -10000
 	_doppio_t = -1000.0
 	_tara = true
@@ -509,6 +562,61 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		_ordine = false
 		ordine_n = (ordine_n + 1) % ORDINI.size()
 		c.ordine = ordine_n + 1
+	if _gregario:
+		_gregario = false
+		c.ordine = Ordini.TASTO            # attacca o copri lo decide la battaglia, guardando che cosa sta facendo il gregario
+	_posto_chiesto(c, aereo)
+
+
+## il cambio di posto, e con un posto preso la barra: non muove l'aereo ma la mira (dito e mouse la girano di quanto si sono mossi)
+func _posto_chiesto(c: ComandiVolo, aereo: Aereo) -> void:
+	# senza nomi di classe: questo file si legge all'apertura, la battaglia no (prova_attesa)
+	var b: Partita = Sessione.partita
+	var posti: Object = b.get(&"postazioni") if b != null else null
+	var quanti: int = posti.quanti() if posti != null else 0
+	var prima: int = postazione
+	if _posto_di_partenza and quanti > 0 and aereo != null and not aereo.a_terra:
+		_posto_di_partenza = false
+		postazione = b.call(&"posto_iniziale")
+	if _cambia_posto and quanti > 0:
+		postazione = (postazione + 1) % (quanti + 1)
+	_cambia_posto = false
+	if postazione > quanti or aereo == null or aereo.a_terra or not aereo.vivo:
+		postazione = 0
+	if postazione != prima:
+		_lascia_la_cloche()
+	c.postazione = postazione
+	if postazione == 0:
+		_da_girare = Vector2.ZERO
+		return
+	# lo stick di tastiera e controller gira la torretta più piano di quanto muoverebbe la barra
+	if not a_dito() and dispositivo != &"mouse":
+		c.rollio *= MIRA_LEVA
+		c.beccheggio *= MIRA_LEVA
+	else:
+		var passo: float = float(posti.giro()) * Partita.DT
+		var tasti_x: float = c.rollio * MIRA_LEVA if _ha(&"vola_destra") or _ha(&"vola_sinistra") else 0.0
+		var tasti_y: float = c.beccheggio * MIRA_LEVA if _ha(&"vola_su") or _ha(&"vola_giu") else 0.0
+		c.rollio = clampf(_da_girare.x / passo + tasti_x, -1.0, 1.0)
+		c.beccheggio = clampf(_da_girare.y / passo + tasti_y, -1.0, 1.0)
+		_da_girare -= Vector2(c.rollio - tasti_x, c.beccheggio - tasti_y) * passo
+	c.imbardata = 0.0
+
+
+## cambiando posto lo stick sotto il pollice non vale più
+func _lascia_la_cloche() -> void:
+	_da_girare = Vector2.ZERO
+	for dito: int in _dita.keys():
+		if _dita[dito] == &"stick" or _dita[dito] == &"mira" or _dita[dito] == &"":
+			_dita.erase(dito)
+	_dito_mira.clear()
+	_dito_sguardo = -1
+	sguardo_tenuto = false
+	sguardo = Vector2.ZERO
+	mira.centra()
+	if stick_visibile:
+		stick_visibile = false
+		stick_cambiato.emit(false, stick_origine, Vector2.ZERO)
 
 
 ## rollio e beccheggio dal telefono inclinato: 32° e 22° per il massimo, ricentrabile. [DA VERIFICARE sul telefono]

@@ -4,7 +4,7 @@ extends Control
 ## scuola di volo, battaglie, hangar), VOLA sotto il destro con sopra che cosa si vola, e in alto a destra pilota e impostazioni.
 
 signal vola
-signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"scuola" (si parte subito), &"hangar", &"pilota", &"impostazioni"; nel browser &"esci" e &"intero"
+signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"scuola" (si parte subito), &"hangar", &"pilota", &"impostazioni"; nel browser &"esci", &"intero" e, per l'amministratore, &"studio"
 signal trascina(quanto: float)   ## il dito gira l'aereo, in radianti
 
 const GRANDI: Array[Array] = [[&"campagna", "CAMPAIGN", "campagna"], [&"scuola", "SCHOOL", "scuola"], [&"volo", "BATTLES", "battaglie"], [&"hangar", "HANGAR", "hangar"]]
@@ -27,6 +27,7 @@ var _stelle: HBoxContainer = null                    # le stelle della missione 
 var _riga_aereo: Label = KitMenu.etichetta("", TemaUI.SPENTO)
 var _nome_aereo: String = ""
 var _in_piedi: bool = false
+var _punto: float = 0.0               ## il punto di questa impaginazione: su tablet e computer è più grande (`punto_scena`)
 var _premuto: bool = false
 
 
@@ -64,6 +65,12 @@ func _tasto(quale: StringName, genere: String, segno: String) -> Button:
 	b.pressed.connect(func() -> void: voce.emit(quale))
 	add_child(b)
 	return b
+
+
+## la porta dello studio delle missioni: c'è solo se il menu la chiede (il sito lo apre solo all'amministratore)
+func mostra_studio() -> void:
+	if not angoli.has(&"studio"):
+		angoli[&"studio"] = _tasto(&"studio", "tondo", "studio")
 
 
 func _gesto(e: InputEvent) -> void:
@@ -110,13 +117,14 @@ func esce() -> void:
 
 ## i tasti tondi, dal bordo verso il centro
 func _in_alto() -> Array:
-	return ([angoli.get(&"esci"), angoli.get(&"intero")] as Array).filter(func(b: Variant) -> bool: return b != null) + [tasti[&"impostazioni"], tasti[&"pilota"]]
+	return ([angoli.get(&"esci"), angoli.get(&"intero")] as Array).filter(func(b: Variant) -> bool: return b != null) + [tasti[&"impostazioni"], tasti[&"pilota"]] \
+			+ ([angoli[&"studio"]] if angoli.has(&"studio") else [])
 
 
 func _scritte() -> void:
 	if size.x <= 0.0 or tasto_volo.size.x <= 0.0:
 		return
-	var p: float = KitMenu.punto(get_viewport())
+	var p: float = _punto
 	var in_campagna: bool = SceltaVolo.modalita == &"campagna"
 	var dentro: float = tasto_volo.size.x - 26.0 * p             # a destra resta la freccia
 	if _stelle != null:
@@ -165,6 +173,7 @@ func impagina(area: Rect2, p: float) -> void:
 	for c: Control in [tasto_volo, tasto_vola, _riga_volo, _riga_aereo, _sotto, _titolo] + tasti.values():
 		c.add_theme_font_size_override("font_size", 1)
 	position = Vector2.ZERO
+	_punto = p
 	var vista: Vector2 = get_viewport().get_visible_rect().size
 	size = vista
 	_in_piedi = area.size.x < area.size.y
@@ -181,9 +190,15 @@ func impagina(area: Rect2, p: float) -> void:
 		x -= lato
 		b.position = Vector2(x, area.position.y)
 		x -= spazio * 0.75
-	# il titolo prende quello che resta: su una riga di lato, su due in piedi
+	# il titolo prende quello che resta: su una riga di lato, su due in piedi. Col telefono in piedi e la fila dei tasti piena
+	# (studio, schermo intero, esci) resterebbe schiacciato in un angolo: allora va sotto i tasti, su una riga, largo quanto lo schermo
 	var largo_titolo: float = x - area.position.x - spazio
-	var righe: PackedStringArray = PackedStringArray(["AURORA", "PACIFIC"]) if _in_piedi else PackedStringArray(["AURORA PACIFIC"])
+	var sotto_i_tasti: bool = _in_piedi and largo_titolo < area.size.x * 0.55
+	var su_titolo: float = 2.0 * p
+	if sotto_i_tasti:
+		largo_titolo = area.size.x
+		su_titolo = lato + spazio
+	var righe: PackedStringArray = PackedStringArray(["AURORA", "PACIFIC"]) if _in_piedi and not sotto_i_tasti else PackedStringArray(["AURORA PACIFIC"])
 	var corpo: float = 24.0
 	for prova: int in range(int(clampf(corto * (0.13 if _in_piedi else 0.105), 30.0, 64.0)), 23, -1):
 		corpo = prova
@@ -198,7 +213,7 @@ func impagina(area: Rect2, p: float) -> void:
 	_titolo.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_titolo.size = Vector2.ZERO
 	_titolo.size = Vector2(minf(_larga(righe, int(corpo * p)) + 2.0, largo_titolo), corpo * (1.02 * righe.size() + 0.2) * p)
-	_titolo.position = area.position + Vector2(0.0, 2.0 * p)
+	_titolo.position = area.position + Vector2(0.0, su_titolo)
 	# in basso: i tasti grandi e VOLA. Sul telefono la riga dei tasti è alta quanto un pollice
 	var grande: bool = corto >= 600.0
 	var h_tessera: float = (96.0 if grande else 80.0) * p
@@ -230,7 +245,7 @@ func impagina(area: Rect2, p: float) -> void:
 		t.position = Vector2(x_tessera + i * (w_tessera + spazio), y_tessera)
 		KitMenu.adatta(t, Traduzioni.t(GRANDI[i][1]), TemaUI.voci(), 19.0 if grande else 17.0, w_tessera - 12.0 * p, p)
 		t.clip_text = true
-	for v: Array in PICCOLI + [[&"intero", "Full screen"], [&"esci", "EXIT"]]:
+	for v: Array in PICCOLI + [[&"intero", "Full screen"], [&"esci", "EXIT"], [&"studio", "Studio"]]:
 		var b: Button = tasti.get(v[0], angoli.get(v[0]))
 		if b != null:
 			b.accessibility_name = Traduzioni.t(v[1])

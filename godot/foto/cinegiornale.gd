@@ -51,6 +51,8 @@ static func _elenco() -> Dictionary:
 
 ## la giocata migliore di una missione: resta la foto se vale più di quella che c'era. `specie`: aereo, nave, portaerei, terra
 static func ricorda(id: StringName, valore: float, specie: String, i: Image) -> bool:
+	if Bozza.aperta:                     # una bozza non lascia niente, neanche le foto
+		return false
 	if StatoCampagna.operazione_di(id) == 0 or i == null or i.is_empty():
 		return false
 	var e: Dictionary = _elenco()

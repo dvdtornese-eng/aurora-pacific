@@ -1,5 +1,5 @@
 extends Prova
-## La scuola di volo: dieci passi in fila, ognuno finisce quando la cosa è fatta, e nessuno resta fermo.
+## La scuola di volo: nove passi in fila, ognuno finisce quando la cosa è fatta, e nessuno resta fermo.
 
 const AEREI: Array[String] = ["f6f", "f4u", "p38", "p40", "sbd", "a6m"]
 
@@ -29,7 +29,7 @@ func prova_si_fa_tutta() -> void:
 			riga.append("%s %d" % [x["id"], s.get("p_" + x["id"], -1.0)])
 		print("  %s: %s, a terra %d, fine %d s, stelle %s" % [AEREI[i], ", ".join(riga), s.get("fatto_casa", -1.0), b.secondi(), b.storia.stelle(b)])
 		uguale(b.esito, &"vittoria", "%s: la lezione finisce bene" % AEREI[i])
-		verifica(b.secondi() < 420.0, "%s: dura meno di sette minuti (%d s)" % [AEREI[i], b.secondi()])
+		verifica(b.secondi() <= 100.0, "%s: chi fa tutto subito finisce in meno di cento secondi, a una persona restano un minuto o due (%d s)" % [AEREI[i], b.secondi()])
 
 
 ## chi non riesce a fare una cosa va avanti lo stesso

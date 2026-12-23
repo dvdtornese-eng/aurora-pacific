@@ -122,6 +122,10 @@ static func _emblemi(c: VBoxContainer, p: float, cv: Dictionary, scelto: String,
 		if not RegoleOfficina.emblema_mio(cv, e):
 			nome += " · %d" % RegoleOfficina.prezzo("emblema:" + e)
 		opzioni.append([nome, e])
+	# quelli degli assi: compaiono solo quando li hai abbattuti
+	for e: String in RegoleOfficina.catalogo()["emblemi_premio"]:
+		if RegoleOfficina.emblema_mio(cv, e):
+			opzioni.append([AssiNemici.nome_di(e), e])
 	c.add_child(RigheMenu.gruppo(Traduzioni.t("EMBLEM"), opzioni, scelto, func(e: String) -> void:
 		if e != "" and not RegoleOfficina.emblema_mio(Archivio.officina(), e):
 			Archivio.compra("emblema:" + e)

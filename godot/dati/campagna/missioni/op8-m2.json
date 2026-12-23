@@ -51,10 +51,10 @@
 
  "navi": [
   { "id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "nordest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1500, 0, -1000], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "sudest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1000, 0, 1600], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "nordovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1100, 0, -1500], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "sudovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1600, 0, 1000], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "nordest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1500, 0, -1000], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "sudest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1000, 0, 1600], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "nordovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1100, 0, -1500], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "sudovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1600, 0, 1000], "rotta": 101, "nodi": 22, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -64,7 +64,8 @@
   { "id": "mitragliere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
   { "id": "cannoni_nordest", "parte": "usa", "nave": "nordest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
   { "id": "cannoni_nordovest", "parte": "usa", "nave": "nordovest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
-  { "id": "cannoni_sudovest", "parte": "usa", "nave": "sudovest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 }
+  { "id": "cannoni_sudovest", "parte": "usa", "nave": "sudovest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
+  {"id": "bordo_cannoni_sudest", "parte": "usa", "nave": "sudest", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
 
  "obiettivi": [

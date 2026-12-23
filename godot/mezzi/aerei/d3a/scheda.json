@@ -119,7 +119,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 38795,
+  "vicino": 39031,
   "lontano": 2404
  },
  "texture_px": 4096,
@@ -155,5 +155,11 @@
    "id": "kaga-1941",
    "nome": "Kaga, Pearl Harbor 7 dicembre 1941"
   }
+ ],
+ "torrette_mobili": [
+  "REAR GUN"
+ ],
+ "torrette_occhi": [
+  null
  ]
 }

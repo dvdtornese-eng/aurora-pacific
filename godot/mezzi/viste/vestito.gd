@@ -14,7 +14,7 @@ const CRUSCOTTO: String = "res://mezzi/materiali/cruscotto"
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
-const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Torretta", "Canne", "Vano", "Vano2", "Lontano"]
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture
@@ -150,7 +150,7 @@ static func _al_chiuso(s: Shader) -> Shader:
 	var chiave: String = s.resource_path
 	if not _chiusi.has(chiave):
 		var c: Shader = Shader.new()
-		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0")
+		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0").replace("#ifdef AL_CHIUSO", "#if 1")
 		_chiusi[chiave] = c
 	return _chiusi[chiave]
 

@@ -74,6 +74,12 @@
    {"nome": "TAIL TURRET", "arma": "m2_50_dif", "pos": [0, 0.5, 19.7], "asse": [0, 0.05, 1], "cos": 0.6, "canne": 2, "colpi": 1000, "portata": 480}
   ]
  },
+ "postazioni": [
+    {"nome": "dorsale", "torretta": "UPPER FORWARD TURRET", "occhi": [0, 2.85, -6.18], "asse": [0, 1, 0], "cos": -0.12},
+    {"nome": "ventre", "torretta": "LOWER AFT TURRET", "occhi": [0, -1.6, 13.37], "asse": [0, -1, 0], "cos": -0.1},
+    {"nome": "coda", "torretta": "TAIL TURRET", "occhi": [0, 1.0, 20.4], "asse": [0, 0.05, 1], "cos": 0.45},
+    {"nome": "puntamento", "tipo": "sgancio", "occhi": [0, -1.2, -13.5]}
+ ],
  "sagoma": {
   "misure": {"apertura": 43.04, "lunghezza": 30.5, "altezza": 8.21},
   "struttura": {
