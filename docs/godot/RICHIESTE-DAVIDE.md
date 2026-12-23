@@ -81,6 +81,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | da provare: rifatti scoppi di bomba e siluro (online), spruzzi senza cubetti e fumo degli incendi (online) | Effetti | `prova_effetti`; foto |
 | 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | provata 23/12 (online, in missione vera); colpo diretto reso più netto (online) | Effetti | volo sotto contraerea su iPhone |
+| 23/12 | Col bel tempo nuvole solo sullo sfondo, al largo: nessuna dove si gioca. Col brutto tempo lo stesso, con cielo coperto e pioggia (22:40) | da provare | Cielo e tempo (restano vicine solo nelle 7 missioni in cui ci si nasconde: op1-g2, op10-g1, op2-s2, op3-m2, op3-s1, op4-s2, op8-m3) | `prova_nuvole_al_largo` |
+| 23/12 | Col brutto tempo, goccioline sulla visuale del giocatore, in cabina e fuori (22:40) | da provare | Cielo e tempo | `prova_nuvole_al_largo` |
 | 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da provare (online il 23/12: in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |

@@ -23,7 +23,10 @@ const ROTTA: Array = [
 ]
 
 
+## qui si provano forme, densità e nascondigli: le nuvole vicine ci sono come nelle missioni in cui ci si nasconde. Che altrove
+## stiano solo al largo lo prova prova_nuvole_al_largo.gd
 func _monta() -> Nuvole:
+	Meteo.nascondiglio = true
 	var n := (load("res://nuvole/nuvole.tscn") as PackedScene).instantiate() as Nuvole
 	radice.add_child(n)
 	n.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
@@ -31,6 +34,7 @@ func _monta() -> Nuvole:
 
 
 func _ripristina() -> void:
+	Meteo.nascondiglio = false
 	Mondo.tempo = 0.0
 	Mondo.metti_origine(Vector3.ZERO)
 	Mondo.imposta(11.0, 0.0)
