@@ -30,7 +30,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
 | 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno | `prova_atterra`; ascolto e foto |
-| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (in hangar giusti) | nessuno | `prova_carrello`; atterraggio guardato |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | provata 23/12 (foto di 27 aerei, corretti P-51, F4U, A5M, D3A, TBD, P-40, TBF); atterraggio su iPhone vero da guardare | Modelli | `prova_carrello`, `prova_aerei`; `foto_carrello.tscn` |
 | 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
 | 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
 | 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | da provare | Visuali | iPhone vero |
@@ -69,10 +69,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole veloce e percettibile; modelli e texture rifiniti | da provare | Modelli | virata col sole alto; sole davanti in op1-m4; `prova_lampo`, `controlla_insegne` |
-| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
-| 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
+| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12 (missioni e voli liberi); diverse classi usano ancora un modello molto simile (Porter e Sims col «445» del Fletcher, Atlanta e Pensacola come New Orleans, Aoba, Takao, Agano, Oyodo come Mogami): servono originali nuovi | Modelli | `prova_navi` (campagna) |
+| 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | provata 23/12 (foto col profilo web, corretti i pavimenti di D3A e TBD); restano brutte le mani nell'F4F e spoglie le cabine dei bimotori | Modelli | `prova_visuali`, `prova_sotto_il_cruscotto_niente_cielo` |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
 
