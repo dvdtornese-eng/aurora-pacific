@@ -600,6 +600,8 @@
 		}).catch((e) => {
 			console.error('pacchetto ' + nome + ': ' + e.message);
 			if (e instanceof Superata) rinnova();
+			// sessione del sito scaduta a gioco aperto: «riprova» dal gioco non basterebbe mai, serve rientrare
+			else if (e instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 			statoPacchetti[nome] = -1;
 		});
 	}
