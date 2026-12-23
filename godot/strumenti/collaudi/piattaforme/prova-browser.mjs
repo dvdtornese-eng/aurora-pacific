@@ -96,6 +96,28 @@ function spia() {
     }
     return bene;
   };
+  // ciò che resta acceso sulla scheda grafica: quanti oggetti per genere, e i byte dei modelli e delle tele fuori schermo (la prova lunga: una perdita si vede qui)
+  const vivi = s.vivi = {}, di = {};
+  for (const g of ['Buffer', 'Texture', 'Program', 'Shader', 'Framebuffer', 'Renderbuffer', 'VertexArray', 'Sampler', 'Query', 'TransformFeedback', 'Sync']) {
+    const tutti = di[g] = new Set(), nasce = g === 'Sync' ? 'fenceSync' : `create${g}`, vero = P[nasce];
+    vivi[g] = 0;
+    P[nasce] = function (...a) { const o = vero.apply(this, a); if (o) { tutti.add(o); vivi[g] = tutti.size; } return o; };
+    prima(`delete${g}`, (o) => { if (tutti.delete(o)) vivi[g] = tutti.size; });
+  }
+  s.modelli = 0; s.tele = 0;
+  const lunghezze = new WeakMap(), tampone = new Map();
+  let vao = null;
+  const chiave = (b) => (b === 0x8893 ? vao || 'indici' : b);   // gli indici stanno dentro l'oggetto dei vertici legato in quel momento
+  const segna = (o, byte, dove) => { if (!o) return; s[dove] += byte - (lunghezze.get(o) || 0); lunghezze.set(o, byte); };
+  prima('bindVertexArray', (v) => { vao = v; });
+  prima('bindBuffer', (b, o) => tampone.set(chiave(b), o));
+  prima('bufferData', (b, d, _u, da, n) => segna(tampone.get(chiave(b)), typeof d === 'number' ? d : n || (d ? d.byteLength - (da || 0) * (d.BYTES_PER_ELEMENT || 1) : 0), 'modelli'));
+  prima('deleteBuffer', (o) => { if (o) segna(o, 0, 'modelli'); });
+  let tela2 = null;
+  prima('bindRenderbuffer', (_b, o) => { tela2 = o; });
+  prima('renderbufferStorage', (_b, _f, w, h) => segna(tela2, w * h * 4, 'tele'));
+  prima('renderbufferStorageMultisample', (_b, n, _f, w, h) => segna(tela2, w * h * 4 * Math.max(1, n), 'tele'));
+  prima('deleteRenderbuffer', (o) => { if (o) segna(o, 0, 'tele'); });
   prima('activeTexture', (u) => { unita = u; });
   // le ultime cose chieste alla scheda grafica: se si arrende, il colpevole di solito è fra queste
   const ultime = [], annota = (nome, come) => prima(nome, (...a) => { ultime.push(`${Math.round(performance.now() / 100) / 10} ${nome.replace('compressed', 'c.')} ${come ? come(...a) : ''}`); if (ultime.length > 14) ultime.shift(); });

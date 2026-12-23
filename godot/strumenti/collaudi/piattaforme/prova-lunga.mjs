@@ -115,7 +115,7 @@ function raccogli() {
   s.quadri = 0;
   s.passi.length = 0;
   return { ripartita: !window.__lunga, fuoco_perso: window.__lunga?.fuoco_perso || 0, fotogrammi, righe: s.righe.splice(0), guasti: s.guasti.splice(0), persa: !!s.persa,
-    wasm: s.memoria ? s.memoria.buffer.byteLength : 0, immagini: s.immagini };
+    wasm: s.memoria ? s.memoria.buffer.byteLength : 0, immagini: s.immagini, modelli: s.modelli, tele: s.tele, programmi: s.programmi, vivi: { ...s.vivi } };
 }
 
 const pausa = (ms) => new Promise((f) => { setTimeout(f, ms); });
@@ -172,7 +172,7 @@ async function corsa(op, motore, server, nome, dove) {
     await pagina.valuta(segna);
     await pagina.valuta(raccogli);
     const inizio = Date.now(), durata = minuti * 60000;
-    console.log('  min  pagina  scheda  wasm  immagini  fotogrammi   (MB)');
+    console.log('  min  pagina  scheda  wasm  immagini  fotogrammi  modelli  tele  programmi  oggetti accesi (tamponi, immagini, programmi, vertici, attese)   (MB)');
     for (let passato = 0; passato < durata;) {
       const quando = Math.min(durata, (Math.floor(passato / (OGNI_S * 1000)) + 1) * OGNI_S * 1000);
       try {
@@ -199,9 +199,12 @@ async function corsa(op, motore, server, nome, dove) {
         if (d.fuoco_perso && !dati.interrotta.some((x) => x.startsWith('la finestra'))) dati.interrotta.push('la finestra ha perso il fuoco e il gioco si mette in pausa: la prova non vale');
         passato = Date.now() - inizio;
         const m = memoria();
-        const c = { minuto: Math.round(passato / 600) / 100, fotogrammi: d.fotogrammi, pagina: m.pagina, gpu: m.gpu, wasm: d.wasm ? Math.round(d.wasm / MB) : null, immagini: d.immagini ? Math.round(d.immagini / MB) : null, processo: m.processo };
+        const c = { minuto: Math.round(passato / 600) / 100, fotogrammi: d.fotogrammi, pagina: m.pagina, gpu: m.gpu, wasm: d.wasm ? Math.round(d.wasm / MB) : null, immagini: d.immagini ? Math.round(d.immagini / MB) : null, processo: m.processo,
+          // non entrano nel giudizio: dicono chi è cresciuto quando cresce la scheda grafica
+          modelli: Math.round(d.modelli / MB), tele: Math.round(d.tele / MB), programmi: d.programmi, vivi: d.vivi };
         dati.campioni.push(c);
-        console.log([c.minuto.toFixed(1).padStart(5), ...[c.pagina, c.gpu, c.wasm, c.immagini].map((x) => String(x ?? '—').padStart(6)), String(c.fotogrammi).padStart(11)].join('  '));
+        console.log([c.minuto.toFixed(1).padStart(5), ...[c.pagina, c.gpu, c.wasm, c.immagini].map((x) => String(x ?? '—').padStart(6)), String(c.fotogrammi).padStart(11), String(c.modelli).padStart(7), String(c.tele).padStart(4), String(c.programmi).padStart(9),
+          ['Buffer', 'Texture', 'Program', 'VertexArray', 'Sync'].map((g) => c.vivi?.[g] ?? '—').join(' ')].join('  '));
         if (altra) break;
         const minuto = passato / 60000;
         if (minuto >= prossimaFoto || passato >= durata) { await foto(minuto); prossimaFoto = (Math.floor(minuto / 5) + 1) * 5; }
