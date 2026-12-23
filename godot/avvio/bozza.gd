@@ -5,6 +5,8 @@ extends RefCounted
 ## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}, "testi": {…}} oppure
 ## {"base": "midway", "scenario": {…}}; da riga di comando con --bozza=<file>. «testi» (se c'è) riscrive titolo, luogo, briefing, obiettivi, stelle e finale della missione di
 ## partenza. «nuova»: la missione è stata fatta da zero nello studio e da quella di partenza prende solo mappa, voci e testi.
+## «radio» (se c'è): le frasi nuove, {chiave: {voce, testo}}, dette dagli inneschi della missione. «apertura»: "originale" (il
+## filmato della missione di partenza) o le inquadrature scelte nello studio (formato di regia/filmato.gd).
 ## Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né account). Ciò che arriva da fuori non sceglie percorsi: solo nomi semplici, i campi di una missione e tipi che il gioco ha già.
 ## Se qualcosa non torna non si apre niente: c'è il menu di sempre.
 
@@ -25,9 +27,17 @@ const ELENCHI: Array[String] = ["gruppi", "navi", "bersagli", "contraerea", "obi
 const SENZA_SCHEDA: Array[String] = ["fumogeno"]      ## bersagli che il gioco disegna senza modello
 ## ciò che una missione nuova deve avere per giocarsi (una copia invece deve avere tutto ciò che ha l'originale)
 const DELLA_NUOVA: Array[String] = ["id", "formato", "ambiente", "area", "regole", "giocatore", "gruppi", "obiettivi", "esito", "stelle", "inneschi"]
-const PARTI_SCRITTE: Array[String] = ["titolo", "luogo", "briefing", "obiettivo", "stella", "debriefing", "fine", "storia"]
+const PARTI_SCRITTE: Array[String] = ["titolo", "luogo", "briefing", "obiettivo", "stella", "debriefing", "fine", "storia", "radio"]
+const FRASI_AL_MASSIMO: int = 24          ## frasi nuove alla radio
+const FRASE_LUNGA: int = 200
+const INQUADRATURE_AL_MASSIMO: int = 6
+const APERTURA_S: float = 15.0
+## ciò che un'inquadratura scritta nello studio può avere, e di che tipo
+const DI_UNA_RIPRESA: Dictionary[String, int] = {"dura": TYPE_FLOAT, "camera": TYPE_STRING, "chi": TYPE_STRING, "assetto": TYPE_STRING,
+	"da": TYPE_ARRAY, "a": TYPE_ARRAY, "fov": TYPE_ARRAY, "mano": TYPE_FLOAT, "arrivo": TYPE_STRING, "in_piedi": TYPE_DICTIONARY}
 
 static var aperta: bool = false
+static var apertura: Variant = null      ## il filmato della bozza aperta: "originale", un dizionario di inquadrature, o niente
 static var _nomi: RegEx = null
 
 
@@ -57,8 +67,9 @@ class Ospite:
 
 
 ## `righe` è ciò che dice testi(), le parole scritte nello studio; `missione` ciò che dice leggi()
-static func apri(righe: Dictionary = {}, missione: Dictionary = {}, scenario_mio: Dictionary = {}) -> void:
+static func apri(righe: Dictionary = {}, missione: Dictionary = {}, scenario_mio: Dictionary = {}, film: Variant = null) -> void:
 	aperta = true
+	apertura = film
 	ModoAtollo.mio = scenario_mio
 	Archivio.apri(Ospite.new())
 	Campagna.riscrivi(righe)
@@ -71,6 +82,7 @@ static func chiudi() -> void:
 	if not aperta:
 		return
 	aperta = false
+	apertura = null
 	ModoAtollo.mio = {}
 	Archivio.chiudi()
 	Campagna.ripristina()
@@ -192,16 +204,92 @@ static func leggi(testo: String) -> Dictionary:
 		return {}
 	if d.has("testi") and not _testi_buoni(d["testi"], base):
 		return {}
+	if (d.has("radio") and not _radio_buona(d["radio"], base)) or not _frasi_scritte(m, d.get("radio", {})):
+		return {}
+	if d.has("apertura") and not _apertura_buona(d["apertura"]):
+		return {}
 	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
 	return m
 
 
-## le parole riscritte di una bozza buona (chiave del testo → riga, o righe per il briefing), {} se non ne ha
+## le parole di una bozza buona, {} se non ne ha: quelle riscritte (chiave del testo → riga, o righe per il briefing) e le
+## frasi nuove della radio (chiave → {voce, testo})
 static func testi(testo: String) -> Dictionary:
-	return {} if leggi(testo).is_empty() else (JSON.parse_string(testo) as Dictionary).get("testi", {})
+	if leggi(testo).is_empty():
+		return {}
+	var d: Dictionary = JSON.parse_string(testo)
+	var righe: Dictionary = (d.get("testi", {}) as Dictionary).duplicate()
+	righe.merge(d.get("radio", {}), true)
+	return righe
 
 
-## solo chiavi che la missione di partenza ha già, e solo frasi da leggere: niente radio, niente chiavi inventate
+## il filmato d'apertura di una bozza buona: "originale", le sue inquadrature, o niente
+static func filmato(testo: String) -> Variant:
+	return null if leggi(testo).is_empty() else (JSON.parse_string(testo) as Dictionary).get("apertura")
+
+
+static func _frase(r: Variant, lunga: int) -> bool:
+	return r is String and not (r as String).strip_edges().is_empty() and (r as String).length() <= lunga
+
+
+## frasi nuove: chiave «<base>.radio.studio_N», una voce che la missione di partenza ha già, e le parole
+static func _radio_buona(radio: Variant, base: String) -> bool:
+	if not radio is Dictionary or (radio as Dictionary).size() > FRASI_AL_MASSIMO or not FileAccess.file_exists(TESTI % base):
+		return false
+	var voci: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(TESTI % base)) as Dictionary).get("voci", {})
+	var prima: String = base + ".radio.studio_"
+	return (radio as Dictionary).keys().all(func(k: Variant) -> bool:
+		var r: Variant = radio[k]
+		return (String(k).begins_with(prima) and String(k).trim_prefix(prima).length() <= 3 and String(k).trim_prefix(prima).is_valid_int()
+			and r is Dictionary and (r as Dictionary).size() == 2 and r.get("voce") is String and voci.has(r["voce"]) and _frase(r.get("testo"), FRASE_LUNGA)))
+
+
+## ogni frase nuova che la missione dice ha le sue parole
+static func _frasi_scritte(m: Dictionary, radio: Dictionary) -> bool:
+	for i: Dictionary in m.get("inneschi", []):
+		for a: Variant in i.get("allora", []) if i.get("allora") is Array else []:
+			if not a is Dictionary or (a as Dictionary).get("tipo") != "radio":
+				continue
+			for c: Variant in a["battuta"] if a.get("battuta") is Array else [a.get("battuta")]:
+				if not c is String or ((c as String).contains(".radio.studio_") and not radio.has(c)):
+					return false
+	return true
+
+
+static func _numeri(v: Variant, quanti: int, da: float, a: float) -> bool:
+	return v is Array and (v as Array).size() == quanti and (v as Array).all(func(x: Variant) -> bool: return x is float and x >= da and x <= a)
+
+
+## la camera e il campo di una ripresa (anche della versione col telefono in piedi)
+static func _inquadrata(q: Dictionary) -> bool:
+	return ((not q.has("da") or _numeri(q["da"], 3, -5000.0, 5000.0)) and (not q.has("a") or _numeri(q["a"], 3, -5000.0, 5000.0))
+		and (not q.has("fov") or _numeri(q["fov"], 2, 5.0, 120.0)))
+
+
+static func _apertura_buona(v: Variant) -> bool:
+	if v is String:
+		return v == "originale"
+	if not v is Dictionary or not (v as Dictionary).keys().all(func(k: Variant) -> bool: return k in ["riprese", "inquadrature"]):
+		return false
+	var riprese: Variant = (v as Dictionary).get("inquadrature")
+	if not riprese is Array or (riprese as Array).is_empty() or (riprese as Array).size() > INQUADRATURE_AL_MASSIMO:
+		return false
+	var chi: RegEx = RegEx.create_from_string("\\A(giocatore|(gregario|nemico|nave)_[0-9]{1,3})\\z")
+	var durata: float = 0.0
+	for q: Variant in riprese:
+		if not q is Dictionary or not (q as Dictionary).keys().all(func(k: Variant) -> bool: return typeof(q[k]) == DI_UNA_RIPRESA.get(k, TYPE_MAX)):
+			return false
+		var sotto: Dictionary = q.get("in_piedi", {})
+		if (not q.has("dura") or q.get("camera") != "legata" or not q.has("da") or chi.search(str(q.get("chi", ""))) == null
+				or not q.get("assetto", "volo") in ["aereo", "volo", "rotta"] or q.get("arrivo", "gioco") != "gioco"
+				or q["dura"] < 1.0 or q["dura"] > 8.0 or q.get("mano", 0.0) < 0.0 or q.get("mano", 0.0) > 1.0
+				or not sotto.keys().all(func(k: Variant) -> bool: return k in ["da", "a", "fov"]) or not _inquadrata(q) or not _inquadrata(sotto)):
+			return false
+		durata += q["dura"]
+	return durata <= APERTURA_S + 0.001 and Filmato.errori({"id": "bozza", "inquadrature": riprese}).is_empty()
+
+
+## solo chiavi che la missione di partenza ha già (le frasi nuove stanno in «radio»), e solo frasi da leggere
 static func _testi_buoni(scritti: Variant, base: String) -> bool:
 	if not scritti is Dictionary or not FileAccess.file_exists(TESTI % base):
 		return false
