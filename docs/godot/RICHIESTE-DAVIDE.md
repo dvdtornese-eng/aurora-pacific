@@ -3,7 +3,7 @@
 Registro unico. **Ogni richiesta di Davide entra qui quando arriva**, prima di lavorarci: area, cosa vuole, stato, chi la segue, come si prova. Si rilegge dopo ogni compattazione e prima di dire «finito». Doppioni: si fondono senza perdere dettagli. Se due frasi sue si contraddicono vale la più recente. Gli id R01-R24 sono quelli del messaggio del 23/12 ([criteri e sue parole](DIRETTIVA-2312.md)).
 
 Stati: **aperta** · **in corso** · **da unire** (fatta, non su main) · **da provare** (online, senza prova che la confermi) · **provata** (prova automatica, foto o giudizio suo).
-Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le prove `prova_*` stanno in `godot/prove/`. «Chi» è il thread, in breve: Volo = Volare raso terra; Recupero = funzioni del vecchio gioco; Visuali = visuali bomba e nemico agganciato; Inseguimento = dogfight; Effetti = esplosioni, fumo e acqua; Interfaccia = interfaccia, audio e Tornil; Battaglie = Riempire ogni battaglia; Prove di gioco = Giocare al nuovo gioco; Mitragliere = mitragliere e bombardiere; Isole, Modelli, Personaggi, Menu, Suoni, Midway (Battaglia aperta), Guida (il giocatore), Officina (personalizzazione), Studio (laboratorio), Integratore (base in Godot), Riordino (gate e memoria).
+Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le prove `prova_*` stanno in `godot/prove/`. «Chi» è il thread, in breve: Volo = Volare raso terra; Recupero = funzioni del vecchio gioco; Visuali = visuali bomba e nemico agganciato; Inseguimento = dogfight; Effetti = esplosioni, fumo e acqua; Interfaccia = interfaccia, audio e Tornil; Battaglie = Riempire ogni battaglia; Prove di gioco = Giocare al nuovo gioco; Mitragliere = mitragliere e bombardiere; Isole, Modelli, Personaggi, Menu, Suoni, Midway (Battaglia aperta), Guida (il giocatore), Officina (personalizzazione), Studio (laboratorio), Integratore (base in Godot), Riordino (gate e memoria).
 
 ## Regole fisse
 **Lavoro**
@@ -34,7 +34,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
 | 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
 | 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | da provare | Visuali | iPhone vero |
-| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni). Scelti da lui, in ordine: due tocchi sull'occhio = nemico successivo; segno sul bordo di chi ti sta in coda e spara; sei assi con nome, livrea, radio ed emblema se li abbatti | da unire (voci delle sei battute da registrare) | Visuali | `prova_visuali`, `prova_assi`; iPhone vero |
+| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni). Scelti da lui, in ordine: due tocchi sull'occhio = nemico successivo; segno sul bordo di chi ti sta in coda e spara; sei assi con nome, livrea, radio ed emblema se li abbatti | da provare (online il 23/12, voci degli assi registrate) | Visuali | `prova_visuali`, `prova_assi`, `prova_gregari`; iPhone vero |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata 23/12 | | `prova_foto` |
 | 18/12 | Su iPhone di lato si vede l'aereo intero | provata | | foto 844x390 |
 
@@ -48,7 +48,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono si tocca il tasto con l'occhio: ATTACCA/COPRI) | Webapp | `prova_gregari`; foto |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
@@ -133,7 +133,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero, campagne, capitoli, partite e «Le tue missioni»; da unire: otto obiettivi, Midway modificabile, uso col dito; mancano filmato e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni»; in corso: uso col dito [DA VERIFICARE]; aperte: filmato e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate
