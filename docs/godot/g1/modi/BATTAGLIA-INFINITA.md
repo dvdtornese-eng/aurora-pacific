@@ -16,7 +16,10 @@ chi gioca fa quello che vuole e smette dalla pausa («Finisci la battaglia»), c
 Nessun codice.
 
 **Regole**
-- Nessun momento vuoto: dopo 4 secondi senza un nemico entro 4,2 km qualcuno viene a cercare chi gioca.
+- Nessun momento vuoto: mezzo secondo senza un nemico entro 2,4 km, o sei secondi con uno solo, e parte uno dei tre gruppi di cacciatori.
+  `prove/modi/prova_atollo_vuoti.gd` gioca tre partite e si ferma se il vuoto supera 6 secondi.
+- Si combatte sotto le nuvole (base a 650 m): `quota_caccia_m` della scena vale per tutti i caccia; se chi gioca sale, chi insegue resta 350 m sotto.
+- La battaglia a terra sta sulla pista di Eten: le altre isole hanno il bosco e i carri sotto gli alberi non si vedono.
 - Si rientra solo dove nessuno guarda: navi ed edifici a 9 km o fuori vista, aerei ad almeno 3,5 km.
 - Al massimo 17 aerei e 11 navi insieme. Gli aerei caduti si lasciano andare dalla memoria: 40 minuti simulati, 138 MB fermi.
 - Lo stato sta nei campi con un tipo (`Copia`), quindi un ritratto della partita riparte identico.
