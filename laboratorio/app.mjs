@@ -149,8 +149,8 @@ function bottoni() {
   $('#nuova').hidden = !s.scrive || !s.elenco.modelli;
   $('#prova').hidden = !missione || !s.scrive;
   $('#copia').hidden = !s.scrive;
-  $('#gioca').hidden = !fonte.gioca || !missione;
-  $('#pubblica').hidden = !fonte.pubblica || !missione || !s.bozza || !s.scrive;
+  $('#gioca').hidden = !fonte.gioca;
+  $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive;
   $('#ritira').hidden = !fonte.ritira || !s.elenco.pubblicate?.[s.file];
 }
 /** vero se ciò che c'è sulla carta ora è salvato */
@@ -168,11 +168,13 @@ async function salva(eProva = true) {
 }
 /** ciò che di una bozza passa alle sue copie */
 const eredita = () => Object.fromEntries(['nuova', 'campagna', 'capitolo', 'numero'].filter(k => s.bozza?.[k] !== undefined).map(k => [k, s.bozza[k]]));
+/** l'involucro di una bozza; il sito vuole sempre una «missione», anche vuota quando dentro c'è uno scenario */
+const bozzaNuova = (titolo, base, dentro) => ({ studio: 1, titolo, base, ...(dentro.scenario && { missione: {} }), ...dentro });
 /** scrive una bozza nuova e la apre */
 async function nuovaBozza(base, titolo, dentro, detto) {
   let file, n = 1;
   do file = `bozze/${base}-${n++}.json`; while (s.elenco.file.includes(file));
-  file = await scrivi(file, JSON.stringify({ studio: 1, titolo, base, ...dentro }, null, 1) + '\n', true);
+  file = await scrivi(file, JSON.stringify(bozzaNuova(titolo, base, dentro), null, 1) + '\n', true);
   if (!file) return false;
   s.elenco.file.unshift(file);
   (s.elenco.titoli ||= {})[file] = titolo;
@@ -283,20 +285,27 @@ async function prova() {
   s.gioco = await fonte.controlla(s.doc, s.base, { bozza: !!s.bozza, nuova: !!s.bozza?.nuova }).catch(e => ({ errori: [`Il controllo non è riuscito: ${e.message}`], avvisi: [], partite: [] }));
   avvisi();
 }
+/** uno scenario non ha la prova automatica: non si gioca né si pubblica se i controlli trovano errori */
+const scenarioRotto = () => genereFile(s.doc) === 'battaglia' && controlla(s.doc, risorse()).some(a => a.grado === 'errore');
 /** si salva ciò che si vede, e il gioco apre proprio quello */
 async function gioca() {
+  if (scenarioRotto()) { $('#controlli').open = true; return messaggio('Prima correggi gli errori.'); }
   if (s.bozza && cambiata() && !await salva(false)) return;
   if (!s.bozza && cambiata() && !await copiaBozza()) return;
-  fonte.gioca({ studio: 1, titolo: s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, base: s.base, missione: s.doc, ...riscritte() });
+  const dentro = { [genereFile(s.doc) === 'missione' ? 'missione' : 'scenario']: s.doc, ...riscritte() };
+  fonte.gioca(bozzaNuova(s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, s.base, dentro));
 }
 async function pubblica() {
+  if (scenarioRotto()) { $('#controlli').open = true; return messaggio('Non pubblicata: prima correggi gli errori.'); }
   if (cambiata() && !await salva(false)) return;
-  await prova();
-  if (s.gioco.errori.length) return messaggio('Non pubblicata: prima correggi gli errori.');
+  if (genereFile(s.doc) === 'missione') {
+    await prova();
+    if (s.gioco.errori.length) return messaggio('Non pubblicata: prima correggi gli errori.');
+  }
   try {
     const versione = await fonte.pubblica(s.file);
     segnaPubblicata(versione);
-    messaggio(`Pubblicata, versione ${versione}. Nel menu del gioco arriverà più avanti.`);
+    messaggio(`Pubblicata, versione ${versione}. La giochi dal menu del gioco, alla voce «Studio».`);
   } catch (e) { messaggio('Non pubblicata: ' + e.message); }
 }
 async function ritira() {

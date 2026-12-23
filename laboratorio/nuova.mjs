@@ -31,6 +31,10 @@ const FORMAZIONE = { usa: 'finger_four', giappone: 'shotai' };
 const SCORTATI = { usa: ['b17', 'b25', 'sbd'], giappone: ['g4m', 'g3m', 'b5n'] };
 const ora = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const nome = s => s.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+/** una nave in una frase: «il trasporto», «la petroliera», e per quelle col nome proprio «la Yorktown», «l’Akagi» */
+const GENERICHE = { trasporto: 'il trasporto', petroliera: 'la petroliera' };
+const laNave = t => GENERICHE[t] || (/^[aeiou]/.test(t) ? `l’${nome(t)}` : `la ${nome(t)}`);
+const dellaNave = t => laNave(t).replace(/^il /, 'del ').replace(/^la /, 'della ').replace(/^l’/, 'dell’');
 const tondo = p => p.map(Math.round);
 const rottaDi = (dx, dz) => Math.round((Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360) % 360;
 
@@ -221,8 +225,8 @@ export function nuovaMissione(modello, o, cat) {
     stelle = [bravo, sano[1]];
     segna = ['nemici', 'nostra'];
     testo = 'Salva la nave: ferma chi la attacca.';
-    briefing = [`La ${nome(tipo)} è sotto attacco: arrivano ${quanti} ${loro.nome}.`, 'Abbattili prima che la affondino.'];
-    titolo = `Difendi la ${nome(tipo)} a`;
+    briefing = [`${nome(laNave(tipo))} è sotto attacco: arrivano ${quanti} ${loro.nome}.`, 'Abbattili prima che la affondino.'];
+    titolo = `Difendi ${laNave(tipo)} a`;
   } else if (fare === 'campo') {
     const cose = aTerra(io.parte, [['hangar_caccia', -120], [parcheggiati(io.parte), 60], ['deposito_carburante', 260]]);
     const c = tondo(pistaLunga(o.mappa).centro), come = loro.ruolo === 'caccia' ? 'mitraglia' : loro.ruolo === 'picchiatore' ? 'picchiata' : 'bombarda';
@@ -261,8 +265,8 @@ export function nuovaMissione(modello, o, cat) {
     fallisce = { tipo: 'una', di: [caduto, { tipo: 'dopo', innesco: 'a_vuoto', secondi: 3 }] };
     segna = ['bersaglio'];
     testo = 'Affonda la nave nemica.';
-    briefing = [`C’è una ${nome(tipo)} nemica in mare.`, siluro ? 'Scendi basso, va’ dritto e lancia il siluro.' : `Hai ${colpi === 1 ? 'una bomba sola' : `${colpi} sganci`}: non sprecarli.`];
-    titolo = `Affonda la ${nome(tipo)} a`;
+    briefing = [`In mare c’è ${laNave(tipo)} del nemico.`, siluro ? 'Scendi basso, va’ dritto e lancia il siluro.' : colpi === 1 ? 'Hai una bomba sola: non sprecarla.' : `Hai ${colpi} sganci: non sprecarli.`];
+    titolo = `Affonda ${laNave(tipo)} a`;
   } else if (fare === 'terra') {
     const cose = aTerra(nemica, [['hangar_caccia', -150], [parcheggiati(nemica), 20], [parcheggiati(nemica), 140], ['deposito_carburante', 300]]);
     const c = tondo(pistaLunga(o.mappa).centro), carico = caricoPer(io.id, 'terra');
@@ -311,8 +315,8 @@ export function nuovaMissione(modello, o, cat) {
     stelle = [['Prendi il cavo al primo tentativo', { tipo: 'non', di: { tipo: 'evento', evento: 'TOCCO', nome: 'mancato', almeno: 1 } }], sano[1]];
     segna = [{ cosa: 'portaerei', casa: true }];
     testo = 'Posati sulla portaerei.';
-    briefing = [`La ${nome(tipo)} è davanti a te e corre controvento.`, 'Scendi dietro la poppa, piano: carrello, gancio e freni li muove l’aereo.'];
-    titolo = `Sul ponte della ${nome(tipo)},`;
+    briefing = [`${nome(laNave(tipo))} è davanti a te e corre controvento.`, 'Scendi dietro la poppa, piano: carrello, gancio e freni li muove l’aereo.'];
+    titolo = `Sul ponte ${dellaNave(tipo)},`;
   }
   if (gregari) doc.gruppi.unshift({ id: 'gregari', tipo: io.id, parte: io.parte, ruolo: 'caccia', quanti: gregari, formazione: 'sezione', esperienza: 'veterano',
     accanto: { a: 'giocatore', scarto: [-60, 40, 0] }, compito: compitoNuovo(doc, 'segui') });

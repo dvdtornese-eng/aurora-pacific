@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { riscrivi, uguale } from './json.mjs';
-import { leggi, controlla, genereFile, distanza } from './modello.mjs';
+import { leggi, controlla, genereFile, distanza, contenuto } from './modello.mjs';
 import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
@@ -101,6 +101,25 @@ await prova('ogni strumento della barra mette qualcosa di valido in uno scenario
   }
   assert.equal(d.ondate.usa.giro.length, 4);
   senzaErrori(d, 'scenario costruito con la barra');
+});
+
+// lo scenario di Midway cambiato con la barra: resta valido, non perde i campi che la pagina non conosce (il respiro della
+// contraerea) e passa nell'involucro che il sito accetta. AGGIORNA=1 riscrive l'esemplare che il gioco vero gioca
+await prova('lo scenario di Midway si cambia dallo studio e non perde niente', () => {
+  const t = readFileSync(join(DATI, 'modi/midway.json'), 'utf8'), d = JSON.parse(t), ctx = { cat, mappa: risorse(d).mappa };
+  d.cannoni.at(-1).respiro = 2;
+  const metti = (strumento, o, p) => { const r = aggiungi(d, strumento, { parte: 'usa', ...o }, p, ctx); assert.ok(r.dati, `${strumento}: ${r.no}`); return r.dati; };
+  metti('cannone', { arma: 'mitragliere_127' }, [-2900, 300]);
+  metti('edificio', { tipo: 'hangar_caccia' }, [-2400, 250]);
+  metti('nave', { tipo: cat.navi.find(n => n.parte === 'usa' && n.classe === 'cacciatorpediniere').id }, [9200, -11000]);
+  metti('caccia', { tipo: 'f4f' }, [-2700, 200]);
+  const bozza = { studio: 1, titolo: 'La mia Midway', base: 'midway', missione: {}, scenario: d };
+  assert.equal(contenuto(bozza), d);
+  senzaErrori(d, 'Midway cambiata');
+  const scritto = JSON.parse(riscrivi(t, bozza));
+  assert.equal(scritto.scenario.cannoni.at(-2).respiro, 2);
+  const file = join(DATI, '..', 'prove', 'base', 'bozza_midway.json');
+  if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
 });
 
 await prova('gli strumenti valgono anche per le missioni', () => {

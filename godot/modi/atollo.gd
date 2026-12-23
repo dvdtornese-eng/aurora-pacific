@@ -14,6 +14,9 @@ const MITRAGLIERE: Dictionary[String, String] = {"usa": "mitragliere_127", "giap
 const RUOLI: Dictionary[String, String] = {"bombarda": "bombardiere", "picchiata": "picchiatore", "silura": "silurante", "mitraglia": "caccia"}
 const SCHIERATI: Dictionary[String, String] = {"bombarda": "vic", "picchiata": "vic", "silura": "siluranti_linea", "mitraglia": "sezione"}
 
+## lo scenario cambiato nello studio (Bozza): finché c'è, la battaglia aperta con quel nome si fa con quello
+static var mio: Dictionary = {}
+
 
 ## lo scenario di quel giorno («AAAA-MM-GG»)
 static func scenario_di(data: String, elenco: Dictionary = {}) -> String:
@@ -28,6 +31,8 @@ static func scenario_di(data: String, elenco: Dictionary = {}) -> String:
 
 
 static func scenario(nome: String) -> Dictionary:
+	if not mio.is_empty() and mio["id"] == nome:
+		return mio.duplicate(true)
 	var d: Dictionary = _leggi(nome)
 	return _sopra(scenario(d["da"]), d) if d.has("da") else d
 

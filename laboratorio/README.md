@@ -29,6 +29,12 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 - **Prova** (e ogni salvataggio di una missione): il controllo del gioco, lo stesso delle 80 missioni, e la prova automatica con i
   piloti di prova. Errori = il gioco non la saprebbe leggere. Avvisi = come va a finire (per esempio «un giocatore medio perde»).
 
+## La battaglia aperta di Midway
+
+Si apre «scenario midway», si cambia (flotte, edifici, contraerea, ronde, ondate) e si salva come copia. «Gioca» fa partire la
+battaglia aperta del gioco con quello schieramento; «Pubblica» la mette fra le tue missioni. La battaglia aperta di tutti resta
+quella di `godot/dati/modi/midway.json`. Non c'è la prova automatica: con un errore dei controlli non si gioca né si pubblica.
+
 ## Su tornil.it
 
 `/apps/aurora-pacific-3d/studio/`, solo per l'amministratore. La costruisce `online/pubblica.mjs` e la carica
