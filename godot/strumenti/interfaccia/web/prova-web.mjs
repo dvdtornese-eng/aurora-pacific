@@ -478,6 +478,22 @@ async function registra(g, ms, intoppo = 0) {
   });
 }
 
+/// nel menu la colonna sonora esce davvero dal browser (Davide, 23/12: «non c’è musica»): si ascolta, non si chiede al lettore
+async function musica_nel_menu(g) {
+  await pausa(1800);
+  let picco = -200;
+  let quante = 0;
+  for (let i = 0; i < 4; i++) {
+    const m = (await stato(g)).musica_menu || {};
+    quante = m.quante || 0;
+    picco = Math.max(picco, m.picco ?? -200);
+    await pausa(300);
+  }
+  const uscita = spettro(...await registra(g, 1500).then(r => [r.x, r.hz])).tutto;
+  esito.numeri["musica_menu_" + g.nome] = { bus_dB: +picco.toFixed(1), uscita_dB: uscita };
+  prova('nel menu suona la colonna sonora e si sente davvero', quante === 1 && picco > -30 && uscita > -45, `${quante} brano, bus ${picco.toFixed(1)} dB, all’uscita ${uscita} dB`);
+}
+
 /// il tratto muto più lungo, in ms, fra il primo e l'ultimo suono
 function buco({ x, hz }) {
   const vivi = [];
@@ -544,6 +560,7 @@ async function prova_telefono(url) {
   const audio_dopo = await js(g, () => window.__ctx.map(c => c.state));
   esito.numeri.audio_al_tocco = { prima: audio_prima, dopo: audio_dopo };
   prova('l’audio parte solo dopo il primo tocco', audio_prima[0] === 'suspended' && audio_dopo[0] === 'running', `${audio_prima} → ${audio_dopo}`);
+  await musica_nel_menu(g);
 
   // tastiera virtuale e modulo di accesso (nome e password finti, sito finto qui)
   await js(g, () => { window.__fuoco = []; });
@@ -943,6 +960,8 @@ async function prova_computer(url) {
   const g = await apri(url, 'computer', 'computer', { diretto: true });
   let s = await stato(g);
   await foto(g, '10-menu-computer');
+  await g.p.mouse.click(5, 5);
+  await musica_nel_menu(g);
   await ordine(g, { fa: 'tre_d', si: false });
   await tocca(g, 'intero');
   prova('il tasto apre lo schermo intero', await js(g, () => document.fullscreenElement !== null));

@@ -211,7 +211,7 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | I miei colpi a segno | cinque proiettili nella lamiera (0,2 s), da registrazioni CC0 di urti veri; mai due volte di fila lo stesso, pause irregolari. Dal 22/12 sera: prima erano tre note finte ogni 0,09 s e a Davide suonavano «tin tin» come i Lego. Lo stesso per l'abbattimento (due schianti da 1 s) |
 | Passaggio radente | parte prima del punto più vicino e segue l'aereo (entro 70 m, oltre 70 m/s) |
 | Navi | macchine e onda di prua sulla più vicina (entro 700 m), allarme, sirena antiaerea quando bombardano a terra |
-| Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`. Cambi alla battuta |
+| Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`, che tiene `Principale`: una sola per menu, hangar, briefing (8 dB sotto) e rapporto, tace col cinegiornale, sfuma andando in volo (23/12: non la creava nessuno). Nella pagina web il video iniziale parte muto e si accende col primo tocco, clic o tasto in un punto qualunque; se finito il video il browser tiene ancora spento l'audio compare «Tocca per la musica». Controlli: `prove/interfaccia/prova_audio_schermate.gd` e `strumenti/web/prova-pagina.mjs`, tutti e due misurano il suono. Cambi alla battuta |
 | Razzi | partenza vera (CC0, un bazooka): `SGANCIO` col nome `razzo`; la propria più forte (`su_di_me_per_nome`). Una coppia è una partenza sola |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
 
