@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { RADICE, LAVORO, godot } from '../collaudi/comune.mjs';
 import { difettiMotore } from '../web/motore/controlla-motore.mjs';
 import { stringiCartella } from './stringi.mjs';
+import { ridotteCartella } from './ridotte.mjs';
 
 const op = {};
 for (let i = 2; i < process.argv.length; i += 2) op[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
@@ -40,6 +41,9 @@ if (op.strette !== 'false') {      // false: come le lascia Godot, per misurare 
   if (!strette.quanti) { console.error('STRETTE: FAIL · nessuna risorsa ripacchettata: Godot ha cambiato formato?'); process.exit(1); }
   console.log(`STRETTE: PASS · ${strette.quanti} risorse, da ${(strette.prima / 1048576).toFixed(1)} a ${(strette.dopo / 1048576).toFixed(1)} MB`);
 }
+const meno = ridotteCartella(aperto);      // prima di tagliare: le immagini dei mezzi anche in misura ridotta, per i telefoni
+if (!meno.quanti) { console.error('RIDOTTE: FAIL · nessuna immagine di mezzi trovata: i percorsi sono cambiati?'); process.exit(1); }
+console.log(`RIDOTTE: PASS · ${meno.quanti} immagini, da ${(meno.piene / 1048576).toFixed(1)} a ${(meno.ridotte / 1048576).toFixed(1)} MB aperti`);
 const righe = esegui('pacchetti', GODOT, ['--headless', '--path', GIOCO, '-s', path.join(GIOCO, 'strumenti/pacchetti/dividi.gd'), '--', aperto, IN]).split('\n').filter((r) => /^PACCHETTO/.test(r));
 if (righe.length < 2) { console.error('dividi.gd non ha scritto i pacchetti'); process.exit(1); }
 console.log(righe.join('\n'));

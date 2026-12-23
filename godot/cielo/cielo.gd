@@ -16,6 +16,10 @@ const TONI_SOGLIA := 1.0 / 64.0        # differenza dei pesi sotto la quale il c
 const TONI_SALTO := 0.2                # da qui in su è un cambio di scena: si rifà intero nello stesso fotogramma
 const TONI_FETTE := 2
 const CIELO_SOGLIA := 0.02             # quanto devono cambiare sole, nuvole, tempesta o buio per rifare la radianza
+## Godot rifà la radianza del cielo (nel browser 36 disegni) ogni volta che cambia colore, forza o densità della foschia,
+## anche se sul cielo non pesa (fog_sky_affect = 0): in volo era a ogni fotogramma. Si riscrivono solo se si vedrebbe
+const FOSCHIA_SOGLIA_COLORE := 1.5 / 255.0      # per canale, sullo schermo
+const FOSCHIA_SOGLIA_DENSITA := 0.01            # in parte della densità: meno di un livello su 255 a ogni distanza
 const PASSA: Array[float] = [1.0, 0.82, 0.34, 0.22]
 ## Memoria video sul renderer Mobile (telefono). La radianza (luce e riflessi presi dal cielo) è un cielo sfumato: a 64
 ## per lato pesa 1 MB invece di 4,3 e non si distingue. Le ombre del sole restano a 2048, come già sull'iPhone (lo dice il
@@ -64,6 +68,7 @@ var _attributi := CameraAttributesPractical.new()
 var _versione: int = 0
 var _ambiente_base: float = 0.6
 var _verso_foschia := Vector2(0.0, -1.0)     # dove guarda la camera, sul piano (x, z)
+var _foschia_scritta := Vector4(-1.0, -1.0, -1.0, -1.0)     # colore (lineare) e densità che stanno nell'ambiente
 
 
 ## dalla cabina l'acqua si vede sul vetro (effetti/pioggia/gocce_vetro.gd): le righe di pioggia disegnate sopra l'immagine
@@ -294,7 +299,7 @@ func aggiorna() -> void:
 
 	_aggiorna_toni(basso, buio, tempesta)
 	_rifai_radianza(vero)
-	_aggiorna_foschia()
+	_aggiorna_foschia(true)
 
 
 ## quanto si espone l'immagine. «diretta» è la resa del browser, senza la passata finale: lì di notte serve il doppio
@@ -379,20 +384,33 @@ func toni_in_corso() -> bool:
 	return _toni_fetta >= 0
 
 
-## Godot non ha la densità che cala con la quota come aria_verso: si usa quella alla quota della camera
-func _aggiorna_foschia() -> void:
+## Godot non ha la densità che cala con la quota come aria_verso: si usa quella alla quota della camera.
+## `subito` scrive i numeri esatti (il mondo è cambiato); in volo solo quando il cambio si vede
+func _aggiorna_foschia(subito: bool = false) -> void:
 	# ricominciando una missione la scena vecchia è già fuori dall'albero e sente ancora i cambi di Mondo
 	var vede: bool = is_instance_valid(_camera) and _camera.is_inside_tree()
 	var quota: float = maxf(_camera.global_position.y, 0.0) if vede else 0.0
-	_ambiente.fog_density = densita_foschia(quota, Mondo.nebbia_qui(), Mondo.tempesta_qui())
+	var densita: float = densita_foschia(quota, Mondo.nebbia_qui(), Mondo.tempesta_qui())
 	if vede:
 		var avanti: Vector3 = -_camera.global_basis.z
 		if Vector2(avanti.x, avanti.z).length_squared() > 0.01:
 			_verso_foschia = Vector2(avanti.x, avanti.z).normalized()
 	var c: Vector3 = colore_aria(_verso_foschia)
+	if not subito and not foschia_cambiata(_foschia_scritta, c, densita):
+		return
+	_foschia_scritta = Vector4(c.x, c.y, c.z, densita)
 	var forza: float = maxf(maxf(c.x, c.y), maxf(c.z, 1.0))
+	_ambiente.fog_density = densita
 	_ambiente.fog_light_color = Color(c.x / forza, c.y / forza, c.z / forza).linear_to_srgb()
 	_ambiente.fog_light_energy = forza
+
+
+## se la foschia nuova (colore lineare, densità) si distingue da quella scritta (rgb, a = densità)
+static func foschia_cambiata(scritta: Vector4, c: Vector3, densita: float) -> bool:
+	var a: Color = Color(scritta.x, scritta.y, scritta.z).linear_to_srgb()
+	var b: Color = Color(c.x, c.y, c.z).linear_to_srgb()
+	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))) > FOSCHIA_SOGLIA_COLORE \
+			or absf(densita - scritta.w) > scritta.w * FOSCHIA_SOGLIA_DENSITA
 
 
 ## densità della nebbia dei materiali standard: quella di aria_verso nei primi chilometri, mediata fino alla quota

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Dall'esportazione «Web» di Godot alla cartella da mettere sul sito.
 //   node godot/strumenti/web/impacchetta.mjs --da <cartella con index.js, index.wasm, index.pck [e pacchetti/*.pck]> --in <cartella nuova>
+//     [--dispensa <cartella>]   copia brotli anche per ogni pacchetto (in CI); la cartella la tiene tra un giro e l'altro, se no sono minuti
 // Motore e pacchetti diventano gzip in pezzi piccoli (.bin): un file da 100 MB su un telefono si perde a metà, un pezzo si riprende.
 // Nel nome di ogni pezzo c'è l'impronta del contenuto: dopo un aggiornamento nessun browser mescola il vecchio col nuovo.
 // La pagina esce senza script scritti dentro: le regole di sicurezza di tornil.it li bloccano.
@@ -29,7 +30,19 @@ fs.rmSync(IN, { recursive: true, force: true });
 fs.mkdirSync(path.join(IN, 'pezzi'), { recursive: true });
 
 // `anche_br`: Safari (dalla 18.4) e Firefox sanno aprire anche brotli, che pesa un decimo in meno di gzip e il motore un terzo in meno:
-// per loro c'è una seconda copia, e la pagina sceglie. Si fa solo per ciò che scaricano tutti: comprimere così è lento
+// per loro c'è una seconda copia, e la pagina sceglie. Per ciò che scaricano tutti si fa sempre; per gli altri pacchetti (missioni,
+// battaglie) solo con --dispensa, perché comprimere così è lento: ciò che non cambia si ritrova lì, con l'impronta del contenuto per nome.
+// 'se_serve': la copia si tiene solo se vale almeno il 5% (i dati delle mappe sono già compressi: sarebbero file doppi sul server)
+const DISPENSA = op.dispensa && path.resolve(op.dispensa), usate = new Set();
+const RENDE = 0.95;
+async function con_brotli(intero) {
+  const tenuta = DISPENSA && path.join(DISPENSA, crypto.createHash('sha256').update(intero).digest('hex') + '.br');
+  if (tenuta) usate.add(path.basename(tenuta));
+  if (tenuta && fs.existsSync(tenuta)) return fs.readFileSync(tenuta);
+  const br = await brotli(intero, { params: { [BROTLI_PARAM_LGWIN]: 24, [BROTLI_PARAM_SIZE_HINT]: intero.length } });
+  if (tenuta) { fs.mkdirSync(DISPENSA, { recursive: true }); fs.writeFileSync(tenuta + '.tmp', br); fs.renameSync(tenuta + '.tmp', tenuta); }
+  return br;
+}
 async function spezza(file, etichetta, anche_br = false) {
   const intero = fs.readFileSync(file), nome = `${etichetta}-${impronta(intero)}`;
   const taglia = (stretto, coda) => {
@@ -42,8 +55,9 @@ async function spezza(file, etichetta, anche_br = false) {
     }
     return pezzi;
   };
-  const [gz, br] = await Promise.all([gzip(intero, { level: 9 }), anche_br && brotli(intero, { params: { [BROTLI_PARAM_LGWIN]: 24, [BROTLI_PARAM_SIZE_HINT]: intero.length } })]);
-  return { byte: intero.length, pezzi: taglia(gz, ''), ...(br && { br: taglia(br, '-br') }) };
+  const [gz, br] = await Promise.all([gzip(intero, { level: 9 }), anche_br && con_brotli(intero)]);
+  const tieni = br && (anche_br !== 'se_serve' || br.length < gz.length * RENDE);
+  return { byte: intero.length, pezzi: taglia(gz, ''), ...(tieni && { br: taglia(br, '-br') }) };
 }
 
 const pacchetti = {};
@@ -54,9 +68,11 @@ if (storto) { console.error(`nome di pacchetto non ammesso: ${storto}.pck`); pro
 const partono = [spezza(path.join(DA, 'index.wasm'), 'motore', true), spezza(path.join(DA, 'index.pck'), 'gioco', true)];
 if (nomi.includes('volo')) partono.push(spezza(path.join(altri, 'volo.pck'), 'volo', true));   // i lunghi subito, gli altri quattro alla volta
 const fatti = {}, fila = nomi.filter((n) => n !== 'volo');
-await Promise.all([0, 1, 2, 3].map(async () => { for (let n; (n = fila.shift());) fatti[n] = await spezza(path.join(altri, `${n}.pck`), n); }));
+await Promise.all([0, 1, 2, 3].map(async () => { for (let n; (n = fila.shift());) fatti[n] = await spezza(path.join(altri, `${n}.pck`), n, DISPENSA ? 'se_serve' : false); }));
 const [motore, gioco, volo] = await Promise.all(partono);
 if (volo) fatti.volo = volo;
+// nella dispensa resta solo ciò che questo giro ha usato: senza, crescerebbe a ogni modello cambiato
+if (DISPENSA && fs.existsSync(DISPENSA)) for (const f of fs.readdirSync(DISPENSA)) if (!usate.has(f)) fs.rmSync(path.join(DISPENSA, f));
 const file = { 'index.wasm': motore, 'index.pck': gioco };
 for (const n of nomi) pacchetti[n] = fatti[n];
 
@@ -104,9 +120,24 @@ const troppi = [], pesa = (chi, tetto, k, aperto) => {
   else if (k > tetto[0] * 1e6 || aperto > tetto[1] * 1e6) troppi.push(`${chi}: ${mb(k)} MB da scaricare (tetto ${tetto[0]}), ${mb(aperto)} aperto (tetto ${tetto[1]})`);
 };
 pesa('partenza', TETTI.partenza, stretto(motore) + stretto(gioco), motore.byte + gioco.byte);
-for (const [n, f] of Object.entries(pacchetti)) pesa(n, TETTI[n] || TETTI[n.split('-')[0]], stretto(f), f.byte);
+// un mezzo sta in tre pacchetti (modello, sagoma da lontano, immagini piene o ridotte): il tetto è uno per la somma, come quando erano
+// insieme
+const PARTE = /-(lontano|piene|ridotte)$/, mezzi = {};
+for (const [n, f] of Object.entries(pacchetti)) {
+  const di = n.replace(PARTE, ''), parte = n.slice(di.length + 1) || 'modello';
+  (mezzi[di] ||= {})[parte] = [stretto(f), f.byte];
+}
+for (const [n, m] of Object.entries(mezzi)) {
+  const misure = ['piene', 'ridotte'].filter((s) => m[s]);
+  for (const misura of misure.length ? misure : [null]) {
+    const parti = [m.modello, m.lontano, misura && m[misura]].filter(Boolean);
+    pesa(misura ? `${n}-${misura}` : n, TETTI[n] || TETTI[n.split('-')[0]], parti.reduce((a, x) => a + x[0], 0), parti.reduce((a, x) => a + x[1], 0));
+  }
+}
 console.log(`motore ${mb(stretto(motore))} MB (aperto ${mb(motore.byte)}) · gioco ${mb(stretto(gioco))} MB (aperto ${mb(gioco.byte)})`);
 for (const [n, f] of Object.entries(pacchetti)) console.log(`  ${n}: ${mb(stretto(f))} MB (aperto ${mb(f.byte)})`);
+const leggeri = Object.values(pacchetti).filter((f) => f.br);
+console.log(`brotli: ${leggeri.length} pacchetti su ${nomi.length} con la copia leggera, ${mb(leggeri.reduce((n, f) => n + stretto(f) - stretto(f, 'br'), 0))} MB in meno`);
 console.log(`PER PARTIRE ${mb(stretto(motore) + stretto(gioco))} MB, ${mb(stretto(motore, 'br') + stretto(gioco, 'br'))} dove il browser apre brotli (Safari, Firefox) · cartella ${IN}`);
 if (troppi.length) { console.error('PESO: FAIL\n  ' + troppi.join('\n  ')); process.exit(1); }
 console.log('PESO: PASS');

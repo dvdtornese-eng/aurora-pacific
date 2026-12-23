@@ -1,5 +1,6 @@
 // Apre ogni missione del menu avendo SOLO il pacchetto di partenza e i suoi, com'è nel browser: se le manca un file, o uno script si
 // ferma, qui è rosso e non si pubblica. Prima il menu e l'hangar, con la partenza sola: chi apre il gioco non ha ancora altro.
+// Alcune si aprono anche come su un telefono («op3-m1@telefono»): immagini ridotte per i mezzi degli altri, sagome che si completano in volo.
 //   node godot/strumenti/pacchetti/prova-missioni.mjs godot-prove/pacchi/web [op3-m1 …]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,13 +18,16 @@ const tutte = fs.readdirSync(path.join(RADICE, 'godot/dati/campagna/missioni')).
 
 const MENU = ['menu', 'hangar'], NIENTE = path.join(CASA, 'niente');
 fs.mkdirSync(NIENTE);
-const apri = (id) => new Promise((fatto) => {
-  const volo = !MENU.includes(id);
-  const casa = path.join(CASA, id);
+// le battaglie con più mezzi, una con la livrea, una che parte dal ponte
+const DA_TELEFONO = ['atollo', 'libera', 'dogfight', 'op3-m1', 'op2-m1'].map((id) => `${id}@telefono`);
+// Godot parte da una cartella vuota: avviato dentro il progetto troverebbe sul disco i file che nei pacchetti mancano
+const apri = (chi) => new Promise((fatto) => {
+  const [id, come] = chi.split('@'), volo = !MENU.includes(id);
+  const casa = path.join(CASA, chi);
   fs.mkdirSync(casa);
   let detto = '';
   const p = spawn(GODOT, ['--headless', '--rendering-method', 'gl_compatibility', '--main-pack', path.join(DA, 'index.pck'), '--quit-after', String(FOTOGRAMMI),
-    '--', `--pacchetti=${volo ? path.join(DA, 'pacchetti') : NIENTE}`, '--profilo=web', ...(volo ? ['--scena=volo', `--missione=${id}`] : [`--scena=${id}`])], { env: { ...process.env, HOME: casa, XDG_DATA_HOME: casa }, timeout: SCADE });
+    '--', `--pacchetti=${volo ? path.join(DA, 'pacchetti') : NIENTE}`, '--profilo=web', ...(come ? ['--telefono'] : []), ...(volo ? ['--scena=volo', `--missione=${id}`] : [`--scena=${id}`])], { cwd: casa, env: { ...process.env, HOME: casa, XDG_DATA_HOME: casa }, timeout: SCADE });
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { detto += d; });
   p.on('close', (codice) => {
     let errori = [...new Set(detto.split('\n').filter((r) => /^(SCRIPT |SHADER )?ERROR/.test(r) && !CHIUSURA.test(r)))];
@@ -36,11 +40,11 @@ const apri = (id) => new Promise((fatto) => {
     }
     if (codice !== 0) errori.push(`uscito con ${codice}`);
     if (!detto.includes(`SCENA ${volo ? 'volo' : id}`)) errori.push(volo ? 'il volo non è cominciato' : 'non si è aperto');
-    fatto({ id, errori });
+    fatto({ id: chi, errori });
   });
 });
 
-const coda = chieste.length ? [...chieste] : [...MENU, ...tutte], rosse = [];
+const coda = chieste.length ? [...chieste] : [...MENU, ...tutte, ...DA_TELEFONO], rosse = [];
 let provate = 0;
 await Promise.all(Array.from({ length: Math.min(os.cpus().length, 4) }, async () => {
   while (coda.length) {

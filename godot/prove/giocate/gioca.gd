@@ -8,7 +8,7 @@ extends Node
 ##       [--filmato=SECONDO] (da lì in poi disegna sempre: con «--uscita FILE.avi» di scatta.sh si registra la partita, suono compreso; il
 ##       diario dice da che fotogramma tagliare)
 ##       [--salta] (tocca per saltare l'apertura) [--fermo] (non tocca niente) [--computer] (schermo del Mac, senza pollici) [--sottotitoli] [--lingua=it]
-##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]
+##       un volo libero (--missione=dogfight, libera, sopravvivenza) vuole anche [--aereo=f4u] [--carico=bombe]; atollo [--oggi=2026-12-24]
 
 const Mano := preload("res://prove/giocate/mano.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
@@ -88,6 +88,8 @@ func _ready() -> void:
 	Sessione.evento.connect(_evento)
 	Sessione.passo_fatto.connect(func() -> void: _misure.passo(Sessione.partita as Battaglia))
 	await get_tree().process_frame
+	if _opzioni.has("oggi"):                     # la battaglia aperta di quel giorno: --oggi=2026-12-24 è Natale, --oggi=2026-06-04 Midway
+		ModoAtollo.giorno = _opzioni["oggi"]
 	if _principale.scena != &"volo":
 		_principale.scegli(StringName(_opzioni.get("missione", "op1-m1")), {"aereo": _opzioni.get("aereo", "f6f"), "carico": _opzioni.get("carico", "pulito"),
 			"seme": _principale.seme, "difficolta": Impostazioni.leggi("gioco/difficolta")})

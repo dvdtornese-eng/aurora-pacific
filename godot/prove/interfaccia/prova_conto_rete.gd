@@ -334,3 +334,140 @@ func prova_la_classifica() -> void:
 	uguale((await s.classifica())["codice"], 401, "sessione scaduta")
 	uguale(s.stato, ServizioConto.Stato.SCADUTO, "e lo stato lo dice")
 	_chiudi()
+
+
+# ---- il gioco nel browser: la sessione è del sito e sta nel browser, non nel gioco
+
+
+class Finestra:
+	extends RefCounted
+	var ascolta: Array[Callable] = []
+
+	func addEventListener(che: String, f: Callable) -> void:
+		if che == "online":
+			ascolta.append(f)
+
+	func torna_la_linea() -> void:
+		for f: Callable in ascolta:
+			f.call([])
+
+
+class Documento:
+	extends RefCounted
+	var hidden: bool = false
+	var ascolta: Array[Callable] = []
+
+	func addEventListener(che: String, f: Callable) -> void:
+		if che == "visibilitychange":
+			ascolta.append(f)
+
+	func nascondi(si: bool) -> void:
+		hidden = si
+		for f: Callable in ascolta:
+			f.call([])
+
+
+func _pagina_finta(si: bool, documento: Documento = null, finestra: Finestra = null) -> void:
+	PaginaWeb.web = si
+	PaginaWeb.documento = documento
+	PaginaWeb.finestra_js = finestra
+	PaginaWeb._f_vista = null
+	PaginaWeb._f_linea = null
+	PaginaWeb._ascolti.clear()
+	PaginaWeb._linea_ascolti.clear()
+
+
+func prova_tornando_nel_gioco_o_con_la_linea_si_riallinea() -> void:
+	_apri()
+	var documento: Documento = Documento.new()
+	var finestra: Finestra = Finestra.new()
+	_pagina_finta(true, documento, finestra)
+	var a: ServizioTornil = _dispositivo()
+	a.riprova_s = 60.0                   # il ritentativo a tempo qui non deve arrivare per primo
+	await a.accedi("anna", segreta)
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	# nel browser Godot non manda le notifiche dell'app: «sono tornato» lo dice la pagina
+	var prima: int = sito.quante("giochi.salvataggio")
+	documento.nascondi(true)
+	documento.nascondi(false)
+	await Comune.aspetta(func() -> bool: return sito.quante("giochi.salvataggio") > prima)
+	verifica(sito.quante("giochi.salvataggio") > prima, "tornando in vista si riallinea")
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "riallineato")
+	sito.forza("giochi.salvataggio", 500, 1)
+	Comune.vola(a, "op3-m1")
+	await _attendi(a, ServizioConto.Stato.ERRORE, "guasto")
+	finestra.torna_la_linea()
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "torna la linea: subito, senza aspettare il ritentativo")
+	verifica(_stesse(a), "arriva tutto")
+	_pagina_finta(false)
+	_chiudi()
+
+
+func prova_riaperto_senza_linea_riprende_la_sessione_da_solo() -> void:
+	_apri()
+	var a: ServizioTornil = _dispositivo()
+	await a.accedi("anna", segreta)
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	# la pagina riaperta: il cookie c'è ancora ma il gioco non sa di chi è, e la prima domanda al sito si perde
+	a.chiamate.utente = ""
+	sito.forza("sessione.php", 500, 1)
+	await a.riprendi()
+	uguale(a.stato, ServizioConto.Stato.ERRORE, "non «scaduta»: non si sa")
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "ripresa da sola")
+	verifica(a.collegato(), "collegato")
+	# il sito che non ha l'indirizzo (server di prova, pagina pubblica) non si martella
+	a.chiamate.utente = ""
+	sito.forza("sessione.php", 404)
+	var prima: int = sito.quante("sessione.php")
+	await a.riprendi()
+	await Comune.pausa(0.9)
+	uguale(sito.quante("sessione.php") - prima, 1, "404: una domanda sola")
+	_chiudi()
+
+
+func prova_uscire_senza_linea_nel_browser_non_finge() -> void:
+	_apri()
+	var a: ServizioTornil = _dispositivo()
+	await a.accedi("anna", segreta)
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "connesso")
+	sito.barattolo = sito.cookie_dati.back()
+	a.chiamate.web = true
+	a.chiamate.scadenza_s = 0.6
+	sito.muto = true
+	await a.esci()
+	uguale([a.collegato(), a.avviso()], [true, "non_uscito"], "la richiesta non arriva: si resta dentro e lo si dice")
+	uguale(a.locale.uscito, false, "niente segno di uscita")
+	sito.guarisci()
+	await a.esci()
+	uguale([a.collegato(), a.stato, a.avviso()], [false, ServizioConto.Stato.OSPITE, ""], "con la linea si esce")
+	_chiudi()
+
+
+func prova_cambio_account_in_un_altra_scheda_mentre_si_legge() -> void:
+	_apri()
+	var b: ServizioTornil = _dispositivo()
+	Comune.vola(b, "op3-m4")
+	await b.accedi("bruno", segreta)
+	await _attendi(b, ServizioConto.Stato.CONNESSO, "bruno")
+	var di_bruno: String = sito.cookie_dati.back()
+	var a: ServizioTornil = _dispositivo()
+	a.riprova_s = 0.25
+	await a.accedi("anna", segreta)
+	await _attendi(a, ServizioConto.Stato.CONNESSO, "anna")
+	sito.barattolo = sito.cookie_dati.back()
+	a.chiamate.web = true
+	# fra «chi è collegato?» e la lettura, un'altra scheda entra come bruno: la lettura porta la carriera di bruno
+	var scritta: Dictionary = {"mescolata": false}
+	a.carriera_cambiata.connect(func() -> void:
+		if a.nome() == "anna" and RegoleCarriera.missioni(a.leggi_carriera()).has("op3-m4"):
+			scritta["mescolata"] = true)
+	sito.dopo("sessione.php", func() -> void: sito.barattolo = di_bruno)
+	Comune.vola(a, "op3-m1")
+	await Comune.aspetta(func() -> bool: return a.nome() == "bruno" and a.stato == ServizioConto.Stato.CONNESSO)
+	uguale([a.nome(), a.stato], ["bruno", ServizioConto.Stato.CONNESSO], "si passa a bruno")
+	verifica(not scritta["mescolata"], "la carriera di bruno non è mai finita in quella di anna")
+	uguale(RegoleCarriera.missioni(_nel_sito("bruno")).keys(), ["op3-m4"], "nel sito bruno ha solo la sua")
+	verifica(not RegoleCarriera.missioni(_nel_sito("anna")).has("op3-m4"), "e anna non ha quella di bruno")
+	var di_anna: Variant = ServizioLocale._leggi_file(a.locale._archivio_di("anna"))
+	verifica(di_anna != null and RegoleCarriera.missioni(di_anna["carriera"]).keys() == ["op3-m1"], "il volo di anna è da parte per lei")
+	_chiudi()
