@@ -236,7 +236,7 @@ def registra(chiave, l, fatte, sr, rhubarb, np, sf):
         # volume pari per tutte con un guadagno fisso: la regolazione automatica sulle battute corte le faceva «pompare»
         prima = veloce + 'highpass=f=60'
         misura = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', t / 'grezza.wav', '-af', prima + ',loudnorm=print_format=json', '-f', 'null', '-'], check=True, capture_output=True, text=True).stderr
-        m = json.loads(misura[misura.rindex('{'):])
+        m = json.JSONDecoder().raw_decode(misura[misura.rindex('{'):])[0]   # dopo il riassunto ffmpeg scrive altre righe
         forte, picco = float(m['input_i']), float(m['input_tp'])
         guadagno = -18 - forte if forte > -60 else -2 - picco
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t / 'grezza.wav', '-af', f'{prima},volume={guadagno:.2f}dB,alimiter=limit=0.79:level=0,aresample={sr}{piu}', '-ac', '1', t / 'voce.wav'], check=True)
