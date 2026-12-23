@@ -65,10 +65,10 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (23/12: carrelli giusti in hangar; al tocco le gomme stridono e fumano) | «Recuperare le funzioni del vecchio gioco» |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata (prova «prova_foto» verde il 23/12) | |
 | 18/12 | Battaglia libera: hangar come un garage, si sceglie il carico | provata (23/12: tasto «Carico» in hangar; il carico appeso si vede in volo, non in hangar) | |
-| 18/12 | Aerei puliti nel menu; si possono pilotare anche i bombardieri | da provare (23/12: aerei puliti in hangar; bombardieri pilotabili, visti su iPhone) | «Recuperare le funzioni del vecchio gioco» |
+| 18/12 | Aerei puliti nel menu; si possono pilotare anche i bombardieri | da provare (23/12: aerei puliti in hangar; i bombardieri da pilotare non guardati qui) | nessuno |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | «Riempire ogni battaglia» |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (23/12: sotto il sedile nessun vuoto, con controllo; su D4Y e B6N un difetto sul pavimento, da correggere dopo le torrette) | «Recuperare le funzioni del vecchio gioco» |
-| 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare (23/12: provato su 15 bombardieri, con controllo) | «Recuperare le funzioni del vecchio gioco» |
+| 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare | |
 | 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | in corso | «Far giocare da mitragliere e bombardiere» |
 | 18/12 | Niente scritte in sovraimpressione: le informazioni via radio | provata | |
 | 18/12 | Su iPhone di lato si vede l'aereo intero, non solo la coda | provata | |
