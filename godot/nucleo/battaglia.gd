@@ -61,6 +61,7 @@ var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a d
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
 var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei grandi aerei, e chi porta l'aereo intanto
+var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
@@ -167,6 +168,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
+	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
 func _metti_ambiente(a: Dictionary) -> void:
@@ -416,6 +418,8 @@ func _taglia() -> void:
 
 ## alla partenza e, con l'azione «carica», ogni volta che a terra o sul ponte gliene appendono un altro
 func carica(a: Aereo, carico: StringName) -> void:
+	if a == giocatore:
+		benzina.carico = carico
 	if carico == &"":
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
@@ -611,9 +615,11 @@ func passo(c: ComandiVolo) -> void:
 			armi.spara(a, colpi, _ev, DT, caso)
 			armi.difesa(a, aerei, colpi, _ev, DT, caso)
 	schiera.passo(self, DT)
+	benzina.passo(self, DT)
 	for x: Batteria in batterie:
 		x.passo(DT, self)
 	_danni()
+	_vani()
 	_traduci()
 	var gia: int = eventi.size()
 	storia.passo(self)
@@ -660,6 +666,7 @@ func _comandi(c: ComandiVolo) -> void:
 		secondo.guida(self, giocatore, c, m)
 	if c.automatico or postazioni.attivo > 0:
 		secondo.tieni_su(self, giocatore, m, postazioni.attivo > 0)
+	benzina.comandi(giocatore)
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
 		if giocatore.frenate:
 			semina(giocatore, &"giocatore", Ordigno.A_FILA)
@@ -813,6 +820,15 @@ func _distanza_turno(a: Aereo) -> float:
 	return d - (900.0 if (a.pilota as PilotaIA).bersaglio_corrente == giocatore.id else 0.0) + 0.001 * a.id
 
 
+## i portelli del vano bombe stanno aperti nella corsa di bombardamento (compiti.gd), finché chi gioca è al traguardo e qualche secondo
+## dopo ogni sgancio. Serve solo a chi disegna: non cambia niente di quello che succede
+func _vani() -> void:
+	for a: Aereo in aerei:
+		a.vano_s = maxf(a.vano_s - DT, 0.0)
+	if giocatore != null and postazioni.al_traguardo() and giocatore.carico_rimasto > 0:
+		giocatore.vano_s = 1.0
+
+
 func _danni() -> void:
 	var t: float = secondi()
 	for a: Aereo in aerei:
@@ -925,6 +941,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	o.id = _prossimo_id
 	_prossimo_id += 1
 	o.tipo = StringName(_carichi[a.id].pop_front())
+	a.vano_s = 3.0
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0]) if a.carico_rimasto > 0 else &""
 	o.squadra = a.squadra

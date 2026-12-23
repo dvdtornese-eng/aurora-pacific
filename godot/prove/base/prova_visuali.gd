@@ -489,13 +489,14 @@ func prova_il_tasto_non_copre_niente() -> void:
 				verifica(b.hud.pulsanti[&"bersaglio"].visible and b.hud.pulsanti[&"sgancio"].visible == carico,
 					"%s%s: bersaglio acceso, sgancio %s" % [formato, giro, "acceso" if carico else "spento"])
 				for posto: bool in [false, true]:
-					b.hud.set(&"_con_posto", posto)
-					b.hud.disponi()
 					b.hud.pulsanti[&"posto"].visible = posto
+					b.hud.disponi()
 					var dove: String = "%s%s, carico %s, posto %s" % [formato, giro, carico, posto]
 					for d: String in guardia.call(&"_difetti", b, formato):
 						verifica(not d.contains("Bersaglio"), "%s: %s" % [dove, d])
-					for tipo: StringName in [&"f4u", &"f6f", &"sbd", &"tbf", &"a6m"]:
-						uguale(ProvaHud._pulsanti_sull_aereo(b, tipo), PackedStringArray(), dove)
+					# il tasto del posto c'è solo sui grandi aerei: si guardano quelli che ce l'hanno, e qui solo il tasto nuovo
+					for tipo: StringName in ([&"b25", &"b26", &"b29", &"pb4y", &"g4m"] if posto else [&"f4u", &"f6f", &"sbd", &"tbf", &"a6m"]):
+						for d: String in ProvaHud._pulsanti_sull_aereo(b, tipo):
+							verifica(not d.begins_with("bersaglio"), "%s: %s" % [dove, d])
 				b.hud.ingrandisci()
 		b.smonta()

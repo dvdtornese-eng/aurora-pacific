@@ -51,6 +51,8 @@ static func _elenco() -> Dictionary:
 
 ## la giocata migliore di una missione: resta la foto se vale più di quella che c'era. `specie`: aereo, nave, portaerei, terra
 static func ricorda(id: StringName, valore: float, specie: String, i: Image) -> bool:
+	if Bozza.aperta:                     # una bozza non lascia niente, neanche le foto
+		return false
 	if StatoCampagna.operazione_di(id) == 0 or i == null or i.is_empty():
 		return false
 	var e: Dictionary = _elenco()
@@ -151,6 +153,7 @@ func _ready() -> void:
 		_musica.bus = &"Musica"
 		_musica.autoplay = true
 		add_child(_musica)
+		get_tree().call_group(MusicaMenu.GRUPPO, "zitta", true)      # qui suona la sua
 	grab_focus.call_deferred()
 	PaginaWeb.gira(true)
 	_scena(0)
@@ -274,6 +277,7 @@ func chiudi() -> void:
 	if _chiuso:
 		return
 	_chiuso = true
+	get_tree().call_group(MusicaMenu.GRUPPO, "zitta", false)
 	PaginaWeb.gira(false)
 	var e: Dictionary = _elenco()
 	e["visto-%d" % operazione] = true

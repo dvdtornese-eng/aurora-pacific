@@ -11,6 +11,8 @@ const SALTA_DOPO: float = 0.6        ## s: chi sta ancora toccando il menu non s
 const COMPARE: float = 0.4           ## s: gli strumenti tornano con una dissolvenza quando il filmato lascia i comandi
 
 var pausa: PausaVolo = null
+var foglio: FoglioMissione = null   ## il taccuino degli obiettivi, quando è aperto (il gioco intanto è fermo)
+var _taccuino_di: Partita = null    ## il volo a cui il taccuino è già stato mostrato alla partenza
 var regia: Regia = null              ## la camera: le si chiede e basta
 var _dietro: bool = false            ## l'ultima cosa detta a `guarda_dietro`
 var _bersaglio: bool = false         ## e a `guarda_bersaglio`: si dice solo quando il tasto cambia
@@ -62,6 +64,10 @@ func fotogramma(delta: float) -> void:
 	_camera(delta)
 	_puntatore_perso()
 	hud.aggiorna(delta)
+	# il taccuino si mostra una volta per volo, appena i comandi sono di chi gioca (dopo l'eventuale filmato d'apertura)
+	if Sessione.partita != _taccuino_di and _in_volo() and hud.visible and not hud.filmato and _comandi() != null:      # non nelle riprese né coi piloti finti delle prove
+		_taccuino_di = Sessione.partita
+		apri_taccuino(true)
 
 
 func in_filmato() -> bool:
@@ -108,7 +114,7 @@ func _in_volo() -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if pausa != null or not _in_volo():
+	if pausa != null or foglio != null or not _in_volo():
 		return
 	var finto: bool = e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION
 	if in_filmato():
@@ -126,6 +132,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		apri_pausa()
 	elif premuto == &"carta" or e.is_action_pressed(&"vola_mappa"):
 		hud.ingrandisci()
+	elif (premuto == &"taccuino" or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_O)) \
+			and FoglioMissione.serve(Sessione.partita.missione, hud.dati_missione()):
+		apri_taccuino(false)
 	elif e.is_action_pressed(&"vola_visuale"):
 		cambia_visuale()
 	else:
@@ -220,15 +229,50 @@ func _rilascia() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## alla partenza di una missione di campagna, e toccando il riquadro in alto (o col tasto O)
+func apri_taccuino(alla_partenza: bool) -> void:
+	if foglio != null or pausa != null or not _in_volo() or in_filmato():
+		return
+	var dati: Dictionary = hud.dati_missione()
+	if not FoglioMissione.serve(Sessione.partita.missione, dati):
+		return
+	_rilascia()
+	get_tree().paused = true
+	foglio = FoglioMissione.new()
+	foglio.prepara(dati, hud.obiettivi.stati, alla_partenza, hud.k, hud.area)
+	add_child(foglio)
+	foglio.chiuso.connect(chiudi_taccuino)
+	hud.guida.letti(foglio.pagina.righe)
+	hud.coperto = true
+	hud.visible = false
+
+
+func chiudi_taccuino() -> void:
+	if foglio == null:
+		return
+	foglio.set_process_input(false)      # finché non è tolto davvero non deve mangiare il tocco dopo
+	foglio.hide()
+	foglio.queue_free()
+	foglio = null
+	hud.coperto = false
+	hud.visible = Sessione.partita != null and not hud.filmato
+	if pausa == null:
+		get_tree().paused = false
+
+
 func apri_pausa() -> void:
 	if pausa != null or not _in_volo():
 		return
+	chiudi_taccuino()
 	_rilascia()
 	get_tree().paused = true
 	pausa = PAUSA.instantiate() as PausaVolo
 	pausa.k = hud.k
 	pausa.area = hud.area
 	pausa.scena = hud.scena
+	if FoglioMissione.serve(Sessione.partita.missione, hud.dati_missione()):
+		pausa.missione = hud.dati_missione()
+		pausa.stati = hud.obiettivi.stati
 	pausa.con_inclinazione = hud.schermo_a_tocco() and ComandiGiocatore.inclinazione_possibile()
 	pausa.senza_fine = Sessione.partita is Battaglia and (Sessione.partita as Battaglia).infinita != null
 	add_child(pausa)
@@ -270,10 +314,15 @@ func _lascia(per: StringName) -> void:
 func _schermo_cambiato() -> void:
 	if pausa != null:
 		pausa.ridisponi(hud.k, hud.area)
+	if foglio != null:
+		foglio.punto = hud.k
+		foglio.area = hud.area
+		foglio.disponi()
 
 
 func _partita_iniziata(_p: Partita) -> void:
 	chiudi_pausa()
+	chiudi_taccuino()
 	hud.azzera()
 	hud.visible = true
 
@@ -284,6 +333,8 @@ func _partita_finita(_esito: StringName) -> void:
 
 func _partita_chiusa() -> void:
 	chiudi_pausa()
+	chiudi_taccuino()
+	_taccuino_di = null
 	_rilascia()
 	hud.visible = false
 

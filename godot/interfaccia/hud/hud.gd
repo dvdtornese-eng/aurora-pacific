@@ -42,7 +42,7 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"turbo": ["BOOST", 72.0, 13, TemaUI.CREMA],
 	&"freno": ["", 62.0, 12, TemaUI.CREMA],        ## solo la spia dei freni di picchiata, per chi vola senza tocco
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
-	&"posto": ["", 58.0, 10, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
+	&"posto": ["", 58.0, 11, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
 	&"bersaglio": ["", 46.0, 10, TemaUI.CREMA],    ## tenuto, guarda il nemico agganciato
 }
 
@@ -75,13 +75,13 @@ var stick: Stick
 var segni: Segni
 var caduta: Caduta                   ## dove finirebbe la bomba o il siluro mollato adesso
 var segni_viste: SegniViste          ## il punto dove cade la bomba e il nemico che si sta guardando
-var _con_posto: bool = false         ## c'è il tasto del posto (grandi aerei): quello del bersaglio si scosta
 var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
 var radente: bool = false
 var grande: bool = false             ## la carta è stata toccata: lei e i quadranti sono ingranditi
 var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
+var coperto: bool = false            ## c'è il taccuino aperto: l'HUD gli lascia il posto (lo scrive InterfacciaVolo)
 var picchiata: bool = false
 var _partita: Partita = null         ## quella di cui sono i dati qui sotto
 var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo libero
@@ -183,7 +183,15 @@ func pulsante_interfaccia(p: Vector2) -> StringName:
 		var r: Rect2 = n.get_global_rect()
 		if n.is_visible_in_tree() and p.distance_to(r.get_center()) <= r.size.x / 2.0 + 4.0 * k:
 			return &"pausa" if n is Pulsante else &"carta"
+	for n: Control in [contatori, guida]:      # il riquadro dell'obiettivo riapre il taccuino
+		if n.is_visible_in_tree() and n.get_global_rect().grow(4.0 * k).has_point(p):
+			return &"taccuino"
 	return &""
+
+
+## i dati della missione che si vola (vuoti nei voli liberi e senza partita)
+func dati_missione() -> Dictionary:
+	return _dati
 
 
 # ---------------------------------------------------------------- disposizione
@@ -248,7 +256,7 @@ func disponi() -> void:
 	# sul telefono di lato fra FIRE e la carta ingrandita c'è poco: ci sta solo un poco più in là
 	if telefono and not stretto:
 		posti[&"bersaglio"] = Vector2(50, 95)
-	if _con_posto:
+	if (pulsanti[&"posto"] as Control).visible:     # grandi aerei: il tasto del posto sta lì, quello del bersaglio si scosta
 		posti[&"bersaglio"] = Vector2(85, 141)
 	for nome: StringName in posti:
 		var d: float = PULSANTI[nome][1]
@@ -265,6 +273,12 @@ func disponi() -> void:
 	var lato: float = _lato_strumento(raggi)
 	var angolo: Vector2 = Vector2(dx - lato, alto_a + (52.0 if pausa_sopra else 0.0)) if a_tocco else Vector2(sx, giu - lato)
 	_posa_strumento(angolo, raggi, not a_tocco, mancino)
+	# di lato, con la carta ingrandita, il quadrante della quota scende fin sul tasto del posto: finché è grande il tasto sta sopra la leva
+	var del_posto: Control = pulsanti[&"posto"]
+	var occupato: Rect2 = del_posto.get_meta(&"posto")
+	if [kmh, motore, quota, carta].any(func(s: Control) -> bool: return (s.get_meta(&"posto") as Rect2).intersects(occupato.grow(2.0))):
+		var d: float = PULSANTI[&"posto"][1]
+		_posto(del_posto, Rect2(dx - 192.0 - d, giu - base - 134.0 - d - 4.0, d, d), mancino)
 	_posto(pulsanti[&"pausa"], Rect2(dx - 44.0 if pausa_sopra else dx - lato - 52.0, alto_a, 44, 44), mancino)
 
 	# nell'altro angolo in alto l'obiettivo, e i danni quando ce ne sono
@@ -478,6 +492,8 @@ func _mostra(n: Control, si: bool) -> void:
 	if n.visible != si:
 		n.visible = si
 		_sporco = true
+		if n == pulsanti[&"posto"]:
+			disponi()
 
 
 ## un valore che il nucleo può non avere (salute, munizioni, carico): -1 se non c'è
@@ -493,7 +509,7 @@ func aggiorna(delta: float) -> void:
 	if sorgente != comandi:
 		_collega(sorgente)
 	var p: Partita = Sessione.partita
-	visible = p != null and not filmato
+	visible = p != null and not filmato and not coperto
 	if p == null:
 		return
 	if p != _partita:
@@ -525,6 +541,10 @@ func aggiorna(delta: float) -> void:
 	var sulla_bomba: bool = regia != null and regia.bomba.attiva
 	caduta.trattieni = obiettivi.trattieni(p, _dati) or alla_torretta or sulla_bomba      # dalla torretta il cerchio di caduta non c'entra, e guardando cadere quella sganciata nemmeno
 	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
+	segni.rifornimento = {}
+	var casa: Ponte = (p as Battaglia).benzina.casa(p as Battaglia) if p is Battaglia and io != null and (p as Battaglia).benzina.in_riserva() else null
+	if casa != null and not io.a_terra:
+		segni.rifornimento = {"id": Segni.RISERVA - 1, "pos": casa.punto(0.0, 0.0)}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
 	var quadro: Array = obiettivi.quadro(p, _dati, rimasto == 0)
@@ -591,7 +611,7 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 	guida.in_alto = in_alto
 	if _giro % 6 == 0 or _passo.is_empty():
 		_passo = PassoVolo.ora(p, _dati, obiettivi, segni.obiettivi, senza_carico, _passo)
-	if guida.metti(_passo, obiettivi.stati, delta):
+	if guida.metti(_passo, obiettivi.stati, delta, _dati):
 		_colonna()
 		_sporco = true
 
@@ -600,6 +620,8 @@ func _contatori(p: Partita, io: Aereo, rimasto: int, quadro: Array) -> void:
 	var alto: float = contatori.altezza()
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
 	contatori.metti(quadro, int(p.secondi()), munizioni)
+	var benza: Benzina = (p as Battaglia).benzina if p is Battaglia else null
+	contatori.metti_benzina(benza.da_mostrare() if benza != null and io != null else -1.0, benza != null and benza.in_servizio())
 	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
 	if senza_fine != null:                 # gli obiettivi si riaprono sempre: al posto dei rombi ci sono i punti
 		contatori.metti_punti(senza_fine.punti, senza_fine.molt, senza_fine.appena_fatti(p.secondi(), Contatori.NUOVI_S))
@@ -654,9 +676,6 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	_tasto_del_bersaglio(p, si and posto == null)
 	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and not io.a_terra
 	_mostra(pulsanti[&"posto"], cambiabile)
-	if cambiabile != _con_posto:
-		_con_posto = cambiabile
-		disponi()
 	if cambiabile:
 		pulsanti[&"posto"].metti_testo(NOMI_POSTI.get(posto.nome, "GUNS") if posto != null else "GUNS")
 	_mostra(pulsanti[&"turbo"], si and posto == null)
@@ -758,13 +777,16 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 	f = f.normalized() if f.length() > 0.01 else Vector2(0, -1)
 	var d: Vector2 = Vector2(-f.y, f.x)   # la destra del pilota
 	var contatti: PackedVector3Array = PackedVector3Array()
-	for lista: Array in [p.navi, p.aerei]:
+	# a terra solo ciò che in volo ha un segno: quello che la missione dice di colpire o di difendere
+	for lista: Array in [p.altri, p.navi, p.aerei]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m.visto_come == &"niente":
+			if m == io or not m.vivo or m.visto_come == &"niente" or (lista == p.altri and not segni.segnabile(m)):
 				continue
 			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / carta.portata
-			var specie: int = 4 if m.visto_come == &"ignoto" else (0 if m.pare_nemico(io) else 1) + (2 if m is Nave else 0)
-			contatti.append(Vector3(v.dot(d), v.dot(f), specie))
+			var chi: int = Minimappa.IGNOTO
+			if m.visto_come != &"ignoto":
+				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
+			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))
 

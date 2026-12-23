@@ -96,7 +96,8 @@ Today: survive the storm.,Today: survive the storm.,Oggi: resisti nella tempesta
 Today: survive the aces.,Today: survive the aces.,Oggi: resisti contro gli assi.,Hoy: resiste contra los ases.,Aujourd'hui : tiens face aux as.,Heute: überlebe die Asse.,今日：エースたちを生き残れ。,Hoje: resista contra os ases.
 BATTLES,BATTLES,BATTAGLIE,BATALLAS,BATAILLES,GEFECHTE,空戦,BATALHAS
 "Ten easy steps, three minutes.","Ten easy steps, three minutes.","Dieci passi facili, tre minuti.","Diez pasos fáciles, tres minutos.","Dix étapes faciles, trois minutes.","Zehn leichte Schritte, drei Minuten.",十の簡単な手順、三分。,"Dez passos fáceis, três minutos."
-OPEN BATTLE,OPEN BATTLE,BATTAGLIA APERTA,BATALLA ABIERTA,BATAILLE OUVERTE,OFFENE SCHLACHT,自由な戦い,BATALHA ABERTA
+OPEN BATTLE,OPEN BATTLE,BATTAGLIA APERTA,BATALLA ABIERTA,BATAILLE OUVERTE,OFFENE SCHLACHT,オープンバトル,BATALHA ABERTA
+FREE BATTLE,FREE BATTLE,BATTAGLIA LIBERA,BATALLA LIBRE,BATAILLE LIBRE,FREIE SCHLACHT,フリーバトル,BATALHA LIVRE
 The whole battle: go where you like.,The whole battle: go where you like.,Tutta la battaglia: vai dove vuoi.,Toda la batalla: ve adonde quieras.,Toute la bataille : allez où vous voulez.,"Die ganze Schlacht: flieg, wohin du willst.",戦場のすべて。行き先は自由。,A batalha inteira: vá aonde quiser.
 BATTLE OVER,BATTLE OVER,BATTAGLIA FINITA,BATALLA TERMINADA,BATAILLE TERMINÉE,SCHLACHT VORBEI,戦闘終了,BATALHA ENCERRADA
 BOMBER FORMATION,BOMBER FORMATION,FORMAZIONE DI BOMBARDIERI,FORMACIÓN DE BOMBARDEROS,FORMATION DE BOMBARDIERS,BOMBERVERBAND,爆撃機編隊,FORMAÇÃO DE BOMBARDEIROS
@@ -170,3 +171,5 @@ Black helmet,Black,Nero,Negro,Noir,Schwarz,黒,Preto
 Red helmet,Red,Rosso,Rojo,Rouge,Rot,赤,Vermelho
 Blue helmet,Blue,Blu,Azul,Bleu,Blau,青,Azul
 No band,None,Nessuna,Ninguna,Aucune,Keins,なし,Nenhuma
+Draft: nothing is saved,Draft: nothing is saved,Bozza: non si salva niente,Borrador: no se guarda nada,Brouillon : rien n’est enregistré,Entwurf: nichts wird gespeichert,下書き：何も保存されません,Rascunho: nada é salvo
+Studio,Studio,Studio,Estudio,Studio,Studio,スタジオ,Estúdio
