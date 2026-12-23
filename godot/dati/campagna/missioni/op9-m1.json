@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = mare a est di Luzon, 15 km a ovest della Essex. Il gesto è non fare niente: al primo abbattuto le tre file di Zero si chiudono in cerchio («cerchio», tre pattuglie che partono a nove secondi l'una dall'altra) e ognuno copre la coda di chi ha davanti. Chi resta sopra, vicino e in quota, dopo quarantasei secondi li vede rompere e andare a casa in fila («rompe»); chi scende dentro («dentro») se ne trova otto addosso, e il cerchio si apre solo dopo ottantacinque. Una fila che perde due aerei rinuncia («rinuncia_a, b, c»): disperdere vale quanto abbattere. Quaranta secondi dopo tre picchiatori si voltano verso le navi («tornano»): si perde se la Essex prende due bombe.",
  "id": "op9-m1",
+ "gregario_al_suo_posto": "si aspetta sopra il cerchio: un compagno davanti ci entrerebbe prima di te",
  "formato": 20,
  "durata_prevista_s": [
   200,

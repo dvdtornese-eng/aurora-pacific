@@ -72,9 +72,9 @@ func prova_chi_parte_dal_ponte_lo_trova_in_volo() -> void:
 ## sul telefono c'è un solo tasto: «attacca», e premuto di nuovo «coprimi»
 func prova_il_tasto_del_telefono_da_gli_ordini() -> void:
 	var b: Battaglia = Battaglia.new()
-	b.prepara(Campagna.missione(&"op1-m2"), 1)
+	b.prepara(Campagna.missione(&"op10-s1"), 1)
 	var comandi: ComandiGiocatore = ComandiGiocatore.new()
-	var chi: PilotaMissione = PilotaMissione.per(&"op1-m2", 1) as PilotaMissione
+	var chi: PilotaMissione = PilotaMissione.per(&"op10-s1", 1) as PilotaMissione
 	chi.bravura = 0.5
 	while not b.finita and b.secondi() < 200.0 and (b.nemici_di(b.giocatore.squadra).is_empty() or Ordini.gregari(b).is_empty()):
 		b.eventi.clear()

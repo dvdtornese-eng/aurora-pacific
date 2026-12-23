@@ -4,6 +4,7 @@ extends RefCounted
 ## Se la missione ne ha già uno (chi ti segue col tuo aereo, o un caccia accanto a te) è lui, anche se la storia non lo faceva
 ## obbedire; se no ne nasce uno del tuo aereo.
 ## La missione in cui la storia ti vuole solo lo scrive nei dati: "senza_gregario": "perché".
+## Quella in cui il posto del compagno fa parte della storia: "gregario_al_suo_posto": "perché" (lì non si sposta davanti).
 
 const NOME: StringName = &"gregario_tuo"
 const POSTO := Vector3(40.0, 12.0, 4.0)        ## avanti, destra, su; con chi si segue il giocatore vale 1,6 volte (Compiti._segui)
@@ -35,8 +36,10 @@ static func assicura(b: Battaglia, dati: Dictionary) -> void:
 		elif g.obbedisce and g.ruolo == &"caccia" and g.compito.get("tipo", "") != "guida" and capo.pos.distance_to(io.pos) < VICINO:
 			accanto = true
 	if segue != null:
-		segue.gregario = true
 		segue.obbedisce = true             # anche quello della storia: da qui i tuoi ordini li esegue
+		if dati.has("gregario_al_suo_posto"):     # la missione lo vuole dov'è (lo scrive nei dati, col perché): obbedisce e basta
+			return
+		segue.gregario = true
 		if segue.sq.capo.pos.distance_to(io.pos) < VICINO:
 			_porta_avanti(b, segue)
 	elif not accanto:

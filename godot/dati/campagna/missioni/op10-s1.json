@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il canotto. L'Avenger gira sul canotto per segnarlo; le batterie della Yukikaze sparano all'aereo più vicino: finché chi gioca non le passa sopra, sparano a lui («esca»). L'idrovolante «dumbo» è già in acqua a sud e arriva quando la nave guarda in su. La coppia «a» vuole chi gioca; «b», «c», «e» e «d» mitragliano l'idrovolante finché chi gioca non passa loro davanti (480 metri) o non li colpisce: allora lo inseguono («preso_…»), e dopo 17 secondi chi è rimasto torna dall'idrovolante («torna_…»).",
  "id": "op10-s1",
+ "gregario_al_suo_posto": "sei tu l'esca: il Due resta dietro, se no i cannoni se li prende lui",
  "formato": 11,
  "durata_prevista_s": [
   180,
