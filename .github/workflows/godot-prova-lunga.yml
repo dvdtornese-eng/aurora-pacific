@@ -3,9 +3,6 @@
 name: Prova lunga
 
 on:
-  push:   # provvisorio: il lancio a mano funziona solo da main
-    branches: [claude/project-thread-ui7hnn]
-    paths: [.github/prova-lunga.txt]
   workflow_dispatch:
     inputs:
       minuti:
@@ -28,7 +25,7 @@ jobs:
     steps:
       - name: Minuti chiesti
         env:
-          MINUTI: ${{ inputs.minuti || '12' }}
+          MINUTI: ${{ inputs.minuti }}
         run: |
           [[ "$MINUTI" =~ ^[1-9][0-9]?$ ]] && [ "$MINUTI" -ge 4 ] && [ "$MINUTI" -le 60 ] || { echo "::error::minuti: un numero da 4 a 60"; exit 1; }
       - uses: actions/checkout@v5
@@ -86,9 +83,8 @@ jobs:
       - name: Browser
         run: ${{ matrix.motore == 'safari' && 'sudo safaridriver --enable' || format('godot/strumenti/collaudi/piattaforme/installa-browser.sh {0}', matrix.motore) }}
       - name: In volo per ${{ inputs.minuti }} minuti
-        continue-on-error: ${{ github.event_name == 'push' }}   # misura, non cancello: l'esito si legge nel diario
         env:
-          MINUTI: ${{ inputs.minuti || '12' }}
+          MINUTI: ${{ inputs.minuti }}
         run: node godot/strumenti/collaudi/piattaforme/prova-lunga.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --minuti "$MINUTI"
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
