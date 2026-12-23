@@ -5,18 +5,18 @@
  "versione": 1,
  "veste": "fletcher",
  "misure": [
-  11.3,
-  34.34,
+  11.29,
+  34.33,
   116.1
  ],
  "scatola": [
   [
    -5.651,
-   -4.113,
+   -4.11,
    -58.058
   ],
   [
-   5.649,
+   5.639,
    30.223,
    58.042
   ]
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 45248,
+  "vicino": 45208,
   "lontano": 5800
  },
  "texture_px": 2048,
@@ -125,7 +125,7 @@
   ]
  },
  "da_rifare": [
-  "Gli alberi a treppiede dei Porter non ci sono."
+  "Sovrastrutture e fumaioli sono quelli del Fletcher. [DA VERIFICARE]"
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Porter-class_destroyer [misure DA VERIFICARE]",

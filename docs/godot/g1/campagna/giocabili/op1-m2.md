@@ -33,8 +33,13 @@
 | trasporto | trasporto | -8300, 9300 | 220 | 18 |
 | yubari | incrociatore | -7000, 8700 | 220 | 18 |
 | yayoi | cacciatorpediniere | -9300, 11300 | 220 | 18 |
+| tatsuta | incrociatore | -10400, 10200 | 220 | 18 |
+| mutsuki | cacciatorpediniere | -6100, 10100 | 220 | 18 |
+| mochizuki | cacciatorpediniere | -11500, 8200 | 220 | 18 |
+| oite | cacciatorpediniere | -7700, 11200 | 220 | 18 |
+| kinryumaru | trasporto | -9600, 10300 | 220 | 18 |
 
-Finché manca il modello giusto: `tenryu` usa `nagara`, `kisaragi` usa `mutsuki`, `hayate` usa `mutsuki`, `yayoi` usa `mutsuki`, `kongomaru` usa `trasporto`.
+Finché manca il modello giusto: `tatsuta` usa `nagara`, `mochizuki` usa `mutsuki`, `oite` usa `mutsuki`, `kinryumaru` usa `trasporto`, `tenryu` usa `nagara`, `kisaragi` usa `mutsuki`, `hayate` usa `mutsuki`, `yayoi` usa `mutsuki`, `kongomaru` usa `trasporto`.
 
 ## Come va, secondo per secondo
 

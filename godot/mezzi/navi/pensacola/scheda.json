@@ -6,7 +6,7 @@
  "veste": "minneapolis",
  "misure": [
   19.9,
-  46.21,
+  45.81,
   178.5
  ],
  "scatola": [
@@ -17,7 +17,7 @@
   ],
   [
    9.887,
-   40.379,
+   39.971,
    89.227
   ]
  ],
@@ -26,7 +26,7 @@
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
-  "vicino": 51478,
+  "vicino": 51356,
   "lontano": 5800
  },
  "texture_px": 4096,
@@ -125,7 +125,7 @@
   ]
  },
  "da_rifare": [
-  "Alberi a treppiede assenti; sovrastrutture del New Orleans."
+  "Plancia e fumaioli sono quelli del New Orleans. [DA VERIFICARE]"
  ],
  "fonti": {
   "misure": "https://en.wikipedia.org/wiki/Pensacola-class_cruiser [misure DA VERIFICARE]",
