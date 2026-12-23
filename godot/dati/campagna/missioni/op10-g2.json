@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = dov'era la Yamato alle 9:55 e mezzo, che va a ovest a 20 nodi. La missione è in tempo reale: a 270 secondi sono le dieci. I ricognitori «a», «b», «c» entrano già dentro le nuvole (base a 650 m), senza segno, e scendono sotto in un punto detto per radio («buco_1», «buco_2»): chi è già lì gli arriva in coda. Colpiti abbastanza («via_a» eccetera) rientrano nella nuvola e contano come ricacciati, anche se li colpisce il compagno; dopo un minuto se ne vanno da soli e non contano più. «c» lo prende il Due. I sette in cerchio non attaccano e non hanno segno; «d» ed «e» entrano sopra a chi gioca, dovunque sia. Alle dieci ne servono tre («bastano»); poi si gira verso casa e il taglio in nero porta accanto all'Asashimo, dove si vince sia restando per un giro sia tirando dritto.",
  "id": "op10-g2",
+ "gregario_al_suo_posto": "l'inseguimento fra le nuvole è tuo: il Due ti segue",
  "formato": 11,
  "durata_prevista_s": [
   300,
