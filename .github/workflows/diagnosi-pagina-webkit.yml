@@ -1,0 +1,24 @@
+# Temporaneo: la sola prova della pagina col motore di Safari, sul ramo dell'audio. Si toglie appena il difetto è corretto.
+name: Diagnosi pagina WebKit
+on:
+  push:
+    branches: [claude/project-thread-yynjdl]
+    paths: ['godot/strumenti/web/**', '.github/workflows/diagnosi-pagina-webkit.yml']
+permissions:
+  contents: read
+jobs:
+  pagina:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            godot/strumenti
+            godot/dati
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bash godot/strumenti/collaudi/piattaforme/installa-browser.sh webkit
+      - run: G=0; for i in 1 2 3; do echo "GIRO $i"; node godot/strumenti/web/prova-pagina.mjs --motore webkit || G=1; done; exit $G
