@@ -12,6 +12,8 @@ on:
       - 'godot-prove/**'
       - 'docs/godot/**'
       - '.github/workflows/godot-*.yml'
+      - 'laboratorio/**'                                                  # lo studio delle missioni ha il suo (studio-pubblica.yml)
+      - '.github/workflows/studio-pubblica.yml'
   workflow_dispatch:
 
 concurrency:
