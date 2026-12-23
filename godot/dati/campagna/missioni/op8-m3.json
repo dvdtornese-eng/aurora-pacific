@@ -111,7 +111,7 @@
   {"id": "mai_detto", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "vista", "secondi": 210}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op8-m3.radio.mai_detto", "da": "capo"}]},
   {"id": "indietro", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "p1", "secondi": 0}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}}, {"tipo": "distanza", "a": "giocatore", "b": "capo", "sopra_m": 4200}]}, "ripete_ogni_s": 30, "volte": 6, "allora": [{"tipo": "radio", "battuta": "op8-m3.radio.indietro", "da": "capo", "urgente": true}]}
  ],
- "ripiego_modelli": {"genyomaru": "petroliera", "zuikaku": "shokaku", "junyo": "hiryu", "hiyo": "hiryu", "nagato": "haruna", "haguro": "mogami"},
+ "ripiego_modelli": {"genyomaru": "petroliera", "zuikaku": "shokaku", "junyo": "hiyo", "haguro": "mogami"},
  "storici": [
   {"campo": "ambiente.data", "fatto": "Alle 15:39 del 20 giugno 1944 due Avenger e un Hellcat della Enterprise avvistarono le portaerei giapponesi", "fonti": ["F1"]},
   {"campo": "navi.zuikaku", "fatto": "Dal secondo gruppo di ricerca si vide una portaerei che virava e lasciava una scia in tondo", "fonti": ["F21"]},
