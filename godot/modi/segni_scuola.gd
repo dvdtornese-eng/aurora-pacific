@@ -26,7 +26,7 @@ const TARGA_SUL_TABLET: float = 0.645  ## sul tablet in piedi l'aereo è più gr
 const TARGA_DI_LATO: float = 0.02      ## di lato sta in cima: sotto il mirino coprirebbe il proprio aereo
 const RETICOLO: float = 0.09         ## il mirino dell'HUD col suo spazio attorno, in parti del lato corto
 const SCOPPIO_S: float = 0.35        ## s: la targa salta quando il gesto riesce
-const NEMICI: Dictionary[String, int] = {"mira": 1, "curva": 2, "duello": 2}     ## quanti bersagli ha il passo (per id)
+const NEMICI: Dictionary[String, int] = {"mira": 1, "curva": 2}     ## quanti bersagli ha il passo (per id)
 
 var scena: ScenaVolo = null
 var ok: bool = false                 ## chi gioca sta facendo la cosa giusta, adesso

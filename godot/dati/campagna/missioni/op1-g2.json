@@ -91,7 +91,8 @@
   {"id": "nelle_nuvole", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "due_caccia", "secondi": 12}, {"tipo": "bersagli", "elenco": ["fila_a", "officina", "fila_b", "ricambi"], "in_piedi": {"al_massimo": 3}}, {"tipo": "una", "di": [{"tipo": "nascosto", "chi": "giocatore", "secondi": 2}, {"tipo": "distanza", "a": "giocatore", "b": "pista", "sopra_m": 6800}]}]}, "allora": [{"tipo": "contraerea", "stato": "ferma"}, {"tipo": "compito", "gruppo": "ultimi", "compito": {"tipo": "rientra", "verso": "pista"}}, {"tipo": "radio", "battuta": "op1-g2.radio.bianco", "da": "giocatore", "urgente": true}]},
   {"id": "ali", "se": {"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 5}, "allora": [{"tipo": "gesto", "gruppo": "guida", "gesto": "ali"}, {"tipo": "gesto", "gruppo": "avanti", "gesto": "ali"}, {"tipo": "radio", "battuta": "op1-g2.radio.ali", "da": "giocatore"}]},
   {"id": "tende", "se": {"tipo": "dopo", "innesco": "nelle_nuvole", "secondi": 10}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.tende", "da": "giocatore"}]},
-  {"id": "caduto", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.caduto", "da": "guida", "urgente": true}]}
+  {"id": "caduto", "se": {"tipo": "vivi", "gruppo": "giocatore", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.caduto", "da": "guida", "urgente": true}]},
+  {"id": "asso_in_vista", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 20}, {"tipo": "distanza", "a": "pattuglia", "b": "giocatore", "sotto_m": 3500}]}, "allora": [{"tipo": "radio", "battuta": "op1-g2.radio.asso", "urgente": true}]}
  ],
  "storici": [
   {"campo": "giocatore.pos[1]", "fatto": "Il capo del gruppo segnalò la discesa in planata da 10.000 piedi (3.048 m)", "fonti": ["F29"]},

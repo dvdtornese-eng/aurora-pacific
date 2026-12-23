@@ -798,6 +798,66 @@
    "colore": "#55603F",
    "dentro": 0.012,
    "triangoli": 2000
+  },
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     0,
+     0.6
+    ],
+    [
+     -0.85,
+     0.8
+    ],
+    [
+     -2.3,
+     -0.4
+    ]
+   ],
+   "colore": "#262B27",
+   "ruvido": 0.8,
+   "dentro": 0.02,
+   "triangoli": 1500
+  }
+ ],
+ "nascosti": false,
+ "nascoste": [
+  {
+   "gruppo": "fusoliera",
+   "scatola": [
+    [
+     -0.34,
+     0.34
+    ],
+    [
+     0.56,
+     1.0
+    ],
+    [
+     -0.02,
+     0.3
+    ]
+   ],
+   "tutte": true
+  },
+  {
+   "gruppo": "cofano",
+   "scatola": [
+    [
+     -0.34,
+     0.34
+    ],
+    [
+     0.56,
+     1.0
+    ],
+    [
+     -0.02,
+     0.3
+    ]
+   ],
+   "tutte": true
   }
  ],
  "triangoli": {

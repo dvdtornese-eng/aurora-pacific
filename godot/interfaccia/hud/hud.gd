@@ -44,7 +44,7 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"freno": ["", 62.0, 12, TemaUI.CREMA],        ## solo la spia dei freni di picchiata, per chi vola senza tocco
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
 	&"gregario": ["ATTACK", 56.0, 11, Color(0.5, 0.75, 1.0)],   ## dice cosa farà il gregario se lo premi
-	&"posto": ["", 58.0, 10, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
+	&"posto": ["", 58.0, 11, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
 	&"bersaglio": ["", 46.0, 10, TemaUI.CREMA],    ## tenuto, guarda il nemico agganciato
 }
 
@@ -77,7 +77,6 @@ var stick: Stick
 var segni: Segni
 var caduta: Caduta                   ## dove finirebbe la bomba o il siluro mollato adesso
 var segni_viste: SegniViste          ## il punto dove cade la bomba e il nemico che si sta guardando
-var _con_posto: bool = false         ## c'è il tasto del posto (grandi aerei): quello del bersaglio si scosta
 var radio_rotta: RadioRotta
 var obiettivi: Obiettivi = Obiettivi.new()
 var tela: TelaHud                    ## l'immagine comune
@@ -260,7 +259,7 @@ func disponi() -> void:
 	# sul telefono di lato fra FIRE e la carta ingrandita c'è poco: ci sta solo un poco più in là
 	if telefono and not stretto:
 		posti[&"bersaglio"] = Vector2(50, 95)
-	if _con_posto:
+	if (pulsanti[&"posto"] as Control).visible:     # grandi aerei: il tasto del posto sta lì, quello del bersaglio si scosta
 		posti[&"bersaglio"] = Vector2(85, 141)
 	for nome: StringName in posti:
 		var d: float = PULSANTI[nome][1]
@@ -277,6 +276,12 @@ func disponi() -> void:
 	var lato: float = _lato_strumento(raggi)
 	var angolo: Vector2 = Vector2(dx - lato, alto_a + (52.0 if pausa_sopra else 0.0)) if a_tocco else Vector2(sx, giu - lato)
 	_posa_strumento(angolo, raggi, not a_tocco, mancino)
+	# di lato, con la carta ingrandita, il quadrante della quota scende fin sul tasto del posto: finché è grande il tasto sta sopra la leva
+	var del_posto: Control = pulsanti[&"posto"]
+	var occupato: Rect2 = del_posto.get_meta(&"posto")
+	if [kmh, motore, quota, carta].any(func(s: Control) -> bool: return (s.get_meta(&"posto") as Rect2).intersects(occupato.grow(2.0))):
+		var d: float = PULSANTI[&"posto"][1]
+		_posto(del_posto, Rect2(dx - 192.0 - d, giu - base - 134.0 - d - 4.0, d, d), mancino)
 	_posto(pulsanti[&"pausa"], Rect2(dx - 44.0 if pausa_sopra else dx - lato - 52.0, alto_a, 44, 44), mancino)
 
 	# nell'altro angolo in alto l'obiettivo, e i danni quando ce ne sono
@@ -490,6 +495,8 @@ func _mostra(n: Control, si: bool) -> void:
 	if n.visible != si:
 		n.visible = si
 		_sporco = true
+		if n == pulsanti[&"posto"]:
+			disponi()
 
 
 ## un valore che il nucleo può non avere (salute, munizioni, carico): -1 se non c'è
@@ -593,6 +600,9 @@ func aggiorna(delta: float) -> void:
 	segni.striscia = Rect2(radio.position / k + radio.riquadro.position, radio.riquadro.size) if radio.visible else Rect2()
 	segni.pollice = Rect2(stick.position / k, stick.size / k) if stick.visible else Rect2()
 	segni.cloche = Vector2.ZERO if alla_torretta else Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
+	segni.scelto = regia.bersaglio.chi if regia != null and regia.bersaglio.scelto else -1
+	segni.asso = AssiNemici.id_in(p)
+	segni.asso_nome = str(AssiNemici.di(p.missione).get("nome", ""))
 	segni.aggiorna(p, camera, scena, area, delta)
 	caduta.aggiorna(p, camera, area)
 	segni_viste.regia = regia
@@ -673,9 +683,6 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 		pulsanti[&"gregario"].metti_testo("COVER" if Ordini.attacca_per_me(b) else "ATTACK")
 	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and not io.a_terra
 	_mostra(pulsanti[&"posto"], cambiabile)
-	if cambiabile != _con_posto:
-		_con_posto = cambiabile
-		disponi()
 	if cambiabile:
 		pulsanti[&"posto"].metti_testo(NOMI_POSTI.get(posto.nome, "GUNS") if posto != null else "GUNS")
 	_mostra(pulsanti[&"turbo"], si and posto == null)
@@ -794,6 +801,8 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 func evento(e: Evento) -> void:
 	var io: Aereo = Sessione.partita.giocatore if Sessione.partita != null else null
 	obiettivi.evento(e, io.id if io != null else -1)
+	if e.tipo == Evento.Tipo.SPARO and io != null and e.chi != io.id:
+		segni.ha_sparato(e.chi)
 	if io != null and e.da == io.id and e.chi != io.id:
 		if e.tipo in [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.SILURO_A_SEGNO]:
 			segni.a_segno(false)

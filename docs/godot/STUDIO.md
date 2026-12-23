@@ -7,18 +7,19 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 
 | Cosa | Dove | Nello studio oggi |
 |---|---|---|
+| Missione nuova da zero o partita singola: mappa, il tuo aereo, nemici, quanti, bravura, compagni, ora, tempo | missione (`nuova` nella bozza) | sì, col tasto «Nuova» |
+| Campagne e capitoli tuoi: nome e numero di ogni missione | `campagna`, `capitolo`, `numero` nella bozza | sì |
 | Dove sta ogni cosa: navi, aerei, edifici, contraerea, partenza | missione (JSON) | sì, sulla carta |
 | Ora, tempo, foschia, vento, mappa (fra quelle pronte) | missione | sì |
 | Nemici: quanti, quanto bravi, quanti ti attaccano insieme, contraerea | missione | sì |
 | Obiettivi, stelle, che cosa succede e quando (inneschi) | missione | no |
-| Titolo, luogo, briefing, obiettivi, stelle | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua; la radio no |
+| Titolo, luogo, briefing, obiettivi, stelle, finale | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua (il finale solo nelle missioni nuove, per ora); la radio no |
 | Filmato d'apertura | filmati | no |
 | Battaglia aperta di Midway | `dati/modi/midway.json` | si vede e si cambia; il gioco la leggerà quando è pronta |
 
 ## Che cosa è ancora nel codice
 
-- Il gioco apre una bozza (`?bozza=1`), ma le missioni pubblicate non compaiono ancora nel suo menu.
-- Il menu mostra solo le missioni della campagna; la campagna è fissa a 10 operazioni e 80 missioni.
+- La campagna del gioco è fissa a 10 operazioni e 80 missioni: le tue campagne stanno a parte, nel menu «Studio».
 - I voli liberi (duello, sopravvivenza, battaglia libera) si generano da codice.
 
 ## Che cosa resta a noi
@@ -31,9 +32,10 @@ Mappe nuove, aerei e navi nuovi, voci registrate (una frase nuova si legge a sch
 2. **Prova**: il controllo del gioco (lo stesso delle 80) e i piloti automatici, che dicono se si vince.
 3. **Giocala**: il gioco apre la bozza nel tuo browser. Non salva progressi né punti.
 4. **Pubblica**: lo studio sta su tornil.it dietro l'accesso, solo per te. Il server salva la missione e tiene le versioni di prima.
-   Il gioco la scarica da lì: niente codice, niente IA. Compare in «Le tue missioni», fuori dalla campagna. «Ritira» la toglie.
+   Il gioco la scarica da lì: niente codice, niente IA. Compare nel menu del gioco (tasto con la matita, «Le tue missioni»),
+   per campagna e capitolo, fuori dalla campagna del gioco, e non salva progressi né punti. «Ritira» la toglie.
 
-Sul sito non c'è Node: il controllo del punto 2 andrà portato nel browser, e il server controlla chi sei e la forma del file.
+Sul sito non c'è Node: il controllo del punto 2 gira nel browser, e il server controlla chi sei e la forma del file.
 
 ## Ordine dei pezzi
 
@@ -41,6 +43,7 @@ Sul sito non c'è Node: il controllo del punto 2 andrà portato nel browser, e i
 2. **Fatto**: giocare la bozza nel browser (`godot/avvio/bozza.gd`).
 3. **Fatto**: scrivere titolo, luogo, briefing, obiettivi e stelle dalla pagina. Obiettivi nuovi (condizioni diverse) più avanti.
 4. **Fatto**: studio su tornil.it con il tuo accesso, «Gioca» e «Pubblica», e il tasto con la matita nel menu del gioco (solo per te).
-   Le missioni pubblicate non compaiono ancora nel menu del gioco.
-5. Missione nuova da zero, capitoli e campagne tue.
-6. Partite singole: scegli mappa, aerei e nemici.
+5. **Fatto**: missione nuova da zero, capitoli e campagne tue, e «Le tue missioni» nel menu del gioco.
+6. **Fatto** (prima versione): partite singole con «Nuova»: mappa, aerei, nemici, quanti, bravura, compagni, ora, tempo. Una
+   missione senza campagna sta sotto «Partite singole».
+7. Poi: obiettivi nuovi (scortare, bombardare, affondare), scenario di Midway dallo studio online.
