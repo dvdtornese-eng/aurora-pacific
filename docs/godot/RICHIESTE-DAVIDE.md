@@ -119,3 +119,5 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Le mitragliere girano verso dove si spara, tue e degli altri; sistemare i modelli in Blender | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
 | 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
 | 23/12 | Laboratorio degli scenari, tipo SimCity semplice e grezzo: schieriamo noi, poi può entrare lui a cambiare; solo per noi due (R23-R24) | in corso | «Laboratorio degli scenari» |
+| 23/12 | Sgancio bombe: linea di caduta e telecamera che resta sul punto dove cade; un tasto per guardare al volo il nemico agganciato, come in Ace Combat | in corso (fatto e provato nel cloud, da unire su main; iPhone vero da provare) | «Visuali bomba e bersaglio» |
+| 23/12 | Prendere molti spunti da Ace Combat per l'ecosistema di gioco (solo meccaniche: mai nomi, grafica o suoni loro) | aperta (dopo le due visuali: proposta a scheda) | «Visuali bomba e bersaglio» |

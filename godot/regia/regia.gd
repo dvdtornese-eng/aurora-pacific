@@ -2,11 +2,15 @@ class_name Regia
 extends Node3D
 ## La camera del gioco, una sola. Chi vuole un'inquadratura la chiede qui; nessun altro sposta la camera.
 ##   cambia_vista()  guarda_dietro(sì)  guarda(angoli)  scuoti(forza, pos)  proietta(filmato)  salta()
+##   guarda_bersaglio(sì)  torna_al_volo()   la vista sul bersaglio e quella sul punto dove cade la bomba
 ## Regole di Davide che valgono qui: l'aereo si vede intero; in virata l'orizzonte resta dritto; in volo la camera è ferma e trema
 ## appena, e solo per scoppi e colpi presi; da dietro a tremare è il mondo, l'aereo non si sposta di un pixel.
 
 signal vista_cambiata(v: Vista)
 signal filmato_finito
+
+const VistaBomba := preload("res://regia/vista_bomba.gd")
+const VistaBersaglio := preload("res://regia/vista_bersaglio.gd")
 
 enum Vista { INSEGUI, CABINA, DORSO, ALA, MUSO, CODA, PASSAGGIO, INDIETRO, LIBERA }
 
@@ -40,6 +44,9 @@ var filmato: Filmato                         ## in corso, o null
 ## dove guarda il pilota o la camera libera: x = a destra, y = in alto, rad. Lo scrivono i comandi
 var sguardo: Vector2 = Vector2.ZERO
 var libera_distanza: float = 25.0
+var bomba: VistaBomba = VistaBomba.new()                  ## la camera sul punto in cui cade la bomba
+var bersaglio: VistaBersaglio = VistaBersaglio.new()      ## la camera sul nemico, finché si tiene il tasto
+var _era_presso: bool = false
 
 var _indietro: bool = false
 var _mira_posto: Vector3 = Vector3.ZERO      ## lo sguardo alla torretta o al traguardo, liscio
@@ -73,6 +80,9 @@ func _origine_spostata(salto: Vector3) -> void:
 
 func inquadra(v: VistaMezzo) -> void:
 	_soggettiva(false)
+	bomba.chiudi()
+	if not is_instance_valid(soggetto) or v.mezzo != soggetto.mezzo:
+		bersaglio.azzera()
 	soggetto = v
 	if vista == Vista.CABINA and not ha_cabina(v):
 		vista = Vista.INSEGUI
@@ -118,6 +128,25 @@ func guarda_dietro(si: bool) -> void:
 	_indietro = si
 
 
+## finché è vero si guarda il nemico agganciato (o il più vicino)
+func guarda_bersaglio(si: bool) -> void:
+	if Sessione.partita == null or filmato != null:
+		return
+	if si and _al_posto() != null:
+		return                      # dalla torretta si guarda già dove si spara
+	bersaglio.premi(si, Sessione.partita)
+	if bersaglio.aperta:
+		bomba.chiudi()
+
+
+## via dalle viste della bomba e del bersaglio: si torna a quella di sempre
+func torna_al_volo() -> void:
+	if bomba.attiva:
+		bomba.chiudi()
+		_pronta = false
+	bersaglio.chiudi()
+
+
 ## uno scoppio, un colpo preso. forza 0..1 a bruciapelo; pos in coordinate vere (INF = addosso), raggio = dove non si sente più
 func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> void:
 	var vicino: float = 1.0
@@ -128,8 +157,11 @@ func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> 
 
 ## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
 func evento(e: Evento) -> void:
+	_bombe(e)
 	if e.tipo != Evento.Tipo.ABBATTUTO or soggetto == null or e.da != soggetto.mezzo.id or not viste.has(e.chi):
 		return
+	if bomba.attiva or bersaglio.aperta:
+		return                      # chi sta guardando altrove non viene portato da un'altra parte
 	if filmato != null or _tempo - _ultima_ripresa < RIPOSO_RIPRESE or not Impostazioni.leggi("gioco/riprese"):
 		return
 	var preda: Vector3 = viste[e.chi].global_position
@@ -141,6 +173,18 @@ func evento(e: Evento) -> void:
 	proietta(Filmato.abbattimento(e.chi, lato if lato != 0.0 else 1.0))
 
 
+## le bombe di chi gioca: allo sgancio la camera va sul punto in cui cadranno
+func _bombe(e: Evento) -> void:
+	var p: Partita = Sessione.partita
+	if p == null or p.giocatore == null or soggetto == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
+		return
+	if e.tipo == Evento.Tipo.SGANCIO and e.chi == p.giocatore.id and e.nome == &"bomba" and filmato == null:
+		bersaglio.chiudi()
+		bomba.sganciata(p, p.giocatore)
+	elif e.tipo == Evento.Tipo.SCOPPIO_BOMBA and e.da == p.giocatore.id:
+		bomba.scoppio(e.pos)
+
+
 func proietta(f: Filmato) -> void:
 	if filmato != null:
 		filmato.finisci()
@@ -150,6 +194,7 @@ func proietta(f: Filmato) -> void:
 
 ## il giocatore tocca lo schermo: si torna subito al gioco
 func salta() -> void:
+	torna_al_volo()
 	if filmato != null:
 		_chiudi_filmato()
 
@@ -177,6 +222,10 @@ func aggiorna(delta: float) -> void:
 
 ## mette la camera dove la vuole la vista scelta. Restituisce il punto attorno a cui può tremare (INF = trema tutta)
 func camera_di_gioco(delta: float) -> Vector3:
+	return _sopra_le_viste(delta, _camera_scelta(delta))
+
+
+func _camera_scelta(delta: float) -> Vector3:
 	var t: Transform3D = soggetto.global_transform.orthonormalized()
 	_su = _sopra_del_volo(t, delta)
 	var posti: Object = _al_posto()
@@ -203,6 +252,55 @@ func camera_di_gioco(delta: float) -> Vector3:
 		_:
 			_attaccata(t, v)
 	return centro
+
+
+## la vista sulla bomba e quella sul bersaglio stanno sopra quella scelta: entrano girando attorno all'aereo
+func _sopra_le_viste(delta: float, centro: Vector3) -> Vector3:
+	var p: Partita = Sessione.partita
+	if p == null or p.giocatore == null or soggetto.mezzo != p.giocatore or vista == Vista.LIBERA:
+		return centro
+	bersaglio.avanza(p, delta)
+	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
+	var apertura: float = soggetto.misure().x
+	var aereo: Vector3 = soggetto.global_position
+	if bomba.attiva and not bomba.avanza(p, delta):
+		bomba.chiudi()
+		_pronta = false
+		if _era_presso:
+			return _camera_scelta(0.0)          # si torna dal punto con uno stacco, non volando per due chilometri
+	if bomba.attiva:
+		var b: Array = bomba.inquadratura(aereo, apertura, in_piedi, delta)
+		_soggettiva(false)
+		camera.near = VICINO
+		var presso: bool = bomba.vicina
+		_era_presso = presso
+		_metti_vista_sopra(b[0], b[1], aereo, 1.0 if presso else 1.0 - exp(-9.0 * bomba.da_quanto()))
+		return Vector3.INF if presso else aereo
+	_era_presso = false
+	if bersaglio.quanto > 0.0 and viste.has(bersaglio.chi):
+		var v: Array = bersaglio.inquadratura(aereo, apertura, viste[bersaglio.chi].global_position)
+		_soggettiva(false)
+		camera.near = VICINO
+		_metti_vista_sopra(v[0], v[1], aereo, smoothstep(0.0, 1.0, bersaglio.quanto))
+		return aereo
+	return centro
+
+
+## dalla camera di adesso (k = 0) a quella voluta (k = 1), girando attorno all'aereo dalla parte più corta
+func _metti_vista_sopra(voluta: Transform3D, campo: float, aereo: Vector3, k: float) -> void:
+	if k < 1.0:
+		var qui: Transform3D = camera.global_transform.orthonormalized()
+		var a: Vector3 = qui.basis.get_euler()
+		var b: Vector3 = voluta.basis.get_euler()
+		var giro: Basis = Basis.from_euler(Vector3(lerp_angle(a.x, b.x, k), lerp_angle(a.y, b.y, k), lerp_angle(a.z, b.z, k)))
+		var da: Vector3 = qui.basis.inverse() * (qui.origin - aereo)
+		var fino: Vector3 = voluta.basis.inverse() * (voluta.origin - aereo)
+		voluta = Transform3D(giro, aereo + giro * da.lerp(fino, k))
+		campo = lerpf(camera.fov, campo, k)
+	var o: Vector3 = voluta.origin
+	o.y = maxf(o.y, _suolo(o) + SOPRA_SUOLO)
+	camera.global_transform = Transform3D(voluta.basis, o)
+	camera.fov = campo
 
 
 func _sopra_del_volo(t: Transform3D, delta: float) -> Vector3:

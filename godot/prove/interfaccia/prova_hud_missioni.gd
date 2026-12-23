@@ -692,11 +692,12 @@ func prova_segni_sul_ponte() -> void:
 
 
 ## Davide, 22/12: «troppi pulsanti, visuali, carrello e tutto»: col dito due, tre quando c'è qualcosa da sganciare, e la pausa
+## Il 23/12 ne ha chiesto uno in più, quello che guarda il nemico agganciato: c'è solo quando un nemico c'è
 func prova_col_tocco_pochi_pulsanti() -> void:
 	for formato: String in Banco.FORMATI:
 		if Banco.FORMATI[formato][2] == 0:
 			continue
-		for caso: Array in [["op3-m1", [&"fuoco", &"pausa", &"turbo"]], ["op3-m3", [&"fuoco", &"pausa", &"sgancio", &"turbo"]]]:
+		for caso: Array in [["op3-m1", [&"bersaglio", &"fuoco", &"pausa", &"turbo"]], ["op3-m3", [&"bersaglio", &"fuoco", &"pausa", &"sgancio", &"turbo"]]]:
 			var p: Missione = Missione.new()
 			var b: Banco = _banco(caso[0], p, formato)
 			p.gregari = 1

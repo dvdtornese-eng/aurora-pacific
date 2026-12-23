@@ -120,7 +120,7 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 				_accendi(b)
 				await fotogrammi(1)   # disegna davvero: un errore in un _draw si vede solo così
 				# senza tocco restano i fissi e la spia del carico
-				var attesi: int = 15 if Banco.FORMATI[formato][2] == 1 else 12     # con la guida («che cosa fare adesso») e la barra della salute
+				var attesi: int = 16 if Banco.FORMATI[formato][2] == 1 else 12     # con la guida («che cosa fare adesso»), la barra della salute e, col dito, il tasto del bersaglio
 				uguale(b.hud.elementi().size(), attesi, "%s %s: elementi accesi" % [formato, lingua])
 				for giro: String in ["", " ingranditi"]:
 					for d: String in _difetti(b, formato):
