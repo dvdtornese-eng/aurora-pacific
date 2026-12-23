@@ -236,6 +236,40 @@ func prova_niente_cubetti_e_niente_palline_in_fila() -> void:
 	verifica(passo < float(fumo["r0"][0]) * 0.7, "uno sbuffo ogni %.1f m, largo almeno %.1f: si toccano" % [passo, float(fumo["r0"][0]) * 2.0])
 
 
+## 23/12, G3: niente scatti in volo. Le maglie dei colpi di tutti gli aerei della partita (anche delle ondate che aspettano) si fanno
+## all'inizio, e nessuno shader degli effetti è preso al volo: liberato alla chiusura della scena, il programma si rifarebbe in battaglia
+func prova_niente_si_prepara_in_volo() -> void:
+	var presi_al_volo: PackedStringArray = []
+	for via: String in _sorgenti("res://effetti"):
+		if via.contains("/trailer/"):
+			continue
+		for riga: String in FileAccess.get_file_as_string(via).split("\n"):
+			if riga.contains(".gdshader\"") and riga.contains("load(") and not riga.contains("preload("):
+				presi_al_volo.append("%s: %s" % [via.get_file(), riga.strip_edges()])
+	verifica(presi_al_volo.is_empty(), "shader presi con load(): %s" % [presi_al_volo])
+	var partita: Battaglia = Battaglia.new()
+	partita.prepara(Modi.missione(&"atollo", {"seme": 7}), 7)
+	var vie: PackedStringArray = Effetti.maglie_di(partita, true)
+	verifica(vie.size() >= 6, "battaglia aperta: %d modelli di aereo preparati prima del volo" % vie.size())
+	DanniVisibili.prepara_maglie(vie)
+	for g: GruppoMissione in partita.elenco:
+		for a: Aereo in g.membri:
+			var s: SchedaMezzo = SchedaMezzo.di(a.tipo)
+			var via: String = Rottami.via_maglia(s.id, true, ResourceLoader.exists) if s != null else ""
+			verifica(via == "" or not ResourceLoader.exists(via) or DanniVisibili.pronta(via), "%s: il %s non è pronto" % [g.nome, a.tipo])
+	DanniVisibili.prepara_maglie([])
+
+
+func _sorgenti(cartella: String) -> PackedStringArray:
+	var r: PackedStringArray = []
+	for f: String in DirAccess.get_files_at(cartella):
+		if f.ends_with(".gd"):
+			r.append(cartella.path_join(f))
+	for d: String in DirAccess.get_directories_at(cartella):
+		r.append_array(_sorgenti(cartella.path_join(d)))
+	return r
+
+
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito
 func prova_il_fumo_esce_dal_motore_colpito() -> void:
 	var fx: Effetti = _effetti()

@@ -127,6 +127,26 @@ func _partita_iniziata(p: Partita) -> void:
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
 	notte.piste.prepara(p)
+	DanniVisibili.prepara_maglie(maglie_di(p, rottami.telefono))
+
+
+## le maglie tagliate di tutti gli aerei che la partita può far volare: chi c'è già e i gruppi che aspettano. Fatte qui, col sipario
+## giù, l'arrivo di un'ondata non ferma più il gioco
+static func maglie_di(p: Partita, telefono: bool) -> PackedStringArray:
+	var aerei_tutti: Array[Aereo] = []
+	if p != null:
+		aerei_tutti.append_array(p.aerei)
+	if p is Battaglia:
+		for g: GruppoMissione in (p as Battaglia).elenco:
+			aerei_tutti.append_array(g.membri)
+	var vie: PackedStringArray = []
+	for a: Aereo in aerei_tutti:
+		var s: SchedaMezzo = SchedaMezzo.di(a.tipo)
+		if s != null:
+			var via: String = Rottami.via_maglia(s.id, telefono, ResourceLoader.exists)
+			if ResourceLoader.exists(via) and not via in vie:
+				vie.append(via)
+	return vie
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -172,6 +192,8 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 	match cosa:
 		&"scie": nastri.mostra(dove)
 		&"feriti", &"rottami", &"monconi":
+			for chi: int in viste:                   # tutti i modelli della partita, dentro la barra di attesa
+				danni.conosci(_tipo(chi))
 			for chi: int in viste:
 				var t: Rottami.Tipo = _tipo(chi)
 				if t == null:
