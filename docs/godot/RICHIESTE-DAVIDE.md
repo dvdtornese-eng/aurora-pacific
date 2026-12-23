@@ -38,48 +38,48 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno |
 | 16/12 | Spari con un audio serio | provata | |
 | 16/12 | Lezioni di volo con segni 3D da rosso a verde, in un volo solo | da provare | «Guidare il giocatore» |
-| 16/12 | Scie bianche alle ali in virata stretta, a linea unica e non a puntini | da provare | nessuno |
-| 16/12 | Hangar: scelta dell'armamento; aiuto a schermo per razzi e bombe | da provare | |
+| 16/12 | Scie bianche alle ali in virata stretta, a linea unica e non a puntini | provata (23/12: vista in virata stretta, linea unica alle due estremità) | nessuno |
+| 16/12 | Hangar: scelta dell'armamento; aiuto a schermo per razzi e bombe | provata (23/12: tasto del carico in hangar e pulsante di sgancio col conteggio; con i razzi il tasto ora dice «razzi») | |
 | 16/12 | Hangar: scelta del pilota | in corso (con l'officina) | «Personalizzazione e progressione» |
 | 16/12 | Hangar: tipo di munizioni, con o senza traccianti | in corso (nastro nell'officina) | «Personalizzazione e progressione» |
 | 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | |
-| 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | da provare | nessuno |
-| 16/12 | Se volo giapponese, gregari del mio aereo e nemici americani (e viceversa) | da provare | nessuno |
+| 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | provata (23/12: foto Wildcat e Hellcat; all'Hellcat e al Claude mancavano gli attacchi, corretto con controllo) | nessuno |
+| 16/12 | Se volo giapponese, gregari del mio aereo e nemici americani (e viceversa) | provata (23/12: in dogfight, battaglia libera, sopravvivenza e infinita gregari e nemici si scambiano) | nessuno |
 | 16/12 | Pilota e persone più umani (mani, viso, texture) | da provare | «Far parlare i personaggi» |
 | 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Riempire ogni battaglia» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare | nessuno |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (23/12: in 56 missioni su 80 nessun gregario risponde; dove c'è, il posto è 60 m dietro e non si vede) | nessuno |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
 | 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
-| 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | da provare | nessuno |
+| 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata (23/12: al massimo 0,9 m e solo sulle isole, prova «prova_isole») | nessuno |
 | 17/12 | Solo navi e portaerei d'epoca | da provare (online il 23/12: nessuna missione usa più un ripiego) | |
-| 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | da provare | nessuno |
-| 17/12 | Video con Hellcat o F4U contro un giapponese, mai il P-51, mai l'aereo giallo e grigio; spari da gioco vero | da provare | nessuno |
+| 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | **aperta** (23/12: aerei si muovono, pilota gira la testa, mani ferme; la bocca non si muove) | nessuno |
+| 17/12 | Video con Hellcat o F4U contro un giapponese, mai il P-51, mai l'aereo giallo e grigio; spari da gioco vero | provata (23/12: F4U contro Zero, niente P-51 né aereo giallo e grigio) | nessuno |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |
 | 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (in Godot non verificato) | «Migliorare suoni» |
 | 18/12 | Semaforo: uno solo pubblica alla volta | provata | |
 | 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace; la notte del 22 metà delle nuvole e riflessi del sole sugli aerei) | |
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | |
-| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare | nessuno |
-| 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | da provare | |
-| 18/12 | Battaglia libera: hangar come un garage, si sceglie il carico | da provare | |
-| 18/12 | Aerei puliti nel menu; si possono pilotare anche i bombardieri | da provare | nessuno |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (23/12: in hangar i carrelli sono giusti; l'atterraggio non è stato guardato qui) | nessuno |
+| 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata (prova «prova_foto» verde il 23/12) | |
+| 18/12 | Battaglia libera: hangar come un garage, si sceglie il carico | provata (23/12: tasto «Carico» in hangar; il carico appeso si vede in volo, non in hangar) | |
+| 18/12 | Aerei puliti nel menu; si possono pilotare anche i bombardieri | da provare (23/12: aerei puliti in hangar; i bombardieri da pilotare non guardati qui) | nessuno |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | «Riempire ogni battaglia» |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare | |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (23/12: cabine di Wildcat e Hellcat pulite guardando avanti; sotto la cloche non si vede da quella camera) | |
 | 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare | |
 | 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 18/12 | Niente scritte in sovraimpressione: le informazioni via radio | provata | |
 | 18/12 | Su iPhone di lato si vede l'aereo intero, non solo la coda | provata | |
-| 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | da provare | |
-| 18/12 | Due aerei non si compenetrano (gregari uno dentro l'altro) | da provare (in Godot non verificato) | nessuno |
+| 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata (23/12: colpi infiniti, nessun carico, nessun atterraggio) | |
+| 18/12 | Due aerei non si compenetrano (gregari uno dentro l'altro) | provata (23/12: 80 missioni simulate, nessun compagno dentro l'altro; una volta due aerei delle isole a 7,7 m nella battaglia libera) | nessuno |
 | 18/12 | Hangar come scena 3D vera, mai un menu piatto | provata | |
 | 22/12 | Direttiva 2.0, gate G0-G9 | in corso (G4) | «Costruire la base in Godot» |
 | 22/12 | Gioco portato su Godot e giocabile come web app su tornil.it | provata | |
 | 22/12 | Web app da iPhone e tablet | da provare su apparecchi veri | |
-| 22/12 | Tastiera e controller PlayStation | da provare (mai con un controller vero) | nessuno |
-| 22/12 | Icona della web app in tornil che apre il gioco nuovo | da provare | |
+| 22/12 | Tastiera e controller PlayStation | da provare (23/12: con controller finto dal menu al volo, prove tastiera e controller verdi; mai con un controller vero) | nessuno |
+| 22/12 | Icona della web app in tornil che apre il gioco nuovo | provata (23/12: dal Portale la scheda apre il gioco nuovo) | |
 | 22/12 | Spari con fisica e particelle; i colpi devono colpire | provata (gli piacciono) | |
 | 22/12 | iPhone e tablet: pochi pulsanti (stile Call of Duty Mobile), carrello, rallentamento e atterraggio automatici | da provare | |
 | 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | da provare | |
@@ -87,7 +87,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 22/12 | Video di presentazione, primo impatto, peso ridotto, modelli e texture rifiniti | da provare | «Rifare il menu» |
 | 22/12 | Colpo a segno: suono di carlinga, meno fumo, segno sul mirino | da provare | «Migliorare suoni» |
 | 22/12 | Motore e spari più forti; musica che segue la partita | da provare | «Migliorare suoni» |
-| 22/12 | Testo della radio piccolo di lato | da provare | |
+| 22/12 | Testo della radio piccolo di lato | provata (23/12: piccolo, in alto a sinistra, visto in volo) | |
 | 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | da provare | «Rifare il menu» |
 | 22/12 | Inseguimenti piacevoli, più caos e movimento | da provare | «Riempire ogni battaglia» |
 | 22/12 | In ogni partita tante navi, aerei, carri ed esplosioni | da provare | «Riempire ogni battaglia» |
