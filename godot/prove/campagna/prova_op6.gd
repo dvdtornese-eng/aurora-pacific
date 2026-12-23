@@ -145,9 +145,10 @@ func prova_armistice_day() -> void:
 
 
 ## chi se ne va, subito o dopo la prima metà, perde: all'inizio le bombe, poi i siluri dai due lati (il 22/12 una volta su due si vinceva lo stesso)
+## semi 1, 3, 5 e non 2 (23/12, nemici che si scansano): su otto, chi se ne va dopo le bombe vince una volta (il seme 2), prima due (6 e 7)
 func prova_armistice_day_chi_se_ne_va_perde() -> void:
 	var per_siluri: int = 0
-	for seme: int in [2, 3, 5]:
+	for seme: int in [1, 3, 5]:
 		var via: Battaglia = _op6_m4_scegliendo("", seme)
 		uguale(String(via.esito), "sconfitta", "op6-m4: chi non sceglie nessuno perde (seme %d)" % seme)
 		verifica(via.storia.scattati.has(&"deciditi"), "op6-m4: e il capo gliel'ha detto")

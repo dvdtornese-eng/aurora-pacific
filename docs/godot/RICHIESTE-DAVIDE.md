@@ -47,7 +47,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
-| 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
+| 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | da provare | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono un tocco sull'occhio dà ATTACCA/COPRI, due cambiano nemico) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
