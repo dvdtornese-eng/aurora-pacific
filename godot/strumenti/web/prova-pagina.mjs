@@ -239,6 +239,7 @@ try {
   await svelta.close();
   // Safari tiene da parte la pagina lasciata: la grafica si libera, e chi torna indietro trova un gioco che riparte
   const tenuta = await contesto.newPage();
+  await tenuta.addInitScript(() => { window.__blocchi = 0; const Vero = window.ArrayBuffer; window.ArrayBuffer = new Proxy(Vero, { construct: (B, a) => { if (a[0] === 32 << 20) window.__blocchi++; return new B(...a); } }); });
   await tenuta.goto(URL_GIOCO);
   await tenuta.waitForFunction(() => window.__arrivati, null, { timeout: 20000 });
   prova('pagina lasciata ma tenuta da parte: libera la grafica senza dire che è un guasto', await tenuta.evaluate(async () => {
@@ -247,8 +248,17 @@ try {
     await new Promise((f) => setTimeout(f, 300));
     return gl.isContextLost() && !document.querySelector('.guasto');
   }));
+  prova('  la prima volta non fa posto a nessuno', await tenuta.evaluate(() => window.__blocchi) === 0);
   await tenuta.evaluate(() => { window.__vecchia = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
   prova('  e tornando indietro il gioco riparte', await tenuta.waitForFunction(() => !window.__vecchia && window.__arrivati, null, { timeout: 20000 }).then(() => true, () => false));
+  prova('  e riaperto nella stessa scheda chiede al browser di buttare il motore di prima', await tenuta.evaluate(() => window.__blocchi) === 16);
+  // chi se ne va davvero (pagina non tenuta) deve lasciare la scheda grafica lo stesso: è il caso di tornil.it, che dice «no-store»
+  prova('pagina lasciata per sempre: libera la grafica', await tenuta.evaluate(async () => {
+    const gl = document.getElementById('canvas').getContext('webgl2');
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+    await new Promise((f) => setTimeout(f, 300));
+    return gl.isContextLost() && !document.querySelector('.guasto');
+  }));
   await tenuta.goto(URL_GIOCO.replace('gioco/', ''));
   await tenuta.close();
   // nel Portale il gioco sta in un riquadro: uscire porta via la pagina intera. L'icona per la schermata Home sta fuori dall'accesso

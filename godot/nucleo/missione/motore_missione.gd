@@ -375,6 +375,10 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 			return esito == StringName(c["stato"])
 		"fase":
 			return fase == StringName(c["id"])
+		"ondata":                                      # un'ondata di una battaglia che non finisce ha fatto quello che poteva: com'è andata?
+			var o: Ondate = b.infinita.ondate
+			var chi: StringName = StringName(c["id"])
+			return o.finita(chi) and o.ultimo[chi].danni <= int(c.get("danni_al_massimo", 1 << 30)) and o.ultimo[chi].tornano >= int(c.get("tornano", 0))
 		"quota":
 			return _estremi(b, StringName(c["chi"]), func(m: Mezzo) -> float: return m.pos.y, c, "sotto_m", "sopra_m")
 		"velocita":

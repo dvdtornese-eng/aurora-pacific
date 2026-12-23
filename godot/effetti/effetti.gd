@@ -20,7 +20,7 @@ const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "de
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"sfondo"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -37,7 +37,6 @@ var rovesci: Rovesci = Rovesci.new()
 var vetro: GocceVetro = GocceVetro.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
-var sfondo: BattagliaSfondo = BattagliaSfondo.new()     ## la battaglia viva attorno (sfondo/): si vede e non decide niente
 var veicoli: VeicoliVisti = VeicoliVisti.new()          ## carri e jeep veri degli agenti (agenti/)
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
@@ -55,19 +54,8 @@ var _primo_passo: int = -1                         ## il primo passo di simulazi
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, sfondo, veicoli]:
+	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, veicoli]:
 		add_child(n)
-	sfondo.traccianti = traccianti
-	sfondo.nastri = nastri
-	sfondo.colonne = terra.colonne
-	sfondo.suolo = _suolo
-	sfondo.scossa = func(pos: Vector3, forza: float) -> void:
-		if _scena != null:
-			_scena.regia.scuoti(forza, pos, 450.0)
-	sfondo.rumore = func(pos: Vector3, forza: float) -> void:
-		var audio: Node = _scena.pezzi.get(&"audio") if _scena != null else null
-		if audio != null and audio.has_method(&"botto"):
-			audio.call(&"botto", pos, forza)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
 	navi.scoppi = scoppi
@@ -94,7 +82,6 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	scie.imposta_profilo(p)
 	danni.imposta_profilo(p)
 	rottami.imposta_profilo(p)
-	sfondo.imposta_profilo(p)
 	_tipi.clear()
 
 
@@ -106,7 +93,6 @@ func imposta_camera(c: Camera3D) -> void:
 	terra.imposta_camera(c)
 	notte.imposta_camera(c)
 	rovesci.camera = c
-	sfondo.imposta_camera(c)
 
 
 func imposta_scena(s: ScenaVolo) -> void:
@@ -119,7 +105,6 @@ func imposta_scena(s: ScenaVolo) -> void:
 	if not Sessione.partita_iniziata.is_connected(_partita_iniziata):
 		Sessione.partita_iniziata.connect(_partita_iniziata)
 		Sessione.partita_chiusa.connect(svuota)
-		Sessione.partita_chiusa.connect(sfondo.togli)
 
 
 func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
@@ -128,7 +113,6 @@ func metti_viste(v: Dictionary[int, VistaMezzo]) -> void:
 	navi.viste = v
 	terra.viste = v
 	notte.viste = v
-	sfondo.viste = v
 
 
 func _partita_iniziata(p: Partita) -> void:
@@ -137,8 +121,7 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
-	sfondo.giocatore = aerei.giocatore
-	sfondo.prepara(p, _scena.missione if _scena != null else {})
+	notte.piste.prepara(p)
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -151,7 +134,6 @@ func stacco(p: Partita) -> void:
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
 	rovesci.prepara(p.ambiente)
-	sfondo.prepara(p, _scena.missione if _scena != null else {})
 
 
 func svuota() -> void:
@@ -171,7 +153,6 @@ func svuota() -> void:
 	_fumano.clear()
 	danni.svuota()
 	rottami.svuota()
-	sfondo.svuota()
 	_tipi.clear()
 	_interi.clear()
 	_arrivi.clear()
@@ -209,8 +190,8 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 			notte.luci.alone(dove, 6.0, 1.0, LuciNotte.LAMPADA)
 			notte.luci.finisci()
 		&"rovescio": rovesci.mostra(sul_mare)
-		&"sfondo": sfondo.mostra(dove)
 		&"gocce": vetro.mostra(self, dove)
+		&"veicoli": veicoli.mostra(dove)
 
 
 func fotogramma(_delta: float) -> void:
@@ -219,7 +200,6 @@ func fotogramma(_delta: float) -> void:
 	aerei.fotogramma()
 	navi.fotogramma()
 	terra.fotogramma()
-	sfondo.fotogramma()
 	_in_acqua()
 	_razzi()
 	luci.fotogramma()
@@ -292,7 +272,6 @@ func spegni(id: int) -> void:
 
 
 func evento(e: Evento) -> void:
-	sfondo.evento(e)
 	match e.tipo:
 		Evento.Tipo.SPARO: _sparo(e)
 		Evento.Tipo.COLPO_AEREO:
