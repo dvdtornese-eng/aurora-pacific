@@ -134,7 +134,7 @@ func _allinea() -> void:
 		if not viste.has(m.id):
 			var v: VistaMezzo = _vista_per(m)
 			palcoscenico.add_child(v)
-			v.prepara(m, profilo)
+			v.prepara(m, profilo, AssiNemici.scritte(p, m.id))
 			viste[m.id] = v
 			if m is Ordigno:
 				_parte_da_dove_era(m as Ordigno, v as VistaOrdigno)

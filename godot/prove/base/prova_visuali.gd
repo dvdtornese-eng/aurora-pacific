@@ -398,6 +398,44 @@ func prova_chi_ti_spara_in_coda_ha_un_segno_dalla_sua_parte() -> void:
 	_via_il_telefono(prima)
 
 
+func prova_l_asso_ha_il_nome_sul_riquadro_e_la_sua_livrea() -> void:
+	var prima: Vector2i = _telefono()
+	scena = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
+	radice.add_child(scena)
+	battaglia = Battaglia.new()
+	mano = Mano.new()
+	Sessione.inizia(battaglia, Campagna.missione(&"op2-m3").duplicate(true), 1, mano)
+	Sessione.evento.connect(_senti)
+	var id: int = AssiNemici.id_in(battaglia)
+	battaglia.entra(&"zero")
+	_passi(3)
+	var io: Aereo = battaglia.giocatore
+	var lui: Aereo = battaglia.mezzo(id) as Aereo
+	lui.pos = io.pos + io.avanti() * 500.0
+	lui.vel = io.vel
+	for x: VistaMezzo in scena.viste.values():
+		x.passo_fatto()
+		x.stacca()
+	scena._process(1.0 / 60.0)
+	_passi(2)
+	var hud: HudVolo = scena.find_child("Hud", true, false) as HudVolo
+	uguale(hud.segni.asso, id, "l'HUD sa chi è l'asso")
+	uguale(hud.segni.asso_nome, "KAGAMI", "e come si chiama")
+	var segno: Variant = null
+	for i: int in hud.segni.quanti:
+		if hud.segni.segni[i].id == id:
+			segno = hud.segni.segni[i]
+	verifica(segno != null and segno.alta > 20.0 + 1.0, "la sua targhetta ha la riga del nome")
+	verifica((scena.viste[id] as VistaMezzo).find_child("Scritte", true, false) != null, "è dipinto da asso")
+	for x: int in scena.viste:
+		if x != id and x != io.id and battaglia.mezzo(x) is Aereo:
+			verifica((scena.viste[x] as VistaMezzo).find_child("Scritte", true, false) == null, "gli altri no")
+			break
+	verifica(lui.scritte.is_empty(), "la simulazione non è toccata")
+	_chiudi_volo()
+	_via_il_telefono(prima)
+
+
 func prova_il_tasto_col_dito_e_sulla_tastiera() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato")
 	for i: int in 16:

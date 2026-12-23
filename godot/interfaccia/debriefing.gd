@@ -113,6 +113,7 @@ func imposta_esito(p: Partita) -> void:
 		dati["stelle"] = [true, false, false]
 	dati.merge(_resoconto, true)
 	dati["dati_missione"] = missione
+	dati["asso"] = AssiNemici.preso(p)
 	rapporto = Archivio.fine_missione(dati)
 	if id == "sopravvivenza":
 		_conta_le_ondate(p)
@@ -342,6 +343,8 @@ func _premi() -> PackedStringArray:
 		r.append(Traduzioni.t("Promoted to {}.", [RegoleCarriera.NOMI_GRADO[rapporto["promozione"]]]))
 	for m: String in rapporto.get("medaglie", []):
 		r.append(Traduzioni.t("Medal: {}.", [RegoleCarriera.NOMI_MEDAGLIA[m]]))
+	if str(rapporto.get("asso", "")) != "":
+		r.append(Traduzioni.t("Ace shot down: {}. New emblem in the workshop.", [rapporto["asso"]]))
 	for a: String in rapporto.get("aerei", []):
 		var s: SchedaMezzo = CatalogoHangar.scheda(StringName(a))
 		r.append(Traduzioni.t("{}: now in the workshop", [s.nome if s != null else a.to_upper()]))

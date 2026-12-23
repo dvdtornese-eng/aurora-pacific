@@ -55,6 +55,7 @@ enum Forma { AEREO, NAVE, TERRA }      ## cerchio, quadrato, rombo: che cos'è, 
 enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI, LUOGO, CODA }
 
 ## chi mi sta in coda e spara (Davide, 23/12, come in Ace Combat): un segno sul bordo, dalla parte dove sta
+const NOME_ALTO: float = 13.0      ## la riga del nome sopra la targhetta di un asso
 const CODA_DIST: float = 700.0       ## m: più lontano i suoi colpi non arrivano
 const CODA_DIETRO: float = 0.35      ## coseno: oltre una decina di gradi dietro il mio traverso
 const CODA_MIRA: float = 0.93        ## coseno: il suo muso è su di me entro una ventina di gradi
@@ -91,7 +92,9 @@ var pollice: Rect2 = Rect2()           ## il cerchio della leva mentre un dito l
 var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
 var preso: int = -1                    ## id di chi sta nella presa del mirino (`Presa`), -1 = nessuno
-var scelto: int = -1                   ## id di chi gioca ha scelto coi due tocchi sull'occhio: riquadro e prima freccia sono suoi
+var scelto: int = -1
+var asso: int = -1                 ## id dell'asso nemico di questa missione: la sua targhetta ha il nome
+var asso_nome: String = ""                   ## id di chi gioca ha scelto coi due tocchi sull'occhio: riquadro e prima freccia sono suoi
 var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
@@ -426,6 +429,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			s.vita = vita(m)
 			s.nave = m is Nave
 			s.alta = 27.0 if m is Aereo and not pochi else 14.0
+			if m.id == asso:
+				s.alta += NOME_ALTO
 			s.dist = d
 		elif nemico and not senza_frecce and not mio_obiettivo and not lasciati.has(m.id):
 			fuori.append([d, m.id, _verso(occhio, p)])
@@ -707,7 +712,7 @@ func _scrivi_accanto(riquadri: Array[Segno], dentro: Rect2, reticolo: Rect2, fer
 			continue
 		var sotto: float = s.lato / 2.0 + 3.0
 		var alta: float = s.alta
-		var posti: Array[Vector2] = [Vector2(0, sotto), Vector2(0, -sotto - alta), Vector2(sotto + 36.0, -alta / 2.0), Vector2(-sotto - 36.0, -alta / 2.0)]
+		var posti: Array[Vector2] = [Vector2(0, sotto), Vector2(0, -sotto - alta - (8.0 if s.id == asso else 0.0)), Vector2(sotto + 36.0, -alta / 2.0), Vector2(-sotto - 36.0, -alta / 2.0)]
 		# chi sta dentro il collimatore scrive sopra o sotto l'anello, non attraverso
 		if reticolo.has_point(s.p):
 			posti.append(Vector2(0, reticolo.position.y - s.p.y - alta - 2.0))
@@ -956,6 +961,8 @@ func cataloga() -> void:
 	tela.bianco()
 	cifre(11, "0123456789 .MK")
 	cifre(10, "0123456789-")
+	for a: Dictionary in AssiNemici.tutti().values():
+		cifre(11, a["nome"])          # le lettere dei nomi degli assi, pronte prima che servano
 
 
 ## la misura di sagoma più vicina a `r` fra quelle pronte
@@ -1007,6 +1014,10 @@ func _etichetta(s: Segno, centro: Vector2, alfa: float) -> void:
 		c[1] = q
 		c[3] = str(q * 10)
 	var due: bool = s.alta > 20.0
+	if s.id == asso:
+		due = s.alta - NOME_ALTO > 20.0
+		numero(asso_nome, centro + Vector2(0, 6), 11, Color(CREMA, alfa))      # a lettere dell'atlante, come i numeri
+		centro.y += NOME_ALTO
 	numero(c[2], centro + Vector2(0, 7), 11, Color(CREMA, 0.92 * alfa))
 	if not due:
 		return

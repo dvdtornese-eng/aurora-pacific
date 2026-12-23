@@ -107,7 +107,7 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	var secondi: float = maxf(0.0, float(esito.get("secondi", 0.0)))
 	var rapporto: Dictionary = {"contato": false, "punti": 0, "righe": [], "stelle": [0, 0, 0], "stelle_nuove": [0, 0, 0],
 		"record": false, "medaglie": [] as Array[String], "promozione": -1, "grado": grado(c), "aerei": [] as Array[String],
-		"compagni": [] as Array[Dictionary]}
+		"compagni": [] as Array[Dictionary], "asso": ""}
 	if not volo["finito"] and secondi < VOLO_MINIMO_S:
 		return rapporto
 	rapporto["contato"] = true
@@ -162,6 +162,10 @@ static func fine_missione(c: Dictionary, esito: Dictionary) -> Dictionary:
 	for id: String in RegoleOfficina.in_vendita(c):
 		if not in_vendita_prima.has(id):
 			rapporto["aerei"].append(id)
+	# l'asso abbattuto di mano propria lascia il suo emblema, anche se la missione poi va male
+	var emblema_asso: String = str(esito.get("asso", ""))
+	if RegoleOfficina.premia(c, emblema_asso):
+		rapporto["asso"] = AssiNemici.nome_di(emblema_asso)
 	if volo["vinta"] and chiave != "":
 		rapporto["compagni"] = Compagni.chiudi_volo(c, esito.get("dati_missione", {}), esito.get("compagni", []))
 	rapporto["medaglie"] = assegna(c, volo)

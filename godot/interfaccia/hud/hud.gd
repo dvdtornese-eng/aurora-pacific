@@ -578,6 +578,8 @@ func aggiorna(delta: float) -> void:
 	segni.pollice = Rect2(stick.position / k, stick.size / k) if stick.visible else Rect2()
 	segni.cloche = Vector2.ZERO if alla_torretta else Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
 	segni.scelto = regia.bersaglio.chi if regia != null and regia.bersaglio.scelto else -1
+	segni.asso = AssiNemici.id_in(p)
+	segni.asso_nome = str(AssiNemici.di(p.missione).get("nome", ""))
 	segni.aggiorna(p, camera, scena, area, delta)
 	caduta.aggiorna(p, camera, area)
 	segni_viste.regia = regia
