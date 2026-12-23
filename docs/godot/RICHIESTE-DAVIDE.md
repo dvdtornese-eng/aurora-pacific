@@ -82,6 +82,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso: scoppi di bomba e siluro rifatti, da provare su iPhone | Effetti | `prova_effetti`; foto |
 | 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
 | 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da provare (online il 23/12: in primo piano il pilota parla) | Webapp | `prova_presentazione` |
+| 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
+| 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da unire (in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
 | 22/12 | Video di presentazione, primo impatto forte, peso ridotto | da provare | Menu | tetti di `impacchetta.mjs` |
 
@@ -90,6 +92,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | da provare | Suoni | `prova_audio_schermate`; ascolto su iPhone |
 | 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | da provare | Suoni | `prova_audio_volo`, `prova_audio_suoni` |
+| 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | da provare (online il 23/12) | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
+| 23/12 | Sera: colpi che piegano (aiuto allo sparo) e avversari che cadono con 2 o 3 colpi: vuole una via di mezzo con prima, quando non cadevano mai | aperta | Inseguimento | `giocata.mjs`; prova su iPhone |
+| 23/12 | Sera: da iPhone si scarica troppo (60 MB per giocare, 10 per la campagna, 111 per il volo libero): versione leggera riconosciuta da sola sul telefono, e proposte su come fanno le grandi case | aperta | Alleggerire il gioco su iPhone | MB scaricati per modo |
 | 23/12 | R08 Sirene quando arriva un attacco | da provare | Suoni | ascolto in Battaglia aperta |
 | 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | da provare | Suoni | ascolto |
 | 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | da provare | Suoni | ascolto lungo su iPhone |
@@ -134,6 +139,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
 | 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni»; in corso: uso col dito [DA VERIFICARE]; aperte: filmato e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni»; in corso: uso col dito [DA VERIFICARE]; da unire: filmato d'apertura e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate

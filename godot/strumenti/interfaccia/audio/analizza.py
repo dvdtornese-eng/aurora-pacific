@@ -143,11 +143,11 @@ def cadenza():
     for i in np.argsort(salita)[::-1]:
         if salita[i] < 0.3 * np.percentile(salita, 99.5):
             break
-        if all(abs(i - j) > 55 for j in ist):
+        if all(abs(i - j) > 80 for j in ist):
             ist.append(i)
     d = np.diff(np.sort(ist)) * h / SR * 1000
-    giudica(22 <= len(ist) <= 27 and abs(np.median(d) - 80) < 3 and d.max() < 100 and d.min() > 60,
-            f'raffica .50: {len(ist)} colpi in 2 s (25 attesi), intervallo mediano {np.median(d):.1f} ms (80), min {d.min():.0f}, max {d.max():.0f}')
+    giudica(14 <= len(ist) <= 18 and abs(np.median(d) - 125) < 3 and d.max() < 145 and d.min() > 105,
+            f'raffica .50: {len(ist)} colpi in 2 s (16 attesi), intervallo mediano {np.median(d):.1f} ms (125), min {d.min():.0f}, max {d.max():.0f}')
 
 
 def voce():
