@@ -69,7 +69,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole veloce e percettibile; modelli e texture rifiniti | da provare | Modelli | virata col sole alto; sole davanti in op1-m4; `prova_lampo`, `controlla_insegne` |
-| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12 (missioni e voli liberi); diverse classi usano ancora un modello molto simile (Porter e Sims col «445» del Fletcher, Atlanta e Pensacola come New Orleans, Aoba, Takao, Agano, Oyodo come Mogami): servono originali nuovi | Modelli | `prova_navi` (campagna) |
+| 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12; otto classi ora riconoscibili (torri, fumaioli, alberi), da provare; restano il «445» sui caccia classe Fletcher e Porter, Aoba e Takao ancora vicine al modello di partenza | Modelli | `prova_navi`, `prova_navi_diverse` |
 | 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | provata 23/12 (foto col profilo web, corretti i pavimenti di D3A e TBD); restano brutte le mani nell'F4F e spoglie le cabine dei bimotori | Modelli | `prova_visuali`, `prova_sotto_il_cruscotto_niente_cielo` |
