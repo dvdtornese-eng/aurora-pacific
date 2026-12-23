@@ -57,7 +57,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |
 | 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (in Godot non verificato) | «Migliorare suoni» |
 | 18/12 | Semaforo: uno solo pubblica alla volta | provata | |
-| 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace) | |
+| 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace; la notte del 22 metà delle nuvole e riflessi del sole sugli aerei) | |
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | |
 | 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare | nessuno |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | da provare | |

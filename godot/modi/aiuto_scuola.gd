@@ -51,7 +51,7 @@ func scoppia(riquadro: Rect2) -> void:
 	var colori: Array[Color] = [VERDE, TemaUI.AMBRA, TemaUI.CREMA, TemaUI.CIELO]
 	for i: int in CORIANDOLI:
 		var lato: float = -1.0 if i % 2 == 0 else 1.0
-		var da: Vector2 = riquadro.get_center() + Vector2(lato * riquadro.size.x * 0.5, _caso.randf_range(-0.5, 0.5) * riquadro.size.y)
+		var da: Vector2 = riquadro.get_center() + Vector2(lato * (riquadro.size.x * 0.5 + 4.0 * punto), _caso.randf_range(-0.5, 0.5) * riquadro.size.y)   # appena fuori dal bordo, non sopra
 		var a: float = _caso.randf_range(-1.25, 0.5)      # in su o poco in giù, mai verso l'interno
 		var v: float = _caso.randf_range(90.0, 330.0) * punto
 		_coriandoli.append({"p": da, "vel": Vector2(lato * cos(a), sin(a)) * v, "colore": colori[i % colori.size()],
