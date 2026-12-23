@@ -200,6 +200,8 @@ func _riempi() -> void:
 				_comandi(c, p)
 			&"grafica":
 				_grafica(c, p)
+				if PaginaWeb.misure_visibili():
+					c.add_child(RigheMenu.voce(Traduzioni.t("MEASUREMENTS"), "", false, PaginaWeb.apri_misure, p))
 			&"audio":
 				_audio(c, p)
 			&"lingua":
