@@ -26,6 +26,7 @@ var perdite: PackedFloat32Array = PackedFloat32Array()   ## serbatoi: carburante
 
 var stato: Stato = Stato.VOLA
 var carburante: float = 1.0
+var tenuta: float = 1.0          ## quanto in fretta se ne va da un buco: meno di 1 = serbatoio migliore (Dotazione)
 var olio: PackedFloat32Array = PackedFloat32Array()             ## per motore, 1 = pieno
 var perdita_olio: PackedFloat32Array = PackedFloat32Array()     ## per motore, al secondo
 var liquido: PackedFloat32Array = PackedFloat32Array()          ## per motore (solo raffreddati a liquido)
@@ -404,7 +405,7 @@ func passo(a: Aereo, dt: float, eventi: Eventi, caso: Caso, mondo: MondoSim) -> 
 			if sagoma.autosigillanti:
 				perdite[i] = maxf(0.0, perdite[i] - 0.0004 * dt)
 	# chi è protetto dalla storia perde carburante ma non resta a secco: se no cade lo stesso, un minuto dopo
-	carburante = maxf(minf(carburante, 0.15) if non_si_ferma else 0.0, carburante - scia * dt)
+	carburante = maxf(minf(carburante, 0.15) if non_si_ferma else 0.0, carburante - scia * tenuta * dt)
 	perdita = clampf(scia / 0.012, 0.0, 1.0) if carburante > 0.0 else 0.0
 	var livello: int = 0 if perdita <= 0.08 else 1 + mini(2, int(perdita * 3.0))
 	if livello != _livello_perdita:

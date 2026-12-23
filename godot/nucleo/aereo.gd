@@ -32,6 +32,8 @@ var appeso: StringName = &""         ## il prossimo a staccarsi (un tipo di Ordi
 var portati: Array[StringName] = []  ## tutto il carico della partenza, nell'ordine in cui si stacca: chi disegna sa che cosa sta sotto quale ala
 var ritardate: bool = false          ## le bombe appese hanno la spoletta ritardata: lasciate basse rimbalzano sull'acqua
 var frenate: bool = false            ## le bombe appese hanno il paracadutino: un tocco ne lascia una fila
+var potenza_bombe: float = 1.0       ## quanto valgono le sue bombe e i suoi siluri (Dotazione): 1 = di serie
+var potenza_razzi: float = 1.0
 
 var comandi: ComandiVolo = ComandiVolo.new()
 var intento: Intento = Intento.new()
