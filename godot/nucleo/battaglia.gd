@@ -60,6 +60,8 @@ var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi 
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
+var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
+var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei grandi aerei, e chi porta l'aereo intanto
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
@@ -167,6 +169,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)
+	benzina.prepara(self, _dati)          # dopo ponti, batterie e installazioni: «casa» vuol dire una pista dei nostri
 
 
 func _metti_ambiente(a: Dictionary) -> void:
@@ -417,6 +420,8 @@ func _taglia() -> void:
 
 ## alla partenza e, con l'azione «carica», ogni volta che a terra o sul ponte gliene appendono un altro
 func carica(a: Aereo, carico: StringName) -> void:
+	if a == giocatore:
+		benzina.carico = carico
 	if carico == &"":
 		return
 	_carichi[a.id] = (Ordigno.CARICHI[carico] as Array).duplicate()
@@ -622,6 +627,7 @@ func passo(c: ComandiVolo) -> void:
 			armi.spara(a, colpi, _ev, DT, caso)
 			armi.difesa(a, aerei, colpi, _ev, DT, caso)
 	schiera.passo(self, DT)
+	benzina.passo(self, DT)
 	for x: Batteria in batterie:
 		x.passo(DT, self)
 	_danni()
@@ -660,10 +666,18 @@ func _comandi(c: ComandiVolo) -> void:
 	m.fuoco = c.fuoco
 	m.fuoco_cannone = c.fuoco_cannone or c.fuoco
 	m.automatico = c.automatico
-	if c.automatico:
+	postazioni.cambia(self, giocatore, c.postazione)
+	m.postazione = postazioni.attivo
+	if postazioni.attivo > 0:            # chi gioca è a una torretta o al traguardo: l'aereo lo porta il copilota
+		postazioni.copilota.guida(self, giocatore, c.rollio if postazioni.al_traguardo() else 0.0, m)
+		m.fuoco = false
+		m.fuoco_cannone = false
+		m.freni_picchiata = false
+	elif c.automatico:
 		secondo.guida(self, giocatore, c, m)
-	if c.automatico:
-		secondo.tieni_su(self, giocatore, m)
+	if c.automatico or postazioni.attivo > 0:
+		secondo.tieni_su(self, giocatore, m, postazioni.attivo > 0)
+	benzina.comandi(giocatore)
 	if c.sgancio and not _sgancio_prima and giocatore.carico_rimasto > 0 and not giocatore.a_terra:
 		if giocatore.frenate:
 			semina(giocatore, &"giocatore", Ordigno.A_FILA)
@@ -694,6 +708,13 @@ func _comandi(c: ComandiVolo) -> void:
 
 ## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
 func _mirino(c: ComandiVolo) -> void:
+	if postazioni.attivo > 0:            # alla torretta: niente presa del muso, spara la mano sulle canne di quel posto
+		presa.chi = -1
+		presa.bersaglio = null
+		colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
+		colpi.chi_gioca = giocatore.id
+		postazioni.tiro(self, giocatore, c)
+		return
 	var a_dito: bool = c.fuoco_automatico
 	var cono: float = Presa.CONO[difficolta] * (Presa.A_DITO if a_dito else 1.0) if a_dito or volo_fisico == null else 0.0
 	presa.guarda(giocatore, aerei, cono, (giocatore.danni as Danni).armamento.principale())
@@ -1382,6 +1403,24 @@ func mezzi_di(nome: StringName) -> Array[Mezzo]:
 	return t
 
 
+## ciò che serve al copilota: gli obiettivi scritti nella missione e la zona
+func obiettivi() -> Array:
+	return _dati.get("obiettivi", [])
+
+
+func centro() -> Vector3:
+	return _centro
+
+
+func raggio() -> float:
+	return _raggio
+
+
+## gli eventi di questo passo, ancora da tradurre
+func coda_eventi() -> Eventi:
+	return _ev
+
+
 ## una nave o una cosa a terra
 func bersaglio(nome: StringName) -> Mezzo:
 	return per_nave[nome] if per_nave.has(nome) else installazioni.get(nome)
@@ -1391,6 +1430,15 @@ func bersaglio(nome: StringName) -> Mezzo:
 func anticipo(nome: StringName, secondi_dopo: float) -> Vector3:
 	var p: Vector3 = luogo(nome)
 	return p + per_nave[nome].vel * secondi_dopo if per_nave.has(nome) else p
+
+
+## il posto da cui comincia chi gioca, se la missione lo dice (0 = ai comandi): lo chiedono i comandi, così resta scritto nel replay
+func posto_iniziale() -> int:
+	var nome: StringName = StringName((_dati.get("giocatore", {}) as Dictionary).get("posto", ""))
+	for i: int in postazioni.posti.size():
+		if postazioni.posti[i].nome == nome:
+			return i + 1
+	return 0
 
 
 ## dov'è un gruppo, un punto o un bersaglio. (INF, 0, 0) se non c'è più

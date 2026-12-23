@@ -56,6 +56,14 @@
    }
   ]
  },
+ "postazioni": [
+    {"nome": "dorsale", "torretta": "DORSAL TURRET", "occhi": [0, 2.4, -1.87], "asse": [0, 1, 0], "cos": -0.12},
+    {"nome": "muso", "torretta": "NOSE TURRET", "occhi": [0, 0.75, -8.4], "asse": [0, 0, -1], "cos": 0.35},
+    {"nome": "coda", "torretta": "TAIL TURRET", "occhi": [0, 1.0, 13.5], "asse": [0, 0.05, 1], "cos": 0.45},
+    {"nome": "fianco_sx", "torretta": "LEFT WAIST GUN", "occhi": [-1.6, 0.5, 6.4], "asse": [-1, 0, 0], "cos": 0.4},
+    {"nome": "fianco_dx", "torretta": "RIGHT WAIST GUN", "occhi": [1.6, 0.5, 6.4], "asse": [1, 0, 0], "cos": 0.4},
+    {"nome": "puntamento", "tipo": "sgancio", "occhi": [0, -1.2, -7.8]}
+ ],
  "sagoma": {
   "misure": {"apertura": 33.54, "lunghezza": 21.69, "altezza": 4.98},
   "struttura": {

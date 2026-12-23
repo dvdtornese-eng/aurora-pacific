@@ -164,5 +164,16 @@
    ],
    "misura": 0.85
   }
+ ],
+ "torrette_mobili": [
+  "DORSAL TURRET",
+  "TAIL GUN"
+ ],
+ "torrette_occhi": [
+  null,
+  [
+   0.4,
+   0.42
+  ]
  ]
 }

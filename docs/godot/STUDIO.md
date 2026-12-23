@@ -11,13 +11,13 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 | Ora, tempo, foschia, vento, mappa (fra quelle pronte) | missione | sì |
 | Nemici: quanti, quanto bravi, quanti ti attaccano insieme, contraerea | missione | sì |
 | Obiettivi, stelle, che cosa succede e quando (inneschi) | missione | no |
-| Titolo, briefing, messaggi radio (7 lingue) | testi della missione | solo il titolo della bozza |
+| Titolo, luogo, briefing, obiettivi, stelle | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua; la radio no |
 | Filmato d'apertura | filmati | no |
 | Battaglia aperta di Midway | `dati/modi/midway.json` | si vede e si cambia; il gioco la leggerà quando è pronta |
 
 ## Che cosa è ancora nel codice
 
-- Il gioco non sa aprire una bozza: legge solo le sue missioni.
+- Il gioco apre una bozza (`?bozza=1`), ma le missioni pubblicate non compaiono ancora nel suo menu.
 - Il menu mostra solo le missioni della campagna; la campagna è fissa a 10 operazioni e 80 missioni.
 - I voli liberi (duello, sopravvivenza, battaglia libera) si generano da codice.
 
@@ -37,9 +37,10 @@ Sul sito non c'è Node: il controllo del punto 2 andrà portato nel browser, e i
 
 ## Ordine dei pezzi
 
-1. **Fatto**: copiare una missione, cambiarla, controllarla (`node laboratorio/lab.mjs apri`, per ora solo sul nostro computer).
-2. Giocare la bozza nel browser (serve una piccola aggiunta al gioco).
-3. Scrivere titolo, briefing e obiettivi dalla pagina.
-4. Studio su tornil.it con il tuo accesso (deciso: quando la battaglia di Midway si gioca) e «Pubblica».
+1. **Fatto**: copiare una missione, cambiarla, controllarla (`node laboratorio/lab.mjs apri` sul nostro computer).
+2. **Fatto**: giocare la bozza nel browser (`godot/avvio/bozza.gd`).
+3. **Fatto**: scrivere titolo, luogo, briefing, obiettivi e stelle dalla pagina. Obiettivi nuovi (condizioni diverse) più avanti.
+4. **Fatto**: studio su tornil.it con il tuo accesso, «Gioca» e «Pubblica», e il tasto con la matita nel menu del gioco (solo per te).
+   Le missioni pubblicate non compaiono ancora nel menu del gioco.
 5. Missione nuova da zero, capitoli e campagne tue.
 6. Partite singole: scegli mappa, aerei e nemici.

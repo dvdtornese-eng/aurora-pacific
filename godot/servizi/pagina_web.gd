@@ -88,6 +88,13 @@ static func si_esce() -> bool:
 	return web and _offre(pagina, &"esci")
 
 
+## va allo studio delle missioni, accanto al gioco
+static func apri_studio() -> void:
+	var posto: Variant = _oggetto("location")
+	if posto != null:
+		posto.assign(ChiamateTornil.STUDIO)
+
+
 ## torna al Portale di tornil.it
 static func esci() -> void:
 	if si_esce():

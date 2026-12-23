@@ -15,6 +15,9 @@ var area: Rect2 = Rect2()           ## area sicura in punti; vuota = tutto lo sc
 var con_inclinazione: bool = false
 var senza_fine: bool = false        ## battaglia infinita: non si ricomincia e non si butta via, si finisce e si contano i punti
 var scena: ScenaVolo = null         ## con la scena c'è il modo foto; senza (prove, HUD da solo) il tasto non compare
+var missione: Dictionary = {}       ## nelle missioni di campagna: accanto ai tasti c'è il taccuino, con le spunte di adesso
+var stati: Dictionary = {}
+var pagina: Taccuino = null
 var bottoni: Dictionary[StringName, Button] = {}
 var targa: PanelContainer
 var _scelte: Control
@@ -99,7 +102,13 @@ func _costruisci() -> void:
 	s.border_color = Color(TemaUI.OTTONE, 0.8)
 	s.set_border_width_all(maxi(1, roundi(1.5 * k)))
 	targa.add_theme_stylebox_override(&"panel", s)
-	centro.add_child(targa)
+	var spazio: Vector2 = area.size if area.size != Vector2.ZERO else get_viewport_rect().size / k
+	var insieme: BoxContainer = BoxContainer.new()      # taccuino e tasti: di lato affiancati, in piedi uno sopra l'altro
+	insieme.vertical = spazio.y > spazio.x
+	insieme.alignment = BoxContainer.ALIGNMENT_CENTER
+	insieme.add_theme_constant_override(&"separation", roundi(14 * k))
+	centro.add_child(insieme)
+	insieme.add_child(targa)
 	var pila: VBoxContainer = VBoxContainer.new()
 	targa.add_child(pila)
 
@@ -134,6 +143,17 @@ func _costruisci() -> void:
 	_conferma.add_child(_scritta(Traduzioni.t("Your score is saved." if senza_fine else "Progress in this mission will be lost."), 14, TemaUI.testo(), TemaUI.CREMA, 280.0))
 	_bottone(&"resta", "STAY", 280.0, _conferma, chiedi_conferma.bind(false))
 	_bottone(&"esci", "END BATTLE" if senza_fine else "MAIN MENU", 280.0, _conferma, func() -> void: (basta if senza_fine else menu_principale).emit())
+	pagina = null
+	if not missione.is_empty():
+		pagina = Taccuino.new()
+		pagina.metti(missione, stati, true, false)
+		var tasti: Vector2 = targa.get_combined_minimum_size() / k
+		var largo_p: float = clampf(spazio.x - 32.0 if insieme.vertical else spazio.x - tasti.x - 30.0, 230.0, 340.0)
+		pagina.disponi(largo_p, k, spazio.y - tasti.y - 30.0 if insieme.vertical else spazio.y - 20.0)
+		pagina.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		pagina.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		insieme.add_child(pagina)
+		insieme.move_child(pagina, 0)
 	bottoni[&"riprendi"].grab_focus.call_deferred()
 
 
@@ -159,6 +179,8 @@ func apri_impostazioni() -> void:
 		return
 	_impostazioni = (load(IMPOSTAZIONI) as PackedScene).instantiate()
 	targa.visible = false
+	if pagina != null:
+		pagina.visible = false
 	add_child(_impostazioni)
 	# si chiude togliendosi da sola oppure col segnale `chiuso`
 	if _impostazioni.has_signal(&"chiuso"):
@@ -178,6 +200,8 @@ func apri_foto() -> void:
 		return
 	targa.visible = false
 	_velo.visible = false
+	if pagina != null:
+		pagina.visible = false
 	fotografa.emit(true)
 	_foto = ModoFoto.new()
 	add_child(_foto)

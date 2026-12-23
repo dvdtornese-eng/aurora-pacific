@@ -211,7 +211,7 @@ ascoltato**: tutto è controllato con misure (spettri, livelli, attacchi) e prov
 | I miei colpi a segno | cinque proiettili nella lamiera (0,2 s), da registrazioni CC0 di urti veri; mai due volte di fila lo stesso, pause irregolari. Dal 22/12 sera: prima erano tre note finte ogni 0,09 s e a Davide suonavano «tin tin» come i Lego. Lo stesso per l'abbattimento (due schianti da 1 s) |
 | Passaggio radente | parte prima del punto più vicino e segue l'aereo (entro 70 m, oltre 70 m/s) |
 | Navi | macchine e onda di prua sulla più vicina (entro 700 m), allarme, sirena antiaerea quando bombardano a terra |
-| Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`. Cambi alla battuta |
+| Musica | segue le ondate, vedi sotto. Menu «Heroic Age» con la classe `MusicaMenu`, che tiene `Principale`: una sola per menu, hangar, briefing (8 dB sotto) e rapporto, tace col cinegiornale, sfuma andando in volo (23/12: non la creava nessuno). Nella pagina web il video iniziale parte muto e si accende col primo tocco, clic o tasto in un punto qualunque; se finito il video il browser tiene ancora spento l'audio compare «Tocca per la musica». Controlli: `prove/interfaccia/prova_audio_schermate.gd` e `strumenti/web/prova-pagina.mjs`, tutti e due misurano il suono. Cambi alla battuta |
 | Razzi | partenza vera (CC0, un bazooka): `SGANCIO` col nome `razzo`; la propria più forte (`su_di_me_per_nome`). Una coppia è una partenza sola |
 | Radio di Honolulu (op1-s1) | chitarra hawaiana sintetizzata, melodia originale, timbro a onde medie; livelli per fase in `suoni.json` → `radio_am`; «silenzio» la spegne di colpo |
 
@@ -236,11 +236,19 @@ qualcun altro in arrivo (`prova_la_musica_segue_le_ondate` lo controlla).
 
 **Motore e spari in primo piano.** Non sono più alti di picco: `in_primo_piano()` li satura un poco, così i bassi hanno le
 armoniche che anche l'altoparlante di un telefono sa suonare. Chi gioca ha le sue raffiche (`mg50_mia`, `mg77_mia`,
-`cannone20_mia`) e mentre spara la musica scende di 6 dB.
+`cannone20_mia`) e mentre spara la musica scende di 5 dB.
 **La musica si deve sentire** (Davide, 22/12: «non si sente la colonna sonora»): stava 10-15 dB sotto il resto e a ogni frase
 alla radio scendeva di 16 dB. Ora parte a −1 dB e sotto le voci scende solo di 6 (`radio_abbassa_db`). Come da un telefono: motore
 0-9 dB sopra la musica, spari almeno 8; la musica al massimo 10 dB sotto il resto in volo calmo e 14 in battaglia
 (`analizza.py`, `primo_piano`; guasto `musica_bassa`; nel browser lo guarda `prova-web.mjs`). Oltre `k = 2,5` i colpi della raffica si impastano (misura `cadenza`).
+
+**Spari, rombo e sirene** (Davide, 23/12, R08-R11). Tutte le armi automatiche nascono dagli stessi colpi della .50
+(`armi()` in `prepara_suoni.py`): la .30 giapponese più acuta del 13%, il 20 mm più grave del 13% e con più corpo (misura
+`famiglia`). Il motore ha il rombo (`rombo()`: i bassi pulsano) e sotto le voci scende di 10 dB invece di 16
+(`radio_motori_db`); per fargli posto scoppi, contraerea e aerei altrui sono un poco indietro. La sirena parte con l'evento
+`ALLARME` (una formazione a 6 km dal bersaglio), subito, e l'aria non le toglie gli acuti (`chiaro`): a 3 km sta sopra il
+motore e si capisce da che parte è (misura `sirena`). La voce alla radio è 3 dB più bassa: arrivava a +3 dB, il limitatore
+la schiacciava e il mondo non tornava al suo volume.
 
 **Da vicino resta il suo volume.** `max_db` di Godot è un tetto assoluto: a 0, uno scoppio a 20 metri usciva a tutto volume
 qualunque fosse il suo `db`. Ora cresce al massimo di 3 dB dentro `unit` (`prova_da_vicino_resta_il_suo_volume`), e le varianti

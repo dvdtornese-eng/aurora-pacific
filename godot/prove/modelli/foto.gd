@@ -5,6 +5,8 @@ extends Node3D
 ## Con --gioco si fotografa la partita vera (ScenaVolo, Battaglia, camera della Regia) ai secondi scelti, giocata da PilotaFinto:
 ##   … --gioco --missione=op3-m1 --secondi=20,60,120 --bravura=0.6 [--seme=1] [--tocco=2] [--lingua=it] [--vista=N] [--nome=…]
 ##   --mappa: con la mappa e gli strumenti ingranditi, come dopo un tocco sulla mappa
+##   --missione=bombardieri --tipo=b25: anche i voli liberi (Modi)
+##   --posto=coda [--dal=5]: dai tanti secondi chi gioca si mette a quella postazione (col dito: lo sparo è automatico)
 ##   --corre=20: quanti secondi si vedono scorrere prima di ogni foto (se no 2). Il fumo di navi e fabbriche ci mette un po' a salire
 ##   --scala=0.67 cambia la risoluzione del 3D a volo cominciato, come fa Risoluzione quando la scheda grafica non ce la fa
 ##   --guarda=hangar,comando[,flak…] [--da=200 --su=60 --giro=225]  invece della camera di gioco: i bersagli a terra e le navi di quella
@@ -60,7 +62,12 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 		HudVolo.tocco_prova = 1
 		var punti: Vector2 = Vector2(DisplayServer.window_get_size()) / float(_opzioni["tocco"])
 		HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
-	var dati: Dictionary = Campagna.missione(StringName(_opzioni["missione"])) if _opzioni.has("missione") else VoloLibero.dati({"aereo": _opzioni.get("tipo", "f6f")})
+	var id: StringName = StringName(_opzioni.get("missione", ""))
+	var dati: Dictionary = VoloLibero.dati({"aereo": _opzioni.get("tipo", "f6f")})
+	if Modi.ha(id):                                                      # un volo libero, con l'aereo di --tipo
+		dati = Modi.missione(id, {"aereo": _opzioni.get("tipo", "f6f"), "seme": int(_opzioni.get("seme", "1"))})
+	elif id != &"":
+		dati = Campagna.missione(id)
 	var scena: ScenaVolo = (load("res://avvio/scena_volo.tscn") as PackedScene).instantiate() as ScenaVolo
 	scena.missione = dati
 	add_child(scena)
@@ -70,6 +77,8 @@ func _in_gioco(profilo: ProfiloGrafico) -> void:
 	chi.pilota = PilotaMissione.per(StringName(dati.get("id", "")))
 	chi.pilota.bravura = float(_opzioni.get("bravura", "0.6"))
 	chi.pilota.preferiti.assign(Array(_opzioni.get("prima", "").split(",", false)).map(func(x: String) -> StringName: return StringName(x)))
+	chi.posto = StringName(_opzioni.get("posto", ""))
+	chi.dal = float(_opzioni.get("dal", "0"))
 	Sessione.inizia(battaglia, dati, int(_opzioni.get("seme", "1")), chi)
 	if _opzioni.has("vista"):
 		scena.regia.metti_vista(int(_opzioni["vista"]) as Regia.Vista)
@@ -144,8 +153,18 @@ class MandaPilota:
 	extends ComandiGiocatore
 	var battaglia: Battaglia
 	var pilota: PilotaFinto = PilotaFinto.new()
+	var posto: StringName = &""
+	var dal: float = 0.0
 
 	func leggi(c: ComandiVolo, _passo: int) -> void:
+		if posto != &"" and battaglia.secondi() >= dal:                  # al posto chiesto: l'aereo lo porta il copilota, lo sparo è automatico
+			c.azzera()
+			for i: int in battaglia.postazioni.posti.size():
+				if battaglia.postazioni.posti[i].nome == posto:
+					c.postazione = i + 1
+			c.automatico = true
+			c.fuoco_automatico = true
+			return
 		var d: ComandiVolo = pilota.decidi(battaglia)
 		c.rollio = d.rollio
 		c.beccheggio = d.beccheggio
@@ -160,6 +179,7 @@ class MandaPilota:
 		c.fuoco_cannone = d.fuoco
 		c.sgancio = d.sgancio
 		c.freni_picchiata = d.freni_picchiata
+		c.postazione = 0
 
 
 func _posa(p: Dictionary, profilo: ProfiloGrafico) -> void:
