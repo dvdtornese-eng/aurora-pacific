@@ -109,6 +109,15 @@ static func carico_previsto() -> bool:
 	return modalita in [&"libera", &"atollo"] or (modalita == &"campagna" and bool(dati_missione(missione_campagna)["attacco"]))
 
 
+## la parola sul tasto: con certi caccia «bombe» vuol dire razzi (Hellcat, Corsair, Thunderbolt), e il tasto deve dirlo
+static func nome_carico() -> String:
+	if carico == &"bombe" and modalita in [&"libera", &"atollo"]:
+		var tipi: Array = Ordigno.CARICHI.get(StringName(ModoLibera.CARICHI.get(String(aereo_libero(aereo)), ModoLibera.CARICHI[""])), [])
+		if not tipi.is_empty() and Ordigno.RAZZI.has(tipi[0]):
+			return "ROCKETS"
+	return NOMI_CARICHI[carico]
+
+
 static func prossimo_carico() -> void:
 	if carico_previsto():
 		carico = CARICHI[(CARICHI.find(carico) + 1) % CARICHI.size()]
