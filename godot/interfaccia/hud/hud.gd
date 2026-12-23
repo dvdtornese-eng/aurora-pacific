@@ -521,8 +521,7 @@ func aggiorna(delta: float) -> void:
 	kmh.metti_radente(radente and kmh.guasto < 0.0)
 	quota.metti_radente(radente and quota.guasto < 0.0)
 	if vola and not io.a_terra:
-		var aiuto: int = p.suolo_stretto()
-		basso = not p.basso_apposta() and not io.comandi.carrello and (aiuto == 1 if aiuto >= 0 else pericolo(sul_suolo, io.vel.y, false))
+		basso = not p.basso_apposta() and (pericolo(sul_suolo, io.vel.y, io.comandi.carrello) or (not io.comandi.carrello and muro_davanti(p, io.pos, io.vel)))
 		if basso:
 			allarme = "PULL UP"
 		elif io.danni is Danni and (io.danni as Danni).fuoco > 0.0:
@@ -678,10 +677,22 @@ static func sagome_del_carico(carico: String) -> PackedByteArray:
 
 
 
-## si sta andando giù in fretta e il suolo è a meno di cinque secondi (o sotto i 60 m): col carrello giù si atterra
+## si sta andando giù in fretta e il suolo è vicino. Col carrello giù e una discesa dolce si atterra: non si grida
 static func pericolo(sul_suolo: float, salita: float, carrello: bool) -> bool:
-	# solo quando l'urto è vicino: scendendo piano meno di due secondi prima, in picchiata (bombardieri) cinque, che tanto serve a uscirne
-	return not carrello and salita < -3.0 and sul_suolo < -salita * clampf(remap(-salita, 30.0, 70.0, 1.6, 5.0), 1.6, 5.0)
+	if carrello and salita > -Portaerei.DISCESA_MAX + 1.0:
+		return false
+	# solo quando l'urto è vicino: scendendo piano due secondi prima, in picchiata (bombardieri) cinque, che tanto serve a uscirne
+	return salita < -3.0 and sul_suolo < -salita * clampf(remap(-salita, 30.0, 70.0, 2.0, 5.0), 2.0, 5.0)
+
+
+## una collina o una scogliera sulla strada dei prossimi due secondi e mezzo: anche volando in piano
+static func muro_davanti(p: Partita, pos: Vector3, vel: Vector3) -> bool:
+	for s: float in [0.8, 1.6, 2.5]:
+		var q: Vector3 = pos + vel * s
+		var suolo: float = p.mondo.quota_suolo(q.x, q.z)
+		if suolo > 1.0 and suolo > q.y - 3.0:
+			return true
+	return false
 
 
 ## le isole sotto la carta. Nel browser le quote arrivano col pacchetto della mappa: finché non ci sono si riprova

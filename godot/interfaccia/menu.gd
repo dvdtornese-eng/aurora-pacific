@@ -24,6 +24,7 @@ var vista: PaginaHangar
 var pagina: StringName = &"casa"
 var sopra: Control = null          ## ciò che è aperto sopra la pagina, o nessuno
 var cartoncino: PannelloMenu = null  ## i dati dell'aereo, nell'hangar
+var officina: PannelloMenu = null    ## l'officina del pilota, nell'hangar
 
 var _ui: Control = Control.new()
 var _velo: ColorRect = ColorRect.new()
@@ -68,6 +69,7 @@ func _ready() -> void:
 	vista.vernice.connect(_vernice)
 	vista.carico.connect(_carico)
 	vista.dati.connect(_apri_dati)
+	vista.officina.connect(_apri_officina)
 	vista.vola.connect(vola)
 	vista.orbita.connect(hangar.orbita)
 	_ui.add_child(vista)
@@ -141,6 +143,8 @@ func impagina() -> void:
 		largo = _accanto(area)
 	if cartoncino != null:
 		cartoncino.impagina(vista.rett_scheda, p, PannelloMenu.Dove.GIU if area.size.x < area.size.y else PannelloMenu.Dove.SU)
+	if officina != null:
+		officina.impagina(vista.rett_officina, p, PannelloMenu.Dove.GIU if area.size.x < area.size.y else PannelloMenu.Dove.SU)
 	hangar.imposta_riquadri(largo, vista.riquadro)
 
 
@@ -176,6 +180,7 @@ func apri_hangar() -> void:
 
 
 func torna_casa() -> void:
+	_chiudi_officina()
 	_chiudi_dati()
 	pagina = &"casa"
 	vista.visible = false
@@ -288,6 +293,9 @@ func chiudi_sopra() -> void:
 func indietro() -> void:
 	if sopra != null:
 		chiudi_sopra()
+	elif officina != null:
+		_chiudi_officina()
+		KitMenu.fuoco(vista.tasto_officina)
 	elif cartoncino != null:
 		_chiudi_dati()
 		KitMenu.fuoco(vista.tasto_dati)
@@ -341,7 +349,11 @@ func _aereo_cambiato() -> void:
 		SceltaVolo.livrea = _livrea_di(a)
 	casa.aggiorna(nome)
 	var nessuna: Array[Dictionary] = []
+	vista.bloccato = a != null and not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
 	vista.mostra(nome, a.livree if a != null else nessuna, _livrea_di(a), hangar.elenco.size())
+	_vesti_scritte()
+	if officina != null:
+		officina.aggiorna()
 	if cartoncino != null:
 		cartoncino.free()
 		cartoncino = null
@@ -359,6 +371,52 @@ func _vernice(id: StringName) -> void:
 func _carico() -> void:
 	SceltaVolo.prossimo_carico()
 	impagina()
+
+
+## le scritte dell'officina sull'aereo in mostra; col pannello aperto il pilota siede in cabina e si vede il casco
+func _vesti_scritte() -> void:
+	if hangar.aereo != null:
+		var id: String = String(hangar.aereo.id)
+		hangar.aereo.personalizza(RegoleOfficina.scritte(Archivio.officina(), id), officina != null)
+		hangar.sveglia()
+
+
+func _apri_officina() -> void:
+	if officina != null or hangar.aereo == null:
+		return
+	_chiudi_dati()
+	vista.officina_aperta = true
+	officina = PannelloMenu.new("WORKSHOP", _righe_officina)
+	officina.name = "Officina"
+	officina.chiuso.connect(func() -> void:
+		_chiudi_officina()
+		KitMenu.fuoco(vista.tasto_officina))
+	vista.add_child(officina)
+	_vesti_scritte()
+	impagina()
+	officina.primo_fuoco()
+
+
+func _chiudi_officina() -> void:
+	if officina == null:
+		return
+	vista.remove_child(officina)
+	officina.queue_free()
+	officina = null
+	vista.officina_aperta = false
+	_vesti_scritte()
+	impagina()
+
+
+func _righe_officina(c: VBoxContainer, p: float) -> void:
+	var a: AereoHangar = hangar.aereo
+	if a == null:
+		return
+	OfficinaRighe.riempi(c, p, String(a.id), a.scheda, func() -> void:
+		vista.bloccato = not RegoleOfficina.posseduto(Archivio.officina(), String(a.id))
+		vista.mostra(a.scheda.nome, a.livree, _livrea_di(a), hangar.elenco.size())
+		if officina != null:
+			officina.aggiorna.call_deferred(), _vesti_scritte)
 
 
 func _apri_dati() -> void:
@@ -392,6 +450,10 @@ func _chiudi_dati() -> void:
 ## fa partire il volo scelto: la richiesta parte quando il motore ha preso
 func vola() -> void:
 	if _in_partenza:
+		return
+	# dall'hangar, in volo libero, con un aereo non ancora proprio: si va a comprarlo
+	if pagina == &"hangar" and vista.bloccato and SceltaVolo.modalita != &"campagna":
+		_apri_officina()
 		return
 	if not hangar.elenco.is_empty():
 		SceltaVolo.aereo = hangar.elenco[hangar.voluto]
