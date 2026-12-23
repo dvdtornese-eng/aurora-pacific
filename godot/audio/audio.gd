@@ -153,16 +153,6 @@ func evento(e: Evento) -> void:
 			_dal_mondo(e, riga, mio)
 
 
-## uno scoppio della battaglia di sfondo (effetti/sfondo/): solo il suo rumore, più piano, senza toccare musica né radio
-func botto(pos: Vector3, forza: float = 1.0) -> void:
-	var riga: Dictionary = tab.eventi.get(&"ESPLOSIONE", {})
-	if riga.is_empty():
-		return
-	var e := Evento.new(Evento.Tipo.ESPLOSIONE, pos)
-	e.forza = forza
-	_metti_in_coda(riga.get("suoni", []), e, false, -5.0, clampf(forza, 0.5, 2.0), riga)
-
-
 func _dal_mondo(e: Evento, riga: Dictionary, mio: bool) -> void:
 	var chiavi: Array = riga.get("suoni", [])
 	var per_nome: Dictionary = riga.get("per_nome", {})
@@ -192,6 +182,8 @@ func _metti_in_coda(chiavi: Array, e: Evento, subito: bool, db: float = 0.0, sca
 	var voce_in_coda: Dictionary = {"chiavi": chiavi, "pos": e.pos, "quando": _ora, "db": db, "scala": scala, "riga": riga}
 	if subito:
 		_suona(voce_in_coda, false, 0.0)
+	elif riga.get("subito", false):
+		_suona(voce_in_coda, true, 0.0)     # un allarme si sente subito, da dove viene
 	elif coda.size() < CODA_MASSIMA:
 		coda.append(voce_in_coda)
 
@@ -313,7 +305,9 @@ func _abbassa(delta: float) -> void:
 	var musica_radio: float = float(tab.grezza["musica"].get("radio_abbassa_db", -6.0)) if _tiene_giu > 0.0 else 0.0
 	_musica_radio_db = move_toward(_musica_radio_db, musica_radio, delta * (60.0 if musica_radio < _musica_radio_db else 12.0))
 	_musica_db = _musica_radio_db + _spari_db
-	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db)
+	# il motore sotto le voci scende meno del mondo: il suo rombo resta (Davide, 23/12)
+	var motori_db: float = maxf(abbassamento, float(tab.grezza.get("radio_motori_db", -10.0)))
+	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db, minf(motori_db, _mondo_db))
 
 
 # ---------------------------------------------------------------- per gli altri pezzi

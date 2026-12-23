@@ -7,9 +7,10 @@ extends RefCounted
 const LONTANO: float = 9000.0          ## m: da qui in poi una nave o un edificio non si distingue, si può comparire ovunque
 const LONTANO_ARIA: float = 3500.0     ## m: e un aereo, che a questa distanza è due punti sullo schermo
 const LONTANO_VIA: float = 6000.0      ## m: chi si stava guardando può sparire solo più in là
+const LARGO: float = 300.0             ## m
 const PIU_IN_LA: float = 1.7
 const APRE_S: float = 2.0              ## s: il volo si sta aprendo, chi c'è c'è già
-const VICINO: float = 3000.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
+const VICINO: float = 2200.0           ## m: più vicino di così non compare niente, nemmeno alle spalle
 const VISTA: float = 0.35              ## coseno: più di lato di così è fuori dallo schermo
 const PROVE: int = 9                   ## posti provati ogni volta, si tiene il migliore
 const SOPRA_TERRA: float = 350.0       ## m
@@ -54,6 +55,12 @@ static func rifai(b: Battaglia, nome: StringName, cambi: Dictionary) -> void:
 	b.rinnovi += 1
 
 
+## un gruppo intero, che è largo `LARGO` metri per parte: nessuno deve comparire davanti agli occhi, nemmeno l'ultimo dell'ala
+static func _nascosti(b: Battaglia, p: Vector3) -> bool:
+	var lato: Vector3 = (p - b.giocatore.pos).cross(Vector3.UP).normalized() * LARGO
+	return fuori_vista(b, p + lato, LONTANO_ARIA) and fuori_vista(b, p - lato, LONTANO_ARIA)
+
+
 ## a `m` metri da `centro`, arrivando dalla parte di `gradi` (bussola) con un'apertura di `largo` gradi per parte, rivolto verso il centro.
 ## Fra più posti prende quello che chi gioca non vede e che non gli sta addosso. Se lo vedrebbe comparire dovunque si prova più in
 ## là; se non basta, INF (si riprova dopo), salvo `comunque`
@@ -67,12 +74,12 @@ static func posto(b: Battaglia, centro: Vector3, m: float, gradi: float, largo: 
 		var dir: Vector3 = Campagna.verso(gradi + caso.tra(-largo, largo))
 		var p: Vector3 = centro + dir * m * caso.tra(0.9, 1.1) * (1.0 if k < PROVE else PIU_IN_LA)
 		var d: float = p.distance_to(b.giocatore.pos)
-		var v: float = minf(d, 6000.0) * 0.001 + (4.0 if fuori_vista(b, p, LONTANO_ARIA) else 0.0) - (50.0 if d < VICINO else 0.0) \
+		var v: float = minf(d, 6000.0) * 0.001 + (4.0 if _nascosti(b, p) else 0.0) - (50.0 if d < VICINO else 0.0) \
 				- (100.0 if Compiti.piano(p, b._centro) > b._raggio * 0.95 else 0.0)
 		if v > voto:
 			voto = v
 			meglio = p
-			buono = b.secondi() < APRE_S or fuori_vista(b, p, LONTANO_ARIA)
+			buono = b.secondi() < APRE_S or _nascosti(b, p)
 	meglio.y = clampf(centro.y + su, b.mondo.quota_suolo(meglio.x, meglio.z) + SOPRA_TERRA, b._centro.y - SOTTO_IL_TETTO)
 	return meglio if buono or comunque else Vector3.INF
 
@@ -112,9 +119,17 @@ static func terra(b: Battaglia, nome: StringName) -> void:
 	b.evento(Evento.Tipo.INCENDIO, prima.pos, prima.id).forza = 0.0
 	b.altri.erase(prima)
 	b._gruppo_di.erase(prima.id)
-	for d: Dictionary in b._dati["bersagli"]:
-		if d["id"] == String(nome):
-			b._metti_installazione(d)
+	if prima is Batteria:                     # un cannone torna com'era: acceso se lo era
+		b.batterie.erase(prima)
+		for d: Dictionary in b._dati["contraerea"]:
+			if d["id"] == String(nome):
+				b._metti_batteria(d)
+				b.batterie[-1].accesa = (prima as Batteria).accesa
+				b.batterie[-1].a_tutti = (prima as Batteria).a_tutti
+	else:
+		for d: Dictionary in b._dati["bersagli"]:
+			if d["id"] == String(nome):
+				b._metti_installazione(d)
 	b.rinnovi += 1
 
 

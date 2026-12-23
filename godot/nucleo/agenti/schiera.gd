@@ -8,6 +8,8 @@ const RELITTO: float = 40.0          ## s: quanto resta a terra un mezzo distrut
 const VISTA_DA_TERRA: float = 1200.0 ## m: più vicino di così, e davanti, un mezzo nuovo non compare
 const VISTA_IN_ARIA: float = 3000.0
 const ASCIUTTO: float = 0.6          ## m di quota: sotto è acqua
+const IN_ACQUA: float = 0.3          ## un mezzo da sbarco balla sulle onde: quanto è più difficile da prendere di un carro
+const CONTRO_CASE: float = 0.12      ## e quante cannonate su quelle «buone» fanno davvero danno a un edificio
 const SCHEDE: Dictionary[StringName, Dictionary] = {
 	&"carro": {"velocita": 7.0, "portata": 900.0, "tenuta": 3, "raffiche": 3, "raggio": 10.0, "ogni": 3.5, "mira": 0.16},
 	&"jeep": {"velocita": 14.0, "portata": 450.0, "tenuta": 1, "raffiche": 1, "raggio": 8.0, "ogni": 2.0, "mira": 0.06},
@@ -21,6 +23,8 @@ var _compiti: Dictionary[StringName, Dictionary] = {}   ## id → voce com'è ad
 var _nascite: Dictionary[StringName, int] = {}          ## id → quanti ne sono nati, per i nomi
 var _attese: Dictionary[StringName, PackedFloat64Array] = {}   ## id → quando può rinascere ciascuno dei caduti
 var _squadra_aerea: Dictionary[StringName, StringName] = {}    ## id → il gruppo di aerei che vola adesso
+var flotta: Flotta = Flotta.new()                       ## le navi che si comandano da sole
+var sbarchi: Sbarchi = Sbarchi.new()
 var caso: Caso = Caso.new(1)
 
 
@@ -35,18 +39,27 @@ func prepara(b: Battaglia, dati: Array) -> void:
 func aggiungi(b: Battaglia, voce: Dictionary) -> void:
 	var id: StringName = StringName(voce["id"])
 	var mia: Dictionary = voce.duplicate()
+	if voce["cosa"] == "nave":
+		flotta.aggiungi(b, mia)
+		return
 	_compiti[id] = mia
 	_nascite[id] = 0
 	_attese[id] = PackedFloat64Array()
+	if voce["cosa"] == "sbarco":
+		sbarchi.aggiungi(b, mia)
+		return
 	if TipiAgenti.in_aria(mia):
 		_squadriglia(b, id)
 		return
-	for i: int in int(mia["quanti"]):
+	for i: int in int(mia.get("subito", mia["quanti"])):      # gli altri arrivano coi mezzi da sbarco
 		_nasce(b, id)
 
 
 ## cambia compito, punto o quanti a una squadra
 func ordina(id: StringName, nuovo: Dictionary) -> void:
+	if flotta.voci.has(id):
+		flotta.voci[id] = flotta.voci[id].merged(nuovo, true)
+		return
 	if not _compiti.has(id):
 		return
 	_compiti[id] = _compiti[id].duplicate()      # un ritratto della partita (Copia) può avere la stessa voce: non si cambia la sua
@@ -66,7 +79,22 @@ func cosa(id: int) -> StringName:
 	return &""
 
 
+## una squadra di terra o di mezzi da sbarco: condizioni («vivi») e segni sullo schermo la chiamano col suo id, come un gruppo della missione
+func conosce(id: StringName) -> bool:
+	return _compiti.has(id)
+
+
+func in_piedi(id: StringName) -> Array[Mezzo]:
+	var r: Array[Mezzo] = []
+	for x: Veicolo in veicoli:
+		if x.squadra_agenti == id and x.vivo:
+			r.append(x)
+	return r
+
+
 func vivi(b: Battaglia, id: StringName) -> int:
+	if flotta.voci.has(id):
+		return flotta.vive(b, id)
 	if _squadra_aerea.has(id):
 		return (b.gruppi[_squadra_aerea[id]] as GruppoMissione).vivi()
 	var n: int = 0
@@ -77,6 +105,7 @@ func vivi(b: Battaglia, id: StringName) -> int:
 
 
 func passo(b: Battaglia, dt: float) -> void:
+	flotta.passo(b)
 	if _compiti.is_empty():
 		return
 	var t: float = b.secondi()
@@ -88,8 +117,12 @@ func passo(b: Battaglia, dt: float) -> void:
 				_caduto(b, x, t)
 			elif t - x.morto_a > RELITTO:
 				_sgombera(b, x)
+			elif x.cosa == &"sbarco":
+				x.pos.y -= 0.15 * dt              # va a fondo
 		else:
-			if x.velocita > 0.0:
+			if x.cosa == &"sbarco":
+				sbarchi.muovi(b, x, dt, t)
+			elif x.velocita > 0.0:
 				_muovi(b, x, dt)
 			if x.batteria != null:
 				x.batteria.pos = x.pos
@@ -98,10 +131,11 @@ func passo(b: Battaglia, dt: float) -> void:
 				_tira(b, x, t)
 		i -= 1
 	if b.passo_n % 60 == 0:
+		sbarchi.passo(b, t)
 		_rinascite(b, t)
 
 
-func _punto(b: Battaglia, v: Variant) -> Vector3:
+func punto(b: Battaglia, v: Variant) -> Vector3:
 	if v is Array:
 		var a: Array = v
 		return Vector3(a[0], 0.0, a[1])
@@ -124,7 +158,21 @@ func _fuori_vista(b: Battaglia, p: Vector3, quanto: float) -> bool:
 	return d.length() > quanto or b.giocatore.avanti().dot(d.normalized()) < 0.2
 
 
-func _nasce(b: Battaglia, id: StringName) -> void:
+## ne manca qualcuno di quella squadra? Lo chiede chi sbarca, per sapere chi far scendere
+func mancano(b: Battaglia, id: StringName) -> bool:
+	return _compiti.has(id) and vivi(b, id) < int(_compiti[id]["quanti"])
+
+
+func nasce_a(b: Battaglia, id: StringName, dove: Vector3) -> void:
+	_nasce(b, id, dove)
+
+
+func togli(b: Battaglia, x: Veicolo) -> void:
+	b.congeda(x)
+	veicoli.erase(x)
+
+
+func _nasce(b: Battaglia, id: StringName, dove: Vector3 = Vector3.INF) -> void:
 	var v: Dictionary = _compiti[id]
 	var cosa: StringName = StringName(v["cosa"])
 	var s: Dictionary = SCHEDE[cosa]
@@ -143,18 +191,18 @@ func _nasce(b: Battaglia, id: StringName) -> void:
 	x.velocita = (s["velocita"] as float) * caso.tra(0.85, 1.15)
 	x.portata = s["portata"]
 	x.tenuta = s["tenuta"]
-	var nascita: Vector3 = _punto(b, v.get("da", v["punto"]))
-	x.pos = _asciutto(b, nascita, v.get("sparsi_m", 160.0))
+	var nascita: Vector3 = punto(b, v.get("da", v["punto"]))
+	x.pos = _asciutto(b, nascita, v.get("sparsi_m", 160.0)) if dove == Vector3.INF else _asciutto(b, dove, 14.0)
 	x.meta = x.pos
-	var rotta: Vector3 = _punto(b, v["punto"]) - x.pos
+	var rotta: Vector3 = punto(b, v["punto"]) - x.pos
 	rotta.y = 0.0
 	x.verso = rotta.normalized() if rotta.length_squared() > 1.0 else Vector3.FORWARD
-	_gira(x)
+	gira(x)
 	x.prossimo_tiro = b.secondi() + caso.tra(1.0, 4.0)
 	b.arruola(x)
 	veicoli.append(x)
 	var arma: String = String(x.tipo) if cosa == &"contraerea" else (String(ARMI[cosa][x.squadra]) if ARMI.has(cosa) else "")
-	if arma != "":
+	if arma != "" and not v.get("senza_arma", false):
 		var g: Batteria = Batteria.new()
 		g.id = x.id
 		g.agente = true
@@ -170,14 +218,14 @@ func _nasce(b: Battaglia, id: StringName) -> void:
 		b.batterie.append(g)
 
 
-static func _gira(x: Veicolo) -> void:
+static func gira(x: Veicolo) -> void:
 	# solo imbardata: l'arco più corto da «avanti» alla rotta; dietro è il caso in cui l'arco non è uno solo
 	x.assetto = Quaternion(Vector3.UP, Numeri.PIG) if x.verso.z > 0.999 else Quaternion(Vector3.FORWARD, x.verso)
 
 
 func _nuova_meta(b: Battaglia, x: Veicolo) -> void:
 	var v: Dictionary = _compiti[x.squadra_agenti]
-	var centro: Vector3 = _punto(b, v["punto"])
+	var centro: Vector3 = punto(b, v["punto"])
 	var raggio: float = v.get("raggio_m", 300.0)
 	if v["compito"] == "attacca" and Compiti.piano(x.pos, centro) > raggio:
 		# avanza a balzi, ognuno per la sua strada
@@ -199,14 +247,14 @@ func _muovi(b: Battaglia, x: Veicolo, dt: float) -> void:
 	var davanti: Vector3 = x.pos + x.verso * 14.0
 	if b.mondo.quota_suolo(davanti.x, davanti.z) <= ASCIUTTO:
 		x.verso = -x.verso
-		x.meta = _asciutto(b, _punto(b, _compiti[x.squadra_agenti]["punto"]), 200.0)
+		x.meta = _asciutto(b, punto(b, _compiti[x.squadra_agenti]["punto"]), 200.0)
 		x.vel = Vector3.ZERO
-		_gira(x)
+		gira(x)
 		return
 	poi.y = b.mondo.quota_suolo(poi.x, poi.z)
 	x.vel = x.verso * x.velocita
 	x.pos = poi
-	_gira(x)
+	gira(x)
 
 
 ## tira al mezzo di terra nemico più vicino: il colpo si vede partire e arrivare
@@ -223,12 +271,14 @@ func _tira(b: Battaglia, x: Veicolo, t: float) -> void:
 			vicino = q
 			meglio = o
 	if meglio == null:
+		_contro_le_case(b, x)
 		return
 	var e: Evento = b.evento(Evento.Tipo.SPARO, x.pos + Vector3(0.0, 2.5, 0.0), x.id)
 	e.nome = &"flak_76" if x.cosa == &"carro" else &"tipo99_2"
 	e.verso = (meglio.pos - x.pos).normalized()
 	e.forza = 1.0
-	if caso.numero() < (s["mira"] as float):
+	var in_acqua: bool = meglio.cosa == &"sbarco"
+	if caso.numero() < (s["mira"] as float) * (IN_ACQUA if in_acqua else 1.0):
 		meglio.tenuta -= 1
 		if meglio.tenuta <= 0:
 			meglio.vivo = false
@@ -241,7 +291,31 @@ func _tira(b: Battaglia, x: Veicolo, t: float) -> void:
 			return
 	if x.cosa == &"carro":
 		var qui: Vector3 = meglio.pos + Vector3(caso.tra(-14.0, 14.0), 1.0, caso.tra(-14.0, 14.0))
-		b.evento(Evento.Tipo.SCOPPIO_FLAK, qui).forza = 9.0
+		if in_acqua:
+			var acqua: Evento = b.evento(Evento.Tipo.SCOPPIO_BOMBA, Vector3(qui.x, 0.0, qui.z), -1, x.id)
+			acqua.nome = &"mare"
+			acqua.forza = 0.3
+		else:
+			b.evento(Evento.Tipo.SCOPPIO_FLAK, qui).forza = 9.0
+
+
+## senza più nessuno davanti, un carro tira a ciò che è in piedi: solo se la voce lo dice (`distrugge_entro_m`)
+func _contro_le_case(b: Battaglia, x: Veicolo) -> void:
+	var entro: float = _compiti[x.squadra_agenti].get("distrugge_entro_m", 0.0)
+	var meglio: Installazione = null
+	for nome: StringName in b.installazioni:
+		var o: Installazione = b.installazioni[nome]
+		if o.vivo and o.squadra != x.squadra and not (o is Veicolo or o is Batteria) and Compiti.piano(o.pos, x.pos) < entro:
+			entro = Compiti.piano(o.pos, x.pos)
+			meglio = o
+	if meglio == null:
+		return
+	var e: Evento = b.evento(Evento.Tipo.SPARO, x.pos + Vector3(0.0, 2.5, 0.0), x.id)
+	e.nome = &"flak_76"
+	e.verso = (meglio.pos - x.pos).normalized()
+	e.forza = 1.0
+	if caso.numero() < CONTRO_CASE:
+		b.colpisci(meglio.nome, x.id)
 
 
 func _caduto(b: Battaglia, x: Veicolo, t: float) -> void:
@@ -257,8 +331,7 @@ func _caduto(b: Battaglia, x: Veicolo, t: float) -> void:
 func _sgombera(b: Battaglia, x: Veicolo) -> void:
 	var spento: Evento = b.evento(Evento.Tipo.INCENDIO, x.pos, x.id)
 	spento.forza = 0.0
-	b.congeda(x)
-	veicoli.erase(x)
+	togli(b, x)
 
 
 func _rinascite(b: Battaglia, t: float) -> void:
@@ -272,7 +345,7 @@ func _rinascite(b: Battaglia, t: float) -> void:
 			continue
 		if vivi(b, id) >= int(v["quanti"]):
 			attese.remove_at(0)
-		elif _fuori_vista(b, _punto(b, v.get("da", v["punto"])), VISTA_DA_TERRA):
+		elif _fuori_vista(b, punto(b, v.get("da", v["punto"])), VISTA_DA_TERRA):
 			attese.remove_at(0)
 			_nasce(b, id)
 		_attese[id] = attese
@@ -282,7 +355,7 @@ func _squadriglia(b: Battaglia, id: StringName) -> void:
 	var v: Dictionary = _compiti[id]
 	_nascite[id] += 1
 	var nome: StringName = StringName("%s#%d" % [id, _nascite[id]])
-	var centro: Vector3 = _punto(b, v["punto"])
+	var centro: Vector3 = punto(b, v["punto"])
 	# arriva da fuori: dal lato opposto a chi gioca
 	var via: Vector3 = centro - b.giocatore.pos
 	via.y = 0.0
@@ -307,7 +380,7 @@ func _rinasce_in_aria(b: Battaglia, id: StringName, t: float) -> void:
 		attese.append(t + ogni)
 		_attese[id] = attese
 		return
-	if t < attese[0] or not _fuori_vista(b, _punto(b, v["punto"]), VISTA_IN_ARIA) or not b.sciogli(_squadra_aerea[id]):
+	if t < attese[0] or not _fuori_vista(b, punto(b, v["punto"]), VISTA_IN_ARIA) or not b.sciogli(_squadra_aerea[id]):
 		return
 	attese.clear()
 	_attese[id] = attese

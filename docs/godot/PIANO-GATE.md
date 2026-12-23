@@ -1,6 +1,6 @@
 # Piano dei gate
 
-Aggiornato il 22/12/2026 sera, su main `b5dba5b55` (dodicesimo giro, online). Unico obiettivo: la web app.
+Aggiornato il 23/12/2026 pomeriggio, su main `edcb37b19` (regole 31, online). Le richieste e chi le segue: [RICHIESTE-DAVIDE](RICHIESTE-DAVIDE.md). Unico obiettivo: la web app.
 **Gate corrente: G4. Il G3 è ancora aperto.**
 
 **Implementato** = è nel codice. **Provato** = usato con prove automatiche, browser o partite. **Verificato** = il criterio di chiusura è soddisfatto, con la prova scritta.
@@ -15,10 +15,9 @@ Aggiornato il 22/12/2026 sera, su main `b5dba5b55` (dodicesimo giro, online). Un
 
 ## G3 grafica dell'Atto 1: implementato in parte, non verificato
 - **Si chiude quando:** le 32 missioni delle operazioni 1-4 hanno mezzi, luoghi e ora giusti, senza ripieghi visibili sotto i 2 km, con le inquadrature dell'[Art Bible](ART-BIBLE.md) guardate, almeno 30 fps su iPhone e il menu approvato da Davide.
-- **Manca:**
-  - Navi: 43 missioni su 80 ne mettono almeno una al posto di un'altra, 23 nelle operazioni 1-4 (senza contare le gemelle Enterprise/Hornet/Yorktown e Zuikaku/Shokaku). Due missioni mettono il B-25 al posto del B-17. Fonte: `ripiego_modelli` in `godot/dati/campagna/missioni/`.
-  - Menu, foglio delle inquadrature, misure su iPhone.
-- **Chi:** menu a «Rifare il menu in stile wow». Navi e foglio: nessuno.
+- **C'è:** dal 23/12 ogni nave ha il suo modello (`prova_navi`).
+- **Manca:** menu approvato (l'impostazione gli piace, la grafica no), foglio delle inquadrature, misure su iPhone.
+- **Chi:** menu a «Rifare il menu in stile wow». Foglio e misure: nessuno.
 
 ## G4 gioco e campagna: implementato in parte, provato
 - **Si chiude quando:** le 80 missioni si finiscono (almeno 6 vittorie su 8 a mano media, 0 a mani ferme), con tre modi di volare e carriera che ricorda, più le richieste di Davide del 22/12.
@@ -32,8 +31,13 @@ Aggiornato il 22/12/2026 sera, su main `b5dba5b55` (dodicesimo giro, online). Un
   - voci meno metalliche: «Far parlare i personaggi» (in registrazione);
   - ultima passata su tutte le missioni: «Migliorare il gioco giocando ogni missione».
 
+### G4 allargato il 23/12 ([DIRETTIVA-2312](DIRETTIVA-2312.md))
+Entrano nel G4: Battaglia aperta a Midway, segni sui bersagli, suoni (R01-R12), officina pilota-aereo (R13-R17), poi mitragliere, sganciatore e battaglie dei bombardieri (R18-R22).
+Stima: R01-R17 online il 24/12; R18-R22 il 25/12; **G4 chiuso il 25/12 sera**, se i thread non si fermano sui limiti del piano e dopo la sua prova. G5-G6 il 26, G8-G9 il 27-28.
+Il laboratorio degli scenari (R23-R24) è di «Creare il laboratorio degli scenari»; la sua data non è compresa in questa stima.
+
 ## Dopo il G4, prima del G8: richieste mai fatte (senza gruppo per ora)
-Scelta del pilota e del tipo di munizioni (con o senza traccianti) nell'hangar; rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».
+Scelta del pilota e traccianti sono entrati nell'officina (ramo di «Personalizzazione e progressione», da unire). Restano il rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».
 
 ## G5 account e salvataggi: implementato, provato con un server finto
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.

@@ -248,6 +248,7 @@ jobs:
             .github
             godot/strumenti
             godot/dati
+            godot/audio/suoni
       - uses: ./.github/actions/godot-pronto
       - uses: actions/download-artifact@v6
         with:
@@ -312,7 +313,7 @@ jobs:
           exit $male
       - name: Menu, tocco su «Vola», briefing, volo
         if: ${{ !matrix.missioni }}
-        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --tappe ${{ matrix.tappe || 'menu,volo' }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true --https "$RUNNER_TEMP/certificato"' || '' }}
+        run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore ${{ matrix.motore }} --formati ${{ matrix.schermo }} --tappe ${{ matrix.tappe || 'menu,volo' }} --missione op3-m1 ${{ matrix.motore == 'safari' && matrix.schermo == 'mac' && '--ritorno true --portale true --https "$RUNNER_TEMP/certificato"' || '' }}
       - uses: actions/download-artifact@v6
         if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         with:

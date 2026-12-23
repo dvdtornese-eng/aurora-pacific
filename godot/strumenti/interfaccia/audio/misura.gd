@@ -1,8 +1,9 @@
 extends Node
 ## Scenari da registrare con Movie Maker (li lancia misura.sh): la ScenaVolo vera, col direttore vero dentro.
-## --scenario=demo | caos | ascolto | ondate | picchiata | doppler | radio | ritardo | cadenza
+## --scenario=demo | caos | ascolto | ondate | picchiata | doppler | radio | ritardo | cadenza | allarme
 ## --rompi=limite | abbassa | suono | cadenza | voce_bassa | comprimi | musica_forte
-## servono a misurare: muta_voce (il mondo sotto la voce), lineare (la voce senza saturazione), solo_musica e senza_musica
+## servono a misurare: muta_voce (il mondo sotto la voce), lineare (la voce senza saturazione), solo_musica, senza_musica,
+## solo_motore (il motore di chi gioca e nient'altro) e muta_allarme
 
 ## le battute radio in inglese del filmato d'apertura (Kokoro-82M): lette da fuori il progetto, solo per questo ascolto
 const PartitaAscolto = preload("partita_ascolto.gd")
@@ -105,6 +106,14 @@ func _guasta() -> void:
 			for bus: StringName in BusAudio.MONDO:
 				if (bus == &"Musica") == (rompi == "senza_musica"):
 					AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), true)
+		"solo_motore":
+			for bus: StringName in BusAudio.MONDO:
+				if bus != &"Motori":
+					AudioServer.set_bus_mute(AudioServer.get_bus_index(bus), true)
+			for f: Dictionary in (audio.tab.grezza["motori"]["famiglie"] as Dictionary).values():
+				f["db_altri"] = -80.0
+		"muta_allarme", "sirena_fioca":
+			audio.tab.scheda(&"sirena").db = -80.0 if rompi == "muta_allarme" else -25.0
 		"comprimi":
 			var c: AudioEffectCompressor = AudioEffectCompressor.new()
 			c.threshold = -30.0
@@ -451,6 +460,17 @@ func _sinusoide(hz: float, ampiezza: float) -> AudioStreamWAV:
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_end = 32000
 	return w
+
+
+## in volo di crociera, col proprio motore: parte l'allarme a una base 3 km a destra di chi ascolta
+func _prepara_allarme() -> void:
+	durata = 12.0
+	Impostazioni.scrivi("audio/musica", 0.0)
+
+
+func _copione_allarme(p: PartitaAscolto, s: float) -> void:
+	if _ora(s, 2.0):
+		p.fa(Evento.Tipo.ALLARME, audio.ascolto() + volo.get_viewport().get_camera_3d().global_basis.x * 3000.0, -1, -1, &"base", 6.0)
 
 
 ## lo Zero passa a 150 m/s davanti a chi ascolta; al posto del motore un tono a 440 Hz

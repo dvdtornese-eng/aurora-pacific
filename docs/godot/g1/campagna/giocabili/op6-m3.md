@@ -41,7 +41,7 @@
 | fujinami | cacciatorpediniere | -650, 900 | 165 | 9 |
 | cisterna | trasporto | -1650, -820 | 95 | 0 |
 
-Finché manca il modello giusto: `maya` usa `takao`, `atago` usa `takao`, `chikuma` usa `tone`, `noshiro` usa `nagara`.
+Finché manca il modello giusto: `maya` usa `takao`, `atago` usa `takao`, `chikuma` usa `tone`, `noshiro` usa `agano`.
 
 ## Come va, secondo per secondo
 

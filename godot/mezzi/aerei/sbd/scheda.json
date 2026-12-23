@@ -163,5 +163,11 @@
    ],
    "misura": 0.55
   }
+ ],
+ "torrette_mobili": [
+  "REAR GUN"
+ ],
+ "torrette_occhi": [
+  null
  ]
 }

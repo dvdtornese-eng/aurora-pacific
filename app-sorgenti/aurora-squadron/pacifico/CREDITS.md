@@ -410,6 +410,8 @@ Le modifiche a ogni originale sono scritte nel suo `RISORSE.json`; le fa `godot/
 | Consolidated PB4Y-1 Liberator (`godot/mezzi/aerei/pb4y`) | «Consolidated B-24L Liberator — KN751» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4571ae7b91ea41c889df0c21024e5835; sedili, cruscotto, cloche e canne della torretta da «North American B-25J Mitchell» dello stesso autore, https://sketchfab.com/3d-models/9fcc9141d28b4829a1971a2ff8537798; paratia dal suo «Boeing B-29 Superfortress», https://sketchfab.com/3d-models/f3ac8db7269f4f61a8713143505b918c | CC0 1.0 |
 | Grumman F6F Hellcat (`godot/mezzi/aerei/f6f`) | «Grumman F6F Hellcat» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/42881a522d6a4e6396e8318bba70165d — modificato; il motore viene dal «Vought Corsair IV / FG-1A (KD431)» di mgg8 (CC0) | CC BY 4.0 |
 | `godot/personaggi` | lucasmedeirosanjo, https://www.meshy.ai/posts/019c0aa9-b388-71e6-ae13-ca7f2a34760c — modificato | CC0 |
+| Martin PBM Mariner, ammarato (`godot/mezzi/navi/pbm`) | «Martin PBM-5A Mariner» di mgg8 (https://sketchfab.com/mgg8), https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e | CC0 1.0 |
+| LVT-4 «Water Buffalo» (`godot/mezzi/navi/lvt`) | «LVT-4 Water Buffalo» di Swonky55 (https://sketchfab.com/Swonky55), https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b — modificato | CC BY 4.0 |
 
 ## Carri e jeep sulle isole nel gioco in Godot (22/12, `godot/effetti/sfondo/modelli/`)
 
@@ -421,3 +423,7 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 | Carro giapponese Type 95 Ha-Go (`ha_go`) | «Type 95 Ha-Go» di JesperLandin (https://sketchfab.com/JesperLandin), https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d — modificato | CC BY 4.0 |
 | Carro americano M4A3 Sherman (`sherman`) | «Low Poly M4A3(75)W Sherman Tank» di Dezryelle (https://sketchfab.com/Dezryelle), https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 — modificato (tinto verde oliva) | CC BY 4.0 |
 | Jeep Willys MB (`jeep`) | «Willys MB Jeep Low Poly» di BedoyaCamilo (https://sketchfab.com/BedoyaCamilo), https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 — modificato | CC BY 4.0 |
+
+## Gioco Godot: voci (22/12)
+
+- Battute in inglese e giapponese sintetizzate con **Qwen3-TTS 1.7B** (Apache 2.0), voci disegnate da una descrizione: nessuna persona imitata. Dettagli in `docs/godot/g1/personaggi/VOLTI-PARLANTI.md`.

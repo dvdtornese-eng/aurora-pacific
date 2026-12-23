@@ -1,7 +1,7 @@
 # Agenti autonomi: come si creano e si comandano
 
 Stato: **contratto, versione 1** (22/12). Quello che è già nel codice è segnato ✓, il resto è in costruzione. Chi usa gli agenti
-(campagna, Battaglia libera, battaglia infinita) scrive solo quello che c'è qui; se serve altro, lo si aggiunge prima qui.
+(campagna, Battaglia libera, Battaglia aperta) scrive solo quello che c'è qui; se serve altro, lo si aggiunge prima qui.
 
 ## Che cos'è
 Un agente è una cosa **vera** della partita: aereo, nave, carro, jeep o cannone contraereo. Ha una squadra e un compito, vede chi ha
@@ -32,10 +32,18 @@ La missione non lo guida passo per passo: gli dà un compito e un punto di contr
 | `rinasce_s` | no | dopo quanti secondi chi muore torna da `da`. Senza, muore e basta: è così che una battaglia va avanti all'infinito |
 
 **Già fatti** (22/12): `carro`, `jeep`, `contraerea`, `caccia`, `bombardiere` (solo `pattuglia`; per gli aerei `tipo` è obbligatorio e
-`punto` è un nome in `punti`, la sua quota è quella della pattuglia). **Ancora no**: `nave` rinata, `sbarco`, `colonna`.
+`punto` è un nome in `punti`, la sua quota è quella della pattuglia). **Ancora no**: `colonna`.
+**Navi e sbarchi** (23/12, `flotta.gd`, `sbarchi.gd`, `rotte_mare.gd`): una voce `nave` elenca in `navi` gli id delle navi della missione e in `posti` dove stanno
+rispetto alla prima, che guida; `compito` `pattuglia` (con `punto`, `raggio_m`) o `sbarca` (con `largo`), `base` dove si ritira chi è ferito, `rinascono` e
+`rinasce_s` da dove e quando torna chi affonda. Ingaggiano, silurano, si riparano e girano attorno alle isole da sole; una portaerei tiene la rotta mentre qualcuno
+decolla. Una voce `sbarco` ha `da` (la nave), `punto` (la spiaggia), `porta` (le squadre che scendono), `ondate`, `ogni_s`. Esempio completo: `dati/modi/midway.json`.
 Altri campi: `sparsi_m` (quanto largo nascono), `efficacia` (contraerea, 0–1), `ingaggia_m`, `esperienza`, `quota_m`. Contraerea con
 `"tipo": "flak_76"` = cannone a scoppi invece della mitragliera. A terra un nuovo mezzo aspetta di non essere visto entro 1,2 km,
 in aria entro 3 km.
+
+**Campagna:** le missioni sopra uno sbarco che non scrivono `agenti` hanno da sole due colonne di carri che si combattono
+(`nucleo/agenti/contorno.gd`): niente contraerea né mitragliere, lontano dai bersagli, l'esito non cambia. Per scegliere tu, scrivi la
+chiave `agenti` nella missione; `"agenti": []` la lascia senza. `"senza_arma": true` toglie la mitragliera a una squadra.
 
 ## Comandarli durante la partita (innesco della missione)
 `{"tipo": "agenti", "chi": "loro_carri", "compito": "attacca", "punto": "ponte"}` cambia compito e punto; con `"quanti": n` cambia
@@ -45,6 +53,10 @@ Nelle condizioni, `{"tipo": "vivi", "gruppo": "<id>", "almeno": n}` e `finiti` v
 Dal codice: `battaglia.schiera.aggiungi(voce)`, `battaglia.schiera.ordina(id, compito, punto)`, `battaglia.schiera.vivi(id)`.
 
 ## Regole che valgono sempre
+- **Ogni mezzo attivo si colpisce e si distrugge** (Davide, 23/12 11:44): aerei, navi, carri, jeep, cannoni, mezzi da sbarco, in ogni
+  missione e battaglia, coi colpi di chi gioca. Un tipo nuovo entra in `prove/nucleo/prova_tutto_si_distrugge.gd`, che lo mette in
+  campo e lo abbatte davvero. Navi: bastano le bombe (quelle che la storia tiene a galla le affonda solo chi gioca). I compagni no:
+  il fuoco amico è spento. Fumate e sagome finte sono segnali, non mezzi.
 - **Non decidono l'esito**: una missione si vince o si perde solo per le condizioni che li nominano. Gli agenti amici non attaccano i
   bersagli della missione e quelli nemici rientrano nel limite di quanti possono stare addosso al giocatore insieme.
 - **Partite senza fine**: chi rinasce è un mezzo nuovo con un id nuovo; il morto esce da ogni elenco per id (mezzi, carichi,
@@ -60,4 +72,5 @@ Dal codice: `battaglia.schiera.aggiungi(voce)`, `battaglia.schiera.ordina(id, co
 
 ## Dove stanno nel codice
 `godot/nucleo/agenti/` (area volo-ia, scritta insieme da «Battaglie» e «Volo»). Il disegno dei mezzi a terra in serie sta in
-`godot/effetti/sfondo/`, che resta per le cose lontanissime.
+`godot/effetti/agenti/`. Comparse che si vedono e non si possono colpire non ce ne sono più, per richiesta di Davide
+(prova `prove/effetti/prova_niente_finto.gd`): non rimetterne.

@@ -40,6 +40,7 @@ var _titolo: Label = KitMenu.etichetta()
 var _sotto: Label = KitMenu.etichetta()
 var _frase_detta: Label = null
 var _stelle_entrate: bool = false
+var _spunte: Dictionary = {}         ## come sono finiti gli obiettivi: il taccuino nel foglio li porta segnati
 var _corpo: float = 1.0
 var _foglio_scorri: ScrollContainer = null
 var _foglio_dentro: VBoxContainer = VBoxContainer.new()
@@ -102,6 +103,10 @@ func imposta_esito(p: Partita) -> void:
 	_abbandono = p.esito == &"abbandono"
 	_abbattuto = p.giocatore != null and not p.giocatore.vivo
 	_secondi = p.secondi()
+	if p is Battaglia and (p as Battaglia).storia != null:
+		var veri: Dictionary = (p as Battaglia).storia.stati
+		for quale: String in veri:
+			_spunte[quale] = 1 if veri[quale] == &"riuscito" else (-1 if veri[quale] == &"fallito" else 0)
 	var id: String = id_missione()
 	_libero = Modi.ha(StringName(id))
 	var dati: Dictionary = {"missione": "" if _libero else id, "vinta": vinta, "finito": not _abbandono, "secondi": _secondi, "partita": p,
@@ -261,6 +266,7 @@ func _riempi_foglio() -> void:
 	_foglio_scorri.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_foglio_dentro.add_child(_foglio_scorri)
 	var c: VBoxContainer = RigheMenu.colonna(_foglio_scorri)
+	_taccuino(c)
 	if not frasi.is_empty():
 		var intero: Label = RigheMenu.testo(" ".join(frasi), _p, 16.0 * _corpo, TemaUI.CREMA)
 		intero.name = "Testo"
@@ -281,6 +287,21 @@ func _riempi_foglio() -> void:
 		c.add_child(totale)
 		for r: Array in rapporto["righe"]:
 			c.add_child(RigheMenu.dato(Traduzioni.t(r[0], r[1]), "+%d" % r[2], _p))
+
+
+## in cima al foglio il taccuino della missione, con le caselle come sono finite (nelle missioni di campagna)
+func _taccuino(dentro: VBoxContainer) -> void:
+	if _libero or not FoglioMissione.serve(StringName(id_missione()), missione):
+		return
+	var pagina: Taccuino = Taccuino.new()
+	pagina.name = "Taccuino"
+	pagina.metti(missione, _spunte, false, false)
+	pagina.disponi(minf(340.0, KitMenu.area(get_viewport()).size.x / _p - 44.0), _p)
+	pagina.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var aria: Control = Control.new()      # gli anelli sporgono in cima alla pagina
+	aria.custom_minimum_size.y = 8.0 * _p
+	dentro.add_child(aria)
+	dentro.add_child(pagina)
 
 
 ## i numeri del volo che la partita conosce (il tempo c'è sempre), come coppie [nome, valore]. Chi ha portato bombe o siluri legge
@@ -344,7 +365,7 @@ func _premi() -> PackedStringArray:
 		r.append(Traduzioni.t("Medal: {}.", [RegoleCarriera.NOMI_MEDAGLIA[m]]))
 	for a: String in rapporto.get("aerei", []):
 		var s: SchedaMezzo = CatalogoHangar.scheda(StringName(a))
-		r.append(Traduzioni.t("{}: unlocked", [s.nome if s != null else a.to_upper()]))
+		r.append(Traduzioni.t("{}: now in the workshop", [s.nome if s != null else a.to_upper()]))
 	for n: Dictionary in rapporto.get("compagni", []):
 		if n["tipo"] == "promosso":
 			r.append("%s: %s" % [n["nome"], Traduzioni.t(RegoleCarriera.NOMI_GRADO[n["grado"]])])
