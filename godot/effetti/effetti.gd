@@ -25,7 +25,7 @@ const NON_SI_VEDE: float = -1.0e12
 ## La simulazione ne conta di più e i danni restano quelli: si disegna una botta per volta (vampa e tracciante, a coppie se sparano le due ali)
 ## e il suono tiene lo stesso ritmo. La contraerea si vede tutta.
 const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 8.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli", &"fari"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -127,6 +127,26 @@ func _partita_iniziata(p: Partita) -> void:
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
 	notte.prepara(p)
+	DanniVisibili.prepara_maglie(maglie_di(p, rottami.telefono))
+
+
+## le maglie tagliate di tutti gli aerei che la partita può far volare: chi c'è già e i gruppi che aspettano. Fatte qui, col sipario
+## giù, l'arrivo di un'ondata non ferma più il gioco
+static func maglie_di(p: Partita, telefono: bool) -> PackedStringArray:
+	var aerei_tutti: Array[Aereo] = []
+	if p != null:
+		aerei_tutti.append_array(p.aerei)
+	if p is Battaglia:
+		for g: GruppoMissione in (p as Battaglia).elenco:
+			aerei_tutti.append_array(g.membri)
+	var vie: PackedStringArray = []
+	for a: Aereo in aerei_tutti:
+		var s: SchedaMezzo = SchedaMezzo.di(a.tipo)
+		if s != null:
+			var via: String = Rottami.via_maglia(s.id, telefono, ResourceLoader.exists)
+			if ResourceLoader.exists(via) and not via in vie:
+				vie.append(via)
+	return vie
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -172,6 +192,8 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 	match cosa:
 		&"scie": nastri.mostra(dove)
 		&"feriti", &"rottami", &"monconi":
+			for chi: int in viste:                   # tutti i modelli della partita, dentro la barra di attesa
+				danni.conosci(_tipo(chi))
 			for chi: int in viste:
 				var t: Rottami.Tipo = _tipo(chi)
 				if t == null:
@@ -190,7 +212,7 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 			chiazze.prendi_onde(scie.materiale)
 			scie.corre(-1, sul_mare, Vector3.RIGHT * 20.0)
 			scie.fotogramma()
-		&"notte":
+		&"notte", &"fari":                       # «fari» si prepara sempre: su Safari le luci nascevano in volo anche in una partita di giorno
 			notte.luci.comincia()
 			notte.luci.alone(dove, 6.0, 1.0, LuciNotte.LAMPADA)
 			notte.luci.finisci()

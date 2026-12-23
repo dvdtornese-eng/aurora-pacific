@@ -1,8 +1,8 @@
 // Aurora Squadron: Pacific 1942 — i copioni delle riprese (9/12): il trailer d'apertura, il menu dal vivo e lo sfondo
 // del caricamento. Li gira apertura/regia.js con i modelli veri del gioco (vedi lì il formato di un'inquadratura).
 //
-// Il trailer (giro 3, 10/12: vedi TRAILER) è montato sulla sua musica, un taglio di «Epic 3» (src/musica/
-// apertura-epic-3.mp3, 38,3 s): sui colpi dell'orchestra cambiano le sequenze, sul colpo a 32,57 s entra il titolo. Le
+// Il trailer (giro 3, 10/12: vedi TRAILER) è montato sulla sua musica (dal 23/12 «Five Armies» di Kevin MacLeod,
+// src/musica/apertura-macleod.mp3, 38,3 s): sui colpi dell'orchestra cambiano le sequenze, sul colpo a 32,57 s entra il titolo. Le
 // inquadrature sono pensate col sole del pomeriggio (ORA, cielo sereno): la formazione ha il sole a destra (la camera
 // a destra la vede illuminata), gli Zero escono dal sole, l'attacco alla flotta viene «dal sole» e il titolo guarda
 // verso il sole, con le navi in controluce.
@@ -18,7 +18,7 @@ export const ORA = 16.6;                 // le 16:36: sole basso (26°) a ovest-
 export const CIELO = { livello: 0, ora: ORA };
 export const DURATA = 36.0;             // da qui le immagini del trailer sfumano nel menu dal vivo (la musica sfuma con loro)
 export const COLPO_MUSICA = 32.57;       // il colpo dell'orchestra: entra il titolo
-export const MUSICA_TRAILER = new URL('../musica/apertura-epic-3.mp3', import.meta.url).href;
+export const MUSICA_TRAILER = new URL('../musica/apertura-macleod.mp3', import.meta.url).href;
 // (10/12) l'arco della musica (moltiplica il suo volume, [istante s, quanto]): ferma fino alla flotta, poi sale lungo
 // contraerea e picchiata; sull'impatto il taglio di «Epic 3» respira (~7 dB più piano, 29,5-32,5 s) e l'arco lo fa
 // gonfiare fino al colpo invece di calare; un attimo prima del colpo (già il punto più forte del brano) torna a 1.
@@ -133,8 +133,8 @@ const manovra = (a, s, h, t0, k, giu, r = 0.5) => (t, o) => {
 // la chiusura nel menu), ritmo che cresce, ogni inquadratura con un soggetto e una camera motivata, niente acrobazie
 // ripetute né aerei che girano su se stessi cadendo, una squadriglia = un modello e una livrea (P-51D americani; Zero
 // verdi A6M, gli id 0, 3, 6 che nemici3d.js veste col modello verde), il suono registrato al centro.
-// Montato sul nuovo taglio di Epic 3 (src/musica/apertura-epic-3.mp3, 38,3 s): i colpi dell'orchestra a 6,06 · 12,07 ·
-// 18,06 (pieno) · 24,02 · 29,62 (si apre in un tappeto morbido: restano le esplosioni) · 32,57 (il titolo).
+// Musica: src/musica/apertura-macleod.mp3 (38,3 s, «Five Armies», da strumenti/musiche-libere.py): attacco calmo,
+// brano pieno da 9,3 s, il colpo forte a 32,57 (il titolo). I tempi delle inquadrature restano quelli di prima.
 // Le inquadrature: 1 l'oceano · 2 la squadriglia · 3 l'elica · 4 il pilota · 5 la cabina · 6 la rottura · 7 dal sole ·
 // 8 la virata · 9 il mirino · 10 i cannoni (18/12) · 10b lo Zero colpito · 11 in mare · 12 la flotta · 13 la contraerea · 14 la picchiata ·
 // 15 l'impatto · 16 il titolo.

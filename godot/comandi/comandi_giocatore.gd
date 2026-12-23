@@ -677,7 +677,7 @@ func _posto_chiesto(c: ComandiVolo, aereo: Aereo) -> void:
 	if _cambia_posto and quanti > 0:
 		postazione = (postazione + 1) % (quanti + 1)
 	_cambia_posto = false
-	if postazione > quanti or aereo == null or aereo.a_terra or not aereo.vivo:
+	if postazione > quanti or aereo == null or aereo.a_terra or not aereo.vivo or (postazione > 0 and not posti.si_puo_alzare(b, aereo)):
 		postazione = 0
 	if postazione != prima:
 		_lascia_la_cloche()

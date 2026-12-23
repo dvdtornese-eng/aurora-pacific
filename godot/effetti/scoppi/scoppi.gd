@@ -9,6 +9,8 @@ extends Node3D
 ##   svuota(), imposta_profilo(p), imposta_camera(c)
 ## Posizioni in coordinate VERE. Il caso viene da posizione e tempo: lo stesso scoppio nel replay è identico.
 
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/scoppi/particelle.gdshader")
 const POSTI_PC: int = 28          ## effetti interi insieme
 const POSTI_TELEFONO: int = 14
 const PARTICELLE: int = 64        ## per effetto
@@ -455,7 +457,7 @@ func _completa(strati: Array, fogli: Array) -> Array:
 
 func _materiale(strati: Array, fogli: Array) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://effetti/scoppi/particelle.gdshader")
+	m.shader = SHADER
 	m.render_priority = 1
 	var moto := PackedVector4Array()
 	var misura := PackedVector4Array()
