@@ -65,10 +65,6 @@ jobs:
             echo "elenco=[$(echo $MISSIONI | xargs -n 4 | while read -r q; do for s in iphone-lato iphone; do printf '{"motore":"webkit","schermo":"%s","missioni":"%s"},' "$s" "$q"; done; done | sed 's/,$//')]" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "${{ inputs.solo }}" = browser ]; then   # TEMPORANEO: solo il menu nei motori di Safari, si toglie subito dopo il lancio
-            echo 'elenco=[{"motore":"webkit","schermo":"iphone","tappe":"menu"},{"motore":"webkit","schermo":"iphone-lato","tappe":"menu"},{"motore":"webkit","schermo":"ipad","tappe":"menu"},{"motore":"webkit","schermo":"ipad-lato","tappe":"menu"},{"motore":"webkit","schermo":"mac","tappe":"menu"},{"motore":"safari","schermo":"mac","tappe":"menu"}]' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           {
             echo 'elenco<<FINE'
             echo '['
@@ -327,7 +323,7 @@ jobs:
         if: ${{ !cancelled() && !matrix.missioni && matrix.schermo == 'iphone-lato' }}
         run: node godot/strumenti/effetti/prova-browser.mjs --pagina godot-prove/pacchi/pagina-effetti --motore webkit --formati iphone-lato
       - name: Foto nel diario   # comodità, non un controllo: le stesse foto stanno nell'allegato
-        if: ${{ !cancelled() }}
+        if: failure()   # con tutto verde nessuno le guarda, e il 22/12 facevano aspettare fino a tre minuti
         continue-on-error: true
         timeout-minutes: 3
         run: ${{ matrix.motore == 'safari' && 'brew install --quiet imagemagick > /dev/null 2>&1' || 'bash godot/strumenti/collaudi/piattaforme/installa-pacchetti.sh imagemagick' }}; godot/strumenti/collaudi/immagini/foglio.sh tutte
