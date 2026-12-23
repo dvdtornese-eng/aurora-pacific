@@ -56,7 +56,15 @@ export function elenco(dove = BOZZE) {
     ...missioni.map(f => { const id = basename(f, '.json'), sc = schede.find(x => x.id === id); return [f, sc ? `${id} · ${sc.titolo_it}` : id]; }),
     ...bozze(dove).map(f => [f, JSON.parse(readFileSync(join(dove, basename(f)))).titolo || basename(f, '.json')]),
   ]);
+  // per «Nuova»: su quali mappe si può scrivere (con quale missione di modello) e con quali aerei si vola in campagna
+  const modelli = {}, voti = {}, piloti = new Map();
+  for (const f of missioni) {
+    const d = leggiJson(f), mappa = d.ambiente.mappa, g = d.giocatore, voto = (g.pos ? 2 : 0) + (g.ruolo === 'caccia' ? 1 : 0);
+    if (!(voti[mappa] >= voto)) { voti[mappa] = voto; modelli[mappa] = basename(f, '.json'); }
+    piloti.set(g.tipo, g.parte);
+  }
   return {
+    modelli, piloti: Object.fromEntries(piloti), campagne: bozze(dove).map(f => { try { const { campagna, capitolo } = JSON.parse(readFileSync(join(dove, f.slice(6)))); return { campagna, capitolo }; } catch { return {}; } }),
     file: [...bozze(dove), ...scenari, ...missioni], titoli,
     navi: nomi('mezzi/navi'), aerei: nomi('dati/aerei', '.json'), edifici: nomi('mezzi/edifici'),
     terra: nomi('mezzi/terra'), armi: [...nomi('mezzi/terra'), ...nomi('dati/armi', '.json'), 'cannone_navale_127', 'mitragliere'], mappe: nomi('dati/mappe', '.json'),
@@ -113,7 +121,7 @@ export function servi(porta = 8765, dati = DATI, esterni = {}, dove = BOZZE) {
     }
     if (q.method === 'POST' && u.pathname === '/controlla') {
       if (q.headers.origin !== `http://${qui}`) return rispondi(403, 'text/plain', 'non da qui');
-      return corpo(testo => { const { doc, base } = JSON.parse(testo); rispondi(200, 'application/json', JSON.stringify(controllaGioco(doc, String(base)))); });
+      return corpo(testo => { const { doc, base, come } = JSON.parse(testo); rispondi(200, 'application/json', JSON.stringify(controllaGioco(doc, String(base), come))); });
     }
     if (u.pathname === '/api/elenco') { const e = elenco(dove); return rispondi(200, 'application/json', JSON.stringify({ ...e, cat: catalogo(e.file) })); }
     if (u.pathname === '/') { r.writeHead(302, { location: '/laboratorio/index.html' + u.search }); return r.end(); }
@@ -158,7 +166,7 @@ async function comando([cosa, ...argomenti]) {
       const trovati = controlla(d, risorse(d));
       // le bozze, e un file chiesto per nome, passano anche dal controllo del gioco con la prova automatica
       if (genereFile(d) === 'missione' && (intero.studio || resto[0] !== 'tutti' && resto.length)) {
-        const g = controllaGioco(d, intero.base || d.id);
+        const g = controllaGioco(d, intero.base || d.id, { bozza: !!intero.studio, nuova: !!intero.nuova });
         trovati.push(...g.errori.map(testo => ({ grado: 'errore', testo })), ...g.avvisi.map(t => ({ grado: 'avviso', testo: `prova automatica: ${t}` })));
         if (g.partite.length) console.log(`${f}: ${g.partite.join(' · ')}`);
       }

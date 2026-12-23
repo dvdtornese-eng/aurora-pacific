@@ -16,6 +16,8 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 
 - Si apre una missione o uno scenario del gioco: **non si scrive mai sopra**. «Salva come copia» (o «Copia») crea una bozza in
   `laboratorio/bozze/`, e da lì in poi si cambia quella.
+- **Nuova**: una missione (o una partita singola) da zero. Si scelgono la mappa, il tuo aereo, i nemici, quanti e quanto bravi,
+  i compagni, l'ora, il tempo e il nome; poi la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
 - **Barra degli strumenti**: nave, aeroporto, edificio, contraerea, caccia, bombardieri, partenza, punto, gomma (negli scenari di
   battaglia anche flotta e mezzi a terra). Per i bombardieri si toccano sulla carta da dove partono e che cosa colpiscono.
 - **La missione** (a destra, senza niente di scelto): titolo, ora, tempo, foschia, vento, bravura e numero dei nemici, quanti ti
@@ -30,7 +32,8 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
 stanno dentro la pagina, il controllo delle missioni gira nel browser (`online/controlla.mjs` verifica che dica le stesse cose),
 le missioni salvate e pubblicate le tiene il sito (repository `tornil`, azioni `studio.*`). «Gioca» apre il gioco con la bozza,
 senza salvare progressi. Ci si arriva anche dal menu del gioco (tasto con la matita, solo se il sito apre lo studio), e
-«‹ Gioco» torna indietro. `online/prova-pagina.mjs` la prova in Chromium e WebKit con un sito finto, prima di pubblicarla.
+«‹ Gioco» torna indietro. Lo stesso tasto del menu elenca le missioni pubblicate (`godot/interfaccia/conto/studio.gd`) e le fa
+volare. `online/prova-pagina.mjs` la prova in Chromium e WebKit con un sito finto, prima di pubblicarla.
 
 ## Cose da sapere
 
@@ -40,4 +43,5 @@ senza salvare progressi. Ci si arriva anche dal menu del gioco (tasto con la mat
 - In una missione si mette solo dentro l'area di volo.
 - Le ondate di uno scenario non hanno un posto sulla carta: si scelgono dall'elenco. I loro minuti sono una stima a volo dritto.
 - I file: `strumenti.mjs` (la barra), `regole.mjs` (le impostazioni della missione), `gioco.mjs` (il controllo del gioco),
-  `modello.mjs` (che cosa c'è sulla carta), `disegno.mjs`, `app.mjs` (la pagina), `json.mjs` (riscrivere senza rovinare).
+  `modello.mjs` (che cosa c'è sulla carta), `nuova.mjs` (la missione da zero), `disegno.mjs`, `app.mjs` (la pagina),
+  `json.mjs` (riscrivere senza rovinare).

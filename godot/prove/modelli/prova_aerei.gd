@@ -42,7 +42,7 @@ func prova_schede() -> void:
 			var v: VistaAereo = _monta(id, "mobile")
 			var davanti: float = minf(minf(_estremo(v, "Elica*", 2, -1.0), _estremo(v, "Corpo", 2, -1.0)), minf(_estremo(v, "Canne_*", 2, -1.0), _estremo(v, "Torretta_*", 2, -1.0)))      # nei bimotori il muso sta davanti alle eliche
 			verifica(absf(davanti - float(s.grezza["scatola"][0][2])) < 0.05, "%s: la scatola non comincia dalla punta del muso o dell'elica" % id)
-			var sotto: float = minf(minf(_estremo(v, "Corpo", 1, -1.0), _estremo(v, "Timone*", 1, -1.0)), _estremo(v, "Torretta_*", 1, -1.0))   # P-38: i timoni sotto le travi; B-29: le cupole di ventre
+			var sotto: float = minf(minf(_estremo(v, "Corpo", 1, -1.0), _estremo(v, "Timone*", 1, -1.0)), minf(_estremo(v, "Torretta_*", 1, -1.0), _estremo(v, "Vano_?x", 1, -1.0)))   # P-38: i timoni sotto le travi; B-29: le cupole di ventre
 			verifica(absf(sotto - float(s.grezza["scatola"][0][1])) < 0.05, "%s: la scatola non poggia sulla pancia" % id)
 			v.queue_free()
 		var scatola: AABB = AABB(s.centro - s.misure * 0.5, s.misure).grow(0.35)

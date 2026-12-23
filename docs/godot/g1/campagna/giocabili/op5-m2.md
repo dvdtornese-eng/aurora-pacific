@@ -86,6 +86,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:45 | entra ultimo |  |
 | 2:48 | punto di ripresa |  |
 | 2:48 |  | wau: «Un altro, da sopra la montagna! Va dritto contro l'ultimo trasporto!» |
+| 2:54 |  | capo: «Fascia nera, arriva da solo: è Kurogane. Occhio.» |
 | 3:00 |  | capo: «Due, tira su! La valle finisce lì!» |
 | 3:02 | atterra due |  |
 | 3:02 | comincia la fase fatto_due |  |
