@@ -201,7 +201,17 @@
 	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso. Resta l'immagine anche con la rete
 	// lenta: i 6 MB del video scenderebbero insieme al gioco e lo farebbero aspettare di più (Davide, 23/12: «c'è pochissima banda»)
 	const video = elemento('presentazione'), tastoAudio = elemento('audio'), inPiedi = matchMedia('(orientation: portrait)');
-	let coiVideo = false;
+	let coiVideo = false, soloH264 = false;
+	// la copia HEVC, se il browser la sa aprire (iPhone, iPad, Mac): stessa immagine, meno byte. Se poi non parte si passa all'altra
+	const quale = (v) => v.leggero && !soloH264 && video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"') ? v.leggero : v.video;
+	const solito = () => {
+		if (!coiVideo || soloH264 || !video.getAttribute('src')) return;
+		soloH264 = true;
+		video.src = config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'].video;
+		video.play().catch(() => {});
+	};
+	video.addEventListener('error', solito);
+	video.addEventListener('loadedmetadata', () => { if (!video.videoWidth) solito(); });      // suono senza immagine: non è partito
 	function mettiVideo() {
 		const v = config.presentazione && config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'];
 		if (!v || attesa.classList.contains('guasto')) return;
@@ -214,7 +224,7 @@
 		reteRegge().then((regge) => {
 			// intanto il gioco può essere già pronto, o il telefono girato dall'altra parte
 			if (!regge || !coiVideo || v !== config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale']) return;
-			video.src = v.video;
+			video.src = quale(v);
 			if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
 			video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
 		});

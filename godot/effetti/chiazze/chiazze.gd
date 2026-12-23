@@ -8,6 +8,9 @@ extends Node3D
 ##   prendi_onde(materiale)                   dà a un altro disegno che galleggia (le scie) le onde del mare che si vede
 ## Posizioni in coordinate VERE.
 
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER_MARE: Shader = preload("res://effetti/chiazze/chiazze_mare.gdshader")
+const SHADER_TERRA: Shader = preload("res://effetti/chiazze/chiazze_terra.gdshader")
 const MARE_PC: int = 20
 const MARE_TELEFONO: int = 10
 const TERRA_PC: int = 40
@@ -30,8 +33,8 @@ var _oceano: Node
 
 
 func _init() -> void:
-	mare = _disegno("res://effetti/chiazze/chiazze_mare.gdshader", MARE_PC, 24, -1)
-	terra = _disegno("res://effetti/chiazze/chiazze_terra.gdshader", TERRA_PC, 1, -2)
+	mare = _disegno(SHADER_MARE, MARE_PC, 24, -1)
+	terra = _disegno(SHADER_TERRA, TERRA_PC, 1, -2)
 	var trama: Texture2D = load("res://oceano/dati/schiuma.png")
 	mare.materiale.set_shader_parameter(&"schiuma_trama", trama)
 	terra.materiale.set_shader_parameter(&"trama", trama)
@@ -136,10 +139,10 @@ func _posti(d: Disegno, quanti: int) -> void:
 	d.nodo.visible = false
 
 
-func _disegno(via: String, quanti: int, passi: int, ordine: int) -> Disegno:
+func _disegno(shader: Shader, quanti: int, passi: int, ordine: int) -> Disegno:
 	var d := Disegno.new()
 	d.materiale = ShaderMaterial.new()
-	d.materiale.shader = load(via)
+	d.materiale.shader = shader
 	d.materiale.render_priority = ordine       # prima del fumo e del fuoco, che ci stanno sopra
 	var maglia := PlaneMesh.new()
 	maglia.size = Vector2(2.0, 2.0)

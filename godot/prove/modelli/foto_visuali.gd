@@ -8,7 +8,7 @@ extends Node3D
 
 ## nome, vista, sguardo (gradi: destra, alto), distanza della camera libera
 const FOTO: Array[Array] = [
-	["insegui", Regia.Vista.INSEGUI, 0, 0, 0], ["cabina", Regia.Vista.CABINA, 0, 0, 0], ["cabina-giu", Regia.Vista.CABINA, 0, -32, 0],
+	["insegui", Regia.Vista.INSEGUI, 0, 0, 0], ["cabina", Regia.Vista.CABINA, 0, 0, 0], ["cabina-giu", Regia.Vista.CABINA, 0, -32, 0], ["cabina-piedi", Regia.Vista.CABINA, 0, -62, 0],
 	["cabina-sx", Regia.Vista.CABINA, -75, -12, 0], ["cabina-dx", Regia.Vista.CABINA, 75, -12, 0], ["cabina-coda", Regia.Vista.CABINA, 160, -5, 0],
 	["dorso", Regia.Vista.DORSO, 0, 0, 0], ["ala", Regia.Vista.ALA, 0, 0, 0], ["ala-dentro", Regia.Vista.ALA, 60, 0, 0],
 	["muso", Regia.Vista.MUSO, 0, 0, 0], ["coda", Regia.Vista.CODA, 0, 0, 0], ["indietro", Regia.Vista.INDIETRO, 0, 0, 0],

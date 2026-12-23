@@ -104,8 +104,10 @@ static func in_due_tempi(missione: Dictionary) -> Array[Array]:
 	var poi: Array[StringName] = []
 	if not sul_telefono:
 		return [tutti, poi]
+	# nelle battaglie libere non c'è il briefing: il volto del pilota serve solo al rapporto finale
+	var libera: bool = Modi.ha(StringName(missione.get("id", "")))
 	for n: StringName in tutti:
-		if _puo_aspettare(n, interi) and not mancano([n]).is_empty() and int(fonte.call(&"daScaricare", String(n))) > 0:
+		if (_puo_aspettare(n, interi) or libera and String(n).begins_with("volti-")) and not mancano([n]).is_empty() and int(fonte.call(&"daScaricare", String(n))) > 0:
 			poi.append(n)
 		else:
 			subito.append(n)

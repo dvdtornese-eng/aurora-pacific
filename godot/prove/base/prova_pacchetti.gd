@@ -469,6 +469,36 @@ func prova_sul_telefono_prima_la_sagoma_poi_il_modello() -> void:
 	DirAccess.remove_absolute(via)
 
 
+func prova_sul_telefono_nelle_battaglie_libere_il_volto_arriva_dopo() -> void:
+	Pacchetti.usa(null)
+	var libera: Dictionary = Modi.missione(&"atollo")
+	var campagna: Dictionary = Campagna.missione(&"op3-m1")
+	var nomi: Array[StringName] = []
+	for m: Dictionary in [libera, campagna]:
+		nomi.append_array(Pacchetti.della_missione(m))
+	var via: String = "user://prova_pacchetto10.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto10.txt", "dieci".to_utf8_buffer())
+	p.flush()
+	Pacchetti.usa(PaginaTelefono.new(nomi, via))
+	var volto: StringName = StringName("volti-%s" % Scorta.volto(libera))
+	verifica(volto in (Pacchetti.in_due_tempi(libera)[1] as Array), "nelle battaglie libere il volto serve solo al rapporto: scende in volo")
+	var suo: StringName = StringName("volti-%s" % Scorta.volto(campagna))
+	verifica(suo in (Pacchetti.in_due_tempi(campagna)[0] as Array), "in campagna il volto apre il briefing: arriva prima")
+	var palco: PalcoBriefing = (load(SchermataPalco.PALCO) as PackedScene).instantiate() as PalcoBriefing
+	radice.add_child(palco)
+	palco.accogli(libera)
+	verifica(palco.personaggio == null, "non ancora arrivato: niente errore, il posto resta vuoto")
+	for i: int in 60:
+		if palco.personaggio != null:
+			break
+		await radice.get_tree().process_frame
+	verifica(palco.personaggio != null, "appena arriva entra in scena")
+	palco.free()
+	Pacchetti.usa(null)
+
+
 class PaginaTelefono:
 	extends PaginaFinta
 	func telefono() -> bool:

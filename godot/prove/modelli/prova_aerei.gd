@@ -371,7 +371,7 @@ func prova_carrello() -> void:
 		for i: int in int((v.mezzo as Aereo).secondi_carrello * 30.0) + 30:
 			v.disegna(1.0, 1.0 / 30.0)
 		var giu: float = _piu_basso(v, gambe)
-		if v.scheda.grezza.has("carrello"):        # non ruote ma galleggianti (PBY): non arrivano sotto lo scafo, basta che scendano
+		if id == "pby":                            # non ruote ma galleggianti: non arrivano sotto lo scafo, basta che scendano
 			verifica(giu < su - 1.0, "%s: i galleggianti non scendono (%.2f, chiusi %.2f)" % [id, giu, su])
 			v.queue_free()
 			continue
@@ -417,7 +417,7 @@ func prova_carrello_chiuso_dentro_la_pianta() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
 		v.disegna(1.0, 0.03)
-		if not v.scheda.grezza.has("carrello"):
+		if id != "pby":
 			var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
 			var pianta: TriangleMesh = corpo.mesh.generate_triangle_mesh()
 			var fuori: float = 0.0                 # m² di pelle, contati nel mezzo di ogni triangolo
@@ -440,9 +440,9 @@ func prova_carrello_chiuso_dentro_la_pianta() -> void:
 func prova_ruote_a_terra() -> void:
 	for id: String in _tutti():
 		var v: VistaAereo = _monta(id, "mobile")
-		# il C-47 spiega il suo carrello nella scheda perché da chiuso sporge a metà (`ruote_fuori`): a terra ci va lo stesso, e senza i
-		# suoi numeri a Wau affondava nella pista fino ai motori (op5-m2). Restano fuori i galleggianti del PBY
-		if v.find_children("Carrello_*", "MeshInstance3D", true, false).is_empty() or (v.scheda.grezza.has("carrello") and not v.scheda.grezza.has("ruote_fuori")):
+		# 23/12: bastava una riga «carrello» nella scheda per restare fuori: il P-51 stava 62 cm sopra il ponte, l'F4U 21. E chi ha le
+		# ruote fisse (A5M, D3A: stanno nel Corpo) non si misurava: 35-40 cm. Restano fuori i galleggianti del PBY
+		if id == "pby":
 			v.queue_free()
 			continue
 		(v.mezzo as Aereo).comandi.carrello = true
@@ -471,6 +471,43 @@ func prova_ruote_a_terra() -> void:
 			verifica(absf(float(suoi[0]) - alto - AFFONDA) < 0.08, "%s: a terra le ruote stanno %.2f m sotto, Rullaggio.TERRA dice %.2f" % [id, alto + AFFONDA, suoi[0]])
 			verifica(absf(float(suoi[1]) - assetto) < 0.03, "%s: da fermo il muso sta su di %.3f rad, Rullaggio.TERRA dice %.3f" % [id, assetto, suoi[1]])
 		v.queue_free()
+
+
+## 23/12, TBF: la canna ventrale puntava in giù di 30° e a terra entrava nel ponte di 36 cm. Con l'aereo seduto sulle sue ruote nessuna
+## canna di postazione tocca il suolo
+func prova_canne_sopra_il_suolo() -> void:
+	for id: String in _tutti():
+		if id == "pby":                   # sta sull'acqua, non su un ponte
+			continue
+		var v: VistaAereo = _monta(id, "mobile")
+		var suoi: Array = Rullaggio.TERRA.get(StringName(id), Rullaggio.TERRA_ALTRI)
+		var piu_basso: float = INF
+		for n: Node in v.find_children("Canne_*", "MeshInstance3D", true, false):
+			var dove: Transform3D = _posa(v, n)
+			for p: Vector3 in (n as MeshInstance3D).mesh.get_faces():
+				var q: Vector3 = dove * p
+				piu_basso = minf(piu_basso, float(suoi[0]) + q.y * cos(float(suoi[1])) - q.z * sin(float(suoi[1])))
+		verifica(piu_basso > 0.02, "%s: a terra una canna sta %.2f m sopra il suolo" % [id, piu_basso])
+		v.queue_free()
+
+
+## 23/12, P-40: a carrello su gambe e ruote restavano appoggiate sotto l'ala, fino a 29 cm fuori: carrello_dentro.py le affonda
+func prova_p40_carrello_dentro_l_ala() -> void:
+	var v: VistaAereo = _monta("p40", "mobile")
+	v.disegna(1.0, 0.03)
+	var corpo: MeshInstance3D = v.find_children("Corpo", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var pelle: TriangleMesh = corpo.mesh.generate_triangle_mesh()
+	var fuori: float = 0.0                 # m² di gamba che da sotto si vedono, a più di 4 cm dalla pelle
+	for g: Node in v.find_children("Carrello_*", "MeshInstance3D", true, false):
+		var posa: Transform3D = corpo.global_transform.affine_inverse() * (g as MeshInstance3D).global_transform
+		var facce: PackedVector3Array = posa * (g as MeshInstance3D).mesh.get_faces()
+		for i: int in range(0, facce.size(), 3):
+			var m: Vector3 = (facce[i] + facce[i + 1] + facce[i + 2]) / 3.0 + Vector3.UP * 0.04
+			if pelle.intersect_segment(m + Vector3.DOWN * 8.0, m).is_empty() and not pelle.intersect_segment(m, m + Vector3.UP * 1.5).is_empty():
+				fuori += (facce[i + 1] - facce[i]).cross(facce[i + 2] - facce[i]).length() * 0.5
+	nota("p40: a carrello su %.3f m² di gambe fuori dall'ala" % fuori)
+	verifica(fuori < 0.08, "p40: a carrello su %.2f m² di gambe e ruote si vedono sotto l'ala" % fuori)
+	v.queue_free()
 
 
 ## 22/12, F6F: col carrello giù i portelli pendevano staccati fra le gambe, come due lastre. A carrello fuori un portello o è tornato

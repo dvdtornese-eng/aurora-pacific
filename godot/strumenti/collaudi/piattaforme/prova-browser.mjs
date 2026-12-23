@@ -76,6 +76,21 @@ function spia() {
   prima('drawArrays', (m, _i, n) => tri(m, n)); prima('drawElements', (m, n) => tri(m, n)); prima('drawRangeElements', (m, _a, _b, n) => tri(m, n));
   prima('drawArraysInstanced', (m, _i, n, c) => tri(m, n, c)); prima('drawElementsInstanced', (m, n, _t, _o, c) => tri(m, n, c));
   prima('linkProgram', () => { s.programmi++; });
+  // quali programmi nascono a volo cominciato (s.in_volo lo accende la prova): mai visti o rifatti, con le opzioni e i nomi del materiale
+  const testi = new WeakMap(), fatti = new Set();
+  s.nati = []; s.tolti = 0;
+  prima('shaderSource', (o, t) => testi.set(o, t));
+  prima('deleteProgram', (p) => { if (p && s.in_volo) s.tolti++; });
+  prima('linkProgram', function (p) {
+    const testo = (this.getAttachedShaders(p) || []).map((o) => testi.get(o) || '').join('\n');
+    let a = testo.length, b = 0x41c6ce57;
+    for (let i = 0; i < testo.length; i++) { const c = testo.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    const h = `${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`, rifatto = fatti.has(h);
+    fatti.add(h);
+    if (!s.in_volo || s.nati.length >= 300 || testo.length < 200) return;   // i programmi vuoti di programmi.js non costano niente
+    const elenco = (re) => [...new Set([...testo.matchAll(re)].map((m) => m[1]))];
+    s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 60) });
+  });
   // quanto il gioco resta fermo ad aspettare che la scheda grafica finisca di compilare: è lì, alla domanda «è pronto?», che si aspetta
   s.compila = 0;
   for (const nome of ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getUniformLocation', 'getUniformBlockIndex']) {
@@ -96,6 +111,28 @@ function spia() {
     }
     return bene;
   };
+  // ciò che resta acceso sulla scheda grafica: quanti oggetti per genere, e i byte dei modelli e delle tele fuori schermo (la prova lunga: una perdita si vede qui)
+  const vivi = s.vivi = {}, di = {};
+  for (const g of ['Buffer', 'Texture', 'Program', 'Shader', 'Framebuffer', 'Renderbuffer', 'VertexArray', 'Sampler', 'Query', 'TransformFeedback', 'Sync']) {
+    const tutti = di[g] = new Set(), nasce = g === 'Sync' ? 'fenceSync' : `create${g}`, vero = P[nasce];
+    vivi[g] = 0;
+    P[nasce] = function (...a) { const o = vero.apply(this, a); if (o) { tutti.add(o); vivi[g] = tutti.size; } return o; };
+    prima(`delete${g}`, (o) => { if (tutti.delete(o)) vivi[g] = tutti.size; });
+  }
+  s.modelli = 0; s.tele = 0;
+  const lunghezze = new WeakMap(), tampone = new Map();
+  let vao = null;
+  const chiave = (b) => (b === 0x8893 ? vao || 'indici' : b);   // gli indici stanno dentro l'oggetto dei vertici legato in quel momento
+  const segna = (o, byte, dove) => { if (!o) return; s[dove] += byte - (lunghezze.get(o) || 0); lunghezze.set(o, byte); };
+  prima('bindVertexArray', (v) => { vao = v; });
+  prima('bindBuffer', (b, o) => tampone.set(chiave(b), o));
+  prima('bufferData', (b, d, _u, da, n) => segna(tampone.get(chiave(b)), typeof d === 'number' ? d : n || (d ? d.byteLength - (da || 0) * (d.BYTES_PER_ELEMENT || 1) : 0), 'modelli'));
+  prima('deleteBuffer', (o) => { if (o) segna(o, 0, 'modelli'); });
+  let tela2 = null;
+  prima('bindRenderbuffer', (_b, o) => { tela2 = o; });
+  prima('renderbufferStorage', (_b, _f, w, h) => segna(tela2, w * h * 4, 'tele'));
+  prima('renderbufferStorageMultisample', (_b, n, _f, w, h) => segna(tela2, w * h * 4 * Math.max(1, n), 'tele'));
+  prima('deleteRenderbuffer', (o) => { if (o) segna(o, 0, 'tele'); });
   prima('activeTexture', (u) => { unita = u; });
   // le ultime cose chieste alla scheda grafica: se si arrende, il colpevole di solito è fra queste
   const ultime = [], annota = (nome, come) => prima(nome, (...a) => { ultime.push(`${Math.round(performance.now() / 100) / 10} ${nome.replace('compressed', 'c.')} ${come ? come(...a) : ''}`); if (ultime.length > 14) ultime.shift(); });
@@ -472,11 +509,11 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.decollo_s = await vola('briefing', 'volo');
       // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
       await pausa(5000);
-      const prima = await pagina.valuta(() => window.__spia.programmi);
+      await pagina.valuta(() => { window.__spia.in_volo = true; });   // da qui si contano (quelli vuoti di programmi.js no)
       await pagina.valuta(leggiRitmo);
       await pausa(20000);
       if (corre) { esito.ritmo_missione = await pagina.valuta(leggiRitmo); console.log(`       ${nome} prima missione: ${esito.ritmo_missione.testo}`); }
-      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.programmi) - prima;
+      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.nati.length);
       await foto('decollo');
       if (op.chi) {
         await pagina.valuta(() => { window.__spia.guarda = true; });

@@ -31,8 +31,8 @@ che cambia qualcosa di grosso: se è vecchio, fidati del codice e di `git log`, 
 
 - three.js r187 (`WebGLRenderer`), `postprocessing` di pmndrs 6.x, Vite 8. JavaScript semplice (ES moduli), niente
   TypeScript, niente React nel gioco. Circa 16.000 righe in `src/`.
-- Musica: in volo 16 brani (5 del 25/11 e 11 Pixabay del 15/12), scelti secondo l'azione da `src/colonna.js`; nel menu
-  3 brani di Kevin MacLeod, CC BY 4.0 (dal 6/12). Suoni: dal 15/12 registrazioni vere Pixabay in cinque fogli
+- Musica: in volo 4 brani di Kevin MacLeod, CC BY 4.0 (dal 23/12: via i file Pixabay, vedi `CREDITS.md`), scelti secondo l'azione da `src/colonna.js`; nel menu
+  3 brani di Kevin MacLeod, CC BY 4.0 (dal 6/12). Suoni: registrazioni vere CC0 in sei fogli (e la voce del «mayday», Qwen3-TTS)
   (`src/audio/`: `gioco.js` il motore, `banca-dati.js` dove sta ogni pezzo, fatti da `strumenti/suoni-gioco.py`): spari a
   tre strati, motori veri, suoni nello spazio col ritardo del suono, mixer con compressore e limitatore. I suoni in codice
   (`src/suoni.js`) restano di riserva. Prova: `strumenti/prova-audio.mjs` (prima/dopo in mp3 e misure LUFS). Crediti in
@@ -168,7 +168,7 @@ viva dietro. Suono con registrazioni vere (licenza adatta alla vendita), musica 
   (`main.js` crea la scena con lui se il trailer si vedrà; l'aereo dell'hangar torna col menu, `aereo()`).
 - Il suono del trailer (`fonica.js`): 25 registrazioni CC0 di Freesound in `src/apertura/suoni/` (elenco in
   `CREDITS.md`, preparate da `strumenti/suoni-trailer.py` → `campioni-dati.js`), con distanza, effetto Doppler,
-  panorama e attenuazione; la musica (`apertura-epic-3.mp3`, 38,27 s) passa dalla presa della musica del gioco, gli
+  panorama e attenuazione; la musica (`apertura-macleod.mp3`, 38,3 s) passa dalla presa della musica del gioco, gli
   effetti da quella degli effetti, e la musica si abbassa sotto i colpi forti. Tutto è scritto in un registro a tempo
   di trailer: allo sblocco dell'audio si rifà dal punto giusto; `__apertura.audio()` lo rende fuori linea in un WAV.
   A fine trailer la memoria dei suoni si rende (restano merlin, vento, boato e flak del menu dal vivo).

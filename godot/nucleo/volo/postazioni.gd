@@ -12,6 +12,8 @@ const GUARDA_A: float = 1500.0          ## m: entrando, la torretta si volta ver
 ## rad: quanto vicino al bersaglio basta mirare perché i colpi ci vadano (col suo anticipo)
 const CONO: Dictionary[String, float] = {"facile": 0.12, "medio": 0.085, "difficile": 0.05}
 const DISPERSIONE_PRESA: float = 0.006
+const ALZARSI_DA: float = 60.0          ## m sul suolo, oppure
+const ALZARSI_A: float = 65.0           ## m/s: sotto tutti e due (decollo, richiamata) il posto di pilotaggio non si lascia
 
 
 class Posto:
@@ -82,10 +84,15 @@ func prepara(io: Aereo) -> void:
 		posti.append(p)
 
 
+## dai comandi ci si può alzare: non appena staccati dal ponte o dalla pista, bassi e lenti, il copilota finirebbe in acqua
+func si_puo_alzare(b: Battaglia, io: Aereo) -> bool:
+	return io.vivo and not io.a_terra and (attivo > 0 or io.tas >= ALZARSI_A or io.pos.y - b.mondo.quota_suolo(io.pos.x, io.pos.z) >= ALZARSI_DA)
+
+
 ## passa al posto chiesto, se si può: in volo, da vivi
 func cambia(b: Battaglia, io: Aereo, chiesto: int) -> void:
 	prepara(io)
-	var n: int = chiesto if chiesto >= 0 and chiesto <= posti.size() and io.vivo and not io.a_terra else 0
+	var n: int = chiesto if chiesto >= 0 and chiesto <= posti.size() and si_puo_alzare(b, io) else 0
 	if n == attivo:
 		return
 	attivo = n

@@ -21,6 +21,8 @@ comprimi() {                                                   # originale, nome
     -color_primaries bt709 -color_trc bt709 -colorspace bt709)
   "$FFMPEG" -v error -y -i "$1" "${video[@]}" -pass 1 -passlogfile "$LAVORO/$2" -an -f mp4 /dev/null
   "$FFMPEG" -v error -y -i "$1" "${video[@]}" -pass 2 -passlogfile "$LAVORO/$2" -map 0:a:0 -c:a aac -b:a 128k -ar 48000 -movflags +faststart "$USCITA/$2.mp4"
+  # la copia per iPhone, iPad e Mac: HEVC, etichetta hvc1
+  "$FFMPEG" -v error -y -i "$1" -map 0:v:0 -vf "scale=${3/x/:}:flags=lanczos" -r 30 -c:v libx265 -preset slow -crf 28 -tag:v hvc1 -pix_fmt yuv420p -x265-params log-level=error -map 0:a:0 -c:a aac -b:a 128k -ar 48000 -movflags +faststart "$USCITA/$2-hevc.mp4"
   # la prima immagine: quella del video compresso, così quando parte non si vede il cambio
   "$FFMPEG" -v error -y -i "$USCITA/$2.mp4" -frames:v 1 "$LAVORO/$2.png"
   python3 - "$LAVORO/$2.png" "$USCITA/$2.webp" <<'PY'
