@@ -46,7 +46,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | **da rifare** (la partita di prova sorpassava troppo) | Interfaccia | `giocata.mjs` prima e dopo |
-| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | in corso | Battaglie | partita: ogni colpo ha un'arma visibile |
+| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | in corso (Midway fatta, campagna da fare) | Contraerea | `prova_contraerea_vera` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (in 56 missioni su 80 nessuno; dove c'è, sta dietro) | Prove di gioco | `prova_ordini`, `prova_compagni`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
@@ -68,18 +68,18 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; modelli e texture rifiniti (chiesto due volte) | in corso | Modelli | foto da vicino al sole |
+| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; modelli e texture rifiniti (chiesto due volte) | da provare | Modelli | foto da vicino al sole |
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (sotto la cloche non guardato) | | `prova_cabina`; foto |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (sotto il sedile controllato; pavimento di D4Y e B6N da correggere) | | `prova_cabina`; foto |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
 
 ## Effetti
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso | Effetti | `prova_effetti`; foto |
+| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso: scoppi di bomba e siluro rifatti, da provare su iPhone | Effetti | `prova_effetti`; foto |
 | 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
 | 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | **aperta** (la bocca non si muove) | nessuno | `prova_presentazione` |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
@@ -125,16 +125,16 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 |---|---|---|---|---|
 | 18/12 | Hangar = scena 3D vera, come un garage, mai menu piatto; in battaglia libera si sceglie il carico | provata 23/12 | | `prova_hangar` |
 | 16/12 | Scelta del pilota; munizioni con o senza traccianti | da provare | Officina | `prova_officina` |
-| 23/12 | R13-R14 Officina stile Need for Speed: con i punti si cambia aereo, munizioni, bombe, razzi, benzina migliori | in corso | Officina | `prova_officina`, con e senza |
-| 23/12 | R15-R16 Legame pilota-aereo: nome e scritte sue sull'aereo, casco, tutto salvato | in corso | Officina | `prova_salvataggio`; foto |
-| 23/12 | R17 Aerei con un prezzo, sbloccati solo in campagna e poi usabili nelle battaglie | in corso | Officina | `prova_carriera` |
+| 23/12 | R13-R14 Officina stile Need for Speed: con i punti si cambia aereo, munizioni, bombe, razzi, benzina migliori | da provare | Officina | `prova_officina`, con e senza |
+| 23/12 | R15-R16 Legame pilota-aereo: nome e scritte sue sull'aereo, casco, tutto salvato | da provare | Officina | `prova_salvataggio`; foto |
+| 23/12 | R17 Aerei con un prezzo, sbloccati solo in campagna e poi usabili nelle battaglie | da provare | Officina | `prova_carriera` |
 
 ## Studio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | in corso (mancano missione da zero, capitoli, partite, «Le tue missioni») | Studio | una missione nuova fatta solo lì |
-| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare | Studio | accesso suo sì, altro giocatore no |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero, campagne, capitoli, partite e «Le tue missioni»; mancano obiettivi di altro tipo | Studio | una missione nuova fatta solo lì |
+| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate
 | Data | Che cosa vuole | Stato | Chi | Si prova |

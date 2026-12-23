@@ -61,7 +61,7 @@ func _ready() -> void:
 	var scritta: String = "" if opzioni.has("missione") else Bozza.chiesta(opzioni)
 	var bozza: Dictionary = Bozza.leggi(scritta)
 	if not bozza.is_empty():               # prima di ogni schermata: nessuna deve leggere la carriera vera
-		Bozza.apri(Bozza.testi(scritta))
+		Bozza.apri(Bozza.testi(scritta), bozza)
 		missione = bozza
 		_marchio = Bozza.marchio()
 		add_child(_marchio)
@@ -92,10 +92,30 @@ func _exit_tree() -> void:
 
 
 ## dalla bozza si torna al gioco vero: la partita in sospeso era sua e non si riprende, e resta scelta la missione com'è nel gioco
+func _gioca_la_mia(testo: String) -> void:
+	var mia: Dictionary = Bozza.leggi(testo)
+	if mia.is_empty():
+		return
+	_lascia_la_bozza()
+	var prima: Dictionary = missione
+	Bozza.apri(Bozza.testi(testo), mia)
+	missione = mia
+	_preparate.erase(StringName(mia["id"]))  # il volo si prepara con ciò che c'è dentro la tua
+	if not await _fai_arrivare():
+		missione = prima
+		Bozza.chiudi()
+		return
+	Sessione.ripresa = null                  # il punto di ripresa di prima era di un'altra missione
+	_marchio = Bozza.marchio("Your mission: nothing is saved")
+	add_child(_marchio)
+	vai(&"briefing" if esiste(&"briefing") else &"volo")
+
+
 func _lascia_la_bozza() -> void:
 	if not Bozza.aperta:
 		return
 	Bozza.chiudi()
+	_preparate.erase(StringName(missione.get("id", "")))
 	Sessione.ripresa = null
 	_da_ripresa = false
 	if _marchio != null:
@@ -228,6 +248,8 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 				return
 			_lascia_la_bozza()
 			vai(&"briefing" if esiste(&"briefing") and not Modi.ha(StringName(missione["id"])) else &"volo")
+		&"mia":                              # una missione tua, pubblicata nello studio: si gioca senza salvare niente
+			await _gioca_la_mia(String(dati.get("testo", "")))
 		&"vola", &"riprova":
 			if azione == &"riprova" and Modi.ha(StringName(missione.get("id", ""))):
 				_un_altro()

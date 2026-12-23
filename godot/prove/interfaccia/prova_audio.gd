@@ -163,3 +163,51 @@ func prova_radio_senza_distorsione() -> void:
 	for chi: String in timbri:
 		if timbri[chi]["radio"]:
 			verifica(float(timbri[chi]["alti_hz"]) <= 250.0 and float(timbri[chi]["bassi_hz"]) >= 3600.0, "%s: banda %s-%s Hz" % [chi, timbri[chi]["alti_hz"], timbri[chi]["bassi_hz"]])
+
+
+## 23/12 «nessun suono ripetuto a raffica»: con più mitragliere uguali del posto che hanno si rubavano l'anello a ogni
+## fotogramma (ripartiva da capo di continuo), e i colpi a segno suonavano più di dieci volte al secondo
+func prova_niente_suoni_ripetuti_a_raffica() -> void:
+	var t: TabellaSuoni = TabellaSuoni.unica()
+	var pool: PoolVoci = PoolVoci.new()
+	radice.add_child(pool)
+	for nome: StringName in [&"mg77", &"mg50", &"cannone20", &"fuoco"]:
+		var strati: Array[StratoAudio] = []
+		for i: int in 10:
+			strati.append(StratoAudio.new(t.scheda(nome), true))
+		var viste: Dictionary = {}
+		for passo: int in 120:
+			for i: int in 10:
+				# dieci sorgenti quasi alla stessa distanza, che si scambiano di posto a ogni passo
+				strati[i].regola(pool, 1.0, 1.0, Vector3(300.0 + i * 3.0 + (20.0 if (i + passo) % 2 == 0 else 0.0), 0.0, 0.0))
+				if strati[i].suona():
+					viste[strati[i].voce.get_instance_id()] = true
+			pool.aggiorna(DT)
+		uguale(viste.size(), t.scheda(nome).insieme, "%s: ogni anello parte una volta sola, non riparte" % nome)
+		# una molto più vicina passa avanti; chi ha perso la voce non la riprende al fotogramma dopo
+		var nuovo: StratoAudio = StratoAudio.new(t.scheda(nome), true)
+		nuovo.regola(pool, 1.0, 1.0, Vector3(20.0, 0.0, 0.0))
+		verifica(nuovo.suona(), "%s: la sorgente vicina si sente" % nome)
+		var persa: StratoAudio = null
+		for st: StratoAudio in strati:
+			if st.voce != null and not st.voce.viva:
+				persa = st
+		verifica(persa != null, "%s: una delle altre ha perso la voce" % nome)
+		nuovo.ferma(pool)
+		var ripartiti: int = 0
+		for passo: int in 30:
+			persa.regola(pool, 1.0, 1.0, Vector3(300.0, 0.0, 0.0))
+			ripartiti += 1 if persa.suona() else 0
+			pool.aggiorna(DT)
+		uguale(ripartiti, 0, "%s: chi ha perso la voce aspetta" % nome)
+		pool.ferma_tutto()
+	for nome: StringName in [&"lamiera", &"lamiera_mia", &"terra"]:
+		var partiti: int = 0
+		for passo: int in 120:
+			var v: VoceAudio = pool.avvia(t.scheda(nome), 0.0, 1.0, false)
+			if v != null:
+				partiti += 1
+				pool.ferma(v)     # come se fosse cortissimo: a frenare resta solo la pausa
+			pool.aggiorna(DT)
+		verifica(partiti <= 14, "%s: in due secondi parte %d volte" % [nome, partiti])
+	pool.queue_free()
