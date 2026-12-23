@@ -59,6 +59,8 @@ var _voluta: Vector3                         ## dove dovrebbe stare la camera da
 var _pos: Vector3
 var _pronta: bool = false
 var _k: float = 1.0
+var _stretta: float = 0.0                     ## 0 = campo di sempre, 1 = stretto sul nemico in coda
+var _stretta_fino: float = -INF
 var _allontana: PackedFloat32Array           ## _k a ogni velocità, per lo schermo e il soggetto di _k_per
 var _k_per: Vector3 = Vector3.ZERO
 var _passaggio: Vector3 = Vector3.INF
@@ -247,6 +249,9 @@ func _camera_scelta(delta: float) -> Vector3:
 	_soggettiva(v == Vista.CABINA)
 	camera.fov = FOV[v]
 	camera.near = VICINO_ATTACCATA if PUNTO.has(v) else VICINO
+	if v != Vista.INSEGUI:
+		_stretta = 0.0
+		_stretta_fino = -INF
 	var centro: Vector3 = Vector3.INF
 	match v:
 		Vista.INSEGUI:
@@ -342,9 +347,37 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 		_pos = Inquadratura.insegui(_pos, _voluta, voluta, Inquadratura.SEGUE, delta)
 	_voluta = voluta
 	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
-	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
-	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
-	_metti(_pos, mira, _su)
+	# in coda a un nemico, sparando: campo più stretto e camera più indietro, della stessa misura
+	_stringi(delta)
+	camera.fov = lerpf(FOV[Vista.INSEGUI], Inquadratura.CAMPO_CODA, smoothstep(0.0, 1.0, _stretta))
+	var indietro: float = lontana * Inquadratura.arretra(FOV[Vista.INSEGUI], camera.fov)
+	var posto: Vector3 = _pos - avanti * (indietro - lontana)
+	posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
+	var giu: float = Inquadratura.giu(indietro, su, tan(deg_to_rad(camera.fov) * 0.5))
+	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (indietro + Inquadratura.MIRA) - su)
+	_metti(posto, mira, _su)
+
+
+## quanto stringere: si va verso il campo stretto finché si spara a un nemico in coda, e un secondo oltre
+func _stringi(delta: float) -> void:
+	if _in_coda_sparando():
+		_stretta_fino = _tempo + Inquadratura.CODA_TIENE_S
+	var vuole: float = 1.0 if _tempo < _stretta_fino else 0.0
+	_stretta = move_toward(_stretta, vuole, delta / Inquadratura.CODA_ENTRA_S)
+
+
+func _in_coda_sparando() -> bool:
+	var p: Partita = Sessione.partita
+	if p == null or p.giocatore == null or soggetto.mezzo != p.giocatore or Sessione.in_ripresa():
+		return false
+	var io: Aereo = p.giocatore
+	if not io.vivo or not io.comandi.fuoco:
+		return false
+	for v: VistaMezzo in viste.values():
+		var a: Aereo = v.mezzo as Aereo
+		if a != null and a.vivo and not a.a_terra and a.squadra != io.squadra and Inquadratura.in_coda(io.pos, io.avanti(), a.pos, a.avanti()):
+			return true
+	return false
 
 
 ## davanti e sopra il muso, lo sguardo oltre la coda

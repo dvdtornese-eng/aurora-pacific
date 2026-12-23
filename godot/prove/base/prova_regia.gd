@@ -115,6 +115,57 @@ func prova_origine_e_scossa_non_si_vedono() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
+## 23/12, Davide coi video di riferimento: in coda a un nemico, sparando, lo si vede più grande; il proprio aereo e il mirino
+## restano dove sono, e finita la raffica si torna come prima
+func prova_in_coda_il_nemico_e_piu_grande() -> void:
+	var s: ScenaVolo = _scena()
+	_avanza(s, 30)
+	var p: Partita = Sessione.partita
+	var lui: Aereo = p.aerei[1]
+	lui.squadra = Mezzo.GIAPPONE
+	lui.pos = p.giocatore.pos + p.giocatore.avanti() * 150.0
+	_avanza(s, 30)
+	vicino(s.regia.camera.fov, 60.0, 0.01, "senza sparare il campo è quello di sempre")
+	var prima: Array = _tre_punti(s, lui.id)
+	p.giocatore.comandi.fuoco = true
+	_avanza(s, 60)
+	vicino(s.regia.camera.fov, Inquadratura.CAMPO_CODA, 0.01, "sparando in coda il campo si stringe")
+	var dopo: Array = _tre_punti(s, lui.id)
+	vicino(dopo[0][0], prima[0][0], 0.01, "il proprio aereo non si sposta sullo schermo")
+	vicino(dopo[0][1] / prima[0][1], 1.0, 0.02, "e resta grande uguale")
+	vicino(dopo[1][0], prima[1][0], 0.01, "il mirino non si sposta")
+	verifica(dopo[2][1] / prima[2][1] > 1.15, "il nemico è più grande (%.2f volte)" % (dopo[2][1] / prima[2][1]))
+	p.giocatore.comandi.fuoco = false
+	_avanza(s, 40)
+	vicino(s.regia.camera.fov, Inquadratura.CAMPO_CODA, 0.01, "fra una raffica e l'altra resta stretto")
+	_avanza(s, 90)
+	vicino(s.regia.camera.fov, 60.0, 0.01, "poi torna come prima")
+	# di muso o troppo lontano non è un inseguimento
+	var io: Vector3 = Vector3.ZERO
+	var av: Vector3 = Vector3.FORWARD
+	verifica(Inquadratura.in_coda(io, av, av * 200.0, av), "di spalle a 200 m è in coda")
+	verifica(not Inquadratura.in_coda(io, av, av * 200.0, -av), "di muso no")
+	verifica(not Inquadratura.in_coda(io, av, av * 400.0, av), "a 400 m no")
+	verifica(not Inquadratura.in_coda(io, av, Vector3(120.0, 0.0, -120.0), av), "di fianco no")
+	Sessione.chiudi()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## il proprio aereo, il mirino (un punto lontano davanti al muso) e il nemico, come li vede la camera
+func _tre_punti(s: ScenaVolo, nemico: int) -> Array:
+	var io: Node3D = s.regia.soggetto
+	return [_sullo_schermo(s, io.global_position), _sullo_schermo(s, io.global_position - io.global_basis.z * 5000.0),
+		_sullo_schermo(s, s.regia.viste[nemico].global_position)]
+
+
+## di un punto della scena: a che altezza dello schermo cade (0 al centro, 1 sul bordo) e quanto ci appare grande una cosa lì
+func _sullo_schermo(s: ScenaVolo, punto: Vector3) -> Array:
+	var c: Camera3D = s.regia.camera
+	var q: Vector3 = c.global_transform.affine_inverse() * punto
+	var m: float = tan(deg_to_rad(c.fov) * 0.5)
+	return [q.y / maxf(-q.z, 1e-3) / m, 1.0 / (maxf(-q.z, 1e-3) * m)]
+
+
 func prova_tutte_le_viste() -> void:
 	var s: ScenaVolo = _scena()
 	for v: Regia.Vista in Regia.Vista.values():

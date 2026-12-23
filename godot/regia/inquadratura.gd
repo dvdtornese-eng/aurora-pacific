@@ -14,6 +14,13 @@ const SEGUE: float = 10.5                ## quanto in fretta la camera raggiunge
 const SEGUE_SU: float = 6.0
 const LARGO_IN_PIEDI: float = 0.75       ## telefono in piedi: l'apertura alare non supera questa parte della larghezza
 const CROCIERA: float = 82.0
+## 23/12, Davide coi video di riferimento: in coda a un nemico, mentre gli si spara, lo si vede più grande
+const CODA_M: float = 250.0              ## m: quanto vicino dev'essere
+const CODA_CONO: float = 0.26            ## rad (15 gradi): quanto davanti al muso
+const CODA_PARALLELI: float = 0.5        ## il suo muso va più o meno dalla parte del nostro (coseno)
+const CAMPO_CODA: float = 50.0           ## gradi di campo mentre si è stretti su di lui (di solito 60)
+const CODA_ENTRA_S: float = 0.5          ## s per stringere, e per tornare
+const CODA_TIENE_S: float = 1.0          ## s: fra una raffica e l'altra non si torna indietro
 
 # rettangolo sicuro, in frazioni dello schermo (telefono di lato: pulsanti e minimappa occupano circa 190 punti per lato)
 const LARG_ALTEZZE: float = 1.1
@@ -24,6 +31,19 @@ const BORDO_ALTO: float = 0.10
 const BORDO_BASSO: float = 0.72
 const PUNTI_TELEFONO: float = 500.0      ## sotto questa altezza (in punti, non in pixel) è un telefono di lato
 const PUNTI_LATI: float = 209.0
+
+
+## il nemico è lì davanti, di spalle e abbastanza vicino da essere quello che si sta inseguendo
+static func in_coda(io: Vector3, avanti: Vector3, lui: Vector3, suo_avanti: Vector3) -> bool:
+	var r: Vector3 = lui - io
+	var d: float = r.length()
+	return d > 1.0 and d < CODA_M and r.dot(avanti) > d * cos(CODA_CONO) and avanti.dot(suo_avanti) > CODA_PARALLELI
+
+
+## di quante volte arretrare la camera quando il campo si stringe da `largo` a `stretto` (gradi): così il proprio aereo e il mirino
+## restano dove sono e grandi uguali, e cresce solo quello che sta davanti
+static func arretra(largo: float, stretto: float) -> float:
+	return tan(deg_to_rad(largo) * 0.5) / tan(deg_to_rad(stretto) * 0.5)
 
 
 ## quanto sta indietro la camera in volo dritto a una certa velocità, m
