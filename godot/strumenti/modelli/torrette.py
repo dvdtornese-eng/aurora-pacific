@@ -361,7 +361,7 @@ def _scheda(glb, g, voci):
     d = json.loads(testo)
     d['torrette_mobili'] = [v['nome'] for v in voci]
     d['torrette_occhi'] = [v.get('occhio') for v in voci]      # null = quello di sempre
-    d['triangoli']['vicino'] = triangoli(g)                    # le canne copiate sono triangoli in più
+    d['triangoli']['vicino'] = triangoli(Glb(glb))             # riletto dal file (scrivi() rinumera); le canne copiate contano
     scheda.write_text(json.dumps(d, ensure_ascii=False, indent=1) + ('\n' if testo.endswith('\n') else ''))
 
 

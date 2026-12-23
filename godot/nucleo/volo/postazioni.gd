@@ -35,6 +35,11 @@ var _attesa: float = 0.0
 var _colpi: int = 0
 
 
+## rad/s della mira con la barra a fondo corsa
+func giro() -> float:
+	return GIRO
+
+
 func quanti() -> int:
 	return posti.size()
 
@@ -101,6 +106,12 @@ func direzione(io: Aereo) -> Vector3:
 	var lato: float = _prua(io) + mira_lato
 	var piano: float = Numeri.coseno(mira_alzo)
 	return Vector3(Numeri.sen(lato) * piano, Numeri.sen(mira_alzo), -Numeri.coseno(lato) * piano)
+
+
+## dal traguardo di puntamento: dove cadrebbe la bomba lasciata ora, da quella quota
+func verso_bersaglio(io: Aereo, quota: float) -> Vector3:
+	var avanti: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z)
+	return (avanti * Ordigno.tempo_di_caduta(quota, io.vel.y) + Vector3.DOWN * quota).normalized()
 
 
 ## un passo alla torretta: la barra la gira, il tiro aiutato tiene chi c'è vicino al mirino, le canne sparano

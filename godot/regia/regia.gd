@@ -179,9 +179,9 @@ func aggiorna(delta: float) -> void:
 func camera_di_gioco(delta: float) -> Vector3:
 	var t: Transform3D = soggetto.global_transform.orthonormalized()
 	_su = _sopra_del_volo(t, delta)
-	var posto: Postazioni = _al_posto()
-	if posto != null:
-		_alla_postazione(t, posto, delta)
+	var posti: Object = _al_posto()
+	if posti != null:
+		_alla_postazione(t, posti, delta)
 		return Vector3.INF
 	_mira_posto = Vector3.ZERO
 	var v: Vista = Vista.INDIETRO if _indietro else vista
@@ -250,39 +250,42 @@ func _guarda_coda(t: Transform3D) -> void:
 	_metti(p, t.origin - avanti * 60.0 + _su, _su)
 
 
-## chi gioca è a una torretta o al traguardo del suo aereo: la sua postazione, se no null
-func _al_posto() -> Postazioni:
-	var b: Battaglia = Sessione.partita as Battaglia
-	if b == null or soggetto.mezzo != b.giocatore or b.postazioni.attivo == 0:
+## chi gioca è a una torretta o al traguardo del suo aereo: le sue postazioni, se no null.
+## Senza nomi di classe della battaglia: la regia si legge all'apertura, la battaglia no (prova_attesa)
+func _al_posto() -> Object:
+	var p: Partita = Sessione.partita
+	var posti: Object = p.get(&"postazioni") if p != null else null
+	if posti == null or int(posti.get(&"attivo")) == 0 or soggetto.mezzo != p.giocatore:
 		return null
-	return b.postazioni
+	return posti
 
 
 ## dalla torretta si guarda dove puntano le canne; dal traguardo, dove cadrebbe la bomba, con la prua in cima allo schermo
-func _alla_postazione(t: Transform3D, posti: Postazioni, delta: float) -> void:
+func _alla_postazione(t: Transform3D, posti: Object, delta: float) -> void:
 	_soggettiva(true)
 	_pronta = false
 	var io: Aereo = soggetto.mezzo as Aereo
-	var posto: Postazioni.Posto = posti.posto()
-	var occhio: Vector3 = t * posto.occhi
+	var posto: Object = posti.call(&"posto")
+	var torretta: int = posto.get(&"torretta")
+	var occhio: Vector3 = t * (posto.get(&"occhi") as Vector3)
 	var in_piedi: bool = get_viewport().get_visible_rect().size.aspect() < 1.0
 	var dove: Vector3
 	var su: Vector3 = Vector3.UP
-	if posto.torretta >= 0:
-		dove = posti.direzione(io)
+	if torretta >= 0:
+		dove = posti.call(&"direzione", io)
 		camera.fov = FOV_TORRETTA_IN_PIEDI if in_piedi else FOV_TORRETTA
 	else:
-		var avanti: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z)
 		var quota: float = maxf(20.0, io.pos.y - _suolo_vero(io.pos))
-		var fra: float = Ordigno.tempo_di_caduta(quota, io.vel.y)
-		dove = (avanti * fra + Vector3.DOWN * quota).normalized()
-		su = avanti.normalized()
+		dove = posti.call(&"verso_bersaglio", io, quota)
+		su = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
 		camera.fov = FOV_TRAGUARDO_IN_PIEDI if in_piedi else FOV_TRAGUARDO
 	camera.near = VICINO_ATTACCATA
 	# un filo di morbidezza: la simulazione va a sessanta passi, lo schermo può andare più svelto
 	_mira_posto = dove if _mira_posto == Vector3.ZERO else _mira_posto.slerp(dove, 1.0 - exp(-25.0 * delta)).normalized()
-	if posto.torretta >= 0 and soggetto is VistaAereo and io.danni is Danni:    # dietro le canne vere, che si vedono girare
-		var dietro: Vector3 = (soggetto as VistaAereo).occhio_alle_canne((io.danni as Danni).armamento.torrette[posto.torretta].nome, _mira_posto)
+	if torretta >= 0 and soggetto is VistaAereo and io.danni != null:    # dietro le canne vere, che si vedono girare
+		var armi: Object = io.danni.get(&"armamento")
+		var canne: Object = (armi.get(&"torrette") as Array)[torretta]
+		var dietro: Vector3 = (soggetto as VistaAereo).occhio_alle_canne(canne.get(&"nome"), _mira_posto)
 		if dietro.is_finite():
 			occhio = dietro
 	_metti(occhio, occhio + _mira_posto * 100.0, su)

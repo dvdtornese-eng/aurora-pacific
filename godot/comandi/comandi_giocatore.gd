@@ -541,12 +541,14 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 
 ## il cambio di posto, e con un posto preso la barra: non muove l'aereo ma la mira (dito e mouse la girano di quanto si sono mossi)
 func _posto_chiesto(c: ComandiVolo, aereo: Aereo) -> void:
-	var b: Battaglia = Sessione.partita as Battaglia
-	var quanti: int = b.postazioni.quanti() if b != null else 0
+	# senza nomi di classe: questo file si legge all'apertura, la battaglia no (prova_attesa)
+	var b: Partita = Sessione.partita
+	var posti: Object = b.get(&"postazioni") if b != null else null
+	var quanti: int = posti.quanti() if posti != null else 0
 	var prima: int = postazione
 	if _posto_di_partenza and quanti > 0 and aereo != null and not aereo.a_terra:
 		_posto_di_partenza = false
-		postazione = b.posto_iniziale()
+		postazione = b.call(&"posto_iniziale")
 	if _cambia_posto and quanti > 0:
 		postazione = (postazione + 1) % (quanti + 1)
 	_cambia_posto = false
@@ -563,7 +565,7 @@ func _posto_chiesto(c: ComandiVolo, aereo: Aereo) -> void:
 		c.rollio *= MIRA_LEVA
 		c.beccheggio *= MIRA_LEVA
 	else:
-		var passo: float = Postazioni.GIRO * Partita.DT
+		var passo: float = float(posti.giro()) * Partita.DT
 		var tasti_x: float = c.rollio * MIRA_LEVA if _ha(&"vola_destra") or _ha(&"vola_sinistra") else 0.0
 		var tasti_y: float = c.beccheggio * MIRA_LEVA if _ha(&"vola_su") or _ha(&"vola_giu") else 0.0
 		c.rollio = clampf(_da_girare.x / passo + tasti_x, -1.0, 1.0)
