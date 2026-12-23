@@ -299,7 +299,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 		elif g.ruolo != &"caccia":
 			colpi.duri[a.id] = float(armi.giocatore["bombardiere"])
 		else:
-			colpi.duri[a.id] = float(armi.giocatore["caccia"][difficolta])
+			colpi.duri_caccia[a.id] = float(armi.giocatore["caccia"][difficolta])
 		g.membri.append(a)
 		g.sq.aggiungi(a)
 	g.sq.vel_min = VoloLontano.scheda(StringName(d["tipo"]))[5]
@@ -357,6 +357,7 @@ func sciogli(nome: StringName) -> bool:
 		_fumo_detto.erase(a.id)
 		colpi.fattori.erase(a.id)
 		colpi.duri.erase(a.id)
+		colpi.duri_caccia.erase(a.id)
 	gruppi.erase(nome)
 	elenco.erase(g)
 	return true
