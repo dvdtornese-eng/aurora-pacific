@@ -61,7 +61,7 @@ func _ready() -> void:
 	var scritta: String = "" if opzioni.has("missione") else Bozza.chiesta(opzioni)
 	var bozza: Dictionary = Bozza.leggi(scritta)
 	if not bozza.is_empty():               # prima di ogni schermata: nessuna deve leggere la carriera vera
-		Bozza.apri(Bozza.testi(scritta))
+		Bozza.apri(Bozza.testi(scritta), bozza)
 		missione = bozza
 		_marchio = Bozza.marchio()
 		add_child(_marchio)
@@ -98,8 +98,9 @@ func _gioca_la_mia(testo: String) -> void:
 		return
 	_lascia_la_bozza()
 	var prima: Dictionary = missione
-	Bozza.apri(Bozza.testi(testo))
+	Bozza.apri(Bozza.testi(testo), mia)
 	missione = mia
+	_preparate.erase(StringName(mia["id"]))  # il volo si prepara con ciò che c'è dentro la tua
 	if not await _fai_arrivare():
 		missione = prima
 		Bozza.chiudi()
@@ -114,6 +115,7 @@ func _lascia_la_bozza() -> void:
 	if not Bozza.aperta:
 		return
 	Bozza.chiudi()
+	_preparate.erase(StringName(missione.get("id", "")))
 	Sessione.ripresa = null
 	_da_ripresa = false
 	if _marchio != null:

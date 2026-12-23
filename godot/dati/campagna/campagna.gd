@@ -8,6 +8,7 @@ const CARTELLA: String = "res://dati/campagna/"
 
 static var _letti: Dictionary[String, Dictionary] = {}
 static var _riscritte: Dictionary[StringName, String] = {}   ## battuta → file, delle parole riscritte dalla bozza dello studio
+static var _sostituite: Array[String] = []                    ## le missioni che per ora sono quelle della bozza
 
 
 ## le missioni che hanno già i dati per giocare, in ordine
@@ -23,6 +24,14 @@ static func giocabili() -> Array[StringName]:
 ## i dati di una missione; vuoto se non è ancora giocabile. È una copia: chi la riceve può cambiarla
 static func missione(id: StringName) -> Dictionary:
 	return _leggi("missioni/%s.json" % id).duplicate(true)
+
+
+## la bozza dello studio prende il posto della sua missione di partenza finché non si ripristina(): chi la cerca per id (HUD,
+## schermata d'attesa, radio) deve vedere ciò che si sta giocando, non ciò che c'è nel file
+static func sostituisci(dati: Dictionary) -> void:
+	var file: String = "missioni/%s.json" % dati["id"]
+	_letti[file] = dati.duplicate(true)
+	_sostituite.append(file)
 
 
 ## una missione che non sta in un file: la scrive chi genera i voli liberi (godot/modi). Da qui in poi si legge come le altre
@@ -54,9 +63,10 @@ static func riscritta(b: StringName) -> bool:
 
 
 static func ripristina() -> void:
-	for file: String in _riscritte.values():
+	for file: String in _riscritte.values() + _sostituite:
 		_letti.erase(file)
 	_riscritte.clear()
+	_sostituite.clear()
 
 
 static func ha_testo(chiave: StringName) -> bool:

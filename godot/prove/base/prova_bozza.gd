@@ -170,14 +170,18 @@ func prova_una_bozza_non_salva_niente() -> void:
 	while g.scena != &"briefing":
 		await g.scena_cambiata
 	verifica(Bozza.aperta and Archivio.conto() is Bozza.Ospite, "la missione tua si gioca col conto vero")
+	uguale((Campagna.missione(&"op3-g1")["gruppi"] as Array).size(), 2, "HUD e attesa leggono ancora la missione del gioco invece della tua")
 	uguale(String(g.missione["id"]), "op3-g1", "non è la missione scelta")
 	uguale((g.missione["gruppi"] as Array).size(), 2, "non è la missione scelta")
 	uguale(g.find_children("Bozza", "CanvasLayer", false, false).size(), 1, "manca la scritta che dice che non si salva")
+	var scritta: Label = g.find_children("Bozza", "CanvasLayer", false, false)[0].get_child(0) as Label
+	verifica(scritta.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT and scritta.offset_left > 0.0, "la scritta torna al centro, sopra la barra della salute")
 	await fotogrammi(3)
 	g._chiede(&"menu")
 	while g.scena != &"menu":
 		await g.scena_cambiata
 	verifica(not Bozza.aperta, "tornati al menu si è ancora nella missione tua")
+	verifica((Campagna.missione(&"op3-g1")["gruppi"] as Array).size() > 2, "la missione del gioco è rimasta coperta dalla tua")
 	uguale(_impronte("user://", {}), prima, "scegliendo la missione tua è cambiato qualcosa sul disco")
 	await fotogrammi(3)                     # si è ancora dentro il segnale del cambio di scena
 	g.free()

@@ -53,11 +53,13 @@ class Ospite:
 		return ""
 
 
-## `righe` è ciò che dice testi(): le parole scritte nello studio
-static func apri(righe: Dictionary = {}) -> void:
+## `righe` è ciò che dice testi(), le parole scritte nello studio; `missione` ciò che dice leggi()
+static func apri(righe: Dictionary = {}, missione: Dictionary = {}) -> void:
 	aperta = true
 	Archivio.apri(Ospite.new())
 	Campagna.riscrivi(righe)
+	if not missione.is_empty():
+		Campagna.sostituisci(missione)
 
 
 ## si torna al gioco di sempre: il conto vero rinasce alla prima richiesta
@@ -222,7 +224,8 @@ static func marchio(dice: String = "Draft: nothing is saved") -> CanvasLayer:
 	return strato
 
 
-## in basso al centro, con le lettere grandi uguali su ogni schermo (11 punti); con la barra Home sta appena sopra di lei
+## in basso a sinistra (al centro c'è la barra della salute), con le lettere grandi uguali su ogni schermo (11 punti); con la
+## barra Home sta appena sopra di lei
 class Marchio:
 	extends Label
 
@@ -230,7 +233,7 @@ class Marchio:
 		add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 		add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		get_viewport().size_changed.connect(_misura)
 		_misura()
 
@@ -239,5 +242,7 @@ class Marchio:
 		var punto: float = maxf(1.0, DisplayServer.screen_get_scale()) / u
 		add_theme_font_size_override("font_size", maxi(8, roundi(11.0 * punto)))
 		add_theme_constant_override("outline_size", maxi(2, roundi(4.0 * punto)))
-		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, roundi(maxf(1.0 * punto, Schermo.margini(get_window()).w / u - 18.0 * punto)))
+		var margini: Vector4 = Schermo.margini(get_window())
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, roundi(maxf(1.0 * punto, margini.w / u - 18.0 * punto)))
+		offset_left = roundi(margini.x / u + 10.0 * punto)
 		grow_vertical = Control.GROW_DIRECTION_BEGIN
