@@ -83,6 +83,9 @@ func _esegui(o: Dictionary) -> void:
 
 func _suona(caso: String, modo: String) -> void:
 	_zitto()
+	# il banco misura un suono alla volta: la musica del menu gli starebbe sotto e falserebbe il confronto col computer
+	for n: Node in get_tree().get_nodes_in_group(MusicaMenu.GRUPPO):
+		n.queue_free()
 	BusAudio.prepara()
 	var riga: Array = TONO if caso == "tono" else CASI[caso]
 	BusAudio.tettuccio(caso == "tettuccio")
@@ -210,6 +213,11 @@ func _stato() -> Dictionary:
 		s["fuoco"] = String(chi.name)
 	var posti: Dictionary = s["posti"]
 	var a: Node = p.attuale if p != null else null
+	# la musica delle schermate: quante sono e quanto esce dal bus, non solo se il lettore dice di suonare
+	if p != null and p.scena != &"volo":
+		var mm: Array = p.find_children("*", "Node", false, false).filter(func(n: Node) -> bool: return n is MusicaMenu)
+		var bm: int = AudioServer.get_bus_index(&"Musica")
+		s["musica_menu"] = {"quante": mm.size(), "picco": maxf(AudioServer.get_bus_peak_volume_left_db(bm, 0), AudioServer.get_bus_peak_volume_right_db(bm, 0)) if bm >= 0 else -200.0}
 	if p != null and p.has_node(^"Attesa"):
 		var att: Attesa = p.get_node(^"Attesa") as Attesa
 		s["attesa"] = true

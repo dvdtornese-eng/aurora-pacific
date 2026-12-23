@@ -70,6 +70,30 @@ func prova_ogni_bomba_ha_il_suo_posto() -> void:
 	b25.queue_free()
 
 
+## L'Hellcat di op9-m3 e il Claude volavano con le bombe senza che si vedessero (23/12): chi riceve un carico ha dove appenderlo
+func prova_chi_porta_un_carico_ha_dove_appenderlo() -> void:
+	var dati: Array = []                                   # [aereo, carico, chi glielo dà]
+	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):
+		dati.append([id, ModoLibera.CARICHI.get(id, ModoLibera.CARICHI[""]), "volo libero"])
+	for f: String in DirAccess.get_files_at("res://dati/campagna/missioni"):
+		if f.ends_with(".json"):
+			var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/campagna/missioni/" + f))
+			for g: Dictionary in [m["giocatore"]] + (m.get("gruppi", []) as Array):
+				if g.has("carico"):
+					dati.append([g["tipo"], g["carico"], f])
+	var visti: Dictionary = {}
+	for d: Array in dati:
+		var s: SchedaMezzo = SchedaMezzo.di(StringName(d[0]), &"aereo")
+		if visti.has(d[0] + d[1]) or s == null or s.id != StringName(d[0]) or s.grezza.get("stiva", false):
+			continue
+		visti[d[0] + d[1]] = true
+		var tipi: Array = Ordigno.CARICHI.get(StringName(d[1]), [])
+		if tipi.is_empty() or VistaOrdigno.IN_STIVA.has(tipi[0]):
+			continue
+		var dove: StringName = &"razzi" if Ordigno.RAZZI.has(tipi[0]) else &"carichi"
+		verifica(s.punti.has(dove), "%s porta %s (%s) e non ha «%s»" % [d[0], d[1], d[2], dove])
+
+
 ## il pezzo deve toccare la pancia o l'ala, o starci sotto di un palmo: al Wildcat pendevano a 24 centimetri, nel vuoto
 func prova_gli_attacchi_stanno_sull_aereo() -> void:
 	for id: String in DirAccess.get_directories_at("res://mezzi/aerei"):

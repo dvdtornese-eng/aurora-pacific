@@ -254,12 +254,12 @@
  },
  "libera": {
   "titolo": {
-   "en": "OPEN BATTLE",
+   "en": "FREE BATTLE",
    "it": "Battaglia libera",
    "es": "Batalla libre",
    "fr": "Bataille libre",
    "de": "Freie Schlacht",
-   "ja": "自由戦闘",
+   "ja": "フリーバトル",
    "pt": "Batalha livre"
   },
   "obiettivo.affonda": {
@@ -1016,7 +1016,7 @@
    "es": "Batalla abierta",
    "fr": "Bataille ouverte",
    "de": "Offene Schlacht",
-   "ja": "自由な戦い",
+   "ja": "オープンバトル",
    "pt": "Batalha aberta"
   },
   "obiettivo.resisti": {
