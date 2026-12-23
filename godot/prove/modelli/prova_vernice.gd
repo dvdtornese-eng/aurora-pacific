@@ -74,3 +74,27 @@ func _conta(testo: String, riga: String, dati: Array) -> Variant:
 	var e: Expression = Expression.new()
 	uguale(e.parse(formula, ["basso", "buio", "tempesta", "coperto"]), OK, "la formula «%s» si legge" % formula)
 	return e.execute(dati)
+
+
+## 22/12, Davide: «occhio ai riflessi del sole sugli aerei». Nel browser la lamiera ha il suo lampo, le navi no; sul vetro c'è l'alone
+func prova_gli_aerei_hanno_il_lampo_del_sole() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	verifica(testo.contains("uniform float lustro") and testo.contains("pow(nh, 120.0)"), "nel browser manca il lampo del sole sulla lamiera")
+	verifica(FileAccess.get_file_as_string("res://mezzi/materiali/vetro.gdshader").contains("pow(verso_sole, 60.0)"), "sul vetro manca l'alone del sole")
+	verifica(FileAccess.get_file_as_string("res://effetti/rottami/rottami.gd").contains("&\"lustro\""), "un aereo colpito o fatto a pezzi perde il lampo (e una nave lo prende)")
+	for tipo: StringName in [&"p51", &"a6m", &"b29"]:
+		var a: Aereo = Aereo.new()
+		a.tipo = tipo
+		var v: VistaAereo = VistaAereo.new()
+		radice.add_child(v)
+		v.prepara(a, load("res://profili/web.tres") as ProfiloGrafico)
+		var quante: int = 0
+		for n: Node in v.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = n as MeshInstance3D
+			for i: int in mi.get_surface_override_material_count():
+				var m: ShaderMaterial = mi.get_surface_override_material(i) as ShaderMaterial
+				if m != null and m.get_shader_parameter(&"lustro") != null:
+					quante += 1
+					uguale(float(m.get_shader_parameter(&"lustro")), 1.0, "%s: il lampo sulla lamiera" % tipo)
+		verifica(quante > 0, "%s: nessun materiale con il lampo" % tipo)
+		v.free()

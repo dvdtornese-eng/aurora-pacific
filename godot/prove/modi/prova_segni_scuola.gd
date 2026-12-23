@@ -31,10 +31,12 @@ func prova_davanti_rossi_poi_verdi() -> void:
 					break
 				mano.metti(ComandiVolo.new() if giro == 0 else pilota.decidi(b))
 				Sessione.un_passo()
-			for x: int in 90:                     # dopo un abbattimento gli strumenti tornano con una dissolvenza
+			var fatti: int = 0                    # dopo un abbattimento gli strumenti tornano con una dissolvenza: si aspettano secondi,
+			var aspettato: float = 0.0            # non fotogrammi, se no su una macchina veloce finiscono prima della dissolvenza
+			while fatti < 3 or (not segni.visible and aspettato < 4.0):
 				await radice.get_tree().process_frame
-				if x >= 3 and segni.visible:
-					break
+				aspettato += radice.get_process_delta_time()
+				fatti += 1
 			if segni.visible:
 				uguale(segni.pallini.passo, i, "la fila dei passi segna il passo di adesso")
 			if b.storia.scattati.has("fatto_" + id) or _scena.pezzi[&"interfaccia"].hud.filmato:       # la camera è su chi è appena caduto
