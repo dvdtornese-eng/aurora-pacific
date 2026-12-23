@@ -39,9 +39,10 @@ Il laboratorio degli scenari (R23-R24) è di «Creare il laboratorio degli scena
 ## Dopo il G4, prima del G8: richieste arretrate
 Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono online (da provare: vedi il registro). Oggi non resta nessuna richiesta senza gruppo.
 
-## G5 account e salvataggi: implementato, provato con un server finto
+## G5 account e salvataggi: provato contro il codice del sito in copia, manca il sito vero
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.
-- **Manca:** la prova sul sito. Il replay in classifica non c'è (lo chiedeva il piano di prima, non la direttiva).
+- **C’è:** accesso, salvataggio, statistiche e classifica provati col codice del sito in copia locale (password sbagliata, due apparecchi, sessione scaduta, linea che cade, cambio account, account disattivato). Nel browser: tornando nel gioco o col ritorno della linea si riallinea; uscire senza linea non finge; la sessione scaduta mentre scarica una missione chiede di rientrare.
+- **Manca:** [DA VERIFICARE] su tornil.it vero, da iPhone, con l’accesso di Davide. Il replay in classifica non c’è (lo chiedeva il piano di prima, non la direttiva).
 - **Chi:** «Salvare account e classifiche sul sito» (dal 23/12 sera).
 
 ## G6 web app su iPhone, iPad e Android: provato in parte

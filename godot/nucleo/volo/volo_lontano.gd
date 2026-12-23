@@ -260,8 +260,9 @@ func passo(a: Aereo, dt: float, mondo: MondoSim) -> void:
 	if banca_max < 1.5 and not it.ali_livellate:
 		# chi non si inclina oltre un tanto (bombardieri) gira quanto quella bancata permette: tirando di più salirebbe a spirale
 		virata = minf(virata, G * Numeri.sen(banca_max) / Numeri.coseno(banca_max) / maxf(v, 30.0))
-	if fy < 0.0 and m.pilota > 0.0 and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
-		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé
+	if fy < 0.0 and m.pilota > 0.0 and not it.si_posa and _tocca(mondo, mondo.quota_suolo(x, z), piena * ist):
+		# chi pilota non si pianta da solo: richiama con tutto quello che l'aereo ha ancora, dritto davanti a sé. Chi si sta
+		# posando invece scende apposta: su una pista in piano restava sospeso a sei metri e non la toccava mai (23/12)
 		var piano: float = maxf(sqrt(fx * fx + fz * fz), 1e-3)
 		d = Vector3(fx / piano, 0.25, fz / piano).normalized()
 		virata = piena * ist

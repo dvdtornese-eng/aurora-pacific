@@ -15,6 +15,13 @@ Nel codice restano i nomi di prima: modo `atollo`, chiave `infinita` della missi
 | Chi esce e chi torna senza farsi vedere | `godot/nucleo/missione/riserve.gd` (`Riserve`) |
 
 **Un'altra occasione**: un file accanto a `midway.json` con `"da": "midway"` e le sole chiavi che cambiano, più una riga in `occasioni`. Nessun codice.
+Le tabelle si fondono, il resto si sostituisce; un elenco con `+` davanti al nome (`"+giro"`) si aggiunge in fondo a quello di partenza.
+
+## Natale (`natale.json`, dall'8 dicembre al 6 gennaio)
+Le stesse flotte e gli stessi compiti, la sera del 24 dicembre 1942: tramonto, crepuscolo o notte di luna (`cieli`, a sorte). Navi con un filo di luci
+colorate da prua all'albero a poppa, ponti e piste a colori (`addobbi`), un Avenger che porta la posta dalla portaerei all'isola e ci atterra davvero:
+gli americani lo scortano, i giapponesi lo cercano. Il menu cambia la riga sotto il nome. Niente da scaricare in più. Che a Natale del 1942 ci fossero quelle
+flotte, e le luci accese in guerra, è [scelta di gioco]; la luna quasi piena è vera.
 
 ## Il file dello scenario
 Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in gradi.
@@ -22,12 +29,16 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 | Chiave | Contenuto |
 |---|---|
 | `ambiente` | come in una missione; `luci: true` = navi e piste pronte ad accendersi, col buio soltanto |
+| `ambiente.addobbi` | luci di festa: `colori[]` (a turno sulle lampade di ponti e piste), `filo` = lampade fra prua e albero, e altrettante fino a poppa. Solo col buio, ferme |
+| `cieli[]` | facoltativo: a ogni volo se ne prende uno a sorte e si mette sopra `ambiente` |
+| `testi` | facoltativo: le parole di questo scenario in sette lingue, con le chiavi di `atollo` in `testi.json` (`radio.via_usa`, `obiettivo.…`, `luogo`); `menu` = la riga sotto il nome |
 | `area`, `partenza{usa,giappone}`, `punti` | zona di volo, da dove si parte da ogni parte, posti con un nome |
 | `flotte[]` | `id, nome, parte, compito` (`pattuglia` con `punto` e `raggio_m`; `sbarca` con `largo`), `inizio, rotta, nodi, base, rinascono[], rinasce_s`, `navi[]` = `id, tipo, classe, posto` (metri avanti e a destra di chi guida), `resiste` (bombe) |
 | `edifici[]`, `cannoni[]` | come `bersagli` e `contraerea` di una missione; `gruppo` = `stazioni` o `aeroporto` |
 | `cannoni[].respiro` | quanto dura la pausa fra due raffiche di una mitragliera (1 = come in campagna; a Midway 2, perché i pezzi sono tanti) |
 | `a_terra[]` | voci `agenti`: carri, jeep, mezzi da sbarco |
-| `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`), `contro` (`navi`, `stazioni`, `aeroporto`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
+| `ondate{parte}` | `prima_s`, `ogni_s`, `in_volo_insieme`, `giro[]`: a turno `id, compito` (`bombarda`, `picchiata`, `silura`, `mitraglia`, `atterra`), `contro` (`navi`, `stazioni`, `aeroporto`), `bersagli[]` in ordine, `da[]` (ponti o piste), `tipo, carico, velocita, quota_m, scorta`, `quanti` = [di partenza, in più a ogni grado, al massimo], `gia_per_strada` = a che punto del viaggio è quando si comincia |
+| `giro[]` con `atterra` | un trasporto, uno per volta: parte da un ponte, passa per `punti[]`, si posa su `pista` e rulla a `posto` (metri oltre il centro, metri a destra). `insidia` = chi viene a cercarlo quando tocca a chi gioca scortarlo, `peso` = quanto spesso si chiede. Una pista che nessun'altra ondata usa. Mentre scende, la sua scorta smette di seguirlo e gli gira sopra |
 | `ronde[]` | i caccia sopra una flotta o un'isola: `da[], dove, raggio_m, quanti, pausa_s` |
 | `cacciatori`, `assi` | chi viene a cercare chi gioca |
 | `episodi{parte}` | gli obiettivi: `che` (`affonda`, `distruggi_edifici`, `distruggi_squadra`, `difendi_squadra`), `su[]`, `pista` (`difesa` o `attacco`), `peso, punti, entro_s`, `carico: true` = solo con le bombe. Fermare le ondate loro e scortare le nostre nascono da sole da `ondate` |
@@ -47,7 +58,9 @@ Posizioni in metri `[x, z]` (x est, z sud), quote in `[x, quota, z]`, rotte in g
 
 ## Provare
 - `prove/modi/prova_atollo.gd` (schieramento, compiti, ondate, distanze, nomi, guida, memoria), `prova_atollo_vuoti.gd`, `prove/nucleo/prova_rotte_mare.gd`,
-  `prova_notte_pioggia.gd` (luci mai di giorno), `node laboratorio/lab.mjs controlla`.
+  `prova_notte_pioggia.gd` (luci mai di giorno, addobbi solo a Natale), `node laboratorio/lab.mjs controlla`. Le prove girano sempre al 4 giugno
+  (`ModoAtollo.giorno`, lo mette `esegui.gd`): chi vuole un'occasione la chiede con `scenario`.
+- Dal vivo: `gioca.tscn … --missione=atollo --oggi=2026-12-24`, `lunga.tscn … --scenario=natale`, `vedi.tscn … --scenario=natale`.
 - `prove/modi/lunga.tscn -- --minuti=5 --seme=7 [--aereo --carico --episodi --ondate --fermo --danni]`: partita lunga, una riga al minuto.
 - Foto da un punto scelto: `prove/foto/vedi.tscn … --missione=atollo --solo_volo=1 --secondi=22 --accanto=akagi:900:170:35`.
 

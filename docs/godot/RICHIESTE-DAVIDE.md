@@ -60,10 +60,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Mondo e terreno
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | da provare | Isole | `prova_piante_libere`; foto prima e dopo |
+| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | provata 23/12 | Isole | `prova_piante_libere`; foto prima e dopo, foto in 10 missioni |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata 23/12 | | `prova_isole` |
-| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | da provare | | `prova_nuvole`; foto |
-| 18/12 | Grafica di alto livello | da provare (il 22/12 gli piace) | | foto, suo giudizio |
+| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | provata 23/12 | | `prova_nuvole` (tra il 40% e il massimo); foto in 10 missioni |
+| 18/12 | Grafica di alto livello | provata 23/12 con foto (il 22/12 gli piace; il giudizio resta suo) | | foto, suo giudizio |
 
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -118,8 +118,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | In ogni partita tante navi, aerei, carri ed esplosioni, movimento e caos (più del vecchio gioco); agenti autonomi, nessuno sfondo finto, ogni mezzo attivo si distrugge | da provare | Battaglie | `prova_niente_finto`, `prova_agenti`; suo giudizio |
 | 23/12 | Pochi mezzi veri anche in «L'occhio sopra la flotta» e «Bombe al buio» (scelta su scheda) | da provare | Battaglie | le due missioni giocate |
-| 22/12, 23/12 | R01-R06 «Battaglia aperta» (era «infinita») a Midway: scenario fisso che si rigenera all'infinito, da cambiare ogni anno o per le occasioni (Natale), con tutto insieme; flotte come le vere e lontane; ondate di bombardieri e siluranti dalle due parti; luci solo al crepuscolo, all'alba e di notte | da provare | Midway | `prova_atollo`; notte e giorno |
-| 23/12 | R07 Come Age of Empires: schieriamo noi, ognuno agisce secondo il suo compito | da provare | Midway | `prova_battaglia` |
+| 22/12, 23/12 | R01-R06 «Battaglia aperta» (era «infinita») a Midway: scenario fisso che si rigenera all'infinito, da cambiare ogni anno o per le occasioni (Natale), con tutto insieme; flotte come le vere e lontane; ondate di bombardieri e siluranti dalle due parti; luci solo al crepuscolo, all'alba e di notte | provata 23/12 | Midway | giocata coi pollici su iPhone dritto e di lato dalle due parti (150 s ciascuna, nessun momento vuoto, 28 navi, ondate dai ponti e dalle piste) e nel motore di Safari; `prova_atollo`, `prova_atollo_vuoti`; di giorno a Midway luci spente, al tramonto e di notte a Natale accese |
+| 23/12 | R07 Come Age of Empires: schieriamo noi, ognuno agisce secondo il suo compito | provata 23/12 | Midway | `prova_atollo` (ogni gruppo parte da un posto vero e fa il compito scritto nei dati), `prova_battaglia`; otto minuti di fila per parte (con lo scenario di Natale) |
+| 22/12, 23/12 | Lo scenario cambia per le occasioni: Natale adesso, acceso e spento per data (8 dicembre - 6 gennaio), tutto nei dati | provata 23/12, online con l'unione | Midway | `prova_natale_si_accende_e_si_spegne`, `prova_la_posta_arriva_sulla_pista`, `prova_addobbi_solo_a_natale_e_solo_col_buio`; giocata coi pollici su iPhone; foto; file `godot/dati/modi/natale.json` |
 | 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto facilitato e guidato | da provare | Guida | `prova_guida` |
 | 23/12 | Alla partenza di ogni missione un taccuino con gli obiettivi come caselle da spuntare | da provare | Guida | `prova_guida`; foto |
 | 16/12, 17/12, 22/12 | Scuola di volo giocosa, in un volo solo di 1-2 minuti: «gira a sinistra» con la freccia, segni 3D da rosso a verde, frecce in profondità davanti all'aereo senza coprirlo | da provare | Guida | `prova_scuola`, `prova_segni_scuola` |
@@ -150,3 +151,4 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | Recupero | confronto col vecchio |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | | |
 | 22/12, 23/12 | Compattare memoria, contesto e istruzioni sparse; nessuna richiesta persa | in corso | Riordino | questo registro |
+| 23/12 | Da iPhone si scarica troppo (60 MB per partire, 111 per la battaglia aperta): rilevare telefono e rete lenta e dare una versione più leggera. Scelto «tutte e due»: immagini ridotte per tutto tranne il proprio aereo, e si parte coi modelli semplici mentre quelli pieni arrivano | da unire (poi da provare su iPhone vero) | Peso | tetti di `impacchetta.mjs`; `prova-pagina`; `prova_pacchetti`; `prova-missioni` anche «@telefono». Battaglia aperta: al decollo 19 MB oltre ai 29 del volo (scendono nel menu), in tutto 93 invece di 126; l'etichetta «circa 82» era stata detta prima di misurare |

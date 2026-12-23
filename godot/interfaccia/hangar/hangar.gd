@@ -285,7 +285,7 @@ func vesti(id_livrea: StringName) -> void:
 func _indossa() -> void:
 	var chi: AereoHangar = aereo
 	var quale: StringName = livree[chi.id]
-	var suoi: Array[StringName] = [Taglio.livrea(chi.id, quale)]
+	var suoi: Array[StringName] = Taglio.con_immagini(Taglio.livrea(chi.id, quale))
 	if not Pacchetti.mancano(suoi).is_empty() and (not await Pacchetti.prendi(suoi) or not is_instance_valid(chi) or chi != aereo or livree[chi.id] != quale):
 		return
 	aereo.vesti(quale)

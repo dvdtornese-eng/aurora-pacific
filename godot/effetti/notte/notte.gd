@@ -9,6 +9,7 @@ extends Node3D
 ## Una luce sola e ferma, non una per colpo: a dieci lampi al secondo starebbe male chi è fotosensibile.
 
 const BUIO: float = 0.05                 ## sotto, è giorno
+const ADDOBBATE: int = 3                 ## quante volte i posti di sempre, se la flotta è illuminata a festa: restano un disegno solo
 const SCARICHI_FINO_A: float = 2600.0    ## m
 
 var luci: LuciNotte = LuciNotte.new()
@@ -19,6 +20,7 @@ var lampi: LuciLampo
 var fuochi: Array[Node3D] = []
 var viste: Dictionary[int, VistaMezzo] = {}
 var giocatore: int = -1
+var _posti: int = 96
 var _camera: Camera3D
 var _vampa: OmniLight3D = OmniLight3D.new()
 var _abbaglio: OmniLight3D = OmniLight3D.new()
@@ -44,8 +46,18 @@ func _init() -> void:
 
 func imposta_profilo(p: ProfiloGrafico) -> void:
 	var telefono: bool = p.leggero()
-	luci.imposta_posti(64 if telefono else 128)
+	_posti = 64 if telefono else 128
+	luci.imposta_posti(_posti * (ADDOBBATE if navi.filo > 0 else 1))
 	proiettori.massimo = 5 if telefono else 10
+
+
+## che cosa si accende in questa partita
+func prepara(p: Partita) -> void:
+	navi.prepara(p)
+	piste.prepara(p)
+	var servono: int = _posti * (ADDOBBATE if navi.filo > 0 else 1)
+	if luci.posti != servono:
+		luci.imposta_posti(servono)
 
 
 func imposta_camera(c: Camera3D) -> void:

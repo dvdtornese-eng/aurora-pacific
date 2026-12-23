@@ -367,3 +367,29 @@ func prova_luci_di_piste_e_navi_mai_di_giorno() -> void:
 		uguale(quante > LuciPiste.LAMPADE * 2, caso_ora[1], "alle %.1f luci di piste e navi: %d" % [caso_ora[0], quante])
 		if not caso_ora[1]:
 			uguale(quante, 0, "alle %.1f nessuna" % caso_ora[0])
+
+
+## Natale (Davide, 23/12): navi e piste illuminate a festa. Sempre col buio soltanto, sempre un disegno solo, e finita l'occasione tornano le luci di sempre
+func prova_addobbi_solo_a_natale_e_solo_col_buio() -> void:
+	var rosso: Color = LuciNotte.addobbi(ModoAtollo.scenario("natale")["ambiente"]["addobbi"])[0]
+	verifica(rosso.r > 4.0 * maxf(rosso.g, rosso.b), "il rosso è rosso, non rosa (%s)" % rosso)
+	for profilo: String in ["mobile", "high"]:
+		for caso_nome: Array in [["natale", 20.0, true], ["natale", 12.0, false], ["midway", 20.0, false]]:
+			var b: Battaglia = Battaglia.new()
+			b.prepara(Modi.missione(&"atollo", {"scenario": caso_nome[0]}), 3)
+			var e: Effetti = _effetti(caso_nome[1], profilo)
+			e.notte.prepara(b)
+			for i: int in 6:
+				var n: Nave = _nave(2 + i, Mezzo.USA, Vector3(900.0 * i, 0.0, -1500.0))
+				n.classe = &"portaerei" if i % 3 == 0 else &"incrociatore"
+				n.illuminata = true
+			_passa(e, 1.5)
+			var l: LuciNotte = e.notte.luci
+			var accese: int = 0
+			for i: int in l.quante():
+				accese += int(Color(l._dati[i * LuciNotte.NUMERI + 3], l._dati[i * LuciNotte.NUMERI + 7], l._dati[i * LuciNotte.NUMERI + 11]).is_equal_approx(rosso))
+			uguale(accese >= 12, caso_nome[2], "%s, %s alle %.0f: %d luci rosse" % [profilo, caso_nome[0], caso_nome[1], accese])
+			verifica(l.quante() <= l.posti, "%s, %s: %d luci in %d posti" % [profilo, caso_nome[0], l.quante(), l.posti])
+			uguale(l.posti, (64 if profilo == "mobile" else 128) * (EffettiNotte.ADDOBBATE if caso_nome[0] == "natale" else 1), "%s, %s: i posti che servono" % [profilo, caso_nome[0]])
+			if caso_nome[1] == 12.0:
+				uguale(l.quante(), 0, "di giorno nessuna")

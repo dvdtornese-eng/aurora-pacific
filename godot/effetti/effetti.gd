@@ -126,7 +126,7 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
-	notte.piste.prepara(p)
+	notte.prepara(p)
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -555,7 +555,7 @@ func _posa(e: Evento) -> Transform3D:
 
 
 func _tipo(chi: int) -> Rottami.Tipo:
-	if not _tipi.has(chi) and viste.has(chi):
+	if not _tipi.has(chi) and viste.has(chi) and not viste[chi].sagoma:
 		_tipi[chi] = rottami.tipo_di(viste[chi])
 	return _tipi.get(chi)
 

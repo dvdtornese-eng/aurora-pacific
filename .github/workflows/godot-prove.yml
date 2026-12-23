@@ -221,11 +221,16 @@ jobs:
           path: godot-prove/pacchi/web/
           retention-days: 1
           compression-level: 1
+      - uses: actions/cache@v5   # le copie brotli dei pacchetti: si ricomprime solo ciò che è cambiato (la stessa di godot-web-pubblica.yml)
+        with:
+          path: godot-prove/brotli
+          key: brotli-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: brotli-web-
       - name: Pagina a pezzi, e intanto la paginetta di prova degli effetti
         run: |
           node godot/strumenti/effetti/prova-browser.mjs --da godot-prove/.lavoro/gioco-web --esporta godot-prove/pacchi/pagina-effetti > "$RUNNER_TEMP/effetti.log" 2>&1 &
           effetti=$!
-          node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione ${{ needs.gia.outputs.impronta }}
+          node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione ${{ needs.gia.outputs.impronta }} --dispensa godot-prove/brotli
           wait $effetti && esito=0 || esito=$?
           cat "$RUNNER_TEMP/effetti.log"
           exit $esito
