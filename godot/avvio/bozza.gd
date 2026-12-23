@@ -1,0 +1,208 @@
+class_name Bozza
+extends RefCounted
+## La bozza dello studio delle missioni (laboratorio/, docs/godot/STUDIO.md): una missione della campagna cambiata da chi la gioca.
+## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}}; da riga di comando con
+## --bozza=<file>. Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né
+## account). Ciò che arriva da fuori non sceglie percorsi: solo nomi semplici, i campi di una missione e tipi che il gioco ha già.
+## Se qualcosa non torna non si apre niente: c'è il menu di sempre.
+
+const CHIAVE: String = "aurora_bozza"
+const LUNGA_AL_MASSIMO: int = 400000      ## caratteri: la missione più lunga ne ha 50.000
+const AEREI_AL_MASSIMO: int = 150
+const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
+## i campi che una missione può avere anche se quella di partenza non li ha
+const CAMPI: Dictionary[String, int] = {"navi": TYPE_ARRAY, "bersagli": TYPE_ARRAY, "contraerea": TYPE_ARRAY, "inneschi": TYPE_ARRAY,
+	"punti": TYPE_DICTIONARY, "regole": TYPE_DICTIONARY, "ripiego_modelli": TYPE_DICTIONARY}
+## elenchi di cose con un nome
+const ELENCHI: Array[String] = ["gruppi", "navi", "bersagli", "contraerea", "obiettivi", "inneschi"]
+const SENZA_SCHEDA: Array[String] = ["fumogeno"]      ## bersagli che il gioco disegna senza modello
+
+static var aperta: bool = false
+static var _nomi: RegEx = null
+
+
+## la carriera di chi prova una bozza: vuota, in memoria. Niente disco, niente rete
+class Ospite:
+	extends ServizioConto
+	var _carriera: Dictionary = DocumentoCarriera.vuoto()
+
+	func nome() -> String:
+		return ""
+
+	func leggi_carriera() -> Dictionary:
+		return _carriera.duplicate(true)
+
+	func scrivi_carriera(c: Dictionary) -> bool:
+		_carriera = c.duplicate(true)
+		return true
+
+	func accedi(_utente: String, _password: String) -> Dictionary:
+		return {"ok": false, "codice": 0}
+
+	func esci() -> void:
+		pass
+
+	func avviso() -> String:
+		return ""
+
+
+static func apri() -> void:
+	aperta = true
+	Archivio.apri(Ospite.new())
+
+
+## si torna al gioco di sempre: il conto vero rinasce alla prima richiesta
+static func chiudi() -> void:
+	if not aperta:
+		return
+	aperta = false
+	Archivio.chiudi()
+
+
+## il testo della bozza chiesta, "" se nessuno ne ha chiesta una
+static func chiesta(opzioni: Dictionary) -> String:
+	if opzioni.has("bozza"):
+		var via: String = opzioni["bozza"]
+		return FileAccess.get_file_as_string(via) if FileAccess.file_exists(via) else ""
+	if not OS.has_feature("web"):
+		return ""
+	var posto: Variant = JavaScriptBridge.get_interface("location")
+	if posto == null or not String(posto.search).trim_prefix("?").split("&").has("bozza=1"):
+		return ""
+	var memoria: Variant = JavaScriptBridge.get_interface("localStorage")
+	var v: Variant = memoria.getItem(CHIAVE) if memoria != null else null
+	return v if v is String else ""
+
+
+## la missione pronta da giocare, {} se il testo non è una bozza buona
+static func leggi(testo: String) -> Dictionary:
+	if testo.is_empty() or testo.length() > LUNGA_AL_MASSIMO:
+		return {}
+	var j: JSON = JSON.new()              # JSON.parse_string scriverebbe un errore: un testo rotto qui è un caso normale
+	if j.parse(testo) != OK or not j.data is Dictionary:
+		return {}
+	var d: Dictionary = j.data
+	if not d.get("base") is String or not d.get("missione") is Dictionary or not _semplice(d["base"]):
+		return {}
+	var base: String = d["base"]
+	if not FileAccess.file_exists(MISSIONI % base):
+		return {}
+	var originale: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MISSIONI % base))
+	var m: Dictionary = (d["missione"] as Dictionary).duplicate(true)
+	# gli appunti di lavoro non servono a giocare, e sono testo libero
+	m.erase("_come_si_legge")
+	m.erase("storici")
+	for o: Variant in m.get("obiettivi", []) if m.get("obiettivi") is Array else []:
+		if o is Dictionary and (o as Dictionary).has("senza_segno"):
+			o["senza_segno"] = "bozza"
+	if not _pulito(m) or not _ha_la_forma(m, originale) or not _tipi_noti(m, originale):
+		return {}
+	m["id"] = base                         # testi, voci e filmati sono quelli della missione di partenza
+	return m
+
+
+static func _semplice(t: String) -> bool:
+	if _nomi == null:
+		_nomi = RegEx.create_from_string("\\A[A-Za-z0-9_. *-]{0,200}\\z")
+	return _nomi.search(t) != null and not t.contains("..")
+
+
+## solo nomi semplici (niente percorsi), numeri finiti, misure ragionevoli
+static func _pulito(v: Variant, fondo: int = 0) -> bool:
+	if fondo > 24:                     # le missioni del gioco arrivano a 14
+		return false
+	match typeof(v):
+		TYPE_DICTIONARY:
+			var d: Dictionary = v
+			return d.size() <= 500 and d.keys().all(func(k: Variant) -> bool: return k is String and _semplice(k) and _pulito(d[k], fondo + 1))
+		TYPE_ARRAY:
+			var a: Array = v
+			return a.size() <= 2000 and a.all(func(x: Variant) -> bool: return _pulito(x, fondo + 1))
+		TYPE_STRING:
+			return _semplice(v)
+		TYPE_FLOAT:
+			return is_finite(v) and absf(v) < 1.0e7
+		TYPE_INT, TYPE_BOOL, TYPE_NIL:
+			return true
+	return false
+
+
+static func _ha_la_forma(m: Dictionary, originale: Dictionary) -> bool:
+	for k: String in m:
+		var atteso: int = typeof(originale[k]) if originale.has(k) else CAMPI.get(k, TYPE_MAX)
+		if typeof(m[k]) != atteso:
+			return false
+	for k: String in originale:
+		if not k in ["_come_si_legge", "storici", "navi", "bersagli", "contraerea"] and not m.has(k):
+			return false
+	for k: String in ELENCHI:
+		for x: Variant in m.get(k, []):
+			if not x is Dictionary or not (x as Dictionary).get("id") is String:
+				return false
+	return m.get("giocatore") is Dictionary and m.get("ambiente") is Dictionary and (m["ambiente"] as Dictionary).get("mappa") is String
+
+
+static func _scheda(cartella: String, tipo: String) -> bool:
+	return FileAccess.file_exists("res://mezzi/%s/%s/scheda.json" % [cartella, tipo])
+
+
+static func _aereo(tipo: Variant) -> bool:
+	return tipo is String and FileAccess.file_exists("res://dati/aerei/%s.json" % tipo)
+
+
+## navi e bersagli: hanno il modello, o un ripiego che ce l'ha, o sono quelli della missione di partenza
+static func _mezzo(cartella: String, elenco: String, tipo: Variant, m: Dictionary, originale: Dictionary) -> bool:
+	if not tipo is String:
+		return false
+	var ripiego: Variant = (m.get("ripiego_modelli", {}) as Dictionary).get(tipo)
+	return (_scheda(cartella, tipo) or tipo in SENZA_SCHEDA or (ripiego is String and _scheda(cartella, ripiego))
+		or (originale.get(elenco, []) as Array).any(func(x: Variant) -> bool: return (x as Dictionary).get("tipo") == tipo))
+
+
+static func _tipi_noti(m: Dictionary, originale: Dictionary) -> bool:
+	var mappa: String = m["ambiente"]["mappa"]
+	if mappa != "mare" and not FileAccess.file_exists("res://dati/mappe/%s.json" % mappa):
+		return false
+	var aerei: int = 1
+	if not _aereo((m["giocatore"] as Dictionary).get("tipo")):
+		return false
+	for g: Dictionary in m.get("gruppi", []):
+		var quanti: Variant = g.get("quanti")
+		if not _aereo(g.get("tipo")) or not (quanti is float or quanti is int) or quanti < 1:
+			return false
+		aerei += int(quanti)
+	return (aerei <= AEREI_AL_MASSIMO
+		and (m.get("navi", []) as Array).all(func(n: Variant) -> bool: return _mezzo("navi", "navi", n.get("tipo"), m, originale))
+		and (m.get("bersagli", []) as Array).all(func(b: Variant) -> bool: return _mezzo("edifici", "bersagli", b.get("tipo"), m, originale)))
+
+
+## la scritta che resta su ogni schermata finché si prova una bozza
+static func marchio() -> CanvasLayer:
+	var strato: CanvasLayer = CanvasLayer.new()
+	strato.name = "Bozza"
+	strato.layer = 110
+	var l: Marchio = Marchio.new()
+	l.text = Traduzioni.t("Draft: nothing is saved")
+	strato.add_child(l)
+	return strato
+
+
+## in basso al centro, con le lettere grandi uguali su ogni schermo (11 punti); con la barra Home sta appena sopra di lei
+class Marchio:
+	extends Label
+
+	func _ready() -> void:
+		add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+		add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		get_viewport().size_changed.connect(_misura)
+		_misura()
+
+	func _misura() -> void:
+		var u: float = maxf(0.25, get_viewport().get_final_transform().get_scale().x)      # pixel per unità del disegno
+		var punto: float = maxf(1.0, DisplayServer.screen_get_scale()) / u
+		add_theme_font_size_override("font_size", maxi(8, roundi(11.0 * punto)))
+		add_theme_constant_override("outline_size", maxi(2, roundi(4.0 * punto)))
+		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, roundi(maxf(1.0 * punto, Schermo.margini(get_window()).w / u - 18.0 * punto)))
+		grow_vertical = Control.GROW_DIRECTION_BEGIN
