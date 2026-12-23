@@ -158,6 +158,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	Portaerei.prepara(self)
 	for g: GruppoMissione in [gruppi[&"giocatore"]] + elenco:
 		_sul_ponte(g)
+	Gregario.assicura(self, _dati)
 	for x: Dictionary in _dati.get("bersagli", []):
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
@@ -410,6 +411,7 @@ func _taglia() -> void:
 			(giocatore.modello as VoloFisico).riparte()
 		_dentro = secondi()
 		_di_un_salto(1.0)
+		Gregario.segui_il_salto(self)
 	_salto = {}
 
 
@@ -574,6 +576,7 @@ func passo(c: ComandiVolo) -> void:
 				_brucia(x)
 	if not _salto.is_empty() and passo_n >= _salto_al:
 		_taglia()
+	Gregario.passo(self)
 	_comandi(c)
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()

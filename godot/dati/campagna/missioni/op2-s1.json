@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la prima nave giapponese (mappa mare), le portaerei americane a sud-est. Si vola soli, senza bomba e senza capo. Il gesto nuovo: il rapporto si porta a mano, passando bassi e lenti sul ponte della propria portaerei per farci cadere un foglio. Prima si contano quattro navi passando vicino a ciascuna; il messaggio in codice dice un'altra cosa, e chi gioca lo capisce solo alla fine.",
  "id": "op2-s1",
+ "senza_gregario": "sei un ricognitore solo: la storia lo dice («Sei solo»)",
  "formato": 5,
  "durata_prevista_s": [220, 400],
  "apertura_s": 14,

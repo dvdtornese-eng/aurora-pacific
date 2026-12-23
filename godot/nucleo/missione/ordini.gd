@@ -14,11 +14,11 @@ const DAVANTI: float = 0.9         ## coseno di circa 25 gradi: il bersaglio ind
 const MIRA: float = 7000.0         ## m: fin dove si può indicare
 
 
-## i gruppi che ascoltano il giocatore: caccia della sua parte, in volo e a portata di radio, se la missione non dice di no
+## i gruppi che ascoltano il giocatore: il gregario e i caccia della sua parte, in volo e a portata di radio, se la missione non dice di no
 static func gregari(b: Battaglia) -> Array[GruppoMissione]:
 	var t: Array[GruppoMissione] = []
 	for g: GruppoMissione in b.elenco:
-		if g.squadra != b.giocatore.squadra or g.ruolo != &"caccia" or not g.obbedisce or not g.in_volo or g.via or g.sq == null \
+		if g.squadra != b.giocatore.squadra or (g.ruolo != &"caccia" and not g.gregario) or not g.obbedisce or not g.in_volo or g.via or g.sq == null \
 				or g.compito.get("tipo", "") == "guida":
 			continue
 		var primo: Aereo = b.primo_di(g.nome)

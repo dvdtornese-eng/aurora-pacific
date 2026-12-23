@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la petroliera all'inizio. Chi gioca è il caccia di scorta dei due Avenger, che lo seguono finché non si trova la flotta. Il ricognitore «kate» gira sulla petroliera e a 29 secondi torna a casa: chi lo segue oltre 380 metri senza sparare arriva alla flotta da solo; chi gli va addosso lo mette in fuga («si_accorge») e ha 15 secondi prima che chiami («chiama»: i primi due Zero partono subito). Se cade, resta la prua della petroliera, che va dove va la flotta. Il rapporto è a pezzi (p1-p7): il pezzo dopo parte solo se nessuno sta in coda all'Avenger e chi gioca gli è entro 4200 metri: da solo si nasconde e tace. Dopo «decidi» restare vicino all'Avenger fa partire la correzione, allontanarsi chiude lì: si vince in tutti e due i modi. Le distanze sono scelte di gioco: vere sarebbero cinque volte tanto. Tutti i numeri sono da tarare, tranne quelli elencati in «storici».",
  "id": "op8-m3",
+ "senza_gregario": "la scorta sei tu, da solo: la storia lo dice",
  "formato": 15,
  "durata_prevista_s": [
   200,
