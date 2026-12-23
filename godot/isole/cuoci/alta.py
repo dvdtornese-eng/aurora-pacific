@@ -30,6 +30,7 @@ CELLE = 16                                       # celle per lato di una piastre
 ORIZZONTE_MASSIMO = 0.6                          # radianti: l'angolo più alto scritto nella mappa delle normali
 # che cosa cresce in un punto (gli stessi numeri di vegetazione_alta.gd)
 NIENTE, CANNA, FORESTA, BOSCAGLIA, PALME, PAESE, PALMETO, KUNAI = range(8)
+ROCCE = 9                                        # blocchi di pietra: pendii nudi e qualche tratto di riva
 
 
 # ---------------------------------------------------------------- geometria
@@ -283,6 +284,19 @@ def senza_guglie(h, passo, limite=100.0):
     return h
 
 
+def serpeggia(punti, quanto, passo=110.0):
+    """La spezzata rifatta a tratti corti, spostati di lato a onde. Lo spostamento dipende solo dal posto: due piste che si
+    incontrano si spostano insieme e restano attaccate."""
+    nuovi = []
+    for (ax, az), (bx, bz) in zip(punti[:-1], punti[1:]):
+        n = max(int(math.hypot(bx - ax, bz - az) / passo), 1)
+        nuovi += [(ax + (bx - ax) * i / n, az + (bz - az) * i / n) for i in range(n)]
+    nuovi.append(tuple(punti[-1]))
+    return [(round(x + quanto * (0.7 * math.sin(z / 145.0 + 0.6 * math.sin(x / 310.0)) + 0.3 * math.sin(z / 61.0 + x / 97.0)), 1),
+             round(z + quanto * (0.7 * math.sin(x / 160.0 + 0.6 * math.sin(z / 280.0)) + 0.3 * math.sin(x / 67.0 - z / 89.0)), 1))
+            for x, z in nuovi]
+
+
 class Alta:
     """Le mappe derivano da qui e dicono almeno: ID NOME DATA LAT LON X0 Z0 QUOTA_MAX AREE PISTE SPIANATE PUNTI.
     LATO deve essere N * PASSO e le aree fitte devono stare sui multipli di LATO / 64 (la prova lo controlla)."""
@@ -311,6 +325,7 @@ class Alta:
     LAGUNE = []                                  # (poligono, profondità): acqua bassa fra la riva e la scogliera
     KUNAI_GOLE = 0.0                             # quanto l'erba alta scende nelle gole al posto degli alberi (0 = foresta in ogni gola)
     KUNAI_VIVO = 0.0                             # quanto l'erba alta è mossa da ruscelli alberati, macchie, bruciature e sentieri (0..1)
+    ANSE_STRADE = 0.0                            # metri: le piste di terra serpeggiano invece di tirare diritte per chilometri
     BARRIERE = []                                # scogliere al largo: (mezza larghezza, [punti], [(x, z, mezza larghezza del passaggio)])
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
     GALLERIA = 0.0                               # larghezza degli alberi lungo i corsi d'acqua dove il resto è coltivato, metri
@@ -517,6 +532,7 @@ class Alta:
                   (("vasto", 11, 23000, 2.2, 400), ("medio", 12, 9700, 1.9, 90), ("fine", 13, 6100, 1.6, 30),
                    ("minuto", 14, 3700, 1.3, 14), ("storto_x", 15, 5300, 2.4, 120), ("storto_z", 16, 5900, 2.4, 120),
                    ("coste", 17, 8300, 1.4, 45), ("gruppi", 18, 13000, 2.4, 1300), ("cespi", 19, 2900, 0.9, 40))}
+        self.n["radure"] = Campo(self.SEME + 22, 2600.0, n=1024, beta=1.2, minimo=7.0, massimo=22)       # forme fra 120 e 370 metri: più piccole, sulla mappa larga diventano grana
         if self.KUNAI_VIVO > 0.0:                      # forme fra 200 e 700 m, anse comprese: non dipendono da quanto è larga la mappa
             self.n["savana"] = Campo(self.SEME + 20, 5200, n=1024, beta=1.3, minimo=7.0, massimo=26)
             self.n["orlo"] = Campo(self.SEME + 21, 2100, n=512, beta=1.1, minimo=6.0, massimo=130)     # orli sfrangiati, da 16 a 350 m
@@ -607,7 +623,7 @@ class Alta:
         s.c = s.c * (1.0 + 0.045 * s.minuto + 0.03 * s.fine)[..., None]
         return s
 
-    STRATI = ("bosco", "kunai", "nuda", "parete", "campi", "palmeto", "mangrovia", "fiumi", "strade", "paesi", "prati", "crateri", "rive")
+    STRATI = ("bosco", "kunai", "nuda", "parete", "campi", "palmeto", "varieta", "mangrovia", "fiumi", "strade", "paesi", "prati", "crateri", "rive")
 
     def copertura(self, s):
         """Quanto è foresta un punto (0..1): i pendii sempre, il resto secondo MONTE e i rumori."""
@@ -651,9 +667,9 @@ class Alta:
             largo = 0.5 * float(s.x[0, 1] - s.x[0, 0])
             orlo = self.n["orlo"](s.x, s.z)
             filo = lambda k, dx, dz, mosso, m: np.abs(self.n["savana"](s.x * k + dx, s.z * k + dz) + mosso * orlo) * m
-            bruciato = liscio(1.42, 1.50, self.n["savana"](s.x * 1.0 + 900.0, s.z * 1.0) + 0.30 * orlo)
+            bruciato = liscio(1.34, 1.66, self.n["savana"](s.x * 1.0 + 900.0, s.z * 1.0) + 0.30 * orlo)
             fresco = liscio(1.05, 1.13, self.n["savana"](s.x * 0.8 - 5100.0, s.z * 0.8 + 700.0) + 0.42 * orlo)
-            erba = sopra(erba, colore(*self.t["bruciato"]) * (1.0 + 0.10 * s.minuto)[..., None], bruciato * 0.62)
+            erba = sopra(erba, colore(*self.t["bruciato"]) * (1.0 + 0.10 * s.minuto)[..., None], bruciato * 0.45)
             erba = sopra(erba, colore(*self.t["erba_fresca"]), fresco * (1.0 - bruciato) * 0.6)
             sentiero = liscio(3.0 + largo, 1.5, filo(0.6, 7700.0, -3100.0, 0.02, 200.0)) * min(1.0, 5.0 / (3.0 + largo))
             erba = sopra(erba, colore(*self.t["kunai_secca"]) * 1.08, sentiero * 0.8)
@@ -774,6 +790,69 @@ class Alta:
         s.bosco = s.bosco * (1.0 - w)
         s.erbalta *= 1.0 - w
         s.palmeto = w
+
+    # ---- niente tappeti (23/12: «mica solo palme allineate e coperte per km»): appezzamenti, stradine, radure ----
+    APPEZZAMENTI = 260.0                         # lato medio di un appezzamento di piantagione, metri
+    RADURE = 1.35                                # da questo valore del rumore in su si apre una radura nel bosco (9 = mai)
+
+    def appezzamenti(self, x, z):
+        """Poligoni irregolari (celle di Voronoi su una griglia mossa): per ogni punto un numero 0..1, uguale in tutto il suo
+        appezzamento, e la distanza in metri dal confine. Seme fisso: sempre gli stessi."""
+        lato = self.APPEZZAMENTI
+        px = x + 38.0 * self.n["storto_x"](x * 5.0, z * 5.0)
+        pz = z + 38.0 * self.n["storto_z"](x * 5.0, z * 5.0)
+        ix, iz = np.floor(px / lato).astype(np.int64), np.floor(pz / lato).astype(np.int64)
+        d1 = np.full(x.shape, 1e9, np.float32)
+        d2 = d1.copy()
+        v = np.zeros(x.shape, np.float32)
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                k = np.mod((ix + a) * 7919 + (iz + b) * 104729, 4096)
+                d = np.hypot(px - (ix + a + 0.1 + 0.8 * self.sorte[k, 0]) * lato,
+                             pz - (iz + b + 0.1 + 0.8 * self.sorte[k, 1]) * lato).astype(np.float32)
+                meglio = d < d1
+                d2 = np.where(meglio, d1, np.minimum(d2, d))
+                v = np.where(meglio, self.sorte[k, 2], v)
+                d1 = np.where(meglio, d, d1)
+        return v, (d2 - d1) * 0.5
+
+    def strato_varieta(self, s):
+        """La piantagione è fatta di appezzamenti diversi: qualcuno tornato bosco, qualcuno tagliato a erba, stradine in mezzo e
+        buchi; il bosco ha radure d'erba e terra. Così dall'alto si legge un mosaico e non una tinta sola."""
+        mezzo = 0.5 * float(s.x[0, 1] - s.x[0, 0])                # mezzo passo dei pixel: le linee sottili restano, più chiare
+        rumore = self.n["radure"](s.x, s.z)
+        dentro = liscio(0.30, 0.55, s.palmeto)
+        if dentro.max() > 0.0:
+            v, orlo = self.appezzamenti(s.x, s.z)
+            incolto = dentro * (v < 0.17)
+            prato = dentro * ((v >= 0.17) & (v < 0.29))
+            buco = dentro * liscio(1.05, 1.22, rumore) * (incolto <= 0.0)
+            prato = np.maximum(prato, buco)
+            sentiero = dentro * liscio(7.0 + mezzo, 3.0, orlo) * min(1.0, 9.0 / (mezzo + 5.0))
+            # gli appezzamenti restano distinguibili anche da lontano: tinte un poco diverse
+            s.c = s.c * (1.0 + dentro * (0.40 * (v - 0.5) + 0.05 * s.fine))[..., None]
+            s.c = sopra(s.c, self.tinta(s, "foresta", "foresta2", liscio(-0.8, 0.9, s.fine + 0.5 * s.minuto)), incolto * 0.85)
+            s.c = sopra(s.c, self.tinta(s, "erba", "kunai_secca", liscio(-0.7, 0.9, s.fine + 0.7 * s.minuto)), prato * 0.8)
+            s.c = sopra(s.c, colore(*self.t["terra"]), sentiero * 0.75)
+            s.chiome = s.chiome * (1.0 - prato) + 0.08 * prato
+            s.chiome = s.chiome * (1.0 - incolto) + 0.80 * incolto
+            s.bosco = s.bosco * (1.0 - incolto) + 0.80 * incolto
+            s.erbalta = np.maximum(s.erbalta, prato * (sentiero < 0.3))
+            s.chiome *= 1.0 - 0.8 * sentiero
+            s.erbalta *= 1.0 - sentiero
+            s.palmeto = np.where((incolto > 0.5) | (prato > 0.5) | (sentiero > 0.45), 0.0, s.palmeto)
+        # radure nel bosco: erba e terra al posto delle chiome (non nella savana, che è già a macchie, né sulle pareti)
+        radura = (liscio(self.RADURE, self.RADURE + 0.22, rumore) * liscio(0.55, 0.75, s.chiome) * (s.palmeto < 0.3)
+                  * (s.erbalta < 0.3) * liscio(0.75, 0.55, s.pend))
+        # le radure stanno a gruppi, con lunghi tratti di bosco fitto in mezzo: sparse dappertutto dall'alto sembrano macchie di malattia
+        radura *= liscio(-0.1, 0.7, self.n["radure"](s.x * 0.23 + 911.0, s.z * 0.23 - 377.0))
+        if radura.max() > 0.0:
+            erba = self.tinta(s, "erba", "erba2", liscio(-0.7, 0.9, s.minuto + 0.5 * s.fine))
+            erba = sopra(erba, colore(*self.t["terra"]), liscio(0.7, 1.7, s.fine - 0.6 * s.minuto) * 0.5)
+            s.c = sopra(s.c, erba, radura * 0.68)      # non del tutto erba: da lontano resta un verde vicino al bosco
+            s.chiome *= 1.0 - radura
+            s.bosco = s.bosco * (1.0 - radura)
+            s.erbalta = np.maximum(s.erbalta, radura * liscio(0.2, 1.1, s.fine + 0.4 * s.minuto))
 
     def strato_mangrovia(self, s):
         """Rive basse e fangose: alberi scuri fino nell'acqua, niente spiaggia."""
@@ -907,6 +986,7 @@ class Alta:
         d = self.costa(x, z)
         pend = self.pendenza(x, z)
         caso = Campo(self.SEME + 31, 700, n=512, beta=1.2, minimo=4.0, massimo=60)(x, z)
+        rocce = Campo(self.SEME + 33, 900, n=512, beta=0.9, minimo=3.0, massimo=40)(x, z)
         q = np.zeros(x.shape, np.uint8)
         q[paese > 0.3] = PAESE
         q[(erbalta > 0.55) & (caso > -1.2)] = KUNAI
@@ -915,7 +995,9 @@ class Alta:
         q[(coltura > 0.9) & (strada < -7.0)] = CANNA
         q[palmeto > 0.6] = PALMETO
         q[(d > 10.0) & (d < 70.0) & (caso > self.PALME_IN_RIVA) & (palmeto < 0.5) & (pend < 0.4)] = PALME
+        q[(pend > 0.55) & (rocce > 0.7)] = ROCCE                        # pendii nudi: pietre al posto degli alberi
         q[(d < 10.0) | (strada > -4.0)] = NIENTE
+        q[(d > 2.0) & (d < 14.0) & (rocce > 1.8) & (strada < -4.0)] = ROCCE      # qualche tratto di riva ha i suoi sassi
         for centro, rotta, lungo, largo, _q, _s in self.SPIANATE:
             q[rettangolo(x, z, centro, verso(rotta), lungo, largo) > -8.0] = NIENTE
         for p in self.PISTE:
@@ -947,6 +1029,8 @@ class Alta:
         self.dati = QUI.parent / "dati" / self.ID
         self.dati.mkdir(parents=True, exist_ok=True)
         MAPPE.mkdir(parents=True, exist_ok=True)
+        if self.ANSE_STRADE > 0.0:                   # una volta sola, prima di tutto: disegno, mappa e gioco leggono la stessa linea
+            self.STRADE = {nome: (mezza, serpeggia(punti, self.ANSE_STRADE)) for nome, (mezza, punti) in self.STRADE.items()}
         self.prepara()
         # la mappa del contratto, a passi di 10 cm (comprime meglio in git): da qui in poi tutti leggono quella
         campo = self.QUOTA_MAX - self.QUOTA_MIN

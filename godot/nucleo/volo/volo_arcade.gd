@@ -201,6 +201,11 @@ func imposta_aereo(tipo: StringName, peso: float = 1.0) -> void:
 		_vmax *= peso
 
 
+## la velocità di crociera di questo aereo, col carico che ha, m/s
+func crociera() -> float:
+	return _croc
+
+
 ## ali danneggiate: 0 = intatta, 1 = fuori uso
 func imposta_ali(sinistra: float, destra: float) -> void:
 	_ala_sx = sinistra
@@ -577,9 +582,7 @@ func _rientro_arena(sx: float, f_x: float, f_z: float, u_y: float) -> float:
 
 
 func _consuma(tasti: int, voluta: float) -> float:
-	if carb < 0.0:
-		return voluta
-	if carb > 0.0:
+	if carb > 0.0:                 # il conto del gioco web (prove di parità). In gioco carb resta −1: il serbatoio è di Benzina, che accende «secco»
 		var k: float = CARB_TURBO if (tasti & TURBO) != 0 else (CARB_FRENO if (tasti & FRENO) != 0 else 1.0)
 		carb = maxf(0.0, carb - k / CARB_PASSI)
 		if carb == 0.0:

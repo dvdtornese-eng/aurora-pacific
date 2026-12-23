@@ -31,10 +31,34 @@
  "elica_raggio": 1.765,
  "elica_pale": 3,
  "punti": {
-  "coda": [[0.84, 2.54, 11.64]],
-  "muso": [[0.0, 1.79, -3.11]],
-  "ala": [[10.9, 2.14, 1.45]],
-  "dorso": [[0.84, 2.73, 0.8]],
+  "coda": [
+   [
+    0.84,
+    2.54,
+    11.64
+   ]
+  ],
+  "muso": [
+   [
+    0.0,
+    1.79,
+    -3.11
+   ]
+  ],
+  "ala": [
+   [
+    10.9,
+    2.14,
+    1.45
+   ]
+  ],
+  "dorso": [
+   [
+    0.84,
+    2.73,
+    0.8
+   ]
+  ],
   "occhi": [
    [
     -0.43,
@@ -136,6 +160,13 @@
     0.612,
     -2.885
    ]
+  ],
+  "vano": [
+   [
+    0.0,
+    -1.453,
+    1.35
+   ]
   ]
  },
  "da_rifare": [
@@ -154,9 +185,40 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39822,
+  "vicino": 39978,
   "lontano": 2899
  },
  "texture_px": 4096,
- "elica_verso": 1
+ "elica_verso": 1,
+ "torrette_mobili": [
+  "NOSE TURRET",
+  "DORSAL TURRET",
+  "TAIL TURRET",
+  "LEFT WAIST GUN",
+  "RIGHT WAIST GUN"
+ ],
+ "torrette_occhi": [
+  [
+   0.44,
+   0.3
+  ],
+  null,
+  [
+   0.14,
+   -0.5
+  ],
+  [
+   0.14,
+   0.05
+  ],
+  [
+   0.14,
+   0.05
+  ]
+ ],
+ "vano": {
+  "apre": 34,
+  "siluri": false,
+  "gonfia": 1.018
+ }
 }

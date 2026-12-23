@@ -15,6 +15,7 @@ const SCENA_IMPOSTAZIONI: String = "res://interfaccia/impostazioni/impostazioni.
 
 ## l'account è di un'altra area: la voce compare solo se la sua scena c'è
 static var scena_conto: String = "res://interfaccia/conto/conto.tscn"
+static var _studio: bool = false   ## il sito ha già detto che chi gioca è l'amministratore
 ## l'apertura si vede una volta sola: tornando da un volo si è subito nell'hangar
 static var _gia_aperto: bool = false
 
@@ -98,6 +99,18 @@ func _ready() -> void:
 	if not _gia_aperto and not apre_hangar:
 		hangar.apertura()
 	casa.entra(0.0 if _gia_aperto else 0.45)
+	_cerca_studio()
+
+
+## lo studio delle missioni: la voce compare solo a chi il sito lo apre
+func _cerca_studio() -> void:
+	var conto: ServizioConto = Archivio.conto()
+	if not _studio and conto is ServizioTornil:
+		_studio = await (conto as ServizioTornil).chiamate.ha_studio()
+	if _studio and is_inside_tree():
+		casa.mostra_studio()
+		PaginaWeb.permetti_misure()
+		impagina()
 	_gia_aperto = true
 	if apre_hangar:
 		apri_hangar()
@@ -224,6 +237,14 @@ func apri_voce(quale: StringName) -> void:
 			PaginaWeb.esci()
 		&"intero":
 			PaginaWeb.schermo_intero(not PaginaWeb.a_schermo_intero())
+		&"studio":
+			var conto: ServizioConto = Archivio.conto()
+			if not conto is ServizioTornil:
+				PaginaWeb.apri_studio()
+				return
+			var studio: SchermoStudio = SchermoStudio.new((conto as ServizioTornil).chiamate)
+			studio.scelta.connect(func(documento: String) -> void: chiede.emit(&"mia", {"testo": documento}))
+			_apri(studio, &"pilota")
 		&"account":
 			_apri((load(scena_conto) as PackedScene).instantiate() as Control, &"pilota")
 

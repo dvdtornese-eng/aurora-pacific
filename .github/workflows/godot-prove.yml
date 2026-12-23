@@ -248,6 +248,7 @@ jobs:
             .github
             godot/strumenti
             godot/dati
+            godot/audio/suoni
       - uses: ./.github/actions/godot-pronto
       - uses: actions/download-artifact@v6
         with:

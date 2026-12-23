@@ -27,9 +27,25 @@ canvas { display: block; outline: none; touch-action: none; }
 #attesa.video #musica { display: block; font-size: 10px; font-weight: 500; color: #f1ead9b3; text-shadow: 0 1px 2px #000; }
 #attesa.video #audio:not([hidden]) { display: block; position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
 	font: inherit; font-size: 13px; color: #f1ead9; background: #0a121699; border: 1px solid #f1ead959; border-radius: 22px; min-height: 44px; padding: 0 16px; }
+/* finché è muto l'invito sta in mezzo, grande: un tocco ovunque accende la musica */
+#attesa.video #audio.invita:not([hidden]) { top: auto; right: auto; bottom: calc(86px + env(safe-area-inset-bottom)); align-self: center;
+	font-size: 17px; font-weight: 700; color: #0a1216; background: #f1ead9; padding: 0 24px; }
+#invito { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; pointer-events: none;
+	font-size: 15px; font-weight: 700; white-space: nowrap; color: #0a1216; background: #f1ead9; border-radius: 22px; padding: 11px 22px; }
 #attesa.via { opacity: 0; transition: opacity .45s; pointer-events: none; }
 /* sul telefono di lato l'altezza è poca: l'icona si stringe */
 @media (max-height: 420px) { #attesa img { width: 68px; height: 68px; border-radius: 15px; } #attesa { gap: 8px; } }
 /* serve solo a leggere i margini della tacca e della barra Home (vedi margini() in pagina.js) */
 #margini { position: fixed; visibility: hidden; pointer-events: none; width: 0; height: 0;
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+/* le misure di chi gioca: una schermata sola, da fotografare in piedi e di lato */
+#misure { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;
+	padding: env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(12px + env(safe-area-inset-left));
+	background: #0a1216; }
+#misure h1 { margin: 0; font-size: 17px; color: #d9a441; }
+#misure dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; width: min(100%, 560px); }
+#misure dt { color: #a9b7b8; font-weight: 500; }
+#misure dd { margin: 0; }
+#misure p { margin: 0; color: #a9b7b8; font-weight: 500; text-align: center; }
+#misure div { display: flex; gap: 10px; }
+#misure button { font: inherit; color: #0a1216; background: #d9a441; border: 0; border-radius: 10px; padding: 0 20px; min-height: 44px; }

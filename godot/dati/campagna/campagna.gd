@@ -7,6 +7,8 @@ extends RefCounted
 const CARTELLA: String = "res://dati/campagna/"
 
 static var _letti: Dictionary[String, Dictionary] = {}
+static var _riscritte: Dictionary[StringName, String] = {}   ## battuta → file, delle parole riscritte dalla bozza dello studio
+static var _sostituite: Array[String] = []                    ## le missioni che per ora sono quelle della bozza
 
 
 ## le missioni che hanno già i dati per giocare, in ordine
@@ -24,10 +26,47 @@ static func missione(id: StringName) -> Dictionary:
 	return _leggi("missioni/%s.json" % id).duplicate(true)
 
 
+## la bozza dello studio prende il posto della sua missione di partenza finché non si ripristina(): chi la cerca per id (HUD,
+## schermata d'attesa, radio) deve vedere ciò che si sta giocando, non ciò che c'è nel file
+static func sostituisci(dati: Dictionary) -> void:
+	var file: String = "missioni/%s.json" % dati["id"]
+	_letti[file] = dati.duplicate(true)
+	_sostituite.append(file)
+
+
 ## una missione che non sta in un file: la scrive chi genera i voli liberi (godot/modi). Da qui in poi si legge come le altre
 static func metti(id: StringName, dati: Dictionary, testi: Dictionary) -> void:
 	_letti["missioni/%s.json" % id] = dati
 	_letti["testi/%s.json" % id] = testi
+
+
+## le parole della bozza dello studio al posto di quelle della missione (avvio/bozza.gd le ha già controllate): la stessa
+## frase in ogni lingua. ripristina() le toglie
+static func riscrivi(righe: Dictionary) -> void:
+	for chiave: String in righe:
+		var file: String = "testi/%s.json" % chiave.get_slice(".", 0)
+		var dati: Dictionary = _leggi(file).duplicate(true)
+		var voce_testo: Dictionary = dati["testi"][chiave]
+		if righe[chiave] is Array:
+			voce_testo["frasi"] = (righe[chiave] as Array).map(func(r: String) -> Dictionary: return {"en": r, "it": r})
+		else:
+			voce_testo.erase("frasi")          # chi parla resta, le parole sono quelle scritte
+			voce_testo["en"] = righe[chiave]
+			voce_testo["it"] = righe[chiave]
+		_letti[file] = dati
+		_riscritte[battuta(StringName(chiave))] = file
+
+
+## vero se questa battuta dice parole riscritte: la voce registrata non vale più
+static func riscritta(b: StringName) -> bool:
+	return _riscritte.has(b)
+
+
+static func ripristina() -> void:
+	for file: String in _riscritte.values() + _sostituite:
+		_letti.erase(file)
+	_riscritte.clear()
+	_sostituite.clear()
 
 
 static func ha_testo(chiave: StringName) -> bool:

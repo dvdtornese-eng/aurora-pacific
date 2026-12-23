@@ -36,9 +36,8 @@ func prova_cio_che_si_vede_esiste_e_si_puo_colpire() -> void:
 
 func _controlla(id: String, scena: ScenaVolo, b: Battaglia) -> void:
 	# ogni mezzo della partita si può colpire: aerei e navi li ferisce la battaglia, i mezzi a terra devono essere tra i suoi bersagli
-	# [DA VERIFICARE con Davide] i cannoni a terra delle missioni («contraerea») sparano davvero ma ancora non si possono distruggere
 	for m: Mezzo in b.altri:
-		if not m is Ordigno and not m is Batteria:
+		if not m is Ordigno:
 			verifica(b.installazioni.values().has(m), "%s: «%s» a terra non si può colpire" % [id, m.tipo])
 	# ogni vista appartiene a un mezzo della partita
 	for v: VistaMezzo in scena.viste.values():

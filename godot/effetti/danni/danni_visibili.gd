@@ -190,6 +190,11 @@ func _fai_monco(f: Ferito) -> void:
 	f.vista.add_child(f.monco)
 	f.monco.set_instance_shader_parameter(&"riga", f.riga)
 	_nascondi(f, PELLE)
+	for n: Node in f.vista.find_children("*", "MeshInstance3D", true, false):   # canne, cupole di metallo e portelli del vano sono nella maglia tagliata
+		var nome: String = n.name
+		if (nome.begins_with("Canne_") or nome.ends_with("_ferro") or nome.begins_with("Vano")) and (n as Node3D).visible:
+			(n as Node3D).visible = false
+			f.nascosti.append(n as Node3D)
 	var lontano: Node = f.vista.find_child("Lontano", true, false)
 	if lontano is Node3D:
 		(lontano as Node3D).visible = false

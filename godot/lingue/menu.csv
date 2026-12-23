@@ -100,6 +100,8 @@ OPEN BATTLE,OPEN BATTLE,BATTAGLIA APERTA,BATALLA ABIERTA,BATAILLE OUVERTE,OFFENE
 FREE BATTLE,FREE BATTLE,BATTAGLIA LIBERA,BATALLA LIBRE,BATAILLE LIBRE,FREIE SCHLACHT,フリーバトル,BATALHA LIVRE
 The whole battle: go where you like.,The whole battle: go where you like.,Tutta la battaglia: vai dove vuoi.,Toda la batalla: ve adonde quieras.,Toute la bataille : allez où vous voulez.,"Die ganze Schlacht: flieg, wohin du willst.",戦場のすべて。行き先は自由。,A batalha inteira: vá aonde quiser.
 BATTLE OVER,BATTLE OVER,BATTAGLIA FINITA,BATALLA TERMINADA,BATAILLE TERMINÉE,SCHLACHT VORBEI,戦闘終了,BATALHA ENCERRADA
+BOMBER FORMATION,BOMBER FORMATION,FORMAZIONE DI BOMBARDIERI,FORMACIÓN DE BOMBARDEROS,FORMATION DE BOMBARDIERS,BOMBERVERBAND,爆撃機編隊,FORMAÇÃO DE BOMBARDEIROS
+Man the guns of your bomber.,Man the guns of your bomber.,Alle mitragliatrici del tuo bombardiere.,A las ametralladoras de tu bombardero.,Aux mitrailleuses de ton bombardier.,An die Kanonen deines Bombers.,爆撃機の銃座で戦え。,Às metralhadoras do seu bombardeiro.
 WORKSHOP,WORKSHOP,OFFICINA,TALLER,ATELIER,WERKSTATT,整備場,OFICINA
 Points to spend,Points to spend,Punti da spendere,Puntos para gastar,Points à dépenser,Punkte zum Ausgeben,使えるポイント,Pontos para gastar
 This aircraft is yours.,This aircraft is yours.,Questo aereo è tuo.,Este avión es tuyo.,Cet avion est à vous.,Dieses Flugzeug gehört dir.,この機体はあなたのものです。,Este avião é seu.
@@ -169,3 +171,13 @@ Black helmet,Black,Nero,Negro,Noir,Schwarz,黒,Preto
 Red helmet,Red,Rosso,Rojo,Rouge,Rot,赤,Vermelho
 Blue helmet,Blue,Blu,Azul,Bleu,Blau,青,Azul
 No band,None,Nessuna,Ninguna,Aucune,Keins,なし,Nenhuma
+Draft: nothing is saved,Draft: nothing is saved,Bozza: non si salva niente,Borrador: no se guarda nada,Brouillon : rien n’est enregistré,Entwurf: nichts wird gespeichert,下書き：何も保存されません,Rascunho: nada é salvo
+Studio,Studio,Studio,Estudio,Studio,Studio,スタジオ,Estúdio
+OPEN THE STUDIO,OPEN THE STUDIO,APRI LO STUDIO,ABRIR EL ESTUDIO,OUVRIR LE STUDIO,STUDIO ÖFFNEN,スタジオを開く,ABRIR O ESTÚDIO
+"Make your missions, campaigns and single games","Make your missions, campaigns and single games","Crea le tue missioni, campagne e partite singole","Crea tus misiones, campañas y partidas sueltas","Créez vos missions, campagnes et parties libres","Eigene Missionen, Kampagnen und Einzelspiele bauen",自分のミッション、キャンペーン、単発戦を作る,"Crie suas missões, campanhas e partidas avulsas"
+YOUR MISSIONS,YOUR MISSIONS,LE TUE MISSIONI,TUS MISIONES,VOS MISSIONS,DEINE MISSIONEN,自分のミッション,SUAS MISSÕES
+SINGLE GAMES,SINGLE GAMES,PARTITE SINGOLE,PARTIDAS SUELTAS,PARTIES LIBRES,EINZELSPIELE,単発戦,PARTIDAS AVULSAS
+MISSION {},MISSION {0},MISSIONE {0},MISIÓN {0},MISSION {0},MISSION {0},ミッション{0},MISSÃO {0}
+Nothing published yet: press «Pubblica» in the studio.,Nothing published yet: press «Pubblica» in the studio.,Ancora niente: nello studio premi «Pubblica».,Todavía nada: en el estudio pulsa «Pubblica».,"Rien pour l’instant : dans le studio, appuyez sur « Pubblica ».",Noch nichts: im Studio auf „Pubblica“ tippen.,まだありません。スタジオで「Pubblica」を押してください。,Nada ainda: no estúdio toque em «Pubblica».
+This mission does not open: publish it again from the studio.,This mission does not open: publish it again from the studio.,Questa missione non si apre: ripubblicala dallo studio.,Esta misión no se abre: publícala de nuevo desde el estudio.,Cette mission ne s’ouvre pas : republiez-la depuis le studio.,Diese Mission lässt sich nicht öffnen: im Studio neu veröffentlichen.,このミッションは開けません。スタジオからもう一度公開してください。,Esta missão não abre: publique-a de novo no estúdio.
+Your mission: nothing is saved,Your mission: nothing is saved,Missione tua: non si salva niente,Misión tuya: no se guarda nada,Votre mission : rien n’est enregistré,Deine Mission: nichts wird gespeichert,自作ミッション：何も保存されません,Missão sua: nada é salvo

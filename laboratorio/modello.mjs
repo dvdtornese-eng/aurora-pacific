@@ -10,7 +10,7 @@ const xz = a => a.length === 3 ? [a[0], a[2]] : [a[0], a[1]];
 const metti = (a, x, z) => { a[0] = Math.round(x); a[a.length === 3 ? 2 : 1] = Math.round(z); };
 export const distanza = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** una bozza dello studio è un involucro: { studio: 1, titolo, base, missione | scenario }. Il resto lavora su ciò che sta dentro */
-export const contenuto = d => d?.studio ? d.missione || d.scenario : d;
+export const contenuto = d => d?.studio ? d.scenario || d.missione : d;     // lo scenario porta una «missione» vuota: il sito la vuole
 
 export const genereFile = d => Array.isArray(d.flotte) ? 'battaglia' : Array.isArray(d.gruppi) ? 'missione' : null;
 

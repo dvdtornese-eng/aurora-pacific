@@ -10,8 +10,8 @@ const POLLICE: float = 22.0          ## punti: raggio del polpastrello
 const CORIANDOLI: int = 40
 const VITA: float = 1.1
 const TASTI: Dictionary[String, String] = {"sinistra": "A  ←", "destra": "D  →", "su": "W  ↑", "giu": "S  ↓", "turbo": "SHIFT", "schivata": "E",
-	"mira": "SPACE", "curva": "SPACE", "duello": "SPACE"}
-const BOTTONI: Dictionary[String, String] = {"turbo": "RT", "schivata": "X", "mira": "A", "curva": "A", "duello": "A"}
+	"mira": "SPACE", "curva": "SPACE"}
+const BOTTONI: Dictionary[String, String] = {"turbo": "RT", "schivata": "X", "mira": "A", "curva": "A"}
 const VERSI: Dictionary[String, Vector2] = {"sinistra": Vector2.LEFT, "destra": Vector2.RIGHT, "su": Vector2.UP, "giu": Vector2.DOWN}
 
 var gesto: String = ""               ## "" = niente da mostrare

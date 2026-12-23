@@ -4,7 +4,7 @@ extends VistaMezzo
 ## MultiMesh per modello: trenta mezzi non sono trenta chiamate di disegno.
 
 
-func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
+func prepara(m: Mezzo, p: ProfiloGrafico, scritte: Dictionary = {}) -> void:
 	mezzo = m
 	profilo = p
 	name = "%s_%d" % [m.tipo, m.id]

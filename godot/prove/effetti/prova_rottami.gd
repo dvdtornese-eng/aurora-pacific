@@ -134,7 +134,7 @@ func prova_chi_perde_un_pezzo_non_lascia_niente_per_aria() -> void:
 		e.danni.perdi(v, e.rottami.tipo_di(v), ["piano_sx", "equilibratore_sx"])
 		var restano: PackedStringArray = []
 		for n: Node in v.find_child("Vicino", true, false).find_children("*", "MeshInstance3D", true, false):
-			if String(n.name).get_slice("_", 0) in ["Corpo", "Alettone", "Flap", "Freno", "Equilibratore", "Timone"] and (n as MeshInstance3D).visible:
+			if (String(n.name).get_slice("_", 0) in ["Corpo", "Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Canne", "Vano", "Vano2"] or String(n.name).ends_with("_ferro")) and (n as MeshInstance3D).visible:
 				restano.append(n.name)
 		uguale(restano, PackedStringArray(), "%s: quello che c'era nella maglia tagliata non si disegna due volte" % tipo)
 		e.svuota()

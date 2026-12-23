@@ -134,6 +134,13 @@
     0.26,
     -3.39
    ]
+  ],
+  "vano": [
+   [
+    0.0,
+    -0.848,
+    0.35
+   ]
   ]
  },
  "da_rifare": [
@@ -150,7 +157,7 @@
   "vetro"
  ],
  "triangoli": {
-  "vicino": 34816,
+  "vicino": 35241,
   "lontano": 2800
  },
  "texture_px": 4096,
@@ -164,5 +171,21 @@
    ],
    "misura": 0.85
   }
- ]
+ ],
+ "torrette_mobili": [
+  "DORSAL TURRET",
+  "TAIL GUN"
+ ],
+ "torrette_occhi": [
+  null,
+  [
+   0.4,
+   0.42
+  ]
+ ],
+ "vano": {
+  "apre": 100,
+  "siluri": false,
+  "gonfia": 1.0
+ }
 }
