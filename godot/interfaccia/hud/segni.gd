@@ -82,6 +82,8 @@ class Segno extends RefCounted:
 	var forma: int = Forma.CERCHIO
 	var vita: float = -1.0             ## 0..1 quanto le resta; -1 = senza barra
 	var grande: bool = false           ## un amico che si sta traguardando: sagoma intera e non il segnetto
+	var gregario: bool = false         ## il tuo gregario: una punta sopra il suo segno, e non si toglie mai
+	var ingaggiato: bool = false       ## il bersaglio che il gregario sta attaccando per tuo ordine: quattro angoli del suo colore
 	var alta: float = 27.0             ## della scritta: distanza e quota, o solo la distanza per ciò che sta fermo sul mare o a terra
 	var colore: Color = Color.WHITE
 	var acceso: bool = false           ## anticipo: mira giusta
@@ -242,6 +244,8 @@ func _segno(specie: int, id: int, p: Vector2) -> Segno:
 	s.forma = Forma.CERCHIO
 	s.vita = -1.0
 	s.grande = false
+	s.gregario = false
+	s.ingaggiato = false
 	s.acceso = false
 	s.alfa = 1.0
 	return s
@@ -317,6 +321,15 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var colore_amico: Color = TemaUI.amico()
 	var colore_bersaglio: Color = TemaUI.bersaglio()
 	var tutti: Array = []          # [distanza, mezzo, posizione in scena]
+	var mio: int = -1              # il gregario che risponde agli ordini, e chi sta attaccando per te
+	var sua_preda: int = -1
+	if partita is Battaglia:
+		var b: Battaglia = partita
+		var chi: Array[GruppoMissione] = Ordini.gregari(b)
+		if not chi.is_empty():
+			var a: Aereo = Ordini.vicino(b, chi)
+			mio = a.id
+			sua_preda = Ordini.preda(b, b.gruppi[b.gruppo_di(a.id)])
 	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui (dalla torretta, chi tiene il mitragliere)
 	preso = -1
 	if partita is Battaglia and io.vivo:
@@ -418,7 +431,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 					riquadri.append(s)
 			elif nemico:
 				segnetti += int(m is Aereo)
-				if pochi and m is Aereo and segnetti > POCHI_SEGNETTI:
+				if pochi and m is Aereo and segnetti > POCHI_SEGNETTI and m.id != sua_preda:
 					continue
 				s = _segno(Specie.PUNTO, m.id, s2 + Vector2.UP * (mezza + 9.0) if pochi else s2)
 				s.grande = m == guardato
@@ -433,13 +446,15 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				s.colore = AMBRA
 			else:
 				amici += int(m is Aereo)
-				if pochi and m is Aereo and amici > POCHI_SEGNETTI / 2 and m != guardato:
+				if pochi and m is Aereo and amici > POCHI_SEGNETTI / 2 and m != guardato and m.id != mio:
 					continue
 				s = _segno(Specie.AMICO, m.id, s2)
+				s.gregario = m.id == mio
 				s.grande = m == guardato
 				s.lato = _lato(camera, p, s2, m) if s.grande else maxf(6.0, mezza)
 				s.colore = colore_amico
 				s.alfa = 1.0 if s.grande else maxf(ALFA_AMICO, sfuma(d))      # il blu sul blu del cielo e del mare non deve svanire
+			s.ingaggiato = m.id == sua_preda
 			s.forma = forma(m, io)
 			s.vita = vita(m)
 			s.nave = m is Nave
@@ -521,7 +536,8 @@ func _sfoltisci(riquadri: Array[Segno]) -> void:
 	var tenuti: int = 0
 	for i: int in quanti:
 		var s: Segno = segni[i]
-		if (s.specie == Specie.PUNTO or s.specie == Specie.AMICO and not s.grande) and _doppione(s, tenuti, riquadri):
+		if (s.specie == Specie.PUNTO or s.specie == Specie.AMICO and not s.grande) and not s.gregario and not s.ingaggiato \
+				and _doppione(s, tenuti, riquadri):
 			continue
 		segni[i] = segni[tenuti]
 		segni[tenuti] = s
@@ -1084,6 +1100,17 @@ func _draw() -> void:
 			continue
 		var p: Vector2 = s.p
 		var tinta: Color = Color(s.colore, s.alfa)
+		if s.gregario:                     # la punta che distingue il tuo gregario dagli altri amici
+			var q: Vector2 = p + Vector2(0, -s.lato / 2.0 - 19.0)
+			tratto(q + Vector2(-7, -5), q, tinta, FILO_FORTE)
+			tratto(q, q + Vector2(7, -5), tinta, FILO_FORTE)
+		if s.ingaggiato:                   # «attacca quello»: quattro angoli del colore degli amici
+			var mezzo_lato: float = maxf(s.lato / 2.0, 7.0) + 6.0
+			var blu: Color = TemaUI.amico()
+			for v: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				var angolo: Vector2 = p + v * mezzo_lato
+				tratto(angolo, angolo - Vector2(v.x * 6.0, 0), blu, FILO_FORTE)
+				tratto(angolo, angolo - Vector2(0, v.y * 6.0), blu, FILO_FORTE)
 		match s.specie:
 			Specie.RIQUADRO:
 				var r: float = _raggio(s.lato / 2.0)

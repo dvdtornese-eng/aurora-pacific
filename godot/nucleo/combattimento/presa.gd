@@ -7,7 +7,9 @@ extends RefCounted
 
 const PORTATA: float = 750.0           ## m: oltre non aggancia nessuno
 const LARGO: float = 13.0              ## m: da vicino il cerchio non è mai più stretto dell'aereo che c'è dentro
-const PIEGA: float = 0.17              ## rad: più di così un colpo non esce storto dalle canne
+## Davide, 23/12: «l'aiuto al tiro un po' meno forte» (si vedeva: i colpi piegavano). PIEGA da 0.17 a 0.15: con 120 duelli col
+## pollice finto gli abbattuti con lo sparo automatico scendono da 198 a 186. A 0.135 la «Partita coi pollici» (sorpassi) saltava.
+const PIEGA: float = 0.15              ## rad: più di così un colpo non esce storto dalle canne
 const CENTRO: float = 0.45             ## fin qui (parte del cerchio) il fuoco è stretto
 const SPARGE: float = 0.011            ## rad in più di dispersione al bordo del cerchio
 const TIENE: float = 1.35              ## chi è già agganciato si perde solo un po' più in là: il cerchio non salta da uno all'altro
