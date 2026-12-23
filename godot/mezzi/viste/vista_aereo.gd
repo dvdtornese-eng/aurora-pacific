@@ -25,6 +25,13 @@ var _appesi: Array[Node3D] = []           ## bombe, razzi o siluri ancora attacc
 var _quanti_appesi: int = 0
 var _quale_appeso: StringName = &""
 var _carico: Array[StringName] = []       ## quello di quando si sono appesi: ricaricando può cambiare
+const VANO_APRE: float = 1.4             ## s perché i portelli del vano si aprano (o si chiudano)
+const VANO_DI_COLPO: float = 0.75        ## quanto sono già aperti se si sgancia a portelli chiusi: la bomba non li attraversa
+
+var _portelli: Array[Node3D] = []        ## Vano_sx, Vano_dx e, col secondo vano, Vano2_… (strumenti/modelli/vano.py)
+var _fondo: Node3D = null                ## l'interno del vano: si disegna solo a portelli aperti
+var _aperto: float = 0.0
+var _dentro: bool = false                ## il carico sta nel vano
 var _andati: int = 0                      ## in questo passo
 var _volo_a: Quaternion
 var _volo_b: Quaternion
@@ -97,6 +104,42 @@ func _montato() -> void:
 			p.rotation.y = PI if posto == &"mitragliere" else 0.0
 			_equipaggio.append(p)
 	_monta_torrette()
+	_monta_vano()
+
+
+func _monta_vano() -> void:
+	_fondo = find_child("Vano_fondo", true, false) as Node3D
+	for n: Node in find_children("Vano*_?x", "Node3D", true, false):
+		_portelli.append(n as Node3D)
+		_riposo[n.name] = (n as Node3D).basis      # z del perno lungo la cerniera
+	_apri_vano()
+
+
+## a che punto sono i portelli: 0 chiusi, 1 aperti
+func apertura_vano() -> float:
+	return _aperto
+
+
+func _muovi_vano(a: Aereo, delta: float) -> void:
+	var voluto: float = 1.0 if a.vano_s > 0.0 and a.vivo else 0.0
+	if _aperto != voluto:
+		_aperto = move_toward(_aperto, voluto, delta / VANO_APRE)
+		_apri_vano()
+
+
+func _apri_vano() -> void:
+	var v: Dictionary = scheda.grezza.get("vano", {}) if scheda != null else {}
+	var angolo: float = deg_to_rad(float(v.get("apre", 0.0))) * smoothstep(0.0, 1.0, _aperto)
+	# quelli a serranda del B-24 salgono lungo i fianchi: un filo più larghi, per scorrere fuori dalla pelle
+	var largo: float = lerpf(1.0, float(v.get("gonfia", 1.0)), minf(_aperto * 5.0, 1.0))
+	for n: Node3D in _portelli:
+		var verso: float = 1.0 if String(n.name).ends_with("dx") else -1.0
+		n.basis = (_riposo[n.name] * Basis(Vector3.BACK, verso * angolo)).scaled(Vector3(largo, largo, 1.0))
+	if _fondo != null:
+		_fondo.visible = _aperto > 0.0 and (_portelli.is_empty() or _portelli[0].visible)     # nell'aereo a pezzi no
+	if _dentro:
+		for n: Node3D in _appesi:
+			n.visible = _aperto > 0.0
 
 
 func _monta_torrette() -> void:
@@ -185,6 +228,9 @@ func _appendi() -> void:
 	_quale_appeso = a.appeso
 	_andati = 0
 	# ognuno ha il suo posto: se ne vanno i primi, gli altri non si toccano
+	if via > 0 and _dentro and _aperto < VANO_DI_COLPO:
+		_aperto = VANO_DI_COLPO
+		_apri_vano()
 	if via > 0 and _appesi.size() == a.carico_rimasto + via and _carico == a.portati:
 		for i: int in via:
 			(_appesi.pop_front() as Node3D).queue_free()
@@ -195,8 +241,10 @@ func _appendi() -> void:
 	_carico.assign(a.portati)
 	if scheda == null or a.carico_rimasto > a.portati.size():
 		return
+	_dentro = VistaOrdigno.nel_vano(scheda, a.portati)
 	_appesi = VistaOrdigno.sotto(scheda, a.portati, a.carico_rimasto, profilo)
 	for n: Node3D in _appesi:
+		n.visible = not _dentro or _aperto > 0.0
 		add_child(n)
 
 
@@ -241,6 +289,8 @@ func _anima(delta: float) -> void:
 		p.segui(a, delta)
 	if not _mobili.is_empty():
 		_punta_torrette(a, delta)
+	if not _portelli.is_empty():
+		_muovi_vano(a, delta)
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:

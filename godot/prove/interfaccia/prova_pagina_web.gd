@@ -18,6 +18,18 @@ class PaginaFinta:
 	func esci() -> void:
 		uscite += 1
 
+	var misure_si: bool = false
+	var misure_aperte: int = 0
+
+	func misureVisibili() -> bool:
+		return misure_si
+
+	func permettiMisure() -> void:
+		misure_si = true
+
+	func misure() -> void:
+		misure_aperte += 1
+
 	var gira_ora: Array[bool] = []
 	var video: bool = false
 	var condivisi: Array[String] = []
@@ -143,6 +155,28 @@ func prova_la_tacca_la_dice_la_pagina() -> void:
 	PaginaWeb.pagina = RefCounted.new()
 	uguale(PaginaWeb.margini(Vector2i(1, 1)), Vector4.ZERO, "una pagina che non li dice: zero, non un errore")
 	verifica(not PaginaWeb.si_esce(), "e niente tasto per uscire")
+	_fuori_dal_browser()
+
+
+## le misure sul telefono di chi gioca: il tasto in pausa compare solo a chi le può vedere
+func prova_le_misure_le_apre_chi_puo() -> void:
+	verifica(not PaginaWeb.misure_visibili(), "fuori dal browser no")
+	_nel_browser()
+	verifica(not PaginaWeb.misure_visibili(), "senza permesso no")
+	var senza: PausaVolo = PausaVolo.new()
+	radice.add_child(senza)
+	verifica(not senza.bottoni.has(&"misure"), "e in pausa non c'è il tasto")
+	senza.free()
+	PaginaWeb.permetti_misure()
+	verifica(PaginaWeb.misure_visibili(), "l'amministratore sì")
+	var con: PausaVolo = PausaVolo.new()
+	radice.add_child(con)
+	verifica(con.bottoni.has(&"misure"), "in pausa c'è il tasto")
+	con.bottoni[&"misure"].pressed.emit()
+	uguale(_pag.misure_aperte, 1, "la schermata la apre la pagina")
+	con.free()
+	PaginaWeb.pagina = RefCounted.new()
+	verifica(not PaginaWeb.misure_visibili(), "una pagina più vecchia non la offre, senza errori")
 	_fuori_dal_browser()
 
 

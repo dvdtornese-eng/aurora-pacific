@@ -10,6 +10,7 @@ import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
 import { controllaGioco } from './gioco.mjs';
+import { nuovaMissione } from './nuova.mjs';
 import { controllaMissione, leggi as dellaCampagna } from '../godot/strumenti/campagna/missione.mjs';
 
 const DATI = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'dati');
@@ -164,6 +165,21 @@ await prova('senza ciò che serve lo strumento lo dice e non scrive niente', () 
   assert.equal(JSON.stringify(d), prima);
 });
 
+await prova('«Nuova»: su ogni mappa una missione che il gioco accetta, con le sue parole e partendo sopra il terreno', () => {
+  const e = elenco(), piloti = Object.entries(e.piloti);
+  const fai = (mappa, aereo, loro) => {
+    const base = e.modelli[mappa], modello = dellaCampagna(`missioni/${base}.json`), quota = risorse(modello).quota;
+    const { doc, testi } = nuovaMissione(modello, { aereo, nemico: loro.id, quanti: 4, gregari: 2, bravura: 'asso', ora: 18.25, tempo: .8, quota }, cat);
+    const esistono = dellaCampagna(`testi/${base}.json`).testi;
+    assert.deepEqual(Object.keys(testi).filter(k => !esistono[k]), [], `${mappa}: parole che il gioco rifiuterebbe`);
+    assert.deepEqual(controllaGioco(doc, base, { nuova: true }).errori, [], `${mappa} ${aereo} contro ${loro.id}`);
+    if (quota) for (const p of [doc.giocatore.pos, doc.gruppi.at(-1).pos]) assert.ok(p[1] >= quota(p[0], p[2]) + 500, `${mappa}: si parte dentro un monte`);
+  };
+  for (const mappa of Object.keys(e.modelli)) for (const [aereo, parte] of piloti.filter(([id]) => id === 'f4f' || id === 'a6m'))
+    for (const loro of ['caccia', 'bombardiere'].map(r => cat.aerei.find(a => a.parte !== parte && a.ruolo === r)).filter(Boolean)) fai(mappa, aereo, loro);
+  for (const [aereo, parte] of piloti) for (const loro of cat.aerei.filter(a => a.parte !== parte)) fai('midway', aereo, loro);
+});
+
 if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copiare, cambiare, provare, mettere oggetti', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'lab-'));
   for (const d of ['mappe', 'aerei', 'mezzi']) try { symlinkSync(join(DATI, d), join(tmp, d)); } catch { /* non serve */ }
@@ -228,6 +244,29 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       assert.equal(await p.inputValue('[data-t="op1-m1.briefing"]'), 'Prima frase.\nSeconda frase.', 'riaprendo, le parole scritte non ci sono');
       assert.ok(await p.isVisible('#avvisi .partita'), 'l\'esito della prova non si vede');
       await p.screenshot({ path: join(tmpdir(), `lab-bozza-${misura.width}.png`) });
+      // una missione da zero: la finestra, poi campagna e parole tue
+      await p.click('#nuova');
+      await p.selectOption('#crea [name=mappa]', 'midway');
+      await p.selectOption('#crea [name=aereo]', 'a6m');
+      assert.equal(await p.inputValue('#crea [name=nemico]'), 'f6f', 'cambiando parte i nemici non cambiano');
+      await p.selectOption('#crea [name=quanti]', '6');
+      await p.fill('#crea [name=titolo]', 'La mia caccia');
+      await p.screenshot({ path: join(tmpdir(), `lab-nuova-${misura.width}.png`) });
+      await p.click('#crea .crea');
+      await p.waitForFunction(() => window.lab.s.bozza?.nuova && window.pronto);
+      const nome = await p.evaluate(() => window.lab.s.file.slice(6)), mia = () => JSON.parse(readFileSync(join(tmpBozze, nome)));
+      assert.deepEqual([mia().titolo, mia().missione.ambiente.mappa, mia().missione.giocatore.tipo, mia().missione.gruppi.at(-1).quanti], ['La mia caccia', 'midway', 'a6m', 6]);
+      await p.fill('[data-c=campagna]', 'Guerra mia'); await p.press('[data-c=campagna]', 'Tab');
+      await p.fill('[data-c=capitolo]', 'Primo'); await p.press('[data-c=capitolo]', 'Tab');
+      await p.fill('[data-c=numero]', '2'); await p.press('[data-c=numero]', 'Tab');
+      const stella = `${mia().base}.stella.1`;
+      await p.fill(`[data-t="${stella}"]`, ''); await p.press(`[data-t="${stella}"]`, 'Tab');
+      assert.equal(await p.inputValue(`[data-t="${stella}"]`), 'Vinci la missione', 'svuotando un campo compare il testo di un’altra missione');
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.gioco?.partite?.length, null, { timeout: 60000 });
+      assert.deepEqual([mia().campagna, mia().capitolo, mia().numero, mia().nuova], ['Guerra mia', 'Primo', 2, true]);
+      assert.equal(mia().testi[stella], 'Vinci la missione');
+      assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
       // la barra: una nave, un'ondata scelta sulla carta, poi la gomma
       await p.selectOption('#file', 'modi/_prova.json');
       await p.waitForFunction(() => window.lab.s.file === 'modi/_prova.json' && window.pronto);
