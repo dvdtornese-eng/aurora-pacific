@@ -1,7 +1,8 @@
 // La pagina del laboratorio: scegli un file, trascina, cambia, salva.
 import { riscrivi } from './json.mjs';
 import { leggi, controlla, tempi, genereFile, contenuto } from './modello.mjs';
-import { IMPOSTAZIONI } from './regole.mjs';
+import { IMPOSTAZIONI, TEMPO } from './regole.mjs';
+import { nuovaMissione, nemiciPer, obiettiviPer, SENZA_NEMICI, QUANTI_NEMICI, BRAVURA } from './nuova.mjs';
 import { STRUMENTI, PARTI, COMPITI, scelte, aggiungi, nuovoAttacco, ruoloNelCollegamento, compitoNuovo, nuovoId, carico, COMPITO_DI } from './strumenti.mjs';
 import { terreno, dipingiTerreno, disegna, colore, sciogli } from './disegno.mjs';
 import * as fonte from './fonte.mjs';
@@ -58,8 +59,8 @@ async function apri(file) {
   s.bozza = intero.studio ? intero : null;
   s.doc = contenuto(intero);
   s.base = s.bozza?.base || file.split('/').pop().slice(0, -5);
-  // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei
-  s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
+  // la missione di partenza: le impostazioni «rispetto all'origine» si misurano da lei (una missione nuova: da com'è salvata)
+  s.origine = genereFile(s.doc) !== 'missione' ? null : s.bozza?.nuova ? structuredClone(s.doc) : s.bozza ? await fonte.dato(`campagna/missioni/${s.base}.json`) : contenuto(JSON.parse(s.testo));
   s.testi = { ...s.bozza?.testi };
   s.parole = genereFile(s.doc) !== 'missione' ? null : await fonte.dato(`campagna/testi/${s.base}.json`).then(d => d.testi, () => null);
   s.gioco = null;
@@ -76,16 +77,18 @@ async function apri(file) {
   window.pronto = true; // per le foto e le prove
 }
 
-async function caricaMappa() {
-  const id = s.doc.ambiente?.mappa;
-  s.mappa = s.sfondo = null;
-  if (!id || !s.elenco.mappe.includes(id)) return;
+/** la carta di una mappa (suolo e disegno), o null: in mare aperto non c'è */
+async function carta(id) {
+  if (!id || !s.elenco.mappe.includes(id)) return null;
   if (!carte.has(id)) {
     const meta = await fonte.dato(`mappe/${id}.json`);
     const t = terreno(meta, await sciogli(await fonte.binario(`mappe/${meta.file}`)));
     carte.set(id, { t, sfondo: dipingiTerreno(t) });
   }
-  ({ t: s.mappa, sfondo: s.sfondo } = carte.get(id));
+  return carte.get(id);
+}
+async function caricaMappa() {
+  ({ t: s.mappa = null, sfondo: s.sfondo = null } = await carta(s.doc.ambiente?.mappa) || {});
 }
 
 const risorse = () => ({ ...s.elenco, mappa: s.mappa?.meta, quota: s.mappa?.quota, velocita: t => velocita.get(t) });
@@ -143,10 +146,11 @@ async function scrivi(file, testo, nuovo) {
 const cambiata = () => s.salvato !== s.testo || riscrivi(s.testo, documento()) !== s.testo || !s.bozza && Object.keys(s.testi).length > 0;
 function bottoni() {
   const missione = genereFile(s.doc) === 'missione';
+  $('#nuova').hidden = !s.scrive || !s.elenco.modelli;
   $('#prova').hidden = !missione || !s.scrive;
   $('#copia').hidden = !s.scrive;
-  $('#gioca').hidden = !fonte.gioca || !missione;
-  $('#pubblica').hidden = !fonte.pubblica || !missione || !s.bozza || !s.scrive;
+  $('#gioca').hidden = !fonte.gioca;
+  $('#pubblica').hidden = !fonte.pubblica || !s.bozza || !s.scrive;
   $('#ritira').hidden = !fonte.ritira || !s.elenco.pubblicate?.[s.file];
 }
 /** vero se ciò che c'è sulla carta ora è salvato */
@@ -162,46 +166,146 @@ async function salva(eProva = true) {
   if (eProva && genereFile(s.doc) === 'missione') prova();
   return true;
 }
-/** una bozza nuova con ciò che c'è adesso sulla carta, e la si apre */
-async function copiaBozza() {
-  const titolo = `Copia di ${s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base}`.slice(0, 80);
+/** ciò che di una bozza passa alle sue copie */
+const eredita = () => Object.fromEntries(['nuova', 'campagna', 'capitolo', 'numero'].filter(k => s.bozza?.[k] !== undefined).map(k => [k, s.bozza[k]]));
+/** l'involucro di una bozza; il sito vuole sempre una «missione», anche vuota quando dentro c'è uno scenario */
+const bozzaNuova = (titolo, base, dentro) => ({ studio: 1, titolo, base, ...(dentro.scenario && { missione: {} }), ...dentro });
+/** scrive una bozza nuova e la apre */
+async function nuovaBozza(base, titolo, dentro, detto) {
   let file, n = 1;
-  do file = `bozze/${s.base}-${n++}.json`; while (s.elenco.file.includes(file));
-  const chiave = genereFile(s.doc) === 'missione' ? 'missione' : 'scenario';
-  const testo = JSON.stringify({ studio: 1, titolo, base: s.base, [chiave]: s.doc, ...riscritte() }, null, 1) + '\n';
-  file = await scrivi(file, testo, true);
+  do file = `bozze/${base}-${n++}.json`; while (s.elenco.file.includes(file));
+  file = await scrivi(file, JSON.stringify(bozzaNuova(titolo, base, dentro), null, 1) + '\n', true);
   if (!file) return false;
   s.elenco.file.unshift(file);
   (s.elenco.titoli ||= {})[file] = titolo;
   $('#file').prepend(opzioneFile(file));
   $('#file').value = file;
-  const dove = { ...vista };
   await apri(file);
-  Object.assign(vista, dove); ridisegna();
-  messaggio('Copia salvata: ora cambia quella.');
+  messaggio(detto);
   return true;
+}
+/** una bozza con ciò che c'è adesso sulla carta */
+async function copiaBozza() {
+  const titolo = `Copia di ${s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base}`.slice(0, 80);
+  const dove = { ...vista };
+  if (!await nuovaBozza(s.base, titolo, { ...eredita(), [genereFile(s.doc) === 'missione' ? 'missione' : 'scenario']: s.doc, ...riscritte() }, 'Copia salvata: ora cambia quella.')) return false;
+  Object.assign(vista, dove); ridisegna();
+  return true;
+}
+
+// ---- una missione da zero (o una partita singola): dove, con che aereo, contro chi ----
+const maiuscola = t => t.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+const ORE = [[6, 'alba'], [9, 'mattina'], [12, 'mezzogiorno'], [16, 'pomeriggio'], [18.25, 'tramonto'], [22, 'notte']];
+function finestraNuova() {
+  const aerei = s.elenco.cat.aerei, di = id => aerei.find(a => a.id === id);
+  const scelta = (nome, etichetta, valori, scelto) => {
+    const e = crea('select', { name: nome }, ...valori.map(([v, t]) => new Option(t, v)));
+    if (scelto !== undefined) e.value = scelto;
+    return [crea('label', {}, crea('span', { textContent: etichetta }), e), e];
+  };
+  const [lMappa, mappa] = scelta('mappa', 'dove', Object.keys(s.elenco.modelli).map(m => [m, m === 'mare' ? 'Mare aperto' : maiuscola(m)]).sort((a, b) => a[1].localeCompare(b[1], 'it')), s.doc.ambiente?.mappa);
+  const miei = Object.entries(s.elenco.piloti).map(([id]) => di(id)).filter(Boolean).map(a => [a.id, `${a.nome} (${PARTI[a.parte]})`]).sort((a, b) => a[1].localeCompare(b[1], 'it'));
+  const [lAereo, aereo] = scelta('aereo', 'il tuo aereo', miei, s.elenco.piloti.f4f ? 'f4f' : undefined);
+  const [lObiettivo, obiettivo] = scelta('obiettivo', 'che fare', [['abbatti', 'Abbattere gli aerei nemici']]);
+  const [lNemico, nemico] = scelta('nemico', 'nemici', []);
+  const [lNave, nave] = scelta('nave', 'la nave', []);
+  const [lQuanti, quanti] = scelta('quanti', 'quanti', QUANTI_NEMICI.map(n => [n, n || 'nessuno']), 4);
+  const [lBravura, bravura] = scelta('bravura', 'bravura', BRAVURA, 'normale');
+  const [lGregari, gregari] = scelta('gregari', 'con te', [[0, 'nessuno'], [1, 'un gregario'], [2, 'due gregari'], [3, 'tre gregari']], 1);
+  const [lOra, ora] = scelta('ora', 'ora', ORE, 9);
+  const [lTempo, tempo] = scelta('tempo', 'tempo', TEMPO, .3);
+  const nome = crea('input', { name: 'titolo', maxLength: 80, placeholder: 'facoltativo' });
+  const chiudi = () => { dialogo.close(); dialogo.remove(); };
+  const fai = crea('button', { type: 'submit', className: 'crea', textContent: 'Crea' });
+  // la missione del gioco da cui si parte e la mappa su cui si gioca
+  const sotto_mano = async () => {
+    const base = s.elenco.modelli[mappa.value], modello = await fonte.dato(`campagna/missioni/${base}.json`), t = (await carta(modello.ambiente.mappa))?.t;
+    return { base, modello, mappa: t?.meta, quota: t?.quota };
+  };
+  const riempi = (e, valori, preferito) => {
+    const prima = e.value;
+    e.replaceChildren(...valori.map(([v, t]) => new Option(t, v)));
+    e.value = [prima, preferito, valori[0]?.[0]].find(v => valori.some(x => x[0] === v));
+  };
+  // nemici e navi seguono che cosa c'è da fare
+  const nemici = () => {
+    const parte = di(aereo.value).parte, fare = obiettivo.value;
+    riempi(nemico, nemiciPer(fare, parte, s.elenco.cat).map(a => [a.id, `${a.nome} (${a.ruolo})`]), parte === 'usa' ? 'a6m' : 'f6f');
+    lNave.hidden = fare !== 'nave' && fare !== 'affonda';
+    const sua = fare === 'nave' ? parte : parte === 'usa' ? 'giappone' : 'usa';
+    riempi(nave, [['', 'scegli il gioco'], ...s.elenco.cat.navi.filter(n => n.parte === sua).map(n => [n.id, `${maiuscola(n.id)} (${n.classe})`])], '');
+    for (const o of quanti.options) o.hidden = o.disabled = o.value === '0' && !SENZA_NEMICI.includes(fare);
+    if (quanti.selectedOptions[0]?.disabled) quanti.value = '4';
+  };
+  // su quella mappa e con quell'aereo non si può chiedere tutto
+  let giro = 0;
+  const obiettivi = async () => {
+    const mio = ++giro;
+    fai.disabled = true;
+    const c = await sotto_mano();
+    if (mio !== giro) return;
+    riempi(obiettivo, obiettiviPer(aereo.value, c.modello, c.mappa, c.quota), 'abbatti');
+    nemici();
+    fai.disabled = false;
+  };
+  obiettivo.onchange = () => {
+    nemici();
+    // chi deve solo posarsi di solito è solo e senza nemici: si possono sempre rimettere
+    const posa = obiettivo.value === 'atterra' || obiettivo.value === 'ponte';
+    quanti.value = posa ? '0' : '4';
+    gregari.value = posa ? '0' : '1';
+  };
+  aereo.onchange = mappa.onchange = () => obiettivi().catch(x => messaggio('Mappa non letta: ' + x.message));
+  aereo.onchange();
+  const modulo = crea('form', {}, crea('h2', { textContent: 'Missione nuova' }), lMappa, lAereo, lObiettivo, lNemico, lNave, lQuanti, lBravura, lGregari, lOra, lTempo,
+    crea('label', {}, crea('span', { textContent: 'nome' }), nome),
+    crea('div', { className: 'riga' }, fai, crea('button', { type: 'button', textContent: 'Annulla', onclick: chiudi })));
+  const dialogo = crea('dialog', { id: 'crea' }, modulo);
+  modulo.onsubmit = async e => {
+    e.preventDefault();
+    if (cambiata() && !confirm('Le modifiche non salvate si perdono. Continuo?')) return;
+    fai.disabled = true;
+    try {
+      const c = await sotto_mano();
+      const scelte = { obiettivo: obiettivo.value, aereo: aereo.value, nemico: nemico.value, nave: nave.value, quanti: +quanti.value, bravura: bravura.value,
+        gregari: +gregari.value, ora: +ora.value, tempo: +tempo.value, titolo: nome.value.trim(), mappa: c.mappa, quota: c.quota };
+      const { doc, testi } = nuovaMissione(c.modello, scelte, s.elenco.cat);
+      chiudi();
+      await nuovaBozza(c.base, testi[`${c.base}.titolo`], { nuova: true, missione: doc, testi }, 'Missione pronta: cambia ciò che vuoi, poi «Gioca».');
+    } catch (x) { fai.disabled = false; messaggio('Non creata: ' + x.message); }
+  };
+  document.body.append(dialogo);
+  dialogo.addEventListener('cancel', () => dialogo.remove());
+  dialogo.showModal();
 }
 /** il controllo del gioco e la prova automatica */
 async function prova() {
   s.gioco = { attesa: true }; avvisi();
   $('#controlli').open = true;
-  s.gioco = await fonte.controlla(s.doc, s.base).catch(e => ({ errori: [`Il controllo non è riuscito: ${e.message}`], avvisi: [], partite: [] }));
+  s.gioco = await fonte.controlla(s.doc, s.base, { bozza: !!s.bozza, nuova: !!s.bozza?.nuova }).catch(e => ({ errori: [`Il controllo non è riuscito: ${e.message}`], avvisi: [], partite: [] }));
   avvisi();
 }
+/** uno scenario non ha la prova automatica: non si gioca né si pubblica se i controlli trovano errori */
+const scenarioRotto = () => genereFile(s.doc) === 'battaglia' && controlla(s.doc, risorse()).some(a => a.grado === 'errore');
 /** si salva ciò che si vede, e il gioco apre proprio quello */
 async function gioca() {
+  if (scenarioRotto()) { $('#controlli').open = true; return messaggio('Prima correggi gli errori.'); }
   if (s.bozza && cambiata() && !await salva(false)) return;
   if (!s.bozza && cambiata() && !await copiaBozza()) return;
-  fonte.gioca({ studio: 1, titolo: s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, base: s.base, missione: s.doc, ...riscritte() });
+  const dentro = { [genereFile(s.doc) === 'missione' ? 'missione' : 'scenario']: s.doc, ...riscritte() };
+  fonte.gioca(bozzaNuova(s.bozza?.titolo || s.elenco.titoli?.[s.file] || s.base, s.base, dentro));
 }
 async function pubblica() {
+  if (scenarioRotto()) { $('#controlli').open = true; return messaggio('Non pubblicata: prima correggi gli errori.'); }
   if (cambiata() && !await salva(false)) return;
-  await prova();
-  if (s.gioco.errori.length) return messaggio('Non pubblicata: prima correggi gli errori.');
+  if (genereFile(s.doc) === 'missione') {
+    await prova();
+    if (s.gioco.errori.length) return messaggio('Non pubblicata: prima correggi gli errori.');
+  }
   try {
     const versione = await fonte.pubblica(s.file);
     segnaPubblicata(versione);
-    messaggio(`Pubblicata, versione ${versione}. Nel menu del gioco arriverà più avanti.`);
+    messaggio(`Pubblicata, versione ${versione}. La giochi dal menu del gioco, alla voce «Studio».`);
   } catch (e) { messaggio('Non pubblicata: ' + e.message); }
 }
 async function ritira() {
@@ -216,7 +320,8 @@ function segnaPubblicata(versione) {
 function scarica(testo = riscrivi(s.testo, documento())) {
   crea('a', { href: URL.createObjectURL(new Blob([testo], { type: 'application/json' })), download: s.file.split('/').pop() }).click();
 }
-const messaggio = t => { $('#messaggio').textContent = t; setTimeout(() => $('#messaggio').textContent = '', 5000); };
+let spegni;
+const messaggio = t => { $('#messaggio').textContent = t; clearTimeout(spegni); spegni = setTimeout(() => $('#messaggio').textContent = '', 5000); };
 
 // ---- la barra degli strumenti ----
 const ICONE = {
@@ -466,6 +571,7 @@ function impostazioni(dentro) {
       tastoSalva();
     } })));
   else if (s.scrive) dentro.append(crea('p', { className: 'muto', textContent: 'Questa è una missione del gioco e resta com’è: ciò che cambi si salva in una copia.' }));
+  if (s.bozza && genereFile(s.doc) === 'missione') campagne(dentro);
   dentro.append(crea('h3', { textContent: 'La missione' }));
   for (const i of IMPOSTAZIONI) {
     if (i.se && !i.se(s.doc)) continue;
@@ -482,6 +588,24 @@ function impostazioni(dentro) {
   parole(dentro);
 }
 
+/** dove sta nelle tue campagne: nel menu del gioco le missioni si raccolgono per campagna e capitolo, in ordine di numero */
+function campagne(dentro) {
+  const nomi = k => [...new Set((s.elenco.campagne || []).map(c => c[k]).filter(Boolean))];
+  dentro.append(crea('h3', { textContent: 'La tua campagna' }));
+  for (const [chiave, nome, tipo] of [['campagna', 'campagna', 'text'], ['capitolo', 'capitolo', 'text'], ['numero', 'numero', 'number']]) {
+    const e = crea('input', { type: tipo, maxLength: 60, min: 1, max: 99, value: s.bozza[chiave] ?? '' });
+    e.dataset.c = chiave;
+    if (tipo === 'text') { e.setAttribute('list', `elenco-${chiave}`); dentro.append(crea('datalist', { id: `elenco-${chiave}` }, ...nomi(chiave).map(x => crea('option', { value: x })))); }
+    e.onchange = () => {
+      const v = tipo === 'number' ? Math.min(99, Math.max(1, Math.round(+e.value))) || 0 : e.value.trim().slice(0, 60);
+      if (v) s.bozza[chiave] = v; else delete s.bozza[chiave];
+      e.value = s.bozza[chiave] ?? '';
+      tastoSalva();
+    };
+    dentro.append(crea('label', {}, crea('span', { textContent: nome }), e));
+  }
+}
+
 /** ciò che si legge nel gioco: luogo, briefing, obiettivi e stelle. Cambiare un campo non ridisegna il pannello: il fuoco resta */
 function parole(dentro) {
   if (!s.parole) return;
@@ -496,7 +620,8 @@ function parole(dentro) {
     e.value = [s.testi[chiave] ?? del_gioco].flat().join('\n');
     e.onchange = () => {
       const scritte = (elenco ? e.value.split('\n') : [e.value.replace(/\s+/g, ' ')]).map(x => x.trim().slice(0, 300)).filter(Boolean).slice(0, 12);
-      if (!scritte.length || scritte.join('\n') === del_gioco) delete s.testi[chiave];
+      // in una missione nuova le parole sono tutte tue: svuotare un campo lo lascia com'era
+      if (s.bozza?.nuova ? !scritte.length : !scritte.length || scritte.join('\n') === del_gioco) { if (!s.bozza?.nuova) delete s.testi[chiave]; }
       else s.testi[chiave] = elenco ? scritte : scritte[0];
       e.value = [s.testi[chiave] ?? del_gioco].flat().join('\n');
       tastoSalva();
@@ -523,15 +648,15 @@ function avvisi() {
 
 // ---- mouse e dita ----
 const mondo = (X, Y) => [vista.cx + (X - vista.larga / 2) / vista.k, vista.cz + (Y - vista.alta / 2) / vista.k];
-function sotto(X, Y) {
-  let meglio = null, vicino = 16;
+function sotto(X, Y, raggio = 16) {
+  let meglio = null, vicino = raggio;
   for (const o of s.oggetti) {
     if (s.strati[o.genere] === false || o.genere === 'area') continue;
     const [x, z] = o.pos();
     let px = vista.larga / 2 + (x - vista.cx) * vista.k, py = vista.alta / 2 + (z - vista.cz) * vista.k;
     if (o.genere === 'ronda') py -= 12;
     // a parità di distanza vince la nave sulla flotta, l'oggetto sul punto
-    const q = Math.hypot(px - X, py - Y) + (o.genere === 'punto' ? 6 : o.genere === 'flotta' ? 3 : 0);
+    const q = Math.hypot(px - X, py - Y) + (o.genere === 'punto' ? 6 : o.genere === 'flotta' ? 3 : 0) - (o.dati === s.scelto ? 8 : 0);
     if (q < vicino) { vicino = q; meglio = o; }
   }
   return meglio;
@@ -539,17 +664,22 @@ function sotto(X, Y) {
 
 const dita = new Map();
 let presa = null;
+// il dito copre più di una freccia del mouse: bersagli più larghi e qualche pixel di tremolio perdonato
+const RAGGIO = 26, TREMOLIO = 10;
+const scegli = o => { s.scelto = o ? o.dati : null; elenco(); scheda(); ridisegna(); };
 tela.addEventListener('pointerdown', e => {
   tela.setPointerCapture(e.pointerId);
   dita.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (dita.size > 1) { presa = null; return; }
   // con uno strumento in mano il dito che si sposta gira la carta; il tocco fermo agisce al rilascio
   const attrezzo = s.collega || s.strumento !== 'sposta';
-  const o = attrezzo ? null : sotto(e.offsetX, e.offsetY);
-  presa = { X: e.offsetX, Y: e.offsetY, o, attrezzo, mosso: false, da: o ? o.pos() : [vista.cx, vista.cz] };
-  if (attrezzo) return;
-  s.scelto = o ? o.dati : null;
-  elenco(); scheda(); ridisegna();
+  const dito = e.pointerType !== 'mouse';
+  let o = attrezzo ? null : sotto(e.offsetX, e.offsetY, dito ? RAGGIO : 16);
+  // col dito un oggetto si sposta solo se è già scelto: chi gira la carta non se lo porta via per sbaglio
+  const tocca = !attrezzo && dito && (!o || o.dati !== s.scelto);
+  if (tocca) o = null;
+  presa = { X: e.offsetX, Y: e.offsetY, o, attrezzo, tocca, mosso: false, soglia: dito ? TREMOLIO : 5, da: o ? o.pos() : [vista.cx, vista.cz] };
+  if (!attrezzo && !tocca) scegli(o);
 });
 tela.addEventListener('pointermove', e => {
   if (!dita.has(e.pointerId)) return;
@@ -557,11 +687,14 @@ tela.addEventListener('pointermove', e => {
   dita.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (dita.size === 2) {
     const dopo = [...dita.values()], lungo = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
-    return zoom(lungo(dopo) / (lungo(prima) || 1), (dopo[0][0] + dopo[1][0]) / 2, (dopo[0][1] + dopo[1][1]) / 2);
+    const centro = p => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], [a, b] = [centro(prima), centro(dopo)];
+    // due dita: si stringe e si sposta la carta insieme
+    vista.cx -= (b[0] - a[0]) / vista.k; vista.cz -= (b[1] - a[1]) / vista.k;
+    return zoom(lungo(dopo) / (lungo(prima) || 1), ...b);
   }
   if (!presa) return;
   const dx = e.offsetX - presa.X, dy = e.offsetY - presa.Y;
-  if (!presa.mosso && Math.hypot(dx, dy) < 5) return;
+  if (!presa.mosso && Math.hypot(dx, dy) < presa.soglia) return;
   if (!presa.mosso && presa.o) segna();
   presa.mosso = true;
   if (presa.o) { presa.o.sposta(presa.da[0] + dx / vista.k, presa.da[1] + dy / vista.k); const l = leggi(s.doc, s.mappa?.meta); s.oggetti = l.oggetti; s.frecce = l.frecce; for (const f of s.frecce) f.sorgente = prendi(f.ondata); presa.o = s.oggetti.find(q => q.dati === presa.o.dati && q.genere === presa.o.genere); ridisegna(); }
@@ -571,11 +704,12 @@ const lascia = e => {
   dita.delete(e.pointerId);
   if (presa?.mosso && presa.o) rileggi();
   else if (presa?.attrezzo && !presa.mosso && e.type === 'pointerup') tocco(presa.X, presa.Y);
+  else if (presa?.tocca && !presa.mosso && e.type === 'pointerup') scegli(sotto(presa.X, presa.Y, RAGGIO));
   presa = null;
 };
 function tocco(X, Y) {
   if (s.collega) return collegaTocco(X, Y);
-  if (s.strumento === 'cancella') { const o = sotto(X, Y); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
+  if (s.strumento === 'cancella') { const o = sotto(X, Y, matchMedia('(pointer: coarse)').matches ? RAGGIO : 16); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
   metti(...mondo(X, Y));
 }
 tela.addEventListener('pointerup', lascia);
@@ -596,6 +730,7 @@ $('#gioca').onclick = gioca;
 $('#pubblica').onclick = pubblica;
 $('#ritira').onclick = ritira;
 $('#copia').onclick = copiaBozza;
+$('#nuova').onclick = finestraNuova;
 $('#prova').onclick = prova;
 $('#scarica').onclick = () => scarica();
 $('#annulla').onclick = annulla;

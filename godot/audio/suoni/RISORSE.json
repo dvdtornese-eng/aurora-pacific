@@ -101,6 +101,8 @@
   {"file": "squelch_chiudi.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
   {"file": "strappo1.ogg", "origine": "https://archive.org/details/SSE_Library_METAL + https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "strappo2.ogg", "origine": "https://archive.org/details/SSE_Library_METAL + https://archive.org/details/SSE_Library_BULLETS", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},
+  {"file": "stridio1.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
+  {"file": "stridio2.ogg", "origine": "sintetizzato da strumenti/interfaccia/audio/prepara_suoni.py", "autore": "Aurora Pacific", "licenza": "propria", "da": "prepara_suoni.py"},
   {"file": "terra1.ogg", "origine": "https://freesound.org/s/675944/", "autore": "craigsmith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "terra2.ogg", "origine": "https://freesound.org/s/675944/", "autore": "craigsmith", "licenza": "CC0", "da": "prepara_suoni.py"},
   {"file": "torsione.ogg", "origine": "https://archive.org/details/SSE_Library_METAL", "autore": "USC Optical Sound Effects Library; digitalizzazione di Craig Smith", "licenza": "CC0", "da": "prepara_suoni.py"},

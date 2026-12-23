@@ -26,6 +26,9 @@ class Attore:
 	var giri: float = 0.85
 	var guarda: Variant = null            ## dove gira la testa il pilota: id di un altro, "sole", o niente
 	var guarda_da: float = -10.0          ## s: quando comincia a girarla
+	var parla: String = ""                ## battuta dei briefing che il pilota dice in primo piano, "" se tace
+	var parla_frase: int = 0              ## quale sua frase
+	var parla_da: float = 0.0             ## s: quando apre bocca
 	var punta: Attore = null              ## chi tiene nel collimatore: il muso va dove deve andare il colpo, anticipo compreso
 	var mira: Variant = [0.0, 0.0, 0.0]   ## il punto di quell'aereo a cui mira, nel tempo
 	var mira_peso: Variant = 1.0          ## 0..1 nel tempo: quanto il muso segue la mira e quanto la strada
@@ -198,6 +201,9 @@ func _aereo(d: Dictionary, film: Dictionary) -> void:
 	a.vita = d.get("vita", 1.0)
 	a.guarda = d.get("guarda")
 	a.guarda_da = d.get("guarda_da", -10.0)
+	a.parla = d.get("parla", "")
+	a.parla_frase = d.get("parla_frase", 0)
+	a.parla_da = d.get("parla_da", 0.0)
 	a.finto = chi == "nessuno"
 	if a.finto:
 		a.vita = 0.0

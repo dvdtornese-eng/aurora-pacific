@@ -80,7 +80,8 @@
   {"id": "guarda_me_tu", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "virata", "secondi": 8}, {"tipo": "vivi", "gruppo": "tre", "almeno": 1}]}, "allora": [{"tipo": "gesto", "gruppo": "tre", "gesto": "ali"}, {"tipo": "radio", "battuta": "op8-g1.radio.guarda_me_tu"}]},
   {"id": "nessuno_sull_ala", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "virata", "secondi": 8}, {"tipo": "vivi", "gruppo": "tre", "al_massimo": 0}]}, "allora": [{"tipo": "radio", "battuta": "op8-g1.radio.nessuno_sull_ala"}]},
   {"id": "perso", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "toppe", "secondi": 0}, {"tipo": "distanza", "a": "giocatore", "b": "capo", "sopra_m": 1800}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "non_voltarti", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op8-g1.radio.perso", "urgente": true}]},
-  {"id": "nessuno", "se": {"tipo": "vivi", "gruppo": "jill", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op8-g1.radio.nessuno", "urgente": true}]}
+  {"id": "nessuno", "se": {"tipo": "vivi", "gruppo": "jill", "al_massimo": 0}, "allora": [{"tipo": "radio", "battuta": "op8-g1.radio.nessuno", "urgente": true}]},
+  {"id": "asso_in_vista", "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 20}, {"tipo": "distanza", "a": "ultimi", "b": "giocatore", "sotto_m": 3500}]}, "allora": [{"tipo": "radio", "battuta": "op8-g1.radio.asso", "urgente": true}]}
  ],
  "storici": [
   {"campo": "ambiente.ora", "fatto": "La prima ondata comincia a partire alle 8:00; i primi Hellcat la avvistano alle 10:35", "fonti": ["F1", "F17"]},

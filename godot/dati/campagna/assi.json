@@ -1,0 +1,11 @@
+{
+ "_come_si_legge": "Gli assi nemici con nome (Davide, 23/12, spunto da Ace Combat). Per missione: «gruppo» è quello il cui primo aereo è l'asso; nome, numero e fascia sono la sua livrea; abbattendolo di mano propria si guadagna l'emblema «asso_<nome>», da montare sui propri aerei. Nomi inventati: nessun pilota vero. La radio lo annuncia con <missione>.radio.asso (innesco «asso_in_vista»).",
+ "assi": {
+  "op2-m3": {"gruppo": "zero", "nome": "KAGAMI", "numero": "7", "fascia": "rossa"},
+  "op5-m2": {"gruppo": "ultimo", "nome": "KUROGANE", "numero": "33", "fascia": "nera"},
+  "op10-m2": {"gruppo": "raiden", "nome": "HOMURA", "numero": "1", "fascia": "gialla"},
+  "op1-g2": {"gruppo": "pattuglia", "nome": "CARVER", "numero": "88", "fascia": "bianca"},
+  "op8-g1": {"gruppo": "ultimi", "nome": "MERCER", "numero": "13", "fascia": "blu"},
+  "op10-g2": {"gruppo": "d", "nome": "DALTON", "numero": "51", "fascia": "verde"}
+ }
+}

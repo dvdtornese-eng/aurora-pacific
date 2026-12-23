@@ -10,14 +10,17 @@ const tempo = s => { const t = Math.round(s); return `${Math.floor(t / 60)}:${St
 /** la scheda storica della missione di partenza, con quello che una copia può cambiare preso dalla copia */
 function schedaPer(m, scheda) {
   const carico = m.giocatore.carico ? (/^nessuno/.test(scheda.carico) ? 'libero' : scheda.carico) : 'nessuno';
-  return { ...scheda, data: m.ambiente.data, aereo: m.giocatore.tipo, carico };
+  // chi deve posarsi (pista o ponte) è per il controllo una missione di portaerei
+  const posa = JSON.stringify(m).includes('"a_terra"') ? { tipo: 'portaerei' } : {};
+  return { ...scheda, data: m.ambiente.data, aereo: m.giocatore.tipo, carico, ...posa };
 }
 
 /**
  * `m` = la missione da controllare, `base` = l'id di quella da cui viene. Ritorna { errori: [testo], avvisi: [testo], partite: [testo] }.
  * Con un errore il gioco non la saprebbe leggere; gli avvisi dicono come va a finire nella prova automatica.
+ * In una bozza dello studio i testi che non si usano più non sono un errore; una missione nuova non ha piloti finti che la provino.
  */
-export function controllaGioco(m, base) {
+export function controllaGioco(m, base, { bozza = false, nuova = false } = {}) {
   const campagna = leggi('campagna.json');
   const scheda = campagna.operazioni.flatMap(o => o.missioni).find(s => s.id === base);
   if (!scheda) return { errori: [`«${base}» non è una missione della campagna`], avvisi: [], partite: [] };
@@ -27,7 +30,9 @@ export function controllaGioco(m, base) {
   let errori;
   try { errori = controllaMissione(m, testi, schedaPer(m, scheda), operazione).map(togli); }
   catch (e) { errori = [`Il controllo del gioco non riesce a leggerla: ${e.message}`]; }
+  if (bozza || nuova) errori = errori.filter(t => !/non la usa nessuno/.test(t));
   if (errori.length) return { errori, avvisi: [], partite: [] };
+  if (nuova) return { errori, avvisi: [], partite: ['Missione nuova: la prova con i piloti finti c’è solo per le copie delle missioni del gioco.'] };
   try {
     const { guai, partite } = verifica(m, testi, schedaPer(m, scheda));
     return {

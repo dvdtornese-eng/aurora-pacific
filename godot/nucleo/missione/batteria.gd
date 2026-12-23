@@ -6,6 +6,7 @@ extends Installazione
 const VEL_GRANATA: float = 620.0    ## m/s, media lungo la traiettoria [DA VERIFICARE]
 const RAGGIO_SCOPPIO: float = 26.0  ## m: entro qui le schegge fanno danno [scelta di gioco]
 const VOLA_PER: float = 1.8         ## quante volte il tempo che ci metterebbe senza l'aria: così il proiettile arriva alla portata dichiarata
+const SOPRA_M: float = 160.0         ## m sopra il bersaglio: dove tira chi fa solo scena («efficacia» zero)
 const SALVA: float = 1.7            ## s fra una salva e la successiva della batteria [scelta di gioco]
 
 ## le batterie che tirano proiettili veri, con l'arma di dati/armi che le rappresenta; le altre sono cannoni a tempo
@@ -18,6 +19,7 @@ var a_tutti: bool = false           ## la contraerea nel panico: spara a chiunqu
 var a_bordo: Nave = null
 var scarto: Vector3 = Vector3.ZERO  ## posto sulla nave
 var accesa: bool = false
+var respiro: float = 1.0            ## quanto è lunga la pausa fra due raffiche (campo «respiro» nei dati): con molti pezzi, ognuno tira meno
 
 var _attesa: float = 0.0
 var _raffica: int = 0
@@ -89,9 +91,11 @@ func _cannone(a: Aereo, b: Battaglia, t: float) -> void:
 func _mitraglia(a: Aereo, b: Battaglia) -> void:
 	var w: Armi.Arma = b.armi.arma(MITRAGLIERE[arma])
 	_raffica += 1
-	_attesa = 0.075 if _raffica % 18 != 0 else b.caso.tra(1.0, 2.2)
+	_attesa = 0.075 if _raffica % 18 != 0 else b.caso.tra(1.0, 2.2) * respiro
 	var bocca: Vector3 = pos + Vector3(0.0, 1.6, 0.0)
-	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, a.pos, a.vel, Vector3.ZERO, w), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
+	# «efficacia» zero = fuoco di scena: le traccianti passano sopra al bersaglio. Se no, un colpo di fortuna decideva al posto di chi gioca
+	var mira: Vector3 = a.pos + (Vector3.UP * SOPRA_M if efficacia <= 0.0 else Vector3.ZERO)
+	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, mira, a.vel, Vector3.ZERO, w), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0
 	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, -1 if a_tutti else squadra, traccia, portata / w.velocita * VOLA_PER):
 		var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, id)

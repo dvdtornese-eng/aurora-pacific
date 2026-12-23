@@ -256,10 +256,14 @@ func prova_una_battuta_che_manca_non_rompe_nulla() -> void:
 	_monta()
 	Battuta.finta_muta = "op1-s2"
 	_dire("vedetta", "op1-s2")
-	await _avanti(0.3)
+	# lo squelch dura un attimo di tempo vero (vedi sotto): si guarda a ogni fotogramma
+	var aperto: int = 0
+	for i: int in int(0.3 / DT):
+		d.fotogramma(DT)
+		aperto = maxi(aperto, _squelch())
 	verifica(coda.in_corso != null and coda.in_corso.voce == null, "tiene il canale")
 	verifica(not d.parlato.lettore.playing and d.parlato.trasmette, "si sente solo il canale che si apre")
-	verifica(_squelch() == 1, "lo squelch")
+	verifica(aperto == 1, "lo squelch")
 	uguale(coda.sottotitolo().get("testo", ""), Campagna.testo(&"op1-s2.radio.vedetta", StringName(Traduzioni.lingua)), "resta il testo")
 	await _avanti(12.0)
 	verifica(coda.in_corso == null, "e poi libera il canale")

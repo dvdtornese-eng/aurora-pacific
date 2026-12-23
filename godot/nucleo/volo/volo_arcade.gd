@@ -201,6 +201,11 @@ func imposta_aereo(tipo: StringName, peso: float = 1.0) -> void:
 		_vmax *= peso
 
 
+## la velocità di crociera di questo aereo, col carico che ha, m/s
+func crociera() -> float:
+	return _croc
+
+
 ## ali danneggiate: 0 = intatta, 1 = fuori uso
 func imposta_ali(sinistra: float, destra: float) -> void:
 	_ala_sx = sinistra

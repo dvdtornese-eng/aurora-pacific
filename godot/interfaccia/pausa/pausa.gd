@@ -129,6 +129,8 @@ func _costruisci() -> void:
 		_bottone(&"ricomincia", "RESTART", largo, griglia, func() -> void: ricomincia.emit())
 	if ResourceLoader.exists(IMPOSTAZIONI):
 		_bottone(&"impostazioni", "SETTINGS", largo, griglia, apri_impostazioni)
+	if PaginaWeb.misure_visibili():
+		_bottone(&"misure", "MEASUREMENTS", largo, griglia, PaginaWeb.apri_misure)
 	if scena != null:
 		_bottone(&"foto", "PHOTO MODE", largo, griglia, apri_foto)
 	if con_inclinazione:
