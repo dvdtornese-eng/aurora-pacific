@@ -54,7 +54,10 @@ const stampa = (f) => {   // i punti letti dalla scheda grafica, in un PNG
 function spia() {
   const s = window.__spia = { chiamate: 0, triangoli: 0, quadri: 0, immagini: 0, programmi: 0, memoria: null, giri: [], conti: [], righe: [], guasti: [], passi: [] };
   for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (!s.motore && String(a[0]).includes('Godot Engine')) s.motore = performance.now(); if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
-  addEventListener('error', (e) => s.guasti.push(String(e.message))); addEventListener('unhandledrejection', (e) => s.guasti.push(String(e.reason)));
+  // con il posto e la pila: senza, un errore visto solo in Safari non si ritrova
+  const dove = (x) => String(x?.stack || '').replaceAll('\n', ' < ').slice(0, 500);
+  addEventListener('error', (e) => s.guasti.push(`${e.message} @ ${String(e.filename).split('/').pop()}:${e.lineno}:${e.colno} ${dove(e.error)}`));
+  addEventListener('unhandledrejection', (e) => s.guasti.push(`${e.reason} ${dove(e.reason)}`));
   const P = WebGL2RenderingContext.prototype, legata = new Map(), pesi = new WeakMap();
   let unita = 0;
   const prima = (nome, fa) => { const vero = P[nome]; P[nome] = function (...a) { fa.call(this, ...a); return vero.apply(this, a); }; };
@@ -89,7 +92,7 @@ function spia() {
     fatti.add(h);
     if (!s.in_volo || s.nati.length >= 300 || testo.length < 200) return;   // i programmi vuoti di programmi.js non costano niente
     const elenco = (re) => [...new Set([...testo.matchAll(re)].map((m) => m[1]))];
-    s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 60) });
+    s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 14) });
   });
   // quanto il gioco resta fermo ad aspettare che la scheda grafica finisca di compilare: è lì, alla domanda «è pronto?», che si aspetta
   s.compila = 0;

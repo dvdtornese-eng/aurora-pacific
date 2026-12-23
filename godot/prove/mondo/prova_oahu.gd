@@ -211,6 +211,93 @@ func prova_il_terreno_sta_nei_triangoli() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
+## il telefono non può saltare i pixel coperti di uno shader che ha `discard`: le piastrelle tutte sopra il mare usano il
+## gemello senza. L'immagine resta quella, perché lì lo scarto non scatterebbe mai: si controlla sulle quote vere
+func prova_le_piastrelle_tutte_a_terra_non_scartano() -> void:
+	var camera := Camera3D.new()
+	radice.add_child(camera)
+	var isole: Isole = _monta("mobile")
+	isole.imposta_camera(camera)
+	var terreno: TerrenoAlto = _terreno(isole)
+	var codice: String = FileAccess.get_file_as_string("res://isole/oahu.gdshader")
+	uguale(codice.count("discard;"), 1, "un solo scarto")
+	var ramo: String = codice.get_slice("#ifdef ASCIUTTO", 1).get_slice("#endif", 0)
+	verifica(ramo.get_slice("#else", 1).contains("discard;") and ramo.get_slice("#else", 0).contains("h = max(h, %.1f);" % TerrenoAlto.ASCIUTTA),
+			"lo scarto manca solo nel gemello, che tiene la quota sopra %.1f m" % TerrenoAlto.ASCIUTTA)
+	var originali: Array = isole._materiali
+	for vero: Vector3 in [Vector3(620, 315, -340), Vector3(1630, 330, -2150), Vector3(-3950, 36, 18470), Vector3(9600, 120, 15000)]:
+		Mondo.metti_origine(vero)
+		camera.position = Mondo.in_scena(vero)
+		terreno.aggiorna(vero)
+		var asciutte: int = 0
+		var bagnate: int = 0
+		var basse: int = 0
+		for chiave: Vector3i in terreno._usate:
+			var m: MeshInstance3D = terreno._usate[chiave]
+			var mat := m.material_override as ShaderMaterial
+			if originali.has(mat):
+				bagnate += 1
+				continue
+			asciutte += 1
+			verifica(mat.shader.code.contains("#define ASCIUTTO") and terreno._gemelli.values().has(mat), "è il gemello senza scarto")
+			# fin dove lo shader può leggere: la piastrella più una cella
+			var oltre: float = m.scale.x / terreno._celle * 1.01 + 0.01
+			var passo: float = minf((m.scale.x + oltre * 2.0) / 24.0, 64.0)
+			var x: float = m.position.x - oltre
+			while x <= m.position.x + m.scale.x + oltre:
+				var z: float = m.position.z - oltre
+				while z <= m.position.z + m.scale.x + oltre:
+					basse += int(isole.quota(x, z) < TerrenoAlto.ASCIUTTA)
+					z += passo
+				x += passo
+		uguale(basse, 0, "da %s: sotto le piastrelle senza scarto non c'è un punto sotto %.1f m" % [vero, TerrenoAlto.ASCIUTTA])
+		# nell'interno sono i due terzi, sulla costa meno: lì il mare c'è davvero
+		var almeno: float = 0.66 if vero.z < 0.0 else 0.2
+		verifica(asciutte > (asciutte + bagnate) * almeno, "da %s non scartano %d piastrelle su %d" % [vero, asciutte, asciutte + bagnate])
+		nota("Oahu da %s: %d piastrelle su %d senza scarto" % [vero, asciutte, asciutte + bagnate])
+	# il gemello vede le stesse cose dell'originale
+	verifica(not terreno._gemelli.is_empty(), "c'è almeno un gemello")
+	for m: ShaderMaterial in terreno._gemelli:
+		var g: ShaderMaterial = terreno._gemelli[m]
+		uguale(g.shader.get_shader_uniform_list().size(), m.shader.get_shader_uniform_list().size(), "il gemello si compila")
+		for u: Dictionary in m.shader.get_shader_uniform_list():
+			verifica(g.get_shader_parameter(u["name"]) == m.get_shader_parameter(u["name"]), "gemello: «%s» uguale" % u["name"])
+	isole.free()
+	Mondo.metti_origine(Vector3.ZERO)
+
+
+## il giro sulle piste conta solo quelle dell'area del materiale: nessuna che ci passi può restare fuori
+func prova_ogni_area_conta_solo_le_sue_piste() -> void:
+	var isole: Isole = _monta("mobile")
+	var piste: Array = isole.mappa["piste"]
+	var giri: Array[int] = []
+	for m: ShaderMaterial in isole._materiali:
+		var a: Vector4 = m.get_shader_parameter(&"area")
+		var da: int = m.get_shader_parameter(&"piste_da")
+		var fino: int = m.get_shader_parameter(&"piste_a")
+		verifica(da >= 0 and da <= fino and fino <= piste.size(), "giro da %d a %d" % [da, fino])
+		giri.append(fino - da)
+		for i: int in piste.size():
+			if i >= da and i < fino:
+				continue
+			var p: Dictionary = piste[i]
+			var c := Vector2(p["centro"][0], p["centro"][1])
+			var d := Vector2(p["direzione"][0], p["direzione"][1])
+			# lo shader disegna fino a 12 m fuori dalla pista
+			var dentro: int = 0
+			for u: int in range(-20, 21):
+				for v: int in range(-4, 5):
+					var q: Vector2 = c + d * (u / 20.0) * (float(p["lunghezza"]) / 2.0 + 12.0) \
+							+ Vector2(-d.y, d.x) * (v / 4.0) * (float(p["larghezza"]) / 2.0 + 12.0)
+					dentro += int(Rect2(a.x, a.y, a.z, a.w).has_point(q))
+			uguale(dentro, 0, "«%s» passa in un'area che non la conta" % p["nome"])
+	var shader: String = FileAccess.get_file_as_string("res://isole/oahu.gdshader")
+	verifica(shader.contains("for (int i = piste_da; i < piste_a; i++)"), "il giro si ferma alle piste dell'area")
+	giri.sort()
+	verifica(giri[0] == 0 and giri[-2] <= 4, "solo la mappa larga le conta tutte (%s)" % str(giri))
+	nota("Oahu, piste contate per pixel dai materiali: %s (prima %d ciascuno)" % [giri, Isole.PISTE_ALTE])
+
+
 func prova_cambiando_mappa_oahu_si_libera() -> void:
 	var isole: Isole = _monta("mobile")
 	var r: Vector4 = isole.fondale_rettangolo
