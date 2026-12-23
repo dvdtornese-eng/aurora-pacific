@@ -317,6 +317,67 @@ try {
   prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
   await cinema.close();
 
+  // la musica (Davide, 23/12: «non c’è musica»): il browser non fa suonare niente prima di un gesto. Il primo tocco in un punto qualunque
+  // la accende, e il suono si misura davvero: un lettore «acceso» ma muto qui non passa
+  const severo = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, args: MOTORE === 'chromium' ? ['--autoplay-policy=document-user-activation-required'] : [] };   // la regola vera di Chrome
+  const sala = await nuovo(severo);
+  await sala.addInitScript(() => { window.__trattieni = new Promise((f) => { window.__lascia = f; }); });
+  const sp = await sala.newPage();
+  await sp.goto(URL_GIOCO);
+  // il WebKit di prova su Linux può non avere i codec del filmato: lì si controlla ciò che si può, l'orecchio lo mette Chromium
+  const gira = await sp.waitForSelector('#audio:not([hidden])', { timeout: 15000 }).then(() => true, () => false);
+  const ilTasto = () => sp.evaluate(() => { const b = document.getElementById('audio'), v = document.getElementById('presentazione'), r = b.getBoundingClientRect();
+    return { visto: !b.hidden && r.width > 0, testo: b.textContent, invita: b.classList.contains('invita'), muto: v.muted, giro: v.loop, suona: v.canPlayType('video/mp4; codecs="avc1.42E01E,mp4a.40.2"') }; });
+  const mutoPrima = await ilTasto();
+  if (MOTORE !== 'chromium' && (!gira || !mutoPrima.suona)) console.log(`  --  ${MOTORE} di prova non fa girare il filmato: le prove della musica le fa Chromium`);
+  else {
+    prova('prima di ogni gesto: video muto e invito in vista («Tocca per la musica»)', mutoPrima.visto && mutoPrima.invita && mutoPrima.muto && /musica/i.test(mutoPrima.testo), JSON.stringify(mutoPrima));
+    prova('il video gira in tondo finché il gioco non è pronto', mutoPrima.giro, JSON.stringify(mutoPrima));
+    if (process.env.FOTO) await sp.screenshot({ path: path.join(process.env.FOTO, `musica-invito-${MOTORE}.png`) });
+    await sp.touchscreen.tap(195, 300);
+    const acceso = await ilTasto();
+    prova('un tocco in un punto qualunque accende la musica', !acceso.muto && !acceso.invita, JSON.stringify(acceso));
+    // l’orecchio: ciò che esce davvero dal video
+    const orecchio = () => sp.evaluate(async () => {
+      if (!window.__orecchio) {
+        const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 2048;
+        ctx.createMediaElementSource(document.getElementById('presentazione')).connect(an); an.connect(ctx.destination);
+        window.__orecchio = { ctx, an };
+      }
+      await window.__orecchio.ctx.resume();
+      const b = new Float32Array(2048); let alto = 0;
+      for (let i = 0; i < 40; i++) { await new Promise((f) => setTimeout(f, 60)); window.__orecchio.an.getFloatTimeDomainData(b); let q = 0; for (const x of b) q += x * x; alto = Math.max(alto, Math.sqrt(q / b.length)); }
+      return alto;
+    });
+    const forteCosi = await orecchio();
+    const quanto = `${(20 * Math.log10(forteCosi || 1e-9)).toFixed(1)} dB`;
+    if (MOTORE === 'chromium') prova('e si sente davvero (suono misurato all’uscita del video)', forteCosi > 0.02, quanto);
+    else console.log(`  --  suono misurato in ${MOTORE}: ${quanto} (annotato, non giudicato)`);
+    await sp.click('#audio');
+    await sp.touchscreen.tap(195, 300);
+    const spento = await ilTasto();
+    prova('chi lo spegne col tasto resta nel silenzio anche toccando', spento.muto && !spento.invita, JSON.stringify(spento));
+    await sp.click('#audio');
+    prova('e il tasto lo riaccende', !(await ilTasto()).muto);
+    await sp.evaluate(() => window.__lascia());
+    prova('col menu pronto e l’audio già acceso nessun invito resta a coprire il gioco', await sp.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('invito'), null, { timeout: 8000 }).then(() => true, () => false));
+  }
+  await sala.close();
+  // chi non tocca niente: finito il video il gioco nascerebbe muto, e la pagina lo dice. Qui niente «evaluate» prima: varrebbe da gesto
+  if (MOTORE === 'chromium') {
+    const zitta = await nuovo(severo);
+    await zitta.addInitScript(() => { window.__trattieni = new Promise((f) => setTimeout(f, 2000)); });
+    const z = await zitta.newPage();
+    await z.goto(URL_GIOCO);
+    await z.waitForTimeout(8000);
+    const invito = await z.waitForSelector('#invito', { timeout: 20000 }).catch(() => null);
+    prova('senza nessun tocco, nel menu resta scritto «Tocca per la musica»', !!invito && /musica/i.test(await invito.textContent()));
+    if (process.env.FOTO) await z.screenshot({ path: path.join(process.env.FOTO, `musica-nel-menu-${MOTORE}.png`) });
+    await z.touchscreen.tap(195, 300);
+    prova('e toccando l’invito se ne va: l’audio del gioco è partito', await z.waitForSelector('#invito', { state: 'detached', timeout: 8000 }).then(() => true, () => false));
+    await zitta.close();
+  }
+
   // brotli: dove il browser lo apre (Safari, Firefox) si scarica la copia più leggera. Chromium non sa farlo: qui glielo apre il servitore
   for (const rotto of [false, true]) {
     const leggero = await nuovo(), l = await leggero.newPage();

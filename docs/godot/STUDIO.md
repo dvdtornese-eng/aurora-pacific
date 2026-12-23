@@ -37,9 +37,10 @@ Sul sito non c'è Node: il controllo del punto 2 andrà portato nel browser, e i
 
 ## Ordine dei pezzi
 
-1. **Fatto**: copiare una missione, cambiarla, controllarla (`node laboratorio/lab.mjs apri`, per ora solo sul nostro computer).
-2. Giocare la bozza nel browser (serve una piccola aggiunta al gioco).
+1. **Fatto**: copiare una missione, cambiarla, controllarla (`node laboratorio/lab.mjs apri` sul nostro computer).
+2. **Fatto**: giocare la bozza nel browser (`godot/avvio/bozza.gd`).
 3. Scrivere titolo, briefing e obiettivi dalla pagina.
-4. Studio su tornil.it con il tuo accesso (deciso: quando la battaglia di Midway si gioca) e «Pubblica».
+4. **Pronto, da mettere online**: studio su tornil.it con il tuo accesso, «Gioca» e «Pubblica». Le missioni pubblicate non compaiono ancora
+   nel menu del gioco.
 5. Missione nuova da zero, capitoli e campagne tue.
 6. Partite singole: scegli mappa, aerei e nemici.

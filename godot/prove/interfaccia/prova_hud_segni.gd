@@ -5,6 +5,7 @@ extends Prova
 
 const Banco := preload("res://prove/interfaccia/banco_volo.gd")
 const Segni := preload("res://interfaccia/hud/segni.gd")
+const Minimappa := preload("res://interfaccia/hud/minimappa.gd")
 const Pezzo := preload("res://interfaccia/hud/pezzo.gd")
 
 const BOMBA: int = 200
@@ -310,12 +311,12 @@ func prova_chi_non_si_sa_di_chi_e() -> void:
 		uguale(b.hud.segni.bersaglio, -1, "il collimatore non lo prende di mira")
 		verifica(b.hud.obiettivi.quadro(p, {}, false).is_empty(), "e non si conta fra i nemici")
 		b.hud._carta_nautica(p, p.giocatore)
-		uguale(_sulla_carta(b), [4], "sulla carta è l'anello di chi non si sa")
+		uguale(_sulla_carta(b), [Minimappa.IGNOTO], "sulla carta è l'anello di chi non si sa")
 		lui.visto_come = &""
 		_rifai_segni(b, [])
 		verifica(_del(b, lui.id, Segni.Specie.AMICO if parte == p.giocatore.squadra else Segni.Specie.RIQUADRO) != null, "riconosciuto: il segno della sua parte")
 		b.hud._carta_nautica(p, p.giocatore)
-		uguale(_sulla_carta(b), [1 if parte == p.giocatore.squadra else 0], "e il colore giusto sulla carta")
+		uguale(_sulla_carta(b), [Minimappa.AMICO if parte == p.giocatore.squadra else Minimappa.NEMICO], "e il segno giusto sulla carta")
 	b.smonta()
 
 
@@ -323,7 +324,7 @@ func prova_chi_non_si_sa_di_chi_e() -> void:
 static func _sulla_carta(b: Banco) -> Array[int]:
 	var r: Array[int] = []
 	for v: Vector3 in b.hud.carta.contatti:
-		if int(v.z) in [0, 1, 4]:
+		if int(v.z) < Minimappa.DI_CHI:
 			r.append(int(v.z))
 	return r
 
@@ -465,8 +466,8 @@ func prova_quota_sul_suolo_e_numeri_grandi_a_volo_radente() -> void:
 	b.smonta()
 
 
-## direttiva R12: qualunque cosa si traguardi ha il suo segno, anche lontana e anche se la missione non la nomina; la forma dice che cos'è,
-## il colore chi è, la barretta quanto le resta
+## direttiva R12: qualunque cosa si traguardi ha il suo segno, anche lontana e anche se la missione non la nomina; forma e colore dicono
+## da che parte sta (Davide, 23/12: «gli avversari devono avere il rombo giallo o rosso, gli amici il quadrato blu»), la barretta quanto le resta
 func prova_cio_che_si_traguarda_ha_il_suo_segno() -> void:
 	for formato: String in ["iphone-di-lato", "iphone-in-piedi", "mac"]:
 		for loro: bool in [true, false]:
@@ -491,7 +492,7 @@ func prova_cio_che_si_traguarda_ha_il_suo_segno() -> void:
 			aereo.tipo = &"a6m"
 			aereo.squadra = squadra
 			aereo.salute = 0.7
-			for caso: Array in [[aereo, p.aerei, Segni.Forma.AEREO, 0.7], [nave, p.navi, Segni.Forma.NAVE, 0.4], [terra, p.altri, Segni.Forma.TERRA, 0.25]]:
+			for caso: Array in [[aereo, p.aerei, "aereo", 0.7], [nave, p.navi, "nave", 0.4], [terra, p.altri, "a terra", 0.25]]:
 				var m: Mezzo = caso[0]
 				var lista: Array = caso[1]
 				m.pos = dove
@@ -501,13 +502,28 @@ func prova_cio_che_si_traguarda_ha_il_suo_segno() -> void:
 				for i: int in b.hud.segni.quanti:
 					if b.hud.segni.segni[i].id == m.id:
 						suo = b.hud.segni.segni[i]
-				var chi: String = "%s, %s %s" % [formato, "nemico" if loro else "nostro", ["aereo", "nave", "a terra"][caso[2]]]
+				var chi: String = "%s, %s %s" % [formato, "nemico" if loro else "nostro", caso[2]]
 				verifica(suo != null, "%s: a 3,5 km il segno c'è" % chi)
 				if suo != null:
-					uguale(suo.forma, caso[2], "%s: la forma dice che cos'è" % chi)
+					uguale(suo.forma, Segni.Forma.ROMBO if loro else Segni.Forma.QUADRATO, "%s: rombo gli avversari, quadrato gli amici" % chi)
 					uguale(suo.colore, TemaUI.nemico() if loro else TemaUI.amico(), "%s: il colore dice chi è" % chi)
 					vicino(suo.vita, caso[3], 0.001, "%s: la barra" % chi)
 					verifica(suo.specie == Segni.Specie.RIQUADRO or suo.grande, "%s: sagoma intera" % chi)
+				if loro:        # lo stesso, quando la missione dice di colpirlo: giallo
+					_rifai_segni(b, [m.id])
+					for i: int in b.hud.segni.quanti:
+						var t: RefCounted = b.hud.segni.segni[i]
+						if t.id == m.id:
+							uguale([t.forma, t.colore], [Segni.Forma.ROMBO, TemaUI.bersaglio()], "%s da colpire: rombo giallo" % chi)
+				else:
+					_rifai_segni(b, [])
+				m.visto_come = &"ignoto"
+				_rifai_segni(b, [])
+				for i: int in b.hud.segni.quanti:
+					var t: RefCounted = b.hud.segni.segni[i]
+					if t.id == m.id:
+						uguale(t.forma, Segni.Forma.CERCHIO, "%s non riconosciuto: né rombo né quadrato" % chi)
+				m.visto_come = &""
 				lista.erase(m)
 			b.smonta()
 
@@ -547,4 +563,43 @@ func prova_l_aiuto_al_tiro_non_accende_il_mirino() -> void:
 	verifica(passo > 0.01 and passo < 0.25, "agganciato cambia appena il tono (%.2f)" % passo)
 	segni._mira(b.partita, io, lui, b.camera, null, qui, sul_punto, 1.0 / 60.0)
 	uguale(segni._colore_mira, TemaUI.ROSSO, "col muso sull'anticipo è rosso")
+	b.smonta()
+
+
+## Davide, 23/12: gli stessi segni sulla mappa. Aerei, navi e ciò che a terra va colpito o difeso: avversari, amici, da colpire
+func prova_sulla_mappa_gli_stessi_segni() -> void:
+	var b: Banco = Banco.new(radice, "iphone-di-lato", Deserto.new())
+	b.passi()
+	var p: Partita = b.partita
+	var io: Aereo = p.giocatore
+	var attesi: Array[int] = []
+	var id: int = 400
+	var lontano: float = 500.0
+	for loro: bool in [true, false]:
+		for genere: int in [Segni.Genere.AEREO, Segni.Genere.NAVE, Segni.Genere.TERRA]:
+			var m: Mezzo = Aereo.new() if genere == Segni.Genere.AEREO else (Nave.new() if genere == Segni.Genere.NAVE else Installazione.new())
+			id += 1
+			lontano += 100.0
+			m.id = id
+			m.squadra = Mezzo.GIAPPONE if loro else Mezzo.USA
+			m.pos = io.pos + io.avanti() * lontano
+			(p.aerei if m is Aereo else (p.navi if m is Nave else p.altri)).append(m)
+			attesi.append((Minimappa.NEMICO if loro else Minimappa.AMICO) + Minimappa.DI_CHI * genere)
+	var conta: Callable = func() -> Array[int]:
+		b.hud._carta_nautica(p, io)
+		var r: Array[int] = []
+		for v: Vector3 in b.hud.carta.contatti:
+			r.append(int(v.z))
+		r.sort()
+		return r
+	b.hud.segni.obiettivi = []
+	b.hud.segni.difesi = []
+	var senza_terra: Array[int] = attesi.filter(func(z: int) -> bool: return z / Minimappa.DI_CHI != Segni.Genere.TERRA)
+	senza_terra.sort()
+	uguale(conta.call(), senza_terra, "le installazioni che la missione non nomina non ingombrano la mappa")
+	b.hud.segni.obiettivi = [403]          # l'installazione loro è da colpire
+	b.hud.segni.difesi = [406]             # la nostra da difendere
+	attesi[2] = Minimappa.BERSAGLIO + Minimappa.DI_CHI * Segni.Genere.TERRA
+	attesi.sort()
+	uguale(conta.call(), attesi, "avversari rombo, amici quadrato, da colpire in giallo")
 	b.smonta()

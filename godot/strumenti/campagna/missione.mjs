@@ -372,6 +372,7 @@ const ORDINI = readFileSync(new URL('godot/comandi/comandi_giocatore.gd', RADICE
 export function controllaComuni(comuni) {
   const guai = [], no = (k, testo) => guai.push(`testi comuni, ${k}: ${testo}`);
   const servono = [...Array.from({ length: ORDINI }, (_, i) => `ordine_${i + 1}`), 'nessuno_risponde', 'niente_bersaglio'].flatMap(k => [`comune.radio.${k}`, `comune.radio.${k}_b`]);
+  servono.push(...['riserva', 'secco', 'rifornimento', 'rifornito'].map(k => `comune.radio.${k}`));   // le dice il serbatoio (nucleo/missione/benzina.gd)
   for (const k of servono) if (!comuni.testi[k]) no(k, 'manca');
   for (const [k, t] of Object.entries(comuni.testi)) {
     if (!servono.includes(k)) no(k, 'non la usa nessuno');
