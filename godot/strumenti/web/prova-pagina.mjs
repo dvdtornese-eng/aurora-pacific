@@ -368,6 +368,22 @@ try {
   prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
   await cinema.close();
 
+  // chi sa aprire l'HEVC (iPhone, iPad, Mac) prende la copia leggera; se poi non parte, passa a quella di sempre
+  const mela = await nuovo({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await mela.addInitScript(() => {
+    window.__trattieni = new Promise(() => {});
+    const M = HTMLMediaElement.prototype, vero = M.canPlayType;
+    M.canPlayType = function (t) { return /hvc1/.test(t) ? 'probably' : vero.call(this, t); };
+  });
+  const mp = await mela.newPage(), presi = [];
+  mp.on('request', (r) => { if (/\.mp4/.test(r.url())) presi.push(r.url().split('/').pop()); });
+  await mp.goto(URL_GIOCO);
+  await mp.waitForTimeout(3000);
+  const { video: solito, leggero } = CONFIG.presentazione.verticale;
+  prova('chi apre l’HEVC prende la copia leggera, che pesa meno', presi[0] === leggero.split('/').pop() && fs.statSync(path.join(SITO, leggero)).size < 0.7 * fs.statSync(path.join(SITO, solito)).size, presi.join(' '));
+  if (MOTORE === 'chromium') prova('se l’HEVC non parte si passa al video di sempre', presi.includes(solito.split('/').pop()), presi.join(' '));
+  await mela.close();
+
   // rete lenta (Davide, 23/12): il video non scende insieme al gioco, resta la sua foto, e il gioco arriva lo stesso
   const piano = await nuovo({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const l = await piano.newPage();

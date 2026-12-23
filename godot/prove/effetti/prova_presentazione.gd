@@ -4,6 +4,7 @@ extends Prova
 
 const CARTELLA: String = "res://strumenti/web/presentazione/"
 const PESO: int = 6_000_000                 ## byte
+const PESO_LEGGERO: int = 4_000_000
 const PESO_IMMAGINE: int = 120_000
 const FORMATI: Dictionary[String, Vector2i] = {"orizzontale": Vector2i(1280, 720), "verticale": Vector2i(720, 1280)}
 
@@ -63,6 +64,28 @@ func prova_il_video_parte_subito_e_pesa_poco() -> void:
 				var c: int = _dentro(b, "avcC", voce, tipo[2])
 				verifica(c > 0 and b[c + 1] in [66, 77, 100] and b[c + 3] <= 40, "%s.mp4: profilo H.264 non adatto agli iPhone" % nome)
 		verifica(tracce.has("avc1") and tracce.has("mp4a") and tracce.size() == 2, "%s.mp4: servono H.264 e AAC, ci sono %s" % [nome, tracce.keys()])
+
+
+## la copia in HEVC che prendono iPhone, iPad e Mac: stesse misure e durata, etichetta «hvc1» (Safari non apre «hev1»)
+func prova_la_copia_leggera_e_adatta_a_safari() -> void:
+	for nome: String in FORMATI:
+		var b: PackedByteArray = FileAccess.get_file_as_bytes(CARTELLA + nome + "-hevc.mp4")
+		if b.is_empty():
+			verifica(false, "manca %s-hevc.mp4" % nome)
+			continue
+		verifica(b.size() <= PESO_LEGGERO, "%s-hevc.mp4 pesa %.1f MB, il massimo è 4" % [nome, b.size() / 1e6])
+		var ordine: Array = _pezzi(b, 0, b.size()).map(func(p: Array) -> String: return p[0])
+		verifica(ordine.find("moov") >= 0 and ordine.find("moov") < ordine.find("mdat"), "%s-hevc.mp4: l'indice sta in fondo" % nome)
+		var tracce: Dictionary[String, int] = {}
+		for t: Array in _cerca(b, ["moov", "trak"], 0, b.size()):
+			var tipo: Array = _cerca(b, ["mdia", "minf", "stbl", "stsd"], t[1], t[2])[0]
+			var codifica: String = b.slice(tipo[1] + 12, tipo[1] + 16).get_string_from_ascii()
+			tracce[codifica] = 1
+			if codifica == "hvc1":
+				var voce: int = tipo[1] + 8
+				var misura := Vector2i(b[voce + 32] << 8 | b[voce + 33], b[voce + 34] << 8 | b[voce + 35])
+				verifica(misura == FORMATI[nome], "%s-hevc.mp4 è %s invece di %s" % [nome, misura, FORMATI[nome]])
+		verifica(tracce.has("hvc1") and tracce.has("mp4a") and tracce.size() == 2, "%s-hevc.mp4: servono HEVC «hvc1» e AAC, ci sono %s" % [nome, tracce.keys()])
 
 
 static func _dentro(b: PackedByteArray, nome: String, da: int, a: int) -> int:
