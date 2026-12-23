@@ -40,6 +40,17 @@ func prova_dalla_pausa_alla_foto_e_ritorno() -> void:
 	for n: int in 30:
 		f.avvicina(0.5)
 	verifica(f._distanza >= f._lungo * ModoFoto.VICINO - 0.01, "guasto voluto: non si entra nell'aereo")
+	var vicino_da: float = f._distanza
+	_tasto_pad(f, JOY_BUTTON_LEFT_SHOULDER)
+	verifica(f._distanza > vicino_da, "L1 allontana")
+	_tasto_pad(f, JOY_BUTTON_RIGHT_SHOULDER)
+	verifica(is_equal_approx(f._distanza, vicino_da), "R1 riavvicina")
+	var meno: InputEventKey = InputEventKey.new()
+	meno.physical_keycode = KEY_MINUS
+	meno.keycode = KEY_MINUS
+	meno.pressed = true
+	f._unhandled_input(meno)
+	verifica(f._distanza > vicino_da, "anche col - della tastiera")
 	uguale(Sessione.partita.passo_n, passo, "la partita non è andata avanti di un passo")
 	f.bottoni[&"chiudi"].pressed.emit()
 	await fotogrammi(2)
@@ -119,6 +130,13 @@ func prova_la_foto_arriva_alla_pagina() -> void:
 	verifica(not PaginaWeb.salva_foto(PackedByteArray([1]), "a.jpg"), "guasto voluto: una pagina senza «foto» dice di no")
 	PaginaWeb.web = era[0]
 	PaginaWeb.pagina = era[1]
+
+
+func _tasto_pad(f: ModoFoto, quale: JoyButton) -> void:
+	var e: InputEventJoypadButton = InputEventJoypadButton.new()
+	e.button_index = quale
+	e.pressed = true
+	f._unhandled_input(e)
 
 
 func _tocca(f: ModoFoto, dito: int, dove: Vector2, giu: bool) -> void:

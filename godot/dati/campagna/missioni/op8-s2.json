@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud, sulla mappa «saipan»: la pista di Aslito (Isely) è lo zero, quella di Ushi a [-9900, 4420], lunga 1.448 metri nel verso 80-260. Si parte già sul canale, in asse con la pista, a tre quarti di minuto. Il gesto della missione è mettere due crateri a un quarto e a tre quarti della pista, ai lati di quello del capo: arrivandoci per il lungo bastano una passata e due tocchi. Chi sbaglia tutte e due le bombe non perde: finisce il Quattro, e si perde una stella. Chi parla da terra è il meccanico, che guarda con il binocolo dal campo.",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud, sulla mappa «saipan»: la pista di Aslito (Isely) è lo zero, quella di Ushi a [-9900, 4420], lunga 1.448 metri nel verso 80-260. Si parte già sul canale, in asse con la pista, a tre quarti di minuto. Il gesto della missione è mettere due crateri a un quarto e a tre quarti della pista, ai lati di quello del capo: arrivandoci per il lungo bastano una passata e due tocchi. Chi sbaglia tutte e due le bombe non perde: finisce il Quattro, e si perde una stella. Chi parla da terra è il meccanico, che guarda con il binocolo dal campo. Dal 23/12 tre cacciatorpediniere al largo, quattro P-47 sui campi a sud (coi loro bersagli) e due di copertura a est: gruppi di gioco [DA VERIFICARE].",
  "id": "op8-s2",
  "formato": 11,
  "durata_prevista_s": [150, 330],
@@ -7,14 +7,22 @@
  "ambiente": {"mappa": "saipan", "data": "1944-07-05", "fuso": 10, "lat": 15.119, "lon": 145.729, "ora": 9.0, "livello": 0.06, "foschia": 0.12, "vento": [-5, 0, 1]},
  "area": {"centro": [-9000, 4500], "raggio_m": 11500, "tetto_m": 3800, "richiamo": "op8-s2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "punti": {"canale": [-5200, 700, 700], "largo": [-14500, 500, 3200], "ushi": [-9900, 32, 4420]},
+ "punti": {"canale": [-5200, 700, 700], "largo_est": [-3000, 2400, 5200], "largo": [-14500, 500, 3200], "ushi": [-9900, 32, 4420]},
  "giocatore": {"tipo": "p47", "parte": "usa", "ruolo": "caccia", "carico": "bombe_500_500", "pos": [-4980, 610, 3552], "rotta": 260, "velocita": 112, "manetta": 0.8},
  "gruppi": [
   {"id": "capo", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false, "carico": "bombe_500_500", "accanto": {"a": "giocatore", "scarto": [800, -70, 250]}, "compito": {"tipo": "rotta", "punti": [[-9500, 860, 4350]], "poi": "avanti"}},
   {"id": "due", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "normale", "obbedisce": false, "carico": "bombe_500_500", "accanto": {"a": "giocatore", "scarto": [18, -34, -5]}, "compito": {"tipo": "rotta", "punti": [[-9300, 700, 4500]], "poi": "avanti"}},
   {"id": "quattro", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "obbedisce": false, "carico": "bombe_500_500", "accanto": {"a": "giocatore", "scarto": [-42, 40, 8]}, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-90, 75, 20]}},
   {"id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "novellino", "in_attesa": true, "pos": [-9350, 40, 5162], "rotta": 260, "velocita": 50, "compito": {"tipo": "rotta", "punti": [[-10700, 110, 5400], [-12200, 320, 5000], [-11500, 480, 3600]], "poi": "gira"}},
-  {"id": "terzo", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "in_attesa": true, "accanto": {"a": "giocatore", "scarto": [-800, 280, 260]}, "velocita": 165, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "duello"}}
+  {"id": "terzo", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "novellino", "in_attesa": true, "accanto": {"a": "giocatore", "scarto": [-800, 280, 260]}, "velocita": 165, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "duello"}},
+  {"id": "gurguan", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "obbedisce": false, "pos": [-6500, 900, 8000], "rotta": 262, "velocita": 110, "carico": "bombe_500_500", "compito": {"tipo": "bombarda", "bersagli": ["gurguan_1", "gurguan_2"], "aerei_per_bersaglio": 1, "separa_a_m": 2500, "errore_m": 35, "uscita": "canale"}},
+  {"id": "citta", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "colonna", "esperienza": "normale", "obbedisce": false, "pos": [-4500, 1200, 11800], "rotta": 268, "velocita": 105, "carico": "bombe_500_500", "compito": {"tipo": "bombarda", "bersagli": ["citta_1", "citta_2"], "aerei_per_bersaglio": 1, "separa_a_m": 2500, "errore_m": 35, "uscita": "canale"}},
+  {"id": "ombrello", "tipo": "p47", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false, "pos": [-4000, 2400, 4000], "rotta": 0, "velocita": 120, "compito": {"tipo": "pattuglia", "centro": "largo_est", "raggio_m": 2200, "ingaggia_m": 2500}}
+ ],
+ "navi": [
+  {"id": "largo_1", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-3200, 0, 5200], "rotta": 190, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "largo_2", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-2600, 0, 7600], "rotta": 190, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "largo_3", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-4200, 0, 2900], "rotta": 260, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],
  "bersagli": [
   {"id": "taglio_est", "tipo": "fumogeno", "parte": "giappone", "pos": [-9543, 4357], "rotta": 260, "raggio_m": 70, "bombe_per_cadere": 1, "brucia": "piccolo"},
@@ -24,13 +32,20 @@
   {"id": "cannone_mezzo", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-9960, 4810], "rotta": 80, "raggio_m": 55, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "piccolo"},
   {"id": "cannone_sud", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-10520, 5080], "rotta": 60, "raggio_m": 55, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "piccolo"},
   {"id": "nascosta", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-12350, 6150], "rotta": 320, "raggio_m": 55, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "piccolo"},
-  {"id": "a_terra", "tipo": "aerei_parcheggiati", "parte": "giappone", "pos": [-9180, 4700], "rotta": 80, "raggio_m": 70, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"}
+  {"id": "a_terra", "tipo": "aerei_parcheggiati", "parte": "giappone", "pos": [-9180, 4700], "rotta": 80, "raggio_m": 70, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"},
+  {"id": "gurguan_1", "tipo": "aerei_parcheggiati", "parte": "giappone", "pos": [-11500, 8600], "rotta": 80, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"},
+  {"id": "gurguan_2", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-11300, 8900], "rotta": 80, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"},
+  {"id": "citta_1", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-10800, 12000], "rotta": 80, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"},
+  {"id": "citta_2", "tipo": "deposito_munizioni", "parte": "giappone", "pos": [-10200, 12600], "rotta": 80, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 3, "brucia": "nero"}
  ],
  "contraerea": [
   {"id": "fuoco_nord", "parte": "giappone", "pos": [-9450, 4010], "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.16},
   {"id": "fuoco_mezzo", "parte": "giappone", "pos": [-9960, 4810], "arma": "flak_76", "portata_m": 3900, "efficacia": 0.12},
   {"id": "fuoco_sud", "parte": "giappone", "pos": [-10520, 5080], "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.16},
-  {"id": "fuoco_nascosta", "parte": "giappone", "pos": [-12350, 6150], "arma": "flak_76", "portata_m": 4200, "efficacia": 0.2}
+  {"id": "fuoco_nascosta", "parte": "giappone", "pos": [-12350, 6150], "arma": "flak_76", "portata_m": 4200, "efficacia": 0.2},
+  {"id": "bordo_cannoni_largo_1", "parte": "usa", "nave": "largo_1", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_cannoni_largo_2", "parte": "usa", "nave": "largo_2", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_cannoni_largo_3", "parte": "usa", "nave": "largo_3", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
  "obiettivi": [
   {"id": "pista", "genere": "principale", "testo": "op8-s2.obiettivo.pista", "segna": [{"cosa": "taglio_est", "fino": "prima_bomba"}, {"cosa": "taglio_ovest", "fino": "tagliata"}, {"cosa": "zero", "dopo": "in_volo", "fino": "zero_finiti"}, {"cosa": "nascosta", "dopo": "colpito", "fino": "muta"}, {"cosa": "canale", "dopo": "muta"}], "poi": ["canale"], "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "casa", "secondi": 7}]}, "fallisce": {"tipo": "dopo", "innesco": "intera", "secondi": 1}},
@@ -96,7 +111,8 @@
   {"id": "nord_giu", "se": {"tipo": "bersagli", "elenco": ["cannone_nord"], "in_piedi": {"al_massimo": 0}}, "allora": [{"tipo": "contraerea", "stato": "ferma", "elenco": ["fuoco_nord"]}]},
   {"id": "mezzo_giu", "se": {"tipo": "bersagli", "elenco": ["cannone_mezzo"], "in_piedi": {"al_massimo": 0}}, "allora": [{"tipo": "contraerea", "stato": "ferma", "elenco": ["fuoco_mezzo"]}]},
   {"id": "sud_giu", "se": {"tipo": "bersagli", "elenco": ["cannone_sud"], "in_piedi": {"al_massimo": 0}}, "allora": [{"tipo": "contraerea", "stato": "ferma", "elenco": ["fuoco_sud"]}]},
-  {"id": "bucato", "se": {"tipo": "salute", "chi": "giocatore", "al_massimo": 0.5}, "allora": [{"tipo": "radio", "battuta": "op8-s2.radio.bucato", "urgente": true}]}
+  {"id": "bucato", "se": {"tipo": "salute", "chi": "giocatore", "al_massimo": 0.5}, "allora": [{"tipo": "radio", "battuta": "op8-s2.radio.bucato", "urgente": true}]},
+  {"id": "armi_di_bordo", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["bordo_cannoni_largo_1", "bordo_cannoni_largo_2", "bordo_cannoni_largo_3"]}]}
  ],
  "storici": [
   {"campo": "giocatore.tipo", "fatto": "Dal 22 giugno i P-47 del 318th, da Isely, tennero sotto mitragliamento e bombardamento continui le piste di Ushi, Gurguan e quella nuova a est di Tinian Town", "fonti": ["F7"]},
