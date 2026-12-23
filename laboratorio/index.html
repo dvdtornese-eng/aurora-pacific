@@ -9,18 +9,23 @@
 <body>
 <header>
   <select id="file" aria-label="File"></select>
-  <select id="aggiungi" aria-label="Aggiungi"><option value="">Aggiungi…</option></select>
   <button id="annulla">Annulla</button>
   <button id="adatta">Tutto</button>
   <button id="salva">Salva</button>
+  <button id="copia" hidden>Copia</button>
+  <button id="prova" hidden>Prova</button>
   <button id="scarica">Scarica</button>
   <span id="messaggio" role="status"></span>
 </header>
 <main>
-  <canvas id="carta" aria-label="Carta dello scenario"></canvas>
+  <nav id="barra" aria-label="Strumenti"></nav>
+  <div id="centro">
+    <div id="opzioni" hidden></div>
+    <canvas id="carta" aria-label="Carta dello scenario"></canvas>
+  </div>
   <aside>
     <section id="scheda"></section>
-    <details><summary>Controlli: <b id="conta"></b></summary><div id="avvisi"></div></details>
+    <details id="controlli"><summary>Controlli: <b id="conta"></b></summary><div id="avvisi"></div></details>
     <details><summary>Cosa si vede</summary><div id="strati"></div></details>
     <section id="elenco"></section>
   </aside>
