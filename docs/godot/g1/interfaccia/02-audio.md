@@ -263,3 +263,9 @@ Mancano: **il respiro affannato** (non c'è una registrazione, né un respiro ve
 stato messo nulla), **l'avviamento** (nessuna missione parte da fermo e l'evento `DECOLLO` non viene mai emesso; gli
 originali ci sono: G04-23 e G04-26), gomme e carrello (mancano gli eventi). Da ascoltare su un iPhone vero.
 
+### Ascolto lungo e ascolto dal browser (23/12)
+- `prove/interfaccia/prova_audio_lunga.gd`: 150 s di battaglia vera. Nessun suono riparte a raffica, il proprio motore non tace,
+  sirene e colpi a segno si sentono. La prova chiude i colpi singoli quando finirebbero nel gioco (corre più in fretta del tempo vero).
+- `node strumenti/interfaccia/web/prova-web.mjs --giro=suoni`: registra dall'uscita del browser, in formato iPhone, menu, hangar,
+  briefing e volo; controlla che si senta e che non ci sia un fischio fisso. Le registrazioni restano in `WEB_LAVORO/suoni`.
+

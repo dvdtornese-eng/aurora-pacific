@@ -8,6 +8,8 @@ extends Node3D
 ## Una chiamata per tutti, zero se non ce ne sono. Il tempo di chi ci sta dentro lo dice Mondo.tempo_qui: aria, luce, cielo e pioggia lo
 ## seguono da soli; nuvole, simulazione e missione leggono sempre quello vero.
 
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/pioggia/rovescio.gdshader")
 const MASSIMO: int = 12
 const ALTO: float = 800.0                ## m: entra un po' nella base delle nuvole (650)
 const PIOVE: float = 2.0                 ## livello del tempo nel cuore
@@ -29,7 +31,7 @@ var _dov_era: Vector3 = Vector3.INF
 
 
 func _init() -> void:
-	_materiale.shader = load("res://effetti/pioggia/rovescio.gdshader")
+	_materiale.shader = SHADER
 	_materiale.render_priority = -50     # dopo le nuvole (-100), prima di fumi e fuochi
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

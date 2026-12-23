@@ -47,8 +47,8 @@ Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono 
 
 ## G6 web app su iPhone, iPad e Android: provato in parte
 - **Si chiude quando:** la **sola web app** gira bene su iPhone, iPad e Android veri (Davide, 22/12).
-- **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad; Android in piedi e di lato (Chromium) in ogni giro. Prova lunga di 15 minuti in volo (23/12, Chromium in formato iPhone, scheda grafica finta): 0 ricariche, 0 chiusure, 0 errori; dopo il minuto 3 la pagina cresce di 22 MB e la scheda grafica di 92 MB, a gradini.
-- **Manca:** apparecchi veri (iPhone, iPad, Android) [DA VERIFICARE]; la prova lunga in WebKit e Safari, e una di 30 minuti per vedere se i gradini si fermano (workflow «Prova lunga», solo a mano).
+- **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad; Android in piedi e di lato (Chromium) in ogni giro. Prova lunga di 30 minuti in volo (23/12): Safari su Mac, 0 ricariche, pagina +15 MB e grafica ferma; Chromium in formato iPhone (scheda grafica finta) sale di 122-148 MB e poi si ferma quasi del tutto; WebKit nel cloud (grafica finta dentro la pagina) +203 MB, sopra la soglia di 150, ancora in lieve salita a fine prova. Buffer, immagini, vertici e programmi accesi restano stabili: la salita segue i programmi grafici preparati durante il volo, non è una perdita del gioco.
+- **Manca:** apparecchi veri (iPhone, iPad, Android) [DA VERIFICARE]; capire se i programmi grafici preparati in volo (Safari: da 162 a 212 in 30 minuti, circa 172 accesi) danno scatti su iPhone [DA VERIFICARE].
 - **Chi:** «Preparare build e collaudi automatici in Godot».
 
 ## G7 Mac, Windows e Steam: rimandato, ma il progetto resta predisposto (Davide, 22/12)

@@ -261,10 +261,14 @@ export default {
   '); palms: our own. Cockpit views of the P-51D, P-47, F4U Corsair, P-38, TBF Avenger, SBD Dauntless, A6M, the Rustwing Relic and the Japanese Fighter: our own, modelled and rendered in':
     '）、ヤシの木は自作。P-51D、P-47、F4U Corsair、P-38、TBF Avenger、SBD Dauntless、A6M、Rustwing Relic、日本の戦闘機のコックピット視点：自作、次のツールでモデリング・レンダリング：',
   '. Real relief of Kauai, Oahu and Ua Pou:': '。カウアイ島、オアフ島、ウア・ポウ島の実際の地形：',
-  '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Music: tracks by senormusica81, Cyberwave Orchestra, ElectroAnimals, PlaylistSons, MuzaProduction, APALONBeats, AtlasAudio, DennisH18, India_Happy, NastelBom, PaulYudin, rinesh_3031, The_Mountain, ViacheslavStarostin and YevhenAstafiev on':
-    '(Tilezen)。米国3DEP（旧NED）と全球GMTED2010、SRTM地形データ：米国地質調査所（U.S. Geological Survey）提供。全球ETOPO1地形データ：米国海洋大気庁（U.S. National Oceanic and Atmospheric Administration）。音楽：senormusica81、Cyberwave Orchestra、ElectroAnimals、PlaylistSons、MuzaProduction、APALONBeats、AtlasAudio、DennisH18、India_Happy、NastelBom、PaulYudin、rinesh_3031、The_Mountain、ViacheslavStarostin、YevhenAstafievの楽曲（掲載先：',
-  '). In-game sounds (machine guns, engines, fly-bys, explosions, anti-aircraft fire, radio, air-raid siren, jeeps, takeoffs): recordings by DRAGON-STUDIO, ya_dmutro, imagne_impossible, designerschoice, SoundReality, AppleHillStudios, u_wxn5lzrjy3, PicassoCT, beerbelly38, Snipperbes, SoundsExciting, KIZILSUNGUR, Sunfire61, HeyHar, PWLPL and ScottishPerson on':
-    '）。ゲーム内の音（機銃、エンジン、通過音、爆発、対空砲火、無線、空襲警報、ジープ、離陸）：DRAGON-STUDIO、ya_dmutro、imagne_impossible、designerschoice、SoundReality、AppleHillStudios、u_wxn5lzrjy3、PicassoCT、beerbelly38、Snipperbes、SoundsExciting、KIZILSUNGUR、Sunfire61、HeyHar、PWLPL、ScottishPersonの録音（掲載先：',
+  '(Tilezen); United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Flight and intro trailer music:':
+    '(Tilezen)。米国3DEP（旧NED）と全球GMTED2010、SRTM地形データ：米国地質調査所（U.S. Geological Survey）提供。全球ETOPO1地形データ：米国海洋大気庁（U.S. National Oceanic and Atmospheric Administration）。飛行中とトレーラーの音楽：',
+  ', cut and looped. In-game sounds (machine guns, engines, fly-bys, explosions, anti-aircraft fire, air-raid siren, vehicles, takeoffs): USC Optical Sound Effects Library (':
+    '（カットしてループ）。ゲーム内の音（機銃、エンジン、通過音、爆発、対空砲火、空襲警報、車両、離陸）：USC Optical Sound Effects Library（',
+  ') and recordings by craigsmith, squashy555 and beerbelly38 on': '）およびcraigsmith、squashy555、beerbelly38の録音（掲載先：',
+  '. Radio distress call: voice synthesized with': '。無線の緊急の声：次で合成',
+  'Exciting Trailer': 'Exciting Trailer',
+  'Internet Archive': 'Internet Archive',
   '). Intro trailer sounds (engines, guns, flak, explosions, sea, wind, siren, radio): recordings by craigsmith, squashy555, beerbelly38 and qubodup on':
     '）。イントロ予告編の音（エンジン、機銃、対空砲火、爆発、海、風、サイレン、無線）：craigsmith、squashy555、beerbelly38、qubodupの録音（掲載先：',
   ', released under': '）、ライセンス：',

@@ -39,6 +39,7 @@
     "PIANO-MASTER.md",
     "strumenti/prova-regressioni.mjs",
     "strumenti/controlla-conflitti.mjs",
+    "strumenti/controlla-licenze.mjs",
     "strumenti/controlla-claude-md.mjs",
     "strumenti/controlla-portabilita.mjs",
     "strumenti/controlla-proprieta.mjs",
@@ -80,7 +81,7 @@
     "src/apertura/{fonica,voci-dati}.js",
     "src/apertura/suoni/**",
     "strumenti/prova-{audio,colpo,radio}*",
-    "strumenti/{analisi-mix,cadenza,suoni-gioco,suoni-trailer,voci-trailer}.*"
+    "strumenti/{analisi-mix,cadenza,musiche-libere,suoni-gioco,suoni-trailer,voci-trailer}.*"
    ]
   ],
   [
