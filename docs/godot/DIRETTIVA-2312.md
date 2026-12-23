@@ -40,7 +40,7 @@ Sei lo studio che porta Aurora Pacific da «gioco che si guarda» a «gioco in c
 |---|---|---|
 | R12 | Appena traguardo qualcosa compare un quadrato, un cerchio o un rombo blu, rosso o arancione, per capire cosa sto vedendo e a chi sparare | Il segno compare entro 0,2 s su aerei, navi e bersagli a terra, in ogni modo di gioco; prova per ogni tipo di mezzo e per nostri e loro |
 
-Proposta (se chi lo costruisce sceglie altro, lo scrive qui): **colore** = chi è (blu nostro, rosso nemico, arancione bersaglio della missione); **forma** = cos'è (cerchio aereo, quadrato nave, rombo a terra). La forma basta anche a chi non distingue i colori.
+Scelta di Davide, 23/12 12:24 (sostituisce la proposta di prima): «gli avversari devono avere il rombo giallo o rosso, gli amici il quadrato blu». La **forma** dice da che parte sta (rombo avversario, quadrato amico), per aerei, navi e mezzi a terra; il **colore** lo conferma: giallo il nemico che la missione dice di colpire, rosso gli altri nemici, blu i nostri (cerchio ambra solo per chi non è ancora riconosciuto). Stessi segni sulla mappa; sottili, con la barra della salute; le frecce per i nemici fuori schermo restano come sono.
 
 ## 5. Pilota e aereo — thread «Creare personalizzazione e progressione dell'aereo»
 | Id | Richiesta | Criterio |

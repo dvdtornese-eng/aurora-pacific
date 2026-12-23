@@ -699,13 +699,16 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 	f = f.normalized() if f.length() > 0.01 else Vector2(0, -1)
 	var d: Vector2 = Vector2(-f.y, f.x)   # la destra del pilota
 	var contatti: PackedVector3Array = PackedVector3Array()
-	for lista: Array in [p.navi, p.aerei]:
+	# a terra solo ciò che in volo ha un segno: quello che la missione dice di colpire o di difendere
+	for lista: Array in [p.altri, p.navi, p.aerei]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m.visto_come == &"niente":
+			if m == io or not m.vivo or m.visto_come == &"niente" or (lista == p.altri and not segni.segnabile(m)):
 				continue
 			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / carta.portata
-			var specie: int = 4 if m.visto_come == &"ignoto" else (0 if m.pare_nemico(io) else 1) + (2 if m is Nave else 0)
-			contatti.append(Vector3(v.dot(d), v.dot(f), specie))
+			var chi: int = Minimappa.IGNOTO
+			if m.visto_come != &"ignoto":
+				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
+			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))
 
