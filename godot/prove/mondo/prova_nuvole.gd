@@ -23,7 +23,10 @@ const ROTTA: Array = [
 ]
 
 
+## il vento resta quello dell'ultima missione provata prima, e col vento cambia la disposizione delle nuvole (rosso su GitHub il 23/12, a seconda
+## dell'ordine): qui si riparte sempre da quello di partenza
 func _monta() -> Nuvole:
+	Mondo.vento = Vector2(-5.4, 7.2)
 	var n := (load("res://nuvole/nuvole.tscn") as PackedScene).instantiate() as Nuvole
 	radice.add_child(n)
 	n.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
