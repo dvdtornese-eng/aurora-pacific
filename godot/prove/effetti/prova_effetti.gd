@@ -192,6 +192,19 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	scena.free()
 
 
+## Davide, 23/12 («effetti da Call of Duty»): sulla nave la palla di fuoco è grossa e il fumo resta una colonna attaccata al punto colpito,
+## non una palla che vola via. E nessun effetto chiede più particelle di quante ne tiene un posto: quelle in più sparirebbero in silenzio
+func prova_la_bomba_sulla_nave_fa_colonna() -> void:
+	var strati: Array = RicetteScoppi.TUTTE[&"bomba_nave"]["strati"]
+	verifica(float(strati[0]["ritardo"][1]) >= 7.0 and strati[0].get("a_passo", false), "il fumo continua a nascere alla base per almeno 7 secondi")
+	verifica(float(strati[1]["r0"][0]) >= 22.0, "la palla di fuoco non torna piccola")
+	for nome: StringName in RicetteScoppi.TUTTE:
+		var quante: int = 0
+		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
+			quante += int(x["n"])
+		verifica(quante <= Scoppi.PARTICELLE or (RicetteScoppi.TUTTE[nome]["strati"] as Array).any(func(x: Dictionary) -> bool: return x.get("ripete", false)), "%s: %d particelle su %d" % [nome, quante, Scoppi.PARTICELLE])
+
+
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito
 func prova_il_fumo_esce_dal_motore_colpito() -> void:
 	var fx: Effetti = _effetti()

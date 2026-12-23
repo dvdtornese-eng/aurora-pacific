@@ -47,7 +47,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | provata (23/12: foto Wildcat e Hellcat; all'Hellcat e al Claude mancavano gli attacchi, corretto con controllo) | nessuno |
 | 16/12 | Se volo giapponese, gregari del mio aereo e nemici americani (e viceversa) | provata (23/12: in dogfight, battaglia libera, sopravvivenza e infinita gregari e nemici si scambiano) | nessuno |
 | 16/12 | Pilota e persone più umani (mani, viso, texture) | da provare | «Far parlare i personaggi» |
-| 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Preparare effetti di combattimento» |
+| 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso: 23/12 rifatti bomba su nave, a terra, in acqua e siluro (ramo z1stsr, da unire), da provare su iPhone | «Preparare effetti di combattimento» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (23/12: in 56 missioni su 80 nessun gregario risponde; dove c'è, il posto è 60 m dietro e non si vede) | nessuno |
