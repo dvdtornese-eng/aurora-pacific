@@ -111,6 +111,10 @@ func _partita_iniziata(p: Partita) -> void:
 	if isole != null:
 		isole.lascia_liberi(ingombri(p))
 	_allinea()
+	if not Pacchetti.dopo.is_empty() and not has_node(^"Rifornimento"):     # chi è partito con la sagoma si completa volando
+		var r: Rifornimento = Rifornimento.new(viste)
+		r.name = "Rifornimento"
+		add_child(r)
 	if p.giocatore != null:
 		regia.inquadra(viste[p.giocatore.id])
 
