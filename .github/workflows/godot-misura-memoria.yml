@@ -28,7 +28,7 @@ jobs:
           - {pagina: adesso, volta: 1}
           - {pagina: adesso, volta: 2}
           - {pagina: adesso, volta: 3}
-          - {pagina: adesso, volta: 4}
+          - {pagina: adesso, volta: 4}   # la prima sta già in un giro precedente: ne basta una di confronto
     steps:
       - uses: actions/checkout@v5
         with:

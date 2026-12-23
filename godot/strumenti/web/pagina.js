@@ -63,6 +63,7 @@
 	}
 
 	// ---------------------------------------------------------------- a che punto si era
+	const APERTO = 'aurora-pacific-3d-aperto';      // in questa scheda il gioco è già stato aperto
 	// Quando iOS chiude una pagina o le toglie la grafica non dice perché, e dal telefono di chi gioca non arriva niente. La pagina si segna
 	// a che punto è e quanta memoria ha il motore: se la volta dopo trova il segno ancora aperto si ferma a dirlo, e una foto dello schermo
 	// basta a capire. Fermarsi spezza anche il giro di Safari, che riapre da solo una pagina appena caduta. Resta tutto sul dispositivo.
@@ -102,6 +103,18 @@
 		segna();
 	});
 	document.addEventListener('visibilitychange', () => segna());
+	// Riaprendo il gioco nella stessa scheda, il motore di prima (239 MB) può essere ancora in memoria: il browser butta le cose vecchie solo
+	// quando ne chiede molte di nuove. Gliele si chiede: blocchi grandi, mai scritti (non occupano memoria vera) e lasciati subito. Va mentre il
+	// gioco si scarica, prima di accendere il motore nuovo; alla prima apertura non serve
+	const posto = (async () => {
+		try { const gia = sessionStorage.getItem(APERTO); sessionStorage.setItem(APERTO, '1'); if (!gia) return; } catch (e) { return; }
+		let blocco = null;
+		for (let i = 0; i < 16; i++) {
+			try { blocco = new ArrayBuffer(32 << 20); } catch (e) { return; }
+			await new Promise((f) => setTimeout(f, blocco.byteLength ? 20 : 0));
+			blocco = null;
+		}
+	})();
 	// la memoria del motore la conosce solo chi lo accende
 	for (const come of ['instantiate', 'instantiateStreaming']) {
 		const vera = WebAssembly[come];
@@ -571,7 +584,7 @@
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;
 	const parti = () => Promise.all([
-		motore.init(config.godot.executable),
+		posto.then(() => motore.init(config.godot.executable)),
 		intero(config.file[gioco]).then((dati) => motore.preloadFile(dati, gioco)),
 	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;
