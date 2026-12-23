@@ -63,6 +63,7 @@ var corsa: float = 0.0              ## m già fatti in acqua
 var guasto: bool = false            ## siluro che non scoppia anche se arriva a segno
 var ritardata: bool = false         ## bomba che rimbalza sull'acqua e scoppia dopo
 var tocchi: int = 0                 ## rimbalzi già fatti
+var potenza: float = 1.0            ## bombe o razzi migliori di chi l'ha lasciato (Dotazione)
 var spinta: float = 0.0             ## razzo: secondi di motore che gli restano
 var contro: Nave = null             ## la nave che ha preso: aspetta lì di scoppiare
 var attesa: float = 0.0             ## s allo scoppio
@@ -102,7 +103,7 @@ func peso() -> float:
 
 ## quanto è grosso lo scoppio: 1 = una bomba da 227 kg, le altre con la radice cubica del peso
 func scala() -> float:
-	return Numeri.espo(_ln(peso() / 227.0) / 3.0)
+	return Numeri.espo(_ln(peso() / 227.0) / 3.0) * potenza
 
 
 static func _ln(x: float) -> float:

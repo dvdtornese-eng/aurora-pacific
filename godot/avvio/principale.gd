@@ -225,6 +225,7 @@ func _comincia_il_volo() -> void:
 	missione["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not missione.has("difficolta"):
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	RegoleOfficina.in_missione(Archivio.officina(), missione)
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
 	if missione.has("scuola"):

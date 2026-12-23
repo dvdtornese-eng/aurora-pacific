@@ -27,7 +27,8 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 22/12 | Solo web app, le altre app quando lo dice lui |
 | 22/12 | Modelli e sforzo scelti per costo ed efficacia: Opus 5.6 per unione e scelte difficili, Sonnet 5.6 per il resto, Haiku 5.5 per le prove |
 | 22/12 | A ogni aggiornamento: gate corrente, cosa manca, prossima azione; solo lavoro che chiude il gate |
-| 22/12 | Fase di prova, finché non dice altro: il giocatore non subisce danni e la campagna è tutta aperta |
+| 22/12 | Fase di prova, finché non dice altro: il giocatore non subisce danni dai colpi e la campagna è tutta aperta (dal 23/12 lo schianto non è più protetto) |
+| 23/12 | Niente che impedisca di schiantarsi: «PULL UP» avvisa soltanto, chi sbaglia si schianta, e ci si deve poter posare e ripartire |
 | 23/12 | Niente dinamicità finta o a caso: tutto ciò che si vede agire si può giocare e colpire |
 | 22/12 | Campagna 1941-45; voci in inglese e giapponese con sottotitoli nella lingua di chi gioca; niente account Apple a pagamento |
 
@@ -39,8 +40,8 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Lezioni di volo con segni 3D da rosso a verde, in un volo solo | da provare | «Guidare il giocatore» |
 | 16/12 | Scie bianche alle ali in virata stretta, a linea unica e non a puntini | da provare | nessuno |
 | 16/12 | Hangar: scelta dell'armamento; aiuto a schermo per razzi e bombe | da provare | |
-| 16/12 | Hangar: scelta del pilota | **aperta** (dopo il G4, prima del G8) | nessuno |
-| 16/12 | Hangar: tipo di munizioni, con o senza traccianti | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 16/12 | Hangar: scelta del pilota | in corso (con l'officina) | «Personalizzazione e progressione» |
+| 16/12 | Hangar: tipo di munizioni, con o senza traccianti | in corso (nastro nell'officina) | «Personalizzazione e progressione» |
 | 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | da provare | nessuno |
@@ -93,7 +94,8 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 22/12 | Voci meno metalliche | da provare (online il 23/12, voci nuove Qwen) | «Far parlare i personaggi» |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | |
 | 22/12 | La colonna sonora si deve sentire | in corso | «Migliorare suoni» |
-| 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare | «Volare raso terra» |
+| 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare (il cuscino che teneva su l'aereo è tolto il 23/12) | «Volare raso terra» |
+| 23/12 | «Togli il blocco»: ci si schianta davvero (terra, mare, navi), si atterra e si decolla | da provare | volo |
 | 22/12 | Prendere spunto dal vecchio gioco, molto più movimentato | da provare | «Riempire ogni battaglia» |
 | 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | da provare | «Riempire ogni battaglia» |
 | 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | da provare | «Guidare il giocatore» |
@@ -107,9 +109,12 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | in corso | «Battaglia aperta a Midway» |
 | 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | in corso | «Battaglia aperta a Midway» |
 | 23/12 | Sirene, rombo del proprio motore, spari più forti e simili fra loro (R08-R11) | in corso | «Migliorare suoni» |
-| 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12) | in corso | «Battaglia aperta a Midway» |
+| 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12) | da provare | «Interfaccia, audio e Tornil» |
+| 23/12 | Segni sottili, senza le due frecce, con la salute del mezzo; una barra per il proprio aereo (danni ancora spenti) | da provare | «Interfaccia, audio e Tornil» |
+| 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
 | 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |
+| 23/12 | Laboratorio degli scenari, tipo SimCity semplice e grezzo: schieriamo noi, poi può entrare lui a cambiare; solo per noi due (R23-R24) | in corso | «Laboratorio degli scenari» |

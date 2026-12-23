@@ -202,14 +202,15 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico: è già nel menu, ma nessuna persona l'ha ancora giudicato.
 
-## Volare raso terra e raso mare (regole 25)
+## Niente blocco: ci si schianta, ci si posa, si riparte (regole 27)
 
-Davide, 22/12: «mi blocchi con pull up e a un certo punto inizio a rimbalzare». Cause: `Secondo.tieni_su` tirava a tutta barra appena restavano meno di 14 m a
-richiamata finita; nella fase di prova chi toccava era rimesso 25 m più su.
+Davide, 23/12: «togli sta cazzata che non posso schiantare sul terreno, tu dici pull up ok, ma poi se sbaglio sbaglio». Il cuscino di `Secondo.tieni_su` e le
+protezioni della fase di prova (`Battaglia.sfiora` e `risparmia`) non ci sono più: chi ha la barra in mano va dove vuole, e terra, mare, navi e ponti presi male uccidono.
+La fase di prova protegge solo dai colpi.
 
-- Cuscino morbido in `tieni_su`: più si è vicini, meno in fretta si scende (1,4 m/s per ogni metro); pavimento a 4 m, 9 in piena virata; colline scavalcate; non spinge mai in giù. A barra ferma rimette in piano il muso che ha alzato lui.
-- `Battaglia.sfiora`: chi tocca (senza danni) resta a 3 m; la botta si sente solo se era forte; il salto verso l'alto resta solo contro un fianco di collina e nelle navi.
-- «PULL UP» solo con l'urto vicino: `Partita.suolo_stretto()`, o `HudVolo.pericolo` (meno di 1,6 s scendendo piano, 5 in picchiata).
+- `tieni_su` resta per i due momenti in cui l'aereo lo porta il secondo pilota: il giro di pista e il lancio del siluro.
+- A dito non c'è il pulsante del carrello: esce da sé quando si scende in fila verso una pista senza nemici o un proprio ponte (`Secondo._sta_atterrando`, da 1500 m).
+- «PULL UP» è solo un avviso: `HudVolo.pericolo` (2 s scendendo piano, 5 in picchiata; col carrello giù solo se si scende a picco) e `HudVolo.muro_davanti` (colline entro 2,5 s).
+- Col volo fisico il cuscino a stick fermo si spegne col carrello giù, e a ruote dentro o in acqua non ci si «posa».
 
-Misurato prima e dopo, barra in giù: minimo 8-14 m con rimbalzi fino a 22 (64 sulle colline) → 3-4 m in piano; avviso dal 28-43% del tempo a 0 una volta giù.
-Prova: `prove/nucleo/prova_raso.gd`.
+Prova: `prove/nucleo/prova_schianto.gd`.
