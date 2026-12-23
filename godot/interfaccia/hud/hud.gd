@@ -683,7 +683,7 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 		comandi.con_gregario = gregari
 	# sotto l'occhio c'è scritto che cosa farà il gregario se si tocca il tasto
 	pulsanti[&"bersaglio"].metti_testo(("COVER" if Ordini.attacca_per_me(b) else "ATTACK") if gregari else "")
-	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and not io.a_terra
+	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and b.postazioni.si_puo_alzare(b, io)
 	_mostra(pulsanti[&"posto"], cambiabile)
 	if cambiabile:
 		pulsanti[&"posto"].metti_testo(NOMI_POSTI.get(posto.nome, "GUNS") if posto != null else "GUNS")

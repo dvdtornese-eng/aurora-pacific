@@ -68,7 +68,6 @@ export default {
   "USS Indianapolis": "USS Indianapolis",
   "Sketchfab Standard": "Sketchfab Standard",
   "Island Tree 01": "Island Tree 01",
-  "Pixabay Content License": "Pixabay Content License",
   "Apache License 2.0": "Apache License 2.0",
   "incompetech.com": "incompetech.com",
   "Creative Commons: By Attribution 4.0": "Creative Commons: By Attribution 4.0",
