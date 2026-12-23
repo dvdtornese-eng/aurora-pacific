@@ -30,9 +30,10 @@ static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna,
 static var _pronte: Array[StringName] = []
 
 
-## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo lasciano il posto al caccia della loro parte
+## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo, o non ancora propri (officina),
+## lasciano il posto al caccia della loro parte
 static func aereo_libero(id: StringName) -> StringName:
-	if FileAccess.file_exists("res://dati/aerei/%s.json" % id):
+	if FileAccess.file_exists("res://dati/aerei/%s.json" % id) and RegoleOfficina.posseduto(Archivio.officina(), String(id)):
 		return id
 	return &"a6m" if ScritturaModi.parte_di(id) == "giappone" else StringName(Modi.RISERVA)
 

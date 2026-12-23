@@ -82,6 +82,16 @@ func prova_il_copilota_tiene_la_quota_e_la_zona() -> void:
 	verifica(Compiti.piano(b.giocatore.pos, b.centro()) < b.raggio(), "resta nella zona")
 
 
+## Davide, 23/12: chi ha la barra in mano può schiantarsi; il copilota che porta l'aereo no
+func prova_il_copilota_non_va_in_acqua() -> void:
+	var b: Battaglia = _b25([], "bombe_500_x4", {"pos": [0, 110, 0]})
+	_passi(b, 2, ComandiVolo.new())
+	b.giocatore.vel.y = -30.0                     # ci si alza dal posto in piena picchiata, basso sul mare
+	_passi(b, 60 * 12, _al_posto(1))
+	verifica(b.giocatore.vivo, "è ancora in volo")
+	verifica(b.giocatore.pos.y > 20.0, "si è ripreso: %.0f m" % b.giocatore.pos.y)
+
+
 func prova_la_torretta_spara_e_il_suo_mitragliere_tace() -> void:
 	var b: Battaglia = _b25()
 	_passi(b, 2, ComandiVolo.new())

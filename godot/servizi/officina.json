@@ -1,0 +1,66 @@
+{
+ "_come_si_legge": "L'officina (direttiva del 23/12, R13-R17). Prezzi in punti di carriera: numeri di gioco, da tarare giocando. «dopo» = missione di campagna da vincere, «operazione» = operazione da finire. Chi è in «gratis» non si compra.",
+ "gratis": ["f4f", "a6m"],
+ "aerei": {
+  "p40": {"prezzo": 1500, "dopo": "op1-m1"},
+  "a5m": {"prezzo": 1500, "operazione": 1},
+  "tbd": {"prezzo": 2000, "operazione": 2},
+  "sbd": {"prezzo": 2500, "dopo": "op1-m3"},
+  "d3a": {"prezzo": 3000, "dopo": "op1-g1"},
+  "ki43": {"prezzo": 3000, "operazione": 2},
+  "pby": {"prezzo": 3000, "operazione": 3},
+  "b5n": {"prezzo": 3500, "operazione": 2},
+  "c47": {"prezzo": 3500, "operazione": 4},
+  "tbf": {"prezzo": 4000, "dopo": "op3-m2"},
+  "g3m": {"prezzo": 4000, "dopo": "op1-g2"},
+  "b26": {"prezzo": 5000, "operazione": 3},
+  "ki21": {"prezzo": 5000, "operazione": 4},
+  "b25": {"prezzo": 6000, "dopo": "op2-m1"},
+  "g4m": {"prezzo": 6000, "dopo": "op7-g1"},
+  "p38": {"prezzo": 7000, "dopo": "op5-m1"},
+  "d4y": {"prezzo": 7000, "operazione": 6},
+  "f4u": {"prezzo": 8000, "dopo": "op6-m1"},
+  "b6n": {"prezzo": 8000, "operazione": 7},
+  "j2m": {"prezzo": 8000, "operazione": 7},
+  "f6f": {"prezzo": 9000, "dopo": "op7-m1"},
+  "pb4y": {"prezzo": 9000, "operazione": 5},
+  "p47": {"prezzo": 10000, "dopo": "op8-s1"},
+  "b29": {"prezzo": 14000, "operazione": 9},
+  "p51": {"prezzo": 14000, "dopo": "op10-m2"}
+ },
+ "potenziamenti": {
+  "mun": [1200, 3000],
+  "bombe": [1200, 3000],
+  "razzi": [1200, 3000],
+  "serbatoio": [800, 2000],
+  "motore": [1500, 3500],
+  "corazza": [1000, 2500]
+ },
+ "emblemi": {"fulmine": 0, "onda": 0, "asso": 400, "quadrifoglio": 400, "ancora": 400, "squalo": 800},
+ "fasce": ["bianca", "gialla", "rossa", "blu", "verde", "nera"],
+ "caschi": ["cuoio", "khaki", "bianco", "nero", "rosso", "blu"],
+ "nastri": {
+  "std": {},
+  "traccianti": {"tracce": 1, "danno": 0.9},
+  "senza": {"tracce": 0, "danno": 1.12},
+  "api": {"tracce": 3, "danno": 0.95, "fuoco": 1.5, "penetra": 1.5}
+ },
+ "piloti": {
+  "tu": {"usa": "", "giappone": "", "effetto": {}},
+  "tiratore": {"usa": "LT. JACK HALE", "giappone": "TAKEDA", "effetto": {"danno": 1.1}},
+  "bombardiere": {"usa": "LT. RAY MORENO", "giappone": "MORI", "effetto": {"bombe": 1.2, "razzi": 1.2}},
+  "duro": {"usa": "CAPT. BEN NOVAK", "giappone": "KUDO", "effetto": {"corazza": 0.8}}
+ },
+ "effetti": {
+  "_nota": "numeri di gioco [DA VERIFICARE]: indice 0 = di serie, 1 e 2 = i due livelli",
+  "mun_danno": [1.0, 1.1, 1.22],
+  "mun_fuoco": [1.0, 1.8, 2.2],
+  "mun_penetra": [1.0, 1.0, 1.3],
+  "bombe_scoppio": [1.0, 1.15, 1.3],
+  "razzi_scoppio": [1.0, 1.2, 1.45],
+  "serbatoio_durata": [1.0, 1.25, 1.5],
+    "serbatoio_perdite": [1.0, 0.75, 0.55],
+  "motore_spinta": [1.0, 1.04, 1.08],
+  "corazza_danno": [1.0, 0.85, 0.72]
+ }
+}

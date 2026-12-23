@@ -1,6 +1,6 @@
 class_name PaginaHangar
 extends Control
-## Sopra l'aereo scelto: indietro, nome, frecce ai lati, «i», vernici, carico (solo dove è previsto) e VOLA.
+## Sopra l'aereo scelto: indietro, nome, frecce ai lati, «i», officina, vernici, carico (solo dove è previsto) e VOLA.
 ## Il resto dello schermo è «il palco»: trascinare gira la camera, una strisciata secca cambia aereo.
 
 const BREVI: Dictionary[String, String] = {"usmc-midway-1942": "Midway 1942", "inizio-1942": "Lexington 1942", "wake-1941": "Wake 1941",
@@ -11,6 +11,7 @@ signal cambia(verso: int)
 signal vernice(id: StringName)
 signal carico
 signal dati
+signal officina
 signal vola
 signal orbita(d_giro: float, d_beccheggio: float)
 
@@ -22,6 +23,7 @@ var tasto_indietro: Button = KitMenu.pulsante("tondo")
 var tasto_dati: Button = KitMenu.pulsante("targa")
 var precedente: Button = KitMenu.pulsante("tondo")
 var successivo: Button = KitMenu.pulsante("tondo")
+var tasto_officina: Button = KitMenu.pulsante("targa")
 var tasto_vola: Button = KitMenu.pulsante("via")
 var tasto_carico: Button = null                ## esiste solo dove razzi e bombe sono previsti
 var campioni: Array[Button] = []
@@ -31,6 +33,12 @@ var scheda_aperta: bool = false:
 		scheda_aperta = v
 		tasto_dati.set_pressed_no_signal(v)
 var rett_scheda: Rect2                         ## dove mettere il cartoncino dei dati
+var officina_aperta: bool = false:             ## l'officina copre i tasti di sotto e lascia l'aereo nel resto
+	set(v):
+		officina_aperta = v
+		_disponi()
+var rett_officina: Rect2
+var bloccato: bool = false                     ## l'aereo non è ancora proprio: in volo libero «VOLA» apre l'officina
 
 var _targa: Panel = Panel.new()
 var _nome: Label = KitMenu.etichetta()
@@ -61,7 +69,7 @@ func _init() -> void:
 	_targa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_targa.add_child(_nome)
 	_targa.add_child(_sotto)
-	for coppia: Array in [[tasto_indietro, "Indietro"], [precedente, "Precedente"], [successivo, "Successivo"], [tasto_dati, "Dati"], [tasto_vola, "Vola"]]:
+	for coppia: Array in [[tasto_indietro, "Indietro"], [precedente, "Precedente"], [successivo, "Successivo"], [tasto_dati, "Dati"], [tasto_officina, "Officina"], [tasto_vola, "Vola"]]:
 		(coppia[0] as Button).name = coppia[1]
 		add_child(coppia[0])
 	tasto_indietro.pressed.connect(func() -> void: indietro.emit())
@@ -73,6 +81,7 @@ func _init() -> void:
 	tasto_dati.text = "i"
 	tasto_dati.toggle_mode = true
 	tasto_dati.pressed.connect(func() -> void: dati.emit())
+	tasto_officina.pressed.connect(func() -> void: officina.emit())
 	tasto_vola.pressed.connect(func() -> void: vola.emit())
 	add_child(_vuoto)
 	_vuoto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -163,7 +172,11 @@ func _disponi() -> void:
 	var vuoto: bool = _quanti == 0
 	precedente.visible = _quanti > 1
 	successivo.visible = _quanti > 1
-	tasto_dati.visible = not vuoto
+	tasto_dati.visible = not vuoto and not officina_aperta
+	tasto_officina.visible = not vuoto and not officina_aperta
+	tasto_vola.visible = not officina_aperta
+	if tasto_carico != null:
+		tasto_carico.visible = not officina_aperta
 	_targa.visible = not vuoto
 	_vuoto.visible = vuoto
 	for b: Button in [tasto_indietro, precedente, successivo, tasto_dati, tasto_vola]:
@@ -194,7 +207,10 @@ func _disponi() -> void:
 	for l: Dictionary in _livree:
 		if StringName(l["id"]) == _scelta:
 			_nome_livrea = Traduzioni.intera(str(l.get("nome", l["id"])))
-	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD"), TemaUI.note(), 15.0, larga - 16.0 * p, p)
+	var vernice_scritta: String = _nome_livrea if not _nome_livrea.is_empty() else Traduzioni.t("STANDARD")
+	if bloccato:
+		vernice_scritta = Traduzioni.t("LOCKED") + " · " + vernice_scritta
+	KitMenu.adatta(_sotto, _arrivo if not _arrivo.is_empty() else vernice_scritta, TemaUI.note(), 15.0, larga - 16.0 * p, p)
 	_sotto.position = Vector2(8.0 * p, 32.0 * p)
 	_sotto.size = Vector2(larga - 16.0 * p, 17.0 * p)
 	# frecce
@@ -203,6 +219,14 @@ func _disponi() -> void:
 	var y_frecce: float = y_targa if in_piedi else area.get_center().y - precedente.size.y * 0.5
 	precedente.position = Vector2(area.position.x, y_frecce)
 	successivo.position = Vector2(area.end.x - lato, y_frecce)
+	# officina: in piedi fra indietro e «i», di lato accanto a indietro
+	KitMenu.vesti(tasto_officina, p)
+	tasto_officina.clip_text = true
+	var x_off: float = area.position.x + lato + spazio
+	var w_off: float = area.size.x - 2.0 * (lato + spazio) if in_piedi else _targa.position.x - x_off - spazio
+	tasto_officina.size = Vector2(minf(w_off, 200.0 * p), lato)
+	tasto_officina.position = Vector2(area.get_center().x - tasto_officina.size.x * 0.5 if in_piedi else x_off, area.position.y)
+	KitMenu.adatta(tasto_officina, Traduzioni.t("WORKSHOP"), TemaUI.voci(), 19.0, tasto_officina.size.x - 16.0 * p, p)
 	# in fondo: VOLA, vernici, carico
 	var h_vola: float = 60.0 * p
 	tasto_vola.size = Vector2(minf(area.size.x, 460.0 * p), h_vola) if in_piedi else Vector2(clampf(area.size.x * 0.2 / p, 160.0, 260.0) * p, h_vola)
@@ -229,7 +253,34 @@ func _disponi() -> void:
 	_vuoto.add_theme_stylebox_override("normal", fondino)
 	_vuoto.size = Vector2(minf(area.size.x - 32.0 * p, 420.0 * p), 72.0 * p)
 	_vuoto.position = Vector2(area.get_center().x - _vuoto.size.x * 0.5, area.position.y + area.size.y * 0.26)
-	_riquadri(area, p, in_piedi, fondo, y_targa + alta)
+	if officina_aperta:
+		for b: Button in campioni:
+			b.visible = false
+		_riquadro_officina(area, p, in_piedi, y_targa + alta)
+	else:
+		_riquadri(area, p, in_piedi, fondo, y_targa + alta)
+
+
+## l'officina sta sotto (in piedi) o a destra (di lato); l'aereo nel posto che resta, e si gira col dito per leggerlo
+func _riquadro_officina(area: Rect2, p: float, in_piedi: bool, sotto_targa: float) -> void:
+	var r: Rect2
+	if in_piedi:
+		var alto: float = maxf(area.size.y * 0.56, area.end.y - sotto_targa - 260.0 * p)
+		rett_officina = Rect2(area.position.x, area.end.y - alto, area.size.x, alto)
+		r = Rect2(area.position.x + 4.0 * p, sotto_targa + 4.0 * p, area.size.x - 8.0 * p, rett_officina.position.y - sotto_targa - 8.0 * p)
+	else:
+		var larga: float = clampf(area.size.x * 0.42 / p, 300.0, 440.0) * p
+		rett_officina = Rect2(area.end.x - larga, area.position.y, larga, area.size.y)
+		successivo.position.x = rett_officina.position.x - successivo.size.x - 8.0 * p
+		var x0: float = area.position.x + 56.0 * p
+		r = Rect2(x0, sotto_targa + 2.0 * p, successivo.position.x - 8.0 * p - x0, area.end.y - sotto_targa - 6.0 * p)
+		# il nome sta sopra l'aereo, nel posto che l'officina lascia
+		_targa.position.x = maxf(area.position.x + 56.0 * p, (area.position.x + rett_officina.position.x - _targa.size.x) * 0.5)
+		_targa.size.x = minf(_targa.size.x, rett_officina.position.x - 8.0 * p - _targa.position.x)
+		for l: Label in [_nome, _sotto]:
+			l.size.x = _targa.size.x - 16.0 * p
+	var vista: Vector2 = get_viewport().get_visible_rect().size
+	riquadro = Rect2(r.position / vista, r.size / vista)
 
 
 func _riquadri(area: Rect2, p: float, in_piedi: bool, fondo: float, sotto_targa: float) -> void:

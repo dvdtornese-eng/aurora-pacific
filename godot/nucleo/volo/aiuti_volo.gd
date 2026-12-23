@@ -14,7 +14,7 @@ var livella: float = 0.0             ## ali piatte a stick laterale fermo
 var limite_g: float = 0.0            ## non fa superare il carico massimo
 var compensa_picchiata: float = 0.0  ## toglie durezza e abbassamento del muso in picchiata
 var assist_virata: float = 0.0       ## stick laterale = inclina e tira (un pollice solo)
-var cuscino: float = 0.0             ## a stick fermo e a pelo di terra o d'acqua l'aereo smette di scendere da solo
+var cuscino: float = 0.0             ## a stick fermo e a pelo di terra o d'acqua l'aereo smette di scendere da solo (non col carrello giù)
 var smorzamento: float = 0.15        ## smorzamento minimo sempre presente
 
 ## moltiplicatori dichiarati del profilo (1 = l'aereo vero)
@@ -103,7 +103,7 @@ func applica(m: VoloFisico, a: Aereo) -> void:
 	m.n_su = n_su
 	m.n_giu = n_giu
 	var n: float = n0 + sy * (n_su - n0) if sy >= 0.0 else n0 - sy * (n_giu - n0)
-	if cuscino > 0.0 and a.vel.y < 0.0 and m.altezza < ALTEZZA_CUSCINO and ly > 0.0:
+	if cuscino > 0.0 and a.carrello < 0.5 and a.vel.y < 0.0 and m.altezza < ALTEZZA_CUSCINO and ly > 0.0:
 		var vicino: float = clampf((ALTEZZA_CUSCINO - m.altezza) / (ALTEZZA_CUSCINO * 0.5), 0.0, 1.0)
 		n += minf(-a.vel.y * 0.35, 1.5) * vicino * clampf(1.0 - absf(sy) * 4.0, 0.0, 1.0) * cuscino * vivo
 

@@ -127,6 +127,7 @@ class Armamento:
 var elenco: Array[Arma] = []
 var profili: Dictionary = {}
 var _indici: Dictionary = {}
+var _varianti: Dictionary = {}
 var _convergenza: float = 250.0
 
 
@@ -161,6 +162,27 @@ func _init() -> void:
 func arma(chiave: StringName) -> Arma:
 	var i: int = _indici[chiave]
 	return elenco[i]
+
+
+## la stessa arma con altre munizioni (`tracce`: -1 = i traccianti di serie, 0 = nessuno, n = uno ogni n): sta in fondo all'elenco, col suo indice, e tiene il suo nome
+## (suoni ed effetti la riconoscono). Chiesta due volte è la stessa
+func variante(w: Arma, danno: float, fuoco: float, penetra: float, tracce: int) -> Arma:
+	var chiave: String = "%s|%.3f|%.3f|%.3f|%s" % [w.chiave, danno, fuoco, penetra, tracce]
+	if _varianti.has(chiave):
+		return elenco[_varianti[chiave]]
+	var v: Arma = Arma.new()
+	for p: Dictionary in w.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			v.set(p["name"], w.get(p["name"]))
+	v.indice = elenco.size()
+	v.danno *= danno
+	v.p_incendio *= fuoco
+	v.penetrazione *= penetra
+	if tracce >= 0:
+		v.tracciante_ogni = tracce
+	elenco.append(v)
+	_varianti[chiave] = v.indice
+	return v
 
 
 ## moltiplicatore di letalità del profilo: "arcade" o "realistica"
