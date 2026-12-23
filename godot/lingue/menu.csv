@@ -96,3 +96,78 @@ Today: survive the storm.,Today: survive the storm.,Oggi: resisti nella tempesta
 Today: survive the aces.,Today: survive the aces.,Oggi: resisti contro gli assi.,Hoy: resiste contra los ases.,Aujourd'hui : tiens face aux as.,Heute: überlebe die Asse.,今日：エースたちを生き残れ。,Hoje: resista contra os ases.
 BATTLES,BATTLES,BATTAGLIE,BATALLAS,BATAILLES,GEFECHTE,空戦,BATALHAS
 "Ten easy steps, three minutes.","Ten easy steps, three minutes.","Dieci passi facili, tre minuti.","Diez pasos fáciles, tres minutos.","Dix étapes faciles, trois minutes.","Zehn leichte Schritte, drei Minuten.",十の簡単な手順、三分。,"Dez passos fáceis, três minutos."
+OPEN BATTLE,OPEN BATTLE,BATTAGLIA APERTA,BATALLA ABIERTA,BATAILLE OUVERTE,OFFENE SCHLACHT,オープンバトル,BATALHA ABERTA
+FREE BATTLE,FREE BATTLE,BATTAGLIA LIBERA,BATALLA LIBRE,BATAILLE LIBRE,FREIE SCHLACHT,フリーバトル,BATALHA LIVRE
+The whole battle: go where you like.,The whole battle: go where you like.,Tutta la battaglia: vai dove vuoi.,Toda la batalla: ve adonde quieras.,Toute la bataille : allez où vous voulez.,"Die ganze Schlacht: flieg, wohin du willst.",戦場のすべて。行き先は自由。,A batalha inteira: vá aonde quiser.
+BATTLE OVER,BATTLE OVER,BATTAGLIA FINITA,BATALLA TERMINADA,BATAILLE TERMINÉE,SCHLACHT VORBEI,戦闘終了,BATALHA ENCERRADA
+WORKSHOP,WORKSHOP,OFFICINA,TALLER,ATELIER,WERKSTATT,整備場,OFICINA
+Points to spend,Points to spend,Punti da spendere,Puntos para gastar,Points à dépenser,Punkte zum Ausgeben,使えるポイント,Pontos para gastar
+This aircraft is yours.,This aircraft is yours.,Questo aereo è tuo.,Este avión es tuyo.,Cet avion est à vous.,Dieses Flugzeug gehört dir.,この機体はあなたのものです。,Este avião é seu.
+{} points: you have {},{0} points: you have {1},{0} punti: ne hai {1},{0} puntos: tienes {1},{0} points : vous en avez {1},{0} Punkte: du hast {1},{0}ポイント（所持 {1}）,{0} pontos: você tem {1}
+Then it costs {} points.,Then it costs {0} points.,Poi costa {0} punti.,Después cuesta {0} puntos.,Ensuite il coûte {0} points.,Danach kostet es {0} Punkte.,その後 {0}ポイントで購入。,Depois custa {0} pontos.
+First win the mission «{}».,First win the mission «{0}».,Prima vinci la missione «{0}».,Primero gana la misión «{0}».,Gagnez d'abord la mission « {0} ».,Gewinne zuerst die Mission „{0}“.,まず任務「{0}」に勝利。,Primeiro vença a missão «{0}».
+First finish operation {}.,First finish operation {0}.,Prima completa l'operazione {0}.,Primero completa la operación {0}.,Terminez d'abord l'opération {0}.,Schließe zuerst Operation {0} ab.,まず作戦{0}を完了。,Primeiro conclua a operação {0}.
+BUY,BUY,COMPRA,COMPRAR,ACHETER,KAUFEN,購入,COMPRAR
+UPGRADES,UPGRADES,POTENZIAMENTI,MEJORAS,AMÉLIORATIONS,VERBESSERUNGEN,強化,MELHORIAS
+Bombs,Bombs,Bombe,Bombas,Bombes,Bomben,爆弾,Bombas
+Rockets,Rockets,Razzi,Cohetes,Roquettes,Raketen,ロケット弾,Foguetes
+Fuel tank,Fuel tank,Serbatoio,Depósito,Réservoir,Tank,燃料タンク,Tanque
+Engine,Engine,Motore,Motor,Moteur,Motor,エンジン,Motor
+Armour,Armour,Corazza,Blindaje,Blindage,Panzerung,防弾装甲,Blindagem
+Stronger rounds that set more fires.,Stronger rounds that set more fires.,Colpi più forti che incendiano di più.,Balas más fuertes que incendian más.,Balles plus puissantes et plus incendiaires.,"Stärkere Geschosse, die öfter Brände legen.",威力が上がり、火災も起きやすくなる。,Tiros mais fortes que incendeiam mais.
+Bigger bomb blast.,Bigger bomb blast.,Bombe con scoppio più grande.,Explosión de bombas mayor.,Explosion des bombes plus forte.,Größere Bombenexplosion.,爆弾の爆発が大きくなる。,Explosão das bombas maior.
+Bigger rocket blast.,Bigger rocket blast.,Razzi con scoppio più grande.,Explosión de cohetes mayor.,Explosion des roquettes plus forte.,Größere Raketenexplosion.,ロケット弾の爆発が大きくなる。,Explosão dos foguetes maior.
+"Longer flight, slower leaks.","Longer flight, slower leaks.","Voli più lunghi, perdite più lente.","Vuelos más largos, fugas más lentas.","Vols plus longs, fuites plus lentes.","Längere Flüge, langsamere Lecks.",航続時間が延び、漏れが遅くなる。,"Voos mais longos, vazamentos mais lentos."
+More speed.,More speed.,Più velocità.,Más velocidad.,Plus de vitesse.,Mehr Tempo.,速度が上がる。,Mais velocidade.
+Less damage taken.,Less damage taken.,Si subiscono meno danni.,Recibes menos daño.,Moins de dégâts subis.,Weniger Schaden.,受けるダメージが減る。,Menos dano sofrido.
+Best level reached.,Best level reached.,Livello massimo.,Nivel máximo.,Niveau maximum.,Höchste Stufe erreicht.,最高レベル。,Nível máximo.
+{} points,{0} points,{0} punti,{0} puntos,{0} points,{0} Punkte,{0}ポイント,{0} pontos
+AMMUNITION BELT,AMMUNITION BELT,NASTRO DELLE MUNIZIONI,CINTA DE MUNICIÓN,BANDE DE MUNITIONS,MUNITIONSGURT,弾帯,FITA DE MUNIÇÃO
+All tracers,All tracers,Tutti traccianti,Todas trazadoras,Tout traçantes,Nur Leuchtspur,全弾曳光,Só traçantes
+No tracers,No tracers,Senza traccianti,Sin trazadoras,Sans traçantes,Ohne Leuchtspur,曳光弾なし,Sem traçantes
+Incendiary,Incendiary,Incendiarie,Incendiarias,Incendiaires,Brandmunition,焼夷弾,Incendiárias
+A tracer every few rounds.,A tracer every few rounds.,Un tracciante ogni pochi colpi.,Una trazadora cada pocas balas.,Une traçante tous les quelques coups.,Alle paar Schuss eine Leuchtspur.,数発ごとに曳光弾。,Uma traçante a cada poucos tiros.
+"Every round leaves a trail: easier to aim, a little weaker.","Every round leaves a trail: easier to aim, a little weaker.","Ogni colpo lascia la scia: si mira meglio, fa un po' meno male.","Cada bala deja estela: más fácil apuntar, algo más débil.","Chaque balle laisse une traînée : visée plus facile, un peu moins forte.","Jede Kugel zieht eine Spur: leichter zielen, etwas schwächer.",全弾が光跡を引く。狙いやすいが威力は少し下がる。,"Todo tiro deixa rastro: mira mais fácil, um pouco mais fraco."
+No trails: a little more damage.,No trails: a little more damage.,Nessuna scia: un po' più di danno.,Sin estelas: algo más de daño.,Sans traînées : un peu plus de dégâts.,Keine Spuren: etwas mehr Schaden.,光跡なし。威力が少し上がる。,Sem rastros: um pouco mais de dano.
+"Armour piercing incendiary: more fire, a little weaker.","Armour piercing incendiary: more fire, a little weaker.","Perforanti incendiarie: più incendi, un po' meno forti.","Perforantes incendiarias: más fuego, algo más débiles.","Perforantes incendiaires : plus de feu, un peu moins fortes.","Panzerbrand: mehr Feuer, etwas schwächer.",徹甲焼夷弾。炎上しやすいが威力は少し下がる。,"Perfurantes incendiárias: mais fogo, um pouco mais fracas."
+You,You,Tu,Tú,Vous,Du,あなた,Você
+Marksman,Marksman,Tiratore,Tirador,Tireur,Schütze,射撃手,Atirador
+Bomb aimer,Bomb aimer,Bombardiere,Bombardero,Bombardier,Bombenschütze,爆撃手,Bombardeiro
+Veteran,Veteran,Veterano,Veterano,Vétéran,Veteran,古参兵,Veterano
+No special skill.,No special skill.,Nessuna dote speciale.,Sin habilidad especial.,Aucun talent particulier.,Keine besondere Stärke.,特別な能力なし。,Sem habilidade especial.
+More damage with the guns.,More damage with the guns.,Più danni con le armi.,Más daño con las armas.,Plus de dégâts aux armes.,Mehr Schaden mit den Waffen.,機銃の威力が上がる。,Mais dano com as armas.
+Bigger bomb and rocket blasts.,Bigger bomb and rocket blasts.,Bombe e razzi scoppiano più forte.,Bombas y cohetes más potentes.,Bombes et roquettes plus puissantes.,Stärkere Bomben und Raketen.,爆弾とロケット弾の爆発が大きい。,Bombas e foguetes mais fortes.
+Takes less damage.,Takes less damage.,Incassa meno danni.,Recibe menos daño.,Encaisse moins de dégâts.,Steckt weniger Schaden ein.,受けるダメージが少ない。,Sofre menos dano.
+YOUR NAME,YOUR NAME,IL TUO NOME,TU NOMBRE,VOTRE NOM,DEIN NAME,あなたの名前,SEU NOME
+PLANE NAME,PLANE NAME,NOME DELL'AEREO,NOMBRE DEL AVIÓN,NOM DE L'AVION,NAME DER MASCHINE,機体の愛称,NOME DO AVIÃO
+DEDICATION,DEDICATION,DEDICA,DEDICATORIA,DÉDICACE,WIDMUNG,献辞,DEDICATÓRIA
+NUMBER,NUMBER,NUMERO,NÚMERO,NUMÉRO,NUMMER,機番,NÚMERO
+EMBLEM,EMBLEM,EMBLEMA,EMBLEMA,EMBLÈME,ABZEICHEN,エンブレム,EMBLEMA
+Lightning,Lightning,Fulmine,Rayo,Éclair,Blitz,稲妻,Raio
+Wave,Wave,Onda,Ola,Vague,Welle,波,Onda
+Ace of spades,Ace of spades,Asso di picche,As de picas,As de pique,Pik-Ass,スペードのエース,Ás de espadas
+Clover,Clover,Quadrifoglio,Trébol,Trèfle,Kleeblatt,四つ葉,Trevo
+Anchor,Anchor,Ancora,Ancla,Ancre,Anker,錨,Âncora
+Shark,Shark,Squalo,Tiburón,Requin,Hai,鮫,Tubarão
+TAIL BAND,TAIL BAND,FASCIA DI CODA,BANDA DE COLA,BANDE DE QUEUE,HECKBAND,尾部の帯,FAIXA DA CAUDA
+White,White,Bianca,Blanca,Blanche,Weiß,白,Branca
+Yellow,Yellow,Gialla,Amarilla,Jaune,Gelb,黄,Amarela
+Red,Red,Rossa,Roja,Rouge,Rot,赤,Vermelha
+Blue,Blue,Blu,Azul,Bleue,Blau,青,Azul
+Green,Green,Verde,Verde,Verte,Grün,緑,Verde
+Black,Black,Nera,Negra,Noire,Schwarz,黒,Preta
+HELMET,HELMET,CASCO,CASCO,CASQUE,HELM,飛行帽,CAPACETE
+Leather,Leather,Cuoio,Cuero,Cuir,Leder,革,Couro
+Khaki,Khaki,Cachi,Caqui,Kaki,Khaki,カーキ,Cáqui
+In the daily challenge only the looks count.,In the daily challenge only the looks count.,Nella sfida del giorno contano solo le scritte e i colori.,En el reto diario solo cuenta el aspecto.,"Dans le défi du jour, seule l'apparence compte.",In der Tagesaufgabe zählt nur das Aussehen.,デイリーチャレンジでは見た目だけが反映されます。,No desafio do dia só o visual conta.
+UNLOCK EVERYTHING (TEST),UNLOCK EVERYTHING (TEST),SBLOCCA TUTTO (PROVA),DESBLOQUEAR TODO (PRUEBA),TOUT DÉBLOQUER (ESSAI),ALLES FREISCHALTEN (TEST),すべて解放（テスト）,LIBERAR TUDO (TESTE)
+On: everything is free while testing.,On: everything is free while testing.,Acceso: in prova è tutto libero.,Activado: todo gratis para probar.,Activé : tout est gratuit pour l'essai.,An: zum Testen ist alles frei.,オン：テスト中はすべて無料。,Ligado: tudo livre para testar.
+Off: points and campaign count.,Off: points and campaign count.,Spento: contano punti e campagna.,Desactivado: cuentan puntos y campaña.,Désactivé : points et campagne comptent.,Aus: Punkte und Kampagne zählen.,オフ：ポイントと戦役が必要。,Desligado: contam pontos e campanha.
+{}: now in the workshop,{0}: now in the workshop,{0}: ora in officina,{0}: ya en el taller,{0} : disponible à l'atelier,{0}: jetzt in der Werkstatt,{0}：整備場で購入可能,{0}: agora na oficina
+White helmet,White,Bianco,Blanco,Blanc,Weiß,白,Branco
+Black helmet,Black,Nero,Negro,Noir,Schwarz,黒,Preto
+Red helmet,Red,Rosso,Rojo,Rouge,Rot,赤,Vermelho
+Blue helmet,Blue,Blu,Azul,Bleu,Blau,青,Azul
+No band,None,Nessuna,Ninguna,Aucune,Keins,なし,Nenhuma
+Draft: nothing is saved,Draft: nothing is saved,Bozza: non si salva niente,Borrador: no se guarda nada,Brouillon : rien n’est enregistré,Entwurf: nichts wird gespeichert,下書き：何も保存されません,Rascunho: nada é salvo
+Studio,Studio,Studio,Estudio,Studio,Studio,スタジオ,Estúdio

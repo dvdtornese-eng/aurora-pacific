@@ -84,8 +84,8 @@ func _init() -> void:
 		t.focus_entered.connect(func() -> void: mostra(t.id))
 		tessere.append(t)
 		add_child(t)
-	precedente.text = "<"
-	successiva.text = ">"
+	precedente.accessibility_name = "Precedente"
+	successiva.accessibility_name = "Successiva"
 	precedente.pressed.connect(cambia.bind(-1))
 	successiva.pressed.connect(cambia.bind(1))
 	tasto_indietro.pressed.connect(func() -> void: chiusa.emit())
@@ -228,7 +228,7 @@ func _gesto(e: InputEvent) -> void:
 
 func impagina(subito: bool = false) -> void:
 	var v: Viewport = get_viewport()
-	var p: float = KitMenu.punto(v)
+	var p: float = KitMenu.punto_scena(v)   # su computer e tablet scritte e tasti crescono
 	var area: Rect2 = KitMenu.area(v)
 	var vista: Vector2 = v.get_visible_rect().size
 	_p = p
@@ -236,8 +236,10 @@ func impagina(subito: bool = false) -> void:
 	var in_piedi: bool = area.size.x < area.size.y
 	var testa: float = ALTA_TESTA * p
 	var spazio: float = SPAZIO * p
-	for b: Button in [tasto_indietro, precedente, successiva, tasto_vola] + atti:
+	for b: Button in [tasto_vola] + atti:
 		KitMenu.vesti(b, p)
+	KitMenu.icona(precedente, "precedente", p, 24.0)
+	KitMenu.icona(successiva, "avanti", p, 24.0)
 	# la scheda: in piedi sta in fondo ed è larga quanto lo schermo, di lato è una colonna a destra. Il suo fondo arriva
 	# sempre ai bordi veri dello schermo
 	var bassa: bool = not in_piedi and area.size.y < 480.0 * p
@@ -256,13 +258,16 @@ func impagina(subito: bool = false) -> void:
 		fondo = Rect2(0.0, rett.position.y, vista.x, vista.y - rett.position.y)
 	_scheda.position = fondo.position
 	_scheda.size = fondo.size
-	var s: StyleBoxFlat = KitMenu.stile(TemaUI.NOTTE, Color(TemaUI.OTTONE, 0.8), 0.0, 0.0, 14.0 * p)
+	var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.NOTTE, 0.97), Color(TemaUI.AMBRA, 0.45), 0.0, 0.0, 18.0 * p)
 	s.set_corner_radius_all(0)
-	if in_piedi:
-		s.border_width_top = int(3.0 * p)
+	if in_piedi:       # il foglio sale dal basso, con gli angoli tondi e un filo d'ambra
+		s.border_width_top = int(2.0 * p)
+		s.corner_radius_top_left = int(22.0 * p)
+		s.corner_radius_top_right = int(22.0 * p)
 	else:
-		s.border_width_left = int(3.0 * p)
+		s.border_width_left = int(2.0 * p)
 	_scheda.add_theme_stylebox_override("panel", s)
+	KitMenu.luce(_scheda, 0.06, 0.22, 0.0)
 	var x: float = rett.position.x
 	var y: float = rett.position.y + bordo
 	_impagina_testa_scheda(Rect2(x, y, largo, alta_testa), bassa)
@@ -296,9 +301,9 @@ func impagina(subito: bool = false) -> void:
 			b.get_theme_stylebox(stile).content_margin_right = 4.0 * p
 		var atto: String = Traduzioni.t(StatoCampagna.ATTI[i])
 		var posto: float = b.size.x - 10.0 * p
-		if TemaUI.corpo_adatto("III · " + atto, TemaUI.titoli(), int(16.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), posto) > 0:
+		if TemaUI.corpo_adatto("III · " + atto, TemaUI.voci(), int(16.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), posto) > 0:
 			atto = "%s · %s" % ["III".left(i + 1), atto]   # il numero solo se ci sta
-		KitMenu.adatta(b, atto, TemaUI.titoli(), 16.0, posto, p)
+		KitMenu.adatta(b, atto, TemaUI.voci(), 16.0, posto, p)
 	carta.position = Vector2.ZERO
 	carta.size = Vector2(vista.x, fondo.position.y) if in_piedi else Vector2(fondo.position.x, vista.y)
 	_posto = Rect2(libera.position.x, libera.position.y + testa, libera.size.x, y_atti - libera.position.y - testa).grow(-4.0 * p)
@@ -308,13 +313,12 @@ func impagina(subito: bool = false) -> void:
 
 func _impagina_testata(r: Rect2) -> void:
 	var p: float = _p
+	KitMenu.icona(tasto_indietro, "indietro", p, 22.0)
 	tasto_indietro.size = Vector2(r.size.y, r.size.y)
 	tasto_indietro.position = r.position
-	tasto_indietro.text = "×"
-	KitMenu.carattere(tasto_indietro, TemaUI.testo(), 24.0 * p)
 	var stelle: String = "%d/%d" % [StatoCampagna.stelle_in_tutto(), 3 * targhe.size() * tessere.size()]
 	var w: float = 78.0 * p
-	KitMenu.adatta(_totale, stelle, TemaUI.testo(), 15.0, w, p)
+	KitMenu.adatta(_totale, stelle, TemaUI.note(), 15.0, w, p)
 	_totale.size = Vector2(w, r.size.y)
 	_totale.position = Vector2(r.end.x - w, r.position.y)
 	_stella.size = Vector2(18.0, 18.0) * p
@@ -324,9 +328,9 @@ func _impagina_testata(r: Rect2) -> void:
 	var scritta: String = Traduzioni.t("CAMPAIGN")
 	# chi arriva qui deve capire subito che può scegliere qualunque missione (se la riga ci sta)
 	var aperta: String = scritta + " · " + Traduzioni.t("ALL OPEN")
-	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.titoli(), int(24.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
+	if not StatoCampagna.graduale and TemaUI.corpo_adatto(aperta, TemaUI.voci(), int(24.0 * p), int(ceil(TemaUI.CORPO_MINIMO * p)), largo) > 0:
 		scritta = aperta
-	KitMenu.adatta(_titolo, scritta, TemaUI.titoli(), 24.0, largo, p)
+	KitMenu.adatta(_titolo, scritta, TemaUI.voci(), 24.0, largo, p)
 	_titolo.position = Vector2(x, r.position.y)
 	_titolo.size = Vector2(largo, r.size.y)
 	for l: Label in [_titolo, _totale]:
@@ -339,19 +343,18 @@ func _impagina_testa_scheda(r: Rect2, bassa: bool) -> void:
 	var freccia: Vector2 = Vector2(46.0 * p, maxf(44.0 * p, r.size.y - 8.0 * p))
 	for b: Button in [precedente, successiva]:
 		b.size = freccia
-		KitMenu.carattere(b, TemaUI.titoli(), 30.0 * p)
 	var y_freccia: float = r.get_center().y - freccia.y * 0.5
 	precedente.position = Vector2(r.position.x, y_freccia)
 	successiva.position = Vector2(r.end.x - freccia.x, y_freccia)
 	var x: float = r.position.x + freccia.x + 8.0 * p
 	var largo: float = r.size.x - 2.0 * (freccia.x + 8.0 * p)
-	KitMenu.adatta(_nome, Traduzioni.t(StatoCampagna.OPERAZIONI[operazione - 1]["nome"]), TemaUI.titoli(), 21.0, largo, p)
-	KitMenu.adatta(_conto, "%d/%d" % [StatoCampagna.stelle(operazione), 3 * tessere.size()], TemaUI.testo(), 13.0, largo, p)
+	KitMenu.adatta(_nome, Traduzioni.t(StatoCampagna.OPERAZIONI[operazione - 1]["nome"]), TemaUI.voci(), 21.0, largo, p)
+	KitMenu.adatta(_conto, "%d/%d" % [StatoCampagna.stelle(operazione), 3 * tessere.size()], TemaUI.note(), 13.0, largo, p)
 	var w_stelle: float = _largo_di(_conto) + 18.0 * p
 	var w_periodo: float = largo - (w_stelle + 12.0 * p if bassa else 0.0)
-	KitMenu.adatta(_periodo, Traduzioni.t("OPERATION {}", [operazione]) + " · " + StatoCampagna.periodo(operazione), TemaUI.testo(), 14.0, w_periodo, p)
+	KitMenu.adatta(_periodo, Traduzioni.t("OPERATION {}", [operazione]) + " · " + StatoCampagna.periodo(operazione), TemaUI.note(), 14.0, w_periodo, p)
 	if _largo_di(_periodo) > w_periodo:   # il numero è già sulla targa: se lo spazio non basta restano i mesi
-		KitMenu.adatta(_periodo, StatoCampagna.periodo(operazione), TemaUI.testo(), 14.0, w_periodo, p)
+		KitMenu.adatta(_periodo, StatoCampagna.periodo(operazione), TemaUI.note(), 14.0, w_periodo, p)
 	_nome.position = r.position + Vector2(freccia.x + 8.0 * p, 0.0)
 	_nome.size = Vector2(largo, 25.0 * p)
 	_periodo.position = Vector2(x, r.position.y + 25.0 * p)
@@ -389,7 +392,8 @@ func _scritte() -> void:
 	var m: Dictionary = StatoCampagna.missione(missione)
 	var stato: StatoCampagna.Stato = StatoCampagna.stato(missione)
 	var ruolo: String = {"principale": "MAIN MISSION", "finale": "FINAL MISSION", "secondaria": "SIDE MISSION", "giapponese": "JAPANESE SIDE"}[m["ruolo"]]
-	KitMenu.adatta(_dati, Traduzioni.t(ruolo), TemaUI.titoli(), 15.0, _dati.size.x, p)
+	KitMenu.adatta(_dati, Traduzioni.t(ruolo), TemaUI.voci(), 16.0, _dati.size.x, p)
+	_dati.add_theme_color_override("font_color", TemaUI.AMBRA)
 	var sotto: String = StatoCampagna.giorno(m["data"])
 	if stato == StatoCampagna.Stato.CHIUSA:
 		sotto = Traduzioni.t("Opens after {}", [StatoCampagna.titolo(StatoCampagna.attesa(missione))])
@@ -397,9 +401,9 @@ func _scritte() -> void:
 		sotto = Traduzioni.t("COMING SOON") + " · " + sotto
 	else:
 		sotto = TestiMissione.testo(missione + ".luogo").get_slice(". ", 0)
-	TesseraMissione.scrivi(_luogo, sotto, TemaUI.testo(), 14.0, p)
+	TesseraMissione.scrivi(_luogo, sotto, TemaUI.note(), 14.0, p)
 	tasto_vola.visible = StatoCampagna.si_gioca(missione)
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 28.0, tasto_vola.size.x - 24.0 * p, p)
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 28.0, tasto_vola.size.x - 24.0 * p, p)
 
 
 # ---------------------------------------------------------------- la carta

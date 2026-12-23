@@ -3,14 +3,15 @@ extends RefCounted
 ## Il volo scelto nel menu: lo riempie il menu prima di chiedere «gioca», lo legge chi prepara la partita.
 ## Resta in memoria fra un menu e l'altro, così tornando dal volo si ritrova la stessa scelta.
 
-const MODALITA: Array[StringName] = [&"campagna", &"scuola", &"dogfight", &"sopravvivenza", &"libera", &"giorno"]
+const MODALITA: Array[StringName] = [&"campagna", &"atollo", &"scuola", &"dogfight", &"sopravvivenza", &"libera", &"giorno"]
 ## i razzi tornano nella lista quando il motore li saprà sparare (nucleo/missione/ordigno.gd non li ha)
 const CARICHI: Array[StringName] = [&"pulito", &"bombe"]
 ## la frase inglese di ogni carico (è anche la chiave di traduzione)
 const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"bombe": "BOMBS"}
-const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
-## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i quattro voli devono starci tutti
+const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "OPEN BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "FREE BATTLE", &"giorno": "DAILY CHALLENGE"}
+## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
+	&"atollo": "The whole battle: go where you like.",
 	&"scuola": "Ten easy steps, three minutes.",
 	&"dogfight": "Three waves and an ace.",
 	&"sopravvivenza": "Keep your carrier afloat.",
@@ -28,9 +29,10 @@ static var missione_campagna: StringName = &""   ## l'ultima scelta in campagna,
 static var _pronte: Array[StringName] = []
 
 
-## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo lasciano il posto al caccia della loro parte
+## un volo libero si vola con l'aereo dell'hangar. Quelli senza ancora i dati di volo, o non ancora propri (officina),
+## lasciano il posto al caccia della loro parte
 static func aereo_libero(id: StringName) -> StringName:
-	if FileAccess.file_exists("res://dati/aerei/%s.json" % id):
+	if FileAccess.file_exists("res://dati/aerei/%s.json" % id) and RegoleOfficina.posseduto(Archivio.officina(), String(id)):
 		return id
 	return &"a6m" if ScritturaModi.parte_di(id) == "giappone" else StringName(Modi.RISERVA)
 
@@ -102,9 +104,18 @@ static func scegli(nuova_modalita: StringName, id_missione: StringName = &"") ->
 		carico = &"pulito"
 
 
-## razzi e bombe: solo nelle missioni d'attacco della campagna e nella battaglia libera, mai nel dogfight
+## razzi e bombe: solo nelle missioni d'attacco della campagna, nella battaglia libera e in quella infinita, mai nel dogfight
 static func carico_previsto() -> bool:
-	return modalita == &"libera" or (modalita == &"campagna" and bool(dati_missione(missione_campagna)["attacco"]))
+	return modalita in [&"libera", &"atollo"] or (modalita == &"campagna" and bool(dati_missione(missione_campagna)["attacco"]))
+
+
+## la parola sul tasto: con certi caccia «bombe» vuol dire razzi (Hellcat, Corsair, Thunderbolt), e il tasto deve dirlo
+static func nome_carico() -> String:
+	if carico == &"bombe" and modalita in [&"libera", &"atollo"]:
+		var tipi: Array = Ordigno.CARICHI.get(StringName(ModoLibera.CARICHI.get(String(aereo_libero(aereo)), ModoLibera.CARICHI[""])), [])
+		if not tipi.is_empty() and Ordigno.RAZZI.has(tipi[0]):
+			return "ROCKETS"
+	return NOMI_CARICHI[carico]
 
 
 static func prossimo_carico() -> void:

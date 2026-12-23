@@ -53,7 +53,7 @@ func _draw() -> void:
 		fondo = fondo.lightened(0.15)
 	draw_circle(c, r, fondo, true, -1.0, true)
 	draw_circle(c, r, bordo, false, 2.0 * punto, true)
-	var font: Font = TemaUI.titoli()
+	var font: Font = TemaUI.voci()
 	var corpo: int = int(16.0 * punto)
 	var testo: String = str(numero)
 	var misura: Vector2 = font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo)

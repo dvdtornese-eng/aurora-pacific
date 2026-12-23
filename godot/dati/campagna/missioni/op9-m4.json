@@ -108,7 +108,7 @@
   {"id": "scappano", "se": {"tipo": "dopo", "innesco": "se_ne_vanno", "secondi": 6}, "allora": [{"tipo": "radio", "battuta": "op9-m4.radio.scappano", "da": "giocatore"}]},
   {"id": "con_niente", "se": {"tipo": "dopo", "innesco": "se_ne_vanno", "secondi": 12}, "allora": [{"tipo": "radio", "battuta": "op9-m4.radio.con_niente", "da": "capo"}]}
  ],
- "ripiego_modelli": {"chikuma": "mogami", "haguro": "mogami", "kongo": "haruna"},
+ "ripiego_modelli": {"chikuma": "tone", "haguro": "mogami", "kongo": "haruna"},
  "storici": [
   {"campo": "ambiente.ora", "fatto": "La squadra di Kurita aprì il fuoco sulle portaerei di scorta verso le 07:00; il combattimento durò fino alle 09:25 circa. Qui comincia alle 07:36 e le ore diventano minuti", "fonti": ["F3", "F28"]},
   {"campo": "inneschi.via", "fatto": "Le granate giapponesi portavano un colorante, diverso per ogni nave: le colonne d'acqua erano rosa, verdi, rosse, gialle, viola", "fonti": ["F28"]},

@@ -74,6 +74,7 @@ func _banco(missione: String, p: Missione = null, formato: String = "iphone-di-l
 	Sessione.inizia(partita, { "id": missione }, 1, b.comandi)
 	b.inquadra()
 	b.passi()
+	b.ui.chiudi_taccuino()     # chi gioca lo chiude con un tocco
 	return b
 
 
@@ -154,6 +155,8 @@ func prova_strumenti_che_si_rompono() -> void:
 	for nome: StringName in HudVolo.STRUMENTI:
 		_evento(b, Evento.Tipo.STRUMENTO, nome, 0.0)
 	Sessione.inizia(Missione.new(), { "id": "op3-m2" }, 2, b.comandi)
+	b.passi()
+	b.ui.chiudi_taccuino()
 	b.passi()
 	for pezzo: Control in [b.hud.carta, b.hud.kmh, b.hud.quota, b.hud.radio_rotta]:
 		verifica(pezzo.guasto < 0.0, "missione ricominciata: %s sano" % pezzo.name)
@@ -380,6 +383,8 @@ func prova_il_mirino_di_caduta_aspetta_l_ordine() -> void:
 	var banco: Banco = _banco("")
 	Sessione.inizia(Battaglia.new(), Campagna.missione(&"op7-g1"), 1, banco.comandi)
 	banco.passi(2)
+	banco.ui.chiudi_taccuino()
+	banco.passi()
 	verifica(banco.hud.caduta.trattieni, "e in volo l'HUD lo dice al mirino")
 	banco.smonta()
 
@@ -793,10 +798,10 @@ func prova_c_e_sempre_dove_andare() -> void:
 		uguale(_quanti(b, Segni.Specie.OBIETTIVO_FUORI, lontano.id), 1, "%s: la freccia verso chi c'è, anche lontano" % formato)
 		lontano.pos = io.pos + Vector3(0, 0, -4800)
 		b.passi(3)
-		uguale(_quanti(b, Segni.Specie.LUOGO, lontano.id), 1, "%s: davanti al muso, il segno sta su di lui" % formato)
+		uguale(_quanti(b, Segni.Specie.RIQUADRO, lontano.id), 1, "%s: davanti al muso, lo si traguarda e ha la sua sagoma" % formato)
 		lontano.visto_come = &"ignoto"
 		b.passi(3)
-		uguale(conta.call(b), 0, "%s: chi non si sa chi sia non lo indica nessuno" % formato)
+		uguale(_quanti(b, Segni.Specie.LUOGO) + _quanti(b, Segni.Specie.OBIETTIVO_FUORI) + _quanti(b, Segni.Specie.FRECCIA), 0, "%s: chi non si sa chi sia non lo indica nessuno" % formato)
 		lontano.visto_come = &""
 		p.aggiungi(&"a6m", Mezzo.GIAPPONE, io.pos + Vector3(0, 0, 1500), 110.0)
 		b.passi(3)

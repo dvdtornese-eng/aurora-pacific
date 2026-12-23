@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Ricavato da «nagara»: Incrociatore classe Nagara fatto con Meshy sull'account di Davide il 22/12/2026 da una fotografia dell'Abukuma del 1941 (dominio pubblico in Giappone); originale senza texture di 1.760.120 triangoli, 42 MB, fuori dal repository",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Forma ricavata dalla nave «nagara» con strumenti/modelli/parente.py: un solo fumaiolo, scafo più corto."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Ricavato da «nagara»: Rilievo dell'originale di Meshy, tinte del 1941 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Colore da lontano preso dalle immagini di «nagara»."
+  }
+ ]
+}

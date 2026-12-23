@@ -39,9 +39,13 @@ func mostra(missione: StringName, p: float) -> void:
 	stato = StatoCampagna.stato(id)
 	KitMenu.vesti(self, p)
 	if scelta:
-		var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.INCHIOSTRO, 0.98), TemaUI.AMBRA, 2.0 * p)
+		var s: StyleBoxFlat = KitMenu.stile(Color(TemaUI.AMBRA.darkened(0.72), 0.96), TemaUI.AMBRA, 2.0 * p, 0.0, 10.0 * p)
+		s.shadow_color = Color(TemaUI.AMBRA, 0.30)
+		s.shadow_offset = Vector2.ZERO
+		s.set_corner_radius_all(int(10.0 * p))
 		for quale: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			add_theme_stylebox_override(quale, s)
+	KitMenu.luce(self, 0.14 if scelta else 0.08, 0.20, 0.26)
 	var aperta: bool = StatoCampagna.si_gioca(id)
 	var x: float = (SEGNO + 14.0) * p
 	var largo: float = size.x - x - 6.0 * p
@@ -51,7 +55,7 @@ func mostra(missione: StringName, p: float) -> void:
 	_titolo.position = Vector2(x, su + 3.0 * p)
 	_titolo.size = Vector2(largo, alto - riga - 5.0 * p)
 	_titolo.add_theme_color_override("font_color", TemaUI.AMBRA if scelta else (TemaUI.CREMA if aperta else TemaUI.SPENTO))
-	scrivi(_titolo, StatoCampagna.titolo(id), TemaUI.titoli(), 17.0 if size.y < 90.0 * p else 20.0, p)
+	scrivi(_titolo, StatoCampagna.titolo(id), TemaUI.voci(), 17.0 if size.y < 90.0 * p else 20.0, p)
 	var y: float = su + alto - riga - 2.0 * p
 	if _stelle != null:
 		remove_child(_stelle)
@@ -74,7 +78,7 @@ func mostra(missione: StringName, p: float) -> void:
 	_sotto.size = Vector2(largo - scarto, riga)
 	_sotto.add_theme_color_override("font_color", TemaUI.AMBRA if prossima else TemaUI.SPENTO)
 	if not scritta.is_empty():
-		KitMenu.adatta(_sotto, Traduzioni.t(scritta), TemaUI.testo(), 12.0, largo - scarto, p)
+		KitMenu.adatta(_sotto, Traduzioni.t(scritta), TemaUI.note(), 12.0, largo - scarto, p)
 	queue_redraw()
 
 
@@ -121,7 +125,7 @@ func _draw() -> void:
 	if stato == StatoCampagna.Stato.CHIUSA:
 		_lucchetto(c)
 	elif ruolo in ["principale", "finale"]:
-		var font: Font = TemaUI.titoli()
+		var font: Font = TemaUI.voci()
 		var corpo: int = int(14.0 * punto)
 		var testo: String = String(id).right(1)
 		var misura: Vector2 = font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo)

@@ -6,6 +6,7 @@ extends Node
 ## e ricevono, se ce l'hanno,  imposta_missione(dati: Dictionary)  e, dopo il volo,  imposta_esito(p: Partita).
 ## Da riga di comando, dopo `--`:  --scena=volo  --missione=op3-m1  --seme=7  --profilo=mobile   (servono a prove, foto e misure)
 ## Nei voli liberi anche  --aereo=f6f  --carico=pieno
+## Con ?bozza=1 nel browser o --bozza=<file> si prova una missione dello studio (avvio/bozza.gd): non salva niente.
 
 signal scena_cambiata(nome: StringName)
 
@@ -23,6 +24,7 @@ const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const SMESSA: float = 0.4                  ## e quando è chi gioca a dire basta (battaglia infinita)
 const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
@@ -33,13 +35,16 @@ var seme: int = 0
 ## le prove ci mettono una partita e dei comandi finti
 var nuova_partita: Callable = func() -> Partita: return _crea(PARTITA_VERA) as Partita
 var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) as SorgenteComandi
+var argomenti: PackedStringArray = OS.get_cmdline_user_args()   ## le prove ci mettono i loro
 
 var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
+var _musica_schermate: MusicaMenu = null   ## una sola per tutte le schermate, così passa dall'una all'altra senza buchi
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
 var _finale: Node = null                   ## la giocata migliore, rivista prima del risultato (RipresaFinale: nasce col primo volo)
 var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richiesta vince
+var _marchio: CanvasLayer = null           ## la scritta «bozza», finché se ne prova una
 
 @onready var sipario: Sipario = $Sipario
 
@@ -47,29 +52,55 @@ var _chiesta: StringName = &""             ## il cambio in corso: l'ultima richi
 func _ready() -> void:
 	Sessione.partita_finita.connect(_partita_finita)
 	var opzioni: Dictionary[String, String] = {}
-	for a: String in OS.get_cmdline_user_args():
+	for a: String in argomenti:
 		opzioni[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	if opzioni.has("profilo"):
 		Impostazioni.salva_su_disco = false
 		Impostazioni.scrivi("grafica/profilo", opzioni["profilo"])
 	seme = opzioni.get("seme", "0").to_int()
+	var scritta: String = "" if opzioni.has("missione") else Bozza.chiesta(opzioni)
+	var bozza: Dictionary = Bozza.leggi(scritta)
+	if not bozza.is_empty():               # prima di ogni schermata: nessuna deve leggere la carriera vera
+		Bozza.apri(Bozza.testi(scritta))
+		missione = bozza
+		_marchio = Bozza.marchio()
+		add_child(_marchio)
 	if opzioni.has("missione"):
 		scegli(StringName(opzioni["missione"]), {"aereo": opzioni.get("aereo", ""), "carico": opzioni.get("carico", "pulito")})
-	var prima: StringName = StringName(opzioni.get("scena", "menu" if esiste(&"menu") else "volo"))
+	var prima: StringName = StringName(opzioni.get("scena", "briefing" if Bozza.aperta and esiste(&"briefing") else "menu" if esiste(&"menu") else "volo"))
 	# all'avvio del gioco vero la schermata d'attesa sta sopra tutto finché risorse e shader non sono pronti.
 	# Prove (senza schermo), foto e misure che chiedono una scena o una missione vanno dritte.
 	var attesa: Attesa = null
-	if not opzioni.has("scena") and not opzioni.has("missione") and Attesa.serve():
+	if not opzioni.has("scena") and not opzioni.has("missione") and not Bozza.aperta and Attesa.serve():
 		attesa = (load(ATTESA) as PackedScene).instantiate() as Attesa
 		add_child(attesa)
 		await attesa.pronta
 	if opzioni.has("missione"):
 		await _fai_arrivare()
+	elif Bozza.aperta and not await _fai_arrivare():
+		_lascia_la_bozza()
+		prima = &"menu" if esiste(&"menu") else &"volo"
 	await vai(prima)
 	if attesa != null:
 		attesa.congeda()
 		# si guarda il menu: intanto scende ciò che servirà alla prossima missione
 		Pacchetti.anticipa(Pacchetti.della_missione(Campagna.missione(StatoCampagna.prossima())))
+
+
+func _exit_tree() -> void:
+	_lascia_la_bozza()
+
+
+## dalla bozza si torna al gioco vero: la partita in sospeso era sua e non si riprende, e resta scelta la missione com'è nel gioco
+func _lascia_la_bozza() -> void:
+	if not Bozza.aperta:
+		return
+	Bozza.chiudi()
+	Sessione.ripresa = null
+	_da_ripresa = false
+	if _marchio != null:
+		_marchio.queue_free()
+		_marchio = null
 
 
 ## un oggetto di un'altra area, o niente se quell'area non ha ancora consegnato
@@ -138,6 +169,7 @@ func vai(nome: StringName) -> void:
 	if nome != scena:
 		Vestito.dimentica()
 	_provvedi(nome)
+	_musica_di(nome)
 	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
 	scena = nome
 	if nome == &"volo":
@@ -158,6 +190,19 @@ func vai(nome: StringName) -> void:
 		if not is_inside_tree():            # il gioco si sta chiudendo
 			return
 	sipario.apri()
+
+
+## la colonna sonora fuori dal volo (Davide, 23/12: «non c'è musica nel menu»); in volo la fa il direttore dell'audio
+func _musica_di(nome: StringName) -> void:
+	if nome == &"volo":
+		if _musica_schermate != null:
+			_musica_schermate.lascia()
+			_musica_schermate = null
+		return
+	if _musica_schermate == null:
+		_musica_schermate = MusicaMenu.new()
+		add_child(_musica_schermate)
+	_musica_schermate.sotto_le_voci(nome == &"briefing")
 
 
 ## al briefing si comincia a caricare il volo; in volo e al rapporto finale si tiene, per chi riprova; altrove si butta
@@ -181,6 +226,7 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 			if not await _fai_arrivare():
 				missione = prima            # dal rapporto finale si può ancora riprovare quella
 				return
+			_lascia_la_bozza()
 			vai(&"briefing" if esiste(&"briefing") and not Modi.ha(StringName(missione["id"])) else &"volo")
 		&"vola", &"riprova":
 			if azione == &"riprova" and Modi.ha(StringName(missione.get("id", ""))):
@@ -193,8 +239,14 @@ func _chiede(azione: StringName, dati: Dictionary = {}) -> void:
 			_da_ripresa = Sessione.ripresa != null
 			vai(&"volo")
 		&"vai":
+			if StringName(dati["scena"]) == &"menu":
+				_chiede(&"menu")
+				return
 			vai(StringName(dati["scena"]))
 		&"menu":
+			if Bozza.aperta:
+				_lascia_la_bozza()
+				scegli(StringName(missione["id"]))
 			vai(&"menu" if esiste(&"menu") else &"volo")
 		&"esci":
 			get_tree().quit()
@@ -224,12 +276,13 @@ func _comincia_il_volo() -> void:
 	missione["volo"] = {"profilo": Impostazioni.leggi("volo/profilo"), "aiuti": Impostazioni.leggi("volo/aiuti")}
 	if not missione.has("difficolta"):
 		missione["difficolta"] = Impostazioni.leggi("gioco/difficolta")
+	RegoleOfficina.in_missione(Archivio.officina(), missione)
 	FaseProva.metti(missione)
 	Sessione.inizia(p, missione, seme if seme != 0 else (randi() & 0x7fffffff) + 1, comandi)
 	if missione.has("scuola"):
 		attuale.add_child((load(SEGNI_SCUOLA) as GDScript).new(attuale) as Node)
 	var via: String = FILMATI % missione.get("id", "")
-	if FileAccess.file_exists(via):
+	if not Bozza.aperta and FileAccess.file_exists(via):   # il filmato inquadra chi c'era nella missione di partenza
 		var f: Filmato = Filmato.da_file(via)
 		if f != null:
 			(attuale as ScenaVolo).regia.proietta(f)
@@ -251,7 +304,7 @@ func _partita_finita(_esito: StringName) -> void:
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa
 	else:
-		await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
+		await get_tree().create_timer(SMESSA if p.smessa else DOPO_LA_FINE, false, false, true).timeout
 		if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
 			return
 	if not esiste(&"debriefing"):

@@ -18,3 +18,8 @@ Davide ha autorizzato a pubblicare senza chiedere. Lucchetto del Semaforo, commi
 
 ## Vecchio gioco web (`app-sorgenti/aurora-squadron/pacifico/`)
 Congelato: solo correzioni gravi, seguendo il suo `CLAUDE.md` e `PROPRIETA.json`. Se tocca `src/` o `index.html`: `npm run build` verde e riga `Provato: iPhone, iPad, Mac`. Una modifica alle prove sui dispositivi passa da un ramo `claude/webkit-<nome>` e il commit porta `WebKit: <sha>`.
+11. **Compattare** a consegna fatta.
+12. **Una sola prova completa** per consegna; intanto si rifanno solo i gruppi rotti. Meglio pochi giri pieni.
+13. **Mai rileggere** file non cambiati.
+14. **Log**: si leggono e si riportano solo le righe d'errore.
+15. **Pochi aggiornamenti** di stato e nessun controllo a orario: si aspetta che arrivi la consegna o l'esito.

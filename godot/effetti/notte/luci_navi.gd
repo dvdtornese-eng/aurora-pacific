@@ -11,6 +11,7 @@ const FIANCO := Color(1.0, 0.70, 0.36)
 const VICINA: float = 2600.0                 ## m: entro questa distanza le file sono fitte
 const FILE_FITTE: int = 9                    ## lampade per lato
 const FILE_RADE: int = 5
+const POSTI_A_NAVE: int = 12                 ## con una flotta intera accesa si vedono le più vicine: il resto dei posti serve agli incendi
 const SI_ACCENDE: float = 0.9                ## s
 const CIELO: float = 620.0                   ## m: quanto sale il proiettore
 const SALE: Vector3 = Vector3(0.045, 1.0, 0.03)
@@ -34,7 +35,7 @@ func fotogramma(viste: Dictionary[int, VistaMezzo], occhio: Vector3, luci: LuciN
 		accese.append(n)
 	# le più vicine per prime: se i posti finiscono, mancano le luci in fondo
 	accese.sort_custom(func(a: Nave, b: Nave) -> bool: return a.pos.distance_squared_to(occhio) < b.pos.distance_squared_to(occhio))
-	for n: Nave in accese:
+	for n: Nave in accese.slice(0, luci.posti / POSTI_A_NAVE):
 		var forza: float = smoothstep(0.0, SI_ACCENDE, Mondo.tempo - _da[n.id])
 		if n.classe == &"portaerei":
 			_ponte(n, occhio, forza, luci)

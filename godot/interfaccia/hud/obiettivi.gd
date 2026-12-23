@@ -57,6 +57,25 @@ func evento(e: Evento, io: int) -> void:
 				_colpite[e.chi] = true
 
 
+## i mezzi e i posti di un obiettivo solo ("" = i segni che la missione tiene fuori dagli obiettivi): per la guida, che dice che cosa
+## fare adesso (`PassoVolo`)
+func di(p: Partita, dati: Dictionary, id: String, senza_carico: bool) -> Dictionary:
+	var elenco: Array = _valide(p, dati.get("segna", []), senza_carico)
+	if id != "":
+		var scritto: Dictionary = {"id": id}
+		for o: Dictionary in dati.get("obiettivi", []):
+			if o["id"] == id:
+				scritto = o
+		elenco = _voci(p, dati, scritto, senza_carico)
+	var posti: PackedVector3Array = []
+	var casa: bool = false
+	for voce: Dictionary in elenco:
+		for posto: Vector3 in _posti(p, dati, voce):
+			posti.append(posto)
+			casa = casa or voce.get("casa", false)
+	return {"mezzi": _mezzi(p, elenco), "posti": posti, "casa": casa}
+
+
 ## gli id dei mezzi da segnare adesso. `senza_carico`: non c'è più niente da sganciare
 func segnati(p: Partita, dati: Dictionary, senza_carico: bool) -> PackedInt32Array:
 	var v: PackedInt32Array = []

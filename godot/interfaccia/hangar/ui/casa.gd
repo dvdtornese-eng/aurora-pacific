@@ -1,13 +1,13 @@
 class_name PaginaCasa
 extends Control
-## La prima schermata. L'aereo è il protagonista: attorno restano il titolo, tre tasti grandi sotto il pollice sinistro (campagna,
-## battaglie, hangar), VOLA sotto il destro con sopra che cosa si vola, e in alto a destra pilota e impostazioni.
+## La prima schermata. L'aereo è il protagonista: attorno restano il titolo, quattro tasti grandi sotto il pollice sinistro (campagna,
+## scuola di volo, battaglie, hangar), VOLA sotto il destro con sopra che cosa si vola, e in alto a destra pilota e impostazioni.
 
 signal vola
-signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"hangar", &"pilota", &"impostazioni"; nel browser &"esci" e &"intero"
+signal voce(quale: StringName)   ## &"volo" (che cosa si vola: duelli, battaglie, sfida del giorno), &"campagna", &"scuola" (si parte subito), &"hangar", &"pilota", &"impostazioni"; nel browser &"esci", &"intero" e, per l'amministratore, &"studio"
 signal trascina(quanto: float)   ## il dito gira l'aereo, in radianti
 
-const GRANDI: Array[Array] = [[&"campagna", "CAMPAIGN", "campagna"], [&"volo", "BATTLES", "battaglie"], [&"hangar", "HANGAR", "hangar"]]
+const GRANDI: Array[Array] = [[&"campagna", "CAMPAIGN", "campagna"], [&"scuola", "SCHOOL", "scuola"], [&"volo", "BATTLES", "battaglie"], [&"hangar", "HANGAR", "hangar"]]
 const PICCOLI: Array[Array] = [[&"pilota", "PILOT", "pilota"], [&"impostazioni", "SETTINGS", "impostazioni"]]
 const SEGNI: String = "res://interfaccia/hangar/ui/segni/%s.svg"
 const LATO: float = 48.0                             ## punti: i tasti tondi in alto
@@ -66,6 +66,12 @@ func _tasto(quale: StringName, genere: String, segno: String) -> Button:
 	return b
 
 
+## la porta dello studio delle missioni: c'è solo se il menu la chiede (il sito lo apre solo all'amministratore)
+func mostra_studio() -> void:
+	if not angoli.has(&"studio"):
+		angoli[&"studio"] = _tasto(&"studio", "tondo", "studio")
+
+
 func _gesto(e: InputEvent) -> void:
 	var b: InputEventMouseButton = e as InputEventMouseButton
 	var m: InputEventMouseMotion = e as InputEventMouseMotion
@@ -91,7 +97,7 @@ func entra(ritardo: float = 0.0) -> void:
 		i += 1
 	i = 0
 	for v: Array in GRANDI:
-		MosseUI.entra(tasti[v[0]], dal_basso if _in_piedi else Vector2(-46.0 * p, 0.0), ritardo + (2 - i if not _in_piedi else i) * MosseUI.FILA)
+		MosseUI.entra(tasti[v[0]], dal_basso if _in_piedi else Vector2(-46.0 * p, 0.0), ritardo + (GRANDI.size() - 1 - i if not _in_piedi else i) * MosseUI.FILA)
 		i += 1
 	MosseUI.entra(tasto_volo, dal_basso if _in_piedi else Vector2(56.0 * p, 0.0), ritardo + MosseUI.FILA)
 	MosseUI.entra(tasto_vola, dal_basso if _in_piedi else Vector2(56.0 * p, 0.0), ritardo)
@@ -110,7 +116,8 @@ func esce() -> void:
 
 ## i tasti tondi, dal bordo verso il centro
 func _in_alto() -> Array:
-	return ([angoli.get(&"esci"), angoli.get(&"intero")] as Array).filter(func(b: Variant) -> bool: return b != null) + [tasti[&"impostazioni"], tasti[&"pilota"]]
+	return ([angoli.get(&"esci"), angoli.get(&"intero")] as Array).filter(func(b: Variant) -> bool: return b != null) + [tasti[&"impostazioni"], tasti[&"pilota"]] \
+			+ ([angoli[&"studio"]] if angoli.has(&"studio") else [])
 
 
 func _scritte() -> void:
@@ -143,7 +150,7 @@ func _scritte() -> void:
 	KitMenu.adatta(_sotto, _dove(), TemaUI.note(), 14.0, dentro, p)
 	_sotto.position = Vector2(0.0, 29.0 * p)
 	_sotto.size = Vector2(dentro, 20.0 * p)
-	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.titoli(), 34.0, tasto_vola.size.x - 24.0 * p, p)
+	KitMenu.adatta(tasto_vola, Traduzioni.t("FLY"), TemaUI.voci(), 34.0, tasto_vola.size.x - 24.0 * p, p)
 
 
 func _che_cosa() -> String:
@@ -199,7 +206,7 @@ func impagina(area: Rect2, p: float) -> void:
 	_titolo.size = Vector2.ZERO
 	_titolo.size = Vector2(minf(_larga(righe, int(corpo * p)) + 2.0, largo_titolo), corpo * (1.02 * righe.size() + 0.2) * p)
 	_titolo.position = area.position + Vector2(0.0, 2.0 * p)
-	# in basso: i tre tasti grandi e VOLA. Sul telefono la riga dei tasti è alta quanto un pollice
+	# in basso: i tasti grandi e VOLA. Sul telefono la riga dei tasti è alta quanto un pollice
 	var grande: bool = corto >= 600.0
 	var h_tessera: float = (96.0 if grande else 80.0) * p
 	var h_vola: float = (80.0 if grande else 72.0) * p
@@ -211,7 +218,7 @@ func impagina(area: Rect2, p: float) -> void:
 	if _in_piedi:
 		var largo: float = minf(area.size.x, 520.0 * p)
 		x_tessera = area.get_center().x - largo * 0.5
-		w_tessera = (largo - spazio * 2.0) / 3.0
+		w_tessera = (largo - spazio * (ids.size() - 1)) / ids.size()
 		tasto_vola.size = Vector2(largo, h_vola)
 		tasto_vola.position = Vector2(x_tessera, y_tessera - spazio * 1.5 - h_vola)
 		tasto_volo.size = Vector2(largo, h_volo)
@@ -230,7 +237,7 @@ func impagina(area: Rect2, p: float) -> void:
 		t.position = Vector2(x_tessera + i * (w_tessera + spazio), y_tessera)
 		KitMenu.adatta(t, Traduzioni.t(GRANDI[i][1]), TemaUI.voci(), 19.0 if grande else 17.0, w_tessera - 12.0 * p, p)
 		t.clip_text = true
-	for v: Array in PICCOLI + [[&"intero", "Full screen"], [&"esci", "EXIT"]]:
+	for v: Array in PICCOLI + [[&"intero", "Full screen"], [&"esci", "EXIT"], [&"studio", "Studio"]]:
 		var b: Button = tasti.get(v[0], angoli.get(v[0]))
 		if b != null:
 			b.accessibility_name = Traduzioni.t(v[1])

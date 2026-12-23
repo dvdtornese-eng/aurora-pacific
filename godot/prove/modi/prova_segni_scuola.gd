@@ -1,6 +1,7 @@
 extends Prova
 ## I segni della scuola in una scena di volo vera: davanti all'aereo e mai fra lui e la camera, rossi e poi verdi, dentro lo schermo, e la
-## targa con le scritte non copre mai il mirino.
+## targa con le scritte non copre mai il mirino. Con un gesto alla volta: la fila dei passi, la barra che sale facendolo, il pollice (o il
+## tasto) che lo fa vedere e i coriandoli quando riesce.
 
 var _scena: ScenaVolo = null
 
@@ -17,6 +18,8 @@ func prova_davanti_rossi_poi_verdi() -> void:
 	_scena.add_child(segni)
 	var pilota: PilotaScuola = PilotaScuola.new()
 	var visti: Dictionary = {}
+	var barre: Dictionary = {}
+	var festeggiati: int = 0
 	for i: int in ModoScuola.PASSI.size() - 1:
 		var id: String = ModoScuola.PASSI[i]["id"]
 		while not b.storia.scattati.has("p_" + id) and b.secondi() < 400.0:
@@ -28,16 +31,44 @@ func prova_davanti_rossi_poi_verdi() -> void:
 					break
 				mano.metti(ComandiVolo.new() if giro == 0 else pilota.decidi(b))
 				Sessione.un_passo()
-			for x: int in 90:                     # dopo un abbattimento gli strumenti tornano con una dissolvenza
+			var fatti: int = 0                    # dopo un abbattimento gli strumenti tornano con una dissolvenza: si aspettano secondi,
+			var aspettato: float = 0.0            # non fotogrammi, se no su una macchina veloce finiscono prima della dissolvenza
+			while fatti < 3 or (not segni.visible and aspettato < 4.0):
 				await radice.get_tree().process_frame
-				if x >= 3 and segni.visible:
-					break
+				aspettato += radice.get_process_delta_time()
+				fatti += 1
+			if segni.visible:
+				uguale(segni.pallini.passo, i, "la fila dei passi segna il passo di adesso")
 			if b.storia.scattati.has("fatto_" + id) or _scena.pezzi[&"interfaccia"].hud.filmato:       # la camera è su chi è appena caduto
 				continue
 			_guarda(segni, id, giro)
 			visti["%s%d" % [id, int(segni.ok)]] = true
+		# poi lo si fa fino in fondo: la barra sale e alla fine si festeggia
+		var limite: float = b.secondi() + 30.0
+		while not b.storia.scattati.has("fatto_" + id) and b.secondi() < limite:
+			for x: int in 6:
+				mano.metti(pilota.decidi(b))
+				Sessione.un_passo()
+			await radice.get_tree().process_frame
+			if segni.visible:
+				barre[id] = maxf(float(barre.get(id, 0.0)), segni.barra.quanto)
+				if id in ["sinistra", "destra", "su", "giu"] and not b.storia.scattati.has("fatto_" + id):
+					uguale(segni.aiuto.gesto, id, "il gesto mostrato è quello del passo")
+		await radice.get_tree().process_frame
+		if segni.visible and b.storia.scattati.has("fatto_" + id):
+			festeggiati += 1
+			uguale(segni.barra.quanto, 1.0, "«%s» fatto: la barra è piena" % id)
+			uguale(segni.aiuto.gesto, "", "«%s» fatto: il gesto non si mostra più" % id)
+			verifica(segni.aiuto.coriandoli() > 0, "«%s» fatto: coriandoli" % id)
+			var sopra: int = 0
+			for x: int in 8:
+				sopra = maxi(sopra, segni.aiuto.coriandoli_sopra(segni.riquadro()))
+				await radice.get_tree().process_frame
+			uguale(sopra, 0, "«%s» fatto: i coriandoli non coprono «BRAVO!»" % id)
 	for id: String in ["sinistra", "destra", "su", "giu", "turbo", "schivata"]:
 		verifica(visti.has(id + "0") and visti.has(id + "1"), "«%s»: rosso se non si fa niente, verde mentre lo si fa" % id)
+		verifica(float(barre.get(id, 0.0)) > 0.2, "«%s»: facendolo la barra sale (%.2f)" % [id, float(barre.get(id, 0.0))])
+	verifica(festeggiati > 0, "quando un passo riesce si vede")
 	Sessione.chiudi()
 	_scena.queue_free()
 	await radice.get_tree().process_frame

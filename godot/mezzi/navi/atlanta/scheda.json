@@ -1,0 +1,152 @@
+{
+ "id": "atlanta",
+ "categoria": "nave",
+ "nome": "Incrociatore antiaereo classe Atlanta",
+ "versione": 1,
+ "veste": "minneapolis",
+ "misure": [
+  16.2,
+  40.93,
+  164.9
+ ],
+ "scatola": [
+  [
+   -8.151,
+   -5.836,
+   -82.471
+  ],
+  [
+   8.049,
+   35.099,
+   82.429
+  ]
+ ],
+ "scena": "res://mezzi/navi/atlanta/atlanta.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 55916,
+  "lontano": 5800
+ },
+ "texture_px": 4096,
+ "uso": "Atlanta, Juneau, San Diego, Reno: tante torrette piccole una sopra l'altra.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 1200,
+ "pescaggio": 5.92,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    7.748,
+    -55.2
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    10.159,
+    -45.172
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    10.331,
+    -34.408
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    7.576,
+    50.6
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_5",
+   "centro": [
+    0.0,
+    5.165,
+    57.96
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_6",
+   "centro": [
+    0.0,
+    5.079,
+    66.24
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    21.523,
+    -25.76
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    21.523,
+    -9.2
+   ],
+   [
+    0.0,
+    20.662,
+    6.44
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    34.436,
+    -13.8
+   ]
+  ],
+  "bocche": [
+   [
+    -6.013,
+    9.47,
+    -12.88
+   ],
+   [
+    6.013,
+    9.47,
+    -12.88
+   ],
+   [
+    -6.013,
+    9.47,
+    1.84
+   ],
+   [
+    6.013,
+    9.47,
+    1.84
+   ]
+  ]
+ },
+ "da_rifare": [
+  "Sovrastrutture del New Orleans."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
+  "forma": "ricavata dal modello «minneapolis» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

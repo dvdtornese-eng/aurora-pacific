@@ -1,0 +1,132 @@
+{
+ "id": "akizuki",
+ "categoria": "nave",
+ "nome": "Cacciatorpediniere Akizuki",
+ "versione": 1,
+ "veste": "fubuki",
+ "misure": [
+  11.6,
+  31.28,
+  134.2
+ ],
+ "scatola": [
+  [
+   -5.792,
+   -3.207,
+   -67.998
+  ],
+  [
+   5.808,
+   28.069,
+   66.202
+  ]
+ ],
+ "scena": "res://mezzi/navi/akizuki/akizuki.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-08-15",
+ "licenza": "meshy",
+ "triangoli": {
+  "vicino": 43154,
+  "lontano": 5798
+ },
+ "texture_px": 2048,
+ "uso": "Akizuki, Teruzuki, Hatsuzuki, Suzutsuki.",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 900,
+ "pescaggio": 3.2,
+ "torri": [
+  {
+   "nome": "Torre_1",
+   "centro": [
+    0.0,
+    7.715,
+    -51.006
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_2",
+   "centro": [
+    0.0,
+    10.399,
+    -40.805
+   ],
+   "guarda": "prua"
+  },
+  {
+   "nome": "Torre_3",
+   "centro": [
+    0.0,
+    6.094,
+    28.563
+   ],
+   "guarda": "poppa"
+  },
+  {
+   "nome": "Torre_4",
+   "centro": [
+    0.0,
+    4.417,
+    42.845
+   ],
+   "guarda": "poppa"
+  }
+ ],
+ "punti": {
+  "occhi": [
+   [
+    0.0,
+    14.536,
+    -30.603
+   ]
+  ],
+  "fumaiolo": [
+   [
+    0.0,
+    14.536,
+    -13.602
+   ],
+   [
+    0.0,
+    13.418,
+    4.534
+   ]
+  ],
+  "albero": [
+   [
+    0.0,
+    24.6,
+    -21.536
+   ]
+  ],
+  "bocche": [
+   [
+    -4.412,
+    4.473,
+    -22.669
+   ],
+   [
+    4.412,
+    4.473,
+    -22.669
+   ],
+   [
+    -4.412,
+    4.473,
+    13.602
+   ],
+   [
+    4.412,
+    4.473,
+    13.602
+   ]
+  ]
+ },
+ "da_rifare": [],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Akizuki-class_destroyer_(1942) [misure DA VERIFICARE]",
+  "forma": "ricavata dal modello «fubuki» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
+ }
+}

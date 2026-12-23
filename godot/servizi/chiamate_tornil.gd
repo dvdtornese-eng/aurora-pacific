@@ -7,6 +7,7 @@ extends RefCounted
 const INDIRIZZO: String = "https://www.tornil.it"
 const APP: String = "aurora-pacifico"
 const NOME_IN_CLASSIFICA: int = 24
+const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle missioni (laboratorio/, docs/godot/STUDIO.md)
 
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
@@ -140,6 +141,12 @@ func classifica() -> Dictionary:
 func segna(punti: int) -> Dictionary:
 	var r: Dictionary = await _scrivi("giochi.punteggio", {"app": APP, "punti": punti})
 	return {"codice": 200 if r["codice"] == 200 and r["json"].has("record") else _strana(r["codice"])}
+
+
+## il sito serve lo studio solo all'amministratore (gate.php): se risponde, il menu mostra la sua porta. Nascondere la voce
+## non protegge niente, la porta la chiude il server
+func ha_studio() -> bool:
+	return web and not pubblico and (await _chiama(STUDIO))["codice"] == 200
 
 
 func chiudi() -> void:

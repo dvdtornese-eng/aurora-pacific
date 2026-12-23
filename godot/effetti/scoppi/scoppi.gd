@@ -31,7 +31,6 @@ class Posto:
 
 var _posti: Array[Posto] = []
 var _quanti: int = POSTI_PC
-var posti_voluti: int = 0       ## chi ne vuole meno (lo sfondo, sfondo/sfondo.gd) lo scrive prima di imposta_profilo
 var _numero: int = 0
 var _camera: Camera3D
 var _telefono: bool = false
@@ -57,8 +56,6 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	_telefono = p.leggero()
 	_densita = p.particelle_densita
 	_quanti = POSTI_TELEFONO if _telefono else POSTI_PC
-	if posti_voluti > 0:
-		_quanti = posti_voluti
 	_materiali.clear()
 	_ricette.clear()
 	_texture.clear()

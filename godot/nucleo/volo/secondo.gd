@@ -3,8 +3,8 @@ extends RefCounted
 ## Il secondo pilota di chi gioca a dito (ComandiVolo.automatico): carrello, flap, freno, decollo, avvicinamento, atterraggio e ripartenza li
 ## fa lui; a chi gioca restano la barra e il fuoco. Muove gli stessi comandi di una mano, nessun trucco: vicino alla pista rallenta, mette giù
 ## le ruote e porta l'aereo sul sentiero; una spinta decisa sulla barra se lo riprende. Se però è la missione a volere quell'atterraggio la
-## barra corregge e basta: chi segue la freccia con la barra piena non deve toglierselo da solo (op4-m3), e per rinunciare c'è TURBO. Tiene anche il muso fuori dall'acqua, e questo vale
-## pure per chi vola con la tastiera nella fase di prova. Guida nel volo arcade; col volo fisico pensa a carrello, flap e corsa.
+## barra corregge e basta: chi segue la freccia con la barra piena non deve toglierselo da solo (op4-m3), e per rinunciare c'è TURBO. Il muso fuori dall'acqua lo tiene
+## solo quando è lui a portare l'aereo: chi ha la barra in mano, se sbaglia, si schianta (Davide, 23/12). Guida nel volo arcade; col volo fisico pensa a carrello, flap e corsa.
 
 enum Fase { VOLO, GIRO, FINALE, A_TERRA, CORSA, SALITA, LANCIO }
 
@@ -24,6 +24,7 @@ const ALLA_DISCESA: float = 900.0      ## m: più vicino di così è tardi per m
 const QUOTA_GIRO: float = 110.0
 const PASSO: float = 75.0              ## m/s nel giro e all'inizio della discesa: più piano non si arriva mai
 const FRENA_DA: float = 700.0          ## m dal bordo: di qui in giù tutto il freno
+const PUNTA_CASA: float = 0.85          ## coseno: in riserva, quanto basta puntare verso casa perché ce lo porti
 const VEDE_A: float = 2200.0           ## m: chi arriva già in fila verso una pista amica
 const DRITTO: float = 0.86             ## coseno fra la rotta e l'asse
 const FUORI_POSTO: Vector3 = Vector3(9.0, -5.0, 9.0)   ## m di lato, sotto e sopra: a 150 m dal bordo, chi è più fuori riattacca
@@ -39,6 +40,14 @@ const LANCIO_VIA: float = 260.0        ## m: più vicino di così si passa sopra
 const QUOTA_LANCIO: float = 32.0       ## m: il Mk 13 si rompe sopra i 49
 const PASSO_LANCIO: float = 82.0       ## m/s: il Mk 13 si rompe sopra i 92
 
+## il carrello di chi atterra a mano: ci mette 10-15 s a uscire, va messo giù per tempo
+const CARRELLO_DA: float = 1500.0      ## m prima del bordo della pista o del ponte
+const CARRELLO_SOTTO: float = 130.0    ## m sopra il piano
+const CARRELLO_LATO: float = 120.0     ## m di lato
+const ALLINEA_CARRELLO: float = 0.8    ## coseno fra la rotta e l'asse
+const SCENDE: float = -1.0             ## m/s: scendendo almeno così si sta venendo giù
+const PASSO_TOCCA: float = 45.0        ## m/s: a dito non c'è la manetta, per posarsi rallenta da sé
+
 ## sulle ruote
 const PRIMA_DI_PARTIRE: float = 13.0   ## s, chi comincia sul ponte: il tempo di sentire la radio e la bandierina (op2-m1); tirando la barra parte prima
 const SOSTA: float = 5.0               ## s dopo un atterraggio, se la missione non chiede di restare
@@ -51,21 +60,21 @@ const SALITA_MAX: float = 8.0          ## s
 const SALE: float = 0.13               ## seno della salita
 
 ## il muso fuori dall'acqua
-const RESTA_SU: float = 14.0           ## m che restano sotto a richiamata finita: meno dei 28 di chi porta un siluro
 const RICHIAMA: float = 0.85           ## rad/s: quanto gira in su un aereo col muso tirato, con prudenza
 const PENSA: float = 0.2               ## s
 
 var fase: Fase = Fase.VOLO
 var pista: Ponte = null                ## dove sta andando, o dove sta
 var verso: float = 1.0                 ## −1 = la pista si prende dall'altro capo
-var richiama: bool = false             ## sta tirando su lui, adesso: lo può leggere chi avvisa
 var passo: float = 0.0                 ## m/s che vuole tenere avvicinandosi, 0 = lascia fare al motore (Battaglia lo dà a VoloArcade.accanto)
+var _posando: bool = false             ## chi gioca sta venendo giù a mano su una pista
 var _corsia: float = 0.0               ## x che tiene nella corsa
 var _da: float = 0.0                   ## s, da quando è in questa fase
 var _forte: float = 0.0                ## s di barra decisa
 var _niente_fino: float = 0.0
 var _aspetta: Dictionary = {}          ## ciò che la missione aspetta adesso (MotoreMissione.aspetta)
 var _amiche: Dictionary[StringName, bool] = {}
+var _intorno: Dictionary[StringName, Vector2i] = {}
 
 
 ## riscrive i comandi del giocatore `m`, già copiati da ciò che ha fatto la mano `c`
@@ -93,7 +102,12 @@ func guida(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo) -> void:
 			_cerca(b, io, c, t, arcade)
 			if fase == Fase.VOLO and arcade and t >= _niente_fino and _nave_davanti(b, io, LANCIO_VERSO) != null:
 				_passa(Fase.LANCIO, t)
-			m.carrello = _aspetta["ruote"]
+			var manca: float = _a_mano(b, io, c) if arcade and fase == Fase.VOLO else INF
+			_posando = manca < INF
+			m.carrello = _aspetta["ruote"] or _posando
+			if _posando:
+				passo = clampf(PASSO * (manca + 300.0) / CARRELLO_DA, PASSO_TOCCA, PASSO)
+				m.freno = m.freno or manca < FRENA_DA
 			if not arcade and pista != null:               # col volo fisico la mano resta sua: solo ruote e flap
 				m.carrello = true
 				m.flap = 0.6
@@ -140,11 +154,14 @@ func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> 
 	if t < _niente_fino or c.fuoco or (c.emergenza and vuole == &"") or b.passo_n % 6 != 0 and arcade:
 		return
 	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	var assetata: Ponte = b.benzina.casa(b) if b.benzina.in_riserva() else null
 	for p: Ponte in b.ponti:
 		if not (p.nome == vuole or (amica(b, p) and not c.emergenza)) or (p.nave != null and (not p.nave.vivo or not p.aperto() or io.tipo in Rullaggio.SENZA_GANCIO)):
 			continue
 		var lontano: float = Compiti.piano(io.pos, p.punto(0.0, 0.0))
-		if lontano > GIRO_DA or (p.nome != vuole and lontano > VEDE_A + p.poppa) or _nemici_vicini(b, io):
+		# in riserva basta puntare verso casa a mani ferme, da qualunque distanza: al resto pensa lui
+		var verso_casa: bool = p == assetata and _ferma(c) and piano.dot(Vector3(p.punto(0.0, 0.0).x - io.pos.x, 0.0, p.punto(0.0, 0.0).z - io.pos.z).normalized()) > PUNTA_CASA
+		if (lontano > GIRO_DA and not verso_casa) or (p.nome != vuole and not verso_casa and lontano > VEDE_A + p.poppa) or _nemici_vicini(b, io):
 			continue
 		for v: float in [1.0, -1.0]:
 			if v < 0.0 and p.nave != null:
@@ -153,7 +170,7 @@ func _cerca(b: Battaglia, io: Aereo, c: ComandiVolo, t: float, arcade: bool) -> 
 			if piano.dot(_asse(p, v)) > DRITTO and s.z > 150.0 and s.z < VEDE_A and absf(s.x) < 60.0 + s.z * 0.3 and s.y > -60.0 and s.y < 80.0 + s.z * 0.15:
 				_prende(p, v, Fase.FINALE if s.z > 350.0 or absf(s.x) < 15.0 else Fase.GIRO, t, arcade)
 				return
-		if p.nome == vuole:
+		if p.nome == vuole or verso_casa:
 			_prende(p, 1.0 if p.nave != null else _capo(p, io), Fase.GIRO, t, arcade)
 			return
 
@@ -170,11 +187,35 @@ static func _capo(p: Ponte, io: Aereo) -> float:
 	return 1.0 if p.dentro(io.pos).z >= 0.0 else -1.0
 
 
-## una portaerei della sua parte; una pista è amica se lì vicino ci sono solo cose della sua parte
-func amica(b: Battaglia, p: Ponte) -> bool:
-	if p.nave != null:
-		return p.nave.squadra == b.giocatore.squadra
-	if not _amiche.has(p.nome):
+## basso, in fila e in discesa davanti a un ponte o a una pista dove si può scendere: quanti metri mancano al bordo (negativo sopra),
+## INF se non sta atterrando. Allora le ruote escono e l'aereo rallenta, così ci si posa anche a mano (a dito non c'è il carrello)
+func _a_mano(b: Battaglia, io: Aereo, c: ComandiVolo) -> float:
+	if c.fuoco or c.emergenza or io.vel.y > (2.0 if _posando else SCENDE):
+		return INF
+	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	for p: Ponte in b.ponti:
+		if p.nave != null and (not p.nave.vivo or not p.aperto() or p.nave.squadra != b.giocatore.squadra or io.tipo in Rullaggio.SENZA_GANCIO):
+			continue
+		if p.nave == null and _nemica(b, p):
+			continue
+		var q: Vector3 = p.dentro(io.pos)
+		var lungo: float = piano.dot(_asse(p, 1.0))
+		if q.y < -5.0 or q.y > CARRELLO_SOTTO or absf(q.x) > CARRELLO_LATO or absf(lungo) < ALLINEA_CARRELLO or (p.nave != null and lungo < 0.0):
+			continue
+		var manca: float = q.z - p.poppa if lungo > 0.0 else p.prua - q.z
+		if manca < CARRELLO_DA and manca > p.prua - p.poppa - 50.0:
+			return manca
+	return INF
+
+
+## una pista con accanto qualcosa del nemico
+func _nemica(b: Battaglia, p: Ponte) -> bool:
+	return _chi_c_e(b, p).y > 0
+
+
+## quante cose, a terra lì vicino, della sua parte (x) e del nemico (y)
+func _chi_c_e(b: Battaglia, p: Ponte) -> Vector2i:
+	if not _intorno.has(p.nome):
 		var nostre: int = 0
 		var loro: int = 0
 		var cose: Array[Mezzo] = []
@@ -184,7 +225,17 @@ func amica(b: Battaglia, p: Ponte) -> bool:
 			if Compiti.piano(x.pos, p.punto(0.0, 0.0)) < 2500.0:
 				nostre += int(x.squadra == b.giocatore.squadra)
 				loro += int(x.squadra != b.giocatore.squadra)
-		_amiche[p.nome] = nostre > 0 and loro == 0
+		_intorno[p.nome] = Vector2i(nostre, loro)
+	return _intorno[p.nome]
+
+
+## una portaerei della sua parte; una pista è amica se lì vicino ci sono solo cose della sua parte
+func amica(b: Battaglia, p: Ponte) -> bool:
+	if p.nave != null:
+		return p.nave.squadra == b.giocatore.squadra
+	if not _amiche.has(p.nome):
+		var c: Vector2i = _chi_c_e(b, p)
+		_amiche[p.nome] = c.x > 0 and c.y == 0
 	return _amiche[p.nome]
 
 
@@ -341,7 +392,7 @@ func _a_terra(b: Battaglia, io: Aereo, r: Rullaggio, c: ComandiVolo, m: ComandiV
 		var vuole: bool = c.emergenza or c.beccheggio > 0.5
 		if _aspetta["resta"] or b.storia.esito != &"" or not Portaerei._davanti_libero(b, r):
 			vuole = false
-		elif t - _da > (PRIMA_DI_PARTIRE if b.passo_n < 60 * 60 and not _atterrato(b) else SOSTA):
+		elif not b.benzina.in_servizio() and t - _da > (PRIMA_DI_PARTIRE if b.passo_n < 60 * 60 and not _atterrato(b) else SOSTA):
 			vuole = true
 		if not vuole or r.v > 0.5:
 			return
@@ -401,18 +452,37 @@ static func _terreno(b: Battaglia, io: Aereo) -> float:
 	return alto
 
 
-## se richiamando adesso si arriverebbe appena sopra il suolo, si richiama adesso. Vale per chi gioca a dito e nella fase di prova
+## Davide, 23/12: niente che impedisca di schiantarsi. Chi ha la barra in mano va dove vuole, e se sbaglia si schianta: l'HUD lo avvisa e basta.
+## Resta un appoggio per quando è il secondo pilota a portare l'aereo (giro di pista e lancio del siluro): lì il terreno non se lo va a cercare.
+const PAVIMENTO: float = 4.0            ## m sul suolo o sul mare: più giù non ci porta
+const PAVIMENTO_ALA: float = 5.0        ## m in più in piena virata: l'ala bassa non deve entrare in acqua
+const MORBIDO: float = 1.4              ## 1/s: di quanti m/s si può scendere per ogni metro che resta (a 10 m dal pavimento, 14 m/s)
+const GUARDA: Array[float] = [0.3, 0.6, 1.0, 1.5, 2.2]   ## s davanti: colline e scogliere
+const MANO: float = 3.5                 ## quanta barra per ogni unità di seno della traiettoria che manca
+const PICCHIATA: float = 0.25           ## seno: più ripidi di così si è in picchiata, e la richiamata si fa per tempo e a tutta barra
+const MARGINE_TUFFO: float = 5.0        ## m in più per una picchiata: il muso ha il suo peso e risponde un attimo dopo
+
 func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo) -> void:
-	richiama = false
-	if not io.modello is VoloArcade or io.a_terra or fase == Fase.FINALE or fase == Fase.SALITA:
+	if not io.modello is VoloArcade or io.a_terra or (fase != Fase.GIRO and fase != Fase.LANCIO):
 		return
-	var libera: float = io.pos.y - _terreno(b, io)
-	var giu: float = clampf(-io.vel.y / maxf(io.tas, 1.0), 0.0, 1.0)
-	var serve: float = io.tas / RICHIAMA * (1.0 - sqrt(1.0 - giu * giu)) + io.tas * giu * PENSA
-	if libera - serve > RESTA_SU:
-		return
-	richiama = true
+	var tas: float = maxf(io.tas, 20.0)
+	var qui: float = b.mondo.quota_suolo(io.pos.x, io.pos.z)
+	var basso: float = qui + PAVIMENTO + PAVIMENTO_ALA * absf((io.modello as VoloArcade).rol)
+	var deve: float = -MORBIDO * (io.pos.y - basso)            # la velocità verticale più bassa che si può avere, m/s
+	for s: float in GUARDA:
+		var la: float = b.mondo.quota_suolo(io.pos.x + io.vel.x * s, io.pos.z + io.vel.z * s)
+		if la > qui + 1.0:
+			deve = maxf(deve, (la + PAVIMENTO - io.pos.y) / s)
+	var barra: float = clampf(MANO * (deve - io.vel.y) / tas, -1.0, 1.0)
+	# in picchiata la dolcezza non basta: si calcola quanta quota serve a uscirne e si tira quando è ora
+	var giu: float = clampf(-io.vel.y / tas, 0.0, 1.0)
+	if giu > PICCHIATA:
+		var serve: float = tas / RICHIAMA * (1.0 - sqrt(1.0 - giu * giu)) + tas * giu * PENSA
+		if io.pos.y - maxf(qui, b.mondo.quota_suolo(io.pos.x + io.vel.x * 0.6, io.pos.z + io.vel.z * 0.6)) - serve < PAVIMENTO + MARGINE_TUFFO:
+			barra = 1.0
 	var volo: Quaternion = io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto
-	var dritto: float = 1.0 if (volo * Vector3.UP).y > -0.1 else -1.0      # a rovescio, tirare vuol dire andare giù
-	m.beccheggio = dritto if giu > 0.03 or libera < RESTA_SU * 0.6 else maxf(m.beccheggio, 0.0)
-	m.rollio *= 0.4
+	if (volo * Vector3.UP).y <= -0.1:                          # a rovescio, tirare vuol dire andare giù
+		if barra > 0.0:
+			m.beccheggio = minf(m.beccheggio, -barra)
+		return
+	m.beccheggio = maxf(m.beccheggio, barra)
