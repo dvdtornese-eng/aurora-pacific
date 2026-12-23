@@ -13,6 +13,7 @@ const PARTENZA: Dictionary[String, Variant] = {
 	"gioco/lingua": "auto",             ## auto, en, it, es, fr, de, ja, pt
 	"gioco/difficolta": "medio",        ## facile, medio, difficile
 	"gioco/riprese": true,              ## le riprese al rallentatore quando si abbatte qualcuno
+	"gioco/tutto_sbloccato": false,     ## fase di prova: nell'officina ogni cosa è libera (si accende dall'officina)
 	"comandi/sensibilita": 1.0,
 	"comandi/inverti_beccheggio": false,
 	"comandi/disposizione_tocco": "destra",

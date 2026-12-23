@@ -365,7 +365,7 @@ func _premi() -> PackedStringArray:
 		r.append(Traduzioni.t("Medal: {}.", [RegoleCarriera.NOMI_MEDAGLIA[m]]))
 	for a: String in rapporto.get("aerei", []):
 		var s: SchedaMezzo = CatalogoHangar.scheda(StringName(a))
-		r.append(Traduzioni.t("{}: unlocked", [s.nome if s != null else a.to_upper()]))
+		r.append(Traduzioni.t("{}: now in the workshop", [s.nome if s != null else a.to_upper()]))
 	for n: Dictionary in rapporto.get("compagni", []):
 		if n["tipo"] == "promosso":
 			r.append("%s: %s" % [n["nome"], Traduzioni.t(RegoleCarriera.NOMI_GRADO[n["grado"]])])
