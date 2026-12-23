@@ -52,10 +52,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
-| 18/12 | Sui bombardieri i mitraglieri sparano da soli ai nemici vicini | da provare | | `prova_combattimento` |
-| 18/12, 23/12 | R18-R20 Sui grandi aerei passare a mitragliere o sganciatore, l'aereo vola da solo attorno alla missione, e si finisce la missione così | da provare | Mitragliere | missione vinta senza pilotare, da iPhone |
-| 23/12 | Le torrette girano dove si spara, le tue e quelle degli altri (modelli in Blender) | da provare | Mitragliere | foto della torretta mentre spara |
-| 23/12 | R21-R22 La campagna fa usare e sbloccare il bombardiere; battaglie dedicate (bombardieri con gregari attaccati da tanti caccia, lui alle armi) | da provare | Mitragliere | voce in Battaglie finibile da iPhone |
+| 18/12 | Sui bombardieri i mitraglieri sparano da soli ai nemici vicini | provata | Mitragliere | `prova_combattimento`; battaglia dei bombardieri giocata (23/12) |
+| 18/12, 23/12 | R18-R20 Sui grandi aerei passare a mitragliere o sganciatore, l'aereo vola da solo attorno alla missione, e si finisce la missione così | provata | Mitragliere | vinte senza pilotare da iPhone, orizzontale e verticale (23/12): battaglia, op1-g2, op7-g1, op2-m1. A bassa quota (op5-m3, op5-m4) dal traguardo si sgancia ma non basta: si pilotano |
+| 23/12 | Le torrette girano dove si spara, le tue e quelle degli altri (modelli in Blender) | provata | Mitragliere | `prova_torrette`; foto `godot-mitragliere/foto/torretta-che-spara-2312.jpg` |
+| 23/12 | R21-R22 La campagna fa usare e sbloccare il bombardiere; battaglie dedicate (bombardieri con gregari attaccati da tanti caccia, lui alle armi) | provata | Mitragliere | «Formazione di bombardieri» finita alle armi da iPhone; G4M sbloccato dal rapporto di op7-g1 (23/12) |
 
 ## Mondo e terreno
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -74,7 +74,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
-| 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
+| 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | provata | Mitragliere | foto hangar di B-25, G3M, G4M, PB4Y; op1-g2 vinta pilotando il G3M (23/12) |
 
 ## Effetti
 | Data | Che cosa vuole | Stato | Chi | Si prova |
