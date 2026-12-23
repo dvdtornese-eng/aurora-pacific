@@ -12,6 +12,8 @@ const STUDIO: String = "/apps/aurora-pacific-3d/studio/"      ## lo studio delle
 ## l'app è tornata in primo piano / sta per andare sotto
 signal sveglia
 signal sonno
+## il telefono ha ritrovato la linea
+signal linea
 
 
 class Rete extends Node:
@@ -49,6 +51,20 @@ func _init(indirizzo_di_prova: String = "") -> void:
 		pubblico = String(posto.pathname).split("/")[1] == "p"
 	elif indirizzo_di_prova != "":
 		base = indirizzo_di_prova if indirizzo_ammesso_in_prova(indirizzo_di_prova) else ""
+	# nel browser Godot non manda le notifiche dell'app (primo piano, pausa): lo dice la pagina, che sa anche quando torna la linea
+	PaginaWeb.ascolta(_in_vista)
+	PaginaWeb.ascolta_linea(_in_linea)
+
+
+func _in_vista(si: bool) -> void:
+	if si:
+		sveglia.emit()
+	else:
+		sonno.emit()
+
+
+func _in_linea() -> void:
+	linea.emit()
 
 
 static func indirizzo_ammesso_in_prova(indirizzo: String) -> bool:
@@ -57,7 +73,11 @@ static func indirizzo_ammesso_in_prova(indirizzo: String) -> bool:
 
 ## → { codice, utente }: utente "" se il sito dice che non c'è accesso
 func sessione() -> Dictionary:
+	var epoca: int = _epoca
 	var r: Dictionary = await _chiama("/api/sessione.php")
+	# nel frattempo si è entrati o usciti: questa risposta parla di prima, non tocca niente
+	if epoca != _epoca:
+		return {"codice": 0, "utente": ""}
 	if r["codice"] != 200 or not r["json"].has("autenticato"):
 		return {"codice": _strana(r["codice"]), "utente": ""}
 	var j: Dictionary = r["json"]
@@ -83,9 +103,19 @@ func accedi(chi: String, password: String) -> Dictionary:
 		gettone = str(r["json"].get("csrf", ""))
 	if r["codice"] != 200 or not r["json"].has("csrf"):
 		return {"codice": _strana(r["codice"])}
+	_epoca += 1
 	_csrf = str(r["json"]["csrf"])
 	utente = str(r["json"].get("utente", chi.strip_edges().to_lower()))
 	return {"codice": 200}
+
+
+## chiede al sito di chiudere la sessione e aspetta di saperlo, senza dimenticare niente → codice
+func chiudi_sessione() -> int:
+	var corpo: String = JSON.stringify({"csrf": _csrf})
+	var r: Dictionary = await _invia("/api/esci.php", corpo, _intestazioni(corpo))
+	if r["codice"] == 200 and not r["json"].has("ok"):
+		return -1                     # la pagina di un wifi, non il sito
+	return r["codice"]
 
 
 ## chiude la sessione sul sito; qui si dimentica subito, senza aspettare
@@ -175,6 +205,8 @@ func studio_pubblicata(id: int) -> Dictionary:
 
 
 func chiudi() -> void:
+	PaginaWeb.non_ascoltare(_in_vista)
+	PaginaWeb.non_ascoltare(_in_linea)
 	if is_instance_valid(_rete):
 		_rete.queue_free()
 	_rete = null

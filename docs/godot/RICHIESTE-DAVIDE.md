@@ -44,7 +44,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12, 23/12 | Dogfight divertente: avversario alla mia velocità, colpito non rallenta troppo né mi arriva addosso; inseguire, piroette, agganciare, sparare, rigirare | da provare (online il 23/12) | Inseguimento | `giocata.mjs`, `prova_inseguimento`, `prova_dietro_la_coda`; suo giudizio |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata 23/12 | | `prova_dotazione` |
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
-| 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
+| 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo provato 23/12 (online; in missione vera il bersaglio colpito resta ben visibile) | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | da provare | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
@@ -60,10 +60,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Mondo e terreno
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | da provare | Isole | `prova_piante_libere`; foto prima e dopo |
+| 23/12 | Terreno vario e irregolare: non solo palme in fila per chilometri; mai su portaerei o piste | provata 23/12 | Isole | `prova_piante_libere`; foto prima e dopo, foto in 10 missioni |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata 23/12 | | `prova_isole` |
-| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | da provare | | `prova_nuvole`; foto |
-| 18/12 | Grafica di alto livello | da provare (il 22/12 gli piace) | | foto, suo giudizio |
+| 18/12, 22/12 | Nuvole 3D fatte bene, circa la metà di quante erano la sera del 22 | provata 23/12 | | `prova_nuvole` (tra il 40% e il massimo); foto in 10 missioni |
+| 18/12 | Grafica di alto livello | provata 23/12 con foto (il 22/12 gli piace; il giudizio resta suo) | | foto, suo giudizio |
 
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -79,8 +79,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Effetti
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso: scoppi di bomba e siluro rifatti, da provare su iPhone | Effetti | `prova_effetti`; foto |
-| 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
+| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | da provare: rifatti scoppi di bomba e siluro (online), spruzzi senza cubetti e fumo degli incendi (online) | Effetti | `prova_effetti`; foto |
+| 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | provata 23/12 (online, in missione vera); colpo diretto reso più netto (online) | Effetti | volo sotto contraerea su iPhone |
 | 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da provare (online il 23/12: in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
@@ -91,7 +91,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | da provare | Suoni | `prova_audio_schermate`; ascolto su iPhone |
 | 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | da provare | Suoni | `prova_audio_volo`, `prova_audio_suoni` |
-| 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | da provare (online il 23/12) | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
+| 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | superata dalla riga sotto | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
+| 23/12 | Sera: sparo a metà fra il «pom» (sembra un tamburo) e il ferro, col rumore metallico: scelto lo sparo 3 con un po’ del «pom» sotto; può essere uguale per tutti gli aerei, al ritmo della raffica | da provare (online il 23/12) | Suoni (ritmo con Effetti) | `prova_gli_spari_sono_colpi_di_ferro`; ascolto suo |
 | 23/12 | Sera: colpi che piegano (aiuto allo sparo) e avversari che cadono con 2 o 3 colpi: vuole una via di mezzo con prima, quando non cadevano mai | aperta | Inseguimento | `giocata.mjs`; prova su iPhone |
 | 23/12 | Sera: da iPhone si scarica troppo (60 MB per giocare, 10 per la campagna, 111 per il volo libero): versione leggera riconosciuta da sola sul telefono, e proposte su come fanno le grandi case | aperta | Alleggerire il gioco su iPhone | MB scaricati per modo |
 | 23/12 | R08 Sirene quando arriva un attacco | da provare | Suoni | ascolto in Battaglia aperta |
@@ -117,8 +118,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 22/12, 23/12 | In ogni partita tante navi, aerei, carri ed esplosioni, movimento e caos (più del vecchio gioco); agenti autonomi, nessuno sfondo finto, ogni mezzo attivo si distrugge | da provare | Battaglie | `prova_niente_finto`, `prova_agenti`; suo giudizio |
 | 23/12 | Pochi mezzi veri anche in «L'occhio sopra la flotta» e «Bombe al buio» (scelta su scheda) | da provare | Battaglie | le due missioni giocate |
-| 22/12, 23/12 | R01-R06 «Battaglia aperta» (era «infinita») a Midway: scenario fisso che si rigenera all'infinito, da cambiare ogni anno o per le occasioni (Natale), con tutto insieme; flotte come le vere e lontane; ondate di bombardieri e siluranti dalle due parti; luci solo al crepuscolo, all'alba e di notte | da provare | Midway | `prova_atollo`; notte e giorno |
-| 23/12 | R07 Come Age of Empires: schieriamo noi, ognuno agisce secondo il suo compito | da provare | Midway | `prova_battaglia` |
+| 22/12, 23/12 | R01-R06 «Battaglia aperta» (era «infinita») a Midway: scenario fisso che si rigenera all'infinito, da cambiare ogni anno o per le occasioni (Natale), con tutto insieme; flotte come le vere e lontane; ondate di bombardieri e siluranti dalle due parti; luci solo al crepuscolo, all'alba e di notte | provata 23/12 | Midway | giocata coi pollici su iPhone dritto e di lato dalle due parti (150 s ciascuna, nessun momento vuoto, 28 navi, ondate dai ponti e dalle piste) e nel motore di Safari; `prova_atollo`, `prova_atollo_vuoti`; di giorno a Midway luci spente, al tramonto e di notte a Natale accese |
+| 23/12 | R07 Come Age of Empires: schieriamo noi, ognuno agisce secondo il suo compito | provata 23/12 | Midway | `prova_atollo` (ogni gruppo parte da un posto vero e fa il compito scritto nei dati), `prova_battaglia`; otto minuti di fila per parte (con lo scenario di Natale) |
+| 22/12, 23/12 | Lo scenario cambia per le occasioni: Natale adesso, acceso e spento per data (8 dicembre - 6 gennaio), tutto nei dati | provata 23/12, online con l'unione | Midway | `prova_natale_si_accende_e_si_spegne`, `prova_la_posta_arriva_sulla_pista`, `prova_addobbi_solo_a_natale_e_solo_col_buio`; giocata coi pollici su iPhone; foto; file `godot/dati/modi/natale.json` |
 | 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto facilitato e guidato | da provare | Guida | `prova_guida` |
 | 23/12 | Alla partenza di ogni missione un taccuino con gli obiettivi come caselle da spuntare | da provare | Guida | `prova_guida`; foto |
 | 16/12, 17/12, 22/12 | Scuola di volo giocosa, in un volo solo di 1-2 minuti: «gira a sinistra» con la freccia, segni 3D da rosso a verde, frecce in profondità davanti all'aereo senza coprirlo | da provare | Guida | `prova_scuola`, `prova_segni_scuola` |
@@ -136,10 +138,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Studio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni»; in corso: uso col dito [DA VERIFICARE]; aperte: filmato e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni»; in corso: uso col dito [DA VERIFICARE]; da unire: filmato d'apertura e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
-| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
+| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | provata (23/12: prove dello studio, giro col dito in quattro formati, accesso 36/36 nella prova del sito); iPhone vero [DA VERIFICARE]; da unire: correzioni del giro | Studio | schiera, salva, gioca |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | provata (23/12: campagna, capitolo e missione da zero, mezzi, testi, radio, filmato, gioco e pubblicazione nei formati iPhone e iPad; online); manca il giudizio suo | Studio | una missione nuova fatta solo lì |
+| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | provata (tasto nel menu e «Le tue missioni» in `prova_studio`; un giocatore qualsiasi trova 404); manca il giudizio suo | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -151,3 +152,4 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | | |
 | 22/12, 23/12 | Compattare memoria, contesto e istruzioni sparse; nessuna richiesta persa | in corso | Riordino | questo registro |
 | 23/12 | Vecchio gioco web: togliere i 23 mp3 Pixabay e il modello M71 e usare materiale libero (scheda, 20:49) | da unire | Licenze | `controlla-licenze`, `prova-dispositivi` |
+| 23/12 | Da iPhone si scarica troppo (60 MB per partire, 111 per la battaglia aperta): rilevare telefono e rete lenta e dare una versione più leggera. Scelto «tutte e due»: immagini ridotte per tutto tranne il proprio aereo, e si parte coi modelli semplici mentre quelli pieni arrivano | da unire (poi da provare su iPhone vero) | Peso | tetti di `impacchetta.mjs`; `prova-pagina`; `prova_pacchetti`; `prova-missioni` anche «@telefono». Battaglia aperta: al decollo 19 MB oltre ai 29 del volo (scendono nel menu), in tutto 93 invece di 126; l'etichetta «circa 82» era stata detta prima di misurare |
