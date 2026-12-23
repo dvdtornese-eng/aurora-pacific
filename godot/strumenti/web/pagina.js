@@ -84,12 +84,18 @@
 	setInterval(segna, 4000, '');
 	window.addEventListener('pagehide', (e) => {                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
 		chiudi();
-		// Safari può tenere da parte la pagina lasciata, per il tasto «indietro», con il motore e la grafica accesi: riaprendo il gioco ce
-		// n'erano due in memoria (22/12: da 814 a 1454 MB). La grafica si lascia subito, e chi torna indietro riparte da capo
-		if (!e.persisted || !motoreAcceso) return;
-		const gl = elemento('canvas').getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
-		if (spegni) spegni.loseContext();
+		// La pagina lasciata resta in memoria finché il browser non fa pulizia, e Safari a volte la rimanda: riaprendo il gioco ce n'erano due,
+		// tre, quattro (22-23/12: una riapertura su sette, da 500 fino a 1911 MB; un iPhone a quel punto chiude tutto). Succede anche alla pagina
+		// tenuta da parte per il tasto «indietro» e al riquadro del Portale. Si lascia subito ciò che pesa, e chi torna indietro riparte da capo
+		if (motoreAcceso) lascia();
 	});
+	function lascia() {
+		const gl = tela.getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
+		if (spegni) spegni.loseContext();                     // immagini, modelli e programmi della scheda grafica
+		tela.width = tela.height = 1;                         // e i fogli su cui disegnava
+		for (const c of contesti) if (c.state !== 'closed') c.close().catch(() => {});   // un audio acceso tiene viva la pagina intera
+		memoria = motore = null;
+	}
 	window.addEventListener('pageshow', (e) => {
 		if (e.persisted) { location.reload(); return; }
 		uscita = false;

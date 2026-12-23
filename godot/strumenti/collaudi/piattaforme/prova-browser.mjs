@@ -3,7 +3,7 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina tre volte, senza e con i programmi in anticipo.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true (o quante): riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo]
@@ -281,7 +281,12 @@ function accendi(tipo) {
 
 // quanta memoria tengono la pagina e la scheda grafica, come le conta il sistema (quella per cui un iPhone chiude la pagina)
 const pesi = () => {
-  try { return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x)).map((x) => x.trim().replace(/\s+/g, ' ')).join(', '); } catch { return ''; }   // il top di Linux è un altro
+  try {
+    // «top» taglia i nomi: quale WebKit sia (la pagina, WebContent, o la scheda grafica, GPU) lo dice «ps»
+    const nome = (pid, corto) => { try { return execFileSync('ps', ['-p', pid, '-o', 'comm='], { encoding: 'utf8', stdio: 'pipe' }).trim().split('/').at(-1); } catch { return corto; } };
+    return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,pid,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x))
+      .map((x) => { const [peso, pid, ...resto] = x.trim().split(/\s+/); return `${peso} ${nome(pid, resto.join(' '))}`; }).join(', ');
+  } catch { return ''; }   // il top di Linux è un altro
 };
 
 async function apriSafari(nome) {
@@ -472,7 +477,7 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
-      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', '', ''] : []).entries()) {
+      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', ...Array(Math.max(2, Number(op.ritorno) - 1 || 0)).fill('')] : []).entries()) {
         const da = secondi();
         await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
