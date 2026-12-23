@@ -18,7 +18,6 @@ var _angoli: Vector4 = Vector4.ZERO       ## rollio, beccheggio, imbardata, flap
 var _freni: float = 0.0                   ## freni in picchiata: 0 chiusi, 1 aperti
 var _anim: AnimationPlayer
 var _carrello: float = 0.0
-var _lampo: LampoSole
 var _pilota: PilotaInCabina
 var _abitacolo: Abitacolo
 var _equipaggio: Array[PilotaInCabina] = []
@@ -86,9 +85,6 @@ func _montato() -> void:
 	_volo_a = (mezzo as Aereo).assetto_volo
 	_volo_b = _volo_a
 	_mostra_carrello()
-	if scheda != null:
-		_lampo = LampoSole.new(scheda, self)      # prima dei piloti e dei carichi: cerca i punti sul solo aereo
-		add_child(_lampo)
 	_appendi()
 	if scheda != null and scheda.punti.has(&"occhi"):
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
@@ -266,8 +262,6 @@ func disegna(f: float, delta: float) -> void:
 	super(f, delta)
 	if _volo_a.length_squared() > 0.5 and _volo_b.length_squared() > 0.5:
 		_volo = _volo_a.slerp(_volo_b, f)
-	if _lampo != null:
-		_lampo.passo(delta, mezzo.vel.length())
 
 
 func assetto_volo() -> Quaternion:

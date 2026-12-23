@@ -71,7 +71,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Aerei e modelli
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Carlinghe di metallo lucide con piccoli riflessi del sole; in virata un minimo bagliore di sole veloce e percettibile; modelli e texture rifiniti | da provare | Modelli | virata col sole alto; sole davanti in op1-m4; `prova_lampo`, `controlla_insegne` |
+| 22/12, 23/12 | Modelli e texture degli aerei rifiniti (la richiesta di carlinghe lucide, riflessi e bagliore in virata è annullata) | da provare | Modelli | foto da vicino |
+| 23/12 sera | «Ho sbagliato a dirti del bagliore metallico sulle ali, non va bene, toglilo»: via lampi e riflessi metallici da tutti gli aerei, vicini e lontani, hangar compreso; vernice naturale | da provare: tolti, il tetto contro le ali bianche resta | Modelli | `prova_niente_bagliori_metallici_sugli_aerei`; foto |
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | in corso: epoca provata 23/12; otto classi ora riconoscibili (torri, fumaioli, alberi), da provare; restano il «445» sui caccia classe Fletcher e Porter, Aoba e Takao ancora vicine al modello di partenza | Modelli | `prova_navi`, `prova_navi_diverse` |
 | 16/12 | Aggiungere gli aerei della sua cartella | in corso: in hangar 27 aerei, ci sono tutti quelli di guerra; manca il B-17 (parcheggiato); Shinden e T-28 non hanno combattuto | Modelli | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
