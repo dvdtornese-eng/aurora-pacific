@@ -143,7 +143,7 @@ func _in_acqua(nome: String) -> void:
 			var a: Vector2 = Vector2(g[(i + 1) % g.size()][0], g[(i + 1) % g.size()][1])
 			for k: int in int(da.distance_to(a) / 60.0) + 1:
 				var p: Vector2 = da.move_toward(a, k * 60.0)
-				for lato: float in [-150.0, 0.0, 150.0]:
+				for lato: float in ([-150.0, 0.0, 150.0] if r["nave"] != "carico_1" else [-480.0, -150.0, 0.0, 150.0, 480.0]):
 					var q: Vector2 = p + (a - da).normalized().orthogonal() * lato
 					if b.mondo.quota_suolo(q.x, q.y) > 0.0 and not secche.has(r["nave"]):
 						secche.append(r["nave"])

@@ -13,8 +13,10 @@ extends RefCounted
 const OGNI: int = 6                    ## passi fra uno sguardo e l'altro
 const NAVI_OGNI: int = 30
 const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca compreso: oltre, l'iPhone rallenta
-const VUOTO_ENTRO: float = 4200.0      ## m: più lontano un nemico non si vede
-const VUOTO_S: float = 4.0             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
+const VUOTO_ENTRO: float = 2400.0      ## m: più lontano un nemico è un puntino
+const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
+const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
+const POSTI_CACCIA: int = 3            ## aerei tenuti da parte per chi viene a cercare chi gioca
 const FRA_RADIO: float = 5.0           ## s
 const RESPIRO: Vector2 = Vector2(4.0, 8.0)      ## s fra un episodio e il prossimo della stessa pista
 const EPISODI_A_GRADO: int = 3         ## quanti episodi finiti per salire di un grado
@@ -46,6 +48,7 @@ var fine: Array[String] = []                    ## le ultime cose riuscite, per 
 
 var _colpo: float = -INF                        ## s: l'ultimo punto fatto
 var _visto: float = -VUOTO_S                    ## s: l'ultima volta che c'era un nemico vicino. Appena aperti gli occhi ce n'è già
+var _in_tanti: float = 0.0                      ## s: l'ultima volta che ce n'erano almeno due
 var _vuoto_da: float = 0.0                      ## s: da quando non ha più niente da sganciare
 var _radio_al: float = -INF
 var _frasi: Dictionary[String, int] = {}
@@ -146,7 +149,7 @@ func quanti(v: Array, nostro: bool) -> int:
 func _manda(b: Battaglia, v: Dictionary, comunque: bool = false) -> bool:
 	var nome: StringName = StringName(v["gruppo"])
 	var nostro: bool = b.gruppi[nome].squadra == b.giocatore.squadra
-	var n: int = mini(quanti(v["quanti"], nostro), ARIA_MAX - in_aria(b))
+	var n: int = mini(quanti(v["quanti"], nostro), ARIA_MAX - in_aria(b) - (0 if (dati["cacciatori"]["gruppi"] as Array).has(v["gruppo"]) else POSTI_CACCIA))
 	if n <= 0:
 		return false
 	var cambi: Dictionary = {"quanti": n}
@@ -160,6 +163,7 @@ func _manda(b: Battaglia, v: Dictionary, comunque: bool = false) -> bool:
 	var centro: Vector3 = b.luogo(StringName(v["attorno"]))
 	if is_inf(centro.x):
 		centro = b.giocatore.pos
+		centro.y = minf(centro.y, dati.get("quota_massima_m", INF))
 	var da: Vector3 = (b.luogo(StringName(v["dalla"])) if v.has("dalla") else centro - b.giocatore.avanti() * -1000.0) - centro
 	var p: Vector3 = Riserve.posto(b, centro, v["m"], rad_to_deg(Numeri.arcotan2(da.x, -da.z)), v.get("largo", 50.0), v["su"], caso, comunque)
 	if is_inf(p.x):
@@ -177,11 +181,14 @@ func _manda(b: Battaglia, v: Dictionary, comunque: bool = false) -> bool:
 func _nessun_vuoto(b: Battaglia, t: float) -> void:
 	var c: Dictionary = dati["cacciatori"]
 	var io: Aereo = b.giocatore
+	var vicini: int = 0
 	for a: Aereo in b.aerei:
-		if a.vivo and a.squadra != io.squadra and a.pos.distance_squared_to(io.pos) < VUOTO_ENTRO * VUOTO_ENTRO:
-			_visto = t
-			return
-	if t - _visto < VUOTO_S:
+		vicini += int(a.vivo and a.squadra != io.squadra and a.pos.distance_squared_to(io.pos) < VUOTO_ENTRO * VUOTO_ENTRO)
+	if vicini > 0:
+		_visto = t
+	if vicini > 1:
+		_in_tanti = t
+	if t - _visto < VUOTO_S and t - _in_tanti < RINCALZO_S:
 		return
 	for x: String in c["gruppi"]:
 		var nome: StringName = StringName(x)
@@ -192,6 +199,7 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 			come.merge(c.get("subito", {}), true)
 		if Riserve.pronto(b, nome) and _manda(b, come):
 			_visto = t
+			_in_tanti = t
 			if t > 1.0:
 				parla(b, c.get("radio", []), t)
 			return
