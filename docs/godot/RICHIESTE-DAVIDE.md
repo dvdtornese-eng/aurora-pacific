@@ -39,8 +39,8 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Lezioni di volo con segni 3D da rosso a verde, in un volo solo | da provare | «Guidare il giocatore» |
 | 16/12 | Scie bianche alle ali in virata stretta, a linea unica e non a puntini | da provare | nessuno |
 | 16/12 | Hangar: scelta dell'armamento; aiuto a schermo per razzi e bombe | da provare | |
-| 16/12 | Hangar: scelta del pilota | **aperta** (dopo il G4, prima del G8) | nessuno |
-| 16/12 | Hangar: tipo di munizioni, con o senza traccianti | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 16/12 | Hangar: scelta del pilota | in corso (con l'officina) | «Personalizzazione e progressione» |
+| 16/12 | Hangar: tipo di munizioni, con o senza traccianti | in corso (nastro nell'officina) | «Personalizzazione e progressione» |
 | 16/12 | Rifornimento a terra: atterro, rifornisco, riparto  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | da provare | nessuno |

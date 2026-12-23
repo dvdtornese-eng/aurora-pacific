@@ -51,14 +51,16 @@ Proposta (se chi lo costruisce sceglie altro, lo scrive qui): **colore** = chi �
 | R16 | La personalizzazione si salva | Resta dopo il riavvio e si unisce fra dispositivo e account senza perdere acquisti |
 | R17 | Gli aerei costano e si sbloccano solo in campagna; quelli sbloccati si usano nelle battaglie | Senza la missione di campagna l'aereo non si compra, nemmeno con i punti; le battaglie offrono solo aerei posseduti |
 
-### 5.1 Regole (numeri di gioco, da tarare giocando)
+### 5.1 Regole (numeri di gioco in `godot/servizi/officina.json`, da tarare giocando)
 - **Punti**: quelli della carriera. Spendibili = punti guadagnati − prezzi di ciò che si possiede. Il grado e la classifica non scendono quando si spende.
-- **Aerei**: gratis F4F e A6M. Gli altri chiedono una condizione di campagna (una missione vinta o un'operazione finita) **e** il prezzo (da 1.500 a 14.000). Ciò che si era già guadagnato resta.
-- **Potenziamenti**, per ogni aereo posseduto, tre livelli: munizioni (incendiarie, poi perforanti), bombe, razzi (i «missili» dell'epoca), serbatoio, motore, corazza.
-- **Traccianti**: si accendono o spengono, gratis.
-- **Benzina**: il serbatoio grande allunga l'autonomia nelle battaglie lunghe e rallenta le perdite; mai nel duello.
-- **Scritte**: nome e nominativo del pilota, nome dell'aereo sul muso, una dedica, un numero, un emblema disegnato da noi, una fascia di colore. I segni degli abbattimenti vengono dalla carriera.
-- **Correttezza**: nella sfida del giorno i potenziamenti non valgono.
+- **Aerei**: gratis F4F e A6M. Gli altri chiedono una condizione di campagna (una missione vinta o un'operazione finita) **e** il prezzo (da 1.500 a 14.000). Ciò che si era già guadagnato resta. In campagna si vola sempre l'aereo della missione.
+- **Potenziamenti**, per ogni aereo posseduto, due livelli: armi (più danno e più incendi), bombe, razzi (i «missili» dell'epoca), serbatoio, motore, corazza.
+- **Nastro delle munizioni** (gratis, chiesto il 16/12): di serie, tutti traccianti, senza traccianti, incendiarie. I colpi restano infiniti.
+- **Pilota** (gratis, chiesto il 16/12): tu o uno di tre assi (tiratore, bombardiere, veterano), ognuno con un punto forte.
+- **Benzina**: il serbatoio grande allunga il pieno (×1,25 e ×1,5; il consumo lo fa il rifornimento a terra) e rallenta le perdite dai buchi; mai nel duello.
+- **Scritte**: il nome che si vuole sull'aereo (di serie il nominativo), nome dell'aereo verso il muso, dedica, numero, sei emblemi disegnati da noi, fascia di coda, casco di sei colori. Gli abbattimenti della carriera sono le bandierine.
+- **Correttezza**: nella sfida del giorno valgono solo le scritte.
+- **Fase di prova**: nell'officina c'è «Sblocca tutto (prova)», spento di partenza; ciò che si prende così sparisce quando si spegne.
 
 ## 6. Mitragliere, sganciatore e battaglie dei bombardieri — dopo, nessuno per ora
 | Id | Richiesta | Criterio |

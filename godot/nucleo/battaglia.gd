@@ -232,6 +232,7 @@ func _metti_giocatore(d: Dictionary) -> void:
 	giocatore = _nuovo_aereo(StringName(d["tipo"]), _parte(d["parte"]), inizio_giocatore, verso_iniziale, d.get("velocita", 60.0), &"giocatore", StringName(versione))
 	giocatore.giocatore = true
 	giocatore.livrea = StringName(d.get("livrea", ""))
+	giocatore.scritte = d.get("scritte", {})
 	giocatore.ruolo = StringName(d["ruolo"])
 	giocatore.comandi.manetta = d.get("manetta", 0.7)
 	var dn: Danni = giocatore.danni as Danni
@@ -240,11 +241,15 @@ func _metti_giocatore(d: Dictionary) -> void:
 	dn.intoccabile = _dati.get("senza_danni", false)
 	dn.armamento.presa = presa
 	dn.cede_sotto = 0.999 if volo_fisico != null else 0.0
+	var dotazione: Dictionary = d.get("dotazione", {})
+	Dotazione.monta(dotazione, giocatore, armi)
 	if volo_fisico != null:
+		volo_fisico.molt_potenza *= Dotazione.numero(dotazione, "spinta")
 		giocatore.modello = VoloFisico.new(SchedeVolo.scheda(giocatore.tipo), volo_fisico)
 	elif volo_fisico == null:
 		var m: VoloArcade = VoloArcade.new()
 		m.muri = false
+		m.motore = Dotazione.numero(dotazione, "spinta")
 		_metti_muri(m)
 		giocatore.modello = m
 	carica(giocatore, StringName(d.get("carico", "")))
@@ -900,6 +905,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	a.appeso = StringName(_carichi[a.id][0]) if a.carico_rimasto > 0 else &""
 	o.squadra = a.squadra
 	o.padrone = a.id
+	o.potenza = a.potenza_razzi if Ordigno.RAZZI.has(o.tipo) else a.potenza_bombe
 	o.gruppo = gruppo
 	o.mirato = bersaglio_scelto
 	# nel 1942 i siluri americani scoppiavano di rado: la missione dice quando nemmeno uno buono lo fa
@@ -958,6 +964,12 @@ func ripara(chi: StringName) -> void:
 			dopo.sconto = prima.sconto
 			dopo.pilota_tenace = prima.pilota_tenace
 			dopo.cede_sotto = prima.cede_sotto
+			dopo.intoccabile = prima.intoccabile
+			dopo.armamento.presa = prima.armamento.presa
+			if a.giocatore:
+				var sconto: float = dopo.sconto
+				Dotazione.monta((_dati.get("giocatore", {}) as Dictionary).get("dotazione", {}), a, armi)
+				dopo.sconto = sconto          # la corazza era già contata
 			a.menomazioni = Menomazioni.new()
 			if prima.fuoco > 0.0:
 				evento(Evento.Tipo.INCENDIO, a.pos, a.id).forza = 0.0
@@ -1001,7 +1013,7 @@ func _in_aria(o: Ordigno) -> bool:
 			if o.razzo():
 				n.razzi += 1
 			if not o.razzo() or n.razzi % RAZZI_PER_BOMBA == 0:
-				_nave_presa(n, 1, o.pos, o.padrone)
+				_nave_presa(n, _quante(n, 1, o.potenza), o.pos, o.padrone)
 		return false
 	var suolo: float = mondo.quota_suolo(o.pos.x, o.pos.z)
 	if o.pos.y > suolo:
@@ -1018,7 +1030,7 @@ func _in_aria(o: Ordigno) -> bool:
 		return true
 	var e: Evento = _scoppio(o, &"mare" if suolo <= 0.3 else &"terra", o.scala())
 	for x: Installazione in installazioni.values():
-		if Compiti.piano(x.pos, o.pos) <= o.arriva_a(x.raggio):
+		if Compiti.piano(x.pos, o.pos) <= o.arriva_a(x.raggio * o.potenza):
 			e.chi = x.id
 			if x.colpita():
 				_cade(x, o.padrone)
@@ -1036,7 +1048,7 @@ func _contro_la_nave(o: Ordigno) -> bool:
 	if o.attesa > 0.0:
 		return true
 	_scoppio(o, &"nave", o.scala()).chi = o.contro.id
-	_nave_presa(o.contro, 2 if o.tocchi > 0 else 1, o.pos, o.padrone)
+	_nave_presa(o.contro, _quante(o.contro, 2 if o.tocchi > 0 else 1, o.potenza), o.pos, o.padrone)
 	return false
 
 
@@ -1058,7 +1070,7 @@ func _in_acqua(o: Ordigno) -> bool:
 		e.verso = -o.vel.normalized()
 		e.forza = 1.0 if scoppia else 0.0
 		if scoppia:
-			_nave_presa(n, 3, o.pos, o.padrone)             # vale quanto tre bombe [scelta di gioco]
+			_nave_presa(n, _quante(n, 3, o.potenza), o.pos, o.padrone)   # vale quanto tre bombe [scelta di gioco]
 		return false
 	if corre and mondo.quota_suolo(o.pos.x, o.pos.z) <= 0.3:
 		return true
@@ -1073,6 +1085,14 @@ func _scoppio(o: Ordigno, dove: StringName, forza: float) -> Evento:
 	e.forza = forza
 	e.verso = Vector3.UP
 	return e
+
+
+## ordigni migliori: ogni tanto un colpo a segno vale uno di più (potenza 1,3 = uno ogni tre circa)
+func _quante(n: Nave, quante: int, potenza: float) -> int:
+	n.avanzo += (potenza - 1.0) * quante
+	var piu: int = int(n.avanzo + 0.000001)
+	n.avanzo -= piu
+	return quante + piu
 
 
 ## una nave ha preso `quante` bombe in un punto: colpita, in fiamme, forse affonda
