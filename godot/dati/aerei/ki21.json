@@ -26,6 +26,9 @@
   "cd_freno": 0.02,
   "rollio_kmh_gradi": [[200, 18], [300, 24], [450, 14]]
  },
+ "postazioni": [
+    {"nome": "puntamento", "tipo": "sgancio", "occhi": [0, -1.2, -6.5]}
+ ],
  "sagoma": {
   "geometria": {
    "nota": "misurata sul modello del gioco (mezzi/aerei/ki21, 22/12), origine nel baricentro al 28% della corda media",

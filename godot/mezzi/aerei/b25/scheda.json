@@ -173,7 +173,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 55183,
+  "vicino": 55311,
   "lontano": 2799
  },
  "texture_px": 4096,
@@ -193,5 +193,21 @@
    "id": "doolittle-1942",
    "nome": "Raid di Doolittle, 18 aprile 1942"
   }
+ ],
+ "torrette_mobili": [
+  "DORSAL TURRET",
+  "TAIL GUN",
+  "NOSE GUN"
+ ],
+ "torrette_occhi": [
+  null,
+  [
+   0.3,
+   0.45
+  ],
+  [
+   0.27,
+   0.5
+  ]
  ]
 }
