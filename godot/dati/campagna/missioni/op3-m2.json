@@ -50,8 +50,8 @@
   { "id": "hiryu", "tipo": "hiryu", "classe": "portaerei", "parte": "giappone", "pos": [-17504, 0, -19836], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 3500 } },
   { "id": "akagi", "tipo": "akagi", "classe": "portaerei", "parte": "giappone", "pos": [-20123, 0, -18290], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 3500 } },
   { "id": "nagara", "tipo": "nagara", "classe": "incrociatore", "parte": "giappone", "pos": [-15956, 0, -16435], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-14837, 0, -18679], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "scorta_ovest", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-18821, 0, -15337], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-14837, 0, -18679], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "scorta_ovest", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-18821, 0, -15337], "rotta": 60, "nodi": 28, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [
@@ -63,7 +63,10 @@
   { "id": "fuoco_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.2 },
   { "id": "fuoco_ovest", "parte": "giappone", "nave": "scorta_ovest", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.2 },
   { "id": "fuoco_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.3 },
-  { "id": "fuoco_akagi", "parte": "giappone", "nave": "akagi", "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.3 }
+  { "id": "fuoco_akagi", "parte": "giappone", "nave": "akagi", "arma": "mitragliere_25", "portata_m": 2200, "efficacia": 0.3 },
+  {"id": "bordo_cannoni_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_cannoni_akagi", "parte": "giappone", "nave": "akagi", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_leggere_nagara", "parte": "giappone", "nave": "nagara", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2}
  ],
 
  "obiettivi": [
