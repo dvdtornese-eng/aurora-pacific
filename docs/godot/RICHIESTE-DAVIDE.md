@@ -49,7 +49,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Pilota e persone più umani (mani, viso, texture) | da provare | «Far parlare i personaggi» |
 | 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Riempire ogni battaglia» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (23/12: in 56 missioni su 80 nessun gregario risponde; dove c'è, il posto è 60 m dietro e non si vede) | nessuno |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | in corso (23/12: in ogni missione tranne 3 di volo solitario; da pubblicare, prova `prova_gregari`) | «Giocare al nuovo gioco su tornil.it» |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
 | 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
@@ -113,6 +113,8 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Segni sottili, senza le due frecce, con la salute del mezzo; una barra per il proprio aereo (danni ancora spenti) | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
+| 23/12 | Ogni mezzo attivo aggiunto deve potersi colpire e distruggere: aerei, navi, carri, jeep, cannoni, mezzi da sbarco (11:44) | in corso (fatto, da pubblicare; prova `prova_tutto_si_distrugge`) | «Riempire ogni battaglia» |
+| 23/12 | Pochi nemici veri alle missioni «L'occhio sopra la flotta» e «Bombe al buio» (scheda, 11:43) | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |

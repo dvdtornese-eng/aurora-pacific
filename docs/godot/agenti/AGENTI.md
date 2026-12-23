@@ -53,6 +53,10 @@ Nelle condizioni, `{"tipo": "vivi", "gruppo": "<id>", "almeno": n}` e `finiti` v
 Dal codice: `battaglia.schiera.aggiungi(voce)`, `battaglia.schiera.ordina(id, compito, punto)`, `battaglia.schiera.vivi(id)`.
 
 ## Regole che valgono sempre
+- **Ogni mezzo attivo si colpisce e si distrugge** (Davide, 23/12 11:44): aerei, navi, carri, jeep, cannoni, mezzi da sbarco, in ogni
+  missione e battaglia, coi colpi di chi gioca. Un tipo nuovo entra in `prove/nucleo/prova_tutto_si_distrugge.gd`, che lo mette in
+  campo e lo abbatte davvero. Navi: bastano le bombe (quelle che la storia tiene a galla le affonda solo chi gioca). I compagni no:
+  il fuoco amico è spento. Fumate e sagome finte sono segnali, non mezzi.
 - **Non decidono l'esito**: una missione si vince o si perde solo per le condizioni che li nominano. Gli agenti amici non attaccano i
   bersagli della missione e quelli nemici rientrano nel limite di quanti possono stare addosso al giocatore insieme.
 - **Partite senza fine**: chi rinasce è un mezzo nuovo con un id nuovo; il morto esce da ogni elenco per id (mezzi, carichi,
