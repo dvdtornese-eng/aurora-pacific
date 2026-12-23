@@ -37,7 +37,8 @@
  ],
  "superfici": {"Flap_dx": {"da": "ali", "tratti": [{"a": [0.75, 0, 1.43], "b": [3.19, 0, 0.86], "a_dietro": [0.75, 0, 2.23], "b_dietro": [3.19, 0, 1.58], "mezza_altezza": 0.2}]}},
  "elica": {"centro": [0, -0.35, -2.97], "raggio": 1.68, "pale": 3, "verso": 1},
- "carrello": {"Carrello_dx": {"perno": [1.07, -0.88, -0.04], "gamba": [0, -1.04, -0.4], "chiuso": {"piega": -114, "torsione": 90}}},
+ "carrello_dentro": {"sposta": [-0.077, 0.168, -0.08], "gira": [4.9, 1.15], "schiaccia": 0.76},
+  "carrello": {"Carrello_dx": {"perno": [1.07, -0.88, -0.04], "gamba": [0, -1.04, -0.4], "chiuso": {"piega": -114, "torsione": 90}}},
  "triangoli": {
   "fusoliera": 11500,
   "ali": 8800,

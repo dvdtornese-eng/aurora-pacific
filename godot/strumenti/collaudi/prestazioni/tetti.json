@@ -1,7 +1,8 @@
 {
  "versione": 1,
  "nota": "«ipotesi da validare in G2» = numero scelto, non misurato su apparecchi veri. memoria_mb = memoria statica di Godot (assente nelle build non di debug); processo_mb = memoria dell'intero processo, facoltativa; peso_mb facoltativo. «web» (prova-browser.mjs): ipotesi da validare su un iPhone vero.",
- "web": { "wasm_mb": 700, "immagini_mb": 400, "chiamate": 1000, "triangoli": 450000 },
+ "web": { "wasm_mb": 700, "immagini_mb": 400, "chiamate": 1000, "triangoli": 450000,
+    "programmi_in_volo": 2 },
  "limiti_negozi": {
   "ios_app_non_compressa_mb": {
    "v": 4096,
