@@ -202,6 +202,12 @@ def parte(cartella, i, n, rhubarb):
     (cartella.parent / f'rapporto-{i}.json').write_text(json.dumps({'battute': len(mia), 'dubbie': rapporto}, ensure_ascii=False, indent=1))
 
 
+def romaji(testi):
+    # la prova delle labbra conta M, B e P nei suoni: in giapponese il testo scritto non li mostra
+    import pykakasi
+    return [' '.join(p['hepburn'] for p in pykakasi.kakasi().convert(t)) for t in testi]
+
+
 def registra(chiave, l, fatte, sr, rhubarb, np, sf):
     d = scheda(battute[chiave], l)
     pezzi, inizi, n = [], [], 0
@@ -240,7 +246,7 @@ def registra(chiave, l, fatte, sr, rhubarb, np, sf):
     p = int(sr2 * PASSO)
     vol = np.sqrt((w[:len(w) // p * p].reshape(-1, p) ** 2).mean(1)); vol /= vol.max()
     uscita = {'chiave': chiave, 'lingua': l, 'durata': round(len(w) / sr2, 3), 'frasi': [round(x / sr / passo, 3) for x in inizi], 'testo': [f[l] for f in d['frasi']],
-              'bocca': bocca, 'motore': 'qwen', 'recita': recita(battute[chiave], l), 'passo_volume': PASSO, 'volume': [round(float(v), 2) for v in vol]}
+              'bocca': bocca, **({'suoni': romaji([f[l] for f in d['frasi']])} if l == 'ja' else {}), 'motore': 'qwen', 'recita': recita(battute[chiave], l), 'passo_volume': PASSO, 'volume': [round(float(v), 2) for v in vol]}
     (MOVIMENTI / l / f'{chiave}.json').write_text(json.dumps(uscita, separators=(',', ':')) + '\n')
     print(chiave, l, uscita['durata'], 's', flush=True)
 
