@@ -4,6 +4,8 @@ extends Prova
 
 ## sotto questo picco, col cursore al suo valore di fabbrica, la musica non si sente
 const SI_SENTE_DB: float = -30.0
+## e il volume voluto: il video di apertura sta a -14 LUFS, il menu non deve crollare (il brano è a -17,7)
+const MENU_DB: float = 0.0
 
 
 func _attendi(secondi: float) -> void:
@@ -21,6 +23,21 @@ func _picco(secondi: float) -> float:
 	return alto
 
 
+## il clic dura 50 ms: il misuratore del bus può saltarlo, qui si prende ogni campione che esce da «Interfaccia»
+func _ciocco() -> float:
+	var i: int = AudioServer.get_bus_index(&"Interfaccia")
+	var presa: AudioEffectCapture = AudioEffectCapture.new()
+	presa.buffer_length = 2.0
+	AudioServer.add_bus_effect(i, presa)
+	KitMenu.suono(&"clic")
+	await _attendi(0.6)
+	var alto: float = 0.0
+	for v: Vector2 in presa.get_buffer(presa.get_frames_available()):
+		alto = maxf(alto, maxf(absf(v.x), absf(v.y)))
+	AudioServer.remove_bus_effect(i, AudioServer.get_bus_effect_count(i) - 1)
+	return linear_to_db(maxf(alto, 1e-9))
+
+
 func _musiche(p: Principale) -> Array[Node]:
 	return p.find_children("*", "Node", false, false).filter(func(n: Node) -> bool: return n is MusicaMenu)
 
@@ -35,12 +52,19 @@ func prova_la_musica_si_sente_nel_menu_e_passa_fra_le_schermate() -> void:
 		return
 	var m: MusicaMenu = _musiche(p)[0] as MusicaMenu
 	var nel_menu: float = await _picco(2.0)
+	verifica(m.lettore.volume_db >= MENU_DB, "a volume pieno, vicino a quello del video: %.1f dB" % m.lettore.volume_db)
 	verifica(nel_menu > SI_SENTE_DB, "nel menu la musica si sente: picco %.1f dB sul bus Musica" % nel_menu)
 	await p.vai(&"hangar")
 	await _attendi(0.3)
 	verifica(_musiche(p).size() == 1 and _musiche(p)[0] == m and m.lettore.playing, "nell'hangar continua la stessa, senza ripartire")
 	var in_hangar: float = await _picco(1.0)
 	verifica(in_hangar > SI_SENTE_DB, "e si sente: %.1f dB" % in_hangar)
+	# i pulsanti dei menu fanno il loro clic, e si sente (bus «Interfaccia»)
+	var col_clic: Array[Node] = p.find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
+		return b.get_signal_connection_list(&"pressed").any(func(c: Dictionary) -> bool: return (c["callable"] as Callable).get_method() == &"suono"))
+	verifica(col_clic.size() > 0, "i pulsanti a schermo hanno il loro clic (%d)" % col_clic.size())
+	var clic: float = await _ciocco()
+	verifica(clic > SI_SENTE_DB, "il clic dei pulsanti si sente: %.1f dB" % clic)
 	# chi ha la sua musica (il cinegiornale) la fa tacere, poi torna
 	p.get_tree().call_group(MusicaMenu.GRUPPO, "zitta", true)
 	await _attendi(1.0)
@@ -56,4 +80,4 @@ func prova_la_musica_si_sente_nel_menu_e_passa_fra_le_schermate() -> void:
 	uguale(_musiche(p).size(), 1, "tornando dal volo c'è di nuovo")
 	var al_ritorno: float = await _picco(1.0)
 	verifica(al_ritorno > SI_SENTE_DB, "e si sente: %.1f dB" % al_ritorno)
-	nota("menu %.1f dB, hangar %.1f, al ritorno %.1f" % [nel_menu, in_hangar, al_ritorno])
+	nota("menu %.1f dB, hangar %.1f, al ritorno %.1f, clic %.1f" % [nel_menu, in_hangar, al_ritorno, clic])

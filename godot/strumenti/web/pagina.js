@@ -211,7 +211,7 @@
 	const riaccendi = () => {
 		for (const c of contesti) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
 	};
-	for (const gesto of ['touchend', 'pointerup', 'keydown']) window.addEventListener(gesto, riaccendi, { capture: true, passive: true });
+	for (const gesto of ['touchend', 'pointerup', 'mouseup', 'click', 'keydown']) window.addEventListener(gesto, riaccendi, { capture: true, passive: true });   // mouse e tasti: Safari sul Mac
 	// finito il video, se il browser tiene ancora spento l'audio del gioco (nessun gesto finora) il menu sarebbe muto: lo si dice
 	let invito = null;
 	function dillaMusica() {

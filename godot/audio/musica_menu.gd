@@ -22,12 +22,12 @@ func _ready() -> void:
 	s.loop = true
 	lettore.stream = s
 	lettore.bus = &"Musica"
-	lettore.volume_db = -40.0
+	lettore.volume_db = -20.0              # subito presente: il video di apertura si sta spegnendo adesso
 	BusAudio.adatta(lettore)
 	add_child(lettore)
 	lettore.play()
 	_db = float(d["menu"]["db"])
-	_porta(_voluta(), 1.5)
+	_porta(_voluta(), 0.8)
 
 
 ## nel briefing parla qualcuno: la musica resta, un passo indietro

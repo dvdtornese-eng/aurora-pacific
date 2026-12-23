@@ -101,7 +101,8 @@ try {
   let a = await interi(p);
   prova('motore e gioco arrivano interi anche se la linea cade', a['index.wasm'] === sha(dati['index.wasm']) && a['index.pck'] === sha(dati['index.pck']));
   prova('il gioco parte dal suo file', (await p.evaluate(() => window.__argomenti)).join(' ') === '--main-pack index.pck');
-  prova('la schermata di attesa se ne va', await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false));
+  const via = await p.waitForSelector('#attesa', { state: 'detached', timeout: 5000 }).then(() => true, () => false);
+  prova('la schermata di attesa se ne va', via, via ? '' : await p.evaluate(() => JSON.stringify({ classi: document.getElementById('attesa')?.className, video: !!document.getElementById('presentazione') })) + ' ' + diario.join(' | ').slice(0, 300));
   const sopra = await p.evaluate(() => document.elementFromPoint(100, 60).id);
   prova('sopra il gioco non resta niente che rubi i tocchi', sopra === 'canvas', sopra);
   prova('densità limitata a 2 su uno schermo da 3', await p.evaluate(() => window.devicePixelRatio) === 2);
@@ -343,10 +344,12 @@ try {
     const quanto = `${(20 * Math.log10(forteCosi || 1e-9)).toFixed(1)} dB`;
     if (MOTORE === 'chromium') prova('e si sente davvero (suono misurato all’uscita del video)', forteCosi > 0.02, quanto);
     else console.log(`  --  suono misurato in ${MOTORE}: ${quanto} (annotato, non giudicato)`);
+    await sp.evaluate(() => { const b = document.getElementById('audio'), v = document.getElementById('presentazione'); window.__eventi = [];
+      for (const t of ['touchend', 'pointerup', 'mouseup', 'click']) window.addEventListener(t, (e) => window.__eventi.push(`${t}>${e.target.id || e.target.nodeName}:${v.muted ? 'muto' : 'suona'}`), true); });
     await sp.click('#audio');
     await sp.touchscreen.tap(195, 300);
     const spento = await ilTasto();
-    prova('chi lo spegne col tasto resta nel silenzio anche toccando', spento.muto && !spento.invita, JSON.stringify(spento));
+    prova('chi lo spegne col tasto resta nel silenzio anche toccando', spento.muto && !spento.invita, JSON.stringify(spento) + ' ' + (spento.muto ? '' : await sp.evaluate(() => window.__eventi.join(' '))));
     await sp.click('#audio');
     prova('e il tasto lo riaccende', !(await ilTasto()).muto);
     await sp.evaluate(() => window.__lascia());
@@ -365,7 +368,35 @@ try {
     if (process.env.FOTO) await z.screenshot({ path: path.join(process.env.FOTO, `musica-nel-menu-${MOTORE}.png`) });
     await z.touchscreen.tap(195, 300);
     prova('e toccando l’invito se ne va: l’audio del gioco è partito', await z.waitForSelector('#invito', { state: 'detached', timeout: 8000 }).then(() => true, () => false));
+    await z.reload();                    // chi ha già aperto il gioco: la pagina nuova riparte senza gesti e lo dice di nuovo
+    await z.waitForTimeout(8000);
+    prova('anche alla seconda apertura, senza tocchi, l’invito c’è', !!await z.waitForSelector('#invito', { timeout: 20000 }).catch(() => null));
     await zitta.close();
+    // chi il filmato non lo vede (risparmio dati, meno animazioni): l’invito arriva col menu
+    const ferma = await nuovo({ ...severo, reducedMotion: 'reduce' });
+    await ferma.addInitScript(() => { window.__trattieni = new Promise((f) => setTimeout(f, 2000)); });
+    const f = await ferma.newPage();
+    await f.goto(URL_GIOCO);
+    await f.waitForTimeout(8000);
+    prova('senza filmato l’invito compare nel menu', !!await f.waitForSelector('#invito', { timeout: 20000 }).catch(() => null));
+    await f.touchscreen.tap(195, 300);
+    prova('  e un tocco accende', await f.waitForSelector('#invito', { state: 'detached', timeout: 8000 }).then(() => true, () => false));
+    await ferma.close();
+  }
+
+  // sul Mac non si tocca: clic e tasto, e la scritta lo dice. Chi ha già aperto il gioco fa la stessa strada
+  if (MOTORE === 'chromium') for (const [come, gesto] of [['un clic', (x) => x.mouse.click(640, 300)], ['un tasto', (x) => x.keyboard.press('Space')]]) {
+    const mac = await nuovo({ ...severo, viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: false });
+    await mac.addInitScript(() => { window.__trattieni = new Promise((f) => setTimeout(f, 9000)); });
+    const x = await mac.newPage();
+    await x.goto(URL_GIOCO);
+    await x.waitForSelector('#audio:not([hidden])', { timeout: 15000 }).catch(() => {});
+    const testo = await x.textContent('#audio');
+    await gesto(x);
+    const dopoGesto = await x.evaluate(() => { const v = document.getElementById('presentazione'); return { muto: v.muted, fermo: v.paused }; });
+    prova(`sul computer si legge «Clicca per la musica» e ${come} la accende`, testo === 'Clicca per la musica' && !dopoGesto.muto && !dopoGesto.fermo, `${testo} · ${JSON.stringify(dopoGesto)}`);
+    prova(`  e nel menu nessun invito: l’audio del gioco è partito`, await x.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('invito'), null, { timeout: 20000 }).then(() => true, () => false));
+    await mac.close();
   }
 
   // brotli: dove il browser lo apre (Safari, Firefox) si scarica la copia più leggera. Chromium non sa farlo: qui glielo apre il servitore
