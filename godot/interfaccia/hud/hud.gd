@@ -493,6 +493,10 @@ func aggiorna(delta: float) -> void:
 	segni.difesi = obiettivi.difesi(p, _dati)
 	caduta.trattieni = obiettivi.trattieni(p, _dati)
 	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
+	segni.rifornimento = {}
+	var casa: Ponte = (p as Battaglia).benzina.casa(p as Battaglia) if p is Battaglia and io != null and (p as Battaglia).benzina.in_riserva() else null
+	if casa != null and not io.a_terra:
+		segni.rifornimento = {"id": Segni.RISERVA - 1, "pos": casa.punto(0.0, 0.0)}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
 	var quadro: Array = obiettivi.quadro(p, _dati, rimasto == 0)
@@ -563,6 +567,8 @@ func _contatori(p: Partita, io: Aereo, rimasto: int, quadro: Array) -> void:
 	var alto: float = contatori.altezza()
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
 	contatori.metti(quadro, int(p.secondi()), munizioni)
+	var benza: Benzina = (p as Battaglia).benzina if p is Battaglia else null
+	contatori.metti_benzina(benza.da_mostrare() if benza != null and io != null else -1.0, benza != null and benza.in_servizio())
 	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
 	if senza_fine != null:                 # gli obiettivi si riaprono sempre: al posto dei rombi ci sono i punti
 		contatori.metti_punti(senza_fine.punti, senza_fine.molt, senza_fine.appena_fatti(p.secondi(), Contatori.NUOVI_S))
@@ -710,13 +716,16 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 	f = f.normalized() if f.length() > 0.01 else Vector2(0, -1)
 	var d: Vector2 = Vector2(-f.y, f.x)   # la destra del pilota
 	var contatti: PackedVector3Array = PackedVector3Array()
-	for lista: Array in [p.navi, p.aerei]:
+	# a terra solo ciò che in volo ha un segno: quello che la missione dice di colpire o di difendere
+	for lista: Array in [p.altri, p.navi, p.aerei]:
 		for m: Mezzo in lista:
-			if m == io or not m.vivo or m.visto_come == &"niente":
+			if m == io or not m.vivo or m.visto_come == &"niente" or (lista == p.altri and not segni.segnabile(m)):
 				continue
 			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / carta.portata
-			var specie: int = 4 if m.visto_come == &"ignoto" else (0 if m.pare_nemico(io) else 1) + (2 if m is Nave else 0)
-			contatti.append(Vector3(v.dot(d), v.dot(f), specie))
+			var chi: int = Minimappa.IGNOTO
+			if m.visto_come != &"ignoto":
+				chi = Minimappa.AMICO if not m.pare_nemico(io) else (Minimappa.BERSAGLIO if segni.obiettivi.has(m.id) else Minimappa.NEMICO)
+			contatti.append(Vector3(v.dot(d), v.dot(f), chi + Minimappa.DI_CHI * Segni.genere(m)))
 	# il nord (-z) rispetto al muso
 	carta.metti(contatti, atan2(Vector2(0, -1).dot(d), Vector2(0, -1).dot(f)))
 

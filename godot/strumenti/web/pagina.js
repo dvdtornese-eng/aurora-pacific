@@ -20,27 +20,27 @@
 	const TESTI = {
 		it: ['Scarico il gioco', 'Accendo i motori', 'Connessione persa: riprovo', 'Lo scaricamento non è riuscito. Controlla la connessione.', 'Riprova',
 			'Questo browser non può aprire il gioco. Aggiornalo o provane un altro.', 'Per entrare serve di nuovo l’accesso a Tornil.', 'Entra',
-			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.', 'L’ultima volta il gioco si è chiuso da solo.', 'Accendi l’audio', 'Spegni l’audio'],
+			'Il telefono ha chiuso la grafica del gioco. I progressi salvati ci sono ancora.', 'A tutto schermo: Condividi, poi «Aggiungi alla schermata Home».', 'C’è una versione nuova del gioco: la apro.', 'L’ultima volta il gioco si è chiuso da solo.', 'Accendi l’audio', 'Spegni l’audio', 'Tocca per la musica', 'Clicca per la musica'],
 		en: ['Downloading the game', 'Starting engines', 'Connection lost: trying again', 'The download failed. Check your connection.', 'Try again',
 			'This browser cannot run the game. Update it or try another one.', 'Please sign in to Tornil again.', 'Sign in',
-			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.', 'Last time the game closed on its own.', 'Sound on', 'Sound off'],
+			'The device closed the game graphics. Your saved progress is safe.', 'Full screen: Share, then “Add to Home Screen”.', 'There is a new version of the game: opening it.', 'Last time the game closed on its own.', 'Sound on', 'Sound off', 'Tap for music', 'Click for music'],
 		es: ['Descargando el juego', 'Arrancando motores', 'Conexión perdida: reintentando', 'La descarga ha fallado. Comprueba la conexión.', 'Reintentar',
 			'Este navegador no puede abrir el juego. Actualízalo o prueba otro.', 'Hay que volver a entrar en Tornil.', 'Entrar',
-			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.', 'La última vez el juego se cerró solo.', 'Activar el sonido', 'Quitar el sonido'],
+			'El dispositivo cerró los gráficos del juego. El progreso guardado sigue ahí.', 'Pantalla completa: Compartir y «Añadir a pantalla de inicio».', 'Hay una versión nueva del juego: la abro.', 'La última vez el juego se cerró solo.', 'Activar el sonido', 'Quitar el sonido', 'Toca para la música', 'Haz clic para la música'],
 		fr: ['Téléchargement du jeu', 'Démarrage des moteurs', 'Connexion perdue : nouvel essai', 'Le téléchargement a échoué. Vérifiez la connexion.', 'Réessayer',
 			'Ce navigateur ne peut pas ouvrir le jeu. Mettez-le à jour ou essayez-en un autre.', 'Il faut se reconnecter à Tornil.', 'Se connecter',
-			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.', 'La dernière fois, le jeu s’est fermé tout seul.', 'Activer le son', 'Couper le son'],
+			'L’appareil a fermé l’affichage du jeu. La progression enregistrée est intacte.', 'Plein écran : Partager, puis « Sur l’écran d’accueil ».', 'Une nouvelle version du jeu est là : je l’ouvre.', 'La dernière fois, le jeu s’est fermé tout seul.', 'Activer le son', 'Couper le son', 'Touchez pour la musique', 'Cliquez pour la musique'],
 		de: ['Spiel wird geladen', 'Motoren starten', 'Verbindung verloren: neuer Versuch', 'Der Download ist fehlgeschlagen. Prüfe die Verbindung.', 'Erneut versuchen',
 			'Dieser Browser kann das Spiel nicht öffnen. Aktualisiere ihn oder nimm einen anderen.', 'Bitte melde dich wieder bei Tornil an.', 'Anmelden',
-			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.', 'Beim letzten Mal hat sich das Spiel von selbst geschlossen.', 'Ton an', 'Ton aus'],
+			'Das Gerät hat die Spielgrafik beendet. Der gespeicherte Fortschritt ist noch da.', 'Vollbild: Teilen, dann „Zum Home-Bildschirm“.', 'Es gibt eine neue Version des Spiels: Sie wird geöffnet.', 'Beim letzten Mal hat sich das Spiel von selbst geschlossen.', 'Ton an', 'Ton aus', 'Für Musik tippen', 'Für Musik klicken'],
 		ja: ['ゲームをダウンロード中', 'エンジン始動', '接続が切れました。再試行中', 'ダウンロードに失敗しました。接続を確認してください。', '再試行',
 			'このブラウザではゲームを開けません。更新するか別のブラウザをお試しください。', 'Tornilにもう一度ログインしてください。', 'ログイン',
-			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。', '前回、ゲームが自動的に終了しました。', '音を出す', '音を消す'],
+			'端末がゲームの描画を終了しました。保存した進行状況は残っています。', '全画面: 共有から「ホーム画面に追加」。', '新しいバージョンがあります。開きます。', '前回、ゲームが自動的に終了しました。', '音を出す', '音を消す', 'タップで音楽', 'クリックで音楽'],
 		pt: ['A transferir o jogo', 'A ligar os motores', 'Ligação perdida: nova tentativa', 'A transferência falhou. Verifica a ligação.', 'Tentar de novo',
 			'Este navegador não consegue abrir o jogo. Atualiza-o ou tenta outro.', 'É preciso entrar de novo no Tornil.', 'Entrar',
-			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.', 'Da última vez o jogo fechou-se sozinho.', 'Ligar o som', 'Desligar o som'],
+			'O dispositivo fechou os gráficos do jogo. O progresso guardado continua lá.', 'Ecrã inteiro: Partilhar e «Adicionar ao ecrã principal».', 'Há uma versão nova do jogo: vou abri-la.', 'Da última vez o jogo fechou-se sozinho.', 'Ligar o som', 'Desligar o som', 'Toca para a música', 'Clica para a música'],
 	};
-	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova', 'caduto', 'suona', 'zitto'];
+	const VOCI = ['scarico', 'accendo', 'persa', 'fallito', 'riprova', 'vecchio', 'accesso', 'entra', 'grafica', 'home', 'nuova', 'caduto', 'suona', 'zitto', 'tocca', 'clicca'];
 	const lingua = (navigator.languages || [navigator.language || 'en']).map((l) => l.slice(0, 2).toLowerCase()).find((l) => TESTI[l]) || 'en';
 	const t = (voce) => TESTI[lingua][VOCI.indexOf(voce)];
 	document.documentElement.lang = lingua;
@@ -63,6 +63,7 @@
 	}
 
 	// ---------------------------------------------------------------- a che punto si era
+	const APERTO = 'aurora-pacific-3d-aperto';      // in questa scheda il gioco è già stato aperto
 	// Quando iOS chiude una pagina o le toglie la grafica non dice perché, e dal telefono di chi gioca non arriva niente. La pagina si segna
 	// a che punto è e quanta memoria ha il motore: se la volta dopo trova il segno ancora aperto si ferma a dirlo, e una foto dello schermo
 	// basta a capire. Fermarsi spezza anche il giro di Safari, che riapre da solo una pagina appena caduta. Resta tutto sul dispositivo.
@@ -84,18 +85,36 @@
 	setInterval(segna, 4000, '');
 	window.addEventListener('pagehide', (e) => {                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
 		chiudi();
-		// Safari può tenere da parte la pagina lasciata, per il tasto «indietro», con il motore e la grafica accesi: riaprendo il gioco ce
-		// n'erano due in memoria (22/12: da 814 a 1454 MB). La grafica si lascia subito, e chi torna indietro riparte da capo
-		if (!e.persisted || !motoreAcceso) return;
-		const gl = elemento('canvas').getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
-		if (spegni) spegni.loseContext();
+		// La pagina lasciata resta in memoria finché il browser non fa pulizia, e Safari a volte la rimanda: riaprendo il gioco ce n'erano due,
+		// tre, quattro (22-23/12: una riapertura su sette, da 500 fino a 1911 MB; un iPhone a quel punto chiude tutto). Succede anche alla pagina
+		// tenuta da parte per il tasto «indietro» e al riquadro del Portale. Si lascia subito ciò che pesa, e chi torna indietro riparte da capo
+		if (motoreAcceso) lascia();
 	});
+	function lascia() {
+		const gl = tela.getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
+		if (spegni) spegni.loseContext();                     // immagini, modelli e programmi della scheda grafica
+		tela.width = tela.height = 1;                         // e i fogli su cui disegnava
+		for (const c of contesti) if (c.state !== 'closed') c.close().catch(() => {});   // un audio acceso tiene viva la pagina intera
+		memoria = motore = null;
+	}
 	window.addEventListener('pageshow', (e) => {
 		if (e.persisted) { location.reload(); return; }
 		uscita = false;
 		segna();
 	});
 	document.addEventListener('visibilitychange', () => segna());
+	// Riaprendo il gioco nella stessa scheda, il motore di prima (239 MB) può essere ancora in memoria: il browser butta le cose vecchie solo
+	// quando ne chiede molte di nuove. Gliele si chiede: blocchi grandi, mai scritti (non occupano memoria vera) e lasciati subito. Va mentre il
+	// gioco si scarica, prima di accendere il motore nuovo; alla prima apertura non serve
+	const posto = (async () => {
+		try { const gia = sessionStorage.getItem(APERTO); sessionStorage.setItem(APERTO, '1'); if (!gia) return; } catch (e) { return; }
+		let blocco = null;
+		for (let i = 0; i < 16; i++) {
+			try { blocco = new ArrayBuffer(32 << 20); } catch (e) { return; }
+			await new Promise((f) => setTimeout(f, blocco.byteLength ? 20 : 0));
+			blocco = null;
+		}
+	})();
 	// la memoria del motore la conosce solo chi lo accende
 	for (const come of ['instantiate', 'instantiateStreaming']) {
 		const vera = WebAssembly[come];
@@ -116,6 +135,7 @@
 		video.hidden = false;
 		video.style.backgroundImage = 'url("' + v.foto + '")';     // non «poster»: resta anche sotto un video che non parte
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+		video.loop = true;                  // chi scarica piano non resta nel silenzio dopo il primo giro
 		video.src = v.video;
 		if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
 		video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
@@ -132,8 +152,31 @@
 		video.remove();
 		tastoAudio.hidden = true;
 	}
-	const dilloAudio = () => { tastoAudio.textContent = t(video.muted ? 'suona' : 'zitto'); };
-	tastoAudio.onclick = (e) => { e.stopPropagation(); video.muted = !video.muted; dilloAudio(); };
+	// I browser non fanno suonare niente prima di un gesto (Davide, 23/12: «non c'è musica»): il primo tocco, clic o tasto in un punto
+	// qualunque accende l'audio del video, e finché è muto lo dice un invito grande in mezzo
+	const GESTI = ['touchend', 'pointerup', 'click', 'keydown'], dito = matchMedia('(pointer: coarse)').matches;
+	let silenzio = false;                       // l'ha spento col tasto chi gioca: un tocco non lo riaccende
+	const dilloAudio = () => {
+		const invita = video.muted && !silenzio;
+		tastoAudio.textContent = t(invita ? (dito ? 'tocca' : 'clicca') : video.muted ? 'suona' : 'zitto');
+		tastoAudio.classList.toggle('invita', invita);
+	};
+	const accendiVideo = () => {
+		video.muted = false;
+		video.volume = 1;
+		// se il browser non conta quel gesto, il video continua muto e l'invito resta
+		video.play().then(() => { tastoAudio.hidden = false; }, () => { video.muted = true; dilloAudio(); video.play().catch(() => {}); });
+		dilloAudio();
+	};
+	for (const gesto of GESTI) window.addEventListener(gesto, (e) => {
+		if (coiVideo && video.src && video.muted && !silenzio && e.target !== tastoAudio && navigator.userActivation?.isActive !== false) accendiVideo();
+	}, { capture: true, passive: true });
+	tastoAudio.onclick = (e) => {
+		e.stopPropagation();
+		silenzio = !video.muted;
+		if (silenzio) video.muted = true; else accendiVideo();
+		dilloAudio();
+	};
 	attesa.addEventListener('click', () => { if (coiVideo && video.src && video.paused && !video.ended) video.play().then(() => { tastoAudio.hidden = false; }, () => {}); });
 	inPiedi.addEventListener('change', mettiVideo);
 	dilloAudio();
@@ -178,7 +221,7 @@
 	const Vero = window.AudioContext || window.webkitAudioContext;
 	if (Vero) {
 		window.AudioContext = class extends Vero {
-			constructor(...a) { super(...a); contesti.push(this); }
+			constructor(...a) { super(...a); contesti.push(this); this.addEventListener('statechange', () => dillaMusica()); }
 			// Safari rifiuta se l'uscita audio non parte (telefonata, nessun altoparlante) e Godot non guarda la risposta: si riprova al tocco dopo
 			resume() { return super.resume().catch((e) => console.warn('audio non ancora acceso: ' + e.message)); }
 		};
@@ -188,6 +231,18 @@
 		for (const c of contesti) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
 	};
 	for (const gesto of ['touchend', 'pointerup', 'keydown']) window.addEventListener(gesto, riaccendi, { capture: true, passive: true });
+	// finito il video, se il browser tiene ancora spento l'audio del gioco (nessun gesto finora) il menu sarebbe muto: lo si dice
+	let invito = null;
+	function dillaMusica() {
+		const serve = !coiVideo && contesti.some((c) => c.state !== 'running' && c.state !== 'closed') && !document.hidden;
+		if (serve && !invito) {
+			invito = document.createElement('div');
+			invito.id = 'invito';
+			invito.setAttribute('role', 'status');
+			invito.textContent = t(dito ? 'tocca' : 'clicca');
+			document.body.appendChild(invito);
+		} else if (!serve && invito) { invito.remove(); invito = null; }
+	}
 	document.addEventListener('visibilitychange', () => {
 		if (document.hidden) for (const c of contesti) { if (c.state === 'running') c.suspend().catch(() => {}); } else riaccendi();
 	});
@@ -560,12 +615,14 @@
 	function alzaIlSipario() {
 		if (!coiVideo) return;
 		attesa.classList.add('via');
-		setTimeout(() => { if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); } }, 450);
+		// la musica del video sfuma mentre quella del menu entra (su iPhone il volume non si tocca: si chiude e basta)
+		const sfuma = setInterval(() => { video.volume = Math.max(0, video.volume - 0.12); }, 50);
+		setTimeout(() => { clearInterval(sfuma); if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); dillaMusica(); } }, 450);
 	}
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;
 	const parti = () => Promise.all([
-		motore.init(config.godot.executable),
+		posto.then(() => motore.init(config.godot.executable)),
 		intero(config.file[gioco]).then((dati) => motore.preloadFile(dati, gioco)),
 	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;

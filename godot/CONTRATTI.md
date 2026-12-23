@@ -115,6 +115,7 @@ Bombe, siluri e navi:
 | `SILURO_IN_ACQUA` | corre a 3 m di profondità | `chi` = id del siluro, che sta in `Partita.altri` |
 | `SCOPPIO_BOMBA` | tocca mare, terra o nave (`nome`) | `forza` 0 = siluro rotto entrando in acqua: uno spruzzo, nessuno scoppio |
 | `RIMBALZO` | una bomba ritardata tocca e non scoppia ancora | `nome` = `mare` (salta via), `nave` (è arrivata alla fiancata rimbalzando, `chi` = la nave) o `diretta` (l'ha presa senza toccare l'acqua: vale la metà); lo scoppio arriva dopo, con `SCOPPIO_BOMBA` |
+| `ALLARME` | una formazione con bombe o siluri arriva a 6 km da ciò che deve colpire (in ogni missione, per tutte e due le parti, una volta per ondata) | `nome` = `base` o `nave`, `chi` = il bersaglio, `da` = il capo della formazione, `pos` = il bersaglio, `forza` = quanti aerei |
 | `SILURO_A_SEGNO` | arriva sulla fiancata | `forza` 0 = ha battuto senza scoppiare |
 | `NAVE_COLPITA` | una bomba o un siluro a segno | `forza` = integrità rimasta |
 | `NAVE_AFFONDA` | comincia ad andare giù | `nome` = `di_lato`, `di_prua`, `esplosa` o `sotto` (sommergibile, senza fuoco); quanto manca lo dice `Nave.allagamento`, 0..1 |

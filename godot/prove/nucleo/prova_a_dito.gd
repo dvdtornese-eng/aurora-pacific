@@ -87,6 +87,13 @@ func prova_senza_la_presa_si_torna_al_difetto() -> void:
 	verifica(100.0 * senza["segno"] / maxf(senza["spari"], 1.0) < 12.0, "questa mano da sola non ci arriva: la prova misura la presa (%d su %d)" % [senza["segno"], senza["spari"]])
 
 
+## Davide, 23/12: «vedo palesemente che si attiva l'aiuto al tiro, il suo apporto al successo sia leggermente inferiore». Se qualcuno lo
+## rinforza, o allarga il cerchio, o piega di più i colpi, deve saperlo. Misurato il 23/12 su 120 duelli: 36% a segno prima, 34% dopo
+func prova_l_aiuto_al_tiro_resta_leggero() -> void:
+	verifica(Presa.PIEGA <= 0.135, "i colpi non escono storti più di così dalle canne (%.3f rad)" % Presa.PIEGA)
+	verifica(Presa.CONO["medio"] <= 0.052 and Presa.A_DITO <= 1.6, "il cerchio non si è riallargato (%.3f, a dito %.2f)" % [Presa.CONO["medio"], Presa.A_DITO])
+
+
 func prova_si_insegue() -> void:
 	var lungo: float = 0.0
 	var superati: int = 0

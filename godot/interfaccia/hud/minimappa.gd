@@ -1,12 +1,16 @@
 extends "res://interfaccia/hud/pezzo.gd"
-## La carta tonda, muso in su, col terreno sotto (isole, bassi fondali, monti, piste; Davide, 23/12): nemici rossi, amici blu, navi rettangolini, un anello ambra per chi non è ancora riconosciuto. I contatti più lontani stanno sul bordo.
+## La carta tonda, muso in su, col terreno sotto (isole, bassi fondali, monti, piste; Davide, 23/12). Gli stessi segni che in volo: rombo
+## rosso agli avversari (giallo quelli da colpire), quadrato blu agli amici, più grandi le navi; un anello ambra chi non è ancora
+## riconosciuto. I contatti più lontani stanno sul bordo.
 ## Attorno, come sul cruscotto, stanno attaccati i tre quadranti: toccandola si ingrandiscono tutti insieme (`HudVolo.ingrandisci`).
 
+enum { NEMICO, AMICO, BERSAGLIO, IGNOTO }  ## di chi è un contatto; il genere (aereo, nave, a terra) sta in z / DI_CHI
+const DI_CHI: int = 4
 const PORTATA: float = 4000.0            ## metri dal centro al bordo, carta piccola
 const PORTATA_GRANDE: float = 10000.0    ## ingrandita si vede più lontano: l'isola intera, non solo l'acqua sotto
 const Rilievo := preload("res://interfaccia/hud/rilievo.gdshader")
 
-var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 nave nemica, 3 nave amica, 4 non si sa ancora
+var contatti: PackedVector3Array = PackedVector3Array()   ## x destra e y avanti in raggi, z = 0 nemico, 1 amico, 2 da colpire (più NAVE o TERRA), 3 non si sa ancora
 var nord: float = 0.0                                     ## angolo del nord sulla carta, rad in senso orario dall'alto
 var ago: float = -1.0       ## la bussola: secondi da quando si è rotta; < 0 = sana (lo schermo è `guasto`)
 var portata: float = PORTATA
@@ -158,13 +162,19 @@ func _fondo(r: float, spenta: bool, sopra_la_terra: bool = false) -> TelaHud.Fig
 		p.call(&"linea", c + Vector2(0, -r), c + Vector2(0, r), Color(CARTA, 0.09), 1.0))
 
 
-## rombo dei nemici e disco degli amici, da tingere
+## rombo degli avversari e quadrato degli amici, da tingere
 func _contatto(amico: bool, s: float) -> TelaHud.Figura:
 	return figura("contatto|%d|%.2f" % [int(amico), s], Rect2(-s - 2.0, -s - 2.0, s * 2.0 + 4.0, s * 2.0 + 4.0), func(p: Control) -> void:
+		var v: PackedVector2Array = PackedVector2Array([Vector2(0, -s), Vector2(s, 0), Vector2(0, s), Vector2(-s, 0)])
 		if amico:
-			p.call(&"disco", Vector2.ZERO, s * 0.8, Color.WHITE)
-		else:
-			p.call(&"poli", PackedVector2Array([Vector2(0, -s), Vector2(s, 0), Vector2(0, s), Vector2(-s, 0)]), Color.WHITE, Color(0, 0, 0, 0.8), 0.8))
+			var q: float = s * 0.72
+			v = PackedVector2Array([Vector2(-q, -q), Vector2(q, -q), Vector2(q, q), Vector2(-q, q)])
+		p.call(&"poli", v, Color.WHITE, Color(0, 0, 0, 0.8), 0.8))
+
+
+## quanto è grande il segno di ogni genere: le navi di più, ciò che sta a terra un filo di meno
+func _grande(genere: int) -> float:
+	return _misura_segni() * [1.0, 1.3, 0.85][genere]
 
 
 ## un anello vuoto: qualcosa c'è, di chi sia non si sa. La forma lo distingue anche per chi vede male i colori
@@ -202,7 +212,8 @@ func cataloga() -> void:
 	_fondo(r, true)
 	_fondo(r, false, true)
 	for amico: bool in [false, true]:
-		_contatto(amico, s)
+		for genere: int in 3:
+			_contatto(amico, _grande(genere))
 	_ignoto(s)
 	_punta(s * 1.5)
 	_ago(r)
@@ -224,16 +235,14 @@ func _draw() -> void:
 	for capi: PackedVector2Array in piste:
 		_pista(c, r, capi[0], capi[1])
 	var s: float = _misura_segni()
-	var colori: Array[Color] = [TemaUI.nemico(), TemaUI.amico()]
+	var colori: Array[Color] = [TemaUI.nemico(), TemaUI.amico(), TemaUI.bersaglio()]
 	for v: Vector3 in contatti:
 		var p: Vector2 = c + Vector2(v.x, -v.y).limit_length(0.92) * r
-		var lato: int = int(v.z) % 2
-		if v.z >= 4.0:
+		var chi: int = int(v.z) % DI_CHI
+		if chi == IGNOTO:
 			timbro(_ignoto(s), p, AMBRA)
-		elif v.z >= 2.0:
-			barra(Rect2(p - Vector2(s, s * 0.5), Vector2(s * 2.0, s)), colori[lato])
 		else:
-			timbro(_contatto(lato == 1, s), p, colori[lato])
+			timbro(_contatto(chi == AMICO, _grande(int(v.z) / DI_CHI)), p, colori[chi])
 	timbro(_punta(s * 1.5), c)
 	if ago >= 0.0:
 		girato(_ago(r), c, nord + 0.7)

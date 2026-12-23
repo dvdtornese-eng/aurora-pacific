@@ -3,7 +3,7 @@
 // Prima si prepara la pagina vera, con i pacchetti tagliati:
 //   node godot/strumenti/pacchetti/confeziona.mjs --in godot-prove/pacchi/web
 //   node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione prova
-// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true: riapre la pagina tre volte, senza e con i programmi in anticipo.
+// --chi true: dopo il decollo scrive quali materiali fanno i triangoli. --ritorno true (o quante): riapre la pagina tre volte, senza e con i programmi in anticipo.
 // --registra true: mette nella pagina i programmi della scheda grafica che il gioco ha chiesto (../../web/registra-programmi.mjs).
 //   node godot/strumenti/collaudi/piattaforme/prova-browser.mjs [--cartella godot-prove/pacchi/pagina-web] [--missione op3-m1]
 //        [--motore chromium|webkit|safari|aperto] [--formati iphone-lato,ipad,android] [--secondi 40] [--tappe menu,volo]
@@ -221,12 +221,15 @@ function servi(cartella) {
   const rispondi = (q, r) => {
     const u = new URL(q.url, 'http://x');
     if (s.posta?.rispondi(q, r, u)) return undefined;
+    if (u.pathname === '/portale') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return r.end('<!doctype html><title>Portale</title><p>Il gioco è chiuso.'); }
     const f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
     s.dati = (s.dati || 0) + fs.statSync(f).size;
     // le stesse regole di tornil.it (server/gate.php): la pagina mai tenuta, i pezzi con l'impronta nel nome per sempre
     const tieni = path.basename(f) === 'index.html' ? 'private, no-store' : f.includes(`${path.sep}pezzi${path.sep}`) ? 'private, max-age=31536000, immutable' : 'private, max-age=3600';
-    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni });
+    // Cross-Origin-Opener-Policy: la pagina del gioco sta in un processo suo, e chi torna al Portale lo chiude con tutta la sua memoria (--coop no: senza)
+    const suo = path.basename(f) === 'index.html' && op.coop !== 'no' ? { 'cross-origin-opener-policy': 'same-origin' } : {};
+    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni, ...suo });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
   };
@@ -280,9 +283,19 @@ function accendi(tipo) {
 }
 
 // quanta memoria tengono la pagina e la scheda grafica, come le conta il sistema (quella per cui un iPhone chiude la pagina)
-const pesi = () => {
-  try { return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x)).map((x) => x.trim().replace(/\s+/g, ' ')).join(', '); } catch { return ''; }   // il top di Linux è un altro
+const processi = () => {
+  try {
+    // «top» taglia i nomi: quale WebKit sia (la pagina, WebContent, o la scheda grafica, GPU) lo dice «ps»
+    const nome = (pid, corto) => { try { return execFileSync('ps', ['-p', pid, '-o', 'comm='], { encoding: 'utf8', stdio: 'pipe' }).trim().split('/').at(-1); } catch { return corto; } };
+    return execFileSync('top', ['-l', '1', '-o', 'mem', '-n', '40', '-stats', 'mem,pid,command'], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' }).split('\n').filter((x) => /WebKit|SimMetal|Safari/.test(x))
+      .map((x) => { const [peso, pid, ...resto] = x.trim().split(/\s+/); return { peso, pid: Number(pid), nome: nome(pid, resto.join(' ')) }; });
+  } catch { return []; }   // il top di Linux è un altro
 };
+const scritti = (p) => p.map((x) => `${x.peso} ${x.nome}`).join(', ');
+const pesi = () => scritti(processi());
+// le pagine del gioco ancora in memoria, in MB, dalla più nuova: la prima è quella aperta adesso, le altre sono di chi è già uscito
+const megabyte = (peso) => parseFloat(peso) * (/G/.test(peso) ? 1024 : /K/.test(peso) ? 1 / 1024 : 1);
+const pagineAperte = (p) => p.filter((x) => /WebContent/.test(x.nome) && megabyte(x.peso) > 250).sort((a, b) => b.pid - a.pid).map((x) => Math.round(megabyte(x.peso)));
 
 async function apriSafari(nome) {
   const porta = 4800 + Math.floor(Math.random() * 1000), autista = spawn('safaridriver', ['-p', String(porta)], { stdio: 'inherit' });
@@ -316,7 +329,7 @@ async function apriSafari(nome) {
       actions: [{ type: 'keyDown', value: tasto.slice(-1).toLowerCase() }, { type: 'pause', duration: 150 }, { type: 'keyUp', value: tasto.slice(-1).toLowerCase() }] }] }),
     tocca: (x, y) => chiedi('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'dito', parameters: { pointerType: nome.startsWith('mac') ? 'mouse' : 'touch' },
       actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 100 }, { type: 'pointerUp', button: 0 }] }] }),
-    pesi,
+    pesi, processi,
     // solo nei simulatori: che cosa si vedeva, che cosa ha scritto WebKit e quali programmi si sono arresi
     indaga: async (dove, etichetta) => {
       if (nome.startsWith('mac')) return;
@@ -392,15 +405,15 @@ async function tappa(motore, server, quale, nome, dove) {
     }
   };
   let al_primo_menu = 0;
-  const ritorni = [];   // memoria dopo ogni riapertura, in MB
+  const ritorni = [], vecchie = [];   // dopo ogni riapertura: MB della pagina aperta, quante pagine di prima restano
   const foto = async (cosa) => {
     const dati = await pagina.foto(), [w, h] = await pagina.lati();
-    const peso = pagina.pesi?.();
+    const tutti = pagina.processi?.(), peso = tutti ? scritti(tutti) : pagina.pesi?.();
     if (peso) console.log(`       ${nome} ${cosa}, memoria: ${peso}`);
     // chi riapre il gioco non deve tenersi in memoria anche la pagina di prima: 505, 567, 556, 540 MB in https, 520, 1366, 1440 se resta (22/12, Safari 26)
-    const mb = parseInt(peso, 10);
+    const [mb = NaN, ...prima] = tutti ? pagineAperte(tutti) : [parseInt(peso, 10)];
     if (cosa === 'menu') al_primo_menu = mb;
-    if (cosa.startsWith('ritorno-')) ritorni.push(mb);
+    if (cosa.startsWith('ritorno-')) { ritorni.push(mb); vecchie.push(prima.length); }
     fs.writeFileSync(path.join(dove, `${nome}-${cosa}.png`), dati);
     if (dati.length < w * h / 40) difetti.push(`${cosa}: la foto è quasi vuota (${dati.length} byte), schermo nero?`);
   };
@@ -472,7 +485,9 @@ async function tappa(motore, server, quale, nome, dove) {
       console.log(`       ${nome}: programmi della scheda grafica in anticipo ${await conto()}`);
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
-      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', '', ''] : []).entries()) {
+      for (const [volta, come] of (op.ritorno ? ['?anticipo=0', ...Array(Math.max(2, Number(op.ritorno) - 1 || 0)).fill('')] : []).entries()) {
+        // chi esce dal gioco torna al Portale e poi lo riapre: due pagine, non una sull'altra
+        if (op.portale) { await pagina.vai(`${server.via()}portale`); await pausa(1500); }
         const da = secondi();
         await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();
@@ -482,11 +497,17 @@ async function tappa(motore, server, quale, nome, dove) {
         console.log(`       ${nome}: di nuovo, ${come || 'in anticipo'}: menu in ${menu.toFixed(1)} s, briefing ${briefing.toFixed(1)} s dopo il tocco, fermo per gli shader ${esito.ritorni.at(-1).compila_ms.join(' + ')} ms, programmi ${await conto()}`);
         for (const r of righe.filter((x) => x.startsWith('ATTESA '))) console.log(`       ${nome}: ${r}`);
       }
-      // Safari libera la pagina di prima quando gli pare: un picco alla prima riapertura che poi rientra (1121, 488, 513 MB il 22/12) non è il difetto.
-      // Lo è se la memoria resta alta: all'ultima riapertura, o in due riaperture di fila. Vale solo in https, dove «no-store» fa il suo lavoro.
+      // Dal Portale il gioco si apre ogni volta in un processo nuovo (Cross-Origin-Opener-Policy): la pagina aperta pesa come la prima volta (circa 530 MB) e
+      // Safari ne tiene da parte al massimo una di prima, che butta quando serve posto (misure del 23/12). Il difetto è se la pagina aperta cresce, all'ultima
+      // riapertura o in due di fila, o se le vecchie si accumulano. Ricaricare la pagina sopra sé stessa invece resta nello stesso processo, a 800-960 MB.
       const alta = ritorni.map((mb) => mb > al_primo_menu * 1.6);
-      if (server.via().startsWith('https') && alta.some((x, i) => x && (i === alta.length - 1 || alta[i + 1])))
-        difetti.push(`riaprendo, ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta: la pagina di prima è rimasta in memoria`);
+      if (server.via().startsWith('https')) {
+        if (alta.some((x, i) => x && (i === alta.length - 1 || alta[i + 1])))
+          difetti.push(`riaprendo, ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta: la pagina di prima è rimasta in memoria`);
+        if (vecchie.some((n) => n > 1)) difetti.push(`riaprendo restano in memoria ${vecchie.join(', ')} pagine di prima: si accumulano`);
+        if (motore === 'safari' && ![al_primo_menu, ...ritorni].every((mb) => mb > 0)) difetti.push('la memoria di Safari non si è letta: la prova non vale');
+        if (ritorni.length) console.log(`       ${nome}: riaprendo, la pagina aperta pesa ${ritorni.join(', ')} MB contro ${al_primo_menu} la prima volta; di prima ne restano ${vecchie.join(', ')}`);
+      }
       console.log(`       ${nome}: briefing a ${esito.briefing_s} s (scarico e preparazione del volo), in volo a ${esito.decollo_s} s, shader nuovi in volo ${esito.programmi_in_volo}`);
     }
   } catch (e) { difetti.push(e.message.split('\n')[0]); }
