@@ -85,6 +85,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
 | 22/12 | Video di presentazione, primo impatto forte, peso ridotto | da provare | Menu | tetti di `impacchetta.mjs` |
+| 23/12 | Quattro video come riferimento per traccianti, visuali del duello, suoni di guerra e cannoni: via di mezzo tra realtà e gioco | scheda scritta; da applicare | Effetti, Inseguimento, Suoni | [RIFERIMENTI-VIDEO-2312](RIFERIMENTI-VIDEO-2312.md); suo giudizio |
 
 ## Audio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
