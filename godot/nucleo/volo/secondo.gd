@@ -462,8 +462,9 @@ const MANO: float = 3.5                 ## quanta barra per ogni unità di seno 
 const PICCHIATA: float = 0.25           ## seno: più ripidi di così si è in picchiata, e la richiamata si fa per tempo e a tutta barra
 const MARGINE_TUFFO: float = 5.0        ## m in più per una picchiata: il muso ha il suo peso e risponde un attimo dopo
 
-func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo) -> void:
-	if not io.modello is VoloArcade or io.a_terra or (fase != Fase.GIRO and fase != Fase.LANCIO):
+## `lui`: l'aereo lo sta portando qualcun altro (il copilota, con chi gioca a una torretta)
+func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo, lui: bool = false) -> void:
+	if not io.modello is VoloArcade or io.a_terra or (not lui and fase != Fase.GIRO and fase != Fase.LANCIO):
 		return
 	var tas: float = maxf(io.tas, 20.0)
 	var qui: float = b.mondo.quota_suolo(io.pos.x, io.pos.z)

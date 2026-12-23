@@ -265,7 +265,7 @@ func _crea_luci() -> void:
 	_sole = DirectionalLight3D.new()   # il sole basso che entra dal portone
 	_sole.name = "Sole"
 	_sole.rotation = Vector3(deg_to_rad(-SOLE_ALTO), deg_to_rad(SOLE_LATO), 0.0)
-	_sole.light_color = Color("ffb877")
+	_sole.light_color = Color("ffefd6")
 	_sole.light_energy = 2.1
 	_sole.directional_shadow_max_distance = 75.0
 	_sole.shadow_normal_bias = 2.0
@@ -280,9 +280,9 @@ func _crea_luci() -> void:
 	riempi.light_specular = 0.25
 	riempi.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(riempi)
-	_chiave = _faro("Chiave", Color("ffe3bd"), 4.2, 40.0)
+	_chiave = _faro("Chiave", Color("fff4e4"), 4.2, 40.0)
 	_taglio = _faro("Taglio", Color("bcd4ff"), 5.0, 34.0)
-	_controluce = _faro("Controluce", Color("ff9a4a"), 19.0, 38.0)
+	_controluce = _faro("Controluce", Color("ffe2b8"), 11.0, 38.0)
 	# Forward+ e Mobile (computer e telefono) rendono le luci più morbide di Compatibility: con la stessa forza l'aereo
 	# resterebbe spento
 	if RenderingServer.get_current_rendering_method() != "gl_compatibility":

@@ -36,10 +36,10 @@
 
  "navi": [
   { "id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "northampton", "tipo": "northampton", "classe": "incrociatore", "parte": "usa", "pos": [-300, 0, -1500], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "saltlake", "tipo": "saltlake", "classe": "incrociatore", "parte": "usa", "pos": [-300, 0, 1200], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "mccall", "tipo": "mccall", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1500, 0, -1500], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "blue", "tipo": "blue", "classe": "cacciatorpediniere", "parte": "usa", "pos": [2200, 0, 900], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "northampton", "tipo": "northampton", "classe": "incrociatore", "parte": "usa", "pos": [-300, 0, -1500], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "saltlake", "tipo": "saltlake", "classe": "incrociatore", "parte": "usa", "pos": [-300, 0, 1200], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "mccall", "tipo": "mccall", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1500, 0, -1500], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "blue", "tipo": "blue", "classe": "cacciatorpediniere", "parte": "usa", "pos": [2200, 0, 900], "rotta": 90, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
   { "id": "periscopio", "tipo": "periscopio", "classe": "sommergibile", "parte": "giappone", "pos": [3400, 0, -1900], "rotta": 100, "nodi": 5, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "ritorno", "tipo": "periscopio", "classe": "sommergibile", "parte": "giappone", "pos": [6700, 0, 1150], "rotta": 80, "nodi": 4, "resiste": 1, "compito": { "tipo": "naviga", "schiva_m": 0 } }
  ],
@@ -50,7 +50,11 @@
   { "id": "fuoco_enterprise", "parte": "usa", "nave": "enterprise", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.02 },
   { "id": "fuoco_saltlake", "parte": "usa", "nave": "saltlake", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.02 },
   { "id": "fuoco_northampton", "parte": "usa", "nave": "northampton", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.02 },
-  { "id": "mitragliere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05 }
+  { "id": "mitragliere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05 },
+  {"id": "bordo_leggere_northampton", "parte": "usa", "nave": "northampton", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_leggere_saltlake", "parte": "usa", "nave": "saltlake", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_mccall", "parte": "usa", "nave": "mccall", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.02},
+  {"id": "bordo_cannoni_blue", "parte": "usa", "nave": "blue", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.02}
  ],
 
  "obiettivi": [

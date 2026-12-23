@@ -37,8 +37,9 @@ func prova_davanti_rossi_poi_verdi() -> void:
 				await radice.get_tree().process_frame
 				aspettato += radice.get_process_delta_time()
 				fatti += 1
-			if segni.visible:
-				uguale(segni.pallini.passo, i, "la fila dei passi segna il passo di adesso")
+			if segni.visible:                    # aspettando la dissolvenza la missione può essere già passata oltre: vale anche il suo passo di ora
+				var ora: int = int(ModoScuola.a_che_punto(b.storia.scattati)["passo"])
+				verifica(segni.pallini.passo in [i, ora], "la fila dei passi segna il passo di adesso: %d, non %d o %d" % [segni.pallini.passo, i, ora])
 			if b.storia.scattati.has("fatto_" + id) or _scena.pezzi[&"interfaccia"].hud.filmato:       # la camera è su chi è appena caduto
 				continue
 			_guarda(segni, id, giro)
@@ -55,7 +56,7 @@ func prova_davanti_rossi_poi_verdi() -> void:
 				if id in ["sinistra", "destra", "su", "giu"] and not b.storia.scattati.has("fatto_" + id):
 					uguale(segni.aiuto.gesto, id, "il gesto mostrato è quello del passo")
 		await radice.get_tree().process_frame
-		if segni.visible and b.storia.scattati.has("fatto_" + id):
+		if segni.visible and segni.pallini.passo == i and b.storia.scattati.has("fatto_" + id):
 			festeggiati += 1
 			uguale(segni.barra.quanto, 1.0, "«%s» fatto: la barra è piena" % id)
 			uguale(segni.aiuto.gesto, "", "«%s» fatto: il gesto non si mostra più" % id)

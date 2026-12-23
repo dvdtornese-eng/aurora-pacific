@@ -30,10 +30,34 @@
  "elica_raggio": 2.52,
  "elica_pale": 4,
  "punti": {
-  "coda": [[0.0, 6.9, 17.28]],
-  "muso": [[0.0, 2.5, -3.46]],
-  "ala": [[13.99, 2.17, 1.42]],
-  "dorso": [[0.0, 3.26, 5.99]],
+  "coda": [
+   [
+    0.0,
+    6.9,
+    17.28
+   ]
+  ],
+  "muso": [
+   [
+    0.0,
+    2.5,
+    -3.46
+   ]
+  ],
+  "ala": [
+   [
+    13.99,
+    2.17,
+    1.42
+   ]
+  ],
+  "dorso": [
+   [
+    0.0,
+    3.26,
+    5.99
+   ]
+  ],
   "torrette": [
    [
     0,
@@ -118,6 +142,18 @@
     0.64,
     -4.064
    ]
+  ],
+  "vano": [
+   [
+    0.0,
+    -0.963,
+    -2.65
+   ],
+   [
+    0.0,
+    -0.959,
+    2.75
+   ]
   ]
  },
  "da_rifare": [
@@ -134,7 +170,7 @@
   "vetro"
  ],
  "triangoli": {
-  "vicino": 39948,
+  "vicino": 39750,
   "lontano": 2892
  },
  "texture_px": 4096,
@@ -148,5 +184,30 @@
    ],
    "misura": 1.35
   }
- ]
+ ],
+ "torrette_mobili": [
+  "UPPER FORWARD TURRET",
+  "UPPER AFT TURRET",
+  "LOWER FORWARD TURRET",
+  "LOWER AFT TURRET",
+  "TAIL TURRET"
+ ],
+ "torrette_occhi": [
+  null,
+  null,
+  null,
+  [
+   -0.5,
+   0.45
+  ],
+  [
+   0.07,
+   -0.2
+  ]
+ ],
+ "vano": {
+  "apre": 100,
+  "siluri": false,
+  "gonfia": 1.0
+ }
 }

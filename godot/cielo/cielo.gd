@@ -6,6 +6,7 @@ extends Node3D
 
 const ARIA_DENSITA := 4.5e-5                 # come in aria.gdshaderinc
 const ARIA_LIMPIDA := 0.6                    # idem: i primi chilometri col bel tempo
+const ARIA_DALL_ALTO := 0.62                 # idem: dall'alto l'aria in mezzo è più asciutta
 const LUNA_LUCE := Vector3(0.070, 0.102, 0.170)     # la luna che illumina: fioca e fredda
 const NOTTE_NEL_BROWSER := 2.0       # di notte, senza correzione colore, l'immagine si espone di più: su iPhone l'aereo si perdeva nel mare
 ## quanto sole diretto passa a sereno, nuvoloso, pioggia, temporale (le ombre dei singoli cumuli le fa `nuvole/`)
@@ -397,7 +398,8 @@ func _aggiorna_foschia() -> void:
 ## densità della nebbia dei materiali standard: quella di aria_verso nei primi chilometri, mediata fino alla quota
 static func densita_foschia(quota: float, nebbia: float, tempesta: float) -> float:
 	var medio: float = (1.0 - exp(-quota / 1800.0 - 1e-3)) / (quota / 1800.0 + 1e-3)
-	return ARIA_DENSITA * lerpf(ARIA_LIMPIDA, 1.0, tempesta) * nebbia * medio
+	var alta: float = lerpf(lerpf(1.0, ARIA_DALL_ALTO, smoothstep(1800.0, 4800.0, quota)), 1.0, tempesta)
+	return ARIA_DENSITA * lerpf(ARIA_LIMPIDA, 1.0, tempesta) * alta * nebbia * medio
 
 
 ## Il colore (lineare) dell'aria a pochi chilometri guardando verso `piano` (x, z): è cielo_colore() più il tratto «da

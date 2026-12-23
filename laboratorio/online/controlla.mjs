@@ -11,10 +11,11 @@ const { controllaGioco } = await prendi('pagina/gioco.mjs');
 const { ELENCO, default: DATI } = await prendi('pagina/dati.mjs');
 
 let diverse = 0;
-for (const f of ELENCO.file) {
+const missioni = ELENCO.file.filter(f => f.startsWith('campagna/'));
+for (const f of missioni) {
   const id = path.basename(f, '.json'), m = () => JSON.parse(DATI[`godot/dati/${f}`]);
   const qui = JSON.stringify(controllaGioco(m(), id)), la = JSON.stringify(vero(m(), id));
   if (qui !== la) { diverse++; console.error(`${id}: la pagina dice ${qui.slice(0, 300)}\n${id}: il gioco dice ${la.slice(0, 300)}`); }
 }
-console.log(`${ELENCO.file.length} missioni controllate come nella pagina, ${diverse} diverse`);
-process.exit(diverse || ELENCO.file.length < 1 ? 1 : 0);
+console.log(`${missioni.length} missioni controllate come nella pagina, ${diverse} diverse`);
+process.exit(diverse || missioni.length < 1 || !ELENCO.file.includes('modi/midway.json') ? 1 : 0);

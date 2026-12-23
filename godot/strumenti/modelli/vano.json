@@ -1,0 +1,10 @@
+{
+ "_": "Vani bombe: z = da dove a dove (m), mezza = mezza larghezza di ogni portello, fondo = quanto è alto il vano sopra la cerniera, apre = gradi. asse = quota del perno per i portelli a serranda del B-24, che salgono lungo i fianchi. siluri: se anche il siluro sta nel vano. texel = il punto della vernice che colora l’interno (se manca lo cerca vano.py, e gli serve PIL). Misure dei vani stimate sugli aerei veri [DA VERIFICARE]",
+ "b25": {"texel": [0.38379, 0.25293], "fondo": 1.0, "parte": "usa", "apre": 100, "vani": [{"z": [-2.3, 1.1], "mezza": 0.48}]},
+ "b26": {"texel": [0.55176, 0.38574], "fondo": 1.15, "parte": "usa", "apre": 100, "vani": [{"z": [-1.3, 2.0], "mezza": 0.6}]},
+ "b29": {"texel": [0.53613, 0.79199], "fondo": 1.45, "parte": "usa", "apre": 100, "vani": [{"z": [-4.3, -1.0], "mezza": 0.52}, {"z": [1.2, 4.3], "mezza": 0.52}]},
+ "pb4y": {"texel": [0.33105, 0.62793], "fondo": 1.5, "parte": "usa", "apre": 34, "asse": -0.55, "gonfia": 1.018, "vani": [{"z": [-0.4, 3.1], "mezza": 0.72}]},
+ "tbf": {"texel": [0.28613, 0.13574], "fondo": 0.85, "parte": "usa", "apre": 100, "siluri": true, "appese": 0.66, "vani": [{"z": [-1.7, 2.4], "mezza": 0.4}]},
+ "g4m": {"texel": [0.86035, 0.50684], "fondo": 0.85, "parte": "giappone", "apre": 100, "vani": [{"z": [-1.6, 1.7], "mezza": 0.34}]},
+ "ki21": {"texel": [0.36621, 0.02246], "fondo": 0.95, "parte": "giappone", "apre": 100, "vani": [{"z": [-0.7, 2.1], "mezza": 0.42}]}
+}
