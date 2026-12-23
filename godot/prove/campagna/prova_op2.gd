@@ -10,12 +10,13 @@ func prova_la_shoho() -> void:
 
 
 ## 22/12: una portaerei già affondata non riceve le bombe della Yorktown, e la missione le aspettava per sempre
+## (seme 3: il caso vuole che qui la nave vada giù prima; coi semi 1 e 2, da quando vola il gregario, arriva prima la Yorktown)
 func prova_la_shoho_affondata_prima_finisce_lo_stesso() -> void:
 	var dati: Dictionary = Campagna.missione(&"op2-m3").duplicate(true)
 	dati["navi"][0]["resiste"] = 4
 	var b: Battaglia = Battaglia.new()
-	b.prepara(dati, 1)
-	var chi: PilotaFinto = PilotaMissione.per(&"op2-m3", 1)
+	b.prepara(dati, 3)
+	var chi: PilotaFinto = PilotaMissione.per(&"op2-m3", 3)
 	chi.bravura = 0.6
 	while not b.finita and b.secondi() < 420.0:
 		b.eventi.clear()
