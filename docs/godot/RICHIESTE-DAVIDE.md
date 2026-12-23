@@ -81,7 +81,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso: scoppi di bomba e siluro rifatti, da provare su iPhone | Effetti | `prova_effetti`; foto |
 | 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
-| 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da provare (online il 23/12: in primo piano il pilota parla) | Webapp | `prova_presentazione` |
+| 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da unire (in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
 | 22/12 | Video di presentazione, primo impatto forte, peso ridotto | da provare | Menu | tetti di `impacchetta.mjs` |
 
