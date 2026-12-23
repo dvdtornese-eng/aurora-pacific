@@ -5272,12 +5272,12 @@
       "0:00 tre siluranti in volo, convoglio davanti",
       "1:05 siluro",
       "1:25 fuori: si torna al campo",
-      "3:35 a terra, col motore acceso",
-      "4:00 mezzo carico di bombe, si riparte",
-      "5:50 seconda uscita sul convoglio",
-      "6:30 quattro navi vanno avanti; se sono di più, si riarma ancora una volta"
+      "1:40 un taglio: Henderson è già davanti",
+      "2:20 a terra, col motore acceso",
+      "3:00 mezzo carico di bombe, si riparte, e un taglio riporta sul convoglio",
+      "4:20 quattro navi vanno avanti; se sono di più, si riarma ancora una volta"
      ],
-     "punto_di_ripresa": "4:00",
+     "punto_di_ripresa": "3:20",
      "obiettivi_dinamici": [
       {
        "se": "il siluro è andato",
@@ -5292,7 +5292,7 @@
        "allora": "si riarma un'altra volta, l'ultima"
       }
      ],
-     "durata_min": 7,
+     "durata_min": 5,
      "meteo": "pomeriggio limpido sulla Slot fino al tramonto",
      "nemici": [
       "trasporti",
@@ -13697,11 +13697,11 @@
       "0:35 due Corsair in coda: dentro la nuvola, il Vecchio conta fino a dieci",
       "1:00 si esce e i Corsair sono davanti",
       "1:50 altri Corsair mitragliano hangar e aerei fermi: si torna, con la quota",
-      "3:00 checkpoint: di pattuglia appena sotto le nuvole",
+      "2:25 checkpoint: di pattuglia appena sotto le nuvole",
       "3:25 quattro Hellcat bassi dalla spiaggia; due Corsair in coda al Vecchio",
       "4:50 gli attaccanti tornano verso il mare"
      ],
-     "punto_di_ripresa": "3:00",
+     "punto_di_ripresa": "2:25",
      "obiettivi_dinamici": [
       {
        "se": "resti dentro una nuvola con qualcuno in coda",
@@ -13712,7 +13712,7 @@
        "allora": "chiede aiuto alla radio, e se non arrivi si nasconde da solo"
       }
      ],
-     "durata_min": 5.5,
+     "durata_min": 5,
      "meteo": "cielo quasi coperto, nubi spezzate basse, rovesci di acqua e neve, vento da nord-est",
      "nemici": [
       "f6f",

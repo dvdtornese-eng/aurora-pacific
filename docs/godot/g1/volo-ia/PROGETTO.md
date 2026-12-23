@@ -201,3 +201,16 @@ Classi dell'audit (`../../g0/moduli.csv`): A si riusa, B si riscrive con miglior
 3. Asimmetria e peso in `Menomazioni`.
 4. Rientro dei compagni sulla portaerei.
 5. Far provare a Davide il profilo realistico: è già nel menu, ma nessuna persona l'ha ancora giudicato.
+
+## Niente blocco: ci si schianta, ci si posa, si riparte (regole 27)
+
+Davide, 23/12: «togli sta cazzata che non posso schiantare sul terreno, tu dici pull up ok, ma poi se sbaglio sbaglio». Il cuscino di `Secondo.tieni_su` e le
+protezioni della fase di prova (`Battaglia.sfiora` e `risparmia`) non ci sono più: chi ha la barra in mano va dove vuole, e terra, mare, navi e ponti presi male uccidono.
+La fase di prova protegge solo dai colpi.
+
+- `tieni_su` resta per i due momenti in cui l'aereo lo porta il secondo pilota: il giro di pista e il lancio del siluro.
+- A dito non c'è il pulsante del carrello: esce da sé quando si scende in fila verso una pista senza nemici o un proprio ponte (`Secondo._sta_atterrando`, da 1500 m).
+- «PULL UP» è solo un avviso: `HudVolo.pericolo` (2 s scendendo piano, 5 in picchiata; col carrello giù solo se si scende a picco) e `HudVolo.muro_davanti` (colline entro 2,5 s).
+- Col volo fisico il cuscino a stick fermo si spegne col carrello giù, e a ruote dentro o in acqua non ci si «posa».
+
+Prova: `prove/nucleo/prova_schianto.gd`.

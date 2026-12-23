@@ -6,9 +6,12 @@ const CARTELLA: String = "res://mezzi/aerei/"
 ## aspettano il modello nuovo (cabina e carrello veri): quando arriva, si tolgono da qui
 const SENZA_CRUSCOTTO: Array[String] = []
 ## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
-const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "b25": 42, "sbd": 26, "p47": 32, "a5m": 14, "b6n": 91, "d4y": 12, "pb4y": 13 }
+const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "sbd": 26, "a5m": 14, "b6n": 91, "d4y": 12 }
 ## cabine ancora bucate davanti, misurate il 22/12: raggi che passano la lamiera su 1435. Non devono crescere; chi rifà l'aereo toglie il nome
-const BUCATE: Dictionary[String, int] = {"f4u": 166, "p51": 115, "p47": 59, "pb4y": 22, "a5m": 73, "b6n": 45, "d4y": 36, "ki21": 25, "b25": 22, "p40": 15, "ki43": 10, "g3m": 8}
+const BUCATE: Dictionary[String, int] = {"f4u": 8, "p51": 13, "a5m": 73, "b6n": 45, "d4y": 36, "ki21": 25, "p40": 15, "b25": 11, "ki43": 10}
+## sotto il sedile e sotto le ruote: ciò che resta di altri aerei, misurato il 22/12
+const SOTTO_BUCATI: Dictionary[String, int] = {}
+const GOMME_CHIARE: Array[String] = ["pby"]          ## ha le ruote nei vani dello scafo: sotto c'è lo sportello
 ## m fra la pancia e il carico oltre i 10 cm, misurati il 22/12. Lo Zero e l'SBD hanno davvero un braccio in mezzo; gli altri sono da avvicinare nella
 ## scheda (punti.carichi) [DA VERIFICARE sulle foto dell'epoca]
 const CARICO_STACCATO: Dictionary[String, float] = {"a6m": 0.2, "sbd": 0.14, "b6n": 0.42, "f4f": 0.25, "p40": 0.19, "b25": 0.14}
@@ -131,11 +134,11 @@ func _pesi(p: Vector2, a: Vector2, b: Vector2, c: Vector2) -> Vector3:
 	return Vector3(1.0 - y - z, y, z)
 
 
-func _monta(id: String) -> VistaAereo:
+func _monta(id: String, ruote: bool = false) -> VistaAereo:
 	var a: Aereo = Aereo.new()
 	a.tipo = StringName(id)
 	a.giri = 0.8
-	a.comandi.carrello = false
+	a.comandi.carrello = ruote
 	var v: VistaAereo = VistaAereo.new()
 	radice.add_child(v)
 	v.prepara(a, load("res://profili/mobile.tres") as ProfiloGrafico)
@@ -172,3 +175,66 @@ func prova_dalla_cabina_non_si_passa_attraverso() -> void:
 		nota("%s cabina, raggi che passano la lamiera %d/%d" % [id, buchi, raggi])
 		verifica(buchi <= BUCATE.get(id, roundi(raggi * 0.005)), "%s, cabina: davanti si vede fuori attraverso la lamiera (%d raggi su %d)" % [id, buchi, raggi])
 		v.free()
+
+
+## Sotto il sedile niente cielo: nel Corsair del 22/12, guardando giù accanto ai piedi, si vedeva il cassone dell'ala dal rovescio
+func prova_sotto_il_sedile_niente_cielo() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		if not SchedaMezzo.di(StringName(id)).punti.has(&"occhi"):
+			continue
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var p: Vector3 = v.punto(&"occhi")
+		var buchi: int = 0
+		var raggi: int = 0
+		for giu: int in range(-68, -49, 2):
+			for giro: int in range(-45, 46, 3):
+				raggi += 1
+				buchi += int(campo.trapassa(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
+		nota("%s sotto il sedile, raggi che passano %d/%d" % [id, buchi, raggi])
+		verifica(buchi <= SOTTO_BUCATI.get(id, roundi(raggi * 0.01)), "%s, cabina: guardando giù si vede fuori attraverso il fondo (%d raggi su %d)" % [id, buchi, raggi])
+		v.free()
+
+
+## Gomme nere: il Raiden del 22/12 le aveva grigie chiare come il portello, perché la tinta del portello copriva tutto il carrello.
+## Si legge il colore nei punti più bassi delle ruote principali
+func prova_pneumatici_scuri() -> void:
+	for id: String in DirAccess.get_directories_at(CARTELLA):
+		var tinta: String = CARTELLA + "%s/%s_colore.webp" % [id, id]
+		if not ResourceLoader.exists(tinta):
+			continue
+		var v: VistaAereo = _monta(id, true)      ## ruote giù
+		var punti: Array[Vector3] = []          ## x, y: la UV; z: l'altezza
+		for n: Node in v.find_children("Carrello_?x*", "Node3D", true, false):
+			var maglie: Array[Node] = n.find_children("*", "MeshInstance3D", true, false)
+			if n is MeshInstance3D:
+				maglie.append(n)
+			for m: Node in maglie:
+				var mi: MeshInstance3D = m as MeshInstance3D
+				for s: int in mi.mesh.get_surface_count():
+					var dati: Array = mi.mesh.surface_get_arrays(s)
+					var uv: PackedVector2Array = dati[Mesh.ARRAY_TEX_UV]
+					var p: PackedVector3Array = dati[Mesh.ARRAY_VERTEX]
+					var tre: PackedInt32Array = dati[Mesh.ARRAY_INDEX]
+					for t: int in range(0, tre.size(), 3):          ## il centro del triangolo: sui bordi delle isole il colore è di un altro
+						var q: Vector3 = mi.global_transform * ((p[tre[t]] + p[tre[t + 1]] + p[tre[t + 2]]) / 3.0)
+						var c: Vector2 = (uv[tre[t]] + uv[tre[t + 1]] + uv[tre[t + 2]]) / 3.0
+						punti.append(Vector3(c.x, c.y, q.y))
+		v.free()
+		if punti.is_empty():
+			continue
+		var fondo: float = INF
+		for q: Vector3 in punti:
+			fondo = minf(fondo, q.z)
+		var img: Image = (load(tinta) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var luci: Array[float] = []
+		for q: Vector3 in punti:
+			if q.z < fondo + 0.04:
+				var c: Color = img.get_pixel(clampi(int(fposmod(q.x, 1.0) * img.get_width()), 0, img.get_width() - 1), clampi(int(fposmod(q.y, 1.0) * img.get_height()), 0, img.get_height() - 1))
+				luci.append(c.get_luminance())
+		luci.sort()
+		var mezzo: float = luci[luci.size() / 2]
+		nota("%s pneumatici: chiaro di mezzo %.2f su %d punti" % [id, mezzo, luci.size()])
+		verifica(mezzo <= 0.35 or GOMME_CHIARE.has(id), "%s: sotto le ruote il colore è chiaro (%.2f), le gomme devono essere nere" % [id, mezzo])

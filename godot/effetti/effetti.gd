@@ -20,7 +20,7 @@ const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "de
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
-const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce"]
+const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli"]
 
 var armi: ArmiViste = ArmiViste.new()
 var scoppi: Scoppi = Scoppi.new()
@@ -37,6 +37,7 @@ var rovesci: Rovesci = Rovesci.new()
 var vetro: GocceVetro = GocceVetro.new()
 var rottami: Rottami = Rottami.new()
 var danni: DanniVisibili = DanniVisibili.new()
+var veicoli: VeicoliVisti = VeicoliVisti.new()          ## carri e jeep veri degli agenti (agenti/)
 var viste: Dictionary[int, VistaMezzo] = {}        ## i mezzi in scena: lo stesso dizionario di ScenaVolo
 var _scena: ScenaVolo
 var _isole: Node
@@ -53,7 +54,7 @@ var _primo_passo: int = -1                         ## il primo passo di simulazi
 
 
 func _init() -> void:
-	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci]:
+	for n: Node3D in [chiazze, scie, terra, nastri, scoppi, aerei, navi, traccianti, rottami, luci, notte, rovesci, veicoli]:
 		add_child(n)
 	aerei.scoppi = scoppi
 	aerei.nastri = nastri
@@ -120,6 +121,7 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
+	notte.piste.prepara(p)
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -189,6 +191,7 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 			notte.luci.finisci()
 		&"rovescio": rovesci.mostra(sul_mare)
 		&"gocce": vetro.mostra(self, dove)
+		&"veicoli": veicoli.mostra(dove)
 
 
 func fotogramma(_delta: float) -> void:
@@ -252,6 +255,23 @@ func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: 
 	return id
 
 
+## Davide, 23/12: «quando ricevo i colpi della contraerea devo vibrare un po' lo schermo». Entro il raggio delle schegge la contraerea ha
+## colpito (anche coi danni spenti, quando il nucleo non manda eventi); fuori si sente sempre meno fino a VICINO_CONTRAEREA
+const VICINO_CONTRAEREA: float = 90.0     ## m
+
+static func tremito(distanza: float, raggio: float) -> float:
+	if distanza < raggio:
+		return 0.75 + 0.25 * (1.0 - distanza / raggio)
+	var f: float = 1.0 - (distanza - raggio) / maxf(VICINO_CONTRAEREA - raggio, 1.0)
+	return 0.6 * f * f if f > 0.0 else 0.0
+
+
+func _sotto_la_contraerea(e: Evento) -> void:
+	var v: VistaMezzo = viste.get(aerei.giocatore)
+	if _scena != null and v != null and v.mezzo.vivo:
+		_scena.regia.colpo_secco(tremito(v.mezzo.pos.distance_to(e.pos), e.forza))
+
+
 # ciò che resta per terra o sull'acqua
 func _lascia(tipo: StringName, pos: Vector3, scala: float) -> void:
 	match tipo:
@@ -278,6 +298,8 @@ func evento(e: Evento) -> void:
 				danni.colpo(_vista(e.chi), _tipo(e.chi), _locale(e), (_vista(e.chi).mezzo.assetto.inverse() * e.verso).normalized(), e.forza >= COLPO_GROSSO)
 			if e.chi == aerei.giocatore and _scena != null:
 				_scena.regia.scuoti(clampf(0.12 + 0.45 * e.forza, 0.12, 0.6))
+				if not _aereo(e.da):
+					_scena.regia.colpo_secco(0.6)         # la mitragliera di una nave o di terra
 		Evento.Tipo.COLPO_NAVE:
 			traccianti.a_segno(e.da, e.pos)
 			_centro(e, e.pos, 1.3)
@@ -287,7 +309,9 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.COLPO_TERRA:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
-		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
+		Evento.Tipo.SCOPPIO_FLAK:
+			lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
+			_sotto_la_contraerea(e)
 		Evento.Tipo.PERDITA:
 			if _aereo(e.chi):
 				aerei.perdita(e.chi, e.forza, _locale(e))

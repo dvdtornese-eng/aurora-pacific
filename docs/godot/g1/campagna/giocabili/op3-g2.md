@@ -28,7 +28,7 @@
 | bimotori | 2 b26 | 9000, -800 | 220 | 270 | 82 | silura akagi |
 | planata | 5 sbd | 5700, -7000 | 1500 | 278 | 78 | picchiata hiryu |
 | da_sud | 3 tbd | -3300, 2900 | 260 | 15 | 62 | silura kaga |
-| sul_fianco | 3 tbd | 3240, -300 | 260 | 280 | 62 | silura kaga |
+| sul_fianco | 2 tbd | 3900, -400 | 260 | 280 | 62 | silura kaga |
 | ultimi | 3 tbd | 800, 700 | 500 | 340 | 60 | silura hiryu |
 | scorta | 3 f4f | -300, +200, +700 da ultimi |  | 340 | 90 | scorta ultimi |
 | dall_alto | 5 sbd | -7200, 1900 | 4400 | 45 | 88 | picchiata kaga |
@@ -87,49 +87,46 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 3:23 |  | io: «Cento nodi, con quel peso sotto. Aerei vecchi. E di nuovo senza scorta.» |
 | 3:41 |  | io: «La Kaga gli mostra la poppa. Così. Falli correre.» |
 | 3:54 | cade da_sud (capo) |  |
-| 3:54 | cade sul_fianco (giocatore) |  |
+| 3:56 | cade sul_fianco (giocatore) |  |
 | 4:01 |  | tre: «Perché non girano? Due, perché non gira nessuno?» |
 | 4:07 |  | io: «Una scia in acqua. Guarda la prua. Guarda la prua…» |
 | 4:11 |  | io: «Sparano anche all'indietro. Mai restargli in coda. Di fianco, e via.» |
-| 4:24 | cade sul_fianco (giocatore) |  |
-| 4:36 | comincia la fase quarta_ondata |  |
-| 4:36 | entra ultimi |  |
-| 4:36 | entra scorta |  |
-| 4:36 | obiettivo fallito: fianco |  |
-| 4:41 |  | capo: «Ancora! A sud-est! Hanno i caccia! Tutti con me!» |
-| 4:54 |  | io: «Tutti dalla stessa parte. Come i bambini dietro a un pallone.» |
-| 4:54 | entra dall_alto |  |
-| 5:08 | cade ultimi (giocatore) |  |
-| 5:08 |  | io: «Aspetta. Sopra la Kaga… chi è rimasto, sopra la Kaga?» |
-| 5:35 | nave colpita kaga (sul_fianco) |  |
-| 5:35 | comincia la fase silenzio |  |
-| 5:35 |  | io: «No. Una colonna bianca contro la Kaga. Si piega… tiene. Tiene ancora.» |
-| 5:37 | comincia la fase allarme |  |
-| 5:38 | cade ultimi (giocatore) |  |
-| 5:39 | obiettivo riuscito: guardia |  |
-| 5:39 | esito: vittoria |  |
-| 5:41 |  | altro: «In alto! Guardate in alto! Vengono giù sulla Kaga!» |
-| 5:52 | nave colpita kaga (copione) |  |
-| 5:52 | nave colpita kaga (copione) |  |
-| 5:52 | nave colpita kaga (copione) |  |
-| 5:52 | nave colpita kaga (copione) |  |
-| 5:56 |  | io: «Una. Due. Tre. Quattro. Da qui non si sente niente.» |
-| 6:01 | nave colpita akagi (copione) |  |
-| 6:05 |  | io: «Da qualche parte devo atterrare. È rimasto un ponte solo.» |
-| 6:08 | cade ultimi (giocatore) |  |
+| 4:26 | cade sul_fianco (giocatore) |  |
+| 4:26 | comincia la fase quarta_ondata |  |
+| 4:26 | entra ultimi |  |
+| 4:26 | entra scorta |  |
+| 4:26 | obiettivo riuscito: fianco |  |
+| 4:31 |  | capo: «Ancora! A sud-est! Hanno i caccia! Tutti con me!» |
+| 4:44 |  | io: «Tutti dalla stessa parte. Come i bambini dietro a un pallone.» |
+| 4:44 | entra dall_alto |  |
+| 4:51 | cade ultimi (giocatore) |  |
+| 4:58 |  | io: «Aspetta. Sopra la Kaga… chi è rimasto, sopra la Kaga?» |
+| 5:11 | comincia la fase silenzio |  |
+| 5:13 | comincia la fase allarme |  |
+| 5:13 |  | altro: «In alto! Guardate in alto! Vengono giù sulla Kaga!» |
+| 5:15 | obiettivo riuscito: guardia |  |
+| 5:15 | esito: vittoria |  |
+| 5:21 | cade ultimi (giocatore) |  |
+| 5:28 | nave colpita kaga (copione) |  |
+| 5:28 | nave colpita kaga (copione) |  |
+| 5:28 | nave colpita kaga (copione) |  |
+| 5:28 | nave colpita kaga (copione) |  |
+| 5:32 |  | io: «Una. Due. Tre. Quattro. Da qui non si sente niente.» |
+| 5:37 | nave colpita akagi (copione) |  |
+| 5:41 |  | io: «Da qualche parte devo atterrare. È rimasto un ponte solo.» |
 
 ## Come finisce, a seconda di chi gioca
 
 | Giocatore finto | Esito | Durata | Abbattuti | Corazza alla fine | Stelle |
 |---|---|---|---|---|---|
-| fermo | sconfitta | 5:46 | 0 | 100% | 0 |
-| scarso | sconfitta | 5:46 | 4 | 57% | 0 |
-| medio | vittoria | 6:12 | 8 | 73% | 2 |
-| bravo | vittoria | 5:35 | 12 | 87% | 3 |
+| fermo | sconfitta | 5:59 | 0 | 100% | 0 |
+| scarso | vittoria | 6:27 | 5 | 53% | 1 |
+| medio | vittoria | 5:48 | 7 | 77% | 3 |
+| bravo | vittoria | 5:29 | 12 | 87% | 3 |
 | asso | vittoria | 5:16 | 16 | 96% | 3 |
-| basso | vittoria | 6:14 | 7 | 78% | 2 |
-| in_alto | sconfitta | 5:46 | 0 | 89% | 0 |
-| altro_lato | sconfitta | 5:46 | 4 | 79% | 0 |
+| basso | vittoria | 5:41 | 7 | 83% | 3 |
+| in_alto | sconfitta | 5:59 | 0 | 88% | 0 |
+| altro_lato | vittoria | 6:27 | 6 | 76% | 2 |
 | abbattuto | sconfitta | 3:54 | 2 | 0% | 0 |
 
 ## Che cosa è storico

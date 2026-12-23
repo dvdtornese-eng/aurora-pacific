@@ -60,6 +60,8 @@ func dati(b: Battaglia) -> Dictionary:
 	var d: Dictionary = {"abbattuti": abbattuti, "bombardieri": bombardieri, "terra": terra, "navi": navi, "portaerei": portaerei,
 		"colpi_a_segno": colpi_a_segno, "sganciate": sganciate, "a_bersaglio": a_bersaglio, "gregari_persi": gregari_persi, "obiettivi_dinamici": b.storia.riusciti("dinamico")}
 	d["compagni"] = compagni(b)
+	if b.infinita != null:
+		d["infinita"] = b.infinita.resoconto()
 	var stelle: Array[bool] = b.storia.stelle(b)
 	if not stelle.is_empty():
 		d["stelle"] = stelle

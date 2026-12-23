@@ -31,6 +31,26 @@ func prova_ogni_lingua_ha_ogni_frase() -> void:
 					verifica(frase.contains("{%d}" % i), "%s, %s: manca il pezzo %d in «%s»" % [g, l, i, chiave.left(50)])
 
 
+## 23/12: «OPEN BATTLE» stava in due elenchi, con due traduzioni, e nel menu la Battaglia aperta e quella libera avevano lo stesso nome
+func prova_ogni_volo_ha_il_suo_nome() -> void:
+	for l: String in Traduzioni.LINGUE:
+		var viste: Dictionary[String, String] = {}
+		for g: String in Traduzioni.GRUPPI:
+			if not ResourceLoader.exists("res://lingue/%s.%s.translation" % [g, l]):
+				continue
+			var t: Translation = load("res://lingue/%s.%s.translation" % [g, l]) as Translation
+			for chiave: String in t.get_message_list():
+				var frase: String = t.get_message(chiave)
+				verifica(viste.get(chiave, frase) == frase, "%s: «%s» ha due traduzioni, «%s» e «%s»" % [l, chiave.left(40), viste.get(chiave, ""), frase])
+				viste[chiave] = frase
+		var nomi: Dictionary[String, StringName] = {}
+		for m: StringName in SceltaVolo.NOMI_MODALITA:
+			var nome: String = viste.get(SceltaVolo.NOMI_MODALITA[m], "")
+			verifica(not nome.is_empty(), "%s: manca il nome di «%s»" % [l, m])
+			verifica(not nomi.has(nome), "%s: «%s» e «%s» si chiamano tutte e due «%s»" % [l, nomi.get(nome, &""), m, nome])
+			nomi[nome] = m
+
+
 func prova_cambio_in_corsa() -> void:
 	Traduzioni.imposta("de")
 	uguale(TranslationServer.get_locale(), "de", "la lingua di Godot segue")

@@ -1,0 +1,46 @@
+{
+ "id": "pbm",
+ "categoria": "nave",
+ "nome": "Martin PBM Mariner, fermo sull’acqua",
+ "versione": 1,
+ "misure": [
+  35.93,
+  8.71,
+  24.4
+ ],
+ "scatola": [
+  [
+   -17.966,
+   -1.85,
+   -12.198
+  ],
+  [
+   17.966,
+   6.861,
+   12.198
+  ]
+ ],
+ "scena": "res://mezzi/navi/pbm/pbm.tscn",
+ "dal": "1941-12-07",
+ "al": "1945-09-02",
+ "licenza": "cc0",
+ "triangoli": {
+  "vicino": 24000,
+  "lontano": 2490
+ },
+ "texture_px": 2048,
+ "uso": "L’idrovolante di soccorso ammarato (op10-s1, uomini in mare).",
+ "materiali": [
+  "vernice"
+ ],
+ "lontano_da": 700,
+ "pescaggio": 1.6,
+ "punti": {},
+ "da_rifare": [
+  "È la variante PBM-5A del dopoguerra, riportata al blu di guerra: senza carrello, sigle e rosso nelle insegne.",
+  "Eliche ferme; pescaggio [DA VERIFICARE]."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Martin_PBM_Mariner (apertura 35,97 m, lunghezza 24,33 m) [DA VERIFICARE]"
+ }
+}

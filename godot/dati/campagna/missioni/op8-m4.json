@@ -108,7 +108,7 @@
   {"id": "ultimo", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ritorno", "secondi": 315}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "cavo", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op8-m4.radio.ultimo", "da": "lexington", "urgente": true}]},
   {"id": "buio", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ritorno", "secondi": 358}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "cavo", "secondi": 0}}]}, "allora": [{"tipo": "illumina", "elenco": ["belleau", "lexington", "primo_lume", "guardia", "terzo_lume", "incrociatore", "lontana_1", "lontana_2", "lontana_3", "lontana_4"], "stato": "spente"}, {"tipo": "radio", "battuta": "op8-m4.radio.buio", "da": "lexington", "urgente": true}]}
  ],
- "ripiego_modelli": {"hiyo": "soryu", "junyo": "soryu"},
+ "ripiego_modelli": {"junyo": "hiyo"},
  "storici": [
   {"campo": "ambiente.ora", "fatto": "Il decollo cominciò verso le 16:24-16:30 e l'attacco avvenne poco prima del tramonto", "fonti": ["F1", "F10"]},
   {"campo": "navi.hiyo", "fatto": "La Hiyo fu colpita da un siluro del VT-24 della Belleau Wood e affondò", "fonti": ["F1"]},

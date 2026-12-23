@@ -198,6 +198,14 @@ const RICETTE: Dictionary[String, Dictionary] = {
 		["piano_sx", "piano_sx", Vector3(-1.1, 0.1, 5.7)], ["piano_dx", "piano_dx", Vector3(1.1, 0.1, 5.7)],
 		["radice_sx", "ala_sx", Vector3(-1.6, -0.4, 0.4)], ["ala_sx", "ala_sx", Vector3(-3.6, -0.15, 0.4)], ["punta_sx", "ala_sx", Vector3(-4.9, 0.05, 0.4)],
 		["radice_dx", "ala_dx", Vector3(1.6, -0.4, 0.4)], ["ala_dx", "ala_dx", Vector3(3.6, -0.15, 0.4)], ["punta_dx", "ala_dx", Vector3(4.9, 0.05, 0.4)]]},
+	"p47": {"leggeri": 12000, "motore_z": -1.3, "ala_x": 0.75, "ala_z": 2.2, "coda_z": 4.8, "stab_x": 0.25, "deriva_y": 0.55, "semi": [
+		["motore_sx", "motore", Vector3(-0.4, -0.16, -2.1)], ["motore_dx", "motore", Vector3(0.4, -0.16, -2.1)],
+		["muso", "fusoliera", Vector3(0.0, -0.1, -0.5)], ["abitacolo", "fusoliera", Vector3(0.0, 0.7, 1.2)],
+		["ventre", "fusoliera", Vector3(0.0, -0.8, 0.9)], ["fusoliera_dietro", "fusoliera", Vector3(0.0, 0.0, 3.4)],
+		["tronco_di_coda", "coda", Vector3(0.0, 0.1, 5.7)], ["deriva", "deriva", Vector3(0.0, 1.3, 6.0)],
+		["piano_sx", "piano_sx", Vector3(-1.4, 0.35, 6.0)], ["piano_dx", "piano_dx", Vector3(1.4, 0.35, 6.0)],
+		["radice_sx", "ala_sx", Vector3(-1.8, -0.4, 0.6)], ["ala_sx", "ala_sx", Vector3(-4.0, -0.2, 0.4)], ["punta_sx", "ala_sx", Vector3(-5.6, -0.05, 0.3)],
+		["radice_dx", "ala_dx", Vector3(1.8, -0.4, 0.6)], ["ala_dx", "ala_dx", Vector3(4.0, -0.2, 0.4)], ["punta_dx", "ala_dx", Vector3(5.6, -0.05, 0.3)]]},
 	"pby": {"leggeri": 9500, "motore_z": -99.0, "gondola": [2.1, 0.85, -1.0], "ala_x": 1.62, "ala_z": 3.3, "coda_z": 8.4, "stab_x": 0.4, "deriva_y": 0.3, "semi": [
 		["motore_sx", "motore", Vector3(-2.1, 1.4, -1.9)], ["motore_dx", "motore", Vector3(2.1, 1.4, -1.9)],
 		["muso", "fusoliera", Vector3(0.0, -0.9, -4.2)], ["abitacolo", "fusoliera", Vector3(0.0, 1.0, 0.6)],
@@ -276,7 +284,8 @@ func _leggi(id: String, leggera: bool) -> Pelle:
 	var tutti: int = 0
 	var parti: Array[MeshInstance3D] = []
 	for n: Node in scena.find_children("*", "MeshInstance3D", true, false):
-		if DA_SOLI.has(String(n.name)) or String(n.name) in DENTRO:
+		var nome: String = n.name
+		if DA_SOLI.has(nome) or nome in DENTRO or nome.begins_with("Canne_") or nome.ends_with("_ferro"):   # le torrette: pelle anche loro
 			parti.append(n as MeshInstance3D)
 			tutti += (n as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3
 	_nodi.clear()

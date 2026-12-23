@@ -1,0 +1,60 @@
+# Lo studio delle missioni (cartella laboratorio/) su tornil.it in /apps/aurora-pacific-3d/studio/.
+# Lo apre solo l'amministratore (server/gate.php del repository tornil, che tiene anche le missioni salvate).
+# Tocca SOLO quella cartella. Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD e variabile FTP_CARTELLA: gli stessi di pubblica.yml.
+# Sui rami claude/** costruisce e prova (anche in WebKit, il motore di Safari) senza caricare niente.
+name: Pubblica lo studio delle missioni
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'laboratorio/**'
+      - 'godot/dati/**'
+      - 'godot/strumenti/campagna/**'
+      - 'godot/mezzi/**/scheda.json'
+      - 'godot/nucleo/evento.gd'
+      - 'godot/nucleo/missione/**'
+      - 'godot/audio/suoni.json'
+      - 'godot/comandi/comandi_giocatore.gd'
+      - 'godot/regia/filmato.gd'
+      - '.github/workflows/studio-pubblica.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pubblica-studio-${{ github.ref }}
+  cancel-in-progress: false   # un caricamento FTP non si interrompe a metà
+
+permissions:
+  contents: read
+
+jobs:
+  pubblica:
+    name: Costruisce, controlla e carica
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: La pagina con i dati del gioco
+        run: node laboratorio/online/pubblica.mjs uscita-studio
+      - name: La pagina controlla le missioni come il gioco
+        run: node laboratorio/online/controlla.mjs uscita-studio
+      - name: Nel browser, come su tornil.it (Safari e Chrome, iPhone e iPad)
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps webkit chromium
+          PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright/index.js" node laboratorio/online/prova-pagina.mjs uscita-studio webkit chromium
+      - name: Carica su Aruba via FTP
+        if: github.ref == 'refs/heads/main'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOLLO || 'ftps' }}
+          security: loose
+          timeout: 120000
+          local-dir: ./uscita-studio/
+          server-dir: ${{ vars.FTP_CARTELLA || secrets.FTP_CARTELLA || '/www.tornil.it/' }}_privato/apps/aurora-pacific-3d/studio/

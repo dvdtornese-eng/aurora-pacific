@@ -62,6 +62,11 @@ func prova_regola_del_carico() -> void:
 	verifica(m.vista.tasto_carico != null, "battaglia libera: c'è il carico")
 	m.vista.tasto_carico.pressed.emit()
 	uguale(SceltaVolo.carico, &"bombe", "il tasto gira fra i carichi")
+	var era: StringName = SceltaVolo.aereo
+	for d: Array in [[&"f4f", "BOMBS"], [&"f6f", "ROCKETS"], [&"a6m", "BOMBS"]]:
+		SceltaVolo.aereo = d[0]
+		uguale(SceltaVolo.nome_carico(), d[1], "%s: il tasto dice che cosa si porta davvero" % d[0])
+	SceltaVolo.aereo = era
 	m.torna_casa()
 	await _scegli_dal_pannello(m, &"dogfight")
 	uguale(SceltaVolo.modalita, &"dogfight", "dogfight")
@@ -124,13 +129,13 @@ func prova_solo_le_missioni_che_il_motore_sa_giocare() -> void:
 	SceltaVolo._pronte = []
 
 
-func prova_i_cinque_voli() -> void:
+func prova_i_voli_da_scegliere() -> void:
 	var v: Dictionary = prima()
 	var m: MenuPrincipale = await menu_in(schermo("390x844"))
 	m.casa.tasto_volo.pressed.emit()
 	await fotogrammi(3)
 	var carte: Array[CartaVolo] = (m.sopra as SchermoBattaglie).carte
-	uguale(carte.size(), 6 if Modi.ha(&"scuola") else 5, "campagna, dogfight, sopravvivenza, battaglia libera, sfida del giorno (e la scuola, quando c'è)")
+	uguale(carte.size(), 8 if Modi.ha(&"scuola") else 7, "campagna, battaglia infinita, dogfight, sopravvivenza, battaglia libera, sfida del giorno, bombardieri (e la scuola, quando c'è)")
 	for formato: String in ["844x390", "667x375"]:
 		var di_lato: MenuPrincipale = await menu_in(schermo(formato))
 		di_lato.apri_voce(&"volo")
@@ -157,6 +162,8 @@ func prova_che_cosa_si_chiede() -> void:
 	SceltaVolo.scegli(&"dogfight")
 	SceltaVolo.aereo = &"f4u"
 	SceltaVolo.livrea = &"blu"
+	uguale(SceltaVolo.richiesta()["aereo"], Modi.RISERVA, "un aereo non ancora comprato non si porta in volo libero")
+	Impostazioni.scrivi("gioco/tutto_sbloccato", true)
 	uguale(SceltaVolo.richiesta(), {"missione": "dogfight", "difficolta": Impostazioni.leggi("gioco/difficolta"), "aereo": "f4u", "livrea": "blu", "carico": "pulito"}, "la richiesta di un duello")
 	SceltaVolo.aereo = &"ki84"
 	uguale(SceltaVolo.richiesta()["aereo"], Modi.RISERVA, "chi non ha i dati di volo lascia il posto a un caccia che li ha")
@@ -167,6 +174,7 @@ func prova_che_cosa_si_chiede() -> void:
 	verifica(SceltaVolo.SPIEGA_GIORNO.values().has(SceltaVolo.spiega(&"giorno")), "e dice che cosa aspettarsi oggi")
 	SceltaVolo.scegli(&"campagna")
 	verifica(not SceltaVolo.richiesta().has("aereo"), "in campagna l'aereo lo dà la missione")
+	Impostazioni.scrivi("gioco/tutto_sbloccato", false)
 	dopo(v)
 
 

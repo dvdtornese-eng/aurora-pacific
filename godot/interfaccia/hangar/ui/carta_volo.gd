@@ -5,7 +5,7 @@ extends Button
 const QUI: String = "res://interfaccia/hangar/ui/"
 
 ## che altezza dell'immagine tenere quando la carta è più bassa (0 = in alto, 1 = in basso)
-const FUOCO: Dictionary[StringName, float] = {&"campagna": 0.92, &"scuola": 0.42, &"dogfight": 0.62, &"sopravvivenza": 0.8, &"libera": 0.55, &"giorno": 0.4}
+const FUOCO: Dictionary[StringName, float] = {&"campagna": 0.79, &"atollo": 0.85, &"scuola": 0.42, &"dogfight": 0.62, &"sopravvivenza": 0.8, &"libera": 0.55, &"giorno": 0.4, &"bombardieri": 0.5}
 
 var modalita: StringName
 var scelta: bool = false

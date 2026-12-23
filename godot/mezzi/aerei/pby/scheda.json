@@ -107,10 +107,34 @@
     0.7
    ]
   ],
-  "dorso": [[1.9, 2.95, 1.69]],
-  "ala": [[8.72, 2.6, 2.26]],
-  "muso": [[0.79, 0.98, -2.54]],
-  "coda": [[0.0, 4.3, 12.45]],
+  "dorso": [
+   [
+    1.9,
+    2.95,
+    1.69
+   ]
+  ],
+  "ala": [
+   [
+    8.72,
+    2.6,
+    2.26
+   ]
+  ],
+  "muso": [
+   [
+    0.79,
+    0.98,
+    -2.54
+   ]
+  ],
+  "coda": [
+   [
+    0.0,
+    4.3,
+    12.45
+   ]
+  ],
   "eliche": [
    [
     2.1,
@@ -138,9 +162,21 @@
   "vetro"
  ],
  "triangoli": {
-  "vicino": 36438,
+  "vicino": 36950,
   "lontano": 2799
  },
  "texture_px": 4096,
- "elica_verso": 1
+ "elica_verso": 1,
+ "torrette_mobili": [
+  "NOSE GUN",
+  "LEFT WAIST GUN",
+  "RIGHT WAIST GUN",
+  "VENTRAL GUN"
+ ],
+ "torrette_occhi": [
+  null,
+  null,
+  null,
+  null
+ ]
 }

@@ -1,6 +1,7 @@
 extends "res://interfaccia/hud/pezzo.gd"
 ## Il mirino di caduta: dove finirebbe adesso l'ordigno appeso, con gli stessi conti della simulazione. Niente parole.
-## - Bomba: un cerchietto sul punto in cui cadrebbe. Se il punto è fuori vista sta sul bordo, dalla sua parte.
+## - Bomba: un cerchietto sul punto in cui cadrebbe, e una riga sottile che scende dall'aereo fin lì (Davide, 23/12). Se il punto è
+##   fuori vista sta sul bordo, dalla sua parte.
 ## - Bomba ritardata, bassi sull'acqua: un puntino a ogni rimbalzo, e il cerchietto sulla nave che prende o dove va a fondo.
 ## - Bombe col paracadutino: il cerchietto dove cade la prima, un puntino per ognuna delle altre della fila.
 ## - Siluro: la linea che correrebbe in acqua, e una porta larga quanto la nave dove la nave sarà quando il siluro arriva: la
@@ -18,6 +19,7 @@ const PEZZI_RASO: int = 32             ## e in quanti un salto sull'acqua, che �
 const RAGGIO: float = 9.0
 const PORTA_MINIMA: float = 16.0       ## punti fra i due pali
 const PALO: float = 18.0
+const TRATTI_RIGA: int = 18           ## pezzi della riga che scende fino al punto
 const CONO_SILURO: float = 1.0         ## rad: una nave veloce di traverso chiede fino a 45 gradi di anticipo
 const PASSO_CURVA: float = 0.5         ## s fra due punti della virata prevista di una nave
 const CODA: float = 25.0               ## s di virata guardati oltre il punto d'incontro: chi prende la poppa o la prua ci arriva prima o dopo
@@ -29,6 +31,8 @@ const SCURO: Color = Color(0.02, 0.04, 0.05)
 class Previsione extends RefCounted:
 	var siluro: bool = false
 	var punto: Vector3 = Vector3.ZERO      ## dove tocca (il siluro: dove entra in acqua)
+	var da: Vector3 = Vector3.INF          ## la bomba liscia: da dove parte e con che velocità in su, per la riga che scende
+	var vy: float = 0.0
 	var preso: Mezzo = null                ## chi colpisce, null = nessuno
 	var buono: bool = true                 ## il siluro regge l'urto con l'acqua e fa in tempo a innescarsi
 	var fine: Vector3 = Vector3.ZERO       ## fin dove si disegna la corsa
@@ -45,6 +49,7 @@ var _p: Vector2 = Vector2.ZERO         ## punti
 var _fine: Vector2 = Vector2.ZERO
 var _porta: PackedVector2Array = []    ## i piedi dei due pali, vuota = non si vede
 var _tocchi: PackedVector2Array = []   ## i rimbalzi che si vedono
+var _strada: PackedVector2Array = []   ## i punti della riga che scende dall'aereo, a coppie
 var _bordo: bool = false
 var _angolo: float = 0.0
 
@@ -85,6 +90,8 @@ static func _bomba(p: Partita, io: Aereo, da: Vector3) -> Previsione:
 		var archi: Array[Array] = Ordigno.archi(da, v)
 		if archi.size() > 2 and p.mondo.quota_suolo((archi[1][1] as Vector3).x, (archi[1][1] as Vector3).z) <= 0.3:
 			return _rimbalzi(p, io, archi, r)
+	r.da = da
+	r.vy = v.y
 	# il terreno non è piano: qualche giro per trovare la quota del punto in cui si arriva
 	var t: float = Ordigno.tempo_di_caduta(da.y, v.y)
 	r.punto = _dove(da, v, t)
@@ -345,11 +352,13 @@ func aggiorna(p: Partita, camera: Camera3D, dentro: Rect2) -> void:
 		return
 	_porta.clear()
 	_tocchi.clear()
+	_strada.clear()
 	_bordo = false
 	if ora.siluro:
 		_linea(camera)
 	else:
 		_metti(camera, dentro)
+		_riga(camera, dentro)
 	queue_redraw()
 
 
@@ -366,6 +375,24 @@ func _metti(camera: Camera3D, dentro: Rect2) -> void:
 	_bordo = true
 	_angolo = Segni._verso(camera.global_transform.affine_inverse(), c)
 	_p = segni._sul_bordo(_angolo, dentro)
+
+
+## la strada della bomba fino al punto, a tratti: solo la parte che si vede, senza toccare il cerchio
+func _riga(camera: Camera3D, dentro: Rect2) -> void:
+	if not ora.da.is_finite():
+		return
+	var t: float = Ordigno.tempo_di_caduta(ora.da.y - ora.punto.y, ora.vy)
+	var prima: Vector2 = Vector2.INF
+	for i: int in range(1, TRATTI_RIGA):
+		var s: float = float(i) / TRATTI_RIGA
+		var q: Vector3 = ora.da.lerp(ora.punto, s)
+		q.y = ora.da.y + ora.vy * t * s - 0.5 * Numeri.G * t * t * s * s
+		var w: Vector3 = Mondo.in_scena(q)
+		var qui: Vector2 = Vector2.INF if camera.is_position_behind(w) else camera.unproject_position(w) / k
+		if qui.is_finite() and prima.is_finite() and dentro.has_point(qui) and dentro.has_point(prima) and qui.distance_to(_p) > RAGGIO + 2.0:
+			_strada.append(prima)
+			_strada.append(prima.lerp(qui, 0.6))
+		prima = qui
 
 
 func _linea(camera: Camera3D) -> void:
@@ -443,6 +470,9 @@ func _draw() -> void:
 		else:
 			timbro(_figura(&"croce"), _fine, CREMA)
 		return
+	for i: int in range(0, _strada.size(), 2):
+		tratto(_strada[i], _strada[i + 1], Color(SCURO, 0.45), 2.6)
+		tratto(_strada[i], _strada[i + 1], Color(col, 0.75), 1.1)
 	for x: Vector2 in _tocchi:
 		tondo_pieno(x, 3.4, Color(SCURO, 0.7))
 		tondo_pieno(x, 2.2, col)

@@ -40,6 +40,7 @@ var sciolti: bool = false                       ## l'attacco coordinato è finit
 var colpi_prima: int = 0                        ## colpi già presi quando il piano è cominciato
 var tregua: float = 0.0                         ## s senza nemici vicini mentre si tesse
 
+var allarme: bool = false                       ## le sirene del suo bersaglio hanno già suonato (Allarme)
 var protetto_fino: float = -1.0
 var salute_minima: float = 0.0
 

@@ -3,7 +3,7 @@
 const dopo = (innesco, secondi = 0) => ({ tipo: 'dopo', innesco, secondi });
 const tutte = (...di) => ({ tipo: 'tutte', di });
 const non = di => ({ tipo: 'non', di });
-const NUBE = [18900, 900, 10700];                    // la nuvola grossa a ovest del campo
+const NUBE = [22850, 900, 8650];                    // la nuvola grossa a ovest del campo
 const SUL_CAMPO = { fai: 'vai', a: 'hangar_2', quota: 500, velocita: 110 };
 const chi = g => ({ ...g, piano: [
   { fai: 'vai', a: NUBE, quota: 850, velocita: 88, finche: dopo('fuori_ora', 1) },

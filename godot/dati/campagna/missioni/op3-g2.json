@@ -45,9 +45,9 @@
   { "id": "da_sud", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "vic", "esperienza": "novellino", "in_attesa": true,
    "pos": [-3300, 260, 2900], "rotta": 15, "velocita": 62, "carico": "siluro_mk13",
    "compito": { "tipo": "silura", "bersagli": ["kaga"], "aerei_per_bersaglio": 3, "separa_a_m": 2600, "uscita": "midway" } },
-  { "id": "sul_fianco", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "vic", "esperienza": "novellino", "in_attesa": true,
-   "pos": [3240, 260, -300], "rotta": 280, "velocita": 62, "carico": "siluro_mk13",
-   "compito": { "tipo": "silura", "bersagli": ["kaga"], "aerei_per_bersaglio": 3, "separa_a_m": 2600, "uscita": "midway" } },
+  { "id": "sul_fianco", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 2, "formazione": "vic", "esperienza": "novellino", "in_attesa": true,
+   "pos": [3900, 260, -400], "rotta": 280, "velocita": 62, "carico": "siluro_mk13",
+   "compito": { "tipo": "silura", "bersagli": ["kaga"], "aerei_per_bersaglio": 2, "separa_a_m": 2600, "uscita": "midway" } },
 
   { "id": "ultimi", "tipo": "tbd", "parte": "usa", "ruolo": "silurante", "quanti": 3, "formazione": "vic", "esperienza": "novellino", "in_attesa": true,
    "pos": [800, 500, 700], "rotta": 340, "velocita": 60, "carico": "siluro_mk13",

@@ -14,7 +14,7 @@ const CRUSCOTTO: String = "res://mezzi/materiali/cruscotto"
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
-const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Torretta", "Canne", "Lontano"]
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture
@@ -61,14 +61,22 @@ static func _vesti(radice: Node, scheda: SchedaMezzo, livrea: String, telefono: 
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			else:
 				var gira: float = mozzo_di(scheda) if String(n.name).begins_with("Elica") else 0.0
-				n.set_surface_override_material(i, _vernice(_base(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso))
+				var pelle: ShaderMaterial = _vernice(base_immagini(scheda, nome), livrea, telefono, rilievo_mezzo, gira, al_chiuso) as ShaderMaterial
+				pelle.set_shader_parameter(&"lustro", 1.0 if scheda.categoria == &"aereo" else 0.0)
+				n.set_surface_override_material(i, pelle)
 
 
-## dove stanno le immagini di un materiale: accanto al modello, tranne il cruscotto, che è uno solo per tutti gli aerei
-static func _base(scheda: SchedaMezzo, nome: String) -> String:
+## dove stanno le immagini di un materiale: accanto al modello, tranne il cruscotto, che è uno solo per tutti gli aerei, e le navi
+## ricavate da un'altra («veste», strumenti/modelli/parente.py), che di loro hanno solo il colore da lontano
+static func base_immagini(scheda: SchedaMezzo, nome: String) -> String:
 	if nome == "cruscotto":
 		return CRUSCOTTO
-	return "%s/%s%s" % [scheda.scena.get_base_dir(), scheda.id, "" if nome == "vernice" else "_" + nome]
+	var cartella: String = scheda.scena.get_base_dir()
+	var di: String = String(scheda.id)
+	if nome != "lontano" and scheda.grezza.has("veste"):
+		di = scheda.grezza["veste"]
+		cartella = cartella.get_base_dir().path_join(di)
+	return "%s/%s%s" % [cartella, di, "" if nome == "vernice" else "_" + nome]
 
 
 ## fin dove l'elica resta piena quando le pale spariscono, in metri. Un'ogiva grande (P-38) lo dice nella scheda con «mozzo», se no si sgrana
@@ -198,7 +206,7 @@ static func immagini(scheda: SchedaMezzo, profilo: ProfiloGrafico, livrea: Strin
 	var rilievo_mezzo: bool = telefono or profilo.mezzi_rilievo_mezzo
 	var t: PackedStringArray = []
 	for nome: String in ["vernice", "lontano"] + (scheda.grezza.get("materiali", []) as Array):
-		var base: String = _base(scheda, nome)
+		var base: String = base_immagini(scheda, nome)
 		var tinta: String = _quale(base + "_" + livrea + "_colore", telefono) if _ha(base, livrea) else ""
 		for f: String in [tinta if tinta != "" else _quale(base + "_colore", telefono), _quale(base + "_orm", rilievo_mezzo), _quale(base + "_normali", rilievo_mezzo)]:
 			if f != "" and not f in t:

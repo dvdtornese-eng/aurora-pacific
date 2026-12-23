@@ -7,7 +7,7 @@
  "ambiente": { "mappa": "truk", "data": "1944-02-17", "fuso": 12, "lat": 7.42, "lon": 151.78, "ora": 8.6, "livello": 0.2, "foschia": 0.2, "vento": [0, 0, 0] },
  "area": { "centro": [11500, 13000], "raggio_m": 15000, "tetto_m": 6000, "richiamo": "op7-m4.radio.torna" },
  "regole": { "attaccanti_sul_giocatore_max": 2 },
- "ripiego_modelli": { "fumizuki": "fubuki", "aikokumaru": "trasporto", "mercantile": "trasporto" },
+ "ripiego_modelli": {"fumizuki": "mutsuki", "aikokumaru": "trasporto", "mercantile": "trasporto"},
 
  "punti": {
   "uomo": [11500, 0, 17500],

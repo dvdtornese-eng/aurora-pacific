@@ -498,7 +498,7 @@
    ]
   },
   {
-   "gruppo": "carrello",
+   "gruppo": "sportello",
    "nodo": "Carrello",
    "lati": "dx",
    "facce": [
@@ -1100,7 +1100,8 @@
   "alettoni": 900,
   "flap": 900,
   "portelli": 24,
-  "carrello": 1700,
+  "sportello": 200,
+  "carrello": 1450,
   "vetro": 1200,
   "lontano": 2800
  },
