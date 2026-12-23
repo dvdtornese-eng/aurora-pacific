@@ -344,7 +344,13 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	_pos.y = maxf(_pos.y, _suolo(_pos) + SOPRA_SUOLO)
 	var giu: float = Inquadratura.giu(lontana, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (lontana + Inquadratura.MIRA) - su)
-	_metti(_pos, mira, _su)
+	var qui: Vector3 = _pos
+	if sguardo != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé
+		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
+		qui = t.origin + giro * (qui - t.origin)
+		mira = t.origin + giro * (mira - t.origin)
+		qui.y = maxf(qui.y, _suolo(qui) + SOPRA_SUOLO)
+	_metti(qui, mira, _su)
 
 
 ## davanti e sopra il muso, lo sguardo oltre la coda

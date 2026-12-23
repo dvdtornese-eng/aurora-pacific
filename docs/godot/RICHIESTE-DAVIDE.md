@@ -29,12 +29,12 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 22/12, 23/12 | Volo raso terra senza rimbalzi né blocchi: «PULL UP» avvisa soltanto, ci si schianta (terra, mare, navi), ci si posa e si riparte | da provare | Volo | `prova_schianto`, `prova_suolo`; passata bassa su iPhone |
-| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | da provare | nessuno | `prova_atterra`; ascolto e foto |
-| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare (in hangar giusti) | nessuno | `prova_carrello`; atterraggio guardato |
+| 16/12 | Atterraggio e decollo veri: rimbalzo leggero, gomme che stridono, fumo dalle ruote, motore, distacco graduale | provata (prove e foto; suono mai ascoltato) | Visuali | `prova_atterra`, `prova_piste`, `prova_effetti`; foto 844x390 |
+| 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | provata (prove e foto) | Visuali | `prova_carrello`, `prova_aerei`, `prova_piste` |
 | 16/12, 17/12 | Rifornimento a terra (atterro, rifornisco, riparto), diverso per difficoltà; mai nel duello | da provare | Recupero | `prova_benzina` |
 | 16/12 | Scie alle ali in virata stretta, linea unica e non puntini | provata 23/12 | | vista in virata |
-| 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | da provare | Visuali | iPhone vero |
-| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni). Scelti da lui, in ordine: due tocchi sull'occhio = nemico successivo; segno sul bordo di chi ti sta in coda e spara; sei assi con nome, livrea, radio ed emblema se li abbatti | da provare (online il 23/12, voci degli assi registrate) | Visuali | `prova_visuali`, `prova_assi`, `prova_gregari`; iPhone vero |
+| 23/12 | Sgancio bombe: linea di caduta e telecamera ferma sul punto di caduta; tasto per guardare il nemico agganciato, come in Ace Combat | provata (prove e foto; manca iPhone vero) | Visuali | `prova_visuali` |
+| 23/12 | Molti spunti da Ace Combat (solo meccaniche, mai nomi, grafica o suoni). Scelti da lui, in ordine: due tocchi sull'occhio = nemico successivo; segno sul bordo di chi ti sta in coda e spara; sei assi con nome, livrea, radio ed emblema se li abbatti | provata (prove e foto; manca iPhone vero) | Visuali | `prova_visuali`, `prova_assi`, `prova_gregari` |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | provata 23/12 | | `prova_foto` |
 | 18/12 | Su iPhone di lato si vede l'aereo intero | provata | | foto 844x390 |
 
@@ -105,13 +105,13 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 |---|---|---|---|---|
 | 23/12 | R12 Appena inquadro un mezzo, segno: avversario rombo (giallo il bersaglio, rosso gli altri), amico quadrato blu; sottile, con barra della salute e senza frecce sopra; uguale sulla mappa; bene le frecce dei nemici fuori schermo; una barra anche per il mio aereo | da provare | Interfaccia | `prova_hud_segni`; foto |
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | Interfaccia | `prova_carta`; foto |
-| 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | da provare | | `prova_hud`, `prova_a_dito` |
-| 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | da provare | | tocco su iPhone |
+| 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | provata (prove e foto iPhone e iPad; manca apparecchio vero) | Visuali | `prova_hud`, `prova_a_dito`, `prova_piste` |
+| 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | provata (tocco finto in tutti i formati e foto) | Visuali | `prova_comandi` (la carta si ingrandisce), `prova_hud` |
 | 18/12, 22/12 | Niente scritte sopra il volo: tutto via radio, testo piccolo di lato | provata 23/12 | | `prova_radio` |
 | 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | online e approvato da lui il 23/12 | Menu | `prova_menu_schermate`; restano le misure su iPhone vero |
 | 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
 | 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
-| 22/12 | Tastiera e controller PlayStation | da provare (mai controller vero) | nessuno | `prova_comandi` |
+| 22/12 | Tastiera e controller PlayStation | provata (tasti e controller finti; mai controller vero) | Visuali | `prova_comandi`, `prova_comandi_tasti`, `prova_foto` |
 
 ## Campagna e battaglie
 | Data | Che cosa vuole | Stato | Chi | Si prova |
