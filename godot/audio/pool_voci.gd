@@ -24,6 +24,10 @@ var _tempo: float = 0.0
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
+func tempo() -> float:
+	return _tempo
+
+
 ## un suono nuovo, o null se non c'è posto per lui
 func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, pos: Vector3 = Vector3.ZERO, priorita: int = -1) -> VoceAudio:
 	if s == null or s.flussi.is_empty():

@@ -184,6 +184,22 @@ func prova_niente_suoni_ripetuti_a_raffica() -> void:
 					viste[strati[i].voce.get_instance_id()] = true
 			pool.aggiorna(DT)
 		uguale(viste.size(), t.scheda(nome).insieme, "%s: ogni anello parte una volta sola, non riparte" % nome)
+		# una molto più vicina passa avanti; chi ha perso la voce non la riprende al fotogramma dopo
+		var nuovo: StratoAudio = StratoAudio.new(t.scheda(nome), true)
+		nuovo.regola(pool, 1.0, 1.0, Vector3(20.0, 0.0, 0.0))
+		verifica(nuovo.suona(), "%s: la sorgente vicina si sente" % nome)
+		var persa: StratoAudio = null
+		for st: StratoAudio in strati:
+			if st.voce != null and not st.voce.viva:
+				persa = st
+		verifica(persa != null, "%s: una delle altre ha perso la voce" % nome)
+		nuovo.ferma(pool)
+		var ripartiti: int = 0
+		for passo: int in 30:
+			persa.regola(pool, 1.0, 1.0, Vector3(300.0, 0.0, 0.0))
+			ripartiti += 1 if persa.suona() else 0
+			pool.aggiorna(DT)
+		uguale(ripartiti, 0, "%s: chi ha perso la voce aspetta" % nome)
 		pool.ferma_tutto()
 	for nome: StringName in [&"lamiera", &"lamiera_mia", &"terra"]:
 		var partiti: int = 0
