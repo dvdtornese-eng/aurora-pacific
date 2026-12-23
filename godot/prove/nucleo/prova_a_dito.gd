@@ -188,6 +188,11 @@ func prova_senza_danni_ma_si_sente() -> void:
 	verifica(vero.giocatore.salute < 1.0, "e spento l'interruttore si torna a rompersi")
 
 
+## Davide, 23/12: l'aiuto un po' meno forte. Chi lo rialza deve saperlo.
+func prova_l_aiuto_al_tiro_resta_leggero() -> void:
+	verifica(Presa.PIEGA <= 0.15, "i colpi non piegano più di 0,15 rad (%.3f)" % Presa.PIEGA)
+
+
 ## nella fase di prova ogni quadro si deve poter finire: chi, perduto lui, fa perdere la missione regge tre volte tanto
 func prova_chi_si_scorta_regge() -> void:
 	for x: Array in [[&"op3-g1", &"kate"], [&"op2-g2", &"kate1"], [&"op6-m2", &"attacco"], [&"op7-g2", &"parte_1"]]:
