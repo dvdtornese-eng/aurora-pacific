@@ -24,8 +24,11 @@ const DUE_FOGLI := 2.0              # entro tanti raggi la nuvola ha due fogli (
 const MARGINE_FOGLI := 500.0        # metri di anticipo: la camera si muove mentre l'elenco resta lo stesso
 const TETTO_GRANDI := 1.35          # schermi ridisegnati dalle nuvole che coprono almeno l'1% dello schermo
 const TETTO_PICCOLE := 0.7          # e da quelle piccole e lontane
+const TETTO_FOGLI := 0.6             # e dai secondi fogli, a parte: non tolgono posto alle nuvole dietro (farebbe scatti)
+const PASSO_OPACITA := 0.18          # di quanto può cambiare un cartello da un elenco al successivo: il tetto non fa scatti
 const PICCOLA_AREA := 0.01
 const PARTE_DISEGNATA := 0.4        # parte del rettangolo di due raggi per due mezze altezze davvero disegnata
+const PARTE_VICINA := 0.9           # da vicino la nuvola riempie il suo rettangolo: contata al 40% il tetto sforava
 const QUADRETTO := 4000.0
 const LATI := 8                     # quadretti per lato del quadrato che si ripete
 const VICINE := 16000.0              # entro qui nessuna nuvola inquadrata si perde per il tetto dei cartelli
@@ -61,6 +64,9 @@ var _dentro: MeshInstance3D
 var _n := PackedFloat32Array()
 var _w := PackedFloat32Array()      # densità, +2 se cumulonembo
 var _limite := PackedFloat32Array() # fin dove si vede
+var _op := PackedFloat32Array()     # l'opacità data a ogni nuvola nell'ultimo elenco (-1: mai), e al suo secondo foglio
+var _op_f := PackedFloat32Array()
+var _stacco: bool = true            # elenco rifatto tutto in una volta: le opacità vanno subito al loro posto
 var _quadretti: Array[PackedInt32Array] = []
 var _dati := PackedFloat32Array()   # i numeri del giro in corso
 var _a_schermo := PackedFloat32Array()      # quelli dell'elenco che si vede (si scambiano, senza copie)
@@ -269,6 +275,10 @@ func _riparti() -> void:
 	_n.resize(quante * DATI)
 	_w.resize(quante)
 	_limite.resize(quante)
+	_op.resize(quante)
+	_op.fill(-1.0)
+	_op_f.resize(quante)
+	_op_f.fill(-1.0)
 	var liste: Array[Array] = []
 	for k: int in LATI * LATI:
 		liste.append([])
@@ -313,10 +323,12 @@ func _aggiorna() -> void:
 	_prima_avanti = avanti
 	if da_rifare:
 		subito += 1
+		_stacco = true
 		_comincia(qui, vero.y, avanti, tan_mezzo)
 		_lavora(1 << 30)
 	else:
 		if _passo == FERMO and (qui.distance_to(_mostrata_ancora) > SPOSTATA or avanti.angle_to(_mostrato_avanti) > GIRATA):
+			_stacco = false
 			_comincia(qui, vero.y, avanti, tan_mezzo)
 		if _passo != FERMO:
 			_lavora(LAVORO)
@@ -501,6 +513,11 @@ func _doppia(k: int) -> bool:
 	return raggio >= 520.0 and _c_d[k] < DUE_FOGLI * raggio + MARGINE_FOGLI
 
 
+## da 1 (entro un raggio e un quarto) a 0 (oltre due), per gradi: un conto a scatti farebbe scattare le nuvole dietro
+func _vicinanza(raggio: float, distanza: float) -> float:
+	return 1.0 - smoothstep(raggio * 1.25, raggio * DUE_FOGLI, distanza)
+
+
 ## quante volte lo schermo ridisegna il candidato `k` (solo la parte che ci sta dentro)
 func _area(k: int) -> float:
 	var o: int = _c_id[k] * DATI
@@ -515,7 +532,8 @@ func _area(k: int) -> float:
 	var su: float = absf(y) / maxf(sqrt(piano + y * y), 1.0)
 	var semi: float = alta * 0.5 * sqrt(maxf(1.0 - su * su, 0.0)) + raggio * su
 	return _quota_lato((x * _destra.x + y * _destra.y + z * _destra.z) / fondo / _forma, raggio / fondo / _forma) \
-			* _quota_lato((x * _su.x + y * _su.y + z * _su.z) / fondo, semi / fondo) * PARTE_DISEGNATA
+			* _quota_lato((x * _su.x + y * _su.y + z * _su.z) / fondo, semi / fondo) \
+			* lerpf(PARTE_DISEGNATA, PARTE_VICINA, _vicinanza(raggio, _c_d[k]))
 
 
 ## i numeri dei cartelli, contando dal più vicino quante volte si ridisegna lo schermo: raggiunto il tetto, i cartelli
@@ -542,10 +560,17 @@ func _scrivi(quanto: int) -> void:
 				# chi ci sta si disegna intero, chi sfora di poco svanisce
 				opaco = clampf((TETTO_GRANDI - _grandi - area) / SFUMA_TETTO + 1.0, 0.0, 1.0)
 				_grandi += area * ceilf(opaco)
+		opaco = _per_gradi(_op, i, opaco)
 		# il foglio davanti va dopo quello di dietro nel MultiMesh: si disegna sopra
 		if _fatti - _scritti < _davanti and _doppia(k):
-			_fogli += _area(k) if opaco > 0.0 else 0.0
-			_metti(k, o, mezzo_y, opaco, _w[i] + FOGLIO_DAVANTI)
+			# anche il secondo foglio ha il suo tetto: se non ci sta, la nuvola resta con quello di dietro
+			var area_f: float = _area(k) * _vicinanza(_n[o + 2], _c_d[k])
+			var davanti: float = opaco
+			if _w[i] < 2.0:
+				davanti *= clampf((TETTO_FOGLI - _fogli - area_f) / SFUMA_TETTO + 1.0, 0.0, 1.0)
+			_fogli += area_f * ceilf(davanti)
+			davanti = _per_gradi(_op_f, i, davanti)
+			_metti(k, o, mezzo_y, davanti, _w[i] + FOGLIO_DAVANTI)
 		_metti(k, o, mezzo_y, opaco, _w[i])
 		_scritti += 1
 	# pronto: si scambia l'elenco a schermo
@@ -565,6 +590,13 @@ func _scrivi(quanto: int) -> void:
 	_passo = FERMO
 	if OS.has_environment("NUVOLE_CONTA"):
 		print("NUVOLE sagome %d (candidate %d), schermi ridisegnati %.2f" % [disegnati, _quanti, schermi_ridisegnati])
+
+
+## verso l'opacità voluta un passo per elenco (dopo uno stacco, subito)
+func _per_gradi(ultime: PackedFloat32Array, i: int, voluta: float) -> float:
+	var ora: float = voluta if _stacco or ultime[i] < 0.0 else move_toward(ultime[i], voluta, PASSO_OPACITA)
+	ultime[i] = ora
+	return ora
 
 
 ## scrive un cartello nel primo posto libero partendo dal fondo (il MultiMesh va dal più lontano)
@@ -594,7 +626,8 @@ func voci() -> Array[Array]:
 	for k: int in _totale:
 		var d: int = k * 16
 		if _a_schermo[d + 15] >= FOGLIO_DAVANTI:
+			out[-1][4] = _a_schermo[d + 14]      # il secondo foglio viene subito dopo il suo primo
 			continue
 		out.append([Vector3(_a_schermo[d + 3] + _mostrata_ancora.x, _a_schermo[d + 7], _a_schermo[d + 11] + _mostrata_ancora.y),
-			_a_schermo[d], int(_a_schermo[d + 12]), _a_schermo[d + 14]])
+			_a_schermo[d], int(_a_schermo[d + 12]), _a_schermo[d + 14], 0.0])
 	return out

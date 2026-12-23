@@ -3,8 +3,8 @@ extends RefCounted
 ## Il secondo pilota di chi gioca a dito (ComandiVolo.automatico): carrello, flap, freno, decollo, avvicinamento, atterraggio e ripartenza li
 ## fa lui; a chi gioca restano la barra e il fuoco. Muove gli stessi comandi di una mano, nessun trucco: vicino alla pista rallenta, mette giù
 ## le ruote e porta l'aereo sul sentiero; una spinta decisa sulla barra se lo riprende. Se però è la missione a volere quell'atterraggio la
-## barra corregge e basta: chi segue la freccia con la barra piena non deve toglierselo da solo (op4-m3), e per rinunciare c'è TURBO. Tiene anche il muso fuori dall'acqua, e questo vale
-## pure per chi vola con la tastiera nella fase di prova. Guida nel volo arcade; col volo fisico pensa a carrello, flap e corsa.
+## barra corregge e basta: chi segue la freccia con la barra piena non deve toglierselo da solo (op4-m3), e per rinunciare c'è TURBO. Il muso fuori dall'acqua lo tiene
+## solo quando è lui a portare l'aereo: chi ha la barra in mano, se sbaglia, si schianta (Davide, 23/12). Guida nel volo arcade; col volo fisico pensa a carrello, flap e corsa.
 
 enum Fase { VOLO, GIRO, FINALE, A_TERRA, CORSA, SALITA, LANCIO }
 
@@ -39,6 +39,14 @@ const LANCIO_VIA: float = 260.0        ## m: più vicino di così si passa sopra
 const QUOTA_LANCIO: float = 32.0       ## m: il Mk 13 si rompe sopra i 49
 const PASSO_LANCIO: float = 82.0       ## m/s: il Mk 13 si rompe sopra i 92
 
+## il carrello di chi atterra a mano: ci mette 10-15 s a uscire, va messo giù per tempo
+const CARRELLO_DA: float = 1500.0      ## m prima del bordo della pista o del ponte
+const CARRELLO_SOTTO: float = 130.0    ## m sopra il piano
+const CARRELLO_LATO: float = 120.0     ## m di lato
+const ALLINEA_CARRELLO: float = 0.8    ## coseno fra la rotta e l'asse
+const SCENDE: float = -1.0             ## m/s: scendendo almeno così si sta venendo giù
+const PASSO_TOCCA: float = 45.0        ## m/s: a dito non c'è la manetta, per posarsi rallenta da sé
+
 ## sulle ruote
 const PRIMA_DI_PARTIRE: float = 13.0   ## s, chi comincia sul ponte: il tempo di sentire la radio e la bandierina (op2-m1); tirando la barra parte prima
 const SOSTA: float = 5.0               ## s dopo un atterraggio, se la missione non chiede di restare
@@ -57,16 +65,15 @@ const PENSA: float = 0.2               ## s
 var fase: Fase = Fase.VOLO
 var pista: Ponte = null                ## dove sta andando, o dove sta
 var verso: float = 1.0                 ## −1 = la pista si prende dall'altro capo
-var assiste: bool = false              ## il cuscino sul suolo è in funzione: l'HUD avvisa solo quando lo dice lui
-var _alzato: bool = false              ## il muso l'ha alzato il cuscino, non chi gioca
-var stretto: bool = false              ## l'urto è vicino: picchiata da cui si esce a stento, o un muro davanti
 var passo: float = 0.0                 ## m/s che vuole tenere avvicinandosi, 0 = lascia fare al motore (Battaglia lo dà a VoloArcade.accanto)
+var _posando: bool = false             ## chi gioca sta venendo giù a mano su una pista
 var _corsia: float = 0.0               ## x che tiene nella corsa
 var _da: float = 0.0                   ## s, da quando è in questa fase
 var _forte: float = 0.0                ## s di barra decisa
 var _niente_fino: float = 0.0
 var _aspetta: Dictionary = {}          ## ciò che la missione aspetta adesso (MotoreMissione.aspetta)
 var _amiche: Dictionary[StringName, bool] = {}
+var _intorno: Dictionary[StringName, Vector2i] = {}
 
 
 ## riscrive i comandi del giocatore `m`, già copiati da ciò che ha fatto la mano `c`
@@ -94,7 +101,12 @@ func guida(b: Battaglia, io: Aereo, c: ComandiVolo, m: ComandiVolo) -> void:
 			_cerca(b, io, c, t, arcade)
 			if fase == Fase.VOLO and arcade and t >= _niente_fino and _nave_davanti(b, io, LANCIO_VERSO) != null:
 				_passa(Fase.LANCIO, t)
-			m.carrello = _aspetta["ruote"]
+			var manca: float = _a_mano(b, io, c) if arcade and fase == Fase.VOLO else INF
+			_posando = manca < INF
+			m.carrello = _aspetta["ruote"] or _posando
+			if _posando:
+				passo = clampf(PASSO * (manca + 300.0) / CARRELLO_DA, PASSO_TOCCA, PASSO)
+				m.freno = m.freno or manca < FRENA_DA
 			if not arcade and pista != null:               # col volo fisico la mano resta sua: solo ruote e flap
 				m.carrello = true
 				m.flap = 0.6
@@ -171,11 +183,35 @@ static func _capo(p: Ponte, io: Aereo) -> float:
 	return 1.0 if p.dentro(io.pos).z >= 0.0 else -1.0
 
 
-## una portaerei della sua parte; una pista è amica se lì vicino ci sono solo cose della sua parte
-func amica(b: Battaglia, p: Ponte) -> bool:
-	if p.nave != null:
-		return p.nave.squadra == b.giocatore.squadra
-	if not _amiche.has(p.nome):
+## basso, in fila e in discesa davanti a un ponte o a una pista dove si può scendere: quanti metri mancano al bordo (negativo sopra),
+## INF se non sta atterrando. Allora le ruote escono e l'aereo rallenta, così ci si posa anche a mano (a dito non c'è il carrello)
+func _a_mano(b: Battaglia, io: Aereo, c: ComandiVolo) -> float:
+	if c.fuoco or c.emergenza or io.vel.y > (2.0 if _posando else SCENDE):
+		return INF
+	var piano: Vector3 = Vector3(io.vel.x, 0.0, io.vel.z).normalized()
+	for p: Ponte in b.ponti:
+		if p.nave != null and (not p.nave.vivo or not p.aperto() or p.nave.squadra != b.giocatore.squadra or io.tipo in Rullaggio.SENZA_GANCIO):
+			continue
+		if p.nave == null and _nemica(b, p):
+			continue
+		var q: Vector3 = p.dentro(io.pos)
+		var lungo: float = piano.dot(_asse(p, 1.0))
+		if q.y < -5.0 or q.y > CARRELLO_SOTTO or absf(q.x) > CARRELLO_LATO or absf(lungo) < ALLINEA_CARRELLO or (p.nave != null and lungo < 0.0):
+			continue
+		var manca: float = q.z - p.poppa if lungo > 0.0 else p.prua - q.z
+		if manca < CARRELLO_DA and manca > p.prua - p.poppa - 50.0:
+			return manca
+	return INF
+
+
+## una pista con accanto qualcosa del nemico
+func _nemica(b: Battaglia, p: Ponte) -> bool:
+	return _chi_c_e(b, p).y > 0
+
+
+## quante cose, a terra lì vicino, della sua parte (x) e del nemico (y)
+func _chi_c_e(b: Battaglia, p: Ponte) -> Vector2i:
+	if not _intorno.has(p.nome):
 		var nostre: int = 0
 		var loro: int = 0
 		var cose: Array[Mezzo] = []
@@ -185,7 +221,17 @@ func amica(b: Battaglia, p: Ponte) -> bool:
 			if Compiti.piano(x.pos, p.punto(0.0, 0.0)) < 2500.0:
 				nostre += int(x.squadra == b.giocatore.squadra)
 				loro += int(x.squadra != b.giocatore.squadra)
-		_amiche[p.nome] = nostre > 0 and loro == 0
+		_intorno[p.nome] = Vector2i(nostre, loro)
+	return _intorno[p.nome]
+
+
+## una portaerei della sua parte; una pista è amica se lì vicino ci sono solo cose della sua parte
+func amica(b: Battaglia, p: Ponte) -> bool:
+	if p.nave != null:
+		return p.nave.squadra == b.giocatore.squadra
+	if not _amiche.has(p.nome):
+		var c: Vector2i = _chi_c_e(b, p)
+		_amiche[p.nome] = c.x > 0 and c.y == 0
 	return _amiche[p.nome]
 
 
@@ -402,24 +448,19 @@ static func _terreno(b: Battaglia, io: Aereo) -> float:
 	return alto
 
 
-## Si vola raso quanto si vuole (Davide, 22/12): l'aiuto non tira su di colpo, accompagna. Più si è vicini al suolo o al mare, meno in fretta
-## si può scendere; davanti a una collina il muso sale quanto basta. Non spinge mai in giù. Vale per chi gioca a dito e nella fase di prova.
-const PAVIMENTO: float = 4.0            ## m sul suolo o sul mare: più giù non lascia andare
+## Davide, 23/12: niente che impedisca di schiantarsi. Chi ha la barra in mano va dove vuole, e se sbaglia si schianta: l'HUD lo avvisa e basta.
+## Resta un appoggio per quando è il secondo pilota a portare l'aereo (giro di pista e lancio del siluro): lì il terreno non se lo va a cercare.
+const PAVIMENTO: float = 4.0            ## m sul suolo o sul mare: più giù non ci porta
 const PAVIMENTO_ALA: float = 5.0        ## m in più in piena virata: l'ala bassa non deve entrare in acqua
 const MORBIDO: float = 1.4              ## 1/s: di quanti m/s si può scendere per ogni metro che resta (a 10 m dal pavimento, 14 m/s)
 const GUARDA: Array[float] = [0.3, 0.6, 1.0, 1.5, 2.2]   ## s davanti: colline e scogliere
 const MANO: float = 3.5                 ## quanta barra per ogni unità di seno della traiettoria che manca
 const PICCHIATA: float = 0.25           ## seno: più ripidi di così si è in picchiata, e la richiamata si fa per tempo e a tutta barra
 const MARGINE_TUFFO: float = 5.0        ## m in più per una picchiata: il muso ha il suo peso e risponde un attimo dopo
-const MURO: float = 0.45                ## seno di salita richiesto oltre il quale l'urto è vicino: si avvisa
-const RIPIANA_SOTTO: float = 25.0       ## m dal pavimento: entro qui, tirato su da lui, a barra ferma torna in piano
 
 func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo) -> void:
-	assiste = false
-	stretto = false
-	if not io.modello is VoloArcade or io.a_terra or fase == Fase.FINALE or fase == Fase.SALITA:
+	if not io.modello is VoloArcade or io.a_terra or (fase != Fase.GIRO and fase != Fase.LANCIO):
 		return
-	assiste = true
 	var tas: float = maxf(io.tas, 20.0)
 	var qui: float = b.mondo.quota_suolo(io.pos.x, io.pos.z)
 	var basso: float = qui + PAVIMENTO + PAVIMENTO_ALA * absf((io.modello as VoloArcade).rol)
@@ -435,19 +476,9 @@ func tieni_su(b: Battaglia, io: Aereo, m: ComandiVolo) -> void:
 		var serve: float = tas / RICHIAMA * (1.0 - sqrt(1.0 - giu * giu)) + tas * giu * PENSA
 		if io.pos.y - maxf(qui, b.mondo.quota_suolo(io.pos.x + io.vel.x * 0.6, io.pos.z + io.vel.z * 0.6)) - serve < PAVIMENTO + MARGINE_TUFFO:
 			barra = 1.0
-			stretto = true
-	if deve / tas > MURO:
-		stretto = true
 	var volo: Quaternion = io.assetto_volo if io.assetto_volo.length_squared() > 0.5 else io.assetto
 	if (volo * Vector3.UP).y <= -0.1:                          # a rovescio, tirare vuol dire andare giù
 		if barra > 0.0:
 			m.beccheggio = minf(m.beccheggio, -barra)
 		return
-	if m.beccheggio > 0.1:
-		_alzato = false                                        # sta tirando chi gioca: da qui comanda lui
-	if barra > m.beccheggio:
-		m.beccheggio = barra
-		_alzato = _alzato or barra > 0.0
-	elif _alzato and m.beccheggio > -0.1 and io.vel.y > 0.5 and io.pos.y - basso < RIPIANA_SOTTO:
-		# a barra ferma il muso che ha alzato lui torna in piano: se no si continua a salire, come rimbalzati
-		m.beccheggio = maxf(-MANO * io.vel.y / tas, -0.5)
+	m.beccheggio = maxf(m.beccheggio, barra)

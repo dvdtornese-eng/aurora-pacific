@@ -157,6 +157,8 @@ func prova_che_cosa_si_chiede() -> void:
 	SceltaVolo.scegli(&"dogfight")
 	SceltaVolo.aereo = &"f4u"
 	SceltaVolo.livrea = &"blu"
+	uguale(SceltaVolo.richiesta()["aereo"], Modi.RISERVA, "un aereo non ancora comprato non si porta in volo libero")
+	Impostazioni.scrivi("gioco/tutto_sbloccato", true)
 	uguale(SceltaVolo.richiesta(), {"missione": "dogfight", "difficolta": Impostazioni.leggi("gioco/difficolta"), "aereo": "f4u", "livrea": "blu", "carico": "pulito"}, "la richiesta di un duello")
 	SceltaVolo.aereo = &"ki84"
 	uguale(SceltaVolo.richiesta()["aereo"], Modi.RISERVA, "chi non ha i dati di volo lascia il posto a un caccia che li ha")
@@ -167,6 +169,7 @@ func prova_che_cosa_si_chiede() -> void:
 	verifica(SceltaVolo.SPIEGA_GIORNO.values().has(SceltaVolo.spiega(&"giorno")), "e dice che cosa aspettarsi oggi")
 	SceltaVolo.scegli(&"campagna")
 	verifica(not SceltaVolo.richiesta().has("aereo"), "in campagna l'aereo lo dà la missione")
+	Impostazioni.scrivi("gioco/tutto_sbloccato", false)
 	dopo(v)
 
 

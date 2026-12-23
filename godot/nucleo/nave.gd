@@ -22,7 +22,7 @@ const LUNGHE: Dictionary[StringName, float] = {
 	&"hiryu": 227.0, &"soryu": 227.0, &"akagi": 260.0, &"kaga": 247.0, &"lexington": 270.0, &"yorktown": 246.0, &"haruna": 222.0,
 	&"nagara": 162.0, &"tenryu": 142.0, &"yubari": 139.0, &"minneapolis": 179.0, &"indianapolis": 186.0, &"essex": 266.0, &"independence": 190.0, &"casablanca": 156.0,
 	&"fubuki": 118.0, &"hagikaze": 118.0, &"maikaze": 118.0, &"hayate": 102.0, &"kisaragi": 102.0, &"yayoi": 102.0,
-	&"pbm": 19.2, &"lvt": 11.0,                       # sull'acqua: finché si vedono il Catalina e l'Higgins valgono le loro misure
+	&"pbm": 24.4, &"lvt": 7.95,                      # sull'acqua: le misure vere, uguali a quelle dei loro modelli
 }
 ## il ponte di volo di chi ha un modello suo, m sul mare: è la «quota» di mezzi/navi/<id>/scheda.json (la prova controlla che restino uguali).
 ## Con l'altezza di classe gli aerei parcheggiati affondavano nel ponte della Kaga e stavano per aria sopra quello della Hiryu. Le gemelle senza modello (Zuikaku, Zuiho) mostrano quello della sorella
@@ -54,6 +54,7 @@ var urta: StringName = &""        ## la storia vuole che finisca addosso a quest
 var scansa: bool = false           ## sta accostando per non finire addosso a un'altra (Navigazione)
 var resiste: int = 0               ## bombe che la affondano; 0 = non affonda
 var bombe: int = 0                 ## prese finora
+var avanzo: float = 0.0            ## la parte di colpo in più che gli ordigni migliori stanno accumulando (Battaglia._quante)
 var razzi: int = 0                 ## razzi presi finora: pochi alla volta non bastano (Battaglia.RAZZI_PER_BOMBA)
 var esplode: bool = false          ## porta benzina o munizioni: quando affonda salta in aria
 var affonda_come: StringName = &"" ## di_lato, di_prua, esplosa, sotto (un sommergibile: scende e basta)

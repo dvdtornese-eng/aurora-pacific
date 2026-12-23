@@ -53,6 +53,8 @@ func _montato() -> void:
 		_pilota = PilotaInCabina.per_squadra(mezzo.squadra)
 		add_child(_pilota)
 		_pilota.siedi(punto(&"occhi"), Vestito.stacco_di(scheda, profilo))
+		if mezzo.scritte.has("casco"):
+			_pilota.casco(StringName(mezzo.scritte["casco"]))
 	for posto: StringName in [&"equipaggio", &"mitragliere"]:
 		for occhi: Vector3 in (scheda.punti.get(posto, []) if scheda != null else []):
 			var p: PilotaInCabina = PilotaInCabina.per_squadra(mezzo.squadra)
