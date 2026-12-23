@@ -93,6 +93,27 @@ func _guarda(segni: SegniScuola, id: String, giro: int) -> void:
 	verifica(not targa.grow(0.03 * vista.size.y).has_point(segni._mirino), chi + ": la targa non copre il mirino")
 
 
+## il tasto disegnato è quello vero: sulla PlayStation «X» è lo sparo, non la schivata
+func prova_col_controller_la_scuola_disegna_il_tasto_giusto() -> void:
+	var aiuto: Control = (load("res://modi/aiuto_scuola.gd") as GDScript).new()
+	radice.add_child(aiuto)
+	aiuto.set(&"in_mano", "pad")
+	for coppia: Array in [["schivata", &"sinistra"], ["mira", &"giu"], ["turbo", &"r2"]]:
+		aiuto.set(&"gesto", coppia[0])
+		await radice.get_tree().process_frame
+		await radice.get_tree().process_frame
+		var tasti: Array = aiuto.get_children().filter(func(n: Node) -> bool: return n is TastoPad)
+		uguale(tasti.size(), 1, coppia[0] + ": un tasto disegnato")
+		if tasti.size() == 1:
+			uguale((tasti[0] as TastoPad).quale, coppia[1], coppia[0] + ": quello che fa la cosa")
+	aiuto.set(&"gesto", "")
+	await radice.get_tree().process_frame
+	await radice.get_tree().process_frame
+	uguale(aiuto.get_children().filter(func(n: Node) -> bool: return n is TastoPad).size(), 0, "finito il passo, sparisce")
+	aiuto.queue_free()
+	await radice.get_tree().process_frame
+
+
 class Mano:
 	extends SorgenteComandi
 	var dati: ComandiVolo = ComandiVolo.new()

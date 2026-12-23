@@ -38,7 +38,7 @@ const SCOSSA_CALA: float = 1.2
 const SCOSSA_ATTACCO: float = 8.0
 ## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»): un tremito secco a parte, subito pieno e spento in mezzo secondo.
 ## La mira non si sposta: gira solo la camera, attorno all'aereo
-const COLPO_SCHERMO: float = 0.014           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 5)
+const COLPO_SCHERMO: float = 0.022           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: quasi 9)
 const COLPO_DURA: float = 0.45               ## secondi
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
@@ -361,6 +361,11 @@ func _da_dietro(t: Transform3D, delta: float) -> void:
 	posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	var giu: float = Inquadratura.giu(indietro, su, tan(deg_to_rad(camera.fov) * 0.5))
 	var mira: Vector3 = t.origin + avanti * Inquadratura.MIRA - _su * (tan(giu) * (indietro + Inquadratura.MIRA) - su)
+	if sguardo != Vector2.ZERO:      # il dito libero (o V e le frecce): la camera gira attorno all'aereo, poi torna dietro da sé
+		var giro: Basis = Basis(_su, -sguardo.x) * Basis(avanti.cross(_su).normalized(), sguardo.y)
+		posto = t.origin + giro * (posto - t.origin)
+		mira = t.origin + giro * (mira - t.origin)
+		posto.y = maxf(posto.y, _suolo(posto) + SOPRA_SUOLO)
 	_metti(posto, mira, _su)
 	_duello(t, delta)
 
