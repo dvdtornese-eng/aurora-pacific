@@ -409,3 +409,36 @@ func prova_la_mia_barra_della_salute() -> void:
 		vicino(p.hud.vita.salute, caso[0], 0.001, "salute")
 		uguale(p.hud.vita.colore(), caso[1], "il colore a %s" % str(caso[0]))
 	p.smonta()
+
+
+## sui grandi aerei c'è il tasto del posto (pilota, torrette, traguardo): mai sopra carta e quadranti, nemmeno ingranditi, e con la sua
+## scritta intera in ogni lingua. Il 23/12 su iPhone di lato copriva il quadrante della quota, e «DESSOUS» e «ZIELGERÄT» non ci stavano
+func prova_il_tasto_del_posto_non_copre_niente() -> void:
+	for lato: String in ["destra", "sinistra"]:
+		Impostazioni.scrivi("comandi/disposizione_tocco", lato)
+		for formato: String in Banco.FORMATI:
+			if Banco.FORMATI[formato][2] != 1:
+				continue
+			var b: Banco = Banco.new(radice, formato, Piena.new())
+			var posto: Pezzo = b.hud.pulsanti[&"posto"]
+			verifica(posto.corpo >= 11, "la scritta non scende sotto gli 11 punti (%d)" % posto.corpo)
+			_accendi(b)
+			b.hud._mostra(posto, true)
+			for tipo: StringName in [&"b25", &"b26", &"b29", &"pb4y", &"g4m"]:      # quelli che hanno il tasto
+				for d: String in _pulsanti_sull_aereo(b, tipo):
+					verifica(not d.begins_with("posto"), "%s %s: %s" % [formato, lato, d])
+			for lingua: String in ["en", "de", "ja", "it", "fr", "es", "pt"]:
+				Traduzioni.imposta(lingua)
+				for giro: String in ["", " ingranditi"]:
+					_accendi(b)
+					for nome: String in ["GUNS"] + b.hud.NOMI_POSTI.values():
+						b.hud._mostra(posto, true)
+						posto.metti_testo(nome)
+						for d: String in _difetti(b, formato):
+							if d.contains("Posto"):
+								verifica(false, "%s %s %s%s «%s»: %s" % [formato, lingua, lato, giro, nome, d])
+					b.hud.ingrandisci()
+					b.passi(20)
+			b.smonta()
+	Impostazioni.scrivi("comandi/disposizione_tocco", "destra")
+	Traduzioni.imposta("it")

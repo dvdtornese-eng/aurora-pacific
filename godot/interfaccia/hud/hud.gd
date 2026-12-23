@@ -40,7 +40,7 @@ const PULSANTI: Dictionary[StringName, Array] = {
 	&"turbo": ["BOOST", 72.0, 13, TemaUI.CREMA],
 	&"freno": ["", 62.0, 12, TemaUI.CREMA],        ## solo la spia dei freni di picchiata, per chi vola senza tocco
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
-	&"posto": ["", 58.0, 10, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
+	&"posto": ["", 58.0, 11, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
 }
 
 ## per le prove e le foto, che non hanno uno schermo vero: unità per punto, margini (alto, destra, basso, sinistra in
@@ -249,6 +249,12 @@ func disponi() -> void:
 	var lato: float = _lato_strumento(raggi)
 	var angolo: Vector2 = Vector2(dx - lato, alto_a + (52.0 if pausa_sopra else 0.0)) if a_tocco else Vector2(sx, giu - lato)
 	_posa_strumento(angolo, raggi, not a_tocco, mancino)
+	# di lato, con la carta ingrandita, il quadrante della quota scende fin sul tasto del posto: finché è grande il tasto sta sopra la leva
+	var del_posto: Control = pulsanti[&"posto"]
+	var occupato: Rect2 = del_posto.get_meta(&"posto")
+	if [kmh, motore, quota, carta].any(func(s: Control) -> bool: return (s.get_meta(&"posto") as Rect2).intersects(occupato.grow(2.0))):
+		var d: float = PULSANTI[&"posto"][1]
+		_posto(del_posto, Rect2(dx - 192.0 - d, giu - base - 134.0 - d - 4.0, d, d), mancino)
 	_posto(pulsanti[&"pausa"], Rect2(dx - 44.0 if pausa_sopra else dx - lato - 52.0, alto_a, 44, 44), mancino)
 
 	# nell'altro angolo in alto l'obiettivo, e i danni quando ce ne sono
