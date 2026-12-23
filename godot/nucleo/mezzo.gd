@@ -12,6 +12,7 @@ var squadra: int = USA
 var tipo: StringName = &""         ## chiave comune a tutte le cartelle: mezzi/, dati/, audio/. Es. f4u, a6m, fletcher
 var livrea: StringName = &""       ## vuoto = quella della scheda
 var versione: StringName = &""     ## armamento diverso dal solito (dati/aerei/<id>.json, armamento.versioni); vuoto = quello di sempre
+var scritte: Dictionary = {}       ## solo per chi gioca: nome, numero, emblema, fascia, casco (officina). Solo la grafica le legge
 var vivo: bool = true
 var agente: bool = false            ## vive per conto suo (chiave «agenti»): non decide l'esito e, lontano da chi gioca, ragiona più di rado
 var riservato: bool = false         ## la missione lo nomina (vittoria o obiettivi): gli agenti non lo scelgono come bersaglio

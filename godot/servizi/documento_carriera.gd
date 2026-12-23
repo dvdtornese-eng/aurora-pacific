@@ -92,6 +92,8 @@ static func _pulisci_blocco(d: Variant) -> Dictionary:
 		r["missioni"] = missioni
 	if r.has(Compagni.GIAPPONE):
 		r[Compagni.GIAPPONE] = Compagni.pulisci(r[Compagni.GIAPPONE])
+	if r.has(RegoleOfficina.CHIAVE):
+		r[RegoleOfficina.CHIAVE] = RegoleOfficina.pulisci(r[RegoleOfficina.CHIAVE])
 	if r.has("infinita"):
 		var v: Dictionary = r["infinita"] if typeof(r["infinita"]) == TYPE_DICTIONARY else {}
 		r["infinita"] = {}
@@ -123,6 +125,8 @@ static func _unisci_blocchi(a: Dictionary, b: Dictionary) -> Dictionary:
 			r["aereo"] = ultimo["aereo"]
 	if a.has(Compagni.GIAPPONE) and b.has(Compagni.GIAPPONE):
 		r[Compagni.GIAPPONE] = Compagni.unisci(a[Compagni.GIAPPONE], b[Compagni.GIAPPONE])
+	if a.has(RegoleOfficina.CHIAVE) and b.has(RegoleOfficina.CHIAVE):
+		r[RegoleOfficina.CHIAVE] = RegoleOfficina.unisci(a[RegoleOfficina.CHIAVE], b[RegoleOfficina.CHIAVE])
 	if a.has("infinita") and b.has("infinita"):
 		for k: String in INFINITA:
 			r["infinita"][k] = maxi(a["infinita"][k], b["infinita"][k])
