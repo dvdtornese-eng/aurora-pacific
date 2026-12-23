@@ -24,7 +24,9 @@ const prova = (nome, va, dettaglio = '') => { console.log(`${va ? '  ok ' : '  N
 
 // ---------------------------------------------------------------- un'esportazione finta: dati a caso (non si comprimono) e un motore che li conta
 fs.mkdirSync(path.join(ESPORTATO, 'pacchetti'), { recursive: true });
-const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(13e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6) };
+const dati = { 'index.wasm': crypto.randomBytes(7e6), 'index.pck': crypto.randomBytes(13e6), 'pacchetti/aerei-f4f.pck': crypto.randomBytes(7e6),
+  // questo si comprime bene: è l'unico che merita la copia brotli
+  'pacchetti/navi-prova.pck': Buffer.from(Array.from({ length: 60000 }, (_, i) => `riga ${i} ${(i * 7919) % 10007} mare calmo\n`).join('')) };
 for (const [f, b] of Object.entries(dati)) fs.writeFileSync(path.join(ESPORTATO, f), b);
 fs.writeFileSync(path.join(ESPORTATO, 'index.html'), '<script>\nconst GODOT_CONFIG = {"args":[],"executable":"index","fileSizes":{},"canvasResizePolicy":2};\n</script>');
 fs.writeFileSync(path.join(ESPORTATO, 'index.audio.worklet.js'), '');
@@ -45,7 +47,16 @@ class Engine {
 	}
 	copiaVera(path, buffer) { FS.writeFile(path,new Uint8Array(buffer)); }
 }`);
-execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO, '--versione', 'prova'], { stdio: 'inherit' });
+const DISPENSA = path.join(LAVORO, 'dispensa');
+const impacchetta = () => execFileSync(process.execPath, [path.join(QUI, 'impacchetta.mjs'), '--da', ESPORTATO, '--in', SITO, '--versione', 'prova', '--dispensa', DISPENSA], { stdio: 'inherit' });
+impacchetta();
+const tenute = () => fs.readdirSync(DISPENSA).sort().map((f) => f + ':' + fs.statSync(path.join(DISPENSA, f)).mtimeMs).join(' ');
+const dopoUno = tenute();
+fs.writeFileSync(path.join(DISPENSA, 'vecchia.br'), 'x');
+impacchetta();
+const CONFIG = JSON.parse(/id="configurazione">(.*?)<\/script>/s.exec(fs.readFileSync(path.join(SITO, 'index.html'), 'utf8'))[1]);
+prova('la copia brotli si fa per ogni pacchetto che ci guadagna, e solo per quello', !!CONFIG.pacchetti['navi-prova'].br && !CONFIG.pacchetti['aerei-f4f'].br);
+prova('ciò che non cambia non si ricomprime, ciò che non serve più si butta', tenute() === dopoUno, fs.readdirSync(DISPENSA).length + ' in dispensa');
 // un pacchetto troppo pesante, o di un tipo a cui nessuno ha messo un tetto, non si pubblica
 for (const [nome, byte] of [['navi-pesante', 9.2e6], ['mistero', 1000]]) {
 	const f = path.join(ESPORTATO, 'pacchetti', nome + '.pck');
@@ -59,7 +70,7 @@ for (const [nome, byte] of [['navi-pesante', 9.2e6], ['mistero', 1000]]) {
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; "
   + "font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false;
+let chiesti = [], guastaLinea = false, senzaAccesso = false, spariti = false, lenta = false;
 const rotti = new Set();
 const servitore = http.createServer((rq, rs) => {
   const via = decodeURIComponent(rq.url.split('?')[0]);
@@ -78,7 +89,18 @@ const servitore = http.createServer((rq, rs) => {
     if (/motore-.*-00/.test(via)) { rs.writeHead(503); rs.end(); return; }
     if (/-0[13]\.bin$/.test(via)) { rs.writeHead(200, testa); rs.write(b.subarray(0, b.length >> 1)); setTimeout(() => rs.destroy(), 60); return; }
   }
-  rs.writeHead(200, testa); rs.end(b);
+  rs.writeHead(200, testa);
+  // rete lenta: circa 100 KB al secondo per richiesta (fino a sei insieme: sotto la soglia della pagina); appena torna buona scende il resto
+  if (lenta && via.includes('/pezzi/')) {
+    let n = 0;
+    const goccia = setInterval(() => {
+      if (!lenta) { clearInterval(goccia); rs.end(b.subarray(n)); return; }
+      rs.write(b.subarray(n, n += 10000));
+    }, 100);
+    rs.on('close', () => clearInterval(goccia));
+    return;
+  }
+  rs.end(b);
 });
 await new Promise((r) => servitore.listen(0, '127.0.0.1', r));
 const URL_GIOCO = `http://127.0.0.1:${servitore.address().port}/gioco/`;
@@ -302,6 +324,7 @@ try {
   c.on('console', (m) => { if (/Content Security Policy|Refused/i.test(m.text())) regole.push(m.text()); });
   await c.goto(URL_GIOCO);
   const film = () => c.evaluate(() => { const v = document.getElementById('presentazione'); return v && { video: v.src.split('/').pop().split('-')[0], foto: v.style.backgroundImage, muto: v.muted, dentro: v.playsInline, sotto: document.getElementById('attesa').className }; });
+  await c.waitForFunction(() => document.getElementById('presentazione')?.getAttribute('src'), null, { timeout: 5000 }).catch(() => {});
   const visto = await film();
   prova('in piedi: video verticale, muto, dentro la pagina, con la sua foto sotto', visto.video === 'verticale' && visto.muto && visto.dentro && /verticale-\w+\.webp/.test(visto.foto) && visto.sotto === 'video', JSON.stringify(visto));
   await c.waitForFunction(() => window.__argomenti, null, { timeout: 20000 });
@@ -334,6 +357,20 @@ try {
   await c.goto(URL_GIOCO + '?scena=volo');
   prova('chi va dritto a una scena non vede il video', await c.evaluate(() => !document.querySelector('#attesa.video')));
   await cinema.close();
+
+  // rete lenta (Davide, 23/12): il video non scende insieme al gioco, resta la sua foto, e il gioco arriva lo stesso
+  const piano = await nuovo({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const l = await piano.newPage();
+  const filmati = [];
+  l.on('request', (r) => { if (/\.mp4/.test(r.url())) filmati.push(r.url()); });
+  lenta = true;
+  await l.goto(URL_GIOCO);
+  await l.waitForTimeout(4000);
+  const fermo = await l.evaluate(() => { const v = document.getElementById('presentazione'); return { src: v.getAttribute('src') || '', foto: v.style.backgroundImage, visto: !v.hidden }; });
+  prova('con la rete lenta resta la foto e il video non si scarica', !fermo.src && fermo.visto && /verticale-\w+\.webp/.test(fermo.foto) && !filmati.length, JSON.stringify(fermo) + ' richieste ' + filmati.length);
+  lenta = false;
+  prova('e il gioco arriva lo stesso', await l.waitForFunction(() => !document.getElementById('attesa'), null, { timeout: 30000 }).then(() => true, () => false) && !filmati.length);
+  await piano.close();
 
   // la musica (Davide, 23/12: «non c’è musica»): il browser non fa suonare niente prima di un gesto. Il primo tocco in un punto qualunque
   // la accende, e il suono si misura davvero: un lettore «acceso» ma muto qui non passa
@@ -466,6 +503,27 @@ try {
     prova(rotto ? 'e riprovando prende la copia di sempre' : 'chi apre brotli scarica solo la copia leggera, e intera', b['index.wasm'] === sha(dati['index.wasm']) && b['index.pck'] === sha(dati['index.pck'])
       && chiesti.length > 0 && chiesti.every((n) => n.includes('-br-') !== rotto), `${chiesti.length} pezzi${rotto ? '' : await l.evaluate(() => window.__vero) ? ', aperti dal browser' : ', aperti dalla prova'}`);
     await leggero.close();
+  }
+
+  // un pacchetto preso in gzip quando la copia brotli non c'era resta buono: non si riscarica
+  {
+    const contesto = await nuovo(), l = await contesto.newPage();
+    await l.addInitScript(() => {
+      const Vero = window.DecompressionStream;
+      // come un browser che apre brotli: qui le copie non si aprono mai, servono solo i nomi
+      window.DecompressionStream = function (come) { return come === 'brotli' ? new TransformStream() : new Vero(come); };
+      if (location.search.includes('prima')) localStorage.setItem('aurora-pacific-3d-gzip', '1'); else localStorage.removeItem('aurora-pacific-3d-gzip');
+    });
+    await l.goto(URL_GIOCO + '?prima&scena=menu');
+    await l.waitForFunction(() => window.auroraPagina && window.__fs, null, { timeout: 30000 });
+    await l.evaluate(() => window.auroraPagina.chiediPacchetto('navi-prova'));
+    await l.waitForFunction(() => window.auroraPagina.statoPacchetto('navi-prova') === 2, null, { timeout: 20000 });
+    await l.waitForTimeout(500);
+    await l.goto(URL_GIOCO + '?scena=volo');
+    await l.waitForTimeout(500);
+    const resta = await l.evaluate(() => window.auroraPagina.daScaricare('navi-prova'));
+    prova('il pacchetto già sul dispositivo non si riscarica nella copia nuova', resta === 0, resta + ' byte');
+    await contesto.close();
   }
 
   // l'iPad vero: Safari dice «Macintosh», solo il tocco lo tradisce

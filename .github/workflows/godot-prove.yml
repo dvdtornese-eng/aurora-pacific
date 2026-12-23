@@ -221,7 +221,12 @@ jobs:
           path: godot-prove/pacchi/web/
           retention-days: 1
           compression-level: 1
-      - run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione ${{ needs.gia.outputs.impronta }}
+      - uses: actions/cache@v5   # le copie brotli dei pacchetti: si ricomprime solo ciò che è cambiato (la stessa di godot-web-pubblica.yml)
+        with:
+          path: godot-prove/brotli
+          key: brotli-web-${{ hashFiles('godot/**/*.import', 'godot/project.godot') }}
+          restore-keys: brotli-web-
+      - run: node godot/strumenti/web/impacchetta.mjs --da godot-prove/pacchi/web --in godot-prove/pacchi/pagina-web --versione ${{ needs.gia.outputs.impronta }} --dispensa godot-prove/brotli
       - run: node godot/strumenti/effetti/prova-browser.mjs --da godot-prove/.lavoro/gioco-web --esporta godot-prove/pacchi/pagina-effetti
       - uses: actions/upload-artifact@v5
         with:

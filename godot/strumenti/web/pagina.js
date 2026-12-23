@@ -9,6 +9,7 @@
 	const BROTLI = (() => { try { new DecompressionStream('brotli'); return !localStorage.getItem(SOLO_GZIP); } catch (e) { return false; } })();
 	for (const f of [...Object.values(config.file), ...Object.values(config.pacchetti || {})]) {
 		f.come = BROTLI && f.br ? 'brotli' : 'gzip';
+		f.gz = f.pezzi;
 		if (f.come === 'brotli') f.pezzi = f.br;
 	}
 	const elemento = (id) => document.getElementById(id);
@@ -197,7 +198,8 @@
 
 	// ---------------------------------------------------------------- il video di presentazione, mentre il gioco si scarica
 	// Non fa aspettare nessuno: appena il gioco è pronto lascia il posto. Parte muto, perché i telefoni non fanno suonare una pagina prima
-	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso.
+	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso. Resta l'immagine anche con la rete
+	// lenta: i 6 MB del video scenderebbero insieme al gioco e lo farebbero aspettare di più (Davide, 23/12: «c'è pochissima banda»)
 	const video = elemento('presentazione'), tastoAudio = elemento('audio'), inPiedi = matchMedia('(orientation: portrait)');
 	let coiVideo = false;
 	function mettiVideo() {
@@ -209,9 +211,13 @@
 		video.hidden = false;
 		video.style.backgroundImage = 'url("' + v.foto + '")';     // non «poster»: resta anche sotto un video che non parte
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
-		video.src = v.video;
-		if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
-		video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+		reteRegge().then((regge) => {
+			// intanto il gioco può essere già pronto, o il telefono girato dall'altra parte
+			if (!regge || !coiVideo || v !== config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale']) return;
+			video.src = v.video;
+			if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
+			video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+		});
 	}
 	/** lo toglie e gli fa mollare la memoria: da qui in poi serve tutta al gioco */
 	function togliVideo() {
@@ -460,11 +466,35 @@
 	const DISPENSA = 'aurora-pacific-3d';
 	const dispensa = 'caches' in window ? caches.open(DISPENSA).catch(() => null) : Promise.resolve(null);
 	const tenuti = new Set();                       // i pezzi già sul dispositivo
-	dispensa.then((d) => d && d.keys()).then((k) => { for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, '')); }).catch(() => {});
+	dispensa.then((d) => d && d.keys()).then((k) => {
+		for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, ''));
+		// un pacchetto già sul dispositivo nella copia gzip (preso quando non c'era ancora quella brotli) si tiene: non si riscarica
+		for (const f of Object.values(config.pacchetti || {})) {
+			if (f.come === 'brotli' && f.gz.every((p) => tenuti.has(p.nome))) { f.come = 'gzip'; f.pezzi = f.gz; }
+		}
+	}).catch(() => {});
 	const prendiVero = window.fetch.bind(window);
 	const primi = Object.values(config.file).flatMap((f) => f.pezzi);
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
 	const scesi = {};                               // nome del pezzo → byte arrivati
+
+	// quanto va la rete, contando solo ciò che scende davvero da lì (Safari non lo dice). Si guarda un attimo dopo il primo byte; ciò che è
+	// già sul dispositivo, o arriva tutto subito, vale come rete buona
+	const LENTA = 1.2e6, MISURA = 1500;             // byte al secondo (circa 10 megabit), millisecondi
+	const rete = { byte: 0, da: 0 };
+	let reggeRete = null;
+	function reteRegge() {
+		if (!reggeRete) reggeRete = new Promise((fatto) => {
+			const guarda = setInterval(() => {
+				const tutto = primi.every((p) => scesi[p.nome] === p.byte);
+				const durata = rete.da ? performance.now() - rete.da : 0;
+				if (!tutto && durata < MISURA) return;
+				clearInterval(guarda);
+				fatto(durata < MISURA / 3 || rete.byte * 1000 / durata >= LENTA);
+			}, 100);
+		});
+		return reggeRete;
+	}
 	const statoPacchetti = {};
 	let dallaRete = false;                          // si è fermato perché un pezzo non arrivava, non perché non si apriva
 	let motore = null, motoreAcceso = false;
@@ -534,6 +564,8 @@
 					dati.set(value, n);
 					n += value.length;
 					scesi[p.nome] = n;
+					if (!rete.da) rete.da = performance.now();
+					rete.byte += value.length;
 					avanza();
 				}
 				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
