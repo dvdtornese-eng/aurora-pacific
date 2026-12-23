@@ -41,6 +41,7 @@ var _mondo_db: float = 0.0
 var _musica_db: float = 0.0
 var _musica_radio_db: float = 0.0      ## dB tolti alla musica mentre qualcuno parla: meno che al mondo, se no alla radio sparisce
 var _spari_db: float = 0.0             ## dB tolti alla musica mentre spara chi gioca
+var _motori_spari_db: float = 0.0
 var _tiene_giu: float = 0.0            ## s per cui il mondo resta basso dopo l'ultima voce
 var _filmato: Filmato
 
@@ -306,7 +307,10 @@ func _abbassa(delta: float) -> void:
 	_musica_radio_db = move_toward(_musica_radio_db, musica_radio, delta * (60.0 if musica_radio < _musica_radio_db else 12.0))
 	_musica_db = _musica_radio_db + _spari_db
 	# il motore sotto le voci scende meno del mondo: il suo rombo resta (Davide, 23/12)
-	var motori_db: float = maxf(abbassamento, float(tab.grezza.get("radio_motori_db", -10.0)))
+	# e mentre si spara si fa indietro di poco, così ogni colpo si stacca
+	var motori_spari: float = float(tab.grezza.get("motori_sotto_i_miei_spari_db", 0.0)) if raffiche.sparo_io() else 0.0
+	_motori_spari_db = move_toward(_motori_spari_db, motori_spari, delta * (60.0 if motori_spari < _motori_spari_db else 12.0))
+	var motori_db: float = maxf(abbassamento, float(tab.grezza.get("radio_motori_db", -10.0))) + _motori_spari_db
 	BusAudio.abbassa(minf(abbassamento, _mondo_db), _musica_db, minf(motori_db, _mondo_db))
 
 

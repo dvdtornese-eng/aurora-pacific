@@ -8,7 +8,6 @@ extends Node3D
 ## Un tracciante brucia per `brucia` secondi, non per tutta la vita del colpo: poi il colpo c'è ancora ma non si vede più, come i veri.
 ##
 ##   spara(da, vel, vita, tipo, chi, k, nato) -> id   vel = velocità vera del colpo (con quella dell'aereo), k = resistenza (1/m)
-##   gemello(di, da, vel, vita, tipo, k) -> id   un tracciante in più, che si vede e basta: finisce dove finisce il colpo `di`
 ##   ferma(id, tempo)                      il colpo ha toccato a quell'ora del mondo: la testa si ferma, la coda la raggiunge
 ##   a_segno(chi, pos)                     un colpo sparato da `chi` è arrivato in `pos`: trova il suo tracciante e lo ferma lì
 ##   vampa(perno, locale, tipo, fra)       lampo di 1-2 fotogrammi alla bocca `locale` del nodo `perno`, che guarda -Z, fra tot secondi
@@ -16,15 +15,15 @@ extends Node3D
 ## Qui si disegna e basta: chi colpisce chi e quando lo decide la simulazione.
 
 ## cuore e alone: colori lineari; raggio: metà larghezza dell'alone (m); espo: esposizione (s); vampa: grandezza della vampa;
-## brucia: secondi di luce (0,85 s sono circa 620 metri per un .50; la contraerea si vede fino in quota).
+## brucia: secondi di luce lungo la strada del colpo (per gli aerei si guardano rallentati: 0,66 s durano circa 1 e fanno 500 metri; la contraerea si vede fino in quota).
 ## I .50 del giocatore sono giallo-arancio come li ha voluti Davide il 5/12. Dove non c'è un dato la riga è segnata.
 const TIPI: Array[Dictionary] = [
-	{"nome": &"usa_50", "cuore": Vector3(1.9, 1.40, 0.52), "alone": Vector3(1.35, 0.33, 0.02), "raggio": 0.30, "espo": 0.013, "vampa": 0.65, "brucia": 0.95},
-	{"nome": &"usa_30", "cuore": Vector3(1.9, 1.40, 0.52), "alone": Vector3(1.10, 0.27, 0.016), "raggio": 0.14, "espo": 0.012, "vampa": 0.5, "brucia": 0.80},
+	{"nome": &"usa_50", "cuore": Vector3(1.9, 1.40, 0.52), "alone": Vector3(1.35, 0.33, 0.02), "raggio": 0.18, "espo": 0.022, "vampa": 0.55, "brucia": 0.66},
+	{"nome": &"usa_30", "cuore": Vector3(1.9, 1.40, 0.52), "alone": Vector3(1.10, 0.27, 0.016), "raggio": 0.12, "espo": 0.018, "vampa": 0.36, "brucia": 0.65},
 	# [DA VERIFICARE] colori e misure dei 7,7 e dei 20 mm giapponesi, dei 20 americani, dei 40 e dei 25 di bordo
-	{"nome": &"giappone_77", "cuore": Vector3(1.9, 1.5, 0.55), "alone": Vector3(1.0, 0.48, 0.015), "raggio": 0.14, "espo": 0.012, "vampa": 0.6, "brucia": 0.80},
-	{"nome": &"giappone_20", "cuore": Vector3(1.9, 1.3, 0.45), "alone": Vector3(1.3, 0.34, 0.01), "raggio": 0.28, "espo": 0.015, "vampa": 1.15, "brucia": 1.00},
-	{"nome": &"usa_20", "cuore": Vector3(1.9, 1.35, 0.5), "alone": Vector3(1.35, 0.30, 0.015), "raggio": 0.28, "espo": 0.014, "vampa": 1.1, "brucia": 1.00},
+	{"nome": &"giappone_77", "cuore": Vector3(1.9, 1.5, 0.55), "alone": Vector3(1.0, 0.48, 0.015), "raggio": 0.12, "espo": 0.018, "vampa": 0.42, "brucia": 0.65},
+	{"nome": &"giappone_20", "cuore": Vector3(1.9, 1.3, 0.45), "alone": Vector3(1.3, 0.34, 0.01), "raggio": 0.20, "espo": 0.020, "vampa": 0.8, "brucia": 0.70},
+	{"nome": &"usa_20", "cuore": Vector3(1.9, 1.35, 0.5), "alone": Vector3(1.35, 0.30, 0.015), "raggio": 0.20, "espo": 0.020, "vampa": 0.75, "brucia": 0.70},
 	{"nome": &"contraerea_40", "cuore": Vector3(1.9, 1.6, 0.8), "alone": Vector3(1.2, 0.6, 0.06), "raggio": 0.48, "espo": 0.018, "vampa": 2.4, "brucia": 9.00},
 	{"nome": &"contraerea_25", "cuore": Vector3(1.9, 1.4, 0.55), "alone": Vector3(1.25, 0.4, 0.02), "raggio": 0.34, "espo": 0.016, "vampa": 1.7, "brucia": 6.00},
 ]
@@ -32,9 +31,11 @@ const TIPI: Array[Dictionary] = [
 const VAMPE: int = 192          # posti dell'anello delle vampe
 const SBUFFI: int = 256         # posti dell'anello degli sbuffi
 const COLPI: int = 2048         # posti dell'anello dei colpi
-const DURATA_VAMPA: float = 0.034
+const DURATA_VAMPA: float = 0.045
 const MAI: float = 1.0e6        # «fermato dopo» di chi non ha toccato niente
 const G: float = 9.8
+const LENTO: float = 0.65               ## quanto vanno piano da guardare i traccianti degli aerei: stessa strada, stesso punto d'arrivo (Davide, 23/12: «troppo veloci»)
+const DI_BORDO_AEREI: int = 5           ## i primi di TIPI: gli altri sono contraerea, che si vede alla sua velocità
 const FILO: float = 0.6                 ## secondi che il fumo del tracciante resta nell'aria
 const CEDE: float = 16.0                ## metri che cala in più nell'ultimo tratto, mentre si spegne: oltre i 400 m, dove nessuno mira più. Da dietro la caduta vera non si vede
 const TRATTI: int = 5                   ## di quanti pezzi è fatto il filo
@@ -61,7 +62,6 @@ var _fine: PackedFloat64Array = []
 var _chi: PackedInt32Array = []
 var _vita: PackedFloat32Array = []       # quanti secondi brucia
 var _fermo: PackedFloat32Array = []      # dopo quanti secondi ha toccato
-var _altro: PackedInt64Array = []        # il suo gemello
 var _brucia: PackedFloat32Array = []     # per tipo
 # le vampe accese, da tenere attaccate al loro aereo
 var _perno: Array[Node3D] = []
@@ -96,7 +96,6 @@ func _init() -> void:
 	_chi.resize(COLPI)
 	_vita.resize(COLPI)
 	_fermo.resize(COLPI)
-	_altro.resize(COLPI)
 	_perno.resize(VAMPE)
 	_locale.resize(VAMPE)
 	_vampa_fino.resize(VAMPE)
@@ -147,22 +146,11 @@ func spara(da: Vector3, vel: Vector3, vita: float, tipo: StringName, chi: int = 
 	_vel[n] = vel
 	_k[n] = k
 	_nato[n] = nato
-	_fine[n] = nato + vita
+	_fine[n] = nato + vita / (LENTO if t < DI_BORDO_AEREI else 1.0)
 	_chi[n] = chi
 	_vita[n] = vita
 	_fermo[n] = MAI
-	_altro[n] = -1
 	_scrivi(VAMPE + SBUFFI + n, da, vel, Vector3(vita, MAI, float(t) + _seme(id) * 0.99), Vector3(nato, 0.0, k))
-	return id
-
-
-func gemello(di: int, da: Vector3, vel: Vector3, vita: float, tipo: StringName, k: float) -> int:
-	var id: int = spara(da, vel, vita, tipo, -2, k)
-	var n: int = maxi(di, 0) % COLPI
-	if id >= 0 and di >= 0 and _id[n] == di:
-		_altro[n] = id
-		if _fermo[n] < MAI:
-			ferma(id, Mondo.tempo + _fermo[n])        # il primo ha già toccato: questo farà la stessa strada
 	return id
 
 
@@ -178,10 +166,6 @@ func ferma(id: int, tempo: float) -> void:
 	x.basis.z.y = _fermo[n]
 	RenderingServer.multimesh_instance_set_transform(_rid, i, x)
 	_fine[n] = -1.0
-	var altro: int = _altro[n]
-	if altro >= 0:
-		_altro[n] = -1
-		ferma(altro, _nato[altro % COLPI] + _fermo[n])
 
 
 ## La simulazione dice «colpito lì», non quale colpo: è quello di `chi` la cui strada passa più vicino a `pos` adesso.

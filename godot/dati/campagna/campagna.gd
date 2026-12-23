@@ -46,8 +46,10 @@ static func riscrivi(righe: Dictionary) -> void:
 	for chiave: String in righe:
 		var file: String = "testi/%s.json" % chiave.get_slice(".", 0)
 		var dati: Dictionary = _leggi(file).duplicate(true)
-		var voce_testo: Dictionary = dati["testi"][chiave]
-		if righe[chiave] is Array:
+		var voce_testo: Dictionary = dati["testi"].get(chiave, {})
+		if righe[chiave] is Dictionary:    # una frase nuova alla radio: chi la dice e che cosa
+			dati["testi"][chiave] = {"voce": righe[chiave]["voce"], "en": righe[chiave]["testo"], "it": righe[chiave]["testo"]}
+		elif righe[chiave] is Array:
 			voce_testo["frasi"] = (righe[chiave] as Array).map(func(r: String) -> Dictionary: return {"en": r, "it": r})
 		else:
 			voce_testo.erase("frasi")          # chi parla resta, le parole sono quelle scritte
