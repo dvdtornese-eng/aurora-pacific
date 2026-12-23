@@ -62,6 +62,11 @@ func prova_regola_del_carico() -> void:
 	verifica(m.vista.tasto_carico != null, "battaglia libera: c'è il carico")
 	m.vista.tasto_carico.pressed.emit()
 	uguale(SceltaVolo.carico, &"bombe", "il tasto gira fra i carichi")
+	var era: StringName = SceltaVolo.aereo
+	for d: Array in [[&"f4f", "BOMBS"], [&"f6f", "ROCKETS"], [&"a6m", "BOMBS"]]:
+		SceltaVolo.aereo = d[0]
+		uguale(SceltaVolo.nome_carico(), d[1], "%s: il tasto dice che cosa si porta davvero" % d[0])
+	SceltaVolo.aereo = era
 	m.torna_casa()
 	await _scegli_dal_pannello(m, &"dogfight")
 	uguale(SceltaVolo.modalita, &"dogfight", "dogfight")

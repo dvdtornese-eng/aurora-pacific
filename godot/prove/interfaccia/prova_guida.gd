@@ -4,7 +4,8 @@ extends Prova
 
 const Obiettivi := preload("res://interfaccia/hud/obiettivi.gd")
 const Guida := preload("res://interfaccia/hud/guida.gd")
-const SchedaPiano := preload("res://interfaccia/guida/scheda_piano.gd")
+const BancoVolo := preload("res://prove/interfaccia/banco_volo.gd")
+const FintaVolo := preload("res://prove/interfaccia/finta_volo.gd")
 
 
 func prova_ogni_missione_ha_il_suo_piano() -> void:
@@ -74,23 +75,79 @@ func prova_la_riga_sta_in_tutte_le_lingue() -> void:
 	g.queue_free()
 
 
-func prova_il_piano_sta_nel_briefing() -> void:
+## il taccuino (Davide, 23/12): ogni missione ha le sue caselle e la pagina sta sul telefono, di lato e in piedi, in tutte le lingue
+func prova_il_taccuino_di_ogni_missione() -> void:
 	var prima: String = Traduzioni.lingua
-	var piano: SchedaPiano = SchedaPiano.new()
-	radice.add_child(piano)
+	var t: Taccuino = Taccuino.new()
+	radice.add_child(t)
 	for lingua: String in Traduzioni.LINGUE:
 		Traduzioni.imposta(lingua)
-		for id: StringName in [&"op1-m1", &"op2-m1", &"op3-m1"]:
-			piano.metti(Campagna.missione(id))
-			for largo: float in [220.0, 330.0, 366.0]:
-				var alto: float = piano.disponi(largo, 1.0, largo < 360.0)
-				verifica(alto > 0.0, "%s: il piano occupa posto" % id)
-				for r: Rect2 in piano.riquadri():
-					verifica(r.position.x >= 0.0 and r.end.x <= largo + 0.5, "%s %s: una tappa esce (%s in %d)" % [lingua, id, r, largo])
-				if largo >= 360.0:
-					verifica(piano.righe() <= 2, "%s %s: in piedi al massimo due righe (%d)" % [lingua, id, piano.righe()])
+		for id: StringName in Campagna.giocabili():
+			var m: Dictionary = Campagna.missione(id)
+			verifica(FoglioMissione.serve(id, m), "%s: ha il suo taccuino" % id)
+			t.metti(m, {})
+			var caselle: Array = t.righe.filter(func(r: Dictionary) -> bool: return r["genere"] == "obiettivo")
+			verifica(caselle.size() >= 1 and t.spunte() == 0, "%s %s: alla partenza caselle vuote (%d)" % [lingua, id, caselle.size()])
+			for misura: Vector2 in [Vector2(315, 309), Vector2(340, 700)]:      # telefono di lato e in piedi, in punti
+				var alto: float = t.disponi(misura.x, 1.0, misura.y)
+				verifica(alto <= misura.y, "%s %s: la pagina è alta %.0f punti, ce ne stanno %.0f" % [lingua, id, alto, misura.y])
 	Traduzioni.imposta(prima)
-	piano.queue_free()
+	var due: Dictionary = Campagna.missione(&"op3-m1")
+	t.metti(due, {"difendi": 1, "salva_tre": -1})
+	uguale(t.spunte(), 2, "un obiettivo riuscito e uno fallito portano il segno")
+	t.metti(due, {})
+	verifica(not t.righe.any(func(r: Dictionary) -> bool: return r["id"] == "salva_tre"), "un obiettivo che deve ancora arrivare non si legge prima")
+	verifica(not FoglioMissione.serve(&"scuola", due) and not FoglioMissione.serve(&"", due), "nei voli liberi e a scuola non c'è")
+	t.queue_free()
+
+
+func prova_il_taccuino_si_chiude_da_se_o_con_un_tocco() -> void:
+	var tocco: InputEventScreenTouch = InputEventScreenTouch.new()
+	tocco.pressed = true
+	for caso: Array in [[true, FoglioMissione.SORDO_S / 2.0, true, 0], [true, FoglioMissione.SORDO_S + 0.1, true, 1],
+			[true, FoglioMissione.RESTA_S + 0.1, false, 1], [false, FoglioMissione.RESTA_S + 1.0, false, 0]]:
+		var f: FoglioMissione = FoglioMissione.new()
+		f.prepara(Campagna.missione(&"op3-m1"), {}, caso[0], 1.0, Rect2(0, 0, 844, 390))
+		radice.add_child(f)
+		var chiuso: Array[int] = [0]
+		f.chiuso.connect(func() -> void: chiuso[0] += 1)
+		f._process(caso[1])
+		if caso[2]:
+			f._input(tocco)
+		uguale(chiuso[0], caso[3], "alla partenza=%s dopo %.2f s%s" % [caso[0], caso[1], " e un tocco" if caso[2] else ""])
+		f.free()
+
+
+## in volo: compare da solo alla partenza col gioco fermo, si riapre toccando il riquadro in alto, e sta anche in pausa
+func prova_il_taccuino_in_volo() -> void:
+	var b: BancoVolo = BancoVolo.new(radice, "iphone-di-lato")
+	Sessione.inizia(FintaVolo.new(), Campagna.missione(&"op3-m1"), 1, b.comandi)
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(b.ui.foglio != null and radice.get_tree().paused, "alla partenza si apre e il gioco è fermo")
+	if b.ui.foglio != null:
+		b.ui.foglio.chiudi()
+	verifica(b.ui.foglio == null and not radice.get_tree().paused, "chiuso, si vola")
+	b.ui.fotogramma(1.0 / 60.0)
+	verifica(b.ui.foglio == null, "non si ripresenta da solo")
+	# il taccuino si apre quando la frase è già comparsa sotto la riga: segnata come letta, chi sta attorno va rimesso a posto
+	var passo: Dictionary = { "id": "x", "azione": &"segui", "testo": "Scorta i bombardieri fino al bersaglio", "distanza": 200.0, "quanti": 0, "amico": true }
+	b.hud.guida.azzera()
+	b.hud.guida.metti(passo, {}, 1.0 / 60.0)
+	var con_frase: float = b.hud.guida.altezza()
+	verifica(con_frase > b.hud.guida.ALTA + 1.0, "la frase di un obiettivo nuovo compare sotto la riga")
+	b.hud.guida.letti([{ "genere": "obiettivo", "id": "x" }] as Array[Dictionary])
+	var da_rimettere: bool = b.hud.guida.metti(passo, {}, 1.0 / 60.0)
+	verifica(da_rimettere and b.hud.guida.altezza() < con_frase, "letta sul taccuino, il riquadro non resta col vuoto sotto")
+	var tocco: InputEventScreenTouch = InputEventScreenTouch.new()
+	tocco.pressed = true
+	tocco.position = b.hud.contatori.get_global_rect().get_center()
+	b.ui._unhandled_input(tocco)
+	verifica(b.ui.foglio != null and not b.ui.foglio.partenza, "toccando il riquadro in alto si riapre")
+	b.ui.apri_pausa()
+	verifica(b.ui.foglio == null and b.ui.pausa != null and b.ui.pausa.pagina != null, "in pausa il taccuino sta accanto ai tasti")
+	b.ui.chiudi_pausa()
+	verifica(not radice.get_tree().paused, "dopo la pausa si vola")
+	b.smonta()
 
 
 ## nessuno tocca niente: l'aereo va avanti da solo

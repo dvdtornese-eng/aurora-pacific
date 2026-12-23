@@ -169,6 +169,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
   for (const d of ['mappe', 'aerei', 'mezzi']) try { symlinkSync(join(DATI, d), join(tmp, d)); } catch { /* non serve */ }
   mkdirSync(join(tmp, 'campagna'));
   cpSync(join(DATI, 'campagna', 'missioni'), join(tmp, 'campagna', 'missioni'), { recursive: true });
+  cpSync(join(DATI, 'campagna', 'testi'), join(tmp, 'campagna', 'testi'), { recursive: true });
   mkdirSync(join(tmp, 'modi'));
   writeFileSync(join(tmp, 'modi', '_prova.json'), '{"id": "_prova", "ambiente": {"mappa": "midway"}, "punti": {}, "flotte": [], "edifici": []}\n');
   const tmpBozze = join(tmp, 'bozze');
@@ -213,11 +214,18 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       await p.selectOption('[data-i=tempo]', '2.5');
       await p.fill('[data-i=ora]', '18.5'); await p.press('[data-i=ora]', 'Tab');
       await p.fill('#titolo', 'Prova al tramonto'); await p.press('#titolo', 'Tab');
+      // le parole: si scrivono nei campi, riga vuota e spazi non contano
+      const obiettivo = origine.obiettivi[0].testo;
+      await p.fill('[data-t="op1-m1.briefing"]', 'Prima frase.\n\n  Seconda frase. '); await p.press('[data-t="op1-m1.briefing"]', 'Tab');
+      await p.fill(`[data-t="${obiettivo}"]`, 'Difendi il porto.'); await p.press(`[data-t="${obiettivo}"]`, 'Tab');
+      assert.equal(await p.textContent('#salva'), 'Salva');
       await p.click('#salva');
       await p.waitForFunction(() => window.lab.s.gioco?.partite?.length, null, { timeout: 60000 });
       const salvata = leggiBozza();
       assert.deepEqual([salvata.titolo, salvata.missione.ambiente.livello, salvata.missione.ambiente.ora], ['Prova al tramonto', 2.5, 18.5]);
       assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
+      assert.deepEqual(salvata.testi, { 'op1-m1.titolo': 'Prova al tramonto', 'op1-m1.briefing': ['Prima frase.', 'Seconda frase.'], [obiettivo]: 'Difendi il porto.' });
+      assert.equal(await p.inputValue('[data-t="op1-m1.briefing"]'), 'Prima frase.\nSeconda frase.', 'riaprendo, le parole scritte non ci sono');
       assert.ok(await p.isVisible('#avvisi .partita'), 'l\'esito della prova non si vede');
       await p.screenshot({ path: join(tmpdir(), `lab-bozza-${misura.width}.png`) });
       // la barra: una nave, un'ondata scelta sulla carta, poi la gomma
