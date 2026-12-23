@@ -1140,7 +1140,14 @@ func _quante(n: Nave, quante: int, potenza: float) -> int:
 
 
 ## una nave ha preso `quante` bombe in un punto: colpita, in fiamme, forse affonda
+## ogni nave nemica si affonda (Davide, 23/12): quelle che la missione tiene a galla le manda giù solo chi gioca [scelta di gioco]
+const RESISTE_AL_GIOCATORE: Dictionary[StringName, int] = {&"cacciatorpediniere": 3, &"incrociatore": 6, &"corazzata": 12,
+	&"portaerei": 8, &"petroliera": 4, &"trasporto": 2}
+
+
 func _nave_presa(n: Nave, quante: int, dove: Vector3, chi: int) -> void:
+	if n.resiste <= 0 and chi == giocatore.id and n.squadra != giocatore.squadra:
+		n.resiste = n.bombe + RESISTE_AL_GIOCATORE.get(n.classe, 6)
 	var giu: bool = n.colpita(quante, passo_n)
 	evento(Evento.Tipo.NAVE_COLPITA, dove, n.id, chi).forza = n.integrita
 	var e: Evento = evento(Evento.Tipo.INCENDIO, dove, n.id, chi)
@@ -1171,8 +1178,11 @@ func _cade(x: Installazione, chi: int) -> void:
 
 
 ## una pallottola nel terreno: se lì c'è qualcosa che si può mitragliare, conta
-func _mitragliata(dove: Vector3, da: int) -> void:
+## sul mare contano solo le raffiche di chi gioca sui mezzi da sbarco nemici: i colpi persi nei duelli non li affondano
+func _mitragliata(dove: Vector3, da: int, in_mare: bool = false) -> void:
 	for x: Installazione in installazioni.values():
+		if in_mare and not (x is Veicolo and x.squadra != giocatore.squadra):
+			continue
 		if x.raffiche_per_cadere > 0 and x.vivo and Compiti.piano(x.pos, dove) <= x.raggio and x.mitragliata(da, passo_n):
 			_cade(x, da)
 
@@ -1260,8 +1270,8 @@ func _traduci() -> void:
 				else:
 					e = evento(Evento.Tipo.COLPO_MARE if mare else Evento.Tipo.COLPO_TERRA, _ev.posizione[k], -1, da)
 					e.forza = 12.7
-					if not mare and da >= 0:
-						_mitragliata(_ev.posizione[k], da)
+					if da >= 0 and (not mare or da == giocatore.id):
+						_mitragliata(_ev.posizione[k], da, mare)
 			Eventi.Tipo.GRIPPAGGIO:
 				e = evento(Evento.Tipo.MOTORE_FERMO, _ev.posizione[k], chi)
 			Eventi.Tipo.COLLISIONE:

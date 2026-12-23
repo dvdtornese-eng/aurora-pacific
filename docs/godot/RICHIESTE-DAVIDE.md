@@ -113,6 +113,8 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Segni sottili, senza le due frecce, con la salute del mezzo; una barra per il proprio aereo (danni ancora spenti) | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
+| 23/12 | Ogni mezzo attivo aggiunto deve potersi colpire e distruggere: aerei, navi, carri, jeep, cannoni, mezzi da sbarco (11:44) | in corso (fatto, da pubblicare; prova `prova_tutto_si_distrugge`) | «Riempire ogni battaglia» |
+| 23/12 | Pochi nemici veri alle missioni «L'occhio sopra la flotta» e «Bombe al buio» (scheda, 11:43) | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
