@@ -40,7 +40,7 @@ func prova_le_isole_sotto_la_carta() -> void:
 func prova_ogni_mappa_ha_il_suo_terreno() -> void:
 	var viste: int = 0
 	for file: String in DirAccess.get_files_at("res://dati/mappe"):
-		if not file.ends_with(".json"):
+		if not file.ends_with(".json") or file == "RISORSE.json":   # i crediti delle mappe non sono una mappa
 			continue
 		var b: Banco = _banco(file.get_basename())
 		verifica(b.hud.carta.con_mappa() and b.hud.carta.terra.visible, "%s: il terreno c'è" % file)

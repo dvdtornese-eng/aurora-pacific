@@ -16,6 +16,11 @@ const RESPIRO: float = 0.1                 ## secondi fra una domanda e l'altra 
 static var fonte: Object = null
 static var elenco: Dictionary = {}         ## nome → {scaricare, disco}, in byte
 static var montati: Dictionary[StringName, bool] = {}
+## lo dice la fonte: sul telefono dei mezzi degli altri arrivano le immagini ridotte (Taglio.RIDOTTE) e il modello intero può arrivare
+## a volo cominciato. Computer e tablet hanno tutto pieno, prima del decollo
+static var sul_telefono: bool = false
+## ciò che la missione scelta può aspettare: arriva a volo cominciato (avvio/rifornimento.gd), e intanto quei mezzi hanno la sagoma
+static var dopo: Array[StringName] = []
 static var _cercata: bool = false
 
 
@@ -26,6 +31,9 @@ class Cartella:
 
 	func _init(cartella: String) -> void:
 		dove = cartella
+
+	func telefono() -> bool:
+		return "--telefono" in OS.get_cmdline_user_args()
 
 	func pacchetti() -> String:
 		var t: Dictionary = {}
@@ -56,6 +64,7 @@ class Cartella:
 
 ## tutti i pacchetti che una missione usa, montati o no
 static func della_missione(missione: Dictionary) -> Array[StringName]:
+	_cerca()                              # prima di tutto: se si è su un telefono lo dice la fonte
 	var vie: PackedStringArray = Scorta.modelli(missione) + Scorta.livree(missione)
 	var mappa: String = AmbienteMissione.mappa(missione)
 	if mappa != "":
@@ -69,7 +78,84 @@ static func della_missione(missione: Dictionary) -> Array[StringName]:
 		var n: StringName = Taglio.di(v)
 		if n != Taglio.PARTENZA and not n in nomi:
 			nomi.append(n)
+	# le immagini di ogni mezzo: ridotte sul telefono, tranne quelle dell'aereo di chi gioca e delle sue livree
+	var mio: StringName = Scorta.aereo_di_chi_gioca(missione)
+	var tutti: Array[StringName] = []
+	for n: StringName in nomi:
+		var suo: bool = n == &"aerei-%s" % mio or String(n).begins_with("livrea-%s_" % mio)
+		for x: StringName in Taglio.con_immagini(n, sul_telefono and not suo):
+			if not x in tutti:
+				tutti.append(x)
+	return tutti
+
+
+## la missione in due tempi: prima del decollo il minimo per volare e per vedere e colpire tutto (il proprio aereo intero, degli altri
+## la sagoma), il resto intanto che si vola. Ciò che è già sul dispositivo si monta subito: non costa niente. Restituisce [subito, dopo]
+static func in_due_tempi(missione: Dictionary) -> Array[Array]:
+	var tutti: Array[StringName] = della_missione(missione)
+	# ciò che serve intero per forza: l'aereo di chi gioca e, se si parte dal ponte, quella portaerei
+	var interi: Array[StringName] = [StringName("aerei-%s" % Scorta.aereo_di_chi_gioca(missione))]
+	var ponte: String = str((missione.get("giocatore", {}) as Dictionary).get("sul_ponte", {}).get("nave", ""))
+	for n: Dictionary in missione.get("navi", []):
+		if ponte != "" and (str(n.get("id", "")) == ponte or str(n["tipo"]) == ponte):
+			for v: String in Scorta.vie_di(SchedaMezzo.di(StringName(n["tipo"]), &"nave")):
+				interi.append(Taglio.di(v))
+	var subito: Array[StringName] = []
+	var poi: Array[StringName] = []
+	if not sul_telefono:
+		return [tutti, poi]
+	for n: StringName in tutti:
+		if _puo_aspettare(n, interi) and not mancano([n]).is_empty() and int(fonte.call(&"daScaricare", String(n))) > 0:
+			poi.append(n)
+		else:
+			subito.append(n)
+	return [subito, poi]
+
+
+## tutto ciò che serve alla missione, prima ciò che serve al decollo: l'ordine in cui farlo scendere in anticipo
+static func in_ordine(missione: Dictionary) -> Array[StringName]:
+	var t: Array[Array] = in_due_tempi(missione)
+	var nomi: Array[StringName] = []
+	nomi.assign(t[0] + t[1])
 	return nomi
+
+
+## il modello intero e le immagini di un mezzo degli altri: la sagoma, le livree e tutto il resto servono prima
+static func _puo_aspettare(n: StringName, interi: Array[StringName]) -> bool:
+	var s: String = n
+	if s.ends_with(Taglio.LONTANO) or not Taglio.CON_IMMAGINI.any(func(c: String) -> bool: return s.begins_with(c + "-")):
+		return false
+	return not StringName(s.trim_suffix(Taglio.PIENE).trim_suffix(Taglio.RIDOTTE)) in interi
+
+
+## uno di questi sta fra quelli che arrivano a volo cominciato e non è ancora montato
+static func in_attesa(nomi: Array[StringName]) -> bool:
+	if dopo.is_empty():
+		return false
+	var attesa: Array[StringName] = mancano(dopo)
+	return nomi.any(func(n: StringName) -> bool: return n in attesa)
+
+
+## chiede alla fonte un pacchetto senza aspettarlo
+static func chiedi(n: StringName) -> void:
+	if not mancano([n]).is_empty():
+		fonte.call(&"chiediPacchetto", String(n))
+
+
+## monta un pacchetto chiesto con `chiedi`, se è arrivato: 1 montato, 0 ancora in viaggio, -1 non riuscito
+static func monta(n: StringName) -> int:
+	if mancano([n]).is_empty():
+		return 1
+	var s: float = float(fonte.call(&"statoPacchetto", String(n)))
+	if s < 0.0:
+		return -1
+	if s < 2.0:
+		return 0
+	if not ProjectSettings.load_resource_pack(String(fonte.call(&"viaPacchetto", String(n)))):
+		push_error("pacchetto illeggibile: " + n)
+		return -1
+	montati[n] = true
+	return 1
 
 
 ## fra questi, quelli da far arrivare. Vuoto dove il gioco è intero
@@ -173,6 +259,8 @@ static func usa(f: Object) -> void:
 	fonte = f
 	elenco = {}
 	montati.clear()
+	dopo.clear()
+	sul_telefono = f != null and (f is JavaScriptObject or f.has_method(&"telefono")) and bool(f.call(&"telefono"))
 	if f != null:
 		var d: Variant = JSON.parse_string(String(f.call(&"pacchetti")))
 		if d is Dictionary:

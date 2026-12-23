@@ -49,6 +49,7 @@ dialog label span { width: 84px; }
 dialog label[hidden] { display: none; }
 dialog select, dialog input { flex: 1; min-width: 0; }
 body.foto header, body.foto aside, body.foto #barra, body.foto #opzioni { display: none; }
+#allarga { display: none; }
 @media (max-width: 800px) {
   main { flex-direction: column; }
   #barra { flex-direction: row; border-right: 0; border-bottom: 1px solid #24364a; flex: none; }
@@ -57,7 +58,10 @@ body.foto header, body.foto aside, body.foto #barra, body.foto #opzioni { displa
   header #scarica { display: none; }
   header select { flex: 1 1 200px; min-width: 0; }
   header button, header select { padding: 4px 5px; font-size: 13px; }
-  #centro { flex: 0 0 68%; }
+  #centro { flex: 0 0 56%; }
+  body.pannello #centro { flex-basis: 22%; }
+  /* il tasto resta in cima al pannello mentre si scorre */
+  #allarga { display: block; width: 100%; position: sticky; top: -8px; z-index: 1; margin-bottom: 4px; }
   #opzioni { font-size: 13px; max-height: 38%; overflow: auto; gap: 4px; }
   #opzioni small { display: none; }
   #opzioni button, #opzioni select { padding: 3px 7px; max-width: 200px; }

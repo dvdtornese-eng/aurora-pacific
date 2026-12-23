@@ -265,6 +265,70 @@ func prova_lo_scenario_cambia_con_la_data() -> void:
 		_in_acqua(nome)
 
 
+## Davide, 23/12: la variante di Natale, che si accende e si spegne per data. Le stesse flotte di Midway, di sera, con le luci e la posta
+func prova_natale_si_accende_e_si_spegne() -> void:
+	for v: Array in [["2026-12-07", "midway"], ["2026-12-08", "natale"], ["2026-12-25", "natale"], ["2027-01-06", "natale"], ["2027-01-07", "midway"]]:
+		ModoAtollo.giorno = v[0]
+		uguale(ModoAtollo.di_oggi(), v[1], "il %s" % v[0])
+		uguale(SceltaVolo.spiega(&"atollo") != SceltaVolo.SPIEGA[&"atollo"], v[1] == "natale", "il %s il menu lo dice" % v[0])
+		uguale(Modi.missione(&"atollo", {"aereo": "f6f", "seme": 1})["scelte"]["scenario"], v[1], "e il %s si gioca quello" % v[0])
+	ModoAtollo.giorno = "2026-06-04"
+	var qui: Dictionary = ModoAtollo.scenario("midway")
+	var festa: Dictionary = ModoAtollo.scenario("natale")
+	uguale(festa["flotte"], qui["flotte"], "le stesse flotte, allo stesso posto")
+	uguale((festa["ondate"]["usa"]["giro"] as Array).slice(0, -1), qui["ondate"]["usa"]["giro"], "le stesse ondate, più la posta")
+	for lingua: String in Traduzioni.LINGUE:
+		for k: String in festa["testi"]:
+			verifica((festa["testi"][k] as Dictionary).get(lingua, "") != "", "«%s» c'è in %s" % [k, lingua])
+	for seme: int in 6:
+		var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": seme + 1, "scenario": "natale"})
+		var ora: float = AmbienteMissione.ora(m)
+		verifica(smoothstep(18.0, 19.5, ora) > 0.2, "seme %d: a quell'ora (%.1f) le luci si vedono" % [seme + 1, ora])
+	# non deve scaricare niente in più: 23/12, Davide: «111 MB sono troppi»
+	var di_sempre: Array[String] = _modelli("midway")
+	uguale(_modelli("natale").filter(func(t: String) -> bool: return not di_sempre.has(t)), [] as Array[String], "nessun modello in più da scaricare")
+
+
+func _modelli(nome: String) -> Array[String]:
+	var r: Array[String] = []
+	var m: Dictionary = Modi.missione(&"atollo", {"aereo": "f6f", "seme": 1, "scenario": nome})
+	for v: Dictionary in (m["gruppi"] as Array) + (m["navi"] as Array) + (m["bersagli"] as Array):
+		if not r.has(v["tipo"]):
+			r.append(v["tipo"])
+	return r
+
+
+## la posta di Natale è un aereo vero col suo compito: parte da una portaerei (o è già per strada), si posa sulla pista e rulla al suo posto.
+## Se lo buttano giù la consegna è fallita, per chi lo scortava, e riuscita per chi lo doveva fermare
+func prova_la_posta_arriva_sulla_pista() -> void:
+	for giu: bool in [false, true]:
+		var b: Battaglia = _apri(1, {"scenario": "natale"})
+		_passo(b, ComandiVolo.new())
+		var chi: StringName = &"posta"
+		verifica(b.infinita.ondate.in_corso(chi), "all'inizio è già in volo")
+		uguale([b.vivi(chi), b.gruppi[chi].membri[0].tipo], [1, &"tbf"], "un Avenger, da solo")
+		if giu:
+			b.abbatti(chi, 1, false)
+		var a: Aereo = b.primo_di(chi)
+		var a_terra: int = 0                         # la scorta che finisce al suolo da sola, seguendo chi atterra
+		while b.secondi() < 260.0 and not b.infinita.ondate.finita(chi):
+			var c: ComandiVolo = ComandiVolo.new()
+			b.tieni_dritto(c)
+			_passo(b, c)
+			if not giu and b.vivi(chi) > 0:      # qui si prova la strada, non chi vince: gli Zero non lo toccano
+				b.gruppi[chi].membri[0].salute = 1.0
+			for e: Evento in b.eventi:
+				a_terra += int(e.tipo == Evento.Tipo.ABBATTUTO and e.da < 0 and b.gruppo_di(e.chi) == &"scorta_posta")
+		uguale(a_terra, 0, "nessuno della scorta finisce a terra dietro a chi atterra")
+		verifica(b.infinita.ondate.finita(chi), "%s: finisce (%.0f s)" % ["abbattuto" if giu else "arriva", b.secondi()])
+		uguale(b.infinita.ondate.ultimo[chi].tornano, 0 if giu else 1, "arrivati")
+		if not giu:
+			var pista: Ponte = (a.modello as Rullaggio).ponte
+			uguale(pista.nome, &"nordovest", "è sulla pista che nessun altro usa")
+			verifica(absf(pista.dentro(a.pos).z) < pista.poppa, "fermo dentro la pista (%s)" % pista.dentro(a.pos))
+			nota("la posta è a terra dopo %.0f s" % b.secondi())
+
+
 ## le navi decidono da sole dove andare: le acque che lo scenario dà loro devono essere acqua, con spazio per tutta la flotta
 func _in_acqua(nome: String) -> void:
 	var b: Battaglia = _apri(1, {"scenario": nome})

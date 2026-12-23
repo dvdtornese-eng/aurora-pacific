@@ -245,6 +245,9 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 		elif volti.has(chi) and not da_caricare.has(via):
 			da_caricare.append(via)
 	for via: String in da_caricare:
+		# sul telefono una parte arriva a volo cominciato: chiederla adesso fallirebbe, e Godot ricorderebbe il fallimento
+		if Pacchetti.deve_arrivare(via):
+			continue
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
 	if menu:
 		_passi_hangar()
@@ -357,7 +360,8 @@ func _caricata(via: String) -> bool:
 			return false
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_metti_via(ResourceLoader.load_threaded_get(via))
-		_:   # in sottofondo non è andata: si carica qui
+		_:   # in sottofondo non è andata: si libera la richiesta, se no il caricamento dopo riceve lo stesso errore, e si carica qui
+			ResourceLoader.load_threaded_get(via)
 			_metti_via(load(via))
 	return true
 
