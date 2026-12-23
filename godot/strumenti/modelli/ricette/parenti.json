@@ -476,8 +476,7 @@
    ]
   ],
   "da_rifare": [
-   "Sovrastrutture e fumaiolo sono quelli del Mogami.",
-   "Vista dall'alto resta una chiazza scura dove c'era una torre della nave di partenza."
+   "Sovrastrutture e fumaiolo sono quelli del Mogami."
   ]
  },
  "tone": {
@@ -1031,8 +1030,7 @@
    ]
   ],
   "da_rifare": [
-   "Sovrastrutture del New Orleans.",
-   "Vista dall'alto resta una chiazza scura dove c'era una torre della nave di partenza."
+   "Sovrastrutture del New Orleans."
   ]
  },
  "sdakota": {
@@ -1084,6 +1082,416 @@
   ],
   "da_rifare": [
    "Sovrastrutture della North Carolina."
+  ]
+ },
+ "agano": {
+  "base": "mogami",
+  "nome": "Incrociatore leggero Agano",
+  "lunghezza": 174.5,
+  "larghezza": 15.2,
+  "altezza": 0.7,
+  "fonte": "https://en.wikipedia.org/wiki/Agano-class_cruiser [misure DA VERIFICARE]",
+  "uso": "Agano, Noshiro, Yahagi, Sakawa.",
+  "cambia": "scafo più piccolo e basso, tre torri binate piccole.",
+  "torri": [
+   [
+    2,
+    "base",
+    "prua",
+    0.66,
+    null
+   ],
+   [
+    3,
+    "base",
+    "prua",
+    0.66,
+    null
+   ],
+   [
+    4,
+    "base",
+    "poppa",
+    0.66,
+    null
+   ]
+  ]
+ },
+ "oyodo": {
+  "base": "mogami",
+  "nome": "Incrociatore leggero Oyodo",
+  "lunghezza": 192.0,
+  "larghezza": 16.6,
+  "fonte": "https://en.wikipedia.org/wiki/Japanese_cruiser_%C5%8Cyodo [misure DA VERIFICARE]",
+  "uso": "Oyodo.",
+  "cambia": "torri solo a prua, hangar a poppa.",
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -12,
+      12
+     ],
+     "y": [
+      -72,
+      -46
+     ],
+     "z": [
+      0.5,
+      5.6
+     ]
+    },
+    "sposta": [
+     0,
+     0,
+     4.6
+    ],
+    "scala": [
+     0.85,
+     1,
+     1
+    ],
+    "chiuso": true
+   }
+  ],
+  "torri": [
+   [
+    2,
+    "base",
+    "prua",
+    0.85,
+    null
+   ],
+   [
+    3,
+    "base",
+    "prua",
+    0.85,
+    null
+   ]
+  ],
+  "da_rifare": [
+   "Le torri sono binate, sulla nave vera erano trinate."
+  ]
+ },
+ "nagato": {
+  "base": "haruna",
+  "nome": "Corazzata Nagato",
+  "lunghezza": 224.9,
+  "larghezza": 34.6,
+  "fonte": "https://en.wikipedia.org/wiki/Japanese_battleship_Nagato [misure DA VERIFICARE]",
+  "uso": "Nagato e la gemella Mutsu.",
+  "cambia": "scafo più largo, torri e torre di comando più grandi.",
+  "sposta": [
+   {
+    "da": {
+     "x": [
+      -8,
+      8
+     ],
+     "y": [
+      -3,
+      15
+     ],
+     "z": [
+      17,
+      52
+     ]
+    },
+    "scala": [
+     1.22,
+     1.15,
+     1.03
+    ]
+   }
+  ],
+  "torri": [
+   [
+    1,
+    "base",
+    "prua",
+    1.07,
+    null
+   ],
+   [
+    2,
+    "base",
+    "prua",
+    1.07,
+    null
+   ],
+   [
+    3,
+    "base",
+    "poppa",
+    1.07,
+    null
+   ],
+   [
+    4,
+    "base",
+    "poppa",
+    1.07,
+    null
+   ]
+  ]
+ },
+ "ise": {
+  "base": "haruna",
+  "nome": "Nave da battaglia-portaerei Ise",
+  "lunghezza": 219.6,
+  "larghezza": 33.8,
+  "fonte": "https://en.wikipedia.org/wiki/Ise-class_battleship [misure DA VERIFICARE]",
+  "uso": "Ise e la gemella Hyuga, dopo i lavori del 1943.",
+  "cambia": "a poppa l’hangar col ponte piatto, torri di poppa avanzate.",
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -16,
+      16
+     ],
+     "y": [
+      -100,
+      -66
+     ],
+     "z": [
+      1.5,
+      6.1
+     ]
+    },
+    "sposta": [
+     0,
+     -2,
+     4.6
+    ],
+    "scala": [
+     0.95,
+     1,
+     1.6
+    ],
+    "chiuso": true
+   }
+  ],
+  "torri": [
+   [
+    1,
+    "base",
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    "base",
+    "prua",
+    1,
+    null
+   ],
+   [
+    4,
+    [
+     0,
+     -38,
+     10.1
+    ],
+    "poppa",
+    1,
+    null
+   ],
+   [
+    3,
+    [
+     0,
+     -52,
+     6.0
+    ],
+    "poppa",
+    1,
+    null
+   ]
+  ]
+ },
+ "hiyo": {
+  "base": "shokaku",
+  "nome": "Portaerei Hiyo",
+  "lunghezza": 219.3,
+  "larghezza": 39.6,
+  "altezza": 1.2094,
+  "fonte": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Hiy%C5%8D [misure DA VERIFICARE]",
+  "uso": "Hiyo e la gemella Junyo.",
+  "cambia": "scafo più corto e alto, fumaiolo inclinato sull’isola al posto di quelli sul fianco.",
+  "copia": [
+   {
+    "da": {
+     "x": [
+      14.8,
+      23
+     ],
+     "y": [
+      -2,
+      16
+     ],
+     "z": [
+      3.5,
+      13.8
+     ]
+    },
+    "sposta": [
+     -1.5,
+     33,
+     24
+    ],
+    "scala": [
+     0.9,
+     0.8,
+     -1
+    ],
+    "chiuso": true
+   },
+   {
+    "da": {
+     "x": [
+      -23,
+      -13
+     ],
+     "y": [
+      -15,
+      33
+     ],
+     "z": [
+      3,
+      13.6
+     ]
+    },
+    "sposta": [
+     36,
+     0,
+     0
+    ],
+    "scala": [
+     -1,
+     1,
+     1
+    ]
+   }
+  ],
+  "togli": [
+   {
+    "x": [
+     13,
+     23
+    ],
+    "y": [
+     -15,
+     33
+    ],
+    "z": [
+     3,
+     13.6
+    ]
+   }
+  ],
+  "punti": {
+   "fumaiolo": [
+    [
+     17,
+     39,
+     27
+    ]
+   ]
+  }
+ },
+ "akizuki": {
+  "base": "fubuki",
+  "nome": "Cacciatorpediniere Akizuki",
+  "lunghezza": 134.2,
+  "larghezza": 11.6,
+  "fonte": "https://en.wikipedia.org/wiki/Akizuki-class_destroyer_(1942) [misure DA VERIFICARE]",
+  "uso": "Akizuki, Teruzuki, Hatsuzuki, Suzutsuki.",
+  "cambia": "scafo più lungo, un fumaiolo, quattro torri binate.",
+  "togli": [
+   {
+    "x": [
+     -3.5,
+     3.5
+    ],
+    "y": [
+     -8,
+     3
+    ],
+    "z": [
+     7.0,
+     22
+    ]
+   }
+  ],
+  "copia": [
+   {
+    "da": {
+     "x": [
+      -3,
+      3
+     ],
+     "y": [
+      -29,
+      -21.5
+     ],
+     "z": [
+      3.7,
+      5.45
+     ]
+    },
+    "sposta": [
+     0,
+     61,
+     2.6
+    ],
+    "scala": [
+     1,
+     1,
+     1.7
+    ],
+    "chiuso": true
+   }
+  ],
+  "torri": [
+   [
+    1,
+    [
+     0,
+     45,
+     6.9
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    1,
+    [
+     0,
+     36,
+     9.3
+    ],
+    "prua",
+    1,
+    null
+   ],
+   [
+    2,
+    "base",
+    "poppa",
+    1,
+    null
+   ],
+   [
+    3,
+    "base",
+    "poppa",
+    1,
+    null
+   ]
   ]
  }
 }

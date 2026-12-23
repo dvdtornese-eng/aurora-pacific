@@ -94,20 +94,33 @@ def posa(o, q):
     """il pezzo della scatola «da» messo altrove, anche in un'altra misura (attorno al centro del suo piede)"""
     p = pezzo(o, q['da'])
     d = q['da']
+    if q.get('chiuso'):                                          # un blocco staccato dallo scafo: si chiudono i fianchi tagliati
+        bm = bmesh.new()
+        bm.from_mesh(p.data)
+        chiudi(bm, d)
+        bm.to_mesh(p.data)
+        bm.free()
     piede = Vector((sum(d['x']) / 2, sum(d['y']) / 2, d.get('z', [0])[0]))
+    s = q.get('scala', (1, 1, 1))
     p.data.transform(Matrix.Translation(piede + Vector(q.get('sposta', (0, 0, 0))))
-                     @ Matrix.Diagonal((*q.get('scala', (1, 1, 1)), 1)) @ Matrix.Translation(-piede))
+                     @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-piede))
+    if s[0] * s[1] * s[2] < 0:                                   # specchiato: le facce tornano a guardare in fuori
+        p.data.flip_normals()
     return p
 
 
 def rattoppa(scafo, torri, immagine):
-    """sotto le torri dell'originale la coperta è dipinta di scuro (non prendeva luce): con torri più piccole o spostate si vede un buco.
-    Le facce scure e piane lì sotto prendono il punto di coperta di colore più comune alla stessa quota"""
-    img = bpy.data.images.load(immagine)
-    w, h = img.size
-    px = np.empty(w * h * 4, np.float32)
-    img.pixels.foreach_get(px)
-    luce = px.reshape(h, w, 4)[..., :3] @ np.array([.3, .6, .1])
+    """sotto le torri dell'originale la coperta è scura (nel colore o nell'ombra cotta: non prendeva luce): con torri più piccole o
+    spostate si vede un buco. Le facce scure e piane lì sotto prendono un punto di coperta pulito e di colore comune alla stessa quota"""
+    def leggi(f, pesi):
+        img = bpy.data.images.load(f)
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        return px.reshape(h, w, 4)[..., :3] @ np.array(pesi)
+    luce = leggi(immagine, [.3, .6, .1])
+    ombra = leggi(immagine.replace('_colore', '_orm'), [1, 0, 0])      # rosso dell'ORM: quanta luce arriva
     bm = bmesh.new()
     bm.from_mesh(scafo.data)
     bm.normal_update()
@@ -115,7 +128,10 @@ def rattoppa(scafo, torri, immagine):
 
     def di(f):
         u = sum((l[uv].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
-        return luce[int((u.y % 1) * (h - 1)), int((u.x % 1) * (w - 1))], u
+
+        def a(m):
+            return m[int((u.y % 1) * (m.shape[0] - 1)), int((u.x % 1) * (m.shape[1] - 1))]
+        return a(luce), a(ombra), u
     piane = [(f, f.calc_center_median()) for f in bm.faces if f.normal.z > .8]
     zone = []
     for o in torri:
@@ -129,15 +145,17 @@ def rattoppa(scafo, torri, immagine):
         attorno = [di(f) for f, p in piane if abs(p.z - c.z) < .7 and not any(sotto(p, *q) for q in zone)]
         if not attorno:
             continue
-        attorno.sort(key=lambda x: x[0])
-        comune, punto = attorno[len(attorno) // 2]
+        aperta = np.median([x[1] for x in attorno])
+        attorno = sorted((x for x in attorno if x[1] >= aperta), key=lambda x: x[0])
+        comune, _, punto = attorno[len(attorno) // 2]
         for f, p in piane:
-            if sotto(p, c, r) and di(f)[0] < .7 * comune:
-                for l in f.loops:
-                    l[uv].uv = punto
+            if sotto(p, c, r):
+                chiaro, aria, _ = di(f)
+                if chiaro < .7 * comune or aria < .7 * aperta:
+                    for l in f.loops:
+                        l[uv].uv = punto
     bm.to_mesh(scafo.data)
     bm.free()
-    bpy.data.images.remove(img)
 
 
 def parente(i, r):
@@ -147,9 +165,14 @@ def parente(i, r):
     B.vuota()
     bpy.ops.import_scene.gltf(filepath=f'{d_base}/{da}.glb')
     oggetti = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
-    scafo = oggetti['Scafo']
+    nome_scafo = 'Scafo' if 'Scafo' in oggetti else 'Nave'        # le portaerei: «Nave», col «Ponte» e gli ascensori a parte
+    scafo = oggetti[nome_scafo]
+    piani = [o for n, o in sorted(oggetti.items()) if n == 'Ponte' or n.startswith('Ascensore_')]
     for o in oggetti.values():
         o.parent = None
+    for o in piani:
+        B.solo(o)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     B.solo(scafo)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     B.applica(scafo, 'WELD', merge_threshold=1e-5)
@@ -161,12 +184,12 @@ def parente(i, r):
     for q in [s['da'] for s in r.get('sposta', [])] + r.get('togli', []):
         via(scafo, q)
     if nuovi:
-        scafo = B.fondi([scafo] + nuovi, 'Scafo')
+        scafo = B.fondi([scafo] + nuovi, nome_scafo)
 
     # le torri: copie di quelle della base, poste dove vuole la ricetta
-    guarda_base = {t['nome']: t['guarda'] for t in sb['torri']}
+    guarda_base = {t['nome']: t['guarda'] for t in sb.get('torri', [])}
     torri = []
-    for n, (quale, dove, guarda, scala, canne) in enumerate(r['torri']):
+    for n, (quale, dove, guarda, scala, canne) in enumerate(r.get('torri', [])):
         src = oggetti[f'Torre_{quale}']
         o = src.copy()
         o.data = src.data.copy()
@@ -209,10 +232,13 @@ def parente(i, r):
     for o, _ in torri:
         o.location = misura(o.location)
         o.data.transform(Matrix.Scale((kx + ky) / 2, 4))
+    for o in piani:
+        o.location = misura(o.location)
+        o.data.transform(Matrix.Diagonal((kx, ky, kz, 1)))
     scafo.data.update()
     bpy.context.view_layer.update()
 
-    pezzi = [scafo] + [o for o, _ in torri]
+    pezzi = [scafo] + [o for o, _ in torri] + piani
     fuori = f'{MEZZI}/{i}'
     os.makedirs(fuori, exist_ok=True)
     B.esporta(pezzi, f'{fuori}/{i}.glb')
@@ -230,7 +256,8 @@ def parente(i, r):
         copie.append(c)
     lont = L.forma(copie, r.get('lontano', 5800), r.get('grana', .3), r.get('togli_sotto', sb.get('lontano_togli_sotto', 8)))
     lato = bpy.data.images.load(f'{d_base}/{da}_lontano_colore.webp').size[0]
-    col = L.tinta(lont, pezzi, {'vernice': f'{d_base}/{da}_colore.webp'}, {'vernice': f'{d_base}/{da}_orm.webp'}, lato)
+    nomi = {m: '' if m == 'vernice' else m + '_' for m in sb.get('materiali', ['vernice'])}
+    col = L.tinta(lont, pezzi, {m: f'{d_base}/{da}_{v}colore.webp' for m, v in nomi.items()}, {m: f'{d_base}/{da}_{v}orm.webp' for m, v in nomi.items()}, lato)
     B.salva(col, f'{fuori}/{i}_lontano_colore.webp')
     lont.data.validate(clean_customdata=False)
     B.esporta([lont], f'{fuori}/{i}_lontano.glb')
@@ -240,7 +267,7 @@ def parente(i, r):
     s['scatola'] = scatola
     s.update(scena=f'res://mezzi/navi/{i}/{i}.tscn', dal=r.get('dal', '1941-12-07'), al=r.get('al', '1945-08-15'), licenza=sb['licenza'],
              triangoli={'vicino': vicino, 'lontano': B.triangoli(lont)}, texture_px=sb['texture_px'], uso=r['uso'])
-    s['materiali'] = ['vernice']
+    s['materiali'] = sb.get('materiali', ['vernice'])
     s['lontano_da'] = sb['lontano_da']
     s['pescaggio'] = sb['pescaggio']
     s['torri'] = [{'nome': o.name, 'centro': B.gioco(o.location), 'guarda': g} for o, g in torri]
@@ -250,6 +277,13 @@ def parente(i, r):
     for k, v in r.get('punti', {}).items():
         punti[k] = [B.gioco(misura(p)) for p in v]
     s['punti'] = punti
+    if 'ponte' in sb:                                               # il ponte di volo segue le misure nuove (in gioco: y alto, z = -avanti)
+        q = sb['ponte']
+        s['ponte'] = {'quota': round(q['quota'] * kz, 3), 'prua_z': round(q['prua_z'] * ky, 2), 'poppa_z': round(q['poppa_z'] * ky, 2),
+                      'corsia_x': q['corsia_x'] * kx, 'cavi_z': [round(z * ky) for z in q['cavi_z']], 'cavi_mezza': round(q['cavi_mezza'] * kx, 2),
+                      'mezza_larghezza': [[round(z * ky, 1), round(w * kx, 2)] for z, w in q['mezza_larghezza']],
+                      'ascensori': [{'nome': a['nome'], 'centro': B.gioco(misura(B.da_gioco(a['centro']))),
+                                     'misure': [round(a['misure'][0] * kx, 2), round(a['misure'][1] * ky, 2)], 'corsa': round(a['corsa'] * kz, 3)} for a in q['ascensori']]}
     s['da_rifare'] = r.get('da_rifare', [])
     s['fonti'] = {'misure': r['fonte'], 'forma': f'ricavata dal modello «{da}» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)'}
     B.scrivi_json(f'{fuori}/scheda.json', s)

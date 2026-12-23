@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1944-10-25", "fuso": 9, "lat": 20.4, "lon": 126.5, "ora": 8.35, "livello": 0.12, "foschia": 0.08, "vento": [-3, 0, -1], "fumi": [{"pos": [10500, -500], "brucia": "grande"}]},
  "area": {"centro": [9000, 9000], "raggio_m": 19000, "tetto_m": 5500, "richiamo": "op9-m3.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 2},
- "ripiego_modelli": {"akizuki": "fubuki", "oyodo": "nagara", "ise": "haruna"},
+ "ripiego_modelli": {},
  "punti": {"a_sud": [5500, 400, 21500], "a_nord": [13000, 2500, -3000]},
  "giocatore": {"tipo": "f6f", "parte": "usa", "ruolo": "caccia", "carico": "bombe_500_100_100", "pos": [5300, 2800, 14300], "rotta": 35, "velocita": 112, "manetta": 0.8},
  "gruppi": [
