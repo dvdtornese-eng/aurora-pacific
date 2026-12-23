@@ -42,8 +42,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:01 |  | io: «Quasi cinque ore di mare. Alla radio nemmeno una parola.» |
 | 0:08 |  | io: «Guardo il capo, davanti a sinistra. Quello che fa lui, lo faccio io.» |
 | 0:17 |  | coda: «Caccia! Quattro! In alto, davanti!» |
-| 0:21 |  | io: «Nessuno spari. Il capo non si muove, noi nemmeno.» |
-| 0:28 |  | puntatore: «Ci passano sopra. Non respirate nemmeno.» |
+| 0:20 |  | capo: «Il primo Wildcat, fascia bianca: è Carver. Non dargli la coda.» |
+| 0:26 |  | io: «Nessuno spari. Il capo non si muove, noi nemmeno.» |
+| 0:31 |  | puntatore: «Ci passano sopra. Non respirate nemmeno.» |
 | 0:35 |  | coda: «Se ne vanno. Non ci hanno visti.» |
 | 0:38 | comincia la fase discesa |  |
 | 0:38 | nuovo obiettivo: zitti |  |
