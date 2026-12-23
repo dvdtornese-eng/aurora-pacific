@@ -255,6 +255,23 @@ func lancia(tipo: StringName, pos: Vector3, verso: Vector3 = Vector3.UP, scala: 
 	return id
 
 
+## Davide, 23/12: «quando ricevo i colpi della contraerea devo vibrare un po' lo schermo». Entro il raggio delle schegge la contraerea ha
+## colpito (anche coi danni spenti, quando il nucleo non manda eventi); fuori si sente sempre meno fino a VICINO_CONTRAEREA
+const VICINO_CONTRAEREA: float = 90.0     ## m
+
+static func tremito(distanza: float, raggio: float) -> float:
+	if distanza < raggio:
+		return 0.75 + 0.25 * (1.0 - distanza / raggio)
+	var f: float = 1.0 - (distanza - raggio) / maxf(VICINO_CONTRAEREA - raggio, 1.0)
+	return 0.6 * f * f if f > 0.0 else 0.0
+
+
+func _sotto_la_contraerea(e: Evento) -> void:
+	var v: VistaMezzo = viste.get(aerei.giocatore)
+	if _scena != null and v != null and v.mezzo.vivo:
+		_scena.regia.colpo_secco(tremito(v.mezzo.pos.distance_to(e.pos), e.forza))
+
+
 # ciò che resta per terra o sull'acqua
 func _lascia(tipo: StringName, pos: Vector3, scala: float) -> void:
 	match tipo:
@@ -281,6 +298,8 @@ func evento(e: Evento) -> void:
 				danni.colpo(_vista(e.chi), _tipo(e.chi), _locale(e), (_vista(e.chi).mezzo.assetto.inverse() * e.verso).normalized(), e.forza >= COLPO_GROSSO)
 			if e.chi == aerei.giocatore and _scena != null:
 				_scena.regia.scuoti(clampf(0.12 + 0.45 * e.forza, 0.12, 0.6))
+				if not _aereo(e.da):
+					_scena.regia.colpo_secco(0.6)         # la mitragliera di una nave o di terra
 		Evento.Tipo.COLPO_NAVE:
 			traccianti.a_segno(e.da, e.pos)
 			_centro(e, e.pos, 1.3)
@@ -290,7 +309,9 @@ func evento(e: Evento) -> void:
 		Evento.Tipo.COLPO_TERRA:
 			traccianti.a_segno(e.da, e.pos)
 			scoppi.colpetto(&"terra", e.pos, 1.0, Vector3.UP, Vector3.ZERO, e.pos.y)
-		Evento.Tipo.SCOPPIO_FLAK: lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
+		Evento.Tipo.SCOPPIO_FLAK:
+			lancia(&"flak", e.pos, Vector3.UP, clampf(e.forza / 15.0, 0.75, 1.8))
+			_sotto_la_contraerea(e)
 		Evento.Tipo.PERDITA:
 			if _aereo(e.chi):
 				aerei.perdita(e.chi, e.forza, _locale(e))

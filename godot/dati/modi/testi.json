@@ -1695,5 +1695,121 @@
    "ja": "飛行場が復旧した。潰せ。",
    "pt": "O aeródromo voltou a funcionar. Feche-o."
   }
+ },
+ "bombardieri": {
+  "titolo": {
+   "en": "BOMBER FORMATION",
+   "it": "Formazione di bombardieri",
+   "es": "Formación de bombarderos",
+   "fr": "Formation de bombardiers",
+   "de": "Bomberverband",
+   "ja": "爆撃機編隊",
+   "pt": "Formação de bombardeiros"
+  },
+  "obiettivo.difendi": {
+   "en": "Hold off the fighters",
+   "it": "Respingi i caccia",
+   "es": "Rechaza los cazas",
+   "fr": "Repousse les chasseurs",
+   "de": "Wehr die Jäger ab",
+   "ja": "敵戦闘機を撃退する",
+   "pt": "Repila os caças"
+  },
+  "obiettivo.colpisci": {
+   "en": "Destroy the enemy base",
+   "it": "Distruggi la base nemica",
+   "es": "Destruye la base enemiga",
+   "fr": "Détruis la base ennemie",
+   "de": "Zerstöre die feindliche Basis",
+   "ja": "敵基地を破壊せよ",
+   "pt": "Destrua a base inimiga"
+  },
+  "stella.1": {
+   "en": "Bring the formation through",
+   "it": "Porta la formazione oltre i caccia",
+   "es": "Saca adelante a la formación",
+   "fr": "Fais passer la formation",
+   "de": "Bring den Verband durch",
+   "ja": "編隊を守り抜く",
+   "pt": "Leve a formação em segurança"
+  },
+  "stella.2": {
+   "en": "Lose no bomber",
+   "it": "Non perdere nessun bombardiere",
+   "es": "No pierdas ningún bombardero",
+   "fr": "Ne perds aucun bombardier",
+   "de": "Verliere keinen Bomber",
+   "ja": "一機も失わない",
+   "pt": "Não perca nenhum bombardeiro"
+  },
+  "stella.3": {
+   "en": "Destroy the target",
+   "it": "Distruggi il bersaglio",
+   "es": "Destruye el objetivo",
+   "fr": "Détruis la cible",
+   "de": "Zerstöre das Ziel",
+   "ja": "目標を破壊する",
+   "pt": "Destrua o alvo"
+  },
+  "radio.via": {
+   "voce": "gregario",
+   "en": "Keep it tight. Fighters will be on us before the target. Man the guns.",
+   "it": "Stiamo stretti. I caccia ci saranno addosso prima del bersaglio. Alle mitragliatrici.",
+   "es": "Juntos. Los cazas caerán sobre nosotros antes del objetivo. A las ametralladoras.",
+   "fr": "Serrez la formation. Les chasseurs seront sur nous avant la cible. Aux mitrailleuses.",
+   "de": "Eng beisammen bleiben. Die Jäger kommen noch vor dem Ziel. An die Kanonen.",
+   "ja": "編隊を崩すな。目標の前に敵戦闘機が来るぞ。銃座につけ。",
+   "pt": "Juntem a formação. Os caças vão cair em cima antes do alvo. Às metralhadoras."
+  },
+  "radio.ondata1": {
+   "voce": "gregario",
+   "en": "Fighters! One o’clock high!",
+   "it": "Caccia! Ore una, in alto!",
+   "es": "¡Cazas! ¡A la una, arriba!",
+   "fr": "Chasseurs ! À une heure, en haut !",
+   "de": "Jäger! Ein Uhr, oben!",
+   "ja": "敵機！一時方向、上！",
+   "pt": "Caças! Uma hora, no alto!"
+  },
+  "radio.ondata2": {
+   "voce": "gregario",
+   "en": "Behind us! Six o’clock!",
+   "it": "Dietro di noi! Ore sei!",
+   "es": "¡Detrás! ¡A las seis!",
+   "fr": "Derrière ! À six heures !",
+   "de": "Hinter uns! Sechs Uhr!",
+   "ja": "後ろだ！六時方向！",
+   "pt": "Atrás de nós! Seis horas!"
+  },
+  "radio.ondata3": {
+   "voce": "gregario",
+   "en": "More of them, nine o’clock!",
+   "it": "Altri, ore nove!",
+   "es": "¡Más, a las nueve!",
+   "fr": "En voilà d’autres, à neuf heures !",
+   "de": "Noch mehr, neun Uhr!",
+   "ja": "まだ来る、九時方向！",
+   "pt": "Mais deles, nove horas!"
+  },
+  "radio.ondata4": {
+   "voce": "gregario",
+   "en": "Last bunch! Behind us, high!",
+   "it": "L’ultimo gruppo! Da dietro, in alto!",
+   "es": "¡El último grupo! ¡Detrás, arriba!",
+   "fr": "Le dernier groupe ! Derrière, en haut !",
+   "de": "Die letzte Welle! Hinten, oben!",
+   "ja": "最後の一群だ！後ろ、上！",
+   "pt": "O último grupo! Atrás, no alto!"
+  },
+  "radio.finita": {
+   "voce": "gregario",
+   "en": "That’s the last of them. Good shooting.",
+   "it": "Sono finiti. Bel tiro.",
+   "es": "Ya no queda ninguno. Buena puntería.",
+   "fr": "C’est fini. Beau tir.",
+   "de": "Das war’s. Gut geschossen.",
+   "ja": "敵は全部落ちた。見事な射撃だ。",
+   "pt": "Acabaram. Boa pontaria."
+  }
  }
 }

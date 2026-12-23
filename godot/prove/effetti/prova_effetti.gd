@@ -170,6 +170,39 @@ func prova_colpi_e_fiamme_cadono_sul_modello() -> void:
 	fx.queue_free()
 
 
+## Davide, 23/12: la contraerea fa tremare lo schermo, di più se colpisce, poco e solo da vicino se sfiora; la mira non si tocca
+func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
+	verifica(Effetti.tremito(5.0, 26.0) > 0.85 and Effetti.tremito(25.0, 26.0) >= 0.75, "colpito: tremito pieno")
+	verifica(Effetti.tremito(40.0, 26.0) < 0.6 and Effetti.tremito(40.0, 26.0) > Effetti.tremito(70.0, 26.0), "sfiorato: meno, e sempre meno con la distanza")
+	uguale(Effetti.tremito(120.0, 26.0), 0.0, "lontano: niente")
+	var e: Effetti = _effetti()
+	var a: Aereo = _aereo(1, &"f4f")
+	e.aerei.giocatore = 1
+	var scena := ScenaVolo.new()
+	scena.regia = (load("res://regia/regia.tscn") as PackedScene).instantiate() as Regia
+	radice.add_child(scena.regia)
+	scena.regia.inquadra(_viste[1])
+	e._scena = scena
+	for i: int in 90:                                     # la camera da dietro si mette al suo posto
+		scena.regia.aggiorna(1.0 / 30.0)
+	var ferma: Transform3D = scena.regia.camera.global_transform
+	var scoppio: Evento = _evento(Evento.Tipo.SCOPPIO_FLAK, -1, 26.0)
+	scoppio.pos = a.pos + Vector3(8.0, 0.0, 0.0)
+	e.evento(scoppio)
+	var massimo: float = 0.0
+	for i: int in 6:
+		scena.regia.aggiorna(1.0 / 30.0)
+		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
+	var punti: float = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
+	verifica(punti > 2.5 and punti < 9.0, "su un iPhone coricato si muove di %.1f punti: si sente e non dà fastidio" % punti)
+	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
+		scena.regia.aggiorna(1.0 / 30.0)
+	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
+	e._scena = null
+	scena.regia.free()
+	scena.free()
+
+
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito
 func prova_il_fumo_esce_dal_motore_colpito() -> void:
 	var fx: Effetti = _effetti()
