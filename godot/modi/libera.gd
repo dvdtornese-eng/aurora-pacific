@@ -18,7 +18,7 @@ const SCHIVA: float = 2500.0
 const ATTACCHI: int = 7              ## quante volte ripartono i nostri bombardieri finché la loro nave è a galla
 const OGNI: float = 60.0             ## s fra un attacco e l'altro
 const FLOTTE: Dictionary[String, Dictionary] = {
-	"usa": {"portaerei": ["yorktown"], "incrociatore": "minneapolis", "caccia": "fletcher", "arma": "mitragliere_127"},
+	"usa": {"portaerei": ["yorktown"], "incrociatore": "minneapolis", "caccia": "sims", "arma": "mitragliere_127"},
 	"giappone": {"portaerei": ["hiryu", "soryu", "akagi", "kaga"], "incrociatore": "nagara", "caccia": "fubuki", "arma": "mitragliere_25"},
 }
 const AEREI: Dictionary[String, Dictionary] = {
@@ -98,7 +98,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	var fn: Dictionary = FLOTTE[noi]
 	var fl: Dictionary = FLOTTE[loro]
 	var perso: Dictionary = ScritturaModi.una([ScritturaModi.caduto("giocatore"), ScritturaModi.caduto(NOI), ScritturaModi.passati("tardi", 0.0)])
-	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3", &"op8-m2"], caso))
+	var amb: Dictionary = ScritturaModi.ambiente(ScritturaModi.uno([&"op3-m3", &"op3-s1", &"op2-m3"], caso))
 	amb["mappa"] = "midway"
 	io["pos"] = ScritturaModi.in_chiaro(amb, io["pos"], verso, Vector3.ZERO)
 	return {

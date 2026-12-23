@@ -246,6 +246,7 @@ func apri_taccuino(alla_partenza: bool) -> void:
 	_rilascia()
 	get_tree().paused = true
 	foglio = FoglioMissione.new()
+	foglio.col_dito = hud.schermo_a_tocco()
 	foglio.prepara(dati, hud.obiettivi.stati, alla_partenza, hud.k, hud.area)
 	add_child(foglio)
 	foglio.chiuso.connect(chiudi_taccuino)
