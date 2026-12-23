@@ -1,0 +1,18 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "Ricavato da «fubuki»: Cacciatorpediniere giapponese classe Fubuki fatto con Meshy sull'account e sul Mac di Davide il 10/12/2026 (anteprima 01a261b5-7b40-7517-94cc-c2908e4bbe22, texture 01a261b8-2825-726a-925e-78aaa5c25c89); originale «fubuki-1942-meshy.glb» nella cartella MODELLI NAVI 1942, 813 mila triangoli",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Forma ricavata dalla nave «fubuki» con strumenti/modelli/parente.py: scafo più lungo, un fumaiolo, quattro torri binate."
+  },
+  {
+   "file": "*.webp",
+   "origine": "Ricavato da «fubuki»: Rilievo e sporco dell'originale di Meshy, tinte del 1942 date dallo script",
+   "autore": "Davide Tornese, con Meshy",
+   "licenza": "meshy",
+   "modifiche": "Colore da lontano preso dalle immagini di «fubuki»."
+  }
+ ]
+}

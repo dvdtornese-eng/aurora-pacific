@@ -43,7 +43,7 @@
 | nagato | corazzata | -7300, -4100 | 270 | 20 |
 | scorta_sud | cacciatorpediniere | -6000, -2100 | 270 | 20 |
 
-Finché manca il modello giusto: `genyomaru` usa `petroliera`, `zuikaku` usa `shokaku`, `junyo` usa `hiryu`, `hiyo` usa `hiryu`, `nagato` usa `haruna`, `haguro` usa `mogami`.
+Finché manca il modello giusto: `genyomaru` usa `petroliera`, `zuikaku` usa `shokaku`, `junyo` usa `hiyo`, `haguro` usa `mogami`.
 
 ## Come va, secondo per secondo
 

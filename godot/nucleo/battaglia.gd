@@ -167,7 +167,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
-	schiera.prepara(self, _dati.get("agenti", []))
+	schiera.prepara(self, _dati["agenti"] if _dati.has("agenti") else Contorno.agenti(self, _dati))
 	if _dati.has("infinita"):
 		infinita = Infinita.new()
 		infinita.prepara(_dati["infinita"], seme)

@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "mare", "data": "1944-06-20", "fuso": 9, "lat": 16.3, "lon": 132.5, "ora": 18.1, "livello": 0.15, "foschia": 0.2, "vento": [-2, 0, 0]},
  "area": {"centro": [-13129, -16866], "raggio_m": 11500, "tetto_m": 4500, "richiamo": "op8-g2.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 1},
- "ripiego_modelli": {"hiyo": "hiryu", "junyo": "hiryu", "nagato": "haruna"},
+ "ripiego_modelli": {"junyo": "hiyo"},
  "punti": {"est": [-3329, 300, -15366], "soccorso": [-13129, 450, -16866], "sopra_la_hiyo": [-11300, 1500, -16200], "chiaro": [-15447, 500, -17803]},
  "giocatore": {"tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "pos": [-11958, 1750, -15961], "rotta": 80, "velocita": 95, "manetta": 0.8},
  "gruppi": [

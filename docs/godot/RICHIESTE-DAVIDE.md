@@ -2,7 +2,8 @@
 
 Da rileggere dopo ogni compattazione e prima di dire che un lavoro è finito. Una richiesta nuova si aggiunge subito. Non si cancella nessuna riga: si cambia lo stato.
 Stati: **aperta** (non fatta o persa) · **in corso** (con il gruppo che la segue) · **da provare** (online, nessuna prova che la confermi) · **provata** (online, con prova automatica, foto o giudizio di Davide) · **regola** (vale sempre).
-Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
+Date in ora italiana, anno 2026. Ultimo aggiornamento: 23/12 ore 9:45.
+Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA-2312](DIRETTIVA-2312.md) (R01-R22).
 
 ## Regole
 | Data | Regola o scelta |
@@ -27,6 +28,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Modelli e sforzo scelti per costo ed efficacia: Opus 5.6 per unione e scelte difficili, Sonnet 5.6 per il resto, Haiku 5.5 per le prove |
 | 22/12 | A ogni aggiornamento: gate corrente, cosa manca, prossima azione; solo lavoro che chiude il gate |
 | 22/12 | Fase di prova, finché non dice altro: il giocatore non subisce danni e la campagna è tutta aperta |
+| 23/12 | Niente dinamicità finta o a caso: tutto ciò che si vede agire si può giocare e colpire |
 | 22/12 | Campagna 1941-45; voci in inglese e giapponese con sottotitoli nella lingua di chi gioca; niente account Apple a pagamento |
 
 ## Richieste
@@ -101,10 +103,14 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Compattare sessione e contesto e consumare meno token (ripetuta): giri pieni, una prova completa, nessun controllo a orario | in corso | tutti (REGOLE-AGENTI 11-15) |
 | 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE |
 | 22/12 | Nessuna richiesta persa nelle compattazioni | in corso | questo file |
-| 23/12 | La battaglia infinita diventa «Battaglia aperta»: Midway, scenario sempre uguale (si cambia una volta l'anno) | in corso | «Creare la battaglia aperta a Midway» |
-| 23/12 | Flotte disposte come nella vera Midway, lontane una dall'altra | in corso | «Creare la battaglia aperta a Midway» |
-| 23/12 | Come Age of Empires: ogni gruppo ha la sua missione (stazioni di terra, aeroporti, navi, partenze dalle portaerei) e agisce da solo | in corso | «Creare la battaglia aperta a Midway» |
-| 23/12 | Ogni tot escono bombardieri e aerosiluranti da tutte e due le parti | in corso | «Creare la battaglia aperta a Midway» |
-| 23/12 | Luci di aeroporti e navi solo ad alba, crepuscolo e notte | in corso | «Creare la battaglia aperta a Midway» |
-| 23/12 | Nessun movimento finto: tutto ciò che si vede si può giocare | in corso | «Creare la battaglia aperta a Midway» |
-| 23/12 | Mirando qualcosa compare subito un quadratino, cerchietto o rombo blu, rosso o arancione: si capisce che cos'è e a chi sparare (tutto il gioco) | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | La battaglia infinita diventa «Battaglia aperta», a Midway, scenario fisso, flotte come le vere e lontane (R01-R03) | in corso | «Battaglia aperta a Midway» |
+| 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | in corso | «Battaglia aperta a Midway» |
+| 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | in corso | «Battaglia aperta a Midway» |
+| 23/12 | Sirene, rombo del proprio motore, spari più forti e simili fra loro (R08-R11) | in corso | «Migliorare suoni» |
+| 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12); segni più sottili, barra della salute di ogni oggetto e del proprio aereo | in corso | «Preparare interfaccia» |
+| 23/12 | Nessun movimento finto: tutto ciò che si vede si può giocare | in corso | «Battaglia aperta a Midway» |
+| 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
+| 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
+| 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
+| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
+| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |

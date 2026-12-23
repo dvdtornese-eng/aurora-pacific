@@ -202,7 +202,7 @@ func _nasce(b: Battaglia, id: StringName, dove: Vector3 = Vector3.INF) -> void:
 	b.arruola(x)
 	veicoli.append(x)
 	var arma: String = String(x.tipo) if cosa == &"contraerea" else (String(ARMI[cosa][x.squadra]) if ARMI.has(cosa) else "")
-	if arma != "":
+	if arma != "" and not v.get("senza_arma", false):
 		var g: Batteria = Batteria.new()
 		g.id = x.id
 		g.agente = true
