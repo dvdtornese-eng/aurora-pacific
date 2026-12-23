@@ -576,9 +576,7 @@ func _rientro_arena(sx: float, f_x: float, f_z: float, u_y: float) -> float:
 
 
 func _consuma(tasti: int, voluta: float) -> float:
-	if carb < 0.0:
-		return voluta
-	if carb > 0.0:
+	if carb > 0.0:                 # il conto del gioco web (prove di parità). In gioco carb resta −1: il serbatoio è di Benzina, che accende «secco»
 		var k: float = CARB_TURBO if (tasti & TURBO) != 0 else (CARB_FRENO if (tasti & FRENO) != 0 else 1.0)
 		carb = maxf(0.0, carb - k / CARB_PASSI)
 		if carb == 0.0:

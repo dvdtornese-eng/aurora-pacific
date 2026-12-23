@@ -478,6 +478,10 @@ func aggiorna(delta: float) -> void:
 	segni.difesi = obiettivi.difesi(p, _dati)
 	caduta.trattieni = obiettivi.trattieni(p, _dati)
 	segni.riserva = obiettivi.riserva(p, _dati) if segni.muto > Segni.MUTO_S else {}
+	segni.rifornimento = {}
+	var casa: Ponte = (p as Battaglia).benzina.casa(p as Battaglia) if p is Battaglia and io != null and (p as Battaglia).benzina.in_riserva() else null
+	if casa != null and not io.a_terra:
+		segni.rifornimento = {"id": Segni.RISERVA - 1, "pos": casa.punto(0.0, 0.0)}
 	segni.suolo_m = _suolo_m
 	segni.senza_frecce = carta.guasto >= 0.0 and carta.ago >= 0.0
 	var quadro: Array = obiettivi.quadro(p, _dati, rimasto == 0)
@@ -542,6 +546,8 @@ func _contatori(p: Partita, io: Aereo, rimasto: int, quadro: Array) -> void:
 	var salute: float = opzionale(io, &"salute") if io != null else -1.0
 	var munizioni: float = opzionale(io, &"munizioni") if io != null else -1.0
 	contatori.metti(quadro, int(p.secondi()), salute, munizioni)
+	var benza: Benzina = (p as Battaglia).benzina if p is Battaglia else null
+	contatori.metti_benzina(benza.da_mostrare() if benza != null and io != null else -1.0, benza != null and benza.in_servizio())
 	var senza_fine: Infinita = (p as Battaglia).infinita if p is Battaglia else null
 	if senza_fine != null:                 # gli obiettivi si riaprono sempre: al posto dei rombi ci sono i punti
 		contatori.metti_punti(senza_fine.punti, senza_fine.molt, senza_fine.appena_fatti(p.secondi(), Contatori.NUOVI_S))

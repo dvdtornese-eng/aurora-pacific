@@ -76,6 +76,7 @@ var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
 var riserva: Dictionary = {}           ## { id, pos } da indicare se da un po' non c'è niente da seguire (Obiettivi.riserva)
+var rifornimento: Dictionary = {}      ## { id, pos } della casa dove fare benzina: c'è solo in riserva, e si indica sempre
 var muto: float = 0.0                  ## s da quando sullo schermo non c'è un segno da seguire
 var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
@@ -160,6 +161,7 @@ func a_segno(abbattuto: bool) -> void:
 func azzera() -> void:
 	muto = 0.0
 	riserva = {}
+	rifornimento = {}
 	quanti = 0
 	_colpo = 0.0
 	bersaglio = -1
@@ -344,7 +346,9 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_obiettivi(io, camera, dentro, occhio, di_missione, interi, riquadri, principale, ignoti)
 	muto = 0.0 if _c_e_da_seguire(lasciati) else muto + delta
 	if muto > MUTO_S and riserva.has("pos"):
-		_di_riserva(io, camera, dentro, occhio, riquadri)
+		_di_riserva(riserva, io, camera, dentro, occhio, riquadri)
+	if rifornimento.has("pos"):
+		_di_riserva(rifornimento, io, camera, dentro, occhio, riquadri)
 	_attenua()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
@@ -453,19 +457,19 @@ func _c_e_da_seguire(lasciati: Dictionary[int, bool]) -> bool:
 
 
 ## un segno solo, con la distanza: il posto o l'aereo a cui andare
-func _di_riserva(io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, riquadri: Array[Segno]) -> void:
-	var p: Vector3 = Mondo.in_scena(riserva["pos"])
-	var d: float = io.pos.distance_to(riserva["pos"])
+func _di_riserva(chi: Dictionary, io: Aereo, camera: Camera3D, dentro: Rect2, occhio: Transform3D, riquadri: Array[Segno]) -> void:
+	var p: Vector3 = Mondo.in_scena(chi["pos"])
+	var d: float = io.pos.distance_to(chi["pos"])
 	var s2: Vector2 = _schermo(camera, p) if not camera.is_position_behind(p) else Vector2.INF
 	if s2.is_finite() and dentro.has_point(s2):
-		var s: Segno = _segno(Specie.LUOGO, riserva["id"], s2)
+		var s: Segno = _segno(Specie.LUOGO, chi["id"], s2)
 		s.lato = LATO_LUOGO
 		s.dist = d
 		s.colore = AMBRA
 		s.alta = 14.0
 		riquadri.append(s)
 	else:
-		_fuori_vista(riserva["id"], d, _verso(occhio, p), dentro, PackedFloat32Array())
+		_fuori_vista(chi["id"], d, _verso(occhio, p), dentro, PackedFloat32Array())
 
 
 ## in quel posto c'è uno sconosciuto che ha già il suo segno (il posto si rilegge qualche volta al secondo: basta che sia vicino)
