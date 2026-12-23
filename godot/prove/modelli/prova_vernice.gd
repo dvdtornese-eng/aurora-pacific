@@ -76,11 +76,14 @@ func _conta(testo: String, riga: String, dati: Array) -> Variant:
 	return e.execute(dati)
 
 
-## 22/12, Davide: «occhio ai riflessi del sole sugli aerei». Nel browser la lamiera ha il suo lampo, le navi no; sul vetro c'è l'alone
+## 22/12 e 23/12, Davide: «maggiore lucentezza degli aerei con dei piccoli segni di riflesso del sole sulle carlinghe»
 func prova_gli_aerei_hanno_il_lampo_del_sole() -> void:
 	var testo: String = FileAccess.get_file_as_string(INCLUSO)
-	verifica(testo.contains("uniform float lustro") and testo.contains("pow(nh, 120.0)"), "nel browser manca il lampo del sole sulla lamiera")
+	# visto da dietro il punto a specchio vero non cade sulla fusoliera: serve la striscia lungo l'asse, coi suoi lampi
+	verifica(testo.contains("uniform float lustro") and testo.contains("h - asse * dot(h, asse)") and testo.contains("scaglie"), "nel browser manca il riflesso che scorre sulla carlinga")
+	verifica(testo.contains("smoothstep(0.0, 0.25, nl)") and testo.contains("(1.0 - buio)"), "in ombra e di notte la carlinga non deve luccicare")
 	verifica(FileAccess.get_file_as_string("res://mezzi/materiali/vetro.gdshader").contains("pow(verso_sole, 60.0)"), "sul vetro manca l'alone del sole")
+	verifica(Vestito._al_chiuso(Vestito.VERNICE).code.contains("#if 1\n	SALA_RIFLESSI"), "in hangar il riflesso della sala non si accende")
 	verifica(FileAccess.get_file_as_string("res://effetti/rottami/rottami.gd").contains("&\"lustro\""), "un aereo colpito o fatto a pezzi perde il lampo (e una nave lo prende)")
 	for tipo: StringName in [&"p51", &"a6m", &"b29"]:
 		var a: Aereo = Aereo.new()
