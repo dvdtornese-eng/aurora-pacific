@@ -132,11 +132,18 @@ func _unhandled_input(e: InputEvent) -> void:
 		apri_pausa()
 	elif premuto == &"carta" or e.is_action_pressed(&"vola_mappa"):
 		hud.ingrandisci()
-	elif (premuto == &"taccuino" or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_O)) \
+	elif (premuto == &"taccuino" or e.is_action_pressed(&"vola_taccuino")) \
 			and FoglioMissione.serve(Sessione.partita.missione, hud.dati_missione()):
 		apri_taccuino(false)
 	elif e.is_action_pressed(&"vola_visuale"):
-		cambia_visuale()
+		# la visuale cambia quando si lascia: tenendo il tasto ci si guarda attorno (ComandiGiocatore.visuale_giu)
+		if _comandi() != null:
+			_comandi().visuale_giu(e)
+		else:
+			cambia_visuale()
+	elif e.is_action_released(&"vola_visuale") and _comandi() != null:
+		if _comandi().visuale_su():
+			cambia_visuale()
 	else:
 		var c: ComandiGiocatore = _comandi()
 		if c == null:
