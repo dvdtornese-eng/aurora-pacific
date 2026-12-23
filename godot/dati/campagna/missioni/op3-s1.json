@@ -19,16 +19,16 @@
   {"id": "zero", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "shotai", "esperienza": "veterano", "in_attesa": true, "pos": [5400, 1500, 8300], "rotta": 318, "velocita": 110, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}}
  ],
  "navi": [
-  {"id": "hiryu", "tipo": "hiryu", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 1600], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-950, 0, 2500], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "kirishima", "tipo": "kirishima", "classe": "corazzata", "parte": "giappone", "pos": [950, 0, 2650], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "tone", "tipo": "tone", "classe": "incrociatore", "parte": "giappone", "pos": [-1500, 0, 800], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "chikuma", "tipo": "chikuma", "classe": "incrociatore", "parte": "giappone", "pos": [1500, 0, 900], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "nagara", "tipo": "nagara", "classe": "incrociatore", "parte": "giappone", "pos": [100, 0, -800], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_ovest", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, 2000], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [2600, 0, 2100], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [500, 0, 3100], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, -1000], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "hiryu", "tipo": "hiryu", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 1600], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-950, 0, 2500], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kirishima", "tipo": "kirishima", "classe": "corazzata", "parte": "giappone", "pos": [950, 0, 2650], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "tone", "tipo": "tone", "classe": "incrociatore", "parte": "giappone", "pos": [-1500, 0, 800], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "chikuma", "tipo": "chikuma", "classe": "incrociatore", "parte": "giappone", "pos": [1500, 0, 900], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "nagara", "tipo": "nagara", "classe": "incrociatore", "parte": "giappone", "pos": [100, 0, -800], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "scorta_ovest", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, 2000], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [2600, 0, 2100], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [500, 0, 3100], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, -1000], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
@@ -39,7 +39,15 @@
   {"id": "fuoco_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.3},
   {"id": "fuoco_ovest", "parte": "giappone", "nave": "scorta_ovest", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3},
   {"id": "fuoco_sud", "parte": "giappone", "nave": "scorta_sud", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3},
-  {"id": "fuoco_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3}
+  {"id": "fuoco_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.3},
+  {"id": "bordo_cannoni_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.06},
+  {"id": "bordo_leggere_haruna", "parte": "giappone", "nave": "haruna", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_kirishima", "parte": "giappone", "nave": "kirishima", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_tone", "parte": "giappone", "nave": "tone", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_chikuma", "parte": "giappone", "nave": "chikuma", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_nagara", "parte": "giappone", "nave": "nagara", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.06},
+  {"id": "bordo_leggere_nagara", "parte": "giappone", "nave": "nagara", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_scorta_nord", "parte": "giappone", "nave": "scorta_nord", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "rapporto", "genere": "principale", "testo": "op3-s1.obiettivo.rapporto", "segna": [{"cosa": "scorta_ovest", "fino": "nuvole"}, {"cosa": "casa", "dopo": "vista", "casa": true}], "riesce": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}, {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "zero_giu", "secondi": 0}, {"tipo": "dopo", "innesco": "zero_via", "secondi": 0}]}]}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "mai_trovata", "secondi": 0}, {"tipo": "dopo", "innesco": "mai_detto", "secondi": 0}]}},

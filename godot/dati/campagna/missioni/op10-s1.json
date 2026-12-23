@@ -23,13 +23,14 @@
  ],
  "navi": [
   {"id": "dumbo", "tipo": "pbm", "classe": "idrovolante", "parte": "usa", "pos": [260, 0, 1150], "rotta": 347, "nodi": 4, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "yukikaze", "tipo": "yukikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [900, 0, -2250], "rotta": 300, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hatsushimo", "tipo": "hatsushimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, -4600], "rotta": 320, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "yukikaze", "tipo": "yukikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [900, 0, -2250], "rotta": 300, "nodi": 9, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hatsushimo", "tipo": "hatsushimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-2600, 0, -4600], "rotta": 320, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
   {"id": "cannoni", "parte": "giappone", "nave": "yukikaze", "arma": "cannone_navale_127", "portata_m": 3300, "efficacia": 0.1},
-  {"id": "mitragliere", "parte": "giappone", "nave": "yukikaze", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.22}
+  {"id": "mitragliere", "parte": "giappone", "nave": "yukikaze", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.22},
+  {"id": "bordo_leggere_hatsushimo", "parte": "giappone", "nave": "hatsushimo", "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.08, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "naufrago", "genere": "principale", "testo": "op10-s1.obiettivo.naufrago", "segna": [{"cosa": "yukikaze", "fino": "esca"}, {"cosa": "dumbo", "dopo": "esca"}], "riesce": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "perso", "secondi": 0}},

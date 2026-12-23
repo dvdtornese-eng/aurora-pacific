@@ -223,7 +223,10 @@ def fatti(pista, forti, r):
             ultimo[cosa] = t
     for s in r["suoni"]:                                                # quelli scritti a mano nella ripresa
         nome, quando, forza = s["suono"], da + float(s["t"]), float(s.get("forza", 1.0))
-        if nome == "colpo":
+        if "file" in s:                                                 # una voce già registrata: da "inizio", per "lungo"
+            x = leggi(GODOT / s["file"], float(s["inizio"]), float(s["lungo"]))[:, 0]
+            pista.metti(bordi(x, 0.02, 0.05), quando, forza)
+        elif nome == "colpo":
             pista.metti(colpo_basso(60, 32, 0.9), quando, forza)
         elif nome == "tuono":
             pista.metti(tuono(), quando, forza)

@@ -24,17 +24,20 @@
  ],
  "navi": [
   {"id": "essex", "tipo": "essex", "classe": "portaerei", "parte": "usa", "pos": [9200, 0, 1500], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 2000}},
-  {"id": "reno", "tipo": "reno", "insegna": "RENO", "classe": "incrociatore", "parte": "usa", "pos": [8900, 0, 0], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "nord", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10700, 0, 600], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "sud", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10100, 0, 3000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "ovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7500, 0, 2000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "reno", "tipo": "reno", "insegna": "RENO", "classe": "incrociatore", "parte": "usa", "pos": [8900, 0, 0], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "nord", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10700, 0, 600], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "sud", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10100, 0, 3000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "ovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7500, 0, 2000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
   {"id": "cannoni_essex", "parte": "usa", "nave": "essex", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
   {"id": "mitragliere_essex", "parte": "usa", "nave": "essex", "arma": "mitragliere_127", "portata_m": 1400, "efficacia": 0.06},
   {"id": "cannoni_reno", "parte": "usa", "nave": "reno", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
-  {"id": "cannoni_ovest", "parte": "usa", "nave": "ovest", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04}
+  {"id": "cannoni_ovest", "parte": "usa", "nave": "ovest", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
+  {"id": "bordo_leggere_reno", "parte": "usa", "nave": "reno", "arma": "mitragliere_127", "portata_m": 1400, "efficacia": 0.06, "respiro": 2},
+  {"id": "bordo_cannoni_nord", "parte": "usa", "nave": "nord", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
+  {"id": "bordo_cannoni_sud", "parte": "usa", "nave": "sud", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04}
  ],
  "obiettivi": [
   {"id": "flotta", "genere": "principale", "testo": "op9-m1.obiettivo.flotta", "segna": [{"cosa": "cer_b", "fino": "cerchio"}, {"cosa": "cer_a", "dopo": "rompe", "fino": "tornano"}, {"cosa": "cer_b", "dopo": "rompe", "fino": "tornano"}, {"cosa": "cer_c", "dopo": "rompe", "fino": "tornano"}, "isolati"], "poi": [{"cosa": "attesa", "dopo": "cerchio", "fino": "rompe"}, {"cosa": "essex", "dopo": "tornano", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "finito", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "due_colpi", "secondi": 0}},
