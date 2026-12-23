@@ -48,7 +48,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da unire (in ogni missione tranne 3 di volo solitario; sul telefono si tocca il tasto con l'occhio: ATTACCA/COPRI) | Webapp | `prova_gregari`; foto |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da provare (online il 23/12: in ogni missione tranne 3; sul telefono si tocca il tasto con l'occhio: ATTACCA/COPRI) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |

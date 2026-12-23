@@ -100,6 +100,9 @@ void fragment() {
 
 	vec2 uv = (p - area.xy) / area.zw;
 	vec3 col = da_foto(texture(albedo, uv).rgb);
+	// erba alta e prati chiari (verde giallastro, poco blu): si riconoscono dalla tinta della mappa, prima di toccarla
+	float paglia = smoothstep(0.14, 0.23, col.g) * smoothstep(0.76, 0.94, col.g / max(col.r, 0.001))
+			* smoothstep(1.9, 2.8, col.g / max(col.b, 0.001));
 	vec4 m = texture(maschere, uv);
 	vec3 nb = texture(normali, uv_quote(p)).rgb;
 	vec3 n = leggi_normale(nb.rg);
@@ -165,6 +168,15 @@ void fragment() {
 	float macchia = smoothstep(-0.04, 0.05, r.b * 0.55 + r2.g * 0.50 + det.r * 0.22 - 0.86) * incolto;
 	vec3 cespugli = vec3(0.052, 0.066, 0.022) * (0.55 + 1.0 * det.r) * (1.0 + clamp(verso_sole.x * 1.6, -0.5, 0.7));
 	col = mix(col, cespugli, macchia * 0.82);
+	// quei prati dall'alto erano una vernice sola: verde più spento a chiazze grandi, zolle e gruppi di cespugli
+	float savana = paglia * aperto * (1.0 - smoothstep(0.15, 0.4, coltura));
+	if (savana > 0.01) {
+		float zona = smoothstep(0.38, 0.66, r.g * 0.55 + r.a * 0.45);      // letture già fatte: nessuna foto in più
+		col *= mix(vec3(1.0), mix(vec3(0.52, 0.62, 0.50), vec3(0.83, 0.82, 0.77), zona), savana);
+		col *= 1.0 + (r2.a - 0.5) * 0.6 * savana;
+		float gruppi = smoothstep(-0.02, 0.06, r2.r * 0.55 + r.g * 0.30 + det.r * 0.30 - 0.78);
+		col = mix(col, cespugli * 1.15, gruppi * savana * 0.7);
+	}
 
 	// ---- file di ananas (terra rossa fra le file) e di canna ----
 	if (coltura > 0.25 && pix < 9.0) {
@@ -178,11 +190,12 @@ void fragment() {
 		float fra = smoothstep(0.35, 0.75, fila + grana * 0.8);
 		float quanta = smoothstep(0.25, 0.4, coltura);
 		if (ananas) {
-			vec3 terra = vec3(0.245, 0.074, 0.032) * (0.85 + 0.3 * r.a);
-			vec3 foglie = col * vec3(0.72, 0.92, 0.86) * (0.85 + 0.5 * det.r);
-			col = mix(col, mix(foglie, terra, fra), netta * quanta * 0.9);
+			vec3 terra = vec3(0.165, 0.098, 0.055) * (0.85 + 0.3 * r.a);      // terra bruno-rossa: il rosso pieno faceva strisce accese
+			vec3 foglie = col * vec3(0.82, 0.95, 0.90) * (0.85 + 0.5 * det.r);
+			col = mix(col, mix(foglie, terra, fra), netta * quanta * 0.62);
 			float blocco = abs(fract(t / 5.0) - 0.5) * 2.0;
-			col = mix(col, terra, smoothstep(0.58, 0.86, blocco) * quanta * 0.55 * (1.0 - smoothstep(3.0, 9.0, pix)) * (1.0 - netta * 0.7));
+			col = mix(col, terra, smoothstep(0.66, 0.92, blocco) * quanta * 0.30 * smoothstep(0.30, 0.70, r2.g)      // viottoli a tratti, non righe piene
+					* (1.0 - smoothstep(3.0, 9.0, pix)) * (1.0 - netta * 0.7));
 		} else {
 			col *= 1.0 + (0.16 - 0.42 * fra) * netta * quanta;
 		}
@@ -245,10 +258,10 @@ void fragment() {
 			float quanto = 1.0;
 			if (tipo == ERBA) {
 				// erba rasata a strisce, sentieri di ruote e terra rossa dove si è pestato
-				c = mix(vec3(0.098, 0.160, 0.038), vec3(0.138, 0.185, 0.048), smoothstep(0.30, 0.75, r.r * 0.6 + r.b * 0.4));
-				c = mix(c, vec3(0.170, 0.168, 0.070), smoothstep(0.42, 0.74, r2.r * 0.6 + r.a * 0.4) * 0.75);
+				c = mix(vec3(0.120, 0.138, 0.056), vec3(0.170, 0.166, 0.070), smoothstep(0.30, 0.75, r.r * 0.6 + r.b * 0.4));
+				c = mix(c, vec3(0.235, 0.190, 0.094), smoothstep(0.40, 0.70, r2.r * 0.35 + r.a * 0.65) * 0.8);      // erba secca a chiazze larghe
 				c *= 1.0 - 0.30 * smoothstep(0.50, 0.70, r2.b * 0.6 + det.g * 0.4);
-				c = mix(c, mix(terra_strade, vec3(0.17, 0.14, 0.08), 0.6), smoothstep(0.58, 0.82, r2.a * 0.55 + r.g * 0.45) * 0.35);
+				c = mix(c, mix(terra_strade, vec3(0.17, 0.14, 0.08), 0.6), smoothstep(0.54, 0.78, r2.a * 0.55 + r.g * 0.45) * 0.6);
 				c *= (1.0 + grana * 0.50 + clamp(verso_sole.y * 1.3, -0.35, 0.35)) * (1.0 + 0.09 * (step(0.5, fract(largo / 22.0)) - 0.5) * (1.0 - smoothstep(5.0, 14.0, pix)));
 				float ruote = riga(abs(largo - (r.a - 0.5) * 14.0) - 16.0, 0.7, 0.4 + pix) + 0.7 * riga(abs(largo + (r.r - 0.5) * 30.0) - 52.0, 0.6, 0.4 + pix);
 				float tocco = smoothstep(misura.x - 450.0, misura.x - 150.0, abs(lungo)) * (1.0 - smoothstep(misura.y * 0.2, misura.y * 0.6, abs(largo)));

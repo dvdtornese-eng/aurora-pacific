@@ -362,6 +362,9 @@ void fragment() {
 	col += diretta.rgb * lontano.z * 0.55 * (1.0 - 0.6 * incandescente.a) * (1.0 - smoothstep(0.3, 1.0, copre)) * lato_sole * velata;
 	col += incandescente.rgb * (1.0 - smoothstep(0.25, 1.0, copre)) * lato_sole * velata;
 	col = max(col, pavimento);
+	// all'alba il rosa più il lilla del cielo faceva nuvole color confetto: il di più di magenta vira al pesca
+	float confetto = max(min(col.r, col.b) - col.g, 0.0) * incandescente.a;
+	col += vec3(0.0, 0.35, -0.75) * confetto;
 	// e in basso, lontano, prende il colore dell'aria: niente stacco netto sopra l'orizzonte
 	float in_foschia = smoothstep(9000.0, 32000.0, lontano.x) * (1.0 - smoothstep(0.05, 0.7, posto.z));
 	col = mix(col, aria.rgb, max(max(aria.a, strato * 0.35), 0.6 * in_foschia));
