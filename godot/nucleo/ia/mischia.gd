@@ -62,6 +62,8 @@ func _chi_taglia(b: Battaglia, c: Aereo) -> Aereo:
 		if a == c or not a.vivo or a.pilota == null or a.ruolo != &"caccia" or a.id == b.presa.chi:
 			continue
 		var p: PilotaIA = a.pilota as PilotaIA
+		if p.colpito_da == c.id and p.tempo - p.colpito_a < Inseguimento.COLPITO_S:
+			continue                    # quello che chi gioca sta lavorando non gli si butta davanti
 		if not p.libero or p.obiettivo in [PilotaIA.Obiettivo.DIFESA, PilotaIA.Obiettivo.RIENTRO, PilotaIA.Obiettivo.DISIMPEGNO, PilotaIA.Obiettivo.MISSIONE]:
 			continue
 		if p.manovra == Manovre.Tipo.TAGLIO or p.stile == PilotaIA.Stile.CODA or p.tempo < p.taglio_dopo:
