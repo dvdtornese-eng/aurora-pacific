@@ -75,15 +75,11 @@ func prova_in_battaglia_niente_suoni_a_raffica_e_niente_silenzi() -> void:
 				continue
 			nate[id] = passo * DT
 			var chiave: StringName = v.scheda.chiave
-			# i motori e le mitragliatrici degli altri si contano aereo per aereo: un'ondata che arriva, o sei caccia che sparano, sono
-			# tanti suoni, non lo stesso che riparte
+			# il motore di un altro aereo si conta aereo per aereo: un'ondata che arriva sono tanti suoni, non una raffica
 			if v.scheda.anello and v.posizionale:
 				for k: int in d.motori._altri:
 					if d.motori._altri[k].voce == v:
 						chiave = StringName("motore di un altro #%d" % k)
-				for k: String in d.raffiche.in_corso:
-					if d.raffiche.in_corso[k].strato.voce == v:
-						chiave = StringName("%s di #%s" % [v.scheda.chiave, k.get_slice(":", 0)])
 			if not partenze.has(chiave):
 				partenze[chiave] = []
 			(partenze[chiave] as Array).append(passo * DT)

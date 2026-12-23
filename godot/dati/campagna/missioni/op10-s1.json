@@ -92,7 +92,7 @@
   {"id": "chi_sei", "se": {"tipo": "dopo", "innesco": "salvo", "secondi": 6.5}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.chi_sei"}]},
   {"id": "fine", "se": {"tipo": "dopo", "innesco": "chi_sei", "secondi": 4.5}, "allora": [{"tipo": "compito", "gruppo": "due", "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-60, 40, 10]}}]},
   {"id": "bucato", "se": {"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 7}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.bucato", "urgente": true}]},
-  {"id": "perso", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 170}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.perso", "da": "due", "urgente": true}]},
+  {"id": "perso", "se": {"tipo": "tutte", "di": [{"tipo": "evento", "evento": "COLPO_NAVE", "chi": "dumbo", "almeno": 120}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "salvo", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.perso", "da": "due", "urgente": true}]},
   {"id": "in_coda", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "zero_a", "secondi": 4}, {"tipo": "inseguito", "chi": "giocatore", "da": ["a"], "entro_m": 520, "secondi": 2}]}, "ripete_ogni_s": 40, "volte": 2, "allora": [{"tipo": "radio", "battuta": "op10-s1.radio.in_coda", "da": "due", "urgente": true}]}
  ],
  "ripiego_modelli": {"yukikaze": "fubuki", "hatsushimo": "fubuki"},

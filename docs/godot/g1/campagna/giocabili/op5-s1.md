@@ -47,7 +47,7 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 0:11 |  | capo: «Arrivano uno stormo dietro l'altro. Li attraversiamo tutti, muso contro muso.» |
 | 0:18 |  | capo: «Due, il capofila è tuo. Mira ai vetri, è lì che stanno i piloti.» |
 | 0:24 |  | capo: «Ora! Spara!» |
-| 0:27 |  | capo: «Vira!» |
+| 0:27 |  | capo: «Rompi!» |
 | 0:31 | comincia la fase in_mezzo |  |
 | 0:32 |  | quattro: «Ci siamo passati in mezzo! Hai visto quanto vicino?» |
 | 0:33 | cade a (giocatore) |  |

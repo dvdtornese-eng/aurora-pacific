@@ -1,5 +1,5 @@
 {
- "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = 35,55 N 140,05 E, al centro della baia (mappa tokyo). Tre pezzi nella stessa mappa, uniti da due salti sul nero: il ponte della Hornet in alto mare, la costa a est di Tokyo, la baia con la fabbrica. Il gesto nuovo: partire quando la prua della nave ricomincia a salire. I tempi degli inneschi «scende_…» e «sale_…» sono misurati sul beccheggio di questa nave in questa missione, che è sempre lo stesso: se cambiano nave, mare, nodi, lunghezza o numero dei gruppi vanno misurati di nuovo (lo dice la prova `prova_doolittle_la_prua`). Tutti i numeri sono scelte di gioco da tarare, tranne quelli in «storici». Il cacciatorpediniere di scorta è il Balch (classe Porter), per la scorta di quel giorno [DA VERIFICARE]: un Fletcher entrò in servizio solo a giugno 1942.",
+ "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = 35,55 N 140,05 E, al centro della baia (mappa tokyo). Tre pezzi nella stessa mappa, uniti da due salti sul nero: il ponte della Hornet in alto mare, la costa a est di Tokyo, la baia con la fabbrica. Il gesto nuovo: partire quando la prua della nave ricomincia a salire. I tempi degli inneschi «scende_…» e «sale_…» sono misurati sul beccheggio di questa nave in questa missione, che è sempre lo stesso: se cambiano nave, mare, nodi, lunghezza o numero dei gruppi vanno misurati di nuovo (lo dice la prova `prova_doolittle_la_prua`). Tutti i numeri sono scelte di gioco da tarare, tranne quelli in «storici».",
  "id": "op2-m1",
  "formato": 8,
  "durata_prevista_s": [180, 420],
@@ -7,7 +7,7 @@
  "ambiente": {"mappa": "tokyo", "data": "1942-04-18", "fuso": 9, "lat": 35.55, "lon": 140.05, "ora": 9.33, "livello": 2.0, "foschia": 0.85, "vento": [1.3, 0, 0.75], "rovesci": 3},
  "area": {"centro": [54000, 28500], "raggio_m": 10000, "tetto_m": 2500, "richiamo": "op2-m1.radio.torna"},
  "regole": {"attaccanti_sul_giocatore_max": 1},
- "ripiego_modelli": {"hornet": "yorktown", "enterprise": "yorktown", "balch": "porter"},
+ "ripiego_modelli": {"hornet": "yorktown", "enterprise": "yorktown"},
  "punti": {
   "fabbrica": [-28945, 5, 3800],
   "campo": [-25750, 300, -620],
@@ -25,7 +25,7 @@
   {"id": "hornet", "tipo": "hornet", "classe": "portaerei", "parte": "usa", "pos": [56500, 0, 30000], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
   {"id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [57600, 0, 28700], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
   {"id": "northampton", "tipo": "northampton", "classe": "incrociatore", "parte": "usa", "pos": [54800, 0, 30400], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
-  {"id": "balch", "tipo": "balch", "classe": "cacciatorpediniere", "parte": "usa", "pos": [55700, 0, 28300], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}}
+  {"id": "fletcher", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [55700, 0, 28300], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [
   {"id": "officina", "tipo": "magazzini", "parte": "giappone", "pos": [-28795, 3800], "rotta": 0, "raggio_m": 45, "bombe_per_cadere": 1, "brucia": "grande"},
@@ -44,7 +44,7 @@
   {"id": "bordo_leggere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
   {"id": "bordo_cannoni_northampton", "parte": "usa", "nave": "northampton", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
   {"id": "bordo_leggere_northampton", "parte": "usa", "nave": "northampton", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
-  {"id": "bordo_cannoni_balch", "parte": "usa", "nave": "balch", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
+  {"id": "bordo_cannoni_fletcher", "parte": "usa", "nave": "fletcher", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
  "segna": [{"cosa": "sedici", "dopo": "su_dal_ponte", "fino": "salto_costa"}, {"cosa": "entroterra", "dopo": "salto_costa", "fino": "salto_baia"}, {"cosa": "fabbrica", "dopo": "salto_baia", "fino": "su"}, {"cosa": "ovest", "dopo": "via"}],
  "obiettivi": [

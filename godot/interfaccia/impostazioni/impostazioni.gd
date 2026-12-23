@@ -294,13 +294,8 @@ func _accesso(c: VBoxContainer, p: float) -> void:
 ## un testo lungo che scorre col dito, con la rotella e con le frecce
 func _crediti(p: float) -> RichTextLabel:
 	var t: RichTextLabel = RichTextLabel.new()
-	t.bbcode_enabled = true
+	t.bbcode_enabled = false
 	t.text = Riconoscimenti.tutto()
-	# i titoli sono collegamenti alla pagina dell'autore: si aprono con un tocco, non mentre si scorre
-	var trascinato: Array[float] = [0.0]
-	t.meta_clicked.connect(func(meta: Variant) -> void:
-		if trascinato[0] < 12.0 * p:
-			OS.shell_open(str(meta)))
 	t.focus_mode = Control.FOCUS_ALL
 	t.add_theme_font_override("normal_font", TemaUI.note())
 	t.add_theme_font_size_override("normal_font_size", int(12.0 * p))
@@ -309,12 +304,6 @@ func _crediti(p: float) -> RichTextLabel:
 	f.draw_center = false
 	t.add_theme_stylebox_override("focus", f)
 	t.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
-			trascinato[0] = 0.0
-		elif e is InputEventScreenDrag:
-			trascinato[0] += (e as InputEventScreenDrag).relative.length()
-		elif e is InputEventMouseMotion and (e as InputEventMouseMotion).button_mask != 0:
-			trascinato[0] += (e as InputEventMouseMotion).relative.length()
 		var barra: VScrollBar = t.get_v_scroll_bar()
 		var passo: float = 0.0
 		if e.is_action_pressed(&"ui_down", true) and barra.value < barra.max_value - barra.page - 1.0:

@@ -26,7 +26,7 @@ const AEREI: Dictionary[String, Dictionary] = {
 	"usa": {"caccia": "f6f", "siluranti": "tbf", "bombardieri": "b25", "siluro": "siluro_mk13", "bombe": "bombe_500_x4"},
 }
 ## la nostra flotta: portaerei, scorta, cannoni
-const FLOTTA: Dictionary[String, Array] = {"usa": ["yorktown", "sims"], "giappone": ["hiryu", "fubuki"]}
+const FLOTTA: Dictionary[String, Array] = {"usa": ["yorktown", "fletcher"], "giappone": ["hiryu", "fubuki"]}
 
 
 static func tema(n: int) -> String:

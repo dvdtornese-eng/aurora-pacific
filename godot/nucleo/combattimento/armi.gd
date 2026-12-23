@@ -126,7 +126,6 @@ class Armamento:
 
 var elenco: Array[Arma] = []
 var profili: Dictionary = {}
-var giocatore: Dictionary = {}                  ## quanto fanno male i colpi di chi gioca (dati/volo/tiro.json)
 var _indici: Dictionary = {}
 var _varianti: Dictionary = {}
 var _convergenza: float = 250.0
@@ -135,7 +134,6 @@ var _convergenza: float = 250.0
 func _init() -> void:
 	var tiro: Dictionary = DatiAerei.leggi_json(PATH_TIRO)
 	profili = tiro["profili"]
-	giocatore = tiro["giocatore"]
 	_convergenza = tiro["convergenza_m"]
 	for chiave: StringName in DatiAerei.elenco(CARTELLA):
 		var d: Dictionary = DatiAerei.leggi_json(CARTELLA + chiave + ".json")

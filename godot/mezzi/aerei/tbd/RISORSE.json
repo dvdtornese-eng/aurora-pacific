@@ -5,7 +5,7 @@
    "origine": "https://sketchfab.com/3d-models/douglas-tbd-devastator-5e8ae7e285d74f59b77fcbbd6a351f96 «Douglas TBD Devastator»",
    "autore": "helijah (Sketchfab)",
    "licenza": "cc-by-4.0",
-   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/componi.py, rifinisci.py e prepara_aereo.py e la ricetta tbd.json: ali aperte sul loro perno, ruote retratte, pezzi uniti in un solido, motore alleggerito, parti mobili tagliate, livree dipinte, versione da lontano. Carrello rimesso a parte e animato con strumenti/modelli/carrello_fuso.py (pezzi dell'originale).",
+   "modifiche": "Modificato in Blender 5.3 con strumenti/modelli/componi.py, rifinisci.py e prepara_aereo.py e la ricetta tbd.json: ali aperte sul loro perno, ruote retratte, pezzi uniti in un solido, motore alleggerito, parti mobili tagliate, livree dipinte, versione da lontano.",
    "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab"
   },
   {

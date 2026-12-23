@@ -90,7 +90,7 @@
     },
     {
      "en": "Shoot until he fills your sight. Then break, or you'll hit him.",
-     "it": "Spara finché riempie il mirino. Poi stacca, o ci finisci addosso."
+     "it": "Spara finché riempie il mirino. Poi rompi, o ci finisci addosso."
     }
    ]
   },
@@ -124,7 +124,7 @@
     },
     {
      "en": "Line him up early, hold it, and break late.",
-     "it": "Mettilo in mira presto, tieni, e stacca tardi."
+     "it": "Mettilo in mira presto, tieni, e rompi tardi."
     }
    ]
   },
@@ -181,7 +181,7 @@
   "op5-s1.radio.rompi_1": {
    "voce": "capo",
    "en": "Break!",
-   "it": "Vira!"
+   "it": "Rompi!"
   },
   "op5-s1.radio.rompi_2": {
    "voce": "capo",

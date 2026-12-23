@@ -142,13 +142,14 @@
  "fonti": {
   "livrea": "T-16 nero di Waldron e T-5 del VT-8: foto della Hornet del 15 maggio 1942 (Wikimedia Commons, TBD_T-5_VT-8_CV-8_15May42) e modelingmadness.com; stelle senza rosso e timone senza strisce dal 15 maggio 1942: USNI Naval History, agosto 2002; T-1 bianco del VT-2 al Mar dei Coralli: hobbymasterarchive.org SM8011; numeri dei velivoli: elenco di Lynn Ritger, 109lair.hobbyvista.com"
  },
+ "carrello": "retratto: le ruote sporgono a metà sotto l'ala, come sull'aereo vero",
  "materiali": [
   "vernice",
   "vetro",
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 39893,
+  "vicino": 39195,
   "lontano": 2524
  },
  "texture_px": 4096,

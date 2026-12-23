@@ -3300,8 +3300,6 @@
   }
  ],
  "ritocchi_pelle": [
-  {"scatola": [[-0.36, 0.36], [-0.2, -0.08], [-0.46, 0.65]], "verso": [0, 1, 0], "fai": "vernicia", "colore": "#35443a", "ruvido": 0.85, "rilievo": false, "nodi": ["Corpo"]},
-    {"scatola": [[-0.36, 0.36], [-0.14, 0.2], [-0.45, -0.33]], "verso": [0, 0, 1], "fai": "vernicia", "colore": "#2a362f", "ruvido": 0.85, "rilievo": false, "nodi": ["Corpo"]},
   {
    "scatola": [
     [

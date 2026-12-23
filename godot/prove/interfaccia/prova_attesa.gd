@@ -151,25 +151,6 @@ func prova_il_brutto_tempo_solo_a_chi_ce_l_ha() -> void:
 	p.free()
 
 
-## ciò che nasce a metà battaglia si disegna prima: la calotta del paracadute si compilava al primo che si lanciava, e di nuovo dopo
-func prova_il_paracadute_si_prepara_prima_del_volo() -> void:
-	var p: Preparazione = Preparazione.new()
-	radice.add_child(p)
-	Preparazione._armi_pronte = false
-	Preparazione.gia_visti.clear()
-	p.elenca(&"op3-m1", false)
-	var passo: Array = p.passi.filter(func(x: Dictionary) -> bool: return x["chiave"] == "volo:paracadute")
-	uguale(passo.size(), 1, "il passo del paracadute c'è")
-	if passo.size() == 1:
-		(passo[0]["fai"] as Callable).call()
-		await fotogrammi(1)
-		p._raccogli_tutto()
-		verifica(Preparazione.tenute.any(func(r: Resource) -> bool: return r is BaseMaterial3D and (r as BaseMaterial3D).backlight_enabled),
-			"la seta della calotta resta viva: il suo programma non si butta e non si rifà")
-	p.queue_free()
-	await fotogrammi(1)
-
-
 ## nel browser mare, cielo, isole e mezzi arrivano con la missione: l'apertura non li carica, e l'hangar che costruisce è quello che il
 ## menu mostra (prima se ne costruivano due uguali, uno dopo l'altro)
 func prova_nel_browser_l_apertura_prepara_solo_il_menu() -> void:

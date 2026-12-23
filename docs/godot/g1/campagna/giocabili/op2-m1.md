@@ -30,9 +30,9 @@
 | hornet | portaerei | 56500, 30000 | 300 | 20 |
 | enterprise | portaerei | 57600, 28700 | 300 | 20 |
 | northampton | incrociatore | 54800, 30400 | 300 | 20 |
-| balch | cacciatorpediniere | 55700, 28300 | 300 | 20 |
+| fletcher | cacciatorpediniere | 55700, 28300 | 300 | 20 |
 
-Finché manca il modello giusto: `hornet` usa `yorktown`, `enterprise` usa `yorktown`, `balch` usa `porter`.
+Finché manca il modello giusto: `hornet` usa `yorktown`, `enterprise` usa `yorktown`.
 
 ## Come va, secondo per secondo
 

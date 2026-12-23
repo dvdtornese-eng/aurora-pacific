@@ -22,7 +22,7 @@
   ]
  ],
  "scena": "res://mezzi/navi/atlanta/atlanta.tscn",
- "dal": "1941-12-24",
+ "dal": "1941-12-07",
  "al": "1945-08-15",
  "licenza": "meshy",
  "triangoli": {
@@ -146,7 +146,6 @@
   "Sovrastrutture del New Orleans."
  ],
  "fonti": {
-  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Atlanta-class_cruiser",
   "forma": "ricavata dal modello «minneapolis» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }

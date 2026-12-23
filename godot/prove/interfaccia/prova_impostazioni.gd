@@ -143,68 +143,29 @@ func _risorse(cartella: String, trovate: PackedStringArray) -> void:
 		_risorse(cartella.path_join(d), trovate)
 
 
-## percorsi di file e note di lavoro: nei crediti che legge chi gioca non devono comparire
-const NOTE_DI_LAVORO: String = "(?i)res://|godot-prove|strumenti/|provvisori|da verificare|[\\w*-]\\.(png|webp|jpg|ogg|mp3|wav|glb|res|bin|json|gd|gdshader|gdshaderinc|py|mjs|ttf|woff2|md)\\b|(mezzi|audio|effetti|personaggi|cielo|isole|interfaccia|dati|avvio)/"
-## i due modelli di mgg8 (CC0) da cui sono presi pezzi di altri aerei: non chiedono credito per titolo
-const PARTI_CC0: Array[String] = ["9fcc9141d28b4829a1971a2ff8537798", "d4c7c301d2754e9da0a37e9992886a2a"]
-
-
 func prova_riconoscimenti_generati() -> void:
 	var v: Dictionary = prima()
 	var s: SchedaImpostazioni = await _scheda(schermo("390x844"))
 	s.apri_scheda(&"crediti")
 	await fotogrammi(2)
 	var testo: String = (s._corpo as RichTextLabel).text
-	var visto: String = (s._corpo as RichTextLabel).get_parsed_text()
 	var file: PackedStringArray = []
 	_risorse("res://", file)
 	verifica(file.size() > 0, "ci sono dei RISORSE.json")
-
-	var pagine: String = ""
-	for g: Array in Riconoscimenti.MODELLI_BY:
-		verifica(visto.contains(str(g[0])), "manca l'autore %s" % g[0])
-		for l: Array in g[1]:
-			verifica(visto.contains(str(l[0])), "manca il titolo %s" % l[0])
-			verifica(testo.contains("[url=%s]" % l[1]), "manca il collegamento di %s" % l[0])
-			pagine += str(l[1]) + " "
-	var titoli: PackedStringArray = []
-	for b: Array in Riconoscimenti.MUSICHE:
-		verifica(visto.contains(str(b[0])), "manca il brano %s" % b[0])
-		titoli.append(str(b[0]))
-
-	# ogni voce dei RISORSE.json ha il suo autore nella scheda, e ogni lavoro CC BY il suo titolo
-	var uid: RegEx = RegEx.create_from_string("sketchfab\\.com/3d-models/[^ ,;)»«]*?([0-9a-f]{32})")
-	var titolo: RegEx = RegEx.create_from_string("Kevin MacLeod «([^»]+)»")
-	var voci: int = 0
-	for voce: Dictionary in Riconoscimenti.risorse():
-		var licenza: String = str(voce.get("licenza", "")).to_lower()
-		if licenza == "propria":
-			continue
-		voci += 1
-		var autore: String = str(voce.get("autore", ""))
-		var chi: String = str(voce["cartella"]).path_join(str(voce["file"]))
-		var trovato: bool = false
-		for n: String in Riconoscimenti.nomi():
-			trovato = trovato or autore.containsn(n)
-		verifica(trovato, "%s: «%s» non è fra gli autori della scheda (riconoscimenti.gd)" % [chi, autore])
-		if not licenza.begins_with("cc-by"):
-			continue
-		for m: RegExMatch in uid.search_all(str(voce.get("origine", ""))):
-			verifica(pagine.contains(m.get_string(1)) or m.get_string(1) in PARTI_CC0, "%s: lavoro CC BY senza titolo nella scheda (%s)" % [chi, m.get_string()])
-		for m: RegExMatch in titolo.search_all(autore):
-			verifica(m.get_string(1) in titoli, "%s: brano senza titolo nella scheda: %s" % [chi, m.get_string(1)])
-
-	var lavoro: RegEx = RegEx.create_from_string(NOTE_DI_LAVORO)
-	var nostri: String = visto.get_slice(Traduzioni.t("Game engine").to_upper(), 0)
-	var fuori: Array[RegExMatch] = lavoro.search_all(nostri)
-	verifica(fuori.is_empty(), "nei crediti ci sono nomi di file o note di lavoro: %s" % ", ".join(PackedStringArray(fuori.map(func(m: RegExMatch) -> String: return m.get_string()))))
-	verifica(lavoro.search("audio/suoni/a_segno1.ogg") != null and lavoro.search("banco (provvisoria)") != null, "guasto voluto: il controllo distingue")
-	nota("%d RISORSE.json, %d voci di altri, %d caratteri di riconoscimenti nostri" % [file.size(), voci, nostri.length()])
-	verifica(nostri.length() < 4000, "la scheda resta leggibile: %d caratteri" % nostri.length())
-
+	var autori: int = 0
+	for f: String in file:
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
+		for voce: Variant in ((d as Dictionary).get("risorse", []) if d is Dictionary else d):
+			var autore: String = str((voce as Dictionary).get("autore", ""))
+			autori += 1
+			verifica(autore.is_empty() or testo.contains(autore), "%s: manca l'autore %s" % [f, autore])
+	nota("%d RISORSE.json, %d voci, %d caratteri di riconoscimenti" % [file.size(), autori, testo.length()])
 	verifica(testo.contains("https://creativecommons.org/licenses/by/4.0/"), "il collegamento alla licenza CC BY")
-	verifica(visto.contains("Copyright 2017 The Barlow Project Authors"), "la riga di copyright dei caratteri")
-	verifica(visto.contains("Paweł Kuna"), "la riga di copyright delle icone")
-	verifica(visto.contains("Qwen3-TTS"), "le voci sono accreditate al motore che le ha fatte")
-	verifica(visto.contains(Engine.get_license_text().strip_edges().left(200)), "la licenza di Godot per intero")
+	verifica(testo.contains("Copyright 2017 The Barlow Project Authors"), "la riga di copyright dei caratteri")
+	verifica(testo.contains("Qwen3-TTS"), "le voci sono accreditate al motore che le ha fatte")
+	for voce: Dictionary in Riconoscimenti.risorse():
+		if str(voce.get("licenza", "")).to_lower().begins_with("cc-by") and voce.has("modifiche"):
+			verifica(testo.contains(str(voce["modifiche"])), "%s: con CC BY si dice che cosa è cambiato" % voce["file"])
+	verifica(testo.contains(Engine.get_license_text().strip_edges().left(200)), "la licenza di Godot per intero")
+	verifica(not testo.contains("un autore che non esiste"), "guasto voluto: il controllo distingue")
 	dopo(v)

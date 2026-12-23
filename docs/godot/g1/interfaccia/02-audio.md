@@ -268,6 +268,4 @@ originali ci sono: G04-23 e G04-26), gomme e carrello (mancano gli eventi). Da a
   sirene e colpi a segno si sentono. La prova chiude i colpi singoli quando finirebbero nel gioco (corre più in fretta del tempo vero).
 - `node strumenti/interfaccia/web/prova-web.mjs --giro=suoni`: registra dall'uscita del browser, in formato iPhone, menu, hangar,
   briefing e volo; controlla che si senta e che non ci sia un fischio fisso. Le registrazioni restano in `WEB_LAVORO/suoni`.
-- Cannoni (23/12 notte): `cannoni()` in `prepara_suoni.py` monta botta, schiocco e rimbombo da originali CC0; la contraerea ha il suo colpo.
-  Da lontano suonano `*_lontano` (riga `SALVA_NAVE` e `armi.colpi_lontani` in `suoni.json`).
 
