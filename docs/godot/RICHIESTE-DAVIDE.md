@@ -26,7 +26,8 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Solo web app, le altre app quando lo dice lui |
 | 22/12 | Modelli e sforzo scelti per costo ed efficacia: Opus 5.6 per unione e scelte difficili, Sonnet 5.6 per il resto, Haiku 5.5 per le prove |
 | 22/12 | A ogni aggiornamento: gate corrente, cosa manca, prossima azione; solo lavoro che chiude il gate |
-| 22/12 | Fase di prova, finché non dice altro: il giocatore non subisce danni e la campagna è tutta aperta |
+| 22/12 | Fase di prova, finché non dice altro: il giocatore non subisce danni dai colpi e la campagna è tutta aperta (dal 23/12 lo schianto non è più protetto) |
+| 23/12 | Niente che impedisca di schiantarsi: «PULL UP» avvisa soltanto, chi sbaglia si schianta, e ci si deve poter posare e ripartire |
 | 22/12 | Campagna 1941-45; voci in inglese e giapponese con sottotitoli nella lingua di chi gioca; niente account Apple a pagamento |
 
 ## Richieste
@@ -91,7 +92,8 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Voci meno metalliche | da provare (online il 23/12, voci nuove Qwen) | «Far parlare i personaggi» |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | |
 | 22/12 | La colonna sonora si deve sentire | in corso | «Migliorare suoni» |
-| 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare | «Volare raso terra» |
+| 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare (il cuscino che teneva su l'aereo è tolto il 23/12) | «Volare raso terra» |
+| 23/12 | «Togli il blocco»: ci si schianta davvero (terra, mare, navi), si atterra e si decolla | da provare | volo |
 | 22/12 | Prendere spunto dal vecchio gioco, molto più movimentato | da provare | «Riempire ogni battaglia» |
 | 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | da provare | «Riempire ogni battaglia» |
 | 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | da provare | «Guidare il giocatore» |
