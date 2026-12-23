@@ -66,6 +66,26 @@ func _passi(quanti: int) -> void:
 		_passo()
 
 
+## senza schermo la finestra delle prove è di 64 punti: per dire dove cade un segno serve un telefono
+func _telefono(formato: String = "iphone-di-lato") -> Vector2i:
+	var w: Window = radice.get_tree().root
+	var prima: Vector2i = w.size
+	var f: Array = Banco.FORMATI[formato]
+	var punti: Vector2 = Vector2(f[0] as Vector2i)
+	HudVolo.punto_prova = 1.0 / minf(punti.x / 1280.0, punti.y / 720.0)
+	HudVolo.sicura_prova.assign(f[1])
+	HudVolo.tocco_prova = f[2]
+	w.size = f[0]
+	return prima
+
+
+func _via_il_telefono(prima: Vector2i) -> void:
+	HudVolo.punto_prova = 0.0
+	HudVolo.sicura_prova.clear()
+	HudVolo.tocco_prova = -1
+	radice.get_tree().root.size = prima
+
+
 ## di quanto, in gradi, la camera guarda lontano da un punto della scena
 func _fuori(p: Vector3) -> float:
 	var c: Camera3D = scena.regia.camera
@@ -269,6 +289,7 @@ func _segnato(id: int) -> int:
 
 
 func prova_due_tocchi_sull_occhio_scelgono_il_nemico() -> void:
+	var prima: Vector2i = _telefono()
 	_apri_volo(_due_nemici())
 	_metti(Vector3(0.0, 3000.0, 0.0), Vector3(0.0, 0.0, -90.0))
 	var v: VistaBersaglio = scena.regia.bersaglio
@@ -302,6 +323,79 @@ func prova_due_tocchi_sull_occhio_scelgono_il_nemico() -> void:
 	_passi(3)
 	verifica(not v.scelto and v.chi != primo, "caduto lui la scelta si scioglie")
 	_chiudi_volo()
+	_via_il_telefono(prima)
+
+
+## rimette l'altro aereo rispetto al mio (dietro, di lato, in su) col muso dove si dice, senza far avanzare la battaglia
+func _alle_spalle(lui: Aereo, dietro: float, lato: float, muso_su_di_me: bool) -> void:
+	var io: Aereo = battaglia.giocatore
+	lui.pos = io.pos - io.avanti() * dietro + io.assetto * Vector3.RIGHT * lato
+	var verso: Vector3 = (io.pos - lui.pos).normalized() * (1.0 if muso_su_di_me else -1.0)
+	lui.vel = verso * 90.0
+	lui.assetto = Basis.looking_at(verso, Vector3.UP).get_rotation_quaternion()
+	for x: VistaMezzo in scena.viste.values():
+		x.passo_fatto()
+		x.stacca()
+	scena._process(1.0 / 60.0)
+
+
+## il segno di chi è in coda, se c'è
+func _coda(id: int) -> RefCounted:
+	var hud: HudVolo = scena.find_child("Hud", true, false) as HudVolo
+	hud.aggiorna(1.0 / 60.0)
+	for i: int in hud.segni.quanti:
+		var s: RefCounted = hud.segni.segni[i]
+		if s.id == id and s.specie == hud.segni.Specie.CODA:
+			return s
+	return null
+
+
+func _raffica(id: int) -> void:
+	var e: Evento = Evento.new(Evento.Tipo.SPARO)
+	e.chi = id
+	(scena.find_child("Hud", true, false) as HudVolo).evento(e)
+
+
+func prova_chi_ti_spara_in_coda_ha_un_segno_dalla_sua_parte() -> void:
+	var prima: Vector2i = _telefono()
+	_apri_volo([_gruppo("caccia", "a6m", "giappone", 1, [0, 3000, 900], 0, {"tipo": "naviga"})])
+	_metti(Vector3(0.0, 3000.0, 0.0), Vector3(0.0, 0.0, -90.0))
+	_passi(5)
+	var lui: Aereo = null
+	for a: Aereo in battaglia.aerei:
+		if a != battaglia.giocatore:
+			lui = a
+	var hud: HudVolo = scena.find_child("Hud", true, false) as HudVolo
+	_alle_spalle(lui, 250.0, 90.0, true)
+	for i: int in 90:
+		hud.aggiorna(1.0 / 60.0)
+	verifica(_coda(lui.id) == null, "senza raffiche non c'è nessun avviso")
+	_raffica(lui.id)
+	var destra: RefCounted = _coda(lui.id)
+	verifica(destra != null, "spara da dietro: compare il segno")
+	if destra != null:
+		verifica(destra.p.x > hud.segni.dim().x * 0.5 and destra.p.y > hud.segni.dim().y * 0.5, "in basso a destra, dalla parte sua (%s)" % str(destra.p))
+	verifica(_segnato(lui.id) != hud.segni.Specie.FRECCIA, "al posto della freccia, non insieme")
+	_alle_spalle(lui, 250.0, -90.0, true)
+	_raffica(lui.id)
+	var sinistra: RefCounted = _coda(lui.id)
+	verifica(sinistra != null and sinistra.p.x < hud.segni.dim().x * 0.5, "a sinistra se viene da sinistra")
+	_alle_spalle(lui, 250.0, 0.0, false)
+	_raffica(lui.id)
+	verifica(_coda(lui.id) == null, "col muso altrove non mi sta attaccando")
+	_alle_spalle(lui, -250.0, 0.0, true)
+	_raffica(lui.id)
+	verifica(_coda(lui.id) == null, "di fronte si vede: niente avviso")
+	_alle_spalle(lui, 1200.0, 0.0, true)
+	_raffica(lui.id)
+	verifica(_coda(lui.id) == null, "da troppo lontano i colpi non arrivano")
+	_alle_spalle(lui, 250.0, 0.0, true)
+	_raffica(lui.id)
+	for i: int in int(hud.segni.CODA_RESTA * 60.0) + 5:
+		hud.aggiorna(1.0 / 60.0)
+	verifica(_coda(lui.id) == null, "smesso di sparare il segno se ne va")
+	_chiudi_volo()
+	_via_il_telefono(prima)
 
 
 func prova_il_tasto_col_dito_e_sulla_tastiera() -> void:

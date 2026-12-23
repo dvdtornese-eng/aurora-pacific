@@ -770,6 +770,8 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 func evento(e: Evento) -> void:
 	var io: Aereo = Sessione.partita.giocatore if Sessione.partita != null else null
 	obiettivi.evento(e, io.id if io != null else -1)
+	if e.tipo == Evento.Tipo.SPARO and io != null and e.chi != io.id:
+		segni.ha_sparato(e.chi)
 	if io != null and e.da == io.id and e.chi != io.id:
 		if e.tipo in [Evento.Tipo.COLPO_AEREO, Evento.Tipo.COLPO_NAVE, Evento.Tipo.NAVE_COLPITA, Evento.Tipo.SILURO_A_SEGNO]:
 			segni.a_segno(false)

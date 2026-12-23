@@ -52,7 +52,13 @@ const MUTO_S: float = 2.0              ## s senza un segno da seguire prima che 
 static var SENZA_ARMI: Armi.Arma = Armi.Arma.new()   ## chi non ha armi fisse ha comunque un mirino
 
 enum Forma { AEREO, NAVE, TERRA }      ## cerchio, quadrato, rombo: che cos'è, anche per chi non distingue i colori
-enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI, LUOGO }
+enum Specie { RIQUADRO, PUNTO, AMICO, FRECCIA, MIRA, ANTICIPO, OBIETTIVO, OBIETTIVO_FUORI, LUOGO, CODA }
+
+## chi mi sta in coda e spara (Davide, 23/12, come in Ace Combat): un segno sul bordo, dalla parte dove sta
+const CODA_DIST: float = 700.0       ## m: più lontano i suoi colpi non arrivano
+const CODA_DIETRO: float = 0.35      ## coseno: oltre una decina di gradi dietro il mio traverso
+const CODA_MIRA: float = 0.93        ## coseno: il suo muso è su di me entro una ventina di gradi
+const CODA_RESTA: float = 1.2        ## s dopo l'ultima raffica: fra una e l'altra il segno non sfarfalla
 
 
 class Segno extends RefCounted:
@@ -95,6 +101,7 @@ var difesi: PackedInt32Array = []      ## installazioni da difendere
 var suolo_m: float = 0.0               ## terreno scritto nella missione (vedi `suolo_sotto`)
 var pochi: bool = false                ## schermo a tocco: lo spazio è poco e si guarda il cielo
 var senza_frecce: bool = false         ## bussola e carta guaste: niente frecce verso ciò che non si vede
+var _spari: Dictionary[int, float] = {}  ## id -> secondi che gli restano da «sta sparando»
 var _colpo: float = 0.0                ## secondi che restano ai trattini del colpo a segno
 var _abbattuto: bool = false           ## quelli rossi: è andato giù
 var _dist_mira: float = 300.0
@@ -171,6 +178,19 @@ func segnabile(m: Mezzo) -> bool:
 
 
 ## un caccia o un mitragliere nemico che ha preso di mira il giocatore, gli è vicino e gli punta il muso addosso
+func ha_sparato(id: int) -> void:
+	_spari[id] = CODA_RESTA
+
+
+## dietro di me, col muso su di me e abbastanza vicino da prendermi
+static func in_coda(a: Aereo, io: Aereo) -> bool:
+	var v: Vector3 = a.pos - io.pos
+	var d: float = v.length()
+	if a.squadra == io.squadra or d > CODA_DIST or d < 1.0:
+		return false
+	return io.avanti().dot(v / d) < -CODA_DIETRO and a.avanti().dot(-v / d) > CODA_MIRA
+
+
 static func mi_attacca(a: Aereo, io: Aereo) -> bool:
 	if a.squadra == io.squadra or a.intento.bersaglio != io.id:
 		return false
@@ -254,6 +274,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	quanti = 0
 	bersaglio = -1
 	_colpo = maxf(0.0, _colpo - delta)
+	for id: int in _spari.keys():
+		_spari[id] -= delta
+		if _spari[id] <= 0.0:
+			_spari.erase(id)
 	var io: Aereo = partita.giocatore if partita != null else null
 	if io == null or camera == null or partita.finita:
 		if not _vuoto:
@@ -407,6 +431,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 			fuori.append([d, m.id, _verso(occhio, p)])
 
 	_sfoltisci(riquadri)
+	var alle_spalle: Dictionary[int, bool] = _in_coda(partita, io, scena, occhio, dentro)
 
 	# le frecce: i nemici fuori vista più vicini; chi è stato scelto passa davanti a tutti
 	fuori.sort_custom(_piu_vicino)
@@ -419,7 +444,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 		if angoli.size() >= (1 if pochi else QUANTE_FRECCE):
 			break
 		var a: float = f[2]
-		if _gia_li(angoli, a):
+		if alle_spalle.has(f[1]) or _gia_li(angoli, a):
 			continue
 		angoli.append(a)
 		var s: Segno = _segno(Specie.FRECCIA, f[1], _sul_bordo(a, dentro))
@@ -443,6 +468,29 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_dimentica()
 	_vuoto = quanti == 0
 	queue_redraw()
+
+
+## chi spara da dietro: il più vicino (su computer i due più vicini). Il segno sta nella metà bassa del bordo: al centro se è dritto
+## in coda, verso il lato da cui viene. Torna chi lo ha, che così non ha anche la freccia
+func _in_coda(partita: Partita, io: Aereo, scena: ScenaVolo, occhio: Transform3D, dentro: Rect2) -> Dictionary[int, bool]:
+	var presi: Dictionary[int, bool] = {}
+	if _spari.is_empty() or not io.vivo or io.a_terra or senza_frecce:
+		return presi
+	var chi: Array = []
+	for a: Aereo in partita.aerei:
+		if _spari.has(a.id) and a.vivo and a.pare_nemico(io) and in_coda(a, io):
+			chi.append([io.pos.distance_squared_to(a.pos), a])
+	chi.sort_custom(_piu_vicino)
+	for i: int in mini(chi.size(), 1 if pochi else 2):
+		var a: Aereo = chi[i][1]
+		var l: Vector3 = occhio * _in_scena(a, scena)
+		var lato: float = atan2(l.x, maxf(l.z, 0.0))          # 0 dritto in coda, positivo a destra
+		var angolo: float = atan2(cos(lato), sin(lato))
+		var s: Segno = _segno(Specie.CODA, a.id, _sul_bordo(angolo, dentro))
+		s.angolo = angolo
+		s.colore = TemaUI.nemico()
+		presi[a.id] = true
+	return presi
 
 
 ## una formazione lontana è un mucchio di segni uno sull'altro: dove se ne vedrebbero due attaccati ne resta uno, e dentro un riquadro
@@ -858,6 +906,8 @@ static func _riquadro_figura(che: StringName) -> Rect2:
 			return Rect2(35, -16, 10, 32)
 		&"freccia", &"obiettivo_cerchio":
 			return Rect2(-20, -20, 40, 40)
+		&"coda":
+			return Rect2(-18, -22, 40, 44)
 	return Rect2(-13, -13, 26, 26)
 
 
@@ -872,6 +922,11 @@ func _disegna_figura(p: Control, che: StringName) -> void:
 			p.call(&"poli", PackedVector2Array([Vector2(13, 0), Vector2(-6, -9), Vector2(-2, 0), Vector2(-6, 9)]), Color.WHITE, Color(SCURO, 0.85), 1.2)
 		&"arco":
 			p.call(&"arco", Vector2.ZERO, 40.0, -0.3, 0.3, Color.WHITE, 1.2)
+		&"coda":
+			# due punte una dietro l'altra: non si confonde con la freccia dei nemici fuori vista
+			for x: float in [-9.0, 4.0]:
+				p.call(&"poli", PackedVector2Array([Vector2(x, -17), Vector2(x + 13, 0), Vector2(x, 17), Vector2(x - 4, 14), Vector2(x + 6, 0),
+					Vector2(x - 4, -14)]), Color.WHITE, Color(SCURO, 0.9), 1.4)
 		&"su", &"giu":
 			var v: float = -3.5 if che == &"su" else 3.5
 			p.call(&"poli", PackedVector2Array([Vector2(0, v), Vector2(-3.5, -v), Vector2(3.5, -v)]), CREMA, Color(0, 0, 0, 0.8))
@@ -879,7 +934,7 @@ func _disegna_figura(p: Control, che: StringName) -> void:
 
 func cataloga() -> void:
 	_figure.clear()
-	for che: StringName in [&"obiettivo_cerchio", &"obiettivo_punta", &"freccia", &"arco", &"su", &"giu"]:
+	for che: StringName in [&"obiettivo_cerchio", &"obiettivo_punta", &"freccia", &"arco", &"su", &"giu", &"coda"]:
 		_figura(che)
 	for w: float in [FILO, 1.4, FILO_FORTE, FILO_SCORTA, 2.2, 2.4]:
 		for spesso: float in [w, w + 1.4, w + 1.8]:
@@ -1037,6 +1092,8 @@ func _draw() -> void:
 						_barra_vita(sopra, RAGGI[0], s.vita, s.alfa, 14.0)
 			Specie.FRECCIA:
 				girato(_figura(&"freccia"), p, s.angolo, s.colore, s.lato)
+			Specie.CODA:
+				girato(_figura(&"coda"), p, s.angolo, Color(s.colore, 0.75 + 0.25 * sin(Time.get_ticks_msec() / 65.0)))
 			Specie.MIRA:
 				var col: Color = s.colore
 				if s.acceso:
