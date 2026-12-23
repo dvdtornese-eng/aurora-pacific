@@ -1,7 +1,9 @@
 extends RefCounted
 ## «Guarda il bersaglio» (Davide, 23/12, come in Ace Combat): finché si tiene il tasto la camera si gira verso il nemico agganciato,
 ## con l'aereo sempre in vista; un tocco breve è un'occhiata. Il bersaglio è l'ultimo agganciato dal mirino: resta lui anche quando
-## esce dal cerchio, finché è vivo. Se non c'è mai stato, il nemico più vicino. Solo occhio: non tocca la simulazione.
+## esce dal cerchio, finché è vivo. Se non c'è mai stato, il nemico più vicino.
+## Ripremuto mentre l'occhiata è ancora aperta (due tocchi) si passa al nemico successivo: da lì il bersaglio lo ha scelto chi
+## gioca, e il mirino non lo cambia più finché non cade o non se ne va. Solo occhio: non tocca la simulazione.
 
 const BREVE_S: float = 0.3            ## tenuto meno di così è un'occhiata
 const OCCHIATA_S: float = 1.8
@@ -9,6 +11,7 @@ const ENTRA_S: float = 0.22
 const ESCE_S: float = 0.18
 const PORTATA_ARIA: float = 8000.0    ## più lontano non è «il nemico di adesso»
 const PORTATA_ALTRI: float = 12000.0
+const ALTRI_NEL_GIRO: int = 6         ## fra navi e cose a terra si passa solo per le più vicine: un campo ha decine di baracche
 const DIETRO: float = 2.4             ## aperture alari
 const DIETRO_MINIMO: float = 24.0
 const SOPRA: float = 0.3
@@ -17,7 +20,9 @@ const FOV: float = 60.0
 var chi: int = -1                     ## id del bersaglio tenuto d'occhio, -1 = nessuno
 var quanto: float = 0.0               ## 0..1: quanto la vista ha preso il posto di quella di sempre
 var aperta: bool = false
+var scelto: bool = false              ## lo ha scelto chi gioca, coi due tocchi
 
+var _giro: PackedInt32Array = []      ## l'ordine in cui si passano, fissato al primo cambio: il più vicino non salta mentre si sfoglia
 var _premuto: bool = false
 var _da: float = 0.0                  ## da quanto è premuto
 var _resta: float = 0.0               ## s che restano all'occhiata
@@ -32,7 +37,13 @@ func chiudi() -> void:
 
 func azzera() -> void:
 	chiudi()
+	_lascia()
+
+
+func _lascia() -> void:
 	chi = -1
+	scelto = false
+	_giro.clear()
 
 
 static func _nemico(m: Mezzo, io: Aereo) -> bool:
@@ -74,15 +85,52 @@ static func scegli(p: Partita, tenuto: int = -1) -> int:
 	return meglio
 
 
+## chi si può scegliere, nell'ordine in cui si passa: prima gli aerei in volo, dal più vicino, poi le navi e le cose a terra
+static func in_giro(p: Partita) -> PackedInt32Array:
+	var io: Aereo = p.giocatore
+	var trovati: PackedInt32Array = []
+	if io == null:
+		return trovati
+	for gruppo: Array in [[[p.aerei], PORTATA_ARIA, 1000], [[p.navi, p.altri], PORTATA_ALTRI, ALTRI_NEL_GIRO]]:
+		var vicini: Array = []
+		for lista: Array in gruppo[0]:
+			for m: Mezzo in lista:
+				var d: float = io.pos.distance_to(m.pos)
+				if _nemico(m, io) and d < float(gruppo[1]) and not (m is Aereo and (m as Aereo).a_terra):
+					vicini.append([d, m.id])
+		vicini.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		for i: int in mini(vicini.size(), int(gruppo[2])):
+			trovati.append(vicini[i][1])
+	return trovati
+
+
+## il nemico dopo quello di adesso, saltando chi nel frattempo è caduto; -1 se non c'è nessuno
+func _successivo(p: Partita) -> int:
+	if _giro.is_empty() or not _giro.has(chi):
+		_giro = in_giro(p)
+	var da: int = _giro.find(chi)
+	for i: int in _giro.size():
+		var id: int = _giro[(da + 1 + i) % _giro.size()]
+		var m: Mezzo = trova(p, id)
+		if m != null and _nemico(m, p.giocatore):
+			return id
+	return -1
+
+
 ## il tasto va giù o torna su
 func premi(si: bool, p: Partita) -> void:
 	if si == _premuto:
 		return
 	_premuto = si
 	if si:
-		var trovato: int = scegli(p, chi)
+		# il secondo tocco, con l'occhiata del primo ancora aperta, passa al successivo
+		var cambia: bool = aperta and _resta > 0.0
+		if not cambia:
+			_giro.clear()
+		var trovato: int = _successivo(p) if cambia else scegli(p, chi)
 		if trovato < 0:
 			return
+		scelto = scelto or (cambia and trovato != chi)
 		chi = trovato
 		aperta = true
 		_da = 0.0
@@ -100,12 +148,12 @@ func avanza(p: Partita, delta: float) -> void:
 		return
 	# il mirino sceglie; mentre si guarda non si cambia: lo sguardo non salta da uno all'altro
 	var presa: Object = p.get(&"presa")
-	if not aperta and presa != null and int(presa.get(&"chi")) >= 0:
+	if not aperta and not scelto and presa != null and int(presa.get(&"chi")) >= 0:
 		chi = int(presa.get(&"chi"))
 	if chi >= 0:
 		var m: Mezzo = trova(p, chi)
-		if m == null or not m.vivo:
-			chi = -1
+		if m == null or not m.vivo or (scelto and io.pos.distance_to(m.pos) > PORTATA_ALTRI):
+			_lascia()
 	if aperta:
 		_da += delta
 		if _resta > 0.0:

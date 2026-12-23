@@ -85,6 +85,7 @@ var pollice: Rect2 = Rect2()           ## il cerchio della leva mentre un dito l
 var striscia: Rect2 = Rect2()          ## la frase della radio adesso a schermo: le frecce non ci vanno sotto
 var bersaglio: int = -1                ## id del nemico principale
 var preso: int = -1                    ## id di chi sta nella presa del mirino (`Presa`), -1 = nessuno
+var scelto: int = -1                   ## id di chi gioca ha scelto coi due tocchi sull'occhio: riquadro e prima freccia sono suoi
 var cloche: Vector2 = Vector2.ZERO
 var obiettivi: PackedInt32Array = []   ## id dei mezzi da segnare
 var luoghi: PackedVector3Array = []    ## posti dove andare, in metri del mondo
@@ -288,7 +289,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				continue
 			var mio_obiettivo: bool = obiettivi.has(m.id)
 			# chi è ben oltre la portata non costa nemmeno il calcolo della posizione sullo schermo
-			if not mio_obiettivo and io.pos.distance_squared_to(m.pos) > (PORTATA_SEGNI + 100.0) * (PORTATA_SEGNI + 100.0):
+			if not mio_obiettivo and m.id != scelto and io.pos.distance_squared_to(m.pos) > (PORTATA_SEGNI + 100.0) * (PORTATA_SEGNI + 100.0):
 				continue
 			var p: Vector3 = _in_scena(m, scena)
 			var v: Vector3 = p - qui
@@ -299,7 +300,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 				di_missione.append(voce)
 			if not m.pare_nemico(io) or not m is Aereo:
 				continue
-			if d > VIA_DA and not mio_obiettivo and se_ne_va(partita, m as Aereo):
+			if d > VIA_DA and not mio_obiettivo and m.id != scelto and se_ne_va(partita, m as Aereo):
 				lasciati[m.id] = true
 				if m.id == preso:
 					preso = -1
@@ -320,6 +321,8 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var interi: PackedInt32Array = []
 	if principale != null:
 		interi.append(principale.id)
+	if scelto >= 0 and not interi.has(scelto):
+		interi.append(scelto)
 	var tetto: int = INTERI_POCHI if pochi else INTERI
 	assalitori.sort_custom(_piu_vicino)
 	for i: int in mini(assalitori.size(), 1 if pochi else ASSALITORI):
@@ -405,8 +408,12 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 
 	_sfoltisci(riquadri)
 
-	# le frecce: i nemici fuori vista più vicini
+	# le frecce: i nemici fuori vista più vicini; chi è stato scelto passa davanti a tutti
 	fuori.sort_custom(_piu_vicino)
+	for i: int in fuori.size():
+		if fuori[i][1] == scelto:
+			fuori.push_front(fuori.pop_at(i))
+			break
 	var angoli: PackedFloat32Array = PackedFloat32Array()
 	for f: Array in fuori:
 		if angoli.size() >= (1 if pochi else QUANTE_FRECCE):

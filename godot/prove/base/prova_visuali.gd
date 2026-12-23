@@ -251,6 +251,59 @@ func prova_la_camera_si_gira_sul_nemico_agganciato() -> void:
 	_chiudi_volo()
 
 
+func _tocco_occhio() -> void:
+	scena.regia.guarda_bersaglio(true)
+	_passi(3)
+	scena.regia.guarda_bersaglio(false)
+
+
+## il segno che l'HUD dà a un mezzo: riquadro o freccia al bordo, -1 se nessuno dei due
+func _segnato(id: int) -> int:
+	var hud: HudVolo = scena.find_child("Hud", true, false) as HudVolo
+	hud.aggiorna(1.0 / 60.0)
+	for i: int in hud.segni.quanti:
+		var s: RefCounted = hud.segni.segni[i]
+		if s.id == id and (s.specie == hud.segni.Specie.RIQUADRO or s.specie == hud.segni.Specie.FRECCIA):
+			return s.specie
+	return -1
+
+
+func prova_due_tocchi_sull_occhio_scelgono_il_nemico() -> void:
+	_apri_volo(_due_nemici())
+	_metti(Vector3(0.0, 3000.0, 0.0), Vector3(0.0, 0.0, -90.0))
+	var v: VistaBersaglio = scena.regia.bersaglio
+	_passi(5)
+	var primo: int = v.chi
+	uguale(primo, battaglia.presa.chi, "si parte da quello nel mirino")
+	var altro: int = -1
+	for a: Aereo in battaglia.aerei:
+		if a != battaglia.giocatore and a.id != primo:
+			altro = a.id
+	_tocco_occhio()
+	_passi(20)
+	verifica(v.aperta and v.chi == primo and not v.scelto, "un tocco solo guarda quello di adesso")
+	_tocco_occhio()
+	_passi(20)
+	uguale(v.chi, altro, "il secondo tocco passa al successivo")
+	verifica(v.aperta and v.scelto, "che adesso è il bersaglio scelto")
+	_passi(int(VistaBersaglio.OCCHIATA_S * 60.0) + 30)
+	verifica(not v.aperta, "l'occhiata finisce da sola")
+	uguale(v.chi, altro, "e la scelta resta, anche se nel mirino c'è l'altro")
+	verifica(_segnato(altro) >= 0, "l'HUD lo indica con il riquadro o con la freccia")
+	_tocco_occhio()
+	_passi(20)
+	uguale(v.chi, altro, "un tocco solo, dopo, lo riguarda")
+	_tocco_occhio()
+	_passi(20)
+	uguale(v.chi, primo, "altri due e si torna al primo")
+	_passi(int(VistaBersaglio.OCCHIATA_S * 60.0) + 30)
+	var scelto_: Aereo = VistaBersaglio.trova(battaglia, primo) as Aereo
+	scelto_.vivo = false
+	_passi(3)
+	verifica(not v.scelto and v.chi != primo, "caduto lui la scelta si scioglie")
+	_chiudi_volo()
+
+
 func prova_il_tasto_col_dito_e_sulla_tastiera() -> void:
 	var b: Banco = Banco.new(radice, "iphone-di-lato")
 	for i: int in 16:

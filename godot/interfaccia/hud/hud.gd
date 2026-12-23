@@ -577,6 +577,7 @@ func aggiorna(delta: float) -> void:
 	segni.striscia = Rect2(radio.position / k + radio.riquadro.position, radio.riquadro.size) if radio.visible else Rect2()
 	segni.pollice = Rect2(stick.position / k, stick.size / k) if stick.visible else Rect2()
 	segni.cloche = Vector2.ZERO if alla_torretta else Vector2(Sessione.comandi.rollio, Sessione.comandi.beccheggio)
+	segni.scelto = regia.bersaglio.chi if regia != null and regia.bersaglio.scelto else -1
 	segni.aggiorna(p, camera, scena, area, delta)
 	caduta.aggiorna(p, camera, area)
 	segni_viste.regia = regia
