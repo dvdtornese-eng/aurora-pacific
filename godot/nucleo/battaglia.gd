@@ -60,6 +60,7 @@ var _condannati: Dictionary[int, bool] = {}    ## quelli che la missione fa cade
 var _preziosi: Array[StringName] = []         ## fase di prova: i gruppi amici che, persi loro, fanno perdere la missione
 var _riservati: Array[StringName] = []        ## ciò che la missione nomina: gli agenti non lo scelgono
 var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi gioca, e qualcuno gli taglia la strada
+var inseguimento: Inseguimento = Inseguimento.new()   ## chi gli sta davanti tiene il suo passo e fa le figure da seguire
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
@@ -558,6 +559,10 @@ func _passo_di_chi_e_davanti() -> float:
 	volo.serrato = clampf((-troppo / giusta - 0.25) * 2.0, 0.0, 1.0)
 	if meglio.pare_nemico(io):
 		volo.tetto_turbo = meglio.vel.dot(muso) + CODA_TURBO + maxf(0.0, troppo) * CODA_SCATTO
+	if meglio.passo_coda > 0.0:
+		# è lui che tiene il nostro passo (Inseguimento): qui si va almeno di crociera e non si frena perché sta virando, se no
+		# ci si rallenta a vicenda un giro dopo l'altro fino a stare tutti e due appesi
+		return maxf(meglio.tas, volo.crociera()) + clampf(troppo * CODA_FRETTA, -10.0, 24.0)
 	return maxf(1.0, meglio.vel.dot(muso) + clampf(troppo * CODA_FRETTA * (1.0 if troppo > 0.0 else 2.0), -14.0, 24.0))
 
 
@@ -574,9 +579,11 @@ func passo(c: ComandiVolo) -> void:
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()
 	mischia.passo(self)
+	inseguimento.passo(self)
 	for g: GruppoMissione in elenco:
 		Compiti.passo(self, g, DT)
 		Gesti.muovi(g, secondi())
+	inseguimento.scansa(self)
 	for n: Nave in navi:
 		Navigazione.passo(self, n, DT)
 		Cannoni.passo(self, n)
@@ -798,6 +805,7 @@ func _danni() -> void:
 			a.vivo = false
 		if not a.vivo and d.presente() and not (a.modello is VoloCaduta):
 			a.modello = VoloCaduta.new()
+			inseguimento.scarta(self, a)
 	Danni.collisioni(aerei, DT, _ev)
 	_contro_le_navi()
 	for id: int in _lancio.keys():

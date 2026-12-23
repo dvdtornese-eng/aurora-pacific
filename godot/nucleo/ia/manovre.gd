@@ -48,7 +48,7 @@ static func scegli(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 		PilotaIA.Obiettivo.ATTACCA, PilotaIA.Obiettivo.AIUTO:
 			_scegli_attacco(p, a, s)
 		PilotaIA.Obiettivo.DIFESA:
-			if (p.manovra < Tipo.ROTTURA or p.manovra > Tipo.RIFUGIO) and p.manovra != Tipo.DANZA:
+			if p.manovra != Tipo.DANZA and (p.dietro != null or p.manovra < Tipo.ROTTURA or p.manovra > Tipo.RIFUGIO):
 				_scegli_difesa(p, a, s)
 		PilotaIA.Obiettivo.ENERGIA:
 			avvia(p, a, Tipo.SALITA)
@@ -110,13 +110,19 @@ static func _scegli_attacco(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 		avvia(p, a, Tipo.ANTICIPO)
 
 
-## con chi gioca alle spalle: quante volte su cento danza invece di sparire con una rottura secca, per esperienza
+## con chi gioca che lo minaccia ma non lo insegue ancora (Inseguimento): quante volte su cento danza invece di una rottura secca
 const DANZA_QUANTO: Array[float] = [1.0, 0.8, 0.55, 0.35]
-const DANZA_LATO: float = 2.6          ## s da una parte, poi dall'altra (chi è prudente un po' di più)
-const DANZA_SU: Array[float] = [0.2, -0.22, 0.05, -0.1]   ## serpeggiando sale, picchia, resta: un lato dopo l'altro
-const DANZA_VIRA: float = 0.72         ## della virata che regge: una mano la segue
-const DANZA_STRETTA: float = 1.25      ## ogni terzo lato è stretto: lì chi insegue può sbagliare
-const DANZA_VEL: float = 0.95          ## della crociera
+## chi è inseguito fa una figura dopo l'altra, e fra l'una e l'altra vola quasi dritto: lì si spara. Le figure sono in quest'ordine;
+## ognuno comincia da un punto diverso, così due nemici vicini non fanno la stessa
+enum Figura { FINESTRA, SU, BOTTE, ROTTURA, PICCHIA, CERCHIO }
+const FIGURE: Array[int] = [Figura.FINESTRA, Figura.SU, Figura.FINESTRA, Figura.BOTTE, Figura.FINESTRA, Figura.ROTTURA,
+	Figura.FINESTRA, Figura.PICCHIA, Figura.FINESTRA, Figura.CERCHIO]
+const FIGURA_DURA: Array[float] = [0.0, 2.6, 3.0, 3.0, 2.8, 4.0]     ## s; la finestra dipende da chi vola
+const FINESTRA_DURA: Array[float] = [3.0, 2.4, 2.0, 1.6]             ## s, per esperienza (chi è prudente un po' di più)
+const DANZA_VIRA: float = 0.75         ## della virata che regge, nelle finestre: una mano la segue
+const DANZA_STRETTA: float = 1.35      ## nelle rotture: lì chi insegue deve tirare
+const DANZA_ADDOSSO: float = 130.0     ## m: con chi gioca così vicino la finestra si chiude subito
+const DANZA_BOTTE: float = 2.9         ## s per un giro intero d'ali
 const TAGLIO_DAVANTI: float = 150.0    ## m davanti al muso di chi gioca: passa grande sullo schermo e non lo tocca
 const TAGLIO_SCARTO: float = 24.0      ## m più in alto o più in basso di lui
 const TAGLIO_LATO: float = 45.0        ## m di fianco, quando non arriva di traverso ma muso contro muso o da dietro
@@ -130,7 +136,7 @@ static func _scegli_difesa(p: PilotaIA, a: Aereo, s: Situazione) -> void:
 	if p.minac == null:
 		return
 	var liv: int = p.profilo.esperienza
-	if p.inseguibile and p.minac.giocatore and p.caso.numero() < DANZA_QUANTO[liv]:
+	if p.dietro != null or p.inseguibile and p.minac.giocatore and p.caso.numero() < DANZA_QUANTO[liv]:
 		avvia(p, a, Tipo.DANZA)
 		return
 	var alto: float = s.quota_libera
@@ -530,35 +536,61 @@ static func passo(p: PilotaIA, a: Aereo, mondo: MondoSim, dt: float) -> void:
 ## una parte e poi dall'altra. Una figura dopo l'altra, ognuna di due tempi, a velocità e virate che una mano può seguire
 static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> void:
 	var it: Intento = a.intento
-	var dura: float = DANZA_LATO + p.profilo.prudenza
-	var n: int = int(floorf(t / dura))
-	var tl: float = t - n * dura
-	var lato: float = p.lato if n % 2 == 0 else -p.lato
+	var liv: int = p.profilo.esperienza
+	if p.figura < 0:
+		p.figura = 2 * (a.id % 5)
+	if p.fase == 0:
+		_fase(p, 1)
+	var quale: int = FIGURE[p.figura % FIGURE.size()]
+	var dura: float = FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza
+	var tf: float = p.tempo - p.fase_da
+	var addosso: bool = quale == Figura.FINESTRA and tf > 0.6 and p.dietro != null and p.dietro.pos.distance_squared_to(a.pos) < DANZA_ADDOSSO * DANZA_ADDOSSO
+	if tf >= dura or addosso or quale == Figura.BOTTE and alto < 300.0:
+		p.figura += 1
+		_fase(p, 1)
+		quale = FIGURE[p.figura % FIGURE.size()]
+		dura = FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza
+		tf = 0.0
+	var lato: float = p.lato if (p.figura / 2) % 2 == 0 else -p.lato
 	var f: Vector3 = _piano(a.avanti(), p.rotta)
 	var destra: Vector3 = _piano(a.destra(), Vector3.RIGHT)
-	var avanti: float = 0.6
-	var fianco: float = 0.6 * lato
-	var su: float = DANZA_SU[(n + a.id) % 4]
-	it.vel = vcr * DANZA_VEL
-	it.virata_max = DANZA_STRETTA if n % 3 == 2 else DANZA_VIRA
-	match (n / 2 + a.id) % 4:
-		1:           # giù, e con quella velocità di nuovo su dall'altra parte
-			avanti = 0.8
+	var avanti: float = 1.0
+	var fianco: float = 0.0
+	var su: float = 0.0
+	it.vel = vcr
+	it.virata_max = DANZA_VIRA
+	match quale:
+		Figura.FINESTRA:     # un filo di serpeggio, e verso la quota di chi insegue: sta nel mirino
+			fianco = 0.2 * lato * Numeri.sen(t * 1.7)
+			if p.dietro != null:
+				su = clampf((p.dietro.pos.y - a.pos.y) / 500.0, -0.15, 0.15)
+		Figura.SU:           # cabrata in virata
+			avanti = 0.55
+			fianco = 0.5 * lato
+			su = 0.6
+			it.virata_max = 1.15
+		Figura.BOTTE:        # un giro intero d'ali: la piroetta
+			it.segno = true
+			it.bancata = wrapf(lato * TAU * tf / DANZA_BOTTE, -PI, PI)
+			it.virata_max = 1.5
+		Figura.ROTTURA:      # secca da una parte e salendo, poi di colpo dall'altra e giù
+			var prima: bool = tf < dura * 0.5
+			avanti = 0.35
+			fianco = (0.95 if prima else -0.95) * lato
+			su = 0.28 if prima else -0.28
+			it.virata_max = DANZA_STRETTA
+		Figura.PICCHIA:      # giù il muso, e con quella velocità di nuovo su
+			avanti = 0.75
 			fianco = 0.3 * lato
-			su = -0.5 if n % 2 == 0 else 0.42
-			it.vel = vcr * (1.08 if n % 2 == 0 else DANZA_VEL)
-			it.virata_max = 1.2
-		2:           # un giro largo attorno alla rotta
-			var w: float = TAU / (dura * 1.15) * t
-			avanti = 0.9
-			fianco = Numeri.sen(w) * 0.42 * p.lato
-			su = Numeri.coseno(w) * 0.34
-			it.virata_max = 1.2
-		3:           # una rottura da una parte, poi di colpo dall'altra
-			avanti = 0.35 if tl < 1.5 else 0.8
-			fianco = 0.9 * lato if tl < 1.5 else 0.3 * lato
-			su = -0.14 if n % 2 == 0 else 0.16
-			it.virata_max = 1.45 if tl < 1.5 else DANZA_VIRA
+			su = -0.55 if tf < dura * 0.45 else 0.55
+			it.virata_max = 1.25
+		Figura.CERCHIO:      # una virata piena, da prendere all'interno
+			avanti = 0.35
+			fianco = 0.95 * lato
+			su = 0.2
+			it.virata_max = 0.95
+	if liv >= 3:
+		it.virata_max *= 1.1
 	if alto < 350.0:
 		su = maxf(su, 0.12)
 	elif alto < 650.0:
