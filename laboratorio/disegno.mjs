@@ -115,6 +115,15 @@ export function disegna(c, vista, s) {
     forma(c, tipo, X, Y, r, o.genere === 'fumo' ? '#999' : col, su, o.genere === 'nave' ? (o.rotta || 0) : 0, o.attesa);
     if (su || o.classe === 'portaerei' || (k > (o.genere === 'aereo' || o.genere === 'partenza' ? .03 : .13) && o.genere !== 'fumo')) nomi.push([o.nome, X + r + 4, Y + 3, col, su ? 13 : 10]);
   }
+  // mentre si scelgono partenze e bersagli: un anello su ciò che è preso
+  if (s.collega) {
+    const dove = id => s.oggetti.find(o => o.dati.id === id)?.pos() || s.mappa?.meta.piste?.find(p => p.nome === id)?.centro;
+    const anello = (p, col) => { if (!p) return; c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(sx(p[0]), sy(p[1]), 14, 0, 7); c.stroke(); };
+    for (const id of s.collega.da || []) anello(dove(id), '#ffffff');
+    for (const id of s.collega.bersagli || []) anello(dove(id), '#ffb020');
+    if (s.collega.pos) anello(s.collega.pos, '#ffffff');
+  }
+
   // i nomi per ultimi, saltando quelli che coprirebbero un altro
   const presi = [];
   for (const [t, X, Y, col, corpo, al] of nomi) {

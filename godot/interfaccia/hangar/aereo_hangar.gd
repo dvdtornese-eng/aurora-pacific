@@ -42,6 +42,9 @@ class Posa:
 	var ombra_rett: Vector4
 
 
+var _pilota: PilotaInCabina
+
+
 func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 	scheda = s
 	id = s.id
@@ -68,6 +71,22 @@ func prepara(s: SchedaMezzo, scena: PackedScene, imbardata: float) -> void:
 			livree.append(v as Dictionary)
 		elif v is String:
 			livree.append({"id": v, "nome": str(v).to_upper()})
+
+
+## le scritte di chi gioca sull'aereo in mostra (officina) e, se i piloti sono già arrivati, lui in cabina col suo casco
+func personalizza(scritte: Dictionary, pilota_in_cabina: bool) -> void:
+	if not _modello.has_node("Vicino"):
+		return
+	var squadra: int = Mezzo.GIAPPONE if ScritturaModi.parte_di(id) == "giappone" else Mezzo.USA
+	ScritteAereo.metti(_modello, scheda, scritte, squadra, true)
+	if _pilota == null and pilota_in_cabina and scheda.punti.has(&"occhi") and ResourceLoader.exists(PilotaInCabina.MODELLI[squadra]) and Pacchetti.mancano([Taglio.VOLO]).is_empty():
+		_pilota = PilotaInCabina.per_squadra(squadra)
+		_modello.add_child(_pilota)
+		_pilota.siedi(scheda.punti[&"occhi"][0], 1000.0)
+		_pilota.mani_ferme = true
+	if _pilota != null:
+		_pilota.visible = pilota_in_cabina
+		_pilota.casco(StringName(scritte.get("casco", "")))
 
 
 ## i modelli della catena (Vicino e Lontano, texture fuori dal .glb) si vestono come in volo; gli altri tengono i loro materiali
