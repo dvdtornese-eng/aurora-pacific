@@ -35,6 +35,7 @@ Aggiornato il 22/12/2026 sera, su main `b5dba5b55` (dodicesimo giro, online). Un
 ### G4 allargato il 23/12 ([DIRETTIVA-2312](DIRETTIVA-2312.md))
 Entrano nel G4: Battaglia aperta a Midway, segni sui bersagli, suoni (R01-R12), officina pilota-aereo (R13-R17), poi mitragliere, sganciatore e battaglie dei bombardieri (R18-R22).
 Stima: R01-R17 online il 24/12; R18-R22 il 25/12; **G4 chiuso il 25/12 sera**, se i thread non si fermano sui limiti del piano e dopo la sua prova. G5-G6 il 26, G8-G9 il 27-28.
+Il laboratorio degli scenari (R23-R24) è di «Creare il laboratorio degli scenari»; la sua data non è compresa in questa stima.
 
 ## Dopo il G4, prima del G8: richieste mai fatte (senza gruppo per ora)
 Scelta del pilota e del tipo di munizioni (con o senza traccianti) nell'hangar; rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».

@@ -113,3 +113,4 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
 | 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |
+| 23/12 | Laboratorio degli scenari, tipo SimCity semplice e grezzo: schieriamo noi, poi può entrare lui a cambiare; solo per noi due (R23-R24) | in corso | «Laboratorio degli scenari» |
