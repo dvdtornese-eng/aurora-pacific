@@ -160,6 +160,12 @@ func prova_riconoscimenti_generati() -> void:
 			autori += 1
 			verifica(autore.is_empty() or testo.contains(autore), "%s: manca l'autore %s" % [f, autore])
 	nota("%d RISORSE.json, %d voci, %d caratteri di riconoscimenti" % [file.size(), autori, testo.length()])
+	verifica(testo.contains("https://creativecommons.org/licenses/by/4.0/"), "il collegamento alla licenza CC BY")
+	verifica(testo.contains("Copyright 2017 The Barlow Project Authors"), "la riga di copyright dei caratteri")
+	verifica(testo.contains("Qwen3-TTS"), "le voci sono accreditate al motore che le ha fatte")
+	for voce: Dictionary in Riconoscimenti.risorse():
+		if str(voce.get("licenza", "")).to_lower().begins_with("cc-by") and voce.has("modifiche"):
+			verifica(testo.contains(str(voce["modifiche"])), "%s: con CC BY si dice che cosa è cambiato" % voce["file"])
 	verifica(testo.contains(Engine.get_license_text().strip_edges().left(200)), "la licenza di Godot per intero")
 	verifica(not testo.contains("un autore che non esiste"), "guasto voluto: il controllo distingue")
 	dopo(v)

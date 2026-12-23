@@ -10,6 +10,8 @@ var richieste: Array[Dictionary] = []   # { percorso, intestazioni (nomi minusco
 var muto: bool = false               # riceve e non risponde
 var cookie_dati: Array[String] = []  # i valori dei cookie di sessione creati
 var studio: Array[Dictionary] = []   # le missioni pubblicate nello studio: { capo (ciò che va nell'elenco), documento }
+var barattolo: String = ""           # il cookie che il browser aggiunge da sé (nel gioco web il client non ne manda)
+var _dopo: Array[Dictionary] = []    # { pezzo, cosa }: da fare una volta, subito dopo aver risposto
 
 var _ascolto: TCPServer = TCPServer.new()
 var _aperte: Array[Array] = []       # [StreamPeerTCP, PackedByteArray]
@@ -40,6 +42,11 @@ func forza(pezzo: String, codice: int, volte: int = 1000) -> void:
 func guarisci() -> void:
 	_guasti.clear()
 	muto = false
+
+
+## `cosa` si fa una volta sola, dopo la risposta alla prossima richiesta che contiene `pezzo` (vedi forza)
+func dopo(pezzo: String, cosa: Callable) -> void:
+	_dopo.append({"pezzo": pezzo, "cosa": cosa})
 
 
 func scadi_sessioni() -> void:
@@ -87,6 +94,10 @@ func _giro() -> void:
 		_rispondi(p, r)
 		p.disconnect_from_host()
 		_aperte.erase(c)
+		for d: Dictionary in _dopo.duplicate():
+			if _e(r["percorso"], d["pezzo"]):
+				_dopo.erase(d)
+				(d["cosa"] as Callable).call()
 
 
 func _rispondi(p: StreamPeerTCP, r: Dictionary) -> void:
@@ -103,6 +114,8 @@ func _rispondi(p: StreamPeerTCP, r: Dictionary) -> void:
 			return
 	var intestazioni: Dictionary = r["intestazioni"]
 	var cookie: String = str(intestazioni.get("cookie", "")).get_slice("S=", 1).get_slice(";", 0)
+	if not intestazioni.has("cookie"):
+		cookie = barattolo
 	var sessione: Dictionary = _sessioni.get(cookie, {})
 	var dentro: Variant = JSON.parse_string(r["corpo"]) if r["corpo"] != "" else {}
 	var corpo: Dictionary = dentro if dentro is Dictionary else {}
