@@ -245,7 +245,7 @@ func _disponi() -> void:
 			fondo = tasto_carico.position.y
 		else:
 			tasto_carico.position = Vector2(area.position.x, area.end.y - lato)
-		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.NOMI_CARICHI[SceltaVolo.carico]), TemaUI.voci(), 18.0, tasto_carico.size.x - 24.0 * p, p)
+		KitMenu.adatta(tasto_carico, Traduzioni.t("LOADOUT") + ": " + Traduzioni.t(SceltaVolo.nome_carico()), TemaUI.voci(), 18.0, tasto_carico.size.x - 24.0 * p, p)
 	_vuoto.text = Traduzioni.t("The hangar is empty: no aircraft yet.")
 	KitMenu.carattere(_vuoto, TemaUI.note(), 17.0 * p)
 	var fondino: StyleBoxFlat = KitMenu.carta(p, 0.78)

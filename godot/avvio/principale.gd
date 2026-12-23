@@ -38,6 +38,7 @@ var nuovi_comandi: Callable = func() -> SorgenteComandi: return _crea(COMANDI) a
 var argomenti: PackedStringArray = OS.get_cmdline_user_args()   ## le prove ci mettono i loro
 
 var _scorta: Scorta = null                 ## dal briefing in poi, finché si resta su quella missione
+var _musica_schermate: MusicaMenu = null   ## una sola per tutte le schermate, così passa dall'una all'altra senza buchi
 var _da_ripresa: bool = false
 var _scarico: Scarico = null               ## nel browser, mentre arriva la missione
 var _preparate: Dictionary[StringName, bool] = {}   ## nel browser, le missioni di cui si è già preparato il volo: gli shader restano
@@ -168,6 +169,7 @@ func vai(nome: StringName) -> void:
 	if nome != scena:
 		Vestito.dimentica()
 	_provvedi(nome)
+	_musica_di(nome)
 	attuale = (load(SCENE[nome]) as PackedScene).instantiate()
 	scena = nome
 	if nome == &"volo":
@@ -188,6 +190,19 @@ func vai(nome: StringName) -> void:
 		if not is_inside_tree():            # il gioco si sta chiudendo
 			return
 	sipario.apri()
+
+
+## la colonna sonora fuori dal volo (Davide, 23/12: «non c'è musica nel menu»); in volo la fa il direttore dell'audio
+func _musica_di(nome: StringName) -> void:
+	if nome == &"volo":
+		if _musica_schermate != null:
+			_musica_schermate.lascia()
+			_musica_schermate = null
+		return
+	if _musica_schermate == null:
+		_musica_schermate = MusicaMenu.new()
+		add_child(_musica_schermate)
+	_musica_schermate.sotto_le_voci(nome == &"briefing")
 
 
 ## al briefing si comincia a caricare il volo; in volo e al rapporto finale si tiene, per chi riprova; altrove si butta

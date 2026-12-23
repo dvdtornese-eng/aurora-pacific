@@ -153,6 +153,7 @@ func _ready() -> void:
 		_musica.bus = &"Musica"
 		_musica.autoplay = true
 		add_child(_musica)
+		get_tree().call_group(MusicaMenu.GRUPPO, "zitta", true)      # qui suona la sua
 	grab_focus.call_deferred()
 	PaginaWeb.gira(true)
 	_scena(0)
@@ -276,6 +277,7 @@ func chiudi() -> void:
 	if _chiuso:
 		return
 	_chiuso = true
+	get_tree().call_group(MusicaMenu.GRUPPO, "zitta", false)
 	PaginaWeb.gira(false)
 	var e: Dictionary = _elenco()
 	e["visto-%d" % operazione] = true

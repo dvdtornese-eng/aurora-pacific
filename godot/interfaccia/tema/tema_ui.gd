@@ -20,6 +20,8 @@ const LANCETTA: Color = Color("ff9a2e")
 ## al posto di rosso e blu con `accesso/colori` = daltonici (arancio e azzurro restano distinti in tutti i tipi)
 const NEMICO_DALTONICI: Color = Color("ff9f1c")
 const AMICO_DALTONICI: Color = Color("56b4e9")
+const GIALLO: Color = Color("ffd426")            ## il nemico che la missione dice di colpire
+const GIALLO_DALTONICI: Color = Color("fff36b")  ## più chiaro: il nemico dei daltonici è già arancione
 
 const TOCCO_MINIMO: float = 44.0              ## punti dello schermo, lato più corto di ogni cosa che si tocca
 const CORPO_MINIMO: float = 11.0              ## punti dello schermo, scritta più piccola ammessa
@@ -96,6 +98,10 @@ static func nemico() -> Color:
 
 static func amico() -> Color:
 	return AMICO_DALTONICI if Impostazioni.leggi("accesso/colori") == "daltonici" else BLU_AMICO
+
+
+static func bersaglio() -> Color:
+	return GIALLO_DALTONICI if Impostazioni.leggi("accesso/colori") == "daltonici" else GIALLO
 
 
 ## quante unità dell'interfaccia vale un punto dello schermo. Il progetto allarga 1280x720 a tutto lo schermo: su un telefono
