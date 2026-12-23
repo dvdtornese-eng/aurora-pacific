@@ -284,6 +284,19 @@ def senza_guglie(h, passo, limite=100.0):
     return h
 
 
+def serpeggia(punti, quanto, passo=110.0):
+    """La spezzata rifatta a tratti corti, spostati di lato a onde. Lo spostamento dipende solo dal posto: due piste che si
+    incontrano si spostano insieme e restano attaccate."""
+    nuovi = []
+    for (ax, az), (bx, bz) in zip(punti[:-1], punti[1:]):
+        n = max(int(math.hypot(bx - ax, bz - az) / passo), 1)
+        nuovi += [(ax + (bx - ax) * i / n, az + (bz - az) * i / n) for i in range(n)]
+    nuovi.append(tuple(punti[-1]))
+    return [(round(x + quanto * (0.7 * math.sin(z / 145.0 + 0.6 * math.sin(x / 310.0)) + 0.3 * math.sin(z / 61.0 + x / 97.0)), 1),
+             round(z + quanto * (0.7 * math.sin(x / 160.0 + 0.6 * math.sin(z / 280.0)) + 0.3 * math.sin(x / 67.0 - z / 89.0)), 1))
+            for x, z in nuovi]
+
+
 class Alta:
     """Le mappe derivano da qui e dicono almeno: ID NOME DATA LAT LON X0 Z0 QUOTA_MAX AREE PISTE SPIANATE PUNTI.
     LATO deve essere N * PASSO e le aree fitte devono stare sui multipli di LATO / 64 (la prova lo controlla)."""
@@ -312,6 +325,7 @@ class Alta:
     LAGUNE = []                                  # (poligono, profondità): acqua bassa fra la riva e la scogliera
     KUNAI_GOLE = 0.0                             # quanto l'erba alta scende nelle gole al posto degli alberi (0 = foresta in ogni gola)
     KUNAI_VIVO = 0.0                             # quanto l'erba alta è mossa da ruscelli alberati, macchie, bruciature e sentieri (0..1)
+    ANSE_STRADE = 0.0                            # metri: le piste di terra serpeggiano invece di tirare diritte per chilometri
     BARRIERE = []                                # scogliere al largo: (mezza larghezza, [punti], [(x, z, mezza larghezza del passaggio)])
     FIUMI_DA, FIUMI_LARGHI = 18.0, 3.4           # km² raccolti da cui un fiume si vede; mezza larghezza = LARGHI * radice(km²) / 2
     GALLERIA = 0.0                               # larghezza degli alberi lungo i corsi d'acqua dove il resto è coltivato, metri
@@ -653,9 +667,9 @@ class Alta:
             largo = 0.5 * float(s.x[0, 1] - s.x[0, 0])
             orlo = self.n["orlo"](s.x, s.z)
             filo = lambda k, dx, dz, mosso, m: np.abs(self.n["savana"](s.x * k + dx, s.z * k + dz) + mosso * orlo) * m
-            bruciato = liscio(1.42, 1.50, self.n["savana"](s.x * 1.0 + 900.0, s.z * 1.0) + 0.30 * orlo)
+            bruciato = liscio(1.34, 1.66, self.n["savana"](s.x * 1.0 + 900.0, s.z * 1.0) + 0.30 * orlo)
             fresco = liscio(1.05, 1.13, self.n["savana"](s.x * 0.8 - 5100.0, s.z * 0.8 + 700.0) + 0.42 * orlo)
-            erba = sopra(erba, colore(*self.t["bruciato"]) * (1.0 + 0.10 * s.minuto)[..., None], bruciato * 0.62)
+            erba = sopra(erba, colore(*self.t["bruciato"]) * (1.0 + 0.10 * s.minuto)[..., None], bruciato * 0.45)
             erba = sopra(erba, colore(*self.t["erba_fresca"]), fresco * (1.0 - bruciato) * 0.6)
             sentiero = liscio(3.0 + largo, 1.5, filo(0.6, 7700.0, -3100.0, 0.02, 200.0)) * min(1.0, 5.0 / (3.0 + largo))
             erba = sopra(erba, colore(*self.t["kunai_secca"]) * 1.08, sentiero * 0.8)
@@ -1015,6 +1029,8 @@ class Alta:
         self.dati = QUI.parent / "dati" / self.ID
         self.dati.mkdir(parents=True, exist_ok=True)
         MAPPE.mkdir(parents=True, exist_ok=True)
+        if self.ANSE_STRADE > 0.0:                   # una volta sola, prima di tutto: disegno, mappa e gioco leggono la stessa linea
+            self.STRADE = {nome: (mezza, serpeggia(punti, self.ANSE_STRADE)) for nome, (mezza, punti) in self.STRADE.items()}
         self.prepara()
         # la mappa del contratto, a passi di 10 cm (comprime meglio in git): da qui in poi tutti leggono quella
         campo = self.QUOTA_MAX - self.QUOTA_MIN
