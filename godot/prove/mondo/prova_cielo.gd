@@ -91,6 +91,7 @@ func prova_shader_e_processore_usano_gli_stessi_numeri() -> void:
 	verifica(testo.contains("const float ARIA_DENSITA = %s;" % "4.5e-5") and is_equal_approx(Cielo.ARIA_DENSITA, 4.5e-5),
 			"densità dell'aria uguale in aria.gdshaderinc e cielo.gd")
 	verifica(testo.contains("const float ARIA_LIMPIDA = %.1f;" % Cielo.ARIA_LIMPIDA), "aria limpida vicina uguale nei due")
+	verifica(testo.contains("const float ARIA_DALL_ALTO = %.2f;" % Cielo.ARIA_DALL_ALTO), "aria vista dall'alto uguale nei due")
 	for c: Vector3 in [Cielo.GRIGIO_ALTO, Cielo.GRIGIO_ALTO_TEMPESTA, Cielo.GRIGIO_BASSO, Cielo.GRIGIO_BASSO_TEMPESTA,
 			Cielo.LUNA_TINTA]:
 		var scritto: String = "vec3(%.3f, %.3f, %.3f)" % [c.x, c.y, c.z]
@@ -111,6 +112,9 @@ func prova_la_foschia_non_lava_i_colori() -> void:
 	verifica(_resta(12000.0, 0.0) > 0.65, "sereno, a 12 km resta almeno il 65%% (%.2f)" % _resta(12000.0, 0.0))
 	verifica(_resta(12000.0, 0.0) < 0.85, "ma la distanza si legge ancora (%.2f)" % _resta(12000.0, 0.0))
 	verifica(_resta(6000.0, 3.0) < _resta(6000.0, 0.0) - 0.2, "col temporale l'aria è molto più spessa")
+	# da 5000 m, con un poco di foschia, la terra a 20 km deve restare leggibile (Luzon sbiadiva nel bianco)
+	var dall_alto: float = exp(-20000.0 * Cielo.densita_foschia(5000.0, 1.67, 0.0))
+	verifica(dall_alto > 0.80, "dall'alto a 20 km resta più dell'80%% (%.2f)" % dall_alto)
 	nota("sereno: resta %.0f%% a 1 km, %.0f%% a 3, %.0f%% a 6, %.0f%% a 12" % [_resta(1000.0, 0.0) * 100.0,
 			_resta(3000.0, 0.0) * 100.0, _resta(6000.0, 0.0) * 100.0, _resta(12000.0, 0.0) * 100.0])
 
