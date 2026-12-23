@@ -62,7 +62,6 @@ var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
 var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
 var postazioni: Postazioni = Postazioni.new()  ## le torrette e il traguardo dei grandi aerei, e chi porta l'aereo intanto
-var benzina: Benzina = Benzina.new()          ## il serbatoio di chi gioca e il rifornimento a terra
 var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
 var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
 var congedati_al: Array[int] = []
