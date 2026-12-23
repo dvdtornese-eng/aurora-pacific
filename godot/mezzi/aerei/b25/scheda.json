@@ -159,6 +159,13 @@
     0.04,
     -2.8
    ]
+  ],
+  "vano": [
+   [
+    0.0,
+    -0.321,
+    -0.6
+   ]
   ]
  },
  "da_rifare": [
@@ -173,7 +180,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 55311,
+  "vicino": 55469,
   "lontano": 2799
  },
  "texture_px": 4096,
@@ -209,5 +216,10 @@
    0.27,
    0.5
   ]
- ]
+ ],
+ "vano": {
+  "apre": 100,
+  "siluri": false,
+  "gonfia": 1.0
+ }
 }

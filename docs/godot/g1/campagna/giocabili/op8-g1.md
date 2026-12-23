@@ -68,8 +68,9 @@ Prova a secco con il giocatore finto di bravura media. I tempi veri li darà il 
 | 2:17 |  | io: «Uno? Mi sono voltato. Dove c'era lui, adesso c'è solo cielo.» |
 | 2:17 | comincia la fase da_soli |  |
 | 2:17 | punto di ripresa |  |
-| 2:26 |  | io: «C'è qualcuno sulla mia ala. È il Tre. Batte le ali. Guarda me.» |
+| 2:22 |  | capo: «Fascia blu, in testa a quella coppia: Mercer. Non sbaglia due volte.» |
 | 2:26 | fa un segno (ali): tre |  |
+| 2:27 |  | io: «C'è qualcuno sulla mia ala. È il Tre. Batte le ali. Guarda me.» |
 | 2:34 |  | io: «Hellcat, sui siluranti! Vieni, Tre. Con me.» |
 | 2:34 | comincia la fase i_siluranti |  |
 | 2:39 | entra dietro |  |

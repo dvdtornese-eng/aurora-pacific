@@ -146,6 +146,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 		_vegetazione.aggiungi_mappa(Rect2(tutta.x, tutta.y, tutta.z, tutta.w), tutta.z / float(info["piante_largo"]),
 				GrigliaQuote.apri_gz(cartella + "piante_largo.bin"))
 	_suolo.add_child(_vegetazione)
+	_vegetazione.evita_le_strade(mappa.get("strade", {}) as Dictionary)
 	if info.has("case"):
 		var modelli: PackedScene = load(info["case"]["modelli"]) as PackedScene if ResourceLoader.exists(info["case"]["modelli"]) else null
 		if modelli != null:
@@ -157,6 +158,7 @@ func _monta_alta(cartella: String, info: Dictionary) -> void:
 			if OmbreTerra.servono():
 				_case.fai_ombre(largo)
 			_suolo.add_child(_case)
+			_vegetazione.evita_le_case(_case)
 		else:
 			push_warning("Isole: mancano le case di " + String(mappa["id"]))
 
@@ -197,6 +199,12 @@ func _materiale_alto(shader: Shader, quote: ImageTexture, cartella: String, nome
 	m.set_shader_parameter(&"attorno_piste", Vector4(attorno.position.x, attorno.position.y, attorno.end.x, attorno.end.y)
 			if attorno.size != Vector2.ZERO else Vector4(1e9, 1e9, 1e9, 1e9))
 	return m
+
+
+## dove non crescono alberi: un cerchio (x, z, raggio) attorno a ogni cosa che la missione posa a terra
+func lascia_liberi(cerchi: Array[Vector3]) -> void:
+	if _vegetazione != null:
+		_vegetazione.lascia_liberi(cerchi)
 
 
 ## al prossimo fotogramma piante e case attorno alla camera si costruiscono tutte insieme: per le foto e dove si può aspettare
