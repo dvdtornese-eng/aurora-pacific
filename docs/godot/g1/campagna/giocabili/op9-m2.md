@@ -43,7 +43,7 @@
 | tone | incrociatore | -27924, 5005 | 300 | 6 |
 | kiyoshimo | cacciatorpediniere | -30449, 3778 | 300 | 6 |
 
-Finché manca il modello giusto: `musashi` usa `yamato`, `haguro` usa `mogami`, `noshiro` usa `nagara`, `shimakaze` usa `fubuki`, `akishimo` usa `fubuki`, `kiyoshimo` usa `fubuki`.
+Finché manca il modello giusto: `musashi` usa `yamato`, `haguro` usa `mogami`, `noshiro` usa `agano`, `shimakaze` usa `fubuki`, `akishimo` usa `fubuki`, `kiyoshimo` usa `fubuki`.
 
 ## Come va, secondo per secondo
 

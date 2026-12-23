@@ -347,7 +347,8 @@ func prova_radio_filtro_e_abbassamento() -> void:
 	d.azzera()
 	d.radio(parola)
 	d.fotogramma(DT)
-	uguale(_quante(&"squelch_apri"), 1, "uno squelch solo")
+	# lo squelch è brevissimo: su un computer lento può essere già finito. Si guarda che sia partito (e mai due insieme)
+	verifica(d.voci._ultima.has(&"squelch_apri") and _quante(&"squelch_apri") <= 1, "uno squelch solo")
 	verifica(d.parlato.lettore.playing and d.parlato.lettore.bus == &"Voci", "la voce passa dal bus Voci")
 	d.voce(parola)
 	verifica(not BusAudio.acceso(&"Voci", "radio_alti") and not d.parlato.trasmette and d.parlato.lettore.playing,
