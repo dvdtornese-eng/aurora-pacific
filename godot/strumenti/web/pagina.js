@@ -63,6 +63,7 @@
 	}
 
 	// ---------------------------------------------------------------- a che punto si era
+	const APERTO = 'aurora-pacific-3d-aperto';      // in questa scheda il gioco è già stato aperto
 	// Quando iOS chiude una pagina o le toglie la grafica non dice perché, e dal telefono di chi gioca non arriva niente. La pagina si segna
 	// a che punto è e quanta memoria ha il motore: se la volta dopo trova il segno ancora aperto si ferma a dirlo, e una foto dello schermo
 	// basta a capire. Fermarsi spezza anche il giro di Safari, che riapre da solo una pagina appena caduta. Resta tutto sul dispositivo.
@@ -84,18 +85,36 @@
 	setInterval(segna, 4000, '');
 	window.addEventListener('pagehide', (e) => {                 // dopo pagehide arriva ancora visibilitychange: non deve riaprire il segno
 		chiudi();
-		// Safari può tenere da parte la pagina lasciata, per il tasto «indietro», con il motore e la grafica accesi: riaprendo il gioco ce
-		// n'erano due in memoria (22/12: da 814 a 1454 MB). La grafica si lascia subito, e chi torna indietro riparte da capo
-		if (!e.persisted || !motoreAcceso) return;
-		const gl = elemento('canvas').getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
-		if (spegni) spegni.loseContext();
+		// La pagina lasciata resta in memoria finché il browser non fa pulizia, e Safari a volte la rimanda: riaprendo il gioco ce n'erano due,
+		// tre, quattro (22-23/12: una riapertura su sette, da 500 fino a 1911 MB; un iPhone a quel punto chiude tutto). Succede anche alla pagina
+		// tenuta da parte per il tasto «indietro» e al riquadro del Portale. Si lascia subito ciò che pesa, e chi torna indietro riparte da capo
+		if (motoreAcceso) lascia();
 	});
+	function lascia() {
+		const gl = tela.getContext('webgl2'), spegni = gl && gl.getExtension('WEBGL_lose_context');
+		if (spegni) spegni.loseContext();                     // immagini, modelli e programmi della scheda grafica
+		tela.width = tela.height = 1;                         // e i fogli su cui disegnava
+		for (const c of contesti) if (c.state !== 'closed') c.close().catch(() => {});   // un audio acceso tiene viva la pagina intera
+		memoria = motore = null;
+	}
 	window.addEventListener('pageshow', (e) => {
 		if (e.persisted) { location.reload(); return; }
 		uscita = false;
 		segna();
 	});
 	document.addEventListener('visibilitychange', () => segna());
+	// Riaprendo il gioco nella stessa scheda, il motore di prima (239 MB) può essere ancora in memoria: il browser butta le cose vecchie solo
+	// quando ne chiede molte di nuove. Gliele si chiede: blocchi grandi, mai scritti (non occupano memoria vera) e lasciati subito. Va mentre il
+	// gioco si scarica, prima di accendere il motore nuovo; alla prima apertura non serve
+	const posto = (async () => {
+		try { const gia = sessionStorage.getItem(APERTO); sessionStorage.setItem(APERTO, '1'); if (!gia) return; } catch (e) { return; }
+		let blocco = null;
+		for (let i = 0; i < 16; i++) {
+			try { blocco = new ArrayBuffer(32 << 20); } catch (e) { return; }
+			await new Promise((f) => setTimeout(f, blocco.byteLength ? 20 : 0));
+			blocco = null;
+		}
+	})();
 	// la memoria del motore la conosce solo chi lo accende
 	for (const come of ['instantiate', 'instantiateStreaming']) {
 		const vera = WebAssembly[come];
@@ -602,7 +621,7 @@
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;
 	const parti = () => Promise.all([
-		motore.init(config.godot.executable),
+		posto.then(() => motore.init(config.godot.executable)),
 		intero(config.file[gioco]).then((dati) => motore.preloadFile(dati, gioco)),
 	]).then(() => motore.start({ args: ['--main-pack', gioco, ...(argomenti.length ? ['--', ...argomenti] : [])] })).then(() => {
 		motoreAcceso = true;
