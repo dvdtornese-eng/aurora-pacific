@@ -16,8 +16,8 @@ Aggiornato il 23/12/2026 pomeriggio, su main `edcb37b19` (regole 31, online). Le
 ## G3 grafica dell'Atto 1: implementato in parte, non verificato
 - **Si chiude quando:** le 32 missioni delle operazioni 1-4 hanno mezzi, luoghi e ora giusti, senza ripieghi visibili sotto i 2 km, con le inquadrature dell'[Art Bible](ART-BIBLE.md) guardate, almeno 30 fps su iPhone e il menu approvato da Davide.
 - **C'è:** dal 23/12 ogni nave ha il suo modello (`prova_navi`).
-- **Manca:** sei correzioni di mondo e modelli ([foglio delle inquadrature](build-collaudi/INQUADRATURE-G3.md), fatto il 23/12; il menu è approvato), iPad, computer e iPhone in piedi, e le misure di Davide.
-- **Chi:** correzioni ai thread di mondo e modelli; misure: Davide su iPhone vero.
+- **Manca:** i 30 fotogrammi al secondo su iPhone vero e le misure di Davide. Il [foglio delle inquadrature](build-collaudi/INQUADRATURE-G3.md) è fatto (anche iPad, computer e iPhone in piedi), le correzioni sono online e il menu è approvato.
+- **Chi:** misure: Davide su iPhone vero.
 
 ## G4 gioco e campagna: implementato in parte, provato
 - **Si chiude quando:** le 80 missioni si finiscono (almeno 6 vittorie su 8 a mano media, 0 a mani ferme), con tre modi di volare e carriera che ricorda, più le richieste di Davide del 22/12.

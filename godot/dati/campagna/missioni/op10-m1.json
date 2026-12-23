@@ -35,9 +35,9 @@
   {"id": "seconda_4", "tipo": "lvt", "classe": "idrovolante", "parte": "usa", "pos": [-656, 0, 2924], "rotta": 330, "nodi": 9.2, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "seconda_5", "tipo": "lvt", "classe": "idrovolante", "parte": "usa", "pos": [-53, 0, 2549], "rotta": 330, "nodi": 9.2, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "seconda_6", "tipo": "lvt", "classe": "idrovolante", "parte": "usa", "pos": [34, 0, 2519], "rotta": 330, "nodi": 9.2, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "incrociatore", "tipo": "tuscaloosa", "classe": "incrociatore", "parte": "usa", "pos": [-205, 0, 5271], "rotta": 60, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "caccia_1", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1919, 0, 5118], "rotta": 60, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "caccia_2", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1120, 0, 2985], "rotta": 240, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 0}},
+  {"id": "incrociatore", "tipo": "tuscaloosa", "classe": "incrociatore", "parte": "usa", "pos": [-205, 0, 5271], "rotta": 60, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "caccia_1", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1919, 0, 5118], "rotta": 60, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "caccia_2", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1120, 0, 2985], "rotta": 240, "nodi": 8, "compito": {"tipo": "naviga", "schiva_m": 900}},
   {"id": "trasporto_1", "tipo": "trasporto", "classe": "trasporto", "parte": "usa", "pos": [935, 0, 6225], "rotta": 330, "nodi": 3, "compito": {"tipo": "naviga", "schiva_m": 0}},
   {"id": "trasporto_2", "tipo": "trasporto", "classe": "trasporto", "parte": "usa", "pos": [2036, 0, 5926], "rotta": 330, "nodi": 3, "compito": {"tipo": "naviga", "schiva_m": 0}}
  ],
@@ -105,7 +105,11 @@
   {"id": "fuoco_mortaio_4", "parte": "giappone", "pos": [-534, 1022], "arma": "mitragliere_25", "portata_m": 1400, "efficacia": 0.3},
   {"id": "fuoco_campo_1", "parte": "giappone", "pos": [-2188, 1460], "arma": "mitragliere_25", "portata_m": 1600, "efficacia": 0.3},
   {"id": "fuoco_campo_2", "parte": "giappone", "pos": [-1557, 1055], "arma": "mitragliere_25", "portata_m": 1600, "efficacia": 0.3},
-  {"id": "fuoco_campo_3", "parte": "giappone", "pos": [-928, 743], "arma": "mitragliere_25", "portata_m": 1600, "efficacia": 0.3}
+  {"id": "fuoco_campo_3", "parte": "giappone", "pos": [-928, 743], "arma": "mitragliere_25", "portata_m": 1600, "efficacia": 0.3},
+  {"id": "bordo_cannoni_incrociatore", "parte": "usa", "nave": "incrociatore", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_incrociatore", "parte": "usa", "nave": "incrociatore", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_caccia_1", "parte": "usa", "nave": "caccia_1", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_cannoni_caccia_2", "parte": "usa", "nave": "caccia_2", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
  "obiettivi": [
   {"id": "sbarco", "genere": "principale", "testo": "op10-m1.obiettivo.sbarco", "poi": ["barca_6"], "segna": [{"cosa": "riva_1", "fino": "ordine"}, {"cosa": "riva_2", "fino": "ordine"}, {"cosa": "riva_3", "fino": "ordine"}, {"cosa": "riva_4", "fino": "ordine"}, {"cosa": "riva_5", "dopo": "seconda_fila", "fino": "ordine"}, {"cosa": "riva_6", "dopo": "seconda_fila", "fino": "ordine"}, {"cosa": "riva_7", "dopo": "seconda_fila", "fino": "ordine"}, {"cosa": "riva_8", "dopo": "seconda_fila", "fino": "ordine"}, {"cosa": "mortaio_1", "dopo": "ordine"}, {"cosa": "mortaio_2", "dopo": "ordine"}, {"cosa": "mortaio_3", "dopo": "ordine"}, {"cosa": "mortaio_4", "dopo": "ordine"}, {"cosa": "monte", "dopo": "apre_monte"}, {"cosa": "cava", "dopo": "apre_cava"}, {"cosa": "campo_1", "dopo": "salgono"}, {"cosa": "campo_2", "dopo": "salgono"}, {"cosa": "campo_3", "dopo": "salgono"}], "riesce": {"tipo": "dopo", "innesco": "finito", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "persi", "secondi": 0}},
@@ -119,6 +123,7 @@
   {"testo": "op10-m1.stella.3", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "ordine", "secondi": 0}, {"tipo": "non", "di": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "nostri_sabbia_1", "secondi": 0}, {"tipo": "dopo", "innesco": "nostri_sabbia_2", "secondi": 0}, {"tipo": "dopo", "innesco": "nostri_sabbia_3", "secondi": 0}, {"tipo": "dopo", "innesco": "nostri_gradone_1", "secondi": 0}, {"tipo": "dopo", "innesco": "nostri_gradone_2", "secondi": 0}, {"tipo": "dopo", "innesco": "nostri_gradone_3", "secondi": 0}]}}]}}
  ],
  "inneschi": [
+  {"id": "armi_di_bordo", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["bordo_cannoni_incrociatore", "bordo_leggere_incrociatore", "bordo_cannoni_caccia_1", "bordo_cannoni_caccia_2"]}]},
   {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [{"tipo": "fase", "id": "spiaggia"}, {"tipo": "contraerea", "stato": "ferma", "elenco": ["fuoco_campo_1", "fuoco_campo_2", "fuoco_campo_3", "fuoco_mortaio_1", "fuoco_mortaio_2", "fuoco_mortaio_3", "fuoco_mortaio_4", "fuoco_riva_5", "fuoco_riva_6", "fuoco_riva_7", "fuoco_riva_8"]}, {"tipo": "contraerea", "stato": "fuoco", "elenco": ["fuoco_riva_1", "fuoco_riva_2", "fuoco_riva_3", "fuoco_riva_4", "fuoco_monte", "fuoco_cava"]}, {"tipo": "proteggi", "gruppo": "uno", "secondi": 400, "salute_minima": 0.4}, {"tipo": "proteggi", "gruppo": "due", "secondi": 400, "salute_minima": 0.4}]},
   {"id": "pance", "se": {"tipo": "tempo", "secondi": 1.5}, "allora": [{"tipo": "radio", "battuta": "op10-m1.radio.pance", "da": "uno", "urgente": true}]},
   {"id": "camicia", "se": {"tipo": "tempo", "secondi": 8}, "allora": [{"tipo": "radio", "battuta": "op10-m1.radio.camicia", "da": "due"}]},

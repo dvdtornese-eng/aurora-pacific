@@ -10,7 +10,9 @@ const tempo = s => { const t = Math.round(s); return `${Math.floor(t / 60)}:${St
 /** la scheda storica della missione di partenza, con quello che una copia può cambiare preso dalla copia */
 function schedaPer(m, scheda) {
   const carico = m.giocatore.carico ? (/^nessuno/.test(scheda.carico) ? 'libero' : scheda.carico) : 'nessuno';
-  return { ...scheda, data: m.ambiente.data, aereo: m.giocatore.tipo, carico };
+  // chi deve posarsi (pista o ponte) è per il controllo una missione di portaerei
+  const posa = JSON.stringify(m).includes('"a_terra"') ? { tipo: 'portaerei' } : {};
+  return { ...scheda, data: m.ambiente.data, aereo: m.giocatore.tipo, carico, ...posa };
 }
 
 /**

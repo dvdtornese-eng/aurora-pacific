@@ -180,7 +180,10 @@ export function aggiungi(doc, strumento, o, p, { cat, mappa }) {
     return { dati: messi[0] };
   }
   if (strumento === 'cannone') {
-    const c = { id: nuovoId(doc, o.arma), parte, arma: o.arma, pos: q, portata_m: o.arma === 'flak_76' ? 4500 : 1500, efficacia: .04 };
+    // un pezzo in più tira come quelli già lì (portata, precisione, pausa fra le raffiche): lo scenario del gioco decide quanto
+    const { portata_m, efficacia, respiro } = (b ? doc.cannoni : doc.contraerea)?.find(x => x.arma === o.arma) || {};
+    const c = { id: nuovoId(doc, o.arma), parte, arma: o.arma, pos: q, portata_m: portata_m ?? (o.arma === 'flak_76' ? 4500 : 1500), efficacia: efficacia ?? .04,
+      ...(respiro !== undefined && { respiro }) };
     (doc[b ? 'cannoni' : 'contraerea'] ||= []).push(c);
     if (!b) accendi(doc, c.id);
     return { dati: c };

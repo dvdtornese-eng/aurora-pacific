@@ -41,9 +41,8 @@ for (const f of [...tutti('godot/dati', n => n.endsWith('.json')), ...tutti('god
 for (const f of ['godot/nucleo/evento.gd', 'godot/nucleo/missione/ordigno.gd', 'godot/nucleo/missione/portaerei.gd', 'godot/comandi/comandi_giocatore.gd', 'godot/regia/filmato.gd'])
   dati[f] = leggi(f);
 
-// l'elenco: solo le missioni della campagna (la battaglia aperta di Midway non si può ancora provare da qui)
+// l'elenco: le missioni della campagna e gli scenari della battaglia aperta
 const e = elenco(path.join(IN, 'nessuna-bozza'));
-e.file = e.file.filter(f => f.startsWith('campagna/'));
 const ELENCO = { ...e, cat: catalogo(e.file) };
 scrivi('pagina/dati.mjs', `export const ELENCO = ${JSON.stringify(ELENCO)};\nexport default ${JSON.stringify(dati)};\n`);
 
@@ -54,4 +53,4 @@ for (const f of tutti('godot/dati/mappe', n => n.endsWith('.bin'))) {
 }
 
 const peso = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, x) => n + (x.isDirectory() ? peso(path.join(d, x.name)) : fs.statSync(path.join(d, x.name)).size), 0);
-console.log(`studio pronto in ${IN}: ${(peso(IN) / 1048576).toFixed(1)} MB, ${ELENCO.file.length} missioni, dati ${(fs.statSync(path.join(IN, 'pagina/dati.mjs')).size / 1048576).toFixed(1)} MB`);
+console.log(`studio pronto in ${IN}: ${(peso(IN) / 1048576).toFixed(1)} MB, ${ELENCO.file.length} fra missioni e scenari, dati ${(fs.statSync(path.join(IN, 'pagina/dati.mjs')).size / 1048576).toFixed(1)} MB`);
