@@ -76,6 +76,21 @@ function spia() {
   prima('drawArrays', (m, _i, n) => tri(m, n)); prima('drawElements', (m, n) => tri(m, n)); prima('drawRangeElements', (m, _a, _b, n) => tri(m, n));
   prima('drawArraysInstanced', (m, _i, n, c) => tri(m, n, c)); prima('drawElementsInstanced', (m, n, _t, _o, c) => tri(m, n, c));
   prima('linkProgram', () => { s.programmi++; });
+  // quali programmi nascono a volo cominciato (s.in_volo lo accende la prova): mai visti o rifatti, con le opzioni e i nomi del materiale
+  const testi = new WeakMap(), fatti = new Set();
+  s.nati = []; s.tolti = 0;
+  prima('shaderSource', (o, t) => testi.set(o, t));
+  prima('deleteProgram', (p) => { if (p && s.in_volo) s.tolti++; });
+  prima('linkProgram', function (p) {
+    const testo = (this.getAttachedShaders(p) || []).map((o) => testi.get(o) || '').join('\n');
+    let a = testo.length, b = 0x41c6ce57;
+    for (let i = 0; i < testo.length; i++) { const c = testo.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    const h = `${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`, rifatto = fatti.has(h);
+    fatti.add(h);
+    if (!s.in_volo || s.nati.length >= 300) return;
+    const elenco = (re) => [...new Set([...testo.matchAll(re)].map((m) => m[1]))];
+    s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 14) });
+  });
   // quanto il gioco resta fermo ad aspettare che la scheda grafica finisca di compilare: è lì, alla domanda «è pronto?», che si aspetta
   s.compila = 0;
   for (const nome of ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getUniformLocation', 'getUniformBlockIndex']) {
