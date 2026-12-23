@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+body { height: 100dvh; }
 body { display: flex; flex-direction: column; background: #0d1722; color: #e6edf3; font: 14px system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #24364a; }
 button, select, input, textarea { font: inherit; color: inherit; background: #17283a; border: 1px solid #31485f; border-radius: 6px; padding: 5px 9px; }
@@ -41,6 +42,11 @@ details { margin: 8px 0; border-top: 1px solid #24364a; padding-top: 6px; }
 #strati { display: grid; grid-template-columns: 1fr 1fr; }
 .errore { color: #ff8a80; }
 .avviso { color: #ffd479; }
+dialog { width: min(420px, 94vw); max-height: 92dvh; overflow: auto; color: inherit; background: #0d1722; border: 1px solid #31485f; border-radius: 10px; padding: 12px 14px; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+dialog label span { width: 84px; }
+dialog label[hidden] { display: none; }
+dialog select, dialog input { flex: 1; min-width: 0; }
 body.foto header, body.foto aside, body.foto #barra, body.foto #opzioni { display: none; }
 @media (max-width: 800px) {
   main { flex-direction: column; }
@@ -48,7 +54,8 @@ body.foto header, body.foto aside, body.foto #barra, body.foto #opzioni { displa
   #barra button { width: 68px; }
   header { gap: 4px; padding: 4px 6px; }
   header #scarica { display: none; }
-  header button, header select { padding: 4px 7px; font-size: 13px; }
+  header select { flex: 1 1 200px; min-width: 0; }
+  header button, header select { padding: 4px 5px; font-size: 13px; }
   #centro { flex: 0 0 68%; }
   #opzioni { font-size: 13px; max-height: 38%; overflow: auto; gap: 4px; }
   #opzioni small { display: none; }
@@ -56,3 +63,38 @@ body.foto header, body.foto aside, body.foto #barra, body.foto #opzioni { displa
   aside { width: auto; flex: 1; min-height: 0; border-left: 0; border-top: 1px solid #24364a; }
 }
 .partita { color: #9fb4c8; margin: 2px 0; }
+
+/* col dito: bersagli grandi, e campi a 16 px perché l'iPhone non ingrandisca la pagina quando ci si scrive */
+button, select, summary { touch-action: manipulation; }
+@media (pointer: coarse) {
+  button, select, header button, header select, #opzioni button, #opzioni select, dialog button, label input:not([type=checkbox]) { min-height: 40px; }
+  input, select, textarea, header select, label.parole textarea { font-size: 16px; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  summary { padding: 12px 0; }
+  .voce { min-height: 40px; }
+}
+/* telefono: l'avviso galleggia in basso, così non spinge giù la carta mentre si lavora */
+@media (max-width: 800px), (max-height: 500px) {
+  #messaggio { position: fixed; z-index: 5; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); padding: 8px 12px; text-align: center; background: #17283a; border: 1px solid #31485f; border-radius: 8px; pointer-events: none; }
+  #messaggio:empty { display: none; }
+}
+/* telefono di lato: una sola riga di comandi che scorre, barra stretta, più posto alla carta */
+@media (max-height: 500px) and (orientation: landscape) {
+  header { flex-wrap: nowrap; overflow-x: auto; padding: 4px 8px; }
+  header > button, header > select { flex: none; }
+  header select { max-width: 230px; }
+  header #scarica { display: none; }
+  main { flex-direction: row; }
+  #barra { flex-direction: column; border-right: 1px solid #24364a; border-bottom: 0; }
+  #barra button { width: 66px; }
+  #centro { flex: 1; }
+  #opzioni { max-height: 46%; overflow: auto; gap: 4px; padding: 4px 6px; }
+  #opzioni small { display: none; }
+  aside { width: 270px; flex: none; border-left: 1px solid #24364a; border-top: 0; }
+  label span { width: 92px; }
+  /* la finestra «Nuova» su due colonne: il tasto per creare si vede senza scorrere */
+  dialog { width: min(760px, 96vw); }
+  dialog form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
+  dialog label { min-width: 0; }
+  dialog form > h2, dialog form > p, dialog form > .riga { grid-column: 1 / -1; }
+}

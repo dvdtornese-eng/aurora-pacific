@@ -584,22 +584,22 @@
    "pt": "Termine a lição"
   },
   "stella.2": {
-   "en": "Shoot down all five yourself",
-   "it": "Abbattili tutti e cinque da solo",
-   "es": "Derriba tú a los cinco",
-   "fr": "Abats les cinq toi-même",
-   "de": "Schieß alle fünf selbst ab",
-   "ja": "五機すべてを自分で撃墜する",
-   "pt": "Abata os cinco sozinho"
+   "en": "Shoot down all three yourself",
+   "it": "Abbattili tutti e tre da solo",
+   "es": "Derriba tú a los tres",
+   "fr": "Abats les trois toi-même",
+   "de": "Schieß alle drei selbst ab",
+   "ja": "三機すべてを自分で撃墜する",
+   "pt": "Abata os três sozinho"
   },
   "stella.3": {
-   "en": "Head home within four minutes",
-   "it": "Sulla via di casa entro quattro minuti",
-   "es": "De vuelta a casa en cuatro minutos",
-   "fr": "Sur le retour en quatre minutes",
-   "de": "In vier Minuten auf dem Heimweg",
-   "ja": "四分以内に帰路につく",
-   "pt": "A caminho de casa em quatro minutos"
+   "en": "Head home within two minutes",
+   "it": "Sulla via di casa entro due minuti",
+   "es": "De vuelta a casa en dos minutos",
+   "fr": "Sur le retour en deux minutes",
+   "de": "In zwei Minuten auf dem Heimweg",
+   "ja": "二分以内に帰路につく",
+   "pt": "A caminho de casa em dois minutos"
   },
   "radio.sinistra": {
    "voce": "gregario",
@@ -681,25 +681,15 @@
    "ja": "さらに二機、旋回している。先を狙え、行き先を撃つんだ。",
    "pt": "Mais dois, e estes estão virando. Mire à frente, onde eles vão estar."
   },
-  "radio.duello": {
-   "voce": "gregario",
-   "en": "Two coming at us, and these shoot back. Everything you've learned. Go.",
-   "it": "Due che ci vengono addosso, e questi sparano. Usa tutto quello che hai imparato. Vai.",
-   "es": "Dos vienen hacia nosotros, y estos disparan. Usa todo lo aprendido. Vamos.",
-   "fr": "Deux droit sur nous, et ceux-là tirent. Sers-toi de tout ce que tu sais. Vas-y.",
-   "de": "Zwei kommen auf uns zu, und die schießen zurück. Nimm alles, was du gelernt hast. Los.",
-   "ja": "二機向かってくる、今度は撃ってくるぞ。習ったことを全部使え。行け。",
-   "pt": "Dois vindo para cima, e estes atiram. Use tudo o que aprendeu. Vá."
-  },
   "radio.casa": {
    "voce": "gregario",
-   "en": "Sky's clear. Follow the sign home, down to the runway.",
-   "it": "Cielo libero. Segui il segno fino a casa, giù sulla pista.",
-   "es": "Cielo despejado. Sigue la señal a casa, hasta la pista.",
-   "fr": "Ciel dégagé. Suis le repère jusqu'à la piste.",
-   "de": "Himmel frei. Folge dem Zeichen nach Hause, runter zur Bahn.",
-   "ja": "空は晴れた。印を追って滑走路へ帰ろう。",
-   "pt": "Céu limpo. Siga o sinal para casa, até a pista."
+   "en": "Sky's clear. Follow the sign: put your nose towards home.",
+   "it": "Cielo libero. Segui il segno: metti il muso verso casa.",
+   "es": "Cielo despejado. Sigue la señal: apunta el morro a casa.",
+   "fr": "Ciel dégagé. Suis le repère : mets le nez vers la maison.",
+   "de": "Himmel frei. Folge dem Zeichen: Nase Richtung Heimat.",
+   "ja": "空は晴れた。印を追って機首を基地へ向けろ。",
+   "pt": "Céu limpo. Siga o sinal: aponte o nariz para casa."
   },
   "radio.fine": {
    "voce": "gregario",
@@ -856,13 +846,13 @@
    "pt": "Mira nele, atira sozinho"
   },
   "dito.casa": {
-   "en": "Near the runway she lands herself",
-   "it": "Vicino alla pista atterra da solo",
-   "es": "Cerca de la pista aterriza solo",
-   "fr": "Près de la piste, il se pose seul",
-   "de": "Nahe der Bahn landet sie selbst",
-   "ja": "滑走路の近くで自動着陸",
-   "pt": "Perto da pista pousa sozinho"
+   "en": "Turn towards the runway",
+   "it": "Vira verso la pista",
+   "es": "Gira hacia la pista",
+   "fr": "Vire vers la piste",
+   "de": "Dreh zur Bahn",
+   "ja": "滑走路へ機首を向ける",
+   "pt": "Vire para a pista"
   },
   "tasti.sinistra": {
    "en": "A or ←",
@@ -910,13 +900,13 @@
    "pt": "Mira nele, ESPAÇO para atirar"
   },
   "tasti.casa": {
-   "en": "Pass low over the runway",
-   "it": "Passa basso sulla pista",
-   "es": "Pasa bajo sobre la pista",
-   "fr": "Passe bas sur la piste",
-   "de": "Tief über die Bahn",
-   "ja": "滑走路を低空で通過",
-   "pt": "Passe baixo sobre a pista"
+   "en": "Turn towards the runway",
+   "it": "Vira verso la pista",
+   "es": "Gira hacia la pista",
+   "fr": "Vire vers la piste",
+   "de": "Dreh zur Bahn",
+   "ja": "滑走路へ機首を向ける",
+   "pt": "Vire para a pista"
   },
   "pad.sinistra": {
    "en": "Stick left",
@@ -1000,13 +990,13 @@
    "pt": "Alavanca para baixo"
   },
   "pad.casa": {
-   "en": "Pass low over the runway",
-   "it": "Passa basso sulla pista",
-   "es": "Pasa bajo sobre la pista",
-   "fr": "Passe bas sur la piste",
-   "de": "Tief über die Bahn",
-   "ja": "滑走路を低空で通過",
-   "pt": "Passe baixo sobre a pista"
+   "en": "Turn towards the runway",
+   "it": "Vira verso la pista",
+   "es": "Gira hacia la pista",
+   "fr": "Vire vers la piste",
+   "de": "Dreh zur Bahn",
+   "ja": "滑走路へ機首を向ける",
+   "pt": "Vire para a pista"
   }
  },
  "atollo": {
@@ -1704,6 +1694,122 @@
    "de": "Der Flugplatz läuft wieder. Mach ihn dicht.",
    "ja": "飛行場が復旧した。潰せ。",
    "pt": "O aeródromo voltou a funcionar. Feche-o."
+  }
+ },
+ "bombardieri": {
+  "titolo": {
+   "en": "BOMBER FORMATION",
+   "it": "Formazione di bombardieri",
+   "es": "Formación de bombarderos",
+   "fr": "Formation de bombardiers",
+   "de": "Bomberverband",
+   "ja": "爆撃機編隊",
+   "pt": "Formação de bombardeiros"
+  },
+  "obiettivo.difendi": {
+   "en": "Hold off the fighters",
+   "it": "Respingi i caccia",
+   "es": "Rechaza los cazas",
+   "fr": "Repousse les chasseurs",
+   "de": "Wehr die Jäger ab",
+   "ja": "敵戦闘機を撃退する",
+   "pt": "Repila os caças"
+  },
+  "obiettivo.colpisci": {
+   "en": "Destroy the enemy base",
+   "it": "Distruggi la base nemica",
+   "es": "Destruye la base enemiga",
+   "fr": "Détruis la base ennemie",
+   "de": "Zerstöre die feindliche Basis",
+   "ja": "敵基地を破壊せよ",
+   "pt": "Destrua a base inimiga"
+  },
+  "stella.1": {
+   "en": "Bring the formation through",
+   "it": "Porta la formazione oltre i caccia",
+   "es": "Saca adelante a la formación",
+   "fr": "Fais passer la formation",
+   "de": "Bring den Verband durch",
+   "ja": "編隊を守り抜く",
+   "pt": "Leve a formação em segurança"
+  },
+  "stella.2": {
+   "en": "Lose no bomber",
+   "it": "Non perdere nessun bombardiere",
+   "es": "No pierdas ningún bombardero",
+   "fr": "Ne perds aucun bombardier",
+   "de": "Verliere keinen Bomber",
+   "ja": "一機も失わない",
+   "pt": "Não perca nenhum bombardeiro"
+  },
+  "stella.3": {
+   "en": "Destroy the target",
+   "it": "Distruggi il bersaglio",
+   "es": "Destruye el objetivo",
+   "fr": "Détruis la cible",
+   "de": "Zerstöre das Ziel",
+   "ja": "目標を破壊する",
+   "pt": "Destrua o alvo"
+  },
+  "radio.via": {
+   "voce": "gregario",
+   "en": "Keep it tight. Fighters will be on us before the target. Man the guns.",
+   "it": "Stiamo stretti. I caccia ci saranno addosso prima del bersaglio. Alle mitragliatrici.",
+   "es": "Juntos. Los cazas caerán sobre nosotros antes del objetivo. A las ametralladoras.",
+   "fr": "Serrez la formation. Les chasseurs seront sur nous avant la cible. Aux mitrailleuses.",
+   "de": "Eng beisammen bleiben. Die Jäger kommen noch vor dem Ziel. An die Kanonen.",
+   "ja": "編隊を崩すな。目標の前に敵戦闘機が来るぞ。銃座につけ。",
+   "pt": "Juntem a formação. Os caças vão cair em cima antes do alvo. Às metralhadoras."
+  },
+  "radio.ondata1": {
+   "voce": "gregario",
+   "en": "Fighters! One o’clock high!",
+   "it": "Caccia! Ore una, in alto!",
+   "es": "¡Cazas! ¡A la una, arriba!",
+   "fr": "Chasseurs ! À une heure, en haut !",
+   "de": "Jäger! Ein Uhr, oben!",
+   "ja": "敵機！一時方向、上！",
+   "pt": "Caças! Uma hora, no alto!"
+  },
+  "radio.ondata2": {
+   "voce": "gregario",
+   "en": "Behind us! Six o’clock!",
+   "it": "Dietro di noi! Ore sei!",
+   "es": "¡Detrás! ¡A las seis!",
+   "fr": "Derrière ! À six heures !",
+   "de": "Hinter uns! Sechs Uhr!",
+   "ja": "後ろだ！六時方向！",
+   "pt": "Atrás de nós! Seis horas!"
+  },
+  "radio.ondata3": {
+   "voce": "gregario",
+   "en": "More of them, nine o’clock!",
+   "it": "Altri, ore nove!",
+   "es": "¡Más, a las nueve!",
+   "fr": "En voilà d’autres, à neuf heures !",
+   "de": "Noch mehr, neun Uhr!",
+   "ja": "まだ来る、九時方向！",
+   "pt": "Mais deles, nove horas!"
+  },
+  "radio.ondata4": {
+   "voce": "gregario",
+   "en": "Last bunch! Behind us, high!",
+   "it": "L’ultimo gruppo! Da dietro, in alto!",
+   "es": "¡El último grupo! ¡Detrás, arriba!",
+   "fr": "Le dernier groupe ! Derrière, en haut !",
+   "de": "Die letzte Welle! Hinten, oben!",
+   "ja": "最後の一群だ！後ろ、上！",
+   "pt": "O último grupo! Atrás, no alto!"
+  },
+  "radio.finita": {
+   "voce": "gregario",
+   "en": "That’s the last of them. Good shooting.",
+   "it": "Sono finiti. Bel tiro.",
+   "es": "Ya no queda ninguno. Buena puntería.",
+   "fr": "C’est fini. Beau tir.",
+   "de": "Das war’s. Gut geschossen.",
+   "ja": "敵は全部落ちた。見事な射撃だ。",
+   "pt": "Acabaram. Boa pontaria."
   }
  }
 }

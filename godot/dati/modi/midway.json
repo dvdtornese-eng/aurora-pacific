@@ -77,11 +77,20 @@
     {"id": "fila", "gruppo": "aeroporto", "parte": "usa", "tipo": "aerei_parcheggiati", "pos": [1720, -190], "rotta": 50, "raggio_m": 45, "bombe_per_cadere": 1, "raffiche_per_cadere": 2, "brucia": "nero"}
   ],
   "cannoni": [
-    {"id": "sand_nord", "parte": "usa", "arma": "flak_76", "pos": [-3250, 60], "portata_m": 4500, "efficacia": 0.04},
-    {"id": "sand_sud", "parte": "usa", "arma": "flak_76", "pos": [-3560, 900], "portata_m": 4500, "efficacia": 0.04},
-    {"id": "sand_est", "parte": "usa", "arma": "mitragliere_127", "pos": [-2620, 330], "portata_m": 1500, "efficacia": 0.04},
-    {"id": "eastern_ovest", "parte": "usa", "arma": "flak_76", "pos": [1700, -330], "portata_m": 4500, "efficacia": 0.04},
-    {"id": "eastern_est", "parte": "usa", "arma": "mitragliere_127", "pos": [2450, -450], "portata_m": 1500, "efficacia": 0.04}
+    {"id": "sand_ovest", "parte": "usa", "arma": "flak_76", "pos": [-3654, 116], "portata_m": 4500, "efficacia": 0.02},
+    {"id": "sand_nord", "parte": "usa", "arma": "flak_76", "pos": [-2749, -912], "portata_m": 4500, "efficacia": 0.02},
+    {"id": "sand_sud", "parte": "usa", "arma": "flak_76", "pos": [-3393, 1073], "portata_m": 4500, "efficacia": 0.02},
+    {"id": "eastern_ovest", "parte": "usa", "arma": "flak_76", "pos": [910, 215], "portata_m": 4500, "efficacia": 0.02},
+    {"id": "eastern_nord", "parte": "usa", "arma": "flak_76", "pos": [2381, -944], "portata_m": 4500, "efficacia": 0.02},
+    {"id": "eastern_est", "parte": "usa", "arma": "flak_76", "pos": [2572, -334], "portata_m": 4500, "efficacia": 0.02},
+    {"id": "sand_porto", "parte": "usa", "arma": "mitragliere_127", "pos": [-2620, 330], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "sand_serbatoi", "parte": "usa", "arma": "mitragliere_127", "pos": [-3563, 901], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "sand_deposito", "parte": "usa", "arma": "mitragliere_127", "pos": [-3526, -378], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "sand_radio", "parte": "usa", "arma": "mitragliere_127", "pos": [-3266, -738], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "eastern_pista_ovest", "parte": "usa", "arma": "mitragliere_127", "pos": [903, -100], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "eastern_pista_sud", "parte": "usa", "arma": "mitragliere_127", "pos": [2067, 144], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "eastern_mensa", "parte": "usa", "arma": "mitragliere_127", "pos": [2026, -893], "portata_m": 1500, "efficacia": 0.016, "respiro": 2},
+    {"id": "eastern_comando", "parte": "usa", "arma": "mitragliere_127", "pos": [1560, 254], "portata_m": 1500, "efficacia": 0.016, "respiro": 2}
   ],
   "a_terra": [
     {"id": "marines", "parte": "usa", "cosa": "carro", "quanti": 4, "punto": "dentro", "compito": "difendi", "raggio_m": 260, "sparsi_m": 220, "rinasce_s": 70},

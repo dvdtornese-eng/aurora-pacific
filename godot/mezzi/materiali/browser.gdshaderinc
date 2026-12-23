@@ -15,6 +15,8 @@
 // Controllo: prove/modelli/prova_vernice.gd. Taratura (confronto con Mobile): strumenti/modelli/tara_browser.sh
 #ifndef BROWSER_INCLUSO
 #define BROWSER_INCLUSO
+// 1 sugli aerei, 0 su navi e mezzi (Vestito): metallo che brilla. Fuori dal ramo del browser: serve anche in hangar
+uniform float lustro : hint_range(0.0, 2.0) = 1.0;
 #ifdef NEL_BROWSER
 
 // quanto il cielo di Godot (che lo campiona tutto) è più forte dei tre punti letti qui: tarato con strumenti/modelli/tara_browser.sh
@@ -23,10 +25,37 @@ const float BROWSER_BASSO = 0.42;                        // col sole basso i tre
 const vec3 BROWSER_MARE = vec3(0.70, 0.85, 0.75);       // la luce che torna su dal mare: più di cielo.gdshader, che Godot sfuma col cielo
 const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anche il sole (come AO_LIGHT_AFFECT)
 
-// il lampo del sole sulla lamiera: stretto, sopra il riflesso largo della vernice. 1 sugli aerei, 0 su navi e mezzi (Vestito)
-uniform float lustro : hint_range(0.0, 2.0) = 1.0;
-const float LUSTRO_VERNICE = 0.34;                       // quanto del sole torna nel punto a specchio, su vernice e su metallo nudo
-const float LUSTRO_METALLO = 0.95;
+// i riflessi del sole sulla carlinga: quanto torna su vernice e su alluminio nudo
+const float LUSTRO_VERNICE = 0.55;
+const float LUSTRO_METALLO = 0.7; 
+const float TETTO_VELO = 0.18;          // la parte larga schiarisce al più di tanto: le insegne si leggono sempre
+// lo specchio del sole su un aereo: col sole basso davanti faceva bianche le ali intere. Si piega verso un tetto (luce lineare)
+const float TETTO_SOLE_VERNICE = 0.12;
+const float TETTO_SOLE_METALLO = 0.6;
+
+varying vec3 v_asse;                    // l'asse della fusoliera, visto dalla camera
+varying vec3 v_ala;                     // la verticale dell'aereo: ali e piani di coda guardano di là
+varying vec3 v_pelle;                   // il punto sul modello, per le scaglie di lamiera
+
+// rumore morbido a bassa spesa: le onde piccole della lamiera (con i seni venivano pallini in fila)
+float browser_grana(vec2 q) {
+	vec2 i = floor(q), f = fract(q);
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 c = fract(sin(vec4(0.0, 127.1, 311.7, 438.8) + dot(i, vec2(127.1, 311.7))) * 43758.5453);
+	return mix(mix(c.x, c.y, f.x), mix(c.z, c.w, f.x), f.y);
+}
+
+// Il punto a specchio vero, visto da dietro, sulla fusoliera non cade quasi mai: qui si toglie la parte lungo l'asse, così il
+// riflesso scorre quando l'aereo vira. Due parti (23/12: «piccoli segni»): x un velo che schiarisce la lamiera in proporzione, così
+// stelle e numeri restano; y la striscia stretta e i pochi lampi, gli unici che aggiungono luce bianca
+vec2 browser_lampi(vec3 n, vec3 h, vec3 asse, vec3 ala, vec3 p, float metallo) {
+	float nh = max(dot(n, normalize(h - asse * dot(h, asse))), 0.0);
+	float grana = browser_grana(vec2(p.x * 1.9 + p.y * 2.7, p.z * 4.3) + nh * vec2(5.0, 8.0));
+	float piatto = smoothstep(0.93, 0.995, abs(dot(n, ala)));   // sulle ali una fascia stretta le piglierebbe tutte insieme
+	float velo = min(pow(nh, 60.0) * (0.15 + 0.2 * grana) * (1.0 - 0.7 * piatto), TETTO_VELO);
+	float lampi = pow(nh, 220.0) * (0.4 + 0.8 * grana) * (1.0 - piatto) + smoothstep(0.86, 0.98, grana) * pow(nh, 40.0) * 1.0;
+	return vec2(velo, lampi * mix(LUSTRO_VERNICE, LUSTRO_METALLO, metallo));
+}
 
 varying vec3 v_cielo_su;               // il cielo sopra e il mare sotto, per i riflessi
 varying vec3 v_cielo_giu;
@@ -62,6 +91,9 @@ vec3 browser_intorno() {
 
 // le varying si possono scrivere solo dentro vertex() e fragment(): queste sono macro
 #define BROWSER_VERTICE(normale_mondo) \
+	v_asse = normalize(mat3(VIEW_MATRIX) * (mat3(MODEL_MATRIX) * vec3(0.0, 0.0, 1.0))); \
+	v_ala = normalize(mat3(VIEW_MATRIX) * (mat3(MODEL_MATRIX) * vec3(0.0, 1.0, 0.0))); \
+	v_pelle = VERTEX; \
 	v_cielo_su = cielo_colore(vec3(0.0, 1.0, 0.0)); \
 	v_cielo_giu = browser_intorno(); \
 	v_cielo_qui = browser_cielo(normalize(normale_mondo), v_cielo_su, v_cielo_giu); \
@@ -73,7 +105,7 @@ vec3 browser_intorno() {
 	bn.z = sqrt(max(1.0 - dot(bn.xy, bn.xy), 0.0)); \
 	v_riempie = browser_riempi(da_foto(ALBEDO), AO, ROUGHNESS, METALLIC, normalize(TANGENT * bn.x + BINORMAL * bn.y + NORMAL * bn.z), VIEW, VIEW_MATRIX, v_cielo_su, v_cielo_giu, v_cielo_qui);
 
-#define BROWSER_SOLE SPECULAR_LIGHT += browser_luce(ALBEDO, NORMAL, LIGHT, VIEW, ROUGHNESS, METALLIC, SPECULAR_AMOUNT, ATTENUATION * LIGHT_COLOR, VIEW_MATRIX, v_riempie, v_aria);
+#define BROWSER_SOLE SPECULAR_LIGHT += browser_luce(ALBEDO, NORMAL, LIGHT, VIEW, ROUGHNESS, METALLIC, SPECULAR_AMOUNT, ATTENUATION * LIGHT_COLOR, VIEW_MATRIX, v_riempie, v_aria, v_asse, v_ala, v_pelle);
 
 // riempimento e riflesso del cielo, come li farebbe Godot con la luce d'ambiente
 vec4 browser_riempi(vec3 colore_vero, float ao, float ruvido, float metallo, vec3 n, vec3 verso, mat4 vista, vec3 cielo_su, vec3 cielo_giu, vec4 cielo_qui) {
@@ -85,11 +117,15 @@ vec4 browser_riempi(vec3 colore_vero, float ao, float ruvido, float metallo, vec
 	// il rilievo della texture sposta la normale: più in su prende più cielo, più in giù più mare
 	vec3 diffusa = max(cielo_qui.rgb + (cielo_su - cielo_giu) * 0.5 * (dot(n, su) - cielo_qui.a), vec3(0.0));
 	vec3 riflessa = mix(cielo_giu, cielo_su, smoothstep(-0.7 - ruvido * 0.5, 0.2 + ruvido * 0.5, dot(reflect(-verso, n), su)));
+	float quota = dot(reflect(-verso, n), su);
+	float orizzonte = exp(-quota * quota * 30.0);
+	riflessa *= mix(1.0, 0.85 + 0.25 * orizzonte - 0.15 * smoothstep(0.0, -0.45, quota), min(metallo * lustro, 1.0));
+	riflessa += cielo_su * orizzonte * 0.05 * lustro * (1.0 - smoothstep(0.65, 0.95, ruvido));      // un filo anche sulla vernice
 	return vec4((colore_vero * (1.0 - metallo) * diffusa + specchio * riflessa) * ao, ao);
 }
 
 // diffusa di Burley e riflesso GGX, gli stessi conti di Godot
-vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float metallo, float quanto_specchio, vec3 arriva, mat4 vista, vec4 riempie, vec4 aria) {
+vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float metallo, float quanto_specchio, vec3 arriva, mat4 vista, vec4 riempie, vec4 aria, vec3 asse, vec3 ala, vec3 pelle) {
 	float nl = clamp(dot(n, l), 0.0, 1.0), nv = max(abs(dot(n, v)), 1e-4);
 	vec3 h = normalize(v + l);
 	float nh = clamp(dot(n, h), 0.0, 1.0), lh = clamp(dot(l, h), 0.0, 1.0);
@@ -101,11 +137,15 @@ vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float 
 	float vis = 0.5 / max(mix(2.0 * nl * nv, nl + nv, a), 1e-4);
 	vec3 f0 = mix(vec3(0.04), colore_vero, metallo);
 	vec3 f = f0 + (clamp(50.0 * f0.g, metallo, 1.0) - f0) * pow(1.0 - lh, 5.0);
-	vec3 luce = (colore_vero * (1.0 - metallo) * burley + min(d * vis, 8.0) * f * quanto_specchio) * nl * arriva;
-	// un nocciolo stretto e un alone: la lamiera curva lo fa correre lungo fusoliera e ali quando l'aereo vira
-	float lampo = (pow(nh, 120.0) + 0.06 * pow(nh, 20.0)) * mix(LUSTRO_VERNICE, LUSTRO_METALLO, metallo) * lustro * smoothstep(0.0, 0.2, nl) * riempie.a;
-	lampo *= 1.0 - smoothstep(0.65, 0.95, ruvido);          // gomme, tela e nero opaco non luccicano
-	luce += mix(vec3(1.0), colore_vero, metallo * 0.6) * lampo * arriva;
+	vec3 specchio_sole = min(d * vis, 8.0) * f * quanto_specchio * nl * arriva;
+	specchio_sole /= 1.0 + min(lustro, 1.0) * dot(specchio_sole, vec3(0.21, 0.72, 0.07)) / mix(TETTO_SOLE_VERNICE, TETTO_SOLE_METALLO, metallo);
+	vec3 luce = colore_vero * (1.0 - metallo) * burley * nl * arriva + specchio_sole;
+	// solo dove il sole arriva (in ombra niente), mai di notte; gomme, tela e nero opaco non luccicano
+	vec2 lampi = browser_lampi(n, h, asse, ala, pelle, metallo);
+	float quanto = lustro * smoothstep(0.0, 0.25, nl) * riempie.a
+			* (1.0 - smoothstep(0.65, 0.95, ruvido)) * (1.0 - buio);
+	luce *= 1.0 + lampi.x * quanto * clamp(1.0 - dot(luce, vec3(0.21, 0.72, 0.07)), 0.0, 1.0);      // niente velo dove è già chiaro
+	luce += mix(vec3(1.0), colore_vero, metallo * 0.45) * lampi.y * quanto * arriva;
 	return luce_tutta(luce * mix(1.0, riempie.a, BROWSER_AO_SOLE), l, vista, riempie.rgb, aria);
 }
 #endif

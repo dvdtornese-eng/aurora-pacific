@@ -4,6 +4,9 @@ extends Node3D
 ## si rimettono in scena a ogni fotogramma (e allo scatto dell'origine).
 
 const DA_VICINO_DB: float = 3.0
+## Un anello (raffica, incendio) già acceso lo spegne solo una sorgente uguale nettamente più vicina: con distanze che
+## cambiano di poco si rubavano la voce a ogni fotogramma, e il suono ripartiva da capo di continuo.
+const ANELLO_SCARTO: float = 0.35
 
 var tetto: int = 51
 var rubate: int = 0
@@ -19,6 +22,10 @@ var _ultima: Dictionary[StringName, float] = {}     ## quando un suono è partit
 var _variante: Dictionary[StringName, int] = {}     ## quale dei suoi file: due volte di fila lo stesso si riconosce
 var _tempo: float = 0.0
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func tempo() -> float:
+	return _tempo
 
 
 ## un suono nuovo, o null se non c'è posto per lui
@@ -39,7 +46,10 @@ func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, po
 		for v: VoceAudio in vittime:
 			if _punti(v) < _punti(debole):
 				debole = v
-		if p * 10000.0 - distanza <= _punti(debole):
+		var soglia: float = _punti(debole)
+		if s.anello and debole.posizionale:
+			soglia += debole.pos.distance_to(ascolto) * ANELLO_SCARTO
+		if p * 10000.0 - distanza <= soglia:
 			rifiutate += 1
 			return null
 		ferma(debole)
@@ -114,7 +124,7 @@ func applica(v: VoceAudio) -> void:
 	l.max_db = minf(l.volume_db + DA_VICINO_DB, 0.0)
 	l.pitch_scale = altezza
 	l.attenuation_filter_cutoff_hz = (650.0 + 15000.0 * exp(-d / 700.0)) * (0.35 if nell_abitacolo else 1.0)
-	l.attenuation_filter_db = -30.0
+	l.attenuation_filter_db = 0.0 if v.scheda.chiaro else -30.0
 
 
 ## una volta per fotogramma

@@ -352,7 +352,22 @@ func evento(e: Evento) -> void:
 				lancia(&"tuffo", Vector3(e.pos.x, 0.0, e.pos.z), Vector3.UP, 0.3)
 		Evento.Tipo.SILURO_A_SEGNO: _siluro(e)
 		Evento.Tipo.NAVE_AFFONDA: navi.affonda(_vista(e.chi), e.nome)
+		Evento.Tipo.TOCCO: _ruote_a_terra(e)
 		Evento.Tipo.SALVA_NAVE: lancia(&"salva", e.pos, e.verso, clampf(e.forza, 0.5, 2.0), e.vel)
+
+
+const CARREGGIATA: float = 1.6     ## m: mezza distanza fra le due ruote principali
+
+
+# le ruote toccano ponte o pista: uno sbuffo dietro ciascuna. In acqua ci pensa lo schianto
+func _ruote_a_terra(e: Evento) -> void:
+	var v: VistaMezzo = _vista(e.chi)
+	if v == null or e.nome == &"mare":
+		return
+	var sotto: float = -Rullaggio.ruote(v.mezzo.tipo)
+	for lato: float in [-CARREGGIATA, CARREGGIATA]:
+		var dove: Vector3 = Mondo.in_simulazione(v.global_transform * Vector3(lato, sotto, 0.0))
+		scoppi.colpetto(&"gomma", dove, 1.0, Vector3.UP, v.mezzo.vel, dove.y)
 
 
 # forza 0 = non è scoppiata: un siluro rotto entrando in acqua fa solo uno spruzzo, uno arrivato a fine corsa niente

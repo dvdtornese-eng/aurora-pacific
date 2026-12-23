@@ -37,6 +37,7 @@
   "corazza": [1000, 2500]
  },
  "emblemi": {"fulmine": 0, "onda": 0, "asso": 400, "quadrifoglio": 400, "ancora": 400, "squalo": 800},
+  "emblemi_premio": ["asso_kagami", "asso_kurogane", "asso_homura", "asso_carver", "asso_mercer", "asso_dalton"],
  "fasce": ["bianca", "gialla", "rossa", "blu", "verde", "nera"],
  "caschi": ["cuoio", "khaki", "bianco", "nero", "rosso", "blu"],
  "nastri": {

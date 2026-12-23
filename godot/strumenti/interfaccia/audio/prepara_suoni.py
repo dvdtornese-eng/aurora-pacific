@@ -330,6 +330,14 @@ def linea_alto():
                   alti=60, picchi=[(620, 4, 1.0), (1250, 3, 0.8)])
 
 
+def rombo(x):
+    """Davide, 23/12: «voglio sentire il rombo del motore». I bassi pulsano (un battito lento, come le pale) e una
+    saturazione ne porta le armoniche dove arriva anche l'altoparlante di un telefono"""
+    bassi = filtro(x, alti=45, bassi=300, ordine=2)
+    corpo = filtro(np.tanh(rms(bassi, -14) * 6), alti=330, bassi=1500, ordine=2)
+    return x + battito(corpo, 24, 0.75) * np.sqrt(np.mean(x ** 2) / (np.mean(corpo ** 2) + 1e-12)) * 0.9
+
+
 def motori():
     """ogni famiglia a strati (giri bassi, di crociera, pieni), fuori e dentro l'abitacolo"""
     strati = [(f, s, lambda p=parti, q=picchi: motore(p, q)) for f, d in MOTORI.items() for s, (parti, picchi) in d.items()]
@@ -338,7 +346,7 @@ def motori():
         usate.clear()
         x = ricetta()
         sorgenti = list(usate)
-        x = in_primo_piano(rms(x, -18), 3, ((650, 5, 2.4), (1600, 3, 1.4)))
+        x = rombo(in_primo_piano(rms(x, -18), 3, ((650, 5, 2.4), (1600, 3, 1.4))))
         scrivi(f'motore_{famiglia}_{strato}', rms(x, -13), gira=True)
         usate[:] = sorgenti
         # da dentro: cofano e tettuccio tolgono l'aria e lasciano il corpo, anche dove l'altoparlante del telefono arriva
@@ -394,39 +402,30 @@ def coda(vera):
 MG50 = 'armi/mg50_raffica__r12-10'
 MG50_B = 'armi/mg50_raffica__gunauto-50-cal'
 MG50_FINE = 'armi/mg50_raffica__gunauto-large'
-MG_LEGGERA = 'armi/mg_leggera__'
 CANNONE = 'armi/cannone20_sostituto__r12-33'      # NON è un 20 mm dichiarato: artiglieria automatica (dichiarato)
 
 
 def armi():
-    def pesanti():
-        colpi = [colpo_vero(orig(MG50), t, 0.13, 0.03) * 0.63 for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503, 8.431, 11.404)]
-        colpi += [colpo_vero(orig(MG50_B), 3.078, 0.13, 0.03) * 0.63]      # (quello a 2,06 s si porta dietro il colpo dopo)
-        botta = picco(filtro(orig(CANNONE, 0.77, 0.9), bassi=260), -13)
-        return colpi, sfuma(botta, 0.002, 0.04), orig(MG50_FINE, 6.70, 7.9)
-
-    def leggere():
-        x = orig(MG_LEGGERA)
-        colpi = [picco(filtro(colpo_vero(x, t, 0.09, 0.028), alti=220), -5) for t in (0.259, 3.502, 6.171, 10.536, 13.784, 18.443, 21.691)]
-        return colpi, np.zeros(1), filtro(pezzo(x, 0.83, 1.5), alti=180)
-
-    def cannone():
-        x = orig(CANNONE)
-        colpi = [picco(colpo_vero(x, t, 0.22, 0.085), -4) for t in (0.77, 1.40, 2.01, 2.65, 3.23, 3.85)]
-        botta = sfuma(picco(filtro(pezzo(x, 4.42, 4.67), bassi=200), -10), 0.002, 0.1)
-        return colpi, botta, pezzo(x, 4.59, 5.12)
-
-    # nome, sorgenti, colpi al secondo (le cadenze vere sono [DA VERIFICARE]), colpi nell'anello
-    for nome, prepara, al_secondo, quanti, seme in (('mg50', pesanti, 12.5, 20, 1), ('mg77', leggere, 15.0, 30, 2), ('cannone20', cannone, 8.0, 16, 3)):
-        usate.clear()
-        colpi, peso, fine = prepara()
-        sorgenti = list(usate)
-        scrivi(nome, picco(raffica(colpi, al_secondo, quanti, peso, seme), -3), gira=True)
+    """una sola famiglia (Davide, 23/12: «gli spari devono assomigliarsi con piccole differenze»): tutte le armi automatiche
+    nascono dagli stessi colpi della .50; cambiano altezza, cadenza e peso"""
+    usate.clear()
+    colpi = [colpo_vero(orig(MG50), t, 0.13, 0.03) * 0.63 for t in (2.14, 3.008, 4.24, 5.108, 6.281, 7.503, 8.431, 11.404)]
+    colpi += [colpo_vero(orig(MG50_B), 3.078, 0.13, 0.03) * 0.63]      # (quello a 2,06 s si porta dietro il colpo dopo)
+    botta = sfuma(picco(filtro(orig(CANNONE, 0.77, 0.9), bassi=260), -13), 0.002, 0.04)
+    fine = pezzo(orig(MG50_FINE), 6.70, 7.9)
+    sorgenti = list(usate)
+    # nome, altezza, colpi al secondo (le cadenze vere sono [DA VERIFICARE]), colpi nell'anello, peso della botta
+    for nome, altezza, al_secondo, quanti, seme, peso in (
+            ('mg50', 1.0, 12.5, 20, 1, 1.0), ('mg77', 1.13, 15.0, 30, 2, 0.55), ('cannone20', 0.87, 8.0, 16, 3, 1.25)):
+        suoi = [tono(c, altezza) for c in colpi]
+        grave = tono(botta, altezza) * peso
         usate[:] = sorgenti
-        scrivi(nome + '_coda', picco(coda(sfuma(fine, 0.004, 0.15)), -5))
+        scrivi(nome, picco(raffica(suoi, al_secondo, quanti, grave, seme), -3), gira=True)
+        usate[:] = sorgenti
+        scrivi(nome + '_coda', picco(coda(sfuma(alza(fine, altezza), 0.004, 0.15)), -5))
         # la stessa raffica, dal posto di chi spara: più densa e più avanti. Oltre 2,5 i colpi si impastano fra loro
         usate[:] = sorgenti
-        mie = in_primo_piano(picco(raffica(colpi, al_secondo, quanti, peso, seme), 0), 2.5, ((900, 3, 2.5), (2500, 2, 1.5)), 70)
+        mie = in_primo_piano(picco(raffica(suoi, al_secondo, quanti, grave, seme), 0), 2.5, ((900, 3, 2.5), (2500, 2, 1.5)), 70)
         scrivi(nome + '_mia', picco(mie, -1.6), gira=True)
 
 
@@ -442,6 +441,35 @@ def strati_insieme(*coppie):
     for x, db in coppie:
         y[:len(x)] += picco(x, db)
     return y
+
+
+def gomme():
+    """Davide, 16/12: «gomme che stridono». La gomma ferma prende di colpo la velocità della pista: rumore con tre risonanze che
+    trema perché la gomma salta, una nota a sega che scende, le due ruote a pochi millisecondi (la ricetta di audio/terra.js del gioco web)"""
+    def risonanza(x, f0, q):
+        f = np.fft.rfftfreq(len(x), 1 / SR)
+        return np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + ((f - f0) / (f0 / (2 * q))) ** 2), len(x))
+
+    def inviluppo(t, dur, attacco=0.006):
+        return np.minimum(t / attacco, 1) * np.exp(-np.maximum(t - attacco - dur * 0.35, 0) / (dur * 0.3))
+
+    for nome, seme, dur, r in (('stridio1', 1612, 0.34, 0.97), ('stridio2', 1613, 0.42, 1.04)):
+        g = np.random.default_rng(seme)
+        y = np.zeros(int(SR * (dur * 2.2 + 0.05)))
+        for dt, k in ((0.0, 1.0), (g.uniform(0.012, 0.042), 0.85)):
+            n = len(y) - int(dt * SR)
+            t = np.arange(n) / SR
+            rumore = g.uniform(-1, 1, n)
+            trema = 1 + 0.35 * np.sign(np.sin(2 * np.pi * g.uniform(38, 58) * t))
+            v = np.zeros(n)
+            for f0, q, lungo, forte in ((1120, 14, 1.0, 1.0), (1980, 16, 0.85, 0.55), (3200, 10, 0.6, 0.3), (650, 1.2, 0.7, 0.45)):
+                b = risonanza(rumore, f0 * r, q)
+                v += forte * b / np.sqrt(np.mean(b ** 2)) * inviluppo(t, dur * lungo)
+            fase = np.cumsum(r * (860 - 160 * np.minimum(t / dur, 1)) / SR)
+            nota = risonanza(2 * (fase % 1) - 1, 1700, 2.5)
+            v = v * trema * 0.3 + nota * inviluppo(t, dur, 0.01) * 0.35
+            y[len(y) - n:] += k * v
+        colpo(nome, y, -4, 0.002, 0.05)
 
 
 def urti():
@@ -731,7 +759,7 @@ def musica():
     scrivi('radio_honolulu', rms(honolulu(), -19), SR, 1, gira=True)
 
 
-PASSI = (motori, armi, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
+PASSI = (motori, armi, gomme, urti, scoppi, aerei_e_navi, ambiente, sintetici, a_segno, musica)
 
 
 def main():

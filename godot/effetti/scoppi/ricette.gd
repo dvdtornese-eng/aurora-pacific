@@ -275,6 +275,10 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 		{"disegno": "b", "primo": 0.2, "n": 2, "vita": [0.9, 1.6], "r0": [0.35, 0.6], "r1": [1.6, 2.5], "vel": [2.0, 7.0], "cono": 30.0, "attrito": 2.8, "spinta": 0.3, "vento": 0.8, "compare": 0.04, "sparisce": 0.2, "tinta": Color("#b0a08a"), "opacita": 0.75, "contatto": 0.3, "angolo": [-3.1, 3.1]},
 		{"disegno": SCINTILLA, "forma": "scintilla", "n": 2, "vita": [0.2, 0.4], "r0": [0.025, 0.035], "r1": [0.01, 0.015], "vel": [10.0, 26.0], "cono": 60.0, "attrito": 1.5, "spinta": -9.8, "posa": 0.02, "emissione": 1.7, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.7, 0.36), "fino_a": 300.0},
 	]},
+	# la gomma ferma che tocca e prende di colpo la velocità della pista: uno sbuffo chiaro per ruota (Davide, 16/12)
+	&"gomma": {"strati": [
+		{"disegno": "b", "primo": 0.25, "n": 2, "vita": [0.45, 0.85], "r0": [0.25, 0.40], "r1": [1.3, 2.1], "vel": [0.5, 3.0], "cono": 60.0, "eredita": 0.3, "attrito": 2.2, "spinta": 0.4, "vento": 1.0, "compare": 0.03, "sparisce": 0.15, "tinta": Color("#cfcbc4"), "opacita": 0.6, "angolo": [-3.1, 3.1]},
+	]},
 }
 const FOGLI_COLPETTI: Array[StringName] = [&"acqua", &"fumo"]
 
