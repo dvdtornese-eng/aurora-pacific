@@ -189,6 +189,16 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	colpo.verso = Vector3.UP
 	fx.evento(colpo)
 	uguale(fx.traccianti._vampa_n, 1, "un lampo anche senza modello")
+	# una 12,7 di bordo puntata su di lui: tracciante delle armi di bordo, teso, e arriva fino a lui da lontano
+	var f4f: Aereo = _aereo(1, &"f4f")
+	fx.aerei.giocatore = 1
+	var lungo: Evento = _evento(Evento.Tipo.SPARO, 901, 1.0, &"m2_50")
+	lungo.pos = f4f.pos + Vector3(0.0, -200.0, 3000.0)
+	lungo.verso = (f4f.pos - lungo.pos).normalized()
+	fx.evento(lungo)
+	var n: int = (fx.traccianti._prossimo - 1 + Traccianti.COLPI) % Traccianti.COLPI
+	uguale(fx.traccianti._k[n], 0.0, "teso: senza resistenza, come nel nucleo")
+	verifica(fx.traccianti._vita[n] > 4.0 and fx.traccianti._fine[n] - fx.traccianti._nato[n] > 4.0, "arriva da tre chilometri (%.1f s)" % fx.traccianti._vita[n])
 	# (senza schermo il disegno non tiene i numeri: si guarda ciò che resta nello script)
 	vicino(fx.traccianti._vampa_fino[0], Mondo.tempo + Traccianti.DURATA_VAMPA_NAVE, 0.001, "dura abbastanza da vederlo")
 	verifica(fx.traccianti._accese.is_empty(), "e resta sul ponte, non segue nessun muso")

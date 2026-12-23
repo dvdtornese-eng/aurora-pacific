@@ -189,7 +189,9 @@ func a_segno(chi: int, pos: Vector3) -> int:
 		var t: float = (exp(_k[n] * strada) - 1.0) / (_k[n] * v) if _k[n] > 1e-6 else strada / v
 		if t < 0.0 or t > ora - _nato[n] + 0.12:
 			continue     # non ci è ancora arrivato
-		var d: float = lungo_volo(_da[n], _vel[n], _k[n], t).distance_squared_to(pos)
+		var cade: Vector3 = lungo_volo(_da[n], _vel[n], _k[n], t)
+		# i colpi tesi di navi e terra non cadono nemmeno nel nucleo: si prova con e senza
+		var d: float = minf(cade.distance_squared_to(pos), (cade + Vector3(0.0, 0.5 * G * t * t, 0.0)).distance_squared_to(pos))
 		if d < meglio:
 			meglio = d
 			quale = _id[n]

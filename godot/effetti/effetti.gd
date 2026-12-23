@@ -297,12 +297,17 @@ static func tremito(distanza: float, raggio: float) -> float:
 ## Davide, 23/12: «quando mi avvicino alle navi devo sentire le vibrazioni chiaramente». Le armi di una nave o di terra puntate su di lui fanno
 ## tremare lo schermo finché sparano, di più da vicino. Il cono è largo: mirano avanti a chi vola
 const SOTTO_TIRO: Vector2 = Vector2(250.0, 1100.0)    ## m: forte entro la prima distanza, niente oltre la seconda
+const VITA_TESA: float = 2.2                           ## quanto più lontano arrivano i colpi di navi e terra diretti a lui (come nel nucleo)
 const SOTTO_TIRO_VERSO: float = 0.96                  ## coseno: canne puntate entro 16 gradi da lui
 
+## le canne sono puntate verso di lui
+static func puntata_su(da: Vector3, verso: Vector3, lui: Vector3) -> bool:
+	return verso.normalized().dot((lui - da).normalized()) >= SOTTO_TIRO_VERSO
+
+
 static func sotto_tiro(da: Vector3, verso: Vector3, lui: Vector3) -> float:
-	var via: Vector3 = lui - da
-	var d: float = via.length()
-	if d >= SOTTO_TIRO.y or d < 1.0 or verso.normalized().dot(via / d) < SOTTO_TIRO_VERSO:
+	var d: float = da.distance_to(lui)
+	if d >= SOTTO_TIRO.y or d < 1.0 or not puntata_su(da, verso, lui):
 		return 0.0
 	return lerpf(0.8, 0.5, clampf((d - SOTTO_TIRO.x) / (SOTTO_TIRO.y - SOTTO_TIRO.x), 0.0, 1.0))
 
@@ -520,10 +525,16 @@ func _sparo(e: Evento) -> void:
 		notte.sparato()
 	# le armi di una nave o di terra: la batteria non ha una vista sua
 	var pezzo: Mezzo = v.mezzo if v != null else _pezzo(e.chi)
-	var di_bordo: bool = pezzo is Batteria or pezzo is Nave or String(a.tipo).begins_with("contraerea")
+	var di_bordo: bool = v == null or pezzo is Nave or String(a.tipo).begins_with("contraerea")     # senza vista non è un aereo
 	var lui: VistaMezzo = viste.get(aerei.giocatore)
-	if di_bordo and _scena != null and lui != null and lui.mezzo.vivo and (pezzo == null or pezzo.squadra != lui.mezzo.squadra):
+	# i colpi di navi e terra diretti a chi gioca nel nucleo sono tesi (senza caduta né resistenza) e partono da molto lontano: qui lo stesso,
+	# e con il tracciante delle armi di bordo anche se l'arma è una 12,7, se no si spegnerebbe dopo mezzo chilometro e andrebbe piano
+	var su_di_lui: bool = di_bordo and lui != null and lui.mezzo.vivo and (pezzo == null or pezzo.squadra != lui.mezzo.squadra) and puntata_su(e.pos, e.verso, lui.mezzo.pos)
+	if su_di_lui and _scena != null:
 		_scena.regia.colpo_secco(sotto_tiro(e.pos, e.verso, lui.mezzo.pos))
+	var tipo: StringName = a.tipo
+	if di_bordo and not String(tipo).begins_with("contraerea"):
+		tipo = &"contraerea_25"
 	# nei nastri di munizioni uno su quattro o cinque è tracciante: chi ne vale quattro ne ha sempre uno dentro
 	if e.forza <= 0.0 and a.veri < 4:
 		return
@@ -533,15 +544,15 @@ func _sparo(e: Evento) -> void:
 	var nato: float = Mondo.tempo + float(e.passo - _primo_passo) * Partita.DT
 	var lato: int = 4 if absf(locale.x) < 0.05 else (1 if locale.x < 0.0 else 2)
 	var lampo: float = nato - Mondo.tempo
-	nato = _si_vede(e.chi, a.tipo, lato, nato)
+	nato = _si_vede(e.chi, tipo, lato, nato)
 	if nato == NON_SI_VEDE:
 		return
 	if di_bordo:
-		traccianti.vampa_fissa(e.pos, e.verso, a.tipo, lampo)
+		traccianti.vampa_fissa(e.pos, e.verso, tipo, lampo)
 	elif v != null:
-		traccianti.vampa(v, locale, a.tipo, lampo)
-	var k: float = a.resistenza * MondoSim.densita_relativa(e.pos.y)
-	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, k, nato, e.chi == aerei.giocatore)
+		traccianti.vampa(v, locale, tipo, lampo)
+	var k: float = 0.0 if su_di_lui else a.resistenza * MondoSim.densita_relativa(e.pos.y)
+	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita * (VITA_TESA if su_di_lui else 1.0), tipo, e.chi, k, nato, e.chi == aerei.giocatore)
 
 
 func _pezzo(id: int) -> Mezzo:
