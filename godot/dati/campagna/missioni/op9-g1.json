@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = la Zuikaku, che va a nord. Prima parte: il ricognitore passa a est della flotta e la conta; va inseguito da vicino senza colpirlo («addosso», poi «ci_crede» dodici secondi dopo se gli si sta ancora vicino), perché l'esca serve solo se lui la racconta («racconta»). Ha il segno ambra («ignoto») e non quello rosso: così né la mira né lo sparo automatico lo prendono da soli. Se cade, trasmette la nave («lo_diciamo_noi»). Poi arrivano i siluranti: sud e ovest, guidati dalla radio della nave; dopo «silenzio» la nave non parla più, e il gruppo «sole» non ha segno finché non lo si vede («visti»). Alla fine non c'è più un ponte: verso Luzon o accanto alle navi, si vince in tutti e due i modi.",
  "id": "op9-g1",
+ "gregario_al_suo_posto": "senza di te la Zuikaku si deve fermare: un Due davanti farebbe il lavoro da solo",
  "formato": 7,
  "durata_prevista_s": [
   240,

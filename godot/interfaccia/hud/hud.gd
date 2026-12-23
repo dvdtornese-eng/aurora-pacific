@@ -258,9 +258,11 @@ func disponi() -> void:
 	if telefono and not stretto:
 		posti[&"bersaglio"] = Vector2(50, 93)
 	if (pulsanti[&"posto"] as Control).visible:     # grandi aerei: il tasto del posto sta lì, quello del bersaglio si scosta
-		posti[&"bersaglio"] = Vector2(85, 148)
+		posti[&"bersaglio"] = Vector2(85, 141)
 	for nome: StringName in posti:
 		var d: float = PULSANTI[nome][1]
+		if nome == &"bersaglio" and (pulsanti[&"posto"] as Control).visible:
+			d = 46.0                        # lì fra il posto e gli strumenti c'è meno posto
 		_posto(pulsanti[nome], Rect2(dx - posti[nome].x - d, giu - base - posti[nome].y - d, d, d), mancino)
 	_posto(leva, Rect2(dx - 44.0, giu - 310.0, 44.0, 134.0) if stretto else Rect2(dx - 236.0, giu - base - 134.0, 44.0, 134.0), mancino)
 
