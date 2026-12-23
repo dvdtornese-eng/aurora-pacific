@@ -20,6 +20,11 @@ const FUORI_DAL_MARE: PackedStringArray = ["punta_sx", "punta_dx", "ala_sx", "de
 
 ## ciò che nessuno scoppio, scia o sparo di prova fa vedere. Un materiale disegnato la prima volta va compilato, e nel browser il gioco intanto
 ## è fermo: un shader nuovo in effetti/ o lo disegna uno di questi nomi o le prove si fermano (prova_browser.gd)
+const NON_SI_VEDE: float = -1.0e12
+## Colpi che si VEDONO al secondo, per aereo e per arma (Davide, 23/12: «l'aereo spara molto velocemente, non riesco a capire che sta succedendo»).
+## La simulazione ne conta di più e i danni restano quelli: si disegna una botta per volta (vampa e tracciante, a coppie se sparano le due ali)
+## e il suono tiene lo stesso ritmo. La contraerea si vede tutta.
+const COLPI_VISTI: Dictionary[StringName, float] = {&"usa_50": 8.0, &"usa_30": 10.0, &"giappone_77": 10.0, &"giappone_20": 6.0, &"usa_20": 6.0}
 const DA_MOSTRARE: Array[StringName] = [&"scie", &"feriti", &"rottami", &"monconi", &"siluri", &"notte", &"rovescio", &"gocce", &"veicoli"]
 
 var armi: ArmiViste = ArmiViste.new()
@@ -49,7 +54,7 @@ var _arrivi: Array[Array] = []                     ## pezzi in volo: [ora del mo
 var _siluri: Dictionary[int, bool] = {}            ## quelli che corrono e di cui si è vista la sagoma in scena
 var _fumano: Dictionary[int, bool] = {}       ## i razzi col motore acceso
 var _strappi: Dictionary[int, float] = {}             ## chi è colpito -> quando gli si è visto l'ultimo strappo
-var _in_canna: Array[Array] = []                   ## i traccianti del giocatore che partono fra poco: [ora, il colpo di cui sono parte, chi, bocca, verso sull'aereo, arma, resistenza]
+var _botte: Dictionary[Vector2i, Array] = {}        ## per (aereo, arma): [ora della prossima botta, lati già disegnati in questa, quando è nata]
 var _primo_passo: int = -1                         ## il primo passo di simulazione di questo fotogramma
 
 
@@ -121,7 +126,7 @@ func _partita_iniziata(p: Partita) -> void:
 	var ambiente: Dictionary = p.ambiente if not p.ambiente.is_empty() else (_scena.missione.get("ambiente", {}) if _scena != null else {})
 	terra.sfondo(ambiente.get("fumi", []))
 	rovesci.prepara(ambiente)
-	notte.piste.prepara(p)
+	notte.prepara(p)
 
 
 ## il giocatore è altrove: scoppi, scie e pioggia dell'altro posto non lo seguono. I guasti del suo aereo sì
@@ -129,7 +134,7 @@ func stacco(p: Partita) -> void:
 	for x: Node3D in [scoppi, traccianti, nastri, luci, chiazze, scie]:
 		x.call(&"svuota")
 	_arrivi.clear()
-	_in_canna.clear()
+	_botte.clear()
 	_strappi.clear()
 	terra.sfondo(p.ambiente.get("fumi", []))
 	rovesci.svuota()
@@ -156,7 +161,7 @@ func svuota() -> void:
 	_tipi.clear()
 	_interi.clear()
 	_arrivi.clear()
-	_in_canna.clear()
+	_botte.clear()
 	_strappi.clear()
 	_da_spegnere.clear()
 
@@ -196,7 +201,6 @@ func mostra(cosa: StringName, dove: Vector3) -> void:
 
 func fotogramma(_delta: float) -> void:
 	_primo_passo = -1
-	_spara_il_terzo()
 	aerei.fotogramma()
 	navi.fotogramma()
 	terra.fotogramma()
@@ -299,7 +303,7 @@ func evento(e: Evento) -> void:
 			if e.chi == aerei.giocatore and _scena != null:
 				_scena.regia.scuoti(clampf(0.12 + 0.45 * e.forza, 0.12, 0.6))
 				if not _aereo(e.da):
-					_scena.regia.colpo_secco(0.6)         # la mitragliera di una nave o di terra
+					_scena.regia.colpo_secco(0.9)         # la mitragliera di una nave o di terra: nella missione vera 0,6 erano 2 punti, non si vedeva
 		Evento.Tipo.COLPO_NAVE:
 			traccianti.a_segno(e.da, e.pos)
 			_centro(e, e.pos, 1.3)
@@ -452,25 +456,31 @@ func _centro(e: Evento, dove: Vector3, scala: float) -> void:
 		traccianti.spara(dove, e.vel + (e.verso.normalized() * 0.6 + via).normalized() * 190.0, 0.55, a.tipo, -2, 0.004)
 
 
-func _spara_il_terzo() -> void:
-	while not _in_canna.is_empty() and Mondo.tempo >= float(_in_canna[0][0]):
-		var c: Array = _in_canna.pop_front()
-		var v: VistaMezzo = _vista(c[2])
-		if v != null:
-			var a: ArmiViste.Vista = c[5]
-			traccianti.gemello(c[1], Mondo.in_simulazione(v.global_transform * (c[3] as Vector3)), v.mezzo.vel + v.global_basis * (c[4] as Vector3) * a.velocita, a.vita, a.tipo, c[6])
+## Quando nasce il tracciante di questo colpo, o NON_SI_VEDE: al più COLPI_VISTI botte al secondo, e nella botta un colpo per lato.
+## Il compagno dell'altra ala arriva un attimo dopo ma nasce insieme al primo: la coppia si vede come un colpo solo
+func _si_vede(chi: int, arma: StringName, lato: int, ora: float) -> float:
+	var ritmo: float = COLPI_VISTI.get(arma, 0.0)
+	if ritmo <= 0.0:
+		return ora
+	var passo: float = 1.0 / ritmo
+	var chiave := Vector2i(chi, arma.hash())
+	var botta: Array = _botte.get(chiave, [])
+	var prossima: float = botta[0] if not botta.is_empty() else -1.0e12
+	if ora >= prossima - 0.002 or ora < prossima - passo - 0.002:      # botta nuova (o il tempo è tornato indietro)
+		_botte[chiave] = [(prossima if ora >= prossima - 0.002 and ora - prossima < passo else ora) + passo, lato, ora]
+		return ora
+	if int(botta[1]) & lato == 0 and ora - float(botta[2]) < passo * 0.6:
+		botta[1] = int(botta[1]) | lato
+		return float(botta[2])
+	return NON_SI_VEDE
 
 
 func _sparo(e: Evento) -> void:
 	var v: VistaMezzo = _vista(e.chi)
 	var a: ArmiViste.Vista = armi.di(e.nome, v.mezzo.squadra if v != null else Mezzo.USA)
 	var locale: Vector3 = _locale(e, &"bocche")
-	if v != null:
-		# un colpo della simulazione vale più colpi veri: la canna deve lampeggiare al ritmo vero, non a quello dei conti
-		for i: int in a.veri:
-			traccianti.vampa(v, locale, a.tipo, a.intervallo * i / a.veri)
-		if e.chi == aerei.giocatore:
-			notte.sparato()
+	if v != null and e.chi == aerei.giocatore:
+		notte.sparato()
 	# nei nastri di munizioni uno su quattro o cinque è tracciante: chi ne vale quattro ne ha sempre uno dentro
 	if e.forza <= 0.0 and a.veri < 4:
 		return
@@ -478,11 +488,15 @@ func _sparo(e: Evento) -> void:
 		_primo_passo = e.passo
 	# due passi di simulazione nello stesso fotogramma: il secondo colpo parte un sessantesimo dopo, non insieme al primo
 	var nato: float = Mondo.tempo + float(e.passo - _primo_passo) * Partita.DT
+	var lato: int = 4 if absf(locale.x) < 0.05 else (1 if locale.x < 0.0 else 2)
+	var lampo: float = nato - Mondo.tempo
+	nato = _si_vede(e.chi, a.tipo, lato, nato)
+	if nato == NON_SI_VEDE:
+		return
+	if v != null:
+		traccianti.vampa(v, locale, a.tipo, lampo)
 	var k: float = a.resistenza * MondoSim.densita_relativa(e.pos.y)
-	var id: int = traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, k, nato)
-	# chi spara li vede da dietro, dove uno solo sparisce in un decimo di secondo: dei quattro colpi veri il terzo è tracciante anche lui
-	if v != null and e.chi == aerei.giocatore and a.veri >= 4:
-		_in_canna.append([nato + a.intervallo * 0.5, id, e.chi, locale, v.global_basis.inverse() * e.verso.normalized(), a, k])
+	traccianti.spara(_sul_mezzo(e, &"bocche"), e.vel + e.verso.normalized() * a.velocita, a.vita, a.tipo, e.chi, k, nato)
 
 
 # un'ala, un piano di coda, il timone: il pezzo vero vola via e l'aereo resta senza
@@ -541,7 +555,7 @@ func _posa(e: Evento) -> Transform3D:
 
 
 func _tipo(chi: int) -> Rottami.Tipo:
-	if not _tipi.has(chi) and viste.has(chi):
+	if not _tipi.has(chi) and viste.has(chi) and not viste[chi].sagoma:
 		_tipi[chi] = rottami.tipo_di(viste[chi])
 	return _tipi.get(chi)
 

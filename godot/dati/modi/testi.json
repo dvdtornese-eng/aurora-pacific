@@ -1694,6 +1694,64 @@
    "de": "Der Flugplatz läuft wieder. Mach ihn dicht.",
    "ja": "飛行場が復旧した。潰せ。",
    "pt": "O aeródromo voltou a funcionar. Feche-o."
+  },
+  "obiettivo.scorta_atterra": {
+   "en": "Escort the transport to Midway",
+   "it": "Scorta il trasporto fino a Midway",
+   "es": "Escolta el transporte hasta Midway",
+   "fr": "Escorte le transport jusqu'à Midway",
+   "de": "Begleite das Transportflugzeug nach Midway",
+   "ja": "輸送機をミッドウェーまで護衛する",
+   "pt": "Escolte o transporte até Midway"
+  },
+  "obiettivo.ferma_atterra": {
+   "en": "Shoot down the transport before it lands",
+   "it": "Abbatti il trasporto prima che atterri",
+   "es": "Derriba el transporte antes de que aterrice",
+   "fr": "Abats le transport avant qu'il se pose",
+   "de": "Schieß das Transportflugzeug vor der Landung ab",
+   "ja": "輸送機を着陸前に落とす",
+   "pt": "Derrube o transporte antes que ele pouse"
+  },
+  "radio.scorta_atterra_1": {
+   "voce": "gregario",
+   "en": "A transport is going in to Midway. Stay with it.",
+   "it": "Un trasporto va a Midway. Resta con lui.",
+   "es": "Un transporte va a Midway. Quédate con él.",
+   "fr": "Un transport va à Midway. Reste avec lui.",
+   "de": "Ein Transporter fliegt nach Midway. Bleib bei ihm.",
+   "ja": "輸送機がミッドウェーへ向かう。離れるな。",
+   "pt": "Um transporte vai para Midway. Fique com ele."
+  },
+  "radio.scorta_atterra_2": {
+   "voce": "gregario",
+   "en": "Another transport for Midway. Keep the fighters off it.",
+   "it": "Un altro trasporto per Midway. Tieni lontani i caccia.",
+   "es": "Otro transporte para Midway. Aleja a los cazas.",
+   "fr": "Encore un transport pour Midway. Éloigne les chasseurs.",
+   "de": "Noch ein Transporter nach Midway. Halt die Jäger fern.",
+   "ja": "またミッドウェー行きの輸送機だ。敵機を寄せるな。",
+   "pt": "Outro transporte para Midway. Afaste os caças."
+  },
+  "radio.ferma_atterra_1": {
+   "voce": "gregario",
+   "en": "A transport, heading for Midway. Bring it down.",
+   "it": "Un trasporto, va verso Midway. Buttalo giù.",
+   "es": "Un transporte, va hacia Midway. Derríbalo.",
+   "fr": "Un transport, cap sur Midway. Abats-le.",
+   "de": "Ein Transporter auf dem Weg nach Midway. Hol ihn runter.",
+   "ja": "輸送機がミッドウェーへ向かっている。落とせ。",
+   "pt": "Um transporte rumo a Midway. Derrube-o."
+  },
+  "radio.ferma_atterra_2": {
+   "voce": "gregario",
+   "en": "Another transport. Don't let it land.",
+   "it": "Un altro trasporto. Non farlo atterrare.",
+   "es": "Otro transporte. Que no aterrice.",
+   "fr": "Encore un transport. Ne le laisse pas se poser.",
+   "de": "Noch ein Transporter. Lass ihn nicht landen.",
+   "ja": "また輸送機だ。着陸させるな。",
+   "pt": "Outro transporte. Não deixe pousar."
   }
  },
  "bombardieri": {

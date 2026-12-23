@@ -315,6 +315,64 @@ func prova_nessuna_riga_doppia_nella_tabella() -> void:
 	uguale(doppie, PackedStringArray(), "ogni suono e ogni evento ha una riga sola")
 
 
+## «pam pam pam» (Davide, 23/12): colpi staccati al ritmo delle botte che si vedono (8, 10 e 6 al secondo, gli stessi
+## numeri degli effetti), col rumore del ferro e senza note. Il primo suono si impastava (fra un colpo e l'altro scendeva
+## di appena 7 dB); il «pom» che l'ha seguito «sembra un tamburo»: sopra 900 Hz aveva solo il 5-14% di ciò che si sente
+func prova_gli_spari_sono_colpi_di_ferro() -> void:
+	for arma: Array in [["mg50", 8], ["mg77", 10], ["cannone20", 6]]:
+		for coda_nome: String in ["_mia", ""]:
+			var nome: String = String(arma[0]) + coda_nome
+			var onda: AudioStream = load(CARTELLA + nome + ".ogg")
+			var suona: AudioStreamPlayback = onda.instantiate_playback()
+			suona.start()
+			var quanti: int = roundi(onda.get_length() * float(arma[1]))
+			verifica(quanti >= 8 and absf(onda.get_length() - float(quanti) / float(arma[1])) < 0.02, "%s: l'anello dura un numero intero di colpi a %d al secondo" % [nome, arma[1]])
+			var d_: PackedVector2Array = suona.mix_audio(1.0, int(onda.get_length() * AudioServer.get_mix_rate()))
+			var passo: float = float(d_.size()) / float(quanti)
+			var peggio: float = -200.0
+			var deboli: int = 0
+			for k: int in quanti:
+				var botta: float = _livello_tratto(d_, int(k * passo), int(k * passo + passo * 0.25))
+				var vuoto: float = _livello_tratto(d_, int(k * passo + passo * 0.6), int(k * passo + passo * 0.9))
+				peggio = maxf(peggio, linear_to_db(vuoto / maxf(botta, 0.000001)))
+				if botta < 0.08:
+					deboli += 1
+			uguale(deboli, 0, "%s: ogni colpo comincia dove deve" % nome)
+			verifica(peggio < -15.0, "%s: fra un colpo e l'altro c'è il vuoto (%.0f dB, ne servono almeno 15)" % [nome, -peggio])
+			var x: PackedFloat32Array = _campioni(nome, onda.get_length())
+			var nota: float = _nota(x)
+			verifica(nota < NOTA_MASSIMA, "%s: rumore di ferro, non un campanello (%.1f dB, al massimo %.1f)" % [nome, nota, NOTA_MASSIMA])
+			if coda_nome == "_mia":
+				var ferro: float = _quota_sopra(x, 900.0)
+				verifica(ferro > 0.25, "%s: non è un tamburo, sopra 900 Hz c'è il %.0f%% (almeno il 25)" % [nome, ferro * 100.0])
+
+
+## quanta parte dell'energia del primo colpo sta sopra `hz`
+func _quota_sopra(x: PackedFloat32Array, hz: float) -> float:
+	var re: PackedFloat64Array = PackedFloat64Array()
+	var im: PackedFloat64Array = PackedFloat64Array()
+	re.resize(FINESTRA)
+	im.resize(FINESTRA)
+	for i: int in FINESTRA:
+		re[i] = x[i] if i < x.size() else 0.0
+	_trasforma(re, im)
+	var sopra: float = 0.0
+	var tutto: float = 0.0
+	for i: int in range(1, FINESTRA / 2):
+		var e: float = re[i] * re[i] + im[i] * im[i]
+		tutto += e
+		if i * AudioServer.get_mix_rate() / FINESTRA >= hz:
+			sopra += e
+	return sopra / maxf(tutto, 0.000001)
+
+
+func _livello_tratto(onda: PackedVector2Array, da: int, a: int) -> float:
+	var somma: float = 0.0
+	for i: int in range(da, mini(a, onda.size())):
+		somma += onda[i].x * onda[i].x
+	return sqrt(somma / maxf(1.0, float(a - da)))
+
+
 func prova_cartella_sotto_il_tetto_e_senza_file_morti() -> void:
 	var tabella: String = FileAccess.get_file_as_string(TabellaSuoni.VIA)
 	var peso: int = 0

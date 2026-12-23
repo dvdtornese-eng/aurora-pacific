@@ -50,9 +50,15 @@ class PaginaFinta:
 
 func prova_la_regola() -> void:
 	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f.glb"), &"aerei-f4f", "un aereo")
-	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_colore_telefono.webp"), &"aerei-f4f", "i colori di serie viaggiano con lui")
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_colore_telefono.webp"), &"aerei-f4f-piene", "i colori di serie, piene, a parte dal modello")
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_colore_ridotte.webp"), &"aerei-f4f-ridotte", "e il gemello ridotto, per i telefoni")
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_lontano_colore.webp"), &"aerei-f4f-lontano", "i colori da lontano stanno con la sagoma")
+	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_lontano.glb"), &"aerei-f4f-lontano", "col suo modello da lontano")
+	uguale(Taglio.di("res://mezzi/aerei/f6f/f6f_lontano.glb"), Taglio.PARTENZA, "chi sta in partenza c'è tutto")
+	uguale(Taglio.di("res://mezzi/aerei/f6f/f6f_orm_telefono.webp"), Taglio.PARTENZA, "chi sta in partenza ha le sue con sé")
+	uguale(Taglio.di("res://mezzi/aerei/f6f/f6f_orm_ridotte.webp"), Taglio.MAI, "e il suo gemello ridotto non serve a nessuno")
 	uguale(Taglio.di("res://mezzi/aerei/f4f/f4f_lontano_wake-1941_colore.webp"), &"livrea-f4f_wake-1941", "le livree storiche da sole")
-	uguale(Taglio.di("res://mezzi/aerei/f6f/f6f_usmc-midway-1942_colore_telefono.webp"), &"livrea-f6f_usmc-midway-1942", "anche quelle di chi sta in partenza")
+	uguale(Taglio.di("res://mezzi/aerei/f6f/f6f_usmc-midway-1942_colore_telefono.webp"), &"livrea-f6f_usmc-midway-1942-piene", "anche quelle di chi sta in partenza")
 	uguale(Taglio.di("mezzi/navi/akagi/akagi_colore.webp"), &"navi-akagi", "una nave, senza res://")
 	uguale(Taglio.di("res://mezzi/navi/akagi/scheda.json"), Taglio.PARTENZA, "le schede servono sempre")
 	uguale(Taglio.di("res://mezzi/materiali/vernice.gdshader"), Taglio.PARTENZA, "i materiali sono di tutti")
@@ -314,7 +320,7 @@ func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
 	p.pck_start(via)
 	p.add_file_from_buffer("res://prova_pacchetto_finto3.txt", "tre".to_utf8_buffer())
 	p.flush()
-	var pagina: PaginaFinta = PaginaFinta.new([&"aerei-a6m", &"aerei-tbf"] as Array[StringName], via)
+	var pagina: PaginaFinta = PaginaFinta.new([&"aerei-a6m", &"aerei-a6m-piene", &"aerei-tbf", &"aerei-tbf-piene"] as Array[StringName], via)
 	Pacchetti.usa(pagina)
 	var vista: SubViewport = SubViewport.new()
 	vista.size = Vector2i(844, 390)
@@ -338,6 +344,7 @@ func prova_l_hangar_fa_arrivare_l_aereo_scelto() -> void:
 			await fotogrammi(1)
 		uguale(h.id_aereo(), &"f6f" if difettoso != "" else &"a6m", "linea caduta: rientra quello di prima" if difettoso != "" else "arrivato: è lui")
 		verifica(not parti.is_empty() and is_equal_approx(parti[-1], -1.0 if difettoso != "" else 1.0), "e l'hangar lo dice (%s)" % [parti])
+	verifica("aerei-a6m-piene" in pagina.chiesti, "col modello arrivano le sue immagini piene")
 	verifica(not "aerei-tbf" in pagina.chiesti, "gli altri non si scaricano da soli")
 	vista.queue_free()
 	Pacchetti.usa(null)
@@ -352,7 +359,8 @@ func prova_l_hangar_fa_arrivare_la_livrea_scelta() -> void:
 	p.add_file_from_buffer("res://prova_pacchetto_finto7.txt", "sette".to_utf8_buffer())
 	p.flush()
 	var suo: StringName = &"livrea-f6f_usmc-midway-1942"
-	var pagina: PaginaFinta = PaginaFinta.new([suo] as Array[StringName], via)
+	var pieno: StringName = &"livrea-f6f_usmc-midway-1942-piene"
+	var pagina: PaginaFinta = PaginaFinta.new([suo, pieno] as Array[StringName], via)
 	Pacchetti.usa(pagina)
 	var vista: SubViewport = SubViewport.new()
 	vista.size = Vector2i(844, 390)
@@ -367,12 +375,104 @@ func prova_l_hangar_fa_arrivare_la_livrea_scelta() -> void:
 	verifica(not suo in pagina.chiesti, "aprire l'hangar non la scarica")
 	verifica(not colori.call().contains("usmc"), "non c'è ancora: si veste quella di serie")
 	h.vesti(&"usmc-midway-1942")
-	await _finche(func() -> bool: return Pacchetti.montati.has(suo))
-	uguale(pagina.chiesti, [String(suo)] as Array[String], "si scarica solo lei")
+	await _finche(func() -> bool: return Pacchetti.montati.has(pieno))
+	uguale(pagina.chiesti, [String(suo), String(pieno)] as Array[String], "si scarica solo lei")
 	verifica(colori.call().contains("usmc"), "arrivata: si indossa")
 	vista.queue_free()
 	Pacchetti.usa(null)
 	DirAccess.remove_absolute(via)
+
+
+## sul telefono i mezzi degli altri arrivano con le immagini ridotte e il proprio con le piene; su computer e tablet tutto pieno
+func prova_sul_telefono_le_immagini_ridotte_tranne_le_proprie() -> void:
+	for sul_telefono: bool in [false, true]:
+		var pagina: PaginaFinta = PaginaTelefono.new([] as Array[StringName], "") if sul_telefono else PaginaFinta.new([] as Array[StringName], "")
+		Pacchetti.usa(pagina)
+		for id: StringName in [&"op3-m1", &"op1-m1"]:
+			var m: Dictionary = Campagna.missione(id)
+			var mio: String = String(Scorta.aereo_di_chi_gioca(m))
+			var nomi: Array[StringName] = Pacchetti.della_missione(m)
+			verifica(mio != "", "%s: si sa su che aereo si vola" % id)
+			var altri: int = 0
+			for n: StringName in nomi:
+				var s: String = n
+				var variante: bool = s.ends_with(Taglio.PIENE) or s.ends_with(Taglio.RIDOTTE)
+				if variante:
+					var base: StringName = StringName(s.trim_suffix(Taglio.PIENE).trim_suffix(Taglio.RIDOTTE))
+					verifica(base in nomi, "%s: «%s» arriva col suo modello" % [id, s])
+					var suo: bool = base == StringName("aerei-" + mio) or String(base).begins_with("livrea-%s_" % mio)
+					uguale(s.ends_with(Taglio.RIDOTTE), sul_telefono and not suo, "%s: la misura di «%s»" % [id, s])
+					altri += 0 if suo else 1
+				elif Taglio.con_immagini(n).size() > 1:
+					verifica(Taglio.con_immagini(n)[1] in nomi or Taglio.con_immagini(n, true)[1] in nomi, "%s: «%s» porta le sue immagini" % [id, s])
+			verifica(altri > 0, "%s: ci sono anche i mezzi degli altri" % id)
+	Pacchetti.usa(null)
+
+
+## sul telefono si decolla col minimo: degli altri solo la sagoma, che in volo diventa il modello intero; su computer e tablet niente
+func prova_sul_telefono_prima_la_sagoma_poi_il_modello() -> void:
+	var via: String = "user://prova_pacchetto9.pck"
+	var p: PCKPacker = PCKPacker.new()
+	p.pck_start(via)
+	p.add_file_from_buffer("res://prova_pacchetto_finto9.txt", "nove".to_utf8_buffer())
+	p.flush()
+	var m: Dictionary = Campagna.missione(&"op3-m1")
+	Pacchetti.usa(null)
+	var tutti: Array[StringName] = Pacchetti.della_missione(m)
+	for n: StringName in Pacchetti.della_missione(m):                 # ci sono anche le immagini ridotte, che sul computer non chiede nessuno
+		if String(n).ends_with(Taglio.PIENE):
+			tutti.append(StringName(String(n).trim_suffix(Taglio.PIENE) + Taglio.RIDOTTE))
+	Pacchetti.usa(PaginaFinta.new(tutti, via))
+	uguale(Pacchetti.in_due_tempi(m)[1], [], "su computer e tablet arriva tutto prima del decollo")
+	Pacchetti.usa(PaginaTelefono.new(tutti, via))
+	var tempi: Array[Array] = Pacchetti.in_due_tempi(m)
+	var subito: Array = tempi[0]
+	var poi: Array = tempi[1]
+	var mio: String = String(Scorta.aereo_di_chi_gioca(m))
+	verifica(not poi.is_empty(), "sul telefono qualcosa arriva in volo")
+	verifica(StringName("aerei-%s" % mio) in subito and StringName("aerei-%s-piene" % mio) in subito, "il proprio aereo parte intero")
+	verifica(&"aerei-a6m-lontano" in subito and &"aerei-a6m" in poi and &"aerei-a6m-ridotte" in poi, "degli altri prima la sagoma, poi il resto")
+	verifica(not poi.any(func(n: StringName) -> bool: return String(n).begins_with("mappa-") or n == Taglio.VOLO or String(n).ends_with(Taglio.LONTANO)), "mare, terreno e sagome non aspettano")
+	await Pacchetti.prendi(tempi[0])
+	Pacchetti.dopo = tempi[1]
+	var partita: Partita = Preparazione.partita_di(m)
+	var zero: Mezzo = partita.aerei.filter(func(x: Aereo) -> bool: return x.tipo == &"a6m")[0]
+	var v: VistaAereo = VistaAereo.new()
+	radice.add_child(v)
+	v.prepara(zero, load("res://profili/web.tres") as ProfiloGrafico)
+	verifica(v.sagoma and v.has_node(^"Sagoma/Lontano") and v.find_child("Vicino", true, false) == null, "parte con la sagoma")
+	var attesa: Preparazione = Preparazione.new()
+	radice.add_child(attesa)
+	attesa.elenca(&"op3-m1", false, true)
+	var chieste: Array = attesa.passi.map(func(x: Dictionary) -> String: return String(x["chiave"])).filter(func(c: String) -> bool: return c.begins_with("carica:"))
+	verifica(not chieste.is_empty() and not chieste.any(func(c: String) -> bool: return Pacchetti.deve_arrivare(c.trim_prefix("carica:"))), "la preparazione non chiede prima ciò che arriva in volo (Godot ricorderebbe l'errore)")
+	attesa.free()
+	verifica(v.find_children("*", "MeshInstance3D", true, false).all(func(x: MeshInstance3D) -> bool: return x.visibility_range_begin == 0.0 and x.visibility_range_end == 0.0), "che si vede a ogni distanza")
+	var viste: Dictionary[int, VistaMezzo] = {zero.id: v}
+	var r: Rifornimento = Rifornimento.new(viste)
+	radice.add_child(r)
+	r.set_process(false)
+	for i: int in 200:
+		if not v.sagoma:
+			break
+		r.giro()
+	verifica(not v.sagoma and v.find_child("Vicino", true, false) != null and not v.has_node(^"Sagoma"), "arrivato il resto, è il modello intero")
+	verifica(not v.find_children("Elica*", "Node3D", true, false).is_empty() and v.pilota() != null, "con la sua elica e il suo pilota")
+	for i: int in 200:
+		if Pacchetti.mancano(Pacchetti.dopo).is_empty():
+			break
+		r.giro()
+	uguale(Pacchetti.mancano(Pacchetti.dopo), [] as Array[StringName], "e alla fine è arrivato tutto")
+	r.queue_free()
+	v.queue_free()
+	Pacchetti.usa(null)
+	DirAccess.remove_absolute(via)
+
+
+class PaginaTelefono:
+	extends PaginaFinta
+	func telefono() -> bool:
+		return true
 
 
 ## a pacchetti l'apertura prepara solo il menu, e il volo di una missione si prepara quando la sua mappa e i suoi mezzi ci sono
