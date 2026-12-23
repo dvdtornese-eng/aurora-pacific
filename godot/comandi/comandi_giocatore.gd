@@ -95,6 +95,7 @@ var _schivata_passo: int = -10000
 var _schivata_verso: float = 1.0
 var _sgancio: bool = false
 var _ordine: bool = false
+var _gregario: bool = false               ## il tasto del telefono: ai gregari «attacca», e di nuovo «coprimi»
 var _avviato: bool = false
 var _tara: bool = true
 var _neutro: float = 0.0
@@ -297,8 +298,14 @@ func _premi(nome: StringName) -> void:
 		return
 	if nome == &"sgancio":
 		_sgancio = true
+	elif nome == &"gregario":
+		_premi_gregario()
 	premuto_cambiato.emit(nome, true)
 	_vibra_tocco()
+
+
+func _premi_gregario() -> void:
+	_gregario = true
 
 
 func _dito_muovi(dito: int, p: Vector2) -> void:
@@ -393,6 +400,7 @@ func rilascia() -> void:
 	_schivata = false
 	_sgancio = false
 	_ordine = false
+	_gregario = false
 	_schivata_passo = -10000
 	_doppio_t = -1000.0
 	_tara = true
@@ -509,6 +517,9 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		_ordine = false
 		ordine_n = (ordine_n + 1) % ORDINI.size()
 		c.ordine = ordine_n + 1
+	if _gregario:
+		_gregario = false
+		c.ordine = Ordini.TASTO            # attacca o copri lo decide la battaglia, guardando che cosa sta facendo il gregario
 
 
 ## rollio e beccheggio dal telefono inclinato: 32° e 22° per il massimo, ricentrabile. [DA VERIFICARE sul telefono]

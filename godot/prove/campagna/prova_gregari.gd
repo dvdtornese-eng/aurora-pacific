@@ -67,3 +67,29 @@ func prova_chi_parte_dal_ponte_lo_trova_in_volo() -> void:
 			if b.gruppi.has(Gregario.NOME) and (b.gruppi[Gregario.NOME] as GruppoMissione).in_volo:
 				break
 		verifica(b.gruppi.has(Gregario.NOME) and (b.gruppi[Gregario.NOME] as GruppoMissione).in_volo, "%s: decollato, ma il gregario non arriva" % id)
+
+
+## sul telefono c'è un solo tasto: «attacca», e premuto di nuovo «coprimi»
+func prova_il_tasto_del_telefono_da_gli_ordini() -> void:
+	var b: Battaglia = Battaglia.new()
+	b.prepara(Campagna.missione(&"op1-m2"), 1)
+	var comandi: ComandiGiocatore = ComandiGiocatore.new()
+	var chi: PilotaMissione = PilotaMissione.per(&"op1-m2", 1) as PilotaMissione
+	chi.bravura = 0.5
+	while not b.finita and b.secondi() < 200.0 and (b.nemici_di(b.giocatore.squadra).is_empty() or Ordini.gregari(b).is_empty()):
+		b.eventi.clear()
+		b.passo(chi.decidi(b))
+		b.passo_n += 1
+	verifica(not b.finita and not Ordini.gregari(b).is_empty() and not b.nemici_di(b.giocatore.squadra).is_empty(), "c'è un nemico e un gregario che ascolta")
+	for atteso: Ordini.Ordine in [Ordini.Ordine.ATTACCA, Ordini.Ordine.COPRIMI]:
+		comandi._premi_gregario()
+		var c: ComandiVolo = ComandiVolo.new()
+		comandi.leggi(c, b.passo_n)
+		uguale(c.ordine, Ordini.TASTO, "il tasto dà il suo ordine")
+		b.eventi.clear()
+		b.passo(c)
+		b.passo_n += 1
+		var g: Array[GruppoMissione] = Ordini.gregari(b)
+		verifica(not g.is_empty() and g[0].ordinato == atteso, "il gregario esegue %s" % Ordini.NOMI[atteso])
+		# il segno sul bersaglio, e la scritta «copri», ci sono solo mentre attacca per te
+		uguale(Ordini.attacca_per_me(b), atteso == Ordini.Ordine.ATTACCA, "attacca per te dopo %s" % Ordini.NOMI[atteso])

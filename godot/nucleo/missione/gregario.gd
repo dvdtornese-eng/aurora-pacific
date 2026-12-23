@@ -1,7 +1,8 @@
 class_name Gregario
 extends RefCounted
 ## «Gregari sempre presenti, un po' davanti» (Davide): ogni missione di campagna ha un compagno vero, che esegue gli ordini.
-## Se la missione ne ha già uno (chi ti segue col tuo aereo, o un caccia accanto a te) è lui; se no ne nasce uno del tuo aereo.
+## Se la missione ne ha già uno (chi ti segue col tuo aereo, o un caccia accanto a te) è lui, anche se la storia non lo faceva
+## obbedire; se no ne nasce uno del tuo aereo.
 ## La missione in cui la storia ti vuole solo lo scrive nei dati: "senza_gregario": "perché".
 
 const NOME: StringName = &"gregario_tuo"
@@ -24,17 +25,18 @@ static func assicura(b: Battaglia, dati: Dictionary) -> void:
 	var segue: GruppoMissione = null
 	var accanto: bool = false
 	for g: GruppoMissione in b.elenco:
-		if g.squadra != io.squadra or not g.obbedisce or not g.in_volo or g.nome in b.si_scortano:
+		if g.squadra != io.squadra or not g.in_volo or g.nome in b.si_scortano:
 			continue
 		var capo: Aereo = g.sq.capo
 		if g.compito.get("tipo", "") == "segui" and StringName(g.compito.get("capo", "")) == &"giocatore" \
 				and g.membri.size() <= 3 and (capo.tipo == io.tipo or g.ruolo == &"caccia"):
 			if segue == null or (segue.sq.capo.tipo != io.tipo and capo.tipo == io.tipo):
 				segue = g
-		elif g.ruolo == &"caccia" and g.compito.get("tipo", "") != "guida" and capo.pos.distance_to(io.pos) < VICINO:
+		elif g.obbedisce and g.ruolo == &"caccia" and g.compito.get("tipo", "") != "guida" and capo.pos.distance_to(io.pos) < VICINO:
 			accanto = true
 	if segue != null:
 		segue.gregario = true
+		segue.obbedisce = true             # anche quello della storia: da qui i tuoi ordini li esegue
 		if segue.sq.capo.pos.distance_to(io.pos) < VICINO:
 			_porta_avanti(b, segue)
 	elif not accanto:
@@ -77,5 +79,5 @@ static func passo(b: Battaglia) -> void:
 ## il giocatore è stato portato altrove (azione «salto»): il gregario va con lui
 static func segui_il_salto(b: Battaglia) -> void:
 	for g: GruppoMissione in b.elenco:
-		if g.gregario and g.in_volo and not g.via:
+		if g.gregario and g.in_volo and not g.via and b.primo_di(g.nome) != null:
 			_porta_avanti(b, g)

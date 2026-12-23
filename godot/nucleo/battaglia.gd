@@ -673,7 +673,10 @@ func _comandi(c: ComandiVolo) -> void:
 				_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
 	if c.ordine > 0:
-		_ordina(c.ordine as Ordini.Ordine)
+		var o: int = c.ordine
+		if o == Ordini.TASTO:
+			o = Ordini.Ordine.COPRIMI if Ordini.attacca_per_me(self) else Ordini.Ordine.ATTACCA
+		_ordina(o as Ordini.Ordine)
 	for g: Armi.Gruppo in (giocatore.danni as Danni).armamento.gruppi:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0

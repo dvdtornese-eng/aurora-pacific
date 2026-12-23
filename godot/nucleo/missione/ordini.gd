@@ -9,6 +9,7 @@ enum Ordine { NESSUNO, COPRIMI, ATTACCA, IN_FORMAZIONE, IL_MIO_BERSAGLIO, SCIOGL
 
 const NOMI: Array[StringName] = [&"", &"COVER", &"ATTACK", &"FORM UP", &"MY TARGET", &"BREAK", &"GO HOME"]   ## per l'Evento ORDINE
 
+const TASTO: int = 7              ## ComandiVolo.ordine del tasto del telefono: «attacca», oppure «copri» se sta già attaccando per te
 const SENTE: float = 6000.0        ## m: più lontano di così il gregario non risponde
 const DAVANTI: float = 0.9         ## coseno di circa 25 gradi: il bersaglio indicato col muso
 const MIRA: float = 7000.0         ## m: fin dove si può indicare
@@ -38,6 +39,22 @@ static func vicino(b: Battaglia, chi: Array[GruppoMissione]) -> Aereo:
 			meglio = d
 			scelto = a
 	return scelto
+
+
+## chi sta attaccando per ordine del giocatore quel gruppo, -1 se nessuno: è il segno sul suo bersaglio (Segni)
+static func preda(b: Battaglia, g: GruppoMissione) -> int:
+	if (g.ordinato != Ordine.ATTACCA and g.ordinato != Ordine.IL_MIO_BERSAGLIO) or g.sq.capo == null:
+		return -1
+	if g.sq.capo.intento.bersaglio >= 0:
+		return g.sq.capo.intento.bersaglio
+	var nomi: Array = g.compito.get("gruppi", [])
+	var primo: Aereo = b.primo_di(StringName(nomi[0])) if not nomi.is_empty() else null
+	return primo.id if primo != null else -1
+
+
+## vero se un gregario sta attaccando perché glielo hai detto: decide che cosa fa e che cosa dice il tasto del telefono
+static func attacca_per_me(b: Battaglia) -> bool:
+	return gregari(b).any(func(g: GruppoMissione) -> bool: return preda(b, g) >= 0)
 
 
 ## vero se qualcuno ha sentito e può obbedire

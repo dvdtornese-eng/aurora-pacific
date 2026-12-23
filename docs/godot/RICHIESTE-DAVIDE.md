@@ -49,13 +49,13 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Pilota e persone più umani (mani, viso, texture) | da provare | «Far parlare i personaggi» |
 | 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Riempire ogni battaglia» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | in corso (23/12: in ogni missione tranne 3 di volo solitario; da pubblicare, prova `prova_gregari`) | «Giocare al nuovo gioco su tornil.it» |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | in corso (23/12: in ogni missione tranne 3 di volo solitario; sul telefono un solo tasto ATTACCA/COPRI; da pubblicare, prova `prova_gregari`) | «Giocare al nuovo gioco su tornil.it» |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | **aperta** (dopo il G4, prima del G8) | nessuno |
 | 17/12 | Addestramento di 1-2 minuti; frecce in profondità che non coprono l'aereo | in corso | «Guidare il giocatore» |
 | 17/12 | Navi che non si attraversano | da provare (online dal 22/12) | «Riempire ogni battaglia» |
 | 17/12 | Erba mai più alta di alberi e aerei, mai sulle navi | provata (23/12: al massimo 0,9 m e solo sulle isole, prova «prova_isole») | nessuno |
 | 17/12 | Solo navi e portaerei d'epoca | da provare (online il 23/12: nessuna missione usa più un ripiego) | |
-| 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | **aperta** (23/12: aerei si muovono, pilota gira la testa, mani ferme; la bocca non si muove) | nessuno |
+| 17/12 | Animazioni del video: aerei che si muovono, pilota che muove testa e bocca ma non le mani | in corso (23/12: in primo piano il pilota parla; da pubblicare) | «Giocare al nuovo gioco su tornil.it» |
 | 17/12 | Video con Hellcat o F4U contro un giapponese, mai il P-51, mai l'aereo giallo e grigio; spari da gioco vero | provata (23/12: F4U contro Zero, niente P-51 né aereo giallo e grigio) | nessuno |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |
 | 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (in Godot non verificato) | «Migliorare suoni» |
