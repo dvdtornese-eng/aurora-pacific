@@ -8,7 +8,7 @@ const SENZA_CRUSCOTTO: Array[String] = []
 ## fessure trovate il 22/12 e non ancora chiuse, coi raggi che passano oggi: non devono crescere, e chi le chiude toglie il nome da qui
 const FIANCATE_DA_CHIUDERE: Dictionary[String, int] = { "sbd": 26, "a5m": 14, "b6n": 91, "d4y": 12 }
 ## cabine ancora bucate davanti, misurate il 22/12: raggi che passano la lamiera su 1435. Non devono crescere; chi rifà l'aereo toglie il nome
-const BUCATE: Dictionary[String, int] = {"f4u": 8, "p51": 13, "a5m": 73, "b6n": 45, "d4y": 36, "ki21": 25, "p40": 15, "b25": 11, "ki43": 10}
+const BUCATE: Dictionary[String, int] = {"f4u": 8, "p51": 13, "a5m": 73, "b6n": 41, "d4y": 28, "ki21": 25, "p40": 15, "b25": 11, "ki43": 10}
 ## sotto il sedile e sotto le ruote: ciò che resta di altri aerei, misurato il 22/12
 const SOTTO_BUCATI: Dictionary[String, int] = {}
 const GOMME_CHIARE: Array[String] = ["pby"]          ## ha le ruote nei vani dello scafo: sotto c'è lo sportello
@@ -174,6 +174,24 @@ func prova_dalla_cabina_non_si_passa_attraverso() -> void:
 				buchi += int(campo.trapassa(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
 		nota("%s cabina, raggi che passano la lamiera %d/%d" % [id, buchi, raggi])
 		verifica(buchi <= BUCATE.get(id, roundi(raggi * 0.005)), "%s, cabina: davanti si vede fuori attraverso la lamiera (%d raggi su %d)" % [id, buchi, raggi])
+		v.free()
+
+
+## Sotto il cruscotto niente cielo: in Judy e Jill del 23/12, fra il pannello e il pavimento, si vedeva fuori in avanti (il muso non
+## era foderato). Solo i due aerei corretti: negli altri lì sotto ci sono aperture già contate dalla prova qui sopra
+func prova_sotto_il_cruscotto_niente_cielo() -> void:
+	for id: String in ["b6n", "d4y"]:
+		var v: VistaAereo = _monta(id)
+		var campo: CampoVisivo = CampoVisivo.new(v, false)
+		var p: Vector3 = v.punto(&"occhi")
+		var buchi: int = 0
+		var raggi: int = 0
+		for giu: int in range(-46, -27, 2):
+			for giro: int in range(-9, 10, 3):
+				raggi += 1
+				buchi += int(campo.nel_vuoto(p, Basis(Vector3.UP, deg_to_rad(giro)) * (Basis(Vector3.RIGHT, deg_to_rad(giu)) * Vector3.FORWARD)))
+		nota("%s sotto il cruscotto, raggi che passano %d/%d" % [id, buchi, raggi])
+		verifica(buchi <= roundi(raggi * 0.02), "%s, cabina: sotto il cruscotto si vede fuori (%d raggi su %d)" % [id, buchi, raggi])
 		v.free()
 
 

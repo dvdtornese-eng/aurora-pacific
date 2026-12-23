@@ -147,3 +147,35 @@ func prova_l_ambra_e_solo_di_vola() -> void:
 		var ambra: bool = pieni.any(func(c: Color) -> bool: return c.a > 0.5 and absf(c.h - TemaUI.AMBRA.h) < 0.05 and c.s > 0.5)
 		uguale(ambra, genere == "via", "%s: ambra piena" % genere)
 		b.free()
+
+
+## su tablet e computer crescono anche le scritte della prima schermata, non solo i tasti (restavano minute)
+func prova_le_scritte_della_casa_crescono_coi_tasti() -> void:
+	for formato: String in ["820x1180", "1440x900"]:
+		var v: Dictionary = prima()
+		var m: MenuPrincipale = await _con_le_mosse(formato)
+		var p: float = KitMenu.punto_scena(m.get_viewport())
+		verifica(p > KitMenu.punto(m.get_viewport()) * 1.2, "%s: lo schermo è grande, i comandi crescono" % formato)
+		vicino(float(m.casa._riga_volo.get_theme_font_size("font_size")), 21.0 * p, 1.5, "%s: il nome della missione cresce" % formato)
+		verifica(float(m.casa.tasto_vola.get_theme_font_size("font_size")) > 33.0 * p, "%s: la scritta di VOLA cresce" % formato)
+		dopo(v)
+
+
+## col telefono in piedi e la fila in alto piena (studio, schermo intero, esci) il titolo va sotto i tasti: restava minuscolo
+func prova_il_titolo_non_resta_schiacciato_dai_tasti() -> void:
+	for formato: String in ["390x844", "375x667"]:
+		var v: Dictionary = prima()
+		var m: MenuPrincipale = await _con_le_mosse(formato)
+		MosseUI.attive = false
+		for quale: StringName in [&"intero", &"esci"]:
+			m.casa.angoli[quale] = m.casa._tasto(quale, "tondo", String(quale))
+		m.casa.mostra_studio()
+		m.impagina()
+		await fotogrammi(2)
+		var p: float = KitMenu.punto(m.get_viewport())
+		var titolo: Rect2 = m.casa._titolo.get_global_rect()
+		verifica(float(m.casa._titolo.get_theme_font_size("font_size")) >= 30.0 * p, "%s: il titolo resta grande" % formato)
+		for b: Button in m.casa._in_alto():
+			verifica(not titolo.intersects(b.get_global_rect()), "%s: il titolo non tocca %s" % [formato, b.name])
+		verifica(m.casa.riquadro.size.y * m.get_viewport().get_visible_rect().size.y > 180.0 * p, "%s: all'aereo resta posto" % formato)
+		dopo(v)
