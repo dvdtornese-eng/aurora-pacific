@@ -25,6 +25,9 @@
 
 | Nave | Classe | Partenza (x, z) | Rotta | Nodi |
 |---|---|---|---|---|
+| rada_1 | trasporto | 21600, -5600 | 195 | 0 |
+| rada_2 | trasporto | 17200, -6100 | 160 | 0 |
+| rada_3 | trasporto | 20100, -2100 | 210 | 0 |
 | a | trasporto | 23500, -11270 | 75 | 8 |
 | b | trasporto | 20260, -7100 | 195 | 0 |
 | c | trasporto | 18700, -3900 | 195 | 0 |

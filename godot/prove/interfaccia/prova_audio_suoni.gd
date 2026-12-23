@@ -299,6 +299,22 @@ func prova_musica_dei_menu() -> void:
 	verifica((m.lettore.stream as AudioStreamOggVorbis).loop, "ad anello")
 
 
+## unendo due rami la stessa riga può entrare due volte: il JSON tiene l'ultima in silenzio (23/12, ALLARME senza «subito»)
+func prova_nessuna_riga_doppia_nella_tabella() -> void:
+	var tabella: String = FileAccess.get_file_as_string(TabellaSuoni.VIA)
+	var letta: Dictionary = JSON.parse_string(tabella)
+	var doppie: PackedStringArray = PackedStringArray()
+	for gruppo: String in ["suoni", "eventi"]:
+		var da: int = tabella.find("\n \"%s\": {" % gruppo)
+		var blocco: String = tabella.substr(da, tabella.find("\n },", da) - da)   # dalla sua apertura alla sua chiusura
+		verifica(da > 0 and blocco.length() > 500, "ho trovato la parte «%s» della tabella" % gruppo)
+		for nome: String in (letta[gruppo] as Dictionary):
+			var quante: int = RegEx.create_from_string("(?m)^  \"%s\"\\s*:" % nome).search_all(blocco).size()
+			if quante != 1:
+				doppie.append("%s %d volte" % [nome, quante])
+	uguale(doppie, PackedStringArray(), "ogni suono e ogni evento ha una riga sola")
+
+
 func prova_cartella_sotto_il_tetto_e_senza_file_morti() -> void:
 	var tabella: String = FileAccess.get_file_as_string(TabellaSuoni.VIA)
 	var peso: int = 0

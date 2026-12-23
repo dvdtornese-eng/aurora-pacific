@@ -53,6 +53,12 @@
    }
   }
  },
+ "postazioni": [
+    {"nome": "dorsale", "torretta": "DORSAL TURRET", "occhi": [0, 2.45, 3.65], "asse": [0, 1, 0], "cos": -0.12},
+    {"nome": "muso", "torretta": "NOSE GUN", "occhi": [0, 0.35, -7.7], "asse": [0, 0, -1], "cos": 0.55},
+    {"nome": "coda", "torretta": "TAIL GUN", "occhi": [0, 1.45, 10.5], "asse": [0, 0.05, 1], "cos": 0.45},
+    {"nome": "puntamento", "tipo": "sgancio", "occhi": [0, -0.65, -7.3]}
+ ],
  "sagoma": {
   "misure": {"apertura": 20.6, "lunghezza": 16.13, "altezza": 4.98},
   "struttura": {

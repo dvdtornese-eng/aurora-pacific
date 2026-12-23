@@ -9,7 +9,7 @@ var _torna: bool = false
 
 
 func decidi(b: Battaglia) -> ComandiVolo:
-	if nave == &"" and b.giocatore.carico_rimasto > 0:
+	if nave == &"" and b.giocatore.carico_rimasto > 0 and b.per_nave.has(ModoLibera.LORO):
 		nave = StringName(ModoLibera.LORO)
 	var centro: Vector3 = b._centro
 	var lontano: float = b._raggio - Compiti.piano(b.giocatore.pos, centro)
