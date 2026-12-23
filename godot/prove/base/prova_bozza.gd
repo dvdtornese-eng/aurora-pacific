@@ -2,12 +2,15 @@ extends Prova
 ## La bozza dello studio delle missioni (avvio/bozza.gd): si apre solo se è buona, si vola, e non salva niente.
 ## `bozza_op3-m1.json` è fatta con le stesse funzioni della pagina dello studio (nave, contraerea, caccia, bombardieri, tempo, ora);
 ## `bozza_nuova_op3-g1.json` è una missione fatta da zero col tasto «Nuova» (laboratorio/nuova.mjs);
-## `bozza_midway.json` è lo scenario della battaglia aperta cambiato con la barra dello studio (AGGIORNA=1 node laboratorio/prova.mjs).
+## `bozza_midway.json` è lo scenario della battaglia aperta cambiato con la barra dello studio (AGGIORNA=1 node laboratorio/prova.mjs);
+## `scena_nuova.json` è una missione nuova con quattro frasi alla radio e tre riprese d'apertura scelte nello studio.
 
 const FILE: String = "res://prove/base/bozza_op3-m1.json"
 const NUOVA: String = "res://prove/base/bozza_nuova_op3-g1.json"
 const SCENARIO: String = "res://prove/base/bozza_midway.json"
+const SCENA: String = "res://prove/base/scena_nuova.json"
 const CARRIERA: String = "user://prova_bozza/"
+const Principale := preload("res://avvio/principale.gd")
 
 
 func _testo(missione: Variant, base: String = "op3-m1") -> String:
@@ -63,7 +66,7 @@ func prova_le_parole_scritte_nello_studio_prendono_il_posto_di_quelle_del_gioco(
 	Bozza.chiudi()
 	uguale(Campagna.testo(&"op3-m1.titolo", &"it"), titolo, "uscendo dalla bozza tornano le parole del gioco")
 	uguale(TestiMissione.recitata(&"op3-m1_briefing"), voce, "uscendo dalla bozza torna la voce")
-	for cattive: Variant in [{"op3-m1.radio.aiuto": "x"}, {"op3-m1.inventata": "x"}, {"op3-m2.titolo": "x"}, {"op3-m1.titolo": ["x"]},
+	for cattive: Variant in [{"op3-m1.radio.inventata": "x"}, {"op3-m1.inventata": "x"}, {"op3-m2.titolo": "x"}, {"op3-m1.titolo": ["x"]},
 			{"op3-m1.briefing": "x"}, {"op3-m1.titolo": ""}, {"op3-m1.titolo": "a".repeat(Bozza.RIGA_LUNGA + 1)}, ["x"]]:
 		var d: Dictionary = {"base": "op3-m1", "missione": Campagna.missione(&"op3-m1"), "testi": cattive}
 		verifica(Bozza.leggi(JSON.stringify(d)).is_empty(), "si aprono parole cattive: %s" % str(cattive).left(60))
@@ -258,3 +261,80 @@ func prova_una_bozza_non_salva_niente() -> void:
 	Sessione.chiudi()
 	Archivio.chiudi()
 	Mondo.imposta(12.0, 0.0, 0.0)
+
+
+func _vola(b: Battaglia, secondi: float, dette: Array[String]) -> void:
+	var comandi: ComandiVolo = ComandiVolo.new()
+	for i: int in int(secondi / Partita.DT):
+		b.passo(comandi)
+		for e: Evento in b.eventi:
+			if e.tipo == Evento.Tipo.RADIO:
+				dette.append(String(e.nome))
+		b.eventi.clear()
+		b.passo_n += 1
+
+
+func prova_la_radio_e_il_filmato_scritti_nello_studio() -> void:
+	var testo: String = FileAccess.get_file_as_string(SCENA)
+	var m: Dictionary = Bozza.leggi(testo)
+	verifica(not m.is_empty(), "la missione con radio e filmato non si apre")
+	Bozza.apri(Bozza.testi(testo), m, {}, Bozza.filmato(testo))
+	uguale(Campagna.testo(&"op3-g1.radio.studio_1", &"ja"), "Eccoli, sotto di noi.", "la frase nuova, in ogni lingua")
+	uguale(Campagna.voce_di(&"op3-g1.radio.studio_2"), &"capo", "chi la dice")
+	var f: Filmato = Principale.apertura_di("op3-g1")
+	verifica(f != null and f.inquadrature.size() == 4 and f.inquadrature[3].get("arrivo") == "gioco", "le tre riprese scelte e l'ultima che passa ai comandi")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	for q: Dictionary in f.inquadrature:
+		verifica(b.cerca(q["chi"]) != null, "il filmato cerca «%s», che nella partita non c'è" % q["chi"])
+	var dette: Array[String] = []
+	_vola(b, 11.0, dette)
+	verifica(dette.has("op3-g1.radio.studio_1"), "dopo dieci secondi la frase non si sente: %s" % str(dette))
+	b.abbatti(&"nemici", 1, false)
+	_vola(b, 4.0, dette)
+	verifica(dette.has("op3-g1.radio.studio_2"), "caduto un nemico la frase non si sente: %s" % str(dette))
+	Bozza.chiudi()
+	uguale(Bozza.apertura, null, "il filmato della bozza resta dopo averla chiusa")
+
+
+func _in_coda(chiave: StringName) -> CodaRadio.Chiamata:
+	var d: DirettoreAudio = (load("res://audio/audio.tscn") as PackedScene).instantiate() as DirettoreAudio
+	radice.add_child(d)
+	d.coda_radio.chiama(chiave)
+	var c: CodaRadio.Chiamata = d.coda_radio.attesa.back() if not d.coda_radio.attesa.is_empty() else null
+	d.free()
+	return c
+
+
+func prova_una_frase_riscritta_si_legge_senza_la_voce_di_prima() -> void:
+	var testo: String = JSON.stringify({"base": "op3-m1", "missione": Campagna.missione(&"op3-m1"),
+		"testi": {"op3-m1.radio.radar": "Radar: arrivano."}, "apertura": "originale"})
+	verifica(_in_coda(&"op3-m1.radio.radar").battuta != null, "la frase del gioco ha la sua voce")
+	Bozza.apri(Bozza.testi(testo), Bozza.leggi(testo), {}, Bozza.filmato(testo))
+	var c: CodaRadio.Chiamata = _in_coda(&"op3-m1.radio.radar")
+	verifica(c.battuta == null and c.testo == &"op3-m1.radio.radar", "riscritta, si sente ancora la voce che diceva altro")
+	uguale(Campagna.testo(c.testo, &"it"), "Radar: arrivano.", "si leggono le parole scritte")
+	verifica(Principale.apertura_di("op3-m1") != null, "«quello della missione» non si vede")
+	Bozza.apri({}, Bozza.leggi(testo))
+	verifica(Principale.apertura_di("op3-m1") == null, "una bozza senza filmato ne mostra uno")
+	Bozza.chiudi()
+
+
+func prova_radio_e_filmato_che_non_vanno_non_si_aprono() -> void:
+	var frase: Dictionary = {"voce": "capo", "testo": "x"}
+	var ripresa: Dictionary = {"dura": 3, "camera": "legata", "chi": "giocatore", "da": [8, 2, 8]}
+	var bozza := func(altro: Dictionary) -> String:
+		return JSON.stringify({"base": "op3-m1", "missione": Campagna.missione(&"op3-m1")}.merged(altro))
+	verifica(not Bozza.leggi(bozza.call({"radio": {"op3-m1.radio.studio_1": frase}, "apertura": {"inquadrature": [ripresa]}})).is_empty(), "una buona non si apre")
+	var cattive: Array[Dictionary] = [
+		{"radio": {"op3-m1.radio.studio_1": {"voce": "nessuno", "testo": "x"}}}, {"radio": {"op3-m1.radio.radar": frase}},
+		{"radio": {"op3-m2.radio.studio_1": frase}}, {"radio": {"op3-m1.radio.studio_1": {"voce": "capo", "testo": " "}}}, {"radio": ["x"]},
+		{"apertura": "tutti"}, {"apertura": {"inquadrature": []}}, {"apertura": {"inquadrature": [ripresa], "battute": []}}]
+	for cambia: Dictionary in [{"dura": 20}, {"chi": "id:1"}, {"chi": "../x"}, {"camera": "ferma"}, {"tempo": 0.2}, {"da": [1, 2]}, {"da": [1, 2, 1e9]},
+			{"arrivo": "altrove"}, {"in_piedi": {"chi": "x"}}, {"nota": "x"}]:
+		cattive.append({"apertura": {"inquadrature": [ripresa.merged(cambia, true)]}})
+	for cattiva: Dictionary in cattive:
+		verifica(Bozza.leggi(bozza.call(cattiva)).is_empty(), "si apre: " + str(cattiva).left(90))
+	var senza: Dictionary = Campagna.missione(&"op3-m1")
+	senza["inneschi"].append({"id": "studio_1", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "radio", "battuta": "op3-m1.radio.studio_1"}]})
+	verifica(Bozza.leggi(_testo(senza)).is_empty(), "si apre con una frase senza parole")
