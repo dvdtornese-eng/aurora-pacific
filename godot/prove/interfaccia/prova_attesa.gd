@@ -152,6 +152,17 @@ func prova_il_brutto_tempo_solo_a_chi_ce_l_ha() -> void:
 
 
 ## ciò che nasce a metà battaglia si disegna prima: la calotta del paracadute si compilava al primo che si lanciava, e di nuovo dopo
+func prova_le_ombre_degli_aerei_si_preparano_prima_del_volo() -> void:
+	var cielo: Node = (load("res://cielo/cielo.tscn") as PackedScene).instantiate()
+	radice.add_child(cielo)
+	var ombre: MultiMeshInstance3D = Preparazione.accendi_ombre_aerei(cielo, "gl_compatibility")
+	verifica(ombre != null, "nel browser le ombre degli aerei nascono già all'attesa")
+	if ombre != null:
+		verifica(ombre.visible and ombre.multimesh.visible_instance_count == 1, "e una si disegna, se no il programma nasce in volo")
+		verifica(not Preparazione.materiali_di(ombre).filter(func(m: Material) -> bool: return m is ShaderMaterial).is_empty(), "il suo shader si tiene")
+	cielo.queue_free()
+
+
 func prova_il_paracadute_si_prepara_prima_del_volo() -> void:
 	var p: Preparazione = Preparazione.new()
 	radice.add_child(p)
