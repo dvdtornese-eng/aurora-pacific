@@ -15,5 +15,5 @@ void fragment() {
 	float lato = smoothstep(0.0, 0.5, UV.x) * smoothstep(1.0, 0.5, UV.x);
 	float lungo = smoothstep(0.0, 0.25, UV.y) * smoothstep(1.0, 0.45, UV.y);
 	float taglio = smoothstep(0.02, 0.35, abs(dot(normalize(NORMAL), normalize(VIEW))));
-	ALBEDO = vec3(1.0, 0.80, 0.52) * forza * lato * lungo * taglio * vicino;
+	ALBEDO = vec3(0.92, 0.94, 0.90) * forza * lato * lungo * taglio * vicino;
 }
