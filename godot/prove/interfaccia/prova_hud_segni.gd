@@ -519,3 +519,32 @@ class Deserto extends "res://prove/interfaccia/finta_volo.gd":
 		gregari = 0
 		con_nave = false
 		super.prepara(dati, s)
+
+
+## Davide, 23/12: «l'aiuto al tiro che vedo palesemente che si attiva, calibralo leggermente meglio». Il mirino si fa rosso solo col
+## muso davvero sull'anticipo; l'aggancio dell'aiuto da solo cambia il tono di un filo
+func prova_l_aiuto_al_tiro_non_accende_il_mirino() -> void:
+	var b: Banco = Banco.new(radice, "iphone-di-lato")
+	b.passi()
+	var segni: Node = b.hud.segni
+	var io: Aereo = b.partita.giocatore
+	var lui: Aereo = null
+	for a: Aereo in b.partita.aerei:
+		if a != io and a.squadra != io.squadra and lui == null:
+			lui = a
+	lui.pos = io.pos + io.avanti() * 500.0
+	b.inquadra()
+	var qui: Vector3 = Mondo.in_scena(io.pos)
+	var sul_punto: Vector3 = (Segni.punto_di_tiro(io, qui, Mondo.in_scena(lui.pos), lui.vel) - qui).normalized()
+	var accanto: Vector3 = sul_punto.rotated(Vector3.UP, 0.07)
+	var colori: Array[Color] = []
+	for agganciato: bool in [false, true]:
+		segni.preso = lui.id if agganciato else -1
+		segni._mira(b.partita, io, lui, b.camera, null, qui, accanto, 1.0 / 60.0)
+		colori.append(segni._colore_mira)
+	verifica(colori[1] != TemaUI.ROSSO, "agganciato ma col muso di lato: non è rosso")
+	var passo: float = absf(colori[1].r - colori[0].r) + absf(colori[1].g - colori[0].g) + absf(colori[1].b - colori[0].b)
+	verifica(passo > 0.01 and passo < 0.25, "agganciato cambia appena il tono (%.2f)" % passo)
+	segni._mira(b.partita, io, lui, b.camera, null, qui, sul_punto, 1.0 / 60.0)
+	uguale(segni._colore_mira, TemaUI.ROSSO, "col muso sull'anticipo è rosso")
+	b.smonta()

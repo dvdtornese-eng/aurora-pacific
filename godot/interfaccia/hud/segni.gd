@@ -18,6 +18,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 const PORTATA_MIRA: float = 1500.0     ## fin qui il nemico principale ha l'anticipo
 const CONO: float = 0.7                ## rad dal muso entro cui si sceglie il principale
 const RAGGIO_MIRA: float = 6.0 + 2.6   ## m: entro questo scarto i colpi prendono un caccia
+const TONO_AGGANCIO: float = 0.18       ## quanto il mirino va verso il rosso quando l'aiuto al tiro ha agganciato
 const QUANTE_FRECCE: int = 3
 const SOPRA_CHI_NON_SI_SA: float = 11.0  ## punti fra un aereo da riconoscere e il suo segno
 const PORTATA_SEGNI: float = 3000.0    ## oltre, solo bersaglio e obiettivo
@@ -273,7 +274,7 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var colore_nemico: Color = TemaUI.nemico()     # una lettura delle impostazioni, non una a mezzo
 	var colore_amico: Color = TemaUI.amico()
 	var tutti: Array = []          # [distanza, mezzo, posizione in scena]
-	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui e il cerchio si accende
+	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui
 	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
 	var assalitori: Array = []
 	var di_missione: Array = []
@@ -747,12 +748,17 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 		voluta = qui.distance_to(p)
 		anticipo = punto_di_tiro(io, qui, p, principale.vel)
 		var lungo: float = (anticipo - qui).dot(muso)
-		dentro = principale.id == preso or lungo > 0.0 and ((anticipo - qui) - muso * lungo).length() < RAGGIO_MIRA
+		dentro = lungo > 0.0 and ((anticipo - qui) - muso * lungo).length() < RAGGIO_MIRA
 	_dist_mira += (clampf(voluta, 100.0, PORTATA_MIRA) - _dist_mira) * (1.0 - exp(-delta * 6.0))
 	var centro: Vector3 = qui + muso * _dist_mira
 	if camera.is_position_behind(centro):
 		return Rect2()
-	_colore_mira = TemaUI.ROSSO if dentro else (AMBRA if principale != null and voluta < 600.0 else CREMA)
+	# rosso solo col muso davvero sull'anticipo; l'aiuto al tiro agganciato cambia il tono di un filo (Davide, 23/12)
+	_colore_mira = AMBRA if principale != null and voluta < 600.0 else CREMA
+	if dentro:
+		_colore_mira = TemaUI.ROSSO
+	elif principale != null and principale.id == preso:
+		_colore_mira = _colore_mira.lerp(TemaUI.ROSSO, TONO_AGGANCIO)
 	var m: Segno = _segno(Specie.MIRA, -1, _schermo(camera, centro))
 	m.acceso = dentro
 	m.colore = _colore_mira
