@@ -14,7 +14,7 @@ const CRUSCOTTO: String = "res://mezzi/materiali/cruscotto"
 ## la parte ferma al centro dell'elica, in parti del raggio
 const MOZZO: float = 0.16
 ## pezzi la cui ombra si nota solo da vicino e su uno schermo grande
-const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Lontano"]
+const PEZZI_FINI: Array[String] = ["Alettone", "Flap", "Freno", "Equilibratore", "Timone", "Elica", "Carrello", "Portello", "Torretta", "Canne", "Lontano"]
 
 static var _fatti: Dictionary[String, Material] = {}
 static var _neutra: ImageTexture

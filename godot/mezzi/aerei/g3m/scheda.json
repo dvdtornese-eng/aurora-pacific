@@ -184,5 +184,26 @@
    ],
    "misura": 0.98
   }
+ ],
+ "torrette_mobili": [
+  "DORSAL CANNON",
+  "DORSAL GUN",
+  "LEFT WINDOW GUN",
+  "RIGHT WINDOW GUN"
+ ],
+ "torrette_occhi": [
+  [
+   0.34,
+   0.35
+  ],
+  null,
+  [
+   0.14,
+   0.08
+  ],
+  [
+   0.14,
+   0.08
+  ]
  ]
 }

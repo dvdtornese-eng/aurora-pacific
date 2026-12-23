@@ -42,7 +42,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cruscotto, forma, livrea as pittura  # noqa: E402
+import cruscotto, forma, torrette, livrea as pittura  # noqa: E402
 from consegna import consegna  # noqa: E402
 from nascosti import togli_nascosti  # noqa: E402
 
@@ -1288,6 +1288,7 @@ def main():
         if asse in veri and abs(misura / veri[asse] - 1) > 0.015:
             raise SystemExit(f"{asse}: {misura:.2f} m invece di {veri[asse]}")
     cruscotto.applica(fuori, r)
+    torrette.applica(fuori / f'{nome}.glb', nome)   # le postazioni di torrette.json girano nel gioco
     dico('fatto', scheda['triangoli'], scheda['misure'], scatola)
 
 

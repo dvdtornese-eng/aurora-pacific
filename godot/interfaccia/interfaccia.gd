@@ -15,6 +15,7 @@ var foglio: FoglioMissione = null   ## il taccuino degli obiettivi, quando è ap
 var _taccuino_di: Partita = null    ## il volo a cui il taccuino è già stato mostrato alla partenza
 var regia: Regia = null              ## la camera: le si chiede e basta
 var _dietro: bool = false            ## l'ultima cosa detta a `guarda_dietro`
+var _bersaglio: bool = false         ## e a `guarda_bersaglio`: si dice solo quando il tasto cambia
 var _sguardo: bool = false           ## lo sguardo della regia l'ha spostato il dito
 var _nel_filmato: float = -1.0       ## da quanti secondi c'è un filmato; -1 = nessuno
 var _puntatore_preso: bool = false   ## nel browser: il mouse è nostro finché Esc non lo libera
@@ -43,6 +44,7 @@ func imposta_camera(c: Camera3D) -> void:
 func imposta_scena(s: ScenaVolo) -> void:
 	hud.scena = s
 	regia = s.regia
+	hud.regia = regia
 
 
 func evento(e: Evento) -> void:
@@ -78,6 +80,7 @@ func _camera(delta: float) -> void:
 		return
 	var c: ComandiGiocatore = _comandi()
 	_guarda_dietro(not in_filmato() and c != null and c.guarda_dietro())
+	_guarda_bersaglio(not in_filmato() and c != null and c.guarda_bersaglio())
 	if c == null:
 		return
 	if not c.sguardo_tenuto:
@@ -96,6 +99,12 @@ func _guarda_dietro(si: bool) -> void:
 		regia.guarda_dietro(si)
 
 
+func _guarda_bersaglio(si: bool) -> void:
+	if si != _bersaglio and regia != null:
+		_bersaglio = si
+		regia.guarda_bersaglio(si)
+
+
 func _comandi() -> ComandiGiocatore:
 	return Sessione.sorgente as ComandiGiocatore
 
@@ -110,6 +119,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	var finto: bool = e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION
 	if in_filmato():
 		_durante_il_filmato(e, finto)
+		return
+	if regia != null and regia.bomba.attiva and not finto and _torna_dalla_bomba(e):
+		get_viewport().set_input_as_handled()
 		return
 	var premuto: StringName = &""
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
@@ -135,6 +147,20 @@ func _unhandled_input(e: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	get_viewport().set_input_as_handled()
+
+
+## mentre si guarda dove cade la bomba: un tocco fuori dai tasti riporta subito all'aereo (e il dito vale già per volare);
+## i tasti delle visuali fanno solo quello, senza cambiare visuale
+func _torna_dalla_bomba(e: InputEvent) -> bool:
+	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
+		var dove: Vector2 = (e as InputEventScreenTouch).position
+		var c: ComandiGiocatore = _comandi()
+		if hud.pulsante_interfaccia(dove) == &"" and c != null and not c.su_un_tasto(dove):
+			regia.torna_al_volo()
+	elif e.is_action_pressed(&"vola_visuale") or e.is_action_pressed(&"vola_dietro"):
+		regia.torna_al_volo()
+		return e.is_action_pressed(&"vola_visuale")
+	return false
 
 
 ## durante un filmato un tocco qualsiasi lo salta. Il lasciare arriva sempre ai comandi; il premere solo se l'aereo è ancora
@@ -190,6 +216,9 @@ func _pagina_cambiata(in_vista: bool) -> void:
 func _rilascia() -> void:
 	_puntatore_preso = false
 	_guarda_dietro(false)
+	if regia != null:
+		_bersaglio = false
+		regia.bersaglio.chiudi()
 	if _sguardo:
 		regia.sguardo = Vector2.ZERO
 		_sguardo = false
