@@ -1,0 +1,77 @@
+{
+ "categoria": "nave",
+ "versione": 1,
+ "fondo": -9,
+ "punti": {},
+ "lontano_cuoci": [
+  0.25,
+  0.8
+ ],
+ "id": "lvt",
+ "nome": "LVT-4 «Water Buffalo», il cingolato anfibio",
+ "dal": "1943-11-20",
+ "al": "1945-08-15",
+ "licenza": "cc-by-4.0",
+ "uso": "La prima ondata a Iwo Jima (op10-m1) e gli altri sbarchi dal 1944.",
+ "origine": {
+  "avanti": "-y",
+  "destra": "-x",
+  "alto": "z"
+ },
+ "misure": {
+  "lunghezza": 7.95,
+  "larghezza": 3.25,
+  "altezza": 3.4
+ },
+ "quota": -0.45,
+ "triangoli": {
+  "vicino": 12000,
+  "lontano": 1000
+ },
+ "texture": {
+  "vicino": 2048,
+  "lontano": 256
+ },
+ "lontano_da": 220,
+ "lontano_griglia": 1.0,
+ "sporge": 0.02,
+ "raggio": 0.4,
+ "ombra_m": 0.8,
+ "scheda": {
+  "pescaggio": 0.45
+ },
+ "livrea": {
+  "chiaro": 1.0,
+  "dettaglio": 0.8,
+  "zone": [],
+  "colature": "#3A3A36",
+  "sabbia": "#4C5048"
+ },
+ "briciole": 0.3,
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b «LVT-4 Water Buffalo»",
+   "autore": "Swonky55 (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/uno.py e prepara_edificio.py): ridipinto verde oliva, misure vere, riduzione.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello e license.txt"
+  },
+  {
+   "file": "*.webp",
+   "origine": "https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b «LVT-4 Water Buffalo»",
+   "autore": "Swonky55 (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Colori riuniti in un’immagine sola e ripassati dallo script.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello e license.txt"
+  }
+ ],
+ "da_rifare": [
+  "I cingoli sono quelli dell’autore, che li dice sbagliati.",
+  "È vuoto, senza soldati a bordo.",
+  "Galleggia più alto del vero (0,45 m): sotto, il mare si vedrebbe nel vano di carico."
+ ],
+ "fonti": {
+  "misure": "https://en.wikipedia.org/wiki/Landing_Vehicle_Tracked (LVT-4: 7,95 x 3,25 m) [DA VERIFICARE]"
+ }
+}

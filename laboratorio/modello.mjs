@@ -9,6 +9,9 @@ export const inLocale = (p, rotta, q) => { const dx = q[0] - p[0], dz = q[1] - p
 const xz = a => a.length === 3 ? [a[0], a[2]] : [a[0], a[1]];
 const metti = (a, x, z) => { a[0] = Math.round(x); a[a.length === 3 ? 2 : 1] = Math.round(z); };
 export const distanza = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** una bozza dello studio è un involucro: { studio: 1, titolo, base, missione | scenario }. Il resto lavora su ciò che sta dentro */
+export const contenuto = d => d?.studio ? d.missione || d.scenario : d;
+
 export const genereFile = d => Array.isArray(d.flotte) ? 'battaglia' : Array.isArray(d.gruppi) ? 'missione' : null;
 
 /** un oggetto della mappa. `pos()` legge dal file, `sposta(x, z)` ci scrive; `dove` è la strada nel file */
@@ -145,7 +148,13 @@ export function controlla(d, r = {}) {
     if (o.genere === 'edificio' && !terra && !/in_porto|ammarato/.test(o.tipo)) dice('avviso', `${o.nome}: l'edificio è in acqua`);
     if (o.genere === 'cannone' && !terra) dice('avviso', `${o.nome}: il cannone è in acqua`);
   }
-  if (tipoFile === 'missione') return out;
+  if (tipoFile === 'missione') {
+    // chi un compito nomina deve esserci: navi, edifici o gruppi
+    const nomi = new Set(['giocatore', ...[...(d.gruppi || []), ...(d.navi || []), ...(d.bersagli || []), ...(d.contraerea || [])].map(x => x.id)]);
+    for (const g of d.gruppi) for (const b of [...(g.compito?.bersagli || []), ...(g.compito?.gruppi || []), g.compito?.gruppo, g.compito?.capo].filter(Boolean))
+      if (!nomi.has(b)) dice('errore', `${g.id}: nel compito c'è «${b}», che non esiste`);
+    return out;
+  }
 
   const navi = new Map(d.flotte.flatMap(f => f.navi.map(n => [n.id, f])));
   const edifici = new Map((d.edifici || []).map(e => [e.id, e]));
