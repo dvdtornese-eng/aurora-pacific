@@ -315,9 +315,10 @@ func prova_nessuna_riga_doppia_nella_tabella() -> void:
 	uguale(doppie, PackedStringArray(), "ogni suono e ogni evento ha una riga sola")
 
 
-## «pom pom pom» (Davide, 23/12): colpi staccati, al ritmo delle botte che si vedono (8, 10 e 6 al secondo, gli stessi
-## numeri degli effetti). Il suono di prima si impastava: fra un colpo e l'altro scendeva di appena 7 dB
-func prova_gli_spari_fanno_pom_pom() -> void:
+## «pam pam pam» (Davide, 23/12): colpi staccati al ritmo delle botte che si vedono (8, 10 e 6 al secondo, gli stessi
+## numeri degli effetti), col rumore del ferro e senza note. Il primo suono si impastava (fra un colpo e l'altro scendeva
+## di appena 7 dB); il «pom» che l'ha seguito «sembra un tamburo»: sopra 900 Hz aveva solo il 5-14% di ciò che si sente
+func prova_gli_spari_sono_colpi_di_ferro() -> void:
 	for arma: Array in [["mg50", 8], ["mg77", 10], ["cannone20", 6]]:
 		for coda_nome: String in ["_mia", ""]:
 			var nome: String = String(arma[0]) + coda_nome
@@ -338,6 +339,31 @@ func prova_gli_spari_fanno_pom_pom() -> void:
 					deboli += 1
 			uguale(deboli, 0, "%s: ogni colpo comincia dove deve" % nome)
 			verifica(peggio < -15.0, "%s: fra un colpo e l'altro c'è il vuoto (%.0f dB, ne servono almeno 15)" % [nome, -peggio])
+			var x: PackedFloat32Array = _campioni(nome, onda.get_length())
+			var nota: float = _nota(x)
+			verifica(nota < NOTA_MASSIMA, "%s: rumore di ferro, non un campanello (%.1f dB, al massimo %.1f)" % [nome, nota, NOTA_MASSIMA])
+			if coda_nome == "_mia":
+				var ferro: float = _quota_sopra(x, 900.0)
+				verifica(ferro > 0.25, "%s: non è un tamburo, sopra 900 Hz c'è il %.0f%% (almeno il 25)" % [nome, ferro * 100.0])
+
+
+## quanta parte dell'energia del primo colpo sta sopra `hz`
+func _quota_sopra(x: PackedFloat32Array, hz: float) -> float:
+	var re: PackedFloat64Array = PackedFloat64Array()
+	var im: PackedFloat64Array = PackedFloat64Array()
+	re.resize(FINESTRA)
+	im.resize(FINESTRA)
+	for i: int in FINESTRA:
+		re[i] = x[i] if i < x.size() else 0.0
+	_trasforma(re, im)
+	var sopra: float = 0.0
+	var tutto: float = 0.0
+	for i: int in range(1, FINESTRA / 2):
+		var e: float = re[i] * re[i] + im[i] * im[i]
+		tutto += e
+		if i * AudioServer.get_mix_rate() / FINESTRA >= hz:
+			sopra += e
+	return sopra / maxf(tutto, 0.000001)
 
 
 func _livello_tratto(onda: PackedVector2Array, da: int, a: int) -> float:
