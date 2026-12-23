@@ -435,6 +435,12 @@ func prova_gli_spari_si_contano() -> void:
 		verifica(corpo.x <= 1.0 and corpo.y >= 0.55, "%s: giallo, non arancio" % t["nome"])
 
 
+## il colpo si disegna con la stessa resistenza dell'aria del nucleo, se no la riga di luce resta indietro rispetto a dove colpisce
+func prova_la_resistenza_disegnata_e_quella_dei_dati() -> void:
+	var arma: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dati/armi/m2_50.json"))
+	vicino(ArmiViste.new().di(&"m2_50", Mezzo.USA).resistenza, float(arma["resistenza"]) * ArmiViste.resistenza_volo(), 1e-9, "arma per volo_colpi")
+
+
 ## Davide, 22/12: «rimangono come degli aghi che poi volano nel cielo all'infinito». Un colpo di mitragliatrice vive 2,2 secondi, la sua luce no
 func prova_i_traccianti_si_spengono() -> void:
 	var e: Effetti = _effetti()
