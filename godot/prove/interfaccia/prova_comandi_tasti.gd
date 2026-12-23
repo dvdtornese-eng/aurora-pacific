@@ -15,6 +15,8 @@ class Posti:
 		return 1
 	func giro() -> float:
 		return 1.0
+	func si_puo_alzare(_b: Object, _io: Object) -> bool:
+		return true
 
 
 ## un aereo con un altro posto oltre a quello di pilotaggio
