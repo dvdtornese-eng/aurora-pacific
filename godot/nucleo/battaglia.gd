@@ -161,6 +161,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	Portaerei.prepara(self)
 	for g: GruppoMissione in [gruppi[&"giocatore"]] + elenco:
 		_sul_ponte(g)
+	Gregario.assicura(self, _dati)
 	for x: Dictionary in _dati.get("bersagli", []):
 		_metti_installazione(x)
 	for x: Dictionary in _dati.get("contraerea", []):
@@ -415,6 +416,7 @@ func _taglia() -> void:
 			(giocatore.modello as VoloFisico).riparte()
 		_dentro = secondi()
 		_di_un_salto(1.0)
+		Gregario.segui_il_salto(self)
 	_salto = {}
 
 
@@ -595,6 +597,7 @@ func passo(c: ComandiVolo) -> void:
 				_brucia(x)
 	if not _salto.is_empty() and passo_n >= _salto_al:
 		_taglia()
+	Gregario.passo(self)
 	_comandi(c)
 	if passo_n % Compiti.GUARDA == 0:
 		_turni()
@@ -694,7 +697,10 @@ func _comandi(c: ComandiVolo) -> void:
 				_molla(giocatore, &"giocatore", null, _aiuta_la_bomba())
 	_sgancio_prima = c.sgancio
 	if c.ordine > 0:
-		_ordina(c.ordine as Ordini.Ordine)
+		var o: int = c.ordine
+		if o == Ordini.TASTO:
+			o = Ordini.Ordine.COPRIMI if Ordini.attacca_per_me(self) else Ordini.Ordine.ATTACCA
+		_ordina(o as Ordini.Ordine)
 	for g: Armi.Gruppo in (giocatore.danni as Danni).armamento.gruppi:
 		g.colpi = 100000                 # i colpi del giocatore non finiscono (DECISIONI: niente gestione delle munizioni)
 	giocatore.munizioni = -1.0

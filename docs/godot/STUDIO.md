@@ -7,7 +7,7 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 
 | Cosa | Dove | Nello studio oggi |
 |---|---|---|
-| Missione nuova da zero o partita singola: mappa, il tuo aereo, nemici, quanti, bravura, compagni, ora, tempo | missione (`nuova` nella bozza) | sì, col tasto «Nuova» |
+| Missione nuova da zero o partita singola: mappa, il tuo aereo, che cosa c'è da fare (otto obiettivi), nemici, quanti, bravura, compagni, ora, tempo | missione (`nuova` nella bozza) | sì, col tasto «Nuova» |
 | Campagne e capitoli tuoi: nome e numero di ogni missione | `campagna`, `capitolo`, `numero` nella bozza | sì |
 | Dove sta ogni cosa: navi, aerei, edifici, contraerea, partenza | missione (JSON) | sì, sulla carta |
 | Ora, tempo, foschia, vento, mappa (fra quelle pronte) | missione | sì |
@@ -15,7 +15,7 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 | Obiettivi, stelle, che cosa succede e quando (inneschi) | missione | no |
 | Titolo, luogo, briefing, obiettivi, stelle, finale | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua (il finale solo nelle missioni nuove, per ora); la radio no |
 | Filmato d'apertura | filmati | no |
-| Battaglia aperta di Midway | `dati/modi/midway.json` | si vede e si cambia; il gioco la leggerà quando è pronta |
+| Battaglia aperta di Midway | `dati/modi/midway.json` | sì: la tua versione si gioca con «Gioca» o pubblicata; quella del gioco per tutti non cambia |
 
 ## Che cosa è ancora nel codice
 
@@ -46,4 +46,7 @@ Sul sito non c'è Node: il controllo del punto 2 gira nel browser, e il server c
 5. **Fatto**: missione nuova da zero, capitoli e campagne tue, e «Le tue missioni» nel menu del gioco.
 6. **Fatto** (prima versione): partite singole con «Nuova»: mappa, aerei, nemici, quanti, bravura, compagni, ora, tempo. Una
    missione senza campagna sta sotto «Partite singole».
-7. Poi: obiettivi nuovi (scortare, bombardare, affondare), scenario di Midway dallo studio online.
+7. **Fatto**: obiettivi delle missioni nuove: abbattere, scortare, difendere una nave o l'aeroporto, affondare, colpire a terra,
+   atterrare, appontare. Il gioco vero li gioca nelle prove (`godot/prove/base/prova_nuove.gd`).
+8. **Fatto**: lo scenario di Midway dallo studio online, con la prova nel gioco (`godot/prove/base/prova_bozza.gd`).
+9. Poi: filmato d’apertura e frasi alla radio nelle missioni tue.

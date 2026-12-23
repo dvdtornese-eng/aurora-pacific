@@ -1,8 +1,9 @@
 class_name Bozza
 extends RefCounted
-## La bozza dello studio delle missioni (laboratorio/, docs/godot/STUDIO.md): una missione della campagna cambiata da chi la gioca.
-## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}, "testi": {…}}; da riga di
-## comando con --bozza=<file>. «testi» (se c'è) riscrive titolo, luogo, briefing, obiettivi, stelle e finale della missione di
+## La bozza dello studio delle missioni (laboratorio/, docs/godot/STUDIO.md): una missione della campagna, o lo scenario della
+## battaglia aperta, cambiati da chi li gioca.
+## Nel browser arriva con ?bozza=1 da localStorage «aurora_bozza» = {"base": "op3-m1", "missione": {…}, "testi": {…}} oppure
+## {"base": "midway", "scenario": {…}}; da riga di comando con --bozza=<file>. «testi» (se c'è) riscrive titolo, luogo, briefing, obiettivi, stelle e finale della missione di
 ## partenza. «nuova»: la missione è stata fatta da zero nello studio e da quella di partenza prende solo mappa, voci e testi.
 ## Si gioca e basta: finché è aperta la carriera è vuota e sta solo in memoria (niente progressi, punti, stelle né account). Ciò che arriva da fuori non sceglie percorsi: solo nomi semplici, i campi di una missione e tipi che il gioco ha già.
 ## Se qualcosa non torna non si apre niente: c'è il menu di sempre.
@@ -12,6 +13,8 @@ const LUNGA_AL_MASSIMO: int = 400000      ## caratteri: la missione più lunga n
 const AEREI_AL_MASSIMO: int = 150
 const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const TESTI: String = "res://dati/campagna/testi/%s.json"
+const SCENARI: String = "res://dati/modi/%s.json"
+const APPUNTI: Array[String] = ["nota", "fonti"]      ## di uno scenario: testo libero che non serve a giocare
 const RIGHE_AL_MASSIMO: int = 12          ## frasi di un briefing
 const RIGA_LUNGA: int = 300               ## caratteri di una frase
 ## i campi che una missione può avere anche se quella di partenza non li ha
@@ -54,8 +57,9 @@ class Ospite:
 
 
 ## `righe` è ciò che dice testi(), le parole scritte nello studio; `missione` ciò che dice leggi()
-static func apri(righe: Dictionary = {}, missione: Dictionary = {}) -> void:
+static func apri(righe: Dictionary = {}, missione: Dictionary = {}, scenario_mio: Dictionary = {}) -> void:
 	aperta = true
+	ModoAtollo.mio = scenario_mio
 	Archivio.apri(Ospite.new())
 	Campagna.riscrivi(righe)
 	if not missione.is_empty():
@@ -67,6 +71,7 @@ static func chiudi() -> void:
 	if not aperta:
 		return
 	aperta = false
+	ModoAtollo.mio = {}
 	Archivio.chiudi()
 	Campagna.ripristina()
 
@@ -86,14 +91,87 @@ static func chiesta(opzioni: Dictionary) -> String:
 	return v if v is String else ""
 
 
-## la missione pronta da giocare, {} se il testo non è una bozza buona
-static func leggi(testo: String) -> Dictionary:
+## il documento di una bozza, {} se il testo non lo è
+static func _documento(testo: String) -> Dictionary:
 	if testo.is_empty() or testo.length() > LUNGA_AL_MASSIMO:
 		return {}
 	var j: JSON = JSON.new()              # JSON.parse_string scriverebbe un errore: un testo rotto qui è un caso normale
 	if j.parse(testo) != OK or not j.data is Dictionary:
 		return {}
-	var d: Dictionary = j.data
+	return j.data
+
+
+## lo scenario della battaglia aperta pronto da giocare, {} se il testo non è uno scenario buono. Ciò che la bozza non scrive
+## resta com'è nel gioco, così una bozza di ieri si apre anche dopo che lo scenario del gioco è cresciuto
+static func scenario(testo: String) -> Dictionary:
+	var d: Dictionary = _documento(testo)
+	if not d.get("base") is String or not d.get("scenario") is Dictionary or not _semplice(d["base"]) or not FileAccess.file_exists(SCENARI % d["base"]):
+		return {}
+	var originale: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCENARI % d["base"]))
+	if not originale is Dictionary or not (originale as Dictionary).has("flotte"):
+		return {}
+	var sua: Dictionary = d["scenario"]
+	for k: String in sua:
+		if typeof(sua[k]) != (typeof(originale[k]) if (originale as Dictionary).has(k) else (TYPE_ARRAY if k == "cieli" else TYPE_MAX)):
+			return {}
+	var q: Dictionary = (originale as Dictionary).merged(sua, true)
+	for k: String in APPUNTI:
+		q.erase(k)
+	if not str(q.get("id")) == d["base"] or not _pulito(_senza_nomi(q.duplicate(true))) or not _mezzi_noti(q, originale):
+		return {}
+	return q
+
+
+## i nomi da leggere («Convoglio d'invasione») possono avere apostrofi e accenti, non percorsi: controllati, non contano per il resto
+static func _senza_nomi(v: Variant, fondo: int = 0) -> Variant:
+	if fondo > 24:
+		return v                       # ci pensa _pulito
+	if v is Dictionary:
+		for k: Variant in v:
+			var x: Variant = v[k]
+			if k is String and k == "nome" and x is String and x.length() <= 80 and not x.contains("/") and not x.contains("\\") and not x.contains(".."):
+				v[k] = ""
+			else:
+				v[k] = _senza_nomi(x, fondo + 1)
+	elif v is Array:
+		for i: int in v.size():
+			v[i] = _senza_nomi(v[i], fondo + 1)
+	return v
+
+
+## navi, edifici e aerei di uno scenario: solo quelli che il gioco ha (un modello che manca lo ha solo se c'era già lì)
+static func _mezzi_noti(q: Dictionary, originale: Dictionary) -> bool:
+	var navi: Array = []
+	for f: Variant in q["flotte"]:
+		if not f is Dictionary or not (f as Dictionary).get("navi") is Array:
+			return false
+		navi += f["navi"]
+	var prima: Array = []
+	for f: Dictionary in originale["flotte"]:
+		prima += f["navi"]
+	var aerei: Array = []
+	for v: Variant in (q["ronde"] as Array) + (q["cacciatori"] as Dictionary).values() + (q["assi"] as Dictionary).values():
+		if not v is Dictionary:
+			return false
+		aerei.append(v.get("tipo"))
+	for ondata: Variant in (q["ondate"] as Dictionary).values():
+		if not ondata is Dictionary or not (ondata as Dictionary).get("giro") is Array:
+			return false
+		for o: Variant in ondata["giro"]:
+			if not o is Dictionary:
+				return false
+			aerei.append(o.get("tipo"))
+			if o.has("scorta"):
+				aerei.append(o["scorta"].get("tipo") if o["scorta"] is Dictionary else null)
+	var tetto: float = q["tetto_aerei"]
+	return (tetto <= AEREI_AL_MASSIMO and aerei.all(_aereo)
+		and navi.all(func(n: Variant) -> bool: return n is Dictionary and _mezzo("navi", "navi", n.get("tipo"), {}, {"navi": prima}))
+		and (q["edifici"] as Array).all(func(b: Variant) -> bool: return b is Dictionary and _mezzo("edifici", "edifici", b.get("tipo"), {}, originale)))
+
+
+## la missione pronta da giocare, {} se il testo non è una bozza buona
+static func leggi(testo: String) -> Dictionary:
+	var d: Dictionary = _documento(testo)
 	if not d.get("base") is String or not d.get("missione") is Dictionary or not _semplice(d["base"]):
 		return {}
 	var base: String = d["base"]
@@ -104,6 +182,9 @@ static func leggi(testo: String) -> Dictionary:
 	# gli appunti di lavoro non servono a giocare, e sono testo libero
 	m.erase("_come_si_legge")
 	m.erase("storici")
+	for k: String in ["senza_gregario", "gregario_al_suo_posto"]:     # del perché al gioco non serve niente: conta che ci sia
+		if m.has(k):
+			m[k] = "bozza"
 	for o: Variant in m.get("obiettivi", []) if m.get("obiettivi") is Array else []:
 		if o is Dictionary and (o as Dictionary).has("senza_segno"):
 			o["senza_segno"] = "bozza"
