@@ -35,13 +35,15 @@ const QUOTA_RADENTE_VIA: float = 130.0
 const INGRANDITA: float = 1.6         ## quanto cresce la carta toccata, coi suoi quadranti
 const INGRANDITA_COMPUTER: float = 1.5
 const CRESCE: float = 0.16            ## s
-## nome -> [chiave, diametro, corpo, colore]. Col tocco sono tre in tutto, e lo sgancio solo se c'è qualcosa da sganciare (Davide,
-## 22/12: «pochi pulsanti, molto divertimento»): carrello, flap e freni li muove il volo da sé, la schivata è un doppio tocco
+## nome -> [chiave, diametro, corpo, colore]. Col tocco sono pochi (Davide, 22/12: «pochi pulsanti, molto divertimento»): sparo,
+## turbo, uno solo per i gregari, e lo sgancio solo se c'è qualcosa da sganciare; carrello, flap e freni li muove il volo da sé,
+## la schivata è un doppio tocco
 const PULSANTI: Dictionary[StringName, Array] = {
 	&"fuoco": ["FIRE", 96.0, 17, Color(1.0, 0.45, 0.3)],
 	&"turbo": ["BOOST", 72.0, 13, TemaUI.CREMA],
 	&"freno": ["", 62.0, 12, TemaUI.CREMA],        ## solo la spia dei freni di picchiata, per chi vola senza tocco
 	&"sgancio": ["", 62.0, 11, TemaUI.AMBRA],
+	&"gregario": ["ATTACK", 56.0, 11, Color(0.5, 0.75, 1.0)],   ## dice cosa farà il gregario se lo premi
 	&"posto": ["", 58.0, 11, TemaUI.CREMA],        ## solo sui grandi aerei: pilota, torrette, traguardo
 	&"bersaglio": ["", 46.0, 10, TemaUI.CREMA],    ## tenuto, guarda il nemico agganciato
 }
@@ -252,6 +254,7 @@ func disponi() -> void:
 		&"fuoco": Vector2(0, 0), &"turbo": Vector2(108, 0), &"freno": Vector2(78, 0),
 		&"sgancio": Vector2(104, 84) if con_tocco else Vector2(0, 0), &"posto": Vector2(19, 116),
 		&"bersaglio": Vector2(38, 100),     # appena sopra FIRE: lì il pollice arriva senza coprire l'aereo
+		&"gregario": Vector2(172, 84),     # di là dallo sgancio: a destra stanno il bersaglio e il posto
 	}
 	# sul telefono di lato fra FIRE e la carta ingrandita c'è poco: ci sta solo un poco più in là
 	if telefono and not stretto:
@@ -674,6 +677,10 @@ func _pulsanti_di_volo(io: Aereo, vola: bool, rimasto: int) -> void:
 	var posto: Postazioni.Posto = b.postazioni.posto() if b != null else null
 	var si: bool = vola and con_tocco
 	_tasto_del_bersaglio(p, si and posto == null)
+	var gregari: bool = si and b != null and not Ordini.gregari(b).is_empty()
+	_mostra(pulsanti[&"gregario"], gregari)
+	if gregari:
+		pulsanti[&"gregario"].metti_testo("COVER" if Ordini.attacca_per_me(b) else "ATTACK")
 	var cambiabile: bool = si and b != null and b.postazioni.quanti() > 0 and not io.a_terra
 	_mostra(pulsanti[&"posto"], cambiabile)
 	if cambiabile:

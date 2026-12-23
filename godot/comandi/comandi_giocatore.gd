@@ -100,6 +100,7 @@ var _schivata_passo: int = -10000
 var _schivata_verso: float = 1.0
 var _sgancio: bool = false
 var _ordine: bool = false
+var _gregario: bool = false               ## il tasto del telefono: ai gregari «attacca», e di nuovo «coprimi»
 var _cambia_posto: bool = false
 var _posto_di_partenza: bool = true     ## la missione può far cominciare da un posto: si chiede una volta sola
 var _da_girare: Vector2 = Vector2.ZERO      ## rad ancora da dare alla mira (dito e mouse): x a destra, y in su
@@ -325,10 +326,16 @@ func _premi(nome: StringName) -> void:
 		return
 	if nome == &"sgancio":
 		_sgancio = true
-	if nome == &"posto":
+	elif nome == &"gregario":
+		_premi_gregario()
+	elif nome == &"posto":
 		_cambia_posto = true
 	premuto_cambiato.emit(nome, true)
 	_vibra_tocco()
+
+
+func _premi_gregario() -> void:
+	_gregario = true
 
 
 func _dito_muovi(dito: int, p: Vector2) -> void:
@@ -427,6 +434,7 @@ func rilascia() -> void:
 	_schivata = false
 	_sgancio = false
 	_ordine = false
+	_gregario = false
 	_cambia_posto = false
 	_da_girare = Vector2.ZERO
 	_dito_mira.clear()
@@ -546,6 +554,9 @@ func leggi(c: ComandiVolo, passo: int) -> void:
 		_ordine = false
 		ordine_n = (ordine_n + 1) % ORDINI.size()
 		c.ordine = ordine_n + 1
+	if _gregario:
+		_gregario = false
+		c.ordine = Ordini.TASTO            # attacca o copri lo decide la battaglia, guardando che cosa sta facendo il gregario
 	_posto_chiesto(c, aereo)
 
 

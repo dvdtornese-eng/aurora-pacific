@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = il centro della laguna di Truk (mappa truk). Tutto succede sopra la pista di Eten, che va verso nord-est (50 gradi). Cinque partenze, tutte uguali: entra una coppia di Hellcat (gatti_N), dopo qualche secondo si stacca uno Zero (parte_N), lento e basso. Se il giocatore fa rompere la coppia prima che l'abbia addosso per 18 secondi, il compagno è salvo e resta con lui (rotti_N, su_N); se no cade (preso_N). La coppia dopo aspetta che il giocatore sia di nuovo sopra la pista (al massimo 45 secondi). Chi si salva protegge i prossimi: con due compagni in volo su tre, al quarto ci pensano loro. I numeri sono scelte di gioco da tarare, tranne quelli in «storici».",
  "id": "op7-g2",
+ "senza_gregario": "sei il primo in volo: gli altri decollano uno per volta",
  "formato": 3,
  "durata_prevista_s": [200, 330],
  "apertura_s": 14,

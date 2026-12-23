@@ -40,7 +40,7 @@ func prendi(id: int) -> void:
 	_in_arrivo = false
 	if not is_inside_tree():
 		return
-	if r["codice"] == 200 and not Bozza.leggi(r["documento"]).is_empty():
+	if r["codice"] == 200 and not (Bozza.leggi(r["documento"]).is_empty() and Bozza.scenario(r["documento"]).is_empty()):
 		scelta.emit(r["documento"])
 		return
 	_avviso = "This mission does not open: publish it again from the studio."

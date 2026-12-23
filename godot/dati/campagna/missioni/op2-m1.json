@@ -22,10 +22,10 @@
   {"id": "altri", "tipo": "a5m", "parte": "giappone", "ruolo": "caccia", "quanti": 3, "formazione": "shotai", "esperienza": "normale", "in_attesa": true, "pos": [-25500, 500, -1200], "rotta": 130, "velocita": 100, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "passata"}}
  ],
  "navi": [
-  {"id": "hornet", "tipo": "hornet", "classe": "portaerei", "parte": "usa", "pos": [56500, 0, 30000], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [57600, 0, 28700], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "northampton", "tipo": "northampton", "classe": "incrociatore", "parte": "usa", "pos": [54800, 0, 30400], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "fletcher", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [55700, 0, 28300], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "hornet", "tipo": "hornet", "classe": "portaerei", "parte": "usa", "pos": [56500, 0, 30000], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "enterprise", "tipo": "enterprise", "classe": "portaerei", "parte": "usa", "pos": [57600, 0, 28700], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "northampton", "tipo": "northampton", "classe": "incrociatore", "parte": "usa", "pos": [54800, 0, 30400], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "fletcher", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [55700, 0, 28300], "rotta": 300, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [
   {"id": "officina", "tipo": "magazzini", "parte": "giappone", "pos": [-28795, 3800], "rotta": 0, "raggio_m": 45, "bombe_per_cadere": 1, "brucia": "grande"},
@@ -37,7 +37,14 @@
   {"id": "campo_flak", "parte": "giappone", "pos": [-25900, -300], "arma": "flak_76", "portata_m": 5500, "efficacia": 0.1},
   {"id": "riva_sud", "parte": "giappone", "pos": [-29900, 5600], "arma": "flak_76", "portata_m": 4500, "efficacia": 0.12},
   {"id": "recinto", "parte": "giappone", "pos": [-28720, 3900], "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.35},
-  {"id": "cancello", "parte": "giappone", "pos": [-29260, 3520], "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.35}
+  {"id": "cancello", "parte": "giappone", "pos": [-29260, 3520], "arma": "mitragliere_25", "portata_m": 1700, "efficacia": 0.35},
+  {"id": "bordo_cannoni_hornet", "parte": "usa", "nave": "hornet", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_hornet", "parte": "usa", "nave": "hornet", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_enterprise", "parte": "usa", "nave": "enterprise", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_enterprise", "parte": "usa", "nave": "enterprise", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_northampton", "parte": "usa", "nave": "northampton", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_northampton", "parte": "usa", "nave": "northampton", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_fletcher", "parte": "usa", "nave": "fletcher", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
  "segna": [{"cosa": "sedici", "dopo": "su_dal_ponte", "fino": "salto_costa"}, {"cosa": "entroterra", "dopo": "salto_costa", "fino": "salto_baia"}, {"cosa": "fabbrica", "dopo": "salto_baia", "fino": "su"}, {"cosa": "ovest", "dopo": "via"}],
  "obiettivi": [

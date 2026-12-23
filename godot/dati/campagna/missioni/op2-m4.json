@@ -52,11 +52,11 @@
 
  "navi": [
   { "id": "lexington", "tipo": "lexington", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 125, "nodi": 25, "resiste": 21, "compito": { "tipo": "naviga", "schiva_m": 700 } },
-  { "id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [-3240, 0, 2010], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "minneapolis", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [1700, 0, -155], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "neworleans", "tipo": "neworleans", "classe": "incrociatore", "parte": "usa", "pos": [435, 0, 1650], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "phelps", "tipo": "phelps", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1720, 0, 1205], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "morris", "tipo": "morris", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1230, 0, -860], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [-3240, 0, 2010], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "minneapolis", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [1700, 0, -155], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "neworleans", "tipo": "neworleans", "classe": "incrociatore", "parte": "usa", "pos": [435, 0, 1650], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "phelps", "tipo": "phelps", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1720, 0, 1205], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "morris", "tipo": "morris", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-1230, 0, -860], "rotta": 125, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -66,7 +66,12 @@
   { "id": "mitragliere_lexington", "parte": "usa", "nave": "lexington", "arma": "mitragliere_127", "portata_m": 1200, "efficacia": 0.08, "spara_a_tutti": true },
   { "id": "fuoco_minneapolis", "parte": "usa", "nave": "minneapolis", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
   { "id": "fuoco_neworleans", "parte": "usa", "nave": "neworleans", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
-  { "id": "fuoco_phelps", "parte": "usa", "nave": "phelps", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.05 }
+  { "id": "fuoco_phelps", "parte": "usa", "nave": "phelps", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.05 },
+  {"id": "bordo_cannoni_yorktown", "parte": "usa", "nave": "yorktown", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_yorktown", "parte": "usa", "nave": "yorktown", "arma": "mitragliere_127", "portata_m": 1200, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_minneapolis", "parte": "usa", "nave": "minneapolis", "arma": "mitragliere_127", "portata_m": 1200, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_neworleans", "parte": "usa", "nave": "neworleans", "arma": "mitragliere_127", "portata_m": 1200, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_morris", "parte": "usa", "nave": "morris", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
 
  "obiettivi": [
