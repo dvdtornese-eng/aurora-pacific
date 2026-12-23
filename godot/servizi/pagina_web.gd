@@ -88,6 +88,21 @@ static func si_esce() -> bool:
 	return web and _offre(pagina, &"esci")
 
 
+## le misure di chi gioca (strumenti/web/pagina.js): la schermata la apre chi amministra il sito, o chi ha il segno messo da ?misure=1
+static func misure_visibili() -> bool:
+	return web and _offre(pagina, &"misureVisibili") and bool((pagina as Object).call(&"misureVisibili"))
+
+
+static func permetti_misure() -> void:
+	if web and _offre(pagina, &"permettiMisure"):
+		(pagina as Object).call(&"permettiMisure")
+
+
+static func apri_misure() -> void:
+	if web and _offre(pagina, &"misure"):
+		(pagina as Object).call(&"misure")
+
+
 ## va allo studio delle missioni, accanto al gioco
 static func apri_studio() -> void:
 	var posto: Variant = _oggetto("location")
