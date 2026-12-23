@@ -136,9 +136,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Studio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni», filmato d'apertura e radio (online 23/12 20:14); uso col dito [DA VERIFICARE] | Studio | una missione nuova fatta solo lì |
-| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
+| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | provata (23/12: prove dello studio, giro col dito in quattro formati, accesso 36/36 nella prova del sito); iPhone vero [DA VERIFICARE]; da unire: correzioni del giro | Studio | schiera, salva, gioca |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | provata (23/12: campagna, capitolo e missione da zero, mezzi, testi, radio, filmato, gioco e pubblicazione nei formati iPhone e iPad; online); manca il giudizio suo | Studio | una missione nuova fatta solo lì |
+| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | provata (tasto nel menu e «Le tue missioni» in `prova_studio`; un giocatore qualsiasi trova 404); manca il giudizio suo | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate
 | Data | Che cosa vuole | Stato | Chi | Si prova |
