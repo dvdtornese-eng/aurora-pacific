@@ -70,6 +70,7 @@ var tela: TelaHud                    ## l'immagine comune
 var radente: bool = false
 var grande: bool = false             ## la carta è stata toccata: lei e i quadranti sono ingranditi
 var filmato: bool = false            ## c'è un filmato: l'HUD sparisce (lo scrive InterfacciaVolo)
+var coperto: bool = false            ## c'è il taccuino aperto: l'HUD gli lascia il posto (lo scrive InterfacciaVolo)
 var picchiata: bool = false
 var _partita: Partita = null         ## quella di cui sono i dati qui sotto
 var _dati: Dictionary = {}           ## la missione in corso, vuota nel volo libero
@@ -166,7 +167,15 @@ func pulsante_interfaccia(p: Vector2) -> StringName:
 		var r: Rect2 = n.get_global_rect()
 		if n.is_visible_in_tree() and p.distance_to(r.get_center()) <= r.size.x / 2.0 + 4.0 * k:
 			return &"pausa" if n is Pulsante else &"carta"
+	for n: Control in [contatori, guida]:      # il riquadro dell'obiettivo riapre il taccuino
+		if n.is_visible_in_tree() and n.get_global_rect().grow(4.0 * k).has_point(p):
+			return &"taccuino"
 	return &""
+
+
+## i dati della missione che si vola (vuoti nei voli liberi e senza partita)
+func dati_missione() -> Dictionary:
+	return _dati
 
 
 # ---------------------------------------------------------------- disposizione
@@ -463,7 +472,7 @@ func aggiorna(delta: float) -> void:
 	if sorgente != comandi:
 		_collega(sorgente)
 	var p: Partita = Sessione.partita
-	visible = p != null and not filmato
+	visible = p != null and not filmato and not coperto
 	if p == null:
 		return
 	if p != _partita:
@@ -555,7 +564,7 @@ func _guida(p: Partita, senza_carico: bool, in_alto: String, delta: float) -> vo
 	guida.in_alto = in_alto
 	if _giro % 6 == 0 or _passo.is_empty():
 		_passo = PassoVolo.ora(p, _dati, obiettivi, segni.obiettivi, senza_carico, _passo)
-	if guida.metti(_passo, obiettivi.stati, delta):
+	if guida.metti(_passo, obiettivi.stati, delta, _dati):
 		_colonna()
 		_sporco = true
 
