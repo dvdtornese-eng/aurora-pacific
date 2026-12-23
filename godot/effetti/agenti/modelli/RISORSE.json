@@ -1,0 +1,82 @@
+{
+ "risorse": [
+  {
+   "file": "mezzo_da_sbarco.res",
+   "origine": "Copia alleggerita di mezzi/navi/mezzo_da_sbarco/mezzo_da_sbarco_lontano.glb (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git). «Higgins LCP(R)» fatto con Meshy sull'account di Davide il 18/12/2026; originale «higgins-lcpr.glb», 14.833 triangoli",
+   "licenza": "meshy",
+   "autore": "Davide Tornese, con Meshy",
+   "modifiche": "Modificato: triangoli ridotti e texture a 128-256 px per i mezzi visti da lontano"
+  },
+  {
+   "file": "mezzo_da_sbarco_colore.webp",
+   "origine": "Copia alleggerita di mezzi/navi/mezzo_da_sbarco/mezzo_da_sbarco_lontano_colore.webp (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git). Colori e dettaglio dell'originale di Meshy, schiariti dallo script",
+   "licenza": "meshy",
+   "autore": "Davide Tornese, con Meshy",
+   "modifiche": "Modificato: triangoli ridotti e texture a 128-256 px per i mezzi visti da lontano"
+  },
+  {
+   "file": "chi_ha.res",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/type-97-chi-ha-d3568f32ec4440848e243e4b893a8ba6 (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "snrnsrk5 (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 5.5 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "chi_ha_colore.webp",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/type-97-chi-ha-d3568f32ec4440848e243e4b893a8ba6 (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "snrnsrk5 (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 5.5 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "ha_go.res",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "JesperLandin (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 4.38 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "ha_go_colore.webp",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "JesperLandin (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 4.38 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "sherman.res",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "Dezryelle (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 5.84 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "sherman_colore.webp",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "Dezryelle (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 5.84 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "jeep.res",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "BedoyaCamilo (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 3.33 m e texture ridotta a 128 px"
+  },
+  {
+   "file": "jeep_colore.webp",
+   "origine": "Copia alleggerita di https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 (cotta il 22/12 con strumenti/effetti/cuoci_sfondo.gd, ora nella storia di git), scaricato il 22/12 da Sketchfab con l'accesso di Davide.",
+   "licenza": "cc-by-4.0",
+   "autore": "BedoyaCamilo (Sketchfab)",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello su Sketchfab",
+   "modifiche": "Modificato: triangoli ridotti, orientato, portato a 3.33 m e texture ridotta a 128 px"
+  }
+ ]
+}
