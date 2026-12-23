@@ -221,12 +221,15 @@ function servi(cartella) {
   const rispondi = (q, r) => {
     const u = new URL(q.url, 'http://x');
     if (s.posta?.rispondi(q, r, u)) return undefined;
+    if (u.pathname === '/portale') { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return r.end('<!doctype html><title>Portale</title><p>Il gioco è chiuso.'); }
     const f = path.join(cartella, u.pathname.endsWith('/') ? 'index.html' : path.normalize(u.pathname));
     if (!fs.existsSync(f)) { r.writeHead(u.pathname === '/favicon.ico' ? 204 : 404); return r.end(); }
     s.dati = (s.dati || 0) + fs.statSync(f).size;
     // le stesse regole di tornil.it (server/gate.php): la pagina mai tenuta, i pezzi con l'impronta nel nome per sempre
     const tieni = path.basename(f) === 'index.html' ? 'private, no-store' : f.includes(`${path.sep}pezzi${path.sep}`) ? 'private, max-age=31536000, immutable' : 'private, max-age=3600';
-    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni });
+    // Cross-Origin-Opener-Policy: la pagina del gioco sta in un processo suo, e chi torna al Portale lo chiude con tutta la sua memoria (--coop no: senza)
+    const suo = path.basename(f) === 'index.html' && op.coop !== 'no' ? { 'cross-origin-opener-policy': 'same-origin' } : {};
+    r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': tieni, ...suo });
     if (path.basename(f) !== 'index.html') return fs.createReadStream(f).pipe(r);
     return r.end(fs.readFileSync(f, 'utf8').replace(/<head>/i, `<head><script>(${spia})()${s.posta ? `;(${ubbidisci})()` : ''}</script>`));
   };
@@ -478,6 +481,8 @@ async function tappa(motore, server, quale, nome, dove) {
       if (op.registra) console.log(`       ${nome}: ${mettiProgrammi(cartella, motore, Buffer.from(await pagina.valuta(() => window.auroraProgrammi.esporta())))} programmi messi nella pagina`);
       // chi torna, senza e con i programmi preparati in anticipo (strumenti/web/programmi.js): anche il sistema se li ricorda, quindi si confronta
       for (const [volta, come] of (op.ritorno ? ['?anticipo=0', ...Array(Math.max(2, Number(op.ritorno) - 1 || 0)).fill('')] : []).entries()) {
+        // chi esce dal gioco torna al Portale e poi lo riapre: due pagine, non una sull'altra
+        if (op.portale) { await pagina.vai(`${server.via()}portale`); await pausa(1500); }
         const da = secondi();
         await pagina.vai(`${server.via()}${come}`);
         const menu = await scena('menu') - da, al_menu = await compila();

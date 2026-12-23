@@ -17,18 +17,18 @@ permissions:
 
 jobs:
   misura:
-    name: ${{ matrix.pagina }} ${{ matrix.volta }}
+    name: ${{ matrix.pagina }} ${{ matrix.volta }} ${{ matrix.come }}
     runs-on: macos-26
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {pagina: prima, volta: 1}
-          - {pagina: adesso, volta: 1}
-          - {pagina: adesso, volta: 2}
-          - {pagina: adesso, volta: 3}
-          - {pagina: adesso, volta: 4}   # la prima sta già in un giro precedente: ne basta una di confronto
+          - {pagina: adesso, volta: 1, come: '--portale true'}
+          - {pagina: adesso, volta: 2, come: '--portale true'}
+          - {pagina: adesso, volta: 3, come: '--portale true'}
+          - {pagina: adesso, volta: 4, come: '--portale true --coop no'}
+          - {pagina: adesso, volta: 5, come: '--portale true --coop no'}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -51,4 +51,4 @@ jobs:
         run: cp godot/strumenti/web/pagina.js "$(dirname "$(find godot-prove/pacchi/pagina-web -name pagina.js | head -1)")/pagina.js"
       - run: sudo safaridriver --enable
       - run: bash godot/strumenti/collaudi/piattaforme/certificato-prova.sh "$RUNNER_TEMP/certificato"
-      - run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore safari --formati mac --tappe menu --missione op3-m1 --ritorno 9 --https "$RUNNER_TEMP/certificato"
+      - run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore safari --formati mac --tappe menu --missione op3-m1 --ritorno 9 ${{ matrix.come }} --https "$RUNNER_TEMP/certificato"
