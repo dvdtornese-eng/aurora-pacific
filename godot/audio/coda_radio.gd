@@ -57,7 +57,8 @@ func chiama(nome: StringName, del_filmato: bool = false, di_sistema: bool = fals
 	c.chiave = chiave
 	c.del_filmato = del_filmato
 	c.di_sistema = di_sistema
-	c.battuta = _registrata(chiave, Battuta.lingua_della_parte(squadra))
+	# una battuta riscritta nello studio si legge soltanto: la voce registrata diceva altro
+	c.battuta = null if Campagna.riscritta(chiave) else _registrata(chiave, Battuta.lingua_della_parte(squadra))
 	if _nella_campagna(nome):
 		c.testo = nome
 	if c.battuta != null:

@@ -20,7 +20,7 @@ const tutti = (d, vale) => fs.readdirSync(path.join(RADICE, d), { withFileTypes:
 fs.rmSync(IN, { recursive: true, force: true });
 
 // la pagina: gli stessi moduli, con la sua «fonte» (tornil.it invece del nostro computer)
-for (const f of ['app.mjs', 'disegno.mjs', 'modello.mjs', 'strumenti.mjs', 'regole.mjs', 'json.mjs', 'gioco.mjs', 'nuova.mjs', 'stile.css']) scrivi(`pagina/${f}`, leggi(`laboratorio/${f}`));
+for (const f of ['app.mjs', 'disegno.mjs', 'modello.mjs', 'strumenti.mjs', 'regole.mjs', 'json.mjs', 'gioco.mjs', 'nuova.mjs', 'scena.mjs', 'stile.css']) scrivi(`pagina/${f}`, leggi(`laboratorio/${f}`));
 for (const f of ['fonte.mjs', 'finto-fs.mjs', 'finto-url.mjs']) scrivi(`pagina/${f}`, leggi(`laboratorio/online/${f}`));
 const pagina = leggi('laboratorio/index.html')
   .replace('href="stile.css"', 'href="pagina/stile.css"').replace('src="app.mjs"', 'src="pagina/app.mjs"')

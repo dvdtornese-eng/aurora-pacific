@@ -271,14 +271,32 @@ func prova_il_colpo_a_segno_ferma_il_suo_tracciante() -> void:
 	verifica(b != a and c != a, "ogni colpo ha il suo numero")
 
 
-func prova_la_canna_lampeggia_al_ritmo_vero() -> void:
+## Davide, 23/12: «l'aereo spara molto velocemente, non riesco a capire che sta succedendo». La simulazione dà 20 colpi al secondo
+## alle sei .50 di un caccia, a destra e a sinistra a turno: se ne vedono 8 botte, una coppia per botta, ciascuna con la sua vampa
+func prova_gli_spari_si_contano() -> void:
 	var e: Effetti = _effetti()
 	_aereo(1, &"f6f")
-	e.evento(_evento(Evento.Tipo.SPARO, 1, 0.0, &"m2_50"))
-	uguale(e.traccianti._accese.size(), 4, "un colpo della simulazione vale quattro colpi veri: quattro lampi")
-	uguale(e.traccianti.in_volo(), 1, "e fra quattro colpi veri un tracciante c'è sempre")
-	_passa(e, 0.3)
-	uguale(e.traccianti.in_volo(), 1, "uno solo, se chi spara non è il giocatore")
+	e.aerei.giocatore = 1
+	var nati: Array[float] = []          # quando nasce ogni tracciante disegnato
+	for i: int in 40:                      # due secondi di grilletto
+		var colpo: Evento = _evento(Evento.Tipo.SPARO, 1, 0.4, &"m2_50")
+		colpo.pos = POSTO + Vector3(-2.6 if i % 2 == 0 else 2.6, 0.05, -1.0)
+		var prima: int = e.traccianti._numero
+		e.evento(colpo)
+		if e.traccianti._numero > prima:
+			nati.append(snappedf(float(e.traccianti._nato[(e.traccianti._prossimo - 1 + Traccianti.COLPI) % Traccianti.COLPI]) - 100.0, 0.001))
+		_passa(e, 0.05)
+	verifica(nati.size() >= 28 and nati.size() <= 34, "%d traccianti visibili in due secondi (8 coppie al secondo), non 80" % nati.size())
+	var botte: Array[float] = []
+	for t: float in nati:
+		if not botte.has(t):
+			botte.append(t)
+	verifica(botte.size() >= 15 and botte.size() <= 17, "%d botte in due secondi: i due di una coppia nascono insieme" % botte.size())
+	uguale(e.traccianti._vampa_n, nati.size(), "un lampo per tracciante")
+	for arma: StringName in Effetti.COLPI_VISTI:
+		verifica(Effetti.COLPI_VISTI[arma] <= 10.0, "%s: l'occhio li conta" % arma)
+	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
+	verifica(codice.contains("dt_ * 0.0062") and codice.contains("rh * 7.0"), "i traccianti restano fili lunghi, non triangoli grossi")
 
 
 ## Davide, 22/12: «rimangono come degli aghi che poi volano nel cielo all'infinito». Un colpo di mitragliatrice vive 2,2 secondi, la sua luce no
@@ -287,40 +305,18 @@ func prova_i_traccianti_si_spengono() -> void:
 	var durate: Array[float] = []
 	for i: int in 40:
 		var id: int = e.traccianti.spara(POSTO, Vector3(0.0, 0.0, -900.0), 2.2, &"usa_50", 2)
-		durate.append(e.traccianti._vita[id % Traccianti.COLPI])
+		durate.append(e.traccianti._vita[id % Traccianti.COLPI] / Traccianti.LENTO)      # secondi veri, da guardare
 	verifica(durate.min() > 0.7 and durate.max() < 1.25, "la luce di un .50 dura circa un secondo (da %.2f a %.2f)" % [durate.min(), durate.max()])
 	verifica(durate.max() - durate.min() > 0.2, "e non si spengono tutti insieme")
 	Mondo.tempo += 1.3
 	uguale(e.traccianti.in_volo(), 0, "dopo un secondo e tre decimi nel cielo non ne resta nessuno")
+	uguale(String(Traccianti.TIPI[Traccianti.DI_BORDO_AEREI]["nome"]).get_slice("_", 0), "contraerea", "le armi degli aerei stanno davanti, poi la contraerea")
 	for t: Dictionary in Traccianti.TIPI:
-		verifica(String(t["nome"]).begins_with("contraerea") or float(t["brucia"]) <= 1.1, "%s si spegne in un secondo circa" % t["nome"])
+		verifica(String(t["nome"]).begins_with("contraerea") or float(t["brucia"]) / Traccianti.LENTO <= 1.3, "%s si spegne in un secondo circa" % t["nome"])
 	# lo shader fa gli stessi conti di traccianti.gd: il numero scritto due volte deve essere lo stesso
 	var codice: String = (load("res://effetti/traccianti/traccianti.gdshader") as Shader).code
-	for n: Array in [["FILO", Traccianti.FILO], ["CEDE", Traccianti.CEDE], ["G", Traccianti.G]]:
+	for n: Array in [["LENTO", Traccianti.LENTO], ["FILO", Traccianti.FILO], ["CEDE", Traccianti.CEDE], ["G", Traccianti.G]]:
 		vicino(codice.get_slice("const float %s = " % n[0], 1).to_float(), n[1], 1e-6, "%s è uguale nello shader" % n[0])
-
-
-## chi spara vede i suoi due volte più fitti; quello in più finisce dove finisce il colpo vero, prima o dopo che sia partito
-func prova_il_tracciante_in_piu_finisce_col_suo_colpo() -> void:
-	var e: Effetti = _effetti()
-	var dritto: Vector3 = Vector3(0.0, 0.0, -900.0)
-	_aereo(1, &"f6f")
-	e.aerei.giocatore = 1
-	e.evento(_evento(Evento.Tipo.SPARO, 1, 0.0, &"m2_50"))
-	uguale(e.traccianti.in_volo(), 1, "subito ne parte uno")
-	_passa(e, 0.2)
-	uguale(e.traccianti.in_volo(), 2, "e fra poco un altro dalla stessa canna")
-	e.svuota()
-	var a: int = e.traccianti.spara(POSTO, dritto, 2.0, &"usa_50", 1)
-	var b: int = e.traccianti.gemello(a, POSTO, dritto, 2.0, &"usa_50", 0.0)
-	Mondo.tempo += 0.3
-	uguale(e.traccianti.a_segno(1, POSTO + Vector3(0.0, 0.0, -270.0)), a, "a segno ci va il colpo vero")
-	uguale(e.traccianti.in_volo(), 0, "e si fermano tutti e due")
-	a = e.traccianti.spara(POSTO, dritto, 2.0, &"usa_50", 1)
-	Mondo.tempo += 0.1
-	e.traccianti.a_segno(1, POSTO + Vector3(0.0, 0.0, -90.0))
-	b = e.traccianti.gemello(a, POSTO, dritto, 2.0, &"usa_50", 0.0)
-	vicino(e.traccianti._fermo[b % Traccianti.COLPI], 0.1, 0.01, "se il primo ha già toccato, il secondo si ferma alla stessa distanza")
 
 
 ## Davide, 22/12: «sembra che i colpi li trapassano senza fare nessun effetto». A 300 metri, su un iPhone di lato, il lampo dev'essere largo

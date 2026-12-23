@@ -25,7 +25,7 @@ h2 { font-size: 16px; margin: 4px 0; }
 h3 { font-size: 12px; margin: 12px 0 4px; color: #93a8bd; text-transform: uppercase; }
 label { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
 label span { width: 112px; flex: none; color: #93a8bd; overflow-wrap: anywhere; }
-label input:not([type=checkbox]), label textarea { flex: 1; min-width: 0; }
+label input:not([type=checkbox]), label textarea, aside label select { flex: 1; min-width: 0; }
 textarea { font: 12px ui-monospace, monospace; }
 label.parole { flex-direction: column; align-items: stretch; gap: 2px; margin: 8px 0; }
 label.parole span { width: auto; }
@@ -39,6 +39,7 @@ label.parole textarea { font: inherit; resize: vertical; }
 .voce span { flex: 1; }
 .voce small { color: #93a8bd; }
 details { margin: 8px 0; border-top: 1px solid #24364a; padding-top: 6px; }
+fieldset { border: 1px solid #24364a; border-radius: 8px; margin: 8px 0; padding: 2px 8px 8px; min-width: 0; }
 #strati { display: grid; grid-template-columns: 1fr 1fr; }
 .errore { color: #ff8a80; }
 .avviso { color: #ffd479; }
