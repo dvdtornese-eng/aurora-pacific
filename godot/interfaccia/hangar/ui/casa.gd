@@ -27,6 +27,7 @@ var _stelle: HBoxContainer = null                    # le stelle della missione 
 var _riga_aereo: Label = KitMenu.etichetta("", TemaUI.SPENTO)
 var _nome_aereo: String = ""
 var _in_piedi: bool = false
+var _punto: float = 0.0               ## il punto di questa impaginazione: su tablet e computer è più grande (`punto_scena`)
 var _premuto: bool = false
 
 
@@ -123,7 +124,7 @@ func _in_alto() -> Array:
 func _scritte() -> void:
 	if size.x <= 0.0 or tasto_volo.size.x <= 0.0:
 		return
-	var p: float = KitMenu.punto(get_viewport())
+	var p: float = _punto
 	var in_campagna: bool = SceltaVolo.modalita == &"campagna"
 	var dentro: float = tasto_volo.size.x - 26.0 * p             # a destra resta la freccia
 	if _stelle != null:
@@ -172,6 +173,7 @@ func impagina(area: Rect2, p: float) -> void:
 	for c: Control in [tasto_volo, tasto_vola, _riga_volo, _riga_aereo, _sotto, _titolo] + tasti.values():
 		c.add_theme_font_size_override("font_size", 1)
 	position = Vector2.ZERO
+	_punto = p
 	var vista: Vector2 = get_viewport().get_visible_rect().size
 	size = vista
 	_in_piedi = area.size.x < area.size.y
@@ -188,9 +190,15 @@ func impagina(area: Rect2, p: float) -> void:
 		x -= lato
 		b.position = Vector2(x, area.position.y)
 		x -= spazio * 0.75
-	# il titolo prende quello che resta: su una riga di lato, su due in piedi
+	# il titolo prende quello che resta: su una riga di lato, su due in piedi. Col telefono in piedi e la fila dei tasti piena
+	# (studio, schermo intero, esci) resterebbe schiacciato in un angolo: allora va sotto i tasti, su una riga, largo quanto lo schermo
 	var largo_titolo: float = x - area.position.x - spazio
-	var righe: PackedStringArray = PackedStringArray(["AURORA", "PACIFIC"]) if _in_piedi else PackedStringArray(["AURORA PACIFIC"])
+	var sotto_i_tasti: bool = _in_piedi and largo_titolo < area.size.x * 0.55
+	var su_titolo: float = 2.0 * p
+	if sotto_i_tasti:
+		largo_titolo = area.size.x
+		su_titolo = lato + spazio
+	var righe: PackedStringArray = PackedStringArray(["AURORA", "PACIFIC"]) if _in_piedi and not sotto_i_tasti else PackedStringArray(["AURORA PACIFIC"])
 	var corpo: float = 24.0
 	for prova: int in range(int(clampf(corto * (0.13 if _in_piedi else 0.105), 30.0, 64.0)), 23, -1):
 		corpo = prova
@@ -205,7 +213,7 @@ func impagina(area: Rect2, p: float) -> void:
 	_titolo.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_titolo.size = Vector2.ZERO
 	_titolo.size = Vector2(minf(_larga(righe, int(corpo * p)) + 2.0, largo_titolo), corpo * (1.02 * righe.size() + 0.2) * p)
-	_titolo.position = area.position + Vector2(0.0, 2.0 * p)
+	_titolo.position = area.position + Vector2(0.0, su_titolo)
 	# in basso: i tasti grandi e VOLA. Sul telefono la riga dei tasti è alta quanto un pollice
 	var grande: bool = corto >= 600.0
 	var h_tessera: float = (96.0 if grande else 80.0) * p
