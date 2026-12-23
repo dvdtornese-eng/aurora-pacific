@@ -68,7 +68,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | «Riempire ogni battaglia» |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare | |
 | 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare | |
-| 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
 | 18/12 | Niente scritte in sovraimpressione: le informazioni via radio | provata | |
 | 18/12 | Su iPhone di lato si vede l'aereo intero, non solo la coda | provata | |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | da provare | |
@@ -111,5 +111,6 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
-| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
-| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |
+| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
+| 23/12 | Le mitragliere girano verso dove si spara, tue e degli altri; sistemare i modelli in Blender | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
+| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |

@@ -4,7 +4,7 @@ extends "res://interfaccia/hud/pezzo.gd"
 var testo: String = ""          ## chiave inglese, tradotta al disegno
 var colore: Color = CREMA
 var corpo: int = 13
-var icona: StringName = &""     ## "", mirino, pausa, freni
+var icona: StringName = &""     ## "", mirino, pausa, freni, torretta
 ## il carico appeso, una sagoma per ordigno nell'ordine in cui parte: GRANDE, PICCOLA, SILURO o RAZZO (una coppia)
 var sagome: PackedByteArray = []
 var restano: int = 0
@@ -93,12 +93,16 @@ func _draw() -> void:
 			timbro(_freni_figura(r, acceso, chiaro), c)
 		&"pausa":
 			timbro(_icona("pausa", r), c, chiaro)
+		&"torretta":
+			timbro(_icona("torretta", r), c, chiaro)
 	if testo == "":
 		return
 	var dove: Vector2 = c
 	if icona == &"mirino":
 		timbro(_icona("mirino", r), c, chiaro)
 		dove = c + Vector2(0, r * 0.32)
+	elif icona == &"torretta":
+		dove = c + Vector2(0, r * 0.42)
 	var massimo: float = r * 1.72
 	var righe: PackedStringArray = _righe(massimo)
 	var cp: int = corpo
@@ -122,7 +126,7 @@ func cataloga() -> void:
 	if icona == &"freni":
 		for caso: Array in [[false, CREMA], [false, TemaUI.INCHIOSTRO], [true, TemaUI.INCHIOSTRO]]:
 			_freni_figura(r, caso[0], caso[1])
-	if icona == &"pausa" or icona == &"mirino":
+	if icona == &"pausa" or icona == &"mirino" or icona == &"torretta":
 		_icona(String(icona), r)
 	if testo != "":
 		var massimo: float = r * 1.72
@@ -161,6 +165,13 @@ static func _disegna_icona(p: Control, nome: String, r: float) -> void:
 		"pausa":
 			p.call(&"rett", Rect2(Vector2(-7, -8), Vector2(4.5, 16)), chiaro)
 			p.call(&"rett", Rect2(Vector2(2.5, -8), Vector2(4.5, 16)), chiaro)
+		"torretta":
+			# la cupola di una torretta con le due canne
+			var base: Vector2 = Vector2(0, -r * 0.06)
+			p.call(&"disco", base + Vector2(0, -r * 0.17), r * 0.23, chiaro)
+			p.call(&"rett", Rect2(base + Vector2(-r * 0.40, -r * 0.14), Vector2(r * 0.80, r * 0.14)), chiaro)
+			for dx: float in [-r * 0.07, r * 0.07]:
+				p.call(&"linea", base + Vector2(dx, -r * 0.22), base + Vector2(dx + r * 0.34, -r * 0.55), chiaro, 2.2)
 		"mirino":
 			var m: Vector2 = Vector2(0, -r * 0.30)
 			p.call(&"anello", m, r * 0.19, chiaro, 1.6)

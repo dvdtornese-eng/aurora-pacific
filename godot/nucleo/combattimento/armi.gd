@@ -61,6 +61,7 @@ class Torretta:
 	var lunga: float = 1.2            ## s: quanto dura questa raffica
 	var errore_x: float = 0.0         ## da che parte sbaglia questa raffica, -1..1
 	var errore_y: float = 0.0
+	var verso: Vector3 = Vector3.ZERO ## dove puntano le canne, nel mondo (ZERO = a riposo): la vista le gira da qui
 
 
 class Armamento:
@@ -74,6 +75,7 @@ class Armamento:
 	## canne fuori uso: bit 0 = lato sinistro, bit 1 = destro, bit 2 = centro (lo scrive Danni)
 	var lati_fuori: int = 0
 	var torrette_fuori: int = 0       ## bit per torretta
+	var torrette_occupate: int = 0    ## bit per torretta: quella di chi gioca spara con lui (Postazioni), non da sé
 	var presa: Presa = null           ## solo il giocatore: chi ha nel mirino, e quindi dove vanno i colpi
 
 	func colpi_rimasti() -> int:
@@ -270,6 +272,11 @@ func _lancia(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vector3, vers
 		eventi.aggiungi(Eventi.Tipo.TRACCIANTE, p, versore, a.vel + versore * w.velocita, a.id, w.energia / 45000.0, w.indice)
 
 
+## un colpo sparato a mano da una torretta (Postazioni): stessi proiettili e stessi eventi dei mitraglieri
+func colpo_di_torretta(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vector3, versore: Vector3, numero: int) -> void:
+	_lancia(a, bal, eventi, w, p, versore, numero)
+
+
 ## i mitraglieri: ogni torretta spara da sola al nemico più vicino dentro il suo settore, con anticipo e caduta. Quelli del giocatore
 ## vedono ciò che vede lui: a chi nessuno ha ancora riconosciuto non sparano
 func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> void:
@@ -281,7 +288,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 	for i: int in m.torrette.size():
 		var t: Torretta = m.torrette[i]
 		t.attesa -= dt
-		if t.attesa > 0.0 or t.colpi <= 0 or (m.torrette_fuori & (1 << i)) != 0:
+		if t.attesa > 0.0 or t.colpi <= 0 or ((m.torrette_fuori | m.torrette_occupate) & (1 << i)) != 0:
 			continue
 		var origine: Vector3 = a.pos + a.assetto * t.pos
 		var asse: Vector3 = a.assetto * t.asse
@@ -297,6 +304,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 				vicino_q = q
 		if scelto == null:
 			t.bersaglio = -1
+			t.verso = Vector3.ZERO
 			t.attesa = 0.1
 			continue
 		if t.bersaglio != scelto.id:
@@ -304,6 +312,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 			t.bersaglio = scelto.id
 			t.raffica = 0.0
 			t.attesa = caso.tra(0.5, 1.1)
+			t.verso = versore_di_tiro(origine, scelto.pos, scelto.vel, a.vel, t.arma)
 			_nuova_raffica(t, caso)
 			continue
 		var w: Arma = t.arma
@@ -328,6 +337,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 		var errore: float = (MIRA_MITRAGLIERE + giro * RITARDO_MITRAGLIERE) * _mano(a) * (1.0 - 0.5 * t.raffica / t.lunga)
 		var di_lato: Vector3 = tiro.cross(Vector3.UP if absf(tiro.y) < 0.9 else Vector3.RIGHT).normalized()
 		tiro = (tiro + (di_lato * t.errore_x + di_lato.cross(tiro) * t.errore_y) * errore).normalized()
+		t.verso = tiro
 		_lancia(a, bal, eventi, w, origine + a.destra() * canna, disperdi(tiro, w.dispersione, caso), t.contatore)
 
 

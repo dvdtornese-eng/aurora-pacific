@@ -214,7 +214,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	var colore_amico: Color = TemaUI.amico()
 	var tutti: Array = []          # [distanza, mezzo, posizione in scena]
 	# chi sta nella presa del mirino: i colpi vanno a lui, quindi il bersaglio è lui e il cerchio si accende
-	preso = (partita as Battaglia).presa.chi if partita is Battaglia and io.vivo else -1
+	preso = -1
+	if partita is Battaglia and io.vivo:
+		var b: Battaglia = partita
+		preso = b.postazioni.preso if b.postazioni.attivo > 0 else b.presa.chi
 	var assalitori: Array = []
 	var di_missione: Array = []
 	var lasciati: Dictionary[int, bool] = {}      # nemici che se ne vanno: un puntino sbiadito, né cerchio né freccia
@@ -348,7 +351,10 @@ func aggiorna(partita: Partita, camera: Camera3D, scena: ScenaVolo, sicura: Rect
 	_attenua()
 	# collimatore e anticipo: prima delle scritte, che se possono gli stanno fuori
 	var reticolo: Rect2 = Rect2()
-	if io.vivo and not io.a_terra:
+	var alla_torretta: Battaglia = partita as Battaglia
+	if alla_torretta != null and alla_torretta.postazioni.attivo > 0:
+		reticolo = _mira_torretta(alla_torretta, io, camera, scena)
+	elif io.vivo and not io.a_terra:
 		reticolo = _mira(partita, io, principale, camera, scena, qui, muso, delta)
 	_scrivi_accanto(riquadri, dentro, reticolo, fermo)
 	_dimentica()
@@ -681,6 +687,34 @@ func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, sce
 		var a: Segno = _segno(Specie.ANTICIPO, principale.id, _schermo(camera, anticipo))
 		a.acceso = dentro
 		a.colore = TemaUI.nemico()
+	return Rect2(m.p, Vector2.ZERO).grow(28.0)
+
+
+## alla torretta il mirino sta dove puntano le canne, al centro della vista; chi è nel tiro aiutato lo accende, e il puntino dice dove
+## vanno i colpi. Al traguardo di puntamento non c'è: lì vale il cerchio di caduta (`Caduta`)
+func _mira_torretta(b: Battaglia, io: Aereo, camera: Camera3D, scena: ScenaVolo) -> Rect2:
+	var posto: Postazioni.Posto = b.postazioni.posto()
+	if posto == null or posto.torretta < 0 or not io.vivo:
+		return Rect2()
+	var centro: Vector3 = camera.global_position + b.postazioni.direzione(io) * PORTATA_MIRA
+	if camera.is_position_behind(centro):
+		return Rect2()
+	_colore_mira = TemaUI.ROSSO if preso >= 0 else CREMA
+	var m: Segno = _segno(Specie.MIRA, -1, _schermo(camera, centro))
+	m.acceso = preso >= 0
+	m.colore = _colore_mira
+	var t: Armi.Torretta = (io.danni as Danni).armamento.torrette[posto.torretta]
+	for a: Aereo in b.aerei:
+		if a.id != preso or not a.vivo:
+			continue
+		bersaglio = a.id
+		var qui: Vector3 = _in_scena(a, scena)
+		var la: Vector3 = Armi.versore_di_tiro(io.pos + io.assetto * t.pos, a.pos, a.vel, io.vel, t.arma)
+		var punto: Vector3 = camera.global_position + la * camera.global_position.distance_to(qui)
+		if not camera.is_position_behind(punto):
+			var s: Segno = _segno(Specie.ANTICIPO, a.id, _schermo(camera, punto))
+			s.acceso = true
+			s.colore = TemaUI.nemico()
 	return Rect2(m.p, Vector2.ZERO).grow(28.0)
 
 

@@ -144,7 +144,7 @@
   "cruscotto"
  ],
  "triangoli": {
-  "vicino": 48559,
+  "vicino": 48795,
   "lontano": 2598
  },
  "texture_px": 4096,
@@ -158,5 +158,13 @@
    ],
    "misura": 0.95
   }
+ ],
+ "torrette_mobili": [
+  "DORSAL TURRET",
+  "VENTRAL GUN"
+ ],
+ "torrette_occhi": [
+  null,
+  null
  ]
 }

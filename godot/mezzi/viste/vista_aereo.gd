@@ -28,6 +28,35 @@ var _andati: int = 0                      ## in questo passo
 var _volo_a: Quaternion
 var _volo_b: Quaternion
 var _volo: Quaternion = Quaternion(0.0, 0.0, 0.0, 0.0)
+var _mobili: Array[Mobile] = []           ## le torrette e le canne che girano
+
+
+## Una postazione che gira: i nodi Torretta_i e Canne_i del modello (strumenti/modelli/torrette.py), nell'ordine di
+## scheda.torrette_mobili. La torretta gira di lato, le canne alzano: a riposo puntano dove le ha lasciate il modello.
+class Mobile:
+	extends RefCounted
+	var nome: String = ""            ## la postazione del volo (dati/aerei)
+	var torretta: Node3D
+	var canne: Node3D
+	var occhio: Vector3              ## (su, indietro, di lato) dal perno delle canne: da lì guarda chi ci sta
+	var riposo: Vector3              ## assi dell'aereo
+	var verso: Vector3
+	var giro: float = 0.0
+	var mitragliere: PilotaInCabina  ## chi ci siede, se il modello lo fa vedere: gira con lei
+
+	func punta(voluto: Vector3, k: float) -> void:
+		var nuovo: Vector3 = verso.slerp(voluto, k)
+		nuovo.y = clampf(nuovo.y, -0.98, 0.98)
+		nuovo = nuovo.normalized()
+		if nuovo.is_equal_approx(verso):
+			return
+		verso = nuovo
+		if Vector2(nuovo.x, nuovo.z).length() > 0.1:      # quasi a piombo il lato non si sa: resta quello di prima
+			giro = wrapf(atan2(-nuovo.x, -nuovo.z) - atan2(-riposo.x, -riposo.z), -PI, PI)
+			if mitragliere != null:
+				mitragliere.rotation.y = atan2(-nuovo.x, -nuovo.z)
+		torretta.basis = Basis(Vector3.UP, giro)
+		canne.basis = Basis.looking_at(torretta.basis.inverse() * nuovo, Vector3.UP)
 
 
 func categoria() -> StringName:
@@ -61,6 +90,66 @@ func _montato() -> void:
 			p.siedi(occhi, Vestito.stacco_di(scheda, profilo))
 			p.rotation.y = PI if posto == &"mitragliere" else 0.0
 			_equipaggio.append(p)
+	_monta_torrette()
+
+
+func _monta_torrette() -> void:
+	var nomi: Array = scheda.grezza.get("torrette_mobili", []) if scheda != null else []
+	for i: int in nomi.size():
+		var t: Node3D = find_child("Torretta_%d" % (i + 1), true, false) as Node3D
+		var c: Node3D = find_child("Canne_%d" % (i + 1), true, false) as Node3D
+		if t == null or c == null:
+			continue
+		var m: Mobile = Mobile.new()
+		m.nome = String(nomi[i])
+		m.torretta = t
+		m.canne = c
+		var occhi: Array = scheda.grezza.get("torrette_occhi", [])
+		if i < occhi.size() and occhi[i] != null:
+			m.occhio = Vector3(float(occhi[i][0]), float(occhi[i][1]), float(occhi[i][2]) if (occhi[i] as Array).size() > 2 else 0.0)
+		else:                                              # con la cupola che gira si guarda da più in alto
+			m.occhio = Vector3(0.34, 0.5, 0.0) if t.get_child_count() > 1 else Vector3(0.17, 0.62, 0.0)
+		m.riposo = (t.basis * c.basis * Vector3.FORWARD).normalized()
+		m.verso = m.riposo
+		for p: PilotaInCabina in _equipaggio:
+			if absf(wrapf(p.rotation.y, 0.0, TAU) - PI) < 0.1 and Vector2(p.position.x - t.position.x, p.position.z - t.position.z).length() < 0.8:
+				m.mitragliere = p
+		_mobili.append(m)
+
+
+## le canne vanno dove punta la torretta del volo: di chi gioca subito, dei mitraglieri col tempo di brandeggiare
+func _punta_torrette(a: Aereo, delta: float) -> void:
+	var d: Danni = a.danni as Danni
+	if d == null:
+		return
+	var indietro: Basis = global_basis.orthonormalized().inverse()
+	for m: Mobile in _mobili:
+		if m.mitragliere != null:
+			m.mitragliere.visible = true
+		var voluto: Vector3 = m.riposo
+		var fretta: float = 3.0
+		for i: int in d.armamento.torrette.size():
+			var t: Armi.Torretta = d.armamento.torrette[i]
+			if t.nome != m.nome:
+				continue
+			if (d.armamento.torrette_fuori & (1 << i)) != 0:
+				fretta = 0.0                     # rotta: resta com'è
+			elif t.verso != Vector3.ZERO:
+				voluto = (indietro * t.verso).normalized()
+				fretta = 25.0 if (d.armamento.torrette_occupate & (1 << i)) != 0 else 9.0
+		if fretta > 0.0:
+			m.punta(voluto, 1.0 - exp(-fretta * delta))
+
+
+## chi gioca sta a quella torretta e guarda verso «dove» (mondo): i suoi occhi, dietro e sopra le canne. Senza modello che gira, INF
+func occhio_alle_canne(nome: String, dove: Vector3) -> Vector3:
+	for m: Mobile in _mobili:
+		if m.nome == nome:
+			if m.mitragliere != null:
+				m.mitragliere.visible = false    # è lui: se no la sua testa è davanti alla camera
+			var b: Basis = Basis.looking_at(dove, Vector3.UP)
+			return m.canne.global_position + b.y * m.occhio.x + b.z * m.occhio.y + b.x * m.occhio.z
+	return Vector3.INF
 
 
 ## chi siede ai comandi: la regia gli dice dove guardare, null se il modello non ha un posto per lui
@@ -142,6 +231,8 @@ func _anima(delta: float) -> void:
 		_pilota.segui(a, delta)
 	for p: PilotaInCabina in _equipaggio:
 		p.segui(a, delta)
+	if not _mobili.is_empty():
+		_punta_torrette(a, delta)
 
 
 func _gira(parte: StringName, asse: Vector3, angolo: float) -> void:
