@@ -1,8 +1,10 @@
 extends Prova
 ## La bozza dello studio delle missioni (avvio/bozza.gd): si apre solo se è buona, si vola, e non salva niente.
-## `bozza_op3-m1.json` è fatta con le stesse funzioni della pagina dello studio (nave, contraerea, caccia, bombardieri, tempo, ora).
+## `bozza_op3-m1.json` è fatta con le stesse funzioni della pagina dello studio (nave, contraerea, caccia, bombardieri, tempo, ora);
+## `bozza_nuova_op3-g1.json` è una missione fatta da zero col tasto «Nuova» (laboratorio/nuova.mjs).
 
 const FILE: String = "res://prove/base/bozza_op3-m1.json"
+const NUOVA: String = "res://prove/base/bozza_nuova_op3-g1.json"
 const CARRIERA: String = "user://prova_bozza/"
 
 
@@ -80,6 +82,34 @@ func prova_la_bozza_dello_studio_si_vola_nel_motore_vero() -> void:
 	verifica(b.aerei.size() > originale.aerei.size(), "gli aerei aggiunti nello studio non ci sono")
 
 
+func prova_una_missione_nuova_dello_studio_si_gioca_e_si_vince() -> void:
+	var testo: String = FileAccess.get_file_as_string(NUOVA)
+	var m: Dictionary = Bozza.leggi(testo)
+	verifica(not m.is_empty(), "la missione nuova non si apre")
+	Bozza.apri(Bozza.testi(testo))
+	uguale(TestiMissione.testo("op3-g1.titolo"), "Caccia sopra Midway", "il titolo scritto")
+	uguale(Campagna.voce_di(&"op3-g1.debriefing.vittoria"), &"capo", "nel finale riscritto parla sempre il capo")
+	uguale(TestiMissione.testo("op3-g1.debriefing.vittoria"), "Cielo libero. Bel lavoro.", "il finale scritto")
+	var b: Battaglia = Battaglia.new()
+	b.prepara(m, 3)
+	uguale(b.aerei.size(), 5, "tu, un gregario e tre nemici")
+	var comandi: ComandiVolo = ComandiVolo.new()
+	for i: int in 300:
+		b.passo(comandi)
+		b.eventi.clear()
+		b.passo_n += 1
+	verifica(b.giocatore.vivo and b.storia.esito == &"", "si perde o si vince da soli nei primi secondi")
+	for a: Aereo in b.aerei:
+		if a.squadra != b.giocatore.squadra:
+			a.vivo = false
+	for i: int in 900:
+		b.passo(comandi)
+		b.eventi.clear()
+		b.passo_n += 1
+	uguale(b.storia.esito, &"vittoria", "abbattuti tutti i nemici la missione non è vinta")
+	Bozza.chiudi()
+
+
 func _impronte(cartella: String, dentro: Dictionary) -> Dictionary:
 	for f: String in DirAccess.get_files_at(cartella):
 		dentro[cartella.path_join(f)] = FileAccess.get_md5(cartella.path_join(f))
@@ -131,6 +161,24 @@ func prova_una_bozza_non_salva_niente() -> void:
 	verifica(Sessione.ripresa == null and g.find_children("Bozza", "CanvasLayer", false, false).is_empty(), "resta qualcosa della bozza")
 	uguale(float(g.missione["ambiente"]["ora"]), float(Campagna.missione(&"op3-m1")["ambiente"]["ora"]), "resta scelta la bozza invece della missione")
 	uguale(JSON.stringify(ServizioLocale.new(CARRIERA).leggi_carriera()), prima_carriera, "la carriera vera è cambiata")
+
+	# dal menu, una missione tua pubblicata nello studio: stesso patto, non si salva niente
+	Archivio.apri(vera)
+	g._chiede(&"mia", {"testo": "rotta"})
+	verifica(not Bozza.aperta and g.scena == &"menu", "un testo rotto apre qualcosa")
+	g._chiede(&"mia", {"testo": FileAccess.get_file_as_string(NUOVA)})
+	while g.scena != &"briefing":
+		await g.scena_cambiata
+	verifica(Bozza.aperta and Archivio.conto() is Bozza.Ospite, "la missione tua si gioca col conto vero")
+	uguale(String(g.missione["id"]), "op3-g1", "non è la missione scelta")
+	uguale((g.missione["gruppi"] as Array).size(), 2, "non è la missione scelta")
+	uguale(g.find_children("Bozza", "CanvasLayer", false, false).size(), 1, "manca la scritta che dice che non si salva")
+	await fotogrammi(3)
+	g._chiede(&"menu")
+	while g.scena != &"menu":
+		await g.scena_cambiata
+	verifica(not Bozza.aperta, "tornati al menu si è ancora nella missione tua")
+	uguale(_impronte("user://", {}), prima, "scegliendo la missione tua è cambiato qualcosa sul disco")
 	await fotogrammi(3)                     # si è ancora dentro il segnale del cambio di scena
 	g.free()
 	Sessione.chiudi()

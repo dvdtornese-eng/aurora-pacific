@@ -41,7 +41,9 @@ static func riscrivi(righe: Dictionary) -> void:
 		if righe[chiave] is Array:
 			voce_testo["frasi"] = (righe[chiave] as Array).map(func(r: String) -> Dictionary: return {"en": r, "it": r})
 		else:
-			dati["testi"][chiave] = {"en": righe[chiave], "it": righe[chiave]}
+			voce_testo.erase("frasi")          # chi parla resta, le parole sono quelle scritte
+			voce_testo["en"] = righe[chiave]
+			voce_testo["it"] = righe[chiave]
 		_letti[file] = dati
 		_riscritte[battuta(StringName(chiave))] = file
 

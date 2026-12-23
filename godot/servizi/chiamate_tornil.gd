@@ -149,6 +149,31 @@ func ha_studio() -> bool:
 	return web and not pubblico and (await _chiama(STUDIO))["codice"] == 200
 
 
+## le missioni pubblicate nello studio → { codice, missioni: [{ id, titolo, campagna, capitolo, numero }] }
+func studio_pubblicate() -> Dictionary:
+	var r: Dictionary = await _chiama("/api/gestione.php?azione=studio.pubblicate")
+	var elenco: Variant = r["json"].get("missioni")
+	if r["codice"] != 200 or not elenco is Array:
+		return {"codice": _strana(r["codice"])}
+	var missioni: Array[Dictionary] = []
+	for x: Variant in elenco as Array:
+		var m: Dictionary = {"id": Carriera.intero(Carriera.voce(x, "id"), 1e9), "numero": Carriera.intero(Carriera.voce(x, "numero"), 99)}
+		for chiave: String in ["titolo", "campagna", "capitolo"]:
+			m[chiave] = Carriera.pulisci_testo(Carriera.voce(x, chiave), 60 if chiave != "titolo" else 80)
+		if m["id"] > 0 and m["titolo"] != "":
+			missioni.append(m)
+	return {"codice": 200, "missioni": missioni}
+
+
+## la versione pubblicata di una missione → { codice, documento } (il testo com'è, lo controlla Bozza)
+func studio_pubblicata(id: int) -> Dictionary:
+	var r: Dictionary = await _chiama("/api/gestione.php?azione=studio.pubblicata&id=%d" % id)
+	var testo: Variant = r["json"].get("documento")
+	if r["codice"] != 200 or not testo is String:
+		return {"codice": _strana(r["codice"]), "documento": ""}
+	return {"codice": 200, "documento": testo}
+
+
 func chiudi() -> void:
 	if is_instance_valid(_rete):
 		_rete.queue_free()
