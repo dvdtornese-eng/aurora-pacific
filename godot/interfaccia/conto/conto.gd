@@ -300,6 +300,8 @@ func _aggiorna() -> void:
 		_spiega.text = Traduzioni.t("There is no account on this page. Your career stays on this device.")
 	elif scaduta:
 		_spiega.text = Traduzioni.t("Your session has ended. Your career is safe here: sign in again to sync it.")
+	elif servizio.stato == ServizioConto.Stato.ERRORE:      # senza linea la sessione non si conosce: non è «scaduta»
+		_spiega.text = Traduzioni.t("No connection. You can play now and sign in later.")
 	else:
 		_spiega.text = Traduzioni.t("A tornil.it account keeps your career safe and brings it to your other devices.")
 	_spiega.visible = not dentro
@@ -308,7 +310,8 @@ func _aggiorna() -> void:
 		"riserva": "The save file was damaged: the backup copy was used.",
 		"persa": "The save file on this device was damaged and could not be read.",
 		"futura": "This career comes from a newer version of the game. Please update the game.",
-		"non_salvata": "This device cannot save right now. Free some space."}
+		"non_salvata": "This device cannot save right now. Free some space.",
+		"non_uscito": "No connection: you are still signed in."}
 	_avviso.visible = avvisi.has(servizio.avviso())
 	if _avviso.visible:
 		_avviso.text = Traduzioni.t(avvisi[servizio.avviso()])

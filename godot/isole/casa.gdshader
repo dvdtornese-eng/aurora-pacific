@@ -33,13 +33,18 @@ void vertex() {
 		vec2 mia = (floor((base.xz + origine.xz) / cella) + 0.5) * cella - origine.xz;
 		resta *= step(celle_da, distance(vec3(mia.x, base.y + 30.35, mia.y), CAMERA_POSITION_WORLD));
 	}
-	VERTEX = resta > 0.0 ? VERTEX * vec3(1.0, resta, 1.0) : vec3(0.0);
-	n_mondo = normalize(mat3(MODEL_MATRIX) * NORMAL);
-	v_cielo = luce_cielo(n_mondo);
-	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
-	ombra_nubi = sole_tra_nuvole(base);
-	v_lungo = (VERTEX.x / 12.02 + 0.5) * COLOR.a;
-	v_seme = fract(base.x * 0.137 + base.z * 0.291);
+	// la casa sparita non paga la luce, l'aria e l'ombra: quattro letture di texture a vertice per triangoli che non si vedono
+	if (resta > 0.0) {
+		VERTEX *= vec3(1.0, resta, 1.0);
+		n_mondo = normalize(mat3(MODEL_MATRIX) * NORMAL);
+		v_cielo = luce_cielo(n_mondo);
+		v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
+		ombra_nubi = sole_tra_nuvole(base);
+		v_lungo = (VERTEX.x / 12.02 + 0.5) * COLOR.a;
+		v_seme = fract(base.x * 0.137 + base.z * 0.291);
+	} else {
+		VERTEX = vec3(0.0);
+	}
 }
 
 void fragment() {
