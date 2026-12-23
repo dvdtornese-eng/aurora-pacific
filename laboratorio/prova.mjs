@@ -298,6 +298,51 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       await p.screenshot({ path: join(tmpdir(), `lab-${misura.width}.png`) });
       await p.close();
     }
+    // col dito, da iPhone diritto e di lato: comandi grandi, niente zoom scrivendo, la carta si gira senza portarsi via le cose
+    for (const [width, height] of [[390, 750], [844, 340]]) {
+      const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), p = await c.newPage(), errori = [];
+      p.on('pageerror', e => errori.push(e.message));
+      await p.goto(`${base}/laboratorio/index.html?file=${file}`);
+      await p.waitForFunction(() => window.pronto);
+      const piccoli = await p.evaluate(() => {
+        const visti = q => [...document.querySelectorAll(q)].filter(e => e.offsetParent);
+        return [...visti('input:not([type=checkbox]), select, textarea').filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => `campo ${e.outerHTML.slice(0, 60)}`),
+          ...visti('header button, header select, #barra button, summary').filter(e => e.getBoundingClientRect().height < 40).map(e => `basso ${e.textContent.slice(0, 30)}`)];
+      });
+      assert.deepEqual(piccoli, [], `${width}x${height}: comandi scomodi col dito`);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${width}x${height}: la pagina esce dallo schermo`);
+      assert.ok(await p.evaluate(() => document.querySelector('#carta').clientHeight >= 180 && document.querySelector('#carta').clientWidth >= 300), `${width}x${height}: la carta è troppo piccola`);
+      const dove = () => p.evaluate(() => {
+        const { s, vista } = window.lab, o = s.oggetti.find(o => o.dati.id === 'hangar_1'), r = document.querySelector('#carta').getBoundingClientRect(), [x, z] = o.pos();
+        return { x: r.x + r.width / 2 + (x - vista.cx) * vista.k, y: r.y + r.height / 2 + (z - vista.cz) * vista.k, pos: [x, z], cx: vista.cx, k: vista.k, scelto: s.scelto?.id || '' };
+      });
+      await p.evaluate(() => { const { s, vista } = window.lab, [x, z] = s.oggetti.find(o => o.dati.id === 'hangar_1').pos(); Object.assign(vista, { cx: x, cz: z, k: .3 }); });
+      const dito = await c.newCDPSession(p);
+      const tocco = (type, ...punti) => dito.send('Input.dispatchTouchEvent', { type, touchPoints: punti.map(([x, y], id) => ({ x, y, id })) });
+      const striscia = async (x, y, di) => { await tocco('touchStart', [x, y]); for (let i = 1; i <= 5; i++) await tocco('touchMove', [x + di * i / 5, y]); await tocco('touchEnd'); };
+      const prima = await dove();
+      // un po' di lato rispetto al centro: il dito non è preciso
+      await striscia(prima.x + 18, prima.y, 60);
+      let ora = await dove();
+      assert.deepEqual(ora.pos, prima.pos, `${width}x${height}: girando la carta si è spostato un oggetto non scelto`);
+      assert.ok(ora.cx < prima.cx && ora.scelto === '', `${width}x${height}: il dito non gira la carta`);
+      await tocco('touchStart', [ora.x + 18, ora.y]); await tocco('touchEnd');
+      assert.equal((await dove()).scelto, 'hangar_1', `${width}x${height}: il tocco non sceglie`);
+      ora = await dove();
+      await striscia(ora.x, ora.y, 60);
+      const dopo = await dove();
+      assert.ok(dopo.pos[0] > ora.pos[0] + 100, `${width}x${height}: l'oggetto scelto non si sposta col dito`);
+      // due dita: si allargano e si spostano insieme
+      const r = await p.locator('#carta').boundingBox(), mx = r.x + r.width / 2, my = r.y + r.height / 2;
+      await tocco('touchStart', [mx - 40, my], [mx + 40, my]);
+      await tocco('touchMove', [mx - 50, my], [mx + 110, my]);
+      await tocco('touchEnd');
+      const stretta = await dove();
+      assert.ok(stretta.k > dopo.k * 1.3, `${width}x${height}: due dita non ingrandiscono`);
+      assert.ok(stretta.cx !== dopo.cx, `${width}x${height}: due dita non spostano la carta`);
+      assert.deepEqual(errori, []);
+      await c.close();
+    }
     const scrivi = (f, origin) => fetch(`${base}/salva?file=${f}`, { method: 'PUT', body: JSON.stringify({ studio: 1, titolo: 'x', base: 'op1-m1', missione: JSON.parse(prima) }), headers: { origin } });
     assert.equal((await scrivi('bozze/x.json', 'http://altro.sito')).status, 403);
     assert.equal((await scrivi(file, base)).status, 403, 'la pagina può scrivere sopra una missione del gioco');

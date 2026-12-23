@@ -276,7 +276,8 @@ function segnaPubblicata(versione) {
 function scarica(testo = riscrivi(s.testo, documento())) {
   crea('a', { href: URL.createObjectURL(new Blob([testo], { type: 'application/json' })), download: s.file.split('/').pop() }).click();
 }
-const messaggio = t => { $('#messaggio').textContent = t; setTimeout(() => $('#messaggio').textContent = '', 5000); };
+let spegni;
+const messaggio = t => { $('#messaggio').textContent = t; clearTimeout(spegni); spegni = setTimeout(() => $('#messaggio').textContent = '', 5000); };
 
 // ---- la barra degli strumenti ----
 const ICONE = {
@@ -603,15 +604,15 @@ function avvisi() {
 
 // ---- mouse e dita ----
 const mondo = (X, Y) => [vista.cx + (X - vista.larga / 2) / vista.k, vista.cz + (Y - vista.alta / 2) / vista.k];
-function sotto(X, Y) {
-  let meglio = null, vicino = 16;
+function sotto(X, Y, raggio = 16) {
+  let meglio = null, vicino = raggio;
   for (const o of s.oggetti) {
     if (s.strati[o.genere] === false || o.genere === 'area') continue;
     const [x, z] = o.pos();
     let px = vista.larga / 2 + (x - vista.cx) * vista.k, py = vista.alta / 2 + (z - vista.cz) * vista.k;
     if (o.genere === 'ronda') py -= 12;
     // a parità di distanza vince la nave sulla flotta, l'oggetto sul punto
-    const q = Math.hypot(px - X, py - Y) + (o.genere === 'punto' ? 6 : o.genere === 'flotta' ? 3 : 0);
+    const q = Math.hypot(px - X, py - Y) + (o.genere === 'punto' ? 6 : o.genere === 'flotta' ? 3 : 0) - (o.dati === s.scelto ? 8 : 0);
     if (q < vicino) { vicino = q; meglio = o; }
   }
   return meglio;
@@ -619,17 +620,22 @@ function sotto(X, Y) {
 
 const dita = new Map();
 let presa = null;
+// il dito copre più di una freccia del mouse: bersagli più larghi e qualche pixel di tremolio perdonato
+const RAGGIO = 26, TREMOLIO = 10;
+const scegli = o => { s.scelto = o ? o.dati : null; elenco(); scheda(); ridisegna(); };
 tela.addEventListener('pointerdown', e => {
   tela.setPointerCapture(e.pointerId);
   dita.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (dita.size > 1) { presa = null; return; }
   // con uno strumento in mano il dito che si sposta gira la carta; il tocco fermo agisce al rilascio
   const attrezzo = s.collega || s.strumento !== 'sposta';
-  const o = attrezzo ? null : sotto(e.offsetX, e.offsetY);
-  presa = { X: e.offsetX, Y: e.offsetY, o, attrezzo, mosso: false, da: o ? o.pos() : [vista.cx, vista.cz] };
-  if (attrezzo) return;
-  s.scelto = o ? o.dati : null;
-  elenco(); scheda(); ridisegna();
+  const dito = e.pointerType !== 'mouse';
+  let o = attrezzo ? null : sotto(e.offsetX, e.offsetY, dito ? RAGGIO : 16);
+  // col dito un oggetto si sposta solo se è già scelto: chi gira la carta non se lo porta via per sbaglio
+  const tocca = !attrezzo && dito && (!o || o.dati !== s.scelto);
+  if (tocca) o = null;
+  presa = { X: e.offsetX, Y: e.offsetY, o, attrezzo, tocca, mosso: false, soglia: dito ? TREMOLIO : 5, da: o ? o.pos() : [vista.cx, vista.cz] };
+  if (!attrezzo && !tocca) scegli(o);
 });
 tela.addEventListener('pointermove', e => {
   if (!dita.has(e.pointerId)) return;
@@ -637,11 +643,14 @@ tela.addEventListener('pointermove', e => {
   dita.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (dita.size === 2) {
     const dopo = [...dita.values()], lungo = p => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
-    return zoom(lungo(dopo) / (lungo(prima) || 1), (dopo[0][0] + dopo[1][0]) / 2, (dopo[0][1] + dopo[1][1]) / 2);
+    const centro = p => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], [a, b] = [centro(prima), centro(dopo)];
+    // due dita: si stringe e si sposta la carta insieme
+    vista.cx -= (b[0] - a[0]) / vista.k; vista.cz -= (b[1] - a[1]) / vista.k;
+    return zoom(lungo(dopo) / (lungo(prima) || 1), ...b);
   }
   if (!presa) return;
   const dx = e.offsetX - presa.X, dy = e.offsetY - presa.Y;
-  if (!presa.mosso && Math.hypot(dx, dy) < 5) return;
+  if (!presa.mosso && Math.hypot(dx, dy) < presa.soglia) return;
   if (!presa.mosso && presa.o) segna();
   presa.mosso = true;
   if (presa.o) { presa.o.sposta(presa.da[0] + dx / vista.k, presa.da[1] + dy / vista.k); const l = leggi(s.doc, s.mappa?.meta); s.oggetti = l.oggetti; s.frecce = l.frecce; for (const f of s.frecce) f.sorgente = prendi(f.ondata); presa.o = s.oggetti.find(q => q.dati === presa.o.dati && q.genere === presa.o.genere); ridisegna(); }
@@ -651,11 +660,12 @@ const lascia = e => {
   dita.delete(e.pointerId);
   if (presa?.mosso && presa.o) rileggi();
   else if (presa?.attrezzo && !presa.mosso && e.type === 'pointerup') tocco(presa.X, presa.Y);
+  else if (presa?.tocca && !presa.mosso && e.type === 'pointerup') scegli(sotto(presa.X, presa.Y, RAGGIO));
   presa = null;
 };
 function tocco(X, Y) {
   if (s.collega) return collegaTocco(X, Y);
-  if (s.strumento === 'cancella') { const o = sotto(X, Y); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
+  if (s.strumento === 'cancella') { const o = sotto(X, Y, matchMedia('(pointer: coarse)').matches ? RAGGIO : 16); if (o && o.genere !== 'area') { s.scelto = o.dati; togli(); } return; }
   metti(...mondo(X, Y));
 }
 tela.addEventListener('pointerup', lascia);
