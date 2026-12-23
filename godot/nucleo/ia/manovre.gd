@@ -120,7 +120,7 @@ const FIGURE: Array[int] = [Figura.FINESTRA, Figura.SU, Figura.FINESTRA, Figura.
 const FIGURA_DURA: Array[float] = [0.0, 2.6, 3.0, 3.0, 2.8, 4.0]     ## s; la finestra dipende da chi vola
 const FINESTRA_DURA: Array[float] = [3.0, 2.4, 2.0, 1.6]             ## s, per esperienza (chi è prudente un po' di più)
 const DANZA_VIRA: float = 0.75         ## della virata che regge, nelle finestre: una mano la segue
-const DANZA_STRETTA: float = 1.35      ## nelle rotture: lì chi insegue deve tirare
+const DANZA_STRETTA: float = 1.1      ## nelle rotture: lì chi insegue deve tirare
 const DANZA_ADDOSSO: float = 130.0     ## m: con chi gioca così vicino la finestra si chiude subito
 const DANZA_BOTTE: float = 2.9         ## s per un giro intero d'ali
 const DANZA_FASCIA: float = 130.0      ## m sopra e sotto la quota da cui cominciano le figure
@@ -579,7 +579,7 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 		Figura.ROTTURA:      # secca da una parte e salendo, poi di colpo dall'altra e giù
 			var prima: bool = tf < dura * 0.5
 			avanti = 0.35
-			fianco = (0.95 if prima else -0.95) * lato
+			fianco = (0.75 if prima else -0.75) * lato
 			su = 0.28 if prima else -0.28
 			it.virata_max = DANZA_STRETTA
 		Figura.PICCHIA:      # giù il muso, e con quella velocità di nuovo su
@@ -589,9 +589,9 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 			it.virata_max = 1.4
 		Figura.CERCHIO:      # una virata piena, da prendere all'interno
 			avanti = 0.35
-			fianco = 0.95 * lato
+			fianco = 0.75 * lato
 			su = 0.2
-			it.virata_max = 0.95
+			it.virata_max = 0.85
 	if liv >= 3:
 		it.virata_max *= 1.1
 	# il duello resta dov'è cominciato: chi insegue non si ritrova in cima al cielo, né le missioni con una quota loro cambiano

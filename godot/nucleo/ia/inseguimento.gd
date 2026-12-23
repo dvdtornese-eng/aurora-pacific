@@ -55,8 +55,8 @@ func passo(b: Battaglia) -> void:
 		a.intento.segno = false        # la piroetta dura finché la comanda qualcuno (chi saluta lo riscrive subito dopo)
 		a.passo_coda = 0.0
 		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
-		# le figure piene le fa chi è venuto a combattere; chi va per la sua rotta o gira in cerchio le fa quasi in piano, alla sua quota
-		p.figure_basse = g == null or not g.compito.get("tipo", "") in ["attacca", "scorta"]
+		# chi gira di pattuglia o in cerchio, o la missione lo vuole, tiene la sua quota: le figure restano quasi in piano
+		p.figure_basse = g != null and (g.figure_piane or g.compito.get("tipo", "") == "pattuglia")
 		if io == null or not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or not p.libero:
 			p.dietro = null
 			continue
