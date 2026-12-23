@@ -44,7 +44,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 22/12, 23/12 | Dogfight divertente: avversario alla mia velocità, colpito non rallenta troppo né mi arriva addosso; inseguire, piroette, agganciare, sparare, rigirare | da provare (online il 23/12) | Inseguimento | `giocata.mjs`, `prova_inseguimento`, `prova_dietro_la_coda`; suo giudizio |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata 23/12 | | `prova_dotazione` |
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
-| 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
+| 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo provato 23/12 (online; in missione vera il bersaglio colpito resta ben visibile) | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
 | 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre): anche siluranti e picchiatori si scansano sotto tiro, i caccia che rientrano si difendono (23/12) | da provare | Battaglie | `prova_agenti_ia`, `prova_pilota_ia`, `prova_schiva` |
@@ -79,8 +79,8 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Effetti
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso: scoppi di bomba e siluro rifatti, da provare su iPhone | Effetti | `prova_effetti`; foto |
-| 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
+| 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | da provare: rifatti scoppi di bomba e siluro (online), spruzzi senza cubetti e fumo degli incendi (online) | Effetti | `prova_effetti`; foto |
+| 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | provata 23/12 (online, in missione vera); colpo diretto reso più netto (online) | Effetti | volo sotto contraerea su iPhone |
 | 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da provare (online il 23/12: in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
@@ -136,9 +136,9 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 ## Studio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero con otto obiettivi, campagne, capitoli, partite, Midway modificabile, «Le tue missioni», filmato d'apertura e radio (online 23/12 20:14); uso col dito [DA VERIFICARE] | Studio | una missione nuova fatta solo lì |
-| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
+| 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | provata (23/12: prove dello studio, giro col dito in quattro formati, accesso 36/36 nella prova del sito); iPhone vero [DA VERIFICARE]; da unire: correzioni del giro | Studio | schiera, salva, gioca |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | provata (23/12: campagna, capitolo e missione da zero, mezzi, testi, radio, filmato, gioco e pubblicazione nei formati iPhone e iPad; online); manca il giudizio suo | Studio | una missione nuova fatta solo lì |
+| 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | provata (tasto nel menu e «Le tue missioni» in `prova_studio`; un giocatore qualsiasi trova 404); manca il giudizio suo | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate
 | Data | Che cosa vuole | Stato | Chi | Si prova |

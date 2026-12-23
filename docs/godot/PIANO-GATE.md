@@ -46,8 +46,8 @@ Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono 
 
 ## G6 web app su iPhone, iPad e Android: provato in parte
 - **Si chiude quando:** la **sola web app** gira bene su iPhone, iPad e Android veri (Davide, 22/12).
-- **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad.
-- **Manca:** apparecchi veri. Android non è provato: `prova-browser.mjs` non ha un formato Android.
+- **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad; Android in piedi e di lato (Chromium) in ogni giro. Prova lunga di 15 minuti in volo (23/12, Chromium in formato iPhone, scheda grafica finta): 0 ricariche, 0 chiusure, 0 errori; dopo il minuto 3 la pagina cresce di 22 MB e la scheda grafica di 92 MB, a gradini.
+- **Manca:** apparecchi veri (iPhone, iPad, Android) [DA VERIFICARE]; la prova lunga in WebKit e Safari, e una di 30 minuti per vedere se i gradini si fermano (workflow «Prova lunga», solo a mano).
 - **Chi:** «Preparare build e collaudi automatici in Godot».
 
 ## G7 Mac, Windows e Steam: rimandato, ma il progetto resta predisposto (Davide, 22/12)
