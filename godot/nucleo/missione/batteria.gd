@@ -95,7 +95,7 @@ func _mitraglia(a: Aereo, b: Battaglia) -> void:
 	var bocca: Vector3 = pos + Vector3(0.0, 1.6, 0.0)
 	# «efficacia» zero = fuoco di scena: le traccianti passano sopra al bersaglio. Se no, un colpo di fortuna decideva al posto di chi gioca
 	var mira: Vector3 = a.pos + (Vector3.UP * SOPRA_M if efficacia <= 0.0 else Vector3.ZERO)
-	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, mira, a.vel, Vector3.ZERO, w), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
+	var v: Vector3 = Armi.disperdi(Armi.versore_di_tiro(bocca, mira, a.vel, Vector3.ZERO, w, true), 0.012 + 0.03 * (1.0 - efficacia), b.caso)
 	var traccia: bool = _raffica % 2 == 0
 	if b.colpi.lancia(bocca, v * w.velocita, w.indice, id, -1 if a_tutti else squadra, traccia, portata / w.velocita * VOLA_PER):
 		var e: Evento = b.evento(Evento.Tipo.SPARO, bocca, id)

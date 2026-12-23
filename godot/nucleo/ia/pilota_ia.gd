@@ -276,14 +276,13 @@ func _scegli_obiettivo(a: Aereo, s: Situazione) -> void:
 		bersaglio_corrente = bers.id
 
 
-## soluzione di tiro: dove puntare perché i colpi arrivino (anticipo sulla velocità relativa e caduta), più l'errore suo
+## soluzione di tiro: dove puntare perché i colpi arrivino (anticipo sulla velocità relativa; i colpi d'aereo vanno dritti), più l'errore suo
 func mira(a: Aereo, o: Aereo, con_errore: bool) -> Vector3:
 	var d: Vector3 = o.pos - a.pos
 	var vr: Vector3 = o.vel - a.vel
 	var t: float = _volo_del_colpo(a, d.length())
 	t = _volo_del_colpo(a, (d + vr * t).length())
 	var p: Vector3 = d + vr * t
-	p.y += 0.5 * Numeri.G * t * t
 	var u: Vector3 = p.normalized()
 	if con_errore:
 		u = (u + a.destra() * _err_x + a.sopra() * _err_y).normalized()

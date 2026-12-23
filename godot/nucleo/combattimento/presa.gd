@@ -5,7 +5,7 @@ extends RefCounted
 ## Non muove l'aereo: piega i colpi del giocatore, che dalle canne vanno verso dove il nemico sarà. Più il nemico è al centro del cerchio,
 ## più il fuoco è stretto. Vale per il volo arcade; nel «Realistico» si mira da soli, tranne chi gioca a dito.
 
-const PORTATA: float = 750.0           ## m: oltre non aggancia nessuno
+const PORTATA: float = 1100.0          ## m: oltre non aggancia nessuno (Davide, 23/12: si spara e si colpisce da lontano)
 const LARGO: float = 13.0              ## m: da vicino il cerchio non è mai più stretto dell'aereo che c'è dentro
 ## Davide, 23/12: «l'aiuto al tiro un po' meno forte» (si vedeva: i colpi piegavano). PIEGA da 0.17 a 0.15: con 120 duelli col
 ## pollice finto gli abbattuti con lo sparo automatico scendono da 198 a 186. A 0.135 la «Partita coi pollici» (sorpassi) saltava.
@@ -18,7 +18,7 @@ const CONO: Dictionary[String, float] = {"facile": 0.075, "medio": 0.055, "diffi
 const A_DITO: float = 1.7
 
 ## sparo automatico
-const SPARA_DA: float = 620.0          ## m
+const SPARA_DA: float = 900.0          ## m
 const SPARA_A_TERRA: float = 900.0     ## m: navi e bersagli a terra
 const STRETTO: float = 0.045           ## rad: a terra il muso deve essere più preciso
 const RAFFICA: int = 16                ## passi: una volta cominciata, la raffica dura almeno così

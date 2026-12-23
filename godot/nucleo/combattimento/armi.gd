@@ -109,7 +109,7 @@ class Armamento:
 			peso += w
 		return somma / peso if peso > 0.0 else 0.0
 
-	## versore di tiro di ogni canna: verso il punto di convergenza, con un filo di alzo per la caduta
+	## versore di tiro di ogni canna: verso il punto di convergenza (i colpi d'aereo vanno dritti, non serve alzo)
 	func versori() -> void:
 		if _conv_calcolata == convergenza:
 			return
@@ -117,9 +117,8 @@ class Armamento:
 		_versori.clear()
 		for g: Gruppo in gruppi:
 			var v: PackedVector3Array = PackedVector3Array()
-			var t: float = convergenza / g.arma.velocita * (1.0 + 0.5 * g.arma.resistenza * convergenza)
 			for bocca: Vector3 in g.bocche:
-				var meta: Vector3 = Vector3(0.0, 0.5 * Numeri.G * t * t, -convergenza)
+				var meta: Vector3 = Vector3(0.0, 0.0, -convergenza)
 				v.append((meta - bocca).normalized())
 			_versori.append(v)
 
@@ -153,7 +152,7 @@ func _init() -> void:
 		w.danno = d["danno"]
 		w.p_incendio = d["p_incendio"]
 		w.penetrazione = d["penetrazione"]
-		w.resistenza = d["resistenza"]
+		w.resistenza = float(d["resistenza"]) * float(tiro["volo_colpi"]["resistenza"])
 		w.raggio_scoppio = d["raggio_scoppio"]
 		w.vita = d["vita"]
 		w.tracciante_ogni = int(d["tracciante_ogni"])
@@ -379,14 +378,16 @@ static func _mano(a: Aereo) -> float:
 
 
 ## il versore che porta un colpo dall'arma (su un aereo che va a va) sul bersaglio t che va a vt
-static func versore_di_tiro(m: Vector3, t: Vector3, vt: Vector3, va: Vector3, w: Arma) -> Vector3:
+## `cade`: per chi tira a parabola (la contraerea), si alza il tiro di quanto il colpo scende
+static func versore_di_tiro(m: Vector3, t: Vector3, vt: Vector3, va: Vector3, w: Arma, cade: bool = false) -> Vector3:
 	var tempo: float = 0.3
 	for i: int in 4:
 		var p: Vector3 = t + vt * tempo - m
 		var dist: float = maxf(p.length(), 1.0)
 		tempo = dist / maxf(200.0, w.velocita + p.dot(va) / dist) * (1.0 + 0.5 * w.resistenza * dist)
 	var meta: Vector3 = (t + vt * tempo - m) / tempo - va
-	meta.y += 0.5 * Numeri.G * tempo
+	if cade:
+		meta.y += 0.5 * Numeri.G * tempo
 	return meta.normalized()
 
 
@@ -405,7 +406,7 @@ func in_mira(a: Aereo, aerei: Array[Aereo], vel_colpo: float = 870.0) -> float:
 			continue
 		var r: Vector3 = z.pos - a.pos
 		var dist: float = r.length()
-		if dist > 750.0 or dist < 1.0:
+		if dist > Presa.PORTATA or dist < 1.0:
 			continue
 		r += z.vel * (dist / (vel_colpo + a.tas))
 		var lun: float = r.length()
