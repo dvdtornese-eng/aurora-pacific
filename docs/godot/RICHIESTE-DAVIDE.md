@@ -88,7 +88,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | da provare | «Rifare il menu» |
 | 22/12 | Inseguimenti piacevoli, più caos e movimento | da provare | «Riempire ogni battaglia» |
 | 22/12 | In ogni partita tante navi, aerei, carri ed esplosioni | da provare | «Riempire ogni battaglia» |
-| 22/12 | Voci meno metalliche | in corso | «Far parlare i personaggi» |
+| 22/12 | Voci meno metalliche | da provare (online il 23/12, voci nuove Qwen) | «Far parlare i personaggi» |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | |
 | 22/12 | La colonna sonora si deve sentire | in corso | «Migliorare suoni» |
 | 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare | «Volare raso terra» |
