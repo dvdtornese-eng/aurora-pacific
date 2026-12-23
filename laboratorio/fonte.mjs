@@ -7,7 +7,7 @@ const prendi = async v => {
   if (!r.ok) throw new Error(`non trovo ${v}`);
   return r;
 };
-export const gioca = null, pubblica = null, ritira = null;   // si possono solo online, dove pagina e gioco stanno sullo stesso sito
+export const gioca = null, pubblica = null, ritira = null, torna = null;   // si possono solo online, dove pagina e gioco stanno sullo stesso sito
 
 export async function elenco() {
   const vivo = await fetch('/api/elenco').then(r => r.ok ? r.json() : null).catch(() => null);

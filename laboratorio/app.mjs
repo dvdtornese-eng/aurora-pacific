@@ -590,6 +590,8 @@ tela.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.delta
 
 $('#file').onchange = e => apri(e.target.value).catch(x => { messaggio(`Non si apre: ${x.message}`); e.target.value = s.file; window.pronto = true; });
 $('#salva').onclick = () => salva();
+$('#al-gioco').hidden = !fonte.torna;
+$('#al-gioco').onclick = () => { if (!cambiata() || confirm('Le modifiche non salvate si perdono. Torno al gioco?')) fonte.torna(); };
 $('#gioca').onclick = gioca;
 $('#pubblica').onclick = pubblica;
 $('#ritira').onclick = ritira;

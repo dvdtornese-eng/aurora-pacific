@@ -58,6 +58,7 @@ export async function controlla(doc, base) {
   return controllaGioco(doc, base);
 }
 /** il gioco apre la bozza e non salva niente (godot/avvio/bozza.gd) */
+export const torna = () => location.assign('../gioco/');
 export function gioca(documento) {
   localStorage.setItem('aurora_bozza', JSON.stringify(documento));
   location.href = '../gioco/?bozza=1';
