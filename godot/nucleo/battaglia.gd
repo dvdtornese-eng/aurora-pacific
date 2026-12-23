@@ -13,13 +13,10 @@ const AIUTO_BOMBA: Dictionary[String, float] = {"facile": 6.0, "medio": 3.5, "di
 const CORREGGE_FRENATE: float = 4.0              ## e quella di un compagno alle bombe col paracadutino
 const FILA_DI_LATO: float = 60.0                ## m dalla strada entro cui una bomba col paracadutino si lascia portare verso un bersaglio
 const FILA_AVANTI: float = 26.0                 ## m lungo la strada: il bersaglio di ogni bomba è quello che ha di fianco
-const AIUTO_GIOCATORE: Dictionary[String, float] = {"facile": 0.95, "medio": 0.65, "difficile": 0.65}   ## quanto fanno male i suoi colpi, ora che la presa li porta a segno
-const AIUTO_SENZA_PRESA: Dictionary[String, float] = {"facile": 2.6, "medio": 1.8, "difficile": 1.0}  ## «Realistico» senza dito: si mira da soli, ne arrivano meno
 const DANNO_GIOCATORE: Dictionary[String, float] = {"facile": 0.13, "medio": 0.28, "difficile": 0.6}  ## quanto male gli fanno
 const BOMBE_NEMICHE: Dictionary[String, float] = {"facile": 1.4, "medio": 1.0, "difficile": 0.85}   ## quanto cadono lontano dal punto, rispetto alla missione
 const ENTRA_SOPRA: float = 150.0               ## m: chi entra accanto a qualcuno sta almeno così sopra il terreno
 const COMPAGNI: float = 0.3                   ## i compagni aiutano, ma la missione la vince chi gioca
-const DURO_BOMBARDIERE: float = 0.6           ## con la presa, chi non schiva cadeva in quattro secondi (op1-m4): i suoi colpi gli fanno meno
 const REGGONO: float = 0.33                   ## fase di prova: quanto male si fa a chi, perduto lui, fa perdere la missione
 const COLPI_BOTTO: float = 1.0
 const NAVE_LONTANA: float = 4500.0            ## m: più in là, in una battaglia con decine di navi e di aerei, chi non si vede si muove a passi più lunghi
@@ -124,6 +121,7 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	seme = seme_partita
 	caso = Caso.new(seme_partita)
 	mischia = Mischia.new(seme_partita)
+	strada.spenta = not bool(_dati.get("strada", true))
 	armi = Armi.new()
 	sagome = Sagome.new()
 	colpi = Balistica.new(armi)
@@ -300,7 +298,9 @@ func _metti_gruppo(d: Dictionary) -> void:
 			if g.nome in _preziosi:
 				(a.danni as Danni).sconto = REGGONO
 		elif g.ruolo != &"caccia":
-			colpi.duri[a.id] = DURO_BOMBARDIERE
+			colpi.duri[a.id] = float(armi.giocatore["bombardiere"])
+		else:
+			colpi.duri_caccia[a.id] = float(armi.giocatore["caccia"][difficolta])
 		g.membri.append(a)
 		g.sq.aggiungi(a)
 	g.sq.vel_min = VoloLontano.scheda(StringName(d["tipo"]))[5]
@@ -358,6 +358,7 @@ func sciogli(nome: StringName) -> bool:
 		_fumo_detto.erase(a.id)
 		colpi.fattori.erase(a.id)
 		colpi.duri.erase(a.id)
+		colpi.duri_caccia.erase(a.id)
 	gruppi.erase(nome)
 	elenco.erase(g)
 	return true
@@ -716,19 +717,24 @@ func _comandi(c: ComandiVolo) -> void:
 		e.forza = 2.0
 
 
+## quanto fanno male i colpi di chi gioca: i numeri stanno in dati/volo/tiro.json
+func _quanto_fa_male(con_la_presa: bool) -> float:
+	return float(armi.giocatore["presa" if con_la_presa else "senza_presa"][difficolta])
+
+
 ## chi c'è nel cerchio del mirino, adesso che tutti si sono mossi; e lo sparo di chi gioca a dito
 func _mirino(c: ComandiVolo) -> void:
 	if postazioni.attivo > 0:            # alla torretta: niente presa del muso, spara la mano sulle canne di quel posto
 		presa.chi = -1
 		presa.bersaglio = null
-		colpi.fattori[giocatore.id] = AIUTO_GIOCATORE[difficolta]
+		colpi.fattori[giocatore.id] = _quanto_fa_male(true)
 		colpi.chi_gioca = giocatore.id
 		postazioni.tiro(self, giocatore, c)
 		return
 	var a_dito: bool = c.fuoco_automatico
 	var cono: float = Presa.CONO[difficolta] * (Presa.A_DITO if a_dito else 1.0) if a_dito or volo_fisico == null else 0.0
 	presa.guarda(giocatore, aerei, cono, (giocatore.danni as Danni).armamento.principale())
-	colpi.fattori[giocatore.id] = (AIUTO_GIOCATORE if cono > 0.0 else AIUTO_SENZA_PRESA)[difficolta]
+	colpi.fattori[giocatore.id] = _quanto_fa_male(cono > 0.0)
 	colpi.chi_gioca = giocatore.id if cono > 0.0 else -1
 	if not a_dito or not giocatore.vivo:
 		return
@@ -1427,6 +1433,11 @@ func mezzi_di(nome: StringName) -> Array[Mezzo]:
 ## ciò che serve al copilota: gli obiettivi scritti nella missione e la zona
 func obiettivi() -> Array:
 	return _dati.get("obiettivi", [])
+
+
+## se quel nome è un luogo scritto nella missione (per il copilota)
+func ha_punto(nome: String) -> bool:
+	return _punti.has(nome)
 
 
 func centro() -> Vector3:

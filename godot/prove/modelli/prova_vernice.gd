@@ -4,6 +4,7 @@ extends Prova
 ## Il confronto dei colori fra i due renderer vuole una finestra: strumenti/modelli/tara_browser.sh.
 
 const INCLUSO: String = "res://mezzi/materiali/browser.gdshaderinc"
+const CieloMedio = preload("res://mezzi/materiali/cielo_medio.gd")
 
 
 static func _shader(cartella: String) -> PackedStringArray:
@@ -104,3 +105,39 @@ func prova_gli_aerei_hanno_il_lampo_del_sole() -> void:
 					uguale(float(m.get_shader_parameter(&"lustro")), 1.0, "%s: il lampo sulla lamiera" % tipo)
 		verifica(quante > 0, "%s: nessun materiale con il lampo" % tipo)
 		v.free()
+
+
+## 23/12, «almeno 30 fotogrammi su iPhone»: zenit e orizzonte sono uguali per tutti i vertici. Li calcola il processore, una volta;
+## a ogni vertice restano due letture del cielo (l'aria e il fianco) invece di cinque
+func prova_il_cielo_uguale_per_tutti_non_si_rifa_a_ogni_vertice() -> void:
+	var testo: String = FileAccess.get_file_as_string(INCLUSO)
+	var vertice: String = testo.get_slice("#define BROWSER_VERTICE", 1).get_slice("#define BROWSER_RIEMPI", 0)
+	verifica(vertice.contains("v_cielo_su = browser_zenit();") and vertice.contains("v_cielo_giu = browser_orizzonte();"), "a ogni vertice zenit e orizzonte si leggono già fatti")
+	verifica(not vertice.contains("cielo_colore(") and not vertice.contains("browser_intorno("), "nel vertice è tornata una lettura del cielo uguale per tutti")
+	# il gemello sul processore guarda nelle stesse direzioni e le mescola allo stesso modo
+	for pezzo: String in ["vec3(-sole.z, 0.0, sole.x) + vec3(1e-5, 0.3, 0.0)", "vec3(sole.x, 0.0, sole.z) + vec3(1e-5, 0.3, 0.0)", "0.33)"]:
+		verifica(testo.get_slice("vec3 browser_intorno()", 1).get_slice("}", 0).contains(pezzo), "browser_intorno() è cambiato (%s): va cambiato anche Cielo.cielo_medio()" % pezzo)
+
+	var cielo: Cielo = (load("res://cielo/cielo.tscn") as PackedScene).instantiate() as Cielo
+	radice.add_child(cielo)
+	var dati: DatiCielo = DatiCielo.new()
+	var visti: Array[Vector3] = []
+	for mondo: Array in [[12.0, 0.0], [6.6, 0.0], [22.0, 0.0], [12.0, 3.0]]:
+		Mondo.tempo = 0.0
+		Mondo.imposta(mondo[0], mondo[1])
+		var dove: String = "ore %.1f, tempo %.0f" % mondo
+		var c: PackedVector3Array = cielo.cielo_medio()
+		for i: int in 2:
+			var p: Color = CieloMedio.immagine.get_pixel(i, 0)
+			verifica(Vector3(p.r, p.g, p.b).distance_to(c[i]) < 0.002 + c[i].length() * 0.002, "%s: il puntino %d è %s, il cielo %s" % [dove, i, p, c[i]])
+		for s: Shader in [Vestito.VERNICE, Vestito.ELICA] as Array[Shader]:
+			verifica(s.get_default_texture_parameter(&"cielo_medio") != null, "%s: %s non riceve il cielo" % [dove, s.resource_path.get_file()])
+		visti.append(c[0])
+	verifica(visti[0].z > visti[0].x and visti[2].length() < visti[0].length() * 0.3 and visti[0].distance_to(visti[3]) > 0.02, "lo zenit segue ora e tempo: %s" % str(visti))
+	# a mezzogiorno sereno lo zenit è la riga più alta della tabella, letta verso +x come fa lo shader
+	Mondo.imposta(12.0, 0.0)
+	var sole: Vector3 = Cielo.sole_vero()
+	verifica(cielo.cielo_medio()[0].distance_to(dati.colore_cielo(sole.y, Vector2(sole.x, sole.z).normalized().x, 1.0)) < 0.002, "lo zenit non è quello della tabella")
+	cielo.free()
+	verifica(Vestito.VERNICE.get_default_texture_parameter(&"cielo_medio") == null, "senza cielo lo shader deve tornare a calcolare da sé")
+	Mondo.imposta(11.0, 0.0)

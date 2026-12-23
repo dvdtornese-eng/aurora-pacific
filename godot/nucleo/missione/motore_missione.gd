@@ -34,7 +34,10 @@ var _pallottole: Array = []                       ## le condizioni «evento» ch
 func prepara(d: Dictionary, mondo: MondoSim) -> void:
 	dati = d
 	_raccogli(dati)
-	if _misurate.any(func(c: Dictionary) -> bool: return c["tipo"] == "nascosto"):
+	var si_nasconde: bool = _misurate.any(func(c: Dictionary) -> bool: return c["tipo"] == "nascosto")
+	# altrove le nuvole stanno solo al largo; dove servono per nascondersi restano dov'erano
+	(load("res://nuvole/meteo.gd") as GDScript).set(&"nascondiglio", si_nasconde)
+	if si_nasconde:
 		mondo.nuvola(Vector3.ZERO, 0.0)
 
 
@@ -378,7 +381,8 @@ func vera(c: Dictionary, b: Battaglia) -> bool:
 		"ondata":                                      # un'ondata di una battaglia che non finisce ha fatto quello che poteva: com'è andata?
 			var o: Ondate = b.infinita.ondate
 			var chi: StringName = StringName(c["id"])
-			return o.finita(chi) and o.ultimo[chi].danni <= int(c.get("danni_al_massimo", 1 << 30)) and o.ultimo[chi].tornano >= int(c.get("tornano", 0))
+			return o.finita(chi) and o.ultimo[chi].danni <= int(c.get("danni_al_massimo", 1 << 30)) and o.ultimo[chi].tornano >= int(c.get("tornano", 0)) \
+					and o.ultimo[chi].tornano <= int(c.get("tornano_al_massimo", 1 << 30))
 		"quota":
 			return _estremi(b, StringName(c["chi"]), func(m: Mezzo) -> float: return m.pos.y, c, "sotto_m", "sopra_m")
 		"velocita":

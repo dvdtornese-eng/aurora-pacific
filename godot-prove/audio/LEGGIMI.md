@@ -16,7 +16,7 @@ tetto 32, al massimo 24 voci con 40 aerei + 40 eventi · musica: cambio a 2 batt
 **Che cosa e' finto o derivato**
 - Strato «alto» del radiale: non c'e' una registrazione, e' l'anello basso accelerato e saturato.
 - Fruscio, clic di squelch e di interfaccia: fabbricati dallo script. Voci: Kokoro-82M, gia' nel gioco.
-- Licenze: quelle di CREDITS.md del gioco (Pixabay, Freesound CC0, Kokoro Apache 2.0).
+- Licenze: quelle di CREDITS.md del gioco. Dal 23/12 i tre brani Pixabay che `prepara_suoni.py` leggeva non ci sono più: il prototipo non si rifà così com'è.
 
 **Limiti**
 - Misurato, MAI ascoltato: timbro, gusto del mix, giunzioni degli anelli, stacchi della musica, voci.

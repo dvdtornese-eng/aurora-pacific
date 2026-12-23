@@ -13,8 +13,9 @@ segue: **tutto ciò che definisce una missione sta nei dati**, non nel codice. L
 | Ora, tempo, foschia, vento, mappa (fra quelle pronte) | missione | sì |
 | Nemici: quanti, quanto bravi, quanti ti attaccano insieme, contraerea | missione | sì |
 | Obiettivi, stelle, che cosa succede e quando (inneschi) | missione | no |
-| Titolo, luogo, briefing, obiettivi, stelle, finale | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua (il finale solo nelle missioni nuove, per ora); la radio no |
-| Filmato d'apertura | filmati | no |
+| Titolo, luogo, briefing, obiettivi, stelle, finale | testi della missione (`testi` nella bozza) | sì, con parole tue in ogni lingua (il finale solo nelle missioni nuove, per ora) |
+| Filmato d'apertura | `apertura` nella bozza | sì: nessuno, quello della missione, o fino a quattro riprese scelte (di chi, come, quanti secondi); l'ultima passa ai comandi |
+| Radio | `testi` (frasi del gioco riscritte), `radio` + inneschi (frasi nuove) | sì: chi parla, parole (16 al massimo), quando (secondi, nemici caduti, vicino a, obiettivo); le frasi tue si leggono senza voce |
 | Battaglia aperta di Midway | `dati/modi/midway.json` | sì: la tua versione si gioca con «Gioca» o pubblicata; quella del gioco per tutti non cambia |
 
 ## Che cosa è ancora nel codice
@@ -49,4 +50,5 @@ Sul sito non c'è Node: il controllo del punto 2 gira nel browser, e il server c
 7. **Fatto**: obiettivi delle missioni nuove: abbattere, scortare, difendere una nave o l'aeroporto, affondare, colpire a terra,
    atterrare, appontare. Il gioco vero li gioca nelle prove (`godot/prove/base/prova_nuove.gd`).
 8. **Fatto**: lo scenario di Midway dallo studio online, con la prova nel gioco (`godot/prove/base/prova_bozza.gd`).
-9. Poi: filmato d’apertura e frasi alla radio nelle missioni tue.
+9. **Fatto**: filmato d’apertura e radio nelle missioni tue (`laboratorio/scena.mjs`; il gioco li legge in
+   `godot/avvio/bozza.gd`, prove `scena_nuova.json`).

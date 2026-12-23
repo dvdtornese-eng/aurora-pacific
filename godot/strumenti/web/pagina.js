@@ -9,6 +9,7 @@
 	const BROTLI = (() => { try { new DecompressionStream('brotli'); return !localStorage.getItem(SOLO_GZIP); } catch (e) { return false; } })();
 	for (const f of [...Object.values(config.file), ...Object.values(config.pacchetti || {})]) {
 		f.come = BROTLI && f.br ? 'brotli' : 'gzip';
+		f.gz = f.pezzi;
 		if (f.come === 'brotli') f.pezzi = f.br;
 	}
 	const elemento = (id) => document.getElementById(id);
@@ -127,11 +128,13 @@
 	// nomi e niente invii. La schermata la vede l'amministratore (lo dice il gioco) o chi ha aperto il gioco con ?misure=1 (?misure=0 toglie).
 	const MISURE = 'aurora-pacific-3d-misure', PERMESSE = MISURE + '-si';
 	const conto = () => ({ n: 0, ms: 0, peggio: 0, blocchi: 0, isto: {} });
-	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0 });
+	const vuote = () => ({ versione: config.versione, da: Date.now(), volo: conto(), menu: conto(), aperture: [], volte: 1, cadute: 0, wasm: 0, js: 0, scala: 0, scalaMin: 0 });
 	let misure = leggi(MISURE), alMenu = false, prima = 0, foglioMisure = null;
 	if (misure && misure.versione === config.versione) misure.volte++; else misure = vuote();
 	const permetti = (si) => { try { if (si) localStorage.setItem(PERMESSE, '1'); else localStorage.removeItem(PERMESSE); } catch (e) { /* senza memoria non si ricorda */ } };
 	if (domanda.has('misure')) permetti(domanda.get('misure') !== '0');
+	// quanta risoluzione sta usando il disegno 3D (lo dice il gioco: scende da sola se i fotogrammi non arrivano)
+	const scalaDisegno = (s) => { misure.scala = s; misure.scalaMin = misure.scalaMin ? Math.min(misure.scalaMin, s) : s; };
 	const salvaMisure = () => {
 		misure.wasm = Math.max(misure.wasm, punto().mega);
 		if (performance.memory) misure.js = Math.max(misure.js, Math.round(performance.memory.usedJSHeapSize / 1e6));
@@ -172,6 +175,7 @@
 			['Volo misurato', Math.floor(m.volo.ms / 60000) + ' min ' + Math.floor(m.volo.ms / 1000) % 60 + ' s'],
 			['Apertura fino al menu', a.length ? 'ultima ' + a[a.length - 1] + ' s · la più lunga ' + Math.max(...a) + ' s' : 'non ancora'],
 			['In volo', fotogrammi(m.volo)],
+			['Nitidezza del disegno', m.scala ? 'adesso ' + Math.round(100 * m.scala) + '% · la più bassa ' + Math.round(100 * m.scalaMin) + '%' : 'non ancora'],
 			['Blocchi in volo', m.volo.n ? 'il più lungo ' + Math.round(m.volo.peggio) + ' ms · ' + m.volo.blocchi + ' oltre un decimo di secondo' : 'non ancora'],
 			['Nel menu', fotogrammi(m.menu)],
 			['Memoria del gioco', 'al massimo ' + mb(m.wasm) + (m.js ? ' · pagina ' + mb(m.js) : '')],
@@ -197,9 +201,20 @@
 
 	// ---------------------------------------------------------------- il video di presentazione, mentre il gioco si scarica
 	// Non fa aspettare nessuno: appena il gioco è pronto lascia il posto. Parte muto, perché i telefoni non fanno suonare una pagina prima
-	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso.
+	// di un tocco; se il telefono risparmia batteria o dati resta la prima immagine, e va bene lo stesso. Resta l'immagine anche con la rete
+	// lenta: i 6 MB del video scenderebbero insieme al gioco e lo farebbero aspettare di più (Davide, 23/12: «c'è pochissima banda»)
 	const video = elemento('presentazione'), tastoAudio = elemento('audio'), inPiedi = matchMedia('(orientation: portrait)');
-	let coiVideo = false;
+	let coiVideo = false, soloH264 = false;
+	// la copia HEVC, se il browser la sa aprire (iPhone, iPad, Mac): stessa immagine, meno byte. Se poi non parte si passa all'altra
+	const quale = (v) => v.leggero && !soloH264 && video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"') ? v.leggero : v.video;
+	const solito = () => {
+		if (!coiVideo || soloH264 || !video.getAttribute('src')) return;
+		soloH264 = true;
+		video.src = config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'].video;
+		video.play().catch(() => {});
+	};
+	video.addEventListener('error', solito);
+	video.addEventListener('loadedmetadata', () => { if (!video.videoWidth) solito(); });      // suono senza immagine: non è partito
 	function mettiVideo() {
 		const v = config.presentazione && config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale'];
 		if (!v || attesa.classList.contains('guasto')) return;
@@ -209,9 +224,13 @@
 		video.hidden = false;
 		video.style.backgroundImage = 'url("' + v.foto + '")';     // non «poster»: resta anche sotto un video che non parte
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
-		video.src = v.video;
-		if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
-		video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+		reteRegge().then((regge) => {
+			// intanto il gioco può essere già pronto, o il telefono girato dall'altra parte
+			if (!regge || !coiVideo || v !== config.presentazione[inPiedi.matches ? 'verticale' : 'orizzontale']) return;
+			video.src = quale(v);
+			if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
+			video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
+		});
 	}
 	/** lo toglie e gli fa mollare la memoria: da qui in poi serve tutta al gioco */
 	function togliVideo() {
@@ -397,6 +416,7 @@
 		misureVisibili: () => { try { return !!localStorage.getItem(PERMESSE); } catch (e) { return false; } },
 		permettiMisure: () => permetti(true),
 		misure: () => mostraMisure(),
+		scala: scalaDisegno,
 		densita: () => window.devicePixelRatio || 1,
 		/** spazio di tacca, angoli e barra Home, in punti CSS */
 		margini() {
@@ -428,6 +448,8 @@
 			if (ripresa) { ripresa.buttata = true; ripresa.ferma(); }
 			ripresa = filmato = null;
 		},
+		/** un telefono (non un tablet né un computer): il gioco gli fa arrivare le immagini ridotte dei mezzi degli altri */
+		telefono: () => /iPhone|iPod/.test(navigator.userAgent) || (/Android/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent)),
 		/** i pacchetti che il gioco può chiedere mentre va: {nome: {scaricare, disco}} in byte, come testo */
 		pacchetti: () => JSON.stringify(Object.fromEntries(Object.entries(config.pacchetti || {}).map(
 			([nome, f]) => [nome, { scaricare: f.pezzi.reduce((a, p) => a + p.byte, 0), disco: f.byte }]))),
@@ -460,11 +482,35 @@
 	const DISPENSA = 'aurora-pacific-3d';
 	const dispensa = 'caches' in window ? caches.open(DISPENSA).catch(() => null) : Promise.resolve(null);
 	const tenuti = new Set();                       // i pezzi già sul dispositivo
-	dispensa.then((d) => d && d.keys()).then((k) => { for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, '')); }).catch(() => {});
+	dispensa.then((d) => d && d.keys()).then((k) => {
+		for (const r of k || []) tenuti.add(r.url.replace(/^.*\/(?=pezzi\/)/, ''));
+		// un pacchetto già sul dispositivo nella copia gzip (preso quando non c'era ancora quella brotli) si tiene: non si riscarica
+		for (const f of Object.values(config.pacchetti || {})) {
+			if (f.come === 'brotli' && f.gz.every((p) => tenuti.has(p.nome))) { f.come = 'gzip'; f.pezzi = f.gz; }
+		}
+	}).catch(() => {});
 	const prendiVero = window.fetch.bind(window);
 	const primi = Object.values(config.file).flatMap((f) => f.pezzi);
 	const daScaricare = primi.reduce((n, p) => n + p.byte, 0);
 	const scesi = {};                               // nome del pezzo → byte arrivati
+
+	// quanto va la rete, contando solo ciò che scende davvero da lì (Safari non lo dice). Si guarda un attimo dopo il primo byte; ciò che è
+	// già sul dispositivo, o arriva tutto subito, vale come rete buona
+	const LENTA = 1.2e6, MISURA = 1500;             // byte al secondo (circa 10 megabit), millisecondi
+	const rete = { byte: 0, da: 0 };
+	let reggeRete = null;
+	function reteRegge() {
+		if (!reggeRete) reggeRete = new Promise((fatto) => {
+			const guarda = setInterval(() => {
+				const tutto = primi.every((p) => scesi[p.nome] === p.byte);
+				const durata = rete.da ? performance.now() - rete.da : 0;
+				if (!tutto && durata < MISURA) return;
+				clearInterval(guarda);
+				fatto(durata < MISURA / 3 || rete.byte * 1000 / durata >= LENTA);
+			}, 100);
+		});
+		return reggeRete;
+	}
 	const statoPacchetti = {};
 	let dallaRete = false;                          // si è fermato perché un pezzo non arrivava, non perché non si apriva
 	let motore = null, motoreAcceso = false;
@@ -534,6 +580,8 @@
 					dati.set(value, n);
 					n += value.length;
 					scesi[p.nome] = n;
+					if (!rete.da) rete.da = performance.now();
+					rete.byte += value.length;
 					avanza();
 				}
 				if (n !== p.byte) throw new Error('interrotto a ' + n + ' su ' + p.byte);
@@ -600,6 +648,8 @@
 		}).catch((e) => {
 			console.error('pacchetto ' + nome + ': ' + e.message);
 			if (e instanceof Superata) rinnova();
+			// sessione del sito scaduta a gioco aperto: «riprova» dal gioco non basterebbe mai, serve rientrare
+			else if (e instanceof SenzaAccesso) guasto(t('accesso'), t('entra'), entra);
 			statoPacchetti[nome] = -1;
 		});
 	}

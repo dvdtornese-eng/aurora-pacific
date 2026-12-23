@@ -22,10 +22,17 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
   la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
 - **Col dito** (telefono): un oggetto si sposta solo dopo averlo toccato; trascinando altrove si gira la carta, con due dita si
   stringe e si sposta.
+- **Sul telefono diritto** il pannello sotto la carta si allarga col tasto in cima (e da solo quando si scrive).
+- **Area di volo**: mettendo qualcosa poco più in là del cerchio tratteggiato l'area si allarga (fino a 26 km dal centro).
 - **Barra degli strumenti**: nave, aeroporto, edificio, contraerea, caccia, bombardieri, partenza, punto, gomma (negli scenari di
   battaglia anche flotta e mezzi a terra). Per i bombardieri si toccano sulla carta da dove partono e che cosa colpiscono.
 - **La missione** (a destra, senza niente di scelto): titolo, ora, tempo, foschia, vento, bravura e numero dei nemici, quanti ti
   attaccano insieme, contraerea, mappa.
+- **La radio** (in fondo a «La missione»): «Aggiungi una frase» (chi parla, al massimo 16 parole, quando: dopo un po' di secondi,
+  quando cadono nemici, quando ti avvicini a qualcosa, quando un obiettivo è deciso). Si riscrivono anche le frasi del gioco. Le
+  frasi tue o riscritte si leggono soltanto: la voce registrata diceva altro.
+- **Il filmato d'apertura**: nessuno, quello della missione di partenza, o fino a quattro riprese scelte (di chi, da dove, quanti
+  secondi). Finisce sempre sul tuo aereo e passa ai comandi.
 - **Prova** (e ogni salvataggio di una missione): il controllo del gioco, lo stesso delle 80 missioni, e la prova automatica con i
   piloti di prova. Errori = il gioco non la saprebbe leggere. Avvisi = come va a finire (per esempio «un giocatore medio perde»).
 

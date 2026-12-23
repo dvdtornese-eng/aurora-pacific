@@ -23,7 +23,10 @@ const ROTTA: Array = [
 ]
 
 
+## qui si provano forme, densità e nascondigli: le nuvole vicine ci sono come nelle missioni in cui ci si nasconde. Che altrove
+## stiano solo al largo lo prova prova_nuvole_al_largo.gd
 func _monta() -> Nuvole:
+	Meteo.nascondiglio = true
 	var n := (load("res://nuvole/nuvole.tscn") as PackedScene).instantiate() as Nuvole
 	radice.add_child(n)
 	n.imposta_profilo(load("res://profili/mobile.tres") as ProfiloGrafico)
@@ -31,6 +34,7 @@ func _monta() -> Nuvole:
 
 
 func _ripristina() -> void:
+	Meteo.nascondiglio = false
 	Mondo.tempo = 0.0
 	Mondo.metti_origine(Vector3.ZERO)
 	Mondo.imposta(11.0, 0.0)
@@ -43,10 +47,14 @@ func prova_campo_di_bel_tempo() -> void:
 	nota("disposizione fatta in %d ms: %d nuvole, coperto il %.0f%%" % [Time.get_ticks_msec() - inizio, m.nuvole.size(), m.copertura * 100.0])
 	verifica(m.copertura >= 0.12 and m.copertura <= 0.16, "a livello 0 il cielo coperto è fra 12 e 16%% (%.2f)" % m.copertura)
 	# 22/12, Davide: «va bene anche la metà delle nuvole» (erano 1369, 2136, 2367 e 2213 ai livelli 0-3)
-	for voce: Array in [[0.0, 750], [1.0, 1150], [2.0, 1300], [3.0, 1100]]:
+	for voce: Array in [[0.0, 750, 1369], [1.0, 1150, 2136], [2.0, 1300, 2367], [3.0, 1100, 2213]]:
 		var quante := Meteo.new()
 		quante.genera(voce[0], Mondo.vento)
 		verifica(quante.nuvole.size() <= voce[1], "a livello %.0f le nuvole sono al più %d (%d)" % [voce[0], voce[1], quante.nuvole.size()])
+		# circa la metà vale anche dall'altra parte: non meno di 40 su 100 di quelle di allora (il temporale oggi è al 44)
+		var parte: float = float(quante.nuvole.size()) / voce[2]
+		nota("livello %.0f: %d nuvole, il %.0f%% di quelle del 22/12 (%d)" % [voce[0], quante.nuvole.size(), parte * 100.0, voce[2]])
+		verifica(parte >= 0.40, "a livello %.0f le nuvole sono circa la metà, non molte meno (%d su %d)" % [voce[0], quante.nuvole.size(), voce[2]])
 	var piccole: int = 0
 	var grandi: int = 0
 	for n: Dictionary in m.nuvole:

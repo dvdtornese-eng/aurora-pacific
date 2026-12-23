@@ -49,6 +49,7 @@ const BATTAGLIA: PackedStringArray = ["effetti/scoppi/ricette.gd", "effetti/armi
 	"effetti/chiazze/chiazze.gd", "effetti/scie/scie_mare.gd", "effetti/navi.gd", "effetti/colonne/colonne.gd", "nucleo/ia/formazione.gd",
 	"nucleo/ia/squadriglia.gd"]
 const RICETTE: String = "res://effetti/scoppi/ricette.gd"
+const PARACADUTISTA: String = "res://personaggi/paracadutista.gd"   ## per percorso, come BATTAGLIA
 const RESPIRO: int = 6                   ## fotogrammi fra uno script e l'altro
 static var _letti: Array[Script] = []    ## se no Godot li dimentica
 
@@ -236,6 +237,8 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 			volti = personaggi()
 		elif not gia_visti.has("volto:" + Scorta.volto(_missione)):
 			volti = [Scorta.volto(_missione)]
+		# un volto che arriva a volo cominciato (battaglie libere sul telefono) non si chiama adesso: si scaricherebbe prima del decollo
+		volti = volti.filter(func(c: StringName) -> bool: return not Pacchetti.deve_arrivare("res://personaggi/%s/%s.tscn" % [c, c]))
 	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
 	_solo_menu = menu and not volo
 	for chi: StringName in personaggi():
@@ -245,6 +248,9 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 		elif volti.has(chi) and not da_caricare.has(via):
 			da_caricare.append(via)
 	for via: String in da_caricare:
+		# sul telefono una parte arriva a volo cominciato: chiederla adesso fallirebbe, e Godot ricorderebbe il fallimento
+		if Pacchetti.deve_arrivare(via):
+			continue
 		_passo("carica:" + via, &"carica", func() -> void: ResourceLoader.load_threaded_request(via), _caricata.bind(via))
 	if menu:
 		_passi_hangar()
@@ -357,7 +363,8 @@ func _caricata(via: String) -> bool:
 			return false
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_metti_via(ResourceLoader.load_threaded_get(via))
-		_:   # in sottofondo non è andata: si carica qui
+		_:   # in sottofondo non è andata: si libera la richiesta, se no il caricamento dopo riceve lo stesso errore, e si carica qui
+			ResourceLoader.load_threaded_get(via)
 			_metti_via(load(via))
 	return true
 
@@ -436,6 +443,9 @@ func _passi_volo(armi: bool, del_tempo: Array[StringName]) -> void:
 	for squadra: int in squadre_con_pilota(_missione, _partita):
 		if armi or not gia_visti.has("pilota:%d" % squadra):
 			_passo("pilota:%d" % squadra, &"volo", _pilota.bind(squadra))
+	# chi si lancia nasce a metà battaglia: il suo programma grafico si compilava lì, e di nuovo al lancio dopo (Safari, 23/12)
+	if armi or not gia_visti.has("volo:paracadute"):
+		_passo("volo:paracadute", &"volo", _paracadute)
 	for tipo: StringName in ordigni_da_preparare(_partita):
 		if not armi and gia_visti.has("ordigno:" + tipo):
 			continue
@@ -539,6 +549,17 @@ func _pilota(squadra: int) -> void:
 		var p: PilotaInCabina = PilotaInCabina.per_squadra(squadra)
 		_vista(&"volo").add_child(p)
 		p.siedi(_davanti(0.0, lontano))
+
+
+## chi si lancia col paracadute, a calotta aperta: uno per squadra da vicino e uno oltre lo stacco, dove la figura è un'altra
+func _paracadute() -> void:
+	var stacco: float = maxf(35.0, float(_costante(PARACADUTISTA, "LONTANO_DA")) * _profilo.mezzi_dettaglio)
+	for squadra: int in [Mezzo.USA, Mezzo.GIAPPONE]:
+		for lontano: float in [22.0, stacco + 30.0]:
+			var p: Node3D = (load(PARACADUTISTA) as GDScript).new() as Node3D
+			_vista(&"volo").add_child(p)
+			p.set(&"aperta", 1.0)
+			p.call(&"prepara", squadra, _davanti(-6.0 + 4.0 * squadra, lontano, -4.0), Vector3.ZERO, _profilo)
 
 
 static func _costante(via: String, nome: String) -> Variant:

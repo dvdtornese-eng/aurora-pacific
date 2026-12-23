@@ -5,6 +5,7 @@
  "kill_cam_mondo_db": -9.0,
  "radio_abbassa_db": -16.0,
  "radio_motori_db": -10,
+ "motori_sotto_i_miei_spari_db": -4,
  "voce_db": 2.0,
 
  "radio": {
@@ -38,11 +39,11 @@
  },
 
  "suoni": {
-  "mia_mg50": { "file": ["mg50_mia"], "bus": "Armi", "db": -8, "priorita": 92, "anello": true, "_cadenza": "12,5 colpi/s [DA VERIFICARE]" },
+  "mia_mg50": { "file": ["mg50_mia"], "bus": "Armi", "db": -2.5, "priorita": 92, "anello": true, "_cadenza": "8 colpi/s, come le botte che si vedono" },
   "mia_mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -8, "priorita": 80, "insieme": 2 },
-  "mia_mg77": { "file": ["mg77_mia"], "bus": "Armi", "db": -7.5, "priorita": 92, "anello": true, "_cadenza": "15 colpi/s [DA VERIFICARE]" },
+  "mia_mg77": { "file": ["mg77_mia"], "bus": "Armi", "db": -3, "priorita": 92, "anello": true, "_cadenza": "10 colpi/s, come le botte che si vedono" },
   "mia_mg77_coda": { "file": ["mg77_coda"], "bus": "Armi", "db": -7.5, "priorita": 80, "insieme": 2 },
-  "mia_cannone20": { "file": ["cannone20_mia"], "bus": "Armi", "db": -4.5, "priorita": 93, "anello": true, "_cadenza": "8 colpi/s [DA VERIFICARE]" },
+  "mia_cannone20": { "file": ["cannone20_mia"], "bus": "Armi", "db": -0.5, "priorita": 93, "anello": true, "_cadenza": "6 colpi/s, come le botte che si vedono" },
   "mia_cannone20_coda": { "file": ["cannone20_coda"], "bus": "Armi", "db": -4.5, "priorita": 80, "insieme": 2 },
   "mg50": { "file": ["mg50"], "bus": "Armi", "db": -6.8, "unit": 60, "max": 2500, "priorita": 55, "anello": true, "insieme": 4 },
   "mg50_coda": { "file": ["mg50_coda"], "bus": "Armi", "db": -7.8, "unit": 60, "max": 2500, "priorita": 40, "insieme": 3 },
@@ -70,7 +71,9 @@
   "schianto_terra_mio": { "file": ["schianto_terra1", "schianto_terra2"], "bus": "Effetti", "db": -3, "priorita": 97, "insieme": 1 },
   "torsione": { "file": ["torsione"], "bus": "Effetti", "db": -2.5, "tono_var": 0.05, "unit": 200, "max": 5000, "priorita": 72, "insieme": 2 },
   "cannone_navale": { "file": ["cannone_navale"], "bus": "Effetti", "db": -5.7, "tono_var": 0.06, "unit": 250, "max": 9000, "priorita": 58, "insieme": 4, "pausa": 0.1 },
-  "cannone_contraereo": { "file": ["cannone_navale"], "bus": "Effetti", "db": -7.5, "tono": 1.35, "tono_var": 0.06, "unit": 150, "max": 6000, "priorita": 46, "insieme": 3, "pausa": 0.12 },
+  "cannone_navale_lontano": { "file": ["cannone_navale_lontano"], "bus": "Effetti", "db": -8, "tono_var": 0.06, "unit": 700, "max": 12000, "priorita": 50, "insieme": 3, "pausa": 0.2 },
+  "cannone_contraereo": { "file": ["contraerea1", "contraerea2"], "bus": "Effetti", "db": -7.5, "tono_var": 0.06, "unit": 150, "max": 6000, "priorita": 46, "insieme": 3, "pausa": 0.12 },
+  "cannone_contraereo_lontano": { "file": ["contraerea_lontana"], "bus": "Effetti", "db": -10, "tono_var": 0.08, "unit": 500, "max": 9000, "priorita": 38, "insieme": 2, "pausa": 0.25 },
   "sirena": { "file": ["sirena"], "bus": "Ambiente", "db": -2, "unit": 3000, "max": 14000, "priorita": 80, "insieme": 1, "pausa": 40, "chiaro": true },
   "allarme_nave": { "file": ["allarme_nave"], "bus": "Ambiente", "db": -3, "unit": 2000, "max": 10000, "priorita": 70, "insieme": 1, "pausa": 25, "chiaro": true },
   "sgancio": { "file": ["aggancio"], "bus": "Effetti", "db": -7, "tono_var": 0.05, "unit": 20, "max": 300, "priorita": 45, "insieme": 2 },
@@ -133,7 +136,7 @@
   "SILURO_IN_ACQUA": { "suoni": ["tuffo"] },
   "RIMBALZO": { "suoni": ["tuffo"], "per_nome": { "nave": ["lamiera"], "diretta": ["lamiera"] } },
   "SILURO_A_SEGNO": { "suoni": ["siluro", "colonna"], "lontano": ["esplosione_lontana"], "da_metri": 1200, "a_vuoto": ["lamiera"] },
-  "SALVA_NAVE": { "suoni": ["cannone_navale"] },
+  "SALVA_NAVE": { "suoni": ["cannone_navale"], "lontano": ["cannone_navale_lontano"], "da_metri": 1200 },
   "NAVE_COLPITA": { "suoni": ["strappo", "allarme_nave"] },
   "NAVE_AFFONDA": { "suoni": ["torsione", "allarme_nave"] },
   "TOCCO": { "suoni": ["tocco", "stridio"], "su_di_me": ["tocco_mio", "stridio_mio"], "per_nome": { "mare": ["acqua"] } },
@@ -156,6 +159,10 @@
  "armi": {
   "_come_si_legge": "Il nome dell'arma (evento SPARO) è riconosciuto dal primo pezzo di testo che contiene; altrimenti conta la squadra di chi spara (0 Giappone, 1 USA). tenuta = secondi senza SPARO dopo i quali la raffica finisce. colpi_singoli = i cannoni delle batterie: un colpo per ogni SPARO, non una raffica.",
   "colpi_singoli": { "cannone_navale_127": "cannone_navale", "flak_76": "cannone_contraereo" },
+    "colpi_lontani": {
+      "cannone_navale": { "lontano": ["cannone_navale_lontano"], "da_metri": 1200 },
+      "cannone_contraereo": { "lontano": ["cannone_contraereo_lontano"], "da_metri": 900 }
+    },
   "tenuta": 0.16,
   "riconosci": [["hispano", "cannone20"], ["ho103", "mg50"], ["an_30", "mg77"], ["20", "cannone20"], ["99", "cannone20"], ["cannon", "cannone20"], ["77", "mg77"], ["97", "mg77"], ["127", "mg50"], ["50", "mg50"], ["m2", "mg50"]],
   "per_squadra": ["mg77", "mg50"]

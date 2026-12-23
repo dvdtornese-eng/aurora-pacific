@@ -89,13 +89,32 @@ vec3 browser_intorno() {
 	return mix(cielo_colore(normalize(vec3(-sole.z, 0.0, sole.x) + vec3(1e-5, 0.3, 0.0))), cielo_colore(normalize(vec3(sole.x, 0.0, sole.z) + vec3(1e-5, 0.3, 0.0))), 0.33);
 }
 
+// Lo zenit e l'orizzonte medio sono uguali per tutti i vertici del fotogramma: il processore li scrive in due puntini (Cielo, con
+// mezzi/materiali/cielo_medio.gd) e a ogni vertice si risparmiano tre letture del cielo. Senza (immagine di ripiego 4x4: ferite,
+// rottami, scritte, o niente cielo montato) si calcolano qui come prima
+uniform sampler2D cielo_medio : hint_default_black, filter_nearest, repeat_disable;
+
+vec3 browser_zenit() {
+	if (textureSize(cielo_medio, 0).x == 2) {
+		return texelFetch(cielo_medio, ivec2(0, 0), 0).rgb;
+	}
+	return cielo_colore(vec3(0.0, 1.0, 0.0));
+}
+
+vec3 browser_orizzonte() {
+	if (textureSize(cielo_medio, 0).x == 2) {
+		return texelFetch(cielo_medio, ivec2(1, 0), 0).rgb;
+	}
+	return browser_intorno();
+}
+
 // le varying si possono scrivere solo dentro vertex() e fragment(): queste sono macro
 #define BROWSER_VERTICE(normale_mondo) \
 	v_asse = normalize(mat3(VIEW_MATRIX) * (mat3(MODEL_MATRIX) * vec3(0.0, 0.0, 1.0))); \
 	v_ala = normalize(mat3(VIEW_MATRIX) * (mat3(MODEL_MATRIX) * vec3(0.0, 1.0, 0.0))); \
 	v_pelle = VERTEX; \
-	v_cielo_su = cielo_colore(vec3(0.0, 1.0, 0.0)); \
-	v_cielo_giu = browser_intorno(); \
+	v_cielo_su = browser_zenit(); \
+	v_cielo_giu = browser_orizzonte(); \
 	v_cielo_qui = browser_cielo(normalize(normale_mondo), v_cielo_su, v_cielo_giu); \
 	v_cielo_su = browser_ambiente(mix(v_cielo_su, v_cielo_giu, 0.5), true); \
 	v_cielo_giu = browser_ambiente(v_cielo_giu * BROWSER_MARE, true);

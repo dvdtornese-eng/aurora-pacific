@@ -12,7 +12,7 @@ const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", 
 ## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
 	&"atollo": "The whole battle: go where you like.",
-	&"scuola": "Ten easy steps, three minutes.",
+	&"scuola": "Nine easy steps, two minutes.",
 	&"dogfight": "Three waves and an ace.",
 	&"sopravvivenza": "Keep your carrier afloat.",
 	&"libera": "Sink the enemy carrier.",
@@ -43,8 +43,11 @@ static func voli() -> Array[StringName]:
 	return MODALITA.filter(func(m: StringName) -> bool: return m != &"scuola" or Modi.ha(m))
 
 
-## la riga sotto il nome di un volo libero
+## la riga sotto il nome di un volo libero. La battaglia aperta, quando c'è un'occasione, ha la sua, già nella lingua di chi gioca
 static func spiega(m: StringName) -> String:
+	var sua: String = ModoAtollo.riga_del_menu(Traduzioni.lingua) if m == &"atollo" else ""
+	if sua != "":
+		return sua
 	return SPIEGA_GIORNO[ModoSopravvivenza.sfida_di(ModoSopravvivenza.oggi())] if m == &"giorno" else SPIEGA[m]
 
 
@@ -64,7 +67,7 @@ static func richiesta() -> Dictionary:
 ## aspetta meno. I voli liberi no: il posto si tira a sorte alla partenza
 static func anticipa() -> void:
 	if modalita == &"campagna" and Pacchetti.a_pezzi():
-		Pacchetti.anticipa(Pacchetti.della_missione(Campagna.missione(missione)))
+		Pacchetti.anticipa(Pacchetti.in_ordine(Campagna.missione(missione)))
 
 
 ## le missioni della campagna che si possono giocare davvero, in ordine. Si cercano una volta sola: leggono tutti i dati

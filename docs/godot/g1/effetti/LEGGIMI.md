@@ -69,6 +69,8 @@ disegna il fotogramma e li rimette subito: nuvole, missione e simulazione leggon
 | Texture degli effetti | 12 MB (38 su PC), la prova si ferma sopra | 11,5 MB (34,5 su PC: erano 66) |
 | Forza massima del colore | 2,0 (oltre, il renderer Mobile taglia) | nella ricetta |
 | Lettura di profondità o schermo | mai | nessuna |
+| Il peggio tutto insieme, sul telefono (12 aerei che bruciano, ogni evento tre volte) | 45 chiamate, 3.500 particelle: `prova_il_peggio_sta_nel_tetto` | 31 chiamate, 2.700 |
+| Processore degli effetti in una battaglia vera (`prove/effetti/peso.tscn`, 30 al secondo) | niente scatti: maglie e shader presi all'inizio | media 0,5 ms qui (computer), peggiore 12 ms |
 | Chiamate in tutto, missione op3-m1 senza strumenti | | da 14 a 86, aerei compresi |
 | Chiamate in tutto, op3-m3 con una portaerei che affonda, senza strumenti | | da 30 a 32, circa 250.000 triangoli |
 | Chiamate in tutto, op1-s1 con gli strumenti | 400 | da 216 a 228 (Mac 291) |
@@ -107,8 +109,10 @@ Misurato il 22/12 in Chrome: al massimo 24 chiamate di disegno per tutta la scen
 - Un colpo di mitragliatrice vive 2,2 secondi nel nucleo, ma la sua **luce** 0,8-1,2 (`brucia` in `Traccianti.TIPI`), poi arrossa, sfarfalla, cala più in
   fretta (`CEDE`) e si spegne. La contraerea brucia 6-9 secondi. Dietro resta 0,75 secondi un filo di fumo (`FILO`) che si torce e si dirada.
 - `FILO`, `CEDE` e `G` sono scritti sia in `traccianti.gd` sia nello shader: la prova si ferma se non sono uguali.
-- Chi gioca vede i suoi colpi due volte più fitti: ogni colpo del nucleo sono quattro colpi veri, e da qui ne parte un secondo a metà dell'intervallo
-  (`gemello`). È solo disegno: si ferma dove si ferma il colpo del nucleo.
+- 23/12, Davide: «spara molto velocemente, non riesco a capire; grossi, dei triangoloni». Si vede una botta per volta (`Effetti.COLPI_VISTI`: .50 8 al
+  secondo, .30 e 7,7 10, 20 mm 6; a coppie se sparano le due ali), con una vampa per tracciante. Il suono deve tenere lo stesso ritmo. La contraerea no.
+- I traccianti degli aerei si disegnano al 65% della velocità sulla stessa strada (`LENTO`): si fermano dove si ferma il colpo del nucleo, i danni non
+  cambiano. Sono fili lunghi (mai meno di sette mezze larghezze, mai larghi più del 6 per mille dello schermo per lato).
 - Un centro (`_centro`) è un lampo breve e quattro scintille (`lamiera`), e basta: una raffica buona sono venti centri al secondo, e con fumo e
   pezzetti a ogni colpo l'aereo inseguito spariva (Davide, 22/12: «mi piace lo sparo, però meno fumi, meno cose»). Il velo di fumo e i pezzetti
   (`strappo`) e lo scoppio di granata si vedono al massimo ogni 0,7 secondi per aereo (`STRAPPO`); schizza via un colpo su dieci (`RIMBALZI`).

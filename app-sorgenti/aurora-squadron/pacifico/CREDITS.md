@@ -90,7 +90,6 @@ della loro licenza; nella versione per il sito basta questo elenco [DA VERIFICAR
 | C-47 Skytrain in battaglia (gregari): `aereo-c47.glb` (18/12) | Lo stesso modello di Meshy, stretto alla lunghezza vera e ridotto a un atlante 1024 px e circa 7.500 triangoli (`strumenti/alleggerisci-modello.mjs`), con la copia da lontano `lod` di circa 900 (`strumenti/aggiungi-lod.mjs`) | Come il modello da cui viene (riga del modello); credito a Meshy qui e nel menu |
 | Aichi D3A (modello 3D, 25/11) | «Aichi D3A "Val"» di helijah (https://sketchfab.com/helijah), https://sketchfab.com/3d-models/aichi-d3a-val-6f47d38de28b4a879481850b68bca501 — modificato: texture raccolte in un unico atlante (1024 px JPEG), pezzi fusi in una maglia sola, semplificato a circa 4.500 triangoli (`strumenti/alleggerisci-modello.mjs`). File: `src/modelli/aereo-d3a.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
 | USS Indianapolis (modello 3D, 25/11) | «Uss indianapolis» di nathanmiller5wtue (https://sketchfab.com/nathanmiller5wtue), https://sketchfab.com/3d-models/uss-indianapolis-04f313e7be1f4a74b197547c069791a7 — modificato: texture raccolte in un unico atlante (1024 px JPEG), pezzi fusi in una maglia sola, semplificato a circa 9.400 triangoli (`strumenti/alleggerisci-modello.mjs`). Il 2/12 rifatto con `strumenti/rifai-modello.mjs`: forma semplificata a circa 5.500 triangoli, texture nuova cotta dal modello (1024 px JPEG) con le ombre negli angoli e la fascia scura al pelo dell'acqua. File: `src/modelli/nave-indianapolis.glb`. Crediti anche nel menu del gioco | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Mitragliera M71 (modello 3D, 25/11) | «M71 Quad-Mounted Anti-Air Gun» di thecalcman (https://sketchfab.com/calcman), https://sketchfab.com/3d-models/m71-quad-mounted-anti-air-gun-f8be4fd881b8493491362f70f97fa8f2 — modificato: texture in un atlante da 512 px JPEG, pezzi fusi in una maglia sola, semplificato a circa 8.800 triangoli; si vede solo con la qualità alta (`strumenti/alleggerisci-modello.mjs`). Il 2/12 semplificato a circa 4.500 triangoli con `strumenti/rifai-modello.mjs` (texture nuova cotta, 1024 px JPEG, con le ombre negli angoli). File: `src/modelli/terra-m71.glb`. Crediti anche nel menu del gioco | Licenza Standard di Sketchfab (https://sketchfab.com/licenses): si può usare dentro un progetto, anche modificato, ma non ridistribuire il file da solo; scaricato da Davide dalla pagina dell'autore (confermato il 25/11) |
 | Hangar (modello 3D, 6/12) | «Industrial Hangar at Dawn», scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE], file sul Mac in `AURORA PACIFIC/MODELLI AEREI - AURORA PACIFIC/` — modificato il 6/12: il file di Meshy (79 MB) semplificato a circa 2.500 triangoli (punti uniti per posizione e `meshopt`, script di prova `semplifica-forma.mjs`), copia leggera di circa 250 triangoli, ricotto con `strumenti/cuoci-dettagli.mjs`. Prende il posto degli hangar fatti in codice in `src/grafica/terra.js` e `src/grafica/basi.js` (allungato sulla stessa pianta, tinto per quelli giapponesi); si colpisce e crolla come prima. File: `src/modelli/edificio-hangar.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
 | Torre di controllo (modello 3D, 6/12) | «Aerodrome Controller 20 meters tall», scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE], file sul Mac in `AURORA PACIFIC/MODELLI AEREI - AURORA PACIFIC/` — modificato il 6/12: il file di Meshy (27 MB) semplificato a circa 2.500 triangoli, copia leggera di circa 260 triangoli, ricotto con `strumenti/cuoci-dettagli.mjs`. Prende il posto delle torri di controllo fatte in codice (le torrette di guardia restano in codice). File: `src/modelli/edificio-torre.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
 | Rocce (modello 3D, 6/12; fino al 15/12 anche palme, alberi e cespugli) | «Leaning Palm Tree» (29/3/2026), «tree» (11/10/2025) e «Low Poly Rock Formation» (17/11/2026), scaricato da Meshy (https://www.meshy.ai), autore non trovato [DA VERIFICARE], caricati da Davide il 6/12 — modificati il 6/12 con `strumenti/prepara-piante.mjs`: tolto il disco d'erba sotto l'albero, misure vere (palma 9,5 m, albero 11 m, roccia 7 m), ogni modello semplificato in due forme (palma 694 e 168 triangoli, albero 864 e 262, roccia 383 e 76), coordinate della texture rifatte e colore cotto dal file pieno in una texture 512 px JPEG per specie; il tronco della palma e la roccia ritoccati di colore (più grigi). Il cespuglio è la chioma dello stesso albero, bassa e schiacciata (315 e 95 triangoli). Da lontano le piante sono cartoncini, sagome e cartelli fotografati all'avvio da queste forme (`src/grafica/sagome.js`). Prendono il posto di cespugli, alberi a sfere e palme fatti in codice (che restano solo se il file non arriva). Dal 15/12 nel gioco resta solo la roccia: palme, alberi e cespugli sono stati sostituiti da quelli delle due righe qui sotto (i modelli di Meshy restano nella storia di git). File: `src/modelli/piante.glb`. Crediti anche nel menu del gioco | CC0 1.0 se viene dalla Community di Meshy, se no CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) col credito «Model created with Meshy – CC BY 4.0 License»: in tutti e due i casi si può ripubblicare. Credito a Meshy qui e nel menu |
@@ -131,26 +130,25 @@ Scartati: «Tsumeki Island» di qshiro (CC BY 4.0), perché semplificandolo per 
 
 ## Musica e suoni
 
-Dal 25/11 la colonna sonora sono cinque brani scelti da Davide (`src/colonna.js`), ricodificati a 96 kbps senza
-metadati. Scaricati da Davide da Pixabay (confermato il 25/11): Pixabay Content License
-(https://pixabay.com/service/license-summary/), uso libero anche nei giochi, ma i brani non si rivendono da soli. I titoli
-sono ricavati dai nomi dei file [DA VERIFICARE]:
+Dal 23/12 nel gioco non c'è più nessun file Pixabay: Pixabay lascia usare musiche e suoni dentro un progetto ma vieta di
+distribuire i file da soli, e questo repository è pubblico (scelta di Davide del 23/12). Restano solo materiali che si
+possono ripubblicare; `strumenti/controlla-licenze.mjs` ferma la build se ne torna uno. I file tolti restano nella storia
+di git, che non si riscrive.
 
-| Brano | Autore (dal nome del file) | File |
-|---|---|---|
-| Epic 3 [DA VERIFICARE] | senormusica81 | `src/musica/senormusica81-epic-3.mp3` |
-| Combat loop [DA VERIFICARE] | Cyberwave Orchestra | `src/musica/cyberwave-orchestra-combat-loop.mp3` |
-| Air [DA VERIFICARE] | ElectroAnimals | `src/musica/electroanimals-air.mp3` |
-| Combat [DA VERIFICARE] | PlaylistSons | `src/musica/playlistsons-combat.mp3` |
-| Air combat [DA VERIFICARE] | MuzaProduction | `src/musica/muzaproduction-air-combat.mp3` |
+Musica del volo (`src/colonna.js`, secondo l'azione) e del trailer d'apertura (`src/apertura/copione.js`), tutta di
+**Kevin MacLeod** (https://incompetech.com), **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Credito anche
+nel menu (Credits). La prepara `strumenti/musiche-libere.py` dai tagli ad anello del gioco Godot (`godot/audio/suoni/`):
+ripetuti, sfumati in coda, portati a −15,4 LUFS, MP3 96 kbps.
 
-Dal 10/12 (giro 3) il trailer d'apertura (`src/apertura/`) suona `src/musica/apertura-epic-3.mp3`: un taglio di 38,27 s
-dello stesso «Epic 3» di senormusica81 (Pixabay Content License, come sopra), ricodificato a 96 kbps, montato in modo che
-la parte calma accompagni l'inizio, il crescendo cada sull'attacco alla flotta e il colpo più forte dell'orchestra cada
-a 32,57 s, dove il trailer passa al menu (trailer di 36 s). Il credito nel menu (Credits) è quello di senormusica81 già
-scritto per la colonna sonora. Il taglio di 23,5 s del 9/12 non c'è più.
+| Brano | Pagina | File in `src/musica/` | Dove suona |
+|---|---|---|---|
+| Five Armies | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | `kevin-macleod-five-armies.mp3` | volo, fila «battaglia» |
+| Exciting Trailer | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100494 | `kevin-macleod-exciting-trailer.mp3` | volo, fila «battaglia» |
+| The Escalation | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400041 | `kevin-macleod-the-escalation.mp3` | volo, fila «attesa» |
+| Heroic Age | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100848 | `kevin-macleod-heroic-age.mp3` | volo, fila «attesa» |
+| Five Armies (due tagli uniti, 38,3 s) | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | `apertura-macleod.mp3` | trailer d'apertura |
 
-Gli altri suoni del trailer (motori, passaggi, mitragliatrici, cannoncini, colpi a segno, contraerea, scoppi, tuffi in
+I suoni del trailer d'apertura (motori, passaggi, mitragliatrici, cannoncini, colpi a segno, contraerea, scoppi, tuffi in
 mare, mare, vento, fuoco, sirena di bordo, radio) sono 25 registrazioni vere prese da Freesound, tutte con licenza
 **Creative Commons 0** (https://creativecommons.org/publicdomain/zero/1.0/): pubblico dominio, uso commerciale permesso
 anche sull'App Store, nessun obbligo di citarle; le citiamo lo stesso qui e nel menu (Credits). Scaricate il 10/12 dalla
@@ -190,8 +188,9 @@ Testi nostri; il filtro da radio del 1942 (banda 400-2900 Hz, compressione, frus
 `strumenti/voci-trailer.py`, che rifà i file da capo. Credito anche nel menu (Credits). La radio di Freesound qui sopra
 (`radio.mp3`) resta fra i file ma il trailer non la suona più.
 
+
 Dal 6/12 il menu ha una musica sua: tre brani orchestrali di Kevin MacLeod, in ordine casuale (`BRANI_MENU` in
-`src/colonna.js`), mai lo stesso due volte di fila. Prima il menu suonava la parte calma di «Epic 3». Scaricati da
+`src/colonna.js`), mai lo stesso due volte di fila.  Scaricati da
 incompetech.com (catalogo `pieces.json` del sito), licenza Creative Commons Attribuzione 4.0
 (https://creativecommons.org/licenses/by/4.0/): uso commerciale permesso, anche in un gioco venduto sull'App Store,
 con il credito scritto così: «Music: [titolo] by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By
@@ -205,128 +204,20 @@ uscita in dissolvenza; «Americana» parte 0,5 s dopo per togliere il silenzio i
 | Americana (2012) | Kevin MacLeod | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200092 | `src/musica/kevin-macleod-americana.mp3` |
 | Thaxted (Holst) | Gustav Holst (1921, pubblico dominio), arrangiamento e registrazione di Kevin MacLeod | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100051 | `src/musica/kevin-macleod-thaxted.mp3` |
 
-Dal 15/12 (giro «spari ed effetti», `src/audio/`) il gioco suona registrazioni vere e la musica di volo ha undici brani
-in più (sedici in tutto, scelti secondo l'azione da `src/colonna.js`). Tutto scaricato da Davide da **Pixabay** il 14/12
-(cartella «AURORA PACIFIC/AUDIO MUSICA EFFETTI» sul suo Mac; gli originali non stanno nel repository). Licenza: **Pixabay
-Content License** (https://pixabay.com/service/license-summary/): uso commerciale permesso, anche dentro un'app venduta
-sull'App Store, nessun obbligo di citare l'autore; non si possono rivendere o distribuire i file da soli. Ogni pagina è
-stata ricontrollata il 15/12 e dice «Free for use under the Pixabay Content License». Li citiamo lo stesso, qui e nel menu
-(Credits).
+Suoni del gioco: sei fogli (`src/audio/fogli/armi, colpi, motori, passaggi, radio, ambienti.mp3`, mono 32 kHz 80 kbps,
+950 KB in tutto) tagliati da `strumenti/suoni-gioco.py`, che tiene l'elenco esatto di ogni fonte; dove sta ogni pezzo lo
+dice `src/audio/banca-dati.js`, come suona `src/audio/gioco.js`.
 
-Da sapere:
-- nove brani su undici sono «Content ID Registered»: nel gioco non cambia niente, ma un video del gioco caricato su
-  YouTube con quella musica può ricevere una segnalazione di Content ID (che l'autore o Pixabay possono togliere);
-- due brani (PaulYudin «War» e The_Mountain «War») Pixabay li segna come «AI generated».
+| Che cosa | Da dove | Licenza |
+|---|---|---|
+| mitragliatrici, cannoni, contraerea, scoppi lontani, motori radiali e quadrimotori, sirena, rumore dei veicoli | USC Optical Sound Effects Library, su Internet Archive (digitalizzazione di Craig), dai file di `godot/audio/suoni/` | CC0 1.0 |
+| motore in linea, abitacolo, passaggi, decollo, boati e fuoco | Freesound: squashy555, craigsmith, beerbelly38 (file di `godot/audio/suoni/` e del trailer qui sopra) | CC0 1.0 |
+| «mayday» alla radio | voce sintetica **Qwen3-TTS** (`godot/personaggi/voci/en/op3-m1_radio_aiuto_2.ogg`), con filtro da radio | Apache 2.0 |
+| scarica di statica | sintetizzata da noi (`godot/audio/suoni/fruscio.ogg`) | Nostra |
 
-Musica (ricodificata a 96 kbps 44,1 kHz stereo, senza copertine; il gioco salta i silenzi iniziali, `entra` in
-`src/colonna.js`):
+L'indirizzo di ogni registrazione sta in `godot/audio/suoni/RISORSE.json`. Le pagine di origine non sono state riaperte
+il 23/12 perché la rete di lavoro le blocca [DA VERIFICARE].
 
-| Brano | Autore | Pagina | Content ID | File |
-|---|---|---|---|---|
-| War | APALONBeats | https://pixabay.com/music/build-up-scenes-war-633784/ | sì | `src/musica/apalonbeats-war.mp3` |
-| War Epic | AtlasAudio | https://pixabay.com/music/epic-classical-war-epic-647988/ | sì | `src/musica/atlasaudio-war-epic.mp3` |
-| Military Battle WW2 | DennisH18 | https://pixabay.com/sound-effects/film-special-effects-military-battle-ww2-128556/ | no | `src/musica/dennish18-military-battle-ww2.mp3` |
-| War Drums | India_Happy | https://pixabay.com/music/rock-war-drums-494866/ | sì | `src/musica/india-happy-war-drums.mp3` |
-| War | NastelBom | https://pixabay.com/music/main-title-war-391660/ | sì | `src/musica/nastelbom-war.mp3` |
-| War (AI generated) | PaulYudin | https://pixabay.com/music/adventure-war-493487/ | sì | `src/musica/paulyudin-war.mp3` |
-| The War | rinesh_3031 | https://pixabay.com/music/build-up-scenes-the-war-184745/ | no | `src/musica/rinesh-the-war.mp3` |
-| War (AI generated) | The_Mountain | https://pixabay.com/music/adventure-war-481763/ | sì | `src/musica/the-mountain-war.mp3` |
-| War - War Music | ViacheslavStarostin | https://pixabay.com/music/action-war-war-music-647796/ | sì | `src/musica/viacheslavstarostin-war-music.mp3` |
-| Military - War Military | YevhenAstafiev | https://pixabay.com/music/adventure-military-war-military-507314/ | sì | `src/musica/yevhenastafiev-military-war.mp3` |
-| War Trailer | YevhenAstafiev | https://pixabay.com/music/epic-classical-war-trailer-633054/ | sì | `src/musica/yevhenastafiev-war-trailer.mp3` |
-
-Suoni del gioco: tagliati e raccolti in cinque fogli (`src/audio/fogli/armi, colpi, motori, passaggi, radio.mp3`, mono
-32 kHz 80 kbps, 796 KB in tutto) da `strumenti/suoni-gioco.py`, che tiene l'elenco esatto dei tagli; dove sta ogni pezzo
-lo dice `src/audio/banca-dati.js`. I file «freesound_community» sono registrazioni di Freesound ripubblicate su Pixabay
-con la stessa licenza Pixabay (l'autore originale è scritto sulla pagina).
-
-| Uso nel gioco | Pagina | Autore | Titolo |
-|---|---|---|---|
-| spari delle .50 e la coda | https://pixabay.com/sound-effects/film-special-effects-machine-gun-sfx-631486/ | DRAGON-STUDIO | Machine Gun SFX |
-| ruggito del fuoco continuo | https://pixabay.com/sound-effects/film-special-effects-continuous-automatic-gun-battle-sound-effect-439302/ | ya_dmutro | Continuous Automatic Gun Battle Sound Effect |
-| contraerea leggera | https://pixabay.com/sound-effects/film-special-effects-antiair-85147/ | freesound_community (PicassoCT) | antiair |
-| boati delle esplosioni | https://pixabay.com/sound-effects/film-special-effects-weapon-ambience-world-war-ii-battlefield-01-153373/ | imagne_impossible | Weapon Ambience World War II Battlefield 01 |
-| motore Merlin (P-51D, P-38) | https://pixabay.com/sound-effects/city-spitfire-close-1-34153/ | freesound_community (beerbelly38) | spitfire close 1 |
-| motore radiale (P-47, F4U) | https://pixabay.com/sound-effects/aeromil-cu-ad4-skyraider-by-nicholas-judy-tdc-475640/ | designerschoice | AEROMil-CU_AD4 Skyraider By_Nicholas Judy_TDC |
-| quadrimotori (B-17) | https://pixabay.com/sound-effects/film-special-effects-bomber-222738/ | SoundReality | Bomber |
-| passaggio radente | https://pixabay.com/sound-effects/film-special-effects-low-airplane-fly-by-90354/ | freesound_community (Snipperbes) | Low Airplane Fly By |
-| aerei che passano sopra | https://pixabay.com/sound-effects/film-special-effects-war-planes-overhead-33188/ | freesound_community (SoundsExciting) | War Planes Overhead! |
-| «mayday» alla radio | https://pixabay.com/sound-effects/people-military-radio-voice-mayday-mayday-543331/ | AppleHillStudios | Military Radio Voice Mayday Mayday |
-| scarica di statica prima di ogni riga radio | https://pixabay.com/sound-effects/film-special-effects-military-radio-communication-222904/ | u_wxn5lzrjy3 | Military Radio Communication |
-| sirena dell'allarme aereo (bombardieri su Midway) | https://pixabay.com/sound-effects/film-special-effects-military-alarm-6380/ | freesound_community (KIZILSUNGUR) | military_alarm |
-
-Le altre cinque registrazioni della cartella (jeep, decollo, «airplane sound», «ambientgunfire», piccolo aereo a elica)
-sono nel gioco dal 15/12 (giro «tutti i file»): stanno in fondo alla tabella qui sotto. Il gioco usa anche, così come
-sono, alcuni suoni CC0 del trailer qui sopra (`src/apertura/suoni/`).
-
-### Ogni file → dove suona (29 file Pixabay)
-
-La cartella «AURORA PACIFIC/AUDIO MUSICA EFFETTI» ha 29 file, tutti da Pixabay: 11 brani di musica del volo, 13 effetti
-già sui fogli dei suoni e 5 effetti nuovi del 15/12. Licenza di tutti: **Pixabay Content License**
-(https://pixabay.com/service/license-summary/). In breve, dal testo completo (https://pixabay.com/service/terms/, §5,
-riletto il 15/12/2026; vale solo il testo completo): si può scaricare, usare, copiare e modificare «per scopi commerciali
-o non commerciali», quindi anche dentro un'app venduta; non c'è l'obbligo di citare l'autore (noi lo facciamo lo
-stesso); **non** si possono vendere o distribuire i file da soli, cioè senza lavoro creativo sopra; niente uso
-ingannevole, immorale o illegale, e niente materiale come parte di un marchio o di un nome di attività. Nel gioco i file
-sono tagliati, mescolati e ricodificati: non escono mai da soli. I 24 già in uso sono stati riletti sulle loro pagine il
-15/12 (paragrafo qui sopra); i 5 nuovi il 15/12/2026 aprendo la pagina di ciascuno (Pixabay blocca `curl`). Per i brani
-«File» è il nome nel gioco (`src/musica/`) con il numero della pagina Pixabay; per gli effetti è il nome del file nella
-cartella di Davide. Come sceglie i brani: `src/audio/gioco.js` misura l'intensità dell'azione (0,3 calma, 0,6 nemici in
-vista, 1 combattimento) e `src/colonna.js` pesca dalla fila «attesa» (pattuglia e avvicinamento, brani più radi) o dalla
-fila «battaglia» (combattimento, brani fitti di colpi e percussioni), senza ripetere lo stesso brano due volte di fila.
-
-Musica del volo (11 brani, tutti in `src/colonna.js`):
-
-| File | Autore – titolo | Licenza (riletta il 15/12/2026) | Dove suona |
-|---|---|---|---|
-| `apalonbeats-war.mp3` (633784) | APALONBeats – War | Pixabay Content License; Content ID sì | Musica del volo, fila «battaglia» |
-| `india-happy-war-drums.mp3` (494866) | India_Happy – War Drums | Pixabay Content License; Content ID sì | Musica del volo, fila «battaglia»; parte dal secondo 18,5 (salta l'introduzione piano) |
-| `rinesh-the-war.mp3` (184745) | rinesh_3031 – The War | Pixabay Content License; Content ID no | Musica del volo, fila «battaglia»; parte dal secondo 4,7 |
-| `viacheslavstarostin-war-music.mp3` (647796) | ViacheslavStarostin – War - War Music | Pixabay Content License; Content ID sì | Musica del volo, fila «battaglia» |
-| `atlasaudio-war-epic.mp3` (647988) | AtlasAudio – War Epic | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-| `dennish18-military-battle-ww2.mp3` (128556) | DennisH18 – Military Battle WW2 | Pixabay Content License; Content ID no | Musica del volo, fila «attesa» (su Pixabay sta tra gli effetti, ma è un brano) |
-| `nastelbom-war.mp3` (391660) | NastelBom – War | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-| `paulyudin-war.mp3` (493487) | PaulYudin – War | Pixabay Content License; Content ID sì; «AI generated» | Musica del volo, fila «attesa» |
-| `the-mountain-war.mp3` (481763) | The_Mountain – War | Pixabay Content License; Content ID sì; «AI generated» | Musica del volo, fila «attesa» |
-| `yevhenastafiev-military-war.mp3` (507314) | YevhenAstafiev – Military - War Military | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-| `yevhenastafiev-war-trailer.mp3` (633054) | YevhenAstafiev – War Trailer | Pixabay Content License; Content ID sì | Musica del volo, fila «attesa» |
-
-Effetti già sui fogli dei suoni (13 file, tagliati da `strumenti/suoni-gioco.py`, voci in `src/audio/banca-dati.js`,
-mixer in `src/audio/gioco.js`):
-
-| File | Autore – titolo | Licenza (riletta il 15/12/2026) | Dove suona |
-|---|---|---|---|
-| `dragon-studio-machine-gun-sfx-631486.mp3` | DRAGON-STUDIO – Machine Gun SFX | Pixabay Content License | Foglio «armi»: dieci spari singoli, uno per ogni colpo delle .50 del giocatore; gli stessi, più acuti e da lontano, per i caccia e i mitraglieri nemici e per le raffiche degli altri aerei; e la «coda» che rimbomba quando il giocatore lascia il grilletto |
-| `ya_dmutro-continuous-automatic-gun-battle-sound-effect-439302.mp3` | ya_dmutro – Continuous Automatic Gun Battle Sound Effect | Pixabay Content License | Foglio «armi», anello «ruggito»: il fuoco fitto delle armi insieme, si sente mentre il giocatore tiene premuto il fuoco (dal secondo colpo di fila) |
-| `freesound_community-antiair-85147.mp3` | freesound_community (PicassoCT) – antiair | Pixabay Content License | Foglio «armi», «aa»: gli spari della contraerea leggera, da dove sta il cannone |
-| `imagne_impossible-weapon-ambience-world-war-ii-battlefield-01-153373.mp3` | imagne_impossible – Weapon Ambience World War II Battlefield 01 | Pixabay Content License | Foglio «colpi»: sei boati a caso di una battaglia vera: bombe, tonfi lontani della contraerea pesante, schianto di un aereo in mare o a terra, scoppi a terra, colpi presi dal proprio aereo (più piano e filtrato) |
-| `freesound_community-spitfire-close-1-34153.mp3` | freesound_community (beerbelly38) – spitfire close 1 | Pixabay Content License | Foglio «motori», anelli «merlinBasso» e «merlinAlto»: il motore del P-51D e del P-38 del giocatore (mescolati con la manetta) e dei caccia americani vicini |
-| `designerschoice-aeromil-cu_ad4-skyraider-by_nicholas-judy_tdc-475640.mp3` | designerschoice – AEROMil-CU_AD4 Skyraider By_Nicholas Judy_TDC | Pixabay Content License | Foglio «motori», anello «radiale»: il motore dell'F4U e del P-47 del giocatore, e (più acuto) dei due Zero più vicini |
-| `soundreality-bomber-222738.mp3` | SoundReality – Bomber | Pixabay Content License | Foglio «motori», anello «quadrimotore»: il rombo dei bombardieri vicini (B-17), con il tono fermo (senza Doppler) |
-| `freesound_community-low-airplane-fly-by-90354.mp3` | freesound_community (Snipperbes) – Low Airplane Fly By | Pixabay Content License | Foglio «passaggi», «radente»: un caccia che ti sfiora (passa a meno di 45 m) |
-| `freesound_community-war-planes-overhead-33188.mp3` | freesound_community (SoundsExciting) – War Planes Overhead! | Pixabay Content License | Foglio «passaggi», «sopra1» e «sopra2»: un bombardiere che ti passa vicino (a meno di 45 m) |
-| `universfield-morse-code-131798.mp3` | Universfield – Morse Code | Pixabay Content License | **Non suona, di proposito** (16/12): sono bip puri a circa 800 Hz e Davide ha chiesto di toglierli. Dal 16/12 non è più tagliato nel foglio «radio» né elencato in `suoni-gioco.py`; il file resta nella cartella dell'autore |
-| `applehillstudios-military-radio-voice-mayday-mayday-543331.mp3` | AppleHillStudios – Military Radio Voice Mayday Mayday | Pixabay Content License | Foglio «radio», «mayday»: un secondo dopo lo schianto, quando il proprio aereo è abbattuto |
-| `u_wxn5lzrjy3-military-radio-communication-222904.mp3` | u_wxn5lzrjy3 – Military Radio Communication | Pixabay Content License | Foglio «radio», «statica» (0,625-0,90 s della registrazione): la scarica di statica prima di ogni riga radio, al posto dello squelch del trailer (che aveva un fischio che scivolava da 1,2 a 2,6 kHz) |
-| `freesound_community-military_alarm-6380.mp3` | freesound_community (KIZILSUNGUR) – military_alarm | Pixabay Content License | Foglio «radio», «allarme»: la sirena dell'allarme aereo dalla base, lontana e filtrata, quando arrivano i bombardieri su Midway. (La sirena delle navi che affondano, invece, è un suono CC0 del trailer) |
-
-Effetti nuovi del 15/12 (5 file, collegati il 16/12 in `strumenti/suoni-gioco.py`, foglio «ambienti», e in `src/audio/gioco.js`):
-
-| File | Autore – titolo | Licenza (riletta il 15/12/2026) | Dove suona |
-|---|---|---|---|
-| `freesound_community-jeep-cj5-1965-final-19997.mp3` | freesound_community – «Jeep-CJ5-1965-final» (su Freesound l'autore era un account poi cancellato, «deleted_user_1995570»), pubblicato il 11/5/2022 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/city-jeep-cj5-1965-final-19997/ | Anello posizionale che segue la jeep o il camion in movimento più vicino a terra (basi di Midway e colonne nemiche), entro circa 800 m (l'arena sta a circa 1500 m di quota, quindi si sente solo da bassa quota) |
-| `freesound_community-airplane-sound-67522.mp3` | freesound_community (Sunfire61) – «Airplane Sound», pubblicato il 17/7/2022 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/technology-airplane-sound-67522/ | Il rombo che si sente sotto l'abitacolo, solo nella vista dalla cabina |
-| `freesound_community-ambientgunfire-24696.mp3` | freesound_community (HeyHar) – «ambientgunfire», pubblicato il 16/5/2022 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/film-special-effects-ambientgunfire-24696/ | Il sottofondo di sparatorie lontane, filtrato, che cresce con l'intensità dell'azione; e, da 47,47 s, lo scoppio «flak1» della contraerea |
-| `pwlpl-small-propeller-airplane-so-359217.mp3` | PWLPL – «Small Propeller Airplane So» (titolo tagliato da Pixabay), pubblicato il 15/6/2025 | Pixabay Content License; **«AI generated»** (segnato da Pixabay); nessun Content ID. Pagina: https://pixabay.com/sound-effects/film-special-effects-small-propeller-airplane-so-359217/ | Gli aerei lontani (tra 1400 e 5000 m, oltre il raggio dei motori vicini), come anello debole che sale piano da 1400 m |
-| `scottishperson-sound-effect-ww2-fighter-plane-takeoff-333260.mp3` | ScottishPerson – «Sound Effect - WW2 Fighter Plane Takeoff», pubblicato il 27/4/2025 | Pixabay Content License; né Content ID né «AI generated». Pagina: https://pixabay.com/sound-effects/film-special-effects-sound-effect-ww2-fighter-plane-takeoff-333260/ | Il decollo dei caccia dalle piste di Midway, quando suona la sirena di incursione |
-
-Da sapere sui cinque nuovi: nessuno è «Content ID Registered»; uno solo, PWLPL «Small Propeller Airplane So», è segnato
-«AI generated» (come i due brani di prima: stessa licenza, ma se per lo store non va bene si toglie quell'anello debole
-e il resto non cambia). I tre «freesound_community» sono registrazioni di Freesound ripubblicate su Pixabay con la stessa
-licenza; l'autore originale è scritto sulla pagina. Dei file già elencati prima solo uno, Morse Code, non suona
-nel gioco (bip puri, tolti di proposito il 16/12); Military Radio Communication suona come «statica». Lo scoppio del flak
-del gioco non è più quello del trailer (craigsmith, «R30-12»): è fatto di quattro tagli di «ambientgunfire» e di
-«Weapon Ambience World War II Battlefield 01». In totale tutti i 29 file della cartella sono elencati qui; 28 suonano.
 
 La marcia di guerra (`src/musica.js`, di riserva se i brani non si caricano) e i suoni (`src/suoni.js`) sono scritti in
 codice con Web Audio per questo gioco: nessun file audio esterno, nessuna licenza di terzi. Dal 15/12 i suoni fatti in
@@ -427,3 +318,9 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 ## Gioco Godot: voci (22/12)
 
 - Battute in inglese e giapponese sintetizzate con **Qwen3-TTS 1.7B** (Apache 2.0), voci disegnate da una descrizione: nessuna persona imitata. Dettagli in `docs/godot/g1/personaggi/VOLTI-PARLANTI.md`.
+
+## Gioco Godot: emblemi e quote delle mappe (23/12)
+
+- Emblemi (`godot/interfaccia/emblemi/`): disegnati da noi.
+- Quote delle mappe (`godot/dati/mappe/`), dal mosaico Terrain Tiles: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+- Controllo completo di licenze e autori: `docs/godot/LICENZE-G9.md`.

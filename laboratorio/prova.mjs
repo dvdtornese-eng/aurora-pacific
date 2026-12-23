@@ -10,8 +10,9 @@ import { elenco, risorse, servi, catalogo } from './lab.mjs';
 import { STRUMENTI, scelte, aggiungi, nuovoAttacco, compitoNuovo, COMPITI } from './strumenti.mjs';
 import { IMPOSTAZIONI } from './regole.mjs';
 import { controllaGioco } from './gioco.mjs';
+import { RIPRESE, inquadrature, durata, soggetti, apertura, nuovaFrase, togliFrase, mie, seNuovo, quandi, radioUsata, corta } from './scena.mjs';
 import { nuovaMissione, nemiciPer, obiettiviPer, OBIETTIVI, CARICHI_DI, SGANCI } from './nuova.mjs';
-import { controllaMissione, leggi as dellaCampagna } from '../godot/strumenti/campagna/missione.mjs';
+import { controllaApertura, controllaMissione, leggi as dellaCampagna } from '../godot/strumenti/campagna/missione.mjs';
 
 const DATI = join(dirname(fileURLToPath(import.meta.url)), '..', 'godot', 'dati');
 let fatte = 0;
@@ -224,6 +225,73 @@ await prova('«Nuova»: gli esemplari che il gioco vero gioca sono quelli che lo
   }
 });
 
+await prova('filmato: ogni ripresa di ogni soggetto, in ogni missione, sta nel quadro e fuori da ciò che inquadra', () => {
+  const cat = catalogo(), guai = [];
+  for (const f of tutti.filter(x => x.startsWith('campagna/'))) {
+    const m = dellaCampagna(f.slice('campagna/'.length)), tipi = Object.keys(RIPRESE);
+    const scelte = soggetti(m).flatMap(x => tipi.map(tipo => ({ tipo, chi: x.chi, s: 2.5 })));
+    for (let i = 0; i < scelte.length; i += 4) {
+      const riprese = scelte.slice(i, i + 4);
+      guai.push(...controllaApertura({ ...m, apertura_s: durata(riprese) }, { id: m.id, inquadrature: inquadrature(m, riprese, cat) }));
+    }
+  }
+  assert.deepEqual(guai.slice(0, 6), [], `${guai.length} inquadrature che non vanno`);
+});
+
+// una missione nuova con la radio e il filmato scritti nello studio: il gioco vero la gioca (godot/prove/base/prova_bozza.gd)
+await prova('radio e filmato: la bozza passa i controlli del gioco ed è quella che Godot gioca', () => {
+  const e = elenco(), base = e.modelli.midway, modello = dellaCampagna(`missioni/${base}.json`), r = risorse(modello), cat = catalogo();
+  const { doc, testi } = nuovaMissione(modello, { obiettivo: 'affonda', aereo: 'sbd', nemico: 'a6m', quanti: 2, gregari: 1, bravura: 'normale', ora: 10, tempo: .3, mappa: r.mappa, quota: r.quota }, cat);
+  const radio = {}, voci = Object.keys(dellaCampagna(`testi/${base}.json`).voci);
+  const frasi = ['Eccoli, sotto di noi.', 'Uno è andato.', 'Ci siamo quasi, stai basso.', 'Colpito! Torniamo a casa.'];
+  for (const [i, tipo] of ['tempo', 'abbattuti', 'distanza', 'obiettivo'].entries()) {
+    assert.ok(quandi(doc).includes(tipo), tipo);
+    const chiave = nuovaFrase(doc, base, radio, voci[i % voci.length]);
+    doc.inneschi.at(-1).se = seNuovo(doc, tipo);
+    radio[chiave].testo = frasi[i];
+  }
+  const riprese = [{ tipo: 'giro', chi: 'giocatore', s: 3 }, { tipo: 'alto', chi: 'nave_1', s: 3 }, { tipo: 'davanti', chi: 'nemico_1', s: 2.5 }];
+  const bozza = { studio: 1, titolo: testi[`${base}.titolo`], base, nuova: true, missione: doc, testi, ...radioUsata(doc, radio), ...apertura(doc, { riprese }, cat) };
+  assert.deepEqual(controllaGioco(doc, base, { nuova: true, radio: bozza.radio, apertura: bozza.apertura }).errori, []);
+  assert.match(controllaGioco(doc, base, { nuova: true }).errori.join(), /manca «.*radio\.studio_1»/);
+  const lunga = { ...radio, [Object.keys(radio)[0]]: { voce: voci[0], testo: 'uno '.repeat(30) } };
+  assert.match(controllaGioco(doc, base, { nuova: true, radio: lunga }).errori.join(), /troppo lunga/);
+  assert.equal(corta('a  b\nc '), 'a b c');
+  assert.equal(corta('uno '.repeat(30)).split(' ').length, 16);
+  const file = join(DATI, '..', 'prove', 'base', 'scena_nuova.json');
+  if (process.env.AGGIORNA) writeFileSync(file, JSON.stringify(bozza) + '\n');
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), bozza, 'scena_nuova.json non è più quello che lo studio scrive');
+  const copia = structuredClone(doc);
+  togliFrase(copia, Object.keys(radio)[0]);
+  assert.equal(mie(copia).length, 3);
+  assert.equal(Object.keys(radioUsata(copia, radio).radio).length, 3, 'resta la riga di una frase tolta');
+});
+
+await prova('aeroporto su un’isola stretta: niente finisce in acqua', () => {
+  const e = elenco(), modello = dellaCampagna(`missioni/${e.modelli.midway}.json`), r = risorse(modello), cat = catalogo();
+  for (const pista of r.mappa.piste) for (const [dx, dz] of [[0, 0], [150, 150], [-120, 100]]) {
+    const d = structuredClone(modello), p = [pista.centro[0] + dx, pista.centro[1] + dz];
+    if (r.quota(...p) <= 0.5) continue;
+    d.area = { ...d.area, centro: [...pista.centro], raggio_m: 8000 };
+    const prima = (d.bersagli ||= []).length;
+    assert.ok(aggiungi(d, 'aeroporto', { parte: 'usa' }, p, { cat, mappa: r.mappa, quota: r.quota }).dati);
+    for (const x of d.bersagli.slice(prima)) assert.ok(r.quota(x.pos[0], x.pos.at(-1)) > 0.3, `${pista.nome} ${dx},${dz}: ${x.tipo} è in acqua`);
+  }
+});
+
+await prova('mettere poco oltre l’area di volo la allarga; troppo lontano no, e nulla cambia', () => {
+  const e = elenco(), modello = dellaCampagna(`missioni/${e.modelli.midway}.json`), r = risorse(modello), cat = catalogo(), ctx = { cat, mappa: r.mappa };
+  const d = structuredClone(modello);
+  d.area = { ...d.area, centro: [0, 0], raggio_m: 8000 };
+  const messa = aggiungi(d, 'nave', { parte: 'giappone', tipo: 'akagi' }, [12000, 0], ctx);
+  assert.ok(messa.dati && messa.detto, messa.no);
+  assert.equal(d.area.raggio_m, 13000);
+  assert.match(aggiungi(d, 'nave', { parte: 'giappone', tipo: 'akagi' }, [28000, 0], ctx).no, /26 km/);
+  assert.equal(d.area.raggio_m, 13000);
+  assert.match(aggiungi(d, 'bombardieri', { parte: 'usa' }, [20000, 0], ctx).no ?? '', /./);
+  assert.equal(d.area.raggio_m, 13000, 'uno strumento che non mette niente ha allargato l’area');
+});
+
 await prova('«Nuova»: i carichi sono quelli del motore, con i loro sganci', () => {
   const ordigno = readFileSync(join(DATI, '..', 'nucleo', 'missione', 'ordigno.gd'), 'utf8').split('const CARICHI')[1].split('\n}')[0];
   const veri = Object.fromEntries([...ordigno.matchAll(/&"([a-z0-9_]+)": \[([^\]]*)\]/g)].map(x => [x[1], x[2].split(',').filter(v => v.trim()).length]));
@@ -236,6 +304,7 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
   mkdirSync(join(tmp, 'campagna'));
   cpSync(join(DATI, 'campagna', 'missioni'), join(tmp, 'campagna', 'missioni'), { recursive: true });
   cpSync(join(DATI, 'campagna', 'testi'), join(tmp, 'campagna', 'testi'), { recursive: true });
+  cpSync(join(DATI, 'campagna', 'filmati'), join(tmp, 'campagna', 'filmati'), { recursive: true });
   mkdirSync(join(tmp, 'modi'));
   writeFileSync(join(tmp, 'modi', '_prova.json'), '{"id": "_prova", "ambiente": {"mappa": "midway"}, "punti": {}, "flotte": [], "edifici": []}\n');
   const tmpBozze = join(tmp, 'bozze');
@@ -324,6 +393,33 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       assert.deepEqual([mia().campagna, mia().capitolo, mia().numero, mia().nuova], ['Guerra mia', 'Primo', 2, true]);
       assert.equal(mia().testi[stella], 'Vinci la missione');
       assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
+      // la radio e il filmato: si aprono i due cassetti, si scrive una frase e si sceglie una ripresa
+      await p.click('#radio summary');
+      await p.click('#frase');
+      await p.fill('[data-frase=studio_1]', 'uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette'); await p.press('[data-frase=studio_1]', 'Tab');
+      await p.selectOption('[data-quando=studio_1]', 'abbattuti');
+      await p.click('#filmato summary');
+      await p.selectOption('[data-filmato=scelta]', 'mio');
+      await p.click('#ripresa');
+      await p.selectOption('[data-chi="1"]', 'nemico_1');
+      await p.screenshot({ path: join(tmpdir(), `lab-scena-${misura.width}.png`) });
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.gioco?.partite?.length || window.lab.s.gioco?.errori?.length, null, { timeout: 60000 });
+      assert.deepEqual(await p.evaluate(() => window.lab.s.gioco.errori), []);
+      const frase = `${mia().base}.radio.studio_1`;
+      assert.equal(mia().radio[frase].testo.split(' ').length, 16, 'le parole in più restano');
+      assert.equal(mia().missione.inneschi.find(x => x.id === 'studio_1').se.tipo, 'abbattuti');
+      assert.deepEqual([mia().apertura.riprese.length, mia().apertura.inquadrature.length, mia().apertura.inquadrature[1].chi], [2, 3, 'nemico_1']);
+      // riaprendo, le scelte sono ancora lì
+      for (const f of ['campagna/missioni/op1-m1.json', `bozze/${nome}`]) {
+        await p.selectOption('#file', f);
+        await p.waitForFunction(f => window.lab.s.file === f && window.pronto, f);
+      }
+      await p.click('#filmato summary');
+      assert.equal(await p.inputValue('[data-filmato=scelta]'), 'mio');
+      assert.equal(await p.inputValue('[data-chi="1"]'), 'nemico_1');
+      assert.ok((await p.inputValue('[data-frase=studio_1]')).startsWith('uno due'));
+      assert.equal(await p.textContent('#salva'), 'Salvato', 'riaprendo risulta cambiata');
       // la barra: una nave, un'ondata scelta sulla carta, poi la gomma
       await p.selectOption('#file', 'modi/_prova.json');
       await p.waitForFunction(() => window.lab.s.file === 'modi/_prova.json' && window.pronto);
@@ -397,6 +493,19 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       const stretta = await dove();
       assert.ok(stretta.k > dopo.k * 1.3, `${width}x${height}: due dita non ingrandiscono`);
       assert.ok(stretta.cx !== dopo.cx, `${width}x${height}: due dita non spostano la carta`);
+      // il telefono diritto: scrivendo il pannello si allarga, scegliendo uno strumento torna la carta
+      if (width < 800 && height > width) {
+        const alto = () => p.evaluate(() => document.querySelector('aside').clientHeight);
+        await p.click('#barra [data-s=sposta]');
+        const stretto = await alto();
+        await p.evaluate(() => { window.lab.s.scelto = null; }); await p.click('#barra [data-s=sposta]');
+        await p.locator('[data-t$=".briefing"]').focus();
+        assert.ok(await alto() > stretto + 100, `${width}x${height}: scrivendo il pannello non si allarga`);
+        await p.click('#barra [data-s=nave]');
+        assert.ok(await alto() < stretto + 100 && await p.getAttribute('#allarga', 'aria-expanded') === 'false', `${width}x${height}: scegliendo uno strumento la carta non torna`);
+        await p.click('#allarga');
+        assert.ok(await alto() > stretto + 100, `${width}x${height}: il tasto non allarga il pannello`);
+      } else assert.ok(!await p.isVisible('#allarga'), `${width}x${height}: il tasto del pannello si vede dove non serve`);
       assert.deepEqual(errori, []);
       await c.close();
     }
