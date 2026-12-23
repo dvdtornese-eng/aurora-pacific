@@ -20,13 +20,21 @@
   {"id": "idro", "tipo": "g4m", "parte": "giappone", "ruolo": "ricognitore", "quanti": 1, "visto_come": "ignoto", "formazione": "sezione", "esperienza": "veterano", "in_attesa": true, "pos": [9600, 580, -4600], "rotta": 265, "velocita": 75, "compito": {"tipo": "rotta", "punti": [[4600, 580, -4300], [3000, 600, -7500], [4500, 620, -14500]], "poi": "avanti"}}
  ],
  "navi": [
-  {"id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "lexington", "tipo": "lexington", "classe": "portaerei", "parte": "usa", "pos": [-1900, 0, 900], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [1100, 0, -700], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "morris", "tipo": "morris", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-700, 0, -1300], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "lexington", "tipo": "lexington", "classe": "portaerei", "parte": "usa", "pos": [-1900, 0, 900], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [1100, 0, -700], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "morris", "tipo": "morris", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-700, 0, -1300], "rotta": 25, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
- "contraerea": [],
+ "contraerea": [
+  {"id": "bordo_cannoni_yorktown", "parte": "usa", "nave": "yorktown", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_yorktown", "parte": "usa", "nave": "yorktown", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_lexington", "parte": "usa", "nave": "lexington", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_lexington", "parte": "usa", "nave": "lexington", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_portland", "parte": "usa", "nave": "portland", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_portland", "parte": "usa", "nave": "portland", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_morris", "parte": "usa", "nave": "morris", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
+ ],
  "segna": [{"cosa": "affamato", "dopo": "pranzo", "fino": "piccolo", "nascosto": true}, {"cosa": "idro", "dopo": "pranzo", "fino": "quattro_motori", "nascosto": true}],
  "obiettivi": [
   {"id": "amico", "genere": "dinamico", "testo": "op2-s2.obiettivo.amico", "segna": [{"cosa": "amico", "nascosto": true}], "quando": {"tipo": "dopo", "innesco": "vai_a_vedere", "secondi": 0}, "riesce": {"tipo": "dopo", "innesco": "riconosciuto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "sparo_io", "secondi": 0}, {"tipo": "dopo", "innesco": "cessa", "secondi": 0}]}},
@@ -42,6 +50,7 @@
   {"testo": "op2-s2.stella.3", "se": {"tipo": "non", "di": {"tipo": "dopo", "innesco": "trasmette", "secondi": 0}}}
  ],
  "inneschi": [
+  {"id": "armi_di_bordo", "se": {"tipo": "tempo", "secondi": 1}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["bordo_cannoni_yorktown", "bordo_leggere_yorktown", "bordo_cannoni_lexington", "bordo_leggere_lexington", "bordo_cannoni_portland", "bordo_leggere_portland", "bordo_cannoni_morris"]}]},
   {"id": "via", "se": {"tipo": "tempo", "secondi": 0}, "allora": [{"tipo": "fase", "id": "pattuglia"}]},
   {"id": "puntino", "se": {"tipo": "tempo", "secondi": 2}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.puntino"}]},
   {"id": "di_chi", "se": {"tipo": "tempo", "secondi": 9}, "allora": [{"tipo": "radio", "battuta": "op2-s2.radio.di_chi", "da": "giocatore"}]},

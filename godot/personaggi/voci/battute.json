@@ -64082,6 +64082,99 @@
      "ja": "さらに二機のゼロが後ろに! 機銃に集中しろ、やつらは俺が引き受ける!",
      "pt": "Mais dois Zeros na nossa cauda! Fica no canhão, eles são comigo!"}
    ]
+  },
+  "op1-g2_radio_asso": {
+   "tipo": "radio",
+   "testo": "op1-g2.radio.asso",
+   "chi": "capo",
+   "voci": {"ja": "jm_kumo"},
+   "tono": 0.92,
+   "frasi": [
+    {"en": "The leading Wildcat, white band: that's Carver. Do not give him your tail.",
+     "it": "Il primo Wildcat, fascia bianca: è Carver. Non dargli la coda.",
+     "es": "El primer Wildcat, franja blanca: es Carver. No le des la cola.",
+     "fr": "Le premier Wildcat, bande blanche : c'est Carver. Ne le laisse pas prendre ta queue.",
+     "de": "Die führende Wildcat, weißes Band: Das ist Carver. Lass ihn nicht hinter dich.",
+     "ja": "先頭のワイルドキャット、白い帯。あれがカーヴァーだ。後ろを取らせるな。",
+     "pt": "O primeiro Wildcat, faixa branca: é o Carver. Não dê a cauda a ele."}
+   ]
+  },
+  "op10-g2_radio_asso": {
+   "tipo": "radio",
+   "testo": "op10-g2.radio.asso",
+   "chi": "due",
+   "voci": {"ja": "jm_kumo"},
+   "tono": 1.1,
+   "frasi": [
+    {"en": "A lone Hellcat with a green band. That is Dalton. Careful.",
+     "it": "Un Hellcat solo con la fascia verde. Quello è Dalton. Attento.",
+     "es": "Un Hellcat solo con una franja verde. Ese es Dalton. Cuidado.",
+     "fr": "Un Hellcat seul avec une bande verte. C'est Dalton. Prudence.",
+     "de": "Eine einzelne Hellcat mit grünem Band. Das ist Dalton. Vorsicht.",
+     "ja": "緑の帯のヘルキャット、単機だ。あれがダルトンだ。気をつけろ。",
+     "pt": "Um Hellcat sozinho com uma faixa verde. Esse é o Dalton. Cuidado."}
+   ]
+  },
+  "op10-m2_radio_asso": {
+   "tipo": "radio",
+   "testo": "op10-m2.radio.asso",
+   "chi": "uno",
+   "voci": {"en": "am_onyx"},
+   "frasi": [
+    {"en": "Yellow band on that Jack. It's Homura, their best. Stay with him.",
+     "it": "Fascia gialla su quel Raiden. È Homura, il loro migliore. Stagli addosso.",
+     "es": "Franja amarilla en ese Raiden. Es Homura, el mejor que tienen. No te despegues de él.",
+     "fr": "Bande jaune sur ce Raiden. C'est Homura, leur meilleur. Ne le lâche pas.",
+     "de": "Gelbes Band an dieser Raiden. Das ist Homura, ihr Bester. Bleib an ihm dran.",
+     "ja": "あの雷電、黄色い帯だ。ホムラだ、敵で一番の腕利きだ。食らいつけ。",
+     "pt": "Faixa amarela naquele Raiden. É o Homura, o melhor deles. Fique em cima dele."}
+   ]
+  },
+  "op2-m3_radio_asso": {
+   "tipo": "radio",
+   "testo": "op2-m3.radio.asso",
+   "chi": "capo",
+   "voci": {"en": "am_michael"},
+   "frasi": [
+    {"en": "The Zero with the red band is Kagami. Don't let him get behind you.",
+     "it": "Lo Zero con la fascia rossa è Kagami. Non fartelo in coda.",
+     "es": "El Zero de la franja roja es Kagami. No dejes que se te ponga detrás.",
+     "fr": "Le Zero à bande rouge, c'est Kagami. Ne le laisse pas passer derrière toi.",
+     "de": "Die Zero mit dem roten Band ist Kagami. Lass ihn nicht hinter dich.",
+     "ja": "赤い帯のゼロがカガミだ。後ろに回らせるな。",
+     "pt": "O Zero da faixa vermelha é o Kagami. Não deixe ele ficar atrás de você."}
+   ]
+  },
+  "op5-m2_radio_asso": {
+   "tipo": "radio",
+   "testo": "op5-m2.radio.asso",
+   "chi": "capo",
+   "voci": {"en": "am_michael"},
+   "frasi": [
+    {"en": "Black band, coming in alone: that's Kurogane. Watch yourself.",
+     "it": "Fascia nera, arriva da solo: è Kurogane. Occhio.",
+     "es": "Franja negra, viene solo: es Kurogane. Ojo.",
+     "fr": "Bande noire, il arrive seul : c'est Kurogane. Fais attention.",
+     "de": "Schwarzes Band, kommt allein: Das ist Kurogane. Pass auf.",
+     "ja": "黒い帯、単機で来る。クロガネだ。気をつけろ。",
+     "pt": "Faixa preta, vem sozinho: é o Kurogane. Cuidado."}
+   ]
+  },
+  "op8-g1_radio_asso": {
+   "tipo": "radio",
+   "testo": "op8-g1.radio.asso",
+   "chi": "capo",
+   "voci": {"ja": "jm_kumo"},
+   "tono": 0.92,
+   "frasi": [
+    {"en": "Blue band, leading that pair: Mercer. He never misses twice.",
+     "it": "Fascia blu, in testa a quella coppia: Mercer. Non sbaglia due volte.",
+     "es": "Franja azul, al frente de esa pareja: Mercer. Nunca falla dos veces.",
+     "fr": "Bande bleue, en tête de cette paire : Mercer. Il ne rate jamais deux fois.",
+     "de": "Blaues Band, er führt das Paar an: Mercer. Der verfehlt nie zweimal.",
+     "ja": "青い帯、あの組の先頭がマーサーだ。二度は外さない男だ。",
+     "pt": "Faixa azul, liderando aquela dupla: é o Mercer. Ele nunca erra duas vezes."}
+   ]
   }
  }
 }

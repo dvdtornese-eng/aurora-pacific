@@ -416,8 +416,7 @@ func prova_la_mia_barra_della_salute() -> void:
 ## come nel gioco sui grandi aerei: il tasto del posto acceso e quello del bersaglio scostato per fargli spazio
 func _col_posto(b: Banco) -> void:
 	b.hud._mostra(b.hud.pulsanti[&"posto"], true)
-	b.hud._con_posto = true
-	b.hud.disponi()
+	b.hud.disponi()                   # il bersaglio si scosta da solo quando il posto è acceso
 
 
 func prova_il_tasto_del_posto_non_copre_niente() -> void:

@@ -18,5 +18,5 @@ void vertex() {
 
 void fragment() {
 	float d = length(UV - vec2(0.5)) * 2.0;
-	ALBEDO = vec3(1.0, 0.86, 0.60) * 0.20 * max(0.0, 1.0 - d) * COLOR.a;
+	ALBEDO = vec3(1.0, 0.96, 0.86) * 0.20 * max(0.0, 1.0 - d) * COLOR.a;
 }

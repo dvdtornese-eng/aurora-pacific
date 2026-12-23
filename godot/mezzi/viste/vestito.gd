@@ -150,7 +150,7 @@ static func _al_chiuso(s: Shader) -> Shader:
 	var chiave: String = s.resource_path
 	if not _chiusi.has(chiave):
 		var c: Shader = Shader.new()
-		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0")
+		c.code = s.code.replace("CURRENT_RENDERER == RENDERER_COMPATIBILITY", "0").replace("#ifdef NEL_BROWSER", "#if 0").replace("#ifdef AL_CHIUSO", "#if 1")
 		_chiusi[chiave] = c
 	return _chiusi[chiave]
 

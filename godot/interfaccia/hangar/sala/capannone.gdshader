@@ -28,13 +28,13 @@ float pozza(vec3 lampada) {
 void fragment() {
 	vec3 base = texture(albedo_tex, UV).rgb;
 	float g = dot(base, vec3(0.299, 0.587, 0.114));
-	// lamiera verde oliva spento, un filo di colore del modello (scaffali, casse)
-	base = mix(vec3(g), base, 0.55) * vec3(0.86, 0.94, 0.86);
+	// lamiera grigio navale, appena un filo di colore del modello (scaffali, casse)
+	base = mix(vec3(g), base, 0.25) * vec3(0.90, 0.96, 1.0);
 	float h = clamp(pos.y / alto, 0.0, 1.0);
 	float giorno = smoothstep(porta_z - lungo * 0.85, porta_z, pos.z);
-	vec3 luce = mix(vec3(0.30, 0.27, 0.225), vec3(0.032, 0.038, 0.050), smoothstep(0.05, 0.85, h));
-	luce += vec3(0.74, 0.44, 0.27) * giorno * giorno * (1.0 - h * 0.75);
-	luce += vec3(1.0, 0.68, 0.36) * (pozza(lampada_1) + pozza(lampada_2) + pozza(lampada_3)) * 0.85 * acceso;
+	vec3 luce = mix(vec3(0.27, 0.29, 0.31), vec3(0.036, 0.046, 0.062), smoothstep(0.05, 0.85, h));
+	luce += vec3(0.60, 0.63, 0.66) * giorno * giorno * (1.0 - h * 0.75);
+	luce += vec3(1.0, 0.90, 0.72) * (pozza(lampada_1) + pozza(lampada_2) + pozza(lampada_3)) * 0.85 * acceso;
 	// ombra negli angoli a terra e lungo le pareti
 	luce *= mix(0.55, 1.0, smoothstep(0.0, 0.14, h));
 	luce *= mix(1.0, 0.7, smoothstep(largo * 0.75, largo, abs(pos.x)) * (1.0 - giorno));

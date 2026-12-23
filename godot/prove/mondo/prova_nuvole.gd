@@ -965,7 +965,7 @@ func prova_al_crepuscolo_le_nuvole_non_sono_mai_nere() -> void:
 					sole = sole.lerp(soli[2], smoothstep(-0.052, 0.0, y))
 					sole = sole.lerp(soli[3], smoothstep(0.0, 0.052, y))
 					sole = sole.lerp(soli[4], smoothstep(0.052, 0.105, y))
-					sole *= Vector3(0.86, 0.66, 0.84).lerp(Vector3.ONE, caldo)
+					sole *= Vector3(0.93, 0.89, 0.85).lerp(Vector3.ONE, caldo)
 					var quanto: float = (1.0 - smoothstep(0.03, 0.14, y)) * smoothstep(sera.x, sera.y, y)
 					sole = (dati.luce_sole(gradi) * 1.14).lerp(sole, quanto)
 					# una faccia a mezza luce: metà sole e il cielo

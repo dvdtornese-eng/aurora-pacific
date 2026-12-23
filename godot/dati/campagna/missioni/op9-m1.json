@@ -1,6 +1,7 @@
 {
  "_come_si_legge": "Formato in docs/godot/g1/campagna/FORMATO-MISSIONI.md. Metri, secondi, gradi bussola (0 nord, 90 est); x est, y quota, z sud; zero = mare a est di Luzon, 15 km a ovest della Essex. Il gesto è non fare niente: al primo abbattuto le tre file di Zero si chiudono in cerchio («cerchio», tre pattuglie che partono a nove secondi l'una dall'altra) e ognuno copre la coda di chi ha davanti. Chi resta sopra, vicino e in quota, dopo quarantasei secondi li vede rompere e andare a casa in fila («rompe»); chi scende dentro («dentro») se ne trova otto addosso, e il cerchio si apre solo dopo ottantacinque. Una fila che perde due aerei rinuncia («rinuncia_a, b, c»): disperdere vale quanto abbattere. Quaranta secondi dopo tre picchiatori si voltano verso le navi («tornano»): si perde se la Essex prende due bombe.",
  "id": "op9-m1",
+ "gregario_al_suo_posto": "si aspetta sopra il cerchio: un compagno davanti ci entrerebbe prima di te",
  "formato": 20,
  "durata_prevista_s": [
   200,
@@ -16,25 +17,28 @@
   {"id": "due", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "asso", "obbedisce": false, "accanto": {"a": "giocatore", "scarto": [-70, 85, 8]}, "velocita": 120, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-70, 85, 8]}},
   {"id": "cinque", "tipo": "f6f", "parte": "usa", "ruolo": "caccia", "quanti": 4, "formazione": "finger_four", "esperienza": "veterano", "obbedisce": false, "pos": [-3600, 3300, -3300], "rotta": 235, "velocita": 130, "compito": {"tipo": "attacca", "gruppi": ["bombe"], "stile": "passata"}},
   {"id": "bombe", "tipo": "d3a", "parte": "giappone", "ruolo": "picchiatore", "quanti": 5, "formazione": "vic", "esperienza": "novellino", "carico": "bomba_250", "pos": [-5600, 2700, -2500], "rotta": 113, "velocita": 82, "compito": {"tipo": "rotta", "punti": [[-500, 2700, -500], [9200, 2700, 1500]], "poi": "avanti"}},
-  {"id": "cer_a", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "novellino", "pos": [-7000, 3200, -3350], "rotta": 113, "velocita": 88, "compito": {"tipo": "rotta", "punti": [[-3000, 3200, -1500], [9200, 3200, 1500]], "poi": "avanti"}},
-  {"id": "cer_b", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "novellino", "pos": [-7350, 3200, -3150], "rotta": 113, "velocita": 88, "compito": {"tipo": "rotta", "punti": [[-3000, 3200, -1500], [9200, 3200, 1500]], "poi": "avanti"}},
-  {"id": "cer_c", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "novellino", "pos": [-7250, 3200, -3700], "rotta": 113, "velocita": 88, "compito": {"tipo": "rotta", "punti": [[-3000, 3200, -1500], [9200, 3200, 1500]], "poi": "avanti"}},
+  {"id": "cer_a", "figure": "piane", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "novellino", "pos": [-7000, 3200, -3350], "rotta": 113, "velocita": 88, "compito": {"tipo": "rotta", "punti": [[-3000, 3200, -1500], [9200, 3200, 1500]], "poi": "avanti"}},
+  {"id": "cer_b", "figure": "piane", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "novellino", "pos": [-7350, 3200, -3150], "rotta": 113, "velocita": 88, "compito": {"tipo": "rotta", "punti": [[-3000, 3200, -1500], [9200, 3200, 1500]], "poi": "avanti"}},
+  {"id": "cer_c", "figure": "piane", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 4, "formazione": "colonna", "esperienza": "novellino", "pos": [-7250, 3200, -3700], "rotta": 113, "velocita": 88, "compito": {"tipo": "rotta", "punti": [[-3000, 3200, -1500], [9200, 3200, 1500]], "poi": "avanti"}},
   {"id": "isolati", "tipo": "d3a", "parte": "giappone", "ruolo": "picchiatore", "quanti": 3, "formazione": "vic", "esperienza": "novellino", "in_attesa": true, "carico": "bomba_250", "pos": [-4000, 2300, 4600], "rotta": 77, "velocita": 80, "compito": {"tipo": "picchiata", "bersagli": ["essex"], "aerei_per_bersaglio": 3, "separa_a_m": 2500, "sgancio_quota_m": 450, "intervallo_s": 6, "errore_m": 20, "uscita": "luzon"}},
   {"id": "solitario", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "in_attesa": true, "pos": [-7600, 3100, 2600], "rotta": 90, "velocita": 110, "compito": {"tipo": "attacca", "gruppi": ["giocatore"], "stile": "coda"}}
  ],
  "navi": [
   {"id": "essex", "tipo": "essex", "classe": "portaerei", "parte": "usa", "pos": [9200, 0, 1500], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 2000}},
-  {"id": "reno", "tipo": "reno", "insegna": "RENO", "classe": "incrociatore", "parte": "usa", "pos": [8900, 0, 0], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "nord", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10700, 0, 600], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "sud", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10100, 0, 3000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "ovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7500, 0, 2000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "reno", "tipo": "reno", "insegna": "RENO", "classe": "incrociatore", "parte": "usa", "pos": [8900, 0, 0], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "nord", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10700, 0, 600], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "sud", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [10100, 0, 3000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "ovest", "tipo": "fletcher", "classe": "cacciatorpediniere", "parte": "usa", "pos": [7500, 0, 2000], "rotta": 80, "nodi": 22, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
   {"id": "cannoni_essex", "parte": "usa", "nave": "essex", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
   {"id": "mitragliere_essex", "parte": "usa", "nave": "essex", "arma": "mitragliere_127", "portata_m": 1400, "efficacia": 0.06},
   {"id": "cannoni_reno", "parte": "usa", "nave": "reno", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
-  {"id": "cannoni_ovest", "parte": "usa", "nave": "ovest", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04}
+  {"id": "cannoni_ovest", "parte": "usa", "nave": "ovest", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
+  {"id": "bordo_leggere_reno", "parte": "usa", "nave": "reno", "arma": "mitragliere_127", "portata_m": 1400, "efficacia": 0.06, "respiro": 2},
+  {"id": "bordo_cannoni_nord", "parte": "usa", "nave": "nord", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04},
+  {"id": "bordo_cannoni_sud", "parte": "usa", "nave": "sud", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.04}
  ],
  "obiettivi": [
   {"id": "flotta", "genere": "principale", "testo": "op9-m1.obiettivo.flotta", "segna": [{"cosa": "cer_b", "fino": "cerchio"}, {"cosa": "cer_a", "dopo": "rompe", "fino": "tornano"}, {"cosa": "cer_b", "dopo": "rompe", "fino": "tornano"}, {"cosa": "cer_c", "dopo": "rompe", "fino": "tornano"}, "isolati"], "poi": [{"cosa": "attesa", "dopo": "cerchio", "fino": "rompe"}, {"cosa": "essex", "dopo": "tornano", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "finito", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "due_colpi", "secondi": 0}},

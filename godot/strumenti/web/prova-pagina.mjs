@@ -111,6 +111,21 @@ try {
   const primo = await p.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'); return !g ? 'niente webgl2' : (g.getExtension('WEBGL_provoking_vertex') ? g.getParameter(0x8E4F) : -1); });
   prova('gli shader «flat» leggono il primo vertice, come le schede Apple', primo === 0x8E4D || primo === -1 || primo === 'niente webgl2', String(primo));
   prova('margini della tacca leggibili', ['sinistra', 'alto', 'destra', 'basso'].every((k) => typeof m[k] === 'number'), JSON.stringify(m));
+  // le misure di chi gioca: contate da sole, visibili solo col permesso, tutte in uno schermo da fotografare
+  prova('le misure non si aprono senza permesso', await p.evaluate(() => window.auroraPagina.misureVisibili()) === false);
+  const lati = p.viewportSize();
+  for (const [width, height] of [[390, 844], [844, 390]]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => { window.auroraPagina.permettiMisure(); window.auroraPagina.misure(); });
+    const testo = (await p.locator('#misure').innerText()).replace(/\s+/g, ' ');
+    prova(`le misure dicono apertura, fotogrammi, memoria e riaperture (${width}×${height})`,
+      /Apertura fino al menu ultima [\d.]+ s/.test(testo) && /Nel menu \d+ al secondo/.test(testo) && /Aperture 1 · chiuso dal telefono: 0/.test(testo), testo.slice(0, 400));
+    const fuori = await p.evaluate(() => [...document.querySelectorAll('#misure *')].filter((x) => { const r = x.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight + 0.5 || r.left < 0 || r.right > innerWidth + 0.5; }).map((x) => x.tagName));
+    prova(`e stanno in uno schermo (${width}×${height})`, fuori.length === 0, fuori.join(' '));
+    await p.getByRole('button', { name: 'Chiudi' }).click();
+    prova('la schermata si chiude', await p.locator('#misure').count() === 0);
+  }
+  await p.setViewportSize(lati);
   prova('regole di sicurezza rispettate', !diario.some((d) => /Content Security Policy|Refused/i.test(d)), diario.filter((d) => /Content Security|Refused/i.test(d)).join(' | '));
 
   const elenco = JSON.parse(await p.evaluate(() => window.auroraPagina.pacchetti()));

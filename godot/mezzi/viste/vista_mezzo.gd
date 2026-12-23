@@ -27,7 +27,8 @@ var _ass_a: Quaternion
 var _ass_b: Quaternion
 
 
-func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
+## `scritte` = dipinte solo sulla vista (la livrea di un asso nemico): la simulazione non le sa
+func prepara(m: Mezzo, p: ProfiloGrafico, scritte: Dictionary = {}) -> void:
 	mezzo = m
 	profilo = p
 	name = "%s_%d" % [m.tipo, m.id]
@@ -36,8 +37,8 @@ func prepara(m: Mezzo, p: ProfiloGrafico) -> void:
 		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
 		Vestito.metti(modello, scheda, p, m.livrea)
 		add_child(modello)
-		if not m.scritte.is_empty():
-			ScritteAereo.metti(modello as Node3D, scheda, m.scritte, m.squadra)
+		if not (scritte if not scritte.is_empty() else m.scritte).is_empty():
+			ScritteAereo.metti(modello as Node3D, scheda, scritte if not scritte.is_empty() else m.scritte, m.squadra)
 	else:
 		if not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
 			_avvisati[m.tipo] = true

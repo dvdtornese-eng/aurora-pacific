@@ -14,7 +14,7 @@ function metti_vento(d, n, gradi) {
 
 /** un valore fra quelli in elenco, il più vicino a quello che c'è */
 const vicino = (valori, v) => valori.reduce((a, c) => Math.abs(c[0] - v) < Math.abs(a[0] - v) ? c : a)[0];
-const TEMPO = [[.05, 'sereno'], [.3, 'qualche nuvola'], [.8, 'nuvoloso'], [1.3, 'coperto'], [2.5, 'temporale']];
+export const TEMPO = [[.05, 'sereno'], [.3, 'qualche nuvola'], [.8, 'nuvoloso'], [1.3, 'coperto'], [2.5, 'temporale']];
 const FOSCHIA = [[0, 'niente'], [.15, 'leggera'], [.35, 'media'], [.7, 'fitta']];
 
 /** quanti nemici: un fattore sul numero della missione di partenza */
