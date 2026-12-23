@@ -72,6 +72,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
+| 23/12 | Visuali interne delle cabine molto grezze: migliorarle per tutti gli aerei (22:40) | da provare (manca Safari e iPhone vero) | Cabine | `prova_abitacolo`; foto `foto_visuali --solo=cabina,cabina-giu` |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | provata | Mitragliere | foto hangar di B-25, G3M, G4M, PB4Y; op1-g2 vinta pilotando il G3M (23/12) |

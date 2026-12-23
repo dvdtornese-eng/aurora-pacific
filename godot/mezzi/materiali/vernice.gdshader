@@ -10,6 +10,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 #include "res://comune/aria.gdshaderinc"
 #include "res://mezzi/materiali/browser.gdshaderinc"
 #include "res://mezzi/materiali/sala.gdshaderinc"
+#include "res://mezzi/materiali/abitacolo.gdshaderinc"
 
 uniform sampler2D colore : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;   // R occlusione, G ruvidità, B metallo
@@ -21,6 +22,7 @@ varying vec4 v_aria;
 
 void vertex() {
 	v_aria = aria_verso((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
+	ABITACOLO_VERTICE
 #ifdef NEL_BROWSER
 	BROWSER_VERTICE(MODEL_NORMAL_MATRIX * NORMAL)
 #endif
@@ -35,13 +37,16 @@ void fragment() {
 	METALLIC = m.b;
 	NORMAL_MAP = texture(normali, UV).rgb;
 	NORMAL_MAP_DEPTH = rilievo;
+	ABITACOLO_FRAMMENTO(UV)
 #ifdef AL_CHIUSO
 	SALA_RIFLESSI
 #endif
 #ifdef NEL_BROWSER
 	BROWSER_RIEMPI(rilievo)
+	ABITACOLO_LUCE_BROWSER
 #else
 	FOG = v_aria;
+	ABITACOLO_LUCE
 #endif
 }
 
