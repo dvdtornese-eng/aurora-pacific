@@ -921,6 +921,24 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	e.forza = o.scala()
 
 
+## un siluro lanciato dal ponte di una nave: è già in acqua, armato dopo i soliti metri (Flotta)
+func siluro_di_bordo(n: Nave, bersaglio_scelto: Mezzo, tipo_siluro: StringName, dir: Vector3) -> void:
+	var o: Ordigno = Ordigno.new()
+	o.id = _prossimo_id
+	_prossimo_id += 1
+	o.tipo = tipo_siluro
+	o.squadra = n.squadra
+	o.padrone = n.id
+	o.gruppo = n.nome
+	o.mirato = bersaglio_scelto
+	o.pos = Vector3(n.pos.x, 0.0, n.pos.z) + dir * (n.lunga() * 0.5 + 8.0)
+	o.vel = dir
+	o.entra_in_acqua()
+	ordigni.append(o)
+	altri.append(o)
+	evento(Evento.Tipo.SILURO_IN_ACQUA, Vector3(o.pos.x, 0.0, o.pos.z), o.id, n.id).vel = o.vel
+
+
 # ---- fra un'ondata e l'altra ----
 
 ## chi entra può comparire dove serve adesso e non in un punto fisso: a `m` metri da `a`, a `gradi` dal suo muso (+ = a destra), `su`
@@ -1355,6 +1373,8 @@ func mezzi_di(nome: StringName) -> Array[Mezzo]:
 	t.append_array(in_scena(nome))
 	if per_nave.has(nome) and in_piedi(nome):
 		t.append(per_nave[nome])
+	if schiera.conosce(nome):
+		t.append_array(schiera.in_piedi(nome))
 	return t
 
 
@@ -1416,6 +1436,8 @@ func _posti(nome: StringName) -> Array[Vector3]:
 func vivi(gruppo: StringName) -> int:
 	if per_nave.has(gruppo):
 		return int(in_piedi(gruppo))
+	if schiera.conosce(gruppo):
+		return schiera.vivi(self, gruppo)
 	return (gruppi[gruppo] as GruppoMissione).vivi()
 
 

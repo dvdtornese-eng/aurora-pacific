@@ -832,7 +832,7 @@ static func _neutra() -> ImageTexture:
 
 
 ## un quadrato steso in piano, lungo 1 verso +Z (dietro), largo 1: UV.y 0 a prua
-func _quadro_scia(shader: Shader) -> ArrayMesh:
+static func _quadro_scia(shader: Shader) -> ArrayMesh:
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.5, 0, 0), Vector3(0.5, 0, 0), Vector3(0.5, 0, 1), Vector3(-0.5, 0, 1)])

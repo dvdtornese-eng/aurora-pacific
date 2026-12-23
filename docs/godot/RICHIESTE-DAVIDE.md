@@ -101,3 +101,10 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Compattare sessione e contesto e consumare meno token (ripetuta): giri pieni, una prova completa, nessun controllo a orario | in corso | tutti (REGOLE-AGENTI 11-15) |
 | 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE |
 | 22/12 | Nessuna richiesta persa nelle compattazioni | in corso | questo file |
+| 23/12 | La battaglia infinita diventa «Battaglia aperta»: Midway, scenario sempre uguale (si cambia una volta l'anno) | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | Flotte disposte come nella vera Midway, lontane una dall'altra | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | Come Age of Empires: ogni gruppo ha la sua missione (stazioni di terra, aeroporti, navi, partenze dalle portaerei) e agisce da solo | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | Ogni tot escono bombardieri e aerosiluranti da tutte e due le parti | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | Luci di aeroporti e navi solo ad alba, crepuscolo e notte | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | Nessun movimento finto: tutto ciò che si vede si può giocare | in corso | «Creare la battaglia aperta a Midway» |
+| 23/12 | Mirando qualcosa compare subito un quadratino, cerchietto o rombo blu, rosso o arancione: si capisce che cos'è e a chi sparare (tutto il gioco) | in corso | «Creare la battaglia aperta a Midway» |

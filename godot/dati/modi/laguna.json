@@ -35,13 +35,17 @@
     "mischia": [12700, 430, 5500],
     "pista_loro": [11640, 450, 7020],
     "spiaggia_noi": [12640, 430, 3440],
-    "isolotto": [11520, 0, 7130], "sbarco": [11330, 0, 7270], "base_a_terra": [11640, 0, 7100]
+    "isolotto": [11520, 0, 7130], "sbarco": [12090, 0, 6700], "nostra_riva": [12360, 0, 3390], "nostra_base": [12600, 0, 3450], "pista_est": [11900, 0, 6850]
   },
   "flotta": {
-    "noi": {"giro": [[14500, 1300], [17600, 1200], [17600, 3100], [14700, 3300]], "inizio": [14900, 2600], "da": 0},
-    "loro": {"giro": [[15100, 5700], [18200, 5300], [18000, 8300], [15000, 8400]], "inizio": [16900, 5450], "da": 0},
-    "convoglio": {"giro": [[14150, 4200], [14100, 9300], [10500, 9500], [10500, 10700], [19950, 10700], [19950, 4300]], "inizio": [14150, 4500], "da": 1},
-    "rifornimento": {"giro": [[13200, 300], [16500, -700], [13600, -1600]], "inizio": [14200, 200], "da": 0}
+    "noi": {"compito": "caccia", "inizio": [14900, 2600], "rotta": 100, "nodi": 15, "punto": [16000, 1900], "raggio_m": 1500, "base": [17900, -300], "rinascono": [[18300, -900], [16500, -2400], [20000, 900]], "rinasce_s": 75,
+      "posti": [[0, 0], [700, 520], [350, -650]]},
+    "loro": {"compito": "caccia", "inizio": [16900, 5450], "rotta": 280, "nodi": 15, "punto": [16700, 6700], "raggio_m": 1700, "base": [18900, 8700], "rinascono": [[18900, 8900], [16500, 10600], [20800, 6500]], "rinasce_s": 70,
+      "posti": [[0, 0], [650, -520], [350, 600]]},
+    "truppe_noi": {"compito": "sbarca", "inizio": [13000, 5950], "rotta": 230, "nodi": 20, "largo": [13000, 5950], "base": [14700, 4300], "rinascono": [[14700, 4300], [14300, 2600], [15300, 5200]], "rinasce_s": 60},
+    "truppe_loro": {"compito": "sbarca", "inizio": [11750, 2250], "rotta": 130, "nodi": 20, "largo": [11750, 2250], "base": [9800, 700], "rinascono": [[9800, 700], [11900, -900]], "rinasce_s": 70},
+    "convoglio": {"compito": "rotta", "inizio": [14120, 6700], "rotta": 180, "nodi": 11, "giro": [[14050, 5300], [14150, 8900], [11300, 8700], [11500, 9800], [15000, 9800], [14950, 5600]], "da": 1, "rinasce_s": 50,
+      "posti": [[0, 0], [-480, 40], [-960, -30], [260, 420]]}
   },
   "navi": {
     "usa": {"portaerei": ["essex", "yorktown"], "ammiraglia": ["ncarolina", "corazzata"], "incrociatore": "minneapolis", "caccia": "fletcher", "trasporto": "trasporto", "petroliera": "petroliera", "arma": "mitragliere_127"},
@@ -81,15 +85,19 @@
   "quota_caccia_m": 560,
   "agenti": {
     "loro": [
-      {"id": "presidio", "cosa": "carro", "quanti": 4, "punto": "isolotto", "compito": "difendi", "raggio_m": 260, "sparsi_m": 260, "rinasce_s": 35},
+      {"id": "presidio", "cosa": "carro", "quanti": 3, "punto": "isolotto", "compito": "difendi", "raggio_m": 260, "sparsi_m": 260, "rinasce_s": 80},
       {"id": "presidio_jeep", "cosa": "jeep", "quanti": 2, "punto": "isolotto", "compito": "pattuglia", "raggio_m": 300, "sparsi_m": 260, "rinasce_s": 30},
       {"id": "cannoni_isolotto", "cosa": "contraerea", "quanti": 2, "punto": "isolotto", "compito": "difendi", "sparsi_m": 280, "rinasce_s": 90},
-      {"id": "base_jeep", "cosa": "jeep", "quanti": 3, "punto": "base_a_terra", "compito": "pattuglia", "raggio_m": 450, "sparsi_m": 350, "rinasce_s": 40},
-      {"id": "base_carri", "cosa": "carro", "quanti": 2, "punto": "base_a_terra", "compito": "pattuglia", "raggio_m": 400, "sparsi_m": 300, "rinasce_s": 60}
+      {"id": "base_carri", "cosa": "carro", "quanti": 2, "punto": "pista_est", "compito": "pattuglia", "raggio_m": 160, "sparsi_m": 140, "rinasce_s": 100},
+      {"id": "mezzi_loro", "cosa": "sbarco", "quanti": 3, "da": "loro_truppe", "punto": "nostra_riva", "porta": ["incursori"], "ondate": 4, "ogni_s": 18, "fila_intera": true},
+      {"id": "incursori", "cosa": "carro", "quanti": 3, "subito": 0, "da": "nostra_riva", "punto": "nostra_base", "compito": "attacca", "raggio_m": 130, "sparsi_m": 60, "distrugge_entro_m": 450}
     ],
     "noi": [
-      {"id": "sbarcati", "cosa": "carro", "quanti": 5, "da": "sbarco", "punto": "isolotto", "compito": "attacca", "raggio_m": 220, "sparsi_m": 160, "rinasce_s": 25},
-      {"id": "sbarcati_jeep", "cosa": "jeep", "quanti": 2, "da": "sbarco", "punto": "isolotto", "compito": "attacca", "raggio_m": 260, "sparsi_m": 160, "rinasce_s": 30}
+      {"id": "sbarcati", "cosa": "carro", "quanti": 5, "subito": 3, "da": "sbarco", "punto": "isolotto", "compito": "attacca", "raggio_m": 220, "sparsi_m": 90, "distrugge_entro_m": 420},
+      {"id": "sbarcati_jeep", "cosa": "jeep", "quanti": 2, "subito": 1, "da": "sbarco", "punto": "isolotto", "compito": "attacca", "raggio_m": 260, "sparsi_m": 90},
+      {"id": "mezzi_noi", "cosa": "sbarco", "quanti": 4, "da": "nostro_carico", "punto": "sbarco", "porta": ["sbarcati", "sbarcati_jeep"], "ondate": 3, "ogni_s": 20},
+      {"id": "difesa_spiaggia", "cosa": "carro", "quanti": 2, "punto": "nostra_base", "compito": "difendi", "raggio_m": 150, "sparsi_m": 130, "rinasce_s": 45},
+      {"id": "difesa_jeep", "cosa": "jeep", "quanti": 2, "punto": "nostra_base", "compito": "pattuglia", "raggio_m": 200, "sparsi_m": 150, "rinasce_s": 35}
     ]
   }
 }

@@ -1433,6 +1433,64 @@
    "de": "Du bist in der Lagune abgestürzt. Zurück in die Luft.",
    "ja": "環礁に落ちた。もう一度飛べ。",
    "pt": "Você caiu na lagoa. Volte ao ar."
+  },
+  "obiettivo.sbarco": {
+   "en": "Sink the enemy landing craft",
+   "it": "Affonda i mezzi da sbarco nemici",
+   "es": "Hunde las lanchas de desembarco enemigas",
+   "fr": "Coule les barges de débarquement ennemies",
+   "de": "Versenk die feindlichen Landungsboote",
+   "ja": "敵の上陸用舟艇を沈める",
+   "pt": "Afunde as lanchas de desembarque inimigas"
+  },
+  "obiettivo.carri": {
+   "en": "Destroy the tanks holding the airstrip",
+   "it": "Distruggi i carri che difendono la pista",
+   "es": "Destruye los tanques que defienden la pista",
+   "fr": "Détruis les chars qui tiennent la piste",
+   "de": "Zerstör die Panzer an der Landebahn",
+   "ja": "滑走路を守る戦車を撃破する",
+   "pt": "Destrua os tanques que defendem a pista"
+  },
+  "radio.sbarco_1": {
+   "voce": "gregario",
+   "en": "Landing craft! They're running for our beach!",
+   "it": "Mezzi da sbarco! Corrono verso la nostra spiaggia!",
+   "es": "¡Lanchas de desembarco! ¡Van hacia nuestra playa!",
+   "fr": "Des barges ! Elles foncent vers notre plage !",
+   "de": "Landungsboote! Sie halten auf unseren Strand zu!",
+   "ja": "上陸用舟艇だ！味方の浜へ向かっている！",
+   "pt": "Lanchas de desembarque! Vão para a nossa praia!"
+  },
+  "radio.sbarco_2": {
+   "voce": "gregario",
+   "en": "Come in low and rake them before they touch the sand!",
+   "it": "Scendi basso e mitragliali prima che tocchino la sabbia!",
+   "es": "¡Baja y ametrállalas antes de que toquen la arena!",
+   "fr": "Descends et mitraille-les avant qu'elles touchent le sable !",
+   "de": "Geh tief runter und beschieß sie, bevor sie den Sand erreichen!",
+   "ja": "低く降りて、砂浜に着く前に撃て！",
+   "pt": "Desça e metralhe antes que toquem a areia!"
+  },
+  "radio.carri_1": {
+   "voce": "gregario",
+   "en": "Our men are ashore, but tanks are holding the airstrip.",
+   "it": "I nostri sono a terra, ma i carri difendono la pista.",
+   "es": "Los nuestros están en tierra, pero los tanques defienden la pista.",
+   "fr": "Les nôtres sont à terre, mais des chars tiennent la piste.",
+   "de": "Unsere Leute sind an Land, aber Panzer halten die Landebahn.",
+   "ja": "味方は上陸したが、戦車が滑走路を守っている。",
+   "pt": "Os nossos estão em terra, mas os tanques defendem a pista."
+  },
+  "radio.carri_2": {
+   "voce": "gregario",
+   "en": "Strafe the tanks. Open the way for them!",
+   "it": "Mitraglia i carri. Apri la strada ai nostri!",
+   "es": "Ametralla los tanques. ¡Ábreles paso!",
+   "fr": "Mitraille les chars. Ouvre-leur la route !",
+   "de": "Beschieß die Panzer. Mach ihnen den Weg frei!",
+   "ja": "戦車を撃て。味方に道を開け！",
+   "pt": "Metralhe os tanques. Abra caminho para eles!"
   }
  }
 }

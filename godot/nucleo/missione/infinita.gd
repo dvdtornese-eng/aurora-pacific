@@ -3,7 +3,7 @@ extends RefCounted
 ## La regia di una battaglia che non finisce (chiave `infinita` della missione, docs/godot/g1/modi/BATTAGLIA-INFINITA.md). Non comanda chi
 ## combatte: gli aerei, le navi e i cannoni decidono da soli. Qui si decide chi arriva, da dove e quando, che cosa chiedere a chi gioca, e chi torna.
 ##  - strati: gruppi che ci sono sempre; caduti, dopo una pausa tornano con aerei nuovi;
-##  - navi e bersagli a terra: girano sulla loro rotta; affondate o distrutti, tornano dove nessuno guarda;
+##  - bersagli a terra: distrutti, tornano dove nessuno guarda (le navi le comanda Flotta, i carri Schiera);
 ##  - episodi: ogni pista (difesa, attacco) ne tiene aperto uno per volta, pescato da un mazzo che non ripete gli ultimi; il suo obiettivo si
 ##    apre con lo stesso nome fra gli obiettivi della missione, e così segni, radio e guida lo mostrano come in ogni altro volo;
 ##  - nessun momento vuoto: se attorno a chi gioca non c'è un nemico per qualche secondo, qualcuno viene a cercarlo;
@@ -11,7 +11,7 @@ extends RefCounted
 ## Lo stato sta tutto nei campi con un tipo: un ritratto della partita (Copia) riparte identico. `dati` viene dalla missione e non si tocca.
 
 const OGNI: int = 6                    ## passi fra uno sguardo e l'altro
-const NAVI_OGNI: int = 30
+const TERRA_OGNI: int = 30
 const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca compreso: oltre, l'iPhone rallenta
 const VUOTO_ENTRO: float = 2400.0      ## m: più lontano un nemico è un puntino
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
@@ -25,8 +25,6 @@ const MOLT_S: float = 22.0             ## s senza un colpo riuscito prima che il
 const MOLT_MAX: int = 5
 const PUNTI: Dictionary[String, int] = {"caccia": 100, "altri": 150, "nave": 800, "portaerei": 2500, "terra": 250, "mezzo": 120, "perso": -300}
 const ESPERTI: Array[String] = ["novellino", "novellino", "normale", "normale", "veterano", "veterano", "asso", "asso", "asso"]
-const TAPPA: float = 450.0             ## m: la nave è arrivata al punto della sua rotta e passa al prossimo
-const PORTATA_NAVI: float = 13000.0    ## m: fin qui le navi si cannoneggiano
 const ULTIMI: int = 2                  ## episodi che non si ripescano subito
 const FINE_MAX: int = 6
 
@@ -40,8 +38,7 @@ var persi: int = 0
 var vantaggio: int = 0                          ## + = chi gioca sta vincendo: decide chi riceve di più
 var aperti: Dictionary[String, String] = {}     ## pista → episodio in corso
 var prossimo: Dictionary[String, float] = {}    ## pista → quando si pesca
-var libero_da: Dictionary[String, float] = {}   ## gruppo, nave o bersaglio → da quando non c'è più
-var tappa: Dictionary[String, int] = {}         ## nave → punto della sua rotta
+var libero_da: Dictionary[String, float] = {}   ## gruppo o bersaglio → da quando non c'è più
 var giro: Dictionary[String, int] = {}          ## episodio → quante volte è già uscito
 var ultimi: Array[String] = []
 var fine: Array[String] = []                    ## le ultime cose riuscite, per lo schermo: «chiave|punti|secondi»
@@ -75,8 +72,7 @@ func passo(b: Battaglia) -> void:
 	_nessun_vuoto(b, t)
 	_strati(b, t)
 	_riarma(b, t)
-	if b.passo_n % NAVI_OGNI == 0:
-		_navi(b, t)
+	if b.passo_n % TERRA_OGNI == 0:
 		_terra(b, t)
 
 
@@ -285,6 +281,13 @@ func _si_puo(b: Battaglia, e: Dictionary) -> bool:
 	for chi: String in e.get("servono", []):
 		if not b.in_piedi(StringName(chi)):
 			return false
+	var a_terra: Dictionary = e.get("agenti", {})      # le squadre di terra di cui parla: quanti almeno, e quanti al massimo
+	for chi: String in a_terra:
+		var n: int = b.schiera.vivi(b, StringName(chi))
+		if n < int(a_terra[chi][0]) or n > int(a_terra[chi][1]):
+			return false
+	if e.has("corrono") and b.schiera.sbarchi.in_corsa(b, StringName(e["corrono"][0])) < int(e["corrono"][1]):
+		return false
 	if e.has("bersagli"):
 		var su: int = 0
 		for chi: String in e["bersagli"]["elenco"]:
@@ -308,71 +311,7 @@ func _apri(b: Battaglia, e: Dictionary, t: float) -> void:
 	parla(b, e.get("via", []), t, true)
 
 
-# ---- navi e cose a terra ----
-
-func _navi(b: Battaglia, t: float) -> void:
-	for r: Dictionary in dati["navi"]:
-		var nome: StringName = StringName(r["nave"])
-		var n: Nave = b.per_nave[nome]
-		if not n.vivo:
-			if not libero_da.has(r["nave"]):
-				libero_da[r["nave"]] = t
-			elif t - libero_da[r["nave"]] >= float(r["torna_s"]):
-				_nave_torna(b, r)
-			continue
-		if n.affonda:
-			continue
-		_timone(b, n, r)
-		if r.get("tira", false):
-			_cannoneggia(b, n, t)
-
-
-func _nave_torna(b: Battaglia, r: Dictionary) -> void:
-	var g: Array = r["giro"]
-	for k: int in g.size():
-		var i: int = (int(caso.numero() * g.size()) + k) % g.size()
-		var p: Vector3 = Vector3(g[i][0], 0.0, g[i][1])
-		if not Riserve.fuori_vista(b, p) or b.navi.any(func(n: Nave) -> bool: return n.vivo and Compiti.piano(n.pos, p) < 500.0):
-			continue
-		var poi: Array = g[(i + 1) % g.size()]
-		Riserve.nave(b, StringName(r["nave"]), p, rad_to_deg(Numeri.arcotan2(poi[0] - p.x, -(poi[1] - p.z))))
-		tappa[r["nave"]] = (i + 1) % g.size()
-		libero_da.erase(r["nave"])
-		return
-
-
-## la nave va al prossimo punto del suo giro; chi scorta tiene il posto accanto alla sua nave finché quella è a galla
-func _timone(b: Battaglia, n: Nave, r: Dictionary) -> void:
-	var g: Array = r["giro"]
-	var capo: Nave = b.per_nave.get(StringName(r.get("con", "")))
-	var verso: Vector3
-	if capo != null and capo.vivo and not capo.affonda:
-		var s: Array = r["posto"]
-		var f: Vector3 = Vector3(Numeri.sen(capo.rotta), 0.0, -Numeri.coseno(capo.rotta))
-		var posto: Vector3 = capo.pos + f * float(s[0]) + f.cross(Vector3.UP) * float(s[1])
-		verso = posto + f * 900.0 - n.pos
-		n.nodi_ordinati = clampf(capo.nodi_ordinati + (posto - n.pos).dot(f) * 0.02, 4.0, capo.nodi_ordinati + 9.0)
-		tappa[r["nave"]] = tappa.get(r["con"], 0)
-	else:
-		var i: int = tappa.get(r["nave"], int(r.get("da", 0))) % g.size()
-		if Compiti.piano(n.pos, Vector3(g[i][0], 0.0, g[i][1])) < TAPPA:
-			i = (i + 1) % g.size()
-		tappa[r["nave"]] = i
-		verso = Vector3(g[i][0], 0.0, g[i][1]) - n.pos
-	n.rotta_ordinata = Numeri.arcotan2(verso.x, -verso.z)
-
-
-## le navi armate tirano sulla nemica più vicina: colonne d'acqua e vampe, i danni li decidono bombe e siluri
-func _cannoneggia(b: Battaglia, n: Nave, t: float) -> void:
-	var contro: Nave = null
-	var lontano: float = PORTATA_NAVI
-	for x: Nave in b.navi:
-		if x.squadra != n.squadra and x.vivo and not x.affonda and Compiti.piano(x.pos, n.pos) < lontano:
-			lontano = Compiti.piano(x.pos, n.pos)
-			contro = x
-	if (contro.id if contro != null else -1) != n.tira_a:
-		Cannoni.ordina(n, contro, 9.0, 260.0, t, caso)
-
+# ---- cose a terra (le navi si comandano e tornano da sole: nucleo/agenti/flotta.gd) ----
 
 func _terra(b: Battaglia, t: float) -> void:
 	var r: Dictionary = dati["terra"]
@@ -405,7 +344,8 @@ func _conta(e: Evento, b: Battaglia) -> void:
 				return
 			vantaggio = clampi(vantaggio + (1 if n.squadra != b.giocatore.squadra else -1), -3, 3)
 			if n.squadra == b.giocatore.squadra:
-				punti = maxi(0, punti + PUNTI["perso"])
+				if not b.mezzo(e.da) is Nave:              # persa in un duello fra navi: non è colpa di chi vola
+					punti = maxi(0, punti + PUNTI["perso"])
 				parla(b, dati.get("nave_persa", []), t, true)
 			elif mio:
 				_punti("nave", PUNTI["portaerei" if n.classe == &"portaerei" else "nave"], t)

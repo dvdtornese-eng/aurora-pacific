@@ -57,9 +57,8 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 	if s.get("carico", "pulito") != "pulito":
 		io["carico"] = ModoLibera.CARICHI.get(s["aereo"], ModoLibera.CARICHI[""])
 	var navi: Array = []
-	var rotte: Array = []
 	var cannoni: Array = []
-	_flotte(q, noi, loro, caso, navi, rotte, cannoni)
+	var agenti: Array = _flotte(q, noi, loro, caso, navi, cannoni) + _a_terra(q, noi, loro)
 	for lato: String in ["noi", "loro"]:
 		var parte: String = noi if lato == "noi" else loro
 		for c: Dictionary in q["cannoni"][lato]:
@@ -85,18 +84,18 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),
 		"regole": {"attaccanti_sul_giocatore_max": 2},
-		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, noi, loro, q["quota_caccia_m"]), "navi": navi, "bersagli": edifici, "contraerea": cannoni, "agenti": _a_terra(q, noi, loro),
+		"punti": q["punti"], "giocatore": io, "gruppi": _gruppi(s, noi, loro, q["quota_caccia_m"]), "navi": navi, "bersagli": edifici, "contraerea": cannoni, "agenti": agenti,
 		"obiettivi": obiettivi,
 		"esito": {"vittoria": {"se": {"tipo": "tempo", "secondi": MAI}, "attesa_s": 1}, "sconfitta": {"se": caduto, "attesa_s": 7}},
 		"stelle": range(1, 4).map(func(n: int) -> Dictionary: return {"testo": "atollo.stella.%d" % n, "se": {"tipo": "tempo", "secondi": MAI}}),
 		"inneschi": [ScritturaModi.innesco("via", {"tipo": "tempo", "secondi": 1.0}, [{"tipo": "contraerea", "stato": "fuoco"}, ScritturaModi.radio("atollo", "via", "gregario")])],
 		"infinita": {"quota_massima_m": q["quota_caccia_m"], "piste": {"difesa": 12.0, "attacco": 26.0}, "strati": _strati(), "cacciatori": {"gruppi": ["cacciatori", "altri_cacciatori", "terzi_cacciatori"], "quanti": [2, 0.3, 4], "attorno": "giocatore", "m": 2300, "su": 30, "largo": 100, "subito": {"m": 1700, "su": 40, "largo": 18},
 				"radio": ["atollo.radio.cacciatori_1", "atollo.radio.cacciatori_2"]},
-			"navi": rotte, "terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"]},
+			"terra": {"torna_s": 110}, "valgono": {"assi": 300}, "nave_persa": ["atollo.radio.nave_persa"], "episodi": episodi, "ricarica_s": 25.0, "riarmato": ["atollo.radio.riarmato"]},
 	}
 
 
-## la guerra sulle isole: carri, jeep e cannoni che fanno da soli (nucleo/agenti/). Chi cade torna; non decidono nessun obiettivo
+## la guerra sulle isole: carri, jeep, cannoni e mezzi da sbarco che fanno da soli (nucleo/agenti/)
 static func _a_terra(q: Dictionary, noi: String, loro: String) -> Array:
 	var tutti: Array = []
 	for lato: String in ["noi", "loro"]:
@@ -105,37 +104,38 @@ static func _a_terra(q: Dictionary, noi: String, loro: String) -> Array:
 	return tutti
 
 
-## le navi delle due parti, la rotta di ognuna e i loro cannoni
-static func _flotte(q: Dictionary, noi: String, loro: String, caso: Caso, navi: Array, rotte: Array, cannoni: Array) -> void:
+## le navi delle due parti, i loro cannoni e chi le comanda (voci «nave» e «sbarco» degli agenti): la missione dà le acque, il resto lo fanno loro
+static func _flotte(q: Dictionary, noi: String, loro: String, caso: Caso, navi: Array, cannoni: Array) -> Array:
 	var a: Dictionary = q["navi"][noi]
 	var b: Dictionary = q["navi"][loro]
 	var f: Dictionary = q["flotta"]
-	var portaerei: String = ScritturaModi.uno(a["portaerei"], caso)
-	# [id, modello, classe, parte, flotta, con chi, posto accanto (avanti, a destra), bombe, s per tornare, schiva]
-	for v: Array in [
-			[NOSTRA, portaerei, "portaerei", noi, "noi", "", [0, 0], 18, 90, 2500], ["nostra_a", a["incrociatore"], "incrociatore", noi, "noi", NOSTRA, [700, 520], 9, 80, 0],
-			["nostra_b", a["caccia"], "cacciatorpediniere", noi, "noi", NOSTRA, [350, -650], 6, 60, 0], ["nostro_carico", a["trasporto"], "trasporto", noi, "rifornimento", "", [0, 0], 4, 60, 0],
-			["ammiraglia", b["ammiraglia"][0], b["ammiraglia"][1], loro, "loro", "", [0, 0], 7, 80, 0], ["loro_a", b["incrociatore"], "incrociatore", loro, "loro", "ammiraglia", [650, -520], 5, 80, 0],
-			["loro_b", b["caccia"], "cacciatorpediniere", loro, "loro", "ammiraglia", [350, 600], 3, 60, 0],
-			["carico_1", b["trasporto"], "trasporto", loro, "convoglio", "", [0, 0], 2, 45, 0], ["carico_2", b["petroliera"], "petroliera", loro, "convoglio", "carico_1", [-480, 40], 2, 45, 0],
-			["carico_3", b["trasporto"], "trasporto", loro, "convoglio", "carico_1", [-960, -30], 2, 45, 0], ["scorta_convoglio", b["caccia"], "cacciatorpediniere", loro, "convoglio", "carico_1", [260, 420], 3, 60, 0]]:
-		var fl: Dictionary = f[v[4]]
-		var g: Array = fl["giro"]
-		var verso: Array = g[fl["da"]]
-		var qui: Array = fl["inizio"]
-		var rotta: float = ScritturaModi.giro(rad_to_deg(atan2(verso[0] - qui[0], -(verso[1] - qui[1]))))
-		var p: Array = ScritturaModi.punto(ScritturaModi.punto([qui[0], 0, qui[1]], rotta, v[6][0]), rotta + 90.0, v[6][1])
-		navi.append({"id": v[0], "tipo": v[1], "classe": v[2], "parte": v[3], "pos": p.map(func(x: float) -> float: return roundf(x)), "rotta": roundf(rotta), "nodi": 11 if v[4] in ["convoglio", "rifornimento"] else 15, "resiste": v[7],
-			"compito": {"tipo": "naviga", "schiva_m": v[9]}})
-		var r: Dictionary = {"nave": v[0], "giro": g, "da": fl["da"], "torna_s": v[8], "tira": v[2] in ["incrociatore", "corazzata"]}
-		if v[5] != "":
-			r["con"] = v[5]
-			r["posto"] = v[6]
-		rotte.append(r)
-		if v[2] in ["portaerei", "corazzata"]:
-			cannoni.append({"id": "mitragliere_" + v[0], "parte": v[3], "nave": v[0], "arma": q["navi"][v[3]]["arma"], "portata_m": 1800, "efficacia": 0.05})
-		if v[2] in ["incrociatore", "cacciatorpediniere"]:
-			cannoni.append({"id": "cannoni_" + v[0], "parte": v[3], "nave": v[0], "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.04})
+	# squadra → [id, modello, classe, bombe]. La prima guida le altre
+	var chi: Dictionary = {
+		"noi": [[NOSTRA, ScritturaModi.uno(a["portaerei"], caso), "portaerei", 18], ["nostra_a", a["incrociatore"], "incrociatore", 9], ["nostra_b", a["caccia"], "cacciatorpediniere", 6]],
+		"truppe_noi": [["nostro_carico", a["trasporto"], "trasporto", 8]],
+		"loro": [["ammiraglia", b["ammiraglia"][0], b["ammiraglia"][1], 7], ["loro_a", b["incrociatore"], "incrociatore", 5], ["loro_b", b["caccia"], "cacciatorpediniere", 3]],
+		"truppe_loro": [["loro_truppe", b["trasporto"], "trasporto", 4]],
+		"convoglio": [["carico_1", b["trasporto"], "trasporto", 2], ["carico_2", b["petroliera"], "petroliera", 2], ["carico_3", b["trasporto"], "trasporto", 2], ["scorta_convoglio", b["caccia"], "cacciatorpediniere", 3]],
+	}
+	var voci: Array = []
+	for nome: String in chi:
+		var v: Dictionary = f[nome]
+		var parte: String = noi if nome in ["noi", "truppe_noi"] else loro
+		var qui: Array = v["inizio"]
+		var i: int = 0
+		for x: Array in chi[nome]:
+			var posto: Array = v.get("posti", [[0, 0]])[i]
+			var p: Array = ScritturaModi.punto(ScritturaModi.punto([qui[0], 0, qui[1]], v["rotta"], posto[0]), v["rotta"] + 90.0, posto[1])
+			navi.append({"id": x[0], "tipo": x[1], "classe": x[2], "parte": parte, "pos": p.map(func(n: float) -> float: return roundf(n)), "rotta": v["rotta"], "nodi": 0 if v["compito"] == "sbarca" else v["nodi"], "resiste": x[3],
+				"compito": {"tipo": "naviga", "schiva_m": 0 if x[2] in ["trasporto", "petroliera"] else (2500 if x[2] == "portaerei" else 900)}})
+			if x[2] in ["portaerei", "corazzata"]:
+				cannoni.append({"id": "mitragliere_" + x[0], "parte": parte, "nave": x[0], "arma": q["navi"][parte]["arma"], "portata_m": 1800, "efficacia": 0.05})
+			if x[2] in ["incrociatore", "cacciatorpediniere"]:
+				cannoni.append({"id": "cannoni_" + x[0], "parte": parte, "nave": x[0], "arma": "cannone_navale_127", "portata_m": 4200, "efficacia": 0.04})
+			i += 1
+		var voce: Dictionary = v.merged({"id": "flotta_" + nome, "cosa": "nave", "parte": parte, "navi": chi[nome].map(func(x: Array) -> String: return x[0])})
+		voci.append(voce)
+	return voci
 
 
 ## tutti i gruppi che la regia può mettere in volo: all'inizio aspettano, e quanti sono lo decide lei ogni volta
@@ -198,6 +198,12 @@ static func _episodi(q: Dictionary) -> Array:
 		{"id": "assi", "pista": "difesa", "peso": 2, "punti": 900, "posti": 2, "segna": ["assi"],
 			"entrano": [{"gruppo": "assi", "quanti": [1, 0.25, 3], "attorno": "giocatore", "m": 3300, "su": 80, "largo": 70, "dalla": "casa_loro", "esperti": true}],
 			"riesce": ScritturaModi.tutte([ScritturaModi.passati("assi", 2.0), ScritturaModi.finiti(["assi"])]), "fallisce": ScritturaModi.passati("assi", 170.0)},
+		# i mezzi da sbarco si fermano a mitraglia: si riesce quando non ne resta uno in acqua. Il tempo è meno di quello che
+		# ci mettono ad andare e tornare alla nave: se no chi rientra a bordo conterebbe come affondato
+		{"id": "sbarco", "pista": "difesa", "peso": 4, "punti": 1200, "posti": 0, "servono": ["loro_truppe"], "corrono": ["mezzi_loro", 2], "segna": ["mezzi_loro"],
+			"riesce": {"tipo": "vivi", "gruppo": "mezzi_loro", "al_massimo": 0}, "fallisce": ScritturaModi.passati("sbarco", 110.0)},
+		{"id": "carri", "pista": "attacco", "peso": 3, "punti": 1200, "posti": 0, "agenti": {"presidio": [2, 9], "sbarcati": [1, 9]}, "segna": ["presidio"],
+			"riesce": {"tipo": "vivi", "gruppo": "presidio", "al_massimo": 0}, "fallisce": ScritturaModi.passati("carri", 200.0)},
 		{"id": "squadra", "pista": "attacco", "peso": 4, "punti": 1500, "posti": 2, "servono": ["ammiraglia"], "segna": ["nostri_picchia", "ammiraglia"],
 			"entrano": [_arriva("nostri_picchia", [3, 0.2, 4], "ammiraglia", 5500, 2700, "casa_noi")],
 			"riesce": ScritturaModi.caduto("ammiraglia"),
