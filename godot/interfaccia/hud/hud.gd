@@ -468,6 +468,8 @@ func aggiorna(delta: float) -> void:
 		return
 	if p != _partita:
 		_partita = p
+		carta.metti_mappa(null, {})
+		_carta_terra(p)
 		_dati = Campagna.missione(p.missione) if p.missione != &"" else {}
 		_suolo_m = float((_dati.get("ambiente", {}) as Dictionary).get("suolo_m", 0.0))
 		_sagome = sagome_del_carico(carico_adesso(_dati, {}))
@@ -503,6 +505,13 @@ func aggiorna(delta: float) -> void:
 	for n: Pezzo in [carta, kmh, quota, radio_rotta]:
 		n.invecchia(delta)
 	_giro += 1
+	if not carta.con_mappa() and _giro % 30 == 1:
+		_carta_terra(p)
+	carta.metti_portata(Minimappa.PORTATA_GRANDE if grande else Minimappa.PORTATA)
+	if io != null:
+		var verso: Vector2 = Vector2(io.avanti().x, io.avanti().z)
+		if verso.length() > 0.01:
+			carta.metti_posizione(Vector2(io.pos.x, io.pos.z), verso.normalized())
 	if io != null and (_giro % 4 == 1 or _sporco):
 		_carta_nautica(p, io)
 	var allarme: String = ""
@@ -675,6 +684,15 @@ static func pericolo(sul_suolo: float, salita: float, carrello: bool) -> bool:
 	return not carrello and salita < -3.0 and sul_suolo < -salita * clampf(remap(-salita, 30.0, 70.0, 1.6, 5.0), 1.6, 5.0)
 
 
+## le isole sotto la carta. Nel browser le quote arrivano col pacchetto della mappa: finché non ci sono si riprova
+func _carta_terra(p: Partita) -> void:
+	if p.mondo == null or p.mondo.mappa.is_empty():
+		return
+	var g: GrigliaQuote = GrigliaQuote.di_mappa(p.mondo.mappa)
+	if g != null:
+		carta.metti_mappa(g, p.mondo.mappa)
+
+
 func _carta_nautica(p: Partita, io: Aereo) -> void:
 	var avanti: Vector3 = io.avanti()
 	var f: Vector2 = Vector2(avanti.x, avanti.z)
@@ -685,7 +703,7 @@ func _carta_nautica(p: Partita, io: Aereo) -> void:
 		for m: Mezzo in lista:
 			if m == io or not m.vivo or m.visto_come == &"niente":
 				continue
-			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / Minimappa.PORTATA
+			var v: Vector2 = Vector2(m.pos.x - io.pos.x, m.pos.z - io.pos.z) / carta.portata
 			var specie: int = 4 if m.visto_come == &"ignoto" else (0 if m.pare_nemico(io) else 1) + (2 if m is Nave else 0)
 			contatti.append(Vector3(v.dot(d), v.dot(f), specie))
 	# il nord (-z) rispetto al muso
