@@ -14,9 +14,11 @@ giapponesi. Il gioco trova la voce da solo (`Battuta.lingua_di`). Una missione s
    `chiave | come si recita | es | fr | de | ja | pt`, con ` // ` fra una frase e l'altra. Se il testo è solo cambiato, la riga è già piena con le traduzioni vecchie.
 3. **`missioni.py --scrivi <id>.txt`** controlla il copione e lo mette in `personaggi/voci/battute.json`. Inglese e italiano li prende dalla campagna: qui non si scrivono mai.
    Segna la missione come `provvisorie`: si toglie quando Davide l'ha ascoltata e dice che va bene.
-4. **`GODOT_BIN=… missioni.py --fai --kokoro <cartella> --rhubarb <eseguibile> --caratteri <cartella>`** registra solo ciò che manca o è cambiato (testo, voce o
-   recitazione), lo fa riascoltare a un programma che non conosce il testo, scrive i sottotitoli e il font con i segni giapponesi nuovi (i caratteri interi:
-   `strumenti/interfaccia/font_giapponese.py`), importa e cuoce. Una battuta radio vuole due secondi, una in faccia mezzo minuto.
+4. **Le voci** (dal 22/12, scelta di Davide: Qwen3-TTS al posto di Kokoro): commit e push del ramo, poi si cambia `giro_voci.json`
+   (`{"totale": N, "indici": [0…N-1], "giro": G}`) e si fa un altro push: `.github/workflows/voci-qwen.yml` registra su GitHub solo ciò che manca o è cambiato
+   (`voci_qwen.py`, voci dei personaggi in `docs/godot/g1/personaggi/voci-riferimento/`), riascolta ogni frase con Whisper e committa sul ramo.
+   Il push che cambia `giro_voci.json` deve essere piccolo (GitHub guarda solo i primi 300 file). Poi `git pull` e
+   **`GODOT_BIN=… missioni.py --fai --caratteri <cartella>`** (senza `--kokoro`): sottotitoli, font, importazione, bocche. Non usare `--fai --kokoro`: rimetterebbe le voci di prima.
 5. `godot/strumenti/prova.sh personaggi`, `prova.sh lingue` e `prova.sh sottotitoli` (una frase giapponese lunga senza punti non entra nelle due righe del telefono:
    spezzarla), poi **ascoltare**: nessun programma sente se una battuta è recitata male.
 
@@ -84,6 +86,8 @@ Alla prima importazione Godot lascia le texture **senza compressione**: nei file
 
 | Strumento | Dove | Licenza |
 |---|---|---|
+| Qwen3-TTS 12Hz 1.7B (VoiceDesign, Base): le voci del gioco dal 22/12 | huggingface.co/Qwen, pacchetto `qwen-tts` | Apache 2.0 |
+| faster-whisper `small` (solo per riascoltare, non entra nel gioco) | github.com/SYSTRAN/faster-whisper | MIT |
 | Kokoro-82M v1.0 (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) | Release `model-files-v1.0` di github.com/thewh1teagle/kokoro-onnx | modello Apache 2.0, programma MIT |
 | Rhubarb Lip Sync 1.14.0 | Release di github.com/DanielSWolf/rhubarb-lip-sync | MIT |
 | misaki con fugashi, jaconv, mojimoji, unidic-lite (lettura del giapponese) | pypi.org/project/misaki | Apache 2.0, MIT, BSD |

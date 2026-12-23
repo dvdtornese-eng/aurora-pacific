@@ -421,3 +421,7 @@ Scaricati da Sketchfab con l'accesso di Davide. Tutti modificati con `godot/stru
 | Carro giapponese Type 95 Ha-Go (`ha_go`) | «Type 95 Ha-Go» di JesperLandin (https://sketchfab.com/JesperLandin), https://sketchfab.com/3d-models/9ebd80d2ea12441dae8e41ad695d939d — modificato | CC BY 4.0 |
 | Carro americano M4A3 Sherman (`sherman`) | «Low Poly M4A3(75)W Sherman Tank» di Dezryelle (https://sketchfab.com/Dezryelle), https://sketchfab.com/3d-models/0d5533e114bf4849bc8c9213e4ee9cf9 — modificato (tinto verde oliva) | CC BY 4.0 |
 | Jeep Willys MB (`jeep`) | «Willys MB Jeep Low Poly» di BedoyaCamilo (https://sketchfab.com/BedoyaCamilo), https://sketchfab.com/3d-models/1320959ea88c445fbe3add44e02411d3 — modificato | CC BY 4.0 |
+
+## Gioco Godot: voci (22/12)
+
+- Battute in inglese e giapponese sintetizzate con **Qwen3-TTS 1.7B** (Apache 2.0), voci disegnate da una descrizione: nessuna persona imitata. Dettagli in `docs/godot/g1/personaggi/VOLTI-PARLANTI.md`.
