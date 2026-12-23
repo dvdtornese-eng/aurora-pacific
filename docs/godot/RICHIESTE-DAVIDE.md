@@ -126,3 +126,4 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Lo studio delle missioni: crea lui, senza prompt, campagne, capitoli, missioni e partite (testi, mappa, ora, nemici) | in corso: missioni da copia e parole fatte; mancano missione da zero, capitoli, partite e «Le tue missioni» nel menu | «Laboratorio degli scenari» |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui | in corso (tasto nel menu fatto, da unire) | «Laboratorio degli scenari» |
 | 23/12 | Lo schermo deve tremare un po' quando la contraerea mi colpisce | da provare | «Preparare effetti di combattimento» |
+| 23/12 | Gli spari dell'aereo sono troppo veloci, non si capisce; grossi, a triangolone, poco realistici | in corso: rifatti sul ramo z1stsr (8 botte al secondo, traccianti sottili e più lenti), da unire e provare su iPhone | «Preparare effetti di combattimento» |
