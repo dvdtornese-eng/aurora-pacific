@@ -1,0 +1,41 @@
+{
+ "battute": 135,
+ "dubbie": [
+  {
+   "battuta": "en/op8-m1_radio_cosa_c_e",
+   "voto": 0.75,
+   "scritto": "What's below two thousand feet, One?",
+   "udito": "What's below 2,000 feet?  One?"
+  },
+  {
+   "battuta": "en/op8-m3_radio_p3",
+   "voto": 0.53,
+   "scritto": "Course two seven zero. Speed twenty.",
+   "udito": "Course 270.  Speed 20."
+  },
+  {
+   "battuta": "en/op8-m3_radio_p5",
+   "voto": 0.72,
+   "scritto": "Two seven zero. Twenty knots. Tell me you got that.",
+   "udito": "2-7-0, 20 knots. Tell me you got that."
+  },
+  {
+   "battuta": "en/op8-m3_radio_p2",
+   "voto": 0.35,
+   "scritto": "One five, zero zero north. One three five, two five east.",
+   "udito": "1500 North 135 25 East"
+  },
+  {
+   "battuta": "en/op8-m3_radio_p4",
+   "voto": 0.51,
+   "scritto": "I say again. One five, zero zero north. One three five, two five east.",
+   "udito": "I say again, 1-500 North, 13525 East."
+  },
+  {
+   "battuta": "en/op9-s2_radio_rossi_tre",
+   "voto": 0.79,
+   "scritto": "Red flight… three.",
+   "udito": "Red Flight 3."
+  }
+ ]
+}
