@@ -236,6 +236,85 @@ func prova_niente_cubetti_e_niente_palline_in_fila() -> void:
 	verifica(passo < float(fumo["r0"][0]) * 0.7, "uno sbuffo ogni %.1f m, largo almeno %.1f: si toccano" % [passo, float(fumo["r0"][0]) * 2.0])
 
 
+## 23/12, G3: niente scatti in volo. Le maglie dei colpi di tutti gli aerei della partita (anche delle ondate che aspettano) si fanno
+## all'inizio, e nessuno shader degli effetti è preso al volo: liberato alla chiusura della scena, il programma si rifarebbe in battaglia
+func prova_niente_si_prepara_in_volo() -> void:
+	var presi_al_volo: PackedStringArray = []
+	for via: String in _sorgenti("res://effetti"):
+		if via.contains("/trailer/"):
+			continue
+		for riga: String in FileAccess.get_file_as_string(via).split("\n"):
+			if riga.contains(".gdshader\"") and riga.contains("load(") and not riga.contains("preload("):
+				presi_al_volo.append("%s: %s" % [via.get_file(), riga.strip_edges()])
+	verifica(presi_al_volo.is_empty(), "shader presi con load(): %s" % [presi_al_volo])
+	var partita: Battaglia = Battaglia.new()
+	partita.prepara(Modi.missione(&"atollo", {"seme": 7}), 7)
+	var vie: PackedStringArray = Effetti.maglie_di(partita, true)
+	verifica(vie.size() >= 6, "battaglia aperta: %d modelli di aereo preparati prima del volo" % vie.size())
+	DanniVisibili.prepara_maglie(vie)
+	for g: GruppoMissione in partita.elenco:
+		for a: Aereo in g.membri:
+			var s: SchedaMezzo = SchedaMezzo.di(a.tipo)
+			var via: String = Rottami.via_maglia(s.id, true, ResourceLoader.exists) if s != null else ""
+			verifica(via == "" or not ResourceLoader.exists(via) or DanniVisibili.pronta(via), "%s: il %s non è pronto" % [g.nome, a.tipo])
+	DanniVisibili.prepara_maglie([])
+
+
+func _sorgenti(cartella: String) -> PackedStringArray:
+	var r: PackedStringArray = []
+	for f: String in DirAccess.get_files_at(cartella):
+		if f.ends_with(".gd"):
+			r.append(cartella.path_join(f))
+	for d: String in DirAccess.get_directories_at(cartella):
+		r.append_array(_sorgenti(cartella.path_join(d)))
+	return r
+
+
+## 23/12, G3 (30 fotogrammi su iPhone): anche quando succede tutto insieme gli effetti hanno un tetto. Dodici aerei che bruciano e
+## perdono pezzi e tre ondate di ogni evento: sul telefono restano entro le chiamate di disegno e le particelle scritte qui
+const TETTO_CHIAMATE: int = 45
+const TETTO_PEZZI: int = 3500
+
+
+func prova_il_peggio_sta_nel_tetto() -> void:
+	var e: Effetti = _effetti("web")
+	for id: int in range(1, 13):
+		_aereo(id, &"f6f" if id % 2 == 0 else &"a6m")
+	var chiamate: int = 0
+	var pezzi: int = 0
+	for ondata: int in 3:
+		for t: int in Evento.Tipo.values():
+			for chi: int in [1, 2, 3, -1]:
+				e.evento(_evento(t as Evento.Tipo, chi, 1.0, [&"m2_50", &"mare", &"aereo"][ondata]))
+		for id: int in range(1, 13):
+			e.evento(_evento(Evento.Tipo.INCENDIO, id, 1.0, &"motore"))
+		for i: int in 12:
+			_passa(e, 0.1)
+			var conto: Vector2i = _conta_disegni(e)
+			chiamate = maxi(chiamate, conto.x)
+			pezzi = maxi(pezzi, conto.y)
+	nota("il peggio: %d chiamate di disegno, %d pezzi" % [chiamate, pezzi])
+	verifica(chiamate > 5 and chiamate <= TETTO_CHIAMATE, "%d chiamate di disegno (tetto %d)" % [chiamate, TETTO_CHIAMATE])
+	verifica(pezzi > 100 and pezzi <= TETTO_PEZZI, "%d particelle e tratti (tetto %d)" % [pezzi, TETTO_PEZZI])
+
+
+# quanti disegni accesi ci sono sotto un nodo, e quante copie disegnano in tutto
+func _conta_disegni(n: Node) -> Vector2i:
+	var r: Vector2i = Vector2i.ZERO
+	if n is Node3D and not (n as Node3D).visible:
+		return r
+	if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+		var m: MultiMesh = (n as MultiMeshInstance3D).multimesh
+		var quanti: int = m.instance_count if m.visible_instance_count < 0 else m.visible_instance_count
+		if quanti > 0:
+			r += Vector2i(1, quanti)
+	elif n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).mesh.get_surface_count() > 0:
+		r += Vector2i(1, 1)
+	for figlio: Node in n.get_children():
+		r += _conta_disegni(figlio)
+	return r
+
+
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito
 func prova_il_fumo_esce_dal_motore_colpito() -> void:
 	var fx: Effetti = _effetti()

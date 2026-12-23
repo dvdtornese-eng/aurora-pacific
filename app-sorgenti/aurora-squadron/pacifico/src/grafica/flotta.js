@@ -120,8 +120,6 @@ export const FLOTTA = {
   tiger: { f: file('terra-tiger'), tipo: 'terra', avanti: '+z', misura: 9.5, pieghe: true, luce: { k: 3.7 } },
   flak: { f: file('terra-flak'), tipo: 'terra', avanti: '+x', misura: 6, luce: { k: 1.7, gamma: 0.45 } },
   pantsir: { f: file('terra-pantsir'), tipo: 'terra', avanti: '-z', misura: 9, pieghe: true, luce: { k: 2.2 } },
-  // 25/11: la mitragliera quadrinata M71 al posto dei cannoni finti attorno alle piste di Midway
-  m71: { f: file('terra-m71'), tipo: 'terra', avanti: '+z', misura: 3.3, pieghe: true, luce: { k: 1.05 } },
   // edifici (6/12, Meshy di Davide): prendono il posto di quelli fatti in codice in grafica/terra.js (creaEdifici,
   // `sostituibile`), restano distruttibili. Davanti (le porte) verso +z, poggiati a y = 0; misura: profondità (z) degli
   // hangar, altezza (asse y) della torre. Al loro posto si allungano sulla pianta dell'edificio in codice
@@ -278,7 +276,7 @@ export function prepara(gltf, c) {
   // misura vera: apertura alare (x) per gli aerei, lunghezza (z) per il resto; la contraerea a ingombro massimo
   g.computeBoundingBox();
   let b = g.boundingBox, dim = b.getSize(new THREE.Vector3());
-  const lato = c.asse ? dim[c.asse] : c.tipo === 'aereo' ? dim.x : c === FLOTTA.flak || c === FLOTTA.m71 ? Math.max(dim.x, dim.z) : dim.z;
+  const lato = c.asse ? dim[c.asse] : c.tipo === 'aereo' ? dim.x : c === FLOTTA.flak ? Math.max(dim.x, dim.z) : dim.z;
   for (const x of tutte) x.scale(c.misura / lato, c.misura / lato, c.misura / lato);
   g.computeBoundingBox(); b = g.boundingBox;
   const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
