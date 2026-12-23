@@ -1,18 +1,19 @@
 class_name Infinita
 extends RefCounted
-## La regia di una battaglia che non finisce (chiave `infinita` della missione, docs/godot/g1/modi/BATTAGLIA-INFINITA.md). Non comanda chi
-## combatte: gli aerei, le navi e i cannoni decidono da soli. Qui si decide chi arriva, da dove e quando, che cosa chiedere a chi gioca, e chi torna.
-##  - strati: gruppi che ci sono sempre; caduti, dopo una pausa tornano con aerei nuovi;
-##  - bersagli a terra: distrutti, tornano dove nessuno guarda (le navi le comanda Flotta, i carri Schiera);
-##  - episodi: ogni pista (difesa, attacco) ne tiene aperto uno per volta, pescato da un mazzo che non ripete gli ultimi; il suo obiettivo si
-##    apre con lo stesso nome fra gli obiettivi della missione, e così segni, radio e guida lo mostrano come in ogni altro volo;
-##  - nessun momento vuoto: se attorno a chi gioca non c'è un nemico per qualche secondo, qualcuno viene a cercarlo;
+## La regia di una battaglia che non finisce (chiave `infinita` della missione, docs/godot/g1/modi/BATTAGLIA-APERTA.md). Non comanda chi
+## combatte: gli aerei, le navi e i cannoni decidono da soli. Qui si decide che cosa chiedere a chi gioca, e chi torna.
+##  - ondate e ronde: chi parte dai ponti e dalle piste, e quando (Ondate); le navi le comanda Flotta, i carri Schiera;
+##  - strati: il compagno di chi gioca; caduto, dopo una pausa ne arriva un altro;
+##  - bersagli a terra: distrutti, tornano dove nessuno guarda;
+##  - episodi: ogni pista (difesa, attacco) ne tiene aperto uno per volta, scelto fra ciò che sta succedendo davvero lì vicino: non fa
+##    comparire nessuno. Il suo obiettivo si apre con lo stesso nome fra gli obiettivi della missione, e così segni, radio e guida lo mostrano;
+##  - nessun momento vuoto: se attorno a chi gioca non c'è un nemico per qualche secondo, dal ponte nemico più vicino qualcuno viene a cercarlo;
 ##  - equilibrio: chi sta perdendo riceve di più. I punti si contano qui.
 ## Lo stato sta tutto nei campi con un tipo: un ritratto della partita (Copia) riparte identico. `dati` viene dalla missione e non si tocca.
 
 const OGNI: int = 6                    ## passi fra uno sguardo e l'altro
 const TERRA_OGNI: int = 30
-const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca compreso: oltre, l'iPhone rallenta
+const ARIA_MAX: int = 17               ## aerei in volo tutti insieme, chi gioca compreso, se la missione non dice `tetto_aerei`
 const VUOTO_ENTRO: float = 2400.0      ## m: più lontano un nemico è un puntino
 const VUOTO_S: float = 0.5             ## s senza nessuno prima che qualcuno venga a cercare chi gioca
 const RINCALZO_S: float = 6.0          ## s con un nemico solo: i prossimi partono già, così arrivano prima che finisca
@@ -27,6 +28,10 @@ const PUNTI: Dictionary[String, int] = {"caccia": 100, "altri": 150, "nave": 800
 const ESPERTI: Array[String] = ["novellino", "novellino", "normale", "normale", "veterano", "veterano", "asso", "asso", "asso"]
 const ULTIMI: int = 2                  ## episodi che non si ripescano subito
 const FINE_MAX: int = 6
+const LONTANO_EPISODIO: float = 12000.0   ## m: più in là non si chiede di andare
+const VEL_GIOCATORE: float = 150.0        ## m/s: per dire se si arriva in tempo
+const SUL_POSTO: float = 1500.0           ## m
+const FRA_TROPPO: float = 150.0           ## s: un'ondata così lontana si dirà più avanti
 
 var dati: Dictionary = {}
 var caso: Caso = Caso.new(1)
@@ -41,6 +46,7 @@ var prossimo: Dictionary[String, float] = {}    ## pista → quando si pesca
 var libero_da: Dictionary[String, float] = {}   ## gruppo o bersaglio → da quando non c'è più
 var giro: Dictionary[String, int] = {}          ## episodio → quante volte è già uscito
 var ultimi: Array[String] = []
+var ondate: Ondate = Ondate.new()
 var fine: Array[String] = []                    ## le ultime cose riuscite, per lo schermo: «chiave|punti|secondi»
 
 var _colpo: float = -INF                        ## s: l'ultimo punto fatto
@@ -56,11 +62,13 @@ func prepara(d: Dictionary, seme: int) -> void:
 	caso = Caso.new((seme * 7919 + 101) & Numeri.M32)
 	for p: String in dati["piste"]:
 		prossimo[p] = float((dati["piste"] as Dictionary)[p])
+	ondate.prepara(dati)
 
 
 func passo(b: Battaglia) -> void:
 	for e: Evento in b.eventi:
 		_conta(e, b)
+		ondate.conta(e, b)
 	if b.passo_n % OGNI != 0 or not b.giocatore.vivo or b.storia.esito != &"":
 		return
 	var t: float = b.secondi()
@@ -68,6 +76,7 @@ func passo(b: Battaglia) -> void:
 		molt -= 1
 		_colpo = t
 	Riserve.libera(b.congedati, b.congedati_al, b.passo_n - int(Riserve.RICORDA_S / Partita.DT))
+	ondate.passo(b, self, t)
 	_episodi(b, t)
 	_nessun_vuoto(b, t)
 	_strati(b, t)
@@ -125,11 +134,20 @@ func _finito(b: Battaglia, nome: String) -> bool:
 	return Riserve.pronto(b, g.nome)
 
 
+## in volo adesso: chi è ancora in fila sul ponte non conta
 func in_aria(b: Battaglia) -> int:
 	var n: int = 0
 	for a: Aereo in b.aerei:
-		n += int(a.vivo)
+		n += int(a.vivo and not a.modello is Rullaggio)
 	return n
+
+
+func tetto() -> int:
+	return dati.get("tetto_aerei", ARIA_MAX)
+
+
+func esperienza(nostro: bool) -> String:
+	return "veterano" if nostro else ESPERTI[clampi(grado - 1, 0, ESPERTI.size() - 1)]
 
 
 ## quanti ne partono: [di partenza, in più a ogni grado, al massimo]. Chi sta perdendo ne ha uno in più, chi sta vincendo uno in meno
@@ -140,31 +158,23 @@ func quanti(v: Array, nostro: bool) -> int:
 	return clampi(n, mini(1, int(v[0])), int(v[2]))
 
 
-## un gruppo in volo, nuovo: `v` = { gruppo, quanti, attorno, m, su, dalla (punto da cui arriva), largo, tipi?, compito? }. Falso se adesso non c'è posto,
-## o se comparirebbe davanti agli occhi (`comunque`: entra lo stesso dal posto migliore, perché un obiettivo lo sta già aspettando)
-func _manda(b: Battaglia, v: Dictionary, comunque: bool = false) -> bool:
+## un gruppo in volo, nuovo: `v` = { gruppo, quanti, m, su, da (i ponti e le piste da cui viene), largo }. Viene verso chi gioca dalla parte del
+## ponte più vicino fra i suoi, e il tratto che nessuno vede è già fatto. Falso se adesso non c'è posto, se non ha più un ponte, o se
+## comparirebbe davanti agli occhi
+func _manda(b: Battaglia, v: Dictionary) -> bool:
 	var nome: StringName = StringName(v["gruppo"])
 	var nostro: bool = b.gruppi[nome].squadra == b.giocatore.squadra
-	var n: int = mini(quanti(v["quanti"], nostro), ARIA_MAX - in_aria(b) - (0 if (dati["cacciatori"]["gruppi"] as Array).has(v["gruppo"]) else POSTI_CACCIA))
-	if n <= 0:
+	var n: int = mini(quanti(v["quanti"], nostro), tetto() - in_aria(b) + (POSTI_CACCIA if (dati["cacciatori"]["gruppi"] as Array).has(v["gruppo"]) else -POSTI_CACCIA))
+	var ponte: Ponte = Ondate.ponte_vicino(b, v["da"], b.giocatore.pos)
+	if n <= 0 or ponte == null:
 		return false
-	var cambi: Dictionary = {"quanti": n}
-	if not v.get("esperti", false):
-		cambi["esperienza"] = "veterano" if nostro else ESPERTI[clampi(grado - 1, 0, ESPERTI.size() - 1)]
-	if v.has("compito"):
-		cambi["compito"] = v["compito"]
-	if v.has("tipi"):
-		var tipi: Array = v["tipi"]
-		cambi["tipo"] = tipi[mini(int(caso.numero() * tipi.size()), tipi.size() - 1)]
-	var centro: Vector3 = b.luogo(StringName(v["attorno"]))
-	if is_inf(centro.x):
-		centro = b.giocatore.pos
-		centro.y = minf(centro.y, dati.get("quota_massima_m", INF))
-	var da: Vector3 = (b.luogo(StringName(v["dalla"])) if v.has("dalla") else centro - b.giocatore.avanti() * -1000.0) - centro
-	var p: Vector3 = Riserve.posto(b, centro, v["m"], rad_to_deg(Numeri.arcotan2(da.x, -da.z)), v.get("largo", 50.0), v["su"], caso, comunque)
+	var centro: Vector3 = b.giocatore.pos
+	centro.y = minf(centro.y, dati.get("quota_massima_m", INF))
+	var da: Vector3 = ponte.punto(0.0, 0.0) - centro
+	var p: Vector3 = Riserve.posto(b, centro, v["m"], rad_to_deg(Numeri.arcotan2(da.x, -da.z)), v.get("largo", 50.0), v["su"], caso)
 	if is_inf(p.x):
 		return false
-	Riserve.rifai(b, nome, cambi)
+	Riserve.rifai(b, nome, {"quanti": n, "esperienza": esperienza(nostro)})
 	var verso: Vector3 = centro - p
 	verso.y = 0.0
 	Riserve.metti(b, nome, p, verso.normalized())
@@ -179,7 +189,7 @@ func _nessun_vuoto(b: Battaglia, t: float) -> void:
 	var io: Aereo = b.giocatore
 	var vicini: int = 0
 	for a: Aereo in b.aerei:
-		vicini += int(a.vivo and a.squadra != io.squadra and a.pos.distance_squared_to(io.pos) < VUOTO_ENTRO * VUOTO_ENTRO)
+		vicini += int(a.vivo and a.squadra != io.squadra and not a.modello is Rullaggio and a.pos.distance_squared_to(io.pos) < VUOTO_ENTRO * VUOTO_ENTRO)
 	if vicini > 0:
 		_visto = t
 	if vicini > 1:
@@ -238,10 +248,6 @@ func _episodi(b: Battaglia, t: float) -> void:
 			persi += 1
 			vantaggio = maxi(vantaggio - 1, -3)
 			parla(b, e.get("male", []), t)
-		for v: Dictionary in e.get("entrano", []):   # chi è rimasto torna a casa: il suo posto serve ai prossimi
-			var g: GruppoMissione = b.gruppi[StringName(v["gruppo"])]
-			if g.in_volo and not g.via:
-				b.ordina(g.nome, {"tipo": "rientra", "verso": v["dalla"]})
 
 
 func episodio(id: String) -> Dictionary:
@@ -251,33 +257,60 @@ func episodio(id: String) -> Dictionary:
 	return {}
 
 
+## fra ciò che sta succedendo si sceglie più facilmente quello vicino: chi gioca si trova sempre qualcosa da fare lì attorno
 func _pesca(b: Battaglia, pista: String, t: float) -> void:
 	var somma: float = 0.0
 	var buoni: Array[Dictionary] = []
+	var pesi: PackedFloat64Array = []
 	for e: Dictionary in dati["episodi"]:
-		if e["pista"] == pista and grado >= int(e.get("dal_grado", 1)) and not ultimi.has(e["id"]) and _si_puo(b, e):
-			buoni.append(e)
-			somma += float(e["peso"])
+		if e["pista"] != pista or grado < int(e.get("dal_grado", 1)) or ultimi.has(e["id"]) or not _si_puo(b, e):
+			continue
+		var lontano: float = _lontano(b, e)
+		var fra: float = _fra(b, e)
+		if lontano > LONTANO_EPISODIO or fra > FRA_TROPPO or t < float(e.get("dal_s", 0.0)):
+			continue
+		buoni.append(e)
+		pesi.append(float(e["peso"]) / (1.0 + lontano / 3000.0) / (1.0 + fra / 40.0))      # e prima ciò che succede prima
+		somma += pesi[-1]
 	if buoni.is_empty():
 		prossimo[pista] = t + 2.0
-		if not ultimi.is_empty():                  # meglio ripetersi che lasciare il cielo vuoto
+		if not ultimi.is_empty():                  # meglio ripetersi che non chiedere niente
 			ultimi.remove_at(0)
 		return
 	var tiro: float = caso.numero() * somma
-	var scelto: Dictionary = buoni[-1]
-	for e: Dictionary in buoni:
-		tiro -= float(e["peso"])
-		if tiro <= 0.0:
-			scelto = e
-			break
-	_apri(b, scelto, t)
+	for k: int in buoni.size():
+		tiro -= pesi[k]
+		if tiro <= 0.0 or k == buoni.size() - 1:
+			_apri(b, buoni[k], t)
+			return
 
 
-## i suoi gruppi sono liberi e le navi e i bersagli di cui parla ci sono
+## m fra chi gioca e il posto di cui parla l'episodio
+func _lontano(b: Battaglia, e: Dictionary) -> float:
+	if not e.has("dove"):
+		return 0.0
+	var p: Vector3 = b.luogo(StringName(e["dove"]))
+	return Compiti.piano(p, b.giocatore.pos) if not is_inf(p.x) else INF
+
+
+## fra quanti secondi l'ondata di cui parla è sul posto; 0 se non parla di un'ondata
+func _fra(b: Battaglia, e: Dictionary) -> float:
+	return (ondate.manca(b, StringName(e["ondata"])) - SUL_POSTO) / b.gruppi[StringName(e["ondata"])].velocita if e.has("ondata") else 0.0
+
+
+## le navi, i bersagli, le squadre e l'ondata di cui parla ci sono, e si fa in tempo ad arrivarci
 func _si_puo(b: Battaglia, e: Dictionary) -> bool:
-	for v: Dictionary in e.get("entrano", []):
-		if not _finito(b, v["gruppo"]):
+	if e.get("carico", false) and (b._dati["giocatore"] as Dictionary).get("carico", "") == "":
+		return false
+	if e.has("ondata"):
+		var chi: StringName = StringName(e["ondata"])
+		var manca: float = ondate.manca(b, chi)
+		if is_inf(manca) or b.gruppi[chi].attivi() < 2:
 			return false
+		if _fra(b, e) < maxf(12.0, (_lontano(b, e) - SUL_POSTO) / VEL_GIOCATORE):
+			return false
+	if e.has("gruppo") and not (_finito(b, e["gruppo"]) and _puo_venire(b, e)):
+		return false
 	for chi: String in e.get("servono", []):
 		if not b.in_piedi(StringName(chi)):
 			return false
@@ -286,26 +319,23 @@ func _si_puo(b: Battaglia, e: Dictionary) -> bool:
 		var n: int = b.schiera.vivi(b, StringName(chi))
 		if n < int(a_terra[chi][0]) or n > int(a_terra[chi][1]):
 			return false
-	if e.has("corrono") and b.schiera.sbarchi.in_corsa(b, StringName(e["corrono"][0])) < int(e["corrono"][1]):
-		return false
-	if e.has("bersagli"):
-		var su: int = 0
-		for chi: String in e["bersagli"]["elenco"]:
-			su += int(b.in_piedi(StringName(chi)))
-		if su < int(e["bersagli"]["almeno"]):
-			return false
-	return int(e.get("posti", 0)) <= ARIA_MAX - in_aria(b)
+	return not e.has("corrono") or b.schiera.sbarchi.in_corsa(b, StringName(e["corrono"][0])) >= int(e["corrono"][1])
+
+
+func _puo_venire(b: Battaglia, e: Dictionary) -> bool:
+	return in_aria(b) + 2 <= tetto() and Ondate.ponte_vicino(b, e["da"], b.giocatore.pos) != null
 
 
 func _apri(b: Battaglia, e: Dictionary, t: float) -> void:
 	var id: String = e["id"]
+	if e.has("gruppo") and not _manda(b, e):          # gli assi vengono a cercare chi gioca: se adesso non possono, un'altra volta
+		prossimo[e["pista"]] = t + 1.0
+		return
 	aperti[e["pista"]] = id
 	giro[id] = giro.get(id, 0) + 1
 	ultimi.append(id)
 	if ultimi.size() > ULTIMI:
 		ultimi.remove_at(0)
-	for v: Dictionary in e.get("entrano", []):
-		_manda(b, v, true)
 	b.storia.stati.erase(id)
 	b.storia.scattati[id] = t                      # le condizioni «dopo» del suo obiettivo contano da qui
 	parla(b, e.get("via", []), t, true)

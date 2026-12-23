@@ -29,6 +29,10 @@ const TOCCA_TERRA: float = 1.3                ## m: appena prima di Danni.passo,
 const SFIORO_SU: float = 2.0                  ## m: fase di prova, di quanto resta sopra chi ha toccato piano
 const SFIORO_MURO: float = 8.0                ## m: più affondato di così è un fianco di collina: si riparte più su
 const SFIORO_BOTTA: float = 8.0               ## m/s in giù: più forte di così è una botta, e si sente
+const NAVE_LONTANA: float = 4500.0            ## m: più in là, in una battaglia con decine di navi e di aerei, chi non si vede si muove a passi più lunghi
+const GRUPPO_LONTANO: float = 5000.0
+const DI_RADO_NAVE: int = 6
+const DI_RADO: int = 3                        ## primo con Compiti.GUARDA e divisore dei 30 passi di chi esce: nessuno sguardo si perde
 const PRIMA_DEL_SALTO: int = 36               ## passi fra l'annuncio di un salto e il salto: il tempo di fare nero (Sipario.SECONDI)
 const ESPERIENZA: Dictionary[String, int] = {
 	"novellino": ProfiliIA.Esperienza.NOVELLINO, "normale": ProfiliIA.Esperienza.NORMALE,
@@ -575,10 +579,16 @@ func passo(c: ComandiVolo) -> void:
 		_turni()
 	mischia.passo(self)
 	for g: GruppoMissione in elenco:
-		Compiti.passo(self, g, DT)
+		if infinita == null or not _lontano_da_tutti(g):
+			Compiti.passo(self, g, DT)
+		elif passo_n % DI_RADO == 0:
+			Compiti.passo(self, g, DT * DI_RADO)
 		Gesti.muovi(g, secondi())
 	for n: Nave in navi:
-		Navigazione.passo(self, n, DT)
+		if infinita == null or n.pos.distance_squared_to(giocatore.pos) < NAVE_LONTANA * NAVE_LONTANA or Ondate.sul_ponte(self, n):
+			Navigazione.passo(self, n, DT)
+		elif (passo_n + n.id) % DI_RADO_NAVE == 0:
+			Navigazione.passo(self, n, DT * DI_RADO_NAVE, DI_RADO_NAVE)
 		Cannoni.passo(self, n)
 	for p: Ponte in ponti:
 		p.aggiorna()
@@ -613,6 +623,11 @@ func passo(c: ComandiVolo) -> void:
 		infinita.passo(self)
 	Allarme.passo(self)
 	_togli_relitti()
+
+
+func _lontano_da_tutti(g: GruppoMissione) -> bool:
+	var a: Aereo = g.sq.capo if g.sq != null else null
+	return a != null and a.pos.distance_squared_to(giocatore.pos) > GRUPPO_LONTANO * GRUPPO_LONTANO
 
 
 ## i comandi del giocatore, tali e quali. Una bomba si stacca quando il tasto si preme, non finché resta premuto

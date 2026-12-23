@@ -93,7 +93,7 @@ func imposta_camera(c: Camera3D) -> void:
 ## `missione` è il dizionario della missione o del volo libero; si chiama quando la partita comincia
 func prepara(p: Partita, missione: Dictionary) -> void:
 	togli()
-	if p == null or p.giocatore == null:
+	if p == null or p.giocatore == null or not missione.get("sfondo", true):      # «sfondo: false»: lì si vede solo ciò che si può colpire
 		return
 	var id: String = String(p.missione)
 	var partenza: Vector3 = p.giocatore.pos
