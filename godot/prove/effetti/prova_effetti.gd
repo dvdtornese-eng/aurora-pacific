@@ -83,6 +83,17 @@ func prova_ogni_evento_si_vede_senza_errori() -> void:
 		e.queue_free()
 
 
+## Davide, 16/12: quando le ruote toccano si vede il fumo delle gomme; in mare no
+func prova_le_gomme_fumano_al_tocco() -> void:
+	var e: Effetti = _effetti()
+	_aereo(1, &"f6f")
+	e.scoppi._camera.global_position = Mondo.in_scena(POSTO + Vector3(0.0, 0.0, 40.0))
+	e.evento(_evento(Evento.Tipo.TOCCO, 1, 2.0, &"mare"))
+	uguale(e.scoppi._colpetto_n, 0, "in mare le gomme non fumano")
+	e.evento(_evento(Evento.Tipo.TOCCO, 1, 2.0, &"cv"))
+	uguale(e.scoppi._colpetto_n, 4, "due sbuffi per ruota, non di più")
+
+
 ## 22/12: un aereo che esplode esce subito dalla simulazione; l'evento arriva quando la sua vista non c'è già più
 func prova_aereo_gia_tolto_esplode_da_aereo() -> void:
 	var e: Effetti = _effetti()
