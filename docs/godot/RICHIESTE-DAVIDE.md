@@ -2,7 +2,7 @@
 
 Da rileggere dopo ogni compattazione e prima di dire che un lavoro è finito. Una richiesta nuova si aggiunge subito. Non si cancella nessuna riga: si cambia lo stato.
 Stati: **aperta** (non fatta o persa) · **in corso** (con il gruppo che la segue) · **da provare** (online, nessuna prova che la confermi) · **provata** (online, con prova automatica, foto o giudizio di Davide) · **regola** (vale sempre).
-Date in ora italiana, anno 2026. Ultimo aggiornamento: 23/12 ore 9:45.
+Date in ora italiana, anno 2026. Ultimo aggiornamento: 23/12 ore 12:30.
 Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA-2312](DIRETTIVA-2312.md) (R01-R22).
 
 ## Regole
@@ -105,14 +105,14 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 22/12 | Compattare sessione e contesto e consumare meno token (ripetuta): giri pieni, una prova completa, nessun controllo a orario | in corso | tutti (REGOLE-AGENTI 11-15) |
 | 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE |
 | 22/12 | Nessuna richiesta persa nelle compattazioni | in corso | questo file |
-| 23/12 | La battaglia infinita diventa «Battaglia aperta», a Midway, scenario fisso, flotte come le vere e lontane (R01-R03) | in corso (fatto, da pubblicare) | «Battaglia aperta a Midway» |
-| 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | in corso (fatto, da pubblicare) | «Battaglia aperta a Midway» |
-| 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | in corso (fatto, da pubblicare) | «Battaglia aperta a Midway» |
+| 23/12 | La battaglia infinita diventa «Battaglia aperta», a Midway, scenario fisso, flotte come le vere e lontane (R01-R03) | da provare (online il 23/12) | «Battaglia aperta a Midway» |
+| 23/12 | Come Age of Empires: ognuno agisce secondo il suo compito; bombardieri e siluranti a ondate dalle due parti (R04-R07) | da provare (online il 23/12) | «Battaglia aperta a Midway» |
+| 23/12 | Luci di aeroporti e navi solo al crepuscolo, all'alba e di notte (R06) | da provare (online il 23/12) | «Battaglia aperta a Midway» |
 | 23/12 | Sirene, rombo del proprio motore, spari più forti e simili fra loro (R08-R11) | in corso | «Migliorare suoni» |
 | 23/12 | Segni blu, rossi o arancioni (quadrato, cerchio, rombo) su ciò che si traguarda (R12) | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Segni sottili, senza le due frecce, con la salute del mezzo; una barra per il proprio aereo (danni ancora spenti) | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
-| 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
+| 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | da provare (online il 23/12) | «Riempire ogni battaglia» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
