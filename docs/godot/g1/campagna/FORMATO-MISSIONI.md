@@ -140,6 +140,8 @@ Metri e secondi. `x` est, `y` quota, `z` sud, zero al centro del teatro. Le rott
 | `stelle` | tre condizioni, guardate alla fine e solo in caso di vittoria |
 | `inneschi` | l'elenco «se succede questo, allora fai questo» |
 
+**Regola (23/12, richiesta di Davide).** Ogni nave da guerra ha le sue armi: portaerei, corazzate e incrociatori cannoni e mitragliere; i cacciatorpediniere americani i cannoni, i giapponesi le mitragliere (voci `bordo_…`; lo controlla `prove/campagna/prova_contraerea_campagna.gd`). Le navi da guerra virano sotto attacco (`schiva_m` 900), tranne in `op2-m2` (si vinceva 4 volte su 8 invece di 8) e `op6-g1` (saltava un passaggio della storia).
+
 ### Che cosa si segna
 
 In volo non c'è nessun ordine scritto: chi gioca sente la radio e guarda i segni. Un obiettivo senza un segno lo lascia a volare dritto senza sapere dove andare (22/12: era così per 46 obiettivi su 96), quindi il controllo lo rifiuta.

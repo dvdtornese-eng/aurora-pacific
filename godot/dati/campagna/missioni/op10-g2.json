@@ -25,20 +25,31 @@
   {"id": "due_b", "tipo": "a6m", "parte": "giappone", "ruolo": "caccia", "quanti": 1, "formazione": "sezione", "esperienza": "veterano", "obbedisce": false, "in_attesa": true, "pos": [18600, 400, 530], "rotta": 88, "velocita": 92, "compito": {"tipo": "segui", "capo": "giocatore", "scarto": [-70, 80, 8]}}
  ],
  "navi": [
-  {"id": "yamato", "tipo": "yamato", "classe": "corazzata", "parte": "giappone", "pos": [0, 0, 0], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "yahagi", "tipo": "yahagi", "classe": "incrociatore", "parte": "giappone", "pos": [-1500, 0, 0], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "isokaze", "tipo": "isokaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1060, 0, -1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hamakaze", "tipo": "hamakaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [0, 0, -1500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "yukikaze", "tipo": "yukikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1060, 0, -1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "kasumi", "tipo": "kasumi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1500, 0, 0], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hatsushimo", "tipo": "hatsushimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1060, 0, 1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "fuyuzuki", "tipo": "fuyuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [0, 0, 1500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "suzutsuki", "tipo": "suzutsuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1060, 0, 1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "asashimo", "tipo": "asashimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [23000, 0, 0], "rotta": 270, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "yamato", "tipo": "yamato", "classe": "corazzata", "parte": "giappone", "pos": [0, 0, 0], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "yahagi", "tipo": "yahagi", "classe": "incrociatore", "parte": "giappone", "pos": [-1500, 0, 0], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "isokaze", "tipo": "isokaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1060, 0, -1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hamakaze", "tipo": "hamakaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [0, 0, -1500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "yukikaze", "tipo": "yukikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1060, 0, -1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kasumi", "tipo": "kasumi", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1500, 0, 0], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hatsushimo", "tipo": "hatsushimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1060, 0, 1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "fuyuzuki", "tipo": "fuyuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [0, 0, 1500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "suzutsuki", "tipo": "suzutsuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1060, 0, 1060], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "asashimo", "tipo": "asashimo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [23000, 0, 0], "rotta": 270, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
-  {"id": "cannoni_asashimo", "parte": "giappone", "nave": "asashimo", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0}
+  {"id": "cannoni_asashimo", "parte": "giappone", "nave": "asashimo", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0},
+  {"id": "bordo_cannoni_yamato", "parte": "giappone", "nave": "yamato", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.0},
+  {"id": "bordo_leggere_yamato", "parte": "giappone", "nave": "yamato", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_cannoni_yahagi", "parte": "giappone", "nave": "yahagi", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.0},
+  {"id": "bordo_leggere_yahagi", "parte": "giappone", "nave": "yahagi", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_isokaze", "parte": "giappone", "nave": "isokaze", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_hamakaze", "parte": "giappone", "nave": "hamakaze", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_yukikaze", "parte": "giappone", "nave": "yukikaze", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_kasumi", "parte": "giappone", "nave": "kasumi", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_hatsushimo", "parte": "giappone", "nave": "hatsushimo", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_fuyuzuki", "parte": "giappone", "nave": "fuyuzuki", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2},
+  {"id": "bordo_leggere_suzutsuki", "parte": "giappone", "nave": "suzutsuki", "arma": "mitragliere_25", "portata_m": 2500, "efficacia": 0.0, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "copertura", "genere": "principale", "testo": "op10-g2.obiettivo.copertura", "segna": [{"cosa": "buco_1", "dopo": "dove_1", "fino": "fuori_1"}, {"cosa": "a", "dopo": "fuori_1", "fino": "via_a"}, {"cosa": "buco_2", "dopo": "dove_2", "fino": "fuori_2"}, {"cosa": "b", "dopo": "fuori_2", "fino": "via_b"}, {"cosa": "d", "dopo": "sopra", "fino": "via_d"}, {"cosa": "e", "dopo": "sopra", "fino": "via_e"}], "poi": [{"cosa": "yamato", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "bastano", "secondi": 0}, "fallisce": {"tipo": "dopo", "innesco": "contati", "secondi": 0}},

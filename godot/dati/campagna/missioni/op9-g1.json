@@ -26,13 +26,13 @@
  ],
  "navi": [
   {"id": "zuikaku", "tipo": "zuikaku", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 0], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 900}},
-  {"id": "chitose", "tipo": "chitose", "classe": "portaerei", "parte": "giappone", "pos": [-2300, 0, -900], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "zuiho", "tipo": "zuiho", "classe": "portaerei", "parte": "giappone", "pos": [2200, 0, -1400], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "chiyoda", "tipo": "chiyoda", "classe": "portaerei", "parte": "giappone", "pos": [-2100, 0, 1900], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "ise", "tipo": "ise", "classe": "corazzata", "parte": "giappone", "pos": [1500, 0, 1700], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "oyodo", "tipo": "oyodo", "classe": "incrociatore", "parte": "giappone", "pos": [-900, 0, -1700], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "akizuki", "tipo": "akizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1300, 0, -300], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "hatsuzuki", "tipo": "hatsuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1100, 0, 900], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "chitose", "tipo": "chitose", "classe": "portaerei", "parte": "giappone", "pos": [-2300, 0, -900], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "zuiho", "tipo": "zuiho", "classe": "portaerei", "parte": "giappone", "pos": [2200, 0, -1400], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "chiyoda", "tipo": "chiyoda", "classe": "portaerei", "parte": "giappone", "pos": [-2100, 0, 1900], "rotta": 0, "nodi": 20, "resiste": 30, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "ise", "tipo": "ise", "classe": "corazzata", "parte": "giappone", "pos": [1500, 0, 1700], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "oyodo", "tipo": "oyodo", "classe": "incrociatore", "parte": "giappone", "pos": [-900, 0, -1700], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "akizuki", "tipo": "akizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1300, 0, -300], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "hatsuzuki", "tipo": "hatsuzuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1100, 0, 900], "rotta": 0, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
@@ -41,7 +41,16 @@
   {"id": "cannoni_akizuki", "parte": "giappone", "nave": "akizuki", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.02},
   {"id": "mitragliere_zuikaku", "parte": "giappone", "nave": "zuikaku", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08},
   {"id": "mitragliere_akizuki", "parte": "giappone", "nave": "akizuki", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08},
-  {"id": "mitragliere_hatsuzuki", "parte": "giappone", "nave": "hatsuzuki", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08}
+  {"id": "mitragliere_hatsuzuki", "parte": "giappone", "nave": "hatsuzuki", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08},
+  {"id": "bordo_cannoni_chitose", "parte": "giappone", "nave": "chitose", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.02},
+  {"id": "bordo_leggere_chitose", "parte": "giappone", "nave": "chitose", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_zuiho", "parte": "giappone", "nave": "zuiho", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.02},
+  {"id": "bordo_leggere_zuiho", "parte": "giappone", "nave": "zuiho", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_chiyoda", "parte": "giappone", "nave": "chiyoda", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.02},
+  {"id": "bordo_leggere_chiyoda", "parte": "giappone", "nave": "chiyoda", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_ise", "parte": "giappone", "nave": "ise", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_oyodo", "parte": "giappone", "nave": "oyodo", "arma": "cannone_navale_127", "portata_m": 4000, "efficacia": 0.02},
+  {"id": "bordo_leggere_oyodo", "parte": "giappone", "nave": "oyodo", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "esca", "genere": "principale", "testo": "op9-g1.obiettivo.esca", "segna": [{"cosa": "sud", "dopo": "da_sud"}, "ovest", "sole", "prua"], "poi": [{"cosa": "zuikaku", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "scelto", "secondi": 1}, "fallisce": {"tipo": "dopo", "innesco": "si_ferma", "secondi": 0}},

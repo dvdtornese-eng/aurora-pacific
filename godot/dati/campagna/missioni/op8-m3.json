@@ -26,21 +26,32 @@
  ],
  "navi": [
   {"id": "cisterna", "tipo": "genyomaru", "classe": "petroliera", "parte": "giappone", "pos": [300, 0, 0], "rotta": 315, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "guardia", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-250, 0, 750], "rotta": 315, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "zuikaku", "tipo": "zuikaku", "classe": "portaerei", "parte": "giappone", "pos": [-4900, 0, -5500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "haguro", "tipo": "haguro", "classe": "incrociatore", "parte": "giappone", "pos": [-5900, 0, -4600], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-3700, 0, -5000], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-5300, 0, -6800], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "junyo", "tipo": "junyo", "classe": "portaerei", "parte": "giappone", "pos": [-6500, 0, -3200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "hiyo", "tipo": "hiyo", "classe": "portaerei", "parte": "giappone", "pos": [-7700, 0, -5200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "nagato", "tipo": "nagato", "classe": "corazzata", "parte": "giappone", "pos": [-7300, 0, -4100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"},
-  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6000, 0, -2100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 0}, "visto_come": "niente"}
+  {"id": "guardia", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-250, 0, 750], "rotta": 315, "nodi": 12, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "zuikaku", "tipo": "zuikaku", "classe": "portaerei", "parte": "giappone", "pos": [-4900, 0, -5500], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "haguro", "tipo": "haguro", "classe": "incrociatore", "parte": "giappone", "pos": [-5900, 0, -4600], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "scorta_est", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-3700, 0, -5000], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "scorta_nord", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-5300, 0, -6800], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "junyo", "tipo": "junyo", "classe": "portaerei", "parte": "giappone", "pos": [-6500, 0, -3200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "hiyo", "tipo": "hiyo", "classe": "portaerei", "parte": "giappone", "pos": [-7700, 0, -5200], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "nagato", "tipo": "nagato", "classe": "corazzata", "parte": "giappone", "pos": [-7300, 0, -4100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"},
+  {"id": "scorta_sud", "tipo": "fubuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-6000, 0, -2100], "rotta": 270, "nodi": 20, "compito": {"tipo": "naviga", "schiva_m": 900}, "visto_come": "niente"}
  ],
  "bersagli": [],
  "contraerea": [
   {"id": "cannoni_haguro", "parte": "giappone", "nave": "haguro", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.12},
   {"id": "cannoni_nagato", "parte": "giappone", "nave": "nagato", "arma": "cannone_navale_127", "portata_m": 4800, "efficacia": 0.12},
-  {"id": "mitragliere_zuikaku", "parte": "giappone", "nave": "zuikaku", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.3}
+  {"id": "mitragliere_zuikaku", "parte": "giappone", "nave": "zuikaku", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.3},
+  {"id": "bordo_leggere_guardia", "parte": "giappone", "nave": "guardia", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_zuikaku", "parte": "giappone", "nave": "zuikaku", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.06},
+  {"id": "bordo_leggere_haguro", "parte": "giappone", "nave": "haguro", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_scorta_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_scorta_nord", "parte": "giappone", "nave": "scorta_nord", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_junyo", "parte": "giappone", "nave": "junyo", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.06},
+  {"id": "bordo_leggere_junyo", "parte": "giappone", "nave": "junyo", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_hiyo", "parte": "giappone", "nave": "hiyo", "arma": "cannone_navale_127", "portata_m": 4300, "efficacia": 0.06},
+  {"id": "bordo_leggere_hiyo", "parte": "giappone", "nave": "hiyo", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_nagato", "parte": "giappone", "nave": "nagato", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_scorta_sud", "parte": "giappone", "nave": "scorta_sud", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.08, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "rapporto", "genere": "principale", "testo": "op8-m3.obiettivo.rapporto", "segna": [{"cosa": "cisterna", "fino": "petroliera"}, {"cosa": "kate", "dopo": "petroliera", "fino": "vista"}, {"cosa": "flotta", "dopo": "aiuto", "fino": "vista"}, {"cosa": "zuikaku", "dopo": "vista", "fino": "prima"}, {"cosa": "junyo", "dopo": "prima", "fino": "seconda"}, {"cosa": "hiyo", "dopo": "seconda", "fino": "p1"}, {"cosa": "capo", "dopo": "p1"}, {"cosa": "a1", "dopo": "zero_a"}, {"cosa": "b1", "dopo": "zero_b"}], "poi": [{"cosa": "casa", "casa": true}], "riesce": {"tipo": "dopo", "innesco": "ricevuto", "secondi": 0}, "fallisce": {"tipo": "una", "di": [{"tipo": "vivi", "gruppo": "capo", "al_massimo": 0}, {"tipo": "dopo", "innesco": "mai_trovata", "secondi": 0}, {"tipo": "dopo", "innesco": "mai_detto", "secondi": 0}]}},

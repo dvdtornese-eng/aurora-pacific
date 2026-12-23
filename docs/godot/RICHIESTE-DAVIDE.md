@@ -46,7 +46,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
 | 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
-| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | in corso (Midway fatta, campagna da fare) | Contraerea | `prova_contraerea_vera` |
+| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | da unire (in ogni missione tranne 3 di volo solitario; sul telefono si tocca il tasto con l'occhio: ATTACCA/COPRI) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
@@ -72,7 +72,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (sotto il sedile controllato; pavimento di D4Y e B6N da correggere) | | `prova_cabina`; foto |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
 
@@ -133,7 +133,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero, campagne, capitoli, partite e «Le tue missioni»; mancano obiettivi di altro tipo | Studio | una missione nuova fatta solo lì |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero, campagne, capitoli, partite e «Le tue missioni»; da unire: otto obiettivi, Midway modificabile, uso col dito; mancano filmato e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate

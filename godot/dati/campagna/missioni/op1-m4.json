@@ -51,10 +51,10 @@
 
  "navi": [
   { "id": "lexington", "tipo": "lexington", "classe": "portaerei", "parte": "usa", "pos": [0, 0, 0], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "minneapolis", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [-1492, 0, -523], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "indianapolis", "tipo": "indianapolis", "classe": "incrociatore", "parte": "usa", "pos": [418, 0, 1427], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "clark", "tipo": "clark", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-2280, 0, 1286], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "bagley", "tipo": "bagley", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1081, 0, -1404], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "minneapolis", "tipo": "minneapolis", "classe": "incrociatore", "parte": "usa", "pos": [-1492, 0, -523], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "indianapolis", "tipo": "indianapolis", "classe": "incrociatore", "parte": "usa", "pos": [418, 0, 1427], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "clark", "tipo": "clark", "classe": "cacciatorpediniere", "parte": "usa", "pos": [-2280, 0, 1286], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "bagley", "tipo": "bagley", "classe": "cacciatorpediniere", "parte": "usa", "pos": [1081, 0, -1404], "rotta": 234, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -63,7 +63,11 @@
   { "id": "fuoco_lexington", "parte": "usa", "nave": "lexington", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
   { "id": "fuoco_minneapolis", "parte": "usa", "nave": "minneapolis", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
   { "id": "fuoco_indianapolis", "parte": "usa", "nave": "indianapolis", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05 },
-  { "id": "mitragliere_lexington", "parte": "usa", "nave": "lexington", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 }
+  { "id": "mitragliere_lexington", "parte": "usa", "nave": "lexington", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08 },
+  {"id": "bordo_leggere_minneapolis", "parte": "usa", "nave": "minneapolis", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_indianapolis", "parte": "usa", "nave": "indianapolis", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_clark", "parte": "usa", "nave": "clark", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_cannoni_bagley", "parte": "usa", "nave": "bagley", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05}
  ],
 
  "obiettivi": [

@@ -40,7 +40,7 @@
  ],
 
  "navi": [
-  { "id": "fumizuki", "tipo": "fumizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [14930, 0, 12565], "rotta": 215, "nodi": 34, "compito": { "tipo": "naviga", "schiva_m": 0 } },
+  { "id": "fumizuki", "tipo": "fumizuki", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [14930, 0, 12565], "rotta": 215, "nodi": 34, "compito": { "tipo": "naviga", "schiva_m": 900 } },
   { "id": "kingfisher", "tipo": "os2u", "classe": "idrovolante", "parte": "usa", "pos": [10598, 0, 21119], "rotta": 14, "nodi": 25, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "aikoku", "tipo": "aikokumaru", "classe": "trasporto", "parte": "giappone", "pos": [13400, 0, 7700], "rotta": 330, "nodi": 0, "resiste": 2, "compito": { "tipo": "naviga", "schiva_m": 0 } },
   { "id": "mercantile", "tipo": "mercantile", "classe": "trasporto", "parte": "giappone", "pos": [12700, 0, 8900], "rotta": 300, "nodi": 0, "resiste": 2, "compito": { "tipo": "naviga", "schiva_m": 0 } }
