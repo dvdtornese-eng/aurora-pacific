@@ -22,22 +22,20 @@ Aggiornato il 23/12/2026 pomeriggio, su main `edcb37b19` (regole 31, online). Le
 ## G4 gioco e campagna: implementato in parte, provato
 - **Si chiude quando:** le 80 missioni si finiscono (almeno 6 vittorie su 8 a mano media, 0 a mani ferme), con tre modi di volare e carriera che ricorda, più le richieste di Davide del 22/12.
 - **C'è:** 80 missioni online, 12 tipi, volo arcade, realistico e su misura, carriera. Almeno 60 missioni rigiocate col pilota finto.
-- **Manca, e chi lo fa:**
-  - navi, aerei e carri che agiscono da soli: «Riempire ogni battaglia»;
-  - obiettivo chiaro, guida in volo, scuola di volo: «Guidare il giocatore passo per passo»;
-  - battaglia infinita sull'atollo: «Creare la battaglia infinita sull'atollo»;
-  - volo raso terra: «Volare raso terra senza rimbalzi»;
-  - colonna sonora che si sente: «Migliorare suoni e musica in volo»;
-  - voci meno metalliche: «Far parlare i personaggi» (in registrazione);
-  - ultima passata su tutte le missioni: «Migliorare il gioco giocando ogni missione».
+- **Manca, e chi lo fa** (aggiornato il 23/12 sera):
+  - nemici con un cervello proprio (carrello, manovre): «Disporre contraerea e tattiche realistiche»;
+  - esplosioni, fumo e acqua: «Rendere realistici esplosioni, fumo e acqua»;
+  - nuovo bilanciamento di danni e aiuto al tiro: «Rendere appassionante l'inseguimento nel dogfight»;
+  - controllo unico sulle 80 missioni (`godot/strumenti/campagna/tutte.sh`, su GitHub `godot-passata-missioni.yml`): «Giocare al nuovo gioco su tornil.it». Prima misura subito; **la passata finale dopo il nuovo bilanciamento**, e prima di quella le missioni non si ritoccano;
+  - le prove di Davide sulle richieste «da provare» del [registro](RICHIESTE-DAVIDE.md) (il resto di quelle vecchie di questo elenco è online).
 
 ### G4 allargato il 23/12 ([DIRETTIVA-2312](DIRETTIVA-2312.md))
 Entrano nel G4: Battaglia aperta a Midway, segni sui bersagli, suoni (R01-R12), officina pilota-aereo (R13-R17), poi mitragliere, sganciatore e battaglie dei bombardieri (R18-R22).
 Stima: R01-R17 online il 24/12; R18-R22 il 25/12; **G4 chiuso il 25/12 sera**, se i thread non si fermano sui limiti del piano e dopo la sua prova. G5-G6 il 26, G8-G9 il 27-28.
 Il laboratorio degli scenari (R23-R24) è di «Creare il laboratorio degli scenari»; la sua data non è compresa in questa stima.
 
-## Dopo il G4, prima del G8: richieste mai fatte (senza gruppo per ora)
-Scelta del pilota e traccianti sono entrati nell'officina (ramo di «Personalizzazione e progressione», da unire). Restano il rifornimento a terra (atterro, rifornisco, riparto) e diverso per difficoltà, **mai nel duello**, che non ha benzina né atterraggio; sui bombardieri, passare al posto di un mitragliere. Le navi che si attraversano sono del G4, a «Riempire ogni battaglia».
+## Dopo il G4, prima del G8: richieste arretrate
+Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono online (da provare: vedi il registro). Oggi non resta nessuna richiesta senza gruppo.
 
 ## G5 account e salvataggi: implementato, provato con un server finto
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.
