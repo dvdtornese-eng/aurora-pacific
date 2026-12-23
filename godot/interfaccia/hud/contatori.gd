@@ -15,6 +15,8 @@ var solo_uno: bool = false     ## sul telefono e sul tablet: l'obiettivo, o il t
 var punti: int = -1            ## battaglia infinita: i punti, da quanto si moltiplicano e gli ultimi fatti. -1 = non si contano
 var molt: int = 1
 var nuovi: int = 0
+var benzina: float = -1.0      ## -1 = non si mostra: c'è solo sotto metà serbatoio o mentre si rifornisce
+var sosta: bool = false        ## si sta rifornendo
 var obiettivi: PackedInt32Array = []   ## uno per obiettivo detto finora: 0 aperto, 1 riuscito, -1 fallito
 
 
@@ -28,6 +30,14 @@ func metti(quadro: Array, s: int, mun: float) -> void:
 		amico = quadro[2] if not quadro.is_empty() else false
 		secondi = s
 		munizioni = mun
+		queue_redraw()
+
+
+func metti_benzina(l: float, s: bool) -> void:
+	l = snappedf(l, 0.01) if l >= 0.0 else -1.0
+	if l != benzina or s != sosta:
+		benzina = l
+		sosta = s
 		queue_redraw()
 
 
@@ -46,7 +56,7 @@ func metti_punti(p: int, m: int, n: int) -> void:
 
 
 func altezza() -> float:
-	return 40.0 + (22.0 if punti >= 0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
+	return 40.0 + (22.0 if punti >= 0 else 0.0) + (17.0 if munizioni >= 0.0 else 0.0) + (17.0 if benzina >= 0.0 else 0.0) + (16.0 if not obiettivi.is_empty() else 0.0)
 
 
 func testi_stretti() -> PackedStringArray:
@@ -90,7 +100,8 @@ func cataloga() -> void:
 	cifre(CORPO_PUNTI, "0123456789 ×+")
 	for c: String in ["ENEMY", "ZEROS", "BOMBERS", "TRANSPORTS", "TARGET", "BASE", "KAGA", "HIRYU", "TIME"]:
 		parola_pronta(c, _massimo() + 2.0)
-	parola_pronta("AMMO", 10000.0)
+	for c: String in ["AMMO", "FUEL", "SERVICE"]:
+		parola_pronta(c, 10000.0)
 	for stato: int in [-1, 0, 1]:
 		_rombo(stato)
 
@@ -126,6 +137,15 @@ func _draw() -> void:
 		barra(barretta, Color(0, 0, 0, 0.45))
 		if munizioni > 0.0:
 			barra(Rect2(barretta.position, Vector2(barretta.size.x * clampf(munizioni, 0.0, 1.0), 6.0)), TemaUI.ROSSO if munizioni <= 0.1 else (AMBRA if munizioni <= 0.25 else CREMA))
+		y += 17.0
+	if benzina >= 0.0:
+		var che: String = Traduzioni.t("SERVICE" if sosta else "FUEL")
+		var w: float = largo(che, 11, TemaUI.titoli())
+		parola(che, Vector2(8.0 + w / 2.0, y + 5.0), 11, SPENTO)
+		var serbatoio: Rect2 = Rect2(14.0 + w, y + 2.0, d.x - w - 22.0, 6.0)
+		barra(serbatoio, Color(0, 0, 0, 0.45))
+		if benzina > 0.0:
+			barra(Rect2(serbatoio.position, Vector2(serbatoio.size.x * benzina, 6.0)), TemaUI.VERDE if sosta else (TemaUI.ROSSO if benzina <= 0.1 else (AMBRA if benzina <= Benzina.RISERVA else CREMA)))
 		y += 17.0
 	# gli obiettivi
 	for i: int in obiettivi.size():

@@ -8,7 +8,7 @@ const MODALITA: Array[StringName] = [&"campagna", &"atollo", &"scuola", &"dogfig
 const CARICHI: Array[StringName] = [&"pulito", &"bombe"]
 ## la frase inglese di ogni carico (è anche la chiave di traduzione)
 const NOMI_CARICHI: Dictionary[StringName, String] = {&"pulito": "CLEAN", &"bombe": "BOMBS"}
-const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "OPEN BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "OPEN BATTLE", &"giorno": "DAILY CHALLENGE"}
+const NOMI_MODALITA: Dictionary[StringName, String] = {&"campagna": "CAMPAIGN", &"atollo": "OPEN BATTLE", &"scuola": "FLIGHT SCHOOL", &"dogfight": "DOGFIGHT", &"sopravvivenza": "SURVIVAL", &"libera": "FREE BATTLE", &"giorno": "DAILY CHALLENGE"}
 ## che cosa si fa in un volo libero (chiavi di traduzione). Una riga sola: su un iPhone di lato i voli devono starci tutti
 const SPIEGA: Dictionary[StringName, String] = {
 	&"atollo": "The whole battle: go where you like.",
@@ -107,6 +107,15 @@ static func scegli(nuova_modalita: StringName, id_missione: StringName = &"") ->
 ## razzi e bombe: solo nelle missioni d'attacco della campagna, nella battaglia libera e in quella infinita, mai nel dogfight
 static func carico_previsto() -> bool:
 	return modalita in [&"libera", &"atollo"] or (modalita == &"campagna" and bool(dati_missione(missione_campagna)["attacco"]))
+
+
+## la parola sul tasto: con certi caccia «bombe» vuol dire razzi (Hellcat, Corsair, Thunderbolt), e il tasto deve dirlo
+static func nome_carico() -> String:
+	if carico == &"bombe" and modalita in [&"libera", &"atollo"]:
+		var tipi: Array = Ordigno.CARICHI.get(StringName(ModoLibera.CARICHI.get(String(aereo_libero(aereo)), ModoLibera.CARICHI[""])), [])
+		if not tipi.is_empty() and Ordigno.RAZZI.has(tipi[0]):
+			return "ROCKETS"
+	return NOMI_CARICHI[carico]
 
 
 static func prossimo_carico() -> void:
