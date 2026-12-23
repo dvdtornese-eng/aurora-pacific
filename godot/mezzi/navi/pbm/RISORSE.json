@@ -1,0 +1,20 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e «Martin PBM-5A Mariner», file da airmuseums.co.uk",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/uno.py e prepara_edificio.py): via le ruote del carrello, le scritte e il rosso del dopoguerra, riduzione.",
+   "prova_licenza": "CC0 1.0, pagina del modello su Sketchfab"
+  },
+  {
+   "file": "*.webp",
+   "origine": "https://sketchfab.com/3d-models/4df69758cb1d42aead3c8309229e2b0e «Martin PBM-5A Mariner», file da airmuseums.co.uk",
+   "autore": "mgg8 (Sketchfab)",
+   "licenza": "cc0",
+   "modifiche": "Colori riuniti in un’immagine sola e ripassati dallo script.",
+   "prova_licenza": "CC0 1.0, pagina del modello su Sketchfab"
+  }
+ ]
+}

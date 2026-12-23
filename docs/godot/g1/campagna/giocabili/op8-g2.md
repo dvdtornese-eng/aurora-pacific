@@ -44,7 +44,7 @@
 | junyo | portaerei | -17178, -17594 | 290 | 22 |
 | nagato | corazzata | -15691, -18756 | 290 | 22 |
 
-Finché manca il modello giusto: `hiyo` usa `hiryu`, `junyo` usa `hiryu`, `nagato` usa `haruna`.
+Finché manca il modello giusto: `junyo` usa `hiyo`.
 
 ## Come va, secondo per secondo
 

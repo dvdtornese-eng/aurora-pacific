@@ -1,0 +1,20 @@
+{
+ "risorse": [
+  {
+   "file": "*.glb",
+   "origine": "https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b «LVT-4 Water Buffalo»",
+   "autore": "Swonky55 (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Blender 5.3 (strumenti/modelli/uno.py e prepara_edificio.py): ridipinto verde oliva, misure vere, riduzione.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello e license.txt"
+  },
+  {
+   "file": "*.webp",
+   "origine": "https://sketchfab.com/3d-models/lvt-4-water-buffalo-e1fcd16d71d54923b6761f9495e7353b «LVT-4 Water Buffalo»",
+   "autore": "Swonky55 (Sketchfab)",
+   "licenza": "cc-by-4.0",
+   "modifiche": "Colori riuniti in un’immagine sola e ripassati dallo script.",
+   "prova_licenza": "Creative Commons Attribution 4.0 (CC BY 4.0), pagina del modello e license.txt"
+  }
+ ]
+}
