@@ -186,6 +186,25 @@ func prova_disposizione_nei_formati_e_nelle_lingue() -> void:
 	g.smonta()
 
 
+## in piedi il taccuino della missione è più largo dei tasti: i tasti stanno in mezzo alla loro targa, non da una parte
+func prova_in_piedi_col_taccuino_i_tasti_stanno_in_mezzo() -> void:
+	var b: Banco = Banco.new(radice, "iphone-in-piedi")
+	b.ui.apri_pausa()
+	await fotogrammi(1)
+	var p: PausaVolo = b.ui.pausa
+	p.missione = Campagna.missione(&"op1-m1")
+	p.ridisponi(p.k, p.area)
+	await fotogrammi(3)
+	verifica(p.pagina != null and p.pagina.size.x > p.bottoni[&"riprendi"].size.x + 8.0, "il taccuino c'è ed è più largo dei tasti")
+	var mezzo: float = p.targa.get_global_rect().get_center().x
+	for nome: StringName in p.bottoni:
+		var t: Button = p.bottoni[nome]
+		if t.is_visible_in_tree():
+			verifica(absf(t.get_global_rect().get_center().x - mezzo) < 2.0, "%s sta in mezzo: %.0f invece di %.0f" % [nome, t.get_global_rect().get_center().x, mezzo])
+	uguale(Array(_difetti(b, "iphone-in-piedi")), [], "e tutto resta a portata di dito")
+	b.smonta()
+
+
 ## la battaglia infinita la finisce chi gioca: niente «ricomincia», niente «perderai tutto», e i punti restano
 func prova_la_battaglia_infinita_si_finisce_dalla_pausa() -> void:
 	var b: Banco = Banco.new(radice)

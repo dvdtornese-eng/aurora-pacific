@@ -144,6 +144,7 @@ func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int) -
 	while lui.vivo and b.secondi() < 40.0:
 		var dove: Vector3 = lui.vel.normalized()
 		b.giocatore.metti(lui.pos - dove * 220.0, dove, lui.vel.length())
+		(b.giocatore.modello as VoloArcade).inizia(b.giocatore)     # il modello di volo tiene il suo stato: senza, resta dov'era
 		b.eventi.clear()
 		b.passo(c)
 		b.passo_n += 1
@@ -151,10 +152,11 @@ func _quanto_regge(tipo: String, ruolo: String, difficolta: String, seme: int) -
 	return fuoco / 60.0
 
 
-## op1-m4, 22/12: con la presa un bombardiere cadeva prima di averlo inseguito
+## op1-m4, 22/12: con la presa un bombardiere cadeva prima di averlo inseguito.
+## 23/12, Davide: «bastano 2 o 3 colpi», prima ancora non cadevano mai: la via di mezzo sta fra questi limiti
 func prova_un_bombardiere_non_cade_subito() -> void:
-	for d: String in ["medio", "difficile"]:                  # misurati 3,9 s il bombardiere e 1,9 s il caccia
-		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 1.0, 4.0]]:
+	for d: String in ["medio", "difficile"]:                  # misurati circa 3,5 s il bombardiere e 3,5 s il caccia
+		for x: Array in [["g4m", "bombardiere", 3.0, 7.0], ["a6m", "caccia", 2.5, 6.0]]:
 			var t: float = 0.0
 			for seme: int in [1, 2, 3]:
 				t += _quanto_regge(x[0], x[1], d, seme) / 3.0
@@ -163,7 +165,7 @@ func prova_un_bombardiere_non_cade_subito() -> void:
 	var m: Dictionary = _missione([])
 	m["volo"] = {"profilo": "realistica"}
 	var b: Battaglia = _apri(m)
-	for x: Array in [[ComandiVolo.new(), Battaglia.AIUTO_SENZA_PRESA], [_dito(), Battaglia.AIUTO_GIOCATORE]]:
+	for x: Array in [[ComandiVolo.new(), b.armi.giocatore["senza_presa"]], [_dito(), b.armi.giocatore["presa"]]]:
 		b.passo(x[0])
 		b.passo_n += 1
 		uguale(b.colpi.fattori[b.giocatore.id], (x[1] as Dictionary)[b.difficolta], "quanto fanno male i colpi nel Realistico")

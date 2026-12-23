@@ -72,6 +72,27 @@ func prova_cannoni_delle_batterie_un_colpo_per_sparo() -> void:
 	uguale(d.raffiche.arma(&"an_30", Mezzo.USA), &"mg77", "la .30 suona leggera")
 
 
+## Davide, 23/12 notte: cannoni di navi e contraerea, vicini e lontani, non lo stesso suono abbassato di volume
+func prova_i_cannoni_lontani_hanno_il_loro_suono() -> void:
+	_monta()
+	_evento(Evento.Tipo.SALVA_NAVE, 200.0)
+	_evento(Evento.Tipo.SPARO, 250.0, 900, &"flak_76", 0.0)
+	_evento(Evento.Tipo.SALVA_NAVE, 2400.0)
+	_evento(Evento.Tipo.SPARO, 1500.0, 901, &"flak_76", 0.0)
+	_avanti(8.0)
+	var sentiti: PackedStringArray = PackedStringArray()
+	for v: VoceAudio in d.voci.voci:
+		if String(v.scheda.chiave).begins_with("cannone"):
+			sentiti.append(String(v.scheda.chiave))
+	sentiti.sort()
+	uguale(sentiti, PackedStringArray(["cannone_contraereo", "cannone_contraereo_lontano", "cannone_navale", "cannone_navale_lontano"]), "vicini e lontani")
+	var lontani: Dictionary = d.tab.grezza["armi"]["colpi_lontani"]
+	for cannone: String in (d.tab.grezza["armi"]["colpi_singoli"] as Dictionary).values():
+		verifica(lontani.has(cannone), "%s ha il suo suono da lontano" % cannone)
+		for chiave: String in (lontani.get(cannone, {}) as Dictionary).get("lontano", []):
+			verifica(d.tab.scheda(StringName(chiave)) != null, "la scheda %s esiste" % chiave)
+
+
 func prova_siluri_a_vuoto_non_esplodono() -> void:
 	_monta()
 	_evento(Evento.Tipo.SCOPPIO_BOMBA, 500.0, -1, &"mare", 0.0)

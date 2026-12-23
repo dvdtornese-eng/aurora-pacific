@@ -54,7 +54,10 @@ const stampa = (f) => {   // i punti letti dalla scheda grafica, in un PNG
 function spia() {
   const s = window.__spia = { chiamate: 0, triangoli: 0, quadri: 0, immagini: 0, programmi: 0, memoria: null, giri: [], conti: [], righe: [], guasti: [], passi: [] };
   for (const nome of ['log', 'warn', 'error']) { const vero = console[nome]; console[nome] = (...a) => { if (!s.motore && String(a[0]).includes('Godot Engine')) s.motore = performance.now(); if (s.righe.length < 3000) s.righe.push(a.join(' ')); vero.apply(console, a); }; }
-  addEventListener('error', (e) => s.guasti.push(String(e.message))); addEventListener('unhandledrejection', (e) => s.guasti.push(String(e.reason)));
+  // con il posto e la pila: senza, un errore visto solo in Safari non si ritrova
+  const dove = (x) => String(x?.stack || '').replaceAll('\n', ' < ').slice(0, 500);
+  addEventListener('error', (e) => s.guasti.push(`${e.message} @ ${String(e.filename).split('/').pop()}:${e.lineno}:${e.colno} ${dove(e.error)}`));
+  addEventListener('unhandledrejection', (e) => s.guasti.push(`${e.reason} ${dove(e.reason)}`));
   const P = WebGL2RenderingContext.prototype, legata = new Map(), pesi = new WeakMap();
   let unita = 0;
   const prima = (nome, fa) => { const vero = P[nome]; P[nome] = function (...a) { fa.call(this, ...a); return vero.apply(this, a); }; };
@@ -87,7 +90,7 @@ function spia() {
     for (let i = 0; i < testo.length; i++) { const c = testo.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
     const h = `${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`, rifatto = fatti.has(h);
     fatti.add(h);
-    if (!s.in_volo || s.nati.length >= 300) return;
+    if (!s.in_volo || s.nati.length >= 300 || testo.length < 200) return;   // i programmi vuoti di programmi.js non costano niente
     const elenco = (re) => [...new Set([...testo.matchAll(re)].map((m) => m[1]))];
     s.nati.push({ quando: Math.round(performance.now() / 1000), h, rifatto, opzioni: elenco(/^#define ((?:MODE|USE|DISABLE|ADDITIVE|BASE)_\w+)\s*$/gm), nomi: elenco(/\b(m_\w+)/g).slice(0, 14) });
   });
@@ -509,11 +512,11 @@ async function tappa(motore, server, quale, nome, dove) {
       esito.decollo_s = await vola('briefing', 'volo');
       // uno shader nuovo a battaglia cominciata è un gioco che si ferma un attimo: qui si contano
       await pausa(5000);
-      const prima = await pagina.valuta(() => window.__spia.programmi);
+      await pagina.valuta(() => { window.__spia.in_volo = true; });   // da qui si contano (quelli vuoti di programmi.js no)
       await pagina.valuta(leggiRitmo);
       await pausa(20000);
       if (corre) { esito.ritmo_missione = await pagina.valuta(leggiRitmo); console.log(`       ${nome} prima missione: ${esito.ritmo_missione.testo}`); }
-      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.programmi) - prima;
+      esito.programmi_in_volo = await pagina.valuta(() => window.__spia.nati.length);
       await foto('decollo');
       if (op.chi) {
         await pagina.valuta(() => { window.__spia.guarda = true; });
