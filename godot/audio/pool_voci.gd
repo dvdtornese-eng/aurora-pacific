@@ -4,6 +4,9 @@ extends Node3D
 ## si rimettono in scena a ogni fotogramma (e allo scatto dell'origine).
 
 const DA_VICINO_DB: float = 3.0
+## Un anello (raffica, incendio) già acceso lo spegne solo una sorgente uguale nettamente più vicina: con distanze che
+## cambiano di poco si rubavano la voce a ogni fotogramma, e il suono ripartiva da capo di continuo.
+const ANELLO_SCARTO: float = 0.35
 
 var tetto: int = 51
 var rubate: int = 0
@@ -39,7 +42,10 @@ func avvia(s: SchedaSuono, db: float, tono: float, posizionale: bool = false, po
 		for v: VoceAudio in vittime:
 			if _punti(v) < _punti(debole):
 				debole = v
-		if p * 10000.0 - distanza <= _punti(debole):
+		var soglia: float = _punti(debole)
+		if s.anello and debole.posizionale:
+			soglia += debole.pos.distance_to(ascolto) * ANELLO_SCARTO
+		if p * 10000.0 - distanza <= soglia:
 			rifiutate += 1
 			return null
 		ferma(debole)
