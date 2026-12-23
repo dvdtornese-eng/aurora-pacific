@@ -29,7 +29,8 @@ if [ "${2:-}" = "--rompi" ]; then
 	# guasto | scenario | misura
 	while read -r guasto s m; do
 		if [ "$m" = voce ]; then registra ascolto_muta ascolto muta_voce </dev/null; fi
-		if [ "$m" = primo_piano ]; then registra ondate_mondo ondate senza_musica </dev/null; fi
+		if [ "$m" = primo_piano ]; then registra ondate_mondo ondate senza_musica </dev/null; registra ondate_motore ondate solo_motore </dev/null; fi
+		if [ "$m" = sirena ]; then registra allarme_muto allarme muta_allarme </dev/null; fi
 		if [ "$m" = picchiata ]; then registra picchiata_lineare picchiata lineare </dev/null; fi
 		registra "$s" "$s" "$guasto" </dev/null
 		echo "guasto «$guasto»:"
@@ -44,6 +45,7 @@ voce_bassa ascolto voce
 comprimi picchiata picchiata
 musica_forte ondate primo_piano
 musica_bassa ondate primo_piano
+sirena_fioca allarme sirena
 GUASTI
 	[ $male = 0 ] && echo "OK: ogni guasto è stato visto" || echo "PROBLEMA: vedi sopra"
 	exit $male
@@ -61,6 +63,9 @@ ascolto_muta ascolto muta_voce
 ondate ondate
 ondate_musica ondate solo_musica
 ondate_mondo ondate senza_musica
+ondate_motore ondate solo_motore
+allarme allarme
+allarme_muto allarme muta_allarme
 caos caos
 picchiata picchiata
 picchiata_lineare picchiata lineare
