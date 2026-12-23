@@ -31,6 +31,8 @@ const SCANSA_M: float = 700.0       ## m: inseguito o colpito e rivolto verso ch
 const URTO_M: float = 450.0         ## m: chiunque altro si sposta solo se, entro
 const URTO_S: float = 3.0           ## s, gli passerebbe
 const URTO_LARGO: float = 45.0      ## m più vicino di così
+const TAMPONA_M: float = 160.0      ## m: chi sta per urtare chi gioca (o per essere urtato da dietro) si sposta
+const TAMPONA_LARGO: float = 28.0
 const RELITTO_M: float = 450.0
 const RELITTO_LATO: float = 20.0    ## m/s con cui un abbattuto lascia la linea di volo di chi gioca
 const RELITTO_GIU: float = 5.0
@@ -52,6 +54,9 @@ func passo(b: Battaglia) -> void:
 		var p: PilotaIA = a.pilota as PilotaIA
 		a.intento.segno = false        # la piroetta dura finché la comanda qualcuno (chi saluta lo riscrive subito dopo)
 		a.passo_coda = 0.0
+		var g: GruppoMissione = b.gruppi.get(b.gruppo_di(a.id))
+		# le figure piene le fa chi è venuto a combattere; chi va per la sua rotta o gira in cerchio le fa quasi in piano, alla sua quota
+		p.figure_basse = g == null or not g.compito.get("tipo", "") in ["attacca", "scorta"]
 		if io == null or not a.vivo or a.a_terra or a.ruolo != &"caccia" or a.squadra == io.squadra or not p.libero:
 			p.dietro = null
 			continue
@@ -97,14 +102,22 @@ func scansa(b: Battaglia) -> void:
 			continue
 		var r: Vector3 = a.pos - io.pos
 		var d: float = r.length()
-		if d > SCANSA_M or d < 1.0 or r.dot(io.avanti()) < 0.5 * d or a.avanti().dot(r) > -0.5 * d:
+		if d > SCANSA_M or d < 1.0:
+			continue
+		var w: Vector3 = a.vel - io.vel
+		var t: float = -r.dot(w) / maxf(w.length_squared(), 1.0)
+		var passa: float = (r + w * clampf(t, 0.0, URTO_S)).length()
+		if d < TAMPONA_M and passa < TAMPONA_LARGO:        # sta per esserci un urto, davanti o dietro: si toglie, qualunque cosa stia facendo
+			a.intento.dir = (a.intento.dir * 0.8 + _di_lato(io, a) * 0.8).normalized()
+			a.intento.virata_max = maxf(a.intento.virata_max, 1.6)
+			continue
+		if r.dot(io.avanti()) < 0.5 * d:
+			continue
+		if a.avanti().dot(r) > -0.5 * d:                   # da qui in poi solo chi gli viene contro
 			continue
 		var suo: bool = p.dietro != null or p.colpito_da == io.id and p.tempo - p.colpito_a < COLPITO_S
-		if not suo:
-			var w: Vector3 = a.vel - io.vel
-			var t: float = -r.dot(w) / maxf(w.length_squared(), 1.0)
-			if d > URTO_M or t < 0.0 or t > URTO_S or (r + w * t).length() > URTO_LARGO:
-				continue
+		if not suo and (d > URTO_M or t < 0.0 or t > URTO_S or passa > URTO_LARGO):
+			continue
 		var lato: Vector3 = _di_lato(io, a)
 		var stretto: float = 1.0 - clampf((d - 150.0) / (SCANSA_M - 150.0), 0.0, 1.0)
 		a.intento.dir = (a.intento.dir * 0.5 + lato * (0.7 + stretto) + a.avanti() * 0.3).normalized()

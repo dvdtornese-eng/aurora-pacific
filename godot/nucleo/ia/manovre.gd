@@ -123,6 +123,7 @@ const DANZA_VIRA: float = 0.75         ## della virata che regge, nelle finestre
 const DANZA_STRETTA: float = 1.35      ## nelle rotture: lì chi insegue deve tirare
 const DANZA_ADDOSSO: float = 130.0     ## m: con chi gioca così vicino la finestra si chiude subito
 const DANZA_BOTTE: float = 2.9         ## s per un giro intero d'ali
+const DANZA_FASCIA: float = 130.0      ## m sopra e sotto la quota da cui cominciano le figure
 const TAGLIO_DAVANTI: float = 150.0    ## m davanti al muso di chi gioca: passa grande sullo schermo e non lo tocca
 const TAGLIO_SCARTO: float = 24.0      ## m più in alto o più in basso di lui
 const TAGLIO_LATO: float = 45.0        ## m di fianco, quando non arriva di traverso ma muso contro muso o da dietro
@@ -541,6 +542,7 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 		p.figura = 2 * (a.id % 5)
 	if p.fase == 0:
 		_fase(p, 1)
+		p.quota_figure = a.pos.y
 	var quale: int = FIGURE[p.figura % FIGURE.size()]
 	var dura: float = FIGURA_DURA[quale] if quale != Figura.FINESTRA else FINESTRA_DURA[liv] + 0.4 * p.profilo.prudenza
 	var tf: float = p.tempo - p.fase_da
@@ -592,12 +594,19 @@ static func _danza(p: PilotaIA, a: Aereo, t: float, alto: float, vcr: float) -> 
 			it.virata_max = 0.95
 	if liv >= 3:
 		it.virata_max *= 1.1
+	# il duello resta dov'è cominciato: chi insegue non si ritrova in cima al cielo, né le missioni con una quota loro cambiano
+	if a.pos.y > p.quota_figure + DANZA_FASCIA:
+		su = minf(su, -0.1)
+	elif a.pos.y < p.quota_figure - DANZA_FASCIA:
+		su = maxf(su, 0.1)
 	if alto < 350.0:
 		su = maxf(su, 0.12)
 	elif alto < 650.0:
 		su = maxf(su, -0.15)
 	elif alto > 3500.0:
 		su = minf(su, 0.0)
+	if p.figure_basse:
+		su *= 0.3
 	it.dir = (f * avanti + destra * fianco + Vector3(0.0, su, 0.0)).normalized()
 
 

@@ -124,6 +124,24 @@ func prova_colpito_non_torna_addosso() -> void:
 	verifica(passa[0] > 100.0 and passa[0] > passa[1] + 40.0, "gli passa di lato, non addosso (%.0f m contro %.0f)" % [passa[0], passa[1]])
 
 
+## anche chi arriva da dietro: l'urto in coda abbatteva chi vola dritto (trovato su op8-g2)
+func prova_non_tampona() -> void:
+	var passa: Array[float] = []
+	for acceso: bool in [true, false]:
+		var b: Battaglia = _duello(acceso)
+		var a: Aereo = _preda(b)
+		_vola(b, 1.0)
+		var io: Aereo = b.giocatore
+		a.metti(io.pos - io.avanti() * 130.0, io.avanti(), io.tas + 30.0)
+		var vicino: float = INF
+		for i: int in 5 * 60:
+			_vola(b, 1.0 / 60.0)
+			vicino = minf(vicino, a.pos.distance_to(b.giocatore.pos))
+		passa.append(vicino)
+	nota("arriva da dietro: passa a %.0f m (spento: %.0f)" % [passa[0], passa[1]])
+	verifica(passa[0] > 15.0 and passa[0] > passa[1] + 8.0, "non gli finisce in coda (%.0f m contro %.0f)" % [passa[0], passa[1]])
+
+
 ## il «Realistico» resta com'era, e la copia di un inseguimento a metà va avanti uguale
 func prova_realistico_e_copia() -> void:
 	var m: Dictionary = VoloLibero.dati({"quanti": 4})
