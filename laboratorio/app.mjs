@@ -351,17 +351,7 @@ function barra() {
     return b;
   }));
 }
-/** sul telefono il pannello si allarga (testi, radio, filmato) e si richiude per tornare alla carta */
-function pannello(grande) {
-  document.body.classList.toggle('pannello', grande);
-  $('#allarga').setAttribute('aria-expanded', grande);
-  $('#allarga').textContent = grande ? '▼ Più spazio alla carta' : '▲ Più spazio al pannello';
-}
-$('#allarga').onclick = () => pannello(!document.body.classList.contains('pannello'));
-// scrivendo, il pannello si allarga da sé: la tastiera copre il resto
-document.querySelector('aside').addEventListener('focusin', e => { if (e.target.matches('textarea, input[type=text], input:not([type])')) pannello(true); });
 function usa(id) {
-  pannello(false);
   s.strumento = id;
   s.collega = id === 'bombardieri' ? { nuovo: true, da: [], bersagli: [], pos: null } : null;
   s.scelto = null;
@@ -420,17 +410,16 @@ function crea_attacco() {
   s.collega = { nuovo: true, da: [], bersagli: [], pos: null };
   s.scelto = r.dati;
   rileggi();
-  messaggio(`Creata: ${r.dati.id}${r.detto ? `. ${r.detto}` : ''}`);
+  messaggio(`Creata: ${r.dati.id}`);
 }
 
 function metti(x, z) {
   const prima = JSON.stringify(s.doc);
-  const r = aggiungi(s.doc, s.strumento, valoriDi(s.strumento), [x, z], { cat: s.elenco.cat, mappa: s.mappa?.meta, quota: s.mappa?.quota });
+  const r = aggiungi(s.doc, s.strumento, valoriDi(s.strumento), [x, z], { cat: s.elenco.cat, mappa: s.mappa?.meta });
   if (r.no) return messaggio(r.no);
   s.prima.push(prima);
   s.scelto = r.dati;
   rileggi();
-  if (r.detto) messaggio(r.detto);
 }
 
 /** un tocco mentre si scelgono partenze e bersagli */

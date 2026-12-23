@@ -198,16 +198,6 @@ func prova_la_contraerea_fa_tremare_lo_schermo() -> void:
 	for i: int in 90:                                     # anche il brontolio dello scoppio, più lento, si spegne
 		scena.regia.aggiorna(1.0 / 30.0)
 	verifica(ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z) < 0.001, "e dopo tre secondi è di nuovo fermo")
-	ferma = scena.regia.camera.global_transform
-	var centrato: Evento = _evento(Evento.Tipo.COLPO_AEREO, 1, 0.1, &"m2_50")      # un proiettile da terra o da una nave
-	centrato.da = 99
-	e.evento(centrato)
-	massimo = 0.0
-	for i: int in 6:
-		scena.regia.aggiorna(1.0 / 30.0)
-		massimo = maxf(massimo, ferma.basis.z.angle_to(scena.regia.camera.global_transform.basis.z))
-	punti = massimo / (2.0 * tan(deg_to_rad(scena.regia.camera.fov) * 0.5)) * 390.0
-	verifica(punti > 3.5 and punti < 9.0, "colpito dalla contraerea si muove di %.1f punti: si deve vedere" % punti)
 	e._scena = null
 	scena.regia.free()
 	scena.free()
@@ -224,16 +214,6 @@ func prova_la_bomba_sulla_nave_fa_colonna() -> void:
 		for x: Dictionary in RicetteScoppi.TUTTE[nome]["strati"]:
 			quante += int(x["n"])
 		verifica(quante <= Scoppi.PARTICELLE or (RicetteScoppi.TUTTE[nome]["strati"] as Array).any(func(x: Dictionary) -> bool: return x.get("ripete", false)), "%s: %d particelle su %d" % [nome, quante, Scoppi.PARTICELLE])
-
-
-## Davide, 16/12 e 23/12: «acqua senza cubetti», «niente nuvolette in fila». Lo spruzzo di un proiettile parte dalla colonna già a punte (i primi
-## disegni sono un blocchetto bianco) e il fumo di un incendio nasce abbastanza fitto e grosso da essere una colonna sola
-func prova_niente_cubetti_e_niente_palline_in_fila() -> void:
-	var spruzzo: Dictionary = RicetteScoppi.COLPETTI[&"mare"]["strati"][0]
-	verifica(float(spruzzo["primo"]) * 35.0 >= 12.0, "lo spruzzo parte dal disegno %.0f" % (float(spruzzo["primo"]) * 35.0))
-	var fumo: Dictionary = RicetteScoppi.TUTTE[&"incendio"]["strati"][0]
-	var passo: float = float(fumo["ritardo"][1]) / float(fumo["n"]) * float(fumo["vel"][1])        # metri saliti fra uno sbuffo e il seguente
-	verifica(passo < float(fumo["r0"][0]) * 0.7, "uno sbuffo ogni %.1f m, largo almeno %.1f: si toccano" % [passo, float(fumo["r0"][0]) * 2.0])
 
 
 ## 22/12: il fumo di un bimotore usciva sempre dal primo motore, anche se era l'altro a essere colpito

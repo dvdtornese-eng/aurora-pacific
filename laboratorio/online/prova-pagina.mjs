@@ -95,21 +95,6 @@ for (const motore of MOTORI) {
       await p.goto(base + STUDIO);
       await pronta();
       assert.equal(await p.evaluate(() => window.lab.s.doc.flotte.length), scenario.scenario.flotte.length, 'lo scenario salvato non si riapre');
-      // «Nuova» a Midway: un aeroporto sull'isola (l'area di volo si allarga fin lì), poi «Pubblica»
-      await p.click('#nuova');
-      await p.selectOption('#crea [name=mappa]', 'midway');
-      await p.click('#crea .crea');
-      await p.waitForFunction(() => window.lab.s.file === 'bozze/3' && window.pronto);
-      await p.click('#barra [data-s=aeroporto]');
-      const dove = await p.evaluate(async () => { const { s, vista } = window.lab, [x, z] = s.mappa.meta.piste[0].centro; Object.assign(vista, { cx: x + 150, cz: z + 150, k: .25 });
-        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); const r = document.querySelector('#carta').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-      await p.touchscreen.tap(...dove);
-      await p.waitForFunction(() => window.lab.s.doc.bersagli?.length === 5);
-      assert.ok(await p.evaluate(() => window.lab.s.doc.bersagli.every(b => window.lab.s.mappa.quota(b.pos[0], b.pos.at(-1)) > 0.3)), 'un pezzo dell’aeroporto è in acqua');
-      await p.click('#salva');
-      await p.waitForFunction(() => document.querySelector('#salva').textContent === 'Salvato');
-      await p.click('#pubblica');
-      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Pubblicata'), null, { timeout: 120000 });
       await p.click('#al-gioco');
       await p.waitForURL(base + GIOCO);
       assert.deepEqual(errori, []);

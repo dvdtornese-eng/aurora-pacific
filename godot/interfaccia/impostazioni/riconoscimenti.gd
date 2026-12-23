@@ -3,12 +3,6 @@ extends RefCounted
 ## La scheda dei riconoscimenti si scrive da sé: legge ogni RISORSE.json del progetto e le licenze che Godot porta con sé.
 
 const SALTA: Array[String] = ["res://.godot", "res://uscite"]
-## le licenze Creative Commons chiedono il collegamento al testo (CC BY) e conviene anche per CC0
-const LICENZE: Dictionary[String, String] = {
-	"cc-by-4.0": "https://creativecommons.org/licenses/by/4.0/",
-	"cc-by-3.0": "https://creativecommons.org/licenses/by/3.0/",
-	"cc0": "https://creativecommons.org/publicdomain/zero/1.0/",
-}
 
 
 ## ogni voce di ogni RISORSE.json, con la cartella da cui viene
@@ -40,14 +34,7 @@ static func testo_risorse() -> String:
 		var sotto: String = str(r.get("licenza", ""))
 		if not chi.is_empty():
 			sotto = Traduzioni.t("by {}", [chi]) + " · " + sotto
-		var voce: String = "%s\n%s\n%s" % [testa, sotto, str(r.get("origine", ""))]
-		if r.has("avviso"):   # OFL e MIT: la riga di copyright di chi l'ha fatto
-			voce += "\n" + str(r["avviso"])
-		if r.has("modifiche") and str(r.get("licenza", "")).to_lower().begins_with("cc-by"):   # CC BY: dire che cosa è cambiato
-			voce += "\n" + str(r["modifiche"])
-		righe.append(voce)
-	for l: String in LICENZE:
-		righe.append("%s: %s" % [l.to_upper(), LICENZE[l]])
+		righe.append("%s\n%s\n%s" % [testa, sotto, str(r.get("origine", ""))])
 	return "\n\n".join(righe)
 
 

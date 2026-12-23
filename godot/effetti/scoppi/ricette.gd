@@ -133,7 +133,7 @@ const TUTTE: Dictionary[StringName, Dictionary] = {
 	&"incendio": {
 		"fogli": [&"fiamma", &"fumo"], "durata": 0.0, "lampo": {}, "scossa": 0.0,
 		"strati": [
-			{"disegno": "b", "primo": 0.25, "n": 36, "ritardo": [0.0, 20.0], "a_passo": true, "vita": [20.0, 20.0], "r0": [3.8, 4.8], "r1": [15.0, 22.0], "cresce": 0.72, "posto": 1.6, "schiaccia": 0.2, "alzata": 3.0, "vel": [2.5, 4.0], "cono": 12.0, "attrito": 0.22, "spinta": 1.15, "vento": 1.0,
+			{"disegno": "b", "n": 26, "ritardo": [0.0, 20.0], "a_passo": true, "vita": [20.0, 20.0], "r0": [2.0, 3.0], "r1": [15.0, 22.0], "cresce": 0.72, "posto": 1.6, "schiaccia": 0.2, "alzata": 3.0, "vel": [2.5, 4.0], "cono": 12.0, "attrito": 0.22, "spinta": 1.15, "vento": 1.0,
 				"compare": 0.03, "sparisce": 0.30, "tinta": Color("#25211f"), "tinta2": Color("#3d3733"), "opacita": 0.95, "sotto": 1.4, "cala": 16.0, "contatto": 0.6, "angolo": [-3.1, 3.1], "giro": [-0.07, 0.07], "ripete": true},
 			{"disegno": "a", "forma": "asse", "n": 6, "ritardo": [0.0, 1.2], "a_passo": true, "vita": [1.2, 1.2], "r0": [3.0, 5.0], "r1": [3.0, 5.0], "posto": 2.6, "schiaccia": 0.0, "asse_piega": 0.18, "compare": 0.0, "sparisce": 1.0, "emissione": 1.0, "tinta": Color("#5a4a40"), "contatto": 0.4, "ripete": true},
 		],
@@ -266,9 +266,9 @@ const COLPETTI: Dictionary[StringName, Dictionary] = {
 		{"disegno": LAMPO, "n": 1, "vita": [0.10, 0.14], "r0": [1.6, 2.1], "r1": [2.3, 3.0], "eredita": 1.0, "attrito": 0.0, "emissione": 1.9, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.84, 0.55), "angolo": [-3.1, 3.1]},
 		{"disegno": SCINTILLA, "forma": "scintilla", "n": 11, "vita": [0.25, 0.75], "r0": [0.035, 0.06], "r1": [0.01, 0.02], "vel": [16.0, 52.0], "cono": 90.0, "eredita": 0.92, "attrito": 1.6, "spinta": -9.8, "posa": 0.022, "emissione": 1.9, "spegne": 1.0, "giorno": 0.0, "sparisce": 0.5, "tinta": Color(1.0, 0.66, 0.3), "fino_a": 1200.0},
 	]},
-	# un proiettile in mare: una colonnina sottile, più alta che larga. Si parte dal dodicesimo disegno: i primi sono un blocchetto bianco (Davide: «senza cubetti»)
+	# un proiettile in mare: una colonnina sottile, più alta che larga
 	&"mare": {"strati": [
-		{"disegno": "a", "forma": "asse", "primo": 0.36, "n": 1, "vita": [0.9, 1.2], "r0": [2.6, 3.6], "r1": [2.6, 3.6], "asse_piega": 0.10, "tempo": 1.42, "vento": 0.2, "compare": 0.0, "sparisce": 0.7, "tinta": Color("#eef5f8"), "contatto": 0.12},
+		{"disegno": "a", "forma": "asse", "n": 1, "vita": [1.1, 1.4], "r0": [2.3, 3.1], "r1": [2.3, 3.1], "asse_piega": 0.10, "tempo": 1.42, "vento": 0.2, "compare": 0.0, "sparisce": 0.7, "tinta": Color("#eef5f8"), "contatto": 0.12},
 	]},
 	# un proiettile a terra: sbuffo di sabbia che scatta in su
 	&"terra": {"strati": [

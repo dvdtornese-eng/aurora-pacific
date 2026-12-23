@@ -267,31 +267,6 @@ await prova('radio e filmato: la bozza passa i controlli del gioco ed è quella 
   assert.equal(Object.keys(radioUsata(copia, radio).radio).length, 3, 'resta la riga di una frase tolta');
 });
 
-await prova('aeroporto su un’isola stretta: niente finisce in acqua', () => {
-  const e = elenco(), modello = dellaCampagna(`missioni/${e.modelli.midway}.json`), r = risorse(modello), cat = catalogo();
-  for (const pista of r.mappa.piste) for (const [dx, dz] of [[0, 0], [150, 150], [-120, 100]]) {
-    const d = structuredClone(modello), p = [pista.centro[0] + dx, pista.centro[1] + dz];
-    if (r.quota(...p) <= 0.5) continue;
-    d.area = { ...d.area, centro: [...pista.centro], raggio_m: 8000 };
-    const prima = (d.bersagli ||= []).length;
-    assert.ok(aggiungi(d, 'aeroporto', { parte: 'usa' }, p, { cat, mappa: r.mappa, quota: r.quota }).dati);
-    for (const x of d.bersagli.slice(prima)) assert.ok(r.quota(x.pos[0], x.pos.at(-1)) > 0.3, `${pista.nome} ${dx},${dz}: ${x.tipo} è in acqua`);
-  }
-});
-
-await prova('mettere poco oltre l’area di volo la allarga; troppo lontano no, e nulla cambia', () => {
-  const e = elenco(), modello = dellaCampagna(`missioni/${e.modelli.midway}.json`), r = risorse(modello), cat = catalogo(), ctx = { cat, mappa: r.mappa };
-  const d = structuredClone(modello);
-  d.area = { ...d.area, centro: [0, 0], raggio_m: 8000 };
-  const messa = aggiungi(d, 'nave', { parte: 'giappone', tipo: 'akagi' }, [12000, 0], ctx);
-  assert.ok(messa.dati && messa.detto, messa.no);
-  assert.equal(d.area.raggio_m, 13000);
-  assert.match(aggiungi(d, 'nave', { parte: 'giappone', tipo: 'akagi' }, [28000, 0], ctx).no, /26 km/);
-  assert.equal(d.area.raggio_m, 13000);
-  assert.match(aggiungi(d, 'bombardieri', { parte: 'usa' }, [20000, 0], ctx).no ?? '', /./);
-  assert.equal(d.area.raggio_m, 13000, 'uno strumento che non mette niente ha allargato l’area');
-});
-
 await prova('«Nuova»: i carichi sono quelli del motore, con i loro sganci', () => {
   const ordigno = readFileSync(join(DATI, '..', 'nucleo', 'missione', 'ordigno.gd'), 'utf8').split('const CARICHI')[1].split('\n}')[0];
   const veri = Object.fromEntries([...ordigno.matchAll(/&"([a-z0-9_]+)": \[([^\]]*)\]/g)].map(x => [x[1], x[2].split(',').filter(v => v.trim()).length]));
@@ -493,19 +468,6 @@ if (process.argv.includes('--pagina')) await prova('la pagina: trascinare, copia
       const stretta = await dove();
       assert.ok(stretta.k > dopo.k * 1.3, `${width}x${height}: due dita non ingrandiscono`);
       assert.ok(stretta.cx !== dopo.cx, `${width}x${height}: due dita non spostano la carta`);
-      // il telefono diritto: scrivendo il pannello si allarga, scegliendo uno strumento torna la carta
-      if (width < 800 && height > width) {
-        const alto = () => p.evaluate(() => document.querySelector('aside').clientHeight);
-        await p.click('#barra [data-s=sposta]');
-        const stretto = await alto();
-        await p.evaluate(() => { window.lab.s.scelto = null; }); await p.click('#barra [data-s=sposta]');
-        await p.locator('[data-t$=".briefing"]').focus();
-        assert.ok(await alto() > stretto + 100, `${width}x${height}: scrivendo il pannello non si allarga`);
-        await p.click('#barra [data-s=nave]');
-        assert.ok(await alto() < stretto + 100 && await p.getAttribute('#allarga', 'aria-expanded') === 'false', `${width}x${height}: scegliendo uno strumento la carta non torna`);
-        await p.click('#allarga');
-        assert.ok(await alto() > stretto + 100, `${width}x${height}: il tasto non allarga il pannello`);
-      } else assert.ok(!await p.isVisible('#allarga'), `${width}x${height}: il tasto del pannello si vede dove non serve`);
       assert.deepEqual(errori, []);
       await c.close();
     }

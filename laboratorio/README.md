@@ -22,8 +22,6 @@ node laboratorio/prova.mjs [--pagina]             # le prove (--pagina: la pagin
   la si cambia come le altre. Campagna, capitolo e numero la mettono in ordine nel menu.
 - **Col dito** (telefono): un oggetto si sposta solo dopo averlo toccato; trascinando altrove si gira la carta, con due dita si
   stringe e si sposta.
-- **Sul telefono diritto** il pannello sotto la carta si allarga col tasto in cima (e da solo quando si scrive).
-- **Area di volo**: mettendo qualcosa poco più in là del cerchio tratteggiato l'area si allarga (fino a 26 km dal centro).
 - **Barra degli strumenti**: nave, aeroporto, edificio, contraerea, caccia, bombardieri, partenza, punto, gomma (negli scenari di
   battaglia anche flotta e mezzi a terra). Per i bombardieri si toccano sulla carta da dove partono e che cosa colpiscono.
 - **La missione** (a destra, senza niente di scelto): titolo, ora, tempo, foschia, vento, bravura e numero dei nemici, quanti ti
