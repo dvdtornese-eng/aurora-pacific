@@ -154,7 +154,7 @@ func tiro(b: Battaglia, io: Aereo, c: ComandiVolo) -> void:
 		var dist: float = r.length()
 		if dist > PORTATA or dist < 2.0:
 			continue
-		var la: Vector3 = Armi.versore_di_tiro(bocca, z.pos, z.vel, io.vel, t.arma)
+		var la: Vector3 = Armi.versore_di_tiro(bocca, z.pos, z.vel, io.vel, t.arma, true)
 		# vale mirare l'aereo o il suo anticipo; da vicino l'aereo è grande e basta meno
 		var vicino: float = maxf(dove.dot(r / dist), dove.dot(la))
 		if vicino > Numeri.coseno(cono + 8.0 / dist) and 1.0 - vicino < meglio and la.dot(asse) >= p.coseno:

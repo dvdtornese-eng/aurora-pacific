@@ -27,6 +27,7 @@ class Arma:
 	var p_incendio: float = 0.0       ## per colpo vero che prende un serbatoio
 	var penetrazione: float = 8.0     ## mm di acciaio equivalenti
 	var resistenza: float = 0.0006    ## k in 1/m: dv/ds = -k v (a quota zero)
+	var resistenza_tesa: float = 0.0006   ## la stessa per i colpi di chi gioca, che vanno dritti (tiro.json «volo_colpi»)
 	var raggio_scoppio: float = 0.0   ## > 0 = proiettile esplosivo
 	var vita: float = 2.2             ## s
 	var tracciante_ogni: int = 2
@@ -109,16 +110,18 @@ class Armamento:
 			peso += w
 		return somma / peso if peso > 0.0 else 0.0
 
-	## versore di tiro di ogni canna: verso il punto di convergenza (i colpi d'aereo vanno dritti, non serve alzo)
-	func versori() -> void:
-		if _conv_calcolata == convergenza:
+	## versore di tiro di ogni canna: verso il punto di convergenza, con un filo di alzo per la caduta (chi ha i colpi tesi, no)
+	func versori(teso: bool = false) -> void:
+		var per: float = -convergenza if teso else convergenza
+		if _conv_calcolata == per:
 			return
-		_conv_calcolata = convergenza
+		_conv_calcolata = per
 		_versori.clear()
 		for g: Gruppo in gruppi:
 			var v: PackedVector3Array = PackedVector3Array()
+			var t: float = 0.0 if teso else convergenza / g.arma.velocita * (1.0 + 0.5 * g.arma.resistenza * convergenza)
 			for bocca: Vector3 in g.bocche:
-				var meta: Vector3 = Vector3(0.0, 0.0, -convergenza)
+				var meta: Vector3 = Vector3(0.0, 0.5 * Numeri.G * t * t, -convergenza)
 				v.append((meta - bocca).normalized())
 			_versori.append(v)
 
@@ -152,7 +155,8 @@ func _init() -> void:
 		w.danno = d["danno"]
 		w.p_incendio = d["p_incendio"]
 		w.penetrazione = d["penetrazione"]
-		w.resistenza = float(d["resistenza"]) * float(tiro["volo_colpi"]["resistenza"])
+		w.resistenza = d["resistenza"]
+		w.resistenza_tesa = w.resistenza * float(tiro["volo_colpi"]["resistenza"])
 		w.raggio_scoppio = d["raggio_scoppio"]
 		w.vita = d["vita"]
 		w.tracciante_ogni = int(d["tracciante_ogni"])
@@ -253,7 +257,7 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 	var mitra: bool = a.comandi.fuoco or a.intento.fuoco
 	var cannone: bool = a.comandi.fuoco_cannone or a.intento.fuoco
 	var puo: bool = a.menomazioni.pilota > 0.0
-	m.versori()
+	m.versori(a.giocatore)
 	for k: int in m.gruppi.size():
 		var g: Gruppo = m.gruppi[k]
 		var premuto: bool = puo and (cannone if g.cannone else mitra)
@@ -288,7 +292,8 @@ func spara(a: Aereo, bal: Balistica, eventi: Eventi, dt: float, caso: Caso) -> v
 
 func _lancia(a: Aereo, bal: Balistica, eventi: Eventi, w: Arma, p: Vector3, versore: Vector3, numero: int) -> void:
 	var traccia: bool = w.tracciante_ogni > 0 and numero % w.tracciante_ogni == 0
-	if not bal.lancia(p, a.vel + versore * w.velocita, w.indice, a.id, a.squadra, traccia):
+	# i colpi di chi gioca vanno dritti; quelli degli altri aerei come prima, col tiro alzato quanto scendono
+	if not bal.lancia(p, a.vel + versore * w.velocita, w.indice, a.id, a.squadra, traccia, 0.0, a.giocatore):
 		return
 	eventi.aggiungi(Eventi.Tipo.SPARO, p, versore, a.vel, a.id, w.energia / 45000.0, w.indice)
 	if traccia:
@@ -335,7 +340,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 			t.bersaglio = scelto.id
 			t.raffica = 0.0
 			t.attesa = caso.tra(0.5, 1.1)
-			t.verso = versore_di_tiro(origine, scelto.pos, scelto.vel, a.vel, t.arma)
+			t.verso = versore_di_tiro(origine, scelto.pos, scelto.vel, a.vel, t.arma, a.giocatore)
 			_nuova_raffica(t, caso)
 			continue
 		var w: Arma = t.arma
@@ -349,7 +354,7 @@ func difesa(a: Aereo, aerei: Array[Aereo], bal: Balistica, eventi: Eventi, dt: f
 		t.attesa = maxf(t.attesa, 0.0)
 		t.colpi = maxi(0, t.colpi - w.veri_per_colpo)
 		t.contatore += 1
-		var tiro: Vector3 = versore_di_tiro(origine, scelto.pos, scelto.vel, a.vel, w)
+		var tiro: Vector3 = versore_di_tiro(origine, scelto.pos, scelto.vel, a.vel, w, a.giocatore)
 		var canna: float = 0.0 if t.canne < 2 else (0.22 if (t.contatore & 1) == 1 else -0.22)
 		# chi resta fermo nel mirino viene preso; chi attraversa in velocità costringe a rincorrerlo con la canna
 		var linea: Vector3 = scelto.pos - origine
@@ -378,15 +383,15 @@ static func _mano(a: Aereo) -> float:
 
 
 ## il versore che porta un colpo dall'arma (su un aereo che va a va) sul bersaglio t che va a vt
-## `cade`: per chi tira a parabola (la contraerea), si alza il tiro di quanto il colpo scende
-static func versore_di_tiro(m: Vector3, t: Vector3, vt: Vector3, va: Vector3, w: Arma, cade: bool = false) -> Vector3:
+## `teso`: i colpi di chi gioca, che non scendono e frenano meno; per gli altri il tiro si alza di quanto il colpo scende
+static func versore_di_tiro(m: Vector3, t: Vector3, vt: Vector3, va: Vector3, w: Arma, teso: bool = false) -> Vector3:
 	var tempo: float = 0.3
 	for i: int in 4:
 		var p: Vector3 = t + vt * tempo - m
 		var dist: float = maxf(p.length(), 1.0)
-		tempo = dist / maxf(200.0, w.velocita + p.dot(va) / dist) * (1.0 + 0.5 * w.resistenza * dist)
+		tempo = dist / maxf(200.0, w.velocita + p.dot(va) / dist) * (1.0 + 0.5 * (w.resistenza_tesa if teso else w.resistenza) * dist)
 	var meta: Vector3 = (t + vt * tempo - m) / tempo - va
-	if cade:
+	if not teso:
 		meta.y += 0.5 * Numeri.G * tempo
 	return meta.normalized()
 
@@ -406,7 +411,7 @@ func in_mira(a: Aereo, aerei: Array[Aereo], vel_colpo: float = 870.0) -> float:
 			continue
 		var r: Vector3 = z.pos - a.pos
 		var dist: float = r.length()
-		if dist > Presa.PORTATA or dist < 1.0:
+		if dist > 750.0 or dist < 1.0:
 			continue
 		r += z.vel * (dist / (vel_colpo + a.tas))
 		var lun: float = r.length()

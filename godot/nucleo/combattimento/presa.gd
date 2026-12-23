@@ -48,7 +48,7 @@ func guarda(io: Aereo, aerei: Array[Aereo], cono: float, w: Armi.Arma) -> void:
 		var d: float = r.length()
 		if d > PORTATA or d < 1.0 or r.dot(muso) < 0.8 * d:
 			continue
-		var tiro: Vector3 = Armi.versore_di_tiro(io.pos, a.pos, a.vel, io.vel, w)
+		var tiro: Vector3 = Armi.versore_di_tiro(io.pos, a.pos, a.vel, io.vel, w, true)
 		var cerchio: float = maxf(cono, LARGO / d) * (TIENE if a.id == prima else 1.0)
 		if (tiro - muso).length() > PIEGA + cerchio:
 			continue                    # passa di traverso: nessun colpo ci arriverebbe
@@ -71,7 +71,7 @@ static func _fuori(muso: Vector3, lui: Vector3, tiro: Vector3) -> float:
 
 ## la direzione di un colpo che esce da `bocca`: verso dove il nemico sarà, senza piegarsi più di PIEGA
 func versore(io: Aereo, bocca: Vector3, w: Armi.Arma) -> Vector3:
-	var v: Vector3 = Armi.versore_di_tiro(bocca, bersaglio.pos, bersaglio.vel, io.vel, w)
+	var v: Vector3 = Armi.versore_di_tiro(bocca, bersaglio.pos, bersaglio.vel, io.vel, w, true)
 	var muso: Vector3 = io.avanti()
 	var fuori: Vector3 = v - muso * v.dot(muso)
 	var l: float = fuori.length()

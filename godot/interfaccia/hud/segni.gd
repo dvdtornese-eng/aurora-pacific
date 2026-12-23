@@ -819,7 +819,7 @@ static func gruppo_che_conta(io: Aereo) -> Armi.Gruppo:
 static func punto_di_tiro(io: Aereo, qui: Vector3, p: Vector3, vel: Vector3) -> Vector3:
 	var g: Armi.Gruppo = gruppo_che_conta(io)
 	var arma: Armi.Arma = g.arma if g != null else SENZA_ARMI
-	var freno: float = arma.resistenza * MondoSim.densita_relativa(io.pos.y)
+	var freno: float = arma.resistenza_tesa * MondoSim.densita_relativa(io.pos.y)
 	var meta: Vector3 = p - qui
 	var tiro: Vector3 = meta
 	for giro: int in 5:
@@ -828,13 +828,8 @@ static func punto_di_tiro(io: Aereo, qui: Vector3, p: Vector3, vel: Vector3) -> 
 		var parte: float = spinta + sqrt(maxf(1.0, arma.velocita * arma.velocita - io.vel.length_squared() + spinta * spinta))
 		var t: float = minf((exp(freno * meta.length()) - 1.0) / (freno * parte), arma.vita)
 		tiro = verso * parte - io.vel
-		meta = p + vel * t - qui + Vector3(0.0, 0.5 * Numeri.G * t * t, 0.0)
-	# le canne guardano un filo più su del muso, per la caduta alla convergenza: quel filo non lo deve aggiungere chi mira
-	var alzo: float = 0.0
-	if g != null:
-		var lontano: float = (io.danni as Danni).armamento.convergenza
-		alzo = 0.5 * Numeri.G * lontano * pow((1.0 + 0.5 * arma.resistenza * lontano) / arma.velocita, 2.0)
-	return qui + (tiro.normalized() - io.assetto * Vector3.UP * alzo) * qui.distance_to(p)
+		meta = p + vel * t - qui
+	return qui + tiro.normalized() * qui.distance_to(p)
 
 
 func _mira(partita: Partita, io: Aereo, principale: Mezzo, camera: Camera3D, scena: ScenaVolo, qui: Vector3, muso: Vector3, delta: float) -> Rect2:
@@ -887,7 +882,7 @@ func _mira_torretta(b: Battaglia, io: Aereo, camera: Camera3D, scena: ScenaVolo)
 			continue
 		bersaglio = a.id
 		var qui: Vector3 = _in_scena(a, scena)
-		var la: Vector3 = Armi.versore_di_tiro(io.pos + io.assetto * t.pos, a.pos, a.vel, io.vel, t.arma)
+		var la: Vector3 = Armi.versore_di_tiro(io.pos + io.assetto * t.pos, a.pos, a.vel, io.vel, t.arma, true)
 		var punto: Vector3 = camera.global_position + la * camera.global_position.distance_to(qui)
 		if not camera.is_position_behind(punto):
 			var s: Segno = _segno(Specie.ANTICIPO, a.id, _schermo(camera, punto))

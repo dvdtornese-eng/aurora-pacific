@@ -33,8 +33,8 @@ func _concentra(a: Aereo, i: int, n: int, verso: Vector3, eventi: Eventi, caso: 
 		d.colpo(a, i, entra, verso, w, w.velocita, 1.0, 99, eventi, caso)
 
 
-## caduta e tempo di volo contro un calcolo fine a parte. Solo la contraerea (chi passa `dura`) tira a parabola: i colpi d'aereo
-## vanno dritti (Davide, 23/12: il tracciante non deve sembrare un cono lanciato in aria che ricade)
+## caduta e tempo di volo contro un calcolo fine a parte. I colpi tesi (chi gioca) vanno dritti (Davide, 23/12: il tracciante
+## non deve sembrare un cono lanciato in aria che ricade)
 func prova_caduta_e_tempo() -> void:
 	var bal: Balistica = Balistica.new(armi)
 	var mondo: MondoSim = MondoSim.new()
@@ -44,7 +44,7 @@ func prova_caduta_e_tempo() -> void:
 	for chiave: StringName in [&"m2_50", &"tipo99_1"]:
 		var w: Armi.Arma = armi.arma(chiave)
 		bal.svuota()
-		bal.lancia(Vector3(0.0, 100.0, 0.0), Vector3(0.0, 0.0, -w.velocita), w.indice, 0, 0, false, w.vita)
+		bal.lancia(Vector3(0.0, 100.0, 0.0), Vector3(0.0, 0.0, -w.velocita), w.indice, 0, 0, false)
 		var k: float = w.resistenza * MondoSim.densita_relativa(100.0)
 		var t: float = 0.0
 		var prima: Vector3 = bal.pos[0]
@@ -76,15 +76,15 @@ func prova_caduta_e_tempo() -> void:
 			t += DT
 		verifica(m == 2, "il colpo non arriva a 600 m")
 		bal.svuota()
-		bal.lancia(Vector3(0.0, 100.0, 0.0), Vector3(0.0, 0.0, -w.velocita), w.indice, 0, 0, false)
+		bal.lancia(Vector3(0.0, 100.0, 0.0), Vector3(0.0, 0.0, -w.velocita), w.indice, 0, 0, false, 0.0, true)
 		var sceso: float = 0.0
 		var arrivato: float = 0.0
 		while bal.quanti > 0:
 			arrivato = -bal.pos[0].z
 			sceso = maxf(sceso, 100.0 - bal.pos[0].y)
 			bal.passo(DT, nessuno, mondo, eventi, caso)
-		verifica(sceso < 0.01, "%s da un aereo: non scende (%.2f m)" % [chiave, sceso])
-		verifica(arrivato > Presa.SPARA_DA, "%s da un aereo: arriva oltre la distanza a cui parte lo sparo automatico (%.0f m)" % [chiave, arrivato])
+		verifica(sceso < 0.01, "%s teso: non scende (%.2f m)" % [chiave, sceso])
+		verifica(arrivato > Presa.SPARA_DA, "%s teso: arriva oltre la distanza a cui parte lo sparo automatico (%.0f m)" % [chiave, arrivato])
 
 
 ## 10000 colpi contro un bersaglio veloce di traverso, anche a bruciapelo: a passi deve colpire esattamente quando
