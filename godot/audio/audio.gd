@@ -122,9 +122,10 @@ func evento(e: Evento) -> void:
 		_metti_in_coda(riga["da_me"], e, true)
 	match riga.get("speciale", ""):
 		"raffica":
-			var cannone: String = (tab.grezza.get("armi", {}).get("colpi_singoli", {}) as Dictionary).get(String(e.nome), "")
+			var armi: Dictionary = tab.grezza.get("armi", {})
+			var cannone: String = (armi.get("colpi_singoli", {}) as Dictionary).get(String(e.nome), "")
 			if cannone != "":
-				_metti_in_coda([cannone], e, mio)
+				_metti_in_coda([cannone], e, mio, 0.0, 1.0, (armi.get("colpi_lontani", {}) as Dictionary).get(cannone, {}))
 			else:
 				var m: Mezzo = p.mezzo(e.chi)
 				raffiche.sparo(e, mio, m.squadra if m != null else Mezzo.USA, _ora)

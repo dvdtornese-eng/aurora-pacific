@@ -22,7 +22,7 @@
   ]
  ],
  "scena": "res://mezzi/navi/oyodo/oyodo.tscn",
- "dal": "1941-12-07",
+ "dal": "1943-02-28",
  "al": "1945-08-15",
  "licenza": "cc0",
  "triangoli": {
@@ -105,6 +105,7 @@
   "Le torri sono binate, sulla nave vera erano trinate."
  ],
  "fonti": {
+  "servizio": "date di servizio (dal, al): della classe, scritte a memoria [DA VERIFICARE]",
   "misure": "https://en.wikipedia.org/wiki/Japanese_cruiser_%C5%8Cyodo [misure DA VERIFICARE]",
   "forma": "ricavata dal modello «mogami» del gioco (strumenti/modelli/parente.py, ricette/parenti.json)"
  }
