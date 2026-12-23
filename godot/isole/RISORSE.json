@@ -141,7 +141,7 @@
   {
    "file": "modelli/piante*",
    "origine": "Il file src/modelli/piante.glb del gioco web, copiato senza modifiche (vedi CREDITS.md del gioco): roccia «Low Poly Rock Formation» fatta con Meshy (CC BY 4.0, «Model created with Meshy – CC BY 4.0 License»); albero e foglie del cespuglio da «Island Tree 01» di Poly Haven, scansione di Rob Tuytel, pulizia di Rico Cilliers (CC0); palma fatta da noi; rami del cespuglio generati con EZ-Tree di Daniel Greenheck (MIT)",
-   "autore": "Meshy (roccia); Rob Tuytel e Rico Cilliers, Poly Haven (albero); Daniel Greenheck, EZ-Tree (forma dei rami); progetto Aurora Pacific",
+   "autore": "Community di Meshy, autore non trovato [DA VERIFICARE] (roccia); Rob Tuytel e Rico Cilliers, Poly Haven (albero); Daniel Greenheck, EZ-Tree (forma dei rami); progetto Aurora Pacific",
    "licenza": "cc-by-4.0"
   }
  ]

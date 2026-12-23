@@ -33,6 +33,15 @@ func _init() -> void:
 	imposta_posti(posti)
 
 
+## i colori delle luci di festa di uno scenario (`ambiente.addobbi`), in luce lineare: scritti come si vedono, senza convertirli
+## uscivano tutti quasi bianchi
+static func addobbi(a: Dictionary) -> Array[Color]:
+	var r: Array[Color] = []
+	for c: String in a.get("colori", []):
+		r.append(Color(c).srgb_to_linear())
+	return r
+
+
 func imposta_posti(quanti: int) -> void:
 	posti = quanti
 	multimesh.instance_count = 0

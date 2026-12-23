@@ -16,6 +16,10 @@ static var _avvisati: Dictionary[StringName, bool] = {}   ## tipi senza modello 
 var mezzo: Mezzo
 var scheda: SchedaMezzo
 var profilo: ProfiloGrafico
+## nel browser: per ora si vede il modello da lontano, quello intero sta ancora arrivando (Rifornimento, poi `completa`)
+var sagoma: bool = false
+var serve: Array[StringName] = []         ## i pacchetti che gli servono per intero, finché è una sagoma
+var _scritte: Dictionary = {}
 var _eliche: Array[Node3D] = []           ## gli aerei, e l'idrovolante che naviga come una nave
 var _dischi: Array[MeshInstance3D] = []
 var _mosse: PackedFloat32Array = []       ## una per elica: 0 = pale, 1 = disco; −1 = ancora da decidere
@@ -33,20 +37,67 @@ func prepara(m: Mezzo, p: ProfiloGrafico, scritte: Dictionary = {}) -> void:
 	profilo = p
 	name = "%s_%d" % [m.tipo, m.id]
 	scheda = SchedaMezzo.di(m.tipo, categoria())
-	if scheda != null and ResourceLoader.exists(scheda.scena):
-		var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
-		Vestito.metti(modello, scheda, p, m.livrea)
-		add_child(modello)
-		if not (scritte if not scritte.is_empty() else m.scritte).is_empty():
-			ScritteAereo.metti(modello as Node3D, scheda, scritte if not scritte.is_empty() else m.scritte, m.squadra)
-	else:
-		if not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
+	_scritte = scritte if not scritte.is_empty() else m.scritte
+	sagoma = scheda != null and _deve_aspettare() and _metti_sagoma()
+	if not sagoma:
+		if scheda != null and ResourceLoader.exists(scheda.scena):
+			_metti_modello()
+		elif not _avvisati.has(m.tipo):          # una volta per tipo: le bombe sono centinaia
 			_avvisati[m.tipo] = true
 			push_warning("manca il modello di «%s»" % m.tipo)
 	_pos_a = m.pos
 	_pos_b = m.pos
 	_ass_a = m.assetto
 	_ass_b = m.assetto
+	if not sagoma:
+		_montato()
+
+
+func _deve_aspettare() -> bool:
+	if Pacchetti.dopo.is_empty():
+		return false
+	serve.clear()
+	for via: String in Scorta.vie_di(scheda):
+		for ridotte: bool in [false, true]:
+			serve.append_array(Taglio.con_immagini(Taglio.di(via), ridotte))
+	return Pacchetti.in_attesa(serve)
+
+
+## il modello da lontano, da solo e visibile a ogni distanza. Falso se non c'è neanche quello
+func _metti_sagoma() -> bool:
+	var via: String = "%s/%s_lontano.glb" % [scheda.scena.get_base_dir(), scheda.id]
+	if Pacchetti.deve_arrivare(via) or not ResourceLoader.exists(via):
+		return false
+	var modello: Node3D = Node3D.new()
+	modello.name = "Sagoma"
+	var lontano: Node = (load(via) as PackedScene).instantiate()
+	lontano.name = "Lontano"
+	modello.add_child(lontano)
+	Vestito.metti(modello, scheda, profilo, mezzo.livrea)
+	Vestito.sempre(lontano)
+	add_child(modello)
+	return true
+
+
+func _metti_modello() -> void:
+	var modello: Node = (load(scheda.scena) as PackedScene).instantiate()
+	Vestito.metti(modello, scheda, profilo, mezzo.livrea)
+	add_child(modello)
+	move_child(modello, 0)                # VistaTerra lo cerca lì
+	if not _scritte.is_empty():
+		ScritteAereo.metti(modello as Node3D, scheda, _scritte, mezzo.squadra)
+
+
+## il modello intero è arrivato e prende il posto della sagoma. Il nodo resta lui, con chi lo guarda e ciò che gli sta attaccato
+func completa() -> void:
+	if not sagoma:
+		return
+	sagoma = false
+	var vecchia: Node = get_node_or_null(^"Sagoma")
+	if vecchia != null:
+		remove_child(vecchia)
+		vecchia.queue_free()
+	_metti_modello()
 	_montato()
 
 

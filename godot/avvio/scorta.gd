@@ -63,6 +63,22 @@ static func modelli(missione: Dictionary, profilo: ProfiloGrafico = null) -> Pac
 	return t
 
 
+## i file di un mezzo che decidono quali pacchetti gli servono (modello e, se è ricavato da un altro, le immagini di quello)
+static func vie_di(s: SchedaMezzo) -> PackedStringArray:
+	var t: PackedStringArray = []
+	_mezzo(t, s, "", null)
+	return t
+
+
+## il mezzo su cui sta chi gioca (con gli eventuali ripieghi della missione): le sue immagini arrivano piene anche sul telefono
+static func aereo_di_chi_gioca(missione: Dictionary) -> StringName:
+	var prima: Dictionary = SchedaMezzo.ripieghi
+	SchedaMezzo.ripieghi = missione.get("ripiego_modelli", {})
+	var s: SchedaMezzo = SchedaMezzo.di(StringName((missione.get("giocatore", {}) as Dictionary).get("tipo", "")))
+	SchedaMezzo.ripieghi = prima
+	return s.id if s != null else &""
+
+
 ## i colori delle livree storiche che la missione fa indossare. Non si guarda se ci sono: nel browser forse devono ancora arrivare
 static func livree(missione: Dictionary) -> PackedStringArray:
 	var t: PackedStringArray = []
@@ -113,7 +129,7 @@ func _process(_delta: float) -> void:
 	while _in_viaggio.size() < INSIEME and not _da_chiedere.is_empty():
 		var via: String = _da_chiedere[0]
 		_da_chiedere.remove_at(0)
-		if ResourceLoader.exists(via) and ResourceLoader.load_threaded_request(via) == OK:
+		if not Pacchetti.deve_arrivare(via) and ResourceLoader.exists(via) and ResourceLoader.load_threaded_request(via) == OK:
 			_in_viaggio.append(via)
 	if _in_viaggio.is_empty():
 		set_process(false)

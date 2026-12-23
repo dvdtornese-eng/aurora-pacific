@@ -105,7 +105,7 @@ func vivi() -> int:
 
 ## il modello tagliato di un aereo in scena. La prima volta carica la maglia: si chiama quando l'aereo compare, non quando esplode
 func tipo_di(v: VistaMezzo) -> Tipo:
-	if not v is VistaAereo or v.scheda == null:
+	if not v is VistaAereo or v.scheda == null or v.sagoma:       # la sagoma non ha i pezzi: si riprova quando è intero
 		return null
 	var chiave: String = "%s|%s" % [v.scheda.id, v.mezzo.livrea]
 	if not _tipi.has(chiave) and not _interi.has(chiave):

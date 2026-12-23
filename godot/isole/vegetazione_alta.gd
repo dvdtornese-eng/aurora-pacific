@@ -43,6 +43,13 @@ const SASSI_VICINO := 0.6
 ## di qualche decina di metri. Senza, ogni bosco e ogni palmeto erano un tappeto con gli alberi tutti della stessa altezza
 const SEME_FITTEZZA := 1942
 const SEME_ALTEZZA := 1943
+## il cartoncino di canna ed erba alta si ferma a questa parte dell'altezza: più su la foto è vuota
+const CIMA_CANNA := 0.89
+## le fotografie delle celle vicine, messe insieme, cominciano un soffio prima di dove finisce il modello: la loro distanza viaggia
+## in numeri corti, e fra i due non deve restare un buco
+const SOVRAPPOSTE := 1.0
+## metri in più prima di spegnere un gruppo di canna: la camera si muove anche dopo il conto
+const MARGINE_RADENTI := 8.0
 ## il più alto degli alberi (in misure del modello: circa 17 m)
 const ALBERO_MASSIMO := 1.55
 ## altezza massima ammessa della canna (la controlla la prova)
@@ -67,6 +74,11 @@ var _lontano: float = 0.0
 var _quartieri: Dictionary[Vector2i, Node3D] = {}
 var _quartieri_da_fare: Array[Vector2i] = []
 var _in_corso: Array = []                ## [quartiere, riga a cui è arrivato, numeri degli alberi, numeri delle palme]
+## le fotografie delle celle vicine stanno in un ordine per specie a quartiere (erano due per cella: fino a 70 ordini di disegno)
+var _foto_celle: Dictionary[Vector2i, Array] = {}     ## cella -> [righe degli alberi, righe delle palme, scatola dei posti]
+var _blocchi: Dictionary[Vector2i, Node3D] = {}       ## quartiere -> il nodo con i due ordini
+var _da_rifare: Dictionary[Vector2i, bool] = {}       ## quartieri di cui è cambiata qualche cella
+var _radenti: Dictionary[Vector2i, Array] = {}        ## cella -> [[canna o erba alta, scatola dei cespi, fin dove si vedono], …]
 var _leggero: bool = false
 var _ultima := Vector3(1e9, 0, 0)
 var _primo_giro: bool = true
@@ -122,6 +134,9 @@ func prepara(quota: Callable) -> void:
 		s.set_shader_parameter(&"ciuffo", TONI.has(v[0]))
 		s.set_shader_parameter(&"canna", TONI.has(v[0]))
 		s.set_shader_parameter(&"cartoncino", v[0] in [&"palma-lontana", &"albero-lontano"])
+		if v[0] in [&"palma-lontana", &"albero-lontano"]:
+			PianteIsole.ritaglia(s, foto[v[0]])
+		s.set_shader_parameter(&"cima", CIMA_CANNA if TONI.has(v[0]) else 1.0)
 		_materiali[v[0]] = s
 	for nome: StringName in [&"palma", &"albero"]:
 		_materiali[nome + "-quartiere"] = _materiali[nome + ("-lontana" if nome == &"palma" else "-lontano")].duplicate()
@@ -152,6 +167,7 @@ func imposta_profilo(p: ProfiloGrafico) -> void:
 	# gli alberi veri finiscono dove cominciano i quartieri, cella per cella: senza quartieri rimpiccioliscono fino a sparire
 	for nome: StringName in [&"palma-lontana", &"albero-lontano"]:
 		_materiali[nome].set_shader_parameter(&"celle_a", float(_scelta[1]) if _lontano <= 0.0 else 1e6)
+		_materiali[nome].set_shader_parameter(&"blocco_fino", float(_scelta[1]) + CELLA * 0.7)
 	for nome: StringName in [&"palma-quartiere", &"albero-quartiere"]:
 		_materiali[nome].set_shader_parameter(&"celle_da", float(_scelta[1]) + CELLA * 0.7 - SOVRAPPOSTI)
 		_materiali[nome].set_shader_parameter(&"celle_a", _lontano)
@@ -195,9 +211,14 @@ func aggiorna(occhio: Vector3) -> void:
 		else:
 			_avanti_un_quartiere(int(QUARTIERE) if _primo_giro else RIGHE_PER_FOTOGRAMMA)
 		if not _primo_giro and Time.get_ticks_usec() - via > tempo:
-			return
-	_primo_giro = false
-	_saltato = false
+			break
+	if _da_fare.is_empty() and _quartieri_da_fare.is_empty() and _in_corso.is_empty():
+		_primo_giro = false
+		_saltato = false
+	for q: Vector2i in _da_rifare:
+		_rifai_blocco(q)
+	_da_rifare.clear()
+	_spegni_i_radenti(occhio)
 
 
 ## le celle da tenere: vicine e non troppo sotto la camera
@@ -218,6 +239,9 @@ func _scegli(occhio: Vector3) -> void:
 		if not volute.has(c):
 			_celle[c].queue_free()
 			_celle.erase(c)
+			_radenti.erase(c)
+			if _foto_celle.erase(c):
+				_da_rifare[_blocco(c)] = true
 	_da_fare.clear()
 	for c: Vector2i in volute:
 		if not _celle.has(c):
@@ -414,9 +438,13 @@ static func _rumore(n: FastNoiseLite, seme: int, frequenza: float) -> void:
 
 ## butta via le piante costruite: al prossimo giro rinascono
 func _ripianta() -> void:
-	for c: Node3D in _celle.values() + _quartieri.values():
+	for c: Node3D in _celle.values() + _quartieri.values() + _blocchi.values():
 		c.queue_free()
 	_celle.clear()
+	_blocchi.clear()
+	_foto_celle.clear()
+	_da_rifare.clear()
+	_radenti.clear()
 	_quartieri.clear()
 	_quartieri_da_fare.clear()
 	_in_corso.clear()
@@ -609,31 +637,133 @@ func _fai(c: Vector2i) -> Node3D:
 	var vicino: float = _scelta[2]
 	var medio: float = _scelta[3]
 	var margine: float = CELLA * 0.7
-	_gruppo(nodo, &"canna", piante[&"canna"], 0.0, float(_scelta[0]) + margine, false)
-	_gruppo(nodo, &"kunai", piante[&"kunai"], 0.0, float(_scelta[0]) * KUNAI_VICINO + margine, false)
+	var radenti: Array[Array] = []
+	for erba: Array in [[&"canna", float(_scelta[0])], [&"kunai", float(_scelta[0]) * KUNAI_VICINO]]:
+		var m: MultiMeshInstance3D = _gruppo(nodo, erba[0], piante[erba[0]], 0.0, float(erba[1]) + margine, false)
+		if m != null:
+			radenti.append([m, _scatola(piante[erba[0]]), float(erba[1]) + MARGINE_RADENTI])
+	if not radenti.is_empty():
+		_radenti[c] = radenti
+	# le fotografie di questa cella vanno nell'ordine del quartiere, insieme a quelle delle vicine. `suolo` è la quota del centro della
+	# cella, da cui il motore misura i modelli (vedi `_gruppo`)
+	var suolo: float = _quota.call(nodo.position.x, nodo.position.z)
+	var foto: Array = [PackedFloat32Array(), PackedFloat32Array(), AABB(Vector3(nodo.position.x, suolo, nodo.position.z), Vector3.ZERO)]
+	var quale: int = 0
 	for specie: Array in [[&"albero", &"albero", &"albero-media", &"albero-lontano"], [&"palma", &"palma", &"palma-media", &"palma-lontana"]]:
 		var fitta: bool = _leggero and piante[specie[0]].size() > CELLA_FITTA
 		var intera: float = 0.0 if fitta else vicino
 		var media: float = CELLA * 0.7 if fitta else medio
 		_gruppo(nodo, specie[1], piante[specie[0]], 0.0, intera, true)
 		_gruppo(nodo, specie[2], piante[specie[0]], intera, media, false)
-		_gruppo(nodo, specie[3], piante[specie[0]], media, float(_scelta[1]) + margine, false)
+		_fotografie(foto, quale, c, suolo, specie[3], piante[specie[0]], media)
+		quale += 1
 	_gruppo(nodo, &"cesp-media", piante[&"cesp-media"], 0.0, float(_scelta[1]) * 0.7 + margine, false)
 	_gruppo(nodo, &"roccia-media", piante[&"roccia-media"], 0.0, float(_scelta[1]) * SASSI_VICINO + margine, false)
 	add_child(nodo)
+	if not ((foto[0] as PackedFloat32Array).is_empty() and (foto[1] as PackedFloat32Array).is_empty()):
+		_foto_celle[c] = foto
+		_da_rifare[_blocco(c)] = true
 	return nodo
 
 
-func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float, ombre: bool) -> void:
+func _tono(nome: StringName) -> Color:
+	return TONI.get(nome, ALTRI_TONI if nome in [&"palma", &"palma-media", &"palma-lontana", &"roccia-media"] else ALTRI_TONI * tono_foresta)
+
+
+static func _blocco(c: Vector2i) -> Vector2i:
+	return Vector2i((Vector2(c) * CELLA / QUARTIERE).floor())
+
+
+static func _scatola(elenco: Array) -> AABB:
+	var scatola := AABB(elenco[0][0], Vector3.ZERO)
+	for p: Array in elenco:
+		scatola = scatola.expand(p[0])
+	return scatola
+
+
+## le righe delle fotografie di una cella: come le vuole il MultiMesh del quartiere, con in più (`INSTANCE_CUSTOM`) il centro della
+## cella rispetto alla pianta, la sua quota (`suolo`) e la distanza da cui comincia la fotografia
+func _fotografie(foto: Array, quale: int, c: Vector2i, suolo: float, nome: StringName, elenco: Array, da: float) -> void:
+	var righe: PackedFloat32Array = foto[quale]
+	var blocco: Vector2 = (Vector2(_blocco(c)) + Vector2(0.5, 0.5)) * QUARTIERE
+	var centro: Vector2 = (Vector2(c) + Vector2(0.5, 0.5)) * CELLA
+	var scatola: AABB = foto[2]
+	var tono: Color = _tono(nome)
+	for p: Array in elenco:
+		var pos: Vector3 = p[0]
+		_numeri(righe, blocco, p, tono)
+		righe.append_array([centro.x - pos.x, centro.y - pos.z, suolo, da - SOVRAPPOSTE])
+		scatola = scatola.expand(pos)
+	foto[2] = scatola
+
+
+## rifà i due ordini di un quartiere dalle celle che ci sono adesso
+func _rifai_blocco(q: Vector2i) -> void:
+	var lato: int = int(QUARTIERE / CELLA)
+	var righe: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+	var scatola := AABB()
+	var vuoto: bool = true
+	for v: int in lato:
+		for u: int in lato:
+			var c: Vector2i = q * lato + Vector2i(u, v)
+			if not _foto_celle.has(c):
+				continue
+			righe[0].append_array(_foto_celle[c][0])
+			righe[1].append_array(_foto_celle[c][1])
+			scatola = _foto_celle[c][2] if vuoto else scatola.merge(_foto_celle[c][2])
+			vuoto = false
+	if _blocchi.has(q):
+		_blocchi[q].queue_free()
+		_blocchi.erase(q)
+	if vuoto:
+		return
+	var nodo := Node3D.new()
+	var mezzo: Vector2 = (Vector2(q) + Vector2(0.5, 0.5)) * QUARTIERE
+	nodo.position = Vector3(mezzo.x, 0.0, mezzo.y)
+	# quanto sporge un cartoncino attorno al piede della sua pianta
+	scatola = AABB(scatola.position - nodo.position - Vector3(10.0, 4.0, 10.0), scatola.size + Vector3(20.0, 24.0, 20.0))
+	for k: int in 2:
+		if righe[k].is_empty():
+			continue
+		var nome: StringName = [&"albero-lontano", &"palma-lontana"][k]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = _maglie[nome]
+		mm.instance_count = righe[k].size() / 20
+		mm.buffer = righe[k]
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = mm
+		m.material_override = _materiali[nome]
+		m.custom_aabb = scatola
+		# oltre, tutte le celle del quartiere sono più lontane di dove arrivano le fotografie
+		m.visibility_range_end = float(_scelta[1]) + CELLA * 0.7 + scatola.size.length() * 0.5
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		nodo.add_child(m)
+	add_child(nodo)
+	_blocchi[q] = nodo
+
+
+## canna ed erba alta spariscono cespo per cespo a qualche centinaio di metri (lo fa lo shader): il gruppo intero si spegne appena
+## anche il punto più vicino è oltre, se no in quota erano decine di ordini e centomila vertici per non disegnare niente
+func _spegni_i_radenti(occhio: Vector3) -> void:
+	for gruppi: Array in _radenti.values():
+		for g: Array in gruppi:
+			var scatola: AABB = g[1]
+			(g[0] as MultiMeshInstance3D).visible = occhio.distance_squared_to(occhio.clamp(scatola.position, scatola.end)) < float(g[2]) * float(g[2])
+
+
+func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float, ombre: bool) -> MultiMeshInstance3D:
 	var n: int = elenco.size()
 	if n == 0 or a <= da:
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.mesh = _maglie[nome]
 	mm.instance_count = n
-	var tono: Color = TONI.get(nome, ALTRI_TONI if nome in [&"palma", &"palma-media", &"palma-lontana", &"roccia-media"] else ALTRI_TONI * tono_foresta)
+	var tono: Color = _tono(nome)
 	for i: int in n:
 		var p: Array = elenco[i]
 		var pos: Vector3 = p[0]
@@ -651,4 +781,5 @@ func _gruppo(nodo: Node3D, nome: StringName, elenco: Array, da: float, a: float,
 	m.custom_aabb = AABB(Vector3(-CELLA * 0.55, suolo - 60.0, -CELLA * 0.55), Vector3(CELLA * 1.1, 120.0, CELLA * 1.1))
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	nodo.add_child(m)
+	return m
 

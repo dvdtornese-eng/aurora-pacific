@@ -114,7 +114,25 @@ const crediti = fs.existsSync(CREDITI) ? fs.readFileSync(CREDITI, 'utf8') : '';
 const senzaNome = new Set(json.filter(([f]) => path.basename(f) === 'RISORSE.json').flatMap(([f, d]) => (d.risorse || []).flatMap(r =>
   (String(r.origine).match(/https:\/\/(sketchfab\.com\/3d-models|www\.meshy\.ai)\/[^\s",)»;]+/g) || []).map(u => u.replace(/\.$/, '')).filter(u => !crediti.includes(u)).map(u => `${f}: ${u}`))));
 controlla(crediti ? 'CREDITS.md nomina ogni modello preso da altri' : 'CREDITS.md non è qui accanto: gli autori dei modelli NON sono verificati', crediti ? [...senzaNome] : []);
-controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json', file.filter(f => /\.(glb|gltf|blend|png|jpe?g|webp|exr|hdr|ktx2?|dds|wav|ogg|mp3|ttf|otf|woff2?|efkefc)$/i.test(f) && !terzi(f) && !dichiarate.some(re => re.test(f))));
+controlla('ogni modello, immagine, suono e font è dichiarato in un RISORSE.json', file.filter(f => /\.(glb|gltf|blend|png|jpe?g|webp|svg|bin|exr|hdr|ktx2?|dds|wav|ogg|mp3|mp4|ttf|otf|woff2?|efkefc)$/i.test(f) && !terzi(f) && !dichiarate.some(re => re.test(f))));
+
+// (23/12, controllo delle licenze) i pezzi degli aerei abbattuti sono ritagli dei modelli: stesso autore e stessa licenza del loro aereo
+// (il credito di helijah per F6F e B5N era andato a un altro, e 48 file non avevano nessuna riga)
+const voci = json.filter(([f]) => path.basename(f) === 'RISORSE.json').flatMap(([f, d]) => (d.risorse || []).map(r => (
+  { r, re: glob((path.dirname(f) === '.' ? '' : path.dirname(f) + '/') + r.file) })));
+const voceDi = f => voci.find(v => v.re.test(f))?.r;
+controlla("i pezzi degli aerei abbattuti portano autore e licenza del loro aereo", file.filter(f => /^effetti\/rottami\/maglie\/.+\.res$/.test(f)).flatMap(f => {
+  const id = path.basename(f, '.res').replace(/_telefono$/, '');
+  const suo = voceDi(f), aereo = voceDi(`mezzi/aerei/${id}/${id}.glb`);
+  return suo && aereo && suo.licenza === aereo.licenza && suo.autore === aereo.autore ? [] : [`${f}: diverso da mezzi/aerei/${id}`];
+}));
+// (23/12) le voci erano passate a Qwen3-TTS e i crediti dicevano ancora Kokoro
+const MOTORI = { qwen: 'Qwen3-TTS', kokoro: 'Kokoro' };
+const motori = new Set(json.filter(([f]) => /^strumenti\/personaggi\/movimenti\/.+\.json$/.test(f)).map(([, d]) => d.motore).filter(Boolean));
+const parlate = voceDi('personaggi/voci/en/una.ogg');
+controlla('i crediti delle voci nominano il motore che le ha fatte', [...motori].filter(m => !parlate?.origine?.includes(MOTORI[m] ?? m)));
+// (23/12) OFL e MIT chiedono di mostrare la riga di copyright: sta nel campo «avviso», che la scheda Riconoscimenti stampa
+controlla('caratteri e icone di altri hanno la riga di copyright («avviso»)', voci.map(v => v.r).filter(r => /^(ofl-1\.1|mit)$/i.test(r.licenza) && /\.(woff2?|ttf|otf|svg)$/i.test(r.file) && !r.avviso).map(r => r.file));
 
 // (22/12, trovato dal thread dei personaggi) le texture tirate fuori da un .glb nascono senza compressione per la scheda grafica:
 // circa cinque volte la memoria video. Modelli e mondo: compress/mode 2 (VRAM); le normali anche normal_map=1.
