@@ -56,11 +56,11 @@
 
  "navi": [
   { "id": "kaga", "tipo": "kaga", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 0], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "akagi", "tipo": "akagi", "classe": "portaerei", "parte": "giappone", "pos": [900, 0, -3200], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "soryu", "tipo": "soryu", "classe": "portaerei", "parte": "giappone", "pos": [5600, 0, -6600], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-4200, 0, -600], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "scorta_est", "tipo": "hagikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [3500, 0, 2500], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "scorta_sud", "tipo": "maikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, 4000], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "akagi", "tipo": "akagi", "classe": "portaerei", "parte": "giappone", "pos": [900, 0, -3200], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "soryu", "tipo": "soryu", "classe": "portaerei", "parte": "giappone", "pos": [5600, 0, -6600], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-4200, 0, -600], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "scorta_est", "tipo": "hagikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [3500, 0, 2500], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "scorta_sud", "tipo": "maikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1500, 0, 4000], "rotta": 225, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -70,7 +70,12 @@
   { "id": "fuoco_akagi", "parte": "giappone", "nave": "akagi", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.15 },
   { "id": "fuoco_haruna", "parte": "giappone", "nave": "haruna", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.2 },
   { "id": "fuoco_est", "parte": "giappone", "nave": "scorta_est", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.35 },
-  { "id": "fuoco_sud", "parte": "giappone", "nave": "scorta_sud", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.35 }
+  { "id": "fuoco_sud", "parte": "giappone", "nave": "scorta_sud", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.35 },
+  {"id": "bordo_cannoni_kaga", "parte": "giappone", "nave": "kaga", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_leggere_akagi", "parte": "giappone", "nave": "akagi", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_cannoni_soryu", "parte": "giappone", "nave": "soryu", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_leggere_soryu", "parte": "giappone", "nave": "soryu", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_haruna", "parte": "giappone", "nave": "haruna", "arma": "mitragliere_25", "portata_m": 1800, "efficacia": 0.08, "respiro": 2}
  ],
 
  "obiettivi": [

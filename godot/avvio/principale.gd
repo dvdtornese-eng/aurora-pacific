@@ -60,14 +60,19 @@ func _ready() -> void:
 	seme = opzioni.get("seme", "0").to_int()
 	var scritta: String = "" if opzioni.has("missione") else Bozza.chiesta(opzioni)
 	var bozza: Dictionary = Bozza.leggi(scritta)
+	var schieramento: Dictionary = Bozza.scenario(scritta) if bozza.is_empty() else {}
 	if not bozza.is_empty():               # prima di ogni schermata: nessuna deve leggere la carriera vera
 		Bozza.apri(Bozza.testi(scritta), bozza)
 		missione = bozza
+	elif not schieramento.is_empty():
+		_apri_battaglia(schieramento)
+	if Bozza.aperta:
 		_marchio = Bozza.marchio()
 		add_child(_marchio)
 	if opzioni.has("missione"):
 		scegli(StringName(opzioni["missione"]), {"aereo": opzioni.get("aereo", ""), "carico": opzioni.get("carico", "pulito")})
-	var prima: StringName = StringName(opzioni.get("scena", "briefing" if Bozza.aperta and esiste(&"briefing") else "menu" if esiste(&"menu") else "volo"))
+	var da_bozza: StringName = &"volo" if Modi.ha(StringName(missione.get("id", ""))) or not esiste(&"briefing") else &"briefing"
+	var prima: StringName = StringName(opzioni.get("scena", da_bozza if Bozza.aperta else &"menu" if esiste(&"menu") else &"volo"))
 	# all'avvio del gioco vero la schermata d'attesa sta sopra tutto finché risorse e shader non sono pronti.
 	# Prove (senza schermo), foto e misure che chiedono una scena o una missione vanno dritte.
 	var attesa: Attesa = null
@@ -94,13 +99,17 @@ func _exit_tree() -> void:
 ## dalla bozza si torna al gioco vero: la partita in sospeso era sua e non si riprende, e resta scelta la missione com'è nel gioco
 func _gioca_la_mia(testo: String) -> void:
 	var mia: Dictionary = Bozza.leggi(testo)
-	if mia.is_empty():
+	var schieramento: Dictionary = Bozza.scenario(testo) if mia.is_empty() else {}
+	if mia.is_empty() and schieramento.is_empty():
 		return
 	_lascia_la_bozza()
 	var prima: Dictionary = missione
-	Bozza.apri(Bozza.testi(testo), mia)
-	missione = mia
-	_preparate.erase(StringName(mia["id"]))  # il volo si prepara con ciò che c'è dentro la tua
+	if schieramento.is_empty():
+		Bozza.apri(Bozza.testi(testo), mia)
+		missione = mia
+	else:
+		_apri_battaglia(schieramento)
+	_preparate.erase(StringName(missione["id"]))  # il volo si prepara con ciò che c'è dentro la tua
 	if not await _fai_arrivare():
 		missione = prima
 		Bozza.chiudi()
@@ -108,7 +117,15 @@ func _gioca_la_mia(testo: String) -> void:
 	Sessione.ripresa = null                  # il punto di ripresa di prima era di un'altra missione
 	_marchio = Bozza.marchio("Your mission: nothing is saved")
 	add_child(_marchio)
-	vai(&"briefing" if esiste(&"briefing") else &"volo")
+	vai(&"volo" if Modi.ha(StringName(missione["id"])) or not esiste(&"briefing") else &"briefing")
+
+
+## lo scenario tuo: la battaglia aperta di sempre con quello schieramento, con l'aereo e il carico scelti per i voli liberi
+func _apri_battaglia(schieramento: Dictionary) -> void:
+	var scelte: Dictionary = {"aereo": String(SceltaVolo.aereo_libero(SceltaVolo.aereo)), "carico": String(SceltaVolo.carico),
+		"difficolta": Impostazioni.leggi("gioco/difficolta"), "scenario": schieramento["id"]}
+	Bozza.apri({}, {}, schieramento)         # dopo aver letto l'hangar: da qui la carriera è quella vuota
+	missione = Modi.missione(&"atollo", scelte)
 
 
 func _lascia_la_bozza() -> void:

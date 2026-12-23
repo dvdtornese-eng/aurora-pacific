@@ -18,15 +18,15 @@
   {"id": "wildcat", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 2, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "obbedisce": false, "accanto": {"a": "attacco", "scarto": [-300, 250, 200]}, "rotta": 326, "velocita": 100, "compito": {"tipo": "scorta", "gruppo": "attacco", "scarto": [-300, 250, 200], "ingaggia_m": 1500}}
  ],
  "navi": [
-  {"id": "chokai", "tipo": "chokai", "classe": "incrociatore", "parte": "giappone", "pos": [-488, 0, -1107], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "kinugasa", "tipo": "kinugasa", "classe": "incrociatore", "parte": "giappone", "pos": [237, 0, -769], "rotta": 295, "nodi": 18, "resiste": 6, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "maya", "tipo": "maya", "classe": "incrociatore", "parte": "giappone", "pos": [963, 0, -431], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "suzuya", "tipo": "suzuya", "classe": "incrociatore", "parte": "giappone", "pos": [2322, 0, 203], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "isuzu", "tipo": "isuzu", "classe": "incrociatore", "parte": "giappone", "pos": [-765, 0, 198], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1575, 0, -1614], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "asashio", "tipo": "asashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [920, 0, -1996], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "michishio", "tipo": "michishio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1917, 0, -1531], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "kazagumo", "tipo": "kazagumo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [824, 0, 1049], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "chokai", "tipo": "chokai", "classe": "incrociatore", "parte": "giappone", "pos": [-488, 0, -1107], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kinugasa", "tipo": "kinugasa", "classe": "incrociatore", "parte": "giappone", "pos": [237, 0, -769], "rotta": 295, "nodi": 18, "resiste": 6, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "maya", "tipo": "maya", "classe": "incrociatore", "parte": "giappone", "pos": [963, 0, -431], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "suzuya", "tipo": "suzuya", "classe": "incrociatore", "parte": "giappone", "pos": [2322, 0, 203], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "isuzu", "tipo": "isuzu", "classe": "incrociatore", "parte": "giappone", "pos": [-765, 0, 198], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "arashio", "tipo": "arashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [-1575, 0, -1614], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "asashio", "tipo": "asashio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [920, 0, -1996], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "michishio", "tipo": "michishio", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1917, 0, -1531], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kazagumo", "tipo": "kazagumo", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [824, 0, 1049], "rotta": 295, "nodi": 18, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
@@ -38,7 +38,12 @@
   {"id": "misure_isuzu", "parte": "giappone", "nave": "isuzu", "arma": "cannone_navale_127", "portata_m": 5200, "efficacia": 1.0},
   {"id": "misure_asashio", "parte": "giappone", "nave": "asashio", "arma": "cannone_navale_127", "portata_m": 5200, "efficacia": 1.0},
   {"id": "misure_kazagumo", "parte": "giappone", "nave": "kazagumo", "arma": "cannone_navale_127", "portata_m": 5200, "efficacia": 1.0},
-  {"id": "corta_maya", "parte": "giappone", "nave": "maya", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.4}
+  {"id": "corta_maya", "parte": "giappone", "nave": "maya", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.4},
+  {"id": "bordo_leggere_chokai", "parte": "giappone", "nave": "chokai", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_kinugasa", "parte": "giappone", "nave": "kinugasa", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_isuzu", "parte": "giappone", "nave": "isuzu", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_arashio", "parte": "giappone", "nave": "arashio", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2},
+  {"id": "bordo_leggere_michishio", "parte": "giappone", "nave": "michishio", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.08, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "contatto", "genere": "principale", "testo": "op4-s2.obiettivo.contatto", "segna": ["maya"], "riesce": {"tipo": "dopo", "innesco": "affonda", "secondi": 2}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "perse", "secondi": 0}, {"tipo": "dopo", "innesco": "troppo_tardi", "secondi": 0}, {"tipo": "dopo", "innesco": "vanno_via", "secondi": 0}]}},
@@ -61,9 +66,9 @@
   {"id": "fumo", "se": {"tipo": "tempo", "secondi": 20}, "allora": [{"tipo": "radio", "battuta": "op4-s2.radio.fumo"}]},
   {"id": "nuvole", "se": {"tipo": "tempo", "secondi": 33}, "allora": [{"tipo": "radio", "battuta": "op4-s2.radio.nuvole", "da": "due"}]},
   {"id": "avvistate", "se": {"tipo": "una", "di": [{"tipo": "distanza", "a": "giocatore", "b": "kinugasa", "sotto_m": 7000}, {"tipo": "tempo", "secondi": 80}]}, "allora": [{"tipo": "fase", "id": "contatto"}, {"tipo": "radio", "battuta": "op4-s2.radio.avvistate"}]},
-  {"id": "scoppi", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "avvistate", "secondi": 4}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 0.5}}, {"tipo": "distanza", "a": "giocatore", "b": "kinugasa", "sotto_m": 5200}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["fuoco_chokai", "fuoco_maya", "fuoco_suzuya", "corta_suzuya", "corta_maya"]}, {"tipo": "radio", "battuta": "op4-s2.radio.scoppi", "da": "due", "urgente": true}]},
-  {"id": "scoperto", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 5}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 0.5}}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["fuoco_chokai", "fuoco_maya", "fuoco_suzuya", "corta_suzuya", "corta_maya"]}]},
-  {"id": "prese_le_misure", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "allo_scoperto", "secondi": 0}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 0.5}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "visti", "secondi": 0}}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["misure_kinugasa", "misure_isuzu", "misure_asashio", "misure_kazagumo"]}]},
+  {"id": "scoppi", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "avvistate", "secondi": 4}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 0.5}}, {"tipo": "distanza", "a": "giocatore", "b": "kinugasa", "sotto_m": 5200}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["fuoco_chokai", "fuoco_maya", "fuoco_suzuya", "corta_suzuya", "corta_maya", "bordo_leggere_chokai", "bordo_leggere_kinugasa", "bordo_leggere_isuzu", "bordo_leggere_arashio", "bordo_leggere_michishio"]}, {"tipo": "radio", "battuta": "op4-s2.radio.scoppi", "da": "due", "urgente": true}]},
+  {"id": "scoperto", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 5}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 0.5}}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["fuoco_chokai", "fuoco_maya", "fuoco_suzuya", "corta_suzuya", "corta_maya", "bordo_leggere_chokai", "bordo_leggere_kinugasa", "bordo_leggere_isuzu", "bordo_leggere_arashio", "bordo_leggere_michishio"]}]},
+  {"id": "prese_le_misure", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "allo_scoperto", "secondi": 0}, {"tipo": "non", "di": {"tipo": "nascosto", "chi": "giocatore", "secondi": 0.5}}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "visti", "secondi": 0}}]}, "allora": [{"tipo": "contraerea", "stato": "fuoco", "elenco": ["misure_kinugasa", "misure_isuzu", "misure_asashio", "misure_kazagumo", "bordo_leggere_chokai", "bordo_leggere_kinugasa", "bordo_leggere_isuzu", "bordo_leggere_arashio", "bordo_leggere_michishio"]}]},
   {"id": "coperto", "ripete_ogni_s": 5, "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 2}, {"tipo": "nascosto", "chi": "giocatore", "secondi": 2}]}, "allora": [{"tipo": "contraerea", "stato": "ferma"}]},
   {"id": "qui_dentro", "se": {"tipo": "tutte", "di": [{"tipo": "dopo", "innesco": "scoppi", "secondi": 5}, {"tipo": "nascosto", "chi": "giocatore", "secondi": 4}]}, "allora": [{"tipo": "radio", "battuta": "op4-s2.radio.qui_dentro"}]},
   {"id": "piu_vicino", "ripete_ogni_s": 28, "volte": 6, "se": {"tipo": "tutte", "di": [{"tipo": "tempo", "secondi": 100}, {"tipo": "non", "di": {"tipo": "dopo", "innesco": "nove", "secondi": 0}}]}, "allora": [{"tipo": "radio", "battuta": ["op4-s2.radio.piu_vicino_1", "op4-s2.radio.piu_vicino_2"]}]},
