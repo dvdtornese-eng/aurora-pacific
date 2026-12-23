@@ -1,5 +1,5 @@
 {
  "risorse": [
-  { "file": "*.webp", "origine": "fotogrammi del video di presentazione del gioco (strumenti/web/presentazione/orizzontale.mp4: campagna 1,55 s, dogfight 7,95, sopravvivenza 11,9, libera 16,05, giorno 19,0, scuola 2,55), ritagliati a 400x560; atollo da un fotogramma della partita vera (prove/foto/vedi.tscn --missione=atollo --aereo=f4u --seme=2 --secondi=7 --pulita=1)", "autore": "Aurora Pacific", "licenza": "propria" }
+  { "file": "*.webp", "origine": "fotogrammi del video di presentazione del gioco (strumenti/web/presentazione/orizzontale.mp4: campagna 1,55 s, dogfight 7,95, sopravvivenza 11,9, libera 16,05, giorno 19,0, scuola 2,55), ritagliati a 400x560; atollo da un fotogramma della partita vera (prove/foto/vedi.tscn --missione=atollo --aereo=f4u --seme=2 --secondi=7 --pulita=1); bombardieri da un fotogramma della partita vera (--missione=bombardieri --aereo=pb4y --seme=5 --secondi=20 --pulita=1)", "autore": "Aurora Pacific", "licenza": "propria" }
  ]
 }

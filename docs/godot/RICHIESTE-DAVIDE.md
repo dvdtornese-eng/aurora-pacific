@@ -47,7 +47,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni tra pilota e aereo | provata (23/12: foto Wildcat e Hellcat; all'Hellcat e al Claude mancavano gli attacchi, corretto con controllo) | nessuno |
 | 16/12 | Se volo giapponese, gregari del mio aereo e nemici americani (e viceversa) | provata (23/12: in dogfight, battaglia libera, sopravvivenza e infinita gregari e nemici si scambiano) | nessuno |
 | 16/12 | Pilota e persone più umani (mani, viso, texture) | da provare | «Far parlare i personaggi» |
-| 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Riempire ogni battaglia» |
+| 16/12 | Effetti realistici, da Call of Duty, «AAA»: esplosioni, fumo, acqua senza cubetti | in corso | «Preparare effetti di combattimento» |
 | 17/12 | Agenti fissi con un nome e un'area ciascuno | in corso | «Riordinare gate, memoria» |
 | 17/12 | Il rifornimento cambia con la difficoltà  (mai nel duello: niente benzina né atterraggio) | da provare | Recuperare le funzioni del vecchio gioco |
 | 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (23/12: in 56 missioni su 80 nessun gregario risponde; dove c'è, il posto è 60 m dietro e non si vede) | nessuno |
@@ -69,7 +69,7 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | «Riempire ogni battaglia» |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (23/12: cabine di Wildcat e Hellcat pulite guardando avanti; sotto la cloche non si vede da quella camera) | |
 | 18/12 | Bombardieri: i mitraglieri sparano da soli ai nemici vicini | da provare | |
-| 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | **aperta** (dopo il G4, prima del G8) | nessuno |
+| 18/12 | Bombardieri: passare al posto di un mitragliere e sparare da lì | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
 | 18/12 | Niente scritte in sovraimpressione: le informazioni via radio | provata | |
 | 18/12 | Su iPhone di lato si vede l'aereo intero, non solo la coda | provata | |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata (23/12: colpi infiniti, nessun carico, nessun atterraggio) | |
@@ -115,13 +115,19 @@ Il messaggio del 23/12, per intero e con i criteri di ogni richiesta: [DIRETTIVA
 | 23/12 | Mappa di volo con le isole e qualche dettaglio del terreno | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Avversari col rombo giallo o rosso, amici col quadrato blu, anche sulla mappa; le frecce dei nemici fuori schermo vanno bene | da provare | «Interfaccia, audio e Tornil» |
 | 23/12 | Via gli aerei finti dello sfondo da tutto il gioco («orribile», chiesto due volte): tutto ciò che si vede esiste e si può colpire | da provare (online il 23/12) | «Riempire ogni battaglia» |
+| 23/12 | Ogni mezzo attivo aggiunto deve potersi colpire e distruggere: aerei, navi, carri, jeep, cannoni, mezzi da sbarco (11:44) | in corso (fatto, da pubblicare; prova `prova_tutto_si_distrugge`) | «Riempire ogni battaglia» |
+| 23/12 | Pochi nemici veri alle missioni «L'occhio sopra la flotta» e «Bombe al buio» (scheda, 11:43) | in corso (fatto, da pubblicare) | «Riempire ogni battaglia» |
 | 23/12 | Officina: personalizzazione stile Need for Speed; munizioni, bombe, razzi, benzina migliori con il punteggio (R13-R14) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Scritte del giocatore sull'aereo, casco, tutto salvato (R15-R16) | in corso | «Personalizzazione e progressione» |
 | 23/12 | Aerei con un prezzo, sbloccati in campagna e poi usabili nelle battaglie (R17) | in corso | «Personalizzazione e progressione» |
-| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | **aperta** (dopo officina e battaglia) | nessuno |
-| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | **aperta** (dopo il mitragliere) | nessuno |
+| 23/12 | Mitragliere e sganciatore sui grandi aerei, con l'aereo che vola da solo (R18-R20; comprende il mitragliere del 18/12) | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
+| 23/12 | Le mitragliere girano verso dove si spara, tue e degli altri; sistemare i modelli in Blender | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
+| 23/12 | Bombardiere in campagna che lo sblocca; battaglie dedicate, i bombardieri attaccati e il giocatore alle armi (R21-R22) | in corso (fatto, da unire su main) | «Mitragliere e bombardiere» |
 | 23/12 | Laboratorio degli scenari, tipo SimCity semplice e grezzo: schieriamo noi, poi può entrare lui a cambiare; solo per noi due (R23-R24) | in corso | «Laboratorio degli scenari» |
-| 23/12 | Fumo dei proiettili meno evidente, aiuto al tiro leggermente meno forte e meno vistoso | fumo: da provare; mira più leggera: **da rifare** (la partita di prova sorpassava troppo) | «Preparare effetti di combattimento» (mirino: «interfaccia») |
 | 23/12 | Alla partenza di ogni missione di campagna un taccuino con gli appunti e gli obiettivi come caselle da spuntare | in corso | «Guidare il giocatore» |
 | 23/12 | Lo studio delle missioni: crea lui, senza prompt, campagne, capitoli, missioni e partite (testi, mappa, ora, nemici) | in corso: missioni da copia e parole fatte; mancano missione da zero, capitoli, partite e «Le tue missioni» nel menu | «Laboratorio degli scenari» |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui | in corso (tasto nel menu fatto, da unire) | «Laboratorio degli scenari» |
+| 23/12 | Sgancio bombe: linea di caduta e telecamera che resta sul punto dove cade; un tasto per guardare al volo il nemico agganciato, come in Ace Combat | in corso (fatto e provato nel cloud, da unire su main; iPhone vero da provare) | «Visuali bomba e bersaglio» |
+| 23/12 | Prendere molti spunti da Ace Combat per l'ecosistema di gioco (solo meccaniche: mai nomi, grafica o suoni loro) | aperta (dopo le due visuali: proposta a scheda) | «Visuali bomba e bersaglio» |
+| 23/12 | Fumo dei proiettili meno evidente, aiuto al tiro leggermente meno forte e meno vistoso | fumo: da provare; mira più leggera: da provare (PIEGA 0,15) | «Preparare effetti di combattimento» (mirino: «interfaccia») |
+| 23/12 | Lo schermo deve tremare un po' quando la contraerea mi colpisce | da provare | «Preparare effetti di combattimento» |

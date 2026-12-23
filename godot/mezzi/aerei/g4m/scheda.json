@@ -182,5 +182,31 @@
    "id": "yamamoto-1943",
    "nome": "705° Kokutai, numero 323: l'aereo dell'ammiraglio Yamamoto, 18 aprile 1943"
   }
+ ],
+ "torrette_mobili": [
+  "DORSAL GUN",
+  "NOSE GUN",
+  "TAIL CANNON",
+  "LEFT WINDOW GUN",
+  "RIGHT WINDOW GUN"
+ ],
+ "torrette_occhi": [
+  [
+   0.33,
+   0.3
+  ],
+  [
+   0.25,
+   0.4
+  ],
+  null,
+  [
+   0.14,
+   0.08
+  ],
+  [
+   0.14,
+   0.08
+  ]
  ]
 }
