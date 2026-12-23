@@ -19,12 +19,12 @@
   {"id": "caccia", "tipo": "f4f", "parte": "usa", "ruolo": "caccia", "quanti": 3, "formazione": "sezione", "esperienza": "normale", "in_attesa": true, "pos": [9200, 1500, 10300], "rotta": 322, "velocita": 78, "compito": {"tipo": "rotta", "punti": [[3400, 1300, 3400]], "poi": "esci"}, "obbedisce": false}
  ],
  "navi": [
-  {"id": "aoba", "tipo": "aoba", "classe": "incrociatore", "parte": "giappone", "pos": [0, 0, 0], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "kako", "tipo": "kako", "classe": "incrociatore", "parte": "giappone", "pos": [-707, 0, -843], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "tenryu", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-1992, 0, 1672], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "tatsuta", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-2699, 0, 829], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [9500, 0, 11300], "rotta": 140, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}},
-  {"id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [10700, 0, 10900], "rotta": 140, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 0}}
+  {"id": "aoba", "tipo": "aoba", "classe": "incrociatore", "parte": "giappone", "pos": [0, 0, 0], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "kako", "tipo": "kako", "classe": "incrociatore", "parte": "giappone", "pos": [-707, 0, -843], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "tenryu", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-1992, 0, 1672], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "tatsuta", "tipo": "tenryu", "classe": "incrociatore", "parte": "giappone", "pos": [-2699, 0, 829], "rotta": 140, "nodi": 19, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "yorktown", "tipo": "yorktown", "classe": "portaerei", "parte": "usa", "pos": [9500, 0, 11300], "rotta": 140, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 900}},
+  {"id": "portland", "tipo": "portland", "classe": "incrociatore", "parte": "usa", "pos": [10700, 0, 10900], "rotta": 140, "nodi": 10, "compito": {"tipo": "naviga", "schiva_m": 900}}
  ],
  "bersagli": [],
  "contraerea": [
@@ -33,7 +33,13 @@
   {"id": "mitra_aoba", "parte": "giappone", "nave": "aoba", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
   {"id": "mitra_kako", "parte": "giappone", "nave": "kako", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
   {"id": "mitra_tenryu", "parte": "giappone", "nave": "tenryu", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
-  {"id": "mitra_tatsuta", "parte": "giappone", "nave": "tatsuta", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22}
+  {"id": "mitra_tatsuta", "parte": "giappone", "nave": "tatsuta", "arma": "mitragliere_25", "portata_m": 2000, "efficacia": 0.22},
+  {"id": "bordo_cannoni_tenryu", "parte": "giappone", "nave": "tenryu", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_cannoni_tatsuta", "parte": "giappone", "nave": "tatsuta", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.06},
+  {"id": "bordo_cannoni_yorktown", "parte": "usa", "nave": "yorktown", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_yorktown", "parte": "usa", "nave": "yorktown", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2},
+  {"id": "bordo_cannoni_portland", "parte": "usa", "nave": "portland", "arma": "cannone_navale_127", "portata_m": 4500, "efficacia": 0.05},
+  {"id": "bordo_leggere_portland", "parte": "usa", "nave": "portland", "arma": "mitragliere_127", "portata_m": 1500, "efficacia": 0.05, "respiro": 2}
  ],
  "obiettivi": [
   {"id": "rapporto", "genere": "principale", "testo": "op2-s1.obiettivo.rapporto", "segna": [{"cosa": "aoba", "fino": "una_per_una"}, {"cosa": "yorktown", "dopo": "ricevuto", "fino": "aereo"}, {"cosa": "yorktown", "dopo": "preso"}, {"cosa": "yorktown", "dopo": "scappa"}, {"cosa": "yorktown", "dopo": "lascialo"}], "riesce": {"tipo": "dopo", "innesco": "riga", "secondi": 1}, "fallisce": {"tipo": "una", "di": [{"tipo": "dopo", "innesco": "niente", "secondi": 3}, {"tipo": "dopo", "innesco": "senza_benzina", "secondi": 3}]}},

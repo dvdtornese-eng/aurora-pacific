@@ -41,14 +41,14 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 ## Combattimento e contraerea
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Dogfight divertente: avversario alla mia velocità, colpito non rallenta troppo né mi arriva addosso; inseguire, piroette, agganciare, sparare, rigirare | in corso | Inseguimento | `giocata.mjs`, `prova_dietro_la_coda`; suo giudizio |
+| 22/12, 23/12 | Dogfight divertente: avversario alla mia velocità, colpito non rallenta troppo né mi arriva addosso; inseguire, piroette, agganciare, sparare, rigirare | da provare (online il 23/12) | Inseguimento | `giocata.mjs`, `prova_inseguimento`, `prova_dietro_la_coda`; suo giudizio |
 | 18/12 | Duello senza atterraggio, colpi infiniti, senza razzi né bombe | provata 23/12 | | `prova_dotazione` |
 | 22/12 | I colpi devono colpire; spari con fisica e particelle | provata (gli piacciono) | | `prova_combattimento` |
 | 22/12, 23/12 | Colpo a segno: segno sul mirino, poco fumo (deve vedere dove colpisce) | fumo da provare | Effetti | foto in duello |
-| 23/12 | Aiuto al tiro un po' più debole e meno vistoso | **da rifare** (la partita di prova sorpassava troppo) | Interfaccia | `giocata.mjs` prima e dopo |
-| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | in corso (Midway fatta, campagna da fare) | Contraerea | `prova_contraerea_vera` |
+| 23/12 | Aiuto al tiro un po' più debole e meno vistoso | da provare (online il 23/12, insieme al nuovo inseguimento) | Interfaccia | `giocata.mjs` prima e dopo |
+| 23/12 | Contraerea solo da terra, navi e aeroporti dove è stata messa; tattica militare realistica | da provare | Contraerea | `prova_contraerea_vera`, `prova_contraerea_campagna` |
 | 18/12 | Nemici con un cervello proprio (carrello, manovre) | in corso | Battaglie | `prova_agenti_ia`, `prova_pilota_ia` |
-| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **aperta** (in 56 missioni su 80 nessuno; dove c'è, sta dietro) | Prove di gioco | `prova_ordini`, `prova_compagni`; foto |
+| 17/12 | Gregari sempre presenti, un po' davanti, che eseguono gli ordini con segni 3D | **in corso** (consegna rimandata: sul telefono diventano 5 tasti insieme e si sorpassa troppo) | Webapp | `prova_gregari`; foto |
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
@@ -72,7 +72,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 17/12 | Solo navi e portaerei d'epoca, ogni nave il suo modello | da provare | | `prova_navi` (campagna) |
 | 16/12 | Aggiungere gli aerei della sua cartella | da provare | | elenco cartella contro hangar |
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
-| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (sotto il sedile controllato; pavimento di D4Y e B6N da correggere) | | `prova_cabina`; foto |
+| 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
 | 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
 
@@ -81,7 +81,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 |---|---|---|---|---|
 | 16/12 | Esplosioni, fumo, acqua realistici, «AAA» da Call of Duty, senza cubetti | in corso: scoppi di bomba e siluro rifatti, da provare su iPhone | Effetti | `prova_effetti`; foto |
 | 23/12 | Lo schermo trema un po' quando ricevo i colpi della contraerea | da provare | Effetti | volo sotto contraerea su iPhone |
-| 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | **aperta** (la bocca non si muove) | nessuno | `prova_presentazione` |
+| 17/12 | Video iniziale: aerei in movimento; pilota muove testa e bocca, non le mani | da unire (in primo piano il pilota parla) | Webapp | `prova_presentazione` |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
 | 22/12 | Video di presentazione, primo impatto forte, peso ridotto | da provare | Menu | tetti di `impacchetta.mjs` |
 
@@ -103,7 +103,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | 22/12 | iPhone e tablet: pochi pulsanti (Call of Duty Mobile); carrello, rallentamento e atterraggio automatici | da provare | | `prova_hud`, `prova_a_dito` |
 | 22/12 | Strumenti piccoli a semicerchio sulla mappa, che si ingrandiscono al tocco | da provare | | tocco su iPhone |
 | 18/12, 22/12 | Niente scritte sopra il volo: tutto via radio, testo piccolo di lato | provata 23/12 | | `prova_radio` |
-| 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | approvato da lui il 23/12 sulle foto; si chiude quando è online | Menu | `prova_menu_schermate`; restano le misure su iPhone vero |
+| 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | online e approvato da lui il 23/12 | Menu | `prova_menu_schermate`; restano le misure su iPhone vero |
 | 22/12 | Gioco in Godot giocabile come web app su tornil.it, con l'icona che apre il nuovo | provata 23/12 | | dal Portale |
 | 22/12 | Bene su iPhone e tablet veri (G6 comprende Android) | da provare su apparecchi veri | | apparecchi veri |
 | 22/12 | Tastiera e controller PlayStation | da provare (mai controller vero) | nessuno | `prova_comandi` |
@@ -133,7 +133,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `edcb37b19`, regole 32. Le pro
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
 | 23/12 | R23-R24 Laboratorio semplice tipo SimCity con barra strumenti per aggiungere e piazzare oggetti (flotte, aeroporti, aerei): prima strumento nostro, poi entra lui a cambiare | in corso | Studio | schiera, salva, gioca |
-| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero, campagne, capitoli, partite e «Le tue missioni»; mancano obiettivi di altro tipo | Studio | una missione nuova fatta solo lì |
+| 23/12 | Il gioco non dipende dall'IA: nello studio crea senza prompt campagne, capitoli, missioni e partite (mappa, ora, nemici, testi), risparmiando token | da provare: missioni da zero, campagne, capitoli, partite e «Le tue missioni»; da unire: otto obiettivi, Midway modificabile, uso col dito; mancano filmato e radio nelle missioni sue | Studio | una missione nuova fatta solo lì |
 | 23/12 | Lo studio sta dentro il gioco, visibile solo a lui; avvisarlo col link appena può entrare | da provare (tasto nel menu e «Le tue missioni») | Studio | accesso suo sì, altro giocatore no |
 
 ## Progetto e gate

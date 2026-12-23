@@ -64,9 +64,9 @@
   { "id": "kaga", "tipo": "kaga", "classe": "portaerei", "parte": "giappone", "pos": [0, 0, 0], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 1600 } },
   { "id": "akagi", "tipo": "akagi", "classe": "portaerei", "parte": "giappone", "pos": [2400, 0, -2200], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
   { "id": "hiryu", "tipo": "hiryu", "classe": "portaerei", "parte": "giappone", "pos": [900, 0, -6200], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 2500 } },
-  { "id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-3600, 0, 2600], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "scorta_est", "tipo": "hagikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [5600, 0, -900], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } },
-  { "id": "scorta_sud", "tipo": "maikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1200, 0, 3000], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 0 } }
+  { "id": "haruna", "tipo": "haruna", "classe": "corazzata", "parte": "giappone", "pos": [-3600, 0, 2600], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "scorta_est", "tipo": "hagikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [5600, 0, -900], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } },
+  { "id": "scorta_sud", "tipo": "maikaze", "classe": "cacciatorpediniere", "parte": "giappone", "pos": [1200, 0, 3000], "rotta": 300, "nodi": 26, "compito": { "tipo": "naviga", "schiva_m": 900 } }
  ],
 
  "bersagli": [],
@@ -77,7 +77,11 @@
   { "id": "segnale_haruna", "parte": "giappone", "nave": "haruna", "arma": "cannone_navale_127", "portata_m": 9000, "efficacia": 0 },
   { "id": "fuoco_kaga", "parte": "giappone", "nave": "kaga", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05 },
   { "id": "fuoco_akagi", "parte": "giappone", "nave": "akagi", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05 },
-  { "id": "fuoco_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05 }
+  { "id": "fuoco_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05 },
+  {"id": "bordo_cannoni_kaga", "parte": "giappone", "nave": "kaga", "arma": "cannone_navale_127", "portata_m": 9000, "efficacia": 0},
+  {"id": "bordo_cannoni_akagi", "parte": "giappone", "nave": "akagi", "arma": "cannone_navale_127", "portata_m": 9000, "efficacia": 0},
+  {"id": "bordo_cannoni_hiryu", "parte": "giappone", "nave": "hiryu", "arma": "cannone_navale_127", "portata_m": 9000, "efficacia": 0},
+  {"id": "bordo_leggere_haruna", "parte": "giappone", "nave": "haruna", "arma": "mitragliere_25", "portata_m": 1500, "efficacia": 0.05, "respiro": 2}
  ],
 
  "obiettivi": [
@@ -116,7 +120,7 @@
  "inneschi": [
   { "id": "via", "se": { "tipo": "tempo", "secondi": 0 }, "allora": [
    { "tipo": "fase", "id": "prima_ondata" },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_est", "fuoco_kaga", "fuoco_akagi", "fuoco_hiryu"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_est", "fuoco_kaga", "fuoco_akagi", "fuoco_hiryu", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] },
    { "tipo": "proteggi", "gruppo": "capo", "secondi": 420, "salute_minima": 0.5 },
    { "tipo": "proteggi", "gruppo": "tre", "secondi": 420, "salute_minima": 0.4 } ] },
   { "id": "casa", "se": { "tipo": "tempo", "secondi": 0.5 }, "allora": [
@@ -151,7 +155,7 @@
     { "tipo": "dopo", "innesco": "giu", "secondi": 68 } ] }, "allora": [
    { "tipo": "fase", "id": "risalita" },
    { "tipo": "entra", "gruppo": "planata" },
-   { "tipo": "contraerea", "stato": "ferma", "elenco": ["segnale_est"] },
+   { "tipo": "contraerea", "stato": "ferma", "elenco": ["segnale_est", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] },
    { "tipo": "compito", "gruppo": "sei_nuovi", "compito": { "tipo": "rientra", "verso": "midway" } },
    { "tipo": "compito", "gruppo": "bimotori", "compito": { "tipo": "rientra", "verso": "midway" } },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "rotta", "punti": [[1200, 1700, -4400]], "poi": "gira" } },
@@ -162,7 +166,7 @@
    { "tipo": "radio", "battuta": "op3-g2.radio.salita" } ] },
   { "id": "altre_nuvole", "se": { "tipo": "dopo", "innesco": "su", "secondi": 14 }, "allora": [
    { "tipo": "fase", "id": "seconda_ondata" },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_est"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_est", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] },
    { "tipo": "radio", "battuta": "op3-g2.radio.altre_nuvole" },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["planata"], "stile": "passata" } },
    { "tipo": "compito", "gruppo": "altri", "compito": { "tipo": "attacca", "gruppi": ["planata"], "stile": "passata" } } ] },
@@ -190,7 +194,7 @@
      { "tipo": "ordigni", "gruppo": "planata", "al_massimo": 0 } ] },
     { "tipo": "dopo", "innesco": "altre_nuvole", "secondi": 85 } ] }, "allora": [
    { "tipo": "fase", "id": "tregua" },
-   { "tipo": "contraerea", "stato": "ferma", "elenco": ["segnale_est"] },
+   { "tipo": "contraerea", "stato": "ferma", "elenco": ["segnale_est", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] },
    { "tipo": "compito", "gruppo": "planata", "compito": { "tipo": "rientra", "verso": "midway" } },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "rotta", "punti": [[-1500, 1500, -1500]], "poi": "gira" } },
    { "tipo": "compito", "gruppo": "tre", "compito": { "tipo": "segui", "capo": "capo", "scarto": [-80, -84, 2] } },
@@ -204,7 +208,7 @@
    { "tipo": "fase", "id": "terza_ondata" },
    { "tipo": "entra", "gruppo": "da_sud" },
    { "tipo": "entra", "gruppo": "sul_fianco" },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_sud", "segnale_haruna"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_sud", "segnale_haruna", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] },
    { "tipo": "ripresa" },
    { "tipo": "radio", "battuta": "op3-g2.radio.terza", "urgente": true } ] },
   { "id": "due_gruppi", "se": { "tipo": "dopo", "innesco": "terza", "secondi": 8 }, "allora": [
@@ -234,8 +238,8 @@
    { "tipo": "fase", "id": "quarta_ondata" },
    { "tipo": "entra", "gruppo": "ultimi" },
    { "tipo": "entra", "gruppo": "scorta" },
-   { "tipo": "contraerea", "stato": "ferma", "elenco": ["segnale_haruna"] },
-   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_est"] } ] },
+   { "tipo": "contraerea", "stato": "ferma", "elenco": ["segnale_haruna", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] },
+   { "tipo": "contraerea", "stato": "fuoco", "elenco": ["segnale_est", "bordo_cannoni_kaga", "bordo_cannoni_akagi", "bordo_cannoni_hiryu", "bordo_leggere_haruna"] } ] },
   { "id": "quarta", "se": { "tipo": "dopo", "innesco": "lanciati", "secondi": 5 }, "allora": [
    { "tipo": "radio", "battuta": "op3-g2.radio.quarta", "da": "capo", "urgente": true },
    { "tipo": "compito", "gruppo": "capo", "compito": { "tipo": "attacca", "gruppi": ["scorta"], "stile": "duello" } },

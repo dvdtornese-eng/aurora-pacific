@@ -8,6 +8,10 @@ const AEREI: Array[StringName] = [&"p51", &"a6m", &"f4u"]
 const PARTI: Array[float] = [0.0, 0.17, 0.33, 0.5, 0.67, 0.84]          ## punti della virata in cui si guarda
 const CONTRASTO_MINIMO: float = 0.85                                   ## del contrasto delle scritte senza riflessi
 const BIANCO_IN_PIU: float = 0.05                                      ## dei punti dell'aereo
+## col sole basso davanti (op1-m4, 23/12: ali tutte bianche, stelle sparite): sugli aerei blu il chiaro resta poco
+const BLU: Array[StringName] = [&"f4f", &"f4u"]
+const CHIARO: float = 0.62                                             ## luminanza da cui un punto è «quasi bianco»
+const CHIARO_AL_PIU: float = 0.40                                      ## dei punti dell'aereo (con le ali bianche era oltre 0,6)
 
 var _male: int = 0
 
@@ -33,6 +37,8 @@ func _ready() -> void:
 	Mondo.imposta(9.5, 0.0, 0.0)
 	for tipo: StringName in AEREI:
 		await _un_aereo(tipo, profilo, camera)
+	for tipo: StringName in BLU:
+		await _sole_davanti(tipo, profilo, camera)
 	print("INSEGNE: ", "PASS" if _male == 0 else "FAIL (%d)" % _male)
 	get_tree().quit(mini(_male, 1))
 
@@ -89,6 +95,49 @@ func _un_aereo(tipo: StringName, profilo: ProfiloGrafico, camera: Camera3D) -> v
 	print("INSEGNE %s: contrasto delle scritte %.2f (almeno %.2f), bianco in più %.1f%% (al più %.0f%%) %s" % [
 		tipo, peggio_contrasto, CONTRASTO_MINIMO, peggio_bianco * 100.0, BIANCO_IN_PIU * 100.0, "ok" if va else "NO"])
 	giro.free()
+
+
+func _sole_davanti(tipo: StringName, profilo: ProfiloGrafico, camera: Camera3D) -> void:
+	Mondo.imposta(16.67, 0.4, 0.15)
+	var s: Vector3 = Mondo.direzione_sole()
+	var avanti: Vector3 = Vector3(s.x, 0.0, s.z).normalized()
+	var a := Aereo.new()
+	a.id = 1
+	a.tipo = tipo
+	a.squadra = Mezzo.USA
+	a.metti(Vector3(4000.0, 3500.0, -3000.0), avanti, 105.0)
+	a.giri = 0.8
+	Mondo.metti_origine(a.pos)
+	var palco := Node3D.new()
+	add_child(palco)
+	palco.position = -Mondo.origine
+	var v := VistaAereo.new()
+	palco.add_child(v)
+	v.prepara(a, profilo)
+	for i: int in 60:
+		v.disegna(1.0, 1.0 / 30.0)
+	var perno: Vector3 = v.global_position
+	var peggio: float = 0.0
+	for su: float in [3.0, 6.0]:
+		camera.look_at_from_position(perno - avanti * 17.0 + Vector3.UP * su, perno + avanti * 6.0, Vector3.UP)
+		v.visible = false
+		var cielo: Image = await _scatto()
+		v.visible = true
+		var con: Image = await _scatto()
+		var punti: int = 0
+		var chiari: int = 0
+		for y: int in con.get_height():
+			for x: int in con.get_width():
+				var c: float = con.get_pixel(x, y).get_luminance()
+				if absf(c - cielo.get_pixel(x, y).get_luminance()) < 0.03:
+					continue
+				punti += 1
+				chiari += 1 if c > CHIARO else 0
+		peggio = maxf(peggio, float(chiari) / maxf(punti, 1))
+	var va: bool = peggio <= CHIARO_AL_PIU
+	_male += 0 if va else 1
+	print("INSEGNE %s col sole davanti: quasi bianco %.1f%% (al più %.0f%%) %s" % [tipo, peggio * 100.0, CHIARO_AL_PIU * 100.0, "ok" if va else "NO"])
+	palco.free()
 
 
 func _scatto() -> Image:
