@@ -23,9 +23,11 @@ Aggiornato il 23/12/2026 pomeriggio, su main `edcb37b19` (regole 31, online). Le
 - **Si chiude quando:** le 80 missioni si finiscono (almeno 6 vittorie su 8 a mano media, 0 a mani ferme), con tre modi di volare e carriera che ricorda, più le richieste di Davide del 22/12.
 - **C'è:** 80 missioni online, 12 tipi, volo arcade, realistico e su misura, carriera. Almeno 60 missioni rigiocate col pilota finto.
 - **Manca, e chi lo fa** (aggiornato il 23/12 sera):
-  - nemici con un cervello proprio (carrello, manovre): «Disporre contraerea e tattiche realistiche»;
+  - nemici con un cervello proprio (carrello, manovre): «Provare e rifinire le battaglie»;
   - esplosioni, fumo e acqua: «Rendere realistici esplosioni, fumo e acqua»;
   - nuovo bilanciamento di danni e aiuto al tiro: «Rendere appassionante l'inseguimento nel dogfight»;
+  - spari (suono metallico da scegliere): «Migliorare suoni e musica in volo»;
+  - scaricare meno da iPhone: «Alleggerire il gioco su iPhone»;
   - controllo unico sulle 80 missioni (`godot/strumenti/campagna/tutte.sh`, su GitHub `godot-passata-missioni.yml`): «Giocare al nuovo gioco su tornil.it». Prima misura subito; **la passata finale dopo il nuovo bilanciamento**, e prima di quella le missioni non si ritoccano;
   - le prove di Davide sulle richieste «da provare» del [registro](RICHIESTE-DAVIDE.md) (il resto di quelle vecchie di questo elenco è online).
 
@@ -40,23 +42,23 @@ Scelta del pilota, traccianti, rifornimento a terra e posto di mitragliere sono 
 ## G5 account e salvataggi: implementato, provato con un server finto
 - **Si chiude quando:** accesso, salvataggio, statistiche e classifica funzionano sul sito vero, anche con linea che cade, sessione scaduta e cambio account.
 - **Manca:** la prova sul sito. Il replay in classifica non c'è (lo chiedeva il piano di prima, non la direttiva).
-- **Chi:** nessuno, da assegnare.
+- **Chi:** «Salvare account e classifiche sul sito» (dal 23/12 sera).
 
 ## G6 web app su iPhone, iPad e Android: provato in parte
 - **Si chiude quando:** la **sola web app** gira bene su iPhone, iPad e Android veri (Davide, 22/12).
 - **C'è:** tocco, tacca, profilo del browser; Chromium e WebKit nei formati iPhone e iPad.
 - **Manca:** apparecchi veri. Android non è provato: `prova-browser.mjs` non ha un formato Android.
-- **Chi:** da assegnare a «Preparare build e collaudi automatici».
+- **Chi:** «Preparare build e collaudi automatici in Godot».
 
 ## G7 Mac, Windows e Steam: rimandato, ma il progetto resta predisposto (Davide, 22/12)
 - **Pronto:** esportazioni per Mac, Windows e Linux in `export_presets.cfg`; codice solo browser dietro `OS.has_feature("web")`; accesso e salvataggio con un ramo per le app; profili grafici separati dal web; tastiera, mouse e controller.
 - **Non pronto:** nessuna build nativa dalla mattina del 22/12 (`godot-piattaforme.yml` parte solo a mano), quindi le novità dopo non sono verificate fuori dal browser; niente Steam (Steamworks, obiettivi, cloud); Mac non notarizzato e Windows senza firma.
 
 ## G8 collaudo: non iniziato
-Si chiude con un rapporto senza difetti gravi: funzioni, grafica, prestazioni, stabilità, rete, apparecchi. Chi: da assegnare.
+Si chiude con un rapporto senza difetti gravi: funzioni, grafica, prestazioni, stabilità, rete, apparecchi. Chi: «Collaudare tutto il gioco» (dal 23/12 sera).
 
 ## G9 versione candidata: non iniziato
-Si chiude con licenze controllate, audio e modelli definitivi e apertura di 15 secondi al massimo. Chi: da assegnare.
+Si chiude con licenze controllate, audio e modelli definitivi e apertura di 15 secondi al massimo. Chi: licenze «Verificare licenze e autori del gioco»; il resto da assegnare.
 
 ---
 La tabella missione per missione di prima è nella storia di git.
