@@ -1,0 +1,54 @@
+# Misura quanta memoria resta in Safari riaprendo il gioco molte volte, con la pagina di un giro già fatto e la pagina.js di questo ramo.
+# Si lancia da un ramo cambiando .github/misura-memoria.txt: prima riga il giro di «Prove Godot» da cui prendere la pagina. NON pubblica niente.
+name: Memoria in Safari
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/misura-memoria.txt']
+
+concurrency:
+  group: godot-misura-memoria-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  misura:
+    name: ${{ matrix.pagina }} ${{ matrix.volta }} ${{ matrix.come }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pagina: adesso, volta: 1, come: '--portale true'}
+          - {pagina: adesso, volta: 2, come: '--portale true'}
+          - {pagina: adesso, volta: 3, come: '--portale true'}
+          - {pagina: adesso, volta: 4, come: '--portale true --coop no'}
+          - {pagina: adesso, volta: 5, come: '--portale true --coop no'}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            godot/strumenti
+            godot/dati
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - id: giro
+        run: echo "giro=$(sed -n 1p .github/misura-memoria.txt | grep -Eo '^[0-9]+$')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v6
+        with:
+          name: pacco-web
+          path: godot-prove/pacchi/pagina-web
+          run-id: ${{ steps.giro.outputs.giro }}
+          github-token: ${{ github.token }}
+      - if: matrix.pagina == 'adesso'
+        run: cp godot/strumenti/web/pagina.js "$(dirname "$(find godot-prove/pacchi/pagina-web -name pagina.js | head -1)")/pagina.js"
+      - run: sudo safaridriver --enable
+      - run: bash godot/strumenti/collaudi/piattaforme/certificato-prova.sh "$RUNNER_TEMP/certificato"
+      - run: node godot/strumenti/collaudi/piattaforme/prova-browser.mjs --motore safari --formati mac --tappe menu --missione op3-m1 --ritorno 9 ${{ matrix.come }} --https "$RUNNER_TEMP/certificato"
