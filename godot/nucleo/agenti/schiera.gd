@@ -305,7 +305,7 @@ func _contro_le_case(b: Battaglia, x: Veicolo) -> void:
 	var meglio: Installazione = null
 	for nome: StringName in b.installazioni:
 		var o: Installazione = b.installazioni[nome]
-		if o.vivo and o.squadra != x.squadra and not o is Veicolo and Compiti.piano(o.pos, x.pos) < entro:
+		if o.vivo and o.squadra != x.squadra and not (o is Veicolo or o is Batteria) and Compiti.piano(o.pos, x.pos) < entro:
 			entro = Compiti.piano(o.pos, x.pos)
 			meglio = o
 	if meglio == null:

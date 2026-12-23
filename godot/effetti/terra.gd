@@ -179,13 +179,13 @@ func fotogramma() -> void:
 			lancia.call(&"aereo", a[1], Vector3.UP, a[2])
 	for chi: int in viste:
 		var m: Mezzo = viste[chi].mezzo
+		if m is Batteria and (m as Batteria).a_tutti:          # un cannone è anche un bersaglio: sbarramento e, distrutto, fuoco
+			_contraerea(chi, m as Batteria)
 		if m is Installazione:
 			if m.vivo:
 				_in_piedi[chi] = true
 			elif not _fuochi.has(chi) and not fumogeni.acceso(chi) and (m as Installazione).brucia != &"":
 				brucia(chi, m.pos, (m as Installazione).brucia, not _in_piedi.has(chi))
-		elif m is Batteria and (m as Batteria).a_tutti:
-			_contraerea(chi, m as Batteria)
 	for i: int in _sfondo.size():
 		if not _fuochi.has(SFONDO - i):
 			var d: Dictionary = _sfondo[i]

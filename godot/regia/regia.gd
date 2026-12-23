@@ -34,6 +34,10 @@ const SOPRA_SUOLO: float = 2.0
 const SCOSSA_SCHERMO: float = 0.006
 const SCOSSA_CALA: float = 1.2
 const SCOSSA_ATTACCO: float = 8.0
+## la contraerea (Davide, 23/12: «devo vibrare un po' lo schermo»): un tremito secco a parte, subito pieno e spento in mezzo secondo.
+## La mira non si sposta: gira solo la camera, attorno all'aereo
+const COLPO_SCHERMO: float = 0.014           ## frazione dell'altezza dello schermo a colpo pieno (390 punti di iPhone: 5)
+const COLPO_DURA: float = 0.45               ## secondi
 const RIPOSO_RIPRESE: float = 40.0           ## secondi fra una ripresa di abbattimento e l'altra: di più stanca
 const LONTANO_RIPRESE: float = 1500.0
 
@@ -60,6 +64,7 @@ var _k_per: Vector3 = Vector3.ZERO
 var _passaggio: Vector3 = Vector3.INF
 var _scossa: float = 0.0
 var _scossa_mira: float = 0.0
+var _colpo: float = 0.0                      ## quanto resta del tremito secco, 0..1
 var _tempo: float = 0.0
 var _ultima_ripresa: float = -INF
 var _caso: RandomNumberGenerator = RandomNumberGenerator.new()   ## solo per l'occhio: non tocca la simulazione
@@ -153,6 +158,11 @@ func scuoti(forza: float, pos: Vector3 = Vector3.INF, raggio: float = 400.0) -> 
 	if pos != Vector3.INF:
 		vicino = clampf(1.0 - Mondo.in_scena(pos).distance_to(camera.global_position) / raggio, 0.0, 1.0)
 	_scossa_mira = minf(1.0, _scossa_mira + forza * vicino * vicino)
+
+
+## un colpo di contraerea: forza 0..1. Più colpi insieme non si sommano: vale il più forte
+func colpo_secco(forza: float) -> void:
+	_colpo = maxf(_colpo, clampf(forza, 0.0, 1.0))
 
 
 ## ciò che succede nella partita, come a tutti gli altri. Qui conta solo chi viene abbattuto dal giocatore
@@ -455,14 +465,18 @@ func _suolo(p: Vector3) -> float:
 func _trema(delta: float, centro: Vector3) -> void:
 	_scossa_mira = maxf(0.0, _scossa_mira - delta * SCOSSA_CALA)
 	_scossa += (_scossa_mira - _scossa) * (1.0 - exp(-SCOSSA_ATTACCO * delta))
+	var secco: float = _colpo * _colpo                   # lo spegnimento è svelto all'inizio e morbido in coda
+	_colpo = maxf(0.0, _colpo - delta / COLPO_DURA)
 	var quanto: float = float(Impostazioni.leggi("accesso/scossa_camera"))
-	if _scossa < 1e-3 or quanto <= 0.0:
+	if (_scossa < 1e-3 and secco <= 0.0) or quanto <= 0.0:
 		return
-	var s: float = quanto * SCOSSA_SCHERMO * _scossa * sqrt(_scossa) * 2.0 * tan(deg_to_rad(camera.fov) * 0.5)
+	var apertura: float = 2.0 * tan(deg_to_rad(camera.fov) * 0.5)
+	var s: float = quanto * SCOSSA_SCHERMO * _scossa * sqrt(_scossa) * apertura
 	var f: float = _tempo * TAU
 	var x: float = sin(f * 1.7 + 0.7) * 0.55 + sin(f * 2.9 + 1.9) * 0.3 + sin(f * 4.3) * 0.15
 	var y: float = sin(f * 1.6 + 2.3) * 0.55 + sin(f * 2.7 + 0.2) * 0.3 + sin(f * 4.4 + 1.1) * 0.15
-	var giro: Basis = Basis.from_euler(Vector3(s * x, s * 0.85 * y, 0.0))
+	var c: float = quanto * COLPO_SCHERMO * secco * apertura      # 9 e 11 colpi al secondo: si vede anche a 30 fotogrammi
+	var giro: Basis = Basis.from_euler(Vector3(s * x + c * cos(f * 11.0), s * 0.85 * y + c * 0.7 * sin(f * 9.0 + 1.0), 0.0))
 	var q: Basis = camera.global_basis
 	if centro.is_finite():
 		camera.global_position = centro + q * (giro * (q.inverse() * (camera.global_position - centro)))
