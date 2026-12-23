@@ -1,0 +1,86 @@
+// Prova la pagina costruita (pubblica.mjs) come su tornil.it, con un sito finto: stessa CSP, API studio.* in memoria.
+//   node laboratorio/online/prova-pagina.mjs <cartella costruita> [chromium webkit]
+// Su iPhone e iPad: si apre, si riscrive il briefing, si salva la copia, «Pubblica», «Gioca» apre il gioco con la bozza,
+// «‹ Gioco» torna al gioco di sempre.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const IN = path.resolve(process.argv[2] || 'uscita-studio');
+const MOTORI = process.argv.slice(3).length ? process.argv.slice(3) : ['chromium'];
+const pw = await import(process.env.PLAYWRIGHT || 'playwright');
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'";
+const TIPI = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.css': 'text/css', '.bin': 'application/octet-stream' };
+const STUDIO = '/apps/aurora-pacific-3d/studio/', GIOCO = '/apps/aurora-pacific-3d/gioco/';
+
+let missioni = [];
+const sito = http.createServer(async (q, r) => {
+  const u = new URL(q.url, 'http://x');
+  const json = d => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
+  if (u.pathname === '/api/sessione.php') return json({ autenticato: true, utente: 'prova', csrf: 'x' });
+  if (u.pathname === '/api/gestione.php') {
+    let corpo = '';
+    for await (const p of q) corpo += p;
+    const d = corpo ? JSON.parse(corpo) : {}, azione = u.searchParams.get('azione');
+    const m = missioni.find(x => x.id === Number(d.id || u.searchParams.get('id')));
+    if (azione === 'studio.elenco') return json({ ok: true, missioni: missioni.map(x => ({ id: x.id, titolo: JSON.parse(x.documento).titolo, pubblicata: x.pubblicata })) });
+    if (azione === 'studio.leggi') return json({ ok: true, ...m });
+    if (azione === 'studio.salva') {
+      const x = m || missioni[missioni.push({ id: missioni.length + 1, giro: 0, pubblicata: 0 }) - 1];
+      x.documento = d.documento; x.giro++;
+      return json({ ok: true, id: x.id, giro: x.giro });
+    }
+    if (azione === 'studio.pubblica') return json({ ok: true, versione: ++m.pubblicata });
+  }
+  if (u.pathname.startsWith(GIOCO)) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!DOCTYPE html><title>gioco</title>'); }
+  const f = u.pathname.startsWith(STUDIO) && path.join(IN, path.normalize('/' + (u.pathname.slice(STUDIO.length) || 'index.html')));
+  if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'content-security-policy': CSP });
+  fs.createReadStream(f).pipe(r);
+});
+await new Promise(ok => sito.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${sito.address().port}`;
+
+let guai = 0;
+for (const motore of MOTORI) {
+  const browser = await (pw[motore] || pw.default[motore]).launch();
+  for (const [nome, width, height] of [['iPhone', 390, 844], ['iPad di lato', 1180, 820]]) {
+    missioni = [];
+    const p = await browser.newPage({ viewport: { width, height }, hasTouch: true }), errori = [];
+    p.on('pageerror', e => errori.push(e.message));
+    p.on('console', m => m.type() === 'error' && errori.push(m.text()));
+    const pronta = () => p.waitForFunction(() => window.pronto, null, { timeout: 120000 });
+    try {
+      await p.goto(base + STUDIO);
+      await pronta();
+      await p.selectOption('#file', 'campagna/missioni/op3-m1.json');
+      await pronta();
+      await p.fill('[data-t="op3-m1.briefing"]', 'Prima frase.\nSeconda frase.');
+      await p.press('[data-t="op3-m1.briefing"]', 'Tab');
+      await p.click('#salva');
+      await p.waitForFunction(() => window.lab.s.file === 'bozze/1' && window.pronto);
+      await p.click('#pubblica');
+      await p.waitForFunction(() => document.querySelector('#messaggio').textContent.startsWith('Pubblicata'), null, { timeout: 120000 });
+      await p.click('#gioca');
+      await p.waitForURL(`${base}${GIOCO}?bozza=1`);
+      const bozza = await p.evaluate(() => JSON.parse(localStorage.getItem('aurora_bozza')));
+      assert.deepEqual(bozza.testi, { 'op3-m1.briefing': ['Prima frase.', 'Seconda frase.'] });
+      assert.equal(bozza.base, 'op3-m1');
+      await p.goto(base + STUDIO);
+      await pronta();
+      assert.equal(await p.inputValue('[data-t="op3-m1.briefing"]'), 'Prima frase.\nSeconda frase.');
+      await p.click('#al-gioco');
+      await p.waitForURL(base + GIOCO);
+      assert.deepEqual(errori, []);
+      console.log(`ok   ${motore}, ${nome}`);
+    } catch (e) {
+      guai++;
+      console.log(`✗ ${motore}, ${nome}: ${e.message.slice(0, 600)}\n  ${errori.slice(0, 3).join(' | ')}`);
+    }
+    await p.close();
+  }
+  await browser.close();
+}
+sito.close();
+process.exit(guai ? 1 : 0);

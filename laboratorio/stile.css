@@ -26,6 +26,9 @@ label { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
 label span { width: 112px; flex: none; color: #93a8bd; overflow-wrap: anywhere; }
 label input:not([type=checkbox]), label textarea { flex: 1; min-width: 0; }
 textarea { font: 12px ui-monospace, monospace; }
+label.parole { flex-direction: column; align-items: stretch; gap: 2px; margin: 8px 0; }
+label.parole span { width: auto; }
+label.parole textarea { font: inherit; resize: vertical; }
 .sbagliato { border-color: #ff5a4d; }
 .riga { display: flex; gap: 6px; margin: 8px 0; }
 .muto { color: #93a8bd; margin: 4px 0; }
