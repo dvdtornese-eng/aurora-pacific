@@ -116,7 +116,6 @@
 		video.hidden = false;
 		video.style.backgroundImage = 'url("' + v.foto + '")';     // non «poster»: resta anche sotto un video che non parte
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
-		video.loop = true;                  // chi scarica piano non resta nel silenzio dopo il primo giro
 		video.src = v.video;
 		if (da) video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(da, video.duration || da); }, { once: true });   // girato il telefono si continua da lì
 		video.play().then(() => { tastoAudio.hidden = false; }, () => { /* risparmio energetico: parte al primo tocco */ });
@@ -145,8 +144,8 @@
 	const accendiVideo = () => {
 		video.muted = false;
 		video.volume = 1;
-		// se il browser non conta quel gesto, il video continua muto e l'invito resta
-		video.play().then(() => { tastoAudio.hidden = false; }, () => { video.muted = true; dilloAudio(); video.play().catch(() => {}); });
+		// se il browser non conta quel gesto, il video continua muto e l'invito resta. Solo quel rifiuto: un play() interrotto non è un no
+		video.play().then(() => { tastoAudio.hidden = false; }, (e) => { if (e && e.name === 'NotAllowedError') { video.muted = true; dilloAudio(); video.play().catch(() => {}); } });
 		dilloAudio();
 	};
 	for (const gesto of GESTI) window.addEventListener(gesto, (e) => {
@@ -158,6 +157,8 @@
 		if (silenzio) video.muted = true; else accendiVideo();
 		dilloAudio();
 	};
+	// chi scarica piano non resta nel silenzio dopo il primo giro (con l'attributo «loop» il WebKit di prova ci metteva secondi a smontarlo)
+	video.addEventListener('ended', () => { if (coiVideo) { video.currentTime = 0; video.play().catch(() => {}); } });
 	attesa.addEventListener('click', () => { if (coiVideo && video.src && video.paused && !video.ended) video.play().then(() => { tastoAudio.hidden = false; }, () => {}); });
 	inPiedi.addEventListener('change', mettiVideo);
 	dilloAudio();
@@ -596,9 +597,7 @@
 	function alzaIlSipario() {
 		if (!coiVideo) return;
 		attesa.classList.add('via');
-		// la musica del video sfuma mentre quella del menu entra (su iPhone il volume non si tocca: si chiude e basta)
-		const sfuma = setInterval(() => { video.volume = Math.max(0, video.volume - 0.12); }, 50);
-		setTimeout(() => { clearInterval(sfuma); if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); dillaMusica(); } }, 450);
+		setTimeout(() => { if (attesa.classList.contains('via')) { togliVideo(); attesa.remove(); attesa.classList.remove('via'); dillaMusica(); } }, 450);
 	}
 	// come startGame di Godot, ma il gioco lo si apre qui, in un blocco solo
 	const gioco = config.godot.mainPack;

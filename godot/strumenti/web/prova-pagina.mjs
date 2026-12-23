@@ -288,8 +288,10 @@ try {
   await c.waitForFunction(() => /orizzontale/.test(document.getElementById('presentazione').src), null, { timeout: 5000 }).catch(() => {});
   prova('girato il telefono passa a quello largo', (await film()).video === 'orizzontale');
   if (process.env.FOTO) await c.screenshot({ path: path.join(process.env.FOTO, `presentazione-di-lato-${MOTORE}.png`) });
+  const daLi = Date.now();
   await c.evaluate(() => window.__lascia());
-  prova('pronto il menu, il video se ne va e molla la memoria', await c.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('presentazione'), null, { timeout: 5000 }).then(() => true, () => false));
+  const andato = await c.waitForFunction(() => !document.getElementById('attesa') && !document.getElementById('presentazione'), null, { timeout: 5000 }).then(() => true, () => false);
+  prova('pronto il menu, il video se ne va e molla la memoria', andato, andato ? '' : `dopo ${Date.now() - daLi} ms ` + await c.evaluate(() => JSON.stringify({ classi: document.getElementById('attesa')?.className, video: !!document.getElementById('presentazione') })));
   prova('il video rispetta le regole di sicurezza', !regole.length, regole[0]);
 
   // mentre si guarda il menu ciò che servirà scende sul dispositivo, senza occupare memoria
@@ -312,18 +314,26 @@ try {
   // la accende, e il suono si misura davvero: un lettore «acceso» ma muto qui non passa
   const severo = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, args: MOTORE === 'chromium' ? ['--autoplay-policy=document-user-activation-required'] : [] };   // la regola vera di Chrome
   const sala = await nuovo(severo);
-  await sala.addInitScript(() => { window.__trattieni = new Promise((f) => { window.__lascia = f; }); });
+  await sala.addInitScript(() => {
+    window.__trattieni = new Promise((f) => { window.__lascia = f; });
+    // diario di chi muta e di che cosa rifiuta play(): si stampa solo se una prova va male
+    window.__diario = [];
+    const M = HTMLMediaElement.prototype, gioca = M.play, muto = Object.getOwnPropertyDescriptor(M, 'muted');
+    M.play = function () { const r = gioca.call(this); r.catch((e) => window.__diario.push('play rifiutato ' + e.name)); return r; };
+    Object.defineProperty(M, 'muted', { configurable: true, get() { return muto.get.call(this); }, set(x) { window.__diario.push('muto=' + x); muto.set.call(this, x); } });
+  });
   const sp = await sala.newPage();
   await sp.goto(URL_GIOCO);
   // il WebKit di prova su Linux può non avere i codec del filmato: lì si controlla ciò che si può, l'orecchio lo mette Chromium
   const gira = await sp.waitForSelector('#audio:not([hidden])', { timeout: 15000 }).then(() => true, () => false);
   const ilTasto = () => sp.evaluate(() => { const b = document.getElementById('audio'), v = document.getElementById('presentazione'), r = b.getBoundingClientRect();
-    return { visto: !b.hidden && r.width > 0, testo: b.textContent, invita: b.classList.contains('invita'), muto: v.muted, giro: v.loop, suona: v.canPlayType('video/mp4; codecs="avc1.42E01E,mp4a.40.2"') }; });
+    return { visto: !b.hidden && r.width > 0, testo: b.textContent, invita: b.classList.contains('invita'), muto: v.muted, suona: v.canPlayType('video/mp4; codecs="avc1.42E01E,mp4a.40.2"') }; });
   const mutoPrima = await ilTasto();
   if (MOTORE !== 'chromium' && (!gira || !mutoPrima.suona)) console.log(`  --  ${MOTORE} di prova non fa girare il filmato: le prove della musica le fa Chromium`);
   else {
     prova('prima di ogni gesto: video muto e invito in vista («Tocca per la musica»)', mutoPrima.visto && mutoPrima.invita && mutoPrima.muto && /musica/i.test(mutoPrima.testo), JSON.stringify(mutoPrima));
-    prova('il video gira in tondo finché il gioco non è pronto', mutoPrima.giro, JSON.stringify(mutoPrima));
+    await sp.evaluate(() => { const v = document.getElementById('presentazione'); v.currentTime = v.duration - 0.3; });
+    prova('il video gira in tondo finché il gioco non è pronto', await sp.waitForFunction(() => { const v = document.getElementById('presentazione'); return v.currentTime < 5 && !v.paused && !v.ended; }, null, { timeout: 8000 }).then(() => true, () => false));
     if (process.env.FOTO) await sp.screenshot({ path: path.join(process.env.FOTO, `musica-invito-${MOTORE}.png`) });
     await sp.touchscreen.tap(195, 300);
     const acceso = await ilTasto();
@@ -349,7 +359,7 @@ try {
     await sp.click('#audio');
     await sp.touchscreen.tap(195, 300);
     const spento = await ilTasto();
-    prova('chi lo spegne col tasto resta nel silenzio anche toccando', spento.muto && !spento.invita, JSON.stringify(spento) + ' ' + (spento.muto ? '' : await sp.evaluate(() => window.__eventi.join(' '))));
+    prova('chi lo spegne col tasto resta nel silenzio anche toccando', spento.muto && !spento.invita, JSON.stringify(spento) + ' ' + (spento.muto ? '' : await sp.evaluate(() => window.__eventi.join(' ') + ' · ' + window.__diario.join(', '))));
     await sp.click('#audio');
     prova('e il tasto lo riaccende', !(await ilTasto()).muto);
     await sp.evaluate(() => window.__lascia());
