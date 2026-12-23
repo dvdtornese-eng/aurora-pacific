@@ -99,7 +99,7 @@
   ],
   "ondate": {
     "giappone": {"prima_s": 0, "ogni_s": 90, "in_volo_insieme": 3, "giro": [
-      {"id": "kate_isola", "compito": "bombarda", "contro": "stazioni", "bersagli": ["hangar", "serbatoi", "deposito", "radio"], "da": ["akagi", "soryu"], "tipo": "b5n", "carico": "bombe_250_250", "velocita": 95, "quanti": [3, 0.3, 6], "per_bersaglio": 2, "quota_m": 760, "errore_m": 45, "scorta": {"tipo": "a6m", "quanti": [2, 0.25, 3]}, "gia_per_strada": 0.62},
+      {"id": "kate_isola", "compito": "bombarda", "contro": "stazioni", "bersagli": ["hangar", "serbatoi", "deposito", "radio"], "da": ["akagi", "soryu"], "tipo": "b5n", "carico": "bombe_250_250", "velocita": 95, "quanti": [3, 0.3, 6], "per_bersaglio": 2, "quota_m": 560, "errore_m": 45, "scorta": {"tipo": "a6m", "quanti": [2, 0.25, 3]}, "gia_per_strada": 0.62},
       {"id": "val_yorktown", "compito": "picchiata", "contro": "navi", "bersagli": ["yorktown"], "da": ["hiryu", "akagi"], "tipo": "d3a", "carico": "bomba_250", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 2500, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}, "gia_per_strada": 0.35},
       {"id": "zero_aeroporto", "compito": "mitraglia", "contro": "aeroporto", "bersagli": ["fila", "centrale", "comando", "mensa"], "da": ["kaga", "soryu"], "tipo": "a6m", "quanti": [3, 0.25, 5], "quota_m": 420, "dura_s": 80},
       {"id": "kate_siluri", "compito": "silura", "contro": "navi", "bersagli": ["yorktown", "enterprise"], "da": ["hiryu", "kaga"], "tipo": "b5n", "carico": "siluro_91", "velocita": 95, "quanti": [3, 0.3, 5], "quota_m": 420, "scorta": {"tipo": "a6m", "quanti": [1, 0.25, 3]}}

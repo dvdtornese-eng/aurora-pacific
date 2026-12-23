@@ -69,7 +69,7 @@ static func scrivi(s: Dictionary, caso: Caso) -> Dictionary:
 			e.erase(k)
 	var caduto: Dictionary = ScritturaModi.caduto("giocatore")
 	# in fondo: finché c'è un episodio aperto, segni e riquadro parlano di quello
-	obiettivi.append({"id": "resisti", "genere": "principale", "testo": "atollo.obiettivo.resisti", "segna": [], "riesce": {"tipo": "tempo", "secondi": MAI}, "fallisce": caduto})
+	obiettivi.append({"id": "resisti", "genere": "principale", "testo": "atollo.obiettivo.resisti", "in_attesa": true, "segna": [], "riesce": {"tipo": "tempo", "secondi": MAI}, "fallisce": caduto})
 	return {
 		"teatro": q["luogo"], "ambiente": amb, "durata_prevista_s": [300, 3600],
 		"area": (q["area"] as Dictionary).merged({"richiamo": "atollo.radio.torna"}),

@@ -162,6 +162,28 @@ func prova_portaerei_affondate_non_parte_nessuno() -> void:
 	verifica(usa >= 1, "le altre continuano (%d)" % usa)
 
 
+## la riga in alto dice sempre la cosa da fare adesso, non quella di sfondo (23/12: con un'ondata in arrivo diceva «segui il capo, combatti finché vuoi»)
+func prova_la_guida_parla_di_cio_che_succede() -> void:
+	var b: Battaglia = _apri(2)
+	var o := preload("res://interfaccia/hud/obiettivi.gd").new()
+	var dette: Dictionary[StringName, bool] = {}
+	var zitta: PackedStringArray = []
+	while b.secondi() < 30.0:
+		var c: ComandiVolo = ComandiVolo.new()
+		b.tieni_dritto(c)
+		_passo(b, c)
+		o.aggiorna(b)
+		if b.passo_n % 30 != 0:
+			continue
+		var passo: Dictionary = PassoVolo.ora(b, b._dati, o, o.segnati(b, b._dati, false), false)
+		dette[passo["azione"]] = true
+		if (passo["id"] == "resisti") != b.infinita.aperti.is_empty():
+			zitta.append("%.1f s: %s con %s aperti" % [b.secondi(), passo["id"], b.infinita.aperti])
+	uguale(zitta, PackedStringArray(), "parla dell'obiettivo aperto, e della caccia libera solo quando non ce ne sono")
+	verifica(not dette.has(&"segui") and not dette.has(&"esegui"), "mai «segui il capo»: qui decide chi gioca (%s)" % [dette.keys()])
+	uguale(PianoVolo.tappe(b._dati).map(func(t: Dictionary) -> StringName: return t["azione"]), [&"libero"], "prima di partire nessuna finta scaletta")
+
+
 ## R01: «la battaglia infinita chiamala battaglia aperta»
 func prova_nessun_testo_dice_infinita() -> void:
 	var vietate: RegEx = RegEx.create_from_string("(?i)infinit|endless|unendlich|endlos|sans fin|interminable|sem fim|無限|エンドレス")
