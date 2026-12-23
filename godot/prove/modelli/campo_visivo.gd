@@ -86,6 +86,27 @@ func bucato(p: Vector3, dir: Vector3, spessore: float = 0.12, fino: float = 4.0)
 	return rovescio < dritto - spessore
 
 
+## Vero se da `p` verso `dir` non si incontra nessuna faccia dal verso buono: sullo schermo lì c'è il cielo o il mare
+func nel_vuoto(p: Vector3, dir: Vector3, fino: float = 30.0) -> bool:
+	for i: int in _reti.size():
+		if not _lamiera[i]:
+			continue
+		var a: Vector3 = _pose[i] * p
+		var b: Vector3 = _pose[i] * (p + dir * fino)
+		var passo: Vector3 = (b - a).normalized()
+		var facce: PackedVector3Array = _facce[i]
+		for giro: int in 12:
+			var u: Dictionary = _reti[i].intersect_segment(a, b)
+			if u.is_empty():
+				break
+			var qui: Vector3 = u["position"]
+			var k: int = int(u["face_index"]) * 3
+			if (facce[k + 2] - facce[k]).cross(facce[k + 1] - facce[k]).dot(passo) < 0.0:
+				return false
+			a = qui + passo * 0.0005
+	return true
+
+
 ## vero se da `p` verso `dir` si guarda attraverso la lamiera. Le facce hanno un lato solo e di spalle non si disegnano: se la prima è di
 ## spalle, e la prima che si vede davvero non c'è o sta più di un metro oltre, sullo schermo c'è un buco col cielo o col mare
 func trapassa(p: Vector3, dir: Vector3, fino: float = 30.0) -> bool:
