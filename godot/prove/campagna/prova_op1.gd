@@ -28,10 +28,14 @@ func prova_roi_i_caccia_arrivano() -> void:
 	verifica(_gioca(&"op1-m3", 0.0, 1).esito in NON_VINTA, "chi non fa niente non vince")
 
 
+## una partita sola si ribalta a ogni cambio di regole (23/12, con l'aiuto al tiro più leggero il seme 1 si perde): se ne giocano cinque
 func prova_bougainville_chi_gioca_vince() -> void:
-	var b: Battaglia = _gioca(&"op1-m4", 0.6, 1)
-	uguale(b.esito, &"vittoria", "chi gioca")
-	verifica(b.abbattuti(&"bettya", &"giocatore") + b.abbattuti(&"bettyb", &"giocatore") >= 3, "gli abbattimenti sono suoi")
+	var vinte: int = 0
+	for seme: int in 5:
+		var b: Battaglia = _gioca(&"op1-m4", 0.6, seme + 1)
+		vinte += int(b.esito == &"vittoria")
+		verifica(b.abbattuti(&"bettya", &"giocatore") + b.abbattuti(&"bettyb", &"giocatore") >= 3, "gli abbattimenti sono suoi (seme %d)" % (seme + 1))
+	verifica(vinte >= 3, "chi gioca vince più spesso di quanto perda (%d su 5)" % vinte)
 
 
 func prova_bougainville_a_mani_ferme_si_perde() -> void:
