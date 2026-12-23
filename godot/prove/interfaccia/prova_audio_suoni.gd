@@ -315,6 +315,38 @@ func prova_nessuna_riga_doppia_nella_tabella() -> void:
 	uguale(doppie, PackedStringArray(), "ogni suono e ogni evento ha una riga sola")
 
 
+## «pom pom pom» (Davide, 23/12): colpi staccati, al ritmo delle botte che si vedono (8, 10 e 6 al secondo, gli stessi
+## numeri degli effetti). Il suono di prima si impastava: fra un colpo e l'altro scendeva di appena 7 dB
+func prova_gli_spari_fanno_pom_pom() -> void:
+	for arma: Array in [["mg50", 8], ["mg77", 10], ["cannone20", 6]]:
+		for coda_nome: String in ["_mia", ""]:
+			var nome: String = String(arma[0]) + coda_nome
+			var onda: AudioStream = load(CARTELLA + nome + ".ogg")
+			var suona: AudioStreamPlayback = onda.instantiate_playback()
+			suona.start()
+			var quanti: int = roundi(onda.get_length() * float(arma[1]))
+			verifica(quanti >= 8 and absf(onda.get_length() - float(quanti) / float(arma[1])) < 0.02, "%s: l'anello dura un numero intero di colpi a %d al secondo" % [nome, arma[1]])
+			var d_: PackedVector2Array = suona.mix_audio(1.0, int(onda.get_length() * AudioServer.get_mix_rate()))
+			var passo: float = float(d_.size()) / float(quanti)
+			var peggio: float = -200.0
+			var deboli: int = 0
+			for k: int in quanti:
+				var botta: float = _livello_tratto(d_, int(k * passo), int(k * passo + passo * 0.25))
+				var vuoto: float = _livello_tratto(d_, int(k * passo + passo * 0.6), int(k * passo + passo * 0.9))
+				peggio = maxf(peggio, linear_to_db(vuoto / maxf(botta, 0.000001)))
+				if botta < 0.08:
+					deboli += 1
+			uguale(deboli, 0, "%s: ogni colpo comincia dove deve" % nome)
+			verifica(peggio < -15.0, "%s: fra un colpo e l'altro c'è il vuoto (%.0f dB, ne servono almeno 15)" % [nome, -peggio])
+
+
+func _livello_tratto(onda: PackedVector2Array, da: int, a: int) -> float:
+	var somma: float = 0.0
+	for i: int in range(da, mini(a, onda.size())):
+		somma += onda[i].x * onda[i].x
+	return sqrt(somma / maxf(1.0, float(a - da)))
+
+
 func prova_cartella_sotto_il_tetto_e_senza_file_morti() -> void:
 	var tabella: String = FileAccess.get_file_as_string(TabellaSuoni.VIA)
 	var peso: int = 0
