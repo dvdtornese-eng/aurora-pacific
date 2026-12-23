@@ -89,6 +89,8 @@ static func passo(b: Battaglia, g: GruppoMissione, dt: float) -> void:
 			continue
 		if not _di_rado(b, a):
 			Formazione.evita(a, b.aerei, sq.apertura)
+		if sq.quota_massima < INF:
+			sq.resta_basso(a, b.giocatore)
 		if g.fase.get(a.id, Fase.ARRIVA) != Fase.GIU:
 			sq._suolo(a)
 
