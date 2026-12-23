@@ -18,6 +18,8 @@ extends Node3D
 ## bordo è sfilacciato; grana: metri di un ciclo del rumore; vento: quanto lo segue; onda: serpeggio (m); fuoco: cuore di
 ## fiamma in testa; capi: quanta forza (0..1) ha già la scia dove comincia e dove finisce (il fumo di un aereo colpito non
 ## deve avere un vuoto quando cambia stile). Misure, tempi e colori vengono da STILI e COL di grafica/effetti.js del gioco.
+## tenuto in memoria con lo script: liberato alla chiusura della scena, il programma della scheda si rifà in volo
+const SHADER: Shader = preload("res://effetti/nastri/nastri.gdshader")
 const STILI: Array[Dictionary] = [
 	{"nome": &"condensa", "r0": 0.11, "r1": 1.0, "vita": 2.2, "op": 0.72, "da": Color("#f2f6f8"), "a": Color("#c9cbcc"),
 		"sale": 0.0, "passo": 7.0, "tempo": 0.25, "strappo": 0.62, "grana": 5.0, "vento": 0.5, "onda": 0.35, "fuoco": 0.0, "capi": 0.0},
@@ -103,7 +105,7 @@ func _init() -> void:
 	for i: int in STILI.size():
 		_indice[STILI[i]["nome"]] = i
 	_materiale = ShaderMaterial.new()
-	_materiale.shader = load("res://effetti/nastri/nastri.gdshader")
+	_materiale.shader = SHADER
 	_materiale.render_priority = 1
 	_materiale.set_shader_parameter(&"rumore", _crea_rumore())
 	_tabella()

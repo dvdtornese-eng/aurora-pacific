@@ -236,6 +236,8 @@ func elenca(id_missione: StringName, menu: bool = true, volo: bool = true) -> vo
 			volti = personaggi()
 		elif not gia_visti.has("volto:" + Scorta.volto(_missione)):
 			volti = [Scorta.volto(_missione)]
+		# un volto che arriva a volo cominciato (battaglie libere sul telefono) non si chiama adesso: si scaricherebbe prima del decollo
+		volti = volti.filter(func(c: StringName) -> bool: return not Pacchetti.deve_arrivare("res://personaggi/%s/%s.tscn" % [c, c]))
 	var da_caricare: PackedStringArray = Scorta.elenco(_missione, _profilo) if not menu else (risorse(_missione, _partita) if volo else del_menu())
 	_solo_menu = menu and not volo
 	for chi: StringName in personaggi():

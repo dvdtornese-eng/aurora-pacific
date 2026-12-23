@@ -54,10 +54,10 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 16/12 | Se volo giapponese: gregari giapponesi e nemici americani, e viceversa | provata 23/12 | | prove dei modi |
 | 17/12, 18/12 | Niente compenetrazioni: né aerei tra loro né navi tra loro | aerei provata; navi da provare | Battaglie | `prova_formazioni`, `prova_navi_scansano` |
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | | `prova_dotazione` |
-| 18/12 | Sui bombardieri i mitraglieri sparano da soli ai nemici vicini | da provare | | `prova_combattimento` |
-| 18/12, 23/12 | R18-R20 Sui grandi aerei passare a mitragliere o sganciatore, l'aereo vola da solo attorno alla missione, e si finisce la missione così | da provare | Mitragliere | missione vinta senza pilotare, da iPhone |
-| 23/12 | Le torrette girano dove si spara, le tue e quelle degli altri (modelli in Blender) | da provare | Mitragliere | foto della torretta mentre spara |
-| 23/12 | R21-R22 La campagna fa usare e sbloccare il bombardiere; battaglie dedicate (bombardieri con gregari attaccati da tanti caccia, lui alle armi) | da provare | Mitragliere | voce in Battaglie finibile da iPhone |
+| 18/12 | Sui bombardieri i mitraglieri sparano da soli ai nemici vicini | provata | Mitragliere | `prova_combattimento`; battaglia dei bombardieri giocata (23/12) |
+| 18/12, 23/12 | R18-R20 Sui grandi aerei passare a mitragliere o sganciatore, l'aereo vola da solo attorno alla missione, e si finisce la missione così | provata | Mitragliere | vinte senza pilotare da iPhone, orizzontale e verticale (23/12): battaglia, op1-g2, op7-g1, op2-m1. A bassa quota (op5-m3, op5-m4) dal traguardo si sgancia ma non basta: si pilotano |
+| 23/12 | Le torrette girano dove si spara, le tue e quelle degli altri (modelli in Blender) | provata | Mitragliere | `prova_torrette`; foto `godot-mitragliere/foto/torretta-che-spara-2312.jpg` |
+| 23/12 | R21-R22 La campagna fa usare e sbloccare il bombardiere; battaglie dedicate (bombardieri con gregari attaccati da tanti caccia, lui alle armi) | provata | Mitragliere | «Formazione di bombardieri» finita alle armi da iPhone; G4M sbloccato dal rapporto di op7-g1 (23/12) |
 
 ## Mondo e terreno
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -76,7 +76,7 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 16/12 | Bombe e razzi allineati sotto le ali; proporzioni pilota e aereo | provata 23/12 | | foto in hangar |
 | 18/12 | Cabine senza buchi né vuoti sotto la cloche | da provare (chiuse anche D4Y e B6N, 23/12) | | `prova_cabina`, `prova_sotto_il_cruscotto_niente_cielo`; foto |
 | 16/12, 22/12 | Pilota e persone più umani (mani, viso, texture), anche chi spiega le missioni | da provare | Personaggi | `prova_personaggi`; foto |
-| 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | da provare | nessuno | menu e un volo da bombardiere |
+| 18/12 | Aerei puliti nel menu; si pilotano anche i bombardieri | provata | Mitragliere | foto hangar di B-25, G3M, G4M, PB4Y; op1-g2 vinta pilotando il G3M (23/12) |
 
 ## Effetti
 | Data | Che cosa vuole | Stato | Chi | Si prova |
@@ -87,19 +87,20 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 23/12 | Spari dell'aereo troppo veloci e grossi, «a triangolone»: non si capisce che succede | da provare: 8 botte al secondo, traccianti sottili e più lenti | Effetti | `prova_effetti`; video prima e dopo, poi iPhone |
 | 17/12 | Video: Hellcat o F4U contro un giapponese, mai P-51 né aereo giallo e grigio; spari da gioco vero | provata 23/12 | | `prova_trailer` |
 | 22/12 | Video di presentazione, primo impatto forte, peso ridotto | da provare | Menu | tetti di `impacchetta.mjs` |
+| 23/12 | Quattro video come riferimento per traccianti, visuali del duello, suoni di guerra e cannoni: via di mezzo tra realtà e gioco | scheda scritta; da applicare | Effetti, Inseguimento, Suoni | [RIFERIMENTI-VIDEO-2312](RIFERIMENTI-VIDEO-2312.md); suo giudizio |
 
 ## Audio
 | Data | Che cosa vuole | Stato | Chi | Si prova |
 |---|---|---|---|---|
-| 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | da provare | Suoni | `prova_audio_schermate`; ascolto su iPhone |
-| 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | da provare | Suoni | `prova_audio_volo`, `prova_audio_suoni` |
 | 23/12 | Sera: il suono dello sparo ancora non gli piace, vuole un «pom pom pom» corposo (può essere uguale per tutti gli aerei), al ritmo della raffica che si vede | superata dalla riga sotto | Suoni (ritmo con Effetti) | `prova_gli_spari_fanno_pom_pom`; ascolto prima e dopo |
-| 23/12 | Sera: sparo a metà fra il «pom» (sembra un tamburo) e il ferro, col rumore metallico: scelto lo sparo 3 con un po’ del «pom» sotto; può essere uguale per tutti gli aerei, al ritmo della raffica | da provare (online il 23/12) | Suoni (ritmo con Effetti) | `prova_gli_spari_sono_colpi_di_ferro`; ascolto suo |
+| 22/12, 23/12 | Musica sempre: video iniziale (dal primo tocco), menu, hangar, briefing, rapporto; in volo segue la partita («non c'è musica», chiesto più volte) | provata | Suoni | `prova_audio_schermate`, `prova-pagina.mjs` (video, dal primo tocco), `prova-web.mjs --giro=suoni`; su un iPhone vero non ascoltata |
+| 16/12, 22/12, 23/12 | R09-R11 Il rombo del mio motore si sente; spari seri e più forti, tutti simili con piccole differenze | provata | Suoni | `prova_audio_volo`, `prova_audio_suoni`, `prova_audio_lunga`, `misura.sh`; suo «ci siamo» sullo sparo |
+| 23/12 | Sera: sparo a metà fra il «pom» (sembra un tamburo) e il ferro, col rumore metallico: scelto lo sparo 3 con un po’ del «pom» sotto; può essere uguale per tutti gli aerei, al ritmo della raffica | provata | Suoni (ritmo con Effetti) | «ci siamo» (23/12 sera); `prova_gli_spari_sono_colpi_di_ferro` |
 | 23/12 | Sera: colpi che piegano (aiuto allo sparo) e avversari che cadono con 2 o 3 colpi: vuole una via di mezzo con prima, quando non cadevano mai | aperta | Inseguimento | `giocata.mjs`; prova su iPhone |
 | 23/12 | Sera: da iPhone si scarica troppo (60 MB per giocare, 10 per la campagna, 111 per il volo libero): versione leggera riconosciuta da sola sul telefono, e proposte su come fanno le grandi case | aperta | Alleggerire il gioco su iPhone | MB scaricati per modo |
-| 23/12 | R08 Sirene quando arriva un attacco | da provare | Suoni | ascolto in Battaglia aperta |
-| 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | da provare | Suoni | ascolto |
-| 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | da provare | Suoni | ascolto lungo su iPhone |
+| 23/12 | R08 Sirene quando arriva un attacco | provata | Suoni | `prova_audio_lunga`, `misura.sh` (sirena a 3 km) |
+| 22/12 | Colpo a segno: proiettile nella carlinga, non «tin tin» | provata | Suoni | `prova_i_colpi_non_suonano_come_campanelli`, `prova_audio_lunga` |
+| 17/12 | Nessun fischio fisso né suono ripetuto a raffica, soprattutto su iPhone | provata | Suoni | `prova_audio_lunga` (150 s di battaglia), `prova-web.mjs --giro=suoni` (formato iPhone); ascolto lungo su iPhone vero non fatto |
 | 22/12 | Voci meno metalliche e artificiali | da provare (voci nuove) | Personaggi | suo ascolto |
 
 ## Schermo e menu
@@ -153,4 +154,5 @@ Aggiornato il 23/12/2026 (date italiane), su main `e15a47f72`, regole 36. Le pro
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | Recupero | confronto col vecchio |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | | |
 | 22/12, 23/12 | Compattare memoria, contesto e istruzioni sparse; nessuna richiesta persa | in corso | Riordino | questo registro |
-| 23/12 | Da iPhone si scarica troppo (60 MB per partire, 111 per la battaglia aperta): rilevare telefono e rete lenta e dare una versione più leggera. Scelto «tutte e due»: immagini ridotte per tutto tranne il proprio aereo, e si parte coi modelli semplici mentre quelli pieni arrivano | da unire (poi da provare su iPhone vero) | Peso | tetti di `impacchetta.mjs`; `prova-pagina`; `prova_pacchetti`; `prova-missioni` anche «@telefono». Battaglia aperta: al decollo 19 MB oltre ai 29 del volo (scendono nel menu), in tutto 93 invece di 126; l'etichetta «circa 82» era stata detta prima di misurare |
+| 23/12 | Vecchio gioco web: togliere i 23 mp3 Pixabay e il modello M71 e usare materiale libero (scheda, 20:49) | da unire | Licenze | `controlla-licenze`, `prova-dispositivi` |
+| 23/12 | Da iPhone si scarica troppo (60 MB per partire, 111 per la battaglia aperta): rilevare telefono e rete lenta e dare una versione più leggera. Scelto «tutte e due»: immagini ridotte per tutto tranne il proprio aereo, e si parte coi modelli semplici mentre quelli pieni arrivano | peso online col giro 44c64d47, apertura da unire; poi da provare su iPhone vero | Peso | tetti di `impacchetta.mjs`; `prova-pagina`; `prova_pacchetti`; `prova-missioni` anche «@telefono». Battaglia aperta: al decollo 19 MB oltre ai 29 del volo (scendono nel menu), in tutto 93 invece di 126; l'etichetta «circa 82» era stata detta prima di misurare. Apertura (23/12 sera): su Safari 21,4 MB prima, 19,1 dopo (video HEVC); il volto del pilota scende in volo nelle battaglie libere (−4,9 MB al decollo). G9 (15 s) si raggiunge solo da circa 15 Mbit in su: il resto è motore e gioco base |
