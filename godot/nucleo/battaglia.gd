@@ -500,6 +500,7 @@ func _metti_batteria(d: Dictionary) -> void:
 	x.portata = d["portata_m"]
 	x.efficacia = d["efficacia"]
 	x.a_tutti = d.get("spara_a_tutti", false)
+	x.respiro = d.get("respiro", 1.0)
 	batterie.append(x)
 	if not d.has("nave"):
 		# il cannone a terra è un bersaglio come gli altri: una bomba o due passate di mitraglia
@@ -628,6 +629,7 @@ func passo(c: ComandiVolo) -> void:
 	for x: Batteria in batterie:
 		x.passo(DT, self)
 	_danni()
+	_vani()
 	_traduci()
 	var gia: int = eventi.size()
 	storia.passo(self)
@@ -836,6 +838,15 @@ func _distanza_turno(a: Aereo) -> float:
 	return d - (900.0 if (a.pilota as PilotaIA).bersaglio_corrente == giocatore.id else 0.0) + 0.001 * a.id
 
 
+## i portelli del vano bombe stanno aperti nella corsa di bombardamento (compiti.gd), finché chi gioca è al traguardo e qualche secondo
+## dopo ogni sgancio. Serve solo a chi disegna: non cambia niente di quello che succede
+func _vani() -> void:
+	for a: Aereo in aerei:
+		a.vano_s = maxf(a.vano_s - DT, 0.0)
+	if giocatore != null and postazioni.al_traguardo() and giocatore.carico_rimasto > 0:
+		giocatore.vano_s = 1.0
+
+
 func _danni() -> void:
 	var t: float = secondi()
 	for a: Aereo in aerei:
@@ -948,6 +959,7 @@ func _molla(a: Aereo, gruppo: StringName, bersaglio_scelto: Mezzo, v: Vector3) -
 	o.id = _prossimo_id
 	_prossimo_id += 1
 	o.tipo = StringName(_carichi[a.id].pop_front())
+	a.vano_s = 3.0
 	a.carico_rimasto = _carichi[a.id].size()
 	a.appeso = StringName(_carichi[a.id][0]) if a.carico_rimasto > 0 else &""
 	o.squadra = a.squadra

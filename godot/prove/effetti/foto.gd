@@ -218,7 +218,7 @@ func _colore(im: Image, cosa: String) -> float:
 		match cosa:
 			"fuoco vivo": quanti += int(r > 225 and g > 190 and b < r - 25)
 			"arancio": quanti += int(r > 190 and g > 60 and g < 170 and b < 90)
-			"fumo scuro": quanti += int(maxi(maxi(r, g), b) < 95 and absi(b - r) < 35)
+			"fumo scuro": quanti += int(maxi(maxi(r, g), b) < 110 and absi(b - r) < 35)   # 23/12: col cielo nuovo il sole batte di più sul fumo (era 95)
 			"nero": quanti += int(maxi(maxi(r, g), b) < 45)     # una zolla ritagliata, non fumo
 			"cuore di fiamma": quanti += int(r > 235 and g > 150 and b < 190 and b < r - 50)
 			"marrone": quanti += int(r > 45 and r < 170 and r > b * 1.9 and g < r * 0.62)     # i fili scuri nel fuoco, che da vicino lo fanno sembrare marmo
