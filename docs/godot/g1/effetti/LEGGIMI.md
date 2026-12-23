@@ -180,3 +180,7 @@ modello e una prova lo controlla. I dati sono dell'area volo, che è avvisata: q
 ![Abbattimento visto dal giocatore](foto/missione-abbattimento.jpg)
 ![Formazione sotto attacco](foto/missione-formazione.jpg)
 ![Scia di un aereo in fiamme](foto/missione-scia-in-fiamme.jpg)
+
+Spari più leggeri (Davide, 23/12: «mi piace ma fallo meno evidente, così si vede dove va il colpo»): filo dietro i traccianti 0,6 s invece di 0,75,
+opacità 0,32 invece di 0,5, primi 0,14 secondi quasi trasparenti; sbuffo alla canna 0,20 invece di 0,30; fumo di `strappo` e `granata` più leggero.
+
