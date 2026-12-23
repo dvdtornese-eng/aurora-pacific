@@ -250,10 +250,10 @@ async function principale(op) {
     console.log(`\n${motore} ${nome}: ${e.campioni.length} campioni, ${e.ricariche} ricariche, ${e.chiusure} chiusure, ${e.errori.length} errori`);
     if (Object.keys(e.crescita).length) console.log('  memoria          dopo il riscaldamento   alla fine   crescita            massimo   (MB)');
     for (const [k, c] of Object.entries(e.crescita)) console.log(`  ${MEMORIE[k].padEnd(16)} ${String(c.da).padStart(21)} ${String(c.a).padStart(11)}   ${`${c.mb >= 0 ? '+' : ''}${c.mb} (${c.percento}%)`.padEnd(18)} ${String(c.massimo).padStart(7)}`);
-    const gruppi = new Map();
-    for (const n of e.nati) { const k = `${n.nomi.slice(0, 7).join(' ') || '(senza materiale)'} | ${n.opzioni.join(' ')}`; const g = gruppi.get(k) || gruppi.set(k, { volte: 0, mai_visti: 0, primo: n.quando }).get(k); g.volte++; g.mai_visti += n.rifatto ? 0 : 1; }
-    console.log(`  programmi della scheda grafica nati in volo: ${e.nati.length} (mai visti prima ${e.nati.filter((n) => !n.rifatto).length}, rifatti ${e.nati.filter((n) => n.rifatto).length}), buttati ${e.tolti}`);
-    for (const [k, g] of [...gruppi].sort((a, b) => b[1].volte - a[1].volte).slice(0, 40)) console.log(`    ${String(g.volte).padStart(3)} volte, ${g.mai_visti} mai visti, dal secondo ${g.primo}: ${k}`);
+    console.log(`  programmi della scheda grafica nati in volo: ${e.nati.length} (mai visti prima ${e.nati.filter((n) => !n.rifatto).length}, rifatti ${e.nati.filter((n) => n.rifatto).length})`);
+    // le opzioni che hanno tutti non dicono niente: restano quelle che distinguono
+    const comuni = /^(DISABLE_(LIGHTMAP|LIGHT_OMNI|LIGHT_SPOT|LIGHT_AREA|REFLECTION_PROBE)|USE_RADIANCE_MAP|BASE_PASS)$/;
+    for (const n of e.nati.slice(0, 40)) console.log(`    al secondo ${n.quando} ${n.rifatto ? 'rifatto ' : 'nuovo   '} ${n.opzioni.filter((o) => !comuni.test(o)).join(' ') || '-'} | ${n.nomi.join(' ').replaceAll('m_', '') || '(senza materiale)'}`);
     for (const d of e.difetti) console.log(`  DIFETTO: ${d}`);
     for (const d of e.nonVerificato) console.log(`  NON VERIFICATO: ${d}`);
     console.log(`${['ok    ', 'ERRORE', 'NON VERIFICATO'][e.codice]} ${motore} ${nome}`);
