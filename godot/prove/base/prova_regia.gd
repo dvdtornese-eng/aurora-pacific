@@ -151,6 +151,60 @@ func prova_in_coda_il_nemico_e_piu_grande() -> void:
 	Mondo.metti_origine(Vector3.ZERO)
 
 
+## 23/12, Davide, «Prova leggera, solo nel duello»: virando l'orizzonte si inclina fino a 15 gradi e sparando la camera trema
+## appena; l'aereo resta dov'è sullo schermo. Nelle altre modalità niente di tutto questo
+func prova_orizzonte_e_tremolio_solo_nel_duello() -> void:
+	for duello: bool in [true, false]:
+		var s: ScenaVolo = _scena()
+		var p: Partita = Sessione.partita
+		p.missione = &"dogfight" if duello else &""
+		_avanza(s, 60)
+		var fermo: Vector3 = _visto(s)
+		vicino(_rollio(s), 0.0, 0.002, "in volo dritto l'orizzonte è dritto")
+		var io: Aereo = p.giocatore
+		var dritto: Quaternion = io.assetto
+		io.assetto = Quaternion(io.avanti(), deg_to_rad(70.0)) * dritto      # ala destra giù
+		_avanza(s, 120)
+		vicino(_rollio(s), Inquadratura.PIEGA_MAX if duello else 0.0, 0.005,
+			"virando a destra la camera si inclina %s" % ("di 15 gradi" if duello else "no, fuori dal duello"))
+		verifica(_visto(s).distance_to(fermo) < 0.1, "e l'aereo resta al suo posto sullo schermo (%.3f m)" % _visto(s).distance_to(fermo))
+		io.assetto = dritto
+		_avanza(s, 120)
+		vicino(_rollio(s), 0.0, 0.005, "tornati in piano torna dritta")
+		var zitto: float = _girata(s, 60)
+		io.comandi.fuoco = true
+		var girata: float = 0.0
+		var spostato: float = 0.0
+		for i: int in 60:
+			girata = maxf(girata, _girata(s, 1))
+			spostato = maxf(spostato, _visto(s).distance_to(fermo))
+		nota("la camera si muove di %.4f rad senza sparare e di %.4f sparando" % [zitto, girata])
+		if duello:
+			verifica(girata > zitto + 0.0008 and girata < 0.008, "sparando trema appena")
+		else:
+			verifica(girata < zitto + 0.0003, "fuori dal duello sparare non muove la camera")
+		verifica(spostato < 0.06, "e l'aereo non si sposta (%.3f m)" % spostato)
+		Sessione.chiudi()
+		s.queue_free()
+		Mondo.metti_origine(Vector3.ZERO)
+	verifica(Inquadratura.piega(0.0) == 0.0 and absf(Inquadratura.piega(-1.0) - Inquadratura.PIEGA_MAX) < 1e-4, "mai oltre 15 gradi")
+
+
+## di quanto al massimo si gira la camera da un fotogramma all'altro, rad
+func _girata(s: ScenaVolo, fotogrammi_: int) -> float:
+	var peggio: float = 0.0
+	for i: int in fotogrammi_:
+		var prima: Basis = s.regia.camera.global_basis
+		_avanza(s, 1)
+		peggio = maxf(peggio, (prima.inverse() * s.regia.camera.global_basis).get_rotation_quaternion().get_angle())
+	return peggio
+
+
+## di quanto è inclinata la camera (+ = come l'ala destra giù)
+func _rollio(s: ScenaVolo) -> float:
+	return asin(clampf(-s.regia.camera.global_basis.x.y, -1.0, 1.0))
+
+
 ## il proprio aereo, il mirino (un punto lontano davanti al muso) e il nemico, come li vede la camera
 func _tre_punti(s: ScenaVolo, nemico: int) -> Array:
 	var io: Node3D = s.regia.soggetto

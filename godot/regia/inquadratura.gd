@@ -21,6 +21,11 @@ const CODA_PARALLELI: float = 0.5        ## il suo muso va più o meno dalla par
 const CAMPO_CODA: float = 50.0           ## gradi di campo mentre si è stretti su di lui (di solito 60)
 const CODA_ENTRA_S: float = 0.5          ## s per stringere, e per tornare
 const CODA_TIENE_S: float = 1.0          ## s: fra una raffica e l'altra non si torna indietro
+## 23/12, Davide: «Prova leggera, solo nel duello». L'orizzonte si inclina con la virata e la camera trema appena sparando
+const PIEGA_QUOTA: float = 0.25          ## quanta parte della bancata prende la camera
+const PIEGA_MAX: float = 0.2618          ## rad (15 gradi)
+const PIEGA_SEGUE: float = 3.5           ## 1/s: quanto in fretta ci arriva
+const TREMOLIO_FUOCO: float = 0.002      ## frazione dell'altezza dello schermo
 
 # rettangolo sicuro, in frazioni dello schermo (telefono di lato: pulsanti e minimappa occupano circa 190 punti per lato)
 const LARG_ALTEZZE: float = 1.1
@@ -38,6 +43,12 @@ static func in_coda(io: Vector3, avanti: Vector3, lui: Vector3, suo_avanti: Vect
 	var r: Vector3 = lui - io
 	var d: float = r.length()
 	return d > 1.0 and d < CODA_M and r.dot(avanti) > d * cos(CODA_CONO) and avanti.dot(suo_avanti) > CODA_PARALLELI
+
+
+## di quanto si inclina la camera, rad (+ = come l'ala destra giù). `ala` è l'altezza del vettore dell'ala destra: continua
+## anche a testa in giù, dove la camera torna dritta invece di saltare da un lato all'altro
+static func piega(ala_y: float) -> float:
+	return clampf(asin(clampf(-ala_y, -1.0, 1.0)) * PIEGA_QUOTA, -PIEGA_MAX, PIEGA_MAX)
 
 
 ## di quante volte arretrare la camera quando il campo si stringe da `largo` a `stretto` (gradi): così il proprio aereo e il mirino
