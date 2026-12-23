@@ -34,7 +34,7 @@
 | yorktown | portaerei | 9500, 11300 | 140 | 10 |
 | portland | incrociatore | 10700, 10900 | 140 | 10 |
 
-Finché manca il modello giusto: `aoba` usa `mogami`, `kako` usa `mogami`, `tenryu` usa `nagara`, `portland` usa `minneapolis`.
+Finché manca il modello giusto: `kako` usa `aoba`, `tenryu` usa `nagara`, `portland` usa `northampton`.
 
 ## Come va, secondo per secondo
 

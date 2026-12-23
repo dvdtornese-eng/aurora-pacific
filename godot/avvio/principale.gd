@@ -23,6 +23,7 @@ const MISSIONI: String = "res://dati/campagna/missioni/%s.json"
 const FINALE: String = "res://foto/ripresa_finale.gd"
 const FILMATI: String = "res://dati/campagna/filmati/%s.json"
 const DOPO_LA_FINE: float = 5.0            ## secondi in cui si vola ancora, dopo l'esito
+const SMESSA: float = 0.4                  ## e quando è chi gioca a dire basta (battaglia infinita)
 const PRIMA_DELLA_RIPRESA: float = 2.5     ## e quelli prima di rivedere la giocata migliore, se è pronta; nei voli liberi subito
 const ATTESA: String = "res://interfaccia/attesa/attesa.tscn"
 
@@ -251,7 +252,7 @@ func _partita_finita(_esito: StringName) -> void:
 		if not is_inside_tree() or Sessione.partita == null or not Sessione.in_ripresa() or scena != &"volo":
 			return                             # se n'è andato dalla pausa
 	else:
-		await get_tree().create_timer(DOPO_LA_FINE, false, false, true).timeout
+		await get_tree().create_timer(SMESSA if p.smessa else DOPO_LA_FINE, false, false, true).timeout
 		if not is_inside_tree() or Sessione.partita != p or scena != &"volo":
 			return
 	if not esiste(&"debriefing"):

@@ -57,7 +57,7 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 17/12 | Carichi solo dove previsti: mai nel menu, nel video o nel duello | provata | |
 | 17/12 | Nessun fischio fisso e nessun suono ripetuto a raffica, soprattutto su iPhone | da provare (in Godot non verificato) | «Migliorare suoni» |
 | 18/12 | Semaforo: uno solo pubblica alla volta | provata | |
-| 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace) | |
+| 18/12 | Grafica di alto livello, nuvole 3D fatte bene | da provare (il 22/12 la grafica gli piace; la notte del 22 metà delle nuvole e riflessi del sole sugli aerei) | |
 | 18/12 | Rimettere una per una, fatte bene, le funzioni tolte | da provare | |
 | 18/12 | Carrelli giusti (di solito solo i due sotto le ali) e atterraggio coerente | da provare | nessuno |
 | 18/12 | Modo foto: girare attorno, scattare col mouse, salvare | da provare | |
@@ -88,15 +88,16 @@ Date in ora italiana, anno 2026. Ultimo aggiornamento: 22/12 ore 22:40, giro 14.
 | 22/12 | Menu «wow»: l'impostazione va bene, la grafica va molto migliorata | da provare | «Rifare il menu» |
 | 22/12 | Inseguimenti piacevoli, più caos e movimento | da provare | «Riempire ogni battaglia» |
 | 22/12 | In ogni partita tante navi, aerei, carri ed esplosioni | da provare | «Riempire ogni battaglia» |
-| 22/12 | Voci meno metalliche | in corso | «Far parlare i personaggi» |
+| 22/12 | Voci meno metalliche | da provare (online il 23/12, voci nuove Qwen) | «Far parlare i personaggi» |
 | 22/12 | Guida di metodo per un altro gioco 3D | provata (consegnata: `guida-gioco-3d/`) | |
 | 22/12 | La colonna sonora si deve sentire | in corso | «Migliorare suoni» |
 | 22/12 | Volare raso terra, senza «pull up» né rimbalzi | da provare | «Volare raso terra» |
 | 22/12 | Prendere spunto dal vecchio gioco, molto più movimentato | da provare | «Riempire ogni battaglia» |
-| 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | in corso | «Riempire ogni battaglia» |
-| 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | in corso | «Guidare il giocatore» |
-| 22/12 | Scuola di volo giocosa: «gira a sinistra» con la freccia | in corso | «Guidare il giocatore» |
-| 22/12 | Battaglia infinita su un atollo, rigenerata da sola, da cambiare per le occasioni (Natale) | in corso | «Creare la battaglia infinita» |
+| 22/12 | Agenti autonomi veri: tutto ciò che si vede agisce e si può colpire | da provare | «Riempire ogni battaglia» |
+| 22/12 | Obiettivo chiaro prima di partire, tappe in volo, tutto guidato | da provare | «Guidare il giocatore» |
+| 22/12 | Scuola di volo giocosa: «gira a sinistra» con la freccia | da provare | «Guidare il giocatore» |
+| 22/12 | Battaglia infinita su un atollo, rigenerata da sola, da cambiare per le occasioni (Natale) | da provare | «Creare la battaglia infinita» |
 | 22/12 | Compattare, pulire memoria e contesto; dire a che gate si è e quanto manca | in corso | «Riordinare gate, memoria» |
+| 22/12 | Compattare sessione e contesto e consumare meno token (ripetuta): giri pieni, una prova completa, nessun controllo a orario | in corso | tutti (REGOLE-AGENTI 11-15) |
 | 22/12 | G6 solo web app; G7 rimandato ma progetto predisposto per Mac, Windows e Steam | in corso | vedi PIANO-GATE |
 | 22/12 | Nessuna richiesta persa nelle compattazioni | in corso | questo file |

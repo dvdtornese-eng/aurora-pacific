@@ -15,6 +15,7 @@ var missione: StringName = &""     ## chiave in dati/campagna/, vuoto = volo lib
 var passo_n: int = 0
 var finita: bool = false
 var esito: StringName = &""        ## vittoria, sconfitta, abbandono
+var smessa: bool = false           ## chi gioca ha detto basta (Infinita.smetti): il rapporto arriva subito
 var mondo: MondoSim = MondoSim.new()
 var ambiente: Dictionary = {}      ## ora, tempo e vento di adesso, come nei dati della missione: chi disegna il mondo legge da qui
 var giocatore: Aereo = null

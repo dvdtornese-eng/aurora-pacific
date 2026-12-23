@@ -63,6 +63,9 @@ var mischia: Mischia = Mischia.new()          ## la battaglia sta attorno a chi 
 var strada: Strada = Strada.new()             ## i tratti vuoti di chi gioca a dito passano in fretta
 var posti: Array[Vector3] = []                ## i punti scritti nella missione
 var secondo: Secondo = Secondo.new()          ## carrello, flap, decollo e atterraggio di chi gioca a dito
+var infinita: Infinita = null                 ## la regia delle battaglie che non finiscono; null in tutte le altre
+var congedati: Array[Aereo] = []              ## chi è caduto e il cui posto è stato ripreso da altri (Riserve), finché qualcuno può averlo in mente
+var congedati_al: Array[int] = []
 var volo_fisico: AiutiVolo = null             ## con quali aiuti vola il giocatore sul modello fisico; null = volo arcade
 
 var _dati: Dictionary = {}
@@ -94,6 +97,7 @@ func _notification(cosa: int) -> void:
 			a.pilota = null
 			a.modello = null
 			a.danni = null
+		Riserve.libera(congedati, congedati_al, passo_n)
 
 
 ## ciò che leggono il debriefing e la carriera a volo finito (chiavi in Resoconto.dati)
@@ -160,6 +164,9 @@ func prepara(dati_missione: Dictionary, seme_partita: int) -> void:
 	for x: Dictionary in _dati.get("contraerea", []):
 		_metti_batteria(x)
 	schiera.prepara(self, _dati.get("agenti", []))
+	if _dati.has("infinita"):
+		infinita = Infinita.new()
+		infinita.prepara(_dati["infinita"], seme)
 
 
 func _metti_ambiente(a: Dictionary) -> void:
@@ -265,6 +272,7 @@ func _metti_gruppo(d: Dictionary) -> void:
 	elif g.squadra != giocatore.squadra and difficolta == "difficile":
 		esperto = mini(esperto + 1, ProfiliIA.Esperienza.ASSO)
 	g.sq = Squadriglia.new((seme * 31 + elenco.size() * 977 + 7) & Numeri.M32, float(esperto) / 3.0)
+	g.sq.quota_massima = d.get("quota_massima_m", INF)
 	g.sq.mondo = mondo                 # le formazioni stanno sopra i monti, non solo sopra il mare
 	for i: int in int(d["quanti"]):
 		var a: Aereo = _nuovo_aereo(StringName(d["tipo"]), g.squadra, g.inizio, rotta, g.velocita, g.nome, StringName(d.get("versione", "")))
@@ -601,6 +609,8 @@ func passo(c: ComandiVolo) -> void:
 	for i: int in range(gia, eventi.size()):          # anche ciò che la storia fa succedere (bombe di «colpisci») conta per le sue condizioni
 		storia.ascolta(eventi[i], self)
 		conto.ascolta(eventi[i], self)
+	if infinita != null:
+		infinita.passo(self)
 	_togli_relitti()
 
 
@@ -642,7 +652,7 @@ func _comandi(c: ComandiVolo) -> void:
 	# fuori dall'area la radio lo richiama
 	if _richiamo == &"" or Compiti.piano(giocatore.pos, _centro) <= _raggio:
 		_dentro = secondi()
-	elif secondi() - _dentro > FUORI_MAX:
+	elif secondi() - _dentro > FUORI_MAX and infinita == null:      # una battaglia senza fine lo richiama e basta: la finisce lui
 		storia.abbandona()
 	elif secondi() - _richiamato > 20.0:
 		_richiamato = secondi()

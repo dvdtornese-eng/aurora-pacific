@@ -23,6 +23,11 @@ const float BROWSER_BASSO = 0.42;                        // col sole basso i tre
 const vec3 BROWSER_MARE = vec3(0.70, 0.85, 0.75);       // la luce che torna su dal mare: più di cielo.gdshader, che Godot sfuma col cielo
 const float BROWSER_AO_SOLE = 0.15;    // quanto l'occlusione cotta scurisce anche il sole (come AO_LIGHT_AFFECT)
 
+// il lampo del sole sulla lamiera: stretto, sopra il riflesso largo della vernice. 1 sugli aerei, 0 su navi e mezzi (Vestito)
+uniform float lustro : hint_range(0.0, 2.0) = 1.0;
+const float LUSTRO_VERNICE = 0.34;                       // quanto del sole torna nel punto a specchio, su vernice e su metallo nudo
+const float LUSTRO_METALLO = 0.95;
+
 varying vec3 v_cielo_su;               // il cielo sopra e il mare sotto, per i riflessi
 varying vec3 v_cielo_giu;
 varying vec4 v_cielo_qui;              // rgb la luce del cielo su questo vertice, a = altezza della sua normale
@@ -97,6 +102,10 @@ vec3 browser_luce(vec3 colore_vero, vec3 n, vec3 l, vec3 v, float ruvido, float 
 	vec3 f0 = mix(vec3(0.04), colore_vero, metallo);
 	vec3 f = f0 + (clamp(50.0 * f0.g, metallo, 1.0) - f0) * pow(1.0 - lh, 5.0);
 	vec3 luce = (colore_vero * (1.0 - metallo) * burley + min(d * vis, 8.0) * f * quanto_specchio) * nl * arriva;
+	// un nocciolo stretto e un alone: la lamiera curva lo fa correre lungo fusoliera e ali quando l'aereo vira
+	float lampo = (pow(nh, 120.0) + 0.06 * pow(nh, 20.0)) * mix(LUSTRO_VERNICE, LUSTRO_METALLO, metallo) * lustro * smoothstep(0.0, 0.2, nl) * riempie.a;
+	lampo *= 1.0 - smoothstep(0.65, 0.95, ruvido);          // gomme, tela e nero opaco non luccicano
+	luce += mix(vec3(1.0), colore_vero, metallo * 0.6) * lampo * arriva;
 	return luce_tutta(luce * mix(1.0, riempie.a, BROWSER_AO_SOLE), l, vista, riempie.rgb, aria);
 }
 #endif
