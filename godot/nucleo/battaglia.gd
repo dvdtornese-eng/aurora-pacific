@@ -1429,6 +1429,11 @@ func obiettivi() -> Array:
 	return _dati.get("obiettivi", [])
 
 
+## se quel nome è un luogo scritto nella missione (per il copilota)
+func ha_punto(nome: String) -> bool:
+	return _punti.has(nome)
+
+
 func centro() -> Vector3:
 	return _centro
 

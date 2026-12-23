@@ -25,7 +25,7 @@
 //     Effetti. Le esplosioni vicine abbassano un attimo la musica.
 // La musica che segue l'azione la decide intensita() qui sotto e la fa colonna.js.
 //
-// Suoni: src/audio/fogli (Pixabay, Content License: uso commerciale anche in un'app, crediti in CREDITS.md), tagliati
+// Suoni: src/audio/fogli (registrazioni CC0 e una voce Qwen3-TTS, crediti in CREDITS.md), tagliati
 // da strumenti/suoni-gioco.py, e alcuni suoni del trailer (src/apertura/suoni, Freesound CC0). Si scaricano dopo il
 // trailer (carica()); finché non sono pronti, o se non arrivano, suona il vecchio sintetizzatore di suoni.js: il gioco
 // non resta mai muto. La simulazione non cambia: qui si leggono solo gli eventi e i lampi che produce già.
@@ -97,7 +97,7 @@ const G = {
   flak: 1.9, esplosione: 1.0, boato: 0.75, tuffo: 0.8, nave: 1.2,
   nemico: 0.5, contraerea: 0.62, raffica: 0.45, cannone: 0.16,
   centro: 0.3, colpito: 0.85, metallo: 0.4, radio: 0.16, sirena: 0.7, allarme: 0.2, mayday: 0.5,
-  // i rumori di fondo (16/12, Pixabay: jeep, rombo di cabina, sparatorie lontane, aereo piccolo, decollo)
+  // i rumori di fondo (16/12: jeep, rombo di cabina, sparatorie lontane, aereo piccolo, decollo)
   jeep: 0.5, cabina: 0.2, fuoco: 0.4, elica: 0.15, decollo: 0.55,
 };
 // (Web Audio) il compressore alza da sé il volume di quel che ha abbassato (makeup automatico): questo lo toglie.
@@ -784,7 +784,7 @@ export function creaAudioGioco(suoni) {
     for (const k of ['merlinBasso', 'merlinAlto', 'radiale']) porta(Mo[k].lp.frequency, chiaro, 0.15);
     porta(Mo.abitacolo.g.gain, acceso && L.cabina ? G.abitacolo * 0.75 * (0.7 + 0.5 * s) : 0, 0.15);
     porta(Mo.abitacolo.src.playbackRate, 0.9 + 0.25 * giri, 0.15);
-    // il rombo di cabina registrato (Pixabay) sotto l'abitacolo, col tono che segue i giri
+    // il rombo di cabina registrato sotto l'abitacolo, col tono che segue i giri
     amb.cabina = acceso && L.cabina ? G.cabina * (0.7 + 0.5 * s) : 0;
     porta(Mo.cabina.g.gain, amb.cabina, 0.15);
     porta(Mo.cabina.src.playbackRate, 0.9 + 0.25 * giri, 0.15);
